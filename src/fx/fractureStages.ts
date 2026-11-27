@@ -33,6 +33,7 @@ import type { StructureDamageSeam, StructureSpan } from '../world/structureDamag
 import { createCollapseBodies, type CollapseBodies, type CollapseBodiesEvent } from './collapseBodies.ts';
 import type { CollapsePiece } from './collapsePieces.ts';
 import { createDebrisPhysics, type DebrisPhysics } from './debrisPhysics.ts';
+import type { FractureBatch } from './fractureBatch.ts';
 import { createLandmarkBodies, type LandmarkBodies } from './landmarkBodies.ts';
 import { createStructureFracture, type FractureView, type StructureFracture } from './structureFracture.ts';
 import { createHangingSweep, type HangingResult } from './structureHanging.ts';
@@ -111,6 +112,9 @@ export interface StageFracture {
 interface FractureStagesOptions {
   /** Where the bodies, the redrawn faces and the heaps are drawn (the fx group). */
   group: THREE.Group;
+  /** (ruinspires-gpu-step-279) The flying bodies' batches (fractureBatch.ts, its parent `group`): synced every update, warmed
+   *  with the faces, emptied at the reset; absent, every body draws as a mesh of its own. */
+  bodyBatch?: FractureBatch;
   /** (battle-spikes-253) Where the redrawn faces, the rooms and the heaps are drawn when given (a static shadow root). */
   settled?: THREE.Group;
   /** The fx clock (s). */
@@ -291,6 +295,7 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
   const fracture: StructureFracture = createStructureFracture({
     pool, group: o.group, settled: o.settled, now: o.now, poolShare: o.poolShare ?? 48, groundAt: o.groundAt, environment,
     ...(o.viewAt ? { viewAt: o.viewAt } : {}),
+    ...(o.bodyBatch ? { bodyDraw: o.bodyBatch } : {}),
     statics: (structureIdx) => bodies.bakedOf(structureIdx),
     keepSpan: (span) => host?.keep(span),
     holdBake: (structureIdx, y) => bodies.floorHolds(structureIdx, y),
@@ -739,6 +744,8 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
         bodies.prepare(w.seam, resolverOf(w.seam), standing, v, w.roofOnly);
         break;
       }
+      // (ruinspires-gpu-step-279) the bodies' batches brought in line with what the fracture made, moved and let go of
+      o.bodyBatch?.sync();
     },
     warm(at, surfaces) {
       // (the phone draws no fracture face: nothing to compile)
@@ -769,6 +776,16 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
         mesh.frustumCulled = false;
         o.group.add(mesh);
         warmed.push(mesh);
+        // (ruinspires-gpu-step-279) and as a body draws it: through its material's batch (the batching variant's program),
+        // so the first building's bodies compile nothing in the battle
+        if (o.bodyBatch) {
+          const twin = new THREE.Mesh(g, material);
+          twin.name = 'fx-fracture-warm-batched';
+          twin.castShadow = true;
+          twin.receiveShadow = true;
+          o.group.add(twin);
+          if (o.bodyBatch.adopt(twin)) warmed.push(twin); else twin.removeFromParent();
+        }
       };
       for (const { material, geometry } of surfaces) {
         lay(material, geometry);
@@ -787,6 +804,7 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
     reset() {
       clearWarm();
       fracture.reset();
+      o.bodyBatch?.reset();
       landmarks.reset();
       bodies.reset();
       passes.clear();

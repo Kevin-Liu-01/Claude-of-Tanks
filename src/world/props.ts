@@ -1194,6 +1194,9 @@ export interface PropsRuntime {
   mapCraterSites: number[]; // DST-04 (world/mapCraters.ts)
   /** Every props-bucket material with the mesh that draws it (world.patchStructureMaterials). */
   structureMaterials: StructureMaterialEntry[];
+  /** (ruinspires-gpu-step-279) A props surface material's batching variant (its own copy wearing the plain one's hook and
+   *  program key; a variant is its own), or null (not a props surface, or one a later hook changed). */
+  batchVariantOf(material: THREE.Material): THREE.Material | null;
   /** (Plan W) the shell pool's counts for this build, null when every structure derived inline */
   structureShellStats?: { posted: number; answered: number; failed: number; packMs: number; stolen?: number } | null;
   brokenVehicleStats?: { posted: number; answered: number; failed: number; stolen: number } | null;
@@ -4221,20 +4224,26 @@ ${snowCap ? `
     : kind === 'dark' || kind === 'glass' ? 'plain'
       : kind === 'rock' || kind === 'fieldStone' || kind === 'pole' || kind === 'ballast' || kind === 'fieldMud' ? kind
         : 'grime');
+  // (ruinspires-gpu-step-279) the hook a kind's surface wears and its program key: one place for the plain material
+  // (installSurfaceShaderHooks) and its batching variant (batchVariantOf), so a batch draws what the plain mesh draws
+  // (props lane A, #2) the baked material also folds a clutter pool's near or far form by distance (clutterKit.ts:
+  // its own program as before, one hook more; untagged geometry reads 0 and is untouched)
+  const clutterLodHookFull: MaterialShaderHook = (shader) => { grimeHook(shader); clutterLodHook(shader); };
+  const surfaceHookOf = (materialKind: string): MaterialShaderHook | null =>
+    // (round 7) a kit's tile sheet takes the biased roof hook; (round 10) a kit's walls the walls' grime
+    tileBiased(materialKind) ? roofHook : isKitWall(materialKind) ? wallGrimeHook
+      : materialKind === 'dark' || materialKind === 'glass' ? null : materialKind === 'rock' ? rockHook
+        : materialKind === 'fieldStone' ? fieldStoneHook : materialKind === 'pole' ? poleHook
+          : materialKind === 'ballast' ? ballastHook
+          : materialKind === 'fieldMud' ? mudHook
+          : materialKind === 'baked' ? clutterLodHookFull : grimeHook;
+  // (props lane A, #2) the baked material's clutter LOD hook is one hook more than the grime family's: its own key
+  const surfaceProgramKeyOf = (materialKind: string): string =>
+    'world-props-' + propsProgramFamily(materialKind) + (materialKind === 'baked' ? CLUTTER_LOD_KEY : '') + '-v8' + (snowCap ? 's' : ''); // round 75: the weathering law
   function installSurfaceShaderHooks(): void {
     for (const [materialKind, material] of Object.entries(mats)) {
-      // (round 7) a kit's tile sheet takes the biased roof hook; (round 10) a kit's walls the walls' grime
-      const kitHook = tileBiased(materialKind) ? roofHook : isKitWall(materialKind) ? wallGrimeHook : null;
-      // (props lane A, #2) the baked material also folds a clutter pool's near or far form by distance (clutterKit.ts:
-      // its own program as before, one hook more; untagged geometry reads 0 and is untouched)
-      const clutterLod = materialKind === 'baked';
-      if (clutterLod) clutterLodDefaults(material);
-      engineCtx.setupShadowMaterial(material, kitHook ?? (
-        materialKind === 'dark' || materialKind === 'glass' ? null : materialKind === 'rock' ? rockHook
-          : materialKind === 'fieldStone' ? fieldStoneHook : materialKind === 'pole' ? poleHook
-            : materialKind === 'ballast' ? ballastHook
-            : materialKind === 'fieldMud' ? mudHook
-            : clutterLod ? (shader) => { grimeHook(shader); clutterLodHook(shader); } : grimeHook));
+      if (materialKind === 'baked') clutterLodDefaults(material);
+      engineCtx.setupShadowMaterial(material, surfaceHookOf(materialKind));
       // (the hessian is the canvas's shader with another map, and the hay the straw's: they share their programs; the
       // field print has its own, for the modules' shifted windows, and the mud print its own, for its world-space
       // weathering)
@@ -4245,11 +4254,41 @@ ${snowCap ? `
       // structure wood...). A biased roof (round 7) and a kit wall (round 10) keep programs of their own, so a map
       // without a kit never reuses a kit map's. The kind stays readable as userData.propsKind.
       material.userData.propsKind = materialKind;
-      // (props lane A, #2) the baked material's clutter LOD hook is one hook more than the grime family's: its own key
-      const family = propsProgramFamily(materialKind) + (clutterLod ? CLUTTER_LOD_KEY : '');
-      material.customProgramCacheKey = () =>
-        'world-props-' + family + '-v8' + (snowCap ? 's' : ''); // round 75: the weathering law
+      const key = surfaceProgramKeyOf(materialKind);
+      material.customProgramCacheKey = () => key;
     }
+  }
+  /**
+   * (ruinspires-gpu-step-279) A props surface material's batching variant: its own copy of the material, wearing the
+   * plain one's hook and program key, so a BatchedMesh draws what the plain mesh draws without three re-resolving one
+   * material's program at every switch between a batched and a plain draw (several times a frame). The world's fine-
+   * detail batches and the fracture's body batches (fx/fractureBatch.ts) take theirs here, one a kind, kept with the
+   * world. A variant passed in is its own; a material this props build did not make, or one a later hook changed
+   * (the night fixtures' emission mask: a clone would lose it), has none (null: its meshes draw as they are).
+   */
+  const batchVariants = new Map<string, THREE.Material>();
+  const batchVariantSet = new WeakSet<THREE.Material>();
+  function batchVariantOfKind(kind: string): THREE.Material | null {
+    const plain = mats[kind] as THREE.Material | undefined;
+    if (!plain || plain.userData.nightLightKind !== undefined) return null;
+    let variant = batchVariants.get(kind);
+    if (!variant) {
+      variant = plain.clone();
+      if (kind === 'baked') clutterLodDefaults(variant as THREE.MeshStandardMaterial);
+      engineCtx.setupShadowMaterial(variant as THREE.MeshStandardMaterial, surfaceHookOf(kind));
+      variant.userData.propsKind = kind;
+      const key = surfaceProgramKeyOf(kind);
+      variant.customProgramCacheKey = () => key;
+      retainedSurfaceMaterials.push(variant);
+      batchVariants.set(kind, variant);
+      batchVariantSet.add(variant);
+    }
+    return variant;
+  }
+  function batchVariantOf(material: THREE.Material): THREE.Material | null {
+    if (batchVariantSet.has(material)) return material;
+    const kind = material.userData?.propsKind;
+    return typeof kind === 'string' && mats[kind] === material ? batchVariantOfKind(kind) : null;
   }
   // map revival lane 2 (2026-10-06): a log-walled kit may leave out the wood's cavity map (ArchitectureSurfaces.woodAo)
   if (regionalArchitecture?.surfaces.woodAo === 0) { mats.wood.aoMap = null; mats.structureWood.aoMap = null; }
@@ -4326,6 +4365,8 @@ ${snowCap ? `
     steelAtlas,
     stoneShape,
     wallGrimeHook,
+    batchVariantOf,
+    batchVariantOfKind,
   };
 }
 export type StructureSurfaces = ReturnType<typeof buildStructureSurfaces> extends Generator<unknown, infer R, unknown> ? R : never;
@@ -4758,8 +4799,8 @@ function* propsBuildSteps(
   // (garage-env-276) the structure surfaces, shared with the Garage's scene packs (buildStructureSurfaces)
   const {
     T, adobeWallBucket, brickWalls, ensureSteelAtlas, ensureSteelAtlasSteps, fieldWallBucket, fort, grimeHook, grimeTex,
-    isKitWall, mats, mobileProps, mudShape, regionalArchitecture, retainedSurfaceMaterials, rockDressing, snowCap,
-    sourcedTexturesReady, steelAtlas, stoneShape, wallGrimeHook,
+    mats, mobileProps, mudShape, regionalArchitecture, retainedSurfaceMaterials, rockDressing, snowCap,
+    sourcedTexturesReady, steelAtlas, stoneShape, batchVariantOf, batchVariantOfKind,
   } = yield* buildStructureSurfaces({ mapId, cfg, P, noi, aniso, engineCtx, sourceApplication,
     onRetained: (materials, textures) => registerRetainedObject3DResources(group, { materials, textures }) });
   group.userData.steelAtlas = steelAtlas;
@@ -12303,14 +12344,10 @@ function* propsBuildSteps(
       const indices = parts.reduce((n, g) => n + (g.index ? g.index.count : 0), 0);
       // the batch draws through its own copy of the bucket's material: one material shared by a batched and a plain
       // mesh re-resolves its program at every switch between them (three's batching parameter), several times a frame
-      const batchMaterial = mats[key].clone();
-      // (round 10) a kit wall's batch wears its walls' grime (wallGrimeHook), as its plain mesh does
-      const wallBatch = isKitWall(key);
-      engineCtx.setupShadowMaterial(batchMaterial, wallBatch ? wallGrimeHook : grimeHook);
-      // (2026-10-15) by its hook, like the plain buckets: three's batching parameter keeps the batch programs apart
-      batchMaterial.userData.propsKind = key;
-      batchMaterial.customProgramCacheKey = () => 'world-props-' + (wallBatch ? 'wall' : 'grime') + '-v8' + (snowCap ? 's' : '');
-      retainedSurfaceMaterials.push(batchMaterial);
+      // (round 10) a kit wall's batch wears its walls' grime, as its plain mesh does; (2026-10-15) by its hook, like the plain
+      // buckets: three's batching parameter keeps the batch programs apart (batchVariantOfKind: the plain one's hook and key)
+      const batchMaterial = batchVariantOfKind(key);
+      if (!batchMaterial) throw new Error(`world/props: no batching variant for the ${key} bucket`);
       const batch = new THREE.BatchedMesh(parts.length, vertices, Math.max(indices, 1), batchMaterial);
       batch.name = 'props-bucket-' + key + '-batch';
       // no per-instance culling or sorting: three would walk and re-upload the draw list every frame. The batch is
@@ -13777,7 +13814,7 @@ function* propsBuildSteps(
   nearMeshVertexHeights = null; // (a query after the build asks the field)
   yield* joinStructureShells(); // (Plan W) no pooled structure outlives the build, whatever path it took
   group.userData.streamDraws = { placement: placementDraws, main: mainDraws };
-  return { group, obstacles, colliders, crushables, crushProp, crushDestructible, structureDamage, structureSpans, structureMaterials, mapCraterSites,
+  return { group, obstacles, colliders, crushables, crushProp, crushDestructible, structureDamage, structureSpans, structureMaterials, batchVariantOf, mapCraterSites,
     destructibles, looseRecords, updateProps, advanceDestructibles, resetDestructibles, tankWreckSpots, utilityNetwork,
     pressHull: (x: number, z: number, yaw: number, halfLength: number, halfWidth: number) => crushPress.pressHull(x, z, yaw, halfLength, halfWidth),
     setCrushSweeps: (on: boolean) => crushPress.setSweeps(on),

@@ -44,6 +44,9 @@ export interface FractureView { x: number; y: number; z: number; fx: number; fy:
 interface StructureFractureOptions {
   pool: DebrisPhysics;
   group: THREE.Group;
+  /** (ruinspires-gpu-step-279) Where the flying bodies are drawn: each body mesh, once added to `group`, handed to the
+   *  batches (fractureBatch.ts: drawn as an instance, the mesh itself parked); absent, every body draws as a mesh. */
+  bodyDraw?: { adopt(mesh: THREE.Mesh): boolean };
   /** (battle-spikes-253) Where what stands still is drawn — the redrawn faces, the rooms, the heaps: a static shadow root
    *  (shadowStaticCache.ts) under the fx group, so their shadows come from the cached layer, not a draw a frame; `group`
    *  when absent. The falling bodies stay in `group`. */
@@ -1510,6 +1513,8 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
       mesh.castShadow = cells.length >= 8;
       mesh.receiveShadow = true;
       o.group.add(mesh);
+      // (ruinspires-gpu-step-279) drawn through its material's batch, not a draw call of its own a pass (fractureBatch.ts)
+      o.bodyDraw?.adopt(mesh);
       meshes.push(mesh);
     }
     // spawn: the body frame's pose to the world (a cracked chunk's clumps: through where the chunk lies now)

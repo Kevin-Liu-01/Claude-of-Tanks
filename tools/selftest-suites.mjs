@@ -1939,6 +1939,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/fx/collapsePieces.selftest.mjs',
     'src/fx/collapseBodies.selftest.mjs',
     'src/fx/fractureStages.selftest.mjs',
+    // ruinspires-gpu-step-279: the fracture's bodies drawn as batches (one draw a material, not one a body): adoption, the sync
+    // of every change, planted desyncs caught by the audit, a churn of fractures bounded, an empty batch disposed
+    'src/fx/fractureBatch.selftest.mjs',
     'tools/destruction-check.selftest.mjs', // 2026-10-12: Steinburg's buildings destroyed and judged (textured, nothing hanging, rubble at rest on the ground)
     'tools/destruction-slab-check.selftest.mjs', // 2026-10-17: the stray-slab detector's judgement (a room past the walls, a floating plate, a flattened matrix)
     'src/fx/structureMask.selftest.mjs', // 2026-10-13: nothing hangs from a falling building (straddling triangles come down with the front)
@@ -3459,6 +3462,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/world/concealerIndex.selftest.mjs',
     // 276 (sim-world-packed, Main's ruling B): a solo battle collides on the shards' records, rounded in-page by their packer
     'src/world/collisionRecordPacking.selftest.mjs',
+    // ruinspires-gpu-step-279: one batching variant a props structure surface, shared by the fine-detail and body batches
+    'src/world/batchVariant.selftest.mjs',
     'src/world/loosePropPhysics.selftest.mjs',
     'src/world/loosePropBodies.selftest.mjs', // 2026-10-12: the kicked clutter on the one physics engine
     'src/world/collision.selftest.mjs',

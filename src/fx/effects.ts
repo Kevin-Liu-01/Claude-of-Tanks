@@ -86,6 +86,7 @@ import { createStructureScars, type StructureScars } from './structureScars.ts';
 import { createStructureDebris, type StructureDebris } from './structureDebris.ts';
 import { createRubbleBodies, RUBBLE_BODY_CAPACITY, type RubbleBodies } from './rubbleBodies.ts';
 import { createFractureStages, type FractureStages, type FractureWarmSurface } from './fractureStages.ts';
+import { createFractureBatch } from './fractureBatch.ts';
 import type { RigidEnvironment } from '../sim/rigidBody.ts';
 import type { CollisionRecord } from '../world/collision.ts';
 import type { StructureDamageSeam, StructureMaterialInfo } from '../world/structureDamageSeam.ts';
@@ -144,6 +145,8 @@ interface FxHeightField {
 /** The world seam the structure looks read (world/map.ts; DESTRUCTION.md §16.4). */
 export interface FxWorldSeam {
   patchStructureMaterials?(patch: (material: THREE.Material, info: StructureMaterialInfo) => void): number;
+  /** (ruinspires-gpu-step-279) A bucket surface material's batching variant (world/map.ts batchVariantOf), or null. */
+  batchVariantOf?(material: THREE.Material): THREE.Material | null;
   structureDamage?(structureIdx: number): StructureDamageSeam | null;
   /** the battle world's raycast (terrain and every live collider), the one the shells sweep; a drone flying home avoids it */
   raycast?(origin: { x: number; y: number; z: number }, direction: { x: number; y: number; z: number }, maxDist: number):
@@ -1516,8 +1519,21 @@ function* createFxSteps(
   // (round 2 U31) through the root and its veil (shadowStaticCache.ts walks a nest inside a nest)
   root.userData.staticShadowNest = true;
   group.userData.staticShadowNest = true;
+  // (ruinspires-gpu-step-279) the flying bodies drawn through one batch a material (fractureBatch.ts): a house's 150-250
+  // bodies were as many draw calls a pass, and ANGLE Metal's GPU process grew 0.8-1.1 GB for good at the first of them.
+  // Each batch draws the world's batching variant of its bodies' material, patched by the mask as every bucket material
+  const bodyBatch = createFractureBatch({
+    parent: group,
+    variantOf: (material) => {
+      const variant = world?.()?.batchVariantOf?.(material) ?? null;
+      if (variant) structMask?.patch(variant); // (once: the mask keeps what it patched)
+      return variant;
+    },
+  });
+  // (the receipts' handle: its audit and stats, read from the veil the batches draw under)
+  group.userData.fractureBatch = bodyBatch;
   const fractureStages: FractureStages | null = createFractureStages({
-    group, settled: settledFracture, now: () => particles.getTime(), environment: bodyEnvironment, groundAt: landingGround,
+    group, settled: settledFracture, bodyBatch, now: () => particles.getTime(), environment: bodyEnvironment, groundAt: landingGround,
     viewAt: () => (fractureView.known ? fractureView : null),
     materialFor: (bucket) => bucketMaterials.get(bucket)?.material ?? null,
     onLanding: pieceLanding,
