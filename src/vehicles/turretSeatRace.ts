@@ -137,7 +137,16 @@ export interface SeatTurretOverDeckOptions {
   /** 279: each geometry the split replaced with its split copy (its vertices kept in place, new ones after them): the
    *  spans over the built one follow the copy, as for onSeated. */
   onSplit?: (built: THREE.BufferGeometry, split: THREE.BufferGeometry) => void;
+  /** 279 (era-seat): the vertex spans (start, count) of a mesh that the seat leaves exactly as built: ERA cassettes, which
+   *  the drawn-armour seat (eraCassetteSeat.ts) orients and seats whole afterwards. No triangle touching one is read by the
+   *  footline, the rim targets or the foot band, and no vertex in one is lifted. */
+  rigidSpans?: (mesh: THREE.Mesh) => readonly (readonly [number, number])[];
 }
+
+/** 279 (era-seat): each mesh's rigid-vertex mask while seatTurretOverDeck runs (rigidSpans); null outside it. */
+let _rigid: WeakMap<THREE.Mesh, Uint8Array> | null = null;
+const rigidTriangle = (mask: Uint8Array | undefined, index: THREE.BufferAttribute | null, k: number): boolean =>
+  !!mask && !!(mask[index ? index.getX(k) : k] || mask[index ? index.getX(k + 1) : k + 1] || mask[index ? index.getX(k + 2) : k + 2]);
 
 /**
  * 252: a fitting the seat lifted whole lay wholly under the plane, buried in the deck as built and never drawn. Laid on the
@@ -271,7 +280,9 @@ function eachFootSample(meshes: readonly THREE.Mesh[], hullInverse: THREE.Matrix
     const position = mesh.geometry.getAttribute('position'), index = mesh.geometry.index;
     const count = index ? index.count : position.count;
     _toHull.multiplyMatrices(hullInverse, mesh.matrixWorld);
+    const mask = _rigid?.get(mesh);
     for (let k = 0; k + 2 < count; k += 3) {
+      if (rigidTriangle(mask, index, k)) continue;
       for (let c = 0; c < 3; c++) _corners[c].fromBufferAttribute(position, index ? index.getX(k + c) : k + c).applyMatrix4(_toHull);
       if (Math.min(_corners[0].y, _corners[1].y, _corners[2].y) > highY) continue;
       for (let e = 0; e < 3; e++) {
@@ -387,7 +398,9 @@ function seatFootBand(meshes: readonly THREE.Mesh[], receipt: TurretSeatRaceRece
     const position = mesh.geometry.getAttribute('position'), index = mesh.geometry.index;
     const count = index ? index.count : position.count;
     _toHull.multiplyMatrices(_hullInverse, mesh.matrixWorld);
+    const mask = _rigid?.get(mesh);
     for (let k = 0; k + 2 < count; k += 3) {
+      if (rigidTriangle(mask, index, k)) continue;
       for (let c = 0; c < 3; c++) {
         const p = _corners[c].fromBufferAttribute(position, index ? index.getX(k + c) : k + c).applyMatrix4(_toHull);
         keys[c] = positionKey(p);
@@ -503,7 +516,9 @@ function rideFootPartsWhole(meshes: readonly THREE.Mesh[], targets: ReadonlyMap<
     const join = (a: number, b: number): void => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };
     const byPosition = new Map<string, number>();
     let touched = false;
+    const mask = _rigid?.get(mesh);
     for (let i = 0; i < position.count; i++) {
+      if (mask?.[i]) { keys[i] = ''; continue; }
       _v.fromBufferAttribute(position, i).applyMatrix4(_toHull);
       const key = positionKey(_v);
       keys[i] = key;
@@ -515,6 +530,7 @@ function rideFootPartsWhole(meshes: readonly THREE.Mesh[], targets: ReadonlyMap<
     }
     if (!touched) continue;
     for (let k = 0; k + 2 < count; k += 3) {
+      if (rigidTriangle(mask, index, k)) continue;
       const a = index ? index.getX(k) : k;
       join(a, index ? index.getX(k + 1) : k + 1);
       join(a, index ? index.getX(k + 2) : k + 2);
@@ -522,6 +538,7 @@ function rideFootPartsWhole(meshes: readonly THREE.Mesh[], targets: ReadonlyMap<
     // per part: its highest corner, its largest lift, and whether a corner is held
     const top = new Map<number, number>(), lift = new Map<number, number>(), held = new Set<number>();
     for (let i = 0; i < position.count; i++) {
+      if (!keys[i]) continue;
       const root = find(i);
       top.set(root, Math.max(top.get(root) ?? -Infinity, ys[i]));
       const to = lifts.get(keys[i]);
@@ -529,6 +546,7 @@ function rideFootPartsWhole(meshes: readonly THREE.Mesh[], targets: ReadonlyMap<
       if (rs[i] <= holdR) held.add(root);
     }
     for (let i = 0; i < position.count; i++) {
+      if (!keys[i]) continue;
       const root = find(i), by = lift.get(root);
       if (by === undefined || held.has(root) || !((top.get(root) ?? Infinity) < liveTop)) continue;
       const was = lifts.get(keys[i]);
@@ -711,7 +729,27 @@ function splitFootFaces(meshes: THREE.Mesh[], receipt: TurretSeatRaceReceipt, se
 }
 
 /** Seat the turret's surfaces over the deck round its ring (see the header); the count of meshes moved. */
-export function seatTurretOverDeck({ specId, hullG, turretG, gunG, gunPitchDeg, disposables, onSeated, footFit = 'whole',
+export function seatTurretOverDeck(options: SeatTurretOverDeckOptions): number {
+  _rigid = null;
+  if (options.rigidSpans) {
+    const masks = new WeakMap<THREE.Mesh, Uint8Array>();
+    options.turretG.traverse((object) => {
+      const mesh = object as THREE.Mesh, spans = mesh.isMesh ? options.rigidSpans!(mesh) : [];
+      if (!spans.length) return;
+      const mask = new Uint8Array(mesh.geometry.getAttribute('position').count);
+      for (const [start, count] of spans) mask.fill(1, Math.max(0, start), Math.max(0, start + count));
+      masks.set(mesh, mask);
+    });
+    _rigid = masks;
+  }
+  try {
+    return seatTurretOverDeckMasked(options);
+  } finally {
+    _rigid = null;
+  }
+}
+
+function seatTurretOverDeckMasked({ specId, hullG, turretG, gunG, gunPitchDeg, disposables, onSeated, footFit = 'whole',
   protectedSpans, onSplit }: SeatTurretOverDeckOptions): number {
   const receipt = combatAnatomyCalibration(specId)?.turretRing;
   const seat = turretSeatPlane(receipt, turretG.userData as TurretSeatLimits);
@@ -740,7 +778,9 @@ export function seatTurretOverDeck({ specId, hullG, turretG, gunG, gunPitchDeg, 
     const position = mesh.geometry.getAttribute('position'), index = mesh.geometry.index;
     const count = index ? index.count : position.count;
     _toHull.multiplyMatrices(_hullInverse, mesh.matrixWorld);
+    const mask = _rigid?.get(mesh);
     for (let k = 0; k + 2 < count; k += 3) {
+      if (rigidTriangle(mask, index, k)) continue;
       let reaches = false;
       for (let c = 0; c < 3; c++) {
         _corners[c].fromBufferAttribute(position, index ? index.getX(k + c) : k + c).applyMatrix4(_toHull);
@@ -776,7 +816,9 @@ export function seatTurretOverDeck({ specId, hullG, turretG, gunG, gunPitchDeg, 
     const source = mesh.geometry, position = source.getAttribute('position');
     _toHull.multiplyMatrices(_hullInverse, mesh.matrixWorld);
     const lift: number[] = [];
+    const mask = _rigid?.get(mesh);
     for (let i = 0; i < position.count; i++) {
+      if (mask?.[i]) continue;
       _v.fromBufferAttribute(position, i).applyMatrix4(_toHull);
       if (_v.y >= highest) continue;
       const plane = targets.get(positionKey(_v));

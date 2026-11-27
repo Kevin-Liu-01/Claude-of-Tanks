@@ -308,6 +308,8 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/dragunAssaultBalance.selftest.mjs',
     'src/vehicles/eraAuthoredFaces.selftest.mjs',
     'src/vehicles/eraBindingReceipt.selftest.mjs',
+    'src/vehicles/eraCassetteSeatAnatomy.selftest.mjs',
+    'src/vehicles/eraCassetteSeatFleet.selftest.mjs',
     'src/vehicles/eraSurfaceDeduplication.selftest.mjs',
     'src/vehicles/eraWholeFitReuse.selftest.mjs',
     'src/vehicles/escortModernization.selftest.mjs',

@@ -61,6 +61,7 @@ import { normalizeTankAppearance, tagVehicleMaterial } from './appearanceAudit.t
 import { applyInteriorFills, closedInteriorFillGeometry } from './interiorFills.ts';
 import { applyTurretSeatRace, seatTurretOverDeck, staleSeatSpans, turretFootFitFor, turretSeatSplitBuilt, type TurretFootFit } from './turretSeatRace.ts';
 import { settleSlabDiagonals, splitSlabQuadTable } from './slabDiagonalSettle.ts';
+import { classifyEraCassettes, seatEraCassettes, type EraCassetteSpan } from './eraCassetteSeat.ts';
 import { ringZonePart, ringZoneViolations, type RingZonePart } from './ringZoneGuard.ts';
 import { verifyPhysicalMuzzleBore, type PhysicalMuzzleBore } from './physicalMuzzleBore.ts';
 import { measureNearShadowCasterWork } from './shadowCasterWork.ts';
@@ -8907,6 +8908,14 @@ function* buildTankCoreSteps(
   // authored ranges needed to collapse and restore one gameplay plate after
   // its one-shot charge fires.
   const destructiblePartCluster = new WeakMap<THREE.BufferGeometry, string>();
+  // 279 (era-seat): each P.eraCluster cassette's body and lid parts, merged into one mesh: the turret seat leaves them as
+  // built (rigidSpans) and the drawn-armour seat orients and seats each whole (eraCassetteSeat.ts)
+  type EraCassetteDraft = Partial<EraCassetteSpan> & Pick<EraCassetteSpan, 'cluster' | 'owner' | 'serial'>;
+  const eraCassetteParts = new Map<THREE.BufferGeometry, { cassette: EraCassetteDraft; role: 'body' | 'lid' }>();
+  const eraCassetteSerials = new Map<string, number>();
+  // every ERA part's vertex spans in its merged mesh (destructible and visual clusters): no surface a cassette seats on
+  const eraSpansByMesh = new Map<THREE.Object3D, [number, number][]>();
+  let visualEraPartSet: Set<THREE.BufferGeometry> | null = null;
   const destructibleClusters = new Map<string, DestructibleCluster>();
   const layeredEraPartsByCluster = new Map<string, number>();
   const layeredEraCassetteCounts = new Map<string, number>();
@@ -9241,12 +9250,17 @@ function* buildTankCoreSteps(
           const d = baseDepthM * sz;
           const localY = turretLocal ? y - armor.turretPivot[1] : y;
           const localZ = turretLocal ? z - armor.turretPivot[2] : z;
+          const serial = eraCassetteSerials.get(plateName) ?? 0;
+          eraCassetteSerials.set(plateName, serial + 1);
+          const cassette: EraCassetteDraft = { cluster: plateName, owner, serial };
           P.addExternalArmor(owner, new THREE.BoxGeometry(w, h, d),
             x, localY, localZ, rx, ry, rz);
+          if (lastAddedPart) eraCassetteParts.set(lastAddedPart, { cassette, role: 'body' });
           const lidDepth = Math.min(coverDepthM, d * 0.32);
           const lid = new THREE.BoxGeometry(w * coverInset, h * coverInset, lidDepth);
           lid.translate(0, 0, d * 0.5 + lidDepth * 0.5 - coverOverlapM);
           P.addExternalArmor(owner, lid, x, localY, localZ, rx, ry, rz);
+          if (lastAddedPart) eraCassetteParts.set(lastAddedPart, { cassette, role: 'lid' });
           cassettes++;
         });
       });
@@ -10114,7 +10128,21 @@ function* buildTankCoreSteps(
     let spanStart = 0;
     for (const part of list) {
       if (eraBoundParts.has(part)) eraPartSpans.set(part, { mesh, start: spanStart, built: merged.getAttribute('position') });
-      spanStart += part.index ? part.index.count : (part.getAttribute('position')?.count || 0);
+      const partCount = part.index ? part.index.count : (part.getAttribute('position')?.count || 0);
+      visualEraPartSet ??= new Set(visualEraParts.map((entry) => entry.part));
+      if (partCount && (destructiblePartCluster.has(part) || visualEraPartSet.has(part))) {
+        const spans = eraSpansByMesh.get(mesh) ?? [];
+        spans.push([spanStart, partCount]);
+        eraSpansByMesh.set(mesh, spans);
+      }
+      const cassettePart = eraCassetteParts.get(part);
+      if (cassettePart) {
+        const { cassette, role } = cassettePart;
+        if (cassette.mesh && cassette.mesh !== mesh) throw new Error(`${specId}: ERA cassette ${cassette.cluster}#${cassette.serial} merged into two meshes`);
+        cassette.mesh = mesh;
+        cassette[role] = { start: spanStart, count: partCount };
+      }
+      spanStart += partCount;
     }
     // (264c) a part flagged rangeSilhouette merges apart (the grouping key below) and stays past LOD1 like the shells;
     // installProceduralShadowProxies joins its hull into its owner's proxy
@@ -10216,12 +10244,30 @@ function* buildTankCoreSteps(
       equipmentDamage.follow(built, seated);
       weaponDamage.follow(built, seated);
     };
-    const splitBuilt: THREE.BufferGeometry[] = [], splitCopies: THREE.BufferGeometry[] = [];
-    seatTurretOverDeck({ specId, hullG, turretG, gunG, disposables, gunPitchDeg: [spec.gunDepressionDeg, spec.gunElevationDeg], onSeated: (built, seated) => {
+    // a moved copy's camo is projected again over its moved faces, and every span follows it
+    const followMoved = (built: THREE.BufferGeometry, seated: THREE.BufferGeometry): void => {
       const camoScale = built.userData.camoFaceProjection as number | undefined;
       if (camoScale) reprojectMovedFaceBoxUV(built, seated, camoScale, (built.userData.camoUvRemap as CamoUvRemap | undefined) ?? null);
       followSeat(built, seated);
-    }, footFit: turretFootFitFor(specId, geometryQuality, turretFootFit ?? undefined),
+    };
+    // 279 (era-seat): the cassettes merged into each mesh; the turret seat leaves their vertices as built
+    const eraCassettes = [...new Set([...eraCassetteParts.values()].map((entry) => entry.cassette))]
+      .filter((cassette): cassette is EraCassetteSpan => !!cassette.mesh && !!cassette.body);
+    eraCassetteParts.clear();
+    // contact first, on the build as merged: only a cassette off every drawn surface is kept out of the turret seat and
+    // seated after it; every other one keeps the turret seat's 278 behaviour
+    const eraSeatGroups = { specId, hullG, turretG, gunG, eraSpans: (mesh: THREE.Mesh) => eraSpansByMesh.get(mesh) ?? [] };
+    const eraSeatPlan = classifyEraCassettes(root, eraCassettes, eraSeatGroups);
+    const cassetteSpansByMesh = new Map<THREE.Object3D, [number, number][]>();
+    for (const { mesh, body, lid } of eraSeatPlan.off) {
+      const spans = cassetteSpansByMesh.get(mesh) ?? [];
+      spans.push([body.start, body.count]);
+      if (lid) spans.push([lid.start, lid.count]);
+      cassetteSpansByMesh.set(mesh, spans);
+    }
+    const splitBuilt: THREE.BufferGeometry[] = [], splitCopies: THREE.BufferGeometry[] = [];
+    seatTurretOverDeck({ specId, hullG, turretG, gunG, disposables, gunPitchDeg: [spec.gunDepressionDeg, spec.gunElevationDeg], onSeated: followMoved,
+    rigidSpans: (mesh) => cassetteSpansByMesh.get(mesh) ?? [], footFit: turretFootFitFor(specId, geometryQuality, turretFootFit ?? undefined),
     protectedSpans: (geometry) => {
       const position = geometry.getAttribute('position'), spans: [number, number][] = [];
       for (const cluster of destructibleClusters.values()) for (const range of cluster.ranges) if (range.position === position) spans.push([range.start, range.count]);
@@ -10276,6 +10322,11 @@ function* buildTankCoreSteps(
       });
       if (census.pairs.length) root.userData.slabDiagonalSettle = Object.freeze({ pairs: census.pairs.length });
     }
+    // 279 (era-seat; Main's rulings): after the settle (the last per-vertex warp), each eraCluster cassette that stood off
+    // every drawn surface behind it is turned to that surface and seated on it at a small embed (eraCassetteSeat.ts),
+    // before the ring-zone check, the ERA binding and the anatomy read the drawn skin (the Challenger 2E's upper cheek
+    // cassettes stood 31-172 mm off the cheek; the Challenger 3's turret-side courses 130-194 mm off the turret side)
+    if (eraCassettes.length) root.userData.eraSeat = Object.freeze(seatEraCassettes(root, eraSeatPlan, eraSeatGroups, disposables, followMoved));
     // 274: hull kit standing over the seated turret's foot, named for the turret-deck gate (ringZoneGuard.ts)
     if (ringZoneParts.length) {
       const violations = ringZoneViolations({ specId, hullG, turretG, gunG, parts: ringZoneParts });
