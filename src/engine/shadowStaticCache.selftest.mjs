@@ -584,13 +584,14 @@ const copies = (log) => log.filter((e) => e.kind === 'copy').map((e) => `${e.fro
 }
 
 // ---------------------------------------------------------------------------------------------- the partition's lifetime
-// (roster-growth-279) a frame that arms nothing (the Garage's dormant lighting disarms every frame; a disabled or a forced
-// frame) keeps none of the scene's last children: the partition held the last battle's tanks (their geometry and paint
+// (roster-growth-279) no lighting update keeps the scene's last children: an arming one refills the partition from the
+// scene, and one that arms nothing (the Garage's dormant lighting disarms every frame; a disabled or a forced frame)
+// drops it: the partition held the last battle's tanks (their geometry and paint
 // canvases) through the Garage until the next battle. Control: a cache that keeps its partition keeps the tank alive.
 v8.setFlagsFromString('--expose-gc');
 const collect = vm.runInNewContext('gc');
 const settleGc = async () => { for (let i = 0; i < 3; i++) { await new Promise((done) => setTimeout(done, 0)); collect(); } };
-for (const garage of ['disarm', 'disabled', 'forced']) {
+for (const garage of ['armed', 'disarm', 'disabled', 'forced']) {
   const f = fixture();
   const cache = createShadowStaticCache();
   settle(f, cache);
@@ -608,6 +609,7 @@ for (const garage of ['disarm', 'disabled', 'forced']) {
     ref = new WeakRef(battleTank);
   })();
   if (garage === 'disarm') cache.disarm();
+  else if (garage === 'armed') cache.beginFrame({ scene: f.scene, lights: [f.light], forced: false, enabled: true });
   else frame(f, cache, garage === 'disabled' ? { enabled: false } : { forced: true });
   await settleGc();
   assert.equal(ref.deref(), undefined, `${garage}: the cache keeps no caster the scene let go`);
@@ -616,7 +618,7 @@ for (const garage of ['disarm', 'disabled', 'forced']) {
   assert.equal(r.handled, true, `${garage}: the next frame takes the cascade`);
   const passes = renders(r.log);
   // a disarm left the copy valid (reuse: the dynamic layer alone); a disabled or forced frame re-renders the static layer
-  assert.equal(passes.length, garage === 'disarm' ? 1 : 2);
+  assert.equal(passes.length, garage === 'disabled' || garage === 'forced' ? 2 : 1);
   if (passes.length === 2) assert.deepEqual(passes[0].drawn, ['terrain', 'trees', 'moored-hull', 'crate']);
   assert.deepEqual(passes.at(-1).drawn, ['tank-proxy'], 'the dynamic layer: the scene\'s own casters, as before');
 }

@@ -632,10 +632,13 @@ export function createShadowStaticCache(): ShadowStaticCache {
   }
 
   /**
-   * (roster-growth-279) The frame's partition is read only by a cascade this frame armed (renderCascade), and a frame
-   * that arms refills it first: a frame that arms nothing drops it. It held the scene's last top-level children past the
-   * frames that drew them: through the Garage's dormant lighting (disarm every frame), the last battle's tanks, with
-   * their geometry and paint canvases (14 hulls, ~70 MB of buffers and 56 MB of canvases), until the next battle.
+   * (roster-growth-279) The partition is one lighting update's scratch: every update drops it first (beginFrame, disarm)
+   * and an arming update refills it for the cascades it arms. It cannot be dropped after a renderCascade call: the
+   * router calls it once per cascade, all on the one partition, and the steady schedule renders only some armed cascades
+   * (three skips the shadow render when none is due), so the update is the only boundary every frame passes. Before, an
+   * update that armed nothing kept the scene's last top-level children: through the Garage's dormant lighting (disarm
+   * every frame) the last battle's tanks, with their geometry and paint canvases (14 hulls, ~70 MB of buffers and 56 MB
+   * of canvases), until the next battle.
    */
   function dropPartition(): void {
     staticRoots.length = 0;
@@ -774,6 +777,7 @@ export function createShadowStaticCache(): ShadowStaticCache {
 
   function beginFrame({ scene, lights, forced, enabled }: { scene: THREE.Scene; lights: readonly THREE.DirectionalLight[]; forced: boolean; enabled: boolean }): void {
     frame++;
+    dropPartition();
     const r = frameRecord;
     r.frame = frame; r.forced = false;
     r.rebuildMask = 0; r.reuseMask = 0; r.fullMask = 0; r.unsettledMask = 0;
@@ -802,7 +806,6 @@ export function createShadowStaticCache(): ShadowStaticCache {
       }
     }
     if (!on) {
-      dropPartition();
       if (contentStamp >= 0) { contentStamp++; rebuildReason = 'disabled'; }
       r.reason = 'disabled';
       return;
@@ -814,7 +817,6 @@ export function createShadowStaticCache(): ShadowStaticCache {
       // renderShotFrame: lighting.update(true)), and there the cache cost 4.4 ms of GPU a frame over the plain render
       // (the map-vehicles lane's hold 12, Railyard and Alpine). The cache takes the cascades back once the frames are no
       // longer forced, with one re-render.
-      dropPartition();
       contentStamp++;
       rebuildReason = 'forced';
       stats.forcedFrames++;
@@ -822,8 +824,6 @@ export function createShadowStaticCache(): ShadowStaticCache {
       r.reason = 'forced';
       return;
     }
-    staticRoots.length = 0;
-    dynamicTop.length = 0;
     const nested = typeof window === 'undefined' || !window.__SHADOW_DEBUG?.noNestedRoots;
     for (const child of scene.children) {
       if (isStaticShadowRoot(child)) staticRoots.push(child);
@@ -831,7 +831,7 @@ export function createShadowStaticCache(): ShadowStaticCache {
       else if (nested && child.userData?.staticShadowNest === true) collectNest(child);
       else dynamicTop.push(child);
     }
-    if (!staticRoots.length) { dropPartition(); return; }
+    if (!staticRoots.length) return;
     const started = performance.now();
     const previousPromoted = promoted.size;
     const firstHash = !hashedOnce;
