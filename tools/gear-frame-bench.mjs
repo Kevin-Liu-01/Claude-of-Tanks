@@ -3,14 +3,14 @@
 // conforms to ground that scrolls under it at 12 m/s (a 0.35 m swell and a 0.12 m ripple, so wheels reach their stops
 // and the top run lifts) and updates its bands, as a visible tank does in battle. First-party tooling: Kevin B. Liu.
 //
-//   node tools/gear-frame-bench.mjs [--root=<abs checkout>] [--label=x]       timing + bytes allocated per frame
-//   node tools/gear-frame-bench.mjs --poses=<out.json> [--root=...]           pose digests over a fixed scenario
-//   node tools/gear-frame-bench.mjs --alloc-sites=15 [--root=...]             top allocation sites (sampling profiler)
+//   node tools/gear-frame-bench.mjs [--repo-root=<abs checkout>] [--label=x]   timing + bytes allocated per frame
+//   node tools/gear-frame-bench.mjs --poses=<out.json> [--repo-root=...]       pose digests over a fixed scenario
+//   node tools/gear-frame-bench.mjs --alloc-sites=15 [--repo-root=...]         top allocation sites (sampling profiler)
 //   --ids=a,b,c replaces the 16-tank mix (GEAR_BENCH_IDS).
 //
 // Timing belongs under the capture lock: node tools/timing-gate.mjs -- node tools/with-capture-lock.mjs
 // --lock-class=timing --place <lane> -- node tools/gear-frame-bench.mjs ... (gear-alloc-279, 2026-11-26).
-// --root points the bench at another checkout (a frozen baseline), so one copy of this file measures both arms.
+// --repo-root points the bench at another checkout (a frozen baseline), so one copy of this file measures both arms.
 // The process re-runs itself with --expose-gc and a 512 MB semi-space: no scavenge can fall inside the window
 // that counts heap growth, so heapUsed growth over it is the bytes the frames allocated.
 import { spawnSync } from 'node:child_process';
@@ -31,13 +31,13 @@ const NODE_FLAGS = ['--expose-gc', '--max-semi-space-size=512'];
 
 export function parseOptions(args) {
   const { values } = parseArgs({ args, options: {
-    root: { type: 'string' }, label: { type: 'string', default: 'run' },
+    'repo-root': { type: 'string' }, label: { type: 'string', default: 'run' },
     warm: { type: 'string', default: '300' }, frames: { type: 'string', default: '1200' },
     'alloc-frames': { type: 'string', default: '200' }, poses: { type: 'string' },
     'pose-frames': { type: 'string', default: '320' }, 'alloc-sites': { type: 'string' }, ids: { type: 'string' },
   } });
-  const root = resolve(values.root ?? resolve(dirname(SELF), '..'));
-  if (!isAbsolute(root)) throw new Error('--root must resolve to an absolute path');
+  const repoRoot = resolve(values['repo-root'] ?? resolve(dirname(SELF), '..'));
+  if (!isAbsolute(repoRoot)) throw new Error('--repo-root must resolve to an absolute path');
   const int = (name) => {
     const n = Number(values[name]);
     if (!Number.isInteger(n) || n < 1) throw new Error(`--${name} must be a positive integer`);
@@ -45,9 +45,9 @@ export function parseOptions(args) {
   };
   const ids = values.ids ? values.ids.split(',').filter(Boolean) : (values.poses ? GEAR_POSE_IDS : GEAR_BENCH_IDS);
   if (!ids.length) throw new Error('--ids names no tank');
-  return { root, ids, label: values.label, warm: int('warm'), frames: int('frames'), allocFrames: int('alloc-frames'),
-    poses: values.poses ? resolve(values.poses) : null, poseFrames: int('pose-frames'),
-    allocSites: values['alloc-sites'] === undefined ? 0 : int('alloc-sites') };
+  return { repoRoot, ids, label: values.label, warm: int('warm'), frames: int('frames'),
+    allocFrames: int('alloc-frames'), poses: values.poses ? resolve(values.poses) : null,
+    poseFrames: int('pose-frames'), allocSites: values['alloc-sites'] === undefined ? 0 : int('alloc-sites') };
 }
 
 /** Rank by p50/p95 the way the summary line prints them. */
@@ -60,11 +60,11 @@ export function percentiles(times) {
 }
 
 /** The 16-tank rig: every buildRunningGear unit with the floor its sampler rests on. */
-async function buildRig(root, ids) {
-  await import(pathToFileURL(resolve(root, 'tools/tank-surface-collect.mjs')).href);
-  const THREE = await import(pathToFileURL(resolve(root, 'node_modules/three/build/three.module.js')).href);
-  const { createTank } = await import(pathToFileURL(resolve(root, 'src/vehicles/tankFactory.ts')).href);
-  const { KIT } = await import(pathToFileURL(resolve(root, 'src/vehicles/tankFactoryCore.ts')).href);
+async function buildRig(repoRoot, ids) {
+  await import(pathToFileURL(resolve(repoRoot, 'tools/tank-surface-collect.mjs')).href);
+  const THREE = await import(pathToFileURL(resolve(repoRoot, 'node_modules/three/build/three.module.js')).href);
+  const { createTank } = await import(pathToFileURL(resolve(repoRoot, 'src/vehicles/tankFactory.ts')).href);
+  const { KIT } = await import(pathToFileURL(resolve(repoRoot, 'src/vehicles/tankFactoryCore.ts')).href);
   const built = [];
   const build = KIT.buildRunningGear;
   KIT.buildRunningGear = (P, cfg) => { const gear = build(P, cfg); built.push({ gear, hullG: P.hullG }); return gear; };
@@ -125,7 +125,7 @@ function poseDigest(hullG) {
 }
 
 async function runPoses(opts) {
-  const { THREE, units } = await buildRig(opts.root, opts.ids);
+  const { THREE, units } = await buildRig(opts.repoRoot, opts.ids);
   // A fixed scenario wider than the timing frame: the hull moves, yaws, pitches and rolls, the two sides scroll apart and
   // the step varies, so the receipt reaches conform's attitude and settle branches as well as the band pass; the left
   // tracks are thrown for a stretch and repaired; the last 80 frames are flat, so every wheel settles back to rest (the
@@ -163,7 +163,7 @@ async function runPoses(opts) {
 
 async function runAllocSites(opts) {
   const { Session } = await import('node:inspector/promises');
-  const { THREE, units } = await buildRig(opts.root, opts.ids);
+  const { THREE, units } = await buildRig(opts.repoRoot, opts.ids);
   const frame = makeFrame(THREE, units);
   for (let f = 0; f < opts.warm; f++) frame(f);
   const session = new Session();
@@ -190,7 +190,7 @@ async function runAllocSites(opts) {
 }
 
 async function runTiming(opts) {
-  const { THREE, units } = await buildRig(opts.root, opts.ids);
+  const { THREE, units } = await buildRig(opts.repoRoot, opts.ids);
   const frame = makeFrame(THREE, units);
   for (let f = 0; f < opts.warm; f++) frame(f);
   const times = new Float64Array(opts.frames);
@@ -205,7 +205,7 @@ async function runTiming(opts) {
   const base = opts.warm + opts.frames;
   for (let f = 0; f < opts.allocFrames; f++) frame(base + f);
   const bytesPerFrame = (process.memoryUsage().heapUsed - h0) / opts.allocFrames;
-  const record = { label: opts.label, root: opts.root, units: units.length, tanks: opts.ids.length,
+  const record = { label: opts.label, repoRoot: opts.repoRoot, units: units.length, tanks: opts.ids.length,
     frames: opts.frames, meanMs: +mean.toFixed(4), p50Ms: +p50.toFixed(4), p95Ms: +p95.toFixed(4),
     bytesPerFrame: Math.round(bytesPerFrame) };
   console.log(`${opts.label}: ${units.length} gear units / ${opts.ids.length} tanks, ${opts.frames} frames: mean ${mean.toFixed(3)} ms/frame, `
