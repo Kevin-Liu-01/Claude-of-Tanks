@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 1965 | 428.5 |
+| KEEP | 1966 | 428.6 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 685 | 1199.4 |
+| MANUAL | 688 | 1201.4 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2651 | 1628.2 | 276.6 |
-| After: the default tier | 1965 | 428.5 | 70.1 |
+| Before: every receipt (npm test without the tiers) | 2655 | 1630.4 | 276.9 |
+| After: the default tier | 1966 | 428.6 | 70.1 |
 
 Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.2 min pool, 18.6 min browser receipts.
 
@@ -36,8 +36,8 @@ Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the 
 | `bots` | 9 | 40.4 | bot behaviour played out on the authority (every mode, objectives, levels, approaches) |
 | `sims` | 15 | 5.6 | drone, missile, escort and counter-drone scenario runs |
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
-| `fleet` | 65 | 289.0 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
-| `tanks` | 417 | 315.7 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
+| `fleet` | 66 | 290.1 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
+| `tanks` | 419 | 316.6 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
 | `world` | 141 | 408.8 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
 | `ui` | 10 | 16.0 | heavy interface paint and layout sweeps |
 | `browser` | 5 | 26.0 | strenuous real-battle browser receipts (a GPU and the capture lock each) |
@@ -145,7 +145,7 @@ Sim determinism and driver boundaries, the authority rules, armour/ballistics/da
 
 None. Folding receipts saves only process starts (about a second each) and would need a per-assertion coverage review; the CPU is in the receipts that build tanks and maps, which moved to manual suites instead.
 
-## MANUAL (685)
+## MANUAL (688)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -302,6 +302,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/world/treeGrowth.selftest.mjs` | 68 | MANUAL (world) | world: world-wide map builds, 68 s: p2 trees lane (2026-10-01): the grown near trees, their branch-spray atlases and the build's routing | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/sim/missileRoles.selftest.mjs` | 67 | MANUAL (sims) | sims: drone, missile, escort and counter-drone scenario runs, 67 s | test:heavy -- sims; test:recommend flags it when its inputs change |
 | `src/vehicles/interiorFillSurface.selftest.mjs` | 67 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 67 s: 2026-10-16 (tank-opt HIDDEN): fills drawn as their exact, conforming boundary surface; closed boxes bit-identi | test:heavy -- fleet; test:recommend flags it when its inputs change |
+| `src/vehicles/eraBindingFrame.selftest.mjs` | 66 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 66 s: 279 (era-seat): every ERA binding face (eraVisualBindingReceipt.fittedSurfaces, the faces the anatomy and the | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/game/watchTakeover.selftest.mjs` | 66 | MANUAL (sims) | sims: drone, missile, escort and counter-drone scenario runs, 66 s: (watch-drone-244) Take control in every watchable mode: the boss, a convert, a carrier, revives, a drone; AC-1 | test:heavy -- sims; test:recommend flags it when its inputs change |
 | `src/game/deploymentParity.selftest.mjs` | 65 | MANUAL (pacing) | pacing: whole-match pacing (the 132 default lobbies in eight shards and their judge), placement and deployment on every map, 65 s: 2026-10-08 (modes lane): the solo sim and the host seat every side on the same deployment slots. | test:heavy -- pacing; test:recommend flags it when its inputs change |
 | `src/vehicles/abramsSourceXTrackGuide.selftest.mjs` | 65 | MANUAL (tanks) | per-tank pin (m1a2_abrams_sepv2), 65 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
@@ -341,6 +342,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/world/roadsideTwins.selftest.mjs` | 49 | MANUAL (world) | world: world-wide map builds, 49 s: the maps-restyle lane (2026-10-22, from the destructible-kits lane 2026-10-11): the roadside light buildings a | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/sim/droneLowFlight.selftest.mjs` | 48 | MANUAL (sims) | sims: drone, missile, escort and counter-drone scenario runs, 48 s | test:heavy -- sims; test:recommend flags it when its inputs change |
 | `src/vehicles/remoteGunFleet.selftest.mjs` | 48 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 48 s | test:heavy -- fleet; test:recommend flags it when its inputs change |
+| `src/vehicles/eraCassetteSeatAnatomy.selftest.mjs` | 48 | MANUAL (tanks) | per-tank pin (challenger2e, ua_challenger2, challenger3, leo2a4_v, ...), 48 s: 279 (era-seat): the generated combat anatomy on the fleet's eraCluster ids, after the drawn-armour seat (eraCa | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/cnGunMantlet.selftest.mjs` | 47 | MANUAL (tanks) | per-tank pin (type59, t55a, ztz99_longwei, ztz85_iii), 47 s: 2026-10-28 (release 262 CN, the Type 59 / T-55A and Longwei rebuilds): each gun stays inside its mantlet at ev | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/abramsSourceXShoulderClosure.selftest.mjs` | 46 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 46 s | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/vehicles/profiles/bmptTerminator.selftest.mjs` | 46 | MANUAL (tanks) | per-tank pin (bmpt_terminator), 46 s: 267 (lane bmpt-family-267): the Ob'yekt 199 "Ramka" BMPT Terminator's native fixture (frame, tubes, crew, heig | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
@@ -776,6 +778,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/type10XRoofPanels.selftest.mjs` | 10 | MANUAL (tanks) | per-tank pin (type10), 10 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/sourceXEraMultiplicity.selftest.mjs` | 10 | MANUAL (tanks) | per-tank pin (t90sm), 10 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/world/landmarks/landmarkLanes.selftest.mjs` | 10 | MANUAL (world) | world: world-wide map builds, 10 s: (landmark-lanes-278) no set piece on a Turbo Ball lane, read off each map's real placement; the reverted contr | test:heavy -- world; test:recommend flags it when its inputs change |
+| `src/vehicles/eraCassetteSeatFleet.selftest.mjs` | 10.0 | MANUAL (tanks) | per-tank pin (challenger2e, ua_challenger2, challenger3, leo2a4_v, ...), 10.0 s: 279 (era-seat): the drawn-armour seat (eraCassetteSeat.ts) on the fleet's eraCluster ids, read back from what | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/camoPatternSeed.selftest.mjs` | 9.0 | MANUAL (tanks) | per-tank pin (m1a1_abrams_hc, t90am, leo2a4_otco), 9.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/catalogCamoPainter.selftest.mjs` | 9.0 | MANUAL (tanks) | per-tank pin (m1a1_abrams_hc, m60a3, abramsx, m48a5_patton, ...), 9.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/leopardA5NL.selftest.mjs` | 9.0 | MANUAL (tanks) | per-tank pin (leo2a4m), 9.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
@@ -835,7 +838,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/game/replay/replayTerrainVariant.selftest.mjs` | n/a | MANUAL (sims) | sims: drone, missile, escort and counter-drone scenario runs, n/a s: replay-receipts-279: every mode with a battlefield variant (Frontline Assault's trenches) replays on its varia | test:heavy -- sims; test:recommend flags it when its inputs change |
 | `tools/replay-trace-parity.browser.selftest.mjs` | n/a | MANUAL (browser) | browser: strenuous real-battle browser receipts (a GPU and the capture lock each), n/a s: replay-receipts-279: the page's replay indexer Worker indexes a recording byte for byte as Node's does over th | test:heavy -- browser; test:recommend flags it when its inputs change |
 
-## KEEP (1965)
+## KEEP (1966)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -2793,6 +2796,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/ui/settingsQualityLevels.selftest.mjs` | 0.0 | KEEP | interface contract, 0.0 s: texture-diet-277: every graphics level's preview and note match engine/quality.ts | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/tutorial/tutorialGuide.selftest.mjs` | 0.0 | KEEP | interface contract, 0.0 s: 273: the tutorial's guide (marker, bracket, HUD chevron, aim ghost): its geometry, and that it never takes the | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/tutorial/tutorialTour.selftest.mjs` | 0.0 | KEEP | interface contract, 0.0 s: 273 (storyboard §6): the debrief, the five-stop tour and the close, and the access that chains them | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/vehicles/eraCassetteSeat.selftest.mjs` | n/a | KEEP | vehicle rule, n/a s: 279 (era-seat): the drawn-armour seat on planted cassettes (eraCassetteSeat.ts). Each case is built so the old | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/farHullDraw.selftest.mjs` | n/a | KEEP | one draw per far hull (vehicle core) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/roofStationKeepOut.selftest.mjs` | 0.0 | KEEP | vehicle rule, 0.0 s: 275 (lane roof-station-keepout-275, the owner's Oplot ask): no decor inside a roof station's traverse, on ever | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/vehicleMaterialRegistrationPath.selftest.mjs` | n/a | KEEP | vehicle rule, n/a s: battle-retention-279: a vehicle material reaches the shadow rig only through vehicleMaterialSetup (the ring we | default tier (npm test, the release gate; lane mode by its closure) |

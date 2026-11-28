@@ -76,9 +76,9 @@ const MOVED_ON_PURPOSE = Object.freeze({
   })])),
   challenger2e: Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
-    why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split; collision follows the drawn skin; CR2E R cheek L9/R10 -> L9/R9 (cr2e_turret_era_R fit -> drop:inShell: the settle leaves one cheek cassette standing off past FLOAT_TOL, owed to the cassette-seat lane; eraGameplayRegistration keeps ten) [armor, build, anatomy]',
+    why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split; collision follows the drawn skin; CR2E cheeks settled at L10/R10 by era-seat-279 608fa61b2b (each cheek cassette seated on its drawn surface; eraGameplayRegistration keeps ten) [armor, build, anatomy]',
   }),
-  ...Object.fromEntries(['amx30', 'amx30b2', 'bmp2', 'bmp3', 'bmp3_rok', 'challenger3', 'cv9040c', 'fv510', 'fv510_milan',
+  ...Object.fromEntries(['amx30', 'amx30b2', 'bmp2', 'bmp3', 'bmp3_rok', 'cv9040c', 'fv510', 'fv510_milan',
     'gepard_1a2', 'k1e1', 'k2b', 'kf51_panther', 'leclerc_s2', 'leclerc_sxxi', 'leo1a3dk', 'leo1a5', 'leo1a5dk', 'leo1a5dk1',
     'leopard_as1', 'm1a1', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a1_aim_sa_aus', 'm1a1ha',
     'olifant_mk1', 'olifant_mk1a', 'semel', 'shot_kal', 'strv103a', 'strv103b', 'strv103b_net', 'strv103e', 't14_152',
@@ -86,6 +86,17 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build, anatomy]',
   })])),
+  // era-seat-279 608fa61b2b (Main ruling 2026-11-28, era-seat ledger approved): floating ERA cassettes seat on the drawn
+  // surface behind them, so the armour that is their collision follows. challenger3 also moves by slab-mirror's settle
+  // (build, anatomy). Kinds measured by integ-279 fleetScope276 on the merge (dd6a50719d + 608fa61b2b)
+  challenger3: Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'slab-mirror-279: the settled slab split [build, anatomy]; era-seat-279 608fa61b2b: the turret-side ERA sits on the turret side [armor]',
+  }),
+  leo2a4_v: Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'era-seat-279 608fa61b2b (Main ruling 2026-11-28): ERA bricks seat on their drawn armour [armor, build, anatomy]',
+  }),
   ...Object.fromEntries(['bwp1', 'cv90', 'object695', 'tamoyo1', 'ua_cv9040c', 'vt4a1_baihu', 'ztz99a2_qinglong'].map((id) => [id, Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build]',
