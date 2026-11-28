@@ -9,7 +9,7 @@ function createFixture({
   transitionGate = false, battleCoverDelay = 0, pendingClearsAfter = 2,
   triggerAccepted = true, triggerError = null,
   onClearPresentation = null, placement = null, restore = null,
-  createEntryScheduler = undefined, onResetHudFrame = null, onShowGarage = null,
+  createEntryScheduler = undefined, onResetHudFrame = null, onShowGarage = null, onReleaseDormant = null,
 } = {}) {
   const game = createGameState();
   game.phase = 'battle';
@@ -78,7 +78,7 @@ function createFixture({
         await placement?.();
       },
       setDormant: (value) => calls.push(['worldDormant', value]),
-      releaseDormantForGarage: () => calls.push(['releaseDormant']),
+      releaseDormantForGarage: (nextMapId) => { calls.push(['releaseDormant', nextMapId]); onReleaseDormant?.(nextMapId); },
       setFarCascadeDormant: (value) => calls.push(['farDormant', value]),
       clearCamoOverrides: () => calls.push(['clearCamoOverrides']),
     },
@@ -187,6 +187,7 @@ function createFixture({
     advanceMs(milliseconds) { now += milliseconds; },
     setPreserveRoom(value) { preserveRoom = value; },
     setEntryPending,
+    setEntryCovering,
     setTriggerAccepted(value) { triggerAccepted = value; },
     setTriggerError(value) { triggerError = value; },
     setPlacement(value) { placement = value; },
@@ -1031,6 +1032,73 @@ const callNames = (fixture, from = 0) => fixture.calls.slice(from).map(([name]) 
   assert.equal(fixture.runtime.lastTrace.restoreSkipped, true);
   assert.equal(await fixture.runtime.recoverAfterContextRestore(() => true), false,
     'after Battle Again the next battle, not a Garage retry, owns a context restore');
+}
+
+// ---- (roster-growth-279) the dormant battlefield is released against the map the next battle will use ----
+{
+  const releases = (fixture) => fixture.calls.filter(([name]) => name === 'releaseDormant').map(([, next]) => next);
+  // a campaign trigger: starts its own battle (main.ts ui:campaignNext), no Garage Battle press
+  const campaign = (fixture, accepted = true) => () => {
+    fixture.calls.push(['campaignStart']);
+    if (!accepted) return 'unavailable';
+    fixture.setEntryCovering(true);
+    return 'started';
+  };
+
+  const ret = createFixture();
+  await ret.runtime.enter();
+  assert.deepEqual(releases(ret), [undefined], 'Return: once, the Garage pick decides');
+
+  const again = createFixture();
+  await again.runtime.battleAgain();
+  assert.deepEqual(releases(again), [undefined], 'Battle Again: once, the Garage pick decides (its Battle press uses it)');
+
+  const ladder = createFixture();
+  await ladder.runtime.battleAgain(campaign(ladder), 'verdant');
+  assert.deepEqual(releases(ladder), ['verdant'], 'Campaign: once, against the operation\'s map');
+  assert.ok(ladder.calls.findIndex(([name]) => name === 'releaseDormant') < ladder.calls.findIndex(([name]) => name === 'campaignStart'),
+    'released before the next battle starts building');
+
+  const prepared = createFixture();
+  prepared.setPreserveRoom(false);
+  assert.equal(await prepared.runtime.prepare(), true);
+  assert.deepEqual(releases(prepared), [], 'a preparation behind the report releases nothing: no button is pressed yet');
+  await prepared.runtime.enter();
+  assert.deepEqual(releases(prepared), [undefined], 'its Return handoff releases, on the Garage pick');
+
+  const preparedLadder = createFixture();
+  preparedLadder.setPreserveRoom(false);
+  assert.equal(await preparedLadder.runtime.prepare(), true);
+  await preparedLadder.runtime.battleAgain(campaign(preparedLadder), 'desert');
+  assert.deepEqual(releases(preparedLadder), ['desert'], 'a Campaign over the prepared Garage: its handoff, on the operation\'s map');
+
+  const refused = createFixture();
+  await assert.rejects(refused.runtime.battleAgain(campaign(refused, false), 'verdant'), /Battle Again is unavailable/);
+  assert.deepEqual(releases(refused), ['verdant', undefined],
+    'a Campaign that started nothing leaves the Garage up: its pick decides again (the skipped restore)');
+}
+
+// ---- (roster-growth-279) a Campaign retry keeps its world; a Battle Again on a random pick does not ----
+{
+  // main.ts's port, over a dormant verdant battlefield with the Garage pick at its default 'random'
+  // (worldActivationRuntime releaseDormantUnlessNext: kept when the next map is the dormant one's)
+  assert.match(mainSource, /releaseDormantForGarage: \(nextMapId\) => \{\s*if \(releasesDormantWorldAtGarage\(getDeviceTier\(\)\)\) worldRuntime\.releaseDormantUnlessNext\(nextMapId \?\? garage\.getSelectedMap\(\)\);/,
+    'main.ts releases against the next battle\'s map, else the Garage pick');
+  assert.match(mainSource, /bus\.on\('ui:campaignNext'[\s\S]{0,900}?battleAgainAction\.run\([\s\S]{0,400}?\}, mapId\);/,
+    'the campaign ladder hands its operation\'s map to the return');
+  const worldOn = (pick) => {
+    const world = { current: 'verdant', released: false };
+    const onReleaseDormant = (next) => { if ((next ?? pick) !== world.current) world.released = true; };
+    return { world, onReleaseDormant };
+  };
+  const retry = worldOn('random');
+  const retryFixture = createFixture({ onReleaseDormant: retry.onReleaseDormant });
+  await retryFixture.runtime.battleAgain(() => { retryFixture.setEntryCovering(true); return 'started'; }, 'verdant');
+  assert.equal(retry.world.released, false, 'a Campaign retry on verdant keeps the dormant verdant battlefield');
+  const random = worldOn('random');
+  const randomFixture = createFixture({ onReleaseDormant: random.onReleaseDormant });
+  await randomFixture.runtime.battleAgain();
+  assert.equal(random.world.released, true, 'Battle Again on a random pick (never the last map) releases it');
 }
 
 console.log('garageReturnRuntime.selftest: room preservation, canonical recovery, budgeted covered checkpoints, leave, rematch, and the prepared Garage pass');

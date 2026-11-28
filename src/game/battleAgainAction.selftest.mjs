@@ -36,6 +36,7 @@ function fixture() {
   const events = new Map(), logs = [], notices = [], closes = [], imports = [];
   const game = { phase: 'garage' }, onlineMatch = { current: null };
   let actionCalls = 0, nextAction = () => Promise.resolve();
+  const nextMaps = [];
   const show = createGarageReturnFailurePresenter(() => ({
     body: { textContent: '' }, setTitle() {},
     open() { notices.push(game.phase); },
@@ -47,12 +48,12 @@ function fixture() {
     emit(name) { for (const handler of events.get(name) ?? []) handler(); },
   };
   const owner = compose(createBattleAgainAction, {
-    battleAgain() { actionCalls++; return nextAction(); },
+    battleAgain(_trigger, nextMapId) { actionCalls++; nextMaps.push(nextMapId); return nextAction(); },
   }, game, onlineMatch, bus, { error: (...args) => logs.push(args) }, () => {
     const transfer = deferred(); imports.push(transfer); return transfer.promise;
   });
   return { ...owner, game, onlineMatch, bus, module, imports, notices, closes, logs,
-    setAction(value) { nextAction = value; }, get actionCalls() { return actionCalls; } };
+    setAction(value) { nextAction = value; }, get actionCalls() { return actionCalls; }, nextMaps };
 }
 
 // A real return emits Garage phase before it can fail. Duplicate clicks while
@@ -152,5 +153,12 @@ for (const change of ['phase', 'epoch', 'room']) {
   f.setAction(async () => {});
   await f.run();
   assert.equal(f.actionCalls, 2, 'failed notice transfer does not retain action ownership');
+}
+// (roster-growth-279) the campaign ladder's map reaches the return (its dormant release keeps that battlefield)
+{
+  const f = fixture();
+  await f.run(() => 'started', 'verdant');
+  await f.run();
+  assert.deepEqual(f.nextMaps, ['verdant', undefined], 'the next battle map passes through; a plain Battle Again passes none');
 }
 console.log('battleAgainAction.selftest: actual main wiring, coalescing, stale notices and failure observation pass');

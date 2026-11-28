@@ -3907,8 +3907,8 @@ const garageReturn = createGarageReturnAccess<BattleVisual>({
     currentMapId: () => currentWorld()?.mapId || null,
     ensureGaragePlacement: () => garageEnvironmentPresentation.activate(selectedGarageVariantId),
     setDormant: (dormant: boolean) => setWorldDormant(dormant),
-    releaseDormantForGarage: () => {
-      if (releasesDormantWorldAtGarage(getDeviceTier())) worldRuntime.releaseDormantUnlessNext(garage.getSelectedMap());
+    releaseDormantForGarage: (nextMapId) => {
+      if (releasesDormantWorldAtGarage(getDeviceTier())) worldRuntime.releaseDormantUnlessNext(nextMapId ?? garage.getSelectedMap());
     },
     setFarCascadeDormant: (dormant: boolean) => lighting.setFarCascadeDormant(dormant),
     clearCamoOverrides,
@@ -4189,7 +4189,7 @@ const soloBattleEntry = createSoloBattleEntryRuntime({
 });
 
 const battleAgainAction = createBattleAgainAction({
-  action: (trigger) => garageReturn.battleAgain(trigger),
+  action: (trigger, nextMapId) => garageReturn.battleAgain(trigger, nextMapId),
   loadFailure: () => import('./ui/garageReturnFailure.ts'),
   getPhase: () => game.phase,
   // (audit F2) the entry's identity is the entry lifecycle's serial: a spectator switch or a watchdog re-arm is not
@@ -4247,10 +4247,11 @@ bus.on('ui:campaignNext', (payload) => {
   const operationId = typeof request?.operationId === 'string' ? request.operationId : null;
   const mapId = typeof request?.mapId === 'string' ? request.mapId : null;
   if (!operationId || !mapId) return;
+  // (roster-growth-279) the operation's map is the next battle's: a retry on the same map keeps its dormant battlefield
   void battleAgainAction.run(() => {
     void beginLocalBattle({ specId: selectedVehicle.id, mapId, gameMode: 'frontline_assault', campaignOperationId: operationId });
     return 'started';
-  });
+  }, mapId);
 });
 
 // ---------------------------------------------------------------------------
