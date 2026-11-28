@@ -3011,7 +3011,8 @@ const soloBattleStart = createSoloBattleStartAccess({
       setCamoSweep: (work: Promise<void> | void) => { camoSweepP = Promise.resolve(work); },
     },
     world: {
-      resolveMapId,
+      // a solo 'random' pick draws the page's own Math.random (resolveMapId's rand is required, arch-3)
+      resolveMapId: (mapId: string) => resolveMapId(mapId, Math.random),
       switchMap,
       getActive: () => {
         const world = currentWorld();
@@ -3830,7 +3831,7 @@ async function debugStartBattle(
   const { startDebugBattle } = await import('./dev/debugBattleEntryRuntime.ts');
   return startDebugBattle({
     getPendingMapId: () => worldRuntime.pendingMapId,
-    resolveMapId,
+    resolveMapId: (mapId: string) => resolveMapId(mapId, Math.random),
     ensureFullFleet,
     ensureWorld: (nextMapId) => ensureWorld(nextMapId, null, { precompile: false }),
     preloadSoloAuthority: preloadSoloBattleRuntime,

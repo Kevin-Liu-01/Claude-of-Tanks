@@ -128,7 +128,8 @@ interface SpottingDependencies {
   concealers?: ConcealerDisc[];
   getCamoBonus?: (tank: SpottingTank) => number;
   getEquipment?: (tank: SpottingTank) => readonly string[] | null | undefined;
-  rng?: () => number;
+  /** The match's seeded stream for check staggering (ARCHITECTURE §1.4): required, never Math.random (arch-3). */
+  rng: () => number;
   teams?: readonly string[];
   /** Air Support's recon pass (sim/airSupport.ts): `team` holds tank `id` revealed now, whatever its eyes see. A reveal
    *  answers isSpotted as a sighting does, so the snapshots, the markers and the bots read it through the one filter. */
@@ -450,7 +451,7 @@ const TEAMS: readonly string[] = ['player', 'enemy'];
  * @param {(ent:object) => number} [deps.getCamoBonus] equipped-pattern bonus.
  * @param {(ent:object) => ?Array<string>} [deps.getEquipment] equipped item
  *   ids (see EQUIPMENT). Omit = no equipment effects.
- * @param {() => number} [deps.rng] deterministic PRNG for check staggering.
+ * @param {() => number} deps.rng deterministic PRNG for check staggering (required).
  * @returns {object} SpottingSystem
  */
 export function createSpottingSystem(deps: SpottingDependencies): SpottingSystem {
@@ -461,7 +462,8 @@ export function createSpottingSystem(deps: SpottingDependencies): SpottingSystem
   const concealers = deps.concealers || [];
   const getCamoBonus = typeof deps.getCamoBonus === 'function' ? deps.getCamoBonus : () => 0;
   const getEquipment = typeof deps.getEquipment === 'function' ? deps.getEquipment : () => null;
-  const rng = typeof deps.rng === 'function' ? deps.rng : Math.random;
+  if (typeof deps.rng !== 'function') throw new Error('createSpottingSystem: deps.rng (a seeded stream, ARCHITECTURE §1.4) is required');
+  const rng = deps.rng;
   const teams = Array.isArray(deps.teams) && deps.teams.length >= 2
     ? [...new Set(deps.teams.map(String))]
     : TEAMS;

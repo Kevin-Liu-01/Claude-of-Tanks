@@ -267,6 +267,8 @@ export const SELFTEST_SCANS = Object.freeze({
   // receipt for a second specifier resolver
   'tools/module-boundaries.mjs': tracked('{src,server,api,cloudflare}/**', 'middleware.ts'),
   'tools/module-boundaries.selftest.mjs': tracked('{api,cloudflare,scripts,server,src,tools}/**'),
+  // arch-3: the PRNG census runs every mulberry32 copy and reads the simulation, effects, world and vehicles (git ls-files)
+  'tools/prng-census.mjs': tracked('{api,cloudflare,server,src,tools}/**'),
   'tools/browser-launch-census.selftest.mjs': tracked('{api,scripts,server,src,tools}/**'),
   'tools/browser-tree-cap.selftest.mjs': tracked('{api,scripts,server,src,tools}/**'),
   'tools/typing-keys-census.selftest.mjs': tracked('src/**'),

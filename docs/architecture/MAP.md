@@ -77,7 +77,7 @@ because of hoisted function declarations or lazy closures (T-cycles).
 | Import-specifier resolution and edge reading in tools and receipts | 7 resolvers, 5 edge walkers | `tools/static-import-closure.mjs` | arch-1 (done: 3 resolvers and 4 walkers retired), T-graph-2 |
 | The two simulation loops (`state.ts simStep`, `authoritativeMatch.ts step`) | 2 | one core step with host callbacks | T-loop-1 (§1.6 named follow-up) |
 | Rule constants copied into both loops (`FIRE_TICK_S`, ram cooldown, impact thresholds, smoke cap 84 and life 18) | 2-4 each | `sim/impact.ts`, `sim/smokeScreen.ts`, `matchRuleset.ts` | T-rules-1 |
-| `mulberry32` | 46 definitions, 24 spellings, one sequence | one `sim/rng.ts` (needs §1.4 change) | T-rng-1 (pending confirmation) |
+| `mulberry32` | 134 step copies, 127 drawing §1.4's sequence; 7 seeded variants pinned with reasons | §1.4 keeps verbatim copies; `tools/prng-census.mjs` runs every copy | T-rng-1 declined; T-rng-1b done (arch-3) |
 | `clamp`/`lerp`/`smoothstep`/`wrapAngle` | 72/32/34/7, several rounding variants | `sim/scalar.ts`, `sim/detAngle.ts` by variant | T-scalar-1 |
 | HTML escaping | 32, four behaviours (one attribute-injection gap) | `src/ui/components/escape.ts` | T-ui-1 |
 | m:ss clock formatting | 12, disagreeing on rounding | `formatClock` beside `formatNumber` | T-ui-2 (player-visible) |

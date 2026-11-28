@@ -197,7 +197,8 @@ interface BotRouteOptions extends BotNavigationGridOptions {
   start?: Position2;
   goal?: Position2;
   navigation?: BotNavigationGrid | null;
-  rng?: () => number;
+  /** The bot's seeded stream (ARCHITECTURE §1.4): required, so no caller can fall back on Math.random (arch-3). */
+  rng: () => number;
   role?: string;
   spec?: TerrainMobilitySpec;
   useRoleDetour?: boolean;
@@ -1886,12 +1887,13 @@ export function planBotRoute({
   heightField,
   queryObstacles = null,
   getObstacles = () => [],
-  rng = Math.random,
+  rng,
   role = 'flanker',
   spec,
   useRoleDetour = true,
   requireGoalLevel = false,
-}: BotRouteOptions = {}): BotRoutePoint[] {
+}: BotRouteOptions): BotRoutePoint[] {
+  if (typeof rng !== 'function') throw new TypeError('planBotRoute: rng (a seeded stream, ARCHITECTURE §1.4) is required');
   if (!start || !goal) {
     throw new TypeError('start and goal are required');
   }
