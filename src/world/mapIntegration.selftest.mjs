@@ -19,7 +19,7 @@ for (const [index, id] of MAP_IDS.entries()) {
   assert.ok(isMapId(id), `${id}: lightweight admission`);
   assert.equal(getMapConfig(id).id, id, `${id}: full world lookup does not silently fall back`);
   assert.equal(getMapName(id), getMapConfig(id).name, `${id}: display name is canonical`);
-  assert.equal(resolveMapId(id), id, `${id}: explicit solo selection is retained`);
+  assert.equal(resolveMapId(id, () => { throw new Error('an explicit choice must not draw'); }), id, `${id}: explicit solo selection is retained`);
   assert.equal(resolveMapId(id, () => 0.5), id, `${id}: a room's fixed battlefield retains selection under the seeded draw`);
 }
 const source = await readFile(new URL('./props.ts', import.meta.url), 'utf8');

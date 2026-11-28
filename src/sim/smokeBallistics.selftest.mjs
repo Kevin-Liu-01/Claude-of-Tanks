@@ -51,7 +51,7 @@ const screen=shooter.combat.auxiliary.smoke,v=smokeVolume(screen,5,-2,{},()=>0);
 const viewer={...shooter,id:'viewer',state:{pos:{x:v.x,y:0,z:v.z-100}}};
 const enemy={...shooter,id:'enemy',team:'enemy',state:{pos:{x:v.x,y:0,z:v.z+100}}};
 for(const blocked of [true,false]){
- const spotting=createSpottingSystem({getTanks:()=>[viewer,enemy],opticalBlocked:(a,b)=>blocked&&smokeBlocks([screen],a,b,5,()=>0)});
+ const spotting=createSpottingSystem({getTanks:()=>[viewer,enemy],rng:()=>.5,opticalBlocked:(a,b)=>blocked&&smokeBlocks([screen],a,b,5,()=>0)});
  spotting.forceCheck(5);
  assert.equal(spotting.isSpotted(enemy.id,viewer.team,viewer),!blocked,'deployed smoke changes actual target acquisition');
 }

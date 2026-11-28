@@ -56,10 +56,10 @@ const tank=(id,team='alpha',bot=false)=>({id,team,bot,spec,state:{pos:new Vector
 }
 {
  const a=tank('observer'),b=tank('hidden','bravo');b.state.pos.z=600;
- const spotting=createSpottingSystem({getTanks:()=>[a,b],teams:['alpha','bravo'],alwaysVisible:matchRulesetFor('realistic').alwaysVisible});
+ const spotting=createSpottingSystem({getTanks:()=>[a,b],teams:['alpha','bravo'],rng:()=>.5,alwaysVisible:matchRulesetFor('realistic').alwaysVisible});
  assert.equal(spotting.testSpot(a,b,0),false);assert.equal(spotting.isSpotted(b.id,'alpha',a),false);
  a.aerial={kind:'gunship',active:true};b.state.pos.copy(a.state.pos);
- const air=createSpottingSystem({getTanks:()=>[a,b],teams:['alpha','bravo'],alwaysVisible:true});
+ const air=createSpottingSystem({getTanks:()=>[a,b],teams:['alpha','bravo'],rng:()=>.5,alwaysVisible:true});
  assert.equal(air.testSpot(b,a,0),false);assert.equal(air.isSpotted(a.id,'bravo',b),false);assert.equal(air.isSpotted(b.id,'alpha',a),true);
 }
 {

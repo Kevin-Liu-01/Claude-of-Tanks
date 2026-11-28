@@ -50,3 +50,24 @@ One entry per round: what was found, what changed, the checks run and what the p
   by the beacon's receipt (a planted `v: 3` fails it).
 - Checks: typecheck clean; test:lane 204 receipts, the one own red is the TEST-AUDIT regeneration for the integrator;
   `media-freshness` and `gpu-reset.browser` inherited, `changed-only/fresh` flaky.
+
+## Round 3: arch-3, the random-source census (2026-11-28)
+
+- Base: arch-2 (00b0f7d01c). integ/279 edits `src/sim/spotting.ts` (migration capture/restore) and `src/main.ts`, but
+  not the lines this round changes.
+- Ruling: T-rng-1 (one shared `mulberry32`) declined; §1.4 keeps verbatim copies. T-rng-1b instead.
+- Found: 134 functions step `0x6D2B79F5`. Their text differs (seed hashing, layout), so byte-equality would mean
+  regenerating hash-pinned modules. The census runs each copy's step on 7 seeds and compares its stream to §1.4's
+  (Main accepted output equality). 127 draw it exactly; 7 seeded variants are pinned with a reason each. Five other
+  sources sat in sim/fx/world/vehicles. Three were `Math.random` defaults: spotting, the bot route planner and
+  `resolveMapId`. Every simulation caller already passed a seeded stream, so none ran in the step, but a new caller
+  that left the argument out would compile and draw `Math.random` silently.
+- Change: `tools/prng-census.mjs` and its receipt. The three defaults are deleted, and the stream is a required,
+  checked argument. The compiler then found two page ports in `main.ts` that relied on the map default; they now
+  pass the page's `Math.random` explicitly (a solo pick, outside the step). Four receipts that leaned on the
+  fallback pass a fixed draw. The two remaining sources are pinned: the paint painter's texel LCG and modern2's
+  stowage Park-Miller, both fixed-seed and off the step, and converting either regenerates hash-pinned output.
+- Behaviour: none. Every runtime caller passed its stream before, and still does.
+- Controls: a drifted constant (61 to 63), `Math.random`, an LCG, a named generator, stale pins, and the spotting
+  fallback restored (the census fails) are all caught. Spotting, routes and map picks throw without a stream.
+
