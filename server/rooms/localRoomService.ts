@@ -26,6 +26,7 @@ import { ROOM_KEEPALIVE_REQUEST, ROOM_KEEPALIVE_RESPONSE, ROOM_MAX_PAYLOAD_BYTES
 import type { RoomEnvelope } from '../../src/mp/room/protocol.ts';
 import type { RoomPolicyGuards } from '../../src/mp/room/roomPolicy.ts';
 import { signSeatToken } from '../match/seatToken.ts';
+import { isUsableSeatSecret } from '../match/seatClaims.ts';
 import { statusOf } from '../match/control.ts';
 import { matchConcluded } from '../match/matchActor.ts';
 import type { MatchService } from '../match/service.ts';
@@ -152,7 +153,7 @@ export function createLocalRoomService({
   relayCredentials,
   maxRooms = 256,
 }: LocalRoomServiceOptions): LocalRoomService {
-  if (typeof seatSecret !== 'string' || seatSecret.length < 16) throw new TypeError('seatSecret must be at least 16 characters');
+  if (!isUsableSeatSecret(seatSecret)) throw new TypeError('seatSecret must be at least 16 characters');
   if (!Number.isInteger(maxRooms) || maxRooms < 1 || maxRooms > 4096) throw new TypeError('maxRooms must be 1..4096');
   const origins = allowedOrigins && allowedOrigins.length ? new Set(allowedOrigins.map((origin) => origin.trim())) : null;
   const rooms = new Map<string, RoomActor>();

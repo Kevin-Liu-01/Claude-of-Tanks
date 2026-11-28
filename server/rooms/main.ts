@@ -24,6 +24,7 @@ import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { installProcessShutdown } from '../processShutdown.ts';
 import { createLogger, parseLogLevel } from '../match/log.ts';
+import { isUsableSeatSecret } from '../match/seatClaims.ts';
 import { createRoomsServer } from './serve.ts';
 import { createRelayIssuer, pickRelayEnv } from '../relayCredentials.ts';
 import { ROOM_DEV_MAX_TEAM_SIZE } from '../../src/mp/room/protocol.ts';
@@ -39,7 +40,7 @@ function integerEnv(name: string, fallback: number, low: number, high: number): 
 async function startRoomsServerFromEnv(env: NodeJS.ProcessEnv = process.env) {
   const log = createLogger({ level: parseLogLevel(env.COT_MATCH_LOG_LEVEL) });
   let seatSecret = env.COT_MATCH_SEAT_SECRET ?? '';
-  if (seatSecret.length < 16) {
+  if (!isUsableSeatSecret(seatSecret)) {
     seatSecret = randomBytes(24).toString('hex');
     log.info('COT_MATCH_SEAT_SECRET unset: generated a per-run secret (LAN helper only)');
   }

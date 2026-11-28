@@ -22,6 +22,7 @@ import { createMatchActor, type MatchActor, type MatchActorOptions, type MatchAc
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
 import { createLocalRoomService, type LocalRoomOptions, type LocalRoomService } from './localRoomService.ts';
 import { verifySeatToken } from './seatToken.ts';
+import { isUsableSeatSecret } from './seatClaims.ts';
 import { createMatchControl } from './control.ts';
 import type { MatchStartRequest, MatchStatusSource } from './control.ts';
 import { serverWorldKernels } from './simKernels.ts';
@@ -257,7 +258,7 @@ export async function createMatchService({
   server: externalServer,
   worldKernels: kernelOption,
 }: MatchServiceOptions): Promise<MatchService> {
-  if (typeof seatSecret !== 'string' || seatSecret.length < 16) throw new TypeError('seatSecret must be at least 16 characters');
+  if (!isUsableSeatSecret(seatSecret)) throw new TypeError('seatSecret must be at least 16 characters');
   if (typeof controlSecret !== 'string' || controlSecret.length < 16) throw new TypeError('controlSecret must be at least 16 characters');
   if (!Number.isInteger(maxActors) || maxActors < 1 || maxActors > 1024) throw new TypeError('maxActors must be 1..1024');
   if (defaultBattleLimitS !== undefined && (!Number.isFinite(defaultBattleLimitS) || defaultBattleLimitS < 10 || defaultBattleLimitS > 3600)) {

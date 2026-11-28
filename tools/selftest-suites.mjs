@@ -2333,6 +2333,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'server/match/loop.selftest.mjs',
     'server/match/inputBuffer.selftest.mjs',
     'server/match/seatToken.selftest.mjs',
+    // arch-4: one seat-secret rule (isUsableSeatSecret); both signers hold it at the bound; no other module keeps a length
+    'server/match/seatSecretRule.selftest.mjs',
     'server/match/matchActor.selftest.mjs',
     'server/match/unseenShellMarks.selftest.mjs', // 2026-11-02 audit A13 (round 3): a viewer's unseen rounds stay within the wire's 256, ascending, every departure named in its frame; F4/E11 (round 4): no storage made again per frame (new-space bytes under --expose-gc), a kept frame keeps its own names
     'server/match/skipStarvation.selftest.mjs', // 2026-11-02 audit S1: a viewer withheld snapshots past the starvation limit is closed; a transient skip is not

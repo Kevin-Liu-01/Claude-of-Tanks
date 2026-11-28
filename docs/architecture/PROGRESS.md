@@ -71,3 +71,24 @@ One entry per round: what was found, what changed, the checks run and what the p
 - Controls: a drifted constant (61 to 63), `Math.random`, an LCG, a named generator, stale pins, and the spotting
   fallback restored (the census fails) are all caught. Spotting, routes and map picks throw without a stream.
 
+## Round 4: arch-4, one seat-secret rule (2026-11-28)
+
+- Base: arch-3 (08e90a9a1f). No file in integ/279's diff except the one left alone (`src/mp/host/migrationState.ts`).
+- Found: nine modules judged whether a seat or host secret was long enough by their own `length < 16` / `>= 16`: the
+  Node signer, the browser host's signer, the rooms Worker (its own `seatSecretUsable`), the rooms service entry, the
+  match service, the local room service, the browser host's boot, the match session's host-secret pick and the migration
+  state. Nothing tied them together. The browser host's Web Crypto signer had no caller but its own receipt; the host
+  only verifies tokens, and the room is the one signer.
+- Options weighed: an equality receipt over the copies (keeps nine); one constant only (each module still writes its
+  own comparison); one predicate beside the claims, `isUsableSeatSecret`, every module asking it (chosen); and deleting
+  the dead web signer instead of migrating it.
+- Change: `SEAT_SECRET_MIN_CHARS` and `isUsableSeatSecret` in `server/match/seatClaims.ts` (a leaf); eight modules ask
+  it. The Worker's copy and the web signer are deleted, and the web verifier's receipt signs its bad-claims token by
+  hand. The match service's `controlSecret` (the admin bearer, its own bound) and the migration state (279 rewrites
+  it) are pinned shrink-only with reasons.
+- Behaviour: none. Same bound and same messages; token bytes come from the one Node signer as before.
+- Receipt: `server/match/seatSecretRule.selftest.mjs`. The rule at 15, 16 and non-strings; the signer at the bound; a
+  census of every `<secret>.length` compared to a number across services, the Worker and the page (3,093 modules).
+  Planted copies (a name and a member) are caught, a non-secret length is not, and restoring `server/rooms/main.ts`'s
+  old check fails it.
+

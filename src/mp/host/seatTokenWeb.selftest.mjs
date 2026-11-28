@@ -1,11 +1,11 @@
-// The Web Crypto seat-token verifier against the room's Node signer and back: a token the room signs verifies in the
-// browser host, a token the double signs with Web Crypto verifies in the service, every tampering class is refused
+// The Web Crypto seat-token verifier against the room's Node signer: a token the room signs verifies in the browser host
+// (the host only verifies; the room is the one signer, arch-4), every tampering class is refused
 // with the service's reason (malformed, bad_signature, bad_claims, expired, not_yet_valid), and the per-match host
 // secret derivation (sha256Hex) matches the room's.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { signSeatToken, verifySeatToken } from '../../../server/match/seatToken.ts';
-import { base64UrlToBytes, bytesToBase64Url, sha256HexWeb, signSeatTokenWeb, verifySeatTokenWeb } from './seatTokenWeb.ts';
+import { base64UrlToBytes, bytesToBase64Url, sha256HexWeb, verifySeatTokenWeb } from './seatTokenWeb.ts';
 
 const SECRET = 'a-per-match-host-secret-0123456789abcdef';
 const now = 1_700_000_000_000;
@@ -16,12 +16,6 @@ const token = signSeatToken(SECRET, claims);
 const verified = await verifySeatTokenWeb(SECRET, token, now);
 assert.equal(verified.ok, true);
 assert.deepEqual(verified.claims, claims);
-
-// ---- web-signed → node-verified (and web-verified)
-const webToken = await signSeatTokenWeb(SECRET, claims);
-assert.equal(webToken, token, 'both signers produce the same token bytes');
-assert.equal(verifySeatToken(SECRET, webToken, now).ok, true);
-assert.equal((await verifySeatTokenWeb(SECRET, webToken, now)).ok, true);
 
 // ---- refusals, with the service's reasons
 assert.equal((await verifySeatTokenWeb('another-secret-0123456789abcdef', token, now)).reason, 'bad_signature');
@@ -34,7 +28,9 @@ assert.equal((await verifySeatTokenWeb(SECRET, token, claims.iat - 61_000)).reas
 const [payload] = token.split('.');
 const tampered = `${bytesToBase64Url(new TextEncoder().encode(JSON.stringify({ ...claims, seat: 4 })))}.${token.split('.')[1]}`;
 assert.equal((await verifySeatTokenWeb(SECRET, tampered, now)).reason, 'bad_signature', 'a re-encoded payload fails the signature');
-const badClaims = await signSeatTokenWeb(SECRET, { ...claims, v: 2 });
+// a correctly signed token whose claims the room would never sign (the signer refuses them, so sign it by hand)
+const badPayload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({ ...claims, v: 2 })));
+const badClaims = `${badPayload}.${createHmac('sha256', SECRET).update(badPayload).digest('base64url')}`;
 assert.equal((await verifySeatTokenWeb(SECRET, badClaims, now)).reason, 'bad_claims');
 assert.equal(verifySeatToken(SECRET, badClaims, now).reason, 'bad_claims', 'the service agrees');
 void payload;
@@ -52,4 +48,4 @@ assert.equal(base64UrlToBytes('not base64!'), null);
 const derived = await sha256HexWeb('room-seat-secret-0123456789:m1-deadbeef');
 assert.equal(derived, createHash('sha256').update('room-seat-secret-0123456789:m1-deadbeef').digest('hex'));
 assert.equal(derived.length, 64);
-console.log('seatTokenWeb.selftest: web and node signers agree, every refusal reason matches, the host secret derivation matches');
+console.log('seatTokenWeb.selftest: the room-signed token verifies in the browser host, every refusal reason matches, the host secret derivation matches');
