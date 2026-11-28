@@ -3666,6 +3666,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/cloud-history.browser.selftest.mjs',
     // mobile-gpu-reset-277: a real WebGL context loss sends the graphics-reset record the sink accepts
     'tools/gpu-reset.browser.selftest.mjs',
+    // roster-growth-279: on real WebGL2, a deleted program frees its attached shaders through the renderer context's
+    // wrapper (three r185 frees them only on first use), and a shader shared by a live program stays usable
+    'tools/context-shader-release.browser.selftest.mjs',
     'tools/late-fx-matrix.browser.selftest.mjs',
     'tools/vehicle-ground-occlusion.browser.selftest.mjs',
     'tools/articulated-shadow-batch.browser.selftest.mjs',
