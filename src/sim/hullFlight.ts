@@ -40,7 +40,8 @@ export interface HullFlightState {
   _body?: { autoRighting?: boolean };
   /** The nozzle the flight last fired (movement.ts TankState._boostNozzle; 0 none since the ground). */
   _boostNozzle?: number;
-  /** The burn under way (s left; movement.ts TankState._boostBurnS): a press waits for it to end. */
+  /** The burn under way (s left; movement.ts TankState._boostBurnS): a boost press waits for it to end; Turbo takes it over
+   *  (movement.ts applyTankTurbo). */
   _boostBurnS?: number;
   /** The flight's boosts spent (movement.ts TankState._boostsUsed): cleared on the ground. */
   _boostsUsed?: number;
