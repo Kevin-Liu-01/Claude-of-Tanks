@@ -9,6 +9,8 @@
 // Pure over the fleet it is given: src/vehicles/fleetBattleBuilds.selftest.mjs passes the real fleetFactory (manual
 // `fleet` suite), fleetBattleBuildsHarness.selftest.mjs a scripted one with planted errors (default tier).
 
+import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
+
 /** The roles a battle builds (rosterState textureQualityFor and buildRosterVisual; battlePresentation seatVisualOptions). */
 export const BATTLE_BUILD_ROLES = Object.freeze([
   Object.freeze({ role: 'player', quality: 'preview', playerActor: true, deviceTier: 'desktop' }),
@@ -34,11 +36,13 @@ export async function battleBuildFindings({ fleet, ids, roles = BATTLE_BUILD_ROL
   target.warn = (...args) => record('console.warn', text(args));
   try {
     for (const id of ids) {
+      await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
       current = { id, role: 'load' };
       let loaded = true;
       try { await fleet.ensureTankBuilders([id]); } catch (error) { loaded = false; record('throw', text([error])); }
       if (loaded) {
         for (const { role, quality, playerActor, deviceTier } of roles) {
+          await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
           current = { id, role };
           let visual = null;
           try {

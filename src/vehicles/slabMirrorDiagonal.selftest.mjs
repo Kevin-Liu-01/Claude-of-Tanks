@@ -13,6 +13,7 @@ import { Raycaster, Vector3 } from 'three';
 import { settleSlabDiagonals, slabMirrorCensus } from './slabDiagonalSettle.ts';
 import { setSlabTable, slabTableOf } from './factoryGeometry.ts';
 import { createTank } from './tankFactory.ts';
+import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 
 const BUILD = { proceduralOnly: true, quality: 'high', camoSeed: 4242, geometryReceipt: true, batchStatic: false };
 const IDS = ['challenger2e', 'abramsx', 'fv510', 'pl01'];
@@ -39,8 +40,10 @@ function cheekDepths(root) {
 }
 
 for (const id of IDS) {
+  await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
   const results = {};
   for (const settle of [true, false]) {
+    await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
     const tank = createTank(id, null, { ...BUILD, slabDiagonalSettle: settle });
     const census = slabMirrorCensus(tank.root);
     const meshes = [];

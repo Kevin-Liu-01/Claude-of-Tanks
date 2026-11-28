@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { installCanvasFixture } from './canvasFixture.test-support.mjs';
+import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 
 const restoreCanvas = installCanvasFixture();
 const { createTank, ensureTankBuilder } = await import('./fleetFactory.ts');
@@ -55,6 +56,7 @@ const settleFar = async (visual, state, dist = 200) => {
 const rows = [];
 // (274) t80u: its paint carries a searchlight lens (the night mask), and still carries the draw
 for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
+  await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
   noteFarLodBuild(0, 0);
   await ensureTankBuilder(id);
   const state = createTankState(getSpec(id), new THREE.Vector3(0, 0, 0), 0);
@@ -184,6 +186,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   const ids = ['c1_ariete', 'olifant_mk1', 'type59', 't90m', 'kv2', 'leo2a6'];
   const fleet = [];
   for (const id of ids) {
+    await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
     await ensureTankBuilder(id);
     fleet.push({ id, visual: build(id), state: createTankState(getSpec(id), new THREE.Vector3(0, 0, 0), 0) });
   }

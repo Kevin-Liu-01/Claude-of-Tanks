@@ -47,6 +47,7 @@ import { createDedicatedWorldCollision } from '../../server/dedicatedWorldCollis
 import { createCollisionManifestLoader } from '../../server/collisionManifestLoader.ts';
 import { createHeadlessCollisionWorld } from '../world/headlessCollisionWorld.ts';
 import { SUPPORT_STEP_UP_M } from './structureSupport.ts';
+import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 
 const MAP = 'verdant';
 const SEED = 7;
@@ -190,6 +191,7 @@ async function runBattle(authorityWorld, pageWorld, ticks, perturb, { chosen, au
   const authorityOf = (entity) => match.entityById.get(entity.id);
   // t0: the page's hulls take the authority's settled state; the support samples are re-read on both sides
   for (const entity of game.tanks) {
+    await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
     const authority = authorityOf(entity);
     // (276) the page fires from sim/gunPose.ts as the authority does: the visual draws, it poses no round
     // (275) the drawn footprint, skewed off its receipt by `drawnSkewM` (its floor raised, its run shortened) when asked
@@ -327,6 +329,7 @@ async function realAiBattle(authorityWorld, pageWorld, ticks, perturb, foeRecord
   match.onMatchReady();
   const authorityOf = (entity) => match.entityById.get(entity.id);
   for (const entity of game.tanks) {
+    await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
     const authority = authorityOf(entity);
     // (276) the page fires from sim/gunPose.ts as the authority does: the visual draws, it poses no round
     entity.visual = { root: new Group(), contactGeom: drawnContact(entity.specId), recoilKick() {}, setDestroyed() {}, syncFromState() {}, setVisible() {}, dispose() {} };
@@ -588,6 +591,7 @@ async function modeBattle(authorityWorld, pageWorld, ticks, perturb) {
     state.yaw = at.yaw;
   }
   for (const entity of game.tanks) {
+    await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
     const authority = authorityOf(entity);
     // (276) the page fires from sim/gunPose.ts as the authority does: the visual draws, it poses no round
     entity.visual = { root: new Group(), contactGeom: drawnContact(entity.specId), recoilKick() {}, setDestroyed() {}, syncFromState() {}, setVisible() {}, dispose() {} };

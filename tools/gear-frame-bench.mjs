@@ -19,6 +19,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { betweenBuilds } from './build-loop-yield.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 export const GEAR_BENCH_IDS = ['mbt70', 'stb1', 'type74', 'strv103b', 'udes03', 'leclerc_s1', 'challenger2',
@@ -71,6 +72,7 @@ async function buildRig(root, ids) {
   const units = [];
   try {
     for (const id of ids) {
+      await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
       built.length = 0;
       createTank(id, null, { proceduralOnly: true, quality: 'high' });
       for (const u of built) {
