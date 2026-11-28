@@ -70,3 +70,5 @@ changing; take those after it ships.
 | T-tools-2 | Ratchets: free-port finders onto `bindFirstFree`; Vite servers onto `toolServerOptions`; `sleep`/`sha256` helpers | 5, ~110, 116 | none | open |
 | T-tools-3 | Delete dead tools: `tools/mp-soak.mjs` (spawns the deleted `server/match/main.ts`), the 17 unreferenced tools | | none | open |
 | T-tools-4 | Gate library code out of `gate.mjs` into `red-receipts.mjs` | `lane-reds.mjs` imports a CLI entry | none | open |
+| T-tools-check-1 | `test-audit --check` fails whenever `--write` would change docs/TEST-AUDIT.md | Main 2026-11-28: it passed on integ/279 with five rows missing | tooling only | DONE arch-6 |
+| T-tools-check-2 | `run-selftests` partial tier: fail when a tier run silently drops registered receipts, naming them | Main 2026-11-28 | tooling only | open (run-selftests.mjs is hot in 279: after it ships) |
