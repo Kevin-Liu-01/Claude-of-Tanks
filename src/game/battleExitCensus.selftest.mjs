@@ -147,5 +147,42 @@ assert.ok(census.modules.includes('src/game/rosterState.ts'), 'imported helpers 
   assert.deepEqual(battleExitCensus({ [lifecycle]: reverted }).missing, ['_obstacleWorld'], 'control: the reverted fix fails');
 }
 
+// ---- a closure made in main's setupBattle wrapper shares its scope, which holds the battle's world: handed to a long-lived
+// owner's setter (shotInfo.setReplayProbe kept one until the next battle), it kept the released world reachable ----
+/** Closures made inside main.ts's `setupBattle:` wrapper and handed to a `set*` method: each names its call. */
+function wrapperClosuresStored(mainSource) {
+  const sf = ts.createSourceFile('src/main.ts', mainSource, ts.ScriptTarget.Latest, true);
+  const wrappers = [];
+  const find = (n) => {
+    if (ts.isPropertyAssignment(n) && ts.isIdentifier(n.name) && n.name.text === 'setupBattle'
+      && (ts.isArrowFunction(n.initializer) || ts.isFunctionExpression(n.initializer))) wrappers.push(n.initializer);
+    ts.forEachChild(n, find);
+  };
+  find(sf);
+  const stored = [];
+  for (const wrapper of wrappers) {
+    const visit = (n) => {
+      if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && /^set[A-Z]/.test(n.expression.name.text)
+        && n.arguments.some((arg) => ts.isArrowFunction(arg) || ts.isFunctionExpression(arg))) {
+        stored.push(`${n.expression.name.text} at line ${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(wrapper.body);
+  }
+  return { wrappers: wrappers.length, stored };
+}
+{
+  const mainSource = readFileSync(join(ROOT, 'src/main.ts'), 'utf8');
+  const tree = wrapperClosuresStored(mainSource);
+  assert.ok(tree.wrappers >= 1, 'main.ts has its setupBattle wrapper');
+  assert.deepEqual(tree.stored, [], 'no closure made in the setupBattle wrapper is handed to a setter (make it outside)');
+  // control: the old probe, an arrow made in the wrapper, is named
+  const reverted = mainSource.replace('setReplayProbe(replayRecorderActive)', 'setReplayProbe(() => replayRecorder.active)');
+  assert.notEqual(reverted, mainSource);
+  assert.equal(wrapperClosuresStored(reverted).stored.length, 1, 'control: the old in-wrapper probe is named');
+}
+
 console.log(`battleExitCensus selftest: ${census.assigned.size} battle fields across ${census.modules.length} modules, each cleared at the Garage `
-  + `return or kept with a named reason (${Object.keys(KEPT).length}); a planted field and the reverted fix fail`);
+  + `return or kept with a named reason (${Object.keys(KEPT).length}); no closure of main's setupBattle wrapper handed to a setter; `
+  + `a planted field, the reverted fix and the old in-wrapper probe fail`);

@@ -3003,6 +3003,11 @@ const networkBattleIntentCover = createIntentCover({
   coverRendering: battleEntryLifecycle.coverRendering,
   uncoverRendering: battleEntryLifecycle.uncoverRendering,
 });
+// (roster-growth-279) the HUD's replay probes, made once out here: an arrow made inside the setupBattle wrapper below
+// shares its scope, which holds the battle's world (the recorded setup's closure reads it), so the probe shotInfo keeps
+// until the next battle kept the desktop-released world reachable through the Garage (a heap snapshot's retainer path)
+const replayNeverRecorded = (): boolean => false;
+const replayRecorderActive = (): boolean => replayRecorder.active;
 const soloBattleStart = createSoloBattleStartAccess({
   options: () => ({
     state: {
@@ -3060,7 +3065,7 @@ const soloBattleStart = createSoloBattleStartAccess({
         pendingReplay = null;
         // a saved replay: set up as recorded (replaySetup.ts), never recorded itself, then posed by the viewer
         if (replay) {
-          currentHud()?.shotInfo.setReplayProbe(() => false);
+          currentHud()?.shotInfo.setReplayProbe(replayNeverRecorded);
           const result = replay.runRecordedSetup(battle as unknown as Parameters<typeof runRecordedSetup>[0], replay.recording.header,
             (playerSpecId, recorded) => setupBattle(battle, playerSpecId, world, { ...options, ...recorded }));
           if (!replayViewerOwner.current?.attach(replay.recording, replay.file, world as unknown as ReplayManifestWorld)) {
@@ -3068,7 +3073,7 @@ const soloBattleStart = createSoloBattleStartAccess({
           }
           return result;
         }
-        currentHud()?.shotInfo.setReplayProbe(() => replayRecorder.active);
+        currentHud()?.shotInfo.setReplayProbe(replayRecorderActive);
         replayRecorder.beginSetup(battle as unknown as RecorderGame, specId, (options ?? {}) as ReplaySetupOptions);
         try { return setupBattle(battle, specId, world, options); } finally { replayRecorder.endSetup(); }
       },
