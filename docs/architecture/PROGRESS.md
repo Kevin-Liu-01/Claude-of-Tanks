@@ -127,3 +127,22 @@ One entry per round: what was found, what changed, the checks run and what the p
   rewritten decision that always differs, a moved total) and checks the page against itself is clean. On this branch
   `--check` names the four receipts this lane registered, and after a scratch `--write` (reverted) it exits 0.
 
+## Round 7: arch-7, dead seams in the room and host code (2026-11-28)
+
+- Base: arch-6 (f85b6b2c37). No file in integ/279's diff; its `docs/MULTIPLAYER-V2.md` hunks are past line 2513, and
+  this round edits lines 359, 895 and 1590.
+- Found:
+  - The rooms Worker reached its match host through `cloudflare/rooms/src/matchHost.ts`, a module that only
+    returned `createP2pMatchHost()`.
+  - `src/mp/host/inProcessHost.ts` sat in the runtime graph although only receipts and tools import it.
+  - Two different modules were both named `localRoomService.ts` and exported `LocalRoomService` and
+    `createLocalRoomService`: the room protocol (`server/rooms`) and the match service's own registry (`server/match`).
+  - `server/dedicatedWorldCollisionBrowser.ts` had no caller but one receipt, which `worldCollision.selftest` covers.
+- Change: the Worker calls `createP2pMatchHost` itself and the pass-through is deleted, so the Worker's closure goes
+  from 56 files to 55. `inProcessHost.test-support.ts` (20 importers updated) leaves the runtime graph. The match
+  service's registry is `server/match/serviceRooms.ts` (`ServiceRooms`, `createServiceRooms`, `ServiceRoom*`). The
+  browser collision adapter and its receipt section are deleted. Docs follow.
+- Behaviour: none.
+- Dead-tool census: the only unreferenced tools are 16 media-r5 scene scripts, left for Main as media provenance;
+  `mp-soak.mjs` is live.
+

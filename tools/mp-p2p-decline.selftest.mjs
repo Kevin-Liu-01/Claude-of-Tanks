@@ -14,7 +14,7 @@ import { createRoomsServer } from '../server/rooms/serve.ts';
 import { silentLogger } from '../server/match/log.ts';
 import { createP2pRoomDouble } from './mp-p2p-room-double.ts';
 import { createHeadlessSession, memoryStorage, scriptedControls } from '../src/mp/session/headlessSession.ts';
-import { createInProcessHostPort } from '../src/mp/host/inProcessHost.ts';
+import { createInProcessHostPort } from '../src/mp/host/inProcessHost.test-support.ts';
 import { RtcWorld } from '../src/mp/transport/rtcDouble.test-support.ts';
 import { ROOM_MATCH_REPORT_STALE_AFTER_MS } from '../src/mp/room/protocol.ts';
 import { HOST_STATE, MATCH_PHASE, SESSION_ROLE } from './mp-states.mjs';

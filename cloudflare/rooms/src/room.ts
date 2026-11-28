@@ -26,7 +26,7 @@ import { RoomActor } from '../../../src/mp/room/roomActor.ts';
 import type { RoomActorState, RoomSocketRecord } from '../../../src/mp/room/roomActor.ts';
 import { ROOM_KEEPALIVE_REQUEST, ROOM_KEEPALIVE_RESPONSE, parseRoomRoute } from '../../../src/mp/room/protocol.ts';
 import type { RoomEnvelope } from '../../../src/mp/room/protocol.ts';
-import { createMatchHost } from './matchHost.ts';
+import { createP2pMatchHost } from '../../../src/mp/room/p2pMatchHost.ts';
 import { endEvent, mayDeallocate } from './eventEnd.ts';
 import { MAX_PENDING_SOCKETS, MAX_SOCKETS, allowedOrigin, frameText, isWebSocketUpgrade, json } from './util.ts';
 
@@ -111,7 +111,8 @@ export class Room extends DurableObject<Env> {
       sha256Hex: (text) => createHash('sha256').update(text).digest('hex'),
       seatSecret: this.env.MATCH_SEAT_SECRET,
       signSeatToken,
-      matchHost: createMatchHost(),
+      // where a room's match runs: in the host commander's browser (docs/MULTIPLAYER-V2.md §13); the Worker carries no game traffic
+      matchHost: createP2pMatchHost(),
       send: (socketId, message) => this.#send(socketId, message),
       closeSocket: (socketId, reason) => this.#close(socketId, reason),
       schedule: (atMs) => { this.#alarmWanted = atMs; },

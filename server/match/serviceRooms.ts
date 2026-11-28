@@ -1,8 +1,8 @@
 /**
- * LocalRoomService: the room side for tests, receipts, the soak and the LAN
- * helper. It does what the Room Durable Object will do for the match
- * service — hold a roster, sign seat tokens with the shared secret, start
- * the actor and receive the verdict — with nothing persistent.
+ * ServiceRooms: the match service's own room registry (its admin API creates rooms here), for tests, receipts, the
+ * soak and the LAN helper. It does for the match service what the Room Durable Object does for a room — hold a
+ * roster, sign seat tokens with the shared secret, start the actor and receive the verdict — with nothing persistent.
+ * Not the room protocol: that is `server/rooms/localRoomService.ts` (`LocalRoomService`, renamed apart in arch-7).
  */
 import type { CloseReasonId } from '../../src/mp/wire/constants.ts';
 import type { ActorBotSpec, ActorSeatSpec, MatchActor, MatchActorOptions, MatchVerdict } from './matchActor.ts';
@@ -10,7 +10,7 @@ import { signSeatToken, type SeatClaims } from './seatToken.ts';
 import type { MatchService } from './service.ts';
 import { silentLogger, type Logger } from './log.ts';
 
-interface LocalRoomSeat {
+interface ServiceRoomSeat {
   playerId: string;
   name: string;
   team: 'alpha' | 'bravo' | 'spectator';
@@ -18,12 +18,12 @@ interface LocalRoomSeat {
   seat?: number;
 }
 
-export interface LocalRoomOptions {
+export interface ServiceRoomOptions {
   roomId?: string;
   mapId: string;
   mode?: string;
   seed?: number;
-  seats: LocalRoomSeat[];
+  seats: ServiceRoomSeat[];
   bots?: ActorBotSpec[];
   countdownS?: number;
   battleLimitS?: number;
@@ -33,7 +33,7 @@ export interface LocalRoomOptions {
   endedLingerTicks?: number;
 }
 
-interface LocalRoom {
+interface ServiceRoom {
   roomId: string;
   actor: MatchActor;
   seats: ActorSeatSpec[];
@@ -42,17 +42,17 @@ interface LocalRoom {
   claims: Map<string, SeatClaims>;
 }
 
-export interface LocalRoomService {
+export interface ServiceRooms {
   readonly verdicts: MatchVerdict[];
-  createRoom(options: LocalRoomOptions): LocalRoom;
+  createRoom(options: ServiceRoomOptions): ServiceRoom;
   /** Issue (or re-issue) a token for a seated player, e.g. for a reconnect test. */
-  issueToken(room: LocalRoom, playerId: string, ttlMs?: number): string;
+  issueToken(room: ServiceRoom, playerId: string, ttlMs?: number): string;
   closeRoom(roomId: string, reason?: CloseReasonId): boolean;
 }
 
 let roomCounter = 0;
 
-export function createLocalRoomService({
+export function createServiceRooms({
   service,
   seatSecret,
   wallClock = () => Date.now(),
@@ -62,11 +62,11 @@ export function createLocalRoomService({
   seatSecret: string;
   wallClock?: () => number;
   log?: Logger;
-}): LocalRoomService {
+}): ServiceRooms {
   const verdicts: MatchVerdict[] = [];
-  const rooms = new Map<string, LocalRoom>();
+  const rooms = new Map<string, ServiceRoom>();
 
-  function sign(room: LocalRoom, spec: ActorSeatSpec, ttlMs: number): { token: string; claims: SeatClaims } {
+  function sign(room: ServiceRoom, spec: ActorSeatSpec, ttlMs: number): { token: string; claims: SeatClaims } {
     const iat = wallClock();
     const claims: SeatClaims = {
       v: 1, roomId: room.roomId, seat: spec.seat, playerId: spec.playerId, name: spec.name.slice(0, 32) || spec.playerId,
@@ -86,7 +86,7 @@ export function createLocalRoomService({
         used.add(number);
         return { seat: number, playerId: seat.playerId, name: seat.name, team: seat.team, specId: seat.specId };
       });
-      const room: LocalRoom = { roomId, actor: null as unknown as MatchActor, seats, tokens: new Map(), claims: new Map() };
+      const room: ServiceRoom = { roomId, actor: null as unknown as MatchActor, seats, tokens: new Map(), claims: new Map() };
       room.actor = service.createActor({
         roomId, mapId: options.mapId, mode: options.mode, seed: options.seed ?? 6000, seats, bots: options.bots,
         countdownS: options.countdownS, battleLimitS: options.battleLimitS, world: options.world,

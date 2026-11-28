@@ -20,7 +20,7 @@ import type { ClientLink } from './link.ts';
 import { createLogger, type Logger } from './log.ts';
 import { createMatchActor, type MatchActor, type MatchActorOptions, type MatchActorStats } from './matchActor.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
-import { createLocalRoomService, type LocalRoomOptions, type LocalRoomService } from './localRoomService.ts';
+import { createServiceRooms, type ServiceRoomOptions, type ServiceRooms } from './serviceRooms.ts';
 import { verifySeatToken } from './seatToken.ts';
 import { isUsableSeatSecret } from './seatClaims.ts';
 import { createMatchControl } from './control.ts';
@@ -87,7 +87,7 @@ export interface MatchService {
   /** A room's match for a status read: its actor, or the final reading of one that stopped itself (control.ts MatchStatusSource). */
   matchStatusSource(roomId: string): MatchStatusSource | undefined;
   /** The embedded room side (tokens + actors) the admin API and local tooling use. */
-  readonly rooms: LocalRoomService;
+  readonly rooms: ServiceRooms;
   createActor(options: Omit<MatchActorOptions, 'log' | 'now'> & Partial<Pick<MatchActorOptions, 'log' | 'now'>>): MatchActor;
   removeActor(roomId: string, reason?: CloseReasonId): boolean;
   stats(): MatchServiceStats;
@@ -143,12 +143,12 @@ function optionalNumber(value: unknown, field: string, low: number, high: number
 }
 
 /** Validate a room-creation body before the actor sees it (the actor re-validates the roster). */
-function roomOptionsFromBody(body: Record<string, unknown>): LocalRoomOptions {
+function roomOptionsFromBody(body: Record<string, unknown>): ServiceRoomOptions {
   const mapId = optionalString(body.mapId, 'mapId', ID_RE);
   if (!mapId) throw Object.assign(new Error('mapId is required'), { status: 400 });
   const seatsRaw = body.seats;
   if (!Array.isArray(seatsRaw) || seatsRaw.length > 64) throw Object.assign(new Error('seats must be an array of at most 64'), { status: 400 });
-  const seats: LocalRoomOptions['seats'] = seatsRaw.map((entry, index) => {
+  const seats: ServiceRoomOptions['seats'] = seatsRaw.map((entry, index) => {
     const seat = entry && typeof entry === 'object' ? entry as Record<string, unknown> : {};
     const team = seat.team as 'alpha' | 'bravo' | 'spectator';
     if (team !== 'alpha' && team !== 'bravo' && team !== 'spectator') throw Object.assign(new Error(`seats[${index}].team is invalid`), { status: 400 });
@@ -162,7 +162,7 @@ function roomOptionsFromBody(body: Record<string, unknown>): LocalRoomOptions {
   });
   const botsRaw = body.bots ?? [];
   if (!Array.isArray(botsRaw) || botsRaw.length > 64) throw Object.assign(new Error('bots must be an array of at most 64'), { status: 400 });
-  const bots: NonNullable<LocalRoomOptions['bots']> = botsRaw.map((entry, index) => {
+  const bots: NonNullable<ServiceRoomOptions['bots']> = botsRaw.map((entry, index) => {
     const bot = entry && typeof entry === 'object' ? entry as Record<string, unknown> : {};
     const team = bot.team as 'alpha' | 'bravo';
     if (team !== 'alpha' && team !== 'bravo') throw Object.assign(new Error(`bots[${index}].team is invalid`), { status: 400 });
@@ -187,7 +187,7 @@ function roomOptionsFromBody(body: Record<string, unknown>): LocalRoomOptions {
     bots,
     countdownS: optionalNumber(body.countdownS, 'countdownS', 0, 600),
     battleLimitS: optionalNumber(body.battleLimitS, 'battleLimitS', 1, 86_400),
-    world: world as LocalRoomOptions['world'],
+    world: world as ServiceRoomOptions['world'],
     tokenTtlMs: optionalNumber(body.tokenTtlMs, 'tokenTtlMs', 1000, 7 * 86_400_000),
     endedLingerTicks: optionalNumber(body.endedLingerTicks, 'endedLingerTicks', 0, 36_000),
   };
@@ -362,7 +362,7 @@ export async function createMatchService({
     },
   });
 
-  let rooms: LocalRoomService;
+  let rooms: ServiceRooms;
 
   /**
    * The admin surface local tooling and the soak use (bearer = the seat secret, never a player credential):
@@ -544,6 +544,6 @@ export async function createMatchService({
       log.info('match service closed');
     },
   };
-  rooms = createLocalRoomService({ service, seatSecret, log });
+  rooms = createServiceRooms({ service, seatSecret, log });
   return service;
 }

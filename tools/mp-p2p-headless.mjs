@@ -28,7 +28,7 @@ import { WebSocket } from 'ws';
 import { createP2pRoomDouble } from './mp-p2p-room-double.ts';
 import { createHeadlessSession, memoryStorage, scriptedControls } from '../src/mp/session/headlessSession.ts';
 import { createRoomIceResolver } from '../src/mp/transport/iceConfig.ts';
-import { createInProcessHostPort } from '../src/mp/host/inProcessHost.ts';
+import { createInProcessHostPort } from '../src/mp/host/inProcessHost.test-support.ts';
 import { RtcWorld } from '../src/mp/transport/rtcDouble.test-support.ts';
 import { PHASE } from '../src/mp/wire/constants.ts';
 import { dequantizePosition } from '../src/mp/wire/quantize.ts';
