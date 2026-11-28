@@ -92,6 +92,15 @@ import { installTerrainCraterMesh } from './terrainCraterMesh.ts';
 import { mapCraterStamps, type MapCraterStamp } from './mapCraters.ts';
 import { createGroundCoverCraters, type GroundCoverStaticLift } from './groundCoverCraters.ts';
 
+/**
+ * (roster-growth-279) The height field's track-marks flag, made outside createMap: a closure made inside it shares the
+ * build's whole scope (terrain, vegetation, props, every mesh and canvas), so whatever kept the height field (a HUD's
+ * line-of-sight field) kept the whole world. This one closes over the track marks alone.
+ */
+function trackMarksActiveOf(marks: TrackMarks): () => boolean {
+  return () => marks.active();
+}
+
 type EngineContext = Parameters<typeof buildTerrainMeshes>[1] &
   Parameters<typeof createVegetation>[1] &
   Parameters<typeof createProps>[1] & {
@@ -946,7 +955,7 @@ function* assembleWorldSteps(
   const trackMarks = createTrackMarks(heightField, { segments: trackMarkSegmentsFor(trackMarkPreset) });
   group.add(trackMarks.mesh);
   // while hulls lay them the FX layer's own short-lived dry prints stand down (fx/effects.ts dust)
-  (heightField as HeightField & { trackMarksActive?: () => boolean }).trackMarksActive = () => trackMarks.active();
+  (heightField as HeightField & { trackMarksActive?: () => boolean }).trackMarksActive = trackMarksActiveOf(trackMarks);
   const rayCandidates: CollisionRecord[] = [];
 
   const sp = layout.spawns;

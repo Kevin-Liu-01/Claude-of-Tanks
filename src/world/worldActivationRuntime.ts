@@ -272,6 +272,11 @@ export function createWorldActivationRuntime<
     coordinator = createWorldBuildCoordinator<World>({
       ...coordinatorDependencies,
       getCurrentWorld: () => current,
+      // (roster-growth-279) a released world is no longer the minimap's installed one (then the caller's owners)
+      onReleased: (world) => {
+        minimapAssets.forget(world);
+        coordinatorDependencies.onReleased?.(world);
+      },
     });
   }
   const cache = coordinator.cache;

@@ -26,6 +26,8 @@ interface MinimapAssetRuntimeOptions<World extends MinimapWorldRef> {
 
 interface MinimapAssetRuntime<World extends MinimapWorldRef> {
   queue(world?: World | null): Promise<boolean> | null;
+  /** (roster-growth-279) A released world is no longer the installed one (and a pending install of it is dropped). */
+  forget(world: World): void;
   dispose(): void;
 }
 
@@ -50,7 +52,10 @@ export function createMinimapAssetRuntime<World extends MinimapWorldRef>({
     throw new TypeError('minimap asset runtime requires every lifecycle port');
   }
 
-  let installedMapId: string | null = null;
+  // (roster-growth-279) the world installed, not its map: the install hands the HUD the world's height field, so a world
+  // rebuilt on the same map installs its own (keyed by map id it kept the released world's field for the whole next
+  // battle); the decoded plate stays cached per map where it is decoded (hud.ts preloadMinimapAsset)
+  let installedWorld: World | null = null;
   let generation = 0;
   let pending: {
     world: World;
@@ -68,7 +73,7 @@ export function createMinimapAssetRuntime<World extends MinimapWorldRef>({
 
   const queue = (world: World | null = getActiveWorld()) => {
     if (disposed || !isReady() || !world || getActiveWorld() !== world
-      || installedMapId === world.mapId) return null;
+      || installedWorld === world) return null;
     if (pending?.world === world) return pending.promise;
 
     const candidateGeneration = ++generation;
@@ -88,7 +93,7 @@ export function createMinimapAssetRuntime<World extends MinimapWorldRef>({
         trace.state = 'stale';
         return false;
       }
-      installedMapId = world.mapId;
+      installedWorld = world;
       trace.state = 'ready';
       trace.totalMs = Math.round(now() - trace.startedAt);
       return true;
@@ -109,8 +114,13 @@ export function createMinimapAssetRuntime<World extends MinimapWorldRef>({
     disposed = true;
     generation++;
     pending = null;
-    installedMapId = null;
+    installedWorld = null;
   };
 
-  return { queue, dispose };
+  const forget = (world: World) => {
+    if (installedWorld === world) installedWorld = null;
+    if (pending?.world === world) { generation++; pending = null; }
+  };
+
+  return { queue, forget, dispose };
 }

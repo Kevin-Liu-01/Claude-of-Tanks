@@ -71,7 +71,11 @@ const WORLD_OWNED = [
   { slot: 'the fx runtime\'s world-keyed caches (effects.ts releaseWorld)', call: 'fxRuntimeAccess.current?.releaseWorld(world);' },
   { slot: 'the drawn ground\'s dug overlay (liveHeightFieldProxy.ts releaseDugGround)', call: 'releaseDugGround(hfDug);' },
   { slot: 'the wheels\' standable records and query (vehicleGroundSampler.ts releaseWorld)', call: 'groundSampler.releaseWorld();' },
+  { slot: 'every HUD\'s line-of-sight height field (hud.ts heightFieldRef, hudWorldRelease.ts)', call: 'releaseWorldHeightField(world.heightField);' },
 ];
+// and the world runtime's own: the minimap install keyed by the world (minimapAssetRuntime.ts), forgotten on release
+assert.match(read('src/world/worldActivationRuntime.ts'), /onReleased: \(world\) => \{\s*minimapAssets\.forget\(world\);/,
+  'the minimap\'s installed world is forgotten on the world runtime\'s onReleased');
 const onReleased = (text) => /onReleased: \(world\) => \{([\s\S]*?)\n {4}\},/.exec(text)?.[1] ?? '';
 const worldMissing = (text) => WORLD_OWNED.filter((row) => !onReleased(text).includes(row.call)).map((row) => row.call);
 assert.deepEqual(worldMissing(read('src/main.ts')), [], 'every world-owned slot is released on the coordinator\'s onReleased');

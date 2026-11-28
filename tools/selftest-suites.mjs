@@ -3462,6 +3462,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/battleTeardown.selftest.mjs',
     // roster-growth-279: module slots holding a battle's objects end with its scope (deferOncePerBattle), listed
     'src/game/battleScopedSlots.selftest.mjs',
+    // roster-growth-279: the HUD's height field is its world's (the minimap install keyed by the world)
+    'src/ui/minimapWorldKey.selftest.mjs',
     // life-reset-279 (Kevin 2026-11-24: "if youve expended an ammo it doesnt clear the state once you die and respawn or even
     // join another game. fix any kind of bugs like this with game state"): a seat's life scope (spawn to death, the battle's
     // end), and a real solo battle's dirty life, death, revive and next battle compared structurally with a fresh spawn

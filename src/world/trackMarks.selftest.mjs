@@ -280,7 +280,10 @@ for (let s = 0; s < st.written; s++) {
   assert.ok(map.includes('trackMarks.reset(); // item 45: every battle starts on unmarked ground'), 'the world clears them with the destructibles');
   assert.ok(map.includes('trackMarks.update(cameraPos);'), 'their fade rides the world\'s update');
   assert.ok(map.includes('trackMarks.followCraters(groundCoverCraters);'), 'they follow the craters with the ground cover');
-  assert.ok(map.includes('.trackMarksActive = () => trackMarks.active();'), 'the FX layer is told while hulls lay them');
+  // (roster-growth-279) through trackMarksActiveOf, made outside createMap so the height field holds the marks alone
+  assert.ok(map.includes('.trackMarksActive = trackMarksActiveOf(trackMarks);'), 'the FX layer is told while hulls lay them');
+  assert.match(map, /function trackMarksActiveOf\(marks: TrackMarks\): \(\) => boolean \{\s*return \(\) => marks\.active\(\);/,
+    'the flag\'s closure reads the marks alone');
   assert.ok(map.includes('createTrackMarks(heightField, { segments: trackMarkSegmentsFor(trackMarkPreset) })'), 'sized by the preset');
   const pres = readFileSync(new URL('../game/battlePresentationRuntime.ts', import.meta.url), 'utf8');
   assert.ok(pres.includes('world.stampTrackMarks!(entity, state.pos.x, state.pos.z, state.yaw, halfGaugeM, trackWidthM, depth);'),

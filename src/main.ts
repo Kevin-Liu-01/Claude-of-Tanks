@@ -136,6 +136,7 @@ import { withGarageWeather } from './game/garageWeather.ts';
 import { createWorldActivationRuntime } from './world/worldActivationRuntime.ts';
 import { createWorldFramePresentationRuntime } from './world/worldFramePresentationRuntime.ts';
 import { createDugHeightFieldProxy, createLiveHeightFieldProxy, releaseDugGround } from './world/liveHeightFieldProxy.ts';
+import { releaseWorldHeightField } from './ui/hudWorldRelease.ts';
 import type { WaterDisturbance } from './world/shallowWater.ts';
 import { waterContactMaskAt } from './world/waterContactMask.ts';
 import { sceneWindOf } from './world/sceneWind.ts';
@@ -727,6 +728,8 @@ worldRuntime = createWorldActivationRuntime<
       // path: the ground sampler > its overlay > the world's kernels); the next query binds the live world's
       releaseDugGround(hfDug);
       groundSampler.releaseWorld();
+      // every HUD's line-of-sight field was the released world's (hudWorldRelease.ts; the next install hands it the new one)
+      releaseWorldHeightField(world.heightField);
     },
   },
   swapSceneWorld: (previous, next) => garagePhasePresentation.swapWorld(previous, next),
