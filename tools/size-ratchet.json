@@ -91,7 +91,7 @@
     "src/world/maps/mapKits.ts": {"start":2451},
     "src/world/maps/regional/fracture.ts": {"start":1975},
     "src/world/maps/regional/house.ts": {"start":1808},
-    "src/world/maps/structureKit.ts": {"start":5289},
+    "src/world/maps/structureKit.ts": {"start":5289,"bumps":[{"to":5290,"why":"world-flags-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"}]},
     "src/world/maps/vehicleBodies.ts": {"start":1503},
     "src/world/maps/vehicleModels.ts": {"start":1641},
     "src/world/maps/wellKit.ts": {"start":1536},
