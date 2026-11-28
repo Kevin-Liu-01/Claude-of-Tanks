@@ -1810,6 +1810,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/battleVisualStreamer.selftest.mjs',
     'src/game/battleVisualStreamerAccess.selftest.mjs',
     'src/game/garageTankLifecycle.selftest.mjs',
+    // roster-growth-279: every field a battle's setup assigns on game is cleared at the Garage return or named KEPT
+    'src/game/battleExitCensus.selftest.mjs',
     'src/game/garageReturnRuntime.selftest.mjs',
     'src/game/battleAgainAction.selftest.mjs',
     'src/game/garageReturnState.selftest.mjs', // 2026-11-02 audit F3: explicit return state, named busy refusals, no polling

@@ -79,6 +79,30 @@ interface BattleExitState<Visual extends LifecycleVisual = LifecycleVisual> {
   _botNavigation?: RuntimeValue | null;
   _navigationWrecks?: RuntimeValue[];
   _navigationWreckTicks?: number;
+  /** The battle's destruction match (over the world's obstacles, colliders and ground) and its per-step ledgers, the
+   *  wreck turrets' physics world, the proving range and its presentation, the smoke screens, a training battle's
+   *  scene state (state.ts setupBattle, resetBattleSession). */
+  _destruction?: RuntimeValue | null;
+  _destructionBlasts?: RuntimeValue[];
+  _destructionEvents?: RuntimeValue[];
+  _destructionBreaches?: RuntimeValue[];
+  _destructionCraters?: RuntimeValue[];
+  _fortified?: RuntimeValue | null;
+  _fireCredit?: RuntimeValue | null;
+  _recentDamage?: RuntimeValue | null;
+  _wreckTurrets?: RuntimeValue | null;
+  _provingRange?: RuntimeValue | null;
+  _provingPresentation?: RuntimeValue | null;
+  auxiliarySmokeScreens?: RuntimeValue[];
+  _trainingCues?: RuntimeValue;
+  _trainingGunYaw?: RuntimeValue;
+  _trainingArcSince?: RuntimeValue;
+  _trainingSeenSince?: RuntimeValue;
+  _trainingFightOn?: boolean;
+  _trainingCheckpoint?: RuntimeValue | null;
+  _trainingParked?: RuntimeValue;
+  /** A watched battle's seat ledger: its parked controllers by hull id (game/watchSeat.ts). */
+  watch?: RuntimeValue | null;
 }
 
 export function resetBattleTankForGarage({
@@ -210,4 +234,26 @@ export function clearBattleAfterExit<Visual extends LifecycleVisual>({
   game._botNavigation = null;
   game._navigationWrecks = [];
   game._navigationWreckTicks = 0;
+  // the class closed (Main 2026-11-28): every field the battle's setup assigns is cleared here (or by clearMatchSession)
+  // or named in battleExitCensus.selftest.mjs's KEPT with why it may stay; the census fails a new one with neither
+  game._destruction = null;
+  game._destructionBlasts = [];
+  game._destructionEvents = [];
+  game._destructionBreaches = [];
+  game._destructionCraters = [];
+  game._fortified = null;
+  game._fireCredit = null;
+  game._recentDamage = null;
+  game._wreckTurrets = null;
+  game._provingRange = null;
+  game._provingPresentation = null;
+  game.auxiliarySmokeScreens = [];
+  game._trainingCues = undefined;
+  game._trainingGunYaw = undefined;
+  game._trainingArcSince = undefined;
+  game._trainingSeenSince = undefined;
+  game._trainingFightOn = false;
+  game._trainingCheckpoint = null;
+  game._trainingParked = undefined;
+  game.watch = null; // its parked controllers (watchController.stop clears it when a watch ends; a battle exit does too)
 }
