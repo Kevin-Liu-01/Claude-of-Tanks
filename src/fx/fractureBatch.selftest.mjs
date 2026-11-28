@@ -199,6 +199,47 @@ const pose = (mesh, x, y, z, yaw = 0) => {
   assert.ok(batch.stats().disposedBatches >= 1);
 }
 
+// under a static shadow root (the settled faces): a custom depth material through its variant; the cache's epoch moves on
+// every change and on the owner's; an owner's epoch moved unseen fails the audit; a mesh drawing part of its geometry stays
+{
+  const { parent, plain, variants, batch, body, batches } = rig();
+  const depth = Object.assign(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), { name: 'props-structure-depth-stone' });
+  const depthVariant = Object.assign(depth.clone(), { name: 'props-structure-depth-stone-batch' });
+  variants.set(depth, depthVariant);
+  const owner = { userData: { cotShadowEpoch: 3 } };
+  const face = body(plain[0], 1);
+  face.customDepthMaterial = depth;
+  face.userData.cotShadowEpochOf = owner;
+  assert.equal(batch.adopt(face), true);
+  const fb = batches().find((b) => b.customDepthMaterial);
+  assert.equal(fb?.customDepthMaterial, depthVariant, 'the batch casts through the depth material\'s variant');
+  const plainBody = body(plain[0], 2);
+  batch.adopt(plainBody);
+  assert.equal(batches().length, 2, 'a face with its own depth and a body with three\'s are batches apart');
+  clean(batch, 'in step with a custom depth');
+  // the static cache reads the batch's epoch: a pose, a hide, the owner's epoch each move it
+  const epoch = () => fb.userData.cotShadowEpoch;
+  let e0 = epoch();
+  pose(face, 2, 0, 0); batch.sync();
+  assert.ok(epoch() > e0, 'a pose moves the cache\'s epoch'); e0 = epoch();
+  batch.sync();
+  assert.equal(epoch(), e0, 'nothing changed: the epoch holds (the cached layer is reused)');
+  owner.userData.cotShadowEpoch = 4;
+  assert.match(batch.audit().problems.join('|'), /body-1: its shadow owner's epoch moved unseen/, 'an owner\'s change unsynced fails the audit');
+  batch.sync();
+  assert.ok(epoch() > e0, 'the owner\'s epoch moves the batch\'s');
+  clean(batch, 'in step after the owner moved');
+  // a depth material with no variant: not adoptable; a face whose room ceilings a draw range took: let go
+  const odd = body(plain[0], 3);
+  odd.customDepthMaterial = new THREE.MeshDepthMaterial();
+  assert.equal(batch.adopt(odd), false, 'a depth material with no variant draws as it is');
+  face.geometry.setDrawRange(0, 12);
+  batch.sync();
+  assert.equal(face.layers.mask, 1, 'a mesh drawing part of its geometry is let go to draw as it is');
+  clean(batch, 'in step after letting the part-drawn mesh go');
+  void parent;
+}
+
 // reset: every batch gone, every adopted mesh unparked
 {
   const { plain, batch, body, batches } = rig();

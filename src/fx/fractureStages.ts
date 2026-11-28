@@ -115,6 +115,9 @@ interface FractureStagesOptions {
   /** (ruinspires-gpu-step-279) The flying bodies' batches (fractureBatch.ts, its parent `group`): synced every update, warmed
    *  with the faces, emptied at the reset; absent, every body draws as a mesh of its own. */
   bodyBatch?: FractureBatch;
+  /** (ruinspires-gpu-step-279) What stands still under `settled` (the redrawn faces, the rooms, the heaps) drawn the same way
+   *  (fractureBatch.ts, its parent `settled`). */
+  settledBatch?: FractureBatch;
   /** (battle-spikes-253) Where the redrawn faces, the rooms and the heaps are drawn when given (a static shadow root). */
   settled?: THREE.Group;
   /** The fx clock (s). */
@@ -150,7 +153,12 @@ interface FractureStagesOptions {
 }
 
 /** A world structure surface material and a geometry its meshes draw (fx/effects.ts attachWorld): the warm's input. */
-export interface FractureWarmSurface { material: THREE.Material; geometry: THREE.BufferGeometry | null }
+export interface FractureWarmSurface {
+  material: THREE.Material;
+  geometry: THREE.BufferGeometry | null;
+  /** (ruinspires-gpu-step-279) The depth material its bucket casts a structure's shadow through, if any (a settled face's). */
+  depth?: THREE.Material | null;
+}
 /** The layout the warm draws a surface with no geometry in (the warm's before fx-first-use-261). */
 const WARM_DEFAULT_LAYOUT: Readonly<Record<string, { itemSize: number }>> = { uv: { itemSize: 2 }, color: { itemSize: 3 } };
 
@@ -296,6 +304,7 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
     pool, group: o.group, settled: o.settled, now: o.now, poolShare: o.poolShare ?? 48, groundAt: o.groundAt, environment,
     ...(o.viewAt ? { viewAt: o.viewAt } : {}),
     ...(o.bodyBatch ? { bodyDraw: o.bodyBatch } : {}),
+    ...(o.settledBatch ? { settledDraw: o.settledBatch } : {}),
     statics: (structureIdx) => bodies.bakedOf(structureIdx),
     keepSpan: (span) => host?.keep(span),
     holdBake: (structureIdx, y) => bodies.floorHolds(structureIdx, y),
@@ -747,12 +756,13 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
       }
       // (ruinspires-gpu-step-279) the bodies' batches brought in line with what the fracture made, moved and let go of
       o.bodyBatch?.sync();
+      o.settledBatch?.sync();
     },
     warm(at, surfaces) {
       // (the phone draws no fracture face: nothing to compile)
       if (sweepOnly) return 0;
       const laid = new Set<string>();
-      const lay = (material: THREE.Material, source: THREE.BufferGeometry | null): void => {
+      const lay = (material: THREE.Material, source: THREE.BufferGeometry | null, depth: THREE.Material | null = null): void => {
         // the face's layout (structureFracture layoutOf): the source's attributes but position, normal, aDamage, batchId
         const names: string[] = [], sizes: number[] = [];
         for (const [name, attr] of Object.entries(source?.attributes ?? WARM_DEFAULT_LAYOUT)) {
@@ -787,9 +797,19 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
           o.group.add(twin);
           if (o.bodyBatch.adopt(twin)) warmed.push(twin); else twin.removeFromParent();
         }
+        // and as a settled face draws it: under the static root, casting through its bucket's depth material's variant
+        if (o.settledBatch && o.settled) {
+          const face = new THREE.Mesh(g, material);
+          face.name = 'fx-fracture-warm-settled';
+          face.castShadow = true;
+          face.receiveShadow = true;
+          if (depth) face.customDepthMaterial = depth;
+          o.settled.add(face);
+          if (o.settledBatch.adopt(face)) warmed.push(face); else face.removeFromParent();
+        }
       };
-      for (const { material, geometry } of surfaces) {
-        lay(material, geometry);
+      for (const { material, geometry, depth } of surfaces) {
+        lay(material, geometry, depth ?? null);
         // the room behind a hole: one material per source texture, drawn in the face's layout
         if (host) lay(host.roomMaterialFor(material, false), geometry);
       }
@@ -806,6 +826,7 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
       clearWarm();
       fracture.reset();
       o.bodyBatch?.reset();
+      o.settledBatch?.reset();
       landmarks.reset();
       bodies.reset();
       passes.clear();

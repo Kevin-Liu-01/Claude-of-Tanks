@@ -5504,6 +5504,27 @@ function* propsBuildSteps(
     }
     return depth;
   };
+  /**
+   * (ruinspires-gpu-step-279) batchVariantOf with the structures' depth materials: a structure depth material's variant is
+   * its own copy (the mask patches it as it patched the plain one), kept with the world, for the fracture's settled faces
+   * casting through a batch (fx/fractureBatch.ts); a surface's is its kind's (buildStructureSurfaces).
+   */
+  const depthVariants = new Map<THREE.Material, THREE.Material>();
+  const depthVariantSet = new WeakSet<THREE.Material>();
+  const batchVariantOfAny = (material: THREE.Material): THREE.Material | null => {
+    const surface = batchVariantOf(material);
+    if (surface) return surface;
+    if (depthVariantSet.has(material)) return material;
+    if (!(material instanceof THREE.MeshDepthMaterial) || structureDepthMaterials.get(material.name.replace(/^props-structure-depth-/, '')) !== material) return null;
+    let variant = depthVariants.get(material);
+    if (!variant) {
+      variant = material.clone();
+      retainedSurfaceMaterials.push(variant);
+      depthVariants.set(material, variant);
+      depthVariantSet.add(variant);
+    }
+    return variant;
+  };
   /** Where each structure's placement is read back after the passes that move buildings (the carriageway clearance,
    * the service court, the wharf): its feature's x, z, yaw, and its contact record's base less the band's own. */
   const structurePlacements = new Map<number, { feature: PlacedBuilding | null; contact: CollisionRecord; contactMinY: number }>();
@@ -13814,7 +13835,7 @@ function* propsBuildSteps(
   nearMeshVertexHeights = null; // (a query after the build asks the field)
   yield* joinStructureShells(); // (Plan W) no pooled structure outlives the build, whatever path it took
   group.userData.streamDraws = { placement: placementDraws, main: mainDraws };
-  return { group, obstacles, colliders, crushables, crushProp, crushDestructible, structureDamage, structureSpans, structureMaterials, batchVariantOf, mapCraterSites,
+  return { group, obstacles, colliders, crushables, crushProp, crushDestructible, structureDamage, structureSpans, structureMaterials, batchVariantOf: batchVariantOfAny, mapCraterSites,
     destructibles, looseRecords, updateProps, advanceDestructibles, resetDestructibles, tankWreckSpots, utilityNetwork,
     pressHull: (x: number, z: number, yaw: number, halfLength: number, halfWidth: number) => crushPress.pressHull(x, z, yaw, halfLength, halfWidth),
     setCrushSweeps: (on: boolean) => crushPress.setSweeps(on),

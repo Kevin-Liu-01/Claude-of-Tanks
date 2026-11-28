@@ -47,6 +47,9 @@ interface StructureFractureOptions {
   /** (ruinspires-gpu-step-279) Where the flying bodies are drawn: each body mesh, once added to `group`, handed to the
    *  batches (fractureBatch.ts: drawn as an instance, the mesh itself parked); absent, every body draws as a mesh. */
   bodyDraw?: { adopt(mesh: THREE.Mesh): boolean };
+  /** (ruinspires-gpu-step-279) The same for what stands still under `settled` — the redrawn faces (through their depth
+   *  materials' variants), the rooms and the heaps: Urban's redrawn faces were 103 draw calls a frame into the cascades. */
+  settledDraw?: { adopt(mesh: THREE.Mesh): boolean };
   /** (battle-spikes-253) Where what stands still is drawn — the redrawn faces, the rooms, the heaps: a static shadow root
    *  (shadowStaticCache.ts) under the fx group, so their shadows come from the cached layer, not a draw a frame; `group`
    *  when absent. The falling bodies stay in `group`. */
@@ -1091,6 +1094,7 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
       mesh.name = `fx-fracture-face-${live.seam.structureIdx}`;
       maskTag(live, mesh);
       settled.add(mesh);
+      o.settledDraw?.adopt(mesh);
       draw.meshes.push(mesh);
     }
     live.seam.touchShadows();
@@ -1233,6 +1237,7 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
       mesh.matrixWorldNeedsUpdate = true;
       mesh.receiveShadow = true;
       settled.add(mesh);
+      o.settledDraw?.adopt(mesh);
       live.room.push(mesh);
     }
   }
@@ -1905,6 +1910,7 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       settled.add(mesh);
+      o.settledDraw?.adopt(mesh);
       if (old) { old.removeFromParent(); old.geometry.dispose(); }
       live.bakedMerged.set(key, mesh);
       live.heapBody.set(key, bodyOf);

@@ -1522,18 +1522,20 @@ function* createFxSteps(
   // (ruinspires-gpu-step-279) the flying bodies drawn through one batch a material (fractureBatch.ts): a house's 150-250
   // bodies were as many draw calls a pass, and ANGLE Metal's GPU process grew 0.8-1.1 GB for good at the first of them.
   // Each batch draws the world's batching variant of its bodies' material, patched by the mask as every bucket material
-  const bodyBatch = createFractureBatch({
-    parent: group,
-    variantOf: (material) => {
-      const variant = world?.()?.batchVariantOf?.(material) ?? null;
-      if (variant) structMask?.patch(variant); // (once: the mask keeps what it patched)
-      return variant;
-    },
-  });
-  // (the receipts' handle: its audit and stats, read from the veil the batches draw under)
+  const variantOf = (material: THREE.Material): THREE.Material | null => {
+    const variant = world?.()?.batchVariantOf?.(material) ?? null;
+    if (variant) structMask?.patch(variant); // (once: the mask keeps what it patched)
+    return variant;
+  };
+  const bodyBatch = createFractureBatch({ parent: group, variantOf });
+  // and what stands still, the redrawn faces (103 draw calls a frame into Urban's cascades), the rooms and the heaps: under
+  // the static shadow root, each face casting through its bucket's depth material's variant
+  const settledBatch = createFractureBatch({ parent: settledFracture, variantOf, name: 'fx-fracture-settled' });
+  // (the receipts' handles: their audits and stats, read from the groups the batches draw under)
   group.userData.fractureBatch = bodyBatch;
+  settledFracture.userData.fractureBatch = settledBatch;
   const fractureStages: FractureStages | null = createFractureStages({
-    group, settled: settledFracture, bodyBatch, now: () => particles.getTime(), environment: bodyEnvironment, groundAt: landingGround,
+    group, settled: settledFracture, bodyBatch, settledBatch, now: () => particles.getTime(), environment: bodyEnvironment, groundAt: landingGround,
     viewAt: () => (fractureView.known ? fractureView : null),
     materialFor: (bucket) => bucketMaterials.get(bucket)?.material ?? null,
     onLanding: pieceLanding,
@@ -1571,7 +1573,8 @@ function* createFxSteps(
     w.patchStructureMaterials((material, info) => {
       structMask.patch(material);
       if (!info || info.role !== 'surface' || !info.bucket) return;
-      warmSurfaces.push({ material, geometry: (info.mesh as THREE.Mesh | undefined)?.geometry ?? null });
+      warmSurfaces.push({ material, geometry: (info.mesh as THREE.Mesh | undefined)?.geometry ?? null,
+        depth: (info.mesh as THREE.Mesh | undefined)?.customDepthMaterial ?? null });
       const known = bucketMaterials.get(info.bucket);
       if (!known || (known.batched && !info.batched)) bucketMaterials.set(info.bucket, { material, batched: info.batched });
     });

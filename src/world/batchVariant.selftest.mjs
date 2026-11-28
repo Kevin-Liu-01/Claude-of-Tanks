@@ -9,7 +9,7 @@ import * as THREE from 'three';
 const { installWorldBuildFixture, buildWorldCollisionData } = await import('../../tools/headlessWorldCollision.mjs');
 installWorldBuildFixture();
 
-let checked = 0, batches = 0, nights = 0;
+let checked = 0, batches = 0, nights = 0, depthChecked = 0;
 await buildWorldCollisionData('ruinspires', { inspect({ dressing }) {
   assert.equal(typeof dressing.batchVariantOf, 'function', 'the props build hands out batchVariantOf');
   const plains = new Set(), seen = new Set();
@@ -54,6 +54,19 @@ await buildWorldCollisionData('ruinspires', { inspect({ dressing }) {
     if (plain && plain.userData.nightLightKind === undefined) assert.equal(dressing.batchVariantOf(plain), o.material, `${o.name}: the batch and the fracture share the ${kind} variant`);
   });
   assert.equal(dressing.batchVariantOf(new THREE.MeshStandardMaterial()), null, 'a material the build did not make has none');
+  // the structures' depth materials (a settled fracture face casts through its bucket's): one variant each, its own copy
+  const depths = new Set();
+  dressing.group.traverse((o) => { if (o.customDepthMaterial && /^props-structure-depth-/.test(o.customDepthMaterial.name)) depths.add(o.customDepthMaterial); });
+  assert.ok(depths.size >= 2, `structure depth materials found (${depths.size})`);
+  for (const d of depths) {
+    const v = dressing.batchVariantOf(d);
+    assert.ok(v && v !== d, `${d.name}: a depth variant of its own`);
+    assert.equal(dressing.batchVariantOf(d), v, `${d.name}: one variant`);
+    assert.equal(dressing.batchVariantOf(v), v, `${d.name}: a variant is its own`);
+    assert.equal(v.depthPacking, d.depthPacking, `${d.name}: the same packing`);
+    depthChecked++;
+  }
+  assert.equal(dressing.batchVariantOf(new THREE.MeshDepthMaterial({ name: 'props-structure-depth-stone' })), null, 'a depth material the build did not make has none');
 } });
 assert.ok(checked >= 4, `structure surfaces checked (${checked})`);
-console.log(`batchVariant: ${checked} structure surfaces with one variant each (program key kept), ${batches} batches drawing theirs, ${nights} night fixtures without`);
+console.log(`batchVariant: ${checked} structure surfaces with one variant each (program key kept), ${batches} batches drawing theirs, ${nights} night fixtures without, ${depthChecked} structure depth materials with theirs`);

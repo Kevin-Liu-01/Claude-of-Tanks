@@ -22,6 +22,12 @@
  * and a plain draw). A material with no variant (not a props surface, or one a later hook changed) is not adopted: that
  * mesh draws as it is.
  *
+ * Under a static shadow root (the settled faces and heaps, round 2): a batch draws a face's custom depth material through
+ * its own batching variant, keeps `userData.cotShadowEpoch` (shadowStaticCache.ts casterSignatureParts) moving on every
+ * change to it and on every change of its faces' owners' epochs (the mask reshaping their structure: cotShadowEpochOf),
+ * so the cached static layer is never stale; a mesh drawing a part of its geometry (a room whose ceilings a fallen roof
+ * took by the draw range) is not adopted.
+ *
  * Space: deleteGeometry frees an id but not its vertices (three's BatchedMesh appends); a batch compacts (optimize) when
  * a geometry would not fit and half its reserved vertices or more are freed, else it doubles (only while at least half
  * of what it reserved is live: its room stays within four times the most it held at once); a batch with no instance left
@@ -39,6 +45,8 @@ export interface FractureBatchOptions {
   /** A new batch's room (instances, vertices); doubled on demand. */
   instances?: number;
   vertices?: number;
+  /** The batches' name (default 'fx-fracture-bodies'). */
+  name?: string;
 }
 
 export interface FractureBatchStats {
@@ -75,6 +83,8 @@ export interface FractureBatch {
 interface Batch {
   key: string;
   mesh: THREE.BatchedMesh;
+  /** The static cache's epoch (shadowStaticCache.ts): moved on every change the cache cannot see in the batch itself. */
+  epoch: number;
   live: number;
   reserved: number;
   freed: number;
@@ -85,6 +95,11 @@ interface Entry {
   layers: number;
   material: THREE.Material;
   variant: THREE.Material;
+  /** Its custom depth material and that one's variant (null: three's own depth). */
+  depth: THREE.Material | null;
+  depthVariant: THREE.Material | null;
+  /** Its shadow owner's epoch when last seen (userData.cotShadowEpochOf's cotShadowEpoch; NaN: none). */
+  ownerEpoch: number;
   key: string;
   geometry: THREE.BufferGeometry;
   version: number;
@@ -101,9 +116,13 @@ interface Entry {
 const _m = new THREE.Matrix4();
 const _read = new THREE.Matrix4();
 
-/** The attribute layout a batch is keyed on: names, item sizes, normalisation and array types (an index: not batched). */
+/** The attribute layout a batch is keyed on: names, item sizes, normalisation and array types (an index, or a draw range
+ *  short of the whole: not batched). */
 export function layoutSignature(geometry: THREE.BufferGeometry): string | null {
-  if (geometry.getIndex() !== null || !geometry.getAttribute('position')) return null;
+  const position = geometry.getAttribute('position');
+  if (geometry.getIndex() !== null || !position) return null;
+  const range = geometry.drawRange;
+  if (range.start !== 0 || (Number.isFinite(range.count) && range.count < position.count)) return null;
   const parts: string[] = [];
   for (const name of Object.keys(geometry.attributes).sort()) {
     const a = geometry.attributes[name] as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
@@ -123,28 +142,39 @@ function versionOf(geometry: THREE.BufferGeometry): number {
   return v;
 }
 
+/** The epoch a mesh's shadow owner shows (NaN: none). */
+function ownerEpochOf(mesh: THREE.Mesh): number {
+  const owner = mesh.userData.cotShadowEpochOf as { userData?: { cotShadowEpoch?: unknown } } | undefined;
+  const epoch = owner?.userData?.cotShadowEpoch;
+  return typeof epoch === 'number' ? epoch : NaN;
+}
+
 export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
   const entries = new Map<THREE.Mesh, Entry>();
+  const batchName = o.name ?? 'fx-fracture-bodies';
   const batches = new Map<string, Batch>();
   const firstInstances = Math.max(8, o.instances ?? 256), firstVertices = Math.max(1024, o.vertices ?? 65536);
   const counts = { grows: 0, compactions: 0, disposedBatches: 0 };
 
-  function keyOf(variant: THREE.Material, castShadow: boolean, signature: string): string {
-    return `${variant.uuid}|${castShadow ? 1 : 0}|${signature}`;
+  function keyOf(variant: THREE.Material, depthVariant: THREE.Material | null, castShadow: boolean, signature: string): string {
+    return `${variant.uuid}|${depthVariant?.uuid ?? '-'}|${castShadow ? 1 : 0}|${signature}`;
   }
+  const bump = (b: Batch): void => { b.epoch++; b.mesh.userData.cotShadowEpoch = b.epoch; };
 
   function batchFor(e: Entry): Batch {
     let b = batches.get(e.key);
     if (b) return b;
     const mesh = new THREE.BatchedMesh(firstInstances, firstVertices, 0, e.variant);
-    mesh.name = 'fx-fracture-bodies';
+    mesh.name = batchName;
+    if (e.depthVariant) mesh.customDepthMaterial = e.depthVariant;
+    mesh.userData.cotShadowEpoch = 0;
     mesh.castShadow = e.mesh.castShadow;
     mesh.receiveShadow = e.mesh.receiveShadow;
     mesh.matrixAutoUpdate = false;
     // the bodies fly: the batch's own sphere would be stale; each instance is culled by its own (its geometry's, moved)
     mesh.frustumCulled = false;
     mesh.perObjectFrustumCulled = true;
-    b = { key: e.key, mesh, live: 0, reserved: 0, freed: 0 };
+    b = { key: e.key, mesh, epoch: 0, live: 0, reserved: 0, freed: 0 };
     batches.set(e.key, b);
     o.parent.add(mesh);
     return b;
@@ -189,6 +219,8 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
     b.live++;
     b.reserved += e.count;
     e.batch = b;
+    e.ownerEpoch = ownerEpochOf(e.mesh);
+    bump(b);
   }
 
   function unplace(e: Entry): void {
@@ -198,6 +230,7 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
     b.live--;
     b.freed += e.count;
     e.batch = null;
+    bump(b);
     if (b.live === 0) {
       b.mesh.removeFromParent();
       b.mesh.dispose();
@@ -223,8 +256,15 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
       e.material = material;
       e.variant = variant;
     }
+    const depth = e.mesh.customDepthMaterial ?? null;
+    if (depth !== e.depth) {
+      const depthVariant = depth ? o.variantOf(depth) : null;
+      if (depth && !depthVariant) return null;
+      e.depth = depth;
+      e.depthVariant = depthVariant;
+    }
     const signature = layoutSignature(e.mesh.geometry);
-    return signature === null ? null : keyOf(e.variant, e.mesh.castShadow, signature);
+    return signature === null ? null : keyOf(e.variant, e.depthVariant, e.mesh.castShadow, signature);
   }
 
   function track(e: Entry): void {
@@ -239,7 +279,11 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
       const variant = o.variantOf(mesh.material);
       const signature = layoutSignature(mesh.geometry);
       if (!variant || signature === null) return false;
-      const e: Entry = { mesh, layers: mesh.layers.mask, material: mesh.material, variant, key: keyOf(variant, mesh.castShadow, signature),
+      const depth = mesh.customDepthMaterial ?? null;
+      const depthVariant = depth ? o.variantOf(depth) : null;
+      if (depth && !depthVariant) return false;
+      const e: Entry = { mesh, layers: mesh.layers.mask, material: mesh.material, variant, depth, depthVariant, ownerEpoch: NaN,
+        key: keyOf(variant, depthVariant, mesh.castShadow, signature),
         geometry: mesh.geometry, version: 0, count: 0, batch: null, geometryId: -1, instanceId: -1, matrix: new Float64Array(16),
         visible: true, disposed: false, onDispose: () => {} };
       track(e);
@@ -268,13 +312,15 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
         const version = versionOf(e.geometry);
         if (version !== e.version) {
           // edited in place (a plate laid flat): copied again where it stands, or placed anew when it outgrew its room
-          if (e.geometry.getAttribute('position').count <= e.count) { b.mesh.setGeometryAt(e.geometryId, e.geometry); e.version = version; } else { unplace(e); place(e); continue; }
+          if (e.geometry.getAttribute('position').count <= e.count) { b.mesh.setGeometryAt(e.geometryId, e.geometry); e.version = version; bump(b); } else { unplace(e); place(e); continue; }
         }
         const m = worldMatrix(e.mesh).elements;
         let moved = false;
         for (let k = 0; k < 16; k++) if (m[k] !== e.matrix[k]) { moved = true; break; }
-        if (moved) { b.mesh.setMatrixAt(e.instanceId, _m); e.matrix.set(m); }
-        if (e.mesh.visible !== e.visible) { e.visible = e.mesh.visible; b.mesh.setVisibleAt(e.instanceId, e.visible); }
+        if (moved) { b.mesh.setMatrixAt(e.instanceId, _m); e.matrix.set(m); bump(b); }
+        if (e.mesh.visible !== e.visible) { e.visible = e.mesh.visible; b.mesh.setVisibleAt(e.instanceId, e.visible); bump(b); }
+        const ownerEpoch = ownerEpochOf(e.mesh);
+        if (!Object.is(ownerEpoch, e.ownerEpoch)) { e.ownerEpoch = ownerEpoch; bump(b); }
       }
     },
     audit() {
@@ -293,8 +339,11 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
         if (geometryId !== e.geometryId) { problems.push(`${name}: its instance is gone`); continue; }
         instances++;
         (claimed.get(b) ?? claimed.set(b, new Set()).get(b)!).add(e.instanceId);
-        if (e.key !== keyOf(e.variant, e.mesh.castShadow, layoutSignature(e.mesh.geometry) ?? '')) problems.push(`${name}: in the wrong batch`);
+        if (e.key !== keyOf(e.variant, e.depthVariant, e.mesh.castShadow, layoutSignature(e.mesh.geometry) ?? '')) problems.push(`${name}: in the wrong batch`);
         if (e.mesh.material !== e.material) problems.push(`${name}: its material changed`);
+        if ((e.mesh.customDepthMaterial ?? null) !== e.depth) problems.push(`${name}: its depth material changed`);
+        if ((b.mesh.customDepthMaterial ?? null) !== e.depthVariant) problems.push(`${name}: its batch casts through another depth`);
+        if (!Object.is(ownerEpochOf(e.mesh), e.ownerEpoch)) problems.push(`${name}: its shadow owner's epoch moved unseen`);
         if (e.mesh.geometry !== e.geometry || versionOf(e.geometry) !== e.version) problems.push(`${name}: its geometry changed`);
         if (b.mesh.getVisibleAt(e.instanceId) !== e.mesh.visible) problems.push(`${name}: visibility differs`);
         b.mesh.getMatrixAt(e.instanceId, _read);
