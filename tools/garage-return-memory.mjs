@@ -75,6 +75,9 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // (--entry-trace) through each battle's entry, about every second: the renderer, GPU process and tree (footprint-raised),
     // the world cache's ids and the page's phase (Main 2026-11-27: does an entry hold three worlds until the new one activates?)
     entryTrace: argv.includes('--entry-trace'), pressure: argv.includes('--pressure'),
+    // (--mark-buffers=N, with --buffer-census and --snapshots=N; diagnostic) markers on battle N's largest surviving buffers
+    // and canvases at its Garage, before the snapshot (window.__BUFFER_MARK)
+    markBuffers: arg('mark-buffers', null) == null ? null : Number(arg('mark-buffers')),
     allocSampling: arg('alloc-sampling', null) == null ? null : Number(arg('alloc-sampling')),
     // (--battle-draws, roster-growth-279, diagnostic) each frame's separate draw calls by program (a multi-draw call is one),
     // the most in any frame per program and per battle (window.__BR279_BATTLE; 0 the Garage); each start and Garage sample
@@ -455,6 +458,31 @@ function installBufferCensus(minKb = 256) {
       return c;
     } });
   }
+  // (--mark-buffers=N, roster-growth-279, diagnostic) the largest live buffer and canvas of each of battle N's three
+  // largest creation sites carry a marker (BR279Buf_<k>, BR279Canvas_<k>) a snapshot's retainer paths find
+  window.__BUFFER_MARK = (wanted) => {
+    const marked = [];
+    const pick = (list, size, kind) => {
+      const bySite = new Map();
+      for (const r of list) {
+        const v = r.ref.deref();
+        if (!v || r.battle !== wanted) continue;
+        const bytes = size(v);
+        const best = bySite.get(r.site);
+        const total = (best?.total ?? 0) + bytes;
+        if (!best || bytes > best.bytes) bySite.set(r.site, { v, bytes, total, site: r.site, tag: kind === 'Buf' ? tags.get(v) ?? '' : '' });
+        else best.total = total;
+      }
+      [...bySite.values()].sort((a, b) => b.total - a.total).slice(0, 3).forEach((m, k) => {
+        const Marker = ({ [`BR279${kind}_${k + 1}`]: class {} })[`BR279${kind}_${k + 1}`];
+        m.v.__br279Marker = new Marker();
+        marked.push({ marker: `BR279${kind}_${k + 1}`, mb: Math.round(m.bytes / 104857.6) / 10, siteMb: Math.round(m.total / 104857.6) / 10, tag: m.tag, site: m.site });
+      });
+    };
+    pick(records, (b) => b.byteLength, 'Buf');
+    pick(canvases, (c) => (c.width || 0) * (c.height || 0) * 4, 'Canvas');
+    return marked;
+  };
   window.__BUFFER_CENSUS = (top = 25) => {
     const groups = new Map(); const byBattle = {}; let total = 0;
     const byTag = {};
@@ -1257,6 +1285,10 @@ export async function runGarageReturnMemory(o) {
             for (const list of perMarker) for (const steps of list) log(`  retainer ${battle} ${name}: ${steps.join(' > ').slice(0, 900)}`);
           }
         }
+      }
+      if (o.markBuffers === battle) {
+        const marked = await page.evaluate((n) => window.__BUFFER_MARK?.(n) ?? null, battle);
+        for (const m of marked ?? []) log(`  marked ${m.marker}: ${m.mb} MB of its site's ${m.siteMb} MB ${m.tag} ${String(m.site).slice(0, 200)}`);
       }
       if (o.snapshots.includes(battle)) report.snapshots = [...(report.snapshots ?? []), await snapshot(battle)];
     }
