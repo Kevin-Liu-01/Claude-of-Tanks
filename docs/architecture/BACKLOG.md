@@ -41,7 +41,7 @@ changing; take those after it ships.
 | T-config-1 | One rooms-address leaf: `isLocalNetworkHost`, port 8792, `VITE_ROOMS_URL`; pad and play menu read it | 2 resolvers that differ; port in 4 places | misconfigured builds behave alike | open |
 | T-config-2 | Deployment policy out of `api/_lib/policy.ts` into a shared leaf; delete the `src/officialHost.ts` re-export; analytics uses the policy's host check | 3 bypassing importers | none | open |
 | T-mp-2 | Delete `server/dedicatedWorldCollisionBrowser.ts` (only its receipt uses it); point the receipt at `src/mp/host/worldCollision.ts` | | none | open |
-| T-mp-3 | Pad reconnect loops use `reconnectDelayMs` | `padLobby.ts`, `padLink.ts` | reconnect timing changes slightly | PENDING CONFIRMATION (player-visible timing) |
+| T-mp-3 | Pad reconnect loops use `reconnectDelayMs` | `padLobby.ts`, `padLink.ts` | the pad's first retry 250 ms ±20 % (was 500 ms); multiplayer unchanged | DONE arch-5 (approved by Main 2026-11-28): one leaf `src/reconnectBackoff.ts` |
 | T-mp-4 | `inProcessHost.ts` to test support; delete `cloudflare/rooms/src/matchHost.ts` pass-through; rename the two `LocalRoomService` types | | none | open |
 | T-mp-5 | The physics-module fetch and the `?simKernels` flag parsed once | 2 loaders, 2 parsers | none | open |
 | T-auth-1 | `seatClaims.ts` exports the secret minimum and the usable-secret check; drop the test-only web signer | length in 4 places | token bytes unchanged | DONE arch-4, except `src/mp/host/migrationState.ts` (integ/279 rewrites it; pinned until 279 ships) |

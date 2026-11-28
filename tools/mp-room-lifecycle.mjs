@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocket } from 'ws';
 import { RoomClient } from '../src/mp/room/roomClient.ts';
 import { RoomError, ROOM_ADMIN_DISCONNECT_GRACE_MS, ROOM_HOST_DISCONNECT_GRACE_MS, ROOM_IDLE_TTL_MS, ROOM_MATCH_REPORT_STALE_AFTER_MS, ROOM_SEAT_DISCONNECT_TTL_MS } from '../src/mp/room/protocol.ts';
-import { DEFAULT_RECONNECT } from '../src/mp/transport/transport.ts';
+import { DEFAULT_RECONNECT } from '../src/reconnectBackoff.ts';
 import { createHeadlessSession, memoryStorage, scriptedControls } from '../src/mp/session/headlessSession.ts';
 import { createInProcessHostPort } from '../src/mp/host/inProcessHost.ts';
 import { RtcWorld } from '../src/mp/transport/rtcDouble.test-support.ts';

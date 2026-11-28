@@ -14,13 +14,13 @@
  * scripted double; the shapes below are the structural subsets the transport touches.
  */
 import {
-  BackpressureGate, DEFAULT_BACKPRESSURE, DEFAULT_RECONNECT, Listeners, RECONNECTABLE_CLOSE_REASONS,
-  TRANSPORT_CLOSE, createTransportStats, reconnectDelayMs,
+  BackpressureGate, DEFAULT_BACKPRESSURE, Listeners, RECONNECTABLE_CLOSE_REASONS, TRANSPORT_CLOSE, createTransportStats,
 } from './transport.ts';
 import type {
-  BackpressurePolicy, ReconnectPolicy, Transport, TransportCloseReason, TransportState, TransportStateChange,
-  TransportStats, Unsubscribe,
+  BackpressurePolicy, Transport, TransportCloseReason, TransportState, TransportStateChange, TransportStats, Unsubscribe,
 } from './transport.ts';
+import { DEFAULT_RECONNECT, reconnectDelayMs } from '../../reconnectBackoff.ts';
+import type { ReconnectPolicy } from '../../reconnectBackoff.ts';
 
 // ------------------------------------------------------------ structural WebRTC shapes
 

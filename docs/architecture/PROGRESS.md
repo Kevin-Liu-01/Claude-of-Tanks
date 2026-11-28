@@ -92,3 +92,24 @@ One entry per round: what was found, what changed, the checks run and what the p
   Planted copies (a name and a member) are caught, a non-secret length is not, and restoring `server/rooms/main.ts`'s
   old check fails it.
 
+## Round 5: arch-5, one reconnect schedule (2026-11-28)
+
+- Base: arch-4 (9c5e517054). integ/279 touches only `src/pad/padPhoneHalf.selftest.mjs` near here.
+- Ruling: T-mp-3 approved by Main, with numbers first: the pad's first retry moves from 500 ms to 250 ms ±20 %, and
+  multiplayer must come out unchanged.
+- Found: the multiplayer transports kept the reconnect policy in `src/mp/transport/transport.ts`. The phone pad's
+  pairing link and lobby each kept their own doubling (500 ms to 8 s, a `>` window check, no jitter). The pad never
+  reaches `src/mp`, so it could not import the policy where it lived.
+- Change: `src/reconnectBackoff.ts`, a leaf: the policy, `reconnectDelayMs` and `createReconnectSchedule`
+  (`next()` or null after the window, `reset()` on open). The transports import the policy and delay from it, with
+  the same values and the same `>=` window, and the barrel re-exports them. Both pad loops use the schedule and gain
+  injectable `random` (and the lobby `now`). The module-boundaries rule `reconnect-backoff-is-a-leaf` keeps it
+  importing nothing.
+- Behaviour: multiplayer none (the policy object is pinned value for value). The pad retries sooner (250 ms ±20 %),
+  jittered, and gives up at 60 s by `>=` rather than `>`, under 1 ms apart.
+- Receipt: `src/reconnectBackoff.selftest.mjs` pins the policy and checks retries 1 to 8 at draws 0, 0.5 and
+  0.999999 inside ±20 % bands with the 8 s cap. It drives the WebSocket transport, the pad link and the pad lobby on a
+  fake socket and clock through eight drops each: the same delays and a give-up at 60 s on all three. A census of
+  hand-rolled backoffs (a delay grown by its own factor or a power) covers 95 pad and multiplayer modules. Planted
+  doublings are caught, a scaled jitter is not, and restoring the old `padLink.ts` fails it.
+

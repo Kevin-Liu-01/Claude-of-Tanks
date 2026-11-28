@@ -79,6 +79,13 @@ export const RULES = Object.freeze([
       + 'import it and it imports nothing outside itself (docs/ENTRY-RESILIENCE.md); the services take only its schema',
   },
   {
+    id: 'reconnect-backoff-is-a-leaf',
+    from: [/^src\/reconnectBackoff\.ts$/],
+    to: [/./],
+    why: 'the reconnect policy and schedule are shared by the multiplayer transports and the phone pad, which never reaches '
+      + 'src/mp: a leaf that imports nothing, so neither side drags the other in (arch-5, T-mp-3)',
+  },
+  {
     id: 'services-import-no-page',
     from: [/^server\//, /^cloudflare\//, /^api\//],
     to: [/^src\/(?:app|ui|engine|fx|audio|presentation|docs|gallery|dev|techTree)\//, /^src\/entry\/telemetry\.ts$/, NOT_CORE_GAME, /^src\/main\.ts$/],
