@@ -1029,8 +1029,21 @@ export async function runGarageReturnMemory(o) {
           writeFileSync(file, encodeLum(lum)); files.push(file);
           await sleep(700);
         }
+        // the frame's light (Main 2026-11-28: battle 2 drew brighter than battle 1 in both builds): every light, the
+        // renderer's exposure, the scene's environment/background intensity and fog, to tell a per-battle choice from a carry-over
+        const light = await page.evaluate(() => {
+          const D = window.__DEBUG, sc = D.scene, r = D.renderer;
+          const round = (v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v);
+          const lights = [];
+          sc?.traverse((x) => { if (x.isLight) lights.push({ type: x.type, name: x.name, on: x.visible, i: round(x.intensity), c: x.color?.getHexString?.(),
+            dir: x.isDirectionalLight ? x.position.clone().sub(x.target.position).normalize().toArray().map(round) : undefined }); });
+          return { exposure: round(r?.toneMappingExposure), toneMapping: r?.toneMapping, env: round(sc?.environmentIntensity), bg: round(sc?.backgroundIntensity),
+            hasEnv: !!sc?.environment, fog: sc?.fog ? { d: round(sc.fog.density), near: round(sc.fog.near), far: round(sc.fog.far), c: sc.fog.color?.getHexString?.() } : null,
+            count: lights.length, lights: lights.slice(0, 24) };
+        });
         const world = await page.evaluate((n) => { const refs = window.__WORLD_REFS ?? []; const now = window.__DEBUG.world; const first = refs.find((r) => r.battle === 1)?.ref.deref(); return { map: now?.mapId, sameAsBattle1: n > 1 ? first === now : null }; }, battle);
-        (report.drawn ??= []).push({ battle, map: world.map, sameWorldAsBattle1: world.sameAsBattle1, hidden, controlHidden, textures, pose: { cam: pose.cam, at: pose.at }, files });
+        (report.drawn ??= []).push({ battle, map: world.map, sameWorldAsBattle1: world.sameAsBattle1, hidden, controlHidden, light, textures, pose: { cam: pose.cam, at: pose.at }, files });
+        log(`  drawn light ${battle}: ${JSON.stringify(light)}`);
         log(`  drawn ${battle}: ${world.map} hidden ${hidden} textures ${JSON.stringify(textures)} world ${world.sameAsBattle1 == null ? '-' : world.sameAsBattle1 ? 'battle 1\'s' : 'rebuilt'}${controlHidden ? ` control hid ${controlHidden.n}: ${controlHidden.names.join(' ')}` : ''}`);
       }
       const s0 = await sample('start', battle);
