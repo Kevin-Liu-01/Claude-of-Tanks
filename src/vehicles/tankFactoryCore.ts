@@ -45,7 +45,7 @@ import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'
 import { getSpec, TANK_SPECS } from './specs.ts';
 import {
   box, boxUV, cylX, cylY, cylZ, faceBoxUV, frustum, lathe, mergeAll, mulberry32, reprojectMovedFaceBoxUV, thinPartBoxUV,
-  polyLoft, polyMultiLoft, polyTurret, slab, sph, straightRidgeGunMask,
+  polyLoft, polyMultiLoft, polyTurret, setSlabTable, slab, sph, straightRidgeGunMask,
   torus, xform, type CamoUvRemap,
 } from './factoryGeometry.ts';
 import { CAMO_THIN_PART_PROJECTION_IDS, CAMO_UV_REPEATS_PER_M } from './camoWorldScale.ts';
@@ -60,6 +60,7 @@ import { loadTurretRingModule, turretRingModule } from './turretRingLoader.ts';
 import { normalizeTankAppearance, tagVehicleMaterial } from './appearanceAudit.ts';
 import { applyInteriorFills, closedInteriorFillGeometry } from './interiorFills.ts';
 import { applyTurretSeatRace, seatTurretOverDeck, staleSeatSpans, turretFootFitFor, turretSeatSplitBuilt, type TurretFootFit } from './turretSeatRace.ts';
+import { settleSlabDiagonals, splitSlabQuadTable } from './slabDiagonalSettle.ts';
 import { ringZonePart, ringZoneViolations, type RingZonePart } from './ringZoneGuard.ts';
 import { verifyPhysicalMuzzleBore, type PhysicalMuzzleBore } from './physicalMuzzleBore.ts';
 import { measureNearShadowCasterWork } from './shadowCasterWork.ts';
@@ -1325,6 +1326,8 @@ export interface TankFactoryOptions {
   solveMarkingSeats?: boolean;
   /** Default-on anatomy metadata; static wreck baking discards this receipt. */
   eraVisualBindingReceipt?: boolean;
+  /** 279: the end-of-build slab settle (slabDiagonalSettle.ts), default on; off only as its receipts' control. */
+  slabDiagonalSettle?: boolean;
   /** A stepped build's decoration plans here (a driver that awaits the yielded waits passes it); createTank and the
    *  Node tools plan in-line. */
   decorPlanner?: DecorPlanner;
@@ -8797,6 +8800,7 @@ function* buildTankCoreSteps(
     geometryReceipt = false,
     solveMarkingSeats = false,
     eraVisualBindingReceipt = true,
+    slabDiagonalSettle = true,
     batchStatic = false,
     deferStaticBatch = false,
     battleDetailLod = false,
@@ -10222,7 +10226,13 @@ function* buildTankCoreSteps(
       const position = geometry.getAttribute('position'), spans: [number, number][] = [];
       for (const cluster of destructibleClusters.values()) for (const range of cluster.ranges) if (range.position === position) spans.push([range.start, range.count]);
       return [...spans, ...equipmentDamage.spansOf(geometry), ...weaponDamage.spansOf(geometry)];
-    }, onSplit: (built, split) => { followSeat(built, split); splitBuilt.push(built); splitCopies.push(split); } });
+    }, onSplit: (built, split) => {
+      followSeat(built, split);
+      // 279 (slab-mirror): the split copy draws its own slab table over the quads the split left whole (own userData)
+      const slabQuads = splitSlabQuadTable(built, split);
+      if (slabQuads) { split.userData = { ...built.userData }; setSlabTable(split, slabQuads); }
+      splitBuilt.push(built); splitCopies.push(split);
+    } });
     if (splitBuilt.length) {
       const stale = staleSeatSpans(splitBuilt, [...destructibleClusters.values()].flatMap((cluster) => cluster.ranges.map((range) => range.position)),
         (geometry) => equipmentDamage.holds(geometry) || weaponDamage.holds(geometry));
@@ -10245,6 +10255,26 @@ function* buildTankCoreSteps(
           weaponModules: [...new Set(splitCopies.flatMap((geometry) => weaponDamage.modulesOf(geometry)))],
         };
       }
+    }
+    // 279 (slab-mirror; Main's ruling): the last per-vertex warp is done, so each twisted slab quad whose mirror twin is
+    // drawn along the other diagonal takes the convex split with it (slabDiagonalSettle.ts), before the ring-zone check
+    // and the ERA binding below read the drawn skin (the Challenger 2E's cheek cassettes stood 7-14 mm deeper on the L).
+    // A settled mesh draws its own copy, as a seated one does: the camo re-projects what moved (`sourceOf` maps each copied
+    // vertex to the built one it came from) and the spans follow the copy. A foot-split copy reads its own table (onSplit
+    // above), which skips every quad the split cut.
+    // The geometry a settled mesh drew before is released when this build owns it and no mesh draws it any more (the
+    // settle runs before the first frame: it never reached the GPU, only the heap).
+    if (slabDiagonalSettle) {
+      const census = settleSlabDiagonals(root, disposables, (built, settled, sourceOf) => {
+        const camoScale = built.userData.camoFaceProjection as number | undefined;
+        if (camoScale) reprojectMovedFaceBoxUV(built, settled, camoScale, (built.userData.camoUvRemap as CamoUvRemap | undefined) ?? null, sourceOf);
+        followSeat(built, settled);
+        const owned = disposables.indexOf(built);
+        let drawn = false;
+        root.traverse((object) => { if ((object as THREE.Mesh).geometry === built) drawn = true; });
+        if (owned >= 0 && !drawn) { disposables.splice(owned, 1); built.dispose(); }
+      });
+      if (census.pairs.length) root.userData.slabDiagonalSettle = Object.freeze({ pairs: census.pairs.length });
     }
     // 274: hull kit standing over the seated turret's foot, named for the turret-deck gate (ringZoneGuard.ts)
     if (ringZoneParts.length) {

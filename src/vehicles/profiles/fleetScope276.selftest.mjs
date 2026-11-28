@@ -64,6 +64,32 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'fleet-debt-279 8a03d75d8e: the raised outer road wheels wrap their track at the seated radius and carry the hull (support span) [armor, build, anatomy]',
   })])),
+  // slab-mirror-279 df1371c63e (Main ruling 2026-11-27, slab-mirror-279 ledger approved): mirror-disagreeing twisted slab
+  // quads settle to the convex split at the end of the build (slabDiagonalSettle.ts), so the build moves and the anatomy
+  // that measures it follows; where a moved slab is a collision plate, the collision follows the drawn skin (armour).
+  // Kinds measured by integ-279 fleetScope276 on the merge (15f046965b + df1371c63e), 59 ids. pl01, pl01_105 and mbt70
+  // move too and are named above (prose rows).
+  ...Object.fromEntries(['abramsx', 'challenger2', 'challenger3_proto', 'fv4034', 'leclerc_s1', 'leo1a2a1', 'leo2_revolution',
+    'leo2_revolution_proto', 'strv152', 'ua_challenger2'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split; collision follows the drawn skin [armor, build, anatomy]',
+  })])),
+  challenger2e: Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split; collision follows the drawn skin; CR2E R cheek L9/R10 -> L9/R9 (cr2e_turret_era_R fit -> drop:inShell: the settle leaves one cheek cassette standing off past FLOAT_TOL, owed to the cassette-seat lane; eraGameplayRegistration keeps ten) [armor, build, anatomy]',
+  }),
+  ...Object.fromEntries(['amx30', 'amx30b2', 'bmp2', 'bmp3', 'bmp3_rok', 'challenger3', 'cv9040c', 'fv510', 'fv510_milan',
+    'gepard_1a2', 'k1e1', 'k2b', 'kf51_panther', 'leclerc_s2', 'leclerc_sxxi', 'leo1a3dk', 'leo1a5', 'leo1a5dk', 'leo1a5dk1',
+    'leopard_as1', 'm1a1', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a1_aim_sa_aus', 'm1a1ha',
+    'olifant_mk1', 'olifant_mk1a', 'semel', 'shot_kal', 'strv103a', 'strv103b', 'strv103b_net', 'strv103e', 't14_152',
+    't14_armata', 'type90a', 'ua_m1a1', 'udes03', 'upior'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['build', 'anatomy']),
+    why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build, anatomy]',
+  })])),
+  ...Object.fromEntries(['bwp1', 'cv90', 'object695', 'tamoyo1', 'ua_cv9040c', 'vt4a1_baihu', 'ztz99a2_qinglong'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build]',
+  })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
@@ -118,6 +144,9 @@ if (process.argv.includes('--write')) {
   assert.deepEqual(outOfScope(baseline, t90aBuild), [], 'control: the T-90A build-only row lets its build move');
   const t90aArmor = { ...rows, t90a: { ...rows.t90a, build: 'moved', armor: 'moved' } };
   assert.deepEqual(outOfScope(baseline, t90aArmor), ['t90a (armor)'], 'control: the T-90A build-only row still catches its armour');
+  // a slab-mirror { kinds: ['build'] } row: the CV90's anatomy moving is still caught
+  const cv90Anatomy = { ...rows, cv90: { ...rows.cv90, anatomy: 'moved' } };
+  assert.deepEqual(outOfScope(baseline, cv90Anatomy), ['cv90 (anatomy)'], 'control: the CV90 build-only slab row still catches its anatomy');
 
   console.log(`fleetScope276.selftest: ${Object.keys(rows).length - TARGETS.length - Object.keys(MOVED_ON_PURPOSE).length} ids outside ${TARGETS.join(", ")} and ${Object.keys(MOVED_ON_PURPOSE).join(", ")} keep their armour, build and anatomy fingerprints; planted Feng plate change caught PASS`);
 }
