@@ -22,7 +22,7 @@ const BUDGET_BYTES_PER_FRAME = 60_000; // the lane measured ~40.4 KB (2 runs), m
 const BUDGET_BEFORE_BYTES = 290_000; // origin/main 1e7afa12dc measured 282-312 KB on this rig
 
 const defaults = parseOptions([]);
-assert.equal(defaults.root, ROOT);
+assert.ok(defaults.root === ROOT, `the default --root is the repo the tool sits in: ${defaults.root} vs ${ROOT}`);
 assert.deepEqual(defaults.ids, GEAR_BENCH_IDS);
 assert.equal(GEAR_BENCH_IDS.length, 16);
 assert.deepEqual({ warm: defaults.warm, frames: defaults.frames, allocFrames: defaults.allocFrames, poses: defaults.poses },
