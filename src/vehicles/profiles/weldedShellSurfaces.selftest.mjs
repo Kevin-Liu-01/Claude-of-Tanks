@@ -60,6 +60,12 @@ for(const side of [-1,1]){
 // Source provenance selects the repaired native structural emissions, not a
 // second fixture reconstruction. Each selector has an exact expected count
 // so deleting or bypassing the stock cannot silently pass this regression.
+// Release 280 (Kevin's markup on the Mk 1's front wall): the supplied Challenger 1 turret's body (8-point section, its
+// front end open), its two cheeks (4-point, their rear ends open) and the gun opening's back plate (one quad) are one
+// shell joined edge for edge (challenger1XSuppliedTurret.ts body): each part has one cap or none, so none is closed on
+// its own, and the four together must be closed and manifold.
+const C1_SUPPLIED_FRONT={sectionContour:p=>p.bucket==='hull'?7:p.part.triangles.length===2?0:p.part.size.z>3?8:4,
+  capsOf:p=>p.bucket==='hull'?2:1,joinedShell:p=>p.bucket==='turret'};
 const targets={
   // release 265: each bow shoulder is cut at the track's inner face (x 1.12) into its inboard half (0.40 m) and the half
   // over the track (0.72 m), each convex, each mirrored by its peer of the same width
@@ -71,10 +77,10 @@ const targets={
   // chamfered corners) and the left wall's appliqué panel; the hull's 14-point section is unchanged
   k21:{expected:8,select:p=>p.part.geometryType==='BufferGeometry'&&((p.bucket==='hull'&&p.site.includes('buildK21Hull (')&&p.part.size.z>6)||(['turret','turretExternalArmor'].includes(p.bucket)&&p.site.includes('k21Turret.ts'))),sectionContour:p=>p.bucket==='hull'?14:0},
   marder2:{expected:4,select:p=>p.part.geometryType==='BufferGeometry'&&p.site.includes('buildMarder2 (')&&((p.bucket==='hull'&&p.part.size.z>7)||(p.bucket==='turret'&&p.part.vertices.length>8)),sectionContour:p=>p.bucket==='hull'?8:p.part.size.x>2?6:5},
-  challenger1_mk3:{expected:5,select:p=>(p.bucket==='turret'&&p.site.includes('at body (')&&p.site.includes('challenger1XSuppliedTurret.ts'))||(p.bucket==='hull'&&p.site.includes('at sponson (')&&p.site.includes('challenger1XSuppliedHull.ts')),sectionContour:p=>p.bucket==='hull'?7:p.part.size.z>3?6:4},
+  challenger1_mk3:{expected:6,select:p=>(p.bucket==='turret'&&p.site.includes('at body (')&&p.site.includes('challenger1XSuppliedTurret.ts'))||(p.bucket==='hull'&&p.site.includes('at sponson (')&&p.site.includes('challenger1XSuppliedHull.ts')),...C1_SUPPLIED_FRONT},
   // release 262: the Mk 1 and Mk 2 on the Mk 3's supplied-file build
-  challenger1_mk2:{expected:5,select:p=>(p.bucket==='turret'&&p.site.includes('at body (')&&p.site.includes('challenger1XSuppliedTurret.ts'))||(p.bucket==='hull'&&p.site.includes('at sponson (')&&p.site.includes('challenger1XSuppliedHull.ts')),sectionContour:p=>p.bucket==='hull'?7:p.part.size.z>3?6:4},
-  challenger1_mk1:{expected:5,select:p=>(p.bucket==='turret'&&p.site.includes('at body (')&&p.site.includes('challenger1XSuppliedTurret.ts'))||(p.bucket==='hull'&&p.site.includes('at sponson (')&&p.site.includes('challenger1XSuppliedHull.ts')),sectionContour:p=>p.bucket==='hull'?7:p.part.size.z>3?6:4},
+  challenger1_mk2:{expected:6,select:p=>(p.bucket==='turret'&&p.site.includes('at body (')&&p.site.includes('challenger1XSuppliedTurret.ts'))||(p.bucket==='hull'&&p.site.includes('at sponson (')&&p.site.includes('challenger1XSuppliedHull.ts')),...C1_SUPPLIED_FRONT},
+  challenger1_mk1:{expected:6,select:p=>(p.bucket==='turret'&&p.site.includes('at body (')&&p.site.includes('challenger1XSuppliedTurret.ts'))||(p.bucket==='hull'&&p.site.includes('at sponson (')&&p.site.includes('challenger1XSuppliedHull.ts')),...C1_SUPPLIED_FRONT},
   // release 262: the FV4030/5's slab-sided body, gun ridge, two sloped cheeks and the two gun-nose plates either side
   // of the slot (challenger1HistoricTurret.ts)
   challenger_x:{expected:6,select:p=>p.bucket==='turret'&&p.site.includes('at shell (')&&p.site.includes('challenger1HistoricTurret.ts')&&p.part.geometryType==='BufferGeometry',sectionContour:p=>p.part.size.x>1.2?8:p.part.size.z>1?7:6},
@@ -131,7 +137,7 @@ for(const [id,config]of Object.entries(targets))for(const quality of ['high','lo
         // Read actual emitted triangle pairs, retaining degenerate datum
         // triangles so cap indices cannot shift onto an unrelated face.
         const pos=g.getAttribute('position'),n=config.sectionContour(entry);
-        const sideVertices=pos.count-6*(n-2);
+        const sideVertices=pos.count-3*(config.capsOf?.(entry)??2)*(n-2);
         for(let i=0;n&&i<sideVertices;i+=6){
           const pair=new BufferGeometry();pair.setAttribute('position',new Float32BufferAttribute(Array.from(pos.array.slice(i*3,(i+6)*3)),3));
           const triangles=shellPart(pair).triangles;
@@ -147,7 +153,7 @@ for(const [id,config]of Object.entries(targets))for(const quality of ['high','lo
       assert.equal(properSurfaceCrossings(part).length,0,`${id}/${quality} structural face crossings`);
       const edges=shellEdgeTopology(part);assert.equal(edges.inconsistent,0,`${id}/${quality} consistent native winding`);
       assert.equal(edges.nonmanifold,0,`${id}/${quality} manifold native panels`);
-      if(!config.cap)assert.equal(edges.boundary,0,`${id}/${quality} closed finite stock`);
+      if(!config.cap&&!config.joinedShell?.(entry))assert.equal(edges.boundary,0,`${id}/${quality} closed finite stock`);
       if(config.panels)panelFaces(part,config.panels);
       if(id==='k1a1'&&part.triangles.length===92)panelFaces(part,80);
       if(config.tubAndSponsons){
@@ -176,6 +182,13 @@ for(const [id,config]of Object.entries(targets))for(const quality of ['high','lo
         close(roof.reduce((sum,t)=>sum+t.area,0),3.70060687152*1.05**2,'T90 roof stays inside its concave outline',.00001);
       }
       checked++;
+    }
+    if(config.joinedShell){
+      const joined=parts.filter(config.joinedShell),soup=new BufferGeometry();
+      soup.setAttribute('position',new Float32BufferAttribute(joined.flatMap(({g})=>Array.from(g.getAttribute('position').array)),3));
+      const edges=shellEdgeTopology(shellPart(soup));soup.dispose();
+      assert.ok(joined.length>1&&edges.boundary===0&&edges.nonmanifold===0&&edges.inconsistent===0,
+        `${id}/${quality} the joined shell is closed and manifold (${joined.length} parts, ${JSON.stringify(edges)})`);
     }
     if(id==='kf41_lynx'||id==='lrmv_lynx'){
       const scale=.9,body=parts.find(p=>p.bucket==='turret'&&p.part.vertices.length===(id==='kf41_lynx'?30:24)).part;

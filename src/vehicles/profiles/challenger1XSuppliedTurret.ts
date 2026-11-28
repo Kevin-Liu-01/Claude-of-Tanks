@@ -7,7 +7,8 @@ import { KIT, FITTINGS } from './kit.ts';
 import { sectionSolid, type SolidSection } from './sectionSolid.ts';
 import { beamBetween, blindTube, type Point3 } from './measuredPrimitives.ts';
 import { addChallenger1SourceHood } from './challenger1XSourceHood.ts';
-import { c1Length as m, c1Point as p, CHALLENGER1_SUPPLIED_DATUMS as D } from './challenger1XSuppliedFrame.ts';
+import { c1Length as m, c1Point as p, CHALLENGER1_SUPPLIED_DATUMS as D, CHALLENGER1_SUPPLIED_FRONT as F,
+  CHALLENGER1_SUPPLIED_GUN_OPENING, CHALLENGER1_SUPPLIED_SIZE } from './challenger1XSuppliedFrame.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 const {box,cylX,cylY,cylZ}=KIT;
 /** The three marks' fits (challenger1XSupplied.ts). */
@@ -35,27 +36,60 @@ function bearing(P:TankBuilderPort):void{
   ring.translate(p(-.059,0,0)[0],0,p(0,0,-26.752)[2]);P.add('turret',local(ring));
 }
 type Course=readonly[z:number,l:number,r:number,lo:number,lEdge:number,lRoof:number,mid:number,rRoof:number];
+/** The front is authored about the turret's own axis (raw x of its pivot), so it mirrors across turret x = 0. */
+const AXIS=F.axis;
+const ax=(x:number):number=>p(AXIS+x,0,0)[0];
+const sy=(y:number):number=>p(0,y,0)[1];
+/** The cheeks (z, outer half-width, inner top, outer top), each side the other's mirror; their inner walls are the gun
+ *  opening's sides at SLOT, and their first row (the body's last station) is the front's outline. */
+const CHEEK_ROWS:readonly(readonly[number,number,number,number])[]=[[F.z,56.7,F.innerTop,73.8],[30,53.6,83.0,65.5],
+  [45,29.4,72.8,65.2],[53.543,10.2,65.3,64.9]];
+const SLOT=F.slot,CHEEK_FOOT=F.foot;
+/** Release 280 (Kevin 2026-11-28, his markup on the Mk 1's turret faces 568-571 at its front station: "the geometry of the
+ *  challenger turrets is wrong and tilted and making the turret non symetric"). The body's last course was its own
+ *  asymmetric section (56.7 left, 58.7 right, the roof falling 80.4 -> 88 -> 77 across it), closed by the loft's
+ *  automatic end cap: a flat wall the full width of the turret, showing in the gun channel between the cheeks and as
+ *  tilted bands over both cheeks. Now the last course is the cheeks' own outline about the turret axis, the body stays
+ *  open there and runs on edge for edge into the cheeks (open at their rear) and the gun opening's closure; every
+ *  earlier course keeps its shape (the two stations added on each bottom edge lie on it), so only the last band moves.
+ *  The one shell is sealed and manifold (challenger1SuppliedFront.selftest.mjs). */
 function body(P:TankBuilderPort):void{
   const courses:readonly Course[]=[[-114.92,34,33.8,72.8,87.5,88,88,88.2],
     [-100,39.4,43.5,68.8,90.9,91.2,91.4,87.6],[-80,44.5,50,65.2,95.7,95.69,95.67,87.6],
     [-60,50.1,54.55,64.95,95.83,95.70,95.67,86.45],[-30,52.8,57.6,64.9,96.05,95.95,95.70,86.75],
     [-15,56.9,58.4,64.9,75.8,91.7,93.15,86.0],
-    [0,56.92,58.9,64.8,75.38,88.01,90.86,83.8],[14,56.7,58.7,64.8,72.2,80.4,88.0,77.0]];
+    [0,56.92,58.9,64.8,75.38,88.01,90.86,83.8]];
   const sections=courses.map(([z,l,r,lo,edge,left,mid,right]):SolidSection=>({z:p(0,0,z)[2],ring:[
-    [p(-l,0,0)[0],p(0,lo,0)[1]],[p(r,0,0)[0],p(0,lo,0)[1]],
-    [p(r,0,0)[0],p(0,right,0)[1]],[p(8,0,0)[0],p(0,mid,0)[1]],
-    [p(-Math.min(l-1,46.7),0,0)[0],p(0,left,0)[1]],[p(-l,0,0)[0],p(0,edge,0)[1]],
+    [p(-l,0,0)[0],sy(lo)],[ax(-SLOT),sy(lo)],[ax(SLOT),sy(lo)],[p(r,0,0)[0],sy(lo)],
+    [p(r,0,0)[0],sy(right)],[p(8,0,0)[0],sy(mid)],
+    [p(-Math.min(l-1,46.7),0,0)[0],sy(left)],[p(-l,0,0)[0],sy(edge)],
   ]}));
-  P.add('turret',local(sectionSolid(sections,{sideQuadDiagonal:'convex'})));
+  const [z,w,inner,outer]=CHEEK_ROWS[0];
+  sections.push({z:p(0,0,z)[2],ring:[[ax(-w),sy(CHEEK_FOOT)],[ax(-SLOT),sy(CHEEK_FOOT)],[ax(SLOT),sy(CHEEK_FOOT)],
+    [ax(w),sy(CHEEK_FOOT)],[ax(w),sy(outer)],[ax(SLOT),sy(inner)],[ax(-SLOT),sy(inner)],[ax(-w),sy(outer)]]});
+  P.add('turret',local(sectionSolid(sections,{sideQuadDiagonal:'convex',preserveCapBoundary:true,caps:'start'})));
   for(const side of[-1,1]){
-    const rows:readonly(readonly[number,number,number,number])[]=[[14,56.7,88.0,73.8],[30,53.6,83.0,65.5],
-      [45,29.4,72.8,65.2],[53.543,10.2,65.3,64.9]];
-    P.add('turret',local(sectionSolid(rows.map(([z,w,inner,outer])=>{
-      const ring=[[8.5,64.65],[w,64.65],[w,outer],[8.5,inner]].map(([x,y])=>
-        [p(side*x,0,0)[0],p(0,y,0)[1]] as [number,number]);
+    P.add('turret',local(sectionSolid(CHEEK_ROWS.map(([z,w,inner,outer])=>{
+      const ring=[[SLOT,CHEEK_FOOT],[w,CHEEK_FOOT],[w,outer],[SLOT,inner]].map(([x,y])=>
+        [ax(side*x),sy(y)] as [number,number]);
       if(side<0)ring.reverse();return{z:p(0,0,z)[2],ring};
-    }),{sideQuadDiagonal:'convex'})));
+    }),{sideQuadDiagonal:'convex',caps:'end'})));
   }
+  gunOpening(P);
+}
+/** The gun opening's back: the turret's front plate between the cheeks' inner walls, from the turret's floor to the
+ *  roof's front edge, at the body's last station. The mantlet (challenger1XSuppliedGun.ts) pitches in front of it. */
+function gunOpening(P:TankBuilderPort):void{
+  const [z,,inner]=CHEEK_ROWS[0],zf=p(0,0,z)[2];
+  const a=[ax(-SLOT),sy(CHEEK_FOOT),zf],b=[ax(SLOT),sy(CHEEK_FOOT),zf],c=[ax(SLOT),sy(inner),zf],d=[ax(-SLOT),sy(inner),zf];
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...c,...a,...c,...d],3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute([a,b,c,a,c,d].flatMap(v=>[v[0],v[2]]),2));
+  g.computeVertexNormals();
+  P.add('turret',local(g));
+  // the slot's receipt (gunHullClearance.test-support.mjs gunSlotProbe), in the built turret frame
+  const o=CHALLENGER1_SUPPLIED_GUN_OPENING;
+  P.turretG.userData.gunSlot=Object.freeze({faceZ:o.faceZ*CHALLENGER1_SUPPLIED_SIZE,halfWidth:o.halfWidth*CHALLENGER1_SUPPLIED_SIZE});
 }
 function rearBin(P:TankBuilderPort):void{
   const rows:readonly(readonly[number,number,number,number])[]=[[-138.307,32.7,74,85.6],[-132,33.3,72.76,87.5],

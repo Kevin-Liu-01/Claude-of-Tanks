@@ -82,8 +82,8 @@
       "concealers": 10067
     },
     "badlands": {
-      "bytes": 2030856,
-      "sha256": "43a365d5149b0576d1bfc652dbadcc8973d7a1989e8e1f39e0fe93b144d1a575",
+      "bytes": 2030865,
+      "sha256": "a06eae12b426b0be7d57baef04c4e5534c3d132cf00281fa91f0dbe4a3198bbb",
       "obstacles": 2313,
       "colliders": 2342,
       "concealers": 219
@@ -316,8 +316,8 @@
         "concealers": 10133
       },
       "badlands": {
-        "bytes": 2249798,
-        "sha256": "e5ab1c1a22d7a6a6f69faeb81ac5f486b2520f21a8e4d3466bb771c86ea509fc",
+        "bytes": 2249796,
+        "sha256": "a7d72886094d5ae0d55160c2d16cf77d57f2e1bc514c2b456f8ba8030b5f1b85",
         "obstacles": 2441,
         "colliders": 2378,
         "concealers": 219

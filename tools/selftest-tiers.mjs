@@ -370,6 +370,8 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/carro45tRoof.selftest.mjs',
     'src/vehicles/profiles/challenger1XSourceHood.selftest.mjs',
     'src/vehicles/profiles/challenger1XSupplied.selftest.mjs',
+    // 280 (Kevin's markup on the Mk 1's front wall): the supplied C1 front: no wall, symmetric, sealed, its mantlet's sweep
+    'src/vehicles/profiles/challenger1SuppliedFront.selftest.mjs',
     'src/vehicles/profiles/challenger2Family.selftest.mjs',
     'src/vehicles/profiles/challenger2Geometry.selftest.mjs',
     'src/vehicles/profiles/challenger3HullClosure.selftest.mjs',

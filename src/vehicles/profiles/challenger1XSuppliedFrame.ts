@@ -18,3 +18,17 @@ export const CHALLENGER1_SUPPLIED_DATUMS = Object.freeze({
   visualBoreAcrossCardinalBoundsM: c1Length(4.409449),
   visualBoreCircumdiameterM: c1Length(2 * 2.383416),
 });
+/** The three marks' installed size (vehicleSizePolicy.ts; challenger1SuppliedFront.selftest.mjs holds them equal). */
+export const CHALLENGER1_SUPPLIED_SIZE = 1.10;
+/** Release 280: the turret front's measurements in source units (challenger1XSuppliedTurret.ts body and cheeks): the turret's
+ *  own axis (the raw x of its pivot, the front's mirror line), the front station, the gun opening's half-width (the cheeks'
+ *  inner walls), its foot and its top (the cheeks' inner top at the front station). */
+export const CHALLENGER1_SUPPLIED_FRONT = Object.freeze({ axis: -.059055, z: 14, slot: 8.5, foot: 64.65, innerTop: 88.0 });
+/** The gun opening in the turret frame (vehicle-frame metres before the 1.10 size): its plane, half-width, foot and top.
+ *  The turret draws it (gunOpening) and the armour's drawn mantlet plate stands on it (additionalFleetSpecs.ts). */
+export const CHALLENGER1_SUPPLIED_GUN_OPENING = Object.freeze({
+  faceZ: c1Point(0, 0, CHALLENGER1_SUPPLIED_FRONT.z)[2] - CHALLENGER1_SUPPLIED_DATUMS.turretPivot[2],
+  halfWidth: c1Length(CHALLENGER1_SUPPLIED_FRONT.slot),
+  footY: c1Point(0, CHALLENGER1_SUPPLIED_FRONT.foot, 0)[1] - CHALLENGER1_SUPPLIED_DATUMS.turretPivot[1],
+  topY: c1Point(0, CHALLENGER1_SUPPLIED_FRONT.innerTop, 0)[1] - CHALLENGER1_SUPPLIED_DATUMS.turretPivot[1],
+});
