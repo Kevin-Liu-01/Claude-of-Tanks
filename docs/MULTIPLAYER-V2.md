@@ -2665,7 +2665,7 @@ rode one footprint. One read was left: the belly line a hull hands the structure
 a stone is judged floor or wall. The authority and the client's prediction passed the root. The support field measures the
 hull's underside from that line with the spec's footprint (`structureSupport.ts` `hullSupportPose`), as every driver's
 obstacle solver does from the root. The solo step instead passed the root plus the drawn model's lowest surface, a line under the
-root its own obstacle solver reads. For 305 tanks the published surface is 0 (the drawn value is float noise: −7e-18 on
+root its own obstacle solver reads. For 305 of the 313 tanks the published surface is 0 (the drawn value is float noise: −7e-18 on
 the four measured). The eight whose tracks reach under their root (the Type 10s 4.25 cm, the Challenger 1s 1.59 cm, the Leopard 2 Revolution 1.4 cm) met steps in a
 band of that depth that their solo support field read as no floor and their obstacle solver as no wall, so they drove
 through steps the authority climbed. Every driver and the Studio now pass the root (the authority and prediction did not
@@ -2701,13 +2701,13 @@ floors, both measured on the round 1 review's CTF fight (4v4 bots and the seat, 
   its revive's hand-back: 275's restore gave it at once, so until its revive a down bot's brain was not the old host's (the
   revive's own hand-back then reset what the first had; `botDriveMigration` [7a] holds it field for field before the
   revive).
-- The bots' ways in matches with no mission to send them on. A sweep of the 13 modes (the CTF probe's staging, 30 s in)
+- The bots' ways in matches with no mission to send them on. A sweep of 13 of the 15 modes (the CTF probe's staging, 30 s in)
   found eight that parted from a keyframe alone by 40-230 m (standard 185 m, Gun Game 229 m, Juggernaut 172 m, Mars
   148 m, Zone Control 114 m, Drone 113 m, Air Support 91 m, realistic 40 m; CTF, Horde, Frontline, Infected and Turbo
   Ball held): their bots drive search, sector and level legs, which gaps 274's way (`game/ai.ts` BotDrive) left to be
   planned afresh, and a mission's record rode only with a destination's list (a bot searching between Zone Control's
   pushes held its last). The way now carries every owner's list, the mission's record with any, and a brain that held no
-  list holds none (takeDrive). All 13 modes are then to the bit on that staging (seed 5, 4v4 and the seat, 10 s on)
+  list holds none (takeDrive). All 13 swept modes are then to the bit on that staging (seed 5, 4v4 and the seat, 10 s on)
   from a keyframe alone, and 12 through a 30-tick window: Turbo Ball's bots part 0.002 m there. Two shells were in flight
   at the keyframe and still at the frame; they hit nothing in the window and every hp is equal at the frame, yet a bot
   stood 0.043 m off the old host's at the frame with the rows set aside, and the rows set its pose right, not what its
@@ -2870,7 +2870,7 @@ every move they list as the old host made it):
   score rule alone; this floor has no receipt (TESTS-OWED).
 - A resumed host numbers its shells from 1 again (nextShellId rides no keyframe): seen while reading, its effect on a
   client's shell rows not checked.
-- The 13 modes are to the bit on one staging each (the CTF probe's, 30 s in); the receipts hold CTF, Horde, Frontline,
+- The 13 swept modes are to the bit on one staging each (the CTF probe's, 30 s in); the receipts hold CTF, Horde, Frontline,
   Turbo Ball, standard, Zone Control and realistic, and the other six rest on the lane's sweep (logs/modes-sweep.2.txt).
   A seat's own hull, driving through the window, stands 0.26 m off the old host's 10 s on (its held command against its
   real one, its row correcting it at the frame).
