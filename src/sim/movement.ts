@@ -5989,7 +5989,10 @@ function driveBoost(state: TankState, spring: AttitudeSpringState, dt: number): 
  * leaves the ground at `liftMps`, so on the ground it lunges a short hop forward instead of losing the speed to its tracks
  * in a few ticks. In flight it fires the butt's nozzles (thrust-boosts-279, Main's ruling 2: the rear boost): a burn
  * (driveBoost) that pushes the hull forward and a little up and pitches its nose down by its own r x F, the mode's
- * AirSpinRules.forwardMps along it, spending none of the flight's boosts; refused while another burn is under way.
+ * AirSpinRules.forwardMps along it, spending none of the flight's boosts. The last press takes the nozzle (thrust-boosts-279
+ * r3; Kevin 2026-11-28: "Turbo cuts the burn"): Turbo fires whenever its tile is lit, and a boost's burn under way ends
+ * where the butt's starts, so a ground boost and Turbo on one tick give the hop and the forward burn, not the rest of the
+ * climb (a boost press still waits out a burn: hullFlight.ts canTankBoost).
  * Refused for a hull on its roof or side on the ground (its tracks face the sky) and while the righting torque holds it.
  * The cooldown is the caller's (sim/hullActions.ts).
  */
@@ -5998,7 +6001,6 @@ export function applyTankTurbo(state: TankState | null | undefined, forwardMps: 
   const airborne = tankAirborne(state);
   if ((state.overturned === true && !airborne) || state._body.autoRighting === true) return false;
   if (airborne) {
-    if (state._boostBurnS > 0) return false;
     startBoost(state, BOOST_NOZZLES.FORWARD);
     return true;
   }

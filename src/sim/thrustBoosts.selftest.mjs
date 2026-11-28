@@ -29,10 +29,18 @@
 //         own constants. Both touch the ball, and both carry the boosted flight's flat hit, so the rule reads the force
 //         alone. (A first run at 6 m against a no-boost drift touched on tick 0 and let the cosmetic control through; a
 //         no-boost drift from 9 m never reached the ball; Main ruled this form.)
+//   (vii) Turbo takes the nozzle (r3; Kevin 2026-11-28: "Turbo cuts the burn"; Main's measurement before the ruling: a
+//         same-tick ground boost and Turbo peak at 21.0 m against 25.2 m for the boost alone, 83.6 %, under the 90 % bar
+//         Main wrote; Kevin accepted the trade): a ground boost (the boost key) and Turbo on one tick, and a boost in
+//         flight then Turbo 0.1 s later (mid-burn), each fire both (one boost and one Turbo event), the nozzle is the
+//         butt's from the Turbo press on, and by the end of its burn (at most 1 s) the run speed gains at least 0.9 x the
+//         mode's AirSpinRules.forwardMps. (The first form read a fixed 0.25 s window, which ends before a ground press's
+//         burn does: it holds while the hop clears, 5 ticks, then delivers the whole 10.16 m/s by tick 16; restated.)
 // Reverted controls: the 277 burn (the base tree, tools/thrust-boosts-controls.mjs runs this file against it with
 // COT_BOOST_CONTROL_TREE and asserts (i), (ii) and (iii) fail there); planted here: a count of boosts that never grows
 // passes a sixth press (iv), plumes keyed to the boosted flight instead of the applied force draw in the coast (v), and a
-// cosmetic boost (the nozzle fires, sideMps 0: no force) fails (vi).
+// cosmetic boost (the nozzle fires, sideMps 0: no force) fails (vi), and r2's line (Turbo refused while a burn runs, put
+// back as a hand on the action step) fails (vii).
 // Also: the ground press (A on the ground hops, then fires once clear) and Turbo in flight (the butt's burn, no charge
 // spent, nose down); a replay round trip of a boosted flight through the replay's seat-action tap (game/replay/
 // seatActions.ts), tick-identical, whose control (the recorded steer dropped) parts at the side boost; and page/authority
@@ -370,6 +378,51 @@ for (const mode of MODES) {
   assert.ok(e.state._spring.pitchV < -0.3, `${mode}: the butt turns the nose down (${e.state._spring.pitchV.toFixed(2)} rad/s)`);
 }
 
+// ---- (vii) Turbo takes the nozzle: pressed during a boost's burn it fires, and the butt's burn replaces the rest
+const BUTT = 2;
+/** A boost then Turbo `gap` ticks later (0: one tick, the action step's order: the boost key, then Turbo), from the ground
+ *  (the boost key's hop) or 20 ticks into a jump. `r2Line` puts back r2's refusal as a hand: Turbo's bit dropped while a
+ *  burn runs. Events heard, the nozzle after the Turbo tick, and the run speed gained from it to its burn's end. */
+function takeover(mode, { ground, gap, r2Line = false }) {
+  const e = ground ? hull(mode) : jumped(mode); if (ground) clock.t = 0;
+  for (let n = 0; n < (ground ? 120 : 20); n++) tick(e);
+  const heard = { boost: 0, turbo: 0 };
+  const saved = { airSpun: host.airSpun, turboed: host.turboed };
+  host.airSpun = () => { heard.boost++; }; host.turboed = () => { heard.turbo++; };
+  const boostBit = ground ? PLAYER_ACTION_BITS.AIR_SPIN : F;
+  const turboBit = (state) => (r2Line && (state._boostBurnS ?? 0) > 0 ? 0 : PLAYER_ACTION_BITS.TURBO);
+  let speed0 = 0, nozzle = 0;
+  try {
+    if (gap === 0) {
+      // the planted hand needs the boost applied before it reads the burn: two passes of the action step on the one tick
+      if (r2Line) { e.input.actionBits = boostBit; applyHullActions(e, host); speed0 = e.state.speed; tick(e, turboBit(e.state)); }
+      else { speed0 = e.state.speed; tick(e, boostBit | PLAYER_ACTION_BITS.TURBO); }
+    } else {
+      tick(e, boostBit);
+      for (let n = 1; n < gap; n++) tick(e);
+      speed0 = e.state.speed;
+      tick(e, turboBit(e.state));
+    }
+    nozzle = e.state._boostNozzle;
+    for (let k = 1; k < Math.round(1 / SIM_DT) && (e.state._boostBurnS ?? 0) > 0; k++) tick(e);
+  } finally { Object.assign(host, saved); }
+  return { heard, nozzle, gained: e.state.speed - speed0, forwardMps: e.rules.airSpin.forwardMps };
+}
+const GAP_TICKS = Math.round(0.1 / SIM_DT);
+assert.ok(GAP_TICKS < Math.round(BOOST_BURN_S / SIM_DT), `0.1 s (${GAP_TICKS} ticks) lands inside a boost's burn`);
+const takeoverCases = [['the ground, one tick', { ground: true, gap: 0 }], ['in flight, 0.1 s apart', { ground: false, gap: GAP_TICKS }]];
+const takeoverPasses = (t) => t.heard.boost === 1 && t.heard.turbo === 1 && t.nozzle === BUTT && t.gained >= 0.9 * t.forwardMps;
+for (const mode of MODES) {
+  for (const [name, how] of takeoverCases) {
+    const t = takeover(mode, how);
+    console.log(`(vii) ${mode}, ${name}: boost ${t.heard.boost}, Turbo ${t.heard.turbo}, nozzle ${t.nozzle}, +${t.gained.toFixed(2)} m/s (at least ${(0.9 * t.forwardMps).toFixed(2)})`);
+    assert.ok(takeoverPasses(t), `(vii) ${mode}, ${name}: a boost then Turbo both fire and the butt takes the nozzle (boost ${t.heard.boost}, Turbo ${t.heard.turbo}, nozzle ${t.nozzle}, +${t.gained.toFixed(2)} m/s, at least ${(0.9 * t.forwardMps).toFixed(2)})`);
+    const r2 = takeover(mode, { ...how, r2Line: true });
+    console.log(`planted (vii) ${mode}, ${name}: r2's line: boost ${r2.heard.boost}, Turbo ${r2.heard.turbo}, nozzle ${r2.nozzle}, +${r2.gained.toFixed(2)} m/s`);
+    assert.ok(!takeoverPasses(r2), `planted (vii) ${mode}, ${name}: r2's line (Turbo refused mid-burn) fails the rule, so the rule sees it`);
+  }
+}
+
 // ---- a replay round trip of a boosted flight through the seat-action tap
 const { wrapRecordedRules, replaySeatAction } = await import('../game/replay/seatActions.ts');
 const modeMoves = await import('./modeMoves.ts');
@@ -431,4 +484,4 @@ const dropped = replayFlight(recorded.actions, (a) => ({ ...a, args: [a.args[0],
 const droppedAt = dropped.findIndex((f, n) => f.some((v, k) => v !== recorded.frames[n][k]));
 assert.ok(droppedAt === 210, `control: the replay with the recorded steer dropped parts at the side boost (tick ${droppedAt})`);
 
-console.log('thrustBoosts: (i) five belly boosts climb in steps under the cap, (ii) a side boost drifts away from the firing side and rolls without returning, (iii) two sum, (iv) the sixth does nothing until touchdown, (v) the plumes draw only the force applied, (vi) a side boost strikes the ball harder than the drift; the ground press, Turbo\'s butt burn in flight, a tick-identical replay of a boosted flight; planted controls caught');
+console.log('thrustBoosts: (i) five belly boosts climb in steps under the cap, (ii) a side boost drifts away from the firing side and rolls without returning, (iii) two sum, (iv) the sixth does nothing until touchdown, (v) the plumes draw only the force applied, (vi) a side boost strikes the ball harder than the drift, (vii) Turbo pressed during a boost\'s burn fires and takes the nozzle; the ground press, Turbo\'s butt burn in flight, a tick-identical replay of a boosted flight; planted controls caught');
