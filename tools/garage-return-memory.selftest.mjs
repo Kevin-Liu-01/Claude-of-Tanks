@@ -81,26 +81,29 @@ assert.equal(registryV3([v3Sample(v3)]).pass, false, 'v3: an untagged stale entr
 assert.equal(registryV3([v3Sample({ staleTotal: 0, stale: {}, pooledTotal: 3, pooled: { 'fx-crater-marks': 3 } })]).pass, true, 'v3: pool-tagged entries alone pass');
 assert.equal(registryV3([]).pass, null, 'v3: no readings, no verdict');
 
-// ---- (roster-growth-279) the D receipt: a rebuilt world against the kept one, on pixels each pair reproduces ----
+// ---- (roster-growth-279) the D receipt: FIX against BASE at the same battle, battle 1 the noise ----
 {
   const W = 8, H = 8;
-  const img = (fill, patch = null) => { const d = new Uint8Array(W * H).fill(fill); if (patch) for (const [p, v] of patch) d[p] = v; return { width: W, height: H, data: d }; };
-  const files = { a1: img(100), a2: img(100), same1: img(100), same2: img(100), moved1: img(100, [[27, 160], [28, 160]]), moved2: img(100, [[27, 160], [28, 160]]) };
-  const rows = drawnCompare([
-    { battle: 1, map: 'verdant', sameWorldAsBattle1: null, files: ['a1', 'a2'] },
-    { battle: 2, map: 'verdant', sameWorldAsBattle1: false, files: ['same1', 'same2'] },
-    { battle: 3, map: 'verdant', sameWorldAsBattle1: true, files: ['moved1', 'moved2'] },
-    { battle: 4, map: 'desert', sameWorldAsBattle1: false, files: ['a1', 'a2'] },
-  ], (f) => files[f]);
-  assert.deepEqual(rows.map((r) => [r.battle, r.world, r.stats.interior]), [[2, 'rebuilt', 0], [3, 'kept', 2]],
-    'battle 1\'s map again only; the interior changes are the stable pixels that moved');
-  const fix = rows[0], base = { ...rows[1], world: 'kept' };
-  assert.equal(drawnVerdict(fix, base, 0).pass, true, 'a rebuilt world within the kept re-entry\'s own noise passes');
-  assert.equal(drawnVerdict({ ...fix, world: 'kept' }, base).pass, false, 'control: FIX that released nothing fails');
-  assert.equal(drawnVerdict(fix, { ...base, world: 'rebuilt' }).pass, false, 'a BASE that rebuilt too does not separate them');
-  assert.equal(drawnVerdict({ ...fix, stats: { interior: 500 } }, { ...base, stats: { interior: 2 } }, 50).pass, false,
-    'a rebuild that draws differently fails');
+  const img = (fill, patch = []) => { const d = new Uint8Array(W * H).fill(fill); for (const [p, v] of patch) d[p] = v; return { width: W, height: H, data: d }; };
+  const noisy = [[9, 104]]; // battle 1: one stable pixel the builds draw a step apart (the run-to-run noise)
+  const files = { b1: img(100), f1: img(100, noisy), b2: img(140), f2: img(140), moved: img(140, [[27, 200], [28, 200], [36, 200]]), desert: img(60) };
+  const run = (b2) => [
+    { battle: 1, map: 'verdant', sameWorldAsBattle1: null, files: ['b1', 'b1'] },
+    { battle: 2, map: 'verdant', sameWorldAsBattle1: b2.same, files: [b2.file, b2.file], controlHidden: b2.hidden ? { n: b2.hidden, names: [] } : 0 },
+    { battle: 3, map: 'desert', sameWorldAsBattle1: false, files: ['desert', 'desert'] },
+  ];
+  const base = run({ same: true, file: 'b2' });
+  const fixed = (b2) => drawnCompare(base, run({ same: false, file: 'f2', ...b2 }).map((d) => (d.battle === 1 ? { ...d, files: ['f1', 'f1'] } : d)), (f) => files[f]);
+  const rows = fixed({});
+  assert.deepEqual(rows.map((r) => [r.battle, r.base, r.fix, r.stats.interior]), [[1, 'first', 'first', 1], [2, 'kept', 'rebuilt', 0], [3, 'rebuilt', 'rebuilt', 0]],
+    'battle by battle, the same battle of each build; battle 2 brighter in both draws no change between them');
+  assert.equal(drawnVerdict(rows).pass, true, 'a rebuilt world within the battle-1 noise passes');
+  assert.equal(drawnVerdict(fixed({ file: 'moved', hidden: 3 })).pass, false, 'control: a rebuild that draws part of the world differently fails');
+  assert.equal(drawnVerdict(fixed({ same: true })).pass, false, 'a FIX that released nothing does not test the release');
+  assert.equal(drawnVerdict(drawnCompare(run({ same: false, file: 'b2' }), run({ same: false, file: 'f2' }), (f) => files[f])).pass, false,
+    'a BASE that rebuilt too does not separate them');
+  assert.equal(drawnVerdict(rows.filter((r) => r.battle !== 1)).pass, false, 'no battle 1, no noise, no verdict');
   assert.equal(judgement({ drawnView: 'centre-far', snapshots: [] }, []).judged, false, 'a drawn run\'s memory is not judged');
 }
 
-console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry; the drawn receipt needs a FIX rebuild within BASE\'s re-entry noise');
+console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry; the drawn receipt needs a FIX rebuild within the battle-1 noise of FIX against BASE');

@@ -95,9 +95,16 @@ export function parseArgs(argv = process.argv.slice(2)) {
     tankRetainers: argv.includes('--tank-retainers'),
     // (--drawn-view=<view>, roster-growth-279, the D receipt) after each entry: the battle frozen, every vehicle hidden, the
     // world's textures and grass settled, the map-view probe's ground pose <view>, and two luminance captures
-    // (<label>-b<N>-1.lum, -2.lum); at the end each later battle on battle 1's map against battle 1, on stable pixels,
-    // with whether its world was battle 1's or rebuilt. A drawn run's memory is not judged (the captures freeze it).
+    // (<label>-b<N>-1.lum, -2.lum), with whether its world was battle 1's or rebuilt. Builds are compared at the same battle
+    // (--drawn-pair): each battle's light differs, so battle 1 against battle 2 of one build measures the battle, not the world.
+    // A drawn run's memory is not judged (the captures freeze it).
     drawnView: arg('drawn-view', null),
+    // (--drawn-control=<name part>, the D receipt's control) from battle 2 on, before the captures, the world's meshes whose
+    // own name holds it are hidden (props-bucket-: the merged structures): a rebuild that drops part of the world, which the
+    // pair must fail
+    drawnControl: arg('drawn-control', null),
+    // (--drawn-pair=<base label>,<fix label>, no browser) the two drawn runs in --out compared battle by battle
+    drawnPair: arg('drawn-pair', null),
     // (--garage-pick=<battle>:<map>,...) at the Garage after that battle, before its GC, the Garage's own map pick
     // (__DEBUG.garage.setSelectedMap: onMapSelect, the desktop release of a dormant battlefield off the pick)
     garagePick: Object.fromEntries(arg('garage-pick', '').split(',').filter(Boolean).map((e) => { const [b, m] = e.split(':'); return [Number(b), m]; })),
@@ -106,6 +113,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
     sequence: arg('sequence', '').split(',').filter(Boolean).map((entry) => { const [map, mode, spec] = entry.split(':'); return { map, mode, spec }; }),
     out: resolve(arg('out', join(os.homedir(), 'cot-lanes', 'garage-return-memory', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')))),
   };
+  if (o.drawnPair) return o; // reads two finished runs, no page
   if (!o.url === !o.dist) throw new Error(`${TOOL}: one of --url or --dist`);
   if (!['pinned', 'random', 'rotate'].includes(o.roster)) throw new Error(`${TOOL}: --roster=pinned|random|rotate`);
   if (!['player', 'watched'].includes(o.path)) throw new Error(`${TOOL}: --path=player|watched`);
@@ -653,32 +661,52 @@ export function plantTankMarkers(battle) {
   return counts;
 }
 
-/** (--drawn-view) Each later battle on battle 1's map against battle 1: its two captures against battle 1's two, on the
- *  pixels each pair reproduces (frame-capture-compare's set), with the interior changes (away from any unstable pixel). */
-export function drawnCompare(drawn, read) {
-  const first = drawn.find((d) => d.battle === 1);
-  if (!first) return [];
-  const [a1, a2] = first.files.map(read);
-  return drawn.filter((d) => d.battle > 1 && d.map === first.map).map((d) => {
-    const [b1, b2] = d.files.map(read);
+/** (--drawn-pair) Two builds' drawn runs at the same battle: BASE's two captures against FIX's two, on the pixels each
+ *  pair reproduces (frame-capture-compare's set), with the interior changes (away from any unstable pixel). */
+export function drawnCompare(baseDrawn, fixDrawn, read) {
+  const world = (d) => (d.sameWorldAsBattle1 == null ? 'first' : d.sameWorldAsBattle1 ? 'kept' : 'rebuilt');
+  return fixDrawn.flatMap((f) => {
+    const b = baseDrawn.find((x) => x.battle === f.battle);
+    if (!b || b.map !== f.map) return [];
+    const [a1, a2] = b.files.map(read);
+    const [b1, b2] = f.files.map(read);
     const set = compareCaptureSet(a1.data, a2.data, b1.data, b2.data, 1);
     const interior = interiorChanges(set.classes, a1.width, a1.height, a1.data, b1.data);
     const { classes, ...counts } = set;
-    return { battle: d.battle, map: d.map, world: d.sameWorldAsBattle1 ? 'kept' : 'rebuilt', stats: { ...counts, interior: interior.count, interiorMax: interior.max } };
+    return [{ battle: f.battle, map: f.map, base: world(b), fix: world(f), controlHidden: f.controlHidden ?? 0,
+      stats: { ...counts, interior: interior.count, interiorMax: interior.max } }];
   });
 }
 
 /**
- * (roster-growth-279, the D bar) A release that rebuilds a world draws what the kept world drew: FIX's battle on the map
- * again must have REBUILT its world (the control: BASE kept it), and its interior changes against battle 1 are within
- * BASE's own (the re-entry's noise with nothing rebuilt) plus `slack` pixels.
+ * (roster-growth-279, the D bar, PASS-RULE D) A release that rebuilds a world draws what the kept world drew. Battle 1 is
+ * the noise: both builds on a first world, nothing released yet. Each later battle on battle 1's map must have FIX's world
+ * REBUILT and BASE's KEPT (else the pair does not test the release), and FIX against BASE there must be within that
+ * noise: interior changes and their largest step no more than battle 1's.
  */
-export function drawnVerdict(fixRow, baseRow, slack = 50) {
-  if (!fixRow || !baseRow) return { pass: false, why: 'missing a row' };
-  if (fixRow.world !== 'rebuilt') return { pass: false, why: 'FIX kept the world: nothing was released' };
-  if (baseRow.world !== 'kept') return { pass: false, why: 'BASE rebuilt too: the control does not separate them' };
-  const bar = baseRow.stats.interior + slack;
-  return { pass: fixRow.stats.interior <= bar, fix: fixRow.stats.interior, base: baseRow.stats.interior, bar };
+export function drawnVerdict(rows) {
+  const noise = rows.find((r) => r.battle === 1);
+  const later = rows.filter((r) => r.battle > 1 && noise && r.map === noise.map);
+  if (!noise || !later.length) return { pass: false, why: 'needs battle 1 and a later battle on its map in both runs' };
+  const per = later.map((r) => {
+    const why = r.fix !== 'rebuilt' ? 'FIX kept the world: nothing was released'
+      : r.base !== 'kept' ? 'BASE rebuilt too: the pair does not separate them'
+      : r.stats.interior > noise.stats.interior ? 'interior changes above the battle-1 noise'
+      : r.stats.interiorMax > noise.stats.interiorMax ? 'a larger step than the battle-1 noise' : null;
+    return { battle: r.battle, pass: why == null, why, interior: r.stats.interior, interiorMax: r.stats.interiorMax };
+  });
+  return { pass: per.every((p) => p.pass), noise: { interior: noise.stats.interior, interiorMax: noise.stats.interiorMax }, per };
+}
+
+/** (--drawn-pair) Reads <out>/<base>.json and <out>/<fix>.json and decides D. */
+export function drawnPair(o) {
+  const [baseLabel, fixLabel] = o.drawnPair.split(',');
+  const load = (l) => JSON.parse(readFileSync(join(o.out, `${l}.json`), 'utf8')).drawn ?? [];
+  const rows = drawnCompare(load(baseLabel), load(fixLabel), (f) => decodeLum(readFileSync(f)));
+  for (const r of rows) log(`drawn b${r.battle} ${r.map} BASE ${r.base} vs FIX ${r.fix}${r.controlHidden ? ` (control: ${r.controlHidden.n} hidden)` : ''}: ${JSON.stringify(r.stats)}`);
+  const verdict = drawnVerdict(rows);
+  log(`drawn verdict ${JSON.stringify(verdict)}`);
+  return { rows, verdict };
 }
 
 export function judgement(o, samples, ruinRule = null) {
@@ -987,6 +1015,11 @@ export async function runGarageReturnMemory(o) {
         const hidden = await page.evaluate(() => { let n = 0; for (const e of window.__DEBUG.game.tanks) { const r = e.visual?.root; if (!r) continue; r.visible = false; r.traverse((x) => x.layers.disableAll()); delete r.userData?.nearShadowDetail; n++; } return n; });
         const textures = await page.evaluate(awaitTextures, 60_000);
         await page.waitForFunction(grassSettled, { timeout: 60_000, polling: 250 }).catch(() => log('  drawn: grass did not settle in 60 s'));
+        const controlHidden = o.drawnControl && battle > 1 ? await page.evaluate((part) => {
+          const names = [];
+          window.__DEBUG.world?.group?.traverse((x) => { if (x.isMesh && x.visible && x.name?.includes(part)) { x.visible = false; names.push(x.name); } });
+          return names.length ? { n: names.length, names: names.slice(0, 40) } : 0;
+        }, o.drawnControl) : 0;
         const pose = await applyGroundPose(page, selectMapViews([o.drawnView])[0]);
         await sleep(1500);
         const files = [];
@@ -997,8 +1030,8 @@ export async function runGarageReturnMemory(o) {
           await sleep(700);
         }
         const world = await page.evaluate((n) => { const refs = window.__WORLD_REFS ?? []; const now = window.__DEBUG.world; const first = refs.find((r) => r.battle === 1)?.ref.deref(); return { map: now?.mapId, sameAsBattle1: n > 1 ? first === now : null }; }, battle);
-        (report.drawn ??= []).push({ battle, map: world.map, sameWorldAsBattle1: world.sameAsBattle1, hidden, textures, pose: { cam: pose.cam, at: pose.at }, files });
-        log(`  drawn ${battle}: ${world.map} hidden ${hidden} textures ${JSON.stringify(textures)} world ${world.sameAsBattle1 == null ? '-' : world.sameAsBattle1 ? 'battle 1\'s' : 'rebuilt'}`);
+        (report.drawn ??= []).push({ battle, map: world.map, sameWorldAsBattle1: world.sameAsBattle1, hidden, controlHidden, textures, pose: { cam: pose.cam, at: pose.at }, files });
+        log(`  drawn ${battle}: ${world.map} hidden ${hidden} textures ${JSON.stringify(textures)} world ${world.sameAsBattle1 == null ? '-' : world.sameAsBattle1 ? 'battle 1\'s' : 'rebuilt'}${controlHidden ? ` control hid ${controlHidden.n}: ${controlHidden.names.join(' ')}` : ''}`);
       }
       const s0 = await sample('start', battle);
       s0.entryMs = entryMs;
@@ -1126,10 +1159,6 @@ export async function runGarageReturnMemory(o) {
       }
       if (o.snapshots.includes(battle)) report.snapshots = [...(report.snapshots ?? []), await snapshot(battle)];
     }
-    if (o.drawnView && report.drawn?.length) {
-      report.drawnCompare = drawnCompare(report.drawn, (f) => decodeLum(readFileSync(f)));
-      for (const row of report.drawnCompare) log(`drawn b1->b${row.battle} (${row.map}, world ${row.world}): ${JSON.stringify(row.stats)}`);
-    }
     report.registryV3 = registryV3(report.samples);
     log(`registry v3 ${JSON.stringify({ pass: report.registryV3.pass, note: report.registryV3.note, rows: report.registryV3.rows.map(({ battle, staleTotal, pooled, vehicleTotal }) => ({ battle, staleTotal, pooled, vehicleTotal })) })}`);
     report.verdict = judgement(o, report.samples, report.ruinRule ?? null);
@@ -1160,6 +1189,8 @@ export async function runGarageReturnMemory(o) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const report = await runGarageReturnMemory(parseArgs());
+  const opts = parseArgs();
+  if (opts.drawnPair) process.exit(drawnPair(opts).verdict.pass ? 0 : 1);
+  const report = await runGarageReturnMemory(opts);
   process.exit(report.verdict?.error ? 2 : report.verdict?.diagnostic || report.verdict?.pass ? 0 : 1);
 }
