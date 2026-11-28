@@ -5889,6 +5889,21 @@ export function requestTankBoost(
 /** The step's boost: the hull's thrust frame and the mode's rules, set by updateTank (null frame: no boosted flight). */
 let _spinFrame: HullThrustFrame | null = null;
 let _spinRules: AirSpinRules | null = null;
+
+/**
+ * (roster-growth-279) Drop the last step's references: updateTank sets its height samplers, support lines and edge field
+ * for the hull it moves and leaves them for the next, so between battles they held the last battle's world (each closes
+ * over its height field; a heap snapshot's path ran module > _edgeField > the support field > the world). The Garage
+ * return calls it (game/state.ts releaseBattleCaches); a step sets every one again before it reads it.
+ */
+export function releaseMovementScratch(): void {
+  _edgeField = null;
+  _supportLines = null;
+  _reachBaseH = null;
+  _reachTerrainH = null;
+  _spinFrame = null;
+  _spinRules = null;
+}
 const _thrusters = createBoostThrusters();
 const _thrustWorld: number[] = [0, 0, 0];
 const _comBefore: number[] = [0, 0, 0];

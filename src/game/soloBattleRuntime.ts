@@ -12,6 +12,7 @@ export {
   cueTrainingActor,
   finishTrainingBattle,
   recordBattleLeft,
+  releaseBattleCaches,
   setTrainingCheckpoint,
   trainingSightFor,
   trainingThreatFor,

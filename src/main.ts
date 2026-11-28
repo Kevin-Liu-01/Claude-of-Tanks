@@ -407,6 +407,7 @@ const {
   trainingSightFor,
   trainingThreatFor,
   recordBattleLeft,
+  releaseBattleCaches,
 } = soloBattleRuntime;
 // every caller that readies a solo battle (the Battle intent, the covered entry, the debug entry, the shot views) readies
 // its recorder too: a battle set up after this resolves is recorded from its first step (no await inside the step)
@@ -3925,11 +3926,15 @@ const garageReturn = createGarageReturnAccess<BattleVisual>({
     adoptBattlePlayer: (specId: string) => pedestal.adoptBattlePlayer(specId)
       ? pedestal.current as BattleVisual
       : null,
-    clearBattle: (preservedVisual: BattleVisual | null) => clearBattleAfterExit<BattleVisual>({
-      game,
-      preservedVisual,
-      visualPool: battleVisualPool,
-    }),
+    clearBattle: (preservedVisual: BattleVisual | null) => {
+      clearBattleAfterExit<BattleVisual>({
+        game,
+        preservedVisual,
+        visualPool: battleVisualPool,
+      });
+      // (roster-growth-279) the per-battle caches go at the return too, not at the next setup (they held the world)
+      releaseBattleCaches(game);
+    },
     repaintHero: (specId: string) => applyCamoPatternsChunked({
       priorityIds: [specId], onlySpecIds: [specId],
     }),
