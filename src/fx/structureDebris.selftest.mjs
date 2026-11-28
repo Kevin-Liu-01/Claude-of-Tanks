@@ -166,4 +166,27 @@ const out = new Float64Array(4);
   assert.equal(unsolved, 0, 'every landing solved within a second');
 }
 
+// (roster-growth-279) a run's resolver (its structure's bucket materials) goes with the reset: held until then (the control)
+{
+  const v8 = await import('node:v8');
+  const vm = await import('node:vm');
+  v8.setFlagsFromString('--expose-gc');
+  const collect = vm.runInNewContext('gc');
+  const settleGc = async () => { for (let i = 0; i < 4; i++) { await new Promise((done) => setTimeout(done, 0)); collect(); } };
+  for (const reset of [false, true]) {
+    const ground = () => 0;
+    const debris = createStructureDebris({ now: () => 10, groundY: ground, baseGroundY: ground, poolCapacity: 16, pieceCap: 64 });
+    let ref = null;
+    (() => {
+      const worldMaterial = new THREE.MeshStandardMaterial({ name: 'world-brick' });
+      debris.begin({ x: 0, y: 0, z: 0, yaw: 0 }, () => worldMaterial, 0, true, {});
+      debris.commit();
+      ref = new WeakRef(worldMaterial);
+    })();
+    if (reset) debris.reset();
+    await settleGc();
+    if (!reset) assert.ok(ref.deref(), 'control: without the reset the last run\'s resolver keeps its world\'s material');
+    else assert.equal(ref.deref(), undefined, 'reset: the last run\'s material is unreachable through the debris');
+  }
+}
 console.log('structureDebris selftest: ok');

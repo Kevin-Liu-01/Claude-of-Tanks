@@ -864,6 +864,9 @@ export function createStructureDebris(o: StructureDebrisOptions): StructureDebri
       for (const e of spentThrows) e.birth += delta;
     },
     reset() {
+      // (roster-growth-279) the last run's resolver (its structure's bucket materials, the world's) goes with the reset; a
+      // run's begin sets it before any read
+      resolveMaterial = () => null;
       for (const e of pending) spent.push(e);
       pending.length = 0;
       for (const e of throws) spentThrows.push(e);
