@@ -18,7 +18,9 @@
 //     listed apart in full, neither as stale; the "registry v3" line judges the world-owned rest.
 // Opt-in censuses: --part-census (each battle's world group, ground occlusion, terrain and crater mesh held weakly; the
 // property paths from window to an alive one), --buffer-census (ArrayBuffers >= 256 KB and canvases by creation site and
-// battle), --entry-trace (footprint and resident worlds through each entry).
+// battle), --entry-trace (footprint and resident worlds through each entry), --pressure (after each Garage-after-GC reading a
+// simulated critical memory-pressure notification and a second reading, garage-after-pressure: what the allocators hand
+// back is held free memory, not live; DIAGNOSTIC, NOT JUDGED, since the purge changes every later reading).
 // The rules (each pre-registered with Main, 2026-11-27): slopeRule (RETAINS when the Garage-after-GC renderer's slope over
 // >= 6 battles exceeds 5 % of battle 1's a battle), repeatRule (--roster=rotate --repeat-after=N), ruinFireRule (one battle
 // with a drive), else the band (the last battle's readings within --band of battle 1's).
@@ -70,7 +72,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
     repeatAfter: Number(arg('repeat-after', 0)), control: arg('control', null),
     // (--entry-trace) through each battle's entry, about every second: the renderer, GPU process and tree (footprint-raised),
     // the world cache's ids and the page's phase (Main 2026-11-27: does an entry hold three worlds until the new one activates?)
-    entryTrace: argv.includes('--entry-trace'),
+    entryTrace: argv.includes('--entry-trace'), pressure: argv.includes('--pressure'),
     // (--battle-draws, roster-growth-279, diagnostic) each frame's separate draw calls by program (a multi-draw call is one),
     // the most in any frame per program and per battle (window.__BR279_BATTLE; 0 the Garage); each start and Garage sample
     // logs the battle's programs over 30 draws a frame (ANGLE Metal keeps GPU memory per draw of a heavy program past ~30)
@@ -753,6 +755,7 @@ export function judgement(o, samples, ruinRule = null) {
     return { diagnostic: true, judged: false, note: `diagnostic, not judged (--snapshots=${o.snapshots.join(',')}: a heap snapshot inflates the renderer it measures)` };
   }
   if (o.tankRetainers) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--tank-retainers takes heap snapshots)' };
+  if (o.pressure) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--pressure purges the allocators every later reading measures)' };
   if (o.drawnView) return { diagnostic: true, judged: false, note: 'a drawn receipt: its memory is not judged (the captures freeze and hide the battle)' };
   if (o.battles === 1 && ruinRule) return { pass: ruinRule.pass, ruin: true };
   return o.repeatAfter ? repeatRule(samples, o.repeatAfter, { band: o.band }) : bandVerdict(samples, o.band, o.battles);
@@ -1197,6 +1200,11 @@ export async function runGarageReturnMemory(o) {
       if (o.garageReleaseLists) await page.evaluate(() => window.__DEBUG.renderer?.renderLists?.dispose?.());
       await collect();
       await sample('garage-after-gc', battle);
+      if (o.pressure) {
+        await cdp.send('Memory.simulatePressureNotification', { level: 'critical' });
+        await collect();
+        await sample('garage-after-pressure', battle);
+      }
       if (o.tankRetainers) {
         const alive = await page.evaluate(() => (window.__BR279_TANK_REFS ?? []).map((r) => ({ battle: r.battle, kind: r.kind, spec: r.spec, alive: !!r.ref.deref() })).filter((r) => r.alive));
         const byKind = {};

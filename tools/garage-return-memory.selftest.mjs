@@ -22,6 +22,10 @@ const judged = judgement(parseArgs(['--dist=/tmp/x', '--battles=6']), climbing);
 assert.equal(judged.diagnostic, undefined, 'control: without --snapshots the run is judged');
 assert.equal(judged.pass, false, 'control: the climbing series fails the band');
 assert.equal(judgement(parseArgs(['--dist=/tmp/x', '--battles=6']), flat).pass, true, 'a flat series passes the band');
+// --pressure purges the allocators every later reading measures: diagnostic, like --snapshots
+const pressed = judgement(parseArgs(['--dist=/tmp/x', '--battles=6', '--pressure']), flat);
+assert.equal(pressed.diagnostic, true, 'a --pressure run is diagnostic');
+assert.equal('pass' in pressed, false, 'and carries no PASS/FAIL, even on a flat series');
 
 // the slope rule
 assert.equal(slopeRule(flat).result, 'FLAT', 'slope: the flat series is FLAT');
