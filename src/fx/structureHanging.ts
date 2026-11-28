@@ -973,7 +973,13 @@ export function createHangingSweep(o: HangingSweepOptions): HangingSweep {
       return true;
     },
     ready(seam) { return models.has(seam); },
-    reset() { building.clear(); /* the intact readings stand: the spans as built do not change */ },
+    reset() {
+      building.clear(); // the intact readings stand: the spans as built do not change
+      // (roster-growth-279) the floors' memo held the last structure swept (its seam: spans, meshes, the world); a sweep
+      // sets it again before it reads it
+      floorSeam = null;
+      floorLines = [];
+    },
   };
 }
 

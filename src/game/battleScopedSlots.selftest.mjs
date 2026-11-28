@@ -83,6 +83,28 @@ assert.deepEqual(worldMissing(read('src/main.ts')), [], 'every world-owned slot 
 assert.deepEqual(worldMissing(read('src/main.ts').replace('groundSampler.releaseWorld();', '')), ['groundSampler.releaseWorld();'],
   'control: a world-owned release removed is named');
 
+// ---- the slots a module's own reset() ends: fx.resetAll runs on every path a battle ends by (the Garage return's
+// resetBattleTank, a solo or room battle's start, a dev still's set-up, the Studio's scene load), so the reset owns them ----
+const RESET_OWNED = [
+  { module: 'src/fx/structureDebris.ts', slot: 'the last run\'s material resolver (its structure\'s bucket materials)',
+    call: 'resolveMaterial = () => null;' },
+  { module: 'src/fx/structureHanging.ts', slot: 'the floors\' memo of the last structure swept (floorSeam, floorLines)',
+    call: 'floorSeam = null;' },
+  { module: 'src/fx/fractureStages.ts', slot: 'its hanging sweep\'s state (builds by seam, the floors\' memo)', call: 'hangingSweep.reset();' },
+];
+const resetBody = (text) => /\n {4}reset\(\) \{([\s\S]*?)\n {4}\},/.exec(text)?.[1] ?? '';
+const resetMissing = (row, text) => !resetBody(text).includes(row.call);
+for (const row of RESET_OWNED) assert.equal(resetMissing(row, read(row.module)), false, `${row.module}: reset() releases ${row.slot}`);
+// control: each release removed from its reset fails its row
+for (const row of RESET_OWNED) {
+  assert.equal(resetMissing(row, read(row.module).replace(row.call, '')), true, `control: ${row.module} without its release fails`);
+}
+// and the owner: every battle end runs fx.resetAll (the Garage return resets the battle's fx before its phase write)
+assert.match(read('src/game/garageReturnRuntime.ts'), /presentation\.resetBattleTank\(\);[\s\S]*?transitionAppPhase\(game, 'garage'/,
+  'the Garage return resets the battle\'s fx before it writes the Garage phase');
+assert.match(read('src/game/garageTankLifecycle.ts'), /export function resetBattleTankForGarage\([\s\S]*?fx\.resetAll\(\);/,
+  'the battle tank\'s reset is the fx runtime\'s resetAll');
+
 console.log(`battleScopedSlots.selftest: deferOncePerBattle releases once per battle on every exit (none outside one); ${SCOPE_OWNED.length} `
   + `module slot(s) scope-owned, each routed and called, every user listed; ${WORLD_OWNED.length} world-owned slot(s) released on `
-  + 'onReleased; the reverted lighting call and a removed world release fail');
+  + `onReleased; ${RESET_OWNED.length} reset-owned fx slot(s); the reverted lighting call and every removed release fail`);

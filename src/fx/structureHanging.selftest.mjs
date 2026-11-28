@@ -121,4 +121,28 @@ const roomHalf = mesh([...box(70, 0, 0, 73, 1, 3), ...box(70, 4, 0, 73, 5, 3)]);
 roomHalf.geometry.setDrawRange(36, 36);
 const r4 = sweep2.sweep(seam2, { faces: [], runs: [], rooms: [roomHalf] });
 assert.equal(r4.rooms.length, 1, 'a room drawing only its box in the air goes (its box on the ground, out of its draw range, not read)');
+// (roster-growth-279) the floors' memo lets its structure go on reset: a storeyed structure swept, then let go (its world
+// released) is held by the sweep until reset (the control), unreachable after it
+{
+  const v8 = await import('node:v8');
+  const vm = await import('node:vm');
+  v8.setFlagsFromString('--expose-gc');
+  const collect = vm.runInNewContext('gc');
+  const settleGc = async () => { for (let i = 0; i < 4; i++) { await new Promise((done) => setTimeout(done, 0)); collect(); } };
+  for (const reset of [false, true]) {
+    const s = createHangingSweep({ originalOf: () => null, groundAt: () => 0 });
+    let ref = null;
+    (() => {
+      const w = bucket('wall', [['wall', box(0, 0, 0, 10, 6, 0.3)]]);
+      const storeyed = { structureIdx: 7, spans: w.spans,
+        anatomy: { placement: { x: 0, y: 0, z: 0, yaw: 0 }, storeys: [{ y0: 0 }, { y0: 3 }] } };
+      s.sweep(storeyed, none);
+      ref = new WeakRef(storeyed);
+    })();
+    if (reset) s.reset();
+    await settleGc();
+    if (!reset) assert.ok(ref.deref(), 'control: without the reset the sweep keeps its last storeyed structure');
+    else assert.equal(ref.deref(), undefined, 'reset: the last structure swept is unreachable through the sweep');
+  }
+}
 console.log('structureHanging selftest: nothing comes down intact; a hidden roof\'s chimney and ladder come down, a sign stands; a hidden mast\'s sails come down; a loose room and a face\'s loose piece go; a face\'s piece held then not comes down, one held as built stands; a run\'s loose chunk goes alone; a room holds nothing up and is read as drawn — ok');
