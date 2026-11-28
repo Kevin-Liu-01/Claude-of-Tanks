@@ -44,7 +44,8 @@ changing; take those after it ships.
 | T-mp-3 | Pad reconnect loops use `reconnectDelayMs` | `padLobby.ts`, `padLink.ts` | reconnect timing changes slightly | PENDING CONFIRMATION (player-visible timing) |
 | T-mp-4 | `inProcessHost.ts` to test support; delete `cloudflare/rooms/src/matchHost.ts` pass-through; rename the two `LocalRoomService` types | | none | open |
 | T-mp-5 | The physics-module fetch and the `?simKernels` flag parsed once | 2 loaders, 2 parsers | none | open |
-| T-auth-1 | `seatClaims.ts` exports the secret minimum and the usable-secret check; drop the test-only web signer | length in 4 places | token bytes unchanged | open |
+| T-auth-1 | `seatClaims.ts` exports the secret minimum and the usable-secret check; drop the test-only web signer | length in 4 places | token bytes unchanged | DONE arch-4, except `src/mp/host/migrationState.ts` (integ/279 rewrites it; pinned until 279 ships) |
+| T-b64-1 | `src/game/studioSceneShare.ts` keeps its own base64url codec beside `src/mp/match/base64url.ts` | two codecs for one encoding | scene links unchanged | open (studio is a hot shell; check 279 first) |
 | T-worker-1 | Worker clients on `src/workerCalls.ts`, the two identical pools as one; census receipt over `new Worker(` | 8 hand-rolled | fallback paths | open |
 | T-cache-1 | One bounded-map leaf for the 21 hand-rolled evictions | | none | open |
 

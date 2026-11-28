@@ -5,7 +5,7 @@
  * and the pure checks live in seatClaims.ts (the browser host shares them).
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { SEAT_TOKEN_MAX_CHARS, isSeatClaims, judgeSeatClaims, splitSeatToken } from './seatClaims.ts';
+import { SEAT_SECRET_MIN_CHARS, SEAT_TOKEN_MAX_CHARS, isSeatClaims, isUsableSeatSecret, judgeSeatClaims, splitSeatToken } from './seatClaims.ts';
 import type { SeatClaims, SeatTokenResult } from './seatClaims.ts';
 
 export type { SeatClaims, SeatTokenResult } from './seatClaims.ts';
@@ -16,7 +16,7 @@ function sign(secret: string, payload: string): Buffer {
 }
 
 export function signSeatToken(secret: string, claims: SeatClaims): string {
-  if (typeof secret !== 'string' || secret.length < 16) throw new TypeError('seat secret must be at least 16 characters');
+  if (!isUsableSeatSecret(secret)) throw new TypeError(`seat secret must be at least ${SEAT_SECRET_MIN_CHARS} characters`);
   if (!isSeatClaims(claims)) throw new TypeError('invalid seat claims');
   const payload = Buffer.from(JSON.stringify(claims), 'utf8').toString('base64url');
   const signature = sign(secret, payload).toString('base64url');

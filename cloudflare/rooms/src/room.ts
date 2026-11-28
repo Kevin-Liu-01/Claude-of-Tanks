@@ -19,6 +19,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { createHash } from 'node:crypto';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
+import { isUsableSeatSecret } from '../../../server/match/seatClaims.ts';
 import { createRelayIssuer, pickRelayEnv } from '../../../server/relayCredentials.ts';
 import type { RelayIssuer } from '../../../server/relayCredentials.ts';
 import { RoomActor } from '../../../src/mp/room/roomActor.ts';
@@ -43,10 +44,6 @@ function isAttachment(value: unknown): value is SocketAttachment {
     Number.isFinite(record.rateStart) && Number.isSafeInteger(record.rateCount);
 }
 
-/** The rooms Worker's root seat secret must exist and be at least as long as the Node room services require. */
-function seatSecretUsable(secret: unknown): boolean {
-  return typeof secret === 'string' && secret.length >= 16;
-}
 
 export class Room extends DurableObject<Env> {
   #actor: RoomActor | null = null;
@@ -222,7 +219,7 @@ export class Room extends DurableObject<Env> {
     if (!isWebSocketUpgrade(request)) return json({ error: 'websocket_required' }, 426);
     // fail closed (security audit 2026-10-22): every match's host secret is sha256(MATCH_SEAT_SECRET:matchId), so an
     // absent or short root would let any seat derive it from its own match_start; the Node room services refuse the same
-    if (!seatSecretUsable(this.env.MATCH_SEAT_SECRET)) {
+    if (!isUsableSeatSecret(this.env.MATCH_SEAT_SECRET)) {
       console.error('room refused: MATCH_SEAT_SECRET is unset or shorter than 16 characters (wrangler secret put MATCH_SEAT_SECRET)');
       return json({ error: 'room_unconfigured' }, 503);
     }

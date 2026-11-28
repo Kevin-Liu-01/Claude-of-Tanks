@@ -17,6 +17,7 @@
  * `ws(s)://` URL keeps the WebSocket path. Node-runnable: the transport, the host thread and the presentation are
  * injected.
  */
+import { isUsableSeatSecret } from '../../../server/match/seatClaims.ts';
 import { MatchClient } from '../match/matchClient.ts';
 import type { MatchClientOptions, MatchFrame, PredictionProvider } from '../match/matchClient.ts';
 import type { ControlSample } from '../match/inputStream.ts';
@@ -818,7 +819,7 @@ export class MatchSession {
       latest?.matchId === payload.matchId ? (latest as { hostSecret?: unknown }).hostSecret : undefined,
       (payload as { hostSecret?: unknown }).hostSecret,
     ];
-    for (const candidate of candidates) if (typeof candidate === 'string' && candidate.length >= 16) return candidate;
+    for (const candidate of candidates) if (isUsableSeatSecret(candidate)) return candidate;
     return null;
   }
 

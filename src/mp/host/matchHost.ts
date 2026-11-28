@@ -8,6 +8,7 @@
  * transport the host's MatchClient uses, the server end feeds link 0), forwards the actor's reports to the room
  * (`match_report`), and samples its uplink and peer count for the status model.
  */
+import { isUsableSeatSecret } from '../../../server/match/seatClaims.ts';
 import { createLoopbackPair } from '../transport/loopbackTransport.ts';
 import type { LoopbackPair } from '../transport/loopbackTransport.ts';
 import { Listeners } from '../transport/transport.ts';
@@ -347,7 +348,7 @@ export function createMatchHost({
     startPromise = new Promise<void>((resolve, reject) => {
       if (spawnError) { fail(spawnError.message); reject(spawnError); return; }
       if (state !== 'idle') { reject(new Error(`host is ${state}`)); return; }
-      if (!next || typeof next.hostSecret !== 'string' || next.hostSecret.length < 16) { const error = new TypeError('a boot config with the host secret is required'); fail(error.message); reject(error); return; }
+      if (!next || !isUsableSeatSecret(next.hostSecret)) { const error = new TypeError('a boot config with the host secret is required'); fail(error.message); reject(error); return; }
       config = next;
       bootStartedAtMs = clock();
       setState('booting', 'boot');
