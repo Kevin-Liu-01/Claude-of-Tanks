@@ -67,11 +67,17 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // (--entry-trace) through each battle's entry, about every second: the renderer, GPU process and tree (footprint-raised),
     // the world cache's ids and the page's phase (Main 2026-11-27: does an entry hold three worlds until the new one activates?)
     entryTrace: argv.includes('--entry-trace'),
+    // (--battle-draws, roster-growth-279, diagnostic) each frame's separate draw calls by program (a multi-draw call is one),
+    // the most in any frame per program and per battle (window.__BR279_BATTLE; 0 the Garage); each start and Garage sample
+    // logs the battle's programs over 30 draws a frame (ANGLE Metal keeps GPU memory per draw of a heavy program past ~30)
+    battleDraws: argv.includes('--battle-draws'),
     // (--buffer-census) every ArrayBuffer of 256 KB or more the page makes (typed-array and ArrayBuffer constructors) or
     // receives from a worker, and every canvas, held weakly with its creation site and the battle it was made in; each
     // Garage-after-GC sample lists the live ones by battle and site (what an earlier battle left alive, without a heap
     // snapshot: a snapshot of a big Garage passes the renderer cap)
     bufferCensus: argv.includes('--buffer-census'),
+    // (--buffer-census-min=<KB>, roster-growth-279) the census's smallest buffer (default 256 KB; tank geometry is many small ones)
+    bufferCensusMinKb: Number(arg('buffer-census-min', 256)), bufferCensusTop: Number(arg('buffer-census-top', 30)),
     // (--part-census) each battle's world parts held weakly (its group, ground occlusion handle, terrain group, crater
     // mesh); at each Garage-after-GC the alive ones of earlier battles, and every property path from window that reaches
     // one (values only, getters never called; arrays, Maps and Sets walked; closures are not visible to it)
@@ -91,6 +97,55 @@ export function parseArgs(argv = process.argv.slice(2)) {
   if (o.control && o.control !== 'hold-visuals') throw new Error(`${TOOL}: --control=hold-visuals`);
   if (!['keys', 'raise', 'level'].includes(o.drive)) throw new Error(`${TOOL}: --drive=keys|raise|level`);
   return o;
+}
+
+/** In-page, before boot (--battle-draws): per battle, each program's most separate draw calls in one frame. */
+export function installBattleDraws() {
+  const byBattle = new Map(); // battle -> Map<WebGLProgram, max draws a frame>
+  let frame = new Map(), current = null, frameTotal = 0;
+  const totals = new Map(); // battle -> max draws a frame (all programs)
+  const flush = () => {
+    const battle = window.__BR279_BATTLE ?? 0;
+    let maxes = byBattle.get(battle); if (!maxes) byBattle.set(battle, maxes = new Map());
+    for (const [program, n] of frame) if (n > (maxes.get(program) ?? 0)) maxes.set(program, n);
+    if (frameTotal > (totals.get(battle) ?? 0)) totals.set(battle, frameTotal);
+    frame = new Map(); frameTotal = 0;
+    requestAnimationFrame(flush);
+  };
+  requestAnimationFrame(flush);
+  const count = () => { if (current) { frame.set(current, (frame.get(current) ?? 0) + 1); frameTotal++; } };
+  for (const proto of [globalThis.WebGL2RenderingContext?.prototype, globalThis.WebGLRenderingContext?.prototype]) {
+    if (!proto) continue;
+    const use = proto.useProgram;
+    proto.useProgram = function (program) { current = program; return use.call(this, program); };
+    for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) {
+      const fn = proto[name]; if (typeof fn !== 'function') continue;
+      proto[name] = function (...args) { count(); return fn.apply(this, args); };
+    }
+  }
+  const getExtension = (globalThis.WebGL2RenderingContext ?? globalThis.WebGLRenderingContext)?.prototype.getExtension;
+  if (getExtension) {
+    const patch = function (name) {
+      const ext = getExtension.call(this, name);
+      if (ext && /multi_draw/i.test(String(name)) && !ext.__br279) {
+        ext.__br279 = true;
+        for (const key of Object.keys(Object.getPrototypeOf(ext))) {
+          const fn = ext[key]; if (typeof fn !== 'function' || !key.startsWith('multiDraw')) continue;
+          ext[key] = function (...args) { count(); return fn.apply(this, args); };
+        }
+      }
+      return ext;
+    };
+    if (globalThis.WebGL2RenderingContext) globalThis.WebGL2RenderingContext.prototype.getExtension = patch;
+  }
+  window.__BATTLE_DRAWS = (battle, over = 30) => {
+    const programs = window.__DEBUG?.renderer?.info?.programs ?? [];
+    const nameOf = (gl) => { const p = programs.find((x) => x.program === gl); return p ? `${p.name ?? '?'}|${String(p.cacheKey ?? '').slice(0, 60)}` : '(released)'; };
+    const maxes = [...(byBattle.get(battle) ?? new Map())].sort((a, b) => b[1] - a[1]);
+    const heavy = maxes.filter(([, n]) => n > over);
+    return { battle, programs: maxes.length, maxFrameDraws: totals.get(battle) ?? 0, over, heavyPrograms: heavy.length,
+      excessDraws: heavy.reduce((sum, [, n]) => sum + n - over, 0), top: maxes.slice(0, 12).map(([gl, n]) => ({ n, program: nameOf(gl) })) };
+  };
 }
 
 /** In-page, before boot: count the live WebGL objects by kind (create adds, delete removes; a lost context's are gone). */
@@ -190,8 +245,8 @@ function partCensus() {
 }
 
 /** In-page (--buffer-census): large buffers and canvases by creation site and battle, held weakly. */
-function installBufferCensus() {
-  const MIN = 256 * 1024;
+function installBufferCensus(minKb = 256) {
+  const MIN = minKb * 1024;
   const records = []; const seen = new WeakSet();
   const site = (skip) => {
     const stack = String(new Error().stack ?? '').split('\n').slice(1 + skip);
@@ -206,10 +261,81 @@ function installBufferCensus() {
     return frames.join(' < ') || '(no stack)';
   };
   const battle = () => window.__BR279_BATTLE ?? 0;
+  const interned = new Map(); const intern = (text) => { let t = interned.get(text); if (t === undefined) interned.set(text, t = text); return t; };
   const note = (buffer, how, skip) => {
     if (!buffer || seen.has(buffer) || !(buffer.byteLength >= MIN)) return;
     seen.add(buffer);
-    records.push({ ref: new WeakRef(buffer), bytes: buffer.byteLength, battle: battle(), site: how ?? site(skip) });
+    records.push({ ref: new WeakRef(buffer), bytes: buffer.byteLength, battle: battle(), site: how ?? intern(site(skip)) });
+  };
+  // (roster-growth-279) owner tags: each battle's start tags the buffers its tank visuals draw (spec:<id>) and its world
+  // draws (world:<map>); the Garage at boot tags its scene (garage). The first tag wins (a shared buffer keeps its first owner).
+  const tags = new WeakMap();
+  const tagRoot = (root, tag) => {
+    let n = 0;
+    root?.traverse?.((o) => {
+      const g = o.geometry; if (!g) return;
+      const arrays = [...Object.values(g.attributes ?? {}), g.index, ...Object.values(g.morphAttributes ?? {}).flat()]
+        .map((a) => a?.array ?? a?.data?.array).filter(Boolean);
+      for (const a of arrays) { const b = a.buffer; if (b && !tags.has(b)) { tags.set(b, tag); n++; } }
+    });
+    return n;
+  };
+  window.__BR279_TAG = () => {
+    const D = window.__DEBUG; const out = {};
+    for (const t of D?.game?.tanks ?? []) {
+      const spec = t.specId ?? t.spec?.id ?? '?'; const v = t.visual;
+      out[`spec:${spec}`] = (out[`spec:${spec}`] ?? 0) + tagRoot(v?.root ?? v?.group ?? (v?.isObject3D ? v : null), `spec:${spec}`);
+    }
+    if (D?.world?.group) out[`world:${D.world.mapId}`] = tagRoot(D.world.group, `world:${D.world.mapId}`);
+    if (!(window.__BR279_BATTLE > 0) && D?.scene) out.garage = tagRoot(D.scene, 'garage');
+    return out;
+  };
+  // (roster-growth-279) who holds an earlier battle's buffers: the alive records of battles before the current one, the
+  // biggest `count`, searched from window by property (Maps, Sets, arrays, typed arrays' .buffer; closures are invisible)
+  // (also the current battle's tank buffers and its canvases of 1 MB or more: what keeps the battle just left at the Garage)
+  window.__BR279_BUFFER_OWNERS = (count = 12, minMb = 1) => {
+    const now = window.__BR279_BATTLE ?? 0;
+    const picked = records.map((r) => ({ r, b: r.ref.deref() })).filter(({ r, b }) => b && r.battle > 0 && r.battle < now && b.byteLength >= minMb * 1048576)
+      .sort((x, y) => y.b.byteLength - x.b.byteLength).slice(0, count);
+    const targets = new Map(picked.map(({ r, b }) => [b, `b${r.battle} ${(b.byteLength / 1048576).toFixed(1)}MB ${tags.get(b) ?? '-'} ${r.site.split(' < ').slice(0, 2).join(' < ')}`]));
+    const specNow = records.map((r) => ({ r, b: r.ref.deref() })).filter(({ r, b }) => b && r.battle === now && String(tags.get(b) ?? '').startsWith('spec:'))
+      .sort((x, y) => y.b.byteLength - x.b.byteLength).slice(0, count);
+    for (const { r, b } of specNow) targets.set(b, `b${r.battle}-now ${(b.byteLength / 1048576).toFixed(2)}MB ${tags.get(b)} ${r.site.split(' < ').slice(0, 2).join(' < ')}`);
+    const canvasNow = canvases.map((c) => ({ c, el: c.ref.deref() })).filter(({ c, el }) => el && c.battle === now && (el.width * el.height * 4) >= minMb * 1048576)
+      .sort((x, y) => y.el.width * y.el.height - x.el.width * x.el.height).slice(0, count);
+    for (const { c, el } of canvasNow) targets.set(el, `b${c.battle}-now canvas ${el.width}x${el.height} ${c.site.split(' < ').slice(0, 3).join(' < ')}`);
+    const paths = []; const found = new Set();
+    if (targets.size) {
+      const seenObj = new Set([window]); const queue = [[window, 'window']]; let head = 0, visited = 0;
+      const skip = new Set(['__BR279_PARTS', '__WORLD_REFS', '__BUFFER_CENSUS', '__BR279_HOLD', '__BR279_BUFFER_OWNERS', '__BR279_TAG']);
+      while (head < queue.length && visited < 4_000_000 && paths.length < 60) {
+        const [obj, path] = queue[head++]; visited++;
+        const visit = (value, label) => {
+          if (!value || (typeof value !== 'object' && typeof value !== 'function')) return;
+          if (targets.has(value) && !(value instanceof ArrayBuffer)) { const key = `${targets.get(value)}|${path}${label}`; if (!found.has(key) && found.size < 200) { found.add(key); paths.push(`${targets.get(value)} <- ${path}${label}`); } return; }
+          const buf = value instanceof ArrayBuffer ? value : ArrayBuffer.isView(value) ? value.buffer : null;
+          if (buf) { if (targets.has(buf) && found.size < 200) { const key = `${targets.get(buf)}|${path}${label}`; if (!found.has(key)) { found.add(key); paths.push(`${targets.get(buf)} <- ${path}${label}`); } } return; }
+          if (seenObj.has(value) || value instanceof Node && value !== document) return;
+          seenObj.add(value);
+          if (path.length < 700) queue.push([value, `${path}${label}`]);
+        };
+        try {
+          if (obj instanceof Map) { let i = 0; for (const [k, v] of obj) { visit(k, `.<mapkey${i}>`); visit(v, `.<map:${String(typeof k === 'string' ? k : i).slice(0, 40)}>`); i++; } }
+          else if (obj instanceof Set) { let i = 0; for (const v of obj) visit(v, `.<set${i++}>`); }
+          if (Array.isArray(obj)) { for (let i = 0; i < obj.length; i++) visit(obj[i], `[${i}]`); continue; }
+          for (const key of Reflect.ownKeys(obj)) {
+            if (obj === window && skip.has(key)) continue;
+            const d = Object.getOwnPropertyDescriptor(obj, key);
+            if (!d || !('value' in d)) continue;
+            visit(d.value, `.${String(key).slice(0, 60)}`);
+          }
+          const proto = Object.getPrototypeOf(obj);
+          if (proto && proto !== Object.prototype && proto !== Function.prototype) visit(proto, '.<proto>');
+        } catch { /* an exotic object */ }
+      }
+      paths.push(`(walked ${visited} objects)`);
+    }
+    return { targets: [...targets.values()], paths };
   };
   const bufferOf = (v) => (v instanceof ArrayBuffer ? v : ArrayBuffer.isView(v) && v.buffer instanceof ArrayBuffer ? v.buffer : null);
   for (const name of ['ArrayBuffer', 'Float32Array', 'Float64Array', 'Int8Array', 'Int16Array', 'Int32Array', 'Uint8Array',
@@ -260,25 +386,38 @@ function installBufferCensus() {
   }
   window.__BUFFER_CENSUS = (top = 25) => {
     const groups = new Map(); const byBattle = {}; let total = 0;
-    const add = (kind, battleOf, siteOf, bytes) => {
-      const key = `${kind}|${battleOf}|${siteOf}`;
-      let g = groups.get(key); if (!g) groups.set(key, g = { kind, battle: battleOf, site: siteOf, count: 0, mb: 0 });
+    const byTag = {};
+    const add = (kind, battleOf, siteOf, bytes, tag = '') => {
+      const key = `${kind}|${battleOf}|${tag}|${siteOf}`;
+      let g = groups.get(key); if (!g) groups.set(key, g = { kind, battle: battleOf, tag, site: siteOf, count: 0, mb: 0 });
       g.count++; g.mb += bytes / 1048576;
       byBattle[`${kind}:${battleOf}`] = (byBattle[`${kind}:${battleOf}`] ?? 0) + bytes / 1048576;
-      if (kind === 'buffer') total += bytes / 1048576;
+      if (kind === 'buffer') {
+        total += bytes / 1048576;
+        const tk = `b${battleOf}:${(tag || '-').replace(/^spec:.*/, 'spec')}`;
+        byTag[tk] = (byTag[tk] ?? 0) + bytes / 1048576;
+        if (tag.startsWith('spec:')) { const sk = `specs:b${battleOf}`; (byTag[sk] ??= new Set()).add?.(tag); }
+      }
     };
-    for (let i = records.length - 1; i >= 0; i--) {
+    let keep = 0;
+    for (let i = 0; i < records.length; i++) {
       const b = records[i].ref.deref();
-      if (!b) { records.splice(i, 1); continue; }
-      add('buffer', records[i].battle, records[i].site, b.byteLength);
+      if (!b) continue;
+      records[keep++] = records[i];
+      add('buffer', records[i].battle, records[i].site, b.byteLength, tags.get(b) ?? '');
     }
-    for (let i = canvases.length - 1; i >= 0; i--) {
+    records.length = keep;
+    keep = 0;
+    for (let i = 0; i < canvases.length; i++) {
       const c = canvases[i].ref.deref();
-      if (!c) { canvases.splice(i, 1); continue; }
+      if (!c) continue;
+      canvases[keep++] = canvases[i];
       add('canvas', canvases[i].battle, canvases[i].site, (c.width || 0) * (c.height || 0) * 4);
     }
+    canvases.length = keep;
     const round = (n) => Math.round(n * 10) / 10;
     return { bufferMb: round(total), byBattle: Object.fromEntries(Object.entries(byBattle).map(([k, v]) => [k, round(v)])),
+      byTag: Object.fromEntries(Object.entries(byTag).map(([k, v]) => [k, v instanceof Set ? v.size : round(v)])),
       groups: [...groups.values()].sort((a, b) => b.mb - a.mb).slice(0, top).map((g) => ({ ...g, mb: round(g.mb) })) };
   };
 }
@@ -570,7 +709,8 @@ export async function runGarageReturnMemory(o) {
     if (o.tier === 'phone') await page.emulate(PHONE); else await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
     page.on('pageerror', (error) => report.errors.push(String(error?.message ?? error).slice(0, 300)));
     await page.evaluateOnNewDocument(installGlCensus);
-    if (o.bufferCensus) await page.evaluateOnNewDocument(installBufferCensus);
+    if (o.battleDraws) await page.evaluateOnNewDocument(installBattleDraws);
+    if (o.bufferCensus) await page.evaluateOnNewDocument(installBufferCensus, o.bufferCensusMinKb);
     await page.evaluateOnNewDocument(() => {
       Document.prototype.hasFocus = () => true;
       try {
@@ -674,12 +814,25 @@ export async function runGarageReturnMemory(o) {
         appendFileSync(jsonl, `${JSON.stringify({ point: `${point}-parts`, battle, partCensus: s.partCensus })}\n`);
         log(`  parts ${battle}: ${JSON.stringify(s.partCensus).slice(0, 4000)}`);
       }
+      if (o.battleDraws) {
+        s.battleDraws = await page.evaluate((n) => window.__BATTLE_DRAWS?.(n) ?? null, battle).catch(() => null);
+        appendFileSync(jsonl, `${JSON.stringify({ point: `${point}-draws`, battle, battleDraws: s.battleDraws })}\n`);
+        const d = s.battleDraws;
+        if (d) log(`  draws ${point} ${battle}: programs ${d.programs}, most a frame ${d.maxFrameDraws}, over ${d.over}: ${d.heavyPrograms} programs, +${d.excessDraws} draws; top ${d.top.map((t) => `${t.n} ${t.program}`).join(' ; ')}`);
+      }
       if (o.bufferCensus && point !== 'start') {
-        s.bufferCensus = await page.evaluate(() => window.__BUFFER_CENSUS?.(30) ?? null).catch(() => null);
+        s.bufferCensus = await page.evaluate((top) => window.__BUFFER_CENSUS?.(top) ?? null, o.bufferCensusTop).catch(() => null);
         appendFileSync(jsonl, `${JSON.stringify({ point: `${point}-buffers`, battle, bufferCensus: s.bufferCensus })}\n`);
         if (s.bufferCensus) {
           log(`  buffers ${battle}: tracked ${s.bufferCensus.bufferMb} MB; by battle ${JSON.stringify(s.bufferCensus.byBattle)}`);
-          for (const g of s.bufferCensus.groups) log(`    ${String(g.mb).padStart(7)} MB ${g.kind} b${g.battle} x${g.count} ${g.site}`);
+          log(`  buffer tags ${battle}: ${JSON.stringify(s.bufferCensus.byTag)}`);
+          for (const g of s.bufferCensus.groups) log(`    ${String(g.mb).padStart(7)} MB ${g.kind} b${g.battle} x${g.count} ${g.tag || '-'} ${g.site}`);
+        }
+        if (point === 'garage-after-gc' && battle >= 1) {
+          s.bufferOwners = await page.evaluate(() => window.__BR279_BUFFER_OWNERS?.(16, 1) ?? null).catch((e) => ({ error: String(e).slice(0, 200) }));
+          appendFileSync(jsonl, `${JSON.stringify({ point: `${point}-owners`, battle, bufferOwners: s.bufferOwners })}\n`);
+          for (const t of s.bufferOwners?.targets ?? []) log(`  owner target ${battle}: ${t}`);
+          for (const p of s.bufferOwners?.paths ?? []) log(`  owner path ${battle}: ${p.slice(0, 600)}`);
         }
       }
       return s;
@@ -704,6 +857,7 @@ export async function runGarageReturnMemory(o) {
     const catalog = await page.evaluate(() => window.__DEBUG.game.allTanks.map((e) => e.specId));
     const forceRoster = (ids) => page.evaluate((list) => { const f = window.__DEBUG.flags; f.forceRoster = list; f.rosterExact = true; }, ids);
     if (o.roster === 'pinned') await forceRoster(pinnedOpponents(catalog, o.spec, 13));
+    if (o.bufferCensus) log(`  tagged garage: ${JSON.stringify(await page.evaluate(() => window.__BR279_TAG?.() ?? null))}`);
     await collect();
     await sample('garage-boot-gc');
     if (o.snapshots.includes(0)) report.snapshots = [...(report.snapshots ?? []), await snapshot(0)];
@@ -721,15 +875,19 @@ export async function runGarageReturnMemory(o) {
       log(`battle ${battle} ${B.map}:${B.mode} ${B.spec} (${o.path})`);
       await page.evaluate((n) => { window.__BR279_BATTLE = n; }, battle);
       const trace = o.entryTrace ? entryTrace(battle, B.map) : null;
+      // (roster-growth-279) entry time: the begin call to the reveal (watched) or controls released (player), polled at 200 ms
+      const entryStarted = Date.now();
       if (o.path === 'player') {
         await page.evaluate((r) => { setTimeout(() => window.__DEBUG.beginSoloBattle({ ...r, randomRoster: r.randomRoster }), 0); },
           { specId: B.spec, mapId: B.map, gameMode: B.mode, randomRoster: o.roster === 'random' || o.randomDeal });
-        await page.waitForFunction(readinessExpression('controlsReleased'), { timeout: 900_000, polling: 500 });
+        await page.waitForFunction(readinessExpression('controlsReleased'), { timeout: 900_000, polling: 200 });
       } else {
         await page.evaluate((r) => { setTimeout(() => window.__DEBUG.beginBattleEntry(r.specId, r.mapId, { gameMode: r.gameMode, watch: true, randomRoster: r.randomRoster }), 0); },
           { specId: B.spec, mapId: B.map, gameMode: B.mode, randomRoster: o.roster === 'random' });
-        await page.waitForFunction(readinessExpression('battleRevealed'), { timeout: 900_000, polling: 500 });
+        await page.waitForFunction(readinessExpression('battleRevealed'), { timeout: 900_000, polling: 200 });
       }
+      const entryMs = Date.now() - entryStarted;
+      log(`  entry ${battle}: ${(entryMs / 1000).toFixed(2)} s (${o.path === 'player' ? 'controls released' : 'revealed'})`);
       await sleep(4000);
       if (trace) await trace.stop();
       await page.evaluate((n) => {
@@ -750,7 +908,9 @@ export async function runGarageReturnMemory(o) {
         (window.__BR279_PARTS ??= []).push({ battle: n, map: world.mapId, parts: { group: ref(world.group), groundOcclusion: ref(world.groundOcclusion),
           terrain: ref(terrain), craterMesh: ref(terrain?.userData?.craterMesh) } });
       }, battle);
+      if (o.bufferCensus) log(`  tagged ${battle}: ${JSON.stringify(await page.evaluate(() => window.__BR279_TAG?.() ?? null)).slice(0, 1500)}`);
       const s0 = await sample('start', battle);
+      s0.entryMs = entryMs;
       s0.roster = await page.evaluate(() => window.__DEBUG.game.tanks.map((t) => t.specId ?? t.spec?.id ?? '?'));
       log(`  roster ${battle}: ${s0.roster.join(' ')}`);
       if (o.control === 'hold-visuals') {
