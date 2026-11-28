@@ -53,6 +53,10 @@ export function clutterLodHook(shader: { vertexShader: string }): void {
   // warmth from a hash of where it stands
   if (${CLUTTER_LOD_ATTRIBUTE} > 0.5) {
     vec4 cotTintAt = vec4(0.0, 0.0, 0.0, 1.0);
+    #ifdef USE_BATCHING
+    // (ruinspires-gpu-step-279; color_vertex runs before batching_vertex declares batchingMatrix: its pars function)
+    cotTintAt = getBatchingMatrix(getIndirectIndex(gl_DrawID)) * cotTintAt;
+    #endif
     #ifdef USE_INSTANCING
     cotTintAt = instanceMatrix * cotTintAt;
     #endif
@@ -68,6 +72,10 @@ export function clutterLodHook(shader: { vertexShader: string }): void {
   // (clutterKit.ts) a clutter pool's near form folds away past CLUTTER_NEAR_M, its far form within it (a lean form never)
   if (${CLUTTER_LOD_ATTRIBUTE} > 0.5 && ${CLUTTER_LOD_ATTRIBUTE} < 2.5) {
     vec4 cotClutterAt = vec4(0.0, 0.0, 0.0, 1.0);
+    // (ruinspires-gpu-step-279) a batched copy folds by its own place, as its plain mesh does
+    #ifdef USE_BATCHING
+    cotClutterAt = batchingMatrix * cotClutterAt;
+    #endif
     #ifdef USE_INSTANCING
     cotClutterAt = instanceMatrix * cotClutterAt;
     #endif

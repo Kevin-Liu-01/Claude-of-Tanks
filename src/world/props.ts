@@ -4111,6 +4111,12 @@ export function* buildStructureSurfaces(inputs: StructureSurfaceInputs) {
 {
   vec4 gw = vec4(transformed, 1.0);
   vec3 gn = objectNormal;
+  // (ruinspires-gpu-step-279) in three's order, batching before instancing: a batched copy (a fracture body in flight,
+  // a fine-detail batch) lays its grime where its plain mesh does, not at its geometry's own origin
+  #ifdef USE_BATCHING
+  gw = batchingMatrix * gw;
+  gn = mat3(batchingMatrix) * gn;
+  #endif
   #ifdef USE_INSTANCING
   gw = instanceMatrix * gw;
   gn = mat3(instanceMatrix) * gn;

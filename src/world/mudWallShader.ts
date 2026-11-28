@@ -182,8 +182,10 @@ export function applyMudWallHook(shader: MudShader, shape: THREE.IUniform<THREE.
     `#include <common>\nuniform sampler2D uGrime;\nvarying float vMudY;\nvarying float vMudH;\n${MUD_LOSS_GLSL}`);
   shader.vertexShader = mustReplace(shader.vertexShader, '#include <beginnormal_vertex>',
     `#include <beginnormal_vertex>\n${MUD_NORMAL_GLSL}`);
+  // (ruinspires-gpu-step-279) a batched copy's height is its plain mesh's (batching_vertex declared batchingMatrix by
+  // begin_vertex); the crown's loss runs on instanced modules only, so cotMudWorld needs no batch path
   shader.vertexShader = mustReplace(shader.vertexShader, '#include <begin_vertex>',
-    `#include <begin_vertex>\n#ifdef USE_INSTANCING\nvMudH = transformed.y;\n#else\nvMudH = (modelMatrix * vec4(transformed, 1.0)).y;\n#endif\n${MUD_DISPLACE_GLSL}\n#ifdef USE_INSTANCING\nvMudY = transformed.y / max(1e-3, uMudShape.x);\n#else\nvMudY = -1.0;\n#endif`);
+    `#include <begin_vertex>\n#ifdef USE_INSTANCING\nvMudH = transformed.y;\n#elif defined(USE_BATCHING)\nvMudH = (modelMatrix * batchingMatrix * vec4(transformed, 1.0)).y;\n#else\nvMudH = (modelMatrix * vec4(transformed, 1.0)).y;\n#endif\n${MUD_DISPLACE_GLSL}\n#ifdef USE_INSTANCING\nvMudY = transformed.y / max(1e-3, uMudShape.x);\n#else\nvMudY = -1.0;\n#endif`);
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <common>', `#include <common>\n${MUD_FRAGMENT_COMMON}`);
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <map_fragment>', `#include <map_fragment>\n${MUD_FRAGMENT_GLSL}`);
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <normal_fragment_maps>',
