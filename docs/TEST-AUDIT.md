@@ -17,12 +17,12 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 |---|---:|---:|
 | KEEP | 1965 | 428.5 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 684 | 1199.2 |
+| MANUAL | 685 | 1199.4 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2650 | 1628.0 | 276.6 |
+| Before: every receipt (npm test without the tiers) | 2651 | 1628.2 | 276.6 |
 | After: the default tier | 1965 | 428.5 | 70.1 |
 
 Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.2 min pool, 18.6 min browser receipts.
@@ -37,7 +37,7 @@ Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the 
 | `sims` | 15 | 5.6 | drone, missile, escort and counter-drone scenario runs |
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
 | `fleet` | 65 | 289.0 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
-| `tanks` | 416 | 315.5 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
+| `tanks` | 417 | 315.7 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
 | `world` | 141 | 408.8 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
 | `ui` | 10 | 16.0 | heavy interface paint and layout sweeps |
 | `browser` | 5 | 26.0 | strenuous real-battle browser receipts (a GPU and the capture lock each) |
@@ -145,7 +145,7 @@ Sim determinism and driver boundaries, the authority rules, armour/ballistics/da
 
 None. Folding receipts saves only process starts (about a second each) and would need a per-assertion coverage review; the CPU is in the receipts that build tanks and maps, which moved to manual suites instead.
 
-## MANUAL (684)
+## MANUAL (685)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -765,6 +765,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/ztz85iii.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (ztz85_iii), 11 s: ZTZ-85-III (release 263, owner 2026-10-28: "yeah going to need a totally new ztz 85 III"): the native fixture | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/roofWeaponPolicy.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (bmpt_t90, m1a1_abrams_hc), 11 s: VH.14 (coordinator ruling 2026-10-14, the owner's field-equipment standard): roof weapons match the real vehic | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `tools/mp-world-events-scenarios.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (m1a1_abrams_hc, t90am), 11 s: 2026-10-02 (ghost-crunch lane): the audit's ghost findings as deterministic authority → presentation scenarios | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
+| `src/vehicles/profiles/leopardWedgeFit.selftest.mjs` | 10 | MANUAL (tanks) | per-tank pin (leo2a5, leo2a5dk, leo2a5m, leo2a6m, ...), 10 s: 280 (leo2-wedge-fit-280): every Leopard 2 wedge starts on its turret's drawn cheeks, no turret front beside it | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/garagePresentation.selftest.mjs` | 10 | MANUAL (tanks) | per-tank pin (m1a1_abrams_hc, m551a1_tts), 10 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/abramsRoofSeating.selftest.mjs` | 10 | MANUAL (tanks) | per-tank pin (m1a1_abrams_hc, m1a1_abrams_sa, m1a1_abrams_aim), 10 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/amx30B2Roof.selftest.mjs` | 10 | MANUAL (tanks) | per-tank pin (amx30b2), 10 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |

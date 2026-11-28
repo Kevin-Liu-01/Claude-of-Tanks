@@ -2792,6 +2792,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-10-08 (tank-accessories round 5): every accessory piece touches the vehicle within 15 mm (a ratchet to zero)
     'src/vehicles/accessoryContact.selftest.mjs',
     'src/vehicles/profiles/leopard2A6UA.selftest.mjs',
+    // 280 (leo2-wedge-fit-280): every Leopard 2 wedge starts on its turret's drawn cheeks, no turret front beside it
+    'src/vehicles/profiles/leopardWedgeFit.selftest.mjs',
     'src/vehicles/profiles/type99Armor.selftest.mjs',
     // 262 (the Merkava family builder): the six marks' structure, guns and packages, and their guns over their hulls; the
     // old pile's fit receipts (merkavaGunCradle, merkavaRunningGear, merkava1bFit, merkava2Fit, merkava3Fit,

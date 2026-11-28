@@ -476,6 +476,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/leopardRevolutionTurretCenter.selftest.mjs',
     'src/vehicles/profiles/leopardSmokeFrame.selftest.mjs',
     'src/vehicles/profiles/leopardStructuralRepairs.selftest.mjs',
+    'src/vehicles/profiles/leopardWedgeFit.selftest.mjs',
     'src/vehicles/profiles/leopardX.selftest.mjs',
     'src/vehicles/profiles/leopardXEraBinding.selftest.mjs',
     'src/vehicles/profiles/loara.selftest.mjs',

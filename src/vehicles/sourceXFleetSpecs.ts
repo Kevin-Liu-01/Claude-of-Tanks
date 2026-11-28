@@ -97,9 +97,10 @@ function applySourceFrame(spec: FleetTankSpec, id: string): void {
 const specs: Record<string, FleetTankSpec> = {};
 
 /**
- * The leopardX wedges' spaced turret_wedge_L/R plates fitted on the drawn wedge (leopardXWedges.ts, the stations the
- * profile lofts), replacing the donors' pairs, which sat behind the cheeks (release 266, Main 2026-10-31). Each keeps its
- * own pair's ratings; the 2A5M, whose donor (the 2A4M CAN) carries none, takes the 2A6M's.
+ * The leopardX wedges' spaced turret_wedge_L/R plates fitted on the drawn wedge (leopardXWedges.ts: the cheek fronts the
+ * profile draws and its wedge starts on, and the wedge's forward stations), replacing the donors' pairs, which sat behind
+ * the cheeks (release 266, Main 2026-10-31). Each keeps its own pair's ratings; the 2A5M and (280) the 2A5, whose donors
+ * (the 2A4M CAN, the 2A4 V) carry none, take the 2A6M's: the 2A5's drawn wedge had no plates until then.
  * Measured on a 600 mm APFSDS grid at 0/±15/±30 deg (.qa-dev frontshots): every angle at or under the pre-fit build
  * except the 2A5M at ±30 (about 16 and 14 % against 14.6 and 4.5 %). Its old -30 deg figure came from the proud wedge the
  * owner had removed (its cell faces resolved to the cheeks); what still gets in is the front-top bevel, whose faces

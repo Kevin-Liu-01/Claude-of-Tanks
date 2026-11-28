@@ -1,5 +1,6 @@
 import { tankSeedId } from '../tankIdAliases.ts';
-import { LEOPARD_X_WEDGES } from '../leopardXWedges.ts';
+import { LEOPARD_A7_FORWARD_CHEEK, LEOPARD_X_CHEEKS, LEOPARD_X_WEDGES, leopardA7ForwardCheekRing, leopardXCheekStations,
+  leopardXShellRing, leopardXWedgePieces, type LeopardXCheekFront } from '../leopardXWedges.ts';
 import { antennaPart } from './antennaPart.ts';
 import { captureAuxiliaryStock } from './auxiliaryStation.ts';
 import { withSpareTrackRun } from '../spareTrackSeat.ts';
@@ -72,19 +73,10 @@ function tub([z, half, bottom, top]: Station, shoulderY: number): SolidSection {
   ] };
 }
 
-function shellSection(d: Datum, [z, left, right, bottom, top]: ShellStation,
-  bevelWidth=.12,upperDepth=.16): SolidSection {
-  const depth = top - bottom;
-  const lower = Math.min(.105, depth * .23);
-  const upper = Math.min(upperDepth, depth * .32);
-  const bevel = Math.min(bevelWidth, (right-left) * .16);
+function shellSection(d: Datum, station: ShellStation, bevelWidth=.12,upperDepth=.16): SolidSection {
   const x = d.turretPivot[0], y = d.turretPivot[1];
-  return { z: z - d.turretPivot[2], ring: [
-    [left + bevel - x, bottom - y], [right - bevel - x, bottom - y],
-    [right - x, bottom + lower - y], [right - x, top - upper - y],
-    [right - bevel - x, top - y], [left + bevel - x, top - y],
-    [left - x, top - upper - y], [left - x, bottom + lower - y],
-  ] };
+  return { z: station[0] - d.turretPivot[2],
+    ring: leopardXShellRing(station,bevelWidth,upperDepth).map(([px,py]) => [px - x, py - y] as [number, number]) };
 }
 
 function shell(P: TankBuilderPort, d: Datum, stations: readonly ShellStation[],
@@ -92,14 +84,13 @@ function shell(P: TankBuilderPort, d: Datum, stations: readonly ShellStation[],
   addTurretSections(P,d,stations.map((station) => shellSection(d, station,bevelWidth,upperDepth)));
 }
 
-/** A frontal wedge whose root section is the given outline (world x, y at world z), so its back lies inside the cheeks
- *  it meets and neither its back cap nor their front caps show; the rest are shell stations (the owner 2026-10-30, faces
- *  marked on the 2A5M and 2A7V: the wedge's back stood proud of the forward cheeks, their caps showed past it, and the
- *  interior fill showed through the gap under it). */
-function wedge(P:TankBuilderPort,d:Datum,root:readonly (readonly [number,number])[],rootZ:number,stations:readonly ShellStation[]):void {
-  const x=d.turretPivot[0],y=d.turretPivot[1];
-  addTurretSections(P,d,[{z:rootZ-d.turretPivot[2],ring:root.map(([px,py])=>[px-x,py-y] as [number,number])},
-    ...stations.map((station)=>shellSection(d,station))]);
+/** The frontal wedge, fitted on the turret's own drawn cheeks (leopardXWedges.ts, which its armour reads too): its root
+ *  is the cheeks' front section at their mouth, so no cheek front shows beside it (the owner 2026-10-30 and 2026-11-28:
+ *  roots authored inside the cheeks' mouths left their front faces showing round the wedge), then its forward stations. */
+function wedge(P:TankBuilderPort,d:Datum,id:keyof typeof LEOPARD_X_WEDGES):void {
+  const [x,y,z]=d.turretPivot;
+  for(const piece of leopardXWedgePieces(id)) addTurretSections(P,d,piece.map((section)=>({z:section.z-z,
+    ring:section.ring.map(([px,py])=>[px-x,py-y] as [number,number])})));
 }
 
 function addTurretSections(P:TankBuilderPort,d:Datum,sections:readonly SolidSection[]):void {
@@ -114,30 +105,15 @@ function equip(P: TankBuilderPort, d: Datum, bucket: string, geometry: THREE.Buf
 }
 
 /** Actual open sight approach: closed floor, two closed armor reveals, and
- * rear bulkhead. The glass is behind the opening; no hidden face spans it. */
-function opticPocket(P: TankBuilderPort, d: Datum, cfg: {
-  back: number; mouth: number; x0: number; x1: number;
-  floor: number; roof: number; outerLeft: number; outerRight: number; bottom: number; frontRoof?: number;
-  cheekShoulder?:number; mouthInset?:number; frontBottomRise?:number;
-  sourceA7Cheek?:boolean;
-}): void {
-  const { back, mouth, x0, x1, floor, roof, outerLeft, outerRight, bottom } = cfg;
-  const frontRoof = cfg.frontRoof ?? Math.max(floor + .026, roof - .30);
-  const inset=cfg.mouthInset??.31, rise=cfg.frontBottomRise??.16;
-  const left:ShellStation[]=[[back,outerLeft,x0,bottom,roof]];
-  const right:ShellStation[]=[[back,x1,outerRight,bottom,roof]];
-  if(cfg.cheekShoulder!==undefined) {
-    const k=(cfg.cheekShoulder-back)/(mouth-back);
-    left.push([cfg.cheekShoulder,outerLeft-.03,x0,bottom,roof+(frontRoof-roof)*k]);
-    right.push([cfg.cheekShoulder,x1,outerRight+.03,bottom,roof+(frontRoof-roof)*k]);
-  }
-  left.push([mouth,Math.min(outerLeft+inset,x0-.065),x0,bottom+rise,frontRoof]);
-  right.push([mouth,x1,Math.max(outerRight-inset,x1+.065),bottom+rise,frontRoof]);
+ * rear bulkhead. The glass is behind the opening; no hidden face spans it.
+ * (Its cheeks' numbers live in leopardXWedges.ts, which fits the wedge on them.) */
+function opticPocket(P: TankBuilderPort, d: Datum, cfg: LeopardXCheekFront): void {
+  const { back, x0, x1, floor, roof } = cfg;
+  const { left, right, floor: sightFloor } = leopardXCheekStations(cfg);
   shell(P,d,left);
   if(cfg.sourceA7Cheek)a7ForwardCheek(P,d);
   else shell(P,d,right);
-  shell(P, d, [[back, x0 - .012, x1 + .012, bottom, floor],
-    [mouth + .005, x0 - .012, x1 + .012, bottom + .16, floor - .012]]);
+  shell(P, d, sightFloor);
   const mid = (x0 + x1) / 2;
   equip(P, d, 'turretDark', box(x1 - x0 - .02, roof - floor - .05, .055), mid,
     (floor + roof) / 2, back + .025);
@@ -147,18 +123,10 @@ function opticPocket(P: TankBuilderPort, d: Datum, cfg: {
 }
 
 function a7ForwardCheek(P:TankBuilderPort,d:Datum): void {
-  // Actual source positive cheek is not transversely flat: its raised
-  // ridge runs diagonally in plan and the outer armor falls about .27 m
-  // per lateral meter. The negative-X optic opening remains independent.
-  const rows=[
-    [1.65,1.48,.70,1.75,2.61,2.61,2.40],
-    [2.10,1.45,.45,1.8306,2.54285,2.56965,2.3017],
-    [2.30,1.39,.30,1.8927,2.45903,2.52886,2.2363],
-    [2.51,1.17,.10,1.930,2.3709,2.4904,2.2057],
-  ];
-  const sections=rows.map(([z,outer,ridge,bottom,leftTop,peak,outerTop])=>({z:z-d.turretPivot[2],
-    ring:[[-.60,bottom],[ridge,bottom],[outer,Math.min(outerTop-.045,bottom+.24)],
-      [outer,outerTop],[ridge,peak],[-.60,leftTop]].map(([x,y])=>[
+  // Actual source positive cheek is not transversely flat (leopardXWedges.ts LEOPARD_A7_FORWARD_CHEEK). The negative-X
+  // optic opening remains independent.
+  const sections=LEOPARD_A7_FORWARD_CHEEK.map((row)=>({z:row[0]-d.turretPivot[2],
+    ring:leopardA7ForwardCheekRing(row).map(([x,y])=>[
       x-d.turretPivot[0],y-d.turretPivot[1],
     ] as [number,number]),
   }));
@@ -1212,10 +1180,8 @@ export function buildLeopard2A7VX(P: TankBuilderPort, kit: LeopardXKit = {}): vo
     [-.13,-1.43,1.30,1.778,2.674],[.75,-1.605,1.486,1.763,2.637],
     [1.65,-1.56,1.48,1.748,2.601]]);
   P.add('turret',cylY(1.02,1.02,.11,40),0,.023,0);
-  opticPocket(P,d,{back:1.65,mouth:2.51,x0:-1.025,x1:-.60,
-    floor:2.352,roof:2.61,outerLeft:-1.56,outerRight:1.48,bottom:1.75,sourceA7Cheek:true});
-  // the frontal wedge, its root inside the forward cheeks' mouth (leopardXWedges.ts, which its armour reads too)
-  wedge(P,d,LEOPARD_X_WEDGES.leo2a7v.root.outline,LEOPARD_X_WEDGES.leo2a7v.root.z,LEOPARD_X_WEDGES.leo2a7v.stations);
+  opticPocket(P,d,LEOPARD_X_CHEEKS.leo2a7v);
+  wedge(P,d,'leo2a7v');
   roofHatch(P,d,-.61,2.675,-.35);
   roofHatch(P,d,.66,2.670,-.35);
   equip(P,d,'turretDetail',cylY(.20,.22,.16,24),-.301,2.74,-.433);
@@ -1273,10 +1239,8 @@ export function buildLeopard2A6MX(P: TankBuilderPort): void {
     [-.37,-1.27,1.283,1.869,2.546],[.34,-1.27,1.283,1.741,2.546],
     [.75,-1.27,1.283,1.741,2.536],[1.66,-1.27,1.283,1.741,2.459]]);
   P.add('turret',cylY(1.027,1.027,.16,40),0,.015,0);
-  opticPocket(P,d,{back:1.64,mouth:2.43,x0:-1.04,x1:-.56,floor:2.15,
-    roof:2.46,frontRoof:2.302,outerLeft:-1.27,outerRight:1.283,bottom:1.738});
-  // the frontal wedge, its root inside the cheeks' mouths (leopardXWedges.ts, which its armour reads too)
-  shell(P,d,LEOPARD_X_WEDGES.leo2a6m.stations);
+  opticPocket(P,d,LEOPARD_X_CHEEKS.leo2a6m);
+  wedge(P,d,'leo2a6m');
   // Turret cage extends around the bustle but never closes its stand-off air.
   for(const side of [-1,1]) {
     for(let j=0;j<9;j++) equip(P,d,'turretOpenLattice',box(.025,.017,2.60),side*1.496,1.947+j*.074,-1.45);
@@ -1343,10 +1307,8 @@ export function buildLeopard2A4MX(P: TankBuilderPort): void {
     [-.78,-1.512,1.417,1.671,2.446],[.39,-1.519,1.408,1.674,2.448],
     [1.36,-1.496,1.374,1.675,2.374]]);
   P.add('turret',cylY(1.015,1.015,.11,40),0,.018,0);
-  opticPocket(P,d,{back:1.355,mouth:2.28,x0:-1.10,x1:-.65,floor:2.12,
-    roof:2.38,outerLeft:-1.497,outerRight:1.375,bottom:1.675});
-  // the frontal wedge, its root inside the cheeks' mouths (leopardXWedges.ts, which its armour reads too)
-  shell(P,d,LEOPARD_X_WEDGES.leo2a5m.stations);
+  opticPocket(P,d,LEOPARD_X_CHEEKS.leo2a5m);
+  wedge(P,d,'leo2a5m');
   roofHatch(P,d,-.62,2.448,-.24);
   roofHatch(P,d,.62,2.448,-.24);
   panorama(P,d,-.342,2.487,-.529);
@@ -1417,11 +1379,8 @@ export function buildLeopard2A5X(P: TankBuilderPort, kit: LeopardXKit = {}): voi
   a5ArrowheadWraps(P,d);
   a5SmokeBanks(P,d);
   a5RearClamps(P,d);
-  opticPocket(P,d,{back:1.62,mouth:2.41,x0:-1.02,x1:-.55,floor:2.10,
-    roof:2.39,frontRoof:2.235,outerLeft:-1.39,outerRight:1.39,bottom:1.704,
-    cheekShoulder:2.06,mouthInset:.17,frontBottomRise:0});
-  shell(P,d,[[2.40,-1.22,1.22,1.85,2.235],[2.90,-.70,.72,2.01,2.140],
-    [3.23,-.19,.29,2.104,2.126]]);
+  opticPocket(P,d,LEOPARD_X_CHEEKS.leo2a5);
+  wedge(P,d,'leo2a5');
   // Rear stowage and launchers remain separate from the faceted arrowheads.
   for(const side of [-1,1]) {
     const basketX=side>0?.994:-.911;

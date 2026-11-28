@@ -641,10 +641,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.235,0.17,1.98],
+          [-1.25,0.225,1.99],
           [-0.72,0.226,2.3],
           [-0.72,0.496,2.3],
-          [-1.235,0.51,1.98]
+          [-1.25,0.4382,1.99]
         ]
       },
       {
@@ -656,10 +656,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.235,0.51,1.98],
+          [-1.25,0.4382,1.99],
           [-0.72,0.496,2.3],
           [0,0.496,2.3],
-          [0,0.545,1.98]
+          [0,0.6833,1.99]
         ]
       },
       {
@@ -671,8 +671,8 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.235,0.17,1.98],
-          [0,0.145,1.98],
+          [-1.25,0.225,1.99],
+          [0,0.1385,1.99],
           [0,0.226,2.3],
           [-0.72,0.226,2.3]
         ]
@@ -731,10 +731,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.3013,0.51,1.98],
-          [0,0.545,1.98],
-          [0,0.9,1.38],
-          [-1.3013,0.9,1.38]
+          [-1.3013,0.4382,1.99],
+          [0,0.6833,1.99],
+          [0,0.9,1.39],
+          [-1.3013,0.9,1.39]
         ]
       },
       {
@@ -746,10 +746,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [1.15,0.375,1.98],
+          [1.17,0.3707,1.99],
           [0.77,0.226,2.3],
           [0.77,0.496,2.3],
-          [1.15,0.41,1.98]
+          [1.17,0.4157,1.99]
         ]
       },
       {
@@ -761,10 +761,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [1.15,0.41,1.98],
+          [1.17,0.4157,1.99],
           [0.77,0.496,2.3],
           [0,0.496,2.3],
-          [0,0.545,1.98]
+          [0,0.6833,1.99]
         ]
       },
       {
@@ -776,8 +776,8 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [1.15,0.375,1.98],
-          [0,0.145,1.98],
+          [1.17,0.3707,1.99],
+          [0,0.1385,1.99],
           [0,0.226,2.3],
           [0.77,0.226,2.3]
         ]
@@ -836,10 +836,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [1.3013,0.41,1.98],
-          [0,0.545,1.98],
-          [0,0.9,1.38],
-          [1.3013,0.9,1.38]
+          [1.3013,0.4157,1.99],
+          [0,0.6833,1.99],
+          [0,0.9,1.39],
+          [1.3013,0.9,1.39]
         ]
       },
       {
@@ -1171,8 +1171,8 @@
       }
     ]
   },
-  "geometryHash": "e8432263",
-  "metadataHash": "34e0aabf",
+  "geometryHash": "55267cbe",
+  "metadataHash": "610dc54e",
   "presentationAnchor": {
     "xM": 0.0055,
     "zM": -0.0932
@@ -1233,39 +1233,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23338,
-      "sha256": "1a8defeec56ceb306d00c5ce616f8fc42c868b60588a8a92b6899cf0f6a79e97"
+      "bytes": 23416,
+      "sha256": "8b90f0b406f8532959dd7781470ffe77473dd7b0eb095cf2bb335906eac20f1b"
     },
     "modulesSide": {
       "file": "leo2a7v_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22012,
-      "sha256": "273909432c5fd7488356143f41b710919eadb887bccfcd9345d1f49737548711"
+      "bytes": 22044,
+      "sha256": "05c05a75ad6008f4e258ed9fd3c456d7fe385b8d2b95dbc49a86a8629f3dbdce"
     },
     "crewSide": {
       "file": "leo2a7v_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19804,
-      "sha256": "dafcebe872a01332b530a69b2985a52e97e70db156cf527bbfff7cc2175d5e86"
+      "bytes": 19844,
+      "sha256": "ca1e842019438b7fe0a0b4d04d916083cd76d668869b2c88ef6a49e6aaf27061"
     },
     "angle": {
       "file": "leo2a7v_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30290,
-      "sha256": "cd9b9301981f134c20f95ba29c9f71ee33bec09ac11a1ea9f9aae0c64f18a0e2",
+      "bytes": 30286,
+      "sha256": "9e1e34ff7c36c50e8f51e8c7b6c49e36659e2b307df891ea5321de583376ff0e",
       "thumbnail": {
         "file": "thumbs/leo2a7v_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11898,
-        "sha256": "e1d93190216e5fe80fd45bae5486441a7fa8b7d0a119c4a2d197fb7bcaa845ac",
+        "bytes": 11784,
+        "sha256": "990a4e156631a3aa238cca94fca35a961bc6c6f0890b38551cac854d33dd6e79",
         "frame": [20,103,226,250]
       }
     },
@@ -1274,16 +1274,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15230,
-      "sha256": "bc8c2ca718aa3b4e52b5c87392b433584ef5c338286bf00b61bb86853bb805bd"
+      "bytes": 15372,
+      "sha256": "2a5e97f5996ea740766ec778b7ce551655a77a9b7fb5a9a60a2220e2913c9398"
     },
     "side": {
       "file": "leo2a7v_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11166,
-      "sha256": "7f35e09276534dae83bf81def4b62a6d80aab198d2c2f4d5517dd999d8472678"
+      "bytes": 11192,
+      "sha256": "94dcf93075578536a4ad207c9d1ee0c90c82a5d2144732a3cd07b552f7cf784c"
     },
     "topSilhouette": {
       "file": "leo2a7v_top_silhouette.png",
@@ -1298,8 +1298,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4988,
-      "sha256": "743536dd663673f1be92c59736ada7cdcf0a87fbf0278384606124a2f2147db4"
+      "bytes": 4967,
+      "sha256": "0e06428d753cbdfeadb25090efa6daf128f61987bda41ca94beeaa65650e3256"
     },
     "markings": {
       "file": "leo2a7v_markings.png",
