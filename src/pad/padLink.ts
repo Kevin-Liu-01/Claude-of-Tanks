@@ -9,6 +9,7 @@
  * only. The signaling socket stays open for the life of the pairing (its keepalive is the host's free auto-response),
  * so a re-offer or a resume needs no new code. Browser-only (WebSocket, RTCPeerConnection), injectable for tests.
  */
+import { DEFAULT_RECONNECT, createReconnectSchedule } from '../reconnectBackoff.ts';
 import {
   PAD_KEEPALIVE_REQUEST, PAD_RELAY_AXES, PAD_RELAY_CTL, PAD_RELAY_DATA_MAX, PAD_RELAY_HZ, padAxesFromRelay, padAxesToRelay, readPadCtl,
   readPadHostMessage,
@@ -53,6 +54,8 @@ export interface PadLinkOptions {
   createSocket?: (url: string) => WebSocket;
   createPeer?: (config: RTCConfiguration) => RTCPeerConnection;
   now?: () => number;
+  /** The reconnect jitter's draw (src/reconnectBackoff.ts); Math.random by default. */
+  random?: () => number;
   /** How long the data channel may take before the link settles on the relay. */
   rtcTimeoutMs?: number;
 }
@@ -74,8 +77,6 @@ export interface PadLink {
 }
 
 const KEEPALIVE_MS = 15_000;
-const RECONNECT_MAX_MS = 8_000;
-const RECONNECT_WINDOW_MS = 60_000;
 
 export function createPadLink(options: PadLinkOptions): PadLink {
   const now = options.now ?? (() => performance.now());
@@ -89,8 +90,7 @@ export function createPadLink(options: PadLinkOptions): PadLink {
   let socket: WebSocket | null = null;
   let keepalive: ReturnType<typeof setInterval> | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  let reconnectSince = 0;
-  let reconnectDelay = 500;
+  const reconnects = createReconnectSchedule(DEFAULT_RECONNECT, { now, random: options.random });
   let paired = false;
   let seat = 0;
   let peerHere = false;
@@ -125,8 +125,7 @@ export function createPadLink(options: PadLinkOptions): PadLink {
     socket = ws;
     ws.addEventListener('open', () => {
       if (socket !== ws) return;
-      reconnectDelay = 500;
-      reconnectSince = 0;
+      reconnects.reset();
       if (token && code) send({ t: 'resume', token });
       clearInterval(keepalive!);
       keepalive = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(PAD_KEEPALIVE_REQUEST); }, KEEPALIVE_MS);
@@ -144,11 +143,10 @@ export function createPadLink(options: PadLinkOptions): PadLink {
       if (ended) return;
       // a pairing survives a dropped socket: come back with the token (a code never shown dies with its socket)
       if (!token || !paired && role === 'phone') { fail(state.kind === 'connecting' ? 'unreachable' : 'unknown'); return; }
-      if (!reconnectSince) reconnectSince = now();
-      if (now() - reconnectSince > RECONNECT_WINDOW_MS) { fail('unreachable'); return; }
+      const delayMs = reconnects.next();
+      if (delayMs === null) { fail('unreachable'); return; }
       if (!channelsOpen()) setState({ kind: 'away' });
-      reconnectTimer = setTimeout(connect, reconnectDelay);
-      reconnectDelay = Math.min(RECONNECT_MAX_MS, reconnectDelay * 2);
+      reconnectTimer = setTimeout(connect, delayMs);
     });
   }
 

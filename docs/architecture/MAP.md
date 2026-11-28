@@ -88,7 +88,7 @@ because of hoisted function declarations or lazy closures (T-cycles).
 | Rooms address resolver | 2 (`mp/session/endpoint.ts`, `pad/padEndpoint.ts`), port 8792 in 4 places | one deployment leaf | T-config-1 |
 | Collision-shard loader | 2 (the tested one is unused in production) | `src/mp/host/worldCollision.ts` | T-mp-2 |
 | Seat-token signer, secret minimum length | 1 signer (the room's); one rule `isUsableSeatSecret`, migrationState pinned until 279 | `server/match/seatClaims.ts` | T-auth-1 done (arch-4) |
-| Pad reconnect backoff | 2 copies beside `reconnectDelayMs` | `reconnectDelayMs` | T-mp-3 |
+| Reconnect backoff (transports and pad) | one policy and schedule | `src/reconnectBackoff.ts` (a leaf, rule `reconnect-backoff-is-a-leaf`) | T-mp-3 done (arch-5) |
 | Tool CLI parsing, free ports, Vite servers | 229 local parsers, 5 port finders, ~110 Vite servers off `toolServerOptions` | `bindFirstFree`, `toolServerOptions` | T-tools-2 |
 
 ## Technical solutions in use

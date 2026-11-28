@@ -26,6 +26,8 @@ const seeded = {
   'src/ui/hud.ts': "import '../docs/chapters/index.ts';\n",
   // the beacon imports only within src/entry
   'src/entry/telemetry.ts': "import './telemetrySchema.ts';\nimport '../ui/i18n.ts';\n",
+  // the reconnect leaf imports nothing
+  'src/reconnectBackoff.ts': "import { DEFAULT_BACKPRESSURE } from './mp/transport/transport.ts';\n",
 };
 const seededGraph = runtimeGraph({ root, files: Object.keys(seeded), read: (file) => seeded[file] });
 assert.deepEqual(staticCycles(seededGraph), [['src/sim/damage.ts', 'src/sim/matchRuleset.ts']], 'a static import loop is a cycle');
@@ -38,8 +40,9 @@ assert.deepEqual(seededEdges.get('runtime-imports-no-tools'), ['src/fx/effects.t
   'a build-time chapter may import tools/');
 assert.deepEqual(seededEdges.get('shipped-imports-no-build-time'), ['src/ui/hud.ts -> src/docs/chapters/index.ts']);
 assert.deepEqual(seededEdges.get('telemetry-beacon-is-a-leaf'), ['src/entry/telemetry.ts -> src/ui/i18n.ts']);
+assert.deepEqual(seededEdges.get('reconnect-backoff-is-a-leaf'), ['src/reconnectBackoff.ts -> src/mp/transport/transport.ts']);
 const seededResult = moduleBoundaryViolations({ graph: seededGraph, pinnedCycles: [], pinnedEdges: {} });
-assert.equal(seededResult.violations.length, 6, `cycle + five layer edges:\n${seededResult.violations.join('\n')}`);
+assert.equal(seededResult.violations.length, 7, `cycle + six layer edges:\n${seededResult.violations.join('\n')}`);
 assert.ok(seededResult.violations[0].startsWith('import cycle (static imports): src/sim/damage.ts <-> src/sim/matchRuleset.ts'));
 
 // A relative import naming no file is reported, not dropped.

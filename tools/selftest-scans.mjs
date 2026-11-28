@@ -271,6 +271,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/prng-census.mjs': tracked('{api,cloudflare,server,src,tools}/**'),
   // arch-4: the seat-secret census reads every service, Worker and page module (git ls-files)
   'server/match/seatSecretRule.selftest.mjs': tracked('{api,cloudflare,server,src}/**'),
+  // arch-5: the backoff census reads every pad and multiplayer module (git ls-files)
+  'src/reconnectBackoff.selftest.mjs': tracked('src/pad/**', 'src/mp/**'),
   'tools/browser-launch-census.selftest.mjs': tracked('{api,scripts,server,src,tools}/**'),
   'tools/browser-tree-cap.selftest.mjs': tracked('{api,scripts,server,src,tools}/**'),
   'tools/typing-keys-census.selftest.mjs': tracked('src/**'),
