@@ -44,7 +44,10 @@ const MOVED_ON_PURPOSE = Object.freeze({
   magach6b: 'fleet-debt-278 b6d5840df3: the turret ERA clusters carry their own side\'s name and protect that side [armor, anatomy]',
   marder1a3: 'fleet-debt-278 c1b8637aea: the MILAN launcher is damageable weapon stock [armor, anatomy]',
   cv90_mk4_concept: 'fleet-debt-278 2c4e36606e + c96b7db78b: anatomy measures the authored launcher exits (twin pod) [anatomy]',
-  raiju_ifv: 'fleet-debt-278 cdcd7700c9: the launch exits on its Jyu-MAT pods [anatomy]',
+  raiju_ifv: Object.freeze({
+    kinds: Object.freeze(['anatomy', 'build']),
+    why: 'fleet-debt-278 cdcd7700c9: the launch exits on its Jyu-MAT pods [anatomy] (278 DEPLOYS: anatomy only); slab-mirror-279: the settled slab split, 1 gunMount quad re-split [build]',
+  }),
   // turret-foot-seat-279 (Main 2026-11-26): the turret seat's foot fit (turretSeatRace.ts TURRET_FOOT_FIT) closes the
   // slots under the lip; the turret's drawn foot, its armour plates and its anatomy follow. m46_patton, pl01 and pl01_105
   // (split) are named above already.
@@ -108,6 +111,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build]',
   })])),
+  // slab-mirror-279 (Main ruling 2026-11-28): vt4a1 and raiju_ifv were in the lane's settled-ids census; the settle
+  // re-splits quads and moves no corner. Neither was recorded by its row (vt4a1 is a TARGET, raiju_ifv had a prose row),
+  // so roof-pocket-census caught them at integ-279 checkpoint B; these rows record the move
+  vt4a1: Object.freeze({
+    kinds: Object.freeze(['build', 'anatomy']),
+    why: 'slab-mirror-279 (Main ruling 2026-11-27; kinds measured 2026-11-28 by slab-mirror-279-fb): the settled slab split, 10 quads re-split on hullExternalArmor and the turret (anatomy: turret sourceHash only; its turret fill 3 voxels fewer) [build, anatomy]; a TARGET, so the row records the move',
+  }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
@@ -165,6 +175,9 @@ if (process.argv.includes('--write')) {
   // a slab-mirror { kinds: ['build'] } row: the CV90's anatomy moving is still caught
   const cv90Anatomy = { ...rows, cv90: { ...rows.cv90, anatomy: 'moved' } };
   assert.deepEqual(outOfScope(baseline, cv90Anatomy), ['cv90 (anatomy)'], 'control: the CV90 build-only slab row still catches its anatomy');
+  // the Raiju's { kinds: ['anatomy', 'build'] } row (it was a prose row that let every kind move): its armour moving is caught
+  const raijuArmor = { ...rows, raiju_ifv: { ...rows.raiju_ifv, armor: 'moved' } };
+  assert.deepEqual(outOfScope(baseline, raijuArmor), ['raiju_ifv (armor)'], 'control: the Raiju anatomy-and-build row still catches its armour');
 
   console.log(`fleetScope276.selftest: ${Object.keys(rows).length - TARGETS.length - Object.keys(MOVED_ON_PURPOSE).length} ids outside ${TARGETS.join(", ")} and ${Object.keys(MOVED_ON_PURPOSE).join(", ")} keep their armour, build and anatomy fingerprints; planted Feng plate change caught PASS`);
 }
