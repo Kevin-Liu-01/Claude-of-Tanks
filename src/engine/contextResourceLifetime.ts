@@ -5,6 +5,11 @@
  * of those browser-invalidated handles on the restored context raises
  * INVALID_OPERATION. Track allocations, and retire only that stale deletion.
  * Drawing and current-context validation remain entirely native.
+ *
+ * A deleted program also deletes the shaders attached to it (roster-growth-279). Three r185 deletes a program's two
+ * shaders only on its first use (WebGLProgram onFirstUse), and WebGLProgram.destroy deletes the program alone: a program
+ * compiled for a map and released undrawn kept both shaders for the page (the Garage-return probe's shader census, +30
+ * per new map, every one on a deleted program). A shader already deleted by three is deleted again as a no-op.
  */
 export interface ContextResourceLifetime {
   /**
@@ -54,6 +59,15 @@ export function installContextResourceLifetime(
   protect(gl.createSampler, gl.deleteSampler, (create, remove) => { gl.createSampler = create; gl.deleteSampler = remove; });
   protect(gl.createTransformFeedback, gl.deleteTransformFeedback, (create, remove) => { gl.createTransformFeedback = create; gl.deleteTransformFeedback = remove; });
   protect(gl.fenceSync, gl.deleteSync, (create, remove) => { gl.fenceSync = create; gl.deleteSync = remove; });
+  const deleteProgram = gl.deleteProgram;
+  gl.deleteProgram = function (program: WebGLProgram | null): void {
+    // only a program of this context's generation: a lost one's handles are invalid, and an unknown one keeps native errors
+    if (program && generations.get(program) === generation) {
+      for (const shader of gl.getAttachedShaders(program) ?? []) gl.deleteShader(shader);
+    }
+    deleteProgram.call(gl, program);
+  };
+  restoreMethods.push(() => { gl.deleteProgram = deleteProgram; });
   const counted = new WeakSet<object>();
   const noteLost = (event?: unknown): void => {
     if (event && typeof event === 'object') {
@@ -68,7 +82,7 @@ export function installContextResourceLifetime(
     noteLost,
     dispose() {
       canvas.removeEventListener('webglcontextlost', lost);
-      for (const restore of restoreMethods) restore();
+      for (const restore of [...restoreMethods].reverse()) restore();
     },
   };
 }
