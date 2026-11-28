@@ -631,6 +631,17 @@ export function createShadowStaticCache(): ShadowStaticCache {
     }
   }
 
+  /**
+   * (roster-growth-279) The frame's partition is read only by a cascade this frame armed (renderCascade), and a frame
+   * that arms refills it first: a frame that arms nothing drops it. It held the scene's last top-level children past the
+   * frames that drew them: through the Garage's dormant lighting (disarm every frame), the last battle's tanks, with
+   * their geometry and paint canvases (14 hulls, ~70 MB of buffers and 56 MB of canvases), until the next battle.
+   */
+  function dropPartition(): void {
+    staticRoots.length = 0;
+    dynamicTop.length = 0;
+  }
+
   function hideAll(list: readonly THREE.Object3D[]): void {
     for (let i = 0; i < list.length; i++) {
       const o = list[i];
@@ -791,6 +802,7 @@ export function createShadowStaticCache(): ShadowStaticCache {
       }
     }
     if (!on) {
+      dropPartition();
       if (contentStamp >= 0) { contentStamp++; rebuildReason = 'disabled'; }
       r.reason = 'disabled';
       return;
@@ -802,6 +814,7 @@ export function createShadowStaticCache(): ShadowStaticCache {
       // renderShotFrame: lighting.update(true)), and there the cache cost 4.4 ms of GPU a frame over the plain render
       // (the map-vehicles lane's hold 12, Railyard and Alpine). The cache takes the cascades back once the frames are no
       // longer forced, with one re-render.
+      dropPartition();
       contentStamp++;
       rebuildReason = 'forced';
       stats.forcedFrames++;
@@ -818,7 +831,7 @@ export function createShadowStaticCache(): ShadowStaticCache {
       else if (nested && child.userData?.staticShadowNest === true) collectNest(child);
       else dynamicTop.push(child);
     }
-    if (!staticRoots.length) return;
+    if (!staticRoots.length) { dropPartition(); return; }
     const started = performance.now();
     const previousPromoted = promoted.size;
     const firstHash = !hashedOnce;
@@ -949,6 +962,7 @@ export function createShadowStaticCache(): ShadowStaticCache {
 
   function disarm(): void {
     for (const slot of slots) if (slot) slot.armed = false;
+    dropPartition();
   }
 
   function invalidate(reason: string): void {
