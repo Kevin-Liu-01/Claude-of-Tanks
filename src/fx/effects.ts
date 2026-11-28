@@ -1440,7 +1440,8 @@ function* createFxSteps(
     ? createRubbleBodies({ now: () => particles.getTime(), environment: bodyEnvironment, capacity: RUBBLE_BODY_CAPACITY,
       materialFor: (bucket) => bucketMaterials.get(bucket)?.material
         ?? bucketAliases(bucket).map((alias) => bucketMaterials.get(alias)?.material).find(Boolean) ?? null,
-      setupMaterial: (material) => engineCtx?.setupShadowMaterial?.(material) })
+      setupMaterial: (material) => engineCtx?.setupShadowMaterial?.(material),
+      releaseMaterial: (material) => engineCtx?.releaseShadowMaterial?.(material) })
     : null;
   timeShifts.add('rubbleBodies', rubble);
   if (rubble) group.add(rubble.group);
@@ -1552,6 +1553,8 @@ function* createFxSteps(
       const known = bucketMaterials.get(info.bucket);
       if (!known || (known.batched && !info.batched)) bucketMaterials.set(info.bucket, { material, batched: info.batched });
     });
+    // (roster-growth-279) the rubble's materials draw the world's textures: those of a world no longer bound go with it
+    rubble?.retainBuckets(bucketMaterials.keys());
   }
   if (vol) group.add(vol.group);
   // (FX lane 10-14) a missile's smoke trail, a soft tube born at its nozzle (missileTrails.ts), and a wire-guided missile's
