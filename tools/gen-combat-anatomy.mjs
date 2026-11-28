@@ -44,7 +44,7 @@ import {
   acceptFloorRows, acceptHint, compareFloorRows, floorRowOf, formatFloorDrift, parseFloorAccepts, readCommittedCalibrations,
   readFloorLedger, seedFloorRows, writeFloorLedger,
 } from './anatomy-floor-ledger.mjs';
-import { anatomyOutputFiles, anatomyRows } from './combat-anatomy-files.mjs';
+import { anatomyOutputFiles, anatomyRows, measuredRow, reseatedRow, unseatedRow } from './combat-anatomy-files.mjs';
 import { readPartRows, writePartRows } from './changed-only/parts.mjs';
 import { FLEET_GROUP_BY_ID } from '../src/vehicles/fleetManifest.ts';
 import {
@@ -864,14 +864,16 @@ const DATA_FIX_KEPT_SHARE = 0.1;
 
 /**
  * The internal placement of one measured row (266, tools/crew-seat-fit.mjs): the authored spec finalized against that
- * row, its crew seated in its shell inside the turret ring's limits, then its sketched modules placed around them.
+ * row, its crew seated in its shell inside the turret ring's limits, then its sketched modules placed around them. The
+ * committed crew seats are the fit's incumbent (279: a crew keeps its seat-by-seat relaxation where its total holds).
  */
 function seatsFor(id, calibration) {
   const probe = authoredCombatAnatomy(id);
   if (!probe) throw new Error(`[combat-anatomy] ${id}: no authored combat anatomy to seat the crew in`);
   finalizeCombatAnatomy(probe, calibration);
   const ring = calibration.turretRing ?? null;
-  const crewSeats = fitCrewSeats(probe, INTERNAL_LAYOUT_BY_TANK[id]?.layoutKey ?? null, ring);
+  const crewSeats = fitCrewSeats(probe, INTERNAL_LAYOUT_BY_TANK[id]?.layoutKey ?? null, ring,
+    { incumbent: COMBAT_ANATOMY_CALIBRATIONS[id]?.crewSeats ?? null });
   const drawn = new Set((calibration.moduleShapes || []).map((receipt) => `${receipt.module}|${!!receipt.turretLocal}`));
   const { seats: moduleSeats, report } = placeModules(probe, crewSeats, { drawn, ring, hitShapes: moduleHitShapes });
   // a sketch that lies largely outside its armour, or has almost no room, is wrong data: the pass keeps what fits, and
@@ -890,16 +892,14 @@ const rows = anatomyRows({
   parts: mergeFrom ? readPartRows(mergeFrom, PART_TOOL) : null,
   measure: (id) => {
     const { [VISIBLE]: visible, ...measured } = receiptFor(id);
-    const row = { ...measured, ...seatsFor(id, measured) };
-    const plateFits = plateFitsFor(id, row, visible);
-    if (plateFits.length) row.plateFits = plateFits;
+    const row = measuredRow(measured, seatsFor(id, measured), (seated) => plateFitsFor(id, seated, visible));
     console.log(`[combat-anatomy] measured ${id}`);
     return row;
   },
   reseat: crewOnly ? (id) => {
     if (!COMBAT_ANATOMY_CALIBRATIONS[id]) throw new Error(`[combat-anatomy] ${id}: --crew-only needs a committed calibration`);
-    const { crewSeats: _previous, moduleSeats: _previousModules, ...measured } = COMBAT_ANATOMY_CALIBRATIONS[id];
-    const row = { ...measured, ...seatsFor(id, measured) };
+    // (279) laid out as a full measure lays out the same cells (tools/combat-anatomy-reseat.selftest.mjs)
+    const row = reseatedRow(COMBAT_ANATOMY_CALIBRATIONS[id], seatsFor(id, unseatedRow(COMBAT_ANATOMY_CALIBRATIONS[id])));
     console.log(`[combat-anatomy] seated ${id}`);
     return row;
   } : null,
