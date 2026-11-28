@@ -1928,6 +1928,8 @@ const garage: MainGarageRuntime = await bootStage('ui', () => createGarage({
     // (2026-10-21, item/mp-rejoin-229) the boot's own selection keeps a returning tab's battlefield (garageBootDone)
     if (!multiplayerLobby?.prepareLobby() && garageBootDone) {
       cancelBackgroundWorldBuildsExcept(mapId === 'random' ? null : mapId);
+      // (roster-growth-279) the dormant battlefield lives only while the Garage's next battle is on it (desktop)
+      if (releasesDormantWorldAtGarage(getDeviceTier())) worldRuntime.releaseDormantUnlessNext(mapId);
     }
     setCamoBiome(mapId);
     // perf-r2f: chunked — the sync sweep froze the garage ~0.3-1.4 s PER
