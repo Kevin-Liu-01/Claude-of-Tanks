@@ -68,7 +68,8 @@ changing; take those after it ships.
 | Id | Task | Evidence | Risk | Status |
 | --- | --- | --- | --- | --- |
 | T-tools-2 | Ratchets: free-port finders onto `bindFirstFree`; Vite servers onto `toolServerOptions`; `sleep`/`sha256` helpers | 5, ~110, 116 | none | open |
-| T-tools-3 | Dead tools | the only unreferenced tools are 16 media-r5 scene scripts (media provenance); `mp-soak.mjs` is live (npm script, receipt, known-red) | none | PENDING CONFIRMATION (media lane's scripts: Main's call) |
+| T-tools-3 | `tools/mp-soak.mjs` spawns the deleted `server/match/main.ts`: repoint it at the rooms service or retire it with its receipt and npm script | live: npm script, receipt, the documented known-red | none | open |
+| kept-media | The 16 unreferenced media-r5 scene scripts (home-stills, near-records, site-sheet, site50-*, versus/v6 vs01-vs10) | kept: media provenance (Main 2026-11-28) | none | kept |
 | T-tools-4 | Gate library code out of `gate.mjs` into `red-receipts.mjs` | `lane-reds.mjs` imports a CLI entry | none | open |
 | T-tools-check-1 | `test-audit --check` fails whenever `--write` would change docs/TEST-AUDIT.md | Main 2026-11-28: it passed on integ/279 with five rows missing | tooling only | DONE arch-6 |
 | T-tools-check-2 | `run-selftests` partial tier: fail when a tier run silently drops registered receipts, naming them | Main 2026-11-28 | tooling only | open (run-selftests.mjs is hot in 279: after it ships) |
