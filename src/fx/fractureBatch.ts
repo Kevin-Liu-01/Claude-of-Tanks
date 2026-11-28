@@ -342,7 +342,9 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
         if (e.key !== keyOf(e.variant, e.depthVariant, e.mesh.castShadow, layoutSignature(e.mesh.geometry) ?? '')) problems.push(`${name}: in the wrong batch`);
         if (e.mesh.material !== e.material) problems.push(`${name}: its material changed`);
         if ((e.mesh.customDepthMaterial ?? null) !== e.depth) problems.push(`${name}: its depth material changed`);
-        if ((b.mesh.customDepthMaterial ?? null) !== e.depthVariant) problems.push(`${name}: its batch casts through another depth`);
+        // (a batch with no depth material of ours takes the engine's default for its kind on its first shadow draw: lighting.ts
+        // settleShadowDepthKind, as every batched caster does; only a variant of ours must stay)
+        if (e.depthVariant && b.mesh.customDepthMaterial !== e.depthVariant) problems.push(`${name}: its batch casts through another depth`);
         if (!Object.is(ownerEpochOf(e.mesh), e.ownerEpoch)) problems.push(`${name}: its shadow owner's epoch moved unseen`);
         if (e.mesh.geometry !== e.geometry || versionOf(e.geometry) !== e.version) problems.push(`${name}: its geometry changed`);
         if (b.mesh.getVisibleAt(e.instanceId) !== e.mesh.visible) problems.push(`${name}: visibility differs`);
