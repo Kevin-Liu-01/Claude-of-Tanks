@@ -80,6 +80,10 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // Garage-after-GC sample lists the live ones by battle and site (what an earlier battle left alive, without a heap
     // snapshot: a snapshot of a big Garage passes the renderer cap)
     bufferCensus: argv.includes('--buffer-census'),
+    // (--shader-census, roster-growth-279, diagnostic) every WebGL shader with its SHADER_NAME (three's define) or source
+    // head and the program it was attached to; each Garage-after-GC sample lists the live ones by name and state (attached
+    // to a live program, its program deleted, never attached): shaders a program left behind when it was deleted
+    shaderCensus: argv.includes('--shader-census'),
     // (--buffer-census-min=<KB>, roster-growth-279) the census's smallest buffer (default 256 KB; tank geometry is many small ones)
     bufferCensusMinKb: Number(arg('buffer-census-min', 256)), bufferCensusTop: Number(arg('buffer-census-top', 30)),
     // (--part-census) each battle's world parts held weakly (its group, ground occlusion handle, terrain group, crater
@@ -176,7 +180,7 @@ export function installBattleDraws() {
 }
 
 /** In-page, before boot: count the live WebGL objects by kind (create adds, delete removes; a lost context's are gone). */
-export function installGlCensus() {
+export function installGlCensus(options = {}) {
   const live = { texture: new Set(), buffer: new Set(), framebuffer: new Set(), renderbuffer: new Set(), program: new Set(),
     shader: new Set(), vertexArray: new Set(), query: new Set() };
   const created = Object.fromEntries(Object.keys(live).map((k) => [k, 0]));
@@ -216,7 +220,42 @@ export function installGlCensus() {
     }
     return { alive, big, mb: Math.round(megapixels * 4 * 10) / 10 };
   };
-  window.__GL_CENSUS = () => ({ live: Object.fromEntries(Object.entries(live).map(([k, s]) => [k, s.size])), created: { ...created }, canvas: canvasCensus() });
+  // (--shader-census) a shader's name and its programs; a deleted program's shaders that nobody deleted stay live
+  const shaderInfo = new Map();
+  const deletedPrograms = new WeakSet();
+  if (options.shaders) {
+    for (const proto of [globalThis.WebGL2RenderingContext?.prototype, globalThis.WebGLRenderingContext?.prototype]) {
+      if (!proto) continue;
+      const source = proto.shaderSource, attach = proto.attachShader, removeProgram = proto.deleteProgram, removeShader = proto.deleteShader;
+      proto.shaderSource = function (shader, text, ...rest) {
+        const named = /#define SHADER_NAME ([^\n]+)/.exec(String(text));
+        const head = named ? named[1].trim() : String(text).replace(/^\s*#version[^\n]*\n/, '').replace(/\s+/g, ' ').slice(0, 48);
+        shaderInfo.set(shader, { name: head, programs: [] });
+        return source.call(this, shader, text, ...rest);
+      };
+      proto.attachShader = function (program, shader, ...rest) {
+        shaderInfo.get(shader)?.programs.push(new WeakRef(program));
+        return attach.call(this, program, shader, ...rest);
+      };
+      proto.deleteProgram = function (program, ...rest) { if (program) deletedPrograms.add(program); return removeProgram.call(this, program, ...rest); };
+      proto.deleteShader = function (shader, ...rest) { shaderInfo.delete(shader); return removeShader.call(this, shader, ...rest); };
+    }
+  }
+  const shaderCensus = () => {
+    const rows = new Map();
+    for (const shader of live.shader) {
+      const info = shaderInfo.get(shader);
+      const programs = (info?.programs ?? []).map((r) => r.deref()).filter(Boolean);
+      const state = !info?.programs.length ? 'unattached' : programs.some((p) => !deletedPrograms.has(p)) ? 'live-program' : 'program-deleted';
+      const key = `${state}|${info?.name ?? '(no source)'}`;
+      rows.set(key, (rows.get(key) ?? 0) + 1);
+    }
+    const byState = {};
+    for (const [key, n] of rows) { const state = key.split('|')[0]; byState[state] = (byState[state] ?? 0) + n; }
+    return { byState, top: [...rows].sort((a, b) => b[1] - a[1]).slice(0, 40) };
+  };
+  window.__GL_CENSUS = () => ({ live: Object.fromEntries(Object.entries(live).map(([k, s]) => [k, s.size])), created: { ...created }, canvas: canvasCensus(),
+    ...(options.shaders ? { shaders: shaderCensus() } : {}) });
 }
 
 /** In-page (--part-census): which earlier battles' world parts are alive, and the property paths from window to them. */
@@ -809,7 +848,7 @@ export async function runGarageReturnMemory(o) {
     const page = await browser.newPage();
     if (o.tier === 'phone') await page.emulate(PHONE); else await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
     page.on('pageerror', (error) => report.errors.push(String(error?.message ?? error).slice(0, 300)));
-    await page.evaluateOnNewDocument(installGlCensus);
+    await page.evaluateOnNewDocument(installGlCensus, { shaders: o.shaderCensus });
     if (o.battleDraws) await page.evaluateOnNewDocument(installBattleDraws);
     if (o.bufferCensus) await page.evaluateOnNewDocument(installBufferCensus, o.bufferCensusMinKb);
     await page.evaluateOnNewDocument(() => {
@@ -903,6 +942,7 @@ export async function runGarageReturnMemory(o) {
       log(`${point} ${battle}: renderer ${s.rendererMb} gpu ${s.gpuMb} tree ${s.treeMb} heap ${s.jsHeapUsedMb} MB; geo ${s.geometries} tex ${s.textures} `
         + `prog ${s.programs}; workers ${s.workerMb} MB (${s.workers.length}); canvas ${JSON.stringify(s.gl?.canvas)}; gl ${JSON.stringify(s.gl?.live)}; worlds ${s.worlds.map((w) => `${w.battle}:${w.state}`).join(' ')}; cache ${JSON.stringify(s.worldCacheIds)}; csm ${s.csmShaders} orphans ${s.csmOrphans} ${JSON.stringify(s.csmOrphanKinds ?? {})}`);
       if (infra) for (const [proc, rows] of Object.entries(infra)) log(`  infra ${proc}: ${JSON.stringify(rows).slice(0, 1200)}`);
+      if (s.gl?.shaders && point !== 'start') log(`  shaders ${battle}: ${JSON.stringify(s.gl.shaders).slice(0, 2400)}`);
       if (point !== 'start') log(`  workers ${JSON.stringify(workers)}`);
       if (s.registry && point !== 'start') {
         const { vehicle, ...world } = s.registry;
