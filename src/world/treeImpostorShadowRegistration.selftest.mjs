@@ -74,7 +74,9 @@ const adoptAll = { adoptWithin: () => true, adopt: (trees) => trees.length };
   assert.equal(receipt?.adopted, n, 'horizon: every ring tree adopted');
   assert.equal(receipt?.draws, 0, 'horizon: no impostor pool drawn');
   assert.equal(rig.registered.length, 0, 'horizon: nothing registered with the shadow rig when no pool draws it');
-  assert.equal(forest.userData.horizonForestImpostorMaterial, null, 'horizon: no undrawn material kept on the forest');
+  // a flag, never the material: a failing equality assert on a graph object dumps and diffs it whole (object3d-assert-lint)
+  const materialKept = forest.userData.horizonForestImpostorMaterial !== null;
+  assert.equal(materialKept, false, 'horizon: no undrawn material kept on the forest');
   let meshes = 0;
   forest.traverse((child) => { if (child.isMesh) meshes++; });
   assert.equal(meshes, 0, 'horizon: no impostor mesh under the forest');
