@@ -163,7 +163,7 @@ function twoWorlds(drop) {
 {
   const { readFileSync } = await import('node:fs');
   const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-  assert.match(main, /onReleased: \(world\) => \{ fxRuntimeAccess\.current\?\.releaseWorld\(world\); \}/,
+  assert.match(main, /onReleased: \(world\) => \{\s*fxRuntimeAccess\.current\?\.releaseWorld\(world\);/,
     'the coordinator\'s release reaches the fx runtime');
 }
 

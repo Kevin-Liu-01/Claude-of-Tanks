@@ -65,5 +65,20 @@ assert.deepEqual(users.sort(), SCOPE_OWNED.map((row) => row.module).sort(), 'eve
   assert.deepEqual(rowFails(row, reverted), ['write'], 'control: without the call the lighting row fails');
 }
 
+// ---- the slots keyed by a world end with that world (the coordinator's onReleased, main.ts): not the battle's scope,
+// since a rematch on a kept world keeps them; every world release (the Garage's, a budget eviction, a retired build) ----
+const WORLD_OWNED = [
+  { slot: 'the fx runtime\'s world-keyed caches (effects.ts releaseWorld)', call: 'fxRuntimeAccess.current?.releaseWorld(world);' },
+  { slot: 'the drawn ground\'s dug overlay (liveHeightFieldProxy.ts releaseDugGround)', call: 'releaseDugGround(hfDug);' },
+  { slot: 'the wheels\' standable records and query (vehicleGroundSampler.ts releaseWorld)', call: 'groundSampler.releaseWorld();' },
+];
+const onReleased = (text) => /onReleased: \(world\) => \{([\s\S]*?)\n {4}\},/.exec(text)?.[1] ?? '';
+const worldMissing = (text) => WORLD_OWNED.filter((row) => !onReleased(text).includes(row.call)).map((row) => row.call);
+assert.deepEqual(worldMissing(read('src/main.ts')), [], 'every world-owned slot is released on the coordinator\'s onReleased');
+// control: the ground sampler's release removed fails its row
+assert.deepEqual(worldMissing(read('src/main.ts').replace('groundSampler.releaseWorld();', '')), ['groundSampler.releaseWorld();'],
+  'control: a world-owned release removed is named');
+
 console.log(`battleScopedSlots.selftest: deferOncePerBattle releases once per battle on every exit (none outside one); ${SCOPE_OWNED.length} `
-  + 'module slot(s) listed as scope-owned, each routed and called; every user listed; the reverted lighting call fails');
+  + `module slot(s) scope-owned, each routed and called, every user listed; ${WORLD_OWNED.length} world-owned slot(s) released on `
+  + 'onReleased; the reverted lighting call and a removed world release fail');

@@ -135,7 +135,7 @@ import { createGarageEnvironmentBakes, GARAGE_ENVIRONMENT_CAP } from './game/gar
 import { withGarageWeather } from './game/garageWeather.ts';
 import { createWorldActivationRuntime } from './world/worldActivationRuntime.ts';
 import { createWorldFramePresentationRuntime } from './world/worldFramePresentationRuntime.ts';
-import { createDugHeightFieldProxy, createLiveHeightFieldProxy } from './world/liveHeightFieldProxy.ts';
+import { createDugHeightFieldProxy, createLiveHeightFieldProxy, releaseDugGround } from './world/liveHeightFieldProxy.ts';
 import type { WaterDisturbance } from './world/shallowWater.ts';
 import { waterContactMaskAt } from './world/waterContactMask.ts';
 import { sceneWindOf } from './world/sceneWind.ts';
@@ -721,7 +721,13 @@ worldRuntime = createWorldActivationRuntime<
       garageIdleWorkCoordinator.acquire(kind, stillValid),
     // (roster-growth-279) a released world leaves the fx runtime's structure binding (its patchedWorld kept the
     // desktop-released world reachable through the Garage: a heap snapshot's retainer path)
-    onReleased: (world) => { fxRuntimeAccess.current?.releaseWorld(world); },
+    onReleased: (world) => {
+      fxRuntimeAccess.current?.releaseWorld(world);
+      // the drawn ground's dug overlay and the wheels' standable records were the released world's (a heap snapshot's
+      // path: the ground sampler > its overlay > the world's kernels); the next query binds the live world's
+      releaseDugGround(hfDug);
+      groundSampler.releaseWorld();
+    },
   },
   swapSceneWorld: (previous, next) => garagePhasePresentation.swapWorld(previous, next),
   setSceneWorldActive: (root, active) => garagePhasePresentation.setWorldActive(root, active),
