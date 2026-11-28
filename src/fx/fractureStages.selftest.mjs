@@ -20,6 +20,8 @@ import { createStructureDebris } from './structureDebris.ts';
 import { createStructureStages } from './structureStages.ts';
 import { createFractureStages } from './fractureStages.ts';
 import { createHangingSweep } from './structureHanging.ts';
+import { createFractureBatch } from './fractureBatch.ts';
+import { PARKED_LAYER } from '../engine/renderLayers.ts';
 
 const IDX = 5;
 const placement = { x: 30, y: 2, z: -20, yaw: 0.35 };
@@ -67,7 +69,7 @@ function house() {
 }
 
 /** The stages and the fracture over one flat ground, stepped at 60 Hz on their own clock. */
-function rig(ground = () => GROUND, records = [], phone = false) {
+function rig(ground = () => GROUND, records = [], phone = false, batched = false) {
   let now = 50;
   const mask = createStructureMask(64);
   const debris = createStructureDebris({ now: () => now, groundY: ground });
@@ -81,13 +83,21 @@ function rig(ground = () => GROUND, records = [], phone = false) {
     },
     isSolid: (r) => !r.crushed && !r.dead,
   };
+  // (ruinspires-gpu-step-279) the bodies and the collapse's pieces drawn through batches: a variant a material
+  const variants = new Map();
+  const bodyBatch = batched ? createFractureBatch({ parent: group, variantOf: (m) => {
+    if ([...variants.values()].includes(m)) return m;
+    if (!variants.has(m)) variants.set(m, m.clone());
+    return variants.get(m);
+  } }) : null;
   const fx = createFractureStages({ group, now: () => now, environment: () => env, groundAt: ground, materialFor: () => null,
+    ...(bodyBatch ? { bodyBatch } : {}),
     ...(phone ? { sweepOnly: true, capacity: 16, poolShare: 0, hangingSteps: 4, hangingSlice: 4000 } : {}) });
   const stages = createStructureStages({ mask, debris, now: () => now, materialFor: () => null, fracture: fx.attach });
   const step = (seconds) => {
     for (let k = Math.round(seconds * 60); k > 0; k--) { now += 1 / 60; stages.update(); fx.update(); debris.update(); }
   };
-  return { mask, debris, group, fx, stages, step, get now() { return now; } };
+  return { mask, debris, group, fx, stages, step, bodyBatch, get now() { return now; } };
 }
 
 /** The world box of a mesh's own vertices (through its matrix: a tilted slab's corners, not its box's). */
@@ -432,9 +442,45 @@ let phoneDropped = 0;
   assert.match(resetBody, /hangingSweep\.reset\(\);/, 'the fracture\'s reset resets its hanging sweep');
   assert.doesNotMatch(resetBody.replace('hangingSweep.reset();', ''), /hangingSweep\.reset\(\);/, 'control: without the call the pin fails');
 }
+
+// ---- (ruinspires-gpu-step-279) the same collapse with its bodies and pieces drawn through batches -----------------------
+// the batches change nothing the fracture does (every piece rests where it rested drawn as a mesh), every live body and
+// piece is parked and drawn by an instance at its matrix at every step (the audit), and the reset empties them
+let batchedShown = 0;
+{
+  const collapse = (batched) => {
+    const r = rig(() => GROUND, [], false, batched);
+    const seam = H.seam();
+    r.stages.stage(stageEvent('damaged', 'intact'), seam);
+    const audit = () => { if (!batched) return; const a = r.bodyBatch.audit(); assert.deepEqual(a.problems, [], `the batches in step at t ${r.now.toFixed(2)}`); batchedShown = Math.max(batchedShown, a.instances); };
+    for (const [u, v] of [[-1.5, 1.4], [1.6, 2.2], [0, 1.0]]) {
+      const [x, y, z] = facePoint(front, u, v);
+      r.stages.strike(IDX, seam, x, y, z, -outW[0], -outW[2], 'he', 2.9, 125);
+      for (let k = 0; k < 10; k++) { r.step(0.05); audit(); }
+    }
+    r.step(3);
+    r.stages.stage(stageEvent('collapsed', 'breached'), seam);
+    for (let k = 0; k < 40; k++) { r.step(0.1); audit(); }
+    r.step(10);
+    audit();
+    const drawnAsMeshes = (m) => m.isMesh && !m.isBatchedMesh && (m.name.startsWith('fx-collapse-') || m.name.startsWith('fx-fracture-body')) && !m.name.startsWith('fx-collapse-baked');
+    const meshes = r.group.children.filter(drawnAsMeshes);
+    if (batched) for (const m of meshes) assert.equal(m.layers.mask, 1 << PARKED_LAYER, `${m.name}: parked, drawn by its batch`);
+    const poses = r.group.children.filter((m) => m.isMesh && !m.isBatchedMesh && m.name.startsWith('fx-collapse-')).map((m) => [m.name, Array.from(m.matrix.elements)]);
+    r.stages.reset(); r.fx.reset(); r.mask.reset(); r.debris.reset();
+    if (batched) assert.equal(r.group.children.filter((m) => m.isBatchedMesh).length, 0, 'the reset leaves no batch');
+    return poses;
+  };
+  const plain = collapse(false), batched = collapse(true);
+  assert.ok(batchedShown >= 3, `the collapse drawn through batches (${batchedShown} instances at most)`);
+  assert.deepEqual(batched, plain, 'drawn through batches, every piece rests where it rested drawn as a mesh');
+  H.snapshot().forEach((arr, i) => assert.deepEqual(arr, before[i], `batched: the reset stands bucket ${i} up`));
+}
+
 console.log(`fractureStages.selftest: sections on — a sim hole broke the wall (${A.faces} faces drawn, no kit hole), the fallen section threw `
   + `${A.thrown} bodies that lie on the ground or the stub, the roof's ${A.roofPieces} slabs lay on the upper floor until its storey dropped; `
   + 'sections off — rounds broke the walls and the house came down as its own pieces; the same twice, the reset byte for byte; '
   + `the phone — the kit's holes and falls, its sweep alone left nothing hanging and brought down the chimney's head (${phoneDropped} piece${phoneDropped === 1 ? '' : 's'}) once its roof frame went; `
   + 'the lift bridge\'s arms, leaves and counterweights fell at their stages and lie on the bed and the approach; '
-  + 'the warm\'s casters each draw through a depth material of their own PASS');
+  + 'the warm\'s casters each draw through a depth material of their own; '
+  + `the same collapse through batches (${batchedShown} instances at most) in step every step, resting where it rested PASS`);

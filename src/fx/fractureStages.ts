@@ -456,6 +456,7 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
   }
   const bodies: CollapseBodies = createCollapseBodies({
     pool, group: o.group, materialFor: o.materialFor, groundAt: o.groundAt, environment,
+    ...(o.bodyBatch ? { bodyDraw: o.bodyBatch } : {}),
     statics: (structureIdx) => fracture.heapOf(structureIdx),
     onLanding: o.onLanding, onShards: o.onShards, hulls: o.hulls,
     alsoLive: () => fracture.liveBodies() + landmarks.liveBodies() > 0,
