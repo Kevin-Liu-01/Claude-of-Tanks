@@ -14,9 +14,12 @@
 //   least SEAT_MIN_HITS rays meeting a surface within SEAT_TOUCH_M of its back face 'touches' and stays as built; one
 //   meeting a surface within SEAT_TOUCH_M or inside its own depth 'straddles' and stays as built (a surface beyond its
 //   front face does not touch it); one whose every hit lies behind it
-//   is 'off' (at least SEAT_MIN_HITS of them), else 'unseated'. Only the 'off' ones are kept out of the turret seat
-//   (its rigidSpans): every other cassette keeps the seat's 278 behaviour, so this pass changes only what it fixes. An
-//   unseated cassette is named with how far it lies under the turret seat plane as built;
+//   is 'off' (at least SEAT_MIN_HITS of them), else 'unseated'. The outcome set is closed (Main): every cassette leaves
+//   this pass either SEATED or drawn with exactly the bytes the 278 path draws for it (the turret seat's clamp where it
+//   clamped it), whatever route led there; nothing else is drawn as built unless 278 drew it so. The turret seat runs as
+//   in 278 over every cassette; an 'off' one is seated from its as-built bytes, and one this pass does not seat ('lostOff',
+//   'tooFar', 'heldByTwin', 'unseated' after the seat) gets its 278 bytes back (eraCassetteRecorder). An unseated
+//   cassette is named with how far it lies under the turret seat plane as built;
 // - after the turret seat (seatEraCassettes) each 'off' cassette is read again: a least-squares plane through the
 //   surface its rays meet behind it gives that surface's normal; the cassette (body and lid, one rigid body) turns about
 //   its back-face centre to face it, by at most SEAT_TILT_CAP_DEG (a larger turn is capped and named), and moves along
@@ -96,11 +99,22 @@ export interface EraSeatRow {
 }
 
 export interface EraSeatPlan {
-  rows: Map<EraCassetteSpan, EraSeatRow>;
-  /** the cassettes kept out of the turret seat and seated by this pass */
+  rows: Map<EraCassetteSpan, EraSeatWorkingRow>;
+  /** the cassettes off every surface as merged: seated by this pass from as built, or given their 278 bytes back */
   off: EraCassetteSpan[];
   /** drawn non-ERA, non-armour bodies inside a cassette's outline, as merged (see EraSeatCensus) */
   intrusions: EraSeatCensus['intrusions'];
+}
+
+/** A row between the two passes: an 'off' cassette waits there for seatEraCassettes to give it its outcome (settledRows). */
+type EraSeatWorkingRow = Omit<EraSeatRow, 'action'> & { action: EraSeatAction | 'off' };
+
+/** The rows as seatEraCassettes leaves them: every 'off' cassette has its outcome; one still 'off' is a broken pass. */
+function settledRows(rows: Iterable<EraSeatWorkingRow>, specId: string): EraSeatRow[] {
+  return [...rows].map((row) => {
+    if (row.action === 'off') throw new Error(`${specId}: ERA cassette ${row.cluster}#${row.serial} left 'off' by the seat pass`);
+    return row as EraSeatRow;
+  });
 }
 
 export interface EraSeatCensus {
@@ -116,6 +130,9 @@ export interface EraSeatCensus {
    *  and on how many of the 9 rays. An authoring clash for the profile (the Challenger 2E's cheek smoke-launcher carrier
    *  through its outer ERA column), never moved by this pass */
   intrusions: Array<{ key: string; mesh: string; role: string; depthM: number; rays: number; at: [number, number, number] }>;
+  /** each 'off' cassette this pass did not seat that the 278 path draws otherwise than as built (the turret seat clamped
+   *  it): drawn with exactly those bytes again (eraCassetteRecorder) */
+  restored278: string[];
 }
 
 export interface EraSeatGroups {
@@ -401,8 +418,8 @@ function underSeatPlane(span: EraCassetteSpan, plane: TurretSeatPlane, hullInver
 }
 
 /**
- * Contact first, on the build as merged (before the turret seat): each cassette's class, and the 'off' ones the turret
- * seat must leave as built (its rigidSpans) for seatEraCassettes to seat. Each unseated turret cassette is named with how
+ * Contact first, on the build as merged (before the turret seat): each cassette's class, and the 'off' ones for
+ * seatEraCassettes to seat from their as-built bytes. Each unseated turret cassette is named with how
  * far it lies under the turret seat plane, read here, before the seat bends it (278).
  */
 export function classifyEraCassettes(root: THREE.Object3D, spans: readonly EraCassetteSpan[], groups: EraSeatGroups):
@@ -415,7 +432,7 @@ export function classifyEraCassettes(root: THREE.Object3D, spans: readonly EraCa
   groups.hullG.updateWorldMatrix(true, false);
   const hullInverse = new THREE.Matrix4().copy(groups.hullG.matrixWorld).invert();
   for (const span of spans) {
-    const row: EraSeatRow = { cluster: span.cluster, serial: span.serial, owner: span.owner, mesh: span.mesh.uuid,
+    const row: EraSeatWorkingRow = { cluster: span.cluster, serial: span.serial, owner: span.owner, mesh: span.mesh.uuid,
       body: [span.body.start, span.body.count], lid: span.lid ? [span.lid.start, span.lid.count] : null, before: 'shape', action: 'shape',
       hits: 0, touching: 0, gapMinM: null, gapMaxM: null, afterMinM: null, afterMaxM: null, tiltDeg: 0, capped: false,
       wantM: null, moveM: 0, twin: null };
@@ -443,7 +460,7 @@ export function classifyEraCassettes(root: THREE.Object3D, spans: readonly EraCa
 
 interface Seat {
   m: Measured;
-  row: EraSeatRow;
+  row: EraSeatWorkingRow;
   surfaces: Surfaces;
   plane: { point: THREE.Vector3; normal: THREE.Vector3 } | null;
   turn: THREE.Quaternion | null;
@@ -471,9 +488,11 @@ export function seatEraCassettes(
   disposables: { push(geometry: THREE.BufferGeometry): unknown },
   onSeated?: (built: THREE.BufferGeometry, seated: THREE.BufferGeometry) => void,
 ): EraSeatCensus {
-  const census: EraSeatCensus = { rows: [...plan.rows.values()], unseated: plan.unseated, heldPairs: [], clearance: [],
-    intrusions: plan.intrusions };
-  if (!plan.off.length) return census;
+  const census: EraSeatCensus = { rows: [], unseated: plan.unseated, heldPairs: [], clearance: [], intrusions: plan.intrusions, restored278: [] };
+  if (!plan.off.length) {
+    census.rows = settledRows(plan.rows.values(), groups.specId);
+    return census;
+  }
   root.updateMatrixWorld(true);
   const shells = shellsOf(root, groups);
   const seats: Seat[] = [];
@@ -599,5 +618,125 @@ export function seatEraCassettes(
       if (under > SEAT_CLEARANCE_TOL_M) census.clearance.push({ key: s.m.key, underM: under });
     }
   }
+  census.rows = settledRows(plan.rows.values(), groups.specId);
   return census;
+}
+
+/** One cassette's body and lid spans as [start, count]. */
+const spansOf = (s: EraCassetteSpan): [number, number][] => [[s.body.start, s.body.count], ...(s.lid ? [[s.lid.start, s.lid.count] as [number, number]] : [])];
+
+/** Every vertex attribute's bytes over one cassette's spans, as drawn now (its position, normal, uv, colour). */
+function drawnBytes(s: EraCassetteSpan, specId: string): Map<string, Uint8Array> {
+  const out = new Map<string, Uint8Array>();
+  for (const [name, attribute] of Object.entries(s.mesh.geometry.attributes)) {
+    if ((attribute as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) {
+      throw new Error(`${specId}: ERA cassette ${s.cluster}#${s.serial}: interleaved '${name}' (its bytes cannot be kept)`);
+    }
+    const array = (attribute as THREE.BufferAttribute).array, size = attribute.itemSize * array.BYTES_PER_ELEMENT;
+    const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
+    out.set(name, Uint8Array.from(spansOf(s).flatMap(([start, count]) => [...bytes.subarray(start * size, (start + count) * size)])));
+  }
+  return out;
+}
+
+const sameBytes = (a: Map<string, Uint8Array>, b: Map<string, Uint8Array>): boolean =>
+  a.size === b.size && [...a].every(([name, bytes]) => { const o = b.get(name); return !!o && o.length === bytes.length && o.every((v, i) => v === bytes[i]); });
+
+/**
+ * Draw each cassette with the given bytes on its mesh's own copy of its geometry (vertex order kept), so the build's
+ * followers (ERA cluster ranges and their reset corners, damage ranges) move to the copy. No camouflage projection: the
+ * bytes carry their own uv.
+ */
+function redraw(cassettes: readonly EraCassetteSpan[], bytesOf: (s: EraCassetteSpan) => Map<string, Uint8Array>, specId: string,
+  disposables: { push(geometry: THREE.BufferGeometry): unknown }, follow: (built: THREE.BufferGeometry, copy: THREE.BufferGeometry) => void): void {
+  const byMesh = new Map<THREE.Mesh, EraCassetteSpan[]>();
+  for (const s of cassettes) (byMesh.get(s.mesh) ?? byMesh.set(s.mesh, []).get(s.mesh)!).push(s);
+  for (const [mesh, list] of byMesh) {
+    const built = mesh.geometry as THREE.BufferGeometry, copy = built.clone();
+    for (const s of list) {
+      const bytes = bytesOf(s);
+      if (bytes.size !== Object.keys(copy.attributes).length) throw new Error(`${specId}: ERA cassette ${s.cluster}#${s.serial}: its mesh's attributes changed`);
+      for (const [name, data] of bytes) {
+        const attribute = copy.getAttribute(name) as THREE.BufferAttribute | undefined;
+        if (!attribute) throw new Error(`${specId}: ERA cassette ${s.cluster}#${s.serial}: its mesh lost '${name}'`);
+        const array = attribute.array, size = attribute.itemSize * array.BYTES_PER_ELEMENT;
+        const target = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
+        let at = 0;
+        for (const [start, count] of spansOf(s)) { target.set(data.subarray(at, at + count * size), start * size); at += count * size; }
+        if (at !== data.length) throw new Error(`${specId}: ERA cassette ${s.cluster}#${s.serial}: '${name}' changed its layout`);
+        attribute.needsUpdate = true;
+      }
+    }
+    copy.computeBoundingBox();
+    copy.computeBoundingSphere();
+    disposables.push(copy);
+    mesh.geometry = copy;
+    follow(built, copy);
+  }
+}
+
+/**
+ * The factory's cassette bookkeeping, one per build: `part` notes each P.eraCluster cassette's body and lid as added,
+ * `merged` each part's vertex span in the mesh it merges into (and every ERA part's span: no surface a cassette seats
+ * on), `classify` reads contact on the build as merged (classifyEraCassettes) and keeps each 'off' cassette's as-built
+ * bytes, and `seat`, after the last per-vertex warp, closes the outcome set: each 'off' cassette's 278 bytes (as the
+ * turret seat and the settle left it) are read, it is drawn as built again and seated (seatEraCassettes), and one this
+ * pass does not seat is drawn with its 278 bytes. `enabled: false` builds the 278 path (receipts comparing against it).
+ */
+export function eraCassetteRecorder(specId: string, isEraPart: (part: THREE.BufferGeometry) => boolean, enabled = true) {
+  type Draft = Partial<EraCassetteSpan> & Pick<EraCassetteSpan, 'cluster' | 'owner' | 'serial'>;
+  const parts = new Map<THREE.BufferGeometry, { cassette: Draft; role: 'body' | 'lid' }>();
+  const serials = new Map<string, number>();
+  const eraSpans = new Map<THREE.Object3D, [number, number][]>();
+  let last: Draft | null = null;
+  let seat: { plan: ReturnType<typeof classifyEraCassettes>; groups: EraSeatGroups; asBuilt: Map<EraCassetteSpan, Map<string, Uint8Array>> } | null = null;
+  return {
+    part(part: THREE.BufferGeometry | null, cluster: string, owner: 'hull' | 'turret', role: 'body' | 'lid'): void {
+      if (role === 'body') {
+        const serial = serials.get(cluster) ?? 0;
+        serials.set(cluster, serial + 1);
+        last = { cluster, owner, serial };
+      }
+      if (part && last) parts.set(part, { cassette: last, role });
+    },
+    merged(mesh: THREE.Mesh, part: THREE.BufferGeometry, start: number, count: number): void {
+      if (count && isEraPart(part)) (eraSpans.get(mesh) ?? eraSpans.set(mesh, []).get(mesh)!).push([start, count]);
+      const entry = parts.get(part);
+      if (!entry) return;
+      if (entry.cassette.mesh && entry.cassette.mesh !== mesh) {
+        throw new Error(`${specId}: ERA cassette ${entry.cassette.cluster}#${entry.cassette.serial} merged into two meshes`);
+      }
+      entry.cassette.mesh = mesh;
+      entry.cassette[entry.role] = { start, count };
+    },
+    classify(root: THREE.Object3D, rigs: Omit<EraSeatGroups, 'specId' | 'eraSpans'>): void {
+      const cassettes = [...new Set([...parts.values()].map((entry) => entry.cassette))]
+        .filter((cassette): cassette is EraCassetteSpan => !!cassette.mesh && !!cassette.body);
+      parts.clear();
+      if (!enabled || !cassettes.length) return;
+      const groups: EraSeatGroups = { specId, ...rigs, eraSpans: (mesh) => eraSpans.get(mesh) ?? [] };
+      const plan = classifyEraCassettes(root, cassettes, groups);
+      seat = { plan, groups, asBuilt: new Map(plan.off.map((s) => [s, drawnBytes(s, specId)])) };
+    },
+    seat(root: THREE.Object3D, disposables: { push(geometry: THREE.BufferGeometry): unknown },
+      onSeated: (built: THREE.BufferGeometry, seated: THREE.BufferGeometry) => void,
+      follow: (built: THREE.BufferGeometry, copy: THREE.BufferGeometry) => void): EraSeatCensus | null {
+      if (!seat) return null;
+      const { plan, groups, asBuilt } = seat;
+      const drawn278 = new Map(plan.off.map((s) => [s, drawnBytes(s, specId)]));
+      const warped = plan.off.filter((s) => !sameBytes(asBuilt.get(s)!, drawn278.get(s)!));
+      // seated from where it was built
+      redraw(warped, (s) => asBuilt.get(s)!, specId, disposables, follow);
+      const census = seatEraCassettes(root, plan, groups, disposables, onSeated);
+      // the closed outcome set: one this pass did not seat draws its 278 bytes
+      const back = warped.filter((s) => plan.rows.get(s)!.action !== 'seated');
+      redraw(back, (s) => drawn278.get(s)!, specId, disposables, follow);
+      census.restored278 = back.map((s) => `${s.cluster}#${s.serial}`);
+      for (const s of plan.off) {
+        if (plan.rows.get(s)!.action === 'seated' || sameBytes(drawnBytes(s, specId), drawn278.get(s)!)) continue;
+        throw new Error(`${specId}: ERA cassette ${s.cluster}#${s.serial} ends neither seated nor as the 278 path draws it`);
+      }
+      return census;
+    },
+  };
 }

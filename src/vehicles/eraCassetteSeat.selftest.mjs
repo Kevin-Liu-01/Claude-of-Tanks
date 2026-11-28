@@ -10,9 +10,14 @@
 // - a cassette with a one-sided shroud behind it, its back towards the cassette, passes it and seats on the armour;
 // - a cassette in an unevenly scaled mesh frame (the turret's 1.1 x 1.54 x 1.1) is read off its drawn back face, whose
 //   normal leans off its front-to-back axis: it seats flat.
+// The closed outcome set (Main): through the factory's recorder, with the turret seat stood in by a clamp that bends two
+// 'off' cassettes, every cassette ends seated or drawn with exactly its 278 bytes:
+// - off-first: off as merged and bent by the clamp, it is seated from its as-built bytes (flat, not bent);
+// - lostOff: off as merged, bent by the clamp, and a surface the seat brings up behind it makes it lost to the pass: it
+//   draws the clamp's bytes exactly (before the closed set it stood as built, 140 mm off the Sheridan's turret).
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { classifyEraCassettes, seatEraCassettes, SEAT_EMBED_M, SEAT_TILT_CAP_DEG } from './eraCassetteSeat.ts';
+import { classifyEraCassettes, eraCassetteRecorder, seatEraCassettes, SEAT_EMBED_M, SEAT_TILT_CAP_DEG } from './eraCassetteSeat.ts';
 
 const W = 0.28, H = 0.13, D = 0.07;
 
@@ -186,3 +191,49 @@ assert.equal(census.rows.length, spans.length);
 assert.deepEqual(census.heldPairs, [], 'no held pairs');
 assert.deepEqual(census.intrusions, plan.intrusions, 'the census carries the intrusions');
 console.log(`eraCassetteSeat: ${census.rows.filter((r) => r.action === 'seated').length} planted floaters seated flat (one through the 15 deg cap, one in a 1.1 x 1.54 x 1.1 frame), twins take the smaller move, the carried cassette stays as built, the planted intrusion is named`);
+
+// the closed outcome set, through the recorder (a scene of its own)
+{
+  const root = new THREE.Group(), hullG = new THREE.Group(), turretG = new THREE.Group(), gunG = new THREE.Group();
+  root.add(hullG); root.add(turretG); turretG.add(gunG);
+  meshOf('hull', 'armor', boxPart(3, 2, 0.05, new THREE.Matrix4().makeTranslation(0, 0, -0.025)), hullG);
+  // a surface hidden behind the armour that the stand-in turret seat brings up 2 mm behind the lostOff cassette
+  const riser = meshOf('hullDetail', 'nonArmor', boxPart(0.4, 0.2, 0.05, new THREE.Matrix4().makeTranslation(0.6, 0, -0.225)), hullG);
+  // (not mirror twins: offFirst stands higher, so each takes its own outcome)
+  const names = ['offFirst', 'lostOff'], xs = [-0.6, 0.6], ys = [0.5, 0];
+  const parts = names.flatMap((name, k) => cassetteParts(at(xs[k], ys[k], 0.100)));
+  const eraParts = new Set(parts), recorder = eraCassetteRecorder('era-seat-recorder', (part) => eraParts.has(part));
+  names.forEach((name, k) => { recorder.part(parts[k * 2], `test_${name}`, 'hull', 'body'); recorder.part(parts[k * 2 + 1], `test_${name}`, 'hull', 'lid'); });
+  const era = meshOf('hullExternalArmor', 'externalArmor', concat(parts), hullG);
+  parts.forEach((part, k) => recorder.merged(era, part, k * 36, 36));
+  root.updateMatrixWorld(true);
+  const bytes = (name) => {
+    const k = names.indexOf(name), out = [];
+    for (const attribute of Object.values(era.geometry.attributes)) out.push(...attribute.array.slice(k * 72 * attribute.itemSize, (k + 1) * 72 * attribute.itemSize));
+    return out;
+  };
+  const asBuilt = Object.fromEntries(names.map((name) => [name, bytes(name)]));
+  recorder.classify(root, { hullG, turretG, gunG });
+  // the stand-in turret seat: its own copy, each cassette's lower half bent 30 mm down (the 278 clamp), and the riser up
+  const clamped = era.geometry.clone(), position = clamped.getAttribute('position');
+  for (let i = 0; i < position.count; i++) if (position.getY(i) < ys[Math.floor(i / 72)]) position.setY(i, position.getY(i) - 0.03);
+  era.geometry = clamped;
+  riser.geometry = riser.geometry.clone().translate(0, 0, 0.298);
+  root.updateMatrixWorld(true);
+  const drawn278 = Object.fromEntries(names.map((name) => [name, bytes(name)]));
+  for (const name of names) assert.notDeepEqual(drawn278[name], asBuilt[name], `${name}: the stand-in clamp bends it (the case is meaningful)`);
+  const census = recorder.seat(root, [], () => {}, () => {});
+  const action = (name) => census.rows.find((r) => r.cluster === `test_${name}`).action;
+  assert.equal(action('offFirst'), 'seated', 'offFirst: seated');
+  assert.equal(action('lostOff'), 'lostOff', 'lostOff: the risen surface touches it, so the pass does not seat it');
+  // offFirst is seated from as built: flat on the armour, its bend gone
+  const p = era.geometry.getAttribute('position');
+  for (const k of [30, 31, 32, 34]) {
+    const z = new THREE.Vector3().fromBufferAttribute(p, k).applyMatrix4(era.matrixWorld).z;
+    assert.ok(Math.abs(z + SEAT_EMBED_M) < 5e-4, `offFirst: drawn back corner ${k} sits ${SEAT_EMBED_M * 1000} mm into the plate (${(z * 1000).toFixed(2)} mm)`);
+  }
+  // the receipt row: no cassette ends unseated and unclamped where 278 clamped it
+  assert.deepEqual(bytes('lostOff'), drawn278.lostOff, 'lostOff: drawn with exactly the bytes the 278 path drew (its clamp)');
+  assert.deepEqual(census.restored278, ['test_lostOff#0'], 'the census names the cassette given its 278 bytes back');
+  console.log('eraCassetteSeat (closed outcome set): off-first seated from as built, lostOff drawn with its 278 clamp bytes exactly');
+}

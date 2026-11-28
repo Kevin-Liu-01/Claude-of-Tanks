@@ -849,6 +849,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/sourceXSecondWaveEra.selftest.mjs',
     'src/vehicles/turretSeatEraSpans.selftest.mjs',
     'src/vehicles/eraCassetteSeat.selftest.mjs',
+    'src/vehicles/eraBindingFrame.selftest.mjs',
     'src/vehicles/eraCassetteSeatAnatomy.selftest.mjs',
     'src/vehicles/eraCassetteSeatFleet.selftest.mjs',
     'src/vehicles/profiles/t72buXGeometry.selftest.mjs',

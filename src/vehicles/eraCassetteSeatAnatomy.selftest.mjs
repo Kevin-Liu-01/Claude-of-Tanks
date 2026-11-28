@@ -2,9 +2,10 @@
 // gen-combat-anatomy measures every ERA plate face against the drawn build; a face it has to fit, crop or drop floats past
 // FLOAT_TOL (its plateFits). Each such face is matched to its cassette (a plate's surfaces are its cassettes in put order)
 // and read against the seat census:
-// - R1: the Challenger 2E and the Ukrainian Challenger 2 keep all 20 cheek faces (cr2e_turret_era_L/R, 10 a side); no
-//   face floats but the named exceptions (CR2_CHEEK_EXCEPTIONS: the outer column the cheek smoke-launcher carrier stands
-//   in), and mirror twins come out alike;
+// - R1 (v2, Main's ruling 2026-11-27): the Challenger 2E and the Ukrainian Challenger 2 keep all 20 cheek faces
+//   (cr2e_turret_era_L/R, 10 a side), none floats or drops, with no exceptions, and mirror twins come out alike. The v1
+//   exceptions (#3/#4/#8/#9) were the binding frame bug (eraBindingFrame), not the cheek smoke-launcher carrier, which
+//   stays a clash in eraCassetteSeatFleet's INTRUSIONS;
 // - R2: on every eraCluster id, no face floats whose cassette the census does not name (unseated, held by its twin, no
 //   longer off after the turret seat, or a clash in eraCassetteSeatFleet's INTRUSIONS), and mirror twins come out alike.
 import assert from 'node:assert/strict';
@@ -18,12 +19,11 @@ import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 const IDS = ['challenger2e', 'ua_challenger2', 'challenger3', 'leo2a4_v', 'leo2a4m', 'leo2a4_otco', 'leo2_improved',
   'ztz99_longwei', 'amx30b2', 'leo2a6_ua', 'm3a3_bradley', 'm551_sheridan', 'm551a1_tts'];
 const CR2 = ['challenger2e', 'ua_challenger2'];
-/** Main's ruling (279): cheek #3/#4/#8/#9 stand in the cheek smoke-launcher carrier; Kevin: move the smoke banks (era-clash). */
-const CR2_CHEEK_EXCEPTIONS = new Set([3, 4, 8, 9]);
-const CR2_CHEEK_REASON = 'authoring clash with the cheek smoke-launcher carrier (challenger.ts:1119), owed to a profile decision';
-/** The cassettes a clash runs through (eraCassetteSeatFleet's INTRUSIONS clash rows): named, so they may float. */
+const CR2_CHEEK = /^cr2e_turret_era_[LR]$/;
+/** The cassettes a clash runs through (eraCassetteSeatFleet's INTRUSIONS clash rows): named, so they may float. Never the
+ *  Challenger 2 cheek (R1 v2): its smoke-launcher carrier clash is named there, and no cheek face may float. */
 const CLASH = [
-  { ids: CR2, key: /^cr2e_turret_era_[LR]#[3489]$/ }, { ids: CR2, key: /^cr2e_glacis_era_R#14$/ },
+  { ids: CR2, key: /^cr2e_glacis_era_R#14$/ },
   { ids: ['challenger3'], key: /^c3x_glacis_era_[LR]#12$/ }, { ids: ['m551_sheridan', 'm551a1_tts'], key: /^sheridan_turret_era_[LR]#[123]$/ },
   { ids: ['m551a1_tts'], key: /^m551a1_tts_glacis_era#[89]$/ }, { ids: ['leo2a6_ua'], key: /^ua_skirt_era_[LR]#47$/ },
 ];
@@ -57,20 +57,18 @@ try {
       });
       const key = `${fit.name}#${serial}`;
       outcome.set(key, fit.action);
-      const cheekException = CR2.includes(id) && /^cr2e_turret_era_[LR]$/.test(fit.name) && CR2_CHEEK_EXCEPTIONS.has(serial);
-      const why = cheekException ? CR2_CHEEK_REASON
+      const cheek = CR2.includes(id) && CR2_CHEEK.test(fit.name);
+      const why = cheek ? null
         : CLASH.some((c) => c.ids.includes(id) && c.key.test(key)) ? 'a clash named in eraCassetteSeatFleet'
           : NAMED_ACTIONS.has(actionOf.get(key)) ? `the census names it ${actionOf.get(key)}` : null;
       if (!why) problems.push(`${id}/${key}: its anatomy face floats (${fit.action}, ${(fit.gapM * 1000).toFixed(0)} mm) and nothing names why (census: ${actionOf.get(key)})`);
       else named.push(`${id}/${key} ${fit.action}: ${why}`);
     }
-    // R1: the Challenger 2 cheek keeps 10 faces a side
+    // R1: the Challenger 2 cheek keeps 10 faces a side, none floating or dropped (each such face is a problem above)
     if (CR2.includes(id)) {
       for (const side of ['L', 'R']) {
         const plate = row.eraPlates.find((p) => p.name === `cr2e_turret_era_${side}`);
         assert.equal(plate?.surfaces.length, 10, `${id}: cr2e_turret_era_${side} has 10 cheek faces`);
-        const dropped = plate.surfaces.filter((_, k) => outcome.get(`cr2e_turret_era_${side}#${k}`) === 'drop' && !CR2_CHEEK_EXCEPTIONS.has(k)).length;
-        if (dropped) problems.push(`${id}: cr2e_turret_era_${side} drops ${dropped} face(s) outside the named exceptions`);
       }
     }
     // twins come out alike outside the named exceptions: an _L plate's face k mirrors its _R plate's face k
@@ -89,7 +87,7 @@ try {
   for (const line of named) console.log(`  named: ${line}`);
   for (const line of problems) console.log(`  PROBLEM: ${line}`);
   assert.deepEqual(problems, [], `${problems.length} anatomy problem(s), listed above`);
-  console.log(`eraCassetteSeatAnatomy: ${IDS.length} ids, ${faces} cassette faces; the Challenger 2 cheeks keep 10 a side; ${named.length} floating faces, each named (${CR2_CHEEK_EXCEPTIONS.size * 4} CR2 cheek exception slots)`);
+  console.log(`eraCassetteSeatAnatomy: ${IDS.length} ids, ${faces} cassette faces; the Challenger 2 cheeks keep 10 a side, none floating; ${named.length} floating faces elsewhere, each named`);
 } finally {
   rmSync(out, { recursive: true, force: true });
 }

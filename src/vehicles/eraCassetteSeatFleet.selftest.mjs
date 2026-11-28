@@ -4,6 +4,9 @@
 //   at most FLOAT_TOL (80 mm) off it, read with three's raycaster against the drawn non-ERA surfaces (not the seat's own
 //   ray code); mirror twins take one move.
 // - R4: a seated cluster stripped and reset draws its seated corners again, byte for byte.
+// - The closed outcome set (Main): no cassette ends unseated and unclamped where 278 clamped it. Every cassette the pass did
+//   not seat draws exactly the bytes (every vertex attribute) a build of the 278 path draws for it (eraCassetteSeat:
+//   false), read off both builds.
 // - Intrusions (Main's ruling): every drawn non-ERA body 20 mm or more inside a cassette is named in INTRUSIONS, as the
 //   cassette's own mounting (its carrier, bracket or tray) or as a clash owed to the profile, each with its profile part;
 //   the shallower ones are counted per id, so the floor cannot hide a trend. This lane names clashes; it never moves them.
@@ -14,7 +17,7 @@ import { createTank } from './tankFactory.ts';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 
 /** Every id whose profile puts P.eraCluster cassettes (the 279 census: 13 of 313). */
-const IDS = ['challenger2e', 'ua_challenger2', 'challenger3', 'leo2a4_v', 'leo2a4m', 'leo2a4_otco', 'leo2_improved',
+const IDS = process.argv[2] ? process.argv[2].split(',') : ['challenger2e', 'ua_challenger2', 'challenger3', 'leo2a4_v', 'leo2a4m', 'leo2a4_otco', 'leo2_improved',
   'ztz99_longwei', 'amx30b2', 'leo2a6_ua', 'm3a3_bradley', 'm551_sheridan', 'm551a1_tts'];
 const FLOAT_TOL_M = 0.08, CLASH_M = 0.02;
 const SURFACE_ROLES = new Set(['armor', 'externalArmor', 'nonArmor', 'equipment']);
@@ -40,11 +43,18 @@ const INTRUSIONS = [
 
 const under = (object, group) => { for (let o = object; o; o = o.parent) if (o === group) return true; return false; };
 const used = new Set();
-let seated = 0, stripped = 0;
+let seated = 0, stripped = 0, kept278 = 0, restored278 = 0;
+/** Every vertex attribute's bytes over a cassette's spans. */
+const spanBytes = (mesh, row) => Object.entries(mesh.geometry.attributes).map(([name, a]) => {
+  const bytes = new Uint8Array(a.array.buffer, a.array.byteOffset, a.array.byteLength), size = a.itemSize * a.array.BYTES_PER_ELEMENT;
+  return [name, ...[row.body, row.lid].filter(Boolean).map(([start, count]) => createHash('sha256').update(bytes.subarray(start * size, (start + count) * size)).digest('hex'))].join(':');
+}).join();
+const meshesOf = (root) => { const out = []; root.traverse((o) => { if (o.isMesh) out.push(o); }); return out; };
 const shallow = {};
 for (const id of IDS) {
   await betweenBuilds();
   const t = createTank(id, null, { quality: 'high', proceduralOnly: true, geometryReceipt: true, batchStatic: false, camoSeed: 4242 });
+  const t278 = createTank(id, null, { quality: 'high', proceduralOnly: true, geometryReceipt: true, batchStatic: false, camoSeed: 4242, eraCassetteSeat: false });
   try {
     const seat = t.root.userData.eraSeat;
     assert.ok(seat, `${id}: the seat census`);
@@ -111,6 +121,19 @@ for (const id of IDS) {
       assert.equal(digest(), seatedCorners, `${id}/${cluster}: a reset restores the seated corners exactly`);
       stripped++;
     }
+    // the closed outcome set: every cassette not seated draws the 278 path's bytes
+    {
+      assert.equal(t278.root.userData.eraSeat, undefined, `${id}: the 278 build seats nothing`);
+      const lane = meshesOf(t.root), old = meshesOf(t278.root);
+      assert.equal(lane.length, old.length, `${id}: the 278 build draws the same meshes`);
+      for (const r of seat.rows.filter((row) => row.action !== 'seated')) {
+        const k = lane.findIndex((m) => m.uuid === r.mesh);
+        assert.ok(k >= 0 && old[k].name === lane[k].name, `${id}/${r.cluster}#${r.serial}: its mesh in the 278 build`);
+        assert.equal(spanBytes(lane[k], r), spanBytes(old[k], r), `${id}/${r.cluster}#${r.serial} (${r.before} -> ${r.action}): not seated, yet drawn otherwise than the 278 path draws it`);
+        kept278++;
+      }
+      restored278 += seat.restored278.length;
+    }
     // intrusions: every one 20 mm or deeper is named; the shallower ones are counted
     for (const i of seat.intrusions) {
       if (i.depthM < CLASH_M) { shallow[id] = (shallow[id] || 0) + 1; continue; }
@@ -120,8 +143,9 @@ for (const id of IDS) {
     }
   } finally {
     t.dispose();
+    t278.dispose();
   }
 }
-for (const row of INTRUSIONS) assert.ok(used.has(row), `INTRUSIONS row ${row.ids.join(',')} ${row.key} ${row.mesh} matches nothing: retire it`);
+for (const row of INTRUSIONS.filter((r) => r.ids.some((id) => IDS.includes(id)))) assert.ok(used.has(row), `INTRUSIONS row ${row.ids.join(',')} ${row.key} ${row.mesh} matches nothing: retire it`);
 const clashes = INTRUSIONS.filter((r) => r.class === 'clash').length;
-console.log(`eraCassetteSeatFleet: ${IDS.length} ids, ${seated} seated cassettes read back 2-6 mm into their drawn surface and within FLOAT_TOL, ${stripped} seated clusters strip and reset exactly; ${INTRUSIONS.length - clashes} mounting and ${clashes} clash intrusion classes named; under ${CLASH_M * 1000} mm: ${JSON.stringify(shallow)}`);
+console.log(`eraCassetteSeatFleet: ${IDS.length} ids, ${seated} seated cassettes read back 2-6 mm into their drawn surface and within FLOAT_TOL, ${stripped} seated clusters strip and reset exactly; ${kept278} not seated drawn as the 278 path draws them (${restored278} given their 278 clamp back); ${INTRUSIONS.length - clashes} mounting and ${clashes} clash intrusion classes named; under ${CLASH_M * 1000} mm: ${JSON.stringify(shallow)}`);

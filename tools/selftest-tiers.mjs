@@ -204,6 +204,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/combatVisibility.selftest.mjs',
     'src/vehicles/crewSeats.selftest.mjs',
     'src/vehicles/decorDrawBudget.selftest.mjs',
+    'src/vehicles/eraBindingFrame.selftest.mjs',
     'src/vehicles/europePhotoIfvs.selftest.mjs',
     'src/vehicles/externalWeapons.selftest.mjs',
     'src/vehicles/factoryCamo.selftest.mjs',
