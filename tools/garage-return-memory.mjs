@@ -109,7 +109,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // own name holds it are hidden (props-bucket-: the merged structures): a rebuild that drops part of the world, which the
     // pair must fail
     drawnControl: arg('drawn-control', null),
-    // (--drawn-pair=<base label>,<fix label>, no browser) the two drawn runs in --out compared battle by battle
+    // (--drawn-pair=<base a>,<base b>,<fix>,<control>, no browser) the four drawn runs in --out decide D v2 (drawnVerdict)
     drawnPair: arg('drawn-pair', null),
     // (--garage-pick=<battle>:<map>,...) at the Garage after that battle, before its GC, the Garage's own map pick
     // (__DEBUG.garage.setSelectedMap: onMapSelect, the desktop release of a dormant battlefield off the pick)
@@ -119,7 +119,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
     sequence: arg('sequence', '').split(',').filter(Boolean).map((entry) => { const [map, mode, spec] = entry.split(':'); return { map, mode, spec }; }),
     out: resolve(arg('out', join(os.homedir(), 'cot-lanes', 'garage-return-memory', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')))),
   };
-  if (o.drawnPair) return o; // reads two finished runs, no page
+  if (o.drawnPair) return o; // reads four finished runs, no page
   if (!o.url === !o.dist) throw new Error(`${TOOL}: one of --url or --dist`);
   if (!['pinned', 'random', 'rotate'].includes(o.roster)) throw new Error(`${TOOL}: --roster=pinned|random|rotate`);
   if (!['player', 'watched'].includes(o.path)) throw new Error(`${TOOL}: --path=player|watched`);
@@ -702,52 +702,59 @@ export function plantTankMarkers(battle) {
   return counts;
 }
 
-/** (--drawn-pair) Two builds' drawn runs at the same battle: BASE's two captures against FIX's two, on the pixels each
- *  pair reproduces (frame-capture-compare's set), with the interior changes (away from any unstable pixel). */
-export function drawnCompare(baseDrawn, fixDrawn, read) {
-  const world = (d) => (d.sameWorldAsBattle1 == null ? 'first' : d.sameWorldAsBattle1 ? 'kept' : 'rebuilt');
-  return fixDrawn.flatMap((f) => {
-    const b = baseDrawn.find((x) => x.battle === f.battle);
-    if (!b || b.map !== f.map) return [];
-    const [a1, a2] = b.files.map(read);
-    const [b1, b2] = f.files.map(read);
-    const set = compareCaptureSet(a1.data, a2.data, b1.data, b2.data, 1);
-    const interior = interiorChanges(set.classes, a1.width, a1.height, a1.data, b1.data);
-    const { classes, ...counts } = set;
-    return [{ battle: f.battle, map: f.map, base: world(b), fix: world(f), controlHidden: f.controlHidden ?? 0,
-      stats: { ...counts, interior: interior.count, interiorMax: interior.max } }];
-  });
+/** (--drawn-pair, D v2) Two runs' captures at one battle: the interior changes (away from any unstable pixel) in the world,
+ *  the frame's lower three quarters, and the step of the sky's mean luminance, its top quarter (the sky varies run to run). */
+export function drawnRegions(x, y, read) {
+  const [a1, a2] = x.files.map(read);
+  const [b1, b2] = y.files.map(read);
+  const W = a1.width, H = a1.height, cut = (H / 4) | 0;
+  const { classes } = compareCaptureSet(a1.data, a2.data, b1.data, b2.data, 1);
+  const world = classes.slice();
+  world.fill(0, 0, cut * W);
+  const w = interiorChanges(world, W, H, a1.data, b1.data);
+  const sky = (d) => { let sum = 0; for (let p = 0; p < cut * W; p++) sum += d[p]; return sum / (cut * W); };
+  const skyDelta = Math.abs((sky(b1.data) + sky(b2.data)) / 2 - (sky(a1.data) + sky(a2.data)) / 2);
+  return { wCount: w.count, wMax: w.max, skyDelta: Math.round(skyDelta * 100) / 100 };
 }
 
 /**
- * (roster-growth-279, the D bar, PASS-RULE D) A release that rebuilds a world draws what the kept world drew. Battle 1 is
- * the noise: both builds on a first world, nothing released yet. Each later battle on battle 1's map must have FIX's world
- * REBUILT and BASE's KEPT (else the pair does not test the release), and FIX against BASE there must be within that
- * noise: interior changes and their largest step no more than battle 1's.
+ * (roster-growth-279, PASS-RULE D v2, registered with Main 2026-11-28) A release that rebuilds a world draws what the kept
+ * world drew. Four drawn runs at `battle` (on battle 1's map): two BASE runs that kept the world, FIX that rebuilt it, and
+ * the control (FIX with part of the world hidden). The noise is BASE against BASE; for each BASE run, FIX against it must
+ * have world interior changes <= noise + 200, a largest world step <= max(noise, 20) and a sky step <= 2 levels. The
+ * control must fail the world count against each BASE run, else the receipt is invalid.
  */
-export function drawnVerdict(rows) {
-  const noise = rows.find((r) => r.battle === 1);
-  const later = rows.filter((r) => r.battle > 1 && noise && r.map === noise.map);
-  if (!noise || !later.length) return { pass: false, why: 'needs battle 1 and a later battle on its map in both runs' };
-  const per = later.map((r) => {
-    const why = r.fix !== 'rebuilt' ? 'FIX kept the world: nothing was released'
-      : r.base !== 'kept' ? 'BASE rebuilt too: the pair does not separate them'
-      : r.stats.interior > noise.stats.interior ? 'interior changes above the battle-1 noise'
-      : r.stats.interiorMax > noise.stats.interiorMax ? 'a larger step than the battle-1 noise' : null;
-    return { battle: r.battle, pass: why == null, why, interior: r.stats.interior, interiorMax: r.stats.interiorMax };
+export function drawnVerdict({ baseA, baseB, fix, control }, read, battle = 2) {
+  const at = (run) => run?.find((d) => d.battle === battle);
+  const [A, B, F, C] = [baseA, baseB, fix, control].map(at);
+  const pre = !A || !B || !F || !C ? `needs battle ${battle} in all four runs`
+    : new Set([A, B, F, C].map((d) => d.map)).size !== 1 ? 'the four runs drew different maps'
+    : A.sameWorldAsBattle1 !== true || B.sameWorldAsBattle1 !== true ? 'a BASE run rebuilt: the pair does not separate them'
+    : F.sameWorldAsBattle1 !== false ? 'FIX kept the world: nothing was released'
+    : !C.controlHidden?.n ? 'the control hid nothing' : null;
+  if (pre) return { pass: false, why: pre };
+  const noise = drawnRegions(A, B, read);
+  const bar = { count: noise.wCount + 200, step: Math.max(noise.wMax, 20), sky: 2 };
+  const judge = (run) => [A, B].map((X) => {
+    const r = drawnRegions(X, run, read);
+    return { ...r, fails: [r.wCount > bar.count && 'W count', r.wMax > bar.step && 'W step', r.skyDelta > bar.sky && 'sky'].filter(Boolean) };
   });
-  return { pass: per.every((p) => p.pass), noise: { interior: noise.stats.interior, interiorMax: noise.stats.interiorMax }, per };
+  const controlRows = judge(C);
+  const fixRows = judge(F);
+  const controlFails = controlRows.every((r) => r.fails.includes('W count'));
+  const fixWithin = fixRows.every((r) => !r.fails.length);
+  return { pass: controlFails && fixWithin, why: !controlFails ? 'the control did not fail the world count: receipt invalid'
+    : !fixWithin ? 'FIX outside the BASE-against-BASE noise' : null, battle, noise, bar, fix: fixRows, control: controlRows };
 }
 
-/** (--drawn-pair) Reads <out>/<base>.json and <out>/<fix>.json and decides D. */
+/** (--drawn-pair=<base a>,<base b>,<fix>,<control>) Reads the four drawn runs' <out>/<label>.json and decides D v2. */
 export function drawnPair(o) {
-  const [baseLabel, fixLabel] = o.drawnPair.split(',');
-  const load = (l) => JSON.parse(readFileSync(join(o.out, `${l}.json`), 'utf8')).drawn ?? [];
-  const rows = drawnCompare(load(baseLabel), load(fixLabel), (f) => decodeLum(readFileSync(f)));
-  for (const r of rows) log(`drawn b${r.battle} ${r.map} BASE ${r.base} vs FIX ${r.fix}${r.controlHidden ? ` (control: ${r.controlHidden.n} hidden)` : ''}: ${JSON.stringify(r.stats)}`);
-  const verdict = drawnVerdict(rows);
-  log(`drawn verdict ${JSON.stringify(verdict)}`);
-  return { rows, verdict };
+  const labels = o.drawnPair.split(',');
+  if (labels.length !== 4) throw new Error(`${TOOL}: --drawn-pair=<base a>,<base b>,<fix>,<control>`);
+  const [baseA, baseB, fix, control] = labels.map((l) => JSON.parse(readFileSync(join(o.out, `${l}.json`), 'utf8')).drawn ?? []);
+  const verdict = drawnVerdict({ baseA, baseB, fix, control }, (f) => decodeLum(readFileSync(f)));
+  log(`drawn verdict ${labels.join(' ')}: ${JSON.stringify(verdict)}`);
+  return { verdict };
 }
 
 export function judgement(o, samples, ruinRule = null) {

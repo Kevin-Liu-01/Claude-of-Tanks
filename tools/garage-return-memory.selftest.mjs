@@ -5,7 +5,7 @@
 // control. The registry ledger (v3): a page-lifetime pool's tagged materials are counted apart, an untagged undrawn
 // entry of a released world is stale.
 import assert from 'node:assert/strict';
-import { drawnCompare, drawnVerdict, judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, slopeRule } from './garage-return-memory.mjs';
+import { drawnVerdict, judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, slopeRule } from './garage-return-memory.mjs';
 
 const garage = (series) => series.map((r, i) => ({ point: 'garage-after-gc', battle: i + 1, ...r }));
 const flat = garage([2200, 2260, 2240, 2290, 2270, 2300].map((mb) => ({ rendererMb: mb, gpuMb: 2600, jsHeapUsedMb: 240 })));
@@ -85,29 +85,42 @@ assert.equal(registryV3([v3Sample(v3)]).pass, false, 'v3: an untagged stale entr
 assert.equal(registryV3([v3Sample({ staleTotal: 0, stale: {}, pooledTotal: 3, pooled: { 'fx-crater-marks': 3 } })]).pass, true, 'v3: pool-tagged entries alone pass');
 assert.equal(registryV3([]).pass, null, 'v3: no readings, no verdict');
 
-// ---- (roster-growth-279) the D receipt: FIX against BASE at the same battle, battle 1 the noise ----
+// ---- (roster-growth-279) the D receipt, v2: FIX and its control against two BASE runs at battle 2, BASE vs BASE the noise ----
 {
-  const W = 8, H = 8;
-  const img = (fill, patch = []) => { const d = new Uint8Array(W * H).fill(fill); for (const [p, v] of patch) d[p] = v; return { width: W, height: H, data: d }; };
-  const noisy = [[9, 104]]; // battle 1: one stable pixel the builds draw a step apart (the run-to-run noise)
-  const files = { b1: img(100), f1: img(100, noisy), b2: img(140), f2: img(140), moved: img(140, [[27, 200], [28, 200], [36, 200]]), desert: img(60) };
-  const run = (b2) => [
-    { battle: 1, map: 'verdant', sameWorldAsBattle1: null, files: ['b1', 'b1'] },
-    { battle: 2, map: 'verdant', sameWorldAsBattle1: b2.same, files: [b2.file, b2.file], controlHidden: b2.hidden ? { n: b2.hidden, names: [] } : 0 },
-    { battle: 3, map: 'desert', sameWorldAsBattle1: false, files: ['desert', 'desert'] },
+  const W = 32, H = 32; // sky rows 0-7, world rows 8-31
+  const img = (sky, world, patch = []) => {
+    const d = new Uint8Array(W * H);
+    for (let p = 0; p < W * H; p++) d[p] = p < 8 * W ? sky : world;
+    for (const [p, v] of patch) d[p] = v;
+    return { width: W, height: H, data: d };
+  };
+  const block = (r0, r1, v) => { const out = []; for (let r = r0; r < r1; r++) for (let c = 2; c < W - 2; c++) out.push([r * W + c, v]); return out; };
+  const files = {
+    base: img(200, 100), fix: img(200, 100, [[20 * W + 16, 103]]), // FIX: one world pixel a step of 3 off
+    moved: img(200, 100, block(12, 24, 160)), // the control: 12 rows x 28 = 336 world pixels drawn differently
+    sky: img(196, 100), // the sky's mean 4 levels off
+  };
+  const run = (file, same, hidden = 0) => [
+    { battle: 1, map: 'verdant', sameWorldAsBattle1: null, files: ['base', 'base'] },
+    { battle: 2, map: 'verdant', sameWorldAsBattle1: same, files: [file, file], controlHidden: hidden ? { n: hidden, names: [] } : 0 },
   ];
-  const base = run({ same: true, file: 'b2' });
-  const fixed = (b2) => drawnCompare(base, run({ same: false, file: 'f2', ...b2 }).map((d) => (d.battle === 1 ? { ...d, files: ['f1', 'f1'] } : d)), (f) => files[f]);
-  const rows = fixed({});
-  assert.deepEqual(rows.map((r) => [r.battle, r.base, r.fix, r.stats.interior]), [[1, 'first', 'first', 1], [2, 'kept', 'rebuilt', 0], [3, 'rebuilt', 'rebuilt', 0]],
-    'battle by battle, the same battle of each build; battle 2 brighter in both draws no change between them');
-  assert.equal(drawnVerdict(rows).pass, true, 'a rebuilt world within the battle-1 noise passes');
-  assert.equal(drawnVerdict(fixed({ file: 'moved', hidden: 3 })).pass, false, 'control: a rebuild that draws part of the world differently fails');
-  assert.equal(drawnVerdict(fixed({ same: true })).pass, false, 'a FIX that released nothing does not test the release');
-  assert.equal(drawnVerdict(drawnCompare(run({ same: false, file: 'b2' }), run({ same: false, file: 'f2' }), (f) => files[f])).pass, false,
-    'a BASE that rebuilt too does not separate them');
-  assert.equal(drawnVerdict(rows.filter((r) => r.battle !== 1)).pass, false, 'no battle 1, no noise, no verdict');
+  const read = (f) => files[f];
+  const four = (over = {}) => ({ baseA: run('base', true), baseB: run('base', true), fix: run('fix', false), control: run('moved', false, 3), ...over });
+  const v = drawnVerdict(four(), read);
+  assert.deepEqual(v.noise, { wCount: 0, wMax: 0, skyDelta: 0 }, 'two BASE runs drawing alike: no noise');
+  assert.deepEqual(v.bar, { count: 200, step: 20, sky: 2 }, 'the bar: noise + 200 changes, a step of max(noise, 20), 2 sky levels');
+  assert.deepEqual(v.fix.map((r) => [r.wCount, r.wMax, r.fails.length]), [[1, 3, 0], [1, 3, 0]], 'FIX against each BASE: one small step');
+  assert.equal(v.control.every((r) => r.wCount > 200 && r.fails.includes('W count')), true, 'the control fails the world count');
+  assert.equal(v.pass, true, 'FIX within the noise, its control failing: PASS');
+  assert.equal(drawnVerdict(four({ fix: run('sky', false) }), read).fix[0].fails.includes('sky'), true, 'a sky 4 levels off fails the sky bar');
+  assert.equal(drawnVerdict(four({ fix: run('moved', false) }), read).pass, false, 'a FIX drawing like the control fails');
+  assert.equal(drawnVerdict(four({ fix: run('fix', true) }), read).why, 'FIX kept the world: nothing was released');
+  assert.match(drawnVerdict(four({ baseB: run('base', false) }), read).why, /BASE run rebuilt/);
+  assert.equal(drawnVerdict(four({ control: run('moved', false, 0) }), read).why, 'the control hid nothing');
+  assert.equal(drawnVerdict(four({ control: run('base', false, 3) }), read).why, 'the control did not fail the world count: receipt invalid',
+    'a control that draws like BASE voids the receipt');
+  assert.match(drawnVerdict(four({ fix: [] }), read).why, /needs battle 2/);
   assert.equal(judgement({ drawnView: 'centre-far', snapshots: [] }, []).judged, false, 'a drawn run\'s memory is not judged');
 }
 
-console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry; the drawn receipt needs a FIX rebuild within the battle-1 noise of FIX against BASE');
+console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry; D v2 needs a FIX rebuild within the BASE-against-BASE noise and a control that fails');
