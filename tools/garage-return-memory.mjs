@@ -35,6 +35,7 @@
 // (--ride, watched path: the Reddit capture's take, fast-forwarded to contact and riding the nearest tank in a fight)
 // Exit 0 when the rule holds (or the run is diagnostic), 1 when it does not, 2 on a run that did not finish (a guard
 // trip is 86, the guard's). The pure rules are pinned by tools/garage-return-memory.selftest.mjs.
+import { snapshotRetainerPaths } from './heap-retainers.mjs';
 import { execFile, execFileSync } from 'node:child_process';
 import { appendFileSync, createWriteStream, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -82,6 +83,13 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // mesh); at each Garage-after-GC the alive ones of earlier battles, and every property path from window that reaches
     // one (values only, getters never called; arrays, Maps and Sets walked; closures are not visible to it)
     partCensus: argv.includes('--part-census'),
+    // (--garage-release-lists, roster-growth-279, diagnostic) at each Garage, before its GC: renderer.renderLists.dispose()
+    // (does a scene's last-frame render list hold the last battle's tank visuals?)
+    garageReleaseLists: argv.includes('--garage-release-lists'),
+    // (--tank-retainers, roster-growth-279, diagnostic: takes a heap snapshot, so never judged) before each leave, marker
+    // objects on every battle tank's root, its meshes' geometry and its paint textures; at the Garage after GC, which are
+    // still alive and (from a snapshot parsed as it streams) their shortest strong retainer paths
+    tankRetainers: argv.includes('--tank-retainers'),
     // (--sequence=map:mode[:spec],...) a battle per entry in order (the Reddit capture's set a: verdant:standard:leo2a6,
     // desert:air_support:m1a1_abrams_sa, frontier:drone:t90m); --battles is its length
     sequence: arg('sequence', '').split(',').filter(Boolean).map((entry) => { const [map, mode, spec] = entry.split(':'); return { map, mode, spec }; }),
@@ -610,10 +618,35 @@ export function repeatRule(samples, n, { band = 0.10, heapMb = 8, heapPct = 0.03
  * +1.7 GB retention steps), so its readings answer "what holds this", never "does it retain". Otherwise the run's rule:
  * the ruin-fire rule (one battle with a drive), the repeat-roster rule (--repeat-after) or the band.
  */
+/** (--tank-retainers) In the page before a leave: a marker instance (class BR279Tank<Kind><battle>) on each battle tank's root,
+ *  up to 4 of its meshes' geometries and each distinct texture its materials draw, each also held by a WeakRef. Battle
+ *  geometry sharing reads userData only at build, so a marker planted at the end of the battle changes nothing drawn. */
+export function plantTankMarkers(battle) {
+  const make = (kind) => { const C = ({ [`BR279Tank${kind}${battle}`]: class {} })[`BR279Tank${kind}${battle}`]; return C; };
+  const Root = make('Root'), Geometry = make('Geometry'), Paint = make('Paint');
+  const refs = (window.__BR279_TANK_REFS ??= []);
+  const counts = { Root: 0, Geometry: 0, Paint: 0 };
+  const player = window.__DEBUG.game.player;
+  for (const tank of window.__DEBUG.game.tanks) {
+    const root = tank.visual?.root;
+    if (!root || tank === player) continue;
+    const mark = (target, kind, C) => { target.userData.__br279 = new C(); refs.push({ battle, kind, spec: tank.specId, ref: new WeakRef(target) }); counts[kind]++; };
+    mark(root, 'Root', Root);
+    let geometries = 0; const textures = new Set();
+    root.traverse((o) => {
+      if (o.geometry && geometries < 4 && !o.geometry.userData.__br279) { mark(o.geometry, 'Geometry', Geometry); geometries++; }
+      for (const m of [o.material].flat()) if (m) for (const k of ['map', 'roughnessMap', 'normalMap']) if (m[k]?.isTexture) textures.add(m[k]);
+    });
+    for (const t of textures) if (!t.userData.__br279) mark(t, 'Paint', Paint);
+  }
+  return counts;
+}
+
 export function judgement(o, samples, ruinRule = null) {
   if (o.snapshots?.length) {
     return { diagnostic: true, judged: false, note: `diagnostic, not judged (--snapshots=${o.snapshots.join(',')}: a heap snapshot inflates the renderer it measures)` };
   }
+  if (o.tankRetainers) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--tank-retainers takes heap snapshots)' };
   if (o.battles === 1 && ruinRule) return { pass: ruinRule.pass, ruin: true };
   return o.repeatAfter ? repeatRule(samples, o.repeatAfter, { band: o.band }) : bandVerdict(samples, o.band, o.battles);
 }
@@ -1007,12 +1040,27 @@ export async function runGarageReturnMemory(o) {
           if (ride) await page.evaluate((id) => window.__DEBUG.watch?.rideId?.(id), ride.id);
         }
         await sleep(o.seconds * 1000);
+        if (o.tankRetainers) log(`  tank markers ${battle}: ${JSON.stringify(await page.evaluate(plantTankMarkers, battle))}`);
         await page.evaluate(() => window.__DEBUG.leaveBattleToGarage());
       }
       await page.waitForFunction(readinessExpression('garage'), { timeout: 300_000, polling: 500 });
       await sleep(3000);
+      if (o.garageReleaseLists) await page.evaluate(() => window.__DEBUG.renderer?.renderLists?.dispose?.());
       await collect();
       await sample('garage-after-gc', battle);
+      if (o.tankRetainers) {
+        const alive = await page.evaluate(() => (window.__BR279_TANK_REFS ?? []).map((r) => ({ battle: r.battle, kind: r.kind, spec: r.spec, alive: !!r.ref.deref() })).filter((r) => r.alive));
+        const byKind = {};
+        for (const r of alive) { const k = `b${r.battle}:${r.kind}`; byKind[k] = (byKind[k] ?? 0) + 1; }
+        log(`  tank markers alive ${battle}: ${JSON.stringify(byKind)}`);
+        const names = [...new Set(alive.map((r) => `BR279Tank${r.kind}${r.battle}`))];
+        if (names.length) {
+          const paths = await snapshotRetainerPaths(cdp, names, 3);
+          for (const [name, perMarker] of Object.entries(paths)) {
+            for (const list of perMarker) for (const steps of list) log(`  retainer ${battle} ${name}: ${steps.join(' > ').slice(0, 900)}`);
+          }
+        }
+      }
       if (o.snapshots.includes(battle)) report.snapshots = [...(report.snapshots ?? []), await snapshot(battle)];
     }
     report.registryV3 = registryV3(report.samples);
