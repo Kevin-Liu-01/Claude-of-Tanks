@@ -86,6 +86,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build, anatomy]',
   })])),
+  // leo2-wedge-fit-280 7f4572b3b3 (Main ruling 2026-11-28; Kevin approved the armour): the Leopard 2 frontal wedges start
+  // on their drawn cheeks, and the 2A5 and 2A5 DK wedges carry armour. Merged at 95821113c5; kinds measured by integ-279
+  // fleetScope276 on b5da57a594
+  ...Object.fromEntries(['leo2a5', 'leo2a5dk', 'leo2a5m', 'leo2a6m', 'leo2a7v', 'leo2a7dk'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'leo2-wedge-fit-280 7f4572b3b3 (Main ruling 2026-11-28; Kevin approved the armour): Leopard 2 frontal wedges start on their drawn cheeks; the 2A5/2A5 DK wedges carry armour [armor, build, anatomy]',
+  })])),
   // era-seat-279 608fa61b2b (Main ruling 2026-11-28, era-seat ledger approved): floating ERA cassettes seat on the drawn
   // surface behind them, so the armour that is their collision follows. challenger3 also moves by slab-mirror's settle
   // (build, anatomy). Kinds measured by integ-279 fleetScope276 on the merge (dd6a50719d + 608fa61b2b)
