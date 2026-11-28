@@ -51,27 +51,96 @@ const byId = { ...snapshot, nodes: Float64Array.from(snapshot.nodes) };
 byId.nodes[3 * F + 2] = 77; byId.nodes[3 * F + 1] = 8; // the marker's id 77, its name misread as "Holder"
 assert.deepEqual(retainerPaths(byId, 'LeakMarker_1', 3), [], 'by name the misnamed marker is not found');
 assert.equal(retainerPaths(byId, 'LeakMarker_1', 3, 77)[0][0].length, 4, 'by id it is, its strong path whole');
-// a WeakMap's table edge ("part of key (K) -> value (V)") holds its value only while the key lives: the retainer reported is
-// the strong path that keeps the key, never the table, even when the table's path is shorter
-{
-  const es = ['', '(GC roots)', 'tableRoot', 'table', '1 / part of key (Key @3) -> value (Value @4) pair in WeakMap', 'Value', 'marker',
-    'LeakMarker_2', 'Window', 'keeper', 'Key', 'value', 'Keeper'];
-  // nodes: 0 root, 1 WeakMap table, 2 Value, 3 LeakMarker_2, 4 Window, 5 Keeper, 6 Key
-  const en = [node(2, 1, 2), node(1, 3, 1), node(1, 5, 1), node(1, 7, 0), node(1, 8, 1), node(1, 12, 1), node(1, 10, 1)].flat();
+// (roster-growth-279) a WeakMap entry, in V8's shape: the table's internal edge "part of key (K @k) -> value (V @v)" to the
+// value, and no edge from the key. The value lives while the key does: under a live key the table's path is a retainer;
+// under a dead key nothing holds it. The old backward walk skipped every entry and found no path under a live key.
+const weakMapCase = (keyAlive) => {
+  const es = ['', '(GC roots)', 'cache', 'table', '1 / part of key (Key @106) -> value (Value @102) pair in WeakMap (table @101)',
+    'Value', 'marker', 'LeakMarker_2', 'Window', 'keeper', 'Key', 'Keeper'];
+  const idNode = (type, name, id, edgeCount) => [type, name, id, 8, edgeCount];
+  // nodes: 0 root, 1 table, 2 Value, 3 LeakMarker_2, 4 Window, 5 Keeper, 6 Key
+  const en = [idNode(2, 1, 100, 2), idNode(1, 3, 101, 1), idNode(1, 5, 102, 1), idNode(1, 7, 103, 0), idNode(1, 8, 104, keyAlive ? 1 : 0),
+    idNode(1, 11, 105, 1), idNode(1, 10, 106, 0)].flat();
   const ee = [
-    edge(2, 2, 1),  // root .tableRoot -> table
+    edge(2, 2, 1),  // root .cache -> table
     edge(2, 8, 4),  // root .Window -> Window
-    edge(3, 4, 2),  // table internal "part of key -> value" -> Value
+    edge(3, 4, 2),  // table internal "part of key (Key @106) -> value" -> Value
     edge(2, 6, 3),  // Value .marker -> LeakMarker_2
-    edge(2, 9, 5),  // Window .keeper -> Keeper
+    ...(keyAlive ? [edge(2, 9, 5)] : []), // Window .keeper -> Keeper (keeps the key alive)
     edge(2, 10, 6), // Keeper .Key -> Key
-    edge(2, 11, 2), // Key .value -> Value
   ].flat();
-  const ej = JSON.stringify({ snapshot: { meta, node_count: 7, edge_count: 7 }, nodes: en, edges: ee, strings: es });
+  const ej = JSON.stringify({ snapshot: { meta, node_count: 7, edge_count: ee.length / 3 }, nodes: en, edges: ee, strings: es });
   const ep = createSnapshotParser();
   ep.feed(ej);
-  const [eph] = retainerPaths(ep.finish(), 'LeakMarker_2', 3);
-  assert.deepEqual(eph[0], ['(GC roots) .Window', 'Window .keeper', 'Keeper .Key', 'Key .value', 'Value .marker', 'LeakMarker_2'],
-    'the path that keeps the WeakMap key alive, not the table');
+  return ep.finish();
+};
+{
+  const [live] = retainerPaths(weakMapCase(true), 'LeakMarker_2', 3);
+  assert.deepEqual(live, [['(GC roots) .cache', 'table .1 / part of key (Key @106) -> value (Value @102) pair in Wea', 'Value .marker',
+    'LeakMarker_2']], 'live key: the entry holds the value, its path found');
+  assert.deepEqual(live[0].nodeIds, [100, 101, 102, 103], 'the path\'s heap ids');
+  assert.deepEqual(retainerPaths(weakMapCase(false), 'LeakMarker_2', 3), [[]], 'dead key: nothing holds the value, no path');
+  // the reverted control: the old backward walk finds no path under the live key
+  assert.deepEqual(backwardRetainerPaths(weakMapCase(true), 'LeakMarker_2', 3), [[]], 'control: the old walk misses the live-key entry');
 }
-console.log('heap-retainers.selftest: streamed parse across chunk splits, strong retainer path, weak edges skipped, a lost stretch in the string table realigned, a marker found by heap id, a WeakMap table never the retainer');
+console.log('heap-retainers.selftest: streamed parse across chunk splits, strong retainer path, weak edges skipped, a lost stretch in the string table realigned, a marker found by heap id, a WeakMap entry followed only under a live key (the old walk, the control, missed it)');
+
+// the old backward walk (before roster-growth-279), kept here only as the WeakMap case's reverted control
+function backwardRetainerPaths({ meta, nodes, edges, strings }, markerName, max = 3, markerId = null) {
+  const NF = meta.node_fields.length, EF = meta.edge_fields.length;
+  const nType = meta.node_fields.indexOf('type'), nName = meta.node_fields.indexOf('name');
+  const nEdges = meta.node_fields.indexOf('edge_count');
+  const eType = meta.edge_fields.indexOf('type'), eName = meta.edge_fields.indexOf('name_or_index');
+  const eTo = meta.edge_fields.indexOf('to_node');
+  const nodeTypes = meta.node_types[nType], edgeTypes = meta.edge_types[eType];
+  const N = nodes.length / NF, E = edges.length / EF;
+  const typeOf = (i) => nodeTypes[nodes[i * NF + nType]], nameOf = (i) => strings[nodes[i * NF + nName]];
+  const edgeFrom = new Int32Array(E);
+  for (let i = 0, e = 0; i < N; i++) for (let k = nodes[i * NF + nEdges]; k > 0; k--) edgeFrom[e++] = i;
+  const inStart = new Int32Array(N + 1);
+  for (let e = 0; e < E; e++) inStart[edges[e * EF + eTo] / NF + 1]++;
+  for (let i = 0; i < N; i++) inStart[i + 1] += inStart[i];
+  const inEdges = new Int32Array(E), cursor = inStart.slice(0, N);
+  for (let e = 0; e < E; e++) { const to = edges[e * EF + eTo] / NF; inEdges[cursor[to]++] = e; }
+  const markers = [];
+  const nId = meta.node_fields.indexOf('id');
+  for (let i = 0; i < N; i++) {
+    if (markerId != null ? nodes[i * NF + nId] === Number(markerId) : typeOf(i) === 'object' && nameOf(i) === markerName) markers.push(i);
+  }
+  return markers.map((marker) => {
+    const via = new Int32Array(N).fill(-1), seen = new Uint8Array(N), queue = new Int32Array(N);
+    let head = 0, tail = 0;
+    queue[tail++] = marker; seen[marker] = 1;
+    const roots = [];
+    while (head < tail && roots.length < max) {
+      const node = queue[head++];
+      if (typeOf(node) === 'synthetic') { roots.push(node); continue; }
+      for (let k = inStart[node]; k < inStart[node + 1]; k++) {
+        const e = inEdges[k], kind = edgeTypes[edges[e * EF + eType]];
+        if (kind === 'weak' || kind === 'shortcut') continue;
+        // a WeakMap's table holds a value only while its key lives (an ephemeron: "part of key (K) -> value (V)"): the path
+        // that keeps the key alive is the retainer, never the table itself
+        if (kind === 'internal' && String(strings[edges[e * EF + eName]] ?? '').includes('part of key (')) continue;
+        const from = edgeFrom[e];
+        if (seen[from]) continue;
+        seen[from] = 1; via[from] = e; queue[tail++] = from;
+      }
+    }
+    return roots.map((root) => {
+      const steps = [];
+      // (the nodes' heap ids beside the steps: a caller can name them through the page when the strings are suspect)
+      const nodeIds = [];
+      for (let node = root; node !== marker && via[node] >= 0;) {
+        nodeIds.push(nodes[node * NF + nId]);
+        const e = via[node], kind = edgeTypes[edges[e * EF + eType]];
+        const label = kind === 'element' || kind === 'hidden' ? `[${edges[e * EF + eName]}]` : strings[edges[e * EF + eName]];
+        steps.push(`${typeOf(node) === 'closure' ? 'fn ' : ''}${nameOf(node) || typeOf(node)} .${String(label).slice(0, 60)}`);
+        node = edges[e * EF + eTo] / NF;
+      }
+      steps.push(markerName);
+      nodeIds.push(nodes[marker * NF + nId]);
+      return Object.defineProperty(steps, 'nodeIds', { value: nodeIds, enumerable: false });
+    });
+  });
+}
+
