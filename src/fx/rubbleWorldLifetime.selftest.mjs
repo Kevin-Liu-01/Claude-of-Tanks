@@ -103,7 +103,10 @@ function twoWorlds(drop) {
   const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.5, 5000);
   const reg = ledger();
   let current = null;
+  let recordQueries = 0;
   const seamOf = (w) => ({
+    // the rubble bodies' environment reads the world's static records once per bound world
+    bodyRecordQuery() { recordQueries++; return (minX, minZ, maxX, maxZ, out) => out; },
     patchStructureMaterials(patch) {
       let n = 0;
       for (const [bucket, material] of w.surfaces) { patch(material, { role: 'surface', bucket, batched: false, mesh: null }); n++; }
@@ -138,10 +141,17 @@ function twoWorlds(drop) {
   assert.equal(fx.releaseWorld({}), false, 'a world the runtime is not bound to: nothing');
   assert.equal(rubbleMaterials().size, 1, 'and its materials stay');
   const bound = current;
+  const queriesBound = recordQueries;
+  assert.ok(queriesBound > 0, 'the bodies bound the world\'s records');
   assert.equal(fx.releaseWorld(bound), true, 'the bound world lets go');
   for (const m of second) assert.ok(!reg.registered.has(m) && reg.disposed.has(m), 'its rubble materials released and disposed');
   assert.equal(rubbleMaterials().size, 0, 'no body mesh draws them');
   assert.equal(fx.releaseWorld(bound), false, 'released once');
+  // the bodies' environment let it go too: bound again, the same world's records are read afresh
+  current = bound;
+  fx.warmStructures(new THREE.Vector3(0, 0, 0));
+  assert.equal(recordQueries, queriesBound + 1, 'the bodies\' environment no longer held the released world');
+  assert.equal(fx.releaseWorld(bound), true);
   const c = worldOf(['plaster']);
   current = seamOf(c);
   fx.warmStructures(new THREE.Vector3(0, 0, 0));

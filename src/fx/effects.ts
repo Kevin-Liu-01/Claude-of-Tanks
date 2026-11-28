@@ -700,9 +700,10 @@ export interface FxRuntime {
    *  compiles the world after this builds the masked programs the battle draws (the MP entry compiled the unpatched ones
    *  and its black watchdog linked twelve masked variants synchronously, 1.4 s). Idempotent per world. */
   prepareWorldMaterials(): void;
-  /** (roster-growth-279) A released world's binding goes: the world, its bucket materials and warm surfaces, and the
-   *  rubble's materials on its textures (the next attachWorld binds afresh). Bound to another world, nothing changes.
-   *  True when it let one go. */
+  /** (roster-growth-279) A released world's bindings go: its structure materials and warm surfaces, the rubble's
+   *  materials on its textures, the rubble bodies' environment over its records, its structure seam and looks, and its
+   *  ground overlay (each binds afresh on the next world). Another world's release changes nothing. True when it let
+   *  one go. */
   releaseWorld(world: unknown): boolean;
   setFrozen(frozen: boolean, atTimeS?: number | null): void;
   resetSeed(seed: number): void;
@@ -1560,13 +1561,23 @@ function* createFxSteps(
     // (roster-growth-279) the rubble's materials draw the world's textures: those of a world no longer bound go with it
     rubble?.retainBuckets(bucketMaterials.keys());
   }
+  /** Every cache here keyed to a world lets the released one go (each kept it until the next world replaced it): the
+   *  structure materials' binding, the rubble bodies' environment over its records, the structure seam and its looks,
+   *  and the ground overlay the landing lattice last read. */
   function releaseWorld(w: unknown): boolean {
-    if (!patchedWorld || w !== patchedWorld) return false;
-    patchedWorld = null;
-    bucketMaterials.clear();
-    warmSurfaces.length = 0;
-    rubble?.retainBuckets([]);
-    return true;
+    if (!w) return false;
+    let released = false;
+    if (patchedWorld === w) {
+      patchedWorld = null;
+      bucketMaterials.clear();
+      warmSurfaces.length = 0;
+      rubble?.retainBuckets([]);
+      released = true;
+    }
+    if (bodyWorld === w) { bodyWorld = null; bodyEnv = null; released = true; }
+    if (seamWorld === w) { seamWorld = null; looks.clear(); released = true; }
+    if (released) { groundOverlayRef = null; groundEpoch++; }
+    return released;
   }
   if (vol) group.add(vol.group);
   // (FX lane 10-14) a missile's smoke trail, a soft tube born at its nozzle (missileTrails.ts), and a wire-guided missile's
