@@ -75,9 +75,14 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // (--entry-trace) through each battle's entry, about every second: the renderer, GPU process and tree (footprint-raised),
     // the world cache's ids and the page's phase (Main 2026-11-27: does an entry hold three worlds until the new one activates?)
     entryTrace: argv.includes('--entry-trace'), pressure: argv.includes('--pressure'),
-    // (--mark-buffers=N, with --buffer-census and --snapshots=N; diagnostic) markers on battle N's largest surviving buffers
-    // and canvases at its Garage, before the snapshot (window.__BUFFER_MARK)
-    markBuffers: arg('mark-buffers', null) == null ? null : Number(arg('mark-buffers')),
+    // (--mark-buffers=N or G:B, with --buffer-census and --snapshots=G; diagnostic) markers on battle B's largest surviving
+    // buffers and canvases at the Garage after battle G (N: G = B = N), before the snapshot (window.__BUFFER_MARK)
+    markBuffers: (() => {
+      const v = arg('mark-buffers', null);
+      if (v == null) return null;
+      const [g, b] = String(v).split(':').map(Number);
+      return { garage: g, battle: Number.isFinite(b) ? b : g };
+    })(),
     allocSampling: arg('alloc-sampling', null) == null ? null : Number(arg('alloc-sampling')),
     // (--battle-draws, roster-growth-279, diagnostic) each frame's separate draw calls by program (a multi-draw call is one),
     // the most in any frame per program and per battle (window.__BR279_BATTLE; 0 the Garage); each start and Garage sample
@@ -1286,8 +1291,8 @@ export async function runGarageReturnMemory(o) {
           }
         }
       }
-      if (o.markBuffers === battle) {
-        const marked = await page.evaluate((n) => window.__BUFFER_MARK?.(n) ?? null, battle);
+      if (o.markBuffers?.garage === battle) {
+        const marked = await page.evaluate((n) => window.__BUFFER_MARK?.(n) ?? null, o.markBuffers.battle);
         for (const m of marked ?? []) log(`  marked ${m.marker}: ${m.mb} MB of its site's ${m.siteMb} MB ${m.tag} ${String(m.site).slice(0, 200)}`);
       }
       if (o.snapshots.includes(battle)) report.snapshots = [...(report.snapshots ?? []), await snapshot(battle)];
