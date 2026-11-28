@@ -55,6 +55,7 @@ import { bindMaterialEnvIntensity } from './materialEnvIntensity.ts';
 import { limitPointLightFalloff } from './renderer.ts';
 import { shapeLampPointLights } from './lampLightShape.ts';
 import { attachMuzzleNearField } from './muzzleNearField.ts';
+import { deferOncePerBattle } from '../game/battleScope.ts';
 
 /** What sky.ts publishes on scene.userData.atmosphere that the grounded light model reads (sky.ts AtmospherePublishedState). */
 interface AtmosphereLightInputs {
@@ -1499,6 +1500,13 @@ export function createLighting(
     scheduleSteadyCascades(step, transitionCascade);
   }
 
+  // (roster-growth-279) the near hulls and the static cache's casters are the battle's: they go when its scope ends (the
+  // Garage's dormant lighting runs no update to replace them, so they held the last battle's hulls and world casters)
+  const releaseCastersWithBattle = deferOncePerBattle(() => {
+    nearVehiclePolicy.release();
+    staticShadowCache?.releaseCasters();
+  });
+
   function updateLighting(force = false, dt = 1 / 60): void {
     lastFitChangedMask = 0;
     if (consumeDormantOrPrimedFrame(force)) { staticShadowCache?.disarm(); return; }
@@ -1521,6 +1529,7 @@ export function createLighting(
     // last: the static content the cascades' copies are checked against includes this frame's caster masks
     staticShadowCache?.beginFrame({ scene, lights: csm.lights, forced: forcedFrame || transitionCascade >= 0,
       enabled: !(typeof window !== 'undefined' && window.__SHADOW_DEBUG?.noStaticCache) });
+    releaseCastersWithBattle();
   }
 
   /**

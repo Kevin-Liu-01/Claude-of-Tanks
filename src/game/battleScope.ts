@@ -205,6 +205,20 @@ export function battleScoped<T>(make: () => T): () => T {
   };
 }
 
+/**
+ * (roster-growth-279) A module slot that a battle writes (a list of its casters, its hulls) ends with that battle: the
+ * returned function, called at the write, registers `release` on the live scope once per scope, and nothing outside a
+ * battle. Every exit path ends the scope, so the slot never carries the battle's objects through the Garage. The slots
+ * that end this way are listed in battleScopedSlots.selftest.mjs (join the list when adding one).
+ */
+export function deferOncePerBattle(release: () => void): () => void {
+  const registered = battleScoped(() => {
+    currentBattleScope()?.defer(release);
+    return true;
+  });
+  return () => { registered(); };
+}
+
 /** For receipts and tools: the live scope (its id, reason, holdings) and the last one ended. */
 export function battleScopeSnapshot(): {
   readonly live: { readonly id: number; readonly reason: string; readonly counts: BattleScopeCounts } | null;

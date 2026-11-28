@@ -639,4 +639,34 @@ for (const garage of ['armed', 'disarm', 'disabled', 'forced']) {
   assert.ok(kept.length);
 }
 
+// (roster-growth-279) the casters a battle left: a released world root whose moving crate was promoted, its children in
+// the cover lists. The Garage's dormant lighting only disarms, which keeps the cover and the promoted (the control: the
+// world stays reachable); releaseCasters (run at the battle scope's end, lighting.ts) lets it go, and the next frames
+// draw as a fresh cache's do.
+for (const release of [false, true]) {
+  const f = fixture();
+  const cache = createShadowStaticCache();
+  settle(f, cache);
+  frame(f, cache);
+  let ref = null;
+  (() => {
+    for (let i = 0; i < 3; i++) frame(f, cache, { mutate: () => { f.crate.position.x += 1; f.crate.updateMatrixWorld(); } });
+    assert.ok(cache.telemetry().promoted >= 1, 'setup: the moving crate is promoted');
+    f.scene.remove(f.world); // the world released at the Garage
+    ref = new WeakRef(f.world);
+    for (const key of ['world', 'terrain', 'trees', 'props', 'hull', 'crate']) delete f[key];
+  })();
+  cache.disarm(); // the Garage's dormant lighting
+  if (release) cache.releaseCasters();
+  await settleGc();
+  if (!release) { assert.ok(ref.deref(), 'control: disarm alone keeps the released world\'s casters (cover, promoted)'); continue; }
+  assert.equal(ref.deref(), undefined, 'releaseCasters: the released world is unreachable through the cache');
+  assert.equal(cache.telemetry().promoted, 0, 'and nothing stays promoted');
+  // the first frame on the next scene draws every caster it has (the ordinary render, or the cache's static rebuild and its
+  // dynamic layer): nothing of the scene is left out by the release
+  const g = fixture();
+  const first = renders(frame(g, cache).log).flatMap((p) => p.drawn).sort();
+  assert.deepEqual(first, ['crate', 'moored-hull', 'tank-proxy', 'terrain', 'trees'], 'the next frame draws all of the scene\'s casters');
+}
+
 console.log('shadow static cache: pose/content invalidation, forced frames the ordinary way, two-pass render, promotion and demotion, the settle rule, arming, fail-open, router, the frame record, the partition lifetime PASS');

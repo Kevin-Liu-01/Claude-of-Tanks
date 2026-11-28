@@ -218,4 +218,41 @@ const factory = readFileSync(new URL('../vehicles/tankFactoryCore.ts', import.me
 assert.match(factory, /markVehicleShadowDetail\(root, \{\n\s*detail: collectNearShadowDetail\(\[hullG, turretG, gunG, recoilG\]\),\n\s*proxies: proceduralShadowSources,/, 'each built hull publishes its detail set and proxies');
 assert.match(factory, /'hullFixedPaintedBodywork', \.\.\.\(additionalSources\?\.hull \?\? \[\]\)\]\), PROC_SHADOW_BODY_INSET_M\)/,
   'the convex proxies keep their armour-only support points (suppliedShadowCoverage pins them byte-exact); the running gear shadows through the detail set');
+// (roster-growth-279) release(): the battle's hulls go from the policy when the battle ends (lighting.ts, on the battle
+// scope). The Garage's dormant lighting runs no update, so without it the last battle's hull stays selected and merged
+// (the control); released, it is unreachable through the policy, and the next update selects from the scene again.
+{
+  const v8 = await import('node:v8');
+  const vm = await import('node:vm');
+  v8.setFlagsFromString('--expose-gc');
+  const collect = vm.runInNewContext('gc');
+  const settleGc = async () => { for (let i = 0; i < 3; i++) { await new Promise((done) => setTimeout(done, 0)); collect(); } };
+  for (const release of [false, true]) {
+    const scene3 = new THREE.Scene();
+    const policy3 = createNearVehicleShadowPolicy({ camera, scene: scene3, cascadeRanges: () => ranges, enabled: () => true, max: 4, merge: () => true });
+    let ref = null;
+    (() => {
+      const root = new THREE.Group(); root.name = 'tank_battle'; root.position.set(0, 0, -12);
+      const detail = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()); m.castShadow = false; detail.push(m); root.add(m); }
+      const proxy = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ colorWrite: false })); proxy.castShadow = true; root.add(proxy);
+      markVehicleShadowDetail(root, { detail, proxies: [proxy] });
+      scene3.add(root); root.updateMatrixWorld(true);
+      for (let i = 0; i < 3; i++) policy3.update();
+      assert.deepEqual(policy3.selected.map((s) => s.root.name), ['tank_battle'], 'setup: the battle hull is selected');
+      scene3.remove(root); // the Garage return
+      ref = new WeakRef(root);
+    })();
+    if (release) policy3.release();
+    await settleGc();
+    if (!release) { assert.ok(ref.deref(), 'control: with no update and no release the policy keeps the battle hull'); continue; }
+    assert.equal(ref.deref(), undefined, 'released: the battle hull is unreachable through the policy');
+    assert.equal(policy3.selected.length + policy3.merged.size, 0, 'no selection, no merged set');
+    const garageHero = new THREE.Group(); garageHero.name = 'tank_garage'; garageHero.position.set(0, 0, -12);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()); garageHero.add(m);
+    markVehicleShadowDetail(garageHero, { detail: [m], proxies: [] });
+    scene3.add(garageHero); garageHero.updateMatrixWorld(true);
+    policy3.update();
+    assert.deepEqual(policy3.selected.map((s) => s.root.name), ['tank_garage'], 'the next update selects from the scene again');
+  }
+}
 console.log('nearVehicleShadowDetail: cascade ranges, nearest-hull selection and cap (r2b: 90 m, 6 / 4 hulls, ±8 m swap band, 6 m rank hold), per-cascade flag flips with exact restore, per-light router split, detail vocabulary, lighting/factory wiring');

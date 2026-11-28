@@ -3460,6 +3460,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // battle-teardown-276 (Kevin 2026-11-24: "notifications till here in garage - properly clear game state stuff after
     // leaving"): one battle scope, opened and ended by the phase writer; by every exit no notice, timer or listener outlives it
     'src/ui/battleTeardown.selftest.mjs',
+    // roster-growth-279: module slots holding a battle's objects end with its scope (deferOncePerBattle), listed
+    'src/game/battleScopedSlots.selftest.mjs',
     // life-reset-279 (Kevin 2026-11-24: "if youve expended an ammo it doesnt clear the state once you die and respawn or even
     // join another game. fix any kind of bugs like this with game state"): a seat's life scope (spawn to death, the battle's
     // end), and a real solo battle's dirty life, death, revive and next battle compared structurally with a fresh spawn

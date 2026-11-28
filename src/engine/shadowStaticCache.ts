@@ -429,6 +429,13 @@ export interface ShadowStaticCache {
     cascadeIndex: number, scene: THREE.Scene, camera: THREE.Camera): boolean;
   /** Withdraw this frame's arming (a lighting update that renders no shadows). */
   disarm(): void;
+  /**
+   * (roster-growth-279) Let go of every caster the last frames held: the cover lists, the promoted (moving) casters, the
+   * partition. Run when the battle ends (lighting.ts, on the battle scope): through the Garage's dormant lighting they kept
+   * the last battle's world casters (its tall grass, its merged structures) and its hulls; the next arming frame refills
+   * them from the scene, re-promoting whatever moves, so what it draws is unchanged.
+   */
+  releaseCasters(): void;
   /** Drop every static copy (a new world, a forced refresh); the targets stay allocated. */
   invalidate(reason: string): void;
   /** Release the copies' GPU targets (context restore, disposal); they are re-created on demand. */
@@ -965,6 +972,18 @@ export function createShadowStaticCache(): ShadowStaticCache {
     dropPartition();
   }
 
+  function releaseCasters(): void {
+    disarm();
+    cover = [];
+    coverCasters = [];
+    promoted.clear();
+    stats.promoted = 0;
+    promotedArray.length = 0;
+    promotedArrayDirty = true;
+    coverDirty = true;
+    invalidate('released');
+  }
+
   function invalidate(reason: string): void {
     contentStamp++;
     rebuildReason = reason;
@@ -984,5 +1003,5 @@ export function createShadowStaticCache(): ShadowStaticCache {
       contentKinds: { ...stats.contentKinds }, poseHold: { enabled: poseHold.enabled, recentres: [...poseHold.recentres] } };
   }
 
-  return { beginFrame, renderCascade, disarm, invalidate, dispose, telemetry, poseHold, frameRecord };
+  return { beginFrame, renderCascade, disarm, releaseCasters, invalidate, dispose, telemetry, poseHold, frameRecord };
 }
