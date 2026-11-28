@@ -18,7 +18,13 @@
  *   agreement   both pages enter the same match on the same map id, and the joiner's battlefield is the host's.
  *   opening     by --ack-by seconds after the reveal (3) each page's input acknowledgement lag is within --ack-p95, and stays
  *   sync        each peer's p95 round trip <= --rtt-p95 (ms), p95 input acknowledgement lag <= --ack-p95 (ticks), no
- *               reconnect, no stall, snapshots every second; corrections and snaps are reported.
+ *               reconnect, no stall, snapshots every second; corrections and snaps are reported. Judged up to the match's
+ *               verdict as the page itself records it (`stats().session.verdicts` rising, the result screen): a battle the
+ *               bots win before --play ends is judged on its seconds of play, and the seconds after the verdict are
+ *               reported (postVerdictSeconds), not judged (arch-9; they read as "seconds without a snapshot" before).
+ *   controls    --plant-gap=<s> holds the joiner's data-channel messages for <s> seconds 20 s into each battle, then
+ *               delivers them in order (a paused transport): the run must FAIL. --expect-verdict fails a battle whose
+ *               verdict did not arrive within --play (with --play=300, the "won before --play ends" case must PASS).
  *   link        the data channel's selected candidate pair is reported (host / srflx / relay).
  *   Any page error, or a console error, on either page fails the run.
  *
@@ -112,6 +118,10 @@ const soloSpec = argValue('spec', 'm1a2_abrams_sepv3');
 // every presented frame (rAF deltas: the longest, how many passed 50 ms) and reading the wrecks' swap after the reveal
 // (world/deferredWrecks.ts: when each bake's hulks swapped in, and the swap's own longest main-thread step)
 const postRevealS = Number(argValue('post-reveal-s', 0));
+// (arch-9) the controls: a planted mid-battle gap on the joiner's link, and a battle that must reach its verdict within --play
+const plantGapS = Number(argValue('plant-gap', 0));
+const PLANT_GAP_AT_S = 20;
+const expectVerdict = process.argv.includes('--expect-verdict');
 // --cpu-profile (entry-cpu-278): the solo page's renderer threads sampled through a Chrome trace (V8's sampler, the
 // DevTools Performance panel's method; CDP Profiler.start under 4x throttling froze the page) from the entry press to the
 // reveal, written to <out>/entry-trace.json with entry-profile.json (the loader rows and the page clock of a user-timing
@@ -138,7 +148,7 @@ const log = (line) => { if (!json) process.stderr.write(`[mp-two-peer-e2e] ${lin
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const startedAt = performance.now();
 const elapsedMs = () => Math.round(performance.now() - startedAt);
-const report = { pass: false, failures: [], findings: [], errors: [], warnings: [], steps: [], battles: [], dist: distDir, solo, seed: seedArg, lobbyWaitS, roomKind, forceRelay, hostThrottle, ackBy, joinerCold, joinerNet, joinerCpu, joinerBlocked, joinBoundS, stallBoundS, hostMaps, joinerMap, playS, bounds: { rttP95: rttP95Bound, ackP95: ackP95Bound } };
+const report = { pass: false, failures: [], findings: [], errors: [], warnings: [], steps: [], battles: [], dist: distDir, solo, seed: seedArg, lobbyWaitS, roomKind, forceRelay, hostThrottle, ackBy, joinerCold, joinerNet, joinerCpu, joinerBlocked, joinBoundS, stallBoundS, hostMaps, joinerMap, playS, plantGapS, expectVerdict, bounds: { rttP95: rttP95Bound, ackP95: ackP95Bound } };
 const fail = (line) => { report.failures.push(line); log(`FAIL ${line}`); };
 const step = (name, detail = {}) => { report.steps.push({ name, atMs: elapsedMs(), ...detail }); log(`${name} (${(elapsedMs() / 1000).toFixed(1)} s)${Object.keys(detail).length ? ` ${JSON.stringify(detail)}` : ''}`); };
 
@@ -202,6 +212,8 @@ function netProbe() {
     intrinsicAckLagTicks: match?.inputIntrinsicAckLagTicks ?? null, snapshots: match?.snapshotsAccepted ?? 0,
     lossRate: match?.lossRate ?? null, interpolationDelayMs: match?.interpolationDelayMs ?? null, snapped: match?.snappedSamples ?? 0,
     extrapolated: match?.extrapolatedSamples ?? 0, maxExtrapolatedMs: match?.maxExtrapolatedMs ?? 0, stalls: match?.stalls ?? 0,
+    // the round's verdicts as the session counts them (src/mp/session/matchSession.ts): the result screen is up once it rises
+    verdicts: v2?.session?.verdicts ?? 0,
     reconnects: match?.reconnects ?? 0, keyframeRequests: match?.keyframeRequests ?? 0, missingBaselines: match?.missingBaselines ?? 0,
     timelineRestarts: match?.timelineRestarts ?? 0, transportState: match?.transportState ?? null,
     // (src/mp/match/prediction.ts PredictionStats)
@@ -250,6 +262,27 @@ function installPcRecorder(relayOnly = false, blocked = false) {
       pcs.push(this);
     }
   };
+}
+
+/** Init script (--plant-gap): every data channel's `onmessage` goes through a gate that, while `__MP2_HOLD` is set, queues
+ *  each message instead of handing it on; `__MP2_RELEASE()` clears the gate and delivers the queue in order (a paused
+ *  transport, nothing lost). The match transport sets `channel.onmessage` (src/mp/transport/webRtcTransport.ts). */
+function installMessageGate() {
+  if (window.__MP2_RELEASE) return;
+  const native = Object.getOwnPropertyDescriptor(RTCDataChannel.prototype, 'onmessage');
+  const held = [];
+  window.__MP2_HOLD = false;
+  window.__MP2_RELEASE = () => { window.__MP2_HOLD = false; const queue = held.splice(0); for (const [handler, channel, event] of queue) handler.call(channel, event); return queue.length; };
+  Object.defineProperty(RTCDataChannel.prototype, 'onmessage', {
+    configurable: true, enumerable: native.enumerable,
+    get() { return native.get.call(this); },
+    set(handler) {
+      native.set.call(this, typeof handler === 'function' ? function gated(event) {
+        if (window.__MP2_HOLD) { held.push([handler, this, event]); return; }
+        handler.call(this, event);
+      } : handler);
+    },
+  });
 }
 
 /** Init script: the battle loader's percent and stage every 250 ms while it is on (the joiner's loading timeline). */
@@ -628,6 +661,7 @@ try {
     await page.setViewport(VIEWPORT);
     await page.evaluateOnNewDocument(installPcRecorder, forceRelay, label === 'B' && joinerBlocked);
     if (label === 'B') await page.evaluateOnNewDocument(installLoadRecorder);
+    if (label === 'B' && plantGapS > 0) await page.evaluateOnNewDocument(installMessageGate);
     observe(page, label);
     pages[label] = page;
   }
@@ -844,6 +878,14 @@ try {
     let tick = 0;
     while (performance.now() < until) {
       tick += 1;
+      if (plantGapS > 0 && tick === PLANT_GAP_AT_S) {
+        await B.evaluate(() => { window.__MP2_HOLD = true; });
+        step(`battle-${battle}-planted-gap`, { joiner: 'B', seconds: plantGapS });
+      }
+      if (plantGapS > 0 && tick === PLANT_GAP_AT_S + plantGapS) {
+        const delivered = await B.evaluate(() => window.__MP2_RELEASE?.() ?? 0);
+        step(`battle-${battle}-planted-gap-released`, { delivered });
+      }
       for (const [label, page] of [['A', A], ['B', B]]) {
         const [net, scene] = await Promise.all([page.evaluate(netProbe), page.evaluate(sceneProbe)]);
         record.samples[label].push({ ...net, drawn: scene.drawnDeep, guard: scene.guard });
@@ -867,7 +909,10 @@ try {
       record.scenes[label].push({ at: 'end', ...probe });
       record.links[label] = await page.evaluate(linkProbe);
       await still(page, `battle${battle}-${label.toLowerCase()}-end.png`);
-      const samples = record.samples[label].filter((sample) => sample.phase === 'battle');
+      const battleSamples = record.samples[label].filter((sample) => sample.phase === 'battle');
+      // judged up to the verdict (arch-9): the first second whose verdict count rose is the result screen's
+      const verdictAt = battleSamples.findIndex((sample) => sample.verdicts > (battleSamples[0]?.verdicts ?? 0));
+      const samples = verdictAt < 0 ? battleSamples : battleSamples.slice(0, verdictAt);
       const merged = record.samples[label].filter((sample) => sample.drawn.length !== 1);
       if (merged.length) fail(`${label} battle ${battle}: ${merged.length}/${record.samples[label].length} seconds drew ${merged[0].drawn.length} battlefields (${merged[0].drawn.join(', ')})`);
       const first = samples[0] ?? {};
@@ -879,6 +924,7 @@ try {
         intrinsicAckP95: p95(samples.map((s) => s.intrinsicAckLagTicks)),
         snapshots: (last.snapshots ?? 0) - (first.snapshots ?? 0), secondsWithoutSnapshot: stalledSeconds,
         stalls: (last.stalls ?? 0) - (first.stalls ?? 0), reconnects: (last.reconnects ?? 0) - (first.reconnects ?? 0),
+        verdictAtS: verdictAt < 0 ? null : verdictAt, postVerdictSeconds: verdictAt < 0 ? 0 : battleSamples.length - verdictAt,
         snapped: (last.snapped ?? 0) - (first.snapped ?? 0), extrapolated: (last.extrapolated ?? 0) - (first.extrapolated ?? 0),
         maxExtrapolatedMs: last.maxExtrapolatedMs ?? 0, reconciliations: (last.reconciliations ?? 0) - (first.reconciliations ?? 0),
         visibleCorrections: (last.visibleCorrections ?? 0) - (first.visibleCorrections ?? 0), hardSnaps: (last.hardSnaps ?? 0) - (first.hardSnaps ?? 0),
@@ -902,6 +948,8 @@ try {
       if (summary.reconnects > 0) fail(`${label} battle ${battle}: ${summary.reconnects} reconnects`);
       if (summary.stalls > 0) fail(`${label} battle ${battle}: ${summary.stalls} stalls`);
       if (summary.secondsWithoutSnapshot > 1) fail(`${label} battle ${battle}: ${summary.secondsWithoutSnapshot} seconds without a snapshot`);
+      if (verdictAt >= 0) report.findings.push(`${label} battle ${battle}: the verdict came at second ${verdictAt} of play; ${summary.postVerdictSeconds} later seconds reported, not judged`);
+      else if (expectVerdict) fail(`${label} battle ${battle}: --expect-verdict, but no verdict arrived within --play=${playS} s`);
       summary.path = { candidateType: last.candidateType ?? null, viaTurn: last.viaTurn ?? null };
       if (forceRelay) {
         // relay-only: every live link through TURN at both ends, and the F3 panel's Path row says so (the peer's
