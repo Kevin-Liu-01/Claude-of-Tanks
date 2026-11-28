@@ -3364,8 +3364,10 @@ export function copyVehicleMaterial<T extends THREE.Material>(source: T): T {
  * as it stands (the profile patches, the burn mask a battle's prewarm put on, the unlit tag) and then `patch`, under the
  * carrier's program key and `keySuffix`. Unlike copyVehicleMaterial the carrier may carry its visual's disarmed burn
  * hook: the copy belongs to the same visual and draws only while it is intact (the far LOD never shows on a wreck), so it
- * takes the same burn driver (applyBurnHook then finds it owned, and wraps nothing again). Null outside a family (a
- * renderer stub's material), where a copy would take the carrier's cascade entry over.
+ * takes the same burn driver (applyBurnHook then finds it owned, and wraps nothing again). (279) The copy keeps none of
+ * the carrier's own shader switches, as cloneVehicleMaterial's raw clone holds none before it copies them: the far
+ * program draws each piece's switches from its record, and the registration brings back the defines it owns. Null outside
+ * a family (a renderer stub's material), where a copy would take the carrier's cascade entry over.
  */
 export function farHullVehicleMaterial<T extends THREE.Material>(
   carrier: T, patch: (shader: MaterialShader) => void, keySuffix: string,
@@ -3374,7 +3376,7 @@ export function farHullVehicleMaterial<T extends THREE.Material>(
   const family = VEHICLE_REGISTRATION.get(source)?.family;
   if (!family) return null;
   return copyIntoRegistration(source, family, {
-    ownDefines: true,
+    ownDefines: false,
     carryBurn: true,
     // (274) a paint whose searchlight lens is in its own mesh carries the night mask; the far draw lights that lens in
     // its own emission slot, so the copy skips the mask (engine/nightEmissionMaterial.ts) and the lamps never drive it
