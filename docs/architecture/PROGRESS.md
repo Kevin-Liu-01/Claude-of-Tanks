@@ -113,3 +113,17 @@ One entry per round: what was found, what changed, the checks run and what the p
   hand-rolled backoffs (a delay grown by its own factor or a power) covers 95 pad and multiplayer modules. Planted
   doublings are caught, a scaled jitter is not, and restoring the old `padLink.ts` fails it.
 
+## Round 6: arch-6, test-audit --check means what it says (2026-11-28)
+
+- Base: arch-5 (b1e5a1950e). integ/279 does not touch `tools/test-audit.mjs`.
+- Found (Main): on integ/279, `node tools/test-audit.mjs --check` passed while five registered receipts had no
+  row. The tool never read `--check` at all: it printed the summary and exited 0 whatever the page held.
+- Change: `--check` builds the page exactly as `--write` would (the stated run times kept) and compares it with the
+  file through the exported `pageDrift`. It names each registered receipt with no row, each row for an unregistered
+  receipt, each rewritten row and how many other lines (counts, totals, notes) moved, then exits 1.
+- Behaviour: tooling only. In a lane that adds receipts, `--check` now fails until the integrator runs `--write`,
+  the same signal `selftest-tiers` already gives.
+- Receipt: `tools/test-audit.selftest.mjs` plants each drift on the real page (a missing row, an extra row, a
+  rewritten decision that always differs, a moved total) and checks the page against itself is clean. On this branch
+  `--check` names the four receipts this lane registered, and after a scratch `--write` (reverted) it exits 0.
+

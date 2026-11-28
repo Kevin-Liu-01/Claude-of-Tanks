@@ -1028,6 +1028,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/selftest-process-groups.selftest.mjs',
     // 266 (owner 2026-10-30): the default and manual tiers, their callers, lane mode and the heavy-suite recommender
     'tools/selftest-tiers.selftest.mjs',
+    // arch-6: test-audit --check fails whenever --write would change docs/TEST-AUDIT.md (planted missing, extra, rewritten, moved)
+    'tools/test-audit.selftest.mjs',
     'tools/test-commands-exit.selftest.mjs',
     'tools/test-base.selftest.mjs',
     'tools/selftest-cache.selftest.mjs',
