@@ -18,6 +18,7 @@ import { mergePropsMaterialGeometrySteps } from './propsMaterialGeometry.ts';
 import { CrushableClutter, HiddenSpanPiece, bindClutterBatch, isLooseSurfaceRock } from './crushableClutter.ts';
 import { breakableSmallProp } from './maps/smallPropBreak.ts';
 import { SimplexNoise } from '../engine/simplexFast.ts';
+import { worldPositionGlsl } from '../engine/worldPositionGlsl.ts';
 import {
   normalTextureFromHeight as normalFromHeight,
   textureFromRgbaPixels as toTexture,
@@ -4111,17 +4112,10 @@ export function* buildStructureSurfaces(inputs: StructureSurfaceInputs) {
 {
   vec4 gw = vec4(transformed, 1.0);
   vec3 gn = objectNormal;
-  // (ruinspires-gpu-step-279) in three's order, batching before instancing: a batched copy (a fracture body in flight,
-  // a fine-detail batch) lays its grime where its plain mesh does, not at its geometry's own origin
-  #ifdef USE_BATCHING
-  gw = batchingMatrix * gw;
-  gn = mat3(batchingMatrix) * gn;
-  #endif
-  #ifdef USE_INSTANCING
-  gw = instanceMatrix * gw;
-  gn = mat3(instanceMatrix) * gn;
-  #endif
-  vGrimeW = (modelMatrix * gw).xyz;
+  // (ruinspires-gpu-step-279) worldPositionGlsl: a batched copy (a fracture body in flight) lays its grime where its
+  // plain mesh does, not at its geometry's own origin
+${worldPositionGlsl('gw', { normal: 'gn' })}
+  vGrimeW = gw.xyz;
   vGrimeN = normalize(mat3(modelMatrix) * gn);
 }`);
     shader.fragmentShader = _mustReplace(shader.fragmentShader, '#include <common>',

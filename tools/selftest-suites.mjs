@@ -1942,6 +1942,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // ruinspires-gpu-step-279: the fracture's bodies drawn as batches (one draw a material, not one a body): adoption, the sync
     // of every change, planted desyncs caught by the audit, a churn of fractures bounded, an empty batch disposed
     'src/fx/fractureBatch.selftest.mjs',
+    // ruinspires-gpu-step-279: one world-position chain for shader hooks (batching, instancing, model) and the census of
+    // every hand-built world position left in src, each with its reason; planted failures caught
+    'src/engine/worldPositionGlsl.selftest.mjs',
     'tools/destruction-check.selftest.mjs', // 2026-10-12: Steinburg's buildings destroyed and judged (textured, nothing hanging, rubble at rest on the ground)
     'tools/destruction-slab-check.selftest.mjs', // 2026-10-17: the stray-slab detector's judgement (a room past the walls, a floating plate, a flattened matrix)
     'src/fx/structureMask.selftest.mjs', // 2026-10-13: nothing hangs from a falling building (straddling triangles come down with the front)

@@ -72,6 +72,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/audio/soundAssets.selftest.mjs': lists('src/audio/*.ts'),
   'src/audio/voiceTriggers.selftest.mjs': lists('src/audio/*.ts'),
   'src/engine/shadowCascadeFade.selftest.mjs': lists('src/**/*.ts'),
+  // ruinspires-gpu-step-279: the census of hand-built world positions reads every source module
+  'src/engine/worldPositionGlsl.selftest.mjs': lists('src/**/*.ts'),
   // (round 4 F7) the fx-clock census: every src/fx module with a clock read must be one its scenario loads (round 5 U12:
   // its harness lists, for the default receipt and the manual fx suite's whole one)
   'src/fx/fxClockStampCensus.test-support.mjs': lists('src/fx/*.ts'),

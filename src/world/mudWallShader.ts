@@ -23,6 +23,7 @@
  * by at most MUD_SLUMP_M (the old module's crown bites dropped it by up to 0.40 m). Nothing rises above the collider.
  */
 import * as THREE from 'three';
+import { worldPositionGlsl } from '../engine/worldPositionGlsl.ts';
 
 /** The deepest a crown is worn below its module's top (m): a slump and the wall's height together. */
 export const MUD_SLUMP_M = 0.24;
@@ -57,11 +58,10 @@ float cotMudLoss(vec2 xz) {
   return uMudShape.z * clamp(slump * 0.72 + height * 0.28, 0.0, 1.0);
 }
 vec3 cotMudWorld(vec3 p) {
-  #ifdef USE_INSTANCING
-  return (modelMatrix * instanceMatrix * vec4(p, 1.0)).xyz;
-  #else
-  return (modelMatrix * vec4(p, 1.0)).xyz;
-  #endif
+  // (ruinspires-gpu-step-279) a function outside main: the batch's matrix by its pars function (worldPositionGlsl early)
+  vec4 w = vec4(p, 1.0);
+${worldPositionGlsl('w', { early: true })}
+  return w.xyz;
 }
 /** The loss on the wall's centre line at a module height and place along it, smoothed over 0.9 m (round slumps). */
 float cotMudCrown(float y, float z) {
@@ -178,14 +178,14 @@ interface MudShader { uniforms: Record<string, THREE.IUniform>; vertexShader: st
  */
 export function applyMudWallHook(shader: MudShader, shape: THREE.IUniform<THREE.Vector3>): void {
   shader.uniforms.uMudShape = shape;
-  shader.vertexShader = mustReplace(shader.vertexShader, '#include <common>',
-    `#include <common>\nuniform sampler2D uGrime;\nvarying float vMudY;\nvarying float vMudH;\n${MUD_LOSS_GLSL}`);
+  // (ruinspires-gpu-step-279) after batching_pars_vertex, whose getBatchingMatrix cotMudWorld reads under USE_BATCHING
+  shader.vertexShader = mustReplace(shader.vertexShader, '#include <batching_pars_vertex>',
+    `#include <batching_pars_vertex>\nuniform sampler2D uGrime;\nvarying float vMudY;\nvarying float vMudH;\n${MUD_LOSS_GLSL}`);
   shader.vertexShader = mustReplace(shader.vertexShader, '#include <beginnormal_vertex>',
     `#include <beginnormal_vertex>\n${MUD_NORMAL_GLSL}`);
-  // (ruinspires-gpu-step-279) a batched copy's height is its plain mesh's (batching_vertex declared batchingMatrix by
-  // begin_vertex); the crown's loss runs on instanced modules only, so cotMudWorld needs no batch path
+  // (ruinspires-gpu-step-279) a plain or batched wall's height is its world height, by cotMudWorld (worldPositionGlsl)
   shader.vertexShader = mustReplace(shader.vertexShader, '#include <begin_vertex>',
-    `#include <begin_vertex>\n#ifdef USE_INSTANCING\nvMudH = transformed.y;\n#elif defined(USE_BATCHING)\nvMudH = (modelMatrix * batchingMatrix * vec4(transformed, 1.0)).y;\n#else\nvMudH = (modelMatrix * vec4(transformed, 1.0)).y;\n#endif\n${MUD_DISPLACE_GLSL}\n#ifdef USE_INSTANCING\nvMudY = transformed.y / max(1e-3, uMudShape.x);\n#else\nvMudY = -1.0;\n#endif`);
+    `#include <begin_vertex>\n#ifdef USE_INSTANCING\nvMudH = transformed.y;\n#else\nvMudH = cotMudWorld(transformed).y;\n#endif\n${MUD_DISPLACE_GLSL}\n#ifdef USE_INSTANCING\nvMudY = transformed.y / max(1e-3, uMudShape.x);\n#else\nvMudY = -1.0;\n#endif`);
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <common>', `#include <common>\n${MUD_FRAGMENT_COMMON}`);
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <map_fragment>', `#include <map_fragment>\n${MUD_FRAGMENT_GLSL}`);
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <normal_fragment_maps>',
@@ -198,7 +198,7 @@ export function createMudWallDepthMaterial(grime: THREE.Texture, shape: THREE.IU
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uGrime = { value: grime };
     shader.uniforms.uMudShape = shape;
-    shader.vertexShader = mustReplace(shader.vertexShader, '#include <common>', `#include <common>\nuniform sampler2D uGrime;\n${MUD_LOSS_GLSL}`);
+    shader.vertexShader = mustReplace(shader.vertexShader, '#include <batching_pars_vertex>', `#include <batching_pars_vertex>\nuniform sampler2D uGrime;\n${MUD_LOSS_GLSL}`);
     shader.vertexShader = mustReplace(shader.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>\n${MUD_DISPLACE_GLSL}`);
   };
   material.customProgramCacheKey = () => 'world-props-mud-depth-v1';

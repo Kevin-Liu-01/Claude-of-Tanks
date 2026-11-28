@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { SimplexNoise } from '../engine/simplexFast.ts';
+import { worldPositionGlsl } from '../engine/worldPositionGlsl.ts';
 import { convexHull2 } from './collision.ts';
 import { normalTextureFromHeight, textureFromRgbaPixels, tileableTorusNoise } from './proceduralTexture.ts';
 import { settledPaint, surfacePaintKey } from './surfacePaintPrefetch.ts';
@@ -1975,7 +1976,11 @@ export function applyRockShaderHook(
   vRockSeed = -1.0;
   #ifdef USE_INSTANCING
   // a boulder's ground: the plane through its centre's ground along the slope under it; and its own hash
-  vRockAbove -= dot(aRockSlope, vGrimeW.xz - (modelMatrix * instanceMatrix[3]).xz);
+  {
+    vec4 cotRockAt = vec4(0.0, 0.0, 0.0, 1.0);
+${worldPositionGlsl('cotRockAt')}
+    vRockAbove -= dot(aRockSlope, vGrimeW.xz - cotRockAt.xz);
+  }
   vRockSeed = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
   #endif
 }`);
