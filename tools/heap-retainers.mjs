@@ -167,8 +167,9 @@ const EPHEMERON_KEY = /part of key \(.*? @(\d+)\) -> value/;
  * walk went backwards from the marker and skipped every WeakMap entry, so an object a WeakMap held under a live key came
  * back with no path at all (the world a game-keyed battle cache held: Window > __DEBUG.game > the cache's entry). First
  * the live set (every root at once, to a fixpoint over the entries' keys); then a pass from each root, which stops at any
- * other root (its own region, as the old walk's nearest root) and enters an entry only under a live key. A marker's paths
- * are the passes that reached it, shortest first.
+ * other root (its own region, as the old walk's nearest root) and crosses an entry only once that pass has reached its
+ * key (so a key its own entry's value holds is traced by what keeps the key, not by the loop). A marker's paths are the
+ * passes that reached it, shortest first.
  */
 export function retainerPaths({ meta, nodes, edges, strings }, markerName, max = 3, markerId = null) {
   const NF = meta.node_fields.length, EF = meta.edge_fields.length;
@@ -231,6 +232,17 @@ export function retainerPaths({ meta, nodes, edges, strings }, markerName, max =
     seen.fill(0);
     let head = 0, tail = 0, left = markers.filter((m) => live[m]).length;
     if (!left) break;
+    // (an entry is crossed in this pass only once this pass has reached its key, by a path that does not run through the
+    // entry: a key its own value holds is otherwise "kept" by itself, a loop that explains nothing)
+    const waiting = new Map();
+    const visit = (to, from, e) => {
+      if (seen[to]) return;
+      seen[to] = 1; parent[to] = from; via[to] = e; queue[tail++] = to;
+      const k = markerAt.get(to);
+      if (k !== undefined) { found[k].push(pathTo(to)); left--; }
+      const held = waiting.get(to);
+      if (held) { waiting.delete(to); for (const [f, e2] of held) visit(edges[e2 * EF + eTo] / NF, f, e2); }
+    };
     seen[root] = 1; parent[root] = -1; queue[tail++] = root;
     while (head < tail && left > 0) {
       const node = queue[head++];
@@ -238,11 +250,8 @@ export function retainerPaths({ meta, nodes, edges, strings }, markerName, max =
       for (let e = firstEdge[node]; e < firstEdge[node + 1]; e++) {
         const g = gate[e];
         if (g === -1 || (g >= 0 && !live[g])) continue;
-        const to = edges[e * EF + eTo] / NF;
-        if (seen[to]) continue;
-        seen[to] = 1; parent[to] = node; via[to] = e; queue[tail++] = to;
-        const k = markerAt.get(to);
-        if (k !== undefined) { found[k].push(pathTo(to)); left--; }
+        if (g >= 0 && !seen[g]) { (waiting.get(g) ?? waiting.set(g, []).get(g)).push([node, e]); continue; }
+        visit(edges[e * EF + eTo] / NF, node, e);
       }
     }
   }
