@@ -78,6 +78,7 @@ function createFixture({
         await placement?.();
       },
       setDormant: (value) => calls.push(['worldDormant', value]),
+      releaseDormantForGarage: () => calls.push(['releaseDormant']),
       setFarCascadeDormant: (value) => calls.push(['farDormant', value]),
       clearCamoOverrides: () => calls.push(['clearCamoOverrides']),
     },
@@ -215,6 +216,12 @@ assert.equal(direct.calls.some(([name]) => name === 'closeMatch'), false,
 assert.ok(direct.calls.findIndex(([name]) => name === 'worldDormant')
   < direct.calls.findIndex(([name]) => name === 'adoptBattlePlayer'),
   'the battle world sleeps before its player visual changes owners');
+// (roster-growth-279) the Garage offers its dormant battlefield for release once it sleeps, before the hero changes hands
+assert.ok(direct.calls.findIndex(([name]) => name === 'worldDormant')
+  < direct.calls.findIndex(([name]) => name === 'releaseDormant')
+  && direct.calls.findIndex(([name]) => name === 'releaseDormant')
+  < direct.calls.findIndex(([name]) => name === 'adoptBattlePlayer'),
+  'the Garage return offers the dormant battlefield for release');
 assert.ok(direct.calls.findIndex(([name]) => name === 'emitGaragePhase')
   < direct.calls.findIndex(([name]) => name === 'showGarage'),
   'the Garage phase publishes before its UI is exposed');

@@ -311,7 +311,7 @@ import { createBattleEntryAcquisition } from './game/battleEntryAcquisition.ts';
 import { createBattleEntryLifecycle, revealTimeoutForField } from './game/battleEntryLifecycle.ts';
 import { createStudioAccess } from './game/studioAccess.ts';
 import { createFxRuntimeAccess } from './fx/fxRuntimeAccess.ts';
-import { releaseObject3DGpuResources } from './engine/resourceLifetime.ts';
+import { releaseObject3DGpuResources, releasesDormantWorldAtGarage } from './engine/resourceLifetime.ts';
 // BOOT SCREENS: the entry/loading gate (markup inline in index.html so first
 // paint never waits on this module graph) and the pre-battle roster screen.
 import { createBootScreen } from './ui/bootScreen.ts';
@@ -3905,6 +3905,9 @@ const garageReturn = createGarageReturnAccess<BattleVisual>({
     currentMapId: () => currentWorld()?.mapId || null,
     ensureGaragePlacement: () => garageEnvironmentPresentation.activate(selectedGarageVariantId),
     setDormant: (dormant: boolean) => setWorldDormant(dormant),
+    releaseDormantForGarage: () => {
+      if (releasesDormantWorldAtGarage(getDeviceTier())) worldRuntime.releaseDormantUnlessNext(garage.getSelectedMap());
+    },
     setFarCascadeDormant: (dormant: boolean) => lighting.setFarCascadeDormant(dormant),
     clearCamoOverrides,
   },

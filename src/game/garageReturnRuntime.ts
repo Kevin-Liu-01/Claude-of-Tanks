@@ -160,6 +160,8 @@ interface GarageReturnWorldPort {
   currentMapId(): string | null;
   ensureGaragePlacement(): Promise<void> | void;
   setDormant(dormant: boolean): void;
+  /** (roster-growth-279) The dormant battlefield released unless the Garage's next battle is on its map (desktop). */
+  releaseDormantForGarage(): void;
   setFarCascadeDormant(dormant: boolean): void;
   clearCamoOverrides(): void;
 }
@@ -313,7 +315,7 @@ function validateGarageReturnPorts<Visual>(
     checkedIntegrationPort<GarageReturnWorldPort>(
       options.world ?? {},
       'garage return world',
-      ['currentMapId', 'ensureGaragePlacement', 'setDormant',
+      ['currentMapId', 'ensureGaragePlacement', 'setDormant', 'releaseDormantForGarage',
         'setFarCascadeDormant', 'clearCamoOverrides'],
     );
     checkedIntegrationPort<GarageReturnRosterPort<Visual>>(
@@ -588,6 +590,7 @@ export function createGarageReturnRuntime<Visual = object>(
 
     if (!prepareOnly && settings.isOpen()) settings.close({ noRelock: true });
     world.setDormant(true);
+    world.releaseDormantForGarage();
     world.setFarCascadeDormant(true);
     world.clearCamoOverrides();
 

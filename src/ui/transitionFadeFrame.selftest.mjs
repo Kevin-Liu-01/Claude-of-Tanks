@@ -200,6 +200,7 @@ function createComposition(host, { pendingPreviousEntry = false } = {}) {
         scene.add(garageScene);
       },
       setDormant: lifecycle('world-dormant'),
+      releaseDormantForGarage: lifecycle('release-dormant'),
       setFarCascadeDormant: lifecycle('cascade-dormant'),
       clearCamoOverrides: lifecycle('clear-camo'),
     },
