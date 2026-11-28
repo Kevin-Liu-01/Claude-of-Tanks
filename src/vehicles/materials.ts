@@ -3355,30 +3355,7 @@ export function cloneVehicleMaterial<T extends THREE.Material>(source: T, config
 export function copyVehicleMaterial<T extends THREE.Material>(source: T): T {
   if (source.userData.__burnU) throw new Error('a burnt vehicle material cannot be copied for another visual');
   if (programVariantOrigin(source) !== source) throw new Error('a program-variant twin cannot be copied for another visual');
-  const clone = source.clone() as T;
-  const defines = (source as { defines?: Record<string, unknown> }).defines;
-  if (defines) (clone as { defines?: Record<string, unknown> }).defines = { ...defines };
-  const chain = source.onBeforeCompile, key = source.customProgramCacheKey();
-  const family = VEHICLE_REGISTRATION.get(source)?.family;
-  if (family) {
-    family.setup(clone);
-    clone.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
-      const outer = vehicleCompileTarget;
-      // the compile hook names its own material to the family's shared setup for the duration of the call (not an alias)
-      // oxlint-disable-next-line typescript/no-this-alias
-      vehicleCompileTarget = this;
-      try { chain.call(this, shader, renderer); }
-      finally { vehicleCompileTarget = outer; }
-    };
-  } else {
-    // the cascade setup keys the shader it refreshes by the material in its hook's closure: outside a family a copy
-    // would take its source's entry over (reportUnregisteredCascadeClone)
-    if (defines && 'USE_CSM' in defines) throw new Error('an unregistered cascade material cannot be copied for another visual');
-    clone.onBeforeCompile = chain;
-  }
-  clone.customProgramCacheKey = () => key;
-  if (UNLIT_VEHICLE_TAGGED.has(source)) UNLIT_VEHICLE_TAGGED.add(clone);
-  return clone;
+  return copyIntoRegistration(source, VEHICLE_REGISTRATION.get(source)?.family, { ownDefines: true });
 }
 
 /**
@@ -3396,26 +3373,60 @@ export function farHullVehicleMaterial<T extends THREE.Material>(
   const source = programVariantOrigin(carrier) as T;
   const family = VEHICLE_REGISTRATION.get(source)?.family;
   if (!family) return null;
+  return copyIntoRegistration(source, family, {
+    ownDefines: true,
+    carryBurn: true,
+    // (274) a paint whose searchlight lens is in its own mesh carries the night mask; the far draw lights that lens in
+    // its own emission slot, so the copy skips the mask (engine/nightEmissionMaterial.ts) and the lamps never drive it
+    configure: (clone) => { if (clone.userData.nightEmissionMask === true) clone.userData.nightEmissionMask = false; },
+    patch,
+    keySuffix,
+  });
+}
+
+/**
+ * The one raw clone behind copyVehicleMaterial and farHullVehicleMaterial (279; vehicleMaterialRawClone.selftest reviews
+ * it): a copy of `source` joined to `family` (its own cascade entry, sky-light scale and registration hook) that compiles
+ * the source's whole chain as it stands, then `patch`, under the source's program key and `keySuffix`. `ownDefines`
+ * keeps the source's defines (a visual's copy); without it the copy holds only what three and the registration set.
+ * `carryBurn` lets a burn hook the source carries go along (the far hull belongs to the same visual); otherwise a burn
+ * record never crosses to the copy. Outside a family the copy keeps the chain bare, and refuses a cascade material.
+ */
+function copyIntoRegistration<T extends THREE.Material>(source: T, family: VehicleMaterialFamily | undefined, options: {
+  ownDefines: boolean;
+  carryBurn?: boolean;
+  configure?: (clone: T) => void;
+  patch?: (shader: MaterialShader) => void;
+  keySuffix?: string;
+}): T {
   const burnU = source.userData.__burnU;
   const clone = source.clone() as T;
   delete clone.userData.__burnU;
-  // (274) a paint whose searchlight lens is in its own mesh carries the night mask; the far draw lights that lens in
-  // its own emission slot, so the copy skips the mask (engine/nightEmissionMaterial.ts) and the lamps never drive it
-  if (clone.userData.nightEmissionMask === true) clone.userData.nightEmissionMask = false;
+  options.configure?.(clone);
   const defines = (source as { defines?: Record<string, unknown> }).defines;
-  if (defines) (clone as { defines?: Record<string, unknown> }).defines = { ...defines };
-  const chain = source.onBeforeCompile, key = `${source.customProgramCacheKey()}${keySuffix}`;
-  family.setup(clone);
-  clone.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
-    const outer = vehicleCompileTarget;
-    // oxlint-disable-next-line typescript/no-this-alias
-    vehicleCompileTarget = this;
-    try { chain.call(this, shader, renderer); }
-    finally { vehicleCompileTarget = outer; }
-    patch(shader);
-  };
+  if (defines && options.ownDefines) (clone as { defines?: Record<string, unknown> }).defines = { ...defines };
+  const chain = source.onBeforeCompile, key = `${source.customProgramCacheKey()}${options.keySuffix ?? ''}`;
+  const patch = options.patch;
+  if (family) {
+    family.setup(clone);
+    clone.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
+      const outer = vehicleCompileTarget;
+      // the compile hook names its own material to the family's shared setup for the duration of the call (not an alias)
+      // oxlint-disable-next-line typescript/no-this-alias
+      vehicleCompileTarget = this;
+      try { chain.call(this, shader, renderer); }
+      finally { vehicleCompileTarget = outer; }
+      patch?.(shader);
+    };
+  } else {
+    // the cascade setup keys the shader it refreshes by the material in its hook's closure: outside a family a copy
+    // would take its source's entry over (reportUnregisteredCascadeClone)
+    if (defines && 'USE_CSM' in defines) throw new Error('an unregistered cascade material cannot be copied for another visual');
+    if (patch) throw new Error('a patched copy needs a registration family');
+    clone.onBeforeCompile = chain;
+  }
   clone.customProgramCacheKey = () => key;
-  if (burnU) clone.userData.__burnU = burnU;
+  if (options.carryBurn && burnU) clone.userData.__burnU = burnU;
   if (UNLIT_VEHICLE_TAGGED.has(source)) UNLIT_VEHICLE_TAGGED.add(clone);
   return clone;
 }
