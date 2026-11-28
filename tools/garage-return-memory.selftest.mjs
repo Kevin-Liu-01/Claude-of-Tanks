@@ -49,8 +49,8 @@ assert.equal(ruinFireRule(fire(1000)).pass, false, 'ruin control: a +1 GB GPU st
 // neither is drawn: the impostor is stale, the pool's is counted per pool only. Control: the same entry untagged is stale.
 const material = (name, pool) => ({ type: 'MeshStandardMaterial', name, userData: pool ? { cotPagePool: pool } : {} });
 const ledger = (impostorTagged, vehicleCheck = true) => {
-  const pool = material('fx-rubble-body', 'fx-rubble-body');
-  const impostor = material('horizon-forest-impostor-v2', impostorTagged ? 'fx-rubble-body' : null);
+  const pool = material('fx-crater-marks', 'fx-crater-marks');
+  const impostor = material('horizon-forest-impostor-v2', impostorTagged ? 'fx-crater-marks' : null);
   const track = material('cot:track-steel');
   const shaders = new Map([[material('cot:gunmetal'), {}]]);
   const scene = { traverse() {} };
@@ -67,7 +67,7 @@ const ledger = (impostorTagged, vehicleCheck = true) => {
 };
 const v3 = ledger(false).reading;
 assert.equal(v3.staleTotal, 1, 'ledger: the untagged undrawn impostor of the released world is stale');
-assert.deepEqual(v3.pooled, { 'fx-rubble-body': 1 }, 'ledger: the pool-tagged material is counted per pool, not stale');
+assert.deepEqual(v3.pooled, { 'fx-crater-marks': 1 }, 'ledger: the pool-tagged material is counted per pool, not stale');
 assert.equal(ledger(true).reading.staleTotal, 0, 'ledger: tagged, the same entry is pooled');
 // the v3 scope (Main 2026-11-27): a vehicle-registered entry is listed apart in full, never judged; control: a page
 // without the vehicle check counts it as a world entry
@@ -78,7 +78,7 @@ assert.equal(unscoped.staleTotal, 1, 'ledger control: without the page\'s vehicl
 assert.match(registryV3([{ point: 'garage-after-gc', battle: 2, registry: unscoped }]).note, /counted as world/, 'v3: an unscoped page is said');
 const v3Sample = (r) => ({ point: 'garage-after-gc', battle: 2, registry: r });
 assert.equal(registryV3([v3Sample(v3)]).pass, false, 'v3: an untagged stale entry fails');
-assert.equal(registryV3([v3Sample({ staleTotal: 0, stale: {}, pooledTotal: 3, pooled: { 'fx-rubble-body': 3 } })]).pass, true, 'v3: pool-tagged entries alone pass');
+assert.equal(registryV3([v3Sample({ staleTotal: 0, stale: {}, pooledTotal: 3, pooled: { 'fx-crater-marks': 3 } })]).pass, true, 'v3: pool-tagged entries alone pass');
 assert.equal(registryV3([]).pass, null, 'v3: no readings, no verdict');
 
 console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry');
