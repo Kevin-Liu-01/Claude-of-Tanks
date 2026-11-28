@@ -37,12 +37,15 @@
 // trip is 86, the guard's). The pure rules are pinned by tools/garage-return-memory.selftest.mjs.
 import { snapshotRetainerPaths } from './heap-retainers.mjs';
 import { execFile, execFileSync } from 'node:child_process';
-import { appendFileSync, createWriteStream, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import os from 'node:os';
 import { launchGuardedBrowser, measureTree, parseFootprint, parsePsRows } from './browser-launch.mjs';
 import { readinessExpression } from './game-readiness.mjs';
-import { pinnedOpponents } from './frame-budget-probe.mjs';
+import { awaitTextures, freezeBattle, grassSettled, pinnedOpponents } from './frame-budget-probe.mjs';
+import { captureLuminance, compareCaptureSet, decodeLum, encodeLum, interiorChanges } from './frame-capture-compare.mjs';
+import { applyGroundPose } from './map-probe-runtime.mjs';
+import { selectMapViews } from './map-view-probe-views.mjs';
 
 const TOOL = 'garage-return-memory';
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -90,6 +93,14 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // objects on every battle tank's root, its meshes' geometry and its paint textures; at the Garage after GC, which are
     // still alive and (from a snapshot parsed as it streams) their shortest strong retainer paths
     tankRetainers: argv.includes('--tank-retainers'),
+    // (--drawn-view=<view>, roster-growth-279, the D receipt) after each entry: the battle frozen, every vehicle hidden, the
+    // world's textures and grass settled, the map-view probe's ground pose <view>, and two luminance captures
+    // (<label>-b<N>-1.lum, -2.lum); at the end each later battle on battle 1's map against battle 1, on stable pixels,
+    // with whether its world was battle 1's or rebuilt. A drawn run's memory is not judged (the captures freeze it).
+    drawnView: arg('drawn-view', null),
+    // (--garage-pick=<battle>:<map>,...) at the Garage after that battle, before its GC, the Garage's own map pick
+    // (__DEBUG.garage.setSelectedMap: onMapSelect, the desktop release of a dormant battlefield off the pick)
+    garagePick: Object.fromEntries(arg('garage-pick', '').split(',').filter(Boolean).map((e) => { const [b, m] = e.split(':'); return [Number(b), m]; })),
     // (--sequence=map:mode[:spec],...) a battle per entry in order (the Reddit capture's set a: verdant:standard:leo2a6,
     // desert:air_support:m1a1_abrams_sa, frontier:drone:t90m); --battles is its length
     sequence: arg('sequence', '').split(',').filter(Boolean).map((entry) => { const [map, mode, spec] = entry.split(':'); return { map, mode, spec }; }),
@@ -642,11 +653,40 @@ export function plantTankMarkers(battle) {
   return counts;
 }
 
+/** (--drawn-view) Each later battle on battle 1's map against battle 1: its two captures against battle 1's two, on the
+ *  pixels each pair reproduces (frame-capture-compare's set), with the interior changes (away from any unstable pixel). */
+export function drawnCompare(drawn, read) {
+  const first = drawn.find((d) => d.battle === 1);
+  if (!first) return [];
+  const [a1, a2] = first.files.map(read);
+  return drawn.filter((d) => d.battle > 1 && d.map === first.map).map((d) => {
+    const [b1, b2] = d.files.map(read);
+    const set = compareCaptureSet(a1.data, a2.data, b1.data, b2.data, 1);
+    const interior = interiorChanges(set.classes, a1.width, a1.height, a1.data, b1.data);
+    const { classes, ...counts } = set;
+    return { battle: d.battle, map: d.map, world: d.sameWorldAsBattle1 ? 'kept' : 'rebuilt', stats: { ...counts, interior: interior.count, interiorMax: interior.max } };
+  });
+}
+
+/**
+ * (roster-growth-279, the D bar) A release that rebuilds a world draws what the kept world drew: FIX's battle on the map
+ * again must have REBUILT its world (the control: BASE kept it), and its interior changes against battle 1 are within
+ * BASE's own (the re-entry's noise with nothing rebuilt) plus `slack` pixels.
+ */
+export function drawnVerdict(fixRow, baseRow, slack = 50) {
+  if (!fixRow || !baseRow) return { pass: false, why: 'missing a row' };
+  if (fixRow.world !== 'rebuilt') return { pass: false, why: 'FIX kept the world: nothing was released' };
+  if (baseRow.world !== 'kept') return { pass: false, why: 'BASE rebuilt too: the control does not separate them' };
+  const bar = baseRow.stats.interior + slack;
+  return { pass: fixRow.stats.interior <= bar, fix: fixRow.stats.interior, base: baseRow.stats.interior, bar };
+}
+
 export function judgement(o, samples, ruinRule = null) {
   if (o.snapshots?.length) {
     return { diagnostic: true, judged: false, note: `diagnostic, not judged (--snapshots=${o.snapshots.join(',')}: a heap snapshot inflates the renderer it measures)` };
   }
   if (o.tankRetainers) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--tank-retainers takes heap snapshots)' };
+  if (o.drawnView) return { diagnostic: true, judged: false, note: 'a drawn receipt: its memory is not judged (the captures freeze and hide the battle)' };
   if (o.battles === 1 && ruinRule) return { pass: ruinRule.pass, ruin: true };
   return o.repeatAfter ? repeatRule(samples, o.repeatAfter, { band: o.band }) : bandVerdict(samples, o.band, o.battles);
 }
@@ -942,6 +982,24 @@ export async function runGarageReturnMemory(o) {
           terrain: ref(terrain), craterMesh: ref(terrain?.userData?.craterMesh) } });
       }, battle);
       if (o.bufferCensus) log(`  tagged ${battle}: ${JSON.stringify(await page.evaluate(() => window.__BR279_TAG?.() ?? null)).slice(0, 1500)}`);
+      if (o.drawnView) {
+        await page.evaluate(freezeBattle, 'pinned');
+        const hidden = await page.evaluate(() => { let n = 0; for (const e of window.__DEBUG.game.tanks) { const r = e.visual?.root; if (!r) continue; r.visible = false; r.traverse((x) => x.layers.disableAll()); delete r.userData?.nearShadowDetail; n++; } return n; });
+        const textures = await page.evaluate(awaitTextures, 60_000);
+        await page.waitForFunction(grassSettled, { timeout: 60_000, polling: 250 }).catch(() => log('  drawn: grass did not settle in 60 s'));
+        const pose = await applyGroundPose(page, selectMapViews([o.drawnView])[0]);
+        await sleep(1500);
+        const files = [];
+        for (const k of [1, 2]) {
+          const lum = await page.evaluate(captureLuminance);
+          const file = join(o.out, `${o.label}-b${battle}-${k}.lum`);
+          writeFileSync(file, encodeLum(lum)); files.push(file);
+          await sleep(700);
+        }
+        const world = await page.evaluate((n) => { const refs = window.__WORLD_REFS ?? []; const now = window.__DEBUG.world; const first = refs.find((r) => r.battle === 1)?.ref.deref(); return { map: now?.mapId, sameAsBattle1: n > 1 ? first === now : null }; }, battle);
+        (report.drawn ??= []).push({ battle, map: world.map, sameWorldAsBattle1: world.sameAsBattle1, hidden, textures, pose: { cam: pose.cam, at: pose.at }, files });
+        log(`  drawn ${battle}: ${world.map} hidden ${hidden} textures ${JSON.stringify(textures)} world ${world.sameAsBattle1 == null ? '-' : world.sameAsBattle1 ? 'battle 1\'s' : 'rebuilt'}`);
+      }
       const s0 = await sample('start', battle);
       s0.entryMs = entryMs;
       s0.roster = await page.evaluate(() => window.__DEBUG.game.tanks.map((t) => t.specId ?? t.spec?.id ?? '?'));
@@ -1045,6 +1103,11 @@ export async function runGarageReturnMemory(o) {
       }
       await page.waitForFunction(readinessExpression('garage'), { timeout: 300_000, polling: 500 });
       await sleep(3000);
+      if (o.garagePick[battle]) {
+        await page.evaluate((m) => window.__DEBUG.garage.setSelectedMap(m), o.garagePick[battle]);
+        log(`  garage pick ${battle}: ${o.garagePick[battle]}`);
+        await sleep(2000);
+      }
       if (o.garageReleaseLists) await page.evaluate(() => window.__DEBUG.renderer?.renderLists?.dispose?.());
       await collect();
       await sample('garage-after-gc', battle);
@@ -1062,6 +1125,10 @@ export async function runGarageReturnMemory(o) {
         }
       }
       if (o.snapshots.includes(battle)) report.snapshots = [...(report.snapshots ?? []), await snapshot(battle)];
+    }
+    if (o.drawnView && report.drawn?.length) {
+      report.drawnCompare = drawnCompare(report.drawn, (f) => decodeLum(readFileSync(f)));
+      for (const row of report.drawnCompare) log(`drawn b1->b${row.battle} (${row.map}, world ${row.world}): ${JSON.stringify(row.stats)}`);
     }
     report.registryV3 = registryV3(report.samples);
     log(`registry v3 ${JSON.stringify({ pass: report.registryV3.pass, note: report.registryV3.note, rows: report.registryV3.rows.map(({ battle, staleTotal, pooled, vehicleTotal }) => ({ battle, staleTotal, pooled, vehicleTotal })) })}`);

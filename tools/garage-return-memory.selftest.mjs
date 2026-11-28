@@ -5,7 +5,7 @@
 // control. The registry ledger (v3): a page-lifetime pool's tagged materials are counted apart, an untagged undrawn
 // entry of a released world is stale.
 import assert from 'node:assert/strict';
-import { judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, slopeRule } from './garage-return-memory.mjs';
+import { drawnCompare, drawnVerdict, judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, slopeRule } from './garage-return-memory.mjs';
 
 const garage = (series) => series.map((r, i) => ({ point: 'garage-after-gc', battle: i + 1, ...r }));
 const flat = garage([2200, 2260, 2240, 2290, 2270, 2300].map((mb) => ({ rendererMb: mb, gpuMb: 2600, jsHeapUsedMb: 240 })));
@@ -81,4 +81,26 @@ assert.equal(registryV3([v3Sample(v3)]).pass, false, 'v3: an untagged stale entr
 assert.equal(registryV3([v3Sample({ staleTotal: 0, stale: {}, pooledTotal: 3, pooled: { 'fx-crater-marks': 3 } })]).pass, true, 'v3: pool-tagged entries alone pass');
 assert.equal(registryV3([]).pass, null, 'v3: no readings, no verdict');
 
-console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry');
+// ---- (roster-growth-279) the D receipt: a rebuilt world against the kept one, on pixels each pair reproduces ----
+{
+  const W = 8, H = 8;
+  const img = (fill, patch = null) => { const d = new Uint8Array(W * H).fill(fill); if (patch) for (const [p, v] of patch) d[p] = v; return { width: W, height: H, data: d }; };
+  const files = { a1: img(100), a2: img(100), same1: img(100), same2: img(100), moved1: img(100, [[27, 160], [28, 160]]), moved2: img(100, [[27, 160], [28, 160]]) };
+  const rows = drawnCompare([
+    { battle: 1, map: 'verdant', sameWorldAsBattle1: null, files: ['a1', 'a2'] },
+    { battle: 2, map: 'verdant', sameWorldAsBattle1: false, files: ['same1', 'same2'] },
+    { battle: 3, map: 'verdant', sameWorldAsBattle1: true, files: ['moved1', 'moved2'] },
+    { battle: 4, map: 'desert', sameWorldAsBattle1: false, files: ['a1', 'a2'] },
+  ], (f) => files[f]);
+  assert.deepEqual(rows.map((r) => [r.battle, r.world, r.stats.interior]), [[2, 'rebuilt', 0], [3, 'kept', 2]],
+    'battle 1\'s map again only; the interior changes are the stable pixels that moved');
+  const fix = rows[0], base = { ...rows[1], world: 'kept' };
+  assert.equal(drawnVerdict(fix, base, 0).pass, true, 'a rebuilt world within the kept re-entry\'s own noise passes');
+  assert.equal(drawnVerdict({ ...fix, world: 'kept' }, base).pass, false, 'control: FIX that released nothing fails');
+  assert.equal(drawnVerdict(fix, { ...base, world: 'rebuilt' }).pass, false, 'a BASE that rebuilt too does not separate them');
+  assert.equal(drawnVerdict({ ...fix, stats: { interior: 500 } }, { ...base, stats: { interior: 2 } }, 50).pass, false,
+    'a rebuild that draws differently fails');
+  assert.equal(judgement({ drawnView: 'centre-far', snapshots: [] }, []).judged, false, 'a drawn run\'s memory is not judged');
+}
+
+console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry; the drawn receipt needs a FIX rebuild within BASE\'s re-entry noise');
