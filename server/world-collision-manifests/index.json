@@ -68,8 +68,8 @@
       "concealers": 8325
     },
     "fjord": {
-      "bytes": 2212180,
-      "sha256": "0101591d28f0ad548abdf557238d51b3a40515fe79abac0fc4b67b5d3cd4c9ee",
+      "bytes": 2212205,
+      "sha256": "9ba6f188f58d6242f35529c35f7d079370603ec6f102594bb2fce5d6d7cccdfc",
       "obstacles": 7119,
       "colliders": 7952,
       "concealers": 6854
@@ -110,8 +110,8 @@
       "concealers": 1036
     },
     "foundry": {
-      "bytes": 1844899,
-      "sha256": "28109f22ce634ad8a42d4fa8d39731c7f52f1b2d0ff8b2056bca5be4cefb7061",
+      "bytes": 1844898,
+      "sha256": "282c1f203a154995d0f542745fe965490258c7153a0df7bf3985bdd1afa53257",
       "obstacles": 4118,
       "colliders": 5023,
       "concealers": 2730
@@ -344,8 +344,8 @@
         "concealers": 1036
       },
       "foundry": {
-        "bytes": 1844899,
-        "sha256": "28109f22ce634ad8a42d4fa8d39731c7f52f1b2d0ff8b2056bca5be4cefb7061",
+        "bytes": 1844898,
+        "sha256": "282c1f203a154995d0f542745fe965490258c7153a0df7bf3985bdd1afa53257",
         "obstacles": 4118,
         "colliders": 5023,
         "concealers": 2730
