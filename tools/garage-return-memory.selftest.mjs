@@ -5,7 +5,7 @@
 // control. The registry ledger (v3): a page-lifetime pool's tagged materials are counted apart, an untagged undrawn
 // entry of a released world is stale.
 import assert from 'node:assert/strict';
-import { drawnVerdict, judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, slopeRule } from './garage-return-memory.mjs';
+import { allocSites, drawnVerdict, judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, slopeRule } from './garage-return-memory.mjs';
 
 const garage = (series) => series.map((r, i) => ({ point: 'garage-after-gc', battle: i + 1, ...r }));
 const flat = garage([2200, 2260, 2240, 2290, 2270, 2300].map((mb) => ({ rendererMb: mb, gpuMb: 2600, jsHeapUsedMb: 240 })));
@@ -26,6 +26,19 @@ assert.equal(judgement(parseArgs(['--dist=/tmp/x', '--battles=6']), flat).pass, 
 const pressed = judgement(parseArgs(['--dist=/tmp/x', '--battles=6', '--pressure']), flat);
 assert.equal(pressed.diagnostic, true, 'a --pressure run is diagnostic');
 assert.equal('pass' in pressed, false, 'and carries no PASS/FAIL, even on a flat series');
+assert.equal(judgement(parseArgs(['--dist=/tmp/x', '--battles=6', '--alloc-sampling=1']), flat).diagnostic, true, 'an --alloc-sampling run is diagnostic');
+{
+  // a sampling profile's live bytes by stack, innermost frame first
+  const frame = (functionName, url, lineNumber) => ({ functionName, url, lineNumber });
+  const profile = { head: { callFrame: frame('(root)', '', -1), selfSize: 0, children: [
+    { callFrame: frame('build', 'https://x/terrain.js', 9), selfSize: 100, children: [
+      { callFrame: frame('alloc', 'https://x/materials.js', 41), selfSize: 3000, children: [] }] },
+    { callFrame: frame('', 'https://x/map.js', 0), selfSize: 50, children: [] }] } };
+  const sites = allocSites(profile);
+  assert.equal(sites.total, 3150);
+  assert.deepEqual(sites.top.map((r) => [r.stack, r.bytes]), [
+    ['alloc@materials.js:42 < build@terrain.js:10 < (root)@:0', 3000], ['build@terrain.js:10 < (root)@:0', 100], ['(anon)@map.js:1 < (root)@:0', 50]]);
+}
 
 // the slope rule
 assert.equal(slopeRule(flat).result, 'FLAT', 'slope: the flat series is FLAT');

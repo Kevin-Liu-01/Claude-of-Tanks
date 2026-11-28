@@ -20,7 +20,9 @@
 // property paths from window to an alive one), --buffer-census (ArrayBuffers >= 256 KB and canvases by creation site and
 // battle), --entry-trace (footprint and resident worlds through each entry), --pressure (after each Garage-after-GC reading a
 // simulated critical memory-pressure notification and a second reading, garage-after-pressure: what the allocators hand
-// back is held free memory, not live; DIAGNOSTIC, NOT JUDGED, since the purge changes every later reading).
+// back is held free memory, not live; DIAGNOSTIC, NOT JUDGED, since the purge changes every later reading),
+// --alloc-sampling=N (V8's sampling heap profiler from the Garage after battle N: at each later Garage, the live JS
+// allocations made since, by allocation stack, with no snapshot; DIAGNOSTIC, NOT JUDGED).
 // The rules (each pre-registered with Main, 2026-11-27): slopeRule (RETAINS when the Garage-after-GC renderer's slope over
 // >= 6 battles exceeds 5 % of battle 1's a battle), repeatRule (--roster=rotate --repeat-after=N), ruinFireRule (one battle
 // with a drive), else the band (the last battle's readings within --band of battle 1's).
@@ -73,6 +75,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // (--entry-trace) through each battle's entry, about every second: the renderer, GPU process and tree (footprint-raised),
     // the world cache's ids and the page's phase (Main 2026-11-27: does an entry hold three worlds until the new one activates?)
     entryTrace: argv.includes('--entry-trace'), pressure: argv.includes('--pressure'),
+    allocSampling: arg('alloc-sampling', null) == null ? null : Number(arg('alloc-sampling')),
     // (--battle-draws, roster-growth-279, diagnostic) each frame's separate draw calls by program (a multi-draw call is one),
     // the most in any frame per program and per battle (window.__BR279_BATTLE; 0 the Garage); each start and Garage sample
     // logs the battle's programs over 30 draws a frame (ANGLE Metal keeps GPU memory per draw of a heavy program past ~30)
@@ -702,6 +705,24 @@ export function plantTankMarkers(battle) {
   return counts;
 }
 
+/** (--alloc-sampling) A sampling heap profile's live bytes by allocation stack (the top 4 frames), largest first. */
+export function allocSites(profile) {
+  const by = new Map();
+  let total = 0;
+  const walk = (node, frames) => {
+    const f = node.callFrame;
+    const here = f.functionName || f.url ? [`${f.functionName || '(anon)'}@${(f.url || '').split('/').pop()}:${f.lineNumber + 1}`, ...frames] : frames;
+    if (node.selfSize) {
+      const key = here.slice(0, 4).join(' < ') || '(root)';
+      by.set(key, (by.get(key) ?? 0) + node.selfSize);
+      total += node.selfSize;
+    }
+    for (const c of node.children ?? []) walk(c, here);
+  };
+  walk(profile.head, []);
+  return { total, top: [...by].map(([stack, bytes]) => ({ stack, bytes })).sort((a, b) => b.bytes - a.bytes).slice(0, 200) };
+}
+
 /** (--drawn-pair, D v2) Two runs' captures at one battle: the interior changes (away from any unstable pixel) in the world,
  *  the frame's lower three quarters, and the step of the sky's mean luminance, its top quarter (the sky varies run to run). */
 export function drawnRegions(x, y, read) {
@@ -763,6 +784,7 @@ export function judgement(o, samples, ruinRule = null) {
   }
   if (o.tankRetainers) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--tank-retainers takes heap snapshots)' };
   if (o.pressure) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--pressure purges the allocators every later reading measures)' };
+  if (o.allocSampling != null) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--alloc-sampling profiles the heap it measures)' };
   if (o.drawnView) return { diagnostic: true, judged: false, note: 'a drawn receipt: its memory is not judged (the captures freeze and hide the battle)' };
   if (o.battles === 1 && ruinRule) return { pass: ruinRule.pass, ruin: true };
   return o.repeatAfter ? repeatRule(samples, o.repeatAfter, { band: o.band }) : bandVerdict(samples, o.band, o.battles);
@@ -1207,6 +1229,17 @@ export async function runGarageReturnMemory(o) {
       if (o.garageReleaseLists) await page.evaluate(() => window.__DEBUG.renderer?.renderLists?.dispose?.());
       await collect();
       await sample('garage-after-gc', battle);
+      if (o.allocSampling != null && battle > o.allocSampling) {
+        const { profile } = await cdp.send('HeapProfiler.getSamplingProfile');
+        const sites = allocSites(profile);
+        writeFileSync(join(o.out, `${o.label}-alloc-${battle}.json`), JSON.stringify(sites));
+        log(`  alloc ${battle} (live since Garage ${o.allocSampling}): ${(sites.total / 1e6).toFixed(1)} MB`);
+        for (const r of sites.top.slice(0, 25)) log(`    ${(r.bytes / 1e6).toFixed(1).padStart(7)} MB  ${r.stack}`);
+      }
+      if (o.allocSampling === battle) {
+        await cdp.send('HeapProfiler.startSampling', { samplingInterval: 32768 });
+        log(`  alloc sampling from Garage ${battle}`);
+      }
       if (o.pressure) {
         await cdp.send('Memory.simulatePressureNotification', { level: 'critical' });
         await collect();
