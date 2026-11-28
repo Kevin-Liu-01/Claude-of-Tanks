@@ -38,7 +38,36 @@ for (const [name, text, prefix] of [['solo', solo, 'game\\._destruction\\?\\.'],
 assert.match(authority, /advanceRepairs\(dt\);\s*advanceDestruction\(\);\s*updateVisibility\(\);/, 'the authority steps destruction before sight');
 // (2026-10-29) both clock their ground with the match: a collapsed structure's heap rises over RUBBLE_GROW_S with its fall.
 // The solo step had none, and on the page's own battle every heap stood up whole the instant its building came down
-assert.match(authority, /timeS \+= dt;\s*\/\/[^\n]*\n\s*ground\.setTime\(timeS\);/, 'the authority clocks its ground each tick');
+// (destruction-parity-ast-279) the authority's claim read as stepPlaying's statements, as the solo step's is below:
+// mp-migration-drift-279 (b9c528048b) put `battleS += dt;` between the clock and the ground and the old regex pinned
+// their adjacency. The claim: the tick that advances the clock sets the ground to it, the ground after the clock, with
+// nothing between them that can leave the step (only plain expression statements)
+const authorityClocksGround = (text) => {
+  const file = ts.createSourceFile('authoritativeMatch.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  let step = null;
+  const find = (node) => {
+    if (step) return;
+    if (ts.isFunctionDeclaration(node) && node.name?.text === 'stepPlaying') { step = node; return; }
+    ts.forEachChild(node, find);
+  };
+  find(file);
+  if (!step?.body) return false;
+  const body = step.body.statements;
+  const flat = (node) => node.getText(file).replace(/\s+/g, ' ');
+  const clock = body.findIndex((node) => flat(node) === 'timeS += dt;');
+  const ground = body.findIndex((node) => flat(node) === 'ground.setTime(timeS);');
+  return clock >= 0 && ground > clock && body.slice(clock + 1, ground).every(ts.isExpressionStatement);
+};
+assert.ok(authorityClocksGround(authority),
+  'the authority clocks its ground each tick (the ground set after the clock, both in stepPlaying\'s body, nothing between them can leave the step)');
+{
+  const groundFirst = authority.replace(/(    timeS \+= dt;\n)([\s\S]*?)(    ground\.setTime\(timeS\);\n)/, '$3$1$2');
+  const noGround = authority.replace(/    ground\.setTime\(timeS\);\n/, '');
+  const leavesBetween = authority.replace(/(    timeS \+= dt;\n)/, '$1    if (battleS < 0) return;\n');
+  assert.ok(groundFirst !== authority && !authorityClocksGround(groundFirst), 'planted control: the ground set before the clock fails the receipt');
+  assert.ok(noGround !== authority && !authorityClocksGround(noGround), 'planted control: a tick that never sets the ground fails the receipt');
+  assert.ok(leavesBetween !== authority && !authorityClocksGround(leavesBetween), 'planted control: a step that can leave between the clock and the ground fails the receipt');
+}
 // (reds-sweep2-276) read as the step's statements, not adjacent text: replay-system's tick count (b2efbb3efb,
 // `game.tick++`) landed between the clock and the ground and the old regex pinned their adjacency. The claim is that
 // every step that advances the clock sets the ground to it: both are statements of simStep's own body, the ground after
