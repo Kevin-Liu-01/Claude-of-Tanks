@@ -71,6 +71,14 @@ interface BattleExitState<Visual extends LifecycleVisual = LifecycleVisual> {
   /** The battle's crush press ledger (sim/crushPress.ts) and ram pair cooldowns (state.ts), keyed by its world records and hulls. */
   _crushPress?: RuntimeValue | null;
   _ramPairT?: Map<string, number>;
+  /** The battle's world bindings (state.ts setupBattle): its obstacle query and the world it was made for, the hulls'
+   *  support field on it, the bots' navigation grid and its wreck footprints. */
+  _obstacleQuery?: RuntimeValue | null;
+  _obstacleWorld?: RuntimeValue | null;
+  _supportField?: RuntimeValue | null;
+  _botNavigation?: RuntimeValue | null;
+  _navigationWrecks?: RuntimeValue[];
+  _navigationWreckTicks?: number;
 }
 
 export function resetBattleTankForGarage({
@@ -192,4 +200,14 @@ export function clearBattleAfterExit<Visual extends LifecycleVisual>({
   // through the Garage until the next battle's reset
   game._crushPress = null;
   game._ramPairT?.clear();
+  // (roster-growth-279) the battle's world bindings leave with it: _obstacleWorld kept the last battle's world reachable
+  // through the Garage after the desktop release dropped it (a heap snapshot's retainer path, Window > game >
+  // _obstacleWorld), so its JS side (collapse models, CPU geometry, canvases) stood beside the next battle's build. The
+  // next setupBattle binds all of them again before its first step.
+  game._obstacleQuery = null;
+  game._obstacleWorld = null;
+  game._supportField = null;
+  game._botNavigation = null;
+  game._navigationWrecks = [];
+  game._navigationWreckTicks = 0;
 }
