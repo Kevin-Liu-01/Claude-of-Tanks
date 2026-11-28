@@ -132,6 +132,29 @@ function twoWorlds(drop) {
   assert.equal(second.size, 1);
   assert.equal([...second][0].map, b.surfaces.get('brick').map, 'the next world\'s brick on its own texture');
   fx.resetAll();
+
+  // (roster-growth-279) a released world leaves the runtime: its materials go now, not at the next battle's binding
+  // (patchedWorld kept the desktop-released world reachable through the Garage); another world's release changes nothing
+  assert.equal(fx.releaseWorld({}), false, 'a world the runtime is not bound to: nothing');
+  assert.equal(rubbleMaterials().size, 1, 'and its materials stay');
+  const bound = current;
+  assert.equal(fx.releaseWorld(bound), true, 'the bound world lets go');
+  for (const m of second) assert.ok(!reg.registered.has(m) && reg.disposed.has(m), 'its rubble materials released and disposed');
+  assert.equal(rubbleMaterials().size, 0, 'no body mesh draws them');
+  assert.equal(fx.releaseWorld(bound), false, 'released once');
+  const c = worldOf(['plaster']);
+  current = seamOf(c);
+  fx.warmStructures(new THREE.Vector3(0, 0, 0));
+  assert.equal([...rubbleMaterials()][0].map, c.surfaces.get('plaster').map, 'the next world binds afresh');
+  fx.resetAll();
+}
+
+// ---- main.ts: every world the coordinator releases leaves the fx runtime (worldBuildCoordinator onReleased) ----
+{
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+  assert.match(main, /onReleased: \(world\) => \{ fxRuntimeAccess\.current\?\.releaseWorld\(world\); \}/,
+    'the coordinator\'s release reaches the fx runtime');
 }
 
 console.log('rubbleWorldLifetime selftest: ok');

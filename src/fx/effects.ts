@@ -700,6 +700,10 @@ export interface FxRuntime {
    *  compiles the world after this builds the masked programs the battle draws (the MP entry compiled the unpatched ones
    *  and its black watchdog linked twelve masked variants synchronously, 1.4 s). Idempotent per world. */
   prepareWorldMaterials(): void;
+  /** (roster-growth-279) A released world's binding goes: the world, its bucket materials and warm surfaces, and the
+   *  rubble's materials on its textures (the next attachWorld binds afresh). Bound to another world, nothing changes.
+   *  True when it let one go. */
+  releaseWorld(world: unknown): boolean;
   setFrozen(frozen: boolean, atTimeS?: number | null): void;
   resetSeed(seed: number): void;
   /** Pin the shared fx clock to exactly `atTimeS` (every live stamp keeps its age). */
@@ -1555,6 +1559,14 @@ function* createFxSteps(
     });
     // (roster-growth-279) the rubble's materials draw the world's textures: those of a world no longer bound go with it
     rubble?.retainBuckets(bucketMaterials.keys());
+  }
+  function releaseWorld(w: unknown): boolean {
+    if (!patchedWorld || w !== patchedWorld) return false;
+    patchedWorld = null;
+    bucketMaterials.clear();
+    warmSurfaces.length = 0;
+    rubble?.retainBuckets([]);
+    return true;
   }
   if (vol) group.add(vol.group);
   // (FX lane 10-14) a missile's smoke trail, a soft tube born at its nozzle (missileTrails.ts), and a wire-guided missile's
@@ -8475,6 +8487,7 @@ function* createFxSteps(
     clearFractureCasters(): void {
       fractureStages?.clearWarm();
     },
+    releaseWorld,
     warmStructures(pos: THREE.Vector3): number {
       attachWorld();
       const laid = stages ? stages.warm(pos, bucketMaterials.keys()) : 0;

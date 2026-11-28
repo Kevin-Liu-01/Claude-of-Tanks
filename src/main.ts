@@ -718,6 +718,9 @@ worldRuntime = createWorldActivationRuntime<
     releaseShadowMaterial: (resource) => lighting.releaseShadowMaterial(resource),
     acquireBackgroundWork: (kind, stillValid) =>
       garageIdleWorkCoordinator.acquire(kind, stillValid),
+    // (roster-growth-279) a released world leaves the fx runtime's structure binding (its patchedWorld kept the
+    // desktop-released world reachable through the Garage: a heap snapshot's retainer path)
+    onReleased: (world) => { fxRuntimeAccess.current?.releaseWorld(world); },
   },
   swapSceneWorld: (previous, next) => garagePhasePresentation.swapWorld(previous, next),
   setSceneWorldActive: (root, active) => garagePhasePresentation.setWorldActive(root, active),
