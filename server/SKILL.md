@@ -19,7 +19,7 @@ tree with the cutover of 2026-09-29 (`docs/MULTIPLAYER-V2.md` §13.10).
   §13): `MatchActor` (one room: roster, the authority, the loop, seat admission,
   lag compensation, interest-tiered snapshots), the binary wire in `src/mp/wire`,
   seat tokens (`seatToken.ts`) the room service signs, `service.ts` +
-  `localRoomService.ts` (the in-process match the LAN helper and the receipts
+  `serviceRooms.ts` (the in-process match the LAN helper and the receipts
   use), `server/match/README.md`. The same actor runs in the host commander's
   browser (`src/mp/host`).
 - Scaling with the player count (`docs/MULTIPLAYER-V2.md` §13.30): a viewer
@@ -38,8 +38,7 @@ tree with the cutover of 2026-09-29 (`docs/MULTIPLAYER-V2.md` §13.10).
   per-map collision shards (`collisionManifestCodec.ts`, `collisionManifestLoader.ts`,
   `mapResourceCache.ts`); do not hand-edit their records or checksum index. Keep
   idle map retention bounded and release active terrain leases on teardown.
-  `dedicatedWorldCollisionBrowser.ts` is the browser-side loader the manifest
-  receipt compares against.
+  The browser host fetches the same shards through `src/mp/host/worldCollision.ts`.
 - `pacingRoster.test-support.ts` is the battle-pacing gate's roster fixture
   (`battlePacing.selftest.mjs`, `tools/pacing-trace.mjs`): the seeded
   era-matched bot fill the gate's bands were measured over.

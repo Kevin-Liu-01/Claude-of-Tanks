@@ -40,7 +40,7 @@ Nothing shipped imports `tools/`. The Field Manual's chapters and search index (
 
 ## Dependency graph (measured)
 
-3,079 runtime modules (receipts, fixtures, oracles, the Workers' test suites and declarations aside) and 10,132
+At arch-2, 3,079 runtime modules (3,077 after arch-7; `node tools/module-boundaries.mjs --json` gives the current graph) (receipts, fixtures, oracles, the Workers' test suites and declarations aside) and 10,132
 resolved runtime edges (9,285 static, 829 lazy, 18 Worker; type-only edges aside). Area-level edges form one strongly
 connected component of 20 areas: every area can reach every other, so no area can be understood or changed alone. The
 component is not caused by deep entanglement. It was caused by 60 edges from lower areas up to a handful of misplaced

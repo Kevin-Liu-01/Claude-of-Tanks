@@ -235,7 +235,6 @@ request (the conservative rule) and show the published rule beside it.
 |---|---|
 | `src/index.ts` | routes, origin, rate limit; the match socket route answers 503 (the match never runs here) |
 | `src/room.ts` | the `Room` Durable Object: hibernation attachments, SQLite state blob, alarms, deferred socket closes, the actor's ports (the relay issuer among them) |
-| `src/matchHost.ts` | `createMatchHost`: the peer-to-peer host |
 | `src/util.ts`, `src/env.d.ts` | helpers; the secret's type merged into the generated `Env` (the optional relay secrets are read by name) |
 | `test/p2p.test.ts` | Workers-runtime tests of the peer-to-peer host (and the relay without a secret) |
 | `test/rooms.test.ts` | Workers-runtime tests of the room lifecycle |

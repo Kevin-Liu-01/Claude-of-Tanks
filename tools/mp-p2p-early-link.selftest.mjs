@@ -17,7 +17,7 @@ import { memoryStorage, scriptedControls } from '../src/mp/session/headlessSessi
 import { RoomClient } from '../src/mp/room/roomClient.ts';
 import { MatchSession } from '../src/mp/session/matchSession.ts';
 import { RecordingPresentation } from '../src/mp/presentation/adapter.ts';
-import { createInProcessHostPort } from '../src/mp/host/inProcessHost.ts';
+import { createInProcessHostPort } from '../src/mp/host/inProcessHost.test-support.ts';
 import { RtcWorld } from '../src/mp/transport/rtcDouble.test-support.ts';
 import { MATCH_PHASE, ROOM_MATCH_STATUS, SESSION_ROLE, TRANSPORT_STATE } from './mp-states.mjs';
 

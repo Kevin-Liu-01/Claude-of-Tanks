@@ -17,7 +17,7 @@ import { MatchSession } from './matchSession.ts';
 import { RecordingPresentation } from '../presentation/adapter.ts';
 import { Listeners } from '../transport/transport.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
-import { createInProcessHostPort } from '../host/inProcessHost.ts';
+import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
 
 const watchdog = setTimeout(() => { console.error('matchSessionHandOff.selftest: stuck'); process.exit(1); }, 60_000);

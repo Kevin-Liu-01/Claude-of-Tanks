@@ -20,7 +20,7 @@ with the cutover of 2026-09-29. Clients speak `src/mp/wire`.
 | `publisher.ts` | Per-viewer acknowledged-baseline history, keyframe policy, server-side RTT from acks. |
 | `entityRows.ts` | Authority entity → wire row / shell row / viewer section / meta. |
 | `seatToken.ts` | HMAC-SHA256 seat tokens issued by the room service. |
-| `localRoomService.ts` | The room side for tests, receipts, the soak and the LAN helper (roster, tokens, actor start, verdict). |
+| `serviceRooms.ts` | The match service's own room registry for tests, receipts, the soak and the LAN helper (roster, tokens, actor start, verdict); not the room protocol (`server/rooms/localRoomService.ts`). |
 | `link.ts` | The transport contract (`ClientLink`) and the in-memory pair receipts use. |
 | `chat.ts`, `log.ts`, `metrics.ts` | Chat normalization + limits, JSON-lines logger, p50/p95 histogram. |
 

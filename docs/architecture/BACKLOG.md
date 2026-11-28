@@ -40,9 +40,9 @@ changing; take those after it ships.
 | --- | --- | --- | --- | --- |
 | T-config-1 | One rooms-address leaf: `isLocalNetworkHost`, port 8792, `VITE_ROOMS_URL`; pad and play menu read it | 2 resolvers that differ; port in 4 places | misconfigured builds behave alike | open |
 | T-config-2 | Deployment policy out of `api/_lib/policy.ts` into a shared leaf; delete the `src/officialHost.ts` re-export; analytics uses the policy's host check | 3 bypassing importers | none | open |
-| T-mp-2 | Delete `server/dedicatedWorldCollisionBrowser.ts` (only its receipt uses it); point the receipt at `src/mp/host/worldCollision.ts` | | none | open |
+| T-mp-2 | Delete `server/dedicatedWorldCollisionBrowser.ts` (only its receipt used it) | `worldCollision.selftest` already checks the fetched loader | none | DONE arch-7 |
 | T-mp-3 | Pad reconnect loops use `reconnectDelayMs` | `padLobby.ts`, `padLink.ts` | the pad's first retry 250 ms ±20 % (was 500 ms); multiplayer unchanged | DONE arch-5 (approved by Main 2026-11-28): one leaf `src/reconnectBackoff.ts` |
-| T-mp-4 | `inProcessHost.ts` to test support; delete `cloudflare/rooms/src/matchHost.ts` pass-through; rename the two `LocalRoomService` types | | none | open |
+| T-mp-4 | `inProcessHost.ts` to test support; delete `cloudflare/rooms/src/matchHost.ts` pass-through; rename the two `LocalRoomService` types | | none | DONE arch-7 (`inProcessHost.test-support.ts`; the match service's registry is `server/match/serviceRooms.ts` `ServiceRooms`) |
 | T-mp-5 | The physics-module fetch and the `?simKernels` flag parsed once | 2 loaders, 2 parsers | none | open |
 | T-auth-1 | `seatClaims.ts` exports the secret minimum and the usable-secret check; drop the test-only web signer | length in 4 places | token bytes unchanged | DONE arch-4, except `src/mp/host/migrationState.ts` (integ/279 rewrites it; pinned until 279 ships) |
 | T-b64-1 | `src/game/studioSceneShare.ts` keeps its own base64url codec beside `src/mp/match/base64url.ts` | two codecs for one encoding | scene links unchanged | open (studio is a hot shell; check 279 first) |
@@ -68,7 +68,7 @@ changing; take those after it ships.
 | Id | Task | Evidence | Risk | Status |
 | --- | --- | --- | --- | --- |
 | T-tools-2 | Ratchets: free-port finders onto `bindFirstFree`; Vite servers onto `toolServerOptions`; `sleep`/`sha256` helpers | 5, ~110, 116 | none | open |
-| T-tools-3 | Delete dead tools: `tools/mp-soak.mjs` (spawns the deleted `server/match/main.ts`), the 17 unreferenced tools | | none | open |
+| T-tools-3 | Dead tools | the only unreferenced tools are 16 media-r5 scene scripts (media provenance); `mp-soak.mjs` is live (npm script, receipt, known-red) | none | PENDING CONFIRMATION (media lane's scripts: Main's call) |
 | T-tools-4 | Gate library code out of `gate.mjs` into `red-receipts.mjs` | `lane-reds.mjs` imports a CLI entry | none | open |
 | T-tools-check-1 | `test-audit --check` fails whenever `--write` would change docs/TEST-AUDIT.md | Main 2026-11-28: it passed on integ/279 with five rows missing | tooling only | DONE arch-6 |
 | T-tools-check-2 | `run-selftests` partial tier: fail when a tier run silently drops registered receipts, naming them | Main 2026-11-28 | tooling only | open (run-selftests.mjs is hot in 279: after it ships) |
