@@ -1378,6 +1378,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // a round flown tick by tick meets the reticle's plates (the leo2a6's mantlet / sight recess)
     'src/sim/coplanarTie.selftest.mjs',
     'src/game/loadingIntent.selftest.mjs',
+    // battle-retention-280: a Battle control's intent is the player's own act (a parked cursor under a shown Garage is not)
+    'src/ui/pointerIntent.selftest.mjs',
     'src/game/battleIntentRuntime.selftest.mjs',
     'src/game/combatFeedbackRuntime.selftest.mjs',
     'src/game/garagePedestalRuntime.selftest.mjs',
