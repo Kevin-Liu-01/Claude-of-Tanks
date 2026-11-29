@@ -242,6 +242,10 @@ A 14v14 battle's payloads take 40 % of their rounded JSON (`eventPayload.selftes
 adds the row tick / AGE group and `RESUME_HINT`. The layout of every frame a
 protocol-1 peer could send is unchanged, so a mismatch between builds is caught
 at the handshake (`CLOSE_REASON.PROTOCOL_VERSION`), never as a malformed frame.
+Its detail is a version refusal code (`build_host_newer` for an older joiner,
+`build_host_older` for a newer one; `src/mp/wire/matchBuild.ts` `protocolRefusalCode`),
+which every build since 2026-10-13 words as the Refresh banner; the legacy details of
+hosts before 279 (`server <N>`, `server protocol <N>`) are read by N.
 
 ## Receipts
 

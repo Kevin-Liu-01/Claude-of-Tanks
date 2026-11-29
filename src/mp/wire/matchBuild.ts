@@ -18,6 +18,8 @@
  * Node-runnable: no DOM, no Node built-ins.
  */
 
+import { PROTOCOL_VERSION } from './constants.ts';
+
 declare const __COT_MATCH_BUILD__: string | undefined;
 
 /** This build's line ('dev' where no build stamped it: vite dev without the define, Node, the headless harnesses). */
@@ -105,15 +107,32 @@ export function matchBuildRefusalCode(comparison: MatchBuildComparison): MatchRe
   return 'build_mismatch';
 }
 
+/**
+ * The code of a handshake refused for its PROTOCOL_VERSION (279): the host's is newer when the joiner speaks an older one.
+ * A protocol refusal is a version refusal, so it carries the same codes every build since 2026-10-13 words (a tab of an
+ * older build reads the Refresh banner, never a raw "server 18" with Rejoin).
+ */
+export function protocolRefusalCode(hostProtocol: number, seatProtocol: number): MatchRefusalCode {
+  if (hostProtocol > seatProtocol) return 'build_host_newer';
+  if (hostProtocol < seatProtocol) return 'build_host_older';
+  return 'build_mismatch';
+}
+
 /** The English words of a refusal (the fallback wherever no locale reaches: logs, the loader, a missing catalog key). */
 export function matchRefusalMessage(code: MatchRefusalCode): string {
   return REFUSAL_WORDS[code];
 }
 
-/** A refusal's code from its code or its English words (exact), else null. */
+/**
+ * A refusal's code from its code or its English words (exact), else null. Also the protocol refusals of builds before
+ * 279, worded for the refusing build only: a host's `server <its PROTOCOL_VERSION>` (matchActor) and a client's own
+ * `server protocol <the host's>` (matchClient's WELCOME check), read against this build's PROTOCOL_VERSION.
+ */
 export function matchRefusalCodeOf(text: unknown): MatchRefusalCode | null {
   if (typeof text !== 'string') return null;
   const value = text.trim();
   for (const code of Object.keys(REFUSAL_WORDS) as MatchRefusalCode[]) if (value === code || value === REFUSAL_WORDS[code]) return code;
-  return null;
+  const legacy = /^server (?:protocol )?(\d{1,6})$/.exec(value);
+  const hostProtocol = legacy ? Number(legacy[1]) : NaN;
+  return Number.isInteger(hostProtocol) && hostProtocol !== PROTOCOL_VERSION ? protocolRefusalCode(hostProtocol, PROTOCOL_VERSION) : null;
 }

@@ -2149,6 +2149,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/match/matchClient.selftest.mjs',
     'src/mp/match/migrationStore.selftest.mjs', // 242 security round 2 (3a55e00a60); in no suite since
     'src/mp/match/matchBuildGate.selftest.mjs',
+    // 279 fix-back (Main): a handshake refused for its PROTOCOL_VERSION is a version refusal code both ways (a 278 tab read
+    // "server 18" raw, entry_failed and Rejoin); the legacy "server <N>" / "server protocol <N>" details read by N
+    'src/mp/match/protocolRefusal.selftest.mjs',
     'src/mp/wire/matchBuild.selftest.mjs',
     'src/mp/wire/destroyedSet.selftest.mjs',
     'src/mp/wire/viewerMask.selftest.mjs', // 2026-10-15 MP stream: wire 7, a delta's movement checkpoint as a changed-value mask
