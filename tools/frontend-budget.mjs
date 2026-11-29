@@ -461,8 +461,11 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   mp-protocol-refusal-279 (matchClient's version refusal). gallery +16,991 (the same tankFactoryCore, fleetLayouts).
   //   docs +1,464, +1 request (new blobMediaFamily +350 media-blob-279; docs.js +615 and the en-US docs catalog +435
   //   docs-refresh-279). Owed to 280 (Main): far-hull and era-seat code off the boot chunk. Home and notFound hold.
-  game: { brotliBytes: 1313760, requests: 166, entryBrotliBytes: 259421 },
-  cn: { brotliBytes: 1363481, requests: 167, entryBrotliBytes: 259421 },
+  // 2026-11-29 (integrator 280, ruled intrinsic by Main 2026-11-29): game and cn total and entry +398 each.
+  //   battle-retention-280 609104127e: pointerIntent.ts + bindActIntent in the entry Garage (+398 B br; chunkdiff
+  //   i280-runs/chunkdiff.mjs vs w279/dist c19b37bc30). It must run as soon as the Garage shows, so it stays in the entry.
+  game: { brotliBytes: 1314158, requests: 166, entryBrotliBytes: 259819 },
+  cn: { brotliBytes: 1363879, requests: 167, entryBrotliBytes: 259819 },
   gallery: { brotliBytes: 820133, requests: 87 },
   home: { brotliBytes: 30534, requests: 9 },
   docs: { brotliBytes: 40690, requests: 14 },
