@@ -667,4 +667,48 @@ for (const fail of ['', 'draw']) {
   }
 }
 
+// (shader-key-mask-279-fb) the prime's staged casters (the fracture's warm casters, combatWarmComposition): laid before
+// the casters are collected, so the caster batch draws them, and taken away once after the prime, a failed one too
+{
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  camera.updateMatrixWorld(true);
+  const light = new THREE.DirectionalLight();
+  scene.add(light);
+  const geometry = new THREE.BoxGeometry();
+  const material = new THREE.MeshBasicMaterial();
+  const resident = new THREE.Mesh(geometry, material);
+  resident.castShadow = true;
+  scene.add(resident);
+  const staged = new THREE.Mesh(geometry, material);
+  staged.name = 'staged';
+  staged.castShadow = true;
+  let stages = 0, unstages = 0, fail = false;
+  const renders = [];
+  const owner = createDeploymentShadowWarmOwner({
+    renderer: {}, scene, camera,
+    lighting: { csm: { lights: [light] }, updateFov() {}, update() {}, preservePrimedCascadesForNextFrame() {} },
+    warmRender: preparable(() => {}),
+    shadowOnlyWarmRender() {
+      if (fail) throw new Error('a failed render');
+      renders.push(scene.children.filter((mesh) => mesh.isMesh && mesh.castShadow).map((mesh) => mesh.name || 'resident'));
+    },
+    getWorldGroup: () => scene, noteFovPrimed() {}, simDt: 1 / 60,
+    stageCasters: () => { stages += 1; scene.add(staged); return () => { unstages += 1; staged.removeFromParent(); }; },
+  });
+  try {
+    const receipt = await owner.prime(async () => {});
+    assert.equal(receipt.casterCount, 2, 'the staged caster is collected with the resident one');
+    assert.deepEqual(renders[0], ['resident', 'staged'], 'the caster batch draws the staged caster');
+    assert.deepEqual([stages, unstages], [1, 1], 'laid once and taken away once');
+    assert.equal(staged.parent, null, 'nothing staged stays in the scene');
+    fail = true;
+    await assert.rejects(owner.prime(async () => {}), /a failed render/);
+    assert.deepEqual([stages, unstages], [2, 2], 'a failed prime takes them away too');
+    assert.equal(staged.parent, null);
+  } finally {
+    owner.dispose(); geometry.dispose(); material.dispose();
+  }
+}
+
 console.log('deploymentShadowWarm.selftest: exact cascades, bounded casters, and restoration passed');

@@ -691,6 +691,11 @@ export interface FxRuntime {
   propBreak(kind: string, pos: THREE.Vector3, dir: THREE.Vector3, heightM?: number): void;
   /** The combat warm: a building's first damage's programs (structureStages.warm) at `pos`; resetAll clears it. */
   warmStructures(pos: THREE.Vector3): number;
+  /** (shader-key-mask-279-fb) The fracture's warm casters alone at `pos` (fractureStages.warm: one triangle a structure
+   *  surface material and its room's, in the layout a face, body or heap of it draws), for the deployment's depth warm
+   *  (combatWarmComposition stageFractureCasters); clearFractureCasters takes them away. The meshes laid. */
+  warmFractureCasters(pos: { x: number; y: number; z: number }): number;
+  clearFractureCasters(): void;
   /** (battle-spikes-253) The world's structure materials patched for the collapse mask now (attachWorld), so a warm that
    *  compiles the world after this builds the masked programs the battle draws (the MP entry compiled the unpatched ones
    *  and its black watchdog linked twelve masked variants synchronously, 1.4 s). Idempotent per world. */
@@ -8459,6 +8464,13 @@ function* createFxSteps(
      */
     prepareWorldMaterials(): void {
       attachWorld();
+    },
+    warmFractureCasters(pos: { x: number; y: number; z: number }): number {
+      attachWorld();
+      return fractureStages ? fractureStages.warm(pos, warmSurfaces) : 0;
+    },
+    clearFractureCasters(): void {
+      fractureStages?.clearWarm();
     },
     warmStructures(pos: THREE.Vector3): number {
       attachWorld();
