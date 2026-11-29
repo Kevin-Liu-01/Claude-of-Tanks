@@ -61,6 +61,7 @@ export function bindActIntent(doc: Listens, controls: readonly (Listens & Pick<N
   const within = (target: unknown): boolean => target != null && controls.some((control) => control.contains(target as Node));
   const intent = createActIntent({ within, signal: signal as unknown as (event: ActIntentEvent) => void });
   for (const type of ['pointermove', 'pointerdown', 'pointerup']) doc.addEventListener(type, listener(intent.pointer), { capture: true, passive: true });
+  // typing-keys: notes a Tab only: the focus it moves (out of a field too) is the player's act; acts on no key
   doc.addEventListener('keydown', listener(intent.keydown), { capture: true });
   for (const control of controls) {
     control.addEventListener('focusin', listener(intent.focusin));
