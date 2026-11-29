@@ -64,6 +64,11 @@ assert.match(battleIntent, /onPlayModeIntent\?\.\(battleMode\)/,
 assert.match(battleIntent, /mapId: fieldMapId\(\)/, 'the solo warm takes the battle\'s field, not the selected map alone');
 // (improve-271 plan 036) and its rules, so a mode that plays a terrain variant warms that variant's world
 assert.match(battleIntent, /gameMode: battleGameMode/, 'the solo warm names the selected rules');
+// (battle-retention-280) the launch controls signal on the player's own act only (pointerIntent.selftest): 279's bare
+// pointerenter built a world for a Garage shown under a parked cursor
+assert.match(garage, /bindActIntent\(document, \[battleBtn, requiredElement<HTMLButtonElement>\(battleMenu, '\[data-battle-launch\]'\)\], signalBattleIntent\);/,
+  'the Battle controls bind their intent through the act rule');
+assert.doesNotMatch(garage, /addEventListener\('pointerenter', signalBattleIntent/, 'a bare pointerenter is not battle intent');
 class IntentNode {}
 for (const [mode, field] of [['solo', 'coastal'], ['solo', 'proving_ground'], ['private', 'coastal'], ['lan', 'coastal']]) {
   const calls = [], idle = [], multiplayerTarget = new IntentNode();

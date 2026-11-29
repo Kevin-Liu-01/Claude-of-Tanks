@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 1968 | 428.9 |
+| KEEP | 1969 | 428.9 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 688 | 1202.4 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2657 | 1631.6 | 277.0 |
-| After: the default tier | 1968 | 428.9 | 70.1 |
+| Before: every receipt (npm test without the tiers) | 2658 | 1631.6 | 277.0 |
+| After: the default tier | 1969 | 428.9 | 70.1 |
 
 Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
 
@@ -838,7 +838,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (1968)
+## KEEP (1969)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -2781,9 +2781,10 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/notice-row-gap-judge.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: notices-polish-277 (Kevin 2026-11-24: "as it disappears it looks like that space disappears", "change them to | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/phone-entry-gpu.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: mobile-gpu-reset-277: the phone entry probe's GPU allocation tracker | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/probe-sample-clock.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: tree-breakdown-277: every frame-budget sample keeps its clock and the machine's thermal state at each end | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/release-smoke.selftest.mjs` | 0.1 | KEEP | test, gate or release tooling, 0.1 s: 2026-11-28 (release-smoke-279): the release gate's boot and docs smoke lives in the repository (278's lived in | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/terrain-texture-tiers.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: texture-diet-277: the terrain's tier WebPs match their ledger and sources (tools/terrain-texture-tiers.mjs); b | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/timing-gate.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: 277: heavy work outside the lock waits while a timing hold runs (prebuild, test:lane's tanks tier, tank:regen: | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/release-smoke.selftest.mjs` | 0.1 | KEEP | test, gate or release tooling, 0.1 s: 2026-11-28 (release-smoke-279): the release gate's boot and docs smoke lives in the repository (278's lived in | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/ui/pointerIntent.selftest.mjs` | 0.0 | KEEP | interface contract, 0.0 s: battle-retention-280: a Battle control's intent is the player's own act (a parked cursor under a shown Garage | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/docs/featureVideos.selftest.mjs` | 0.0 | KEEP | site, manual or app contract, 0.0 s: docs-refresh-279: the index's feature videos, from the Blob manifest, loading nothing before play | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/gpuResetReport.selftest.mjs` | 0.0 | KEEP | renderer contract, 0.0 s: mobile-gpu-reset-277: one field record per graphics reset (stage, preset, tier, mode, whether it came back) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/aircraftFxPort.selftest.mjs` | 0.0 | KEEP | effects contract, 0.0 s: aircraft-hit-fire-278: an aircraft in flight is drawn a one-shot burst, never a hull's burning column left in | default tier (npm test, the release gate; lane mode by its closure) |

@@ -50,6 +50,7 @@ import { gameReady } from './gameReady.ts';
 import { tierChipHTML } from './heroCardChips.ts';
 import { heroCardChunk } from './heroCardChunk.ts';
 import { uiIconSVG } from './uiIcons.ts';
+import { bindActIntent } from './pointerIntent.ts';
 import { renderReadyControl } from './components/readyControl.ts';
 import { keycap, rules, scale20, segmented, setRoving, statChip, wireRoving } from './components/components.ts';
 import { revealWhenReady } from './components/reveal.ts';
@@ -4367,11 +4368,9 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
   };
   // Choosing rules is not deployment intent. Preparing an entire battlefield
   // here competed with the selected mode's Garage preview and tank shaders.
-  for (const launch of [battleBtn, requiredElement<HTMLButtonElement>(battleMenu, '[data-battle-launch]')]) {
-    launch.addEventListener('pointerenter', signalBattleIntent, { passive: true });
-    launch.addEventListener('focusin', signalBattleIntent);
-    launch.addEventListener('touchstart', signalBattleIntent, { passive: true });
-  }
+  // (battle-retention-280) and only on the player's own act: a pointer moving over Battle, a Tab onto it, a touch. A Garage
+  // shown under a parked cursor, or a closing surface handing the focus back, built a world no one asked for (pointerIntent.ts)
+  bindActIntent(document, [battleBtn, requiredElement<HTMLButtonElement>(battleMenu, '[data-battle-launch]')], signalBattleIntent);
   roomReminder.addEventListener('click', () => emit('ui:roomOpen', {}));
   roomReady.addEventListener('click', () => {
     if (!roomStatus?.canSetReady) return;
