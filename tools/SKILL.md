@@ -27,6 +27,12 @@ holds the callers: nothing but test:heavy (and tank:release:check's `tanks --ids
 390x844 touch window and hit-tests the centre of the smoke, the jump and each item tile on the left edge, then taps the
 smoke and requires a charge spent. It guards the rack (`.cot-cons`) taking taps only on its tiles (mobile-hud-274b).
 
+`release-smoke.browser.mjs` (Puppeteer, a built dist it serves itself: `--dist=`, or a served one: `--url=`; under the render
+lock; release-smoke-279) is the release
+gate's smoke. `boot` opens every locale's page in a fresh context and requires a 200, the Garage, the locale's html lang
+and no pageerror, one `STEP boot smoke <prefix> {...}` line each; `docs` requires /docs at 1440x900 and 390x844 to show
+every uploaded feature film with a Blob source and a poster that answer (HEAD or a one-byte range), and shoots the region.
+
 `deploy-overlap.browser.mjs` (Puppeteer, an existing dev server: `--url=`) is the Deploy screen's overlap pass. It runs
 every battle mode's plate, at rest and with the further options open, at the gauntlet's eight sizes. It fails in three
 cases:
