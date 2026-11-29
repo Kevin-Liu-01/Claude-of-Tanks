@@ -12,7 +12,7 @@ import { usesLauncherMuzzles } from '../../sim/launcherPolicy.ts';
  */
 import type { MovementSpec } from '../../sim/movement.ts';
 import { TRANSPORT_CLOSE } from '../transport/transport.ts';
-import { matchRefusalCodeOf, matchRefusalMessage } from '../wire/matchBuild.ts';
+import { matchRefusalCodeOf, matchRefusalMessage, protocolRefusalCode } from '../wire/matchBuild.ts';
 import type { Transport, TransportStateChange, TransportStats } from '../transport/transport.ts';
 import {
   CLOSE_REASON, ENTITY_FLAGS, HELLO_CAPABILITY, MESSAGE_TYPE, NO_ENTITY, NO_TICK, PHASE, PROTOCOL_VERSION, SNAPSHOT_HZ,
@@ -808,7 +808,8 @@ export class MatchClient {
   private receiveWelcome(welcome: WelcomeMessage, nowMs: number): void {
     if (welcome.protocolVersion !== PROTOCOL_VERSION) {
       this.closeReason = CLOSE_REASON.PROTOCOL_VERSION;
-      this.closeDetail = `server protocol ${welcome.protocolVersion}`;
+      // a version refusal in this build's words (279; before, `server protocol N` reached the lobby raw)
+      this.closeDetail = matchRefusalMessage(protocolRefusalCode(welcome.protocolVersion, PROTOCOL_VERSION));
       this.recovery.end('closed');
       this.transport.close(TRANSPORT_CLOSE.PROTOCOL, this.closeDetail);
       this.notifyPhase('closed', this.closeDetail);

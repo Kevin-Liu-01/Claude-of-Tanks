@@ -39,7 +39,7 @@ import { captureShellSnapshot, type QuantizedShellSnapshot, type SnapshotShellSo
 import { dequantizePosition, dequantizeVelocity } from '../../src/mp/wire/quantize.ts';
 import { estimateEntityRowBytes } from '../../src/mp/wire/rows.ts';
 import { createEventPayloadCache } from '../../src/mp/wire/eventPayload.ts';
-import { MATCH_BUILD, compareMatchBuilds, matchBuildRefusalCode, matchBuildRefused } from '../../src/mp/wire/matchBuild.ts';
+import { MATCH_BUILD, compareMatchBuilds, matchBuildRefusalCode, matchBuildRefused, protocolRefusalCode } from '../../src/mp/wire/matchBuild.ts';
 import { captureEntityRow, captureMeta, captureViewerState, createEraIndexer } from './entityRows.ts';
 import {
   HOST_UPLINK_TARGET_BPS, INTEREST_ENGAGED_TICKS, INTEREST_NEAR_MISS_M, MAX_DEFERRED_STALENESS, beginSnapshot, createViewerInterest,
@@ -1333,7 +1333,13 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
 
   function attach(link: ClientLink, hello: HelloMessage, claims: SeatClaims): boolean {
     if (stopped) { link.close(CLOSE_REASON.ROOM_CLOSED, 'match over'); return false; }
-    if (hello.protocolVersion !== PROTOCOL_VERSION) { link.close(CLOSE_REASON.PROTOCOL_VERSION, `server ${PROTOCOL_VERSION}`); return false; }
+    // another protocol: the version refusal's code, which every build since 2026-10-13 words as the Refresh banner (279: a
+    // 278 tab read "server 18" raw, failed its entry and was offered Rejoin)
+    if (hello.protocolVersion !== PROTOCOL_VERSION) {
+      actorLog.warn('client refused: another protocol', { seat: claims.seat, player: claims.playerId, host: PROTOCOL_VERSION, client: hello.protocolVersion });
+      link.close(CLOSE_REASON.PROTOCOL_VERSION, protocolRefusalCode(PROTOCOL_VERSION, hello.protocolVersion));
+      return false;
+    }
     if (claims.roomId !== roomId) { link.close(CLOSE_REASON.ROOM_UNKNOWN, 'token is for another room'); return false; }
     const seatSpec = seatById.get(claims.seat);
     if (!seatSpec || seatSpec.playerId !== claims.playerId) { link.close(CLOSE_REASON.BAD_TOKEN, 'seat does not match the roster'); return false; }
