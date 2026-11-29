@@ -35,7 +35,15 @@
 //     frame's; each at the infected's pace); a survivor the play alone infected (a hand on the play's own steps), a
 //     survivor again where a row stands it up, and the play's (rising as one of the infected) where none does; a ring
 //     arrival the play did not make by the frame, taken as made, and one killed again before the frame, taken then down;
-//     the ball struck, to the bit and 1 s on.
+//     the ball struck, to the bit at the resume; 1 s on, to the bit with every hull the resume left apart from the old
+//     host's given its state and held input, and within the rows' position quantum (1 / POSITION_SCALE, 1 mm, on every
+//     axis) under the real rows. Re-registered (thrust-boosts-279 r4, Main's ruling 2026-11-28): the old form, "to the bit
+//     1 s on under the real rows", FAILED at r2's merge 52d8d87980. It assumed exact hulls, which 276's rows do not give:
+//     four hulls came back rounded from newer rows, b-2 aimed at one of them (its turret 2e-6 rad apart), fired, its recoil
+//     drift parted by 6e-7 m/s, and its touch 31 ticks later moved the ball 2.5e-8 m/s apart; with those hulls given the
+//     old host's state the ball held to the bit (the copy control). On the base no rounded hull touched the ball in that
+//     second. The bitwise threshold is unchanged; the quantum is the protocol's, not this run's. Controls (COT_WR_CONTROL):
+//     `nocopy` fails the bitwise part, `offset` (the ball 2 quanta off at the resume) fails the quantum part.
 // Also: a far tier's row is another seat's ([2]); a row that parts on the fire or the magazine alone ([3]); the play's own
 // events of the window go to no seat ([5]); a keyframe sealed in the countdown, with no mode checkpoint, or with its clocks
 // 2.5 ms apart is not replayed ([1]).
@@ -44,7 +52,7 @@ import { Vector3 } from 'three';
 import { createMatchActor } from '../../../server/match/matchActor.ts';
 import { captureEntityRow, captureMeta, createEraIndexer } from '../../../server/match/entityRows.ts';
 import { MAX_REPLAY_STEPS, applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe, resumeClocksOf, resumeStateFromRetained } from './migrationState.ts';
-import { PHASE, VERDICT } from '../wire/constants.ts';
+import { PHASE, POSITION_SCALE, VERDICT } from '../wire/constants.ts';
 import { dequantizePosition, dequantizeReloadS } from '../wire/quantize.ts';
 import { PLAYER_ACTION_BITS } from '../../sim/playerActions.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
@@ -600,15 +608,61 @@ console.log('[8] the frame\'s view where the play parts from it: a zone meter, a
   staged.old.stop(); fresh.stop();
 }
 {
-  // Turbo Ball: the ball struck by another hand 5 ticks into the window (the play's ball flew on as it was)
-  const staged = stage({ mode: 'turbo_ball', during: (old, k) => { if (k === 5) { const ball = old.authority.modeController.state.ball; ball.vx += 4; ball.vz -= 3; } } });
-  const { fresh } = resumeOf(staged);
-  const ballOf = (actor) => { const { ball, ballActiveAtS } = actor.authority.captureModeCheckpoint().mode.objectives;
+  // Turbo Ball: the ball struck by another hand 5 ticks into the window (the play's ball flew on as it was). Two resumes of
+  // the one staging (deterministic): (1) the bitwise flight where the system makes it, the hulls the rows rounded given the
+  // old host's state; (2) the real rows, the ball within their position quantum. The controls (COT_WR_CONTROL): `nocopy`
+  // takes the copy out of (1), `offset` plants a ball 2 quanta off at the resume of (2); each must fail its part.
+  const CONTROL = process.env.COT_WR_CONTROL ?? '';
+  const strike = (old, k) => { if (k === 5) { const ball = old.authority.modeController.state.ball; ball.vx += 4; ball.vz -= 3; } };
+  const ballState = (actor) => actor.authority.captureModeCheckpoint().mode.objectives;
+  const ballOf = (actor) => { const { ball, ballActiveAtS } = ballState(actor);
     return JSON.stringify([ball.x, ball.y, ball.z, ball.vx, ball.vy, ball.vz, ball.lastTouchId, ballActiveAtS]); };
-  ok(ballOf(fresh) === ballOf(staged.old), `turbo_ball: the ball is the frame's to the bit (${ballOf(fresh)})`);
-  for (let k = 0; k < 60; k++) stepBoth(staged.old, fresh);
-  ok(ballOf(fresh) === ballOf(staged.old), `turbo_ball: and flies on as the old host's (1 s on)`);
-  staged.old.stop(); fresh.stop();
+  // a hull's state and held input as leaves (the cooldowns stay as the resume set them: each host keeps its own clock, and
+  // the resume carries their time left, turboSpinMigration's receipt)
+  const leaves = (value, prefix = '', out = {}, depth = 0) => {
+    for (const [key, v] of Object.entries(value ?? {})) {
+      if (typeof v === 'number' || typeof v === 'boolean' || v === null || typeof v === 'string') out[prefix + key] = v;
+      else if (v && typeof v === 'object' && !Array.isArray(v) && depth < 4) leaves(v, `${prefix}${key}.`, out, depth + 1);
+    }
+    return out;
+  };
+  const hullLeaves = (entity) => JSON.stringify([leaves(entity.state), leaves(entity.input)]);
+  const copyLeaves = (dst, src, depth = 0) => {
+    for (const [key, v] of Object.entries(src ?? {})) {
+      if (typeof v === 'number' || typeof v === 'boolean' || v === null || typeof v === 'string') dst[key] = v;
+      else if (v && typeof v === 'object' && !Array.isArray(v) && depth < 4 && dst[key] && typeof dst[key] === 'object') copyLeaves(dst[key], v, depth + 1);
+    }
+  };
+  {
+    // (1) every hull whose state or held input the resume left apart from the old host's (those it took from rounded rows,
+    // 276: the rows carry a pose to the millimetre, a speed to the centimetre a second; and a held input's leaves the
+    // resume writes as null where the old host left them unset) given the old host's state and held input: the ball to
+    // the bit at the resume and 1 s on
+    const staged = stage({ mode: 'turbo_ball', during: strike });
+    const { fresh } = resumeOf(staged);
+    ok(ballOf(fresh) === ballOf(staged.old), `turbo_ball: the ball is the frame's to the bit (${ballOf(fresh)})`);
+    const rounded = [];
+    for (const [id, oldHull] of staged.old.authority.entityById) {
+      const newHull = fresh.authority.entityById.get(id);
+      if (!newHull || hullLeaves(newHull) === hullLeaves(oldHull)) continue;
+      rounded.push(id);
+      if (CONTROL !== 'nocopy') { copyLeaves(newHull.state, oldHull.state); copyLeaves(newHull.input, oldHull.input); }
+    }
+    for (let k = 0; k < 60; k++) stepBoth(staged.old, fresh);
+    ok(ballOf(fresh) === ballOf(staged.old), `turbo_ball: with the hulls the resume left apart from the old host's (${rounded.join(', ') || 'none'}) given its state and held input, the ball flies on to the bit (1 s on)${CONTROL === 'nocopy' ? ' [control: no copy]' : ''}`);
+    staged.old.stop(); fresh.stop();
+  }
+  {
+    // (2) the real rows: 1 s on, the ball where the old host's is to the rows' own position quantum on every axis
+    const staged = stage({ mode: 'turbo_ball', during: strike });
+    const { fresh } = resumeOf(staged);
+    if (CONTROL === 'offset') fresh.authority.modeController.state.ball.x += 2 / POSITION_SCALE;
+    for (let k = 0; k < 60; k++) stepBoth(staged.old, fresh);
+    const a = ballState(staged.old).ball, b = ballState(fresh).ball;
+    const apart = [a.x - b.x, a.y - b.y, a.z - b.z].map(Math.abs);
+    ok(apart.every((d) => d <= 1 / POSITION_SCALE), `turbo_ball: under the real rows the ball flies on within the rows' position quantum, ${1 / POSITION_SCALE} m (1 s on: ${apart.map((d) => d.toExponential(2)).join(', ')} m)${CONTROL === 'offset' ? ' [control: 2 quanta planted]' : ''}`);
+    staged.old.stop(); fresh.stop();
+  }
 }
 
 if (failures) { console.error(`windowReplay.selftest: ${failures} failure(s)`); process.exit(1); }
