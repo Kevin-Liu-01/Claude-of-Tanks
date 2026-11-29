@@ -50,6 +50,12 @@ const spanBytes = (mesh, row) => Object.entries(mesh.geometry.attributes).map(([
   return [name, ...[row.body, row.lid].filter(Boolean).map(([start, count]) => createHash('sha256').update(bytes.subarray(start * size, (start + count) * size)).digest('hex'))].join(':');
 }).join();
 const meshesOf = (root) => { const out = []; root.traverse((o) => { if (o.isMesh) out.push(o); }); return out; };
+// the seat record names each cassette's merged mesh (one mesh per name, so the record is the same for every build)
+const meshNamed = (root, name) => {
+  const found = meshesOf(root).filter((o) => o.name === name);
+  assert.equal(found.length, 1, `the seat record's mesh "${name}" is exactly one drawn mesh`);
+  return found[0];
+};
 const shallow = {};
 for (const id of IDS) {
   await betweenBuilds();
@@ -76,7 +82,7 @@ for (const id of IDS) {
     // R3: each seated cassette's back face, read off its drawn position attribute
     for (const r of seat.rows.filter((row) => row.action === 'seated')) {
       const key = `${r.cluster}#${r.serial}`;
-      const mesh = t.root.getObjectByProperty('uuid', r.mesh);
+      const mesh = meshNamed(t.root, r.mesh);
       assert.ok(mesh, `${id}/${key}: its drawn mesh`);
       const p = mesh.geometry.getAttribute('position');
       const v = (k) => new THREE.Vector3().fromBufferAttribute(p, r.body[0] + k).applyMatrix4(mesh.matrixWorld);
@@ -109,7 +115,7 @@ for (const id of IDS) {
     }
     // R4: each seated cluster strips and resets onto its seated corners
     for (const cluster of new Set(seat.rows.filter((r) => r.action === 'seated').map((r) => r.cluster))) {
-      const meshes = [...new Set(seat.rows.filter((r) => r.cluster === cluster).map((r) => r.mesh))].map((uuid) => t.root.getObjectByProperty('uuid', uuid));
+      const meshes = [...new Set(seat.rows.filter((r) => r.cluster === cluster).map((r) => r.mesh))].map((name) => meshNamed(t.root, name));
       const digest = () => meshes.map((m) => {
         const arr = m.geometry.getAttribute('position').array;
         return createHash('sha256').update(Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength)).digest('hex');
@@ -127,7 +133,7 @@ for (const id of IDS) {
       const lane = meshesOf(t.root), old = meshesOf(t278.root);
       assert.equal(lane.length, old.length, `${id}: the 278 build draws the same meshes`);
       for (const r of seat.rows.filter((row) => row.action !== 'seated')) {
-        const k = lane.findIndex((m) => m.uuid === r.mesh);
+        const k = lane.findIndex((m) => m.name === r.mesh);
         assert.ok(k >= 0 && old[k].name === lane[k].name, `${id}/${r.cluster}#${r.serial}: its mesh in the 278 build`);
         assert.equal(spanBytes(lane[k], r), spanBytes(old[k], r), `${id}/${r.cluster}#${r.serial} (${r.before} -> ${r.action}): not seated, yet drawn otherwise than the 278 path draws it`);
         kept278++;

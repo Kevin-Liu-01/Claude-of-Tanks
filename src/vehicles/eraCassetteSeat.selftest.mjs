@@ -128,6 +128,15 @@ root.updateMatrixWorld(true);
 const spans = [...hullSpans, skewSpan];
 const groups = { specId: 'era-seat-selftest', hullG, turretG, gunG, eraSpans: (mesh) => eraSpans.get(mesh) ?? [] };
 const plan = classifyEraCassettes(root, spans, groups);
+// the record names each cassette's merged mesh, the same in every build of a tank (never a uuid); a name two meshes
+// share, or none, throws before anything is measured
+assert.deepEqual([...new Set([...plan.rows.values()].map((r) => r.mesh))].sort(), ['hullExternalArmor', 'turretExternalArmor'], 'the record names its meshes');
+for (const name of ['turretExternalArmor', '']) {
+  const imposter = new THREE.Mesh(turretEra.geometry, turretEra.material);
+  imposter.name = name;
+  assert.throws(() => classifyEraCassettes(root, [...spans, { ...skewSpan, cluster: 'test_imposter', mesh: imposter }], groups),
+    /not one mesh's own name/, `a cassette on a mesh named "${name}" while the record names meshes: thrown`);
+}
 const row = (span) => plan.rows.get(span);
 const byName = Object.fromEntries(hullCases.map((c) => [c.name, c.span]));
 for (const name of ['floater', 'twinL', 'twinR', 'tilt10', 'tilt25', 'shrouded']) assert.equal(row(byName[name]).before, 'off', `${name}: off as merged`);
@@ -171,7 +180,7 @@ assert.equal(row(byName.twinL).moveM, row(byName.twinR).moveM, 'twins: one move'
 // the carried cassette is drawn exactly as built
 const carriedNow = hullEra.geometry.getAttribute('position').array.slice(byName.carried.body.start * 3, (byName.carried.body.start + 72) * 3);
 assert.deepEqual(Array.from(carriedNow), Array.from(builtCarried), 'carried: drawn as built');
-assert.notEqual(hullEra.geometry, builtHull, 'a seated mesh draws its own copy');
+assert.notEqual(hullEra.geometry.uuid, builtHull.uuid, 'a seated mesh draws its own copy');
 // the lid moves with its body: still on its front face
 {
   const p = hullEra.geometry.getAttribute('position'), s = byName.floater;

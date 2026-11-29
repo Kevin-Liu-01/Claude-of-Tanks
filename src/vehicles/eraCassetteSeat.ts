@@ -73,7 +73,8 @@ export interface EraSeatRow {
   cluster: string;
   serial: number;
   owner: 'hull' | 'turret';
-  /** where it is drawn, for a receipt to read it back: its merged mesh's uuid and its body's and lid's vertex spans */
+  /** where it is drawn, for a receipt to read it back: its merged mesh's name (one mesh per name: the record is the same
+   *  for every build of the tank, deferred or in-core, so never a uuid) and its body's and lid's vertex spans */
   mesh: string;
   body: readonly [number, number];
   lid: readonly [number, number] | null;
@@ -431,8 +432,16 @@ export function classifyEraCassettes(root: THREE.Object3D, spans: readonly EraCa
   const seatPlane = seatPlaneOf(groups);
   groups.hullG.updateWorldMatrix(true, false);
   const hullInverse = new THREE.Matrix4().copy(groups.hullG.matrixWorld).invert();
+  const named = new Map<string, THREE.Mesh>();
   for (const span of spans) {
-    const row: EraSeatWorkingRow = { cluster: span.cluster, serial: span.serial, owner: span.owner, mesh: span.mesh.uuid,
+    const had = named.get(span.mesh.name);
+    if (!span.mesh.name || (had && had !== span.mesh)) {
+      throw new Error(`${groups.specId}: ERA cassette ${span.cluster}#${span.serial}: the seat record names its merged mesh, and "${span.mesh.name}" is not one mesh's own name`);
+    }
+    named.set(span.mesh.name, span.mesh);
+  }
+  for (const span of spans) {
+    const row: EraSeatWorkingRow = { cluster: span.cluster, serial: span.serial, owner: span.owner, mesh: span.mesh.name,
       body: [span.body.start, span.body.count], lid: span.lid ? [span.lid.start, span.lid.count] : null, before: 'shape', action: 'shape',
       hits: 0, touching: 0, gapMinM: null, gapMaxM: null, afterMinM: null, afterMaxM: null, tiltDeg: 0, capped: false,
       wantM: null, moveM: 0, twin: null };
