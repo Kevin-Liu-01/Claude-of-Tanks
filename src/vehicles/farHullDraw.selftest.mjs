@@ -15,6 +15,24 @@ import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { installCanvasFixture } from './canvasFixture.test-support.mjs';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
+import { readFileSync } from 'node:fs';
+
+// (279, far-hull-279-fb) The vehicle switches: every define materials.ts copies with a vehicle material
+// (VEHICLE_SHADER_SWITCHES, read from its text) is one the far program expresses from a piece's record (farHullDraw.ts
+// SWITCHES) or one that only changes how a map is sampled, which the far draw replaces with the map's mean. farHullDraw.ts
+// names no switch of the second kind (a shader-text region sets it: tools/changed-only/shader-text.mjs), so this list
+// is where a new switch is classified, or this receipt fails.
+const SAMPLING_ONLY = new Map([['COT_RUBBER_TILES', 'the rubber\'s broken-up tile (materials.ts RUBBER_TILES_GLSL): it re-samples the maps']]);
+const listed = (file, name) => {
+  const text = readFileSync(new URL(file, import.meta.url), 'utf8');
+  const body = text.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\] as const`))?.[1];
+  assert.ok(body, `${file}: ${name} found`);
+  return (body.replace(/\/\/.*$/gm, '').match(/'(COT_[A-Z0-9_]+)'/g) ?? []).map((q) => q.slice(1, -1));
+};
+const VEHICLE_SWITCHES = listed('./materials.ts', 'VEHICLE_SHADER_SWITCHES');
+const EXPRESSED = listed('./farHullDraw.ts', 'SWITCHES');
+assert.deepEqual([...VEHICLE_SWITCHES].sort(), [...EXPRESSED, ...SAMPLING_ONLY.keys()].sort(),
+  'every vehicle switch is expressed by the far program or listed here as sampling only');
 
 const restoreCanvas = installCanvasFixture();
 const { createTank, ensureTankBuilder } = await import('./fleetFactory.ts');
@@ -54,6 +72,7 @@ const settleFar = async (visual, state, dist = 200) => {
 };
 
 const rows = [];
+let samplingSeen = 0;
 // (274) t80u: its paint carries a searchlight lens (the night mask), and still carries the draw
 for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
@@ -109,6 +128,24 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
       p.setX(0, was); p.needsUpdate = true;
       await settle(dual, state, 200, 1);
     }
+  }
+  // (279) the copy holds only three's and the registration's defines: none of the carrier's switches, so its defines are
+  // the carrier's less the switches (what the far draw deleted before), and no piece is left over a switch
+  {
+    const own = Object.keys(mesh.material.defines ?? {});
+    for (const name of VEHICLE_SWITCHES) assert.ok(!own.includes(name), `${id}: the far copy holds no ${name}`);
+    let carrier = null;
+    dual.root.traverse((o) => {
+      if (carrier || o === mesh || !o.isMesh) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.name === mesh.material.name && m.isMeshStandardMaterial === true) { carrier = m; break; }
+    });
+    assert.ok(carrier, `${id}: the carrier (${mesh.material.name}) is found on the visual`);
+    assert.deepEqual(own.sort(), Object.keys(carrier.defines ?? {}).filter((k) => !VEHICLE_SWITCHES.includes(k)).sort(),
+      `${id}: the far copy's defines are the carrier's less its switches`);
+    assert.deepEqual(info.hullDraw.left.filter((name) => /\|define:/.test(name)), [], `${id}: no piece is left over a define`);
+    let sampled = 0;
+    dual.root.traverse((o) => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of SAMPLING_ONLY.keys()) if (k in (m.defines ?? {})) sampled++; });
+    samplingSeen += sampled;
   }
   // the program: the chain and the patch over three's physical sources
   {
@@ -175,6 +212,9 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   rows.push(`${id}: far LOD ${before.length} draws -> ${shown.length} (carried ${info.hullDraw.carried} of ${info.hullDraw.of}, live ${info.hullDraw.live}, fallbacks ${JSON.stringify(info.hullDraw.fallbacks)})`);
   identity.dispose(); dual.dispose();
 }
+// (279) a sampling-only switch was on these visuals' materials, and no piece was left over a define: the loose rule ran
+assert.ok(samplingSeen > 0, `a sampling-only switch was met (${samplingSeen} materials)`);
+
 // (far-hull-278) the battle law: every vehicle that shows the full far LOD ends up with its one draw built or a stated
 // refusal, and the gear stage (90-180 m) is not the far LOD. The census is the one tools/frame-thread-cpu.mjs and
 // tools/far-hull-truth.mjs read in the page (it counted the gear stage as far, so 3 frozen allies in the band read as far

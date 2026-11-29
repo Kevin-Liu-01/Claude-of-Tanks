@@ -3367,11 +3367,42 @@ export function cloneVehicleMaterial<T extends THREE.Material>(source: T, config
 export function copyVehicleMaterial<T extends THREE.Material>(source: T): T {
   if (source.userData.__burnU) throw new Error('a burnt vehicle material cannot be copied for another visual');
   if (programVariantOrigin(source) !== source) throw new Error('a program-variant twin cannot be copied for another visual');
-  const clone = source.clone() as T;
-  const defines = (source as { defines?: Record<string, unknown> }).defines;
-  if (defines) (clone as { defines?: Record<string, unknown> }).defines = { ...defines };
-  const chain = source.onBeforeCompile, key = source.customProgramCacheKey();
+  return copyIntoRegistration(source, VEHICLE_REGISTRATION.get(source)?.family, { ownDefines: true });
+}
+
+/**
+ * (far-hull-273) The far hull's one material (farHullDraw.ts): a copy of `carrier`, one of the visual's own materials,
+ * joined to its registration family (its own cascade entry and sky-light scale) under the carrier's whole compile chain
+ * as it stands (the profile patches, the burn mask a battle's prewarm put on, the unlit tag) and then `patch`, under the
+ * carrier's program key and `keySuffix`. Unlike copyVehicleMaterial the carrier may carry its visual's disarmed burn
+ * hook: the copy belongs to the same visual and draws only while it is intact (the far LOD never shows on a wreck), so it
+ * takes the same burn driver (applyBurnHook then finds it owned, and wraps nothing again). (279) It keeps none of the
+ * carrier's own switches (the far program reads each piece's from its record). Null outside a family (a stub's material).
+ */
+export function farHullVehicleMaterial<T extends THREE.Material>(
+  carrier: T, patch: (shader: MaterialShader) => void, keySuffix: string,
+): T | null {
+  const source = programVariantOrigin(carrier) as T;
   const family = VEHICLE_REGISTRATION.get(source)?.family;
+  if (!family) return null;
+  // (274) a paint whose searchlight lens is in its own mesh carries the night mask; the far draw lights that lens in its
+  // own emission slot, so the copy skips the mask (engine/nightEmissionMaterial.ts) and the lamps never drive it
+  return copyIntoRegistration(source, family, { ownDefines: false, carryBurn: true, patch, keySuffix,
+    configure: (clone) => { if (clone.userData.nightEmissionMask === true) clone.userData.nightEmissionMask = false; } });
+}
+
+/** (279) The one raw clone behind both copies above (vehicleMaterialRawClone): joined to `family` under the source's whole
+ *  chain, then `patch`, and its key + `keySuffix`; `ownDefines` keeps the source's defines, `carryBurn` its burn driver. */
+function copyIntoRegistration<T extends THREE.Material>(source: T, family: VehicleMaterialFamily | undefined,
+  options: { ownDefines: boolean; carryBurn?: boolean; configure?: (clone: T) => void; patch?: (shader: MaterialShader) => void;
+    keySuffix?: string }): T {
+  const burnU = source.userData.__burnU;
+  const clone = source.clone() as T;
+  delete clone.userData.__burnU;
+  options.configure?.(clone);
+  const defines = (source as { defines?: Record<string, unknown> }).defines;
+  if (defines && options.ownDefines) (clone as { defines?: Record<string, unknown> }).defines = { ...defines };
+  const chain = source.onBeforeCompile, key = `${source.customProgramCacheKey()}${options.keySuffix ?? ''}`, patch = options.patch;
   if (family) {
     family.setup(clone);
     clone.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
@@ -3381,53 +3412,17 @@ export function copyVehicleMaterial<T extends THREE.Material>(source: T): T {
       vehicleCompileTarget = this;
       try { chain.call(this, shader, renderer); }
       finally { vehicleCompileTarget = outer; }
+      patch?.(shader);
     };
   } else {
     // the cascade setup keys the shader it refreshes by the material in its hook's closure: outside a family a copy
     // would take its source's entry over (reportUnregisteredCascadeClone)
     if (defines && 'USE_CSM' in defines) throw new Error('an unregistered cascade material cannot be copied for another visual');
+    if (patch) throw new Error('a patched copy needs a registration family');
     clone.onBeforeCompile = chain;
   }
   clone.customProgramCacheKey = () => key;
-  if (UNLIT_VEHICLE_TAGGED.has(source)) UNLIT_VEHICLE_TAGGED.add(clone);
-  return clone;
-}
-
-/**
- * (far-hull-273) The far hull's one material (farHullDraw.ts): a copy of `carrier`, one of the visual's own materials,
- * joined to its registration family (its own cascade entry and sky-light scale) under the carrier's whole compile chain
- * as it stands (the profile patches, the burn mask a battle's prewarm put on, the unlit tag) and then `patch`, under the
- * carrier's program key and `keySuffix`. Unlike copyVehicleMaterial the carrier may carry its visual's disarmed burn
- * hook: the copy belongs to the same visual and draws only while it is intact (the far LOD never shows on a wreck), so it
- * takes the same burn driver (applyBurnHook then finds it owned, and wraps nothing again). Null outside a family (a
- * renderer stub's material), where a copy would take the carrier's cascade entry over.
- */
-export function farHullVehicleMaterial<T extends THREE.Material>(
-  carrier: T, patch: (shader: MaterialShader) => void, keySuffix: string,
-): T | null {
-  const source = programVariantOrigin(carrier) as T;
-  const family = VEHICLE_REGISTRATION.get(source)?.family;
-  if (!family) return null;
-  const burnU = source.userData.__burnU;
-  const clone = source.clone() as T;
-  delete clone.userData.__burnU;
-  // (274) a paint whose searchlight lens is in its own mesh carries the night mask; the far draw lights that lens in
-  // its own emission slot, so the copy skips the mask (engine/nightEmissionMaterial.ts) and the lamps never drive it
-  if (clone.userData.nightEmissionMask === true) clone.userData.nightEmissionMask = false;
-  const defines = (source as { defines?: Record<string, unknown> }).defines;
-  if (defines) (clone as { defines?: Record<string, unknown> }).defines = { ...defines };
-  const chain = source.onBeforeCompile, key = `${source.customProgramCacheKey()}${keySuffix}`;
-  family.setup(clone);
-  clone.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
-    const outer = vehicleCompileTarget;
-    // oxlint-disable-next-line typescript/no-this-alias
-    vehicleCompileTarget = this;
-    try { chain.call(this, shader, renderer); }
-    finally { vehicleCompileTarget = outer; }
-    patch(shader);
-  };
-  clone.customProgramCacheKey = () => key;
-  if (burnU) clone.userData.__burnU = burnU;
+  if (options.carryBurn && burnU) clone.userData.__burnU = burnU;
   if (UNLIT_VEHICLE_TAGGED.has(source)) UNLIT_VEHICLE_TAGGED.add(clone);
   return clone;
 }

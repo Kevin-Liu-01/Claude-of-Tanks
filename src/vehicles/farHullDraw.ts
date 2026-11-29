@@ -44,13 +44,15 @@ const FAR_HULL_KEY = '|far-hull-v1';
 /** The vehicle switches a carrier's program would have compiled as defines; the far program branches on them. */
 const SWITCHES = ['COT_VEHICLE_FLOORLESS', 'COT_WHEEL_PAINT_READABILITY', 'COT_NO_FIELD_DUST', 'COT_GEAR_CAVITY'] as const;
 /**
- * The vehicle switches that only change how a map is sampled, which the far draw drops: it reads every map but its
- * carrier's as the map's linear mean, and a carrier's tile is below a pixel past the far LOD's 165 m. (274) The rubber's
- * broken-up tile (materials.ts RUBBER_TILES_GLSL) is one.
+ * A define one piece may hold and the carrier not (or the other way): three's own, or a vehicle switch (a COT_ define a
+ * material holds beyond its registration's). The far program expresses SWITCHES from each piece's record; every other
+ * switch only changes how a map is sampled, and the far draw reads every map but its carrier's as the map's linear mean
+ * (a carrier's tile is below a pixel past the far LOD's 165 m). (279) No switch is named here: a switch a materials.ts
+ * shader-text region sets must not be named in a module the CPU steps run (tools/changed-only/shader-text.mjs), and
+ * farHullDraw.selftest holds every switch the vehicle materials copy to one of the two kinds. The registration's own
+ * COT_ define (COT_CLOUD_SHADE) comes with its USE_CSM, so a registration mismatch is still refused on that.
  */
-const SAMPLING_SWITCHES = ['COT_RUBBER_TILES'] as const;
-/** The defines a vehicle material may carry beyond its registration's (three's own and the switches). */
-const LOOSE_DEFINES = new Set<string>(['STANDARD', 'PHYSICAL', ...SWITCHES, ...SAMPLING_SWITCHES]);
+const looseDefine = (key: string): boolean => key === 'STANDARD' || key === 'PHYSICAL' || /^COT_[A-Z0-9_]+$/.test(key);
 const BURN_KEY_RE = /\|burn-r\d+$/;
 const WEAR_KEY = '|weapon-wear-v3';
 const NIGHT_KEY = '|night-emission-mask-v2:';
@@ -202,8 +204,8 @@ export function farHullMismatch(material: THREE.Material, carrier: THREE.Materia
   if (m.map && m.map !== c.map && !textureMeanLinear(m.map)) return 'map-unreadable';
   if (m.roughnessMap && m.roughnessMap !== c.roughnessMap && !textureMeanLinear(m.roughnessMap)) return 'map-unreadable';
   if (m.metalnessMap && !textureMeanLinear(m.metalnessMap)) return 'map-unreadable';
-  for (const key of Object.keys(m.defines ?? {})) if (!LOOSE_DEFINES.has(key) && !(key in (c.defines ?? {}))) return `define:${key}`;
-  for (const key of Object.keys(c.defines ?? {})) if (!LOOSE_DEFINES.has(key) && !(key in (m.defines ?? {}))) return `define:-${key}`;
+  for (const key of Object.keys(m.defines ?? {})) if (!looseDefine(key) && !(key in (c.defines ?? {}))) return `define:${key}`;
+  for (const key of Object.keys(c.defines ?? {})) if (!looseDefine(key) && !(key in (m.defines ?? {}))) return `define:-${key}`;
   return null;
 }
 
@@ -670,9 +672,7 @@ export function buildFarHullDraw(root: THREE.Object3D, pieces: readonly FarHullP
   }
   material.polygonOffset = false;
   material.emissive?.setRGB(0, 0, 0);
-  const defines = { ...(material.defines ?? {}) };
-  for (const name of [...SWITCHES, ...SAMPLING_SWITCHES]) delete defines[name];
-  material.defines = defines;
+  // (279) the copy holds none of the carrier's switches (farHullVehicleMaterial): the records carry SWITCHES
   material.needsUpdate = true;
   let geometry = mergedGeometry(slots);
   const mesh = new THREE.Mesh(geometry, material);
