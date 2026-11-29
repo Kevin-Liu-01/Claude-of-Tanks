@@ -359,7 +359,10 @@ interface PieceSlot {
   flip: boolean;
 }
 
-const VERSIONED = ['position', 'normal', 'color', 'uv'];
+// (279) the armour panel zone too: the paint bake writes it into the pieces after a draw may have copied them
+const VERSIONED = ['position', 'normal', 'color', 'uv', ARMOR_PAINT_ZONE_ATTRIBUTE];
+/** (279) The event the paint bake sends the one draw once its pieces' zones are written (armorPaintPanels.ts). */
+type PanelBakeEvents = THREE.Object3DEventMap & Record<typeof ARMOR_PAINT_ZONE_ATTRIBUTE, object>;
 function versionsOf(geometry: THREE.BufferGeometry): number[] {
   return [...VERSIONED.map((name) => (geometry.getAttribute(name) as THREE.BufferAttribute | undefined)?.version ?? -1),
     geometry.index?.version ?? -1];
@@ -718,34 +721,48 @@ export function buildFarHullDraw(root: THREE.Object3D, pieces: readonly FarHullP
   // the live pieces' parked layers (their own masks, restored on unpark): only the objects themselves, never their children
   const parked: Array<[THREE.Object3D, number]> = [];
   const liveObjects = [...new Set(liveSlots.map((slot) => slot.piece.object))];
-  const draw: FarHullDraw = {
-    mesh, material, pieces: carried, fallbacks, left, leftNames, textures: [records],
-    get rebuilds() { return rebuilds; },
-    update() {
-      // a live piece whose geometry was swapped or edited (a dent, the bands' last pose) is clustered again and the draw
-      // rebuilt; an untouched frame costs a version read a live piece
-      let changed = false;
-      for (const slot of liveSlots) {
-        const g = slot.piece.object.geometry;
-        const versions = versionsOf(g);
-        const moved = slot.local !== null && slot.piece.object.matrix.elements.some((v, i) => Math.abs(v - slot.local![i]) > 1e-6);
-        if (g === slot.geometry && !moved && versions.every((v, i) => v === slot.versions[i])) continue;
-        if (slot.local) slot.local = [...slot.piece.object.matrix.elements];
-        releaseData(slot.geometry, slot.data);
-        slot.piece.geometry = g;
-        slot.data = pieceData(slot.piece);
-        slot.geometry = g;
+  // a live piece whose geometry was swapped or edited (a dent, the bands' last pose) is clustered again and the draw
+  // rebuilt; an untouched frame costs a version read a live piece. `all` (279, the paint bake's event): every piece is
+  // read again, a stand-in or the gear's range as it is, so the draw holds the zones its pieces hold now, as a draw built
+  // after the bake does (armorPaintPanels.selftest: a stand-in paints the same whenever it was built)
+  const takeEdits = (all: boolean): void => {
+    let changed = false;
+    for (const slot of liveSlots) {
+      const g = slot.piece.object.geometry;
+      const versions = versionsOf(g);
+      const moved = slot.local !== null && slot.piece.object.matrix.elements.some((v, i) => Math.abs(v - slot.local![i]) > 1e-6);
+      if (g === slot.geometry && !moved && versions.every((v, i) => v === slot.versions[i])) continue;
+      if (slot.local) slot.local = [...slot.piece.object.matrix.elements];
+      releaseData(slot.geometry, slot.data);
+      slot.piece.geometry = g;
+      slot.data = pieceData(slot.piece);
+      slot.geometry = g;
+      slot.versions = versions;
+      changed = true;
+    }
+    if (all) {
+      for (const slot of slots) {
+        if (slot.piece.live) continue;
+        const versions = versionsOf(slot.geometry);
+        if (versions.every((v, i) => v === slot.versions[i])) continue;
         slot.versions = versions;
         changed = true;
       }
-      if (!changed) return;
-      const old = geometry;
-      geometry = mergedGeometry(slots);
-      mesh.geometry = geometry;
-      bound();
-      old.dispose();
-      rebuilds++;
-    },
+    }
+    if (!changed) return;
+    const old = geometry;
+    geometry = mergedGeometry(slots);
+    mesh.geometry = geometry;
+    bound();
+    old.dispose();
+    rebuilds++;
+  };
+  const onPanelsBaked = (): void => takeEdits(true);
+  (mesh as THREE.Object3D<PanelBakeEvents>).addEventListener(ARMOR_PAINT_ZONE_ATTRIBUTE, onPanelsBaked);
+  const draw: FarHullDraw = {
+    mesh, material, pieces: carried, fallbacks, left, leftNames, textures: [records],
+    get rebuilds() { return rebuilds; },
+    update() { takeEdits(false); },
     parkLive(on) {
       if (on) {
         if (parked.length) return;
@@ -777,6 +794,7 @@ export function buildFarHullDraw(root: THREE.Object3D, pieces: readonly FarHullP
       return excluded.size;
     },
     dispose() {
+      (mesh as THREE.Object3D<PanelBakeEvents>).removeEventListener(ARMOR_PAINT_ZONE_ATTRIBUTE, onPanelsBaked);
       for (const [object, mask] of parked) object.layers.mask = mask;
       parked.length = 0;
       mesh.removeFromParent();
