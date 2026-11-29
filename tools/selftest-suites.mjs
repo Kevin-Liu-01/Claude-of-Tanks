@@ -1104,6 +1104,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // SIGINT handler run on Ctrl-C as on SIGTERM; with no other owner SIGINT still exits 130 and kills the browser
     'tools/browser-launch-sigint.selftest.mjs',
     'tools/browser-launch-census.selftest.mjs',
+    // 2026-11-28 (release-smoke-279): the release gate's boot and docs smoke lives in the repository (278's lived in a run
+    // folder and was deleted with it); its judges, without a browser
+    'tools/release-smoke.selftest.mjs',
     // 2026-11-02 audit S4: the capture-hold census (no retired memory-guard gate; the hold wrapper and its direct acquirers)
     'tools/capture-hold-census.selftest.mjs',
     // 2026-10-05: the polite lock's patient head — the older waiter of one session keeps the head while the session mutex
