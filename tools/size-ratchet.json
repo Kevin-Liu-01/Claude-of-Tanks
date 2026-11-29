@@ -16,7 +16,7 @@
     "src/fx/blastRecipes.ts": {"start":1842},
     "src/fx/collapseBodies.ts": {"start":2366},
     "src/fx/collapsePieces.ts": {"start":1982},
-    "src/fx/effects.ts": {"start":8845},
+    "src/fx/effects.ts": {"start":8845,"bumps":[{"to":8857,"why":"shader-key-mask-279-fb f66105171b merge: the fracture warm's casters draw in the deployment's depth warm (Main ruling 2026-11-28)"}]},
     "src/fx/particles.ts": {"start":2183},
     "src/fx/structureFracture.ts": {"start":2493},
     "src/fx/structureStages.ts": {"start":2033},

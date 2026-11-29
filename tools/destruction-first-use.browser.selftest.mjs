@@ -9,6 +9,11 @@
 // (game._destruction.shellWorldHit, the call a shell's world hit makes) until one breaks into its fracture. The receipt holds that the
 // break drew its fracture (its faces, rooms, body or heap, read after every hit: the draws were real) and that no
 // program was made for an FX draw after the strike.
+// (shader-key-mask-279-fb) The receipt forces what it tests. The roster is fixed (randomRoster: false), and the first
+// break's bodies are made to cast. A body casts only when its clump has eight cells or more
+// (structureFracture.ts castShadow), and that varies run to run, so an unforced run went red 1-2 runs in 5 on the same
+// tree. The cell count changes nothing else about the body's shadow draw: the same layout, material and default depth
+// program. The receipt holds that a body drew in the shadow pass, so a green run is a run that tested the draw.
 //   node tools/destruction-first-use.browser.selftest.mjs [--map=urban] [--spec=t72b3m_bulat_m] [--json=<out>]
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -52,7 +57,7 @@ try {
   await page.goto(`http://127.0.0.1:${port}/?nosplash=1&debug=1&telemetry=off&tier=desktop`, { waitUntil: 'domcontentloaded', timeout: 240_000 });
   await page.waitForFunction(`${BOOT_LOADED_EXPRESSION} && !!window.__DEBUG`, { timeout: 300_000, polling: 250 });
   await page.evaluate((specId, mapId) => {
-    setTimeout(() => { window.__dfuEntryAt = performance.now(); window.__DEBUG.beginSoloBattle({ specId, mapId }); }, 0);
+    setTimeout(() => { window.__dfuEntryAt = performance.now(); window.__DEBUG.beginSoloBattle({ specId, mapId, randomRoster: false }); }, 0);
   }, SPEC, MAP);
   await page.waitForFunction(readinessExpression('battleRevealed'), { timeout: 420_000, polling: 100 });
   // the entry's length to the reveal (what the covered warm costs; loaded-machine wall time, a guide only)
@@ -60,7 +65,7 @@ try {
   // every program made from here, with the draw (or compile) that made it
   await page.evaluate(() => {
     const R = window.__DEBUG.renderer, programs = R.info.programs;
-    const log = window.__dfu = { made: [], revealAt: performance.now() };
+    const log = window.__dfu = { made: [], revealAt: performance.now(), bodyShadowDraws: 0, caster: null };
     let drawing = null;
     const path = (object) => {
       const names = [];
@@ -71,6 +76,7 @@ try {
     R.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
       const outer = drawing;
       drawing = { object, material, scene };
+      if (!scene && /^fx-fracture-body-/.test(object?.name ?? '')) log.bodyShadowDraws++;
       try { return direct.call(this, camera, scene, geometry, material, object, group); } finally { drawing = outer; }
     };
     const push = programs.push;
@@ -82,6 +88,30 @@ try {
       }
       return push.apply(this, made);
     };
+    // the first break's bodies cast: every body mesh drawn in the frame bodies first appear (a body is a mesh a material,
+    // all named after their structure; a clump of eight cells or more would cast, and which materials its meshes carry is
+    // the break's), so the materials that cast are the break's own whatever its clumps' sizes
+    const force = () => {
+      if (log.caster) return;
+      const picked = [];
+      window.__DEBUG.scene.traverse((o) => {
+        if (o.isMesh && o.visible && /^fx-fracture-body-/.test(o.name ?? '')) picked.push(o);
+      });
+      if (picked.length) {
+        const materials = new Map();
+        for (const mesh of picked) {
+          const m = mesh.material;
+          materials.set(m.uuid, `${m.type}${m.map ? '+map' : ''}${m.alphaTest > 0 ? `+alphaTest${m.alphaTest}` : ''} side ${m.side}`
+            + `${m.shadowSide != null ? ` shadowSide ${m.shadowSide}` : ''} {${Object.keys(mesh.geometry.attributes).join('+')}}`);
+        }
+        log.caster = { name: picked[0].name, meshes: picked.length, natural: picked.filter((mesh) => mesh.castShadow).length,
+          materials: [...new Set(materials.values())].sort(), t: Math.round(performance.now() - log.revealAt) };
+        for (const mesh of picked) mesh.castShadow = true;
+        return;
+      }
+      requestAnimationFrame(force);
+    };
+    requestAnimationFrame(force);
   });
   await sleep(4000); // the reveal's own settling (finalShadows' later batches) before the strike
   const quiet = await page.evaluate(() => window.__dfu.made.length);
@@ -149,11 +179,14 @@ try {
   await sleep(8000);
   const after = await page.evaluate(() => {
     window.__dfu.tally();
-    return { made: window.__dfu.made, struckAt: window.__dfu.struckAt, drawn: window.__dfu.drawn };
+    return { made: window.__dfu.made, struckAt: window.__dfu.struckAt, drawn: window.__dfu.drawn,
+      caster: window.__dfu.caster, bodyShadowDraws: window.__dfu.bodyShadowDraws };
   });
   report.programsBeforeStrike = quiet;
   report.drawn = after.drawn;
   report.madeAfterReveal = after.made;
+  report.caster = after.caster;
+  report.bodyShadowDraws = after.bodyShadowDraws;
   const isFx = (p) => /\bfx-|<fx</.test(p.drawer) || /^fx-/.test(p.name);
   // FX programs the camera's framing reached before the strike (an ambient effect newly in view) are listed, not held:
   // the receipt is the destruction's
@@ -163,10 +196,13 @@ try {
   const struck = report.target.tried.map((t) => `#${t.structureIdx} at ${t.distanceM} m${t.fractured ? ' (broke)' : ''}`).join(', ');
   console.log(`destruction-first-use: ${MAP} entry ${report.entryMs} ms; struck ${struck} with ${report.target.shell}; `
     + `drawn ${JSON.stringify(after.drawn)}; ${after.made.length} programs made after the reveal, struck at +${after.struckAt} ms `
-    + `(${fxMade.length} for FX after the strike, ${report.fxBeforeStrike.length} before it)`);
+    + `(${fxMade.length} for FX after the strike, ${report.fxBeforeStrike.length} before it); caster ${JSON.stringify(after.caster)}, `
+    + `${after.bodyShadowDraws} body shadow draws`);
   for (const p of after.made) console.log(`  +${p.t} ms ${p.name}: ${p.drawer}`);
   const { face, room, body, heap } = after.drawn;
   assert.ok(face + room + body + heap > 0, `the strike broke the structure and drew its fracture (${JSON.stringify(after.drawn)})`);
+  assert.ok(after.caster && after.bodyShadowDraws > 0, `a fracture body cast and drew in the shadow pass (${JSON.stringify(after.caster)}, `
+    + `${after.bodyShadowDraws} draws)`);
   assert.deepEqual(fxMade.map((p) => `${p.name}: ${p.drawer}`), [], 'no FX program links on the first destruction');
   assert.deepEqual(report.errors, [], 'no page errors');
   console.log('destruction-first-use.browser.selftest: the first destruction linked no FX program after the reveal PASS');

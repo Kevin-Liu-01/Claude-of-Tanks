@@ -124,6 +124,12 @@ interface DeploymentShadowWarmOptions {
   shadowOnlyWarmRender?: WarmRender;
   /** (mobile-gpu-reset-278) The upload's bytes per frame; default the phone tier's budget, unbounded elsewhere. */
   uploadFrameBytes?: () => number;
+  /**
+   * (shader-key-mask-279-fb) Casters that exist only at a later first use, laid for the prime and taken away after it
+   * (the undo it returns; null: none laid): the fracture's warm casters, whose default depth program with normals a
+   * flying body linked at a battle's first collapse (tools/destruction-first-use.browser.selftest.mjs).
+   */
+  stageCasters?: () => (() => void) | null;
 }
 
 type DirectDraw = WebGLRenderer['renderBufferDirect'];
@@ -344,6 +350,7 @@ export function createDeploymentShadowWarmOwner({
   yieldProgramFrame = nextPaintFrame,
   shadowOnlyWarmRender: injectedShadowWarm,
   uploadFrameBytes = () => (getDeviceTier() === 'mobile' ? PHONE_UPLOAD_FRAME_BYTES : Infinity),
+  stageCasters,
 }: DeploymentShadowWarmOptions): DeploymentShadowWarmOwner {
   const shadowOnlyCamera = new THREE.PerspectiveCamera(1, 1, 0.5, 2);
   shadowOnlyCamera.position.set(100_000, 100_000, 100_000);
@@ -526,6 +533,7 @@ export function createDeploymentShadowWarmOwner({
     let casterState: CasterState | null = null;
     let cascadeMs: number[] = [];
     let casterBatchMs: number[] = [];
+    let unstage: (() => void) | null = null;
     const drawAttribution: ShadowDrawAttribution = {
       renderLimit: 64, drawLimit: 256,
       phaseLimits: { 'geometry-upload': { renders: 32, draws: 128 },
@@ -546,6 +554,7 @@ export function createDeploymentShadowWarmOwner({
     };
     try {
       primeLighting(lights);
+      unstage = stageCasters?.() ?? null;
       const upload = await uploadDeploymentGeometry(observeRender, lights[0], yieldForBudget);
       geometryUploadBatchMs = upload.batchMs;
       uploadProgramPreparation = upload.preparation;
@@ -559,6 +568,7 @@ export function createDeploymentShadowWarmOwner({
     } finally {
       if (casterState) restoreCasterState(casterState);
       if (!primed) restoreShadowState(prior);
+      unstage?.();
     }
     return { ...warmReceipt(startedAt, cascadeMs, casterBatchMs, casterState, geometryUploadBatchMs, drawAttribution),
       uploadProgramPreparation };
