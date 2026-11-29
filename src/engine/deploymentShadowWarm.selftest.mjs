@@ -701,11 +701,11 @@ for (const fail of ['', 'draw']) {
     assert.equal(receipt.casterCount, 2, 'the staged caster is collected with the resident one');
     assert.deepEqual(renders[0], ['resident', 'staged'], 'the caster batch draws the staged caster');
     assert.deepEqual([stages, unstages], [1, 1], 'laid once and taken away once');
-    assert.equal(staged.parent, null, 'nothing staged stays in the scene');
+    assert.equal(staged.parent?.uuid, undefined, 'nothing staged stays in the scene');
     fail = true;
     await assert.rejects(owner.prime(async () => {}), /a failed render/);
     assert.deepEqual([stages, unstages], [2, 2], 'a failed prime takes them away too');
-    assert.equal(staged.parent, null);
+    assert.equal(staged.parent?.uuid, undefined, 'nor after a failed one');
   } finally {
     owner.dispose(); geometry.dispose(); material.dispose();
   }

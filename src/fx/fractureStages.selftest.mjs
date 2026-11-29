@@ -407,15 +407,17 @@ let phoneDropped = 0;
     assert.ok(mesh.customDepthMaterial?.isMeshDepthMaterial, `${mesh.material.name}: its own depth material`);
     assert.equal(mesh.customDepthMaterial.depthPacking, THREE.RGBADepthPacking, 'at the packing every shadow draw takes');
   }
-  const depthOf = (material) => first.find((mesh) => mesh.material === material)?.customDepthMaterial;
-  assert.ok(depthOf(plain) && depthOf(mapped) && depthOf(plain) !== depthOf(mapped),
+  // uuids, never the materials: a failed equality assert on a material dumps and diffs both (object3d-assert-lint)
+  const depthOf = (material) => first.find((mesh) => mesh.material === material)?.customDepthMaterial?.uuid;
+  assert.ok(depthOf(plain) && depthOf(mapped), 'each surface material\'s caster names its depth material');
+  assert.notEqual(depthOf(plain), depthOf(mapped),
     'one depth material a surface material: each resolves the program its own map asks for');
   let disposed = 0;
   for (const mesh of first) mesh.customDepthMaterial.addEventListener('dispose', () => { disposed += 1; });
   r.fx.clearWarm();
   assert.equal(casters().length, 0, 'clearWarm takes the casters away');
   r.fx.warm({ x: 1, y: 2, z: 3 }, surfaces);
-  assert.equal(casters().find((mesh) => mesh.material === plain)?.customDepthMaterial, depthOf(plain), 'a later warm keeps the same one');
+  assert.equal(casters().find((mesh) => mesh.material === plain)?.customDepthMaterial?.uuid, depthOf(plain), 'a later warm keeps the same one');
   r.fx.reset();
   assert.equal(casters().length, 0, 'the reset takes them away');
   assert.equal(disposed, 0, 'and never disposes their depth materials (a release would drop the program a body needs)');
