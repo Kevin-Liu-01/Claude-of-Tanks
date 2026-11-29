@@ -450,11 +450,22 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   closing 277's hullThrusterPlumes debt). phonePause +6,606 carries settings-unify-278's input-settings model; i18n
   //   catalog +161; battleLoad +159. Entry -5,886 (entry-bytes-278, entry-cpu-278): the pin tightens. Owed to 279 (Main):
   //   phonePause's settings model lazy, and photoModeChunk off the up-front set. Gallery, home, docs and notFound hold.
-  game: { brotliBytes: 1294195, requests: 165, entryBrotliBytes: 259117 },
-  cn: { brotliBytes: 1343964, requests: 166, entryBrotliBytes: 259117 },
-  gallery: { brotliBytes: 803331, requests: 87 },
+  // 2026-11-29 (integrator 279, ruled by Main 2026-11-29): game, cn, gallery and docs re-set at the release build of
+  //   integ/279 c19b37bc30, attributed per chunk against a 278-live release build (main b6c100411f): game +19,681 B
+  //   brotli (cn +19,633), +1 request (new lifeScope +574 life-reset-279). tankFactoryCore +15,304: farHullDraw ~7.5 KB
+  //   far-hull-279, eraCassetteSeat ~5.3 KB era-seat-279, slabDiagonalSettle ~2.3 KB slab-mirror-279, turretSeatRace
+  //   ~2.0 KB turret-foot-seat-279, leopardXWedges ~1.2 KB leo2-wedge-fit-280; fleetLayouts +1,062; garageStage +583;
+  //   movementDispersion +413 Rollup's grouping. Entry +480 (258,941 -> 259,421): soloBattleEntryRuntime +377 raw
+  //   replay-receipts-279, combatWarmComposition +324 and deploymentShadowWarm +42 shader-key-mask-279-fb, main.ts +309
+  //   life-reset/thrust-boosts/replay-receipts/fleet-debt/battle-retention, playerBattleActions +91 life-reset, +19
+  //   mp-protocol-refusal-279 (matchClient's version refusal). gallery +16,991 (the same tankFactoryCore, fleetLayouts).
+  //   docs +1,464, +1 request (new blobMediaFamily +350 media-blob-279; docs.js +615 and the en-US docs catalog +435
+  //   docs-refresh-279). Owed to 280 (Main): far-hull and era-seat code off the boot chunk. Home and notFound hold.
+  game: { brotliBytes: 1313760, requests: 166, entryBrotliBytes: 259421 },
+  cn: { brotliBytes: 1363481, requests: 167, entryBrotliBytes: 259421 },
+  gallery: { brotliBytes: 820133, requests: 87 },
   home: { brotliBytes: 30534, requests: 9 },
-  docs: { brotliBytes: 39167, requests: 13 },
+  docs: { brotliBytes: 40690, requests: 14 },
   notFound: { brotliBytes: 19929, requests: 7 },
 });
 /** Byte noise between two builds of the same code (chunk hashes in import specifiers); requests have none. The entry's
