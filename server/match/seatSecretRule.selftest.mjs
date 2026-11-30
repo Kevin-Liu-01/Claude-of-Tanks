@@ -31,7 +31,6 @@ assert.equal(typeof signSeatToken(enough, claims), 'string');
 /** Modules that still compare a secret's length themselves, by `file#name`, with why. Shrink-only. */
 const PINNED = Object.freeze({
   'server/match/service.ts#controlSecret': "the admin API's bearer secret, not a seat secret: its own bound, the same length by coincidence",
-  'src/mp/host/migrationState.ts#hostSecret': 'the same rule; migrated once integ/279 (which rewrites this module) ships (BACKLOG T-auth-1)',
 });
 const RULE_FILE = 'server/match/seatClaims.ts';
 const SECRET_NAME = /secret/i;
