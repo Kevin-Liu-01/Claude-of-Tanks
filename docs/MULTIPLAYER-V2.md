@@ -1087,7 +1087,7 @@ compile budget (5 s, extended once) is a production constant; a green rejoin nee
 channel of §13.2 stays a measured follow-up.
 
 **Landing note (deploy 114 → 115, 2026-09-28).** Deploy 114's build inlined Vercel's sensitive placeholder for
-`VITE_ROOMS_URL`, so the served client resolved no room host; `src/officialHost.ts` now names the Workers for the official
+`VITE_ROOMS_URL`, so the served client resolved no room host; `src/deploymentPolicy.ts` now names the Workers for the official
 site (`resolveRoomsUrl` treats an unusable value as unset), and `tools/mp-p2p-e2e.mjs --site=https://cot.kevinliu.studio`
 runs the three-browser proof against the deployed site — the only origin the Worker admits.
 
@@ -1599,8 +1599,8 @@ the v1 tools and their receipts, the dedicated/container match pieces).
 **Hosting after the cutover (what the v1 hosting runbook said that is still true).**
 
 - Internet rooms: the rooms Worker (`cloudflare/rooms`, Free plan; `cloudflare/rooms/README.md` deploys it), named by
-  `VITE_ROOMS_URL` on the site build or, on the official site, by `src/officialHost.ts`. The room host is resolved by
-  `src/mp/session/endpoint.ts`; there is no connection-settings field.
+  `VITE_ROOMS_URL` on the site build or, on the official site, by `src/deploymentPolicy.ts`. The room host is resolved by
+  `src/roomsAddress.ts`; there is no connection-settings field.
 - LAN and offline: `npm run server:mp` (`server/rooms/main.ts`, port 8792: rooms plus the match in-process, or the
   browser-hosted match with `COT_ROOMS_MATCH_TRANSPORT=p2p`); browsers on the network choose LAN in the Play menu.
 - ICE (since 2026-10-02, §13.14): the room mints short-lived TURN credentials for its seated players (`room_relay`)
@@ -1977,7 +1977,7 @@ retired function's three sources under its names — `COT_TURN_ICE_SERVERS_JSON`
 grant) — and its lease: one hour, `COT_TURN_TTL_SECONDS` may shorten it to twenty minutes and never lengthen it. The
 provider call is bounded at 4 s (inside the client's 6 s `ROOM_RELAY_REQUEST_TIMEOUT_MS`); each failure leaves one
 `cot-relay` line (status, cause, latency), never a token, key id or credential. `COT_STUN_URLS` names the STUN fallback:
-`OFFICIAL_STUN_URLS` of `api/_lib/policy.ts` in `cloudflare/rooms/wrangler.jsonc` (pinned by
+`OFFICIAL_STUN_URLS` of `src/deploymentPolicy.ts` in `cloudflare/rooms/wrangler.jsonc` (pinned by
 `tools/deployment-policy.selftest.mjs`), unset on the LAN helper (a LAN needs host candidates only).
 
 **Where it runs.** The rooms Worker (`cloudflare/rooms/src/room.ts`: the issuer from the object's secrets on the first

@@ -5,7 +5,7 @@
 // reported once per reason (the ice_degraded telemetry note), including a grant that carries no relay.
 import assert from 'node:assert/strict';
 import * as iceConfig from './iceConfig.ts';
-import { OFFICIAL_STUN_URLS } from '../../../api/_lib/policy.ts';
+import { OFFICIAL_STUN_URLS } from '../../deploymentPolicy.ts';
 
 const { RELAY_GRANT_REUSE_MS, createRoomIceResolver } = iceConfig;
 // (through the namespace so the timeout case also runs, and fails, against a resolver without the retry)

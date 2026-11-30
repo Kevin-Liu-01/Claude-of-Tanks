@@ -16,13 +16,13 @@ assert.match(source, /aria-labelledby="cot-room-failure-title" aria-describedby=
 for (const action of ['retry', 'code', 'garage']) {
   assert.match(source, new RegExp(`<button[^>]+data-room-failure="${action}"[^>]+type="button"`));
 }
-// The cutover of 2026-09-29 (docs/MULTIPLAYER-V2.md §13.10): the room host comes from src/mp/session/endpoint.ts;
+// The cutover of 2026-09-29 (docs/MULTIPLAYER-V2.md §13.10): the room host comes from src/roomsAddress.ts;
 // there is no signaling-server field, no settings action and no v1 connection runtime behind the menu.
 assert.doesNotMatch(source, /data-room-failure="settings"|data-field="signal"|advanced\.signal|advanced\.summary|failure\.settings/,
   'the connection-settings field and its failure action are gone');
 assert.doesNotMatch(source, /resolveSignalUrl|VITE_SIGNAL_URL|VITE_ICE_CONFIG_URL|createPrivateRoomConnectionRuntime|privateRoomConnectionRuntime|net\/signalEndpoint|net\/iceConfig|roomIce|connectionVersion|onNetworkClose/,
   'nothing of the v1 signaling path remains in the menu');
-assert.match(source, /import \{ resolveRoomsUrl \} from '\.\.\/mp\/session\/endpoint\.ts';/);
+assert.match(source, /import \{ resolveRoomsUrl \} from '\.\.\/roomsAddress\.ts';/);
 assert.match(source, /const roomConnection: RoomConnectionRuntime = createRoomConnectionAdapter\(connectionOptions\);/,
   'the menu drives the room connection adapter directly');
 assert.match(source, /const roomsUrl = menuRoomsUrl\(\);\s*if \(!roomsUrl\) \{\s*throw Object\.assign\(new Error\([^)]*\), \{ code: 'room_unconfigured' \}\);/,

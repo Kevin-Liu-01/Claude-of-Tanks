@@ -4,7 +4,7 @@
 //
 // Two first-time browsers on a built dist, and one in-process room host (server/rooms/serve.ts, the LAN helper's
 // composition) on the capture slot's rooms port (tools/capture-ports.mjs; an OS-assigned one outside a hold), which the
-// pages dial with ?roomsPort= (src/mp/session/endpoint.ts, loopback pages only), never the shared 8792:
+// pages dial with ?roomsPort= (src/roomsAddress.ts, local-network pages only), never the shared 8792:
 // - A creates a LAN room from the Garage;
 // - B opens the invite and joins;
 // - both ready, and A starts;

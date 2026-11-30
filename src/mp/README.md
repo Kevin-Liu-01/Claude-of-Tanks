@@ -208,10 +208,11 @@ under `src/mp` is on the solo boot path) imports its room connection directly:
   `onHostStart` for every seat. An unreachable room host is a
   `RoomConnectError` (`room_unreachable`), a deployment without one
   `room_unconfigured`: both present as "Room service unavailable" with a retry.
-- `session/endpoint.ts` — `resolveRoomsUrl` names the room host the menu
-  connects to: `VITE_ROOMS_URL` (a `wss://` origin), the official site's Worker
-  (`src/officialHost.ts`), or the LAN helper (`npm run server:mp`, port 8792)
-  on local and RFC1918 hosts. There is no connection-settings field.
+- `src/roomsAddress.ts` (outside `src/mp`, shared with the phone controller) —
+  `resolveRoomsUrl` names the room host the menu connects to: `VITE_ROOMS_URL`
+  (a `wss://` origin), the official site's Worker (`src/deploymentPolicy.ts`), or
+  the LAN helper (`npm run server:mp`, port 8792) on local and RFC1918 hosts.
+  There is no connection-settings field.
 - `session/lobbyIntent.ts` — loaded with the menu by `src/main.ts`: the
   pending lobby (the menu's seat while the player browses the Garage) and the
   composition's owned room (its `network:roomState` event) paint the Garage's

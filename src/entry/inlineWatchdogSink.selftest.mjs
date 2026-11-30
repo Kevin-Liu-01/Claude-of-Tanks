@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { OFFICIAL_SITE_HOST, OFFICIAL_TELEMETRY_URL } from '../../api/_lib/policy.ts';
+import { OFFICIAL_SITE_HOST, OFFICIAL_TELEMETRY_URL } from '../deploymentPolicy.ts';
 import { telemetryEndpoints } from './telemetry.ts';
 
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');

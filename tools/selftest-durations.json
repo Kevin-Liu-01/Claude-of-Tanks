@@ -464,7 +464,7 @@
     "src/mp/session/activationRuntime.selftest.mjs": 1000,
     "src/mp/session/browserComposition.selftest.mjs": 6000,
     "src/mp/session/compositionAccess.selftest.mjs": 1000,
-    "src/mp/session/endpoint.selftest.mjs": 1000,
+    "src/roomsAddress.selftest.mjs": 1000,
     "src/mp/session/exitFlow.selftest.mjs": 1000,
     "src/mp/session/hostHeadroom.selftest.mjs": 5000,
     "src/mp/session/intentCover.selftest.mjs": 1000,

@@ -1,10 +1,10 @@
 // Google Analytics 4 for the public non-game pages only: home, the docs, the gallery and the 404. src/analytics.ts and
 // src/presentation/notFound.ts import this module after idle; the game entry (index.html) never reaches it, a standing
 // latency rule that src/presentation/analytics.selftest.mjs enforces together with the gates below.
+import { isOfficialSiteHost } from './deploymentPolicy.ts';
 
 // GA4 web-stream measurement ID for cot.kevinliu.studio: public by design (every hit carries it).
 const GA_MEASUREMENT_ID = 'G-0ZV67MX92H';
-const PRODUCTION_HOST = 'cot.kevinliu.studio';
 
 /** The browser surface this module touches (the selftest passes a stand-in). */
 type GtagTarget = {
@@ -27,7 +27,7 @@ const withoutQuery = (url: string): string | undefined => {
 /** Queues the Consent Mode v2 defaults and the config, then loads gtag.js. Returns whether it mounted. */
 export function mountGoogleAnalytics(target: GtagTarget = window): boolean {
   // Production only: previews, localhost and automated browsers (e2e, probes) send nothing.
-  if (target.location.hostname !== PRODUCTION_HOST || target.navigator.webdriver) return false;
+  if (!isOfficialSiteHost(target.location.hostname) || target.navigator.webdriver) return false;
   const dataLayer = (target.dataLayer ??= []);
   // gtag.js reads Arguments objects from the data layer; an array of the same values is not a command.
   function gtag(..._command: unknown[]): void {

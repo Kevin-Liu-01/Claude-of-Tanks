@@ -20,10 +20,10 @@ import { hrefForLocale } from '../../ui/localeRouting.ts';
 import { modeAnchor } from './modes.ts';
 import { COUCH_RULES } from '../../sim/matchRuleset.ts';
 import { PAD_LOBBY_SEATS } from '../../pad/padProtocol.ts';
+import { LAN_ROOMS_PORT } from '../../roomsAddress.ts';
 import type { RichSection } from './types.ts';
 
 /** The LAN helper's default port (server/rooms/main.ts COT_ROOMS_PORT). */
-const LAN_PORT = 8792;
 const LOBBY_STILL = '/media/docs-r1/mp-lobby-1920.webp';
 
 const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -37,7 +37,7 @@ function waysSection(): string {
   const ways: Array<[IconId, string, string, Record<string, string>]> = [
     ['battlePrivate', 'playMenu.private.title', 'docs.mp.private', {}],
     ['copy', 'playMenu.join.title', 'docs.mp.join', {}],
-    ['battleLan', 'playMenu.lan.title', 'docs.mp.lan', { port: String(LAN_PORT) }],
+    ['battleLan', 'playMenu.lan.title', 'docs.mp.lan', { port: String(LAN_ROOMS_PORT) }],
   ];
   const cards = ways.map(([glyph, title, body, values]) => `<li>${icon(glyph, { size: 22 })}<div><b>${esc(t(title))}</b>`
     + `<p>${esc(t(body, values)).replace(/`([^`]+)`/g, '<code>$1</code>')}</p></div></li>`).join('');

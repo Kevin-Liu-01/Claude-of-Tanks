@@ -172,7 +172,7 @@ export function telemetryBuild(value: unknown): string {
   return String(value ?? '').replace(/[^A-Za-z0-9+._-]+/g, '_').slice(0, 64) || 'unknown';
 }
 
-/** The deployed site and its telemetry sink — the same values as `src/officialHost.ts`, repeated here because this module
+/** The deployed site and its telemetry sink — the same values as `src/deploymentPolicy.ts`, repeated here because this module
  * imports nothing (the receipt pins both): Vercel stores the project's variables as sensitive, so the CLI build inlines
  * the literal `[SENSITIVE]` for `VITE_TELEMETRY_URL` (2026-09-28) and the site had silently fallen back to the Vercel route. */
 export const OFFICIAL_SITE_HOST = 'cot.kevinliu.studio';

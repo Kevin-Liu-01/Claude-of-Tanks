@@ -42,7 +42,7 @@ module client in `telemetryEndpoints()`, the inline watchdog in
 `telemetryErrorEndpoint()` since 2026-10-01
 (`src/entry/inlineWatchdogSink.selftest.mjs`); every other host posts to the
 Vercel fallback `POST /api/telemetry` (same origin; the API origin allowlist
-of `api/_lib/policy.ts`, `COT_ALLOWED_ORIGINS` extends it), which validates
+of `src/deploymentPolicy.ts`, `COT_ALLOWED_ORIGINS` extends it), which validates
 and logs one JSON line per record and stores nothing. Bodies are JSON as `text/plain` — a simple
 cross-origin request, no preflight — capped at 2 KB by both sinks (the
 client trims to 1.5 KB). Three routes on the Worker:

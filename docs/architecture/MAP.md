@@ -23,7 +23,7 @@ edge (static, lazy, Worker); `tools/driver-boundaries.mjs` enforces the finer co
 
 | Layer | Areas | May import | Owner of |
 | --- | --- | --- | --- |
-| 0 Contracts and leaves | `src/*.ts` root leaves (`workerCalls`, `workerClientHealth`, `authorship`, `runtimeTypes`), `src/entry` (the telemetry beacon and its record schema), `src/mp/wire`, `src/mp/room`, `api/_lib` | nothing above | wire formats, deployment policy, shared primitives |
+| 0 Contracts and leaves | `src/*.ts` root leaves (`workerCalls`, `workerClientHealth`, `authorship`, `runtimeTypes`, `deploymentPolicy`, `roomsAddress`, `reconnectBackoff`), `src/entry` (the telemetry beacon and its record schema), `src/mp/wire`, `src/mp/room` | nothing above | wire formats, deployment policy, shared primitives |
 | 1 Core | `src/sim`, the bots (`src/game/ai.ts`, `botAbilities.ts`, `botConstruction.ts`), world collision and kernels, vehicle specs and inventories | layer 0 | every game rule (`matchRuleset.ts`), the step, armour, ballistics, spotting |
 | 2 Content and render foundation | `src/world` builders, `src/vehicles` builders, `src/engine` | 0-1 | maps, tanks, renderer, camera, lighting |
 | 3 Presentation services | `src/fx`, `src/audio` | 0-2 | effects and sound, reacting to the bus |
@@ -85,7 +85,7 @@ because of hoisted function declarations or lazy closures (T-cycles).
 | Element builders, tab roving, dialogs | 8, 7, 3 ways | `dom.ts`, `wireRoving`, `createModal` | T-ui-4 |
 | Worker clients | 3 on `workerCalls`, 4 health-only, 8 hand-rolled; two identical pools | `src/workerCalls.ts` | T-worker-1 |
 | Bounded caches | 21 hand-rolled insertion-order evictions | one bounded-map leaf | T-cache-1 |
-| Rooms address resolver | 2 (`mp/session/endpoint.ts`, `pad/padEndpoint.ts`), port 8792 in 4 places | one deployment leaf | T-config-1 |
+| Rooms address resolver | 1 (`src/roomsAddress.ts`, arch-13); `pad/padEndpoint.ts` is the page glue | one deployment leaf | done (arch-13) |
 | Collision-shard loader | 2 (the tested one is unused in production) | `src/mp/host/worldCollision.ts` | T-mp-2 |
 | Seat-token signer, secret minimum length | 1 signer (the room's); one rule `isUsableSeatSecret`, migrationState pinned until 279 | `server/match/seatClaims.ts` | T-auth-1 done (arch-4) |
 | Reconnect backoff (transports and pad) | one policy and schedule | `src/reconnectBackoff.ts` (a leaf, rule `reconnect-backoff-is-a-leaf`) | T-mp-3 done (arch-5) |

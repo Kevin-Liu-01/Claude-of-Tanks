@@ -38,8 +38,8 @@ changing; take those after it ships.
 
 | Id | Task | Evidence | Risk | Status |
 | --- | --- | --- | --- | --- |
-| T-config-1 | One rooms-address leaf: `isLocalNetworkHost`, port 8792, `VITE_ROOMS_URL`; pad and play menu read it | 2 resolvers that differ; port in 4 places | misconfigured builds behave alike | open |
-| T-config-2 | Deployment policy out of `api/_lib/policy.ts` into a shared leaf; delete the `src/officialHost.ts` re-export; analytics uses the policy's host check | 3 bypassing importers | none | open |
+| T-config-1 | One rooms-address leaf: `isLocalNetworkHost`, port 8792, `VITE_ROOMS_URL`; pad and play menu read it | 2 resolvers that differ; port in 4 places | misconfigured builds behave alike | DONE arch-13 (Main 2026-11-28: a misconfigured `VITE_ROOMS_URL` fails the build; one runtime resolver with the official/LAN fallback; `?roomsPort=` and `?padService=` on local-network hosts only) |
+| T-config-2 | Deployment policy out of `api/_lib/policy.ts` into a shared leaf; delete the `src/officialHost.ts` re-export; analytics uses the policy's host check | 3 bypassing importers | none | DONE arch-13 (`src/deploymentPolicy.ts`; host-literal census in `deployment-policy.selftest`) |
 | T-mp-2 | Delete `server/dedicatedWorldCollisionBrowser.ts` (only its receipt used it) | `worldCollision.selftest` already checks the fetched loader | none | DONE arch-7 |
 | T-mp-3 | Pad reconnect loops use `reconnectDelayMs` | `padLobby.ts`, `padLink.ts` | the pad's first retry 250 ms ±20 % (was 500 ms); multiplayer unchanged | DONE arch-5 (approved by Main 2026-11-28): one leaf `src/reconnectBackoff.ts` |
 | T-mp-4 | `inProcessHost.ts` to test support; delete `cloudflare/rooms/src/matchHost.ts` pass-through; rename the two `LocalRoomService` types | | none | DONE arch-7 (`inProcessHost.test-support.ts`; the match service's registry is `server/match/serviceRooms.ts` `ServiceRooms`) |

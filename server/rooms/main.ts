@@ -4,7 +4,7 @@
  * One process, one port: the v2 room service (`/rooms/<CODE>`) and the match
  * service (`/match`, `/healthz`, `/metrics`) from `server/rooms/serve.ts`.
  * Browsers on the local network open the game, choose LAN in the Play menu, and
- * the client resolves the room endpoint to this port (src/mp/session/endpoint.ts).
+ * the client resolves the room endpoint to this port (src/roomsAddress.ts).
  *
  * Environment (names only):
  *   COT_ROOMS_PORT              TCP port (default 8792)
@@ -28,6 +28,7 @@ import { isUsableSeatSecret } from '../match/seatClaims.ts';
 import { createRoomsServer } from './serve.ts';
 import { createRelayIssuer, pickRelayEnv } from '../relayCredentials.ts';
 import { ROOM_DEV_MAX_TEAM_SIZE } from '../../src/mp/room/protocol.ts';
+import { LAN_ROOMS_PORT } from '../../src/roomsAddress.ts';
 
 function integerEnv(name: string, fallback: number, low: number, high: number): number {
   const raw = process.env[name];
@@ -58,7 +59,7 @@ async function startRoomsServerFromEnv(env: NodeJS.ProcessEnv = process.env) {
   if (devMaxTeamSize) log.info(`dev override: versus rooms may set teams up to ${devMaxTeamSize}`);
   return createRoomsServer({
     host: env.COT_ROOMS_HOST || '0.0.0.0',
-    port: integerEnv('COT_ROOMS_PORT', 8792, 1, 65535),
+    port: integerEnv('COT_ROOMS_PORT', LAN_ROOMS_PORT, 1, 65535),
     seatSecret,
     controlSecret: env.COT_MATCH_CONTROL_SECRET || seatSecret,
     allowedOrigins,

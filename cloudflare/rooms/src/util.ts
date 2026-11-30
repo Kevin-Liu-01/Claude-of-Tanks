@@ -5,7 +5,7 @@ import { ROOM_MAX_PAYLOAD_BYTES } from '../../../src/mp/room/protocol.ts';
 export const MAX_SOCKETS = 48;
 export const MAX_PENDING_SOCKETS = 16;
 
-/** An exact origin, or (the preview Worker's list, api/_lib/policy.ts ROOMS_PREVIEW_ALLOWED_ORIGINS) a pattern whose
+/** An exact origin, or (the preview Worker's list, src/deploymentPolicy.ts ROOMS_PREVIEW_ALLOWED_ORIGINS) a pattern whose
  *  one `*` stands for a single lowercase alphanumeric label: no hyphen, no dot. */
 function originMatches(entry: string, origin: string): boolean {
   if (!entry.includes('*')) return entry === origin;

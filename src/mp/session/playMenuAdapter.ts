@@ -57,7 +57,7 @@ export interface RoomConnection {
 interface RoomConnectRequest {
   kind: 'create' | 'join';
   mode: 'private' | 'lan';
-  /** The room host's ws:// or wss:// origin (src/mp/session/endpoint.ts). */
+  /** The room host's ws:// or wss:// origin (src/roomsAddress.ts). */
   roomsUrl: string;
   roomCode?: string;
   player: { id: string; name: string };

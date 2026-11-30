@@ -122,7 +122,7 @@ export function parseReleaseArgs(argv, env = process.env) {
 /**
  * `vercel pull` writes this project's sensitive variables as the literal [SENSITIVE]; vite build refuses
  * such a VITE_* value (tools/publicBuildEnv.ts), and an unset one resolves the official Workers from
- * src/officialHost.ts. Only those redacted browser-visible lines are dropped; every other line, secrets
+ * src/deploymentPolicy.ts. Only those redacted browser-visible lines are dropped; every other line, secrets
  * included, is left exactly as pulled. Returns the names dropped, never a value.
  */
 export function stripRedactedPublicEnv(text) {
