@@ -398,15 +398,44 @@ function gunPrism(x0: number, x1: number, outline: readonly (readonly [number,nu
 }
 
 /** The builder calls the K2's gun front makes (the K2B's prototype front draws it too: korea.ts). */
-type GunFrontPort = Pick<TankBuilderPort, 'add' | 'addEquipment'>;
+type GunFrontPort = Pick<TankBuilderPort, 'add' | 'addEquipment'> & { readonly spec?: TankBuilderPort['spec'] };
 
-/** The K2's measured gun front on any K2 trunnion (gun-relative): the raked mantlet, the gunner's sight hood and the
- * collar. The K2B's prototype front (korea.ts) seats the same stock in its well. */
-/** The K2's gun front on a gun frame of its own. `minDropM` (default none) trims the mantlet's lower rear corner to that
- * depth under the bore, for a hull whose deck it would otherwise sweep. `revealSeatM` (default 0; r269s3, the K2B) sets
- * the sight hood's side reveals that far proud of its lid's sides and rear and under its top, faces they shared. */
-export function addK2GunFront(P: GunFrontPort, minDropM?: number, revealSeatM = 0): void {
+/** Gun-local z (m ahead of the trunnion) where the K2's own turret roof ends under the light cover (k2LightHousing
+ * receipt: its roof stands to 0.30 and is gone at 0.32). */
+export const K2_LIGHT_COVER_END_Z = .30;
+
+/** The K2's measured gun front on any K2 trunnion (gun-relative): the raked mantlet, the light housing over it and the
+ * collar. The K2B's prototype front (korea.ts) seats the same stock in its well. `minDropM` (default none) trims the
+ * mantlet's lower rear corner to that depth under the bore, for a hull whose deck it would otherwise sweep. `revealSeatM`
+ * (default 0; r269s3, the K2B) sets the light box's side reveals that far proud of its lid's sides and rear and under its
+ * top, faces they shared. `coverEndZ` (default the K2's) is where the host turret's roof ends under the light's
+ * turret-fixed cover, gun-local z; it lies on the cover's swept-clear front (0.2235..0.3785). */
+export function addK2GunFront(P: GunFrontPort, minDropM?: number, revealSeatM = 0, coverEndZ = K2_LIGHT_COVER_END_Z): void {
   addGunMantlet(P, minDropM, revealSeatM);
+  addLightCover(P, coverEndZ);
+}
+
+/** The light cover's front, gun-local [y, z] at rest: the old rear lid's top line to z 0.2035, a chamfer to z 0.2235 and
+ * then the line 10 mm under everything the gun front sweeps while it elevates to 20 degrees (the mantlet and its lip, the
+ * light box, its lid and reveals; depression only carries the gun front forward). k2LightHousing.selftest re-derives it. */
+const LIGHT_COVER_CHAMFER = [[.5151, .2035], [.4431, .2235]] as const;
+const LIGHT_COVER_FRONT_SLOPE = .7774;
+const LIGHT_COVER_SEAT_Y = .30;
+
+function addLightCover(P: GunFrontPort, endZ: number): void {
+  // r280 (the owner, 2026-11-30: "connect these to the turret and fill them in properly, they are supposed to be part of
+  // the light"): the hood's rear lid hung 0.10-0.18 m over the turret roof as a sheet riding the gun. Its run aft of the
+  // mantlet is the turret's own: a solid cover seated in the roof (its foot 0.30 over the bore, inside the turret), the
+  // lid's top line kept, its front cut clear of the light box's sweep. The light box itself rides the gun (addGunHood).
+  const pivot = P.spec?.armor?.gunPivot;
+  if (!pivot) throw new Error('The K2 light cover needs its trunnion datum (spec.armor.gunPivot)');
+  const [[chamferY, chamferZ], [kneeY, kneeZ]] = LIGHT_COVER_CHAMFER;
+  if (!(endZ >= kneeZ && endZ <= .3785)) throw new Error(`K2 light cover end ${endZ} is off its swept-clear front`);
+  const outline = [
+    [LIGHT_COVER_SEAT_Y, -.0065], [LIGHT_COVER_SEAT_Y, endZ], [kneeY - (endZ - kneeZ) * LIGHT_COVER_FRONT_SLOPE, endZ],
+    [kneeY, kneeZ], [chamferY, chamferZ], [2.467 - GUN_Y, -.0065],
+  ].map(([y, z]) => [y + GUN_Y, z + GUN_Z] as const);
+  P.addEquipment('turretDetail', gunPrism(-.2898, .4028, outline), pivot[0], pivot[1], pivot[2]);
 }
 
 function addGunMantlet(P: GunFrontPort, minDropM?: number, revealSeatM = 0): void {
@@ -427,11 +456,20 @@ function addGunMantlet(P: GunFrontPort, minDropM?: number, revealSeatM = 0): voi
 }
 
 function addGunHood(P: GunFrontPort, seat = 0): void {
-  // Two differently sloped cover sheets with real side reveals, thin skins
-  // and a positive-X optical opening. No box fills the space under the lid.
-  P.addEquipment('gunMount',gunPrism(-.2898,.4028,[
-    [2.435,1.36165],[2.514,1.74765],[2.5417,1.74765],[2.467,1.36165],
+  // The light box on the mantlet (the owner, r280: "part of the light"): its sloped lid, side reveals, front plate and the
+  // positive-X (tank-left) lamp window over the coax. One closed body fills it from the mantlet's lip to the lid: between
+  // the reveals (0.5 mm inside their inner faces), under the lid's underside and flush with its rear, its front behind the
+  // window's dark back. No sheet over a void, and no face it shares with a neighbour. The lid's old aft run is the
+  // turret's cover (addLightCover).
+  P.addEquipment('gunMount',gunPrism(-.2765,.3935,[
+    [2.33553,1.74772],[2.31753,1.77115],[2.31753,2.04015],[2.48817,2.04015],[2.5084,1.74772],
   ]));
+  // the pocket behind the front plate (tank-right of the window) filled from the lip into the plate and the lid
+  P.addEquipment('gunMount',gunPrism(-.2765,.0105,[[2.3275,2.036],[2.3275,2.222],[2.4975,2.1465],[2.49246,2.036]]));
+  // the two jambs beside the window, between the front plate and its rails, filled to 3 mm under the lid's front edge
+  for(const [x0,x1] of [[.010,.0745],[.3475,.396]]) {
+    P.addEquipment('gunMount',gunPrism(x0,x1,[[2.3275,2.036],[2.3275,2.148],[2.48471,2.148],[2.49246,2.036]]));
+  }
   P.addEquipment('gunMount',gunPrism(-.2969,.4128,[
     [2.5084,1.74772],[2.4805,2.151],[2.5125,2.151],[2.54043,1.74772],
   ]));
@@ -450,6 +488,8 @@ function addGunHood(P: GunFrontPort, seat = 0): void {
 function addGunOptic(P: GunFrontPort): void {
   // Four enclosing rails and recessed glazing; a solid dark cuboid would
   // occlude the window and erase the actual cavity under the hood.
+  // r280 (the owner, 2026-11-30: "make it a lamp"): the glazing is the light's lens, a night searchlight boresighted with
+  // the gun (vehicleNightLighting.ts; kept off its own gun by the CN-7 beam clearance, as every gun-mount lamp is).
   for(const x of[.07925,.34335]) {
     P.addEquipment('gunMountDark',box(.0105,.1396,.0774),x,2.43003-GUN_Y,2.08452-GUN_Z);
   }
@@ -457,7 +497,7 @@ function addGunOptic(P: GunFrontPort): void {
     P.addEquipment('gunMountDark',box(.2536,.0105,.0774),.2113,y-GUN_Y,2.08452-GUN_Z);
   }
   P.addEquipment('gunMountDark',box(.2536,.1169,.004),.2113,2.43173-GUN_Y,2.04782-GUN_Z);
-  P.addEquipment('gunMountGlass',box(.2534,.1152,.004),.2112,2.43173-GUN_Y,2.121-GUN_Z);
+  P.addEquipment('gunMountGlass',markVehicleNightLens(box(.2534,.1152,.004),'headlight',{searchlight:true}),.2112,2.43173-GUN_Y,2.121-GUN_Z);
 }
 
 function buildMeasuredGun(P: TankBuilderPort): void {

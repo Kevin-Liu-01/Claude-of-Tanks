@@ -22,6 +22,7 @@ const SEARCHLIGHTS = {
   t72bu: 1, // the commander's OU-3GA2M, its dark lens marked in place
   bmp3: 2, // the commander's OU-3GA2 and the gunner's lamp, on roof-sight fittings
   t72b3_zubr_ii: 1, // the remote station's illuminator, still under the own-gun mask
+  k2_black_panther: 1, k2b: 1, // r280 (owner 2026-11-30: "make it a lamp"): the light box's window over the mantlet
 };
 /** The share of a lens's sampled aperture seen from 0.5 m along its beam (guard bars may cross it). */
 const MIN_SEEN = .4;

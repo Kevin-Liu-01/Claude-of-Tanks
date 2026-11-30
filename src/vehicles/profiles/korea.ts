@@ -378,14 +378,16 @@ function addK2BPackage(P: ProceduralBuilderPort & Modern3BuilderPort): void {
   addOpenYokeAuxRWS(P);
   addRoofWhips(P, 0.705, -1.72, 1030, 1.00);
 
-  // The K2's gun front (the K2 X measured mantlet, sight hood and collar) on the K2B's trunnion. The K2B carries its
+  // The K2's gun front (the K2 X measured mantlet, light box and collar) on the K2B's trunnion. The K2B carries its
   // trunnion 1.72 m ahead of its ring (the K2 1.15 m), so turned aft the mantlet hangs over the engine deck: its lower
   // rear corner, 0.354 m under the bore, stood under the deck's top (the gun held -0.9 deg over the stern), and is
   // trimmed to the old gun plant's 0.24 m.
   const gunFrontPort = P as ProceduralBuilderPort & Partial<Pick<TankBuilderPort, 'addEquipment'>>;
   if (!gunFrontPort.addEquipment) throw new Error('K2B gun front requires the builder equipment slots');
-  // (r269s3: the sight hood's side reveals 1 mm proud of the lid faces they shared, a coplanar flicker)
-  addK2GunFront(gunFrontPort as Pick<TankBuilderPort, 'add' | 'addEquipment'>, 0.24, 0.001);
+  // (r269s3: the light box's side reveals 1 mm proud of the lid faces they shared, a coplanar flicker.) r280: the light's
+  // turret-fixed cover ends where the K2B gun housing's top meets its swept-clear front, 0.25 m ahead of the trunnion
+  // (k2LightHousing.selftest re-derives it).
+  addK2GunFront(gunFrontPort as Pick<TankBuilderPort, 'add' | 'addEquipment'> & { readonly spec?: TankBuilderPort['spec'] }, 0.24, 0.001, 0.25);
   P.add('turretDetail', cylY(0.11, 0.12, 0.08, 14), 0.56, 0.73, -0.22);
   // the hull number on the right side's armour group (k2bHullKit.ts; its upper tier's face x -1.885), inside the tile
   // -0.23..-0.61, clear of its corner bolts

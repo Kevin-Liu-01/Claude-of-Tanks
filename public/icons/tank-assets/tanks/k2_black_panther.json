@@ -673,7 +673,7 @@
       }
     ]
   },
-  "geometryHash": "c1f59e1c",
+  "geometryHash": "d3806237",
   "metadataHash": "71711447",
   "presentationAnchor": {
     "xM": -0.0001,
@@ -732,8 +732,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17214,
-      "sha256": "bcc3e81f56dbce563e46339ca2404996e802126d883b2e8b909605c5304c7d44"
+      "bytes": 17220,
+      "sha256": "e046fe0c85540d033b98b14c0f467418947b3c0436c249842bad96cdd212b908"
     },
     "modulesSide": {
       "file": "k2_black_panther_modules_side.webp",
@@ -741,30 +741,30 @@
       "height": 512,
       "mime": "image/webp",
       "bytes": 18818,
-      "sha256": "09a889377763b5b01e0dea6eb12393b2da81a7ceca595333558001517a7c9a90"
+      "sha256": "60f61ad40e98be585f3fdcfde3ff8c05a6c058126d26e2262701f664c0cfd9b1"
     },
     "crewSide": {
       "file": "k2_black_panther_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16658,
-      "sha256": "114eaf5c7837e7283bb5244cda33338762a48a358477cca9124f79166845174d"
+      "bytes": 16652,
+      "sha256": "a26a0afd36c3919a626eb3b67fada4a1d55b0f66d3235c99478765cf61c4f8d3"
     },
     "angle": {
       "file": "k2_black_panther_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27632,
-      "sha256": "33e9196259663b48cdae86236711bcbbb2d84ee61a8e72e9d000ab6fecdcb094",
+      "bytes": 27602,
+      "sha256": "d33d4136e970906dc3e30ce7f4918ce0bd07c72c19d48c01c88e5534e724475c",
       "thumbnail": {
         "file": "thumbs/k2_black_panther_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11288,
-        "sha256": "e2d89886cc2da0d0e7862598225cc40ceccfbea9b46af1430f01cf6a316b0958",
+        "bytes": 11296,
+        "sha256": "d663b0a77596dc1ed120dc3d6238d50ba6df33f73f450f8352f490cde7401b64",
         "frame": [17,107,225,249]
       }
     },
@@ -773,16 +773,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11258,
-      "sha256": "4966a3d9b8b9f0883ac63754e64830cef9674676cf44b6d7ff41cac95c7fb51e"
+      "bytes": 11280,
+      "sha256": "d15efd9f557b3bf2f1951e40fc1a31bdcfb875c5580f0e9923e549267a996720"
     },
     "side": {
       "file": "k2_black_panther_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10982,
-      "sha256": "2217685f33fc47b575c7d93185af214f358907271ab909e2e4af03fa11621f87"
+      "bytes": 10956,
+      "sha256": "d09e9b82a104f42016232f2d6e53e2193fb3ecc680d7d0edf4d320c31fda8814"
     },
     "topSilhouette": {
       "file": "k2_black_panther_top_silhouette.png",
@@ -797,8 +797,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4545,
-      "sha256": "2e13e01946f0710da28b51ee65196cf5f581b6ee4d5f1a03f6e4d697b6250a82"
+      "bytes": 4534,
+      "sha256": "00273d4a9ba36ff679eb13f1473818c03c43778245045c245cf3074ad94a1882"
     },
     "markings": {
       "file": "k2_black_panther_markings.png",

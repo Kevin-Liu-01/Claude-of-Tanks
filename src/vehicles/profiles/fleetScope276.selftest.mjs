@@ -118,6 +118,18 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27; kinds measured 2026-11-28 by slab-mirror-279-fb): the settled slab split, 10 quads re-split on hullExternalArmor and the turret (anatomy: turret sourceHash only; its turret fill 3 voxels fewer) [build, anatomy]; a TARGET, so the row records the move',
   }),
+  // k2-mantlet-light-280 (owner 2026-11-30, "connect these to the turret and fill them in properly, they are supposed to
+  // be part of the light"; "Make it a lamp"): the K2 / K2B light box over the mantlet is a closed body on the gun, its
+  // rear run a turret-fixed cover, and its window a searchlight. Build only: armour and anatomy held (regen --verify).
+  // k2b keeps its slab-mirror-279 kinds.
+  k2_black_panther: Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'k2-mantlet-light-280 (owner 2026-11-30, Main relayed): the light over the mantlet closed and seated, the window a searchlight [build]',
+  }),
+  k2b: Object.freeze({
+    kinds: Object.freeze(['build', 'anatomy']),
+    why: 'slab-mirror-279 (Main ruling 2026-11-27): the settled slab split [build, anatomy]; k2-mantlet-light-280 (owner 2026-11-30): the light over the mantlet closed and seated [build]',
+  }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

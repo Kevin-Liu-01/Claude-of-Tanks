@@ -302,12 +302,12 @@
    "low": {"meshes":43,"vertices":128403,"triangles":45143,"digest":"ff612f280b55a505","groups":{"hull":"0eba3c5fd1f751af","turret":"e0e11e2ee795fdb6","gun":"81be166f308acf7a","runningGear":"d7431e824c4e985b","other":"e3b0c44298fc1c14"}}
   },
   "k2_black_panther": {
-   "high": {"meshes":51,"vertices":249942,"triangles":100302,"digest":"8a0504b7c6df932b","groups":{"hull":"8bbe83b680a3129f","turret":"8df5b4456bebf586","gun":"a4599132f5db8197","runningGear":"8834c69b08d82955","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":48,"vertices":209940,"triangles":76904,"digest":"9700562511333cf3","groups":{"hull":"449c8ce7b6de91a8","turret":"8df5b4456bebf586","gun":"91cb0e296b5b6720","runningGear":"0904485b7374e501","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":51,"vertices":250110,"triangles":100358,"digest":"34ba21aef565312e","groups":{"hull":"8bbe83b680a3129f","turret":"7935f2025f08efa9","gun":"dd91e6478ae2c49d","runningGear":"8834c69b08d82955","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":48,"vertices":210108,"triangles":76960,"digest":"d40d3c4b10d93584","groups":{"hull":"449c8ce7b6de91a8","turret":"7935f2025f08efa9","gun":"08967548268cae17","runningGear":"0904485b7374e501","other":"e3b0c44298fc1c14"}}
   },
   "k2b": {
-   "high": {"meshes":79,"vertices":334252,"triangles":128430,"digest":"5ac9c4a2c0b49c87","groups":{"hull":"3651ca7c0fd93a31","turret":"5ad58feea54e573f","gun":"57d4b80a8f1ebb79","runningGear":"a392e497e923b9df","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":75,"vertices":274774,"triangles":98540,"digest":"b9b79a3f50dad1c8","groups":{"hull":"bfc792f10736ab25","turret":"d6bdffb7ae2e3ed5","gun":"486c74c309c8ad0a","runningGear":"80f45a8369422610","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":79,"vertices":334432,"triangles":128490,"digest":"49fe29280b84fb13","groups":{"hull":"3651ca7c0fd93a31","turret":"97a1fd18f13d19f3","gun":"09908fefa730766a","runningGear":"a392e497e923b9df","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":75,"vertices":274954,"triangles":98600,"digest":"b7aac96d5a0ca131","groups":{"hull":"bfc792f10736ab25","turret":"48a1532dec2fc2b1","gun":"bf1a07cc6093f675","runningGear":"80f45a8369422610","other":"e3b0c44298fc1c14"}}
   },
   "k30_biho": {
    "high": {"meshes":51,"vertices":167394,"triangles":67360,"digest":"708bea7949c849ae","groups":{"hull":"3173fa9125e211ef","turret":"a6b8733076e78db2","gun":"500cc3cc7d523d5f","runningGear":"0dadf8d4da14ed33","other":"e3b0c44298fc1c14"}},

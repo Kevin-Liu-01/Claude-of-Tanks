@@ -913,6 +913,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/kf51XGunFit.selftest.mjs',
     'src/vehicles/profiles/k2XDetail.selftest.mjs',
     'src/vehicles/profiles/k2XReturnRollers.selftest.mjs',
+    // r280 (owner 2026-11-30): the K2/K2B light closed, seated and swept clear of its turret cover; its window a searchlight
+    'src/vehicles/profiles/k2LightHousing.selftest.mjs',
     'src/vehicles/profiles/sourceK2Equipment.selftest.mjs',
     'src/vehicles/profiles/leopardA5NL.selftest.mjs',
     'src/vehicles/profiles/leopardA6MTurretSeat.selftest.mjs',
