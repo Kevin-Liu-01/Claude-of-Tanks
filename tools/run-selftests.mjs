@@ -520,13 +520,14 @@ function writeDurationsConflict(options) {
 }
 /** --only within the selected tier; a selection that matches only another tier's receipts says which suite holds them. */
 function selectTier(tiered, registered, options) {
-  // Each --only entry that names registered receipts, none of them in this tier, is dropped: fail naming each, also when
-  // other entries still select (a partial drop used to pass with fewer receipts than were asked for).
+  // Each --only entry that selects nothing here fails the run, named, also when other entries still select (a partial
+  // drop used to pass with fewer receipts than were asked for): one whose receipts sit in another tier says where, one
+  // that matches no registered receipt at all (a stale path) says so (Main 2026-11-29: fail closed).
   const dropped = options.only.flatMap((glob) => {
     const pattern = globToRegExp(glob);
     if (tiered.some((file) => pattern.test(file))) return [];
     const elsewhere = registered.filter((file) => pattern.test(file));
-    if (!elsewhere.length) return [];
+    if (!elsewhere.length) return [`--only=${glob} matched no registered receipt`];
     const suites = [...new Set(elsewhere.map((file) => manualSuiteOf(file) ?? 'default'))];
     return [`--only=${glob} matched no ${options.tier}-tier receipt; it matches ${elsewhere.length} in ${suites.join(', ')} `
       + `(${suites.includes('default') ? 'drop --heavy' : `npm run test:heavy -- ${suites.join(' ')}`})`];

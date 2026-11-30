@@ -110,6 +110,10 @@ assert.throws(() => selftestCommand([`--only=${pair.join(',')}`]), (error) => er
 assert.throws(() => selftestCommand(['--heavy=world', `--only=${pair.join(',')}`]),
   (error) => error.message === '--only=tools/run-selftests.selftest.mjs matched no world-tier receipt; it matches 1 in default (drop --heavy)');
 assert.ok(selftestCommand(['--only=tools/**']).files.length > 10, 'a glob over both tiers keeps its in-tier matches: not a drop');
+// A bogus entry beside a real one fails closed, named (Main 2026-11-29); alone it fails as before.
+assert.throws(() => selftestCommand(['--only=tools/run-selftests.selftest.mjs,tools/no-such.selftest.mjs']),
+  (error) => error.message === '--only=tools/no-such.selftest.mjs matched no registered receipt');
+assert.throws(() => selftestCommand(['--only=tools/no-such.selftest.mjs']), (error) => error.message === '--only=tools/no-such.selftest.mjs matched no registered receipt');
 assert.throws(() => parseSuiteNames('nope'), /unknown manual suite "nope"/);
 assert.deepEqual(parseSuiteNames('all'), [...MANUAL_SUITE_NAMES]);
 assert.equal(selftestCommand(['--write-durations']).files.length, registered.length, 'run times are recorded for every tier');
