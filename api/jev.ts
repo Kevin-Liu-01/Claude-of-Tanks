@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { RuntimeValue } from '../src/runtimeTypes.ts';
 import { createTelemetryRateLimiter } from './telemetry.ts';
-import { allowedApiOrigins } from './_lib/policy.ts';
+import { allowedApiOrigins } from '../src/deploymentPolicy.ts';
 import {
   buildJevQuestions, JEV_MODEL, JEV_PROTOCOL_VERSION, parseJevAnswers, validateJevRequest,
   type JevAnswer, type JevRequestBody,

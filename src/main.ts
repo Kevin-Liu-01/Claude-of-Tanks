@@ -1657,7 +1657,7 @@ const garageMaps = [
   })),
 ];
 // Multiplayer (docs/MULTIPLAYER-V2.md §13.10, the cutover of 2026-09-29): the Play menu drives the room
-// connection itself (src/mp/session/playMenuAdapter.ts, the room host from src/mp/session/endpoint.ts);
+// connection itself (src/mp/session/playMenuAdapter.ts, the room host from src/roomsAddress.ts);
 // the lobby's Garage presence loads with the menu and the battle composition loads on the first start,
 // both behind explicit multiplayer intent, so the solo boot path never imports src/mp.
 let multiplayerLobby: LobbyIntent | null = null;
@@ -3011,7 +3011,7 @@ const soloBattleStart = createSoloBattleStartAccess({
       setCamoSweep: (work: Promise<void> | void) => { camoSweepP = Promise.resolve(work); },
     },
     world: {
-      resolveMapId,
+      resolveMapId: (mapId: string) => resolveMapId(mapId, Math.random),
       switchMap,
       getActive: () => {
         const world = currentWorld();
@@ -3830,7 +3830,7 @@ async function debugStartBattle(
   const { startDebugBattle } = await import('./dev/debugBattleEntryRuntime.ts');
   return startDebugBattle({
     getPendingMapId: () => worldRuntime.pendingMapId,
-    resolveMapId,
+    resolveMapId: (mapId: string) => resolveMapId(mapId, Math.random),
     ensureFullFleet,
     ensureWorld: (nextMapId) => ensureWorld(nextMapId, null, { precompile: false }),
     preloadSoloAuthority: preloadSoloBattleRuntime,

@@ -12,7 +12,7 @@ import { WebSocket } from 'ws';
 import { createRoomsServer } from '../server/rooms/serve.ts';
 import { silentLogger } from '../server/match/log.ts';
 import { createHeadlessSession, memoryStorage, scriptedControls } from '../src/mp/session/headlessSession.ts';
-import { createInProcessHostPort } from '../src/mp/host/inProcessHost.ts';
+import { createInProcessHostPort } from '../src/mp/host/inProcessHost.test-support.ts';
 import { RtcWorld } from '../src/mp/transport/rtcDouble.test-support.ts';
 import { ROOM_HOST_DISCONNECT_GRACE_MS, parseP2pMatchUrl } from '../src/mp/room/protocol.ts';
 import { HOST_STATE, MATCH_PHASE, SESSION_ROLE } from './mp-states.mjs';

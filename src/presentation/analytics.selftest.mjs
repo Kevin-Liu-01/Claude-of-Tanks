@@ -142,7 +142,8 @@ assert.match(notFoundSource, /if \(import\.meta\.env\.VITE_SELF_HOSTED !== '1'/,
 // The module itself: one public constant, the production host only, Consent Mode before gtag.js, no manual events.
 const gaSource = await readFile('src/googleAnalytics.ts', 'utf8');
 assert.equal(gaSource.split(GA_MEASUREMENT_ID).length - 1, 1, 'the measurement ID is written once');
-assert.match(gaSource, /const PRODUCTION_HOST = 'cot\.kevinliu\.studio';/, 'GA4 is gated on the production host');
+assert.match(gaSource, /import \{ isOfficialSiteHost \} from '\.\/deploymentPolicy\.ts';/, 'GA4 is gated on the production host of the deployment policy');
+assert.match(gaSource, /if \(!isOfficialSiteHost\(target\.location\.hostname\) \|\| target\.navigator\.webdriver\) return false;/);
 assert.match(gaSource, /page_location: target\.location\.origin \+ target\.location\.pathname\b/,
   'page_location never carries the query string');
 assert.ok(gaSource.lastIndexOf("gtag('consent'") < gaSource.indexOf('googletagmanager.com/gtag/js'),

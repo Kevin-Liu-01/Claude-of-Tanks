@@ -180,7 +180,7 @@ orders applied, discards by reason, tokens, latency, back-off) — `window.__DEB
 
 ## The proxy (`api/jev.ts`)
 
-- `POST /api/jev` only; a present, allow-listed `Origin` (the official origins from `api/_lib/policy.ts` +
+- `POST /api/jev` only; a present, allow-listed `Origin` (the official origins from `src/deploymentPolicy.ts` +
   `COT_ALLOWED_ORIGINS`; the dev wrapper also accepts `http://localhost:*`) — browsers send `Origin` on every
   POST, so a request without one is refused (2026-10-01); CORS headers only for an allowed origin.
 - `TYPESAFE_API_KEY` from the environment (production: the server-only Vercel variable; never `VITE_`);

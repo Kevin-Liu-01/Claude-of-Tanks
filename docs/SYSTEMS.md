@@ -965,7 +965,7 @@ disconnects after the grace; a room expires after 24 h.
 `server/rooms` runs the same room actor as the LAN helper (`npm run
 server:mp`) for local play and the receipts; `server/match` is the match actor
 the host's browser runs in its Worker and the receipts run in-process
-(`service.ts`, `localRoomService.ts`); `server/world-collision-manifests/`
+(`service.ts`, `serviceRooms.ts`); `server/world-collision-manifests/`
 holds the per-map collision shards the host inflates
 (`src/mp/host/worldCollision.ts`). `server/relayCredentials.ts` mints the TURN
 credential lease inside the room — the rooms Worker from its secrets, the LAN

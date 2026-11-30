@@ -260,7 +260,7 @@ canonical URL, which is why there is no global `trailingSlash` setting.
 
 The alias domains `claudeoftanks.kevinliu.studio` and `claude-of-tanks.vercel.app`
 answer 308 to `https://cot.kevinliu.studio` with path and query (host-equality
-redirects, the hosts from `api/_lib/policy.ts`); deployment URLs and the protected
+redirects, the hosts from `src/deploymentPolicy.ts`); deployment URLs and the protected
 production domain are untouched, so the release step still verifies a deployment
 on its own URL.
 
@@ -440,7 +440,7 @@ local helper:
 
 `server/rooms/main.ts` serves rooms on port 8792 and runs the match in-process by default
 (`COT_ROOMS_MATCH_TRANSPORT=p2p` hosts it in the admin's browser like production). Browsers on the network open the
-game, choose LAN in the Play menu, and `src/mp/session/endpoint.ts` resolves the room host to that port. Nothing
+game, choose LAN in the Play menu, and `src/roomsAddress.ts` resolves the room host to that port. Nothing
 needs Redis, a dedicated game server or a ratings database; the first multiplayer's signaling function and dedicated
 services left the tree with the cutover of 2026-09-29 (`docs/MULTIPLAYER-V2.md` §13.10).
 
@@ -458,7 +458,7 @@ route). With the proxy down a battle simply plays on the classic brain.
 ### Hosting
 
 Internet rooms use the rooms Worker (`cloudflare/rooms/README.md` deploys it on the Free plan; `VITE_ROOMS_URL` names it
-on a build, the official site resolves it from `src/officialHost.ts`). There is no self-hosted compose stack any more:
+on a build, the official site resolves it from `src/deploymentPolicy.ts`). There is no self-hosted compose stack any more:
 a self-host needs the static site, the rooms Worker (or the LAN helper on a reachable host) and a TURN relay.
 
 Relay (TURN) credentials come from the room a player is seated in (2026-10-02, `docs/MULTIPLAYER-V2.md` §13.14): a
@@ -1664,17 +1664,17 @@ Before a production release:
 Vercel stores this project's environment variables as *sensitive*: `vercel pull` writes them as the literal
 `[SENSITIVE]`, so the once-per-round CLI build inlines that placeholder wherever `import.meta.env.VITE_*` is read
 (deploy 114 shipped `resolveRoomsUrl({ configured: '[SENSITIVE]' })`; telemetry had silently fallen back to
-`/api/telemetry` for the same reason). Public deployment facts therefore live in `src/officialHost.ts`: a page
+`/api/telemetry` for the same reason). Public deployment facts therefore live in `src/deploymentPolicy.ts`: a page
 served from `cot.kevinliu.studio` resolves its rooms Worker and telemetry sink by name; a configured `VITE_ROOMS_URL`
 / `VITE_TELEMETRY_URL` still overrides them, an unusable value counts as unset, and other hosts keep their local
-defaults (`src/mp/session/endpoint.selftest.mjs`, `src/entry/telemetry.selftest.mjs`). Secrets never take this route.
+defaults (`src/roomsAddress.selftest.mjs`, `src/entry/telemetry.selftest.mjs`). Secrets never take this route.
 
 ### Redacted public settings and the CLI deploy (2026-09-29)
 
 `tools/publicBuildEnv.ts` (1043e50f4) makes `vite build` refuse a `VITE_*` value equal to Vercel's redaction marker
 `[SENSITIVE]`, which is what `vercel pull` writes for this project's sensitive variables. The once-per-round CLI deploy
 therefore drops those lines from the pulled `.vercel/.env.production.local` (and `.env.local`) before `vercel build`:
-an unset variable means the served page resolves its Workers from `src/officialHost.ts` — the same behaviour a hosted
+an unset variable means the served page resolves its Workers from `src/deploymentPolicy.ts` — the same behaviour a hosted
 build with the real values would show for the official site. Secrets are never
 touched by this step; only redacted browser-visible `VITE_*` lines are removed.
 

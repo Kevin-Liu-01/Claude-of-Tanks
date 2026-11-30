@@ -1,0 +1,148 @@
+# Architecture governance progress
+
+One entry per round: what was found, what changed, the checks run and what the pin now holds. The task pool is
+[BACKLOG.md](BACKLOG.md); the map is [MAP.md](MAP.md).
+
+## Round 1: arch-1, one import reader and the module-boundaries receipt (2026-11-27)
+
+- Base: origin/main b6c100411f (release 278 live). Release 279 integrating; this round touches only tools/ and docs/,
+  none of them in integ/279's diff.
+- Phase 1 maps: MAP.md (layers, dependency graph, state ownership, duplicates, technical solutions, standards), the
+  task pool, ADR 0001. Four read-only surveys (UI, network and contracts, domain, infrastructure) fed the duplicate
+  lists.
+- Change: `tools/static-import-closure.mjs` is the one import reader (`importEdgesOf`, `moduleImportEdges`,
+  `resolveImportSpecifier`, `parseModule`). Migrated `driver-boundaries.mjs`, `i18n-page-catalogs.mjs`,
+  `bundle-budget.mjs` (and its receipt), `local-import-integrity.selftest.mjs`, `src/mp/room/roomWorkerProgram.selftest.mjs`;
+  deleted their resolvers and walkers (3 resolvers, 4 edge walkers). Added `tools/module-boundaries.mjs` with 5 layer rules and the cycle check, its pin
+  (6 cycles, 60 layer edges) and its receipt (seeded cycle, layer, stale-pin, unresolved and resolver violations).
+- Behaviour: no runtime file changed. The canonical resolver resolves a directory specifier to its `index.ts` where two
+  old copies returned the directory; no import in the tree names a directory, so every caller's result is unchanged.
+- Pin after: 6 cycles; layer edges 60 (foundation 52, online driver 7, services 1); 3 pinned resolvers.
+- Found while merging with integ/279: its Field Manual chapters import `tools/media-files.mjs`. The chapters are
+  build-time generators, so the rules name them as such (`BUILD_TIME`) instead of pinning: they may use tools, and a
+  fifth rule keeps shipped code from importing them. Checked on a scratch merge of this commit into integ/279.
+- The repository hygiene receipt forbids a file named `TASKS.md` (transient task notes), so the pool is `BACKLOG.md`.
+- Independent review: no code defect; every migrated caller gives identical results on all 6,737 tracked files, and the
+  cycle finder matches an independent Kosaraju pass. Its findings, all taken: MAP.md's counts; a seventh resolver (the
+  rooms Worker program receipt, now on the reader); test files counted as runtime and one shipped `.browser.ts` excluded
+  (classification fixed, which also retires the test-oracle pin line); unresolved imports dropped silently (now reported);
+  the services rule's `src/pad` exception written down.
+
+## Round 2: arch-2, the telemetry schema leaf (2026-11-28)
+
+- Base: arch-1 (5264d79b02), on origin/main b6c100411f. No file in integ/279's diff.
+- Found: the page's beacon (`src/entry/telemetry.ts`) copied the record's schema version, timing and note limits and the
+  stage-column list from `server/telemetryRecord.ts`, with nothing checking they matched; the render guard
+  (`src/engine/blackWorldGuard.ts`) imported the services' 594-line validator for its record encoding, so the renderer
+  bundled it. `src/entry` held only the beacon, which imports nothing, yet the layer rules filed it as composition.
+- Options weighed: an equality receipt over the copies (keeps two definitions); moving the beacon out of `src/entry`
+  (churn, no gain); one import-free schema leaf beside the beacon plus the encoding beside its only writer (chosen).
+- Change: `src/entry/telemetrySchema.ts` (version, limits, stage slots), imported by the beacon and the record;
+  `src/engine/blackWorldRecord.ts` (the encoding, moved whole), imported by the guard and the report tool. The beacon's
+  receipt now pins "imports only its schema leaf, which imports nothing". `src/entry` is a layer-0 leaf with its own rule
+  (`telemetry-beacon-is-a-leaf`).
+- Behaviour: none. The record bytes are unchanged (same constants, same encoder); the renderer's bundle loses the
+  validator.
+- Pin after: 6 cycles; layer edges 56 (foundation 48, online driver 7, services 1).
+- Independent review: no defect (the moved encoding is byte-identical; nothing still imports a moved name from the
+  services' record). Taken: the services may import the schema but not the beacon itself (the services rule names
+  `src/entry/telemetry.ts`); the inline boot watchdog in `index.html`, which cannot import, is held to the schema version
+  by the beacon's receipt (a planted `v: 3` fails it).
+- Checks: typecheck clean; test:lane 204 receipts, the one own red is the TEST-AUDIT regeneration for the integrator;
+  `media-freshness` and `gpu-reset.browser` inherited, `changed-only/fresh` flaky.
+
+## Round 3: arch-3, the random-source census (2026-11-28)
+
+- Base: arch-2 (00b0f7d01c). integ/279 edits `src/sim/spotting.ts` (migration capture/restore) and `src/main.ts`, but
+  not the lines this round changes.
+- Ruling: T-rng-1 (one shared `mulberry32`) declined; §1.4 keeps verbatim copies. T-rng-1b instead.
+- Found: 134 functions step `0x6D2B79F5`. Their text differs (seed hashing, layout), so byte-equality would mean
+  regenerating hash-pinned modules. The census runs each copy's step on 7 seeds and compares its stream to §1.4's
+  (Main accepted output equality). 127 draw it exactly; 7 seeded variants are pinned with a reason each. Five other
+  sources sat in sim/fx/world/vehicles. Three were `Math.random` defaults: spotting, the bot route planner and
+  `resolveMapId`. Every simulation caller already passed a seeded stream, so none ran in the step, but a new caller
+  that left the argument out would compile and draw `Math.random` silently.
+- Change: `tools/prng-census.mjs` and its receipt. The three defaults are deleted, and the stream is a required,
+  checked argument. The compiler then found two page ports in `main.ts` that relied on the map default; they now
+  pass the page's `Math.random` explicitly (a solo pick, outside the step). Four receipts that leaned on the
+  fallback pass a fixed draw. The two remaining sources are pinned: the paint painter's texel LCG and modern2's
+  stowage Park-Miller, both fixed-seed and off the step, and converting either regenerates hash-pinned output.
+- Behaviour: none. Every runtime caller passed its stream before, and still does.
+- Controls: a drifted constant (61 to 63), `Math.random`, an LCG, a named generator, stale pins, and the spotting
+  fallback restored (the census fails) are all caught. Spotting, routes and map picks throw without a stream.
+
+## Round 4: arch-4, one seat-secret rule (2026-11-28)
+
+- Base: arch-3 (08e90a9a1f). No file in integ/279's diff except the one left alone (`src/mp/host/migrationState.ts`).
+- Found: nine modules judged whether a seat or host secret was long enough by their own `length < 16` / `>= 16`: the
+  Node signer, the browser host's signer, the rooms Worker (its own `seatSecretUsable`), the rooms service entry, the
+  match service, the local room service, the browser host's boot, the match session's host-secret pick and the migration
+  state. Nothing tied them together. The browser host's Web Crypto signer had no caller but its own receipt; the host
+  only verifies tokens, and the room is the one signer.
+- Options weighed: an equality receipt over the copies (keeps nine); one constant only (each module still writes its
+  own comparison); one predicate beside the claims, `isUsableSeatSecret`, every module asking it (chosen); and deleting
+  the dead web signer instead of migrating it.
+- Change: `SEAT_SECRET_MIN_CHARS` and `isUsableSeatSecret` in `server/match/seatClaims.ts` (a leaf); eight modules ask
+  it. The Worker's copy and the web signer are deleted, and the web verifier's receipt signs its bad-claims token by
+  hand. The match service's `controlSecret` (the admin bearer, its own bound) and the migration state (279 rewrites
+  it) are pinned shrink-only with reasons.
+- Behaviour: none. Same bound and same messages; token bytes come from the one Node signer as before.
+- Receipt: `server/match/seatSecretRule.selftest.mjs`. The rule at 15, 16 and non-strings; the signer at the bound; a
+  census of every `<secret>.length` compared to a number across services, the Worker and the page (3,093 modules).
+  Planted copies (a name and a member) are caught, a non-secret length is not, and restoring `server/rooms/main.ts`'s
+  old check fails it.
+
+## Round 5: arch-5, one reconnect schedule (2026-11-28)
+
+- Base: arch-4 (9c5e517054). integ/279 touches only `src/pad/padPhoneHalf.selftest.mjs` near here.
+- Ruling: T-mp-3 approved by Main, with numbers first: the pad's first retry moves from 500 ms to 250 ms ±20 %, and
+  multiplayer must come out unchanged.
+- Found: the multiplayer transports kept the reconnect policy in `src/mp/transport/transport.ts`. The phone pad's
+  pairing link and lobby each kept their own doubling (500 ms to 8 s, a `>` window check, no jitter). The pad never
+  reaches `src/mp`, so it could not import the policy where it lived.
+- Change: `src/reconnectBackoff.ts`, a leaf: the policy, `reconnectDelayMs` and `createReconnectSchedule`
+  (`next()` or null after the window, `reset()` on open). The transports import the policy and delay from it, with
+  the same values and the same `>=` window, and the barrel re-exports them. Both pad loops use the schedule and gain
+  injectable `random` (and the lobby `now`). The module-boundaries rule `reconnect-backoff-is-a-leaf` keeps it
+  importing nothing.
+- Behaviour: multiplayer none (the policy object is pinned value for value). The pad retries sooner (250 ms ±20 %),
+  jittered, and gives up at 60 s by `>=` rather than `>`, under 1 ms apart.
+- Receipt: `src/reconnectBackoff.selftest.mjs` pins the policy and checks retries 1 to 8 at draws 0, 0.5 and
+  0.999999 inside ±20 % bands with the 8 s cap. It drives the WebSocket transport, the pad link and the pad lobby on a
+  fake socket and clock through eight drops each: the same delays and a give-up at 60 s on all three. A census of
+  hand-rolled backoffs (a delay grown by its own factor or a power) covers 95 pad and multiplayer modules. Planted
+  doublings are caught, a scaled jitter is not, and restoring the old `padLink.ts` fails it.
+
+## Round 6: arch-6, test-audit --check means what it says (2026-11-28)
+
+- Base: arch-5 (b1e5a1950e). integ/279 does not touch `tools/test-audit.mjs`.
+- Found (Main): on integ/279, `node tools/test-audit.mjs --check` passed while five registered receipts had no
+  row. The tool never read `--check` at all: it printed the summary and exited 0 whatever the page held.
+- Change: `--check` builds the page exactly as `--write` would (the stated run times kept) and compares it with the
+  file through the exported `pageDrift`. It names each registered receipt with no row, each row for an unregistered
+  receipt, each rewritten row and how many other lines (counts, totals, notes) moved, then exits 1.
+- Behaviour: tooling only. In a lane that adds receipts, `--check` now fails until the integrator runs `--write`,
+  the same signal `selftest-tiers` already gives.
+- Receipt: `tools/test-audit.selftest.mjs` plants each drift on the real page (a missing row, an extra row, a
+  rewritten decision that always differs, a moved total) and checks the page against itself is clean. On this branch
+  `--check` names the four receipts this lane registered, and after a scratch `--write` (reverted) it exits 0.
+
+## Round 7: arch-7, dead seams in the room and host code (2026-11-28)
+
+- Base: arch-6 (f85b6b2c37). No file in integ/279's diff; its `docs/MULTIPLAYER-V2.md` hunks are past line 2513, and
+  this round edits lines 359, 895 and 1590.
+- Found:
+  - The rooms Worker reached its match host through `cloudflare/rooms/src/matchHost.ts`, a module that only
+    returned `createP2pMatchHost()`.
+  - `src/mp/host/inProcessHost.ts` sat in the runtime graph although only receipts and tools import it.
+  - Two different modules were both named `localRoomService.ts` and exported `LocalRoomService` and
+    `createLocalRoomService`: the room protocol (`server/rooms`) and the match service's own registry (`server/match`).
+  - `server/dedicatedWorldCollisionBrowser.ts` had no caller but one receipt, which `worldCollision.selftest` covers.
+- Change: the Worker calls `createP2pMatchHost` itself and the pass-through is deleted, so the Worker's closure goes
+  from 56 files to 55. `inProcessHost.test-support.ts` (20 importers updated) leaves the runtime graph. The match
+  service's registry is `server/match/serviceRooms.ts` (`ServiceRooms`, `createServiceRooms`, `ServiceRoom*`). The
+  browser collision adapter and its receipt section are deleted. Docs follow.
+- Behaviour: none.
+- Dead-tool census: the only unreferenced tools are 16 media-r5 scene scripts, left for Main as media provenance;
+  `mp-soak.mjs` is live.
+

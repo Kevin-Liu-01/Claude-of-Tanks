@@ -1,12 +1,14 @@
-// The deployment policy module (api/_lib/policy.ts, INFRA-P19, 2026-10-01) is the one source for the canonical site,
+// The deployment policy module (src/deploymentPolicy.ts, INFRA-P19, 2026-10-01; api/_lib/policy.ts until arch-13) is the one source for the canonical site,
 // the origins the API admits and the Workers' URLs. Before it, eight runtime copies with three different contents
 // lived in api/ice.ts, api/telemetry.ts, api/jev.ts, both wrangler.jsonc files, src/officialHost.ts,
 // src/entry/telemetry.ts and src/presentation/siteMetadata.ts. The modules that can import it do; the copies that
-// cannot (the Workers' `ALLOWED_ORIGINS` vars and the dependency-free entry telemetry module) are pinned here.
+// cannot (the Workers' `ALLOWED_ORIGINS` vars and the dependency-free entry telemetry module) are pinned here, and a
+// census keeps every other runtime module from spelling the official host or a Worker URL itself (T-config-2).
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
-import * as policy from '../api/_lib/policy.ts';
-import * as officialHost from '../src/officialHost.ts';
+import * as policy from '../src/deploymentPolicy.ts';
+import { parseModule } from './static-import-closure.mjs';
 import { SITE_ORIGIN } from '../src/presentation/siteMetadata.ts';
 import {
   OFFICIAL_SITE_HOST as ENTRY_SITE_HOST, OFFICIAL_TELEMETRY_URL as ENTRY_TELEMETRY_URL,
@@ -70,22 +72,16 @@ assert.equal(new URL(policy.OFFICIAL_ROOMS_URL).protocol, 'wss:');
 assert.equal(new URL(policy.OFFICIAL_TELEMETRY_URL).protocol, 'https:');
 assert.ok(policy.isOfficialSiteHost(' COT.kevinliu.studio ') && !policy.isOfficialSiteHost('claudeoftanks.kevinliu.studio')
   && !policy.isOfficialSiteHost(`${policy.OFFICIAL_SITE_HOST}:443`) && !policy.isOfficialSiteHost(null));
-// The browser bundle imports the module (through src/officialHost.ts): it must stay dependency-free.
-assert.doesNotMatch(read('api/_lib/policy.ts'), /^\s*(?:import|export\s+[^;]*\sfrom)\s/m,
-  'api/_lib/policy.ts imports nothing (the browser and the rooms Worker program read it)');
+// The browser, the API functions and the rooms address leaf import the module: it must stay dependency-free.
+assert.doesNotMatch(read('src/deploymentPolicy.ts'), /^\s*(?:import|export\s+[^;]*\sfrom)\s/m,
+  'src/deploymentPolicy.ts imports nothing (the browser, the API and the rooms Worker program read it)');
 
 // 2. The API allow-list: the deployment's origins, then COT_ALLOWED_ORIGINS as exact trimmed entries.
 assert.deepEqual([...policy.allowedApiOrigins({})], [...policy.ALLOWED_ORIGINS]);
 assert.deepEqual([...policy.allowedApiOrigins({ COT_ALLOWED_ORIGINS: ' https://frontend.example.test , ,https://b.example.test' })],
   [...policy.ALLOWED_ORIGINS, 'https://frontend.example.test', 'https://b.example.test']);
 
-// 3. The browser's names are the policy's values; the dependency-free entry module repeats two of them verbatim.
-assert.equal(officialHost.OFFICIAL_SITE_HOST, policy.OFFICIAL_SITE_HOST);
-assert.equal(officialHost.OFFICIAL_ROOMS_URL, policy.OFFICIAL_ROOMS_URL);
-assert.equal(officialHost.OFFICIAL_TELEMETRY_URL, policy.OFFICIAL_TELEMETRY_URL);
-assert.equal(officialHost.isOfficialSiteHost, policy.isOfficialSiteHost);
-assert.doesNotMatch(read('src/officialHost.ts'), /['"]https?:\/\/|kevinliu\.studio['"]|workers\.dev['"]/,
-  'src/officialHost.ts re-exports the policy instead of repeating its literals');
+// 3. The site metadata uses the policy's origin; the dependency-free entry module repeats two of its values verbatim.
 assert.equal(SITE_ORIGIN, policy.CANONICAL_ORIGIN, 'site metadata uses the canonical origin');
 assert.equal(ENTRY_SITE_HOST, policy.OFFICIAL_SITE_HOST, 'src/entry/telemetry.ts repeats OFFICIAL_SITE_HOST verbatim');
 assert.equal(ENTRY_TELEMETRY_URL, policy.OFFICIAL_TELEMETRY_URL, 'src/entry/telemetry.ts repeats OFFICIAL_TELEMETRY_URL verbatim');
@@ -100,7 +96,7 @@ for (const [path, expected] of [
 ]) {
   const config = parseJsonc(read(path));
   assert.deepEqual(allowedOriginsOf(config), [...expected],
-    `${path}: ALLOWED_ORIGINS must equal api/_lib/policy.ts (a change goes live with that Worker's next deploy)`);
+    `${path}: ALLOWED_ORIGINS must equal src/deploymentPolicy.ts (a change goes live with that Worker's next deploy)`);
 }
 // 4-preview. 2026-10-30 (phone-controller-266, Main's ruling): the preview rooms Worker (env.preview) admits the policy's
 // preview pattern alone, is its own Worker (name, Durable Object namespaces, limiter counters), and its URL names it.
@@ -128,7 +124,7 @@ for (const [path, expected] of [
 // no Worker configuration commits a real relay secret (those are `wrangler secret put`, names only).
 for (const path of ['cloudflare/rooms/wrangler.jsonc', 'cloudflare/rooms/wrangler.test.jsonc', 'cloudflare/rooms/wrangler.relay.test.jsonc']) {
   const vars = parseJsonc(read(path)).vars ?? {};
-  assert.equal(vars.COT_STUN_URLS, policy.OFFICIAL_STUN_URLS.join(','), `${path}: COT_STUN_URLS must equal OFFICIAL_STUN_URLS of api/_lib/policy.ts`);
+  assert.equal(vars.COT_STUN_URLS, policy.OFFICIAL_STUN_URLS.join(','), `${path}: COT_STUN_URLS must equal OFFICIAL_STUN_URLS of src/deploymentPolicy.ts`);
   for (const name of ['COT_TURN_SHARED_SECRET', 'COT_TURN_ICE_SERVERS_JSON']) assert.equal(vars[name], undefined, `${path} commits no ${name}`);
   if (path === 'cloudflare/rooms/wrangler.relay.test.jsonc') {
     assert.match(String(vars.COT_CLOUDFLARE_TURN_KEY_ID), /^relay-test-/, 'the relay test Worker\'s key id is a test value');
@@ -168,10 +164,38 @@ assert.ok(apiFiles.length >= 3, 'the API functions are found');
 for (const file of apiFiles) {
   const source = read(`api/${file}`);
   for (const host of [...policy.ALIAS_HOSTS, policy.PROTECTED_PRODUCTION_HOST]) {
-    assert.ok(!source.includes(host), `api/${file} repeats ${host}: use allowedApiOrigins from api/_lib/policy.ts`);
+    assert.ok(!source.includes(host), `api/${file} repeats ${host}: use allowedApiOrigins from src/deploymentPolicy.ts`);
   }
   assert.doesNotMatch(source, /OFFICIAL_ORIGINS\s*=|function configuredOrigins/, `api/${file} keeps no private allow-list`);
 }
 
+// 6. The census: no runtime module but the policy spells the official host or a Worker's URL in code (comments aside);
+// the entry telemetry module's two verbatim copies are pinned (it imports nothing, rule telemetry-beacon-is-a-leaf).
+const POLICY_FILE = 'src/deploymentPolicy.ts';
+const PINNED_COPIES = Object.freeze({ 'src/entry/telemetry.ts': [policy.OFFICIAL_SITE_HOST, policy.OFFICIAL_TELEMETRY_URL] });
+const officialNames = [policy.OFFICIAL_SITE_HOST, ...[policy.OFFICIAL_ROOMS_URL, policy.PREVIEW_ROOMS_URL, policy.OFFICIAL_TELEMETRY_URL].map((url) => new URL(url).host)];
+/** The string values in one module's code (literals and template text) that name an official host. */
+function officialLiterals(source, file) {
+  const found = [];
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const child of node) visit(child); return; }
+    const text = node.type === 'Literal' && typeof node.value === 'string' ? node.value : node.type === 'TemplateElement' ? node.value?.cooked : null;
+    if (text && officialNames.some((name) => text.includes(name))) found.push(text);
+    for (const key of Object.keys(node)) if (key !== 'parent' && node[key] && typeof node[key] === 'object') visit(node[key]);
+  };
+  visit(parseModule(source, file));
+  return found;
+}
+const runtimeFiles = execFileSync('git', ['ls-files', 'src', 'server', 'api', 'cloudflare', 'middleware.ts'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', maxBuffer: 1 << 28 })
+  .split('\n').filter((file) => /\.(?:[cm]?[jt]s)$/.test(file) && !/\.(?:selftest|test-support|test|fixture)\.|\/test\/|\.d\.ts$/.test(file) && file !== POLICY_FILE);
+const copies = Object.fromEntries(runtimeFiles.map((file) => [file, officialLiterals(read(file), file)]).filter(([, found]) => found.length));
+assert.deepEqual(copies, PINNED_COPIES, 'the official host and Worker URLs come from src/deploymentPolicy.ts, not a copy');
+// Planted: the old analytics constant is caught; a comment naming the host is not.
+assert.deepEqual(officialLiterals("const PRODUCTION_HOST = 'cot.kevinliu.studio';\n", 'src/planted.ts'), ['cot.kevinliu.studio']);
+assert.deepEqual(officialLiterals('// GA4 for cot.kevinliu.studio\nexport const a = `wss://${host}`;\n', 'src/planted.ts'), []);
+assert.deepEqual(officialLiterals('export const r = `wss://cot-rooms.kk23907751.workers.dev/${room}`;\n', 'src/planted.ts').length, 1);
+
 console.log(`deployment-policy.selftest: one policy module — ${policy.ALLOWED_ORIGINS.length} API origins, rooms ${policy.ROOMS_ALLOWED_ORIGINS.length}, `
-  + 'both Workers\' ALLOWED_ORIGINS, the browser re-export, the site origin and the entry literals agree; no API copy');
+  + `both Workers' ALLOWED_ORIGINS, the site origin and the entry literals agree; no API copy; ${runtimeFiles.length} runtime modules `
+  + 'spell no official host or Worker URL outside the pinned entry copy (planted copy caught, comment not)');

@@ -3,7 +3,7 @@
  * well p2p and still merges 2 maps"). Two separate headless Chromes (two first-time players: no shared profile, cache or
  * GPU process) on a built site (vite preview of --dist), one in-process room service with the browser-hosted match
  * (server/rooms/serve.ts, matchTransport 'p2p': the roomActor and p2pMatchHost the rooms Durable Object runs) on the LAN
- * helper's port, which a build with no VITE_ROOMS_URL resolves on 127.0.0.1 (src/mp/session/endpoint.ts).
+ * helper's port, which a build with no VITE_ROOMS_URL resolves on 127.0.0.1 (src/roomsAddress.ts).
  *
  *   Each battle is a new room on the same two pages, so each page carries into it the worlds the last one left resident.
  *   Before each, the joiner (B) plans its own battlefield as a player does (its Garage's map, the pointer over BATTLE:

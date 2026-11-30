@@ -1,4 +1,4 @@
-import { CANONICAL_ORIGIN } from '../../api/_lib/policy.ts';
+import { CANONICAL_ORIGIN } from '../deploymentPolicy.ts';
 import { PRODUCT_STATS } from '../productStats.ts';
 // Resident dictionaries: the browser's runtime locale (playMenu, studio) or both on the server, where
 // middleware.ts imports the full catalog (src/ui/i18nCatalog.ts registers every locale).
@@ -11,7 +11,7 @@ import {
 } from '../ui/localeRouting.ts';
 import { localeRecord, type SupportedLocale } from '../ui/localePrefix.ts';
 
-/** The canonical origin, from the deployment policy module (api/_lib/policy.ts). */
+/** The canonical origin, from the deployment policy module (src/deploymentPolicy.ts). */
 export const SITE_ORIGIN = CANONICAL_ORIGIN;
 
 type ShareVideo = { readonly path: string; readonly width: number; readonly height: number };

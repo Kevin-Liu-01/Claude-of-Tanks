@@ -25,7 +25,7 @@ import { MatchClient } from '../match/index.ts';
 import { WebSocket } from 'ws';
 import { createP2pRoomDouble } from '../../../tools/mp-p2p-room-double.ts';
 import { createHeadlessSession, memoryStorage, scriptedControls } from '../session/headlessSession.ts';
-import { createInProcessHostPort } from '../host/inProcessHost.ts';
+import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');

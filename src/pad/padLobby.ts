@@ -23,6 +23,7 @@
  *
  * Lazy, as the receiver is: loaded when the host opens couch mode. Browser-only (WebSocket), injectable for tests.
  */
+import { DEFAULT_RECONNECT, createReconnectSchedule } from '../reconnectBackoff.ts';
 import { PAD_KEEPALIVE_REQUEST, readPadHostMessage } from './padProtocol.ts';
 import type { PadEndReason, PadHostMessage, PadIceServer, PadSeatState } from './padProtocol.ts';
 import { startPadReceiver } from './padReceiver.ts';
@@ -77,6 +78,9 @@ export interface PadLobbyPorts {
 
 export interface PadLobbyOptions {
   createSocket?: (url: string) => WebSocket;
+  /** The reconnect schedule's clock and jitter draw (src/reconnectBackoff.ts); Date.now and Math.random by default. */
+  now?: () => number;
+  random?: () => number;
   /** A lobby this tab held before a reload. */
   resume?: { code: string; token: string };
   /** The lobby's resume token, for the tab to keep. */
@@ -98,8 +102,6 @@ export interface PadLobby {
 const OPEN = 1;
 const CLOSED = 3;
 const KEEPALIVE_MS = 15_000;
-const RECONNECT_MAX_MS = 8_000;
-const RECONNECT_WINDOW_MS = 60_000;
 /** One ICE grant serves every seat's peer for this long (TURN credentials outlive it). */
 const ICE_REUSE_MS = 10 * 60_000;
 
@@ -161,8 +163,7 @@ export function startPadLobby(serviceUrl: string, ports: PadLobbyPorts, options:
   let socket: WebSocket | null = null;
   let keepalive: ReturnType<typeof setInterval> | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  let reconnectSince = 0;
-  let reconnectDelay = 500;
+  const reconnects = createReconnectSchedule(DEFAULT_RECONNECT, { now: options.now, random: options.random });
   let ended = false;
   let grant: { iceServers: PadIceServer[]; relay: boolean; at: number } | null = null;
   let iceAsked = false;
@@ -209,8 +210,7 @@ export function startPadLobby(serviceUrl: string, ports: PadLobbyPorts, options:
     socket = ws;
     ws.addEventListener('open', () => {
       if (socket !== ws) return;
-      reconnectDelay = 500;
-      reconnectSince = 0;
+      reconnects.reset();
       if (token && code) send({ t: 'resume', token });
       clearInterval(keepalive!);
       keepalive = setInterval(() => { if (ws.readyState === OPEN) ws.send(PAD_KEEPALIVE_REQUEST); }, KEEPALIVE_MS);
@@ -230,11 +230,10 @@ export function startPadLobby(serviceUrl: string, ports: PadLobbyPorts, options:
       if (ended) return;
       // the seats' data channels carry on; the lobby comes back with its token (a code never shown dies with it)
       if (!token) { fail(view.state === 'connecting' ? 'unreachable' : 'unknown'); return; }
-      if (!reconnectSince) reconnectSince = Date.now();
-      if (Date.now() - reconnectSince > RECONNECT_WINDOW_MS) { fail('unreachable'); return; }
+      const delayMs = reconnects.next();
+      if (delayMs === null) { fail('unreachable'); return; }
       move('away');
-      reconnectTimer = setTimeout(connect, reconnectDelay);
-      reconnectDelay = Math.min(RECONNECT_MAX_MS, reconnectDelay * 2);
+      reconnectTimer = setTimeout(connect, delayMs);
     });
   }
 

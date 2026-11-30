@@ -20,6 +20,13 @@ export type SeatTokenResult =
   | { ok: false; reason: 'malformed' | 'bad_signature' | 'expired' | 'not_yet_valid' | 'bad_claims' };
 
 export const SEAT_TOKEN_MAX_CHARS = 1024;
+/** The shortest root or per-match seat secret a signer, a verifier or a room service accepts. */
+export const SEAT_SECRET_MIN_CHARS = 16;
+
+/** A seat secret long enough to sign with (every signer and room service asks this, never its own length). */
+export function isUsableSeatSecret(secret: unknown): secret is string {
+  return typeof secret === 'string' && secret.length >= SEAT_SECRET_MIN_CHARS;
+}
 const ID_RE = /^[a-zA-Z0-9_-]{1,48}$/;
 
 export function isSeatClaims(value: unknown): value is SeatClaims {

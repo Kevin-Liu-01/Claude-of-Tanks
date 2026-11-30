@@ -153,7 +153,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/world/civic/civicPlans.selftest.mjs': lists('src/world/civic/*.ts'),
   // webcontent-diet-278: the accessor-closure census reads every page source
   'tools/accessor-closures.selftest.mjs': lists('src/**/*.ts'),
-  'tools/deployment-policy.selftest.mjs': lists('api/*.ts'),
+  // arch-13: the API files (readdir, all tracked) and the official-host census over every runtime module (git ls-files)
+  'tools/deployment-policy.selftest.mjs': tracked('{api,cloudflare,server,src}/**', 'middleware.ts'),
   'tools/gate.mjs': lists('cloudflare/*/package.json'),
   // 276 (sim-det-trig-c): the merge drops a group file no row names any more (combat-rig-bootstrap runs it as a child)
   'tools/gen-combat-anatomy.mjs': lists('src/vehicles/combatAnatomyGroups/*.generated.ts'),
@@ -263,6 +264,18 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/typecheck-coverage.selftest.mjs': tracked('**'),
   // 265: the core's roots are every module under src/sim (git ls-files)
   'tools/driver-boundaries.mjs': tracked('src/sim/**'),
+  // arch-1: the layer and cycle rules read every runtime module (git ls-files); the receipt also reads every tool and
+  // receipt for a second specifier resolver
+  'tools/module-boundaries.mjs': tracked('{src,server,api,cloudflare}/**', 'middleware.ts'),
+  'tools/module-boundaries.selftest.mjs': tracked('{api,cloudflare,scripts,server,src,tools}/**'),
+  // arch-3: the PRNG census runs every mulberry32 copy and reads the simulation, effects, world and vehicles (git ls-files)
+  'tools/prng-census.mjs': tracked('{api,cloudflare,server,src,tools}/**'),
+  // arch-4: the seat-secret census reads every service, Worker and page module (git ls-files)
+  'server/match/seatSecretRule.selftest.mjs': tracked('{api,cloudflare,server,src}/**'),
+  // arch-5: the backoff census reads every pad and multiplayer module (git ls-files)
+  'src/reconnectBackoff.selftest.mjs': tracked('src/pad/**', 'src/mp/**'),
+  // arch-13: the LAN port and local-host census reads every runtime module (git ls-files)
+  'src/roomsAddress.selftest.mjs': tracked('{api,cloudflare,server,src}/**'),
   'tools/browser-launch-census.selftest.mjs': tracked('{api,scripts,server,src,tools}/**'),
   'tools/browser-tree-cap.selftest.mjs': tracked('{api,scripts,server,src,tools}/**'),
   'tools/typing-keys-census.selftest.mjs': tracked('src/**'),

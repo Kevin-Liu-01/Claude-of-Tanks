@@ -22,7 +22,7 @@ import { MatchSession } from './matchSession.ts';
 import { RecordingPresentation } from '../presentation/adapter.ts';
 import { Listeners } from '../transport/transport.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
-import { createInProcessHostPort } from '../host/inProcessHost.ts';
+import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
 import { PHASE, VERDICT } from '../wire/constants.ts';
 

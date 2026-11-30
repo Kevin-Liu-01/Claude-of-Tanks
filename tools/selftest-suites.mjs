@@ -1066,6 +1066,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/selftest-process-groups.selftest.mjs',
     // 266 (owner 2026-10-30): the default and manual tiers, their callers, lane mode and the heavy-suite recommender
     'tools/selftest-tiers.selftest.mjs',
+    // arch-6: test-audit --check fails whenever --write would change docs/TEST-AUDIT.md (planted missing, extra, rewritten, moved)
+    'tools/test-audit.selftest.mjs',
     'tools/test-commands-exit.selftest.mjs',
     'tools/test-base.selftest.mjs',
     'tools/selftest-cache.selftest.mjs',
@@ -1793,6 +1795,11 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/boot-static-closure.selftest.mjs',
     // 265: the core imports no driver code; a local battle never reaches src/mp or the room host (seeded violations caught)
     'tools/driver-boundaries.selftest.mjs',
+    // arch-1: no import cycle or layer edge outside the shrink-only pin; one import reader (docs/architecture/adr/0001)
+    'tools/module-boundaries.selftest.mjs',
+    // arch-3: every mulberry32 step draws ARCHITECTURE §1.4's stream; sim/fx/world/vehicles hold no other random source
+    // outside the shrink-only pins (planted drift, Math.random, LCG and stale-pin controls)
+    'tools/prng-census.selftest.mjs',
     'src/vehicles/coplanarDepthLayers.selftest.mjs',
     // 243: markings painted on the armour under their seats (the owner's "insignias and marks ... still glitching")
     'src/vehicles/markingFilm.selftest.mjs',
@@ -2231,6 +2238,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/pad/padReadyBuzz.selftest.mjs', // round 8 Y5 s3-06: no loaded buzz through a pause or after the link leaves live; the seat is the link's
     'src/pad/padPhoneHalf.selftest.mjs', // phone-feel-269: no desktop-only export rides to the phone's page
     'src/pad/padLink.selftest.mjs',
+    // arch-5: the transports and both pad loops retry on one schedule (src/reconnectBackoff.ts); no hand-rolled backoff
+    'src/reconnectBackoff.selftest.mjs',
     'src/pad/padLobby.selftest.mjs', // 2026-11-01 (couch-mode-268, docs/COUCH-MODE.md): one lobby, a receiver per seat
     'src/pad/padLobbyResume.selftest.mjs', // round 8 Y5 s3-07/s3-08: the real lobby and actor in memory: a TV blink keeps a joined lobby, a setOpen while away lands (app-couch's Start, s3-09), the roll call lets go of a seat that left, an ICE ask a closed socket dropped is asked again, couchLobby's paint while away is pinned, the setOpen queue sends a waiting ask with the first code, the newest ask wins, a sent ask (a Reopen that met a closing socket) is never sent again and a window that lapsed while away stays closed
     'src/pad/padTour.selftest.mjs', // round 8 Y5 s6-04: the game screen's guide is a bounded mirror of the phone's (on:false, Skip, the link leaving live, the phone's time left)
@@ -2291,7 +2300,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/session/matchSessionLoadingElection.selftest.mjs', // 2026-11-02 audit M2: a seat elected while it loads keeps the election and hosts
     'src/mp/session/matchSessionEntry.selftest.mjs', // 2026-11-02 audit M2: a leave cancels a loading entry; a re-sent match_start joins it
     'src/mp/session/matchSessionTimers.selftest.mjs', // 2026-11-02 audit M2: the re-entry fallback at the room's generation; the standby on injected timers
-    'src/mp/session/endpoint.selftest.mjs',
+    'src/roomsAddress.selftest.mjs',
     'src/mp/session/playMode.selftest.mjs',
     'src/mp/session/playerNames.selftest.mjs',
     'src/sim/worldSnapshot.selftest.mjs',
@@ -2333,6 +2342,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'server/match/loop.selftest.mjs',
     'server/match/inputBuffer.selftest.mjs',
     'server/match/seatToken.selftest.mjs',
+    // arch-4: one seat-secret rule (isUsableSeatSecret); both signers hold it at the bound; no other module keeps a length
+    'server/match/seatSecretRule.selftest.mjs',
     'server/match/matchActor.selftest.mjs',
     'server/match/unseenShellMarks.selftest.mjs', // 2026-11-02 audit A13 (round 3): a viewer's unseen rounds stay within the wire's 256, ascending, every departure named in its frame; F4/E11 (round 4): no storage made again per frame (new-space bytes under --expose-gc), a kept frame keeps its own names
     'server/match/skipStarvation.selftest.mjs', // 2026-11-02 audit S1: a viewer withheld snapshots past the starvation limit is closed; a transient skip is not

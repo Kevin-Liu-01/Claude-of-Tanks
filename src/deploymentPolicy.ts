@@ -3,9 +3,9 @@
  * origins the hosted API admits and the Cloudflare Workers the site talks to — one module where eight hand-kept copies
  * with three different contents used to live.
  *
- * - `api/*` import it. Vercel builds no function from a `_`-prefixed path, so `api/_lib/` is shared code, never a route.
- * - The browser reads it through `src/officialHost.ts`, and the site metadata through `src/presentation/siteMetadata.ts`;
- *   it therefore imports nothing and stays DOM-free (the rooms Worker's program reaches it through the session endpoint).
+ * - `api/*`, the browser, the site metadata (`src/presentation/siteMetadata.ts`) and the rooms address
+ *   (`src/roomsAddress.ts`) import it directly (it lived in `api/_lib/policy.ts` with a browser re-export until arch-13);
+ *   it therefore imports nothing and stays DOM-free.
  * - Copies that cannot import it are pinned to it by `tools/deployment-policy.selftest.mjs`: the Workers'
  *   `ALLOWED_ORIGINS` (`cloudflare/rooms/wrangler*.jsonc`, `cloudflare/telemetry/wrangler.jsonc`), the rooms Worker's
  *   `COT_STUN_URLS` and the dependency-free
@@ -33,7 +33,7 @@ export const ALLOWED_ORIGINS: readonly string[] = Object.freeze([
   ...ALIAS_HOSTS.map((host) => `https://${host}`),
   `https://${PROTECTED_PRODUCTION_HOST}`,
 ]);
-/** The rooms Worker admits the canonical origin alone: multiplayer runs on the official site (src/mp/session/endpoint.ts). */
+/** The rooms Worker admits the canonical origin alone: multiplayer runs on the official site (src/roomsAddress.ts). */
 export const ROOMS_ALLOWED_ORIGINS: readonly string[] = Object.freeze([CANONICAL_ORIGIN]);
 /**
  * The preview rooms Worker (`cot-rooms-preview`, `env.preview` in cloudflare/rooms/wrangler.jsonc; 2026-10-30, Main's

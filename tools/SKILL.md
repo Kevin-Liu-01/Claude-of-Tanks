@@ -21,7 +21,10 @@ release gate) and named manual suites (balance, pacing, bots, sims, perf, fleet,
 warrants, one plain line each for Main to relay; `test-lane.mjs` runs a lane's share of the default tier plus its
 tanks' pins, each with its reason and a negative control; `test-diff.mjs` holds what both read (the diff, the
 changed-only fleet and world partitions in reverse, the balance inputs per id); `test-audit.mjs --write` regenerates
-`docs/TEST-AUDIT.md`, never edited by hand. `selftest-tiers.selftest.mjs` compares the page's counts with the tiers and
+`docs/TEST-AUDIT.md`, never edited by hand, and `--check` exits 1 whenever `--write` would change it, naming each receipt
+row it would add, drop or rewrite (arch-6, `test-audit.selftest.mjs`). Lanes leave the page to the integrator, so a
+stale-page red (`--check`, `selftest-tiers`) in a lane that registers receipts is expected; the integrator's merge must
+leave both green. `selftest-tiers.selftest.mjs` compares the page's counts with the tiers and
 holds the callers: nothing but test:heavy (and tank:release:check's `tanks --ids` step) runs a manual suite.
 `phone-smoke-reach.browser.mjs` (Puppeteer, an existing dev server or served dist: `--url=`; 274.0) boots a solo Standard battle in a
 390x844 touch window and hit-tests the centre of the smoke, the jump and each item tile on the left edge, then taps the

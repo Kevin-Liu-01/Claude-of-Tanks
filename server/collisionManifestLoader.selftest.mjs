@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createCollisionManifestLoader } from './collisionManifestLoader.ts';
-import { createBrowserDedicatedWorldCollision } from './dedicatedWorldCollisionBrowser.ts';
 import { readCollisionManifestIndex } from './collisionManifestFormat.ts';
 import { encodeCollisionManifest } from './collisionManifestCodec.ts';
 import { writeCollisionManifestIndex, writeCollisionManifestShard } from '../tools/worldCollisionManifestFiles.mjs';
@@ -37,25 +36,8 @@ try {
   writeFileSync(verdant, '{}');
   assert.throws(() => loader.get('verdant'), /size mismatch/);
 
-  // Exercise the browser adapter with plain fetched bytes, no DOM or Node I/O
-  // imported by the browser entry itself. Other maps must never be requested.
-  const savedFetch = globalThis.fetch;
-  const requested = [];
-  globalThis.fetch = async (url) => {
-    requested.push(String(url));
-    return new Response(String(url).endsWith('index.json')
-      ? JSON.stringify(index) : JSON.stringify(encodeCollisionManifest(empty)), { status: 200 });
-  };
-  try {
-    const world = await createBrowserDedicatedWorldCollision('verdant');
-    assert.equal(world.mapId, 'verdant');
-    assert.equal(world.getObstacles().length, 0);
-    assert.equal(requested.length, 2, 'browser fixture fetches only index and selected shard');
-    assert.ok(requested[1].endsWith('/verdant.json'));
-  } finally {
-    globalThis.fetch = savedFetch;
-  }
 } finally {
   rmSync(fixture, { recursive: true, force: true });
 }
-console.log('collisionManifestLoader.selftest: lazy bounded loading, integrity, and browser adapter passed');
+// (the fetched browser loader is src/mp/host/worldCollision.ts, checked against this one by worldCollision.selftest)
+console.log('collisionManifestLoader.selftest: lazy bounded loading and integrity passed');

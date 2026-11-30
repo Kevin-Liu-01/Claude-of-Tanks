@@ -13,6 +13,7 @@ import type { ModeCheckpoint } from '../../sim/matchModes.ts';
  * extras (kills, damage, modules, crew, fires) and boots the actor at the retained tick.
  */
 import type { MatchActor, MatchActorResume } from '../../../server/match/matchActor.ts';
+import { SEAT_SECRET_MIN_CHARS, isUsableSeatSecret } from '../../../server/match/seatClaims.ts';
 import { eraPlateIndices } from '../wire/era.ts';
 import { ENTITY_FLAGS, INPUT_MARGIN_UNKNOWN, MAX_EVENT_JSON_BYTES, NO_TICK, PHASE, TICK_MS, VERDICT } from '../wire/constants.ts';
 import { applySnapshotPacket, buildSnapshotPacket, decodeMessage, encodeMessage } from '../wire/codec.ts';
@@ -25,8 +26,7 @@ import { MIGRATION_EVENT_KIND, MIGRATION_MAX_CHUNKS } from '../match/migrationSt
 import type { HostBootConfig, HostResumeReplay, HostResumeState, MigrationBrain, MigrationEntityExtras, MigrationReload } from './hostProtocol.ts';
 import type { BotBrain } from '../../game/ai.ts';
 import type { RoomMatchStatus } from '../room/protocol.ts';
-import { FIRE_BASE_TICKS, selectShell, strainModule, tickModuleRepairs, tickReload } from '../../sim/damage.ts';
-import type { CombatState, DamageTankSpec } from '../../sim/damage.ts';
+import { FIRE_BASE_TICKS, selectShell, strainModule, tickModuleRepairs, tickReload, type CombatState, type DamageTankSpec } from '../../sim/damage.ts';
 import { applyConsumableMultipliers } from '../../sim/consumableRules.ts';
 import type { ConsumableState } from '../../sim/consumableRules.ts';
 import { createAuxiliaryState } from '../../sim/auxiliarySystems.ts';
@@ -72,7 +72,7 @@ const MAX_CHUNKS = MIGRATION_MAX_CHUNKS;
 
 /** The AES-GCM key every migration blob of a match is sealed under: SHA-256(hostSecret ':migration'). */
 export async function deriveMigrationKey(hostSecret: string, crypto?: CryptoLike): Promise<unknown> {
-  if (typeof hostSecret !== 'string' || hostSecret.length < 16) throw new TypeError('a host secret of at least 16 characters is required');
+  if (!isUsableSeatSecret(hostSecret)) throw new TypeError(`a host secret of at least ${SEAT_SECRET_MIN_CHARS} characters is required`);
   const api = cryptoOf(crypto);
   const raw = new Uint8Array(await api.subtle.digest('SHA-256', encoder.encode(`${hostSecret}:migration`)));
   return api.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);

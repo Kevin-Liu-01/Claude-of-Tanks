@@ -6,8 +6,6 @@ import {
   PAD_RELAY_CTL, PAD_RELAY_DATA_MAX, PAD_TOUR_MAX_PARTS, PAD_TOUR_PARTS, PAD_TOUR_STOPS, encodePadTour, parsePadRoute, readPadClientMessage, readPadCtl, readPadHostMessage,
 } from './padProtocol.ts';
 import { decodePadAxes, decodePadTour, padPageUrl, padSeqNewer } from './padDesk.ts';
-import { resolvePadServiceUrl } from './padEndpoint.ts';
-import { OFFICIAL_ROOMS_URL, OFFICIAL_SITE_HOST } from '../officialHost.ts';
 
 // --- routes ---------------------------------------------------------------------------------------------------
 assert.deepEqual(parsePadRoute('/pad/new'), { kind: 'new' });
@@ -136,10 +134,6 @@ assert.equal(padAxesFromRelay('!!!'), null);
 // --- the phone page's address and the pad service -----------------------------------------------------------------
 assert.equal(padPageUrl('https://cot.kevinliu.studio/', 'K7Q4MZ'), 'https://cot.kevinliu.studio/pad#K7Q4MZ',
   'the code rides in the fragment, never sent to a server');
-assert.equal(resolvePadServiceUrl('', 'https:', OFFICIAL_SITE_HOST), OFFICIAL_ROOMS_URL, 'the site pairs through its rooms Worker');
-assert.equal(resolvePadServiceUrl('[SENSITIVE]', 'https:', OFFICIAL_SITE_HOST), OFFICIAL_ROOMS_URL);
-assert.equal(resolvePadServiceUrl('', 'http:', '192.168.1.20'), 'ws://192.168.1.20:8792', 'a LAN page pairs through the LAN helper');
-assert.equal(resolvePadServiceUrl('ws://insecure.test', 'https:', OFFICIAL_SITE_HOST), OFFICIAL_ROOMS_URL, 'no ws:// from an https page');
-assert.equal(resolvePadServiceUrl('', 'https:', 'example.vercel.app'), null, 'a host with no rooms Worker has no pad service');
+// The pad service's address: src/roomsAddress.selftest.mjs (one resolver for the rooms and the pad, T-config-1).
 
-console.log('padProtocol: PASS — routes, readers, the guide\'s picture, lobby seats, the 24-byte axes frame, relay text, page address, service URL');
+console.log('padProtocol: PASS — routes, readers, the guide\'s picture, lobby seats, the 24-byte axes frame, relay text, page address');
