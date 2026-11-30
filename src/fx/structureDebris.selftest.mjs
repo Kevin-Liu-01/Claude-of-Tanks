@@ -166,27 +166,34 @@ const out = new Float64Array(4);
   assert.equal(unsolved, 0, 'every landing solved within a second');
 }
 
-// (roster-growth-279) a run's resolver (its structure's bucket materials) goes with the reset: held until then (the control)
+// (roster-growth-279/280) the stage's hold on its world (placement, resolver, depth lookup) ends with the stage: at its
+// commit, and at the reset for a stage never committed. Control: a stage left open keeps all three
 {
   const v8 = await import('node:v8');
   const vm = await import('node:vm');
   v8.setFlagsFromString('--expose-gc');
   const collect = vm.runInNewContext('gc');
   const settleGc = async () => { for (let i = 0; i < 4; i++) { await new Promise((done) => setTimeout(done, 0)); collect(); } };
-  for (const reset of [false, true]) {
+  for (const end of ['open', 'commit', 'reset']) {
     const ground = () => 0;
     const debris = createStructureDebris({ now: () => 10, groundY: ground, baseGroundY: ground, poolCapacity: 16, pieceCap: 64 });
-    let ref = null;
+    let refs = null;
     (() => {
       const worldMaterial = new THREE.MeshStandardMaterial({ name: 'world-brick' });
-      debris.begin({ x: 0, y: 0, z: 0, yaw: 0 }, () => worldMaterial, 0, true, {});
-      debris.commit();
-      ref = new WeakRef(worldMaterial);
+      const depthMaterial = new THREE.MeshDepthMaterial({ name: 'world-brick-depth' });
+      const placement = { x: 0, y: 0, z: 0, yaw: 0 };
+      // each lookup a closure of its own (one shared scope would keep all three through any one)
+      const keep = (material) => () => material;
+      debris.begin(placement, keep(worldMaterial), 0, true, { tag: 1, depthFor: keep(depthMaterial) });
+      if (end === 'commit') debris.commit();
+      refs = { resolver: new WeakRef(worldMaterial), depth: new WeakRef(depthMaterial), placement: new WeakRef(placement) };
     })();
-    if (reset) debris.reset();
+    if (end === 'reset') debris.reset();
     await settleGc();
-    if (!reset) assert.ok(ref.deref(), 'control: without the reset the last run\'s resolver keeps its world\'s material');
-    else assert.equal(ref.deref(), undefined, 'reset: the last run\'s material is unreachable through the debris');
+    for (const [name, ref] of Object.entries(refs)) {
+      if (end === 'open') assert.ok(ref.deref(), `control: an open stage keeps its world's ${name}`);
+      else assert.equal(ref.deref(), undefined, `${end}: the stage's ${name} is unreachable through the debris`);
+    }
   }
 }
 console.log('structureDebris selftest: ok');
