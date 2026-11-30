@@ -1348,9 +1348,10 @@ function* createFxSteps(
     configureGunshipMaterials({ setup: (m) => engineCtx.setupShadowMaterial?.(m), release: (m) => engineCtx.releaseShadowMaterial?.(m) });
   }
   // A drone whose flight ends in the air flies home over the battle world and lands on its carrier's dock.
-  let droneWorldSeam: FxWorldSeam | null = null;
+  // (roster-growth-280) Each raycast asks for the world it flies over; none is kept between them. A kept seam held the
+  // last flight's world through the Garage until the next battle's drone replaced it (releaseWorld never saw it).
   const droneWorld = { raycast: (origin: { x: number; y: number; z: number }, direction: { x: number; y: number; z: number }, maxDist: number) =>
-    droneWorldSeam?.raycast?.(origin, direction, maxDist) ?? null };
+    world?.()?.raycast?.(origin, direction, maxDist) ?? null };
   // (round 2 of the 2026-11-02 audit, U31) rounds a network view reports out of view while they fly ('shell:unseen'): the
   // hold left (s of the fx clock, so no stamp to rebase) through which their records are held undrawn instead of ended
   // by the absence grace: a tracer keeps its belt place, a missile its trail and wire, a drone its airframe and no flight
@@ -1360,7 +1361,7 @@ function* createFxSteps(
   const roundHeld = (id: ShellId): boolean => unseenRounds.has(id);
   const drones = createDronePresentation(group, {
     held: roundHeld,
-    world: () => { droneWorldSeam = world?.() ?? null; return droneWorldSeam?.raycast ? droneWorld : null; },
+    world: () => (world?.()?.raycast ? droneWorld : null),
     resolveCarrier: (ownerId) => {
       const owner = decalEntityFor(ownerId as ShellId);
       if (!owner) return null;

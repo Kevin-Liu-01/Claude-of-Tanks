@@ -87,7 +87,10 @@ const hull = () => ({
 {
   const killcam = readFileSync(new URL('./killcam.ts', import.meta.url), 'utf8');
   // (round 3 merge review r1) and a network battle's restart under this seat ('battle:restarted'), a battle's entry too
-  assert.equal((killcam.match(/resetCaptureMemory\(\);/g) || []).length, 3, 'ui:battleStart, phase:change battle and battle:restarted run the one reset');
+  assert.equal((killcam.match(/resetCaptureMemory\(\);/g) || []).length, 4, 'ui:battleStart, phase:change (leaving and entering battle) and battle:restarted run the one reset');
+  // (roster-growth-280) leaving a battle ends the capture memory too, after cancel() ended any replay reading it
+  assert.match(killcam, /if \(!p \|\| p\.phase !== 'battle'\) \{\n\s+spectate\.stop\(true\);\n\s+api\.cancel\(\);\n(?:\s+\/\/[^\n]*\n)*\s+resetCaptureMemory\(\);\n\s+return;/,
+    'the phase leaving battle drops the capture memory after the replay is cancelled');
   assert.equal((killcam.match(/pendingDeath = pendingVictory = lastHitOnPlayer = null;/g) || []).length, 1, 'no second hand-written list');
   assert.match(killcam, /const resetCaptureMemory = \(\): void => \{\n\s+clearTraj\(\);\n\s+strikeShots\.clear\(\);\n\s+poseHistory\.clear\(\);\n\s+turretTracks\.clear\(\);\n\s+pendingDeath = pendingVictory = lastHitOnPlayer = null;\n\s+lastLethal = lastDestroyed = null;\n\s+lastHitByTarget\.clear\(\);\n\s+\};/);
   assert.match(killcam, /spectateHandoffTimer = setTimeout\(\(\) => \{ spectateHandoffTimer = null; spectate\.maybeStart\(\); \}, 80\);/);

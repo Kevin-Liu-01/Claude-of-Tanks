@@ -167,4 +167,20 @@ function twoWorlds(drop) {
     'the coordinator\'s release reaches the fx runtime');
 }
 
+// ---- (roster-growth-280) every world the fx runtime keeps between calls is one releaseWorld lets go: a factory `let` typed
+// as the world seam (FxWorldSeam) is named in releaseWorld's body. A seam kept anywhere else (the drones' flight-home seam
+// was) holds a released world through the Garage until the next battle replaces it. Control: a planted kept seam fails.
+{
+  const { readFileSync } = await import('node:fs');
+  const effects = readFileSync(new URL('./effects.ts', import.meta.url), 'utf8');
+  const keptSeams = (text) => [...text.matchAll(/\blet (\w+): FxWorldSeam \| null\b/g)].map((m) => m[1]);
+  const releaseBody = (text) => { const at = text.indexOf('function releaseWorld(w: unknown): boolean {'); return at < 0 ? '' : text.slice(at, text.indexOf('\n  }\n', at)); };
+  const unreleased = (text) => keptSeams(text).filter((name) => !new RegExp(`\\b${name} === w\\b`).test(releaseBody(text)));
+  assert.ok(keptSeams(effects).length >= 3, `the runtime's kept seams are found (${keptSeams(effects).join(', ')})`);
+  assert.ok(releaseBody(effects).length > 0, 'releaseWorld is found');
+  assert.deepEqual(unreleased(effects), [], 'every seam the fx runtime keeps is released with its world');
+  const planted = effects.replace('function releaseWorld(w: unknown): boolean {', 'let plantedSeam: FxWorldSeam | null = null;\n  function releaseWorld(w: unknown): boolean {');
+  assert.deepEqual(unreleased(planted), ['plantedSeam'], 'control: a kept seam releaseWorld never names is found');
+}
+
 console.log('rubbleWorldLifetime selftest: ok');
