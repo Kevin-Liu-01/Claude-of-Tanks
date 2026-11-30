@@ -493,6 +493,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/marder1a3.selftest.mjs',
     'src/vehicles/profiles/marder2.selftest.mjs',
     'src/vehicles/profiles/marksman.selftest.mjs',
+    'src/vehicles/profiles/marksmanSkirts.selftest.mjs',
     'src/vehicles/profiles/mbt70Fidelity.selftest.mjs',
     'src/vehicles/profiles/mbt70Rh202.selftest.mjs',
     'src/vehicles/profiles/mbt70UpperFenders.selftest.mjs',

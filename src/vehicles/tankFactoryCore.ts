@@ -215,6 +215,8 @@ export interface TankMaterials {
   canvasCloth: THREE.MeshStandardMaterial;
   /** FSP-06: pale sand-khaki canvas for desert / IDF soft kit (materials.ts). */
   canvasPale: THREE.MeshStandardMaterial;
+  /** marksman-t55-skirts-280: a pale weathered grey for unpainted panels (Finland's T-55 skirts; materials.ts). */
+  paleGrey: THREE.MeshStandardMaterial;
   wood: THREE.MeshStandardMaterial;
   /** Round 4 (2026-10-07): vertex-coloured log wood (bark, sawn ends, rings) for unditching logs (materials.ts). */
   bark: THREE.MeshStandardMaterial;
@@ -1578,7 +1580,7 @@ interface AuthoredRange {
 }
 
 type RigGroupKey = 'hullG' | 'turretG' | 'recoilG' | 'gunG' | 'barrel0G' | 'barrel1G';
-type TankMaterialKey = 'hull' | 'rubber' | 'detail' | 'dark' | 'wood' | 'bark' | 'canvasCloth' | 'canvasPale'
+type TankMaterialKey = 'hull' | 'rubber' | 'detail' | 'dark' | 'wood' | 'bark' | 'canvasCloth' | 'canvasPale' | 'paleGrey'
   | 'glass' | 'barrel' | 'spareTrack' | 'spareLink' | 'shadow' | 'wheels' | 'weaponSteel';
 type BucketDefinition = readonly [RigGroupKey, TankMaterialKey];
 type OriginalMaterialRecord = [VehicleMesh, THREE.Material | THREE.Material[], boolean];
@@ -8252,7 +8254,7 @@ const BUCKET_DEF: Record<string, BucketDefinition> = {
   // FSP-06 material roles (owner 2026-09-25): pale sand canvas for desert / IDF soft kit, and solid scheme
   // fitting paint for small painted steel accessories (jerry cans) that a projected camouflage tile would
   // splash at hull scale. Greeble-class like the other cloth buckets.
-  hullCanvasPale: ['hullG', 'canvasPale'], hullFittingPaint: ['hullG', 'detail'],
+  hullCanvasPale: ['hullG', 'canvasPale'], hullPaleGrey: ['hullG', 'paleGrey'], hullFittingPaint: ['hullG', 'detail'],
   // Round 4 (2026-10-07): unditching logs in their own vertex-coloured wood (bark, sawn ends and rings in one draw).
   hullBark: ['hullG', 'bark'],
   turret: ['turretG', 'hull'], turretCupola: ['turretG', 'hull'], turretHatch: ['turretG', 'hull'],
@@ -8520,6 +8522,7 @@ function createNonRenderingTankMaterials(camoUvScale = CAMO_UV_REPEATS_PER_M): T
     barrel: make(0x555d49),
     canvasCloth: make(0x41452f),
     canvasPale: make(0x66604a),
+    paleGrey: make(0x82878a),
     wood: make(0x5b4732),
     bark: make(0x4a3c2e),
     burnt: make(0x171713),
@@ -10080,6 +10083,7 @@ function* buildTankCoreSteps(
     const seatRanges = seatRoleRangesFor(bucket, list);
     const rackRanges = partRangesFor(list, (part) => part.userData.weaponStock?.module === 'missileRack');
     const stowageRanges = partRangesFor(list, (part) => part.userData.stowage);
+    const namedPartRanges = partRangesFor(list, (part) => part.userData.namedPart);
     weaponDamage.bind(list, merged);
     const station=list[0]?.userData.auxiliaryStation as {name:string;stage:string}|undefined;
     equipmentDamage.bindMerged(list, merged, parentKey === 'hullG' ? 'hull' : parentKey === 'turretG' ? 'turret' : '',
@@ -10102,6 +10106,7 @@ function* buildTankCoreSteps(
     if (seatRanges.length) mesh.userData.seatRoleRanges = seatRanges;
     if (rackRanges.length) mesh.userData.missileRackRanges = rackRanges;
     if (stowageRanges.length) mesh.userData.stowageRanges = stowageRanges;
+    if (namedPartRanges.length) mesh.userData.namedPartRanges = namedPartRanges;
     // A merged material bucket can contain live equipment mixed with trim.
     // Retain its exact stock without splitting/rebuilding damage-bound ranges.
     if (authoredRanges.length || /OpenLattice/.test(bucket) || list.some(part =>

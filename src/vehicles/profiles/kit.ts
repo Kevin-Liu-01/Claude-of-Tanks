@@ -1280,7 +1280,7 @@ function isMaterial(value: RuntimeValue): value is THREE.Material {
 /** The material slots a fitting part may name: the vehicle material keys plus the machine gun's ammunition slots. */
 const FITTING_MATERIAL_SLOTS: ReadonlySet<string> = new Set([
   'hull', 'barrel', 'detail', 'dark', 'shadow', 'glass', 'rubber', 'rubberCavity', 'wheels', 'wheelsRecessed',
-  'trackLink', 'spareTrack', 'spareLink', 'canvasCloth', 'canvasPale', 'wood', 'bark', 'burnt',
+  'trackLink', 'spareTrack', 'spareLink', 'canvasCloth', 'canvasPale', 'paleGrey', 'wood', 'bark', 'burnt',
   'gunmetalAmmo', MG_AMMO_CAN_SLOT, MG_CARTRIDGE_SLOT,
 ]);
 
