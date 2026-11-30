@@ -23,6 +23,7 @@ import { buildBmp2Turret, buildBmpBoatHull } from './profiles/bmpBoatHull.ts';
 import './modern3Specs.ts';
 import { drainTankBuild, steppedBuilder, type TankProfileBuild } from './tankBuildCooperation.ts';
 import { sectionSolid } from './profiles/sectionSolid.ts';
+import { clipToGunSeat, gunSeatStock, type GunSeat } from './profiles/gunSeat.ts';
 import { markVehicleNightLens } from './vehicleNightLighting.ts';
 import { buildBradleyClassicTurret } from './profiles/bradleyClassicTurret.ts';
 
@@ -115,7 +116,7 @@ const scaledGeometryTransform = KIT.xform as (
  * enclose or pierce are not built. The XK2 builds hullOnly; the Garage's K2 exhibit (MODERN3_BUILDERS) builds them all.
  */
 export function buildK2(P: Modern3BuilderPort,
-  options: { hullOnly?: boolean; addOnFront?: boolean; k2bBow?: boolean } = {}) {
+  options: { hullOnly?: boolean; addOnFront?: boolean; k2bBow?: boolean; gunSeat?: GunSeat } = {}) {
   const addOnFront = options.addOnFront === true;
   // `k2bBow` (267 round 3, the K2B): the guard flares' and canted bow wedge's feet run back so the side profile shows
   // a raked lower front (about 50 degrees) instead of upright plates, and the K2's glacis lamp housings give way to the
@@ -704,6 +705,26 @@ export function buildK2(P: Modern3BuilderPort,
   }
   };
   if (!addOnFront) buildK2TurretSideArmor();
+  // r280 r2 (`gunSeat`, the K2B; owner 2026-11-30: "the k2 boxes should be one connected box"): the crown ahead of the
+  // trunnion and over the bore is held inside the gun's seat (profiles/gunSeat.ts), the circle the gun front's light box
+  // rides 8 mm outside; a piece the seat leaves whole is drawn as authored, one it removes is not drawn
+  const crown = (bucket: string, geometry: THREE.BufferGeometry, ...transform: number[]): void => {
+    const seat = options.gunSeat;
+    if (!seat) { P.add(bucket, geometry, ...transform); return; }
+    const placed = (xform as (g: THREE.BufferGeometry, ...t: number[]) => THREE.BufferGeometry)(geometry.clone(), ...transform);
+    const pos = placed.getAttribute('position'), corners: THREE.Vector3[] = [];
+    for (let i = 0; i < pos.count; i++) {
+      const p = new THREE.Vector3().fromBufferAttribute(pos, i);
+      if (!corners.some((q) => q.distanceToSquared(p) < 1e-14)) corners.push(p);
+    }
+    placed.dispose();
+    const [, py, pz] = seat.pivot;
+    if (corners.some((p) => p.z < pz - 1e-6 || p.y < py)) { P.add(bucket, geometry, ...transform); return; }
+    const held = clipToGunSeat(corners, seat);
+    if (!held) return;
+    if (!held.cut) { P.add(bucket, geometry, ...transform); return; }
+    P.add(bucket, gunSeatStock(held.points));
+  };
   const buildK2TurretCrown = (): void => {
   // A shallow crown follows Object_21's second roof component.  It is only
   // the center spine, never a turret-width cap.
@@ -711,7 +732,7 @@ export function buildK2(P: Modern3BuilderPort,
     [1.05, 0.675], [1.72, 0.700], [2.34, 0.680]];
   for (let k = 0; k < roofSpine.length - 1; k++) {
     const [za, ya] = roofSpine[k]; const [zb, yb] = roofSpine[k + 1];
-    P.add('turret', slab(
+    crown('turret', slab(
       [-0.34, ya - 0.095, za], [0.44, ya - 0.095, za], [0.44, yb - 0.095, zb], [-0.34, yb - 0.095, zb],
       [-0.34, ya + turretRoofLift, za], [0.44, ya + turretRoofLift, za],
       [0.44, yb + turretRoofLift, zb], [-0.34, yb + turretRoofLift, zb]));
@@ -721,23 +742,23 @@ export function buildK2(P: Modern3BuilderPort,
   // only the vertical span is mapped into the allowed roof band.  The lower
   // face is buried in the nose loft, leaving a genuine mantlet-to-crown step
   // without promoting a broad patch into the P95 population.
-  P.add('turret', slab(
+  crown('turret', slab(
     [-0.293, 0.600, 1.793], [0.407, 0.600, 1.793], [0.407, 0.600, 2.180], [-0.293, 0.600, 2.180],
     [-0.290, 0.704, 1.808], [0.403, 0.704, 1.808], [0.403, 0.738, 2.180], [-0.290, 0.738, 2.180]));
-  P.add('turretDark', box(0.58, 0.016, 0.022), 0.0565, 0.727, 2.168);         // brow break inset from the measured side walls
-  P.add('turretDark', box(0.155, 0.070, 0.018), -0.105, 0.673, 2.189);        // broken recessed face, left bay
-  P.add('turretDark', box(0.118, 0.052, 0.018), 0.205, 0.681, 2.189);         // unequal right bay
-  P.add('turretDetail', box(0.035, 0.105, 0.028), 0.055, 0.683, 2.188);       // central crown rib prevents a broad rectangular patch
+  crown('turretDark', box(0.58, 0.016, 0.022), 0.0565, 0.727, 2.168);         // brow break inset from the measured side walls
+  crown('turretDark', box(0.155, 0.070, 0.018), -0.105, 0.673, 2.189);        // broken recessed face, left bay
+  crown('turretDark', box(0.118, 0.052, 0.018), 0.205, 0.681, 2.189);         // unequal right bay
+  crown('turretDetail', box(0.035, 0.105, 0.028), 0.055, 0.683, 2.188);       // central crown rib prevents a broad rectangular patch
   for (const x of [-0.205, 0.318]) {
-    P.add('turretDetail', box(0.034, 0.105, 0.035), x, 0.683, 2.185);          // unequal side jambs articulate the inner-cheek transition
+    crown('turretDetail', box(0.034, 0.105, 0.035), x, 0.683, 2.185);          // unequal side jambs articulate the inner-cheek transition
   }
-  P.add('turretDetail', box(0.26, 0.025, 0.055), 0.095, 0.744, 1.985, 0, -0.08, 0); // shallow service lid on the raked crown
-  for (const s of [-1, 1]) P.add('turret', slab(                              // small attached inner-cheek wedges below the brow
+  crown('turretDetail', box(0.26, 0.025, 0.055), 0.095, 0.744, 1.985, 0, -0.08, 0); // shallow service lid on the raked crown
+  for (const s of [-1, 1]) crown('turret', slab(                              // small attached inner-cheek wedges below the brow
     [s * 0.10, 0.59, 2.175], [s * 0.25, 0.59, 2.175], [s * 0.34, 0.56, 1.96], [s * 0.16, 0.56, 1.96],
     [s * 0.10, 0.70, 2.160], [s * 0.25, 0.70, 2.160], [s * 0.32, 0.66, 1.96], [s * 0.16, 0.66, 1.96]));
-  P.add('turret', cylY(1.02, 1.02, 0.18, P.q ? 24 : 14), 0, 0.06, 0);          // ring seat aligned to the measured 1.63 m underside
-  P.add('turret', cylY(1.36, 1.30, 0.10, P.q ? 28 : 16), 0, 0.04, -0.06);      // buried interface collar breaks the long turret/hull seam
-  P.add('turretDark', box(0.50, 0.34, 0.05), 0, 0.20, 2.34);                   // gun bay shadow wall behind the boot
+  crown('turret', cylY(1.02, 1.02, 0.18, P.q ? 24 : 14), 0, 0.06, 0);          // ring seat aligned to the measured 1.63 m underside
+  crown('turret', cylY(1.36, 1.30, 0.10, P.q ? 28 : 16), 0, 0.04, -0.06);      // buried interface collar breaks the long turret/hull seam
+  crown('turretDark', box(0.50, 0.34, 0.05), 0, 0.20, 2.34);                   // gun bay shadow wall behind the boot
   // KAPS/KSPAW radar plates riding the cheek planes (§B1.1 — flush by
   // construction via the plane param). Critic r1 RELIEF order: proud
   // frame, RECESSED dark panel inside it, corner studs — panel depth

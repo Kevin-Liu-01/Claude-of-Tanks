@@ -20,16 +20,9 @@ for(const quality of ['high','low']) {
     assert.ok(mount?.isMesh);
     // Independently sampled canonical source planes. Bounding-box agreement
     // alone allowed a 28 cm excess above the previous flat forward face.
-    // r280 (k2-mantlet-light-280): the hood's rear run is the turret-fixed light cover (turretDetail) on the same top
-    // line; z 1.668..1.748 is its elevation-clearance slot ahead of the gun-slaved light box, so the 1.7 station moved
-    // back onto the line at 1.55.
-    const cover=[];
-    tank.root.getObjectByName('rig_turret').traverse((o)=>{ if(o.isMesh&&o.name==='turretDetail') cover.push(o); });
-    const hood=(x,z)=>new THREE.Raycaster(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0),0,6)
-      .intersectObjects([mount,...cover],true)[0]?.point.y;
-    for(const [z,y] of [[1.4,2.47436],[1.55,2.50345],[1.9,2.52989],
+    for(const [z,y] of [[1.4,2.47436],[1.7,2.53247],[1.9,2.52989],
       [2.1,2.51604],[2.2,2.40483],[2.3,2.19385],[2.36,2.05666]]) {
-      near(hood(-.25,z),y,.002,`${quality}: mantlet/hood station ${z}`);
+      near(top(mount,-.25,z),y,.002,`${quality}: mantlet/hood station ${z}`);
     }
     near(top(mount,.2,2.2),2.36023,.002,`${quality}: optic opening has a real lower floor`);
     assert.ok(top(mount,-.25,2.2)-top(mount,.2,2.2)>.04,

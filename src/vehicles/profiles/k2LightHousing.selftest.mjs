@@ -1,27 +1,32 @@
 // r280 (the owner, 2026-11-30, on the K2 and the K2B: "connect these to the turret and fill them in properly, they are
-// supposed to be part of the light"; then "make it a lamp"): the light over the K2's mantlet (k2X.ts addK2GunFront) is a
-// closed box riding the gun, seated in the mantlet's lip, with a turret-fixed cover aft of it, and its window is a night
-// searchlight. Measured on what is drawn, per id (k2_black_panther, k2b; proceduralOnly, high, camoSeed 4242).
+// supposed to be part of the light"; then "make it a lamp"; r2, overruling r1's cover and box: "the k2 boxes should be one
+// connected box"): the light over the K2's mantlet (k2X.ts addK2GunFront) is one closed box riding the gun, seated in the
+// mantlet's lip and, aft of it, riding the turret's concentric seat (profiles/gunSeat.ts) 8 mm clear at every pitch; the
+// K2B's crown is held inside that seat; its window is a night searchlight. Measured on what is drawn, per id
+// (k2_black_panther, k2b; proceduralOnly, high, camoSeed 4242).
 // FRAME: the gun frame at rest (rig_gun): +x is the tank's LEFT, y up, z forward, origin the trunnion; metres. (The
 // gallery markup's header calls +x "vehicle right"; the window at +x 0.21 sits over the coax, tank-left, as in the MSPO 2026
 // photo.)
 //  1 drawn rays: from the owner's two cameras (K2 (-4.651,1.858,6.024)->(0,2.343,0); K2B (12.958,0.362,3.750)->(0,2.285,0)
 //    at gun -0.2 deg) and a sweep (yaw 0..345 by 15 x elevation -15/0/15/35 at 4 m, aimed at the light), rays to a grid over
 //    the light's box. No first hit on the light is a back face, and none is an open hit: a downward face of the light with
-//    more than 12 mm of air under it (the lamp's hood over its lens excepted, by name).
-//  2 seated: every downward face of the light (gun y > 0.32) and of its cover has, 2 mm under its centroid, stock within
-//    3 mm or is inside stock.
-//  3 sweep: gun pitch -10..+20 (0.25 deg; the turret-relative range of both ids): no visible vertex of the light enters the
-//    cover or, on the K2, the turret; the K2B's gun housing takes no light vertex deeper than it takes the mantlet lip just
-//    under it (that lip's own entry is the K2B's standing prototype geometry, reported).
+//    more than 12 mm of air under it (the lamp's hood over its lens excepted, by name; the box's floor is rules 3 and 6's).
+//  2 seated: every downward face of the light (gun y > 0.32) but its floor, and the seat's foot, has, 2 mm under its
+//    centroid, stock within 3 mm or is inside stock.
+//  3 sweep: gun pitch -10..+20 (0.25 deg; the turret-relative range of both ids): no vertex of the light outside the
+//    mantlet, and no vertex of the mantlet's lip under it, enters any turret stock, on either id (r1's K2B allowance, as
+//    deep as the lip under it, is gone: the K2B's roof over the mantlet is cut to the seat).
+//  6 one box: at gun -10, 0 and +20, no drawn ray of rule 1 travels more than 12 mm through air inside the box's run over
+//    the turret (its section from its rear, z -0.0065, to the lid joint, z 0.3796: the top line, the floor circle r 0.461 to
+//    46.9 deg and on to the lip): no slot, no V, no daylight between box and turret, and no void under a sheet.
 //  4 lamp: one searchlight on the light's glass, lit at rest; its cone takes in no vertex of its own barrel outside the
 //    vehicle's CN-7 beam clearance, and no other stock within 3 m; its lower edge meets the ground 15..150 m ahead at gun 0.
 //  5 pool: two of these vehicles at night through the night-light runtime: the scene holds exactly the budget's lights,
 //    none casting a shadow.
-// Controls: COT_K2_LIGHT_ROOT=<a base checkout> runs this on that tree (the reverted control: 1 and 2 fail there);
-// COT_K2_LIGHT_CONTROL=planted deletes the light box's fill, its lids sheets over a void again (1 and 2 fail);
-// COT_K2_LIGHT_CONTROL=capsule shrinks the beam
-// clearance to nothing (4 fails).
+// Controls: COT_K2_LIGHT_ROOT=<a checkout> runs this on that tree (reverted controls: r1 034c30dd82 fails 6 on the slot,
+// both ids, and 3 on the K2B, its lip 137 mm into the roof at -10; the base ea6f4bdba8 fails 1, 2, 3 (K2B), 4 and 6);
+// COT_K2_LIGHT_CONTROL=planted deletes the light box's fill and its run over the turret, its lid a sheet over a void again
+// (1, 2 and 6 fail); COT_K2_LIGHT_CONTROL=capsule shrinks the beam clearance to nothing (4 fails).
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -53,6 +58,38 @@ function onMantlet(id, pts) {
     return Math.hypot(p.y - (y0 + dy * t), p.z - (z0 + dz * t)) < 2e-4;
   });
   return pts.every((p) => onEdge(p)) || MANTLET_X.some((x) => pts.every((p) => Math.abs(p.x - x) < 2e-4));
+}
+// The box's run over the turret (gun frame [y, z], at rest), re-derived here from the canonical numbers (k2X.ts
+// K2_LIGHT_SEAT and the old rear lid's lines), not read from the builder: the floor circle r 0.461 from the rear (z -0.0065)
+// to 46.9 deg, the front up to the lip's seat (0.343, 0.3796), the lid joint, the top line back.
+const FLOOR_R = 0.461, FLOOR_FRONT = 46.9 * DEG, REAR_Z = 1.36165 - 1.36815, JOINT_Z = 1.74772 - 1.36815;
+const FLOOR = [];
+for (let a = Math.asin(REAR_Z / FLOOR_R); a < FLOOR_FRONT; a = Math.min(FLOOR_FRONT, a + DEG)) FLOOR.push([FLOOR_R * Math.cos(a), FLOOR_R * Math.sin(a)]);
+FLOOR.push([FLOOR_R * Math.cos(FLOOR_FRONT), FLOOR_R * Math.sin(FLOOR_FRONT)], [2.33553 - 1.99253, JOINT_Z]);
+const RUN = [...FLOOR, [2.5417 - 1.99253, JOINT_Z], [2.467 - 1.99253, REAR_Z]];
+const RUN_X = [-0.2898, 0.4028];
+const segDist = (p, [y0, z0], [y1, z1]) => {
+  const dy = y1 - y0, dz = z1 - z0, L = dy * dy + dz * dz, t = L ? Math.max(0, Math.min(1, ((p.y - y0) * dy + (p.z - z0) * dz) / L)) : 0;
+  return Math.hypot(p.y - (y0 + dy * t), p.z - (z0 + dz * t));
+};
+const inRing = (ring, p) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+  const [yi, zi] = ring[i], [yj, zj] = ring[j];
+  if ((zi > p.z) !== (zj > p.z) && p.y < (yj - yi) * (p.z - zi) / (zj - zi) + yi) c = !c; } return c; };
+/** How deep (m) a gun-frame point lies inside the box's run: 0 outside it. */
+const runDepth = (p) => {
+  if (p.x <= RUN_X[0] || p.x >= RUN_X[1] || !inRing(RUN, p)) return 0;
+  let d = Math.min(p.x - RUN_X[0], RUN_X[1] - p.x);
+  for (let i = 0; i < RUN.length; i++) d = Math.min(d, segDist(p, RUN[i], RUN[(i + 1) % RUN.length]));
+  return d;
+};
+/** A face of the box's floor: its corners on the floor circle or its front run to the lip. */
+const onFloor = (pts) => pts.every((p) => p.x >= RUN_X[0] - 1e-4 && p.x <= RUN_X[1] + 1e-4
+  && FLOOR.some((q, i) => i < FLOOR.length - 1 && segDist(p, q, FLOOR[i + 1]) < 5e-4));
+/** A gun-frame point inside the mantlet's own section by more than 0.5 mm. */
+function inMantlet(id, p) {
+  const ring = MANTLET.map(([y, z]) => [id === 'k2b' ? Math.max(y, -0.24) : y, z]);
+  if (p.x <= MANTLET_X[0] + 5e-4 || p.x >= MANTLET_X[1] - 5e-4 || !inRing(ring, p)) return false;
+  return ring.every((q, i) => segDist(p, q, ring[(i + 1) % ring.length]) > 5e-4);
 }
 const CAMERAS = {
   k2_black_panther: { eye: [-4.651, 1.858, 6.024], at: [0, 2.343, 0], gunDeg: 0 },
@@ -93,8 +130,10 @@ for (const id of ['k2_black_panther', 'k2b']) {
     const gunStock = stock.filter((o) => under(o, gun)), turretStock = stock.filter((o) => under(o, turret) && !under(o, gun));
     const gunInv = () => new T.Matrix4().copy(gun.matrixWorld).invert();
     if (CONTROL === 'planted') {
-      // delete the light box's fill (its body and the pocket fill behind the front plate): the lids are sheets over a void again
-      const FILL = [{ min: [-0.2766, 0.324, 0.3795], max: [0.3936, 0.5085, 0.6725] }, { min: [-0.2766, 0.334, 0.667], max: [0.0106, 0.5056, 0.855] }];
+      // delete the light box's fill (its body, the pocket fill behind the front plate) and its run over the turret: the lid is
+      // a sheet over a void again and the box ends at the lid joint
+      const FILL = [{ min: [-0.2766, 0.324, 0.3795], max: [0.3936, 0.5085, 0.6725] }, { min: [-0.2766, 0.334, 0.667], max: [0.0106, 0.5056, 0.855] },
+        { min: [-0.2899, 0.30, -0.0066], max: [0.4029, 0.5492, 0.37958] }];
       const inFill = (p) => FILL.some((b) => [p.x, p.y, p.z].every((q, k) => q >= b.min[k] - 1e-4 && q <= b.max[k] + 1e-4));
       let removed = 0;
       for (const mesh of gunStock.filter((o) => o.name === 'gunMount')) {
@@ -149,7 +188,7 @@ for (const id of ['k2_black_panther', 'k2b']) {
         lightHits++;
         if (facing(h, dir) > 1e-6) { back++; if (openAt.length < 6) openAt.push(`${label} back ${h.object.name}@${local.toArray().map((v) => v.toFixed(3))}`); continue; }
         const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
-        if (n.dot(gunUp()) > -0.5 || inBox(local, HOOD, 0)) continue;
+        if (n.dot(gunUp()) > -0.5 || inBox(local, HOOD, 0) || (under(h.object, gun) && onFloor(hitTri(h)))) continue;
         const air = airAlong(h.point.clone().addScaledVector(gunUp(), -0.002), gunUp().negate(), 3, support);
         if (air > 0.012) { open++; if (openAt.length < 12) openAt.push(`${label} open ${h.object.name}@${local.toArray().map((v) => v.toFixed(3))} air ${air === Infinity ? '>3' : air.toFixed(3)}`); }
       }
@@ -161,17 +200,17 @@ for (const id of ['k2_black_panther', 'k2b']) {
     // 2 seated
     setPitch(0);
     let faces = 0, floating = 0; const floatAt = [];
-    // the cover's only downward face is its foot, 0.30 over the bore inside the turret (the K2B's own housing details in the
-    // same footprint, 0.40 up, are its standing turret front, not the cover's)
-    const COVER = { min: new T.Vector3(-0.29, 0.295, -0.0065), max: new T.Vector3(0.403, 0.305, 0.31) };
+    // the seat's only downward face is its foot, 0.30 over the bore inside the turret; the box's floor rides the seat 8 mm
+    // clear (rules 3 and 6)
+    const SEAT = { min: new T.Vector3(-0.29, 0.295, -0.275), max: new T.Vector3(0.403, 0.305, 0.31) };
     const seatFaces = [...gunStock.filter((o) => /^gunMount/.test(o.name)), ...turretStock.filter((o) => o.name === 'turretDetail')];
     for (const mesh of seatFaces) {
       const ginv = gunInv();
       triangles(mesh, ginv, (a, b, c) => {
         const cr = new T.Vector3().subVectors(c, b).cross(new T.Vector3().subVectors(a, b));
-        if (cr.length() / 2 < 2e-5 || (under(mesh, gun) && onMantlet(id, [a, b, c]))) return;
+        if (cr.length() / 2 < 2e-5 || (under(mesh, gun) && (onMantlet(id, [a, b, c]) || onFloor([a, b, c])))) return;
         const n = cr.normalize(), cen = a.clone().add(b).add(c).divideScalar(3);
-        if (n.y > -0.7 || !inBox(cen, under(mesh, gun) ? BOX : COVER, 0) || inBox(cen, HOOD, 0)) return;
+        if (n.y > -0.7 || !inBox(cen, under(mesh, gun) ? BOX : SEAT, 0) || inBox(cen, HOOD, 0)) return;
         faces++;
         const down = gunUp().negate(), from = cen.clone().add(new T.Vector3(0, -0.002, 0)).applyMatrix4(gun.matrixWorld);
         const gap = airAlong(from, down, 3, support);
@@ -181,18 +220,18 @@ for (const id of ['k2_black_panther', 'k2b']) {
     report.push(`${id}: 2 downward faces ${faces}, floating ${floating}`);
     check(faces > 0 && floating === 0, `${id}: 2 seated: ${floating} of ${faces} downward light faces over air (${floatAt.join('; ')})`);
 
-    // 3 sweep: the light's visible vertices (gun mount, above the mantlet lip's top by 1 mm) against the turret stock, each
-    // beside its lip foot (the lip just under it): the light may stand in the turret only as deep as the lip it sits on does
-    const lipTop = (z) => 0.3477 + (Math.min(Math.max(z, 0.3719), 0.8729) - 0.3719) * (0.3375 - 0.3477) / (0.8729 - 0.3719);
-    const lightVerts = [];
+    // 3 sweep: every vertex of the light outside the mantlet (the gun mount's stock in the light's box, off the mantlet's own
+    // section) against all turret stock, and the mantlet lip's top (its source line) under the light beside it
+    const lightVerts = [], lipVerts = [];
     for (const mesh of gunStock.filter((o) => /^gunMount/.test(o.name))) {
       const pos = mesh.geometry.getAttribute('position'), m = new T.Matrix4().multiplyMatrices(gunInv(), mesh.matrixWorld);
       for (let i = 0; i < pos.count; i++) {
         const v = new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m);
-        if (inBox(v, BOX) && v.y > lipTop(v.z) + 0.001 && !lightVerts.some((q) => q.distanceToSquared(v) < 1e-8)) lightVerts.push(v);
+        if (!inBox(v, BOX) || inMantlet(id, v) || lightVerts.some((q) => q.distanceToSquared(v) < 1e-8)) continue;
+        if (onMantlet(id, [v])) { if (v.y > 0.30 && !lipVerts.some((q) => q.distanceToSquared(v) < 1e-8)) lipVerts.push(v); continue; }
+        lightVerts.push(v);
       }
     }
-    const cover = turretStock.filter((o) => o.name === 'turretDetail');
     const UP = new T.Vector3(0, 1, 0);
     const depthIn = (meshes, p) => { // how deep (m, along +up) world point p sits inside the meshes' closed solids; 0 outside
       rc.set(p, UP); rc.far = 2;
@@ -202,26 +241,61 @@ for (const id of ['k2_black_panther', 'k2b']) {
       for (const h of hits) { k += facing(h, UP) > 0 ? -1 : 1; if (k <= 0) return h.distance; }
       return 2;
     };
-    let excess = 0, coverHits = 0, k2Hits = 0, worstAt = '', lipDeepest = 0;
+    let entries = 0, deepest = 0, worstAt = '', lipEntries = 0, lipDeepest = 0, lipAt = '';
     for (let deg = -10; deg <= 20 + 1e-9; deg += 0.25) {
       setPitch(deg);
       for (const v of lightVerts) {
-        const w = v.clone().applyMatrix4(gun.matrixWorld);
-        if (depthIn(cover, w) > 0.0005) coverHits++;
-        const d = depthIn(turretStock, w);
-        if (id === 'k2_black_panther' && d > 0.0005) k2Hits++;
+        const d = depthIn(turretStock, v.clone().applyMatrix4(gun.matrixWorld));
         if (d <= 0.0005) continue;
-        const foot = new T.Vector3(v.x, lipTop(v.z) - 0.001, v.z).applyMatrix4(gun.matrixWorld), df = depthIn(turretStock, foot);
-        lipDeepest = Math.max(lipDeepest, df);
-        if (d - df > excess) { excess = d - df; worstAt = `${v.toArray().map((q) => q.toFixed(3))} at ${deg} deg (${d.toFixed(3)} vs its lip ${df.toFixed(3)})`; }
+        entries++;
+        if (d > deepest) { deepest = d; worstAt = `${v.toArray().map((q) => q.toFixed(3))} at ${deg} deg`; }
+      }
+      for (const v of lipVerts) {
+        const d = depthIn(turretStock, v.clone().applyMatrix4(gun.matrixWorld));
+        if (d <= 0.0005) continue;
+        lipEntries++;
+        if (d > lipDeepest) { lipDeepest = d; lipAt = `${v.toArray().map((q) => q.toFixed(3))} at ${deg} deg`; }
       }
     }
     setPitch(0);
-    report.push(`${id}: 3 sweep -10..20: visible light vertices ${lightVerts.length}, into the cover ${coverHits}, into the K2 turret ${k2Hits}, `
-      + `deepest entry past the lip under it ${excess.toFixed(4)} m (the lip's own deepest ${lipDeepest.toFixed(4)} m${worstAt ? `; worst ${worstAt}` : ''})`);
-    check(lightVerts.length > 0 && coverHits === 0, `${id}: 3 the light enters its cover at ${coverHits} vertex-poses`);
-    if (id === 'k2_black_panther') check(k2Hits === 0, `${id}: 3 the light enters the turret at ${k2Hits} vertex-poses`);
-    else check(excess <= 0.002, `${id}: 3 the gun housing takes the light ${excess.toFixed(4)} m deeper than the lip under it`);
+    report.push(`${id}: 3 sweep -10..20: light vertices ${lightVerts.length}, entries into turret stock ${entries} (deepest `
+      + `${deepest.toFixed(4)} m${worstAt ? ` at ${worstAt}` : ''}); the mantlet lip (${lipVerts.length} vertices) ${lipEntries} entries, `
+      + `deepest ${lipDeepest.toFixed(4)} m${lipAt ? ` at ${lipAt}` : ''}`);
+    check(lightVerts.length > 0 && entries === 0, `${id}: 3 the light enters the turret's stock at ${entries} vertex-poses, ${deepest.toFixed(4)} m deep (${worstAt})`);
+    check(lipEntries === 0, `${id}: 3 the mantlet lip under the light enters the turret's stock at ${lipEntries} vertex-poses, ${lipDeepest.toFixed(4)} m deep (${lipAt})`);
+
+    // 6 one box: rule 1's rays at gun -10, 0 and +20, each marched (2 mm) from where it enters the run's box to its first hit
+    let marched = 0, inside = 0, deepAir = 0; const insideAt = [];
+    const RUN_BOX = { min: new T.Vector3(RUN_X[0], 0.30, REAR_Z), max: new T.Vector3(RUN_X[1], 0.55, JOINT_Z) };
+    for (const deg of [-10, 0, 20]) {
+      setPitch(deg);
+      const ginv = gunInv(), runBox = new T.Box3(RUN_BOX.min, RUN_BOX.max);
+      const toW = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(gun.matrixWorld);
+      const ctr = toW(0.06, 0.45, 0.35);
+      const eyes6 = [new T.Vector3(...cam.eye)];
+      for (let yaw = 0; yaw < 360; yaw += 15) for (const el of [-15, 0, 15, 35]) {
+        eyes6.push(ctr.clone().add(new T.Vector3(Math.sin(yaw * DEG) * Math.cos(el * DEG), Math.sin(el * DEG), Math.cos(yaw * DEG) * Math.cos(el * DEG)).multiplyScalar(4)));
+      }
+      for (const eye of eyes6) {
+        const eyeL = eye.clone().applyMatrix4(ginv);
+        for (let ix = 0; ix <= 7; ix++) for (let iy = 0; iy <= 4; iy++) for (let iz = 0; iz <= 9; iz++) {
+          const target = toW(BOX.min.x + (BOX.max.x - BOX.min.x) * ix / 7, BOX.min.y + (BOX.max.y - BOX.min.y) * iy / 4, BOX.min.z + (BOX.max.z - BOX.min.z) * iz / 9);
+          const dir = target.clone().sub(eye).normalize(), h = castFirst(eye, dir), far = h ? h.distance : 60;
+          const dirL = dir.clone().transformDirection(ginv), ray = new T.Ray(eyeL, dirL);
+          const enter = ray.intersectBox(runBox, new T.Vector3());
+          if (!enter) continue;
+          marched++;
+          const t0 = enter.distanceTo(eyeL);
+          let deepestHere = 0;
+          for (let t = t0; t < Math.min(far, t0 + 1.2); t += 0.002) deepestHere = Math.max(deepestHere, runDepth(ray.at(t, new T.Vector3())));
+          if (deepestHere > 0.012) { inside++; deepAir = Math.max(deepAir, deepestHere);
+            if (insideAt.length < 8) insideAt.push(`gun ${deg}: ${h ? `${h.object.name}@${h.point.clone().applyMatrix4(ginv).toArray().map((v) => v.toFixed(3))}` : 'no hit (daylight)'} ${(deepestHere * 1000).toFixed(0)} mm in`); }
+        }
+      }
+    }
+    setPitch(0);
+    report.push(`${id}: 6 one box: ${marched} rays through the run's box at gun -10/0/20, ${inside} with air more than 12 mm inside the run (deepest ${(deepAir * 1000).toFixed(0)} mm)`);
+    check(marched > 0 && inside === 0, `${id}: 6 ${inside} rays see air inside the box's run over the turret: a slot (${insideAt.join('; ')})`);
 
     // 4 lamp
     setPitch(0);
