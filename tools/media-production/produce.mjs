@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { launchGuardedBrowser } from '../browser-launch.mjs';
+import { browserGuardOf, launchGuardedBrowser } from '../browser-launch.mjs';
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, unlinkSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { MAP_IDS } from '../../src/world/maps/catalog.ts';
 import { waterScene, frameScene, MAP_SUN_MODES } from './recipes.mjs';
 import { productionPreset } from '../../src/game/studioProduction.ts';
 import { STUDIO_TIMES } from '../../src/game/studioLight.ts';
-import { digest, sourceDigest, verifyFile, contactSheet, writeReviewPage, promoCard, saveReviewCapture } from './pipeline.mjs';
+import { browserRecord, digest, sourceDigest, verifyFile, contactSheet, writeReviewPage, promoCard, saveReviewCapture } from './pipeline.mjs';
 
 const help = `npm run media:capture -- --task=all|maps|shore|landscape|settlements|video --maps=id,id --times=${STUDIO_TIMES.join(',')} --formats=landscape,portrait,square --out=shots/production-current --resume=true\nOptional: --scene=scene.json OR --preset=steel-pursuit|desert-crossfire|coast-recon --fps=24|30|60 --frames=240 --width=1920 --start-ms=0\nMaps task: --sun=${MAP_SUN_MODES.join('|')} sets the sun's bearing against each overview camera (back = backlit). --port=5378 serves the capture on another port. --ticket-stamp=<ms> joins the capture queue at that place.`;
 if (process.argv.includes('--help')) { console.log(help); process.exit(0); }
@@ -151,10 +151,16 @@ try {
   server=await createServer({root:process.cwd(),logLevel:'error',server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:{ignored:['**/*']}}}); await server.listen();
   // Our signal handler owns shutdown and the receipt/lock finally block.
   // Puppeteer's default SIGTERM handler exits before that cleanup can run.
-  browser=await launchGuardedBrowser(puppeteer, {headless:true,handleSIGINT:false,handleSIGTERM:false,handleSIGHUP:false,protocolTimeout:300000,args:['--use-gl=angle','--enable-webgl','--no-sandbox','--disable-dev-shm-usage']});
+  // A browser per map (map-pictures-280, 2026-11-30): each map is its own shot (its seed, fxTime and camera), so nothing
+  // carries over from the map before it. One browser for the batch kept the renderers of closed pages alive: on the
+  // 33rd map three of them held ~3 GB each and the guard stopped the tree at 10.18 GB. The receipt keeps each map's
+  // browser (its root pid, launch and close times, guard peaks); requireReview refuses a batch whose maps shared one.
+  const launch=()=>launchGuardedBrowser(puppeteer, {headless:true,handleSIGINT:false,handleSIGTERM:false,handleSIGHUP:false,protocolTimeout:300000,args:['--use-gl=angle','--enable-webgl','--no-sandbox','--disable-dev-shm-usage']});
   for (const map of maps) {
     if(interrupted)break;
     if (receipt.maps.some(row=>row.map===map&&row.complete)) { console.log(`[media] preserved ${map}`); continue; }
+    const launchedAt=Date.now();
+    browser=await launch();
     const page=await browser.newPage(),errors=[];
     page.on('pageerror',error=>errors.push(String(error)));
     page.on('console',message=>{if(message.type()==='error'&&!message.text().includes('favicon')) errors.push(message.text());});
@@ -226,7 +232,14 @@ try {
       row.complete=true; save();
     } catch(error) {
       row.error=String(error.stack??error); receipt.errors.push({map,error:row.error}); save(); console.error(`[media] ${map} FAILED: ${error.message}`);
-    } finally { if(!page.isClosed())await page.close().catch(error=>{if(!interrupted)throw error;}); }
+    } finally {
+      if(!page.isClosed())await page.close().catch(error=>{if(!interrupted)throw error;});
+      const guard=browserGuardOf(browser);
+      await browser.close(); browser=null;
+      row.browser=browserRecord(guard,launchedAt,Date.now());
+      console.log(`[media] ${map}: browser ${row.browser.id}, tree peak ${row.browser.peakTreeMb} MB, renderer peak ${row.browser.peakRendererMb} MB`);
+      save();
+    }
   }
   const stills=receipt.maps.flatMap(row=>row.stills);
   for(let i=0;i<stills.length;i+=12) await contactSheet(stills.slice(i,i+12),join(out,`map-sheet-${1+i/12}.jpg`),'CLAUDE OF TANKS / MAP PRODUCTION');
