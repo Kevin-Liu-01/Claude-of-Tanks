@@ -27,6 +27,10 @@ const pressed = judgement(parseArgs(['--dist=/tmp/x', '--battles=6', '--pressure
 assert.equal(pressed.diagnostic, true, 'a --pressure run is diagnostic');
 assert.equal('pass' in pressed, false, 'and carries no PASS/FAIL, even on a flat series');
 assert.equal(judgement(parseArgs(['--dist=/tmp/x', '--battles=6', '--alloc-sampling=1']), flat).diagnostic, true, 'an --alloc-sampling run is diagnostic');
+// (roster-growth-280) the late GC pass and the conditional snapshot are diagnostics too; the boot-Garage pick (battle 0) parses
+assert.equal(judgement(parseArgs(['--dist=/tmp/x', '--battles=6', '--late-gag']), flat).diagnostic, true, 'a --late-gag run is diagnostic');
+assert.equal(judgement(parseArgs(['--dist=/tmp/x', '--battles=6', '--snapshot-if-alive']), flat).diagnostic, true, 'a --snapshot-if-alive run is diagnostic');
+assert.deepEqual(parseArgs(['--dist=/tmp/x', '--battles=2', '--garage-pick=0:verdant,1:verdant']).garagePick, { 0: 'verdant', 1: 'verdant' }, 'the boot Garage pick is battle 0');
 {
   // a sampling profile's live bytes by stack, innermost frame first
   const frame = (functionName, url, lineNumber) => ({ functionName, url, lineNumber });

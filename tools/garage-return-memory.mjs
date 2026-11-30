@@ -122,8 +122,17 @@ export function parseArgs(argv = process.argv.slice(2)) {
     drawnControl: arg('drawn-control', null),
     // (--drawn-pair=<base a>,<base b>,<fix>,<control>, no browser) the four drawn runs in --out decide D v2 (drawnVerdict)
     drawnPair: arg('drawn-pair', null),
+    // (--late-gag, roster-growth-280, diagnostic) after each Garage-after-GC sample: collect, wait 10 s, collect again, and a
+    // second sample (garage-late-gc). A world alive at the first and collected at the second was held by a timer or a
+    // promise that settled in between; alive at both, by a reference
+    lateGag: argv.includes('--late-gag'),
+    // (--snapshot-if-alive, roster-growth-280, diagnostic: a heap snapshot, so never judged) at the first Garage whose
+    // after-GC (and late-GC, with --late-gag) sample has a left world still alive, a heap snapshot, then the run ends:
+    // an intermittent holder is caught where it shows instead of at a battle picked in advance
+    snapshotIfAlive: argv.includes('--snapshot-if-alive'),
     // (--garage-pick=<battle>:<map>,...) at the Garage after that battle, before its GC, the Garage's own map pick
-    // (__DEBUG.garage.setSelectedMap: onMapSelect, the desktop release of a dormant battlefield off the pick)
+    // (__DEBUG.garage.setSelectedMap: onMapSelect, the desktop release of a dormant battlefield off the pick). Battle 0 is
+    // the boot Garage, before battle 1: the pick is in place when Garage 1 decides what it keeps (R4 v3)
     garagePick: Object.fromEntries(arg('garage-pick', '').split(',').filter(Boolean).map((e) => { const [b, m] = e.split(':'); return [Number(b), m]; })),
     // (--sequence=map:mode[:spec],...) a battle per entry in order (the Reddit capture's set a: verdant:standard:leo2a6,
     // desert:air_support:m1a1_abrams_sa, frontier:drone:t90m); --battles is its length
@@ -816,6 +825,8 @@ export function judgement(o, samples, ruinRule = null) {
     return { diagnostic: true, judged: false, note: `diagnostic, not judged (--snapshots=${o.snapshots.join(',')}: a heap snapshot inflates the renderer it measures)` };
   }
   if (o.tankRetainers) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--tank-retainers takes heap snapshots)' };
+  if (o.snapshotIfAlive) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--snapshot-if-alive takes a heap snapshot)' };
+  if (o.lateGag) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--late-gag adds GCs and a wait at every Garage)' };
   if (o.pressure) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--pressure purges the allocators every later reading measures)' };
   if (o.allocSampling != null) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--alloc-sampling profiles the heap it measures)' };
   if (o.drawnView) return { diagnostic: true, judged: false, note: 'a drawn receipt: its memory is not judged (the captures freeze and hide the battle)' };
@@ -1064,6 +1075,11 @@ export async function runGarageReturnMemory(o) {
     const forceRoster = (ids) => page.evaluate((list) => { const f = window.__DEBUG.flags; f.forceRoster = list; f.rosterExact = true; }, ids);
     if (o.roster === 'pinned') await forceRoster(pinnedOpponents(catalog, o.spec, 13));
     if (o.bufferCensus) log(`  tagged garage: ${JSON.stringify(await page.evaluate(() => window.__BR279_TAG?.() ?? null))}`);
+    if (o.garagePick[0]) {
+      await page.evaluate((m) => window.__DEBUG.garage.setSelectedMap(m), o.garagePick[0]);
+      log(`  garage pick 0: ${o.garagePick[0]}`);
+      await sleep(2000);
+    }
     await collect();
     await sample('garage-boot-gc');
     if (o.snapshots.includes(0)) report.snapshots = [...(report.snapshots ?? []), await snapshot(0)];
@@ -1262,6 +1278,21 @@ export async function runGarageReturnMemory(o) {
       if (o.garageReleaseLists) await page.evaluate(() => window.__DEBUG.renderer?.renderLists?.dispose?.());
       await collect();
       await sample('garage-after-gc', battle);
+      if (o.lateGag) {
+        await collect();
+        await sleep(10_000);
+        await collect();
+        await sample('garage-late-gc', battle);
+      }
+      if (o.snapshotIfAlive) {
+        const last = report.samples[report.samples.length - 1];
+        const alive = (last.worlds ?? []).filter((w) => w.state === 'alive');
+        if (alive.length) {
+          log(`  alive at Garage ${battle}: ${alive.map((w) => `b${w.battle}`).join(' ')}; snapshot, then the run ends`);
+          report.snapshots = [...(report.snapshots ?? []), await snapshot(battle)];
+          break;
+        }
+      }
       if (o.allocSampling != null && battle > o.allocSampling) {
         const { profile } = await cdp.send('HeapProfiler.getSamplingProfile');
         const sites = allocSites(profile);
