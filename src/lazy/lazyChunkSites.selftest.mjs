@@ -15,9 +15,10 @@
 // proved in lazyChunk.selftest.mjs, builderLoadFailure.selftest.mjs and battleEntryLoadFailure.selftest.mjs, and the
 // openers' reload in components/loadFailure.selftest.mjs. This reads the sources.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isRelativeSpecifier, moduleImportEdges, resolveImportSpecifier } from '../../tools/static-import-closure.mjs';
 
 /** `source` with its comments blanked and its strings kept, every offset unchanged (the blanking
  *  components/loadFailure.selftest.mjs does, as one native pass: this reads every module of src/). */
@@ -243,10 +244,10 @@ const SHARED_SHEETS = new Map([
 const graph = new Map();
 const looseSheets = [];
 const listedSheets = new Set();
-const resolveSpecifier = (from, specifier) => {
-  const target = resolve(dirname(join(ROOT, from)), specifier);
-  for (const candidate of [target, `${target}.ts`]) if (existsSync(candidate)) return relative(ROOT, candidate).split('\\').join('/');
-  return null;
+/** A relative specifier's file, repo-relative (resolved by tools/static-import-closure.mjs), or null. */
+const fileOf = (from, specifier) => {
+  const target = resolveImportSpecifier(join(ROOT, from), specifier);
+  return target && relative(ROOT, target).split('\\').join('/');
 };
 /** The index just past the bracket that closes the one opening at `open` (comments blanked; strings skipped). */
 const closeOf = (source, open) => {
@@ -405,7 +406,8 @@ const walk = (dir) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) walk(path);
     else if (/\.ts$/.test(entry.name) && !/\.d\.ts$/.test(entry.name)) {
-      const source = blankComments(readFileSync(path, 'utf8'));
+      const raw = readFileSync(path, 'utf8');
+      const source = blankComments(raw);
       const file = relative(ROOT, path).split('\\').join('/');
       for (const { name } of SOLE_LOADERS) {
         if (!source.includes(name)) continue;
@@ -416,9 +418,8 @@ const walk = (dir) => {
         edgeAskCounts(source).forEach((uses, index) => { if (uses) edgeUses[index].set(file, uses); });
       }
       const edges = [], sheets = [];
-      for (const match of source.matchAll(/(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s*)?['"](\.{1,2}\/[^'"]+)['"]/g)) {
-        if (match.index === 0 || /[;\s]/.test(source[match.index - 1])) edges.push(resolveSpecifier(file, match[1]));
-      }
+      // static edges from the one import reader (type-only erased); literal `import(` sites are read below, by position
+      for (const edge of moduleImportEdges(raw, path)) if (edge.kind === 'static' && isRelativeSpecifier(edge.specifier)) edges.push(fileOf(file, edge.specifier));
       const holders = [...source.matchAll(/\b(?:createLazyChunk|importWhenOnline|whenOnline)\(/g)]
         .map((match) => [match.index, closeOf(source, match.index + match[0].length - 1)]);
       // every runtime `import(` (a literal search; what precedes it is read from the text before it)
@@ -426,7 +427,7 @@ const walk = (dir) => {
         const before = source.slice(Math.max(0, match.index - 160), match.index);
         if (/[\w.$]$|\btypeof\s+$/.test(before)) continue;
         const specifier = /^import\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/.exec(source.slice(match.index, match.index + 300))?.[2];
-        const target = specifier && resolveSpecifier(file, specifier);
+        const target = specifier && fileOf(file, specifier);
         if (target?.endsWith('.css')) {
           sheets.push(target);
           const site = `${file} ${specifier}`;

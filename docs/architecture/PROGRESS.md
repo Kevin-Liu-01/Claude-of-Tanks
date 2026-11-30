@@ -174,3 +174,20 @@ One entry per round: what was found, what changed, the checks run and what the p
   fleet+world `tank:regen:changed --verify` shared with T-graph-2.
 - Left: `index.html`'s inline boot script still says `src/app/lazyImportRetry.ts` in a comment. Any byte there moves its
   CSP hash in `vercel.json` (`contentSecurityPolicy.selftest`), so the comment waits for the next real edit to that script.
+
+## Round 16: arch-16, one named-input resolver (T-graph-2, 2026-11-30)
+
+- Found: the receipt cache (`tools/selftest-cache.mjs`) and the changed-only graph (`tools/changed-only/graph.mjs`) each
+  held a byte-identical `specifierPath`/`resolveSpecifier` pair, differing only in the root list each passes; the
+  lazy-chunk census kept a third resolver and a regex reader of static imports.
+- Change: `resolveInputPath(root, from, value, { required, rootDirs })` in `tools/static-import-closure.mjs`, body moved
+  verbatim; both twins call it with their own root list (graph.mjs exports its list as `ROOT_DIRS`). The census takes
+  its static edges from `moduleImportEdges` and resolves with `resolveImportSpecifier`; its `import(` scan stays textual
+  (memo and sheet checks need the positions). The chain receipt's declaration names `static-import-closure.mjs`.
+- Receipt: `module-boundaries.selftest`: the resolver pin is empty and the census sees a planted twin; a parity block
+  runs the old body, frozen as an oracle, against `resolveInputPath` over every receipt's collected inputs under both
+  root lists, required and not (30,884 values). Planted: dropping the `.mjs` candidate from `resolveInputPath` fails it.
+- Selection: `run-selftests all --plan --changed=<7 sample paths>` and `tank:changed --explain` before and after are
+  identical but for cache bookkeeping (12 receipts that reach the cache or graph gain one input). The census graph
+  (479 KB dump) is byte-identical.
+- Behaviour: none. Owed: the byte-neutral fleet+world `tank:regen:changed --verify` shared with arch-15.

@@ -13,8 +13,12 @@
 // - 'lazy': a literal `import('…')` anywhere in the module.
 // - 'worker': `new URL('./x.ts', import.meta.url)`, a Worker entry (code the page runs too).
 // Non-JS targets (JSON, CSS) are leaves. Package specifiers are returned as written; callers filter.
+//
+// Resolvers: resolveImportSpecifier for a module's imports; resolveInputPath for a named input (a module or a data path)
+// of the receipt cache (tools/selftest-cache.mjs) and the changed-only graph (tools/changed-only/graph.mjs), which also
+// take root-relative and data paths and remember a missing named file (T-graph-2).
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { parseAst } from 'rolldown/parseAst';
 
 const SCRIPT_RE = /\.(?:[cm]?[jt]s)$/;
@@ -69,6 +73,7 @@ export function runtimeImportSpecifiers(source, file = 'module.ts') {
 }
 
 const isFile = (path) => existsSync(path) && statSync(path).isFile();
+const isDir = (path) => existsSync(path) && statSync(path).isDirectory();
 
 /**
  * The file a specifier names from `fromFile` (absolute paths): the file itself, a `.js` written for its `.ts`, the
@@ -80,6 +85,29 @@ export function resolveImportSpecifier(fromFile, specifier) {
   if (path.endsWith('.js') && isFile(`${path.slice(0, -3)}.ts`)) return `${path.slice(0, -3)}.ts`;
   for (const candidate of [`${path}.ts`, resolve(path, 'index.ts')]) if (isFile(candidate)) return candidate;
   return null;
+}
+
+/**
+ * The path a named input `value` written in `from` stands for (absolute paths), or null. Relative values resolve from
+ * `from`; root-relative ones (`/src/x`, `src/x`, a bare `name.json`) from `root` when their first segment is in
+ * `rootDirs`. An existing file or directory is itself; an extensionless value tries .ts, .mjs, .js, index.ts and
+ * index.mjs. A missing file is still returned when `required` or the value has an extension: adding it must invalidate
+ * whatever was keyed on its absence. `node:`, URLs, multi-line values and paths outside `root` are null; a query or
+ * hash is dropped.
+ */
+export function resolveInputPath(root, from, value, { required = false, rootDirs }) {
+  if (!value || value.startsWith('node:') || value.startsWith('http') || value.includes('\n')) return null;
+  const specifier = value.split(/[?#]/, 1)[0];
+  let path = null;
+  if (specifier.startsWith('./') || specifier.startsWith('../')) path = resolve(dirname(from), specifier);
+  else if (specifier.startsWith('/')) path = rootDirs.has(specifier.split('/')[1]) ? resolve(root, specifier.slice(1)) : null;
+  else if (rootDirs.has(specifier.split('/')[0]) || (!specifier.includes('/') && extname(specifier))) path = resolve(root, specifier);
+  if (!path || !(path === root || path.startsWith(root + sep)) || path === root) return null;
+  if (isFile(path) || isDir(path)) return path;
+  if (!extname(path)) for (const candidate of [`${path}.ts`, `${path}.mjs`, `${path}.js`, join(path, 'index.ts'), join(path, 'index.mjs')]) {
+    if (isFile(candidate)) return candidate;
+  }
+  return required || extname(path) ? path : null;
 }
 
 /**

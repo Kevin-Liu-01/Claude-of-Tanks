@@ -11,7 +11,7 @@ changing; take those after it ships.
 | Id | Task | Evidence | Risk | Status |
 | --- | --- | --- | --- | --- |
 | T-graph-1 | One import reader in tools; layer and cycle receipt with a shrink-only pin | 7 resolvers, 5 walkers; no cycle check | none (tools only) | done (arch-1) |
-| T-graph-2 | Fold the selftest cache's and changed-only graph's twin resolvers (TypeScript AST, template/glob specifiers) into one module | `tools/selftest-cache.mjs:139`, `tools/changed-only/graph.mjs:207` | receipt selection; changed-only is hot in 279 | open |
+| T-graph-2 | Fold the selftest cache's and changed-only graph's twin resolvers (TypeScript AST, template/glob specifiers) into one module | `tools/selftest-cache.mjs:139`, `tools/changed-only/graph.mjs:207` | receipt selection; changed-only is hot in 279 | DONE arch-16 (`resolveInputPath` in `tools/static-import-closure.mjs`; parity with the frozen twin in `module-boundaries.selftest`; selection and changed-only marks identical before/after) |
 | T-lazy-1 | Move `src/app/lazyChunk.ts`, `lazyRuntimeOwner.ts`, `lazyImportRetry.ts` to a foundation leaf; unpins 19 edges | they import nothing outside `src/app` | mechanical; ~25 importers, some hot | DONE arch-15 (`src/lazy/`, rule `lazy-chunk-policy-is-a-leaf`; byte-neutral regen proof owed with T-graph-2) |
 | T-shared-1 | Move pure presentation definitions out of `src/game` (`eraActivation`, `weaponHitKind`, `shotCadence`, `killcamScreen`, `playerVisibility`) to a DOM-free shared leaf | imported by fx, audio, ui; no or core-only imports | none | open |
 | T-shared-2 | Move `gunshipVisual.ts`, `missionAttachmentVisual.ts` (three.js, caches) to `src/fx` | fx→game, mp→game edges | none | open |
