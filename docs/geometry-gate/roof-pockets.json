@@ -183,7 +183,7 @@
   "namer_ifv": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"ef6229716c8db38f","turret":"b73e1c67718cb552","gun":"7839a02cdf0464ae"}},
   "object148_proto": {"turretRaisedCm2":1944,"turretBaseCm2":260,"hullCm2":368,"pockets":4,"geometry":{"hull":"1f1dac8c71c08b42","turret":"77ec5dd34fabe9bf","gun":"db9c56bf1384b697"}},
   "object195": {"turretRaisedCm2":13744,"turretBaseCm2":5416,"hullCm2":0,"pockets":14,"geometry":{"hull":"0fa0ff68af6b63bb","turret":"23fa99e7879d609d","gun":"bc54d7abbd9db6df"}},
-  "object292": {"turretRaisedCm2":0,"turretBaseCm2":1600,"hullCm2":0,"pockets":1,"geometry":{"hull":"0b1982ca5bf035d9","turret":"b9f632ee85d485c2","gun":"5201ae7defa6ca85"}},
+  "object292": {"turretRaisedCm2":0,"turretBaseCm2":1600,"hullCm2":0,"pockets":1,"geometry":{"hull":"0b1982ca5bf035d9","turret":"b9f632ee85d485c2","gun":"a6eb52a48324d51a"}},
   "object477_molot": {"turretRaisedCm2":3396,"turretBaseCm2":0,"hullCm2":0,"pockets":7,"geometry":{"hull":"ac7a0617b218ca75","turret":"fd4c66967aa1ad27","gun":"17a221519ec0585c"}},
   "object695": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"70731ea9e2005d86","turret":"254ed784121a66c7","gun":"2a91b32ea38edb1a"}},
   "olifant_mk1": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"a0e4a2ab0f835efe","turret":"2153e69778c0cf47","gun":"6cb513123aa0e407"}},

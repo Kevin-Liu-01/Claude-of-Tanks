@@ -469,6 +469,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/approved-openings.selftest.mjs',
     // 2026-10-17 (227 gun-gaps): the nine closed gun junctions at rest/elevation/depression and a seeded tube pull
     'tools/gun-junction-census.selftest.mjs',
+    // object292-gun-center-280 (Kevin 2026-11-30): the Object 292's gun assembly coaxial with its bore, its dark lips and
+    // bands evenly seated, and a planted 4 mm lift
+    'tools/gun-collar-axis-census.selftest.mjs',
     // release 264 (Main 2026-10-28): the roofs-without-walls ledger, shrink-only fleet-wide, two rows re-measured
     'tools/roof-pocket-census.selftest.mjs',
     // 279 (turret-foot-seat; Main 2026-11-26): the seat's tilt and split foot fits, the 2 % rule, spans that follow the split
