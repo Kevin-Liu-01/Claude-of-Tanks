@@ -352,6 +352,13 @@ only:
   over the 3 of units left, and never over a signal's 128 + n. A shell holds one normal ticket across several steps
   with `node tools/with-capture-lock.mjs [--lock-class=render|timing] [--place=<key>] -- <command>`: every tool under it
   that takes the lock nests in that hold (its token), and a wait that runs out exits 77.
+  **Backfill (arch-22).** A timing ticket at the head waits for every holder to leave; a render behind it may pass it
+  only when its hold is bounded (`with-capture-lock --backfill`, and the regen chain's chunk holds) and its cap, plus the
+  stop's 4-minute grace, ends before the head's reservation (the holders' latest `startedAt + cap`); a release ticket at
+  the head is never passed. A command granted that way is stopped at its cap with its whole process group and run again
+  from the start at its own place, without backfill, so the head waits at most one render cap past the holders' release. Opt a judged run (an A/B pair, a verdict series) in only if a cut run is
+  requeued and never counted. Each grant and stop is a `backfill`/`backfill-stop` line in the hold log
+  (`tools/capture-backfill.selftest.mjs`).
   `tools/capture-hold-census.selftest.mjs` lists the few tools that still acquire the lock themselves (under whatever
   name they import its acquire), each with its reason, and refuses a new one.
 - **Helpers in the same module.** `startViteChild` runs Vite in a child process that exits with its parent: `preview`

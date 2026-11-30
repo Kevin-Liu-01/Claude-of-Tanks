@@ -140,7 +140,9 @@ export const SELFTEST_DECLARED_INPUTS = Object.freeze(Object.fromEntries([
   // 279: catalog-keys.selftest holds the string catalogs by name to the locale table (SUPPORTED_LOCALES)
   'src/ui/localePrefix.ts',
   // arch-21 (T-tools-6): the chain's preflight reads the oracle pins (and the Barak source's, through its owner)
-  'tools/oracle-pins.mjs', 'tools/barak-source-openings.mjs', 'tools/contig-grid.mjs'])])));
+  'tools/oracle-pins.mjs', 'tools/barak-source-openings.mjs', 'tools/contig-grid.mjs',
+  // arch-22 (T-tools-7): the capture lock asks its backfill policy
+  'tools/capture-backfill.mjs'])])));
 
 // Test-speed R9a (2026-10-16): a judge merges the records other receipts of the same run wrote
 // and plays whatever nobody else plays in the run. server/battlePacing.selftest.mjs judges the

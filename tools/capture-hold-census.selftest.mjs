@@ -289,6 +289,7 @@ const DIRECT_ACQUIRER_RECEIPTS = Object.freeze({
   // (gaps 274 S4) release 270's crew-voice-picker.browser.selftest holds through openCaptureHold now; its row is gone
   'tools/browser-guard-holds.selftest.mjs': 'pins what a guard trip releases, on private locks',
   'tools/browser-launch.selftest.mjs': 'pins the guard trip\'s release of a private hold',
+  'tools/capture-backfill.selftest.mjs': 'the lock\'s own receipt (backfill: a long hold, a waiting timing head and an unbounded render on private locks)',
   'tools/capture-command.selftest.mjs': 'pins runCapturedCommand on a private lock',
   'tools/capture-hold-phases.selftest.mjs': 'holds a private lock itself so a child\'s open hold queues behind it (a signal while queued)',
   'tools/capture-lock-class.selftest.mjs': 'the lock\'s own receipt (classes)',

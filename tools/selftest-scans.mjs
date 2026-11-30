@@ -369,6 +369,7 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/changed-only/world.selftest.mjs': outside('its declared fixture repository (SELFTEST_DECLARED_INPUTS)'),
   'tools/selftest-cache-dir.selftest.mjs': outside('the fixture repositories it creates under tmpdir'),
   'tools/shared-main-preflight.selftest.mjs': outside('the fixture repositories it creates under tmpdir'),
+  'tools/capture-backfill.selftest.mjs': outside('its private lock directories under tmpdir (a holder\'s render slot file)'),
   'tools/changed-only/chain.selftest.mjs': outside("the fixture repository's .qa-dev/changed-only summaries under tmpdir"),
   'tools/frame-budget-probe.mjs': outside('the capture queue and the slot-record directories its CLI writes under .qa-dev'),
   'tools/mp-p2p-peer.selftest.mjs': outside('dist/, a finished build, when this checkout has one'),

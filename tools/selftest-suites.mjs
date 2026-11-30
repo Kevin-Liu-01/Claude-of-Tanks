@@ -1094,6 +1094,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/capture-lock-reentry.selftest.mjs',
     // 2026-11-02 audit S4: a lock class taken by default (exclusive) is said and recorded; the media renderers name theirs
     'tools/capture-lock-class.selftest.mjs',
+    // arch-22 (T-tools-7): EASY backfill past a blocked timing head: the bound on seeded traces, unbounded and over-long
+    // renders never pass, a --backfill command stopped at its cap and re-run at its place, the bound read from the hold log
+    'tools/capture-backfill.selftest.mjs',
     'tools/capture-hold.selftest.mjs',
     // 2026-11-02 audit S4: one owner of a hold's cap, budget, grace and yield (withCaptureHold, runWarmHold)
     'tools/capture-hold-phases.selftest.mjs',
