@@ -1,5 +1,5 @@
 import type { RuntimeValue } from '../runtimeTypes.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 interface SoloBattleRuntime {
   setupBattle(...args: RuntimeValue[]): RuntimeValue;
   simStep(...args: RuntimeValue[]): RuntimeValue;
@@ -41,7 +41,7 @@ export function createSoloBattleRuntimeAccess(
   load: SoloBattleRuntimeLoader = () => import('./soloBattleRuntime.ts'),
 ): SoloBattleRuntimeAccess {
   let runtime: SoloBattleRuntime | null = null;
-  // (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
+  // (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
   // (at once after one failure, then past its backoff; a removed chunk shows the reload action), not at once by every call
   // (round 3 X10) A preload resolves once the chunk's world kernels have settled too, so a battle its caller sets up after
   // it rides them. (round 4 F3) The wait is each preload's own, outside the chunk's kept load, which stays the transfer
@@ -52,7 +52,7 @@ export function createSoloBattleRuntimeAccess(
   const chunk = createLazyChunk(load);
   const preload = () => {
     const waiting = chunk.load().then((loaded) => loaded.soloKernelsSettled().then(() => (runtime = loaded)));
-    // a handled promise, as the chunk's own load is (app/lazyChunk.ts): a caller may drop it, and a failed transfer is
+    // a handled promise, as the chunk's own load is (lazy/lazyChunk.ts): a caller may drop it, and a failed transfer is
     // then no unhandled rejection (round 4 F3 review r1)
     waiting.catch(() => {});
     return waiting;

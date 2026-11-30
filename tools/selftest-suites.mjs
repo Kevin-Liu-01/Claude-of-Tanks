@@ -1207,17 +1207,17 @@ export const SELFTEST_SUITES = Object.freeze({
     // the combat readers alone (manual: fleet suite).
     'tools/changed-only/balance-keys.selftest.mjs',
     'src/app/checkedIntegrationPort.selftest.mjs',
-    'src/app/lazyRuntimeOwner.selftest.mjs',
-    'src/app/lazyImportRetry.selftest.mjs',
+    'src/lazy/lazyRuntimeOwner.selftest.mjs',
+    'src/lazy/lazyImportRetry.selftest.mjs',
     // 2026-11-02 audit R6: one lazy-chunk failure policy (a failed stylesheet in any part, a removed chunk or an opener terminal;
     // a module asked again past a backoff capped at a minute, with no budget)
-    'src/app/lazyChunk.selftest.mjs',
-    // 2026-11-02 audit R6: the named lazy chunks and the session-long memos hold their load in app/lazyChunk.ts; no new
+    'src/lazy/lazyChunk.selftest.mjs',
+    // 2026-11-02 audit R6: the named lazy chunks and the session-long memos hold their load in lazy/lazyChunk.ts; no new
     // hand-made memo or failure-cleared latch; a default-policy load of several parts settles them with importAll; every
     // lazy stylesheet is held and has one owner per document; (round 4 F2 review) the lifecycle-edge asks (backoff:
     // false, entry: true, the Studio relight in the spellings it reads) held to their callers, (round 5 U8) with
     // relights planted on a per-move path that it must name
-    'src/app/lazyChunkSites.selftest.mjs',
+    'src/lazy/lazyChunkSites.selftest.mjs',
     // 2026-11-02 audit R6 (review round 2): the hero cards' one load keeps a failed heroCard.css for every surface
     'src/ui/heroCardChunk.selftest.mjs',
     // 2026-11-02 audit R6: a failed notice kit or battle notice region chunk is asked again by the next battle notice

@@ -54,7 +54,7 @@ function mountSearch(form: HTMLFormElement): void {
   // (2026-11-02 audit R6, round 2 U35) the indexes are asked for once, never while offline (Chrome 151 keeps a failed
   // import for the document): a search that did not arrive is not asked for again, so the field keeps the kit's error
   // state and its next press reloads the page once online (components/loadFailure.ts), the docs' search rule (docs.ts,
-  // topics.ts). The page does not boot app/lazyChunk.ts (it rides the game, cn and Gallery boot chunk), so it takes the
+  // topics.ts). The page does not boot lazy/lazyChunk.ts (it rides the game, cn and Gallery boot chunk), so it takes the
   // kit's opener rule directly. Before, `search ??=` kept the rejection with no sign on the field, and every keystroke
   // after it raised an unhandled rejection.
   const field = input.closest('label') ?? form;

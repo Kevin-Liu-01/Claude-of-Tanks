@@ -1,4 +1,4 @@
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 type PlayMenuModule = typeof import('../ui/playMenu.ts');
 
 interface BattleModuleLoaders {
@@ -13,7 +13,7 @@ const DEFAULT_LOADERS: BattleModuleLoaders = {
   playMenu: async () => await import('../ui/playMenu.ts'),
 };
 
-// (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: a failed transfer is asked again under the one policy (at
+// (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: a failed transfer is asked again under the one policy (at
 // once after one failure, then past its backoff; a removed chunk shows the reload action), not at once by every call
 function retryable<T>(load: () => Promise<T>): () => Promise<T> {
   const chunk = createLazyChunk(load);

@@ -124,8 +124,8 @@ an in-page retry of a chunk: its failure marks the trigger with
 its next press goes through `pressFailed` (the page reloads once online, never
 by itself), and a page's enhancement asks once through `importWhenOnline`
 (`node src/ui/components/loadFailure.selftest.mjs`). A new lazy chunk's load is
-one `app/lazyChunk.ts` `createLazyChunk` (2026-11-02 audit R6), held directly or
-through `app/lazyRuntimeOwner.ts` (the access facades' owner of a module and the
+one `lazy/lazyChunk.ts` `createLazyChunk` (2026-11-02 audit R6), held directly or
+through `lazy/lazyRuntimeOwner.ts` (the access facades' owner of a module and the
 runtime made from it); a page that does not boot the policy's chunk (the docs,
 the 404 page) takes the kit's opener rule through `importWhenOnline`. Not every
 lazy load is one: the older memos that differ are named, each with its reason,
@@ -150,8 +150,8 @@ consumables slot, the Studio's sun dial and sliders, the battle canvas's press
 that resumes the audio) as well as builders, warms, notices and decorative
 paint: at once after one failure and then past the INFRA-P11 backoff capped at a
 minute, with no budget that would spend it for the document, never by itself and
-never offline (`node src/app/lazyChunk.selftest.mjs`,
-`node src/app/lazyChunkSites.selftest.mjs`). A battle's covered entry asks past
+never offline (`node src/lazy/lazyChunk.selftest.mjs`,
+`node src/lazy/lazyChunkSites.selftest.mjs`). A battle's covered entry asks past
 that backoff with `load({ backoff: false })`, which `lazyChunkSites`' EDGE_ASKS
 holds to its callers. The stylesheet guarantee holds per
 owner: Vite's preload keeps one `seen` map for the whole document, so a sheet

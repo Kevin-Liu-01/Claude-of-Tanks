@@ -10,7 +10,7 @@
 // them again; but the Studio prepares once per sun-dial or slider move (studio.ts applyStudioLight -> main.ts
 // prepareStudioAtmosphere -> prepare(0, map, ['day'])), and their memos were cleared on a failure and asked again at once
 // by every call: a drag after one failure asked both chunks once per move, offline too (round 3 A4). Both are held in
-// app/lazyChunk.ts now: asked again at once after one failure, then past the backoff, never offline. (round 4 F2) A battle
+// lazy/lazyChunk.ts now: asked again at once after one failure, then past the backoff, never offline. (round 4 F2) A battle
 // entry passes `{ entry: true }` (main.ts's solo and network entries), as these battles do: it asks at once whatever the
 // backoff (battleAtmosphereEntryAsk.selftest.mjs). A chunk "fails" the way a browser's import does when the network
 // drops: its resolve throws.

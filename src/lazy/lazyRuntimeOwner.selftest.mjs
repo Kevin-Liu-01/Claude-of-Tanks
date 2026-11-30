@@ -34,7 +34,7 @@ assert.throws(
   /loader and factory/,
 );
 
-// (2026-11-02 audit R6, round 2 U35) the owner is one app/lazyChunk.ts chunk: the nine facades built on it (and the
+// (2026-11-02 audit R6, round 2 U35) the owner is one lazy/lazyChunk.ts chunk: the nine facades built on it (and the
 // hand-written facades moved onto it) follow the one lazy-chunk policy. It asked a failed chunk again at once on every
 // call, with no backoff: a caller that asks often (an intent preload per pointer move, a covered entry's retry) asked the
 // network each time. Now: at once after one failure, then past the policy's backoff, the kept failure in between.

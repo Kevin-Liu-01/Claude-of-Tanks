@@ -24,10 +24,12 @@ import { closeSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, re
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript-compiler-api';
 import { collectSelftestInputs } from '../selftest-inputs.mjs';
+import { resolveInputPath } from '../static-import-closure.mjs';
 import { cotCacheDir } from '../durable-paths.mjs';
 
 export const GRAPH_VERSION = 1;
-const ROOT_DIRS = new Set(['src', 'tools', 'docs', 'public', 'server', 'scripts', 'shots', 'tests', 'cloudflare', 'node_modules']);
+/** The first segments a root-relative named input may start with here (narrower than the receipt cache's list). */
+export const ROOT_DIRS = new Set(['src', 'tools', 'docs', 'public', 'server', 'scripts', 'shots', 'tests', 'cloudflare', 'node_modules']);
 const SOURCE_EXTENSIONS = new Set(['.ts', '.mts', '.mjs', '.js', '.cjs', '.json', '.tsx', '.jsx', '.html']);
 const MODULE_EXTENSIONS = new Set(['.ts', '.mts', '.mjs', '.js', '.cjs', '.tsx', '.jsx']);
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.vercel', '.qa-dev', '.qa-map-environment']);
@@ -198,22 +200,7 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
     if (key) dirPrints.set(key, digest);
     return digest;
   };
-  const specifierPath = (from, specifier) => {
-    if (specifier.startsWith('./') || specifier.startsWith('../')) return resolve(dirname(from), specifier);
-    if (specifier.startsWith('/')) return ROOT_DIRS.has(specifier.split('/')[1]) ? resolve(root, specifier.slice(1)) : null;
-    return ROOT_DIRS.has(specifier.split('/')[0]) || (!specifier.includes('/') && extname(specifier))
-      ? resolve(root, specifier) : null;
-  };
-  const resolveSpecifier = (from, value, required = false) => {
-    if (!value || value.startsWith('node:') || value.startsWith('http') || value.includes('\n')) return null;
-    const path = specifierPath(from, value.split(/[?#]/, 1)[0]);
-    if (!path || !inside(root, path) || path === root) return null;
-    if (isFile(path) || isDir(path)) return path;
-    if (!extname(path)) for (const candidate of [`${path}.ts`, `${path}.mjs`, `${path}.js`, join(path, 'index.ts'), join(path, 'index.mjs')]) {
-      if (isFile(candidate)) return candidate;
-    }
-    return required || extname(path) ? path : null;
-  };
+  const inputPath = (from, value, required = false) => resolveInputPath(root, from, value, { required, rootDirs: ROOT_DIRS });
   const info = (file) => {
     if (infos.has(file)) return infos.get(file);
     const helperName = importHelpers[relative(root, file)] ?? '';
@@ -250,12 +237,12 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
     const meta = info(file);
     const appSource = relative(root, file).startsWith(`src${sep}`);
     for (const specifier of meta.imports) {
-      const target = resolveSpecifier(file, specifier, true);
+      const target = inputPath(file, specifier, true);
       if (target && target !== file) exec.add(target);
     }
     for (const specifier of meta.specifiers) {
       if (meta.imports.includes(specifier)) continue;
-      const target = resolveSpecifier(file, specifier);
+      const target = inputPath(file, specifier);
       if (!target || target === file || scratch(target)) continue;
       if (!(isDir(target) && target.includes(`${sep}node_modules`))) mention.add(target);
     }
@@ -269,12 +256,12 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
     }
     for (const { prefix, suffix, execute } of meta.dynamic) {
       if (/[?#]/.test(prefix)) {
-        const target = resolveSpecifier(file, prefix, true);
+        const target = inputPath(file, prefix, true);
         if (target) (execute ? exec : mention).add(target);
         continue;
       }
       const slash = prefix.lastIndexOf('/');
-      const dir = slash >= 0 ? resolveSpecifier(file, prefix.slice(0, slash + 1)) : null;
+      const dir = slash >= 0 ? inputPath(file, prefix.slice(0, slash + 1)) : null;
       if (!execute && appSource && dir && ROOT_DIRS.has(relative(root, dir))) continue; // an app route (see header)
       if (!dir || !isDir(dir)) { if (execute) flags.unresolved = true; else flags.broad = true; continue; }
       if (!execute && scratch(dir)) continue;
@@ -286,7 +273,7 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
         && relative(dir, member).startsWith(start) && member.endsWith(tail)) exec.add(member);
     }
     for (const url of meta.urls ?? []) {
-      const target = resolveSpecifier(file, url, true);
+      const target = inputPath(file, url, true);
       if (target && target !== file) urls.add(target);
     }
     if (meta.helper) {
@@ -294,7 +281,7 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
       for (const literal of meta.helper.literals) {
         const target = resolve(root, literal);
         if (!inside(root, target) || target.includes(`${sep}node_modules${sep}`)) continue;
-        exec.add(isFile(target) ? target : (resolveSpecifier(join(root, 'x'), literal, true) ?? target));
+        exec.add(isFile(target) ? target : (inputPath(join(root, 'x'), literal, true) ?? target));
       }
       flags.helperComputed = meta.helper.computed;
     }

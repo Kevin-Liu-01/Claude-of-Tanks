@@ -9,7 +9,7 @@
 // its chunk (src/ui/components/loadFailure.selftest.mjs): its trigger keeps a quiet error state that needs no chunk,
 // data-load-state="error" (the kit's danger dot, components.css) with an aria-description, and the trigger's next press
 // reloads the page once online. The page never reloads by itself (the post-ready ruling).
-// (2026-11-02 audit R6) Every createLazyChunk site's load is one app/lazyChunk.ts policy; a new lazy chunk starts
+// (2026-11-02 audit R6) Every createLazyChunk site's load is one lazy/lazyChunk.ts policy; a new lazy chunk starts
 // there. Terminal for the document: an opener's chunk (`opener: true`: its trigger's next press reloads the page
 // instead of asking again), a failed stylesheet and a removed chunk. Every other site's callers ask a failed module
 // again under the policy (at once after one failure, then past the backoff, never offline; a battle's covered entry
@@ -19,7 +19,7 @@
 // every lazy load is one: the older memos that differ (stylesheets kept for the document, memos asked once per
 // lifecycle edge or open, the docs pages that do not boot the policy and the icon sprite every page's boot holds,
 // initializations and joins over chunks it holds, data fetches, a warm task, an unused HDRI experiment) are named with
-// their reasons in app/lazyChunkSites.selftest.mjs KNOWN. One of them, the field guide's technical drawing section
+// their reasons in lazy/lazyChunkSites.selftest.mjs KNOWN. One of them, the field guide's technical drawing section
 // (infoGuides.ts), asks its module again on its next open; the drawing keeps its own stylesheet.
 // This module and its two strings ride in the boot runtime chunk on every page (tools/viteI18nPageCatalogs.ts
 // BOOT_RUNTIME_MODULES, about 0.5 KB), so a failure can always say so: the notice is a chunk of its own, and a network

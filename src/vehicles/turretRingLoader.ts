@@ -6,7 +6,7 @@
  * it available at once. Presentation only: the simulation never reads it.
  */
 import type * as TurretRingWell from './turretRingWell.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 type TurretRingModule = Pick<typeof TurretRingWell, 'createTurretRingPresentation' | 'capTurretRingDents'>;
 

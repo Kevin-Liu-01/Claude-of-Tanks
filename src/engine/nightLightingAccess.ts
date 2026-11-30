@@ -1,5 +1,5 @@
 import type { Object3D, Scene, Vector3Like } from 'three';
-import { createLazyRuntimeOwner } from '../app/lazyRuntimeOwner.ts';
+import { createLazyRuntimeOwner } from '../lazy/lazyRuntimeOwner.ts';
 import type { NightLightingBudget, NightLightingRoot, NightLightingRuntime } from './nightLightingRuntime.ts';
 
 interface NightLightingEntity {

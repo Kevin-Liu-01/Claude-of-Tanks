@@ -17,7 +17,7 @@ import {
   type TouchControlsOptions,
   type TouchControlsRuntime,
 } from '../ui/touchControlsAccess.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 interface MobileBattleInputTank extends MobileAutoAimCandidate {
   aerial?: {active:boolean;kind:string};
@@ -125,7 +125,7 @@ export function createMobileBattleInputAccess<
     getFlightKind: () => {const flight=getPlayer()?.aerial;return flight?.active?flight.kind:undefined;},
   });
 
-  // (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: the auto-aim had no memo (two preloads in flight each
+  // (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: the auto-aim had no memo (two preloads in flight each
   // made a runtime) and every call asked a failed chunk again at once; now the one policy (at once after one failure, then
   // past its backoff; a removed chunk shows the reload action). The touch controls' access is on it too, and the join below
   // only shares the two loads' one wait.

@@ -2,7 +2,7 @@
 // and a Studio light apply never waits on (or fails for) its re-ask (2026-11-02 audit R6, round 4 F2 review).
 // Copyright © 2026 Kevin B. Liu.
 //
-// The map's air (mapAmbienceAccess.ts, chunk mapAmbience.ts) is a lazy runtime owner under app/lazyChunk.ts (round 2
+// The map's air (mapAmbienceAccess.ts, chunk mapAmbience.ts) is a lazy runtime owner under lazy/lazyChunk.ts (round 2
 // U35): a failure is asked again at once after one failure, then past a backoff that doubles to a minute, never offline.
 // Every Studio light apply prepares it (main.ts prepareStudioAtmosphere), so a drag through an outage raised that backoff
 // to the minute's cap, and a battle entered inside it got the kept failure: the solo entry's optional warm stopped there

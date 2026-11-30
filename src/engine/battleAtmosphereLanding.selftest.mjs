@@ -13,7 +13,7 @@
 // - a prepare that is no relight still counts an installed part whose chunk is loading (case 3): its runtime apply
 //   may be kept (the runtime keeps a light it applied for the same battlefield, seed and time), so its light may
 //   lack the part.
-// In the product the install window is one microtask (app/lazyChunk.ts moves the state when the loader's promise
+// In the product the install window is one microtask (lazy/lazyChunk.ts moves the state when the loader's promise
 // settles, the turn after the install); a relight meets it because a landing in that turn starts it
 // (studioLightLanding case 1). Here the window is held open: lightModelCore.ts importGroundedLightModel, the install
 // the Node receipts call, installs the light model while the chunk's own re-ask hangs.

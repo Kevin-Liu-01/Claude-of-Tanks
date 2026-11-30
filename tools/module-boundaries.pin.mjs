@@ -22,21 +22,13 @@ export const PINNED_EDGES = Object.freeze({
     'src/audio/audioEngine.ts -> src/game/shotCadence.ts', // T-shared-1
     'src/audio/audioEngine.ts -> src/game/weaponHitKind.ts', // T-shared-1
     'src/audio/audioEngine.ts -> src/ui/i18n.ts', // T-ui-leaf-1
-    'src/audio/lazyAudio.ts -> src/app/lazyChunk.ts', // T-lazy-1
     'src/audio/lazyAudio.ts -> src/game/killcamScreen.ts', // T-shared-1
     'src/audio/listenerPoseRuntime.ts -> src/game/playerVisibility.ts', // T-shared-1
-    'src/engine/battleAtmosphereAccess.ts -> src/app/lazyChunk.ts', // T-lazy-1
-    'src/engine/battleAtmosphereAccess.ts -> src/app/lazyRuntimeOwner.ts', // T-lazy-1
     'src/engine/blackWorldGuardInstall.ts -> src/game/battleScope.ts', // T-shared-2
     'src/engine/cameraRig.ts -> src/game/strikeViewState.ts', // T-shared-2
     'src/engine/cameraRig.ts -> src/ui/accessibilityPreferences.ts', // T-ui-leaf-1
-    'src/engine/cloudPresets.ts -> src/app/lazyChunk.ts', // T-lazy-1
     'src/engine/deviceDiag.ts -> src/ui/i18n.ts', // T-ui-leaf-1
-    'src/engine/earthLandAccess.ts -> src/app/lazyChunk.ts', // T-lazy-1
-    'src/engine/lighting.ts -> src/app/lazyChunk.ts', // T-lazy-1
     'src/engine/lighting.ts -> src/dev/debugIntent.ts', // T-ui-leaf-1
-    'src/engine/nightLightingAccess.ts -> src/app/lazyRuntimeOwner.ts', // T-lazy-1
-    'src/engine/post.ts -> src/app/lazyChunk.ts', // T-lazy-1
     'src/engine/renderer.ts -> src/ui/components/modalLayer.ts', // T-ui-leaf-1
     'src/engine/renderer.ts -> src/ui/i18n.ts', // T-ui-leaf-1
     'src/engine/volumetricClouds.ts -> src/ui/accessibilityPreferences.ts', // T-ui-leaf-1
@@ -47,24 +39,14 @@ export const PINNED_EDGES = Object.freeze({
     'src/fx/effects.ts -> src/game/shotCadence.ts', // T-shared-1
     'src/fx/effects.ts -> src/game/weaponHitKind.ts', // T-shared-1
     'src/fx/effects.ts -> src/ui/accessibilityPreferences.ts', // T-ui-leaf-1
-    'src/fx/fxRuntimeAccess.ts -> src/app/lazyChunk.ts', // T-lazy-1
-    'src/vehicles/combatAnatomyCalibrationLoader.ts -> src/app/lazyChunk.ts', // T-lazy-1
-    'src/vehicles/fleetFactory.ts -> src/app/lazyChunk.ts', // T-lazy-1
-    'src/vehicles/interiorFills.ts -> src/app/lazyChunk.ts', // T-lazy-1
     'src/vehicles/materials.ts -> src/ui/glacisText.ts', // T-ui-leaf-1
     'src/vehicles/tankAssets.ts -> src/techTree/tiers.ts', // T-ui-leaf-1
     'src/vehicles/tankAssets.ts -> src/ui/flagCodes.ts', // T-ui-leaf-1
     'src/vehicles/tier.ts -> src/techTree/tiers.ts', // T-ui-leaf-1
-    'src/vehicles/turretRingLoader.ts -> src/app/lazyChunk.ts', // T-lazy-1
-    'src/vehicles/vehicleMarkingSeatLoader.ts -> src/app/lazyChunk.ts', // T-lazy-1
     'src/vehicles/vehicleMarkings.ts -> src/ui/flagCodes.ts', // T-ui-leaf-1
     'src/vehicles/vehicleMarkings.ts -> src/ui/glacisText.ts', // T-ui-leaf-1
-    'src/vehicles/wreckTurretDriverLoader.ts -> src/app/lazyChunk.ts', // T-lazy-1
-    'src/world/frontlineAtmosphereAccess.ts -> src/app/lazyRuntimeOwner.ts', // T-lazy-1
-    'src/world/mapAmbienceAccess.ts -> src/app/lazyRuntimeOwner.ts', // T-lazy-1
     'src/world/worldActivationRuntime.ts -> src/ui/minimapAssetRuntime.ts', // T-ui-leaf-1
     'src/world/worldActivationRuntime.ts -> src/ui/minimapAssetUrl.ts', // T-ui-leaf-1
-    'src/world/worldBuildCoordinator.ts -> src/app/lazyChunk.ts', // T-lazy-1
   ],
   'online-driver-imports-no-page-shell': [
     'src/mp/host/hostRuleset.ts -> src/game/campaignOperations.ts', // T-mp-1
@@ -72,7 +54,6 @@ export const PINNED_EDGES = Object.freeze({
     'src/mp/presentation/battlePresentation.ts -> src/game/preBattleCountdown.ts', // T-mp-1
     'src/mp/session/activationRuntime.ts -> src/game/appLifecycle.ts', // T-mp-1
     'src/mp/session/activationRuntime.ts -> src/game/couchSeats.ts', // T-mp-1
-    'src/mp/session/compositionAccess.ts -> src/app/lazyChunk.ts', // T-lazy-1
     'src/mp/session/roundState.ts -> src/game/preBattleCountdown.ts', // T-mp-1
   ],
   'services-import-no-page': [

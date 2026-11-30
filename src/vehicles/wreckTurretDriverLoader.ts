@@ -10,7 +10,7 @@
  * turret to the body once it lands; a failed load is a declared state, reported once per attempt, never swallowed.
  */
 import type { WreckTurretDriver, WreckTurretDriverOptions } from './wreckTurretDriver.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 type DriverModule = typeof import('./wreckTurretDriver.ts');
 
@@ -33,7 +33,7 @@ export function createWreckTurretDriverLoader(
   importer: () => Promise<DriverModule>,
   report: (message: string, error: unknown) => void = (message, error) => console.warn(message, error),
 ): WreckTurretDriverLoader {
-  // (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: a failed load was asked again at once by every preload;
+  // (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: a failed load was asked again at once by every preload;
   // now under the one policy (at once after one failure, then past its backoff; a removed chunk shows the reload action),
   // reported once per attempt that asked
   const chunk = createLazyChunk(() => importer().catch((failure: unknown) => {

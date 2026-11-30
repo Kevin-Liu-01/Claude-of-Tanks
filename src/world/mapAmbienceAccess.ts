@@ -1,5 +1,5 @@
-import { createLazyRuntimeOwner } from '../app/lazyRuntimeOwner.ts';
-import type { LazyChunkLoadOptions } from '../app/lazyChunk.ts';
+import { createLazyRuntimeOwner } from '../lazy/lazyRuntimeOwner.ts';
+import type { LazyChunkLoadOptions } from '../lazy/lazyChunk.ts';
 import type { MapAmbience, MapAmbienceOptions } from './mapAmbience.ts';
 
 type AmbienceModule = Pick<typeof import('./mapAmbience.ts'), 'createMapAmbience'>;

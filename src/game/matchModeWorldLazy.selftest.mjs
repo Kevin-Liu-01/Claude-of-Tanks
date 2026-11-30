@@ -73,7 +73,7 @@ const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve()
 
 {
   // (2026-11-02 audit R6, round 2 U35) a mode's state arrives every frame (mainFrameRuntime.ts): a module that keeps
-  // failing was asked again, and warned, by every frame's state; now under the one lazy-chunk policy (app/lazyChunk.ts) the
+  // failing was asked again, and warned, by every frame's state; now under the one lazy-chunk policy (lazy/lazyChunk.ts) the
   // next state asks at once after one failure, then past the backoff, the kept failure in between
   const now = performance.now;
   let clock = 0;

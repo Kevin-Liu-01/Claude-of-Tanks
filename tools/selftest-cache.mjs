@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectSelftestInputs, SELFTEST_ROOT_DIRS } from './selftest-inputs.mjs';
+import { resolveInputPath } from './static-import-closure.mjs';
 import { scanPatternBase, scanPatternFromRoot, scanPatternRegExp, SELFTEST_SCANS } from './selftest-scans.mjs';
 
 export const SELFTEST_CACHE_VERSION = 2;
@@ -128,26 +129,8 @@ export function createSelftestCache({ root = REPO_ROOT, cacheDir, env = process.
     }
     const digest = hash.digest('hex'); dirFingerprints.set(dir, digest); return digest;
   };
-  const specifierPath = (from, specifier) => {
-    if (specifier.startsWith('./') || specifier.startsWith('../')) return resolve(dirname(from), specifier);
-    if (specifier.startsWith('/')) {
-      return ROOT_DIRS.has(specifier.split('/')[1]) ? resolve(root, specifier.slice(1)) : null;
-    }
-    return ROOT_DIRS.has(specifier.split('/')[0]) || (!specifier.includes('/') && extname(specifier))
-      ? resolve(root, specifier) : null;
-  };
-  const resolveSpecifier = (from, value, required = false) => {
-    if (!value || value.startsWith('node:') || value.startsWith('http') || value.includes('\n')) return null;
-    // Node/Vite query suffixes make a fresh module instance, not another file.
-    const path = specifierPath(from, value.split(/[?#]/, 1)[0]);
-    if (!path || !inside(root, path) || path === root) return null;
-    if (isFile(path) || isDir(path)) return path;
-    if (!extname(path)) for (const candidate of [`${path}.ts`, `${path}.mjs`, `${path}.js`, join(path, 'index.ts'), join(path, 'index.mjs')]) {
-      if (isFile(candidate)) return candidate;
-    }
-    // Remember a missing named file too: adding it must invalidate a PASS.
-    return required || extname(path) ? path : null;
-  };
+  // (T-graph-2) the one named-input resolver; a missing named file is remembered, so adding it invalidates a PASS
+  const inputPath = (from, value, required = false) => resolveInputPath(root, from, value, { required, rootDirs: ROOT_DIRS });
   const inspect = file => {
     if (metadata.has(file)) return metadata.get(file);
     const digest = hashFile(file), id = `${relative(root, file)}:${digest}`;
@@ -169,12 +152,12 @@ export function createSelftestCache({ root = REPO_ROOT, cacheDir, env = process.
   };
   const addDynamicInput = (file, { prefix, suffix, execute }, found, modules) => {
     if (/[?#]/.test(prefix)) {
-      const target = resolveSpecifier(file, prefix, true);
+      const target = inputPath(file, prefix, true);
       if (target) { found.add(target); if (execute) modules.add(target); }
       return;
     }
     const slash = prefix.lastIndexOf('/');
-    const dir = slash >= 0 ? resolveSpecifier(file, prefix.slice(0, slash + 1)) : null;
+    const dir = slash >= 0 ? inputPath(file, prefix.slice(0, slash + 1)) : null;
     if (!dir || !isDir(dir)) {
       if (execute) unresolvedImports.add(file);
       addBroadDirectories(found);
@@ -206,11 +189,11 @@ export function createSelftestCache({ root = REPO_ROOT, cacheDir, env = process.
     if (!SOURCE_EXTENSIONS.has(extname(file)) || LEAF_FILE.test(file) || !isFile(file)) return found;
     const info = inspect(file);
     for (const specifier of info.imports) {
-      const target = resolveSpecifier(file, specifier, true);
+      const target = inputPath(file, specifier, true);
       if (target && target !== file) { found.add(target); modules.add(target); }
     }
     for (const specifier of info.specifiers) {
-      const target = resolveSpecifier(file, specifier);
+      const target = inputPath(file, specifier);
       if (target && target !== file && !(isDir(target) && target.includes(`${sep}node_modules`))) found.add(target);
     }
     if (info.broad) addBroadDirectories(found);

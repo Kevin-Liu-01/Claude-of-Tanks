@@ -2,7 +2,7 @@ import type { ProgramPreparationResult } from '../engine/programWarm.ts';
 import type { Object3D } from 'three';
 import type { MissionCarrierSpec } from '../sim/missionAttachment.ts';
 import type { createGarageModePreview } from '../game/garageModePreview.ts';
-import { createLazyRuntimeOwner } from './lazyRuntimeOwner.ts';
+import { createLazyRuntimeOwner } from '../lazy/lazyRuntimeOwner.ts';
 
 type Preview = ReturnType<typeof createGarageModePreview>;
 interface Options {

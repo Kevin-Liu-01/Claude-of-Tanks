@@ -6,11 +6,11 @@
 // every sky that draws the Earth afterwards (the battle, the Studio, the horizon sample and the reflection bake, all of
 // them on a built world) builds the raster where it did before: synchronously, on the same first call, the same bytes.
 import type { DataTexture } from 'three';
-import { createLazyChunk, type LazyChunkLoadOptions } from '../app/lazyChunk.ts';
+import { createLazyChunk, type LazyChunkLoadOptions } from '../lazy/lazyChunk.ts';
 
 type EarthLandModule = typeof import('./earthLandMask.ts');
 
-// (round 3 A4) the mask's chunk under the one lazy-chunk policy (app/lazyChunk.ts). Its memo was cleared on a failure and
+// (round 3 A4) the mask's chunk under the one lazy-chunk policy (lazy/lazyChunk.ts). Its memo was cleared on a failure and
 // asked again at once by the next caller, and on the Moon the Studio applies the sky once per sun-dial or slider move
 // (studioLightRuntime.ts apply -> sky.ts earthLandTexture): after one failed transfer every move asked again, offline too.
 // Now a failure is asked again at once after one failure, then past the backoff, never offline; a removed chunk shows

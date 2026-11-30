@@ -90,8 +90,8 @@ export function mountIconSprite(): Promise<void> {
   }
   // The sprite is two Vite chunks; outside Vite (Node receipts with a stub DOM) the boot slice is all there is.
   if (!import.meta.env) return Promise.resolve();
-  // (one memo for both chunks, the main sprite's: it is the known site app/lazyChunkSites.selftest.mjs lists, since a
-  // sprite every page's boot holds must not pull app/lazyChunk.ts onto the docs, pad and landing pages; mobile-hud-274d.
+  // (one memo for both chunks, the main sprite's: it is the known site lazy/lazyChunkSites.selftest.mjs lists, since a
+  // sprite every page's boot holds must not pull lazy/lazyChunk.ts onto the docs, pad and landing pages; mobile-hud-274d.
   // The lazy glyphs follow the main ones, so a capture that awaits this has every glyph; either failing clears it and the
   // next icon asks both again, the main one from the cache)
   fullSprite ??= import('./spriteMain.svg?raw').then(({ default: text }) => {

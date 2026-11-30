@@ -26,7 +26,7 @@ registerHooks({
   },
 });
 const { heroCardChunk } = await import('./heroCardChunk.ts');
-const { createLazyChunk, importAll } = await import('../app/lazyChunk.ts');
+const { createLazyChunk, importAll } = await import('../lazy/lazyChunk.ts');
 
 // the battle report's card asks first, and the sheet does not arrive
 const first = await heroCardChunk.load().then(() => null, (error) => error);

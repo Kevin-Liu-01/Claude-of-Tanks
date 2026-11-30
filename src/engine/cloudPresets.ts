@@ -18,7 +18,7 @@ import type { AtmosphereSkyPresetInput } from './atmosphere.ts';
 import { CLOUDSCAPE_REGIMES, type CloudscapeConfig, type CloudscapeRegime } from './cloudscapes.ts';
 import { CLOUD_CONTRAIL_MAX } from './cloudWeatherLayers.ts';
 import { lightTune } from './lightModelCore.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 export type CloudLayerRegime = 'scattered' | 'broken' | 'overcast' | 'storm' | CloudscapeRegime;
 
@@ -347,7 +347,7 @@ export interface CloudscapeEnv {
 }
 type CloudscapeResolver = (legacy: CloudLayerPreset, sky: CloudLayerSkyInput, scape: CloudscapeConfig) => CloudLayerPreset;
 let cloudscape: CloudscapeResolver | null = null;
-// (round 3 A4) the cloudscape's chunk under the one lazy-chunk policy (app/lazyChunk.ts). Its memo was cleared on a
+// (round 3 A4) the cloudscape's chunk under the one lazy-chunk policy (lazy/lazyChunk.ts). Its memo was cleared on a
 // failure and asked again at once by the next call, and the battle atmosphere's prepare asks it on every call, which the
 // Studio makes once per sun-dial or slider move: after one failed transfer every move asked again, offline too.
 // (round 4 F2) Exported for the battle atmosphere's prepare (battleAtmosphereAccess.ts), whose entry asks it at once

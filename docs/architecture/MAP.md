@@ -48,7 +48,7 @@ leaves (the pin in `tools/module-boundaries.pin.mjs` tags each with its task; 56
 
 | Upward edges | Count | Cause | Task |
 | --- | --- | --- | --- |
-| vehicles, world, engine, fx, audio (18) and mp (1) → `src/app/lazyChunk.ts`, `lazyRuntimeOwner.ts` | 19 | the lazy-chunk policy (imports only `lazyImportRetry.ts`) lives in the composition layer | T-lazy-1 |
+| vehicles, world, engine, fx, audio (18) and mp (1) → `src/app/lazyChunk.ts`, `lazyRuntimeOwner.ts` | 19 → 0 | the lazy-chunk policy (imports only `lazyImportRetry.ts`) lived in the composition layer; now the leaf `src/lazy/` | T-lazy-1 (done, arch-15) |
 | fx, audio, engine → `src/game` (`eraActivation`, `shotCadence`, `weaponHitKind`, `killcamScreen`, `playerVisibility`, `gunshipVisual`, `missionAttachmentVisual`, `strikeViewState`, `battleScope`) | 13 | presentation definitions filed under the local driver | T-shared-1, T-shared-2 |
 | engine, fx, audio, vehicles, world → `src/ui`, `src/techTree`, `src/dev` (`i18n`, `accessibilityPreferences`, `flagCodes`, `glacisText`, `minimapAsset*`, `modalLayer`, `tiers`, `debugIntent`) | 17 | preferences, locale and data filed under the page shell | T-ui-leaf-1 |
 | engine, world → `src/entry/telemetry.ts`; engine → `server/telemetryRecord.ts` | 4 → 0 | the beacon is a leaf (it was filed as composition); the render guard took its record encoding from the services' validator | T-telemetry-1 (done, arch-2) |
@@ -74,7 +74,7 @@ because of hoisted function declarations or lazy closures (T-cycles).
 
 | Meaning | Copies | Canonical | Task |
 | --- | --- | --- | --- |
-| Import-specifier resolution and edge reading in tools and receipts | 7 resolvers, 5 edge walkers | `tools/static-import-closure.mjs` | arch-1 (done: 3 resolvers and 4 walkers retired), T-graph-2 |
+| Import-specifier resolution and edge reading in tools and receipts | 7 resolvers, 5 edge walkers | `tools/static-import-closure.mjs` | arch-1 (done: 3 resolvers and 4 walkers retired), T-graph-2 (done, arch-16: the 2 twins and the lazy-chunk census's resolver and edge regex retired) |
 | The two simulation loops (`state.ts simStep`, `authoritativeMatch.ts step`) | 2 | one core step with host callbacks | T-loop-1 (§1.6 named follow-up) |
 | Rule constants copied into both loops (`FIRE_TICK_S`, ram cooldown, impact thresholds, smoke cap 84 and life 18) | 2-4 each | `sim/impact.ts`, `sim/smokeScreen.ts`, `matchRuleset.ts` | T-rules-1 |
 | `mulberry32` | 134 step copies, 127 drawing §1.4's sequence; 7 seeded variants pinned with reasons | §1.4 keeps verbatim copies; `tools/prng-census.mjs` runs every copy | T-rng-1 declined; T-rng-1b done (arch-3) |
@@ -97,7 +97,7 @@ Rendering: three.js 0.185 WebGL (one renderer). Simulation: TypeScript, with Rus
 default and the TypeScript path kept behind `?simKernels=ts` (two implementations by design, pinned byte-equal by
 receipts). Build: Vite 8 on Rolldown; esbuild only in a benchmark tool. Types: TypeScript 7 native compiler for
 checking; tools parse with two AST stacks, Rolldown's `parseAst` (oxc, 18 tools) and the TypeScript compiler API (10
-tools; the changed-only fingerprint and the selftest cache) (T-graph-2). Lint: Oxlint correctness rules. Tests: the
+tools; the changed-only fingerprint and the selftest cache; kept by T-graph-2, which shares their resolver only). Lint: Oxlint correctness rules. Tests: the
 repository's own receipt runner (`tools/run-selftests.mjs`, tiers in `selftest-tiers.mjs`), puppeteer for browser
 receipts, vitest only inside the Cloudflare Workers. Network: WebRTC peer-to-peer with a Durable Object rooms Worker;
 Vercel functions for telemetry, Jev and GitHub counts. i18n: the `gt` CLI writing local catalogs. Telemetry: Workers

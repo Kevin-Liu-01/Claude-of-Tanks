@@ -13,7 +13,7 @@
 // the game's pause. Its place is the guidance plan's (guidancePlan.ts captions): on the window's centre line below the
 // sight, never on the sight, the centre notices (the detection and the event lane) or a control; where nothing clears it
 // waits unseen. The script loads with the first caption, its own chunk.
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { esc } from './components/escape.ts';
 import { getLocale, t } from './i18n.ts';
 

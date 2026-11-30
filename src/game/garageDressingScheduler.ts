@@ -1,5 +1,5 @@
 import type { RuntimeValue } from '../runtimeTypes.ts';
-import { importRetryDelayMs, LAZY_IMPORT_RETRY, type ImportRetryPolicy } from '../app/lazyImportRetry.ts';
+import { importRetryDelayMs, LAZY_IMPORT_RETRY, type ImportRetryPolicy } from '../lazy/lazyImportRetry.ts';
 import type { GarageDressingAccess } from './garageDressingAccess.ts';
 
 interface GarageDressingSchedulerOptions {
@@ -17,7 +17,7 @@ interface GarageDressingSchedulerOptions {
   warn?: (message: string, error: RuntimeValue) => void;
   onVisualChange?: () => void;
   quietMs?: number;
-  /** 'missing' when a failure is a removed hashed chunk (app/lazyImportRetry.ts classifyChunkFailure). */
+  /** 'missing' when a failure is a removed hashed chunk (lazy/lazyImportRetry.ts classifyChunkFailure). */
   classifyFailure?: (error: RuntimeValue) => Promise<'missing' | 'transient'>;
   /** A removed chunk: this document's deployment is gone; surface the reload path, never retry. */
   onChunkMissing?: (error: RuntimeValue) => void;

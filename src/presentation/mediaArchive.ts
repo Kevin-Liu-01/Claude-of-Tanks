@@ -70,7 +70,7 @@ interface MediaArchiveOptions {
 /**
  * The gallery's stills as archive shots, worded in the page's language. galleryShots.ts loads only for a wall that shows
  * them, once per mount (a mount is once per wall; a failed one throws, and the wall's Retry mounts again): a lazy-chunk
- * holder here would put app/lazyChunk.ts into the public pages' preload maps for this module, their boot bytes.
+ * holder here would put lazy/lazyChunk.ts into the public pages' preload maps for this module, their boot bytes.
  */
 async function galleryArchiveShots(): Promise<PresentationShot[]> {
   const { GALLERY_SHOTS, galleryShotText } = await import('../ui/galleryShots.ts');

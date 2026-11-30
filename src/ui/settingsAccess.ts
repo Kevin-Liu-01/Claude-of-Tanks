@@ -5,7 +5,7 @@ import { isAnyModalOpen } from './modal.ts';
 import { uiIconSVG } from './uiIcons.ts';
 import { t } from './i18n.ts';
 import { loadFailed, markLoadFailed, pressFailed } from './components/loadFailure.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { battleInputOwnerFor, createBattleInputOwner } from './battleInputOwner.ts';
 import type {
   SettingsOptions as SettingsPanelOptions,
@@ -68,7 +68,7 @@ const loadDefaultSettings = async (): Promise<SettingsModule> =>
  * Keep the exact settings trigger in the first garage frame while deferring
  * the large panel, bindings editor, graphics controls, and pause listeners
  * until direct settings or battle intent. The panel's load (its chunk, then the panel built from it) is one
- * app/lazyChunk.ts chunk under the default policy, which the idle preload, every battle entry's preload and the gear
+ * lazy/lazyChunk.ts chunk under the default policy, which the idle preload, every battle entry's preload and the gear
  * share. A failure is asked again by the next caller at once, then only past the backoff (2, 4, 8 ... s), never offline,
  * and a removed chunk shows the reload action. (Round 2 U35: a memo here cleared every failure, asked again at once by
  * each caller.) It is not an opener's chunk: the battle entry awaits it (soloBattleLoadingRuntime.ts preloadSettings), so

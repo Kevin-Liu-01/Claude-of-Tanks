@@ -15,7 +15,7 @@ import { runtimeImportSpecifiers } from '../../tools/static-import-closure.mjs';
 import { t } from './i18n.ts';
 import { createGameReadyWaiter } from './gameReady.ts';
 import { createBootReadiness } from '../app/bootReadiness.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (file) => readFileSync(join(ROOT, file), 'utf8');

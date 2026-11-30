@@ -127,6 +127,8 @@ export const SELFTEST_DECLARED_INPUTS = Object.freeze(Object.fromEntries([
   // round 2 U38: the chain's GPU holds go through the one hold wrapper (chain-lifecycle runInCaptureHold) and its Vite child
   'tools/capture-hold.mjs', 'tools/vite-child.mjs',
   'tools/selftest-inputs.mjs', 'tools/id-list.mjs', 'tools/browser-id-chunks.mjs', 'tools/browser-id-caps.mjs',
+  // arch-16 (T-graph-2): the graph resolves named inputs with the one resolver, resolveInputPath
+  'tools/static-import-closure.mjs',
   'tools/browser-launch.mjs', 'tools/icons-page-public.mjs', 'tools/served-public.mjs', 'tools/gate-page-public.mjs',
   'tools/page-catalog-keys.mjs', 'tools/game-readiness.mjs',
   // 274: game-readiness writes the finished tutorial record its skip script seeds (TUTORIAL_FINISHED_RECORD)

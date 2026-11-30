@@ -11,8 +11,8 @@
  *
  * Only `import type` reaches the chunk from here. Node-runnable: the loader is injectable.
  */
-import { createLazyRuntimeOwner } from '../app/lazyRuntimeOwner.ts';
-import type { LazyChunkLoadOptions } from '../app/lazyChunk.ts';
+import { createLazyRuntimeOwner } from '../lazy/lazyRuntimeOwner.ts';
+import type { LazyChunkLoadOptions } from '../lazy/lazyChunk.ts';
 import type * as ReplayChunk from './replay/replayChunk.ts';
 import type { FinishedRecording, RecorderGame, ReplayRecorder, ReplaySetupOptions } from './replay/replayRecorder.ts';
 
@@ -25,7 +25,7 @@ export interface ReplayRecording {
 }
 
 export interface ReplayRecordingAccess {
-  /** The chunk and the recorder (app/lazyChunk.ts policy; `{ backoff: false }` for a lifecycle edge's ask). */
+  /** The chunk and the recorder (lazy/lazyChunk.ts policy; `{ backoff: false }` for a lifecycle edge's ask). */
   preload(options?: LazyChunkLoadOptions): Promise<ReplayRecording>;
   /** The loaded chunk and recorder, or null before it has loaded. */
   readonly current: ReplayRecording | null;

@@ -97,7 +97,7 @@ assert.match(goneBoot.replacedUrl ?? '', /[?&]_bootretry=/,
 assert.match(goneBoot.replacedUrl ?? '', /[?&]_dplreset=1(?:&|$)/,
   'runtime chunk recovery must ask middleware to expire a stale deployment pin');
 
-// (2026-11-02 audit R6, round 2 U35) every removed chunk after the reveal raises the one reload action: app/lazyChunk.ts
+// (2026-11-02 audit R6, round 2 U35) every removed chunk after the reveal raises the one reload action: lazy/lazyChunk.ts
 // calls showRetry once per chunk it finds removed (fleet groups, fills, seats, the warm, notices) beside the gone
 // preloads this watchdog sees, and each call appended another fixed #cot-runtime-retry over the last (duplicate ids, a
 // tab stop each)
