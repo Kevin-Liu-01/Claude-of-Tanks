@@ -478,6 +478,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/hull-contact-census.selftest.mjs',
     // hitbox-fit-274 (the owner, 2026-11-18: floating hit boxes): crop, fit or drop, and the pinned ids' layers on their builds
     'tools/hitbox-fit-census.selftest.mjs',
+    // leo2a7-cheeks-fenders-280 (Main's ruling (a)): a camouflage suit is never a layer's part; with the suit = without it on
+    // the ids the regen moved, the reverted and planted controls move them back
+    'tools/plate-fit-dressing.selftest.mjs',
     // hull-plates-fit-277 (Main, fire-center-277: the T95's, M46's and M47's track plates ran past their bows): the plates the
     // trace skips (a track pair with a prism, main plates under cells) stand on the drawn build, fleet-wide, spec data only
     'tools/plate-overhang-census.selftest.mjs',
@@ -2820,6 +2823,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/leopard2A6UA.selftest.mjs',
     // 280 (leo2-wedge-fit-280): every Leopard 2 wedge starts on its turret's drawn cheeks, no turret front beside it
     'src/vehicles/profiles/leopardWedgeFit.selftest.mjs',
+    // 280 (leo2a7-cheeks-fenders-280): the 2A7s' front track runs covered by their fenders, the German flap's V wire
+    'src/vehicles/profiles/leopard2A7FrontFender.selftest.mjs',
     'src/vehicles/profiles/type99Armor.selftest.mjs',
     // 262 (the Merkava family builder): the six marks' structure, guns and packages, and their guns over their hulls; the
     // old pile's fit receipts (merkavaGunCradle, merkavaRunningGear, merkava1bFit, merkava2Fit, merkava3Fit,

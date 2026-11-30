@@ -480,6 +480,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/leopardRevolutionTurretCenter.selftest.mjs',
     'src/vehicles/profiles/leopardSmokeFrame.selftest.mjs',
     'src/vehicles/profiles/leopardStructuralRepairs.selftest.mjs',
+    'src/vehicles/profiles/leopard2A7FrontFender.selftest.mjs',
     'src/vehicles/profiles/leopardWedgeFit.selftest.mjs',
     'src/vehicles/profiles/leopardX.selftest.mjs',
     'src/vehicles/profiles/leopardXEraBinding.selftest.mjs',
@@ -678,6 +679,7 @@ export const MANUAL_SUITES = Object.freeze({
     'tools/barak-rear-bay-fill-policy.selftest.mjs',
     'tools/chieftain10-collision.selftest.mjs',
     'tools/hitbox-fit-census.selftest.mjs', // hitbox-fit-274: no plate or housing floats off its drawn build (the pinned ids)
+    'tools/plate-fit-dressing.selftest.mjs', // 280: a camouflage suit is never a layer's part (the plate fit's dressing mask)
     'tools/hull-contact-census.selftest.mjs',
     'tools/m1a1-fill-clearance.selftest.mjs',
     'tools/map-probe-runtime.selftest.mjs',

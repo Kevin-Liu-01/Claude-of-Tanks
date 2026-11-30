@@ -47,6 +47,7 @@
 import * as THREE from 'three';
 import { mulberry32, makeFbm } from './particles.ts';
 import { SURFACE_MARKING_STYLE } from '../vehicles/vehicleMarkings.ts';
+import { isSuitDressing } from '../vehicles/suitDressing.ts';
 
 /** Per-vehicle decal budget (oldest evicted beyond this). */
 export const IMPACT_DECAL_CAP = 24;
@@ -776,14 +777,14 @@ function clampToSkin(
 /**
  * Exclude hidden helpers, transparent overlays, the decal batch itself, and a camouflage suit (the netting lane,
  * 2026-10-11: the shell struck the armour under the net; its scar belongs on that armour, never floating on a garnish
- * card or a net fold; the suit's meshes are nonArmor open-lattice decor named <id>_ghillie_<owner>_net / _leaves).
+ * card or a net fold; vehicles/suitDressing.ts isSuitDressing).
  */
 export function isImpactDecalSkin(
   node: THREE.Object3D,
   object: THREE.Object3D,
 ): object is THREE.Mesh {
   if (!object.visible || object.name === 'fx_impactDecals') return false;
-  if (/_ghillie_/.test(object.name) && object.userData?.continuityRole === 'open-lattice') return false;
+  if (isSuitDressing(object)) return false;
   if (!(object instanceof THREE.Mesh) || object instanceof THREE.InstancedMesh) return false;
   for (let parent = object.parent; parent && parent !== node; parent = parent.parent) {
     if (!parent.visible) return false;

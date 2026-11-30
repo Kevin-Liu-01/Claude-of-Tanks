@@ -464,9 +464,13 @@ export const BUNDLE_BUDGETS = Object.freeze({
   // 2026-11-29 (integrator 280, ruled intrinsic by Main 2026-11-29): game and cn total and entry +398 each.
   //   battle-retention-280 609104127e: pointerIntent.ts + bindActIntent in the entry Garage (+398 B br; chunkdiff
   //   i280-runs/chunkdiff.mjs vs w279/dist c19b37bc30). It must run as soon as the Garage shows, so it stays in the entry.
-  game: { brotliBytes: 1314158, requests: 166, entryBrotliBytes: 259819 },
-  cn: { brotliBytes: 1363879, requests: 167, entryBrotliBytes: 259819 },
-  gallery: { brotliBytes: 820133, requests: 87 },
+  // 2026-11-30 (integrator 280, ruled by Main 2026-11-30): game, cn and gallery totals re-set to the measured build of
+  //   the leo2a7-cheeks-fenders-280 merge, no headroom: +288 B game/cn, +366 B gallery brotli vs the arch-17 merge
+  //   5e4a5195b9. The Kevin-requested 2A7 cheek and front-fender code (leopardX.js +761 raw) plus the suit-dressing rows
+  //   (fleetLayouts +247, type96bX +198); entry -86 B; requests unchanged. Entry pins, home, docs and notFound hold.
+  game: { brotliBytes: 1314427, requests: 166, entryBrotliBytes: 259819 },
+  cn: { brotliBytes: 1364148, requests: 167, entryBrotliBytes: 259819 },
+  gallery: { brotliBytes: 820580, requests: 87 },
   home: { brotliBytes: 30534, requests: 9 },
   docs: { brotliBytes: 40690, requests: 14 },
   notFound: { brotliBytes: 19929, requests: 7 },

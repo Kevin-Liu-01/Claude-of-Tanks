@@ -707,10 +707,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.221,0.422,1.755],
+          [-1.221,0.421,1.755],
           [-0.583,0.448,1.717],
           [-0.592,0.52,1.303],
-          [-1.199,0.495,1.34]
+          [-1.199,0.494,1.339]
         ]
       },
       {
@@ -722,10 +722,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-0.574,0.381,1.671],
-          [-0.003,0.597,1.766],
-          [-0.006,0.804,1.443],
-          [-0.6,0.579,1.344]
+          [-0.574,0.383,1.672],
+          [-0.003,0.597,1.765],
+          [-0.006,0.804,1.442],
+          [-0.6,0.581,1.345]
         ]
       },
       {
@@ -737,12 +737,11 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-0.625,0.773,1.476],
+          [-0.624,0.764,1.47],
           [-0.647,0.942,1.18],
-          [-0.844,0.884,1.141],
-          [-1.205,0.7611,1.0971],
-          [-1.206,0.7079,1.1849],
-          [-1.19,0.5851,1.4]
+          [-0.872,0.8789,1.137],
+          [-1.205,0.7701,1.097],
+          [-1.209,0.576,1.395]
         ]
       },
       {
@@ -754,11 +753,11 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-0.0081,0.8212,1.4541],
-          [-0.008,0.884,1.338],
-          [-0.0347,0.8706,1.3298],
-          [-0.3103,0.7284,1.2522],
-          [-0.3099,0.6628,1.3739]
+          [-0.0079,0.8218,1.4549],
+          [-0.0082,0.8843,1.3382],
+          [-0.0608,0.8577,1.3208],
+          [-0.3091,0.7261,1.2501],
+          [-0.31,0.66,1.372]
         ]
       },
       {
@@ -1227,8 +1226,8 @@
             "max": [-0.4795,1.0445,-0.0135]
           },
           {
-            "min": [-0.975,0.498,1.013],
-            "max": [-0.595,0.668,1.025]
+            "min": [-0.975,0.498,1.033],
+            "max": [-0.595,0.668,1.045]
           },
           {
             "min": [-0.889,0.711,1.296],
@@ -1304,8 +1303,8 @@
       }
     ]
   },
-  "geometryHash": "3a4f8f84",
-  "metadataHash": "f3fc7fcc",
+  "geometryHash": "1e46616f",
+  "metadataHash": "3bd3fa74",
   "presentationAnchor": {
     "xM": 0.0001,
     "zM": 0.0793
@@ -1365,15 +1364,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27250,
-      "sha256": "4924a09b8c279046bc405fe789c09d9800b0c51af0d332f5e571a1ce0358188c",
+      "bytes": 27298,
+      "sha256": "0446aad27a90f716450046b78af5f45eea44c0e140cc16fb93391a1011b088ef",
       "thumbnail": {
         "file": "thumbs/leo2a5dk_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10782,
-        "sha256": "a177e3906bb7a9b8507d7ebae9208f966b1690a3aa1632d7b07ee57881279035",
+        "bytes": 10786,
+        "sha256": "7c2d6368f9817520e728f7bcc0e3a398ad4f0eb537b11185db9f29ec4bfb81a9",
         "frame": [23,104,228,250]
       }
     },
@@ -1382,16 +1381,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12602,
-      "sha256": "b6d11687c9a6419f4b875508ff6cbc7ce2795b022e6ea714b236372dadd052fb"
+      "bytes": 12610,
+      "sha256": "1eccb711a1050bf12e2c5dccd848ffedabeb103d0b1648574040add0a3fd1260"
     },
     "side": {
       "file": "leo2a5dk_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13206,
-      "sha256": "49acbdd86a8d36684ac9064ae48071318480d834ae647631692eda850b0a5c88"
+      "bytes": 13248,
+      "sha256": "1b79565cf4e8277bf9fdfb3bc5288a2f7d544deae688a8916f4e2c2eb19e0396"
     },
     "topSilhouette": {
       "file": "leo2a5dk_top_silhouette.png",
@@ -1406,32 +1405,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5097,
-      "sha256": "ccd5e01deee486c72eb925c015c1515f024d6ba7af42ab1a6790640a1ab0cc9e"
+      "bytes": 5104,
+      "sha256": "8b638c979d4072e039216eec3511a94f17b17f6a5048331c67913fafa9459ae1"
     },
     "armorSide": {
       "file": "leo2a5dk_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29240,
-      "sha256": "90fbf8737e104e2e9ef602cb213530fe8dc2c3f2c6c9881330d31658e21e6e6e"
+      "bytes": 29164,
+      "sha256": "3f94de5507bc85fae70a96f80ad5066212ca94ab69f4d8c7b8dba98dcbc3b7eb"
     },
     "modulesSide": {
       "file": "leo2a5dk_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27416,
-      "sha256": "fb37ea2a22c292c5154a47e9110d7ba67e7bd33c2691f3bd0b1a7cc4fe6290c3"
+      "bytes": 27364,
+      "sha256": "159c9e92b53ae512cc54e158b036653438933d0bd621fc7cce153fa059272311"
     },
     "crewSide": {
       "file": "leo2a5dk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24622,
-      "sha256": "6ba3b737bc4921171f8c3c74dc786ff96e36cfab4719fc8839ffbdf026bb7ce3"
+      "bytes": 24632,
+      "sha256": "349e0d7231151caa5c273f80286e3bd4d012ad88c56d7eb6b74224a4022ce1c1"
     },
     "markings": {
       "file": "leo2a5dk_markings.png",
@@ -1445,7 +1444,7 @@
       "file": "leo2a5dk_technical.json",
       "mime": "application/json",
       "bytes": 5252,
-      "sha256": "75bd22aef0a1590951e98ed0c03dc6a0bc6be6344288468aaad9be2ced637dc5"
+      "sha256": "c1bf3ee293ca40d55cc33eace0755041510b9a8e20e80f52c9b3da1fb1ff25d6"
     }
   }
 }

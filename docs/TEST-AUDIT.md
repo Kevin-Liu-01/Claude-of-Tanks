@@ -17,12 +17,12 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 |---|---:|---:|
 | KEEP | 1975 | 428.9 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 688 | 1202.4 |
+| MANUAL | 690 | 1202.7 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2664 | 1631.7 | 277.0 |
+| Before: every receipt (npm test without the tiers) | 2666 | 1632.0 | 277.1 |
 | After: the default tier | 1975 | 428.9 | 70.1 |
 
 Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
@@ -37,7 +37,7 @@ Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the 
 | `sims` | 15 | 5.7 | drone, missile, escort and counter-drone scenario runs |
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
 | `fleet` | 66 | 290.1 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
-| `tanks` | 419 | 316.6 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
+| `tanks` | 421 | 316.9 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
 | `world` | 141 | 408.8 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
 | `ui` | 10 | 16.0 | heavy interface paint and layout sweeps |
 | `browser` | 5 | 26.9 | strenuous real-battle browser receipts (a GPU and the capture lock each) |
@@ -146,7 +146,7 @@ Sim determinism and driver boundaries, the authority rules, armour/ballistics/da
 
 None. Folding receipts saves only process starts (about a second each) and would need a per-assertion coverage review; the CPU is in the receipts that build tanks and maps, which moved to manual suites instead.
 
-## MANUAL (688)
+## MANUAL (690)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -781,6 +781,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/type10XRoofPanels.selftest.mjs` | 10 | MANUAL (tanks) | per-tank pin (type10), 10 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/sourceXEraMultiplicity.selftest.mjs` | 10 | MANUAL (tanks) | per-tank pin (t90sm), 10 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/world/landmarks/landmarkLanes.selftest.mjs` | 10 | MANUAL (world) | world: world-wide map builds, 10 s: (landmark-lanes-278) no set piece on a Turbo Ball lane, read off each map's real placement; the reverted contr | test:heavy -- world; test:recommend flags it when its inputs change |
+| `tools/plate-fit-dressing.selftest.mjs` | 9.8 | MANUAL (tanks) | per-tank pin (leo2_revolution), 9.8 s: leo2a7-cheeks-fenders-280 (Main's ruling (a)): a camouflage suit is never a layer's part; with the suit = with | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/camoPatternSeed.selftest.mjs` | 9.0 | MANUAL (tanks) | per-tank pin (m1a1_abrams_hc, t90am, leo2a4_otco), 9.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/catalogCamoPainter.selftest.mjs` | 9.0 | MANUAL (tanks) | per-tank pin (m1a1_abrams_hc, m60a3, abramsx, m48a5_patton, ...), 9.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/leopardA5NL.selftest.mjs` | 9.0 | MANUAL (tanks) | per-tank pin (leo2a4m), 9.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
@@ -814,6 +815,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/amx30XAftReturn.selftest.mjs` | 7.0 | MANUAL (tanks) | per-tank pin (amx30b), 7.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/marder2.selftest.mjs` | 7.0 | MANUAL (tanks) | per-tank pin (marder2, spz_wotan, puma_s1, kurganets25, ...), 7.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/vickersGlacisSeating.selftest.mjs` | 7.0 | MANUAL (tanks) | per-tank pin (vickers_mk1), 7.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
+| `src/vehicles/profiles/leopard2A7FrontFender.selftest.mjs` | 6.9 | MANUAL (tanks) | per-family pin, 6.9 s: 280 (leo2a7-cheeks-fenders-280): the 2A7s' front track runs covered by their fenders, the German flap's V wire | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/longwei.selftest.mjs` | 6.4 | MANUAL (tanks) | per-tank pin (ztz99_longwei), 6.4 s: release 262: the Longwei concept's native profile fixture (its first-party concept route's test) | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/sim/teammateRam.selftest.mjs` | 6.3 | MANUAL (sims) | sims: drone, missile, escort and counter-drone scenario runs, 6.3 s: 2026-11-06 round 5 S2 (audit M6 ram rule after the 268 merge): a teammate ram deals nothing on the solo step o | test:heavy -- sims; test:recommend flags it when its inputs change |
 | `src/vehicles/profiles/t64Foundation.selftest.mjs` | 6.0 | MANUAL (tanks) | per-tank pin (t64bm1m, t64bv, t64b1v_2022, pt64_tur), 6.0 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
@@ -1003,9 +1005,9 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/mp/session/matchSessionRole.selftest.mjs` | 23 | KEEP | multiplayer wire, session or host, 23 s: 2026-11-02 audit M2: the session's p2p role is one declared state; a finished host hands nothing on | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/airSupport.selftest.mjs` | 23 | KEEP | simulation rule, 23 s: Air Support (air-support-270): the ledger and the five call-ins through the network authority as a room hosts | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/interactionRegistry.selftest.mjs` | 23 | KEEP | interface contract, 23 s: 2026-10-26 (INTERACTION-REDESIGN part D, owner: "i really mean update all legacy interaction surfaces and syst | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/changed-only/path-blind-keys.selftest.mjs` | 23 | KEEP | a move, a rename or a comment keys nothing; code, a re-pointed import or an annotation keys what loads it (must-keep: changed-only guard) | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/changed-only/rowsReadStop.selftest.mjs` | 23 | KEEP | test, gate or release tooling, 23 s: round 8 Y10 s6-06: a regen chain's stop reaches its rows read (the read runs in the chain's groups, awaited), | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/mp-p2p-headless-crash.selftest.mjs` | 23 | KEEP | a crashed host tab (must-keep: authority) | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/changed-only/path-blind-keys.selftest.mjs` | 23 | KEEP | a move, a rename or a comment keys nothing; code, a re-pointed import or an annotation keys what loads it (must-keep: changed-only guard) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.reviveResume.selftest.mjs` | 22 | KEEP | game flow, 22 s: 2026-11-02 audit M7 (round 2 U18): the authority's revive hands the bot's brain back (no progress spike on the | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/session/matchSessionRematchHost.selftest.mjs` | 22 | KEEP | multiplayer wire, session or host, 22 s: 2026-11-02 audit M2: a host's in-place rematch never declines its own next round | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/wire/matchBuild.selftest.mjs` | 22 | KEEP | same-wire build check (must-keep: wire) | default tier (npm test, the release gate; lane mode by its closure) |
