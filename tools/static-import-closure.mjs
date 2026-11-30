@@ -93,9 +93,11 @@ export function resolveImportSpecifier(fromFile, specifier) {
  * `rootDirs`. An existing file or directory is itself; an extensionless value tries .ts, .mjs, .js, index.ts and
  * index.mjs. A missing file is still returned when `required` or the value has an extension: adding it must invalidate
  * whatever was keyed on its absence. `node:`, URLs, multi-line values and paths outside `root` are null; a query or
- * hash is dropped.
+ * hash is dropped. `exists` ({ isFile, isDir }) answers in place of the disk: the changed-only graph's overlay, which a
+ * replay receipt uses to add, move and delete files without writing the tree (arch-18).
  */
-export function resolveInputPath(root, from, value, { required = false, rootDirs }) {
+export function resolveInputPath(root, from, value, { required = false, rootDirs, exists = { isFile, isDir } }) {
+  const { isFile, isDir } = exists;
   if (!value || value.startsWith('node:') || value.startsWith('http') || value.includes('\n')) return null;
   const specifier = value.split(/[?#]/, 1)[0];
   let path = null;

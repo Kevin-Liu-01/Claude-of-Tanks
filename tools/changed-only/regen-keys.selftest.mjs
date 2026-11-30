@@ -6,7 +6,7 @@
 //         33 maps; a 30-minute regen wrote identical bytes. Now it marks nothing.
 //   274.0 (armour-live-pen-274: the armour-paint GLSL and its doc comment in src/vehicles/materials.ts, in the fleet core)
 //         marked every step on every id and every map (3.5-4 h). Now only the GPU steps, whose page compiles the shader.
-//   Controls (a file a step does read moves, so it is due): a materials.ts constant outside the shader text marks every
+//   Controls (a file a step does read moves, so it is due; a code edit, since a comment alone keys nothing since arch-18): a materials.ts constant outside the shader text marks every
 //   step; shader text named outside a compile hook is refused and keyed whole; localePrefix.ts (the icons page's i18n
 //   reads it) marks centering and icons; the wreck plan tool marks its maps. Under KEYS_273 (273's keys) both replays
 //   mark what they marked then.
@@ -101,10 +101,10 @@ const leak = dueAfter({ [MATERIALS]: `${materials}\nexport const ARMOR_PAINT_TEX
 assert.deepEqual(leak.state.partition.shaderText.masked, [], 'shader text named outside a compile hook: the file is keyed whole');
 assert.match(leak.state.partition.shaderText.problems.join('\n'), /ARMOR_PAINT_DIFFUSE_GLSL is named outside a compile hook/);
 assert.deepEqual(counts(leak, [...TANK_STEPS, ...WORLD]), { ...every(TANK_STEPS, ALL), ...every(WORLD, MAPS) }, 'and marks every step');
-const prefix = dueAfter({ 'src/ui/localePrefix.ts': `${text('src/ui/localePrefix.ts')}\n// moved\n` });
+const prefix = dueAfter({ 'src/ui/localePrefix.ts': `${text('src/ui/localePrefix.ts')}\nexport const MOVED_REPLAY = 1;\n` });
 assert.deepEqual(counts(prefix, [...TANK_STEPS, ...WORLD]), { ...every(TANK_STEPS, 0), ...every(WORLD, 0), centering: ALL, icons: ALL },
   'localePrefix.ts (the icons page\'s i18n reads it) marks centering and icons');
-const plan = dueAfter({ 'tools/wreck-bake-plan.mjs': `${text('tools/wreck-bake-plan.mjs')}\n// moved\n` });
+const plan = dueAfter({ 'tools/wreck-bake-plan.mjs': `${text('tools/wreck-bake-plan.mjs')}\nexport const MOVED_REPLAY = 1;\n` });
 assert.deepEqual(counts(plan, [...TANK_STEPS, 'wreckPlan']), { ...every(TANK_STEPS, 0), wreckPlan: MAPS }, 'the wreck plan tool marks its maps');
 assert.deepEqual(base.now.partition.shaderText, { masked: [MATERIALS], problems: [] }, 'the declared shader text holds on this tree');
 

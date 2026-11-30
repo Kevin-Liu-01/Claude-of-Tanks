@@ -26,12 +26,15 @@ import ts from 'typescript-compiler-api';
 import { collectSelftestInputs } from '../selftest-inputs.mjs';
 import { resolveInputPath } from '../static-import-closure.mjs';
 import { cotCacheDir } from '../durable-paths.mjs';
+import { codeTokens, selfLocated } from './code-tokens.mjs';
 
 export const GRAPH_VERSION = 1;
 /** The first segments a root-relative named input may start with here (narrower than the receipt cache's list). */
 export const ROOT_DIRS = new Set(['src', 'tools', 'docs', 'public', 'server', 'scripts', 'shots', 'tests', 'cloudflare', 'node_modules']);
 const SOURCE_EXTENSIONS = new Set(['.ts', '.mts', '.mjs', '.js', '.cjs', '.json', '.tsx', '.jsx', '.html']);
 const MODULE_EXTENSIONS = new Set(['.ts', '.mts', '.mjs', '.js', '.cjs', '.tsx', '.jsx']);
+/** (arch-18) Files read as code for path-blind rows (code-tokens.mjs): the modules and the pages that hold inline scripts. */
+const CODE_EXTENSIONS = new Set([...MODULE_EXTENSIONS, '.html']);
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.vercel', '.qa-dev', '.qa-map-environment']);
 const LEAF_FILE = /(?:^|\/)(?:package-lock\.json|\.package-lock\.json|[^/]+\.lock)$|\/node_modules\//;
 const DYNAMIC_CALLS = new Set(['execFileSync', 'execSync', 'spawnSync',
@@ -49,9 +52,9 @@ export const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 export const h16 = (text) => sha256(text).slice(0, 16);
 // Cached parses are valid only for this parser and this module's own readers (dynamicSites, helperImports, workers).
 const parserHash = sha256(readFileSync(new URL('../selftest-inputs.mjs', import.meta.url))
-  + readFileSync(new URL(import.meta.url)) + `graph:${GRAPH_VERSION}`);
-const isDir = (path) => { try { return statSync(path).isDirectory(); } catch { return false; } };
-const isFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+  + readFileSync(new URL(import.meta.url)) + readFileSync(new URL('./code-tokens.mjs', import.meta.url)) + `graph:${GRAPH_VERSION}`);
+const isDirOnDisk = (path) => { try { return statSync(path).isDirectory(); } catch { return false; } };
+const isFileOnDisk = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
 const inside = (root, path) => path === root || path.startsWith(root + sep);
 const hasWord = (text) => /[A-Za-z0-9]/.test(text);
 const machineLocal = (path) => path === 'public/models' || path.startsWith('public/models/');
@@ -127,7 +130,9 @@ export function helperImports(text, filename, helper) {
 
 /**
  * `overlay` (274, the replay receipts only: tools/changed-only/regen-keys.selftest.mjs): { repository path: text } read in
- * place of those files' bytes, so a receipt keys an edit without writing the tree.
+ * place of those files' bytes, so a receipt keys an edit without writing the tree. (arch-18) A path the tree lacks adds a
+ * file, and `null` deletes one, so a receipt replays a move or a rename (path-blind-keys.selftest.mjs); directory listings
+ * still read the disk.
  */
 export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHelpers = {}, overlay = {} } = {}) {
   root = resolve(root);
@@ -139,10 +144,20 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
   if (store?.parserHash !== parserHash) store = { parserHash, byHash: {} };
   let dirty = false;
   const buffer = Buffer.allocUnsafe(256 * 1024);
+  // existence through the overlay (arch-18): an overlaid text is a file, an overlaid null is no file
+  // memoised: one graph reads one tree (hashFile caches the same way)
+  const kinds = new Map();
+  const kindOnDisk = (path) => {
+    if (!kinds.has(path)) { let kind = 'none'; try { const stat = statSync(path); kind = stat.isFile() ? 'file' : stat.isDirectory() ? 'dir' : 'other'; } catch {} kinds.set(path, kind); }
+    return kinds.get(path);
+  };
+  const isFile = (path) => (overlaid.has(path) ? overlaid.get(path) !== null : kindOnDisk(path) === 'file');
+  const isDir = (path) => !overlaid.has(path) && kindOnDisk(path) === 'dir';
+  const exists = { isFile, isDir };
 
   const hashFile = (file) => {
     if (hashes.has(file)) return hashes.get(file);
-    if (overlaid.has(file)) { const digest = sha256(overlaid.get(file)); hashes.set(file, digest); return digest; }
+    if (overlaid.has(file)) { const text = overlaid.get(file), digest = text === null ? 'missing' : sha256(text); hashes.set(file, digest); return digest; }
     let fd, digest = 'missing';
     try {
       fd = openSync(file, 'r');
@@ -170,7 +185,11 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
     return sha256;
   };
   /** A file's text, through the overlay. */
-  const readText = (file) => (overlaid.has(file) ? overlaid.get(file) : readFileSync(file, 'utf8'));
+  const readText = (file) => {
+    if (!overlaid.has(file)) return readFileSync(file, 'utf8');
+    if (overlaid.get(file) === null) throw Object.assign(new Error(`ENOENT (overlay): ${file}`), { code: 'ENOENT' });
+    return overlaid.get(file);
+  };
   const walk = (dir, out, seen = new Set()) => {
     let canonical, entries;
     try { canonical = realpathSync(dir); entries = readdirSync(dir, { withFileTypes: true }); }
@@ -181,7 +200,7 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
       if (SKIP_DIRS.has(entry.name)) continue;
       const full = join(dir, entry.name);
       out.push(full);
-      if (entry.isDirectory() || (entry.isSymbolicLink() && isDir(full))) walk(full, out, seen);
+      if (entry.isDirectory() || (entry.isSymbolicLink() && isDirOnDisk(full))) walk(full, out, seen);
     }
   };
   /** Directory fingerprint (names, link targets, file bytes), leaving out `exclude` paths (a step's own outputs). */
@@ -200,7 +219,13 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
     if (key) dirPrints.set(key, digest);
     return digest;
   };
-  const inputPath = (from, value, required = false) => resolveInputPath(root, from, value, { required, rootDirs: ROOT_DIRS });
+  // memoised by directory: a value names the same input from every file in one directory (resolveInputPath)
+  const resolved = new Map();
+  const inputPath = (from, value, required = false) => {
+    const key = `${dirname(from)}\0${value}\0${required}`;
+    if (!resolved.has(key)) resolved.set(key, resolveInputPath(root, from, value, { required, rootDirs: ROOT_DIRS, exists }));
+    return resolved.get(key);
+  };
   const info = (file) => {
     if (infos.has(file)) return infos.get(file);
     const helperName = importHelpers[relative(root, file)] ?? '';
@@ -213,6 +238,8 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
         // Module URLs handed to a Worker (or fetched): `new URL('./x.ts', import.meta.url)`. Browser steps run them.
         urls: [...text.matchAll(/new\s+URL\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*,\s*import\.meta\.url\s*\)/g)].map((match) => match[1]),
         fileAccess: /\bfrom\s*['"](?:node:)?(?:fs|fs\/promises|child_process)['"]|\brequire\(\s*['"](?:node:)?fs|\bfetch\s*\(|XMLHttpRequest|\bprocess\.binding\b/.test(text) };
+      // (arch-18) the module's path-blind code (code-tokens.mjs) and whether it reads its own location
+      if (CODE_EXTENSIONS.has(extname(file))) Object.assign(value, { code: codeTokens(text, file), selfLocated: selfLocated(text) });
       if (helperName) value.helper = helperImports(text, file, helperName);
       store.byHash[id] = value; dirty = true;
     }
@@ -312,16 +339,79 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
     return { files: seen, stopped, expanded };
   };
   /** Sorted `kind:path:hash` rows for a set of nodes (directories by fingerprint; public/models by path, see header).
-   *  `masked` (274): node -> the hash of its text with its shader text masked (shader-text.mjs), keyed in its place. */
-  const rowsOf = (nodes, { exclude = null, masked = null } = {}) => [...nodes]
-    .filter((node) => !exclude?.has(node))
-    .map((node) => {
+   *  `masked` (274): node -> its text with its shader text masked (shader-text.mjs), keyed in place of its bytes.
+   *  `pathBlind` (arch-18, T-graph-3): a member file no member names other than through an import slot is keyed by what it
+   *  computes, not where it lies: a module by its code (code-tokens.mjs), each slot filled with its target's identity (a
+   *  member's code, or the path of a file outside the set or keyed by path), and any other file by its bytes. A file a
+   *  member reads by name, a directory member, a helper's argument, a module that reads its own location and a module the
+   *  parser refuses keep their path-and-bytes rows. So a move or a rename keys nothing, and a swap of two files' contents,
+   *  an import re-pointed or an edit to code still moves the key. */
+  const maskedCodes = new Map();
+  const codeOf = (node, masked) => {
+    if (masked?.has(node)) {
+      const text = masked.get(node);
+      if (!maskedCodes.has(text)) {
+        // kept in the store by the masked text's hash: the shader-bearing file is the core's largest module
+        const id = `masked-code:${relative(root, node)}:${sha256(text)}`;
+        if (!(id in store.byHash)) { store.byHash[id] = codeTokens(text, node); dirty = true; }
+        maskedCodes.set(text, store.byHash[id]);
+      }
+      return maskedCodes.get(text);
+    }
+    return CODE_EXTENSIONS.has(extname(node)) && isFile(node) && !LEAF_FILE.test(node) ? info(node).code ?? null : null;
+  };
+  const pathRow = (node, path, exclude, masked) => {
+    if (machineLocal(path)) return `local:${path}`;
+    if (masked?.has(node)) return `masked:${path}:${sha256(masked.get(node))}`;
+    return isDir(node) ? `dir:${path}:${fingerprintDir(node, exclude)}` : `file:${path}:${hashFile(node)}`;
+  };
+  /** The files any of `members` names by path (not through an import slot), and the members that read their own location:
+   *  these keep path rows. `computeState` takes it once over every member of every key of a tree (the `collect` pass),
+   *  so a tool that reads a core file by name keeps that file's path in the core key. */
+  const pathNamed = (members) => {
+    const named = new Set();
+    for (const node of members) {
+      if (!isFile(node)) continue;
+      const { exec, mention, urls } = edges(node);
+      const code = codeOf(node, null);
+      const slots = new Set(code ? code.specs.map((spec) => inputPath(node, spec, true)).filter(Boolean) : []);
+      for (const target of [...exec, ...mention, ...urls]) if (!slots.has(target)) named.add(target);
+      if (code && info(node).selfLocated) named.add(node);
+    }
+    return named;
+  };
+  /** `collect` (a Set): record the members and key nothing (computeState's first pass). `named`: pathNamed over every key's
+   *  members; without it the call's own members stand in (a receipt or a lone call). */
+  const rowsOf = (nodes, { exclude = null, masked = null, pathBlind = false, named = null, collect = null } = {}) => {
+    const members = new Set([...nodes].filter((node) => !exclude?.has(node)));
+    if (collect) { for (const node of members) collect.add(node); return [...members].map((node) => relative(root, node)).sort(); }
+    if (!pathBlind) return [...members].map((node) => pathRow(node, relative(root, node), exclude, masked)).sort();
+    const own = pathNamed(members);
+    const blind = (node) => !own.has(node) && !named?.has(node) && !machineLocal(relative(root, node)) && isFile(node);
+    const identity = (from, spec) => {
+      const target = inputPath(from, spec, true);
+      if (!target) return `p:${spec}`;
+      if (!members.has(target) || !blind(target)) return `f:${relative(root, target)}`;
+      const code = codeOf(target, masked);
+      return code ? `c:${code.l1}` : `b:${hashFile(target)}`;
+    };
+    return [...members].map((node) => {
       const path = relative(root, node);
-      if (machineLocal(path)) return `local:${path}`;
-      if (masked?.has(node)) return `masked:${path}:${masked.get(node)}`;
-      return isDir(node) ? `dir:${path}:${fingerprintDir(node, exclude)}` : `file:${path}:${hashFile(node)}`;
-    })
-    .sort();
+      if (!blind(node)) return pathRow(node, path, exclude, masked);
+      const code = codeOf(node, masked);
+      if (code) return `${masked?.has(node) ? 'mcode' : 'code'}:${sha256([code.l1, ...code.specs.map((spec) => identity(node, spec))].join('\n'))}`;
+      if (CODE_EXTENSIONS.has(extname(node))) return pathRow(node, path, exclude, masked); // the parser refused it
+      return `blob:${hashFile(node)}`;
+    }).sort();
+  };
+  /** (arch-18) A value derived from a file's bytes, kept in the store under `id` (which must name those bytes' hash). */
+  const memo = (id, compute) => {
+    if (!(id in store.byHash)) { store.byHash[id] = compute(); dirty = true; }
+    return store.byHash[id];
+  };
+  /** (arch-18) A module's path-blind code and whether it reads its own location, or null for a file that is no module. */
+  const codeInfo = (file) => (CODE_EXTENSIONS.has(extname(file)) && isFile(file) && !LEAF_FILE.test(file)
+    ? { code: info(file).code ?? null, selfLocated: !!info(file).selfLocated } : null);
   const persist = () => {
     if (!dirty || overlaid.size) return; // an overlay's parses are a receipt's, never the shared cache's
     let previous;
@@ -336,6 +426,6 @@ export function createGraph({ root, cacheDir = defaultGraphCacheDir(), importHel
     renameSync(temporary, storePath);
     dirty = false;
   };
-  return { root, hashFile, hashLargeFile, readText, fingerprintDir, edges, closure, rowsOf, persist, isDir, isFile,
+  return { root, hashFile, hashLargeFile, readText, fingerprintDir, edges, closure, rowsOf, pathNamed, codeInfo, memo, persist, isDir, isFile,
     rel: (path) => relative(root, path), abs: (path) => resolve(root, path) };
 }

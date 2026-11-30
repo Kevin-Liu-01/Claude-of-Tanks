@@ -13,19 +13,23 @@
 // its comments (the region markers, token for token the same code): the old keys are taken on <rev>'s copy of it, so the
 // table is current under them. A declared file whose code moved refuses: re-key before that edit, or let the chain run.
 //
-//   node tools/changed-only/rekey.mjs [--root=<tree>] [--from=274|273] [--base=<rev>] [--dry-run]
+// (arch-18) --from=279 (the default now): from 279's keys, every file by its path and bytes, to the path-blind ones
+// (graph.mjs rowsOf `pathBlind`: a module by its code, slots filled with what they import). These key a part of what 279's
+// keyed, so every current (step, id) and (step, map) carries over and nothing is left due on the merge.
+//
+//   node tools/changed-only/rekey.mjs [--root=<tree>] [--from=279|274|273] [--base=<rev>] [--dry-run]
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createGraph } from './graph.mjs';
 import { sameTokens } from './shader-text.mjs';
 import { SHADER_TEXT, STEPS } from './steps.mjs';
-import { computeState, KEYS_273, KEYS_274, readManifest, readRows, rekeyManifest, toolchainOf, writeManifest } from './fingerprint.mjs';
+import { computeState, KEYS_273, KEYS_274, KEYS_279, readManifest, readRows, rekeyManifest, toolchainOf, writeManifest } from './fingerprint.mjs';
 
 const args = process.argv.slice(2);
 const root = resolve(args.find((arg) => arg.startsWith('--root='))?.slice(7) ?? process.cwd());
-const FROM = { 273: KEYS_273, 274: KEYS_274 };
-const from = args.find((arg) => arg.startsWith('--from='))?.slice(7) ?? '274';
+const FROM = { 273: KEYS_273, 274: KEYS_274, 279: KEYS_279 };
+const from = args.find((arg) => arg.startsWith('--from='))?.slice(7) ?? '279';
 if (!FROM[from]) { console.error(`[rekey] --from=${from}: one of ${Object.keys(FROM).join(', ')}`); process.exit(2); }
 const manifest = readManifest(root);
 if (!manifest) { console.error('[rekey] no release/fingerprints.tsv here'); process.exit(2); }

@@ -98,6 +98,8 @@ export const SELFTEST_FIXTURE_KEYED_FILES = Object.freeze([
   'tools/changed-only/fleet-partition.selftest.mjs',
   // 274: the same static reads, with replayed edits overlaid in memory (graph.mjs overlay)
   'tools/changed-only/regen-keys.selftest.mjs',
+  // arch-18: the same, with moves, renames and edits overlaid (overlay adds and deletes files) and a temporary fixture tree
+  'tools/changed-only/path-blind-keys.selftest.mjs',
   // 279: the same, with shader-region edits overlaid
   'tools/changed-only/shader-text.selftest.mjs',
   // 279: the same, with string-catalog edits overlaid

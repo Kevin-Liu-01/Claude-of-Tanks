@@ -1456,6 +1456,16 @@ id reads as due until the table is re-keyed. On the merged tree, before anything
 on every id (their page's `i18n.ts` moved); run `npm run tank:regen:changed` for them and commit the table with any
 outputs. Then delete `rekey.mjs` and `KEYS_273`.
 
+Path-blind keys (arch-18, T-graph-3). A module reached only through import statements is keyed by its code
+(`tools/changed-only/code-tokens.mjs`: the parser's tokens, comments and whitespace dropped, bundler annotations and line
+breaks kept, each import a slot filled with what it imports), not by its path, so moving or renaming a module, or editing a
+comment, re-runs nothing; a code edit, a re-pointed import or an added or removed `@__PURE__` re-runs what loads it. A
+file any key names by path, a directory, and a module that reads its own location (`import.meta.url` outside a Worker
+URL, `import.meta.dirname`, `__dirname`, `process.cwd()`) keep path-and-bytes rows: moving one of the 16 such tools
+re-runs its steps (`path-blind-keys.selftest.mjs` lists them). Re-keying after arch-18 lands (once, integrator): on the
+merged tree run `node tools/changed-only/rekey.mjs --from=279` (`--dry-run` first); every current (step, id) and (step,
+map) carries over without a regen. Then delete `--from=279` and `KEYS_279`.
+
 Runtime proofs (scratch trees, niced): `node tools/changed-only/trace-check.mjs --root=<tree> --ids=<ids>` runs each CPU
 step under the read trace (`trace-reads.mjs`) and fails on any repository read outside the step's key (module loads of
 other groups' builders, which the eager factory registers without running, are reported apart; spare-track's profile

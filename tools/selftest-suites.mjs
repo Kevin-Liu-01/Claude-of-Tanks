@@ -1177,6 +1177,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // 274: each step's key holds what it reads: 273.1 and 274.0 replayed on the real fleet mark only the steps that read
     // their files (the shader text, the world's fleet core, the icons page's locale prefix); the re-key; the opt-in gate
     'tools/changed-only/regen-keys.selftest.mjs',
+    // arch-18 (T-graph-3): keys hold what a file computes, not where it lies: arch-15's move and a rename key nothing; a
+    // constant, a re-pointed import, a moved location-reading module or a removed @__PURE__ keys what loads it
+    'tools/changed-only/path-blind-keys.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',

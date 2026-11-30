@@ -16,6 +16,11 @@
 //                      step's own rows of this id; with the balance pass out of the core (steps.mjs BALANCE), each id's
 //                      registered spec without its combat leaves (SPEC_REST), and the leaves too (SPEC_COMBAT) for a step
 //                      whose rowReads name them
+// A file in any of these sets is one row (arch-18, T-graph-3, graph.mjs rowsOf `pathBlind`): a module reached only through
+// import statements is its code (code-tokens.mjs: comments and whitespace dropped, bundler annotations kept, each import
+// slot filled with what it imports), with no path, so a move, a rename or a comment keys nothing; a file any member names
+// by path, a directory, and a module that reads its own location keep their path and bytes. KEYS_279 keys every file by
+// path and bytes, for the re-key (rekey.mjs --from=279).
 // An id is changed when its row is missing, its inKey moved or its outKey moved (an output edited outside the chain).
 // Anything the graph cannot see fails closed: an undeclared dynamic read or a computed import makes the step run on
 // every id; a roster change, a missing manifest or a frame edit of an output file runs the step on the whole fleet.
@@ -223,6 +228,8 @@ export const DEFAULT_CONFIG = Object.freeze({
   // modules (world.mjs)
   world: Object.freeze({ registryFile: MAP_REGISTRY_FILE, outputs: WORLD_OUTPUTS, fleetApiUsers: FLEET_API_USERS,
     fleetApiTokens: FLEET_API_TOKENS, stopAtFleetCore: true }),
+  // (arch-18, T-graph-3) rows of what a file computes, not where it lies (graph.mjs rowsOf `pathBlind`)
+  pathBlind: true,
 });
 
 /**
@@ -235,7 +242,7 @@ export const DEFAULT_CONFIG = Object.freeze({
 const CATALOGS_274 = Object.freeze(['src/ui/i18nCatalog.en-US.json', 'src/ui/i18nCatalog.zh-CN.json']);
 const listedCatalog = (path) => CATALOGS_274.includes(path);
 
-export const KEYS_273 = Object.freeze({ ...DEFAULT_CONFIG, shaderText: Object.freeze({}), catalogs: listedCatalog,
+export const KEYS_273 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, shaderText: Object.freeze({}), catalogs: listedCatalog,
   declared: Object.freeze(Object.fromEntries(Object.entries(DECLARED_DYNAMIC).filter(([file]) => file !== 'tools/media-r5/paths.mjs'))),
   world: Object.freeze({ ...DEFAULT_CONFIG.world, stopAtFleetCore: false }) });
 
@@ -244,11 +251,19 @@ export const KEYS_273 = Object.freeze({ ...DEFAULT_CONFIG, shaderText: Object.fr
  * FIELD_DUST_GLSL keyed, and only the en-US and zh-CN string catalogs taken out of the GPU steps' keys. tools/changed-only/rekey.mjs --from=274 carries a table recorded under them over to these
  * without a regen (these key a part of what they keyed); delete it with that option once main's table is re-keyed.
  */
-export const KEYS_274 = Object.freeze({ ...DEFAULT_CONFIG, shaderText: Object.freeze({
+export const KEYS_274 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, shaderText: Object.freeze({
   'src/vehicles/materials.ts': Object.freeze({
     consts: Object.freeze(SHADER_TEXT['src/vehicles/materials.ts'].consts.filter((name) => name !== 'FIELD_DUST_GLSL')),
   }),
 }), catalogs: listedCatalog });
+
+/**
+ * (arch-18) The keys as 279 took them: every file by its path and bytes, so a move, a rename or a comment re-keyed every id
+ * that loads the file (arch-15's src/lazy move: 313 ids and 33 maps for no output byte). tools/changed-only/rekey.mjs
+ * --from=279 carries a table recorded under them over to these without a regen (these key a part of what they keyed);
+ * delete it with that option once main's table is re-keyed.
+ */
+export const KEYS_279 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false });
 
 
 /** The tokens that pin the balance pass's importers (steps.mjs BALANCE): its own `tokens` and every name its entries
@@ -264,8 +279,29 @@ export function balanceTokens(root, balance) {
   return [...new Set([...balance.tokens, ...exported])];
 }
 
-export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, env = process.env, rows = null, graph = null, cacheDir,
-  config = DEFAULT_CONFIG, tableModule = null, toolchainOverride = null } = {}) {
+export function computeState(options = {}) {
+  // (arch-18) Path-blind keys take two passes over one graph: the first records the members of every key (no hashing), and
+  // the files any of them names by path keep path rows in all of them (graph.mjs pathNamed): a tool that reads a core file
+  // by name keeps that file's path in the core key, though the core never names it.
+  const config = { ...DEFAULT_CONFIG, ...(options.config ?? {}) };
+  if (!config.pathBlind || options.named || options.collect) return computeStateOnce(options);
+  const root = resolve(options.root);
+  const graph = options.graph ?? graphFor(root, config, options.cacheDir);
+  const rows = options.rows ?? readRows(root, options.env ?? process.env, options.tableModule ?? null);
+  const collect = new Set();
+  computeStateOnce({ ...options, root, graph, rows, collect });
+  return computeStateOnce({ ...options, root, graph, rows, named: graph.pathNamed(collect) });
+}
+
+function graphFor(root, config, cacheDir) {
+  const declared = config.declared ?? DEFAULT_CONFIG.declared;
+  const importHelpers = Object.fromEntries(Object.entries(declared)
+    .filter(([, declaration]) => declaration.importHelper).map(([file, declaration]) => [file, declaration.importHelper]));
+  return createGraph({ root, importHelpers, ...(cacheDir ? { cacheDir } : {}) });
+}
+
+function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env = process.env, rows = null, graph = null, cacheDir,
+  config = DEFAULT_CONFIG, tableModule = null, toolchainOverride = null, named = null, collect = null } = {}) {
   root = resolve(root);
   const { tables: TABLES, aggregates: AGGREGATES, fleetEntries: FLEET_ENTRIES, loaderFiles: LOADER_FILES,
     groupLoadersFile: GROUP_LOADERS_FILE, declared: DECLARED_DYNAMIC, accessors: ACCESSORS, balance: BALANCE_PASS,
@@ -450,23 +486,29 @@ export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, en
   // outside the masked text: the fleet's executed modules here (else the file is keyed whole), each CPU and world tool's
   // below (else that step runs on every id or map). Then the define steers only the shader compiler.
   const shaderMasked = new Map(), shaderProblems = [], shaderSwitches = [];
+  // (arch-18) a file's switch sites, kept in the graph's store by its bytes: computeState's two passes and every later call
+  // read each executed file's text once
+  const sitesIn = (file, switches) => graph.memo(`switch-sites:${rel(file)}:${graph.hashFile(file)}:${switches.join(',')}`,
+    () => switchSites(graph.readText(file), rel(file), switches));
   for (const [file, declaration] of Object.entries(SHADER_DECLARED)) {
     if (!graph.isFile(abs(file))) { shaderProblems.push(`${file}: no such file`); continue; }
     const { masked, problems, switches } = maskShaderText(graph.readText(abs(file)), file, declaration);
     if (masked === null) { shaderProblems.push(...problems.map((problem) => `${file}: ${problem}`)); continue; }
     // (a node the graph holds may name no file here: an untracked build output a module only names)
-    const named = [...executed].filter((other) => graph.isFile(other)).sort().flatMap((other) => switchSites(other === abs(file) ? masked : graph.readText(other), rel(other), switches)
+    const named = [...executed].filter((other) => graph.isFile(other)).sort().flatMap((other) => (other === abs(file) ? switchSites(masked, rel(other), switches) : sitesIn(other, switches))
       .map((name) => `${file}: its switch ${name} is named in ${rel(other)}${other === abs(file) ? ' outside its regions' : ''}`));
     if (named.length) { shaderProblems.push(...named); continue; }
-    shaderMasked.set(abs(file), sha256(masked));
+    shaderMasked.set(abs(file), masked); // its masked text (graph.mjs rowsOf keys it: by bytes, or path-blind by its code)
     shaderSwitches.push(...switches);
   }
   /** A tool file that names a masked switch: the step (a CPU or world one) cannot trust the mask. */
   const shaderSwitchProblem = (file) => {
-    const named = shaderSwitches.length && !shaderMasked.has(file) && graph.isFile(file) ? switchSites(graph.readText(file), rel(file), shaderSwitches) : [];
+    const named = shaderSwitches.length && !shaderMasked.has(file) && graph.isFile(file) ? sitesIn(file, shaderSwitches) : [];
     return named.length ? `${rel(file)} names the shader switch ${named.join(', ')} that a masked region sets` : null;
   };
-  const nodeRows = (files, options = {}) => graph.rowsOf(files, { ...options, masked: shaderMasked });
+  const { pathBlind = false } = { ...DEFAULT_CONFIG, ...config };
+  const pageRows = (files, options = {}) => graph.rowsOf(files, { ...options, pathBlind, named, collect });
+  const nodeRows = (files, options = {}) => pageRows(files, { ...options, masked: shaderMasked });
   const core = H(...nodeRows(coreSet), ...envRows(environmentOf(executedOf(coreSet))),
     ...[...aggregateFiles].map((file) => `agg:${rel(file)}:${graph.hashFile(file)}`));
   const groups = Object.fromEntries(Object.entries(groupFiles).map(([group, files]) =>
@@ -544,7 +586,7 @@ export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, en
     const keyedFiles = step.catalogKeys ? new Set([...toolFiles].filter((file) => !isCatalog(rel(file)))) : toolFiles;
     const gpu = step.device === 'gpu';
     const tool = H(`step:${stepDefinition(step)}`,
-      ...(gpu ? graph.rowsOf : nodeRows)(new Set([...keyedFiles, ...foreignTables]), { exclude: ownFiles }),
+      ...(gpu ? pageRows : nodeRows)(new Set([...keyedFiles, ...foreignTables]), { exclude: ownFiles }),
       ...(gpu ? shaderRows : []),
       ...catalogRows,
       ...readFiles.map((file) => `read:${rel(file)}:${graph.hashFile(file)}`),
