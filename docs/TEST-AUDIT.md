@@ -15,17 +15,17 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 1974 | 428.6 |
+| KEEP | 1975 | 428.9 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 688 | 1202.4 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2663 | 1631.3 | 277.0 |
-| After: the default tier | 1974 | 428.6 | 70.1 |
+| Before: every receipt (npm test without the tiers) | 2664 | 1631.7 | 277.0 |
+| After: the default tier | 1975 | 428.9 | 70.1 |
 
-Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.2 min pool, 18.6 min browser receipts.
+Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
 
 ## Manual suites
 
@@ -112,6 +112,7 @@ Sim determinism and driver boundaries, the authority rules, armour/ballistics/da
 - `tools/changed-only/chain.selftest.mjs`: changed-only == whole-fleet regen byte for byte (must-keep: changed-only guard)
 - `tools/changed-only/fleet-partition.selftest.mjs`: changed-only partition of the real fleet (must-keep: changed-only guard)
 - `tools/changed-only/regen-keys.selftest.mjs`: each step's key holds only what it reads: 273.1 and 274.0 replayed (must-keep: changed-only guard)
+- `tools/changed-only/path-blind-keys.selftest.mjs`: a move, a rename or a comment keys nothing; code, a re-pointed import or an annotation keys what loads it (must-keep: changed-only guard)
 - `tools/existing-document-route.selftest.mjs`: the public routes serve only real documents (must-keep: site routing)
 - `tools/horizon-panorama-bake.browser.selftest.mjs`: GPU drift receipt on the far panorama bake (cheap browser regression)
 - `tools/i18n-page-catalogs.selftest.mjs`: every public page loads exactly its catalog keys (must-keep: i18n)
@@ -838,7 +839,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (1974)
+## KEEP (1975)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -1004,6 +1005,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/ui/interactionRegistry.selftest.mjs` | 23 | KEEP | interface contract, 23 s: 2026-10-26 (INTERACTION-REDESIGN part D, owner: "i really mean update all legacy interaction surfaces and syst | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/changed-only/rowsReadStop.selftest.mjs` | 23 | KEEP | test, gate or release tooling, 23 s: round 8 Y10 s6-06: a regen chain's stop reaches its rows read (the read runs in the chain's groups, awaited), | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/mp-p2p-headless-crash.selftest.mjs` | 23 | KEEP | a crashed host tab (must-keep: authority) | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/changed-only/path-blind-keys.selftest.mjs` | 23 | KEEP | a move, a rename or a comment keys nothing; code, a re-pointed import or an annotation keys what loads it (must-keep: changed-only guard) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.reviveResume.selftest.mjs` | 22 | KEEP | game flow, 22 s: 2026-11-02 audit M7 (round 2 U18): the authority's revive hands the bot's brain back (no progress spike on the | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/session/matchSessionRematchHost.selftest.mjs` | 22 | KEEP | multiplayer wire, session or host, 22 s: 2026-11-02 audit M2: a host's in-place rematch never declines its own next round | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/wire/matchBuild.selftest.mjs` | 22 | KEEP | same-wire build check (must-keep: wire) | default tier (npm test, the release gate; lane mode by its closure) |
@@ -1142,12 +1144,12 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/world/maps/clutterKit.selftest.mjs` | 13 | KEEP | world rule, 13 s: 2026-10-14 props lane A (#2): every map's clutter forms (draws spent, caps, the shadow rule, r2Standard, +45k | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/roadFootprint.selftest.mjs` | 13 | KEEP | world rule, 13 s: 2026-10-02: solids from the scatter passes keep their footprints out of the road core | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/module-boundaries.selftest.mjs` | 13 | KEEP | tool contract, 13 s: arch-1: no import cycle or layer edge outside the shrink-only pin; one import reader (docs/architecture/adr/00 | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/lazy/lazyChunkSites.selftest.mjs` | 12 | KEEP | contract, 12 s: 2026-11-02 audit R6: the named lazy chunks and the session-long memos hold their load in lazy/lazyChunk.ts; no | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/worldSounds.selftest.mjs` | 12 | KEEP | audio contract, 12 s: 2026-11-03 (world-sfx-269): the vehicles, the world and the modes sound of what they are (exhaustive tables, t | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/collapsePieces.selftest.mjs` | 12 | KEEP | effects contract, 12 s: A building's collapse as bodies (dcore 2026-10-10; fx/collapsePieces.ts, fx/collapseBodies.ts over the physics | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.targeting.selftest.mjs` | 12 | KEEP | game flow, 12 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/armorPaintPanels.selftest.mjs` | 12 | KEEP | game flow, 12 s: 263: the armour paint by panel (a cluster's one zone; gear bare; the pose's parts live) and a battle build's d | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/openingRouteLegs.selftest.mjs` | 12 | KEEP | game flow, 12 s: battle-spikes-253: the bots' opening routes a leg a step, each the eager route | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/lazy/lazyChunkSites.selftest.mjs` | 12 | KEEP | contract, 12 s: 2026-11-02 audit R6: the named lazy chunks and the session-long memos hold their load in lazy/lazyChunk.ts; no | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/host/helloGate.selftest.mjs` | 12 | KEEP | multiplayer wire, session or host, 12 s: 2026-10-11 (MP lane): a late HELLO is admitted; a seat closed with "hello timeout" says hello again | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/presentation/wreckTurretSync.selftest.mjs` | 12 | KEEP | multiplayer wire, session or host, 12 s: 2026-10-10 (physics lane): the host's turret body through the rows, the peer's interpolated pose, a migrated h | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/autoloader.selftest.mjs` | 12 | KEEP | simulation rule, 12 s | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2739,6 +2741,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/game/replayRecordingAccess.selftest.mjs` | 0.1 | KEEP | game flow, 0.1 s: replay-lazy-276: the battle recorder behind its lazy chunk: idle before it loads, every tap and wrapped rule b | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/spectateCycle.selftest.mjs` | 0.1 | KEEP | game flow, 0.1 s: (death-flow-275) the dead player's spectate list: the own wreck first, A/Q and D/E, the pad, the wreck a stop | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/studioSession.selftest.mjs` | 0.1 | KEEP | game flow, 0.1 s: 2026-11-02 audit F9: one Studio session (phase, tokens, cancels, held work); an exit during a map switch, a lo | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/lazy/lazyChunk.selftest.mjs` | 0.1 | KEEP | contract, 0.1 s: 2026-11-02 audit R6: one lazy-chunk failure policy (a failed stylesheet in any part, a removed chunk or an ope | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/match/migrationStore.selftest.mjs` | 0.1 | KEEP | multiplayer wire, session or host, 0.1 s: 242 security round 2 (3a55e00a60); in no suite since | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/room/equipmentSelection.selftest.mjs` | 0.1 | KEEP | multiplayer wire, session or host, 0.1 s: 273 (fire-fx-debounce-272 audit follow-up): an unchanged Garage pick sends no select_equipment, a changed one | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/transport/transportLifecycle.selftest.mjs` | 0.1 | KEEP | multiplayer wire, session or host, 0.1 s: 2026-11-02 audit M2: one retry timer per reconnect; a reopened WebRTC link hears signals; the swap names its s | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2788,7 +2791,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/terrain-texture-tiers.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: texture-diet-277: the terrain's tier WebPs match their ledger and sources (tools/terrain-texture-tiers.mjs); b | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/test-audit.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: arch-6: test-audit --check fails whenever --write would change docs/TEST-AUDIT.md (planted missing, extra, rew | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/timing-gate.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: 277: heavy work outside the lock waits while a timing hold runs (prebuild, test:lane's tanks tier, tank:regen: | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/lazy/lazyChunk.selftest.mjs` | 0.1 | KEEP | contract, 0.1 s: 2026-11-02 audit R6: one lazy-chunk failure policy (a failed stylesheet in any part, a removed chunk or an ope | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/docs/featureVideos.selftest.mjs` | 0.0 | KEEP | site, manual or app contract, 0.0 s: docs-refresh-279: the index's feature videos, from the Blob manifest, loading nothing before play | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/gpuResetReport.selftest.mjs` | 0.0 | KEEP | renderer contract, 0.0 s: mobile-gpu-reset-277: one field record per graphics reset (stage, preset, tier, mode, whether it came back) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/aircraftFxPort.selftest.mjs` | 0.0 | KEEP | effects contract, 0.0 s: aircraft-hit-fire-278: an aircraft in flight is drawn a one-shot burst, never a hull's burning column left in | default tier (npm test, the release gate; lane mode by its closure) |

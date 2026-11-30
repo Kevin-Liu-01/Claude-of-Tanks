@@ -587,7 +587,7 @@ assert.match(runnerBudget, /readRowsAsync\(root, childEnv, table\.path, \{ group
 // "inputs rewritten after this step ran". Then the plain chain settles the rest.
 const X = join(base, 'X');
 cpSync(B, X, { recursive: true });
-put(X, 'tools/gen-fills.mjs', `${read(X, 'tools/gen-fills.mjs')}// 268: the tool moved\n`);
+put(X, 'tools/gen-fills.mjs', `${read(X, 'tools/gen-fills.mjs')}export const toolMoved268 = true; // 268: the tool moved (code: a comment alone keys nothing, arch-18)\n`);
 put(X, 'docs/floors.json', read(X, 'docs/floors.json').replace('"b1":{"f":3,', '"b1":{"f":3.5,'));
 const beforePartial = read(X, 'release/fingerprints.tsv');
 const partial = await chain(X, '--steps=seats');

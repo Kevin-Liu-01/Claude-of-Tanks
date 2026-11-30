@@ -311,6 +311,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/changed-only/fleet-partition.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
   // 274: computeState of this checkout with replayed edits overlaid (graph.mjs overlay; it writes nothing)
   'tools/changed-only/regen-keys.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
+  // arch-18: computeState of this checkout (every key's members, the pages' inline scripts among them) with moves overlaid
+  'tools/changed-only/path-blind-keys.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json,html}'),
   // 279: the same, with shader-region edits overlaid
   'tools/changed-only/shader-text.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
   // 279: the same, with string-catalog edits overlaid; it lists src/ui for the catalogs by name
