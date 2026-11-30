@@ -1795,6 +1795,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/driver-boundaries.selftest.mjs',
     // arch-1: no import cycle or layer edge outside the shrink-only pin; one import reader (docs/architecture/adr/0001)
     'tools/module-boundaries.selftest.mjs',
+    // arch-20 (T-tools-3): every new URL('<literal>', import.meta.url) in code names something in the tree (mp-soak spawned
+    // the deleted server/match/main.ts for two months); query and hash stripped, receipts left out, a shrink-only pin
+    'tools/url-targets.selftest.mjs',
     // arch-3: every mulberry32 step draws ARCHITECTURE §1.4's stream; sim/fx/world/vehicles hold no other random source
     // outside the shrink-only pins (planted drift, Math.random, LCG and stale-pin controls)
     'tools/prng-census.selftest.mjs',

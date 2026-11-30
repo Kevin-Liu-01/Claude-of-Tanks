@@ -2,9 +2,11 @@
 /**
  * Multiplayer v2 headless soak: N Node clients speaking the real binary wire to
  * the match service through injected latency, jitter and loss on both directions.
- * The server runs as a child `node server/match/main.ts` by default (its own event
- * loop, rooms created through the bearer-guarded admin API, stats read over HTTP);
- * --server=inprocess hosts it in this process (the short receipt: quick, seeded).
+ * The match service (server/match/service.ts) runs in this process: its loop shares the
+ * thread with the clients, so the starvation meter judges both. (T-tools-3, arch-20) A
+ * child-process mode spawned `server/match/main.ts`, deleted with the parked match container
+ * in the multiplayer cutover (509170998d, 2026-09-29): the full soak failed to start from
+ * then on, and the mode left with it (tools/url-targets.selftest.mjs checks the class).
  *
  *   npm run test:net:v2:soak                      28 clients, 14v14, 5 minutes, heaviest map, tick-cost child
  *   node tools/mp-soak.mjs --short                4 clients, 20 s, deterministic seed (the core receipt)
@@ -19,18 +21,14 @@
  * the server's dropped ticks only past those its gap's starved ms account for, a second's tick rate on the loop's own
  * timeline (ticks run, dropped and owed are counted, not the wall clock read mid-catch-up), tick cost only for ticks
  * the thread was not preempted in. The negative control (--plant-stall) spends 400 ms of CPU inside one server tick;
- * the ticks it drops must be charged to the server. The child server's own thread is not measured: its gates read as
- * before.
+ * the ticks it drops must be charged to the server.
  *
  * Gates (exit 1 on any failure; exit 75, the STARVED verdict of tools/selftest-verdict.mjs, when none failed and the
  * machine starved one): every client welcomed and spawned; snapshot cadence per
  * client (the rate its WELCOME names — SNAPSHOT_HZ by default, P3b: 20 — +- jitter); input acknowledgement: in-process,
  * in the server's own ticks (the acknowledging snapshot's tick less the input's, p95 <= the snapshot interval + the
  * jitter buffer's 3, over spans whose ticks ran on schedule and controls that left inside the server's input ring;
- * the clients aim their controls with the real client's clock, src/mp/match/clock.ts; 267), with a child server the
- * wall-clock lag p95 (the
- * lead the client chose at send time subtracted) <= RTT p95 + one tick + one snapshot interval (+ the server's
- * jitter buffer growth beyond one tick);
+ * the clients aim their controls with the real client's clock, src/mp/match/clock.ts; 267);
  * pose continuity of interpolated remote samples at a 2..4-interval delay (no
  * sampler-introduced step > 0.5 m beyond the motion the wire carries, no backwards
  * step > 0.3 m the wire does not carry); an EVENT delivered to every client; no
@@ -79,8 +77,7 @@ const jitterMs = numberArg('jitter', short ? 10 : 20);
 const lossPercent = numberArg('loss', short ? 2 : 3);
 const seed = Math.floor(numberArg('seed', short ? 7 : 1));
 const mapArg = argValue('map', short ? 'verdant' : 'heaviest');
-const serverMode = argValue('server', short ? 'inprocess' : 'child');
-if (serverMode !== 'child' && serverMode !== 'inprocess') throw new TypeError('server must be child or inprocess');
+if (process.argv.some((entry) => entry.startsWith('--server='))) throw new TypeError('--server is gone: the service always runs in this process (arch-20)');
 const runTickCost = !short && !process.argv.includes('--no-tick-cost');
 const diag = process.argv.includes('--diag');
 const plantStall = process.argv.some((entry) => entry === '--plant-stall' || entry.startsWith('--plant-stall='));
@@ -119,7 +116,7 @@ const PLANT_SLOW_SERVER_CPU_MS = 9;
 const plantWindows = { lateInput: null, lateAck: null, holdUntilTick: null };
 /**
  * (267) The in-process server's tick, read as each control leaves, and the ticks its timeline skipped between two ticks it
- * ran (server/match/loop.ts: a stall's dropped ticks are skipped, so a tick span counts them); null with a child server.
+ * ran (server/match/loop.ts: a stall's dropped ticks are skipped, so a tick span counts them); set once the room starts.
  */
 const inProcessServer = { tick: null, skipped: null };
 const skippedBetween = (fromTick, toTick) => inProcessServer.skipped?.(fromTick, toTick) ?? 0;
@@ -162,6 +159,13 @@ const quantile = (values, q) => {
   if (!values.length) return 0;
   const sorted = values.slice().sort((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(q * sorted.length) - 1))];
+};
+/** The largest of `values` (or `floor` when empty), without a spread: a full run's sample arrays (28 clients x 300 s of
+ *  acknowledgements, about 500,000) overflow the call stack as arguments (arch-20, its first full in-process run). */
+const maxOf = (values, floor = -Infinity) => {
+  let max = floor;
+  for (const value of values) if (value > max) max = value;
+  return max;
 };
 
 async function heaviestMap() {
@@ -517,56 +521,8 @@ function createSoakClient(index, url, token, { creator = false } = {}) {
   return client;
 }
 
-// ------------------------------------------------------------ server access (child process or in-process)
+// ------------------------------------------------------------ server access (in-process)
 const roomBody = (mapId, seats) => ({ roomId: 'soak', mapId, seed, countdownS: 1, seats, world: 'dedicated', endedLingerTicks: 600 });
-
-async function startChildServer() {
-  const script = fileURLToPath(new URL('../server/match/main.ts', import.meta.url));
-  const child = spawn(process.execPath, ['--expose-gc', script], {
-    env: { ...process.env, COT_MATCH_HOST: '127.0.0.1', COT_MATCH_PORT: '0', COT_MATCH_SEAT_SECRET: secret, COT_MATCH_MAX_ACTORS: '2', COT_MATCH_LOG_LEVEL: 'info' },
-    stdio: ['ignore', 'pipe', 'inherit'],
-  });
-  const url = await new Promise((resolve, reject) => {
-    let buffer = '';
-    child.stdout.on('data', (chunk) => {
-      buffer += chunk;
-      let newline;
-      while ((newline = buffer.indexOf('\n')) >= 0) {
-        const line = buffer.slice(0, newline);
-        buffer = buffer.slice(newline + 1);
-        let entry = null;
-        try { entry = JSON.parse(line); } catch { /* not a log line */ }
-        if (entry?.msg === 'match service listening') resolve(entry.url);
-        else if (entry && (entry.level === 'warn' || entry.level === 'error')) console.log(`[mp-soak:server] ${line}`);
-      }
-    });
-    child.once('exit', (code) => reject(new Error(`match service exited early (${code})`)));
-    setTimeout(() => reject(new Error('match service did not start within 60 s')), 60_000).unref();
-  });
-  const base = url.replace(/^ws/, 'http').replace(/\/match$/, '');
-  const headers = { authorization: `Bearer ${secret}`, 'content-type': 'application/json' };
-  const api = async (path, init = {}) => {
-    const response = await fetch(`${base}${path}`, { ...init, headers: { ...headers, ...(init.headers || {}) } });
-    if (!response.ok) throw new Error(`${init.method || 'GET'} ${path} -> ${response.status} ${await response.text()}`);
-    return response.json();
-  };
-  let roomId = null;
-  return {
-    mode: 'child',
-    url,
-    async createRoom(mapId, seats) {
-      const room = await api('/rooms', { method: 'POST', body: JSON.stringify(roomBody(mapId, seats)) });
-      roomId = room.roomId;
-      return { tokens: new Map(Object.entries(room.tokens)) };
-    },
-    async inspect() { return api(`/rooms/${roomId}`); },
-    async memory() { return (await api('/metrics?gc=1')).service.rssMb * 1048576; },
-    async close() {
-      child.kill('SIGTERM');
-      await new Promise((resolve) => { child.once('exit', resolve); setTimeout(resolve, 15_000).unref(); });
-    },
-  };
-}
 
 async function startInProcessServer() {
   const log = createLogger({ level: 'warn' });
@@ -611,7 +567,7 @@ async function startInProcessServer() {
 // ------------------------------------------------------------ the run
 async function main() {
   const mapId = mapArg === 'heaviest' ? await heaviestMap() : mapArg;
-  const server = serverMode === 'child' ? await startChildServer() : await startInProcessServer();
+  const server = await startInProcessServer();
   const seats = [];
   for (let index = 0; index < clientCount; index++) {
     seats.push({ playerId: `c${index}`, name: `Soak ${index}`, team: index < teamSize ? 'alpha' : 'bravo', specId: index % 2 ? 't90am' : 'm1a1_abrams_hc' });
@@ -626,20 +582,18 @@ async function main() {
 
   // (267, main's load class: 265's default tier failed tick rate, tick p95, half leave and ack lag beside 8 workers
   // and passed alone) the clients and the in-process server share this thread, so the time the machine withheld from it
-  // is measured (starvation-meter.mjs) and every host-time gate is judged net of it. The child server's own thread is not
-  // measured: its gates stay as they were.
-  const actor = server.actor ?? null;
-  const loop = actor?.loop ?? null;
+  // is measured (starvation-meter.mjs) and every host-time gate is judged net of it.
+  const actor = server.actor;
+  const loop = actor.loop;
   // the tick the server admits a control against (the tick due on its timeline, server/match/matchActor.ts receiveInput)
-  if (actor) inProcessServer.tick = () => actor.loop.dueTick;
+  inProcessServer.tick = () => loop.dueTick;
   const judged = { tickCosts: [], ticksUnjudged: 0, stalls: [] };
   const ticksSince = [];
-  let stallsSeen = loop ? loop.stats.stalls : 0;
-  let droppedSeen = loop ? loop.stats.droppedTicks : 0;
+  let stallsSeen = loop.stats.stalls;
+  let droppedSeen = loop.stats.droppedTicks;
   let previousInterval = null;
   const meter = createStarvationMeter({
     onInterval(interval) {
-      if (!loop) return;
       // a tick's cost is judged when the CPU this thread had over the interval covers the wall time of its ticks
       let wall = 0;
       for (const cost of ticksSince) wall += cost;
@@ -666,17 +620,14 @@ async function main() {
   const tickRunAt = new Map();
   // the dropped ticks as each tick ran: the ticks the timeline skipped between two ticks run
   const droppedAtTick = new Map();
-  if (loop) {
-    server.onTickCost((cost) => { ticksSince.push(cost); tickRunAt.set(loop.tick, performance.now()); droppedAtTick.set(loop.tick, loop.stats.droppedTicks); });
-    inProcessServer.skipped = (fromTick, toTick) => (droppedAtTick.get(toTick) ?? loop.stats.droppedTicks) - (droppedAtTick.get(fromTick) ?? 0);
-  }
+  server.onTickCost((cost) => { ticksSince.push(cost); tickRunAt.set(loop.tick, performance.now()); droppedAtTick.set(loop.tick, loop.stats.droppedTicks); });
+  inProcessServer.skipped = (fromTick, toTick) => (droppedAtTick.get(toTick) ?? loop.stats.droppedTicks) - (droppedAtTick.get(fromTick) ?? 0);
   meter.start();
   // the negative control (--plant-stall, the receipt): at 35 % of the run one server tick spends PLANT_STALL_CPU_MS of
   // CPU inside the authority's step; its stall and its tick-rate window must be judged the server's, never starvation
   let plant = null;
   const windowAt = (from, to) => ({ fromMs: started + durationS * 1000 * from, toMs: started + durationS * 1000 * to });
   if (plantLateInput) {
-    if (!actor) throw new Error('--plant-late-input reads the in-process server\'s tick');
     plantWindows.lateInput = windowAt(0.10, 0.20);
     // each held control leaves after the server tick that passes its release tick: the server's own count, which a
     // machine drop does not advance
@@ -691,7 +642,6 @@ async function main() {
   }
   if (plantLateAck) plantWindows.lateAck = windowAt(0.22, 0.32);
   if (plantSlowServer) {
-    if (!actor) throw new Error('--plant-slow-server plants inside the in-process server');
     const authority = actor.authority;
     const slowStep = authority.step;
     authority.step = function slowServerStep(...args) {
@@ -701,7 +651,6 @@ async function main() {
     };
   }
   if (plantStall) {
-    if (!actor) throw new Error('--plant-stall plants inside the in-process server');
     const authority = actor.authority;
     const step = authority.step;
     authority.step = function plantedStep(...args) {
@@ -737,7 +686,7 @@ async function main() {
       droppedFrom: lastTickSample.dropped, droppedTo: last.stats.loop.droppedTicks });
     lastTickSample = { tick: last.stats.tick, dropped: last.stats.loop.droppedTicks, at: now };
     if (elapsed >= 30 && Math.round(elapsed) % 10 === 0) {
-      // retained memory of the server: a forced collection first (the child runs with --expose-gc)
+      // retained memory of the server: a forced collection first (the npm script runs with --expose-gc)
       const rss = await server.memory();
       rssSamples.push(rss);
       if (diag) {
@@ -768,7 +717,6 @@ async function main() {
       const after = await server.inspect();
       departure = {
         fromMs, toMs: performance.now(), ticks: after.stats.tick - before.stats.tick - (after.stats.loop.droppedTicks - before.stats.loop.droppedTicks),
-        stallsBefore: before.stats.loop.stalls,
         droppedFrom: before.stats.loop.droppedTicks, droppedTo: after.stats.loop.droppedTicks,
       };
     }
@@ -814,65 +762,61 @@ async function main() {
   const rttP95 = quantile(rttJudged, 0.95);
   const ackP95 = quantile(survivors.flatMap((client) => client.ackLags.values), 0.95);
   const intrinsicP95 = quantile(ackJudged, 0.95);
-  // RTT + one tick + one snapshot interval: applied on the next tick, acknowledged by the next snapshot at the rate the WELCOME
-  // named (two ticks at 30 Hz, three at 20); plus the jitter buffer beyond one tick
+  // the wall-clock form, a diagnostic beside the tick gate: RTT + one tick + one snapshot interval (applied on the next tick,
+  // acknowledged by the next snapshot at the rate the WELCOME named) plus the jitter buffer beyond one tick
   const bufferTicks = Math.max(1, ...final.clients.map((entry) => entry.bufferTicks));
   const intervalTicks = Math.max(...survivors.map((client) => client.intervalTicks));
-  const ackBound = rttP95 + (1 + intervalTicks + bufferTicks - 1) * TICK_MS;
   const rttP50 = quantile(rttJudged, 0.5);
   const intrinsicP50 = quantile(ackJudged, 0.5);
   const ackJudgedDetail = `p95 ${quantile(ackSamples.map((sample) => sample[2]), 0.95).toFixed(0)} ms before taking out the starvation inside each span`;
   const wallDetail = `p50 ${intrinsicP50.toFixed(0)} / p95 ${intrinsicP95.toFixed(0)} ms (raw p95 ${ackP95.toFixed(0)} incl. lead) vs rtt p95 ${rttP95.toFixed(0)} `
     + `(p50 ${rttP50.toFixed(0)}) + ${1 + intervalTicks + bufferTicks - 1} ticks (one tick + one snapshot at ${Math.max(...survivors.map((c) => c.snapshotHz))} Hz `
     + `+ the buffer beyond one); ${ackJudgedDetail}`;
-  if (loop) {
-    // (267, main's load class: lanes at load 50-70 failed the wall-clock form by 300-450 ms after netting, and a correction
-    // for the client's lead read through a starved snapshot both under- and over-shot) in-process the acknowledgement is
-    // judged in the server's own ticks: the snapshot tick that acknowledged an input less the input's tick, over spans
-    // whose ticks ran on schedule (each at least half a tick after the one before: not a catch-up burst)
-    const ackBoundTicks = intervalTicks + ACK_BUFFER_MAX_TICKS;
-    const onSchedule = (tick) => tickRunAt.has(tick) && tickRunAt.has(tick - 1) && tickRunAt.get(tick) - tickRunAt.get(tick - 1) >= TICK_MS / 2;
-    // nor a control that left past the input ring's horizon (server/match/inputBuffer.ts MAX_LEAD_TICKS), refused by the
-    // server; the count is printed, and the input ring gate below reads the server's own refusals (267: a server drop no
-    // longer leaves the clients' clocks ahead, server/match/loop.ts)
-    const pastRing = (terms) => terms.aheadTicks !== null && terms.aheadTicks > MAX_LEAD_TICKS;
-    const ticksOf = (samples, { scheduled = true } = {}) => samples.map((sample) => sample[3])
-      .filter((terms) => terms && Number.isFinite(terms.ackTick) && (!scheduled || !pastRing(terms)
-        && Array.from({ length: Math.max(0, terms.ackTick - terms.tick) }, (_, k) => terms.tick + 1 + k).every(onSchedule)))
-      .map((terms) => terms.ackTick - terms.tick);
-    const judgedTicks = ticksOf(ackSamples);
-    const allTicks = ticksOf(ackSamples, { scheduled: false });
-    const pastRingCount = ackSamples.filter((sample) => sample[3] && pastRing(sample[3])).length;
-    const tickDetail = `p50 ${quantile(judgedTicks, 0.5)} / p95 ${quantile(judgedTicks, 0.95)} / max ${judgedTicks.length ? Math.max(...judgedTicks) : '-'} `
-      + `ticks over ${judgedTicks.length} of ${allTicks.length} acknowledgements whose ticks ran on schedule (bound ${ackBoundTicks}: a snapshot `
-      + `interval of ${intervalTicks} + the buffer's ${ACK_BUFFER_MAX_TICKS}; all: p95 ${quantile(allTicks, 0.95)}; ${pastRingCount} left `
-      + `past the input ring's ${MAX_LEAD_TICKS}-tick horizon); wall clock (diagnostic): ${wallDetail}`;
-    if (judgedTicks.length < ACK_MIN_JUDGED) starved('input ack lag', `${ACK_MIN_JUDGED} needed on schedule; ${tickDetail}`);
-    else if (quantile(judgedTicks, 0.95) <= ackBoundTicks) pass('input ack lag', tickDetail);
-    else fail('input ack lag', tickDetail);
-    // the controls: the planted samples, judged the same way, must sit past the bound
-    const control = (name, samples, what) => {
-      const ticks = ticksOf(samples);
-      const detail = `${what}: p50 ${quantile(ticks, 0.5)} ticks over ${ticks.length} of ${samples.length} on schedule (must exceed ${ackBoundTicks})`;
-      if (ticks.length < PLANT_CONTROL_MIN_JUDGED) starved(name, `${PLANT_CONTROL_MIN_JUDGED} needed; ${detail}`);
-      else if (quantile(ticks, 0.5) > ackBoundTicks) pass(name, detail);
-      else fail(name, detail);
-    };
-    if (plantLateInput) control('late input control', plantedAckSamples.filter(lateInputSample), `controls held until the server's tick passed theirs by ${PLANT_LATE_INPUT_TICKS}`);
-    if (plantLateAck) control('late ack control', plantedAckSamples.filter(lateAckedSample), `acknowledgements reported ${PLANT_LATE_ACK_TICKS} ticks old`);
-    // (267) the server's input ring: no seat's frame refused past its horizon, and no seat braking (its held lease run out)
-    // longer than a snapshot interval between two controls. A server drop used to leave the clients' clocks seconds ahead,
-    // every control past the ring and the tanks braking for 10-30 s; the timeline now keeps the wall's grid
-    // (server/match/loop.ts). The longer stalls: --plant-stall=1000..3200.
-    const seatInputs = final.clients.filter((client) => !client.spectator && client.input).map((client) => client.input);
-    const refused = seatInputs.reduce((sum, input) => sum + input.refused, 0);
-    const longestDry = Math.max(0, ...seatInputs.map((input) => input.longestDry));
-    const ringDetail = `${refused} frames refused past the ${MAX_LEAD_TICKS}-tick horizon, longest brake ${longestDry} ticks over ${seatInputs.length} seats `
-      + `(one snapshot interval is ${intervalTicks})${plant ? `; the planted stall dropped ${stats.loop.droppedTicks} ticks in all` : ''}`;
-    if (refused === 0 && longestDry <= intervalTicks) pass('input ring', ringDetail);
-    else fail('input ring', ringDetail);
-  } else if (intrinsicP95 <= ackBound && survivors.every((client) => client.ackLags.length > 0)) pass('input ack lag', wallDetail);
-  else fail('input ack lag', `${wallDetail} (bound ${ackBound.toFixed(0)} ms, buffer ${bufferTicks})`);
+  // (267, main's load class: lanes at load 50-70 failed the wall-clock form by 300-450 ms after netting, and a correction
+  // for the client's lead read through a starved snapshot both under- and over-shot) in-process the acknowledgement is
+  // judged in the server's own ticks: the snapshot tick that acknowledged an input less the input's tick, over spans
+  // whose ticks ran on schedule (each at least half a tick after the one before: not a catch-up burst)
+  const ackBoundTicks = intervalTicks + ACK_BUFFER_MAX_TICKS;
+  const onSchedule = (tick) => tickRunAt.has(tick) && tickRunAt.has(tick - 1) && tickRunAt.get(tick) - tickRunAt.get(tick - 1) >= TICK_MS / 2;
+  // nor a control that left past the input ring's horizon (server/match/inputBuffer.ts MAX_LEAD_TICKS), refused by the
+  // server; the count is printed, and the input ring gate below reads the server's own refusals (267: a server drop no
+  // longer leaves the clients' clocks ahead, server/match/loop.ts)
+  const pastRing = (terms) => terms.aheadTicks !== null && terms.aheadTicks > MAX_LEAD_TICKS;
+  const ticksOf = (samples, { scheduled = true } = {}) => samples.map((sample) => sample[3])
+    .filter((terms) => terms && Number.isFinite(terms.ackTick) && (!scheduled || !pastRing(terms)
+      && Array.from({ length: Math.max(0, terms.ackTick - terms.tick) }, (_, k) => terms.tick + 1 + k).every(onSchedule)))
+    .map((terms) => terms.ackTick - terms.tick);
+  const judgedTicks = ticksOf(ackSamples);
+  const allTicks = ticksOf(ackSamples, { scheduled: false });
+  const pastRingCount = ackSamples.filter((sample) => sample[3] && pastRing(sample[3])).length;
+  const ackDetail = `p50 ${quantile(judgedTicks, 0.5)} / p95 ${quantile(judgedTicks, 0.95)} / max ${judgedTicks.length ? maxOf(judgedTicks) : '-'} `
+    + `ticks over ${judgedTicks.length} of ${allTicks.length} acknowledgements whose ticks ran on schedule (bound ${ackBoundTicks}: a snapshot `
+    + `interval of ${intervalTicks} + the buffer's ${ACK_BUFFER_MAX_TICKS}; all: p95 ${quantile(allTicks, 0.95)}; ${pastRingCount} left `
+    + `past the input ring's ${MAX_LEAD_TICKS}-tick horizon); wall clock (diagnostic): ${wallDetail}`;
+  if (judgedTicks.length < ACK_MIN_JUDGED) starved('input ack lag', `${ACK_MIN_JUDGED} needed on schedule; ${ackDetail}`);
+  else if (quantile(judgedTicks, 0.95) <= ackBoundTicks) pass('input ack lag', ackDetail);
+  else fail('input ack lag', ackDetail);
+  // the controls: the planted samples, judged the same way, must sit past the bound
+  const control = (name, samples, what) => {
+    const ticks = ticksOf(samples);
+    const detail = `${what}: p50 ${quantile(ticks, 0.5)} ticks over ${ticks.length} of ${samples.length} on schedule (must exceed ${ackBoundTicks})`;
+    if (ticks.length < PLANT_CONTROL_MIN_JUDGED) starved(name, `${PLANT_CONTROL_MIN_JUDGED} needed; ${detail}`);
+    else if (quantile(ticks, 0.5) > ackBoundTicks) pass(name, detail);
+    else fail(name, detail);
+  };
+  if (plantLateInput) control('late input control', plantedAckSamples.filter(lateInputSample), `controls held until the server's tick passed theirs by ${PLANT_LATE_INPUT_TICKS}`);
+  if (plantLateAck) control('late ack control', plantedAckSamples.filter(lateAckedSample), `acknowledgements reported ${PLANT_LATE_ACK_TICKS} ticks old`);
+  // (267) the server's input ring: no seat's frame refused past its horizon, and no seat braking (its held lease run out)
+  // longer than a snapshot interval between two controls. A server drop used to leave the clients' clocks seconds ahead,
+  // every control past the ring and the tanks braking for 10-30 s; the timeline now keeps the wall's grid
+  // (server/match/loop.ts). The longer stalls: --plant-stall=1000..3200.
+  const seatInputs = final.clients.filter((client) => !client.spectator && client.input).map((client) => client.input);
+  const refused = seatInputs.reduce((sum, input) => sum + input.refused, 0);
+  const longestDry = Math.max(0, ...seatInputs.map((input) => input.longestDry));
+  const ringDetail = `${refused} frames refused past the ${MAX_LEAD_TICKS}-tick horizon, longest brake ${longestDry} ticks over ${seatInputs.length} seats `
+    + `(one snapshot interval is ${intervalTicks})${plant ? `; the planted stall dropped ${stats.loop.droppedTicks} ticks in all` : ''}`;
+  if (refused === 0 && longestDry <= intervalTicks) pass('input ring', ringDetail);
+  else fail('input ring', ringDetail);
   const maxStep = Math.max(...survivors.map((client) => client.maxStep));
   // a step net of the motion the starvation in its frames' flight could hold back (a tick of wire motion per starved
   // TICK_MS) and of the ticks the clock ran ahead of the server tick past a tick of estimate noise: after the server drops
@@ -880,7 +824,7 @@ async function main() {
   // the tick gates')
   const poseFlags = survivors.flatMap((client) => client.poseFlags).filter(([from, to]) => !planted(from, to));
   const held = ([from, to, , , perTick, aheadTicks]) => perTick * (starvedIn(from, to) / TICK_MS + Math.max(0, aheadTicks - 1));
-  const maxExcess = Math.max(0, ...poseFlags.map((flag) => flag[2] - held(flag)));
+  const maxExcess = maxOf(poseFlags.map((flag) => flag[2] - held(flag)), 0);
   const backward = poseFlags.filter((flag) => flag[3] - held(flag) > 0.3).length;
   const poseUnjudged = poseFlags.filter((flag) => (flag[2] > 0.5 && flag[2] - held(flag) <= 0.5) || (flag[3] > 0.3 && flag[3] - held(flag) <= 0.3)).length;
   const steps = survivors.reduce((sum, client) => sum + client.poseSteps.length, 0);
@@ -898,9 +842,9 @@ async function main() {
   if (stats.backpressureCloses === 0 && survivors.every((client) => !client.closed)) pass('no backpressure closes', `dropped snapshots ${stats.droppedSnapshots}`);
   else fail('no backpressure closes', `closes ${stats.backpressureCloses}, survivors closed ${survivors.filter((c) => c.closed).length}`);
   // in-process, the ticks a starved interval preempted are not judged (their wall cost is the machine's)
-  const tickCosts = loop ? { p95: quantile(judged.tickCosts, 0.95), p50: quantile(judged.tickCosts, 0.5), max: Math.max(0, ...judged.tickCosts) } : stats.tickMs;
-  const tickDetail = loop ? `; ${judged.tickCosts.length} ticks judged, ${judged.ticksUnjudged} preempted (all ticks p95 ${stats.tickMs.p95.toFixed(2)} ms)` : '';
-  if (loop && judged.tickCosts.length < MIN_JUDGED_TICKS) starved('server tick p95', `${judged.tickCosts.length} ticks judged, ${judged.ticksUnjudged} preempted`);
+  const tickCosts = { p95: quantile(judged.tickCosts, 0.95), p50: quantile(judged.tickCosts, 0.5), max: maxOf(judged.tickCosts, 0) };
+  const tickDetail = `; ${judged.tickCosts.length} ticks judged, ${judged.ticksUnjudged} preempted (all ticks p95 ${stats.tickMs.p95.toFixed(2)} ms)`;
+  if (judged.tickCosts.length < MIN_JUDGED_TICKS) starved('server tick p95', `${judged.tickCosts.length} ticks judged, ${judged.ticksUnjudged} preempted`);
   else if (tickCosts.p95 <= TICK_BUDGET_MS) pass('server tick p95', `${tickCosts.p95.toFixed(2)} ms (p50 ${tickCosts.p50.toFixed(2)}, max ${tickCosts.max.toFixed(2)})${tickDetail}`);
   else fail('server tick p95', `${tickCosts.p95.toFixed(2)} ms > ${TICK_BUDGET_MS}${tickDetail}`);
   if (durationS >= 60 && rssSamples.length >= 2) {
@@ -912,7 +856,7 @@ async function main() {
   // in-process, a window is judged on the loop's own timeline: every tick it was due is run or dropped, and a drop is the
   // server's only past the ticks its gap's starved ms account for (matched by the loop's drop counter). A wall-clock
   // count came up short under load: starvation inside the loop's last batch left it owing ticks at the window's end.
-  const machineTicksIn = (window) => (loop ? judged.stalls : [])
+  const machineTicksIn = (window) => judged.stalls
     .filter((stall) => stall.droppedAfter > window.droppedFrom && stall.droppedAfter <= window.droppedTo)
     .reduce((sum, stall) => sum + stall.machineTicks, 0);
   const timelineShare = (window) => (window.ticks + machineTicksIn(window)) / Math.max(1, window.ticks + window.droppedTo - window.droppedFrom);
@@ -921,12 +865,10 @@ async function main() {
     const machineTicks = machineTicksIn(departure);
     const due = departure.ticks + departure.droppedTo - departure.droppedFrom;
     // 110 of the 120 ticks of 2 s: in-process, that share of the ticks due
-    const ran = loop ? Math.round(timelineShare(departure) * 120) : departure.ticks;
+    const ran = Math.round(timelineShare(departure) * 120);
     const leaveStalls = judged.stalls.filter((stall) => stall.atMs >= departure.fromMs && !planted(stall.startMs, stall.atMs));
-    const stallsAfter = loop ? leaveStalls.filter((stall) => serverDropped(stall) > 0).length : stats.loop.stalls - departure.stallsBefore;
-    const leaveDetail = loop
-      ? `${departure.ticks} ticks run and ${machineTicks} taken by the machine of ${due} due in the 2 s after ${Math.floor(clientCount / 2)} departures (${ran} of 120), stalls ${stallsAfter} (${leaveStalls.length - stallsAfter} more the machine's)`
-      : `${departure.ticks} ticks in the 2 s after ${Math.floor(clientCount / 2)} departures, stalls ${stallsAfter}`;
+    const stallsAfter = leaveStalls.filter((stall) => serverDropped(stall) > 0).length;
+    const leaveDetail = `${departure.ticks} ticks run and ${machineTicks} taken by the machine of ${due} due in the 2 s after ${Math.floor(clientCount / 2)} departures (${ran} of 120), stalls ${stallsAfter} (${leaveStalls.length - stallsAfter} more the machine's)`;
     if (ran >= 110 && stallsAfter === 0) pass('half leave, no stall', leaveDetail);
     else fail('half leave, no stall', leaveDetail);
   }
@@ -935,15 +877,15 @@ async function main() {
   else fail('creator killed, match runs', `phase ${stats.phase}, verdict ${stats.verdict}, creator present ${!creatorGone}`);
   // in-process, a second's rate is its timeline share at 60 Hz, and the timeline itself must keep up with the wall clock
   // (ticks run and dropped over the measured run: a loop that ticked slow without dropping fails here)
-  const windowRate = (window) => (loop ? timelineShare(window) * TICK_HZ : window.ticks / ((window.toMs - window.fromMs) / 1000));
+  const windowRate = (window) => timelineShare(window) * TICK_HZ;
   const rateJudged = rateWindows.filter((window) => !planted(window.fromMs, window.toMs));
   const rate = quantile(rateJudged.map(windowRate), 0.05);
   const wallRate = quantile(rateWindows.map((window) => window.ticks / ((window.toMs - window.fromMs) / 1000)), 0.05);
   const runMs = rateWindows.length ? rateWindows.at(-1).toMs - rateWindows[0].fromMs : 0;
   const runDue = rateWindows.reduce((sum, window) => sum + window.ticks + window.droppedTo - window.droppedFrom, 0);
-  const timelineKept = loop ? runDue / (runMs / TICK_MS) : 1;
+  const timelineKept = runDue / (runMs / TICK_MS);
   const machineStalls = judged.stalls.filter((stall) => serverDropped(stall) === 0).length;
-  const rateDetail = `dropped ${stats.loop.droppedTicks}, stalls ${stats.loop.stalls}${loop ? ` (${machineStalls} wholly the machine's, ${judged.stalls.reduce((sum, stall) => sum + stall.machineTicks, 0)} of the dropped ticks the machine's); wall p05 ${wallRate.toFixed(1)} Hz, timeline ${(timelineKept * 100).toFixed(1)} % of the wall clock` : ''}, late wake max ${stats.loop.lateWakeupMaxMs.toFixed(0)} ms`;
+  const rateDetail = `dropped ${stats.loop.droppedTicks}, stalls ${stats.loop.stalls} (${machineStalls} wholly the machine's, ${judged.stalls.reduce((sum, stall) => sum + stall.machineTicks, 0)} of the dropped ticks the machine's); wall p05 ${wallRate.toFixed(1)} Hz, timeline ${(timelineKept * 100).toFixed(1)} % of the wall clock, late wake max ${stats.loop.lateWakeupMaxMs.toFixed(0)} ms`;
   if (rate >= 57 && timelineKept >= 0.98) pass('tick rate', `p05 ${rate.toFixed(1)} Hz, ${rateDetail}`);
   else fail('tick rate', `p05 ${rate.toFixed(1)} Hz, ${rateDetail}`);
   // the negative control: the planted stall spent its CPU, so the ticks it dropped are the server's
