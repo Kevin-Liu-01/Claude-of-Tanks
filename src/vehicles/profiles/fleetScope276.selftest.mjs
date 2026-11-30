@@ -91,10 +91,12 @@ const MOVED_ON_PURPOSE = Object.freeze({
   })])),
   // leo2-wedge-fit-280 7f4572b3b3 (Main ruling 2026-11-28; Kevin approved the armour): the Leopard 2 frontal wedges start
   // on their drawn cheeks, and the 2A5 and 2A5 DK wedges carry armour. Merged at 95821113c5; kinds measured by integ-279
-  // fleetScope276 on b5da57a594
+  // fleetScope276 on b5da57a594. leo2a7-cheeks-fenders-280 (Kevin 2026-11-30, Main's moved-ids report): the cheek backs
+  // stand on the body's front station, the sight floor's back is squared and the window wall filled; the turret's
+  // collision hulls and the plate fits on the new cheeks follow; the 2A7V and 2A7 DK carry front fenders (no armour)
   ...Object.fromEntries(['leo2a5', 'leo2a5dk', 'leo2a5m', 'leo2a6m', 'leo2a7v', 'leo2a7dk'].map((id) => [id, Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
-    why: 'leo2-wedge-fit-280 7f4572b3b3 (Main ruling 2026-11-28; Kevin approved the armour): Leopard 2 frontal wedges start on their drawn cheeks; the 2A5/2A5 DK wedges carry armour [armor, build, anatomy]',
+    why: 'leo2-wedge-fit-280 7f4572b3b3 (Main ruling 2026-11-28; Kevin approved the armour): Leopard 2 frontal wedges start on their drawn cheeks; the 2A5/2A5 DK wedges carry armour [armor, build, anatomy]; leo2a7-cheeks-fenders-280: the cheek backs stand on the body, the turret collision and cheek plate fits follow; 2A7 front fenders [armor, build, anatomy]',
   })])),
   // era-seat-279 608fa61b2b (Main ruling 2026-11-28, era-seat ledger approved): floating ERA cassettes seat on the drawn
   // surface behind them, so the armour that is their collision follows. challenger3 also moves by slab-mirror's settle

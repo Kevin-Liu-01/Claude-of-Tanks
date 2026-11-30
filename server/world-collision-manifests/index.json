@@ -19,8 +19,8 @@
       "concealers": 1228
     },
     "winter": {
-      "bytes": 1677979,
-      "sha256": "05255121aaaecfcf653f73f784515c103f0ec5c88a733addc7ff044ac29d882c",
+      "bytes": 1677993,
+      "sha256": "6c4ad77f2c5da25003cb0f25d7c533db1fe86c506f34dbb1c0a0f939e606bc7b",
       "obstacles": 8432,
       "colliders": 8565,
       "concealers": 7259
@@ -68,8 +68,8 @@
       "concealers": 8325
     },
     "fjord": {
-      "bytes": 2212205,
-      "sha256": "9ba6f188f58d6242f35529c35f7d079370603ec6f102594bb2fce5d6d7cccdfc",
+      "bytes": 2212206,
+      "sha256": "a1538389abbc5030a6815d2cd1547d59b3233dd2fb3dc74bbf846802ca4e5020",
       "obstacles": 7119,
       "colliders": 7952,
       "concealers": 6854
@@ -110,8 +110,8 @@
       "concealers": 1036
     },
     "foundry": {
-      "bytes": 1844898,
-      "sha256": "282c1f203a154995d0f542745fe965490258c7153a0df7bf3985bdd1afa53257",
+      "bytes": 1844901,
+      "sha256": "35973575812e0721f00edd77944149e2bd9921f39ee8754a2771429a0661d0b6",
       "obstacles": 4118,
       "colliders": 5023,
       "concealers": 2730
@@ -253,8 +253,8 @@
         "concealers": 1228
       },
       "winter": {
-        "bytes": 1756197,
-        "sha256": "32c95c03baf06eaeda97f4d999c33c97c7fd561608b144af46dc2a6024766636",
+        "bytes": 1756211,
+        "sha256": "c918c84869e837cd3d940fad3662052ce75f09128c42de9341d7a56115aac805",
         "obstacles": 8471,
         "colliders": 8566,
         "concealers": 7234
@@ -302,8 +302,8 @@
         "concealers": 7990
       },
       "fjord": {
-        "bytes": 2305005,
-        "sha256": "326f2242d17ec7c6431b08b00be1ff7864f07445d67081c5371992e53d448db1",
+        "bytes": 2305004,
+        "sha256": "170df220959f97a6030e5d9f173b52f477c7a5f879b8519070e4cf0395eaf1ee",
         "obstacles": 7192,
         "colliders": 7977,
         "concealers": 6854
@@ -344,8 +344,8 @@
         "concealers": 1036
       },
       "foundry": {
-        "bytes": 1844898,
-        "sha256": "282c1f203a154995d0f542745fe965490258c7153a0df7bf3985bdd1afa53257",
+        "bytes": 1844901,
+        "sha256": "35973575812e0721f00edd77944149e2bd9921f39ee8754a2771429a0661d0b6",
         "obstacles": 4118,
         "colliders": 5023,
         "concealers": 2730

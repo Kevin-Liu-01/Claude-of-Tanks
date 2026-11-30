@@ -2809,6 +2809,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/leopard2A6UA.selftest.mjs',
     // 280 (leo2-wedge-fit-280): every Leopard 2 wedge starts on its turret's drawn cheeks, no turret front beside it
     'src/vehicles/profiles/leopardWedgeFit.selftest.mjs',
+    // 280 (leo2a7-cheeks-fenders-280): the 2A7s' front track runs covered by their fenders, the German flap's V wire
+    'src/vehicles/profiles/leopard2A7FrontFender.selftest.mjs',
     'src/vehicles/profiles/type99Armor.selftest.mjs',
     // 262 (the Merkava family builder): the six marks' structure, guns and packages, and their guns over their hulls; the
     // old pile's fit receipts (merkavaGunCradle, merkavaRunningGear, merkava1bFit, merkava2Fit, merkava3Fit,

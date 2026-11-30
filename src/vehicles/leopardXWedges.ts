@@ -8,6 +8,10 @@
 // roots were authored inside the cheek fronts, so the cheeks' front faces showed around them, 15 cm under the 2A5's and
 // over the 2A7V's ridge. Each wedge now starts on its own drawn cheek fronts, as the 2A6's is the forward run of its
 // cheeks; profiles/leopardWedgeFit.selftest.mjs reads the drawn turrets.)
+// (leo2a7-cheeks-fenders-280, the owner 2026-11-30: "I can see the turret through this cheek": the cheeks' back sections
+// were authored smaller than the body shell's front section they start on, so the body's front face stood 17 cm over the
+// 2A7's outward-falling forward cheek. Each cheek now starts on the body's drawn front section, as each wedge starts on
+// its cheeks: the body's front station lives here and the builders draw it from here.)
 import type { ArmorPlate, Vec3Tuple } from './specHelpers.ts';
 
 /** [z, left x, right x, bottom y, top y], hull-frame metres. */
@@ -25,33 +29,36 @@ export function leopardXShellRing([, left, right, bottom, top]: WedgeStation, be
 }
 
 /** A leopardX turret's cheek front as opticPocket draws it: the narrow left cheek, the sight's open approach between
- *  x0 and x1 over its floor, and the right cheek (on the 2A7V its measured forward cheek, LEOPARD_A7_FORWARD_CHEEK). */
+ *  x0 and x1 over its floor, and the right cheek (on the 2A7V its measured forward cheek, LEOPARD_A7_FORWARD_CHEEK).
+ *  `body` is the body shell's front station (the builder's last shell station, drawn from here) and its bevels; the
+ *  cheeks and the sight floor start on it at its z. */
 export interface LeopardXCheekFront {
-  readonly back: number; readonly mouth: number; readonly x0: number; readonly x1: number;
+  readonly body: WedgeStation; readonly bodyBevel?: readonly [bevel: number, upper: number]; readonly mouth: number; readonly x0: number; readonly x1: number;
   readonly floor: number; readonly roof: number; readonly outerLeft: number; readonly outerRight: number;
   readonly bottom: number; readonly frontRoof?: number; readonly cheekShoulder?: number; readonly mouthInset?: number;
   readonly frontBottomRise?: number; readonly sourceA7Cheek?: boolean;
 }
 
 export const LEOPARD_X_CHEEKS = Object.freeze({
-  leo2a7v: { back: 1.65, mouth: 2.51, x0: -1.025, x1: -.60, floor: 2.352, roof: 2.61, outerLeft: -1.56, outerRight: 1.48,
+  leo2a7v: { body: [1.65, -1.56, 1.48, 1.748, 2.601], mouth: 2.51, x0: -1.025, x1: -.60, floor: 2.352, roof: 2.61, outerLeft: -1.56, outerRight: 1.48,
     bottom: 1.75, sourceA7Cheek: true },
-  leo2a6m: { back: 1.64, mouth: 2.43, x0: -1.04, x1: -.56, floor: 2.15, roof: 2.46, frontRoof: 2.302, outerLeft: -1.27,
+  leo2a6m: { body: [1.66, -1.27, 1.283, 1.741, 2.459], mouth: 2.43, x0: -1.04, x1: -.56, floor: 2.15, roof: 2.46, frontRoof: 2.302, outerLeft: -1.27,
     outerRight: 1.283, bottom: 1.738 },
-  leo2a5m: { back: 1.355, mouth: 2.28, x0: -1.10, x1: -.65, floor: 2.12, roof: 2.38, outerLeft: -1.497, outerRight: 1.375,
+  leo2a5m: { body: [1.36, -1.496, 1.374, 1.675, 2.374], mouth: 2.28, x0: -1.10, x1: -.65, floor: 2.12, roof: 2.38, outerLeft: -1.497, outerRight: 1.375,
     bottom: 1.675 },
-  leo2a5: { back: 1.62, mouth: 2.41, x0: -1.02, x1: -.55, floor: 2.10, roof: 2.39, frontRoof: 2.235, outerLeft: -1.39,
+  leo2a5: { body: [1.64, -1.22, 1.22, 1.679, 2.37], bodyBevel: [.028, .045], mouth: 2.41, x0: -1.02, x1: -.55, floor: 2.10, roof: 2.39, frontRoof: 2.235, outerLeft: -1.39,
     outerRight: 1.39, bottom: 1.704, cheekShoulder: 2.06, mouthInset: .17, frontBottomRise: 0 },
 } as const satisfies Record<string, LeopardXCheekFront>);
 
-/** The cheek and sight-floor stations opticPocket lofts, back to mouth. */
+/** The cheek and sight-floor stations opticPocket lofts forward of their back sections (leopardXCheekBacks), to the
+ *  mouth. */
 export function leopardXCheekStations(cfg: LeopardXCheekFront): { left: WedgeStation[]; right: WedgeStation[];
   floor: WedgeStation[] } {
-  const { back, mouth, x0, x1, floor, roof, outerLeft, outerRight, bottom } = cfg;
+  const { mouth, x0, x1, floor, roof, outerLeft, outerRight, bottom } = cfg, back = cfg.body[0];
   const frontRoof = cfg.frontRoof ?? Math.max(floor + .026, roof - .30);
   const inset=cfg.mouthInset??.31, rise=cfg.frontBottomRise??.16;
-  const left:WedgeStation[]=[[back,outerLeft,x0,bottom,roof]];
-  const right:WedgeStation[]=[[back,x1,outerRight,bottom,roof]];
+  const left:WedgeStation[]=[];
+  const right:WedgeStation[]=[];
   if(cfg.cheekShoulder!==undefined) {
     const k=(cfg.cheekShoulder-back)/(mouth-back);
     left.push([cfg.cheekShoulder,outerLeft-.03,x0,bottom,roof+(frontRoof-roof)*k]);
@@ -59,14 +66,59 @@ export function leopardXCheekStations(cfg: LeopardXCheekFront): { left: WedgeSta
   }
   left.push([mouth,Math.min(outerLeft+inset,x0-.065),x0,bottom+rise,frontRoof]);
   right.push([mouth,x1,Math.max(outerRight-inset,x1+.065),bottom+rise,frontRoof]);
-  return { left, right, floor: [[back, x0 - .012, x1 + .012, bottom, floor],
-    [mouth + .005, x0 - .012, x1 + .012, bottom + .16, floor - .012]] };
+  return { left, right, floor: [[mouth + .005, x0 - .012, x1 + .012, bottom + .16, floor - .012]] };
 }
 
-/** The 2A7V's measured forward (right) cheek, [z, outer, ridge, bottom, left top, peak, outer top]: its raised ridge runs
- *  diagonally in plan and its outer armour falls about .27 m per lateral metre; its last row is the cheek's mouth. */
+/** An octagon's corner cuts: how far its bottom and top corners run in, and how far its side corners run down/up. */
+interface Chamfer { readonly bevel: number; readonly lower: number; readonly upper: number }
+
+/** The cuts leopardXShellRing makes on a station. */
+function shellChamfer([, left, right, bottom, top]: WedgeStation, bevelWidth = .12, upperDepth = .16): Chamfer {
+  const depth = top - bottom;
+  return { bevel: Math.min(bevelWidth, (right - left) * .16), lower: Math.min(.105, depth * .23),
+    upper: Math.min(upperDepth, depth * .32) };
+}
+
+/** leopardXShellRing's corner order, with each side's own cuts. */
+function octagon(left: number, right: number, bottom: number, top: number, l: Chamfer, r: Chamfer): Ring {
+  return [[left + l.bevel, bottom], [right - r.bevel, bottom], [right, bottom + r.lower], [right, top - r.upper],
+    [right - r.bevel, top], [left + l.bevel, top], [left, top - l.upper], [left, bottom + l.lower]];
+}
+
+/** A cheek's corner where it meets the sight's approach: square to the body face (2 mm, so the loft keeps 8 corners). */
+const SQUARE: Chamfer = Object.freeze({ bevel: .002, lower: .002, upper: .002 });
+
+/**
+ * The cheeks' and sight floor's back sections, hull frame at the body's front z: each covers the body shell's drawn front
+ * section across its band and its own authored back outline (the 2A5's cheeks stand proud of its body), so no body front
+ * face shows round a cheek. Outer corners take the smaller of the body's and the cheek's cuts, so the cut stays inside
+ * both; the corners on the sight's approach are square, as the body face there is, and so is the sight floor's back (its
+ * cut corners left notches of body face beside the approach's walls). The 2A7V's forward cheek starts as
+ * the body's own front section right of the approach (its measured rows run forward from there).
+ */
+export function leopardXCheekBacks(cfg: LeopardXCheekFront): { readonly z: number; readonly left: Ring;
+  readonly right: Ring; readonly floor: Ring } {
+  const { body, x0, x1, floor, roof, outerLeft, outerRight, bottom } = cfg, [z] = body;
+  const [bevel, upper] = cfg.bodyBevel ?? [.12, .16];
+  const bodyCut = shellChamfer(body, bevel, upper), low = Math.min(bottom, body[3]), high = Math.max(roof, body[4]);
+  const cut = (station: WedgeStation): Chamfer => {
+    const own = shellChamfer(station);
+    return { bevel: Math.min(own.bevel, bodyCut.bevel), lower: Math.min(own.lower, bodyCut.lower),
+      upper: Math.min(own.upper, bodyCut.upper) };
+  };
+  const leftEdge = Math.min(outerLeft, body[1]), rightEdge = Math.max(outerRight, body[2]);
+  const left = octagon(leftEdge, x0, low, high, cut([z, leftEdge, x0, low, high]), SQUARE);
+  const right = cfg.sourceA7Cheek
+    ? fromLowest(clipBand(leopardXShellRing(body, bevel, upper), x1, Infinity))
+    : octagon(x1, rightEdge, low, high, SQUARE, cut([z, x1, rightEdge, low, high]));
+  return { z, left, right, floor: octagon(x0 - .012, x1 + .012, low, floor, SQUARE, SQUARE) };
+}
+
+/** The 2A7V's measured forward (right) cheek forward of its back section (leopardXCheekBacks: the body's front section),
+ *  [z, outer, ridge, bottom, left top, peak, outer top]: its raised ridge runs diagonally in plan and its outer armour
+ *  falls about .27 m per lateral metre; its last row is the cheek's mouth. (Its measured first row at the body's z, top
+ *  2.40 outboard and its lower corner at 1.99, stood inside the body's front section and left 17 cm of it showing.) */
 export const LEOPARD_A7_FORWARD_CHEEK: readonly (readonly number[])[] = Object.freeze([
-  [1.65,1.48,.70,1.75,2.61,2.61,2.40],
   [2.10,1.45,.45,1.8306,2.54285,2.56965,2.3017],
   [2.30,1.39,.30,1.8927,2.45903,2.52886,2.2363],
   [2.51,1.17,.10,1.930,2.3709,2.4904,2.2057],
