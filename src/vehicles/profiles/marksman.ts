@@ -3,7 +3,7 @@
 // Marksman turret (profiles/marksmanTurret.ts, its datums profiles/marksmanFrame.ts) on each hull's own ring.
 //   - marksman_t55, Finland's ItPsv 90 (photo 01, Helsinki, "Ps465-22"): the fleet's T-55A hull and running gear as the
 //     T-55A builds them (profiles/t54Family.ts buildT55AHull: five road wheels, the T-55's deck, the fender tanks and the
-//     two drums across the stern) with the photograph's two hull options, Finland's side skirts (marksman-t55-skirts-280) and
+//     two drums across the stern) with the photograph's two hull options, the T-80 family's rubber skirts (marksman-t55-skirts-280) and
 //     the smooth front mudguards (fix round 1), the turret on the T-55 ring's adapter, its pods in the turret's paint;
 //   - itpsv_leopard2, the ItPsv Leopard 2 (photos 02-08): the Leopard 2A4's hull and running gear with the 2A4's own
 //     options (profiles/leopard2Hull.ts, as profiles/leopard2A4Family.ts builds the leo2a4: seven road wheels, the skirts,
@@ -22,7 +22,7 @@ import { addLeo2A4HullKit } from './leopard2A4Kit.ts';
 import { buildMarksmanTurret } from './marksmanTurret.ts';
 
 function* buildMarksmanT55Steps(P: TankBuilderPort): TankProfileBuild {
-  const hull = buildT55AHull(P, { finnishSkirts: true, smoothMudguards: true });
+  const hull = buildT55AHull(P, { rubberSkirts: true, smoothMudguards: true });
   yield 'buildMarksmanT55Hull';
   buildMarksmanTurret(P, { adapter: 't55', ring: hull.ringPivot, darkPods: false });
 }

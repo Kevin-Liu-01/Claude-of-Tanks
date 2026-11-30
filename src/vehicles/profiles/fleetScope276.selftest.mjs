@@ -114,6 +114,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // slab-mirror-279 (Main ruling 2026-11-28): vt4a1 and raiju_ifv were in the lane's settled-ids census; the settle
   // re-splits quads and moves no corner. Neither was recorded by its row (vt4a1 is a TARGET, raiju_ifv had a prose row),
   // so roof-pocket-census caught them at integ-279 checkpoint B; these rows record the move
+  // marksman-t55-skirts-280 (Kevin 2026-11-30, "update the marksma t55 sideskirts too!" then "like how we did the t80
+  // skirts"; Main accepted the moved list): the hull hangs the T-80's rubber skirts. Equipment, no plates: the build moves,
+  // armour and anatomy hold
+  marksman_t55: Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: "marksman-t55-skirts-280 (Kevin 2026-11-30; Main accepted the moved list): the T-80's segmented rubber skirts on the T-55 fender line [build]",
+  }),
   vt4a1: Object.freeze({
     kinds: Object.freeze(['build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27; kinds measured 2026-11-28 by slab-mirror-279-fb): the settled slab split, 10 quads re-split on hullExternalArmor and the turret (anatomy: turret sourceHash only; its turret fill 3 voxels fewer) [build, anatomy]; a TARGET, so the row records the move',

@@ -23,7 +23,8 @@ import { KIT, FITTINGS, muzzleBore } from './kit.ts';
 import { sectionSolid, type SectionPoint } from './sectionSolid.ts';
 import { tubeGun } from './russia.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
-import { namedPart } from './namedPart.ts';
+import { rubberSkirtRun } from './rubberSkirt.ts';
+import { skirtSections } from './rubberSkirtSheets.ts';
 
 type Vec3 = [number, number, number];
 
@@ -626,94 +627,30 @@ function buildFamilyTurret(P: TankBuilderPort, v: T54Variant): void {
 interface T54FamilyHullOptions {
   /** The front mudguards without their three pressed ribs (Finland's ItPsv 90, photo 01: smooth curved scoops). */
   readonly smoothMudguards?: boolean;
-  /** Finland's side skirts (the ItPsv 90, Commons File:Marksman_SPAAG.jpg; the same fitting on the Finnish T-55M,
-   * File:Parola_Tank_Museum_073_-_T-55_(26793833929).jpg): flat pale panels on a bolted rail along the fender edge, a
-   * curved front piece over the idler and a rear panel rising over the sprocket (addFinnishSkirts). */
-  readonly finnishSkirts?: boolean;
+  /** The T-80 family's segmented rubber skirts on the fender lip (profiles/rubberSkirt.ts; the owner 2026-11-30, for the
+   * Marksman (T-55): "i wanted the skirts to look like how we did the t80 skirts"): addRubberSkirts. */
+  readonly rubberSkirts?: boolean;
 }
 
-/** The skirts' datums (marksman-t55-skirts-280; docs/references/tanks/marksman_t55.md gap table). */
-const FINNISH_SKIRT = Object.freeze({
-  /** the rail on the fender lip's outer face, 6 cm deep, over the shelf's run */
-  railX0: FENDER_OUT, railX1: FENDER_OUT + 0.020, railY0: FENDER_Y - 0.060, railY1: FENDER_Y + 0.010, z0: -2.94, z1: 2.58,
-  /** the panels, 15 mm thick, hung plumb on the rail's face; their top 1.5 cm up its face */
-  panelX0: FENDER_OUT + 0.020, panelT: 0.015, topY: FENDER_Y - 0.045,
-  /** the foot 0.65 m over the ground (P2: 0.19-0.24 m under the wheel tops, 0.855), so three quarters of a wheel shows */
-  footY: 0.65,
-  /** eight flat panels and the tapered rear panel along the shelf (about 0.6 m: P2 0.59-0.68 m), 12 mm seams */
-  panels: 9, seam: 0.012,
-  /** the rear panel's foot at the rear fender, over the sprocket's top (P2) */
-  rearFootY: 0.85,
-  /** the front piece: from a seam ahead of the last panel to its point over the idler, its top up the scoop lip's face */
-  frontZ0: 2.592, frontTipZ: 3.00, frontTipY: 0.89, frontX0: FENDER_OUT + 0.014,
-  /** the arched cutout at the foot of the panel over the third road wheel (P1 right, P2 left) */
-  cutoutZ: -0.05, cutoutHalfW: 0.07, cutoutH: 0.10,
-});
+/** The rubber skirts' hang line on the T-55 (marksman-t55-skirts-280): the sheets' tops at the fender lip's outer face
+ * (the lip: x 1.629-1.641, y 1.035-1.105, under the shelf's 1.125), seven sheets along the shelf from the rear fender to
+ * the front scoop, as the T-80 hangs seven. Their foot at 0.65 m covers the track's top run and the wheels' top quarter
+ * (the T-80's sheets fall about 0.65 m from its higher fender), rising over the sprocket to 0.80 m at the rear as the
+ * T-80's rises over its own. The face leans out 4 cm over the sheet's depth; the sheets' kick stays inside |x| 1.72
+ * (3.44 m over the skirts), the builder tucking the whole run inboard by any overshoot. */
+const RUBBER_SKIRT = Object.freeze({ z0: -2.94, z1: 2.58, sheets: 7, top: 1.10, foot: 0.65, rearFoot: 0.80, rearZ: -2.45,
+  x0: 1.643, lean: 0.040, outerLimit: 1.72 });
 
-/** A flat plate between x0 and x1 whose (z, y) outline is `outline` (any winding). */
-function plateOutlineX(outline: readonly (readonly [number, number])[], x0: number, x1: number): THREE.BufferGeometry {
-  const shape = new THREE.Shape(outline.map(([z, y]) => new THREE.Vector2(z, y)));
-  // the shape's (u, v) is (z, y); its depth runs along +w, which a -90 degree turn about y lays along -x
-  const g = new THREE.ExtrudeGeometry(shape, { depth: x1 - x0, steps: 1, bevelEnabled: false, curveSegments: 4 });
-  g.rotateY(-Math.PI / 2);
-  g.translate(x1, 0, 0);
-  return g;
-}
-
-/**
- * Finland's side skirts (the ItPsv 90, P1 Commons File:Marksman_SPAAG.jpg; P2 the Finnish T-55M at Parola,
- * File:Parola_Tank_Museum_073_-_T-55_(26793833929).jpg, the same fitting): a bolted rail along the fender lip carries
- * flat panels hung plumb (P1's are pale and weathered against the dark green hull), about 0.6 m long with narrow seams,
- * their foot 0.65 m over the ground so three quarters of each road wheel shows. The rear panel's foot rises to 0.85 m at
- * the rear fender over the sprocket; a curved front piece, its top up the front mudguard's lip, covers the idler under
- * the scoop, its foot rising forward to the idler's top; the panel over the third road wheel has an arched cutout at its
- * foot; hinge knuckles pair at alternate seams (P2). Every piece is tagged (namedPart 'skirt:*') for the receipt
- * (marksmanSkirts.selftest.mjs). Outboard of the track's outer edge (1.623 m) everywhere.
- */
-function addFinnishSkirts(P: TankBuilderPort): void {
-  const S = FINNISH_SKIRT, { box, cylX, cylY } = KIT;
-  const step = (S.z1 - S.z0 + S.seam) / S.panels, arc = P.q ? 8 : 4;
+/** The T-80 family's skirts (profiles/rubberSkirt.ts) hung on the T-55's fender lip: separate black rubber sheets with open
+ * joints, each under its own clamp strip and bolt row, leaning and twisting one by one, their lower corners flared and
+ * curled over a beaded hem. Tagged ('skirt:*') for the receipt (marksmanSkirts.selftest.mjs). */
+function addRubberSkirts(P: TankBuilderPort): void {
+  const S = RUBBER_SKIRT;
+  const foot = (z: number): number => z >= S.rearZ ? S.foot : S.foot + (S.rearFoot - S.foot) * Math.min(1, (S.rearZ - z) / (S.rearZ - S.z0));
   for (const side of [-1, 1]) {
-    // a plate between |x| a and b on this side
-    const plate = (outline: readonly (readonly [number, number])[], a: number, b: number): THREE.BufferGeometry =>
-      plateOutlineX(outline, side > 0 ? a : -b, side > 0 ? b : -a);
-    const railX = side * (S.railX0 + S.railX1) / 2;
-    P.addEquipment('hullPaleGrey', namedPart(box(S.railX1 - S.railX0, S.railY1 - S.railY0, S.z1 - S.z0), 'skirt:rail'),
-      railX, (S.railY0 + S.railY1) / 2, (S.z0 + S.z1) / 2);
-    const px0 = S.panelX0, px1 = S.panelX0 + S.panelT;
-    for (let k = 0; k < S.panels; k++) {
-      const z0 = S.z0 + k * step, z1 = z0 + step - S.seam;
-      let outline: [number, number][];
-      if (k === 0) {
-        // the rear panel: its foot rises to the rear fender over the sprocket
-        outline = [[z0, S.rearFootY], [z1, S.footY], [z1, S.topY], [z0, S.topY]];
-      } else if (S.cutoutZ > z0 && S.cutoutZ < z1) {
-        // the arched cutout at the foot: two sides and a half-round head
-        const c = S.cutoutZ, w = S.cutoutHalfW, spring = S.footY + S.cutoutH - w;
-        outline = [[z0, S.footY], [c - w, S.footY], [c - w, spring]];
-        for (let i = 1; i < arc; i++) { const a = Math.PI - (i / arc) * Math.PI; outline.push([c + Math.cos(a) * w, spring + Math.sin(a) * w]); }
-        outline.push([c + w, spring], [c + w, S.footY], [z1, S.footY], [z1, S.topY], [z0, S.topY]);
-      } else {
-        outline = [[z0, S.footY], [z1, S.footY], [z1, S.topY], [z0, S.topY]];
-      }
-      P.addEquipment('hullPaleGrey', namedPart(plate(outline, px0, px1), `skirt:panel${k}`));
-      // two bolts on the rail over each panel
-      for (const f of [0.25, 0.75]) {
-        P.addEquipment('hullDark', namedPart(cylX(0.011, 0.010, 8), 'skirt:bolt'), side * (S.railX1 + 0.005),
-          (S.railY1 + S.topY) / 2, z0 + (z1 - z0) * f);
-      }
-      // hinge knuckles at alternate seams, a third and two thirds down the panel
-      if (k > 0 && k % 2 === 0) {
-        for (const f of [1 / 3, 2 / 3]) {
-          P.addEquipment('hullDark', namedPart(cylY(0.013, 0.013, 0.06, 8), 'skirt:hinge'), side * (px1 + 0.010),
-            S.topY - (S.topY - S.footY) * f, z0 - S.seam / 2);
-        }
-      }
-    }
-    // the curved front piece over the idler: its top up the scoop lip's outer face, its foot rising to the idler's top
-    const front: [number, number][] = [[S.frontZ0, S.footY], [S.frontTipZ, S.frontTipY], [2.95, 0.96], [2.87, 1.045],
-      [2.74, 1.085], [S.frontZ0, S.topY]];
-    P.addEquipment('hullPaleGrey', namedPart(plate(front, S.frontX0, S.frontX0 + S.panelT), 'skirt:front'));
+    rubberSkirtRun(P, { label: 't55-rubber-skirt', bucket: 'hullRubber', part: 'skirt', side,
+      sections: skirtSections(S.z0, S.z1, S.sheets), top: () => S.top, foot,
+      x: (z, y) => S.x0 + S.lean * (S.top - y) / (S.top - foot(z)), outerLimit: S.outerLimit });
   }
 }
 
@@ -725,7 +662,7 @@ function addT54FamilyHull(P: TankBuilderPort, o: T54FamilyHullOptions = {}): voi
   addHullFront(P);
   addFenderStowage(P);
   addHullRear(P);
-  if (o.finnishSkirts) addFinnishSkirts(P);
+  if (o.rubberSkirts) addRubberSkirts(P);
 }
 
 function buildT54Family(P: TankBuilderPort, v: T54Variant): void {

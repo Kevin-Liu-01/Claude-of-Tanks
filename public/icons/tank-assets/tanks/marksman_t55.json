@@ -797,16 +797,16 @@
       }
     ]
   },
-  "geometryHash": "6f6e06f7",
+  "geometryHash": "ec58531c",
   "metadataHash": "ac0f48d5",
   "presentationAnchor": {
-    "xM": -0.0002,
-    "zM": -0.1355
+    "xM": -0.0007,
+    "zM": -0.1374
   },
-  "presentationHash": "eff983c7",
+  "presentationHash": "0b7daf93",
   "presentationProjection": {
     "centerYM": 2.435,
-    "topHalfM": 5.1686,
+    "topHalfM": 5.1707,
     "sideHalfM": 2.6055
   },
   "appearance": {
@@ -825,7 +825,7 @@
       "armorPaint": 13,
       "opticGlass": 2,
       "gunmetal": 8,
-      "paleGrey": 1,
+      "hullRubber": 1,
       "trackSteel": 1,
       "unclassified": 5,
       "gearShadow": 2,
@@ -856,15 +856,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31006,
-      "sha256": "a70e95d1d7324edfe8feef9930bdbcf8549377bcd3559d14efc5edb6e4eafff8",
+      "bytes": 30264,
+      "sha256": "2727e3c780bfa5fb18d233d49ed59925e6dc8a51114ffd0d3b77faa76171654f",
       "thumbnail": {
         "file": "thumbs/marksman_t55_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12766,
-        "sha256": "98f89b1483c82f38b3f9fe13c4aa885444705e476a890706c2757230002dd952",
+        "bytes": 12474,
+        "sha256": "45a69a6eba341f3351cb356661a4dfd02df0d27ba40f0ed0633d93e7d4de3f8e",
         "frame": [2,91,226,250]
       }
     },
@@ -873,56 +873,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12002,
-      "sha256": "0f886c5fc394e2482fb6a3f071d559afa6288e11e21e73413df3c4a79885f1f7"
+      "bytes": 12720,
+      "sha256": "7f0adccc309bb287dc06d8bfb1e1b2e65d1bb1d7ce828d55de38095125d1cb2b"
     },
     "side": {
       "file": "marksman_t55_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11606,
-      "sha256": "fd15e9dc14e5b210e50351203caa75b06f96fd1240e9a8dd7b9b64fb3796cfa3"
+      "bytes": 11896,
+      "sha256": "c4f1d808c75125bf857e8b788812a23c4e4e63b591d8fc0ff4546fc17631ed07"
     },
     "topSilhouette": {
       "file": "marksman_t55_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1283,
-      "sha256": "5e122fcd9c5c32d05cc367fca843342edc0740ecf3acd04d4516b97c1c4a9b45"
+      "bytes": 1360,
+      "sha256": "366cebb9723947ebc6f24527207ff2146d88a26f615e71eaaea63c8bc27867b0"
     },
     "sideSilhouette": {
       "file": "marksman_t55_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4721,
-      "sha256": "6ed504bda3d92b85d170d0dfa23629fdd45ab600b96992d882adf647cb311634"
+      "bytes": 4791,
+      "sha256": "28ec017cf5a08a1956ebc261181c787c3a5ef722260d9a1a02f21defefc88c7b"
     },
     "armorSide": {
       "file": "marksman_t55_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24850,
-      "sha256": "85b418bd7a5b16768b6f62a6e19b058f49c5417efe88e944de961677a6bbbf43"
+      "bytes": 27514,
+      "sha256": "1b5e4e4cd983d6439d073588778778b0f9eea3dfa164f22061c4d5847b7a2780"
     },
     "modulesSide": {
       "file": "marksman_t55_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25124,
-      "sha256": "947234d231d2222a48fe91b1a8651dfde591e2e9e335d6bba3cba7514488a450"
+      "bytes": 27570,
+      "sha256": "ce8952ad7e4771191e9f27996d58eae16d2a796ecb58192e96b0ac2ce7f6384c"
     },
     "crewSide": {
       "file": "marksman_t55_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22534,
-      "sha256": "0cb466fd803272c59e163d5644a5f22ce9b2541cae53fcc5fdcf03e73d483937"
+      "bytes": 24922,
+      "sha256": "1973eadc67fe2a0b4a77a63598920e37fc45da6c26840a6b3ffbc1cfd3adc1fe"
     },
     "markings": {
       "file": "marksman_t55_markings.png",
@@ -935,8 +935,8 @@
     "technicalLabels": {
       "file": "marksman_t55_technical.json",
       "mime": "application/json",
-      "bytes": 4491,
-      "sha256": "b1d1d6f45403489c44b7b305f625743badf4dae2800b9fbacca2d8570d3736cf"
+      "bytes": 4500,
+      "sha256": "7d6873086c67e468081939aa575f8fbb9998d269ce702477b470f9a84986e77a"
     }
   }
 }

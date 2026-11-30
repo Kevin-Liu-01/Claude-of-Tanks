@@ -257,7 +257,7 @@ export const SELFTEST_SUITES = Object.freeze({
     // the Lvkv 9040 on the CV90 Mk 4, the K30 Biho on its K200 hull, the PZA Loara on the PT-91: frames, bores, sweeps
     'src/vehicles/profiles/type87.selftest.mjs',
     'src/vehicles/profiles/marksman.selftest.mjs',
-    // 280 (marksman-t55-skirts-280): the Marksman (T-55)'s Finnish skirts read as the photos from the side (tagged pieces)
+    // 280 (marksman-t55-skirts-280): the Marksman (T-55) hangs the T-80's segmented rubber skirts (tagged sheets, read from the side)
     'src/vehicles/profiles/marksmanSkirts.selftest.mjs',
     'src/vehicles/profiles/lvkv9040.selftest.mjs',
     'src/vehicles/profiles/k30Biho.selftest.mjs',

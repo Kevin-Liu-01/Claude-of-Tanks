@@ -51,7 +51,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // hull/barrel carry the camouflage map; wheels/detail/canvasCloth are scheme-tinted solids; the rest are fixed.
 const CAMO_KEYS = new Set(['hull', 'barrel']);
 const FINISH_OF_KEY = Object.freeze({
-  hull: 'camo', barrel: 'camo', wheels: 'scheme-paint', detail: 'solid-paint', canvasCloth: 'cloth', canvasPale: 'cloth', paleGrey: 'solid-paint',
+  hull: 'camo', barrel: 'camo', wheels: 'scheme-paint', detail: 'solid-paint', canvasCloth: 'cloth', canvasPale: 'cloth',
   dark: 'metal', weaponSteel: 'metal', rubber: 'rubber', glass: 'glass', wood: 'wood', bark: 'wood', spareTrack: 'metal', shadow: 'shadow',
 });
 

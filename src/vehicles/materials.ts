@@ -3840,13 +3840,6 @@ export function createTankMaterials(
     bumpMap: roughTex, bumpScale: 0.5, envMapIntensity: 0.1, // round 5: dead-matte cloth, as the OD canvas above
     side: THREE.DoubleSide,
   })));
-  // marksman-t55-skirts-280 (owner 2026-11-30, through Main: "pale grey for the skirts (match P1)"): a pale weathered
-  // grey for unpainted panels, Finland's T-55 side skirts as Commons File:Marksman_SPAAG.jpg shows them against the
-  // dark green hull. Fixed tone, never repainted (it is the panel's own finish, not the scheme's), rigid and one-sided.
-  const paleGrey = track(setup(new THREE.MeshStandardMaterial({
-    color: 0x82878a, roughness: 0.93, metalness: 0.0,
-    bumpMap: roughTex, bumpScale: 0.4, envMapIntensity: 0.14,
-  })));
   for (const rec of paintableRecs) shared.paintable.add(rec);
   const wood = track(setup(new THREE.MeshStandardMaterial({
     // round 4 (2026-10-07; wave 215 on the M60A1: "the crate reads as varnished mahogany furniture"): matte, greyer,
@@ -4028,7 +4021,6 @@ vec4 burntTri( sampler2D m, vec3 p, vec3 n, float sc ) {
   tagVehicleMaterial(barrel, 'armorPaint', 'barrel-paint');
   tagVehicleMaterial(canvasCloth, 'canvas', 'canvas');
   tagVehicleMaterial(canvasPale, 'canvasPale', 'canvas-pale');
-  tagVehicleMaterial(paleGrey, 'paleGrey', 'pale-grey');
   tagVehicleMaterial(wood, 'wood', 'wood');
   tagVehicleMaterial(bark, 'wood', 'bark');
   tagVehicleMaterial(burnt, 'burnt', 'burnt');
@@ -4055,7 +4047,7 @@ vec4 burntTri( sampler2D m, vec3 p, vec3 n, float sc ) {
 
   return {
     hull, wheels, wheelsRecessed, rubber, rubberCavity, detail, dark, shadow, trackLink, spareTrack, spareLink, glass, barrel,
-    canvasCloth, canvasPale, paleGrey, wood, bark, burnt,
+    canvasCloth, canvasPale, wood, bark, burnt,
     trackL, trackR, trackTexL, trackTexR,
     trackLinkM: 0.165 * 4, // meters of track per full texture repeat (4 links)
     prepareBurnt,
@@ -4331,7 +4323,7 @@ export function armorPaintMode(mat: THREE.Material): number {
   if (role === 'armorPaint') return mat.name === 'cot:barrel-paint' ? 0 : 1;
   // (263) canvas (a mantlet's boot, a tarp on the deck) by where it sits, as fittings: a boot over the mantlet left the
   // aim point untinted (the blind critics)
-  if (role === 'fittingPaint' || role === 'canvas' || role === 'canvasPale' || role === 'paleGrey') return 2;
+  if (role === 'fittingPaint' || role === 'canvas' || role === 'canvasPale') return 2;
   if (role === 'hullRubber') return 4;
   if (role === 'gunmetal') return mat.name === 'cot:weapon-steel' ? 3 : 2;
   return 0;
