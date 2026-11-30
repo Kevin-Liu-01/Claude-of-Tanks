@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { digest, requireReview, leaseClock, cinemaLeaseMs, CINEMA_LEASE_CAP_MIN } from './pipeline.mjs';
+import { browserRecord, digest, requireBrowserPerMap, requireReview, leaseClock, cinemaLeaseMs, CINEMA_LEASE_CAP_MIN } from './pipeline.mjs';
 import { shorelineSurvey, landscapeSurvey, mapScene, sunForCamera, MAP_SUN_MODES } from './recipes.mjs';
 import { mergePublication } from './mergePublication.mjs';
 
@@ -21,11 +21,24 @@ assert.equal(merged.retainedBatches[0].revision,'old','retained film keeps its s
 assert.deepEqual(merged.retainedBatches[0].assets,[previous.assets[1]]);
 assert.deepEqual(mergePublication(merged,fresh).retainedBatches,merged.retainedBatches,'repeat refresh does not reattribute old footage');
 assert.deepEqual(mergePublication(null,fresh),fresh);
+// A browser per map (produce.mjs): the batch passes with one browser per map, each closed before the next opens; the
+// control is the old shape, every map in the one browser of the batch, and it fails, as do a missing record and an overlap.
+{
+  const guard=(pid)=>({rootPid:pid,peakTreeMb:3100,peakRendererMb:2900});
+  const perMap={maps:[{map:'verdant',browser:browserRecord(guard(101),1000,1900)},{map:'desert',browser:browserRecord(guard(102),2000,2900)},
+    {map:'winter',browser:browserRecord(guard(101),3000,3900)}]};
+  assert.doesNotThrow(()=>requireBrowserPerMap(perMap),'a pid the OS hands out again is a new launch');
+  const shared=browserRecord(guard(101),1000,9000);
+  assert.throws(()=>requireBrowserPerMap({maps:['verdant','desert','winter'].map(map=>({map,browser:shared}))}),/shared a browser/,'control: one browser for the batch fails');
+  assert.throws(()=>requireBrowserPerMap({maps:[{map:'verdant'}]}),/No browser record/);
+  assert.throws(()=>requireBrowserPerMap({maps:[{map:'verdant',browser:browserRecord(guard(101),1000,2500)},{map:'desert',browser:browserRecord(guard(102),2000,2900)}]}),/opened before/);
+}
 const dir=mkdtempSync(join(tmpdir(),'cot-media-test-'));
 try {
   const path=join(dir,'frame.png');writeFileSync(path,'original');
   const file={path,sha256:digest('original')};
-  const receipt={sourceDigest:'render-state',finished:'now',errors:[],maps:[{map:'test',complete:true,stills:[file],shore:[],videos:[],posters:[],survey:{maxUncoveredM:12,radiusM:68}}]};
+  const receipt={sourceDigest:'render-state',finished:'now',errors:[],maps:[{map:'test',complete:true,stills:[file],shore:[],videos:[],posters:[],survey:{maxUncoveredM:12,radiusM:68},
+    browser:browserRecord({rootPid:41,peakTreeMb:3000,peakRendererMb:2000},1000,2000)}]};
   const review={sourceDigest:'render-state',maps:{test:{accepted:true,notes:'Inspected the frame.',hashes:[file.sha256]}}};
   assert.doesNotThrow(()=>requireReview(receipt,review));
   assert.throws(()=>requireReview(receipt,{...review,sourceDigest:'stale'}),/different source/);
