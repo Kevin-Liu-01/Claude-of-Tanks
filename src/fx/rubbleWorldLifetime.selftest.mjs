@@ -82,10 +82,10 @@ function twoWorlds(drop) {
     materialFor: (b) => world.materialFor(b), capacity: 8, setupMaterial: reg.setupMaterial, releaseMaterial: reg.releaseMaterial });
   assert.ok(bodies.prewarm(world.surfaces.keys()) > 0);
   const before = bodyMaterials(bodies);
-  const meshes = bodies.stats().meshes;
+  const meshesBefore = bodies.stats().meshes;
   assert.equal(bodies.retainBuckets(world.surfaces.keys()), 0, 'the same maps: nothing dropped');
   assert.equal(bodies.prewarm(world.surfaces.keys()), 0, 'and nothing warmed again');
-  assert.equal(bodies.stats().meshes, meshes);
+  assert.ok(bodies.stats().meshes === meshesBefore, 'and no mesh added or dropped');
   assert.deepEqual(bodyMaterials(bodies), before);
   assert.equal(reg.disposed.size, 0);
 }

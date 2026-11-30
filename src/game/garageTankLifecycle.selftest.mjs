@@ -139,11 +139,15 @@ const adoptAt = garageReturn.indexOf('const adoptedVisual = roster.adoptBattlePl
 const clearAt = garageReturn.indexOf('roster.clearBattle(adoptedVisual)', adoptAt);
 assert.ok(adoptAt >= 0 && clearAt > adoptAt,
   'garage entry transfers its hero before clearing the completed battle');
-const adapterAt = main.indexOf('clearBattle: (preservedVisual: BattleVisual | null) => clearBattleAfterExit<BattleVisual>({');
+const adapterAt = main.indexOf('clearBattle: (preservedVisual: BattleVisual | null) => {\n      clearBattleAfterExit<BattleVisual>({');
 const preserveAt = main.indexOf('preservedVisual,', adapterAt);
 const poolAt = main.indexOf('visualPool: battleVisualPool', preserveAt);
 assert.ok(adapterAt >= 0 && preserveAt > adapterAt && poolAt > preserveAt,
   'battle teardown preserves only the adopted hero and hands bot visuals to the bounded pool');
+// (roster-growth-279) and the battle's caches go with it, at the return (they held the released world until the next setup)
+const releaseAt = main.indexOf('releaseBattleCaches(game);', poolAt);
+assert.ok(releaseAt > poolAt && releaseAt < main.indexOf('repaintHero:', poolAt),
+  'the Garage return releases the battle caches in the same teardown');
 
 console.log('garageTankLifecycle.selftest: FX and tank state end at the garage boundary');
 
