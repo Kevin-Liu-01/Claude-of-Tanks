@@ -3011,7 +3011,6 @@ const soloBattleStart = createSoloBattleStartAccess({
       setCamoSweep: (work: Promise<void> | void) => { camoSweepP = Promise.resolve(work); },
     },
     world: {
-      // a solo 'random' pick draws the page's own Math.random (resolveMapId's rand is required, arch-3)
       resolveMapId: (mapId: string) => resolveMapId(mapId, Math.random),
       switchMap,
       getActive: () => {

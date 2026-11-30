@@ -819,8 +819,7 @@ export class MatchSession {
       latest?.matchId === payload.matchId ? (latest as { hostSecret?: unknown }).hostSecret : undefined,
       (payload as { hostSecret?: unknown }).hostSecret,
     ];
-    for (const candidate of candidates) if (isUsableSeatSecret(candidate)) return candidate;
-    return null;
+    return candidates.find(isUsableSeatSecret) ?? null;
   }
 
   /**

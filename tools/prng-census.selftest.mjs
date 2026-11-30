@@ -24,6 +24,12 @@ const drifted = good.replace('61 | t', '63 | t');
 assert.deepEqual(moduleStreams(drifted, 'src/world/planted.ts').map((stream) => stream.verdict), ['other'], 'a mistyped constant draws another sequence');
 const verbatim = `export ${canonicalMulberry32.toString().replace('function canonicalMulberry32', 'function mulberry32')}\n`;
 assert.deepEqual(moduleStreams(verbatim, 'src/fx/planted.mjs'), [{ key: 'src/fx/planted.mjs#(anonymous)', verdict: 'canonical' }], '§1.4 verbatim');
+// A stream that keeps its state on itself (a checkpoint seeks it) runs through its one-parameter factory; a drifted one
+// stays unrun, so it fails unless pinned.
+const selfState = "export function mulberry32(seed: number): (() => number) & { state: number } {\n  const next = (() => {\n    let s = next.state | 0;\n    s = (s + 0x6D2B79F5) | 0;\n    next.state = s;\n    let t = Math.imul(s ^ (s >>> 15), 1 | s);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  }) as (() => number) & { state: number };\n  next.state = seed >>> 0;\n  return next;\n}\n";
+assert.deepEqual(moduleStreams(selfState, 'src/sim/planted.ts'), [{ key: 'src/sim/planted.ts#next', verdict: 'canonical' }], 'a self-state stream');
+assert.deepEqual(moduleStreams(selfState.replace('61 | t', '63 | t'), 'src/sim/planted.ts'), [{ key: 'src/sim/planted.ts#next', verdict: 'unrun' }],
+  'a drifted self-state stream is not passed');
 
 // 3. Other sources: Math.random (code, not a comment), a linear-congruential step, a named family.
 assert.deepEqual(moduleSources('// no Math.random here\nexport const pick = (n: number, rng = Math.random) => Math.floor(rng() * n);\n', 'src/sim/planted.ts'),
@@ -47,4 +53,4 @@ assert.throws(() => resolveMapId('random'), /rand is required/, 'a random map pi
 assert.equal(typeof createSpottingSystem({ getTanks: () => [], rng: () => 0.5 }).update, 'function');
 
 console.log(`prng-census.selftest: ${canonical} canonical mulberry32 streams of ${tree.streams.length}; ${tree.sources.length} other sources, `
-  + 'all pinned; planted drift, Math.random, LCG, named-generator and stale-pin controls caught; spotting, routes and map picks require their stream');
+  + 'all pinned; planted drift, self-state, Math.random, LCG, named-generator and stale-pin controls caught; spotting, routes and map picks require their stream');

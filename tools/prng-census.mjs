@@ -5,8 +5,9 @@
 // - Streams: every function in shipped code and tools that steps with mulberry32's increment 0x6D2B79F5 is run in
 //   isolation, its state seeded directly, and must draw the canonical sequence for every census seed. Copies hash their
 //   seed in many ways before the first step; the step is what must not drift, so the step is what is run. A function the
-//   census cannot run alone (a one-shot first draw, a stream that keeps its state on itself or on `this`) and one that
-//   draws another sequence are pinned by name with the reason (PINNED_STREAMS): new ones fail, gone ones fail.
+//   census cannot run alone is run through its one-parameter factory when it has one (a stream that keeps its state on
+//   itself, `next.state`); one it still cannot run (a one-shot first draw, a class stepping `this`) and one that draws
+//   another sequence are pinned by name with the reason (PINNED_STREAMS): new ones fail, gone ones fail.
 // - Other sources: src/sim, src/fx, src/world and src/vehicles call no Math.random and run no second generator (the
 //   linear-congruential, Park-Miller and xorshift families by their constants and names), outside PINNED_SOURCES.
 // tools/prng-census.selftest.mjs runs both on the tree and on planted controls. First-party tooling: Kevin B. Liu.
@@ -37,8 +38,6 @@ const isIncrement = (node) => node?.type === 'Literal' && typeof node.raw === 's
  * Streams pinned by `file#name`, each with why the census does not run it as a canonical stream. Shrink-only.
  */
 export const PINNED_STREAMS = Object.freeze({
-  'src/game/ai.ts#next': 'seeded, on the step: keeps its state on itself (next.state) so a bot checkpoint can seek it',
-  'src/sim/matchModes.ts#draw': 'seeded, on the step: keeps its state on itself (draw.state) so the mode checkpoint carries it',
   'src/ui/garageSkylineKit.ts#random': 'seeded, off the step (Garage scenery): a class method stepping this.state',
   'src/sim/airSupport.ts#strikeRandom': 'seeded, on the step: one draw per strike round, the step on a hashed (seed, strike, round), no stream',
   'src/sim/camoPaint.ts#botCamoRoll': "seeded, at bot construction: mulberry32's first draw on a bot's seed, inline so the leaf imports nothing",
@@ -86,6 +85,17 @@ function runStep(source, fn, stateText) {
   } catch { return null; }
 }
 
+/** Run a one-parameter stream factory (`mulberry32(seed)` returning its step); the draws, or null when it cannot run alone. */
+function runFactory(source, fn) {
+  let js;
+  try { js = transformSync(`(${source.slice(fn.start, fn.end)})`, { loader: 'ts', logLevel: 'silent' }).code.trim().replace(/;$/, ''); } catch { return null; }
+  try {
+    const factory = new Function(`return ${js};`)();
+    const draws = drawsOf((seed) => { const next = factory(seed); if (typeof next !== 'function') throw new TypeError('not a step'); return next; });
+    return draws.every((row) => row.every((value) => typeof value === 'number')) ? JSON.stringify(draws) : null;
+  } catch { return null; }
+}
+
 /** Every mulberry32 step in one module: [{ key, verdict: 'canonical' | 'other' | 'unrun' }]. */
 export function moduleStreams(source, file) {
   const found = [];
@@ -98,7 +108,15 @@ export function moduleStreams(source, file) {
     if (seen.has(fn)) return;
     const target = assignment?.type === 'VariableDeclarator' ? assignment.id : assignment?.left;
     const stateText = target ? source.slice(target.start, target.end) : '';
-    const draws = runStep(source, fn, stateText);
+    let draws = runStep(source, fn, stateText);
+    // A stream that keeps its state on itself (`next.state`) cannot run alone: run the one-parameter factory around it
+    // instead, seeded through its parameter. Only a canonical result counts, since a factory may hash its seed first.
+    if (draws === null) {
+      const outer = [...stack].reverse().find((item) => item !== fn && FUNCTIONS.has(item.type) && item.end >= fn.end && item.start <= fn.start);
+      const param = outer?.params?.length === 1 && outer.params[0].type === 'Identifier' ? outer.params[0].name : null;
+      const factoryDraws = param ? runFactory(source, outer) : null;
+      if (factoryDraws === GOLDEN) draws = factoryDraws;
+    }
     const verdict = draws === null ? 'unrun' : draws === GOLDEN ? 'canonical' : 'other';
     const name = nameOf(fn, stack);
     seen.set(fn, true);
