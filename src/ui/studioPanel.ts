@@ -1,4 +1,4 @@
-import { createLazyChunk, importAll } from '../app/lazyChunk.ts';
+import { createLazyChunk, importAll } from '../lazy/lazyChunk.ts';
 import { STUDIO_TIMES, type StudioLight, type StudioTimeOfDay } from '../game/studioLight.ts';
 import type { RuntimeValue } from '../runtimeTypes.ts';
 import { galleryHref } from '../game/tankIdBoundaries.ts';
@@ -45,7 +45,7 @@ import { FILM_RESOLUTIONS, createFilmPlan, filmOutputSize, normalizeFilm } from 
 import { coverImage, createUiCanvas, drawImageFit } from './uiCanvas.ts';
 
 // (2026-11-02 audit R6, review round 2) the production archive's stylesheet under the one lazy-chunk policy
-// (app/lazyChunk.ts): asked on every press of the archive button, a sheet that failed once was skipped by Vite's preload
+// (lazy/lazyChunk.ts): asked on every press of the archive button, a sheet that failed once was skipped by Vite's preload
 // on the next press and the archive mounted unstyled; a failed sheet is now kept. (round 3 X9) It is an opener's chunk:
 // its failure closes the archive, says so once and marks the archive's button (components/loadFailure.ts), whose next
 // press reloads the page once online. Each press opened an empty archive and said Vite's raw error again.
@@ -1240,7 +1240,7 @@ export function createStudioPanel(S: StudioPanelApi): StudioPanelRuntime {
   const inheritBtn = kitButton(t('studioPanel.selected.camoInherit'), 'ghost', 'undo');
   inheritBtn.addEventListener('click', () => patchSel({ camo: null }));
   // the swatches paint a few a frame, the painter and the fleet's specs loading with the first
-  // (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts): `??=` kept a failed chunk (unhandled), so
+  // (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts): `??=` kept a failed chunk (unhandled), so
   // no swatch painted for the session; the next swatch asked for asks again
   const swatchPainter = createLazyChunk(() => importAll([import('./camoSwatchPainter.ts'), import('../vehicles/specs.ts')])
     .then(([painter, specs]): SwatchPainter => ({ paint: painter.paintCamoSwatch, auto: painter.paintAutoCamoSwatch, spec: specs.getSpec })));

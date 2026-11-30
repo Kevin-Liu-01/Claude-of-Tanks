@@ -4,7 +4,7 @@
 // lighting.ts asked for the caster-kind settling (shadowDepthKinds.ts) from the first instanced caster's shadow draw, and
 // for the static shadow cache (shadowStaticCache.ts) from the first frame with a frozen world root, each behind a latch
 // set before its import and never lifted: one failed chunk (an offline blip) left three's own depth derivation and the
-// ordinary cascade render for the session. Now each is an app/lazyChunk.ts chunk whose latch the rig's update lifts once a
+// ordinary cascade render for the session. Now each is an lazy/lazyChunk.ts chunk whose latch the rig's update lifts once a
 // frame while it is failed: asked again at once after one failure, then past the policy's backoff (never every frame),
 // and loaded once the network is back. A chunk "fails" the way a browser's import does when the network drops: its
 // resolve throws.

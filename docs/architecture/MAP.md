@@ -48,7 +48,7 @@ leaves (the pin in `tools/module-boundaries.pin.mjs` tags each with its task; 56
 
 | Upward edges | Count | Cause | Task |
 | --- | --- | --- | --- |
-| vehicles, world, engine, fx, audio (18) and mp (1) → `src/app/lazyChunk.ts`, `lazyRuntimeOwner.ts` | 19 | the lazy-chunk policy (imports only `lazyImportRetry.ts`) lives in the composition layer | T-lazy-1 |
+| vehicles, world, engine, fx, audio (18) and mp (1) → `src/app/lazyChunk.ts`, `lazyRuntimeOwner.ts` | 19 → 0 | the lazy-chunk policy (imports only `lazyImportRetry.ts`) lived in the composition layer; now the leaf `src/lazy/` | T-lazy-1 (done, arch-15) |
 | fx, audio, engine → `src/game` (`eraActivation`, `shotCadence`, `weaponHitKind`, `killcamScreen`, `playerVisibility`, `gunshipVisual`, `missionAttachmentVisual`, `strikeViewState`, `battleScope`) | 13 | presentation definitions filed under the local driver | T-shared-1, T-shared-2 |
 | engine, fx, audio, vehicles, world → `src/ui`, `src/techTree`, `src/dev` (`i18n`, `accessibilityPreferences`, `flagCodes`, `glacisText`, `minimapAsset*`, `modalLayer`, `tiers`, `debugIntent`) | 17 | preferences, locale and data filed under the page shell | T-ui-leaf-1 |
 | engine, world → `src/entry/telemetry.ts`; engine → `server/telemetryRecord.ts` | 4 → 0 | the beacon is a leaf (it was filed as composition); the render guard took its record encoding from the services' validator | T-telemetry-1 (done, arch-2) |

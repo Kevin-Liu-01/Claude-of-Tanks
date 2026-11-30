@@ -1,4 +1,4 @@
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { t } from '../ui/i18n.ts';
 import type { BattleNoticePort } from '../ui/battleNotices.ts';
 import { currentBattleScope } from './battleScope.ts';
@@ -34,7 +34,7 @@ interface PointerLockFeedbackRuntime {
 
 // (the battle's region loads with the first notice: imported here, battleNotices.ts was a chunk of its own on the game
 // page's boot requests)
-// (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts), as the HUD's aim notices: `??=` kept a
+// (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts), as the HUD's aim notices: `??=` kept a
 // failed import, so after one failed chunk the pointer lock's notice never showed again; the next one asks again, and a
 // dismiss never fetches
 const regionPort = createLazyChunk(() => import('../ui/battleNotices.ts').then((module) => module.battleNotices));

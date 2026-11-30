@@ -1,5 +1,5 @@
 import type { RuntimeValue } from '../runtimeTypes.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 interface CamoSwatchAccessOptions<T> {
   load: () => Promise<T>;
   isPlayable: () => boolean;
@@ -31,7 +31,7 @@ export function createCamoSwatchAccess<T>({
     throw new TypeError('camo swatch access requires load and playable ports');
   }
 
-  // (2026-11-02 audit R6) the painter's chunk under the one lazy-chunk policy (app/lazyChunk.ts): a failed module is
+  // (2026-11-02 audit R6) the painter's chunk under the one lazy-chunk policy (lazy/lazyChunk.ts): a failed module is
   // asked again by the next request, a failed stylesheet never
   const chunk = createLazyChunk(load);
   let scheduled: Promise<T> | null = null;

@@ -26,7 +26,7 @@
  * The stylesheet rule holds per owner, not per page: Vite's preload keeps one `seen` map for the document, so a sheet that
  * failed under one owner is skipped, without a failure, by any other load that names it, and that load's chunk runs
  * unstyled. So each lazy stylesheet has one owner in a document (the hero cards' is ui/heroCardChunk.ts), held here, in
- * a docs page's importWhenOnline or by a kit opener, never asked again by hand (app/lazyChunkSites.selftest.mjs walks
+ * a docs page's importWhenOnline or by a kit opener, never asked again by hand (lazy/lazyChunkSites.selftest.mjs walks
  * every page's imports for a second owner). Within that, nothing this policy asks again can render unstyled.
  *
  * An opener (a surface the player opens from a trigger) declares itself (`opener: true`): any failure of its chunk is
@@ -38,7 +38,7 @@
  *
  * The access facades hold theirs here too, through lazyRuntimeOwner.ts (a module and the runtime made from it) or a
  * createLazyChunk of their own (round 2 U35: they were a second policy, a memo their failure cleared, asked again at once
- * by every call). The memos that differ are named with their reasons in app/lazyChunkSites.selftest.mjs KNOWN. That
+ * by every call). The memos that differ are named with their reasons in lazy/lazyChunkSites.selftest.mjs KNOWN. That
  * selftest fails a new hand-made memo, facade or latch in the spellings it reads (an `import(` memo or latch, a memo its
  * handlers or its facade clear, a `??=` or guarded memo of a call named for loading); another spelling goes unseen, so a
  * new lazy load starts from createLazyChunk.
@@ -70,7 +70,7 @@ export interface LazyChunkLoadOptions {
   /**
    * false: a failure the policy asks again is asked again now, whatever its backoff (never a terminal one, never while
    * offline). Only for a caller that asks once per lifecycle edge (a battle's covered entry), never per frame or move:
-   * app/lazyChunkSites.selftest.mjs EDGE_ASKS fails the spelling outside the files it lists (round 4 F2 review).
+   * lazy/lazyChunkSites.selftest.mjs EDGE_ASKS fails the spelling outside the files it lists (round 4 F2 review).
    */
   readonly backoff?: boolean;
 }

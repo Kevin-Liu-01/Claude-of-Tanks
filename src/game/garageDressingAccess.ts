@@ -5,7 +5,7 @@ import type {
   GarageDressingRuntime,
   GarageWorkshopFleet,
 } from './garageDressing.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 interface GarageDressingModule {
   prepareGarageDressing?(engineCtx: GarageDressingEngineContext): Promise<GarageWorkshopFleet>;
@@ -63,7 +63,7 @@ export function createGarageDressingAccess(
   let variantId = initialVariantId;
   group.userData.garageVariantId = variantId;
 
-  // (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
+  // (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
   // (at once after one failure, then past its backoff; a removed chunk shows the reload action), not at once by every call
   const chunk = createLazyChunk(() => loaders.dressing().then(async (module) => {
     const workshopFleet = await module.prepareGarageDressing?.(engineCtx);

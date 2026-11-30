@@ -11,7 +11,7 @@
 // markers are in from the battle's first frame on any network; the idle fetch only makes that wait free.
 import * as THREE from 'three';
 import type { createMatchModeWorldPresentation, MatchModeWorldPresentation } from './matchModeWorldPresentation.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 type PresentationOptions = Parameters<typeof createMatchModeWorldPresentation>[1];
 type PresentationState = Parameters<MatchModeWorldPresentation['update']>[0];
@@ -48,7 +48,7 @@ export function createLazyMatchModeWorldPresentation(
   let presentation: MatchModeWorldPresentation | null = null;
   let disposed = false;
   let pending: { state: PresentationState; timeS: number } | null = null;
-  // (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: a failed module was asked again, and warned, by the
+  // (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: a failed module was asked again, and warned, by the
   // next mode state, every frame a mode's state arrives (mainFrameRuntime.ts); now the next mode state asks under the one
   // policy (at once after one failure, then past its backoff; the kept failure in between, one warning per ask)
   const chunk = createLazyChunk(load);

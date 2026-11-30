@@ -163,7 +163,7 @@ assert.equal(formatted.textContent, 'The battle could not start. Back in the Gar
   assert.equal(isNetworkFailure(built, true), false, 'a production stack names a hashed chunk whatever the error: only the message counts');
 }
 const presenterSource = await readFile(new URL('./garageReturnFailure.ts', import.meta.url), 'utf8');
-assert.doesNotMatch(presenterSource, /from '\.\.\/app\/lazyImportRetry\.ts'/,
+assert.doesNotMatch(presenterSource, /from '\.\.\/lazy\/lazyImportRetry\.ts'/,
   'the notice never imports the retry helper: as a third importer it split into a boot request of its own on the game page');
 assert.match(presenterSource, /export const showSoloEntryFailure = createGarageReturnFailurePresenter\([\s\S]{0,200}t\('battle\.entryFailed\.title'\)[\s\S]{0,420}t\('battle\.entryFailed\.body', \{ reason \}\)/,
   'the solo notice is a second failure-only presenter over the same modal');

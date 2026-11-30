@@ -5,9 +5,9 @@
 // report, the Studio's inspector, the Gallery) asks for them here. Vite's preload keeps one `seen` map of stylesheets for
 // the whole document and never adds a failed one again, so a stylesheet asked for at two places that each kept their
 // own state could fail at one and load "successfully" without its sheet at the other: an unstyled card. Held once,
-// under the one lazy-chunk policy (app/lazyChunk.ts), a failed heroCard.css is terminal for every surface at once (each
+// under the one lazy-chunk policy (lazy/lazyChunk.ts), a failed heroCard.css is terminal for every surface at once (each
 // keeps its packaged portrait or silhouette), and a failed module is asked again by the next surface that needs it.
 // No static import of heroCard.ts: the card module stays a lazy chunk (tools/hero-cards.selftest.mjs).
-import { createLazyChunk, importAll } from '../app/lazyChunk.ts';
+import { createLazyChunk, importAll } from '../lazy/lazyChunk.ts';
 
 export const heroCardChunk = createLazyChunk(() => importAll([import('./heroCard.ts'), import('./heroCard.css')]).then(([module]) => module));

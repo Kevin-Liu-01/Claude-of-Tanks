@@ -54,7 +54,7 @@ import { renderReadyControl } from './components/readyControl.ts';
 import { keycap, rules, scale20, segmented, setRoving, statChip, wireRoving } from './components/components.ts';
 import { revealWhenReady } from './components/reveal.ts';
 import { markLoadFailed, pressFailed } from './components/loadFailure.ts';
-import { createLazyChunk, importAll } from '../app/lazyChunk.ts';
+import { createLazyChunk, importAll } from '../lazy/lazyChunk.ts';
 import { CouchChunkError } from '../app/couchOpener.ts';
 import { BRAND_WORDMARK_HTML, brandMarkSVG } from './brandMark.ts';
 import { gtSymbolSvg } from './gtSymbol.ts';
@@ -2407,7 +2407,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
   // the picker's projections (equipmentPreview.ts) load as the picker opens, ahead of its first hover (the tooltip waits
   // 360 ms) and its first fit: they left the game's boot entry (UI-LOCKDOWN E, 2026-10-25)
   let equipmentPreview: EquipmentPreviewModule | null = null;
-  // (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts): `??=` kept a failed chunk, and a choice
+  // (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts): `??=` kept a failed chunk, and a choice
   // waits on it, so no equipment could be fitted for the session; the next hover or choice asks again
   const equipmentPreviewChunk = createLazyChunk(() => import('./equipmentPreview.ts').then((module) => (equipmentPreview = module)));
   const loadEquipmentPreview = (): Promise<EquipmentPreviewModule> => equipmentPreviewChunk.load();
@@ -4195,7 +4195,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
   }
   // Deploy's sheet (deploy.css) rides off the game entry: it loads once the Garage is playable and idle, or at the first
   // open, which waits for it, so the screen never paints unstyled (a failed load still opens it).
-  // (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts): `??=` kept a failure from the idle preload
+  // (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts): `??=` kept a failure from the idle preload
   // for the session; now a failed sheet stands (asked again it would not apply), and a failed screen module is asked
   // again by the next open (importAll: the sheet's failure is never hidden by the module's)
   let deployStyled = false;
@@ -4241,7 +4241,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
     else setTimeout(() => { void ensureDeployStyles(); }, 800);
   };
   gameReady.whenReady(preloadDeployStyles);
-  // (a failed load still opens the screen, this once: the next open asks the chunk again, app/lazyChunk.ts)
+  // (a failed load still opens the screen, this once: the next open asks the chunk again, lazy/lazyChunk.ts)
   let deployOpenUnstyled = false;
   function openBattleMenu(): void {
     if (!deployStyled && !deployOpenUnstyled) {
@@ -4403,7 +4403,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
   let deployModes: import('./modePicker.ts').ModePicker | null = null;
   let deployModeCards: (() => import('./modePicker.ts').ModeCard[]) | null = null;
   // (audit R6) the Deploy sheet's mode picker, loaded in idle time and with the sheet (no trigger of its own): a chunk
-  // that did not arrive leaves the sheet without it, and the next opening asks again (app/lazyChunk.ts)
+  // that did not arrive leaves the sheet without it, and the next opening asks again (lazy/lazyChunk.ts)
   const deployModesChunk = createLazyChunk(() => importAll([import('./modePicker.ts'), import('./pickerText.ts')]).then(([{ createModePicker }, { pickerText }]) => {
       const cards = modeCards;
       deployModeCards = cards;
@@ -4550,7 +4550,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
   // The mode settings and the TEAMS switch load with the battle menu's first render (round 2, the critic's E3: the TEAMS
   // control grew the game's entry chunk); MONO's switch leads with the selected vehicle's flag
   let arrangementPanel: { render(mode: GameModeId): void; close(): void } | null = null;
-  // (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts): `??=` kept a failed chunk (unhandled), and
+  // (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts): `??=` kept a failed chunk (unhandled), and
   // the mode settings and the TEAMS switch never rendered for the session; the next render asks again
   const arrangementPanelChunk = createLazyChunk(() => import('./battleArrangementPanel.ts').then(({ createBattleArrangementPanel }) => {
     arrangementPanel = createBattleArrangementPanel(soloOptions, {

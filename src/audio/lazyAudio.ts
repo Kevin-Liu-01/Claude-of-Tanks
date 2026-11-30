@@ -22,7 +22,7 @@ import {
   type AudioBattleMode,
 } from './battleMode.ts';
 import { killcamOwnsScreen } from '../game/killcamScreen.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 interface AudioMixerModule {
   /** Optional cooperative preparation the mixer may want before adoption. */
@@ -119,7 +119,7 @@ export function createLazyAudio({
 }: LazyAudioOptions = {}): LazyAudio {
   let context: AudioContext | null = null;
   let real: AudioMixer | null = null;
-  // (round 3 X8) the mixer's chunk under the one lazy-chunk policy (app/lazyChunk.ts). Its memo (modulePromise) was cleared
+  // (round 3 X8) the mixer's chunk under the one lazy-chunk policy (lazy/lazyChunk.ts). Its memo (modulePromise) was cleared
   // on a failure and asked again at once by the next gesture, phase edge, sting or battle warm, offline too, with a 404
   // never terminal; and the creation's memo over it (realPromise) asked the load again with it. Now the chunk is asked again
   // at once after one failure, then past the backoff, never offline, and a removed chunk shows the reload action; the

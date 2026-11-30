@@ -150,7 +150,7 @@ action('Pad9');
 await Promise.resolve();
 assert.equal(access.isOpen(), true, 'gamepad menu remains available while spectating');
 
-// ---- (round 2 U35) the panel's load is one app/lazyChunk.ts chunk under the default policy, which the idle preload,
+// ---- (round 2 U35) the panel's load is one lazy/lazyChunk.ts chunk under the default policy, which the idle preload,
 // every battle entry's preload and the gear share. The memo here cleared each failure, so every caller asked a failed
 // chunk again at once: no backoff, no offline gate, no 404 rule. It is not an opener's chunk (a battle entry awaits it, so
 // a kept failure would fail every later battle); the gear keeps the kit's rule for its own press.

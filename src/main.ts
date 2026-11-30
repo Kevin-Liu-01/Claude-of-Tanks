@@ -60,7 +60,7 @@ import {
   type MainBattleHudRuntime,
 } from './app/mainBattleHudRuntime.ts';
 import { createMainFrameRuntime } from './app/mainFrameRuntime.ts';
-import { createLazyRuntimeOwner } from './app/lazyRuntimeOwner.ts';
+import { createLazyRuntimeOwner } from './lazy/lazyRuntimeOwner.ts';
 import { battlePhotoAvailable } from './game/battlePhotoAvailability.ts';
 // (the replay bar's segmented filter and photo mode's bar: the kit is already in the boot chunk with the Garage; the lazy
 // surfaces take it as a port)
@@ -180,8 +180,8 @@ import {
 } from './ui/garageStage.ts';
 import { createGarageDressingAccess } from './game/garageDressingAccess.ts';
 import { createGarageDressingScheduler } from './game/garageDressingScheduler.ts';
-import { classifyChunkFailure } from './app/lazyImportRetry.ts';
-import { createLazyChunk, importAll, type LazyChunk } from './app/lazyChunk.ts';
+import { classifyChunkFailure } from './lazy/lazyImportRetry.ts';
+import { createLazyChunk, importAll, type LazyChunk } from './lazy/lazyChunk.ts';
 import {
   GARAGE_VARIANTS, getGarageVariant, loadGarageVariantId, saveGarageVariantId,
 } from './game/garageVariants.ts';
@@ -1661,7 +1661,7 @@ const garageMaps = [
 // the lobby's Garage presence loads with the menu and the battle composition loads on the first start,
 // both behind explicit multiplayer intent, so the solo boot path never imports src/mp.
 let multiplayerLobby: LobbyIntent | null = null;
-// (round 2 U35 review) the lobby's chunk under the one lazy-chunk policy (app/lazyChunk.ts): every Play intent asks the
+// (round 2 U35 review) the lobby's chunk under the one lazy-chunk policy (lazy/lazyChunk.ts): every Play intent asks the
 // menu's module, which joins it, so a failed transfer was asked again at once by each intent
 const lobbyIntentChunk = createLazyChunk(() => import('./mp/session/lobbyIntent.ts'));
 const loadMultiplayerLobby = (): Promise<LobbyIntent> => lobbyIntentChunk.load().then(({ createLobbyIntent }) => {
@@ -5023,12 +5023,12 @@ await bootStage('post', async () => {
 // integration seams plus the one tick() branch above — entry keys, panel,
 // actors, effects, capture all live in the studio module.
 const studioLinks = (): NodeListOf<Element> => document.querySelectorAll('[data-nav="studio"], [data-mobile-nav="studio"]');
-// (2026-11-02 audit R6) an opener's chunk under the one lazy-chunk policy (app/lazyChunk.ts): the Studio's entry marks its
+// (2026-11-02 audit R6) an opener's chunk under the one lazy-chunk policy (lazy/lazyChunk.ts): the Studio's entry marks its
 // links and their next press reloads; the rule the hand-made `??=` memo kept, now declared
 let studioLightRuntime: LazyChunk<import('./game/studioLightRuntime.ts').StudioLightRuntime> | null = null;
 let studioLightLive: import('./game/studioLightRuntime.ts').StudioLightRuntime | null = null;
 // the Studio's own catalog strings, which the game's catalogs leave out, and its panel's sheet load beside its chunk.
-// (2026-11-02 audit R6, review round 2) An opener's chunk (app/lazyChunk.ts): studioAccess forgets a failed load, so a
+// (2026-11-02 audit R6, review round 2) An opener's chunk (lazy/lazyChunk.ts): studioAccess forgets a failed load, so a
 // Garage intent's background preload that lost studioPanel.css was asked again by the press, and Vite's preload, which
 // never adds a failed sheet again, let the Studio open unstyled. Kept, the press fails, marks the links and reloads next.
 const studioModule = createLazyChunk(() => Promise.all([import('./game/studio.ts'), import('./ui/studioPanel.css'),

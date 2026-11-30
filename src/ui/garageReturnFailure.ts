@@ -12,7 +12,7 @@ interface FailurePresenter {
 
 /**
  * A failure the network caused: a file that did not arrive, a fetch that failed, or a browser that is offline. Only the
- * message counts: a production stack names a hashed /assets/ chunk whatever the error (app/lazyImportRetry.ts reads the
+ * message counts: a production stack names a hashed /assets/ chunk whatever the error (lazy/lazyImportRetry.ts reads the
  * stack too, so it is not imported here; as a third importer it was a boot request of its own on the game page).
  */
 export function isNetworkFailure(error: RuntimeValue, online: boolean = typeof navigator === 'undefined' || navigator.onLine !== false): boolean {

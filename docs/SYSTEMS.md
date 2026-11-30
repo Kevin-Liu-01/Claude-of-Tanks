@@ -112,7 +112,7 @@ strict TypeScript owners:
 - `src/game/garageReturnRuntime.ts` owns replay/tank teardown, retained-room
   preservation or match closure, warm cancellation, world dormancy, hero
   adoption, Garage exposure, leave-transition coalescing, and rematch order;
-- `src/app/lazyRuntimeOwner.ts` provides the shared retryable, coalesced owner
+- `src/lazy/lazyRuntimeOwner.ts` provides the shared retryable, coalesced owner
   used by the solo loading, deployment, and Garage-return access facades; their
   implementation modules and option factories stay cold until battle or return
   intent instead of entering the first-Garage graph;

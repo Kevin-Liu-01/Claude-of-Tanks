@@ -20,7 +20,7 @@
 // the battle that raised it (game/battleScope.ts): it is kept under that battle's scope, and when the scope ends (any way
 // out of the battle) every one of its conditions is taken down, shown or waiting, the view and the pause with them. A
 // condition raised outside a battle is never shown, and one whose kit arrives after its battle ended is never drawn.
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { currentBattleScope, type BattleScope } from '../game/battleScope.ts';
 import type { ToastOptions } from './components/notice.ts';
 import { markDatum } from './dom.ts';
@@ -54,7 +54,7 @@ export interface BattleNoticePort {
   dismiss(id: string): void;
 }
 
-// (2026-11-02 audit R6) the kit under the one lazy-chunk policy (app/lazyChunk.ts): `??=` kept a failed import for the
+// (2026-11-02 audit R6) the kit under the one lazy-chunk policy (lazy/lazyChunk.ts): `??=` kept a failed import for the
 // document, so after one failed notice chunk every later battle notice (the parked aim warnings, the pointer lock's
 // prompt, the network's banner) was dropped; the next notice asks again
 const kit = createLazyChunk(() => import('./components/notice.ts').then((module) => {

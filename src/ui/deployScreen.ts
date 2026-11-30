@@ -5,7 +5,7 @@
 // its state and every choice; this module reads them through the host and adds its controls to the markup. It imports
 // only modules that already stand in chunks of their own: a module the entry also imports (the profile, the kit, the load
 // estimate) comes through the host, or the bundler splits it off the entry into one more request at boot.
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import type { AiDifficulty } from '../game/input.ts';
 import type { IconId } from './icons/icon.ts';
 import { t } from './i18n.ts';
@@ -276,7 +276,7 @@ export function mountDeployScreen(host: DeployScreenHost): DeployScreen {
     if (tier) host.setRoving(tierGroup, tier);
   }
   // the drawer and its data load with the first map to draw (they share the HUD's glyph modules: their own chunk)
-  // (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts): `??=` kept a failed chunk, and no map drew
+  // (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts): `??=` kept a failed chunk, and no map drew
   // its objectives again for the session; the next map drawn asks again
   const drawer = createLazyChunk(() => import('./deployObjectives.ts'));
   function drawObjectives(): void {

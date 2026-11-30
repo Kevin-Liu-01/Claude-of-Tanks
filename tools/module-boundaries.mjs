@@ -86,6 +86,13 @@ export const RULES = Object.freeze([
       + 'src/mp: a leaf that imports nothing, so neither side drags the other in (arch-5, T-mp-3)',
   },
   {
+    id: 'lazy-chunk-policy-is-a-leaf',
+    from: [/^src\/lazy\//],
+    to: [/^(?!src\/lazy\/)/],
+    why: 'the lazy-chunk failure policy (load, retry, the owner of a lazily built runtime) is used by every layer, the '
+      + 'foundation included: a leaf directory that imports nothing outside itself (arch-15, T-lazy-1)',
+  },
+  {
     id: 'services-import-no-page',
     from: [/^server\//, /^cloudflare\//, /^api\//],
     to: [/^src\/(?:app|ui|engine|fx|audio|presentation|docs|gallery|dev|techTree)\//, /^src\/entry\/telemetry\.ts$/, NOT_CORE_GAME, /^src\/main\.ts$/],

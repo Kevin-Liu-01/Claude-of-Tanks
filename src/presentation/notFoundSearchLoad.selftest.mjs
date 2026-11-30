@@ -3,7 +3,7 @@
 //
 // The 404 page's search held its indexes in `search ??= loadSearch()`: a load that failed stood for the page's life with
 // no sign on the field, every keystroke after it raised an unhandled rejection, and a focus while offline spent the one
-// try (Chrome 151 keeps a failed import for the document). The page does not boot app/lazyChunk.ts, so it takes the
+// try (Chrome 151 keeps a failed import for the document). The page does not boot lazy/lazyChunk.ts, so it takes the
 // docs' search rule (docs.ts, topics.ts): asked once, never offline, and a failure marks the field, whose next press
 // reloads the page once online (components/loadFailure.ts). This runs notFound.ts on a stand-in document; its two
 // chunks resolve to small modules, and "fail" the way a browser's import does when the network drops.

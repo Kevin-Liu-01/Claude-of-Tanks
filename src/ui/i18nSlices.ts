@@ -9,7 +9,7 @@
  * and tools) the full catalogs are resident and nothing loads.
  */
 import { localeDictionary, registerLocaleDictionary, type CatalogLocale } from './i18nDictionaries.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { SUPPORTED_LOCALES } from './localePrefix.ts';
 
 type Slice = Readonly<Record<string, string>>;
@@ -26,7 +26,7 @@ export async function extendResidentDictionaries(load: SliceLoader): Promise<voi
 }
 
 /** Make a slice resident once (concurrent callers share the request); a failed chunk fetch stays retryable: (2026-11-02
- *  audit R6, round 2 U35) one app/lazyChunk.ts chunk per slice, asked again under the one policy (at once after one failure,
+ *  audit R6, round 2 U35) one lazy/lazyChunk.ts chunk per slice, asked again under the one policy (at once after one failure,
  *  then past its backoff; a removed chunk shows the reload action), not at once by every call. */
 export function residentSlice(modules: SliceModules): () => Promise<void> {
   const slice = createLazyChunk(() => extendResidentDictionaries((locale) => modules[locale]()));

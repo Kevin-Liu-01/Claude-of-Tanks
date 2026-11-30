@@ -151,7 +151,7 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   world slices and camera guard, the PL-01 gun fits, aps-flash-261 (lazy) and tier-fairness-261.
   // Over 260's release build: game +8,456 B (entry +2,692 B), cn +8,464 B, Gallery +4,864 B, home +759 B, docs +803 B, 404 +769 B.
   // 2026-10-28 (integrator 262, re-pinned at the release build of 42d8b603fa; requests unchanged on every page: the one new
-  // game and cn boot request, app/lazyImportRetry.ts split out by loading-states-262's garageReturnFailure.ts as its third
+  // game and cn boot request, lazy/lazyImportRetry.ts split out by loading-states-262's garageReturnFailure.ts as its third
   // importer, is taken back by that lane's own 69a7e3d79c, cherry-picked). By chunk, game brotli over 261's release build:
   // - main.css +977 B: "iPad tablet sizes" (ipad-ui-262 3c8adf97cb, tablet.css and techTree.css, about 60 %), "Garage
   //   round D1-D18 from the iPad critics" (brand-ui-garage-redesign-245 1cca4edbdf, garage.css and showroom.css, about a

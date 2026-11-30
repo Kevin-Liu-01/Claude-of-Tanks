@@ -1,4 +1,4 @@
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 export interface CustomCamoStudioController {
   open(): void;
@@ -15,7 +15,7 @@ export interface CustomCamoStudioAccess {
 }
 
 /**
- * Own the optional custom-paint transfer and editor generation: one opener's chunk (app/lazyChunk.ts, `opener: true`).
+ * Own the optional custom-paint transfer and editor generation: one opener's chunk (lazy/lazyChunk.ts, `opener: true`).
  * Any failure is kept for the document, so neither the Garage's intent preload (a pointer or the focus over the swatch,
  * every move) nor a press asks for it again; the Garage marks the swatch, and its next press reloads the page once online
  * (components/loadFailure.ts). (Round 2 U35: the memo here cleared every failure, and each intent asked a failed chunk

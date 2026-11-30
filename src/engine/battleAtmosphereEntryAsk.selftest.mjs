@@ -3,7 +3,7 @@
 // Copyright © 2026 Kevin B. Liu.
 //
 // The grounded light model (battleAtmosphereAccess.ts, chunk lightModel.ts), the maps' cloudscapes (cloudPresets.ts,
-// chunk cloudscapeLayer.ts) and the atmosphere runtime itself are held under app/lazyChunk.ts (round 3 A4): a failure
+// chunk cloudscapeLayer.ts) and the atmosphere runtime itself are held under lazy/lazyChunk.ts (round 3 A4): a failure
 // is asked again at once after one failure, then past a backoff that doubles to a minute, never offline. Every prepare
 // asks them, and the Studio prepares once per sun-dial or slider move (main.ts prepareStudioAtmosphere ->
 // prepare(0, map, ['day'])). Two costs moved with that (round 3 review): during an outage a Studio drag raises the

@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import {
   createOpaqueLoadingYielder,
   type WorkYielder,
@@ -273,7 +273,7 @@ export function createWorldBuildCoordinator<World extends WorldScene = WorldScen
   };
   let lastRelease: ReleaseReceipt | null = null;
 
-  // (round 2 U35) the map module is one lazy chunk under the app's policy (app/lazyChunk.ts): a hand-made memo kept its
+  // (round 2 U35) the map module is one lazy chunk under the app's policy (lazy/lazyChunk.ts): a hand-made memo kept its
   // first failure for the document, so one failed transfer (a Garage speculation offline) failed every later battle's
   // world build until a reload. A failure is asked again by the next build (at once, then past the backoff, never offline)
   const moduleChunk = createLazyChunk((): Promise<WorldMapModule<World>> => dependencies.loadModule(), { now });

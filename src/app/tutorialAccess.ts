@@ -22,7 +22,7 @@
 import type { ActionId } from '../game/input.ts';
 import { setBodyFlag } from '../ui/bodyFlags.ts';
 import type { TutorialChapter, TutorialOfferAnswer, TutorialOutcome, TutorialRecord } from '../ui/tutorial/tutorialRecord.ts';
-import { createLazyChunk, importAll } from './lazyChunk.ts';
+import { createLazyChunk, importAll } from '../lazy/lazyChunk.ts';
 
 /** The boot's record (ui/tutorial/tutorialRecord.ts), handed in so this chunk imports none of it: a runtime import from
  *  both the boot and this chunk would split the record into a boot request of its own. */

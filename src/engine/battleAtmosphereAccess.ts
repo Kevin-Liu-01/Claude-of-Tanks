@@ -1,6 +1,6 @@
 import { BATTLE_TIMES, type BattleTimeOfDay } from './battleWeatherPolicy.ts';
-import { createLazyRuntimeOwner } from '../app/lazyRuntimeOwner.ts';
-import { createLazyChunk, type LazyChunkLoadOptions, type LazyChunkState } from '../app/lazyChunk.ts';
+import { createLazyRuntimeOwner } from '../lazy/lazyRuntimeOwner.ts';
+import { createLazyChunk, type LazyChunkLoadOptions, type LazyChunkState } from '../lazy/lazyChunk.ts';
 import { groundedLightModelInstalled, importGroundedLightModel } from './lightModelCore.ts';
 import { cloudscapeChunk, cloudscapeLayersInstalled } from './cloudPresets.ts';
 import { loadEarthLand, skyDrawsEarth } from './earthLandAccess.ts';
@@ -10,7 +10,7 @@ type AtmosphereModule = Pick<typeof import('./battleAtmosphereRuntime.ts'), 'cre
 
 // (round 3 A4) the grounded light model's chunk (lightModelCore.ts importGroundedLightModel, which rejects and keeps no
 // memo) under the one lazy-chunk policy, held here on the main thread: lightModelCore.ts also rides the horizon ring and
-// hinterland worker graphs, which do not carry app/lazyChunk.ts. Its memo there was cleared on a failure and asked again
+// hinterland worker graphs, which do not carry lazy/lazyChunk.ts. Its memo there was cleared on a failure and asked again
 // at once by the next call, and every prepare asks it (below), which the Studio makes once per sun-dial or slider move
 const groundedLightChunk = createLazyChunk(importGroundedLightModel);
 
@@ -36,7 +36,7 @@ export interface BattleAtmospherePrepareOptions {
    * (round 4 F2 review) The Studio's light applied again because something an earlier prepare lit without has landed
    * (its `landing`): the runtime applies its light again, where its prepare keeps a light it has already applied for
    * the same battlefield, seed and time. Once per Studio apply however many of its landings land (studio.ts
-   * prepareAtmosphere, round 5 U8), never per move (app/lazyChunkSites.selftest.mjs EDGE_ASKS).
+   * prepareAtmosphere, round 5 U8), never per move (lazy/lazyChunkSites.selftest.mjs EDGE_ASKS).
    */
   readonly relight?: boolean;
 }

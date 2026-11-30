@@ -5,7 +5,7 @@
 // its first notice, and the pointer lock's runtime loads the region (battleNotices.ts, a chunk of its own too) with its
 // first. Each kept its import with `??=`: one failed chunk, an offline blip, and every later battle notice (the HUD's
 // parked aim warnings, the pointer lock's prompt, the network's banner) was dropped for the document, silently. Both are
-// app/lazyChunk.ts now: the next notice asks again, and a dismiss never fetches. A chunk "fails" here the way a browser's
+// lazy/lazyChunk.ts now: the next notice asks again, and a dismiss never fetches. A chunk "fails" here the way a browser's
 // import does when the network drops: its resolve throws once.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';

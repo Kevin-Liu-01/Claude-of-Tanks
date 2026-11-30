@@ -1,5 +1,5 @@
 import type { RuntimeValue } from '../runtimeTypes.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { MEDALS } from '../game/serviceRecord.ts';
 import { createElement as el, markDatum } from './dom.ts';
 import { ensureStyle } from './styleLayers.ts';
@@ -102,7 +102,7 @@ export function installMedalToasts(bus: ToastBus, parent: HTMLElement = document
     root.append(card);
     requestAnimationFrame(() => card.classList.add('show'));
   };
-  // (2026-11-02 audit R6) the kit's queue under the one lazy-chunk policy (app/lazyChunk.ts): `??=` kept a failed import,
+  // (2026-11-02 audit R6) the kit's queue under the one lazy-chunk policy (lazy/lazyChunk.ts): `??=` kept a failed import,
   // so after one failed chunk no medal showed for the session; the next medal asks again
   const loading = createLazyChunk(() => import('./components/notice.ts').then(({ NoticeQueue: Queue }) => {
       queue = new Queue(1, () => performance.now(), {

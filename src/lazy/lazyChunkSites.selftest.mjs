@@ -1,5 +1,5 @@
 // lazyChunkSites.selftest.mjs — the lazy chunks the 2026-11-02 audit (R6, F2) named, and every hand-made memo that kept
-// a failed chunk for the session, are held in app/lazyChunk.ts; no new chunk is memoized by hand (`x ??= import(...)`
+// a failed chunk for the session, are held in lazy/lazyChunk.ts; no new chunk is memoized by hand (`x ??= import(...)`
 // or `x = import(...)`, which keeps a rejection for the session, or a memo or latch cleared on failure, which asks again
 // with no backoff, every frame for a caller that asks every frame); a default-policy load of several parts settles them
 // all (importAll), so a module's failure never hides its stylesheet's; and every lazy stylesheet has one owner in each
@@ -79,7 +79,7 @@ const SITES = [
   // again by every frame's mode state; the latches set before an import and never lifted (the lighting rig's caster kinds
   // and static cache, the post pass's GPU timer); the resident catalog slices; the Garage's environment kit; and the 404
   // search's kept memo, which takes the kit's opener rule (its page does not boot this policy's chunk)
-  ['src/app/lazyRuntimeOwner.ts', ['createLazyChunk('], [/\bpending\b/]],
+  ['src/lazy/lazyRuntimeOwner.ts', ['createLazyChunk('], [/\bpending\b/]],
   ['src/game/soloBattleAccess.ts', ['createLazyChunk('], [/\bpending\b/]],
   ['src/game/soloBattleStartAccess.ts', ['createLazyChunk('], [/\bpending\b/]],
   ['src/game/battleVisualStreamerAccess.ts', ['createLazyChunk('], [/\bpending\b/]],
@@ -174,7 +174,7 @@ for (const [file, present, absent] of SITES) {
   for (const text of present) if (!source.includes(text)) offenders.push(`${file}: lacks ${text}`);
   for (const pattern of absent) if (pattern.test(source)) offenders.push(`${file}: still has ${pattern}`);
 }
-assert.deepEqual(offenders, [], `a named lazy chunk is not on app/lazyChunk.ts:\n  ${offenders.join('\n  ')}`);
+assert.deepEqual(offenders, [], `a named lazy chunk is not on lazy/lazyChunk.ts:\n  ${offenders.join('\n  ')}`);
 
 // ---- the ratchet: a hand-made memo of a chunk (`x ??= import(...)`, `x = import(...)`, a memo or latch its import's
 // failure handler clears, a facade's memo cleared by identity, a `??=` memo of a call its handlers clear, or a `??=` or
@@ -191,7 +191,7 @@ const KNOWN = new Set([
   'src/main.ts battleEndGarageWarmLoad', 'src/ui/infoGuides.ts mounted',
   // a stylesheet alone: kept for the document, the policy's rule for a failed stylesheet (asked again it never applies)
   'src/ui/technicalDiagramLabels.ts sheet', 'src/ui/technicalDrawing.ts sheet',
-  // pages that do not boot app/lazyChunk.ts (it rides the game, cn and Gallery boot chunk, vite.config.ts
+  // pages that do not boot lazy/lazyChunk.ts (it rides the game, cn and Gallery boot chunk, vite.config.ts
   // turretSeatPlane): the docs' archive and takes, and the icon sprite every page's boot runtime holds (nulled on
   // failure, and asked again only while its host is not in the document); holding them in lazyChunk would add a boot
   // request there (Main's 253 ruling)
@@ -279,7 +279,7 @@ const bodyOf = (source, name) => {
   return head[1] ? source.slice(at, at + 600).split(/;\n/)[0] : '';
 };
 // ---- (round 4 E9) a raw loader with one holder. lightModelCore.ts importGroundedLightModel rejects and keeps no memo (it
-// rides the horizon ring and hinterland worker graphs, which do not carry app/lazyChunk.ts); its policy is the chunk
+// rides the horizon ring and hinterland worker graphs, which do not carry lazy/lazyChunk.ts); its policy is the chunk
 // battleAtmosphereAccess.ts holds it in. A second caller (a Studio, capture or shot path calling it directly) would ask
 // lightModel.ts on every call with no backoff, offline too, and a bare call is no memo for the ratchet above to see. So
 // the definition and that chunk are its only uses in src/**/*.ts (strings and comments aside), and no other module
@@ -434,7 +434,7 @@ const walk = (dir) => {
             if (SHEET_SITES.has(site)) listedSheets.add(site); else looseSheets.push(site);
           }
         } else if (target) edges.push(target);
-        if (file === 'src/app/lazyChunk.ts') continue;
+        if (file === 'src/lazy/lazyChunk.ts') continue;
         // a hand-made memo: `x ??= import(`, `x = import(` (not a declaration), with an optional `(` or `Promise.all([`
         const memo = /(?:^|[^.\w?$])(\w+)\s*(\?\?)?=\s*\(?\s*(?:Promise\.all\(\[\s*)?$/.exec(before);
         if (memo && (memo[2] || !/\b(?:const|let|var)\s+$/.test(before.slice(0, memo.index + memo[0].indexOf(memo[1]))))) found.add(`${file} ${memo[1]}`);
@@ -446,7 +446,7 @@ const walk = (dir) => {
         if (latch) found.add(`${file} ${latch[1]}`);
       }
       graph.set(file, { edges: edges.filter((edge) => edge?.endsWith('.ts')), sheets });
-      if (file === 'src/app/lazyChunk.ts') continue;
+      if (file === 'src/lazy/lazyChunk.ts') continue;
       // (round 2 U35) the hand-written access facade: a memo its failure clears by identity (`if (pending === request)
       // pending = null`), asked again at once by every call with no backoff, whatever its loader (an import here, or one
       // passed in: the nine createLazyRuntimeOwner facades and about twenty more were this second policy)
@@ -518,7 +518,7 @@ for (const { name, chunk, definer, holder, held } of SOLE_LOADERS) {
   if (!read(holder).includes(held)) loaderOffenders.push(`${holder} lacks ${held}`);
 }
 loaderOffenders.push(...edgeAskOffenders(edgeUses));
-assert.deepEqual(loaderOffenders, [], `a raw lazy loader used outside its one chunk (hold it there; app/lazyChunk.ts), or a lifecycle-edge ask outside its listed callers (EDGE_ASKS):\n  ${loaderOffenders.join('\n  ')}`);
+assert.deepEqual(loaderOffenders, [], `a raw lazy loader used outside its one chunk (hold it there; lazy/lazyChunk.ts), or a lifecycle-edge ask outside its listed callers (EDGE_ASKS):\n  ${loaderOffenders.join('\n  ')}`);
 
 // ---- (round 5 U8) the relight rules' own mutant: relights planted on the Studio's per-move path (studio.ts setLight,
 // a sun-dial or slider move), in each spelling the rules read, over this checkout's files (each plant in place of an
@@ -556,9 +556,9 @@ assert.deepEqual(edgeAskOffenders(plantedUses).sort(), [
 ], 'EDGE_ASKS names each relight planted on the Studio\'s per-move path, and nothing else');
 
 
-assert.deepEqual(multipart, [], `a lazy chunk of several parts settles them with importAll (app/lazyChunk.ts), so a module's failure never hides its stylesheet's:\n  ${multipart.join('\n  ')}`);
+assert.deepEqual(multipart, [], `a lazy chunk of several parts settles them with importAll (lazy/lazyChunk.ts), so a module's failure never hides its stylesheet's:\n  ${multipart.join('\n  ')}`);
 const fresh = [...found].filter((site) => !KNOWN.has(site));
-assert.deepEqual(fresh, [], `a lazy chunk memoized by hand (hold it in app/lazyChunk.ts createLazyChunk):\n  ${fresh.join('\n  ')}`);
+assert.deepEqual(fresh, [], `a lazy chunk memoized by hand (hold it in lazy/lazyChunk.ts createLazyChunk):\n  ${fresh.join('\n  ')}`);
 const gone = [...KNOWN].filter((site) => !found.has(site));
 if (gone.length) console.log(`lazyChunkSites.selftest: moved off the known list (drop them from KNOWN): ${gone.join(', ')}`);
 const unlisted = [...SHEET_SITES].filter((site) => !listedSheets.has(site));
@@ -586,4 +586,4 @@ for (const page of pages) {
   }
 }
 assert.deepEqual(shared, [], `a lazy stylesheet with two owners in one document (Vite's preload skips a sheet that failed at one, so the other runs unstyled; give it one owner, as ui/heroCardChunk.ts):\n  ${shared.join('\n  ')}`);
-console.log(`lazyChunkSites.selftest: ${SITES.length} sites on app/lazyChunk.ts, their loads of several parts settled by importAll; ${found.size} older hand-made memos (each with its reason in KNOWN), no new one; the lifecycle-edge asks held to their callers, ${PLANTS.length} files of relights planted on a per-move path each named; ${sheetCount} lazy stylesheets over ${pages.length} pages, each held and with one owner per document`);
+console.log(`lazyChunkSites.selftest: ${SITES.length} sites on lazy/lazyChunk.ts, their loads of several parts settled by importAll; ${found.size} older hand-made memos (each with its reason in KNOWN), no new one; the lifecycle-edge asks held to their callers, ${PLANTS.length} files of relights planted on a per-move path each named; ${sheetCount} lazy stylesheets over ${pages.length} pages, each held and with one owner per document`);

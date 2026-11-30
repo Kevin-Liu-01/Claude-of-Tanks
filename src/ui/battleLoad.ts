@@ -33,7 +33,7 @@ import { recordBattleLoad } from '../game/battleLoadEstimate.ts';
 import { matchRulesetFor } from '../sim/matchRuleset.ts';
 import { GAME_MODE_DEFINITIONS, normalizeGameMode } from '../sim/gameModeCatalog.ts';
 import type { GameModeId } from '../sim/matchModes.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { heroCardChunk } from './heroCardChunk.ts';
 
 // Translate legacy English progress labels written by the various loading
@@ -97,7 +97,7 @@ function mapArtGradient(mapId: string | undefined): string {
 // live in a lazy chunk the Garage loads in idle time, so the loading screen's first frame shows the map's own picture
 // without a request while the boot bundle stays as it was.
 let mapLqip: Readonly<Record<string, string>> | null = null;
-// (2026-11-02 audit R6) the chunk under the one lazy-chunk policy (app/lazyChunk.ts): a failed chunk is asked again by a
+// (2026-11-02 audit R6) the chunk under the one lazy-chunk policy (lazy/lazyChunk.ts): a failed chunk is asked again by a
 // later call (at once, then past a backoff), never by itself
 const mapLqipChunk = createLazyChunk(() => import('./mapLqip.ts').then((module) => { mapLqip = module.MAP_LQIP; }));
 /** Load the placeholder chunk (once; a failed chunk may be asked again by a later call). */

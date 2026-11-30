@@ -1462,7 +1462,7 @@ import { MAX_SPOT_RANGE_M as SPOT_RANGE_M, SPOT_LINGER_S as SPOT_PERSIST_S }
 import { SIXTH_SENSE_DELAY_S, SIXTH_SENSE_SHOW_S } from '../sim/spotting.ts';
 import { setBodyFlag } from './bodyFlags.ts';
 import { lifeScope } from '../game/lifeScope.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 // The battle clock is the ruleset's: the frame carries timeLimitS (solo), otherwise the mode's own
 // ruleset answers; null means no clock (Endless Horde counts up).
 function battleClockLimitS(frame: HudFrame, modeId: string | null | undefined): number | null {
@@ -2711,7 +2711,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   const standardModeStatus: HudMatchModeState = {id:'standard',target:0};
   // proving ground (2026-10-17): the range card, a lazy chunk; its buttons reach the session through the bus
   let rangeCard: ReturnType<typeof import('./provingRangeCard.ts').createProvingRangeCard> | null = null;
-  // (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts): `??=` kept a failed chunk, so a proving
+  // (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts): `??=` kept a failed chunk, so a proving
   // ground never showed its card for the session; a later frame asks again past the backoff (a minute at most), logging
   // once per ask, and asks nothing while the browser is offline
   const rangeCardChunk = createLazyChunk(() => import('./provingRangeCard.ts').then((module) => {

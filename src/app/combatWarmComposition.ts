@@ -23,7 +23,7 @@ import {
 import type { DeferredCombatWarmRuntime, FirstBattleWarmTrace } from '../game/deferredCombatWarmRuntime.ts';
 import type { BattleVisualStreamer } from '../game/battleVisualStreamer.ts';
 import { preloadWreckTurretDriver } from '../vehicles/wreckTurretDriverLoader.ts';
-import { createLazyChunk } from './lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import type {
   MainEntity,
   MainFxRuntime,
@@ -255,7 +255,7 @@ export function createCombatWarmComposition({
     devTrace,
   };
   let deferredRuntime: DeferredCombatWarmRuntime | null = null;
-  // (2026-11-02 audit R6/F2) one lazyChunk (app/lazyChunk.ts): `??=` kept a rejected import, so one failed idle
+  // (2026-11-02 audit R6/F2) one lazyChunk (lazy/lazyChunk.ts): `??=` kept a rejected import, so one failed idle
   // prefetch, which the player never asked for, failed every later solo entry at "Preparing effects"; a module that did
   // not arrive is asked again by the next battle
   const deferredModule = createLazyChunk(() => import('../game/deferredCombatWarmRuntime.ts'));

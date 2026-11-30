@@ -20,7 +20,7 @@ assert.ok(graph.size > 2000, `the runtime graph lists the page, the services and
 const seeded = {
   'src/sim/matchRuleset.ts': "import './damage.ts';\nimport type { T } from '../ui/hud.ts';\nexport const a = () => import('../ui/i18n.ts');\n",
   'src/sim/damage.ts': "export { a } from './matchRuleset.ts';\n",
-  'src/fx/effects.ts': "import '../app/lazyChunk.ts';\nimport '../../tools/static-import-closure.mjs';\n",
+  'src/fx/effects.ts': "import '../app/combatWarmComposition.ts';\nimport '../lazy/lazyChunk.ts';\nimport '../../tools/static-import-closure.mjs';\n",
   // a build-time chapter may use tools/; a shipped module may not import the chapter
   'src/docs/chapters/modes.ts': "import '../../../tools/static-import-closure.mjs';\n",
   'src/ui/hud.ts': "import '../docs/chapters/index.ts';\n",
@@ -28,21 +28,24 @@ const seeded = {
   'src/entry/telemetry.ts': "import './telemetrySchema.ts';\nimport '../ui/i18n.ts';\n",
   // the reconnect leaf imports nothing
   'src/reconnectBackoff.ts': "import { DEFAULT_BACKPRESSURE } from './mp/transport/transport.ts';\n",
+  // the lazy-chunk policy imports only within src/lazy; every layer may import it
+  'src/lazy/lazyChunk.ts': "import './lazyImportRetry.ts';\nimport '../ui/i18n.ts';\n",
 };
 const seededGraph = runtimeGraph({ root, files: Object.keys(seeded), read: (file) => seeded[file] });
 assert.deepEqual(staticCycles(seededGraph), [['src/sim/damage.ts', 'src/sim/matchRuleset.ts']], 'a static import loop is a cycle');
 const seededEdges = layerEdges(seededGraph);
 assert.deepEqual(seededEdges.get('foundation-layers-import-no-shell'), [
-  'src/fx/effects.ts -> src/app/lazyChunk.ts',
+  'src/fx/effects.ts -> src/app/combatWarmComposition.ts',
   'src/sim/matchRuleset.ts -> src/ui/i18n.ts',
-], 'a lazy import counts for layers; a type-only import does not');
+], 'a lazy import counts for layers; a type-only import does not; the lazy-chunk leaf is open to the foundation');
 assert.deepEqual(seededEdges.get('runtime-imports-no-tools'), ['src/fx/effects.ts -> tools/static-import-closure.mjs'],
   'a build-time chapter may import tools/');
 assert.deepEqual(seededEdges.get('shipped-imports-no-build-time'), ['src/ui/hud.ts -> src/docs/chapters/index.ts']);
 assert.deepEqual(seededEdges.get('telemetry-beacon-is-a-leaf'), ['src/entry/telemetry.ts -> src/ui/i18n.ts']);
 assert.deepEqual(seededEdges.get('reconnect-backoff-is-a-leaf'), ['src/reconnectBackoff.ts -> src/mp/transport/transport.ts']);
+assert.deepEqual(seededEdges.get('lazy-chunk-policy-is-a-leaf'), ['src/lazy/lazyChunk.ts -> src/ui/i18n.ts'], 'within src/lazy is free');
 const seededResult = moduleBoundaryViolations({ graph: seededGraph, pinnedCycles: [], pinnedEdges: {} });
-assert.equal(seededResult.violations.length, 7, `cycle + six layer edges:\n${seededResult.violations.join('\n')}`);
+assert.equal(seededResult.violations.length, 8, `cycle + seven layer edges:\n${seededResult.violations.join('\n')}`);
 assert.ok(seededResult.violations[0].startsWith('import cycle (static imports): src/sim/damage.ts <-> src/sim/matchRuleset.ts'));
 
 // A relative import naming no file is reported, not dropped.
@@ -76,7 +79,7 @@ for (const rule of RULES) assert.ok(rule.why && rule.from.length && rule.to.leng
 // 4. One import reader. Specifier resolvers outside tools/static-import-closure.mjs, shrink-only: the selftest cache and
 // the changed-only graph follow template and glob specifiers on the TypeScript compiler's AST (BACKLOG T-graph-2), and the
 // lazy-chunk census resolves inside its own source scan.
-const RESOLVER_PIN = new Set(['src/app/lazyChunkSites.selftest.mjs', 'tools/changed-only/graph.mjs', 'tools/selftest-cache.mjs']);
+const RESOLVER_PIN = new Set(['src/lazy/lazyChunkSites.selftest.mjs', 'tools/changed-only/graph.mjs', 'tools/selftest-cache.mjs']);
 const scanned = execFileSync('git', ['ls-files', 'tools', 'src', 'server', 'api', 'cloudflare', 'scripts'], { cwd: root, encoding: 'utf8' }).split('\n')
   .filter((file) => /\.(?:[cm]?[jt]s)$/.test(file) && file !== 'tools/static-import-closure.mjs' && file !== 'tools/module-boundaries.selftest.mjs');
 const resolvers = scanned.filter((file) => /(?:function|const|let)\s+resolve(?:\w*Specifier|Relative\w*)\b/.test(readFileSync(resolve(root, file), 'utf8')));

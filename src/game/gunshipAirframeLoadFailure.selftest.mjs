@@ -6,7 +6,7 @@
 // guns (fx/effects.ts poseLensGuns). Both kept a memo or a latch that a failure cleared, so after one failed load (a
 // network blip, a deployment that removed the chunk) each frame asked for it again and warned: 60 frames, 60 asks from
 // the sync alone (the reviewer's probe). Both now ask through the one chunk of gunshipVisual.ts, under the one
-// lazy-chunk policy (app/lazyChunk.ts): at once after the first failure, then past its backoff (2, 4, 8 ... s). A chunk
+// lazy-chunk policy (lazy/lazyChunk.ts): at once after the first failure, then past its backoff (2, 4, 8 ... s). A chunk
 // "fails" as a browser's does when the network drops: its resolve throws.
 import assert from 'node:assert/strict';
 import { createRequire, registerHooks } from 'node:module';

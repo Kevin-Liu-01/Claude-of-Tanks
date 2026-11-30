@@ -1,4 +1,4 @@
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 type MaybePromise<T> = T | PromiseLike<T>;
 
@@ -41,7 +41,7 @@ export function createFxRuntimeAccess<TModule, TRuntime extends object>({
   let activationRequested = false;
   let runtimePromise: Promise<TRuntime> | null = null;
 
-  // (2026-11-02 audit R6, round 2 U35) the module is one app/lazyChunk.ts chunk: a failed one is asked again under the one
+  // (2026-11-02 audit R6, round 2 U35) the module is one lazy/lazyChunk.ts chunk: a failed one is asked again under the one
   // policy (at once after one failure, then past its backoff; a removed chunk shows the reload action), not at once by every
   // call. The runtime below is an initialization over the loaded module, not a chunk: a failed one is made again next time.
   const moduleChunk = createLazyChunk(() => Promise.resolve().then(loadModule));

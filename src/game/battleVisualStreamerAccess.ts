@@ -3,7 +3,7 @@ import type {
   BattleVisualStreamer,
   BattleVisualStreamerOptions,
 } from './battleVisualStreamer.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 type StreamerModule = Pick<
   typeof import('./battleVisualStreamer.ts'),
@@ -34,7 +34,7 @@ export function createBattleVisualStreamerAccess<
 ): BattleVisualStreamerAccess<TGame['tanks'][number]> {
   type Entity = TGame['tanks'][number];
   let current: BattleVisualStreamer<Entity> | null = null;
-  // (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
+  // (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
   // (at once after one failure, then past its backoff; a removed chunk shows the reload action), not at once by every call
   const chunk = createLazyChunk(() => loaders.load().then((module) => (current = module.createBattleVisualStreamer(options))));
   const preload = (): Promise<BattleVisualStreamer<Entity>> => chunk.load();

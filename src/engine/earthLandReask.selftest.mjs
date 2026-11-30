@@ -6,7 +6,7 @@
 // lets the Moon build with the placeholder (map.ts createMapAsync), and the Studio then applies the sky once per sun-dial
 // or slider move (studioLightRuntime.ts apply: a new plan key per move -> main.ts applySky -> sky.applyPreset ->
 // configureSkyUniforms). The mask's memo was cleared on a failure, so every apply asked the chunk again at once: no
-// backoff, offline too, and a removed deployment's 404 on every move. Now it is an app/lazyChunk.ts chunk: asked again at
+// backoff, offline too, and a removed deployment's 404 on every move. Now it is an lazy/lazyChunk.ts chunk: asked again at
 // once after one failure, then past the backoff (2, 4, 8 ... s), never offline, and at once when the browser is back.
 //
 // The applies run sky.ts's own configureSkyUniforms through its exported horizon sampler (the same uniform setup the
