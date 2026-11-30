@@ -10,7 +10,7 @@ import {collectMissionStock,nativeSupportedSeat,nativeMissionCollision,nativeMis
 import { tankSeedId } from '../tankIdAliases.ts'; // suit meshes keep the schema-1 spelling (ghillieSuit.ts)
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 
-const ids=['t80u_zoria','t72b3m_hetman','t72b3_sich','t72b3m_hetman_ii'];
+const ids=['t72b3m_hetman','t72b3_sich','t72b3m_hetman_ii'];
 assert.deepEqual(Object.keys(NATIONAL_UKRAINE_GHILLIE).sort(),[...ids].sort());
 const hash=g=>createHash('sha256').update(Buffer.from(g.attributes.position.array.buffer)).digest('hex');
 function fingerprint(root,names){

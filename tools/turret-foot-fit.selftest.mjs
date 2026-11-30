@@ -94,7 +94,10 @@ for (const [id, fit] of Object.entries(RULED)) {
 // No ruled split cuts a mesh a damage span lies on (each row's spans read 0), so the follow is proven on ids split by
 // override whose split copies carry each owner's spans: ERA clusters, equipment lids and weapon stock. Each one, damaged,
 // changes the drawn turret, and a reset restores it exactly.
-const FORCED = [['t72b3_bastion_m', 'era'], ['chieftain_mk9', 'equipment'], ['bmpt_terminator2', 'weapon']];
+// (national-realism-280: the ERA witness was the t72b3_bastion_m's cast concept turret, whose ERA reached its foot band; the
+// Bastion-M now stands on the fleet t72b3's turret, whose split copies carry no ERA span, so the witness is the Wilk's cast
+// turret of the same national package, 136 ERA spans on its split copies)
+const FORCED = [['t72b3m_wilk', 'era'], ['chieftain_mk9', 'equipment'], ['bmpt_terminator2', 'weapon']];
 const forced = [];
 for (const [id, owner] of FORCED) {
   await betweenBuilds();

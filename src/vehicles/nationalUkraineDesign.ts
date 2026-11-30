@@ -3,9 +3,11 @@
 // running gear remain donor-owned; the packages are bolted onto that ancestry.
 export const NATIONAL_UKRAINE_DESIGNS = [
   {
-    heightM:3.17,roofY: .69, rws: [.55, .69, -.70], cupola: [-.55, .69, -.70],
-    hullLength:6.72, width:4.331, turretRear: -1.44,
-    description: 'Ukrainian T-80U assault modernization: the native low turbine hull and curved fenders carry a compact rounded turret, connected split-chevron cheek and flank housings, a short joined rear return, mounted ERA, assault utility cases, guarded lamps and thick chamfered skirt assemblies joined to the native fenders by fitted shoulder panels.',
+    // national-realism-280 (owner 2026-11-30: "... and zoria to look more realistic"): the fleet T-80U's own turret and
+    // complete hull (nationalDonorTurrets.ts) with the Ukrainian kit (zoriaDonorKit.ts).
+    heightM:3.229,roofY: .621, rws: [-.6265, .70, -.367], cupola: [-.6265, .70, -.367],
+    hullLength:6.72, width:3.60, turretRear: -1.68,
+    description: 'Ukrainian T-80U modernization: the T-80U\u2019s own cast turret and turbine hull with Nizh ERA as Ukraine fits it to the T-64BM, flat-topped boxes round the cheeks and flanks and chevron rows across the glacis, a row of bricks along each skirt\u2019s top, the T-80U\u2019s searchlight by the gun, a Bureviy 12.7 mm cradle on the commander\u2019s cupola and an overhead screen on posts under camouflage netting that carries a reconnaissance drone\u2019s dock.',
   },
   {
     // Owner 2026-10-15 (VEH-21): the T-72B3M (2016) turret itself (nationalDonorTurrets.ts); the station stands on its

@@ -122,7 +122,10 @@ for(const quality of ['high','low']){
    }
   }
   assert(samples>100&&positive>100,`${id}: physical sweep has coverage and rejects a lowered station`);
-  assert(tank.root.userData.nightLightCoverage.headlights>=4,`${id}: original driving lamps plus paired turret lamps`);
+  // (national-realism-280: a concept on its base vehicle's complete fleet hull, nativeHull, keeps that vehicle's own
+  // lamps: its two driving lamps, no national turret pair)
+  const nativeHull=!!NATIONAL_DONOR_TURRETS[id]?.nativeHull;
+  assert(tank.root.userData.nightLightCoverage.headlights>=(nativeHull?2:4),`${id}: original driving lamps${nativeHull?'':' plus paired turret lamps'}`);
   tank.dispose();console.log(id,quality,'bore, caliber, lamps and 360° roof sweep PASS');
  }
  // 252 (owner: "redesign the qilin around a type 96b inspired Yun like turret"): the Qilin's QJC-88 stands in the Kunlun's

@@ -511,7 +511,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/modern3PrimaryStock.selftest.mjs',
     'src/vehicles/profiles/namerSourceAssembly.selftest.mjs',
     'src/vehicles/profiles/namerWheelStock.selftest.mjs',
-    'src/vehicles/profiles/nationalRussiaChevrons.selftest.mjs',
+    'src/vehicles/nationalRealism.selftest.mjs',
     'src/vehicles/profiles/nationalUkraineProtection.selftest.mjs',
     'src/vehicles/profiles/object695X.selftest.mjs',
     'src/vehicles/profiles/openYokeRwsFleet.selftest.mjs',

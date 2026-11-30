@@ -10,7 +10,7 @@ import type { TankBuilderPort } from '../tankFactoryCore.ts';
 
 type Point=readonly[number,number,number];
 type Owner='hull'|'turret';
-type ProtectionId='t80u_zoria'|'t72b3m_hetman'|'t72b3_sich'|'t72b3m_hetman_ii';
+type ProtectionId='t72b3m_hetman'|'t72b3_sich'|'t72b3m_hetman_ii';
 interface ProtectionLayout {
   hullX:number; turretX:number; rearZ:number; sideBack:number; sideFront:number;
   bottom:number; top:number; rearHalf:number; hullPanels:readonly(readonly[number,number])[];
@@ -24,8 +24,6 @@ interface ProtectionLayout {
 // (ukraineDonorTurretKit.ts, ukraineDonorSuit): the turret fields of those three rows describe the retired cast and
 // welded concept turrets and are no longer laid.
 export const NATIONAL_UKRAINE_PROTECTION:Readonly<Record<ProtectionId,ProtectionLayout>>={
-  t80u_zoria:{hullX:2.34,turretX:1.87,rearZ:-2.12,sideBack:-1.51,sideFront:-.52,bottom:.28,top:.72,rearHalf:1.43,
-    hullPanels:[[-2.65,-1.44],[-1.27,-.05],[.15,1.43],[1.63,2.67]]},
   t72b3m_hetman:{hullX:2.38,turretX:1.88,rearZ:-2.40,sideBack:-1.80,sideFront:-.56,bottom:.34,top:.78,rearHalf:1.42,
     hullPanels:[[-2.65,-1.44],[-1.27,-.05],[.15,1.43],[1.63,2.67]]},
   t72b3_sich:{hullX:2.37,turretX:1.91,rearZ:-2.23,sideBack:-1.47,sideFront:-.50,bottom:.27,top:.74,rearHalf:1.47,
@@ -55,7 +53,6 @@ function hullCageTop(id:ProtectionId,z:number):number{
  * the armour, so these are only where it starts its search).
  */
 const DECKS:Readonly<Record<ProtectionId,{glacis:readonly[number,number];fall:number;glacisTop:number;roof:number;marks:readonly(readonly[number,number])[]}>>={
-  t80u_zoria:{glacis:[1.95,3.25],fall:.42,glacisTop:1.47,roof:.68,marks:[[-.92,-1.02],[-.53,-1.20]]},
   t72b3m_hetman:{glacis:[1.95,3.45],fall:.38,glacisTop:1.50,roof:.72,marks:[[-.79,-1.12],[.79,-1.12]]},
   t72b3_sich:{glacis:[1.95,3.30],fall:.38,glacisTop:1.45,roof:.68,marks:[[-.78,-1.12],[1.21,-.34]]},
   t72b3m_hetman_ii:{glacis:[1.95,3.06],fall:.38,glacisTop:1.50,roof:.72,marks:[[-1.18,-2.30],[-1.24,-1.59]]},
@@ -74,7 +71,7 @@ function laidNet(panel:Omit<NonNullable<NonNullable<GhillieConfig['hull']>['top'
 
 /** The lower bow plate under the nose: [z of the nose, top of the plate] (the netting lane's bow drape). */
 const BOW:Readonly<Record<ProtectionId,readonly[number,number]>>={
-  t80u_zoria:[3.30,.98],t72b3m_hetman:[3.78,.96],t72b3_sich:[3.46,.94],t72b3m_hetman_ii:[3.78,.96],
+  t72b3m_hetman:[3.78,.96],t72b3_sich:[3.46,.94],t72b3m_hetman_ii:[3.78,.96],
 };
 
 /** Bounded panels follow the actual open screens, not a generic roof blanket.
@@ -134,7 +131,6 @@ function camouflage(id:ProtectionId,index:number):GhillieConfig{
   };
 }
 export const NATIONAL_UKRAINE_GHILLIE:Readonly<Record<ProtectionId,GhillieConfig>>={
-  t80u_zoria:camouflage('t80u_zoria',0),
   t72b3m_hetman:camouflage('t72b3m_hetman',1),
   t72b3_sich:camouflage('t72b3_sich',2),
   t72b3m_hetman_ii:camouflage('t72b3m_hetman_ii',3),

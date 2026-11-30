@@ -33,8 +33,10 @@ export const MISSION_RECEIVER_SEATS: Readonly<Record<ReceiverId, ReceiverSeat>> 
     leopardA6UaDockSeat()),
   ua_m1a1: { x: -1.50, z: -1, topY: 1.535,
     minX: -1.675, maxX: -1.325, minZ: -1.146, maxZ: -.854 },
-  t80u_zoria: { x: -1.30, z: -.18, topY: 1.068,
-    minX: -1.475, maxX: -1.125, minZ: -.326, maxZ: -.034 },
+  // national-realism-280: on the +x lattice strip of the overhead screen (zoriaDonorKit.ts), outside the Bureviy's muzzle
+  // circle on the T-80U commander's cupola
+  t80u_zoria: { x: 1.30, z: -.18, topY: 1.068,
+    minX: 1.125, maxX: 1.475, minZ: -.326, maxZ: -.034 },
   // 270: on the right turret bin's lid (centurionFamily.ts buildTurretBins), off the bustle basket (Main, 2026-11-06)
   shot_kal: { x: -1.25, z: -1.06, topY: .76,
     minX: -1.425, maxX: -1.075, minZ: -1.206, maxZ: -.914 },
@@ -102,12 +104,12 @@ export function missionReceiverParts(id: ReceiverId): MissionReceiverPart[] {
     }
     return parts;
   } else if (id === 't80u_zoria') {
-    // The left roof-cage wing (fieldRoofCage.ts: rails at x -1.62 and -.98,
-    // tie at -1.30, top 1.04) covers Zoria's only roof launch column; the
-    // roof gun sweeps everything inboard of it. Two flat bearers lie across
-    // the wing, seated 8 mm into its rails, ties and cross rows, so the drone
+    // The overhead screen's +x lattice strip (zoriaDonorKit.ts: rails at x .98 and
+    // 1.62, tie at 1.30, top 1.04) is Zoria's roof launch column, outside the
+    // roof gun's sweep. Two flat bearers lie across the
+    // strip, seated 8 mm into its rails, ties and cross rows, so the drone
     // rides above the lattice as the M1A1 SA's does, clear of the hinges and
-    // the mast at z -.68. These bearers sit down in the lattice bars to within
+    // the screen's posts. These bearers sit down in the lattice bars to within
     // 3 mm of their support face, so they stay solid: a channel's members would
     // be buried in the bars.
     for (const dz of [-.09, .09]) {

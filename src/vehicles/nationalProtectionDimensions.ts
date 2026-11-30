@@ -1,7 +1,6 @@
 // Overall fitted width, including the removable screens and suspended scrim.
 // Keep each primary design's width separate: it locates the underlying armor.
 export const NATIONAL_PROTECTION_WIDTHS_M: Readonly<Record<string,number>> = {
-  t80u_zoria: 4.792075,
   t72b3m_hetman: 4.870712,
   t72b3_sich: 4.852844,
   t72b3m_hetman_ii: 4.972951,

@@ -14,17 +14,17 @@
     "ua_t80u_modern": {
       "id": "ua_t80u_modern",
       "ring": [
-        0.008,
-        1.49,
-        0.07187
+        0,
+        1.61658,
+        0.0718698169
       ],
       "gunLocal": [
         0,
-        0.43,
-        0.9
+        0.20484740709999993,
+        1.3480699999999999
       ],
-      "barrelLengthM": 5.2,
-      "barrelRadiusM": 0.105,
+      "barrelLengthM": 4.5828147161,
+      "barrelRadiusM": 0.068,
       "pitchDeg": [
         -6,
         14
@@ -32,19 +32,19 @@
       "mainCaliberMm": 125,
       "roofMachineGuns": 1,
       "hullLengthM": 6.72,
-      "hullWidthM": 4.331,
-      "widthM": 4.331,
-      "overallLengthM": 9.5328,
-      "tallestM": 3.095,
+      "hullWidthM": 3.6,
+      "widthM": 3.6,
+      "overallLengthM": 9.5273,
+      "tallestM": 3.229,
       "specDimensions": {
         "hullLengthM": 6.72,
-        "overallLengthM": 9.531870000000001,
-        "widthM": 4.331,
-        "heightM": 3.095
+        "overallLengthM": 9.362754533,
+        "widthM": 3.6,
+        "heightM": 3.229
       },
       "test": "src/vehicles/nationalModernization.selftest.mjs",
       "weaponSystem": "conventional-cannon",
-      "silhouette": "Ukrainian T-80U assault modernization: the native low turbine hull and curved fenders carry a compact rounded turret, connected split-chevron cheek and flank housings, a short joined rear return, mounted ERA, assault utility cases, guarded lamps and thick chamfered skirt assemblies joined to the native fenders by fitted shoulder panels. Distinct mounted roof weapon, paired guarded mantlet lamps, dedicated observation optics and roof sensor installation."
+      "silhouette": "Zoria: the fleet T-80U's own turret and complete hull with Ukrainian Nizh ERA as photographed on the T-64BM Bulat, applied to a T-80 hull: flat-topped boxes in the cheek seats and down the turret flanks and chevron plates across the glacis. A row of small bricks along each skirt top, an overhead screen on posts under camouflage netting carrying the drone receiver on its strip, the Bureviy 12.7 mm cradle on the commander's cupola and the T-80U's searchlight by the gun, lensed."
     },
     "ua_t72b3m_modern": {
       "id": "ua_t72b3m_modern",
@@ -329,107 +329,107 @@
     "ru_t80u_modern": {
       "id": "ru_t80u_modern",
       "ring": [
-        0.008,
-        1.49,
-        0.07187
+        0,
+        1.61658,
+        0.0718698169
       ],
       "gunLocal": [
         0,
-        0.43,
-        0.9
+        0.20484740709999993,
+        1.3480699999999999
       ],
-      "barrelLengthM": 5.2,
-      "barrelRadiusM": 0.105,
+      "barrelLengthM": 4.5828147161,
+      "barrelRadiusM": 0.068,
       "pitchDeg": [
         -6,
         14
       ],
       "mainCaliberMm": 125,
       "roofMachineGuns": 1,
-      "hullLengthM": 6.84,
-      "hullWidthM": 4.47,
-      "widthM": 4.47,
-      "overallLengthM": 9.5328,
-      "tallestM": 3.175,
+      "hullLengthM": 6.958,
+      "hullWidthM": 3.786,
+      "widthM": 3.7856,
+      "overallLengthM": 9.7653,
+      "tallestM": 3.279,
       "specDimensions": {
-        "hullLengthM": 6.84,
-        "overallLengthM": 9.59187,
-        "widthM": 4.47,
-        "heightM": 3.175
+        "hullLengthM": 6.958,
+        "overallLengthM": 9.481754533,
+        "widthM": 3.786,
+        "heightM": 3.279
       },
       "test": "src/vehicles/nationalModernization.selftest.mjs",
       "weaponSystem": "conventional-cannon",
-      "silhouette": "Bars-M: T-80U turbine hull and compact cast turret with a connected heavy cheek/flank/rear armor housing beneath two-course ERA, round protection sensors, broad rear cage and deep chamfered side skirts wrapping around both track ends. Distinct mounted roof weapon, paired guarded mantlet lamps, dedicated observation optics and roof sensor installation."
+      "silhouette": "Bars-M: the fleet T-80U's own turret and complete turbine hull with the Russian kit photographed on the T-80BVM and T-90M: Relikt boxes in the cheek seats and down the turret flanks, a bar cage across the bustle, the Sosna-U sight box over the gunner's seat, a louvred sensor box on a rear mast, Relikt boxes along the armoured skirts with slat bars over their rear run and a slat cage past the stern. A remote 12.7 mm machine gun on the commander's cupola and a drone landing plate over the snorkel on the rear rack."
     },
     "ru_t72b3m_modern": {
       "id": "ru_t72b3m_modern",
       "ring": [
-        0.008,
-        1.46,
-        0.114315
+        7.2471277e-06,
+        1.53548397398,
+        0.1143146502203
       ],
       "gunLocal": [
-        0,
-        0.43,
-        0.9
+        0.0014239406586,
+        0.2925099909400002,
+        1.2198708767647
       ],
-      "barrelLengthM": 5.2,
-      "barrelRadiusM": 0.105,
+      "barrelLengthM": 5.2533308821319995,
+      "barrelRadiusM": 0.1,
       "pitchDeg": [
         -6,
         14
       ],
       "mainCaliberMm": 125,
       "roofMachineGuns": 1,
-      "hullLengthM": 7.31,
-      "hullWidthM": 4.61,
-      "widthM": 4.61,
-      "overallLengthM": 9.6902,
-      "tallestM": 3.325,
+      "hullLengthM": 6.684,
+      "hullWidthM": 4.034,
+      "widthM": 4.034,
+      "overallLengthM": 10.2646,
+      "tallestM": 3.428,
       "specDimensions": {
-        "hullLengthM": 7.31,
-        "overallLengthM": 9.869315,
-        "widthM": 4.61,
-        "heightM": 3.325
+        "hullLengthM": 6.684,
+        "overallLengthM": 9.929516409117,
+        "widthM": 4.034,
+        "heightM": 3.428
       },
       "test": "src/vehicles/nationalModernization.selftest.mjs",
       "weaponSystem": "conventional-cannon",
-      "silhouette": "Bulat-M: T-72B3M low hull and cast-core turret with a deep continuous armored cheek-and-command-bustle enclosure, layered ERA, thick wraparound side armor with soft lower packets and protected panoramic sensors. Distinct mounted roof weapon, paired guarded mantlet lamps, dedicated observation optics and roof sensor installation."
+      "silhouette": "Bulat-M: the fleet T-72B3M's own turret and low hull with its Relikt skirt package and rear stowage, a sloped grille cope cage on posts over the turret, open round the commander's cupola where a 30 mm remote cannon station stands, and a drone landing plate on the cage's rear grille."
     },
     "ru_t72b3_modern": {
       "id": "ru_t72b3_modern",
       "ring": [
-        0.008,
-        1.39,
-        0.065591
+        2.374e-07,
+        1.457100315,
+        0.065591405
       ],
       "gunLocal": [
-        0,
-        0.43,
-        0.9
+        0.0060500476,
+        0.30164998600000015,
+        1.030958583
       ],
-      "barrelLengthM": 5.2,
-      "barrelRadiusM": 0.105,
+      "barrelLengthM": 4.702199816,
+      "barrelRadiusM": 0.1,
       "pitchDeg": [
         -6,
         14
       ],
       "mainCaliberMm": 125,
       "roofMachineGuns": 1,
-      "hullLengthM": 6.92035,
-      "hullWidthM": 4.45,
-      "widthM": 4.45,
-      "overallLengthM": 9.5268,
-      "tallestM": 2.995,
+      "hullLengthM": 6.356,
+      "hullWidthM": 3.765,
+      "widthM": 3.7654,
+      "overallLengthM": 9.6708,
+      "tallestM": 3.375,
       "specDimensions": {
-        "hullLengthM": 6.92035,
-        "overallLengthM": 9.625766,
-        "widthM": 4.45,
-        "heightM": 2.995
+        "hullLengthM": 6.356,
+        "overallLengthM": 8.976749804,
+        "widthM": 3.765,
+        "heightM": 3.375
       },
       "test": "src/vehicles/nationalModernization.selftest.mjs",
       "weaponSystem": "conventional-cannon",
-      "silhouette": "Bastion-M: compact T-72B3 hull and rounded turret with a compact connected cheek-and-pannier armor frame, broad cheek banks, fine side cassettes, thick returned skirt modules, a short open basket and rectangular sight guards. Distinct mounted roof weapon, paired guarded mantlet lamps, dedicated observation optics and roof sensor installation."
+      "silhouette": "Bastion-M: the fleet T-72B3's own turret and complete hull with its front skirt containers, a tarpaulin roof on posts over the turret, open round the raised commander's cupola that carries a drum-fed remote machine-gun station, and a drone landing plate on the roof's rear frame."
     }
   },
   "revision": 5,
@@ -469,6 +469,11 @@
     {
       "date": "2026-10-02",
       "request": "Lower all fourteen national variant turrets to reduce the exposed cylinder between hull and turret. Preserve the other new designs and roof equipment."
+    },
+    {
+      "date": "2026-11-30",
+      "request": "redesign the bars m, bulat m, bastion m, and zoria to look more realistic",
+      "scope": "national-realism-280: the Bars-M, Bulat-M, Bastion-M and Zoria stand on their base vehicles' own turrets and complete hulls (the fleet T-80U, T-72B3M and T-72B3) with kits read off Wikimedia Commons photographs; the cast turret cores and the external mantlet shields are gone."
     }
   ]
 }

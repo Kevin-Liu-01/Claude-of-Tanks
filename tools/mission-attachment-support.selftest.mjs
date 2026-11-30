@@ -8,15 +8,13 @@ import {collectMissionStock,nativeRoofHeight,nativeSupportedSeat,nativeMissionCo
 import { betweenBuilds } from './build-loop-yield.mjs';
 
 // Independent authoring witnesses: these are the bare permanent housing top
-// facets, not values imported from the tool's support-permission atlas. The
-// Bars and Bastion intentionally retain two shoes on the original cast roof.
+// facets, not values imported from the tool's support-permission atlas.
+// national-realism-280: the Russian concepts dock on flat steel landing plates their kits lay outside the commander's
+// station's sweep (russiaDonorTurretKit.ts RUSSIA_DOCK_LANDINGS), all four shoes on the plate.
 const cases=[
- {id:'t80u_bars_m',x:-1.05,z:-.70,rise:.085,region:[-1.22,-1.09,-.86,-.54],
-  roof:p=>.71-(.01/1.05)*(p.z+1.02),expectedHousingFeet:2},
- {id:'t72b3m_bulat_m',x:-1.45,z:.45,rise:.045,offset:[-.24,0],region:[-1.615,-1.28,.28,.62],
-  roof:p=>.77-(.07/.74)*(p.z-.14),expectedHousingFeet:4},
- {id:'t72b3_bastion_m',x:-1.05,z:-.60,rise:.085,region:[-1.22,-1.085,-.77,-.44],
-  roof:p=>.67-(.02/.98)*(p.z+.79),expectedHousingFeet:2},
+ {id:'t80u_bars_m',x:0,z:-1.54,rise:.045,region:[-.20,.20,-1.71,-1.37],roof:()=>.62,expectedHousingFeet:4},
+ {id:'t72b3m_bulat_m',x:.70,z:-1.75,rise:.045,region:[.50,.90,-1.92,-1.58],roof:()=>1.43,expectedHousingFeet:4},
+ {id:'t72b3_bastion_m',x:.582,z:-1.22,rise:.045,offset:[.36,0],region:[.35,.75,-1.37,-1.03],roof:()=>1.33,expectedHousingFeet:4},
  {id:'t72b3m_wilk',x:-1.51,z:-.02,rise:.125,region:[-1.69,-1.28,-.22,.28],
   roof:()=>.740,expectedHousingFeet:4},
 ];
@@ -121,13 +119,6 @@ for(const witness of cases) {
    assert(seat,`${label}: four native support hits`);reference??=seat;
    for(let i=0;i<4;i++)assert(Math.abs(reference.supportY[i]-seat.supportY[i])<.001,`${label}: quality/seed-stable native roof`);
    fullShoeContact(stock,seat,witness);assertClear(stock,spec,seat,label);
-   if(witness.id==='t72b3_bastion_m'&&quality==='high'&&seed===4000) {
-    // The earlier z=-.65 trial missed a 0.467 mm cast-roof step above its
-    // inner shoe. The final finite patch excludes that trial's rear shoe,
-    // rejecting it before a center-only contact exception can certify it.
-    assert.equal(nativeSupportedSeat(stock,{...candidate,z:-.65},witness.rise),null,
-     `${label}: original stepped-roof candidate cannot regain support`);
-   }
    assert(tank.stripEra('turret_era_L'));assert(tank.stripEra('turret_era_R'));
    const spent=collectMissionStock(tank,'turret',-Infinity,false,spec),reseated=nativeSupportedSeat(spent,candidate,witness.rise);
    assert(reseated,`${label}: support persists in actual rendered buffers after ERA removal`);

@@ -139,7 +139,9 @@ function physicalMounts(tank,c){
   const shoulders=[];tank.root.traverse(o=>{if(o.isMesh&&['hullDetail','hullEquipment','hullExternalArmor'].includes(o.name)){
    const proxy=new Mesh(o.geometry,mat);proxy.updateMatrixWorld(true);shoulders.push(proxy);
   }});
-  for(const side of [-1,1])for(const x of [1.82,1.85])for(let i=0;i<=58;i++){
+  // (national-realism-280: a concept on its base vehicle's complete fleet hull, nativeHull, draws that hull's own skirts:
+  // the national over-track carrier and its skirt backing below are not part of it)
+  if(!donor?.nativeHull)for(const side of [-1,1])for(const x of [1.82,1.85])for(let i=0;i<=58;i++){
    const z=-2.9+i*.1;ray.set(new Vector3(side*x,3,z),new Vector3(0,-1,0));
    const hit=ray.intersectObjects(shoulders,false).find(h=>h.point.y>.60&&h.point.y<1.80);
    assert(hit,`${c.id}: fender/skirt daylight at x ${side*x}, z ${z}`);
@@ -147,7 +149,7 @@ function physicalMounts(tank,c){
   // The modern skirts have finite permanent backing, not just a thin ERA
   // rectangle. ERA is removed above: its cassette/lid must not count toward
   // backing thickness. Every chosen station must contain substantial stock.
-  for(const side of [-1,1]){
+  if(!donor?.nativeHull)for(const side of [-1,1]){
    for(const z of skirtProbeStations[c.package][c.model]){
     ray.set(new Vector3(side*3.5,1.0,z),new Vector3(-side,0,0));
     const xs=ray.intersectObjects(skirtStock,false).map(h=>side*h.point.x).filter(x=>x>1.75);

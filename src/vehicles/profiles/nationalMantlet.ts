@@ -41,7 +41,7 @@ export function addNationalMantlet(P:TankBuilderPort,c:NationalModernizationConf
   P.add('gunMount',sectionSolid([...rear,
     {z:nose*.52,ring:ring(.371,-.25,crown*.82)},
     {z:nose*.83,ring:ring(.365,-.21,.19)},
-    {z:nose,ring:ring(c.package==='ru'?.245:.215,-.17,.17)},
+    {z:nose,ring:ring(.215,-.17,.17)},
   ]));
   for(const side of [-1,1]) {
     P.add('gunMountDark',KIT.cylX(.276,.020,32),side*.367,0,-.04);
@@ -52,14 +52,11 @@ export function addNationalMantlet(P:TankBuilderPort,c:NationalModernizationConf
   // plain box face"): the gland round the gun is a painted armour collar with only a thin dark seal hugging the barrel,
   // not a dark disc that read as a gap round it (the coordinator: close dark gaps with armour; no coax is added).
   nationalGland(P,nose+.013,.035);
-  if(c.package==='ru')P.add('gunMount',KIT.cylZ(.225,.105,32),0,0,nose-.015);
-  else {
-    // Country-specific service covers sit on the upper receiving surface.
-    const length=c.package==='ua'?.18:.13,z=nose*.25;
-    const y=crown*(1-.18*z/(nose*.52));
-    P.addEquipment('gunMount',KIT.box(c.package==='pl'?.47:.31,.018,length),0,y+.004,z,
-      Math.atan(.18*crown/(nose*.52)),0,0);
-  }
+  // Country-specific service covers sit on the upper receiving surface.
+  const length=c.package==='ua'?.18:.13,z=nose*.25;
+  const y=crown*(1-.18*z/(nose*.52));
+  P.addEquipment('gunMount',KIT.box(c.package==='pl'?.47:.31,.018,length),0,y+.004,z,
+    Math.atan(.18*crown/(nose*.52)),0,0);
 }
 
 /** The mantlet's gland: a painted 181 mm collar on the face (`front` its centre station) and a dark 13 mm seal ring

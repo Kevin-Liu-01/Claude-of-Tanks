@@ -1,15 +1,14 @@
 import {addRearFieldStowage} from './rearFieldStowage.ts';
 import {addFieldRoofCage} from './fieldRoofCage.ts';
-import {addMissionAttachmentReceiver} from '../missionAttachmentReceiver.ts';
 // Native hulls and fenders remain recognizable beneath national modernization
 // packages. Country modules own cast-turret proportions, armor and equipment.
 import {KIT} from './kit.ts';
-import {buildT80UXRunningGear,buildT80UXFenders,buildT80UXHullCore} from './t80uX.ts';
+import {buildT80UXRunningGear,buildT80UXFenders,buildT80UXHullCore,buildT80UXHullBase,buildT80UXGlacisEra,buildT80UXRingRace} from './t80uX.ts';
 import {buildT72B3MXRunningGear,buildT72B3MXFenders,buildT72B3MXHullCore} from './t72b3mX.ts';
-import {buildT72B3XRunningGear,buildT72B3XFenders,buildT72B3XHullCore} from './t72b3X.ts';
-import {buildNationalUkraine} from './nationalUkraine.ts';
+import {buildT72B3XRunningGear,buildT72B3XFenders,buildT72B3XHullCore,buildT72B3XHull} from './t72b3X.ts';
+import {buildRussiaDonorKit} from './russiaDonorTurretKit.ts';
+import {buildZoriaDonorKit} from './zoriaDonorKit.ts';
 import {buildNationalPoland} from './nationalPoland.ts';
-import {buildNationalRussia} from './nationalRussia.ts';
 import {buildHetmanII} from './hetmanII.ts';
 import {buildZubrII} from './zubrII.ts';
 import {NATIONAL_LEGACY_CONFIG} from '../nationalLegacyConfig.ts';
@@ -18,7 +17,8 @@ import {nationalCupolaPintle,nationalPintleSocket,nationalRoofWeapon} from './na
 import {nationalRoofSystems} from './nationalRoofSystems.ts';
 import {NATIONAL_ROOF_LOADOUTS} from '../nationalRoofConfig.ts';
 import {NATIONAL_MODERNIZATION_CONFIG,type NationalModernizationConfig} from '../nationalModernizationConfig.ts';
-import {nationalModernizationDesign,NATIONAL_GUN_PIVOT,NATIONAL_BARREL_LENGTH} from '../nationalModernizationDesign.ts';
+import {NATIONAL_GUN_PIVOT,NATIONAL_BARREL_LENGTH} from '../nationalModernizationDesign.ts';
+import {NATIONAL_POLAND_DESIGNS} from '../nationalPolandDesign.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
 import {addNationalMantlet,nationalGland} from './nationalMantlet.ts';
 import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
@@ -63,7 +63,6 @@ function mainWeapon(P:TankBuilderPort,c:NationalModernizationConfig|Pick<Nationa
  // articulation owner or masking the intentional clearance at the cheeks.
  if(!fitted&&c.package==='pl')P.add('gunMount',box(.72,.51,.09),0,0,.30);
  if(!fitted&&c.package==='cn')P.add('gunMount',boxSections([[.28,.368,.264,-.255],[.57,.36,.23,-.23]]));
- if(!fitted&&c.package==='ru')P.add('gunMount',cylZ(.229,.15,32),0,0,.65);
  P.muzzleZ=NATIONAL_BARREL_LENGTH;
 }
 /** Owner 2026-10-15 (VEH-19..VEH-22): the donor fleet turret on this hull, its remote station on the commander's
@@ -90,23 +89,49 @@ function* fitDonorTurret(P:TankBuilderPort,id:string,kit:()=>TankProfileBuild):T
  P.topY=d.roofY;
 }
 
-// 2026-10-24 (the owner: "make the husarz and wilk and zoria ... have floodlights at front by guns"): a gun floodlight
+// 2026-10-24 (the owner: "make the husarz and wilk and zoria ... have floodlights at front by guns"; national-realism-280:
+// the Zoria's is its T-80U turret's own searchlight drum left of the gun, lensed, zoriaDonorKit.ts): a gun floodlight
 // right of the gun (gunFloodlight.ts), its back 6-7 cm ahead of both the cheek armour's front beside the gun (gun frame
 // 0.69, 0.74, 0.88) and the mantlet's nose with its gland (0.71, 0.75, 0.99), its bracket's foot in the nose 19 cm off
 // the bore (the gland's collar is 18.1 cm)
 const NATIONAL_GUN_FLOODLIGHTS:Readonly<Record<string,GunFloodlightSeat>>={
  t80u_husarz:{side:'right',x:.40,y:.02,backZ:.77,anchorX:.19,anchorY:.05,anchorZ:.64},
  t72b3m_wilk:{side:'right',x:.40,y:.02,backZ:.81,anchorX:.19,anchorY:.05,anchorZ:.68},
- t80u_zoria:{side:'right',x:.40,y:.02,backZ:1.05,anchorX:.19,anchorY:.05,anchorZ:.92},
 };
 
 // 2026-10-26 (owner): two fuel drums across the upper rear slope, on the Bulat-M and Bastion-M (the markup's plate) and,
 // beside their back drums, on the Qilin, Kunlun and Yun (rearSlopeFuelDrums.ts)
 const REAR_SLOPE_DRUM_IDS=new Set(['t72b3m_bulat_m','t72b3_bastion_m','t72b3_qilin','t72b3m_kunlun','t80u_yun']);
 
+// national-realism-280: the base vehicles' complete fleet hulls (nationalDonorTurrets.ts nativeHull), each by its own
+// builder, and the kits fitted on them (russiaDonorTurretKit.ts, zoriaDonorKit.ts).
+const NATIVE_HULLS:Readonly<Record<string,(P:TankBuilderPort,o:Readonly<Record<string,unknown>>)=>void>>={
+ t80u:(P,o)=>{buildT80UXHullBase(P);buildT80UXGlacisEra(P,{era:o.glacisEra!==false});buildT80UXRingRace(P);},
+ t72b3:(P,o)=>buildT72B3XHull(P,o),
+ t72b3m_2016:(P,o)=>buildT72B3MXHull(P,o),
+};
+const REALISM_KITS:Readonly<Record<string,(P:TankBuilderPort,c:NationalModernizationConfig)=>TankProfileBuild>>={
+ t80u_bars_m:buildRussiaDonorKit,t72b3m_bulat_m:buildRussiaDonorKit,t72b3_bastion_m:buildRussiaDonorKit,
+ t80u_zoria:buildZoriaDonorKit,
+};
+
 function* build(P:TankBuilderPort,c:NationalModernizationConfig):TankProfileBuild {
   // 2026-10-09 (owner): the field net and garnish (ghillieFleetSuits.ts), laid on the assembled build
   addVehicleGhillieSuit(P);
+ const native=nationalDonorTurret(c.id)?.nativeHull;
+ if(native){
+  const hull=NATIVE_HULLS[c.donor];
+  if(!hull)throw new Error(`${c.id}: no native hull builder for ${c.donor}`);
+  hull(P,native);
+  yield 'hull';
+  yield* fitDonorTurret(P,c.id,()=>REALISM_KITS[c.id](P,c));
+  if(REAR_SLOPE_DRUM_IDS.has(c.id))addRearSlopeFuelDrums(P);
+  const d=nationalDonorTurret(c.id)!;
+  P.hullG.userData.familyRebuild={donor:c.donor,package:c.package,model:c.model,revision:8,concept:true,
+   preserved:'native-fleet-hull',primaryHull:'native-fleet-hull-with-field-kit',
+   primaryTurret:`${d.donor}-turret-with-national-kit`,turretDonor:d.donor};
+  return;
+ }
  P.hullG.position.set(0,0,0);P.turretG.position.set(.008,c.y,c.z);
  if(c.model===0){buildT80UXRunningGear(P);yield 'running-gear';buildT80UXHullCore(P);yield 'hull-core';buildT80UXFenders(P);}
  else if(c.model===1){buildT72B3MXRunningGear(P);yield 'running-gear';buildT72B3MXHullCore(P);yield 'hull-core';buildT72B3MXFenders(P);}
@@ -124,23 +149,18 @@ function* build(P:TankBuilderPort,c:NationalModernizationConfig):TankProfileBuil
   return;
  }
  // Release 227: every Chinese concept carries a donor fleet turret (nationalDonorTurrets.ts); the cast CN turrets are gone.
- if(c.package==='cn')throw new Error(`${c.id}: the Chinese concepts carry donor turrets (nationalDonorTurrets.ts)`);
- ({ua:buildNationalUkraine,pl:buildNationalPoland,ru:buildNationalRussia}[c.package])(P,c);
+ // VEH-21 and national-realism-280: so does every Ukrainian and Russian one. The Polish Husarz is the cast path's last.
+ if(c.package!=='pl')throw new Error(`${c.id}: the ${c.package} concepts carry donor turrets (nationalDonorTurrets.ts)`);
+ buildNationalPoland(P,c);
  yield 'national-package';
  P.add('turret',cylY(.94,.94,.20,64),0,.005,0);
  mainWeapon(P,c);
  const floodlight=NATIONAL_GUN_FLOODLIGHTS[c.id];
  if(floodlight)addGunFloodlight(P,floodlight);
  yield 'main-weapon';
- const d=nationalModernizationDesign(c),l=NATIONAL_ROOF_LOADOUTS[c.id];
+ const d=NATIONAL_POLAND_DESIGNS[c.model],l=NATIONAL_ROOF_LOADOUTS[c.id];
  nationalRoofSystems(P,l);nationalRoofWeapon(P,d.rws,d.cupola,l);
- if(c.package==='ua')addFieldRoofCage(P);
- // Zoria's roof gun sweeps all of its roof inboard of the left cage wing, so
- // its drone rides on a receiver laid across that wing (missionAttachmentReceiver.ts).
- if(c.id==='t80u_zoria')addMissionAttachmentReceiver(P,'t80u_zoria');
- if(c.id==='t72b3m_bulat_m')addRearFieldStowage(P,false);
- if(REAR_SLOPE_DRUM_IDS.has(c.id))addRearSlopeFuelDrums(P);
- P.topY=nationalModernizationDesign(c).roofY;
+ P.topY=d.roofY;
  P.hullG.userData.familyRebuild={donor:c.donor,package:c.package,model:c.model,revision:6,concept:true,
   preserved:'native-hull-core-running-gear-and-fenders',primaryHull:'donor-with-add-on-modernization',primaryTurret:'cast-ancestry-with-national-armor'};
 }
