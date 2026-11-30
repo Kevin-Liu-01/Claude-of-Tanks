@@ -86,8 +86,10 @@ assert.deepEqual(worldMissing(read('src/main.ts').replace('groundSampler.release
 // ---- the slots a module's own reset() ends: fx.resetAll runs on every path a battle ends by (the Garage return's
 // resetBattleTank, a solo or room battle's start, a dev still's set-up, the Studio's scene load), so the reset owns them ----
 const RESET_OWNED = [
-  { module: 'src/fx/structureDebris.ts', slot: 'the last run\'s material resolver (its structure\'s bucket materials)',
-    call: 'resolveMaterial = () => null;' },
+  // (roster-growth-280) reset() ends an open stage through endStage(): its placement, material resolver and depth materials
+  // (structureDebris.selftest.mjs proves each ref unreachable after it, with a control per ref)
+  { module: 'src/fx/structureDebris.ts', slot: 'the last stage\'s material resolver and depth materials (endStage)',
+    call: 'ends here too (endStage)\n      endStage();' }, // reset's own call: commit() calls endStage() first in the file
   { module: 'src/fx/structureHanging.ts', slot: 'the floors\' memo of the last structure swept (floorSeam, floorLines)',
     call: 'floorSeam = null;' },
   { module: 'src/fx/fractureStages.ts', slot: 'its hanging sweep\'s state (builds by seam, the floors\' memo)', call: 'hangingSweep.reset();' },
