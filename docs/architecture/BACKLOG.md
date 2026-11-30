@@ -72,4 +72,4 @@ changing; take those after it ships.
 | kept-media | The 16 unreferenced media-r5 scene scripts (home-stills, near-records, site-sheet, site50-*, versus/v6 vs01-vs10) | kept: media provenance (Main 2026-11-28) | none | kept |
 | T-tools-4 | Gate library code out of `gate.mjs` into `red-receipts.mjs` | `lane-reds.mjs` imports a CLI entry | none | open |
 | T-tools-check-1 | `test-audit --check` fails whenever `--write` would change docs/TEST-AUDIT.md | Main 2026-11-28: it passed on integ/279 with five rows missing | tooling only | DONE arch-6 |
-| T-tools-check-2 | `run-selftests` partial tier: fail when a tier run silently drops registered receipts, naming them | Main 2026-11-28 | tooling only | open (run-selftests.mjs is hot in 279: after it ships) |
+| T-tools-check-2 | `run-selftests` partial tier: fail when a tier run silently drops registered receipts, naming them | Main 2026-11-28 | tooling only | DONE arch-12 (an entry matching receipts only in another tier fails, named; one matching no receipt at all is still dropped: PENDING CONFIRMATION) |

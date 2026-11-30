@@ -10,6 +10,7 @@ import { MANUAL_SUITES, MANUAL_SUITE_NAMES, MERGED_RECEIPTS, MUST_KEEP, RETIRED_
   manualSuiteFiles, manualSuiteOf, namedIds, parseSuiteNames } from './selftest-tiers.mjs';
 import { selftestCommand, selftestReadOf, SELFTEST_DECLARED_INPUTS, SELFTEST_FIXTURE_KEYED_FILES, SELFTEST_FRESH_FILES } from './run-selftests.mjs';
 import { createSelftestCache, REPO_ROOT } from './selftest-cache.mjs';
+import { selectReceipts } from './selftest-schedule.mjs';
 import { laneControl, selectLane } from './test-lane.mjs';
 import { recommend, reportLines, tierList } from './test-recommend.mjs';
 import { balanceChanges, builderMoves, builderPaths, changedMaps, changedTankIds, createReadIndex, HIT_RESOLUTION_ENTRIES, hitResolutionMoves,
@@ -100,6 +101,15 @@ assert.deepEqual(selftestCommand(['all', '--heavy=world']).files, manualSuiteFil
 assert.deepEqual(selftestCommand(['all', '--heavy=all']).files.length, owner.size);
 assert.throws(() => selftestCommand(['--only=src/world/scenery.selftest.mjs']), /matched no default-tier receipt; it matches 1 in world \(npm run test:heavy -- world\)/);
 assert.throws(() => selftestCommand(['--heavy=world', '--only=tools/selftest-tiers.selftest.mjs']), /matches 1 in default \(drop --heavy\)/);
+// A partial drop fails too, naming each dropped entry (T-tools-check-2): the whole-selection check alone ran the one
+// default-tier receipt and passed without the world one.
+const pair = ['src/world/scenery.selftest.mjs', 'tools/run-selftests.selftest.mjs'];
+assert.deepEqual(selectReceipts(defaults, pair), ['tools/run-selftests.selftest.mjs'], 'the bug: the tier filter alone drops scenery');
+assert.throws(() => selftestCommand([`--only=${pair.join(',')}`]), (error) => error.message
+  === '--only=src/world/scenery.selftest.mjs matched no default-tier receipt; it matches 1 in world (npm run test:heavy -- world)');
+assert.throws(() => selftestCommand(['--heavy=world', `--only=${pair.join(',')}`]),
+  (error) => error.message === '--only=tools/run-selftests.selftest.mjs matched no world-tier receipt; it matches 1 in default (drop --heavy)');
+assert.ok(selftestCommand(['--only=tools/**']).files.length > 10, 'a glob over both tiers keeps its in-tier matches: not a drop');
 assert.throws(() => parseSuiteNames('nope'), /unknown manual suite "nope"/);
 assert.deepEqual(parseSuiteNames('all'), [...MANUAL_SUITE_NAMES]);
 assert.equal(selftestCommand(['--write-durations']).files.length, registered.length, 'run times are recorded for every tier');

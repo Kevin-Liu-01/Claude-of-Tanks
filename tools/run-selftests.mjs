@@ -13,7 +13,7 @@ import { createSelftestCache, REPO_ROOT, SELFTEST_BROAD_DIRS } from './selftest-
 import { resolveSelftestCacheDir } from './selftest-cache-dir.mjs';
 import { createHash } from 'node:crypto';
 import { admissionOrder, createRuntimeIndex, DURATION_SNAPSHOT_URL, durationSnapshotText, loadDurationSnapshot,
-  parseShard, partitionShards, selectReceipts, snapshotWeights, splitGlobs } from './selftest-schedule.mjs';
+  globToRegExp, parseShard, partitionShards, selectReceipts, snapshotWeights, splitGlobs } from './selftest-schedule.mjs';
 
 // These real browser regressions own the shared lease inside their processes.
 // Other subprocess tests either remain CPU-only or reject browser CLI input
@@ -520,14 +520,19 @@ function writeDurationsConflict(options) {
 }
 /** --only within the selected tier; a selection that matches only another tier's receipts says which suite holds them. */
 function selectTier(tiered, registered, options) {
-  try { return selectReceipts(tiered, options.only); }
-  catch (error) {
-    let elsewhere = [];
-    try { elsewhere = selectReceipts(registered, options.only); } catch { throw error; }
+  // Each --only entry that names registered receipts, none of them in this tier, is dropped: fail naming each, also when
+  // other entries still select (a partial drop used to pass with fewer receipts than were asked for).
+  const dropped = options.only.flatMap((glob) => {
+    const pattern = globToRegExp(glob);
+    if (tiered.some((file) => pattern.test(file))) return [];
+    const elsewhere = registered.filter((file) => pattern.test(file));
+    if (!elsewhere.length) return [];
     const suites = [...new Set(elsewhere.map((file) => manualSuiteOf(file) ?? 'default'))];
-    throw new Error(`--only=${options.only.join(',')} matched no ${options.tier}-tier receipt; it matches ${elsewhere.length} in `
-      + `${suites.join(', ')} (${suites.includes('default') ? 'drop --heavy' : `npm run test:heavy -- ${suites.join(' ')}`})`);
-  }
+    return [`--only=${glob} matched no ${options.tier}-tier receipt; it matches ${elsewhere.length} in ${suites.join(', ')} `
+      + `(${suites.includes('default') ? 'drop --heavy' : `npm run test:heavy -- ${suites.join(' ')}`})`];
+  });
+  if (dropped.length) throw new Error(dropped.join('\n'));
+  return selectReceipts(tiered, options.only);
 }
 
 /**
