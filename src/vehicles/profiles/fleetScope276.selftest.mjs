@@ -85,7 +85,7 @@ const MOVED_ON_PURPOSE = Object.freeze({
     'gepard_1a2', 'k1e1', 'k2b', 'kf51_panther', 'leclerc_s2', 'leclerc_sxxi', 'leo1a3dk', 'leo1a5', 'leo1a5dk', 'leo1a5dk1',
     'leopard_as1', 'm1a1', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a1_aim_sa_aus', 'm1a1ha',
     'olifant_mk1', 'olifant_mk1a', 'semel', 'shot_kal', 'strv103a', 'strv103b', 'strv103b_net', 'strv103e', 't14_152',
-    't14_armata', 'type90a', 'ua_m1a1', 'udes03', 'upior'].map((id) => [id, Object.freeze({
+    't14_armata', 'ua_m1a1', 'udes03', 'upior'].map((id) => [id, Object.freeze({
     kinds: Object.freeze(['build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build, anatomy]',
   })])),
@@ -116,14 +116,19 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // leo2a7-cheeks-fenders-280 (Main's ruling (a), 2026-11-30): a camouflage suit is never a layer's part
   // (hitbox-fit-census-lib.mjs plateFitReceipts leaves suitDressing.ts isSuitDressing out of the drawn build), so the
   // suited ids' skirt and screen fits are measured off their own parts, not the net over them (anatomy plateFits only;
-  // tools/plate-fit-dressing.selftest.mjs). type90a, leo2_revolution, leo2a5, leo2a7v and t90am carry anatomy above.
+  // tools/plate-fit-dressing.selftest.mjs); a fit that re-seats or crops a plate moves the armour the simulation traces.
+  // leo2_revolution, leo2a5, leo2a7v and t90am carry armour and anatomy above.
   cv90: Object.freeze({
-    kinds: Object.freeze(['build', 'anatomy']),
-    why: "slab-mirror-279: the settled slab split [build]; leo2a7-cheeks-fenders-280: its skirt fits measured without its suit's net [anatomy]",
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: "slab-mirror-279: the settled slab split [build]; leo2a7-cheeks-fenders-280: its skirt fits measured without its suit's net [armor, anatomy]",
+  }),
+  type90a: Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: "slab-mirror-279: the settled slab split [build, anatomy]; leo2a7-cheeks-fenders-280: its skirt fits measured without its suit's net [armor, anatomy]",
   }),
   type96b: Object.freeze({
-    kinds: Object.freeze(['anatomy']),
-    why: "leo2a7-cheeks-fenders-280: its turret stowage screens cropped to their part, measured without its suit's net [anatomy]",
+    kinds: Object.freeze(['armor', 'anatomy']),
+    why: "leo2a7-cheeks-fenders-280: its turret stowage screens cropped to their part, measured without its suit's net [armor, anatomy]",
   }),
   // slab-mirror-279 (Main ruling 2026-11-28): vt4a1 and raiju_ifv were in the lane's settled-ids census; the settle
   // re-splits quads and moves no corner. Neither was recorded by its row (vt4a1 is a TARGET, raiju_ifv had a prose row),
