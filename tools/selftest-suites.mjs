@@ -1257,6 +1257,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/engine/opaqueProgramOrder.selftest.mjs',
     // local-fps-266: a regional window's farther faces (its pane behind the frame, the dark behind the pane) layered behind
     'src/world/paneStack.selftest.mjs',
+    // hover-build-280 (card B): the pane-stack test's scratch bounded per input triangle (reverted and per-call copies fail)
+    'src/world/paneStackAlloc.selftest.mjs',
     'src/engine/shadowCasterProfiles.selftest.mjs',
     'src/engine/nearVehicleShadowDetail.selftest.mjs',
     'src/engine/articulatedShadowBatch.selftest.mjs',
