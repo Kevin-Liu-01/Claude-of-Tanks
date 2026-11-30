@@ -158,10 +158,10 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [1.608,0.592,-3.352],
-          [1.659,1.034,-3.352],
-          [1.624,1.034,3.163],
-          [1.573,0.592,3.162]
+          [1.579,0.592,-3.145],
+          [1.568,1.034,-3.145],
+          [1.589,1.034,3.115],
+          [1.601,0.592,3.115]
         ]
       },
       {
@@ -173,10 +173,10 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [-1.585,0.592,3.168],
-          [-1.638,1.034,3.168],
-          [-1.645,1.034,-3.353],
-          [-1.591,0.592,-3.353]
+          [-1.601,0.592,3.144],
+          [-1.591,1.034,3.144],
+          [-1.569,1.034,-3.115],
+          [-1.579,0.592,-3.115]
         ]
       },
       {
@@ -524,7 +524,7 @@
     ]
   },
   "geometryHash": "411c1df8",
-  "metadataHash": "9c915702",
+  "metadataHash": "ca7d8995",
   "presentationAnchor": {
     "xM": 0.004,
     "zM": -0.2201
@@ -632,8 +632,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22814,
-      "sha256": "b25acad9f241ea46a019ef5711f1bc3743e1a5718cddd659a39254f093f2aef6"
+      "bytes": 23198,
+      "sha256": "e3ec3f5e4106db8613230e8df2f997ec53829a8b7540f83ed0902e2d81d82668"
     },
     "modulesSide": {
       "file": "type90a_modules_side.webp",
@@ -663,7 +663,7 @@
       "file": "type90a_technical.json",
       "mime": "application/json",
       "bytes": 4989,
-      "sha256": "e3d4c26398da5ce84deba29b8871bd2f8b731265ba887071df2a83dc035c84de"
+      "sha256": "2b6a0e63a50e0fc4571afdfaf185886e42e34de6f307ec63528e928ae99e9bd4"
     }
   }
 }

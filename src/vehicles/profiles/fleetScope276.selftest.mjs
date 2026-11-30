@@ -107,10 +107,22 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'era-seat-279 608fa61b2b (Main ruling 2026-11-28): ERA bricks seat on their drawn armour [armor, build, anatomy]',
   }),
-  ...Object.fromEntries(['bwp1', 'cv90', 'object695', 'tamoyo1', 'ua_cv9040c', 'vt4a1_baihu', 'ztz99a2_qinglong'].map((id) => [id, Object.freeze({
+  ...Object.fromEntries(['bwp1', 'object695', 'tamoyo1', 'ua_cv9040c', 'vt4a1_baihu', 'ztz99a2_qinglong'].map((id) => [id, Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build]',
   })])),
+  // leo2a7-cheeks-fenders-280 (Main's ruling (a), 2026-11-30): a camouflage suit is never a layer's part
+  // (hitbox-fit-census-lib.mjs plateFitReceipts leaves suitDressing.ts isSuitDressing out of the drawn build), so the
+  // suited ids' skirt and screen fits are measured off their own parts, not the net over them (anatomy plateFits only;
+  // tools/plate-fit-dressing.selftest.mjs). type90a, leo2_revolution, leo2a5, leo2a7v and t90am carry anatomy above.
+  cv90: Object.freeze({
+    kinds: Object.freeze(['build', 'anatomy']),
+    why: "slab-mirror-279: the settled slab split [build]; leo2a7-cheeks-fenders-280: its skirt fits measured without its suit's net [anatomy]",
+  }),
+  type96b: Object.freeze({
+    kinds: Object.freeze(['anatomy']),
+    why: "leo2a7-cheeks-fenders-280: its turret stowage screens cropped to their part, measured without its suit's net [anatomy]",
+  }),
   // slab-mirror-279 (Main ruling 2026-11-28): vt4a1 and raiju_ifv were in the lane's settled-ids census; the settle
   // re-splits quads and moves no corner. Neither was recorded by its row (vt4a1 is a TARGET, raiju_ifv had a prose row),
   // so roof-pocket-census caught them at integ-279 checkpoint B; these rows record the move
@@ -172,9 +184,9 @@ if (process.argv.includes('--write')) {
   assert.deepEqual(outOfScope(baseline, t90aBuild), [], 'control: the T-90A build-only row lets its build move');
   const t90aArmor = { ...rows, t90a: { ...rows.t90a, build: 'moved', armor: 'moved' } };
   assert.deepEqual(outOfScope(baseline, t90aArmor), ['t90a (armor)'], 'control: the T-90A build-only row still catches its armour');
-  // a slab-mirror { kinds: ['build'] } row: the CV90's anatomy moving is still caught
-  const cv90Anatomy = { ...rows, cv90: { ...rows.cv90, anatomy: 'moved' } };
-  assert.deepEqual(outOfScope(baseline, cv90Anatomy), ['cv90 (anatomy)'], 'control: the CV90 build-only slab row still catches its anatomy');
+  // a slab-mirror { kinds: ['build'] } row: the BWP-1's anatomy moving is still caught
+  const bwp1Anatomy = { ...rows, bwp1: { ...rows.bwp1, anatomy: 'moved' } };
+  assert.deepEqual(outOfScope(baseline, bwp1Anatomy), ['bwp1 (anatomy)'], 'control: the BWP-1 build-only slab row still catches its anatomy');
   // the Raiju's { kinds: ['anatomy', 'build'] } row (it was a prose row that let every kind move): its armour moving is caught
   const raijuArmor = { ...rows, raiju_ifv: { ...rows.raiju_ifv, armor: 'moved' } };
   assert.deepEqual(outOfScope(baseline, raijuArmor), ['raiju_ifv (armor)'], 'control: the Raiju anatomy-and-build row still catches its armour');

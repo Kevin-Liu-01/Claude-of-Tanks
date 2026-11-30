@@ -478,6 +478,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/hull-contact-census.selftest.mjs',
     // hitbox-fit-274 (the owner, 2026-11-18: floating hit boxes): crop, fit or drop, and the pinned ids' layers on their builds
     'tools/hitbox-fit-census.selftest.mjs',
+    // leo2a7-cheeks-fenders-280 (Main's ruling (a)): a camouflage suit is never a layer's part; with the suit = without it on
+    // the ids the regen moved, the reverted and planted controls move them back
+    'tools/plate-fit-dressing.selftest.mjs',
     // hull-plates-fit-277 (Main, fire-center-277: the T95's, M46's and M47's track plates ran past their bows): the plates the
     // trace skips (a track pair with a prism, main plates under cells) stand on the drawn build, fleet-wide, spec data only
     'tools/plate-overhang-census.selftest.mjs',

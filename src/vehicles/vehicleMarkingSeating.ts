@@ -3,6 +3,7 @@
 // out of tankFactoryCore.ts in round 46 (docs/CLEANUP-2026-09-22.md §4.4).
 import * as THREE from 'three';
 import { isVehicleInstancedMesh, isVehicleMesh, type VehicleMesh } from './vehicleMesh.ts';
+import { isSuitDressing } from './suitDressing.ts';
 import {
   SURFACE_MARKING_STYLE, vehicleMarkingAnchor, vehicleMarkingIncludesPermanentHullArmor,
   type VehicleMarkingAnchor, type VehicleMarkingRecord,
@@ -142,16 +143,6 @@ function markingOccluderMeshes(root: THREE.Object3D): VehicleMesh[] {
   return meshes;
 }
 
-/**
- * A camouflage suit's cloth (ghillieSuit.ts: the net and garnish, nonArmor open-lattice dressing named
- * <id>_ghillie_<owner>_net / _leaves): paint is never backed by it. 2026-10-21 (the M1A1 Abrams FEP): its hull
- * insignia read 6/9 clear on the ULCANS drape hanging in its paint plane, the armour 6-8 cm behind and the drape over
- * its middle row; a sample whose first surface is the suit's cloth is not clear (the impact decals' rule,
- * fx/impactDecals.ts isImpactDecalSkin).
- */
-function isSuitCloth(object: THREE.Object3D): boolean {
-  return object.userData?.continuityRole === 'open-lattice' && /_ghillie_/.test(object.name);
-}
 
 /**
  * A suit's net that carries its vehicle's markings (vehicleMarkings.ts vehicleMarkingPaintsOnSuit; 2026-10-23, the M1A1
@@ -234,7 +225,7 @@ function boundedMarkingVisibilityReceipt(
     maximumSurfaceErrorM = Math.max(maximumSurfaceErrorM, surfaceErrorM);
     if (surfaceOffsetM >= -SURFACE_MARKING_STYLE.visibilityOcclusionToleranceM
         && surfaceOffsetM <= SURFACE_MARKING_STYLE.visibilityToleranceM
-        && (!isSuitCloth(hit.object) || backsMarkingPaint(hit.object))) clearSamples += 1;
+        && (!isSuitDressing(hit.object) || backsMarkingPaint(hit.object))) clearSamples += 1;
   }
   return {
     visibilitySamples: MARKING_VISIBILITY_SAMPLE_GRID.length,
