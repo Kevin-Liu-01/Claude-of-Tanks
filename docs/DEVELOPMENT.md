@@ -1264,6 +1264,16 @@ table, or with one on another toolchain, it runs each step once and records noth
 toolchain (268: one run on another Node re-keyed every id). A `node_modules` that is not `package-lock.json`'s install
 (an installed version other than the lock's, a package one of them lacks) refuses every run but `--dry-run`: `npm ci`.
 
+**The preflight (arch-21).** Before anything runs, every git-ignored file the graph names as an input of a step the chain
+plans (`--check`: every selected step with a check form) must be in the checkout and match its pin in
+`tools/oracle-pins.mjs`, or the chain refuses in seconds (exit 2) naming the path, both hashes and the `cp` from the
+canonical store (`~/cot-integ/gitignored-public-models`, a copy of `public/models`; `COT_GITIGNORED_STORE` overrides).
+A step that becomes due later in the chain is checked the same way before it starts; a `--dry-run` reports what a run
+would refuse and goes on. A step that runs without the file
+(the gate, `--absent=skip`) has its miss reported, not failed; an unpinned file need only exist and is listed; the Barak
+source fills reads is needed only when `merkava4_barak` runs (`tools/changed-only/preflight.mjs` ID_SCOPED). Before this,
+integ's whole-fleet regen died 16 minutes in on that missing GLB.
+
 **The toolchain (268)** is the schema, Node (`process.version`), the platform and `package-lock.json`: what changes a
 tool's output. An install's bookkeeping (`node_modules/.package-lock.json` differs between in-sync installs of one lock
 by npm's `peer` flags, so linked `node_modules` homes disagreed) and `NODE_OPTIONS` (the chain sets its tools' own) stay

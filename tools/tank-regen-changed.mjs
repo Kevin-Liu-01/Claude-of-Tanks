@@ -33,6 +33,13 @@
 // Each step's keys are written to release/fingerprints.tsv as soon as it finishes (inKeys taken before the run, outKeys
 // after; a step's own input rows as the run recorded them, stampedInKeys), so the chain resumes after a crash. The final resolve must report 0 changed for every step; otherwise the chain fails and names the ids.
 //
+// Preflight (arch-21, T-tools-6; tools/changed-only/preflight.mjs): before anything runs, every git-ignored file the graph
+// names as an input of a step this chain plans (--check: every selected step) is in the checkout and matches its pin in
+// tools/oracle-pins.mjs, or the chain refuses in seconds (exit 2) naming the path, both hashes and the canonical store's
+// copy; a step that becomes due later is checked the same way before it starts, and a --dry-run reports what a run would
+// refuse and goes on. A step that runs without the file (the
+// gate's --absent=skip) has its miss reported, not failed; an unpinned file need only exist, and is listed.
+//
 // Resource rules: every CPU child runs `nice -n 10 node --max-old-space-size=4096` after `headroom can-start --gb N`,
 // with a limit that stops only that child and its own children; GPU children are not niced and run inside the capture
 // lock, under a wall-clock limit.
@@ -45,6 +52,7 @@ import { join, resolve } from 'node:path';
 import { emptyManifest, computeState, installDrift, MANIFEST_PATH, readManifest, readRowsAsync, recordStep, refreshComponents,
   resolveChanged, stampedInKeys, toolchainChange, toolchainOf, unexplainedIds, writeManifest } from './changed-only/fingerprint.mjs';
 import { loadTable } from './changed-only/table.mjs';
+import { checkInputs, plannedInputs, report as preflightReport } from './changed-only/preflight.mjs';
 import { cpuChildCommand } from './changed-only/childPriority.mjs';
 import { watchChild } from './changed-only/childBudget.mjs';
 import { chainSelection, gpuChunks } from './changed-only/steps.mjs';
@@ -318,6 +326,47 @@ const fresh = async () => {
   return state;
 };
 
+/** (arch-21) What an earlier preflight of this chain settled (path -> outcome): a later step's check hashes nothing twice. */
+const preflightSeen = new Map();
+
+/**
+ * (arch-21, T-tools-6) Check the git-ignored inputs of `plan` ([{ definition, ids }], ids null for the whole roster or
+ * every map). A missing or unpinned-bytes input of a step that cannot run without it throws, before that step starts:
+ * `refusal` (the up-front check, which ran nothing) exits 2. A dry run opens no input: it reports what a run would refuse.
+ * git runs through the chain's child groups (a stop reaches it; the chain starts no synchronous child).
+ */
+async function preflight(state, plan, { refusal = false } = {}) {
+  const { workTree, inputs } = await plannedInputs({ root, state, plan, spawnChild: (...spawnArgs) => children.spawn(...spawnArgs) });
+  const unseen = [...inputs.keys()].some((path) => !preflightSeen.has(path));
+  const result = checkInputs({ root, inputs, workTree, seen: preflightSeen });
+  if (unseen || refusal) for (const line of preflightReport(result, root)) log(`[regen] ${line}`);
+  (summary.preflight ??= []).push({ steps: plan.map(({ definition }) => definition.name), workTree, hashed: result.hashed,
+    verified: result.verified.map((line) => line.path), unpinned: result.unpinned.map((line) => line.path),
+    tolerated: result.tolerated.map(({ path, kind }) => ({ path, kind })), problems: result.problems.map(({ path, kind }) => ({ path, kind })) });
+  if (result.problems.length && DRY) { log('[regen] preflight: a run would refuse here (the lines above); a dry run goes on'); return; }
+  if (result.problems.length) {
+    throw Object.assign(new Error(`preflight: ${result.problems.length} git-ignored input(s) absent or not their pinned bytes: `
+      + `${result.problems.map((miss) => miss.path).join(', ')} (the lines above say where each one is)`), { refusal });
+  }
+}
+
+/** (arch-21) The steps this chain plans before it runs any: --check and --all every selected step, --ids every selected
+ *  step on those ids (world steps on every map), a plain run the steps the resolver finds due now. */
+function upfrontPlan(state) {
+  const tank = STEPS.filter((entry) => selected(entry.name) && (!NO_GPU || entry.device !== 'gpu'));
+  const world = NO_WORLD ? [] : WORLD_STEPS.filter((entry) => selected(entry.name));
+  if (CHECK) return [...tank, ...world].filter((definition) => definition.check).map((definition) => ({ definition, ids: null }));
+  if (ALL) return [...tank, ...world].map((definition) => ({ definition, ids: null }));
+  if (IDS) return [...tank.map((definition) => ({ definition, ids: [...IDS] })), ...world.map((definition) => ({ definition, ids: null }))];
+  const manifest = readManifest(root);
+  const due = tank.length ? resolveChanged(state, manifest, { steps: tank.map((entry) => entry.name) }) : {};
+  const dueWorld = world.length && state.world ? resolveChanged(state.world, manifest, { steps: world.map((entry) => entry.name) }) : {};
+  return [...tank, ...world].flatMap((definition) => {
+    const entry = (definition.universe === 'maps' ? dueWorld : due)[definition.name];
+    return !entry || entry.mode === 'none' ? [] : [{ definition, ids: entry.mode === 'full' ? null : entry.ids }];
+  });
+}
+
 /** --ids: a tank step's exact ids; a world step's maps that cast any of them as a wreck donor. */
 function idsScope(definition, fullState, state) {
   if (definition.universe !== 'maps') return { mode: 'ids', ids: [...IDS], reasons: { '*': ['--ids'] } };
@@ -365,6 +414,8 @@ async function step(name, { forceFull = false, restrict = false } = {}) {
     return false;
   }
   const scoped = resolved.mode === 'ids' ? resolved.ids : null;
+  // (arch-21) a step that became due after the up-front check (the fixpoint, a GPU round) is checked before it starts
+  await preflight(fullState, [{ definition, ids: scoped }]);
   const inKeys = Object.fromEntries((scoped ?? state.ids).map((id) => [id, state.inKey(name, id)]));
   if (!state.steps[name].decomposed) log(`[regen] ${name}: not decomposable (${state.steps[name].reasons.join('; ')})`);
   const started = Date.now();
@@ -538,8 +589,10 @@ async function afterSteps(forceFull) {
 
 const started = Date.now();
 try {
+  // one rows read for the roster check and the up-front preflight's plan
+  const planned = await fresh();
   if (IDS) {
-    const roster = (await fresh()).ids; // one read, not one per id
+    const roster = planned.ids; // one read, not one per id
     const unknown = IDS.filter((id) => !roster.includes(id));
     if (unknown.length) throw Object.assign(new Error(`--ids names ids the roster does not hold: ${unknown.join(', ')}`), { refusal: true });
     if (TABLE_PRESENT && !TABLE_CURRENT) log(`[regen] --ids: ${UNRECORDED}; these ids run and no rows are recorded`);
@@ -551,6 +604,8 @@ try {
       + `${toolchainChange(RECORDED, TOOLCHAIN.parts)}), so every id would be marked: run on the table's (Node from .nvmrc: nvm use), `
       + 'pass --ids=<ids> for a lane-scoped regen (rows not recorded), or --all to re-record'), { refusal: true });
   }
+  // (arch-21, T-tools-6) the git-ignored inputs of everything planned, before anything runs
+  await preflight(planned, upfrontPlan(planned), { refusal: true });
   if (CHECK) await checkAll();
   else {
     if (!DRY) await rigBootstrap();

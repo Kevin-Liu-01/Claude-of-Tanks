@@ -3,8 +3,9 @@
 // (childBudget.mjs budgetedSync): it held the chain's event loop, so the stop handler (chain-lifecycle stopOnSignal) waited
 // for the whole read, minutes under load, and a run of zero-change steps chained their reads through microtasks without
 // one turn of the loop between them. The read now runs in the chain's own child groups and is awaited. In real processes:
-//   1. the real chain (tools/tank-regen-changed.mjs, a dry run on a fixture fleet) reads its rows three times, each read
-//      its own child (the fixture's control: both steps' reads at once), the final resolve's from a stand-in that sleeps
+//   1. the real chain (tools/tank-regen-changed.mjs, a dry run on a fixture fleet) reads its rows four times, each read
+//      its own child (the fixture's control: the up-front read (arch-21: the roster and the preflight's plan) and both
+//      steps' reads at once), the final resolve's from a stand-in that sleeps
 //      20 s: a SIGTERM 1 s into that read ends the chain with 143 inside 10 s (a bound loose for load: a stop that sits
 //      out the read takes 19 s) and no stand-in survives (red before: the chain sat out the read, whose parent was the
 //      runner);
@@ -107,12 +108,12 @@ try {
   // ---- 1. the chain reads on (the fixture's control), then a SIGTERM in the middle of a 20 s read ---------------------
   {
     const log = join(base, 'long.reads');
-    // both steps' reads at once, the final resolve's 20 s
-    const run = runChain({ COT_ROWS_STANDIN_LOG: log, COT_ROWS_STANDIN_MS: '0,0,20000' });
-    assert.ok(await until(() => readsOf(log).length >= 3 || run.result, 180_000), 'the third rows read starts');
+    // the up-front read and both steps' reads at once, the final resolve's 20 s
+    const run = runChain({ COT_ROWS_STANDIN_LOG: log, COT_ROWS_STANDIN_MS: '0,0,0,20000' });
+    assert.ok(await until(() => readsOf(log).length >= 4 || run.result, 180_000), 'the fourth rows read starts');
     remember(log);
-    assert.equal(run.result, null, `the fixture chain reads its rows three times (controls, fills, the final resolve) and is still `
-      + `reading the third:\n${run.out}`);
+    assert.equal(run.result, null, `the fixture chain reads its rows four times (up front, controls, fills, the final resolve) and `
+      + `is still reading the fourth:\n${run.out}`);
     await sleep(1000);
     const signalledAt = Date.now();
     run.child.kill('SIGTERM');
@@ -128,7 +129,7 @@ try {
     assert.ok(stoppedInTime, `a SIGTERM 1 s into a 20 s rows read ends the chain inside 10 s (still running after ${seconds} s: the stop `
       + `waited for the read; the read's parent was pid ${parent}, the chain ${run.child.pid})\n${run.out}`);
     assert.equal(run.result.code, 143, `the chain exits 128 + SIGTERM (${JSON.stringify({ code: run.result.code, signal: run.result.signal })})\n${run.out}`);
-    assert.deepEqual(readsOf(log).map(([, ppid]) => ppid), [run.child.pid, run.child.pid, run.child.pid],
+    assert.deepEqual(readsOf(log).map(([, ppid]) => ppid), [run.child.pid, run.child.pid, run.child.pid, run.child.pid],
       'every read was the chain\'s own child (its own process group), not a runner\'s');
     await sleep(200);
     assert.equal(alive(standIn), false, `no stand-in survives the stop (pid ${standIn})`);
