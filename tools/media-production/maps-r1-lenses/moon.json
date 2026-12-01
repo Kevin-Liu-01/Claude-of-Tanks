@@ -1,0 +1,102 @@
+{
+  "map": "moon",
+  "hour": "day",
+  "seed": 5000,
+  "camera": {
+    "pos": [
+      9.7949,
+      6.1655,
+      24.6766
+    ],
+    "lookAt": [
+      1496.0622,
+      310.9382,
+      2144.4308
+    ],
+    "fov": 41.9953,
+    "rollDeg": 0.0048
+  },
+  "groundY": 0.1738,
+  "loop": {
+    "direction": -1,
+    "offsetDeg": 0,
+    "camera": {
+      "pos": [
+        18.1789,
+        6.1791,
+        19.6955
+      ],
+      "lookAt": [
+        49.9498,
+        14.3923,
+        81.9545
+      ],
+      "fov": 41.9991,
+      "rollDeg": -0.0066
+    },
+    "groundY": 0.1738
+  },
+  "provenance": {
+    "method": "new lens, map-landmarks-280, 2026-12-01: the fitted 251 moon lens moved with the station from (12, 88) to (50, 82), by (+38, -6); height above the ground kept (0.1738 at both), view direction and fov unchanged; the loop swings about the dome (49.95, 81.95) by the rule (direction -1, 16 deg, push 0.05)",
+    "newLens": {
+      "by": "Kevin",
+      "date": "2026-12-01",
+      "reason": "the station moved in round 278; the fitted 251 lens still fits the terrain, mast and Earth but shows the dome small, left of the mast",
+      "label": "new lens (Kevin 2026-12-01: station moved in 278)",
+      "chosenOver": "the fitted 251 lens (sheets/moon-choice.jpg, (a) vs (b))"
+    },
+    "shift": [
+      38,
+      -6
+    ],
+    "fittedFrom": {
+      "card": {
+        "points": 184,
+        "rms1920": 1.083952544534545,
+        "p90": 1.6000057318284733,
+        "edgesWithin3px": 0.6862048894062864,
+        "fov": 41.9953,
+        "pass": false
+      },
+      "loop0": {
+        "sameAsCard": null,
+        "points": 67,
+        "rms1920": 0.9562390908797919,
+        "rms": null,
+        "fov": 41.9991
+      },
+      "bars": {
+        "registered": "edge FAIL (registered bar)",
+        "geometry": "PASS (re-registered 2026-11-30, cause: the world changed)"
+      },
+      "camera": {
+        "pos": [
+          -28.2051,
+          6.1655,
+          30.6766
+        ],
+        "lookAt": [
+          1458.0622,
+          310.9382,
+          2150.4308
+        ],
+        "fov": 41.9953,
+        "rollDeg": 0.0048
+      },
+      "loopCamera": {
+        "pos": [
+          -19.8211,
+          6.1791,
+          25.6955
+        ],
+        "lookAt": [
+          11.9498,
+          14.3923,
+          87.9545
+        ],
+        "fov": 41.9991,
+        "rollDeg": -0.0066
+      }
+    }
+  }
+}

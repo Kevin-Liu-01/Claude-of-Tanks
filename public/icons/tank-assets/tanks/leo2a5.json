@@ -188,10 +188,10 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [1.734,0.685,-3.45],
-          [1.804,1.15,-3.45],
-          [1.797,1.15,1.3],
-          [1.727,0.685,1.3]
+          [1.737,0.686,-3.518],
+          [1.737,1.15,-3.518],
+          [1.737,1.15,1.3],
+          [1.737,0.686,1.3]
         ]
       },
       {
@@ -203,10 +203,10 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [-1.735,0.686,1.3],
-          [-1.759,1.15,1.3],
-          [-1.758,1.15,-3.516],
-          [-1.733,0.686,-3.516]
+          [-1.737,0.686,1.3],
+          [-1.737,1.15,1.3],
+          [-1.737,1.15,-3.517],
+          [-1.737,0.686,-3.517]
         ]
       },
       {
@@ -488,48 +488,17 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.238,0.2922,1.8669],
-          [-1.227,0.2231,1.7449],
-          [-1.1511,0.1547,1.6522],
-          [-0.6369,0.2323,2.0168],
-          [-0.7781,0.3617,2.1932]
+          [-1.233,0.346,1.858],
+          [-1.2239,0.0741,1.5709],
+          [-1.1712,-0.0223,1.5062],
+          [-0.455,-0.184,1.867],
+          [-0.3329,-0.1798,1.9628],
+          [-0.3289,-0.1538,1.9939],
+          [-0.6152,0.3648,2.3402]
         ]
       },
       {
         "hitboxId": "T11",
-        "name": "turret_chevron_L_lower_1",
-        "physicalMm": 90,
-        "keMm": 220,
-        "ceMm": 750,
-        "kind": "spaced",
-        "turretLocal": true,
-        "verts": [
-          [-0.595,-0.083,1.965],
-          [-0.472,-0.0799,1.81],
-          [-0.31,-0.0991,1.883],
-          [-0.33,-0.1139,2.078],
-          [-0.378,-0.115,2.138]
-        ]
-      },
-      {
-        "hitboxId": "T12",
-        "name": "turret_chevron_L_lower_1",
-        "physicalMm": 90,
-        "keMm": 220,
-        "ceMm": 750,
-        "kind": "spaced",
-        "turretLocal": true,
-        "verts": [
-          [-1.24,0.0582,1.638],
-          [-1.2191,0.0407,1.518],
-          [-1.012,-0.0058,1.561],
-          [-0.48,-0.11,1.821],
-          [-0.6,-0.065,1.971],
-          [-0.948,0.013,1.898]
-        ]
-      },
-      {
-        "hitboxId": "T13",
         "name": "turret_chevron_L_lower_2",
         "physicalMm": 90,
         "keMm": 220,
@@ -537,15 +506,16 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.3618,0.2101,1.5739],
-          [-1.3582,0.0409,1.4001],
-          [-1.2399,-0.0719,1.5009],
-          [-1.215,0.149,1.783],
-          [-1.2502,0.2229,1.7961]
+          [-1.3639,0.2071,1.5739],
+          [-1.3543,0.0448,1.3982],
+          [-1.3337,0.0262,1.4149],
+          [-1.225,0.038,1.635],
+          [-1.2162,0.1479,1.7831],
+          [-1.2539,0.2191,1.7969]
         ]
       },
       {
-        "hitboxId": "T14",
+        "hitboxId": "T12",
         "name": "turret_chevron_R_upper_1",
         "physicalMm": 90,
         "keMm": 220,
@@ -560,6 +530,36 @@
         ]
       },
       {
+        "hitboxId": "T13",
+        "name": "turret_chevron_R_lower_1",
+        "physicalMm": 90,
+        "keMm": 220,
+        "ceMm": 750,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [0.323,-0.121,2.047],
+          [0.317,-0.117,1.967],
+          [0.485,-0.109,1.964],
+          [0.49,-0.113,2.034]
+        ]
+      },
+      {
+        "hitboxId": "T14",
+        "name": "turret_chevron_R_lower_1",
+        "physicalMm": 90,
+        "keMm": 220,
+        "ceMm": 750,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [0.317,-0.117,1.967],
+          [0.31,-0.113,1.884],
+          [0.559,-0.095,1.778],
+          [0.574,-0.104,1.963]
+        ]
+      },
+      {
         "hitboxId": "T15",
         "name": "turret_chevron_R_lower_1",
         "physicalMm": 90,
@@ -568,10 +568,12 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [0.254,0.383,2.604],
-          [0.253,0.348,2.49],
-          [0.312,0.36,2.486],
-          [0.312,0.395,2.6]
+          [0.569,-0.137,1.791],
+          [0.811,-0.091,1.6761],
+          [0.7649,0.1751,1.8299],
+          [0.661,0.155,1.8791],
+          [0.5641,0.0869,1.9012],
+          [0.5588,-0.0809,1.8237]
         ]
       },
       {
@@ -583,62 +585,16 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [0.504,0.274,2.123],
-          [0.755,0.31,2.112],
-          [0.745,0.4511,2.405],
-          [0.709,0.4579,2.4311],
-          [0.493,0.4271,2.441]
+          [1.199,0.024,1.61],
+          [1.244,0.102,1.719],
+          [1.263,0.2711,1.9779],
+          [0.888,0.2928,2.1171],
+          [0.764,0.2742,2.1229],
+          [0.787,0.0479,1.7631]
         ]
       },
       {
         "hitboxId": "T17",
-        "name": "turret_chevron_R_lower_1",
-        "physicalMm": 90,
-        "keMm": 220,
-        "ceMm": 750,
-        "kind": "spaced",
-        "turretLocal": true,
-        "verts": [
-          [0.326,-0.091,2.181],
-          [0.303,-0.084,1.874],
-          [0.796,-0.028,1.656],
-          [0.832,-0.039,2.145]
-        ]
-      },
-      {
-        "hitboxId": "T18",
-        "name": "turret_chevron_R_lower_1",
-        "physicalMm": 90,
-        "keMm": 220,
-        "ceMm": 750,
-        "kind": "spaced",
-        "turretLocal": true,
-        "verts": [
-          [0.756,0.307,2.113],
-          [0.866,0.332,2.105],
-          [0.861,0.398,2.24],
-          [0.751,0.373,2.248]
-        ]
-      },
-      {
-        "hitboxId": "T19",
-        "name": "turret_chevron_R_lower_1",
-        "physicalMm": 90,
-        "keMm": 220,
-        "ceMm": 750,
-        "kind": "spaced",
-        "turretLocal": true,
-        "verts": [
-          [0.799,-0.0411,1.6601],
-          [1.202,-0.037,1.499],
-          [1.2289,0.0292,1.5669],
-          [1.2441,0.3648,1.9611],
-          [0.908,0.361,2.095],
-          [0.753,0.3191,2.1089]
-        ]
-      },
-      {
-        "hitboxId": "T20",
         "name": "turret_chevron_R_lower_2",
         "physicalMm": 90,
         "keMm": 220,
@@ -653,7 +609,294 @@
         ]
       },
       {
+        "hitboxId": "T18",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.22,0.147,1.749],
+          [-0.7,0.348,2.239],
+          [-0.7,0.478,2.239],
+          [-1.22,0.413,1.749]
+        ]
+      },
+      {
+        "hitboxId": "T19",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.22,0.413,1.749],
+          [-0.7,0.478,2.239],
+          [0,0.478,2.239],
+          [0,0.573,1.749]
+        ]
+      },
+      {
+        "hitboxId": "T20",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.22,0.147,1.749],
+          [0,0.042,1.749],
+          [0,0.348,2.239],
+          [-0.7,0.348,2.239]
+        ]
+      },
+      {
         "hitboxId": "T21",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-0.7,0.348,2.239],
+          [-0.19,0.442,2.569],
+          [-0.19,0.464,2.569],
+          [-0.7,0.478,2.239]
+        ]
+      },
+      {
+        "hitboxId": "T22",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-0.7,0.478,2.239],
+          [-0.19,0.464,2.569],
+          [0,0.464,2.569],
+          [0,0.478,2.239]
+        ]
+      },
+      {
+        "hitboxId": "T23",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-0.7,0.348,2.239],
+          [0,0.348,2.239],
+          [0,0.442,2.569],
+          [-0.19,0.442,2.569]
+        ]
+      },
+      {
+        "hitboxId": "T24",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.221,0.421,1.755],
+          [-0.583,0.448,1.717],
+          [-0.592,0.52,1.303],
+          [-1.199,0.494,1.339]
+        ]
+      },
+      {
+        "hitboxId": "T25",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-0.574,0.383,1.672],
+          [-0.003,0.597,1.765],
+          [-0.006,0.804,1.442],
+          [-0.6,0.581,1.345]
+        ]
+      },
+      {
+        "hitboxId": "T26",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-0.624,0.764,1.47],
+          [-0.647,0.942,1.18],
+          [-0.872,0.8789,1.137],
+          [-1.205,0.7701,1.097],
+          [-1.209,0.576,1.395]
+        ]
+      },
+      {
+        "hitboxId": "T27",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-0.0079,0.8218,1.4549],
+          [-0.0082,0.8843,1.3382],
+          [-0.0608,0.8577,1.3208],
+          [-0.3091,0.7261,1.2501],
+          [-0.31,0.66,1.372]
+        ]
+      },
+      {
+        "hitboxId": "T28",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-0.002,0.84,1.308],
+          [0.002,0.871,1.174],
+          [-0.191,0.863,1.166],
+          [-0.196,0.831,1.305]
+        ]
+      },
+      {
+        "hitboxId": "T29",
+        "name": "turret_wedge_L",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-0.416,0.922,1.167],
+          [-0.645,0.921,1.166],
+          [-0.632,0.825,1.306],
+          [-0.416,0.828,1.305]
+        ]
+      },
+      {
+        "hitboxId": "T30",
+        "name": "turret_wedge_R",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.22,0.147,1.749],
+          [0.72,0.348,2.239],
+          [0.72,0.478,2.239],
+          [1.22,0.413,1.749]
+        ]
+      },
+      {
+        "hitboxId": "T31",
+        "name": "turret_wedge_R",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.22,0.413,1.749],
+          [0.72,0.478,2.239],
+          [0,0.478,2.239],
+          [0,0.573,1.749]
+        ]
+      },
+      {
+        "hitboxId": "T32",
+        "name": "turret_wedge_R",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.22,0.147,1.749],
+          [0,0.042,1.749],
+          [0,0.348,2.239],
+          [0.72,0.348,2.239]
+        ]
+      },
+      {
+        "hitboxId": "T33",
+        "name": "turret_wedge_R",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [0.72,0.348,2.239],
+          [0.29,0.442,2.569],
+          [0.29,0.464,2.569],
+          [0.72,0.478,2.239]
+        ]
+      },
+      {
+        "hitboxId": "T34",
+        "name": "turret_wedge_R",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [0.72,0.478,2.239],
+          [0.29,0.464,2.569],
+          [0,0.464,2.569],
+          [0,0.478,2.239]
+        ]
+      },
+      {
+        "hitboxId": "T35",
+        "name": "turret_wedge_R",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [0.72,0.348,2.239],
+          [0,0.348,2.239],
+          [0,0.442,2.569],
+          [0.29,0.442,2.569]
+        ]
+      },
+      {
+        "hitboxId": "T36",
+        "name": "turret_wedge_R",
+        "physicalMm": 90,
+        "keMm": 279,
+        "ceMm": 953,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.22,0.413,1.749],
+          [0,0.573,1.749],
+          [0,0.9,1.149],
+          [1.22,0.9,1.149]
+        ]
+      },
+      {
+        "hitboxId": "T37",
         "name": "turret_hatch_01_front",
         "physicalMm": 45,
         "keMm": 45,
@@ -668,7 +911,7 @@
         ]
       },
       {
-        "hitboxId": "T22",
+        "hitboxId": "T38",
         "name": "turret_hatch_01_rear",
         "physicalMm": 45,
         "keMm": 45,
@@ -683,7 +926,7 @@
         ]
       },
       {
-        "hitboxId": "T23",
+        "hitboxId": "T39",
         "name": "turret_hatch_01_right",
         "physicalMm": 45,
         "keMm": 45,
@@ -698,7 +941,7 @@
         ]
       },
       {
-        "hitboxId": "T24",
+        "hitboxId": "T40",
         "name": "turret_hatch_01_left",
         "physicalMm": 45,
         "keMm": 45,
@@ -713,7 +956,7 @@
         ]
       },
       {
-        "hitboxId": "T25",
+        "hitboxId": "T41",
         "name": "turret_hatch_01_top",
         "physicalMm": 45,
         "keMm": 45,
@@ -728,7 +971,7 @@
         ]
       },
       {
-        "hitboxId": "T26",
+        "hitboxId": "T42",
         "name": "turret_hatch_02_front",
         "physicalMm": 45,
         "keMm": 45,
@@ -743,7 +986,7 @@
         ]
       },
       {
-        "hitboxId": "T27",
+        "hitboxId": "T43",
         "name": "turret_hatch_02_rear",
         "physicalMm": 45,
         "keMm": 45,
@@ -758,7 +1001,7 @@
         ]
       },
       {
-        "hitboxId": "T28",
+        "hitboxId": "T44",
         "name": "turret_hatch_02_right",
         "physicalMm": 45,
         "keMm": 45,
@@ -773,7 +1016,7 @@
         ]
       },
       {
-        "hitboxId": "T29",
+        "hitboxId": "T45",
         "name": "turret_hatch_02_left",
         "physicalMm": 45,
         "keMm": 45,
@@ -788,7 +1031,7 @@
         ]
       },
       {
-        "hitboxId": "T30",
+        "hitboxId": "T46",
         "name": "turret_hatch_02_top",
         "physicalMm": 45,
         "keMm": 45,
@@ -803,7 +1046,7 @@
         ]
       },
       {
-        "hitboxId": "T31",
+        "hitboxId": "T47",
         "name": "turret_hatch_03_front",
         "physicalMm": 45,
         "keMm": 45,
@@ -818,7 +1061,7 @@
         ]
       },
       {
-        "hitboxId": "T32",
+        "hitboxId": "T48",
         "name": "turret_hatch_03_rear",
         "physicalMm": 45,
         "keMm": 45,
@@ -833,7 +1076,7 @@
         ]
       },
       {
-        "hitboxId": "T33",
+        "hitboxId": "T49",
         "name": "turret_hatch_03_right",
         "physicalMm": 45,
         "keMm": 45,
@@ -848,7 +1091,7 @@
         ]
       },
       {
-        "hitboxId": "T34",
+        "hitboxId": "T50",
         "name": "turret_hatch_03_left",
         "physicalMm": 45,
         "keMm": 45,
@@ -863,7 +1106,7 @@
         ]
       },
       {
-        "hitboxId": "T35",
+        "hitboxId": "T51",
         "name": "turret_hatch_03_top",
         "physicalMm": 45,
         "keMm": 45,
@@ -983,8 +1226,8 @@
             "max": [-0.4795,1.0445,-0.0135]
           },
           {
-            "min": [-0.975,0.498,1.013],
-            "max": [-0.595,0.668,1.025]
+            "min": [-0.975,0.498,1.033],
+            "max": [-0.595,0.668,1.045]
           },
           {
             "min": [-0.889,0.711,1.296],
@@ -1060,8 +1303,8 @@
       }
     ]
   },
-  "geometryHash": "f280cf32",
-  "metadataHash": "202701e4",
+  "geometryHash": "1e714602",
+  "metadataHash": "ed87712f",
   "presentationAnchor": {
     "xM": 0.0022,
     "zM": 0.1418
@@ -1121,39 +1364,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24280,
-      "sha256": "3c9430c15f6cd7412abeba33839ed19d54d10124a8ecc5ee67cfdd8b8e4cd06c"
+      "bytes": 24396,
+      "sha256": "dfd71fdafc0b076abbe8a80199ef6c5dc29b75c8baba28e58418b02b2078fe83"
     },
     "modulesSide": {
       "file": "leo2a5_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23706,
-      "sha256": "aa19b7f92584aea1e91843da4df00b81a5b1334c6ceb15aeaf0c97f878fbf818"
+      "bytes": 23724,
+      "sha256": "2f31d321d01420ba8ad4302773c16d5b32714cfc8fe1bb9ada022095ac9a2d3e"
     },
     "crewSide": {
       "file": "leo2a5_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21026,
-      "sha256": "0928cbcbc17a594f83b2621eebc3afd52b931816f71177136de9381857d4be40"
+      "bytes": 21076,
+      "sha256": "5a0c0772fedf0228fdc73a7f5fc55ca2676201e0c3ee46d6d04a9fd45492f3bf"
     },
     "angle": {
       "file": "leo2a5_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29744,
-      "sha256": "bd92927f1794c5ffd924a0350cbfacf4af59cc3c112e7c10776e50f0f91f736d",
+      "bytes": 29748,
+      "sha256": "81a290e7bdb34fe052271679c6d21580fcadbd3c513e14a3f0099eed63bd5a71",
       "thumbnail": {
         "file": "thumbs/leo2a5_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11258,
-        "sha256": "b03d405cb6cd619fc783113bc859da80850be51dbb789c75e4f43bd130502aea",
+        "bytes": 11274,
+        "sha256": "73c8c7d60d4b33c5fbc1afa430c97a9af56c573f74108ce359f092ad536e766b",
         "frame": [23,105,225,250]
       }
     },
@@ -1162,16 +1405,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18294,
-      "sha256": "716d1c99e28af73310b1a360c870da62d323f53115416de868bf16916a166a30"
+      "bytes": 18200,
+      "sha256": "f66034ac85d367dde31d7b29dcc5e8bd7f973c0c001ac56aed134a7810a0cebc"
     },
     "side": {
       "file": "leo2a5_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14446,
-      "sha256": "f1a364e4335d0c14aba31a8951746116a9e6e413b6407b620123f7eb9f788a04"
+      "bytes": 14386,
+      "sha256": "605e2af93dd619771bc7e8e1d927bf08d2e66a184fc0b7ee57106fd5a2476039"
     },
     "topSilhouette": {
       "file": "leo2a5_top_silhouette.png",
@@ -1186,8 +1429,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5173,
-      "sha256": "499c32d725fda7cdf74cf35be39a05384e9b9eccb66c381b6b7da1c9f50ff1d5"
+      "bytes": 5213,
+      "sha256": "eb8d7e2a5cd14e35376a43792adb18f79f14b66ca0be70beaba03ee1653c907a"
     },
     "markings": {
       "file": "leo2a5_markings.png",
@@ -1200,8 +1443,8 @@
     "technicalLabels": {
       "file": "leo2a5_technical.json",
       "mime": "application/json",
-      "bytes": 4965,
-      "sha256": "eae0ff99f83ee2390f5773cf705e465a1b9a6edd41c78ddb440a79519d7fa93d"
+      "bytes": 4952,
+      "sha256": "f233b79505553c01e876e7e863cc04f408f5594aee84db364e10953de3efb9f5"
     }
   }
 }

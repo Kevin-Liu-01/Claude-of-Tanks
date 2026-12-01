@@ -1905,6 +1905,10 @@ export function createKillCam(deps: KillcamDeps) {
         if (!p || p.phase !== 'battle') {
           spectate.stop(true);
           api.cancel();
+          // (roster-growth-280) the capture memory (the last battle's hulls in its snapshots, traces and frames) ends with
+          // the battle: cancel() has ended any replay that read it, and every battle entry starts it empty. Kept to the
+          // next entry, it held the left battle's hulls through the Garage
+          resetCaptureMemory();
           return;
         }
         // killcam r2: entering battle clears stale lethal chains through

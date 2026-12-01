@@ -70,6 +70,13 @@ assert.ok(byName.skirt_off.pieces.flat().every((p) => Math.abs(p[0] - 1.31) < 0.
 assert.ok(fits.every((fit) => fit.gapM > 0 && fit.offShare > 0) && byName.bustle_rack.at.join() === plateKey(armor.turretPlates[0].verts).join(),
   'each receipt carries its reason and names its plate by its place');
 
+// 279 (era-seat): a row with no plateFits key (no plate floats, so the generator writes none: the Challenger 2 pair after its
+// binding frame fix) applies nothing, as an empty list does
+for (const none of [undefined, []]) {
+  const kept = structuredClone(armor);
+  applyPlateFits(kept, none);
+  assert.deepEqual(kept, armor, `plateFits ${JSON.stringify(none)}: the armour as finalized`);
+}
 const finalized = structuredClone(armor);
 finalized.hullPlates.push(quad('skirt_missing', 'spaced', 1.31, 0.5, 1, -1.5, 1.5)); // a namesake elsewhere stays
 applyPlateFits(finalized, fits);

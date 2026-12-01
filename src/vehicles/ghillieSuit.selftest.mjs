@@ -323,7 +323,10 @@ for (const id of ['t72b3m_hetman_ii', 't72b3_sich', 't80u_zoria', 't72b3m_hetman
     }
     return p1.clone().addScaledVector(d1, s).distanceTo(p2.clone().addScaledVector(d2, t));
   };
-  for (const id of ['t72b3m_hetman_ii', 't72b3_sich', 't80u_zoria', 't72b3m_hetman']) { await betweenBuilds(); checkSuited('roof cage', id, (track) => {
+  // (national-realism-280: the t80u_zoria left this list; it no longer carries push 3b's cage but its own overhead screen
+  // from the Ukrainian T-80BV photographs, its net laid over the screen's frame (zoriaDonorKit.ts; nationalRealism.selftest
+  // Z4 reads the net as the first hit over it))
+  for (const id of ['t72b3m_hetman_ii', 't72b3_sich', 't72b3m_hetman']) { await betweenBuilds(); checkSuited('roof cage', id, (track) => {
     const tank = track(createTank(id, null, { proceduralOnly: true, geometryReceipt: true, quality: 'high' }));
     tank.root.updateMatrixWorld(true);
     const turret = tank.root.getObjectByName('rig_turret');

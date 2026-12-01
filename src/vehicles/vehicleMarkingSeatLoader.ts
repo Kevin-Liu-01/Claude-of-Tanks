@@ -1,4 +1,4 @@
-import { createLazyChunk, type LazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk, type LazyChunk } from '../lazy/lazyChunk.ts';
 import { FLEET_GROUP_BY_ID } from './fleetManifest.ts';
 import type { FleetGroup } from './fleetManifest.ts';
 import { VEHICLE_MARKING_SEAT_GROUP_LOADERS } from './vehicleMarkingSeatLoaders.generated.ts';
@@ -13,7 +13,7 @@ type MarkingSeatGroup = FleetGroup | 'core';
 const CORE_GROUP: MarkingSeatGroup = 'core';
 const GROUP_LOADERS: Readonly<Record<string, MarkingSeatGroupLoader>> =
   VEHICLE_MARKING_SEAT_GROUP_LOADERS;
-// (2026-11-02 audit R6) each group one lazyChunk (app/lazyChunk.ts), the policy the fleet's kit, groups and fills follow
+// (2026-11-02 audit R6) each group one lazyChunk (lazy/lazyChunk.ts), the policy the fleet's kit, groups and fills follow
 // beside it in ensureTankBuilder: a failed chunk is asked again by the next ensure (it was at once and without a bound)
 const groupLoads = new Map<MarkingSeatGroup, LazyChunk<void>>();
 

@@ -297,7 +297,7 @@ assert.match(readFileSync(resolve(ROOT, 'src/ui/endScreen.ts'), 'utf8'),
   assert.deepEqual([...new Set(reads)], ['vehicleClassForId'], 'the hero tiles read only a vehicle\'s class from the facet tables (its glyph, no words)');
 }
 assert.match(readFileSync(resolve(ROOT, 'src/ui/garage.ts'), 'utf8'),
-  // (2026-11-02 audit R6) held in an opener's lazy chunk (app/lazyChunk.ts)
+  // (2026-11-02 audit R6) held in an opener's lazy chunk (lazy/lazyChunk.ts)
   /facetPanel = createLazyChunk\(\(\): Promise<GarageFacetPanel> => Promise\.all\(\[import\('\.\/garageFacetPanel\.ts'\), import\('\.\/garageFacetPanel\.css'\),\s*import\('\.\/fleetStrings\.ts'\)\.then\(\(strings\) => strings\.ensureFleetStrings\(\)\)\]\)\s*\.then\(\(\[\{ mountGarageFacetPanel \}\]\) => mountGarageFacetPanel\(/,
   'the Filter panel mounts once its strings are resident');
 

@@ -102,6 +102,11 @@ export interface GarageReturnOptions {
   prepareOnly?: boolean;
   /** Straight back into a battle: skip the Garage's GPU restore (Battle Again). */
   skipPresentationRestore?: boolean;
+  /**
+   * (roster-growth-279) The map the next battle will use when the return knows it (the campaign ladder: its operation's),
+   * so the dormant battlefield on that map is kept; omitted, the Garage pick decides (Return, Battle Again).
+   */
+  nextMapId?: string | null;
 }
 
 interface GarageReturnTransitionOptions {
@@ -160,6 +165,11 @@ interface GarageReturnWorldPort {
   currentMapId(): string | null;
   ensureGaragePlacement(): Promise<void> | void;
   setDormant(dormant: boolean): void;
+  /**
+   * (roster-growth-279) The dormant battlefield released unless the next battle is on its map (desktop): `nextMapId`
+   * when the return knows that battle's map, else the Garage pick.
+   */
+  releaseDormantForGarage(nextMapId?: string | null): void;
   setFarCascadeDormant(dormant: boolean): void;
   clearCamoOverrides(): void;
 }
@@ -274,7 +284,7 @@ export interface GarageReturnRuntime {
    * Covered return then a new entry; the trigger defaults to the replay of the last entry (ui.triggerBattle; the campaign
    * ladder passes its own). A trigger that opened the couch lobby ('lobby') settles in the Garage: no failure, no wait.
    */
-  battleAgain(trigger?: () => BattleAgainOutcome): Promise<void>;
+  battleAgain(trigger?: () => BattleAgainOutcome, nextMapId?: string | null): Promise<void>;
   /**
    * (perf-246) Swap and warm the Garage behind the opaque battle report, so the Return costs only its handoff.
    * Resolves false when refused (a room, a transition, an entry, a Garage already up) or abandoned.
@@ -313,7 +323,7 @@ function validateGarageReturnPorts<Visual>(
     checkedIntegrationPort<GarageReturnWorldPort>(
       options.world ?? {},
       'garage return world',
-      ['currentMapId', 'ensureGaragePlacement', 'setDormant',
+      ['currentMapId', 'ensureGaragePlacement', 'setDormant', 'releaseDormantForGarage',
         'setFarCascadeDormant', 'clearCamoOverrides'],
     );
     checkedIntegrationPort<GarageReturnRosterPort<Visual>>(
@@ -504,7 +514,7 @@ export function createGarageReturnRuntime<Visual = object>(
     // that was waiting on that very hand-over and left its match ('returned_to_garage'), with no failure and no notice.
     const releasesNetwork = game.phase !== 'studio';
     // A context loss re-runs a preparation as a preparation: the report is still the screen.
-    lastEntryOptions = prepareOnly ? { preserveRoom, prepareOnly } : { preserveRoom };
+    lastEntryOptions = prepareOnly ? { preserveRoom, prepareOnly } : { preserveRoom, nextMapId: options.nextMapId };
     const selectedSpecId = getSelectedSpecId();
     const startedAt = nowMs();
     let markedAt = startedAt;
@@ -588,6 +598,9 @@ export function createGarageReturnRuntime<Visual = object>(
 
     if (!prepareOnly && settings.isOpen()) settings.close({ noRelock: true });
     world.setDormant(true);
+    // (roster-growth-279) released against the map the next battle will use; a preparation behind the report releases
+    // nothing (no button is pressed yet): its handoff, or a Battle Again's own entry, decides
+    if (!prepareOnly) world.releaseDormantForGarage(options.nextMapId);
     world.setFarCascadeDormant(true);
     world.clearCamoOverrides();
 
@@ -663,7 +676,7 @@ export function createGarageReturnRuntime<Visual = object>(
   }
 
   /** perf-246: the Return over a prepared Garage — only the screen changes hands; nothing is restored. */
-  const performHandoff = async (trace: GarageReturnTrace): Promise<void> => {
+  const performHandoff = async (trace: GarageReturnTrace, nextMapId?: string | null): Promise<void> => {
     const startedAt = nowMs();
     let markedAt = startedAt;
     const markStage = (name: string): void => {
@@ -678,15 +691,19 @@ export function createGarageReturnRuntime<Visual = object>(
     lastEntryOptions = { preserveRoom: lastEntryOptions.preserveRoom };
     moveTo('handoff', trace);
     try {
-      performHandoffSteps(trace, startedAt, markStage);
+      performHandoffSteps(trace, startedAt, markStage, nextMapId);
     } catch (error) {
       fail(trace, error);
       throw error;
     }
   };
 
-  const performHandoffSteps = (trace: GarageReturnTrace, startedAt: number, markStage: (name: string) => void): void => {
+  const performHandoffSteps = (
+    trace: GarageReturnTrace, startedAt: number, markStage: (name: string) => void, nextMapId?: string | null,
+  ): void => {
     presentation.clearBattle();
+    // (roster-growth-279) the prepared Garage's release, held from its preparation: against the next battle's map
+    world.releaseDormantForGarage(nextMapId);
     if (settings.isOpen()) settings.close({ noRelock: true });
     markStage('handoffReset');
     work.noteActivity();
@@ -708,6 +725,8 @@ export function createGarageReturnRuntime<Visual = object>(
   const performSkippedRestore = async (trace: GarageReturnTrace): Promise<void> => {
     if (game.phase !== 'garage' || lastTrace !== trace || state !== 'restoreSkipped') return;
     const startedAt = nowMs();
+    // (roster-growth-279) no battle came: the Garage stays, and its pick decides the dormant battlefield
+    world.releaseDormantForGarage();
     moveTo('restoring', trace);
     try {
       trace.presentationRestore = await restoreGaragePresentation();
@@ -755,7 +774,7 @@ export function createGarageReturnRuntime<Visual = object>(
     }
     const prepared = lastTrace;
     if (!options.prepareOnly && game.phase === 'garage' && prepared && state === 'prepared') {
-      return track(() => performHandoff(prepared));
+      return track(() => performHandoff(prepared, options.nextMapId));
     }
     return track(() => performEntry(options, isCurrent), options.prepareOnly === true);
   };
@@ -889,7 +908,9 @@ export function createGarageReturnRuntime<Visual = object>(
     }
   });
 
-  const battleAgain = (trigger: () => BattleAgainOutcome = () => ui.triggerBattle()): Promise<void> => (
+  const battleAgain = (
+    trigger: () => BattleAgainOutcome = () => ui.triggerBattle(), nextMapId?: string | null,
+  ): Promise<void> => (
     beginTransition('battleAgain', async () => {
       await transition.run(async () => {
         // Cover the whole wait, and never dispose state owned by an entry that
@@ -900,7 +921,7 @@ export function createGarageReturnRuntime<Visual = object>(
         }
         // perf-246: straight back into a battle never pays the Garage's warm: a preparation behind the report is
         // abandoned, a prepared Garage only hands over its screen, and a fresh return skips the GPU restore.
-        await enter({ skipPresentationRestore: true });
+        await enter({ skipPresentationRestore: true, nextMapId });
         const restoreSkipped = async (): Promise<void> => {
           await entryLease?.promise.catch(() => {});
           const trace = lastTrace;

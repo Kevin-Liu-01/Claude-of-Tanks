@@ -790,27 +790,24 @@ export const FLEET_GHILLIE_SUITS: Readonly<Record<string, GhillieConfig>> = Obje
       // drapes are gone; the armoured skirt course stays bare under the deck nets.
     },
   },
-  // T-80U Bars-M: the roof netted round its drum-fed station (the builder), sights and hatches, drapes behind each
-  // side's smoke bank, a rear drape; the engine deck netted short of the turbine exhaust, the front deck, four drapes a
-  // side.
+  // T-80U Bars-M (national-realism-280: the fleet T-80U's own turret and hull with the T-80BVM's kit, russiaDonorTurretKit.ts;
+  // turret frame from the T-80U X yaw datum): the roof netted behind the cheek Relikt round the drum-fed station, the
+  // Sosna-U box, the hatches and the mast (the builder opens each), a drape down the bustle's bar cage, the rear deck
+  // netted behind the turret's sweep, and two drapes a side hung on the slat screens over the skirts' rear run (the
+  // Relikt boxes forward and the cheek and flank Relikt stay bare).
   t80u_bars_m: {
     id: 't80u_bars_m', seed: 8032, style: 'leafy', ...DENSE, ...WOODLAND,
-    fieldClearanceM: 0.03, maxHalfWidth: 2.43, hemFloorM: 0.84,
+    fieldClearanceM: 0.03, maxHalfWidth: 1.96, hemFloorM: 0.84,
+    // the rear deck's net lies under the main gun's stern stops (the T-80U X deck's own, 141-180 deg)
+    clothClearsGunStops: true,
     turret: {
-      // open round the bustle sides' insignia and number (their seats lie on the plates sloping into the roof)
-      top: [laid({ x0: -1.84, x1: 1.86, z0: -2.28, z1: 1.90, nx: 46, nz: 52, y: 0.72, holes: pair(0.36, 0.86, -1.44, -0.96),
-        garnishRiseM: 0.16, seed: 11 })],
-      // the bustle sides' insignia and number stay clear (vehicleMarkings.ts concept stations: turret z -1.0 to -1.3)
-      side: [...flanks(-2.13, -0.56, 0.76, 0.46, 1.83, 17, {}, () => [cut(-1.50, -0.86, 0.40, 0.95)]).filter((p) => p.side < 0),
-        ...flanks(-2.13, -0.04, 0.76, 0.46, 1.83, 17, {}, () => [cut(-1.50, -0.86, 0.40, 0.95)]).filter((p) => p.side > 0)],
-      face: [face({ z: -2.29, x0: -1.30, x1: 1.30, y0: 0.30, y1: 0.70, nx: 26, ny: 6, seed: 23 })],
+      top: [laid({ x0: -1.20, x1: 1.20, z0: -1.40, z1: .80, nx: 30, nz: 28, y: 0.60,
+        holes: [rect(.52, .94, -.05, .44)], garnishRiseM: 0.14, seed: 11 })],
+      face: [face({ z: -2.14, x0: -1.00, x1: 1.00, y0: 0.12, y1: 0.50, nx: 20, ny: 5, seed: 23 })],
     },
     hull: {
-      top: [
-        laid({ x0: -1.80, x1: 1.80, z0: -2.95, z1: 0.07, nx: 36, nz: 30, y: 1.55, garnishRiseM: 0.14, seed: 31 }),
-        laid({ x0: -1.80, x1: 1.80, z0: 0.07, z1: 3.15, nx: 36, nz: 31, y: 1.50, garnishRiseM: 0.08, garnishDensity: 0.8, seed: 37 }),
-      ],
-      side: skirts(-3.10, 3.20, 1.34, 0.40, 2.25, 41),
+      top: [laid({ x0: -1.25, x1: 1.25, z0: -2.62, z1: -1.85, nx: 26, nz: 9, y: 1.60, garnishRiseM: 0.12, seed: 31 })],
+      side: [...flanks(-2.84, -2.06, 1.42, 0.52, 1.93, 41), ...flanks(-1.96, -1.22, 1.44, 0.55, 1.93, 47)],
     },
   },
   // T-80U Kursk (release 274; the 93rd brigade's captured T-80UKs, 2022, lane t80-family-274 photos/t80u-ukraine): the

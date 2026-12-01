@@ -12,8 +12,13 @@ import { ICONS_PAGE_PUBLIC } from '../icons-page-public.mjs';
 import { GATE_PAGE_PUBLIC } from '../gate-page-public.mjs';
 import { ICONS_PAGE_CATALOG_KEYS } from '../page-catalog-keys.mjs';
 
-/** The i18n string catalogs (267): a step that declares `catalogKeys` keys those keys' values instead of these files. */
-export const CATALOG_FILES = Object.freeze(['src/ui/i18nCatalog.en-US.json', 'src/ui/i18nCatalog.zh-CN.json']);
+/**
+ * The i18n string catalogs (267): a step that declares `catalogKeys` keys those keys' values in each catalog it reaches,
+ * instead of the catalogs' bytes. (279) Every `src/ui/i18nCatalog.<locale>.json`, by its name: 267 listed the two
+ * catalogs it had, and the five locales 274 added (de, es, ja, pt-BR, ru) were keyed whole, so any string edit marked
+ * centering and icons on every id. A new locale's catalog is one by its name, with no list to keep.
+ */
+export const isCatalogFile = (path) => /^src\/ui\/i18nCatalog\.[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,4})?\.json$/.test(path);
 
 /** The fleet's entry modules. Tools reach every builder through these. */
 export const FLEET_ENTRIES = Object.freeze([
@@ -65,6 +70,8 @@ export const TABLES = Object.freeze({
   presentationProjections: { kind: 'module', files: ['src/vehicles/presentationAnchors.generated.ts'], exportName: 'TANK_PRESENTATION_PROJECTIONS' },
   tankAssets: { kind: 'jsonRow', files: ['public/icons/tank-assets/tanks/*.json'] },
   gunJunction: { kind: 'json', files: ['docs/geometry-gate/gun-junction.json'], path: ['tanks'] },
+  // arch-23 (T-gen-1): the shrink-only roof-pocket ledger, one row per id bound to its fleet-ledger digests
+  roofPockets: { kind: 'json', files: ['docs/geometry-gate/roof-pockets.json'], path: ['tanks'] },
   // 267: the sim-floor ledger the anatomy step checks each id against (tools/anatomy-floor-ledger.mjs); keyed per id
   simFloors: { kind: 'json', files: ['docs/geometry-gate/sim-floors.json'], path: ['rows'], canonical: true },
   // 267: the geometry gate's records, one per measured id beside the other steps' ledgers; each names its oracle
@@ -221,6 +228,28 @@ export const DECLARED_DYNAMIC = Object.freeze({
     covered: ['docs/references/fleet-geometry-ledger.json'],
     note: 'reads its own ledger (the step\'s output, to keep the other ids\' rows) and each measured id\'s fleet-ledger row, keyed per id by the step\'s rowReads (geometryLedger)',
   },
+  // (arch-26) the deployObjectives world step
+  'tools/deploy-objectives-bake.mjs': {
+    pin: 'ab9f41e398b719ab',
+    reads: [],
+    note: 'reads its own output (public/minimaps/objectives.json) to merge a --maps run and to compare under --check: a world output, never an input',
+  },
+  'server/collisionManifestLoader.ts': {
+    pin: 'bc4646191365756f',
+    reads: [],
+    covered: ['server/world-collision-manifests'],
+    note: 'reads each map\'s collision shard and the index: the collision and trench steps\' outputs, moved only by what a world step keys per map (its config, the world core, the fleet, its wreck donors); a change to the collision tool alone does not re-key a reader',
+  },
+  // arch-23 (T-gen-1): the roofPockets step's census, as gun-junction-census above
+  'tools/roof-pocket-census.mjs': {
+    pin: '9d874a6546bc952e',
+    reads: [],
+    // the fleet ledger is read at each measured id's row: keyed per id by the step's rowReads, never whole
+    covered: ['docs/references/fleet-geometry-ledger.json'],
+    // the ledger's `generator` field names the command that wrote it, a string, not a file
+    namesOnly: ['tools/roof-pocket-census.mjs --ledger'],
+    note: 'reads its own ledger (the step\'s output, to keep the other ids\' rows and the settings) and each measured id\'s fleet-ledger row, keyed per id by the step\'s rowReads (geometryLedger); --jobs spawns itself on id chunks and reads their --json under tmpdir',
+  },
   // 229 (guards): gen-combat-anatomy checks each measured tank against the sim-floor ledger.
   'tools/anatomy-floor-ledger.mjs': {
     pin: '6d4a299856dae1bf',
@@ -252,9 +281,10 @@ export const DECLARED_DYNAMIC = Object.freeze({
     // 266 re-pin: release priority reads the queue's tickets to name a release ticket and to see one waiting (scheduling)
     // 2026-11-04 re-pin (sm-fix tools-chains, audit S4): the owned lock directory and its tomb, the session mutex and its
     // pid file, a holder's ppid walk and start time, the place stamps: lock state and process state (scheduling)
-    pin: '7ef9007a34037252',
+    // 2026-11-26 re-pin (practice audit 10): --status reads the hold log at ~/Library/Logs and the pre-audit /tmp one (the meter)
+    pin: '2096e831c1f16754',
     reads: [],
-    note: 'reads and writes the machine-wide /tmp/cot-shots.lock and queue (owner, tickets, logs) and runs ps on their holders: scheduling only, never what a step writes',
+    note: 'reads and writes the machine-wide /tmp/cot-shots.lock and queue (owner, tickets) and the hold log (~/Library/Logs/cot-shots.log), and runs ps on their holders: scheduling only, never what a step writes',
   },
   // World steps (WORLD_STEPS).
   'tools/capture-world-collision-manifests.mjs': {
@@ -378,14 +408,26 @@ export const DECLARED_DYNAMIC = Object.freeze({
  * file keyed by its bytes, as before (fingerprint.mjs partition.shaderText names why), and fleet-partition.selftest.mjs
  * fails until it is reviewed. tools/changed-only/closure-trace.mjs --shaders moves the text at run time: no ledger digest
  * may follow it. 274.0: an armour-paint GLSL edit marked every step on all 311 ids and every map.
+ * (279) A file may also declare marked regions (`regions`), splices in named hooks (`hooks`) and define-copy lists a
+ * region adds switches to (`switchLists`): shader-text.mjs says what each may hold, and fingerprint.mjs proves no CPU or
+ * world code names a switch they set. 277: the rubber tile's switch, splice and define keyed every step on every id.
  */
 export const SHADER_TEXT = Object.freeze({
   'src/vehicles/materials.ts': {
     consts: Object.freeze(['BURN_COMMON_GLSL', 'BURN_DIFFUSE_GLSL', 'BURN_EMISSIVE_GLSL', 'ARMOR_PAINT_COMMON_GLSL',
       'ARMOR_PAINT_VERTEX_GLSL', 'ARMOR_PAINT_DIFFUSE_GLSL', 'ARMOR_PAINT_EMISSIVE_GLSL', 'CRUMPLE_COMMON_GLSL',
-      'CRUMPLE_NORMAL_GLSL']),
-    note: 'applyBurnHook\'s onBeforeCompile splices them into the vertex and fragment shaders; FIELD_DUST_GLSL stays keyed '
-      + '(vehicleAmbientFloorHook is a named export any code may call)',
+      'CRUMPLE_NORMAL_GLSL', 'FIELD_DUST_GLSL']),
+    // (279) the `// shader-text:begin <name>` ... `end` regions (shader-text.mjs): rubber-tiles is t80-skirts-274's tile
+    // (its GLSL, the splice in the family hook, its switch and the rubber's define)
+    regions: Object.freeze(['rubber-tiles']),
+    // (279) named hooks every vehicle program compiles: a region in one's body is a splice, and its code outside the
+    // regions reads its shader text only into its shader text
+    hooks: Object.freeze(['vehicleAmbientFloorHook']),
+    // (279) define-copy lists a region may add a switch to: cloneVehicleMaterial copies a define its source holds; the
+    // list's uses outside the regions are pinned
+    switchLists: Object.freeze({ VEHICLE_SHADER_SWITCHES: Object.freeze({ pin: '0a1e46cc042cf1d2' }) }),
+    note: 'applyBurnHook\'s onBeforeCompile splices the burn, armour-paint and crumple text into the vertex and fragment '
+      + 'shaders; vehicleAmbientFloorHook splices FIELD_DUST_GLSL and the rubber-tiles region',
   },
 });
 
@@ -403,6 +445,16 @@ export const SCHEDULING_ENV = Object.freeze({
   COT_BROWSER_TREE_CAP_MB: 'browser-launch: the guard\'s whole-browser memory limit',
   COT_BROWSER_GUARD_INTERVAL_MS: 'browser-launch: how often the guard samples the browser\'s memory',
   COT_BROWSER_RENDERER_LIMIT: 'browser-launch: how many renderer processes Chrome may start',
+});
+
+/** Environment variables that only mark what kind of process runs (a receipt's child), never what a tool writes. Unlike
+ *  a SCHEDULING_ENV row, which is left out of the key, a marker stays in it as `<unset>` whatever its value, so the keys
+ *  recorded before it was declared still hold (dropping the row would have moved every key that names it).
+ *  Practice audit 2026-11-26 (tooling-practice-279): the receipt runner gives every child a fresh run directory, and
+ *  media-r5/paths.mjs (in the icons closure through master-filter) reads it to tell a receipt's process from a tool run.
+ *  Keyed with its value, every runner pass moved icons on all 313 ids (changed-only/fresh red under the runner on main). */
+export const PROCESS_MARKER_ENV = Object.freeze({
+  COT_SELFTEST_RUN_DIR: 'run-selftests: the run\'s own directory, fresh every run; it marks a receipt\'s process',
 });
 
 /**
@@ -600,6 +652,18 @@ export const STEPS = Object.freeze([
     files: [], gb: 8, timeoutS: 3600, perIdS: 20, after: true,
   },
   {
+    // arch-23 (T-gen-1): each id's roof-pocket row binds the hull, turret and gun digests of its ledger row, and the census
+    // measures the gun (the turret soup is every mesh under rig_turret), so it follows the ledger as the gun lines do: a
+    // geometry edit re-binds the row here, never by hand. Shrink-only: a class that grew fails the step naming the id and
+    // the lane-side re-baseline (the tool's --allow-growth, never passed by the chain). About 1.5 s an id and 2 GB a job.
+    name: 'roofPockets', device: 'cpu', tool: 'tools/roof-pocket-census.mjs',
+    flags: ['--ledger=docs/geometry-gate/roof-pockets.json', '--update', '--jobs=4'], full: ['--all'], scoped: (list) => [ids(list)],
+    check: ['--all'], checkScoped: (list) => [ids(list)], checkFlags: ['--ledger=docs/geometry-gate/roof-pockets.json', '--check', '--jobs=4'],
+    // the census copies each id's hull, turret and gun digests from that id's fleet-ledger row
+    rowReads: ['geometryLedger'], outputs: ['roofPockets'],
+    files: [], gb: 8, timeoutS: 1800, perIdS: 2, after: true,
+  },
+  {
     name: 'centering', device: 'gpu', tool: 'tools/presentation-centering.mjs', entries: ['tools/icons-page.html'],
     flags: ['--update'], full: [], scoped: (list) => [ids(list)],
     // 266: the page renders in a browser the combat proof (trace-check --combat) cannot reach, so it keys the combat row
@@ -689,6 +753,9 @@ export const POST_AGGREGATES = Object.freeze([
 export const DEPENDENTS = Object.freeze([
   { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons'] },
   { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender'] },
+  // (arch-26) the garage display atlas samples the exhibit tanks' readout icons, which the icons step re-renders: after it,
+  // the strict check (no browser) and, when stale, the write under a render hold (it launches Chrome: dependents.mjs)
+  { name: 'garageAtlas', tool: 'tools/generate-garage-display-atlas.mjs', check: ['--check', '--strict'], write: [], after: ['icons'], hold: 'render' },
 ]);
 
 /**
@@ -737,11 +804,13 @@ export const WORLD_TABLES = Object.freeze({
     shard: '{map}@assault-trenches.json' },
   wreckPlan: { kind: 'wreckPlan', file: 'src/world/maps/wreckBakePlan.ts', exportName: 'WRECK_BAKE_PLAN',
     variantsExport: 'WRECK_BAKE_PLAN_VARIANTS' },
+  // (arch-26) the Deploy screen's objective map: one entry per map under `maps`
+  deployObjectives: { kind: 'json', file: 'public/minimaps/objectives.json', path: ['maps'] },
 });
 
 /** Everything the world steps write. None of it is an input of a world step's key: the tools read their own outputs
  *  only to merge a partial run (the other maps' rows), to keep the index's variants and to --check. */
-export const WORLD_OUTPUTS = Object.freeze(['server/world-collision-manifests', 'src/world/maps/wreckBakePlan.ts',
+export const WORLD_OUTPUTS = Object.freeze(['server/world-collision-manifests', 'public/minimaps/objectives.json', 'src/world/maps/wreckBakePlan.ts',
   'src/world/maps/wreckBakeFacts']);
 
 /**
@@ -769,6 +838,10 @@ export const FLEET_API_USERS = Object.freeze({
   },
   'src/world/wreckRoster.ts': {
     pin: '73d4ac94e11adcd2', note: 'PRODUCTION_TANK_IDS filters the casts: spec data, in every map\'s key through the fleet core',
+  },
+  // (arch-26) the deployObjectives world step's bake
+  'tools/deploy-objectives-bake.mjs': {
+    pin: 'f7f723d90c67c662', note: 'BOT_TANK_IDS and getSpec: the seated hulls\' placement radii, spec data in every map\'s key through the fleet core',
   },
 });
 
@@ -801,6 +874,15 @@ export const WORLD_STEPS = Object.freeze([
     flags: ['--node', '--variant=assault-trenches'], full: [], scoped: (list) => [maps(list)],
     check: ['--check'], checkScoped: (list) => ['--check', maps(list)], checkFlags: ['--variant=assault-trenches'],
     outputs: ['trenches'], files: ['server/world-collision-manifests/index.json'], donors: 'plan', gb: 8, timeoutS: 1800, perIdS: 180,
+  },
+  {
+    // (arch-26) the Deploy screen's objective map (public/minimaps/objectives.json): each map's opening objectives baked
+    // through the real placement and mode controller. It went three weeks stale after 90208f0f06 (11-09) moved where
+    // objectives stand; as a world step it re-bakes the maps whose placement, rules, config or world moved. About 1 s a map.
+    name: 'deployObjectives', universe: 'maps', device: 'cpu', tool: 'tools/deploy-objectives-bake.mjs',
+    flags: [], full: [], scoped: (list) => [maps(list)],
+    check: ['--check'], checkScoped: (list) => ['--check', maps(list)], checkFlags: [],
+    outputs: ['deployObjectives'], files: ['public/minimaps/objectives.json'], donors: 'plan', gb: 4, timeoutS: 900, perIdS: 5,
   },
 ]);
 export const worldStepByName = (name) => WORLD_STEPS.find((step) => step.name === name);

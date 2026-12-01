@@ -112,7 +112,7 @@ strict TypeScript owners:
 - `src/game/garageReturnRuntime.ts` owns replay/tank teardown, retained-room
   preservation or match closure, warm cancellation, world dormancy, hero
   adoption, Garage exposure, leave-transition coalescing, and rematch order;
-- `src/app/lazyRuntimeOwner.ts` provides the shared retryable, coalesced owner
+- `src/lazy/lazyRuntimeOwner.ts` provides the shared retryable, coalesced owner
   used by the solo loading, deployment, and Garage-return access facades; their
   implementation modules and option factories stay cold until battle or return
   intent instead of entering the first-Garage graph;
@@ -965,7 +965,7 @@ disconnects after the grace; a room expires after 24 h.
 `server/rooms` runs the same room actor as the LAN helper (`npm run
 server:mp`) for local play and the receipts; `server/match` is the match actor
 the host's browser runs in its Worker and the receipts run in-process
-(`service.ts`, `localRoomService.ts`); `server/world-collision-manifests/`
+(`service.ts`, `serviceRooms.ts`); `server/world-collision-manifests/`
 holds the per-map collision shards the host inflates
 (`src/mp/host/worldCollision.ts`). `server/relayCredentials.ts` mints the TURN
 credential lease inside the room — the rooms Worker from its secrets, the LAN

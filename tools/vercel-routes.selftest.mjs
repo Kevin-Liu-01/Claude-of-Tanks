@@ -9,7 +9,7 @@
 // global rule would redirect a canonical URL; `true` would redirect every other one.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ALIAS_HOSTS, CANONICAL_ORIGIN, OFFICIAL_SITE_HOST, PROTECTED_PRODUCTION_HOST } from '../api/_lib/policy.ts';
+import { ALIAS_HOSTS, CANONICAL_ORIGIN, OFFICIAL_SITE_HOST, PROTECTED_PRODUCTION_HOST } from '../src/deploymentPolicy.ts';
 import { PUBLIC_ROUTE_RECORDS } from '../src/ui/localeRouting.ts';
 import { resolveVercelRequest, vercelJsonRoutes } from './vercelRoutes.test-support.mjs';
 import { contentSecurityPolicy } from './contentSecurityPolicy.mjs';
@@ -159,7 +159,7 @@ assert.ok(!config.headers.some((rule) => rule.headers.some(({ key }) => /^conten
 // domain and look-alike hosts are untouched and resolve exactly as the canonical host does.
 const hostRules = config.redirects.filter((rule) => rule.has?.some((item) => item.type === 'host'));
 assert.deepEqual(hostRules.map((rule) => rule.has[0].value.eq).sort(), [...ALIAS_HOSTS].sort(),
-  'one redirect per alias host of api/_lib/policy.ts, by exact host equality');
+  'one redirect per alias host of src/deploymentPolicy.ts, by exact host equality');
 for (const rule of hostRules) {
   assert.equal(rule.source, '/:path(.*)', 'the root and every path (strict /:path* would miss "/")');
   assert.equal(rule.destination, `${CANONICAL_ORIGIN}/:path`);

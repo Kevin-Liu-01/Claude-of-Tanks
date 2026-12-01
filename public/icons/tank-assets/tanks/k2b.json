@@ -547,7 +547,7 @@
       }
     ]
   },
-  "geometryHash": "0c20c91c",
+  "geometryHash": "6fde32a5",
   "metadataHash": "ee35de1d",
   "presentationAnchor": {
     "xM": -0.0075,
@@ -609,15 +609,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26736,
-      "sha256": "e3a9e82a2332ce0d379a0bfd89da1bd759b3372aa5508c2c2787d663eaa9a935",
+      "bytes": 26710,
+      "sha256": "0f0067b7f2d3f967c0ee7fc112d3ee43874d0f01bb8d58d65bb40218b1cafb3e",
       "thumbnail": {
         "file": "thumbs/k2b_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11008,
-        "sha256": "bda77fea935306f6a4b058d7bbfc7dfd5e77db7c79e21301c17a5a035f5a936f",
+        "bytes": 11026,
+        "sha256": "5dfa4d0d79e073aecfcef2e19a02b1c09b2f7c74ac0be439f295f64ea326c2c3",
         "frame": [15,110,228,250]
       }
     },
@@ -626,8 +626,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10864,
-      "sha256": "47b3a89cf062f7131d408db27ec7a31c54a0833b9803a2471ce46140829f155a"
+      "bytes": 10862,
+      "sha256": "5285476ce58d5d3ff996d051ab5b59149ad64a3c3cdfd7a59be90fbbdab12845"
     },
     "side": {
       "file": "k2b_side.webp",
@@ -635,7 +635,7 @@
       "height": 256,
       "mime": "image/webp",
       "bytes": 9142,
-      "sha256": "be108a1f88a3d2e1de36209efbcaa54b14599342ce1d632140f1d32c55b05f8c"
+      "sha256": "1ea9f5245cd365b7e89b0080abcc7c5f27713ee169b00def27d2cf24aa75e6b1"
     },
     "topSilhouette": {
       "file": "k2b_top_silhouette.png",
@@ -650,32 +650,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 3965,
-      "sha256": "5c2cf2b80a60470493dfbd8cf15c6d1ca5c58a009477ae1e01d4fb4728da3e5f"
+      "bytes": 3962,
+      "sha256": "258a2006b992c7048fa4ad3971215c49ad7b3595c51da84ed4cea690ec345411"
     },
     "armorSide": {
       "file": "k2b_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22920,
-      "sha256": "4f6a12153331c02a3618862a6ea5e12b75bbc1ffc51666a510dff8c8d7a051ce"
+      "bytes": 22932,
+      "sha256": "6798afebb50414ae68d7b969c50ef00f1783976cc4f940c2c2d721fddcfd6298"
     },
     "modulesSide": {
       "file": "k2b_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21986,
-      "sha256": "e951e67ba046b0b70ff80e6bde2c5c4b0357c661c2249752ed18981464599fdf"
+      "bytes": 22022,
+      "sha256": "464155e70f3b88708f5a228d476b54793697bd88c426eef44bfc7c7c92065670"
     },
     "crewSide": {
       "file": "k2b_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19016,
-      "sha256": "19963bdc935efe58029b726d0c7970b5c7ec65a81f95970cd1b56b1bd73c7377"
+      "bytes": 19084,
+      "sha256": "f9ba98c1cd6bc5a2235053de3b592b041948351cda293b68037564439a2824a1"
     },
     "markings": {
       "file": "k2b_markings.png",

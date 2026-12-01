@@ -2824,6 +2824,7 @@ const FIELD_DUST_UNIFORM = Object.freeze({
     return fieldDustValue;
   },
 });
+// shader-text:begin rubber-tiles
 /**
  * The rubber's tile, broken up (274, t80-skirts-274; Kevin, 2026-11-21: "the texture repeating is too jarring"). The
  * rubber's detail maps (rubberSurface.ts) are one 0.4 m tile, so a 5.7 m skirt showed the same grime blotches fourteen
@@ -2851,6 +2852,7 @@ vec4 cotRubberTexture( sampler2D t, vec2 uv ) {
 }`;
 /** The rubber's three map chunks, each between the sampler swap and its restore (RUBBER_TILES_GLSL). */
 const RUBBER_TILE_CHUNKS = ['#include <map_fragment>', '#include <roughnessmap_fragment>', '#include <normal_fragment_maps>'] as const;
+// shader-text:end rubber-tiles
 const FIELD_DUST_GLSL = /* glsl */ `
 float cotFdHash( vec3 p ) {
 	p = fract( p * 0.3183099 + 0.1 );
@@ -2882,6 +2884,7 @@ export function vehicleAmbientFloorHook(shader: MaterialShader): void {
   // anything compiled through the bare hook keeps the scene's full sky light, as before
   shader.uniforms.uVehEnvScale ??= { value: 1 };
   shader.uniforms.uCotFieldDust = FIELD_DUST_UNIFORM;
+  // shader-text:begin rubber-tiles
   if (shader.defines?.COT_RUBBER_TILES !== undefined) {
     let fragment = `${RUBBER_TILES_GLSL}\n${shader.fragmentShader}`;
     for (const chunk of RUBBER_TILE_CHUNKS) {
@@ -2890,6 +2893,7 @@ export function vehicleAmbientFloorHook(shader: MaterialShader): void {
     }
     shader.fragmentShader = fragment;
   }
+  // shader-text:end rubber-tiles
   shader.fragmentShader = `uniform float uVehicleReadabilityScale;\nuniform vec4 uVehGround;\nuniform vec3 uVehUp;\nuniform float uVehEnvScale;\nuniform vec4 uCotFieldDust;\nvarying vec3 vCotFdPos;\nvarying float vCotSuitShade;\n${FIELD_DUST_GLSL}\n${shader.fragmentShader}`;
   // VH.05 field dust: the part's own-frame position carries the dust's breakup (it clings as the hull moves); (264) the
   // suit's shade passes through with it
@@ -3223,18 +3227,21 @@ function vehicleMaterialSetup(
 }
 
 /**
- * Register a vehicle material built outside createTankMaterials (the decorations' kit materials, a profile's re-hook)
- * with the bare readability hook and its program key, so its clones (cloneVehicleMaterial) keep the cascade
- * registration too. `cascaded`: the caller's own verdict on the context (the decorations probe it once themselves),
- * else probed here.
+ * Register a vehicle material built outside createTankMaterials (the decorations' kit materials, a profile's re-hook,
+ * the wreck's turret-ring well) with the bare readability hook, or the caller's `hook` built on it, and its program key,
+ * so its clones (cloneVehicleMaterial) keep the cascade registration too. `cascaded`: the caller's own verdict on the
+ * context (the decorations probe it once themselves), else probed here. (battle-retention-279) The one path a vehicle
+ * material takes into the shadow rig: vehicleMaterialRegistrationPath.selftest fails on a direct setupShadowMaterial
+ * call elsewhere under src/vehicles.
  */
 export function registerVehicleMaterial<T extends THREE.Material>(
   engineCtx: ShadowEngineContext | null | undefined,
   material: T,
   programKey: string,
   cascaded: boolean = supportsShadowHook(engineCtx),
+  hook: (shader: MaterialShader) => void = vehicleAmbientFloorHook,
 ): T {
-  return vehicleMaterialSetup(engineCtx, programKey, () => vehicleAmbientFloorHook, cascaded)(material);
+  return vehicleMaterialSetup(engineCtx, programKey, () => hook, cascaded)(material);
 }
 
 /** Take a registered vehicle material (a clone a visual owns) out of the cascade registry before it is disposed. */
@@ -3301,10 +3308,15 @@ export function chainVehicleMaterialHook<T extends THREE.Material>(
  * with it. COT_NO_FIELD_DUST (2026-10-24, transitions-249; the owner: rubber stays rubber): the tyres', tracks', mats'
  * and glass's opt-out of the field dust, which the Garage hero's dormant energy skins (clones) dropped, dusting them.
  * COT_RUBBER_TILES (274): the rubber's broken-up tile (RUBBER_TILES_GLSL), kept by the hull's rubber (tankFactoryCore
- * separateHullRubber clones it), so skirts and flaps lose the repeat with the tyres.
+ * separateHullRubber clones it), so skirts and flaps lose the repeat with the tyres. (279) A switch only a shader reads
+ * sits in a `shader-text` region here, in its hook and where a material sets it: the CPU steps' keys mask those
+ * (tools/changed-only/shader-text.mjs), so a shader-only edit re-runs only the GPU steps.
  */
 const VEHICLE_SHADER_SWITCHES = ['COT_WHEEL_PAINT_READABILITY', 'COT_GEAR_CAVITY', 'COT_VEHICLE_FLOORLESS', 'COT_NO_FIELD_DUST',
-  'COT_RUBBER_TILES'] as const;
+  // shader-text:begin rubber-tiles
+  'COT_RUBBER_TILES'
+  // shader-text:end rubber-tiles
+] as const;
 
 /**
  * A clone of a cascade-registered material outside vehicleMaterialSetup: a dev build and the node receipts say so; the
@@ -3355,11 +3367,42 @@ export function cloneVehicleMaterial<T extends THREE.Material>(source: T, config
 export function copyVehicleMaterial<T extends THREE.Material>(source: T): T {
   if (source.userData.__burnU) throw new Error('a burnt vehicle material cannot be copied for another visual');
   if (programVariantOrigin(source) !== source) throw new Error('a program-variant twin cannot be copied for another visual');
-  const clone = source.clone() as T;
-  const defines = (source as { defines?: Record<string, unknown> }).defines;
-  if (defines) (clone as { defines?: Record<string, unknown> }).defines = { ...defines };
-  const chain = source.onBeforeCompile, key = source.customProgramCacheKey();
+  return copyIntoRegistration(source, VEHICLE_REGISTRATION.get(source)?.family, { ownDefines: true });
+}
+
+/**
+ * (far-hull-273) The far hull's one material (farHullDraw.ts): a copy of `carrier`, one of the visual's own materials,
+ * joined to its registration family (its own cascade entry and sky-light scale) under the carrier's whole compile chain
+ * as it stands (the profile patches, the burn mask a battle's prewarm put on, the unlit tag) and then `patch`, under the
+ * carrier's program key and `keySuffix`. Unlike copyVehicleMaterial the carrier may carry its visual's disarmed burn
+ * hook: the copy belongs to the same visual and draws only while it is intact (the far LOD never shows on a wreck), so it
+ * takes the same burn driver (applyBurnHook then finds it owned, and wraps nothing again). (279) It keeps none of the
+ * carrier's own switches (the far program reads each piece's from its record). Null outside a family (a stub's material).
+ */
+export function farHullVehicleMaterial<T extends THREE.Material>(
+  carrier: T, patch: (shader: MaterialShader) => void, keySuffix: string,
+): T | null {
+  const source = programVariantOrigin(carrier) as T;
   const family = VEHICLE_REGISTRATION.get(source)?.family;
+  if (!family) return null;
+  // (274) a paint whose searchlight lens is in its own mesh carries the night mask; the far draw lights that lens in its
+  // own emission slot, so the copy skips the mask (engine/nightEmissionMaterial.ts) and the lamps never drive it
+  return copyIntoRegistration(source, family, { ownDefines: false, carryBurn: true, patch, keySuffix,
+    configure: (clone) => { if (clone.userData.nightEmissionMask === true) clone.userData.nightEmissionMask = false; } });
+}
+
+/** (279) The one raw clone behind both copies above (vehicleMaterialRawClone): joined to `family` under the source's whole
+ *  chain, then `patch`, and its key + `keySuffix`; `ownDefines` keeps the source's defines, `carryBurn` its burn driver. */
+function copyIntoRegistration<T extends THREE.Material>(source: T, family: VehicleMaterialFamily | undefined,
+  options: { ownDefines: boolean; carryBurn?: boolean; configure?: (clone: T) => void; patch?: (shader: MaterialShader) => void;
+    keySuffix?: string }): T {
+  const burnU = source.userData.__burnU;
+  const clone = source.clone() as T;
+  delete clone.userData.__burnU;
+  options.configure?.(clone);
+  const defines = (source as { defines?: Record<string, unknown> }).defines;
+  if (defines && options.ownDefines) (clone as { defines?: Record<string, unknown> }).defines = { ...defines };
+  const chain = source.onBeforeCompile, key = `${source.customProgramCacheKey()}${options.keySuffix ?? ''}`, patch = options.patch;
   if (family) {
     family.setup(clone);
     clone.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
@@ -3369,16 +3412,24 @@ export function copyVehicleMaterial<T extends THREE.Material>(source: T): T {
       vehicleCompileTarget = this;
       try { chain.call(this, shader, renderer); }
       finally { vehicleCompileTarget = outer; }
+      patch?.(shader);
     };
   } else {
     // the cascade setup keys the shader it refreshes by the material in its hook's closure: outside a family a copy
     // would take its source's entry over (reportUnregisteredCascadeClone)
     if (defines && 'USE_CSM' in defines) throw new Error('an unregistered cascade material cannot be copied for another visual');
+    if (patch) throw new Error('a patched copy needs a registration family');
     clone.onBeforeCompile = chain;
   }
   clone.customProgramCacheKey = () => key;
+  if (options.carryBurn && burnU) clone.userData.__burnU = burnU;
   if (UNLIT_VEHICLE_TAGGED.has(source)) UNLIT_VEHICLE_TAGGED.add(clone);
   return clone;
+}
+
+/** The image-based-light scale a vehicle material's own program applies (vehicleEnvScaleUniform's reading). */
+export function vehicleEnvScaleOf(material: THREE.Material): number {
+  return vehicleEnvScaleUniform(material).value;
 }
 
 /**
@@ -3619,8 +3670,10 @@ export function createTankMaterials(
   // and dust in rubberSurface.ts's maps, so the field-dust term leaves it out; a second dust film would wash the tyres
   // pale grey (launch night 2026-10-08: "dusty dark grey is right and pale grey is not").
   rubber.defines = { ...rubber.defines, COT_NO_FIELD_DUST: 1 };
+  // shader-text:begin rubber-tiles
   // 274 (t80-skirts-274; Kevin: "the texture repeating is too jarring"): its 0.4 m tile, broken up (RUBBER_TILES_GLSL)
   rubber.defines.COT_RUBBER_TILES = 1;
+  // shader-text:end rubber-tiles
   // Fleet lane 2026-10-08: the wheel insets (lightening holes, hub wells, bolt heads in the well) take the rubber's paint
   // with a cavity's light (COT_GEAR_CAVITY) and little of the sky, so a hole reads as a hole in the Garage and the field.
   const rubberCavity = track(setup(new THREE.MeshStandardMaterial({

@@ -1,4 +1,4 @@
-import { createLazyRuntimeOwner } from '../app/lazyRuntimeOwner.ts';
+import { createLazyRuntimeOwner } from '../lazy/lazyRuntimeOwner.ts';
 import type {
   SoloBattleLoadingRuntime,
   SoloBattleLoadingRuntimeOptions,

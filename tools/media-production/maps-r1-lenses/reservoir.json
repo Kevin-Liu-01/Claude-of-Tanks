@@ -1,0 +1,73 @@
+{
+  "map": "reservoir",
+  "hour": "day",
+  "seed": 5000,
+  "camera": {
+    "pos": [
+      96.978,
+      13.9848,
+      121.2804
+    ],
+    "lookAt": [
+      32.5251,
+      0.3759,
+      70.8287
+    ],
+    "fov": 38.0136,
+    "rollDeg": 0.0157
+  },
+  "groundY": -8,
+  "loop": {
+    "direction": -1,
+    "offsetDeg": 0,
+    "camera": {
+      "pos": [
+        89.5102,
+        14.2524,
+        129.5619
+      ],
+      "lookAt": [
+        33.9905,
+        0.679,
+        71.9733
+      ],
+      "fov": 38.014,
+      "rollDeg": -0.0029
+    },
+    "groundY": -7.551,
+    "measured": {
+      "swingDeg": -15.983,
+      "push": 0.0492,
+      "heightChange_m": -0.268,
+      "axisGap_m": 0.006,
+      "rule": {
+        "swingDeg": -16,
+        "push": 0.05,
+        "heightChange_m": 0
+      }
+    }
+  },
+  "provenance": {
+    "method": "fitted to the 251 card still (2026-10-26) on the 280 world, map-landmarks-280, 2026-11-30",
+    "card": {
+      "points": 592,
+      "rms1920": 0.9457188266913745,
+      "p90": 1.285739003292993,
+      "edgesWithin3px": 0.8420857645642308,
+      "fov": 38.0136,
+      "pass": false
+    },
+    "loop0": {
+      "sameAsCard": null,
+      "points": 192,
+      "rms1920": 1.5357360831797335,
+      "rms": null,
+      "fov": 38.014
+    },
+    "bars": {
+      "registered": "edge FAIL (registered bar)",
+      "geometry": "PASS (re-registered 2026-11-30, cause: the world changed)"
+    },
+    "newLens": false
+  }
+}

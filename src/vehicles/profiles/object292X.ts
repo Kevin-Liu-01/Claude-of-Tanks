@@ -25,6 +25,7 @@ import { markSmokeTube } from '../vehicleAuxiliaryGeometry.ts';
 import { skirtSections } from './rubberSkirtSheets.ts';
 import { buildT80UXCasting, buildT80UXHullBase, commanderSightHead, machineGun, T80U_X_CAST_ROWS, T80U_X_TRUNNION, T80U_X_YAW } from './t80uX.ts';
 import { GUN_LP83, build152Gun } from './gun152.ts';
+import { onBore, type BorePlace } from './gunBoreParts.ts';
 import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import { machinedRing } from '../machineGunGeometry.ts';
 import { OBJECT292_FRAME as F } from '../russia152Frames.ts';
@@ -526,10 +527,17 @@ const T80U_X_CUPOLA = [-.6265, -.225 - T80U_X_YAW[2]] as const;
  * across its face, the coaxial machine gun's port to the gun's right and the gunner's auxiliary sight aperture under its
  * hood to the left. Ahead of it the gun assembly: the bolted cradle flange where the barrel enters, the armoured recoil
  * housing (the cradle's sleeve) with its clamp bands and guide key, a step and a cone down to the tube's thermal sleeve.
- * The shield's underside stays .21 under the axis from -5 to +15 degrees of pitch (as the drum's it replaces); the
- * housing keeps the old root drum's underside, .175 under the bore, so the gun keeps its measured depression stops.
- * Gun frame (the trunnion axis; +z forward). */
+ * The shield's underside stays .21 under the axis from -5 to +15 degrees of pitch (as the drum's it replaces).
+ * The assembly is round about the bore, as the Kubinka photographs show it (object292-gun-center-280, Kevin 2026-11-30:
+ * "center the object 292s cannon on here"): every collar, band and ring is built by onBore, which takes no x or y, so
+ * none can sit off the tube's axis. Each one's radius is its old underside depth (the drum and its fittings used to stand
+ * proud above the bore, their undersides held at the slimmer sleeve's), so no underside moves and the gun keeps its
+ * measured depression stops. Gun frame (the trunnion axis; +z forward). */
 const SHIELD_R = .31, SHIELD_HALF = .41, SHIELD_LOW = -36 * Math.PI / 180, SHIELD_HIGH = 62 * Math.PI / 180, SHIELD_BACK = -.06;
+/** The gun assembly's radii about the bore, each the old part's underside depth: the cradle flange .179, the recoil
+ * housing .169 at its front and .175 at its rear, its clamp bands .177 and its dark lip .172 (3 mm proud of the
+ * housing); the step down to the cone .160, 12 mm inside the lip. */
+const GUN_FLANGE_R = .179, GUN_HOUSING_R = [.169, .175] as const, GUN_BAND_R = .177, GUN_LIP_R = .172, GUN_STEP_R = .160;
 /** The shield's tail (gun frame z, top y, foot y): behind the brow its top slopes down and back under the shell's end
  * (.24 behind the trunnion), so the embrasure has a roof over the gun line at every pitch (object292-gun-junction-275:
  * the 275 release census saw the gun line from above through an open 18 cm slot between the shield's back and the
@@ -568,18 +576,23 @@ function addGun(P: TankBuilderPort): void {
     P.addGunExtra(box(.13, .10, .06), x, y, z);
     P.addGunExtraDark(box(.10, .06, .012), x, y - .005, z + .031);
     P.addGunExtra(box(.15, .016, .09), x, y + .055, z + .01); }
+  // the round parts below are built by onBore (profiles/gunBoreParts.ts) on the bore: the gun frame's z axis is the tube's
+  const mount: BorePlace = (g, x, y, z) => P.addGunExtra(g, x, y, z), mountDark: BorePlace = (g, x, y, z) => P.addGunExtraDark(g, x, y, z);
   // the cradle flange where the barrel enters the shield, its bolt ring
-  // (radius .222: its underside .179 under the axis, .207 at 5 degrees' depression, as the root drum it rings)
-  P.addGunExtra(cylZ(.222, .045, seg), 0, .043, R + .005);
-  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; P.addGunExtraDark(cylZ(.006, .012, 6), .216 * Math.sin(a), .043 + .216 * Math.cos(a), R + .031); }
-  // the recoil housing: the old root drum's envelope (underside .175 under the bore), its clamp bands and the guide key
-  P.addGunExtra(cylZ(.212, .58, seg, .218), 0, .043, .36);
-  for (const z of [.43, .58]) P.addGunExtraDark(cylZ(.222, .03, seg), 0, .045, z);
-  P.addGunExtra(box(.05, .03, .30), 0, .043 + .214, .48);
-  P.addGunExtraDark(cylZ(.224, .045, seg), 0, .052, .63);
-  P.addGunExtra(cylZ(.184, .06, seg), 0, .012, .675);
-  P.addGunExtra(cylZ(.150, .26, seg, .184), 0, .012, .835);
-  P.addGunExtraDark(cylZ(.158, .03, seg), 0, 0, .965);
+  onBore(mount, GUN_FLANGE_R, .045, R + .005, seg);
+  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, r = GUN_FLANGE_R - .006; P.addGunExtraDark(cylZ(.006, .012, 6), r * Math.sin(a), r * Math.cos(a), R + .031); }
+  // the recoil housing (the old root drum's envelope), its clamp bands and the guide key along its crown
+  const [hz0, hz1] = [.07, .65], housingR = (z: number): number => GUN_HOUSING_R[1] + (GUN_HOUSING_R[0] - GUN_HOUSING_R[1]) * (z - hz0) / (hz1 - hz0);
+  onBore(mount, GUN_HOUSING_R[0], hz1 - hz0, (hz0 + hz1) / 2, seg, GUN_HOUSING_R[1]);
+  const bands = [.43, .58] as const;
+  for (const z of bands) onBore(mountDark, GUN_BAND_R, .03, z, seg);
+  // the guide key between the bands (it used to run under them, burying their crowns)
+  { const z0 = bands[0] + .02, z1 = bands[1] - .02; P.addGunExtra(box(.05, .03, z1 - z0), 0, housingR((z0 + z1) / 2), (z0 + z1) / 2); }
+  // the lipped front of the housing, the step and the cone down to the tube's thermal sleeve, its clamp band
+  onBore(mountDark, GUN_LIP_R, .045, .63, seg);
+  onBore(mount, GUN_STEP_R, .06, .675, seg);
+  onBore(mount, GUN_LP83.r * 1.2, .26, .835, seg, GUN_STEP_R);
+  onBore(mountDark, GUN_LP83.r * 1.2 + .008, .03, .965, seg);
   build152Gun(P, { ...GUN_LP83, len: F.muzzleZ - F.trunnionZ });
 }
 

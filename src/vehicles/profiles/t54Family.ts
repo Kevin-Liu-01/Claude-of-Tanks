@@ -23,6 +23,8 @@ import { KIT, FITTINGS, muzzleBore } from './kit.ts';
 import { sectionSolid, type SectionPoint } from './sectionSolid.ts';
 import { tubeGun } from './russia.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
+import { rubberSkirtRun } from './rubberSkirt.ts';
+import { skirtSections } from './rubberSkirtSheets.ts';
 
 type Vec3 = [number, number, number];
 
@@ -625,35 +627,30 @@ function buildFamilyTurret(P: TankBuilderPort, v: T54Variant): void {
 interface T54FamilyHullOptions {
   /** The front mudguards without their three pressed ribs (Finland's ItPsv 90, photo 01: smooth curved scoops). */
   readonly smoothMudguards?: boolean;
-  /** Light flexible skirts hung from the fenders' outer edge over the top track run and the top third of the wheels,
-   * draping the front mudguards (Finland's ItPsv 90, photo 01). */
-  readonly flexibleSkirts?: boolean;
+  /** The T-80 family's segmented rubber skirts on the fender lip (profiles/rubberSkirt.ts; the owner 2026-11-30, for the
+   * Marksman (T-55): "i wanted the skirts to look like how we did the t80 skirts"): addRubberSkirts. */
+  readonly rubberSkirts?: boolean;
 }
 
-/**
- * The flexible skirts (Finland's ItPsv 90, photo 01): seven thin pale flaps a side hung edge to edge, a 2 cm seam between
- * them, from a hem strip along the fender shelf's turned-down lip to 0.50-0.54 m over the ground, so about 60 % of each
- * road wheel shows under them (the wheels' tops 0.855 m); each flares 3-5 cm outboard at its foot. Outboard of the track's
- * outer edge (1.623 m) everywhere; the front mudguards stay bare sheet metal (photo 01).
- */
-function addFlexibleSkirts(P: TankBuilderPort): void {
-  const { box } = KIT;
-  const shelfZ0 = -2.94, shelfZ1 = 2.58, flaps = 7, seam = 0.02, topY = FENDER_Y + 0.005, t = 0.006;
+/** The rubber skirts' hang line on the T-55 (marksman-t55-skirts-280): the sheets' tops at the fender lip's outer face
+ * (the lip: x 1.629-1.641, y 1.035-1.105, under the shelf's 1.125), seven sheets along the shelf from the rear fender to
+ * the front scoop, as the T-80 hangs seven. Their foot at 0.65 m covers the track's top run and the wheels' top quarter
+ * (the T-80's sheets fall about 0.65 m from its higher fender), rising over the sprocket to 0.80 m at the rear as the
+ * T-80's rises over its own. The face leans out 4 cm over the sheet's depth; the sheets' kick stays inside |x| 1.72
+ * (3.44 m over the skirts), the builder tucking the whole run inboard by any overshoot. */
+const RUBBER_SKIRT = Object.freeze({ z0: -2.94, z1: 2.58, sheets: 7, top: 1.10, foot: 0.65, rearFoot: 0.80, rearZ: -2.45,
+  x0: 1.643, lean: 0.040, outerLimit: 1.72 });
+
+/** The T-80 family's skirts (profiles/rubberSkirt.ts) hung on the T-55's fender lip: separate black rubber sheets with open
+ * joints, each under its own clamp strip and bolt row, leaning and twisting one by one, their lower corners flared and
+ * curled over a beaded hem. Tagged ('skirt:*') for the receipt (marksmanSkirts.selftest.mjs). */
+function addRubberSkirts(P: TankBuilderPort): void {
+  const S = RUBBER_SKIRT;
+  const foot = (z: number): number => z >= S.rearZ ? S.foot : S.foot + (S.rearFoot - S.foot) * Math.min(1, (S.rearZ - z) / (S.rearZ - S.z0));
   for (const side of [-1, 1]) {
-    // the hem strip the flaps hang from, on the lip's outer face
-    P.addEquipment('hullCanvasPale', box(0.014, 0.035, shelfZ1 - shelfZ0), side * (FENDER_OUT + 0.005), FENDER_Y - 0.01,
-      (shelfZ0 + shelfZ1) / 2);
-    const step = (shelfZ1 - shelfZ0 + seam) / flaps;
-    for (let k = 0; k < flaps; k++) {
-      const z0 = shelfZ0 + k * step, z1 = z0 + step - seam;
-      const foot = 0.50 + (k % 3) * 0.02, flare = 0.03 + (k % 2) * 0.02, inX = FENDER_OUT + 0.010;
-      // top edge seated 2 mm into the hem strip; corner order (-x,+z), (+x,+z), (+x,-z), (-x,-z) by actual x
-      const xs = (x: number): number => side * x;
-      const pair = (x0: number, x1: number): [number, number] => (side > 0 ? [xs(x0), xs(x1)] : [xs(x1), xs(x0)]);
-      const [tl, tr] = pair(inX, inX + t), [bl, br] = pair(inX + flare, inX + flare + t);
-      P.addEquipment('hullCanvasPale', KIT.slab([bl, foot, z1], [br, foot, z1], [br, foot, z0], [bl, foot, z0],
-        [tl, topY, z1], [tr, topY, z1], [tr, topY, z0], [tl, topY, z0]));
-    }
+    rubberSkirtRun(P, { label: 't55-rubber-skirt', bucket: 'hullRubber', part: 'skirt', side,
+      sections: skirtSections(S.z0, S.z1, S.sheets), top: () => S.top, foot,
+      x: (z, y) => S.x0 + S.lean * (S.top - y) / (S.top - foot(z)), outerLimit: S.outerLimit });
   }
 }
 
@@ -665,7 +662,7 @@ function addT54FamilyHull(P: TankBuilderPort, o: T54FamilyHullOptions = {}): voi
   addHullFront(P);
   addFenderStowage(P);
   addHullRear(P);
-  if (o.flexibleSkirts) addFlexibleSkirts(P);
+  if (o.rubberSkirts) addRubberSkirts(P);
 }
 
 function buildT54Family(P: TankBuilderPort, v: T54Variant): void {
@@ -717,7 +714,7 @@ interface T55AHullStation {
 /**
  * The T-55A's hull and running gear alone, exactly as the T-55A builds them (its own options off by default), for a
  * vehicle that seats a turret of its own on the T-55's ring (release 269: Finland's ItPsv 90, the Marconi Marksman turret
- * on the T-55, profiles/marksman.ts, with the flexible skirts and smooth mudguards of its photograph). The T-55A and the
+ * on the T-55, profiles/marksman.ts, with Finland's side skirts and the smooth mudguards of its photograph). The T-55A and the
  * Type 59 build as before (buildT54Family).
  */
 export function buildT55AHull(P: TankBuilderPort, o: T54FamilyHullOptions = {}): T55AHullStation {

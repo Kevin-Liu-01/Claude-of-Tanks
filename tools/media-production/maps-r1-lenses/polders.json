@@ -1,0 +1,73 @@
+{
+  "map": "polders",
+  "hour": "day",
+  "seed": 5000,
+  "camera": {
+    "pos": [
+      -125.195,
+      24.653,
+      183.9613
+    ],
+    "lookAt": [
+      -128.9656,
+      1.6135,
+      291.8688
+    ],
+    "fov": 37.9851,
+    "rollDeg": 0.0056
+  },
+  "groundY": 2.6411,
+  "loop": {
+    "direction": -1,
+    "offsetDeg": 0,
+    "camera": {
+      "pos": [
+        -114.0882,
+        25.4685,
+        185.1555
+      ],
+      "lookAt": [
+        -128.0103,
+        7.5538,
+        264.0037
+      ],
+      "fov": 38.0009,
+      "rollDeg": 0.0006
+    },
+    "groundY": 3.5007,
+    "measured": {
+      "swingDeg": -15.99,
+      "push": 0.05,
+      "heightChange_m": -0.971,
+      "axisGap_m": 0.002,
+      "rule": {
+        "swingDeg": -16,
+        "push": 0.05,
+        "heightChange_m": 0
+      }
+    }
+  },
+  "provenance": {
+    "method": "fitted to the 251 card still (2026-10-26) on the 280 world, map-landmarks-280, 2026-11-30",
+    "card": {
+      "points": 1718,
+      "rms1920": 1.0975879764133196,
+      "p90": 1.7208176689722543,
+      "edgesWithin3px": 0.9830664380984238,
+      "fov": 37.9851,
+      "pass": true
+    },
+    "loop0": {
+      "sameAsCard": null,
+      "points": 761,
+      "rms1920": 1.4849775431688945,
+      "rms": null,
+      "fov": 38.0009
+    },
+    "bars": {
+      "registered": "PASS",
+      "geometry": "PASS (re-registered 2026-11-30, cause: the world changed)"
+    },
+    "newLens": false
+  }
+}

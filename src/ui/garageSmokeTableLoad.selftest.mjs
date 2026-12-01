@@ -5,7 +5,7 @@
 // focus entering it (garageConsumables.ts warm, bound to the band's pointerover and focusin). The table's memo was
 // cleared on a failure and asked again at once by the next caller, so after a failure every hover asked the chunk again:
 // one request per pointer crossing for a removed deployment's 404 or a browser that fails a re-ask at once. Now it is an
-// app/lazyChunk.ts chunk: asked again at once after one failure, then past the backoff (2, 4, 8 ... s), never while
+// lazy/lazyChunk.ts chunk: asked again at once after one failure, then past the backoff (2, 4, 8 ... s), never while
 // offline, and loaded once the network is back. A chunk "fails" the way a browser's import does when the network drops:
 // its resolve throws. The band is a minimal stand-in element (the warm path reads no layout).
 import assert from 'node:assert/strict';

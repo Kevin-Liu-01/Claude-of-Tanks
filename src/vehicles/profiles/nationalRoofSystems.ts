@@ -25,7 +25,7 @@ export function nationalRoofSystems(P:TankBuilderPort,l:NationalRoofLoadout):voi
   const [lx,lz]=l.lampSeat??NATIONAL_LAMP_SEAT;
   for(const side of [-1,1])nationalLamp(P,side*lx,lz,seat(side*lx,lz),l.lamp,NATIONAL_LAMP_GUARD_INSET_M,seat);
   const sides=l.eyes==='twin'?[-1,1]:l.eyes==='monocle-left'?[-1]:[1];
-  const cheekEyes=['t80u_bars_m','t72b3m_bulat_m','t72b3m_kunlun'].includes(P.spec.id);
+  const cheekEyes=P.spec.id==='t72b3m_kunlun';
   if(cheekEyes) {
    const anchors:number[][]=[];
    for(const side of [-1,1]) {

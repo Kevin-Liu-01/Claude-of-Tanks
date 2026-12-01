@@ -166,6 +166,8 @@ export interface FractureStages {
    * after it takes them away. The meshes laid.
    */
   warm(at: { x: number; y: number; z: number }, surfaces: Iterable<FractureWarmSurface>): number;
+  /** The warm's meshes taken away (the reset takes them too): the deployment's depth warm lays them for its prime alone. */
+  clearWarm(): void;
   /** Per render frame: the walls' drawing, the pool's steps, the pieces' poses, the cuts laid ahead. */
   update(): void;
   /** Whether a hanging sweep is due or under way (a late joiner's page settling: receipts wait for it). */
@@ -224,6 +226,30 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
   let last = o.now();
   /** The warm's own meshes (gone at the reset after its render). */
   const warmed: THREE.Mesh[] = [];
+  /**
+   * (shader-key-mask-279-fb; inherited from 278) Each warm caster's own depth material, one per surface material, kept for
+   * the session. three's shadow pass draws every plain caster through one shared depth material and re-resolves its
+   * program only on some state changes (not a draw's normals, nor the map it copies from the caster's material), so a
+   * warm caster drawn through it took whichever program the draw before had left. A flying body re-resolving it then
+   * linked the default depth program with normals and no map at a battle's first collapse
+   * (tools/destruction-first-use.browser.selftest.mjs). A fresh material resolves its program from the caster's own
+   * draw, and three copies the caster's map, side and alpha onto it as onto the shared one, so the program is the one a
+   * body asks for. Never disposed here: a release before a body's first draw would drop the program it was made for.
+   */
+  const warmDepth = new WeakMap<THREE.Material, THREE.MeshDepthMaterial>();
+  const warmDepthOf = (material: THREE.Material): THREE.MeshDepthMaterial => {
+    let depth = warmDepth.get(material);
+    if (!depth) {
+      depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+      depth.name = 'fx-fracture-warm-depth';
+      warmDepth.set(material, depth);
+    }
+    return depth;
+  };
+  const clearWarm = (): void => {
+    for (const m of warmed) { m.removeFromParent(); m.geometry.dispose(); }
+    warmed.length = 0;
+  };
   /** Record boxes of a structure that no longer hold its pieces (a lift bridge's leaves over their gap): world x/z. */
   const passes = new Map<number, number[]>();
   let envBase: RigidEnvironment | null = null, envWrapped: RigidEnvironment | null = null;
@@ -737,6 +763,7 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
         names.forEach((name, i) => g.setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array(3 * sizes[i]).fill(1), sizes[i])));
         const mesh = new THREE.Mesh(g, material);
         mesh.name = 'fx-fracture-warm';
+        mesh.customDepthMaterial = warmDepthOf(material);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         mesh.frustumCulled = false;
@@ -756,9 +783,9 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
       fracture.shiftTime(delta);
       if (hangingJob && hangingJob.at >= 0) hangingJob.at += delta;
     },
+    clearWarm,
     reset() {
-      for (const m of warmed) { m.removeFromParent(); m.geometry.dispose(); }
-      warmed.length = 0;
+      clearWarm();
       fracture.reset();
       landmarks.reset();
       bodies.reset();
@@ -774,6 +801,9 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
       hangingChain.clear();
       hangingRestarts.clear();
       hangingJob = null;
+      // (roster-growth-279) the sweep's own state too (its builds by seam, its floors' memo): nothing reset it, so the last
+      // structure it read kept its world through the Garage
+      hangingSweep.reset();
       fallen.clear();
       last = o.now();
     },

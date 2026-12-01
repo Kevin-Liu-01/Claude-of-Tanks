@@ -126,7 +126,7 @@ a session scratchpad), which was not versioned and was lost once with a scratchp
   change during the gate fails it. The gate never fetches: fetch and integrate first (step 1).
 
 The gate stops at the first red step (`--keep-going` runs the rest) and writes `gate.json` and
-`gate.md` to `--out` (default `<tmp>/cot-gate/<time>-<sha>`). Like the landing chains, it waits up to
+`gate.md` to `--out` (default `~/.local/state/cot/evidence/cot-gate/<time>-<sha>`, where a reboot does not clear it). Like the landing chains, it waits up to
 three hours for the capture lock unless `COT_SHOTS_LOCK_TIMEOUT_MS` is set. It never pushes, deploys,
 fetches or changes a setting; publishing and deploying stay separate steps.
 
@@ -150,7 +150,7 @@ The deployment owner releases a gated commit with the versioned tool instead of 
 `deploy-prod-main.sh`; [DEPLOYS.md](DEPLOYS.md) keeps the policy and the ledger.
 
     node tools/release.mjs build <sha>       # worktree of <sha>; npm ci; vercel pull; vercel build --prod; carry-forward; immutable routes
-    node tools/release.mjs deploy <sha> --title="deploy N: <title>"   # vercel deploy --prebuilt --prod --archive=tgz, verify, record the release
+    node tools/release.mjs deploy <sha>      # titled "Release <release> (<sha7>)"; vercel deploy --prebuilt --prod --archive=tgz, record, verify
     node tools/release.mjs record <sha> [--dir=<build worktree>]   # after a deploy run straight with the Vercel CLI: verify, then record
     node tools/release.mjs verify <sha> --sweep   # served stamp names <sha>; every chunk 200; a missing chunk uncacheable
     node tools/release.mjs rollback [--to=<deployment>]   # promote the deployment before the live one
@@ -183,9 +183,18 @@ The deployment owner releases a gated commit with the versioned tool instead of 
   carried that time. `tools/release.selftest.mjs` drives the carry, the cap, the pruning and the lock on
   temporary directories. Collision manifests (`/mp-collision/`) are not carried: the host reads their index
   before each fetch.
-- `deploy` attaches the branch-link metadata (`githubCommitSha`, `githubCommitRef=main`, the subject
-  or `--title`, the repository ids) and then waits for the served `application-version` to name the
-  commit. Append the DEPLOYS.md row by hand: number, time, sha, title, served bundle, deployment id.
+- **The release number (Kevin 2026-12-01).** package.json's `version` is the one source: the release, then a
+  patch, as semver major.minor (280 is `280.0.0`, its hotfix 280.1 is `280.1.0`). The boot card shows `v280` /
+  `v280.1`; the commit appears only in the build identity (`application-version`, `v280+g<sha9>`, which the
+  debug overlay shows) and in the deploy title. `build` and `deploy` read the version at `<sha>` and refuse
+  one that is not past the newest row of `docs/DEPLOYS.md` (the commit's and this checkout's), naming that
+  row: bump package.json first. `deploy` takes no `--title`: it titles the deployment
+  `Release <release> (<sha7>)` itself (279.1 went out untitled and the dashboard showed the last commit's
+  subject, "280: …", read as 280 being live). `tools/release-version.selftest.mjs` holds both rules.
+- `deploy` attaches the branch-link metadata (`githubCommitSha`, `githubCommitRef=main`, the release
+  title, the repository ids) and then waits for the served `application-version` to name the
+  commit. Append the DEPLOYS.md row by hand (the tool prints its first cells): release, time, sha, title,
+  served bundle, deployment id.
 - `rollback` uses `vercel promote`, which also turns production-domain auto-assignment back on; a
   plain `vercel rollback` leaves it off, so the next prebuilt deploy would not go live.
 - Scope: `--scope` or `COT_VERCEL_SCOPE` (default `kl01s-projects`). The `vercel` on PATH (or
@@ -260,7 +269,7 @@ canonical URL, which is why there is no global `trailingSlash` setting.
 
 The alias domains `claudeoftanks.kevinliu.studio` and `claude-of-tanks.vercel.app`
 answer 308 to `https://cot.kevinliu.studio` with path and query (host-equality
-redirects, the hosts from `api/_lib/policy.ts`); deployment URLs and the protected
+redirects, the hosts from `src/deploymentPolicy.ts`); deployment URLs and the protected
 production domain are untouched, so the release step still verifies a deployment
 on its own URL.
 
@@ -352,6 +361,13 @@ only:
   over the 3 of units left, and never over a signal's 128 + n. A shell holds one normal ticket across several steps
   with `node tools/with-capture-lock.mjs [--lock-class=render|timing] [--place=<key>] -- <command>`: every tool under it
   that takes the lock nests in that hold (its token), and a wait that runs out exits 77.
+  **Backfill (arch-22).** A timing ticket at the head waits for every holder to leave; a render behind it may pass it
+  only when its hold is bounded (`with-capture-lock --backfill`, and the regen chain's chunk holds) and its cap, plus the
+  stop's 4-minute grace, ends before the head's reservation (the holders' latest `startedAt + cap`); a release ticket at
+  the head is never passed. A command granted that way is stopped at its cap with its whole process group and run again
+  from the start at its own place, without backfill, so the head waits at most one render cap past the holders' release. Opt a judged run (an A/B pair, a verdict series) in only if a cut run is
+  requeued and never counted. Each grant and stop is a `backfill`/`backfill-stop` line in the hold log
+  (`tools/capture-backfill.selftest.mjs`).
   `tools/capture-hold-census.selftest.mjs` lists the few tools that still acquire the lock themselves (under whatever
   name they import its acquire), each with its reason, and refuses a new one.
 - **Helpers in the same module.** `startViteChild` runs Vite in a child process that exits with its parent: `preview`
@@ -367,9 +383,12 @@ only:
   killed waiter whose pid came back could stall the head for an hour.
 - **Places.** `acquire(ms, { place: '<lane>-<item>' })` (genHeroCards `--place=`) puts a run killed while it waited
   back at its first run's stamp, for up to 12 hours. Size wall-clock alarms for the hold, never the wait.
-- **The meter.** Every hold, release and reap appends a line to `/tmp/cot-shots.log`. `node tools/capture-lock.mjs
-  --status [--hours=N]` prints the holder, the queue (ready, warming, dead) and holds per hour. Holds taken through
-  an older copy of the lock are not logged.
+- **The meter.** Every hold, release and reap appends a line to `~/Library/Logs/cot-shots.log` (elsewhere
+  `$XDG_STATE_HOME/cot/logs`). It was `/tmp/cot-shots.log` until the 2026-11-26 reboot wiped it; the lock and the
+  queue stay in /tmp, where a reboot should clear them. `node tools/capture-lock.mjs --status [--hours=N]` prints the
+  holder, the queue (ready, warming, dead) and holds per hour, reading both logs while lanes on an older base still
+  write the old one (its last line says how many holds came from there). Holds taken through a copy older than item
+  240 are not logged.
 - **Frozen pages that reload (2026-10-23).** A page on a Vite dev server keeps the Vite client's HMR socket. When that
   socket closed (another lane's server on the same port, or a re-bundle broadcast during a ~50-minute freeze), the
   client reloaded the page at the thaw ("Execution context was destroyed") and world-polish's hold shot nothing.
@@ -437,7 +456,7 @@ local helper:
 
 `server/rooms/main.ts` serves rooms on port 8792 and runs the match in-process by default
 (`COT_ROOMS_MATCH_TRANSPORT=p2p` hosts it in the admin's browser like production). Browsers on the network open the
-game, choose LAN in the Play menu, and `src/mp/session/endpoint.ts` resolves the room host to that port. Nothing
+game, choose LAN in the Play menu, and `src/roomsAddress.ts` resolves the room host to that port. Nothing
 needs Redis, a dedicated game server or a ratings database; the first multiplayer's signaling function and dedicated
 services left the tree with the cutover of 2026-09-29 (`docs/MULTIPLAYER-V2.md` §13.10).
 
@@ -455,7 +474,7 @@ route). With the proxy down a battle simply plays on the classic brain.
 ### Hosting
 
 Internet rooms use the rooms Worker (`cloudflare/rooms/README.md` deploys it on the Free plan; `VITE_ROOMS_URL` names it
-on a build, the official site resolves it from `src/officialHost.ts`). There is no self-hosted compose stack any more:
+on a build, the official site resolves it from `src/deploymentPolicy.ts`). There is no self-hosted compose stack any more:
 a self-host needs the static site, the rooms Worker (or the LAN helper on a reachable host) and a TURN relay.
 
 Relay (TURN) credentials come from the room a player is seated in (2026-10-02, `docs/MULTIPLAYER-V2.md` §13.14): a
@@ -533,9 +552,11 @@ development manuals or another tool, or included in the small maintained-rig
 set enforced by `public-repo-hygiene.selftest.mjs`. One-off visual experiments
 and superseded probes remain available through Git history instead of shipping
 in every public checkout.
-Generators must preserve typed output: `tools/map-thumbs.mjs`, for example,
-writes `src/ui/mapThumbs.ts` so regeneration cannot restore a deleted `.js`
-owner. After new map art is published (map thumbs or media cards), run
+Generators must preserve typed output: a generator writes the `.ts` owner so
+regeneration cannot restore a deleted `.js` one. Map art has one route:
+`npm run media:capture -- --task=maps`, a review, then `npm run media:publish`
+(each battlefield's hero, card and picker thumb under `public/maps/`, and the
+production manifest's rows). After it, run
 `node tools/map-lqip.mjs`: it writes the battle loading screen's blurred
 per-map placeholders (`src/ui/mapLqip.ts`, a lazy chunk) and the art's band
 colours (`src/ui/mapArtTones.ts`, the gradient under the art), checked by
@@ -656,14 +677,20 @@ one tree at load 160-410 (medians of three runs; CPU is user+sys, the load-free 
   `--noUnusedLocals --noUnusedParameters`. Any other diagnostic fails, as a plain `tsc --noEmit` would. Unused
   symbols fail only in the core owners. A killed compiler, or output that is not a diagnostic list, fails too. It
   used to be two full compiles. Oxlint runs beside the compiler and adds no wall time. A `node_modules` cloned
-  before Oxlint was added skips it with a notice until `npm ci`.
+  before Oxlint was added fails the check until `npm ci`. Every tracked `.ts`/`.mts`/`.js`/`.mjs` file has an owner
+  (`tools/typecheck-coverage.mjs`): the compile (it lists the files it read), Oxlint's `no-undef` for JavaScript, or
+  that module's one exclusion list with a reason (the two Workers, which `npm run typecheck:rooms` and
+  `typecheck:telemetry:cloudflare` compile). A file with no owner fails the check. The last line is the whole
+  verdict, `typecheck: PASSED` or `typecheck: FAILED: <why>`, on one stream, so `2>&1 | tail -1` reads it right.
+  Until 279 the last line was Oxlint's own "oxlint clean", which a lane read over two TS2304s.
 - `npm run lint` (about 2 s) is Oxlint 1.87.0's correctness category (`.oxlintrc.json`), with no style rules and
   no formatter. It adds `no-undef` on JavaScript (`.js`, `.mjs`, `.cjs`), which has no compiler here: an
   unimported name fails the lint, not the first tier that runs it. A page global read inside `page.evaluate` is
   declared in the `globals` of its override. Fix a finding at its source. When a rule flags a deliberate idiom, turn it off in `.oxlintrc.json`
   with a one-line reason (an `overrides` entry for one file). Never edit a hash-pinned source, or change
   simulation behaviour, to satisfy a rule without proving the bug. dist, public/, generated tables and the
-  hash-pinned sources are ignored.
+  hash-pinned sources are ignored: the vehicle profiles' TypeScript only, since their `.mjs` receipts have no other
+  scope check.
 - `tools/asset-provenance.mjs` (363 → 39 s, CPU 10.9 → 4.2 s) hashes the ~10,900 files (1.2 GB) of its scope 16 at
   a time.
 - `tools/strip-nc-assets.mjs` (30 → 1-3 s; 37 s on a cold probe) reuses its registry probe's result while every
@@ -677,6 +704,30 @@ one tree at load 160-410 (medians of three runs; CPU is user+sys, the load-free 
 The build output is byte-identical: each run diffs the old and new steps' `dist/` from the same Vite output. The
 integrator's pre-deploy light pass is `npm run typecheck` (with lint), `npm run build` and `npm run check:bundle`.
 Lanes get lint through typecheck, or run `npm run lint` on its own.
+
+**`npm run check`, the size ratchet and state outside /tmp (practice audit 2026-11-26).** `npm run check` is the fast
+tier CI runs on every pull request and push to main (`.github/workflows/check.yml`): `npm run lint`, the /tmp scan
+and `npm run typecheck`, 15.6 s wall (31.5 s CPU) at load 40. It runs no receipt: the default tier runs in the
+release gate (`tools/selftest-tiers.selftest.mjs` holds the workflows to that).
+
+- `npm run lint` ends with `tools/size-ratchet.mjs`: a hand-written source over 1,500 lines may not grow past its row
+  in `tools/size-ratchet.json`. To grow one (a hero tank in `tankFactoryCore.ts` or a profile), record the bump in
+  the same commit: `node tools/size-ratchet.mjs --bump=<path> --why="<reason>"`. A new file over 1,500 lines is
+  recorded the same way. Shrinking never fails; `--tighten` records the lower sizes. `*.generated.ts` files are
+  left out (`.gitattributes` marks them `linguist-generated`), and the receipt registry is exempt.
+- `tools/no-tmp-state.mjs` fails on a log, receipt or store under /tmp or `tmpdir()` in `tools/`: the 00:35 reboot
+  (the system file table filled) wiped the capture lock's log and the receipt result cache. Logs go to
+  `cotLogPath`, caches to `cotCacheDir` and evidence defaults to `cotEvidencePath` (`tools/durable-paths.mjs`);
+  locks, queues and per-run scratch stay in /tmp. `--lanes` also reports (never fails) the /tmp paths in
+  `~/cot-lanes` scripts. One log stays for now: the browser guard's `/tmp/cot-browser-guard.log`, because any edit
+  to `tools/browser-launch.mjs` re-keys the centering and icons steps for every tank; it moves with the next edit
+  that re-keys them anyway.
+- The receipt result cache lives in `${XDG_CACHE_HOME:-~/.cache}/cot-selftests/v2/<root commit>`. The first run moves
+  the `$TMPDIR` store there and leaves a link, so runners on an older base keep sharing it, and puts the link back
+  after a reboot (`tools/selftest-cache-dir.mjs`).
+- Lane scripts source `~/cot-lanes/lane-probe.sh`, which loads `tools/lane-probe.sh`: load and port probes that fail
+  closed (a probe error counts as busy or over the gate) and waits with a deadline that poll at least 60 s apart
+  with backoff (`cot_wait`, `cot_retry`). It bridges to the shared `job wait` from Kevin-Wiki.
 
 `npm run tank:release:check -- --ids=<ids> [--gate]` runs two stages (`tools/tank-release-plan.mjs`):
 the load-sensitive browser scoring (standard, sealed) one step at a time, then the
@@ -771,7 +822,7 @@ Result reuse is based on source syntax and file contents:
 - Source text read for an assertion is a data input; its imports are not
   executed. JSON-listed files and static paths are tracked, and a templated data
   path keys the files its pattern matches (`src/ui/i18nCatalog.${locale}.json` is
-  the two catalogs, not all of src/ui). Opaque process/listing operations retain
+  every locale's catalog, not all of src/ui). Opaque process/listing operations retain
   conservative directory inputs. A path literal can start at any tracked top-level
   directory (`SELFTEST_ROOT_DIRS`, held to `git ls-files` by selftest-cache.selftest).
 - What the run observed keys the PASS too: see "Observed reads" below.
@@ -1231,6 +1282,16 @@ table, or with one on another toolchain, it runs each step once and records noth
 toolchain (268: one run on another Node re-keyed every id). A `node_modules` that is not `package-lock.json`'s install
 (an installed version other than the lock's, a package one of them lacks) refuses every run but `--dry-run`: `npm ci`.
 
+**The preflight (arch-21).** Before anything runs, every git-ignored file the graph names as an input of a step the chain
+plans (`--check`: every selected step with a check form) must be in the checkout and match its pin in
+`tools/oracle-pins.mjs`, or the chain refuses in seconds (exit 2) naming the path, both hashes and the `cp` from the
+canonical store (`~/cot-integ/gitignored-public-models`, a copy of `public/models`; `COT_GITIGNORED_STORE` overrides).
+A step that becomes due later in the chain is checked the same way before it starts; a `--dry-run` reports what a run
+would refuse and goes on. A step that runs without the file
+(the gate, `--absent=skip`) has its miss reported, not failed; an unpinned file need only exist and is listed; the Barak
+source fills reads is needed only when `merkava4_barak` runs (`tools/changed-only/preflight.mjs` ID_SCOPED). Before this,
+integ's whole-fleet regen died 16 minutes in on that missing GLB.
+
 **The toolchain (268)** is the schema, Node (`process.version`), the platform and `package-lock.json`: what changes a
 tool's output. An install's bookkeeping (`node_modules/.package-lock.json` differs between in-sync installs of one lock
 by npm's `peer` flags, so linked `node_modules` homes disagreed) and `NODE_OPTIONS` (the chain sets its tools' own) stay
@@ -1245,7 +1306,9 @@ fails if a page enters a step key (a step that really reads one is listed in its
 
 The chain (`tools/tank-regen-changed.mjs`) regenerates the paint catalog and legacy specs, then runs controls, fills,
 seats, spare-track, anatomy and marking to a fixpoint (seats read the fills and roof guns; the dock seats feed the
-spare-track keep-out), then the geometry ledger, the manual reference, centering, icons and the geometry gate's generation-only comparison records (capture
+spare-track keep-out), then the geometry ledger, the gun-line and roof-pocket censuses bound to it (arch-23: a geometry
+edit re-binds `docs/geometry-gate/roof-pockets.json`; a pocket that grew fails the step and names the lane's
+`--allow-growth` re-baseline), the manual reference, centering, icons and the geometry gate's generation-only comparison records (capture
 lock, holds of at most 20 minutes; centering re-runs the CPU steps for any id whose anchors moved). Every CPU child runs
 `nice -n 10 node --max-old-space-size=4096` after `headroom can-start`; fills run with the release preset
 (`gen-interior-fills --release`, = `--rounds=8 --min-fine=1`; the bare defaults warn) as `--jobs` parallel parts merged
@@ -1387,6 +1450,21 @@ narrowed either: the icons page loads `localeRouting.ts` and every geometry tool
   hash their file with those declarations masked. The checker proves each one is private text named only inside an
   `onBeforeCompile` hook body; one that fails keeps the file keyed whole (`partition.shaderText.problems`).
   `closure-trace.mjs --groups=<g> --shaders` changes the text as the module loads and fails if a ledger digest follows it.
+  (279) A shader-only edit that is more than a constant goes between `// shader-text:begin <name>` and
+  `// shader-text:end <name>` lines, a region declared in `SHADER_TEXT` (`rubber-tiles` holds the rubber's anti-tiling:
+  its GLSL, its splice in `vehicleAmbientFloorHook`, its switch in `VEHICLE_SHADER_SWITCHES` and the rubber's define).
+  A region may hold GLSL constants and string lists, a splice in a declared hook that turns shader text into shader
+  text, a declared switch list's `'COT_…'` elements, or `<material>.defines.COT_… = <literal>` lines; a switch a region
+  sets must be named nowhere else a CPU or world step runs. `--shaders` also removes the splices, switches and defines.
+  `node tools/changed-only/shader-text.selftest.mjs` replays a splice inside the region (the GPU steps only) and the same
+  edits just outside it (every step). Adding or moving markers moves the file's bytes, so the GPU steps re-run once;
+  `rekey.mjs --from=274 --base=<rev>` carries a table over such a comment-only edit without re-running the CPU steps.
+- String catalogs (267, 279). Centering and icons reach every `src/ui/i18nCatalog.<locale>.json` through the icons page
+  and key only the values of the keys it draws (`catalogKeys`; the page fails a run on any other key it asks for). Every
+  locale's catalog is one by its name (`isCatalogFile` in steps.mjs); 267 listed the two it had, so after 274 added five
+  locales any string edit (docs-refresh-279's Field Manual) marked both steps on every id with identical output.
+  `node tools/changed-only/catalog-keys.selftest.mjs` edits every undeclared string (nothing moves) against 274's list
+  (centering and icons on every id).
 - The world closures stop at the whole fleet core, which every map's key holds already, so a world tool no longer
   re-walks the core into files a core module only names (`docs/ATTRIBUTION.md` through `src/authorship.ts`). A world
   file that imports a fleet loader file directly must be a declared `FLEET_API_USERS` entry, like one that imports an
@@ -1407,6 +1485,16 @@ id reads as due until the table is re-keyed. On the merged tree, before anything
 (`KEYS_273`) takes its new key without a regen, and the rest stays due. On 274's own tree that leaves centering and icons
 on every id (their page's `i18n.ts` moved); run `npm run tank:regen:changed` for them and commit the table with any
 outputs. Then delete `rekey.mjs` and `KEYS_273`.
+
+Path-blind keys (arch-18, T-graph-3). A module reached only through import statements is keyed by its code
+(`tools/changed-only/code-tokens.mjs`: the parser's tokens, comments and whitespace dropped, bundler annotations and line
+breaks kept, each import a slot filled with what it imports), not by its path, so moving or renaming a module, or editing a
+comment, re-runs nothing; a code edit, a re-pointed import or an added or removed `@__PURE__` re-runs what loads it. A
+file any key names by path, a directory, and a module that reads its own location (`import.meta.url` outside a Worker
+URL, `import.meta.dirname`, `__dirname`, `process.cwd()`) keep path-and-bytes rows: moving one of the 16 such tools
+re-runs its steps (`path-blind-keys.selftest.mjs` lists them). Re-keying after arch-18 lands (once, integrator): on the
+merged tree run `node tools/changed-only/rekey.mjs --from=279` (`--dry-run` first); every current (step, id) and (step,
+map) carries over without a regen. Then delete `--from=279` and `KEYS_279`.
 
 Runtime proofs (scratch trees, niced): `node tools/changed-only/trace-check.mjs --root=<tree> --ids=<ids>` runs each CPU
 step under the read trace (`trace-reads.mjs`) and fails on any repository read outside the step's key (module loads of
@@ -1616,17 +1704,17 @@ Before a production release:
 Vercel stores this project's environment variables as *sensitive*: `vercel pull` writes them as the literal
 `[SENSITIVE]`, so the once-per-round CLI build inlines that placeholder wherever `import.meta.env.VITE_*` is read
 (deploy 114 shipped `resolveRoomsUrl({ configured: '[SENSITIVE]' })`; telemetry had silently fallen back to
-`/api/telemetry` for the same reason). Public deployment facts therefore live in `src/officialHost.ts`: a page
+`/api/telemetry` for the same reason). Public deployment facts therefore live in `src/deploymentPolicy.ts`: a page
 served from `cot.kevinliu.studio` resolves its rooms Worker and telemetry sink by name; a configured `VITE_ROOMS_URL`
 / `VITE_TELEMETRY_URL` still overrides them, an unusable value counts as unset, and other hosts keep their local
-defaults (`src/mp/session/endpoint.selftest.mjs`, `src/entry/telemetry.selftest.mjs`). Secrets never take this route.
+defaults (`src/roomsAddress.selftest.mjs`, `src/entry/telemetry.selftest.mjs`). Secrets never take this route.
 
 ### Redacted public settings and the CLI deploy (2026-09-29)
 
 `tools/publicBuildEnv.ts` (1043e50f4) makes `vite build` refuse a `VITE_*` value equal to Vercel's redaction marker
 `[SENSITIVE]`, which is what `vercel pull` writes for this project's sensitive variables. The once-per-round CLI deploy
 therefore drops those lines from the pulled `.vercel/.env.production.local` (and `.env.local`) before `vercel build`:
-an unset variable means the served page resolves its Workers from `src/officialHost.ts` — the same behaviour a hosted
+an unset variable means the served page resolves its Workers from `src/deploymentPolicy.ts` — the same behaviour a hosted
 build with the real values would show for the official site. Secrets are never
 touched by this step; only redacted browser-visible `VITE_*` lines are removed.
 

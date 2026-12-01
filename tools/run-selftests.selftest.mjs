@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { SELFTEST_SUITES } from './selftest-suites.mjs';
 import { defaultTierFiles } from './selftest-tiers.mjs';
 import { SELFTEST_STARVED_EXIT } from './selftest-verdict.mjs';
-import { runSelftestFile, runSelftestSuite, selftestAdmissionSets, selftestMemoryGate, SELFTEST_DECLARED_INPUTS, selftestCpuLease, SELFTEST_EXCLUSIVE_CPU_FILES, SELFTEST_FIXTURE_KEYED_FILES, SELFTEST_GRAPH_GUARD, SELFTEST_OBSERVER, selftestChildEnv, selftestFailFast, selftestCommand, selftestPlan,
+import { runSelftestFile, runSelftestSuite, selftestAdmissionSets, selftestMemoryGate, SELFTEST_DECLARED_INPUTS, selftestCpuLease, SELFTEST_EXCLUSIVE_CPU_FILES, SELFTEST_FIXTURE_KEYED_FILES, SELFTEST_GRAPH_GUARD, SELFTEST_OBSERVER, SELFTEST_ROSTER_GUARD, selftestChildEnv, selftestFailFast, selftestCommand, selftestPlan,
   selftestCacheEnv, selftestRunDirectory, SELFTEST_LAST_FILES, SELFTEST_OWNED_LEASE_FILES, SELFTEST_FRESH_FILES } from './run-selftests.mjs';
 import { createSelftestCache } from './selftest-cache.mjs';
 import { installRefusal } from './changed-only/fingerprint.mjs';
@@ -499,11 +499,11 @@ assert.deepEqual(timings, [
 ], 'execution and FIFO time stay separate, and the files after a failure are still measured');
 
 for (const env of [{ NODE_DISABLE_COMPILE_CACHE: '1' }, { NODE_COMPILE_CACHE: '/explicit' }, { NODE_V8_COVERAGE: '/coverage' }]) {
-  assert.deepEqual(selftestChildEnv(env), { ...env, NODE_OPTIONS: `${SELFTEST_GRAPH_GUARD} ${SELFTEST_OBSERVER}` },
-    'respect caller opt-out, explicit cache and coverage (only the graph guard and the observer are added)');
+  assert.deepEqual(selftestChildEnv(env), { ...env, NODE_OPTIONS: `${SELFTEST_GRAPH_GUARD} ${SELFTEST_OBSERVER} ${SELFTEST_ROSTER_GUARD}` },
+    'respect caller opt-out, explicit cache and coverage (only the graph guard, the observer and the roster guard are added)');
 }
 const capped = { NODE_OPTIONS: '--max-old-space-size=4096' };
-assert.equal(selftestChildEnv(capped).NODE_OPTIONS, `--max-old-space-size=4096 ${SELFTEST_GRAPH_GUARD} ${SELFTEST_OBSERVER}`, 'the heap cap is kept');
+assert.equal(selftestChildEnv(capped).NODE_OPTIONS, `--max-old-space-size=4096 ${SELFTEST_GRAPH_GUARD} ${SELFTEST_OBSERVER} ${SELFTEST_ROSTER_GUARD}`, 'the heap cap is kept');
 assert.equal(selftestChildEnv(selftestChildEnv(capped)).NODE_OPTIONS, selftestChildEnv(capped).NODE_OPTIONS, 'the preloads are added once');
 assert.equal(capped.NODE_OPTIONS, '--max-old-space-size=4096', 'never mutate parent environment');
 assert.deepEqual(selftestCacheEnv(selftestChildEnv(capped)).NODE_OPTIONS, '--max-old-space-size=4096', 'neither preload keys a proof');

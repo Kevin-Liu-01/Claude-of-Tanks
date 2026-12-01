@@ -119,7 +119,7 @@ import {
 import { beginStaticDrawRangeFrame, endStaticDrawRangeFrame } from './staticDrawRange.ts';
 import type { GpuFrameTimer } from './gpuFrameTimer.ts';
 import { createNamedHolds, type NamedHold } from './namedHolds.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 /**
  * (2026-11-02 audit R3) who holds the adaptive governor off. The governor measures only while none does:
@@ -2840,7 +2840,7 @@ export function createPost(
   // graph; until it arrives, or without the timer extension, the policy decides on the frame cadence alone.
   let gpuFrameTimer: GpuFrameTimer | null = null;
   let gpuFrameTimerRequested = false;
-  // (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: a failure was the cadence rules alone for the session;
+  // (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: a failure was the cadence rules alone for the session;
   // now the next decision window that sees the frozen world asks again under the one policy (at once after one failure,
   // then past its backoff; the kept failure in between)
   const gpuFrameTimerLoad = createLazyChunk((): Promise<void> => import('./gpuFrameTimer.ts').then((module) => {

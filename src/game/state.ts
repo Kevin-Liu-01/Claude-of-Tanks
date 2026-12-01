@@ -30,7 +30,6 @@ import type {
 import { createRotaryShotThinning } from '../sim/fireCycleFloor.ts';
 import type {
   MovementArmorSpec,
-  MovementContactGeometry,
   MovementGunSpec,
   MovementHeightField,
   MovementInput,
@@ -68,10 +67,9 @@ import type { EventBus, RandomSource } from './stateCore.ts';
 import type { RosterEntity, RosterGameState } from './rosterState.ts';
 import type { FleetTankSpec } from '../vehicles/specContracts.ts';
 import { getSpec } from '../vehicles/specs.ts';
-import { validatedContactGeometry } from '../sim/trackContact.ts';
 import {
   createTankState, updateTank, fireRecoil, shotRecoilScale, computeDispersionRadM, SIM_DT,
-  applyShellKnock, shellKnockMps, IMPACT_SOURCE_CLIFF, IMPACT_SOURCE_COLLIDER, type RecoilLaunch,
+  applyShellKnock, shellKnockMps, IMPACT_SOURCE_CLIFF, IMPACT_SOURCE_COLLIDER, releaseMovementScratch, type RecoilLaunch,
 } from '../sim/movement.ts';
 import {
   exchangeRamMomentum, fallAttitudeFactor, normalizeRamContact, resetHullCrashMemory, resolveHullImpact,
@@ -90,13 +88,14 @@ import { tankPoseFromState, traceTank, type ArmorPlateIntersection } from '../si
 import {
   createCombatState, resolveShellHit, resolvePlateStrike, resolveHeBurst, tickFire, tickModuleRepairs,
   selectFirstAvailableShell, selectShell, startPostShotReload, tickReload, isHeClass,
-  selectedWeaponModuleState, mainWeaponModuleState,
+  selectedWeaponModuleState, gunDispersionScale,
 } from '../sim/damage.ts';
 import { magazineIndicator } from '../sim/magazineIndicator.ts';
 import * as detMath from '../sim/detMath.ts';
 import { applyBotInput } from '../sim/playerInputStage.ts';
 import { pushModeRoutes } from '../sim/modeRoutePush.ts';
 import { applyHullActions, tickHullConsumables } from '../sim/hullActions.ts';
+import { resetHullModeMoves } from '../sim/modeMoves.ts';
 import type { HullActionsHost } from '../sim/hullActions.ts';
 import { pushFromHulls } from '../sim/tankPairContact.ts';
 import { createBotController, createOpeningPlan, openingRoute } from './botConstruction.ts';
@@ -202,6 +201,7 @@ import {
   type BattleTeamNations,
   type RecordedRosterSeat,
 } from './rosterState.ts';
+import { turboNozzle } from '../sim/hullFlight.ts';
 export { createBus, createGameState, mulberry32 } from './stateCore.ts';
 export { soloRosterPlan } from './soloRosterPlan.ts';
 
@@ -243,14 +243,9 @@ interface SoloInput extends MovementInput {
   actionBits: number;
 }
 
-interface SoloVisualContactGeometry extends MovementContactGeometry {
-  bottomYM?: number | null;
-}
-
 interface SoloVisual {
   specId: string;
   root: THREE.Object3D;
-  contactGeom?: SoloVisualContactGeometry | null;
   setVisible(visible: boolean): void;
   syncFromState(state: TankState): void;
   resetDestroyed?(): void;
@@ -292,7 +287,7 @@ interface ReloadPresentationEvent {
 
 type SoloPooledEntity = Omit<RosterEntity,
   'spec' | 'team' | 'state' | 'combat' | 'specialAction' | 'input' | 'visual' |
-  'contactGeom' | 'aiCtl'> & {
+  'aiCtl'> & {
     spec: SoloSpec;
     team: TeamId;
     state: TankState | null;
@@ -300,7 +295,6 @@ type SoloPooledEntity = Omit<RosterEntity,
     specialAction: SpecialActionState | null;
     input: SoloInput;
     visual: SoloVisual | null;
-    contactGeom: MovementContactGeometry | null;
     aiCtl: SoloAiController | null;
     /** The consumable in each slot, kept across lives (game/soloConsumables.ts). */
     consumableItems?: ConsumableId[];
@@ -330,7 +324,6 @@ type SoloPooledEntity = Omit<RosterEntity,
     /** A bot's paint this battle (game/rosterState.ts soloBotCamo: the authority's roll on a random roster); null for the
      * player, who wears its saved selection. */
     camo?: BotCamo | null;
-    _glbContactStampedVisual?: SoloVisual | null;
     _openingRoute?: Waypoint[] | null;
     _lastImpactT?: number;
     /** Impact physics: closing speed already priced in the crash that is still resolving, and when it last grew. */
@@ -789,6 +782,31 @@ export function loadEquipment(specId: string): string[] | null {
   return arr.length ? arr : null;
 }
 
+/**
+ * (battle-retention-279) The per-battle caches keyed by the page's one game: every one is made here and resetBattleSession
+ * drops each one's entry for the game, so none keeps a battle's world or bus past the next battle's setup (the hull
+ * actions' host and Air Support's fire context kept the last battle's world: live 278, a released world alive at the
+ * Garage). battleCachesRelease.selftest fails on a game-keyed WeakMap or Map made anywhere else in src.
+ */
+const battleCaches: WeakMap<SoloGameState, unknown>[] = [];
+function battleCache<V>(): WeakMap<SoloGameState, V> {
+  const cache = new WeakMap<SoloGameState, V>();
+  battleCaches.push(cache);
+  return cache;
+}
+
+/**
+ * (roster-growth-279) Drop the game's entry in every per-battle cache. resetBattleSession calls it, and so does the
+ * Garage return (main.ts clearBattle): between them the hull actions' host kept the finished battle's world ({ref:
+ * {world}}) through the Garage after the desktop release dropped it (a heap snapshot's path, __DEBUG.game > a WeakMap
+ * entry keyed by the game).
+ */
+export function releaseBattleCaches(game: SoloGameState): void {
+  for (const cache of battleCaches) cache.delete(game);
+  // and the movement step's module-level references to the last hull's ground (sim/movement.ts)
+  releaseMovementScratch();
+}
+
 function resetBattleSession(game: SoloGameState, options: SetupBattleOptions): void {
   for (const shell of game.shells) {
     if (_shellPool.length < 64) _shellPool.push(shell);
@@ -804,7 +822,8 @@ function resetBattleSession(game: SoloGameState, options: SetupBattleOptions): v
   game._crushPress?.clear();
   game._ramPairT?.clear();
   game.auxiliarySmokeScreens = [];
-  auxiliaryContexts.delete(game);
+  // (battle-retention-279) every per-battle cache keyed by the game goes with the battle (battleCache above)
+  releaseBattleCaches(game);
   game.fireTickAcc = 0;
   // (268, item 7) one seed per battle, every stream of it reading it (rosterState soloMatchSeed: a random battle's the base
   // plus the battles before it, a staged roster's the fixed base); counted before this battle's ordinal
@@ -861,8 +880,6 @@ function releaseParkedTank(game: SoloGameState, entity: SoloPooledEntity): void 
   entity.team = 'enemy';
   entity.isPlayer = false;
   entity.rigidGear = false;
-  entity.contactGeom = null;
-  entity._glbContactStampedVisual = null;
   if (!entity.visual) return;
   entity.visual.resetDestroyed?.();
   entity.visual.setVisible(false);
@@ -997,6 +1014,7 @@ function initializeBattleEntity(
   entity._openingRoute = null;
   entity._lastImpactT = -1;
   resetHullCrashMemory(entity);
+  resetHullModeMoves(entity);
   entity.ai = null;
   entity._provingMark = null;
   entity._provingPatrol = null;
@@ -1211,7 +1229,6 @@ function warmStartBattleEntity(
   entity: SoloEntity,
   world: SoloWorld,
 ): void {
-  refreshContactGeometry(entity);
   for (let tick = 0; tick < 30; tick++) {
     updateTank(entity, world.heightField, SIM_DT);
   }
@@ -1593,9 +1610,13 @@ export function setupBattle(
       ent._destroyedAnnounced = false;
       // a fresh life: no crash of the last one carries into its first blow (sim/impact.ts, the authority's revive too)
       resetHullCrashMemory(ent);
+      // nor its fire's starter or its last attacker (death-flow-275 R7, R8: a revived hull forgets them; the authority too)
+      game._fireCredit?.clear(ent.id);
+      game._recentDamage?.clear(ent.id);
+      // Turbo and the air spin ready (life-reset-279; Kevin 2026-11-26: Turbo starts READY on revive), the authority's too
+      resetHullModeMoves(ent);
       ent.visual?.resetDestroyed?.();
       ent.visual?.setVisible(true);
-      refreshContactGeometry(ent);
       for (let tick = 0; !isGunship(ent) && tick < 30; tick++) {
         updateTank(ent, world.heightField, SIM_DT);
       }
@@ -1652,25 +1673,9 @@ export function drainOpeningRoutes(game: SoloGameState): number {
 // Fixed-step simulation
 // ---------------------------------------------------------------------------
 
-/**
- * Publish the authored visual's measured contact footprint once per visual.
- * All playable tanks use terrain-conforming first-party running gear.
- * @param {object} ent pool entity
- * @returns {void}
- */
-function refreshContactGeometry(entity: SoloEntity): void {
-  if (!entity.visual) return;
-  entity.rigidGear = false;
-  if (!entity.contactGeom && entity.visual.contactGeom) {
-    entity.contactGeom = validatedContactGeometry(
-      entity.visual.contactGeom,
-      entity.spec.dims,
-    );
-  }
-}
-
-// First-party builders publish their measured track contact geometry once; the simulation validates that receipt
-// against spec dimensions (sim/trackContact.ts, shared with the host since physics lane round 8) before using it.
+// The hulls' track contact is the spec's published receipt (sim/trackContact.ts, measured on the built model by the
+// combat anatomy generator), the footprint the movement solve reads on every driver; since 275 no hull stamps the drawn
+// model's, which reaches no driver (the replay re-simulation and the authority have no model).
 
 /**
  * Tank collision layer (gameplay_feel r6 — round critique MAJOR "invisible
@@ -2165,8 +2170,7 @@ function tryFire(
   if (!botShotClear(entity, entity.input.aimPoint, shellSpec, game.tanks)) return;
   const muzzleIndex = prepareMuzzleDirection(entity, shellSpec);
   if (muzzleIndex == null) return;
-  let dispersion = computeDispersionRadM(entity.spec, entity.state, 100) / 200;
-  if (mainWeaponModuleState(entity.combat) === 'yellow') dispersion *= 2;
+  const dispersion = computeDispersionRadM(entity.spec, entity.state, 100) / 200 * gunDispersionScale(entity.combat);
   applyDispersion(_dir, dispersion, game.combatRng);
   const firedSlot = entity.combat.shellSlot;
   if (!consumeAmmunition(entity.combat, firedSlot)) return;
@@ -2666,7 +2670,7 @@ function stepHullControls(game: SoloGameState, bus: EventBus, world: SoloWorld):
 }
 
 /** The solo battle's side of a hull's actions (sim/hullActions.ts), one per battle state: its bus, world and screens. */
-const soloActionHosts = new WeakMap<SoloGameState, { host: HullActionsHost<SoloEntity>; ref: { bus: EventBus; world: SoloWorld } }>();
+const soloActionHosts = battleCache<{ host: HullActionsHost<SoloEntity>; ref: { bus: EventBus; world: SoloWorld } }>();
 function soloActionsHost(game: SoloGameState, bus: EventBus, world: SoloWorld): HullActionsHost<SoloEntity> {
   let entry = soloActionHosts.get(game);
   if (!entry) {
@@ -2703,9 +2707,10 @@ function soloActionsHost(game: SoloGameState, bus: EventBus, world: SoloWorld): 
       moduleRepaired: (entity, module) => ref.bus.emit('module:state', { id: entity.id, module, state: 'ok', source: 'repair-kit' }),
       fireOut: (entity) => ref.bus.emit('tank:fire', { id: entity.id, burning: false }),
       engineStrained: (entity) => ref.bus.emit('module:state', { id: entity.id, module: 'engine', state: entity.combat.modules.engine?.state ?? 'yellow' }),
-      // a couch seat's Turbo and air spin (turbo-spin-275): its HUD and sound, as the player's press emits them
-      turboed: (entity) => ref.bus.emit('tank:turbo', { id: entity.id, readyS: entity.modeTurbo?.cooldownS ?? 0 }),
-      airSpun: (entity) => ref.bus.emit('tank:airSpin', { id: entity.id, axis: entity.state._airSpinAxis, readyS: entity.modeAirSpin?.cooldownS ?? 0 }),
+      // a couch seat's Turbo and boost (turbo-spin-275): its HUD and sound, as the player's press emits them; the nozzle a
+      // burn fires (thrust-boosts-279: Turbo's in flight the butt's), for a hull drawn without its live burn
+      turboed: (entity) => ref.bus.emit('tank:turbo', { id: entity.id, readyS: entity.modeTurbo?.cooldownS ?? 0, nozzle: turboNozzle(entity.state) }),
+      airSpun: (entity) => ref.bus.emit('tank:airSpin', { id: entity.id, nozzle: entity.state._boostNozzle, readyS: entity.modeAirSpin?.cooldownS ?? 0 }),
     };
     entry = { host, ref };
     soloActionHosts.set(game, entry);
@@ -2943,12 +2948,13 @@ function stepTankMovement(
     // keeps its momentum, its ballistic arc and its ground contact instead of freezing where it died
     if (entity.modeActive === false) continue;
     if (isGunship(entity)) continue;
-    refreshContactGeometry(entity);
     collider.setSelf(entity);
-    // round 30: a hull above a building's roof stands on it (structureSupport.ts); the belly line is the hull
-    // origin plus the contact geometry's belly offset
+    // round 30: a hull above a building's roof stands on it (structureSupport.ts); the belly line is the hull's root, as
+    // on the authority: the footprint's underside (hullSupportPose, from the spec's anatomy) is measured from it, as the
+    // obstacle solver's standing rule measures it (275: the solo step added the drawn model's lowest surface, judging a
+    // step 1.4-4.3 cm lower than its own obstacle solver did, so a step in that band was neither floor nor wall)
     support.beginHull(entity.state.pos.x, entity.state.pos.z,
-      entity.state.pos.y + (entity.contactGeom?.bottomYM ?? 0), hullSupportPose(entity.spec, entity.state, _supportPose));
+      entity.state.pos.y, hullSupportPose(entity.spec, entity.state, _supportPose));
     // Park the carrier only during ground integration; preserve held flight controls
     // for additional fixed steps when rendering slower than the simulation.
     const parking = entity.aerial?.kind === 'drone' && entity.aerial.active;
@@ -3176,7 +3182,7 @@ function stepReloadAndFire(
 }
 
 const auxiliaryRay = new THREE.Vector3();
-const auxiliaryContexts=new WeakMap<SoloGameState, Parameters<typeof stepRoofGun>[3]>();
+const auxiliaryContexts=battleCache<Parameters<typeof stepRoofGun>[3]>();
 function stepAuxiliarySystems(game: SoloGameState, world: SoloWorld, bus: EventBus): void {
   if (game.result) return;
   let context=auxiliaryContexts.get(game);
@@ -3475,7 +3481,7 @@ function createAerialCallbacks(game: SoloGameState): NonNullable<SoloGameState['
 /** The step's world and bus, refreshed on every call: a later battle on the same page game aims at its own ground and
  *  announces on its own bus (improve-271 plan 032; the first battle's closures kept its world and bus). */
 interface AirFireRef { world: SoloWorld; bus: EventBus }
-const _airFireContexts = new WeakMap<SoloGameState, { context: AirSupportFireContext<SoloEntity>; ref: AirFireRef }>();
+const _airFireContexts = battleCache<{ context: AirSupportFireContext<SoloEntity>; ref: AirFireRef }>();
 function airSupportFireContext(game: SoloGameState, bus: EventBus, world: SoloWorld): AirSupportFireContext<SoloEntity> {
   let entry = _airFireContexts.get(game);
   if (!entry) {

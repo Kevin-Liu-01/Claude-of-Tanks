@@ -1,7 +1,7 @@
 // earthLandEntryAsk.selftest.mjs — a battle entered on the Moon binds the Earth's land mask whatever backoff a Studio drag
 // raised (2026-11-02 audit R6, round 4 F2 review). Copyright © 2026 Kevin B. Liu.
 //
-// The Moon's land mask (earthLandAccess.ts, chunk earthLandMask.ts) is an app/lazyChunk.ts chunk (round 3 A4): a failure
+// The Moon's land mask (earthLandAccess.ts, chunk earthLandMask.ts) is an lazy/lazyChunk.ts chunk (round 3 A4): a failure
 // is asked again at once after one failure, then past a backoff that doubles to a minute, never offline. On the Moon the
 // Studio applies the sky once per sun-dial or slider move, and each apply asks the mask while it has not loaded
 // (sky.ts earthLandTexture), so a drag through an outage raises that backoff to the minute's cap. A Moon battle entered

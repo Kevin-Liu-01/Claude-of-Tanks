@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { FLEET_GROUP_BY_ID } from './fleetManifest.ts';
 import { INTERIOR_FILL_GROUP_LOADERS } from './interiorFillLoaders.generated.ts';
 import { interiorFillSurface, type InteriorFillSurface } from './interiorFillSurface.ts';
-import { createLazyChunk, type LazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk, type LazyChunk } from '../lazy/lazyChunk.ts';
 
 export interface InteriorFillRecord {
   /** Fine voxel size in metres (box indices are in these units). */
@@ -40,7 +40,7 @@ type InteriorFillBox = readonly [cx: number, cy: number, cz: number, sx: number,
 const registry = new Map<string, InteriorFillRecord>();
 // (2026-11-02 audit R6) each group's chunk is one lazyChunk: a failed load no longer stands for the session (it was
 // kept as the group's pending promise, so every tank of the group failed its ensureTankBuilder until a reload); the
-// next ask loads it again (app/lazyChunk.ts: at once, then past a backoff)
+// next ask loads it again (lazy/lazyChunk.ts: at once, then past a backoff)
 const groupLoads = new Map<string, LazyChunk<void>>();
 
 function registerInteriorFills(records: Readonly<Record<string, InteriorFillRecord>>): void {

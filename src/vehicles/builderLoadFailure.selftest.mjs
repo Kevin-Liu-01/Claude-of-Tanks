@@ -6,7 +6,7 @@
 // streamer), the turret ring kept `loading ??=` (no kill left a ring), and the riding-parts prebuild latched before its
 // import. isTankBuilderReady skipped the interior fills ensureTankBuilder awaits, so createTank could build a tank
 // without them, and a build passed the guard before its spec's combat anatomy was finalized. Each chunk is now one
-// app/lazyChunk.ts (a module failure is asked again by the next ask, at once after one failure, then past a backoff
+// lazy/lazyChunk.ts (a module failure is asked again by the next ask, at once after one failure, then past a backoff
 // capped at a minute, with no budget that leaves a group unbuildable),
 // the predicate is exactly what the ensure awaits, and a build finalizes first.
 //

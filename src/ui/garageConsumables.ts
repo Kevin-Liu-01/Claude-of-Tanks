@@ -9,7 +9,7 @@
 // (game/consumableLoadout.ts `cot.cons.<specId>`) and announced (CONSUMABLE_LOADOUT_EVENT) so the settings rows and the
 // battle tray name the same items. The battle reads the same save at spawn.
 
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { createPicker, type PickerItem, type PickerText } from './components/picker.ts';
 import { closeSurface, openSurface, type TransientSurface } from './components/surfaceStack.ts';
 import { consumableIconSVG } from './equipIcons.ts';
@@ -94,7 +94,7 @@ const escapeAttr = (value: string): string => value.replace(/&/g, '&amp;').repla
 // which tanks carry smoke dischargers is the auxiliary inventory's, a large generated table the Garage's boot never
 // carries: the picker loads it on first open, and the smoke gate holds from then on (the battle always reads it)
 let smokeOf: ((id: string) => boolean) | null = null;
-// (round 2 U35) the table is one lazy chunk under the app's policy (app/lazyChunk.ts). Its memo was cleared on a failure
+// (round 2 U35) the table is one lazy chunk under the app's policy (lazy/lazyChunk.ts). Its memo was cleared on a failure
 // and asked again at once by the next caller, and the band's warm asks on every pointer crossing into it, so a table
 // that failed to arrive (a removed deployment's 404, a browser that fails a re-ask at once) was asked again on every
 // hover. Now: at once after one failure, then past the backoff (2, 4 ... s), never offline; a removed chunk is terminal

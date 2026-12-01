@@ -19,13 +19,14 @@
 import { DurableObject } from 'cloudflare:workers';
 import { createHash } from 'node:crypto';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
+import { isUsableSeatSecret } from '../../../server/match/seatClaims.ts';
 import { createRelayIssuer, pickRelayEnv } from '../../../server/relayCredentials.ts';
 import type { RelayIssuer } from '../../../server/relayCredentials.ts';
 import { RoomActor } from '../../../src/mp/room/roomActor.ts';
 import type { RoomActorState, RoomSocketRecord } from '../../../src/mp/room/roomActor.ts';
 import { ROOM_KEEPALIVE_REQUEST, ROOM_KEEPALIVE_RESPONSE, parseRoomRoute } from '../../../src/mp/room/protocol.ts';
 import type { RoomEnvelope } from '../../../src/mp/room/protocol.ts';
-import { createMatchHost } from './matchHost.ts';
+import { createP2pMatchHost } from '../../../src/mp/room/p2pMatchHost.ts';
 import { endEvent, mayDeallocate } from './eventEnd.ts';
 import { MAX_PENDING_SOCKETS, MAX_SOCKETS, allowedOrigin, frameText, isWebSocketUpgrade, json } from './util.ts';
 
@@ -43,10 +44,6 @@ function isAttachment(value: unknown): value is SocketAttachment {
     Number.isFinite(record.rateStart) && Number.isSafeInteger(record.rateCount);
 }
 
-/** The rooms Worker's root seat secret must exist and be at least as long as the Node room services require. */
-function seatSecretUsable(secret: unknown): boolean {
-  return typeof secret === 'string' && secret.length >= 16;
-}
 
 export class Room extends DurableObject<Env> {
   #actor: RoomActor | null = null;
@@ -114,7 +111,8 @@ export class Room extends DurableObject<Env> {
       sha256Hex: (text) => createHash('sha256').update(text).digest('hex'),
       seatSecret: this.env.MATCH_SEAT_SECRET,
       signSeatToken,
-      matchHost: createMatchHost(),
+      // where a room's match runs: in the host commander's browser (docs/MULTIPLAYER-V2.md §13); the Worker carries no game traffic
+      matchHost: createP2pMatchHost(),
       send: (socketId, message) => this.#send(socketId, message),
       closeSocket: (socketId, reason) => this.#close(socketId, reason),
       schedule: (atMs) => { this.#alarmWanted = atMs; },
@@ -222,7 +220,7 @@ export class Room extends DurableObject<Env> {
     if (!isWebSocketUpgrade(request)) return json({ error: 'websocket_required' }, 426);
     // fail closed (security audit 2026-10-22): every match's host secret is sha256(MATCH_SEAT_SECRET:matchId), so an
     // absent or short root would let any seat derive it from its own match_start; the Node room services refuse the same
-    if (!seatSecretUsable(this.env.MATCH_SEAT_SECRET)) {
+    if (!isUsableSeatSecret(this.env.MATCH_SEAT_SECRET)) {
       console.error('room refused: MATCH_SEAT_SECRET is unset or shorter than 16 characters (wrangler secret put MATCH_SEAT_SECRET)');
       return json({ error: 'room_unconfigured' }, 503);
     }

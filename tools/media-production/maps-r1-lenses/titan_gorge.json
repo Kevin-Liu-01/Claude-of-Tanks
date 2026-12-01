@@ -1,0 +1,73 @@
+{
+  "map": "titan_gorge",
+  "hour": "day",
+  "seed": 5000,
+  "camera": {
+    "pos": [
+      -0.0025,
+      14.5897,
+      259.9942
+    ],
+    "lookAt": [
+      0.234,
+      45.1318,
+      -879.1216
+    ],
+    "fov": 45.9996,
+    "rollDeg": 0.0068
+  },
+  "groundY": 0.5903,
+  "loop": {
+    "direction": -1,
+    "offsetDeg": 0,
+    "camera": {
+      "pos": [
+        -36.1816,
+        17.5013,
+        257.4613
+      ],
+      "lookAt": [
+        0.0489,
+        21.5403,
+        0.0359
+      ],
+      "fov": 46.0016,
+      "rollDeg": 0.0019
+    },
+    "groundY": 3.4537,
+    "measured": {
+      "swingDeg": -16.001,
+      "push": 0.05,
+      "heightChange_m": -5.052,
+      "axisGap_m": 0.008,
+      "rule": {
+        "swingDeg": -16,
+        "push": 0.05,
+        "heightChange_m": 0
+      }
+    }
+  },
+  "provenance": {
+    "method": "fitted to the 251 card still (2026-10-26) on the 280 world, map-landmarks-280, 2026-11-30",
+    "card": {
+      "points": 2166,
+      "rms1920": 0.8977489108103115,
+      "p90": 1.2838089146557565,
+      "edgesWithin3px": 0.9536251252923488,
+      "fov": 45.9996,
+      "pass": true
+    },
+    "loop0": {
+      "sameAsCard": null,
+      "points": 1092,
+      "rms1920": 1.161718104406135,
+      "rms": null,
+      "fov": 46.0016
+    },
+    "bars": {
+      "registered": "PASS",
+      "geometry": "PASS (re-registered 2026-11-30, cause: the world changed)"
+    },
+    "newLens": false
+  }
+}

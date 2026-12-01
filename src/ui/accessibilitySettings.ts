@@ -13,7 +13,7 @@
  */
 import { readAccessibilityRoot } from './accessibilityPreferences.ts';
 import { checkCustomTeamColours, type CustomTeamCheck } from './colorVision.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 export const ACCESSIBILITY_KEY = 'cot.accessibility.v1';
 /** Dispatched on window (detail: the applied preferences) whenever they change. */
@@ -149,7 +149,7 @@ export function applyAccessibility(prefs: AccessibilityPreferences, root: Root |
   if (prefs.motion !== 'system' || motionTouched) {
     motionTouched = true;
     // (a chunk the network dropped keeps the motion rules the page has; the next change of the setting asks again, under
-    // the one lazy-chunk policy, app/lazyChunk.ts: 2026-11-02 audit R6)
+    // the one lazy-chunk policy, lazy/lazyChunk.ts: 2026-11-02 audit R6)
     void motionRules.load().then((m) => m.syncMotionRules(globalThis.document)).catch(() => { motionTouched = false; });
   }
 }

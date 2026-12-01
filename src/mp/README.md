@@ -16,7 +16,7 @@ battle, which steps the shared core on the page.
 | `wire/` (server lane) | The binary schema and codecs both sides share. Import it; never edit it from the client lane. | yes |
 | `transport/` | `Transport` contract (`open/send/reconnect/close`, `onFrame/onState`, `bufferedBytes`, typed close reasons), `WebSocketTransport`, `LoopbackTransport` pair, `WebRtcTransport` (one reliable ordered data channel to the hosting browser through the room's signaling relay; ICE from `src/mp/transport/iceConfig.ts` over the room's relay credentials, `room_relay` — docs/MULTIPLAYER-V2.md §13.14), `MigratingTransport` (swaps a running client's link across a host migration); `rtcDouble.test-support.ts` is the scripted WebRTC world the receipts run on. | yes |
 | `match/` | `MatchClient` and its parts: `clock.ts`, `inputStream.ts`, `snapshotStream.ts`, `interpolation.ts`, `prediction.ts` (+ `movementCheckpoint.ts`; `authorityRow.ts`, a row onto a hull, which a migrated host's restore shares), `events.ts`, `recovery.ts`, `headlessDriver.ts`, `migrationStore.ts` (the sealed keyframes a client keeps for a host migration), `rtcClientLink.ts` (the actor's link over a data channel and the host acceptor); `scriptedServer.test-support.ts` is the fixture server the receipts use. | yes |
-| `host/` | The browser host (docs/MULTIPLAYER-V2.md §13.6): `matchHost` (main thread: the Worker port, the WebRTC acceptor, the loopback seat, the room reports), `matchHostCore` (in the Worker: the unchanged `server/match` actor, the Web Crypto HELLO gate, sealed migration keyframes), `migrationState`, `hostPlan`, `seatTokenWeb`, `worldCollision` (the map's collision manifest, fetched and verified), `browserHostPort` (the Worker chunk) / `inProcessHost` (Node). | yes (the Worker chunk is browser-only) |
+| `host/` | The browser host (docs/MULTIPLAYER-V2.md §13.6): `matchHost` (main thread: the Worker port, the WebRTC acceptor, the loopback seat, the room reports), `matchHostCore` (in the Worker: the unchanged `server/match` actor, the Web Crypto HELLO gate, sealed migration keyframes), `migrationState`, `hostPlan`, `seatTokenWeb`, `worldCollision` (the map's collision manifest, fetched and verified), `browserHostPort` (the Worker chunk) / `inProcessHost.test-support` (the receipts' in-process core). | yes (the Worker chunk is browser-only) |
 | `presentation/` | `PresentationAdapter` + `bindMatchPresentation`, `RecordingPresentation` (headless), `createBattlePresentation` (the renderer/HUD/FX/audio bridge), `createPredictionWorld` (the collision the prediction integrates against). | adapter + recorder yes; the battle presentation needs the fleet and `three` |
 | `room/` | The room protocol and policy both sides share, `RoomActor` (the room state machine the LAN helper and the Worker run), `RoomClient` (create/join/resume, commands, chat, `match_start`). | yes |
 | `session/` | `MatchSession` (one room's session owner: a `MatchClient` and a presentation per round), `createHeadlessSession` (receipts, `tools/mp-rooms-e2e.mjs`, `tools/mp-exit-e2e.mjs`), `createRoomConnectionAdapter` (the Play menu's v2 room connection), `resolveRoomsUrl` (the rooms endpoint policy), `NetworkStatusModel` (`networkStatus.ts`: the link's status snapshot, threshold table, banner facts and telemetry summary — below), `createBrowserComposition` (the browser launch, below). | yes; the browser composition's default presentation factory needs the fleet and `three` |
@@ -208,10 +208,11 @@ under `src/mp` is on the solo boot path) imports its room connection directly:
   `onHostStart` for every seat. An unreachable room host is a
   `RoomConnectError` (`room_unreachable`), a deployment without one
   `room_unconfigured`: both present as "Room service unavailable" with a retry.
-- `session/endpoint.ts` — `resolveRoomsUrl` names the room host the menu
-  connects to: `VITE_ROOMS_URL` (a `wss://` origin), the official site's Worker
-  (`src/officialHost.ts`), or the LAN helper (`npm run server:mp`, port 8792)
-  on local and RFC1918 hosts. There is no connection-settings field.
+- `src/roomsAddress.ts` (outside `src/mp`, shared with the phone controller) —
+  `resolveRoomsUrl` names the room host the menu connects to: `VITE_ROOMS_URL`
+  (a `wss://` origin), the official site's Worker (`src/deploymentPolicy.ts`), or
+  the LAN helper (`npm run server:mp`, port 8792) on local and RFC1918 hosts.
+  There is no connection-settings field.
 - `session/lobbyIntent.ts` — loaded with the menu by `src/main.ts`: the
   pending lobby (the menu's seat while the player browses the Garage) and the
   composition's owned room (its `network:roomState` event) paint the Garage's

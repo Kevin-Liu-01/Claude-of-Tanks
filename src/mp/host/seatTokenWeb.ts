@@ -5,7 +5,7 @@
  */
 import { judgeSeatClaims, splitSeatToken } from '../../../server/match/seatClaims.ts';
 import type { SeatTokenResult } from '../../../server/match/seatClaims.ts';
-import { base64UrlToBytes, bytesToBase64Url } from '../match/base64url.ts';
+import { base64UrlToBytes } from '../match/base64url.ts';
 
 export { base64UrlToBytes, bytesToBase64Url } from '../match/base64url.ts';
 
@@ -37,14 +37,6 @@ async function hmacSha256(secret: string, payload: string, subtle?: SubtleLike):
   const api = subtleOf(subtle);
   const key = await api.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return new Uint8Array(await api.sign('HMAC', key, encoder.encode(payload)));
-}
-
-/** Sign claims the way the room does (the receipts and the signaling double; production tokens come from the room). */
-export async function signSeatTokenWeb(secret: string, claims: unknown, subtle?: SubtleLike): Promise<string> {
-  if (typeof secret !== 'string' || secret.length < 16) throw new TypeError('seat secret must be at least 16 characters');
-  const payload = bytesToBase64Url(encoder.encode(JSON.stringify(claims)));
-  const signature = bytesToBase64Url(await hmacSha256(secret, payload, subtle));
-  return `${payload}.${signature}`;
 }
 
 export async function verifySeatTokenWeb(secret: string, token: unknown, nowMs: number, subtle?: SubtleLike): Promise<SeatTokenResult> {

@@ -133,6 +133,12 @@ function trackContactReceipt(contact, id) {
     endRise: contact.endRise
       ? { dzM: r(contact.endRise.dzM), frontM: r(contact.endRise.frontM), rearM: r(contact.endRise.rearM) }
       : null,
+    // (279) only where a raised outer road wheel carries the hull past the ground contact (sim/trackContact.ts)
+    ...(contact.support ? { support: {
+      halfLenM: r(contact.support.halfLenM),
+      zCenterM: r(contact.support.zCenterM),
+      endRise: { dzM: r(contact.support.endRise.dzM), frontM: r(contact.support.endRise.frontM), rearM: r(contact.support.endRise.rearM) },
+    } } : {}),
   };
 }
 
@@ -715,13 +721,11 @@ function moduleShapeReceipts(root, hullRig, turretRig, armorModules) {
 // so each point takes its owner rig's scale (hull rigs sit at the root's origin and turret rigs on their turret pivots,
 // so the scale is about the frame's origin). Unscaled, the Challenger 2E's skirt ERA stood 19 cm inside the cassettes it
 // draws and the Sheridan's 10 cm outside them.
-function eraPlateReceipts(root, rigScales = {}) {
+// 279 (era-seat): the binding's faces are in metres already (tankFactoryCore fittedEraSurfaces applies the owner rig's
+// scale at fit time), so they hold whether or not a later pass bakes the rig's scale onto its children
+function eraPlateReceipts(root) {
   const receipt = root.userData.eraVisualBindingReceipt;
   if (!receipt || !Array.isArray(receipt.plates)) return [];
-  const scaled = (owner, point) => {
-    const s = rigScales[owner];
-    return s ? [point[0] * s.x, point[1] * s.y, point[2] * s.z] : point;
-  };
   return receipt.plates
     .filter((plate) => plate.registered && plate.ownerMatches
       && plate.partCount > 0 && Array.isArray(plate.fittedSurfaces)
@@ -730,7 +734,7 @@ function eraPlateReceipts(root, rigScales = {}) {
       name: plate.name,
       owner: plate.owner,
       surfaces: plate.fittedSurfaces.map(
-        (surface) => surface.map((point) => scaled(plate.owner, point).map(round)),
+        (surface) => surface.map((point) => point.map(round)),
       ),
       visualSectors: [...(plate.visualSectors || [])],
     }));
@@ -790,8 +794,6 @@ function receiptFor(id) {
     const seatReceipt = combatAnatomyCalibration(id)?.turretRing;
     const seatedTurret = !!seatReceipt && seatReceipt.rimR > 0.3 && Number.isFinite(seatReceipt.deckY);
     // The Improved's narrowing lives on the hull rig's scale; combat coordinates have none (tools/rigid-hull-frame.mjs).
-    // (the rigs' scales, before the frames below take them, for the ERA receipts the build fitted in the rigs' frames)
-    const rigScales = { hull: hullRig.scale.clone(), turret: turretRig.scale.clone() };
     rigidHullFrame(tank, id);
     rigidTurretFrame(tank);
     // Only the explicitly structural armor buckets calibrate shell collision.
@@ -840,7 +842,7 @@ function receiptFor(id) {
       moduleShapes: moduleShapeReceipts(
         tank.root, hullRig, turretRig, TANK_SPECS[id]?.armor?.modules,
       ),
-      eraPlates: eraPlateReceipts(tank.root, rigScales),
+      eraPlates: eraPlateReceipts(tank.root),
       ...(tank.root.userData.weaponGeometryParts?.length
         ? { externalWeapons: weaponCollisionReceipts(tank.root, hullRig, turretRig) } : {}),
       tracks: { left: trackL, right: trackR },

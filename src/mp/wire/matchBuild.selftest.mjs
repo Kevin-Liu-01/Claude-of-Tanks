@@ -25,7 +25,7 @@ import { MatchClient } from '../match/index.ts';
 import { WebSocket } from 'ws';
 import { createP2pRoomDouble } from '../../../tools/mp-p2p-room-double.ts';
 import { createHeadlessSession, memoryStorage, scriptedControls } from '../session/headlessSession.ts';
-import { createInProcessHostPort } from '../host/inProcessHost.ts';
+import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -79,7 +79,9 @@ const P1 = 'aaaaaaaaaaaa', P2 = 'bbbbbbbbbbbb', A1 = 'cccccccccccc', A2 = 'ddddd
   }
   assert.match(matchRefusalMessage('build_host_older'), /older version.*refresh too/);
   assert.match(matchRefusalMessage('build_host_newer'), /newer version/);
-  for (const other of ['bad token', 'server 6', '', null, 'build_other']) assert.equal(matchRefusalCodeOf(other), null);
+  for (const other of ['bad token', 'server', '', null, 'build_other']) assert.equal(matchRefusalCodeOf(other), null);
+  // (279) a host before 279 worded a protocol refusal `server <its PROTOCOL_VERSION>`: an older host's (protocolRefusal.selftest)
+  assert.equal(matchRefusalCodeOf('server 6'), 'build_host_older');
   // the other-wire gate speaks the same vocabulary, so the lobby localizes it the same way
   assert.equal(matchRefusalCodeOf(matchBuildMismatchMessage(WIRE_VERSION - 1)), 'build_host_older');
   assert.equal(matchRefusalCodeOf(matchBuildMismatchMessage(WIRE_VERSION + 1)), 'build_host_newer');

@@ -67,11 +67,10 @@ export const SELFTEST_SCANS = Object.freeze({
   'server/collisionManifestRoutes.selftest.mjs': lists('src/**/*.{ts,mjs,js}', 'server/**/*.{ts,mjs,js}'),
   'server/dedicatedWorldCollision.selftest.mjs': lists('server/world-collision-manifests/*.json'),
   // 2026-11-02 audit R6 (loaders-workers): the lazy-chunk ratchet walks every source module and every site page
-  'src/app/lazyChunkSites.selftest.mjs': lists('src/**/*.ts', 'site/*.html'),
+  'src/lazy/lazyChunkSites.selftest.mjs': lists('src/**/*.ts', 'site/*.html'),
   'src/audio/audioEngine.selftest.mjs': lists('src/mp/**/*.{ts,mjs}', 'src/sim/**/*.{ts,mjs}', 'server/**/*.{ts,mjs}'),
   'src/audio/soundAssets.selftest.mjs': lists('src/audio/*.ts'),
   'src/audio/voiceTriggers.selftest.mjs': lists('src/audio/*.ts'),
-  'src/docs/filming.selftest.mjs': lists('public/media/filming-r1/*'),
   'src/engine/shadowCascadeFade.selftest.mjs': lists('src/**/*.ts'),
   // (round 4 F7) the fx-clock census: every src/fx module with a clock read must be one its scenario loads (round 5 U12:
   // its harness lists, for the default receipt and the manual fx suite's whole one)
@@ -79,6 +78,10 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/fx/hullThrusterPlumesLazy.selftest.mjs': tracked('src/**/*.ts'),
   'src/fx/retiredTracers.selftest.mjs': lists('src/**/*.{ts,mjs,js,md,json,html,css}', 'tools/**/*.{ts,mjs,js,md,json,html,css}',
     'docs/**/*.{ts,mjs,js,md,json,html,css}'),
+  // (battle-retention-279) every source module, for a game-keyed cache made outside state.ts battleCache
+  'src/game/battleCachesRelease.selftest.mjs': lists('src/**/*.ts'),
+  // (roster-growth-279) every source module, for a deferOncePerBattle slot not in the scope-owned list
+  'src/game/battleScopedSlots.selftest.mjs': lists('src/**/*.ts'),
   // (264, premiere-battle) every source module, for a function key acted on with no row or a synthetic KeyboardEvent
   'src/game/keybindingCensus.selftest.mjs': lists('src/**/*.{ts,mjs,js}'),
   // (improve-271 plan 035) every source module, for a browser store keyed by a tank id the rename migration misses
@@ -112,7 +115,6 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/ui/droneReturningCascade.selftest.mjs': lists('src/ui/*.css'),
   'src/ui/garageDisplayAtlas.selftest.mjs': lists('src/ui/garage*.ts', 'src/game/garage*.ts'),
   'src/ui/i18n.selftest.mjs': lists('*.html'),
-  'src/ui/loadingScreens.selftest.mjs': lists('public/media/gallery-r*/*', 'public/media/loading-r*/*'),
   'src/ui/galleryShots.selftest.mjs': lists('public/media/gallery-r*/*'),
   'src/ui/loadingSurfaceRegistry.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts'),
   'src/ui/components/loadFailure.selftest.mjs': lists('src/**/*.ts'),
@@ -146,12 +148,15 @@ export const SELFTEST_SCANS = Object.freeze({
   // 274.0: the plate-fit receipt reads every anatomy group's fitted pieces
   'src/vehicles/plateFitPolygons.selftest.mjs': lists('src/vehicles/combatAnatomyGroups/*.generated.ts'),
   'src/vehicles/trackPatterns.selftest.mjs': lists('src/vehicles/**/*.js'),
+  // (battle-retention-279) every vehicle module, for a direct setupShadowMaterial call outside vehicleMaterialSetup
+  'src/vehicles/vehicleMaterialRegistrationPath.selftest.mjs': lists('src/vehicles/**/*.ts'),
   'src/vehicles/vehicleMaterialRawClone.selftest.mjs': lists('src/{app,engine,fx,game,mp,ui,vehicles,world}/**/*.ts'),
   'src/vehicles/weaponFinish.selftest.mjs': lists('src/vehicles/profiles/*.ts'),
   'src/world/civic/civicPlans.selftest.mjs': lists('src/world/civic/*.ts'),
   // webcontent-diet-278: the accessor-closure census reads every page source
   'tools/accessor-closures.selftest.mjs': lists('src/**/*.ts'),
-  'tools/deployment-policy.selftest.mjs': lists('api/*.ts'),
+  // arch-13: the API files (readdir, all tracked) and the official-host census over every runtime module (git ls-files)
+  'tools/deployment-policy.selftest.mjs': tracked('{api,cloudflare,server,src}/**', 'middleware.ts'),
   'tools/gate.mjs': lists('cloudflare/*/package.json'),
   // 276 (sim-det-trig-c): the merge drops a group file no row names any more (combat-rig-bootstrap runs it as a child)
   'tools/gen-combat-anatomy.mjs': lists('src/vehicles/combatAnatomyGroups/*.generated.ts'),
@@ -173,10 +178,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/map-probe-runtime.selftest.mjs': lists('src/**/*'),
   'tools/marketing-shots/battle-campaign.selftest.mjs': lists('tools/marketing-shots/scenes-action-r3/*.json',
     'tools/marketing-shots/scenes-foreground-r3/*.json'),
-  'tools/marketing-shots/versus-media.selftest.mjs': lists('public/media/versus-r*/*'),
   'tools/media-r5/films/restore.mjs': lists('tools/media-r5/films/**'),
   'tools/media-r5/films/restore.selftest.mjs': lists('tools/media-r5/films/**'),
-  'tools/media-r5/fleet-media.selftest.mjs': lists('public/media/site50-r14/fleet/*'),
   'tools/media-r5/motion-type.selftest.mjs': lists('tools/media-r5/**/*.{mjs,json,md}'),
   // round 8 Y9 s6-08: every card on disk has its provenance record (and a fixture card folder under tmpdir)
   'tools/media-r5/tank-share.selftest.mjs': lists('public/brand/og-r2/tanks/*'),
@@ -211,6 +214,9 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/media-freshness.selftest.mjs': lists('src/**', 'site/*.html', 'public/media/*'),
   // the media library's census: every picture under public/media against the library and the folders' rules
   'tools/media-library/library.mjs': lists('public/media/**'),
+  // media-blob-279: public/media and the Blob manifest together (the staging folder and a build's dist are outside the tree)
+  'tools/media-files.mjs': lists('public/media/**'),
+  'tools/blob-media.mjs': lists('public/media/**', 'src/presentation/blobMediaFamilies/*.json'),
   // publicPages: the game, the 404 and every page under site/
   'tools/media-page-scan.mjs': lists('site/*.html'),
   // lintFiles: the sources, the public sheets and the site documents
@@ -246,14 +252,36 @@ export const SELFTEST_SCANS = Object.freeze({
   // the scene-link codec round-trips every tracked take; its sink audit reads the Studio's own sources
   'src/game/studioSceneShare.selftest.mjs': tracked('**/*.scene.json', 'src/game/studio*.ts', 'src/ui/studio*.ts'),
   'src/presentation/analytics.selftest.mjs': tracked('src/**', '**/*.html'),
+  'tools/blob-media.selftest.mjs': tracked('public/**'),
+  'tools/blob-media-cutover.selftest.mjs': tracked('public/media/**', 'site/**', 'src/**', 'index.html', '404.html', 'public/*.css'),
   'src/ui/garageFleetTake.selftest.mjs': tracked('src/**/*.ts'),
   'src/ui/i18nChunkImport.selftest.mjs': tracked('**/*.{ts,mts,mjs,js,cjs,html}'),
   'src/ui/i18nLazyCatalog.selftest.mjs': tracked('src/**/*.ts'),
   'src/vehicles/vehicleNightLighting.selftest.mjs': tracked('src/vehicles/**'),
   'tools/attribution-audit.mjs': tracked('**'),
+  // arch-20: the new URL(…, import.meta.url) census reads every tracked code file and judges targets against the index
+  'tools/url-targets.mjs': tracked('**'),
+  // arch-24: no census keeps its own copy of the ledger formatter (git grep over tools)
+  'tools/census-ledger.selftest.mjs': tracked('tools/**'),
   'tools/gallery-link-stamps.selftest.mjs': tracked('**'),
+  // typecheck-coverage-279: every tracked script file, each owned by tsc, oxlint or the exclusion list (git ls-files)
+  'tools/typecheck-coverage.mjs': tracked('**/*.{ts,tsx,mts,cts,js,mjs,cjs}'),
+  // the same census, and a mirror of every tracked top-level entry (cp of the git ls-files roots) it plants names in
+  'tools/typecheck-coverage.selftest.mjs': tracked('**'),
   // 265: the core's roots are every module under src/sim (git ls-files)
   'tools/driver-boundaries.mjs': tracked('src/sim/**'),
+  // arch-1: the layer and cycle rules read every runtime module (git ls-files); the receipt also reads every tool and
+  // receipt for a second specifier resolver
+  'tools/module-boundaries.mjs': tracked('{src,server,api,cloudflare}/**', 'middleware.ts'),
+  'tools/module-boundaries.selftest.mjs': tracked('{api,cloudflare,scripts,server,src,tools}/**'),
+  // arch-3: the PRNG census runs every mulberry32 copy and reads the simulation, effects, world and vehicles (git ls-files)
+  'tools/prng-census.mjs': tracked('{api,cloudflare,server,src,tools}/**'),
+  // arch-4: the seat-secret census reads every service, Worker and page module (git ls-files)
+  'server/match/seatSecretRule.selftest.mjs': tracked('{api,cloudflare,server,src}/**'),
+  // arch-5: the backoff census reads every pad and multiplayer module (git ls-files)
+  'src/reconnectBackoff.selftest.mjs': tracked('src/pad/**', 'src/mp/**'),
+  // arch-13: the LAN port and local-host census reads every runtime module (git ls-files)
+  'src/roomsAddress.selftest.mjs': tracked('{api,cloudflare,server,src}/**'),
   'tools/browser-launch-census.selftest.mjs': tracked('{api,scripts,server,src,tools}/**'),
   'tools/browser-tree-cap.selftest.mjs': tracked('{api,scripts,server,src,tools}/**'),
   'tools/typing-keys-census.selftest.mjs': tracked('src/**'),
@@ -265,6 +293,10 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/media-production/lease-exit.selftest.mjs': tracked('{api,scripts,server,src,tools}/**', '**/*.md'),
   'tools/local-import-integrity.selftest.mjs': tracked('{api,server,src,tools}/**'),
   'tools/object3d-assert-lint.mjs': tracked('**/*.selftest.mjs', '**/*.test-support.mjs'),
+  // practice audit 2026-11-26: the /tmp-literal scan reads the tools (its --lanes report lists ~/cot-lanes, outside the
+  // checkout, from the CLI only); the size ratchet measures every tracked source
+  'tools/no-tmp-state.mjs': tracked('tools/**'),
+  'tools/size-ratchet.mjs': tracked('**/*.{ts,tsx,mts,mjs,js,cjs,rs,css,html}'),
   'tools/public-repo-hygiene.selftest.mjs': tracked('**'),
   'tools/selftest-suites.selftest.mjs': tracked('**/*.selftest.mjs'),
   'tools/tool-only-public-files.selftest.mjs': tracked('src/**', 'site/**', 'api/**', 'cloudflare/rooms/src/**',
@@ -285,6 +317,14 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/changed-only/fleet-partition.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
   // 274: computeState of this checkout with replayed edits overlaid (graph.mjs overlay; it writes nothing)
   'tools/changed-only/regen-keys.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
+  'tools/changed-only/roof-pockets-step.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
+  'tools/changed-only/deploy-objectives-step.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
+  // arch-18: computeState of this checkout (every key's members, the pages' inline scripts among them) with moves overlaid
+  'tools/changed-only/path-blind-keys.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json,html}'),
+  // 279: the same, with shader-region edits overlaid
+  'tools/changed-only/shader-text.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
+  // 279: the same, with string-catalog edits overlaid; it lists src/ui for the catalogs by name
+  'tools/changed-only/catalog-keys.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
   // computeState of this checkout against release/fingerprints.tsv (live: it reads the manifest no closure holds)
   'tools/changed-only/fresh.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
   // 266: a copy of this checkout's src and tools (git ls-files) where a one-id balance lever is resolved by computeState
@@ -331,14 +371,18 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/frontend-budget.selftest.mjs': outside('its fixture runs under tmpdir'),
   'tools/strip-nc-assets.mjs': outside('the build output it strips (dist/: every 3D model file left there, owner 2026-11-12)'),
   'tools/run-selftests.selftest.mjs': outside('the fixture repositories its caches and runner children work in, under tmpdir'),
+  // arch-25: it imports the runner for its preload flag, and runs its planted files from a tmpdir
+  'tools/roster-read-guard.selftest.mjs': outside('its planted files under tmpdir'),
   'tools/changed-only/resolver.selftest.mjs': outside('its declared fixture repository (SELFTEST_DECLARED_INPUTS)'),
   'tools/changed-only/world.selftest.mjs': outside('its declared fixture repository (SELFTEST_DECLARED_INPUTS)'),
   'tools/selftest-cache-dir.selftest.mjs': outside('the fixture repositories it creates under tmpdir'),
   'tools/shared-main-preflight.selftest.mjs': outside('the fixture repositories it creates under tmpdir'),
+  'tools/capture-backfill.selftest.mjs': outside('its private lock directories under tmpdir (a holder\'s render slot file)'),
   'tools/changed-only/chain.selftest.mjs': outside("the fixture repository's .qa-dev/changed-only summaries under tmpdir"),
   'tools/frame-budget-probe.mjs': outside('the capture queue and the slot-record directories its CLI writes under .qa-dev'),
   'tools/mp-p2p-peer.selftest.mjs': outside('dist/, a finished build, when this checkout has one'),
   'tools/release.selftest.mjs': outside('the asset directories of the release fixtures it writes under tmpdir'),
+  'tools/release-version.selftest.mjs': outside('the fixture repository its release dry runs read under tmpdir'),
   'tools/selftest-schedule.mjs': outside("the proof store's run-time records (the cache directory outside the checkout)"),
   'tools/tool-only-public-files.mjs': outside('a build output directory (dist/) its caller names'),
   'tools/vercel-output-immutable.mjs': outside('the .vercel/output tree (or a tmpdir fixture) its caller names'),

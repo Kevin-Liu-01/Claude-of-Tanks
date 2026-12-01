@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Big output (every film, any other file of 256 KB or more) belongs on Vercel Blob: after this tool, run `node tools/blob-media.mjs adopt --sweep` and `families --write` (media-blob-279; tools/blob-media-cutover.selftest.mjs fails while a big file is in public/media).
 // The gameplay media the site fifty replaced (2026-10-12): in the tree given by --root, every file of the retired
 // collections that nothing live references any more. Live means the pages, the code and its CSS, the selftests, the
 // README and the other collections' manifests; the generators that wrote the retired collections (their publish
@@ -7,6 +8,7 @@
 //   node tools/media-r5/site-media/retire.mjs --root=<tree> [--apply]
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { mediaExists } from '../../media-files.mjs';
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const ROOT = resolve(arg('root') ?? '');
@@ -89,7 +91,7 @@ if (apply) {
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
     if (!Array.isArray(manifest.shots)) continue;
     const before = manifest.shots.length;
-    manifest.shots = manifest.shots.filter((shot) => existsSync(join(ROOT, 'public', String(shot.src ?? '').replace(/^\//, ''))));
+    manifest.shots = manifest.shots.filter((shot) => mediaExists(`/${String(shot.src ?? '').replace(/^\//, '')}`));
     for (const key of Object.keys(manifest)) {
       if (/^(battle|studio)ShotCount$/.test(key)) manifest[key] = manifest.shots.filter((s) => (s.kind ?? '').startsWith(key.slice(0, -9))).length;
     }
@@ -103,7 +105,7 @@ if (apply) {
   if (existsSync(recipesPath)) {
     const catalog = JSON.parse(readFileSync(recipesPath, 'utf8'));
     const before = [Object.keys(catalog.media).length, Object.keys(catalog.recipes).length];
-    catalog.media = Object.fromEntries(Object.entries(catalog.media).filter(([url]) => existsSync(join(ROOT, 'public', url.replace(/^\//, '')))));
+    catalog.media = Object.fromEntries(Object.entries(catalog.media).filter(([url]) => mediaExists(`/${url.replace(/^\//, '')}`)));
     const named = new Set(Object.values(catalog.media));
     catalog.recipes = Object.fromEntries(Object.entries(catalog.recipes).filter(([id]) => named.has(id)));
     writeFileSync(recipesPath, `${JSON.stringify(catalog)}\n`); // compact, as build-capture-recipes.mjs writes it

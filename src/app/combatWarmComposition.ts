@@ -23,7 +23,7 @@ import {
 import type { DeferredCombatWarmRuntime, FirstBattleWarmTrace } from '../game/deferredCombatWarmRuntime.ts';
 import type { BattleVisualStreamer } from '../game/battleVisualStreamer.ts';
 import { preloadWreckTurretDriver } from '../vehicles/wreckTurretDriverLoader.ts';
-import { createLazyChunk } from './lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import type {
   MainEntity,
   MainFxRuntime,
@@ -94,6 +94,26 @@ interface CombatWarmComposition {
 }
 
 /**
+ * The fracture's warm casters before the player (as the destruction warm lays a building's programs), visible for the
+ * deployment's depth warm, and their removal. Null when the fx runtime lays none (the phone draws no fracture face).
+ */
+function stageFractureCasters(
+  fx: Pick<MainFxRuntime, 'group' | 'warmFractureCasters' | 'clearFractureCasters'> | null,
+  at: { x: number; y: number; z: number } | null,
+): (() => void) | null {
+  if (!fx) return null;
+  let laid = 0;
+  try { laid = fx.warmFractureCasters({ x: at?.x ?? 0, y: (at?.y ?? 0.6) + 1.4, z: (at?.z ?? 0) + 4 }); } catch { /* warm only */ }
+  if (!laid) return null;
+  const visible = fx.group.visible;
+  fx.group.visible = true;
+  return () => {
+    fx.group.visible = visible;
+    fx.clearFractureCasters();
+  };
+}
+
+/**
  * Own every renderer-lifetime combat warm cache and its cancellation policy.
  *
  * The composition root supplies stable application ports; this owner keeps
@@ -143,6 +163,13 @@ export function createCombatWarmComposition({
     warmRender,
     noteFovPrimed,
     simDt,
+    // (shader-key-mask-279-fb; inherited from 278) the fracture's warm casters in the deployment's depth warm: the forward
+    // warms alone drew them, so the depth program a flying body casts through linked at a battle's first collapse
+    stageCasters: () => {
+      let fx: MainFxRuntime | null = null;
+      try { fx = getFx(); } catch { /* no fx runtime yet: nothing to lay */ }
+      return stageFractureCasters(fx, game.player?.state?.pos ?? null);
+    },
   });
 
   const warmVisionSteps = function* (): Generator<void> {
@@ -228,7 +255,7 @@ export function createCombatWarmComposition({
     devTrace,
   };
   let deferredRuntime: DeferredCombatWarmRuntime | null = null;
-  // (2026-11-02 audit R6/F2) one lazyChunk (app/lazyChunk.ts): `??=` kept a rejected import, so one failed idle
+  // (2026-11-02 audit R6/F2) one lazyChunk (lazy/lazyChunk.ts): `??=` kept a rejected import, so one failed idle
   // prefetch, which the player never asked for, failed every later solo entry at "Preparing effects"; a module that did
   // not arrive is asked again by the next battle
   const deferredModule = createLazyChunk(() => import('../game/deferredCombatWarmRuntime.ts'));

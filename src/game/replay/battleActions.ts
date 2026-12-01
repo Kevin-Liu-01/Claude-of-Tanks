@@ -25,6 +25,8 @@ export const UNRECORDED_BATTLE_RULES = Object.freeze({
   read: ['trainingSightFor', 'trainingThreatFor'],
   /** A Leave before the verdict: the battle ends with it, and so does its recording. */
   ends: ['recordBattleLeft'],
+  /** After the battle (roster-growth-279): the Garage return drops the per-battle caches; no battle runs then. */
+  after: ['releaseBattleCaches'],
 } as const);
 
 const RECORDED = new Set<string>(RECORDED_BATTLE_RULES);

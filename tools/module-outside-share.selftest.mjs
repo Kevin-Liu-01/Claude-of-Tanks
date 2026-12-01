@@ -91,12 +91,16 @@ const KNOWN = Object.freeze({
   t64bv1: ['radio/turret'],
   t64bv_donbas: ['radio/turret'],
   t72b3: ['radio/turret'],
+  // national-realism-280: on the host T-72B3 turret, the host's radio sketch and share (64%), exactly
+  t72b3_bastion_m: ['radio/turret'],
   t72b3_qilin: ['radio/turret'],
   t72b3_sich: ['radio/turret'],
   t72b3_zubr: ['radio/turret'],
   t72b3_zubr_ii: ['radio/turret'],
   t72b3m_2016: ['radio/turret'],
   t72b3m_2022: ['radio/turret'],
+  // national-realism-280: on the host T-72B3M turret, the host's radio sketch and share (63%), exactly
+  t72b3m_bulat_m: ['radio/turret'],
   t72b3m_hetman: ['radio/turret'],
   t72b3m_hetman_ii: ['radio/turret'],
   t72b3m_kunlun: ['radio/turret'],

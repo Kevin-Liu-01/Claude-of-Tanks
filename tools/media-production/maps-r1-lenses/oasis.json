@@ -1,0 +1,73 @@
+{
+  "map": "oasis",
+  "hour": "day",
+  "seed": 5000,
+  "camera": {
+    "pos": [
+      -237.8735,
+      21.6549,
+      7.91
+    ],
+    "lookAt": [
+      -120.0995,
+      -1.1203,
+      41.756
+    ],
+    "fov": 38.0046,
+    "rollDeg": -0.0047
+  },
+  "groundY": -0.3646,
+  "loop": {
+    "direction": -1,
+    "offsetDeg": 0,
+    "camera": {
+      "pos": [
+        -234.0644,
+        21.5711,
+        -2.5822
+      ],
+      "lookAt": [
+        -161.0128,
+        6.8031,
+        30.0042
+      ],
+      "fov": 38.0068,
+      "rollDeg": -0.0005
+    },
+    "groundY": -0.451,
+    "measured": {
+      "swingDeg": -15.997,
+      "push": 0.0485,
+      "heightChange_m": 0.231,
+      "axisGap_m": 0.023,
+      "rule": {
+        "swingDeg": -16,
+        "push": 0.05,
+        "heightChange_m": 0
+      }
+    }
+  },
+  "provenance": {
+    "method": "fitted to the 251 card still (2026-10-26) on the 280 world, map-landmarks-280, 2026-11-30",
+    "card": {
+      "points": 876,
+      "rms1920": 0.7358605530972521,
+      "p90": 1.0571362625626461,
+      "edgesWithin3px": 0.9709910819451455,
+      "fov": 38.0046,
+      "pass": true
+    },
+    "loop0": {
+      "sameAsCard": null,
+      "points": 364,
+      "rms1920": 1.2411494339825706,
+      "rms": null,
+      "fov": 38.0068
+    },
+    "bars": {
+      "registered": "PASS",
+      "geometry": "PASS (re-registered 2026-11-30, cause: the world changed)"
+    },
+    "newLens": false
+  }
+}

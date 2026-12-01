@@ -49,6 +49,7 @@ export const MUST_KEEP = Object.freeze({
   'src/vehicles/decorPlanWire.selftest.mjs': 'the decor plan over the Worker wire (vehicle core)',
   'src/vehicles/decorationsStaging.selftest.mjs': 'staged decorations (vehicle core)',
   'src/vehicles/equipmentDamage.selftest.mjs': 'equipment damage on real builds (must-keep: damage sample)',
+  'src/vehicles/farHullDraw.selftest.mjs': 'one draw per far hull (vehicle core)',
   'src/vehicles/farLod.selftest.mjs': 'the far LOD swap (vehicle core)',
   'src/vehicles/fleetParity.selftest.mjs': 'one fleet on every load path (must-keep: loader boundary)',
   'src/vehicles/jagdpanzerE100XArmor.selftest.mjs': 'Jagdpanzer E100 armour (must-keep: armour sample)',
@@ -80,6 +81,7 @@ export const MUST_KEEP = Object.freeze({
   'tools/changed-only/chain.selftest.mjs': 'changed-only == whole-fleet regen byte for byte (must-keep: changed-only guard)',
   'tools/changed-only/fleet-partition.selftest.mjs': 'changed-only partition of the real fleet (must-keep: changed-only guard)',
   'tools/changed-only/regen-keys.selftest.mjs': 'each step\'s key holds only what it reads: 273.1 and 274.0 replayed (must-keep: changed-only guard)',
+  'tools/changed-only/path-blind-keys.selftest.mjs': 'a move, a rename or a comment keys nothing; code, a re-pointed import or an annotation keys what loads it (must-keep: changed-only guard)',
   'tools/existing-document-route.selftest.mjs': 'the public routes serve only real documents (must-keep: site routing)',
   'tools/horizon-panorama-bake.browser.selftest.mjs': 'GPU drift receipt on the far panorama bake (cheap browser regression)',
   'tools/i18n-page-catalogs.selftest.mjs': 'every public page loads exactly its catalog keys (must-keep: i18n)',
@@ -178,6 +180,10 @@ export const MANUAL_SUITES = Object.freeze({
     // seat-stage, track and seat-action receipts stay default (src/sim/replayFormat.selftest.mjs, src/game/replay/replayTrack.selftest.mjs,
     // src/game/replay/seatActions.selftest.mjs)
     'src/game/replay/replayRoundTrip.selftest.mjs',
+    // replay-receipts-279 (live 276-278: every Frontline Assault replay stopped at 0:10): each variant mode's battle,
+    // 1200 steps recorded on its variant's shard, replayed headless and through the indexer Worker's job, and the
+    // control on the Worker's old flat field (about 7 s of user CPU, peak 0.55 GiB under its own 1.5 GiB cap)
+    'src/game/replay/replayTerrainVariant.selftest.mjs',
     // round 8 Y4 (2026-11-02 audit, sm-fix, ROUND8 amendment 4): a couch battle's Battle Again through main's intent and
     // Garage handler, seated twice by the page's setupBattle (a page import, a world and the staged roster's anatomy: about
     // 4 s of user CPU at load 50-60); the replay rule and main's bindings stay default (battleEntryIntent, mainFlowPorts)
@@ -203,10 +209,13 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/combatVisibility.selftest.mjs',
     'src/vehicles/crewSeats.selftest.mjs',
     'src/vehicles/decorDrawBudget.selftest.mjs',
+    'src/vehicles/eraBindingFrame.selftest.mjs',
     'src/vehicles/europePhotoIfvs.selftest.mjs',
     'src/vehicles/externalWeapons.selftest.mjs',
     'src/vehicles/factoryCamo.selftest.mjs',
     'src/vehicles/fixedSourceSkirtPaint.selftest.mjs',
+    // roster-errors-279: every roster id built as a battle builds it, at each role, with no throw and no console line (~6 CPU-min)
+    'src/vehicles/fleetBattleBuilds.selftest.mjs',
     'src/vehicles/fleetFloorClearance.selftest.mjs',
     'src/vehicles/fleetLazy.selftest.mjs',
     'src/vehicles/fleetOrder.selftest.mjs',
@@ -305,6 +314,8 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/dragunAssaultBalance.selftest.mjs',
     'src/vehicles/eraAuthoredFaces.selftest.mjs',
     'src/vehicles/eraBindingReceipt.selftest.mjs',
+    'src/vehicles/eraCassetteSeatAnatomy.selftest.mjs',
+    'src/vehicles/eraCassetteSeatFleet.selftest.mjs',
     'src/vehicles/eraSurfaceDeduplication.selftest.mjs',
     'src/vehicles/eraWholeFitReuse.selftest.mjs',
     'src/vehicles/escortModernization.selftest.mjs',
@@ -430,6 +441,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/k21BowStock.selftest.mjs',
     'src/vehicles/profiles/k21Launcher.selftest.mjs',
     'src/vehicles/profiles/k21RearHullStock.selftest.mjs',
+    'src/vehicles/profiles/k2LightHousing.selftest.mjs',
     'src/vehicles/profiles/k2RunningGearSeat.selftest.mjs',
     'src/vehicles/profiles/k2XDetail.selftest.mjs',
     'src/vehicles/profiles/k2XReturnRollers.selftest.mjs',
@@ -471,6 +483,8 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/leopardRevolutionTurretCenter.selftest.mjs',
     'src/vehicles/profiles/leopardSmokeFrame.selftest.mjs',
     'src/vehicles/profiles/leopardStructuralRepairs.selftest.mjs',
+    'src/vehicles/profiles/leopard2A7FrontFender.selftest.mjs',
+    'src/vehicles/profiles/leopardWedgeFit.selftest.mjs',
     'src/vehicles/profiles/leopardX.selftest.mjs',
     'src/vehicles/profiles/leopardXEraBinding.selftest.mjs',
     'src/vehicles/profiles/loara.selftest.mjs',
@@ -484,6 +498,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/marder1a3.selftest.mjs',
     'src/vehicles/profiles/marder2.selftest.mjs',
     'src/vehicles/profiles/marksman.selftest.mjs',
+    'src/vehicles/profiles/marksmanSkirts.selftest.mjs',
     'src/vehicles/profiles/mbt70Fidelity.selftest.mjs',
     'src/vehicles/profiles/mbt70Rh202.selftest.mjs',
     'src/vehicles/profiles/mbt70UpperFenders.selftest.mjs',
@@ -502,7 +517,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/modern3PrimaryStock.selftest.mjs',
     'src/vehicles/profiles/namerSourceAssembly.selftest.mjs',
     'src/vehicles/profiles/namerWheelStock.selftest.mjs',
-    'src/vehicles/profiles/nationalRussiaChevrons.selftest.mjs',
+    'src/vehicles/nationalRealism.selftest.mjs',
     'src/vehicles/profiles/nationalUkraineProtection.selftest.mjs',
     'src/vehicles/profiles/object695X.selftest.mjs',
     'src/vehicles/profiles/openYokeRwsFleet.selftest.mjs',
@@ -636,6 +651,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/runningGearGroundRun.selftest.mjs',
     'src/vehicles/searchlightCoverage.selftest.mjs',
     'src/vehicles/searchlightOwnGunMask.selftest.mjs',
+    'src/vehicles/slabMirrorDiagonal.selftest.mjs',
     'src/vehicles/sourceXAuxArmorOptimization.selftest.mjs',
     'src/vehicles/sourceXEra.selftest.mjs',
     'src/vehicles/sourceXEraMultiplicity.selftest.mjs',
@@ -667,6 +683,7 @@ export const MANUAL_SUITES = Object.freeze({
     'tools/barak-rear-bay-fill-policy.selftest.mjs',
     'tools/chieftain10-collision.selftest.mjs',
     'tools/hitbox-fit-census.selftest.mjs', // hitbox-fit-274: no plate or housing floats off its drawn build (the pinned ids)
+    'tools/plate-fit-dressing.selftest.mjs', // 280: a camouflage suit is never a layer's part (the plate fit's dressing mask)
     'tools/hull-contact-census.selftest.mjs',
     'tools/m1a1-fill-clearance.selftest.mjs',
     'tools/map-probe-runtime.selftest.mjs',
@@ -856,6 +873,7 @@ export const MANUAL_SUITES = Object.freeze({
     'tools/black-world.browser.selftest.mjs',
     'tools/destruction-first-use.browser.selftest.mjs',
     'tools/replay-ui-flow.browser.selftest.mjs',
+    'tools/replay-trace-parity.browser.selftest.mjs',
   ]),
   // round 5 U12 (2026-11-02 audit, sm-fix): the census's two houses cost about 1.7 s of its 4.1-4.4 s of CPU; the default
   // receipt (src/fx/fxClockStampCensus.selftest.mjs) runs the rest of it and leaves what only their destruction stamps or

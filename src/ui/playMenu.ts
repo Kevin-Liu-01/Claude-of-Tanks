@@ -38,7 +38,7 @@ import {
   type RoomConnectionOptions,
   type RoomConnectionRuntime,
 } from '../mp/session/playMenuAdapter.ts';
-import { resolveRoomsUrl } from '../mp/session/endpoint.ts';
+import { resolveRoomsUrl } from '../roomsAddress.ts';
 import { normalizePlayMode, type PlayMode } from '../mp/session/playMode.ts';
 import { isIntentionalRoomCloseReason } from '../mp/session/roomFailure.ts';
 // entry resilience (2026-09-25): room failure codes and ICE degradation are beaconed (never prose or codes of rooms)
@@ -661,24 +661,14 @@ function bindSegmentedSetting(group: MenuSelectElement): void {
   });
 }
 
-/**
- * The room host of this deployment (src/mp/session/endpoint.ts): the rooms Worker named by the build or the
- * official site, the LAN helper on a local host, null when this origin names none (a misconfigured value counts
- * as none: the failure panel says the room service is unavailable rather than presenting a URL error).
- */
-// A loopback page's `?roomsPort=` (endpoint.ts roomsPortOverride), read once at boot: the room's invite address replaces
-// the query later, and every reconnect must keep dialling the same helper.
+// A local-network page's `?roomsPort=` (src/roomsAddress.ts roomsPortOverride), read once at boot: the room's invite
+// address replaces the query later, and every reconnect must keep dialling the same helper.
 const bootRoomsPort = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('roomsPort');
 
+/** The room host of this deployment (src/roomsAddress.ts): the rooms Worker named by the build or the official site, the
+ * LAN helper on a local host, null when this origin names none (the failure panel says the room service is unavailable). */
 function menuRoomsUrl(): string | null {
-  try {
-    return resolveRoomsUrl({
-      configured: import.meta.env.VITE_ROOMS_URL,
-      protocol: location.protocol,
-      hostname: location.hostname,
-      roomsPort: bootRoomsPort,
-    });
-  } catch { return null; }
+  return resolveRoomsUrl({ configured: import.meta.env.VITE_ROOMS_URL, protocol: location.protocol, hostname: location.hostname, roomsPort: bootRoomsPort });
 }
 
 export function createPlayMenu({

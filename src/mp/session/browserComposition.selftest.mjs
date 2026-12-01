@@ -251,7 +251,7 @@ function createRecordedPresentation(options, record) {
     setVisibility() {},
     predictionWorld() {
       const heightField = options.worldCollision?.heightField;
-      return heightField ? { heightField, collide: null, contactGeom: null } : null;
+      return heightField ? { heightField, collide: null } : null;
     },
     mount() {},
     unmount() {},
@@ -458,8 +458,8 @@ function createMainStudioHandOver(harness, { restoreFails = false, restoreGate =
     },
     warm: { invalidate: noop, cancel: noop, setPending: noop },
     work: { noteActivity: noop, resetFramePacer: noop, scheduleDressing: noop },
-    world: { currentMapId: () => game.mapId, ensureGaragePlacement: async () => {}, setDormant: noop, setFarCascadeDormant: noop,
-      clearCamoOverrides: noop },
+    world: { currentMapId: () => game.mapId, ensureGaragePlacement: async () => {}, setDormant: noop, releaseDormantForGarage: noop,
+      setFarCascadeDormant: noop, clearCamoOverrides: noop },
     roster: { adoptBattlePlayer: () => null, clearBattle: noop, repaintHero: noop },
     settings: { isOpen: () => false, close: noop },
     ui: { setGarageSpots: noop, setGarageSunTrim: noop, hideEndOverlay: noop, exitPointerLock: noop, hideHud: noop,

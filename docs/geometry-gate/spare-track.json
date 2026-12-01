@@ -4,7 +4,7 @@
  "tankIdSchema": 4,
  "rows": {
   "abramsx": {
-   "inputHash": "558f1bc547fd0139",
+   "inputHash": "2c827689767799d8",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -79,7 +79,7 @@
    "hostSweep": []
   },
   "amx30": {
-   "inputHash": "434d9814a8fcc4ae",
+   "inputHash": "b63be249e07eafbf",
    "runs": [
     {
      "index": 0,
@@ -116,7 +116,7 @@
    "hostSweep": []
   },
   "amx30b2": {
-   "inputHash": "06d40343b7f33a4d",
+   "inputHash": "76838213185c66c4",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -128,7 +128,7 @@
    "hostSweep": []
   },
   "amx40_proto": {
-   "inputHash": "37cf264ae8f7f46a",
+   "inputHash": "c680ded8b304c2f0",
    "runs": [
     {
      "index": 0,
@@ -203,13 +203,13 @@
    "hostSweep": []
   },
   "bmp2": {
-   "inputHash": "da150e5c52462d3a",
+   "inputHash": "2f8b2fc691e0ac98",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "bmp3": {
-   "inputHash": "47d424a0f6b5f9d4",
+   "inputHash": "d78083a25c8e0def",
    "runs": [
     {
      "index": 0,
@@ -238,7 +238,7 @@
    "hostSweep": []
   },
   "bmp3_rok": {
-   "inputHash": "7315fa0c66dd6981",
+   "inputHash": "f15ae4ed1da728dc",
    "runs": [
     {
      "index": 0,
@@ -273,7 +273,7 @@
    "hostSweep": []
   },
   "bmpt_t90": {
-   "inputHash": "892f176ac82389fa",
+   "inputHash": "eccc37603d66174d",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -297,7 +297,7 @@
    "hostSweep": []
   },
   "bwp1": {
-   "inputHash": "46f5d87cbd6b22e0",
+   "inputHash": "feea7cccbf9db016",
    "runs": [
     {
      "index": 0,
@@ -728,25 +728,25 @@
    "hostSweep": []
   },
   "challenger2": {
-   "inputHash": "1169ca1248404b16",
+   "inputHash": "16aec9add5a17271",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "challenger2e": {
-   "inputHash": "c274e0cb4a918e3d",
+   "inputHash": "9664267692058310",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "challenger3": {
-   "inputHash": "fcb797df1c70bdec",
+   "inputHash": "03276608257ee9ef",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "challenger3_proto": {
-   "inputHash": "2d0f2d7210660a9e",
+   "inputHash": "761329711d10c907",
    "runs": [
     {
      "index": 0,
@@ -757,16 +757,18 @@
      "classes": [],
      "primary": "OK",
      "why": {},
-     "notes": [],
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
      "measures": {
-      "support": 0.936,
-      "gap": 0.032,
-      "air": 0.032,
+      "support": 0.869,
+      "gap": 0.096,
+      "air": 0.036,
       "hidden": 0,
-      "sunkMaxM": 0.009,
+      "sunkMaxM": 0.011,
       "sweepM": 0,
       "traverseM": 0,
-      "exposure": 0.899,
+      "exposure": 0.91,
       "host": "orphan:turret"
      }
     }
@@ -811,7 +813,7 @@
    "hostSweep": []
   },
   "chieftain_mk10": {
-   "inputHash": "c96031893558d422",
+   "inputHash": "a2a01cc91f029f5d",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -829,7 +831,7 @@
    "hostSweep": []
   },
   "cv90": {
-   "inputHash": "efcb286bdf00fcfa",
+   "inputHash": "636e0f70cf1c505c",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -847,7 +849,7 @@
    "hostSweep": []
   },
   "cv9040c": {
-   "inputHash": "abd3fca0f1d09d1e",
+   "inputHash": "ab382d6e02095dfd",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -883,13 +885,13 @@
    "hostSweep": []
   },
   "fv4034": {
-   "inputHash": "6ce9de3df4c2a949",
+   "inputHash": "955dbf7436b91125",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "fv510": {
-   "inputHash": "3af12dceef77b963",
+   "inputHash": "0e74e94a0c5862dd",
    "runs": [
     {
      "index": 0,
@@ -920,7 +922,7 @@
    "hostSweep": []
   },
   "fv510_milan": {
-   "inputHash": "3ff000d39d623604",
+   "inputHash": "8b9caafb37a489b6",
    "runs": [
     {
      "index": 0,
@@ -951,7 +953,7 @@
    "hostSweep": []
   },
   "gepard_1a2": {
-   "inputHash": "646fca00fe411cf7",
+   "inputHash": "2eb07a7fc18598fe",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -992,7 +994,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.956,
-      "host": "hull<buildType89Hull@modern3.ts:2696>"
+      "host": "hull<buildType89Hull@modern3.ts:2698>"
      }
     }
    ],
@@ -1086,7 +1088,7 @@
    "hostSweep": []
   },
   "k1e1": {
-   "inputHash": "87f73b29e5b19a1b",
+   "inputHash": "62dfb7b6509d21ca",
    "runs": [
     {
      "index": 0,
@@ -1109,7 +1111,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.933,
-      "host": "hull<buildK1A1Hull@modern3.ts:1256>"
+      "host": "hull<buildK1A1Hull@modern3.ts:1258>"
      }
     }
    ],
@@ -1123,13 +1125,13 @@
    "hostSweep": []
   },
   "k2_black_panther": {
-   "inputHash": "566f3b4edabd3d8e",
+   "inputHash": "04d3d54ccb02e780",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "k2b": {
-   "inputHash": "2dc2b32c333e296b",
+   "inputHash": "059fc9124c9f81a3",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -1176,7 +1178,7 @@
    "hostSweep": []
   },
   "kf51_panther": {
-   "inputHash": "5b04598a25c96d0f",
+   "inputHash": "4de743043153c857",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -1223,19 +1225,19 @@
    "hostSweep": []
   },
   "leclerc_s1": {
-   "inputHash": "aad3ee200164c77f",
+   "inputHash": "5d1479975ce59cde",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leclerc_s2": {
-   "inputHash": "fd8953cb4181dcf0",
+   "inputHash": "d4f90c7888b49154",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leclerc_sxxi": {
-   "inputHash": "52f9dcd7daa6412e",
+   "inputHash": "d1e443a211487926",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -1247,31 +1249,31 @@
    "hostSweep": []
   },
   "leo1a2a1": {
-   "inputHash": "088f21cb4b3140e6",
+   "inputHash": "560265f1cdcb03d7",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leo1a3dk": {
-   "inputHash": "bed2e4001756e500",
+   "inputHash": "a304c9adddbdc56c",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leo1a5": {
-   "inputHash": "ae7a63cb17415bde",
+   "inputHash": "c2859c49a55361ea",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leo1a5dk": {
-   "inputHash": "ce07a7a6baac25f3",
+   "inputHash": "331133b6be96eea6",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leo1a5dk1": {
-   "inputHash": "6d3dcf5657f5a567",
+   "inputHash": "6123898425cbebf0",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -1306,13 +1308,13 @@
    "hostSweep": []
   },
   "leo2_revolution": {
-   "inputHash": "fa39adce32c88cb0",
+   "inputHash": "34dbec0fd345324c",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leo2_revolution_proto": {
-   "inputHash": "88e56af04dfa5ec7",
+   "inputHash": "014311e88e081a44",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -1416,7 +1418,7 @@
    "hostSweep": []
   },
   "leo2a4_v": {
-   "inputHash": "de4b530cd28e5259",
+   "inputHash": "bc5c11b5e20664e9",
    "runs": [
     {
      "index": 0,
@@ -1657,19 +1659,19 @@
    "hostSweep": []
   },
   "leo2a5": {
-   "inputHash": "f966d99366266c63",
+   "inputHash": "215389fe1edf8271",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leo2a5dk": {
-   "inputHash": "037ef9966d8871a3",
+   "inputHash": "62c2baab8b706e0e",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leo2a5m": {
-   "inputHash": "f90bd8aa61cd5237",
+   "inputHash": "cfbb0218f15de136",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -1687,7 +1689,7 @@
    "hostSweep": []
   },
   "leo2a6m": {
-   "inputHash": "4b093b3ba51a6b9b",
+   "inputHash": "28e56202c7cf5b7f",
    "runs": [
     {
      "index": 0,
@@ -1716,13 +1718,13 @@
    "hostSweep": []
   },
   "leo2a7dk": {
-   "inputHash": "59163c850821cab4",
+   "inputHash": "d71c6b96de81ab04",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "leo2a7v": {
-   "inputHash": "4d04d4b5f6a27a3e",
+   "inputHash": "966fc912bddde2c8",
    "runs": [
     {
      "index": 0,
@@ -1757,7 +1759,7 @@
    "hostSweep": []
   },
   "leopard_as1": {
-   "inputHash": "744339e938618a27",
+   "inputHash": "7a614c811ac398f4",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -1805,25 +1807,25 @@
    "hostSweep": []
   },
   "m1a1": {
-   "inputHash": "5b2995a4753b5b3e",
+   "inputHash": "5b097e7328049888",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "m1a1_abrams_aim": {
-   "inputHash": "57c77ba5831f4748",
+   "inputHash": "00907744eafb815d",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "m1a1_abrams_fep": {
-   "inputHash": "f0841f0c7d5a0252",
+   "inputHash": "bb4e81176eff7125",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "m1a1_abrams_hc": {
-   "inputHash": "ebc4caffb7cf40de",
+   "inputHash": "773e66cadfca659d",
    "runs": [
     {
      "index": 0,
@@ -1852,19 +1854,19 @@
    "hostSweep": []
   },
   "m1a1_abrams_sa": {
-   "inputHash": "0f40b79baf0a977d",
+   "inputHash": "5dd84845a11e0bec",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "m1a1_aim_sa_aus": {
-   "inputHash": "54f591aebc0b12a1",
+   "inputHash": "d9d740ac9caf10ff",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "m1a1ha": {
-   "inputHash": "93e5ed929c9fbe05",
+   "inputHash": "8a4ed51bf8d341d2",
    "runs": [
     {
      "index": 0,
@@ -1952,7 +1954,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.966,
-      "host": "hull<addBradleyBowKit@modern3.ts:2016>"
+      "host": "hull<addBradleyBowKit@modern3.ts:2018>"
      }
     }
    ],
@@ -1981,7 +1983,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.966,
-      "host": "hull<addBradleyBowKit@modern3.ts:2016>"
+      "host": "hull<addBradleyBowKit@modern3.ts:2018>"
      }
     }
    ],
@@ -2012,7 +2014,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.978,
-      "host": "hull<addBradleyBowKit@modern3.ts:2016>"
+      "host": "hull<addBradleyBowKit@modern3.ts:2018>"
      }
     },
     {
@@ -2034,7 +2036,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.865,
-      "host": "hull<addBradleyHullCore@modern3.ts:1530>"
+      "host": "hull<addBradleyHullCore@modern3.ts:1532>"
      }
     }
    ],
@@ -2066,7 +2068,7 @@
    "hostSweep": []
   },
   "m46_patton": {
-   "inputHash": "83216afe5b7d883d",
+   "inputHash": "31c293baf88820bf",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -2078,7 +2080,7 @@
    "hostSweep": []
   },
   "m48_super": {
-   "inputHash": "62fa4a2b2e829e0c",
+   "inputHash": "8db2b56c8f532ee5",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -2132,7 +2134,7 @@
    "hostSweep": []
   },
   "m6_linebacker": {
-   "inputHash": "9832e63b2a80591e",
+   "inputHash": "73f591da075f3529",
    "runs": [
     {
      "index": 0,
@@ -2153,7 +2155,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.966,
-      "host": "hull<addBradleyBowKit@modern3.ts:2016>"
+      "host": "hull<addBradleyBowKit@modern3.ts:2018>"
      }
     }
    ],
@@ -2191,7 +2193,7 @@
    "hostSweep": []
   },
   "marksman_t55": {
-   "inputHash": "c1000caf0150b4e7",
+   "inputHash": "d3ff5978f27ca47c",
    "runs": [
     {
      "index": 0,
@@ -2212,7 +2214,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.92,
-      "host": "hullFixedPaintedBodywork<addFenders@profiles/t54Family.ts:246>"
+      "host": "hullFixedPaintedBodywork<addFenders@profiles/t54Family.ts:248>"
      }
     }
    ],
@@ -2220,7 +2222,7 @@
    "hostSweep": []
   },
   "mbt70": {
-   "inputHash": "6e642470cef1a5d6",
+   "inputHash": "8513e02625d619e2",
    "runs": [
     {
      "index": 0,
@@ -2405,7 +2407,7 @@
    "hostSweep": []
   },
   "object148_proto": {
-   "inputHash": "235ccc827e5b90bd",
+   "inputHash": "d882fc1841d90f12",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -2417,7 +2419,7 @@
    "hostSweep": []
   },
   "object292": {
-   "inputHash": "30ed4f769d55ca85",
+   "inputHash": "923ed754c0983a97",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -2429,13 +2431,13 @@
    "hostSweep": []
   },
   "object695": {
-   "inputHash": "54597577d792ee07",
+   "inputHash": "b96cdac2562988d2",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "olifant_mk1": {
-   "inputHash": "7d48dac82b0b0eb7",
+   "inputHash": "ef432ac3abf2c304",
    "runs": [
     {
      "index": 0,
@@ -2466,7 +2468,7 @@
    "hostSweep": []
   },
   "olifant_mk1a": {
-   "inputHash": "d64de0fd7a644cdb",
+   "inputHash": "7957afe4700bf72f",
    "runs": [
     {
      "index": 0,
@@ -2539,13 +2541,13 @@
    "hostSweep": []
   },
   "pl01": {
-   "inputHash": "9a4d56ace238b8c6",
+   "inputHash": "6ee49e143b093e87",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "pl01_105": {
-   "inputHash": "fbf17f11a1486af6",
+   "inputHash": "8c7295a889913505",
    "runs": [
     {
      "index": 0,
@@ -2622,7 +2624,7 @@
    "hostSweep": []
   },
   "raiju_ifv": {
-   "inputHash": "2a79866f35afe5f7",
+   "inputHash": "4624717ba80084ff",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -2640,7 +2642,7 @@
    "hostSweep": []
   },
   "semel": {
-   "inputHash": "c61a8ce3323f28a0",
+   "inputHash": "331b78e34c29b979",
    "runs": [
     {
      "index": 0,
@@ -2671,7 +2673,7 @@
    "hostSweep": []
   },
   "shot_kal": {
-   "inputHash": "e0900ba2f2272c5e",
+   "inputHash": "4fda5b24b29a6fe7",
    "runs": [
     {
      "index": 0,
@@ -2747,7 +2749,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 1,
-      "host": "hull<buildPuma@modern3.ts:2243>"
+      "host": "hull<buildPuma@modern3.ts:2245>"
      }
     }
    ],
@@ -2767,7 +2769,7 @@
    "hostSweep": []
   },
   "strv103a": {
-   "inputHash": "343d56df0dd2f38f",
+   "inputHash": "1694a596359df6e4",
    "runs": [
     {
      "index": 0,
@@ -2796,7 +2798,7 @@
    "hostSweep": []
   },
   "strv103b": {
-   "inputHash": "f89549b3034d54f9",
+   "inputHash": "8a81f5366b640584",
    "runs": [
     {
      "index": 0,
@@ -2847,7 +2849,7 @@
    "hostSweep": []
   },
   "strv103b_net": {
-   "inputHash": "c1410e029ec451d6",
+   "inputHash": "1f99e72e5f71b09b",
    "runs": [
     {
      "index": 0,
@@ -2898,7 +2900,7 @@
    "hostSweep": []
   },
   "strv103e": {
-   "inputHash": "cc67eac618848e79",
+   "inputHash": "cb4158c607bd59be",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -2990,7 +2992,7 @@
    "hostSweep": []
   },
   "strv152": {
-   "inputHash": "e5ba0cf6a18bfc42",
+   "inputHash": "29f2fdb0a4fcb892",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3095,13 +3097,13 @@
    "hostSweep": []
   },
   "t14_152": {
-   "inputHash": "9e81c21a73371781",
+   "inputHash": "e90326d7af2f0165",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "t14_armata": {
-   "inputHash": "e9098765996030a5",
+   "inputHash": "febc61eb4bda37bc",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3134,7 +3136,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.92,
-      "host": "hullFixedPaintedBodywork<addFenders@profiles/t54Family.ts:246>"
+      "host": "hullFixedPaintedBodywork<addFenders@profiles/t54Family.ts:248>"
      }
     }
    ],
@@ -3242,7 +3244,7 @@
    "hostSweep": []
   },
   "t72b3_bastion_m": {
-   "inputHash": "df0a468e5b1df79b",
+   "inputHash": "c45d7f51cd24fbee",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3290,7 +3292,7 @@
    "hostSweep": []
   },
   "t72b3m_bulat_m": {
-   "inputHash": "0713743b24942c3d",
+   "inputHash": "ca310d2572d5f438",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3374,7 +3376,7 @@
    "hostSweep": []
   },
   "t80u_bars_m": {
-   "inputHash": "0b8d44004554592b",
+   "inputHash": "2e95ae13fd2aabca",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3398,7 +3400,7 @@
    "hostSweep": []
   },
   "t80u_zoria": {
-   "inputHash": "8aa844c61f14fa98",
+   "inputHash": "b311da3d498b9a3c",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3457,19 +3459,19 @@
    "hostSweep": []
   },
   "t90a": {
-   "inputHash": "51f480c16f136ff4",
+   "inputHash": "74753649060b7e90",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "t90a_2004": {
-   "inputHash": "d5dd503767a31b40",
+   "inputHash": "f02627c240a22bf6",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "t90a_2006": {
-   "inputHash": "c661c19a88ea213f",
+   "inputHash": "c07583ca7ad04420",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3481,31 +3483,31 @@
    "hostSweep": []
   },
   "t90a_burlak_proto": {
-   "inputHash": "8292ae947214c159",
+   "inputHash": "394a60f95a0ae938",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "t90a_vladimir": {
-   "inputHash": "420fa7d2083faddf",
+   "inputHash": "3e065c2566b054d8",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "t90am": {
-   "inputHash": "121d24926803bf70",
+   "inputHash": "db8e78c41cce905b",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "t90m": {
-   "inputHash": "f98aa96400bb62f6",
+   "inputHash": "3c2fadb380da6456",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "t90m_proryv": {
-   "inputHash": "4da4838485911c59",
+   "inputHash": "ed5357fc8df626b5",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3523,13 +3525,13 @@
    "hostSweep": []
   },
   "t90sm": {
-   "inputHash": "4fa4d19cc26ebf4a",
+   "inputHash": "ebc42da0c4fae770",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "t90sm_2013": {
-   "inputHash": "4d40d2f31af8cf62",
+   "inputHash": "0bac7b5069bfd6a4",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3541,7 +3543,7 @@
    "hostSweep": []
   },
   "tamoyo1": {
-   "inputHash": "10d6cbd5bc8c2b3f",
+   "inputHash": "62094cb2509198a2",
    "runs": [
     {
      "index": 0,
@@ -3935,7 +3937,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.92,
-      "host": "hullFixedPaintedBodywork<addFenders@profiles/t54Family.ts:246>"
+      "host": "hullFixedPaintedBodywork<addFenders@profiles/t54Family.ts:248>"
      }
     }
    ],
@@ -3967,7 +3969,7 @@
    "hostSweep": []
   },
   "type90a": {
-   "inputHash": "eac1eee98718659e",
+   "inputHash": "e863365d07db8ba5",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -4268,19 +4270,19 @@
    "hostSweep": []
   },
   "ua_challenger2": {
-   "inputHash": "9632da36b397d1b9",
+   "inputHash": "2a5f7697d607719c",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "ua_cv9040c": {
-   "inputHash": "00f01c84334c2860",
+   "inputHash": "def7d32250706bfc",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "ua_m1a1": {
-   "inputHash": "fef38529da10196c",
+   "inputHash": "ae695ff0b048e8c6",
    "runs": [
     {
      "index": 0,
@@ -4385,7 +4387,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.843,
-      "host": "hull<addBradleyHullCore@modern3.ts:1530>"
+      "host": "hull<addBradleyHullCore@modern3.ts:1532>"
      }
     },
     {
@@ -4407,7 +4409,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.865,
-      "host": "hull<addBradleyHullCore@modern3.ts:1530>"
+      "host": "hull<addBradleyHullCore@modern3.ts:1532>"
      }
     },
     {
@@ -4443,13 +4445,13 @@
    "hostSweep": []
   },
   "udes03": {
-   "inputHash": "6ae82a69d6046cb7",
+   "inputHash": "82550a2a701fff13",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "upior": {
-   "inputHash": "3f3c6cd6886ba078",
+   "inputHash": "076abfeeebc88524",
    "runs": [
     {
      "index": 0,
@@ -4484,13 +4486,13 @@
    "hostSweep": []
   },
   "vt4a1": {
-   "inputHash": "9bc14916c71299d5",
+   "inputHash": "bb3ea1138e8eb194",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "vt4a1_baihu": {
-   "inputHash": "ab0e04751aa7e286",
+   "inputHash": "05de70bbaa8f9a2f",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -4579,19 +4581,19 @@
    "hostSweep": []
   },
   "ztz99a": {
-   "inputHash": "f190fcab0e86513f",
+   "inputHash": "868800336fcac57f",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "ztz99a2": {
-   "inputHash": "73358ae6c9fd922b",
+   "inputHash": "dc25ba5a748bff46",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "ztz99a2_qinglong": {
-   "inputHash": "efd35ee32981000c",
+   "inputHash": "d38d009f8bd70333",
    "runs": [],
    "uncovered": [],
    "hostSweep": []

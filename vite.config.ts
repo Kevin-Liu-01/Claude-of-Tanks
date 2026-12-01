@@ -30,21 +30,25 @@ import { expandTypeMarkers } from './src/ui/typeFaces.ts';
 import { localizeEntryDocument } from './src/presentation/localizedHtml.ts';
 import { hrefForLocale, resolveLocalePath } from './src/ui/localeRouting.ts';
 import { DEFAULT_LOCALE } from './src/ui/localePrefix.ts';
-import { replaceAppVersionTokens, resolveAppVersion } from './tools/appVersion.ts';
+import { formatReleaseLabel, readPackageVersion, replaceAppVersionTokens, resolveAppVersion } from './tools/appVersion.ts';
 import { resolveMatchBuild, resolveReplayDigest } from './tools/matchBuild.ts';
 import { assertPublicBuildEnv } from './tools/publicBuildEnv.ts';
 import { isExistingProjectDocument } from './tools/existing-document-route.ts';
 import { sharedWorkerChunks } from './tools/viteSharedWorkers.ts';
 import { glslMinify } from './tools/viteGlslMinify.ts';
 import { cssInTsMinify } from './tools/viteCssInTsMinify.ts';
+import { blobMedia } from './tools/viteBlobMedia.ts';
 import { BOOT_RUNTIME_MODULES, i18nPageCatalogs, VITE_PRELOAD_HELPER } from './tools/viteI18nPageCatalogs.ts';
 import { i18nStudioCatalog } from './tools/viteI18nStudioCatalog.ts';
+import { optimizerReloadReport } from './tools/viteOptimizerReload.ts';
 import { gameEntryMeta } from './tools/viteGameEntryMeta.ts';
 import { battleChunkPrefetch } from './tools/viteBattleChunkPrefetch.ts';
 import { responsiveSeed } from './tools/viteResponsiveSeed.ts';
 import { speculationRules } from './tools/viteSpeculationRules.ts';
 
 const appVersion = resolveAppVersion(dirname(fileURLToPath(import.meta.url)));
+/** The player-facing release ("v280"; package.json's version, tools/appVersion.ts): the boot card's foot. */
+const releaseLabel = formatReleaseLabel(readPackageVersion(dirname(fileURLToPath(import.meta.url))));
 /** The match build line every page and host Worker of this build send in their HELLO (src/mp/wire/matchBuild.ts). */
 const matchBuild = resolveMatchBuild(dirname(fileURLToPath(import.meta.url)), appVersion);
 /** The replay digest every recording of this build carries (src/game/replay/replayBuild.ts; docs/REPLAY.md §7). */
@@ -238,6 +242,9 @@ function forceNotFoundStatus(res: ServerResponse): void {
 }
 
 export default defineConfig({
+  // (roster-errors-279) each checkout's own optimizer cache: vite's optimizer hash includes the root, so the lane worktrees
+  // that link one node_modules re-bundled one another's dependencies (node_modules/.vite) on every server start
+  cacheDir: '.vite',
   // 2026-10-13 (MP plan step 13): the same-wire build check's line — the page and the match host Worker read the same
   // constant (src/mp/wire/matchBuild.ts MATCH_BUILD), so a host can refuse a seat whose prediction code differs.
   define: { __COT_MATCH_BUILD__: JSON.stringify(matchBuild), __COT_REPLAY_DIGEST__: JSON.stringify(replayDigest) },
@@ -248,6 +255,9 @@ export default defineConfig({
   // catalog files.
   worker: { format: 'es', plugins: () => [i18nStudioCatalog({ gameKeys: gameCatalogKeys })], rollupOptions: { output: { hashCharacters: 'base36' } } },
   plugins: [
+    // (roster-errors-279, tools/viteOptimizerReload.ts) a dependency re-bundle mid-session on a page with hmr off is a
+    // second copy of three; say so as it happens, not later as a tank build's failed instanceof
+    optimizerReloadReport(),
     // 2026-10-02 (tools/viteSharedWorkers.ts): the wreck bake and Garage workshop workers are entries of the page
     // build and import the page's own chunks (dist/assets 954 files / 34.9 MB -> 682 / 27.7 MB; a worker never
     // downloads again a module the page already holds). The match host stays separate: its spec-only graph would
@@ -268,6 +278,9 @@ export default defineConfig({
     // TS literals (the HUD, menus, settings, end screen and kill cam sheets ensureStyle() injects); strings,
     // interpolation edges and the CSS token stream stay exactly as written (the build fails otherwise).
     cssInTsMinify(),
+    // 2026-11-26 (media-blob-279, tools/viteBlobMedia.ts): the big media is on Vercel Blob; the pages' moved paths become
+    // their URLs at build, and the dev server redirects them
+    blobMedia(dirname(fileURLToPath(import.meta.url))),
     { name: 'cot-public-build-env', apply: 'build', configResolved(config) { assertPublicBuildEnv(config.env); } },
     {
       name: 'cot-app-version',
@@ -277,7 +290,7 @@ export default defineConfig({
         // beacon follows the same self-hosted switch as src/analytics.ts.
         // The sink origin (VITE_TELEMETRY_URL, the Cloudflare telemetry Worker) reaches the
         // inline watchdog through the meta's data-url; unset means the Vercel fallback.
-        return replaceAppVersionTokens(html, appVersion)
+        return replaceAppVersionTokens(html, appVersion, releaseLabel)
           .replaceAll('{{COT_TELEMETRY}}', process.env.VITE_SELF_HOSTED === '1' ? 'off' : 'on')
           .replaceAll('{{COT_TELEMETRY_URL}}', telemetrySinkOrigin(process.env.VITE_TELEMETRY_URL));
       },
@@ -452,13 +465,13 @@ export default defineConfig({
             // 2026-10-31 (shot-card-damage-266): the hit's hull points reader (game/hullPointsRemoved.ts: the profile's tally at
             // boot, the lazy HUD, killcam, hit format and service record) is a leaf the same three pages load; on its own it
             // was one more game, cn and Gallery boot request.
-            // 2026-11-02 (audit R6): the one lazy-chunk failure policy (app/lazyChunk.ts and the backoff it reads,
-            // app/lazyImportRetry.ts) and the one worker-client failure count (src/workerClientHealth.ts), 2.5 KB together,
+            // 2026-11-02 (audit R6): the one lazy-chunk failure policy (lazy/lazyChunk.ts and the backoff it reads,
+            // lazy/lazyImportRetry.ts) and the one worker-client failure count (src/workerClientHealth.ts), 2.5 KB together,
             // are leaves the ring loader, the fleet facade, the material painter's client and the Garage and Gallery
             // openers load at boot on the same three pages; they ride here rather than in a chunk of their own. (review round
             // 2) The hero cards' one load (ui/heroCardChunk.ts, a leaf of a few hundred bytes the Garage and the Gallery
             // import at boot: the card module and its sheet stay lazy) rides here for the same reason.
-            { name: 'turretSeatPlane', priority: 1, test: /[\\/]src[\\/](?:vehicles[\\/](?:turretSeatPlane|vehicleMesh|coplanarDepth|turretRingLoader|combatAnatomyCalibrationRegistry)|techTree[\\/]tiers|sim[\\/](?:detMath|vehicleEras|gunFaceSplit|convexCellFacets)|game[\\/]hullPointsRemoved|ui[\\/](?:uiCanvas|heroCardChunk)|app[\\/](?:lazyChunk|lazyImportRetry)|workerClientHealth)\.ts$/, includeDependenciesRecursively: false },
+            { name: 'turretSeatPlane', priority: 1, test: /[\\/]src[\\/](?:vehicles[\\/](?:turretSeatPlane|vehicleMesh|coplanarDepth|turretRingLoader|combatAnatomyCalibrationRegistry)|techTree[\\/]tiers|sim[\\/](?:detMath|vehicleEras|gunFaceSplit|convexCellFacets)|game[\\/]hullPointsRemoved|ui[\\/](?:uiCanvas|heroCardChunk)|lazy[\\/](?:lazyChunk|lazyImportRetry)|workerClientHealth)\.ts$/, includeDependenciesRecursively: false },
             // 2026-10-26 (premiere-gallery-studio, INTERACTION-REDESIGN C): the kit picker, its words and the picker menu
             // (components/picker.ts, pickerText.ts, components/pickerMenu.ts) load at boot on the game (the Garage's camo,
             // equipment and rival pickers) and the Gallery (its sort and rival menus). They ride with the pinch guard, the one
@@ -550,7 +563,11 @@ export default defineConfig({
             // three more game, cn and Gallery boot requests.
             // 2026-11-07 (integrator 269): the AS21 Redback's datums (redbackDatums.ts, pure data), read by the boot specs
             // (australiaSpecs) and the lazy builder (profiles/redback.ts); alone it was one more game, cn and Gallery boot request.
-            { name: 'fleetLayouts', test: /[\\/]src[\\/]vehicles[\\/](?:leopardXWedges|leopard2A4Kontakt1|leopard2a3B4Armor|leopard2A4FamilyArmor|leopard2CheekFrontDatums|t62mv1XArmor|christian2Armor|leopard2HullDatums|leopardA6UaLayout|marder2Frame|abramsUpgradeDatums|amx10pSkirtLayout|griffinViperLayout|m6LinebackerLayout|abramsSourceXDatums|aresApcXFrame|tos1aTagilLayout|escortFieldKitLayout|national(?:DonorTurrets|UkraineDesign|PolandDesign|ChinaDesign|RussiaDesign|ModernizationDesign)|redbackDatums|profiles[\\/](?:xk2Frame|strv122XSuppliedFrame|leopardRevolutionPrototypeFrame|leopardImprovedHull|challenger1XSuppliedFrame|gepardFrame|gm352Layout|chineseAirDefenseLayout))\.ts$/, includeDependenciesRecursively: false },
+            // 2026-11-30 (marksman-t55-skirts-280): the rubber skirts' sheet shapes (profiles/rubberSkirtSheets.ts, no imports), which
+            // the boot armour path (sourceXSovietAuxArmor) and the lazy T-80, T-55, Oplot and Object 292 builders read. It rode in
+            // t80uXApron's boot chunk until the T-55 hull became its second family; alone it was one more game, cn and Gallery
+            // boot request.
+            { name: 'fleetLayouts', test: /[\\/]src[\\/]vehicles[\\/](?:leopardXWedges|leopard2A4Kontakt1|leopard2a3B4Armor|leopard2A4FamilyArmor|leopard2CheekFrontDatums|t62mv1XArmor|christian2Armor|leopard2HullDatums|leopardA6UaLayout|marder2Frame|abramsUpgradeDatums|amx10pSkirtLayout|griffinViperLayout|m6LinebackerLayout|abramsSourceXDatums|aresApcXFrame|tos1aTagilLayout|escortFieldKitLayout|national(?:DonorTurrets|UkraineDesign|PolandDesign|ChinaDesign|RussiaDesign|ModernizationDesign)|redbackDatums|profiles[\\/](?:rubberSkirtSheets|xk2Frame|strv122XSuppliedFrame|leopardRevolutionPrototypeFrame|leopardImprovedHull|challenger1XSuppliedFrame|gepardFrame|gm352Layout|chineseAirDefenseLayout))\.ts$/, includeDependenciesRecursively: false },
             // 2026-10-19 (ac130-fx-228 r2; the game's entry is over its budget): a kill's source identity (the AC-130's and
             // the drone's label and icon, ui/killSourceIdentity.ts) is read by the loading roster at boot and by the HUD,
             // killcam, battle report, final blow and debrief; on its own it became one more boot request and one more

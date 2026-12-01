@@ -8,9 +8,10 @@
  * its map shows the battle's own objectives.
  * Copyright © 2026 Kevin B. Liu.
  *
- * Usage: NODE_OPTIONS=--max-old-space-size=4096 node tools/deploy-objectives-bake.mjs [--maps=a,b] [--resume] [--out=file]
+ * Usage: NODE_OPTIONS=--max-old-space-size=4096 node tools/deploy-objectives-bake.mjs [--maps=a,b] [--resume] [--out=file] [--check]
  * Writes public/minimaps/objectives.json after every map; --maps and --resume merge into it, and --resume skips the maps
- * it already holds. Re-run it when a map's layout or a mode's placement changes.
+ * it already holds. --check bakes the maps named (all by default) and compares, writing nothing (arch-26). The regen
+ * chain's world step `deployObjectives` re-runs it on the maps whose inputs moved (tools/changed-only/steps.mjs).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
@@ -19,6 +20,8 @@ import { createMatchPlacement, matchPlacementAnchors, placementTankRadius } from
 import { createMatchModeController } from '../src/sim/matchModes.ts';
 import { matchRulesetFor, rulesetBattlefield, rulesetObjectiveAxisM, terrainVariantFor } from '../src/sim/matchRuleset.ts';
 import { planSoloProvingRange } from '../src/game/provingRange.ts';
+// (arch-25) the fleet registers first: specs.ts alone lists 5 base ids, and the bot pool below came from those
+import '../src/vehicles/fleetRegistration.ts';
 import { BOT_TANK_IDS, getSpec } from '../src/vehicles/specs.ts';
 import { MAP_IDS } from '../src/world/maps/index.ts';
 
@@ -47,6 +50,8 @@ function rounded(value) {
   }
   return typeof value === 'number' ? Math.round(value) : value;
 }
+
+if (BOT_TANK_IDS.length < 100) throw new Error(`deploy-objectives-bake: ${BOT_TANK_IDS.length} bot ids: the fleet did not register (import src/vehicles/fleetRegistration.ts first)`);
 
 function openingState(mapId, mode, world) {
   const ruleset = matchRulesetFor(mode, null, null);
@@ -96,8 +101,11 @@ function openingState(mapId, mode, world) {
   return rounded({ ...kept, id: mode, perspectiveTeam: 'alpha' });
 }
 
-const out = existsSync(outPath) && (args.maps || args.resume) ? JSON.parse(readFileSync(outPath, 'utf8')) : { maps: {} };
+const CHECK = Boolean(args.check);
+const out = existsSync(outPath) && (args.maps || args.resume || CHECK) ? JSON.parse(readFileSync(outPath, 'utf8')) : { maps: {} };
+const stale = [];
 const write = () => {
+  if (CHECK) return;
   out.maps = Object.fromEntries(Object.entries(out.maps).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(outPath, `${JSON.stringify(out)}\n`);
 };
@@ -117,9 +125,15 @@ for (const mapId of maps) {
       console.warn(`[deploy-objectives] ${mapId} ${mode}: ${error?.message ?? error}`);
     }
   }
+  if (CHECK) { if (JSON.stringify(rounded(entry)) !== JSON.stringify(out.maps[mapId] ?? null)) stale.push(mapId); continue; }
   out.maps[mapId] = entry;
   write();
   console.log(`[deploy-objectives] ${mapId}: ${Object.keys(entry.modes).join(', ')}`);
+}
+if (CHECK) {
+  if (stale.length) { console.error(`[deploy-objectives] ${outPath} is stale for ${stale.length} map(s): ${stale.join(', ')}`); process.exit(1); }
+  console.log(`[deploy-objectives] ${outPath} current for ${maps.length} map(s)`);
+  process.exit(0);
 }
 write();
 console.log(`[deploy-objectives] wrote ${outPath} (${Object.keys(out.maps).length} maps)`);

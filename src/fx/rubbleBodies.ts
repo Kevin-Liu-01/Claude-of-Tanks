@@ -66,6 +66,8 @@ interface RubbleBodiesOptions {
   materialFor(bucket: string): THREE.Material | null;
   /** The engine context's cascade setup for a lit material (lighting.ts setupShadowMaterial). */
   setupMaterial?(material: THREE.Material): unknown;
+  /** Undoes setupMaterial for a material the bodies drop (lighting.ts releaseShadowMaterial). */
+  releaseMaterial?(material: THREE.Material): unknown;
   capacity?: number;
 }
 
@@ -86,6 +88,13 @@ export interface RubbleBodies {
    * (destruction stream, 2026-10-13; the collapse frame's bar). Returns the meshes made.
    */
   prewarm(buckets: Iterable<string>): number;
+  /**
+   * (roster-growth-279) Keeps the materials of these buckets' albedo maps and drops every other: its meshes and their
+   * geometry, its bodies, its cascade registration. The fx runtime calls it when it binds a new world, so a body material
+   * lives as long as the world whose texture it draws. Policy: one world's set at a time; a world whose maps are the same
+   * textures (a rematch on a kept world) keeps its materials and warms nothing again. Returns the materials dropped.
+   */
+  retainBuckets(buckets: Iterable<string>): number;
   /** Per render frame: the engine's fixed steps on the fx clock, the moving bodies' instances. */
   update(): void;
   shiftTime(delta: number): void;
@@ -146,10 +155,15 @@ export function createRubbleBodies(o: RubbleBodiesOptions): RubbleBodies {
   }
   // materials by albedo map: the world's texture under the world's lighting
   const materials = new Map<string, THREE.MeshStandardMaterial>();
+  function mapKeyFor(bucket: string): string {
+    const source = o.materialFor(bucket) as (THREE.Material & { map?: THREE.Texture | null }) | null;
+    const map = source?.map ?? null;
+    return map ? map.uuid : 'none';
+  }
   function materialFor(bucket: string): THREE.MeshStandardMaterial {
     const source = o.materialFor(bucket) as (THREE.Material & { map?: THREE.Texture | null }) | null;
     const map = source?.map ?? null;
-    const key = map ? map.uuid : 'none';
+    const key = mapKeyFor(bucket);
     let m = materials.get(key);
     if (!m) {
       const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0 });
@@ -250,10 +264,12 @@ export function createRubbleBodies(o: RubbleBodiesOptions): RubbleBodies {
     body.mesh.mesh.instanceMatrix.needsUpdate = true;
   }
 
-  const warmed = new Set<string>();
+  // a bucket is warm for the map it was warmed with: a new world's bucket of the same name on another texture warms again
+  const warmed = new Map<string, string>();
   function prewarmBucket(bucket: string): number {
-    if (warmed.has(bucket)) return 0;
-    warmed.add(bucket);
+    const key = mapKeyFor(bucket);
+    if (warmed.get(bucket) === key) return 0;
+    warmed.set(bucket, key);
     const before = meshes.size;
     for (const shape of BODY_SHAPES) meshFor(bucket, shape);
     return meshes.size - before;
@@ -267,6 +283,36 @@ export function createRubbleBodies(o: RubbleBodiesOptions): RubbleBodies {
       let made = 0;
       for (const bucket of buckets) made += prewarmBucket(bucket);
       return made;
+    },
+    retainBuckets(buckets) {
+      const keep = new Set<string>(['none']);
+      for (const bucket of buckets) keep.add(mapKeyFor(bucket));
+      let dropped = 0;
+      for (const [key, material] of materials) {
+        if (keep.has(key)) continue;
+        for (const [meshKey, bm] of meshes) {
+          if (bm.mesh.material !== material) continue;
+          let following = 0;
+          for (let i = 0; i < INSTANCES; i++) {
+            const handle = bm.slotHandle[i]!;
+            if (handle < 0) continue;
+            following++;
+            live.delete(handle);
+            pool.release(handle);
+          }
+          settled = Math.max(0, settled - (bm.used - following));
+          group.remove(bm.mesh);
+          bm.mesh.geometry.dispose(); // paletteGeometry makes each mesh its own
+          bm.mesh.dispose();
+          meshes.delete(meshKey);
+        }
+        o.releaseMaterial?.(material);
+        material.dispose(); // its map is the world's, never disposed here
+        materials.delete(key);
+        dropped++;
+      }
+      for (const [bucket, key] of warmed) if (!keep.has(key)) warmed.delete(bucket);
+      return dropped;
     },
     takes(shape, lx, ly, lz) {
       if (capacity <= 0 || !BODY_SHAPES.has(shape)) return false;

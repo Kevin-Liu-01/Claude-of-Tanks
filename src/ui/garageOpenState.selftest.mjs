@@ -10,7 +10,7 @@ import { createBootReadiness } from '../app/bootReadiness.ts';
 import { CONSUMABLES_PICKER_CLOSED, nextConsumablesPicker } from './garageConsumables.ts';
 import { createCustomCamoStudioAccess } from './customCamoStudioAccess.ts';
 import { stripTypeScriptTypes } from 'node:module';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 // (round 8 Y4 residual fix-up r1: case 10 runs garage.ts's own launchBattle and onKey, and hands a start to the real entry)
 import { runMainStatements } from '../app/mainComposition.test-support.mjs';
 import { createSoloBattleEntryRuntime } from '../game/soloBattleEntryRuntime.ts';

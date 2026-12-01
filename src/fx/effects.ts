@@ -691,10 +691,20 @@ export interface FxRuntime {
   propBreak(kind: string, pos: THREE.Vector3, dir: THREE.Vector3, heightM?: number): void;
   /** The combat warm: a building's first damage's programs (structureStages.warm) at `pos`; resetAll clears it. */
   warmStructures(pos: THREE.Vector3): number;
+  /** (shader-key-mask-279-fb) The fracture's warm casters alone at `pos` (fractureStages.warm: one triangle a structure
+   *  surface material and its room's, in the layout a face, body or heap of it draws), for the deployment's depth warm
+   *  (combatWarmComposition stageFractureCasters); clearFractureCasters takes them away. The meshes laid. */
+  warmFractureCasters(pos: { x: number; y: number; z: number }): number;
+  clearFractureCasters(): void;
   /** (battle-spikes-253) The world's structure materials patched for the collapse mask now (attachWorld), so a warm that
    *  compiles the world after this builds the masked programs the battle draws (the MP entry compiled the unpatched ones
    *  and its black watchdog linked twelve masked variants synchronously, 1.4 s). Idempotent per world. */
   prepareWorldMaterials(): void;
+  /** (roster-growth-279) A released world's bindings go: its structure materials and warm surfaces, the rubble's
+   *  materials on its textures, the rubble bodies' environment over its records, its structure seam and looks, and its
+   *  ground overlay (each binds afresh on the next world). Another world's release changes nothing. True when it let
+   *  one go. */
+  releaseWorld(world: unknown): boolean;
   setFrozen(frozen: boolean, atTimeS?: number | null): void;
   resetSeed(seed: number): void;
   /** Pin the shared fx clock to exactly `atTimeS` (every live stamp keeps its age). */
@@ -1338,9 +1348,10 @@ function* createFxSteps(
     configureGunshipMaterials({ setup: (m) => engineCtx.setupShadowMaterial?.(m), release: (m) => engineCtx.releaseShadowMaterial?.(m) });
   }
   // A drone whose flight ends in the air flies home over the battle world and lands on its carrier's dock.
-  let droneWorldSeam: FxWorldSeam | null = null;
+  // (roster-growth-280) Each raycast asks for the world it flies over; none is kept between them. A kept seam held the
+  // last flight's world through the Garage until the next battle's drone replaced it (releaseWorld never saw it).
   const droneWorld = { raycast: (origin: { x: number; y: number; z: number }, direction: { x: number; y: number; z: number }, maxDist: number) =>
-    droneWorldSeam?.raycast?.(origin, direction, maxDist) ?? null };
+    world?.()?.raycast?.(origin, direction, maxDist) ?? null };
   // (round 2 of the 2026-11-02 audit, U31) rounds a network view reports out of view while they fly ('shell:unseen'): the
   // hold left (s of the fx clock, so no stamp to rebase) through which their records are held undrawn instead of ended
   // by the absence grace: a tracer keeps its belt place, a missile its trail and wire, a drone its airframe and no flight
@@ -1350,7 +1361,7 @@ function* createFxSteps(
   const roundHeld = (id: ShellId): boolean => unseenRounds.has(id);
   const drones = createDronePresentation(group, {
     held: roundHeld,
-    world: () => { droneWorldSeam = world?.() ?? null; return droneWorldSeam?.raycast ? droneWorld : null; },
+    world: () => (world?.()?.raycast ? droneWorld : null),
     resolveCarrier: (ownerId) => {
       const owner = decalEntityFor(ownerId as ShellId);
       if (!owner) return null;
@@ -1435,7 +1446,8 @@ function* createFxSteps(
     ? createRubbleBodies({ now: () => particles.getTime(), environment: bodyEnvironment, capacity: RUBBLE_BODY_CAPACITY,
       materialFor: (bucket) => bucketMaterials.get(bucket)?.material
         ?? bucketAliases(bucket).map((alias) => bucketMaterials.get(alias)?.material).find(Boolean) ?? null,
-      setupMaterial: (material) => engineCtx?.setupShadowMaterial?.(material) })
+      setupMaterial: (material) => engineCtx?.setupShadowMaterial?.(material),
+      releaseMaterial: (material) => engineCtx?.releaseShadowMaterial?.(material) })
     : null;
   timeShifts.add('rubbleBodies', rubble);
   if (rubble) group.add(rubble.group);
@@ -1547,6 +1559,26 @@ function* createFxSteps(
       const known = bucketMaterials.get(info.bucket);
       if (!known || (known.batched && !info.batched)) bucketMaterials.set(info.bucket, { material, batched: info.batched });
     });
+    // (roster-growth-279) the rubble's materials draw the world's textures: those of a world no longer bound go with it
+    rubble?.retainBuckets(bucketMaterials.keys());
+  }
+  /** Every cache here keyed to a world lets the released one go (each kept it until the next world replaced it): the
+   *  structure materials' binding, the rubble bodies' environment over its records, the structure seam and its looks,
+   *  and the ground overlay the landing lattice last read. */
+  function releaseWorld(w: unknown): boolean {
+    if (!w) return false;
+    let released = false;
+    if (patchedWorld === w) {
+      patchedWorld = null;
+      bucketMaterials.clear();
+      warmSurfaces.length = 0;
+      rubble?.retainBuckets([]);
+      released = true;
+    }
+    if (bodyWorld === w) { bodyWorld = null; bodyEnv = null; released = true; }
+    if (seamWorld === w) { seamWorld = null; looks.clear(); released = true; }
+    if (released) { groundOverlayRef = null; groundEpoch++; }
+    return released;
   }
   if (vol) group.add(vol.group);
   // (FX lane 10-14) a missile's smoke trail, a soft tube born at its nozzle (missileTrails.ts), and a wire-guided missile's
@@ -8460,6 +8492,14 @@ function* createFxSteps(
     prepareWorldMaterials(): void {
       attachWorld();
     },
+    warmFractureCasters(pos: { x: number; y: number; z: number }): number {
+      attachWorld();
+      return fractureStages ? fractureStages.warm(pos, warmSurfaces) : 0;
+    },
+    clearFractureCasters(): void {
+      fractureStages?.clearWarm();
+    },
+    releaseWorld,
     warmStructures(pos: THREE.Vector3): number {
       attachWorld();
       const laid = stages ? stages.warm(pos, bucketMaterials.keys()) : 0;

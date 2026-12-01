@@ -12,7 +12,7 @@
 //                  tools/vercel-output-immutable.mjs and its --check. The pulled .vercel/.env*.local files
 //                  are deleted in a finally block. A build records nothing in the cache: it writes its own
 //                  file list to .vercel/cot-release.json beside the output (never uploaded).
-//   deploy <sha>   check the build's own file list, vercel deploy --prebuilt --prod --archive=tgz from that
+//   deploy <sha>   refuse a version not past the last docs/DEPLOYS.md row; check the build's own file list, vercel deploy --prebuilt --prod --archive=tgz from that
 //                  worktree with the git metadata of <sha>, then record the release in the cache, then verify, then
 //                  remove the worktree (--keep keeps it, --no-verify skips verify). (2026-11-02 audit S5) The deploy is
 //                  irreversible and live at once, so the release is recorded before verify: a verify that fails (the
@@ -34,6 +34,12 @@
 //                  <sha> but unrecorded (round 2 U39), with --record-only=<name>: record that Worker at <sha> without a
 //                  deploy (no worktree, no wrangler), the command that error names.
 //   clean <sha>    remove the build worktree of <sha>.
+//
+// The release (Kevin 2026-12-01): package.json's version at <sha> is the release, then a patch ("280.0.0" is 280,
+// "280.1.0" its hotfix 280.1; tools/appVersion.ts). `build` and `deploy` read it from the commit, refuse one that is not
+// past the newest release in that commit's docs/DEPLOYS.md (and this checkout's), and `deploy` titles the deployment
+// "Release <release> (<sha7>)" itself: there is no --title, so a deploy is never untitled (279.1 went out without one and
+// the dashboard showed the last commit's subject, read as 280 being live).
 //
 // Options: --scope=<team> (env COT_VERCEL_SCOPE; default kl01s-projects), --site=<origin>
 // (default https://cot.kevinliu.studio), --dir=<build worktree> (default <tmp>/cot-release-<sha12>).
@@ -59,6 +65,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listHashedAssets } from './vercel-output-immutable.mjs';
 import { claimOwnedLock, reapDeadLock, releaseOwnedLock } from './capture-lock.mjs';
+import { releaseFromPackageVersion } from './appVersion.ts';
 
 export const RELEASE_DEFAULTS = Object.freeze({
   scope: 'kl01s-projects',
@@ -87,7 +94,7 @@ export function parseReleaseArgs(argv, env = process.env) {
   const [command, ...rest] = argv;
   if (!COMMANDS.has(command)) throw new Error(`Usage: node tools/release.mjs <${[...COMMANDS].join('|')}> [<sha>] [options] [--dry-run]`);
   const options = { command, sha: null, dryRun: false, scope: env.COT_VERCEL_SCOPE || RELEASE_DEFAULTS.scope,
-    site: RELEASE_DEFAULTS.site, dir: null, title: null, ref: RELEASE_DEFAULTS.ref, to: null, only: null,
+    site: RELEASE_DEFAULTS.site, dir: null, ref: RELEASE_DEFAULTS.ref, to: null, only: null,
     attempts: 12, intervalMs: 10_000, sweep: false, keep: false, verify: true, recordOnly: null,
     assetCache: defaultAssetCacheDir(env), carryReleases: ASSET_CARRY_DEFAULTS.releases, carryMaxBytes: ASSET_CARRY_DEFAULTS.maxBytes };
   for (const arg of rest) {
@@ -101,7 +108,7 @@ export function parseReleaseArgs(argv, env = process.env) {
     else if (flag === '--scope' && /^[\w.-]+$/.test(value)) options.scope = value;
     else if (flag === '--site' && /^https?:\/\/[^/\s]+$/.test(value)) options.site = value;
     else if (flag === '--dir' && value) options.dir = resolve(value);
-    else if (flag === '--title' && value && command === 'deploy') options.title = value;
+    else if (flag === '--title') throw new Error('--title is gone: deploy titles the deployment "Release <release> (<sha7>)" from package.json\'s version at the commit');
     else if (flag === '--ref' && /^[\w./-]+$/.test(value) && command === 'deploy') options.ref = value;
     else if (flag === '--to' && /^[\w.:/-]+$/.test(value) && command === 'rollback') options.to = value;
     else if (flag === '--only' && /^[a-z][\w-]*$/.test(value) && command === 'workers') options.only = value;
@@ -122,7 +129,7 @@ export function parseReleaseArgs(argv, env = process.env) {
 /**
  * `vercel pull` writes this project's sensitive variables as the literal [SENSITIVE]; vite build refuses
  * such a VITE_* value (tools/publicBuildEnv.ts), and an unset one resolves the official Workers from
- * src/officialHost.ts. Only those redacted browser-visible lines are dropped; every other line, secrets
+ * src/deploymentPolicy.ts. Only those redacted browser-visible lines are dropped; every other line, secrets
  * included, is left exactly as pulled. Returns the names dropped, never a value.
  */
 export function stripRedactedPublicEnv(text) {
@@ -155,15 +162,88 @@ export function githubSlug(url) {
   return match ? { org: match[1], repo: match[2] } : null;
 }
 
-/** The `-m key=value` deployment metadata the CLI deploy has always attached (branch link, title). */
-export function deployMetadata({ commit, subject, author, title, ref = RELEASE_DEFAULTS.ref, org = RELEASE_DEFAULTS.githubOrg,
+/**
+ * The `-m key=value` deployment metadata the CLI deploy has always attached (branch link, title). The title is required:
+ * the dashboard shows githubCommitMessage, and without a title it showed the commit's subject (the 279.1 deploy read as 280).
+ */
+export function deployMetadata({ commit, author, title, ref = RELEASE_DEFAULTS.ref, org = RELEASE_DEFAULTS.githubOrg,
   repo = RELEASE_DEFAULTS.githubRepo, repoId = RELEASE_DEFAULTS.githubRepoId, login = RELEASE_DEFAULTS.githubLogin }) {
-  const name = title || subject;
+  if (!title) throw new Error('a deployment needs its title (releaseTitle: "Release <release> (<sha7>)")');
+  const name = title;
   return Object.entries({
     githubDeployment: '1', githubCommitRef: ref, githubCommitSha: commit, githubCommitMessage: name,
     githubCommitAuthorName: author, githubCommitAuthorLogin: login, githubOrg: org, githubRepo: repo, githubRepoId: repoId,
     githubCommitOrg: org, githubCommitRepo: repo, githubCommitRepoId: repoId, title: name, gateHead: commit,
   }).flatMap(([key, value]) => ['-m', `${key}=${value}`]);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The release number (Kevin 2026-12-01): package.json's version, the deploy title and the DEPLOYS guard
+
+/** "Release 280.1 (69a9fdc)": the deployment's title on the Vercel dashboard. */
+export function releaseTitle(release, commit) {
+  if (!/^\d+(?:\.\d+)?$/.test(String(release))) throw new Error(`Not a release: ${release}`);
+  if (!/^[0-9a-f]{7,40}$/.test(String(commit))) throw new Error(`Not a commit: ${commit}`);
+  return `Release ${release} (${commit.slice(0, 7)})`;
+}
+
+/** A release id's numeric parts ("279.1" -> [279, 1]), or null for a row that names none ("278-live", "227m"). */
+export function releaseParts(id) {
+  return /^\d+(?:\.\d+)*$/.test(String(id).trim()) ? String(id).trim().split('.').map(Number) : null;
+}
+
+/** Orders two releases' parts, missing parts read as 0 (280 = 280.0 < 280.1). */
+export function compareReleases(a, b) {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0);
+    if (d) return Math.sign(d);
+  }
+  return 0;
+}
+
+/** The newest release docs/DEPLOYS.md records (its table rows' first cell), or null: "279.1". */
+export function lastDeployedRelease(deploysText) {
+  let last = null;
+  for (const line of String(deploysText ?? '').split('\n')) {
+    const id = /^\|\s*([^|]+?)\s*\|/.exec(line)?.[1];
+    const parts = id == null ? null : releaseParts(id);
+    if (parts && (!last || compareReleases(parts, last.parts) > 0)) last = { id, parts };
+  }
+  return last?.id ?? null;
+}
+
+/**
+ * The release `packageVersion` names, checked against the last deployed one: throws, naming the last release, unless
+ * the version is past it. Returns { release, lastDeployed }.
+ */
+export function checkReleaseBumped(packageVersion, deploysTexts) {
+  const release = releaseFromPackageVersion(packageVersion);
+  const lasts = (Array.isArray(deploysTexts) ? deploysTexts : [deploysTexts]).map(lastDeployedRelease).filter(Boolean);
+  const lastDeployed = lasts.sort((a, b) => compareReleases(releaseParts(b), releaseParts(a)))[0] ?? null;
+  if (lastDeployed && compareReleases(releaseParts(release), releaseParts(lastDeployed)) <= 0) {
+    throw new Error(`package.json's version ${packageVersion} is release ${release}, not past the last deployed release ${lastDeployed} `
+      + `(docs/DEPLOYS.md): bump package.json's version first (a release N is "N.0.0", its hotfix N.1 is "N.1.0")`);
+  }
+  return { release, lastDeployed };
+}
+
+/**
+ * The release at `commit` in `root`: package.json's version there, checked against the newest DEPLOYS row of that commit
+ * and of this checkout (a row committed after the commit still counts). Read-only git; dry runs read it too.
+ */
+export function releaseAt(root, commit) {
+  const show = (path) => { try { return gitText(root, 'show', `${commit}:${path}`); } catch { return ''; } };
+  const packageText = show('package.json');
+  if (!packageText) throw new Error(`${commit.slice(0, 12)} has no package.json`);
+  const version = String(JSON.parse(packageText).version ?? '');
+  const local = join(root, 'docs', 'DEPLOYS.md');
+  const checked = checkReleaseBumped(version, [show('docs/DEPLOYS.md'), existsSync(local) ? readFileSync(local, 'utf8') : '']);
+  return { ...checked, version, title: releaseTitle(checked.release, commit) };
+}
+
+/** The first cells of the DEPLOYS row an operator appends for this release. */
+export function deploysRowStart({ release, commit, title }) {
+  return `| ${release} | <date time zone> | ${commit.slice(0, 9)} | ${title}, `;
 }
 
 /**
@@ -500,6 +580,9 @@ function recordRelease(options, { commit, dir, runner }) {
 async function build(options, { root, runner }) {
   const commit = resolveCommit(root, options.sha);
   const dir = buildDir(options, commit);
+  // the release is checked before any work: a version not past the last DEPLOYS row stops here, not at the deploy
+  const plan = releaseAt(root, commit);
+  runner.note(`release ${plan.release} (package.json ${plan.version}; last deployed ${plan.lastDeployed ?? 'none'})`);
   await checkVercelCli(runner);
   if (existsSync(dir)) {
     if (gitText(dir, 'rev-parse', 'HEAD') !== commit) throw new Error(`${dir} holds another commit; node tools/release.mjs clean <sha> first`);
@@ -549,13 +632,16 @@ async function build(options, { root, runner }) {
 async function deploy(options, { root, runner, fetchImpl }) {
   const commit = resolveCommit(root, options.sha);
   const dir = buildDir(options, commit);
+  // the release and its title come from package.json at the commit; a version not past the last DEPLOYS row stops here
+  const plan = releaseAt(root, commit);
+  runner.note(`release ${plan.release} (package.json ${plan.version}; last deployed ${plan.lastDeployed ?? 'none'})`);
+  runner.note(`title: ${plan.title}`);
   await checkVercelCli(runner);
   if (!runner.dryRun && !existsSync(join(dir, '.vercel', 'output'))) throw new Error(`no prebuilt output in ${dir}: node tools/release.mjs build ${options.sha}`);
   if (!runner.dryRun && gitText(dir, 'rev-parse', 'HEAD') !== commit) throw new Error(`${dir} holds another commit`);
   let slug = null;
   try { slug = githubSlug(gitText(root, 'remote', 'get-url', 'origin')); } catch { /* defaults */ }
-  const metadata = deployMetadata({ commit, subject: gitText(root, 'log', '-1', '--format=%s', commit),
-    author: gitText(root, 'log', '-1', '--format=%an', commit), title: options.title, ref: options.ref,
+  const metadata = deployMetadata({ commit, author: gitText(root, 'log', '-1', '--format=%an', commit), title: plan.title, ref: options.ref,
     org: slug?.org, repo: slug?.repo && slug.repo.toLowerCase() === RELEASE_DEFAULTS.githubRepo.toLowerCase() ? RELEASE_DEFAULTS.githubRepo : slug?.repo });
   // the build's own file list is checked before the irreversible step, so a wrong or missing one stops a release that is
   // not live yet (it was found only once the release was live)
@@ -583,6 +669,7 @@ async function deploy(options, { root, runner, fetchImpl }) {
     }
   }
   if (!options.keep) await runner.run(['git', 'worktree', 'remove', '--force', dir], { cwd: root });
+  runner.note(`append the docs/DEPLOYS.md row: ${deploysRowStart({ ...plan, commit })}…`);
 }
 
 /** A release deployed straight with the Vercel CLI (e.g. --archive=tgz by hand): verify it is live, then record it. */

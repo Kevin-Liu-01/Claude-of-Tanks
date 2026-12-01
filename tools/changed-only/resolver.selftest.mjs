@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { balanceTokens, computeState, emptyManifest, installDrift, parseManifest, recordStep, refreshComponents, resolveChanged as resolveRaw,
-  serializeManifest, stampedInKeys, toolchainChange, toolchainOf, unexplainedIds } from './fingerprint.mjs';
+  lockDigest, serializeManifest, stampedInKeys, toolchainChange, toolchainOf, unexplainedIds } from './fingerprint.mjs';
 import { createGraph } from './graph.mjs';
 import { SPEC_COMBAT, SPEC_REST } from './steps.mjs';
 import { tokenPin } from './world.mjs';
@@ -216,6 +216,19 @@ put('package-lock.json', '{"lockfileVersion":3}\n');
   const heaps = ['--max-old-space-size=4096', '--max-old-space-size=8192 --import=file:///w/tools/selftest-observe.mjs']
     .map((options) => computeState({ root, steps: baseSteps(), env: { NODE_OPTIONS: options }, rows: rowsData(), cacheDir, config }).toolchain);
   assert.deepEqual([heaps[0] === heaps[1], heaps[0] === s0.toolchain], [true, true], 'NODE_OPTIONS keys nothing');
+  // (release-version-280) a release bump: npm mirrors package.json's version into the lock's top level and its "" package
+  const releaseLock = (version) => lockText.replace('{"lockfileVersion":3,', `{"version":"${version}","lockfileVersion":3,`)
+    .replace('"":{"name":"x"}', `"":{"name":"x","version":"${version}"}`);
+  put('co0/package-lock.json', releaseLock('280.0.0'));
+  put('co1/package-lock.json', releaseLock('280.1.0'));
+  assert.equal(toolchainOf(checkouts[1]).toolchain, toolchainOf(checkouts[0]).toolchain, 'a release bump in the lock moves no toolchain');
+  // control: the same digest with the blanking removed, the same bump moves the key
+  const unblanked = (dir) => lockDigest(readFileSync(join(dir, 'package-lock.json'), 'utf8'), { blankRootVersion: false });
+  assert.notEqual(unblanked(checkouts[1]), unblanked(checkouts[0]), 'control: unblanked, a release bump moves the key');
+  assert.equal(lockDigest(releaseLock('280.0.0')), lockDigest(lockText), 'blanked, a bumped lock keys as one with no version');
+  put('co1/package-lock.json', releaseLock('280.1.0').replace('0.180.0', '0.181.0'));
+  assert.notEqual(toolchainOf(checkouts[1]).toolchain, toolchainOf(checkouts[0]).toolchain, 'control: a dependency edit beside it still moves it');
+  put('co0/package-lock.json', lockText);
   put('co1/package-lock.json', lockText.replace('0.180.0', '0.181.0'));
   assert.notEqual(toolchainOf(checkouts[1]).toolchain, one.toolchain, 'control: a lock edit moves the toolchain');
   assert.deepEqual(installDrift(checkouts[1]), ['three 0.180.0 installed, 0.181.0 locked'], 'and its old install is named as drift');

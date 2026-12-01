@@ -389,8 +389,52 @@ let phoneDropped = 0;
   assert.equal(named(r, 'fx-landmark-piece-').length, 0, 'the reset takes the pieces away');
 }
 
+// ---- (shader-key-mask-279-fb; inherited from 278) the warm's casters each draw their shadow through a depth material of
+// their own: three's shared one re-resolves its program only on some state changes (not a draw's normals or the map it
+// copies), so a caster drawn through it took the program the draw before had left, and a flying body linked the one with
+// normals and no map at a battle's first collapse (tools/destruction-first-use.browser.selftest.mjs)
+{
+  const r = rig();
+  const plain = new THREE.MeshStandardMaterial({ name: 'plaster' });
+  const mapped = new THREE.MeshStandardMaterial({ name: 'stone', map: new THREE.Texture() });
+  const uvGeometry = () => { const g = new THREE.BufferGeometry(); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(6), 2)); return g; };
+  const surfaces = [{ material: plain, geometry: uvGeometry() }, { material: mapped, geometry: uvGeometry() }];
+  const casters = () => r.group.children.filter((mesh) => mesh.name === 'fx-fracture-warm');
+  assert.ok(r.fx.warm({ x: 1, y: 2, z: 3 }, surfaces) >= 2, 'the warm lays a caster a surface material');
+  const first = casters();
+  for (const mesh of first) {
+    assert.ok(mesh.castShadow && mesh.geometry.getAttribute('normal'), 'a caster with normals, as a body');
+    assert.ok(mesh.customDepthMaterial?.isMeshDepthMaterial, `${mesh.material.name}: its own depth material`);
+    assert.equal(mesh.customDepthMaterial.depthPacking, THREE.RGBADepthPacking, 'at the packing every shadow draw takes');
+  }
+  // uuids, never the materials: a failed equality assert on a material dumps and diffs both (object3d-assert-lint)
+  const depthOf = (material) => first.find((mesh) => mesh.material === material)?.customDepthMaterial?.uuid;
+  assert.ok(depthOf(plain) && depthOf(mapped), 'each surface material\'s caster names its depth material');
+  assert.notEqual(depthOf(plain), depthOf(mapped),
+    'one depth material a surface material: each resolves the program its own map asks for');
+  let disposed = 0;
+  for (const mesh of first) mesh.customDepthMaterial.addEventListener('dispose', () => { disposed += 1; });
+  r.fx.clearWarm();
+  assert.equal(casters().length, 0, 'clearWarm takes the casters away');
+  r.fx.warm({ x: 1, y: 2, z: 3 }, surfaces);
+  assert.equal(casters().find((mesh) => mesh.material === plain)?.customDepthMaterial?.uuid, depthOf(plain), 'a later warm keeps the same one');
+  r.fx.reset();
+  assert.equal(casters().length, 0, 'the reset takes them away');
+  assert.equal(disposed, 0, 'and never disposes their depth materials (a release would drop the program a body needs)');
+}
+
+// (roster-growth-279) the fracture's reset resets its hanging sweep (nothing did: the sweep's builds and its floors' memo
+// kept the last structure, and its world, through the Garage)
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('./fractureStages.ts', import.meta.url), 'utf8');
+  const resetBody = /\n {4}reset\(\) \{([\s\S]*?)\n {4}\},/.exec(src)?.[1] ?? '';
+  assert.match(resetBody, /hangingSweep\.reset\(\);/, 'the fracture\'s reset resets its hanging sweep');
+  assert.doesNotMatch(resetBody.replace('hangingSweep.reset();', ''), /hangingSweep\.reset\(\);/, 'control: without the call the pin fails');
+}
 console.log(`fractureStages.selftest: sections on — a sim hole broke the wall (${A.faces} faces drawn, no kit hole), the fallen section threw `
   + `${A.thrown} bodies that lie on the ground or the stub, the roof's ${A.roofPieces} slabs lay on the upper floor until its storey dropped; `
   + 'sections off — rounds broke the walls and the house came down as its own pieces; the same twice, the reset byte for byte; '
   + `the phone — the kit's holes and falls, its sweep alone left nothing hanging and brought down the chimney's head (${phoneDropped} piece${phoneDropped === 1 ? '' : 's'}) once its roof frame went; `
-  + 'the lift bridge\'s arms, leaves and counterweights fell at their stages and lie on the bed and the approach PASS');
+  + 'the lift bridge\'s arms, leaves and counterweights fell at their stages and lie on the bed and the approach; '
+  + 'the warm\'s casters each draw through a depth material of their own PASS');

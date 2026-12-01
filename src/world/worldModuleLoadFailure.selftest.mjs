@@ -4,7 +4,7 @@
 // Every world build awaits the map module (main.ts `loadModule: () => import('./world/map.ts')`). The coordinator held it
 // in a hand-made memo (`if (!modulePromise) modulePromise = dependencies.loadModule()`) that kept a rejection for the
 // document: one failed transfer (a Garage speculation or an intent prefetch during an offline blip) failed every later
-// battle's world build until a reload. Now it is an app/lazyChunk.ts chunk: the next build asks again at once after one
+// battle's world build until a reload. Now it is an lazy/lazyChunk.ts chunk: the next build asks again at once after one
 // failure, then past the policy's backoff (2, 4 ... s), never while offline, and builds once the network is back.
 import assert from 'node:assert/strict';
 import * as THREE from 'three';

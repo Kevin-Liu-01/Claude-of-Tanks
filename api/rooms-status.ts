@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { OFFICIAL_ROOMS_URL } from './_lib/policy.ts';
+import { OFFICIAL_ROOMS_URL } from '../src/deploymentPolicy.ts';
 
 /**
  * GET /api/rooms-status (security audit 2026-10-22, NV-5/NV-9; owner ruling 2026-10-23: the account stays on Workers

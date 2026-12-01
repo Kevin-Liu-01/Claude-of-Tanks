@@ -13,7 +13,7 @@ import { createSelftestCache, REPO_ROOT, SELFTEST_BROAD_DIRS } from './selftest-
 import { resolveSelftestCacheDir } from './selftest-cache-dir.mjs';
 import { createHash } from 'node:crypto';
 import { admissionOrder, createRuntimeIndex, DURATION_SNAPSHOT_URL, durationSnapshotText, loadDurationSnapshot,
-  parseShard, partitionShards, selectReceipts, snapshotWeights, splitGlobs } from './selftest-schedule.mjs';
+  globToRegExp, parseShard, partitionShards, selectReceipts, snapshotWeights, splitGlobs } from './selftest-schedule.mjs';
 
 // These real browser regressions own the shared lease inside their processes.
 // Other subprocess tests either remain CPU-only or reject browser CLI input
@@ -98,6 +98,12 @@ export const SELFTEST_FIXTURE_KEYED_FILES = Object.freeze([
   'tools/changed-only/fleet-partition.selftest.mjs',
   // 274: the same static reads, with replayed edits overlaid in memory (graph.mjs overlay)
   'tools/changed-only/regen-keys.selftest.mjs',
+  // arch-18: the same, with moves, renames and edits overlaid (overlay adds and deletes files) and a temporary fixture tree
+  'tools/changed-only/path-blind-keys.selftest.mjs',
+  // 279: the same, with shader-region edits overlaid
+  'tools/changed-only/shader-text.selftest.mjs',
+  // 279: the same, with string-catalog edits overlaid
+  'tools/changed-only/catalog-keys.selftest.mjs',
   // the release plan and its CLI driven with fake runners; the planned tools are argument lists
   'tools/tank-release-plan.selftest.mjs',
   // the provenance CLI's blob-keyed digest cache (272) on a Git repository it writes in tmpdir; never this checkout's index
@@ -123,10 +129,20 @@ export const SELFTEST_DECLARED_INPUTS = Object.freeze(Object.fromEntries([
   // round 2 U38: the chain's GPU holds go through the one hold wrapper (chain-lifecycle runInCaptureHold) and its Vite child
   'tools/capture-hold.mjs', 'tools/vite-child.mjs',
   'tools/selftest-inputs.mjs', 'tools/id-list.mjs', 'tools/browser-id-chunks.mjs', 'tools/browser-id-caps.mjs',
+  // arch-16 (T-graph-2): the graph resolves named inputs with the one resolver, resolveInputPath
+  'tools/static-import-closure.mjs',
   'tools/browser-launch.mjs', 'tools/icons-page-public.mjs', 'tools/served-public.mjs', 'tools/gate-page-public.mjs',
   'tools/page-catalog-keys.mjs', 'tools/game-readiness.mjs',
   // 274: game-readiness writes the finished tutorial record its skip script seeds (TUTORIAL_FINISHED_RECORD)
-  'src/ui/tutorial/tutorialRecord.ts'])])));
+  'src/ui/tutorial/tutorialRecord.ts',
+  // practice audit 2026-11-26: the graph cache and the hold log live under the user's home (cotCacheDir, cotLogPath)
+  'tools/durable-paths.mjs',
+  // 279: catalog-keys.selftest holds the string catalogs by name to the locale table (SUPPORTED_LOCALES)
+  'src/ui/localePrefix.ts',
+  // arch-21 (T-tools-6): the chain's preflight reads the oracle pins (and the Barak source's, through its owner)
+  'tools/oracle-pins.mjs', 'tools/barak-source-openings.mjs', 'tools/contig-grid.mjs',
+  // arch-22 (T-tools-7): the capture lock asks its backfill policy
+  'tools/capture-backfill.mjs'])])));
 
 // Test-speed R9a (2026-10-16): a judge merges the records other receipts of the same run wrote
 // and plays whatever nobody else plays in the run. server/battlePacing.selftest.mjs judges the
@@ -150,7 +166,10 @@ export const SELFTEST_GRAPH_GUARD = `--import=${new URL('./assert-graph-guard.mj
 // ...and tools/selftest-observe.mjs: what the receipt and every process it starts read, listed and probed (266), which
 // keys its PASS beside the static closure and selects it in lane mode. It records only with an observe directory.
 export const SELFTEST_OBSERVER = `--import=${new URL('./selftest-observe.mjs', import.meta.url).href}`;
-const SELFTEST_PRELOADS = [SELFTEST_GRAPH_GUARD, SELFTEST_OBSERVER];
+// ...and tools/roster-read-guard.mjs (arch-25): a receipt that reads the tank roster before the fleet registered fails,
+// naming the cause (specs.ts alone lists 5 base ids; two receipts passed vacuously on them)
+export const SELFTEST_ROSTER_GUARD = `--import=${new URL('./roster-read-guard.mjs', import.meta.url).href}`;
+const SELFTEST_PRELOADS = [SELFTEST_GRAPH_GUARD, SELFTEST_OBSERVER, SELFTEST_ROSTER_GUARD];
 
 // The environment the result cache keys receipts on: a copy taken before the run directory is
 // set, without it. The directory's path changes every run and a receipt reads only what its own
@@ -512,14 +531,20 @@ function writeDurationsConflict(options) {
 }
 /** --only within the selected tier; a selection that matches only another tier's receipts says which suite holds them. */
 function selectTier(tiered, registered, options) {
-  try { return selectReceipts(tiered, options.only); }
-  catch (error) {
-    let elsewhere = [];
-    try { elsewhere = selectReceipts(registered, options.only); } catch { throw error; }
+  // Each --only entry that selects nothing here fails the run, named, also when other entries still select (a partial
+  // drop used to pass with fewer receipts than were asked for): one whose receipts sit in another tier says where, one
+  // that matches no registered receipt at all (a stale path) says so (Main 2026-11-29: fail closed).
+  const dropped = options.only.flatMap((glob) => {
+    const pattern = globToRegExp(glob);
+    if (tiered.some((file) => pattern.test(file))) return [];
+    const elsewhere = registered.filter((file) => pattern.test(file));
+    if (!elsewhere.length) return [`--only=${glob} matched no registered receipt`];
     const suites = [...new Set(elsewhere.map((file) => manualSuiteOf(file) ?? 'default'))];
-    throw new Error(`--only=${options.only.join(',')} matched no ${options.tier}-tier receipt; it matches ${elsewhere.length} in `
-      + `${suites.join(', ')} (${suites.includes('default') ? 'drop --heavy' : `npm run test:heavy -- ${suites.join(' ')}`})`);
-  }
+    return [`--only=${glob} matched no ${options.tier}-tier receipt; it matches ${elsewhere.length} in ${suites.join(', ')} `
+      + `(${suites.includes('default') ? 'drop --heavy' : `npm run test:heavy -- ${suites.join(' ')}`})`];
+  });
+  if (dropped.length) throw new Error(dropped.join('\n'));
+  return selectReceipts(tiered, options.only);
 }
 
 /**
@@ -569,6 +594,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     // Gate P18: proofs are keyed on the root commit; the first run adopts the URL-keyed store.
     const cacheLocation = resolveSelftestCacheDir(REPO_ROOT, childEnv);
     if (cacheLocation.adoption === 'linked') console.log(`[selftests] result cache now keyed on the ${cacheLocation.identity}; adopted ${cacheLocation.legacyDir}`);
+    if (cacheLocation.move === 'moved' || cacheLocation.move === 'merged') console.log(`[selftests] result cache ${cacheLocation.move} out of $TMPDIR into ${cacheLocation.dir} (a reboot no longer clears it)`);
+    else if (cacheLocation.move === 'failed') console.log(`[selftests] could not make ${cacheLocation.dir}; using ${cacheLocation.tmpDir} (a reboot clears it)`);
     const cache = createSelftestCache({ alwaysRun: SELFTEST_FRESH_FILES, fixtureKeyed: SELFTEST_FIXTURE_KEYED_FILES,
       declaredInputs: SELFTEST_DECLARED_INPUTS,
       env: selftestCacheEnv(childEnv), cacheDir: cacheLocation.dir });

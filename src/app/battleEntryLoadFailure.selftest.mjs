@@ -5,8 +5,8 @@
 // the player never asked for, made warmFirstBattleCovered reject, and the solo entry awaits it with no catch, so every
 // later solo entry failed at "Preparing effects" though the warm is optional. The mission-attachment visual was kept the
 // same way, and the FX gate that every battle, Studio and shot frame waits on awaits it. Both are now one
-// app/lazyChunk.ts: the covered warm skips on a load failure (the deferred warm does it in play) and the attachment
-// resolves without a mount, and the next ask loads each (app/lazyChunk.ts: at once after one failure, then past a backoff). A chunk "fails" as a browser's does when the
+// lazy/lazyChunk.ts: the covered warm skips on a load failure (the deferred warm does it in play) and the attachment
+// resolves without a mount, and the next ask loads each (lazy/lazyChunk.ts: at once after one failure, then past a backoff). A chunk "fails" as a browser's does when the
 // network drops: its resolve throws once.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';

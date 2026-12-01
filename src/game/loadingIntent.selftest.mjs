@@ -64,6 +64,11 @@ assert.match(battleIntent, /onPlayModeIntent\?\.\(battleMode\)/,
 assert.match(battleIntent, /mapId: fieldMapId\(\)/, 'the solo warm takes the battle\'s field, not the selected map alone');
 // (improve-271 plan 036) and its rules, so a mode that plays a terrain variant warms that variant's world
 assert.match(battleIntent, /gameMode: battleGameMode/, 'the solo warm names the selected rules');
+// (battle-retention-280) the launch controls signal on the player's own act only (pointerIntent.selftest): 279's bare
+// pointerenter built a world for a Garage shown under a parked cursor
+assert.match(garage, /bindActIntent\(document, \[battleBtn, requiredElement<HTMLButtonElement>\(battleMenu, '\[data-battle-launch\]'\)\], signalBattleIntent\);/,
+  'the Battle controls bind their intent through the act rule');
+assert.doesNotMatch(garage, /addEventListener\('pointerenter', signalBattleIntent/, 'a bare pointerenter is not battle intent');
 class IntentNode {}
 for (const [mode, field] of [['solo', 'coastal'], ['solo', 'proving_ground'], ['private', 'coastal'], ['lan', 'coastal']]) {
   const calls = [], idle = [], multiplayerTarget = new IntentNode();
@@ -158,10 +163,10 @@ for (const runtime of ['lobbyPreloader', 'activationRuntime', 'browserCompositio
   assert.doesNotMatch(main, new RegExp(`import \\{[^}]*create[^}]*\\} from './mp/session/${runtime}\\.ts'`),
     `${runtime} must stay out of the pristine Garage graph`);
 }
-// (round 2 U35) retryable under the one lazy-chunk policy (app/lazyChunk.ts: at once after one failure, then past its
+// (round 2 U35) retryable under the one lazy-chunk policy (lazy/lazyChunk.ts: at once after one failure, then past its
 // backoff), not the memo its failure cleared, asked again at once by every call
 assert.match(networkCompositionAccess, /const chunk = createLazyChunk\(/,
-  'a failed first-visit network composition transfer must remain retryable (one app/lazyChunk.ts chunk)');
+  'a failed first-visit network composition transfer must remain retryable (one lazy/lazyChunk.ts chunk)');
 assert.match(networkCompositionAccess, /const preload = \(\): Promise<T> => chunk\.load\(\)/,
   'every network intent asks through that one chunk');
 assert.doesNotMatch(playSurfaceComposition, /^\s*preloadKillcamModule,$/m,

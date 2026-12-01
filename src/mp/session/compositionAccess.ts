@@ -1,4 +1,4 @@
-import { createLazyChunk } from '../../app/lazyChunk.ts';
+import { createLazyChunk } from '../../lazy/lazyChunk.ts';
 
 interface CompositionAccess<T> {
   readonly current: T | null;
@@ -18,7 +18,7 @@ export function createCompositionAccess<T>(
   }
 
   let current: T | null = null;
-  // (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
+  // (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
   // (at once after one failure, then past its backoff; a removed chunk shows the reload action), not at once by every call.
   // The chunk turns a loader that throws into a failure like a rejection.
   const chunk = createLazyChunk(() => Promise.resolve(load()).then((runtime) => {

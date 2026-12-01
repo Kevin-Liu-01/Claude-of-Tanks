@@ -2,7 +2,7 @@ import type {
   DriveTestController,
   DriveTestControllerOptions,
 } from './driveTestController.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 
 interface DriveTestControllerModule {
   createDriveTestController(options: DriveTestControllerOptions): DriveTestController;
@@ -34,7 +34,7 @@ export function createDriveTestAccess({
   }
 
   let runtime: DriveTestController | null = null;
-  // (2026-11-02 audit R6, round 2 U35) one app/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
+  // (2026-11-02 audit R6, round 2 U35) one lazy/lazyChunk.ts chunk: a failed transfer is asked again under the one policy
   // (at once after one failure, then past its backoff; a removed chunk shows the reload action), not at once by every call
   const chunk = createLazyChunk(() => load().then((module) => (runtime = module.createDriveTestController(options()))));
   const preload = (): Promise<DriveTestController | null> => (enabled ? chunk.load() : Promise.resolve(null));

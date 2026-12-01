@@ -44,7 +44,7 @@ assert.deepEqual(calls, [
 ], 'stable accessors delegate without changing arguments or call order');
 
 // (round 4 F3, review r1) a preload a caller drops is a handled promise, as the lazy chunk's own load is
-// (app/lazyChunk.ts): a failed transfer is no unhandled rejection. The kernels' wait moved out of the chunk's kept load
+// (lazy/lazyChunk.ts): a failed transfer is no unhandled rejection. The kernels' wait moved out of the chunk's kept load
 // into a chain of each preload's own, which a dropped call left unhandled.
 {
   const unhandled = [];

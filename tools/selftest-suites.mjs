@@ -125,15 +125,16 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/host/strikeMissileWire.selftest.mjs',
     // 2026-11-22 (turbo-spin-275): Turbo and the air spin in Turbo Ball and Gravity, the shared action step and the movement
     'src/sim/turboSpin.selftest.mjs',
-    // 2026-11-22 (turbo-spin-275): a host migration mid-flip and mid-turbo; the flip finishes, the cooldown runs on
+    // 2026-11-22 (turbo-spin-275): a host migration mid-boost and mid-turbo; the burn and its boosts spent carry, the cooldown runs on
     'src/mp/host/turboSpinMigration.selftest.mjs',
-    // 2026-11-24 (bot-turbo-276): bots take Turbo and the air spin through the action step, only where the mode carries them
+    // 2026-11-24 (bot-turbo-276): bots take Turbo and the belly boost through the action step, only where the mode carries them
     'src/sim/botTurboSpin.selftest.mjs',
-    // 2026-11-24 (flip-boost-276): the air spin a dodge: each move's shove and turn, the cooldown, one a flight, the ground
-    // dodge, the ball, page/authority parity, planted controls
-    'src/sim/flipBoost.selftest.mjs',
-    // 2026-11-25 (thrust-flips-277): the air spin a thruster burn on a rigid body: r x F about the centre of mass, the
-    // burn's shape (ramp, taper, coast, counter-burn), the centre of mass ballistic in flight, a replay from mid burn
+    // 2026-11-27 (thrust-boosts-279): boosts as plain force vectors, five a flight: the stepped climb under its cap, a side
+    // boost's drift and roll without a return, two summing, the sixth refused, the plumes drawing the force applied, the
+    // ground press, Turbo's butt burn in flight, a replay round trip and page/authority parity, planted controls
+    'src/sim/thrustBoosts.selftest.mjs',
+    // 2026-11-25 (thrust-flips-277; thrust-boosts-279): a boost a force at a point on a rigid body: r x F about the centre
+    // of mass, a constant burn and nothing after it, the centre of mass ballistic in flight, a replay from mid-burn
     'src/sim/hullThrusters.selftest.mjs',
     // 2026-11-22 (turbo-spin-275): the wire's action mask is the OR of the action table; unnamed bits refused both ways
     'src/mp/wire/actionBitMask.selftest.mjs',
@@ -155,8 +156,15 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/host/objectiveModesMigration.selftest.mjs', // 2026-11-02 audit M1: Zone Control, Mars, CTF and Turbo Ball survive a host handoff
     'src/mp/host/combatMigration.selftest.mjs', // 2026-11-02 audit M1: reload channels, module hp, fires, magazines, consumables, smoke and pillboxes survive a host handoff; a newer frame's rows win, mode stamps hold
     'src/mp/host/reviveMigration.selftest.mjs', // 2026-11-02 audit M1 (review round 2): a hull revived between the keyframe and the newest frame keeps its fresh life and is not revived again
-    'src/mp/host/waveStartMigration.selftest.mjs', // gaps 274 (G2): a Horde wave begun or cleared, a cache taken (Horde, Mars and AC-130 lists), a Frontline advance, reinforce arrival or counter-attack launched, or a trickle arrival made after the keyframe is taken up as made, never made twice, at the old host's paces; a counter-attack due after the resume is still announced once; the new host's own opening events are dropped
+    'src/mp/host/waveStartMigration.selftest.mjs', // gaps 274 (G2): a Horde wave begun or cleared, a cache taken (Horde, Mars and AC-130 lists), a Frontline advance, reinforce arrival or counter-attack launched, or a trickle arrival made after the keyframe is taken up as made, never made twice, at the old host's paces; a counter-attack due after the resume is still announced once; the new host's own opening events are dropped; 276: the same on a replayed window (a clear by a death the play never saw; a Horde or Frontline trickle arrival a seat's kill set off, one killed again, one the play made and lost; an advance by a hand it never saw; a begun wave's or advance's arrival killed again; a cache the seat took, one the play's held hull took)
     'src/mp/host/botDriveMigration.selftest.mjs', // gaps 274 (G3): a migrated bot keeps its spool, its way (route, cursor, mission, watchdog) and its seeded streams, and drives on as the old host's; a revived one keeps its fresh drive and the brain's streams; a bot down at the keyframe keeps its streams, still down at the resume or revived in the window
+    'src/mp/host/migrationTwins.selftest.mjs', // 275 (migration drift), 276 (the window): a migrated host plays on as the old host would have, to the bit from a keyframe alone (Frontline, a Horde lull; standard, Zone Control, realistic) and through a window it replays (a wave begun, a line advanced, a CTF fight flat and on hills; standard, Zone Control, realistic; a turret a kill threw), within 0.05 m with the seat's human driving in it
+    'src/mp/host/windowReplay.selftest.mjs', // 276: a resume replays its window on the keyframe's clocks to the old host's (or reads it as 275 did past MAX_REPLAY_STEPS, an older keyframe or one with no mode checkpoint, a verdict); the seat's rows correct it at their own ticks (pose, fight, magazine, a life the play took) and its trigger stays off; the play's events go to no seat; the mode view (a score, a flag and a carrier's pace, a zone, the infected both ways, the ball), props, destruction (matched deed for deed, under this host's numbers) and smoke the seat was told of are the new host's, once
+    'src/mp/host/migrationHull.selftest.mjs', // 276: every number and flag of a live hull (pose, integrator, the step's contact and damage reading, below 0.5 too, the roof kit's slew, the special action, the held input) rides the keyframe exact or is named with its reason; from a newer row its drive alone; a packing not its own is refused; a hydropneumatic lay goes with its toggle
+    'src/mp/host/modeWindowMigration.selftest.mjs', // 275: the window read as 275 reads it (276 replays it where it can): the battle clock exact from the keyframe or a newer frame (trickles on the old host's ticks), the hunt's lead seed and leads after the window's arrivals, the ring arrivals' draws (Infected, a refused Horde arrival), a begun wave's refused arrivals and stall clock, the stranded tracker, the role deals and hold ranks, a resume hold's due arrivals, the authority's own state and the hull exact carry over
+    'src/mp/host/killCreditMigration.selftest.mjs', // 279: a migration keeps who set a fire and who hurt a hull last (death-flow-275 R7, R8): a burn-out and a scuttle after it are the same enemy's kills on the new host as on the old; a keyframe without the ledgers gives them to the hull and to nobody
+    'src/mp/host/pressAndRamMigration.selftest.mjs', // 279: a crush press under way (by the record's static obstacle index) and a ram pair's cooldown ride a migration on the battle clock: the new host fells the bench and rams on the old host's ticks; a keyframe without them starts the press over and rams inside the cooldown
+    'src/mp/host/authorityStateMigration.selftest.mjs', // 279: every let and stateful const of createAuthoritativeMatch is carried to a migrated host (with its receipt) or named with its reason
     'src/mp/host/resumeAging.selftest.mjs', // 2026-11-02 audit U2 (round 2): resumed extras age by the sim time between the battle clocks, an untouched row's to the resume frame too
     'src/mp/host/resumeHullBody.selftest.mjs', // 2026-11-02 audit U2 (round 2): a migrated host restores each hull's ground contact, body mode, spring and ride from its row
     'src/mp/host/migrationExtrasSize.selftest.mjs', // 2026-11-02 audit U2 (round 2): keyframe extras carry only what differs from a fresh host's state; the restore is unchanged
@@ -185,6 +193,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/fleetRenewal.selftest.mjs',
     'src/vehicles/nationalModernization.selftest.mjs',
     'src/vehicles/nationalDonorTurrets.selftest.mjs',
+    // national-realism-280: the Bars-M, Zoria, Bulat-M and Bastion-M on their base vehicles at the real width, their
+    // photo-read kit rows first-hit (reverted control fails every row)
+    'src/vehicles/nationalRealism.selftest.mjs',
     'src/vehicles/profiles/nationalUkraineProtection.selftest.mjs',
     'src/vehicles/nationalPolandProtection.selftest.mjs',
     'src/vehicles/nationalRoof.selftest.mjs',
@@ -249,6 +260,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // the Lvkv 9040 on the CV90 Mk 4, the K30 Biho on its K200 hull, the PZA Loara on the PT-91: frames, bores, sweeps
     'src/vehicles/profiles/type87.selftest.mjs',
     'src/vehicles/profiles/marksman.selftest.mjs',
+    // 280 (marksman-t55-skirts-280): the Marksman (T-55) hangs the T-80's segmented rubber skirts (tagged sheets, read from the side)
+    'src/vehicles/profiles/marksmanSkirts.selftest.mjs',
     'src/vehicles/profiles/lvkv9040.selftest.mjs',
     'src/vehicles/profiles/k30Biho.selftest.mjs',
     'src/vehicles/profiles/loara.selftest.mjs',
@@ -277,6 +290,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // keep off their rebuilt hulls at every yaw on their source travel and published curves
     'src/vehicles/japaneseGunHull.selftest.mjs',
     'src/vehicles/challengerXGunPort.selftest.mjs',
+    // 279 (slab-mirror): the end-of-build slab settle on the CR2 cheeks, an Abrams and a KIT orientedSlab, with its control
+    'src/vehicles/slabMirrorDiagonal.selftest.mjs',
     // release 262: the Christian II (a fresh Danish concept on the release's Leopard 2-pattern hull): its own spec and stock
     // (none of the Type 90 X's), its datums drawn, its gun clear of its hull at its published stops, its concept datums
     'src/vehicles/profiles/christian2.selftest.mjs',
@@ -363,6 +378,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/replay/replayPageOnly.selftest.mjs',
     // replay-system-275: a solo battle recorded and replayed on the page's own step (MANUAL 'sims': a page import and a world)
     'src/game/replay/replayRoundTrip.selftest.mjs',
+    // replay-receipts-279: every mode with a battlefield variant (Frontline Assault's trenches) replays on its variant,
+    // headless and through the indexer Worker's job; the Worker's old flat field drifts at step 600 (MANUAL 'sims')
+    'src/game/replay/replayTerrainVariant.selftest.mjs',
     'tools/first-party-concept-policy.selftest.mjs',
     'src/vehicles/arieteModernSpecs.selftest.mjs',
     'src/vehicles/suppliedSourceArmorRegistration.selftest.mjs',
@@ -445,6 +463,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/publicBuildEnv.selftest.mjs',
     'tools/vercel-output-immutable.selftest.mjs',
     'tools/typescriptToolchain.selftest.mjs',
+    // typecheck-coverage-279: every tracked script file is typechecked or excluded with a reason; a name out of scope
+    // planted in each tsconfig include group and each linted JavaScript group fails (one compile on an APFS mirror)
+    'tools/typecheck-coverage.selftest.mjs',
     // 272: the committed WebAssembly kernel against its manifest's Rust sources (no toolchain; well under a second)
     'tools/sim-kernel-manifest.selftest.mjs',
     'tools/existing-document-route.selftest.mjs',
@@ -453,12 +474,21 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/approved-openings.selftest.mjs',
     // 2026-10-17 (227 gun-gaps): the nine closed gun junctions at rest/elevation/depression and a seeded tube pull
     'tools/gun-junction-census.selftest.mjs',
+    // object292-gun-center-280 (Kevin 2026-11-30): the Object 292's gun assembly coaxial with its bore, its dark lips and
+    // bands evenly seated, and a planted 4 mm lift
+    'tools/gun-collar-axis-census.selftest.mjs',
     // release 264 (Main 2026-10-28): the roofs-without-walls ledger, shrink-only fleet-wide, two rows re-measured
     'tools/roof-pocket-census.selftest.mjs',
+    // 279 (turret-foot-seat; Main 2026-11-26): the seat's tilt and split foot fits, the 2 % rule, spans that follow the split
+    // copy (stale-span controls), and the M46's slots back with the fit reverted
+    'tools/turret-foot-fit.selftest.mjs',
     // 2026-10-19 (owner Gallery markups): real-contact hull census — closed bellies and hung flaps
     'tools/hull-contact-census.selftest.mjs',
     // hitbox-fit-274 (the owner, 2026-11-18: floating hit boxes): crop, fit or drop, and the pinned ids' layers on their builds
     'tools/hitbox-fit-census.selftest.mjs',
+    // leo2a7-cheeks-fenders-280 (Main's ruling (a)): a camouflage suit is never a layer's part; with the suit = without it on
+    // the ids the regen moved, the reverted and planted controls move them back
+    'tools/plate-fit-dressing.selftest.mjs',
     // hull-plates-fit-277 (Main, fire-center-277: the T95's, M46's and M47's track plates ran past their bows): the plates the
     // trace skips (a track pair with a prism, main plates under cells) stand on the drawn build, fleet-wide, spec data only
     'tools/plate-overhang-census.selftest.mjs',
@@ -520,6 +550,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/loadedTrackContact.selftest.mjs',
     // 229 perf: the allocation-free hypot the per-frame track paths use equals Math.hypot bit for bit
     'src/vehicles/scalarHypot.selftest.mjs',
+    // gear-alloc-279: the running gear's per-frame conform + update allocates nothing of its own (a 4-unit rig in a fresh
+    // process; the budget is the ground sampler's scalar call contract) and the bench's option contract
+    'tools/gear-frame-bench.selftest.mjs',
     'src/vehicles/roadWheelTrackSpan.selftest.mjs',
     'src/vehicles/trackRollerSag.selftest.mjs',
     'src/vehicles/runningGearGroundRun.selftest.mjs',
@@ -753,7 +786,6 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/abramsPlanarCheek.selftest.mjs',
     'src/vehicles/profiles/facetedSlab.selftest.mjs',
     'src/vehicles/profiles/nationalBaseShell.selftest.mjs',
-    'src/vehicles/profiles/nationalRussiaChevrons.selftest.mjs',
     'src/vehicles/profiles/chineseChevronEra.selftest.mjs',
   'src/vehicles/profiles/fieldEquipment.selftest.mjs',
     'src/vehicles/profiles/chineseFuelDrum.selftest.mjs',
@@ -832,6 +864,10 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/leclercXRearShoulders.selftest.mjs',
     'src/vehicles/sourceXSecondWaveEra.selftest.mjs',
     'src/vehicles/turretSeatEraSpans.selftest.mjs',
+    'src/vehicles/eraCassetteSeat.selftest.mjs',
+    'src/vehicles/eraBindingFrame.selftest.mjs',
+    'src/vehicles/eraCassetteSeatAnatomy.selftest.mjs',
+    'src/vehicles/eraCassetteSeatFleet.selftest.mjs',
     'src/vehicles/profiles/t72buXGeometry.selftest.mjs',
     'src/vehicles/profiles/awSecondWaveGeometry.selftest.mjs',
     'src/vehicles/profiles/chieftain5XSource.selftest.mjs',
@@ -889,6 +925,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/kf51XGunFit.selftest.mjs',
     'src/vehicles/profiles/k2XDetail.selftest.mjs',
     'src/vehicles/profiles/k2XReturnRollers.selftest.mjs',
+    // r280 (owner 2026-11-30): the K2/K2B light closed, seated and swept clear of its turret cover; its window a searchlight
+    'src/vehicles/profiles/k2LightHousing.selftest.mjs',
     'src/vehicles/profiles/sourceK2Equipment.selftest.mjs',
     'src/vehicles/profiles/leopardA5NL.selftest.mjs',
     'src/vehicles/profiles/leopardA6MTurretSeat.selftest.mjs',
@@ -963,6 +1001,10 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/nationalGunMantlet.selftest.mjs',
     // the fleet pass harness itself, on a scripted factory (no fleet build)
     'src/vehicles/fleetPass.selftest.mjs',
+    // roster-errors-279: the battle fleet pass's harness on a scripted fleet (planted throw/error/warn findings), and the
+    // pass itself (every roster id at each battle role, no throw and no console line; manual `fleet` suite)
+    'src/vehicles/fleetBattleBuildsHarness.selftest.mjs',
+    'src/vehicles/fleetBattleBuilds.selftest.mjs',
     // 2026-10-01: the fleet geometry ledger (one full-fleet HIGH+LOW sweep) replaces the frozen per-receipt geometry pins.
     'src/vehicles/fleetGeometryLedger.selftest.mjs',
     // 2026-10-17 (227 guards, after the 226 T-90M blade): every tank's belly pan, track bottom and combat hull box within
@@ -974,6 +1016,11 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/media-production/pipeline.selftest.mjs',
     // 2026-11-02 audit S5: cinema's lease-over exit is its own number, not the selftests' STARVED 75
     'tools/media-production/lease-exit.selftest.mjs',
+    // 2026-11-30 (map-landmarks-280): the picker's 33 saved lenses (each MapId has one; the loop derived from it, periodic
+    // through the Studio's rail sampler; one-removed control) and the hover loops' crossfade wrap (a free-running emitter
+    // fails raw and passes through the dissolve; frame 0 untouched)
+    'tools/media-production/mapsR1Lenses.selftest.mjs',
+    'tools/media-production/loopWrap.selftest.mjs',
     'tools/media-r5/motion-type.selftest.mjs',
     'tools/media-r5/site50.selftest.mjs',
     'tools/media-r5/motion.selftest.mjs',
@@ -982,6 +1029,12 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/media-r5/films/restore.selftest.mjs',
     'tools/media-r5/fleet-media.selftest.mjs',
     'tools/media-r5/site-video-budget.selftest.mjs',
+    // docs-refresh-279: the site's large media lives on Vercel Blob: the manifest, no media bytes in the repository, the
+    // posters, the CSP, and the index's feature videos loading nothing before play
+    'tools/blob-media.selftest.mjs',
+    // media-blob-279: all the big media is on Vercel Blob and only there: no big file in public/media, every row referenced
+    // and every reference shipping, the family maps, and the build's rewrite with its refusals
+    'tools/blob-media-cutover.selftest.mjs',
     // 2026-11-02 audit S5: site-loops writes each format whole or not at all, and resumes only from whole takes
     'tools/media-r5/site-loops-resume.selftest.mjs',
     // 2026-11-02 audit S4: the media lane's payback to the normal band, one rule for the lab and the finals
@@ -1014,6 +1067,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/frontend-budget.selftest.mjs',
     'tools/viteSharedWorkers.selftest.mjs',
     'tools/viteGlslMinify.selftest.mjs',
+    // roster-errors-279: a dependency re-bundle mid-session (a second three) is reported; each checkout's own optimizer cache
+    'tools/viteOptimizerReload.selftest.mjs',
     // 2026-10-18 (brand-ui BUI-F3): the CSS-in-TS minifier keeps every literal the same stylesheet (Lightning CSS)
     'tools/viteCssInTsMinify.selftest.mjs',
     'tools/viteSpeculationRules.selftest.mjs',
@@ -1030,10 +1085,17 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/selftest-process-groups.selftest.mjs',
     // 266 (owner 2026-10-30): the default and manual tiers, their callers, lane mode and the heavy-suite recommender
     'tools/selftest-tiers.selftest.mjs',
+    // arch-6: test-audit --check fails whenever --write would change docs/TEST-AUDIT.md (planted missing, extra, rewritten, moved)
+    'tools/test-audit.selftest.mjs',
     'tools/test-commands-exit.selftest.mjs',
     'tools/test-base.selftest.mjs',
     'tools/selftest-cache.selftest.mjs',
     'tools/selftest-cache-dir.selftest.mjs',
+    // practice audit 2026-11-26 (mechanism 10): no /tmp log, receipt or store in tools/; the 1,500-line size ratchet
+    'tools/no-tmp-state.selftest.mjs',
+    'tools/size-ratchet.selftest.mjs',
+    // and the lane scripts' shared probe: an error counts as busy, waits have deadlines and 60 s+ backoff
+    'tools/lane-probe.selftest.mjs',
     // 2026-10-20 (after 228p): listing receipts select and key on what they list (tools/selftest-scans.mjs)
     'tools/selftest-scans.selftest.mjs',
     'tools/selftest-cpu-pool.selftest.mjs',
@@ -1044,6 +1106,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/release.selftest.mjs',
     // 2026-11-02 audit S5: a live deploy recorded before verify, an owned cache lock, each Worker's commit on record
     'tools/release-record.selftest.mjs',
+    // release-version-280 (Kevin 2026-12-01): package.json is the release (v280 shown, the commit only in the debug overlay
+    // and the deploy title); release.mjs titles every deploy itself and refuses a version not past the last DEPLOYS row
+    'tools/release-version.selftest.mjs',
     'src/vehicles/fleetSweep.selftest.mjs',
     'tools/code-quality-metrics.selftest.mjs',
     'tools/capture-lock.selftest.mjs',
@@ -1051,6 +1116,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/capture-lock-reentry.selftest.mjs',
     // 2026-11-02 audit S4: a lock class taken by default (exclusive) is said and recorded; the media renderers name theirs
     'tools/capture-lock-class.selftest.mjs',
+    // arch-22 (T-tools-7): EASY backfill past a blocked timing head: the bound on seeded traces, unbounded and over-long
+    // renders never pass, a --backfill command stopped at its cap and re-run at its place, the bound read from the hold log
+    'tools/capture-backfill.selftest.mjs',
     'tools/capture-hold.selftest.mjs',
     // 2026-11-02 audit S4: one owner of a hold's cap, budget, grace and yield (withCaptureHold, runWarmHold)
     'tools/capture-hold-phases.selftest.mjs',
@@ -1063,6 +1131,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // SIGINT handler run on Ctrl-C as on SIGTERM; with no other owner SIGINT still exits 130 and kills the browser
     'tools/browser-launch-sigint.selftest.mjs',
     'tools/browser-launch-census.selftest.mjs',
+    // 2026-11-28 (release-smoke-279): the release gate's boot and docs smoke lives in the repository (278's lived in a run
+    // folder and was deleted with it); its judges, without a browser
+    'tools/release-smoke.selftest.mjs',
     // 2026-11-02 audit S4: the capture-hold census (no retired memory-guard gate; the hold wrapper and its direct acquirers)
     'tools/capture-hold-census.selftest.mjs',
     // 2026-10-05: the polite lock's patient head — the older waiter of one session keeps the head while the session mutex
@@ -1116,6 +1187,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/battle-spike-census.selftest.mjs', // battle-spikes-253: the streamed trace's splitter, the census's arguments
     'tools/battle-spike-budget.selftest.mjs', // battle-spikes-253: the spike-budget receipt's judge and the shipped budget
     'tools/battle-memory-probe.selftest.mjs', // battle-spikes-253: the memory receipt's growth across battles and its judge
+    // battle-retention-279: the Garage-return probe's rules (slope, repeat roster, ruin fire) and its gate: a heap-snapshot run is diagnostic, never judged
+    'tools/garage-return-memory.selftest.mjs',
     'tools/phone-entry-gpu.selftest.mjs', // mobile-gpu-reset-277: the phone entry probe's GPU allocation tracker
     'tools/heap-retainers.selftest.mjs', // battle-spikes-253: a leaked object's strong retainer paths from a streamed heap snapshot
     // webcontent-diet-278: no accessor in src is a closure made at its definition (V8 keeps it in a shared descriptor array:
@@ -1132,10 +1205,39 @@ export const SELFTEST_SUITES = Object.freeze({
     // 274: each step's key holds what it reads: 273.1 and 274.0 replayed on the real fleet mark only the steps that read
     // their files (the shader text, the world's fleet core, the icons page's locale prefix); the re-key; the opt-in gate
     'tools/changed-only/regen-keys.selftest.mjs',
+    // arch-18 (T-graph-3): keys hold what a file computes, not where it lies: arch-15's move and a rename key nothing; a
+    // constant, a re-pointed import, a moved location-reading module or a removed @__PURE__ keys what loads it
+    'tools/changed-only/path-blind-keys.selftest.mjs',
+    // arch-23 (T-gen-1): the roof-pocket ledger is a regen step after the geometry ledger, keyed by each id's ledger row:
+    // a gun edit marks it on that id (and the ids built on it) alone; without rowReads the edit is missed
+    'tools/changed-only/roof-pockets-step.selftest.mjs',
+    // arch-24: one writer for the census ledgers (gun junction, roof pockets, barrel alignment): a retired id's row dropped on
+    // every write, each committed ledger written back byte for byte, no tool keeps its own copy of the formatter
+    'tools/census-ledger.selftest.mjs',
+    // arch-25: run-selftests preloads tools/roster-read-guard.mjs into every receipt child: a roster read before the fleet
+    // registered fails naming the cause; registered first reads the whole roster; the opt-out marker; control without it
+    'tools/roster-read-guard.selftest.mjs',
+    // arch-26: committed generated files no regen step writes, each held to its generator's own check; the chain-owned ones
+    // named with their step; the ones that cannot be regenerated listed with why
+    'tools/generated-freshness.selftest.mjs',
+    // arch-26: the Deploy screen's objectives are a world step: a placement edit marks every map, an unrelated edit none,
+    // the 10-26 file reads stale on its 11 maps
+    'tools/changed-only/deploy-objectives-step.selftest.mjs',
+    // arch-26: a dependent that renders (the garage atlas) writes inside a bounded render hold; the others as CPU children
+    'tools/changed-only/dependents.selftest.mjs',
+    // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
+    // every step; the checker's refusals on fixtures; the re-key from a marker-free table
+    'tools/changed-only/shader-text.selftest.mjs',
+    // 279: every locale's string catalog is one by its name: an edit of the strings no generator draws moves no key (the
+    // fix reverted, 274's two listed catalogs: centering and icons on every id); a drawn string still marks them
+    'tools/changed-only/catalog-keys.selftest.mjs',
     // The world steps' per-map keys on a fixture world (map configs, world core, wreck donors, fail-closed reads).
     'tools/changed-only/world.selftest.mjs',
     // The real chain end to end on a fixture fleet: changed-only == whole-fleet regen byte for byte, order, --verify.
     'tools/changed-only/chain.selftest.mjs',
+    // arch-21 (T-tools-6): the chain's preflight: a planned step's git-ignored input absent or not its pin fails naming the
+    // path, both hashes and the store; a tolerant step's miss reported; unpinned listed; id-scoped; one Barak sha
+    'tools/changed-only/preflight.selftest.mjs',
     // 276 (sim-det-trig-c): the chain measures the combat rig before any tool loads the fleet (the bootstrap first)
     'tools/combat-rig-bootstrap.selftest.mjs',
     // 2026-11-02 audit S5: one chain per tree (an owned lock, no check-then-write), a stop that sweeps every child group
@@ -1153,17 +1255,17 @@ export const SELFTEST_SUITES = Object.freeze({
     // the combat readers alone (manual: fleet suite).
     'tools/changed-only/balance-keys.selftest.mjs',
     'src/app/checkedIntegrationPort.selftest.mjs',
-    'src/app/lazyRuntimeOwner.selftest.mjs',
-    'src/app/lazyImportRetry.selftest.mjs',
+    'src/lazy/lazyRuntimeOwner.selftest.mjs',
+    'src/lazy/lazyImportRetry.selftest.mjs',
     // 2026-11-02 audit R6: one lazy-chunk failure policy (a failed stylesheet in any part, a removed chunk or an opener terminal;
     // a module asked again past a backoff capped at a minute, with no budget)
-    'src/app/lazyChunk.selftest.mjs',
-    // 2026-11-02 audit R6: the named lazy chunks and the session-long memos hold their load in app/lazyChunk.ts; no new
+    'src/lazy/lazyChunk.selftest.mjs',
+    // 2026-11-02 audit R6: the named lazy chunks and the session-long memos hold their load in lazy/lazyChunk.ts; no new
     // hand-made memo or failure-cleared latch; a default-policy load of several parts settles them with importAll; every
     // lazy stylesheet is held and has one owner per document; (round 4 F2 review) the lifecycle-edge asks (backoff:
     // false, entry: true, the Studio relight in the spellings it reads) held to their callers, (round 5 U8) with
     // relights planted on a per-move path that it must name
-    'src/app/lazyChunkSites.selftest.mjs',
+    'src/lazy/lazyChunkSites.selftest.mjs',
     // 2026-11-02 audit R6 (review round 2): the hero cards' one load keeps a failed heroCard.css for every surface
     'src/ui/heroCardChunk.selftest.mjs',
     // 2026-11-02 audit R6: a failed notice kit or battle notice region chunk is asked again by the next battle notice
@@ -1203,6 +1305,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/engine/opaqueProgramOrder.selftest.mjs',
     // local-fps-266: a regional window's farther faces (its pane behind the frame, the dark behind the pane) layered behind
     'src/world/paneStack.selftest.mjs',
+    // hover-build-280 (card B): the pane-stack test's scratch bounded per input triangle (reverted and per-call copies fail)
+    'src/world/paneStackAlloc.selftest.mjs',
     'src/engine/shadowCasterProfiles.selftest.mjs',
     'src/engine/nearVehicleShadowDetail.selftest.mjs',
     'src/engine/articulatedShadowBatch.selftest.mjs',
@@ -1329,6 +1433,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // a round flown tick by tick meets the reticle's plates (the leo2a6's mantlet / sight recess)
     'src/sim/coplanarTie.selftest.mjs',
     'src/game/loadingIntent.selftest.mjs',
+    // battle-retention-280: a Battle control's intent is the player's own act (a parked cursor under a shown Garage is not)
+    'src/ui/pointerIntent.selftest.mjs',
     'src/game/battleIntentRuntime.selftest.mjs',
     'src/game/combatFeedbackRuntime.selftest.mjs',
     'src/game/garagePedestalRuntime.selftest.mjs',
@@ -1462,6 +1568,7 @@ export const SELFTEST_SUITES = Object.freeze({
     // round 8 Y1 s2-01 (review r1): the same three battles seated by the page's setupBattle (MANUAL 'sims')
     'src/game/couchSessionBattle.selftest.mjs',
     'src/game/soloModeVerdict.selftest.mjs', // 2026-11-02 audit M3: a solo verdict the mode did not reach latches its controller (Zone Control scores no more in the hold)
+    'src/game/battleCachesRelease.selftest.mjs', // battle-retention-279: no per-game cache keeps a battle's world past the next battle's setup
     'src/game/battleSeatPlan.selftest.mjs', // the load card's teams before the world are the seated battle's (2026-10-26)
     'src/game/openingRouteLegs.selftest.mjs', // battle-spikes-253: the bots' opening routes a leg a step, each the eager route
     // round 8 Y1 s2-02: the first live step plans every route still pending (a slow warm drives as the eager battle)
@@ -1491,6 +1598,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/gt-enforcement.selftest.mjs',
     'src/docs/docsIcons.selftest.mjs',
     'src/docs/docsSearch.selftest.mjs',
+    // docs-refresh-279: the index's feature videos, from the Blob manifest, loading nothing before play
+    'src/docs/featureVideos.selftest.mjs',
     'src/docs/topics.selftest.mjs',
     // 261: the Field Manual printed: one print block in the overrides layer, paper inks at 4.5:1, chrome off, page breaks
     'src/docs/docsPrint.selftest.mjs',
@@ -1736,6 +1845,14 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/boot-static-closure.selftest.mjs',
     // 265: the core imports no driver code; a local battle never reaches src/mp or the room host (seeded violations caught)
     'tools/driver-boundaries.selftest.mjs',
+    // arch-1: no import cycle or layer edge outside the shrink-only pin; one import reader (docs/architecture/adr/0001)
+    'tools/module-boundaries.selftest.mjs',
+    // arch-20 (T-tools-3): every new URL('<literal>', import.meta.url) in code names something in the tree (mp-soak spawned
+    // the deleted server/match/main.ts for two months); query and hash stripped, receipts left out, a shrink-only pin
+    'tools/url-targets.selftest.mjs',
+    // arch-3: every mulberry32 step draws ARCHITECTURE §1.4's stream; sim/fx/world/vehicles hold no other random source
+    // outside the shrink-only pins (planted drift, Math.random, LCG and stale-pin controls)
+    'tools/prng-census.selftest.mjs',
     'src/vehicles/coplanarDepthLayers.selftest.mjs',
     // 243: markings painted on the armour under their seats (the owner's "insignias and marks ... still glitching")
     'src/vehicles/markingFilm.selftest.mjs',
@@ -1753,6 +1870,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/battleVisualStreamer.selftest.mjs',
     'src/game/battleVisualStreamerAccess.selftest.mjs',
     'src/game/garageTankLifecycle.selftest.mjs',
+    // roster-growth-279: every field a battle's setup assigns on game is cleared at the Garage return or named KEPT
+    'src/game/battleExitCensus.selftest.mjs',
     'src/game/garageReturnRuntime.selftest.mjs',
     'src/game/battleAgainAction.selftest.mjs',
     'src/game/garageReturnState.selftest.mjs', // 2026-11-02 audit F3: explicit return state, named busy refusals, no polling
@@ -1813,6 +1932,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/fx/structureStagesPieceHides.selftest.mjs', // 2026-10-16 props lane B (227 co-hold): a live run's named-piece hides wait for its wreck's birth, a settled run's apply at once
     'src/fx/structureDebris.selftest.mjs', // 2026-10-12: thrown pieces lie where their flight meets the ground; still pieces belong to their building
     'src/fx/rubbleBodies.selftest.mjs', // 2026-10-12: a building's larger falling pieces are bodies of the one physics engine
+    'src/fx/rubbleWorldLifetime.selftest.mjs', // roster-growth-279: a rubble body's material lives as long as the world whose texture it draws
     // 2026-10-15 (the fracture package on integ/226): walls break where struck as cells, a section's fall keeps its stub and
     // gaps its doors; a building cut into its own pieces (doors gapped in the stubs), brought down as bodies; the stages
     // driving both, sections on and off, every piece at rest on what is under it, a lift bridge's named pieces as bodies
@@ -2097,6 +2217,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/match/matchClient.selftest.mjs',
     'src/mp/match/migrationStore.selftest.mjs', // 242 security round 2 (3a55e00a60); in no suite since
     'src/mp/match/matchBuildGate.selftest.mjs',
+    // 279 fix-back (Main): a handshake refused for its PROTOCOL_VERSION is a version refusal code both ways (a 278 tab read
+    // "server 18" raw, entry_failed and Rejoin); the legacy "server <N>" / "server protocol <N>" details read by N
+    'src/mp/match/protocolRefusal.selftest.mjs',
     'src/mp/wire/matchBuild.selftest.mjs',
     'src/mp/wire/destroyedSet.selftest.mjs',
     'src/mp/wire/viewerMask.selftest.mjs', // 2026-10-15 MP stream: wire 7, a delta's movement checkpoint as a changed-value mask
@@ -2136,6 +2259,7 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-10-01: the host Worker carries specs, not vehicles; the roster's anatomy loads at boot.
     'src/mp/host/hostFleet.selftest.mjs',
     'src/mp/presentation/battlePresentation.selftest.mjs',
+    'src/mp/presentation/hitEventAdoption.selftest.mjs', // arch-27 (T-ui-1): a room's hit and kill events held to their closed sets at the client's first copy (a host-written zone reached the shot log's innerHTML); `--fleet` sweeps every tank by hand
     'src/mp/presentation/wreckCause.selftest.mjs', // 2026-11-02 audit F10: a late cook-off cause reaches the wreck; a respawn forgets the last life's cause
     'src/mp/presentation/settledFalls.selftest.mjs', // 2026-11-02 audit U27: a late joiner's settled props lie as they fell (wire 11 falls, withheld as their events are), a withheld one along its own heading (one prop in 64 hashes to +Z), not every one toward +Z
     'src/mp/presentation/battleRestartReset.selftest.mjs', // 2026-11-02 audit round 3 X5: a battle restart stands the old battle's settled props, structures and heaps on the seat, and the effects' stages on the bus; the restarted battle lays and draws its own; review r1: it takes the world as every battle start does (resetWorldForBattle)
@@ -2171,6 +2295,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/pad/padReadyBuzz.selftest.mjs', // round 8 Y5 s3-06: no loaded buzz through a pause or after the link leaves live; the seat is the link's
     'src/pad/padPhoneHalf.selftest.mjs', // phone-feel-269: no desktop-only export rides to the phone's page
     'src/pad/padLink.selftest.mjs',
+    // arch-5: the transports and both pad loops retry on one schedule (src/reconnectBackoff.ts); no hand-rolled backoff
+    'src/reconnectBackoff.selftest.mjs',
     'src/pad/padLobby.selftest.mjs', // 2026-11-01 (couch-mode-268, docs/COUCH-MODE.md): one lobby, a receiver per seat
     'src/pad/padLobbyResume.selftest.mjs', // round 8 Y5 s3-07/s3-08: the real lobby and actor in memory: a TV blink keeps a joined lobby, a setOpen while away lands (app-couch's Start, s3-09), the roll call lets go of a seat that left, an ICE ask a closed socket dropped is asked again, couchLobby's paint while away is pinned, the setOpen queue sends a waiting ask with the first code, the newest ask wins, a sent ask (a Reopen that met a closing socket) is never sent again and a window that lapsed while away stays closed
     'src/pad/padTour.selftest.mjs', // round 8 Y5 s6-04: the game screen's guide is a bounded mirror of the phone's (on:false, Skip, the link leaving live, the phone's time left)
@@ -2231,7 +2357,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/session/matchSessionLoadingElection.selftest.mjs', // 2026-11-02 audit M2: a seat elected while it loads keeps the election and hosts
     'src/mp/session/matchSessionEntry.selftest.mjs', // 2026-11-02 audit M2: a leave cancels a loading entry; a re-sent match_start joins it
     'src/mp/session/matchSessionTimers.selftest.mjs', // 2026-11-02 audit M2: the re-entry fallback at the room's generation; the standby on injected timers
-    'src/mp/session/endpoint.selftest.mjs',
+    'src/roomsAddress.selftest.mjs',
     'src/mp/session/playMode.selftest.mjs',
     'src/mp/session/playerNames.selftest.mjs',
     'src/sim/worldSnapshot.selftest.mjs',
@@ -2273,6 +2399,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'server/match/loop.selftest.mjs',
     'server/match/inputBuffer.selftest.mjs',
     'server/match/seatToken.selftest.mjs',
+    // arch-4: one seat-secret rule (isUsableSeatSecret); both signers hold it at the bound; no other module keeps a length
+    'server/match/seatSecretRule.selftest.mjs',
     'server/match/matchActor.selftest.mjs',
     'server/match/unseenShellMarks.selftest.mjs', // 2026-11-02 audit A13 (round 3): a viewer's unseen rounds stay within the wire's 256, ascending, every departure named in its frame; F4/E11 (round 4): no storage made again per frame (new-space bytes under --expose-gc), a kept frame keeps its own names
     'server/match/skipStarvation.selftest.mjs', // 2026-11-02 audit S1: a viewer withheld snapshots past the starvation limit is closed; a transient skip is not
@@ -2559,6 +2687,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/ai.reviveResume.selftest.mjs',
     // 2026-11-02 audit M7 (round 2 U18, split off in round 3 B17): the solo battle's revive hands the bot's brain back
     'src/game/ai.reviveResumeSolo.selftest.mjs',
+    // 275 (migration drift): every createAI field is carried by the brain record or named with its reason; the record
+    // round-trips JSON exactly, a brain built alike takes it up exactly, and a bad one changes nothing
+    'src/game/ai.brainRecord.selftest.mjs',
     'src/game/botAbilities.selftest.mjs',
     'src/sim/botTerrainSafety.selftest.mjs',
     // (2026-11-02 audit M6: and the orders as recorded input a replay applies again, the sim-second deadline, the commander's
@@ -2741,6 +2872,10 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-10-08 (tank-accessories round 5): every accessory piece touches the vehicle within 15 mm (a ratchet to zero)
     'src/vehicles/accessoryContact.selftest.mjs',
     'src/vehicles/profiles/leopard2A6UA.selftest.mjs',
+    // 280 (leo2-wedge-fit-280): every Leopard 2 wedge starts on its turret's drawn cheeks, no turret front beside it
+    'src/vehicles/profiles/leopardWedgeFit.selftest.mjs',
+    // 280 (leo2a7-cheeks-fenders-280): the 2A7s' front track runs covered by their fenders, the German flap's V wire
+    'src/vehicles/profiles/leopard2A7FrontFender.selftest.mjs',
     'src/vehicles/profiles/type99Armor.selftest.mjs',
     // 262 (the Merkava family builder): the six marks' structure, guns and packages, and their guns over their hulls; the
     // old pile's fit receipts (merkavaGunCradle, merkavaRunningGear, merkava1bFit, merkava2Fit, merkava3Fit,
@@ -2764,6 +2899,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/battleStaticDrawMerge.selftest.mjs', // perf-250/251: the source-X Abrams' battle builds take the dual merge
     'src/vehicles/tankVisualClone.selftest.mjs', // perf-252: a copied visual (battle builds too) draws as a fresh build
     'src/vehicles/farLod.selftest.mjs', // perf-255: the far LOD past 180 m, the near law after a far trip
+    'src/vehicles/farHullDraw.selftest.mjs', // far-hull-273: one draw per far hull, the switch, live edits, the far program
     'src/vehicles/recoilRig.selftest.mjs',
     // 269: a rotary cannon's rotor spinning while it fires (gunRotorSpin.ts, the M163 VADS's Vulcan)
     'src/vehicles/gunRotorSpin.selftest.mjs',
@@ -3069,6 +3205,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // Verdant's owner-approved ring byte for byte
     'src/world/ringSpeciesStature.selftest.mjs',
     'src/world/outlandTreeAdoption.selftest.mjs', // GND (2026-10-14): the ring's and the Hinterland's trees near the square drawn by the battlefield's tiers
+    // battle-retention-279: an impostor binder registers a shadow material only for a pool that draws it (every tree
+    // adopted: none; an undrawn registration held each released world on desktop)
+    'src/world/treeImpostorShadowRegistration.selftest.mjs',
     // trees round 2 (2026-10-03): the ring forest's shapes keep their own streams (a taller ring moves trees, not shapes)
     'src/world/horizonForestShapes.selftest.mjs',
     // p2 trees lane (2026-10-01): the grown near trees, their branch-spray atlases and the build's routing
@@ -3289,6 +3428,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-10-16 (tank-opt RING; the owner: "when the turret blows off we should see that"): the ring a kill leaves — the
     // measure, the anatomy's ring on it, the live plate's lifecycle (fingerprint byte-identical), the hulk's well
     'src/vehicles/turretRingWell.selftest.mjs',
+    // battle-retention-279: a vehicle material reaches the shadow rig only through vehicleMaterialSetup (the ring well
+    // registered itself, outside VEHICLE_REGISTRATION)
+    'src/vehicles/vehicleMaterialRegistrationPath.selftest.mjs',
     // 2026-10-23 (wreck-cracks 243): the dented live cut keeps the hull watertight (a split face's corners on an edge are
     // its neighbour's too: the synthetic pair in one mesh and in two, the vt4a1's wreck at seed 77)
     'src/vehicles/turretRingWatertight.selftest.mjs',
@@ -3385,6 +3527,18 @@ export const SELFTEST_SUITES = Object.freeze({
     // battle-teardown-276 (Kevin 2026-11-24: "notifications till here in garage - properly clear game state stuff after
     // leaving"): one battle scope, opened and ended by the phase writer; by every exit no notice, timer or listener outlives it
     'src/ui/battleTeardown.selftest.mjs',
+    // roster-growth-279: module slots holding a battle's objects end with its scope (deferOncePerBattle), listed
+    'src/game/battleScopedSlots.selftest.mjs',
+    // roster-growth-279: the HUD's height field is its world's (the minimap install keyed by the world)
+    'src/ui/minimapWorldKey.selftest.mjs',
+    // life-reset-279 (Kevin 2026-11-24: "if youve expended an ammo it doesnt clear the state once you die and respawn or even
+    // join another game. fix any kind of bugs like this with game state"): a seat's life scope (spawn to death, the battle's
+    // end), and a real solo battle's dirty life, death, revive and next battle compared structurally with a fresh spawn
+    'src/game/lifeScope.selftest.mjs',
+    'src/game/lifeReset.selftest.mjs',
+    // (Kevin 2026-11-26: Turbo starts READY on revive) a hull that dies mid-cooldown comes back with Turbo ready on its
+    // first frame on both drivers: the sim, the HUD tile, the phone's keys and a press
+    'src/game/turboRevive.selftest.mjs',
     // air-support-close-276 (Kevin 2026-11-23): the close is the Support slot, one control in one box; no standalone pop
     'tools/air-support-close-box.selftest.mjs',
     // air-support-seats-276: with the binoculars up, CALL, the call-ins, Support and its dock, the shells and the vehicle
@@ -3585,6 +3739,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/cloud-history.browser.selftest.mjs',
     // mobile-gpu-reset-277: a real WebGL context loss sends the graphics-reset record the sink accepts
     'tools/gpu-reset.browser.selftest.mjs',
+    // roster-growth-279: on real WebGL2, a deleted program frees its attached shaders through the renderer context's
+    // wrapper (three r185 frees them only on first use), and a shader shared by a live program stays usable
+    'tools/context-shader-release.browser.selftest.mjs',
     'tools/late-fx-matrix.browser.selftest.mjs',
     'tools/vehicle-ground-occlusion.browser.selftest.mjs',
     'tools/articulated-shadow-batch.browser.selftest.mjs',
@@ -3592,6 +3749,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // replay-fixes-277: a battle played, left and watched from the Service Record, another ended and watched from its
     // end screen, each replay playing to its end (live 276: the indexer's Worker drew another roster and refused them)
     'tools/replay-ui-flow.browser.selftest.mjs',
+    // replay-receipts-279: the page's replay indexer Worker indexes a recording byte for byte as Node's does over the same
+    // job; a planted getter keyed wrongly in the page's world is named
+    'tools/replay-trace-parity.browser.selftest.mjs',
     // 2026-11-06 (crew-languages-270): the crew voice picker lists languages, and a real touch drag (wheel on desktop)
     // reaches and chooses its last row and an RTL row on a phone sheet
     'tools/crew-voice-picker.browser.selftest.mjs',

@@ -158,10 +158,10 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [1.967,0.89,1.3],
-          [1.967,1.15,1.3],
-          [1.971,1.15,3.48],
-          [1.971,0.89,3.48]
+          [1.967,0.89,1.48],
+          [1.967,1.15,1.48],
+          [1.966,1.15,3.48],
+          [1.966,0.89,3.48]
         ]
       },
       {
@@ -188,10 +188,10 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [1.955,0.922,-3.471],
-          [1.955,1.15,-3.471],
-          [1.907,1.15,1.3],
-          [1.907,0.922,1.3]
+          [1.895,0.922,-2.81],
+          [1.895,1.15,-2.81],
+          [1.876,1.15,1.3],
+          [1.876,0.922,1.3]
         ]
       },
       {
@@ -203,10 +203,10 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [-1.925,0.922,1.3],
-          [-1.925,1.15,1.3],
-          [-1.915,1.15,-2.855],
-          [-1.915,0.922,-2.855]
+          [-1.876,0.922,1.3],
+          [-1.876,1.15,1.3],
+          [-1.895,1.15,-2.808],
+          [-1.895,0.922,-2.808]
         ]
       },
       {
@@ -608,11 +608,11 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-0.947,0.434,1.67],
-          [-0.672,0.5891,1.424],
-          [-1.3129,0.5888,0.7089],
-          [-1.4161,0.5303,0.8021],
-          [-1.4669,0.4338,1.0899]
+          [-0.959,0.45,1.681],
+          [-0.668,0.5841,1.42],
+          [-1.309,0.5838,0.706],
+          [-1.4191,0.5332,0.804],
+          [-1.479,0.4499,1.101]
         ]
       },
       {
@@ -624,12 +624,12 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-0.388,0.383,2.215],
-          [-0.388,0.645,1.825],
-          [-0.6151,0.6451,1.5721],
-          [-0.776,0.5619,1.517],
-          [-0.7959,0.5349,1.5349],
-          [-0.796,0.383,1.761]
+          [-0.388,0.3819,2.215],
+          [-0.3881,0.6441,1.8251],
+          [-0.6149,0.6439,1.5719],
+          [-0.7751,0.5611,1.5161],
+          [-0.795,0.534,1.534],
+          [-0.795,0.382,1.76]
         ]
       },
       {
@@ -641,10 +641,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.235,0.17,1.98],
+          [-1.25,0.225,1.99],
           [-0.72,0.226,2.3],
           [-0.72,0.496,2.3],
-          [-1.235,0.51,1.98]
+          [-1.25,0.4382,1.99]
         ]
       },
       {
@@ -656,10 +656,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.235,0.51,1.98],
+          [-1.25,0.4382,1.99],
           [-0.72,0.496,2.3],
           [0,0.496,2.3],
-          [0,0.545,1.98]
+          [0,0.6833,1.99]
         ]
       },
       {
@@ -671,8 +671,8 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.235,0.17,1.98],
-          [0,0.145,1.98],
+          [-1.25,0.225,1.99],
+          [0,0.1385,1.99],
           [0,0.226,2.3],
           [-0.72,0.226,2.3]
         ]
@@ -731,10 +731,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [-1.3013,0.51,1.98],
-          [0,0.545,1.98],
-          [0,0.9,1.38],
-          [-1.3013,0.9,1.38]
+          [-1.3013,0.4382,1.99],
+          [0,0.6833,1.99],
+          [0,0.9,1.39],
+          [-1.3013,0.9,1.39]
         ]
       },
       {
@@ -746,10 +746,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [1.15,0.375,1.98],
+          [1.17,0.3707,1.99],
           [0.77,0.226,2.3],
           [0.77,0.496,2.3],
-          [1.15,0.41,1.98]
+          [1.17,0.4157,1.99]
         ]
       },
       {
@@ -761,10 +761,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [1.15,0.41,1.98],
+          [1.17,0.4157,1.99],
           [0.77,0.496,2.3],
           [0,0.496,2.3],
-          [0,0.545,1.98]
+          [0,0.6833,1.99]
         ]
       },
       {
@@ -776,8 +776,8 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [1.15,0.375,1.98],
-          [0,0.145,1.98],
+          [1.17,0.3707,1.99],
+          [0,0.1385,1.99],
           [0,0.226,2.3],
           [0.77,0.226,2.3]
         ]
@@ -836,10 +836,10 @@
         "kind": "spaced",
         "turretLocal": true,
         "verts": [
-          [1.3013,0.41,1.98],
-          [0,0.545,1.98],
-          [0,0.9,1.38],
-          [1.3013,0.9,1.38]
+          [1.3013,0.4157,1.99],
+          [0,0.6833,1.99],
+          [0,0.9,1.39],
+          [1.3013,0.9,1.39]
         ]
       },
       {
@@ -1152,7 +1152,7 @@
         "volumeId": "C02",
         "name": "gunner",
         "min": [-0.8169,-0.5077,-0.1537],
-        "max": [-0.3575,0.8316,0.615],
+        "max": [-0.3575,0.8316,0.605],
         "turretLocal": true
       },
       {
@@ -1171,17 +1171,17 @@
       }
     ]
   },
-  "geometryHash": "e8432263",
-  "metadataHash": "34e0aabf",
+  "geometryHash": "0455eaa1",
+  "metadataHash": "1d605dd5",
   "presentationAnchor": {
     "xM": 0.0055,
-    "zM": -0.0932
+    "zM": -0.0696
   },
-  "presentationHash": "b1f0ca02",
+  "presentationHash": "0368dd7f",
   "presentationProjection": {
     "centerYM": 2.7884,
-    "topHalfM": 7.5729,
-    "sideHalfM": 3.7865
+    "topHalfM": 7.5477,
+    "sideHalfM": 3.7738
   },
   "appearance": {
     "version": 1,
@@ -1198,7 +1198,7 @@
       "trackPad": 1,
       "trackPadSimplified": 1,
       "fittingPaint": 21,
-      "armorPaint": 16,
+      "armorPaint": 17,
       "gunmetal": 11,
       "hullRubber": 1,
       "opticGlass": 3,
@@ -1233,39 +1233,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23338,
-      "sha256": "1a8defeec56ceb306d00c5ce616f8fc42c868b60588a8a92b6899cf0f6a79e97"
+      "bytes": 23304,
+      "sha256": "dbcee77213b0b6f2d45ca503d53c0b5aa9406095051c9f054d8366a33d09b4c4"
     },
     "modulesSide": {
       "file": "leo2a7v_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22012,
-      "sha256": "273909432c5fd7488356143f41b710919eadb887bccfcd9345d1f49737548711"
+      "bytes": 22024,
+      "sha256": "b13433877c11c0044098ee8b868cda2037cdb679ed790fadcf4d04071b065a94"
     },
     "crewSide": {
       "file": "leo2a7v_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19804,
-      "sha256": "dafcebe872a01332b530a69b2985a52e97e70db156cf527bbfff7cc2175d5e86"
+      "bytes": 19818,
+      "sha256": "fad55b901b61d77eb78494824e98aae851abed0f9d62704a7250dc9d1d3e6f3f"
     },
     "angle": {
       "file": "leo2a7v_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30290,
-      "sha256": "cd9b9301981f134c20f95ba29c9f71ee33bec09ac11a1ea9f9aae0c64f18a0e2",
+      "bytes": 30376,
+      "sha256": "a4e366a95750ad538d5c0f28e3d586ecdcd3e0a98577fd989031b4c02af478e1",
       "thumbnail": {
         "file": "thumbs/leo2a7v_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11898,
-        "sha256": "e1d93190216e5fe80fd45bae5486441a7fa8b7d0a119c4a2d197fb7bcaa845ac",
+        "bytes": 11632,
+        "sha256": "4f98f4b199829a96a06c4483a1390c64929fecc7ccef4813b29c55e91c287655",
         "frame": [20,103,226,250]
       }
     },
@@ -1274,32 +1274,32 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15230,
-      "sha256": "bc8c2ca718aa3b4e52b5c87392b433584ef5c338286bf00b61bb86853bb805bd"
+      "bytes": 15326,
+      "sha256": "318bbe23e7d1978e637d4c079ce331796ee988a0adf875ae23d1ab441e16cf5d"
     },
     "side": {
       "file": "leo2a7v_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11166,
-      "sha256": "7f35e09276534dae83bf81def4b62a6d80aab198d2c2f4d5517dd999d8472678"
+      "bytes": 11346,
+      "sha256": "ab4784de2f442a1b8748cd17513ca78c3755f3c26d66c1df6b0dc48bdaa9965f"
     },
     "topSilhouette": {
       "file": "leo2a7v_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1623,
-      "sha256": "29d30c675426d6dd0dd6ded5db057bc355f6675c5a7bf596662758e0d7fdf524"
+      "bytes": 1520,
+      "sha256": "90082364efefffddf04fab21e9470597da4f9e1abbe31612476a71d330bc41de"
     },
     "sideSilhouette": {
       "file": "leo2a7v_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4988,
-      "sha256": "743536dd663673f1be92c59736ada7cdcf0a87fbf0278384606124a2f2147db4"
+      "bytes": 5057,
+      "sha256": "ae5e1a67c27f0c69e625df504e9e4f487ab0ef1d6f41aeaa5b33802bacfab5b9"
     },
     "markings": {
       "file": "leo2a7v_markings.png",
@@ -1312,8 +1312,8 @@
     "technicalLabels": {
       "file": "leo2a7v_technical.json",
       "mime": "application/json",
-      "bytes": 4806,
-      "sha256": "afe910c053302a4bceb0e927674fd9565280bb8b09a1d20058713d78f98aef2d"
+      "bytes": 4809,
+      "sha256": "56277c3b20bd0367b2844b8841f8f13ba682352119fac848db00732268802e1c"
     }
   }
 }

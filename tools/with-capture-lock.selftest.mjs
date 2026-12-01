@@ -25,13 +25,14 @@ const quiet = () => {};
 try {
   // ---- the command line ------------------------------------------------------------------------------------------------
   assert.deepEqual(parseHoldArgs(['--', 'node', 'tools/probe.mjs', '--x=1']), { command: 'node', args: ['tools/probe.mjs', '--x=1'], lockClass: null,
-    waitMin: 240, place: null, label: 'with-capture-lock', holdCapMinutes: null, holdCapReason: null }, 'the defaults');
+    waitMin: 240, place: null, label: 'with-capture-lock', holdCapMinutes: null, holdCapReason: null, backfill: false }, 'the defaults');
+  assert.equal(parseHoldArgs(['--backfill', '--', 'node']).backfill, true, '--backfill opts in (arch-22: tools/capture-backfill.selftest.mjs)');
   const full = parseHoldArgs(['--lock-class=render', '--wait-min=30', '--place=lane-269-bands', '--label=bands', '--hold-cap-min=40',
     '--hold-cap-reason=one size batch', '--', 'zsh', 'steps.zsh']);
   assert.deepEqual([full.lockClass, full.waitMin, full.place, full.label, full.holdCapMinutes, full.holdCapReason, full.command, full.args],
     ['render', 30, 'lane-269-bands', 'bands', 40, 'one size batch', 'zsh', ['steps.zsh']]);
   for (const bad of [[], ['node', 'x.mjs'], ['--'], ['--lock-class=fast', '--', 'node'], ['--wait-min=0', '--', 'node'],
-    ['--hold-cap-reason=why', '--', 'node'], ['--bogus', '--', 'node']]) {
+    ['--hold-cap-reason=why', '--', 'node'], ['--bogus', '--', 'node'], ['--backfill=yes', '--', 'node']]) {
     assert.throws(() => parseHoldArgs(bad), (error) => error.usage === true && /usage: node tools\/with-capture-lock\.mjs/.test(error.message), JSON.stringify(bad));
   }
   for (const bad of [[], ['--lock-class=fast', '--', process.execPath, '-e', '0']]) {

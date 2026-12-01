@@ -18,6 +18,7 @@
 // (geometryReceipt: no rendering materials, no canvases). The fleet modules load on first use, so the anatomy generator
 // can import this after it enables its measurement mode.
 import * as THREE from 'three';
+import { isSuitDressing } from '../src/vehicles/suitDressing.ts';
 /** A plate or housing whose centre (or FLOAT_AREA_SHARE of whose area) lies further than this off the drawn mesh floats. */
 export const FLOAT_TOL_M = 0.08;
 export const FLOAT_AREA_SHARE = 0.5;
@@ -38,6 +39,7 @@ function nearLevel(object) {
 }
 const HIDDEN_NAME = /procShadow|Shadow$|decal|muzzleBore|^vehicleMarking/i;
 
+
 const isRunningGear = (mesh) => {
   for (let o = mesh; o; o = o.parent) if (o.userData?.runningGear || /^gear/.test(o.name)) return true;
   return false;
@@ -50,7 +52,7 @@ const isRunningGear = (mesh) => {
 export function visibleTriangles(root) {
   root.updateMatrixWorld(true);
   const inverse = new THREE.Matrix4().copy(root.matrixWorld).invert();
-  const out = [], gear = [], v = new THREE.Vector3(), local = new THREE.Matrix4(), instance = new THREE.Matrix4(), combined = new THREE.Matrix4();
+  const out = [], gear = [], dressing = [], v = new THREE.Vector3(), local = new THREE.Matrix4(), instance = new THREE.Matrix4(), combined = new THREE.Matrix4();
   root.traverse((mesh) => {
     if (!mesh.isMesh || !visibleChain(mesh) || !nearLevel(mesh) || mesh.userData?.shadowOnly || HIDDEN_NAME.test(mesh.name)) return;
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
@@ -60,9 +62,9 @@ export function visibleTriangles(root) {
     const index = mesh.geometry.index, count = index ? index.count : position.count;
     local.multiplyMatrices(inverse, mesh.matrixWorld);
     const instances = mesh.isInstancedMesh ? mesh.count : 1;
-    const moving = isRunningGear(mesh) ? 1 : 0;
+    const moving = isRunningGear(mesh) ? 1 : 0, cloth = isSuitDressing(mesh) ? 1 : 0;
     for (let k = 0; k < instances; k++) {
-      for (let i = 0; i < count; i += 3) gear.push(moving);
+      for (let i = 0; i < count; i += 3) { gear.push(moving); dressing.push(cloth); }
       if (mesh.isInstancedMesh) { mesh.getMatrixAt(k, instance); combined.multiplyMatrices(local, instance); } else combined.copy(local);
       for (let i = 0; i < count; i++) {
         v.fromBufferAttribute(position, index ? index.getX(i) : i).applyMatrix4(combined);
@@ -72,7 +74,18 @@ export function visibleTriangles(root) {
   });
   const T = Float64Array.from(out);
   T.gear = Uint8Array.from(gear);
+  // what the plate fit leaves out of the drawn build (suitDressing.ts isSuitDressing)
+  T.dressing = Uint8Array.from(dressing);
   return T;
+}
+
+/** T without its camouflage dressing (visibleTriangles' `dressing` mask), keeping the running-gear mask aligned. */
+export function withoutDressing(T) {
+  if (!T.dressing?.some((flag) => flag)) return T;
+  const out = selectTriangles(T, (o) => !T.dressing[o / 9]);
+  out.gear = T.gear ? T.gear.filter((_, k) => !T.dressing[k]) : undefined;
+  out.dressing = new Uint8Array(out.length / 9);
+  return out;
 }
 
 /** The triangles of T for which keep(offset) holds (offsets are T's, 9 apart). */
@@ -546,7 +559,11 @@ function mainWall(plates, offset) {
  * `armor` is the anatomy as the finalizer leaves it before the fits: finalized against this row in measurement mode, with
  * the row's ERA cassette faces laid on (no fits applied).
  */
-export function plateFitReceipts(armor, T) {
+export function plateFitReceipts(armor, drawn) {
+  // the build a layer may lie on: never a camouflage suit's dressing (suitDressing.ts isSuitDressing; leo2a7-cheeks-
+  // fenders-280), for its distance, its support, its stock and what backs a sheet alike. A slat cage (equipment) and the
+  // merged open-lattice buckets stay drawn stock.
+  const T = withoutDressing(drawn);
   const distance = surfaceDistance(T);
   const hasTrackShape = (link) => !!link && (armor.trackShapes || []).some((track) => track.module === link);
   let support = null, stock = null, stockT = null, backing = null, inShell = null, centre = null;

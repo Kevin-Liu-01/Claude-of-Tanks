@@ -36,7 +36,7 @@ import {
   type VehicleProfileRecord,
 } from './profileBuilderAdapter.ts';
 import type { RuntimeValue } from '../runtimeTypes.ts';
-import { createLazyChunk, type LazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk, type LazyChunk } from '../lazy/lazyChunk.ts';
 
 type GroupLoader = () => Promise<object | void>;
 type TankVisual = ReturnType<typeof createTankCore>;
@@ -68,6 +68,20 @@ export function battleGeometryQuality(playerActor: boolean, deviceTier: string):
   return !playerActor || deviceTier === 'mobile' ? 'low' : 'high';
 }
 
+/** (roster-errors-279) The geometry policy of every BATTLE build, the battle roster's and the multiplayer seats' in one
+ * place, which src/vehicles/fleetBattleBuilds.selftest.mjs builds the whole fleet with: the geometry tier above,
+ * articulation-local static batches, the battle detail hand-offs on every tank but the player's own and a phone's, and
+ * no fitted-surface authoring audit (the battle reads the checked anatomy and the live ERA clusters). The caller adds
+ * the texture tier, the camouflage and the static merge (battleStaticDrawMerge). */
+export function battleBuildOptions(playerActor: boolean, deviceTier: string) {
+  return {
+    geometryQuality: battleGeometryQuality(playerActor, deviceTier),
+    batchStatic: true,
+    battleDetailLod: !playerActor && deviceTier !== 'mobile',
+    eraVisualBindingReceipt: false,
+  } as const;
+}
+
 /**
  * The P21 static merge a BATTLE build takes (the battle roster's builds and the multiplayer seats'; never the Garage,
  * Gallery or hero builds): 'dual' for every vehicle (coordinator rulings 2026-10-24, perf-250/254): the identity build
@@ -85,11 +99,11 @@ export function battleStaticDrawMerge(_specId: string): NonNullable<CreateTankOp
 }
 
 let profileKit: ProfileBuildFunctions | null = null;
-// (2026-11-02 audit R6) the kit and every group are one lazyChunk each (app/lazyChunk.ts): a failed chunk is asked
+// (2026-11-02 audit R6) the kit and every group are one lazyChunk each (lazy/lazyChunk.ts): a failed chunk is asked
 // again by the next ensure, as these loads always were. They are default-policy chunks, not openers, so a failed module
 // is asked again at once after one failure, then past its backoff, never offline (an opener's chunk, a failed
 // stylesheet and a removed chunk are terminal; round 4 E9: the older memos that differ are named in
-// app/lazyChunkSites.selftest.mjs KNOWN)
+// lazy/lazyChunkSites.selftest.mjs KNOWN)
 const factoryKit = createLazyChunk(() => import('./profiles/kit.ts').then((kit) => {
   configureTankFactory({
     canonicalBuilderPacks: [],

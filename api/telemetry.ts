@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { RuntimeValue } from '../src/runtimeTypes.ts';
 import { TELEMETRY_MAX_BODY_BYTES, validateTelemetryRecord } from '../server/telemetryRecord.ts';
-import { allowedApiOrigins } from './_lib/policy.ts';
+import { allowedApiOrigins } from '../src/deploymentPolicy.ts';
 
 /**
  * /api/telemetry — the entry-telemetry fallback sink (docs/ENTRY-RESILIENCE.md).

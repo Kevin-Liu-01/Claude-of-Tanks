@@ -215,6 +215,11 @@ export interface WorldActivationRuntime<
   setDormant(dormant: boolean): void;
   /** The dormant battlefield released when another one is asked for (its id; the same one keeps it); true when released. */
   releaseDormantExcept(id: string | null): boolean;
+  /**
+   * (roster-growth-279) The Garage's release: the dormant battlefield goes unless the Garage's next battle is on its map
+   * (a chosen map that is this one; a random pick never repeats the last map). True when released.
+   */
+  releaseDormantUnlessNext(nextMapId: string | null): boolean;
   invalidateSkyPresentation(): void;
   /** A selected/reset battle preset has completed its synchronous IBL bake. */
   markEnvironmentPrepared(world: World | null): void;
@@ -267,6 +272,11 @@ export function createWorldActivationRuntime<
     coordinator = createWorldBuildCoordinator<World>({
       ...coordinatorDependencies,
       getCurrentWorld: () => current,
+      // (roster-growth-279) a released world is no longer the minimap's installed one (then the caller's owners)
+      onReleased: (world) => {
+        minimapAssets.forget(world);
+        coordinatorDependencies.onReleased?.(world);
+      },
     });
   }
   const cache = coordinator.cache;
@@ -584,11 +594,11 @@ export function createWorldActivationRuntime<
    * found a page on the random rotation keeping the last battle's world beside the next one's (desktop keeps two). A
    * rematch on the same battlefield keeps it (its entry is instant); a speculative background prefetch never releases.
    */
-  const releaseDormantExcept = (id: string | null): boolean => {
-    if (!current || !dormant || !id) return false;
+  const releaseDormantWorld = (keepKey: string | null): boolean => {
+    if (!current || !dormant) return false;
     let key: string | null = null;
     for (const [cachedId, cachedWorld] of cache) if (cachedWorld === current) { key = cachedId; break; }
-    if (key === null || key === id) return false;
+    if (key === null || key === keepKey) return false;
     const released = current;
     current = null;
     collider = null;
@@ -602,6 +612,7 @@ export function createWorldActivationRuntime<
     options.setSceneWorldActive(released.group, false);
     return false;
   };
+  const releaseDormantExcept = (id: string | null): boolean => (id ? releaseDormantWorld(id) : false);
 
   const ensure = async (
     mapId: string | null = null,
@@ -795,6 +806,11 @@ export function createWorldActivationRuntime<
       if (world && world === current) skyEnvironmentDeferred = false;
     },
     releaseDormantExcept,
+    releaseDormantUnlessNext(nextMapId) {
+      if (!current || !dormant) return false;
+      if (nextMapId && current.mapId === nextMapId) return false;
+      return releaseDormantWorld(null);
+    },
     setDormant(nextDormant) {
       // (audit R1 review) the Garage taking the screen is a request too: an ensure still in flight (an entry whose sibling
       // task failed and that restores the Garage, a Studio left while its battlefield loads) never presents over it

@@ -82,7 +82,7 @@ assert.deepEqual(textureWarms.map((args) => [args[4], args[2]]), [['summer', 'hi
 assert.ok(visuals.every((visual) => !visual.visible), 'prepared visuals stay hidden at the staging origin');
 assert.equal(presentation.actors.size, 3);
 assert.equal(presentation.ownActor.id, 'me');
-assert.equal(presentation.ownActor.contactGeom, null, 'movement uses the spec-derived contact footprint');
+assert.ok(!('contactGeom' in presentation.ownActor), 'no actor carries a drawn footprint: movement reads the spec\'s (275)');
 assert.equal(game.player, null, 'the game state is untouched until the first frame');
 await presentation.applyRoster(roster, context);
 assert.equal(visuals.length, 3, 'applyRoster is idempotent');
@@ -213,6 +213,24 @@ for (const [source, expected] of [['ac130', 'ac130'], ['drone', 'drone'], ['vehi
     { own: false, feedbackPredicted: false });
   assert.equal(busEvents.at(-1).payload.source, expected, `the ${source} source passes through as the authority stamped it`);
   assert.equal(busEvents.at(-1).payload.killerId, 'me');
+}
+// (arch-27) the client's first trusted copy holds a hit's closed members to the struck tank's sets: a host-written zone reads
+// as none before any consumer (the shot log, the killcam) sees it; the tank's own plate stands; a planted kill cause is none
+{
+  const hostile = '"<>&\'<img src=x onerror=alert(1)>';
+  const plate = getSpec('m1a1_abrams_hc').armor.hullPlates[0].name;
+  const hitWith = (zone, shellId) => {
+    const before = busEvents.length;
+    presentation.applyEvent({ kind: 'shell_hit', payload: { shellId, shooterId: 'me', targetId: 'foe', kind: 'pen', zone, targetName: hostile,
+      damage: 5, pos: [0, 0, 0], normal: [0, 1, 0], caliberMm: 120 } }, { own: false, feedbackPredicted: false });
+    return busEvents.slice(before).find((e) => e.type === 'shell:hit')?.payload;
+  };
+  const forged = hitWith(hostile, 14);
+  assert.deepEqual([forged?.zone, forged?.targetName], [null, getSpec('m1a1_abrams_hc').name], 'a host-written zone and target name never reach the bus');
+  assert.equal(hitWith(plate, 15)?.zone, plate, "the struck tank's own plate stands");
+  presentation.applyEvent({ kind: 'tank_destroyed', payload: { id: 'src-cause', killerId: 'me', cause: hostile, x: 1, y: 0, z: 1 } },
+    { own: false, feedbackPredicted: false });
+  assert.equal(busEvents.at(-1).payload.cause, undefined, 'a planted kill cause reads as none');
 }
 presentation.applyFrame(frame({ tick: 128, entities: [sample(2, -91, 64, { hp: 0, flags: ENTITY_FLAGS.DESTROYED }), sample(3, 10.5, 10)] }));
 assert.deepEqual(destructionOrder, [['decals:1', null], ['wreck:1', true]], 'decals clear first, then the wreck pops its turret');

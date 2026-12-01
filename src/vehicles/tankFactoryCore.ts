@@ -24,9 +24,10 @@ import { vehicleProvenance } from '../authorship.ts';
 import { isBattleShareableMesh, leaseSharedBattleGeometry, shareBattleGeometry } from './battleGeometrySharing.ts';
 import { bakeSuitOcclusionSteps } from './suitOcclusion.ts';
 import { mergeContiguousStaticRuns, type CoplanarLayerRecord, type FarMergeRun } from './staticDrawMerge.ts';
+import { buildFarHullDraw, farHullDrawEnabled, farHullRefusal, registerFarHullVehicle, type FarHullDraw, type FarHullPiece } from './farHullDraw.ts';
 import {
-  FAR_LOD_ENTER_M, FAR_LOD_RETURN_M, GEAR_LOD_ENTER_M, GEAR_LOD_RETURN_M, buildFarHull, claimFarLodBuild, farWheelsGeometry,
-  noteFarLodBuild, parkDraws,
+  FAR_LOD_ENTER_M, FAR_LOD_PARKED_LAYER, FAR_LOD_RETURN_M, GEAR_LOD_ENTER_M, GEAR_LOD_RETURN_M, buildFarHull, claimFarLodBuild,
+  drawnUnder, farWheelsGeometry, noteFarLodBuild, parkDraws,
   type FarHull, type FarWheel,
 } from './farLod.ts';
 import { assignCoplanarDepth, coplanarDepthUnits, markingDepthRecords } from './coplanarDepth.ts';
@@ -44,7 +45,7 @@ import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'
 import { getSpec, TANK_SPECS } from './specs.ts';
 import {
   box, boxUV, cylX, cylY, cylZ, faceBoxUV, frustum, lathe, mergeAll, mulberry32, reprojectMovedFaceBoxUV, thinPartBoxUV,
-  polyLoft, polyMultiLoft, polyTurret, slab, sph, straightRidgeGunMask,
+  polyLoft, polyMultiLoft, polyTurret, setSlabTable, slab, sph, straightRidgeGunMask,
   torus, xform, type CamoUvRemap,
 } from './factoryGeometry.ts';
 import { CAMO_THIN_PART_PROJECTION_IDS, CAMO_UV_REPEATS_PER_M } from './camoWorldScale.ts';
@@ -58,7 +59,9 @@ import type { TurretRingSeat, createTurretRingPresentation } from './turretRingW
 import { loadTurretRingModule, turretRingModule } from './turretRingLoader.ts';
 import { normalizeTankAppearance, tagVehicleMaterial } from './appearanceAudit.ts';
 import { applyInteriorFills, closedInteriorFillGeometry } from './interiorFills.ts';
-import { applyTurretSeatRace, seatTurretOverDeck } from './turretSeatRace.ts';
+import { applyTurretSeatRace, seatTurretOverDeck, staleSeatSpans, turretFootFitFor, turretSeatSplitBuilt, type TurretFootFit } from './turretSeatRace.ts';
+import { settleSlabDiagonals, splitSlabQuadTable } from './slabDiagonalSettle.ts';
+import { eraCassetteRecorder } from './eraCassetteSeat.ts';
 import { ringZonePart, ringZoneViolations, type RingZonePart } from './ringZoneGuard.ts';
 import { verifyPhysicalMuzzleBore, type PhysicalMuzzleBore } from './physicalMuzzleBore.ts';
 import { measureNearShadowCasterWork } from './shadowCasterWork.ts';
@@ -295,6 +298,12 @@ interface GearEndpoint {
   rimR?: number;
   /** 'datum': the band's inner face sits exactly on trackR (an authored sink such as the Type 10's 0.975 r tread bore). */
   trackFace?: 'datum';
+  /** An outer road wheel authored above the common seat (per-station wheelYs): how far (m). Its band wraps it at the seated
+   * wheels' radius, the foot under its tire, not at the reach down to the ground run (roadWheelWrap). */
+  liftM?: number;
+  /** A raised outer road wheel's inward neighbour when that one sits at the common seat (axle z, y): the band leaves the
+   * raised wheel's foot on the tangent to the neighbour's tire and wraps it down to the ground run (raisedEndLayIn). */
+  neighbour?: { readonly z: number; readonly y: number };
   /** Independent axial casting envelopes; rolling radius and track lanes stay fixed. */
   axialScaleLeft?: number;
   axialScaleRight?: number;
@@ -373,10 +382,20 @@ interface WheelEntry {
   road: boolean;
   i: number;
   off: number;
-  rec?: boolean;
-  voff?: number;
-  thrown?: boolean;
-  suspensionSource?: WheelEntry;
+  rec: boolean;
+  voff: number;
+  thrown: boolean;
+  suspensionSource: WheelEntry | null;
+}
+
+/**
+ * Every wheel entry (road wheel, return roller, and the face-layer and dressing copies spread from them) has this one
+ * shape, every field set from the start (gear-alloc-279). The gear's per-frame loops read entries of every kind at one
+ * site; built as five shapes (rollers without rec, voff added on the first update, layer copies with
+ * suspensionSource), those sites went megamorphic and every double they read was boxed: ~30 KB per frame in update().
+ */
+function wheelEntry(x: number, y: number, z: number, r: number, road: boolean, i: number, rec: boolean): WheelEntry {
+  return { x, y, z, r, road, i, off: 0, rec, voff: 0, thrown: false, suspensionSource: null };
 }
 
 interface WheelInstanceLayer {
@@ -426,7 +445,7 @@ interface WheelArmFollower {
 function poseWheelArm(arm: WheelArmFollower): void {
   const dy = arm.dy0 + (arm.wheel.thrown ? 0 : (arm.wheel.off || 0) * (arm.travelScale ?? 1));
   arm.mesh.rotation.x = Math.atan2(-dy, arm.dz0);
-  arm.mesh.scale.z = Math.hypot(dy, arm.dz0) / Math.hypot(arm.dy0, arm.dz0);
+  arm.mesh.scale.z = hypot2(dy, arm.dz0) / hypot2(arm.dy0, arm.dz0);
 }
 
 interface SpinnerBatchItem {
@@ -725,6 +744,15 @@ interface TankContactGeometry {
   panYM: number | null;
   endRise: GearContactGeometry['endRise'] | null;
   gearBottomYM: number | null;
+  /** The support span where it differs from the ground contact (drawnBandContact: a raised outer road wheel). */
+  support?: TrackSupportSpan;
+}
+
+/** What the movement solve carries the hull on (sim/trackContact.ts TrackContactReceipt.support). */
+interface TrackSupportSpan {
+  halfLenM: number;
+  zCenterM: number;
+  endRise: { dzM: number; frontM: number; rearM: number };
 }
 
 interface TrackHitboxReceipt {
@@ -1299,6 +1327,13 @@ export interface TankFactoryOptions {
   solveMarkingSeats?: boolean;
   /** Default-on anatomy metadata; static wreck baking discards this receipt. */
   eraVisualBindingReceipt?: boolean;
+  /** 279: the end-of-build slab settle (slabDiagonalSettle.ts), default on; off only as its receipts' control. */
+  slabDiagonalSettle?: boolean;
+  /** 279 (era-seat): eraBindingFrame's planted control only: rig_turret squashed by `turretScale` before the ERA binding
+   *  fits, and with `rigFrame` the binding's faces left in the rig's unscaled frame (the binding before 279). */
+  eraBindingPlant?: { turretScale: readonly [number, number, number]; rigFrame?: boolean };
+  /** 279 (era-seat): receipts only: false builds the 278 path, no cassette classified or seated (eraCassetteSeatFleet). */
+  eraCassetteSeat?: boolean;
   /** A stepped build's decoration plans here (a driver that awaits the yielded waits passes it); createTank and the
    *  Node tools plan in-line. */
   decorPlanner?: DecorPlanner;
@@ -1326,6 +1361,9 @@ export interface TankFactoryOptions {
   /** Every live part once the build is done (after size scaling and bucket clears, just before merging), in its
    * bucket's frame: offline censuses that must see the vehicle as shipped (tools/hull-contact-census-lib.mjs). */
   finalPartCensus?: ((bucket: string, part: THREE.BufferGeometry) => void) | null;
+  /** 279: the turret seat's foot fit for this build instead of the id's own (turretSeatRace.ts TURRET_FOOT_FIT): probes
+   *  that measure another fit only. */
+  turretFootFit?: TurretFootFit | null;
 }
 
 interface TankEngineContext {
@@ -1870,6 +1908,13 @@ export function installVehicleGroundReference(root: THREE.Object3D): void {
   root.traverse((object) => {
     if ((object as THREE.Mesh).isMesh) wrapVehicleGround(object, root);
   });
+}
+
+/** Whether a local matrix is the identity (to within float noise). */
+function isIdentityMatrix(matrix: THREE.Matrix4): boolean {
+  const e = matrix.elements;
+  for (let i = 0; i < 16; i++) if (Math.abs(e[i] - (i % 5 === 0 ? 1 : 0)) > 1e-6) return false;
+  return true;
 }
 
 /** (perf-255) A fixed coplanar depth offset on one draw (installCoplanarDepthLayers' hook, for the far LOD's stand-ins). */
@@ -2807,10 +2852,25 @@ export function endRoadWheels(
   if (!wheelZs.length) return null;
   const frontIndex = wheelZs.indexOf(Math.max(...wheelZs));
   const rearIndex = wheelZs.indexOf(Math.min(...wheelZs));
-  return {
-    front: { z: wheelZs[frontIndex], y: wheelYs?.[frontIndex] ?? wheelY, r: wheelR },
-    rear: { z: wheelZs[rearIndex], y: wheelYs?.[rearIndex] ?? wheelY, r: wheelR },
+  // 278 (trackGlitchSimulation t90am): an outer wheel raised over the common seat (the T-90SM X build's front +59 mm,
+  // rear +17 mm) keeps the seated radius; its lift is published so the wrap does not reach under it to the ground run
+  // 279 (trackEndRamp t90am): the run from a raised wheel's foot to the ground run is a tangent to the next tire in, not a
+  // chord to that tire's foot (which cut it 1 mm, and the loaded-run fit's chord pass pulled the parked band off its
+  // authored course on every garage reset)
+  const end = (index: number, inward: 1 | -1): GearEndpoint => {
+    const y = wheelYs?.[index] ?? wheelY;
+    if (!(y - wheelY > 1e-4)) return { z: wheelZs[index], y, r: wheelR };
+    const z = wheelZs[index];
+    let next = -1;
+    wheelZs.forEach((candidate, k) => {
+      if (inward * (z - candidate) > 1e-6 && (next < 0 || Math.abs(candidate - z) < Math.abs(wheelZs[next] - z))) next = k;
+    });
+    const nextY = next >= 0 ? (wheelYs?.[next] ?? wheelY) : NaN;
+    return Math.abs(nextY - wheelY) <= 1e-4
+      ? { z, y, r: wheelR, liftM: y - wheelY, neighbour: { z: wheelZs[next], y: nextY } }
+      : { z, y, r: wheelR, liftM: y - wheelY };
   };
+  return { front: end(frontIndex, 1), rear: end(rearIndex, -1) };
 }
 
 interface RoadWheelWrap {
@@ -2866,6 +2926,24 @@ function appendRoadWheelArc(
 }
 
 /**
+ * RAISED-END LAY-IN (279): an outer road wheel authored above the common seat (endRoadWheels liftM) stands its foot
+ * above the ground run, and the band climbs to it from the seated wheel next in. A taut band leaves that neighbour's tire
+ * on the tangent through the raised wheel's foot and wraps the tire down to its own foot on the run: the tangent's angle
+ * on the neighbour (arc() convention), from (F − C)·(sin a, cos a) = R. Null (the straight run to the neighbour's
+ * station) when the foot does not stand clear of that tire or the tangent leaves its lower quadrant toward the end.
+ */
+function raisedEndLayIn(end: GearEndpoint, radius: number, side: 'front' | 'rear'): { z: number; y: number; deg: number } | null {
+  const next = end.neighbour;
+  if (!next || !(end.liftM! > 0)) return null;
+  const dz = end.z - next.z, dy = end.y - radius - next.y, d = Math.hypot(dz, dy);
+  if (!(d > radius + 1e-6)) return null;
+  const phi = Math.atan2(dz, dy) / D2R, spread = Math.acos(radius / d) / D2R;
+  const deg = [phi - spread, phi + spread, phi - spread + 360, phi + spread - 360]
+    .find((a) => side === 'front' ? a > 90 && a < 180 - 1e-6 : a > 180 + 1e-6 && a < 270);
+  return deg == null ? null : { z: next.z, y: next.y, deg };
+}
+
+/**
  * ROAD-WHEEL WRAP (owner 2026-09-14: "reseat tracks — cornered track in the bottom right, wheels
  * glitch into tracks"). The loaded run used to end at an authored contact pin and rise from there
  * in a straight line to the end-wheel wrap; that straight chord cut through the outer road wheel
@@ -2885,7 +2963,9 @@ function roadWheelWrap(
   wrap: number = TRACK_WRAP_CLEARANCE_M,
 ): RoadWheelWrap | null {
   const endRadius = end.r + endpointWrap(end, wrap);
-  const wheelRadius = wheel.y - botY;
+  // the band's centreline radius about the road wheel is its seat over the ground run; a raised outer wheel keeps the
+  // seated wheels' radius, so its foot stands under its own tire and the loaded run climbs to it from the next station
+  const wheelRadius = wheel.y - botY - (wheel.liftM ?? 0);
   if (!(wheelRadius > 0.05)) return null;
   if (end.y - endRadius <= botY + 0.005) return null;
   const dz = wheel.z - end.z;
@@ -3148,16 +3228,26 @@ function trackLoopPoints({
     ? idler.z + Math.sin(aF * D2R) * (idler.r + endpointWrap(idler, wrap)) : cF;
   const zEnterR = aR === aGR
     ? sprocket.z + Math.sin(aR * D2R) * (sprocket.r + endpointWrap(sprocket, wrap)) : cR;
+  // a raised outer road wheel's foot stands above the run: the band reaches it on the tangent off the next tire in, which
+  // it wraps down to the run (raisedEndLayIn); the flat run then spans the seated wheels between
+  const frontLayIn = frontWrap && endWheels ? raisedEndLayIn(endWheels.front, frontWrap.wheelRadius, 'front') : null;
+  const rearLayIn = rearWrap && endWheels ? raisedEndLayIn(endWheels.rear, rearWrap.wheelRadius, 'rear') : null;
+  if (frontLayIn && frontWrap) {
+    appendRoadWheelArc(pts, { z: frontLayIn.z, y: frontLayIn.y, r: endWheels!.front.r }, frontWrap.wheelRadius, frontLayIn.deg, 180, 'end');
+  }
   if ((frontWrap || rearWrap) && endWheels) {
     // A wrapped end already stands on the ground under its axle (the wheel arc's last / first
     // point), so the flat run only fills the interior stations toward the other end.
-    const startZ = frontWrap ? endWheels.front.z : Math.min(cF, zEnterF);
-    const endZ = rearWrap ? endWheels.rear.z : Math.max(cR, zEnterR);
+    const startZ = frontLayIn ? frontLayIn.z : frontWrap ? endWheels.front.z : Math.min(cF, zEnterF);
+    const endZ = rearLayIn ? rearLayIn.z : rearWrap ? endWheels.rear.z : Math.max(cR, zEnterR);
     for (let step = frontWrap ? 1 : 0; step <= (rearWrap ? 4 : 5); step++) {
       pts.push([startZ + (endZ - startZ) * (step / 5), botY]);
     }
   } else {
     appendTrackGroundRun(pts, contact, cF, cR, zEnterF, zEnterR, zi, zs, botY);
+  }
+  if (rearLayIn && rearWrap) {
+    appendRoadWheelArc(pts, { z: rearLayIn.z, y: rearLayIn.y, r: endWheels!.rear.r }, rearWrap.wheelRadius, 180, rearLayIn.deg, 'start');
   }
   if (rearWrap && endWheels) {
     appendRoadWheelArc(pts, endWheels.rear, rearWrap.wheelRadius, 180, rearWrap.deg, 'start');
@@ -3759,26 +3849,27 @@ function bandGroundContact(pts: readonly TrackPoint[]): TrackContactSpan & { gro
     if (z < runR) runR = z;
   }
   const leaveHeight = groundY + BAND_GROUND_CONTACT_TOL_M;
-  // from the ground run's end out toward the loop's end: the first height past the tolerance, bisected
-  const leave = (from: number, to: number): number => {
-    const dir = to > from ? 1 : -1;
-    let inside = from;
-    while ((to - inside) * dir > 0) {
-      const next = (to - inside) * dir > BAND_GROUND_CONTACT_SCAN_M ? inside + dir * BAND_GROUND_CONTACT_SCAN_M : to;
-      if (trackBandLowestY(pts, next) >= leaveHeight) {
-        let outside = next;
-        for (let step = 0; step < 24; step++) {
-          const mid = 0.5 * (inside + outside);
-          if (trackBandLowestY(pts, mid) >= leaveHeight) outside = mid;
-          else inside = mid;
-        }
-        return 0.5 * (inside + outside);
+  return { zF: bandLeaveZ(pts, runF, highZ, leaveHeight), zR: bandLeaveZ(pts, runR, lowZ, leaveHeight), groundY };
+}
+
+/** From `from` out toward the loop's end at `to`: where the band's lower run first rises to `height`, bisected. */
+function bandLeaveZ(pts: readonly TrackPoint[], from: number, to: number, height: number): number {
+  const dir = to > from ? 1 : -1;
+  let inside = from;
+  while ((to - inside) * dir > 0) {
+    const next = (to - inside) * dir > BAND_GROUND_CONTACT_SCAN_M ? inside + dir * BAND_GROUND_CONTACT_SCAN_M : to;
+    if (trackBandLowestY(pts, next) >= height) {
+      let outside = next;
+      for (let step = 0; step < 24; step++) {
+        const mid = 0.5 * (inside + outside);
+        if (trackBandLowestY(pts, mid) >= height) outside = mid;
+        else inside = mid;
       }
-      inside = next;
+      return 0.5 * (inside + outside);
     }
-    return to;
-  };
-  return { zF: leave(runF, highZ), zR: leave(runR, lowZ), groundY };
+    inside = next;
+  }
+  return to;
 }
 
 /** The highest end rise the contact publishes, over the end-rise run it is read at (dzM): 0.35 m at the fleet's 0.4. */
@@ -3797,7 +3888,7 @@ const BAND_END_RISE_MIN_M = 0.02;
  */
 function drawnBandContact(
   root: THREE.Object3D, endRiseRunM: number,
-): { halfLenM: number; zCenterM: number; endRise: { dzM: number; frontM: number; rearM: number } } | null {
+): { halfLenM: number; zCenterM: number; endRise: { dzM: number; frontM: number; rearM: number }; support?: TrackSupportSpan } | null {
   root.updateMatrixWorld(true);
   const toRoot = new THREE.Matrix4();
   const rootInverse = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -3805,6 +3896,11 @@ function drawnBandContact(
   const scale = new THREE.Vector3();
   let front = -Infinity, rear = Infinity, groundY = Infinity;
   let riseFront = Infinity, riseRear = Infinity, bands = 0;
+  // 279: the support span (TrackContactReceipt.support). A raised outer road wheel (endRoadWheels liftM) stands its foot
+  // above the ground run, so the contact ends short of it; its springs still carry the hull the moment the ground reaches
+  // it, so the support run reaches past it as far as past any seated end wheel: where the band rises the contact
+  // tolerance over that wheel's own foot.
+  let supportFront = -Infinity, supportRear = Infinity, supportRiseFront = Infinity, supportRiseRear = Infinity, raised = false;
   root.traverse((object) => {
     const pts = object.userData?.trackLoopPoints as readonly TrackPoint[] | undefined;
     if (!Array.isArray(pts) || pts.length < 4) return;
@@ -3821,16 +3917,42 @@ function drawnBandContact(
     groundY = Math.min(groundY, point.y);
     point.set(0, contact.groundY, contact.zR + (offsets?.rear ?? 0)).applyMatrix4(toRoot);
     rear = Math.min(rear, point.z);
+    const raisedEnds = object.userData.trackLoopRaisedEndZs as { front: number | null; rear: number | null } | undefined;
+    let zF = contact.zF, zR = contact.zR;
+    if (raisedEnds) {
+      raised = true;
+      let lowZ = Infinity, highZ = -Infinity;
+      for (const [z] of pts) { if (z < lowZ) lowZ = z; if (z > highZ) highZ = z; }
+      const past = (z: number, to: number): number => bandLeaveZ(pts, z, to, trackBandLowestY(pts, z) + BAND_GROUND_CONTACT_TOL_M);
+      if (raisedEnds.front != null) zF = Math.max(zF, past(raisedEnds.front, highZ));
+      if (raisedEnds.rear != null) zR = Math.min(zR, past(raisedEnds.rear, lowZ));
+    }
+    supportRiseFront = Math.min(supportRiseFront, riseAt(zF + runLocal));
+    supportRiseRear = Math.min(supportRiseRear, riseAt(zR - runLocal));
+    point.set(0, contact.groundY, zF + (offsets?.front ?? 0)).applyMatrix4(toRoot);
+    supportFront = Math.max(supportFront, point.z);
+    point.set(0, contact.groundY, zR + (offsets?.rear ?? 0)).applyMatrix4(toRoot);
+    supportRear = Math.min(supportRear, point.z);
     bands++;
   });
   if (!bands) return null;
   const clampRise = (rise: number): number => (Number.isFinite(rise)
     ? Math.min(BAND_END_RISE_MAX_PER_M * endRiseRunM, Math.max(BAND_END_RISE_MIN_M, rise))
     : BAND_END_RISE_MAX_PER_M * endRiseRunM);
-  return {
+  const drawn = {
     halfLenM: (front - rear) / 2,
     zCenterM: (front + rear) / 2,
     endRise: { dzM: endRiseRunM, frontM: clampRise(riseFront), rearM: clampRise(riseRear) },
+  };
+  // published only where it differs: every tank whose outer road wheels sit at the common seat keeps one span
+  if (!raised || (Math.abs(supportFront - front) < 1e-4 && Math.abs(supportRear - rear) < 1e-4)) return drawn;
+  return {
+    ...drawn,
+    support: {
+      halfLenM: (supportFront - supportRear) / 2,
+      zCenterM: (supportFront + supportRear) / 2,
+      endRise: { dzM: endRiseRunM, frontM: clampRise(supportRiseFront), rearM: clampRise(supportRiseRear) },
+    },
   };
 }
 
@@ -4293,8 +4415,21 @@ interface EndRelay {
   endZ: number; endY: number; endRadius: number; restDeg: number; farDeg: number;
   wheelArc: EndRelayPoint[]; endArc: EndRelayPoint[]; ramp: { index: number; t: number }[];
   vertices: Map<number, number[]>;
+  /** every vertex `vertices` lists, flat: the at-rest restore walks it without an iterator (relayEnds) */
+  allVertices: Uint32Array;
 }
 type BandPositions = ArrayLike<number> & { [index: number]: number };
+
+/** Move every duplicate of course point `index` by the centreline's move to (z, y) (the end-wheel re-lay, layRelay). */
+function writeRelayPoint(relay: EndRelay, arr: BandPositions, restPos: ArrayLike<number>, index: number, z: number, y: number): void {
+  const outer = (index * 24 + 2) * 3, inner = (index * 24 + 6) * 3;
+  const dz = z - (restPos[outer + 2] + restPos[inner + 2]) / 2, dy = y - (restPos[outer + 1] + restPos[inner + 1]) / 2;
+  const vertices = relay.vertices.get(index)!;
+  for (let k = 0; k < vertices.length; k++) {
+    const vi = vertices[k];
+    arr[vi * 3 + 1] = restPos[vi * 3 + 1] + dy; arr[vi * 3 + 2] = restPos[vi * 3 + 2] + dz;
+  }
+}
 
 /** A running-gear unit's suspension arms and their pivot and axle bosses (two instanced draws per unit). */
 interface SuspensionLinkRig {
@@ -4309,13 +4444,14 @@ interface SuspensionLinkRig {
   hydraulic?: HydraulicUnitRig | null;
 }
 
-function placeSuspensionBoss(
-  rig: SuspensionLinkRig, index: number, link: SuspensionEntry, axle: boolean, y: number, z: number,
-): void {
+/** One link's pivot boss (axle false) or axle boss (axle true). It reads the seat off the link itself, so no double
+ * crosses the call (gear-alloc-279: V8 does not inline it, and two boxed seat numbers per boss were ~11 KB a frame). */
+function placeSuspensionBoss(rig: SuspensionLinkRig, index: number, link: SuspensionEntry, axle: boolean): void {
   const { suspensionDimensions, suspensionJointIM } = rig;
   _q.identity();
   _s.set(1, 1, 1);
-  _v.set(link.x, y, z);
+  if (axle) _v.set(link.x, link.wheel.y + (link.wheel.off || 0), link.wheel.z);
+  else _v.set(link.x, link.anchorY, link.anchorZ);
   if (suspensionDimensions) {
     const width = axle ? suspensionDimensions.axleBossWidthM : suspensionDimensions.anchorBossWidthM;
     const radius = axle ? suspensionDimensions.axleBossRadiusM : suspensionDimensions.anchorBossRadiusM;
@@ -4340,7 +4476,7 @@ function updateSuspensionLinks(rig: SuspensionLinkRig): void {
     const axleZ = link.wheel.z;
     const dy = axleY - link.anchorY;
     const dz = axleZ - link.anchorZ;
-    const length = Math.max(Math.hypot(dy, dz), wheelR * 0.25);
+    const length = Math.max(hypot2(dy, dz), wheelR * 0.25);
     _v.set(link.x, (link.anchorY + axleY) * 0.5, (link.anchorZ + axleZ) * 0.5);
     _q.setFromAxisAngle(_X, Math.atan2(-dy, dz));
     if(suspensionDimensions?.armAxialShearM!==undefined&&link.side<0)_q.multiply(sourceArmMirror);
@@ -4349,8 +4485,8 @@ function updateSuspensionLinks(rig: SuspensionLinkRig): void {
     _m.compose(_v, _q, _s);
     suspensionIM.setMatrixAt(i, _m);
 
-    placeSuspensionBoss(rig, suspensionJointIndices[i].anchor, link, false, link.anchorY, link.anchorZ);
-    placeSuspensionBoss(rig, suspensionJointIndices[i].axle, link, true, axleY, axleZ);
+    placeSuspensionBoss(rig, suspensionJointIndices[i].anchor, link, false);
+    placeSuspensionBoss(rig, suspensionJointIndices[i].axle, link, true);
   }
   suspensionIM.instanceMatrix.needsUpdate = true;
   suspensionJointIM.instanceMatrix.needsUpdate = true;
@@ -4622,16 +4758,16 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
         // view), burying the proud painted row. Offsets are outward-positive
         // on both sides now: x = side * (xc + o).
         for (const o of offs) {
-          entries.push({
-            x: side * (sideXc + o + wheelOutsetForSide(side)),
-            y: wheelYs?.[i] ?? wheelY, z:sideStations[side]?.[i]??z, r: wheelR, road: true, i, off: 0,
+          entries.push(wheelEntry(
+            side * (sideXc + o + wheelOutsetForSide(side)),
+            wheelYs?.[i] ?? wheelY, sideStations[side]?.[i] ?? z, wheelR, true, i,
             // only rows well behind the proud face bake shadow (middle rows of a
             // triple interleave keep paint). tank_models r4: cfg.recessDepth —
             // TWO-row interleaves (Panther, HVSS pairs) keep BOTH rows painted;
             // the shadow-dark inner row made them read as sparse single-row
             // gear ("5 evenly spaced wheels" / "no paired discs" critiques).
-            rec: layers ? o < maxOff - (cfg.recessDepth ?? 0.15) : false,
-          });
+            layers ? o < maxOff - (cfg.recessDepth ?? 0.15) : false,
+          ));
         }
       }
     });
@@ -4659,10 +4795,10 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
   const buildRunningGearAssemblyStage1 = (): void => {
     for (const rl of rollers) {
       for (const side of [-1, 1] as const) {
-        rollerEntries.push({
-          x: side * (xcForSide(side) - (cfg.returnRollerInsetM ?? 0) + (cfg.returnRollerOutsetM ?? 0)), y: rl.y, z: rl.z,
-          r: rl.r ?? rollerR, road: false, i: 0, off: 0,
-        });
+        rollerEntries.push(wheelEntry(
+          side * (xcForSide(side) - (cfg.returnRollerInsetM ?? 0) + (cfg.returnRollerOutsetM ?? 0)), rl.y, rl.z,
+          rl.r ?? rollerR, false, 0, false,
+        ));
       }
     }
   };
@@ -5489,6 +5625,12 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
     return material;
   };
   const bandLoopPoints: readonly TrackPoint[] = Object.freeze(pts.map((point): TrackPoint => [point[0], point[1]]));
+  // the outer road wheels authored above the common seat (endRoadWheels liftM): the support span reaches past them
+  // (drawnBandContact); absent on every band whose end wheels sit at the seat
+  const liftedEnds = cfg.wrapEndRoadWheels === false ? null : endRoadWheels(wheelZs, wheelY, wheelR, wheelYs);
+  const raisedEndZs = liftedEnds && (liftedEnds.front.liftM || liftedEnds.rear.liftM)
+    ? Object.freeze({ front: liftedEnds.front.liftM ? liftedEnds.front.z : null, rear: liftedEnds.rear.liftM ? liftedEnds.rear.z : null })
+    : null;
   const tl = new THREE.Mesh(tgL, trackBandMaterial(mats.trackL));
   const buildRunningGearReceiptStage8 = (): void => {
     tl.name = 'gearTrackBandL';
@@ -5499,6 +5641,7 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
     tl.userData.appearanceRole = 'trackBand';
     // the band's own course: the published track contact is read off it where the finished build draws it
     tl.userData.trackLoopPoints = bandLoopPoints;
+    if (raisedEndZs) tl.userData.trackLoopRaisedEndZs = raisedEndZs;
     tl.position.x = -xcLeft;
   };
   const buildRunningGearRunningGearStage25 = (): void => {
@@ -5514,6 +5657,7 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
     tr.userData.trackTextureRepeatM = trackTextureRepeatM;
     tr.userData.appearanceRole = 'trackBand';
     tr.userData.trackLoopPoints = bandLoopPoints;
+    if (raisedEndZs) tr.userData.trackLoopRaisedEndZs = raisedEndZs;
     tr.position.x = xcRight;
     tl.castShadow = tl.receiveShadow = tr.castShadow = tr.receiveShadow = true;
     hullG.add(tl, tr);
@@ -5876,18 +6020,28 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
   /** Common external tangent of the wheel seat circle and the end-wheel wrap circle, as the radial angle (arc()
    * convention: 0 = up, 90 = +z) shared by both tangent points — the same solve roadWheelWrap does for the authored
    * course, on measured radii so authored loops (KIT.trackLoopPoints studies) take part too. */
-  const externalTangentDeg = (side: 'front' | 'rear', endZ: number, endY: number, endRadius: number,
-    wheelZ: number, wheelYLive: number, wheelRadius: number): number | null => {
-    const dz = wheelZ - endZ, dy = wheelYLive - endY, distance = Math.hypot(dz, dy);
-    if (distance <= Math.abs(endRadius - wheelRadius) + 1e-3) return null;
+  // Per frame on every relay (layRelay), so nothing here allocates (gear-alloc-279): the circles come in and the angle
+  // goes out through tangentIo, not as arguments or a return V8 would box when it does not inline the call.
+  // tangentIo in: [0] endZ, [1] endY, [2] endRadius, [3] wheelZ, [4] wheelY (live), [5] wheelRadius; out: [6] the angle.
+  const tangentIo = new Float64Array(7);
+  const externalTangentDeg = (side: 'front' | 'rear'): boolean => {
+    const endZ = tangentIo[0], endY = tangentIo[1], endRadius = tangentIo[2];
+    const wheelZ = tangentIo[3], wheelYLive = tangentIo[4], wheelRadius = tangentIo[5];
+    // hypot2 is Math.hypot bit for bit, and the pick is the stable sort's: the minus-spread root wins only when strictly
+    // nearer the window's middle
+    const dz = wheelZ - endZ, dy = wheelYLive - endY, distance = hypot2(dz, dy);
+    if (distance <= Math.abs(endRadius - wheelRadius) + 1e-3) return false;
     const phi = Math.atan2(dz, dy);
     const spread = Math.acos(Math.max(-1, Math.min(1, (endRadius - wheelRadius) / distance)));
     const lo = side === 'front' ? 90 : 180, hi = lo + 90;
-    const normalise = (radians: number): number => (((radians / D2R) % 360) + 360) % 360;
-    const candidates = [normalise(phi + spread), normalise(phi - spread)]
-      .filter((deg) => deg > lo + 0.5 && deg < hi - 0.5)
-      .sort((a, b) => Math.abs(a - (lo + hi) / 2) - Math.abs(b - (lo + hi) / 2));
-    return candidates.length ? candidates[0] : null;
+    const plus = ((((phi + spread) / D2R) % 360) + 360) % 360;
+    const minus = ((((phi - spread) / D2R) % 360) + 360) % 360;
+    const plusOk = plus > lo + 0.5 && plus < hi - 0.5, minusOk = minus > lo + 0.5 && minus < hi - 0.5;
+    if (plusOk && minusOk) tangentIo[6] = Math.abs(plus - (lo + hi) / 2) - Math.abs(minus - (lo + hi) / 2) > 0 ? minus : plus;
+    else if (plusOk) tangentIo[6] = plus;
+    else if (minusOk) tangentIo[6] = minus;
+    else return false;
+    return true;
   };
   const buildEndRelay = (): EndRelay[] => {
     // the geometry is read off the authored course itself (a road-wheel arc down to the foot, a straight ramp, an
@@ -5965,8 +6119,9 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
       }
       if (endRadius < 0) continue;
       // the rest course must be the external tangent of the two measured circles
-      const check = externalTangentDeg(side, end.z, end.y, endRadius, wheel.z, wheel.y, wheelRadius);
-      if (check == null || Math.abs(check - restDeg) > 0.05) continue;
+      tangentIo[0] = end.z; tangentIo[1] = end.y; tangentIo[2] = endRadius;
+      tangentIo[3] = wheel.z; tangentIo[4] = wheel.y; tangentIo[5] = wheelRadius;
+      if (!externalTangentDeg(side) || Math.abs(tangentIo[6] - restDeg) > 0.05) continue;
       const pW: [number, number] = [wheel.z + Math.sin(restDeg * D2R) * wheelRadius, wheel.y + Math.cos(restDeg * D2R) * wheelRadius];
       const pE: [number, number] = [end.z + Math.sin(restDeg * D2R) * endRadius, end.y + Math.cos(restDeg * D2R) * endRadius];
       const rampLen = Math.hypot(pE[0] - pW[0], pE[1] - pW[1]);
@@ -5999,7 +6154,8 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
       const vertices = new Map<number, number[]>();
       for (const { index } of [...wheelArc, ...endArc, ...ramp]) vertices.set(index, verticesOf(index));
       const wheelIndex = wheelZs.indexOf(side === 'front' ? Math.max(...wheelZs) : Math.min(...wheelZs));
-      relays.push({ side, wheelIndex, wheelZ: wheel.z, wheelRestY: wheel.y, wheelRadius, endZ: end.z, endY: end.y, endRadius, restDeg, farDeg, wheelArc, endArc, ramp, vertices });
+      const allVertices = Uint32Array.from([...vertices.values()].flat());
+      relays.push({ side, wheelIndex, wheelZ: wheel.z, wheelRestY: wheel.y, wheelRadius, endZ: end.z, endY: end.y, endRadius, restDeg, farDeg, wheelArc, endArc, ramp, vertices, allVertices });
     }
     hullG.userData.runningGearEndRelays = relays.map((relay) => ({
       side: relay.side, restDeg: relay.restDeg, farDeg: relay.farDeg, wheelArc: relay.wheelArc.length, endArc: relay.endArc.length, ramp: relay.ramp.length,
@@ -6022,7 +6178,8 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
    * sit on their own measured stations (wheelZsLeftM / wheelZsRightM) take part — see the side-station bake below. */
   const relayWheel = (relay: EndRelay, ws: WheelEntry[]): WheelEntry | null => {
     let wheel: WheelEntry | null = null;
-    for (const w of ws) {
+    for (let k = 0; k < ws.length; k++) {
+      const w = ws[k];
       if (w.i !== relay.wheelIndex) continue;
       if (!wheel || (!w.suspensionSource && !!wheel.suspensionSource)
         || (!w.suspensionSource === !wheel.suspensionSource && Math.abs(w.y - relay.wheelRestY) < Math.abs(wheel.y - relay.wheelRestY))) wheel = w;
@@ -6032,32 +6189,36 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
   /** Re-lay one end region about a wheel seat centred at (liveZ, liveY): the road-wheel arc rescales its sweep from
    * the foot to the new common tangent, the end-wheel arc rescales from its fixed top exit, the ramp stations sit on
    * the tangent by their rest fractions. Returns false for a degenerate pose (no external tangent). */
-  const layRelay = (relay: EndRelay, arr: BandPositions, restPos: ArrayLike<number>, liveZ: number, liveY: number): boolean => {
-    const deg = externalTangentDeg(relay.side, relay.endZ, relay.endY, relay.endRadius, liveZ, liveY, relay.wheelRadius);
-    if (deg == null) return false;
+  const layRelay = (relay: EndRelay, arr: BandPositions, restPos: ArrayLike<number>): boolean => {
+    // the live seat (z, y) comes in as tangentIo[3], tangentIo[4] (the callers write it: no boxed argument)
+    const liveZ = tangentIo[3], liveY = tangentIo[4];
+    tangentIo[0] = relay.endZ; tangentIo[1] = relay.endY; tangentIo[2] = relay.endRadius; tangentIo[5] = relay.wheelRadius;
+    if (!externalTangentDeg(relay.side)) return false;
+    const deg = tangentIo[6];
     // every duplicate of a course point translates by the centreline's move, so the cross-section keeps its stock
-    // (the loaded-run fit moves cells the same way; the shoes sample the translated centreline)
-    const write = (index: number, z: number, y: number): void => {
-      const outer = (index * 24 + 2) * 3, inner = (index * 24 + 6) * 3;
-      const dz = z - (restPos[outer + 2] + restPos[inner + 2]) / 2, dy = y - (restPos[outer + 1] + restPos[inner + 1]) / 2;
-      for (const vi of relay.vertices.get(index)!) { arr[vi * 3 + 1] = restPos[vi * 3 + 1] + dy; arr[vi * 3 + 2] = restPos[vi * 3 + 2] + dz; }
-    };
+    // (the loaded-run fit moves cells the same way; the shoes sample the translated centreline); per frame on every
+    // relay, so indexed loops and writeRelayPoint, no closure or tuple (gear-alloc-279)
     // road-wheel arc: rescale the sweep from the foot (180°) to the new tangent angle
     const restSweep = relay.restDeg - 180, liveSweep = deg - 180;
-    for (const point of relay.wheelArc) {
+    for (let k = 0; k < relay.wheelArc.length; k++) {
+      const point = relay.wheelArc[k];
       const a = Math.abs(restSweep) > 1e-9 ? 180 + (point.a - 180) * (liveSweep / restSweep) : point.a;
-      write(point.index, liveZ + Math.sin(a * D2R) * point.rho, liveY + Math.cos(a * D2R) * point.rho);
+      writeRelayPoint(relay, arr, restPos, point.index, liveZ + Math.sin(a * D2R) * point.rho, liveY + Math.cos(a * D2R) * point.rho);
     }
     // end-wheel arc: rescale from its fixed far end (the top exit) to the new tangent angle
     const restEndSweep = relay.restDeg - relay.farDeg, liveEndSweep = deg - relay.farDeg;
-    for (const point of relay.endArc) {
+    for (let k = 0; k < relay.endArc.length; k++) {
+      const point = relay.endArc[k];
       const a = Math.abs(restEndSweep) > 1e-9 ? relay.farDeg + (point.a - relay.farDeg) * (liveEndSweep / restEndSweep) : point.a;
-      write(point.index, relay.endZ + Math.sin(a * D2R) * point.rho, relay.endY + Math.cos(a * D2R) * point.rho);
+      writeRelayPoint(relay, arr, restPos, point.index, relay.endZ + Math.sin(a * D2R) * point.rho, relay.endY + Math.cos(a * D2R) * point.rho);
     }
     // ramp: the new common tangent between the two circles
-    const pW = [liveZ + Math.sin(deg * D2R) * relay.wheelRadius, liveY + Math.cos(deg * D2R) * relay.wheelRadius];
-    const pE = [relay.endZ + Math.sin(deg * D2R) * relay.endRadius, relay.endY + Math.cos(deg * D2R) * relay.endRadius];
-    for (const station of relay.ramp) write(station.index, pW[0] + (pE[0] - pW[0]) * station.t, pW[1] + (pE[1] - pW[1]) * station.t);
+    const pW0 = liveZ + Math.sin(deg * D2R) * relay.wheelRadius, pW1 = liveY + Math.cos(deg * D2R) * relay.wheelRadius;
+    const pE0 = relay.endZ + Math.sin(deg * D2R) * relay.endRadius, pE1 = relay.endY + Math.cos(deg * D2R) * relay.endRadius;
+    for (let k = 0; k < relay.ramp.length; k++) {
+      const station = relay.ramp[k];
+      writeRelayPoint(relay, arr, restPos, station.index, pW0 + (pE0 - pW0) * station.t, pW1 + (pE1 - pW1) * station.t);
+    }
     return true;
   };
   // SIDE-STATION BAKE (owner 2026-09-21: the TOS-1A "tracks have the improper wrapping issue around the front road wheel
@@ -6086,7 +6247,8 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
       // a station within 5 mm of the course station is the same station (authoring noise, e.g. the Leclerc Classic X
       // right side at 0.3–2.3 mm): its rest band stays byte-identical and the end-wrap check reads it within tolerance
       if (!wheel || Math.abs(offset) <= SIDE_STATION_BAKE_MIN_M) return;
-      if (layRelay(relay, arr, bandBasePos, wheel.z, relay.wheelRestY)) {
+      tangentIo[3] = wheel.z; tangentIo[4] = relay.wheelRestY;
+      if (layRelay(relay, arr, bandBasePos)) {
         baked = true;
         // the band's ground contact moves with its end wheel (drawnBandContact)
         const band = side < 0 ? tl : tr;
@@ -6363,7 +6525,7 @@ function buildRunningGear(P: RunningGearBuilderPort, cfg: RunningGearConfig): Ru
   const gearUnit = createRunningGearRuntime({
     cfg, disposables, hullG, mats, ribMat, entries, made, suspWheels, suspensionLinks, addRoadWheelLayer,
     seatWheelDressing, xcForSide,
-    relayWheel, layRelay, xc, wheelY, wheelYs, wheelR, wheelW, wheelZs, roadWheelOutsetM, sideStationReceipt,
+    relayWheel, layRelay, tangentIo, xc, wheelY, wheelYs, wheelR, wheelW, wheelZs, roadWheelOutsetM, sideStationReceipt,
     sideOutsetReceipt, runningGearUnitId, trackW, trackTh, sprocket, idler, suspensionDroopM, suspensionCompressionM,
     shoeOutboardOffset, pts, nP, nLinks, loopLen, lp, segsT, rOut, trackTextureRepeatM, tl, tr, tgL, tgR, tlY0, trY0,
     linkMeshes, spinners, spinnerInstances, armFollowers, bandBasePos, bandRestPos, bandBase, bandInfluence, loadedContact, upperLift,
@@ -6417,7 +6579,9 @@ interface RunningGearRuntimeEnv {
   seatWheelDressing: RunningGearUnit['seatWheelDressing'];
   xcForSide: (side: Side) => number;
   relayWheel: (relay: EndRelay, ws: WheelEntry[]) => WheelEntry | null;
-  layRelay: (relay: EndRelay, arr: BandPositions, restPos: ArrayLike<number>, liveZ: number, liveY: number) => boolean;
+  /** re-lay one end about the live seat the caller wrote to the shared tangent scratch first (layRelay) */
+  layRelay: (relay: EndRelay, arr: BandPositions, restPos: ArrayLike<number>) => boolean;
+  tangentIo: Float64Array;
   xc: number;
   wheelY: number;
   wheelYs: number[] | undefined;
@@ -6475,7 +6639,7 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
   const {
     cfg, disposables, hullG, mats, ribMat, entries, made, suspWheels, suspensionLinks, addRoadWheelLayer,
     seatWheelDressing, xcForSide,
-    relayWheel, layRelay, xc, wheelY, wheelYs, wheelR, wheelW, wheelZs, roadWheelOutsetM, sideStationReceipt,
+    relayWheel, layRelay, tangentIo, xc, wheelY, wheelYs, wheelR, wheelW, wheelZs, roadWheelOutsetM, sideStationReceipt,
     sideOutsetReceipt, runningGearUnitId, trackW, trackTh, sprocket, idler, suspensionDroopM, suspensionCompressionM,
     shoeOutboardOffset, pts, nP, nLinks, loopLen, lp, segsT, rOut, trackTextureRepeatM, tl, tr, tgL, tgR, tlY0, trY0,
     linkMeshes, spinners, spinnerInstances, armFollowers, bandBasePos, bandRestPos, bandBase, bandInfluence, loadedContact, upperLift,
@@ -6492,112 +6656,115 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
     while (index < nP - 1 && distance >= segsT[index].c0 + segsT[index].l) index++;
     return index;
   };
-  // (local-fps-266) the same segment findTrackSegment(distance) finds from 0, searched from a nearby one: the segments'
-  // ends (c0 + l, cumulative and strictly increasing) walk back to the first end past the distance, then forward as before.
-  // A shoe's two chord samples sit half a pitch either side of its own segment; from 0 they walked half the loop each.
-  const findTrackSegmentNear = (distance: number, hint: number): number => {
+  // (gear-alloc-279) Every shoe of every visible gear, every frame: nothing here allocates. The live band is read off its
+  // Float32Array (getY / getZ on a non-normalized itemSize-3 BufferAttribute return exactly these elements), and doubles
+  // pass between the steps through shoeIo, never as an argument or a return, so a step V8 declines to inline boxes
+  // nothing. shoeIo: [0] the distance to sample, [1] the sampled z, [2] the sampled y.
+  const shoeIo = new Float64Array(3);
+  /** The live carrier point at distance shoeIo[0] around the loop, rOut out along its normal, into shoeIo[1..2]. Its
+   * segment is searched from the shoe's own (local-fps-266): the segments' ends (c0 + l, cumulative and strictly
+   * increasing) walk back to the first end past the distance, then forward, the segment a search from 0 finds. */
+  const sampleLiveShoeCourse = (band: ArrayLike<number>, hint: number, fromOuterFace: boolean): void => {
+    const d = ((shoeIo[0] % loopLen) + loopLen) % loopLen;
     let index = hint;
-    while (index > 0 && distance < segsT[index - 1].c0 + segsT[index - 1].l) index--;
-    return findTrackSegment(distance, index);
-  };
-  const chordA=new THREE.Vector2(),chordB=new THREE.Vector2();
-  const sampleLiveShoeCourse=(attribute:THREE.BufferAttribute|THREE.InterleavedBufferAttribute,
-    distance:number,out:THREE.Vector2,hint:number):void=>{
-    const d=((distance%loopLen)+loopLen)%loopLen,index=findTrackSegmentNear(d,hint),segment=segsT[index];
-    const base=index*24,t=(d-segment.c0)/segment.l;
-    const y0=cfg.trackCarrierFromOuterFace?attribute.getY(base+2)+(bandBasePos[(base+6)*3+1]-bandBasePos[(base+2)*3+1])/2:(attribute.getY(base+2)+attribute.getY(base+6))/2;
-    const z0=cfg.trackCarrierFromOuterFace?attribute.getZ(base+2)+(bandBasePos[(base+6)*3+2]-bandBasePos[(base+2)*3+2])/2:(attribute.getZ(base+2)+attribute.getZ(base+6))/2;
-    const y1=cfg.trackCarrierFromOuterFace?attribute.getY(base)+(bandBasePos[(base+8)*3+1]-bandBasePos[base*3+1])/2:(attribute.getY(base)+attribute.getY(base+8))/2;
-    const z1=cfg.trackCarrierFromOuterFace?attribute.getZ(base)+(bandBasePos[(base+8)*3+2]-bandBasePos[base*3+2])/2:(attribute.getZ(base)+attribute.getZ(base+8))/2;
-    const length=Math.max(hypot2(z1-z0,y1-y0),1e-6);
-    out.set(z0+(z1-z0)*t-(y1-y0)/length*rOut,
-      y0+(y1-y0)*t+(z1-z0)/length*rOut);
-  };
-  const writeTrackLinkMatrix = (
-    side: -1 | 1,
-    instanceIndex: number,
-    bandPosition: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
-    segmentIndex: number,
-    progress: number,
-  ): void => {
-    // r1 de-track: the band is REMOVED from a thrown side (bare wheels +
-    // ground ribbon carry the read) — collapse that side's pads to zero
-    const broken = side < 0 ? brokenL : brokenR;
-    _s.set(broken ? 0 : 1, broken ? 0 : 1, broken ? 0 : 1);
-    // 2026-09-17: rigid chords are the fleet default — a shoe tangent at its centre leaves the deformed course at its
-    // ends wherever the band bends (a kneeling Type 10 X put 3 cm of shoe into a raised tire); the chord between its
-    // two live pin stations never does. Profiles may still opt out with rigidLinkChords: false.
-    // A real rigid shoe spans two pins. On a rounded loaded-run transition
-    // a tangent at its centre puts its corners below the ground; the chord
-    // of those live pin stations does not. Both samples come from this
-    // same deformed carrier, without a world-floor clamp or detached layer.
-    // (local-fps-266) the chord sets the whole pose, so the centre tangent below is not computed for it.
-    if(cfg.rigidLinkChords !== false) {
-      const distance=segsT[segmentIndex].c0+segsT[segmentIndex].l*progress;
-      sampleLiveShoeCourse(bandPosition,distance-lp/2,chordA,segmentIndex);
-      sampleLiveShoeCourse(bandPosition,distance+lp/2,chordB,segmentIndex);
-      _v.set(side * (xcForSide(side) + shoeOutboardOffset),(chordA.y+chordB.y)/2,(chordA.x+chordB.x)/2);
-      _q.setFromAxisAngle(_X,Math.atan2(chordA.y-chordB.y,chordB.x-chordA.x));
-      _m.compose(_v, _q, _s);
-      for(const mesh of linkMeshes) mesh.setMatrixAt(instanceIndex,_m);
-      return;
-    }
-    const vertexBase = segmentIndex * 24;
-    // Recover this LIVE belt segment's f0/f1 centerline directly from the
-    // deformed outer/inner face vertices. The visible casting belt is the
-    // shoe's sole position/tangent source, with only rOut along its normal.
-    // The opt-in uses the ORIGINAL nominal half-stock vector; native band
-    // conformance translates each cross-section without rotating its stock.
-    // Additional inner lining therefore cannot move either shoe sampler.
-    const y0 = cfg.trackCarrierFromOuterFace ? bandPosition.getY(vertexBase+2)
-      +(bandBasePos[(vertexBase+6)*3+1]-bandBasePos[(vertexBase+2)*3+1])/2 : (bandPosition.getY(vertexBase + 2)
-      + bandPosition.getY(vertexBase + 6)) / 2;
-    const z0 = cfg.trackCarrierFromOuterFace ? bandPosition.getZ(vertexBase+2)
-      +(bandBasePos[(vertexBase+6)*3+2]-bandBasePos[(vertexBase+2)*3+2])/2 : (bandPosition.getZ(vertexBase + 2)
-      + bandPosition.getZ(vertexBase + 6)) / 2;
-    const y1 = cfg.trackCarrierFromOuterFace ? bandPosition.getY(vertexBase)
-      +(bandBasePos[(vertexBase+8)*3+1]-bandBasePos[vertexBase*3+1])/2 : (bandPosition.getY(vertexBase)
-      + bandPosition.getY(vertexBase + 8)) / 2;
-    const z1 = cfg.trackCarrierFromOuterFace ? bandPosition.getZ(vertexBase)
-      +(bandBasePos[(vertexBase+8)*3+2]-bandBasePos[vertexBase*3+2])/2 : (bandPosition.getZ(vertexBase)
-      + bandPosition.getZ(vertexBase + 8)) / 2;
-    const y = y0 + (y1 - y0) * progress;
-    const z = z0 + (z1 - z0) * progress;
-    const inverseLength = 1 / Math.max(hypot2(z1 - z0, y1 - y0), 1e-6);
-    const tangentZ = (z1 - z0) * inverseLength;
-    const tangentY = (y1 - y0) * inverseLength;
-    _q.setFromAxisAngle(_X, Math.atan2(-tangentY, tangentZ));
-    _v.set(side * (xcForSide(side) + shoeOutboardOffset),
-      y + tangentZ * rOut, z - tangentY * rOut);
-      // The shoe stays on this exact deformed belt normal. A historical
-      // hull-local floor clamp moved only the gray shoe layer upward on
-      // slopes / turn roll, creating the visibly detached second course.
-      // Ground clearance now comes from the measured shoe underside in
-      // contactGeom, so no post-course transform is permitted here.
-    _m.compose(_v, _q, _s);
-    for(const mesh of linkMeshes) mesh.setMatrixAt(instanceIndex,_m);
+    while (index > 0 && d < segsT[index - 1].c0 + segsT[index - 1].l) index--;
+    while (index < nP - 1 && d >= segsT[index].c0 + segsT[index].l) index++;
+    const segment = segsT[index];
+    const base = index * 24, t = (d - segment.c0) / segment.l;
+    const y0 = fromOuterFace ? band[(base + 2) * 3 + 1] + (bandBasePos[(base + 6) * 3 + 1] - bandBasePos[(base + 2) * 3 + 1]) / 2 : (band[(base + 2) * 3 + 1] + band[(base + 6) * 3 + 1]) / 2;
+    const z0 = fromOuterFace ? band[(base + 2) * 3 + 2] + (bandBasePos[(base + 6) * 3 + 2] - bandBasePos[(base + 2) * 3 + 2]) / 2 : (band[(base + 2) * 3 + 2] + band[(base + 6) * 3 + 2]) / 2;
+    const y1 = fromOuterFace ? band[base * 3 + 1] + (bandBasePos[(base + 8) * 3 + 1] - bandBasePos[base * 3 + 1]) / 2 : (band[base * 3 + 1] + band[(base + 8) * 3 + 1]) / 2;
+    const z1 = fromOuterFace ? band[base * 3 + 2] + (bandBasePos[(base + 8) * 3 + 2] - bandBasePos[base * 3 + 2]) / 2 : (band[base * 3 + 2] + band[(base + 8) * 3 + 2]) / 2;
+    shoeIo[0] = hypot2(z1 - z0, y1 - y0);
+    const length = Math.max(shoeIo[0], 1e-6);
+    shoeIo[1] = z0 + (z1 - z0) * t - (y1 - y0) / length * rOut;
+    shoeIo[2] = y0 + (y1 - y0) * t + (z1 - z0) / length * rOut;
   };
   const shoeRestPhaseM = cfg.shoeRestPhase === 'loadedRunCentred' ? loadedRunCentredPhase(segsT, lp) : 0;
   const placeTrackSide = (side: -1 | 1, scroll: number): void => {
     const baseIndex = side < 0 ? 0 : nLinks;
-    const bandPosition = (side < 0 ? tgL : tgR).getAttribute('position');
+    const attribute = (side < 0 ? tgL : tgR).getAttribute('position');
+    if (!(attribute instanceof THREE.BufferAttribute) || attribute.itemSize !== 3 || attribute.normalized) {
+      throw new TypeError('Track shoes ride a plain xyz position buffer');
+    }
+    const band = attribute.array;
+    const fromOuterFace = !!cfg.trackCarrierFromOuterFace;
+    // r1 de-track: the band is REMOVED from a thrown side (bare wheels + ground ribbon carry the read) — collapse that
+    // side's pads to zero
+    const broken = side < 0 ? brokenL : brokenR;
+    _s.set(broken ? 0 : 1, broken ? 0 : 1, broken ? 0 : 1);
+    const shoeX = side * (xcForSide(side) + shoeOutboardOffset);
     const startDistance = (((scroll + shoeRestPhaseM) % loopLen) + loopLen) % loopLen;
     let segmentIndex = findTrackSegment(startDistance);
     let previousDistance = startDistance;
     for (let linkIndex = 0; linkIndex < nLinks; linkIndex++) {
+      const instanceIndex = baseIndex + linkIndex;
       let distance = startDistance + linkIndex * lp;
       if (distance >= loopLen) distance -= loopLen;
       if (linkIndex && distance < previousDistance) segmentIndex = 0;
-      segmentIndex = findTrackSegment(distance, segmentIndex);
+      while (segmentIndex < nP - 1 && distance >= segsT[segmentIndex].c0 + segsT[segmentIndex].l) segmentIndex++;
       previousDistance = distance;
       const segment = segsT[segmentIndex];
       const segmentDistance = distance - segment.c0;
       const progress = Math.max(0, Math.min(
         1, segmentDistance / Math.max(segment.l, 1e-6),
       ));
-      writeTrackLinkMatrix(
-        side, baseIndex + linkIndex, bandPosition, segmentIndex, progress,
-      );
+      // 2026-09-17: rigid chords are the fleet default — a shoe tangent at its centre leaves the deformed course at its
+      // ends wherever the band bends (a kneeling Type 10 X put 3 cm of shoe into a raised tire); the chord between its
+      // two live pin stations never does. Profiles may still opt out with rigidLinkChords: false.
+      // A real rigid shoe spans two pins. On a rounded loaded-run transition
+      // a tangent at its centre puts its corners below the ground; the chord
+      // of those live pin stations does not. Both samples come from this
+      // same deformed carrier, without a world-floor clamp or detached layer.
+      // (local-fps-266) the chord sets the whole pose, so the centre tangent below is not computed for it.
+      if (cfg.rigidLinkChords !== false) {
+        const chordDistance = segment.c0 + segment.l * progress;
+        shoeIo[0] = chordDistance - lp / 2;
+        sampleLiveShoeCourse(band, segmentIndex, fromOuterFace);
+        const aZ = shoeIo[1], aY = shoeIo[2];
+        shoeIo[0] = chordDistance + lp / 2;
+        sampleLiveShoeCourse(band, segmentIndex, fromOuterFace);
+        const bZ = shoeIo[1], bY = shoeIo[2];
+        _v.set(shoeX, (aY + bY) / 2, (aZ + bZ) / 2);
+        _q.setFromAxisAngle(_X, Math.atan2(aY - bY, bZ - aZ));
+        _m.compose(_v, _q, _s);
+        for (let m = 0; m < linkMeshes.length; m++) linkMeshes[m].setMatrixAt(instanceIndex, _m);
+        continue;
+      }
+      const vertexBase = segmentIndex * 24;
+      // Recover this LIVE belt segment's f0/f1 centerline directly from the
+      // deformed outer/inner face vertices. The visible casting belt is the
+      // shoe's sole position/tangent source, with only rOut along its normal.
+      // The opt-in uses the ORIGINAL nominal half-stock vector; native band
+      // conformance translates each cross-section without rotating its stock.
+      // Additional inner lining therefore cannot move either shoe sampler.
+      const y0 = fromOuterFace ? band[(vertexBase + 2) * 3 + 1]
+        + (bandBasePos[(vertexBase + 6) * 3 + 1] - bandBasePos[(vertexBase + 2) * 3 + 1]) / 2 : (band[(vertexBase + 2) * 3 + 1]
+        + band[(vertexBase + 6) * 3 + 1]) / 2;
+      const z0 = fromOuterFace ? band[(vertexBase + 2) * 3 + 2]
+        + (bandBasePos[(vertexBase + 6) * 3 + 2] - bandBasePos[(vertexBase + 2) * 3 + 2]) / 2 : (band[(vertexBase + 2) * 3 + 2]
+        + band[(vertexBase + 6) * 3 + 2]) / 2;
+      const y1 = fromOuterFace ? band[vertexBase * 3 + 1]
+        + (bandBasePos[(vertexBase + 8) * 3 + 1] - bandBasePos[vertexBase * 3 + 1]) / 2 : (band[vertexBase * 3 + 1]
+        + band[(vertexBase + 8) * 3 + 1]) / 2;
+      const z1 = fromOuterFace ? band[vertexBase * 3 + 2]
+        + (bandBasePos[(vertexBase + 8) * 3 + 2] - bandBasePos[vertexBase * 3 + 2]) / 2 : (band[vertexBase * 3 + 2]
+        + band[(vertexBase + 8) * 3 + 2]) / 2;
+      const y = y0 + (y1 - y0) * progress;
+      const z = z0 + (z1 - z0) * progress;
+      shoeIo[0] = hypot2(z1 - z0, y1 - y0);
+      const inverseLength = 1 / Math.max(shoeIo[0], 1e-6);
+      const tangentZ = (z1 - z0) * inverseLength;
+      const tangentY = (y1 - y0) * inverseLength;
+      _q.setFromAxisAngle(_X, Math.atan2(-tangentY, tangentZ));
+      // The shoe stays on this exact deformed belt normal. A historical
+      // hull-local floor clamp moved only the gray shoe layer upward on
+      // slopes / turn roll, creating the visibly detached second course.
+      // Ground clearance now comes from the measured shoe underside in
+      // contactGeom, so no post-course transform is permitted here.
+      _v.set(shoeX, y + tangentZ * rOut, z - tangentY * rOut);
+      _m.compose(_v, _q, _s);
+      for (let m = 0; m < linkMeshes.length; m++) linkMeshes[m].setMatrixAt(instanceIndex, _m);
     }
   };
   const placeLinks = (leftScroll: number, rightScroll: number): void => {
@@ -6671,9 +6838,11 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
       else if (o.z < e.z && (aft < 0 || o.z > conformWheels[aft].z)) aft = j;
     }
     if (fore < 0 || aft < 0) return -Infinity;
-    const travel = (dev: number): number => (dev > suspensionCompressionM ? suspensionCompressionM : dev);
+    // each travel clamped as conform() clamps it (inline: a per-call closure here allocated, gear-alloc-279)
+    const devAft = conformDevs[aft], devFore = conformDevs[fore];
     const t = (e.z - conformWheels[aft].z) / Math.max(conformWheels[fore].z - conformWheels[aft].z, 1e-4);
-    return travel(conformDevs[aft]) * (1 - t) + travel(conformDevs[fore]) * t;
+    return (devAft > suspensionCompressionM ? suspensionCompressionM : devAft) * (1 - t)
+      + (devFore > suspensionCompressionM ? suspensionCompressionM : devFore) * t;
   };
   // The hull-local radius the canonical road wheels' footprints reach from the hull origin (measured on the first
   // conform: the gear is complete by then): the sampler's standable-top query covers it once per conform.
@@ -6705,7 +6874,8 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
   };
   const relayEnds = (arr: BandPositions, restPos: Float32Array, ws: WheelEntry[]): boolean => {
     let moved = false;
-    for (const relay of endRelays) {
+    for (let r = 0; r < endRelays.length; r++) {
+      const relay = endRelays[r];
       // the live outer road wheel of this side at the relay's station (interleaved layers share the travel)
       const wheel = relayWheel(relay, ws);
       // A shared authored course may use the opposite side's station list.
@@ -6715,13 +6885,13 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
       const voff = wheel.voff || 0;
       if (Math.abs(voff) <= 1e-6) {
         // at rest the side's rest band (already laid about its own station by the bake below) is restored byte for byte
-        for (const index of relay.vertices.keys()) {
-          for (const vi of relay.vertices.get(index)!) { arr[vi * 3 + 1] = restPos[vi * 3 + 1]; arr[vi * 3 + 2] = restPos[vi * 3 + 2]; }
-        }
+        const all = relay.allVertices;
+        for (let k = 0; k < all.length; k++) { const vi = all[k]; arr[vi * 3 + 1] = restPos[vi * 3 + 1]; arr[vi * 3 + 2] = restPos[vi * 3 + 2]; }
         continue;
       }
       // the live seat: this side's own station (wheel.z) and its travelled height; a degenerate pose keeps the influence result
-      if (layRelay(relay, arr, restPos, wheel.z, relay.wheelRestY + voff)) moved = true;
+      tangentIo[3] = wheel.z; tangentIo[4] = relay.wheelRestY + voff;
+      if (layRelay(relay, arr, restPos)) moved = true;
     }
     return moved;
   };
@@ -6729,10 +6899,12 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
   // deform one band's bottom run toward the wheel offset field (weight fades
   // to zero by the axle line so the top run / arcs never move)
   const bandDeformed = { [-1]: false, [1]: false };
+  // one box for the band's half stock, not one per deformBand call (gear-alloc-279)
+  const halfTrackTh = trackTh / 2;
   function deformBand(side: Side): void {
     const ws = suspWheels[side];
     let any = 0;
-    for (const w of ws) any = Math.max(any, Math.abs(w.voff || 0));
+    for (let k = 0; k < ws.length; k++) any = Math.max(any, Math.abs(ws[k].voff || 0));
     const active = any > 0.004;
     if (!active && !bandDeformed[side]) return;
     bandDeformed[side] = active;
@@ -6758,9 +6930,9 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
     const relaid = relayEnds(arr as unknown as BandPositions, restPos, ws);
     // the fit reads its authored tire gaps off this side's baked rest (a course wrapped about the wrong station read as a
     // 16 mm cut it then "corrected" by lifting the parked band into the tire)
-    if (loadedContact) fitLoadedTrackContact(arr,bandBase[side],ws,trackTh/2,loadedContact,cfg.trackCarrierFromOuterFace===true,relaid?relayPinned:null);
+    if (loadedContact) fitLoadedTrackContact(arr,bandBase[side],ws,halfTrackTh,loadedContact,cfg.trackCarrierFromOuterFace===true,relaid?relayPinned:null);
     // the top run rides up over any tire that rose into it (hydro-arms-274, 2026-11-21)
-    const lifted = liftUpperRunOverWheels(arr, bandBase[side], ws, trackTh / 2, upperLift[side],
+    const lifted = liftUpperRunOverWheels(arr, bandBase[side], ws, halfTrackTh, upperLift[side],
       cfg.trackCarrierFromOuterFace === true);
     attr.needsUpdate = true;
     // Terrain flex changes the lower run's face direction. Keeping the rest-
@@ -6775,9 +6947,11 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
   // cadence-limited. Track UV motion and end-wheel spin stay continuous while
   // the expensive road-wheel/band/link matrix work waits for its next slot.
   function updateGearSurface(l: number, r: number): void {
-    for (const sp of spinners) sp.mesh.rotation.x = (sp.side < 0 ? l : r) / sp.r;
-    for (const record of spinnerInstances) {
-      for (const sp of record.entries) {
+    for (let k = 0; k < spinners.length; k++) { const sp = spinners[k]; sp.mesh.rotation.x = (sp.side < 0 ? l : r) / sp.r; }
+    for (let k = 0; k < spinnerInstances.length; k++) {
+      const record = spinnerInstances[k];
+      for (let j = 0; j < record.entries.length; j++) {
+        const sp = record.entries[j];
         _q.setFromAxisAngle(_X, (sp.side < 0 ? l : r) / sp.r);
         _v.set(sp.x, sp.y, sp.z);
         _s.set(sp.scaleX, 1, 1);
@@ -6887,7 +7061,7 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
       }
       updateGearSurface(l, r);
       updateSuspensionLinks(suspensionLinks);
-      for (const arm of armFollowers) poseWheelArm(arm);
+      for (let k = 0; k < armFollowers.length; k++) poseWheelArm(armFollowers[k]);
       // band bottom run follows the wheels (skipped on a thrown side — the
       // band is gone there)
       if (!brokenL) deformBand(-1);
@@ -6951,10 +7125,11 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
       // most conformReachLocal() from the hull origin at the largest presentation scale, plus the hullG seat offset.
       if (sampler.prepareHull) {
         sampler.prepareHull(frame.px, frame.pz, conformReachLocal() * Math.max(Math.abs(frame.hsx), Math.abs(frame.hsz))
-          + Math.hypot(frame.hpx, frame.hpz) + 0.25);
+          + hypot2(frame.hpx, frame.hpz) + 0.25);
       }
       let conformed = 0;
-      for (const { list } of made) {
+      for (let layer = 0; layer < made.length; layer++) {
+        const list = made[layer].list;
         for (let i = 0; i < list.length; i++) {
           const e = list[i];
           if (!e.road || e.suspensionSource) continue;
@@ -6965,7 +7140,8 @@ export function createRunningGearRuntime(env: RunningGearRuntimeEnv): RunningGea
         }
       }
       let wheel = 0;
-      for (const { list } of made) {
+      for (let layer = 0; layer < made.length; layer++) {
+        const list = made[layer].list;
         for (let i = 0; i < list.length; i++) {
           const e = list[i];
           if (!e.road) continue;
@@ -8630,12 +8806,16 @@ function* buildTankCoreSteps(
     geometryReceipt = false,
     solveMarkingSeats = false,
     eraVisualBindingReceipt = true,
+    slabDiagonalSettle = true,
+    eraBindingPlant,
+    eraCassetteSeat = true,
     batchStatic = false,
     deferStaticBatch = false,
     battleDetailLod = false,
     staticDrawMerge = defaultStaticDrawMerge(),
     partCensus = null,
     finalPartCensus = null,
+    turretFootFit = null,
   } = opts;
   if (materialMode !== 'rendered' && materialMode !== 'geometry-only') {
     throw new TypeError(`Unsupported tank material mode '${String(materialMode)}'`);
@@ -8735,6 +8915,10 @@ function* buildTankCoreSteps(
   // authored ranges needed to collapse and restore one gameplay plate after
   // its one-shot charge fires.
   const destructiblePartCluster = new WeakMap<THREE.BufferGeometry, string>();
+  // 279 (era-seat): each P.eraCluster cassette, seated whole on the drawn surface behind it (eraCassetteSeat.ts)
+  let visualEraPartSet: Set<THREE.BufferGeometry> | null = null;
+  const eraSeat = eraCassetteRecorder(specId, (part) => destructiblePartCluster.has(part)
+    || (visualEraPartSet ??= new Set(visualEraParts.map((entry) => entry.part))).has(part), eraCassetteSeat);
   const destructibleClusters = new Map<string, DestructibleCluster>();
   const layeredEraPartsByCluster = new Map<string, number>();
   const layeredEraCassetteCounts = new Map<string, number>();
@@ -9071,10 +9255,12 @@ function* buildTankCoreSteps(
           const localZ = turretLocal ? z - armor.turretPivot[2] : z;
           P.addExternalArmor(owner, new THREE.BoxGeometry(w, h, d),
             x, localY, localZ, rx, ry, rz);
+          eraSeat.part(lastAddedPart, plateName, owner, 'body');
           const lidDepth = Math.min(coverDepthM, d * 0.32);
           const lid = new THREE.BoxGeometry(w * coverInset, h * coverInset, lidDepth);
           lid.translate(0, 0, d * 0.5 + lidDepth * 0.5 - coverOverlapM);
           P.addExternalArmor(owner, lid, x, localY, localZ, rx, ry, rz);
+          eraSeat.part(lastAddedPart, plateName, owner, 'lid');
           cassettes++;
         });
       });
@@ -9479,7 +9665,15 @@ function* buildTankCoreSteps(
   };
 
   const wholeEraFitReuse = createInvocationEraWholeReuse();
-  const fittedEraSurfaces = (plate: (typeof armor.hullPlates)[number]): number[][][] => {
+  // 279 (era-seat): the faces leave the binding in metres, the owner rig's scale applied at fit time: bakeTurretRigScale
+  // (235) later moves a non-uniform turret squash onto the rig's children, and fitted in the rig's unscaled frame the
+  // Challenger 2 pair's turret faces (1.1 x 1.54 x 1.1) stood a median 211 mm off their drawn cassettes
+  const fittedEraSurfaces = (plate: (typeof armor.hullPlates)[number], owner: VehicleOwner): number[][][] => {
+    if (eraBindingPlant?.rigFrame) return fittedEraSurfacesInRig(plate);
+    const { x, y, z } = (owner === 'turret' ? turretG : hullG).scale;
+    return fittedEraSurfacesInRig(plate).map((surface) => surface.map(([px, py, pz]) => [px * x, py * y, pz * z]));
+  };
+  const fittedEraSurfacesInRig = (plate: (typeof armor.hullPlates)[number]): number[][][] => {
     const parts = drawnEraParts(eraBoundPartsByPlate.get(plate.name) || []);
     if (!parts.length || plate.verts.length < 3) return [];
     const frame = createEraSurfaceFrame(plate);
@@ -9886,6 +10080,7 @@ function* buildTankCoreSteps(
     const seatRanges = seatRoleRangesFor(bucket, list);
     const rackRanges = partRangesFor(list, (part) => part.userData.weaponStock?.module === 'missileRack');
     const stowageRanges = partRangesFor(list, (part) => part.userData.stowage);
+    const namedPartRanges = partRangesFor(list, (part) => part.userData.namedPart);
     weaponDamage.bind(list, merged);
     const station=list[0]?.userData.auxiliaryStation as {name:string;stage:string}|undefined;
     equipmentDamage.bindMerged(list, merged, parentKey === 'hullG' ? 'hull' : parentKey === 'turretG' ? 'turret' : '',
@@ -9908,6 +10103,7 @@ function* buildTankCoreSteps(
     if (seatRanges.length) mesh.userData.seatRoleRanges = seatRanges;
     if (rackRanges.length) mesh.userData.missileRackRanges = rackRanges;
     if (stowageRanges.length) mesh.userData.stowageRanges = stowageRanges;
+    if (namedPartRanges.length) mesh.userData.namedPartRanges = namedPartRanges;
     // A merged material bucket can contain live equipment mixed with trim.
     // Retain its exact stock without splitting/rebuilding damage-bound ranges.
     if (authoredRanges.length || /OpenLattice/.test(bucket) || list.some(part =>
@@ -9942,7 +10138,9 @@ function* buildTankCoreSteps(
     let spanStart = 0;
     for (const part of list) {
       if (eraBoundParts.has(part)) eraPartSpans.set(part, { mesh, start: spanStart, built: merged.getAttribute('position') });
-      spanStart += part.index ? part.index.count : (part.getAttribute('position')?.count || 0);
+      const partCount = part.index ? part.index.count : (part.getAttribute('position')?.count || 0);
+      eraSeat.merged(mesh, part, spanStart, partCount);
+      spanStart += partCount;
     }
     // (264c) a part flagged rangeSilhouette merges apart (the grouping key below) and stays past LOD1 like the shells;
     // installProceduralShadowProxies joins its hull into its owner's proxy
@@ -10029,9 +10227,10 @@ function* buildTankCoreSteps(
     // ones a reset restores (else a hit cassette on a seated turret stayed drawn, and a reset laid the built corners back),
     // and so do the equipment lids' and the weapon stock's damage ranges.
     // 253: the seat lifts a camo surface's low corners after faceBoxUV projected them; the camo follows the lifted corner.
-    seatTurretOverDeck({ specId, hullG, turretG, gunG, disposables, gunPitchDeg: [spec.gunDepressionDeg, spec.gunElevationDeg], onSeated: (built, seated) => {
-      const camoScale = built.userData.camoFaceProjection as number | undefined;
-      if (camoScale) reprojectMovedFaceBoxUV(built, seated, camoScale, (built.userData.camoUvRemap as CamoUvRemap | undefined) ?? null);
+    // 279: the spans over a seated geometry follow its copy, whether the seat moved its corners (onSeated) or split its
+    // foot faces (onSplit: built vertices kept at their indices, so every span keeps its vertices); the split never cuts a
+    // face a span holds (protectedSpans), and a span left on a split's built buffers fails the build
+    const followSeat = (built: THREE.BufferGeometry, seated: THREE.BufferGeometry): void => {
       const was = built.getAttribute('position'), now = seated.getAttribute('position');
       for (const cluster of destructibleClusters.values()) {
         for (const range of cluster.ranges) {
@@ -10042,7 +10241,77 @@ function* buildTankCoreSteps(
       }
       equipmentDamage.follow(built, seated);
       weaponDamage.follow(built, seated);
+    };
+    // a moved copy's camo is projected again over its moved faces, and every span follows it
+    const followMoved = (built: THREE.BufferGeometry, seated: THREE.BufferGeometry): void => {
+      const camoScale = built.userData.camoFaceProjection as number | undefined;
+      if (camoScale) reprojectMovedFaceBoxUV(built, seated, camoScale, (built.userData.camoUvRemap as CamoUvRemap | undefined) ?? null);
+      followSeat(built, seated);
+    };
+    // 279 (era-seat): contact first, on the build as merged; the turret seat then runs as in 278 over every cassette
+    eraSeat.classify(root, { hullG, turretG, gunG });
+    const splitBuilt: THREE.BufferGeometry[] = [], splitCopies: THREE.BufferGeometry[] = [];
+    seatTurretOverDeck({ specId, hullG, turretG, gunG, disposables, gunPitchDeg: [spec.gunDepressionDeg, spec.gunElevationDeg], onSeated: followMoved,
+    footFit: turretFootFitFor(specId, geometryQuality, turretFootFit ?? undefined),
+    protectedSpans: (geometry) => {
+      const position = geometry.getAttribute('position'), spans: [number, number][] = [];
+      for (const cluster of destructibleClusters.values()) for (const range of cluster.ranges) if (range.position === position) spans.push([range.start, range.count]);
+      return [...spans, ...equipmentDamage.spansOf(geometry), ...weaponDamage.spansOf(geometry)];
+    }, onSplit: (built, split) => {
+      followSeat(built, split);
+      // 279 (slab-mirror): the split copy draws its own slab table over the quads the split left whole (own userData)
+      const slabQuads = splitSlabQuadTable(built, split);
+      if (slabQuads) { split.userData = { ...built.userData }; setSlabTable(split, slabQuads); }
+      splitBuilt.push(built); splitCopies.push(split);
     } });
+    if (splitBuilt.length) {
+      const stale = staleSeatSpans(splitBuilt, [...destructibleClusters.values()].flatMap((cluster) => cluster.ranges.map((range) => range.position)),
+        (geometry) => equipmentDamage.holds(geometry) || weaponDamage.holds(geometry));
+      if (stale) throw new Error(`${specId}: the turret seat's split left ${stale} span(s) on the built buffers it replaced`);
+      if (geometryReceipt) {
+        turretSeatSplitBuilt.set(turretG, splitBuilt);
+        // the spans that followed onto the split copies, per owner, with each lid's centre (the copy's frame) and each
+        // weapon module, so a receipt can damage them (tools/turret-foot-fit.selftest.mjs)
+        const copies = new Set(splitCopies.map((geometry) => geometry.getAttribute('position')));
+        const centre = (geometry: THREE.BufferGeometry, [start, count]: readonly [number, number]): [number, number, number] => {
+          const p = geometry.getAttribute('position'), c: [number, number, number] = [0, 0, 0];
+          for (let i = start; i < start + count; i++) { c[0] += p.getX(i) / count; c[1] += p.getY(i) / count; c[2] += p.getZ(i) / count; }
+          return c;
+        };
+        turretG.userData.turretSeatSplitSpans = {
+          era: [...destructibleClusters.values()].flatMap((cluster) => cluster.ranges).filter((range) => copies.has(range.position)).length,
+          equipment: splitCopies.reduce((n, geometry) => n + equipmentDamage.spansOf(geometry).length, 0),
+          weapon: splitCopies.reduce((n, geometry) => n + weaponDamage.spansOf(geometry).length, 0),
+          equipmentAt: splitCopies.flatMap((geometry) => equipmentDamage.spansOf(geometry).map((span) => centre(geometry, span))),
+          weaponModules: [...new Set(splitCopies.flatMap((geometry) => weaponDamage.modulesOf(geometry)))],
+        };
+      }
+    }
+    // 279 (slab-mirror; Main's ruling): the last per-vertex warp is done, so each twisted slab quad whose mirror twin is
+    // drawn along the other diagonal takes the convex split with it (slabDiagonalSettle.ts), before the ring-zone check
+    // and the ERA binding below read the drawn skin (the Challenger 2E's cheek cassettes stood 7-14 mm deeper on the L).
+    // A settled mesh draws its own copy, as a seated one does: the camo re-projects what moved (`sourceOf` maps each copied
+    // vertex to the built one it came from) and the spans follow the copy. A foot-split copy reads its own table (onSplit
+    // above), which skips every quad the split cut.
+    // The geometry a settled mesh drew before is released when this build owns it and no mesh draws it any more (the
+    // settle runs before the first frame: it never reached the GPU, only the heap).
+    if (slabDiagonalSettle) {
+      const census = settleSlabDiagonals(root, disposables, (built, settled, sourceOf) => {
+        const camoScale = built.userData.camoFaceProjection as number | undefined;
+        if (camoScale) reprojectMovedFaceBoxUV(built, settled, camoScale, (built.userData.camoUvRemap as CamoUvRemap | undefined) ?? null, sourceOf);
+        followSeat(built, settled);
+        const owned = disposables.indexOf(built);
+        let drawn = false;
+        root.traverse((object) => { if ((object as THREE.Mesh).geometry === built) drawn = true; });
+        if (owned >= 0 && !drawn) { disposables.splice(owned, 1); built.dispose(); }
+      });
+      if (census.pairs.length) root.userData.slabDiagonalSettle = Object.freeze({ pairs: census.pairs.length });
+    }
+    // 279 (era-seat): after the settle (the last per-vertex warp), each cassette off every drawn surface behind it is seated
+    // on it from as built, or drawn exactly as the 278 path draws it (eraCassetteSeat.ts), before the ring-zone check, the
+    // ERA binding and the anatomy read the drawn skin
+    const eraSeatCensus = eraSeat.seat(root, disposables, followMoved, followSeat);
+    if (eraSeatCensus) root.userData.eraSeat = Object.freeze(eraSeatCensus);
     // 274: hull kit standing over the seated turret's foot, named for the turret-deck gate (ringZoneGuard.ts)
     if (ringZoneParts.length) {
       const violations = ringZoneViolations({ specId, hullG, turretG, gunG, parts: ringZoneParts });
@@ -10067,6 +10336,7 @@ function* buildTankCoreSteps(
           return true;
         }).map((plate) => ({ owner, plate }));
       };
+      if (eraBindingPlant) turretG.scale.multiply(new THREE.Vector3(...eraBindingPlant.turretScale));
       root.userData.eraVisualBindingReceipt = Object.freeze({
         revision: 'canonical-gameplay-era-binding-r1',
         // Generated anatomy expands a canonical zone into many same-name hit
@@ -10091,7 +10361,7 @@ function* buildTankCoreSteps(
             automaticPartCount: binding?.automaticPartCount || 0,
             visualSectors: Object.freeze([...(binding?.visualSectors || [])].sort()),
             maximumSeatDistanceM: binding ? binding.maximumSeatDistanceM : null,
-            fittedSurfaces: fittedEraSurfaces(plate),
+            fittedSurfaces: fittedEraSurfaces(plate, owner),
           });
         })),
       });
@@ -10775,6 +11045,7 @@ export function* createTankRuntimeSteps(
       panYM: scan ? scan.panYM : null,
       // wrap approach-rise for the line-end guard samples, off the drawn bands (see drawnBandContact)
       endRise: drawnCG?.endRise ?? (gearCG ? gearCG.endRise : null),
+      ...(drawnCG?.support ? { support: drawnCG.support } : {}),
       // gear-only floor, for diagnostics: bottomYM < gearBottomYM means a
       // non-gear surface (hull keel/pan) renders below the tracks — a
       // rest-geometry fidelity defect the runtime can only split, not fix.
@@ -10995,7 +11266,8 @@ export function* createTankRuntimeSteps(
   // (perf-255) the far LOD (farLod.ts): a battle build's stand-ins past FAR_LOD_ENTER_M, built from its own tree the
   // first time it goes that far; the detail they stand in for is parked while they draw, and the gear's runtime rests
   const farLodEnabled = batchStatic && staticDrawMerge === 'dual' && !geometryOnly;
-  let farLod: { hull: FarHull; gear: THREE.Mesh | null; gearParked: THREE.Object3D[]; meshes: THREE.Mesh[] } | null = null;
+  let farLod: { hull: FarHull; gear: THREE.Mesh | null; gearParked: THREE.Object3D[]; meshes: THREE.Mesh[];
+    draw: FarHullDraw | null; drawTried: boolean; drawn: THREE.Mesh[]; extra: THREE.Mesh[] } | null = null;
   let farLodActive = false;
   let unparkFarLod: (() => void) | null = null;
   // (local-fps-265) the far LOD's running gear alone, nearer in (GEAR_LOD_ENTER_M): its wheel stations stand in for the
@@ -11120,8 +11392,122 @@ export function* createTankRuntimeSteps(
     }
     for (const mesh of meshes) wrapVehicleGround(mesh, root);
     root.userData.farLod = { hullTrianglesBefore: hull.trianglesBefore, hullTrianglesAfter: hull.trianglesAfter,
-      hullDraws: hull.meshes.length, hullSources: hull.sources.length, gearParked: gearParked.length, wheels: wheels.length };
-    return { hull, gear, gearParked, meshes };
+      hullDraws: hull.meshes.length, hullSources: hull.sources.length, gearParked: gearParked.length, wheels: wheels.length,
+      hullDraw: null };
+    return { hull, gear, gearParked, meshes, draw: null, drawTried: false, drawn: meshes, extra: [] };
+  };
+  /**
+   * (far-hull-273) The far LOD's draws as one (farHullDraw.ts), built in a frame of its own after the stand-ins (the far
+   * LOD's first frame shows them; this waits for the next claimFarLodBuild, so no frame carries both builds), while the
+   * vehicle shows its far LOD (its detail in the far state, its sources parked): the stand-ins, the far gear and every
+   * other plain draw still showing. What it carries hides or parks while it shows; what it cannot carry keeps its draw,
+   * counted.
+   */
+  const buildFarHullDrawFor = (lod: NonNullable<typeof farLod>): void => {
+    lod.drawTried = true;
+    const { hull, gear, gearParked, meshes } = lod;
+    root.updateMatrixWorld(true);
+    const pieces: FarHullPiece[] = hull.meshes.map((stand) => ({ object: stand, material: stand.material as THREE.Material,
+      geometry: stand.geometry, owner: stand.parent!, depth: stand.userData.coplanarDepthOffset as number,
+      ties: stand.userData.coplanarDepthTies as number }));
+    const gearPieces: FarHullPiece[] = [];
+    if (gear) {
+      for (const group of gear.geometry.groups) {
+        const range = gear.geometry.clone();
+        range.clearGroups();
+        const position = range.getAttribute('position') as THREE.BufferAttribute;
+        const start = group.start, end = Math.min(group.start + group.count, position.count);
+        for (const name of Object.keys(range.attributes)) {
+          const attribute = range.getAttribute(name) as THREE.BufferAttribute;
+          range.setAttribute(name, new THREE.BufferAttribute(attribute.array.slice(start * attribute.itemSize, end * attribute.itemSize),
+            attribute.itemSize, attribute.normalized));
+        }
+        gearPieces.push({ object: gear, material: (gear.material as THREE.Material[])[group.materialIndex ?? 0], geometry: range,
+          owner: hullG, depth: 0, ties: 0 });
+      }
+    }
+    // every other draw the far LOD leaves showing: the live pieces (followed for visibility and edits). Instanced, batched
+    // and skinned draws, the proxies and the stand-ins' own sources stay out; what else stays out is counted by kind
+    const sources = new Set<THREE.Object3D>([...hull.sources, ...gearParked]);
+    const outside: Record<string, number> = {};
+    const livePieces: FarHullPiece[] = [];
+    root.traverse((object) => {
+      const draw = object as THREE.Mesh & { isInstancedMesh?: boolean; isBatchedMesh?: boolean; isSkinnedMesh?: boolean };
+      if (!draw.isMesh || draw.userData.farLod || sources.has(draw) || !draw.parent) return;
+      if (draw.userData.authoredShadowProxy || draw.userData.shadowOnly || !draw.layers.isEnabled(0)) return;
+      if (!drawnUnder(draw, root)) return;
+      const materials = Array.isArray(draw.material) ? draw.material : [draw.material];
+      if (!materials.some((material) => material && material.visible && material.colorWrite !== false)) return;
+      if (draw.isInstancedMesh || draw.isBatchedMesh || draw.isSkinnedMesh) {
+        const kind = draw.isInstancedMesh ? 'instanced' : draw.isBatchedMesh ? 'batched' : 'skinned';
+        outside[kind] = (outside[kind] ?? 0) + 1;
+        return;
+      }
+      const geometry = draw.geometry;
+      if (!geometry.getAttribute('position') || Object.keys(geometry.morphAttributes).length
+        || Object.values(geometry.attributes).some((attribute) => (attribute as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute)) {
+        outside.layout = (outside.layout ?? 0) + 1;
+        return;
+      }
+      // every part rides its parent; a transform of its own is baked into the parent's frame (and followed like an edit)
+      draw.updateMatrix();
+      const owner = draw.parent;
+      const baked = !isIdentityMatrix(draw.matrix);
+      const depth = (draw.userData.coplanarFarDepthOffset ?? draw.userData.coplanarDepthOffset ?? 0) as number;
+      const ties = (draw.userData.coplanarFarDepthTies ?? draw.userData.coplanarDepthTies ?? 0) as number;
+      if (Array.isArray(draw.material)) {
+        for (const group of geometry.groups) {
+          const material = draw.material[group.materialIndex ?? 0];
+          if (!material) continue;
+          livePieces.push({ object: draw, material, geometry, owner, depth, ties, live: true, baked,
+            range: { start: group.start, count: group.count } });
+        }
+      } else {
+        livePieces.push({ object: draw, material: draw.material, geometry, owner, depth, ties, live: true, baked });
+      }
+    });
+    let draw: FarHullDraw | null = null;
+    let refusal = '';
+    try {
+      draw = buildFarHullDraw(root, [...pieces, ...gearPieces, ...livePieces], FAR_LOD_PARKED_LAYER);
+      if (!draw) refusal = farHullRefusal();
+    } catch (error) {
+      refusal = String((error as Error)?.message ?? error).slice(0, 300);
+      draw = null;
+    }
+    if (draw) for (const [kind, n] of Object.entries(outside)) draw.fallbacks[`kind:${kind}`] = n;
+    // a gear group the draw cannot carry draws alone (its range of the gear's geometry, its own material), and the gear
+    // itself hides with the stand-ins the draw carries
+    const leftovers: THREE.Mesh[] = [];
+    if (draw && gear) {
+      for (const piece of gearPieces) {
+        if (draw.pieces.includes(piece)) continue;
+        const alone = new THREE.Mesh(piece.geometry, piece.material);
+        alone.name = 'farLodRunningGearPart';
+        alone.visible = false;
+        alone.castShadow = false;
+        alone.receiveShadow = gear.receiveShadow;
+        alone.userData.farLod = true;
+        hullG.add(alone);
+        wrapVehicleGround(alone, root);
+        disposables.push(piece.geometry);
+        leftovers.push(alone);
+      }
+    }
+    for (const piece of gearPieces) if (!leftovers.some((alone) => alone.geometry === piece.geometry)) piece.geometry.dispose();
+    const carried = new Set<THREE.Object3D>(draw ? draw.pieces.map((piece) => piece.object) : []);
+    if (draw && gear) carried.add(gear);
+    const drawn = draw ? [...meshes.filter((mesh) => !carried.has(mesh)), ...leftovers, draw.mesh] : meshes;
+    if (draw) {
+      wrapVehicleGround(draw.mesh, root);
+      disposables.push(draw.mesh.geometry, draw.material, ...draw.textures);
+    }
+    (root.userData.farLod as Record<string, unknown>).hullDraw = draw ? { carried: draw.pieces.length,
+      of: pieces.length + gearPieces.length + livePieces.length, live: draw.pieces.filter((piece) => piece.live).length,
+      fallbacks: draw.fallbacks, left: draw.leftNames, vertices: draw.mesh.geometry.getAttribute('position').count } : { refusal };
+    lod.draw = draw;
+    lod.drawn = drawn;
+    lod.extra = draw ? [...leftovers, draw.mesh] : [];
   };
   /** The far LOD built under the far detail state (the distance hand-offs' and the far copies'), whatever the vehicle
    * shows now: a battle visual streamer prepares it before the vehicle has synced at range. */
@@ -11144,6 +11530,17 @@ export function* createTankRuntimeSteps(
       setBattleDetailsAttached(attachedWas);
     }
   };
+  /** (far-hull-273) Show the far LOD's draws: the one far hull draw and what it does not carry, or (`?farHullDraw=0`,
+   * the debug switch) the stand-ins as they were. */
+  const showFarLodDraws = (): void => {
+    if (!farLod) return;
+    const merged = farLod.draw !== null && farHullDrawEnabled();
+    const shown = new Set<THREE.Object3D>(merged ? farLod.drawn : farLod.meshes);
+    for (const mesh of farLod.meshes) mesh.visible = shown.has(mesh);
+    for (const mesh of farLod.extra) mesh.visible = shown.has(mesh);
+    farLod.draw?.parkLive(merged);
+  };
+  registerFarHullVehicle(root, () => { if (farLodActive) showFarLodDraws(); });
   /** Show the far stand-ins (building them the first time, one vehicle at a time) or the detail again. */
   const setFarLod = (on: boolean): void => {
     if (on) {
@@ -11156,11 +11553,15 @@ export function* createTankRuntimeSteps(
         (root.userData.farLod as { buildMs?: number }).buildMs = Math.round((endedAt - startedAt) * 10) / 10;
       }
       unparkFarLod = parkDraws([...farLod.hull.sources, ...farLod.gearParked]);
-      for (const mesh of farLod.meshes) mesh.visible = true;
+      showFarLodDraws();
     } else {
       unparkFarLod?.();
       unparkFarLod = null;
-      if (farLod) for (const mesh of farLod.meshes) mesh.visible = false;
+      if (farLod) {
+        for (const mesh of farLod.meshes) mesh.visible = false;
+        for (const mesh of farLod.extra) mesh.visible = false;
+        farLod.draw?.parkLive(false);
+      }
       // (the gear stage keeps its wheel stations; the wheel layers go back under its own park, whichever stage parked
       // them first: a vehicle that went far in one step had them parked by the far LOD, whose undo just restored them)
       if (farLod?.gear && gearLodActive) {
@@ -11186,7 +11587,9 @@ export function* createTankRuntimeSteps(
       }
       if (!farLod.gear) return;
       unparkGearLod = parkDraws(farLod.gearParked);
+      // (far-hull-273) under the full far LOD the one far hull draw may carry the gear
       farLod.gear.visible = true;
+      if (farLodActive) showFarLodDraws();
     } else {
       unparkGearLod?.();
       unparkGearLod = null;
@@ -11789,6 +12192,20 @@ export function* createTankRuntimeSteps(
           const far = viewDistM !== undefined && !destroyed
             && (farLodActive ? viewDistM >= FAR_LOD_RETURN_M : viewDistM >= FAR_LOD_ENTER_M);
           if (far !== farLodActive) setFarLod(far);
+          // (far-hull-273) the one far hull draw: built in a later frame than the stand-ins (one build at a time), then
+          // taking its live pieces' edits in, outside the render
+          if (farLodActive && farLod && farHullDrawEnabled()) {
+            if (!farLod.drawTried) {
+              const startedAt = performance.now();
+              if (claimFarLodBuild(startedAt)) {
+                buildFarHullDrawFor(farLod);
+                const endedAt = performance.now();
+                noteFarLodBuild(startedAt, endedAt);
+                (root.userData.farLod as { drawBuildMs?: number }).drawBuildMs = Math.round((endedAt - startedAt) * 10) / 10;
+                showFarLodDraws();
+              }
+            } else farLod.draw?.update();
+          }
           // (local-fps-265) the wheel stations alone from GEAR_LOD_ENTER_M (back under GEAR_LOD_RETURN_M), under the same
           // terms: never in an inspection view or on a wreck
           const gearFar = viewDistM !== undefined && !destroyed

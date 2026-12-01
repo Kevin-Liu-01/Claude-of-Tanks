@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { ROOT } from './media-page-scan.mjs';
+import { mediaExists, mediaTopFolders } from './media-files.mjs';
 
 /** Current collections: what they are. */
 const CURRENT = Object.freeze({
@@ -25,12 +26,13 @@ const CURRENT = Object.freeze({
   'home-hero-r1': 'the landing hero\'s responsive rungs of its versus still (243, from the 2560 px master)',
   'tutorial-r1': 'the first-game tutorial\'s in-engine loops and posters (272: tools/tutorial-media.mjs, public/media/tutorial-r1/manifest.json)',
   'docs-r1': 'the Field Manual\'s current screens and its index banner (245, captured on 243: public/media/docs-r1/manifest.json)',
+  'feature-videos-r1': 'the posters of the Field Manual index\'s feature videos, frames of the films hosted on Vercel Blob (src/presentation/blobMedia.json, docs-refresh-279)',
   'docs-hero-r2': 'the Field Manual\'s moving topic heroes (the media lane\'s 251 duels, each with its whole ladder: public/media/docs-hero-r2/manifest.json)',
   'deploy-r1': 'the Deploy screen\'s mode art (242 Deploy page, 245 sweep: public/media/deploy-r1/manifest.json), which the landing\'s modes row reuses (tools/home-premiere.mjs)',
   'ui-246': 'S12, the post-overhaul interface set (246, captured on f02eb8653a: public/media/ui-246/manifest.json)',
   'showcase-r2/process': 'the review sheets of the filming process',
   maps: 'the battlefields\' art and cards (the S2 re-renders land under the same names)',
-  'maps-r1': 'the battlefield picker\'s card stills (the media lane, 2026-10-26, filmed on 251: public/media/maps-r1/manifest.json)',
+  'maps-r1': 'the battlefield picker\'s card stills and hover loops (re-filmed on 280 from the saved lenses, map-landmarks-280, 2026-12-01; first filmed on 251: public/media/maps-r1/manifest.json)',
   'share-r1': 'each page\'s share clip (og:video), its banner take at 1280x720 (og-r2, 2026-11-01: src/presentation/siteMetadata.ts)',
   'brand/og': 'the social cards (regenerated from their sources)',
 });
@@ -102,7 +104,8 @@ function verdict(path, tree) {
 // The references.
 const MEDIA_URL = /(?<=["'`(\s=,])\/(?:media|maps|field-guide|brand\/og)[\w./-]*?\.(?:webp|jpe?g|png|avif|gif|webm|mp4|json)(?=["'`)\s?#,]|$)/g;
 const ORIGIN_URL = /https:\/\/cot\.kevinliu\.studio(\/(?:media|maps|field-guide|brand\/og)[\w./-]*?\.(?:webp|jpe?g|png|avif|webm|mp4|json))/g;
-const SKIP = /\.(?:selftest|test-support)\.mjs$|\.generated\.json$/;
+// (media-blob-279) the Blob manifest and its family maps list every moved file by its old path: a register, not a reference
+const SKIP = /\.(?:selftest|test-support)\.mjs$|\.generated\.json$|^blobMedia\.json$/;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -132,8 +135,8 @@ for (const file of sources) {
 }
 assert.ok(references.size > 300, `the scan found only ${references.size} media references`);
 
-const mediaDirs = readdirSync(join(ROOT, 'public/media')).filter((name) => statSync(join(ROOT, 'public/media', name)).isDirectory());
-const tree = { dirs: mediaDirs, has: (path) => existsSync(join(ROOT, 'public', path.replace(/^\//, ''))) };
+// (media-blob-279) the media tree is public/media and the Vercel Blob items together (tools/media-files.mjs)
+const tree = { dirs: mediaTopFolders(), has: (path) => mediaExists(path) };
 const failures = [];
 const retiring = new Map();
 for (const [path, files] of [...references].sort()) {

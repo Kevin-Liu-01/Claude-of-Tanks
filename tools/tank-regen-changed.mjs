@@ -23,7 +23,8 @@
 //
 // Order: aggregates that feed the shared core (paint catalog, legacy specs); then the CPU fixpoint, at most
 // --max-passes passes over controls, fills, seats, spare-track, anatomy, marking (seats read the fills and roof guns,
-// missionDockSeats feeds the spare-track dock keep-out); the geometry ledger; the manual reference; then centering and
+// missionDockSeats feeds the spare-track dock keep-out); the geometry ledger and the censuses bound to it (gun lines, roof
+// pockets: arch-23); the manual reference; then centering and
 // icons under the capture lock in holds of at most 20 minutes. Centering moves the presentation anchors every build
 // reads, so the CPU fixpoint (and the ledger) runs again for any id they moved, and the GPU steps repeat until stable.
 // Then the pages built from what ran (steps.mjs DEPENDENTS: after icons the Field Manual prerender, after a prerender
@@ -33,18 +34,27 @@
 // Each step's keys are written to release/fingerprints.tsv as soon as it finishes (inKeys taken before the run, outKeys
 // after; a step's own input rows as the run recorded them, stampedInKeys), so the chain resumes after a crash. The final resolve must report 0 changed for every step; otherwise the chain fails and names the ids.
 //
+// Preflight (arch-21, T-tools-6; tools/changed-only/preflight.mjs): before anything runs, every git-ignored file the graph
+// names as an input of a step this chain plans (--check: every selected step) is in the checkout and matches its pin in
+// tools/oracle-pins.mjs, or the chain refuses in seconds (exit 2) naming the path, both hashes and the canonical store's
+// copy; a step that becomes due later is checked the same way before it starts, and a --dry-run reports what a run would
+// refuse and goes on. A step that runs without the file (the
+// gate's --absent=skip) has its miss reported, not failed; an unpinned file need only exist, and is listed.
+//
 // Resource rules: every CPU child runs `nice -n 10 node --max-old-space-size=4096` after `headroom can-start --gb N`,
 // with a limit that stops only that child and its own children; GPU children are not niced and run inside the capture
 // lock, under a wall-clock limit.
 // Under COT_CAPTURE_PRIORITY=release (the integrator's release chain) CPU children run un-niced too
 // (tools/changed-only/childPriority.mjs, 267). A CPU child's limit is a budget of its process tree's CPU, not of wall
 // time, with a 30-minute no-progress cap for a hang (tools/changed-only/childBudget.mjs, 267).
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { emptyManifest, computeState, installDrift, MANIFEST_PATH, readManifest, readRowsAsync, recordStep, refreshComponents,
   resolveChanged, stampedInKeys, toolchainChange, toolchainOf, unexplainedIds, writeManifest } from './changed-only/fingerprint.mjs';
 import { loadTable } from './changed-only/table.mjs';
+import { checkInputs, plannedInputs, report as preflightReport } from './changed-only/preflight.mjs';
+import { runDependentWrite } from './changed-only/dependents.mjs';
 import { cpuChildCommand } from './changed-only/childPriority.mjs';
 import { watchChild } from './changed-only/childBudget.mjs';
 import { chainSelection, gpuChunks } from './changed-only/steps.mjs';
@@ -287,16 +297,18 @@ async function runGpuStep(step, ids, state) {
   for (const [index, chunk] of chunks.entries()) {
     log(`[regen] ${step.name}: waiting for the capture lock (chunk ${index + 1}/${chunks.length}, ${chunk.length} ids)`);
     // the GPU child runs inside this hold: a tool of it that takes the lock itself nests in it (runInCaptureHold's env)
-    const run = await runInCaptureHold(async (env) => {
+    // (arch-22) bounded: the child's limit is what is left of the hold's cap, so the hold ends by its cap and the ticket
+    // may backfill past a blocked timing head (capture-lock backfill)
+    const run = await runInCaptureHold(async (env, { secondsLeft }) => {
       await gate(step.gb);
       // A whole-fleet run that fits one hold runs the tool's own whole-fleet mode (no --ids), exactly as a full regen.
       const scope = !ids && chunks.length === 1 ? step.full : step.scoped(chunk);
       const skippedFile = skipFile(step, index + 1);
       const result = await runChild([step.tool, ...step.flags, ...scope, ...(skippedFile ? [`${step.skipped}=${skippedFile}`] : [])],
-        { niced: false, timeoutS: Math.min(1200, timeoutFor(step, chunk.length)), label: `${step.name}-${index + 1}`, env });
+        { niced: false, timeoutS: Math.min(secondsLeft(), timeoutFor(step, chunk.length)), label: `${step.name}-${index + 1}`, env });
       if (result.code === 0) Object.assign(skipped, readSkipped(skippedFile));
       return result;
-    }, { label: `regen ${step.name}-${index + 1}`, baseEnv: childEnv, log });
+    }, { label: `regen ${step.name}-${index + 1}`, baseEnv: childEnv, log, bounded: true });
     if (run.code !== 0) return run;
   }
   return { code: 0, skipped };
@@ -317,6 +329,63 @@ const fresh = async () => {
   summary.resolveSeconds.push(Math.round((Date.now() - started) / 100) / 10);
   return state;
 };
+
+/** (arch-21) What an earlier preflight of this chain settled (path -> outcome): a later step's check hashes nothing twice. */
+const preflightSeen = new Map();
+
+/**
+ * (arch-21, T-tools-6) Check the git-ignored inputs of `plan` ([{ definition, ids }], ids null for the whole roster or
+ * every map). A missing or unpinned-bytes input of a step that cannot run without it throws, before that step starts:
+ * `refusal` (the up-front check, which ran nothing) exits 2. A dry run opens no input: it reports what a run would refuse.
+ * git runs through the chain's child groups (a stop reaches it; the chain starts no synchronous child).
+ */
+async function preflight(state, plan, { refusal = false } = {}) {
+  const { workTree, inputs } = await plannedInputs({ root, state, plan, spawnChild: (...spawnArgs) => children.spawn(...spawnArgs) });
+  const unseen = [...inputs.keys()].some((path) => !preflightSeen.has(path));
+  const result = checkInputs({ root, inputs, workTree, seen: preflightSeen });
+  if (unseen || refusal) for (const line of preflightReport(result, root)) log(`[regen] ${line}`);
+  (summary.preflight ??= []).push({ steps: plan.map(({ definition }) => definition.name), workTree, hashed: result.hashed,
+    verified: result.verified.map((line) => line.path), unpinned: result.unpinned.map((line) => line.path),
+    tolerated: result.tolerated.map(({ path, kind }) => ({ path, kind })), problems: result.problems.map(({ path, kind }) => ({ path, kind })) });
+  if (result.problems.length && DRY) { log('[regen] preflight: a run would refuse here (the lines above); a dry run goes on'); return; }
+  if (result.problems.length) {
+    throw Object.assign(new Error(`preflight: ${result.problems.length} git-ignored input(s) absent or not their pinned bytes: `
+      + `${result.problems.map((miss) => miss.path).join(', ')} (the lines above say where each one is)`), { refusal });
+  }
+}
+
+/** (arch-21) The steps this chain plans before it runs any: --check and --all every selected step, --ids every selected
+ *  step on those ids (world steps on every map), a plain run the steps the resolver finds due now. */
+function upfrontPlan(state) {
+  const tank = STEPS.filter((entry) => selected(entry.name) && (!NO_GPU || entry.device !== 'gpu'));
+  const world = NO_WORLD ? [] : WORLD_STEPS.filter((entry) => selected(entry.name));
+  if (CHECK) return [...tank, ...world].filter((definition) => definition.check).map((definition) => ({ definition, ids: null }));
+  if (ALL) return [...tank, ...world].map((definition) => ({ definition, ids: null }));
+  if (IDS) return [...tank.map((definition) => ({ definition, ids: [...IDS] })), ...world.map((definition) => ({ definition, ids: null }))];
+  const manifest = readManifest(root);
+  const due = tank.length ? resolveChanged(state, manifest, { steps: tank.map((entry) => entry.name) }) : {};
+  const dueWorld = world.length && state.world ? resolveChanged(state.world, manifest, { steps: world.map((entry) => entry.name) }) : {};
+  return [...tank, ...world].flatMap((definition) => {
+    const entry = (definition.universe === 'maps' ? dueWorld : due)[definition.name];
+    return !entry || entry.mode === 'none' ? [] : [{ definition, ids: entry.mode === 'full' ? null : entry.ids }];
+  });
+}
+
+/** (arch-23) The last lines a failed step's tool wrote (its .out file), indented under the failure; '' when there are none. */
+function outputTail(file, lines = 6) {
+  let text = '';
+  try {
+    if (file && existsSync(file)) {
+      const handle = openSync(file, 'r'), size = fstatSync(handle).size, length = Math.min(size, 65_536);
+      const buffer = Buffer.alloc(length);
+      readSync(handle, buffer, 0, length, size - length);
+      closeSync(handle);
+      text = buffer.toString('utf8'); // the last 64 KB at most: a step's output can run to megabytes
+    }
+  } catch { return ''; }
+  const tail = text.split('\n').filter((line) => line.trim()).slice(-lines);
+  return tail.length ? `; it ended:\n${tail.map((line) => `    ${line.slice(0, 1200)}`).join('\n')}` : '';
+}
 
 /** --ids: a tank step's exact ids; a world step's maps that cast any of them as a wreck donor. */
 function idsScope(definition, fullState, state) {
@@ -365,6 +434,8 @@ async function step(name, { forceFull = false, restrict = false } = {}) {
     return false;
   }
   const scoped = resolved.mode === 'ids' ? resolved.ids : null;
+  // (arch-21) a step that became due after the up-front check (the fixpoint, a GPU round) is checked before it starts
+  await preflight(fullState, [{ definition, ids: scoped }]);
   const inKeys = Object.fromEntries((scoped ?? state.ids).map((id) => [id, state.inKey(name, id)]));
   if (!state.steps[name].decomposed) log(`[regen] ${name}: not decomposable (${state.steps[name].reasons.join('; ')})`);
   const started = Date.now();
@@ -374,7 +445,8 @@ async function step(name, { forceFull = false, restrict = false } = {}) {
   summary.runs.push({ step: name, mode: resolved.mode, count: (scoped ?? state.ids).length, ids: scoped ?? ['*'], seconds, code: run.code,
     ...(Object.keys(run.skipped ?? {}).length ? { notRun: Object.keys(run.skipped).sort() } : {}) });
   saveSummary();
-  if (run.code !== 0) throw new Error(`${name} failed (exit ${run.code}); output in ${run.out ?? qaDir}`);
+  // (arch-23) the failure says what the tool said last (a refused row names its way out), not only where the output is
+  if (run.code !== 0) throw new Error(`${name} failed (exit ${run.code}); output in ${run.out ?? qaDir}${outputTail(run.out)}`);
   // --ids with no table: the rows are not recorded (a partial table would mark every other id unrecorded)
   if (IDS && !TABLE_CURRENT) { log(`[regen] ${name}: done in ${seconds} s (rows not recorded: ${UNRECORDED})`); return true; }
   const after = await fresh();
@@ -431,7 +503,8 @@ async function dependents() {
     if (DRY) { log(`[regen] ${dependent.name}: would check ${dependent.tool} (after ${after.join(', ')})`); entry.dryRun = true; moved.add(dependent.name); continue; }
     const check = () => runChild([dependent.tool, ...dependent.check], { niced: true, timeoutS: 900, label: `${dependent.name}-check` });
     if ((await check()).code === 0) { log(`[regen] ${dependent.name}: current (after ${after.join(', ')})`); entry.wrote = false; continue; }
-    const write = await runChild([dependent.tool, ...dependent.write], { niced: true, timeoutS: 900, label: dependent.name });
+    // (arch-26) a dependent that renders writes inside a capture hold of its class (changed-only/dependents.mjs)
+    const write = await runDependentWrite(dependent, { runChild, runInCaptureHold, childEnv, log });
     if (write.code !== 0) throw new Error(`${dependent.name} failed (exit ${write.code}); output in ${write.out}`);
     const recheck = await check();
     if (recheck.code !== 0) throw new Error(`${dependent.name}: still stale after ${dependent.write.join(' ')}; output in ${recheck.out}`);
@@ -480,7 +553,7 @@ async function runCheck(definition, ids) {
   const label = `${definition.name}-check${ids ? '-ids' : ''}`;
   if (definition.device === 'gpu') {
     // (round 2 U38) the check child carries the hold's token too, as runGpuStep's children do
-    return runInCaptureHold((env) => runChild(runArgs, { niced: false, timeoutS: 1200, label, env }), { label: `regen ${label}`, baseEnv: childEnv, log });
+    return runInCaptureHold((env, { secondsLeft }) => runChild(runArgs, { niced: false, timeoutS: secondsLeft(), label, env }), { bounded: true, label: `regen ${label}`, baseEnv: childEnv, log });
   }
   await gate(definition.gb);
   return runChild(runArgs, { niced: true, timeoutS: timeoutFor(definition, ids?.length ?? (definition.universe === 'maps' ? 40 : 220)), label });
@@ -538,8 +611,10 @@ async function afterSteps(forceFull) {
 
 const started = Date.now();
 try {
+  // one rows read for the roster check and the up-front preflight's plan
+  const planned = await fresh();
   if (IDS) {
-    const roster = (await fresh()).ids; // one read, not one per id
+    const roster = planned.ids; // one read, not one per id
     const unknown = IDS.filter((id) => !roster.includes(id));
     if (unknown.length) throw Object.assign(new Error(`--ids names ids the roster does not hold: ${unknown.join(', ')}`), { refusal: true });
     if (TABLE_PRESENT && !TABLE_CURRENT) log(`[regen] --ids: ${UNRECORDED}; these ids run and no rows are recorded`);
@@ -551,6 +626,8 @@ try {
       + `${toolchainChange(RECORDED, TOOLCHAIN.parts)}), so every id would be marked: run on the table's (Node from .nvmrc: nvm use), `
       + 'pass --ids=<ids> for a lane-scoped regen (rows not recorded), or --all to re-record'), { refusal: true });
   }
+  // (arch-21, T-tools-6) the git-ignored inputs of everything planned, before anything runs
+  await preflight(planned, upfrontPlan(planned), { refusal: true });
   if (CHECK) await checkAll();
   else {
     if (!DRY) await rigBootstrap();

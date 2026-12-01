@@ -1,0 +1,522 @@
+# Architecture governance progress
+
+One entry per round: what was found, what changed, the checks run and what the pin now holds. The task pool is
+[BACKLOG.md](BACKLOG.md); the map is [MAP.md](MAP.md).
+
+## Round 1: arch-1, one import reader and the module-boundaries receipt (2026-11-27)
+
+- Base: origin/main b6c100411f (release 278 live). Release 279 integrating; this round touches only tools/ and docs/,
+  none of them in integ/279's diff.
+- Phase 1 maps: MAP.md (layers, dependency graph, state ownership, duplicates, technical solutions, standards), the
+  task pool, ADR 0001. Four read-only surveys (UI, network and contracts, domain, infrastructure) fed the duplicate
+  lists.
+- Change: `tools/static-import-closure.mjs` is the one import reader (`importEdgesOf`, `moduleImportEdges`,
+  `resolveImportSpecifier`, `parseModule`). Migrated `driver-boundaries.mjs`, `i18n-page-catalogs.mjs`,
+  `bundle-budget.mjs` (and its receipt), `local-import-integrity.selftest.mjs`, `src/mp/room/roomWorkerProgram.selftest.mjs`;
+  deleted their resolvers and walkers (3 resolvers, 4 edge walkers). Added `tools/module-boundaries.mjs` with 5 layer rules and the cycle check, its pin
+  (6 cycles, 60 layer edges) and its receipt (seeded cycle, layer, stale-pin, unresolved and resolver violations).
+- Behaviour: no runtime file changed. The canonical resolver resolves a directory specifier to its `index.ts` where two
+  old copies returned the directory; no import in the tree names a directory, so every caller's result is unchanged.
+- Pin after: 6 cycles; layer edges 60 (foundation 52, online driver 7, services 1); 3 pinned resolvers.
+- Found while merging with integ/279: its Field Manual chapters import `tools/media-files.mjs`. The chapters are
+  build-time generators, so the rules name them as such (`BUILD_TIME`) instead of pinning: they may use tools, and a
+  fifth rule keeps shipped code from importing them. Checked on a scratch merge of this commit into integ/279.
+- The repository hygiene receipt forbids a file named `TASKS.md` (transient task notes), so the pool is `BACKLOG.md`.
+- Independent review: no code defect; every migrated caller gives identical results on all 6,737 tracked files, and the
+  cycle finder matches an independent Kosaraju pass. Its findings, all taken: MAP.md's counts; a seventh resolver (the
+  rooms Worker program receipt, now on the reader); test files counted as runtime and one shipped `.browser.ts` excluded
+  (classification fixed, which also retires the test-oracle pin line); unresolved imports dropped silently (now reported);
+  the services rule's `src/pad` exception written down.
+
+## Round 2: arch-2, the telemetry schema leaf (2026-11-28)
+
+- Base: arch-1 (5264d79b02), on origin/main b6c100411f. No file in integ/279's diff.
+- Found: the page's beacon (`src/entry/telemetry.ts`) copied the record's schema version, timing and note limits and the
+  stage-column list from `server/telemetryRecord.ts`, with nothing checking they matched; the render guard
+  (`src/engine/blackWorldGuard.ts`) imported the services' 594-line validator for its record encoding, so the renderer
+  bundled it. `src/entry` held only the beacon, which imports nothing, yet the layer rules filed it as composition.
+- Options weighed: an equality receipt over the copies (keeps two definitions); moving the beacon out of `src/entry`
+  (churn, no gain); one import-free schema leaf beside the beacon plus the encoding beside its only writer (chosen).
+- Change: `src/entry/telemetrySchema.ts` (version, limits, stage slots), imported by the beacon and the record;
+  `src/engine/blackWorldRecord.ts` (the encoding, moved whole), imported by the guard and the report tool. The beacon's
+  receipt now pins "imports only its schema leaf, which imports nothing". `src/entry` is a layer-0 leaf with its own rule
+  (`telemetry-beacon-is-a-leaf`).
+- Behaviour: none. The record bytes are unchanged (same constants, same encoder); the renderer's bundle loses the
+  validator.
+- Pin after: 6 cycles; layer edges 56 (foundation 48, online driver 7, services 1).
+- Independent review: no defect (the moved encoding is byte-identical; nothing still imports a moved name from the
+  services' record). Taken: the services may import the schema but not the beacon itself (the services rule names
+  `src/entry/telemetry.ts`); the inline boot watchdog in `index.html`, which cannot import, is held to the schema version
+  by the beacon's receipt (a planted `v: 3` fails it).
+- Checks: typecheck clean; test:lane 204 receipts, the one own red is the TEST-AUDIT regeneration for the integrator;
+  `media-freshness` and `gpu-reset.browser` inherited, `changed-only/fresh` flaky.
+
+## Round 3: arch-3, the random-source census (2026-11-28)
+
+- Base: arch-2 (00b0f7d01c). integ/279 edits `src/sim/spotting.ts` (migration capture/restore) and `src/main.ts`, but
+  not the lines this round changes.
+- Ruling: T-rng-1 (one shared `mulberry32`) declined; §1.4 keeps verbatim copies. T-rng-1b instead.
+- Found: 134 functions step `0x6D2B79F5`. Their text differs (seed hashing, layout), so byte-equality would mean
+  regenerating hash-pinned modules. The census runs each copy's step on 7 seeds and compares its stream to §1.4's
+  (Main accepted output equality). 127 draw it exactly; 7 seeded variants are pinned with a reason each. Five other
+  sources sat in sim/fx/world/vehicles. Three were `Math.random` defaults: spotting, the bot route planner and
+  `resolveMapId`. Every simulation caller already passed a seeded stream, so none ran in the step, but a new caller
+  that left the argument out would compile and draw `Math.random` silently.
+- Change: `tools/prng-census.mjs` and its receipt. The three defaults are deleted, and the stream is a required,
+  checked argument. The compiler then found two page ports in `main.ts` that relied on the map default; they now
+  pass the page's `Math.random` explicitly (a solo pick, outside the step). Four receipts that leaned on the
+  fallback pass a fixed draw. The two remaining sources are pinned: the paint painter's texel LCG and modern2's
+  stowage Park-Miller, both fixed-seed and off the step, and converting either regenerates hash-pinned output.
+- Behaviour: none. Every runtime caller passed its stream before, and still does.
+- Controls: a drifted constant (61 to 63), `Math.random`, an LCG, a named generator, stale pins, and the spotting
+  fallback restored (the census fails) are all caught. Spotting, routes and map picks throw without a stream.
+
+## Round 4: arch-4, one seat-secret rule (2026-11-28)
+
+- Base: arch-3 (08e90a9a1f). No file in integ/279's diff except the one left alone (`src/mp/host/migrationState.ts`).
+- Found: nine modules judged whether a seat or host secret was long enough by their own `length < 16` / `>= 16`: the
+  Node signer, the browser host's signer, the rooms Worker (its own `seatSecretUsable`), the rooms service entry, the
+  match service, the local room service, the browser host's boot, the match session's host-secret pick and the migration
+  state. Nothing tied them together. The browser host's Web Crypto signer had no caller but its own receipt; the host
+  only verifies tokens, and the room is the one signer.
+- Options weighed: an equality receipt over the copies (keeps nine); one constant only (each module still writes its
+  own comparison); one predicate beside the claims, `isUsableSeatSecret`, every module asking it (chosen); and deleting
+  the dead web signer instead of migrating it.
+- Change: `SEAT_SECRET_MIN_CHARS` and `isUsableSeatSecret` in `server/match/seatClaims.ts` (a leaf); eight modules ask
+  it. The Worker's copy and the web signer are deleted, and the web verifier's receipt signs its bad-claims token by
+  hand. The match service's `controlSecret` (the admin bearer, its own bound) and the migration state (279 rewrites
+  it) are pinned shrink-only with reasons.
+- Behaviour: none. Same bound and same messages; token bytes come from the one Node signer as before.
+- Receipt: `server/match/seatSecretRule.selftest.mjs`. The rule at 15, 16 and non-strings; the signer at the bound; a
+  census of every `<secret>.length` compared to a number across services, the Worker and the page (3,093 modules).
+  Planted copies (a name and a member) are caught, a non-secret length is not, and restoring `server/rooms/main.ts`'s
+  old check fails it.
+
+## Round 5: arch-5, one reconnect schedule (2026-11-28)
+
+- Base: arch-4 (9c5e517054). integ/279 touches only `src/pad/padPhoneHalf.selftest.mjs` near here.
+- Ruling: T-mp-3 approved by Main, with numbers first: the pad's first retry moves from 500 ms to 250 ms ±20 %, and
+  multiplayer must come out unchanged.
+- Found: the multiplayer transports kept the reconnect policy in `src/mp/transport/transport.ts`. The phone pad's
+  pairing link and lobby each kept their own doubling (500 ms to 8 s, a `>` window check, no jitter). The pad never
+  reaches `src/mp`, so it could not import the policy where it lived.
+- Change: `src/reconnectBackoff.ts`, a leaf: the policy, `reconnectDelayMs` and `createReconnectSchedule`
+  (`next()` or null after the window, `reset()` on open). The transports import the policy and delay from it, with
+  the same values and the same `>=` window, and the barrel re-exports them. Both pad loops use the schedule and gain
+  injectable `random` (and the lobby `now`). The module-boundaries rule `reconnect-backoff-is-a-leaf` keeps it
+  importing nothing.
+- Behaviour: multiplayer none (the policy object is pinned value for value). The pad retries sooner (250 ms ±20 %),
+  jittered, and gives up at 60 s by `>=` rather than `>`, under 1 ms apart.
+- Receipt: `src/reconnectBackoff.selftest.mjs` pins the policy and checks retries 1 to 8 at draws 0, 0.5 and
+  0.999999 inside ±20 % bands with the 8 s cap. It drives the WebSocket transport, the pad link and the pad lobby on a
+  fake socket and clock through eight drops each: the same delays and a give-up at 60 s on all three. A census of
+  hand-rolled backoffs (a delay grown by its own factor or a power) covers 95 pad and multiplayer modules. Planted
+  doublings are caught, a scaled jitter is not, and restoring the old `padLink.ts` fails it.
+
+## Round 6: arch-6, test-audit --check means what it says (2026-11-28)
+
+- Base: arch-5 (b1e5a1950e). integ/279 does not touch `tools/test-audit.mjs`.
+- Found (Main): on integ/279, `node tools/test-audit.mjs --check` passed while five registered receipts had no
+  row. The tool never read `--check` at all: it printed the summary and exited 0 whatever the page held.
+- Change: `--check` builds the page exactly as `--write` would (the stated run times kept) and compares it with the
+  file through the exported `pageDrift`. It names each registered receipt with no row, each row for an unregistered
+  receipt, each rewritten row and how many other lines (counts, totals, notes) moved, then exits 1.
+- Behaviour: tooling only. In a lane that adds receipts, `--check` now fails until the integrator runs `--write`,
+  the same signal `selftest-tiers` already gives.
+- Receipt: `tools/test-audit.selftest.mjs` plants each drift on the real page (a missing row, an extra row, a
+  rewritten decision that always differs, a moved total) and checks the page against itself is clean. On this branch
+  `--check` names the four receipts this lane registered, and after a scratch `--write` (reverted) it exits 0.
+
+## Round 7: arch-7, dead seams in the room and host code (2026-11-28)
+
+- Base: arch-6 (f85b6b2c37). No file in integ/279's diff; its `docs/MULTIPLAYER-V2.md` hunks are past line 2513, and
+  this round edits lines 359, 895 and 1590.
+- Found:
+  - The rooms Worker reached its match host through `cloudflare/rooms/src/matchHost.ts`, a module that only
+    returned `createP2pMatchHost()`.
+  - `src/mp/host/inProcessHost.ts` sat in the runtime graph although only receipts and tools import it.
+  - Two different modules were both named `localRoomService.ts` and exported `LocalRoomService` and
+    `createLocalRoomService`: the room protocol (`server/rooms`) and the match service's own registry (`server/match`).
+  - `server/dedicatedWorldCollisionBrowser.ts` had no caller but one receipt, which `worldCollision.selftest` covers.
+- Change: the Worker calls `createP2pMatchHost` itself and the pass-through is deleted, so the Worker's closure goes
+  from 56 files to 55. `inProcessHost.test-support.ts` (20 importers updated) leaves the runtime graph. The match
+  service's registry is `server/match/serviceRooms.ts` (`ServiceRooms`, `createServiceRooms`, `ServiceRoom*`). The
+  browser collision adapter and its receipt section are deleted. Docs follow.
+- Behaviour: none.
+- Dead-tool census: the only unreferenced tools are 16 media-r5 scene scripts, left for Main as media provenance;
+  `mp-soak.mjs` is live.
+
+## Rounds 8-14: the stack rebased onto 279, and the post-279 batches (2026-11-28..30)
+
+- arch-8: lanes leave `docs/TEST-AUDIT.md` to the integrator; the media-r5 scene scripts stay as provenance.
+- arch-10: rebase onto 279. The PRNG census runs a stream that keeps its state on itself (279's `next.state`) through
+  its one-parameter factory; a drifted one stays unrun. Two pins dropped.
+- arch-11: `deriveMigrationKey` asks `isUsableSeatSecret` (T-auth-1's last copy).
+- arch-12 + arch-14: a tier run that drops a named receipt fails and names it; an `--only` entry matching no registered
+  receipt fails closed (T-tools-check-2).
+- arch-13: T-config-1 + T-config-2. `src/deploymentPolicy.ts` is the one host policy (`src/officialHost.ts` deleted) and
+  `src/roomsAddress.ts` the one rooms/pad resolver. Behaviour: a misconfigured `VITE_ROOMS_URL` fails the build;
+  `?roomsPort=` and `?padService=` are honoured on loopback, RFC1918 and `.local` hosts, never a public one.
+- Lesson (r14): a comment edit in `tools/media-r5/paths.mjs`, inside the icons tool's import closure, re-keyed all 313
+  icons. Any byte in a step tool's closure counts; run `npm run tank:changed -- --explain` before a path sweep touches
+  tools/. The comment there still names `src/officialHost.ts` until the batch that takes the fleet regen slot.
+
+## Round 15: arch-15, the lazy-chunk policy is a leaf (T-lazy-1, 2026-11-30)
+
+- Found: `lazyChunk.ts`, `lazyRuntimeOwner.ts` and `lazyImportRetry.ts` import nothing outside themselves, yet sat in
+  `src/app`, so 18 foundation modules and one online-driver module reached up into the composition layer (19 pins).
+- Change: the three modules and their four receipts move whole to `src/lazy/` (`git mv`, names kept); every importer,
+  the Vite `turretSeatPlane` group, the receipt registrations and the docs follow. No re-export is left in `src/app`.
+- Receipt: `module-boundaries` gains `lazy-chunk-policy-is-a-leaf`; the pin goes 56 → 37 layer edges. Planted: a
+  `src/lazy` module importing `src/ui/i18n.ts` is caught, an import within `src/lazy` is free, and a foundation module
+  importing `src/app` is still caught.
+- Behaviour: none. Owed: `check:bundle` unchanged request counts (build under the render lock), and the byte-neutral
+  fleet+world `tank:regen:changed --verify` shared with T-graph-2.
+- Left: `index.html`'s inline boot script still says `src/app/lazyImportRetry.ts` in a comment. Any byte there moves its
+  CSP hash in `vercel.json` (`contentSecurityPolicy.selftest`), so the comment waits for the next real edit to that script.
+
+## Round 16: arch-16, one named-input resolver (T-graph-2, 2026-11-30)
+
+- Found: the receipt cache (`tools/selftest-cache.mjs`) and the changed-only graph (`tools/changed-only/graph.mjs`) each
+  held a byte-identical `specifierPath`/`resolveSpecifier` pair, differing only in the root list each passes; the
+  lazy-chunk census kept a third resolver and a regex reader of static imports.
+- Change: `resolveInputPath(root, from, value, { required, rootDirs })` in `tools/static-import-closure.mjs`, body moved
+  verbatim; both twins call it with their own root list (graph.mjs exports its list as `ROOT_DIRS`). The census takes
+  its static edges from `moduleImportEdges` and resolves with `resolveImportSpecifier`; its `import(` scan stays textual
+  (memo and sheet checks need the positions). The chain receipt's declaration names `static-import-closure.mjs`.
+- Receipt: `module-boundaries.selftest`: the resolver pin is empty and the census sees a planted twin; a parity block
+  runs the old body, frozen as an oracle, against `resolveInputPath` over every receipt's collected inputs under both
+  root lists, required and not (30,884 values). Planted: dropping the `.mjs` candidate from `resolveInputPath` fails it.
+- Selection: `run-selftests all --plan --changed=<7 sample paths>` and `tank:changed --explain` before and after are
+  identical but for cache bookkeeping (12 receipts that reach the cache or graph gain one input). The census graph
+  (479 KB dump) is byte-identical.
+- Behaviour: none. Owed: the byte-neutral fleet+world `tank:regen:changed --verify` shared with arch-15.
+
+## Round 17: arch-17, the stale CSP comment named (T-lazy-1b, 2026-11-30)
+
+- `index.html:939` still names `src/app/lazyImportRetry.ts`; its inline script's hash is in `vercel.json`'s
+  Content-Security-Policy, so the comment is kept until the next real edit to that script (Main's ruling). BACKLOG names
+  the hash.
+- r16 receipts for arch-15..17: `tank:regen:changed --verify` byte-neutral (0 generated paths moved); tanks, world, ui,
+  browser and fx PASS; fleet's 10 reds and media's fleet-coverage red reproduce at ee01034e2f (inherited); build,
+  `check:bundle` and `check:frontend` PASS with request counts unchanged (game 166, cn 167, Gallery 87).
+
+## Round 18: arch-18, path-blind regen keys (T-graph-3, 2026-11-30)
+
+- Found: a changed-only key hashed every file by path and bytes, so arch-15's move of three lazy-chunk modules (import
+  lines and comments in the fleet core) re-keyed every step on all 313 ids and 33 maps: hours of regen for 0 output bytes.
+  A bundle hash of each step's closure (the roster-growth and integ proofs) cost 56 s and 5.4 GB per planning call and
+  still keyed paths (esbuild's `__esm` labels and file-named identifiers).
+- Change: `tools/changed-only/code-tokens.mjs` reads a module as the TypeScript parser's tokens with comments and
+  whitespace dropped, bundler annotations (`@__PURE__`, `#__PURE__`, `#__NO_SIDE_EFFECTS__`, `@vite-ignore`, any
+  `@__X__`/`#__X__`) and line breaks kept, and each import specifier a slot; a page's inline scripts are read the same
+  way. `graph.mjs rowsOf({ pathBlind })` keys a file reached only through import slots by that code, each slot filled with
+  its target's code (or the path of a target outside the set), with no path; a file any key member names by path (taken
+  over every key of the tree in a first pass), a directory, and a module that reads its own location keep their path
+  rows. `KEYS_279` keeps the old formula for `rekey.mjs --from=279` (the new keys key a part of what 279's keyed). The
+  graph's overlay adds and deletes files, so a receipt replays a move.
+- Receipt: `tools/changed-only/path-blind-keys.selftest.mjs` (must-keep): arch-15's move replayed backwards and a rename key
+  0 ids and 0 maps (279's keys: 313 and 33); a core constant, a re-pointed core import and a removed `@__PURE__` key every
+  id; moving `tools/media-r5/paths.mjs` (it reads its own location) keys its steps; a comment keys nothing; on a fixture,
+  swapping two files a tool reads by name or two imported modules' contents moves the key; the token stream equals the
+  parser's leaves on all 1,628 key modules; the 279 re-key leaves nothing due. Planted: path-blind off fails it at the move.
+  `chain.selftest` and `regen-keys.selftest` controls that "moved" a file with a comment now move it with code.
+- Window (rule 3): all 549 first-parent main commits 72addd0635..69a9fdcb55 (round 270 to 280), both formulas on each
+  tree with the same rows: old keys moved on 177 commits, path-blind on 176, never where the old did not; 2 commits
+  diverged (a9e345313d improve-tooling-272-r2, 35b210acfc thrust-flips-277: seats on 313 ids and the 3 world steps on 33
+  maps) and neither changed a seats or world output file. 0 misses.
+- Cost: a warm planning call (`tank:changed`) 2.4-3.3 s and 662-674 MB (before: 4.1 s and 651 MB); in process the keys
+  take 517 ms against 277 ms for 279's formula (two passes). The first call after the change rebuilds the graph store:
+  28.8 s wall, 19.5 s CPU, 1.0 GB.
+- Stays path-keyed (reads its own location), so moving one re-keys its steps: 16 tools, listed by the receipt.
+- Behaviour: none; no generated byte. Integration: `node tools/changed-only/rekey.mjs --from=279` on the merged tree
+  re-keys release/fingerprints.tsv without a regen (this tree: every step carried, the gate already due on the roster).
+
+## Round 19: arch-19, T-graph-4 written down (2026-11-30)
+
+- Found: `rekey.mjs --from=279` already leaves an entry due unless its recorded in-key, out-key and roster equal the 279
+  keys on the current tree (`fingerprint.mjs rekeyManifest`; the stale plant in `regen-keys.selftest`). A table recorded
+  before a path-only move is therefore wholly stale and costs a whole-fleet regen.
+- Change: BACKLOG row T-graph-4, `rekey.mjs --recorded=<rev>`, with its design and four controls; Main deferred it until a
+  path-only move lands without a fleet-core change (integ/280 owes a whole-fleet regen anyway). Docs only.
+
+## Round 20: arch-20, the full soak runs again; dead `new URL()` targets checked as a class (T-tools-3, 2026-11-30)
+
+- Found: `npm run test:net:v2:soak` spawned `server/match/main.ts` by default, deleted with the parked match container in
+  the multiplayer cutover (509170998d, 2026-09-29), so the full soak failed to start for two months ("match service
+  exited early (1)", MODULE_NOT_FOUND); the short receipt ran in-process and stayed green. A `new URL()` target feeding a
+  child process, a fetch or a file read is invisible to the type checker and the bundler.
+- Change: `tools/mp-soak.mjs` hosts the match service in its own process only. The child mode, `--server` (now refused with
+  a pointer), the wall-clock acknowledgement gate (kept as the diagnostic beside the tick gate) and every
+  `loop ?`/`actor ?` branch left. `docs/MULTIPLAYER-V2.md`'s module layout drops `main.ts` and the Dockerfile.
+- Receipt: `tools/url-targets.selftest.mjs` over `tools/url-targets.mjs`: every `new URL('<literal>', import.meta.url)`
+  the parser finds in code (not comments or strings) resolves, query and hash stripped, to a tracked file or directory;
+  receipts and their support are left out (their fixtures name missing files on purpose). 137 sites in 4,038 files; 1
+  missing and pinned (aimflow-probe's gitignored output directory, which it makes); the pin only shrinks (ceiling 1).
+  Controls: mp-soak's old URL planted back fails naming `server/match/main.ts`; HEAD's mp-soak read through the census
+  reports it.
+- The first full run in-process (28 clients, 14v14, 300 s, winter, load1 25-33) overflowed the stack: `Math.max(...)` over
+  about 500,000 acknowledgement samples, a path no full run had reached (they ran the child). `maxOf` loops instead (the
+  pose excess and tick cost maxima too). Then the full run reaches its verdict: FAIL on pose continuity alone (sampler
+  excess max 2.674 m, 473 backwards steps over 3,851,330 samples, 1,180 more set aside as the machine's); welcomed, cadence,
+  ack lag (p95 3 ticks, bound 6), input ring, events, backpressure, tick p95 3.68 ms, memory (+2.4 %), half leave, creator
+  killed and tick rate (p05 60.0 Hz) pass; the tick-cost child passes (worst CPU p95 2.74 ms). A finding for Main, not
+  chased here.
+- Question for later (BACKLOG T-tools-5): the soak's service shares the authority core with the browser host that ships
+  but not its runtime or transport; the shipped stack's soak is `test:net:v2:p2p:soak`.
+
+## Round 21: arch-21, the regen chain checks its git-ignored inputs before it runs (T-tools-6, 2026-11-30)
+
+- Found (Main): integ's whole-fleet regen ran 16 minutes, then died in fills-part2 on ENOENT
+  `public/models/community-candidates/merkava4_barak_x_source.glb`; the arch lane, leo2a7 and roster-growth hit the same
+  miss that week. The graph keys a public/models file by its path alone, so a key reads the same without the file, and
+  nothing opened it before the step did. The Barak sha also had two owners (`barak-source-openings.mjs` and
+  `oracle-pins.mjs`).
+- Census before building: of 306 tank-step input files, 14 are git-ignored (the Barak source in fills, 13 oracles in the
+  opt-in gate, which already runs without an absent one); the 615 world-step files and the 21 `reads`-glob files hold
+  none. A missing named file with an extension stays a graph node, so the preflight sees it under any folder.
+- Change: `tools/changed-only/preflight.mjs`: the graph's own input files of the planned steps, filtered by one `git
+  check-ignore --stdin` batch (node_modules left to the toolchain check; a root that is no work tree has nothing ignored).
+  Absent or not its pin: a problem, naming the path, both hashes and the store's copy. A step with a `stamp` (the gate)
+  has its misses reported, not failed. Unpinned: exists, listed. The Barak source is needed only when its id runs (a
+  lane's `--ids=t72` fills run needs no GLB, as today). The chain checks the whole plan before anything runs (exit 2, a
+  refusal) and each step again before it starts (a step due later). One sha, one owner: `oracle-pins.mjs`'s Barak row
+  reads `BARAK_SOURCE_CONFIGURATION.source.sha256`; the other direction would have put `oracle-pins.mjs` in the fills key
+  (seven edits this month, each a whole-fleet fills run), this one moves no fills key.
+- Receipts: `tools/changed-only/preflight.selftest.mjs` on a real git work tree (absent and altered bytes fail naming
+  path, hashes and store; a non-model ignored input; a tolerant step's miss reported, and a strict step sharing the file
+  makes it a problem; unpinned listed; id scope; no work tree; one Barak sha). `chain.selftest` §14: on a git-initialised
+  fixture an absent ignored input refuses a plain chain and `--check` before any step (exit 2, no runs, the log naming it);
+  present, the chain runs with the file listed unpinned and seats' absent file reported as tolerated. Controls: without
+  the up-front call §14 fails ("the absent input refuses it"); with tolerated misses dropped the unit receipt fails at (6).
+- Independent review: no input slips past and no lane run is falsely refused (it ran the real resolve: whole fleet one
+  input, `--ids=t72b3` none, the gate's 9 misses tolerated). Taken from it: a `--dry-run` now reports what a run would
+  refuse and goes on (it opens no input; the install check spares it too); git runs as an awaited child through the
+  chain's groups (the chain starts no synchronous child); the `--ids` roster check and the up-front plan share one rows
+  read; `rowsReadStop.selftest` counts the up-front read (four reads, the 20 s stand-in still on the final resolve); and
+  §14 gained the step-time case (a file deleted after a clean run, then a controls edit: controls runs, fills is refused
+  before it starts, exit 1) and the dry run's. Control: without the step-time call §14 fails ("a step due mid-chain is
+  refused before it starts"). Left as known gaps: the core key's files, `reads` globs (an absent file a glob would find
+  is invisible to any key), aggregates, the rig bootstrap and the dependents are not preflighted (none is git-ignored
+  today).
+- Keys: a plain dry run after the change resolves 0 changed on every step (the gate, opt-in, reads "full 313 (roster)" at
+  HEAD already). Cost on a whole-fleet `--all`: 1 file hashed, 4.2 MB, 2 ms; with the gate named, 5 files, 29.5 MB, 15 ms.
+
+## Round 22: arch-22, renders backfill past a blocked timing head (T-tools-7, 2026-11-30)
+
+- Found (Main): a timing ticket at the head waited out integ's whole-fleet regen (a `with-capture-lock` render at a
+  240-minute cap), and FIFO between the classes held every render behind it too, with a render slot free: four lane
+  renders idle for up to four hours. Two holes in the first rule, found before building: a bound resting on holders
+  running to their caps is no bound (holders end early), and a cap is enforced only at `checkpoint()`, which a
+  `with-capture-lock` command never calls (past the cap it is logged, not stopped).
+- Rule (approved by Main): the head's reservation T_H is the latest `startedAt + cap` among the holders (an exclusive head
+  waits for all of them). A render behind a blocked timing or legacy head takes a free slot when its ticket is `bounded`,
+  every ready ticket between them is a render and fewer eligible renders queued before it than free slots, and
+  `now + cap + 4 min <= T_H`. Bound: the head starts no later than the holders' release plus one backfilled cap and the
+  4-minute stop grace. A holder with no known start or cap (an older copy's) allows no backfill; older copies never
+  write `bounded` and keep FIFO.
+- Change: `tools/capture-backfill.mjs` `backfillDecision` (the pure policy, its own module: capture-lock.mjs is past the
+  1,500-line ratchet) and its admission in `tools/capture-lock.mjs`'s acquire loop, the grant's hold-log
+  line (`backfill`: who passed whom, cap, end, reservation, holders' ends) and `heldBackfilled`; `withCaptureHold`'s
+  `backfill` option queues bounded and stops a backfilled work at its cap, waiters or not (its existing budget stop; the
+  lock goes within 3 minutes), logging `backfill-stop`; `with-capture-lock --backfill` re-runs a cut command once from
+  the start at its own ticket's stamp, without backfill; `runInCaptureHold`'s `bounded` hands the work what is left of the
+  hold's cap, and the regen chain's GPU chunks and checks take it as their child's limit (it ran from the child's start).
+- Receipt: `tools/capture-backfill.selftest.mjs`. The real decision on 400 seeded traces: holders that end early delay
+  the head on 66 (worst 18.3 min, every one within one backfilled cap plus the grace); the 100 that run to their caps
+  delay it not at all; without backfill the head starts at the release. Unbounded renders, a cap ending past the
+  reservation, a second timing ticket, an unknown holder and a render head never pass. Real locks: a 10-minute render
+  hold, a timing head, an unbounded render (as an older copy's) that never passes, and a `--backfill` command that
+  passes, overruns, is stopped at its 3 s cap and re-runs behind the head; an older copy's lock allows none; the bound
+  re-read from the hold log alone. Controls: a decision without the reservation test fails it (and on a chain trace the
+  head starves, 8 renders deep); without the hard stop the command is never cut.
+- Independent review: the rule held (no bound failure at the lock, no starvation, older copies unaffected; each later
+  backfill must end before the earlier one's reservation, so none chains past the first). Fixed from it: a nested chain
+  (the regen under `with-capture-lock`, integ's case) has no cap of its own, and `secondsLeft` gave every GPU child 1 s;
+  it now keeps the fixed 20 minutes. A cut command's own children outlived it (a shell's renderer drawing beside the
+  timing head): a backfill run now leads its own process group and the stop signals the group. The grace gained a minute
+  of slack (4 min: late timers, the lock's synchronous stalls). A release ticket at the head is never passed. A backfill
+  only joins a render group that holds (once the holders left, the head goes next). The receipt's log check now rebuilds
+  the reservation from the holder's own hold line and measures the head against the actual releases, and the capless
+  holder has a positive control (with its cap, a 3 s render passes). Controls, each failing its assertion: the 1 s nested
+  limit, no process group, an unknown cap guessed as an hour, no reservation test, no hard stop. Known, unchanged: a
+  stopped (SIGSTOP) holder is never cut, as before backfill.
+
+## Round 23: arch-23, the roof-pocket ledger is a regen step (T-gen-1, 2026-11-30)
+
+- Found (Main, from the object292 lane): `docs/geometry-gate/roof-pockets.json` binds each tank's hull, turret and gun
+  digests from the fleet geometry ledger, but no regen step refreshed it, so a gun edit left `roof-pocket-census.selftest`
+  red until a lane or integ re-bound it by hand (integ ran `--update --all` on 11-27 and 71 ids on 11-28). Decided by what
+  the census reads: the turret soup is every mesh under `rig_turret`, the gun at rest among them, so the gun digest stays
+  in the key and the fix is a step, not a looser binding.
+- Change: `TABLES.roofPockets` and a `roofPockets` step after the ledger and gun lines, on the gun lines' precedent:
+  `rowReads: ['geometryLedger']`, the census's dynamic reads declared and pinned (the fleet ledger `covered`, keyed per id;
+  the ledger's `generator` string `namesOnly`). Shrink-only stays: `--update` refuses a class that grew, and its line now
+  names the lane's re-baseline (`--allow-growth=<id>`, by hand, never through the chain) and the re-run. A failed step's
+  last output lines now follow the chain's failure line, so the refusal and its way out are on the chain's own output.
+  Measured on this tree: the whole fleet in 114 s at load 13-15 (`--jobs=4`, about 1.5 s of CPU an id, about 2 GB a job):
+  gb 8, perIdS 2, timeoutS 1800. The committed ledger came out byte-identical.
+- Receipts: `tools/changed-only/roof-pockets-step.selftest.mjs` on the real rows: a ledger-row move on m1a1 marks
+  roofPockets on it and the three ids built on it alone (as it marks the gun lines); another census's row marks none; the
+  same step without rowReads misses the edit (control; planted on the real step, the receipt fails). On the tree: t80's
+  binding made stale turns the census receipt red, `--ids=t80 --steps=roofPockets` re-binds it in 4 s and the ledger is
+  byte-identical; challenger3 with a class planted smaller fails the step (exit 1) with the REFUSED line and its
+  `--allow-growth` command on the chain's output, the row not written.
+- Bootstrap (Main's (a)): the step's rows are recorded by its first whole-fleet run, integ's next regen; until then
+  `fresh.selftest` reads roofPockets "never recorded" on every id, which that run clears.
+- Also: zsh's `$?` after `$(...)` in an echo is the substitution's status. Three of this round's and the last round's
+  ad hoc receipt loops printed rc 0 that way; every receipt they ran is re-checked from the uncached pre and core logs
+  (all PASS) or re-run with `rc=$?` first.
+- Independent review: the key is complete (each id's ledger row whole, the build and roof-pocket.mjs in the closure, a hand
+  edit to the settings frame or a `real` ruling read as an output edited outside the chain), the declaration holds and the
+  budget fits (about 470 s of CPU a whole fleet against 2,420). Taken from it: the receipt pins the run to `--update` and
+  the check form to `--check` on the table's own file (a run that only measured would record new keys over a stale
+  ledger); a whole-fleet `--update --all` drops the rows of retired ids (the roster change's whole-fleet run; before, the
+  census receipt's "no row for a retired id" waited on a hand edit: shown with a planted retired row, dropped, the ledger
+  byte-identical after); the failure tail reads the last 64 KB; the REFUSED line says the re-run re-measures the id. Known,
+  inherited from the gun lines: their census keeps retired ids' rows too.
+
+## Round 24: arch-24, one writer for the census ledgers, retired rows pruned in it (T-gen-2, 2026-11-30)
+
+- Found (arch-23's review; Main asked for the class fix, not the one-liner): gun-junction-census never dropped a retired
+  id's row, roof-pocket-census did only on `--all`, and both census receipts fail "no row for a retired id" after a roster
+  removal. The cause is the class: gun-junction, roof-pocket and gun-barrel-align each wrote their ledger with their own
+  copy of one formatter (sorted rows under the ledger's fields), so a rule had to be copied three times.
+- Change: `tools/census-ledger.mjs` `writeCensusLedger(path, book, { roster })`, the one writer: the same bytes as the
+  formatter, and a row whose id is not in the roster dropped on every write (scoped or whole-fleet: a retired id is retired
+  either way), each said once. The three censuses cut over; roof-pocket-census's own prune is deleted. One guard found
+  while building it: `specs.ts` imported alone lists 5 ids (the fleet registers the rest as it loads), so a tool that read
+  ALL_TANK_IDS before importing the fleet would wipe its ledger; a write that would drop more than min(10, a tenth) of the
+  rows is refused naming that cause (`allowDrop` with the count passes a real roster cut that large).
+- Receipt: `tools/census-ledger.selftest.mjs`: both committed ledgers written back byte for byte; a planted retired row
+  dropped and the rest byte-identical; control: the same id in the roster keeps its row; an unregistered roster refused;
+  the three censuses import the writer and pass the roster, and no tool keeps a copy of the formatter (git grep). On the
+  tree: retired rows planted in gun-junction.json and roof-pockets.json, `--ids=t80 --steps=gunLines,roofPockets` drops
+  both (two `retired ... dropped` lines) and both ledgers are byte-identical; with the prune bypassed both rows survive
+  (control); the whole-fleet `--all --steps=gunLines,roofPockets` drops both and leaves both byte-identical (gunLines 231 s,
+  roofPockets 395 s at load 36-43).
+- Cost for integ: the two censuses' code moved, so their keys did: integ's next regen runs gunLines and roofPockets on
+  the whole fleet (roofPockets was due whole-fleet anyway: arch-23's bootstrap).
+- Independent review: no blocking defect (each census reads a full roster when it writes, the merge path included; the
+  bytes match the old formatter in every case). Taken from it: roof-pocket-census had the full roster only through an
+  indirect import (roof-pocket.mjs's test-support helper loads the factory), so it loads the fleet itself before reading
+  it; the guard's way out is a flag on every census (`--allow-drop=<count>`), not only a function option. Known, left:
+  the receipt's formatter grep matches the literal (a reworded copy passes it), and a row for an id outside the roster
+  is now dropped where the old gun-junction writer kept it (no ledger holds one).
+
+## Round 25: arch-25, no receipt reads a partial tank roster (T-roster-1, 2026-11-30)
+
+- Found: `src/vehicles/specs.ts` evaluated alone lists 5 ids; the spec packs push the rest and fleetRegistration.ts seals
+  the roster (`finalizeFirstPartyRoster`). A static census of the 312 files naming a roster export, then three read-only
+  audits of the 69 whose static closure lacks the fleet (computed imports and callers followed), found 4 that read the
+  partial roster on every run: `src/game/teamArrangement.selftest.mjs` (every fleet nation an option, over 4 nations),
+  `tools/photo-reference-policy.selftest.mjs` (its concept control `undefined`), `tools/spawn-points-probe.mjs` (the widest
+  of 5 hulls) and `tools/deploy-objectives-bake.mjs` (its bot pool). No player path: the browser registers at boot.
+- Ruling (Main): B. The four register the fleet first (the receipts gained non-vacuity asserts and pass on the whole
+  fleet: no hidden defect). `tools/roster-read-guard.mjs`, preloaded by run-selftests into every receipt child and what it
+  starts, rewrites only this checkout's specs.ts as it loads (nothing that ships changes): the roster exports become views
+  (one per array, so aliases stay the same object) that, until `finalizeFirstPartyRoster` seals the roster, let only
+  registration code through (a module under src/vehicles that is no receipt: packs register whenever they are imported,
+  often outside fleetRegistration's order) and throw for any other reader, naming it. Opt-out: a line
+  `roster-guard: partial roster on purpose` in the file (decorationsEquipment's baseline sweep). A, the same guard in shipped
+  specs.ts, is deferred to a release that moves the fleet core anyway (it re-keys every step).
+- The first design marked the registration with an import at the top of fleetRegistration.ts: 148 receipts tripped (packs
+  imported directly register before that mark); sealing at finalize with the caller check trips none wrongly. A second
+  miss, caught by `rosterPolicy.selftest`: a view per export broke `TANK_CATALOGS.bots === PRODUCTION_TANK_IDS`; one view per
+  array keeps it.
+- Spawn probe, fixed (41,926 points, 33 maps x 14 modes x 3 seeds): widest hull 5.83 m (4.97 before); blocked, overlap and
+  crushable 0 before and after; facesAway in infected mode 267 (280 before), an existing finding.
+- Receipt `tools/roster-read-guard.selftest.mjs`: a planted read of specs.ts alone fails naming the cause and the reader;
+  registered first every export reads the whole roster and the catalogs alias; a lone pack registers and only a reader
+  after it fails; the opt-out reads 5; control: without the preload the planted read passes on 5; the rewrite refuses a
+  moved declaration or finalize. Uncached pre and core with the guard: no receipt trips but the opt-out one.
+
+## Round 26: arch-26, generated files are chain-owned or checked (T-gen-3, 2026-12-01)
+
+- Census (three read-only agents over public/, docs/, src/ and server/): about 20 generated families already held by a
+  fresh-run receipt, the chain's tables and dependents; ungated and cheap: the Deploy objectives (stale three weeks), the
+  street-row plans, the brand SVG masters, the verdant draft (hand-edited since, so not generated any more), the civic
+  census (read by nothing); partial: the sitemap (its --check only in a manual step), the fleet wall, the garage atlas and
+  the hero cards (strict checks never run); heavy (GPU, browser, whole fleet): the fleet freeze snapshot (94 ids short),
+  the building and horizon tables, the riding-parts manifest and the media renders; orphans: brand/og (kept, Kevin) and
+  the capture-recipes stub (a live input of the docs page; its generator is broken).
+- Rule (Main): an artifact whose inputs come from tank or world outputs is chain-owned; the default-tier receipt holds only
+  what no tank lane routinely moves (a strict atlas row there would turn every tank lane that re-renders an exhibit
+  readout red over a file not its own: the r9 lesson the atlas tool's own header records).
+- Change: the world step `deployObjectives` (a `json` world table, per map; the bake's `--check`; its reads and fleet use
+  declared; `public/minimaps/objectives.json` a world output): a matchPlacement.ts edit marks all 33 maps, an unrelated
+  edit none, and the 10-26 file reads stale on exactly its 11 maps. The dependent `garageAtlas` after icons: the strict
+  check as a CPU child, the write inside a bounded render hold (`tools/changed-only/dependents.mjs`; runInCaptureHold takes
+  a lock class). `tools/generated-freshness.selftest.mjs` runs each row's own check (sitemap, fleet wall, brand SVG masters,
+  both street-row plans; new `--check` modes for plan-street-rows and brand-marks), lists the chain-owned files with their
+  owners (asserted present) and the not-regenerable ones with why. The hinterland draft's template carries no date;
+  verdant.ts says it was seeded on 10-14 and then edited by hand. Commits of their own: the civic census retired
+  (8f0b1f3149), the garage atlas regenerated (d2f1415fb7: its exhibit readouts moved in 279's regen; same 94 rects).
+- Receipts and controls: `deploy-objectives-step.selftest` (above); `dependents.selftest` (a render dependent writes in a
+  bounded render hold, the others as niced CPU children; control); on the tree an exhibit readout swapped in turns the
+  strict check red and the chain's write runs in a render hold (hold log: hold and release, lockClass render, 1.6 s) and
+  green again, while a non-exhibit readout swapped leaves the check green and the atlas byte-identical (checked, not
+  keyed: a dependent runs after icons and rewrites only when its check fails); `generated-freshness.selftest`: the sitemap
+  edited by hand fails naming it, the clean tree passes. The heavy files are T-gen-4.
+
+
+## Round 27: arch-27, a room's hit events are held to their closed sets at the client (T-ui-1 part a, 2026-12-01)
+
+- Census of hand-built HTML (three read-only audits, every site traced to where its values come from): 399 sites in 83
+  files (src/ui a–l 191, m–z 130, outside src/ui 78); about 30 escaper copies (10 in src/ui, 16 in src/docs, 3 in
+  presentation, 1 in pad), three of them partial (replayBar `& < >`, tutorialRunner without `'`, icon escapeAttr `& " <`).
+  The site the card named, replayBar's aria-label, takes only t() catalog strings: hygiene. One security bug elsewhere:
+  a hit's `zone` reached the shot log's innerHTML raw (src/ui/shotInfo.ts). A room's authority runs in the host player's
+  browser and writes `shell_hit.zone`; battlePresentation copied the payload unchecked onto `shell:hit`; zoneLabel passes
+  an unmatched word through as `{part}` and t() never escapes values. A modified host could write markup into every other
+  player's shot log. The other zone renders were already safe (the end screen escapes its best-shot line; the killcam's
+  X-ray label and shot card set textContent).
+- Ruling (Main): split. Part a (280) fixes the class at the wire, in two layers. Part b (281) is the one-escaper
+  migration, 12 OURS-WEAK sites and a lint row; it waits on roster-growth's hud.ts merge.
+- Fix: `src/mp/presentation/hitEventAdoption.ts` is the client's first trusted copy of `shell_hit` and `tank_destroyed`.
+  Every closed member is held to its set there, before any consumer sees it.
+  - Per the struck tank's finalized armour: zone (a plate, a module, `gun_barrel`, a seam), plate kind, ERA plate, ERA
+    activations, crew hit. The zone set walks every plate and module volume reachable from the armour, whichever list
+    holds it, and recomputes after a finalize.
+  - Fixed sets: outcome (damage.ts), impact frame (armor.ts), shell type, material and screen material, munition,
+    modules hit and their states, support source, kill cause.
+  - One rule for a value outside its set: a member the sim always writes reads as null, one it writes only sometimes is
+    removed, an outcome reads as nonpen, a list keeps its members in the set. `targetName` and `targetSpecId` are replaced
+    by this client's own record of the struck tank.
+  - The shot-log row (now `shotLogRowMarkup`) also escapes its zone.
+  - Validation only: the wire layout, WIRE_VERSION and PROTOCOL_VERSION are unchanged.
+- Census of string fields in the hit and kill payloads:
+  - shell_hit, closed and now held: kind, zone, plateKind, eraPlate, eraActivations[].plate, impactFrame, shellType,
+    material, screenMaterial, munition, attackerSource (held since ac130-fx-228), modulesHit[].module and .newState,
+    crewHit[], targetName, targetSpecId.
+  - tank_destroyed, closed and now held: cause, source (source held since ac130-fx-228).
+  - Not held: the ids (shooterId, attackerId, targetId, id, killerId) are the room's own players, looked up and never
+    rendered raw. shellName is the shooter's weapon's name, including aerial-support rounds the client does not
+    enumerate; every sink escapes it (shotInfo, the end screen). It is noted for part b.
+- Receipt `src/mp/presentation/hitEventAdoption.selftest.mjs`, pass rules written first:
+  - The planted zone `"<>&'` with an onerror img is adopted as null, and the shot-log row holds no element. Each layer
+    alone is inert: the adopted hit through the row, and the raw hit through the escaped row.
+  - Control: the old row, with zoneLabel straight into the markup, builds the img.
+  - No real zone is dropped. Rays from all round through traceTank (drone screens included) on a sample that holds every
+    armour source: 10 tanks, 2,934 trace hits, 364 zones struck, 24 of them outside the plate lists, none dropped. With
+    `--fleet`, run once by hand: 313 tanks, 92,470 trace hits, 11,340 zones, 395 outside the plate lists, none dropped.
+    Those 395 are the control: a set built from the plate lists and module ids alone would drop them.
+  - The fixed sets equal their sources, and a planted outcome the set lacks is seen.
+  - battlePresentation.selftest: a host-written zone, target name and kill cause never reach the bus, and the struck
+    tank's own plate stands. Control: on the pre-fix battlePresentation.ts it fails ("a host-written zone and target name
+    never reach the bus").
+  - `shotLogRowMarkup` lives in `src/ui/hitEventFormat.ts`, beside zoneLabel, and shotInfo calls it. Moving the row
+    there, and passing the struck actor straight to the adoption, keeps both files within their size-ratchet records
+    (battlePresentation 1,908 of 1,912, shotInfo 2,260 of 2,267), so no record was bumped.
+- Bundle (A/B production build against 96227a7d16, under the render lock, measured before the row moved to
+  hitEventFormat): battlePresentation's chunk, which loads lazily with a battle, grew 2,566 bytes raw (961 gzip); the hud
+  chunk grew 15 bytes (9 gzip). The entry `main-*.js` stayed 938.25 kB with only its hash changed. index.html and
+  matchHostWorker are unchanged.
+- Checks: the default receipt tier was run uncached on the final sources. The new receipt, battlePresentation.selftest,
+  size-ratchet and unused-exports pass. Four reds are pre-existing on the base sources or owed to integ:
+  - selftest-tiers: TEST-AUDIT.md is stale by the new receipt's row; integ writes it.
+  - media-freshness and og-images ("brand: no card named brand").
+  - changed-only/fresh: the fingerprints are stale for every id.
+  A cached confirm run reached 1,975 of 1,983 with no new red; its last browser receipts timed out waiting for the
+  capture lock while integ held it. They had passed in the uncached browser run. mp-client-soak's 1.233 m misprediction
+  is pre-existing and is on the pose-continuity card.

@@ -20,7 +20,7 @@
   }],
   // COT_STUN_URLS (2026-10-02, docs/MULTIPLAYER-V2.md §13.14): what a seat's `room_relay` grant carries when no TURN
   // credential can be minted (the relay secrets unset, the provider down) — pinned to OFFICIAL_STUN_URLS in
-  // api/_lib/policy.ts by tools/deployment-policy.selftest.mjs. Relay secrets (names only, `wrangler secret put`):
+  // src/deploymentPolicy.ts by tools/deployment-policy.selftest.mjs. Relay secrets (names only, `wrangler secret put`):
   // COT_CLOUDFLARE_TURN_KEY_ID and COT_CLOUDFLARE_TURN_API_TOKEN; COT_TURN_TTL_SECONDS (a var) may shorten the hour.
   "vars": {
     "ALLOWED_ORIGINS": "https://cot.kevinliu.studio",
@@ -45,7 +45,7 @@
   ],
   // The preview Worker (2026-10-30, Main's ruling for the phone controller's owner check): `wrangler deploy --env preview`
   // makes cot-rooms-preview, a separate Worker with its own Durable Object namespaces, limiter counters and migration chain,
-  // admitting only the team's Vercel preview deployments (api/_lib/policy.ts ROOMS_PREVIEW_ALLOWED_ORIGINS, pinned by
+  // admitting only the team's Vercel preview deployments (src/deploymentPolicy.ts ROOMS_PREVIEW_ALLOWED_ORIGINS, pinned by
   // tools/deployment-policy.selftest.mjs). A preview site build names it in VITE_ROOMS_URL (policy PREVIEW_ROOMS_URL).
   // Free plan: it shares the account's daily pools. Secrets are per Worker (`wrangler secret put <NAME> --env preview`):
   // pairing needs none; rooms answer room_unconfigured until MATCH_SEAT_SECRET is set there.

@@ -5,7 +5,7 @@
 // it. Work outside a hold (no slot) binds port 0, an OS-assigned port, and reports what it bound.
 //   slot k: preview ports PREVIEW_BASE + k * PREVIEW_SPAN .. + PREVIEW_SPAN - 1, rooms port ROOMS_BASE + k
 // A shell script under tools/with-capture-lock.mjs reads $COT_CAPTURE_PREVIEW_PORT (the block's first) and
-// $COT_CAPTURE_ROOMS_PORT; a built client dials that rooms port with `?roomsPort=` (src/mp/session/endpoint.ts, loopback
+// $COT_CAPTURE_ROOMS_PORT; a built client dials that rooms port with `?roomsPort=` (src/roomsAddress.ts, local-network
 // pages only). tools/with-preview.mjs serves a dist inside the block and stops only the server it started.
 
 export const CAPTURE_SLOT_ENV = 'COT_CAPTURE_SLOT';

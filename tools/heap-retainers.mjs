@@ -155,64 +155,123 @@ function highestStringIndex(meta, nodes, edges) {
   return top;
 }
 
-/** The shortest strong retainer paths (up to `max`) from a GC root to each object built by `markerName` (or, given its
- *  heap snapshot object id, that object: a string table that lost a stretch can misname it). */
+/** A WeakMap entry's edge from its table to its value ("part of key (K @id) -> value (V @id) ..."): the key's heap id. */
+const EPHEMERON_KEY = /part of key \(.*? @(\d+)\) -> value/;
+
+/**
+ * The shortest strong retainer paths (up to `max`) from a GC root to each object built by `markerName` (or, given its
+ * heap snapshot object id, that object: a string table that lost a stretch can misname it).
+ *
+ * (roster-growth-279) A forward mark, as the collector reads the graph: from the roots over strong edges (weak and
+ * shortcut edges skipped), a WeakMap entry's value reached through its table only once its key is itself live. The old
+ * walk went backwards from the marker and skipped every WeakMap entry, so an object a WeakMap held under a live key came
+ * back with no path at all (the world a game-keyed battle cache held: Window > __DEBUG.game > the cache's entry). First
+ * the live set (every root at once, to a fixpoint over the entries' keys); then a pass from each root, which stops at any
+ * other root (its own region, as the old walk's nearest root) and crosses an entry only once that pass has reached its
+ * key (so a key its own entry's value holds is traced by what keeps the key, not by the loop). A marker's paths are the
+ * passes that reached it, shortest first.
+ */
 export function retainerPaths({ meta, nodes, edges, strings }, markerName, max = 3, markerId = null) {
   const NF = meta.node_fields.length, EF = meta.edge_fields.length;
   const nType = meta.node_fields.indexOf('type'), nName = meta.node_fields.indexOf('name');
-  const nEdges = meta.node_fields.indexOf('edge_count');
+  const nEdges = meta.node_fields.indexOf('edge_count'), nId = meta.node_fields.indexOf('id');
   const eType = meta.edge_fields.indexOf('type'), eName = meta.edge_fields.indexOf('name_or_index');
   const eTo = meta.edge_fields.indexOf('to_node');
   const nodeTypes = meta.node_types[nType], edgeTypes = meta.edge_types[eType];
-  const N = nodes.length / NF, E = edges.length / EF;
+  const N = nodes.length / NF;
   const typeOf = (i) => nodeTypes[nodes[i * NF + nType]], nameOf = (i) => strings[nodes[i * NF + nName]];
-  const edgeFrom = new Int32Array(E);
-  for (let i = 0, e = 0; i < N; i++) for (let k = nodes[i * NF + nEdges]; k > 0; k--) edgeFrom[e++] = i;
-  const inStart = new Int32Array(N + 1);
-  for (let e = 0; e < E; e++) inStart[edges[e * EF + eTo] / NF + 1]++;
-  for (let i = 0; i < N; i++) inStart[i + 1] += inStart[i];
-  const inEdges = new Int32Array(E), cursor = inStart.slice(0, N);
-  for (let e = 0; e < E; e++) { const to = edges[e * EF + eTo] / NF; inEdges[cursor[to]++] = e; }
   const markers = [];
-  const nId = meta.node_fields.indexOf('id');
   for (let i = 0; i < N; i++) {
     if (markerId != null ? nodes[i * NF + nId] === Number(markerId) : typeOf(i) === 'object' && nameOf(i) === markerName) markers.push(i);
   }
-  return markers.map((marker) => {
-    const via = new Int32Array(N).fill(-1), seen = new Uint8Array(N), queue = new Int32Array(N);
+  if (!markers.length) return [];
+  const firstEdge = new Int32Array(N + 1);
+  for (let i = 0; i < N; i++) firstEdge[i + 1] = firstEdge[i] + nodes[i * NF + nEdges];
+  const byId = new Map();
+  for (let i = 0; i < N; i++) byId.set(nodes[i * NF + nId], i);
+  // each edge: -1 skipped (weak, shortcut), -2 strong, else a WeakMap entry under the key at that node
+  const E = edges.length / EF;
+  const gate = new Int32Array(E).fill(-2);
+  for (let e = 0; e < E; e++) {
+    const kind = edgeTypes[edges[e * EF + eType]];
+    if (kind === 'weak' || kind === 'shortcut') { gate[e] = -1; continue; }
+    if (kind !== 'internal') continue;
+    const m = EPHEMERON_KEY.exec(String(strings[edges[e * EF + eName]] ?? ''));
+    if (m) gate[e] = byId.get(Number(m[1])) ?? -1; // a key not in the snapshot is no key that lives
+  }
+  const roots = [];
+  for (let i = 0; i < N; i++) if (typeOf(i) === 'synthetic') roots.push(i);
+  // the live set: every root at once; an entry waits on its key until the key is marked
+  const live = new Uint8Array(N);
+  {
+    const queue = new Int32Array(N);
     let head = 0, tail = 0;
-    queue[tail++] = marker; seen[marker] = 1;
-    const roots = [];
-    while (head < tail && roots.length < max) {
+    const waiting = new Map();
+    const reach = (to) => {
+      if (live[to]) return;
+      live[to] = 1; queue[tail++] = to;
+      const held = waiting.get(to);
+      if (held) { waiting.delete(to); for (const value of held) reach(value); }
+    };
+    for (const root of roots) reach(root);
+    while (head < tail) {
       const node = queue[head++];
-      if (typeOf(node) === 'synthetic') { roots.push(node); continue; }
-      for (let k = inStart[node]; k < inStart[node + 1]; k++) {
-        const e = inEdges[k], kind = edgeTypes[edges[e * EF + eType]];
-        if (kind === 'weak' || kind === 'shortcut') continue;
-        // a WeakMap's table holds a value only while its key lives (an ephemeron: "part of key (K) -> value (V)"): the path
-        // that keeps the key alive is the retainer, never the table itself
-        if (kind === 'internal' && String(strings[edges[e * EF + eName]] ?? '').includes('part of key (')) continue;
-        const from = edgeFrom[e];
-        if (seen[from]) continue;
-        seen[from] = 1; via[from] = e; queue[tail++] = from;
+      for (let e = firstEdge[node]; e < firstEdge[node + 1]; e++) {
+        const g = gate[e];
+        if (g === -1) continue;
+        const to = edges[e * EF + eTo] / NF;
+        if (g >= 0 && !live[g]) { (waiting.get(g) ?? waiting.set(g, []).get(g)).push(to); continue; }
+        reach(to);
       }
     }
-    return roots.map((root) => {
-      const steps = [];
-      // (the nodes' heap ids beside the steps: a caller can name them through the page when the strings are suspect)
-      const nodeIds = [];
-      for (let node = root; node !== marker && via[node] >= 0;) {
-        nodeIds.push(nodes[node * NF + nId]);
-        const e = via[node], kind = edgeTypes[edges[e * EF + eType]];
-        const label = kind === 'element' || kind === 'hidden' ? `[${edges[e * EF + eName]}]` : strings[edges[e * EF + eName]];
-        steps.push(`${typeOf(node) === 'closure' ? 'fn ' : ''}${nameOf(node) || typeOf(node)} .${String(label).slice(0, 60)}`);
-        node = edges[e * EF + eTo] / NF;
+  }
+  const found = markers.map(() => []);
+  const markerAt = new Map(markers.map((m, k) => [m, k]));
+  const seen = new Uint8Array(N), via = new Int32Array(N), parent = new Int32Array(N), queue = new Int32Array(N);
+  for (const root of roots) {
+    seen.fill(0);
+    let head = 0, tail = 0, left = markers.filter((m) => live[m]).length;
+    if (!left) break;
+    // (an entry is crossed in this pass only once this pass has reached its key, by a path that does not run through the
+    // entry: a key its own value holds is otherwise "kept" by itself, a loop that explains nothing)
+    const waiting = new Map();
+    const visit = (to, from, e) => {
+      if (seen[to]) return;
+      seen[to] = 1; parent[to] = from; via[to] = e; queue[tail++] = to;
+      const k = markerAt.get(to);
+      if (k !== undefined) { found[k].push(pathTo(to)); left--; }
+      const held = waiting.get(to);
+      if (held) { waiting.delete(to); for (const [f, e2] of held) visit(edges[e2 * EF + eTo] / NF, f, e2); }
+    };
+    seen[root] = 1; parent[root] = -1; queue[tail++] = root;
+    while (head < tail && left > 0) {
+      const node = queue[head++];
+      if (node !== root && typeOf(node) === 'synthetic') continue; // another root's region
+      for (let e = firstEdge[node]; e < firstEdge[node + 1]; e++) {
+        const g = gate[e];
+        if (g === -1 || (g >= 0 && !live[g])) continue;
+        if (g >= 0 && !seen[g]) { (waiting.get(g) ?? waiting.set(g, []).get(g)).push([node, e]); continue; }
+        visit(edges[e * EF + eTo] / NF, node, e);
       }
-      steps.push(markerName);
-      nodeIds.push(nodes[marker * NF + nId]);
-      return Object.defineProperty(steps, 'nodeIds', { value: nodeIds, enumerable: false });
-    });
-  });
+    }
+  }
+  function pathTo(marker) {
+    const chain = [];
+    for (let node = marker; parent[node] >= 0; node = parent[node]) chain.push(node);
+    const steps = [];
+    // (the nodes' heap ids beside the steps: a caller can name them through the page when the strings are suspect)
+    const nodeIds = [];
+    for (let k = chain.length - 1; k >= 0; k--) {
+      const to = chain[k], from = parent[to], e = via[to], kind = edgeTypes[edges[e * EF + eType]];
+      const label = kind === 'element' || kind === 'hidden' ? `[${edges[e * EF + eName]}]` : strings[edges[e * EF + eName]];
+      nodeIds.push(nodes[from * NF + nId]);
+      steps.push(`${typeOf(from) === 'closure' ? 'fn ' : ''}${nameOf(from) || typeOf(from)} .${String(label).slice(0, 60)}`);
+    }
+    steps.push(markerName);
+    nodeIds.push(nodes[marker * NF + nId]);
+    return Object.defineProperty(steps, 'nodeIds', { value: nodeIds, enumerable: false });
+  }
+  return found.map((paths) => paths.sort((a, b) => a.length - b.length).slice(0, max));
 }
 
 /** A page object's heap snapshot id, its handle released before any snapshot (a held handle would retain it itself). */

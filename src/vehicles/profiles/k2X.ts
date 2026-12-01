@@ -8,6 +8,7 @@ import { KIT, FITTINGS, orientedSlab } from './kit.ts';
 import { sectionSolid, type SolidSection } from './sectionSolid.ts';
 import { efficientReturnRoller } from '../efficientReturnRoller.ts';
 import { K2_ROAD_WHEELS, k2WheelGear } from './k2RoadWheels.ts';
+import { seatArc } from './gunSeat.ts';
 import type { RunningGearConfig, TankBuilderPort } from '../tankFactoryCore.ts';
 
 const { box, cylX, cylZ, torus } = KIT;
@@ -398,15 +399,46 @@ function gunPrism(x0: number, x1: number, outline: readonly (readonly [number,nu
 }
 
 /** The builder calls the K2's gun front makes (the K2B's prototype front draws it too: korea.ts). */
-type GunFrontPort = Pick<TankBuilderPort, 'add' | 'addEquipment'>;
+type GunFrontPort = Pick<TankBuilderPort, 'add' | 'addEquipment'> & { readonly spec?: TankBuilderPort['spec'] };
 
-/** The K2's measured gun front on any K2 trunnion (gun-relative): the raked mantlet, the gunner's sight hood and the
- * collar. The K2B's prototype front (korea.ts) seats the same stock in its well. */
-/** The K2's gun front on a gun frame of its own. `minDropM` (default none) trims the mantlet's lower rear corner to that
- * depth under the bore, for a hull whose deck it would otherwise sweep. `revealSeatM` (default 0; r269s3, the K2B) sets
- * the sight hood's side reveals that far proud of its lid's sides and rear and under its top, faces they shared. */
+/** The K2 light's concentric seat (r280 r2; the owner, 2026-11-30: "the k2 boxes should be one connected box"), gun frame
+ * at rest, about the trunnion (gunSeat.ts). The light box rides the gun and its floor is the circle r `floorR`; the turret
+ * stock under it stands to r `seatR`, so the box and the turret meet in one 8 mm seam at every pitch -10..+20 and no slot
+ * opens. `seatR` is the K2 turret's front roof edge (r 0.453 at 43.2 degrees, the furthest turret stock the box sweeps
+ * over in every column); the K2B's crown, which overhung the mantlet, is cut to it (modern3.ts buildK2 `gunSeat`).
+ * `rearDeg`: the box's rear (-0.8 degrees) carried back by full elevation. `frontZ`: the seat's front, gun-local z, 5 mm
+ * inside the K2 roof's front edge. `floorFrontDeg`: where the floor circle ends and the box's front runs straight up to the
+ * mantlet's lip; the K2B's turret loft (its gun bay's top, y 0.2475 under the lip) reaches the seat's radius at 56.9
+ * degrees, and full depression carries the floor 10 degrees forward. */
+export const K2_LIGHT_SEAT = Object.freeze({ floorR: .461, seatR: .453, rearDeg: -21.5, frontZ: .305, floorFrontDeg: 46.9 });
+
+/** The K2's measured gun front on any K2 trunnion (gun-relative): the raked mantlet, the light box over it and the
+ * collar, and the light's seat on the host turret. The K2B's prototype front (korea.ts) seats the same stock in its well.
+ * `minDropM` (default none) trims the mantlet's lower rear corner to that depth under the bore, for a hull whose deck it
+ * would otherwise sweep. `revealSeatM` (default 0; r269s3, the K2B) sets the light box's side reveals that far proud of
+ * its lid's sides and rear and under its top, faces they shared. */
 export function addK2GunFront(P: GunFrontPort, minDropM?: number, revealSeatM = 0): void {
   addGunMantlet(P, minDropM, revealSeatM);
+  addLightSeat(P);
+}
+
+/** The light box's width over the turret: the old rear lid's. */
+const LIGHT_X0 = -.2898, LIGHT_X1 = .4028;
+const LIGHT_SEAT_FOOT_Y = .30;
+
+function addLightSeat(P: GunFrontPort): void {
+  // The turret's seat under the light box: stock in the roof (its foot 0.30 over the bore, inside the turret) whose top is
+  // the seat's circle from the roof's front edge back to where the box's rear reaches at full elevation, then a chamfer
+  // down into the roof. It replaces r1's turret-fixed cover, whose flat front left an 8 cm slot to the box (owner
+  // 2026-11-30: "the k2 boxes should be one connected box").
+  const pivot = P.spec?.armor?.gunPivot;
+  if (!pivot) throw new Error('The K2 light seat needs its trunnion datum (spec.armor.gunPivot)');
+  const { seatR, rearDeg, frontZ } = K2_LIGHT_SEAT;
+  const front = Math.asin(frontZ / seatR) * 180 / Math.PI;
+  const outline = [
+    [LIGHT_SEAT_FOOT_Y, -.27], [LIGHT_SEAT_FOOT_Y, frontZ], ...seatArc(seatR, front, rearDeg), [.345, -.27],
+  ].map(([y, z]) => [y + GUN_Y, z + GUN_Z] as const);
+  P.addEquipment('turretDetail', gunPrism(LIGHT_X0, LIGHT_X1, outline), pivot[0], pivot[1], pivot[2]);
 }
 
 function addGunMantlet(P: GunFrontPort, minDropM?: number, revealSeatM = 0): void {
@@ -427,11 +459,27 @@ function addGunMantlet(P: GunFrontPort, minDropM?: number, revealSeatM = 0): voi
 }
 
 function addGunHood(P: GunFrontPort, seat = 0): void {
-  // Two differently sloped cover sheets with real side reveals, thin skins
-  // and a positive-X optical opening. No box fills the space under the lid.
-  P.addEquipment('gunMount',gunPrism(-.2898,.4028,[
-    [2.435,1.36165],[2.514,1.74765],[2.5417,1.74765],[2.467,1.36165],
+  // The light box on the mantlet (the owner, r280: "part of the light"; r2: "one connected box"): its sloped lid, side
+  // reveals, front plate and the positive-X (tank-left) lamp window over the coax, and aft of the lid the box's run over
+  // the turret on the old rear lid's top line. One closed body fills it from the mantlet's lip to the lid: between the
+  // reveals (0.5 mm inside their inner faces), under the lid's underside and flush with its rear, its front behind the
+  // window's dark back. No sheet over a void, and no face it shares with a neighbour.
+  // The run aft: from the lip down to the seat's floor circle, along it back to the rear, up the rear face to the top line.
+  // It rides the turret's seat (addLightSeat) 8 mm clear at every pitch.
+  const { floorR, floorFrontDeg } = K2_LIGHT_SEAT, rearZ = 1.36165 - GUN_Z;
+  P.addEquipment('gunMount',gunPrism(LIGHT_X0,LIGHT_X1,[
+    ...seatArc(floorR, Math.asin(rearZ / floorR) * 180 / Math.PI, floorFrontDeg).map(([y, z]) => [y + GUN_Y, z + GUN_Z] as const),
+    [2.33553,1.74772], [2.5417,1.74772], [2.467,1.36165],
   ]));
+  P.addEquipment('gunMount',gunPrism(-.2765,.3935,[
+    [2.33553,1.74772],[2.31753,1.77115],[2.31753,2.04015],[2.48817,2.04015],[2.5084,1.74772],
+  ]));
+  // the pocket behind the front plate (tank-right of the window) filled from the lip into the plate and the lid
+  P.addEquipment('gunMount',gunPrism(-.2765,.0105,[[2.3275,2.036],[2.3275,2.222],[2.4975,2.1465],[2.49246,2.036]]));
+  // the two jambs beside the window, between the front plate and its rails, filled to 3 mm under the lid's front edge
+  for(const [x0,x1] of [[.010,.0745],[.3475,.396]]) {
+    P.addEquipment('gunMount',gunPrism(x0,x1,[[2.3275,2.036],[2.3275,2.148],[2.48471,2.148],[2.49246,2.036]]));
+  }
   P.addEquipment('gunMount',gunPrism(-.2969,.4128,[
     [2.5084,1.74772],[2.4805,2.151],[2.5125,2.151],[2.54043,1.74772],
   ]));
@@ -450,6 +498,8 @@ function addGunHood(P: GunFrontPort, seat = 0): void {
 function addGunOptic(P: GunFrontPort): void {
   // Four enclosing rails and recessed glazing; a solid dark cuboid would
   // occlude the window and erase the actual cavity under the hood.
+  // r280 (the owner, 2026-11-30: "make it a lamp"): the glazing is the light's lens, a night searchlight boresighted with
+  // the gun (vehicleNightLighting.ts; kept off its own gun by the CN-7 beam clearance, as every gun-mount lamp is).
   for(const x of[.07925,.34335]) {
     P.addEquipment('gunMountDark',box(.0105,.1396,.0774),x,2.43003-GUN_Y,2.08452-GUN_Z);
   }
@@ -457,7 +507,7 @@ function addGunOptic(P: GunFrontPort): void {
     P.addEquipment('gunMountDark',box(.2536,.0105,.0774),.2113,y-GUN_Y,2.08452-GUN_Z);
   }
   P.addEquipment('gunMountDark',box(.2536,.1169,.004),.2113,2.43173-GUN_Y,2.04782-GUN_Z);
-  P.addEquipment('gunMountGlass',box(.2534,.1152,.004),.2112,2.43173-GUN_Y,2.121-GUN_Z);
+  P.addEquipment('gunMountGlass',markVehicleNightLens(box(.2534,.1152,.004),'headlight',{searchlight:true}),.2112,2.43173-GUN_Y,2.121-GUN_Z);
 }
 
 function buildMeasuredGun(P: TankBuilderPort): void {

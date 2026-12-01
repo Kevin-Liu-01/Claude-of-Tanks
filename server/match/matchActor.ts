@@ -39,7 +39,7 @@ import { captureShellSnapshot, type QuantizedShellSnapshot, type SnapshotShellSo
 import { dequantizePosition, dequantizeVelocity } from '../../src/mp/wire/quantize.ts';
 import { estimateEntityRowBytes } from '../../src/mp/wire/rows.ts';
 import { createEventPayloadCache } from '../../src/mp/wire/eventPayload.ts';
-import { MATCH_BUILD, compareMatchBuilds, matchBuildRefusalCode, matchBuildRefused } from '../../src/mp/wire/matchBuild.ts';
+import { MATCH_BUILD, compareMatchBuilds, matchBuildRefusalCode, matchBuildRefused, protocolRefusalCode } from '../../src/mp/wire/matchBuild.ts';
 import { captureEntityRow, captureMeta, captureViewerState, createEraIndexer } from './entityRows.ts';
 import {
   HOST_UPLINK_TARGET_BPS, INTEREST_ENGAGED_TICKS, INTEREST_NEAR_MISS_M, MAX_DEFERRED_STALENESS, beginSnapshot, createViewerInterest,
@@ -107,6 +107,13 @@ export interface ActorWorldCollision extends AuthoritativeWorldCollision {
 export interface MatchActorResume {
   tick: number;
   battleTimeMs: number;
+  /**
+   * The old host's battle clock at `tick`, exact (275: AuthoritativeMatch.battleS as the old host summed it, carried by
+   * the keyframe and gone on to the newest frame: migrationState.ts resumeStateFromRetained). The authority's battle clock
+   * starts from it, so the mode's clocks fall on the old host's ticks; within 2 ms of `battleTimeMs` or ignored. Absent
+   * (an older host's keyframe): `battleTimeMs`.
+   */
+  battleS?: number;
   /**
    * When `tick` was due on the old host's timeline, on this actor's clock (`now`). The loop then starts on that timeline,
    * the ticks the world stood still meanwhile (the new host loading its world, the resume hold) skipped (267): every
@@ -543,6 +550,9 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
   // clock continues from the newest frame's time (the HUD's): the authority runs its mode clock and its full clock limit
   // on that one clock (272, improve-271 plan 010).
   const resumedBattleTimeMs = resume ? Math.round(resume.battleTimeMs) : 0;
+  // the old host's own sum (275) when it was carried and agrees with the frame's milliseconds, else the frame's
+  const resumedBattleS = resume && typeof resume.battleS === 'number' && Number.isFinite(resume.battleS) && resume.battleS >= 0
+    && Math.abs(resume.battleS * 1000 - resume.battleTimeMs) <= 2 ? resume.battleS : resumedBattleTimeMs / 1000;
   const resumedVerdict = resume?.phase === 'ended' && resume.verdict ? resume.verdict : null;
   const countdownS = resume ? (resume.phase === 'countdown' ? (resume.countdownMs ?? 0) / 1000 : 0) : options.countdownS ?? 5;
 
@@ -597,7 +607,7 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
     const bound: { hook: LagCompensation | null } = { hook: null };
     authority = createAuthoritativeMatch({
       players, mapId, seed, countdownS, gameMode: mode, ruleset,
-      ...(battleLimitS != null ? { battleLimitS } : {}), resumedAtS: resumedBattleTimeMs / 1000,
+      ...(battleLimitS != null ? { battleLimitS } : {}), resumedAtS: resumedBattleS,
       worldCollision: collision,
       shellRewind: { begin: (shell) => bound.hook?.begin(shell), end: (shell) => bound.hook?.end(shell) },
       ...(profile ? { profile } : {}),
@@ -1323,7 +1333,13 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
 
   function attach(link: ClientLink, hello: HelloMessage, claims: SeatClaims): boolean {
     if (stopped) { link.close(CLOSE_REASON.ROOM_CLOSED, 'match over'); return false; }
-    if (hello.protocolVersion !== PROTOCOL_VERSION) { link.close(CLOSE_REASON.PROTOCOL_VERSION, `server ${PROTOCOL_VERSION}`); return false; }
+    // another protocol: the version refusal's code, which every build since 2026-10-13 words as the Refresh banner (279: a
+    // 278 tab read "server 18" raw, failed its entry and was offered Rejoin)
+    if (hello.protocolVersion !== PROTOCOL_VERSION) {
+      actorLog.warn('client refused: another protocol', { seat: claims.seat, player: claims.playerId, host: PROTOCOL_VERSION, client: hello.protocolVersion });
+      link.close(CLOSE_REASON.PROTOCOL_VERSION, protocolRefusalCode(PROTOCOL_VERSION, hello.protocolVersion));
+      return false;
+    }
     if (claims.roomId !== roomId) { link.close(CLOSE_REASON.ROOM_UNKNOWN, 'token is for another room'); return false; }
     const seatSpec = seatById.get(claims.seat);
     if (!seatSpec || seatSpec.playerId !== claims.playerId) { link.close(CLOSE_REASON.BAD_TOKEN, 'seat does not match the roster'); return false; }

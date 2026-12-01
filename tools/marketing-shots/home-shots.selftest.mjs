@@ -9,7 +9,8 @@
 // the features are the curated home-r2 set (public/media/home-r2/manifest.json, home-premiere.mjs) and the modes and
 // mechanics are one rail of large cards behind the switch.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { mediaExists } from '../media-files.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BATTLE_MODE_IDS, GAME_MODE_DEFINITIONS } from '../../src/sim/matchModes.ts';
@@ -55,7 +56,7 @@ for (const { group, entry, slot } of picked) {
   assert.ok([attr(tag, 'src'), ...attr(tag, 'srcset').split(', ').map((c) => c.split(' ')[0])].includes(own), `${slot} shows its delivered shot`);
   assert.equal(attr(tag, 'data-i18n-alt'), `media.home.${group}.${camel(entry.id)}`, `${slot} describes its own shot`);
   for (const url of [attr(tag, 'src'), ...attr(tag, 'srcset').split(', ').map((c) => c.split(' ')[0])]) {
-    assert.ok(built.has(url) && existsSync(join(ROOT, 'public', url)), `${slot}: ${url} is published`);
+    assert.ok(built.has(url) && mediaExists(url), `${slot}: ${url} is published`);
   }
   assert.ok(en[attr(tag, 'data-i18n-alt')] && zh[attr(tag, 'data-i18n-alt')], `${slot} alt key is in both catalogs`);
 }
@@ -104,7 +105,7 @@ assert.match(playSection, /data-rail-prev disabled[\s\S]*data-rail-next/, 'the r
 // --- the page as served: vite's HTML transforms (vite.config.ts: the app version, then cot-product-stats) leave no
 // {{...}} token behind (the coordinator, 2026-10-13: a raw "{{COT_BATTLE_MODES}}" heading must never ship)
 {
-  const served = renderProductStats(replaceAppVersionTokens(home, 'v0.0.0+selftest'));
+  const served = renderProductStats(replaceAppVersionTokens(home, 'v0+selftest', 'v0'));
   const left = [...new Set(served.match(/\{\{[^{}]*\}\}/g) ?? [])];
   assert.deepEqual(left, [], `site/home.html as served carries no unresolved token (${left.join(', ')})`);
   const modesCount = served.match(/<li>[^]*?<b>([^<]*)<\/b><span data-i18n="home\.stats\.modes">/)?.[1] ?? '';

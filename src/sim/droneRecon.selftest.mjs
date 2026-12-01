@@ -118,7 +118,7 @@ const spec={id:'fixture',dims:{heightM:2.6},role:'medium'};
 const owner={id:'owner',team:'alpha',spec,state:{pos:{x:0,y:0,z:0}},combat:{destroyed:false},aerial:{kind:'drone',active:true,launching:false,x:0,y:20,z:570}};
 const target={id:'target',team:'bravo',spec,state:{pos:{x:0,y:0,z:600}},combat:{destroyed:false}};
 let blocked=false,smoke=false,origin;
-const spotting=createSpottingSystem({getTanks:()=>[owner,target],teams:['alpha','bravo'],raycast:(o,d,dist)=>{origin={...o};return blocked?{dist:dist/2}:null;},opticalBlocked:()=>smoke});
+const spotting=createSpottingSystem({getTanks:()=>[owner,target],teams:['alpha','bravo'],rng:()=>.5,raycast:(o,d,dist)=>{origin={...o};return blocked?{dist:dist/2}:null;},opticalBlocked:()=>smoke});
 assert.equal(spotting.testSpot(owner,target,0),true,'drone reveals target outside carrier view range');
 assert.equal(origin.y,20,'LOS originates at drone');
 blocked=true;assert.equal(spotting.testSpot(owner,target,0),false,'nearby drone cannot spot through a building');

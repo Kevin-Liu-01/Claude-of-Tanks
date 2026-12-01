@@ -13,7 +13,10 @@ const progress = [];
 const scene = new THREE.Scene();
 const registryChecks = [];
 const disposedBindings = [];
+const releasedWorlds = [];
 const coordinator = createWorldBuildCoordinator({
+  // (roster-growth-279) each released world is told to its outside owners, after its own dispose
+  onReleased: (world) => releasedWorlds.push([world.group.name, disposedBindings.includes(world.group.name)]),
   engineContext: { id: 'engine' },
   scene,
   renderer: { renderLists: { dispose() {} } },
@@ -87,6 +90,7 @@ assert.equal(coordinator.cache.size, 2);
 assert.equal(coordinator.lastRelease.id, 'verdant');
 assert.ok(verdant.group.parent === null, 'eviction detaches the released scene graph');
 assert.deepEqual(disposedBindings, ['verdant'], 'eviction releases external callbacks exactly once');
+assert.deepEqual(releasedWorlds, [['verdant', true]], 'the eviction tells the outside owners once, after its dispose');
 // Retaining one global closure per visited map defeats the two-world cache
 // even when GPU disposal receipts look healthy. Exercise the real registry.
 for (let index = 0; index < 30; index++) {

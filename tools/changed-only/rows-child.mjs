@@ -135,6 +135,13 @@ if (WORLD_TABLES && MAP_REGISTRY_FILE && existsSync(join(root, MAP_REGISTRY_FILE
         // The frame: the index with each map's entry reduced to its key (the entries are the rows).
         world.frames[table.file] = h16(JSON.stringify({ ...index, maps: Object.keys(index.maps ?? {}),
           variants: Object.fromEntries(Object.entries(index.variants ?? {}).map(([variant, maps]) => [variant, Object.keys(maps)])) }));
+      } else if (table.kind === 'json') {
+        // (arch-26) one JSON object keyed by map id at `path` (the Deploy screen's objectives): each map's entry is its row
+        const index = JSON.parse(readFileSync(file, 'utf8'));
+        const entries = table.path.reduce((value, key) => value?.[key], index) ?? {};
+        for (const map of world.mapIds) if (entries[map] !== undefined) world.rows[name][map] = h16(JSON.stringify(entries[map]));
+        // The frame: the file with its map entries reduced to their keys.
+        world.frames[table.file] = h16(JSON.stringify(table.path.length ? { ...index, [table.path[0]]: Object.keys(entries) } : Object.keys(entries)));
       } else if (table.kind === 'wreckPlan') {
         const module = await load(table.file);
         const plan = module[table.exportName] ?? {}, variants = module[table.variantsExport] ?? {};

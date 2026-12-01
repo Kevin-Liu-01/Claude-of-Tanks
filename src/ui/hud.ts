@@ -48,7 +48,7 @@ import { droneControl } from './droneControlState.ts';
 import { battleSightShift } from './battleSight.ts';
 import type { EventBus } from '../game/stateCore.ts';
 import type { TankState } from '../sim/movement.ts';
-import { canTankAirSpin, tankAirborne } from '../sim/hullFlight.ts';
+import { canTankBoost, tankAirborne, tankBoostsLeft } from '../sim/hullFlight.ts';
 import { createTurboCooldown } from '../game/turboCooldown.ts';
 import { canSelfRightTank } from '../sim/rollover.ts';
 import { penVerdict } from '../sim/penVerdict.ts';
@@ -710,6 +710,8 @@ export interface HudWatchDrone {
 }
 
 export interface HudRuntime {
+  /** (roster-growth-279) Drop `heightField` if this HUD holds it (a released world's; hudWorldRelease.ts). */
+  releaseHeightField(heightField: unknown): void;
   root: HTMLDivElement;
   /** Watch mode: the drone's pose while flying (no tank is the HUD's own), null while riding, driving or playing. */
   setWatchDrone(pose: HudWatchDrone | null): void;
@@ -1461,7 +1463,9 @@ import { MAX_SPOT_RANGE_M as SPOT_RANGE_M, SPOT_LINGER_S as SPOT_PERSIST_S }
 // the lamp fuse/window MUST match the sim's getConcealment display gate.
 import { SIXTH_SENSE_DELAY_S, SIXTH_SENSE_SHOW_S } from '../sim/spotting.ts';
 import { setBodyFlag } from './bodyFlags.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { lifeScope } from '../game/lifeScope.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
+import { registerHudHeightFieldReleaser } from './hudWorldRelease.ts';
 // The battle clock is the ruleset's: the frame carries timeLimitS (solo), otherwise the mode's own
 // ruleset answers; null means no clock (Endless Horde counts up).
 function battleClockLimitS(frame: HudFrame, modeId: string | null | undefined): number | null {
@@ -2710,7 +2714,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   const standardModeStatus: HudMatchModeState = {id:'standard',target:0};
   // proving ground (2026-10-17): the range card, a lazy chunk; its buttons reach the session through the bus
   let rangeCard: ReturnType<typeof import('./provingRangeCard.ts').createProvingRangeCard> | null = null;
-  // (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts): `??=` kept a failed chunk, so a proving
+  // (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts): `??=` kept a failed chunk, so a proving
   // ground never showed its card for the session; a later frame asks again past the backoff (a minute at most), logging
   // once per ask, and asks nothing while the browser is offline
   const rangeCardChunk = createLazyChunk(() => import('./provingRangeCard.ts').then((module) => {
@@ -3124,10 +3128,11 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   jumpHint.setAttribute('aria-label', t('hud.jump'));
   jumpHint.dataset.tip = t('hud.jump'); // (its name reads as its glyph at the 11 px floor: the word in the hover tip)
   const jumpKey = requireElement<HTMLElement>(jumpHint, '.sk');
-  // turbo-spin-275 (owner 2026-11-22, Turbo Ball and Gravity): Turbo (Z) and the air spin (F in flight) follow the jump,
-  // tiles of its kind (.cot-jump: shown with it, off the phone row, where the touch layer's round buttons stand). The air
-  // spin greys on the ground (data-grounded) and the jump dims in flight (data-airborne), where F spins; Turbo counts its
-  // cooldown down and refills its edge (data-cooling, --refill).
+  // turbo-spin-275 (owner 2026-11-22, Turbo Ball and Gravity): Turbo (Z) and the boost (F in flight; thrust-boosts-279)
+  // follow the jump, tiles of its kind (.cot-jump: shown with it, off the phone row, where the touch layer's round buttons
+  // stand). The boost greys when the sim would refuse it (data-grounded); its caption counts the flight's charges left
+  // and its foot shows them as pips (data-pips, data-charges, --pips, --charges); the jump dims in flight (data-airborne),
+  // where F boosts; Turbo counts its cooldown down and refills its edge (data-cooling, --refill).
   const modeMoveTile = (id: 'turbo' | 'airSpin', act: () => void): { button: HTMLButtonElement; label: HTMLElement; key: HTMLElement } => {
     const def = vehicleAction(id);
     const button = el('button', `cot-jump cot-mode-move cot-${id === 'turbo' ? 'turbo' : 'air-spin'} cot-m-rise cot-m-by-on`, controlsRow);
@@ -3144,7 +3149,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   const spinTile = modeMoveTile('airSpin', () => bus.emit('ui:airSpin', {}));
   /** Turbo's cooldown on the HUD's clock, from the seat's own events (game/turboCooldown.ts, the phone pad's too). */
   const turboCooldown = createTurboCooldown(bus, () => playerRef?.id, () => lastTimeS);
-  /** The air spin's (flip-boost-276: a dodge with a short cooldown), from its `tank:airSpin` events alike. */
+  /** The boost's gap between presses (flip-boost-276; thrust-boosts-279), from its `tank:airSpin` events alike. */
   const airSpinCooldown = createTurboCooldown(bus, () => playerRef?.id, () => lastTimeS, 'tank:airSpin');
   let lastModeMovesKey = -1;
   const specialLabel = requireElement<HTMLElement>(specialButton, '.sl');
@@ -3204,8 +3209,9 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   // (mobile-hud-274) each control names itself: a phone seats the survival ones (the smoke) in the left edge's section
   for (const [id, button] of Object.entries(vehicleControls)) button.dataset.control = id;
   let controlsJumpMode:boolean|null=null;
-  let controlsModeMoves={turbo:false,airSpin:false};
-  function setControlsJumpMode(on:boolean,moves:{turbo:boolean;airSpin:boolean}=controlsModeMoves):void{
+  let controlsModeMoves={turbo:false,airSpin:false,charges:0};
+  let lastSpinPips='';
+  function setControlsJumpMode(on:boolean,moves:{turbo:boolean;airSpin:boolean;charges:number}=controlsModeMoves):void{
     jumpHint.classList.toggle('on',on);
     controlsModeMoves=moves;
     turboTile.button.classList.toggle('on',on&&moves.turbo);
@@ -3242,12 +3248,26 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   function updateSpecialAction(player: HudTank | null | undefined, aim: HudAimInput | null | undefined = null): void {
     const canControl=!!player?.combat&&!player.combat.destroyed;
     setDisabled(jumpHint,!canControl);
-    // turbo-spin-275: the air spin lights by the rule the sim applies (sim/hullFlight.ts; flip-boost-276: on the ground too,
-    // the ground dodge, until the flight's dodge is spent, and dark while it cools); the jump dims in flight
+    // turbo-spin-275: the boost lights by the rule the sim applies (sim/hullFlight.ts canTankBoost; on the ground too, the
+    // ground press; thrust-boosts-279: until the flight's charges are spent, and dark through a burn and the gap between
+    // presses), its caption the charges left as pips; the jump dims in flight
     const flying=tankAirborne(player?.state);
     jumpHint.toggleAttribute('data-airborne',flying&&controlsModeMoves.airSpin);
-    const spinGrey=!canTankAirSpin(player?.state)||airSpinCooldown.readyIn(lastTimeS)>0;
+    const charges=controlsModeMoves.charges;
+    const spinGrey=!canTankBoost(player?.state,charges)||airSpinCooldown.readyIn(lastTimeS)>0;
     spinTile.button.toggleAttribute('data-grounded',spinGrey);
+    const boostsLeft=tankBoostsLeft(player?.state,charges);
+    // (the count a figure in the label's slot, as the smoke's; the pips a strip of `charges` along the tile's foot,
+    // battleHudLayout.css: the dry run's five glyphs overflowed the tile onto the key and Turbo's)
+    const pips=charges>0?`${boostsLeft}/${charges}`:'';
+    if(pips!==lastSpinPips){
+      lastSpinPips=pips;
+      spinTile.button.dataset.pips=String(boostsLeft);
+      spinTile.button.toggleAttribute('data-charges',charges>0);
+      spinTile.button.style.setProperty('--pips',String(boostsLeft));
+      spinTile.button.style.setProperty('--charges',String(Math.max(1,charges)));
+      setControlText(spinTile.label,charges>0?String(boostsLeft):t(vehicleAction('airSpin').label),charges>0);
+    }
     setDisabled(spinTile.button,!canControl||spinGrey);
     const turboWait=turboCooldown.readyIn(lastTimeS);
     setDisabled(turboTile.button,!canControl||turboWait>0);
@@ -3256,8 +3276,9 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     if(turboTile.button.dataset.refill!==refill){turboTile.button.dataset.refill=refill;turboTile.button.style.setProperty('--refill',refill);}
     setControlText(turboTile.label,turboWait>0?t('systems.cooldown',{seconds:Math.ceil(turboWait)}):t('hud.turbo'),turboWait>0);
     // the touch layer's round buttons grey with the tiles (touchControls.ts): told only when either changes
-    const movesKey=(turboWait>0?0:1)|(spinGrey?0:2);
-    if(movesKey!==lastModeMovesKey){lastModeMovesKey=movesKey;bus.emit('ui:modeMoves',{turboReady:turboWait<=0,spinReady:!spinGrey});}
+    // (and the charges left, for the round button's own pips on a phone, where the tiles stand aside: thrust-boosts-279)
+    const movesKey=(turboWait>0?0:1)|(spinGrey?0:2)|(boostsLeft<<2)|(charges<<6);
+    if(movesKey!==lastModeMovesKey){lastModeMovesKey=movesKey;bus.emit('ui:modeMoves',{turboReady:turboWait<=0,spinReady:!spinGrey,boostsLeft,charges});}
     setHidden(controlsRow,!player);
     const flight = player?.aerial;
     setHidden(droneButton, flight?.kind !== 'drone');
@@ -3679,6 +3700,10 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   let forced: HudAimInput | null = null; // partial FrameInfo.aim override (cleared by next update)
   let lastShells: HudShellCard[] = DEFAULT_SHELLS;
   let heightFieldRef: HudHeightField | null = null; // for spotting line-of-sight tests
+  // (roster-growth-279) the field is its world's: a released world's goes (the world's owner calls every HUD; the HUD
+  // keeps this function alive through its runtime, the registry holds it weakly)
+  const releaseHeightField = (heightField: unknown): void => { if (heightField === heightFieldRef) heightFieldRef = null; };
+  registerHudHeightFieldReleaser(releaseHeightField);
   // (guidance-pointers-275) the battle's pointers: the way to follow on the ground, the warnings on the screen's rim
   const pointers = createBattlePointers(() => (heightFieldRef ? (x, z) => heightFieldRef!.getHeightAt(x, z) : null));
   const nameById = new Map<string, string>();
@@ -8824,6 +8849,14 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
       target.classList.remove('deny');
     }, DENY_PULSE_MS));
   }
+  /** Every pulse still running ends now (a new life: lifeScope.ts). */
+  function clearDenied(): void {
+    for (const [target, timer] of denyTimers) {
+      clearTimeout(timer);
+      target.classList.remove('deny');
+    }
+    denyTimers.clear();
+  }
   function pulseAmmoDenied(slot: number | null | undefined, includeSpecial = false): void {
     const target = slot != null ? slotEls[slot] : null;
     if (target) pulseDenied(target);
@@ -8973,10 +9006,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     if (id) killLedger.respawn(id);
     // All tanks, not just the player: events can skip the intermediate dead frame.
     if (id) spotById.delete(id);
-    if (playerId != null && id !== playerId) return;
-    // a revive makes a fresh consumable state at spawn (2026-11-02 audit M4): a frame that carries the state re-reads it
-    // (no event: the revive count ending and the camera's return say it, notices-audit-275)
-    resetConsumableTray();
+    // (the own revive's fresh tray, 2026-11-02 audit M4, is the new life's: resetLife, life-reset-279)
   });
   // (round 3 merge review r1) a network battle restarted under this seat (battlePresentation.ts 'battle:restarted'):
   // every hull stands at its spawn again, a revive of each with no alert (the edge above, for the whole field), and this
@@ -9331,6 +9361,48 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     sixthEl.classList.remove('on');
   }
 
+  /**
+   * A new life of this HUD's seat (life-reset-279; game/lifeScope.ts; Kevin 2026-11-24: "if youve expended an ammo it
+   * doesnt clear the state once you die and respawn"): everything the HUD drew for the last life goes, so the revived hull
+   * is drawn as a fresh spawn is. The battle's record stays (the kill feed and counts, the score, the clock, the contact
+   * memory, the report, the support points). Read from the seat's live life each frame (prepareHudFrame), so a couch pane's
+   * HUD, which has no teardown, registers nothing that outlives it.
+   */
+  function resetLife(): void {
+    // the tray: a refusal's pulse, the charges and cooldowns (the network seat's kits come only from events), the rack
+    clearDenied();
+    resetConsumableTray();
+    setTouchAmmoOpen(false);
+    // the hits taken and dealt: the wedges, the hit mark, the floating figures, the kill card and its streak
+    hitDirs.length = 0;
+    hitMark = null;
+    hideAerialHitMark();
+    for (const number of liveNums) clearTimeout(number.timer);
+    liveNums.length = 0;
+    dmgLayer.replaceChildren();
+    killRibbon.clear();
+    shotInfo.endLife();
+    // the tank's and crew's notices, the fire and aim conditions, the status chips, the revive count
+    events.endLife();
+    syncFireNotice(false);
+    syncAimNotice(null);
+    vehicleStatus.clear();
+    respawnDial.hide();
+    // the sight: its text, the aimed-at plate, the reload's ready pulse
+    sightText.clear();
+    aimTargetId = null;
+    if (tgtShown) { tgtEl.style.display = 'none'; tgtShown = false; }
+    wasReloading = false;
+    readyPulseT = -1;
+    // the sixth sense: a lamp lit (or a fuse armed) in the last life is not this hull's
+    sixthPendingS = -1;
+    sixthUntilS = -1;
+    sixthOn = false;
+    sixthEl.classList.remove('on');
+  }
+  /** The life the HUD last drew (lifeScope.ts LifeScope.id): a new one runs resetLife before its first frame draws. */
+  let drawnLifeId: number | null = null;
+
   /** A fresh battle: the last battle's memory goes (its sim clock restarted at 0). */
   function beginBattle(): void {
     shotInfo.reset();
@@ -9434,6 +9506,11 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     playerRef = frame.player || playerRef;
     // flying the watch drone, the frame's tank is only its anchor: no kill reads "You", no hit is the HUD's own
     if (frame.player) playerId = watchDrone ? null : frame.player.id;
+    const life = lifeScope(playerId);
+    if (life && life.id !== drawnLifeId) {
+      drawnLifeId = life.id;
+      resetLife();
+    }
     // the HUD's frame moved (a watcher started spectating, took a seat on the other side, or left it): the rosters,
     // their titles and the plates re-seat
     const side = watchSide === null ? ownSide() : `watch:${ownSide()}`;
@@ -9447,7 +9524,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     setText(spinTile.key, frame.keyCaps?.airSpin ?? frame.selfRightKeyLabel ?? 'F');
     if(frame.matchModeState?.id){
       const modeRules=liveRuleset?.mode===frame.matchModeState.id?liveRuleset:matchRulesetFor(normalizeGameMode(frame.matchModeState.id));
-      setControlsJumpMode(isJumpMode(modeRules),{turbo:!!modeRules?.turbo,airSpin:!!modeRules?.airSpin});
+      setControlsJumpMode(isJumpMode(modeRules),{turbo:!!modeRules?.turbo,airSpin:!!modeRules?.airSpin,charges:modeRules?.airSpin?.charges??0});
     }
     if(frame.keyCaps)applyKeyCaps(frame.keyCaps);
     if(frame.auxiliaryKeyLabels){
@@ -9642,7 +9719,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
       // Owner (2026-09-16): a ruleset without consumables (Turbo Ball) shows no consumable slots — the
       // separator and the three keycaps leave the shell selector instead of reading as "∞" spares.
       jumpLabel.textContent = t('hud.jump');
-      setControlsJumpMode(isJumpMode(ruleset),{turbo:!!ruleset?.turbo,airSpin:!!ruleset?.airSpin});
+      setControlsJumpMode(isJumpMode(ruleset),{turbo:!!ruleset?.turbo,airSpin:!!ruleset?.airSpin,charges:ruleset?.airSpin?.charges??0});
       turboCooldown.reset();
       airSpinCooldown.reset();
       // round 30: the touch layer shows its rocket button in the same rulesets
@@ -9723,6 +9800,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
      *   optional live-scene handles for the one-time top-down ortho capture
      *   (tank roots in `exclude` are hidden during the capture).
      */
+    releaseHeightField,
+
     buildMinimap(
       heightField: HudHeightField,
       features?: HudMinimapFeatures | null,

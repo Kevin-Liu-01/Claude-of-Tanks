@@ -6,7 +6,7 @@
  * loads this module only for such a link; it reads its one table and imports nothing else, so the Gallery's own
  * document path stays as light as the middleware diet holds it (tools/middleware-diet.selftest.mjs).
  */
-import { CANONICAL_ORIGIN } from '../../api/_lib/policy.ts';
+import { CANONICAL_ORIGIN } from '../deploymentPolicy.ts';
 import TABLE from './tankShare.json' with { type: 'json' };
 
 type TankShare = { readonly id: string; readonly name: string; readonly card: string | null };

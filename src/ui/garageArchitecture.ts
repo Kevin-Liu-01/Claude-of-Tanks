@@ -6,7 +6,7 @@ import type {
   GarageEnvironmentAssetLibrary,
   GarageEnvironmentBuild,
 } from './garageEnvironmentKit.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { createGarageSlicer, nextGarageFrame } from './garageSlicer.ts';
 
 interface ArchitectureEngineContext {
@@ -410,7 +410,7 @@ export function createGarageArchitectureController(
   };
 
   // A transient chunk/network failure must not poison every subsequent Garage selection for the lifetime of the page:
-  // (2026-11-02 audit R6, round 2 U35) the kit is one app/lazyChunk.ts chunk, asked again under the one policy (at once
+  // (2026-11-02 audit R6, round 2 U35) the kit is one lazy/lazyChunk.ts chunk, asked again under the one policy (at once
   // after one failure, then past its backoff; a removed chunk shows the reload action), not at once by every selection
   const environmentKit = createLazyChunk(loadKit);
   const getEnvironmentKit = (): ReturnType<GarageEnvironmentKitLoader> => environmentKit.load();

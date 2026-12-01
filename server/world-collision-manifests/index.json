@@ -19,8 +19,8 @@
       "concealers": 1228
     },
     "winter": {
-      "bytes": 1677979,
-      "sha256": "05255121aaaecfcf653f73f784515c103f0ec5c88a733addc7ff044ac29d882c",
+      "bytes": 1677993,
+      "sha256": "6c4ad77f2c5da25003cb0f25d7c533db1fe86c506f34dbb1c0a0f939e606bc7b",
       "obstacles": 8432,
       "colliders": 8565,
       "concealers": 7259
@@ -33,8 +33,8 @@
       "concealers": 2491
     },
     "coastal": {
-      "bytes": 1836552,
-      "sha256": "b634da6ae5f7fcecac37d1ead58b91f89c20e142745db6b3c1f51346f88ba0f3",
+      "bytes": 1836551,
+      "sha256": "9fcdd38dff2df7b2a451f0d1ca74168be27951e2a32519c00f5ae1b8f052b208",
       "obstacles": 4141,
       "colliders": 4690,
       "concealers": 3675
@@ -68,8 +68,8 @@
       "concealers": 8325
     },
     "fjord": {
-      "bytes": 2212180,
-      "sha256": "0101591d28f0ad548abdf557238d51b3a40515fe79abac0fc4b67b5d3cd4c9ee",
+      "bytes": 2212206,
+      "sha256": "a1538389abbc5030a6815d2cd1547d59b3233dd2fb3dc74bbf846802ca4e5020",
       "obstacles": 7119,
       "colliders": 7952,
       "concealers": 6854
@@ -110,8 +110,8 @@
       "concealers": 1036
     },
     "foundry": {
-      "bytes": 1844899,
-      "sha256": "28109f22ce634ad8a42d4fa8d39731c7f52f1b2d0ff8b2056bca5be4cefb7061",
+      "bytes": 1844901,
+      "sha256": "35973575812e0721f00edd77944149e2bd9921f39ee8754a2771429a0661d0b6",
       "obstacles": 4118,
       "colliders": 5023,
       "concealers": 2730
@@ -145,15 +145,15 @@
       "concealers": 1003
     },
     "polders": {
-      "bytes": 1503343,
-      "sha256": "cf03ae1a459669ba6f4cf7e06963ce72931cae049a5889c74a83f051dc999609",
+      "bytes": 1503332,
+      "sha256": "f454c1a7d86f2e5d7d83ef92128bb2cd10fe099bc72d59c7fe5f6dadb5adce48",
       "obstacles": 4253,
       "colliders": 4926,
       "concealers": 3393
     },
     "copper_mesa": {
-      "bytes": 1660458,
-      "sha256": "94dc1c03d9a60115671b3d0a7185d6c8f9d983697f759a49f0af728541bc1101",
+      "bytes": 1660678,
+      "sha256": "a76b65b15adc12503a2e6ecb865968dcb2835b56cd0a13a058385fef4656fbb4",
       "obstacles": 2054,
       "colliders": 2754,
       "concealers": 958
@@ -253,8 +253,8 @@
         "concealers": 1228
       },
       "winter": {
-        "bytes": 1756197,
-        "sha256": "32c95c03baf06eaeda97f4d999c33c97c7fd561608b144af46dc2a6024766636",
+        "bytes": 1756211,
+        "sha256": "c918c84869e837cd3d940fad3662052ce75f09128c42de9341d7a56115aac805",
         "obstacles": 8471,
         "colliders": 8566,
         "concealers": 7234
@@ -267,8 +267,8 @@
         "concealers": 2491
       },
       "coastal": {
-        "bytes": 2181033,
-        "sha256": "edec2a4de51a5a8c574b05aa4df36e35a64e7c608d17dbdfb3b1680974eaa099",
+        "bytes": 2181032,
+        "sha256": "aa273af1f38a87d919171d7628cc2427dace42b1e2e8c36e1ad6d008e46f274d",
         "obstacles": 4054,
         "colliders": 4492,
         "concealers": 3436
@@ -302,8 +302,8 @@
         "concealers": 7990
       },
       "fjord": {
-        "bytes": 2305005,
-        "sha256": "326f2242d17ec7c6431b08b00be1ff7864f07445d67081c5371992e53d448db1",
+        "bytes": 2305004,
+        "sha256": "170df220959f97a6030e5d9f173b52f477c7a5f879b8519070e4cf0395eaf1ee",
         "obstacles": 7192,
         "colliders": 7977,
         "concealers": 6854
@@ -323,8 +323,8 @@
         "concealers": 219
       },
       "monsoon": {
-        "bytes": 2459108,
-        "sha256": "57244561cefc3d66cd704b40e6d7c994f44bcdee5ef677d20b843a43f5a62b97",
+        "bytes": 2459109,
+        "sha256": "740b216211a84cc53c13a1fa5ab106de1a049e70928448f423b5d950a78726e3",
         "obstacles": 9713,
         "colliders": 10063,
         "concealers": 11375
@@ -344,8 +344,8 @@
         "concealers": 1036
       },
       "foundry": {
-        "bytes": 1844899,
-        "sha256": "28109f22ce634ad8a42d4fa8d39731c7f52f1b2d0ff8b2056bca5be4cefb7061",
+        "bytes": 1844901,
+        "sha256": "35973575812e0721f00edd77944149e2bd9921f39ee8754a2771429a0661d0b6",
         "obstacles": 4118,
         "colliders": 5023,
         "concealers": 2730
@@ -379,15 +379,15 @@
         "concealers": 1003
       },
       "polders": {
-        "bytes": 1658392,
-        "sha256": "7128f720f3c7d03bcb5566bbb7efee7dd0a5f355c62a47aa02f787fea411adc0",
+        "bytes": 1658381,
+        "sha256": "9c67ae483505510f1093a3ea993d0c8fd9a34121540e0b4dd3654df1940d69e9",
         "obstacles": 4554,
         "colliders": 5135,
         "concealers": 3562
       },
       "copper_mesa": {
-        "bytes": 1758570,
-        "sha256": "f40918a73ad53ab562c82d46ce9f920d8076d098eadf6ad60a6beab13ece8567",
+        "bytes": 1758790,
+        "sha256": "01805c756d539f66a5987633d879f39219f25dbc6f2fb3db58ed8c0440768f09",
         "obstacles": 2223,
         "colliders": 2792,
         "concealers": 932

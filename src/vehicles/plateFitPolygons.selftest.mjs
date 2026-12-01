@@ -50,7 +50,9 @@ for (const [id, layers] of nonQuad) {
     }
   }
 }
-assert.ok(checked >= 40, `the non-quad fitted pieces are all checked (${checked})`);
+// (national-realism-280: 37; the cast-turret Bars-M and Zoria concepts' five non-quad fitted layers left with their cast
+// turrets, the two now on the fleet T-80U's turret and hull)
+assert.ok(checked >= 37, `the non-quad fitted pieces are all checked (${checked})`);
 
 // 2. the T-90SM (2013)'s slat-cage pentagon traces its whole area
 await ensureTankBuilder('t90sm_2013');

@@ -38,7 +38,7 @@ import { createP2pRoomDouble } from './mp-p2p-room-double.ts';
 import { memoryStorage, scriptedControls } from '../src/mp/session/headlessSession.ts';
 import { RoomClient } from '../src/mp/room/roomClient.ts';
 import { MatchSession } from '../src/mp/session/matchSession.ts';
-import { createInProcessHostPort } from '../src/mp/host/inProcessHost.ts';
+import { createInProcessHostPort } from '../src/mp/host/inProcessHost.test-support.ts';
 import { RtcWorld } from '../src/mp/transport/rtcDouble.test-support.ts';
 import { createBattlePresentation } from '../src/mp/presentation/battlePresentation.ts';
 import { ReliableEventQueue } from '../src/mp/match/events.ts';

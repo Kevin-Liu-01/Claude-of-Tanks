@@ -151,7 +151,7 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   world slices and camera guard, the PL-01 gun fits, aps-flash-261 (lazy) and tier-fairness-261.
   // Over 260's release build: game +8,456 B (entry +2,692 B), cn +8,464 B, Gallery +4,864 B, home +759 B, docs +803 B, 404 +769 B.
   // 2026-10-28 (integrator 262, re-pinned at the release build of 42d8b603fa; requests unchanged on every page: the one new
-  // game and cn boot request, app/lazyImportRetry.ts split out by loading-states-262's garageReturnFailure.ts as its third
+  // game and cn boot request, lazy/lazyImportRetry.ts split out by loading-states-262's garageReturnFailure.ts as its third
   // importer, is taken back by that lane's own 69a7e3d79c, cherry-picked). By chunk, game brotli over 261's release build:
   // - main.css +977 B: "iPad tablet sizes" (ipad-ui-262 3c8adf97cb, tablet.css and techTree.css, about 60 %), "Garage
   //   round D1-D18 from the iPad critics" (brand-ui-garage-redesign-245 1cca4edbdf, garage.css and showroom.css, about a
@@ -450,11 +450,33 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   closing 277's hullThrusterPlumes debt). phonePause +6,606 carries settings-unify-278's input-settings model; i18n
   //   catalog +161; battleLoad +159. Entry -5,886 (entry-bytes-278, entry-cpu-278): the pin tightens. Owed to 279 (Main):
   //   phonePause's settings model lazy, and photoModeChunk off the up-front set. Gallery, home, docs and notFound hold.
-  game: { brotliBytes: 1294195, requests: 165, entryBrotliBytes: 259117 },
-  cn: { brotliBytes: 1343964, requests: 166, entryBrotliBytes: 259117 },
-  gallery: { brotliBytes: 803331, requests: 87 },
+  // 2026-11-29 (integrator 279, ruled by Main 2026-11-29): game, cn, gallery and docs re-set at the release build of
+  //   integ/279 c19b37bc30, attributed per chunk against a 278-live release build (main b6c100411f): game +19,681 B
+  //   brotli (cn +19,633), +1 request (new lifeScope +574 life-reset-279). tankFactoryCore +15,304: farHullDraw ~7.5 KB
+  //   far-hull-279, eraCassetteSeat ~5.3 KB era-seat-279, slabDiagonalSettle ~2.3 KB slab-mirror-279, turretSeatRace
+  //   ~2.0 KB turret-foot-seat-279, leopardXWedges ~1.2 KB leo2-wedge-fit-280; fleetLayouts +1,062; garageStage +583;
+  //   movementDispersion +413 Rollup's grouping. Entry +480 (258,941 -> 259,421): soloBattleEntryRuntime +377 raw
+  //   replay-receipts-279, combatWarmComposition +324 and deploymentShadowWarm +42 shader-key-mask-279-fb, main.ts +309
+  //   life-reset/thrust-boosts/replay-receipts/fleet-debt/battle-retention, playerBattleActions +91 life-reset, +19
+  //   mp-protocol-refusal-279 (matchClient's version refusal). gallery +16,991 (the same tankFactoryCore, fleetLayouts).
+  //   docs +1,464, +1 request (new blobMediaFamily +350 media-blob-279; docs.js +615 and the en-US docs catalog +435
+  //   docs-refresh-279). Owed to 280 (Main): far-hull and era-seat code off the boot chunk. Home and notFound hold.
+  // 2026-11-29 (integrator 280, ruled intrinsic by Main 2026-11-29): game and cn total and entry +398 each.
+  //   battle-retention-280 609104127e: pointerIntent.ts + bindActIntent in the entry Garage (+398 B br; chunkdiff
+  //   i280-runs/chunkdiff.mjs vs w279/dist c19b37bc30). It must run as soon as the Garage shows, so it stays in the entry.
+  // 2026-11-30 (integrator 280, ruled by Main 2026-11-30): game, cn and gallery totals re-set to the measured build of
+  //   the leo2a7-cheeks-fenders-280 merge, no headroom: +288 B game/cn, +366 B gallery brotli vs the arch-17 merge
+  //   5e4a5195b9. The Kevin-requested 2A7 cheek and front-fender code (leopardX.js +761 raw) plus the suit-dressing rows
+  //   (fleetLayouts +247, type96bX +198); entry -86 B; requests unchanged. Entry pins, home, docs and notFound hold.
+  // 2026-12-01 (integrator 280, ruled by Main 2026-12-01): game, cn and entry re-set to the measured build of the
+  //   roster-growth-280 merge, no headroom: +527 B game/cn, +503 B entry brotli vs the pins. Cause: roster-growth's
+  //   world-release/teardown entry code (+496 entry; Kevin "Merge it") and map-pictures' map-art data (+237 entry,
+  //   inside the 256 B slack at its merge 6733775553). Requests unchanged; gallery, home, docs and notFound hold.
+  game: { brotliBytes: 1314954, requests: 166, entryBrotliBytes: 260322 },
+  cn: { brotliBytes: 1364675, requests: 167, entryBrotliBytes: 260322 },
+  gallery: { brotliBytes: 820580, requests: 87 },
   home: { brotliBytes: 30534, requests: 9 },
-  docs: { brotliBytes: 39167, requests: 13 },
+  docs: { brotliBytes: 40690, requests: 14 },
   notFound: { brotliBytes: 19929, requests: 7 },
 });
 /** Byte noise between two builds of the same code (chunk hashes in import specifiers); requests have none. The entry's

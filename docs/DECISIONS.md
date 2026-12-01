@@ -69,7 +69,7 @@ belongs behind the covered loading transition.
 Visible work yields within a small frame budget. Work under an opaque loader
 uses cooperative task yields and guarantees periodic real paints. Slow progress
 is not treated as failure. A lazy chunk's failure follows one policy (audit R6,
-2026-11-02, `src/app/lazyChunk.ts`). Terminal for the document: an opener's chunk
+2026-11-02, `src/lazy/lazyChunk.ts`). Terminal for the document: an opener's chunk
 (a surface the player opens from a trigger), a failed stylesheet and a removed
 (404) chunk; an opener's trigger keeps an error state and its next press reloads
 the page once online (the release-264 ruling; `src/ui/components/loadFailure.ts`
@@ -135,7 +135,7 @@ The intentionally exhaustive full-fleet QA entry sequence is itself a
 demand-loaded owner; `main.ts` does not make ordinary players parse its
 parallel acquisition policy.
 Solo loading, exact deployment warming, and Garage return/rematch are likewise
-accessed through stable typed facades backed by `app/lazyRuntimeOwner.ts`.
+accessed through stable typed facades backed by `lazy/lazyRuntimeOwner.ts`.
 Concurrent first callers must coalesce, a rejected acquisition is asked again
 under the lazy-chunk policy above (`lazyRuntimeOwner.ts` is one `lazyChunk.ts`
 chunk), and their concrete option graphs must not be constructed during ordinary

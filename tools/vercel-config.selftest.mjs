@@ -22,7 +22,7 @@ for (const rule of config.headers || []) {
 assert.equal(config.git?.deploymentEnabled, false,
   'git auto-deploys stay off for every branch, not a per-branch map (docs/DEPLOYS.md)');
 // INFRA-P17: one function glob carries the 10 s ceiling for every routable API file. Vercel builds every
-// `api/*.ts` except `_`-prefixed paths (api/_lib/* is shared code, never a function), and a `functions` key
+// `api/*.ts` except `_`-prefixed paths (shared code, never a function), and a `functions` key
 // that matches no function fails the build — so the glob is checked against the files that exist.
 assert.deepEqual(Object.keys(config.functions || {}), ['api/*.ts'], 'one glob configures every API function');
 assert.equal(config.functions['api/*.ts'].maxDuration, 10, 'API functions keep the 10 s ceiling');

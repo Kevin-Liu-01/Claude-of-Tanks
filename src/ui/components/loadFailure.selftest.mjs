@@ -238,7 +238,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ['src/gallery/gallery.ts', "the Gallery's anatomy layers", /if \(!pressFailed\(modeButtons\.find/, /markLoadFailed\(modeButtons\.filter/],
     ['src/main.ts', 'the Studio (its links and F8)', /pressFailed: \(\) => pressFailed\(\.\.\.studioLinks\(\)\)/, /markLoadFailed\(studioLinks\(\)\)/],
     // 2026-11-02 audit R6: the Garage openers that asked a failed chunk again in the page (the styled photo, facet and
-    // hotspot chunks among them: asked again, a chunk runs unstyled) hold it in app/lazyChunk.ts as openers
+    // hotspot chunks among them: asked again, a chunk runs unstyled) hold it in lazy/lazyChunk.ts as openers
     ['src/ui/garage.ts', 'the photo mode', /reloadsForFailure\(photoButton, /, /reportLoadFailure\('cot-photo-load'/],
     ['src/ui/garage.ts', 'the roster facets', /reloadsForFailure\(facetToggle, /, /reportLoadFailure\('cot-facets-load'/],
     ['src/ui/garage.ts', 'the hotspot callouts', /reloadsForFailure\(calloutsButton, /, /reportLoadFailure\('cot-hotspots-load'/],

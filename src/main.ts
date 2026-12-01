@@ -1,6 +1,7 @@
 import './ui/richTooltip.css';
 import { onField } from './sim/hullField.ts';
 import { armourTipDue, readArmourDefaultMarker, writeArmourDefaultMarker } from './game/armourOverlayDefault.ts';
+import { attachLifeScopeEdges, onLifeStart } from './game/lifeScope.ts';
 import { installAirSupportBridge } from './game/airSupportBridge.ts';
 import { createVehicleGroundSampler } from './world/vehicleGroundSampler.ts';
 import './ui/battleUiVisibility.css';
@@ -59,7 +60,7 @@ import {
   type MainBattleHudRuntime,
 } from './app/mainBattleHudRuntime.ts';
 import { createMainFrameRuntime } from './app/mainFrameRuntime.ts';
-import { createLazyRuntimeOwner } from './app/lazyRuntimeOwner.ts';
+import { createLazyRuntimeOwner } from './lazy/lazyRuntimeOwner.ts';
 import { battlePhotoAvailable } from './game/battlePhotoAvailability.ts';
 // (the replay bar's segmented filter and photo mode's bar: the kit is already in the boot chunk with the Garage; the lazy
 // surfaces take it as a port)
@@ -134,12 +135,14 @@ import { createGarageEnvironmentBakes, GARAGE_ENVIRONMENT_CAP } from './game/gar
 import { withGarageWeather } from './game/garageWeather.ts';
 import { createWorldActivationRuntime } from './world/worldActivationRuntime.ts';
 import { createWorldFramePresentationRuntime } from './world/worldFramePresentationRuntime.ts';
-import { createDugHeightFieldProxy, createLiveHeightFieldProxy } from './world/liveHeightFieldProxy.ts';
+import { createDugHeightFieldProxy, createLiveHeightFieldProxy, releaseDugGround } from './world/liveHeightFieldProxy.ts';
+import { releaseWorldHeightField } from './ui/hudWorldRelease.ts';
 import type { WaterDisturbance } from './world/shallowWater.ts';
 import { waterContactMaskAt } from './world/waterContactMask.ts';
 import { sceneWindOf } from './world/sceneWind.ts';
 import type { GroundDisturbance } from './world/groundPressure.ts';
 import { tankContactRect } from './sim/tankContactShape.ts';
+import { publishedTrackContact } from './sim/trackContact.ts';
 import { MAP_HEROES, MAP_THUMBS } from './ui/mapThumbs.ts';
 import { currentViewport, mapBackdropFor } from './ui/mapBackdrop.ts';
 import { preloadImageWhenIdle } from './ui/imagePreload.ts';
@@ -155,7 +158,7 @@ import {
   getCustomCamoSelection, setCustomCamoSelection, getMultiplayerCamoSelection,
   setCamoBiome, setCamoOverride, applyCamoPatterns, applyCamoPatternsChunked, paintCamoTryOn,
   clearCamoOverrides, warmWreckTextures,
-  prebakeSharedTextures, prebakeBurntSteps, discardPrebakedSharedTextures,
+  prebakeSharedTextures, prebakeBurntSteps, discardPrebakedSharedTextures, isVehicleMaterialRegistered,
 } from './vehicles/materials.ts';
 import './ui/motion.css';
 import './ui/responsiveSurfaces.css';
@@ -178,8 +181,8 @@ import {
 } from './ui/garageStage.ts';
 import { createGarageDressingAccess } from './game/garageDressingAccess.ts';
 import { createGarageDressingScheduler } from './game/garageDressingScheduler.ts';
-import { classifyChunkFailure } from './app/lazyImportRetry.ts';
-import { createLazyChunk, importAll, type LazyChunk } from './app/lazyChunk.ts';
+import { classifyChunkFailure } from './lazy/lazyImportRetry.ts';
+import { createLazyChunk, importAll, type LazyChunk } from './lazy/lazyChunk.ts';
 import {
   GARAGE_VARIANTS, getGarageVariant, loadGarageVariantId, saveGarageVariantId,
 } from './game/garageVariants.ts';
@@ -309,7 +312,7 @@ import { createBattleEntryAcquisition } from './game/battleEntryAcquisition.ts';
 import { createBattleEntryLifecycle, revealTimeoutForField } from './game/battleEntryLifecycle.ts';
 import { createStudioAccess } from './game/studioAccess.ts';
 import { createFxRuntimeAccess } from './fx/fxRuntimeAccess.ts';
-import { releaseObject3DGpuResources } from './engine/resourceLifetime.ts';
+import { releaseObject3DGpuResources, releasesDormantWorldAtGarage } from './engine/resourceLifetime.ts';
 // BOOT SCREENS: the entry/loading gate (markup inline in index.html so first
 // paint never waits on this module graph) and the pre-battle roster screen.
 import { createBootScreen } from './ui/bootScreen.ts';
@@ -405,6 +408,7 @@ const {
   trainingSightFor,
   trainingThreatFor,
   recordBattleLeft,
+  releaseBattleCaches,
 } = soloBattleRuntime;
 // every caller that readies a solo battle (the Battle intent, the covered entry, the debug entry, the shot views) readies
 // its recorder too: a battle set up after this resolves is recorded from its first step (no await inside the step)
@@ -716,6 +720,17 @@ worldRuntime = createWorldActivationRuntime<
     releaseShadowMaterial: (resource) => lighting.releaseShadowMaterial(resource),
     acquireBackgroundWork: (kind, stillValid) =>
       garageIdleWorkCoordinator.acquire(kind, stillValid),
+    // (roster-growth-279) a released world leaves the fx runtime's structure binding (its patchedWorld kept the
+    // desktop-released world reachable through the Garage: a heap snapshot's retainer path)
+    onReleased: (world) => {
+      fxRuntimeAccess.current?.releaseWorld(world);
+      // the drawn ground's dug overlay and the wheels' standable records were the released world's (a heap snapshot's
+      // path: the ground sampler > its overlay > the world's kernels); the next query binds the live world's
+      releaseDugGround(hfDug);
+      groundSampler.releaseWorld();
+      // every HUD's line-of-sight field was the released world's (hudWorldRelease.ts; the next install hands it the new one)
+      releaseWorldHeightField(world.heightField);
+    },
   },
   swapSceneWorld: (previous, next) => garagePhasePresentation.swapWorld(previous, next),
   setSceneWorldActive: (root, active) => garagePhasePresentation.setWorldActive(root, active),
@@ -833,6 +848,8 @@ const bus = createBus(devTrace
 // Air Support (air-support-270): the strafing jet's and the AC-130's rounds fire from the aircraft (airSupportBridge.ts)
 installAirSupportBridge(bus);
 installBattleRecords(bus);
+// a seat's life (life-reset-279): a respawn the frame never saw down, or a room's restart, starts the seat's next life
+attachLifeScopeEdges(bus);
 installCampaignProgress(bus); // campaign slice 4 (2026-09-12): Frontline Assault sorties persist locally
 const game: MainGameState = createGameState<
   MainEntity,
@@ -1653,11 +1670,11 @@ const garageMaps = [
   })),
 ];
 // Multiplayer (docs/MULTIPLAYER-V2.md §13.10, the cutover of 2026-09-29): the Play menu drives the room
-// connection itself (src/mp/session/playMenuAdapter.ts, the room host from src/mp/session/endpoint.ts);
+// connection itself (src/mp/session/playMenuAdapter.ts, the room host from src/roomsAddress.ts);
 // the lobby's Garage presence loads with the menu and the battle composition loads on the first start,
 // both behind explicit multiplayer intent, so the solo boot path never imports src/mp.
 let multiplayerLobby: LobbyIntent | null = null;
-// (round 2 U35 review) the lobby's chunk under the one lazy-chunk policy (app/lazyChunk.ts): every Play intent asks the
+// (round 2 U35 review) the lobby's chunk under the one lazy-chunk policy (lazy/lazyChunk.ts): every Play intent asks the
 // menu's module, which joins it, so a failed transfer was asked again at once by each intent
 const lobbyIntentChunk = createLazyChunk(() => import('./mp/session/lobbyIntent.ts'));
 const loadMultiplayerLobby = (): Promise<LobbyIntent> => lobbyIntentChunk.load().then(({ createLobbyIntent }) => {
@@ -1924,6 +1941,8 @@ const garage: MainGarageRuntime = await bootStage('ui', () => createGarage({
     // (2026-10-21, item/mp-rejoin-229) the boot's own selection keeps a returning tab's battlefield (garageBootDone)
     if (!multiplayerLobby?.prepareLobby() && garageBootDone) {
       cancelBackgroundWorldBuildsExcept(mapId === 'random' ? null : mapId);
+      // (roster-growth-279) the dormant battlefield lives only while the Garage's next battle is on it (desktop)
+      if (releasesDormantWorldAtGarage(getDeviceTier())) worldRuntime.releaseDormantUnlessNext(mapId);
     }
     setCamoBiome(mapId);
     // perf-r2f: chunked — the sync sweep froze the garage ~0.3-1.4 s PER
@@ -2554,7 +2573,8 @@ function phoneSource() {
   return { battle: battlePhase.isBattle(), paused: settings.isOpen(), sniper: rig.mode === 'SNIPER', player: game.player,
     shellCode: shellTypeCode, lockable: true, mode: phoneMode(),
     // turbo-spin-275: a jump mode's Turbo and air spin, greyed while unavailable (game/turboCooldown.ts)
-    unavailable: ruleset?.turbo || ruleset?.airSpin ? modeMovesUnavailable(game.player?.state, phoneTurbo.readyIn(game.timeS), phoneAirSpin.readyIn(game.timeS)) : undefined,
+    unavailable: ruleset?.turbo || ruleset?.airSpin ? modeMovesUnavailable(game.player?.state, phoneTurbo.readyIn(game.timeS), phoneAirSpin.readyIn(game.timeS),
+      ruleset?.airSpin?.charges ?? 0) : undefined,
     facts: { jump: ruleset?.jumpMps != null, turbo: !!ruleset?.turbo, airSpin: !!ruleset?.airSpin, drone: game.player?.aerial?.kind === 'drone', airSupport: !!ruleset?.airSupport,
       consumables: ruleset?.consumables !== false, range: !!ruleset?.provingGround,
       watchRiding: watch?.active === true && watch.view === 'ride',
@@ -2768,9 +2788,9 @@ const playerFrameInput = createPlayerFrameInput({
   hasAmmo: playerBattleActions.hasAmmo,
   forceFire: () => !!debugFlags.forceFire,
 });
-// The air spin's thruster plumes (thrust-flips-277; fx/hullThrusterPlumes.ts): each burn's ignition is heard
+// The boost's thruster plumes (thrust-flips-277; fx/hullThrusterPlumes.ts): each burn's ignition is heard
 // (tank:thrust, audioEngine.ts), and a hull whose state has no live burn (a network peer's, a replay's) draws a ghost of it
-// from its tank:airSpin event. `thrustArrows=1` draws each nozzle's force and the centre of mass (the proof captures).
+// from its tank:airSpin or tank:turbo event's nozzle. `thrustArrows=1` draws each nozzle's force and the centre of mass (the proof captures).
 // (integ/278, owed from 277) battle-only FX, so its own chunk: loaded when a battle begins (the plumes draw only in the
 // battle phase), never in the entry chunk.
 const thrusterPlumes = createLazyRuntimeOwner(() => import('./fx/hullThrusterPlumes.ts'), ({ createHullThrusterPlumes }) => {
@@ -2783,9 +2803,10 @@ const thrusterPlumes = createLazyRuntimeOwner(() => import('./fx/hullThrusterPlu
 bus.on('phase:change', (payload) => {
   if (Reflect.get(Object(payload), 'phase') === 'battle') void thrusterPlumes.preload().catch(() => {});
 });
-bus.on('tank:airSpin', (payload) => {
-  const event = payload as { id?: string; axis?: number } | undefined;
-  if (event?.id && typeof event.axis === 'number') thrusterPlumes.current?.noteAirSpin(event.id, event.axis);
+// (thrust-boosts-279) a boost's nozzle, or Turbo's in flight (the butt's)
+for (const kind of ['tank:airSpin', 'tank:turbo'] as const) bus.on(kind, (payload) => {
+  const event = payload as { id?: string; nozzle?: number } | undefined;
+  if (event?.id && typeof event.nozzle === 'number' && event.nozzle) thrusterPlumes.current?.noteBoost(event.id, event.nozzle);
 });
 const battlePresentation = createBattlePresentationRuntime({
   game,
@@ -2992,6 +3013,11 @@ const networkBattleIntentCover = createIntentCover({
   coverRendering: battleEntryLifecycle.coverRendering,
   uncoverRendering: battleEntryLifecycle.uncoverRendering,
 });
+// (roster-growth-279) the HUD's replay probes, made once out here: an arrow made inside the setupBattle wrapper below
+// shares its scope, which holds the battle's world (the recorded setup's closure reads it), so the probe shotInfo keeps
+// until the next battle kept the desktop-released world reachable through the Garage (a heap snapshot's retainer path)
+const replayNeverRecorded = (): boolean => false;
+const replayRecorderActive = (): boolean => replayRecorder.active;
 const soloBattleStart = createSoloBattleStartAccess({
   options: () => ({
     state: {
@@ -3005,7 +3031,7 @@ const soloBattleStart = createSoloBattleStartAccess({
       setCamoSweep: (work: Promise<void> | void) => { camoSweepP = Promise.resolve(work); },
     },
     world: {
-      resolveMapId,
+      resolveMapId: (mapId: string) => resolveMapId(mapId, Math.random),
       switchMap,
       getActive: () => {
         const world = currentWorld();
@@ -3049,7 +3075,7 @@ const soloBattleStart = createSoloBattleStartAccess({
         pendingReplay = null;
         // a saved replay: set up as recorded (replaySetup.ts), never recorded itself, then posed by the viewer
         if (replay) {
-          currentHud()?.shotInfo.setReplayProbe(() => false);
+          currentHud()?.shotInfo.setReplayProbe(replayNeverRecorded);
           const result = replay.runRecordedSetup(battle as unknown as Parameters<typeof runRecordedSetup>[0], replay.recording.header,
             (playerSpecId, recorded) => setupBattle(battle, playerSpecId, world, { ...options, ...recorded }));
           if (!replayViewerOwner.current?.attach(replay.recording, replay.file, world as unknown as ReplayManifestWorld)) {
@@ -3057,7 +3083,7 @@ const soloBattleStart = createSoloBattleStartAccess({
           }
           return result;
         }
-        currentHud()?.shotInfo.setReplayProbe(() => replayRecorder.active);
+        currentHud()?.shotInfo.setReplayProbe(replayRecorderActive);
         replayRecorder.beginSetup(battle as unknown as RecorderGame, specId, (options ?? {}) as ReplaySetupOptions);
         try { return setupBattle(battle, specId, world, options); } finally { replayRecorder.endSetup(); }
       },
@@ -3185,6 +3211,14 @@ function openBattleRound(preBattleSeconds?: number) {
   if (game.ruleset?.watch) watchOwner.current?.open();
 }
 
+// (life-reset-279) a revived hull's chase view starts behind it at its spawn, as the battle's reveal does: the rig kept the
+// last life's yaw, and its pivot slid from the wreck to the spawn (game/lifeScope.ts; a couch pane's rig snaps its own, a
+// replay's camera is the viewer's)
+onLifeStart((life) => {
+  if (life.reason !== 'life:revive' && life.reason !== 'life:respawn') return;
+  if (life.entityId !== game.player?.id || couchSeatsActive(game) || replayViewerOwner.current?.isActive()) return;
+  prepareBattleRevealCamera();
+});
 function prepareBattleRevealCamera() {
   // a watched battle opens on the drone's frame over the field, never on the human seat's chase
   if (game.ruleset?.watch && watchOwner.current?.prepareReveal()) return;
@@ -3816,7 +3850,7 @@ async function debugStartBattle(
   const { startDebugBattle } = await import('./dev/debugBattleEntryRuntime.ts');
   return startDebugBattle({
     getPendingMapId: () => worldRuntime.pendingMapId,
-    resolveMapId,
+    resolveMapId: (mapId: string) => resolveMapId(mapId, Math.random),
     ensureFullFleet,
     ensureWorld: (nextMapId) => ensureWorld(nextMapId, null, { precompile: false }),
     preloadSoloAuthority: preloadSoloBattleRuntime,
@@ -3891,6 +3925,9 @@ const garageReturn = createGarageReturnAccess<BattleVisual>({
     currentMapId: () => currentWorld()?.mapId || null,
     ensureGaragePlacement: () => garageEnvironmentPresentation.activate(selectedGarageVariantId),
     setDormant: (dormant: boolean) => setWorldDormant(dormant),
+    releaseDormantForGarage: (nextMapId) => {
+      if (releasesDormantWorldAtGarage(getDeviceTier())) worldRuntime.releaseDormantUnlessNext(nextMapId ?? garage.getSelectedMap());
+    },
     setFarCascadeDormant: (dormant: boolean) => lighting.setFarCascadeDormant(dormant),
     clearCamoOverrides,
   },
@@ -3898,11 +3935,15 @@ const garageReturn = createGarageReturnAccess<BattleVisual>({
     adoptBattlePlayer: (specId: string) => pedestal.adoptBattlePlayer(specId)
       ? pedestal.current as BattleVisual
       : null,
-    clearBattle: (preservedVisual: BattleVisual | null) => clearBattleAfterExit<BattleVisual>({
-      game,
-      preservedVisual,
-      visualPool: battleVisualPool,
-    }),
+    clearBattle: (preservedVisual: BattleVisual | null) => {
+      clearBattleAfterExit<BattleVisual>({
+        game,
+        preservedVisual,
+        visualPool: battleVisualPool,
+      });
+      // (roster-growth-279) the per-battle caches go at the return too, not at the next setup (they held the world)
+      releaseBattleCaches(game);
+    },
     repaintHero: (specId: string) => applyCamoPatternsChunked({
       priorityIds: [specId], onlySpecIds: [specId],
     }),
@@ -4069,6 +4110,11 @@ const leaveBattleToGarage = (): Promise<void> => {
     v2.leaveRoom('explicit_leave');
     return Promise.resolve();
   }
+  // (replay-receipts-279 r2) a solo battle still loading: this Leave cancels it, so the supersede its return causes comes
+  // back to the Garage quietly ("The battle could not start" read as a failure of the player's own Leave). The one
+  // cancel: every Leave (the HUD's, the replay bar's, the range card's, a watched replay's) comes through here. A Leave
+  // the return refuses as busy (during Battle Again, whose entry this is) cancels nothing
+  if (battleEntryLifecycle.pending && (!garageReturn.transitioning || garageReturn.operation === 'leave')) soloBattleEntry.cancel();
   // (leave-no-loss-276; Kevin 2026-11-24 "leaving battles early should not count as a loss") a battle left before its
   // verdict has no result: the records stand it in the history as "Left" and count it toward no total
   // (game/battleOutcome.ts; game/state.ts recordBattleLeft, the room's presentation recordLeft); no report or ending follows
@@ -4165,7 +4211,7 @@ const soloBattleEntry = createSoloBattleEntryRuntime({
 });
 
 const battleAgainAction = createBattleAgainAction({
-  action: (trigger) => garageReturn.battleAgain(trigger),
+  action: (trigger, nextMapId) => garageReturn.battleAgain(trigger, nextMapId),
   loadFailure: () => import('./ui/garageReturnFailure.ts'),
   getPhase: () => game.phase,
   // (audit F2) the entry's identity is the entry lifecycle's serial: a spectator switch or a watchdog re-arm is not
@@ -4223,10 +4269,11 @@ bus.on('ui:campaignNext', (payload) => {
   const operationId = typeof request?.operationId === 'string' ? request.operationId : null;
   const mapId = typeof request?.mapId === 'string' ? request.mapId : null;
   if (!operationId || !mapId) return;
+  // (roster-growth-279) the operation's map is the next battle's: a retry on the same map keeps its dormant battlefield
   void battleAgainAction.run(() => {
     void beginLocalBattle({ specId: selectedVehicle.id, mapId, gameMode: 'frontline_assault', campaignOperationId: operationId });
     return 'started';
-  });
+  }, mapId);
 });
 
 // ---------------------------------------------------------------------------
@@ -4580,7 +4627,7 @@ const worldFramePresentation = {
             });
           }
           if (!live || !field.getWaterMaskAt || wakeSources.length >= 8) continue;
-          const mask = waterContactMaskAt(field, p.x, p.y + (ent.contactGeom?.bottomYM ?? 0), p.z);
+          const mask = waterContactMaskAt(field, p.x, p.y + (publishedTrackContact(ent.spec)?.bottomYM ?? 0), p.z);
           if (!(mask > 0.05)) continue;
           // Water pass 7 (2026-09-20): the hull's footprint, heading and direction of travel
           // shape the wake. A standing hull still laps the water around it (0.6); a moving
@@ -5004,12 +5051,12 @@ await bootStage('post', async () => {
 // integration seams plus the one tick() branch above — entry keys, panel,
 // actors, effects, capture all live in the studio module.
 const studioLinks = (): NodeListOf<Element> => document.querySelectorAll('[data-nav="studio"], [data-mobile-nav="studio"]');
-// (2026-11-02 audit R6) an opener's chunk under the one lazy-chunk policy (app/lazyChunk.ts): the Studio's entry marks its
+// (2026-11-02 audit R6) an opener's chunk under the one lazy-chunk policy (lazy/lazyChunk.ts): the Studio's entry marks its
 // links and their next press reloads; the rule the hand-made `??=` memo kept, now declared
 let studioLightRuntime: LazyChunk<import('./game/studioLightRuntime.ts').StudioLightRuntime> | null = null;
 let studioLightLive: import('./game/studioLightRuntime.ts').StudioLightRuntime | null = null;
 // the Studio's own catalog strings, which the game's catalogs leave out, and its panel's sheet load beside its chunk.
-// (2026-11-02 audit R6, review round 2) An opener's chunk (app/lazyChunk.ts): studioAccess forgets a failed load, so a
+// (2026-11-02 audit R6, review round 2) An opener's chunk (lazy/lazyChunk.ts): studioAccess forgets a failed load, so a
 // Garage intent's background preload that lost studioPanel.css was asked again by the press, and Vite's preload, which
 // never adds a failed sheet again, let the Studio open unstyled. Kept, the press fails, marks the links and reloads next.
 const studioModule = createLazyChunk(() => Promise.all([import('./game/studio.ts'), import('./ui/studioPanel.css'),
@@ -5245,6 +5292,7 @@ if (diagnosticsRequested) {
       getWorldCacheIds: () => worldRuntime.residentIds(), // (round 2 U26) build ids, a retired world's under its own
       getResidentLimits: () => ({ ...residentLimits }),
       getBattleVisualPoolStats: () => battleVisualPool.stats(),
+      isVehicleMaterial: (material) => material instanceof THREE.Material && isVehicleMaterialRegistered(material),
       getGarageFramePacerStats: () => ({ ...garageFramePacer.stats }),
       getFrameLoopSchedulerStats: () => ({ ...frameLoop.stats }),
       observeFrameLoopScheduler: (observer) => frameLoop.observeAnimationDecisions(observer),

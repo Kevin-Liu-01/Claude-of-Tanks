@@ -117,6 +117,7 @@ Through `__DEBUG.beginSoloBattle` (the solo entry, its cover and countdown):
 - `tools/destruction-first-use.browser.selftest.mjs`
 - `tools/dev-perf-probe.mjs`
 - `tools/environment-motion-probe.mjs`
+- `tools/garage-return-memory.mjs`
 - `tools/gunship-lens-strip.browser.mjs`
 - `tools/hud-chase-bands.browser.mjs`
 - `tools/hud-guidance.browser.mjs`
@@ -148,6 +149,7 @@ Through `__DEBUG.beginBattleEntry` (the BATTLE button's handler):
 <!-- census:beginBattleEntry -->
 - `tools/audio-probe.mjs`
 - `tools/battle-spike-census.mjs`
+- `tools/garage-return-memory.mjs`
 - `tools/loading-budget-probe.mjs`
 - `tools/perfprobe.mjs`
 - `tools/pinch-zoom-probe.mjs`

@@ -47,6 +47,16 @@ const AUTHORED_DOCKS=[
  // chooser's first seat at the standard rises stood one foot on the hatch lid (0.71); this is the one level, rack-clear
  // seat a 2 cm grid of the roof found, on the standard 0.125 rise.
  {id:'m2a2_bradley',chosen:{frame:'turret',x:.02,y:.785,z:-.58},riseM:.125},
+ // national-realism-280: the four on their base vehicles' turrets, each commander's station sweeping its old dock. The
+ // docks take the landings their kits laid outside that sweep (russiaDonorTurretKit.ts RUSSIA_DOCK_LANDINGS: the Bars-M's
+ // rack over its snorkel, the Bulat-M's cage grille, the Bastion-M's tarpaulin-roof frame) and the Zoria's receiver on its
+ // screen's +x strip (missionAttachmentReceiver.ts); the grid found the turrets' front roofs first, beside the guns and,
+ // on the Bulat-M, under its cage. The Bastion-M's airframe rides 0.36 m outboard of its cradle, out of the drum gun's
+ // whole-sweep box.
+ {id:'t80u_bars_m',chosen:{frame:'turret',x:0,y:.665,z:-1.54}},
+ {id:'t72b3m_bulat_m',chosen:{frame:'turret',x:.70,y:1.475,z:-1.75}},
+ {id:'t72b3_bastion_m',chosen:{frame:'turret',x:.582,y:1.375,z:-1.22,payloadOffset:[.36,0]}},
+ {id:'t80u_zoria',chosen:{frame:'turret',x:1.30,y:1.113,z:-.18}},
 ];
 const hintsPath=value('--hints',''),fileHints=hintsPath?JSON.parse(fs.readFileSync(hintsPath)):[];
 const hintRows=[...AUTHORED_DOCKS.filter(dock=>!fileHints.some(row=>row.id===dock.id)),...fileHints];

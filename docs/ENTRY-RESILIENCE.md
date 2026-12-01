@@ -42,7 +42,7 @@ module client in `telemetryEndpoints()`, the inline watchdog in
 `telemetryErrorEndpoint()` since 2026-10-01
 (`src/entry/inlineWatchdogSink.selftest.mjs`); every other host posts to the
 Vercel fallback `POST /api/telemetry` (same origin; the API origin allowlist
-of `api/_lib/policy.ts`, `COT_ALLOWED_ORIGINS` extends it), which validates
+of `src/deploymentPolicy.ts`, `COT_ALLOWED_ORIGINS` extends it), which validates
 and logs one JSON line per record and stores nothing. Bodies are JSON as `text/plain` — a simple
 cross-origin request, no preflight — capped at 2 KB by both sinks (the
 client trims to 1.5 KB). Three routes on the Worker:
@@ -77,7 +77,12 @@ personal field (`ip`, `userAgent`, `name`, `playerName`, `email`, `room`,
 `roomCode`, `host`, `hostName`, `cookie`, `token`, …) anywhere is refused
 with `400 pii_field:<name>`. All of this is one module,
 `server/telemetryRecord.ts`, imported by the Worker, the fallback, the report
-and the client receipt, so the halves cannot drift.
+and the client receipt, so the halves cannot drift. What the page itself must
+agree on (the schema version, the timing and note limits, the boot stages with
+their own column) is the import-free leaf `src/entry/telemetrySchema.ts`, which
+the beacon and the record both import; the render black-world record's encoding
+lives with its guard, `src/engine/blackWorldRecord.ts`, so the page never
+bundles the services' validator.
 
 **Request budget** (`src/entry/telemetry.ts`): a clean boot is exactly one
 request (the session record, ~1 KB); a boot plus a battle is two; a failing

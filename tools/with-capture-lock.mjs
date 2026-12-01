@@ -11,23 +11,28 @@
 // SIGKILL after 15 s) before the lock is released and exits 128 + n; a command can neither checkpoint nor stop part-way,
 // so past the cap it is logged, not stopped (atCap 'keep'). Exit status: the command's; 2 for a usage error;
 // LOCK_WAIT_TIMEOUT_EXIT (77) when the wait runs out (--wait-min, default 240).
+// --backfill (arch-22, T-tools-7): the command may pass a timing head blocked behind a long hold, when it ends before
+// that head's turn (capture-lock backfill). If it was granted that way it is stopped at its hold cap (SIGTERM, then SIGKILL
+// after 15 s) and run again from the start at its own place in the queue, without backfill. A judged run (an A/B pair, a
+// verdict series) opts in only if a run cut that way is requeued and never counted: the judges already treat an
+// incomplete run so. Without --backfill nothing changes.
 // tools/media-r5/with-capture-lock.mjs is this command at the media lane's back-dated ticket.
 import { pathToFileURL } from 'node:url';
 import { runCapturedCommand } from './capture-command.mjs';
 import { createCaptureLock, LOCK_WAIT_TIMEOUT_EXIT } from './capture-lock.mjs';
 
 const USAGE = 'usage: node tools/with-capture-lock.mjs [--lock-class=render|timing] [--wait-min=240] [--place=<key>] [--label=<name>] '
-  + '[--hold-cap-min=<n> --hold-cap-reason=<why>] -- <command> [args...]';
+  + '[--hold-cap-min=<n> --hold-cap-reason=<why>] [--backfill] -- <command> [args...]';
 
-/** The command line: { command, args, lockClass, waitMin, place, label, holdCapMinutes, holdCapReason }; throws a usage
- *  error (`usage: true`). */
+/** The command line: { command, args, lockClass, waitMin, place, label, holdCapMinutes, holdCapReason, backfill }; throws a
+ *  usage error (`usage: true`). */
 export function parseHoldArgs(argv) {
   const split = argv.indexOf('--');
   const head = split < 0 ? [] : argv.slice(0, split), tail = split < 0 ? [] : argv.slice(split + 1);
   const fail = (why) => { throw Object.assign(new Error(`${why}\n${USAGE}`), { usage: true }); };
   if (split < 0 || !tail.length) fail('with-capture-lock: no command after --');
   const options = { command: tail[0], args: tail.slice(1), lockClass: null, waitMin: 240, place: null, label: 'with-capture-lock',
-    holdCapMinutes: null, holdCapReason: null };
+    holdCapMinutes: null, holdCapReason: null, backfill: false };
   for (const arg of head) {
     const [flag, ...parts] = arg.split('=');
     const value = parts.join('=');
@@ -37,6 +42,7 @@ export function parseHoldArgs(argv) {
     else if (flag === '--label' && /^[\w.:-]{1,60}$/.test(value)) options.label = value;
     else if (flag === '--hold-cap-min' && Number(value) > 0) options.holdCapMinutes = Number(value);
     else if (flag === '--hold-cap-reason' && value.trim()) options.holdCapReason = value;
+    else if (flag === '--backfill' && !parts.length) options.backfill = true;
     else fail(`with-capture-lock: unknown or malformed option ${arg}`);
   }
   if (options.holdCapReason && options.holdCapMinutes === null) fail('with-capture-lock: --hold-cap-reason without --hold-cap-min');
@@ -49,12 +55,20 @@ export function parseHoldArgs(argv) {
  * `lock` and `log` are for a caller that holds a private lock (the receipt).
  */
 export async function holdCommand({ command, args = [], lockClass = null, waitMin = 240, place = null, ticket = null, label = 'with-capture-lock',
-  holdCapMinutes = null, holdCapReason = null }, { lock = createCaptureLock(), log = (line) => console.error(line), stdio = 'inherit' } = {}) {
+  holdCapMinutes = null, holdCapReason = null, backfill = false }, { lock = createCaptureLock(), log = (line) => console.error(line), stdio = 'inherit' } = {}) {
   const clock = () => new Date().toTimeString().slice(0, 8);
   log(`[${label}] waiting for the capture lock ${clock()}: ${command} ${args.join(' ')}`.trimEnd());
+  const run = (terms) => runCapturedCommand(command, args, { stdio }, { lock, timeoutMs: waitMin * 60_000, lockClass, holdCapMinutes,
+    holdCapReason, label, log, ...terms });
   try {
-    await runCapturedCommand(command, args, { stdio }, { lock, timeoutMs: waitMin * 60_000, lockClass, place, ticket, holdCapMinutes,
-      holdCapReason, label, log });
+    try {
+      await run({ place, ticket, backfill });
+    } catch (error) {
+      if (!error?.backfillStopped) throw error;
+      // cut at its cap after a backfill: once more from the start, at its own ticket's stamp (its place), never cut again
+      log(`[${label}] ${command} was stopped at its cap after a backfill: running it again at its place in the queue, without backfill`);
+      await run({ ticket: lock.lastTicket, backfill: false });
+    }
     log(`[${label}] ${command} ended (exit 0), lock released ${clock()}`);
     return 0;
   } catch (error) {

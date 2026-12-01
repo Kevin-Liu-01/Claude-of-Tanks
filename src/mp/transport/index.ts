@@ -3,6 +3,8 @@
  * and the deterministic loopback pair. See src/mp/README.md.
  */
 export * from './transport.ts';
+export { DEFAULT_RECONNECT, reconnectDelayMs } from '../../reconnectBackoff.ts';
+export type { ReconnectPolicy } from '../../reconnectBackoff.ts';
 export { WebSocketTransport, resumeUrl } from './webSocketTransport.ts';
 export type { SocketEvent, SocketFactory, SocketLike, WebSocketTransportOptions } from './webSocketTransport.ts';
 export { LoopbackTransport, createLoopbackPair } from './loopbackTransport.ts';

@@ -10,7 +10,7 @@
  * memory, never logged. Every degradation (a fallback, or a room whose grant carries no relay) is reported once per
  * reason through `onDegraded` — the `ice_degraded` telemetry note, so real-world relay loss is countable.
  */
-import { OFFICIAL_STUN_URLS } from '../../officialHost.ts';
+import { OFFICIAL_STUN_URLS } from '../../deploymentPolicy.ts';
 import type { RuntimeValue } from '../../runtimeTypes.ts';
 import type { RtcIceServerLike } from './webRtcTransport.ts';
 

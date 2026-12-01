@@ -21,11 +21,20 @@ release gate) and named manual suites (balance, pacing, bots, sims, perf, fleet,
 warrants, one plain line each for Main to relay; `test-lane.mjs` runs a lane's share of the default tier plus its
 tanks' pins, each with its reason and a negative control; `test-diff.mjs` holds what both read (the diff, the
 changed-only fleet and world partitions in reverse, the balance inputs per id); `test-audit.mjs --write` regenerates
-`docs/TEST-AUDIT.md`, never edited by hand. `selftest-tiers.selftest.mjs` compares the page's counts with the tiers and
+`docs/TEST-AUDIT.md`, never edited by hand, and `--check` exits 1 whenever `--write` would change it, naming each receipt
+row it would add, drop or rewrite (arch-6, `test-audit.selftest.mjs`). Lanes leave the page to the integrator, so a
+stale-page red (`--check`, `selftest-tiers`) in a lane that registers receipts is expected; the integrator's merge must
+leave both green. `selftest-tiers.selftest.mjs` compares the page's counts with the tiers and
 holds the callers: nothing but test:heavy (and tank:release:check's `tanks --ids` step) runs a manual suite.
 `phone-smoke-reach.browser.mjs` (Puppeteer, an existing dev server or served dist: `--url=`; 274.0) boots a solo Standard battle in a
 390x844 touch window and hit-tests the centre of the smoke, the jump and each item tile on the left edge, then taps the
 smoke and requires a charge spent. It guards the rack (`.cot-cons`) taking taps only on its tiles (mobile-hud-274b).
+
+`release-smoke.browser.mjs` (Puppeteer, a built dist it serves itself: `--dist=`, or a served one: `--url=`; under the render
+lock; release-smoke-279) is the release
+gate's smoke. `boot` opens every locale's page in a fresh context and requires a 200, the Garage, the locale's html lang
+and no pageerror, one `STEP boot smoke <prefix> {...}` line each; `docs` requires /docs at 1440x900 and 390x844 to show
+every uploaded feature film with a Blob source and a poster that answer (HEAD or a one-byte range), and shoots the region.
 
 `deploy-overlap.browser.mjs` (Puppeteer, an existing dev server: `--url=`) is the Deploy screen's overlap pass. It runs
 every battle mode's plate, at rest and with the further options open, at the gauntlet's eight sizes. It fails in three
@@ -399,8 +408,6 @@ Standalone probes run by hand (each is its owning lane's reusable rig; none is i
 - `node tools/ground-surface-shots.mjs --out=<dir> --jobs=<jobs.json> [--tag=v1] [--wait-hours=16] [--pair-minutes=10]` —
   every map's ground at the gameplay camera (chase, near, long, town and the 200/600 m readability pair), each job's
   terrain-uniform variants and the `aa` control, one (job, map) pair at a time, resumable (ground-269).
-- `node tools/civic-census.mjs [--out=<file.jsonl>] [mapId…]` — read-only, from each map's collision shard and config:
-  its town pads, the legacy kerb pass replayed, and whether the map needs the civic-area or pathway kit (maps lane).
 - `node tools/click-timeline.mjs --base=<label>=<url> --out=<dir> [--paths=all|<id>,…] [--profile=desktop|phone]`, then
   `--report=<dir>` — click to next paint for every in-game click path, A/B across builds served by
   `tools/vercel-static-preview.mjs` (the click-perf rig beside `tools/nav-timeline.mjs`).
@@ -561,7 +568,7 @@ mid-session, and the probe page (hmr off) never reloads, so it holds two copies 
 "world/vegetation: expected three directional shadow sites, found 1"). The scan also drops a dynamic import in code it
 proves dead (sky.ts's retired HDRI loader, 2026-10-21), so every dynamic `import('three/...')` sits in its `optimizeDeps.include`. The receipt
 checks that list and every `virtual:` import;
-`[map-probe] vite re-bundled its dependencies mid-session` on stderr names the event. `--dist=<dir>` (where a tool accepts it) serves a built dist through vite
+`[map-probe] vite re-bundled its dependencies mid-session` on stderr names the event. Every server on vite.config.ts with hmr off reports the same event as `[vite] ...` (tools/viteOptimizerReload.ts; roster-errors-279: a second three is how griffin50mm, t14_armata, tos1a_tagil and five more logged battle-roster build errors while building clean in Node, src/vehicles/fleetBattleBuilds.selftest.mjs), and each checkout keeps its own optimizer cache in `<root>/.vite` (vite hashes the root, so worktrees sharing one linked node_modules re-bundled one another's). `--dist=<dir>` (where a tool accepts it) serves a built dist through vite
 preview instead (`withDistProbeSession`): a before/after pair from two builds shares no module graph or optimizer
 cache, and nothing reads the live tree. Receipts:
 `map-probe-runtime.selftest.mjs` (arguments, the pinned view table, pose math,

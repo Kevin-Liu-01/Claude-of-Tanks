@@ -1,7 +1,7 @@
-import { createLazyChunk, importAll } from '../app/lazyChunk.ts';
+import { createLazyChunk, importAll } from '../lazy/lazyChunk.ts';
 /**
  * Retryable owner for the battle-only HUD graph (2026-11-02 audit R6: its chunks under the one lazy-chunk policy,
- * app/lazyChunk.ts: a failed module is asked again by the next battle, a failed stylesheet never, so the HUD never runs
+ * lazy/lazyChunk.ts: a failed module is asked again by the next battle, a failed stylesheet never, so the HUD never runs
  * unstyled; the battle entry's own failure marks the battle button and its next press reloads).
  *
  * The garage does not render the combat HUD, damage schematic, or their

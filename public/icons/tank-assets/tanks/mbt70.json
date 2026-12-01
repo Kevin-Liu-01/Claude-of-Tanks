@@ -204,9 +204,9 @@
         "turretLocal": false,
         "verts": [
           [-1.671,0.905,3.515],
-          [-1.717,1.26,3.515],
+          [-1.711,1.26,3.515],
           [-1.782,1.26,-0.093],
-          [-1.736,0.905,-0.093]
+          [-1.742,0.905,-0.093]
         ]
       },
       {
@@ -278,10 +278,10 @@
         "kind": "main",
         "turretLocal": true,
         "verts": [
-          [0.2428,0.0704,1.5895],
-          [1.74,0.0704,0.7167],
-          [1.74,0.7826,0.6141],
-          [0.2428,0.7826,1.4868]
+          [0.2428,0.0466,1.5895],
+          [1.74,0.0466,0.7167],
+          [1.74,0.7821,0.6141],
+          [0.2428,0.7821,1.4868]
         ]
       },
       {
@@ -293,10 +293,10 @@
         "kind": "main",
         "turretLocal": true,
         "verts": [
-          [-1.74,0.0704,0.7167],
-          [-0.2428,0.0704,1.5895],
-          [-0.2428,0.7826,1.4868],
-          [-1.74,0.7826,0.6141]
+          [-1.74,0.0466,0.7167],
+          [-0.2428,0.0466,1.5895],
+          [-0.2428,0.7821,1.4868],
+          [-1.74,0.7821,0.6141]
         ]
       },
       {
@@ -308,10 +308,10 @@
         "kind": "main",
         "turretLocal": true,
         "verts": [
-          [-0.263,0.1659,1.61],
-          [0.263,0.1659,1.61],
-          [0.263,0.5828,1.5689],
-          [-0.263,0.5828,1.5689]
+          [-0.263,0.1453,1.61],
+          [0.263,0.1453,1.61],
+          [0.263,0.5758,1.5689],
+          [-0.263,0.5758,1.5689]
         ]
       },
       {
@@ -323,10 +323,10 @@
         "kind": "main",
         "turretLocal": true,
         "verts": [
-          [1.74,0.053,0.7681],
-          [1.74,0.053,-2.9487],
-          [1.6356,0.7826,-2.9487],
-          [1.6356,0.7826,0.7681]
+          [1.74,0.0287,0.7681],
+          [1.74,0.0287,-2.9487],
+          [1.6356,0.7821,-2.9487],
+          [1.6356,0.7821,0.7681]
         ]
       },
       {
@@ -338,10 +338,10 @@
         "kind": "main",
         "turretLocal": true,
         "verts": [
-          [-1.74,0.053,-2.9487],
-          [-1.74,0.053,0.7681],
-          [-1.6356,0.7826,0.7681],
-          [-1.6356,0.7826,-2.9487]
+          [-1.74,0.0287,-2.9487],
+          [-1.74,0.0287,0.7681],
+          [-1.6356,0.7821,0.7681],
+          [-1.6356,0.7821,-2.9487]
         ]
       },
       {
@@ -353,10 +353,10 @@
         "kind": "main",
         "turretLocal": true,
         "verts": [
-          [1.566,0.053,-2.9487],
-          [-1.566,0.053,-2.9487],
-          [-1.566,0.7826,-3],
-          [1.566,0.7826,-3]
+          [1.566,0.0287,-2.9487],
+          [-1.566,0.0287,-2.9487],
+          [-1.566,0.7821,-3],
+          [1.566,0.7821,-3]
         ]
       },
       {
@@ -529,8 +529,8 @@
       {
         "volumeId": "M01",
         "name": "gun",
-        "min": [-0.2023,0.1833,-1.1498],
-        "max": [0.2023,0.6002,1.5895],
+        "min": [-0.2023,0.1632,-1.1498],
+        "max": [0.2023,0.5937,1.5895],
         "turretLocal": true
       },
       {
@@ -543,15 +543,15 @@
       {
         "volumeId": "M03",
         "name": "autoloader",
-        "min": [-0.7575,0.2999,-2.6912],
-        "max": [0.7575,0.5584,-1.7893],
+        "min": [-0.7575,0.283,-2.6912],
+        "max": [0.7575,0.5499,-1.7893],
         "turretLocal": true
       },
       {
         "volumeId": "M04",
         "name": "missileRack",
-        "min": [-0.8224,0.2183,-2.4362],
-        "max": [0.8224,0.6174,-2.2523],
+        "min": [-0.8224,0.1994,-2.4362],
+        "max": [0.8224,0.6114,-2.2523],
         "turretLocal": true
       },
       {
@@ -578,8 +578,8 @@
       {
         "volumeId": "M08",
         "name": "ammoRack",
-        "min": [-1.0521,0.1399,-2.27],
-        "max": [1.0521,0.6784,-1.6139],
+        "min": [-1.0521,0.1477,-2.27],
+        "max": [1.0521,0.6744,-1.6139],
         "turretLocal": true
       },
       {
@@ -666,7 +666,7 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.3672,0.095,-1.0641],
+        "min": [0.3672,0.075,-1.0411],
         "max": [0.8266,0.685,-0.3311],
         "turretLocal": true
       },
@@ -681,22 +681,22 @@
         "volumeId": "C03",
         "name": "commander",
         "min": [-0.6872,-1.05,-0.6201],
-        "max": [-0.2975,0.3315,0.2225],
+        "max": [-0.2975,0.3377,0.2225],
         "turretLocal": true
       }
     ]
   },
-  "geometryHash": "59d7e88e",
-  "metadataHash": "4e52a1a2",
+  "geometryHash": "4a4e2513",
+  "metadataHash": "ec755560",
   "presentationAnchor": {
     "xM": 0,
-    "zM": -0.1184
+    "zM": -0.1175
   },
-  "presentationHash": "c8ef9690",
+  "presentationHash": "81eec328",
   "presentationProjection": {
     "centerYM": 1.8258,
-    "topHalfM": 6.0584,
-    "sideHalfM": 3.0292
+    "topHalfM": 6.0574,
+    "sideHalfM": 3.0287
   },
   "appearance": {
     "version": 1,
@@ -745,15 +745,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28810,
-      "sha256": "437d8c35183991a21efbcef9c2c23d0c006117ad77449aa9aa89554b743941a7",
+      "bytes": 28772,
+      "sha256": "9be9cc85778d9650c0f0450824d62dca950bf7690fee5c1483065c7dc0ae94c1",
       "thumbnail": {
         "file": "thumbs/mbt70_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10932,
-        "sha256": "dbf4aecde47669331ff20119c1472a118e06f11f1604ffd57c9f0abaecaf2554",
+        "bytes": 10956,
+        "sha256": "fa960e9fdc5026b46416ea5664e13ee7537292127238587cd6c79e32c43b920e",
         "frame": [23,103,225,249]
       }
     },
@@ -762,56 +762,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17404,
-      "sha256": "879c37744fd3a15d5f7d0a19a22b698c75dfcfe8bb9e4d1377d000a3d2e0c1cb"
+      "bytes": 17416,
+      "sha256": "9d2d2e93e3431ef0cab5bf572573f6fa9a8d1711e88ea86a02f44a22536c4f60"
     },
     "side": {
       "file": "mbt70_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14320,
-      "sha256": "c8163411ac6500a846d57ea7bef69217195f798175bee4452f4b841675780e41"
+      "bytes": 14284,
+      "sha256": "d3ac375c1c1da0f08931840b8a56597a396876ff2f2ad6d74d1886d27f67b427"
     },
     "topSilhouette": {
       "file": "mbt70_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1297,
-      "sha256": "6b8a37fe09badce708e538274c12b37779f829f223cc5973c5676f3dd3410a28"
+      "bytes": 1308,
+      "sha256": "f98b1b6346b32ea992b18aec87262bcadfe84a51557efb04637a5ff3cede6f05"
     },
     "sideSilhouette": {
       "file": "mbt70_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4561,
-      "sha256": "c7e6b64a122dec18d66ad888c47349c440315e9a44f0148f9a3bc6a27e21b5e4"
+      "bytes": 4477,
+      "sha256": "9b0dd43f9d7ca62dd9456c6763d9bbf6f77696e4b58d8cdcf36efe33b7fb37f9"
     },
     "armorSide": {
       "file": "mbt70_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34382,
-      "sha256": "b72c183f3d7de869f8d22e69128ad5fe4dd416dca2b83e85b5b1aa9ba64aab58"
+      "bytes": 34552,
+      "sha256": "4025d5103fe17c543400c695bbff49c9573558381697ca362252a4f1aa5cf1c6"
     },
     "modulesSide": {
       "file": "mbt70_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33712,
-      "sha256": "0090456885e7b6a0db009848604a09d8745311913461a419975a40c83ff6160b"
+      "bytes": 33566,
+      "sha256": "2e3fcc396a991f1bdc2f938298b6b96a314093e78b3c12eab58c1b58a36358cf"
     },
     "crewSide": {
       "file": "mbt70_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31152,
-      "sha256": "881d5aecd41f664b10031c0237804090e677cfb679ab89b328539ebedfd5a001"
+      "bytes": 31376,
+      "sha256": "09036b03a06bf398501cbcba81efac6d73e5c478db0a34f7c6fdefada705dc88"
     },
     "markings": {
       "file": "mbt70_markings.png",
@@ -824,8 +824,8 @@
     "technicalLabels": {
       "file": "mbt70_technical.json",
       "mime": "application/json",
-      "bytes": 5164,
-      "sha256": "cbabe1dd2540853d4be63c4d5668399b4a105dd74cdaff65ac839f2b69dee27c"
+      "bytes": 5163,
+      "sha256": "59fa7f1ecfd51bc96c5424864a641ad37d830019b4bec3383e95b31e41787f4b"
     }
   }
 }

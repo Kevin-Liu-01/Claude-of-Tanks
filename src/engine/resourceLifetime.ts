@@ -94,6 +94,18 @@ export function registerRetainedObject3DResources(
   RETAINED_RESOURCES.set(owner, resources);
 }
 
+/**
+ * (roster-growth-279) Whether the Garage releases the dormant battlefield on its return (worldActivationRuntime
+ * releaseDormantUnlessNext). Desktop: yes, unless the Garage's next battle is on that map. A desktop page climbed about
+ * 450 MB a battle on new maps because the last battle's world was released only at the next entry and was still alive
+ * through that build's peak (the Garage-return probe: worlds "alive" at the next start, "collected" only by its Garage);
+ * released at the Garage, it is gone before the next build. A phone keeps it: its one world slot and its own plateau
+ * (battle-memory-probe, verdant x6) already hold, and its rematch stays instant.
+ */
+export function releasesDormantWorldAtGarage(tier: string | null | undefined): boolean {
+  return tier !== 'mobile';
+}
+
 /** @returns {{pedestalVisuals:number, worldScenes:number}} */
 export function residentResourceLimits(tier: string | null | undefined): ResourceLimits {
   return LIMITS[tier === 'mobile' ? 'mobile' : 'desktop'];

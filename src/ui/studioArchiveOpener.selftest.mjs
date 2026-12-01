@@ -1,5 +1,5 @@
 // studioArchiveOpener.selftest.mjs — the Studio's field-frames archive is an opener (round 3 X9, after audit R6 and
-// U35/Q17). Runs studioPanel.ts's own archiveSheet chunk (app/lazyChunk.ts) and openArchive over a stub document. Its
+// U35/Q17). Runs studioPanel.ts's own archiveSheet chunk (lazy/lazyChunk.ts) and openArchive over a stub document. Its
 // stylesheet failure is terminal for the document (a failed sheet never applies, and Vite's preload never adds it again):
 // each press of the archive's button opened an empty dialog and said Vite's untranslated "Unable to preload CSS" again,
 // for the rest of the page. Now the failure closes the dialog, says so once and marks the button (components/
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import ts from 'typescript-compiler-api';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { loadFailed, markLoadFailed, pressFailed } from './components/loadFailure.ts';
 
 const text = readFileSync(new URL('./studioPanel.ts', import.meta.url), 'utf8');

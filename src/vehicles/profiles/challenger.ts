@@ -1457,7 +1457,7 @@ function buildChallenger3XTurretEra(
     P.eraCluster(sideSector, (place) => {
       for (let row = 0; row < 3; row++) {
         for (let station = 0; station < 8; station++) {
-          // each cassette backs onto the falling turret side behind it (owner 2026-10-19 sweep: 8-43 mm off it)
+          // put 130-194 mm off every drawn surface behind it (279 census); the drawn-armour seat sets it on the side
           P.snapGroup('c3-turret-side-era', () => place(
             side * 1.74, turretPivotY + 0.20 + row * 0.205,
             turretPivotZ - 2.90 + station * 0.37,
@@ -3200,7 +3200,7 @@ function* buildChallenger2Steps(P: ChallengerBuilderPort): TankProfileBuild {
     P.turretG.scale.y *= 1.40;
     P.gunG.scale.y *= 1 / 1.40;
     P.topY = 1.03;
-    if(P.spec.id==='ua_challenger2')addModernFieldCage(P);
+    if(P.spec.id==='ua_challenger2')addModernFieldCage(P,{mirrorFeet:[11]}); // 279: the settled right front wall is the left's
     scaleChallenger2Family(P);
   };
   buildChallenger2MarkingsStage1();

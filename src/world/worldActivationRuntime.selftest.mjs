@@ -520,4 +520,36 @@ for (const recovery of ['ordinary-ensure', 'ordinary-activate', 'ordinary-resume
   assert.equal(instance.current, urban);
 }
 
+// (roster-growth-279) the Garage's release: the dormant battlefield goes at the Garage unless the Garage's next battle is
+// on its map (a chosen map that is this one keeps it; a random pick, which never repeats the last map, or another map
+// releases it); an active battlefield is never released
+{
+  const urban = world('urban'), verdant = world('verdant');
+  const released = [];
+  const releaseCoordinator = {
+    ...coordinator,
+    cache: new Map([['urban', urban], ['verdant', verdant]]),
+    enforceCacheBudget() {},
+    cancelBackgroundExcept() {},
+    beginBuild() { throw new Error('both are cached'); },
+    prefetch() { return null; },
+    releaseCached(id) { released.push(id); return this.cache.delete(id); },
+  };
+  const instance = createWorldActivationRuntime({ ...runtimeOptions, coordinator: releaseCoordinator });
+  await instance.ensure('urban', null, { precompile: false });
+  assert.equal(instance.releaseDormantUnlessNext('verdant'), false, 'an active battlefield is never released');
+  instance.setDormant(true);
+  assert.equal(instance.releaseDormantUnlessNext('urban'), false, 'the Garage\'s chosen map is this one: kept for its rematch');
+  assert.deepEqual(released, []);
+  assert.equal(instance.releaseDormantUnlessNext('random'), true, 'a random pick never repeats it: released at the Garage');
+  assert.deepEqual(released, ['urban']);
+  assert.equal(instance.current, null);
+  assert.equal(instance.dormant, false);
+  await instance.ensure('verdant', null, { precompile: false });
+  instance.setDormant(true);
+  assert.equal(instance.releaseDormantUnlessNext('desert'), true, 'another chosen map releases it');
+  assert.deepEqual(released, ['urban', 'verdant']);
+  assert.equal(instance.releaseDormantUnlessNext('desert'), false, 'nothing dormant: nothing to release');
+}
+
 console.log('worldActivationRuntime.selftest: activation, services, warm, sky restoration, dormancy, the dormant battlefield released, traces and single selected battle IBL/recovery passed');

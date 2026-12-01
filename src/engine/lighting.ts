@@ -9,7 +9,7 @@
  */
 import * as THREE from 'three';
 import { installBatchedColorTextureAlias } from './batchedColorAlias.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { CSM } from 'three/examples/jsm/csm/CSM.js';
 import { CSMFrustum } from 'three/examples/jsm/csm/CSMFrustum.js';
 import { PRESETS, getDeviceTier, getPreset, onPresetChange, resolvePresetName } from './quality.ts';
@@ -55,6 +55,7 @@ import { bindMaterialEnvIntensity } from './materialEnvIntensity.ts';
 import { limitPointLightFalloff } from './renderer.ts';
 import { shapeLampPointLights } from './lampLightShape.ts';
 import { attachMuzzleNearField } from './muzzleNearField.ts';
+import { deferOncePerBattle } from '../game/battleScope.ts';
 
 /** What sky.ts publishes on scene.userData.atmosphere that the grounded light model reads (sky.ts AtmospherePublishedState). */
 interface AtmosphereLightInputs {
@@ -526,7 +527,7 @@ function buildCoverageMipmaps(tex: THREE.Texture, cutoff: number): void {
 // into every cascade — the same maps (a proxy only drops the instances outside its cascade's frustum).
 type CasterProxyModule = typeof import('./shadowCasterProxies.ts');
 let casterProxies: CasterProxyModule | null = null;
-// (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts): a failure was null for the session; the next
+// (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts): a failure was null for the session; the next
 // rig asks again (until then every instance casts into every cascade, as before the module arrives)
 const casterProxiesLoad = createLazyChunk((): Promise<CasterProxyModule> => import('./shadowCasterProxies.ts'));
 function loadCasterProxies(lights: readonly THREE.DirectionalLight[]): void {
@@ -565,7 +566,7 @@ const isFrozenWorldRoot = (object: THREE.Object3D): boolean => object.userData.m
 // entry: the first instanced or batched caster's shadow draw asks for it (the world, the hulls' gear batches and the
 // garage stand's instanced casters draw from the first frames), and until it lands three derives
 // its depth programs as it always did (the same maps either way; the kinds only spare the re-derivations).
-// (2026-11-02 audit R6, round 2 U35) under the one lazy-chunk policy (app/lazyChunk.ts): a failure was three's own
+// (2026-11-02 audit R6, round 2 U35) under the one lazy-chunk policy (lazy/lazyChunk.ts): a failure was three's own
 // derivation for the session; now the rig's update lifts the latch once a frame while the chunk is failed, and the next
 // caster drawn asks (at once after one failure, then past the backoff; the same handled promise until then)
 let settleDepthKind: typeof import('./shadowDepthKinds.ts').settleShadowDepthKind | null = null;
@@ -1041,7 +1042,7 @@ export function createLighting(
   // gain 1.5-3 ms), so Ultra keeps re-centring every cascade until a dirty-rect reuse makes the copies small
   let poseHoldTier = preset !== PRESETS.ultra;
   let staticShadowCacheRequested = mobileTier;
-  // (2026-11-02 audit R6, round 2 U35) under the one lazy-chunk policy (app/lazyChunk.ts): a failure was the ordinary
+  // (2026-11-02 audit R6, round 2 U35) under the one lazy-chunk policy (lazy/lazyChunk.ts): a failure was the ordinary
   // render for the session; now update lifts the latch once a frame while the chunk is failed, and the next frame that
   // sees the frozen world root asks (at once after one failure, then past the backoff; the same handled promise until then)
   const staticShadowCacheLoad = createLazyChunk((): Promise<void> => import('./shadowStaticCache.ts').then((module) => {
@@ -1499,6 +1500,13 @@ export function createLighting(
     scheduleSteadyCascades(step, transitionCascade);
   }
 
+  // (roster-growth-279) the near hulls and the static cache's casters are the battle's: they go when its scope ends (the
+  // Garage's dormant lighting runs no update to replace them, so they held the last battle's hulls and world casters)
+  const releaseCastersWithBattle = deferOncePerBattle(() => {
+    nearVehiclePolicy.release();
+    staticShadowCache?.releaseCasters();
+  });
+
   function updateLighting(force = false, dt = 1 / 60): void {
     lastFitChangedMask = 0;
     if (consumeDormantOrPrimedFrame(force)) { staticShadowCache?.disarm(); return; }
@@ -1521,6 +1529,7 @@ export function createLighting(
     // last: the static content the cascades' copies are checked against includes this frame's caster masks
     staticShadowCache?.beginFrame({ scene, lights: csm.lights, forced: forcedFrame || transitionCascade >= 0,
       enabled: !(typeof window !== 'undefined' && window.__SHADOW_DEBUG?.noStaticCache) });
+    releaseCastersWithBattle();
   }
 
   /**

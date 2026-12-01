@@ -5,6 +5,7 @@
 // sums). Not a selftest itself. Markup is scanned with the same attribute grammar as tools/bundle-budget.mjs; the topic
 // pages' headers and figures, which src/docs/topics.ts writes at load, come from its exported data.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { blobOrigin, mediaExists, mediaFile, mediaPathOf } from './media-files.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,11 +28,15 @@ export function tagAttributes(tag) {
   return attributes;
 }
 
-/** A site path for a URL the page names (its own origin's absolute URLs included); null for anything else. */
+/** A site path for a URL the page names (its own origin's absolute URLs included); null for anything else. A URL on the
+ *  Blob store (media-blob-279) reads as its path item's /media/ path, or stays the URL for an id item (a film the
+ *  markup names by its Blob URL, which has no path: media-files resolves it by its pathname). */
 export function sitePath(url) {
   if (!url) return null;
   const trimmed = url.trim().replace(/&amp;/g, '&');
   if (trimmed.startsWith(SITE_ORIGIN)) return trimmed.slice(SITE_ORIGIN.length).split(/[?#]/)[0] || null;
+  const store = blobOrigin();
+  if (store && trimmed.startsWith(`${store}/`)) return mediaPathOf(trimmed.split(/[?#]/)[0]) ?? trimmed.split(/[?#]/)[0];
   return trimmed.startsWith('/') && !trimmed.startsWith('//') ? trimmed.split(/[?#]/)[0] : null;
 }
 
@@ -156,15 +161,20 @@ export async function topicPageMedia(slug) {
 }
 
 /** Bytes of a public path on disk (0 when it is missing). */
+// (media-blob-279) in this tree a /media/ file ships from public/ or from Vercel Blob (tools/media-files.mjs): a page's
+// big media keeps its /media/ path in the markup, and the build rewrites it to the Blob URL
 export function bytesOf(path, root = ROOT) {
+  if (root === ROOT) return mediaFile(path)?.bytes ?? (mediaExists(path) ? statSync(join(root, 'public', path.replace(/^\//, ''))).size : 0);
   const file = join(root, 'public', path.replace(/^\//, ''));
   return existsSync(file) ? statSync(file).size : 0;
 }
 
-export const existsPublic = (path, root = ROOT) => existsSync(join(root, 'public', path.replace(/^\//, '')));
+export const existsPublic = (path, root = ROOT) => (root === ROOT ? mediaExists(path) : existsSync(join(root, 'public', path.replace(/^\//, ''))));
 
 /** The intrinsic size of a webp, jpeg or png on disk, from its header; null if unknown. */
 export function imageSize(path, root = ROOT) {
+  const blob = root === ROOT ? mediaFile(path) : null;
+  if (blob?.where === 'blob') return blob.width > 0 ? [blob.width, blob.height] : null;
   const file = join(root, 'public', path.replace(/^\//, ''));
   if (!existsSync(file)) return null;
   const buffer = readFileSync(file);

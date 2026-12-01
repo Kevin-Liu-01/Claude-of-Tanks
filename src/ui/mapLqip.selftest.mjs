@@ -38,14 +38,20 @@ const luma = (hex) => {
   return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
 };
 const meanLuma = (tones) => tones.reduce((s, t) => s + luma(t), 0) / tones.length;
+// The floor is on the brightest band, not the mean (map-pictures-280, 2026-11-30): the owner's complaint was a black
+// SCREEN, and a black sky over a visible horizon is not one (the 280 moon: #000000 #0c0c0c #3a3731, mean 0.088,
+// brightest 0.216). The floor, 0.20, sits above the complained-of gradient's brightest band (#1e2a1c, 0.151).
+const brightestLuma = (tones) => Math.max(...tones.map(luma));
+const BLACK_SCREEN_FLOOR = 0.2;
 for (const id of ids) {
   const tones = MAP_ART_TONES[id];
   assert.equal(tones.length, 3);
   for (const t of tones) assert.match(t, /^#[0-9a-f]{6}$/);
-  assert.ok(meanLuma(tones) >= 0.15, `${id}: tones ${tones.join(' ')} are not near-black`);
+  assert.ok(brightestLuma(tones) >= BLACK_SCREEN_FLOOR, `${id}: tones ${tones.join(' ')} open on a near-black screen`);
 }
 assert.ok(meanLuma(MAP_ART_TONE_DEFAULT) >= 0.3, 'the default gradient is every map\'s mean, a mid-tone');
-assert.ok(meanLuma(['#1e2a1c', '#0b1017']) < 0.15, 'the floor rejects the old near-black gradient');
+assert.ok(brightestLuma(['#1e2a1c', '#0b1017']) < BLACK_SCREEN_FLOOR, 'the floor rejects the old near-black gradient (0.151)');
+assert.ok(brightestLuma(['#0c0c0c', '#0c0c0c', '#0c0c0c']) < BLACK_SCREEN_FLOOR, 'the floor rejects an all-#0c0c0c gradient');
 
 // off the boot graph: the placeholders are only ever imported dynamically, by the loading screen
 const src = new URL('..', import.meta.url).pathname;

@@ -242,6 +242,10 @@ A 14v14 battle's payloads take 40 % of their rounded JSON (`eventPayload.selftes
 adds the row tick / AGE group and `RESUME_HINT`. The layout of every frame a
 protocol-1 peer could send is unchanged, so a mismatch between builds is caught
 at the handshake (`CLOSE_REASON.PROTOCOL_VERSION`), never as a malformed frame.
+Its detail is a version refusal code (`build_host_newer` for an older joiner,
+`build_host_older` for a newer one; `src/mp/wire/matchBuild.ts` `protocolRefusalCode`),
+which every build since 2026-10-13 words as the Refresh banner; the legacy details of
+hosts before 279 (`server <N>`, `server protocol <N>`) are read by N.
 
 ## Receipts
 
@@ -258,7 +262,7 @@ never reach the `internal` code.
 
 ### Weapon-module snapshot revision (2026-10-01)
 
-Current `WIRE_VERSION` is 13 and `PROTOCOL_VERSION` is 15 (src/mp/wire/constants.ts is the record). Viewer module health
+Current `WIRE_VERSION` is 13 and `PROTOCOL_VERSION` is 18 (src/mp/wire/constants.ts is the record). Viewer module health
 uses a 32-bit word, preserving the first seven indices and appending missile
 rack, weapon feed, roof gun, autoloader, ammo rack, fuel, radio and optics.
 This adds two bytes per viewer record. Older peers fail the version check;

@@ -65,10 +65,12 @@ export function getMapName(mapId: string): string {
 }
 
 /** An optional previous solo map prevents immediate repeats without changing
- * seeded multiplayer draws or explicit battlefield selections. */
+ * seeded multiplayer draws or explicit battlefield selections. `rand` is the caller's
+ * draw: a room's seeded unit, or the page's own Math.random for a solo pick (arch-3). */
 export function resolveMapId(
-  mapId: string, rand: () => number = Math.random, previousMapId?: string,
+  mapId: string, rand: () => number, previousMapId?: string,
 ): MapId {
+  if (typeof rand !== 'function') throw new TypeError('resolveMapId: rand is required');
   if (mapId === 'random' || !isMapId(mapId)) {
     const sample = Number(rand());
     const unit = Number.isFinite(sample)

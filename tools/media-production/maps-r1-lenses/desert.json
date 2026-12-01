@@ -1,0 +1,48 @@
+{
+  "map": "desert",
+  "hour": "day",
+  "seed": 5000,
+  "camera": {
+    "pos": [
+      -59.5486,
+      39.1764,
+      -105.9242
+    ],
+    "lookAt": [
+      -237.5947,
+      -3.4313,
+      148.1191
+    ],
+    "fov": 46.042,
+    "rollDeg": 0.0007
+  },
+  "groundY": 13.1173,
+  "loop": {
+    "direction": -1,
+    "offsetDeg": 0,
+    "ruleOnly": "the old loop was not fitted; the rule from the card, direction -1 as all 26 measured loops"
+  },
+  "provenance": {
+    "method": "fitted to the 251 card still (2026-10-26) on the 280 world, map-landmarks-280, 2026-11-30",
+    "card": {
+      "points": 3248,
+      "rms1920": 0.6642162340152794,
+      "p90": 0.9873244983260822,
+      "edgesWithin3px": 0.8342150910667823,
+      "fov": 46.042,
+      "pass": false
+    },
+    "loop0": {
+      "sameAsCard": null,
+      "points": 1090,
+      "rms1920": 1.2030299647301543,
+      "rms": null,
+      "fov": 46.0175
+    },
+    "bars": {
+      "registered": "edge FAIL (registered bar)",
+      "geometry": "PASS (re-registered 2026-11-30, cause: the world changed)"
+    },
+    "newLens": false
+  }
+}

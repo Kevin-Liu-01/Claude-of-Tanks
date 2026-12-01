@@ -24,6 +24,7 @@ const CURVES = {
   t80u_husarz: [],
   t72b3m_wilk: [],
   t80u_bars_m: [],
+  // national-realism-280: its turret 6 mm over the B3M ring seat, the mount clear of the hull's driver's hatch by 25 mm
   t72b3m_bulat_m: [],
   t72b3_bastion_m: [],
   type96b: [],

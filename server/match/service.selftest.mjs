@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { CLOSE_REASON, MESSAGE_TYPE, NO_TICK, PROTOCOL_VERSION, SNAPSHOT_HZ, TICK_HZ } from '../../src/mp/wire/constants.ts';
 import { applySnapshotPacket, decodeMessage, encodeMessage } from '../../src/mp/wire/codec.ts';
-import { createLocalRoomService } from './localRoomService.ts';
+import { createServiceRooms } from './serviceRooms.ts';
 import { silentLogger } from './log.ts';
 import { createMatchService } from './service.ts';
 import { signSeatToken } from './seatToken.ts';
 
 const secret = 'service-selftest-secret-0123456789';
 const service = await createMatchService({ host: '127.0.0.1', port: 0, allowedOrigins: ['https://tanks.example'], seatSecret: secret, log: silentLogger, maxActors: 4 });
-const rooms = createLocalRoomService({ service, seatSecret: secret });
+const rooms = createServiceRooms({ service, seatSecret: secret });
 const room = rooms.createRoom({
   roomId: 'svc-room', mapId: 'verdant', seed: 11, countdownS: 0, world: 'terrain',
   seats: [

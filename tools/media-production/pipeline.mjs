@@ -64,8 +64,31 @@ export async function saveReviewCapture(path, capture) {
   mkdirSync(dirname(path),{recursive:true});writeFileSync(path,bytes);
   return {path,width:source.width,height:source.height,bytes:bytes.length,sha256:digest(bytes),renderSha256:digest(raw),format:'webp',quality:92};
 }
+/** A map's browser in the receipt (produce.mjs launches one per map): its root pid, launch and close times and the
+ *  guard's tree and renderer peaks. `id` names that one launch (a pid alone may come back for a later browser). */
+export function browserRecord(guard, launchedAt, closedAt) {
+  const pid = guard?.rootPid ?? null;
+  return { id: `${pid}@${launchedAt}`, pid, launchedAt, closedAt,
+    peakTreeMb: guard?.peakTreeMb ?? null, peakRendererMb: guard?.peakRendererMb ?? null };
+}
+/** Every map of a batch in its own browser: a record per row, no launch shared, and each closed before the next opened. */
+export function requireBrowserPerMap(receipt) {
+  const rows = [...receipt.maps].sort((a,b)=>(a.browser?.launchedAt??0)-(b.browser?.launchedAt??0));
+  const seen = new Set();
+  for (const row of rows) {
+    const b = row.browser;
+    if (!b || !Number.isInteger(b.pid) || !(b.closedAt >= b.launchedAt)) throw Error(`No browser record for ${row.map}: recapture it`);
+    if (seen.has(b.id)) throw Error(`${row.map} shared a browser with another map: recapture the batch`);
+    seen.add(b.id);
+  }
+  for (const [i,row] of rows.entries()) {
+    const next = rows[i+1]?.browser;
+    if (next && next.launchedAt < row.browser.closedAt) throw Error(`${rows[i+1].map}'s browser opened before ${row.map}'s closed: recapture the batch`);
+  }
+}
 export function requireReview(receipt, review) {
   if (receipt.errors.length || !receipt.finished || receipt.maps.some(row=>!row.complete)) throw Error('Capture batch is incomplete');
+  requireBrowserPerMap(receipt);
   if (review.sourceDigest !== receipt.sourceDigest) throw Error('Review is for a different source state');
   for (const row of receipt.maps) {
     const decision = review.maps[row.map];

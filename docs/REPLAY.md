@@ -71,7 +71,7 @@ One binary file, `.cotreplay`, gzip-framed:
   `tools/matchBuild.ts`'s digests); which driver recorded it (`local` or `authority`); map, mode, ruleset, campaign
   operation, arrangement, brain setting; the battle seed; the resolved roster in order (ids, spec ids, teams, bot
   flag, difficulty, loadout, consumables, camo, camo bonus) and its TEAM NATIONS record (the sides' countries and the
-  planner's fill notes); each hull's contact footprint (8 numbers, see item 4).
+  planner's fill notes).
 - **Seat streams**: per fixed step, per seat, a 16-bit change mask and the changed fields as zigzag varints of the
   wire's integer units (`src/mp/wire/quantize.ts`: throttle, steer, aim yaw, pitch, distance) or small ints (flags,
   shell slot, action bits, auxiliary bits, fire sequence). A tick with no change costs 2 bytes per seat.
@@ -110,10 +110,10 @@ small change and each also makes solo match the online authority more closely.
    seat goes through `applyPlayerInput` once per step with those presses as action bits, as couch seats already do
    (`couchRuntime.ts beforeStep`). Then the recorder has one tap, and couch replays come free.
 3. **No integer tick.** `game.timeS += SIM_DT` is the only clock. Fix: `game.tick`, counted beside it.
-4. **Contact footprint comes from the built model.** `refreshContactGeometry` reads `visual.contactGeom`. The headless
-   re-sim has no model, so the header carries each hull's footprint (8 numbers) and the re-sim seats it. (Found here:
-   the online authority has no contact footprint at all, so solo and online hulls ride on different footprints. Not
-   this lane's to fix; reported to Main.)
+4. **Contact footprint came from the built model.** `refreshContactGeometry` read `visual.contactGeom`, and the
+   online authority had no drawn footprint at all, so solo and online hulls rode on different footprints. Fixed in
+   275 (contact-footprint): every driver reads the spec's published track-contact receipt, the drawn model is read by
+   no step, and recordings carry no footprint.
 
 Known limit: the local step still calls native `Math.sin` and friends in six places (crush, shell knock, impacts,
 roof-gun lead, blast felling). A replay re-simulates on the viewer's browser, so a file recorded in Chrome and played
@@ -312,9 +312,8 @@ Differences from the plan above, each for a measured or found reason:
   `playerBattleActions`' `rules` (shell, magazine, special action, consumable, self-right, jump) plus one direct write
   (`previousShellSlot`); the recorder wraps that port. Lights, smoke, the roof gun, drones and Air Support call-ins
   ride `auxiliaryBits`, which the seat control already carries.
-- **Footprints are recorded at the step they appear.** A hull's contact footprint is published when its visual streams
-  in, mid-battle; the recorder notes the step, the replayer sets it then. (migration-parity is moving footprints to one
-  data source for both drivers; then they are known at setup.)
+- **No footprints are recorded.** Every driver's step reads the spec's track-contact receipt (275), so a visual that
+  streams in mid-battle changes nothing the replayer needs.
 - **Any step the recorder did not see** (a debug fast-forward stepping `simStep` itself) marks the recording staged.
 - **"Download replay" and "Watch replay" move to P2**, where the end screen and Garage list get their one stills
   round. P1 keeps recordings in IndexedDB; tools read them through `window.__COT_REPLAY`.
@@ -405,7 +404,7 @@ anything is entered (refused over 2 MB before it is read; then gzip, the magic, 
 recording). A good file joins the Replays list and is watched as a saved one; a file from another build opens its
 timeline alone with the refusal (§7). A file that is not a replay, one of another format ("This replay uses format 2;
 this version of the game reads format 1."), a damaged one and a too-large one say why in the Replays tab and enter
-nothing. Size: 5.0-5.6 KB for 20-28 s solo battles, of which ~5 KB is fixed (the header, the hulls' footprints and
+nothing. Size: 5.0-5.6 KB for 20-28 s solo battles, of which ~5 KB is fixed (the header and
 actions); the seat stream adds ~2.5 KB per minute (§1), so a 7-minute battle is ~20-25 KB. Receipts:
 `src/game/replay/replayImport.selftest.mjs`, and the UI-flow receipt's path C (A's downloaded file opened on a fresh
 profile through the browser's own file chooser, after a non-replay and an other-format file are refused).
@@ -435,3 +434,42 @@ and top middle and notifications", and "be able to export it as a mp4". Approved
   and a plate's clip-path slant is drawn square (v1).
 - Measured (UI-flow path D, through the dialog, this build): 30 s at 1920x1080@60, H.264 High, 41-48 MB clean and
   46-48 MB with the HUD (the battle's picture sets it), each exported in 29-36 s on this Mac (about real time).
+
+## A replay steps on its mode's battlefield (replay-receipts-279, 2026-11-27)
+
+Live 276-278, every Frontline Assault replay stopped at 0:10 ("the battle played out differently here"). The indexer
+Worker built its height field from the map alone, while the battle stepped on its mode's variant (Frontline Assault's
+`assault-trenches`: trenches carved into the field). Every world a replay builds now takes its variant from the
+recording's mode (`replaySetup.ts recordedTerrainVariant`, the live battle's rule: `terrainVariantFor`), and every
+battle-world config is `world/worldBuildConfig.ts` (the Worker, `tools/replay-world.mjs`, the dedicated shards, the
+browser host and the authority, whose stub-field layout fallback now takes the mode's variant too). The shard capture
+(`tools/headlessWorldCollision.mjs`) and the wreck-bake plan build the same config inline, left as they are: editing
+them moves every map's world-step key for no change in what they build. The recording, its format and the
+wire are unchanged: only the viewer was wrong, so a 279 viewer plays 279 Frontline recordings. Receipt:
+`replayTerrainVariant.selftest.mjs` (MANUAL 'sims'): every mode with a variant replays headless and through the
+Worker's job, its track the battle's byte for byte; the Worker's old flat field drifts at step 600 (the control).
+
+## The UI-flow drive raises its gun; replay-trace parity (replay-receipts-279, 2026-11-27)
+
+- `tools/replay-ui-flow.browser.selftest.mjs` failed paths A and C on 278 by luck of the map: its blind drive pressed a
+  little under the middle of the screen, so on a hilly map every shot left into the ground ahead and died before the
+  track's first sample. The drive (`tools/replay-flow.test-support.mjs`) now moves the mouse up and fires there (a
+  pointer-locked aim turns up; the cursor-aim fallback aims into the sky), logging each press's gun pitch. The effects gate
+  reads the indexer's own track census (shell entries > 0) beside the shells drawn. `--raise=0` is the old drive, the
+  control; `--map=<id>` enters a given map.
+- `tools/replay-trace-parity.browser.selftest.mjs` (manual 'browser' suite): the page's indexer Worker's job, copied as
+  posted, and its reply must equal Node's `runReplayIndexJob` over the same job byte for byte (track samples, shells,
+  hulls, steps, problem, cues), the first difference named by field. The planted control,
+  `tools/replay-trace-parity.planted-worker.ts`, is the Worker with its world's `heightField` getter keyed by the job
+  instead of the world; the receipt must name where it parts.
+
+## A Leave while a replay loads (replay-receipts-279 r2, 2026-11-27)
+
+The replay bar, and its Leave, show as soon as the indexer replies, which is often while the replay's battle is still
+loading. A Leave there made the Garage return supersede the entry, and the entry's failure branch answered the player's
+own Leave with "The battle could not start: Solo battle deployment was superseded". The class: every Leave goes through
+`main.ts` `leaveBattleToGarage`, which now cancels the solo entry in flight (`soloBattleEntryRuntime.ts` `cancel()`), and a
+cancelled entry comes back to the Garage with no notice and no failure beacon; a supersede nobody asked for still
+surfaces. Receipts: `src/game/soloBattleEntryRuntime.selftest.mjs` (the cancel cases, its reverted control and the
+wiring), and `tools/replay-ui-flow.browser.selftest.mjs` path E (Leave pressed while the app lifecycle reads 'loading';
+`--cancel=0` serves `main.ts` without the cancel and must fail by that dialog).

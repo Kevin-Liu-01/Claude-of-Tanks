@@ -320,13 +320,11 @@ const SETTINGS_CSS = `
 .cot-set-hdr h2{margin-right:auto;font:600 max(20px,var(--fs-20))/1.15 var(--font-display);letter-spacing:var(--track-title);
   color:var(--ink-1);}
 /* PAUSE: the battle-pause tag in the header, shown only while the open panel freezes a live battle (root gets .paused;
-   the Garage's Esc never shows it): a chip with the accent's lamp, the kit's status dot blinking on and off (paused-dot-276:
-   components.css cot-c-dot-blink, a hard blink, never a fade or a glow; reduced motion holds it lit) */
-.cot-set-paused{display:none;align-items:center;gap:var(--s2);padding:0 var(--s3);height:28px;
+   the Garage's Esc never shows it): a chip on the accent's wash and ring that holds the word alone, no dot (paused-badge-279,
+   Kevin 2026-11-27: "gone completely") */
+.cot-set-paused{display:none;align-items:center;padding:0 var(--s3);height:28px;
   font:600 max(var(--fs-floor-11),var(--fs-11))/1 var(--font-display);letter-spacing:var(--track-label);text-transform:uppercase;
   color:var(--ink-1);background:var(--accent-wash);box-shadow:var(--ring-accent);border-radius:var(--control-radius);}
-.cot-set-paused::before{content:'';width:var(--status-dot);height:var(--status-dot);flex:0 0 auto;border-radius:50%;
-  background:var(--accent);animation:cot-c-dot-blink calc(var(--dur-stage) * 2.4) step-end infinite;}
 .cot-settings.paused .cot-set-paused{display:inline-flex;}
 /* the close glyph: the kit's ghost icon button (one close glyph, no frame) */
 .cot-set-close svg{width:18px;height:18px;}
@@ -498,10 +496,9 @@ body[data-cot-input='coarse'] .cot-set-info::after{inset:calc((16px - var(--cot-
   calc((16px - var(--cot-control-floor,44px)) / 2) calc(16px - var(--cot-control-floor,44px) + var(--s2));}
 .cot-set-info svg{width:16px;height:16px;}
 .cot-set-info[aria-expanded='true']{color:var(--accent);}
-/* settings_ui r2: the panel respects reduced motion — enter transition,
-   paused lamp and listening pulse all freeze; hover transitions collapse */
+/* settings_ui r2: the panel respects reduced motion — enter transition
+   and listening pulse freeze; hover transitions collapse */
 @media (prefers-reduced-motion:reduce){
-  .cot-set-paused::before{animation:none;}
   .cot-chip.listening{animation:none;}
   .cot-settings *{transition-duration:0s !important;}
 }
@@ -785,11 +782,16 @@ export function createSettings(opts: SettingsOptions): SettingsRuntime {
   }
 
   // aim-focus 243: a relock the browser refused keeps the pause up instead of a dead mouse (the refusal never latches
-  // cursor aim: input.ts). Chrome refuses every relock for 1250 ms after the player's Esc; a close in that window still
-  // carries user activation (5 s), so the panel closes (and asks once more) as the window closes. Outside it the panel
+  // cursor aim: input.ts). Chrome refuses every relock for 1250 ms after the player's Esc. (photo-from-pause-279) A
+  // Resume in that window no longer asks inside it: the panel closes and the battle runs at once, and the input layer
+  // asks as the window closes (input.ts relockWaitMs). A refusal that still lands here inside the window (a browser
+  // with no userActivation to read) closes the panel and asks once more as the window closes; outside it the panel
   // waits for Resume.
   function relockRefused(retryInMs: number): void {
     if (open || !isBattleActive()) return;
+    // photo-from-pause-279: a mode that owns the free pointer now (photo mode, opened before the refusal landed) keeps it
+    const owner = input.pointerUnlockOwner();
+    if (owner !== null && owner !== 'settings') return;
     pauseToSettings('relock');
     if (!open || retryInMs <= 0 || relockRetry !== null) return;
     if (typeof navigator !== 'undefined' && navigator.userActivation && !navigator.userActivation.isActive) return;
@@ -1993,11 +1995,18 @@ export function createSettings(opts: SettingsOptions): SettingsRuntime {
     // shell hotkeys or the garage's Enter-to-battle handler behind it.
     e.stopPropagation();
     containModalTab(e, root, requiredElement<HTMLButtonElement>(root, '.cot-set-close'));
+    if (!conflict && isPhotoKey(e) && openPhotoFromPanel()) { e.preventDefault(); return; }
     if (e.code === 'Escape') {
       e.preventDefault();
       if (conflict) clearConflict();
       else api.close();
     }
+  }
+
+  /** The photo key as the battle binds it (either slot), pressed alone. */
+  function isPhotoKey(e: KeyboardEvent): boolean {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return false;
+    return e.code === input.getBinding('photoMode', 0) || e.code === input.getBinding('photoMode', 1);
   }
 
   function onPanelKeyUp(e: KeyboardEvent): void {
@@ -2151,12 +2160,16 @@ export function createSettings(opts: SettingsOptions): SettingsRuntime {
     closePanel();
     onLeaveBattle();
   });
-  photoBtn.addEventListener('click', () => {
-    if (!opts.photo?.available()) return;
-    // photo mode takes the stage and holds the battle paused; it gives the pointer back to the battle when it closes
+  /** Photo mode from the paused Settings, by its button or the photo key (photo-from-pause-279, Kevin 2026-11-26: P in
+   *  the pause opens photo mode): it takes the stage and holds the battle paused, owns the free pointer while it is open,
+   *  and its Exit or Esc returns here (main.ts openBattlePhoto). */
+  function openPhotoFromPanel(): boolean {
+    if (!opts.photo?.available()) return false;
     closePanel({ noRelock: true });
     opts.photo.open();
-  });
+    return true;
+  }
+  photoBtn.addEventListener('click', () => { openPhotoFromPanel(); });
   resetBtn.addEventListener('click', () => {
     if (!RESETTABLE_TABS.has(activeTab)) return;
     cancelCapture();

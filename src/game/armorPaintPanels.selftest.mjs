@@ -394,6 +394,19 @@ function hullScene() {
     return { count, panels, stand };
   };
   const settle = async (visual, state, dist) => { for (let i = 0; i < 2; i++) { visual.syncFromState(state, 1 / 30, dist); await new Promise((r) => setTimeout(r, 5)); } };
+  // (279, far-hull-279-fb3) the one draw is built a frame after the stand-ins, when the far LOD's build throttle lets it
+  // (farLod.ts claimFarLodBuild): wait for its own record (built, or a stated refusal), not a frame count, which a loaded
+  // machine outran (22 draws against 1)
+  const FAR_BUILD_DEADLINE_MS = 10_000;
+  const settleFarBuilt = async (visual, state, label) => {
+    const until = performance.now() + FAR_BUILD_DEADLINE_MS;
+    await settle(visual, state, 200);
+    while (!visual.root.userData.farLod?.hullDraw) {
+      if (performance.now() > until) assert.fail(`t72b3: the ${label} visual's far build did not finish within ${FAR_BUILD_DEADLINE_MS / 1000} s`);
+      visual.syncFromState(state, 1 / 30, 200);
+      await new Promise((r) => setTimeout(r, 5));
+    }
+  };
   const plain = build(), baked = build();
   const state = createTankState(spec, new THREE.Vector3(0, 0, 0), 0);
   const overlay = createArmorAimOverlay();
@@ -406,7 +419,7 @@ function hullScene() {
   assert.equal(draws(baked.root, 10).count, draws(plain.root, 10).count, 't72b3: the same draws near');
   // (the far LOD admits one build at a time: each is built here, as the streamer's slice does)
   plain.prepareFarLod(); baked.prepareFarLod();
-  await settle(plain, state, 200); await settle(baked, state, 200);
+  await settleFarBuilt(plain, state, 'plain'); await settleFarBuilt(baked, state, 'baked');
   const far = draws(baked.root, 200), farPlain = draws(plain.root, 200);
   assert.equal(far.count, farPlain.count, 't72b3: the same draws far');
   assert.ok(far.panels > 0 && far.panels < far.stand + 1, `t72b3: the far stand-ins carry the panels (${far.panels} of ${far.stand})`);
@@ -415,7 +428,7 @@ function hullScene() {
   const early = build();
   await settle(early, state, 10);
   early.prepareFarLod();
-  await settle(early, state, 200);
+  await settleFarBuilt(early, state, 'early');
   await overlay.bakePanels({ id: 'panels-early', state, combat: null, visual: early, spec }, async () => {});
   const stands = (root) => { const list = []; root.traverse((o) => { if (o.isMesh && o.userData.farLod && o.geometry.getAttribute('apZone')) list.push(o); }); return list; };
   const after = stands(baked.root), before = stands(early.root);

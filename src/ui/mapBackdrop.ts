@@ -1,9 +1,9 @@
 /**
  * mapBackdrop.ts — which published map image a full-bleed loading surface requests (FE-P13).
  *
- * Every battlefield publishes 512×288 picker thumbs and 3840×2160 heroes
- * (tools/map-thumbs.mjs), and the media pipeline adds 1280×720 cards
- * (tools/media-production/publish.mjs → public/maps/cards/). The battle loading
+ * Every battlefield publishes 512×288 picker thumbs, 3840×2160 heroes and 1280×720
+ * cards (tools/media-production/publish.mjs → public/maps/, public/maps/thumbs/ and
+ * public/maps/cards/). The battle loading
  * screen and the battlefield transition used to fetch the 4K hero (avg 1.6 MB) on
  * every device at high priority. Their art is a darkened backdrop under a scrim
  * (src/ui/battleLoad.ts: brightness .7), so a card (avg 211 kB) carries it until a

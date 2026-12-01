@@ -50,7 +50,7 @@ import { revealWhenReady } from '../ui/components/reveal.ts';
 import { drawTrueScale } from './trueScale.ts';
 import { t, getLocale, formatNumber } from '../ui/i18n.ts';
 import { bindStaticI18nAuto } from '../presentation/staticI18n.ts';
-import { createLazyChunk } from '../app/lazyChunk.ts';
+import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { heroCardChunk } from '../ui/heroCardChunk.ts';
 import { applyGalleryCameraRange, fitGalleryDepth, galleryFitDistance, resizeGalleryCamera } from './cameraFit.ts';
 
@@ -263,7 +263,7 @@ const damageWorkbench = createDamageWorkbench(damageHost, {
 // the owner's load-time priority). The Damage lab tab holds a placeholder of its size while the module takes more than
 // 200 ms; a failed load is retried by the next tank load.
 type DamageLabModule = typeof import('./damageLab.ts');
-// (2026-11-02 audit R6) under the one lazy-chunk policy (app/lazyChunk.ts): a failed module is asked again by the next
+// (2026-11-02 audit R6) under the one lazy-chunk policy (lazy/lazyChunk.ts): a failed module is asked again by the next
 // vehicle's load, a failed stylesheet never
 const damageLabModule = createLazyChunk((): Promise<DamageLabModule> => {
   const pending = document.createElement('div');
@@ -480,7 +480,7 @@ const stage = document.querySelector<HTMLElement>('#viewport');
 const actions = document.querySelector<HTMLElement>('.acts');
 type NoticeKit = typeof import('../ui/components/notice.ts');
 /** The kit's notices load with the page's first notice and make their regions then (a static import made them one more
- *  Gallery boot request: Main's 253 ruling). (2026-11-02 audit R6) Under the one lazy-chunk policy (app/lazyChunk.ts):
+ *  Gallery boot request: Main's 253 ruling). (2026-11-02 audit R6) Under the one lazy-chunk policy (lazy/lazyChunk.ts):
  *  `??=` kept a failed chunk, so after one blip no notice ever showed (a failed load's among them); the next asks again. */
 const noticeKit = createLazyChunk(() => import('../ui/components/notice.ts').then((kit) => {
   if (stage) kit.noticeRegion('gallery', { placement: 'host', host: stage, limit: 2, className: 'gallery-notices' });

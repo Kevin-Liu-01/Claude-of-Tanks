@@ -9,13 +9,18 @@
 //   builderKey(id)   = H(core, roster, group(g) for every fleet group on the id's spec chain)
 //   core             = every file the fleet entry modules reach without going through a group's builder registration
 //                      (specs, the factory, kits, materials, generated spec data, the index/loader maps); a file with
-//                      declared shader text (steps.mjs SHADER_TEXT, 274) keyed with that text masked, which only the GPU
-//                      steps key (their page compiles it)
+//                      declared shader text (steps.mjs SHADER_TEXT, 274; its marked regions, 279) keyed with that text
+//                      masked, which only the GPU steps key (their page compiles it)
 //   group(g)         = the files fleetFactory GROUP_LOADERS[g] reaches beyond the core
 //   rowsKey          = the rows of every per-id table the fleet reaches, for every id on the spec chain, minus the
 //                      step's own rows of this id; with the balance pass out of the core (steps.mjs BALANCE), each id's
 //                      registered spec without its combat leaves (SPEC_REST), and the leaves too (SPEC_COMBAT) for a step
 //                      whose rowReads name them
+// A file in any of these sets is one row (arch-18, T-graph-3, graph.mjs rowsOf `pathBlind`): a module reached only through
+// import statements is its code (code-tokens.mjs: comments and whitespace dropped, bundler annotations kept, each import
+// slot filled with what it imports), with no path, so a move, a rename or a comment keys nothing; a file any member names
+// by path, a directory, and a module that reads its own location keep their path and bytes. KEYS_279 keys every file by
+// path and bytes, for the re-key (rekey.mjs --from=279).
 // An id is changed when its row is missing, its inKey moved or its outKey moved (an output edited outside the chain).
 // Anything the graph cannot see fails closed: an undeclared dynamic read or a computed import makes the step run on
 // every id; a roster change, a missing manifest or a frame edit of an output file runs the step on the whole fleet.
@@ -31,9 +36,9 @@ import ts from 'typescript-compiler-api';
 import { accessorPin, createGraph, h16, sha256 } from './graph.mjs';
 import { budgetedSync, watchChild } from './childBudget.mjs';
 import { AGGREGATES, BALANCE, DECLARED_DYNAMIC, FLEET_API_TOKENS, FLEET_API_USERS, FLEET_ENTRIES, GROUP_LOADERS_FILE, LOADER_FILES,
-  CATALOG_FILES, MAP_REGISTRY_FILE, PER_ID_ACCESSORS, SCHEDULING_ENV, SHADER_TEXT, SPEC_COMBAT, SPEC_REST, STEPS, TABLES, WORLD_OUTPUTS,
+  isCatalogFile, MAP_REGISTRY_FILE, PER_ID_ACCESSORS, PROCESS_MARKER_ENV, SCHEDULING_ENV, SHADER_TEXT, SPEC_COMBAT, SPEC_REST, STEPS, TABLES, WORLD_OUTPUTS,
   WORLD_STEPS, stepDefinition } from './steps.mjs';
-import { maskShaderText } from './shader-text.mjs';
+import { maskShaderText, switchSites } from './shader-text.mjs';
 import { expandGlobs, declaredNotInput, tableFileList } from './globs.mjs';
 import { computeWorldState, tokenPin } from './world.mjs';
 
@@ -155,10 +160,29 @@ export function readRowsAsync(root, env, tableModule = null, { groups, watch: wa
  * differs between in-sync installs of one lock by npm's peer flags) and NODE_OPTIONS (the chain sets its tools' own; a
  * heap cap decides nothing); installDrift holds the install to the lock instead. A change runs every step on every id.
  */
-export function toolchainOf(root, hashFile = (file) => (existsSync(file) ? sha256(readFileSync(file)) : 'missing')) {
+export function toolchainOf(root, readLock = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null)) {
+  const lock = readLock(resolve(root, 'package-lock.json'));
   const parts = [`schema:${SCHEMA}`, `node:${process.version}`, `platform:${process.platform}/${process.arch}`,
-    `package-lock:${hashFile(resolve(root, 'package-lock.json'))}`];
+    `package-lock:${lock == null ? 'missing' : lockDigest(lock)}`];
   return { toolchain: H(...parts), parts };
+}
+
+/**
+ * package-lock.json's part of the toolchain: the lock without the root package's own version, at its top level and in its
+ * "" package (release-version-280). package.json's version is the release (Kevin 2026-12-01: 280.0.0, 280.1.0, ...) and
+ * npm mirrors it there; a release bump changes no tool, so it must not run every step on every id. Everything else in
+ * the lock keys (a dependency edit still moves the toolchain); a lock that does not parse keys on its raw bytes.
+ * `blankRootVersion: false` is resolver.selftest's control only (the same digest with the bump left in).
+ */
+export function lockDigest(text, { blankRootVersion = true } = {}) {
+  let lock;
+  try { lock = JSON.parse(String(text)); } catch { return sha256(String(text)); }
+  if (!lock || typeof lock !== 'object') return sha256(String(text));
+  if (blankRootVersion) {
+    delete lock.version;
+    if (lock.packages?.[''] && typeof lock.packages[''] === 'object') delete lock.packages[''].version;
+  }
+  return sha256(JSON.stringify(lock));
 }
 
 /** What moved between a table's toolchain and `parts` (this run's), part by part; a table recorded before 268 keeps
@@ -216,10 +240,15 @@ export const DEFAULT_CONFIG = Object.freeze({
   groupLoadersFile: GROUP_LOADERS_FILE, declared: DECLARED_DYNAMIC, accessors: PER_ID_ACCESSORS, balance: BALANCE,
   // (274) shader text the CPU and world keys mask (steps.mjs SHADER_TEXT)
   shaderText: SHADER_TEXT,
+  // (279) which files are string catalogs (steps.mjs isCatalogFile): a step that declares `catalogKeys` keys those keys'
+  // values in them, not their bytes
+  catalogs: isCatalogFile,
   // (274) stopAtFleetCore: the world closures stop at the whole fleet core, which `fleetKey` holds, not only at its entry
   // modules (world.mjs)
   world: Object.freeze({ registryFile: MAP_REGISTRY_FILE, outputs: WORLD_OUTPUTS, fleetApiUsers: FLEET_API_USERS,
     fleetApiTokens: FLEET_API_TOKENS, stopAtFleetCore: true }),
+  // (arch-18, T-graph-3) rows of what a file computes, not where it lies (graph.mjs rowsOf `pathBlind`)
+  pathBlind: true,
 });
 
 /**
@@ -228,9 +257,32 @@ export const DEFAULT_CONFIG = Object.freeze({
  * carry a table recorded under 273's keys over to these without a regen; delete it with that tool once main's table is
  * re-keyed.
  */
-export const KEYS_273 = Object.freeze({ ...DEFAULT_CONFIG, shaderText: Object.freeze({}),
+/** (279) The string catalogs as 267 to 274 listed them: the other five locales' catalogs were keyed whole. */
+const CATALOGS_274 = Object.freeze(['src/ui/i18nCatalog.en-US.json', 'src/ui/i18nCatalog.zh-CN.json']);
+const listedCatalog = (path) => CATALOGS_274.includes(path);
+
+export const KEYS_273 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, shaderText: Object.freeze({}), catalogs: listedCatalog,
   declared: Object.freeze(Object.fromEntries(Object.entries(DECLARED_DYNAMIC).filter(([file]) => file !== 'tools/media-r5/paths.mjs'))),
   world: Object.freeze({ ...DEFAULT_CONFIG.world, stopAtFleetCore: false }) });
+
+/**
+ * (279) The keys as 274 took them: the declared constants masked, none of the marked regions (shader-text.mjs),
+ * FIELD_DUST_GLSL keyed, and only the en-US and zh-CN string catalogs taken out of the GPU steps' keys. tools/changed-only/rekey.mjs --from=274 carries a table recorded under them over to these
+ * without a regen (these key a part of what they keyed); delete it with that option once main's table is re-keyed.
+ */
+export const KEYS_274 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, shaderText: Object.freeze({
+  'src/vehicles/materials.ts': Object.freeze({
+    consts: Object.freeze(SHADER_TEXT['src/vehicles/materials.ts'].consts.filter((name) => name !== 'FIELD_DUST_GLSL')),
+  }),
+}), catalogs: listedCatalog });
+
+/**
+ * (arch-18) The keys as 279 took them: every file by its path and bytes, so a move, a rename or a comment re-keyed every id
+ * that loads the file (arch-15's src/lazy move: 313 ids and 33 maps for no output byte). tools/changed-only/rekey.mjs
+ * --from=279 carries a table recorded under them over to these without a regen (these key a part of what they keyed);
+ * delete it with that option once main's table is re-keyed.
+ */
+export const KEYS_279 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false });
 
 
 /** The tokens that pin the balance pass's importers (steps.mjs BALANCE): its own `tokens` and every name its entries
@@ -246,12 +298,33 @@ export function balanceTokens(root, balance) {
   return [...new Set([...balance.tokens, ...exported])];
 }
 
-export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, env = process.env, rows = null, graph = null, cacheDir,
-  config = DEFAULT_CONFIG, tableModule = null, toolchainOverride = null } = {}) {
+export function computeState(options = {}) {
+  // (arch-18) Path-blind keys take two passes over one graph: the first records the members of every key (no hashing), and
+  // the files any of them names by path keep path rows in all of them (graph.mjs pathNamed): a tool that reads a core file
+  // by name keeps that file's path in the core key, though the core never names it.
+  const config = { ...DEFAULT_CONFIG, ...(options.config ?? {}) };
+  if (!config.pathBlind || options.named || options.collect) return computeStateOnce(options);
+  const root = resolve(options.root);
+  const graph = options.graph ?? graphFor(root, config, options.cacheDir);
+  const rows = options.rows ?? readRows(root, options.env ?? process.env, options.tableModule ?? null);
+  const collect = new Set();
+  computeStateOnce({ ...options, root, graph, rows, collect });
+  return computeStateOnce({ ...options, root, graph, rows, named: graph.pathNamed(collect) });
+}
+
+function graphFor(root, config, cacheDir) {
+  const declared = config.declared ?? DEFAULT_CONFIG.declared;
+  const importHelpers = Object.fromEntries(Object.entries(declared)
+    .filter(([, declaration]) => declaration.importHelper).map(([file, declaration]) => [file, declaration.importHelper]));
+  return createGraph({ root, importHelpers, ...(cacheDir ? { cacheDir } : {}) });
+}
+
+function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env = process.env, rows = null, graph = null, cacheDir,
+  config = DEFAULT_CONFIG, tableModule = null, toolchainOverride = null, named = null, collect = null } = {}) {
   root = resolve(root);
   const { tables: TABLES, aggregates: AGGREGATES, fleetEntries: FLEET_ENTRIES, loaderFiles: LOADER_FILES,
     groupLoadersFile: GROUP_LOADERS_FILE, declared: DECLARED_DYNAMIC, accessors: ACCESSORS, balance: BALANCE_PASS,
-    shaderText: SHADER_DECLARED = {} } = { ...DEFAULT_CONFIG, ...config };
+    shaderText: SHADER_DECLARED = {}, catalogs: isCatalog } = { ...DEFAULT_CONFIG, ...config };
   const declaredHelpers = Object.fromEntries(Object.entries(DECLARED_DYNAMIC)
     .filter(([, declaration]) => declaration.importHelper).map(([file, declaration]) => [file, declaration.importHelper]));
   graph ??= createGraph({ root, importHelpers: declaredHelpers, ...(cacheDir ? { cacheDir } : {}) });
@@ -265,7 +338,10 @@ export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, en
   }
 
   // Toolchain: what runs every tool (toolchainOf). A change runs every step on every id.
-  const { toolchain: actualToolchain, parts: toolchainParts } = toolchainOf(root, graph.hashFile);
+  // (the lock read through the graph, so an overlaid tree's lock is the one keyed)
+  const { toolchain: actualToolchain, parts: toolchainParts } = toolchainOf(root, (file) => {
+    try { return graph.readText(file); } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+  });
   // toolchainOverride (the freshness receipt only): judge the tree as though it ran on the manifest's toolchain, so a
   // Node or lockfile change on this machine is reported apart instead of marking every id.
   const toolchain = toolchainOverride ?? actualToolchain;
@@ -274,10 +350,15 @@ export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, en
   const roster = H(JSON.stringify(data.roster));
 
   // The values of the catalog keys a step declares (267, steps.mjs `catalogKeys`): one row per key, its value in each
-  // catalog ("absent" where it has none). A pattern ending in `*` takes every key with that prefix.
-  let catalogs = null;
-  const catalogValues = (patterns) => {
-    catalogs ??= CATALOG_FILES.map((file) => { try { return JSON.parse(graph.readText(abs(file))); } catch { return {}; } });
+  // catalog the step reaches, in path order ("absent" where it has none). A pattern ending in `*` takes every key with
+  // that prefix.
+  const catalogCache = new Map();
+  const catalogOf = (file) => {
+    if (!catalogCache.has(file)) catalogCache.set(file, (() => { try { return JSON.parse(graph.readText(abs(file))); } catch { return {}; } })());
+    return catalogCache.get(file);
+  };
+  const catalogValues = (patterns, files) => {
+    const catalogs = [...files].sort().map(catalogOf);
     const keys = [...new Set(catalogs.flatMap((catalog) => Object.keys(catalog)))].filter((key) => patterns.some((pattern) =>
       (pattern.endsWith('*') ? key.startsWith(pattern.slice(0, -1)) : key === pattern)));
     const named = new Set([...patterns.filter((pattern) => !pattern.endsWith('*')), ...keys]);
@@ -408,7 +489,8 @@ export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, en
     return null;
   };
   const environmentOf = (files) => [...new Set([...files].flatMap((file) => graph.edges(file).flags.environment))].sort();
-  const envRows = (names) => names.filter((name) => !Object.hasOwn(SCHEDULING_ENV, name)).map((name) => `env:${name}=${env[name] ?? '<unset>'}`);
+  const envRows = (names) => names.filter((name) => !Object.hasOwn(SCHEDULING_ENV, name))
+    .map((name) => `env:${name}=${Object.hasOwn(PROCESS_MARKER_ENV, name) ? '<unset>' : env[name] ?? '<unset>'}`);
 
   for (const file of executed) {
     const problem = dynamicProblem(file);
@@ -422,14 +504,33 @@ export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, en
   // (274) Shader text (steps.mjs SHADER_TEXT): a fleet file's declared GLSL runs only inside a compile hook, which Node never
   // calls, so the core, the groups, the CPU steps and the world key the file with it masked; the GPU steps key its bytes
   // (their page compiles it). A declaration the checker refuses keeps the file keyed by its bytes everywhere.
-  const shaderMasked = new Map(), shaderProblems = [];
+  // (279) A masked region may set a shader switch (a COT_ define) only no module Node runs for a CPU or world step names
+  // outside the masked text: the fleet's executed modules here (else the file is keyed whole), each CPU and world tool's
+  // below (else that step runs on every id or map). Then the define steers only the shader compiler.
+  const shaderMasked = new Map(), shaderProblems = [], shaderSwitches = [];
+  // (arch-18) a file's switch sites, kept in the graph's store by its bytes: computeState's two passes and every later call
+  // read each executed file's text once
+  const sitesIn = (file, switches) => graph.memo(`switch-sites:${rel(file)}:${graph.hashFile(file)}:${switches.join(',')}`,
+    () => switchSites(graph.readText(file), rel(file), switches));
   for (const [file, declaration] of Object.entries(SHADER_DECLARED)) {
     if (!graph.isFile(abs(file))) { shaderProblems.push(`${file}: no such file`); continue; }
-    const { masked, problems } = maskShaderText(graph.readText(abs(file)), file, declaration.consts);
-    if (masked === null) shaderProblems.push(...problems.map((problem) => `${file}: ${problem}`));
-    else shaderMasked.set(abs(file), sha256(masked));
+    const { masked, problems, switches } = maskShaderText(graph.readText(abs(file)), file, declaration);
+    if (masked === null) { shaderProblems.push(...problems.map((problem) => `${file}: ${problem}`)); continue; }
+    // (a node the graph holds may name no file here: an untracked build output a module only names)
+    const named = [...executed].filter((other) => graph.isFile(other)).sort().flatMap((other) => (other === abs(file) ? switchSites(masked, rel(other), switches) : sitesIn(other, switches))
+      .map((name) => `${file}: its switch ${name} is named in ${rel(other)}${other === abs(file) ? ' outside its regions' : ''}`));
+    if (named.length) { shaderProblems.push(...named); continue; }
+    shaderMasked.set(abs(file), masked); // its masked text (graph.mjs rowsOf keys it: by bytes, or path-blind by its code)
+    shaderSwitches.push(...switches);
   }
-  const nodeRows = (files, options = {}) => graph.rowsOf(files, { ...options, masked: shaderMasked });
+  /** A tool file that names a masked switch: the step (a CPU or world one) cannot trust the mask. */
+  const shaderSwitchProblem = (file) => {
+    const named = shaderSwitches.length && !shaderMasked.has(file) && graph.isFile(file) ? sitesIn(file, shaderSwitches) : [];
+    return named.length ? `${rel(file)} names the shader switch ${named.join(', ')} that a masked region sets` : null;
+  };
+  const { pathBlind = false } = { ...DEFAULT_CONFIG, ...config };
+  const pageRows = (files, options = {}) => graph.rowsOf(files, { ...options, pathBlind, named, collect });
+  const nodeRows = (files, options = {}) => pageRows(files, { ...options, masked: shaderMasked });
   const core = H(...nodeRows(coreSet), ...envRows(environmentOf(executedOf(coreSet))),
     ...[...aggregateFiles].map((file) => `agg:${rel(file)}:${graph.hashFile(file)}`));
   const groups = Object.fromEntries(Object.entries(groupFiles).map(([group, files]) =>
@@ -486,7 +587,7 @@ export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, en
       }
     }
     for (const file of toolExecuted) {
-      const problem = dynamicProblem(file);
+      const problem = dynamicProblem(file) ?? (step.device === 'gpu' ? null : shaderSwitchProblem(file));
       if (problem) reasons.push(problem);
     }
     const declaredReads = toolExecuted.flatMap((file) => DECLARED_DYNAMIC[rel(file)]?.reads ?? []);
@@ -502,11 +603,12 @@ export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, en
       // the per-id files its own output rows name (266, `inputField`)
       ...step.outputs.filter((table) => inputTables[table]).map((table) => inputTables[table])])].sort();
     // (267) a step that declares the catalog keys its page draws keys their values, not the whole string catalogs
-    const catalogRows = step.catalogKeys ? catalogValues(step.catalogKeys) : [];
-    const keyedFiles = step.catalogKeys ? new Set([...toolFiles].filter((file) => !CATALOG_FILES.includes(rel(file)))) : toolFiles;
+    const catalogFiles = step.catalogKeys ? [...toolFiles].map(rel).filter(isCatalog) : [];
+    const catalogRows = step.catalogKeys ? catalogValues(step.catalogKeys, catalogFiles) : [];
+    const keyedFiles = step.catalogKeys ? new Set([...toolFiles].filter((file) => !isCatalog(rel(file)))) : toolFiles;
     const gpu = step.device === 'gpu';
     const tool = H(`step:${stepDefinition(step)}`,
-      ...(gpu ? graph.rowsOf : nodeRows)(new Set([...keyedFiles, ...foreignTables]), { exclude: ownFiles }),
+      ...(gpu ? pageRows : nodeRows)(new Set([...keyedFiles, ...foreignTables]), { exclude: ownFiles }),
       ...(gpu ? shaderRows : []),
       ...catalogRows,
       ...readFiles.map((file) => `read:${rel(file)}:${graph.hashFile(file)}`),
@@ -573,7 +675,7 @@ export function computeState({ root, steps = STEPS, worldSteps = WORLD_STEPS, en
   const world = computeWorldState({
     root, graph, world: data.world, steps: worldSteps, toolchain, schema: SCHEMA, fleetEntries: [...FLEET_ENTRIES.map(abs)],
     fleetKey: H(`core:${core}`, `roster:${roster}`, ...specsKey), builderKey, chainOf, rowOf, buildReadTables, dynamicProblem,
-    environmentOf, envRows, rowsOf: nodeRows, fleetCore: coreSet, loaderFiles: [...loaderFiles],
+    shaderSwitchProblem, environmentOf, envRows, rowsOf: nodeRows, fleetCore: coreSet, loaderFiles: [...loaderFiles],
     config: { ...worldConfig, declared: DECLARED_DYNAMIC, expandGlobs, stepDefinition },
   });
 
@@ -762,12 +864,14 @@ export function recordStep(manifest, name, ids, inKeys, after, { skip = new Set(
  * at the core): an id no input of its old key moved for has no input of its new key moved either. A stamp current under
  * `before` is re-taken the same way. The component lines move for every step that carried all of its ids (and the
  * shared lines); a step left with due ids keeps its lines, so its reasons stay true. Returns { step: { carried, left } }.
+ * (279) `leave`: steps that carry nothing. rekey.mjs --base takes `before` on an older copy of a file whose code did not
+ * move (comments only); the GPU steps key that file's bytes, which did move, so they stay due.
  */
-export function rekeyManifest(manifest, before, after) {
+export function rekeyManifest(manifest, before, after, { leave = new Set() } = {}) {
   const report = {}, whole = [];
   const carry = (name, view0, view1) => {
     const keys = manifest.keys[name] ?? {}, stamps = manifest.stamps?.[name] ?? {};
-    const rosterHolds = manifest.rosters?.[name] === view0.roster; // the resolver's first test (resolveChanged)
+    const rosterHolds = !leave.has(name) && manifest.rosters?.[name] === view0.roster; // the resolver's first test (resolveChanged)
     let carried = 0, left = 0;
     for (const id of view0.ids) {
       const recorded = keys[id], stamp = stamps[id];

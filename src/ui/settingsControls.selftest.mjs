@@ -120,8 +120,30 @@ assert.doesNotMatch(armorSvg, /#[0-9a-f]{6}/i, 'the armour overlay glyph carries
     'Resume shows while the panel pauses a live battle, Photo where a solo battle may open it, Leave while there is a battle to leave');
   assert.match(source, /if \(document\.hasFocus\(\) && !document\.hidden\) openPanel\(\);\n      else pauseToSettings\('pause'\);/,
     'a lost page pauses into Settings');
-  assert.match(source, /function relockRefused\(retryInMs: number\): void \{\n    if \(open \|\| !isBattleActive\(\)\) return;\n    pauseToSettings\('relock'\);/,
-    'a refused relock keeps the battle paused in Settings');
+  // (photo-from-pause-279) a refused relock keeps the battle paused in Settings unless a mode that owns the free pointer
+  // (photo mode) holds it. The receipt reads the order inside relockRefused (the closed-battle return, the owner guard
+  // and its return, then the pause), not adjacency; a planted body with no pause must fail it.
+  const relockOrderHolds = (text) => {
+    const body = text.match(/function relockRefused\(retryInMs: number\): void \{\n([\s\S]*?)\n  \}\n/)?.[1];
+    if (!body) return false;
+    let at = 0;
+    for (const step of [
+      /if \(open \|\| !isBattleActive\(\)\) return;/,
+      /const owner = input\.pointerUnlockOwner\(\);/,
+      /if \(owner !== null && owner !== 'settings'\) return;/,
+      /pauseToSettings\('relock'\);/,
+    ]) {
+      const hit = body.slice(at).match(step);
+      if (!hit) return false;
+      at += hit.index + hit[0].length;
+    }
+    return true;
+  };
+  assert.ok(relockOrderHolds(source), 'a refused relock keeps the battle paused in Settings, after the pointer owner\'s guard');
+  const plantNoPause = source.replace(/(function relockRefused[\s\S]*?)    pauseToSettings\('relock'\);\n/, '$1');
+  const plantPauseFirst = source.replace(/(    const owner = input\.pointerUnlockOwner\(\);\n    if \(owner !== null && owner !== 'settings'\) return;\n)(    pauseToSettings\('relock'\);\n)/, '$2$1');
+  assert.ok(plantNoPause !== source && !relockOrderHolds(plantNoPause), 'planted control: a relockRefused with no pause fails the order receipt');
+  assert.ok(plantPauseFirst !== source && !relockOrderHolds(plantPauseFirst), 'planted control: a pause before the pointer owner\'s guard fails the order receipt');
   assert.match(source, /if \(RESETTABLE_TABS\.has\(activeTab\)\) el\('div', 'cot-set-reset-row', body\)\.appendChild\(resetBtn\);/,
     'each resettable tab ends in its own Reset to defaults');
   assert.match(source, /const SETTINGS_TABS: readonly SettingsTab\[\] = \['controls', 'gameplay', 'interface', 'sound', 'graphics', 'accessibility'\];/,

@@ -3,7 +3,8 @@
 ## Current status
 
 - IDs and display names: `marksman_t55`, "Marksman (T-55)" (`src/vehicles/tankLabels.ts`); fleet group `marksman`.
-- Updated: 2026-11-03 (release 269, builder M over the registrar R0's registration).
+- Updated: 2026-11-30 (release 280: the T-80 family's rubber side skirts); first built 2026-11-03 (release 269, builder M over the
+  registrar R0's registration).
 - Owner request: "also add the Japanese type 87 SPAAG, UK Marksman, LVKV 9040 (swedish), K30 Bi Ho (korea), PZA Loara (poland)" (2026-11-03, with photographs of the Type 87, the Finnish T-55 Marksman, the Lvkv 9040 and the Loara), then the Leopard 2 Marksman ("produced in 2014 and 15 and started its service in 2016 under the designation ItPsv Leopard 2"); the coordinator settled six new playable ids, nothing existing changes, each built on its real
   base vehicle by composing on the fleet relative's own builders.
 - Implementation status: MEASURED PHOTOGRAPHIC BUILD (builder M). The fleet's T-55A hull and running gear exactly as
@@ -13,7 +14,7 @@
 - Qualification status: native fixture `src/vehicles/profiles/marksman.selftest.mjs` (both Marksmen, both qualities);
   photographic qualification (a dated packet under `docs/references/photos/`, registered in
   `tools/photo-reference-policy.mjs`) is owed and is the coordinator's: the as-built envelope is 8.24 m with the guns
-  forward x 3.34 m (the flexible skirts) x 3.71 m (the radar's top; whips out).
+  forward x 3.44 m (the rubber skirts) x 3.71 m (the radar's top; whips out).
 - Publication status: not published; worktree `~/cot-lanes/twin-aa-269`, branch `item/twin-aa-269` (from 2e24acea0c,
   the 268 round), uncommitted.
 - Current next action (coordinator): register `marksman.selftest.mjs`, then the generated tables for this id: combat
@@ -68,7 +69,7 @@ Finland tree.
 | Speed, reverse, traverse | 50 / 12 km/h (the T-55A's reverse) / 36 and 70 deg/s authored | the T-55's 50 km/h |
 | Gun arc | -10 / +85 degrees, 50 deg/s; the T-55A's curve dropped: the full -10 degrees all round (round 5: with the bores 0.50 m over the drums' axis the barrels and muzzle frames clear the stern at every bearing) | en.wikipedia; measured (builder M, round 5) |
 | 35 mm | APDS-T 146/131/117 mm, 61 dmg, 1,385 m/s, 40 rounds; HEI-T (HE channel) 56 dmg, 1,175 m/s, 460 rounds; 0.35 s | the Gepard 1A2's KDA rows, the same gun |
-| Dimensions | hull 6.04 m (the T-55A's), overall 8.24 m with the guns forward (the muzzles 4.70 m ahead of the hull's centre, the drums 3.54 m behind it), width 3.40 m over the flexible skirts' flared feet (3.27 m over the fenders), height 3.71 m (the radar's top 2.29 m over the 1.42 m ring) | as built; valka.cz's 2,705 mm with the radar up is not the drawn radar's (fix round 1 lowered it to photo 02's proportions) |
+| Dimensions | hull 6.04 m (the T-55A's), overall 8.24 m with the guns forward (the muzzles 4.70 m ahead of the hull's centre, the drums 3.54 m behind it), width 3.44 m over the rubber skirts (3.27 m over the fenders; release 280: the run's kick held inside |x| 1.72; was 3.40 m over the flared feet of round 5's cloth flaps), height 3.71 m (the radar's top 2.29 m over the 1.42 m ring) | as built; valka.cz's 2,705 mm with the radar up is not the drawn radar's (fix round 1 lowered it to photo 02's proportions) |
 | Fire axes | twin, x = +/-1.24 m, 0.50 m over the drums' axis (0.58 m over the ring and 0.16 m ahead of it), the bore mouths 4.615 m ahead of the axis; index 0 the right; the ring the T-55's (0, 1.42, -0.08) | `profiles/marksmanFrame.ts` |
 | Turret | the measured Marksman turret: its body's fourteen planar faces as plates, 35 mm walls and a 30 mm roof (CE +5 mm); the optics under the sights, the guns' pods as the external gun module; the gunner (+x) and the commander side by side | en.wikipedia (14.5 mm proof); valka.cz (roof 30 mm) |
 | Paint | spec coat and stock: `paint_cv90_mkiv`, the CV90 Mk IV's Swedish splinter woodland (green, black and a grey-green), the closest existing coat to Finland's three-tone | no new paint |
@@ -107,11 +108,62 @@ same vehicle that day do not carry it; it is what the published 4.82 m measures)
 The T-55A's hull and running gear as the T-55A builds them (`profiles/t54Family.ts` `buildT55AHull`): the 6.04 m
 hull, five 0.81 m road wheels a side, the 1.42 m roof and ring plane, the fender tanks and boxes, the two drums across the
 stern (photo 01: five road wheels, the T-55's deck, the drums), with the photograph's two hull options (fix round 1, both
-off by default, the T-55A and the Type 59 byte-identical): `flexibleSkirts`, seven thin pale flaps a side hung from a hem strip on the fender
-shelf's lip to 0.50-0.54 m over the ground (about 60 % of each road wheel showing), 2 cm seams between them, each flaring
-3-5 cm outboard at its foot (round 5: the front mudguards bare sheet metal, the drape dropped); and `smoothMudguards`, the front scoops without their pressed
+off by default, the T-55A and the Type 59 byte-identical): `rubberSkirts` (release 280; it replaced round 5's
+`flexibleSkirts` cloth flaps), the T-80 family's segmented rubber skirts, below; and `smoothMudguards`, the front scoops without their pressed
 ribs. Its turret: the adapter `t55` (0.97 m), the pods in the turret's paint (photo 01). Triangles (geometry receipt,
 HIGH): 24,665 (the T-55A 26,192).
+
+### Side skirts (release 280)
+
+The owner, 2026-11-30: "update the marksma t55 sideskirts too!", then "for the marksman, i t55, i wanted the skirts to look
+like how we did the t80 skirts". The first fix (eda76aa13f) built Finland's own rigid skirt from photos 01, P2 and P3:
+pale grey flat panels on a bolted rail, a front piece and a cutout. The owner's second call replaced it with the T-80
+family's skirts: `profiles/rubberSkirt.ts` `rubberSkirtRun` (release 274, t80-skirts-274), the same builder the T-80B
+marks, the T-80U X, the Oplot-M and the Object 292 hang. The builder is called as it is, with no copy and no Marksman
+variant. `profiles/t54Family.ts` `addRubberSkirts` (option `rubberSkirts`, `profiles/marksman.ts` its one caller) hangs
+it on the T-55's fender lip, per side:
+
+- seven separate sheets of black rubber (`hullRubber`, `cot:hull-rubber`, its tile broken up by `COT_RUBBER_TILES`; the
+  T-80B's look), about 0.79 m each over z -2.94 to 2.58, with open joints (2.5 cm or more) between them;
+- each under its own clamp strip and bolt row on the lip's outer face (|x| 1.643, top y 1.10);
+- alternate sheets at their own lean, each twisting along its length, the lower corners flared and curled, the hem
+  uneven, a beaded foot;
+- the foot at 0.65 m, so the sheets cover the track's top run and the wheels' top quarter, rising over the sprocket to
+  0.80 m at the rear (as the T-80's rises over its own). The T-55's fender stands 0.21 m over the track, where the T-80's
+  stands about 0.6 m over it. So a foot at the T-80's height (the wheel tops) would leave squat 0.26 m sheets, and the
+  0.45 m drop keeps the T-80's sheet shape;
+- the face leaning 4 cm out over the sheet's depth, the run's kick held inside |x| 1.72 (3.44 m over the skirts).
+
+The bucket is one switch. The T-80U X's own run is the same builder painted (`hullFixedPaintedBodywork`), and the stills
+show both beside this one. The builder gained one general option for this id, `part`. It tags each sheet
+`${part}:sheet${i}`, its clamp `${part}:clamp` and its bolts `${part}:bolt` through `profiles/namedPart.ts` (the merged
+mesh's `namedPartRanges`). Unset, the build is unchanged: the fleet geometry ledger holds every other caller
+byte-identical. The pale grey tone of the first fix (`paleGrey`, bucket `hullPaleGrey`) is gone with its panels.
+
+Not built: the T-80B's nose flaps over the front of the track (`t80Marks.ts` draws them, not the builder); the T-55's
+front scoops stay bare (`smoothMudguards`).
+
+Receipt: `src/vehicles/profiles/marksmanSkirts.selftest.mjs`. It casts horizontal rays from each side, reads the first
+drawn hit, and identifies each piece by its tag. It checks:
+- seven sheets in order along y 0.875, with open joints of at least 1.5 cm;
+- each sheet's clamp strip at y 1.07 on the fender lip, the sheet under it at 1.02 and nothing of the skirt over the
+  fender at 1.14;
+- each sheet at y 0.70, and the road wheels showing under the foot at 0.58;
+- the rear sheet's foot over the sprocket;
+- at least 5 of the 7 feet at their own |x|;
+- the run inside |x| 1.72, the sheets outboard of the track's edge (1.623), and at least 5 mm clear of every drawn gear
+  point under them;
+- the sheets drawn in `cot:hull-rubber` with `COT_RUBBER_TILES`.
+
+It passes at HIGH and LOW. The sheets reach |x| 1.640-1.720, and the gear clearance is 7.7 mm on the right and 12.9 mm on
+the left (the sprocket hub's hardware is nearest). A planted control retags the middle sheet and must break the count
+(6 sheets a side). The same receipt on the first fix (eda76aa13f) fails every read.
+
+Bounce: the movement sim was driven over trackGlitchSimulation's rough field (60 poses, wheel travel -210 to +275 mm),
+checking every gear point outboard of |x| 1.60 against the sheet's inner face at its height. The least clearance was
+7.7 mm, the sprocket's hub hardware, which is fixed to the hull. The wheels travel only vertically, inside the track's
+width (`~/cot-lanes/marksman-t55-skirts-280-notes/bounce-probe.{mjs,log}`). `tools/track-clip-audit.mjs
+--ids=marksman_t55 --exact` checks the bow and stern wraps at rest; it has no bounce mode.
 
 Round 4 (2026-11-04; a blind A/B judge preferred r2, c42fa5565d, over r3, b22cba2b36, in all 14 pairs: the lengthened turret
 was the wrong call): back to r2's proportions, the body 3.07 m long (r3 3.82 m), r2's elevation axis (0.16 m ahead of the
@@ -156,7 +208,7 @@ and `r5/` (round 5).
 
 ## Photographic references
 
-Saved under `~/cot-lanes/twin-aa-269-evidence/photos/marksman/` (comparison only; never shipped). This id is photo 01; 02-10 are the turret's detail.
+Saved under `~/cot-lanes/twin-aa-269-evidence/photos/marksman/` (comparison only; never shipped). This id is photo 01; 02-10 are the turret's detail. P2 and P3 (release 280, Finland's own skirt, the first fix eda76aa13f; superseded by the owner's T-80 skirts) were read on Commons and not saved.
 
 | # | Wikimedia Commons file | Author | Licence | Date |
 | --- | --- | --- | --- | --- |
@@ -170,6 +222,8 @@ Saved under `~/cot-lanes/twin-aa-269-evidence/photos/marksman/` (comparison only
 | 08 | [Kalustoesittely itsenäisyyspäivä 2015 13 Leopard 2 Marksman.JPG](https://commons.wikimedia.org/wiki/File:Kalustoesittely_itsen%C3%A4isyysp%C3%A4iv%C3%A4_2015_13_Leopard_2_Marksman.JPG) | MKFI | Public domain | 2015-12-06 |
 | 09 | [Markoni Marksman ‘03 EB 10’ (51294781146).jpg](https://commons.wikimedia.org/wiki/File:Markoni_Marksman_%E2%80%9803_EB_10%E2%80%99_(51294781146).jpg) | Alan Wilson from Peterborough, Cambs, UK | CC BY-SA 2.0 | 2021-05-23 |
 | 10 | [Marksman Anti-Aircraft System (50497475972).jpg](https://commons.wikimedia.org/wiki/File:Marksman_Anti-Aircraft_System_(50497475972).jpg) | Airwolfhound from Hertfordshire, UK | CC BY-SA 2.0 | 2020-10-10 |
+| P2 | [Parola Tank Museum 073 - T-55 (26793833929).jpg](https://commons.wikimedia.org/wiki/File:Parola_Tank_Museum_073_-_T-55_(26793833929).jpg) (a Finnish T-55M, left side: the skirts) | Richard Allen from Nottingham, UK | CC BY 2.0 | 2017-07-05 |
+| P3 | [Parola Tank Museum 072 - T-55 (38538663142).jpg](https://commons.wikimedia.org/wiki/File:Parola_Tank_Museum_072_-_T-55_(38538663142).jpg) (the same T-55M, front-left quarter: the front piece) | Richard Allen from Nottingham, UK | CC BY 2.0 | 2017-07-05 |
 
 ## Remaining work (coordinator)
 

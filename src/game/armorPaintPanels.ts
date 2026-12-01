@@ -592,9 +592,13 @@ export function* bakePaintPanelSteps(
   const users = new Map<THREE.BufferGeometry, THREE.Mesh[]>();
   const farStands: THREE.Mesh[] = [];
   const farOwners = new Set<THREE.Object3D>();
+  const oneDraws: THREE.Mesh[] = [];
   root.traverse((object) => {
     const mesh = object as THREE.Mesh & { isInstancedMesh?: boolean; isBatchedMesh?: boolean };
     if (!mesh.isMesh || mesh.isBatchedMesh || Array.isArray(mesh.material) || !mesh.material) return;
+    // (279) the far hull's one draw (vehicles/farHullDraw.ts) is no stand-in: its vertices sit in its pieces' owners'
+    // frames and its zones are a copy of its pieces'; once they are written it is told to copy them again (below)
+    if (mesh.userData.farHullDraw) { oneDraws.push(mesh); return; }
     if (armorPaintMode(mesh.material) < 1 || !mesh.geometry?.getAttribute('position')) return;
     // (267) an instanced draw is never baked; gear (a suspension joint's bosses) is bare at every instance
     if (mesh.isInstancedMesh) {
@@ -1152,6 +1156,10 @@ export function* bakePaintPanelSteps(
     bakedBy.set(geometry, armor);
     stats.farStands++;
     if (spend(position.count >> 2)) { yield; sliceStarted = performance.now(); }
+  }
+  // (279) the one draws copy their pieces' zones as they now stand (an event named for the attribute, so no import here)
+  for (const mesh of oneDraws) {
+    (mesh as THREE.Object3D<THREE.Object3DEventMap & Record<typeof PANEL_ZONE_ATTRIBUTE, object>>).dispatchEvent({ type: PANEL_ZONE_ATTRIBUTE });
   }
   const took = performance.now() - sliceStarted;
   stats.sliceMs = Math.max(stats.sliceMs, Math.round(took * 10) / 10);

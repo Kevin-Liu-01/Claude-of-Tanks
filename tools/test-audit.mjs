@@ -5,6 +5,7 @@
 //   node tools/test-audit.mjs            # the summary: counts, CPU-minutes and simulated wall time per tier
 //   node tools/test-audit.mjs --write    # rewrite docs/TEST-AUDIT.md (each receipt keeps the run time the page states)
 //   node tools/test-audit.mjs --write --retime   # ... with every run time read again
+//   node tools/test-audit.mjs --check    # exit 1 when --write would change the page, naming the receipts it would move
 //
 // The page's counts (decisions, suites, sections, each receipt's decision) are held to the tiers by
 // tools/selftest-tiers.selftest.mjs (auditCounts): a stale page fails it with "run node tools/test-audit.mjs --write".
@@ -187,6 +188,27 @@ export function auditCounts(text) {
 }
 
 /** file -> run time in ms, as an audit page's receipt rows state it ('n/a' rows are absent). */
+/**
+ * What a --write would change on the page: receipts it would add (registered, no row), drop (a row, not registered) or
+ * rewrite (decision, reason or coverage), and how many other lines (totals, notes) move. Empty when the page is current.
+ */
+export function pageDrift(expected, actual) {
+  const rows = (text) => new Map(text.split('\n').map((line) => [/^\| `([^`]+)` \| /.exec(line)?.[1], line]).filter(([file]) => file));
+  const want = rows(expected), have = rows(actual);
+  const drift = [];
+  for (const [file, line] of want) {
+    if (!have.has(file)) drift.push(`no row for registered receipt ${file}`);
+    else if (have.get(file) !== line) drift.push(`row differs for ${file}`);
+  }
+  for (const file of have.keys()) if (!want.has(file)) drift.push(`row for unregistered receipt ${file}`);
+  const others = (text) => text.split('\n').filter((line) => !/^\| `[^`]+` \| /.test(line));
+  const wantOthers = others(expected), haveOthers = others(actual);
+  let moved = Math.abs(wantOthers.length - haveOthers.length);
+  for (let index = 0; index < Math.min(wantOthers.length, haveOthers.length); index++) if (wantOthers[index] !== haveOthers[index]) moved++;
+  if (moved) drift.push(moved === 1 ? '1 other line differs (counts, totals or notes)' : `${moved} other lines differ (counts, totals or notes)`);
+  return drift;
+}
+
 function pageRunTimes(text) {
   const out = new Map();
   for (const line of text.split('\n')) {
@@ -199,7 +221,11 @@ function pageRunTimes(text) {
 if (process.argv[1] && process.argv[1].endsWith('test-audit.mjs')) {
   const page = join(TOOLS_ROOT, 'docs/TEST-AUDIT.md');
   let stated = new Map();
-  if (process.argv.includes('--write') && !process.argv.includes('--retime')) { try { stated = pageRunTimes(readFileSync(page, 'utf8')); } catch {} }
+  const check = process.argv.includes('--check');
+  let current = '';
+  try { current = readFileSync(page, 'utf8'); } catch {}
+  // --check builds the page as --write would (the stated run times kept) and compares it
+  if ((check || process.argv.includes('--write')) && !process.argv.includes('--retime')) stated = pageRunTimes(current);
   const observed = await receiptRunTimes();
   const audit = await auditRows({ runMsOf: (file) => stated.get(file) ?? observed(file) });
   const s = summary(audit);
@@ -209,5 +235,12 @@ if (process.argv[1] && process.argv[1].endsWith('test-audit.mjs')) {
   if (process.argv.includes('--write')) {
     writeFileSync(page, documentText(audit, s));
     console.log('wrote docs/TEST-AUDIT.md');
+  } else if (check) {
+    const drift = pageDrift(documentText(audit, s), current);
+    for (const line of drift) console.log(`test-audit --check: ${line}`);
+    if (drift.length) {
+      console.log('test-audit --check: docs/TEST-AUDIT.md is stale: run node tools/test-audit.mjs --write (the integrator does, never by hand)');
+      process.exitCode = 1;
+    } else console.log('test-audit --check: docs/TEST-AUDIT.md matches the registry');
   }
 }

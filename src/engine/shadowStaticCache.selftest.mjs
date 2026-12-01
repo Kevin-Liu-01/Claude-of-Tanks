@@ -6,6 +6,8 @@
 // and the router's use of the cache (renderLayers.ts).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import v8 from 'node:v8';
+import vm from 'node:vm';
 import * as THREE from 'three';
 import {
   STATIC_SHADOW_DEMOTE_FRAMES, STATIC_SHADOW_PROMOTE_FRAMES, STATIC_SHADOW_SETTLE_FRAMES, casterSignature, casterSignatureParts,
@@ -581,4 +583,90 @@ const copies = (log) => log.filter((e) => e.kind === 'copy').map((e) => `${e.fro
   assert.equal(Object.values(t.reasons).reduce((a, v) => a + v, 0), t.rebuilds[0], 'every re-render has its reason');
 }
 
-console.log('shadow static cache: pose/content invalidation, forced frames the ordinary way, two-pass render, promotion and demotion, the settle rule, arming, fail-open, router, the frame record PASS');
+// ---------------------------------------------------------------------------------------------- the partition's lifetime
+// (roster-growth-279) no lighting update keeps the scene's last children: an arming one refills the partition from the
+// scene, and one that arms nothing (the Garage's dormant lighting disarms every frame; a disabled or a forced frame)
+// drops it: the partition held the last battle's tanks (their geometry and paint
+// canvases) through the Garage until the next battle. Control: a cache that keeps its partition keeps the tank alive.
+v8.setFlagsFromString('--expose-gc');
+const collect = vm.runInNewContext('gc');
+const settleGc = async () => { for (let i = 0; i < 3; i++) { await new Promise((done) => setTimeout(done, 0)); collect(); } };
+for (const garage of ['armed', 'disarm', 'disabled', 'forced']) {
+  const f = fixture();
+  const cache = createShadowStaticCache();
+  settle(f, cache);
+  assert.equal(frame(f, cache).handled, true);
+  let ref = null;
+  (() => {
+    const battleTank = new THREE.Group(); battleTank.name = 'battle-tank';
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+    hull.castShadow = true; hull.name = 'battle-hull';
+    battleTank.add(hull);
+    f.scene.add(battleTank);
+    const r = frame(f, cache);
+    assert.ok(renders(r.log).at(-1).drawn.includes('battle-hull'), 'the battle draws its tank in the dynamic layer');
+    f.scene.remove(battleTank); // the Garage return disposes and detaches it
+    ref = new WeakRef(battleTank);
+  })();
+  if (garage === 'disarm') cache.disarm();
+  else if (garage === 'armed') cache.beginFrame({ scene: f.scene, lights: [f.light], forced: false, enabled: true });
+  else frame(f, cache, garage === 'disabled' ? { enabled: false } : { forced: true });
+  await settleGc();
+  assert.equal(ref.deref(), undefined, `${garage}: the cache keeps no caster the scene let go`);
+  // the next frames draw what they drew before: the partition is refilled before any cascade reads it
+  const r = frame(f, cache);
+  assert.equal(r.handled, true, `${garage}: the next frame takes the cascade`);
+  const passes = renders(r.log);
+  // a disarm left the copy valid (reuse: the dynamic layer alone); a disabled or forced frame re-renders the static layer
+  assert.equal(passes.length, garage === 'disabled' || garage === 'forced' ? 2 : 1);
+  if (passes.length === 2) assert.deepEqual(passes[0].drawn, ['terrain', 'trees', 'moored-hull', 'crate']);
+  assert.deepEqual(passes.at(-1).drawn, ['tank-proxy'], 'the dynamic layer: the scene\'s own casters, as before');
+}
+{
+  // the control: the same tank, held by a partition nothing dropped (the scene's children as an armed frame saw them)
+  const f = fixture();
+  const kept = [];
+  let ref = null;
+  (() => {
+    const battleTank = new THREE.Group();
+    f.scene.add(battleTank);
+    kept.push(...f.scene.children);
+    f.scene.remove(battleTank);
+    ref = new WeakRef(battleTank);
+  })();
+  await settleGc();
+  assert.ok(ref.deref(), 'control: a kept partition keeps the tank alive, so the pin above can fail');
+  assert.ok(kept.length);
+}
+
+// (roster-growth-279) the casters a battle left: a released world root whose moving crate was promoted, its children in
+// the cover lists. The Garage's dormant lighting only disarms, which keeps the cover and the promoted (the control: the
+// world stays reachable); releaseCasters (run at the battle scope's end, lighting.ts) lets it go, and the next frames
+// draw as a fresh cache's do.
+for (const release of [false, true]) {
+  const f = fixture();
+  const cache = createShadowStaticCache();
+  settle(f, cache);
+  frame(f, cache);
+  let ref = null;
+  (() => {
+    for (let i = 0; i < 3; i++) frame(f, cache, { mutate: () => { f.crate.position.x += 1; f.crate.updateMatrixWorld(); } });
+    assert.ok(cache.telemetry().promoted >= 1, 'setup: the moving crate is promoted');
+    f.scene.remove(f.world); // the world released at the Garage
+    ref = new WeakRef(f.world);
+    for (const key of ['world', 'terrain', 'trees', 'props', 'hull', 'crate']) delete f[key];
+  })();
+  cache.disarm(); // the Garage's dormant lighting
+  if (release) cache.releaseCasters();
+  await settleGc();
+  if (!release) { assert.ok(ref.deref(), 'control: disarm alone keeps the released world\'s casters (cover, promoted)'); continue; }
+  assert.equal(ref.deref(), undefined, 'releaseCasters: the released world is unreachable through the cache');
+  assert.equal(cache.telemetry().promoted, 0, 'and nothing stays promoted');
+  // the first frame on the next scene draws every caster it has (the ordinary render, or the cache's static rebuild and its
+  // dynamic layer): nothing of the scene is left out by the release
+  const g = fixture();
+  const first = renders(frame(g, cache).log).flatMap((p) => p.drawn).sort();
+  assert.deepEqual(first, ['crate', 'moored-hull', 'tank-proxy', 'terrain', 'trees'], 'the next frame draws all of the scene\'s casters');
+}
+
+console.log('shadow static cache: pose/content invalidation, forced frames the ordinary way, two-pass render, promotion and demotion, the settle rule, arming, fail-open, router, the frame record, the partition lifetime PASS');

@@ -87,7 +87,10 @@ export const WIRE_VERSION = 13;
 // tank_turbo and tank_air_spin events.
 // flip-boost-276 (no bump: the match build's prediction and authority digests already part builds that differ): the air
 // spin a dodge, the movement checkpoint's version 11 (flag bit 13, the flight's dodge spent), the migration extras'
-// airSpinReadyIn and flipUsed, and tank_air_spin's readyS.
+// airSpinReadyIn and the spent dodge's, and tank_air_spin's readyS.
+// thrust-boosts-279 (rides 279's 18, Main's ruling): the air spin a boost, nozzles as plain force vectors and five a
+// flight; the movement checkpoint's version 12 (its 64th value the boost, flag bits 13-15 the boosts spent), which the
+// migration keyframe's hull exact carries in its version and flag bytes (no field of its own).
 // 16 (combined-arms-276, release 276): a new battle mode id, Combined Arms (BATTLE_MODE_IDS), which a 275 Rooms Worker or
 // tab would refuse or play as Standard: a 275 tab and a 276 tab never share a match. The wire is unchanged (13). The Rooms
 // Worker ships first. One bump for the release: a later 276 change rides 16 unreleased.
@@ -95,7 +98,13 @@ export const WIRE_VERSION = 13;
 // strikes an Air Support aircraft where its path enters the airframe's boxes, of either side (friendly fire), and a downed
 // aircraft's wreck is a solid the hulls meet and the rounds stop on (the mode state's `air.wrecks`, the migration
 // checkpoint's `wrecks`). The wire is unchanged (13). The Rooms Worker ships first. A later 277 change rides 17 unreleased.
-export const PROTOCOL_VERSION = 17; // wire 13 (u32 action bits)
+// 18 (mp-migration-drift-279, release 279): the migration keyframe a 278 build cannot read (each live hull exact, 276's
+// `hull` for 275's `motion`, `integrator` and the spin's extras; the brains and ways; the authority's kill-credit
+// ledgers) and authority rules a 278 build plays otherwise (a damaged gun's dispersion online, one weapons order, one
+// contact footprint). The keyframe now names its own layout as well (migrationState.ts MIGRATION_KEYFRAME_LAYOUT), which
+// refuses a keyframe of another build between peers the HELLO's build check admits (the authority's code differs
+// alone, or an unstamped build). The wire is unchanged (13). A later 279 change rides 18 unreleased.
+export const PROTOCOL_VERSION = 18; // wire 13 (u32 action bits)
 
 export const TICK_HZ = 60;
 /**
