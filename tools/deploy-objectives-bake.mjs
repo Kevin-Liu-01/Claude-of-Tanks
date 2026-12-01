@@ -19,6 +19,8 @@ import { createMatchPlacement, matchPlacementAnchors, placementTankRadius } from
 import { createMatchModeController } from '../src/sim/matchModes.ts';
 import { matchRulesetFor, rulesetBattlefield, rulesetObjectiveAxisM, terrainVariantFor } from '../src/sim/matchRuleset.ts';
 import { planSoloProvingRange } from '../src/game/provingRange.ts';
+// (arch-25) the fleet registers first: specs.ts alone lists 5 base ids, and the bot pool below came from those
+import '../src/vehicles/fleetRegistration.ts';
 import { BOT_TANK_IDS, getSpec } from '../src/vehicles/specs.ts';
 import { MAP_IDS } from '../src/world/maps/index.ts';
 
@@ -47,6 +49,8 @@ function rounded(value) {
   }
   return typeof value === 'number' ? Math.round(value) : value;
 }
+
+if (BOT_TANK_IDS.length < 100) throw new Error(`deploy-objectives-bake: ${BOT_TANK_IDS.length} bot ids: the fleet did not register (import src/vehicles/fleetRegistration.ts first)`);
 
 function openingState(mapId, mode, world) {
   const ruleset = matchRulesetFor(mode, null, null);

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+// (arch-25) the fleet registers first: specs.ts alone lists 5 base ids over 4 nations, and this check passed vacuously
+import '../vehicles/fleetRegistration.ts';
 import { TANK_SPECS, ALL_TANK_IDS } from '../vehicles/specs.ts';
 import {
   ENEMY_NATION_OPTIONS, SIDES_MODES, TEAM_ARRANGEMENT_STORAGE_KEY, enemyNationSpecNations, isEnemyNationId,
@@ -13,6 +15,7 @@ import { CAMPAIGN_ENEMY_NATIONS } from './campaignOperations.ts';
 // the campaign's nation spellings, and the per-mode store round-trips clamped values.
 const fleetNations = new Set(ALL_TANK_IDS.map((id) => String(TANK_SPECS[id]?.nation || '')));
 const covered = new Set(ENEMY_NATION_OPTIONS.flatMap((option) => option.specNations));
+assert.ok(ALL_TANK_IDS.length > 100 && fleetNations.size > 10, `the whole registered fleet (${ALL_TANK_IDS.length} ids, ${fleetNations.size} nations)`);
 for (const nation of fleetNations) assert.ok(covered.has(nation), `${nation}: a fleet nation is an arrangement option`);
 assert.equal(new Set(ENEMY_NATION_OPTIONS.map((option) => option.id)).size, ENEMY_NATION_OPTIONS.length, 'ids are unique');
 for (const [id, nations] of Object.entries(CAMPAIGN_ENEMY_NATIONS)) {

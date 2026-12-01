@@ -166,7 +166,10 @@ export const SELFTEST_GRAPH_GUARD = `--import=${new URL('./assert-graph-guard.mj
 // ...and tools/selftest-observe.mjs: what the receipt and every process it starts read, listed and probed (266), which
 // keys its PASS beside the static closure and selects it in lane mode. It records only with an observe directory.
 export const SELFTEST_OBSERVER = `--import=${new URL('./selftest-observe.mjs', import.meta.url).href}`;
-const SELFTEST_PRELOADS = [SELFTEST_GRAPH_GUARD, SELFTEST_OBSERVER];
+// ...and tools/roster-read-guard.mjs (arch-25): a receipt that reads the tank roster before the fleet registered fails,
+// naming the cause (specs.ts alone lists 5 base ids; two receipts passed vacuously on them)
+export const SELFTEST_ROSTER_GUARD = `--import=${new URL('./roster-read-guard.mjs', import.meta.url).href}`;
+const SELFTEST_PRELOADS = [SELFTEST_GRAPH_GUARD, SELFTEST_OBSERVER, SELFTEST_ROSTER_GUARD];
 
 // The environment the result cache keys receipts on: a copy taken before the run directory is
 // set, without it. The directory's path changes every run and a receipt reads only what its own

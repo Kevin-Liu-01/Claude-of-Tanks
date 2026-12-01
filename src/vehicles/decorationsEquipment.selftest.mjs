@@ -1,3 +1,5 @@
+// roster-guard: partial roster on purpose: the baseline cargo sweep reads the base roster before fleetFactory registers the
+// rest (2c22d203d8), so the fixtures it pins stay the base ids' (tools/roster-read-guard.mjs, arch-25)
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {

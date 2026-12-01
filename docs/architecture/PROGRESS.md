@@ -404,3 +404,30 @@ One entry per round: what was found, what changed, the checks run and what the p
   the receipt's formatter grep matches the literal (a reworded copy passes it), and a row for an id outside the roster
   is now dropped where the old gun-junction writer kept it (no ledger holds one).
 
+## Round 25: arch-25, no receipt reads a partial tank roster (T-roster-1, 2026-11-30)
+
+- Found: `src/vehicles/specs.ts` evaluated alone lists 5 ids; the spec packs push the rest and fleetRegistration.ts seals
+  the roster (`finalizeFirstPartyRoster`). A static census of the 312 files naming a roster export, then three read-only
+  audits of the 69 whose static closure lacks the fleet (computed imports and callers followed), found 4 that read the
+  partial roster on every run: `src/game/teamArrangement.selftest.mjs` (every fleet nation an option, over 4 nations),
+  `tools/photo-reference-policy.selftest.mjs` (its concept control `undefined`), `tools/spawn-points-probe.mjs` (the widest
+  of 5 hulls) and `tools/deploy-objectives-bake.mjs` (its bot pool). No player path: the browser registers at boot.
+- Ruling (Main): B. The four register the fleet first (the receipts gained non-vacuity asserts and pass on the whole
+  fleet: no hidden defect). `tools/roster-read-guard.mjs`, preloaded by run-selftests into every receipt child and what it
+  starts, rewrites only this checkout's specs.ts as it loads (nothing that ships changes): the roster exports become views
+  (one per array, so aliases stay the same object) that, until `finalizeFirstPartyRoster` seals the roster, let only
+  registration code through (a module under src/vehicles that is no receipt: packs register whenever they are imported,
+  often outside fleetRegistration's order) and throw for any other reader, naming it. Opt-out: a line
+  `roster-guard: partial roster on purpose` in the file (decorationsEquipment's baseline sweep). A, the same guard in shipped
+  specs.ts, is deferred to a release that moves the fleet core anyway (it re-keys every step).
+- The first design marked the registration with an import at the top of fleetRegistration.ts: 148 receipts tripped (packs
+  imported directly register before that mark); sealing at finalize with the caller check trips none wrongly. A second
+  miss, caught by `rosterPolicy.selftest`: a view per export broke `TANK_CATALOGS.bots === PRODUCTION_TANK_IDS`; one view per
+  array keeps it.
+- Spawn probe, fixed (41,926 points, 33 maps x 14 modes x 3 seeds): widest hull 5.83 m (4.97 before); blocked, overlap and
+  crushable 0 before and after; facesAway in infected mode 267 (280 before), an existing finding.
+- Receipt `tools/roster-read-guard.selftest.mjs`: a planted read of specs.ts alone fails naming the cause and the reader;
+  registered first every export reads the whole roster and the catalogs alias; a lone pack registers and only a reader
+  after it fails; the opt-out reads 5; control: without the preload the planted read passes on 5; the rewrite refuses a
+  moved declaration or finalize. Uncached pre and core with the guard: no receipt trips but the opt-out one.
+
