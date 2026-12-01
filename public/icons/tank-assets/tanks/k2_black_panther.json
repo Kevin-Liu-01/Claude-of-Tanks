@@ -673,7 +673,7 @@
       }
     ]
   },
-  "geometryHash": "be576b1d",
+  "geometryHash": "cfd350f7",
   "metadataHash": "71711447",
   "presentationAnchor": {
     "xM": -0.0001,
@@ -701,7 +701,7 @@
       "trackPadSimplified": 1,
       "armorPaint": 10,
       "hullRubber": 1,
-      "gunmetal": 8,
+      "gunmetal": 7,
       "opticGlass": 3,
       "unclassified": 17,
       "gearShadow": 1,
@@ -756,15 +756,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27624,
-      "sha256": "829c281b012afc659160d8565a96980f78a62c00b977e37f65f3b75219333541",
+      "bytes": 27620,
+      "sha256": "809930cea5c5ccf3b578e1f00133c7712643d8611cebfc77c005bb50307155e4",
       "thumbnail": {
         "file": "thumbs/k2_black_panther_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11284,
-        "sha256": "29368a907bd5afd86a42fe5c5030febaa7c401dba6c61167db0c4fb74c2539de",
+        "bytes": 11290,
+        "sha256": "b73f4a1ca9eb601be9fb786f0c899f4716ae0975fe696afa958594cf699dfd4a",
         "frame": [17,107,225,249]
       }
     },
@@ -773,8 +773,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11292,
-      "sha256": "ee1652c6c7c971929661e06c4fae346a9f4f02f55dca8aab3328c3f5bcb6abde"
+      "bytes": 11318,
+      "sha256": "bd21b3999c11a9305c2d80e58fdf46d8715ca32300894080e22fbe9cede541d0"
     },
     "side": {
       "file": "k2_black_panther_side.webp",

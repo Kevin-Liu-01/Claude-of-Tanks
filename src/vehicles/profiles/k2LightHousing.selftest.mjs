@@ -19,11 +19,17 @@
 //  6 one box: at gun -10, 0 and +20, no drawn ray of rule 1 travels more than 12 mm through air inside the box's run over
 //    the turret (its section from its rear, z -0.0065, to the lid joint, z 0.3796: the top line, the floor circle r 0.461 to
 //    46.9 deg and on to the lip): no slot, no V, no daylight between box and turret, and no void under a sheet.
+//  7 pocket (r3; Kevin 2026-11-30: close the gun-port cavity; the K2): the mantlet's upper rear is filled to the light
+//    box's floor circle (k2X.ts addPocketFill). a: no corner of the fill enters any turret stock over gun -10..+20 (0.25 deg). b: rule 1's
+//    eye sweep, aimed at a grid over the pocket (gun frame x -0.2888..0.4018, the box's width 1 mm inside the light seat's
+//    own sides; y 0.03..0.335; z 0.20..0.53; 44 deg or more forward of up), at gun -10, 0, 10, 15 and 20: at most
+//    POCKET_RAYS_MAX rays first meet turret or recoil stock in the pocket (the seam's edge-on slivers).
 //  4 lamp: one searchlight on the light's glass, lit at rest; its cone takes in no vertex of its own barrel outside the
 //    vehicle's CN-7 beam clearance, and no other stock within 3 m; its lower edge meets the ground 15..150 m ahead at gun 0.
 //  5 pool: two of these vehicles at night through the night-light runtime: the scene holds exactly the budget's lights,
 //    none casting a shadow.
-// Controls: COT_K2_LIGHT_ROOT=<a checkout> runs this on that tree (reverted controls: r1 034c30dd82 fails 6 on the slot,
+// Controls: COT_K2_LIGHT_ROOT=<a checkout> runs this on that tree (reverted controls: r2 6b0bef8e20 fails 7 on the K2, no
+// fill and 2116 rays into the pocket; r1 034c30dd82 fails 6 on the slot,
 // both ids, and 3 on the K2B, its lip 137 mm into the roof at -10; the base ea6f4bdba8 fails 1, 2, 3 (K2B), 4 and 6);
 // COT_K2_LIGHT_CONTROL=planted deletes the light box's fill and its run over the turret, its lid a sheet over a void again
 // (1, 2 and 6 fail); COT_K2_LIGHT_CONTROL=capsule shrinks the beam clearance to nothing (4 fails).
@@ -95,6 +101,10 @@ const CAMERAS = {
   k2_black_panther: { eye: [-4.651, 1.858, 6.024], at: [0, 2.343, 0], gunDeg: 0 },
   k2b: { eye: [12.958, 0.362, 3.750], at: [0, 2.285, 0], gunDeg: -0.2 },
 };
+const POCKET_IDS = ['k2_black_panther']; // rule 7's ids (the K2B's pocket lands with its loft cut)
+// rule 7's allowance: rays that graze the pocket's 8 mm concentric seam edge-on (Main accepted the seam's 1-2 px lines,
+// 2026-12-01); r3 measures 39 on the K2, 6b0bef8e20 2116
+const POCKET_RAYS_MAX = 40;
 const failures = [], report = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
 
@@ -296,6 +306,63 @@ for (const id of ['k2_black_panther', 'k2b']) {
     setPitch(0);
     report.push(`${id}: 6 one box: ${marched} rays through the run's box at gun -10/0/20, ${inside} with air more than 12 mm inside the run (deepest ${(deepAir * 1000).toFixed(0)} mm)`);
     check(marched > 0 && inside === 0, `${id}: 6 ${inside} rays see air inside the box's run over the turret: a slot (${insideAt.join('; ')})`);
+
+    if (POCKET_IDS.includes(id)) {
+    // 7 pocket (r3): the mantlet's upper rear is filled to the light box's floor circle, so no eye sees into the pocket
+    // between the mantlet and the turret, and the fill rides the turret clear at every pitch
+    // the pocket over the box's width, 1 mm inside the light seat's sides (whose own faces are the turret's exterior)
+    const POCKET = { min: new T.Vector3(-0.2888, 0.03, 0.20), max: new T.Vector3(0.4018, 0.335, 0.53) };
+    const inPocket = (p) => inBox(p, POCKET, 0) && Math.atan2(p.z, p.y) > 44 * DEG;
+    const fillVerts = [];
+    for (const mesh of gunStock.filter((o) => /^gunMount/.test(o.name))) {
+      const pos = mesh.geometry.getAttribute('position'), m = new T.Matrix4().multiplyMatrices(gunInv(), mesh.matrixWorld);
+      for (let i = 0; i < pos.count; i++) {
+        const v = new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m);
+        // the fill's own corners (k2X.ts K2_POCKET_FILL): on its sides, on its outline (the floor circle, its floor, wall, ceiling)
+        const [fx0, fx1] = id === 'k2b' ? [-0.3157, 0.4314] : [-0.3300, 0.4450];
+        if (Math.abs(v.x - fx0) > 1e-4 && Math.abs(v.x - fx1) > 1e-4) continue;
+        const onOutline = Math.abs(Math.hypot(v.y, v.z) - 0.461) < 2e-4 || Math.abs(v.y - 0.045) < 2e-4 || Math.abs(v.z - 0.533) < 2e-4 || Math.abs(v.y - 0.318) < 2e-4;
+        if (!onOutline || v.y < 0.04 || v.y > 0.33 || v.z < 0.30 || v.z > 0.54 || fillVerts.some((q) => q.distanceToSquared(v) < 1e-8)) continue;
+        fillVerts.push(v);
+      }
+    }
+    let fillEntries = 0, fillDeepest = 0, fillAt = '';
+    for (let deg = -10; deg <= 20 + 1e-9; deg += 0.25) {
+      setPitch(deg);
+      for (const v of fillVerts) {
+        const d = depthIn(turretStock, v.clone().applyMatrix4(gun.matrixWorld));
+        if (d <= 0.0005) continue;
+        fillEntries++;
+        if (d > fillDeepest) { fillDeepest = d; fillAt = `${v.toArray().map((q) => q.toFixed(3))} at ${deg} deg`; }
+      }
+    }
+    let pocketRays = 0, intoPocket = 0; const pocketAt = [], pocketByPitch = {};
+    for (const deg of [-10, 0, 10, 15, 20]) {
+      setPitch(deg);
+      const ginv = gunInv(), toW = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(gun.matrixWorld), ctr = toW(0.06, 0.2, 0.38);
+      pocketByPitch[deg] = 0;
+      for (let yaw = 0; yaw < 360; yaw += 15) for (const el of [-15, 0, 15, 35]) {
+        const eye = ctr.clone().add(new T.Vector3(Math.sin(yaw * DEG) * Math.cos(el * DEG), Math.sin(el * DEG), Math.cos(yaw * DEG) * Math.cos(el * DEG)).multiplyScalar(4));
+        for (let ix = 0; ix <= 7; ix++) for (let iy = 0; iy <= 4; iy++) for (let iz = 0; iz <= 7; iz++) {
+          const target = toW(POCKET.min.x + (POCKET.max.x - POCKET.min.x) * ix / 7, POCKET.min.y + (POCKET.max.y - POCKET.min.y) * iy / 4,
+            POCKET.min.z + (POCKET.max.z - POCKET.min.z) * iz / 7);
+          const h = castFirst(eye, target.clone().sub(eye).normalize());
+          pocketRays++;
+          if (!h || (under(h.object, gun) && !under(h.object, recoil))) continue;
+          const local = h.point.clone().applyMatrix4(ginv);
+          if (!inPocket(local)) continue;
+          intoPocket++; pocketByPitch[deg]++;
+          if (pocketAt.length < 8) pocketAt.push(`gun ${deg} yaw ${yaw}/${el}: ${h.object.name}@${local.toArray().map((v) => v.toFixed(3))}`);
+        }
+      }
+    }
+    setPitch(0);
+    report.push(`${id}: 7 pocket: fill vertices ${fillVerts.length}, entries into turret stock over -10..20 ${fillEntries} (deepest `
+      + `${fillDeepest.toFixed(4)} m${fillAt ? ` at ${fillAt}` : ''}); ${intoPocket} of ${pocketRays} rays see turret or recoil stock in the pocket `
+      + `(${Object.entries(pocketByPitch).map(([d, n]) => `gun ${d}: ${n}`).join(', ')})`);
+    check(fillVerts.length > 0 && fillEntries === 0, `${id}: 7 the pocket fill enters the turret's stock at ${fillEntries} vertex-poses, ${fillDeepest.toFixed(4)} m deep (${fillAt})`);
+    check(intoPocket <= POCKET_RAYS_MAX, `${id}: 7 ${intoPocket} rays (allowed ${POCKET_RAYS_MAX}) see into the mantlet's pocket (${pocketAt.join('; ')})`);
+    }
 
     // 4 lamp
     setPitch(0);

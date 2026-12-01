@@ -90,7 +90,7 @@
   "k1a1": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"9eaebd5b9306ce83","gun":"1969a332c744d7ee"}},
   "k1e1": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"17d9e1c37addca7d","gun":"f5eab06239c7fc75"}},
   "k21": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"c5f3b002bc2fa877","gun":"ca343a9fa983e354"}},
-  "k2_black_panther": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"965fc6f6c4679298","gun":"9e309aa56f28101d"}},
+  "k2_black_panther": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"77b315c94fb09202","gun":"ad47f90788ad033f"}},
   "k2b": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"9bc3d799f191edda","gun":"9332acd1361eae70"}},
   "k30_biho": {"status":"closed","kind":"turret","mouths":2,"geometry":{"turret":"a6b8733076e78db2","gun":"500cc3cc7d523d5f"}},
   "kf41_lynx": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"4c5521cbd3502edc","gun":"49ba9c9013b72e2c"}},
