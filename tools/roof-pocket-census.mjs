@@ -26,6 +26,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import './tank-surface-collect.mjs'; // node canvas shim: builders paint their canvas textures as in the browser
+import { writeCensusLedger } from './census-ledger.mjs';
 import { uniqueIds } from './id-list.mjs';
 import { ENVELOPE_GAP_M, OWNER_RULES, POCKET_CLASSES, POCKET_MIN_AREA_M2, POCKET_MIN_DEPTH_M, RAISED_ROOF_Y, VOXEL_M, ownerSoups, pocketClasses, roofPockets } from './roof-pocket.mjs';
 import { betweenBuilds } from './build-loop-yield.mjs';
@@ -41,6 +42,8 @@ const CLASSES = POCKET_CLASSES;
 if (LEDGER_PATH && flag('update') === flag('check')) { console.error('roof-pocket ledger: pass exactly one of --update or --check'); process.exit(2); }
 if (LEDGER_PATH && (flag('turret-alone') || flag('no-envelope'))) { console.error('roof-pocket ledger: the ledger measures the turret on its hull, its swept clearance left out; --turret-alone and --no-envelope are for comparison only'); process.exit(2); }
 
+// the fleet registers the whole roster as it loads (specs.ts alone lists a handful): the ledger writer drops ids not in it
+await import('../src/vehicles/tankFactory.ts');
 const { ALL_TANK_IDS } = await import('../src/vehicles/specs.ts');
 let ids = flag('all') ? [...ALL_TANK_IDS] : uniqueIds(opt('ids', '').split(',').map((s) => s.trim()).filter(Boolean), 'roof-pocket-census --ids');
 if (opt('from')) ids = ids.slice(Math.max(0, ids.indexOf(opt('from'))));
@@ -139,14 +142,9 @@ if (LEDGER_PATH) {
     if (diffs.length) { console.log(`${r.id}: ledger differs: ${diffs.join('; ')}`); problems++; }
   }
   if (flag('update')) {
-    // (arch-23) a whole-fleet update drops the rows of retired ids (the regen chain's run after a roster change), so the
-    // receipt's "no row for a retired id" never waits on a hand edit; a scoped run leaves other ids' rows alone
-    if (flag('all')) for (const id of Object.keys(book.tanks)) if (!ALL_TANK_IDS.includes(id)) { console.log(`${id}: retired, its row dropped`); delete book.tanks[id]; }
-    const tanks = Object.fromEntries(Object.keys(book.tanks).sort().map((id) => [id, book.tanks[id]]));
-    const head = JSON.stringify({ ...book, tanks: undefined }, null, 1).replace(/\n}$/, '');
-    const body = Object.entries(tanks).map(([id, row]) => `  ${JSON.stringify(id)}: ${JSON.stringify(row)}`).join(',\n');
-    writeFileSync(resolve(LEDGER_PATH), `${head},\n "tanks": {\n${body}\n }\n}\n`);
-    console.log(`roof-pocket ledger: wrote ${rows.length - problems} row(s) to ${LEDGER_PATH} (${Object.keys(tanks).length} held)${problems ? `; ${problems} refused or unmeasured` : ''}`);
+    // (arch-24) the one census-ledger writer: sorted rows, retired ids dropped
+    const { held } = writeCensusLedger(resolve(LEDGER_PATH), book, { roster: ALL_TANK_IDS, allowDrop: Number(opt('allow-drop', '0')) || 0 });
+    console.log(`roof-pocket ledger: wrote ${rows.length - problems} row(s) to ${LEDGER_PATH} (${held} held)${problems ? `; ${problems} refused or unmeasured` : ''}`);
   } else {
     if (S.turretWithHull !== true || S.sweptClearanceM !== ENVELOPE_GAP_M) problems++;
     console.log(`roof-pocket ledger: ${problems ? `FAIL: ${problems} difference(s)` : `PASS: ${rows.length} tank(s) match ${LEDGER_PATH}`}`);

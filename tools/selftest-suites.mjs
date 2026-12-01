@@ -1201,6 +1201,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // arch-23 (T-gen-1): the roof-pocket ledger is a regen step after the geometry ledger, keyed by each id's ledger row:
     // a gun edit marks it on that id (and the ids built on it) alone; without rowReads the edit is missed
     'tools/changed-only/roof-pockets-step.selftest.mjs',
+    // arch-24: one writer for the census ledgers (gun junction, roof pockets, barrel alignment): a retired id's row dropped on
+    // every write, each committed ledger written back byte for byte, no tool keeps its own copy of the formatter
+    'tools/census-ledger.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',

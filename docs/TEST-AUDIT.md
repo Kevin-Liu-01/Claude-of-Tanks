@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 1980 | 429.3 |
+| KEEP | 1981 | 429.3 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 692 | 1223.0 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2673 | 1652.6 | 279.7 |
-| After: the default tier | 1980 | 429.3 | 70.2 |
+| Before: every receipt (npm test without the tiers) | 2674 | 1652.7 | 279.7 |
+| After: the default tier | 1981 | 429.3 | 70.2 |
 
 Default tier: 26.0 % of the whole registry's CPU; 46.9 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
 
@@ -843,7 +843,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (1980)
+## KEEP (1981)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -1362,8 +1362,8 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/audio/ambienceTeardown.selftest.mjs` | 5.3 | KEEP | audio contract, 5.3 s: 2026-11-02 audit F11: under the battle loader only its bed (the director's scene goes with the teardown's loop | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/botRouteStartCell.selftest.mjs` | 5.3 | KEEP | simulation rule, 5.3 s: 2026-10-28 (bot-wedge-264): no route starts from a grid cell the hull cannot drive out of (the Badlands mesa f | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/maps/kitBuildLatch.selftest.mjs` | 5.3 | KEEP | world rule, 5.3 s: 2026-11-02 audit R2: the wall and fence kits' bands and fit throw when read before their build | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/changed-only/roof-pockets-step.selftest.mjs` | 5.1 | KEEP | test, gate or release tooling, 5.1 s: arch-23 (T-gen-1): the roof-pocket ledger is a regen step after the geometry ledger, keyed by each id's ledger | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/lifeReset.selftest.mjs` | 5.1 | KEEP | game flow, 5.1 s: lifeReset.selftest — a respawn and a new battle start clean (life-reset-279; Kevin 2026-11-24, live 276, a tra | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/changed-only/roof-pockets-step.selftest.mjs` | 5.1 | KEEP | test, gate or release tooling, 5.1 s: arch-23 (T-gen-1): the roof-pocket ledger is a regen step after the geometry ledger, keyed by each id's ledger | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/collisionManifestIndex.selftest.mjs` | 5.0 | KEEP | server service, 5.0 s: 2026-10-14 (physics stream): every base and variant shard matches its index.json entry (the loaders' check) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.casemateLay.selftest.mjs` | 5.0 | KEEP | game flow, 5.0 s: 2026-10-03 (bots lane): an engaged casemate keeps its bow on its target (scoots, jinks, cover). | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.underFire.selftest.mjs` | 5.0 | KEEP | game flow, 5.0 s: 2026-10-04 (physics lane): a fresh contact is no starved trigger; under fire in the open a settle holds nothin | default tier (npm test, the release gate; lane mode by its closure) |
@@ -1518,6 +1518,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/audio/weaponCensus.selftest.mjs` | 2.4 | KEEP | audio contract, 2.4 s: gun-reports-269: the weapon census (every key the fleet fires has a row; loader makes from the layouts) is the | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/builderLoadFailure.selftest.mjs` | 2.4 | KEEP | vehicle rule, 2.4 s: 2026-11-02 audit R6: a failed interior-fill, turret-ring or prebuild chunk is asked again; the builder predica | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/concealerIndex.selftest.mjs` | 2.4 | KEEP | world rule, 2.4 s: 2026-11-02 audit M9: a felled tree's canopy found in constant time; a whole destroyed set restores linearly (c | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/census-ledger.selftest.mjs` | 2.3 | KEEP | tool contract, 2.3 s: arch-24: one writer for the census ledgers (gun junction, roof pockets, barrel alignment): a retired id's row | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/battleEntryLoadFailure.selftest.mjs` | 2.3 | KEEP | site, manual or app contract, 2.3 s: 2026-11-02 audit R6/F2: a failed deferred-warm or mission-attachment chunk no longer fails every later battle | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/structureAureole.selftest.mjs` | 2.3 | KEEP | renderer contract, 2.3 s: 2026-10-17 (the SKY lane, 227 SKY-03): a thin deck's aureole — the solids' soft shadow under Whiteout's stratu | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.honestSenses.selftest.mjs` | 2.3 | KEEP | game flow, 2.3 s: round 2 (the critic's E5/E6): the scout kite, the no-ram lane and the zone sortie act only on hulls the side s | default tier (npm test, the release gate; lane mode by its closure) |
