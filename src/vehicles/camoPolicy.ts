@@ -174,12 +174,20 @@ const AUTHORED_PAINT_IDS_AFTER_271 = Object.freeze(['paint_object292'] as const)
  * southAfricaSpecs.ts). paint_olifant_mk1b keeps its recipe for the TTD and saved selections. Appended after 272's
  * saved catalog indices (272 is live, so its order holds). */
 const AUTHORED_PAINT_IDS_AFTER_272 = Object.freeze(['paint_olifant_mk1b_2'] as const);
+/** Release 280 (Kevin 2026-12-01: "keep todays camo as a unique camo"): the Leopard 1A3 DK's olive drab under black and
+ * earth bands and the Leopard 1A5 DK's 1990s three-tone (denmarkSpecs.ts), each its tank's stock. Their coats sit within
+ * a shade of the Challenger 2E's and the K1A1's Signatures, so they are paints by the owner's call (OWNER_OWN_PAINT_TANK_IDS). Appended after 275's Signatures, so no saved catalog index moves. */
+const AUTHORED_PAINT_IDS_AFTER_275 = Object.freeze(['paint_leo1a3dk', 'paint_leo1a5dk'] as const);
+/** The owner's own-paint calls: tanks whose coat sits within a shade of a named preset but which the owner keeps as a
+ * paint of their own (Kevin 2026-12-01 on the Leopard 1A3 DK and 1A5 DK: "keep todays camo as a unique camo").
+ * gen-authored-paint-catalog gives each its own entry; factoryCamo.selftest lets these, and only these, shade a preset. */
+export const OWNER_OWN_PAINT_TANK_IDS: readonly string[] = Object.freeze(['leo1a3dk', 'leo1a5dk']);
 type AuthoredPaintIdAfterGt = typeof AUTHORED_PAINT_IDS_AFTER_GT[number] | typeof AUTHORED_PAINT_IDS_AFTER_233[number]
   | typeof AUTHORED_PAINT_IDS_AFTER_262[number] | typeof AUTHORED_PAINT_IDS_AFTER_264[number]
   | typeof AUTHORED_PAINT_IDS_AFTER_265[number] | typeof AUTHORED_PAINT_IDS_AFTER_266[number]
   | typeof AUTHORED_PAINT_IDS_PLAIN_269[number] | typeof AUTHORED_PAINT_IDS_AFTER_268[number]
   | typeof AUTHORED_PAINT_IDS_AFTER_269[number] | typeof AUTHORED_PAINT_IDS_AFTER_271[number]
-  | typeof AUTHORED_PAINT_IDS_AFTER_272[number];
+  | typeof AUTHORED_PAINT_IDS_AFTER_272[number] | typeof AUTHORED_PAINT_IDS_AFTER_275[number];
 const isAuthoredPaintIdAfterGt = (id: string): id is AuthoredPaintIdAfterGt =>
   (AUTHORED_PAINT_IDS_AFTER_GT as readonly string[]).includes(id)
   || (AUTHORED_PAINT_IDS_AFTER_233 as readonly string[]).includes(id)
@@ -191,7 +199,8 @@ const isAuthoredPaintIdAfterGt = (id: string): id is AuthoredPaintIdAfterGt =>
   || (AUTHORED_PAINT_IDS_AFTER_268 as readonly string[]).includes(id)
   || (AUTHORED_PAINT_IDS_AFTER_269 as readonly string[]).includes(id)
   || (AUTHORED_PAINT_IDS_AFTER_271 as readonly string[]).includes(id)
-  || (AUTHORED_PAINT_IDS_AFTER_272 as readonly string[]).includes(id);
+  || (AUTHORED_PAINT_IDS_AFTER_272 as readonly string[]).includes(id)
+  || (AUTHORED_PAINT_IDS_AFTER_275 as readonly string[]).includes(id);
 /**
  * Release 233 (owner 2026-10-21: the M1A1 HA, AIM, FEP, HC and SA are "kinda samey", and the M60A1 and M60A3 likewise):
  * the marks with a patterned service paint wear it as their Signature. Appended after every earlier id, so no serialized
@@ -249,6 +258,7 @@ export const CAMO_PATTERN_IDS = Object.freeze([
   ...AUTHORED_PAINT_IDS_AFTER_271,
   ...AUTHORED_PAINT_IDS_AFTER_272,
   ...RELEASE_275_SIGNATURE_IDS,
+  ...AUTHORED_PAINT_IDS_AFTER_275,
 ] as const);
 
 export type CamoPatternId = typeof CAMO_PATTERN_IDS[number];
@@ -1046,6 +1056,10 @@ const DEFAULT_CAMO_PATTERN_BY_TANK_ID: Readonly<Record<string, CamoPatternId>> =
   // under khaki and black blotches), the Pantsir-S1's paint (no new paint)
   object292: 'paint_ru_t80u_modern',
   object477_molot: 'paint_pantsir_s1',
+  // the Leopard 1 DKs' own coats as named paints (release 280, Kevin 2026-12-01: "keep todays camo as a unique camo"):
+  // the same recipe as their specs' visuals; a stock paint lays out on its own stream, so the blotches move, the coat not
+  leo1a3dk: 'paint_leo1a3dk',
+  leo1a5dk: 'paint_leo1a5dk',
 });
 
 /** The stock appearance, independent of the player's saved selection. */

@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import '../src/vehicles/tankFactory.ts';
 import { ALL_TANK_IDS, getSpec } from '../src/vehicles/specs.ts';
-import { SHARED_CAMO_PRESETS, camoNationTag } from '../src/vehicles/camoPolicy.ts';
+import { OWNER_OWN_PAINT_TANK_IDS, SHARED_CAMO_PRESETS, camoNationTag } from '../src/vehicles/camoPolicy.ts';
 import { tankDisplayName } from '../src/vehicles/tankLabels.ts';
 import { tankSeedId } from '../src/vehicles/tankIdAliases.ts';
 import { AUTHORED_PAINT_ENTRIES } from '../src/vehicles/authoredPaintCatalog.ts';
@@ -67,17 +67,21 @@ const coloursOf = (r) => [r.base, r.weather, ...(r.scheme === 'solid' ? [] : r.p
 const namedRecipes = SHARED_CAMO_PRESETS.filter((p) => !p.id.startsWith(PAINT_ID_PREFIX)).map((p) => recipeOf(p.visual));
 const nearNamed = (r) => namedRecipes.some((n) => n.scheme === r.scheme && coloursOf(n).length === coloursOf(r).length
   && coloursOf(n).every((c, i) => sameShade(c, coloursOf(r)[i])));
+// The owner's own-paint calls (camoPolicy.ts OWNER_OWN_PAINT_TANK_IDS; 280: the Leopard 1A3 DK and 1A5 DK, whose bands
+// and three-tone fold into the Challenger 2E's and the K1A1's): each paints its own entry, alone in it.
+const OWN_PAINT_TANKS = new Set(OWNER_OWN_PAINT_TANK_IDS);
 const groups = new Map();
-const clusters = []; // { key, recipe, ids }
+const clusters = []; // { key, recipe, ids, own }
 for (const id of ALL_TANK_IDS) {
   const spec = getSpec(id); const v = spec.visual || {};
   if (!v.base) continue;
   const recipe = recipeOf(v);
-  if (shared.has(recipeKey(v)) || nearNamed(recipe)) continue; // already a named Signature / Service / national preset
+  const own = OWN_PAINT_TANKS.has(id);
+  if (!own && (shared.has(recipeKey(v)) || nearNamed(recipe))) continue; // already a named Signature / Service / national preset
   const colours = coloursOf(recipe);
-  let cluster = clusters.find((c) => c.recipe.scheme === recipe.scheme && coloursOf(c.recipe).length === colours.length
+  let cluster = own ? null : clusters.find((c) => !c.own && c.recipe.scheme === recipe.scheme && coloursOf(c.recipe).length === colours.length
     && coloursOf(c.recipe).every((col, i) => sameShade(col, colours[i])));
-  if (!cluster) { cluster = { key: recipeKey(v), recipe, ids: [] }; clusters.push(cluster); groups.set(cluster.key, cluster); }
+  if (!cluster) { cluster = { key: own ? `own:${id}` : recipeKey(v), recipe, ids: [], own }; clusters.push(cluster); groups.set(cluster.key, cluster); }
   cluster.ids.push(id);
 }
 // lead vehicle: the first non-X, non-legacy, non-variant id in fleet order; fall back to the first id

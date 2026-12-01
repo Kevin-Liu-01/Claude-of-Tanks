@@ -2,7 +2,7 @@
 // Round 31/32 (owner 2026-09-20/21): every distinct authored paint in the fleet as a reusable catalog entry, named for
 // its nation and pattern (never a vehicle); recipes that already exist as a named Signature / Service / national preset
 // are not repeated, and scale / patch / cell knobs never split one paint into two.
-// 68 entries over 149 vehicles.
+// 70 entries over 151 vehicles.
 
 export const AUTHORED_PAINT_IDS = Object.freeze([
   'paint_amx40',
@@ -27,6 +27,8 @@ export const AUTHORED_PAINT_IDS = Object.freeze([
   'paint_griffin_viper',
   'paint_kurganets25_x',
   'paint_kv2',
+  'paint_leo1a3dk',
+  'paint_leo1a5dk',
   'paint_leo1a5dk1',
   'paint_leo2a5dk',
   'paint_leo2a7dk',
@@ -113,6 +115,8 @@ export const AUTHORED_PAINT_ENTRIES: readonly AuthoredPaintEntry[] = Object.free
   {id: 'paint_griffin_viper',lead: 'griffin_viper',sourceTankIds: ['griffin_viper'],nation: 'USA',label: 'US Army Three-Tone Woodland II',tags: ['usa','woodland','organic','signature'],visual: {scheme: 'nato',base: '#555d42',weather: '#777864',patches: ['#343a32','#827756'],camoScale: 0.5}},
   {id: 'paint_kurganets25_x',lead: 'kurganets25',sourceTankIds: ['kurganets25'],nation: 'Russia',label: 'Russian Digital Woodland II',tags: ['ru','woodland','digital','signature'],visual: {scheme: 'russian-digital',base: '#58634b',weather: '#6a705d',patches: ['#333c32','#76725a','#444b3d'],camoScale: 0.72}},
   {id: 'paint_kv2',lead: 'kv2',sourceTankIds: ['kv2'],nation: 'USSR',label: 'Soviet Plain Forest Green',tags: ['ru','woodland','geometric','signature'],visual: {scheme: 'solid',base: '#37412a',weather: '#404b33',patches: []}},
+  {id: 'paint_leo1a3dk',lead: 'leo1a3dk',sourceTankIds: ['leo1a3dk'],nation: 'Denmark',label: 'Danish Bands Woodland',tags: ['woodland','stripes','signature'],visual: {scheme: 'stripes',base: '#484a3b',weather: '#55574a',patches: ['#23251f','#5a4a36'],camoScale: 0.5}},
+  {id: 'paint_leo1a5dk',lead: 'leo1a5dk',sourceTankIds: ['leo1a5dk'],nation: 'Denmark',label: 'Danish Three-Tone Woodland VI',tags: ['woodland','organic','signature'],visual: {scheme: 'nato',base: '#494e3a',weather: '#555a47',patches: ['#1c1e1a','#4e4130'],camoScale: 0.72}},
   {id: 'paint_leo1a5dk1',lead: 'leo1a5dk1',sourceTankIds: ['leo1a5dk1'],nation: 'Denmark',label: 'Danish Disruptive Winter',tags: ['winter','organic','signature'],visual: {scheme: 'merdc',base: '#d9d8cf',weather: '#c9c8bd',patches: ['#b3b2a8','#efeee7','#5d6052'],camoScale: 0.55,patchK: 1.2}},
   {id: 'paint_leo2a5dk',lead: 'leo2a5dk',sourceTankIds: ['leo2a5dk'],nation: 'Denmark',label: 'Danish Three-Tone Woodland IV',tags: ['woodland','organic','signature'],visual: {scheme: 'nato',base: '#434b34',weather: '#4f5640',patches: ['#1c1e19','#6f6440'],camoScale: 0.5,patchK: 1.5,blackK: 1.5}},
   {id: 'paint_leo2a7dk',lead: 'leo2a7dk',sourceTankIds: ['leo2a7dk'],nation: 'Denmark',label: 'Danish Barracuda Woodland',tags: ['woodland','organic','signature'],visual: {scheme: 'barracuda',base: '#545d44',weather: '#4f5841',patches: ['#4e573f','#655440','#363d2c'],camoScale: 0.5}},
