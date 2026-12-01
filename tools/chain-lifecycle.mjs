@@ -173,16 +173,17 @@ export function stopOnSignal(groups, { cleanup = () => {}, graceMs = 15_000, log
  * limit, so past the cap the hold is logged, not stopped (atCap 'keep'). Resolves with work's result.
  * `bounded` (arch-22, T-tools-7): the work promises to end by the hold's cap, `secondsLeft()` (the cap less the time
  * held so far; its child's wall-clock limit), so the ticket may backfill past a blocked timing head (capture-lock backfill).
+ * `lockClass` (arch-26): the hold's class ('render' for a dependent's render, tools/changed-only/dependents.mjs).
  */
 export async function runInCaptureHold(work, { label = 'chain', baseEnv = process.env, lock = null, log = () => {},
-  timeoutMs = Number(process.env.COT_SHOTS_LOCK_TIMEOUT_MS) || 3 * 3600_000, refreshMs = 60_000, bounded = false } = {}) {
+  timeoutMs = Number(process.env.COT_SHOTS_LOCK_TIMEOUT_MS) || 3 * 3600_000, refreshMs = 60_000, bounded = false, lockClass = null } = {}) {
   const [{ withCaptureHold }, { createCaptureLock }] = await Promise.all([import('./capture-hold.mjs'), import('./capture-lock.mjs')]);
   const held = lock ?? createCaptureLock();
   return withCaptureHold(({ heldAt }) => work({ ...baseEnv, ...held.nestedEnv() }, {
     // a nested hold (the chain under with-capture-lock) has no cap of its own: its child keeps the fixed limit it had
     secondsLeft: () => (held.heldCapMs === null ? NESTED_CHILD_LIMIT_S
       : Math.max(1, Math.floor((held.heldCapMs - (Date.now() - heldAt)) / 1000))),
-  }), { label, lock: held, timeoutMs, refreshMs, log, signals: [], atCap: 'keep', backfill: bounded });
+  }), { label, lock: held, timeoutMs, refreshMs, log, signals: [], atCap: 'keep', backfill: bounded, lockClass });
 }
 
 /** A GPU child's wall-clock limit inside a nested hold (no cap of its own): the 20 minutes it always had. */

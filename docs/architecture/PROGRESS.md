@@ -431,3 +431,31 @@ One entry per round: what was found, what changed, the checks run and what the p
   after it fails; the opt-out reads 5; control: without the preload the planted read passes on 5; the rewrite refuses a
   moved declaration or finalize. Uncached pre and core with the guard: no receipt trips but the opt-out one.
 
+## Round 26: arch-26, generated files are chain-owned or checked (T-gen-3, 2026-12-01)
+
+- Census (three read-only agents over public/, docs/, src/ and server/): about 20 generated families already held by a
+  fresh-run receipt, the chain's tables and dependents; ungated and cheap: the Deploy objectives (stale three weeks), the
+  street-row plans, the brand SVG masters, the verdant draft (hand-edited since, so not generated any more), the civic
+  census (read by nothing); partial: the sitemap (its --check only in a manual step), the fleet wall, the garage atlas and
+  the hero cards (strict checks never run); heavy (GPU, browser, whole fleet): the fleet freeze snapshot (94 ids short),
+  the building and horizon tables, the riding-parts manifest and the media renders; orphans: brand/og (kept, Kevin) and
+  the capture-recipes stub (a live input of the docs page; its generator is broken).
+- Rule (Main): an artifact whose inputs come from tank or world outputs is chain-owned; the default-tier receipt holds only
+  what no tank lane routinely moves (a strict atlas row there would turn every tank lane that re-renders an exhibit
+  readout red over a file not its own: the r9 lesson the atlas tool's own header records).
+- Change: the world step `deployObjectives` (a `json` world table, per map; the bake's `--check`; its reads and fleet use
+  declared; `public/minimaps/objectives.json` a world output): a matchPlacement.ts edit marks all 33 maps, an unrelated
+  edit none, and the 10-26 file reads stale on exactly its 11 maps. The dependent `garageAtlas` after icons: the strict
+  check as a CPU child, the write inside a bounded render hold (`tools/changed-only/dependents.mjs`; runInCaptureHold takes
+  a lock class). `tools/generated-freshness.selftest.mjs` runs each row's own check (sitemap, fleet wall, brand SVG masters,
+  both street-row plans; new `--check` modes for plan-street-rows and brand-marks), lists the chain-owned files with their
+  owners (asserted present) and the not-regenerable ones with why. The hinterland draft's template carries no date;
+  verdant.ts says it was seeded on 10-14 and then edited by hand. Commits of their own: the civic census retired
+  (8f0b1f3149), the garage atlas regenerated (d2f1415fb7: its exhibit readouts moved in 279's regen; same 94 rects).
+- Receipts and controls: `deploy-objectives-step.selftest` (above); `dependents.selftest` (a render dependent writes in a
+  bounded render hold, the others as niced CPU children; control); on the tree an exhibit readout swapped in turns the
+  strict check red and the chain's write runs in a render hold (hold log: hold and release, lockClass render, 1.6 s) and
+  green again, while a non-exhibit readout swapped leaves the check green and the atlas byte-identical (checked, not
+  keyed: a dependent runs after icons and rewrites only when its check fails); `generated-freshness.selftest`: the sitemap
+  edited by hand fails naming it, the clean tree passes. The heavy files are T-gen-4.
+

@@ -1207,6 +1207,14 @@ export const SELFTEST_SUITES = Object.freeze({
     // arch-25: run-selftests preloads tools/roster-read-guard.mjs into every receipt child: a roster read before the fleet
     // registered fails naming the cause; registered first reads the whole roster; the opt-out marker; control without it
     'tools/roster-read-guard.selftest.mjs',
+    // arch-26: committed generated files no regen step writes, each held to its generator's own check; the chain-owned ones
+    // named with their step; the ones that cannot be regenerated listed with why
+    'tools/generated-freshness.selftest.mjs',
+    // arch-26: the Deploy screen's objectives are a world step: a placement edit marks every map, an unrelated edit none,
+    // the 10-26 file reads stale on its 11 maps
+    'tools/changed-only/deploy-objectives-step.selftest.mjs',
+    // arch-26: a dependent that renders (the garage atlas) writes inside a bounded render hold; the others as CPU children
+    'tools/changed-only/dependents.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',

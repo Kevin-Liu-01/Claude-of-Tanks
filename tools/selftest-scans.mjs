@@ -318,6 +318,7 @@ export const SELFTEST_SCANS = Object.freeze({
   // 274: computeState of this checkout with replayed edits overlaid (graph.mjs overlay; it writes nothing)
   'tools/changed-only/regen-keys.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
   'tools/changed-only/roof-pockets-step.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
+  'tools/changed-only/deploy-objectives-step.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json}'),
   // arch-18: computeState of this checkout (every key's members, the pages' inline scripts among them) with moves overlaid
   'tools/changed-only/path-blind-keys.selftest.mjs': lists('src/**/*.{ts,mts,mjs,js,json}', 'tools/**/*.{ts,mts,mjs,js,json,html}'),
   // 279: the same, with shader-region edits overlaid

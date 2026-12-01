@@ -228,6 +228,18 @@ export const DECLARED_DYNAMIC = Object.freeze({
     covered: ['docs/references/fleet-geometry-ledger.json'],
     note: 'reads its own ledger (the step\'s output, to keep the other ids\' rows) and each measured id\'s fleet-ledger row, keyed per id by the step\'s rowReads (geometryLedger)',
   },
+  // (arch-26) the deployObjectives world step
+  'tools/deploy-objectives-bake.mjs': {
+    pin: 'ab9f41e398b719ab',
+    reads: [],
+    note: 'reads its own output (public/minimaps/objectives.json) to merge a --maps run and to compare under --check: a world output, never an input',
+  },
+  'server/collisionManifestLoader.ts': {
+    pin: 'bc4646191365756f',
+    reads: [],
+    covered: ['server/world-collision-manifests'],
+    note: 'reads each map\'s collision shard and the index: the collision and trench steps\' outputs, moved only by what a world step keys per map (its config, the world core, the fleet, its wreck donors); a change to the collision tool alone does not re-key a reader',
+  },
   // arch-23 (T-gen-1): the roofPockets step's census, as gun-junction-census above
   'tools/roof-pocket-census.mjs': {
     pin: '9d874a6546bc952e',
@@ -741,6 +753,9 @@ export const POST_AGGREGATES = Object.freeze([
 export const DEPENDENTS = Object.freeze([
   { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons'] },
   { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender'] },
+  // (arch-26) the garage display atlas samples the exhibit tanks' readout icons, which the icons step re-renders: after it,
+  // the strict check (no browser) and, when stale, the write under a render hold (it launches Chrome: dependents.mjs)
+  { name: 'garageAtlas', tool: 'tools/generate-garage-display-atlas.mjs', check: ['--check', '--strict'], write: [], after: ['icons'], hold: 'render' },
 ]);
 
 /**
@@ -789,11 +804,13 @@ export const WORLD_TABLES = Object.freeze({
     shard: '{map}@assault-trenches.json' },
   wreckPlan: { kind: 'wreckPlan', file: 'src/world/maps/wreckBakePlan.ts', exportName: 'WRECK_BAKE_PLAN',
     variantsExport: 'WRECK_BAKE_PLAN_VARIANTS' },
+  // (arch-26) the Deploy screen's objective map: one entry per map under `maps`
+  deployObjectives: { kind: 'json', file: 'public/minimaps/objectives.json', path: ['maps'] },
 });
 
 /** Everything the world steps write. None of it is an input of a world step's key: the tools read their own outputs
  *  only to merge a partial run (the other maps' rows), to keep the index's variants and to --check. */
-export const WORLD_OUTPUTS = Object.freeze(['server/world-collision-manifests', 'src/world/maps/wreckBakePlan.ts',
+export const WORLD_OUTPUTS = Object.freeze(['server/world-collision-manifests', 'public/minimaps/objectives.json', 'src/world/maps/wreckBakePlan.ts',
   'src/world/maps/wreckBakeFacts']);
 
 /**
@@ -821,6 +838,10 @@ export const FLEET_API_USERS = Object.freeze({
   },
   'src/world/wreckRoster.ts': {
     pin: '73d4ac94e11adcd2', note: 'PRODUCTION_TANK_IDS filters the casts: spec data, in every map\'s key through the fleet core',
+  },
+  // (arch-26) the deployObjectives world step's bake
+  'tools/deploy-objectives-bake.mjs': {
+    pin: 'f7f723d90c67c662', note: 'BOT_TANK_IDS and getSpec: the seated hulls\' placement radii, spec data in every map\'s key through the fleet core',
   },
 });
 
@@ -853,6 +874,15 @@ export const WORLD_STEPS = Object.freeze([
     flags: ['--node', '--variant=assault-trenches'], full: [], scoped: (list) => [maps(list)],
     check: ['--check'], checkScoped: (list) => ['--check', maps(list)], checkFlags: ['--variant=assault-trenches'],
     outputs: ['trenches'], files: ['server/world-collision-manifests/index.json'], donors: 'plan', gb: 8, timeoutS: 1800, perIdS: 180,
+  },
+  {
+    // (arch-26) the Deploy screen's objective map (public/minimaps/objectives.json): each map's opening objectives baked
+    // through the real placement and mode controller. It went three weeks stale after 90208f0f06 (11-09) moved where
+    // objectives stand; as a world step it re-bakes the maps whose placement, rules, config or world moved. About 1 s a map.
+    name: 'deployObjectives', universe: 'maps', device: 'cpu', tool: 'tools/deploy-objectives-bake.mjs',
+    flags: [], full: [], scoped: (list) => [maps(list)],
+    check: ['--check'], checkScoped: (list) => ['--check', maps(list)], checkFlags: [],
+    outputs: ['deployObjectives'], files: ['public/minimaps/objectives.json'], donors: 'plan', gb: 4, timeoutS: 900, perIdS: 5,
   },
 ]);
 export const worldStepByName = (name) => WORLD_STEPS.find((step) => step.name === name);

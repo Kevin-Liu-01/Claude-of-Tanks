@@ -54,6 +54,7 @@ import { emptyManifest, computeState, installDrift, MANIFEST_PATH, readManifest,
   resolveChanged, stampedInKeys, toolchainChange, toolchainOf, unexplainedIds, writeManifest } from './changed-only/fingerprint.mjs';
 import { loadTable } from './changed-only/table.mjs';
 import { checkInputs, plannedInputs, report as preflightReport } from './changed-only/preflight.mjs';
+import { runDependentWrite } from './changed-only/dependents.mjs';
 import { cpuChildCommand } from './changed-only/childPriority.mjs';
 import { watchChild } from './changed-only/childBudget.mjs';
 import { chainSelection, gpuChunks } from './changed-only/steps.mjs';
@@ -502,7 +503,8 @@ async function dependents() {
     if (DRY) { log(`[regen] ${dependent.name}: would check ${dependent.tool} (after ${after.join(', ')})`); entry.dryRun = true; moved.add(dependent.name); continue; }
     const check = () => runChild([dependent.tool, ...dependent.check], { niced: true, timeoutS: 900, label: `${dependent.name}-check` });
     if ((await check()).code === 0) { log(`[regen] ${dependent.name}: current (after ${after.join(', ')})`); entry.wrote = false; continue; }
-    const write = await runChild([dependent.tool, ...dependent.write], { niced: true, timeoutS: 900, label: dependent.name });
+    // (arch-26) a dependent that renders writes inside a capture hold of its class (changed-only/dependents.mjs)
+    const write = await runDependentWrite(dependent, { runChild, runInCaptureHold, childEnv, log });
     if (write.code !== 0) throw new Error(`${dependent.name} failed (exit ${write.code}); output in ${write.out}`);
     const recheck = await check();
     if (recheck.code !== 0) throw new Error(`${dependent.name}: still stale after ${dependent.write.join(' ')}; output in ${recheck.out}`);
