@@ -32,7 +32,9 @@ assert.match(seeded.stdout, /seat FAIL/, `the planted lift makes an uneven revea
 // gun-collar-fleet-280 (Main 2026-11-30): the same class across the fleet, one family per commit, each against its photos.
 // Every id here has every ROUND collar face within 2 mm of its bore (R1); r2: true ids also seat every gunMountDark
 // face (R2); r2: 'triage' ids still carry a buried or floating dark ring that the lane's R2 visibility pass rules on
-// (fix, delete, or keep with its reader), so only R1 is held for them until then.
+// (fix, delete, or keep with its reader), so only R1 is held for them until then. pins: a face the source puts off
+// the bore in height (eccentric, pinned with its source): it must sit on the bore in u (2 mm) and read its pinned v range;
+// every other round collar face of the id is held to R1 as usual.
 const FLEET = {
   // M81 run (sheridan.ts): the mouth and fire anchor on the measured tube's axis 7.2 mm over the pivot, rear rings on it.
   m551_sheridan: { r2: 'triage' }, m551a1_tts: { r2: 'triage' }, t49: { r2: 'triage' },
@@ -44,6 +46,10 @@ const FLEET = {
   chieftain3: { r2: true }, chieftain5: { r2: true },
   // Leopard 2A6 shoulder and evacuator (leopardA6X.ts, Leo2A6M_li.jpg): on the bore at their own radii.
   leo2a6: { r2: true }, leo2a6_ua: { r2: true },
+  // T-90A Vladimir boot-shoulder ring (t90X.ts vMantlet): centred in x like its boot; its height follows the boot,
+  // which the source measures off the bore (t90a_vladimir_x.md:125-127), so v is pinned, not gated.
+  t90a_vladimir: { r2: true, pins: [{ slot: 'gunMount', fwdMm: [185, 215], dvMm: [24, 28] }] },
+  t90a_2006: { r2: true, pins: [{ slot: 'gunMount', fwdMm: [185, 215], dvMm: [24, 28] }] },
 };
 const dir = mkdtempSync(join(tmpdir(), 'gun-collar-fleet-'));
 try {
@@ -55,7 +61,14 @@ try {
     assert.equal(row?.status, 'measured', `${id} measured`);
     const round = row.faces.filter((f) => f.kind === 'collar' && f.round);
     assert.ok(round.length >= 1, `${id}: at least one round collar face measured`);
-    assert.ok(row.r1, `${id}: every round collar face within 2 mm of the bore (${round.filter((f) => f.offsetMm > 2).map((f) => `${f.slot}@${f.fwdOfTrunnionMm} ${f.offsetMm} mm`).join(', ')})`);
+    const pinOf = (f) => (want.pins ?? []).find((p) => p.slot === f.slot && f.fwdOfTrunnionMm >= p.fwdMm[0] && f.fwdOfTrunnionMm <= p.fwdMm[1]);
+    for (const p of want.pins ?? []) {
+      const hits = round.filter((f) => pinOf(f) === p);
+      assert.ok(hits.length >= 1 && hits.every((f) => Math.abs(f.duMm) <= 2 && f.dvMm >= p.dvMm[0] && f.dvMm <= p.dvMm[1]),
+        `${id}: pinned ${p.slot} face on the bore in u, v in ${p.dvMm} mm (${hits.map((f) => `u ${f.duMm} v ${f.dvMm}`).join(', ') || 'none'})`);
+    }
+    const off = round.filter((f) => !pinOf(f) && f.offsetMm > 2);
+    assert.ok(want.pins ? !off.length : row.r1, `${id}: every round collar face within 2 mm of the bore (${off.map((f) => `${f.slot}@${f.fwdOfTrunnionMm} ${f.offsetMm} mm`).join(', ')})`);
     if (want.r2 === true) assert.ok(row.r2, `${id}: every gunMountDark collar face seated`);
   }
   // Planted control on a family drawn in the 'gun' slot (no gunMountDark faces): its collars lifted 4 mm off the
