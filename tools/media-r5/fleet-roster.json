@@ -7462,40 +7462,38 @@
  },
  {
   "n": 294,
-  "id": "redback-longleaf",
+  "id": "redback-reservoir",
   "hero": "redback",
   "nation": "Australia",
   "era": "modern",
-  "map": "longleaf",
-  "time": "golden",
+  "map": "reservoir",
+  "time": "morning",
   "anchor": [
    3,
-   3
+   -87
   ],
-  "heading": 75,
-  "template": 4,
-  "action": "column",
+  "heading": 191,
+  "template": 39,
+  "action": "fires",
   "lineup": [
    "redback",
-   "m1a1_aim_sa_aus",
-   "m1a2_sepv3_aus"
+   "m1a1_aim_sa_aus"
   ],
   "foes": [
    "t90m_x",
-   "t72b3m_x",
-   "t72b3_x"
+   "t72b3m_x"
   ],
   "paint": [
    "paint_leopard_as1",
    "service_t90m"
   ],
   "title": {
-   "en": "An AS21 Redback leads the column through Longleaf Crossing in the evening light",
-   "zh": "傍晚，一辆 AS21 Redback 率领纵队穿过长叶渡口"
+   "en": "An AS21 Redback fires across Highland Reservoir in the morning",
+   "zh": "清晨，一辆 AS21 Redback 在高地水库开火"
   },
   "short": {
-   "en": "AS21 Redback, Longleaf Crossing",
-   "zh": "AS21 Redback，长叶渡口"
+   "en": "AS21 Redback, Highland Reservoir",
+   "zh": "AS21 Redback，高地水库"
   }
  },
  {
