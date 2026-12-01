@@ -1,0 +1,73 @@
+{
+  "map": "railyard",
+  "hour": "day",
+  "seed": 5000,
+  "camera": {
+    "pos": [
+      -129.4828,
+      43.7726,
+      -11.2944
+    ],
+    "lookAt": [
+      20.1637,
+      0.3985,
+      1.7776
+    ],
+    "fov": 40.0058,
+    "rollDeg": -0.0127
+  },
+  "groundY": 1.7601,
+  "loop": {
+    "direction": -1,
+    "offsetDeg": 0,
+    "camera": {
+      "pos": [
+        -126.6677,
+        43.2645,
+        -29.2061
+      ],
+      "lookAt": [
+        -0.0108,
+        6.2678,
+        0.0117
+      ],
+      "fov": 40.0065,
+      "rollDeg": 0.0056
+    },
+    "groundY": 1.2014,
+    "measured": {
+      "swingDeg": -15.987,
+      "push": 0.0502,
+      "heightChange_m": 0.423,
+      "axisGap_m": 0.007,
+      "rule": {
+        "swingDeg": -16,
+        "push": 0.05,
+        "heightChange_m": 0
+      }
+    }
+  },
+  "provenance": {
+    "method": "fitted to the 251 card still (2026-10-26) on the 280 world, map-landmarks-280, 2026-11-30",
+    "card": {
+      "points": 718,
+      "rms1920": 1.1446498115140769,
+      "p90": 1.5418000090738302,
+      "edgesWithin3px": 0.7230776218376709,
+      "fov": 40.0058,
+      "pass": false
+    },
+    "loop0": {
+      "sameAsCard": null,
+      "points": 373,
+      "rms1920": 1.4982961973852558,
+      "rms": null,
+      "fov": 40.0065
+    },
+    "bars": {
+      "registered": "edge FAIL (registered bar)",
+      "geometry": "PASS (re-registered 2026-11-30, cause: the world changed)"
+    },
+    "newLens": false
+  }
+}
