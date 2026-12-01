@@ -27,9 +27,15 @@ calls.length = 0;
 await runDependentWrite({ name: 'docs', tool: 'tools/docs.mjs', write: ['--write'] }, deps);
 assert.deepEqual([calls.map((call) => call.kind), calls[0].options.niced, calls[0].options.timeoutS], [['child'], true, 900], 'control: no hold, a niced CPU child');
 
+// (tank-photos-281) a dependent that renders through holds of its own: no outer hold, un-niced, on its wall-clock limit
+calls.length = 0;
+await runDependentWrite({ name: 'pictures', tool: 'tools/pictures.mjs', write: ['--write'], renders: true, timeoutS: 21600 }, deps);
+assert.deepEqual([calls.map((call) => call.kind), calls[0].options.niced, calls[0].options.timeoutS], [['child'], false, 21600],
+  'a renders dependent: no outer hold, an un-niced child on its own wall-clock limit (the CPU watchdog would stop it queued)');
+
 // the chain's table: the atlas follows the icons step under a render hold; the other dependents take none
 const atlas = DEPENDENTS.find((entry) => entry.name === 'garageAtlas');
 assert.deepEqual([atlas?.after, atlas?.hold, atlas?.check], [['icons'], 'render', ['--check', '--strict']], 'the garage atlas follows icons, strict, under a render hold');
 assert.deepEqual(DEPENDENTS.filter((entry) => entry.hold).map((entry) => entry.name), ['garageAtlas'], 'only the atlas renders');
 
-console.log('dependents.selftest: PASS (a render dependent writes in a bounded render hold; the others as niced CPU children; the atlas follows icons)');
+console.log('dependents.selftest: PASS (a render dependent writes in a bounded render hold; a renders dependent un-niced on its wall-clock limit; the others as niced CPU children; the atlas follows icons)');
