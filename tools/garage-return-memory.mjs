@@ -86,8 +86,60 @@ export function parseArgs(argv = process.argv.slice(2)) {
     allocSampling: arg('alloc-sampling', null) == null ? null : Number(arg('alloc-sampling')),
     // (--battle-draws, roster-growth-279, diagnostic) each frame's separate draw calls by program (a multi-draw call is one),
     // the most in any frame per program and per battle (window.__BR279_BATTLE; 0 the Garage); each start and Garage sample
-    // logs the battle's programs over 30 draws a frame (ANGLE Metal keeps GPU memory per draw of a heavy program past ~30)
+    // logs the battle's programs over 30 draws a frame (ANGLE Metal keeps GPU memory per draw of a heavy program past ~30);
+    // and at a drive's end, each program's most before and after its 10th second, with owners (<label>.battle-draws.json)
     battleDraws: argv.includes('--battle-draws'),
+    // (--scene-trace, ruinspires-gpu-step-279) through the drive, every 250 ms: three's geometry count and the scene's objects;
+    // a tick that adds or removes 20+ objects logs them grouped by ancestor names, type and name; plus every rAF interval
+    // (the frame-time rule's p99 and freezes)
+    sceneTrace: argv.includes('--scene-trace'),
+    // (--gpu-trace=<ms>) through the drive, the GPU process and tree footprint every <ms> (the no-step rule's 1 s readings)
+    gpuTrace: Number(arg('gpu-trace', 0)),
+    // (--frame-trace) the rAF intervals alone (the judged runs: no scene walks on the main thread)
+    frameTrace: argv.includes('--frame-trace'),
+    // (--alloc-trace, diagnostic) GL allocation bytes per 250 ms (bufferData, texImage/texStorage, renderbufferStorage) and draw
+    // calls, with every single allocation of 2 MB or more and its call site; (--gpu-categories) each --gpu-trace reading also
+    // takes the GPU process's footprint(1) categories (what kind of memory a step is)
+    // (--pin-dyn=<scale>, diagnostic) the post governor pinned at that scale from the drive's start (post.pinDynScale)
+    pinDyn: arg('pin-dyn', null) === null ? null : Number(arg('pin-dyn')),
+    // (--subdata-probe=<s>, diagnostic) <s> seconds into the drive: unchanged floats re-written in the world's largest position
+    // buffers (bufferSubData through three's update ranges; nothing drawn changes): 2 buffers for 1 frame, 6 s later 2 others
+    // for 30 frames (does a sub-update of a big in-use buffer cost the GPU process whole copies of it?)
+    subdataProbe: Number(arg('subdata-probe', 0)),
+    // (--probe-plan=<json>, diagnostic) the probe's stages instead of the default two: [{at, skip, count, frames, floats, dispose}]
+    probePlan: arg('probe-plan', null) ? JSON.parse(arg('probe-plan')) : null,
+    // (--update-sites, diagnostic) from the drive's start, every BufferAttribute.addUpdateRange into an array of 2 MB or more:
+    // its caller (bundle file:line:col, resolved against the dist at the end), count, floats and the array's size
+    updateSites: argv.includes('--update-sites'),
+    // (--draw-window=<from,to>, with --battle-draws) each program's most separate draws in a frame over the drive's [from, to)
+    // seconds, against its most over [10, from), with that window's owners and the time each program first drew (a first-use
+    // program shows up there): the census of one step's window (Main 2026-11-28, the fix dist's t+20-26 step)
+    drawWindow: arg('draw-window', '').split(',').filter(Boolean).map(Number),
+    // (--ab-at=<s,...>, the fracture batches' drawn receipt) at those drive times, one frame rendered twice in one task: as
+    // drawn (the bodies through their batches) and with the bodies drawn as their own meshes (the batches hidden); the two
+    // images (and the cascades' shadow maps) diffed; (--ab-fault) the batches' instances moved 5 cm first (the gate's control)
+    abAt: arg('ab-at', '').split(',').filter(Boolean).map(Number), abFault: argv.includes('--ab-fault'),
+    // (--batch-audit) every frame of the drive, the body batches' audit (fractureBatch.ts): any problem logged with its time
+    batchAudit: argv.includes('--batch-audit'),
+    // (--compile-batched) once the drive is over, the world's batching variant of every plain mesh's material compiled on a
+    // BatchedMesh (USE_BATCHING defined), so a hook that breaks only under the define fails the run without a fracture having drawn it; (--plant-shader-error)
+    // one more hooked material that breaks only under USE_BATCHING goes with them: the shader check's control
+    compileBatched: argv.includes('--compile-batched'), plantShaderError: argv.includes('--plant-shader-error'),
+    // (--shadow-ms) from the drive's start, the CPU ms of each frame's shadow-map pass (the renderer's routed shadowMap.render,
+    // timed around) and the game's sampled GPU frame ms (the canvas's data-gpu-frame-ms, each second): p50 / p99 / max
+    shadowMs: argv.includes('--shadow-ms'),
+    // (--hide-names=<regex>, diagnostic bisection) from the drive's start, every object added whose name matches is set
+    // invisible (never drawn); what makes it, moves it and writes for it still runs
+    hideNames: arg('hide-names', null),
+    // (--mute-names, with --hide-names) the matching objects stay visible (three still uploads their attributes on its update
+    // pass) but draw nothing: geometry.setDrawRange(0, 0) instead of visible = false (upload apart from drawing)
+    muteNames: argv.includes('--mute-names'),
+    // (--infra-at=<s,...>, diagnostic) a memory-infra dump at those drive times, the GPU process's allocators logged (what kind
+    // of memory a step is, past footprint's categories: skia, shared images, gl, viz, partition_alloc ...)
+    infraAt: arg('infra-at', '').split(',').filter(Boolean).map(Number),
+    // (--shadow-debug=<json>, diagnostic bisection) merged into window.__SHADOW_DEBUG at the drive's start (lighting.ts switches)
+    shadowDebug: arg('shadow-debug', null) ? JSON.parse(arg('shadow-debug')) : null,
+    allocTrace: argv.includes('--alloc-trace'), gpuCategories: argv.includes('--gpu-categories'),
     // (--buffer-census) every ArrayBuffer of 256 KB or more the page makes (typed-array and ArrayBuffer constructors) or
     // receives from a worker, and every canvas, held weakly with its creation site and the battle it was made in; each
     // Garage-after-GC sample lists the live ones by battle and site (what an earlier battle left alive, without a heap
@@ -148,25 +200,60 @@ export function parseArgs(argv = process.argv.slice(2)) {
   if (!(o.battles >= (o.sampleEvery > 0 ? 1 : 2))) throw new Error(`${TOOL}: --battles at least 2 (1 with --sample-every)`);
   if (o.repeatAfter && (o.roster !== 'rotate' || o.battles !== 2 * o.repeatAfter)) throw new Error(`${TOOL}: --repeat-after=N wants --roster=rotate and --battles=2N`);
   if (o.control && o.control !== 'hold-visuals') throw new Error(`${TOOL}: --control=hold-visuals`);
-  if (!['keys', 'raise', 'level'].includes(o.drive)) throw new Error(`${TOOL}: --drive=keys|raise|level`);
+  if (!['keys', 'raise', 'level', 'still'].includes(o.drive)) throw new Error(`${TOOL}: --drive=keys|raise|level|still`);
   return o;
 }
 
-/** In-page, before boot (--battle-draws): per battle, each program's most separate draw calls in one frame. */
+/**
+ * In-page, before boot (--battle-draws): each frame's separate draw calls by program (a multi-draw call is one). Per battle,
+ * each program's most in one frame (__BATTLE_DRAWS); and over the drive (__BATTLE_DRAWS_DRIVE), each program's most before
+ * and after a mark (__BATTLE_DRAWS_MARK: the burst a fracture makes), over a base and a window (__BATTLE_DRAWS_WINDOW,
+ * --draw-window), the window's owners (the objects three drew it for, by name stem) and when it first drew. One census
+ * (roster-growth-279's per-battle maxima; ruinspires-gpu-step-279's drive marks, window, owners and first use folded in).
+ */
 export function installBattleDraws() {
   const byBattle = new Map(); // battle -> Map<WebGLProgram, max draws a frame>
-  let frame = new Map(), current = null, frameTotal = 0;
   const totals = new Map(); // battle -> max draws a frame (all programs)
+  const drive = new Map(); // WebGLProgram -> { pre, post, postAt, who, base, win, winWho, first }
+  let frame = new Map(), current = null, frameTotal = 0, drawing = null;
+  let mark = Infinity, baseFrom = Infinity, winFrom = Infinity, winTo = -Infinity;
+  const whoFrame = new Map(); // WebGLProgram -> Map<stem, n>
+  const owners = (p) => [...(whoFrame.get(p) ?? new Map())].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k}x${v}`).join(' ');
+  // what drew: the object three is drawing (renderBufferDirect, hooked once the renderer exists)
+  const hookRenderer = () => {
+    const r = window.__DEBUG?.renderer;
+    if (!r || r.__battleDrawsHooked) return;
+    r.__battleDrawsHooked = true;
+    const rbd = r.renderBufferDirect;
+    r.renderBufferDirect = function (camera, scene, geometry, material, object, group) { drawing = object; try { return rbd.call(this, camera, scene, geometry, material, object, group); } finally { drawing = null; } };
+  };
   const flush = () => {
+    const now = performance.now();
+    hookRenderer();
     const battle = window.__BR279_BATTLE ?? 0;
     let maxes = byBattle.get(battle); if (!maxes) byBattle.set(battle, maxes = new Map());
-    for (const [program, n] of frame) if (n > (maxes.get(program) ?? 0)) maxes.set(program, n);
+    for (const [program, n] of frame) {
+      if (n > (maxes.get(program) ?? 0)) maxes.set(program, n);
+      let e = drive.get(program); if (!e) drive.set(program, e = { pre: 0, post: 0, postAt: 0, who: null, base: 0, win: 0, winWho: null, first: now });
+      if (now >= baseFrom && now < winFrom) e.base = Math.max(e.base, n);
+      else if (now >= winFrom && now < winTo && n > e.win) { e.win = n; e.winWho = owners(program); }
+      if (now < mark) e.pre = Math.max(e.pre, n);
+      else if (n > e.post) { e.post = n; e.postAt = now; e.who = owners(program); }
+    }
     if (frameTotal > (totals.get(battle) ?? 0)) totals.set(battle, frameTotal);
-    frame = new Map(); frameTotal = 0;
+    frame = new Map(); frameTotal = 0; whoFrame.clear();
     requestAnimationFrame(flush);
   };
   requestAnimationFrame(flush);
-  const count = () => { if (current) { frame.set(current, (frame.get(current) ?? 0) + 1); frameTotal++; } };
+  const count = () => {
+    if (!current) return;
+    frame.set(current, (frame.get(current) ?? 0) + 1); frameTotal++;
+    if (drawing) {
+      const stem = String(drawing.name || drawing.type).replace(/-\d+.*$/, '').slice(0, 40) + (drawing.isBatchedMesh ? '[batch]' : '');
+      let m = whoFrame.get(current); if (!m) whoFrame.set(current, m = new Map());
+      m.set(stem, (m.get(stem) ?? 0) + 1);
+    }
+  };
   for (const proto of [globalThis.WebGL2RenderingContext?.prototype, globalThis.WebGLRenderingContext?.prototype]) {
     if (!proto) continue;
     const use = proto.useProgram;
@@ -191,13 +278,25 @@ export function installBattleDraws() {
     };
     if (globalThis.WebGL2RenderingContext) globalThis.WebGL2RenderingContext.prototype.getExtension = patch;
   }
+  const names = () => {
+    const out = new Map();
+    for (const p of window.__DEBUG?.renderer?.info?.programs ?? []) out.set(p.program, `${p.name ?? '?'}|${String(p.cacheKey ?? '').slice(0, 70)}`);
+    return out;
+  };
   window.__BATTLE_DRAWS = (battle, over = 30) => {
-    const programs = window.__DEBUG?.renderer?.info?.programs ?? [];
-    const nameOf = (gl) => { const p = programs.find((x) => x.program === gl); return p ? `${p.name ?? '?'}|${String(p.cacheKey ?? '').slice(0, 60)}` : '(released)'; };
+    const nameOf = names();
     const maxes = [...(byBattle.get(battle) ?? new Map())].sort((a, b) => b[1] - a[1]);
     const heavy = maxes.filter(([, n]) => n > over);
     return { battle, programs: maxes.length, maxFrameDraws: totals.get(battle) ?? 0, over, heavyPrograms: heavy.length,
-      excessDraws: heavy.reduce((sum, [, n]) => sum + n - over, 0), top: maxes.slice(0, 12).map(([gl, n]) => ({ n, program: nameOf(gl) })) };
+      excessDraws: heavy.reduce((sum, [, n]) => sum + n - over, 0), top: maxes.slice(0, 12).map(([gl, n]) => ({ n, program: nameOf.get(gl) ?? '(released)' })) };
+  };
+  window.__BATTLE_DRAWS_MARK = (atMs) => { mark = atMs; };
+  window.__BATTLE_DRAWS_WINDOW = (base, from, to) => { baseFrom = base; winFrom = from; winTo = to; };
+  window.__BATTLE_DRAWS_DRIVE = (fromMs = 0) => {
+    const nameOf = names();
+    return [...drive.entries()].map(([p, e]) => ({ program: nameOf.get(p) ?? '(released)', pre: e.pre, post: e.post, rise: e.post - e.pre,
+      atS: Math.round((e.postAt - fromMs) / 100) / 10, who: e.who, base: e.base, win: e.win, winRise: e.win - e.base, winWho: e.winWho,
+      firstS: Math.round((e.first - fromMs) / 100) / 10 })).sort((a, b) => b.rise - a.rise);
   };
 }
 
@@ -615,6 +714,477 @@ export function registryV3(samples) {
   return { pass: rows.every((r) => r.staleTotal === 0), rows };
 }
 
+/**
+ * In-page (--scene-trace): every 250 ms, three's geometry count and the scene's objects; a tick that adds or removes 20+
+ * objects records them grouped by up to three ancestor names, type and name (what a burst is made of, named without a
+ * heap snapshot); and every rAF interval through the drive. window.__SCENE_TRACE() returns { ticks, bursts, raf }.
+ */
+function installSceneTrace(withScene) {
+  const D = window.__DEBUG;
+  const t0 = performance.now();
+  const label = (o) => {
+    const up = [];
+    for (let p = o.parent, i = 0; p && i < 3; p = p.parent, i++) up.push(p.name || p.type);
+    const g = o.geometry, mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    return `${up.reverse().join('/')} > ${o.type}:${o.name || '-'}${g ? ` geo:${g.type}${g.name ? `(${g.name})` : ''}` : ''}${mat ? ` mat:${mat.type}${mat.name ? `(${mat.name})` : ''}` : ''}`;
+  };
+  const group = (list) => {
+    const m = new Map();
+    for (const o of list) {
+      const k = label(o);
+      let e = m.get(k); if (!e) m.set(k, e = { k, n: 0, verts: 0, ud: null });
+      e.n++; e.verts += o.geometry?.attributes?.position?.count ?? 0;
+      if (!e.ud && o.userData && Object.keys(o.userData).length) { try { e.ud = JSON.stringify(o.userData, (key, v) => (typeof v === 'object' && v && key ? (Array.isArray(v) ? `[${v.length}]` : '{…}') : v)).slice(0, 160); } catch { e.ud = '?'; } }
+    }
+    return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 25);
+  };
+  let prev = new Set();
+  D?.scene?.traverse((o) => prev.add(o));
+  const ticks = [], bursts = [], raf = [];
+  let prevGeo = D?.renderer?.info?.memory?.geometries ?? 0;
+  const timer = withScene && setInterval(() => {
+    const now = new Set();
+    D?.scene?.traverse((o) => now.add(o));
+    const added = [], removed = [];
+    for (const o of now) if (!prev.has(o)) added.push(o);
+    for (const o of prev) if (!now.has(o)) removed.push(o);
+    const geo = D?.renderer?.info?.memory?.geometries ?? 0;
+    const t = Math.round(performance.now() - t0);
+    const ds = D?.renderer?.domElement?.dataset ?? {};
+    ticks.push([t, geo, now.size, added.length, removed.length, Number(ds.renderScale ?? NaN), Number(ds.dynScale ?? NaN), ds.perfTrim ?? null, ds.tierTrial ?? null, Number(ds.frameEmaMs ?? NaN)]);
+    if (added.length >= 20 || removed.length >= 20 || Math.abs(geo - prevGeo) >= 40) {
+      bursts.push({ t, geo, dGeo: geo - prevGeo, objects: now.size, added: added.length, removed: removed.length, addedBy: group(added), removedBy: group(removed),
+        phase: D?.game?.phase ?? null });
+    }
+    prev = now; prevGeo = geo;
+  }, 250);
+  let last = performance.now();
+  const frame = (ts) => { raf.push(Math.round((ts - last) * 100) / 100); last = ts; if (!window.__SCENE_TRACE_STOP) requestAnimationFrame(frame); };
+  requestAnimationFrame((ts) => { last = ts; requestAnimationFrame(frame); });
+  window.__SCENE_TRACE = () => { window.__SCENE_TRACE_STOP = true; if (timer) clearInterval(timer); return { ticks, bursts, raf }; };
+}
+
+/** rAF intervals -> p99 and freezes (the frame-time rule). */
+export function frameStats(raf) {
+  const xs = [...raf].sort((a, b) => a - b);
+  const q = (p) => (xs.length ? xs[Math.min(xs.length - 1, Math.floor(p * xs.length))] : null);
+  return { frames: raf.length, p50: q(0.5), p99: q(0.99), max: xs.at(-1) ?? null, freezes250: raf.filter((x) => x >= 250).length };
+}
+
+/** In-page, before boot (--alloc-trace): GL allocation bytes and draw calls per 250 ms bucket; big single allocations. */
+function installAllocTrace() {
+  const t0 = performance.now();
+  const buckets = new Map(), big = [];
+  // each frame's draws and vertices (rAF to rAF); the heaviest frames kept with their time
+  let frameDraws = 0, frameVerts = 0;
+  const heavy = [];
+  const onFrame = () => {
+    if (frameDraws) {
+      heavy.push({ t: Math.round(performance.now() - t0), draws: frameDraws, verts: frameVerts });
+      if (heavy.length > 64) { heavy.sort((a, b) => b.draws - a.draws); heavy.length = 32; }
+    }
+    frameDraws = 0; frameVerts = 0;
+    requestAnimationFrame(onFrame);
+  };
+  requestAnimationFrame(onFrame);
+  // each buffer's size (its last bufferData) and the buffer bound per target, so a bufferSubData knows the whole buffer it
+  // writes into (ANGLE Metal may copy a whole in-use buffer on a sub-update)
+  const sizeOf = new WeakMap(), bound = new Map(), subTouched = new Map(), idOf = new WeakMap(), firstSub = [];
+  let nextId = 1;
+  const bucket = () => {
+    const k = Math.floor((performance.now() - t0) / 250);
+    let b = buckets.get(k); if (!b) buckets.set(k, b = { k, bufMb: 0, bufCalls: 0, subMb: 0, texMb: 0, texCalls: 0, rbMb: 0, draws: 0 });
+    return b;
+  };
+  const site = () => (new Error().stack ?? '').split('\n').slice(3, 7).map((l) => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^/]+\/(assets\/)?/, '')).join(' < ').slice(0, 300);
+  const bpp = (fmt) => ({ 0x881A: 8, 0x8814: 16, 0x822F: 4, 0x8230: 8, 0x822E: 4, 0x8229: 1, 0x822B: 2, 0x8D48: 1, 0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x8CAD: 8, 0x8C3A: 4, 0x8C3D: 4, 0x8058: 4, 0x8C43: 4 })[fmt] ?? 4;
+  const note = (kind, mb, extra) => { if ((mb >= 2 || extra?.wholeMb >= 2) && big.length < 6000) big.push({ t: Math.round(performance.now() - t0), kind, mb: Math.round(mb * 10) / 10, ...extra, site: site() }); };
+  for (const proto of [globalThis.WebGL2RenderingContext?.prototype, globalThis.WebGLRenderingContext?.prototype]) {
+    if (!proto) continue;
+    const wrap = (name, fn) => { const orig = proto[name]; if (typeof orig === 'function') proto[name] = function (...a) { fn(a); return orig.apply(this, a); }; };
+    wrap('bindBuffer', (a) => { bound.set(a[0], a[1]); });
+    wrap('bufferData', (a) => { const n = typeof a[1] === 'number' ? a[1] : (a[1]?.byteLength ?? 0); const buf = bound.get(a[0]); if (buf) sizeOf.set(buf, n); const b = bucket(); b.bufMb += n / 1048576; b.bufCalls++; note('bufferData', n / 1048576, { target: a[0] }); });
+    wrap('bufferSubData', (a) => {
+      const n = (a.length >= 5 && a[4] ? a[4] * (a[2]?.BYTES_PER_ELEMENT ?? 1) : a[2]?.byteLength ?? 0);
+      const b = bucket(); b.subMb += n / 1048576; b.subCalls = (b.subCalls ?? 0) + 1;
+      const buf = bound.get(a[0]), whole = buf ? sizeOf.get(buf) ?? 0 : 0;
+      if (buf && !idOf.has(buf)) { idOf.set(buf, nextId++); if (whole >= 1048576) firstSub.push({ t: Math.round(performance.now() - t0), id: idOf.get(buf), wholeMb: Math.round(whole / 104857.6) / 10 }); }
+      let seen = subTouched.get(b.k); if (!seen) subTouched.set(b.k, seen = new Set());
+      if (buf && !seen.has(buf)) { seen.add(buf); b.subWholeMb = (b.subWholeMb ?? 0) + whole / 1048576; b.subBuffers = (b.subBuffers ?? 0) + 1; }
+      if (whole >= 2 * 1048576) note('bufferSubData', n / 1048576, { wholeMb: Math.round(whole / 104857.6) / 10 });
+    });
+    wrap('texImage2D', (a) => { if (a.length >= 8) { const mb = a[3] * a[4] * bpp(a[2]) / 1048576; const b = bucket(); b.texMb += mb; b.texCalls++; note('texImage2D', mb, { w: a[3], h: a[4], fmt: a[2] }); } });
+    wrap('texImage3D', (a) => { const mb = a[3] * a[4] * a[5] * bpp(a[2]) / 1048576; const b = bucket(); b.texMb += mb; b.texCalls++; note('texImage3D', mb, { w: a[3], h: a[4], d: a[5], fmt: a[2] }); });
+    wrap('texStorage2D', (a) => { const mb = a[3] * a[4] * bpp(a[2]) * (a[1] > 1 ? 1.33 : 1) / 1048576; const b = bucket(); b.texMb += mb; b.texCalls++; note('texStorage2D', mb, { w: a[3], h: a[4], levels: a[1], fmt: a[2] }); });
+    wrap('texStorage3D', (a) => { const mb = a[3] * a[4] * a[5] * bpp(a[2]) / 1048576; const b = bucket(); b.texMb += mb; b.texCalls++; note('texStorage3D', mb, { w: a[3], h: a[4], d: a[5], fmt: a[2] }); });
+    wrap('renderbufferStorage', (a) => { const mb = a[2] * a[3] * bpp(a[1]) / 1048576; bucket().rbMb += mb; note('renderbufferStorage', mb, { w: a[2], h: a[3] }); });
+    wrap('renderbufferStorageMultisample', (a) => { const mb = a[3] * a[4] * bpp(a[2]) * a[1] / 1048576; bucket().rbMb += mb; note('renderbufferStorageMS', mb, { w: a[3], h: a[4], samples: a[1] }); });
+    // per draw: the vertices it submits (instanced: times its instances), summed a frame
+    const vertsOf = { drawArrays: (a) => a[2], drawElements: (a) => a[1], drawRangeElements: (a) => a[3], drawArraysInstanced: (a) => a[2] * a[3], drawElementsInstanced: (a) => a[1] * a[4] };
+    for (const d of Object.keys(vertsOf)) wrap(d, (a) => { const b = bucket(); b.draws++; const v = vertsOf[d](a) || 0; b.verts = (b.verts ?? 0) + v; frameDraws++; frameVerts += v; });
+  }
+  window.__ALLOC_TRACE = (fromMs = 0) => ({ buckets: [...buckets.values()].filter((b) => b.k * 250 >= fromMs).map((b) => ({ ...b, t: b.k * 250,
+    bufMb: Math.round(b.bufMb * 100) / 100, subMb: Math.round(b.subMb * 100) / 100, subWholeMb: Math.round((b.subWholeMb ?? 0) * 100) / 100, texMb: Math.round(b.texMb * 100) / 100, rbMb: Math.round(b.rbMb * 100) / 100 })),
+    big: big.filter((x) => x.t >= fromMs), firstSub, heavy: [...heavy].filter((x) => x.t >= fromMs).sort((a, b) => b.draws - a.draws).slice(0, 20) });
+}
+
+/** In-page (--subdata-probe): re-write unchanged floats in the largest world position buffers over `frames` frames. */
+async function subdataProbe({ skip, count, frames, floats = 9, dispose = false, layout = null, buckets = 6, perBucket = 1, attrs = 'all', keep = false, verts = 36 }) {
+  const D = window.__DEBUG, found = [], seen = new Set();
+  // (layout: 'interleaved' | 'separate') a pipeline probe instead of writes: for each structure bucket's own material (the
+  // `buckets` largest), a small mesh 12 m in front of the camera drawn for `frames` frames, then removed and disposed.
+  // 'interleaved' is the fracture's layout (structureFracture interleavedOf: position, normal, then the bucket's other
+  // attributes in one InterleavedBuffer, no aDamage); 'separate' is the bucket's own (its attributes, their array types)
+  if (layout) {
+    // three's own classes from its chunk (the page has no THREE global): the export whose prototype says what it is
+    let IBuf = null, IBAttr = null;
+    for (const r of performance.getEntriesByType('resource')) {
+      if (!/three\.(core|module)-[^/]*\.js/.test(r.name)) continue;
+      try {
+        const mod = await import(r.name);
+        // three marks its classes in the constructor (this.isInterleavedBuffer = true), not on the prototype: try the
+        // side-effect-free candidates (a prototype with copyAt: the buffers) and read the instance
+        const fns = Object.values(mod).filter((v) => typeof v === 'function' && v.prototype);
+        for (const v of fns) {
+          if (IBuf || typeof v.prototype.copyAt !== 'function') continue;
+          try { const x = new v(new Float32Array(6), 3); if (x.isInterleavedBuffer && !x.isInstancedInterleavedBuffer) IBuf = v; } catch { /* not it */ }
+        }
+        if (IBuf) for (const v of fns) {
+          if (IBAttr || typeof v.prototype.getComponent !== 'function') continue;
+          try { const x = new v(new IBuf(new Float32Array(6), 3), 3, 0); if (x.isInterleavedBufferAttribute) IBAttr = v; } catch { /* not it */ }
+        }
+      } catch { /* not importable */ }
+      if (IBuf && IBAttr) break;
+    }
+    if (layout === 'interleaved' && !(IBuf && IBAttr)) return { error: 'no InterleavedBuffer class found' };
+    const buckets_ = [];
+    (D.world?.group ?? D.scene).traverse((o) => {
+      const g = o.geometry, a = g?.attributes?.position;
+      if (o.isMesh && a?.isBufferAttribute && g.attributes.aDamage && !o.isBatchedMesh && !seen.has(g)) { seen.add(g); buckets_.push({ o, mb: a.array.byteLength / 1048576 }); }
+    });
+    buckets_.sort((x, y) => y.mb - x.mb);
+    const cam = D.camera, fwd = cam.getWorldDirection(cam.position.clone()).multiplyScalar(12), at = cam.position.clone().add(fwd);
+    // three's programs before the arm (a new GL program, or only a new pipeline for an existing one?)
+    const progKeys = () => (D.renderer?.info?.programs ?? []).map((pr) => String(pr.cacheKey ?? pr.name ?? pr.id));
+    // (layout: 'instanced' | 'batched') `perBucket` copies of one small mesh in the bucket's own layout drawn as ONE object:
+    // an InstancedMesh (one draw a pass) with the bucket's material, or a BatchedMesh (multi-draw) with a world batch's own
+    // material (its batching variant already drawn); the classes taken from objects already in the scene
+    if (layout === 'instanced' || layout === 'batched') {
+      let IM = null, BM = null, batchMat = null;
+      D.scene.traverse((x) => { if (!IM && x.isInstancedMesh) IM = x.constructor; if (!BM && x.isBatchedMesh) { BM = x.constructor; batchMat = x.material; } });
+      const bucket = buckets_[skip ?? 0]?.o;
+      if (!bucket || (layout === 'instanced' && !IM) || (layout === 'batched' && !BM)) return { error: `no ${layout} class or bucket` };
+      const src = bucket.geometry, n = Math.max(3, Math.round(verts / 3) * 3), g = new src.constructor();
+      const BA = Object.getPrototypeOf(src.attributes.position).constructor;
+      for (const k of Object.keys(src.attributes)) {
+        const sa = src.attributes[k], arr = new sa.array.constructor(n * sa.itemSize);
+        if (k === 'position') for (let v = 0; v < n; v++) { arr[v * 3] = (v % 3) * 0.3; arr[v * 3 + 1] = ((v / 3) | 0) * 0.05; }
+        g.setAttribute(k, new BA(arr, sa.itemSize, sa.normalized));
+      }
+      const count = perBucket, Mat4 = D.scene.matrix.constructor, m4 = new Mat4();
+      let obj;
+      if (layout === 'instanced') {
+        obj = new IM(g, bucket.material, count);
+      } else {
+        obj = new BM(count, n * 2, 0, batchMat);
+        const id = obj.addGeometry(g);
+        for (let i = 0; i < count; i++) obj.addInstance(id);
+      }
+      for (let i = 0; i < count; i++) { m4.makeTranslation(at.x + (i % 16) * 0.5, at.y + ((i / 16) | 0) * 0.4, at.z); obj.setMatrixAt(i, m4); }
+      if (obj.instanceMatrix) obj.instanceMatrix.needsUpdate = true;
+      obj.castShadow = true; obj.receiveShadow = true; obj.frustumCulled = false; obj.name = `probe-${layout}`;
+      const before = new Set(progKeys());
+      D.scene.add(obj);
+      const frame = () => new Promise((done) => requestAnimationFrame(() => done()));
+      for (let f = 0; f < frames; f++) await frame();
+      obj.removeFromParent();
+      if (keep) (window.__PROBE_KEEP ??= []).push(obj); else { obj.geometry?.dispose?.(); obj.dispose?.(); }
+      const after = progKeys();
+      return { layout, count, multiDraw: !!D.renderer?.extensions?.has?.('WEBGL_multi_draw'), newPrograms: after.filter((k) => !before.has(k)).map((k) => k.slice(0, 90)),
+        material: `${(layout === 'batched' ? batchMat : bucket.material).type}`, bucket: bucket.name };
+    }
+    const made = [];
+    const before = new Set(progKeys());
+    // (perBucket) meshes a material; (attrs: 'pn') position and normal only; (keep) taken out of the scene but not disposed,
+    // so a later arm cannot reuse what this one freed
+    for (const { o } of buckets_.slice(skip ?? 0, (skip ?? 0) + buckets)) for (let rep = 0; rep < perBucket; rep++) {
+      const src = o.geometry, n = Math.max(3, Math.round(verts / 3) * 3), Geometry = src.constructor, Mesh = o.constructor;
+      const g = new Geometry();
+      const names = attrs === 'pn' ? [] : Object.keys(src.attributes).filter((k) => k !== 'position' && k !== 'normal' && k !== 'aDamage');
+      if (layout === 'interleaved') {
+        const sizes = names.map((k) => src.attributes[k].itemSize), stride = 6 + sizes.reduce((x, y) => x + y, 0);
+        const list = new Float32Array(n * stride);
+        for (let v = 0; v < n; v++) { list[v * stride] = at.x + (v % 3) * 0.3; list[v * stride + 1] = at.y + ((v / 3) | 0) * 0.05; list[v * stride + 2] = at.z; list[v * stride + 5] = 1; }
+        const buffer = new IBuf(list, stride);
+        const IBA = IBAttr;
+        g.setAttribute('position', new IBA(buffer, 3, 0)); g.setAttribute('normal', new IBA(buffer, 3, 3));
+        let off = 6; names.forEach((k, i) => { g.setAttribute(k, new IBA(buffer, sizes[i], off)); off += sizes[i]; });
+      } else {
+        const BA = Object.getPrototypeOf(src.attributes.position).constructor;
+        for (const k of Object.keys(src.attributes).filter((x) => attrs !== 'pn' || x === 'position' || x === 'normal')) {
+          const sa = src.attributes[k], arr = new sa.array.constructor(n * sa.itemSize);
+          if (k === 'position') for (let v = 0; v < n; v++) { arr[v * 3] = at.x + (v % 3) * 0.3; arr[v * 3 + 1] = at.y + ((v / 3) | 0) * 0.05; arr[v * 3 + 2] = at.z; }
+          g.setAttribute(k, new BA(arr, sa.itemSize, sa.normalized));
+        }
+      }
+      const m = new Mesh(g, o.material);
+      m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.name = 'probe-layout';
+      D.scene.add(m); made.push(m);
+    }
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done()));
+    for (let f = 0; f < frames; f++) await frame();
+    for (const m of made) { m.removeFromParent(); if (!keep) m.geometry.dispose(); }
+    if (keep) (window.__PROBE_KEEP ??= []).push(...made);
+    const after = progKeys(), fresh = after.filter((k) => !before.has(k));
+    return { layout, programsBefore: before.size, programsAfter: after.length, newPrograms: fresh.map((k) => k.slice(0, 90)), meshes: made.length, materials: made.map((m) => `${m.material.type}:${m.material.name || m.material.uuid.slice(0, 6)}`), buckets: buckets_.slice(skip ?? 0, (skip ?? 0) + buckets).map((b) => b.o.name) };
+  }
+  (D.world?.group ?? D.scene).traverse((o) => {
+    const a = o.geometry?.attributes?.position;
+    if (a?.isBufferAttribute && !seen.has(a) && a.array.byteLength >= 2 * 1048576) { seen.add(a); found.push({ o, a, mb: a.array.byteLength / 1048576 }); }
+  });
+  found.sort((x, y) => y.mb - x.mb);
+  const pick = found.slice(skip, skip + count);
+  const frame = () => new Promise((done) => requestAnimationFrame(() => done()));
+  // (dispose) the geometry's GL buffers freed and uploaded again on its next draw: does that hand the copies back?
+  if (dispose) for (const { o } of pick) o.geometry.dispose();
+  for (let f = 0; f < frames; f++) {
+    for (const { a } of pick) {
+      const n = a.count * 3, w = Math.min(n, Math.ceil(floats / 3) * 3), start = Math.min(n - w, Math.floor(n / 6) * 3 + f * w);
+      a.addUpdateRange(Math.max(0, start), w); a.needsUpdate = true;
+    }
+    await frame();
+  }
+  await frame(); await frame();
+  return { candidates: found.length, picked: pick.map((p) => ({ name: p.o.name || p.o.type, mb: Math.round(p.mb * 10) / 10, visible: p.o.visible })) };
+}
+
+/** In-page (--update-sites): hook the BufferAttribute prototype's addUpdateRange (found through a drawn attribute). */
+function installUpdateSites() {
+  const D = window.__DEBUG;
+  let proto = null;
+  D.scene.traverse((o) => { const a = o.geometry?.attributes?.position; if (!proto && a?.isBufferAttribute && typeof a.addUpdateRange === 'function') proto = Object.getPrototypeOf(a); });
+  if (!proto) return false;
+  while (proto && !Object.prototype.hasOwnProperty.call(proto, 'addUpdateRange')) proto = Object.getPrototypeOf(proto);
+  const orig = proto.addUpdateRange, t0 = performance.now(), sites = new Map(), events = [];
+  proto.addUpdateRange = function (start, count) {
+    const bytes = this.array?.byteLength ?? 0;
+    if (bytes >= 2 * 1048576) {
+      const frames = (new Error().stack ?? '').split('\n').slice(2, 5).map((l) => (l.match(/([^/\s(]+\.js):(\d+):(\d+)/) ?? []).slice(1).join(':'));
+      const key = `${(bytes / 1048576).toFixed(1)}MB|${frames.join(' < ')}`;
+      let e = sites.get(key); if (!e) sites.set(key, e = { key, calls: 0, floats: 0, firstMs: Math.round(performance.now() - t0) });
+      e.calls++; e.floats += count; e.lastMs = Math.round(performance.now() - t0);
+      if (events.length < 20000) events.push([Math.round(performance.now() - t0), Math.round(bytes / 104857.6) / 10, count]);
+    }
+    return orig.call(this, start, count);
+  };
+  window.__UPDATE_SITES = () => ({ sites: [...sites.values()].sort((a, b) => b.floats - a.floats), events });
+  return true;
+}
+
+/**
+ * In-page, after the drive: every live program's link status (ruinspires-gpu-step-279). The game turns three's
+ * checkShaderErrors off for battles (deviceDiag.relaxShaderChecks: no wait on a link mid-fight) and routes boot's failures to
+ * window.__GL_DIAG through onShaderError, so a broken program writes no console line and draws nothing; the link status read
+ * once here costs the drive nothing. `compileBatched`: the world's batching variant of every plain mesh's material (what
+ * the fracture batches draw) compiled first on a BatchedMesh of its own, with the scene's lights. `plant`: a hooked material whose vertex hook names an undeclared variable
+ * under USE_BATCHING alone goes with them (the control: it must come back failed).
+ */
+export function shaderLinks({ compileBatched, plant }) {
+  const D = window.__DEBUG, r = D.renderer, gl = r.getContext(), scene = D.scene;
+  const out = { programs: 0, compiled: 0, failed: [], boot: (window.__GL_DIAG?.errors ?? []).slice(), planted: false };
+  const madeMats = [];
+  if (compileBatched || plant) {
+    let batch = null;
+    scene.traverse((x) => { if (!batch && x.isBatchedMesh) batch = x; });
+    let BM = batch?.constructor;
+    // the class itself, not a subclass with its own arguments (ArticulatedShadowBatch): the one whose prototype has addGeometry
+    while (BM && !Object.prototype.hasOwnProperty.call(BM.prototype, 'addGeometry')) BM = Object.getPrototypeOf(BM);
+    if (!BM) { out.error = 'no BatchedMesh in the scene to take the class from'; }
+    else {
+      // only what a BatchedMesh draws: the world's batching variant of each plain mesh's material (the fracture batches
+      // take exactly these, fractureBatch.ts variantOf); the other batches' own materials are live programs, read below.
+      // An instancing-only hook (vegetation's crowns read instanceMatrix bare) has no variant and is never batched.
+      const mats = new Set();
+      const variantOf = D.world?.batchVariantOf?.bind(D.world);
+      if (compileBatched && !variantOf) out.error = 'no world.batchVariantOf to take the batched materials from';
+      const add = (m) => { const v = m && variantOf?.(m); if (v) mats.add(v); };
+      if (compileBatched && variantOf) scene.traverse((x) => {
+        if (!x.isMesh || x.isBatchedMesh || x.isInstancedMesh) return;
+        for (const m of Array.isArray(x.material) ? x.material : [x.material]) add(m);
+        add(x.customDepthMaterial);
+      });
+      let planted = null;
+      if (plant) {
+        let base = null;
+        scene.traverse((x) => { if (!base && x.isMesh && x.material?.isMeshStandardMaterial) base = x.material; });
+        if (base) {
+          planted = new base.constructor();
+          planted.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_BATCHING\n  transformed = cotPlantedUndeclared;\n#endif'); };
+          planted.customProgramCacheKey = () => 'cot-planted-shader-error';
+          planted.name = 'cot-planted';
+          mats.add(planted);
+          out.planted = true;
+        }
+      }
+      const temp = new scene.constructor(), made = [];
+      for (const m of mats) { const b = new BM(1, 3, 3, m); made.push(b); temp.add(b); }
+      r.compile(temp, D.camera, scene);
+      out.compiled = mats.size;
+      madeMats.push(...mats);
+      for (const b of made) { temp.remove(b); b.dispose(); }
+    }
+  }
+  const progs = r.info.programs ?? [];
+  out.programs = progs.length;
+  // a failure is named by its material's custom key: three joins a program's key in its own order and puts the material's
+  // customProgramCacheKey() last (WebGLPrograms getProgramCacheKey), so the head of a key names only the shader kind and
+  // its defines (r9-plant's one failure read "(physical,STANDARD,...)" with the plant's key cut off past 80 characters)
+  const keyed = new Map(); // custom key -> material name
+  const keyOf = (m) => { if (!m || typeof m.customProgramCacheKey !== 'function') return; const k = String(m.customProgramCacheKey()); if (k && !keyed.has(k)) keyed.set(k, m.name || m.type || 'material'); };
+  scene.traverse((x) => { for (const m of Array.isArray(x.material) ? x.material : [x.material]) keyOf(m); keyOf(x.customDepthMaterial); });
+  for (const m of madeMats) keyOf(m);
+  const nameOf = (p) => {
+    const key = String(p.cacheKey ?? '');
+    let best = null;
+    for (const [k, name] of keyed) if (key.endsWith(`,${k}`) && (!best || k.length > best.k.length)) best = { k, name };
+    return best ? `${best.name} [${best.k.replace(/\s+/g, ' ').slice(0, 80)}]` : `${p.name || 'program'} (key ...${key.slice(-80)})`;
+  };
+  for (const p of progs) {
+    if (gl.getProgramParameter(p.program, gl.LINK_STATUS)) continue;
+    const log = [gl.getProgramInfoLog(p.program), p.vertexShader && gl.getShaderInfoLog(p.vertexShader), p.fragmentShader && gl.getShaderInfoLog(p.fragmentShader)]
+      .map((t) => String(t || '').trim()).filter(Boolean).join(' | ');
+    out.failed.push(`${nameOf(p)}: ${log.slice(0, 300) || 'link failed (no info log)'}`);
+  }
+  return out;
+}
+
+/** In-page (--ab-at): one frame drawn as is and with the fracture's bodies as their own meshes, diffed (and the shadow maps). */
+function abFrame(fault) {
+  const D = window.__DEBUG, r = D.renderer, scene = D.scene, cam = D.camera, gl = r.getContext();
+  let veil = null;
+  scene.traverse((x) => { if (!veil && x.userData?.fractureBatch) veil = x; });
+  if (!veil?.userData.fractureBatch) return { error: 'no fracture batch' };
+  const PARKED = 1 << 27;
+  const batchers = [], parked = [], batches = [];
+  veil.traverse((x) => {
+    if (x.userData?.fractureBatch) batchers.push(x.userData.fractureBatch);
+    if (x.isBatchedMesh && /^fx-fracture-(bodies|settled)$/.test(x.name)) batches.push(x);
+    else if (x.isMesh && x.layers.mask === PARKED) parked.push(x);
+  });
+  const audit = { problems: batchers.flatMap((b) => b.audit().problems) };
+  const stats = { instances: batchers.reduce((n, b) => n + b.stats().instances, 0) };
+  // the frame from a camera 22 m off the bodies' middle, toward the view's own camera and a little above, looking at them
+  // (from the player's spawn a fracture's bodies cover a few pixels; the cascades are those the frame's lighting fitted,
+  // the same for both renders)
+  let view = cam, focus = null;
+  if (parked.length) {
+    const V = cam.position.constructor, c = new V(), p = new V();
+    for (const m of parked) c.add(p.setFromMatrixPosition(m.matrixWorld));
+    c.multiplyScalar(1 / parked.length);
+    view = cam.clone();
+    const back = new V().subVectors(cam.position, c).setY(0);
+    if (back.lengthSq() < 1e-6) back.set(0, 0, 1);
+    view.position.copy(c).addScaledVector(back.normalize(), 22);
+    view.position.y = c.y + 8;
+    view.lookAt(c);
+    view.updateMatrixWorld(true);
+    focus = [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.z * 10) / 10];
+  }
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  const csm = D.lighting?.csm?.lights ?? [];
+  const readShadows = () => csm.map((l) => {
+    const rt = l.shadow?.map; if (!rt?.width) return null;
+    const px = new Uint8Array(rt.width * rt.height * 4);
+    try { r.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, px); } catch { return null; }
+    return px;
+  });
+  // every cascade drawn again for each render (the game schedules its cascades itself: a manual render would sample the
+  // game frame's maps, the same for both)
+  const shot = () => { for (const l of csm) if (l.shadow) l.shadow.needsUpdate = true; r.setRenderTarget(null); r.render(scene, view); const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return { px, shadows: readShadows() }; };
+  // (--ab-fault) the gate's control: every instance 5 cm off where its mesh stands
+  const moved = [];
+  if (fault) for (const b of batches) for (let i = 0; i < b.maxInstanceCount; i++) {
+    try { b.getGeometryIdAt(i); } catch { continue; }
+    const m = new D.scene.matrix.constructor(); b.getMatrixAt(i, m); moved.push([b, i, m.clone()]); m.elements[13] += 0.05; b.setMatrixAt(i, m);
+  }
+  const A = shot();
+  for (const m of parked) m.layers.mask = 1;
+  for (const b of batches) b.visible = false;
+  const B = shot();
+  // the noise floor: the same plain frame with the parked meshes drawn in the reverse order (renderOrder among themselves):
+  // what an order of draws alone changes (coplanar pieces' depth ties), the measure a batch's own order is judged against
+  const order = parked.map((m) => m.renderOrder);
+  parked.forEach((m, i) => { m.renderOrder = parked.length - i; });
+  const C = shot();
+  parked.forEach((m, i) => { m.renderOrder = order[i]; });
+  for (const m of parked) m.layers.mask = PARKED;
+  for (const b of batches) b.visible = true;
+  for (const [b, i, m] of moved) b.setMatrixAt(i, m);
+  const diff = (a, b) => {
+    let n = 0, max = 0, sum = 0;
+    for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); if (d > max) max = d; if (d > 2) n++; sum += d; }
+    return { changed: n, max, mean: Math.round((sum / a.length) * 1e4) / 1e4 };
+  };
+  // a small view of each image and of the difference, for the eye
+  const thumb = (px, mode) => {
+    const c = document.createElement('canvas'); const sw = 480, sh = Math.round(480 * h / w); c.width = sw; c.height = sh;
+    const ctx = c.getContext('2d'); const img = ctx.createImageData(sw, sh);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      const sx = Math.floor(x * w / sw), sy = h - 1 - Math.floor(y * h / sh), si = (sy * w + sx) * 4, di = (y * sw + x) * 4;
+      if (mode === 'diff') { const d = Math.min(255, 8 * Math.max(Math.abs(A.px[si] - B.px[si]), Math.abs(A.px[si + 1] - B.px[si + 1]), Math.abs(A.px[si + 2] - B.px[si + 2]))); img.data[di] = d; img.data[di + 1] = d; img.data[di + 2] = d; }
+      else { img.data[di] = px[si]; img.data[di + 1] = px[si + 1]; img.data[di + 2] = px[si + 2]; }
+      img.data[di + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return c.toDataURL('image/png');
+  };
+  const shadowDiffs = A.shadows.map((s, i) => (s && B.shadows[i] ? diff(s, B.shadows[i]) : null));
+  // each batch's material against the plain material of a mesh it draws: every scalar, colour and vector property, and
+  // the two compiled programs' sources less the batching lines (what a variant could draw differently)
+  const materialDiffs = [];
+  const props = r.properties;
+  const sourceOf = (m) => {
+    const prog = props.get(m)?.currentProgram;
+    if (!prog?.vertexShader || !prog?.fragmentShader) return null;
+    const strip = (t) => (t ?? '').split('\n').filter((l) => !/BATCHING|batchingMatrix|batchId|getBatchingMatrix|batchingTexture|batchingIdTexture|getIndirectIndex|batchingColor/i.test(l)).join('\n');
+    return { vs: strip(gl.getShaderSource(prog.vertexShader.__gl ?? prog.vertexShader)), fs: strip(gl.getShaderSource(prog.fragmentShader.__gl ?? prog.fragmentShader)), key: String(prog.cacheKey ?? '').slice(0, 60) };
+  };
+  for (const b of batches) {
+    const variant = b.material;
+    const plainMesh = parked.find((m) => !Array.isArray(m.material) && (m.material.userData?.propsKind ?? null) === (variant.userData?.propsKind ?? '?'));
+    if (!plainMesh) continue;
+    const plain = plainMesh.material, diffs = [];
+    for (const k of Object.keys(plain)) {
+      const a = plain[k], v = variant[k];
+      if (typeof a === 'number' || typeof a === 'boolean' || typeof a === 'string') { if (a !== v && k !== 'uuid' && k !== 'id' && k !== 'version') diffs.push(`${k}: ${a} vs ${v}`); }
+      else if (a && typeof a.toArray === 'function' && v && typeof v.toArray === 'function') { if (JSON.stringify(a.toArray()) !== JSON.stringify(v.toArray())) diffs.push(`${k}: ${JSON.stringify(a.toArray())} vs ${JSON.stringify(v.toArray())}`); }
+      else if (a && a.isTexture) { if (a !== v) diffs.push(`${k}: texture ${a.uuid.slice(0, 6)} vs ${v?.uuid?.slice(0, 6)}`); }
+    }
+    const sa = sourceOf(plain), sb = sourceOf(variant);
+    let src = 'not compiled';
+    if (sa && sb) {
+      const lines = (x) => new Set(x.split('\n'));
+      const onlyPlain = [...lines(sa.fs)].filter((l) => !lines(sb.fs).has(l)).concat([...lines(sa.vs)].filter((l) => !lines(sb.vs).has(l)));
+      const onlyVariant = [...lines(sb.fs)].filter((l) => !lines(sa.fs).has(l)).concat([...lines(sb.vs)].filter((l) => !lines(sa.vs).has(l)));
+      src = `${onlyPlain.length} lines only in the plain program, ${onlyVariant.length} only in the variant's` + (onlyPlain.length + onlyVariant.length ? `: ${JSON.stringify({ plain: onlyPlain.slice(0, 6), variant: onlyVariant.slice(0, 6) }).slice(0, 900)}` : '');
+    }
+    materialDiffs.push({ batch: b.name, kind: variant.userData?.propsKind, props: diffs.slice(0, 10), source: src });
+  }
+  return { size: [w, h], focus, parked: parked.length, batches: batches.length, instances: stats.instances, audit: audit.problems.slice(0, 8), fault: !!fault,
+    main: diff(A.px, B.px), noise: diff(B.px, C.px), shadows: shadowDiffs, materials: materialDiffs, thumbs: { batched: thumb(A.px), plain: thumb(B.px), diff: thumb(null, 'diff') } };
+}
+
+/** footprint(1) categories text -> { category: dirty MB } (the largest 14). */
+export function parseFootprintCategories(text) {
+  const unit = { B: 1 / 1048576, KB: 1 / 1024, MB: 1, GB: 1024 };
+  const out = [];
+  for (const line of String(text).split('\n')) {
+    const m = line.match(/^\s*([\d.]+)\s+(B|KB|MB|GB)\s+[\d.]+\s+(?:B|KB|MB|GB)\s+[\d.]+\s+(?:B|KB|MB|GB)\s+\d+\s+(.+?)\s*$/);
+    if (m && m[3] !== 'TOTAL') out.push([m[3], Math.round(Number(m[1]) * unit[m[2]] * 10) / 10]);
+  }
+  return Object.fromEntries(out.sort((a, b) => b[1] - a[1]).slice(0, 14));
+}
+
 /** In-page: the game's own counts and its residency. */
 function gameCounts() {
   const D = window.__DEBUG;
@@ -927,6 +1497,7 @@ export async function runGarageReturnMemory(o) {
     await page.evaluateOnNewDocument(installGlCensus, { shaders: o.shaderCensus });
     if (o.battleDraws) await page.evaluateOnNewDocument(installBattleDraws);
     if (o.bufferCensus) await page.evaluateOnNewDocument(installBufferCensus, o.bufferCensusMinKb);
+    if (o.allocTrace) await page.evaluateOnNewDocument(installAllocTrace);
     await page.evaluateOnNewDocument(() => {
       Document.prototype.hasFocus = () => true;
       try {
@@ -982,6 +1553,41 @@ export async function runGarageReturnMemory(o) {
         const rows = report.samples.filter((x) => x.point === 'entry' && x.battle === battle);
         const peak = rows.reduce((m, x) => (!m || x.treeMb > m.treeMb ? x : m), null);
         if (peak) log(`  entry ${battle} peak tree ${peak.treeMb} (renderer ${peak.rendererMb}, gpu ${peak.gpuMb}) at t+${(peak.tMs / 1000).toFixed(1)}s; cache then ${JSON.stringify(peak.ids)}`);
+      } };
+    };
+    // (--gpu-trace=<ms>) the drive's footprint trace: ps + footprint(1) only, no page calls (no main-thread cost)
+    const gpuTrace = (battle) => {
+      let stopped = false;
+      const t0 = Date.now();
+      const loop = (async () => {
+        while (!stopped) {
+          const at = Date.now();
+          const rows = parsePsRows(await run('ps', ['-ww', '-o', 'pid=,pgid=,ppid=,rss=,command=', '-g', String(rootPid)]));
+          const big = measureTree(rows, rootPid).processes.filter((p) => p.type === 'renderer' || p.type === 'gpu-process').map((p) => p.pid);
+          const foot = big.length ? parseFootprint(await run('/usr/bin/footprint', ['--noCategories', '-f', 'bytes', ...big.flatMap((pid) => ['-p', String(pid)])])) : new Map();
+          const tree = measureTree(rows, rootPid, foot);
+          const e = { point: 'gpu-trace', battle, tMs: at - t0, rendererMb: Math.round(tree.rendererMb), gpuMb: Math.round(tree.gpuMb), treeMb: Math.round(tree.treeMb), footprintRead: foot.size > 0 };
+          if (o.gpuCategories) {
+            const gpuPid = tree.processes.find((p) => p.type === 'gpu-process')?.pid;
+            if (gpuPid) e.gpuCategories = parseFootprintCategories(await run('/usr/bin/footprint', ['-p', String(gpuPid)]));
+          }
+          report.samples.push(e);
+          appendFileSync(jsonl, `${JSON.stringify(e)}\n`);
+          await sleep(Math.max(0, o.gpuTrace - (Date.now() - at)));
+        }
+      })();
+      return { stop: async () => {
+        stopped = true; await loop;
+        const rows = report.samples.filter((x) => x.point === 'gpu-trace' && x.battle === battle && x.footprintRead);
+        let peak = null, step = null;
+        for (let i = 0; i < rows.length; i++) {
+          if (!peak || rows[i].gpuMb > peak.gpuMb) peak = rows[i];
+          if (i > 0) { const d = rows[i].gpuMb - rows[i - 1].gpuMb; if (!step || d > step.mb) step = { mb: d, atS: rows[i].tMs / 1000 }; }
+        }
+        const peakTree = rows.reduce((m, x) => Math.max(m, x.treeMb), 0);
+        const summary = { n: rows.length, peakGpuMb: peak?.gpuMb ?? null, peakAtS: peak ? peak.tMs / 1000 : null, peakTreeMb: peakTree, largestStepMb: step?.mb ?? null, stepAtS: step?.atS ?? null };
+        report.gpuTrace = summary;
+        log(`  gpu-trace ${battle}: ${JSON.stringify(summary)}`);
       } };
     };
     const sample = async (point, battle = 0) => {
@@ -1182,17 +1788,110 @@ export async function runGarageReturnMemory(o) {
       if (o.path === 'player' && o.drive !== 'keys') {
         const vp = o.tier === 'phone' ? { width: 390, height: 844 } : { width: 1920, height: 1080 };
         const at = { x: Math.round(vp.width / 2), y: Math.round(vp.height * (o.drive === 'raise' ? 0.2 : 0.39)) };
-        await page.mouse.click(at.x, Math.round(vp.height * 0.47)); // the stage takes the pointer (headless may refuse it)
+        // (--drive=still, diagnostic) no keys and no shots: the player sits at its spawn while the battle plays
+        const still = o.drive === 'still';
+        if (!still) await page.mouse.click(at.x, Math.round(vp.height * 0.47)); // the stage takes the pointer (headless may refuse it)
         await sleep(300);
         if (o.drive === 'raise') { await page.mouse.move(at.x, Math.round(vp.height * 0.47)); await page.mouse.move(at.x, at.y, { steps: 8 }); }
+        if (o.pinDyn !== null) log(`  pin-dyn ${JSON.stringify(await page.evaluate((v) => { const P = window.__DEBUG.post; const before = P.dynScale; P.pinDynScale(v); return { before, after: P.dynScale }; }, o.pinDyn))}`);
+        if (o.sceneTrace || o.frameTrace) await page.evaluate(installSceneTrace, o.sceneTrace);
+        if (o.shadowDebug) log(`  shadow-debug ${JSON.stringify(await page.evaluate((v) => { window.__SHADOW_DEBUG = { ...(window.__SHADOW_DEBUG ?? {}), ...v }; return window.__SHADOW_DEBUG; }, o.shadowDebug))}`);
+        if (o.hideNames) log(`  hide-names${o.muteNames ? ' (mute: drawRange 0)' : ''} ${await page.evaluate(([src, mute]) => {
+          const re = new RegExp(src), D = window.__DEBUG;
+          let proto = Object.getPrototypeOf(D.scene);
+          while (proto && !Object.prototype.hasOwnProperty.call(proto, 'add')) proto = Object.getPrototypeOf(proto);
+          if (!proto) return 'no add';
+          const add = proto.add;
+          window.__HIDDEN = 0;
+          proto.add = function (...objects) {
+            const r = add.apply(this, objects);
+            for (const obj of objects) obj?.traverse?.((x) => {
+              if (!re.test(x.name ?? '')) return;
+              if (mute && x.geometry) {
+                // held at zero: a later setDrawRange by the game is overridden too
+                const g = x.geometry; g.setDrawRange(0, 0); g.setDrawRange = function () { this.drawRange.start = 0; this.drawRange.count = 0; };
+              } else x.visible = false;
+              window.__HIDDEN++;
+            });
+            return r;
+          };
+          return 'hooked';
+        }, [o.hideNames, o.muteNames])}`);
+        if (o.updateSites) log(`  update-sites hook ${await page.evaluate(installUpdateSites)}`);
+        const allocFrom = o.allocTrace ? await page.evaluate(() => performance.now()) : 0;
+        const trace = o.gpuTrace > 0 ? gpuTrace(battle) : null;
         const started = Date.now(), until = started + o.seconds * 1000;
         let shots = 0, nextSample = o.sampleEvery > 0 ? started + o.sampleEvery * 1000 : Infinity;
-        await page.keyboard.down('KeyW');
+        const plan = o.probePlan ?? (o.subdataProbe > 0 ? [{ at: o.subdataProbe, skip: 0, count: 2, frames: 1 }, { at: o.subdataProbe + 6, skip: 2, count: 2, frames: 30 }] : []);
+        let probeStage = 0, infraNext = 0, abNext = 0;
+        if (o.battleDraws) await page.evaluate((t) => window.__BATTLE_DRAWS_MARK(performance.now() + t), 10_000);
+        if (o.shadowMs) await page.evaluate(() => {
+          const sm = window.__DEBUG.renderer.shadowMap, render = sm.render, frames = [], gpu = [];
+          let acc = 0;
+          sm.render = function (...a) { const t = performance.now(); try { return render.apply(this, a); } finally { acc += performance.now() - t; } };
+          const tick = () => { frames.push(Math.round(acc * 1000) / 1000); acc = 0; if (!window.__SHADOW_MS_STOP) requestAnimationFrame(tick); };
+          requestAnimationFrame(tick);
+          const timer = setInterval(() => { const v = Number(window.__DEBUG.renderer.domElement.dataset.gpuFrameMs); if (Number.isFinite(v)) gpu.push(v); }, 1000);
+          window.__SHADOW_MS = () => { window.__SHADOW_MS_STOP = true; clearInterval(timer); sm.render = render; return { frames, gpu }; };
+        });
+        const driveFromMs = await page.evaluate(() => performance.now());
+        if (o.battleDraws && o.drawWindow.length === 2) await page.evaluate((b, f, t) => window.__BATTLE_DRAWS_WINDOW(b, f, t), driveFromMs + 10_000, driveFromMs + o.drawWindow[0] * 1000, driveFromMs + o.drawWindow[1] * 1000);
+        if (o.batchAudit) await page.evaluate(() => {
+          const log = window.__BATCH_AUDIT = { frames: 0, bad: 0, first: [], maxInstances: 0, maxCapacity: 0, maxBatches: 0, last: null };
+          const t0 = performance.now();
+          const tick = () => {
+            const fbs = [];
+            window.__DEBUG?.scene?.traverse((x) => { if (x.userData?.fractureBatch) fbs.push(x.userData.fractureBatch); });
+            if (fbs.length) {
+              log.frames++;
+              let instances = 0, capacity = 0, nb = 0;
+              const problems = [];
+              for (const fb of fbs) { const a = fb.audit(), st = fb.stats(); instances += a.instances; capacity += st.capacityVertices; nb += st.batches; problems.push(...a.problems); }
+              log.maxInstances = Math.max(log.maxInstances, instances);
+              log.maxCapacity = Math.max(log.maxCapacity, capacity); log.maxBatches = Math.max(log.maxBatches, nb); log.last = { instances, capacity, batches: nb };
+              if (problems.length) { log.bad++; if (log.first.length < 10) log.first.push({ t: Math.round(performance.now() - t0), problems: problems.slice(0, 4) }); }
+            }
+            if (!window.__BATCH_AUDIT_STOP) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+        const runProbe = async () => {
+          if (probeStage >= plan.length || Date.now() < started + plan[probeStage].at * 1000) return;
+          const { at: _at, ...args } = plan[probeStage];
+          const t = (Date.now() - started) / 1000;
+          const r = await page.evaluate(subdataProbe, args);
+          log(`  subdata-probe ${probeStage} at t+${t.toFixed(2)}s -> t+${((Date.now() - started) / 1000).toFixed(2)}s ${JSON.stringify(args)} ${JSON.stringify(r)}`);
+          report.samples.push({ point: 'subdata-probe', stage: probeStage, startS: t, endS: (Date.now() - started) / 1000, args, result: r });
+          probeStage++;
+        };
+        if (!still) await page.keyboard.down('KeyW');
         try {
           for (let turn = 0; Date.now() < until; turn++) {
+            await runProbe();
+            while (abNext < o.abAt.length && Date.now() >= started + o.abAt[abNext] * 1000) {
+              const at = (Date.now() - started) / 1000;
+              const ab = await page.evaluate(abFrame, o.abFault);
+              const label = `${o.label}.ab-${String(o.abAt[abNext]).replace('.', '_')}`;
+              if (ab.thumbs) for (const [k, url] of Object.entries(ab.thumbs)) writeFileSync(join(o.out, `${label}.${k}.png`), Buffer.from(url.split(',')[1], 'base64'));
+              const row = { point: 'ab', battle, atS: at, ...ab, thumbs: undefined };
+              report.samples.push(row);
+              appendFileSync(jsonl, `${JSON.stringify(row)}\n`);
+              log(`  ab t+${at.toFixed(1)}s ${JSON.stringify(row).slice(0, 900)}`);
+              abNext++;
+            }
+            while (infraNext < o.infraAt.length && Date.now() >= started + o.infraAt[infraNext] * 1000) {
+              const at = (Date.now() - started) / 1000;
+              const { memoryInfraDump } = await import('./battle-memory-probe.mjs');
+              const dump = await memoryInfraDump(browser);
+              const gpu = Object.fromEntries(Object.entries(dump).filter(([name]) => /gpu|renderer/i.test(name)));
+              report.samples.push({ point: 'infra', battle, atS: at, gpu });
+              appendFileSync(jsonl, `${JSON.stringify({ point: 'infra', battle, atS: at, gpu })}\n`);
+              for (const [proc, rows] of Object.entries(gpu)) log(`  infra t+${at.toFixed(1)}s ${proc}: ${JSON.stringify(rows).slice(0, 2500)}`);
+              infraNext++;
+            }
             const key = turn % 2 ? 'KeyA' : 'KeyD';
-            await page.keyboard.down(key); await sleep(900); await page.keyboard.up(key);
-            await page.mouse.click(at.x, at.y); shots++;
+            if (still) await sleep(900); else { await page.keyboard.down(key); await sleep(900); await page.keyboard.up(key); }
+            if (!still) { await page.mouse.click(at.x, at.y); shots++; }
             await sleep(1100);
             if (Date.now() >= nextSample) {
               const s1 = await sample('fire', battle);
@@ -1203,6 +1902,64 @@ export async function runGarageReturnMemory(o) {
             }
           }
         } finally { await page.keyboard.up('KeyW'); }
+        if (trace) await trace.stop();
+        if (o.shadowMs) {
+          const { frames, gpu } = await page.evaluate(() => window.__SHADOW_MS());
+          const q = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : null; };
+          report.shadowMs = { frames: frames.length, p50: q(frames, 0.5), p99: q(frames, 0.99), max: q(frames, 1), gpuP50: q(gpu, 0.5), gpuP99: q(gpu, 0.99), gpuN: gpu.length };
+          log(`  shadow-ms ${JSON.stringify(report.shadowMs)}`);
+        }
+        if (o.batchAudit) {
+          const ba = await page.evaluate(() => { window.__BATCH_AUDIT_STOP = true; return window.__BATCH_AUDIT; });
+          report.batchAudit = ba;
+          log(`  batch-audit ${JSON.stringify(ba).slice(0, 1500)}`);
+        }
+        if (o.battleDraws) {
+          const census = await page.evaluate((from) => window.__BATTLE_DRAWS_DRIVE(from), driveFromMs);
+          report.driveDraws = census;
+          writeFileSync(join(o.out, `${o.label}.battle-draws.json`), `${JSON.stringify(census, null, 1)}\n`);
+          for (const c of census.slice(0, 12)) log(`  battle-draws rise ${String(c.rise).padStart(4)} (pre ${c.pre}, post ${c.post} at t+${c.atS}s) ${c.program} :: ${c.who ?? ''}`);
+          if (o.drawWindow.length === 2) {
+            const [a, b] = o.drawWindow;
+            for (const c of [...census].sort((x, y) => y.winRise - x.winRise).slice(0, 15)) log(`  draw-window t+${a}-${b}s rise ${String(c.winRise).padStart(4)} (t+10-${a}s ${c.base}, window ${c.win}) ${c.program} :: ${c.winWho ?? ''}`);
+            for (const c of census.filter((x) => x.firstS >= a && x.firstS < b)) log(`  draw-window first use at t+${c.firstS}s: ${c.program} (window ${c.win}) :: ${c.winWho ?? ''}`);
+          }
+        }
+        if (o.updateSites) {
+          const us = await page.evaluate(() => window.__UPDATE_SITES?.() ?? null);
+          writeFileSync(join(o.out, `${o.label}.update-sites.json`), `${JSON.stringify(us, null, 1)}\n`);
+          for (const e of (us?.sites ?? []).slice(0, 15)) {
+            const [file, line, col] = (e.key.split('|')[1].split(' < ')[0] ?? '').split(':');
+            let code = '';
+            try { const { readFileSync } = await import('node:fs'); const src = readFileSync(join(o.dist ?? '', 'assets', file), 'utf8').split('\n')[Number(line) - 1] ?? ''; code = src.slice(Math.max(0, Number(col) - 160), Number(col) + 60).replace(/\s+/g, ' '); } catch { /* not in the dist */ }
+            log(`  update-site ${e.key} calls ${e.calls} floats ${e.floats} first t+${(e.firstMs / 1000).toFixed(1)}s last t+${(e.lastMs / 1000).toFixed(1)}s :: ${code}`);
+          }
+        }
+        if (o.allocTrace) {
+          const at = await page.evaluate((from) => { const r = window.__ALLOC_TRACE?.(0); return r && { ...r, from }; }, allocFrom);
+          writeFileSync(join(o.out, `${o.label}.alloc-trace.json`), `${JSON.stringify(at, null, 1)}\n`);
+          log(`  alloc-trace: ${at?.buckets?.length ?? 0} buckets, ${at?.big?.length ?? 0} big allocations (drive from page t ${Math.round(allocFrom)} ms)`);
+        }
+        if (o.sceneTrace || o.frameTrace) {
+          const st = await page.evaluate(() => window.__SCENE_TRACE());
+          report.frames = frameStats(st.raf);
+          log(`  frames ${battle}: ${JSON.stringify(report.frames)}`);
+          if (o.hideNames) log(`  hidden objects ${await page.evaluate(() => window.__HIDDEN ?? null)}`);
+          writeFileSync(join(o.out, `${o.label}.scene-trace.json`), `${JSON.stringify({ battle, ...st }, null, 1)}\n`);
+          for (const b of st.bursts) {
+            log(`  burst t+${(b.t / 1000).toFixed(2)}s geo ${b.geo} (${b.dGeo >= 0 ? '+' : ''}${b.dGeo}) objects ${b.objects} +${b.added} -${b.removed} phase ${b.phase}`);
+            for (const g of b.addedBy.slice(0, 12)) log(`    + x${g.n} v${g.verts} ${g.k}${g.ud ? ` ud ${g.ud}` : ''}`);
+            for (const g of b.removedBy.slice(0, 6)) log(`    - x${g.n} v${g.verts} ${g.k}`);
+          }
+        }
+        {
+          const sh = await page.evaluate(shaderLinks, { compileBatched: o.compileBatched, plant: o.plantShaderError });
+          report.shaders = [...(report.shaders ?? []), { battle, ...sh }];
+          for (const f of sh.failed) report.errors.push(`shader: ${f}`);
+          for (const e of sh.boot) report.errors.push(`shader (boot): ${e}`);
+          if (sh.error) report.errors.push(`shader check: ${sh.error}`);
+          log(`  shaders ${battle}: ${sh.programs} live programs, ${sh.compiled} hooked materials compiled batched, ${sh.failed.length} failed to link${sh.planted ? ' (one planted)' : ''}${sh.error ? `; ${sh.error}` : ''}`);
+        }
         if (o.battles === 1) { report.ruinRule = ruinFireRule(report.samples); if (!o.snapshots.length) log(`ruin-fire rule ${JSON.stringify(report.ruinRule)}`); break; }
         await page.keyboard.press('F4');
         let leave = null;
