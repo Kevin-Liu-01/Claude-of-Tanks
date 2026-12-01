@@ -49,7 +49,8 @@ const close = (a, b, why, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${wh
   }
   close(at(WRAP.runInMs + 3000).pos[1], 7 + 30, 'a mid key sits its height above its own ground');
   assert.equal(scene.storyboard.durationMs, STORYBOARD_MS); assert.equal(scene.film.fps, 30);
-  assert.deepEqual(stillScene(lens).camera, { pos: lens.camera.pos, lookAt: lens.camera.lookAt, fov: 42, rollDeg: 0 });
+  assert.ok(JSON.stringify(stillScene(lens).camera) === JSON.stringify({ pos: lens.camera.pos, lookAt: lens.camera.lookAt, fov: 42, rollDeg: 0 }),
+    'the still films the card lens');
   assert.throws(() => loopScene(lens, [1, 2]), /ground heights/);
   // a loop with its own opening lens swings from it, not from the card
   const own = { ...lens, loop: { direction: -1, camera: { pos: [0, 50, 200], lookAt: [0, 12, 0], fov: 46, rollDeg: 0 }, groundY: 20 } };
