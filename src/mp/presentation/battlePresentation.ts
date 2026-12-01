@@ -1857,10 +1857,10 @@ export function createBattlePresentation({
     return wreckRecordList;
   }
 
-  function* collidableActors(own: MatchActor): Iterable<{ spec: FleetTankSpec; state: TankState; collidable: boolean }> {
+  function* collidableActors(own: MatchActor): Iterable<{ entityId: number; spec: FleetTankSpec; state: TankState; collidable: boolean }> {
     for (const actor of actors.values()) {
       if (actor === own) continue;
-      yield { spec: actor.spec, state: actor.state, collidable: actor.networkVisible || actor.combat.destroyed };
+      yield { entityId: actor.entityId, spec: actor.spec, state: actor.state, collidable: actor.networkVisible || actor.combat.destroyed };
     }
   }
 
