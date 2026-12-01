@@ -341,3 +341,38 @@ One entry per round: what was found, what changed, the checks run and what the p
   holder has a positive control (with its cap, a 3 s render passes). Controls, each failing its assertion: the 1 s nested
   limit, no process group, an unknown cap guessed as an hour, no reservation test, no hard stop. Known, unchanged: a
   stopped (SIGSTOP) holder is never cut, as before backfill.
+
+## Round 23: arch-23, the roof-pocket ledger is a regen step (T-gen-1, 2026-11-30)
+
+- Found (Main, from the object292 lane): `docs/geometry-gate/roof-pockets.json` binds each tank's hull, turret and gun
+  digests from the fleet geometry ledger, but no regen step refreshed it, so a gun edit left `roof-pocket-census.selftest`
+  red until a lane or integ re-bound it by hand (integ ran `--update --all` on 11-27 and 71 ids on 11-28). Decided by what
+  the census reads: the turret soup is every mesh under `rig_turret`, the gun at rest among them, so the gun digest stays
+  in the key and the fix is a step, not a looser binding.
+- Change: `TABLES.roofPockets` and a `roofPockets` step after the ledger and gun lines, on the gun lines' precedent:
+  `rowReads: ['geometryLedger']`, the census's dynamic reads declared and pinned (the fleet ledger `covered`, keyed per id;
+  the ledger's `generator` string `namesOnly`). Shrink-only stays: `--update` refuses a class that grew, and its line now
+  names the lane's re-baseline (`--allow-growth=<id>`, by hand, never through the chain) and the re-run. A failed step's
+  last output lines now follow the chain's failure line, so the refusal and its way out are on the chain's own output.
+  Measured on this tree: the whole fleet in 114 s at load 13-15 (`--jobs=4`, about 1.5 s of CPU an id, about 2 GB a job):
+  gb 8, perIdS 2, timeoutS 1800. The committed ledger came out byte-identical.
+- Receipts: `tools/changed-only/roof-pockets-step.selftest.mjs` on the real rows: a ledger-row move on m1a1 marks
+  roofPockets on it and the three ids built on it alone (as it marks the gun lines); another census's row marks none; the
+  same step without rowReads misses the edit (control; planted on the real step, the receipt fails). On the tree: t80's
+  binding made stale turns the census receipt red, `--ids=t80 --steps=roofPockets` re-binds it in 4 s and the ledger is
+  byte-identical; challenger3 with a class planted smaller fails the step (exit 1) with the REFUSED line and its
+  `--allow-growth` command on the chain's output, the row not written.
+- Bootstrap (Main's (a)): the step's rows are recorded by its first whole-fleet run, integ's next regen; until then
+  `fresh.selftest` reads roofPockets "never recorded" on every id, which that run clears.
+- Also: zsh's `$?` after `$(...)` in an echo is the substitution's status. Three of this round's and the last round's
+  ad hoc receipt loops printed rc 0 that way; every receipt they ran is re-checked from the uncached pre and core logs
+  (all PASS) or re-run with `rc=$?` first.
+- Independent review: the key is complete (each id's ledger row whole, the build and roof-pocket.mjs in the closure, a hand
+  edit to the settings frame or a `real` ruling read as an output edited outside the chain), the declaration holds and the
+  budget fits (about 470 s of CPU a whole fleet against 2,420). Taken from it: the receipt pins the run to `--update` and
+  the check form to `--check` on the table's own file (a run that only measured would record new keys over a stale
+  ledger); a whole-fleet `--update --all` drops the rows of retired ids (the roster change's whole-fleet run; before, the
+  census receipt's "no row for a retired id" waited on a hand edit: shown with a planted retired row, dropped, the ledger
+  byte-identical after); the failure tail reads the last 64 KB; the REFUSED line says the re-run re-measures the id. Known,
+  inherited from the gun lines: their census keeps retired ids' rows too.
+
