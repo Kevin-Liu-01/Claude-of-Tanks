@@ -40,6 +40,8 @@ const FLEET = {
   merkava4: { r2: true }, merkava4_barak: { r2: true }, merkava4_trophy: { r2: true },
   // Challenger 2 L30 boot rings (challenger.ts): round about the tube at their own radii; buried in the mantlet boxes.
   challenger2: { r2: 'triage' }, challenger2e: { r2: 'triage' }, ua_challenger2: { r2: 'triage' }, fv4034: { r2: 'triage' },
+  // Chieftain L11 root hood (chieftain5XSourceGun.ts): symmetric about the bore, it stood 5.9 mm to the side.
+  chieftain3: { r2: true }, chieftain5: { r2: true },
 };
 const dir = mkdtempSync(join(tmpdir(), 'gun-collar-fleet-'));
 try {

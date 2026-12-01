@@ -198,12 +198,12 @@
    "low": {"meshes":47,"vertices":230847,"triangles":77353,"digest":"450d6dc5416e91de","groups":{"hull":"3e734e160a2a8ee2","turret":"b05f29bc9ff6110b","gun":"efc80916ef3fc562","runningGear":"8f562e9b685e92d2","other":"e3b0c44298fc1c14"}}
   },
   "chieftain3": {
-   "high": {"meshes":56,"vertices":360876,"triangles":121000,"digest":"b2068196d5bcbcd4","groups":{"hull":"543e6faa12ecc7c6","turret":"9ddd778cc1b45ea2","gun":"3865e876373745be","runningGear":"82e4f8f7fa4928c9","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":55,"vertices":307332,"triangles":103024,"digest":"da2979398e86b9e9","groups":{"hull":"c75d6bc9cd5a4bf7","turret":"aad9b0f3c4507fd7","gun":"f5b0502b65b2666b","runningGear":"55a021593475ec34","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":56,"vertices":360885,"triangles":121003,"digest":"46b27dfcfc1c5af0","groups":{"hull":"543e6faa12ecc7c6","turret":"6e7022b393dd191e","gun":"8f627c7eaffbc1b4","runningGear":"82e4f8f7fa4928c9","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":55,"vertices":307341,"triangles":103027,"digest":"11896bebc0f3844f","groups":{"hull":"c75d6bc9cd5a4bf7","turret":"5188be9c6ccbc1e8","gun":"c8b72bc2531fe68d","runningGear":"55a021593475ec34","other":"e3b0c44298fc1c14"}}
   },
   "chieftain5": {
-   "high": {"meshes":45,"vertices":293268,"triangles":98464,"digest":"402300adf069b454","groups":{"hull":"5d89b2961eaa8f4e","turret":"d3491e76054a7c4f","gun":"b1535e564074f8e3","runningGear":"7231db7066af1771","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":43,"vertices":244788,"triangles":82176,"digest":"ee028fe820775720","groups":{"hull":"b3d80f6020f26afa","turret":"275e2da8dc62a81d","gun":"0af379460a43ff34","runningGear":"81db82d3f7d77988","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":45,"vertices":293268,"triangles":98464,"digest":"ac6fe8921244dffc","groups":{"hull":"5d89b2961eaa8f4e","turret":"d3491e76054a7c4f","gun":"db6c2c30679621da","runningGear":"7231db7066af1771","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":43,"vertices":244788,"triangles":82176,"digest":"22f245355ed278d1","groups":{"hull":"b3d80f6020f26afa","turret":"275e2da8dc62a81d","gun":"6eef51fe286b855d","runningGear":"81db82d3f7d77988","other":"e3b0c44298fc1c14"}}
   },
   "chieftain_mk10": {
    "high": {"meshes":41,"vertices":301233,"triangles":101119,"digest":"7347b2ba107e4afb","groups":{"hull":"3adedfc440107ed0","turret":"da93e5c6fc0f21e3","gun":"3f68eb9128176147","runningGear":"588212281eec43f0","other":"e3b0c44298fc1c14"}},
