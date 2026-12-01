@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 1976 | 429.0 |
+| KEEP | 1977 | 429.0 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 692 | 1223.0 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2669 | 1652.4 | 279.6 |
-| After: the default tier | 1976 | 429.0 | 70.1 |
+| Before: every receipt (npm test without the tiers) | 2670 | 1652.4 | 279.6 |
+| After: the default tier | 1977 | 429.0 | 70.1 |
 
 Default tier: 26.0 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
 
@@ -843,7 +843,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (1976)
+## KEEP (1977)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -2517,6 +2517,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/ui/garageHotspots.selftest.mjs` | 0.8 | KEEP | interface contract, 0.8 s: 2026-10-23: the Garage's numbered hotspots (the Premiere direction's 05-garage page) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/pointers/pointerFollowView.selftest.mjs` | 0.8 | KEEP | interface contract, 0.8 s: guidance-pointers-276 (Kevin: "they get clipped off if you aim to ur side"): the follow pointer against the ch | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/media-freshness.selftest.mjs` | 0.8 | KEEP | tool contract, 0.8 s: media-freshness.selftest.mjs — every media URL the site names is on a current round (brand-ui SPEC 8.1, 8.3; S | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/url-targets.selftest.mjs` | 0.7 | KEEP | tool contract, 0.7 s: arch-20 (T-tools-3): every new URL('<literal>', import.meta.url) in code names something in the tree (mp-soak | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/battleAtmosphereEntryAsk.selftest.mjs` | 0.7 | KEEP | renderer contract, 0.7 s: 2026-11-02 audit R6 (round 4 F2): a battle entry asks the light model, the cloudscapes and the atmosphere runt | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/battleAtmosphereLanding.selftest.mjs` | 0.7 | KEEP | renderer contract, 0.7 s: 2026-11-02 audit R6 (round 5 U8 review): a sky part in flight is a prepare's landing, a relight's too while it | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/battleExitLedgers.selftest.mjs` | 0.7 | KEEP | game flow, 0.7 s: 2026-11-04 round 2 U13: the crush press and ram cooldowns leave with their battle at the Garage return | default tier (npm test, the release gate; lane mode by its closure) |

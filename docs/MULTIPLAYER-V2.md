@@ -354,11 +354,12 @@ src/mp/wire/            the binary schema both sides share (pure TS; README.md i
   codec.ts              encodeMessage / decodeMessage (never throws), buildSnapshotPacket / applySnapshotPacket
   era.ts                ERA cassette index <-> plate name from the spec's plate order
 src/sim/poseHistory.ts  400 ms pose ring per entity slot (new); authoritativeMatch.ts: `shellRewind` seam, cap 14 -> 64
-server/match/           main.ts (env, drain) · service.ts (/healthz, /metrics, /match upgrade, admission, registry)
-                        matchActor.ts (one room) · loop.ts · inputBuffer.ts · lagCompensation.ts · publisher.ts
-                        entityRows.ts · seatToken.ts · serviceRooms.ts · link.ts · chat.ts · log.ts · metrics.ts
-                        Dockerfile (+ Dockerfile.dockerignore), README.md
-tools/mp-soak.mjs       the headless wire soak (npm run test:net:v2:soak; --short --plant-stall is the core receipt)
+server/match/           service.ts (/healthz, /metrics, /match upgrade, admission, registry; the LAN helper's and the
+                        receipts' host) · matchActor.ts (one room) · loop.ts · inputBuffer.ts · lagCompensation.ts
+                        publisher.ts · entityRows.ts · seatToken.ts · serviceRooms.ts · link.ts · chat.ts · log.ts
+                        metrics.ts · README.md (main.ts and the Dockerfile left with the parked container, stage B)
+tools/mp-soak.mjs       the headless wire soak against the in-process match service (npm run test:net:v2:soak; --short
+                        --plant-stall is the core receipt; arch-20 retired its child mode, which spawned the deleted main.ts)
 tools/starvation-meter.mjs  what the machine withheld from the soak's thread (wall time CPU and idling do not cover)
 src/mp/transport/       Transport contract · WebSocketTransport (backoff, resume token, backpressure) · LoopbackTransport pair
 src/mp/match/           MatchClient · clock · inputStream · snapshotStream · interpolation · prediction (+ movementCheckpoint)
