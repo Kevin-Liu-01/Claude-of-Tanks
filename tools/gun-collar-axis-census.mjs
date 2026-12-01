@@ -24,9 +24,15 @@
 //   R2 seat, for each mount face in the gunMountDark slot (bands, rings, lips): the dark part (the mesh's
 //     connected solid behind that face) against the material just ahead of and behind it, cut 1 mm past its ends, along
 //     24 azimuths: reveal = the part's outer radius less the outermost neighbour surface within 2 cm under its rim.
-//     PASS when every azimuth has such a neighbour (no float), every reveal is at least 1 mm (not buried) and the
-//     reveals spread at most 2 mm (an even lip all round, which only a coaxial part gives). The tube's own dark bands
-//     (gunDark) are read the same way and reported, not gated: they belong to the gun builders, not the mount.
+//     PASS when every azimuth has such a neighbour (no float) and the reveals spread at most 2 mm: seated and
+//     concentric, which only a coaxial part gives. gun-collar-fleet-280 (Main 2026-12-01): the depth is a design choice,
+//     so a lip (reveal >= 1 mm) and an even step under a neighbour at any depth both pass; minRevealMm is reported.
+//     Only what is drawn is judged: a face that fails its seat counts against R2 only when gun-collar-visibility.mjs sees
+//     it from a census camera (the gallery's fit distance, 24 azimuths x 5 elevations, gun at pitch -5/0/+10); an unseen
+//     failing face is reported 'unseen' and does not count (the lane deletes such parts unless something reads them).
+//     The tube's own dark bands (gunDark) are read the same way and reported, not gated: they belong to the gun
+//     builders, not the mount. A failing one no camera sees (hidden under its caller's mantlet, boot or sleeve) is
+//     counted per id as hiddenTubeBands (Main 2026-12-01: left in place, reported, never gated).
 // A face is 'collar' size when its outer bounding half-extent is at most 3x the mouth's outer radius, else 'mantlet'
 // (a plate on which an off-centre bore can be right: a coaxial port, an offset gun); --all reports both, and each
 // collar face over --report-mm (5) for Main's list.
@@ -34,20 +40,25 @@
 // frame before measuring, which must read as an ~m offset (R1) and an uneven reveal (R2) on a coaxial assembly.
 // --seed-slot=<name> lifts that slot's meshes instead (a family whose collars are drawn in 'gun' or 'gunMount'); the
 // mouth object itself never moves, so the lift always reads against the unmoved bore.
+// --seed-ring=<fwdMm>,<rMm>,<lenMm>[,<dvMm>] plants a gunMountDark cylinder on the bore (its front face fwdMm ahead of
+// the trunnion, radius rMm, lenMm long, dvMm up the gun's +y off the bore): the gate selftest's fixtures (a part hung
+// in the air must count; a buried part must not; an eccentric step must fail its seat).
 // --gate exits non-zero when a censused tank fails R1 or R2 (collar faces), or has no main-gun mouth.
 import { writeFileSync } from 'node:fs';
 import * as THREE from 'three';
 import './tank-surface-collect.mjs'; // node canvas shim: builders paint their canvas textures as in the browser
 import { uniqueIds } from './id-list.mjs';
 import { betweenBuilds } from './build-loop-yield.mjs';
+import { partVisibility } from './gun-collar-visibility.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const hit = args.find((a) => a.startsWith(`--${name}=`)); return hit ? hit.slice(name.length + 3) : fallback; };
 const flag = (name) => args.includes(`--${name}`);
 const MAX_MM = Number(opt('max-mm', '2')), REPORT_MM = Number(opt('report-mm', '5'));
 const SEED_DY = Number(opt('seed-collar-dy', '0')), SEED_SLOT = opt('seed-slot', 'gunMountDark');
+const SEED_RING = opt('seed-ring', '') ? opt('seed-ring', '').split(',').map(Number) : null;
 const AZ = 24, FRONT_COS = Math.cos(Math.PI / 180), PLANE_MM = 0.25, KEY_MM = 0.1;
-const SEAT_WITHIN_M = 0.02, REVEAL_MIN_M = 0.001, REVEAL_SPREAD_M = 0.002, CUT_PAST_M = 0.001, COLLAR_FACTOR = 3;
+const SEAT_WITHIN_M = 0.02, REVEAL_SPREAD_M = 0.002, CUT_PAST_M = 0.001, COLLAR_FACTOR = 3;
 const DARK_SLOT = /^(gunDark|gunMountDark)$/, GATED_SEAT = 'gunMountDark';
 
 const { createTank } = await import('../src/vehicles/tankFactory.ts');
@@ -98,8 +109,8 @@ function gunTriangles(gun, toAxis) {
     const v = new Float64Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); v.set(toAxis(p), i * 3); }
     const n = index ? index.count / 3 : pos.count / 3, tris = [];
-    for (let t = 0; t < n; t++) tris.push(index ? [index.getX(3 * t), index.getX(3 * t + 1), index.getX(3 * t + 2)] : [3 * t, 3 * t + 1, 3 * t + 2]);
-    out.push({ slot: o.name || '(unnamed)', v, tris });
+    for (let t = 0; t < n; t++) { const tri = index ? [index.getX(3 * t), index.getX(3 * t + 1), index.getX(3 * t + 2)] : [3 * t, 3 * t + 1, 3 * t + 2]; tri.k = t; tris.push(tri); }
+    out.push({ slot: o.name || '(unnamed)', v, tris, obj: o });
   });
   return out;
 }
@@ -170,9 +181,10 @@ function census(tank) {
   root.updateMatrixWorld(true);
   const mouth = gun && mainMouth(gun);
   if (!mouth) return { status: 'no-mouth', faces: [] };
-  const toAxis = axisFrame(mouth, gun);
+  let toAxis = axisFrame(mouth, gun);
   const sTrunnion = toAxis(new THREE.Vector3().setFromMatrixPosition(gun.matrixWorld))[0];
-  const meshes = gunTriangles(gun, toAxis), faces = [];
+  if (SEED_RING) { plantRing(gun, mouth, sTrunnion, SEED_RING); root.updateMatrixWorld(true); toAxis = axisFrame(mouth, gun); }
+  const meshes = gunTriangles(gun, toAxis), faces = [], seen = [];
   for (const mesh of meshes) {
     // front faces: normal along the bore's forward direction, between the mouth and the trunnion. The axis frame
     // (s back along the bore, u, v) is left-handed, so a triangle's cross product there is its outward normal mirrored
@@ -206,14 +218,34 @@ function census(tank) {
       const face = { slot: mesh.slot, sMm: +(s * 1e3).toFixed(1), fwdOfTrunnionMm: +((sTrunnion - s) * 1e3).toFixed(1),
         halfExtentMm: +(half * 1e3).toFixed(1), kind: half <= COLLAR_FACTOR * mouth.outer ? 'collar' : 'mantlet', round,
         offsetMm: +(Math.hypot(du, dv) * 1e3).toFixed(2), duMm: +(du * 1e3).toFixed(2), dvMm: +(dv * 1e3).toFixed(2) };
-      if (DARK_SLOT.test(mesh.slot)) face.seat = seatOf(mesh, patch, meshes, s, outer);
+      if (DARK_SLOT.test(mesh.slot)) {
+        face.seat = seatOf(mesh, patch, meshes, s, outer);
+        if (!face.seat.pass && face.kind === 'collar') seen.push({ face, obj: mesh.obj, tris: seatSolid.get(face.seat).map((t) => t.k) });
+      }
       faces.push(face);
     }
   }
+  if (seen.length) partVisibility(root, gun, seen).forEach((v, i) => { seen[i].face.seat.visibility = v; });
+  for (const f of faces) if (f.seat) f.seat.counts = f.slot === GATED_SEAT && f.kind === 'collar' && !f.seat.pass && f.seat.visibility?.visible !== false;
   faces.sort((a, b) => a.sMm - b.sMm || a.slot.localeCompare(b.slot));
   return { status: 'measured', mouth: mouth.name, mouthOuterMm: +(mouth.outer * 1e3).toFixed(1), faces };
 }
 
+/** The --seed-ring fixture: a closed dark cylinder on the bore, fwd metres ahead of the trunnion to its front face. */
+function plantRing(gun, mouth, sTrunnion, [fwdMm, rMm, lenMm, dvMm = 0]) {
+  const len = lenMm / 1e3, ev = new THREE.Vector3(0, 1, 0).transformDirection(gun.matrixWorld);
+  ev.addScaledVector(mouth.axis, -ev.dot(mouth.axis)).normalize();
+  const centre = mouth.origin.clone().addScaledVector(mouth.axis, fwdMm / 1e3 - sTrunnion - len / 2).addScaledVector(ev, dvMm / 1e3);
+  const geometry = new THREE.CylinderGeometry(rMm / 1e3, rMm / 1e3, len, 48).rotateX(Math.PI / 2);
+  const ring = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x111111 }));
+  ring.name = GATED_SEAT;
+  ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), mouth.axis);
+  ring.position.copy(centre);
+  gun.updateMatrixWorld(true);
+  gun.attach(ring);
+}
+
+const seatSolid = new WeakMap();
 /** R2 for a dark face: its solid's ends, the neighbours cut 1 mm past them, and the reveal at each azimuth. */
 function seatOf(mesh, patch, meshes, sFront, outer) {
   const solid = components(mesh, mesh.tris).find((c) => c.includes(patch[0]));
@@ -228,8 +260,10 @@ function seatOf(mesh, patch, meshes, sFront, outer) {
   });
   const fin = reveal.filter(Number.isFinite);
   const floats = AZ - fin.length, minReveal = fin.length ? Math.min(...fin) : NaN, spread = fin.length ? Math.max(...fin) - minReveal : NaN;
-  const pass = floats === 0 && minReveal >= REVEAL_MIN_M - 1e-6 && spread <= REVEAL_SPREAD_M + 1e-6;
-  return { pass, floats, minRevealMm: +(minReveal * 1e3).toFixed(2), revealSpreadMm: +(spread * 1e3).toFixed(2), lengthMm: +((sBack - sFront) * 1e3).toFixed(1) };
+  const pass = floats === 0 && spread <= REVEAL_SPREAD_M + 1e-6;
+  const seat = { pass, floats, minRevealMm: +(minReveal * 1e3).toFixed(2), revealSpreadMm: +(spread * 1e3).toFixed(2), lengthMm: +((sBack - sFront) * 1e3).toFixed(1) };
+  seatSolid.set(seat, solid);
+  return seat;
 }
 
 const report = [];
@@ -240,16 +274,18 @@ for (const id of ids) {
   const row = { id, ...census(tank) };
   const collars = row.faces.filter((f) => f.kind === 'collar');
   row.r1 = collars.every((f) => !f.round || f.offsetMm <= MAX_MM);
-  row.r2 = collars.every((f) => f.slot !== GATED_SEAT || f.seat.pass);
+  row.r2 = collars.every((f) => !f.seat?.counts);
+  row.r2Unseen = collars.filter((f) => f.slot === GATED_SEAT && !f.seat.pass && !f.seat.counts).length;
   row.tubeSeatFails = collars.filter((f) => f.slot !== GATED_SEAT && f.seat && !f.seat.pass).length;
+  row.hiddenTubeBands = collars.filter((f) => f.slot !== GATED_SEAT && f.seat && !f.seat.pass && f.seat.visibility?.visible === false).length;
   row.listed = collars.filter((f) => f.offsetMm > REPORT_MM).length;
   if (row.status !== 'measured' || !row.r1 || !row.r2) failures++;
   report.push(row);
   const worst = Math.max(0, ...collars.filter((f) => f.round).map((f) => f.offsetMm));
-  console.log(`${id}: ${row.status === 'measured' ? `${row.r1 && row.r2 ? 'PASS' : 'FAIL'} R1 ${row.r1 ? 'ok' : 'FAIL'} R2 ${row.r2 ? 'ok' : 'FAIL'}, ${collars.length} collar / ${row.faces.length - collars.length} mantlet faces, worst round collar ${worst} mm` : row.status.toUpperCase()}`);
+  console.log(`${id}: ${row.status === 'measured' ? `${row.r1 && row.r2 ? 'PASS' : 'FAIL'} R1 ${row.r1 ? 'ok' : 'FAIL'} R2 ${row.r2 ? 'ok' : 'FAIL'}, ${collars.length} collar / ${row.faces.length - collars.length} mantlet faces, worst round collar ${worst} mm${row.hiddenTubeBands ? `, ${row.hiddenTubeBands} tube band(s) hidden by caller parts` : ''}` : row.status.toUpperCase()}`);
   for (const f of row.faces) {
     if (!flag('verbose') && f.offsetMm <= MAX_MM && (!f.seat || f.seat.pass)) continue;
-    const seat = f.seat ? ` seat ${f.seat.pass ? 'ok' : f.slot === GATED_SEAT ? 'FAIL' : 'off (not gated)'} (floats ${f.seat.floats}, reveal ${f.seat.minRevealMm}+${f.seat.revealSpreadMm} mm)` : '';
+    const seat = f.seat ? ` seat ${f.seat.pass ? 'ok' : f.seat.counts ? 'FAIL' : f.seat.visibility?.visible === false ? 'off (unseen, not counted)' : 'off (not gated)'} (floats ${f.seat.floats}, reveal ${f.seat.minRevealMm}+${f.seat.revealSpreadMm} mm)${f.seat.visibility ? ` ${f.seat.visibility.visible ? 'VISIBLE' : 'unseen'} ${JSON.stringify(f.seat.visibility.pitches)}` : ''}` : '';
     console.log(`   ${f.kind}${f.round ? '' : ' (not round)'} ${f.slot} at ${f.fwdOfTrunnionMm} mm fwd of trunnion, half ${f.halfExtentMm} mm: offset ${f.offsetMm} mm (u ${f.duMm}, v ${f.dvMm})${seat}`);
   }
   tank.dispose?.();

@@ -37,7 +37,7 @@ assert.match(seeded.stdout, /seat FAIL/, `the planted lift makes an uneven revea
 // every other round collar face of the id is held to R1 as usual.
 const FLEET = {
   // M81 run (sheridan.ts): the mouth and fire anchor on the measured tube's axis 7.2 mm over the pivot, rear rings on it.
-  m551_sheridan: { r2: 'triage' }, m551a1_tts: { r2: 'triage' }, t49: { r2: 'triage' },
+  m551_sheridan: { r2: true }, m551a1_tts: { r2: true }, t49: { r2: true },
   // Merkava 4 sleeve and five clamp bands (merkavaX.ts, MerkavaMk4_ZE001m.jpg): round on the bore, radius = old underside.
   merkava4: { r2: true }, merkava4_barak: { r2: true }, merkava4_trophy: { r2: true },
   // Challenger 2 L30 boot rings (challenger.ts): round about the tube at their own radii; buried in the mantlet boxes.
@@ -47,7 +47,7 @@ const FLEET = {
   // Dardo sleeve flange (dardo.ts): the flange of the on-bore sleeve, 10 mm under it.
   dardo: { r2: true },
   // CV90105 TML collar and seal (cv90105TmlSourceX.ts): round on the bore; the elliptical boot and bands keep their line.
-  cv90105_tml: { r2: 'triage' },
+  cv90105_tml: { r2: true },
   // KF51-U mantlet cone, hex clamp, jacket courses and cinch rings (leopard.ts): on the bore, radius = old underside.
   kf51_u: { r2: 'triage' },
   // ARES APC L111A1 (aresApcX.ts): its mouth and fire anchor on the weapon's measured bore, 9 mm over the trunnion.
@@ -127,5 +127,34 @@ try {
   assert.equal(boxed.status, 1, `challenger2's boot rings lifted 4 mm must fail the gate (exit ${boxed.status})\n${boxed.stdout}`);
   const boxedRow = JSON.parse(readFileSync(join(dir, 'boxed.json'), 'utf8')).rows[0];
   assert.ok(!boxedRow.r1 && boxedRow.faces.some((f) => f.kind === 'collar' && !f.round), `R1 fails beside the non-round box faces`);
+  // R2 judges what is drawn (Main 2026-12-01): a failing gunMountDark seat counts only when a census camera sees it
+  // (gun-collar-visibility.mjs), and a seated, concentric face passes at any depth (a lip or an even step).
+  const fixture = (name, ...extra) => {
+    const out = run('--ids=object292', '--gate', ...extra, `--json=${join(dir, `${name}.json`)}`);
+    const row = JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')).rows[0];
+    return { out, row, at: (fwd) => row.faces.find((f) => f.slot === 'gunMountDark' && Math.abs(f.fwdOfTrunnionMm - fwd) < 1) };
+  };
+  // The planted lift above reads on faces the cameras see.
+  const liftRow = fixture('lift', '--seed-collar-dy=0.004').row;
+  assert.ok(liftRow.faces.filter((f) => f.seat?.counts).every((f) => f.seat.visibility?.visible) && !liftRow.r2,
+    `the 4 mm lift fails R2 on visible faces`);
+  // Box control, as rings on the bore: one hung in the air (r 300 mm, nothing within 2 cm under it) is seen and fails;
+  // the same kind of floating ring inside the cradle by the trunnion is never seen and does not count.
+  const air = fixture('air', '--seed-ring=2000,300,40');
+  assert.ok(air.out.status === 1 && air.at(2000)?.seat.floats === 24 && air.at(2000).seat.visibility.visible && air.at(2000).seat.counts,
+    `a floating ring in plain view fails R2 (${JSON.stringify(air.at(2000)?.seat)})`);
+  const buried = fixture('buried', '--seed-ring=150,60,40');
+  assert.ok(buried.out.status === 0 && buried.at(150)?.seat.floats === 24 && !buried.at(150).seat.visibility.visible && !buried.at(150).seat.counts,
+    `a floating ring no camera sees is reported, not counted (${JSON.stringify(buried.at(150)?.seat)})\n${buried.out.stdout}`);
+  // Steps: a ring 5 mm under the band behind it (r 141.1 against 146.1) passes centred; 1.3 mm off the bore it spreads
+  // ~3 mm and fails R2 while R1 (2 mm) still passes, so the spread alone catches it.
+  const step = fixture('step', '--seed-ring=3784.2,141.1,30');
+  assert.ok(step.out.status === 0 && step.at(3784.2)?.seat.pass && step.at(3784.2).seat.minRevealMm <= -4.5,
+    `a centred even step 5 mm deep passes (${JSON.stringify(step.at(3784.2)?.seat)})`);
+  const skew = fixture('skew', '--seed-ring=3784.2,141.1,30,1.3');
+  const skewSeat = skew.at(3784.2)?.seat;
+  assert.ok(skew.out.status === 1 && skew.row.r1 && skewSeat && !skewSeat.pass && skewSeat.floats === 0
+    && skewSeat.revealSpreadMm >= 2.5 && skewSeat.revealSpreadMm <= 4 && skewSeat.counts,
+    `an even step 1.3 mm off the bore (~3 mm spread) fails R2 (${JSON.stringify(skewSeat)})`);
 } finally { rmSync(dir, { recursive: true, force: true }); }
 console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids`);
