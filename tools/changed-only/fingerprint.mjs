@@ -160,10 +160,29 @@ export function readRowsAsync(root, env, tableModule = null, { groups, watch: wa
  * differs between in-sync installs of one lock by npm's peer flags) and NODE_OPTIONS (the chain sets its tools' own; a
  * heap cap decides nothing); installDrift holds the install to the lock instead. A change runs every step on every id.
  */
-export function toolchainOf(root, hashFile = (file) => (existsSync(file) ? sha256(readFileSync(file)) : 'missing')) {
+export function toolchainOf(root, readLock = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null)) {
+  const lock = readLock(resolve(root, 'package-lock.json'));
   const parts = [`schema:${SCHEMA}`, `node:${process.version}`, `platform:${process.platform}/${process.arch}`,
-    `package-lock:${hashFile(resolve(root, 'package-lock.json'))}`];
+    `package-lock:${lock == null ? 'missing' : lockDigest(lock)}`];
   return { toolchain: H(...parts), parts };
+}
+
+/**
+ * package-lock.json's part of the toolchain: the lock without the root package's own version, at its top level and in its
+ * "" package (release-version-280). package.json's version is the release (Kevin 2026-12-01: 280.0.0, 280.1.0, ...) and
+ * npm mirrors it there; a release bump changes no tool, so it must not run every step on every id. Everything else in
+ * the lock keys (a dependency edit still moves the toolchain); a lock that does not parse keys on its raw bytes.
+ * `blankRootVersion: false` is resolver.selftest's control only (the same digest with the bump left in).
+ */
+export function lockDigest(text, { blankRootVersion = true } = {}) {
+  let lock;
+  try { lock = JSON.parse(String(text)); } catch { return sha256(String(text)); }
+  if (!lock || typeof lock !== 'object') return sha256(String(text));
+  if (blankRootVersion) {
+    delete lock.version;
+    if (lock.packages?.[''] && typeof lock.packages[''] === 'object') delete lock.packages[''].version;
+  }
+  return sha256(JSON.stringify(lock));
 }
 
 /** What moved between a table's toolchain and `parts` (this run's), part by part; a table recorded before 268 keeps
@@ -319,7 +338,10 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
   }
 
   // Toolchain: what runs every tool (toolchainOf). A change runs every step on every id.
-  const { toolchain: actualToolchain, parts: toolchainParts } = toolchainOf(root, graph.hashFile);
+  // (the lock read through the graph, so an overlaid tree's lock is the one keyed)
+  const { toolchain: actualToolchain, parts: toolchainParts } = toolchainOf(root, (file) => {
+    try { return graph.readText(file); } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+  });
   // toolchainOverride (the freshness receipt only): judge the tree as though it ran on the manifest's toolchain, so a
   // Node or lockfile change on this machine is reported apart instead of marking every id.
   const toolchain = toolchainOverride ?? actualToolchain;

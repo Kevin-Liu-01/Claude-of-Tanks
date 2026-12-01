@@ -22,7 +22,8 @@ ran it through a session-scratchpad script; from 2026-10-01 it is the versioned
 the redacted-setting strip, `vercel build --prod`, the lockfile restore, the carry-forward of the
 last three releases' hashed `/assets` files from the local release cache (so a tab opened before the
 deploy keeps loading its chunks), `node tools/vercel-output-immutable.mjs` and `--check`, and the pulled `.vercel/.env*.local` files
-deleted whatever happens), then `node tools/release.mjs deploy <sha> --title="deploy N: <title>"`,
+deleted whatever happens), then `node tools/release.mjs deploy <sha>` (titled `Release <release> (<sha7>)` from
+package.json's version, refused unless that version is past the newest row below; 2026-12-01),
 which waits for the served version stamp and then records the release in the cache (a deploy run straight
 with the Vercel CLI is followed by `node tools/release.mjs record <sha>`; builds never record themselves). Every subcommand takes `--dry-run`. Append the row below
 by hand. `node tools/release.mjs rollback` promotes the production deployment before the live one
@@ -53,7 +54,7 @@ Bundle = the hashed entry chunk served by production after the deploy (`main-<ha
 quickest proof that the live site is the gate build.
 An assets-only round (tactical-map plates, Garage cards, showcase frames) keeps the previous
 `main-<hash>.js`, so the bundle name proves nothing there: the proof is the served
-`application-version` meta (`v1.0.0+g<gated sha>`) plus a served-vs-local byte check of every
+`application-version` meta (`v<release>+g<gated sha>`; `v1.0.0+g<sha>` through 279.1) plus a served-vs-local byte check of every
 changed asset (`curl -sI .../<asset>` content-length against `stat -f %z public/<asset>`). Deploys 71
 and 74 (2026-09-24) landed this way; a landing script that stops on "the bundle did not change" has
 misread such a round.

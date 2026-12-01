@@ -1099,6 +1099,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/release.selftest.mjs',
     // 2026-11-02 audit S5: a live deploy recorded before verify, an owned cache lock, each Worker's commit on record
     'tools/release-record.selftest.mjs',
+    // release-version-280 (Kevin 2026-12-01): package.json is the release (v280 shown, the commit only in the debug overlay
+    // and the deploy title); release.mjs titles every deploy itself and refuses a version not past the last DEPLOYS row
+    'tools/release-version.selftest.mjs',
     'src/vehicles/fleetSweep.selftest.mjs',
     'tools/code-quality-metrics.selftest.mjs',
     'tools/capture-lock.selftest.mjs',
