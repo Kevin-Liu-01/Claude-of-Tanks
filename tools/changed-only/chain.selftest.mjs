@@ -629,4 +629,50 @@ assert.ok(lane.passes <= 2, `in at most two passes (${lane.passes})`);
 const laneAfter = await chain(Z, '--dry-run');
 assert.deepEqual([laneAfter.final.seats.mode, laneAfter.final.seats.reasons['*']], ['full', ['roster']], 'the other ids stay due, named as the roster');
 
+// 14 (arch-21, T-tools-6). The preflight on a git work tree (every fixture above is none, so nothing there is git-ignored):
+// a planned step's git-ignored input that is absent refuses the chain before any step starts (exit 2, nothing run, the
+// summary and the log name it), --check as well; with it present the chain runs, the file listed as unpinned, and a step
+// that runs without its own missing file (seats stamps an absent oracle) has that miss reported, never failed or dropped.
+const IGN = join(base, 'IGN');
+cpSync(B, IGN, { recursive: true });
+execFileSync('git', ['init', '-q'], { cwd: IGN });
+put(IGN, '.gitignore', 'public/models/\n.qa-dev/\n');
+put(IGN, 'tools/gen-fills.mjs', fillsTool.replace('const args =', "const SOURCE = 'public/models/fills-source.bin';\nconst args ="));
+put(IGN, 'tools/gen-seats.mjs', seatsTool.replace('const args =', "const EXTRA = 'public/models/seats-extra.bin';\nconst args ="));
+const newest = (root, before) => JSON.parse(read(root, `.qa-dev/changed-only/${summaries(root).filter((name) => !before.has(name)).at(-1)}`));
+for (const flags of [[], ['--check']]) {
+  const before = new Set(summaries(IGN));
+  const refused = await runChain(IGN, ['--no-gpu', '--jobs=1', ...flags]);
+  const summary = newest(IGN, before);
+  assert.equal(refused.status, 2, `${flags.join(' ') || 'a plain chain'}: the absent input refuses it (exit 2)\n${refused.stdout}\n${refused.stderr}`);
+  assert.deepEqual([summary.runs, summary.preflight.at(-1).problems], [[], [{ path: 'public/models/fills-source.bin', kind: 'absent' }]],
+    `${flags.join(' ') || 'a plain chain'}: before any step, naming the file`);
+  assert.match(refused.stdout, /preflight: PROBLEM: public\/models\/fills-source\.bin absent \(needed by fills\)/, 'the log names the file and the step');
+}
+const dryBefore = new Set(summaries(IGN));
+const dryRun = await runChain(IGN, ['--no-gpu', '--jobs=1', '--dry-run']);
+assert.deepEqual([dryRun.status, newest(IGN, dryBefore).preflight[0].problems], [0, [{ path: 'public/models/fills-source.bin', kind: 'absent' }]],
+  `a dry run opens no input: it reports the miss and goes on\n${dryRun.stdout}`);
+assert.match(dryRun.stdout, /preflight: a run would refuse here/, 'and says a run would refuse');
+put(IGN, 'public/models/fills-source.bin', 'source\n');
+const preflighted = await chain(IGN, '--no-world');
+assert.ok(ranIds(preflighted, 'fills').length > 0, 'with the file present the chain runs (fills\' tool moved)');
+const upfront = preflighted.preflight[0];
+assert.deepEqual([upfront.workTree, upfront.problems, upfront.unpinned, upfront.tolerated],
+  [true, [], ['public/models/fills-source.bin'], [{ path: 'public/models/seats-extra.bin', kind: 'absent' }]],
+  'the unpinned file is listed, and the tolerant step\'s miss is reported, not failed');
+assert.ok(boot.preflight.every((entry) => entry.workTree === false && !entry.problems.length), 'a fixture that is no work tree checks nothing');
+// A step due only after another ran is checked before it starts: the file's presence is no key, so with it gone the tree
+// reads current; a controls edit runs controls (no ignored input, the up-front check passes), which moves the rows fills
+// builds with, and fills is refused before it starts (exit 1: controls ran), naming the file.
+rmSync(join(IGN, 'public/models/fills-source.bin'));
+put(IGN, 'tools/gen-controls.mjs', generator('controls', 'CONTROLS', '{ guns: tank.base % 7 + 1 }'));
+const lateBefore = new Set(summaries(IGN));
+const late = await runChain(IGN, ['--no-gpu', '--jobs=1', '--no-world']);
+const lateSummary = newest(IGN, lateBefore);
+assert.equal(late.status, 1, `a step due mid-chain is refused before it starts\n${late.stdout}\n${late.stderr}`);
+assert.deepEqual([lateSummary.runs.map((run) => run.step), lateSummary.preflight[0].problems, lateSummary.preflight.at(-1).steps,
+  lateSummary.preflight.at(-1).problems], [['controls'], [], ['fills'], [{ path: 'public/models/fills-source.bin', kind: 'absent' }]],
+'controls ran, the up-front check had nothing to refuse, fills was refused naming the file');
+
 console.log(`changed-only chain.selftest: PASS (bootstrap ${boot.passes} passes; kit edit: ${runsOf(changedRun)}; fixture ${base})`);

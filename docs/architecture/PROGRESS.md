@@ -264,3 +264,40 @@ One entry per round: what was found, what changed, the checks run and what the p
   chased here.
 - Question for later (BACKLOG T-tools-5): the soak's service shares the authority core with the browser host that ships
   but not its runtime or transport; the shipped stack's soak is `test:net:v2:p2p:soak`.
+
+## Round 21: arch-21, the regen chain checks its git-ignored inputs before it runs (T-tools-6, 2026-11-30)
+
+- Found (Main): integ's whole-fleet regen ran 16 minutes, then died in fills-part2 on ENOENT
+  `public/models/community-candidates/merkava4_barak_x_source.glb`; the arch lane, leo2a7 and roster-growth hit the same
+  miss that week. The graph keys a public/models file by its path alone, so a key reads the same without the file, and
+  nothing opened it before the step did. The Barak sha also had two owners (`barak-source-openings.mjs` and
+  `oracle-pins.mjs`).
+- Census before building: of 306 tank-step input files, 14 are git-ignored (the Barak source in fills, 13 oracles in the
+  opt-in gate, which already runs without an absent one); the 615 world-step files and the 21 `reads`-glob files hold
+  none. A missing named file with an extension stays a graph node, so the preflight sees it under any folder.
+- Change: `tools/changed-only/preflight.mjs`: the graph's own input files of the planned steps, filtered by one `git
+  check-ignore --stdin` batch (node_modules left to the toolchain check; a root that is no work tree has nothing ignored).
+  Absent or not its pin: a problem, naming the path, both hashes and the store's copy. A step with a `stamp` (the gate)
+  has its misses reported, not failed. Unpinned: exists, listed. The Barak source is needed only when its id runs (a
+  lane's `--ids=t72` fills run needs no GLB, as today). The chain checks the whole plan before anything runs (exit 2, a
+  refusal) and each step again before it starts (a step due later). One sha, one owner: `oracle-pins.mjs`'s Barak row
+  reads `BARAK_SOURCE_CONFIGURATION.source.sha256`; the other direction would have put `oracle-pins.mjs` in the fills key
+  (seven edits this month, each a whole-fleet fills run), this one moves no fills key.
+- Receipts: `tools/changed-only/preflight.selftest.mjs` on a real git work tree (absent and altered bytes fail naming
+  path, hashes and store; a non-model ignored input; a tolerant step's miss reported, and a strict step sharing the file
+  makes it a problem; unpinned listed; id scope; no work tree; one Barak sha). `chain.selftest` §14: on a git-initialised
+  fixture an absent ignored input refuses a plain chain and `--check` before any step (exit 2, no runs, the log naming it);
+  present, the chain runs with the file listed unpinned and seats' absent file reported as tolerated. Controls: without
+  the up-front call §14 fails ("the absent input refuses it"); with tolerated misses dropped the unit receipt fails at (6).
+- Independent review: no input slips past and no lane run is falsely refused (it ran the real resolve: whole fleet one
+  input, `--ids=t72b3` none, the gate's 9 misses tolerated). Taken from it: a `--dry-run` now reports what a run would
+  refuse and goes on (it opens no input; the install check spares it too); git runs as an awaited child through the
+  chain's groups (the chain starts no synchronous child); the `--ids` roster check and the up-front plan share one rows
+  read; `rowsReadStop.selftest` counts the up-front read (four reads, the 20 s stand-in still on the final resolve); and
+  §14 gained the step-time case (a file deleted after a clean run, then a controls edit: controls runs, fills is refused
+  before it starts, exit 1) and the dry run's. Control: without the step-time call §14 fails ("a step due mid-chain is
+  refused before it starts"). Left as known gaps: the core key's files, `reads` globs (an absent file a glob would find
+  is invisible to any key), aggregates, the rig bootstrap and the dependents are not preflighted (none is git-ignored
+  today).
+- Keys: a plain dry run after the change resolves 0 changed on every step (the gate, opt-in, reads "full 313 (roster)" at
+  HEAD already). Cost on a whole-fleet `--all`: 1 file hashed, 4.2 MB, 2 ms; with the gate named, 5 files, 29.5 MB, 15 ms.

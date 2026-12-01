@@ -6,6 +6,12 @@
 // machine; where none does, the version in use is registered with its reason (the evidence: ~/cot-lanes/oracle-pins-evidence:
 // every copy on this machine and the archive's hash-named files tried, and the 55ff0b575d page on the same builds). A new
 // version of an oracle is a new pin with its reason; a registered path with no pin is never measured.
+// (arch-21, T-tools-6) One sha, one owner: the Barak source's pin is owned by tools/barak-source-openings.mjs (its
+// BARAK_SOURCE_CONFIGURATION, which the fills step's bay policy checks the GLB against) and read here, not copied. The
+// owner is that file, not this one, because it is in the fills key: were it to import this table, every pin edit here
+// would re-run fills on the whole fleet. Every other row is owned here; the regen preflight reads this table alone.
+import { BARAK_SOURCE_CONFIGURATION } from './barak-source-openings.mjs';
+
 const pin = (sha256, reason) => Object.freeze(reason ? { sha256, reason } : { sha256 });
 
 export const ORACLE_PINS = Object.freeze({
@@ -65,7 +71,7 @@ export const ORACLE_PINS = Object.freeze({
   '/models/community-candidates/merkava3_baz_supplied_x_source.glb': pin('3f9ea08e23342137b519c767710750dcb4cb95ce7a9cf721323be6babd900760'), // merkava3_baz (certificate)
   '/models/community-candidates/merkava3c_supplied_x_source.glb': pin('7d55fb050e1d27b8c6a383484a443a5557052f122910a8fb650fe908b53c87aa'), // merkava3c (certificate)
   '/models/community-candidates/merkava3d_source.glb': pin('68aab556c5202455881862e5beae79fbe6b6dec4cf690ab3f1c73716e3bb3a5c'), // merkava3d (certificate)
-  '/models/community-candidates/merkava4_barak_x_source.glb': pin('0549b50430cd8df0ebf9d095b617e64e8c6274747bea1dd99e4dec0e987b8f4d'), // merkava4_barak (certificate)
+  '/models/community-candidates/merkava4_barak_x_source.glb': pin(BARAK_SOURCE_CONFIGURATION.source.sha256), // merkava4_barak (certificate; the one row owned elsewhere, see the header)
   // /models/community-candidates/merkava4_source.glb: merkava4: no copy on this machine, not pinned (the gate refuses it until one is registered)
   '/models/community-candidates/merkava4_trophy_x_source.glb': pin('a155cb6fb3ed46ef77e01f11fbd1d6cc8f5b8e747d09494f98f93579e396f684'), // merkava4_trophy (certificate)
   '/models/community-candidates/merkava4b_supplied_x_source.glb': pin('b3d01d76b9bec5e7e5ca28effb6824e15170b6dd72bb6c8f61e0eda195f6fd3e'), // merkava4b (certificate)
