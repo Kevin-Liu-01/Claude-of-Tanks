@@ -75,7 +75,7 @@
   "cv9040c": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"7b51cc27e3fb3881","gun":"2268e1645c68f88c"}},
   "cv90_mk4": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"540bf7fa7539030b","gun":"b74203f4043013ba"}},
   "cv90_mk4_concept": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"394c4c141bc10fb6","gun":"3fe9a1f2b2cbbee6"}},
-  "dardo": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"84c401f6beeb3abd","gun":"5a0e0cb75c57a01c"}},
+  "dardo": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"84c401f6beeb3abd","gun":"184c56af573cf82e"}},
   "ee_t3_osorio": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"46c50c3072c0269e","gun":"0c711b3d5b800fa1"}},
   "ee_t4_osorio": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"1a35bc1f53ce3ebc","gun":"e92876ead4fc9566"}},
   "fv4034": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"7428a52ae3da7a0c","gun":"e064410f5a4674c8"}},
