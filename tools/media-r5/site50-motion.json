@@ -32503,6 +32503,121 @@
    "candidates": 23
   }
  },
+ "302": {
+  "note": "diagonal-right[-20,-45]/column at 15 m/s; lead34L",
+  "rail": "spline",
+  "travelS": 1.5,
+  "routes": {
+   "hero": {
+    "pts": [
+     [
+      -20,
+      -45
+     ],
+     [
+      1.1,
+      -21.9
+     ],
+     [
+      12.3,
+      8.1
+     ],
+     [
+      36.6,
+      28.9
+     ],
+     [
+      51.1,
+      56.6
+     ]
+    ],
+    "speed": 15
+   },
+   "ally1": {
+    "pts": [
+     [
+      -28.1,
+      -60.1
+     ],
+     [
+      -12.6,
+      -33.1
+     ],
+     [
+      9.8,
+      -10.9
+     ],
+     [
+      22.9,
+      17.7
+     ],
+     [
+      43,
+      41.5
+     ]
+    ],
+    "speed": 15.6
+   }
+  },
+  "aim": {
+   "hero": "foe1",
+   "ally1": "foe1"
+  },
+  "cam": [
+   {
+    "tMs": 0,
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": -18,
+    "radius": 10,
+    "lift": 1.8,
+    "fov": 38,
+    "lookHero": [
+     0,
+     0.5,
+     2.4
+    ]
+   },
+   {
+    "tMs": 3300,
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": -30,
+    "radius": 13,
+    "lift": 2.2,
+    "fov": 31,
+    "lookHero": [
+     0,
+     0.5,
+     2.4
+    ]
+   },
+   {
+    "tMs": "end",
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": -40,
+    "radius": 16,
+    "lift": 2.6,
+    "fov": 26,
+    "lookHero": [
+     0,
+     0.5,
+     2.4
+    ]
+   }
+  ],
+  "checks": {
+   "lens": "10–16 m",
+   "climb": 0.8,
+   "front": 1,
+   "inFrame": 1,
+   "blocked": 0,
+   "sweet": 0.55,
+   "bad": 0.13,
+   "candidates": 3
+  }
+ },
  "303": {
   "note": "road3+10/stop at 15 m/s; overtakeR",
   "rail": "spline",
@@ -36053,31 +36168,31 @@
   }
  },
  "330": {
-  "note": "advance[20,-80]/column at 15 m/s; leadRevealL",
+  "note": "arc-left[25,-40]/fan at 14 m/s; leadRevealL",
   "rail": "spline",
   "travelS": 1.5,
   "routes": {
    "hero": {
     "pts": [
      [
-      20,
-      -80
+      25,
+      -40
      ],
      [
-      24,
-      -49
+      19.5,
+      -9.2
      ],
      [
-      16,
-      -18
+      -5.4,
+      12.7
      ],
      [
-      24,
-      13
+      -24.3,
+      37
      ],
      [
-      20,
-      44
+      -55.8,
+      44.4
      ]
     ],
     "speed": 15
@@ -36085,24 +36200,24 @@
    "ally1": {
     "pts": [
      [
-      22,
-      -97
+      35,
+      -54
      ],
      [
-      19.2,
-      -66
+      28.5,
+      -23.6
      ],
      [
-      24.8,
-      -35
+      22.4,
+      6.6
      ],
      [
-      19.2,
-      -4
+      -0.9,
+      28.8
      ],
      [
-      22,
-      27
+      -23,
+      49.7
      ]
     ],
     "speed": 15.6
@@ -36110,24 +36225,24 @@
    "ally2": {
     "pts": [
      [
-      18,
-      -114
+      15,
+      -54
      ],
      [
-      20.8,
-      -83
+      5.5,
+      -24.3
      ],
      [
-      15.2,
-      -52
+      -18.2,
+      -2.6
      ],
      [
-      20.8,
-      -21
+      -39,
+      20.1
      ],
      [
-      18,
-      10
+      -69.3,
+      29.8
      ]
     ],
     "speed": 15.6
@@ -36201,10 +36316,10 @@
    "climb": 24.6,
    "front": 1,
    "inFrame": 1,
-   "blocked": 0,
+   "blocked": 0.04,
    "sweet": 0.18,
    "bad": 0.46,
-   "candidates": 31
+   "candidates": 25
   }
  },
  "331": {
@@ -37561,31 +37676,31 @@
   }
  },
  "341": {
-  "note": "arc-right[-25,-40]/fan at 14 m/s; swoopLowL",
+  "note": "diagonal-right[-20,-45]/column at 15 m/s; pullZoomL",
   "rail": "spline",
   "travelS": 1.5,
   "routes": {
    "hero": {
     "pts": [
      [
-      -25,
-      -40
+      -20,
+      -45
      ],
      [
-      -11.9,
-      -11.6
+      1.1,
+      -21.9
      ],
      [
-      -1.2,
-      17.3
+      12.3,
+      8.1
      ],
      [
-      29.1,
-      30.7
+      36.6,
+      28.9
      ],
      [
-      55.8,
-      44.4
+      51.1,
+      56.6
      ]
     ],
     "speed": 15
@@ -37593,24 +37708,24 @@
    "ally1": {
     "pts": [
      [
-      -15,
-      -54
+      -28.1,
+      -60.1
      ],
      [
-      -5.5,
-      -24.3
+      -12.6,
+      -33.1
      ],
      [
-      18.2,
-      -2.6
+      9.8,
+      -10.9
      ],
      [
-      39,
-      20.1
+      22.9,
+      17.7
      ],
      [
-      69.3,
-      29.8
+      43,
+      41.5
      ]
     ],
     "speed": 15.6
@@ -37625,82 +37740,54 @@
     "tMs": 0,
     "frame": "travel",
     "lookFrame": "travel",
-    "orbit": -25,
-    "radius": 30,
-    "lift": 7,
-    "fov": 34,
-    "lookHero": [
-     0,
-     13.5,
-     1
-    ]
-   },
-   {
-    "tMs": 1997,
-    "frame": "travel",
-    "lookFrame": "travel",
-    "orbit": -45,
-    "radius": 18.45,
-    "lift": 3.6799999999999997,
-    "fov": 37,
-    "lookHero": [
-     0,
-     5.5,
-     1.4
-    ]
-   },
-   {
-    "tMs": 3630,
-    "frame": "travel",
-    "lookFrame": "travel",
-    "orbit": -70,
-    "radius": 11,
-    "lift": 2.2,
+    "orbit": -15,
+    "radius": 10,
+    "lift": 1.6,
     "fov": 40,
     "lookHero": [
      0,
-     1.5,
-     1.6
+     0.5,
+     1.5
     ]
    },
    {
-    "tMs": 5115,
+    "tMs": 3300,
     "frame": "travel",
     "lookFrame": "travel",
-    "orbit": -100,
-    "radius": 14.5,
-    "lift": 2.6,
-    "fov": 39,
+    "orbit": -22,
+    "radius": 19,
+    "lift": 2.4,
+    "fov": 25,
     "lookHero": [
      0,
-     1.5,
-     1.6
+     0.5,
+     1.4
     ]
    },
    {
     "tMs": "end",
     "frame": "travel",
     "lookFrame": "travel",
-    "orbit": -118,
-    "radius": 18,
-    "lift": 3,
-    "fov": 38,
+    "orbit": -28,
+    "radius": 31,
+    "lift": 3.2,
+    "fov": 16,
     "lookHero": [
      0,
-     7.5,
-     1.2
+     0.5,
+     1.4
     ]
    }
   ],
   "checks": {
-   "lens": "11–30 m",
-   "climb": 4.8,
-   "front": 0.66,
+   "lens": "10–31 m",
+   "climb": 1.6,
+   "front": 1,
    "inFrame": 1,
    "blocked": 0,
-   "sweet": 0.15,
-   "bad": 0.4,
-   "candidates": 10
+   "sweet": 0.34,
+   "bad": 0,
+   "candidates": 9
   }
  },
  "342": {
