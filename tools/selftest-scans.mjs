@@ -178,6 +178,8 @@ export const SELFTEST_SCANS = Object.freeze({
     'tools/marketing-shots/scenes-foreground-r3/*.json'),
   'tools/media-r5/films/restore.mjs': lists('tools/media-r5/films/**'),
   'tools/media-r5/films/restore.selftest.mjs': lists('tools/media-r5/films/**'),
+  // 280: the survey dumps decide whether the fleet's media backlog is judged or skipped with its reason
+  'tools/media-r5/fleet-coverage.selftest.mjs': lists('shots/media-r5/features/*'),
   'tools/media-r5/motion-type.selftest.mjs': lists('tools/media-r5/**/*.{mjs,json,md}'),
   // round 8 Y9 s6-08: every card on disk has its provenance record (and a fixture card folder under tmpdir)
   'tools/media-r5/tank-share.selftest.mjs': lists('public/brand/og-r2/tanks/*'),
