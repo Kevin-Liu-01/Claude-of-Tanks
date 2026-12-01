@@ -3138,7 +3138,7 @@ function buildType90Gun(P: MiscBuilderPort): void {
   }
   P.addGunExtra(box(1.08, 0.48, 0.28), 0, 0, 0.05);                            // THE MANTLET PLATE: x ±0.54 (tucked under the ±0.56 brow), y 1.446..1.926 w on the 1.42..1.95 face, z_w 1.21..1.49
   P.addGunExtra(box(1.02, 0.44, 0.03), 0, 0, 0.205);                           // the proud FLAT FACE plate (the boxy Kyū-maru tell, z_w 1.49..1.52)
-  P.addGunExtraDark(cylZ(0.105, 0.05, 14), 0, 0, 0.235);                       // dark tube-exit collar on the face
+  // gun-collar-fleet-280 (Main 2026-12-01): the dark tube-exit collar on the face is gone; no census camera saw it.
   P.addGunExtraDark(torus(0.128, 0.020, 14), 0, 0, 0.265);                     // canvas bellows ring at the tube/plate junction (§B3 tell)
   P.addGunExtraDark(cylZ(0.030, 0.10, 8), 0.36, 0.105, 0.20);                  // coax port through the face (right of the bore, both marks' precedent)
   P.addGunExtraDark(box(0.085, 0.055, 0.06), 0.36, 0.155, 0.17);               // coax hood
