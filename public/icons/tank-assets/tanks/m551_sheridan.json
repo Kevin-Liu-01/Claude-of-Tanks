@@ -1408,7 +1408,7 @@
       }
     ]
   },
-  "geometryHash": "62469829",
+  "geometryHash": "ca9073f6",
   "metadataHash": "3419489e",
   "presentationAnchor": {
     "xM": -0.0003,
@@ -1468,15 +1468,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30810,
-      "sha256": "c84f7c1f479f8c84d2ddd39fff6556a29ec4246c6eab6b6f2c5d431c43054299",
+      "bytes": 30822,
+      "sha256": "68040ed05858bebff7c44cc8ff7ea9821e718da246d748785f9fc79c66787076",
       "thumbnail": {
         "file": "thumbs/m551_sheridan_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12706,
-        "sha256": "d8d86879e071081383b38e55e1c6e8996e7025bb6247775d1455a2be6e4cf8e1",
+        "bytes": 12676,
+        "sha256": "387e5f6e4a23ecfd9a6040e3449ff3cc55e29bbee4a10822ff64e014e270c39e",
         "frame": [22,82,223,250]
       }
     },

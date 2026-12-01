@@ -156,5 +156,12 @@ try {
   assert.ok(skew.out.status === 1 && skew.row.r1 && skewSeat && !skewSeat.pass && skewSeat.floats === 0
     && skewSeat.revealSpreadMm >= 2.5 && skewSeat.revealSpreadMm <= 4 && skewSeat.counts,
     `an even step 1.3 mm off the bore (~3 mm spread) fails R2 (${JSON.stringify(skewSeat)})`);
+  // The reverted fixture: the M551's deleted 4th relief ring (sheridan.ts, r .183 x 16 mm, front 473.4 mm ahead of the
+  // trunnion) restored on the bore still reads buried and unseen, and does not count.
+  const restored = run('--ids=m551_sheridan', '--gate', '--seed-ring=473.4,183,16', `--json=${join(dir, 'restored.json')}`);
+  const ring = JSON.parse(readFileSync(join(dir, 'restored.json'), 'utf8')).rows[0].faces
+    .find((f) => f.slot === 'gunMountDark' && Math.abs(f.fwdOfTrunnionMm - 473.4) < 1);
+  assert.ok(restored.status === 0 && ring && !ring.seat.pass && !ring.seat.visibility.visible && !ring.seat.counts,
+    `the M551's restored relief ring is unseen and not counted (${JSON.stringify(ring?.seat)})\n${restored.stdout}`);
 } finally { rmSync(dir, { recursive: true, force: true }); }
 console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids`);

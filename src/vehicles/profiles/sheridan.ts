@@ -1353,10 +1353,8 @@ function addSheridanM81Gun(P: SheridanBuilderPort): void {
     0, 0.0072, -0.2468);
   P.addGunExtra(cylZ(0.1825, 0.4859, P.q ? 24 : 14, 0.1530),
     0, 0.0072, 0.2225);
-  for (const [z, r, depth] of [
-    [-0.4953, 0.164, 0.016], [-0.4757, 0.153, 0.014],
-    [-0.0179, 0.181, 0.016], [0.4654, 0.183, 0.016],
-  ]) P.addGunExtraDark(cylZ(r, depth, P.q ? 24 : 14), 0, 0.0072, z);
+  // gun-collar-fleet-280 (Main 2026-12-01, "judge what's drawn"): the run's four dark relief rings are gone; no census
+  // camera (the gallery's fit distance, gun at -5/0/+10) saw any of them on the M551, the M551A1 TTS or the T49.
   // A thin, open recoil cage forms the remaining rear envelope. The source
   // component is a rectangular four-member frame (not a diagonal strut):
   // X=-0.221..-0.174, Y=1.437..2.013, Z=-0.094..0.639 m. Reconstructing the
