@@ -398,10 +398,10 @@
         "kind": "main",
         "turretLocal": true,
         "verts": [
-          [-0.2129,0.0859,1.8624],
-          [0.2129,0.0859,1.8624],
-          [0.2129,0.6706,1.7264],
-          [-0.2129,0.6706,1.7264]
+          [-0.1803,0.1589,1.4901],
+          [0.1803,0.1589,1.4901],
+          [0.1803,0.4619,1.4901],
+          [-0.1803,0.4619,1.4901]
         ]
       },
       {
@@ -715,7 +715,7 @@
     ]
   },
   "geometryHash": "5e982e22",
-  "metadataHash": "0abf277f",
+  "metadataHash": "53344941",
   "presentationAnchor": {
     "xM": 0.0028,
     "zM": 0.1435
@@ -822,8 +822,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21542,
-      "sha256": "f4a90e33688b788a729e619d52eae7eff781fb167ed803c4d46bd5eea179dae9"
+      "bytes": 21574,
+      "sha256": "98bb2556a3d2796465d9d6967315fda0c1d033018f3f58b2396dfb9569977fc6"
     },
     "modulesSide": {
       "file": "challenger1_mk1_modules_side.webp",

@@ -5112,11 +5112,11 @@
       "bWins": 3,
       "draws": 3,
       "aScore": 0.625,
-      "averageDurationS": 63.32,
-      "averageAEndHp": 1027.92,
-      "averageBEndHp": 369.83,
-      "averageADamage": 2130.17,
-      "averageBDamage": 1322.08
+      "averageDurationS": 67.04,
+      "averageAEndHp": 1119.58,
+      "averageBEndHp": 285.67,
+      "averageADamage": 2214.33,
+      "averageBDamage": 1230.42
     },
     {
       "id": "nextgen-challengers",

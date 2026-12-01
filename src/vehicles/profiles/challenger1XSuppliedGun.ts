@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { KIT } from './kit.ts';
 import { sectionSolid, type SolidSection } from './sectionSolid.ts';
-import { c1Length as m, c1Point as p, CHALLENGER1_SUPPLIED_DATUMS as D } from './challenger1XSuppliedFrame.ts';
+import { c1Length as m, c1Point as p, CHALLENGER1_SUPPLIED_DATUMS as D, CHALLENGER1_SUPPLIED_MANTLET } from './challenger1XSuppliedFrame.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 
 function turned(rows:readonly(readonly[number,number])[]):THREE.BufferGeometry{
@@ -60,10 +60,10 @@ function octagonalThroat():THREE.BufferGeometry{
  *  block adds no stop to the gun's travel at any bearing (tools/gun-depression-sweep.mjs against the same build without
  *  it). A flat underside's square lower corners hung under and outboard of the boss: the gun stood off the deck at full
  *  elevation from 12 to 150 degrees of yaw and lost up to 4.7 degrees of depression over the front corners. Behind the
- *  trunnion every station's foot stays over the boss's rear edge at full elevation (-7.2 at +20 degrees). Stations in
- *  source units from the trunnion: [along, underside radius, top, half-width]. */
-const MANTLET:readonly(readonly[number,number,number,number])[]=[[-5.2,1.6,1.4,7.8],[-4.6,5.0,3.1,7.8],
-  [-3.8,6.0,5.3,7.8],[-3.0,6.3,7.5,7.8],[-2.2,6.6,9.5,7.8],[4.6,6.85,8.15,7.8],[11.4,6.0,6.8,7.8],[12.0,5.9,6.2,7.2]];
+ *  trunnion every station's foot stays over the boss's rear edge at full elevation (-7.2 at +20 degrees). The stations
+ *  live in challenger1XSuppliedFrame.ts (CHALLENGER1_SUPPLIED_MANTLET), where the armour's drawn mantlet plate measures the
+ *  block's face. */
+const MANTLET=CHALLENGER1_SUPPLIED_MANTLET;
 function addMantlet(P:TankBuilderPort):void{
   const axis=D.turretPivot[0]-D.trunnion[0],bevel=m(.6),shoulder=m(.5),arc=8;
   // counter-clockwise from +z: the underside's half circle left to right, then the flanks and the chamfered top

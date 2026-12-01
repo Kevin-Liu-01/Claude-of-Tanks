@@ -13,10 +13,17 @@
 //      1 mm and keeps 8 mm from each cheek wall; the sleeve runs through its face with no gap round the barrel (rays at
 //      the barrel's root meet the gun or its mount); over -10..+20 degrees, in battery and recoiled, everything of the
 //      gun ahead of the opening keeps GUN_SLOT_KEEP_M from the turret (gunSlotProbe), and a rod across the opening fails.
-//   R6 the armour follows the drawing (Main's ruling B): the mantlet slot plate is drawn on the build, its window (x and
-//      height) equals the gun opening's bounds within 1 mm and is symmetric about x = 0 within 1 mm; main's plate (the
-//      Challenger 2 layout calibrated onto the asymmetric turret, x -0.204..+0.256) must fail it; level rounds at mirrored
-//      stations either side of the axis read the same plate (the slot inside the opening, the cheeks outside it).
+//   R6 the armour follows the drawing (Main's ruling B; r2, Main 2026-11-28): the mantlet slot plate is drawn on the
+//      build and pitches with the gun as main's does (gunFollow). It lies on the face of the mantlet block the gun carries
+//      (its nose), measured on the build in the gun frame at 0 degrees: its window equals the face's outline within 1 mm,
+//      its corners lie on the face's plane within 1 mm, and it is symmetric about x = 0 within 1 mm; main's plate
+//      (x -0.204..+0.256), r1's plate on the opening and r2's first plate (on the template's depth) must fail it. At -10, 0 and +20
+//      degrees the plate's corners, carried by armor.ts's gun frame, stand within 1 mm of where they stood at 0 in the
+//      built rig_gun's own frame (the block's); the same plate turret-fixed (r1's gunFollow) must fail that. (Rounds meet
+//      the C1's turret through its turret-fixed collision cells, on main too, so the trace names the plate there; the
+//      gun frame carries it in the paint panels, the gallery overlays, the killcam and the mission-kit stock.) Level
+//      rounds at mirrored stations either side of the axis read the same plate (the slot on the block, the cheeks outside
+//      the opening).
 // The pass rules were written before measuring (~/cot-lanes/challenger1-front-280/NOTES.md).
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -25,7 +32,7 @@ import { VEHICLE_SIZE_FACTORS } from '../vehicleSizePolicy.ts';
 import { c1Length, c1Point, CHALLENGER1_SUPPLIED_DATUMS as D } from './challenger1XSuppliedFrame.ts';
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 import { GUN_SLOT_KEEP_M, gunSlotProbe } from '../gunHullClearance.test-support.mjs';
-import { CHALLENGER1_SUPPLIED_GUN_OPENING, CHALLENGER1_SUPPLIED_SIZE } from './challenger1XSuppliedFrame.ts';
+import { CHALLENGER1_SUPPLIED_SIZE } from './challenger1XSuppliedFrame.ts';
 import { getSpec } from '../specs.ts';
 import { tankPoseFromState, traceTank } from '../../sim/armor.ts';
 
@@ -125,7 +132,7 @@ function rigOf(t, name) {
   return rig;
 }
 
-const failures = [];
+const failures = [], blockFace = {}, blockPitch = {};
 const check = (ok, message) => { if (!ok) failures.push(message); };
 for (const id of IDS) {
   await betweenBuilds();
@@ -159,6 +166,31 @@ for (const id of IDS) {
   check(mounts.length > 0 && gun.parent === turret, `${id}: R5 the mantlet rides rig_gun under the turret`);
   const box = new THREE.Box3(), inv = turret.matrixWorld.clone().invert();
   for (const mesh of mounts) box.union(mesh.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld)));
+  // R6: the block's face, its nose, measured on the build: the forward-most plane the block's own vertices (those wider than
+  // the sleeve, |x| > 0.165 m) reach, in the gun frame at 0 degrees; its outline is every mount vertex on that plane
+  {
+    const toTurret = new THREE.Matrix4().multiplyMatrices(inv, gun.matrixWorld), toGun = toTurret.clone().invert(), pts = [];
+    for (const mesh of mounts) {
+      const m = new THREE.Matrix4().multiplyMatrices(toGun, new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld)), pos = mesh.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) pts.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m));
+    }
+    const noseZ = Math.max(...pts.filter((v) => Math.abs(v.x) > .165).map((v) => v.z)), outline = new THREE.Box3();
+    for (const v of pts) if (Math.abs(v.z - noseZ) < .001) outline.expandByPoint(v);
+    blockFace[id] = { noseZ, outline, toGun }; // gun-frame metres
+  }
+  // R6: the built rig_gun's frame (which carries the block) at -10, 0 and +20 degrees (elevation lifts the muzzle)
+  {
+    const rest = gun.rotation.x;
+    const at = (deg, sign) => {
+      gun.rotation.x = rest + sign * deg * Math.PI / 180; gun.updateMatrixWorld(true);
+      const m = new THREE.Matrix4().multiplyMatrices(inv, gun.matrixWorld);
+      return { gunToTurret: m, muzzle: new THREE.Vector3(0, 0, 4).applyMatrix4(m) };
+    };
+    const sign = at(20, -1).muzzle.y > at(0, -1).muzzle.y ? -1 : 1;
+    blockPitch[id] = Object.fromEntries([-10, 0, 20].map((deg) => [deg, at(deg, sign).gunToTurret]));
+    check(at(20, sign).muzzle.y > at(0, sign).muzzle.y + .5, `${id}: R6 +20 degrees lifts the muzzle`);
+    gun.rotation.x = rest; gun.updateMatrixWorld(true);
+  }
   const centre = (box.min.x + box.max.x) / 2, side = f.hO - Math.max(box.max.x, -box.min.x);
   check(Math.abs(centre) <= .001, `${id}: R5 the mantlet is centred on the turret axis (${(centre * 1000).toFixed(2)} mm)`);
   check(side >= .008, `${id}: R5 the mantlet keeps 8 mm from each cheek wall (${(side * 1000).toFixed(1)} mm)`);
@@ -196,37 +228,65 @@ for (const id of IDS) {
     console.log(`${id}: R5 the gun clears its turret at every pitch (nearest ${(worst.clearance * 1000).toFixed(1)} mm from ${worst.part} at ${worst.pitchDeg} deg)`);
   } finally { probe.dispose(); }
 }
-// R6 the mantlet slot plate on the drawn opening
-/** The plate's window against the opening (built turret frame): its worst bound error and its centre's offset, in metres. */
-function slotWindow(verts) {
-  const o = CHALLENGER1_SUPPLIED_GUN_OPENING, k = CHALLENGER1_SUPPLIED_SIZE;
-  const xs = verts.map((v) => v[0]), ys = verts.map((v) => v[1]);
+// R6 the mantlet slot plate on the mantlet block's face, pitching with the gun
+/** A plate against the block's face (in the gun frame at 0 degrees): its window's worst bound error against the face's
+ *  outline, its centre's offset from the axis and its corners' worst distance from the face's plane, in metres. */
+function slotWindow(verts, face) {
+  const g = verts.map((v) => new THREE.Vector3(...v).applyMatrix4(face.toGun)), o = face.outline;
+  const xs = g.map((v) => v.x), ys = g.map((v) => v.y);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  return { bounds: Math.max(Math.abs(x0 + o.halfWidth * k), Math.abs(x1 - o.halfWidth * k), Math.abs(y0 - o.footY * k), Math.abs(y1 - o.topY * k)),
-    centre: Math.abs(x0 + x1) / 2 };
+  return { bounds: Math.max(Math.abs(x0 - o.min.x), Math.abs(x1 - o.max.x), Math.abs(y0 - o.min.y), Math.abs(y1 - o.max.y)),
+    centre: Math.abs(verts.reduce((a, v) => a + v[0], 0) / verts.length), plane: Math.max(...g.map((v) => Math.abs(v.z - face.noseZ))) };
 }
 const MAIN_SLOT = [[-0.2039, 0.1668, 1.8436], [0.2564, 0.1668, 1.8436], [0.2564, 0.5539, 1.7536], [-0.2039, 0.5539, 1.7536]];
-const control = slotWindow(MAIN_SLOT);
-assert.ok(control.bounds > .001 && control.centre > .001, `R6 control: main's mantlet slot fails the window (${JSON.stringify(control)})`);
+const R1_SLOT = [[-0.2129, 0.0859, 1.8624], [0.2129, 0.0859, 1.8624], [0.2129, 0.6706, 1.7264], [-0.2129, 0.6706, 1.7264]];
+// r2's first plate: the block's frontal bounds on the template's depth and lean, 0.25-0.35 m ahead of the block
+const R2_SLOT = [[-0.1953, 0.1351, 1.8510], [0.1953, 0.1351, 1.8510], [0.1953, 0.5445, 1.7557], [-0.1953, 0.5445, 1.7557]];
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const pose = tankPoseFromState({ pos: V(0, 0, 0), yaw: 0, visualPitch: 0, visualRoll: 0, turretYaw: 0, gunPitch: 0 });
+const poseAt = (deg) => tankPoseFromState({ pos: V(0, 0, 0), yaw: 0, visualPitch: 0, visualRoll: 0, turretYaw: 0, gunPitch: deg * Math.PI / 180 });
+/** armor.ts's gun frame: turret-frame point p pitched by deg about the trunnion (T(gp) Rx(-pitch) T(-gp)), elevation up;
+ *  a turret-fixed plate (gunFollow false) stays where it is. */
+function carried(p, gp, deg, follow) {
+  if (!follow) return [...p];
+  const a = deg * Math.PI / 180, y = p[1] - gp[1], z = p[2] - gp[2];
+  return [p[0], gp[1] + y * Math.cos(a) + z * Math.sin(a), gp[2] - y * Math.sin(a) + z * Math.cos(a)];
+}
+/** The plate pitches with the gun: its corners, carried as the runtime carries them, stand still in the built rig_gun's
+ *  own frame (the block's) at -10 and +20 degrees as at 0. Returns the worst corner drift in metres. */
+function pitchDrift(slot, gp, gunToTurret) {
+  const local = (deg) => slot.verts.map((p) => new THREE.Vector3(...carried(p, gp, deg, slot.gunFollow))
+    .applyMatrix4(gunToTurret[deg].clone().invert()));
+  const rest = local(0);
+  return Math.max(...[-10, 20].flatMap((deg) => local(deg).map((v, k) => v.distanceTo(rest[k]))));
+}
 for (const id of IDS) {
-  const spec = getSpec(id), slot = spec.armor.turretPlates.find((plate) => plate.name === 'mantlet_slot');
+  const spec = getSpec(id), slot = spec.armor.turretPlates.find((plate) => plate.name === 'mantlet_slot'), face = blockFace[id];
   check(slot?.drawn === true && slot.template?.name === 'mantlet_slot', `${id}: R6 the mantlet slot is drawn on the build, keeping its template`);
-  const w = slotWindow(slot.verts);
-  check(w.bounds <= .001, `${id}: R6 the slot's window is the opening's within 1 mm (${(w.bounds * 1000).toFixed(2)} mm)`);
+  check(slot?.gunFollow === true && slot.template?.gunFollow === true, `${id}: R6 the slot pitches with the gun, as main's does`);
+  const w = slotWindow(slot.verts, face), main = slotWindow(MAIN_SLOT, face), r1 = slotWindow(R1_SLOT, face), r2 = slotWindow(R2_SLOT, face);
+  check(w.bounds <= .001, `${id}: R6 the slot's window is the block's face within 1 mm (${(w.bounds * 1000).toFixed(2)} mm)`);
+  check(w.plane <= .001, `${id}: R6 the slot's corners lie on the block's face within 1 mm (${(w.plane * 1000).toFixed(2)} mm)`);
   check(w.centre <= .001, `${id}: R6 the slot is symmetric about the turret axis (${(w.centre * 1000).toFixed(2)} mm)`);
-  // level rounds at mirrored stations: 0.12 m (inside the opening) and 0.24 m (on the cheeks, inside main's right window)
+  for (const [name, c] of [['main', main], ['r1', r1], ['r2', r2]]) {
+    assert.ok(c.bounds > .001 && c.plane > .001, `${id}: R6 control: ${name}'s plate fails the block's face (${JSON.stringify(c)})`);
+  }
+  const miss = pitchDrift(slot, spec.armor.gunPivot, blockPitch[id]);
+  check(miss <= .001, `${id}: R6 the slot rides the block through -10/0/+20 (${(miss * 1000).toFixed(2)} mm)`);
+  const fixedMiss = pitchDrift({ ...slot, gunFollow: false }, spec.armor.gunPivot, blockPitch[id]);
+  assert.ok(fixedMiss > .001, `${id}: R6 control: the same plate turret-fixed (r1's gunFollow) fails the pitch check (${fixedMiss})`);
+  // level rounds at mirrored stations: 0.12 m (on the block) and 0.24 m (on the cheeks, inside main's right window)
   const [px, py] = spec.armor.turretPivot, y = py + .3 * CHALLENGER1_SUPPLIED_SIZE, reads = {};
   for (const x of [-.24, -.12, .12, .24]) {
-    reads[x] = traceTank(V(px + x, y, 12), V(px + x, y, -12), pose, spec.armor).find((h) => h.kind === 'plate')?.plate?.name;
+    reads[x] = traceTank(V(px + x, y, 12), V(px + x, y, -12), poseAt(0), spec.armor).find((h) => h.kind === 'plate')?.plate?.name;
   }
-  check(reads[-.12] === 'mantlet_slot' && reads[.12] === 'mantlet_slot', `${id}: R6 rounds inside the opening read the slot (${JSON.stringify(reads)})`);
+  check(reads[-.12] === 'mantlet_slot' && reads[.12] === 'mantlet_slot', `${id}: R6 rounds on the block read the slot (${JSON.stringify(reads)})`);
   check(reads[-.24] !== 'mantlet_slot' && reads[.24] !== 'mantlet_slot' && reads[-.24]?.replace('_L', '') === reads[.24]?.replace('_R', ''),
     `${id}: R6 rounds on the cheeks read the mirrored cheek (${JSON.stringify(reads)})`);
-  console.log(`${id}: R6 slot window ${(w.bounds * 1000).toFixed(2)} mm off the opening, centre ${(w.centre * 1000).toFixed(2)} mm, rounds ${JSON.stringify(reads)}`);
+  console.log(`${id}: R6 slot window ${(w.bounds * 1000).toFixed(2)} mm off the block face, centre ${(w.centre * 1000).toFixed(2)} mm, `
+    + `pitch drift ${(miss * 1000).toFixed(2)} mm (turret-fixed control ${(fixedMiss * 1000).toFixed(1)} mm), `
+    + `face plane ${(w.plane * 1000).toFixed(2)} mm, controls (window/plane mm) main ${(main.bounds * 1000).toFixed(1)}/${(main.plane * 1000).toFixed(1)}, `
+    + `r1 ${(r1.bounds * 1000).toFixed(1)}/${(r1.plane * 1000).toFixed(1)}, r2 ${(r2.bounds * 1000).toFixed(1)}/${(r2.plane * 1000).toFixed(1)}, rounds ${JSON.stringify(reads)}`);
 }
-console.log(`R6 control: main's slot ${(control.bounds * 1000).toFixed(1)} mm off the opening, centre ${(control.centre * 1000).toFixed(1)} mm off the axis`);
 
 assert.deepEqual(failures, [], failures.join('\n'));
 console.log('challenger1SuppliedFront: ok');

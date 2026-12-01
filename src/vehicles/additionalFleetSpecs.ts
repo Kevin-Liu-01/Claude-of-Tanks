@@ -25,7 +25,7 @@ import {
 } from './specHelpers.ts';
 import { rateChallenger1Armor, type Challenger1HullFront } from './challenger1Armor.ts';
 import {
-  CHALLENGER1_SUPPLIED_DATUMS, CHALLENGER1_SUPPLIED_GUN_OPENING, CHALLENGER1_SUPPLIED_SIZE,
+  CHALLENGER1_SUPPLIED_DATUMS, CHALLENGER1_SUPPLIED_MANTLET_FACE,
 } from './profiles/challenger1XSuppliedFrame.ts';
 import { applySourceXWesternAuxArmor } from './sourceXWesternAuxArmor.ts';
 import { stripSilhouetteDimensions } from './fleetSpecRegistry.ts';
@@ -297,30 +297,27 @@ function onChallenger1SuppliedBuild(id: string, name: string): FleetTankSpec {
   return spec;
 }
 
-/** The mantlet slot's depth line on main b6c100411f (release 279), in the built turret frame: the Challenger 2 layout's
- *  plate as the anatomy calibration placed it on the Challenger 1's turret, z at its foot and at its head over their
- *  heights. Its +-0.35 m window covers the sloped front cells' faces in front of the opening (z 1.05-2.01). */
-const C1_SLOT_DEPTH = Object.freeze({ footY: 0.1668217391304348, footZ: 1.8435914634146338,
-  headY: 0.5539195652173913, headZ: 1.7535560975609754 });
-
 /** Release 280 (Main's ruling B, 2026-11-28: "the armour follows the drawing"): the mantlet slot measured on the drawn
  *  build, as the KF51 EVO's mantlet is (kf51Specs.ts). The Challenger 2 layout's plate, calibrated onto the turret's
  *  asymmetric bounds (x -1.424..+1.4765, the earlier courses' authored asymmetry), stood at x -0.204..+0.256: centred 26 mm
  *  right of the turret's axis, so the right cheek's inner 43 mm read the slot and the left cheek's 9 mm did not. This one
- *  spans the gun opening the turret draws (challenger1XSuppliedTurret.ts gunOpening): between the cheeks' inner walls,
- *  symmetric about the axis, from the opening's foot to its top, on the template's depth and lean. Its name, thickness and
+ *  stands on the drawn mantlet, symmetric about the axis. Its name, thickness and
  *  ratings are the template's (rateChallenger1Armor and the balance pass's turret front reach it by name); `drawn` keeps
  *  the calibration from moving it, and `template` is what a variant on another build takes back (sourceXFleetSpecs.ts).
- *  Authored before the 1.10 size (vehicleSizePolicy.ts scales every plate). */
+ *  Authored before the 1.10 size (vehicleSizePolicy.ts scales every plate).
+ *  Release 280 r2 (Main 2026-11-28, from the CR2 mantlet lane): the gun now pitches a mantlet block between the cheeks
+ *  (challenger1XSuppliedGun.ts addMantlet), so the plate keeps the template's gunFollow (on main it pitches with the gun;
+ *  the first drawn plate dropped it and stood turret-fixed) and lies on the block's face at 0 degrees of pitch
+ *  (CHALLENGER1_SUPPLIED_MANTLET_FACE, the block's nose): its window, its plane and its lean (upright), not the opening
+ *  round the block nor the template's place 0.25-0.35 m ahead of it ("The template's depth in ruling B was about keeping
+ *  its thickness and ratings, not a position that floats"). */
 function drawChallenger1MantletSlot(armor: ArmorEnvelope): void {
   const index = armor.turretPlates.findIndex((plate) => plate.name === 'mantlet_slot');
   if (index < 0) throw new Error('Challenger 1: the mantlet slot plate is missing');
-  const template = armor.turretPlates[index], o = CHALLENGER1_SUPPLIED_GUN_OPENING, size = CHALLENGER1_SUPPLIED_SIZE;
-  const d = C1_SLOT_DEPTH, depth = (y: number): number =>
-    (d.footZ + (y * size - d.footY) * (d.headZ - d.footZ) / (d.headY - d.footY)) / size;
+  const template = armor.turretPlates[index], o = CHALLENGER1_SUPPLIED_MANTLET_FACE;
   armor.turretPlates[index] = {
-    ...frontPlate(template.name, template.physicalMm, o.halfWidth, o.footY, depth(o.footY), o.topY, depth(o.topY),
-      { keMm: template.keMm, ceMm: template.ceMm }),
+    ...frontPlate(template.name, template.physicalMm, o.halfWidth, o.bottomY, o.faceZ, o.topY, o.faceZ,
+      { keMm: template.keMm, ceMm: template.ceMm, gunFollow: template.gunFollow }),
     drawn: true, template,
   };
 }
