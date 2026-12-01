@@ -29,9 +29,12 @@
  * in the server's own ticks (the acknowledging snapshot's tick less the input's, p95 <= the snapshot interval + the
  * jitter buffer's 3, over spans whose ticks ran on schedule and controls that left inside the server's input ring;
  * the clients aim their controls with the real client's clock, src/mp/match/clock.ts; 267);
- * pose continuity of interpolated remote samples at a 2..4-interval delay (no
- * sampler-introduced step > 0.5 m beyond the motion the wire carries, no backwards
- * step > 0.3 m the wire does not carry); an EVENT delivered to every client; no
+ * pose continuity of the remote entities the shipping interpolator presents
+ * (src/mp/match/interpolation.ts RemoteInterpolator, fed and sampled as matchClient.ts does: no step > 0.5 m beyond the
+ * motion the wire carries for that entity between its own row ticks, no backwards step > 0.3 m the wire does not carry;
+ * snaps counted and judged alike; --plant-stale-rows, the control, presents held rows as fresh poses and must fail it. Until
+ * pose-continuity-280 the soak judged a copy of the sampler that read held rows as fresh and stepped its render clock by
+ * whole intervals: the 2.7 m it reported was the copy's); an EVENT delivered to every client; no
  * backpressure close; server tick p95 <= 6 ms; RSS drift < 10 % over the run
  * (full runs); half the clients leave mid-match without a tick stall; the
  * creator's socket is killed and the match runs on. The full run also spawns
@@ -49,6 +52,7 @@ import {
 } from '../src/mp/wire/constants.ts';
 import { applySnapshotPacket, decodeMessage, encodeMessage, peekMessageType } from '../src/mp/wire/codec.ts';
 import { ServerClock, TickClock, TimeUnwrapper } from '../src/mp/match/clock.ts';
+import { RemoteInterpolator } from '../src/mp/match/interpolation.ts';
 import { dequantizePosition, quantizeAimDistance, quantizeAngle } from '../src/mp/wire/quantize.ts';
 import { createLogger } from '../server/match/log.ts';
 import { createMatchService } from '../server/match/service.ts';
@@ -85,6 +89,9 @@ const plantStall = process.argv.some((entry) => entry === '--plant-stall' || ent
 const plantLateInput = process.argv.includes('--plant-late-input');
 const plantLateAck = process.argv.includes('--plant-late-ack');
 const plantSlowServer = process.argv.includes('--plant-slow-server');
+const plantStaleRows = process.argv.includes('--plant-stale-rows');
+// (pose-continuity-280, diagnostic) every flagged pose step, as JSON lines
+const poseDumpPath = argValue('pose-dump', null);
 const secret = 'mp-soak-seat-secret-0123456789abcdef';
 const TICK_BUDGET_MS = 6;
 // (267) the planted stall: 400 ms of CPU drops the ticks beyond the loop's catch-up window (server/match/loop.ts
@@ -113,7 +120,7 @@ const PLANT_LATE_INPUT_TICKS = 8;
 const PLANT_LATE_ACK_TICKS = 8;
 const PLANT_SLOW_SERVER_CPU_MS = 9;
 /** The planted acknowledgement windows (performance.now() ms), set when the run starts, and the late-input hold. */
-const plantWindows = { lateInput: null, lateAck: null, holdUntilTick: null };
+const plantWindows = { lateInput: null, lateAck: null, staleRows: null, holdUntilTick: null };
 /**
  * (267) The in-process server's tick, read as each control leaves, and the ticks its timeline skipped between two ticks it
  * ran (server/match/loop.ts: a stall's dropped ticks are skipped, so a tick span counts them); set once the room starts.
@@ -124,8 +131,10 @@ const inWindow = (window, ms) => Boolean(window) && ms >= window.fromMs && ms < 
 // The snapshot interval is the server's choice and rides the WELCOME (P3b, 2026-09-29): every client reads its own
 // (`client.intervalTicks`, this default until it is welcomed) for its sampler, its gap counting and the gates.
 const DEFAULT_SNAPSHOT_INTERVAL_TICKS = TICK_HZ / SNAPSHOT_HZ;
-const INTERP_DELAY_MIN_INTERVALS = 2;
-const INTERP_DELAY_MAX_INTERVALS = 4;
+// (pose-continuity-280) the planted stale rows: from 40 % to 50 % of the run every client stamps the rows the interest tiers
+// held with their frame's tick before presenting them, the defect of the copied sampler this soak judged until 280
+const PLANT_STALE_ROWS_FROM = 0.4;
+const PLANT_STALE_ROWS_TO = 0.5;
 
 function mulberry32(value) {
   let state = value >>> 0;
@@ -210,6 +219,64 @@ function createImpairedSocket(url, { onFrame, onClose, onOpen }) {
   };
 }
 
+// ------------------------------------------------------------ the wire's own motion per entity (pose-continuity-280)
+// A row carries the authority tick it was captured at: the interest tiers hold a far entity's row over several snapshots,
+// so an entity's motion on the wire is the displacement between two of its own distinct row ticks over their span, never
+// between two frames. Each entity keeps its recent segments in server time (the interpolator's rowTimeMs).
+const ROW_SEGMENTS_KEPT = 16;
+const rowTimeMs = (frame, serverTimeMs, row) => (row.tick < frame.tick
+  ? serverTimeMs - (Math.round(frame.tick * TICK_MS) - Math.round(row.tick * TICK_MS)) : serverTimeMs);
+/** The wire's speed of a row (cm/s on the wire) in metres per tick. */
+const rowSpeedPerTick = (row) => Math.hypot(row.speed, row.verticalSpeed) / 100 * TICK_MS / 1000;
+function observeRowMotion(client, frame, serverTimeMs) {
+  for (const row of frame.entities) {
+    const at = rowTimeMs(frame, serverTimeMs, row);
+    const motion = client.rowMotion.get(row.entityId);
+    if (!motion) { client.rowMotion.set(row.entityId, { row, at, segments: [] }); continue; }
+    if (row.tick <= motion.row.tick) continue;
+    const span = row.tick - motion.row.tick;
+    const dx = (row.x - motion.row.x) / 1000, dy = (row.y - motion.row.y) / 1000, dz = (row.z - motion.row.z) / 1000;
+    const secant = Math.hypot(dx, dy, dz) / span;
+    if (secant > client.frameStepMax) client.frameStepMax = secant;
+    if (secant > 0.5) client.frameStepsOver++;
+    motion.segments.push({ fromMs: motion.at, toMs: at, span, dx, dz, perTick: Math.max(secant, rowSpeedPerTick(motion.row), rowSpeedPerTick(row)) });
+    if (motion.segments.length > ROW_SEGMENTS_KEPT) motion.segments.shift();
+    motion.row = row;
+    motion.at = at;
+  }
+  // an entity the viewer no longer receives starts over when it returns (the interpolator snaps it in)
+  for (const [entityId] of client.rowMotion) if (!frame.byId.has(entityId)) client.rowMotion.delete(entityId);
+}
+/**
+ * The motion the wire carries for an entity over the render span [fromMs, toMs]: the fastest of its own segments the
+ * span touches (a tick of slack either side), else past its newest row its newest segment (the interpolator continues a
+ * row from its own time); the presented velocity is the wire's velocities blended. `minAlong` is the wire's least
+ * motion per tick along the previous sample's velocity over those segments: below zero the wire itself moves back.
+ */
+function wireMotion(client, entityId, fromMs, toMs, last) {
+  const segments = client.rowMotion.get(entityId)?.segments ?? [];
+  const speed = Math.hypot(last.vx, last.vz);
+  let perTick = speed * TICK_MS / 1000;
+  let minAlong = Infinity;
+  let touched = 0;
+  for (const segment of segments) {
+    if (segment.toMs < fromMs - TICK_MS || segment.fromMs > toMs + TICK_MS) continue;
+    touched++;
+    perTick = Math.max(perTick, segment.perTick);
+    if (speed > 0) minAlong = Math.min(minAlong, (segment.dx * last.vx + segment.dz * last.vz) / speed / segment.span);
+  }
+  const newest = segments.at(-1);
+  if (!touched && newest) {
+    perTick = Math.max(perTick, newest.perTick);
+    if (speed > 0) minAlong = (newest.dx * last.vx + newest.dz * last.vz) / speed / newest.span;
+  }
+  return { perTick, minAlong: Number.isFinite(minAlong) ? minAlong : 0 };
+}
+/** The planted defect (--plant-stale-rows): every held row stamped with its frame's tick, as if a fresh pose. */
+function staleRowsFrame(frame) {
+  return { ...frame, entities: frame.entities.map((row) => (row.tick < frame.tick ? { ...row, tick: frame.tick } : row)) };
+}
+
 // ------------------------------------------------------------ headless client
 function createSoakClient(index, url, token, { creator = false } = {}) {
   const client = {
@@ -225,11 +292,13 @@ function createSoakClient(index, url, token, { creator = false } = {}) {
     serverClock: new ServerClock(), tickClock: new TickClock(TICK_HZ), timeUnwrap: new TimeUnwrapper(), helloSentAt: null,
     events: 0, eventMessages: 0, chatSeen: false, errors: [],
     lead: 3, margin: null,
-    poseSteps: createReservoir(), backwardSteps: 0, maxStep: 0, maxExcess: 0, lastSample: new Map(), lastSampleAt: 0, lastRenderTick: null,
-    // (267) steps with any sampler excess or a backwards step: [dependsFromMs, atMs, excess m, backwards m, wire m/tick,
-    // ticks the clock was ahead of the server tick last measured]
+    // (pose-continuity-280) the presentation is the shipping interpolator (src/mp/match/interpolation.ts), fed and sampled
+    // as matchClient.ts feeds and samples it; `rowMotion` is each entity's motion on the wire between its own row ticks
+    interpolator: new RemoteInterpolator({ snapshotIntervalMs: 1000 / SNAPSHOT_HZ }), rowMotion: new Map(),
+    poseSteps: createReservoir(), backwardSteps: 0, maxStep: 0, maxExcess: 0, snappedSamples: 0, snappedMoves: 0, lastSample: new Map(), lastSampleAt: 0, lastRenderTimeMs: null,
+    // (267) steps with any sampler excess or a backwards step: [dependsFromMs, atMs, excess m, backwards m, wire m/tick]
     poseFlags: [],
-    interpDelayIntervals: INTERP_DELAY_MIN_INTERVALS, underruns: 0, delayRelaxedAt: 0,
+    poseDetail: [],
     frameStepMax: 0, frameStepsOver: 0,
     fireSeq: 0, actionSeq: 0, controls: [], clientTick: 0,
     left: false, killed: false, socket: null, timers: [],
@@ -288,6 +357,7 @@ function createSoakClient(index, url, token, { creator = false } = {}) {
         // the server's rate (P3b): the sampler, the gap counting and the gates follow it
         target.snapshotHz = message.snapshotHz;
         target.intervalTicks = Math.max(1, Math.round(TICK_HZ / message.snapshotHz));
+        target.interpolator.setSnapshotInterval(1000 / message.snapshotHz);
         observeServerTick(message.serverTick);
         {
           // (267) the input clock, seeded as matchClient.ts seeds it: HELLO -> WELCOME is the first round trip
@@ -313,23 +383,17 @@ function createSoakClient(index, url, token, { creator = false } = {}) {
           target.snapshotGaps.push((frame.tick - target.lastSnapshotTick - skippedBetween(target.lastSnapshotTick, frame.tick)) / target.intervalTicks);
         }
         if (target.lastSnapshotTick == null || frame.tick > target.lastSnapshotTick) {
-          const previous = target.frames.at(-1);
-          if (previous) {
-            const span = frame.tick - previous.tick;
-            for (const row of frame.entities) {
-              const before = previous.byId.get(row.entityId);
-              if (!before) continue;
-              const perTick = Math.hypot(row.x - before.x, row.y - before.y, row.z - before.z) / 1000 / span;
-              if (perTick > target.frameStepMax) target.frameStepMax = perTick;
-              if (perTick > 0.5) target.frameStepsOver++;
-            }
-          }
+          // (pose-continuity-280) a gap past the next snapshot is loss (src/mp/match/snapshotStream.ts lastGapTick)
+          const lossObserved = target.lastSnapshotTick != null && frame.tick > target.lastSnapshotTick + target.intervalTicks;
+          const serverTimeMs = target.timeUnwrap.unwrap(frame.serverTimeMs);
+          observeRowMotion(target, frame, serverTimeMs);
           target.lastSnapshotTick = frame.tick;
           target.frames.push(frame);
           if (target.frames.length > 8) target.frames.shift();
           // the server clock: the snapshot's tick was current one way-delay ago
           observeServerTick(frame.tick);
-          target.tickClock.observe(frame.tick, target.timeUnwrap.unwrap(frame.serverTimeMs));
+          target.tickClock.observe(frame.tick, serverTimeMs);
+          target.interpolator.push(inWindow(plantWindows.staleRows, performance.now()) ? staleRowsFrame(frame) : frame, serverTimeMs, performance.now(), lossObserved);
         }
         target.history.set(frame.tick, frame);
         if (target.history.size > 64) target.history.delete(target.history.keys().next().value);
@@ -434,7 +498,7 @@ function createSoakClient(index, url, token, { creator = false } = {}) {
       if (client.sentTicks.size > 120) client.sentTicks.delete(client.sentTicks.keys().next().value);
       const input = encodeMessage({
         type: MESSAGE_TYPE.INPUT, clientTick, snapshotAckTick: client.lastSnapshotTick ?? NO_TICK,
-        interpDelayMs: Math.round(client.interpDelayIntervals * client.intervalTicks * TICK_MS), controls: client.controls.slice(),
+        interpDelayMs: Math.max(0, Math.min(255, Math.round(client.interpolator.delay))), controls: client.controls.slice(),
       });
       // (267) the late-input control: inside its window the control leaves once the in-process server's tick has passed
       // its own by PLANT_LATE_INPUT_TICKS
@@ -445,74 +509,56 @@ function createSoakClient(index, url, token, { creator = false } = {}) {
     client.timers.push(setInterval(() => {
       socket.send(encodeMessage({ type: MESSAGE_TYPE.PING, clientTimeMs: Math.round(performance.now()) & 0xffffffff, snapshotAckTick: client.lastSnapshotTick ?? NO_TICK }));
     }, 1000));
-    // the presentation sampler: remote entities at now - 2 intervals, linear between the bracketing
-    // frames, extrapolated along the row velocity for at most one interval past the newest frame
+    // the presentation: the shipping interpolator sampled every display tick at the server time the real client reads
+    // (matchClient.ts update), and every remote entity's step between two samples judged against the motion the wire
+    // carries for that entity between its own row ticks
     client.timers.push(setInterval(() => {
       slewClock();
-      const frames = client.frames;
       const sampleNow = performance.now();
       const sampleScale = client.lastSampleAt ? TICK_MS / Math.max(TICK_MS, sampleNow - client.lastSampleAt) : 1;
-      // (267) what a step depends on: the frames for the render tick, in flight from a delay plus one way before the
+      // (267) what a step depends on: the frames for the render time, in flight from a delay plus one way before the
       // previous sample until now; a starved or planted interval there can move it
-      const dependsFromMs = (client.lastSampleAt || sampleNow) - client.interpDelayIntervals * client.intervalTicks * TICK_MS - (latencyMs + jitterMs);
+      const dependsFromMs = (client.lastSampleAt || sampleNow) - client.interpolator.delay - (latencyMs + jitterMs);
       client.lastSampleAt = sampleNow;
-      if (frames.length < 2) return;
-      const renderTick = serverTickNow() - client.interpDelayIntervals * client.intervalTicks;
-      let older = null, newer = null;
-      for (let i = frames.length - 1; i >= 0; i--) {
-        if (frames[i].tick <= renderTick) { older = frames[i]; newer = frames[i + 1] ?? null; break; }
-      }
-      // adaptive delay (charter section 4): an underrun past the newest frame widens the delay up to
-      // four intervals at once; ten quiet seconds relax it by one interval
-      if (!newer && client.interpDelayIntervals < INTERP_DELAY_MAX_INTERVALS) {
-        client.interpDelayIntervals++;
-        client.underruns++;
-        client.delayRelaxedAt = sampleNow;
-      } else if (client.interpDelayIntervals > INTERP_DELAY_MIN_INTERVALS && sampleNow - client.delayRelaxedAt > 10_000) {
-        client.interpDelayIntervals--;
-        client.delayRelaxedAt = sampleNow;
-      }
-      if (!older) return;
-      const extrapolateTicks = newer ? 0 : Math.min(client.intervalTicks, renderTick - older.tick);
-      const t = newer ? Math.max(0, Math.min(1, (renderTick - older.tick) / (newer.tick - older.tick))) : 0;
-      const renderAdvance = client.lastRenderTick == null ? 1 : Math.max(0, renderTick - client.lastRenderTick);
-      client.lastRenderTick = renderTick;
+      if (!client.serverClock.isSeeded) return;
+      client.serverClock.advance(sampleNow);
+      const sample = client.interpolator.sample(client.serverClock.serverNow(sampleNow));
+      if (!sample) return;
+      const fromMs = client.lastRenderTimeMs ?? sample.renderTimeMs;
+      const renderAdvance = Math.max(0, sample.renderTimeMs - fromMs) / TICK_MS;
+      client.lastRenderTimeMs = sample.renderTimeMs;
       const seen = new Set();
-      for (const row of older.entities) {
-        if (row.entityId === client.entityId) continue;
-        const next = newer ? newer.byId.get(row.entityId) : row;
-        if (!next) continue;
-        const yaw = row.yaw / 65536 * Math.PI * 2;
-        const vx = Math.sin(yaw) * row.speed / 100, vz = Math.cos(yaw) * row.speed / 100, vy = row.verticalSpeed / 100;
-        const extrapolateS = extrapolateTicks * TICK_MS / 1000;
-        const x = dequantizePosition(row.x + (next.x - row.x) * t) + vx * extrapolateS;
-        const y = dequantizePosition(row.y + (next.y - row.y) * t) + vy * extrapolateS;
-        const z = dequantizePosition(row.z + (next.z - row.z) * t) + vz * extrapolateS;
-        // the motion the wire itself carries across this sample's span: the pair's per-tick displacement
-        const span = newer ? Math.max(1, newer.tick - older.tick) : 1;
-        const wirePerTick = newer ? Math.hypot(next.x - row.x, next.y - row.y, next.z - row.z) / 1000 / span : Math.hypot(vx, vy, vz) * TICK_MS / 1000;
-        const last = client.lastSample.get(row.entityId);
-        if (last) {
-          const dx = x - last.x, dy = y - last.y, dz = z - last.z;
-          // a late sampler tick spans several simulation ticks; judge the step a 60 Hz frame would have seen
-          const step = Math.hypot(dx, dy, dz) * sampleScale;
-          // what the wire's own motion accounts for; the rest is the sampler's (an underrun catch-up, a clock jump)
-          const expected = Math.max(wirePerTick, last.wirePerTick) * Math.max(1, renderAdvance) * sampleScale;
-          const excess = Math.max(0, step - expected);
-          client.poseSteps.push(step);
-          if (step > client.maxStep) client.maxStep = step;
-          if (excess > client.maxExcess) client.maxExcess = excess;
-          const speed = Math.hypot(last.vx, last.vz);
-          let back = 0;
-          if (speed > 0.5) {
-            const along = (dx * last.vx + dz * last.vz) / speed * sampleScale;
-            const wireAlong = newer ? ((next.x - row.x) * last.vx + (next.z - row.z) * last.vz) / 1000 / speed / span : 0;
-            if (along < -0.3 && wireAlong >= -0.05) { client.backwardSteps++; back = -along; }
-          }
-          if (excess > 0 || back > 0) client.poseFlags.push([dependsFromMs, sampleNow, excess, back, Math.max(wirePerTick, last.wirePerTick) * sampleScale, client.clockOffsetTicks - client.clockTargetTicks]);
+      for (const entity of sample.entities) {
+        if (entity.entityId === client.entityId) continue;
+        seen.add(entity.entityId);
+        const last = client.lastSample.get(entity.entityId);
+        client.lastSample.set(entity.entityId, { x: entity.x, y: entity.y, z: entity.z, vx: entity.vx, vz: entity.vz });
+        // a snap (a teleport the wire marks as discontinuous, a resync, a row with no earlier sample in the buffer) is judged
+        // like any step: the wire's own segment carries a teleport and the render clock's advance a resync; an entity that
+        // appeared has no previous sample
+        if (entity.snapped) { client.snappedSamples++; if (last && Math.hypot(entity.x - last.x, entity.y - last.y, entity.z - last.z) > 0.05) client.snappedMoves++; }
+        if (!last) continue;
+        const dx = entity.x - last.x, dy = entity.y - last.y, dz = entity.z - last.z;
+        // a late sampler tick spans several simulation ticks; judge the step a 60 Hz frame would have seen
+        const step = Math.hypot(dx, dy, dz) * sampleScale;
+        const wire = wireMotion(client, entity.entityId, fromMs, sample.renderTimeMs, last);
+        const expected = wire.perTick * Math.max(1, renderAdvance) * sampleScale;
+        const excess = Math.max(0, step - expected);
+        client.poseSteps.push(step);
+        if (step > client.maxStep) client.maxStep = step;
+        if (excess > client.maxExcess) client.maxExcess = excess;
+        const speed = Math.hypot(last.vx, last.vz);
+        let back = 0;
+        if (speed > 0.5) {
+          const along = (dx * last.vx + dz * last.vz) / speed * sampleScale;
+          if (along < -0.3 && wire.minAlong >= -0.05) { client.backwardSteps++; back = -along; }
         }
-        client.lastSample.set(row.entityId, { x, y, z, vx, vz, wirePerTick });
-        seen.add(row.entityId);
+        if (excess > 0 || back > 0) {
+          client.poseFlags.push([dependsFromMs, sampleNow, excess, back, wire.perTick * sampleScale]);
+          if (poseDumpPath) client.poseDetail.push({ client: client.index, entityId: entity.entityId, renderTimeMs: Math.round(sample.renderTimeMs),
+            renderAdvance: +renderAdvance.toFixed(2), extrapolatedMs: Math.round(sample.extrapolatedMs), step: +step.toFixed(3), expected: +expected.toFixed(3),
+            wirePerTick: +wire.perTick.toFixed(3), wireMinAlong: +wire.minAlong.toFixed(3), speed: +speed.toFixed(2), sampleScale: +sampleScale.toFixed(3) });
+        }
       }
       // an entity that left the viewer's interest set (hidden by spotting) reappears as a new sample, not a step
       for (const entityId of client.lastSample.keys()) if (!seen.has(entityId)) client.lastSample.delete(entityId);
@@ -641,6 +687,7 @@ async function main() {
     });
   }
   if (plantLateAck) plantWindows.lateAck = windowAt(0.22, 0.32);
+  if (plantStaleRows) plantWindows.staleRows = windowAt(PLANT_STALE_ROWS_FROM, PLANT_STALE_ROWS_TO);
   if (plantSlowServer) {
     const authority = actor.authority;
     const slowStep = authority.step;
@@ -691,7 +738,7 @@ async function main() {
       rssSamples.push(rss);
       if (diag) {
         const live = clients.filter((c) => c.welcome && !c.left && !c.killed);
-        console.log(`[mp-soak:diag] t=${elapsed.toFixed(0)}s rss=${(rss / 1048576).toFixed(0)}MB tick=${last.stats.tick} lead p50=${quantile(live.map((c) => c.lead), 0.5)} margin p50=${quantile(live.map((c) => c.margin ?? 0), 0.5)} clockErr p50=${quantile(live.map((c) => (c.clockTargetTicks ?? 0) - (c.clockOffsetTicks ?? 0)), 0.5).toFixed(2)} rtt p50=${quantile(live.flatMap((c) => c.rttSamples), 0.5).toFixed(0)} serverTick-est p50=${quantile(live.map((c) => c.serverTickNow() - last.stats.tick), 0.5).toFixed(1)} delay p50=${quantile(live.map((c) => c.interpDelayIntervals), 0.5)}`);
+        console.log(`[mp-soak:diag] t=${elapsed.toFixed(0)}s rss=${(rss / 1048576).toFixed(0)}MB tick=${last.stats.tick} lead p50=${quantile(live.map((c) => c.lead), 0.5)} margin p50=${quantile(live.map((c) => c.margin ?? 0), 0.5)} clockErr p50=${quantile(live.map((c) => (c.clockTargetTicks ?? 0) - (c.clockOffsetTicks ?? 0)), 0.5).toFixed(2)} rtt p50=${quantile(live.flatMap((c) => c.rttSamples), 0.5).toFixed(0)} serverTick-est p50=${quantile(live.map((c) => c.serverTickNow() - last.stats.tick), 0.5).toFixed(1)} delay p50=${quantile(live.map((c) => c.interpolator.delay), 0.5).toFixed(0)}ms`);
       }
     }
     if (!chatSent && elapsed > 3 && clients[1].welcome) {
@@ -819,11 +866,21 @@ async function main() {
   else fail('input ring', ringDetail);
   const maxStep = Math.max(...survivors.map((client) => client.maxStep));
   // a step net of the motion the starvation in its frames' flight could hold back (a tick of wire motion per starved
-  // TICK_MS) and of the ticks the clock ran ahead of the server tick past a tick of estimate noise: after the server drops
-  // ticks the render tick runs past the newest frame until the clock slews them out (the ack gate's rule; the drops are
-  // the tick gates')
-  const poseFlags = survivors.flatMap((client) => client.poseFlags).filter(([from, to]) => !planted(from, to));
-  const held = ([from, to, , , perTick, aheadTicks]) => perTick * (starvedIn(from, to) / TICK_MS + Math.max(0, aheadTicks - 1));
+  // TICK_MS)
+  const held = ([from, to, , , perTick]) => perTick * (starvedIn(from, to) / TICK_MS);
+  // (pose-continuity-280) the planted stale rows are presented until the interpolator's delay and the far tier's cadence
+  // have passed the window: judged apart, as a control that must fail
+  const staleRowsFlag = ([, to]) => Boolean(plantWindows.staleRows) && to >= plantWindows.staleRows.fromMs && to < plantWindows.staleRows.toMs + 1000;
+  const unplantedFlags = survivors.flatMap((client) => client.poseFlags).filter(([from, to]) => !planted(from, to));
+  const poseFlags = unplantedFlags.filter((flag) => !staleRowsFlag(flag));
+  const poseFails = (flag) => flag[2] - held(flag) > 0.5 || flag[3] - held(flag) > 0.3;
+  if (poseDumpPath) {
+    const { writeFileSync } = await import('node:fs');
+    const lines = survivors.flatMap((client) => client.poseFlags.map((flag, i) => JSON.stringify({ ...client.poseDetail[i], atMs: Math.round(flag[1]),
+      planted: planted(flag[0], flag[1]), staleRows: staleRowsFlag(flag), held: +held(flag).toFixed(3), fails: poseFails(flag) })));
+    writeFileSync(poseDumpPath, lines.length ? `${lines.join('\n')}\n` : '');
+    console.log(`[mp-soak] pose dump: ${lines.length} flagged steps -> ${poseDumpPath}`);
+  }
   const maxExcess = maxOf(poseFlags.map((flag) => flag[2] - held(flag)), 0);
   const backward = poseFlags.filter((flag) => flag[3] - held(flag) > 0.3).length;
   const poseUnjudged = poseFlags.filter((flag) => (flag[2] > 0.5 && flag[2] - held(flag) <= 0.5) || (flag[3] > 0.3 && flag[3] - held(flag) <= 0.3)).length;
@@ -832,9 +889,23 @@ async function main() {
   const frameStepsOver = survivors.reduce((sum, client) => sum + client.frameStepsOver, 0);
   // the gate judges what the sampler adds beyond the motion the wire carries: an underrun catch-up or a clock
   // jump fails it; the simulation's own per-tick motion (ram pushes, structure steps) is reported beside it
-  const delayDetail = `delay ${quantile(survivors.map((c) => c.interpDelayIntervals), 0.5)} intervals median, ${survivors.reduce((sum, c) => sum + c.underruns, 0)} underruns; sim motion on the wire max ${frameStepMax.toFixed(3)} m/tick (${frameStepsOver} frame steps over 0.5); ${poseUnjudged} steps over the bounds the machine's`;
+  const interp = survivors.map((client) => client.interpolator.stats());
+  const total = (key) => interp.reduce((sum, stats) => sum + stats[key], 0);
+  const snapped = survivors.reduce((sum, client) => sum + client.snappedSamples, 0);
+  const snappedMoves = survivors.reduce((sum, client) => sum + client.snappedMoves, 0);
+  const delayDetail = `delay ${(quantile(interp.map((stats) => stats.delayMs), 0.5) / (intervalTicks * TICK_MS)).toFixed(1)} intervals median, `
+    + `${total('extrapolatedSamples')} extrapolated and ${total('stalledSamples')} stalled samples, ${total('resyncs')} resyncs, ${snapped} entity samples snapped (${snappedMoves} of them moved over 5 cm; judged like any step); `
+    + `sim motion on the wire max ${frameStepMax.toFixed(3)} m/tick between an entity's own row ticks (${frameStepsOver} over 0.5); ${poseUnjudged} steps over the bounds the machine's`;
   if (maxExcess <= 0.5 && backward === 0 && steps > 0) pass('pose continuity', `sampler excess max ${maxExcess.toFixed(3)} m (raw step max ${maxStep.toFixed(3)} m) over ${steps} samples, backwards 0; ${delayDetail}`);
   else fail('pose continuity', `sampler excess max ${maxExcess.toFixed(3)} m (raw step max ${maxStep.toFixed(3)} m), backwards ${backward}, samples ${steps}; ${delayDetail}`);
+  if (plantStaleRows) {
+    const plantedFlags = unplantedFlags.filter(staleRowsFlag);
+    const failing = plantedFlags.filter(poseFails);
+    const detail = `held rows stamped with their frame's tick from ${PLANT_STALE_ROWS_FROM * 100} % to ${PLANT_STALE_ROWS_TO * 100} % of the run: ${failing.length} steps past the bounds `
+      + `(excess max ${maxOf(plantedFlags.map((flag) => flag[2] - held(flag)), 0).toFixed(3)} m, backwards ${plantedFlags.filter((flag) => flag[3] - held(flag) > 0.3).length})`;
+    if (failing.length) pass('stale rows control', detail);
+    else fail('stale rows control', detail);
+  }
   const eventless = welcomed.filter((client) => client.events === 0);
   const chatMissing = survivors.filter((client) => !client.chatSeen);
   if (!eventless.length && !chatMissing.length) pass('event delivery', `${welcomed.reduce((s, c) => s + c.events, 0)} events, chat to every survivor`);
