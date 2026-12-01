@@ -26,7 +26,7 @@ import { battleInputOwnerFor } from './battleInputOwner.ts';
 import { createBattleReportGate } from './battleReportGate.ts';
 import { ensureStyle } from './styleLayers.ts';
 import {
-  damageFigureMarkup, hitOutcomeFor, nominalPenFor, shellDisplayName, weaponDisplayName, zoneLabel,
+  damageFigureMarkup, hitOutcomeFor, nominalPenFor, shellDisplayName, shotLogRowMarkup, weaponDisplayName, zoneLabel,
   type HitEventPresentation,
   type HitOutcomePresentation,
 } from './hitEventFormat.ts';
@@ -1519,14 +1519,7 @@ export function createShotInfo(bus: EventBus, mount: HTMLElement = document.body
     const sec1 = el('div', 'sec', logPanel);
     sec1.innerHTML = `<span>${t('action.shotLog')}</span><span>${shotLog.length} / 6</span>`;
     for (const it of shotLog) {
-      const r = el('div', 'cot-si-lrow', logPanel);
-      // (rounded before the test, as the card's: an autocannon's 0.4 printed "−0")
-      const removed = Math.round(hullPointsRemoved(it.ev));
-      r.innerHTML =
-        `<span class="b" style="color:${it.cls.color}">${it.cls.label}</span>` +
-        `<span class="d dealt">${removed > 0 ? damageFigureMarkup(removed) : '·'}</span>` +
-        `<span class="n">${escapeHtml(it.ev.targetName || it.ev.targetId || '')}</span>` +
-        `<span class="z">${zoneLabel(it.ev.zone)} · ${Math.round(it.ev.flightDistM || 0)}\u202fm</span>`;
+      el('div', 'cot-si-lrow', logPanel).innerHTML = shotLogRowMarkup(it.ev, it.cls);
     }
     const total = receivedLog.reduce((a, e) => a + e.dmg, 0);
     const sec2 = el('div', 'sec', logPanel);

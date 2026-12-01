@@ -51,6 +51,7 @@ import type { MatchFrame } from '../match/matchClient.ts';
 import type { PredictionWorld } from '../match/prediction.ts';
 import type { EventContext, PresentationAdapter, RosterContext } from './adapter.ts';
 import { createPredictionWorld } from './predictionWorld.ts';
+import { adoptKill, adoptShellHit } from './hitEventAdoption.ts';
 import { createDestructionMirror } from './destructionMirror.ts';
 import { DESTRUCTION_BUS_EVENTS, type MunitionBlastEvent } from '../../sim/destructionEvents.ts';
 import { resetWorldForBattle, type BattleResetWorld } from '../../world/battleWorldReset.ts';
@@ -1564,18 +1565,17 @@ export function createBattlePresentation({
         emitShellFired(payload, eventContext.feedbackPredicted);
         return;
       case 'shell_hit': {
-        const hit: Record<string, RuntimeValue> = { type: kind, ...payload, attackerId: payload.attackerId || payload.shooterId };
-        // (ac130-fx-228 r2) the hit's source rides only as the authority's two values (as tank_destroyed's does below)
-        if ('attackerSource' in hit && hit.attackerSource !== 'ac130' && hit.attackerSource !== 'drone') delete hit.attackerSource;
+        const struck = actors.get(String(payload.targetId ?? '')) ?? null; // (arch-27) closed members held to their sets here
+        const hit: Record<string, RuntimeValue> = { type: kind, ...adoptShellHit(payload, struck), attackerId: payload.attackerId || payload.shooterId };
         // battle endings (2026-09-25): the killcam captures the lethal chain for any pair the match let this viewer
         // observe (the authority's reveal rules already filtered the event), so a verdict can replay the final
         // kill whoever fired it — the hook state.ts calls in solo play and the v1 bridge calls for its rooms
-        feedKillcam(hit, actors.get(String(payload.targetId ?? '')) ?? null);
+        feedKillcam(hit, struck);
         // a round that burst on a hull: its detonation rides the direct hit's event (destruction §11), raised before the
         // hit as the solo step raises it; splash hits carry none
         if (Array.isArray(payload.blast) && payload.blast.length === 6) {
           const blast = payload.blast as number[];
-          emitBlast({ munition: payload.munition, chargeKg: payload.chargeKg, pos: blast.slice(0, 3), normal: blast.slice(3, 6) }, 'tank');
+          emitBlast({ munition: hit.munition, chargeKg: payload.chargeKg, pos: blast.slice(0, 3), normal: blast.slice(3, 6) }, 'tank');
         }
         bus.emit('shell:hit', hit);
         return;
@@ -1630,7 +1630,8 @@ export function createBattlePresentation({
         return;
       case 'tank_destroyed': {
         const id = String(payload.id ?? '');
-        if (typeof payload.cause === 'string') destructionCause.set(id, payload.cause);
+        const { cause, source } = adoptKill(payload); // (arch-27) the authority's values, or none (hitEventAdoption.ts)
+        if (cause) destructionCause.set(id, cause);
         const actor = actors.get(id);
         // (round 4 E6a review r1) a new life's death: the wreck its rows show is this one's, owed no revive
         if (actor) actor._reviveOwed = false;
@@ -1640,8 +1641,8 @@ export function createBattlePresentation({
         // carries no position: the presented pose stands in.
         const died = typeof payload.x === 'number' && typeof payload.y === 'number' && typeof payload.z === 'number';
         // a cook-off or a fuel fire is a blast too (destruction §11), emitted before the death as the solo step does
-        if ((payload.cause === 'ammo_rack' || payload.cause === 'fire') && (died || actor)) {
-          const cookOff = payload.cause === 'ammo_rack';
+        if ((cause === 'ammo_rack' || cause === 'fire') && (died || actor)) {
+          const cookOff = cause === 'ammo_rack';
           bus.emit(DESTRUCTION_BUS_EVENTS.blast, {
             munition: cookOff ? 'cook_off' : 'fuel', chargeKg: cookOff ? cookOffChargeKg(actor?.spec.weightTons ?? 40) : FUEL_CHARGE_KG,
             x: died ? payload.x : actor!.state.pos.x, y: (died ? Number(payload.y) : actor!.state.pos.y) + 1,
@@ -1649,10 +1650,10 @@ export function createBattlePresentation({
           });
         }
         bus.emit('tank:destroyed', {
-          id, specId: actor?.specId, killerId: payload.killerId, cause: payload.cause === 'ammo_rack' ? 'ammorack' : payload.cause,
+          id, specId: actor?.specId, killerId: payload.killerId, cause: cause === 'ammo_rack' ? 'ammorack' : cause,
           pos: died ? [payload.x, payload.y, payload.z] : actor ? [actor.state.pos.x, actor.state.pos.y, actor.state.pos.z] : null,
           // (ac130-fx-228) the authority's kill source (the gunship's, the drone's), rendered, never re-derived here
-          ...(payload.source === 'ac130' || payload.source === 'drone' ? { source: payload.source } : {}),
+          ...(source ? { source } : {}),
         });
         return;
       }

@@ -7,6 +7,7 @@ import { RUNTIME_TANK_IDS, getSpec } from '../vehicles/specs.ts';
 import { GUNSHIP_WEAPONS } from '../sim/matchRuleset.ts';
 import { formatNumber, t } from './i18n.ts';
 import { hullPointsRemoved } from '../game/hullPointsRemoved.ts';
+import { escapeHtml } from './dom.ts';
 
 export interface HitEventPresentation {
   readonly caliberMm?: number;
@@ -260,6 +261,20 @@ export function zoneLabel(zone: string | null | undefined): string {
   });
   const label = parts.length ? parts.reduce((a, b) => t('zone.join', { a, b })) : '';
   return side ? t('zone.side', { label, side }) : label;
+}
+
+/** One row of the shot log: the outcome, the hull points it took, the target and where the round struck. Every value from
+ *  the event is escaped (arch-27: the zone came from the wire into this row's innerHTML unescaped). */
+export function shotLogRowMarkup(
+  ev: HitEventPresentation & { readonly targetName?: string | null; readonly targetId?: string | null },
+  cls: HitOutcomePresentation,
+): string {
+  // (rounded before the test, as the card's: an autocannon's 0.4 printed "−0")
+  const removed = Math.round(hullPointsRemoved(ev));
+  return `<span class="b" style="color:${cls.color}">${cls.label}</span>` +
+    `<span class="d dealt">${removed > 0 ? damageFigureMarkup(removed) : '·'}</span>` +
+    `<span class="n">${escapeHtml(ev.targetName || ev.targetId || '')}</span>` +
+    `<span class="z">${escapeHtml(zoneLabel(ev.zone))} · ${Math.round(ev.flightDistM || 0)}\u202fm</span>`;
 }
 
 /** Remove a shell-type token already displayed by the surrounding panel. */
