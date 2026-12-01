@@ -388,7 +388,7 @@
    "hostSweep": []
   },
   "c1_ariete_proto_serie1": {
-   "inputHash": "5dfd408e24c85b9a",
+   "inputHash": "7829e1c9fac46a71",
    "runs": [
     {
      "index": 0,
@@ -409,7 +409,7 @@
       "sweepM": 0,
       "traverseM": 0,
       "exposure": 0.921,
-      "host": "turret<arieteProtoTurretFittings@profiles/arieteProtoTurret.ts:659>"
+      "host": "turret<arieteProtoTurretFittings@profiles/arieteProtoTurret.ts:658>"
      }
     },
     {
@@ -470,7 +470,7 @@
    "hostSweep": []
   },
   "c2_ariete_proto": {
-   "inputHash": "6502d1a6205545ca",
+   "inputHash": "bc8321373edeec70",
    "runs": [
     {
      "index": 0,

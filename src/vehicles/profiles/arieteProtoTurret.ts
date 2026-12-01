@@ -158,8 +158,7 @@ export function arieteProtoMantlet(P: ArieteTurretPort): void {
   P.addGunExtraDark(KIT.cylZ(0.030, 0.03, 8), 0.165, 0.10, 0.895);
   P.addGunExtraDark(KIT.cylZ(0.014, 0.06, 8), 0.165, 0.10, 0.92);
   P.addGunExtraDark(KIT.cylZ(0.019, 0.025, 8), 0.165, 0.10, 0.955);
-  // the collar's front lip ring and the sleeve's root ring where the tube leaves it
-  P.addGunExtraDark(KIT.cylZ(0.115, 0.025, seg), 0, 0, 1.07);
+  // gun-collar-fleet-280 (Main 2026-12-01): the collar's dark front lip ring is gone; no census camera saw it.
 }
 
 // ---- small shared parts -------------------------------------------------------------------------------------------
