@@ -167,31 +167,22 @@ export function toolchainOf(root, readLock = (file) => (existsSync(file) ? readF
   return { toolchain: H(...parts), parts };
 }
 
-/** The root package's version every lock digest reads (the version the lock carried when the recorded keys were made). */
-export const LOCK_ROOT_VERSION_KEY = '1.0.0';
-
 /**
- * package-lock.json's part of the toolchain: its bytes with the root package's own version read as LOCK_ROOT_VERSION_KEY
- * (release-version-280). package.json's version is the release (Kevin 2026-12-01: 280.0.0, 280.1.0, ...) and npm mirrors
- * it into the lock's top level and its "" package; a release bump changes no tool, so it must not run every step on every
- * id. Every other byte keys as before (a dependency edit still moves the toolchain); a lock that does not parse keys raw.
+ * package-lock.json's part of the toolchain: the lock without the root package's own version, at its top level and in its
+ * "" package (release-version-280). package.json's version is the release (Kevin 2026-12-01: 280.0.0, 280.1.0, ...) and
+ * npm mirrors it there; a release bump changes no tool, so it must not run every step on every id. Everything else in
+ * the lock keys (a dependency edit still moves the toolchain); a lock that does not parse keys on its raw bytes.
+ * `blankRootVersion: false` is resolver.selftest's control only (the same digest with the bump left in).
  */
-export function lockDigest(text) {
-  let keyed = String(text);
-  try {
-    const lock = JSON.parse(keyed);
-    const pinAt = (version, from) => {
-      const field = new RegExp(`("version"\\s*:\\s*)${JSON.stringify(version).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g');
-      field.lastIndex = from;
-      const match = field.exec(keyed);
-      if (match) keyed = `${keyed.slice(0, match.index)}${match[1]}${JSON.stringify(LOCK_ROOT_VERSION_KEY)}${keyed.slice(match.index + match[0].length)}`;
-    };
-    // npm writes name, version first at the top level and in the "" package, so each field's first occurrence is its own
-    if (typeof lock?.version === 'string') pinAt(lock.version, 0);
-    const rootAt = keyed.search(/""\s*:\s*\{/);
-    if (typeof lock?.packages?.['']?.version === 'string' && rootAt >= 0) pinAt(lock.packages[''].version, rootAt);
-  } catch { /* an unparsed lock keys on its raw bytes */ }
-  return sha256(keyed);
+export function lockDigest(text, { blankRootVersion = true } = {}) {
+  let lock;
+  try { lock = JSON.parse(String(text)); } catch { return sha256(String(text)); }
+  if (!lock || typeof lock !== 'object') return sha256(String(text));
+  if (blankRootVersion) {
+    delete lock.version;
+    if (lock.packages?.[''] && typeof lock.packages[''] === 'object') delete lock.packages[''].version;
+  }
+  return sha256(JSON.stringify(lock));
 }
 
 /** What moved between a table's toolchain and `parts` (this run's), part by part; a table recorded before 268 keeps
