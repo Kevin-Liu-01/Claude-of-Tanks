@@ -17,6 +17,12 @@ export interface GunSeat {
   readonly pivot: readonly [number, number, number];
   /** The radius turret stock is held inside, ahead of the trunnion. */
   readonly r: number;
+  /** The gun's width with its seam, x from the trunnion (r3): convex armour shell handed to seatedStock is held out of
+   * the sweep between these planes. Without it seatedStock draws the shell as authored. */
+  readonly sweepX?: readonly [number, number];
+  /** How far ahead of the trunnion (turret frame) the gun's stock reaches over its pitch range, with its seam: shell ahead of
+   * it stands as authored (holdOutOfGunSweep). */
+  readonly sweepZ?: number;
 }
 
 /** Points [y, z] (gun frame at rest) on the circle of radius `r`, from `fromDeg` to `toDeg` (forward of straight up), at
@@ -58,6 +64,62 @@ export function clipToGunSeat(points: readonly THREE.Vector3[], seat: GunSeat): 
     if (pts.length < 4) return null;
   }
   return { cut, points: pts };
+}
+
+/** Convex corners split by the plane n.p = d: the part on its negative side and the part on its positive side (null for a
+ * side with no volume). */
+function splitConvex(points: readonly THREE.Vector3[], n: THREE.Vector3, d: number): [THREE.Vector3[] | null, THREE.Vector3[] | null] {
+  const eps = 1e-9, dist = points.map((p) => n.dot(p) - d);
+  if (dist.every((q) => q <= eps)) return [points.map((p) => p.clone()), null];
+  if (dist.every((q) => q >= -eps)) return [null, points.map((p) => p.clone())];
+  const cuts: THREE.Vector3[] = [];
+  for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
+    if ((dist[i] < -eps && dist[j] > eps) || (dist[i] > eps && dist[j] < -eps)) cuts.push(points[i].clone().lerp(points[j], dist[i] / (dist[i] - dist[j])));
+  }
+  const side = (sign: number): THREE.Vector3[] | null => {
+    const pts = hullCorners([...points.filter((_, i) => sign * dist[i] >= -eps), ...cuts]);
+    return pts.length >= 4 ? pts : null;
+  };
+  return [side(-1), side(1)];
+}
+
+/**
+ * Convex turret stock held out of the gun's sweep (r3; Kevin, 2026-11-30: close the K2 gun-port cavity): its part between
+ * the planes x `x0` and `x1` (the gun's width and its seam), ahead of the trunnion and less than HOLD_TO_DEG forward of
+ * straight up, is held inside the
+ * seat (clipToGunSeat); the rest stands as authored. Null when the seat cuts nothing of it (draw it as authored); else the
+ * convex pieces to draw in its place.
+ */
+/** How far forward of straight up holdOutOfGunSweep's bite runs: the K2 pocket fill's lower end (84 degrees at rest) at
+ * full depression (94), and a margin. */
+export const HOLD_TO_DEG = 100;
+
+export function holdOutOfGunSweep(points: readonly THREE.Vector3[], seat: GunSeat, x0: number, x1: number): THREE.Vector3[][] | null {
+  const [px, py, pz] = seat.pivot, X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
+  const pieces: THREE.Vector3[][] = [];
+  const [left, restL] = splitConvex(points, X, px + x0);
+  if (left) pieces.push(left);
+  if (!restL) return null;
+  const [middle, right] = splitConvex(restL, X, px + x1);
+  if (right) pieces.push(right);
+  if (!middle) return null;
+  const [behind, aheadAll] = splitConvex(middle, Z, pz);
+  if (behind) pieces.push(behind);
+  if (!aheadAll) return null;
+  // nothing of the gun's stock reaches past sweepZ: the shell beyond stands as authored (r3: the K2B's gun-bay shadow
+  // wall, once enclosed by the loft there, would show at full elevation)
+  const [ahead, beyond] = seat.sweepZ === undefined ? [aheadAll, null] : splitConvex(aheadAll, Z, pz + seat.sweepZ);
+  if (beyond) pieces.push(beyond);
+  if (!ahead) return null;
+  // the bite runs from straight up to HOLD_TO_DEG forward (past the bore: depression carries the gun's stock down)
+  const t = HOLD_TO_DEG * Math.PI / 180, radial = new THREE.Vector3(0, -Math.sin(t), Math.cos(t));
+  const [above, below] = splitConvex(ahead, radial, radial.y * py + radial.z * pz);
+  if (below) pieces.push(below);
+  if (!above) return null;
+  const held = clipToGunSeat(above, seat);
+  if (held && !held.cut) return null;
+  if (held) pieces.push(held.points);
+  return pieces;
 }
 
 function hullCorners(points: readonly THREE.Vector3[]): THREE.Vector3[] {
@@ -107,4 +169,20 @@ export function seatedAdd(add: GunSeatAdd, place: GunSeatPlace, seat: GunSeat | 
     if (!held.cut) { add(bucket, geometry, ...transform); return; }
     add(bucket, gunSeatStock(held.points));
   };
+}
+
+/** Convex armour shell (its geometry, the stock role it carries) added through `add`, held out of the gun's sweep when
+ * the seat names one (holdOutOfGunSweep; r3, the K2B's loft nose stood in the mantlet's pocket). */
+export function seatedStock(add: (geometry: THREE.BufferGeometry) => void, geometry: THREE.BufferGeometry, seat: GunSeat | undefined, role: string): void {
+  geometry.userData.primaryStockRole = role;
+  if (!seat?.sweepX) { add(geometry); return; }
+  const pos = geometry.getAttribute('position'), corners: THREE.Vector3[] = [];
+  for (let i = 0; i < pos.count; i++) {
+    const p = new THREE.Vector3().fromBufferAttribute(pos, i);
+    if (!corners.some((q) => q.distanceToSquared(p) < 1e-14)) corners.push(p);
+  }
+  const pieces = holdOutOfGunSweep(corners, seat, seat.sweepX[0], seat.sweepX[1]);
+  if (!pieces) { add(geometry); return; }
+  geometry.dispose();
+  for (const piece of pieces) { const stock = gunSeatStock(piece); stock.userData.primaryStockRole = role; add(stock); }
 }

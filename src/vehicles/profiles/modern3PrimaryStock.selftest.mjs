@@ -4,6 +4,10 @@ import {createTank,KIT} from '../tankFactory.ts';
 import {shellPart,mirroredSurfaceError} from '../../../tools/base-shell-audit-math.mjs';
 import {properSurfaceCrossings} from '../../../tools/base-shell-integrity.mjs';
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
+import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js';
+import {getSpec} from '../specs.ts';
+import {holdOutOfGunSweep} from './gunSeat.ts';
+import {K2_LIGHT_SEAT,K2B_POCKET_SWEEP_X,K2B_POCKET_SWEEP_Z} from './k2X.ts';
 
 function assertClosedConvex(part,label) {
   const edges=new Map();
@@ -92,6 +96,27 @@ for(const quality of ['high','low'])for(const id of ['spz_puma','k2b']) {
         parts.push(shellPart(g,{bucket,role:g.userData.primaryStockRole}));
     }});
   try {
+    for(const part of parts)assertClosedConvex(part,`${id}/${quality}/${part.role}`);
+    if(id==='k2b') {
+      // r280 r3 (Kevin 2026-11-30, "trim it if the battles hold"): the K2B's seat holds its front station out of the gun's
+      // sweep (gunSeat.ts holdOutOfGunSweep), so that station arrives as convex pieces, off-centre with the mantlet. Its
+      // pieces' hull is the station as authored (every corner survives in a piece), which the checks below hold to the
+      // repair; the pieces must be exactly the hold's split of it.
+      const pieces=parts.filter(p=>Math.abs(p.bounds.min.x+p.bounds.max.x)>1e-5);
+      assert.equal(pieces.length,6,`k2b/${quality}: the front station arrives as the gun-sweep hold's six pieces`);
+      const corners=[];
+      for(const piece of pieces)for(const v of piece.vertices)if(!corners.some(c=>c.distanceToSquared(new Vector3(...v))<1e-12))corners.push(new Vector3(...v));
+      const authored=new ConvexGeometry(corners),station=shellPart(authored,{bucket:'turret',role:'k2-turret-shell'});authored.dispose();
+      const seat={pivot:getSpec('k2b').armor.gunPivot,r:K2_LIGHT_SEAT.seatR,sweepX:K2B_POCKET_SWEEP_X,sweepZ:K2B_POCKET_SWEEP_Z};
+      const held=holdOutOfGunSweep(station.vertices.map(v=>new Vector3(...v)),seat,...K2B_POCKET_SWEEP_X);
+      assert.ok(held&&held.length===pieces.length,`k2b/${quality}: the hold splits the authored station into the pieces drawn`);
+      // the same convex body: the hull of both vertex lists has the volume of each (1 cm^3), so neither reaches outside
+      // the other; the lists themselves may differ by points on an edge or face, which a hull keeps or drops
+      const volumeOf=points=>{const g=new ConvexGeometry(points.map(p=>p.isVector3?p:new Vector3(...p))),v=shellPart(g).volume;g.dispose();return v;};
+      for(const piece of pieces)assert.ok(held.some(h=>{const v=volumeOf(h),both=volumeOf([...h,...piece.vertices]);
+        return Math.abs(v-piece.volume)<1e-6&&Math.abs(both-v)<1e-6;}),`k2b/${quality}: every piece drawn is the hold's piece`);
+      parts.splice(0,parts.length,...parts.filter(p=>!pieces.includes(p)),station);
+    }
     assert.equal(parts.length,id==='spz_puma'?2:12,`${id}/${quality}: all repaired native primary stock was built`);
     for(const part of parts)assertClosedConvex(part,`${id}/${quality}/${part.role}`);
     if(id==='spz_puma') {
