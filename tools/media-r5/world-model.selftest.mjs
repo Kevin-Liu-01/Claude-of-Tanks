@@ -147,6 +147,15 @@ assert.equal(lensReport(parkedAt(0, 30, fixedAt([-9, 1.6, 30], [0, 1.2, 30]), sc
 const inBush = lensReport(parkedAt(0, 30, fixedAt([-5, 1.2, 30], [0, 1.2, 30]), scene), shrubbed);
 assert.ok(inBush.inside > 0.9, `a lens inside a crown is caught (${inBush.inside})`);
 assert.equal(lensReport(parkedAt(0, 30, fixedAt([-5, 3.0, 30], [0, 1.2, 30]), scene), shrubbed).inside, 0, 'a lens over the crown is not');
+// A shrub's crown on the sightlines (280, s302: one bush, its crown 4.4 m round and 5 m tall, stood between the lens and
+// the hero all take, and the bar read no shrub). Planted: that bush 6 m short of a hull 12 m from a 1.3 m lens hides it.
+// Controls: the same bush 8 m aside of the line, and a low understorey crown on it, block nothing.
+const crownAt = (shrub) => lensReport(parkedAt(0, 30, fixedAt([-12, 1.3, 30], [0, 1.2, 30]), scene), worldModel({ ...features, shrubs: [shrub] }));
+const hiddenByBush = crownAt([-6, 0, 30, 4.4, 5.0, 0]);
+assert.ok(hiddenByBush.blocked > 0.9 && hiddenByBush.worst[0]?.by === 'a bush',
+  `a bush on the line hides the hull (${hiddenByBush.blocked}, ${JSON.stringify(hiddenByBush.worst[0])})`);
+assert.equal(crownAt([-6, 0, 22, 4.4, 5.0, 0]).blocked, 0, 'the same bush 8 m aside blocks nothing');
+assert.equal(crownAt([-6, 0, 30, 2.0, 1.0, 1]).blocked, 0, 'a low understorey crown on the line blocks nothing');
 
 // A thing at the lens (280, s294: the lens passed 0.12 m from a well, whose roof crossed the whole frame for 200 ms,
 // clear of every sightline to the hull). Planted: a 2.6 m well 0.16 m from a 2.1 m lens, ahead and to its left, the

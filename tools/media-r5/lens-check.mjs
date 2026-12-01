@@ -2,13 +2,14 @@
 // footprint check's 12 m hid the hero in six takes that check had passed). The rail is resolved as the lab resolves it
 // (ground-relative heights over the smoothed ground, absolute keys kept) and sampled as the Studio plays it
 // (sampleCameraRail, every 100 ms, the spline between keys included). At each sample the hero's hull is seen through
-// five sightlines — its centre, nose, tail and both flanks — and the sample is blocked when two or more cross a record
-// or a canopy (world-model.mjs) or the lens sits inside one. Low crushable cover (under 1.4 m: fences, wire, sandbags)
-// never blocks: it lies under the lens or flat under a hull. What the hulls crush (the Studio's own plan,
+// five sightlines — its centre, nose, tail and both flanks — and the sample is blocked when two or more cross a record,
+// a canopy or a shrub's crown (world-model.mjs; the crowns since 280, s302) or the lens sits inside one. Low crushable
+// cover and low shrubs (under 1.4 m: fences, wire, sandbags, understorey) never block: they lie under the lens or flat
+// under a hull. What the hulls crush (the Studio's own plan,
 // studioCrush.ts) stops blocking once it falls: a felled tree's canopy is no longer over the road.
 import { sampleActorTrack, sampleCameraRail } from '../../src/game/studioTimeline.ts';
 import { planStudioCrushes } from '../../src/game/studioCrush.ts';
-import { insideRecord, sightBlockers, solidsOf } from './world-model.mjs';
+import { insideRecord, shrubsOnSight, sightBlockers, solidsOf } from './world-model.mjs';
 import { hullOf } from './route-check.mjs';
 
 const LOW_COVER_M = 1.4;
@@ -208,7 +209,7 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
   const heroActor = scene.actors.find((a) => a.name === 'hero');
   if (!shots.length || !heroActor) return { blocked: 0, outOfFrame: 0, inside: 0, samples: 0, worst: [], blockedAt: [], perSample: [] };
   const [halfLength, halfWidth, muzzleReach = halfLength + 2.4, heightM = 2.4] = hullOf(heroActor.id);
-  const cam = {}, pose = {}, hits = [], fallen = crushTimes(scene, model);
+  const cam = {}, pose = {}, hits = [], crowns = [], fallen = crushTimes(scene, model);
   // the other tanks (composition wave c3: escorts sliced by the frame's edge, or parked right behind the hero so the
   // hulls fuse), each with its track and contact rectangle
   const escorts = scene.actors.filter((a) => a.name !== 'hero').map((a) => ({
@@ -269,9 +270,11 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
         const w = r.canopyR ? 2 * r.canopyR : Math.min(r.max[0] - r.min[0], r.max[2] - r.min[2]);
         return w / Math.max(0.5, Math.hypot((r.min[0] + r.max[0]) / 2 - eye[0], (r.min[2] + r.max[2]) / 2 - eye[2])) >= MAJOR_SHARE * heroAngle;
       };
+      // a shrub's crown by the same measure: its width across at its distance (280, s302)
+      const majorCrown = (sh) => sh.h >= LOW_COVER_M && (2 * sh.r) / Math.max(0.5, Math.hypot(sh.x - eye[0], sh.z - eye[2])) >= MAJOR_SHARE * heroAngle;
       for (const p of points) {
         sightBlockers(model, eye, p, { ignore, out: hits });
-        const hit = hits.find(major);
+        const hit = hits.find(major) ?? shrubsOnSight(model, eye, p, { out: crowns }).find(majorCrown);
         if (hit) { blockedRays++; by ||= hit.canopyR ? 'a tree canopy' : `a ${hit.kind}`; }
       }
     }
