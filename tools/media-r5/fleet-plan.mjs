@@ -37,6 +37,11 @@ const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '../..')
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const FEATURES = arg('features') ?? surveyDirectory(); // paths.mjs: MEDIA_R5_FEATURES, else this tool's own dumps
 const OUT = join(HERE, 'fleet-roster.json');
+// the sets fleet-replan.mjs tried for a hero and found no motion for (fleet-rejects.json): a replan (--only) offers none of
+// them again (the next free set on that battlefield, else the next map with room; 280: leo2a7dk and semel, whose
+// cliffbridge sets fleet-replan had exhausted, were offered the same two sets back until this)
+const REJECTS = JSON.parse(existsSync(join(HERE, 'fleet-rejects.json')) ? readFileSync(join(HERE, 'fleet-rejects.json'), 'utf8') : '{}');
+const rejected = (id, [x, z]) => (REJECTS[id] ?? []).some(([rx, rz]) => Math.hypot(rx - x, rz - z) <= 30);
 // the roster's motion plans (site50-motion.json) are keyed by take and fit its anchors: planning afresh moves anchors and
 // voids them, so an existing roster is kept unless --fresh (single takes move with fleet-replan.mjs)
 const APPEND = process.argv.includes('--append');
@@ -170,11 +175,11 @@ const rankedMaps = (id) => {
   const own = open(prefs);
   return [...own, ...open(MAP_IDS.filter((m) => !own.includes(m) && !SPACE.includes(m)))];
 };
-const anchorFor = (map) => {
+const anchorFor = (map, id) => {
   if (!anchorCache.has(map)) anchorCache.set(map, anchorsOf(map));
-  const used = taken.get(map) ?? [];
-  const spot = anchorCache.get(map).find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 150))
-    ?? anchorCache.get(map).find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 60));
+  const used = taken.get(map) ?? [], free = anchorCache.get(map).filter((a) => !rejected(id, a));
+  const spot = free.find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 150))
+    ?? free.find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 60));
   if (spot) taken.set(map, [...used, spot]);
   return spot ?? null;
 };
@@ -183,7 +188,7 @@ const roster = [], unplaced = heroes.filter((id) => !asWritten(id));
 const order = heroes.map(asWritten).filter(Boolean).sort((p, q) => (spec(p).nation ?? '').localeCompare(spec(q).nation ?? '') || p.localeCompare(q));
 for (const [k, id] of order.entries()) {
   let map = null, spot = null;
-  for (const m of rankedMaps(id)) { spot = anchorFor(m); if (spot) { map = m; break; } }
+  for (const m of rankedMaps(id)) { spot = anchorFor(m, id); if (spot) { map = m; break; } }
   if (!spot) { unplaced.push(id); continue; }
   perMap.set(map, perMap.get(map) + 1);
   const time = SPACE.includes(map) ? 'day' : HOURS[(k + hash(id)) % HOURS.length];

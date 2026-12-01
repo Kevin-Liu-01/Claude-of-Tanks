@@ -21,7 +21,8 @@ const rejects = existsSync(REJECTS) ? JSON.parse(readFileSync(REJECTS, 'utf8')) 
 const { anchorsOf } = anchorsFinder(FEATURES);
 const moved = [], stuck = [];
 for (const r of roster.filter((x) => want.has(x.n))) {
-  (rejects[r.hero] ??= []).push(r.anchor);
+  const tried = (rejects[r.hero] ??= []);
+  if (!tried.some(([x, z]) => x === r.anchor[0] && z === r.anchor[1])) tried.push(r.anchor); // a rerun records a set once
   const others = roster.filter((x) => x.map === r.map && x.n !== r.n).map((x) => x.anchor);
   const spot = anchorsOf(r.map).find(([x, z]) => others.every(([ox, oz]) => Math.hypot(ox - x, oz - z) > SPACING)
     && rejects[r.hero].every(([rx, rz]) => Math.hypot(rx - x, rz - z) > 30));
