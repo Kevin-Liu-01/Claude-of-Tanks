@@ -17,7 +17,10 @@
 // trunnion and the mouth, is a front-face triangle; those of one mesh in one plane (0.25 mm) joined by shared corners
 // (0.1 mm) are a patch. A patch the bore passes through (it covers all 24 azimuths round the axis) is a mount face:
 //   R1 offset: the distance from the bore axis to the centre of the patch's outer bounding box, in the plane across
-//     the axis (Kevin's reading: the centre of the face). PASS at most --max-mm (2) on every face.
+//     the axis (Kevin's reading: the centre of the face). PASS at most --max-mm (2) on every ROUND collar face (its outline's
+//     radius about its own centre varies at most 2 %). gun-collar-fleet-280 (Main 2026-11-30): the class is round parts
+//     that belong on the tube's axis; a box over the gun (the Challenger 2's TOGS housing, a mount block) is another
+//     object, so a non-round collar-size face is reported (round: false), not gated.
 //   R2 seat, for each mount face in the gunMountDark slot (bands, rings, lips): the dark part (the mesh's
 //     connected solid behind that face) against the material just ahead of and behind it, cut 1 mm past its ends, along
 //     24 azimuths: reveal = the part's outer radius less the outermost neighbour surface within 2 cm under its rim.
@@ -234,18 +237,18 @@ for (const id of ids) {
   try { tank = createTank(id, null, { proceduralOnly: true }); } catch (error) { console.log(`${id}: build failed: ${error.message}`); failures++; report.push({ id, status: 'build-failed' }); continue; }
   const row = { id, ...census(tank) };
   const collars = row.faces.filter((f) => f.kind === 'collar');
-  row.r1 = collars.every((f) => f.offsetMm <= MAX_MM);
+  row.r1 = collars.every((f) => !f.round || f.offsetMm <= MAX_MM);
   row.r2 = collars.every((f) => f.slot !== GATED_SEAT || f.seat.pass);
   row.tubeSeatFails = collars.filter((f) => f.slot !== GATED_SEAT && f.seat && !f.seat.pass).length;
   row.listed = collars.filter((f) => f.offsetMm > REPORT_MM).length;
   if (row.status !== 'measured' || !row.r1 || !row.r2) failures++;
   report.push(row);
-  const worst = Math.max(0, ...collars.map((f) => f.offsetMm));
-  console.log(`${id}: ${row.status === 'measured' ? `${row.r1 && row.r2 ? 'PASS' : 'FAIL'} R1 ${row.r1 ? 'ok' : 'FAIL'} R2 ${row.r2 ? 'ok' : 'FAIL'}, ${collars.length} collar / ${row.faces.length - collars.length} mantlet faces, worst collar ${worst} mm` : row.status.toUpperCase()}`);
+  const worst = Math.max(0, ...collars.filter((f) => f.round).map((f) => f.offsetMm));
+  console.log(`${id}: ${row.status === 'measured' ? `${row.r1 && row.r2 ? 'PASS' : 'FAIL'} R1 ${row.r1 ? 'ok' : 'FAIL'} R2 ${row.r2 ? 'ok' : 'FAIL'}, ${collars.length} collar / ${row.faces.length - collars.length} mantlet faces, worst round collar ${worst} mm` : row.status.toUpperCase()}`);
   for (const f of row.faces) {
     if (!flag('verbose') && f.offsetMm <= MAX_MM && (!f.seat || f.seat.pass)) continue;
     const seat = f.seat ? ` seat ${f.seat.pass ? 'ok' : f.slot === GATED_SEAT ? 'FAIL' : 'off (not gated)'} (floats ${f.seat.floats}, reveal ${f.seat.minRevealMm}+${f.seat.revealSpreadMm} mm)` : '';
-    console.log(`   ${f.kind} ${f.slot} at ${f.fwdOfTrunnionMm} mm fwd of trunnion, half ${f.halfExtentMm} mm: offset ${f.offsetMm} mm (u ${f.duMm}, v ${f.dvMm})${seat}`);
+    console.log(`   ${f.kind}${f.round ? '' : ' (not round)'} ${f.slot} at ${f.fwdOfTrunnionMm} mm fwd of trunnion, half ${f.halfExtentMm} mm: offset ${f.offsetMm} mm (u ${f.duMm}, v ${f.dvMm})${seat}`);
   }
   tank.dispose?.();
   await betweenBuilds();

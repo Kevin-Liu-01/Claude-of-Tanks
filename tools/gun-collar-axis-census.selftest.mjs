@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 // Gun-collar axis receipt (object292-gun-center-280, Kevin 2026-11-30: "center the object 292s cannon on here, also the
 // super black components there are out of place"; his markup: the Object 292's gunMountDark front face at gun z .6525,
@@ -26,4 +29,26 @@ assert.equal(seeded.status, 1, `the planted 4 mm lift must fail the gate (exit $
 const lifted = [...seeded.stdout.matchAll(/collar gunMountDark .*?offset ([\d.]+) mm/g)].map((m) => Number(m[1]));
 assert.ok(lifted.length && lifted.every((mm) => mm >= 3.5 && mm <= 4.5), `the planted lift reads 3.5-4.5 mm on every dark collar face (read ${lifted.join(', ')})\n${seeded.stdout}`);
 assert.match(seeded.stdout, /seat FAIL/, `the planted lift makes an uneven reveal\n${seeded.stdout}`);
-console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces)`);
+// gun-collar-fleet-280 (Main 2026-11-30): the same class across the fleet, one family per commit, each against its photos.
+// Every id here has every ROUND collar face within 2 mm of its bore (R1); r2: true ids also seat every gunMountDark
+// face (R2); r2: 'triage' ids still carry a buried or floating dark ring that the lane's R2 visibility pass rules on
+// (fix, delete, or keep with its reader), so only R1 is held for them until then.
+const FLEET = {
+  // M81 run (sheridan.ts): the mouth and fire anchor on the measured tube's axis 7.2 mm over the pivot, rear rings on it.
+  m551_sheridan: { r2: 'triage' }, m551a1_tts: { r2: 'triage' }, t49: { r2: 'triage' },
+};
+const dir = mkdtempSync(join(tmpdir(), 'gun-collar-fleet-'));
+try {
+  const fleet = run(`--ids=${Object.keys(FLEET).join(',')}`, `--json=${join(dir, 'fleet.json')}`);
+  assert.equal(fleet.status, 0, `fleet census ran (exit ${fleet.status})\n${fleet.stderr}`);
+  const rows = JSON.parse(readFileSync(join(dir, 'fleet.json'), 'utf8')).rows;
+  for (const [id, want] of Object.entries(FLEET)) {
+    const row = rows.find((r) => r.id === id);
+    assert.equal(row?.status, 'measured', `${id} measured`);
+    const round = row.faces.filter((f) => f.kind === 'collar' && f.round);
+    assert.ok(round.length >= 1, `${id}: at least one round collar face measured`);
+    assert.ok(row.r1, `${id}: every round collar face within 2 mm of the bore (${round.filter((f) => f.offsetMm > 2).map((f) => `${f.slot}@${f.fwdOfTrunnionMm} ${f.offsetMm} mm`).join(', ')})`);
+    if (want.r2 === true) assert.ok(row.r2, `${id}: every gunMountDark collar face seated`);
+  }
+} finally { rmSync(dir, { recursive: true, force: true }); }
+console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids`);

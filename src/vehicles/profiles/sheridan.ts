@@ -61,6 +61,7 @@ interface SheridanBuilderPort {
   };
   readonly geometryReceipt?: boolean;
   topY?: number;
+  muzzleAxisY?: number;
   add(slot: string, geometry: THREE.BufferGeometry, ...transform: number[]): void;
   addCupola(owner: VehicleAssemblyOwner, geometry: THREE.BufferGeometry, ...transform: number[]): void;
   addEquipment(owner: VehicleAssemblyOwner, geometry: THREE.BufferGeometry, ...transform: number[]): void;
@@ -1349,13 +1350,13 @@ function addSheridanM81Gun(P: SheridanBuilderPort): void {
   P.addGunExtra(nonUniformXform(cylZ(0.5, 0.0660, P.q ? 24 : 14), 0, 0, 0,
     0, 0, 0, [0.320, 0.434, 1]), 0.005, -0.0556, -0.5283);
   P.addGunExtra(cylZ(0.1530, 0.4577, P.q ? 24 : 14),
-    0, 0.0065, -0.2468);
+    0, 0.0072, -0.2468);
   P.addGunExtra(cylZ(0.1825, 0.4859, P.q ? 24 : 14, 0.1530),
-    0, 0.0055, 0.2225);
+    0, 0.0072, 0.2225);
   for (const [z, r, depth] of [
     [-0.4953, 0.164, 0.016], [-0.4757, 0.153, 0.014],
     [-0.0179, 0.181, 0.016], [0.4654, 0.183, 0.016],
-  ]) P.addGunExtraDark(cylZ(r, depth, P.q ? 24 : 14), 0, 0.006, z);
+  ]) P.addGunExtraDark(cylZ(r, depth, P.q ? 24 : 14), 0, 0.0072, z);
   // A thin, open recoil cage forms the remaining rear envelope. The source
   // component is a rectangular four-member frame (not a diagonal strut):
   // X=-0.221..-0.174, Y=1.437..2.013, Z=-0.094..0.639 m. Reconstructing the
@@ -1420,7 +1421,12 @@ function addSheridanM81Gun(P: SheridanBuilderPort): void {
     [0.6229, 0.1536, 0.018], [1.0937, 0.1472, 0.014],
     [1.7094, 0.1471, 0.014], [1.6371, 0.096, 0.020],
   ]) P.addGunExtra(cylZ(r, depth, P.q ? 24 : 14), 0, 0.0072, z);
-  muzzleBore(P, { len: 2.09, r: 0.115 });
+  // gun-collar-fleet-280: the measured M81 run (sealing face, sleeves, terminal tube, relief rings and the rear
+  // cylinders and dark rings above) is one tube 7.2 mm over the pivot, so its mouth and the fire anchor (rig_muzzle:
+  // the flash and the round) sit on that axis too (tools/gun-collar-axis-census.mjs reads every round collar face the
+  // bore passes through within 2 mm of it).
+  P.muzzleAxisY = 0.0072;
+  muzzleBore(P, { len: 2.09, r: 0.115, y: 0.0072 });
   P.gunG.userData.americanGunFinishReceipt = Object.freeze({
     decorativeBlackBands: 0,
     jacketBands: 'painted-relief',
