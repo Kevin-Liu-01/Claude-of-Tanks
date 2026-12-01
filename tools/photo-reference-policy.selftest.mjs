@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {readPhotoReference} from './photo-reference-record.mjs';
 import {resolveTankId} from '../src/vehicles/tankIdAliases.ts';
+// (arch-25) the fleet registers first: specs.ts alone lists 5 base ids, none a concept, so the concept control read undefined
+import '../src/vehicles/fleetRegistration.ts';
 import {ALL_TANK_IDS} from '../src/vehicles/specs.ts';
 import {firstPartyConcept} from './first-party-concept-policy.mjs';
 import {PHOTO_REFERENCE_IDS,photoReferencePacket,photoTarget,photoReceiptPassed,isPhotoReference,stageARoute,stageAPassed}
@@ -90,6 +92,7 @@ assert.equal(stageARoute(bare),'none');
 assert.equal(stageAPassed('none'),true,'an id with no A-stage evidence never fails stage A');
 assert.throws(()=>readPhotoReference(bare),/no photographic packet/);
 const concept=ALL_TANK_IDS.find(id=>firstPartyConcept(id));
+assert.ok(concept,'the fleet has a first-party concept to control with');
 assert.equal(stageARoute(concept,{concept:true}),'concept');
 assert.equal(stageAPassed('concept',{conceptProof:true}),true);
 assert.equal(stageAPassed('concept',{conceptProof:false,photoProof:true}),false,'a photo receipt never passes a concept');

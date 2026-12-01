@@ -1189,6 +1189,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // arch-24: one writer for the census ledgers (gun junction, roof pockets, barrel alignment): a retired id's row dropped on
     // every write, each committed ledger written back byte for byte, no tool keeps its own copy of the formatter
     'tools/census-ledger.selftest.mjs',
+    // arch-25: run-selftests preloads tools/roster-read-guard.mjs into every receipt child: a roster read before the fleet
+    // registered fails naming the cause; registered first reads the whole roster; the opt-out marker; control without it
+    'tools/roster-read-guard.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',

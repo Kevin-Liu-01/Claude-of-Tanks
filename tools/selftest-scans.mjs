@@ -368,6 +368,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/frontend-budget.selftest.mjs': outside('its fixture runs under tmpdir'),
   'tools/strip-nc-assets.mjs': outside('the build output it strips (dist/: every 3D model file left there, owner 2026-11-12)'),
   'tools/run-selftests.selftest.mjs': outside('the fixture repositories its caches and runner children work in, under tmpdir'),
+  // arch-25: it imports the runner for its preload flag, and runs its planted files from a tmpdir
+  'tools/roster-read-guard.selftest.mjs': outside('its planted files under tmpdir'),
   'tools/changed-only/resolver.selftest.mjs': outside('its declared fixture repository (SELFTEST_DECLARED_INPUTS)'),
   'tools/changed-only/world.selftest.mjs': outside('its declared fixture repository (SELFTEST_DECLARED_INPUTS)'),
   'tools/selftest-cache-dir.selftest.mjs': outside('the fixture repositories it creates under tmpdir'),

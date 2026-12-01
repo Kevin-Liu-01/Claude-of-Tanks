@@ -33,6 +33,9 @@ import { createMatchModeController } from '../src/sim/matchModes.ts';
 import { matchRulesetFor, rulesetObjectiveAxisM, terrainVariantFor } from '../src/sim/matchRuleset.ts';
 import { createObjectiveAccess } from '../src/sim/matchPlacementAccess.ts';
 import { collisionFootprintContainsPoint } from '../src/world/collision.ts';
+// (arch-25) the fleet registers first: specs.ts alone lists 5 base ids, and the widest hulls below came from those (a
+// narrower footprint than the roster seats, so blocked and overlap checks could pass falsely)
+import '../src/vehicles/fleetRegistration.ts';
 import { BOT_TANK_IDS, RUNTIME_TANK_IDS, getSpec } from '../src/vehicles/specs.ts';
 import { MAP_IDS } from '../src/world/maps/index.ts';
 import { MAX_SPOT_RANGE_M } from '../src/sim/spotting.ts';
@@ -58,6 +61,7 @@ const outPath = String(args.out ?? '.qa-dev/spawns/probe.json');
 const quiet = !!args.quiet;
 
 // the fleet's widest hulls with the bot pool, so the footprints are the ones the roster can really seat
+if (RUNTIME_TANK_IDS.length < 100) throw new Error(`spawn-points-probe: ${RUNTIME_TANK_IDS.length} roster ids: the fleet did not register (import src/vehicles/fleetRegistration.ts first)`);
 const SPEC_IDS = (() => {
   const wide = [...new Set(RUNTIME_TANK_IDS)].map((id) => ({ id, r: placementTankRadius(getSpec(id)) }))
     .sort((a, b) => b.r - a.r).slice(0, 3).map((entry) => entry.id);
