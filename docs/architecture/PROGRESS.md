@@ -606,13 +606,17 @@ One entry per round: what was found, what changed, the checks run and what the p
   - the media suite's fleet-coverage: a backlog of 92 items;
   - fleetPassHigh: circularCapOverlap;
   - fleetPassDefault: tankAssets, workingPintleCradle leclerc_s2 (0.00 mm at 37.7°) and combatAnatomy merkava2b optics.
-- Bundle bytes, tip against base, built back to back under one render hold:
+- Bundle bytes after commit 2, tip against base, built back to back under one render hold:
   - JS overall: +464 B raw, +50 B gzip.
   - Entry (main.js): +14 B raw, −37 B gzip.
   - Lazy, across 355 chunks: +450 B raw, +87 B gzip.
-  - The leaf builds as its own chunk, `htmlEscape.js`: 140 B raw, 138 B gzip. dom.js −137 B, serviceRecordDialog −70 B,
-    fonts −67 B, reference −59 B and tutorialRunner −56 B lose their copies.
-  - Each page's HTML grows 79–83 B, one `modulepreload` for that chunk (+18 to +22 B gzip). The docs chapters add the
-    entity respelling on top.
-  - Nothing player-visible. The extra preloaded request per page is the cost of a leaf both the entry and the lazy
-    chunks import; folding it into the entry chunk is a later choice (T-ui-1c), not this round's.
+  - dom.js −137 B, serviceRecordDialog −70 B, fonts −67 B, reference −59 B and tutorialRunner −56 B lost their copies.
+  - The leaf built as a chunk of its own, `htmlEscape.js` (140 B raw, 138 B gzip). Each of 142 pages preloaded it: one
+    more request per page (each page's HTML +79–83 B).
+- Commit 3 (Main's ruling: no request for a 0.1 KB leaf) puts the leaf in the `fonts` chunk group. That group already
+  holds the kit's escape helper, the leaf's first importer, and every one of the 142 pages boots it. It takes exactly
+  this module, the way the fleet's leaf layout tables were settled. check:bundle, tip against base:
+  - Requests are back at base on every page: game 166, cn 167, gallery 87, pad 15, docs 14, home 9, 404 7. The tip
+    dist holds no `htmlEscape` chunk.
+  - Brotli: game and cn −291 B, pad −69, gallery +49, 404 +25, home +11, docs −2. The budget check passes.
+  - Nothing player-visible.
