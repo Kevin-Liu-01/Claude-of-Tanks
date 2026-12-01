@@ -8,12 +8,12 @@
 // the sheet. The sheet is built the first time it opens, so a Studio visit that never browses pays nothing for it.
 
 import { createPicker, type PickerFilter, type PickerText } from './components/picker.ts';
-import { esc } from './components/escape.ts';
 import { prefersReducedMotion } from './accessibilityPreferences.ts';
 import { stillDataSaver } from '../presentation/responsivePicture.ts';
 import { uiIconSVG } from './uiIcons.ts';
 import { dialogSurface } from './components/surfaceStack.ts';
 import type { StudioTemplate } from './studioTemplates.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 interface TemplateSheetOptions {
   readonly title: string;
@@ -87,10 +87,10 @@ export function createTemplateSheet(options: TemplateSheetOptions): TemplateShee
     kind.textContent = next?.meta[0] ?? '';
     kind.dataset.kind = next?.kind ?? '';
     name.textContent = next?.name ?? '';
-    facts.innerHTML = (next?.meta ?? []).slice(1).map((fact) => `<span>${esc(fact)}</span>`).join('');
+    facts.innerHTML = (next?.meta ?? []).slice(1).map((fact) => `<span>${escapeHtml(fact)}</span>`).join('');
     summary.textContent = next?.summary ?? '';
     acts.innerHTML = (next?.acts ?? []).map(([act, at], index) =>
-      `<li><span class="n">${String(index + 1).padStart(2, '0')}</span><span class="a">${esc(act)}</span><span class="t">${esc(at)}</span></li>`).join('');
+      `<li><span class="n">${String(index + 1).padStart(2, '0')}</span><span class="a">${escapeHtml(act)}</span><span class="t">${escapeHtml(at)}</span></li>`).join('');
     acts.hidden = !next?.acts?.length;
     stars.textContent = next?.kind === 'sequence' ? options.stars() : '';
     stars.hidden = next?.kind !== 'sequence';

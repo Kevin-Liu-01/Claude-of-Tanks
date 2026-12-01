@@ -13,7 +13,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { PINNED_COPIES } from './html-escape-copies.pin.mjs';
 
 /** The one home of the escaper and decoder. */
 export const LEAF = 'src/htmlEscape.ts';
@@ -72,21 +71,14 @@ export function escaperCopies({ root = process.cwd(), files = escapeScanFiles(ro
   return found;
 }
 
-/**
- * The verdict: copies in a file neither listed as harness nor pinned, and a listed or pinned file that no longer holds
- * a copy (unlist it: both lists only shrink).
- */
-export function escapeCopyViolations(copies = escaperCopies(), { harness = HARNESS_COPIES, pinned = PINNED_COPIES } = {}) {
+/** The verdict: copies outside the listed harness tools, and a listed tool that no longer holds a copy (unlist it). */
+export function escapeCopyViolations(copies = escaperCopies(), { harness = HARNESS_COPIES } = {}) {
   const fileOf = (copy) => copy.slice(0, copy.slice(0, copy.lastIndexOf(' ')).lastIndexOf(':'));
-  const allowed = new Set([...Object.keys(harness), ...pinned]);
-  const violations = copies.filter((copy) => !allowed.has(fileOf(copy)))
+  const violations = copies.filter((copy) => !Object.hasOwn(harness, fileOf(copy)))
     .map((copy) => `an HTML escaper or decoder outside ${LEAF} (import it from there): ${copy}`);
   const held = new Set(copies.map(fileOf));
   for (const file of Object.keys(harness)) {
     if (!held.has(file)) violations.push(`listed harness copy no longer exists (unlist it): ${file}`);
-  }
-  for (const file of pinned) {
-    if (!held.has(file)) violations.push(`pinned copy no longer exists (unpin it): ${file}`);
   }
   return violations;
 }

@@ -4,6 +4,7 @@
 // (it runs the data-built chapters' builders, src/docs/chapters).
 import { TOPIC_ORDER, topicSectionId, topics } from './topics.ts';
 import { richSections } from './chapters/index.ts';
+import { unescapeHtml } from '../htmlEscape.ts';
 
 export interface ManualRecord {
   readonly href: string;
@@ -17,8 +18,7 @@ const plain = (text: string): string => text.replace(/`/g, '');
 const cjkJoined = (text: string): string => text.replace(/([\u3001\u3002\uff01\uff0c\uff1a\uff1b\uff1f\u300d\u300f\uff09])\s+/g, '$1');
 /** A chart's axis ticks (runs of four or more bare numbers) say nothing a snippet can use; prose keeps its figures. */
 const prose = (text: string): string => cjkJoined(text.replace(/(?:[\d.,%]+\s+){3,}[\d.,%]+/g, ' ').replace(/\s{2,}/g, ' ')).trim();
-const decode = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const decode = (html: string): string => unescapeHtml(html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' '));
 /**
  * A data-built section's searchable text: its prose first, then each table or figure on a line of its own, its cells
  * joined by a middle dot. A table's words still find the section; a snippet keeps to its match's line

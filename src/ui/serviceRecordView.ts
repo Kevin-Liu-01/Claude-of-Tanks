@@ -18,6 +18,7 @@ import { button, emptyState, skeleton, statTile, tag } from './components/compon
 import type { IconId } from './icons/icon.ts';
 import type { SavedReplaySummary } from '../game/replay/replayStore.ts';
 import type { ReplayImportProblem } from '../game/replay/replayImport.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 // The garage's Service Record: career totals, the medal case, achievement
 // tiers and the last battles, each with its kills laid out as a chain of
 // thought. Rendered on demand into the record dialog (serviceRecordDialog.ts
@@ -66,12 +67,6 @@ const LINK_S = 10;
 
 const num = (value: number) => formatNumber(value);
 
-function safe(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  } as Record<string, string>)[char] ?? char);
-}
-
 /** (ac130-fx-228 r3) a battle flown in the AC-130 shows the aircraft (its icon, its name), never the garage tank */
 function battleVehicleArt(entry: { vehicleId: string; aircraft?: boolean }): string {
   return entry.aircraft ? `<span class="cot-record-vehicle aircraft">${uiIconSVG('modeAc130', 40)}</span>` : vehicleArt(entry.vehicleId);
@@ -112,8 +107,8 @@ export function recordSummary(names: RecordViewNames, view: ServiceRecordView = 
   const distinct = Object.keys(view.medals).length;
   const last = getPlayerRecord().lastBattle;
   const plate = last
-    ? `<div${datumAttr('last-battle')} class="cot-record-plate result-${safe(last.result)}">${battleVehicleArt(last)}<p><span class="cot-record-result">${safe(resultLabel(last.result))}</span>` +
-      `<b>${safe(battleVehicleName(last, names))}</b><small>${safe(names.map(last.mapId))} · <span class="cot-record-when">${safe(when(last.completedAt))}</span></small></p></div>`
+    ? `<div${datumAttr('last-battle')} class="cot-record-plate result-${escapeHtml(last.result)}">${battleVehicleArt(last)}<p><span class="cot-record-result">${escapeHtml(resultLabel(last.result))}</span>` +
+      `<b>${escapeHtml(battleVehicleName(last, names))}</b><small>${escapeHtml(names.map(last.mapId))} · <span class="cot-record-when">${escapeHtml(when(last.completedAt))}</span></small></p></div>`
     : '<div class="cot-record-plate is-empty"></div>'; // the tabs' empty states say what will fill them
   return {
     plate,
@@ -202,7 +197,7 @@ function overview(view: ServiceRecordView): string {
       `<div>${statLabel(t('garage.record.campaignHeld'), 'shield')}<b>${num(front.held)}</b></div></div>`
     : emptyState({ text: t('garage.record.campaignNone'), icon: 'modeFrontline', className: 'cot-record-empty' });
   const campaign = `<section class="cot-record-card cot-record-campaign"><header class="cot-record-card-head">${uiIconSVG('modeFrontline', 15)}` +
-    `<strong>${t('garage.record.campaign')}</strong>${front.attempts ? `<small>${safe(t(`campaign.op.${ladder.next.id}.title`))}</small>` : ''}</header>${standing}</section>`;
+    `<strong>${t('garage.record.campaign')}</strong>${front.attempts ? `<small>${escapeHtml(t(`campaign.op.${ladder.next.id}.title`))}</small>` : ''}</header>${standing}</section>`;
   return `${career}<div class="cot-record-cards">${reasoningCard}${latestCard}</div>${campaign}`;
 }
 
@@ -215,7 +210,7 @@ function medals(view: ServiceRecordView): string {
       const tally = view.medals[medal.id];
       const fresh = unseen.has(`medal:${medal.id}`);
       return `<article class="cot-record-medal${tally ? ' is-earned' : ' is-locked'}${fresh ? ' is-new' : ''}" data-medal="${medal.id}">` +
-        `<div class="cot-record-medal-art"><button type="button" class="cot-record-medal-inspect" data-medal-tip="${medal.id}" aria-label="${safe(medalName(medal.id))}: ${safe(t('garage.record.requirement'))}">${medalSVG(medal, 88, { locked: !tally })}</button></div>` +
+        `<div class="cot-record-medal-art"><button type="button" class="cot-record-medal-inspect" data-medal-tip="${medal.id}" aria-label="${escapeHtml(medalName(medal.id))}: ${escapeHtml(t('garage.record.requirement'))}">${medalSVG(medal, 88, { locked: !tally })}</button></div>` +
         `<div class="cot-record-medal-copy"><strong>${medalName(medal.id)}</strong>` +
         (tally
           ? `<span class="cot-record-medal-count">${t('garage.record.earnedCount', { count: num(tally.count) })}<small>${t('garage.record.firstEarned', { date: when(tally.first) })}</small></span>`
@@ -234,10 +229,10 @@ function achievementCard(entry: AchievementProgress, fresh: boolean): string {
   // the bar reads as the count beside it does: the value toward the next tier's target
   const pct = next == null ? 100 : Math.max(0, Math.min(100, (value / Math.max(1, next)) * 100));
   return `<article class="cot-record-ach tier-${tier}${fresh ? ' is-new' : ''}" data-achievement="${def.id}">` +
-    `<button type="button" class="cot-record-ach-art" data-achievement-tip="${def.id}" data-award-tier="${tier || 1}" aria-label="${safe(t(`service.achievement.${def.id}.name`))}">${achievementSVG(def, tier, 64)}</button>` +
+    `<button type="button" class="cot-record-ach-art" data-achievement-tip="${def.id}" data-award-tier="${tier || 1}" aria-label="${escapeHtml(t(`service.achievement.${def.id}.name`))}">${achievementSVG(def, tier, 64)}</button>` +
     `<div class="cot-record-ach-copy"><div class="cot-record-ach-title"><strong>${t(`service.achievement.${def.id}.name`)}</strong>` +
     `${fresh ? tag(t('garage.record.new'), 'ok', 'cot-record-new') : ''}${tier ? `<span class="cot-record-tier">${ROMAN[tier]}</span>` : ''}</div>` +
-    `<div class="cot-record-bar" role="progressbar" aria-label="${safe(t(`service.achievement.${def.id}.name`))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct.toFixed(1)}%"></i></div>` +
+    `<div class="cot-record-bar" role="progressbar" aria-label="${escapeHtml(t(`service.achievement.${def.id}.name`))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct.toFixed(1)}%"></i></div>` +
     `<div class="cot-record-ach-meta"><span>${num(Math.min(value, target))}/${num(target)}</span>` +
     `<span>${next == null ? t('garage.record.complete') : t('garage.record.nextTier', { tier: ROMAN[tier + 1] })}</span></div></div></article>`;
 }
@@ -258,7 +253,7 @@ function trace(battle: ServiceBattle, names: RecordViewNames): string {
     const joins = !!next && next.t - step.t <= LINK_S;
     return `<li class="${[linked ? 'linked' : '', joins ? 'joins' : ''].filter(Boolean).join(' ')}"><span class="cot-record-step">${t('garage.record.traceStep', { n: num(index + 1) })}</span>` +
       `<span class="cot-record-step-time">${clock(step.t)}</span>` +
-      `<b class="cot-record-trace-vehicle">${vehicleArt(step.specId, 'cot-record-trace-icon')}${safe(step.specId ? names.vehicle(step.specId) : t('endScreen.enemyVehicle'))}</b>` +
+      `<b class="cot-record-trace-vehicle">${vehicleArt(step.specId, 'cot-record-trace-icon')}${escapeHtml(step.specId ? names.vehicle(step.specId) : t('endScreen.enemyVehicle'))}</b>` +
       `<small>${uiIconSVG(killSourceIdentity(step.source)?.icon ?? killPresentation({ cause: step.cause, victimId: '' }).icon, 14)}${[
         step.distM ? `${num(step.distM)} m` : '', killPresentation({ cause: step.cause, drone: step.cause === 'drone', victimId: '' }).label,
         // (ac130-fx-228) the AC-130's kill names the aircraft that made it
@@ -280,14 +275,14 @@ function history(view: ServiceRecordView, names: RecordViewNames): string {
       (awarded.length > ROW_MEDALS ? `<small>+${num(awarded.length - ROW_MEDALS)}</small>` : '');
     const awards = awarded.length
       ? `<div class="cot-record-battle-awards">${awarded.map((medal) =>
-        `<button type="button" data-medal-tip="${medal.id}" aria-label="${safe(medalName(medal.id))}">${medalSVG(medal, 40)}</button>`).join('')}</div>`
+        `<button type="button" data-medal-tip="${medal.id}" aria-label="${escapeHtml(medalName(medal.id))}">${medalSVG(medal, 40)}</button>`).join('')}</div>`
       : '';
     const accuracy = battle.shots ? `${num(battle.hits)}/${num(battle.shots)}` : '–';
     return `<li><details class="cot-record-battle result-${battle.result}">` +
       `<summary><span class="cot-record-battle-row">${battleVehicleArt(battle)}` +
-      `<span class="cot-record-battle-what"><span class="cot-record-result">${resultLabel(battle.result)}</span><b>${safe(battleVehicleName(battle, names))}</b>` +
-      `<small><span data-mode-tone="${battle.mode}">${uiIconSVG(names.modeIcon(battle.mode), 11)}${safe(names.map(battle.mapId))}&nbsp;·</span> <span>${safe(t(`playMenu.matchMode.${battle.mode}.label`))}</span></small>` +
-      `<time>${safe(when(battle.at))}</time></span>` +
+      `<span class="cot-record-battle-what"><span class="cot-record-result">${resultLabel(battle.result)}</span><b>${escapeHtml(battleVehicleName(battle, names))}</b>` +
+      `<small><span data-mode-tone="${battle.mode}">${uiIconSVG(names.modeIcon(battle.mode), 11)}${escapeHtml(names.map(battle.mapId))}&nbsp;·</span> <span>${escapeHtml(t(`playMenu.matchMode.${battle.mode}.label`))}</span></small>` +
+      `<time>${escapeHtml(when(battle.at))}</time></span>` +
       `<span class="cot-record-battle-num kills"><b>${num(battle.kills)}</b><small>${statLabel(t('garage.record.kills'), 'skull')}</small></span>` +
       `<span class="cot-record-battle-num damage"><b>${num(battle.damage)}</b><small>${statLabel(t('garage.record.damage'), 'damage')}</small></span>` +
       `<span class="cot-record-battle-medals" aria-hidden="true">${rowMedals}</span>` +
@@ -318,7 +313,7 @@ export function replayImportProblemText(problem: ReplayImportProblem): string {
 function replaysHead(problem: ReplayImportProblem | null): string {
   return `<div class="cot-record-replays-head">` +
     button({ label: t('garage.record.replayOpen'), icon: 'plus', size: 36, attrs: { 'data-replay-open': '' } }) +
-    (problem ? `<p class="cot-record-replays-note" role="alert">${safe(replayImportProblemText(problem))}</p>` : '') +
+    (problem ? `<p class="cot-record-replays-note" role="alert">${escapeHtml(replayImportProblemText(problem))}</p>` : '') +
     `</div>`;
 }
 
@@ -333,11 +328,11 @@ function replays(list: RecordReplays, names: RecordViewNames, problem: ReplayImp
     // (leave-no-loss-276) a recording's result as the records name it; one outside the set shows none, never a defeat
     const outcome = battleOutcomeOf(entry.result);
     const place = mode
-      ? `<span data-mode-tone="${safe(mode)}">${uiIconSVG(names.modeIcon(mode), 11)}${safe(names.map(entry.mapId ?? ''))}&nbsp;·</span> <span>${safe(t(`playMenu.matchMode.${mode}.label`))}</span>`
-      : `<span>${safe(names.map(entry.mapId ?? ''))}</span>`;
+      ? `<span data-mode-tone="${escapeHtml(mode)}">${uiIconSVG(names.modeIcon(mode), 11)}${escapeHtml(names.map(entry.mapId ?? ''))}&nbsp;·</span> <span>${escapeHtml(t(`playMenu.matchMode.${mode}.label`))}</span>`
+      : `<span>${escapeHtml(names.map(entry.mapId ?? ''))}</span>`;
     return `<li class="cot-record-replay${outcome ? ` result-${outcome}` : ''}">${vehicleArt(entry.playerSpecId ?? '')}` +
       `<span class="cot-record-battle-what">${outcome ? `<span class="cot-record-result">${resultLabel(outcome)}</span>` : ''}` +
-      `<b>${safe(names.vehicle(entry.playerSpecId ?? ''))}</b><small>${place}</small><time>${safe(when(entry.recordedAtMs))}</time></span>` +
+      `<b>${escapeHtml(names.vehicle(entry.playerSpecId ?? ''))}</b><small>${place}</small><time>${escapeHtml(when(entry.recordedAtMs))}</time></span>` +
       `<span class="cot-record-battle-num"><b>${clock(entry.ticks / 60)}</b><small>${statLabel(t('garage.record.duration'), 'clock')}</small></span>` +
       `<span class="cot-record-replay-actions">` +
       button({ label: t('garage.record.replayWatch'), icon: 'film', size: 36, attrs: { 'data-replay-watch': entry.id } }) +

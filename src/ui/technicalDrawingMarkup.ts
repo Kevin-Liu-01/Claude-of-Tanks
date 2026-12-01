@@ -7,13 +7,13 @@ import { t } from './i18n.ts';
 import { TECHNICAL_LEGENDS, type TechnicalKind } from './technicalDiagramLegend.ts';
 import { spreadBadges, technicalLabelText } from './technicalDiagramLabels.ts';
 import { numberedElements, technicalPlateUrl, type TechnicalDrawingData, type TechnicalView } from './technicalDrawingData.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
 /** A static page spreads its badges for the narrowest box a phone draws, at the viewer's badge spacing. */
 const STATIC_BOX_CSS_PX = 320;
 const BADGE_GAP_CSS_PX = 17;
-const esc = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const tone = (name: string | null | undefined): string => (name ? ` data-tone="${esc(name)}"` : '');
+const tone = (name: string | null | undefined): string => (name ? ` data-tone="${escapeHtml(name)}"` : '');
 
 export function technicalDrawingMarkup(data: TechnicalDrawingData, view: TechnicalView, kind: TechnicalKind,
   { alt, base = '/icons/' }: { readonly alt: string; readonly base?: string }): string {
@@ -28,16 +28,16 @@ export function technicalDrawingMarkup(data: TechnicalDrawingData, view: Technic
     `<b class="cot-td__badge"${tone(element.tone)} style="--td-x:${pct(spots[index]![0], w)};--td-y:${pct(spots[index]![1], h)}">${index + 1}</b>`).join('');
   const label = (element: (typeof numbered)[number]): string => technicalLabelText({ ...element, anchor: [0, 0], weight: 0, color: '' }, kind);
   const rows = numbered.map((element, index) =>
-    `<li><span class="cot-td__row"><b class="cot-td__n"${tone(element.tone)}>${index + 1}</b>${esc(label(element))}</span></li>`).join('');
-  const legend = TECHNICAL_LEGENDS[kind].map(([name, swatch]) => `<span><i class="cot-td__swatch"${tone(swatch)}></i>${esc(t(name))}</span>`).join('');
+    `<li><span class="cot-td__row"><b class="cot-td__n"${tone(element.tone)}>${index + 1}</b>${escapeHtml(label(element))}</span></li>`).join('');
+  const legend = TECHNICAL_LEGENDS[kind].map(([name, swatch]) => `<span><i class="cot-td__swatch"${tone(swatch)}></i>${escapeHtml(t(name))}</span>`).join('');
   // the scale bar: the round length nearest a fifth of the drawing's width
   const metres = [0.5, 1, 2, 5].reduce((best, m) => (Math.abs(m * v.pxPerM - w / 5) < Math.abs(best * v.pxPerM - w / 5) ? m : best), 1);
   const plate1 = technicalPlateUrl(data.id, view, 1, base), plate2 = technicalPlateUrl(data.id, view, 2, base);
   // (the key is the picture's, aria-hidden like the labels it replaces: a page's search index leaves it out)
   return `<div class="cot-td cot-td--static" data-kind="${kind}"><div class="cot-td__stage" style="--td-aspect:${w} / ${h}"><div class="cot-td__zoom">`
-    + `<img class="cot-td__plate" src="${plate1}" srcset="${plate1} 1x, ${plate2} 2x" width="${w / 2}" height="${h / 2}" alt="${esc(alt)}" loading="lazy" decoding="async">`
+    + `<img class="cot-td__plate" src="${plate1}" srcset="${plate1} 1x, ${plate2} 2x" width="${w / 2}" height="${h / 2}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">`
     + `<svg class="cot-td__overlay" xmlns="${SVG}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>`
     + `<div class="cot-td__badges" aria-hidden="true">${badges}</div></div></div>`
     + `<!--nosearch--><div class="cot-td__key" aria-hidden="true"><ol class="cot-td__list">${rows}</ol><div class="cot-td__legend">${legend}</div>`
-    + `<div class="cot-td__scale"><i style="--td-scale:${pct(metres * v.pxPerM, w)}"></i><span>${metres} ${esc(t('gallery.unit.m'))}</span></div></div><!--/nosearch--></div>`;
+    + `<div class="cot-td__scale"><i style="--td-scale:${pct(metres * v.pxPerM, w)}"></i><span>${metres} ${escapeHtml(t('gallery.unit.m'))}</span></div></div><!--/nosearch--></div>`;
 }

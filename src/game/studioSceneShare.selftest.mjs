@@ -18,8 +18,8 @@ import { isStudioTime, normalizeStudioLight } from './studioLight.ts';
 import { pictureStateJson, resolvePicture } from './studioPicture.ts';
 import { normalizeStoryboard } from './studioTimeline.ts';
 import { segmented } from '../ui/components/components.ts';
-import { esc } from '../ui/components/escape.ts';
 import { staticImportClosure, importChain } from '../../tools/static-import-closure.mjs';
+import { escapeHtml } from '../htmlEscape.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path) => readFileSync(resolve(ROOT, path), 'utf8');
@@ -581,10 +581,10 @@ for (const none of ['', '#', '#other=1', null, undefined, 7]) assert.equal(scene
     options: [{ value: '"><script>x</script>', label: '<b>bold</b>' }, { value: 'b', label: 'B&C' }] });
   assert.doesNotMatch(hostile, /<(?:script|img|b)\b|B&C/, 'the kit\'s segmented control writes its label and values as text');
   // (integ 254, the templates browser: a template's facts and acts reach the sheet as the kit's escaped text, a list
-  // mapped through esc() from components/escape.ts; the sheet's frame is string literals joined with +)
+  // mapped through escapeHtml() from src/htmlEscape.ts; the sheet's frame is string literals joined with +)
   const literalMarkup = /^'[^'\n]*'(?:\s*\+\s*'[^'\n]*')+$/;
   const escapedList = /^\([^()]*\)(?:\.slice\(\d+\))?\.map\(\([^)]*\) =>\s*`[^`]*`\)\.join\(''\)$/;
-  assert.equal(esc('<b a="1" b=\'2\'>&</b>'), '&lt;b a=&quot;1&quot; b=&#39;2&#39;&gt;&amp;&lt;/b&gt;', 'the kit\'s esc writes markup as text');
+  assert.equal(escapeHtml('<b a="1" b=\'2\'>&</b>'), '&lt;b a=&quot;1&quot; b=&#39;2&#39;&gt;&amp;&lt;/b&gt;', 'the one escapeHtml writes markup as text');
   let sinks = 0;
   for (const file of files) {
     const source = read(file);
@@ -594,12 +594,12 @@ for (const none of ['', '#', '#other=1', null, undefined, 7]) assert.equal(scene
       sinks++;
       const escaped = escapedList.test(rhs);
       assert.ok(constantMarkup.test(rhs) || literalMarkup.test(rhs) || escaped, `${file}: markup is constant or translated: ${rhs.slice(0, 120)}`);
-      if (escaped) assert.match(source, /^import \{ esc \} from '\.\/components\/escape\.ts';$/m, `${file}: its esc is the kit's escape`);
+      if (escaped) assert.match(source, /^import \{ escapeHtml \} from '\.\.\/htmlEscape\.ts';$/m, `${file}: its escapeHtml is the one escaper (src/htmlEscape.ts)`);
       // a template may interpolate only translations and icons, never scene or actor data (an escaped list: its items as
       // escaped text, and their numerals)
       for (const hole of rhs.matchAll(/\$\{([^}]*)\}/g)) {
         // a translation without parameters (a parameter could carry scene text) or an icon
-        const text = escaped ? /^(?:esc\(\w+\)|String\(index \+ 1\)\.padStart\(2, '0'\))$/.test(hole[1].trim()) : false;
+        const text = escaped ? /^(?:escapeHtml\(\w+\)|String\(index \+ 1\)\.padStart\(2, '0'\))$/.test(hole[1].trim()) : false;
         assert.ok(text || /^(?:t\('[\w.]+'\)|uiIconSVG\('[\w-]+'(?:, \d+)?\))$/.test(hole[1].trim()), `${file}: only t('key') and icons are interpolated: ${hole[1]}`);
       }
     }
@@ -611,8 +611,8 @@ for (const none of ['', '#', '#other=1', null, undefined, 7]) assert.equal(scene
   assert.match(panel, /notify\(\{ id: 'studio-notice', region: 'studio', severity: tone, text, detail: detail \|\| undefined \}\)/,
     'the notice hands the message and detail to the kit as data');
   const kitNotice = read('src/ui/components/notice.ts');
-  assert.match(kitNotice, /\$\{esc\(options\.text\)\}/, 'the kit writes a notice\'s text escaped');
-  assert.match(kitNotice, /\$\{esc\(options\.detail\)\}/, 'the kit writes a notice\'s detail escaped');
+  assert.match(kitNotice, /\$\{escapeHtml\(options\.text\)\}/, 'the kit writes a notice\'s text escaped');
+  assert.match(kitNotice, /\$\{escapeHtml\(options\.detail\)\}/, 'the kit writes a notice\'s detail escaped');
   // (integ 254) the Director's scene-link result goes to the same kit notice as data (its status line is gone)
   assert.match(read('src/ui/studioProductionPanel.ts'), /hosts\.notice\?\.\(result\.message, result\.ok \? 'info' : 'error', result\.detail\)/,
     'the Director hands the link result to the notice as data');
