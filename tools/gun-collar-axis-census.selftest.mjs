@@ -98,6 +98,20 @@ try {
     assert.ok(want.pins ? !off.length : row.r1, `${id}: every round collar face within 2 mm of the bore (${off.map((f) => `${f.slot}@${f.fwdOfTrunnionMm} ${f.offsetMm} mm`).join(', ')})`);
     if (want.r2 === true) assert.ok(row.r2, `${id}: every gunMountDark collar face seated`);
   }
+  // The 152 mm line's clamp bands (profiles/gun152.ts) never run inside buildGun's muzzle reference collar (90 mm long):
+  // each dark band lies wholly ahead of the collar's front face or wholly behind its back (the LP-83's last band ran
+  // 46 mm and the 2A83's 10 mm inside it, gun-collar-fleet-280).
+  const g152 = run('--ids=object292,object477_molot,object195,t14_152', `--json=${join(dir, 'g152.json')}`);
+  assert.equal(g152.status, 0, `152 mm census ran (exit ${g152.status})\n${g152.stderr}`);
+  for (const row of JSON.parse(readFileSync(join(dir, 'g152.json'), 'utf8')).rows) {
+    const mouth = Math.max(...row.faces.map((f) => f.fwdOfTrunnionMm));
+    const collar = row.faces.filter((f) => f.slot === 'gun' && f.round && f.fwdOfTrunnionMm > mouth - 800)
+      .sort((x, y) => y.halfExtentMm - x.halfExtentMm)[0];
+    const front = collar.fwdOfTrunnionMm, back = front - 90;
+    const inside = row.faces.filter((f) => f.slot === 'gunDark' && f.seat && f.fwdOfTrunnionMm > back + 0.5
+      && f.fwdOfTrunnionMm - f.seat.lengthMm < front - 0.5);
+    assert.ok(!inside.length, `${row.id}: no clamp band inside the muzzle collar (${back}..${front} mm): ${inside.map((f) => `${f.fwdOfTrunnionMm} len ${f.seat.lengthMm}`).join(', ')}`);
+  }
   // Planted control on a family drawn in the 'gun' slot (no gunMountDark faces): its collars lifted 4 mm off the
   // unmoved mouth must fail R1, so a fleet pass is not the seed missing the parts.
   const planted = run('--ids=merkava4', '--gate', '--seed-collar-dy=0.004', '--seed-slot=gun', `--json=${join(dir, 'planted.json')}`);
