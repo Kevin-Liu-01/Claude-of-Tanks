@@ -130,6 +130,15 @@ export function createLiveHeightFieldProxy<Normal>({
 // (webcontent-diet-278) maxY's accessor is this module-level function over a weak table, never a closure made per proxy: V8
 // keeps an accessor's getter in the hidden class's descriptor array (world/maps/buildLatch.ts; tools/accessor-closures.selftest.mjs)
 const proxyCurrent = new WeakMap<object, () => DeformableHeightField>();
+const proxyRelease = new WeakMap<object, () => void>();
+
+/**
+ * (roster-growth-279) A dug proxy lets its bound overlay go (a released world's: the deformed field over it reaches the
+ * world's kernels and records); the next query binds the live world's overlay again, as a world change always did.
+ */
+export function releaseDugGround(proxy: object): void {
+  proxyRelease.get(proxy)?.();
+}
 const PROXY_MAX_Y: PropertyDescriptor = { configurable: true, get(this: object) { return proxyCurrent.get(this)?.().maxY ?? 0; } };
 
 /**
@@ -173,6 +182,7 @@ export function createDugHeightFieldProxy<P extends DeformableHeightField>(
     getNormalAt: { value: (x: number, z: number) => current().getNormalAt?.(x, z), configurable: true },
   });
   proxyCurrent.set(proxy, current);
+  proxyRelease.set(proxy, () => { bound = null; dug = base; });
   Object.defineProperty(proxy, 'maxY', PROXY_MAX_Y);
   return proxy;
 }

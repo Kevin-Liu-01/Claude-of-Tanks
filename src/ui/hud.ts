@@ -710,6 +710,8 @@ export interface HudWatchDrone {
 }
 
 export interface HudRuntime {
+  /** (roster-growth-279) Drop `heightField` if this HUD holds it (a released world's; hudWorldRelease.ts). */
+  releaseHeightField(heightField: unknown): void;
   root: HTMLDivElement;
   /** Watch mode: the drone's pose while flying (no tank is the HUD's own), null while riding, driving or playing. */
   setWatchDrone(pose: HudWatchDrone | null): void;
@@ -1463,6 +1465,7 @@ import { SIXTH_SENSE_DELAY_S, SIXTH_SENSE_SHOW_S } from '../sim/spotting.ts';
 import { setBodyFlag } from './bodyFlags.ts';
 import { lifeScope } from '../game/lifeScope.ts';
 import { createLazyChunk } from '../lazy/lazyChunk.ts';
+import { registerHudHeightFieldReleaser } from './hudWorldRelease.ts';
 // The battle clock is the ruleset's: the frame carries timeLimitS (solo), otherwise the mode's own
 // ruleset answers; null means no clock (Endless Horde counts up).
 function battleClockLimitS(frame: HudFrame, modeId: string | null | undefined): number | null {
@@ -3697,6 +3700,10 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   let forced: HudAimInput | null = null; // partial FrameInfo.aim override (cleared by next update)
   let lastShells: HudShellCard[] = DEFAULT_SHELLS;
   let heightFieldRef: HudHeightField | null = null; // for spotting line-of-sight tests
+  // (roster-growth-279) the field is its world's: a released world's goes (the world's owner calls every HUD; the HUD
+  // keeps this function alive through its runtime, the registry holds it weakly)
+  const releaseHeightField = (heightField: unknown): void => { if (heightField === heightFieldRef) heightFieldRef = null; };
+  registerHudHeightFieldReleaser(releaseHeightField);
   // (guidance-pointers-275) the battle's pointers: the way to follow on the ground, the warnings on the screen's rim
   const pointers = createBattlePointers(() => (heightFieldRef ? (x, z) => heightFieldRef!.getHeightAt(x, z) : null));
   const nameById = new Map<string, string>();
@@ -9793,6 +9800,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
      *   optional live-scene handles for the one-time top-down ortho capture
      *   (tank roots in `exclude` are hidden during the capture).
      */
+    releaseHeightField,
+
     buildMinimap(
       heightField: HudHeightField,
       features?: HudMinimapFeatures | null,

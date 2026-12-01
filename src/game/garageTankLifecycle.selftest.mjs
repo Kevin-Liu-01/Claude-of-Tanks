@@ -93,6 +93,13 @@ const game = {
   fireTickAcc: 0.3,
   nextShellId: 8,
   openingRouteJobs: [() => {}],
+  // the battle's world bindings (state.ts setupBattle), each reaching the world
+  _obstacleWorld: { world: true },
+  _obstacleQuery: () => {},
+  _supportField: { world: true },
+  _botNavigation: { grid: true },
+  _navigationWrecks: [{ x: 1 }],
+  _navigationWreckTicks: 16,
 };
 clearBattleAfterExit({
   game,
@@ -110,6 +117,10 @@ assert.deepEqual(game.shells, [], 'live shells are empty');
 assert.equal(game.player, null, 'the battle player reference is empty');
 assert.equal(game.spotting, null, 'spotting state is empty');
 assert.equal(game.result, null, 'the completed battle result is empty');
+// (roster-growth-279) the world bindings leave with the battle: _obstacleWorld kept a released world alive in the Garage
+assert.deepEqual([game._obstacleWorld, game._obstacleQuery, game._supportField, game._botNavigation], [null, null, null, null],
+  'no binding to the battle\'s world survives the exit');
+assert.deepEqual([game._navigationWrecks, game._navigationWreckTicks], [[], 0], 'the wreck footprints and their cadence reset');
 for (const entity of game.allTanks) {
   assert.equal(entity.state, null, 'simulation pose is empty');
   assert.equal(entity.combat, null, 'damage and broken-track state are empty');
@@ -128,11 +139,15 @@ const adoptAt = garageReturn.indexOf('const adoptedVisual = roster.adoptBattlePl
 const clearAt = garageReturn.indexOf('roster.clearBattle(adoptedVisual)', adoptAt);
 assert.ok(adoptAt >= 0 && clearAt > adoptAt,
   'garage entry transfers its hero before clearing the completed battle');
-const adapterAt = main.indexOf('clearBattle: (preservedVisual: BattleVisual | null) => clearBattleAfterExit<BattleVisual>({');
+const adapterAt = main.indexOf('clearBattle: (preservedVisual: BattleVisual | null) => {\n      clearBattleAfterExit<BattleVisual>({');
 const preserveAt = main.indexOf('preservedVisual,', adapterAt);
 const poolAt = main.indexOf('visualPool: battleVisualPool', preserveAt);
 assert.ok(adapterAt >= 0 && preserveAt > adapterAt && poolAt > preserveAt,
   'battle teardown preserves only the adopted hero and hands bot visuals to the bounded pool');
+// (roster-growth-279) and the battle's caches go with it, at the return (they held the released world until the next setup)
+const releaseAt = main.indexOf('releaseBattleCaches(game);', poolAt);
+assert.ok(releaseAt > poolAt && releaseAt < main.indexOf('repaintHero:', poolAt),
+  'the Garage return releases the battle caches in the same teardown');
 
 console.log('garageTankLifecycle.selftest: FX and tank state end at the garage boundary');
 

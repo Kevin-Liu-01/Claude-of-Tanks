@@ -429,6 +429,13 @@ export interface ShadowStaticCache {
     cascadeIndex: number, scene: THREE.Scene, camera: THREE.Camera): boolean;
   /** Withdraw this frame's arming (a lighting update that renders no shadows). */
   disarm(): void;
+  /**
+   * (roster-growth-279) Let go of every caster the last frames held: the cover lists, the promoted (moving) casters, the
+   * partition. Run when the battle ends (lighting.ts, on the battle scope): through the Garage's dormant lighting they kept
+   * the last battle's world casters (its tall grass, its merged structures) and its hulls; the next arming frame refills
+   * them from the scene, re-promoting whatever moves, so what it draws is unchanged.
+   */
+  releaseCasters(): void;
   /** Drop every static copy (a new world, a forced refresh); the targets stay allocated. */
   invalidate(reason: string): void;
   /** Release the copies' GPU targets (context restore, disposal); they are re-created on demand. */
@@ -631,6 +638,20 @@ export function createShadowStaticCache(): ShadowStaticCache {
     }
   }
 
+  /**
+   * (roster-growth-279) The partition is one lighting update's scratch: every update drops it first (beginFrame, disarm)
+   * and an arming update refills it for the cascades it arms. It cannot be dropped after a renderCascade call: the
+   * router calls it once per cascade, all on the one partition, and the steady schedule renders only some armed cascades
+   * (three skips the shadow render when none is due), so the update is the only boundary every frame passes. Before, an
+   * update that armed nothing kept the scene's last top-level children: through the Garage's dormant lighting (disarm
+   * every frame) the last battle's tanks, with their geometry and paint canvases (14 hulls, ~70 MB of buffers and 56 MB
+   * of canvases), until the next battle.
+   */
+  function dropPartition(): void {
+    staticRoots.length = 0;
+    dynamicTop.length = 0;
+  }
+
   function hideAll(list: readonly THREE.Object3D[]): void {
     for (let i = 0; i < list.length; i++) {
       const o = list[i];
@@ -763,6 +784,7 @@ export function createShadowStaticCache(): ShadowStaticCache {
 
   function beginFrame({ scene, lights, forced, enabled }: { scene: THREE.Scene; lights: readonly THREE.DirectionalLight[]; forced: boolean; enabled: boolean }): void {
     frame++;
+    dropPartition();
     const r = frameRecord;
     r.frame = frame; r.forced = false;
     r.rebuildMask = 0; r.reuseMask = 0; r.fullMask = 0; r.unsettledMask = 0;
@@ -809,8 +831,6 @@ export function createShadowStaticCache(): ShadowStaticCache {
       r.reason = 'forced';
       return;
     }
-    staticRoots.length = 0;
-    dynamicTop.length = 0;
     const nested = typeof window === 'undefined' || !window.__SHADOW_DEBUG?.noNestedRoots;
     for (const child of scene.children) {
       if (isStaticShadowRoot(child)) staticRoots.push(child);
@@ -949,6 +969,19 @@ export function createShadowStaticCache(): ShadowStaticCache {
 
   function disarm(): void {
     for (const slot of slots) if (slot) slot.armed = false;
+    dropPartition();
+  }
+
+  function releaseCasters(): void {
+    disarm();
+    cover = [];
+    coverCasters = [];
+    promoted.clear();
+    stats.promoted = 0;
+    promotedArray.length = 0;
+    promotedArrayDirty = true;
+    coverDirty = true;
+    invalidate('released');
   }
 
   function invalidate(reason: string): void {
@@ -970,5 +1003,5 @@ export function createShadowStaticCache(): ShadowStaticCache {
       contentKinds: { ...stats.contentKinds }, poseHold: { enabled: poseHold.enabled, recentres: [...poseHold.recentres] } };
   }
 
-  return { beginFrame, renderCascade, disarm, invalidate, dispose, telemetry, poseHold, frameRecord };
+  return { beginFrame, renderCascade, disarm, releaseCasters, invalidate, dispose, telemetry, poseHold, frameRecord };
 }

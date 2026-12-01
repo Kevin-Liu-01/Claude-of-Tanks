@@ -88,7 +88,8 @@ assert.match(source, /\|\| pb\.kind === 'final';/, 'the final-kill x-ray draws t
 // a network battle's restart under this seat
 assert.equal((source.match(/lastLethal = lastDestroyed = null;\n\s*lastHitByTarget\.clear\(\);/g) || []).length, 1,
   'one capture reset clears the final-kill capture');
-assert.equal((source.match(/resetCaptureMemory\(\);/g) || []).length, 3, 'both battle-entry paths and the restart run it');
+// (roster-growth-280) and leaving the battle phase runs it after cancel (killcamCapture.selftest.mjs pins where)
+assert.equal((source.match(/resetCaptureMemory\(\);/g) || []).length, 4, 'both battle-entry paths, the restart and leaving the battle run it');
 
 assert.match(source, /const poseHistory = new Map(?:<[^;]+>)?\(\)/,
   'killcam retains the preceding simulation frame instead of reconstructing it after death');

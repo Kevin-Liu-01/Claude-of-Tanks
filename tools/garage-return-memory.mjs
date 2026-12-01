@@ -18,7 +18,11 @@
 //     listed apart in full, neither as stale; the "registry v3" line judges the world-owned rest.
 // Opt-in censuses: --part-census (each battle's world group, ground occlusion, terrain and crater mesh held weakly; the
 // property paths from window to an alive one), --buffer-census (ArrayBuffers >= 256 KB and canvases by creation site and
-// battle), --entry-trace (footprint and resident worlds through each entry).
+// battle), --entry-trace (footprint and resident worlds through each entry), --pressure (after each Garage-after-GC reading a
+// simulated critical memory-pressure notification and a second reading, garage-after-pressure: what the allocators hand
+// back is held free memory, not live; DIAGNOSTIC, NOT JUDGED, since the purge changes every later reading),
+// --alloc-sampling=N (V8's sampling heap profiler from the Garage after battle N: at each later Garage, the live JS
+// allocations made since, by allocation stack, with no snapshot; DIAGNOSTIC, NOT JUDGED).
 // The rules (each pre-registered with Main, 2026-11-27): slopeRule (RETAINS when the Garage-after-GC renderer's slope over
 // >= 6 battles exceeds 5 % of battle 1's a battle), repeatRule (--roster=rotate --repeat-after=N), ruinFireRule (one battle
 // with a drive), else the band (the last battle's readings within --band of battle 1's).
@@ -35,13 +39,17 @@
 // (--ride, watched path: the Reddit capture's take, fast-forwarded to contact and riding the nearest tank in a fight)
 // Exit 0 when the rule holds (or the run is diagnostic), 1 when it does not, 2 on a run that did not finish (a guard
 // trip is 86, the guard's). The pure rules are pinned by tools/garage-return-memory.selftest.mjs.
+import { snapshotRetainerPaths } from './heap-retainers.mjs';
 import { execFile, execFileSync } from 'node:child_process';
-import { appendFileSync, createWriteStream, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import os from 'node:os';
 import { launchGuardedBrowser, measureTree, parseFootprint, parsePsRows } from './browser-launch.mjs';
 import { readinessExpression } from './game-readiness.mjs';
-import { pinnedOpponents } from './frame-budget-probe.mjs';
+import { awaitTextures, freezeBattle, grassSettled, pinnedOpponents } from './frame-budget-probe.mjs';
+import { captureLuminance, compareCaptureSet, decodeLum, encodeLum, interiorChanges } from './frame-capture-compare.mjs';
+import { applyGroundPose } from './map-probe-runtime.mjs';
+import { selectMapViews } from './map-view-probe-views.mjs';
 
 const TOOL = 'garage-return-memory';
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -66,21 +74,72 @@ export function parseArgs(argv = process.argv.slice(2)) {
     repeatAfter: Number(arg('repeat-after', 0)), control: arg('control', null),
     // (--entry-trace) through each battle's entry, about every second: the renderer, GPU process and tree (footprint-raised),
     // the world cache's ids and the page's phase (Main 2026-11-27: does an entry hold three worlds until the new one activates?)
-    entryTrace: argv.includes('--entry-trace'),
+    entryTrace: argv.includes('--entry-trace'), pressure: argv.includes('--pressure'),
+    // (--mark-buffers=N or G:B, with --buffer-census and --snapshots=G; diagnostic) markers on battle B's largest surviving
+    // buffers and canvases at the Garage after battle G (N: G = B = N), before the snapshot (window.__BUFFER_MARK)
+    markBuffers: (() => {
+      const v = arg('mark-buffers', null);
+      if (v == null) return null;
+      const [g, b] = String(v).split(':').map(Number);
+      return { garage: g, battle: Number.isFinite(b) ? b : g };
+    })(),
+    allocSampling: arg('alloc-sampling', null) == null ? null : Number(arg('alloc-sampling')),
+    // (--battle-draws, roster-growth-279, diagnostic) each frame's separate draw calls by program (a multi-draw call is one),
+    // the most in any frame per program and per battle (window.__BR279_BATTLE; 0 the Garage); each start and Garage sample
+    // logs the battle's programs over 30 draws a frame (ANGLE Metal keeps GPU memory per draw of a heavy program past ~30)
+    battleDraws: argv.includes('--battle-draws'),
     // (--buffer-census) every ArrayBuffer of 256 KB or more the page makes (typed-array and ArrayBuffer constructors) or
     // receives from a worker, and every canvas, held weakly with its creation site and the battle it was made in; each
     // Garage-after-GC sample lists the live ones by battle and site (what an earlier battle left alive, without a heap
     // snapshot: a snapshot of a big Garage passes the renderer cap)
     bufferCensus: argv.includes('--buffer-census'),
+    // (--shader-census, roster-growth-279, diagnostic) every WebGL shader with its SHADER_NAME (three's define) or source
+    // head and the program it was attached to; each Garage-after-GC sample lists the live ones by name and state (attached
+    // to a live program, its program deleted, never attached): shaders a program left behind when it was deleted
+    shaderCensus: argv.includes('--shader-census'),
+    // (--buffer-census-min=<KB>, roster-growth-279) the census's smallest buffer (default 256 KB; tank geometry is many small ones)
+    bufferCensusMinKb: Number(arg('buffer-census-min', 256)), bufferCensusTop: Number(arg('buffer-census-top', 30)),
     // (--part-census) each battle's world parts held weakly (its group, ground occlusion handle, terrain group, crater
     // mesh); at each Garage-after-GC the alive ones of earlier battles, and every property path from window that reaches
     // one (values only, getters never called; arrays, Maps and Sets walked; closures are not visible to it)
     partCensus: argv.includes('--part-census'),
+    // (--garage-release-lists, roster-growth-279, diagnostic) at each Garage, before its GC: renderer.renderLists.dispose()
+    // (does a scene's last-frame render list hold the last battle's tank visuals?)
+    garageReleaseLists: argv.includes('--garage-release-lists'),
+    // (--tank-retainers, roster-growth-279, diagnostic: takes a heap snapshot, so never judged) before each leave, marker
+    // objects on every battle tank's root, its meshes' geometry and its paint textures; at the Garage after GC, which are
+    // still alive and (from a snapshot parsed as it streams) their shortest strong retainer paths
+    tankRetainers: argv.includes('--tank-retainers'),
+    // (--drawn-view=<view>, roster-growth-279, the D receipt) after each entry: the battle frozen, every vehicle hidden, the
+    // world's textures and grass settled, the map-view probe's ground pose <view>, and two luminance captures
+    // (<label>-b<N>-1.lum, -2.lum), with whether its world was battle 1's or rebuilt. Builds are compared at the same battle
+    // (--drawn-pair): each battle's light differs, so battle 1 against battle 2 of one build measures the battle, not the world.
+    // A drawn run's memory is not judged (the captures freeze it).
+    drawnView: arg('drawn-view', null),
+    // (--drawn-control=<name part>, the D receipt's control) from battle 2 on, before the captures, the world's meshes whose
+    // own name holds it are hidden (props-bucket-: the merged structures): a rebuild that drops part of the world, which the
+    // pair must fail
+    drawnControl: arg('drawn-control', null),
+    // (--drawn-pair=<base a>,<base b>,<fix>,<control>, no browser) the four drawn runs in --out decide D v2 (drawnVerdict)
+    drawnPair: arg('drawn-pair', null),
+    // (--late-gag, roster-growth-280, diagnostic) after each Garage-after-GC sample: collect, wait 10 s, collect again, and a
+    // second sample (garage-late-gc). A world alive at the first and collected at the second was held by a timer or a
+    // promise that settled in between; alive at both, by a reference
+    lateGag: argv.includes('--late-gag'),
+    // (--snapshot-if-alive, roster-growth-280, diagnostic: a heap snapshot, so never judged) at the first Garage whose
+    // after-GC (and late-GC, with --late-gag) sample has a left world still alive, a heap snapshot, then the run ends:
+    // an intermittent holder is caught where it shows instead of at a battle picked in advance
+    snapshotIfAlive: argv.includes('--snapshot-if-alive'),
+    // (--garage-pick=<battle>:<map>,...) at the Garage after that battle, before its GC, the Garage's own map pick
+    // (__DEBUG.garage.setSelectedMap: onMapSelect, the desktop release of a dormant battlefield off the pick). Battle 0 is
+    // the boot Garage, before battle 1: the pick is in place when Garage 1 decides what it keeps (R4 v3)
+    garagePick: Object.fromEntries(arg('garage-pick', '').split(',').filter(Boolean).map((e) => { const [b, m] = e.split(':'); return [Number(b), m]; })),
     // (--sequence=map:mode[:spec],...) a battle per entry in order (the Reddit capture's set a: verdant:standard:leo2a6,
     // desert:air_support:m1a1_abrams_sa, frontier:drone:t90m); --battles is its length
     sequence: arg('sequence', '').split(',').filter(Boolean).map((entry) => { const [map, mode, spec] = entry.split(':'); return { map, mode, spec }; }),
     out: resolve(arg('out', join(os.homedir(), 'cot-lanes', 'garage-return-memory', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')))),
   };
+  if (o.drawnPair) return o; // reads four finished runs, no page
   if (!o.url === !o.dist) throw new Error(`${TOOL}: one of --url or --dist`);
   if (!['pinned', 'random', 'rotate'].includes(o.roster)) throw new Error(`${TOOL}: --roster=pinned|random|rotate`);
   if (!['player', 'watched'].includes(o.path)) throw new Error(`${TOOL}: --path=player|watched`);
@@ -93,8 +152,57 @@ export function parseArgs(argv = process.argv.slice(2)) {
   return o;
 }
 
+/** In-page, before boot (--battle-draws): per battle, each program's most separate draw calls in one frame. */
+export function installBattleDraws() {
+  const byBattle = new Map(); // battle -> Map<WebGLProgram, max draws a frame>
+  let frame = new Map(), current = null, frameTotal = 0;
+  const totals = new Map(); // battle -> max draws a frame (all programs)
+  const flush = () => {
+    const battle = window.__BR279_BATTLE ?? 0;
+    let maxes = byBattle.get(battle); if (!maxes) byBattle.set(battle, maxes = new Map());
+    for (const [program, n] of frame) if (n > (maxes.get(program) ?? 0)) maxes.set(program, n);
+    if (frameTotal > (totals.get(battle) ?? 0)) totals.set(battle, frameTotal);
+    frame = new Map(); frameTotal = 0;
+    requestAnimationFrame(flush);
+  };
+  requestAnimationFrame(flush);
+  const count = () => { if (current) { frame.set(current, (frame.get(current) ?? 0) + 1); frameTotal++; } };
+  for (const proto of [globalThis.WebGL2RenderingContext?.prototype, globalThis.WebGLRenderingContext?.prototype]) {
+    if (!proto) continue;
+    const use = proto.useProgram;
+    proto.useProgram = function (program) { current = program; return use.call(this, program); };
+    for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) {
+      const fn = proto[name]; if (typeof fn !== 'function') continue;
+      proto[name] = function (...args) { count(); return fn.apply(this, args); };
+    }
+  }
+  const getExtension = (globalThis.WebGL2RenderingContext ?? globalThis.WebGLRenderingContext)?.prototype.getExtension;
+  if (getExtension) {
+    const patch = function (name) {
+      const ext = getExtension.call(this, name);
+      if (ext && /multi_draw/i.test(String(name)) && !ext.__br279) {
+        ext.__br279 = true;
+        for (const key of Object.keys(Object.getPrototypeOf(ext))) {
+          const fn = ext[key]; if (typeof fn !== 'function' || !key.startsWith('multiDraw')) continue;
+          ext[key] = function (...args) { count(); return fn.apply(this, args); };
+        }
+      }
+      return ext;
+    };
+    if (globalThis.WebGL2RenderingContext) globalThis.WebGL2RenderingContext.prototype.getExtension = patch;
+  }
+  window.__BATTLE_DRAWS = (battle, over = 30) => {
+    const programs = window.__DEBUG?.renderer?.info?.programs ?? [];
+    const nameOf = (gl) => { const p = programs.find((x) => x.program === gl); return p ? `${p.name ?? '?'}|${String(p.cacheKey ?? '').slice(0, 60)}` : '(released)'; };
+    const maxes = [...(byBattle.get(battle) ?? new Map())].sort((a, b) => b[1] - a[1]);
+    const heavy = maxes.filter(([, n]) => n > over);
+    return { battle, programs: maxes.length, maxFrameDraws: totals.get(battle) ?? 0, over, heavyPrograms: heavy.length,
+      excessDraws: heavy.reduce((sum, [, n]) => sum + n - over, 0), top: maxes.slice(0, 12).map(([gl, n]) => ({ n, program: nameOf(gl) })) };
+  };
+}
+
 /** In-page, before boot: count the live WebGL objects by kind (create adds, delete removes; a lost context's are gone). */
-export function installGlCensus() {
+export function installGlCensus(options = {}) {
   const live = { texture: new Set(), buffer: new Set(), framebuffer: new Set(), renderbuffer: new Set(), program: new Set(),
     shader: new Set(), vertexArray: new Set(), query: new Set() };
   const created = Object.fromEntries(Object.keys(live).map((k) => [k, 0]));
@@ -134,7 +242,42 @@ export function installGlCensus() {
     }
     return { alive, big, mb: Math.round(megapixels * 4 * 10) / 10 };
   };
-  window.__GL_CENSUS = () => ({ live: Object.fromEntries(Object.entries(live).map(([k, s]) => [k, s.size])), created: { ...created }, canvas: canvasCensus() });
+  // (--shader-census) a shader's name and its programs; a deleted program's shaders that nobody deleted stay live
+  const shaderInfo = new Map();
+  const deletedPrograms = new WeakSet();
+  if (options.shaders) {
+    for (const proto of [globalThis.WebGL2RenderingContext?.prototype, globalThis.WebGLRenderingContext?.prototype]) {
+      if (!proto) continue;
+      const source = proto.shaderSource, attach = proto.attachShader, removeProgram = proto.deleteProgram, removeShader = proto.deleteShader;
+      proto.shaderSource = function (shader, text, ...rest) {
+        const named = /#define SHADER_NAME ([^\n]+)/.exec(String(text));
+        const head = named ? named[1].trim() : String(text).replace(/^\s*#version[^\n]*\n/, '').replace(/\s+/g, ' ').slice(0, 48);
+        shaderInfo.set(shader, { name: head, programs: [] });
+        return source.call(this, shader, text, ...rest);
+      };
+      proto.attachShader = function (program, shader, ...rest) {
+        shaderInfo.get(shader)?.programs.push(new WeakRef(program));
+        return attach.call(this, program, shader, ...rest);
+      };
+      proto.deleteProgram = function (program, ...rest) { if (program) deletedPrograms.add(program); return removeProgram.call(this, program, ...rest); };
+      proto.deleteShader = function (shader, ...rest) { shaderInfo.delete(shader); return removeShader.call(this, shader, ...rest); };
+    }
+  }
+  const shaderCensus = () => {
+    const rows = new Map();
+    for (const shader of live.shader) {
+      const info = shaderInfo.get(shader);
+      const programs = (info?.programs ?? []).map((r) => r.deref()).filter(Boolean);
+      const state = !info?.programs.length ? 'unattached' : programs.some((p) => !deletedPrograms.has(p)) ? 'live-program' : 'program-deleted';
+      const key = `${state}|${info?.name ?? '(no source)'}`;
+      rows.set(key, (rows.get(key) ?? 0) + 1);
+    }
+    const byState = {};
+    for (const [key, n] of rows) { const state = key.split('|')[0]; byState[state] = (byState[state] ?? 0) + n; }
+    return { byState, top: [...rows].sort((a, b) => b[1] - a[1]).slice(0, 40) };
+  };
+  window.__GL_CENSUS = () => ({ live: Object.fromEntries(Object.entries(live).map(([k, s]) => [k, s.size])), created: { ...created }, canvas: canvasCensus(),
+    ...(options.shaders ? { shaders: shaderCensus() } : {}) });
 }
 
 /** In-page (--part-census): which earlier battles' world parts are alive, and the property paths from window to them. */
@@ -190,8 +333,8 @@ function partCensus() {
 }
 
 /** In-page (--buffer-census): large buffers and canvases by creation site and battle, held weakly. */
-function installBufferCensus() {
-  const MIN = 256 * 1024;
+function installBufferCensus(minKb = 256) {
+  const MIN = minKb * 1024;
   const records = []; const seen = new WeakSet();
   const site = (skip) => {
     const stack = String(new Error().stack ?? '').split('\n').slice(1 + skip);
@@ -206,10 +349,81 @@ function installBufferCensus() {
     return frames.join(' < ') || '(no stack)';
   };
   const battle = () => window.__BR279_BATTLE ?? 0;
+  const interned = new Map(); const intern = (text) => { let t = interned.get(text); if (t === undefined) interned.set(text, t = text); return t; };
   const note = (buffer, how, skip) => {
     if (!buffer || seen.has(buffer) || !(buffer.byteLength >= MIN)) return;
     seen.add(buffer);
-    records.push({ ref: new WeakRef(buffer), bytes: buffer.byteLength, battle: battle(), site: how ?? site(skip) });
+    records.push({ ref: new WeakRef(buffer), bytes: buffer.byteLength, battle: battle(), site: how ?? intern(site(skip)) });
+  };
+  // (roster-growth-279) owner tags: each battle's start tags the buffers its tank visuals draw (spec:<id>) and its world
+  // draws (world:<map>); the Garage at boot tags its scene (garage). The first tag wins (a shared buffer keeps its first owner).
+  const tags = new WeakMap();
+  const tagRoot = (root, tag) => {
+    let n = 0;
+    root?.traverse?.((o) => {
+      const g = o.geometry; if (!g) return;
+      const arrays = [...Object.values(g.attributes ?? {}), g.index, ...Object.values(g.morphAttributes ?? {}).flat()]
+        .map((a) => a?.array ?? a?.data?.array).filter(Boolean);
+      for (const a of arrays) { const b = a.buffer; if (b && !tags.has(b)) { tags.set(b, tag); n++; } }
+    });
+    return n;
+  };
+  window.__BR279_TAG = () => {
+    const D = window.__DEBUG; const out = {};
+    for (const t of D?.game?.tanks ?? []) {
+      const spec = t.specId ?? t.spec?.id ?? '?'; const v = t.visual;
+      out[`spec:${spec}`] = (out[`spec:${spec}`] ?? 0) + tagRoot(v?.root ?? v?.group ?? (v?.isObject3D ? v : null), `spec:${spec}`);
+    }
+    if (D?.world?.group) out[`world:${D.world.mapId}`] = tagRoot(D.world.group, `world:${D.world.mapId}`);
+    if (!(window.__BR279_BATTLE > 0) && D?.scene) out.garage = tagRoot(D.scene, 'garage');
+    return out;
+  };
+  // (roster-growth-279) who holds an earlier battle's buffers: the alive records of battles before the current one, the
+  // biggest `count`, searched from window by property (Maps, Sets, arrays, typed arrays' .buffer; closures are invisible)
+  // (also the current battle's tank buffers and its canvases of 1 MB or more: what keeps the battle just left at the Garage)
+  window.__BR279_BUFFER_OWNERS = (count = 12, minMb = 1) => {
+    const now = window.__BR279_BATTLE ?? 0;
+    const picked = records.map((r) => ({ r, b: r.ref.deref() })).filter(({ r, b }) => b && r.battle > 0 && r.battle < now && b.byteLength >= minMb * 1048576)
+      .sort((x, y) => y.b.byteLength - x.b.byteLength).slice(0, count);
+    const targets = new Map(picked.map(({ r, b }) => [b, `b${r.battle} ${(b.byteLength / 1048576).toFixed(1)}MB ${tags.get(b) ?? '-'} ${r.site.split(' < ').slice(0, 2).join(' < ')}`]));
+    const specNow = records.map((r) => ({ r, b: r.ref.deref() })).filter(({ r, b }) => b && r.battle === now && String(tags.get(b) ?? '').startsWith('spec:'))
+      .sort((x, y) => y.b.byteLength - x.b.byteLength).slice(0, count);
+    for (const { r, b } of specNow) targets.set(b, `b${r.battle}-now ${(b.byteLength / 1048576).toFixed(2)}MB ${tags.get(b)} ${r.site.split(' < ').slice(0, 2).join(' < ')}`);
+    const canvasNow = canvases.map((c) => ({ c, el: c.ref.deref() })).filter(({ c, el }) => el && c.battle === now && (el.width * el.height * 4) >= minMb * 1048576)
+      .sort((x, y) => y.el.width * y.el.height - x.el.width * x.el.height).slice(0, count);
+    for (const { c, el } of canvasNow) targets.set(el, `b${c.battle}-now canvas ${el.width}x${el.height} ${c.site.split(' < ').slice(0, 3).join(' < ')}`);
+    const paths = []; const found = new Set();
+    if (targets.size) {
+      const seenObj = new Set([window]); const queue = [[window, 'window']]; let head = 0, visited = 0;
+      const skip = new Set(['__BR279_PARTS', '__WORLD_REFS', '__BUFFER_CENSUS', '__BR279_HOLD', '__BR279_BUFFER_OWNERS', '__BR279_TAG']);
+      while (head < queue.length && visited < 4_000_000 && paths.length < 60) {
+        const [obj, path] = queue[head++]; visited++;
+        const visit = (value, label) => {
+          if (!value || (typeof value !== 'object' && typeof value !== 'function')) return;
+          if (targets.has(value) && !(value instanceof ArrayBuffer)) { const key = `${targets.get(value)}|${path}${label}`; if (!found.has(key) && found.size < 200) { found.add(key); paths.push(`${targets.get(value)} <- ${path}${label}`); } return; }
+          const buf = value instanceof ArrayBuffer ? value : ArrayBuffer.isView(value) ? value.buffer : null;
+          if (buf) { if (targets.has(buf) && found.size < 200) { const key = `${targets.get(buf)}|${path}${label}`; if (!found.has(key)) { found.add(key); paths.push(`${targets.get(buf)} <- ${path}${label}`); } } return; }
+          if (seenObj.has(value) || value instanceof Node && value !== document) return;
+          seenObj.add(value);
+          if (path.length < 700) queue.push([value, `${path}${label}`]);
+        };
+        try {
+          if (obj instanceof Map) { let i = 0; for (const [k, v] of obj) { visit(k, `.<mapkey${i}>`); visit(v, `.<map:${String(typeof k === 'string' ? k : i).slice(0, 40)}>`); i++; } }
+          else if (obj instanceof Set) { let i = 0; for (const v of obj) visit(v, `.<set${i++}>`); }
+          if (Array.isArray(obj)) { for (let i = 0; i < obj.length; i++) visit(obj[i], `[${i}]`); continue; }
+          for (const key of Reflect.ownKeys(obj)) {
+            if (obj === window && skip.has(key)) continue;
+            const d = Object.getOwnPropertyDescriptor(obj, key);
+            if (!d || !('value' in d)) continue;
+            visit(d.value, `.${String(key).slice(0, 60)}`);
+          }
+          const proto = Object.getPrototypeOf(obj);
+          if (proto && proto !== Object.prototype && proto !== Function.prototype) visit(proto, '.<proto>');
+        } catch { /* an exotic object */ }
+      }
+      paths.push(`(walked ${visited} objects)`);
+    }
+    return { targets: [...targets.values()], paths };
   };
   const bufferOf = (v) => (v instanceof ArrayBuffer ? v : ArrayBuffer.isView(v) && v.buffer instanceof ArrayBuffer ? v.buffer : null);
   for (const name of ['ArrayBuffer', 'Float32Array', 'Float64Array', 'Int8Array', 'Int16Array', 'Int32Array', 'Uint8Array',
@@ -258,27 +472,65 @@ function installBufferCensus() {
       return c;
     } });
   }
+  // (--mark-buffers=N, roster-growth-279, diagnostic) the largest live buffer and canvas of each of battle N's three
+  // largest creation sites carry a marker (BR279Buf_<k>, BR279Canvas_<k>) a snapshot's retainer paths find
+  window.__BUFFER_MARK = (wanted) => {
+    const marked = [];
+    const pick = (list, size, kind) => {
+      const bySite = new Map();
+      for (const r of list) {
+        const v = r.ref.deref();
+        if (!v || r.battle !== wanted) continue;
+        const bytes = size(v);
+        const best = bySite.get(r.site);
+        const total = (best?.total ?? 0) + bytes;
+        if (!best || bytes > best.bytes) bySite.set(r.site, { v, bytes, total, site: r.site, tag: kind === 'Buf' ? tags.get(v) ?? '' : '' });
+        else best.total = total;
+      }
+      [...bySite.values()].sort((a, b) => b.total - a.total).slice(0, 3).forEach((m, k) => {
+        const Marker = ({ [`BR279${kind}_${k + 1}`]: class {} })[`BR279${kind}_${k + 1}`];
+        m.v.__br279Marker = new Marker();
+        marked.push({ marker: `BR279${kind}_${k + 1}`, mb: Math.round(m.bytes / 104857.6) / 10, siteMb: Math.round(m.total / 104857.6) / 10, tag: m.tag, site: m.site });
+      });
+    };
+    pick(records, (b) => b.byteLength, 'Buf');
+    pick(canvases, (c) => (c.width || 0) * (c.height || 0) * 4, 'Canvas');
+    return marked;
+  };
   window.__BUFFER_CENSUS = (top = 25) => {
     const groups = new Map(); const byBattle = {}; let total = 0;
-    const add = (kind, battleOf, siteOf, bytes) => {
-      const key = `${kind}|${battleOf}|${siteOf}`;
-      let g = groups.get(key); if (!g) groups.set(key, g = { kind, battle: battleOf, site: siteOf, count: 0, mb: 0 });
+    const byTag = {};
+    const add = (kind, battleOf, siteOf, bytes, tag = '') => {
+      const key = `${kind}|${battleOf}|${tag}|${siteOf}`;
+      let g = groups.get(key); if (!g) groups.set(key, g = { kind, battle: battleOf, tag, site: siteOf, count: 0, mb: 0 });
       g.count++; g.mb += bytes / 1048576;
       byBattle[`${kind}:${battleOf}`] = (byBattle[`${kind}:${battleOf}`] ?? 0) + bytes / 1048576;
-      if (kind === 'buffer') total += bytes / 1048576;
+      if (kind === 'buffer') {
+        total += bytes / 1048576;
+        const tk = `b${battleOf}:${(tag || '-').replace(/^spec:.*/, 'spec')}`;
+        byTag[tk] = (byTag[tk] ?? 0) + bytes / 1048576;
+        if (tag.startsWith('spec:')) { const sk = `specs:b${battleOf}`; (byTag[sk] ??= new Set()).add?.(tag); }
+      }
     };
-    for (let i = records.length - 1; i >= 0; i--) {
+    let keep = 0;
+    for (let i = 0; i < records.length; i++) {
       const b = records[i].ref.deref();
-      if (!b) { records.splice(i, 1); continue; }
-      add('buffer', records[i].battle, records[i].site, b.byteLength);
+      if (!b) continue;
+      records[keep++] = records[i];
+      add('buffer', records[i].battle, records[i].site, b.byteLength, tags.get(b) ?? '');
     }
-    for (let i = canvases.length - 1; i >= 0; i--) {
+    records.length = keep;
+    keep = 0;
+    for (let i = 0; i < canvases.length; i++) {
       const c = canvases[i].ref.deref();
-      if (!c) { canvases.splice(i, 1); continue; }
+      if (!c) continue;
+      canvases[keep++] = canvases[i];
       add('canvas', canvases[i].battle, canvases[i].site, (c.width || 0) * (c.height || 0) * 4);
     }
+    canvases.length = keep;
     const round = (n) => Math.round(n * 10) / 10;
     return { bufferMb: round(total), byBattle: Object.fromEntries(Object.entries(byBattle).map(([k, v]) => [k, round(v)])),
+      byTag: Object.fromEntries(Object.entries(byTag).map(([k, v]) => [k, v instanceof Set ? v.size : round(v)])),
       groups: [...groups.values()].sort((a, b) => b.mb - a.mb).slice(0, top).map((g) => ({ ...g, mb: round(g.mb) })) };
   };
 }
@@ -471,10 +723,113 @@ export function repeatRule(samples, n, { band = 0.10, heapMb = 8, heapPct = 0.03
  * +1.7 GB retention steps), so its readings answer "what holds this", never "does it retain". Otherwise the run's rule:
  * the ruin-fire rule (one battle with a drive), the repeat-roster rule (--repeat-after) or the band.
  */
+/** (--tank-retainers) In the page before a leave: a marker instance (class BR279Tank<Kind><battle>) on each battle tank's root,
+ *  up to 4 of its meshes' geometries and each distinct texture its materials draw, each also held by a WeakRef. Battle
+ *  geometry sharing reads userData only at build, so a marker planted at the end of the battle changes nothing drawn. */
+export function plantTankMarkers(battle) {
+  const make = (kind) => { const C = ({ [`BR279Tank${kind}${battle}`]: class {} })[`BR279Tank${kind}${battle}`]; return C; };
+  const Root = make('Root'), Geometry = make('Geometry'), Paint = make('Paint');
+  const refs = (window.__BR279_TANK_REFS ??= []);
+  const counts = { Root: 0, Geometry: 0, Paint: 0 };
+  const player = window.__DEBUG.game.player;
+  for (const tank of window.__DEBUG.game.tanks) {
+    const root = tank.visual?.root;
+    if (!root || tank === player) continue;
+    const mark = (target, kind, C) => { target.userData.__br279 = new C(); refs.push({ battle, kind, spec: tank.specId, ref: new WeakRef(target) }); counts[kind]++; };
+    mark(root, 'Root', Root);
+    let geometries = 0; const textures = new Set();
+    root.traverse((o) => {
+      if (o.geometry && geometries < 4 && !o.geometry.userData.__br279) { mark(o.geometry, 'Geometry', Geometry); geometries++; }
+      for (const m of [o.material].flat()) if (m) for (const k of ['map', 'roughnessMap', 'normalMap']) if (m[k]?.isTexture) textures.add(m[k]);
+    });
+    for (const t of textures) if (!t.userData.__br279) mark(t, 'Paint', Paint);
+  }
+  return counts;
+}
+
+/** (--alloc-sampling) A sampling heap profile's live bytes by allocation stack (the top 4 frames), largest first. */
+export function allocSites(profile) {
+  const by = new Map();
+  let total = 0;
+  const walk = (node, frames) => {
+    const f = node.callFrame;
+    const here = f.functionName || f.url ? [`${f.functionName || '(anon)'}@${(f.url || '').split('/').pop()}:${f.lineNumber + 1}`, ...frames] : frames;
+    if (node.selfSize) {
+      const key = here.slice(0, 4).join(' < ') || '(root)';
+      by.set(key, (by.get(key) ?? 0) + node.selfSize);
+      total += node.selfSize;
+    }
+    for (const c of node.children ?? []) walk(c, here);
+  };
+  walk(profile.head, []);
+  return { total, top: [...by].map(([stack, bytes]) => ({ stack, bytes })).sort((a, b) => b.bytes - a.bytes).slice(0, 200) };
+}
+
+/** (--drawn-pair, D v2) Two runs' captures at one battle: the interior changes (away from any unstable pixel) in the world,
+ *  the frame's lower three quarters, and the step of the sky's mean luminance, its top quarter (the sky varies run to run). */
+export function drawnRegions(x, y, read) {
+  const [a1, a2] = x.files.map(read);
+  const [b1, b2] = y.files.map(read);
+  const W = a1.width, H = a1.height, cut = (H / 4) | 0;
+  const { classes } = compareCaptureSet(a1.data, a2.data, b1.data, b2.data, 1);
+  const world = classes.slice();
+  world.fill(0, 0, cut * W);
+  const w = interiorChanges(world, W, H, a1.data, b1.data);
+  const sky = (d) => { let sum = 0; for (let p = 0; p < cut * W; p++) sum += d[p]; return sum / (cut * W); };
+  const skyDelta = Math.abs((sky(b1.data) + sky(b2.data)) / 2 - (sky(a1.data) + sky(a2.data)) / 2);
+  return { wCount: w.count, wMax: w.max, skyDelta: Math.round(skyDelta * 100) / 100 };
+}
+
+/**
+ * (roster-growth-279, PASS-RULE D v2, registered with Main 2026-11-28) A release that rebuilds a world draws what the kept
+ * world drew. Four drawn runs at `battle` (on battle 1's map): two BASE runs that kept the world, FIX that rebuilt it, and
+ * the control (FIX with part of the world hidden). The noise is BASE against BASE; for each BASE run, FIX against it must
+ * have world interior changes <= noise + 200, a largest world step <= max(noise, 20) and a sky step <= 2 levels. The
+ * control must fail the world count against each BASE run, else the receipt is invalid.
+ */
+export function drawnVerdict({ baseA, baseB, fix, control }, read, battle = 2) {
+  const at = (run) => run?.find((d) => d.battle === battle);
+  const [A, B, F, C] = [baseA, baseB, fix, control].map(at);
+  const pre = !A || !B || !F || !C ? `needs battle ${battle} in all four runs`
+    : new Set([A, B, F, C].map((d) => d.map)).size !== 1 ? 'the four runs drew different maps'
+    : A.sameWorldAsBattle1 !== true || B.sameWorldAsBattle1 !== true ? 'a BASE run rebuilt: the pair does not separate them'
+    : F.sameWorldAsBattle1 !== false ? 'FIX kept the world: nothing was released'
+    : !C.controlHidden?.n ? 'the control hid nothing' : null;
+  if (pre) return { pass: false, why: pre };
+  const noise = drawnRegions(A, B, read);
+  const bar = { count: noise.wCount + 200, step: Math.max(noise.wMax, 20), sky: 2 };
+  const judge = (run) => [A, B].map((X) => {
+    const r = drawnRegions(X, run, read);
+    return { ...r, fails: [r.wCount > bar.count && 'W count', r.wMax > bar.step && 'W step', r.skyDelta > bar.sky && 'sky'].filter(Boolean) };
+  });
+  const controlRows = judge(C);
+  const fixRows = judge(F);
+  const controlFails = controlRows.every((r) => r.fails.includes('W count'));
+  const fixWithin = fixRows.every((r) => !r.fails.length);
+  return { pass: controlFails && fixWithin, why: !controlFails ? 'the control did not fail the world count: receipt invalid'
+    : !fixWithin ? 'FIX outside the BASE-against-BASE noise' : null, battle, noise, bar, fix: fixRows, control: controlRows };
+}
+
+/** (--drawn-pair=<base a>,<base b>,<fix>,<control>) Reads the four drawn runs' <out>/<label>.json and decides D v2. */
+export function drawnPair(o) {
+  const labels = o.drawnPair.split(',');
+  if (labels.length !== 4) throw new Error(`${TOOL}: --drawn-pair=<base a>,<base b>,<fix>,<control>`);
+  const [baseA, baseB, fix, control] = labels.map((l) => JSON.parse(readFileSync(join(o.out, `${l}.json`), 'utf8')).drawn ?? []);
+  const verdict = drawnVerdict({ baseA, baseB, fix, control }, (f) => decodeLum(readFileSync(f)));
+  log(`drawn verdict ${labels.join(' ')}: ${JSON.stringify(verdict)}`);
+  return { verdict };
+}
+
 export function judgement(o, samples, ruinRule = null) {
   if (o.snapshots?.length) {
     return { diagnostic: true, judged: false, note: `diagnostic, not judged (--snapshots=${o.snapshots.join(',')}: a heap snapshot inflates the renderer it measures)` };
   }
+  if (o.tankRetainers) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--tank-retainers takes heap snapshots)' };
+  if (o.snapshotIfAlive) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--snapshot-if-alive takes a heap snapshot)' };
+  if (o.lateGag) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--late-gag adds GCs and a wait at every Garage)' };
+  if (o.pressure) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--pressure purges the allocators every later reading measures)' };
+  if (o.allocSampling != null) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--alloc-sampling profiles the heap it measures)' };
+  if (o.drawnView) return { diagnostic: true, judged: false, note: 'a drawn receipt: its memory is not judged (the captures freeze and hide the battle)' };
   if (o.battles === 1 && ruinRule) return { pass: ruinRule.pass, ruin: true };
   return o.repeatAfter ? repeatRule(samples, o.repeatAfter, { band: o.band }) : bandVerdict(samples, o.band, o.battles);
 }
@@ -569,8 +924,9 @@ export async function runGarageReturnMemory(o) {
     const page = await browser.newPage();
     if (o.tier === 'phone') await page.emulate(PHONE); else await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
     page.on('pageerror', (error) => report.errors.push(String(error?.message ?? error).slice(0, 300)));
-    await page.evaluateOnNewDocument(installGlCensus);
-    if (o.bufferCensus) await page.evaluateOnNewDocument(installBufferCensus);
+    await page.evaluateOnNewDocument(installGlCensus, { shaders: o.shaderCensus });
+    if (o.battleDraws) await page.evaluateOnNewDocument(installBattleDraws);
+    if (o.bufferCensus) await page.evaluateOnNewDocument(installBufferCensus, o.bufferCensusMinKb);
     await page.evaluateOnNewDocument(() => {
       Document.prototype.hasFocus = () => true;
       try {
@@ -662,6 +1018,7 @@ export async function runGarageReturnMemory(o) {
       log(`${point} ${battle}: renderer ${s.rendererMb} gpu ${s.gpuMb} tree ${s.treeMb} heap ${s.jsHeapUsedMb} MB; geo ${s.geometries} tex ${s.textures} `
         + `prog ${s.programs}; workers ${s.workerMb} MB (${s.workers.length}); canvas ${JSON.stringify(s.gl?.canvas)}; gl ${JSON.stringify(s.gl?.live)}; worlds ${s.worlds.map((w) => `${w.battle}:${w.state}`).join(' ')}; cache ${JSON.stringify(s.worldCacheIds)}; csm ${s.csmShaders} orphans ${s.csmOrphans} ${JSON.stringify(s.csmOrphanKinds ?? {})}`);
       if (infra) for (const [proc, rows] of Object.entries(infra)) log(`  infra ${proc}: ${JSON.stringify(rows).slice(0, 1200)}`);
+      if (s.gl?.shaders && point !== 'start') log(`  shaders ${battle}: ${JSON.stringify(s.gl.shaders).slice(0, 2400)}`);
       if (point !== 'start') log(`  workers ${JSON.stringify(workers)}`);
       if (s.registry && point !== 'start') {
         const { vehicle, ...world } = s.registry;
@@ -674,12 +1031,25 @@ export async function runGarageReturnMemory(o) {
         appendFileSync(jsonl, `${JSON.stringify({ point: `${point}-parts`, battle, partCensus: s.partCensus })}\n`);
         log(`  parts ${battle}: ${JSON.stringify(s.partCensus).slice(0, 4000)}`);
       }
+      if (o.battleDraws) {
+        s.battleDraws = await page.evaluate((n) => window.__BATTLE_DRAWS?.(n) ?? null, battle).catch(() => null);
+        appendFileSync(jsonl, `${JSON.stringify({ point: `${point}-draws`, battle, battleDraws: s.battleDraws })}\n`);
+        const d = s.battleDraws;
+        if (d) log(`  draws ${point} ${battle}: programs ${d.programs}, most a frame ${d.maxFrameDraws}, over ${d.over}: ${d.heavyPrograms} programs, +${d.excessDraws} draws; top ${d.top.map((t) => `${t.n} ${t.program}`).join(' ; ')}`);
+      }
       if (o.bufferCensus && point !== 'start') {
-        s.bufferCensus = await page.evaluate(() => window.__BUFFER_CENSUS?.(30) ?? null).catch(() => null);
+        s.bufferCensus = await page.evaluate((top) => window.__BUFFER_CENSUS?.(top) ?? null, o.bufferCensusTop).catch(() => null);
         appendFileSync(jsonl, `${JSON.stringify({ point: `${point}-buffers`, battle, bufferCensus: s.bufferCensus })}\n`);
         if (s.bufferCensus) {
           log(`  buffers ${battle}: tracked ${s.bufferCensus.bufferMb} MB; by battle ${JSON.stringify(s.bufferCensus.byBattle)}`);
-          for (const g of s.bufferCensus.groups) log(`    ${String(g.mb).padStart(7)} MB ${g.kind} b${g.battle} x${g.count} ${g.site}`);
+          log(`  buffer tags ${battle}: ${JSON.stringify(s.bufferCensus.byTag)}`);
+          for (const g of s.bufferCensus.groups) log(`    ${String(g.mb).padStart(7)} MB ${g.kind} b${g.battle} x${g.count} ${g.tag || '-'} ${g.site}`);
+        }
+        if (point === 'garage-after-gc' && battle >= 1) {
+          s.bufferOwners = await page.evaluate(() => window.__BR279_BUFFER_OWNERS?.(16, 1) ?? null).catch((e) => ({ error: String(e).slice(0, 200) }));
+          appendFileSync(jsonl, `${JSON.stringify({ point: `${point}-owners`, battle, bufferOwners: s.bufferOwners })}\n`);
+          for (const t of s.bufferOwners?.targets ?? []) log(`  owner target ${battle}: ${t}`);
+          for (const p of s.bufferOwners?.paths ?? []) log(`  owner path ${battle}: ${p.slice(0, 600)}`);
         }
       }
       return s;
@@ -704,6 +1074,12 @@ export async function runGarageReturnMemory(o) {
     const catalog = await page.evaluate(() => window.__DEBUG.game.allTanks.map((e) => e.specId));
     const forceRoster = (ids) => page.evaluate((list) => { const f = window.__DEBUG.flags; f.forceRoster = list; f.rosterExact = true; }, ids);
     if (o.roster === 'pinned') await forceRoster(pinnedOpponents(catalog, o.spec, 13));
+    if (o.bufferCensus) log(`  tagged garage: ${JSON.stringify(await page.evaluate(() => window.__BR279_TAG?.() ?? null))}`);
+    if (o.garagePick[0]) {
+      await page.evaluate((m) => window.__DEBUG.garage.setSelectedMap(m), o.garagePick[0]);
+      log(`  garage pick 0: ${o.garagePick[0]}`);
+      await sleep(2000);
+    }
     await collect();
     await sample('garage-boot-gc');
     if (o.snapshots.includes(0)) report.snapshots = [...(report.snapshots ?? []), await snapshot(0)];
@@ -721,15 +1097,19 @@ export async function runGarageReturnMemory(o) {
       log(`battle ${battle} ${B.map}:${B.mode} ${B.spec} (${o.path})`);
       await page.evaluate((n) => { window.__BR279_BATTLE = n; }, battle);
       const trace = o.entryTrace ? entryTrace(battle, B.map) : null;
+      // (roster-growth-279) entry time: the begin call to the reveal (watched) or controls released (player), polled at 200 ms
+      const entryStarted = Date.now();
       if (o.path === 'player') {
         await page.evaluate((r) => { setTimeout(() => window.__DEBUG.beginSoloBattle({ ...r, randomRoster: r.randomRoster }), 0); },
           { specId: B.spec, mapId: B.map, gameMode: B.mode, randomRoster: o.roster === 'random' || o.randomDeal });
-        await page.waitForFunction(readinessExpression('controlsReleased'), { timeout: 900_000, polling: 500 });
+        await page.waitForFunction(readinessExpression('controlsReleased'), { timeout: 900_000, polling: 200 });
       } else {
         await page.evaluate((r) => { setTimeout(() => window.__DEBUG.beginBattleEntry(r.specId, r.mapId, { gameMode: r.gameMode, watch: true, randomRoster: r.randomRoster }), 0); },
           { specId: B.spec, mapId: B.map, gameMode: B.mode, randomRoster: o.roster === 'random' });
-        await page.waitForFunction(readinessExpression('battleRevealed'), { timeout: 900_000, polling: 500 });
+        await page.waitForFunction(readinessExpression('battleRevealed'), { timeout: 900_000, polling: 200 });
       }
+      const entryMs = Date.now() - entryStarted;
+      log(`  entry ${battle}: ${(entryMs / 1000).toFixed(2)} s (${o.path === 'player' ? 'controls released' : 'revealed'})`);
       await sleep(4000);
       if (trace) await trace.stop();
       await page.evaluate((n) => {
@@ -750,7 +1130,45 @@ export async function runGarageReturnMemory(o) {
         (window.__BR279_PARTS ??= []).push({ battle: n, map: world.mapId, parts: { group: ref(world.group), groundOcclusion: ref(world.groundOcclusion),
           terrain: ref(terrain), craterMesh: ref(terrain?.userData?.craterMesh) } });
       }, battle);
+      if (o.bufferCensus) log(`  tagged ${battle}: ${JSON.stringify(await page.evaluate(() => window.__BR279_TAG?.() ?? null)).slice(0, 1500)}`);
+      if (o.drawnView) {
+        await page.evaluate(freezeBattle, 'pinned');
+        const hidden = await page.evaluate(() => { let n = 0; for (const e of window.__DEBUG.game.tanks) { const r = e.visual?.root; if (!r) continue; r.visible = false; r.traverse((x) => x.layers.disableAll()); delete r.userData?.nearShadowDetail; n++; } return n; });
+        const textures = await page.evaluate(awaitTextures, 60_000);
+        await page.waitForFunction(grassSettled, { timeout: 60_000, polling: 250 }).catch(() => log('  drawn: grass did not settle in 60 s'));
+        const controlHidden = o.drawnControl && battle > 1 ? await page.evaluate((part) => {
+          const names = [];
+          window.__DEBUG.world?.group?.traverse((x) => { if (x.isMesh && x.visible && x.name?.includes(part)) { x.visible = false; names.push(x.name); } });
+          return names.length ? { n: names.length, names: names.slice(0, 40) } : 0;
+        }, o.drawnControl) : 0;
+        const pose = await applyGroundPose(page, selectMapViews([o.drawnView])[0]);
+        await sleep(1500);
+        const files = [];
+        for (const k of [1, 2]) {
+          const lum = await page.evaluate(captureLuminance);
+          const file = join(o.out, `${o.label}-b${battle}-${k}.lum`);
+          writeFileSync(file, encodeLum(lum)); files.push(file);
+          await sleep(700);
+        }
+        // the frame's light (Main 2026-11-28: battle 2 drew brighter than battle 1 in both builds): every light, the
+        // renderer's exposure, the scene's environment/background intensity and fog, to tell a per-battle choice from a carry-over
+        const light = await page.evaluate(() => {
+          const D = window.__DEBUG, sc = D.scene, r = D.renderer;
+          const round = (v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v);
+          const lights = [];
+          sc?.traverse((x) => { if (x.isLight) lights.push({ type: x.type, name: x.name, on: x.visible, i: round(x.intensity), c: x.color?.getHexString?.(),
+            dir: x.isDirectionalLight ? x.position.clone().sub(x.target.position).normalize().toArray().map(round) : undefined }); });
+          return { exposure: round(r?.toneMappingExposure), toneMapping: r?.toneMapping, env: round(sc?.environmentIntensity), bg: round(sc?.backgroundIntensity),
+            hasEnv: !!sc?.environment, fog: sc?.fog ? { d: round(sc.fog.density), near: round(sc.fog.near), far: round(sc.fog.far), c: sc.fog.color?.getHexString?.() } : null,
+            count: lights.length, lights: lights.slice(0, 24) };
+        });
+        const world = await page.evaluate((n) => { const refs = window.__WORLD_REFS ?? []; const now = window.__DEBUG.world; const first = refs.find((r) => r.battle === 1)?.ref.deref(); return { map: now?.mapId, sameAsBattle1: n > 1 ? first === now : null }; }, battle);
+        (report.drawn ??= []).push({ battle, map: world.map, sameWorldAsBattle1: world.sameAsBattle1, hidden, controlHidden, light, textures, pose: { cam: pose.cam, at: pose.at }, files });
+        log(`  drawn light ${battle}: ${JSON.stringify(light)}`);
+        log(`  drawn ${battle}: ${world.map} hidden ${hidden} textures ${JSON.stringify(textures)} world ${world.sameAsBattle1 == null ? '-' : world.sameAsBattle1 ? 'battle 1\'s' : 'rebuilt'}${controlHidden ? ` control hid ${controlHidden.n}: ${controlHidden.names.join(' ')}` : ''}`);
+      }
       const s0 = await sample('start', battle);
+      s0.entryMs = entryMs;
       s0.roster = await page.evaluate(() => window.__DEBUG.game.tanks.map((t) => t.specId ?? t.spec?.id ?? '?'));
       log(`  roster ${battle}: ${s0.roster.join(' ')}`);
       if (o.control === 'hold-visuals') {
@@ -847,12 +1265,67 @@ export async function runGarageReturnMemory(o) {
           if (ride) await page.evaluate((id) => window.__DEBUG.watch?.rideId?.(id), ride.id);
         }
         await sleep(o.seconds * 1000);
+        if (o.tankRetainers) log(`  tank markers ${battle}: ${JSON.stringify(await page.evaluate(plantTankMarkers, battle))}`);
         await page.evaluate(() => window.__DEBUG.leaveBattleToGarage());
       }
       await page.waitForFunction(readinessExpression('garage'), { timeout: 300_000, polling: 500 });
       await sleep(3000);
+      if (o.garagePick[battle]) {
+        await page.evaluate((m) => window.__DEBUG.garage.setSelectedMap(m), o.garagePick[battle]);
+        log(`  garage pick ${battle}: ${o.garagePick[battle]}`);
+        await sleep(2000);
+      }
+      if (o.garageReleaseLists) await page.evaluate(() => window.__DEBUG.renderer?.renderLists?.dispose?.());
       await collect();
       await sample('garage-after-gc', battle);
+      if (o.lateGag) {
+        await collect();
+        await sleep(10_000);
+        await collect();
+        await sample('garage-late-gc', battle);
+      }
+      if (o.snapshotIfAlive) {
+        const last = report.samples[report.samples.length - 1];
+        const alive = (last.worlds ?? []).filter((w) => w.state === 'alive');
+        if (alive.length) {
+          log(`  alive at Garage ${battle}: ${alive.map((w) => `b${w.battle}`).join(' ')}; snapshot, then the run ends`);
+          report.snapshots = [...(report.snapshots ?? []), await snapshot(battle)];
+          break;
+        }
+      }
+      if (o.allocSampling != null && battle > o.allocSampling) {
+        const { profile } = await cdp.send('HeapProfiler.getSamplingProfile');
+        const sites = allocSites(profile);
+        writeFileSync(join(o.out, `${o.label}-alloc-${battle}.json`), JSON.stringify(sites));
+        log(`  alloc ${battle} (live since Garage ${o.allocSampling}): ${(sites.total / 1e6).toFixed(1)} MB`);
+        for (const r of sites.top.slice(0, 25)) log(`    ${(r.bytes / 1e6).toFixed(1).padStart(7)} MB  ${r.stack}`);
+      }
+      if (o.allocSampling === battle) {
+        await cdp.send('HeapProfiler.startSampling', { samplingInterval: 32768 });
+        log(`  alloc sampling from Garage ${battle}`);
+      }
+      if (o.pressure) {
+        await cdp.send('Memory.simulatePressureNotification', { level: 'critical' });
+        await collect();
+        await sample('garage-after-pressure', battle);
+      }
+      if (o.tankRetainers) {
+        const alive = await page.evaluate(() => (window.__BR279_TANK_REFS ?? []).map((r) => ({ battle: r.battle, kind: r.kind, spec: r.spec, alive: !!r.ref.deref() })).filter((r) => r.alive));
+        const byKind = {};
+        for (const r of alive) { const k = `b${r.battle}:${r.kind}`; byKind[k] = (byKind[k] ?? 0) + 1; }
+        log(`  tank markers alive ${battle}: ${JSON.stringify(byKind)}`);
+        const names = [...new Set(alive.map((r) => `BR279Tank${r.kind}${r.battle}`))];
+        if (names.length) {
+          const paths = await snapshotRetainerPaths(cdp, names, 3);
+          for (const [name, perMarker] of Object.entries(paths)) {
+            for (const list of perMarker) for (const steps of list) log(`  retainer ${battle} ${name}: ${steps.join(' > ').slice(0, 900)}`);
+          }
+        }
+      }
+      if (o.markBuffers?.garage === battle) {
+        const marked = await page.evaluate((n) => window.__BUFFER_MARK?.(n) ?? null, o.markBuffers.battle);
+        for (const m of marked ?? []) log(`  marked ${m.marker}: ${m.mb} MB of its site's ${m.siteMb} MB ${m.tag} ${String(m.site).slice(0, 200)}`);
+      }
       if (o.snapshots.includes(battle)) report.snapshots = [...(report.snapshots ?? []), await snapshot(battle)];
     }
     report.registryV3 = registryV3(report.samples);
@@ -885,6 +1358,8 @@ export async function runGarageReturnMemory(o) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const report = await runGarageReturnMemory(parseArgs());
+  const opts = parseArgs();
+  if (opts.drawnPair) process.exit(drawnPair(opts).verdict.pass ? 0 : 1);
+  const report = await runGarageReturnMemory(opts);
   process.exit(report.verdict?.error ? 2 : report.verdict?.diagnostic || report.verdict?.pass ? 0 : 1);
 }

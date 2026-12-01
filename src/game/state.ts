@@ -69,7 +69,7 @@ import type { FleetTankSpec } from '../vehicles/specContracts.ts';
 import { getSpec } from '../vehicles/specs.ts';
 import {
   createTankState, updateTank, fireRecoil, shotRecoilScale, computeDispersionRadM, SIM_DT,
-  applyShellKnock, shellKnockMps, IMPACT_SOURCE_CLIFF, IMPACT_SOURCE_COLLIDER, type RecoilLaunch,
+  applyShellKnock, shellKnockMps, IMPACT_SOURCE_CLIFF, IMPACT_SOURCE_COLLIDER, releaseMovementScratch, type RecoilLaunch,
 } from '../sim/movement.ts';
 import {
   exchangeRamMomentum, fallAttitudeFactor, normalizeRamContact, resetHullCrashMemory, resolveHullImpact,
@@ -795,6 +795,18 @@ function battleCache<V>(): WeakMap<SoloGameState, V> {
   return cache;
 }
 
+/**
+ * (roster-growth-279) Drop the game's entry in every per-battle cache. resetBattleSession calls it, and so does the
+ * Garage return (main.ts clearBattle): between them the hull actions' host kept the finished battle's world ({ref:
+ * {world}}) through the Garage after the desktop release dropped it (a heap snapshot's path, __DEBUG.game > a WeakMap
+ * entry keyed by the game).
+ */
+export function releaseBattleCaches(game: SoloGameState): void {
+  for (const cache of battleCaches) cache.delete(game);
+  // and the movement step's module-level references to the last hull's ground (sim/movement.ts)
+  releaseMovementScratch();
+}
+
 function resetBattleSession(game: SoloGameState, options: SetupBattleOptions): void {
   for (const shell of game.shells) {
     if (_shellPool.length < 64) _shellPool.push(shell);
@@ -811,7 +823,7 @@ function resetBattleSession(game: SoloGameState, options: SetupBattleOptions): v
   game._ramPairT?.clear();
   game.auxiliarySmokeScreens = [];
   // (battle-retention-279) every per-battle cache keyed by the game goes with the battle (battleCache above)
-  for (const cache of battleCaches) cache.delete(game);
+  releaseBattleCaches(game);
   game.fireTickAcc = 0;
   // (268, item 7) one seed per battle, every stream of it reading it (rosterState soloMatchSeed: a random battle's the base
   // plus the battles before it, a staged roster's the fixed base); counted before this battle's ordinal

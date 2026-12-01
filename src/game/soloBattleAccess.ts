@@ -17,6 +17,8 @@ interface SoloBattleRuntime {
   recordBattleLeft(...args: RuntimeValue[]): RuntimeValue;
   trainingSightFor(...args: RuntimeValue[]): RuntimeValue;
   trainingThreatFor(...args: RuntimeValue[]): RuntimeValue;
+  /** (roster-growth-279) the Garage return drops the game's per-battle cache entries (game/state.ts). */
+  releaseBattleCaches(...args: RuntimeValue[]): RuntimeValue;
 }
 
 /** The chunk as loaded: the runtime, and (round 3 X10) a wait for its world kernels (round 4 F3: each call its own bound). */
@@ -78,5 +80,7 @@ export function createSoloBattleRuntimeAccess(
     recordBattleLeft: (...args) => requireRuntime().recordBattleLeft(...args),
     trainingSightFor: (...args) => requireRuntime().trainingSightFor(...args),
     trainingThreatFor: (...args) => requireRuntime().trainingThreatFor(...args),
+    // before the chunk has loaded no battle has run, so there is nothing to release
+    releaseBattleCaches: (...args) => runtime?.releaseBattleCaches(...args),
   };
 }

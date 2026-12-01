@@ -24,6 +24,8 @@ interface VehicleGroundWorld {
 
 type VehicleGroundSampler = ((x: number, z: number, ceiling?: number) => number) & {
   prepareHull(x: number, z: number, reachM: number): void;
+  /** (roster-growth-279) A released world's records and query go (the next prepareHull reads the live world again). */
+  releaseWorld(): void;
 };
 
 /**
@@ -69,6 +71,14 @@ export function createVehicleGroundSampler(
       if (count < standable.length) standable[count] = record; else standable.push(record);
       count++;
     }
+  };
+  sampler.releaseWorld = (): void => {
+    boxQuery = null;
+    count = 0;
+    queried.length = 0;
+    standable.length = 0;
+    point.length = 0;
+    minX = minZ = Infinity; maxX = maxZ = -Infinity;
   };
   return sampler;
 }

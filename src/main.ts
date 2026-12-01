@@ -135,7 +135,8 @@ import { createGarageEnvironmentBakes, GARAGE_ENVIRONMENT_CAP } from './game/gar
 import { withGarageWeather } from './game/garageWeather.ts';
 import { createWorldActivationRuntime } from './world/worldActivationRuntime.ts';
 import { createWorldFramePresentationRuntime } from './world/worldFramePresentationRuntime.ts';
-import { createDugHeightFieldProxy, createLiveHeightFieldProxy } from './world/liveHeightFieldProxy.ts';
+import { createDugHeightFieldProxy, createLiveHeightFieldProxy, releaseDugGround } from './world/liveHeightFieldProxy.ts';
+import { releaseWorldHeightField } from './ui/hudWorldRelease.ts';
 import type { WaterDisturbance } from './world/shallowWater.ts';
 import { waterContactMaskAt } from './world/waterContactMask.ts';
 import { sceneWindOf } from './world/sceneWind.ts';
@@ -311,7 +312,7 @@ import { createBattleEntryAcquisition } from './game/battleEntryAcquisition.ts';
 import { createBattleEntryLifecycle, revealTimeoutForField } from './game/battleEntryLifecycle.ts';
 import { createStudioAccess } from './game/studioAccess.ts';
 import { createFxRuntimeAccess } from './fx/fxRuntimeAccess.ts';
-import { releaseObject3DGpuResources } from './engine/resourceLifetime.ts';
+import { releaseObject3DGpuResources, releasesDormantWorldAtGarage } from './engine/resourceLifetime.ts';
 // BOOT SCREENS: the entry/loading gate (markup inline in index.html so first
 // paint never waits on this module graph) and the pre-battle roster screen.
 import { createBootScreen } from './ui/bootScreen.ts';
@@ -407,6 +408,7 @@ const {
   trainingSightFor,
   trainingThreatFor,
   recordBattleLeft,
+  releaseBattleCaches,
 } = soloBattleRuntime;
 // every caller that readies a solo battle (the Battle intent, the covered entry, the debug entry, the shot views) readies
 // its recorder too: a battle set up after this resolves is recorded from its first step (no await inside the step)
@@ -718,6 +720,17 @@ worldRuntime = createWorldActivationRuntime<
     releaseShadowMaterial: (resource) => lighting.releaseShadowMaterial(resource),
     acquireBackgroundWork: (kind, stillValid) =>
       garageIdleWorkCoordinator.acquire(kind, stillValid),
+    // (roster-growth-279) a released world leaves the fx runtime's structure binding (its patchedWorld kept the
+    // desktop-released world reachable through the Garage: a heap snapshot's retainer path)
+    onReleased: (world) => {
+      fxRuntimeAccess.current?.releaseWorld(world);
+      // the drawn ground's dug overlay and the wheels' standable records were the released world's (a heap snapshot's
+      // path: the ground sampler > its overlay > the world's kernels); the next query binds the live world's
+      releaseDugGround(hfDug);
+      groundSampler.releaseWorld();
+      // every HUD's line-of-sight field was the released world's (hudWorldRelease.ts; the next install hands it the new one)
+      releaseWorldHeightField(world.heightField);
+    },
   },
   swapSceneWorld: (previous, next) => garagePhasePresentation.swapWorld(previous, next),
   setSceneWorldActive: (root, active) => garagePhasePresentation.setWorldActive(root, active),
@@ -1928,6 +1941,8 @@ const garage: MainGarageRuntime = await bootStage('ui', () => createGarage({
     // (2026-10-21, item/mp-rejoin-229) the boot's own selection keeps a returning tab's battlefield (garageBootDone)
     if (!multiplayerLobby?.prepareLobby() && garageBootDone) {
       cancelBackgroundWorldBuildsExcept(mapId === 'random' ? null : mapId);
+      // (roster-growth-279) the dormant battlefield lives only while the Garage's next battle is on it (desktop)
+      if (releasesDormantWorldAtGarage(getDeviceTier())) worldRuntime.releaseDormantUnlessNext(mapId);
     }
     setCamoBiome(mapId);
     // perf-r2f: chunked — the sync sweep froze the garage ~0.3-1.4 s PER
@@ -2998,6 +3013,11 @@ const networkBattleIntentCover = createIntentCover({
   coverRendering: battleEntryLifecycle.coverRendering,
   uncoverRendering: battleEntryLifecycle.uncoverRendering,
 });
+// (roster-growth-279) the HUD's replay probes, made once out here: an arrow made inside the setupBattle wrapper below
+// shares its scope, which holds the battle's world (the recorded setup's closure reads it), so the probe shotInfo keeps
+// until the next battle kept the desktop-released world reachable through the Garage (a heap snapshot's retainer path)
+const replayNeverRecorded = (): boolean => false;
+const replayRecorderActive = (): boolean => replayRecorder.active;
 const soloBattleStart = createSoloBattleStartAccess({
   options: () => ({
     state: {
@@ -3055,7 +3075,7 @@ const soloBattleStart = createSoloBattleStartAccess({
         pendingReplay = null;
         // a saved replay: set up as recorded (replaySetup.ts), never recorded itself, then posed by the viewer
         if (replay) {
-          currentHud()?.shotInfo.setReplayProbe(() => false);
+          currentHud()?.shotInfo.setReplayProbe(replayNeverRecorded);
           const result = replay.runRecordedSetup(battle as unknown as Parameters<typeof runRecordedSetup>[0], replay.recording.header,
             (playerSpecId, recorded) => setupBattle(battle, playerSpecId, world, { ...options, ...recorded }));
           if (!replayViewerOwner.current?.attach(replay.recording, replay.file, world as unknown as ReplayManifestWorld)) {
@@ -3063,7 +3083,7 @@ const soloBattleStart = createSoloBattleStartAccess({
           }
           return result;
         }
-        currentHud()?.shotInfo.setReplayProbe(() => replayRecorder.active);
+        currentHud()?.shotInfo.setReplayProbe(replayRecorderActive);
         replayRecorder.beginSetup(battle as unknown as RecorderGame, specId, (options ?? {}) as ReplaySetupOptions);
         try { return setupBattle(battle, specId, world, options); } finally { replayRecorder.endSetup(); }
       },
@@ -3905,6 +3925,9 @@ const garageReturn = createGarageReturnAccess<BattleVisual>({
     currentMapId: () => currentWorld()?.mapId || null,
     ensureGaragePlacement: () => garageEnvironmentPresentation.activate(selectedGarageVariantId),
     setDormant: (dormant: boolean) => setWorldDormant(dormant),
+    releaseDormantForGarage: (nextMapId) => {
+      if (releasesDormantWorldAtGarage(getDeviceTier())) worldRuntime.releaseDormantUnlessNext(nextMapId ?? garage.getSelectedMap());
+    },
     setFarCascadeDormant: (dormant: boolean) => lighting.setFarCascadeDormant(dormant),
     clearCamoOverrides,
   },
@@ -3912,11 +3935,15 @@ const garageReturn = createGarageReturnAccess<BattleVisual>({
     adoptBattlePlayer: (specId: string) => pedestal.adoptBattlePlayer(specId)
       ? pedestal.current as BattleVisual
       : null,
-    clearBattle: (preservedVisual: BattleVisual | null) => clearBattleAfterExit<BattleVisual>({
-      game,
-      preservedVisual,
-      visualPool: battleVisualPool,
-    }),
+    clearBattle: (preservedVisual: BattleVisual | null) => {
+      clearBattleAfterExit<BattleVisual>({
+        game,
+        preservedVisual,
+        visualPool: battleVisualPool,
+      });
+      // (roster-growth-279) the per-battle caches go at the return too, not at the next setup (they held the world)
+      releaseBattleCaches(game);
+    },
     repaintHero: (specId: string) => applyCamoPatternsChunked({
       priorityIds: [specId], onlySpecIds: [specId],
     }),
@@ -4184,7 +4211,7 @@ const soloBattleEntry = createSoloBattleEntryRuntime({
 });
 
 const battleAgainAction = createBattleAgainAction({
-  action: (trigger) => garageReturn.battleAgain(trigger),
+  action: (trigger, nextMapId) => garageReturn.battleAgain(trigger, nextMapId),
   loadFailure: () => import('./ui/garageReturnFailure.ts'),
   getPhase: () => game.phase,
   // (audit F2) the entry's identity is the entry lifecycle's serial: a spectator switch or a watchdog re-arm is not
@@ -4242,10 +4269,11 @@ bus.on('ui:campaignNext', (payload) => {
   const operationId = typeof request?.operationId === 'string' ? request.operationId : null;
   const mapId = typeof request?.mapId === 'string' ? request.mapId : null;
   if (!operationId || !mapId) return;
+  // (roster-growth-279) the operation's map is the next battle's: a retry on the same map keeps its dormant battlefield
   void battleAgainAction.run(() => {
     void beginLocalBattle({ specId: selectedVehicle.id, mapId, gameMode: 'frontline_assault', campaignOperationId: operationId });
     return 'started';
-  });
+  }, mapId);
 });
 
 // ---------------------------------------------------------------------------

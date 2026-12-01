@@ -54,7 +54,7 @@ function createFixture({ restore = null, clearBattle = () => {}, phase = 'battle
     warm: { invalidate: noop, cancel: noop, setPending: noop },
     work: { noteActivity: noop, resetFramePacer: noop, scheduleDressing: noop },
     world: { currentMapId: () => 'verdant', ensureGaragePlacement: async () => { observe(); await placement?.(); }, setDormant: noop,
-      setFarCascadeDormant: noop, clearCamoOverrides: noop },
+      releaseDormantForGarage: noop, setFarCascadeDormant: noop, clearCamoOverrides: noop },
     roster: { adoptBattlePlayer: () => null, clearBattle: noop, repaintHero: noop },
     settings: { isOpen: () => false, close: noop },
     // (emitGaragePhase: the port of old, ignored now that the session's lifecycle announces the phase)

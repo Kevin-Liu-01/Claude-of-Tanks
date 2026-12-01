@@ -14,7 +14,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import v8 from 'node:v8';
 import vm from 'node:vm';
-import { createBus, createCollider, createGameState, setupBattle, simStep } from './state.ts';
+import { createBus, createCollider, createGameState, releaseBattleCaches, setupBattle, simStep } from './state.ts';
+import { clearBattleAfterExit } from './garageTankLifecycle.ts';
+import { clearMatchSession } from './stateCore.ts';
 import { spawnTanks } from './rosterState.ts';
 import { ensureAuthorityFleet } from '../vehicles/authorityFleet.ts';
 import { TANK_IDS } from '../vehicles/specs.ts';
@@ -109,4 +111,28 @@ for (let i = 0; i < 4; i++) { await new Promise((resolve) => setImmediate(resolv
 await new Promise((resolve) => setImmediate(resolve));
 assert.ok(worldA.deref() === undefined, 'the Air Support battle\'s world is collected once the next battle is set up (no per-game cache keeps it)');
 delete globalThis.__worldB;
-console.log(`battleCachesRelease.selftest: an Air Support battle's world is released by the page game when the next battle is set up; every game-keyed cache in src (${sources.length} files) is made by battleCache`);
+
+// (roster-growth-279) the Garage return releases them too: a battle on world C stepped (the hull actions' host made), then
+// the return's two clears (main.ts clearBattle, the phase change) with no next setup. Control first: without the caches'
+// release, world C stays (the heap snapshot's path, __DEBUG.game > a WeakMap entry > {ref: {world}}); then released.
+const worldC = (() => {
+  const world = makeWorld();
+  setupBattle(game, TANK_IDS[0], world, options('standard'));
+  const collider = createCollider(game, world);
+  for (let n = 0; n < 5; n++) simStep(game, bus, world, null, collider);
+  return new WeakRef(world);
+})();
+clearBattleAfterExit({ game });
+clearMatchSession(game);
+for (let i = 0; i < 4; i++) { await new Promise((resolve) => setImmediate(resolve)); gc(); }
+await new Promise((resolve) => setImmediate(resolve));
+assert.ok(worldC.deref() !== undefined, 'control: the return\'s field clears alone leave world C in the battle caches');
+await new Promise((resolve) => setImmediate(resolve));
+releaseBattleCaches(game);
+for (let i = 0; i < 4; i++) { await new Promise((resolve) => setImmediate(resolve)); gc(); }
+await new Promise((resolve) => setImmediate(resolve));
+assert.ok(worldC.deref() === undefined, 'the Garage return\'s cache release lets world C go before any next battle');
+const mainText = readFileSync(join(root, 'src/main.ts'), 'utf8');
+assert.match(mainText, /clearBattleAfterExit<BattleVisual>\(\{[\s\S]{0,200}?\}\);\s*(?:\/\/[^\n]*\n\s*)*releaseBattleCaches\(game\);/,
+  'main.ts clearBattle releases the battle caches after the field clears');
+console.log(`battleCachesRelease.selftest: an Air Support battle's world is released by the page game when the next battle is set up, and a battle's world at the Garage return; every game-keyed cache in src (${sources.length} files) is made by battleCache`);

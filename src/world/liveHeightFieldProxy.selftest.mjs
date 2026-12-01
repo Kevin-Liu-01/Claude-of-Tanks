@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { createDugHeightFieldProxy, createLiveHeightFieldProxy } from './liveHeightFieldProxy.ts';
+import { createDugHeightFieldProxy, createLiveHeightFieldProxy, releaseDugGround } from './liveHeightFieldProxy.ts';
+import v8 from 'node:v8';
+import vm from 'node:vm';
 import { createTerrainDeformation } from '../sim/terrainDeformation.ts';
 
 const calls = { exact: 0, fast: 0 };
@@ -89,4 +91,33 @@ assert.equal(proxy.size, 1000);
   assert.equal(dug.getHeightAt(0, 0), 2, 'unbound again: the base');
 }
 
-console.log('liveHeightFieldProxy.selftest: fast live and exact authoring terrain paths pass; the dug ground follows the bound overlay');
+// (roster-growth-279) a released world's overlay leaves the dug proxy: with no query after the release (the Garage), the
+// proxy kept it bound (the control); releaseDugGround lets it go, and the next query binds the live overlay again
+v8.setFlagsFromString('--expose-gc');
+const collect = vm.runInNewContext('gc');
+const settleGc = async () => { for (let i = 0; i < 3; i++) { await new Promise((done) => setTimeout(done, 0)); collect(); } };
+for (const release of [false, true]) {
+  const base = { size: 1000, minY: 0, maxY: 10, getHeightAt: () => 2, getHeightAtFast: () => 2, getContactHeightAt: () => 2,
+    getNormalAt: () => ({ x: 0, y: 1, z: 0 }), getGroundType: () => 'soft' };
+  let bound = null;
+  const dug = createDugHeightFieldProxy(base, () => bound);
+  let ref = null;
+  (() => {
+    const ground = createTerrainDeformation();
+    ground.addCrater(0, 0, 3.4, 1.37, 0.41, 77);
+    bound = ground;
+    assert.ok(dug.getHeightAt(0, 0) < 1, 'setup: the battle\'s crater is drawn');
+    ref = new WeakRef(ground);
+    bound = null; // the world released: its overlay is no longer the live world's
+  })();
+  if (release) releaseDugGround(dug);
+  await settleGc();
+  if (!release) { assert.ok(ref.deref(), 'control: with no query since, the proxy keeps the released overlay'); continue; }
+  assert.equal(ref.deref(), undefined, 'released: the overlay is unreachable through the proxy');
+  const next = createTerrainDeformation();
+  next.addCrater(0, 0, 3.4, 1.37, 0.41, 77);
+  bound = next;
+  assert.equal(dug.getHeightAt(0, 0), 2 + next.offsetAt(0, 0), 'the next query binds the live overlay, as before');
+}
+
+console.log('liveHeightFieldProxy.selftest: fast live and exact authoring terrain paths pass; the dug ground follows the bound overlay, and lets a released one go');

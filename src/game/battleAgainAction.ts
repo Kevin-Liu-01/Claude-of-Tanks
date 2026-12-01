@@ -6,7 +6,8 @@ interface FailureNotice {
   hideGarageReturnFailure(): void;
 }
 interface BattleAgainActionOptions {
-  action(trigger?: () => BattleAgainOutcome): Promise<void>;
+  /** `nextMapId`: the next battle's map when the caller knows it (the campaign ladder), for the Garage's dormant release. */
+  action(trigger?: () => BattleAgainOutcome, nextMapId?: string | null): Promise<void>;
   loadFailure(): Promise<FailureNotice>;
   getPhase(): string;
   getEntryGeneration(): number;
@@ -61,12 +62,12 @@ export function createBattleAgainAction({
       reportError('Battle Again failure notice unavailable', noticeError);
     }
   };
-  const run = (trigger?: () => BattleAgainOutcome): Promise<void> => {
+  const run = (trigger?: () => BattleAgainOutcome, nextMapId?: string | null): Promise<void> => {
     if (pendingAction) return pendingAction;
     const revision = ++actionRevision;
     invalidate();
     // Arm before invoking adapters, including synchronous/re-entrant ones.
-    const pending = Promise.resolve().then(() => action(trigger)).then(() => {
+    const pending = Promise.resolve().then(() => action(trigger, nextMapId)).then(() => {
       if (pendingAction === pending) pendingAction = null;
     }, (error) => {
       if (pendingAction === pending) pendingAction = null;

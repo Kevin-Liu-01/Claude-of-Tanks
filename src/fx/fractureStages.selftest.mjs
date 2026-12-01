@@ -423,6 +423,15 @@ let phoneDropped = 0;
   assert.equal(disposed, 0, 'and never disposes their depth materials (a release would drop the program a body needs)');
 }
 
+// (roster-growth-279) the fracture's reset resets its hanging sweep (nothing did: the sweep's builds and its floors' memo
+// kept the last structure, and its world, through the Garage)
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('./fractureStages.ts', import.meta.url), 'utf8');
+  const resetBody = /\n {4}reset\(\) \{([\s\S]*?)\n {4}\},/.exec(src)?.[1] ?? '';
+  assert.match(resetBody, /hangingSweep\.reset\(\);/, 'the fracture\'s reset resets its hanging sweep');
+  assert.doesNotMatch(resetBody.replace('hangingSweep.reset();', ''), /hangingSweep\.reset\(\);/, 'control: without the call the pin fails');
+}
 console.log(`fractureStages.selftest: sections on — a sim hole broke the wall (${A.faces} faces drawn, no kit hole), the fallen section threw `
   + `${A.thrown} bodies that lie on the ground or the stub, the roof's ${A.roofPieces} slabs lay on the upper floor until its storey dropped; `
   + 'sections off — rounds broke the walls and the house came down as its own pieces; the same twice, the reset byte for byte; '

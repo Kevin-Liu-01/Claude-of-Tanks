@@ -801,6 +801,9 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
       hangingChain.clear();
       hangingRestarts.clear();
       hangingJob = null;
+      // (roster-growth-279) the sweep's own state too (its builds by seam, its floors' memo): nothing reset it, so the last
+      // structure it read kept its world through the Garage
+      hangingSweep.reset();
       fallen.clear();
       last = o.now();
     },

@@ -1850,6 +1850,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/battleVisualStreamer.selftest.mjs',
     'src/game/battleVisualStreamerAccess.selftest.mjs',
     'src/game/garageTankLifecycle.selftest.mjs',
+    // roster-growth-279: every field a battle's setup assigns on game is cleared at the Garage return or named KEPT
+    'src/game/battleExitCensus.selftest.mjs',
     'src/game/garageReturnRuntime.selftest.mjs',
     'src/game/battleAgainAction.selftest.mjs',
     'src/game/garageReturnState.selftest.mjs', // 2026-11-02 audit F3: explicit return state, named busy refusals, no polling
@@ -1910,6 +1912,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/fx/structureStagesPieceHides.selftest.mjs', // 2026-10-16 props lane B (227 co-hold): a live run's named-piece hides wait for its wreck's birth, a settled run's apply at once
     'src/fx/structureDebris.selftest.mjs', // 2026-10-12: thrown pieces lie where their flight meets the ground; still pieces belong to their building
     'src/fx/rubbleBodies.selftest.mjs', // 2026-10-12: a building's larger falling pieces are bodies of the one physics engine
+    'src/fx/rubbleWorldLifetime.selftest.mjs', // roster-growth-279: a rubble body's material lives as long as the world whose texture it draws
     // 2026-10-15 (the fracture package on integ/226): walls break where struck as cells, a section's fall keeps its stub and
     // gaps its doors; a building cut into its own pieces (doors gapped in the stubs), brought down as bodies; the stages
     // driving both, sections on and off, every piece at rest on what is under it, a lift bridge's named pieces as bodies
@@ -3503,6 +3506,10 @@ export const SELFTEST_SUITES = Object.freeze({
     // battle-teardown-276 (Kevin 2026-11-24: "notifications till here in garage - properly clear game state stuff after
     // leaving"): one battle scope, opened and ended by the phase writer; by every exit no notice, timer or listener outlives it
     'src/ui/battleTeardown.selftest.mjs',
+    // roster-growth-279: module slots holding a battle's objects end with its scope (deferOncePerBattle), listed
+    'src/game/battleScopedSlots.selftest.mjs',
+    // roster-growth-279: the HUD's height field is its world's (the minimap install keyed by the world)
+    'src/ui/minimapWorldKey.selftest.mjs',
     // life-reset-279 (Kevin 2026-11-24: "if youve expended an ammo it doesnt clear the state once you die and respawn or even
     // join another game. fix any kind of bugs like this with game state"): a seat's life scope (spawn to death, the battle's
     // end), and a real solo battle's dirty life, death, revive and next battle compared structurally with a fresh spawn
@@ -3711,6 +3718,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/cloud-history.browser.selftest.mjs',
     // mobile-gpu-reset-277: a real WebGL context loss sends the graphics-reset record the sink accepts
     'tools/gpu-reset.browser.selftest.mjs',
+    // roster-growth-279: on real WebGL2, a deleted program frees its attached shaders through the renderer context's
+    // wrapper (three r185 frees them only on first use), and a shader shared by a live program stays usable
+    'tools/context-shader-release.browser.selftest.mjs',
     'tools/late-fx-matrix.browser.selftest.mjs',
     'tools/vehicle-ground-occlusion.browser.selftest.mjs',
     'tools/articulated-shadow-batch.browser.selftest.mjs',

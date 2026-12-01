@@ -166,4 +166,38 @@ for (const { mapId, hulls } of CASES) {
 for (const row of report) {
   console.log(`  ${row.mapId} ${row.specId}: span samples ${row.spanSamples}, worst gear gap ${row.worstGapCm} cm, parked sides ${row.restSideGapCm.join('/')} cm`);
 }
+// (roster-growth-279) a released world's records leave the sampler: with no prepareHull since the release (the Garage),
+// the sampler kept the last hull's standable records and the world's query (the control); releaseWorld lets them go, and
+// the next sample on a live world reads it as a fresh sampler does
+{
+  const v8 = await import('node:v8');
+  const vm = await import('node:vm');
+  v8.setFlagsFromString('--expose-gc');
+  const collect = vm.runInNewContext('gc');
+  const settleGc = async () => { for (let i = 0; i < 3; i++) { await new Promise((done) => setTimeout(done, 0)); collect(); } };
+  const worldOf = () => {
+    const slab = { min: [-5, 0, -5], max: [5, 3, 5], crushed: false, dead: false, kind: 'slab' };
+    return { slab, queryObstacles: (minX, minZ, maxX, maxZ, out) => { out.length = 0; out.push(slab); return out; } };
+  };
+  for (const release of [false, true]) {
+    let world = null;
+    const sampler = createVehicleGroundSampler(() => 0, () => world);
+    let ref = null;
+    (() => {
+      const w = worldOf();
+      world = w;
+      sampler.prepareHull(0, 0, 4);
+      ref = new WeakRef(w.slab);
+      world = null; // the world released
+    })();
+    if (release) sampler.releaseWorld();
+    await settleGc();
+    if (!release) { assert.ok(ref.deref(), 'control: with no prepareHull since, the sampler keeps the released world\'s records'); continue; }
+    assert.equal(ref.deref(), undefined, 'released: the records are unreachable through the sampler');
+    world = worldOf();
+    const fresh = createVehicleGroundSampler(() => 0, () => world);
+    sampler.prepareHull(0, 0, 4); fresh.prepareHull(0, 0, 4);
+    assert.equal(sampler(0, 0, 10), fresh(0, 0, 10), 'the next sample reads the live world as a fresh sampler does');
+  }
+}
 console.log('vehicle ground contact: drawn tracks rest on the Aegis Crossing viaduct, Amberford and Suzhou Creek bridge decks PASS');

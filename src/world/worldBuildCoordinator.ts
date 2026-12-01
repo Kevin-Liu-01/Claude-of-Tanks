@@ -138,6 +138,12 @@ export interface WorldBuildCoordinatorDependencies<World extends WorldScene = Wo
    * (worldBuildClassOf). Default: the live preset's (engine/quality.ts).
    */
   buildClass?: () => string;
+  /**
+   * (roster-growth-279) Told of each world the coordinator releases (a budget eviction, a retired build, the desktop
+   * Garage's release), after its own dispose: the owners outside the world that bound it (the fx runtime's structure
+   * materials) let it go, or it stays reachable through them until they bind the next.
+   */
+  onReleased?: (world: World) => void;
 }
 
 interface WorldBuildRequest<World extends WorldScene = WorldScene> {
@@ -337,6 +343,7 @@ export function createWorldBuildCoordinator<World extends WorldScene = WorldScen
 
   const releaseWorld = (id: string, world: World, paced = false): void => {
     world.dispose?.();
+    dependencies.onReleased?.(world);
     releaseRoot(id, world.group, paced);
   };
 

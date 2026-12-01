@@ -468,8 +468,12 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   the leo2a7-cheeks-fenders-280 merge, no headroom: +288 B game/cn, +366 B gallery brotli vs the arch-17 merge
   //   5e4a5195b9. The Kevin-requested 2A7 cheek and front-fender code (leopardX.js +761 raw) plus the suit-dressing rows
   //   (fleetLayouts +247, type96bX +198); entry -86 B; requests unchanged. Entry pins, home, docs and notFound hold.
-  game: { brotliBytes: 1314427, requests: 166, entryBrotliBytes: 259819 },
-  cn: { brotliBytes: 1364148, requests: 167, entryBrotliBytes: 259819 },
+  // 2026-12-01 (integrator 280, ruled by Main 2026-12-01): game, cn and entry re-set to the measured build of the
+  //   roster-growth-280 merge, no headroom: +527 B game/cn, +503 B entry brotli vs the pins. Cause: roster-growth's
+  //   world-release/teardown entry code (+496 entry; Kevin "Merge it") and map-pictures' map-art data (+237 entry,
+  //   inside the 256 B slack at its merge 6733775553). Requests unchanged; gallery, home, docs and notFound hold.
+  game: { brotliBytes: 1314954, requests: 166, entryBrotliBytes: 260322 },
+  cn: { brotliBytes: 1364675, requests: 167, entryBrotliBytes: 260322 },
   gallery: { brotliBytes: 820580, requests: 87 },
   home: { brotliBytes: 30534, requests: 9 },
   docs: { brotliBytes: 40690, requests: 14 },

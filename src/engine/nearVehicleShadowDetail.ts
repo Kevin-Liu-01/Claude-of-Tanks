@@ -101,6 +101,13 @@ interface NearVehicleCandidate extends NearVehicleSelection { readonly rank: num
 export interface NearVehicleShadowPolicy extends ShadowCascadePolicy {
   /** Re-select the near hulls for this frame; cheap (scene children only). */
   update(): void;
+  /**
+   * (roster-growth-279) Let go of every hull: the selection, its hysteresis and the merged caster sets (disposed). Run
+   * when the battle ends (lighting.ts, on the battle scope): the Garage's dormant lighting runs no update, so the last
+   * battle's hulls (their detail meshes and paint canvases) stayed selected and merged until the next battle; the next
+   * update selects from the scene again.
+   */
+  release(): void;
   readonly selected: readonly NearVehicleSelection[];
   /** (battle-spikes-253) The merged sets held now, by hull (null: nothing of its detail merges, or a retry pending). */
   readonly merged: ReadonlyMap<Object3D, MergedHullCasters | null>;
@@ -182,6 +189,15 @@ export function createNearVehicleShadowPolicy(options: NearVehicleShadowPolicyOp
   function update(): void {
     selectHulls();
     updateMerged();
+  }
+
+  function release(): void {
+    selected.length = 0;
+    held.clear();
+    candidates.length = 0;
+    for (const root of [...merged.keys()]) dropMerged(root);
+    mergedSeen.clear();
+    mergedRetryAt.clear();
   }
 
   function dropMerged(root: Object3D): void {
@@ -306,7 +322,7 @@ export function createNearVehicleShadowPolicy(options: NearVehicleShadowPolicyOp
     flipped.length = 0;
   }
 
-  return { update, beforeLight, afterLight, selected, merged };
+  return { update, release, beforeLight, afterLight, selected, merged };
 }
 
 /** Names of the armour / running-gear meshes worth casting for a near hull (see tankFactoryCore.collectNearShadowDetail). */

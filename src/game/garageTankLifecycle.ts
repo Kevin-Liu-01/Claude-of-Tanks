@@ -71,6 +71,38 @@ interface BattleExitState<Visual extends LifecycleVisual = LifecycleVisual> {
   /** The battle's crush press ledger (sim/crushPress.ts) and ram pair cooldowns (state.ts), keyed by its world records and hulls. */
   _crushPress?: RuntimeValue | null;
   _ramPairT?: Map<string, number>;
+  /** The battle's world bindings (state.ts setupBattle): its obstacle query and the world it was made for, the hulls'
+   *  support field on it, the bots' navigation grid and its wreck footprints. */
+  _obstacleQuery?: RuntimeValue | null;
+  _obstacleWorld?: RuntimeValue | null;
+  _supportField?: RuntimeValue | null;
+  _botNavigation?: RuntimeValue | null;
+  _navigationWrecks?: RuntimeValue[];
+  _navigationWreckTicks?: number;
+  /** The battle's destruction match (over the world's obstacles, colliders and ground) and its per-step ledgers, the
+   *  wreck turrets' physics world, the proving range and its presentation, the smoke screens, a training battle's
+   *  scene state (state.ts setupBattle, resetBattleSession). */
+  _destruction?: RuntimeValue | null;
+  _destructionBlasts?: RuntimeValue[];
+  _destructionEvents?: RuntimeValue[];
+  _destructionBreaches?: RuntimeValue[];
+  _destructionCraters?: RuntimeValue[];
+  _fortified?: RuntimeValue | null;
+  _fireCredit?: RuntimeValue | null;
+  _recentDamage?: RuntimeValue | null;
+  _wreckTurrets?: RuntimeValue | null;
+  _provingRange?: RuntimeValue | null;
+  _provingPresentation?: RuntimeValue | null;
+  auxiliarySmokeScreens?: RuntimeValue[];
+  _trainingCues?: RuntimeValue;
+  _trainingGunYaw?: RuntimeValue;
+  _trainingArcSince?: RuntimeValue;
+  _trainingSeenSince?: RuntimeValue;
+  _trainingFightOn?: boolean;
+  _trainingCheckpoint?: RuntimeValue | null;
+  _trainingParked?: RuntimeValue;
+  /** A watched battle's seat ledger: its parked controllers by hull id (game/watchSeat.ts). */
+  watch?: RuntimeValue | null;
 }
 
 export function resetBattleTankForGarage({
@@ -192,4 +224,36 @@ export function clearBattleAfterExit<Visual extends LifecycleVisual>({
   // through the Garage until the next battle's reset
   game._crushPress = null;
   game._ramPairT?.clear();
+  // (roster-growth-279) the battle's world bindings leave with it: _obstacleWorld kept the last battle's world reachable
+  // through the Garage after the desktop release dropped it (a heap snapshot's retainer path, Window > game >
+  // _obstacleWorld), so its JS side (collapse models, CPU geometry, canvases) stood beside the next battle's build. The
+  // next setupBattle binds all of them again before its first step.
+  game._obstacleQuery = null;
+  game._obstacleWorld = null;
+  game._supportField = null;
+  game._botNavigation = null;
+  game._navigationWrecks = [];
+  game._navigationWreckTicks = 0;
+  // the class closed (Main 2026-11-28): every field the battle's setup assigns is cleared here (or by clearMatchSession)
+  // or named in battleExitCensus.selftest.mjs's KEPT with why it may stay; the census fails a new one with neither
+  game._destruction = null;
+  game._destructionBlasts = [];
+  game._destructionEvents = [];
+  game._destructionBreaches = [];
+  game._destructionCraters = [];
+  game._fortified = null;
+  game._fireCredit = null;
+  game._recentDamage = null;
+  game._wreckTurrets = null;
+  game._provingRange = null;
+  game._provingPresentation = null;
+  game.auxiliarySmokeScreens = [];
+  game._trainingCues = undefined;
+  game._trainingGunYaw = undefined;
+  game._trainingArcSince = undefined;
+  game._trainingSeenSince = undefined;
+  game._trainingFightOn = false;
+  game._trainingCheckpoint = null;
+  game._trainingParked = undefined;
+  game.watch = null; // its parked controllers (watchController.stop clears it when a watch ends; a battle exit does too)
 }

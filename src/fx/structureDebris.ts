@@ -480,6 +480,18 @@ export function createStructureDebris(o: StructureDebrisOptions): StructureDebri
   let stageVertices = 0;
   const staticMeshes: THREE.Mesh[] = [];
   let totalVertices = 0;
+  /**
+   * (roster-growth-280) The stage's hold on its world ends with the stage. begin() takes the structure's placement, its
+   * bucket resolver and its depth lookup (the world's materials, and through a patched material's customProgramCacheKey a
+   * world mesh and its group); commit() reads them last. Kept past it, the last stage held a left battle's world through
+   * the Garage until the next battle's first stage replaced them (roster-growth-280's (ii) diagnostic: the world alive at
+   * a Garage, through stageDepth). commit() and reset() both end the stage; every begin sets all three before any read.
+   */
+  const endStage = (): void => {
+    place = { x: 0, y: 0, z: 0, yaw: 0 };
+    resolveMaterial = () => null;
+    stageDepth = null;
+  };
 
   const toWorld = (bx: number, by: number, bz: number, out: number[] | Float32Array, at: number): void => {
     out[at] = place.x + bx * cosY + bz * sinY;
@@ -809,6 +821,7 @@ export function createStructureDebris(o: StructureDebrisOptions): StructureDebri
         if (stageDelay > 0) showAt.push({ mesh, at: stageBirth });
       }
       runs.length = 0;
+      endStage();
       flushPools();
       return made;
     },
@@ -864,6 +877,8 @@ export function createStructureDebris(o: StructureDebrisOptions): StructureDebri
       for (const e of spentThrows) e.birth += delta;
     },
     reset() {
+      // (roster-growth-279/280) a stage begun and never committed ends here too (endStage)
+      endStage();
       for (const e of pending) spent.push(e);
       pending.length = 0;
       for (const e of throws) spentThrows.push(e);
