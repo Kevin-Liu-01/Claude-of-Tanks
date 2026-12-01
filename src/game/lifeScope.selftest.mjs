@@ -5,7 +5,7 @@
 // room's restart the frame never saw down is a new life on its event. Pure (no DOM): the edges, the per-life resets
 // (onLifeStart), the holdings a life ends, couch seats apart, and bots' revives opening no life.
 import assert from 'node:assert/strict';
-import { endBattleScope, openBattleScope } from './battleScope.ts';
+import { endBattleScope, openBattleScope } from '../battleScope.ts';
 import { attachLifeScopeEdges, endLifeScope, lifeScope, lifeScopeFrame, lifeScopeSnapshot, onLifeStart, openLifeScope }
   from './lifeScope.ts';
 

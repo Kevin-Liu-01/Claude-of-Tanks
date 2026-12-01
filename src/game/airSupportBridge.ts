@@ -10,7 +10,7 @@
  */
 import type { EventBus } from './stateCore.ts';
 import { markFreeFallStore } from '../fx/freeFallStores.ts';
-import { currentBattleScope, type BattleScope } from './battleScope.ts';
+import { currentBattleScope, type BattleScope } from '../battleScope.ts';
 
 interface StrikeRoundEvent {
   kind?: string; shellId?: number; shellName?: string; shellType?: string; caliberMm?: number; velocityMps?: number;
@@ -45,7 +45,7 @@ const CRASH_MAX = 16;
 
 export function installAirSupportBridge(bus: EventBus): () => void {
   // (battle-teardown-276) the strikes kept here are the battle's (keyed by strike ids each battle counts from 1): they go
-  // with it (game/battleScope.ts), so a strike of the next battle never reads the last one's bomb or crash
+  // with it (src/battleScope.ts), so a strike of the next battle never reads the last one's bomb or crash
   let adopted: BattleScope | null = null;
   const adopt = (): void => {
     const scope = currentBattleScope();

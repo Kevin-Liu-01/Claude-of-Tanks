@@ -520,3 +520,32 @@ One entry per round: what was found, what changed, the checks run and what the p
   A cached confirm run reached 1,975 of 1,983 with no new red; its last browser receipts timed out waiting for the
   capture lock while integ held it. They had passed in the uncached browser run. mp-client-soak's 1.233 m misprediction
   is pre-existing and is on the pose-continuity card.
+
+## Round 28: arch-28, the battle's lifetime is a leaf below every layer (280.1, 2026-12-01)
+
+- Red: the 280 gate's module-boundaries found `foundation-layers-import-no-shell: src/engine/lighting.ts ->
+  src/game/battleScope.ts`. roster-growth (011943a988) ends lighting's near-hull and static-cache casters with the battle
+  through `deferOncePerBattle`. The same reach was already pinned for `engine/blackWorldGuardInstall.ts`.
+- The class: the battle's scope is read by every layer, the renderer included, but it was filed under the local driver
+  (src/game), which the foundation layers may not import. Every foundation module that needs its slots to end with the
+  battle hit the same rule.
+- Ruling (Main): fix the class, not the import, with no layer-rule exception.
+- Fix: `src/game/battleScope.ts` moves to the root leaf `src/battleScope.ts`, its code unchanged (it imported nothing).
+  Its 12 runtime importers, 9 receipts and a fixture follow, with the comments that named it. The new rule
+  `battle-scope-is-a-leaf` keeps it importing nothing, so every layer may import it. The pinned `blackWorldGuardInstall`
+  edge goes with it: 37 pinned layer edges become 36, and nothing new is pinned. MAP.md lists it with the layer-0
+  leaves.
+  - The other option, lighting receiving the deferral as a parameter, would have fixed lighting alone and left the
+    guard's pin.
+- Receipt: module-boundaries.selftest seeds the leaf rule (the scope importing `game/appLifecycle.ts` is caught) and a
+  foundation module importing the leaf (allowed). module-boundaries over the tree has 0 violations; on the base, the
+  gate's red.
+- Bundle (A/B production builds of the tip and a16d76d9e2 under the render lock): every one of the 1,853 JS files is the
+  same set at the same raw size, 0 bytes in all. The battleScope chunk is byte-identical (the same name and hash,
+  1,723 B raw); the entry `main-*.js` is 939,752 B in both, with only its hash moved; index.html is unchanged.
+- Checks: module-boundaries 0 violations; typecheck PASS; the scope's 11 Node receipts PASS; battle-retention PASS
+  (world-verdant collected at world-winter's settle, 0 of 1,177 arrays alive); second-solo PASS (revealed in 47.6 s,
+  the Leave resolved); test:recommend's sims and its fleet, world and ui `--only` checks PASS. The default tier
+  uncached: all 15 browser receipts PASS; of 1,980 Node receipts, 3 reds, none reading the change and all under
+  public/media or tools/marketing-shots (og-images and media-freshness as on the base; media-library's thumbnail lock,
+  which integ's 280.1 media-library commit owns).

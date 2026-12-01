@@ -1,7 +1,7 @@
 import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { t } from '../ui/i18n.ts';
 import type { BattleNoticePort } from '../ui/battleNotices.ts';
-import { currentBattleScope } from './battleScope.ts';
+import { currentBattleScope } from '../battleScope.ts';
 import type { EventBus } from './stateCore.ts';
 
 interface PointerLockInput {
@@ -105,7 +105,7 @@ export function createPointerLockFeedbackRuntime({
   const stopDenied = input.onLockDenied(() => {
     if (toastShown || disposed) return;
     // (battle-teardown-276) the notice is the battle's: refused outside one, and ended with it (its stage wait polled on in
-    // the Garage, and toastShown stayed set, so the next battle's refusal said nothing; game/battleScope.ts)
+    // the Garage, and toastShown stayed set, so the next battle's refusal said nothing; src/battleScope.ts)
     const scope = currentBattleScope();
     if (!scope) return;
     toastShown = true;

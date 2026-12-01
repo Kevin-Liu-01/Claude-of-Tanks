@@ -86,6 +86,14 @@ export const RULES = Object.freeze([
       + 'src/mp: a leaf that imports nothing, so neither side drags the other in (arch-5, T-mp-3)',
   },
   {
+    id: 'battle-scope-is-a-leaf',
+    from: [/^src\/battleScope\.ts$/],
+    to: [/./],
+    why: 'the battle\'s lifetime (its timers, listeners, disposers and memos) is read by every layer, the renderer '
+      + 'included: a leaf that imports nothing, so a foundation module can end its slots with the battle without reaching '
+      + 'into the local driver (arch-28)',
+  },
+  {
     id: 'lazy-chunk-policy-is-a-leaf',
     from: [/^src\/lazy\//],
     to: [/^(?!src\/lazy\/)/],

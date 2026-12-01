@@ -17,11 +17,11 @@
 // own surfaces (its reticle's chip, its own event lane). Per-pane regions are 275.1's.
 // The game's pause holds both lanes' time (pause, from the HUD's ui:pause).
 // (battle-teardown-276; Kevin 2026-11-24, the battle's "Gunship overhead · NOW" over the Garage) every condition belongs to
-// the battle that raised it (game/battleScope.ts): it is kept under that battle's scope, and when the scope ends (any way
+// the battle that raised it (src/battleScope.ts): it is kept under that battle's scope, and when the scope ends (any way
 // out of the battle) every one of its conditions is taken down, shown or waiting, the view and the pause with them. A
 // condition raised outside a battle is never shown, and one whose kit arrives after its battle ended is never drawn.
 import { createLazyChunk } from '../lazy/lazyChunk.ts';
-import { currentBattleScope, type BattleScope } from '../game/battleScope.ts';
+import { currentBattleScope, type BattleScope } from '../battleScope.ts';
 import type { ToastOptions } from './components/notice.ts';
 import { markDatum } from './dom.ts';
 import { noticeKind, shownInView, type NoticeKind, type NoticeView } from './noticeKinds.ts';

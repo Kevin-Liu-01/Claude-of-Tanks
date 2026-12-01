@@ -16,7 +16,7 @@
 import { hintSeenKey } from './firstUseHintRecord.ts';
 import type { ActionId } from '../game/input.ts';
 import { battleNotices, NOTICE_PRIORITY } from './battleNotices.ts';
-import { currentBattleScope } from '../game/battleScope.ts';
+import { currentBattleScope } from '../battleScope.ts';
 import { onLifeStart } from '../game/lifeScope.ts';
 import { createHintPolicy, START_DELAY_MS, type HintPolicy } from './firstUseHintPolicy.ts';
 import { formatKeyLine, inputDevice, promptRevision, promptTiles, type PromptInput } from './keyPrompt.ts';
@@ -236,7 +236,7 @@ export function createFirstUseHints(host: FirstUseHintsHost) {
       end();
       inBattle = true; dead = false; fired = false;
       // (battle-teardown-276) the hints end with the battle however it is left: a quit or a Leave runs neither
-      // battle:ended nor battle:presented, and the tick ran on in the Garage (game/battleScope.ts)
+      // battle:ended nor battle:presented, and the tick ran on in the Garage (src/battleScope.ts)
       const scope = currentBattleScope();
       scope?.defer(() => { if (scope === battle) end(); });
       // (life-reset-279) a death holds the hints for that life only: the revived hull is taught again (game/lifeScope.ts;

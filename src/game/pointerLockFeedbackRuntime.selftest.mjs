@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createBus } from './stateCore.ts';
 import { createPointerLockFeedbackRuntime } from './pointerLockFeedbackRuntime.ts';
-import { endBattleScope, openBattleScope } from './battleScope.ts';
+import { endBattleScope, openBattleScope } from '../battleScope.ts';
 
 class FakeElement {
   constructor() {

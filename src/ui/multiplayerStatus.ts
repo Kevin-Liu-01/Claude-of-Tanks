@@ -21,7 +21,7 @@ import { ensureStyle } from './styleLayers.ts';
 import { FONT_COND } from './fonts.ts';
 import { t } from './i18n.ts';
 import { battleNotices, NOTICE_PRIORITY, type BattleNoticePort } from './battleNotices.ts';
-import { battleScoped } from '../game/battleScope.ts';
+import { battleScoped } from '../battleScope.ts';
 import type { NetworkBanner, NetworkHealth, NetworkHealthReason, NetworkStatusSnapshot } from '../mp/session/networkStatus.ts';
 
 const STYLE_ID = 'cot-mp-status-style';
@@ -373,7 +373,7 @@ export function createMultiplayerStatusSurface({
   let lastBanner: NetworkBanner = null;
   let lastBannerText = '';
   /** The battle notice as last raised ('' when none shows). */
-  // (battle-teardown-276) the banner's last raise is the battle's own memo (game/battleScope.ts): the region takes the banner
+  // (battle-teardown-276) the banner's last raise is the battle's own memo (src/battleScope.ts): the region takes the banner
   // down with its battle, so the next battle's same sentence is raised again rather than taken for shown
   const noticeMemo = battleScoped(() => ({ key: '' }));
   let lastHealth: NetworkHealth | null = null;

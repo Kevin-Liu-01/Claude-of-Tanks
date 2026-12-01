@@ -3134,7 +3134,7 @@ mp-one-map-274 (`worldActivationOneWorld.selftest.mjs`) fixed a different path, 
 **The fix (the class).** `src/world/activeWorld.ts` is the one reference to the battlefield on screen, bound by its owner,
 the activation runtime: the presented world (dormant under the Garage) and whether a root is a battlefield. The guard's
 install reads it for every entry, and no entry passes a world of its own; the ROOTS check and H1 read the live world;
-a battlefield is never a reveal root; every battle scope (`game/battleScope.ts`, battle→battle included) notes its own
+a battlefield is never a reveal root; every battle scope (`src/battleScope.ts`, battle→battle included) notes its own
 reveal. No module of src finds a battlefield by name (`src/world/activeWorld.selftest.mjs` scans for it). No protocol
 change. Receipts: `blackWorldGuard.selftest.mjs` (a hidden planned world first in the scene, the old fallback as the
 negative control that draws both; a round swap and an H1 incident in round two, red on 276's guard),
