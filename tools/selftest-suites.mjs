@@ -1018,6 +1018,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/media-r5/site50.selftest.mjs',
     'tools/media-r5/motion.selftest.mjs',
     'tools/media-r5/world-model.selftest.mjs',
+    // media-281: hull-dims.json is chain-owned (hull-dims.mjs --check): planted stale, missing and unowned rows, and every
+    // production tank's row its spec's
+    'tools/media-r5/hull-dims.selftest.mjs',
     'tools/media-r5/wire-model.selftest.mjs',
     'tools/media-r5/films/restore.selftest.mjs',
     'tools/media-r5/fleet-media.selftest.mjs',

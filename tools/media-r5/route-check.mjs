@@ -6,8 +6,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { sampleActorTrack } from '../../src/game/studioTimeline.ts';
 
-// Each media tank's contact rectangle (hull-dims.mjs → hull-dims.json): [half length, half width]; a tank not in the
-// table is held to a long MBT's (4.1 × 1.95 m).
+// Each media tank's contact rectangle (hull-dims.mjs → hull-dims.json): [half length, half width, muzzle reach, height,
+// calibre]; a tank not in the table is held to a long MBT's (4.1 × 1.95 m), which hull-dims.mjs --check fails (281).
 const DIMS_FILE = new URL('./hull-dims.json', import.meta.url);
 const DIMS = existsSync(DIMS_FILE) ? JSON.parse(readFileSync(DIMS_FILE, 'utf8')) : {};
 /** A tank's contact half extents [halfLength, halfWidth] (m). */

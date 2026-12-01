@@ -10,12 +10,7 @@
 // Pure: a scene and a world model in, the cards out (cached per scene).
 import { cineRng, cineSeed, debrisBurst, fireball, heBurst, muzzleBlast, shockwave, trackDustPacket } from '../../src/fx/cinematicRecipes.ts';
 import { sampleActorTrack } from '../../src/game/studioTimeline.ts';
-import { existsSync, readFileSync } from 'node:fs';
 import { hullOf } from './route-check.mjs';
-
-// each tank's main gun calibre (hull-dims.mjs writes it): a muzzle blast's dust scales with it (cinematicRecipes muzzleBlast)
-const CAL_FILE = new URL('./gun-calibers.json', import.meta.url);
-const CALIBERS = existsSync(CAL_FILE) ? JSON.parse(readFileSync(CAL_FILE, 'utf8')) : {};
 
 /** The normal-blended pools and their drag (particles.ts puffMaterial; the cinematic companion's). */
 const DRAG = { smoke: 0.9, billow: 1.4, psmoke: 0.9, dust: 1.4, screen: 0.35 };
@@ -77,7 +72,8 @@ export function fxCards(scene, model, { trackDust = true } = {}) {
       // the muzzle as lens-check.mjs places it: the hull's reach along the gun from the trunnion (80 % of its height)
       const q = poseOf(scene, e.actor, e.tMs);
       if (!q) continue;
-      const [hl, , reach = hl + 2.4, heightM = 2.4] = hullOf(q.a.id), caliber = CALIBERS[q.a.id] ?? 120, gy = (model.supportAt ?? model.heightAt)(q.x, q.z);
+      // (a muzzle blast's dust scales with the gun's calibre: hull-dims.json's fifth column)
+      const [hl, , reach = hl + 2.4, heightM = 2.4, caliber = 120] = hullOf(q.a.id), gy = (model.supportAt ?? model.heightAt)(q.x, q.z);
       const yaw = q.yaw + q.turret * Math.PI / 180, pitch = q.gun * Math.PI / 180;
       const dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
       muzzleBlast(ctxFor(id, 1), q.x + dir[0] * reach, gy + heightM * 0.8 + dir[1] * reach, q.z + dir[2] * reach, dir[0], dir[1], dir[2], p.caliberMm ?? caliber);

@@ -223,29 +223,34 @@ function silhouetteShare(x, z, gy, fx, fz, hl, hw, hm, cam, fw, right, up, tx, t
 /**
  * (281, Kevin on the 280 lane's framing sheet: "crane-out endings and high, far cameras get one hero frame-share floor
  * bar") The hero's frame share, judged per beat: the take in thirds (one action beat in each, site50.mjs BEAT_MS), each
- * beat's share its samples' median (lensReport's `share`: the hull's outline as a share of the frame), and the take's
- * the beats' geometric mean, so a beat half the size needs another twice it. Calibrated on the 59 lane takes' frames
- * (the model's outline drawn over each sheet frame hugs the hull; ~/cot-lanes/media-281): the crane-outs (s296, s325,
- * s330, s345: the hero 32-34 % at the opening, 2 % in the last beat) run 7.1-7.3 % across the take, the high, far long
- * lens (teleTrack: s306, s320, s337, and the pilots s294 and s307 on the same move) 8.8-9.1 % with every beat at 8-10 %,
- * and the clean takes 10.3 % and up (s319's lead falling back from 18 % to 7 %), so TAKE_FLOOR sits in that gap; the
- * crane-outs' last beats (1.6-1.8 %) and the clean takes' least beats (6.3 % and up: the low swoops' opening) set
- * BEAT_FLOOR. Kevin's "about 15 % of the frame" is his eye on the hull's height; these are areas.
+ * beat its samples' median of the hull's outline as a share of the frame (lensReport's `share`), and none under
+ * HERO_BEAT_FLOOR; and across the take, the lens's framing of it: the beats' geometric mean of `framed`, the share a
+ * standard hull at the hero's pose holds, at HERO_TAKE_FLOOR or more (a beat half the size needs another twice it).
+ * Calibrated on the 59 lane takes' frames (the outline drawn over each sheet frame hugs the hull; ~/cot-lanes/media-281),
+ * on hull-dims.json as its generator writes it: the crane-outs (s296, s325, s330, s345) fall to 1.4-1.8 % in their last
+ * beat, the clean takes' least beat is 4.7 % (s291, an M113 at its lead's far end); the lens's framing runs 7.1-7.3 % for
+ * the crane-outs and 8.8-9.1 % for the high, far long lens (teleTrack: s306, s320, s337, and the pilots s294 and s307 on
+ * the same move), 10.3 % and up for the clean takes (s319's lead falling back). Across the take the hull's own share
+ * cannot judge the lens: an M113 under a close lead (s291 6.6 %) reads smaller than a PzH 2000 under the far long lens
+ * (s320 14.3 %). Kevin's "about 15 % of the frame" is his eye on the hull's height; these are areas.
  */
-export const HERO_BEAT_FLOOR = 0.035, HERO_TAKE_FLOOR = 0.097;
+export const HERO_BEAT_FLOOR = 0.03, HERO_TAKE_FLOOR = 0.097;
+/** The standard hull the lens's framing is judged with: [halfLength, halfWidth, height] (an MBT's, route-check's default). */
+export const STANDARD_HULL = [4.1, 1.95, 2.4];
 export function heroShare(report) {
-  const ps = report?.perSample ?? [], n = ps.length, beats = [[], [], []];
-  ps.forEach((p, i) => beats[Math.min(2, Math.floor(i * 3 / n))].push(p.share ?? 0));
+  const ps = report?.perSample ?? [], n = ps.length;
+  const thirds = (f) => { const b = [[], [], []]; ps.forEach((p, i) => b[Math.min(2, Math.floor(i * 3 / n))].push(f(p))); return b.map(med); };
   const med = (a) => { const q = [...a].sort((x, y) => x - y); return q.length ? q[Math.floor(q.length / 2)] : 0; };
-  const shares = beats.map(med), take = Math.exp(shares.reduce((s, v) => s + Math.log(Math.max(1e-4, v)), 0) / 3);
-  return { beats: shares, take };
+  const geo = (b) => Math.exp(b.reduce((s, v) => s + Math.log(Math.max(1e-4, v)), 0) / b.length);
+  const beats = thirds((p) => p.share ?? 0), framedBeats = thirds((p) => p.framed ?? 0);
+  return { beats, framedBeats, take: geo(framedBeats) };
 }
 /** The frame-share bar's faults (take-bars.mjs fails a take on one; the motion search rejects the move). */
 export function heroShareFaults(report) {
   if (!report?.perSample?.length) return [];
-  const { beats, take } = heroShare(report), pct = (v) => (v * 100).toFixed(1), out = [];
+  const { beats, framedBeats, take } = heroShare(report), pct = (v) => (v * 100).toFixed(1), out = [];
   if (beats.some((b) => b < HERO_BEAT_FLOOR)) out.push(`a beat under ${pct(HERO_BEAT_FLOOR)} % (beats ${beats.map(pct).join('/')} %)`);
-  if (take < HERO_TAKE_FLOOR) out.push(`${pct(take)} % across the take, under ${pct(HERO_TAKE_FLOOR)} % (beats ${beats.map(pct).join('/')} %)`);
+  if (take < HERO_TAKE_FLOOR) out.push(`the lens frames it at ${pct(take)} % across the take, under ${pct(HERO_TAKE_FLOOR)} % (beats ${framedBeats.map(pct).join('/')} % for a standard hull)`);
   return out;
 }
 
@@ -284,7 +289,8 @@ export function veilFaults(report) {
  * and outOfFrame are fractions of the samples, worst lists the first blocked moments ({ tMs, by }), blockedAt every
  * blocked time and perSample each sample's { tMs, seen (any hull point in frame), centred (the hull's centre inside
  * 70 % of the frame), clear (no blocker), distM (lens to hull centre), box (the hull's screen box), whole (the box inside
- * the frame), size (its half height), share (281: the hull's outline as a share of the frame, heroShare), veil/veilBy
+ * the frame), size (its half height), share (281: the hull's outline as a share of the frame, heroShare), framed (the same for a
+ * standard hull at its pose: the lens's framing), veil/veilBy
  * (281: the dust and smoke on its sightlines, fx-veil.mjs, and what raised the most of it), fore ({ share,
  * kind, zone, zoneKind }: the largest thing nearer the lens than the
  * hull, as a share of the frame, and the largest inside the foreground zone, FORE_ZONE; cover/coverKind: the largest
@@ -413,6 +419,9 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     // (281) the hero's frame share: its hull box (length, width, its own height) as the lens draws it, the eight corners'
     // outline clipped to the frame, as a share of the frame's area (heroShareFaults)
     const share = ahead ? silhouetteShare(x, z, gy, fx, fz, halfLength, halfWidth, heightM, cam, fw, right, up, tx, ty) : 0;
+    // and the lens's framing of it: the share a standard hull (STANDARD_HULL) at the hero's pose would hold, so a small
+    // hull framed close reads as close framing, and a long one framed far as far
+    const lensFramed = ahead ? silhouetteShare(x, z, gy, fx, fz, ...STANDARD_HULL, cam, fw, right, up, tx, ty) : 0;
     const distM = Math.hypot(points[0][0] - cam.x, points[0][1] - cam.y, points[0][2] - cam.z);
     // the foreground (media wave m1, 2026-10-07: a burnt truck's cargo box filled the bottom of S04 at 2 s, clear of every
     // sightline): each record nearer the lens than the hull, its solids' corners on screen, the union clipped to the frame,
@@ -617,7 +626,7 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     perSample.push({ tMs: t, seen: inView, centred, clear: !isBlocked && blockedRays === 0, distM: +distM.toFixed(1),
       wire: +wire.toFixed(3), wireKind, wireHero, burstCut, burstSevere, plumeCut,
       muzzle: muzzleS ? muzzleS.map((v) => +v.toFixed(3)) : null, gunRoom, sliced, stacked, overlap: +overlap.toFixed(3), turretOverlap: +turretOverlap.toFixed(3), merger, mergerKind,
-      box, whole, size: box ? +((box[3] - box[1]) / 2).toFixed(3) : 0, share: +share.toFixed(4), veil: +veil.toFixed(3), veilBy, fore: { share: +foreShare.toFixed(3), kind: foreKind, distM: foreDist == null ? null : +foreDist.toFixed(2), lens: +lensShare.toFixed(3), lensKind, zone: +zoneShare.toFixed(3), zoneKind, clutter: +clutter.toFixed(3), clutterKind, cover: +cover.toFixed(3), coverKind, shrine: +shrine.toFixed(3), shrineKind },
+      box, whole, size: box ? +((box[3] - box[1]) / 2).toFixed(3) : 0, share: +share.toFixed(4), framed: +lensFramed.toFixed(4), veil: +veil.toFixed(3), veilBy, fore: { share: +foreShare.toFixed(3), kind: foreKind, distM: foreDist == null ? null : +foreDist.toFixed(2), lens: +lensShare.toFixed(3), lensKind, zone: +zoneShare.toFixed(3), zoneKind, clutter: +clutter.toFixed(3), clutterKind, cover: +cover.toFixed(3), coverKind, shrine: +shrine.toFixed(3), shrineKind },
       at: [+x.toFixed(2), +z.toFixed(2)], eye: [+cam.x.toFixed(2), +cam.y.toFixed(2), +cam.z.toFixed(2)], facing,
       pitchDeg: +(Math.asin(Math.max(-1, Math.min(1, fw[1]))) * 180 / Math.PI).toFixed(1), heightM: +(cam.y - model.heightAt(cam.x, cam.z)).toFixed(1) });
   }
