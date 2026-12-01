@@ -70,7 +70,7 @@
     "src/vehicles/profiles/centurionFamily.ts": {"start":1909},
     "src/vehicles/profiles/challenger.ts": {"start":4027,"bumps":[{"to":4028,"why":"gun-collar-fleet-280: the L30 boot rings on the bore through onBore (its import)"}]},
     "src/vehicles/profiles/kit.ts": {"start":4071},
-    "src/vehicles/profiles/leopard.ts": {"start":12119},
+    "src/vehicles/profiles/leopard.ts": {"start":12119,"bumps":[{"to":12120,"why":"gun-collar-fleet-280: the KF51-U's round gun parts on the bore through onBore (+1, the source note)"}]},
     "src/vehicles/profiles/misc.ts": {"start":4069},
     "src/vehicles/profiles/oplotBM.ts": {"start":1582},
     "src/vehicles/profiles/pattonCast.ts": {"start":4256},

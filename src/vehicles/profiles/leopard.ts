@@ -51,7 +51,7 @@ import { LEOPARD_IMPROVED_HULL_WIDTH_SCALE } from './leopardImprovedHull.ts';
 import { LEOPARD_2_RUNNING_GEAR } from './leopardA6XWheels.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import type { VehicleProfileRecord } from '../profileBuilderAdapter.ts';
-import type { PolyMultiLoftRing } from '../factoryGeometry.ts';
+import { onBore, type PolyMultiLoftRing } from '../factoryGeometry.ts';
 import type { RuntimeValue } from '../../runtimeTypes.ts';
 import { mount as wrapMount } from './fittingMount.ts';
 import { sectionSolid } from './sectionSolid.ts';
@@ -9593,8 +9593,9 @@ function* buildKF51OwnerExactSteps(P: TankBuilderPort): TankProfileBuild {
       [0.02, 0.33], [0.20, 0.20], [0.32, 0.04], [0.32, -0.20]] as const)
       .map(([z, y]) => [-z, y] as [number, number]);
     P.addGunExtra(KIT.xform(sectionSolid([{ z: -0.42, ring: cowlRing }, { z: 0.42, ring: cowlRing }]), 0, 0, 0, 0, Math.PI / 2, 0));
-    P.addGunExtra(cylZ(0.150, 1.25, kf51bGunSegments, 0.270), 0, 0.010, 0.645); // conical mantlet
-    P.addGunExtraDark(cylZ(0.175, 0.12, 6), 0, 0.012, 1.31);                  // armored hexagonal nose clamp
+    // gun-collar-fleet-280: round parts on the bore, radius = old underside depth (each lies inside its old self)
+    onBore((g, x, y, z) => P.addGunExtra(g, x, y, z), 0.140, 1.25, 0.645, kf51bGunSegments, 0.260); // conical mantlet
+    onBore((g, x, y, z) => P.addGunExtraDark(g, x, y, z), 0.163, 0.12, 1.31, 6); // armored hexagonal nose clamp
     P.addGunExtraDark(cylZ(0.027, 0.105, 8), 0.120, 0.155, 0.80);             // recessed coax aperture
     P.addGunExtraDark(cylZ(0.018, 0.090, 8), -0.120, 0.165, 0.66);            // paired boresight aperture
 
@@ -9603,10 +9604,10 @@ function* buildKF51OwnerExactSteps(P: TankBuilderPort): TankProfileBuild {
     // thermal-jacket courses, hard cinch rings and an offset MRS enclosure make
     // the gun resolve as engineered hardware rather than one stretched pipe.
     buildGun(P, { len: 5.30, r: 0.064, sleeve: false, collar: false, baseR: 0.105 });
-    P.add('gun', cylZ(0.098, 1.34, kf51bGunSegments, 0.108), 0, 0.012, 2.02);
-    P.add('gun', cylZ(0.088, 1.72, kf51bGunSegments, 0.096), 0, 0.006, 3.55);
-    for (const [z, radius] of [[1.37, 0.112], [2.70, 0.108], [4.42, 0.098]] as const) {
-      P.add('gunDark', cylZ(radius, 0.052, kf51bGunSegments), 0, 0.008, z);
+    onBore((g, x, y, z) => P.add('gun', g, x, y, z), 0.086, 1.34, 2.02, kf51bGunSegments, 0.096);
+    onBore((g, x, y, z) => P.add('gun', g, x, y, z), 0.082, 1.72, 3.55, kf51bGunSegments, 0.090);
+    for (const [z, radius] of [[1.37, 0.104], [2.70, 0.100], [4.42, 0.090]] as const) {
+      onBore((g, x, y, z) => P.add('gunDark', g, x, y, z), radius, 0.052, z, kf51bGunSegments);
     }
   };
   buildKF51OwnerExactGunStage1();
