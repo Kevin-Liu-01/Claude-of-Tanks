@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { worldModel, sightBlockers, insideRecord } from './world-model.mjs';
 import { hullOf, propProblems } from './route-check.mjs';
-import { lensReport, absoluteShots, crushTimes } from './lens-check.mjs';
+import { lensReport, absoluteShots, crushTimes, lensGrazes, LENS_GRAZE_SHARE } from './lens-check.mjs';
 
 // A synthetic battlefield in the lab's dump format: a flat 200 m square (one hill), and on the hero's lane a fence
 // (crushable), a stone wall (overrun 2.2 m/s), a bunker (999) beside it, a utility pole and a tree with its canopy.
@@ -147,6 +147,23 @@ assert.equal(lensReport(parkedAt(0, 30, fixedAt([-9, 1.6, 30], [0, 1.2, 30]), sc
 const inBush = lensReport(parkedAt(0, 30, fixedAt([-5, 1.2, 30], [0, 1.2, 30]), scene), shrubbed);
 assert.ok(inBush.inside > 0.9, `a lens inside a crown is caught (${inBush.inside})`);
 assert.equal(lensReport(parkedAt(0, 30, fixedAt([-5, 3.0, 30], [0, 1.2, 30]), scene), shrubbed).inside, 0, 'a lens over the crown is not');
+
+// A thing at the lens (280, s294: the lens passed 0.12 m from a well, whose roof crossed the whole frame for 200 ms,
+// clear of every sightline to the hull). Planted: a 2.6 m well 0.16 m from a 2.1 m lens, ahead and to its left, the
+// hull 10 m on: it grazes the lens and fails the bar. Controls: the same well 40 m off grazes nothing; low sandbags 2 m
+// ahead (s322's) crowd the frame's bottom but are no graze.
+const lensBy = (obstacle) => lensReport(parkedAt(0, 30, fixedAt([-10, 2.1, 30.5], [0, 1.2, 30])),
+  worldModel({ ...features, obstacles: [...features.obstacles, obstacle] }));
+const wellAt = (dz) => ({ k: 'well', b: [-9.9, 0, 30.62 + dz, -8.4, 2.6, 32.12 + dz] });
+const grazed = lensBy(wellAt(0));
+assert.ok(grazed.perSample[0].fore.lens > LENS_GRAZE_SHARE && grazed.perSample[0].fore.lensKind === 'well',
+  `a well at the lens covers its frame (${JSON.stringify(grazed.perSample[0].fore)})`);
+assert.ok(lensGrazes(grazed).length > 0 && lensGrazes(grazed)[0].kind === 'well', 'and fails the lens bar');
+const wellAway = lensBy(wellAt(40));
+assert.deepEqual([wellAway.perSample[0].fore.lens, lensGrazes(wellAway)], [0, []], 'the same well 40 m off grazes nothing');
+const sandbags = lensBy({ k: 'sandbagwall', b: [-8, 0, 29.2, -7.2, 1.0, 31.8], c: 1.5 });
+assert.ok(sandbags.perSample[0].fore.share > 0.01 && sandbags.perSample[0].fore.lens === 0 && !lensGrazes(sandbags).length,
+  `sandbags 2 m ahead crowd the frame but graze nothing (${JSON.stringify(sandbags.perSample[0].fore)})`);
 
 // The gun's room (composition wave c3: barrels cut by the frame's edge): a broadside hull 15 m off keeps about a quarter
 // of the frame ahead of its muzzle (the Leopard's reaches 7.1 m from its centre); 10 m off, the muzzle is past the edge.

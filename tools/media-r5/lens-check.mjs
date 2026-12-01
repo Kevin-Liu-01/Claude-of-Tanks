@@ -21,6 +21,22 @@ export const FORE_SHARE = 0.04;
  *  screen box. Houses that line a street stand at the frame's sides and stay out of it; a roof or a wreck under the
  *  lens is in it. */
 export const FORE_ZONE = 0.03;
+/** (280) A thing this near the lens (its nearest point, metres) grazes it: the lens passes beside or under it, and
+ *  whatever of it reaches the frame is a blur across the shot (s294: a well's roof at 0.12 m crossed 56 % to all of the
+ *  frame, clear of the hero's sightlines). `fore.lens` is the largest share of the frame such a thing covers. */
+export const LENS_GRAZE_M = 1;
+/** (280) The share of the frame the solids within LENS_GRAZE_M of the lens may cover, together, at any sample. Calibrated
+ *  on the three pilots' frames: s294's laundry line 0.17-0.30 at 3.6-3.8 s and its well 0.25 at 4.1 s (0.14 at 4.0 s,
+ *  its farther posts uncounted) fail; s307 and s322 graze nothing (0). Set in the fleet's gap, which runs to 0.12 and
+ *  resumes at 0.19. A near prop past the metre is no graze: s322's sandbags at 2 m and s294's wagon at 1.7 m crowd the
+ *  frame's bottom alike, and FORE_ZONE and the framing score judge that. */
+export const LENS_GRAZE_SHARE = 0.15;
+/** The samples where a thing at the lens covers more than LENS_GRAZE_SHARE of the frame (take-bars fails a take on one;
+ *  the motion search rejects the move). */
+export function lensGrazes(report) {
+  return (report?.perSample ?? []).filter((p) => (p.fore?.lens ?? 0) > LENS_GRAZE_SHARE)
+    .map((p) => ({ tMs: p.tMs, share: p.fore.lens, kind: p.fore.lensKind }));
+}
 /** Roadside shrines (combat round, 2026-10-13: a wayside cross by the Verdant road covered s225's hero over its last
  *  second while the sightline test passed it, thin as it is): a cross, calvary, shrine, statue, monument, obelisk or
  *  grave in front of the hull counts toward the foreground's cover of it however low or crushable. */
@@ -288,7 +304,7 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     // crushed by then are left out. Low cover counts here (composition wave c3, 2026-10-08: of the 41 frames both critics
     // flagged FOREGROUND, the hedgehogs, fences, benches, crates and drums under the lens scored nothing while the
     // sightlines' low-cover rule left them out; it cannot hide a hull, but it crowds the frame).
-    let foreShare = 0, foreKind = null, zoneShare = 0, zoneKind = null, clutter = 0, clutterKind = null;
+    let foreShare = 0, foreKind = null, foreDist = null, lensShare = 0, lensKind = null, zoneShare = 0, zoneKind = null, clutter = 0, clutterKind = null;
     // cover: the largest share of the hull's visible screen box (clipped to the frame) that one standing thing nearer
     // the lens hides (anything from LOW_COVER_M up); shrine: the same for the roadside shrines, whatever their height
     let cover = 0, coverKind = null, shrine = 0, shrineKind = null;
@@ -301,21 +317,36 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     for (const r of nearby) {
       if (r.treeIdx != null || r.canopyR || crushed(r)) continue;
       const nx = Math.max(r.min[0], Math.min(cam.x, r.max[0])), ny = Math.max(r.min[1], Math.min(cam.y, r.max[1])), nz = Math.max(r.min[2], Math.min(cam.z, r.max[2]));
-      if (Math.hypot(nx - cam.x, ny - cam.y, nz - cam.z) > distM - 3) continue;
-      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+      const nearM = Math.hypot(nx - cam.x, ny - cam.y, nz - cam.z);
+      if (nearM > distM - 3) continue;
+      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity, g0 = Infinity, g1 = -Infinity, h0 = Infinity, h1 = -Infinity;
       for (const o of solidsOf(r)) {
         if (o.canopy) continue;
+        // the lens graze counts the solids within LENS_GRAZE_M of the lens, together (280): a compound's one record spans
+        // a courtyard the lens may cross (s26: 40 solids over 23 x 14 m, the lens inside its box and in none of them),
+        // and a well is 39 small solids whose roof, posts and rim cross the frame as one
+        let s0 = Infinity, s1 = -Infinity, t0 = Infinity, t1 = -Infinity, behind = false, gx = [Infinity, -Infinity], gy = [Infinity, -Infinity], gz = [Infinity, -Infinity];
         for (const lx of [-o.hw, o.hw]) for (const lz of [-o.hl, o.hl]) for (const qy of [o.y0, o.y1]) {
           const qx = o.cx + o.c * lx + o.s * lz, qz = o.cz - o.s * lx + o.c * lz;
+          gx[0] = Math.min(gx[0], qx); gx[1] = Math.max(gx[1], qx); gy[0] = Math.min(gy[0], qy); gy[1] = Math.max(gy[1], qy); gz[0] = Math.min(gz[0], qz); gz[1] = Math.max(gz[1], qz);
           const d = [qx - cam.x, qy - cam.y, qz - cam.z], depth = d[0] * fw[0] + d[1] * fw[1] + d[2] * fw[2];
-          if (depth <= 0.3) continue;
+          if (depth <= 0.3) { behind = true; continue; }
           const sx = (d[0] * right[0] + d[1] * right[1] + d[2] * right[2]) / depth / tx, sy = (d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) / depth / ty;
-          a0 = Math.min(a0, sx); a1 = Math.max(a1, sx); b0 = Math.min(b0, sy); b1 = Math.max(b1, sy);
+          s0 = Math.min(s0, sx); s1 = Math.max(s1, sx); t0 = Math.min(t0, sy); t1 = Math.max(t1, sy);
         }
+        a0 = Math.min(a0, s0); a1 = Math.max(a1, s1); b0 = Math.min(b0, t0); b1 = Math.max(b1, t1);
+        const solidM = Math.hypot(Math.max(gx[0] - cam.x, 0, cam.x - gx[1]), Math.max(gy[0] - cam.y, 0, cam.y - gy[1]), Math.max(gz[0] - cam.z, 0, cam.z - gz[1]));
+        if (solidM > LENS_GRAZE_M || s1 === -Infinity) continue;
+        // a solid reaching behind the lens spans the frame's side it stands on, to the edge, as a shrub's crown does below
+        if (behind) { if (s0 > 0) s1 = 1; else if (s1 < 0) s0 = -1; t0 = Math.min(t0, -1); }
+        g0 = Math.min(g0, s0); g1 = Math.max(g1, s1); h0 = Math.min(h0, t0); h1 = Math.max(h1, t1);
       }
+      const gw = Math.min(1, g1) - Math.max(-1, g0), gh = Math.min(1, h1) - Math.max(-1, h0);
+      const grazeShare = gw > 0 && gh > 0 ? (gw * gh) / 4 : 0;
+      if (grazeShare > lensShare) { lensShare = grazeShare; lensKind = r.kind; }
       const w = Math.min(1, a1) - Math.max(-1, a0), h = Math.min(1, b1) - Math.max(-1, b0);
       const share = w > 0 && h > 0 ? (w * h) / 4 : 0;
-      if (share > foreShare) { foreShare = share; foreKind = r.kind; }
+      if (share > foreShare) { foreShare = share; foreKind = r.kind; foreDist = nearM; }
       if (share > clutter && r.kind !== 'structure' && r.max[1] - r.min[1] <= 4) { clutter = share; clutterKind = r.kind; }
       if (seenBox && seenBox[2] > seenBox[0] && seenBox[3] > seenBox[1]) {
         const ow = Math.min(a1, seenBox[2]) - Math.max(a0, seenBox[0]), oh = Math.min(b1, seenBox[3]) - Math.max(b0, seenBox[1]);
@@ -343,7 +374,8 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
       if (behind && a1 > -Infinity) { if (a0 > 0) a1 = 1; else if (a1 < 0) a0 = -1; b0 = Math.min(b0, -1); }
       const w = Math.min(1, a1) - Math.max(-1, a0), h = Math.min(1, b1) - Math.max(-1, b0);
       const share = w > 0 && h > 0 ? (w * h) / 4 : 0;
-      if (share > foreShare) { foreShare = share; foreKind = sh.kind; }
+      if (share > foreShare) { foreShare = share; foreKind = sh.kind; foreDist = Math.max(0, ring); }
+      if (ring <= LENS_GRAZE_M && share > lensShare) { lensShare = share; lensKind = sh.kind; }
       if (share > clutter) { clutter = share; clutterKind = sh.kind; }
       const zw = Math.min(0.6, a1) - Math.max(-0.6, a0), zh = Math.min(zoneTop, b1) - Math.max(-1, b0);
       const zone = zw > 0 && zh > 0 ? (zw * zh) / 4 : 0;
@@ -469,7 +501,7 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     perSample.push({ tMs: t, seen: inView, centred, clear: !isBlocked && blockedRays === 0, distM: +distM.toFixed(1),
       wire: +wire.toFixed(3), wireKind, wireHero, burstCut, burstSevere, plumeCut,
       muzzle: muzzleS ? muzzleS.map((v) => +v.toFixed(3)) : null, gunRoom, sliced, stacked, overlap: +overlap.toFixed(3), turretOverlap: +turretOverlap.toFixed(3), merger, mergerKind,
-      box, whole, size: box ? +((box[3] - box[1]) / 2).toFixed(3) : 0, fore: { share: +foreShare.toFixed(3), kind: foreKind, zone: +zoneShare.toFixed(3), zoneKind, clutter: +clutter.toFixed(3), clutterKind, cover: +cover.toFixed(3), coverKind, shrine: +shrine.toFixed(3), shrineKind },
+      box, whole, size: box ? +((box[3] - box[1]) / 2).toFixed(3) : 0, fore: { share: +foreShare.toFixed(3), kind: foreKind, distM: foreDist == null ? null : +foreDist.toFixed(2), lens: +lensShare.toFixed(3), lensKind, zone: +zoneShare.toFixed(3), zoneKind, clutter: +clutter.toFixed(3), clutterKind, cover: +cover.toFixed(3), coverKind, shrine: +shrine.toFixed(3), shrineKind },
       at: [+x.toFixed(2), +z.toFixed(2)], eye: [+cam.x.toFixed(2), +cam.y.toFixed(2), +cam.z.toFixed(2)], facing,
       pitchDeg: +(Math.asin(Math.max(-1, Math.min(1, fw[1]))) * 180 / Math.PI).toFixed(1), heightM: +(cam.y - model.heightAt(cam.x, cam.z)).toFixed(1) });
   }
