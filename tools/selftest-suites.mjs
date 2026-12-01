@@ -1014,6 +1014,11 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/media-production/pipeline.selftest.mjs',
     // 2026-11-02 audit S5: cinema's lease-over exit is its own number, not the selftests' STARVED 75
     'tools/media-production/lease-exit.selftest.mjs',
+    // 2026-11-30 (map-landmarks-280): the picker's 33 saved lenses (each MapId has one; the loop derived from it, periodic
+    // through the Studio's rail sampler; one-removed control) and the hover loops' crossfade wrap (a free-running emitter
+    // fails raw and passes through the dissolve; frame 0 untouched)
+    'tools/media-production/mapsR1Lenses.selftest.mjs',
+    'tools/media-production/loopWrap.selftest.mjs',
     'tools/media-r5/motion-type.selftest.mjs',
     'tools/media-r5/site50.selftest.mjs',
     'tools/media-r5/motion.selftest.mjs',

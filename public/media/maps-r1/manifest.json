@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "author": "Kevin B. Liu",
   "copyright": "Copyright © 2026 Kevin B. Liu",
-  "description": "The battlefield picker's card stills: each battlefield's signature at its default hour, filmed by the deterministic Scene Studio on release 251 (media lane, 2026-10-26).",
+  "description": "The battlefield picker's card stills and hover loops: each battlefield's signature at its default hour, filmed by the deterministic Scene Studio on release 280 from the lenses saved in tools/media-production/maps-r1-lenses (map-landmarks-280, 2026-12-01; first filmed on 251, 2026-10-26). Moon has a new lens (Kevin 2026-12-01: the station moved in 278).",
   "maps": [
     {
       "id": "verdant",
@@ -14,19 +14,19 @@
             "path": "/media/maps-r1/verdant-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 42836
+            "bytes": 40344
           },
           {
             "path": "/media/maps-r1/verdant-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 143754
+            "bytes": 138190
           },
           {
             "path": "/media/maps-r1/verdant-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 300620
+            "bytes": 298246
           }
         ]
       },
@@ -36,7 +36,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1066590
+        "bytes": 982719
       }
     },
     {
@@ -48,19 +48,19 @@
             "path": "/media/maps-r1/desert-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 34630
+            "bytes": 35132
           },
           {
             "path": "/media/maps-r1/desert-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 110210
+            "bytes": 112594
           },
           {
             "path": "/media/maps-r1/desert-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 262796
+            "bytes": 256336
           }
         ]
       },
@@ -70,7 +70,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1077566
+        "bytes": 997299
       }
     },
     {
@@ -82,19 +82,19 @@
             "path": "/media/maps-r1/winter-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 38252
+            "bytes": 40328
           },
           {
             "path": "/media/maps-r1/winter-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 120646
+            "bytes": 126520
           },
           {
             "path": "/media/maps-r1/winter-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 270826
+            "bytes": 269754
           }
         ]
       },
@@ -104,7 +104,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1093011
+        "bytes": 1035984
       }
     },
     {
@@ -116,19 +116,19 @@
             "path": "/media/maps-r1/urban-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 40696
+            "bytes": 40918
           },
           {
             "path": "/media/maps-r1/urban-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 143252
+            "bytes": 145458
           },
           {
             "path": "/media/maps-r1/urban-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 306846
+            "bytes": 301168
           }
         ]
       },
@@ -138,7 +138,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1067357
+        "bytes": 982852
       }
     },
     {
@@ -150,19 +150,19 @@
             "path": "/media/maps-r1/coastal-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 42438
+            "bytes": 41080
           },
           {
             "path": "/media/maps-r1/coastal-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 146652
+            "bytes": 138514
           },
           {
             "path": "/media/maps-r1/coastal-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 302730
+            "bytes": 296014
           }
         ]
       },
@@ -172,7 +172,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1075797
+        "bytes": 1001086
       }
     },
     {
@@ -184,19 +184,19 @@
             "path": "/media/maps-r1/autumn-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 43658
+            "bytes": 42274
           },
           {
             "path": "/media/maps-r1/autumn-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 141784
+            "bytes": 140462
           },
           {
             "path": "/media/maps-r1/autumn-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 293142
+            "bytes": 284806
           }
         ]
       },
@@ -206,7 +206,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1089053
+        "bytes": 1015082
       }
     },
     {
@@ -218,19 +218,19 @@
             "path": "/media/maps-r1/steppe-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 43132
+            "bytes": 42186
           },
           {
             "path": "/media/maps-r1/steppe-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 147026
+            "bytes": 143008
           },
           {
             "path": "/media/maps-r1/steppe-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 313524
+            "bytes": 298156
           }
         ]
       },
@@ -240,7 +240,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1076143
+        "bytes": 988619
       }
     },
     {
@@ -252,19 +252,19 @@
             "path": "/media/maps-r1/railyard-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 43594
+            "bytes": 43068
           },
           {
             "path": "/media/maps-r1/railyard-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 143906
+            "bytes": 139190
           },
           {
             "path": "/media/maps-r1/railyard-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 292840
+            "bytes": 292680
           }
         ]
       },
@@ -274,7 +274,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1072189
+        "bytes": 981460
       }
     },
     {
@@ -286,19 +286,19 @@
             "path": "/media/maps-r1/frontier-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 40948
+            "bytes": 40768
           },
           {
             "path": "/media/maps-r1/frontier-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 137426
+            "bytes": 134466
           },
           {
             "path": "/media/maps-r1/frontier-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 292674
+            "bytes": 290324
           }
         ]
       },
@@ -308,7 +308,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1073665
+        "bytes": 985100
       }
     },
     {
@@ -320,19 +320,19 @@
             "path": "/media/maps-r1/fjord-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 16468
+            "bytes": 16306
           },
           {
             "path": "/media/maps-r1/fjord-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 52598
+            "bytes": 49680
           },
           {
             "path": "/media/maps-r1/fjord-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 131918
+            "bytes": 123038
           }
         ]
       },
@@ -342,7 +342,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1068532
+        "bytes": 974629
       }
     },
     {
@@ -354,19 +354,19 @@
             "path": "/media/maps-r1/delta-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 33684
+            "bytes": 32680
           },
           {
             "path": "/media/maps-r1/delta-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 111816
+            "bytes": 110274
           },
           {
             "path": "/media/maps-r1/delta-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 280960
+            "bytes": 272794
           }
         ]
       },
@@ -376,7 +376,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1074306
+        "bytes": 987911
       }
     },
     {
@@ -388,19 +388,19 @@
             "path": "/media/maps-r1/badlands-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 25054
+            "bytes": 25430
           },
           {
             "path": "/media/maps-r1/badlands-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 88630
+            "bytes": 88048
           },
           {
             "path": "/media/maps-r1/badlands-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 224448
+            "bytes": 219816
           }
         ]
       },
@@ -410,7 +410,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1065444
+        "bytes": 971720
       }
     },
     {
@@ -422,19 +422,19 @@
             "path": "/media/maps-r1/monsoon-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 45276
+            "bytes": 45146
           },
           {
             "path": "/media/maps-r1/monsoon-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 151630
+            "bytes": 142308
           },
           {
             "path": "/media/maps-r1/monsoon-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 314948
+            "bytes": 299584
           }
         ]
       },
@@ -444,7 +444,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1081911
+        "bytes": 1007657
       }
     },
     {
@@ -456,19 +456,19 @@
             "path": "/media/maps-r1/alpine-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 29182
+            "bytes": 33990
           },
           {
             "path": "/media/maps-r1/alpine-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 103014
+            "bytes": 115142
           },
           {
             "path": "/media/maps-r1/alpine-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 261604
+            "bytes": 258164
           }
         ]
       },
@@ -478,7 +478,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1065812
+        "bytes": 993001
       }
     },
     {
@@ -490,19 +490,19 @@
             "path": "/media/maps-r1/caldera-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 23316
+            "bytes": 25778
           },
           {
             "path": "/media/maps-r1/caldera-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 80378
+            "bytes": 79098
           },
           {
             "path": "/media/maps-r1/caldera-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 189382
+            "bytes": 187250
           }
         ]
       },
@@ -512,7 +512,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1071090
+        "bytes": 1005541
       }
     },
     {
@@ -524,19 +524,19 @@
             "path": "/media/maps-r1/foundry-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 21720
+            "bytes": 21346
           },
           {
             "path": "/media/maps-r1/foundry-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 67286
+            "bytes": 62236
           },
           {
             "path": "/media/maps-r1/foundry-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 162260
+            "bytes": 161136
           }
         ]
       },
@@ -546,7 +546,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1070793
+        "bytes": 956707
       }
     },
     {
@@ -558,19 +558,19 @@
             "path": "/media/maps-r1/ruinspires-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 25178
+            "bytes": 25010
           },
           {
             "path": "/media/maps-r1/ruinspires-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 73702
+            "bytes": 73674
           },
           {
             "path": "/media/maps-r1/ruinspires-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 175564
+            "bytes": 164512
           }
         ]
       },
@@ -580,7 +580,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1066756
+        "bytes": 969646
       }
     },
     {
@@ -592,19 +592,19 @@
             "path": "/media/maps-r1/blackglass-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 41762
+            "bytes": 38348
           },
           {
             "path": "/media/maps-r1/blackglass-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 137614
+            "bytes": 133312
           },
           {
             "path": "/media/maps-r1/blackglass-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 320416
+            "bytes": 317908
           }
         ]
       },
@@ -614,7 +614,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1076009
+        "bytes": 991090
       }
     },
     {
@@ -626,19 +626,19 @@
             "path": "/media/maps-r1/titan_gorge-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 30486
+            "bytes": 29228
           },
           {
             "path": "/media/maps-r1/titan_gorge-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 93338
+            "bytes": 89794
           },
           {
             "path": "/media/maps-r1/titan_gorge-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 212994
+            "bytes": 203714
           }
         ]
       },
@@ -648,7 +648,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1082251
+        "bytes": 1008685
       }
     },
     {
@@ -660,19 +660,19 @@
             "path": "/media/maps-r1/skybridge-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 34764
+            "bytes": 36066
           },
           {
             "path": "/media/maps-r1/skybridge-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 109714
+            "bytes": 111760
           },
           {
             "path": "/media/maps-r1/skybridge-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 278932
+            "bytes": 264996
           }
         ]
       },
@@ -682,7 +682,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1077619
+        "bytes": 981923
       }
     },
     {
@@ -694,19 +694,19 @@
             "path": "/media/maps-r1/polders-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 41902
+            "bytes": 40874
           },
           {
             "path": "/media/maps-r1/polders-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 145772
+            "bytes": 143346
           },
           {
             "path": "/media/maps-r1/polders-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 319168
+            "bytes": 314924
           }
         ]
       },
@@ -716,7 +716,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1085559
+        "bytes": 1008461
       }
     },
     {
@@ -728,19 +728,19 @@
             "path": "/media/maps-r1/copper_mesa-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 45452
+            "bytes": 49052
           },
           {
             "path": "/media/maps-r1/copper_mesa-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 148866
+            "bytes": 160568
           },
           {
             "path": "/media/maps-r1/copper_mesa-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 325810
+            "bytes": 324820
           }
         ]
       },
@@ -750,7 +750,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1087406
+        "bytes": 999688
       }
     },
     {
@@ -762,19 +762,19 @@
             "path": "/media/maps-r1/airfield-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 38942
+            "bytes": 37466
           },
           {
             "path": "/media/maps-r1/airfield-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 132348
+            "bytes": 131532
           },
           {
             "path": "/media/maps-r1/airfield-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 321330
+            "bytes": 308338
           }
         ]
       },
@@ -784,7 +784,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1075550
+        "bytes": 980997
       }
     },
     {
@@ -796,19 +796,19 @@
             "path": "/media/maps-r1/oasis-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 42374
+            "bytes": 47564
           },
           {
             "path": "/media/maps-r1/oasis-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 146288
+            "bytes": 181790
           },
           {
             "path": "/media/maps-r1/oasis-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 309524
+            "bytes": 372108
           }
         ]
       },
@@ -818,7 +818,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1102921
+        "bytes": 1060956
       }
     },
     {
@@ -830,19 +830,19 @@
             "path": "/media/maps-r1/whiteout-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 23376
+            "bytes": 22670
           },
           {
             "path": "/media/maps-r1/whiteout-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 75750
+            "bytes": 75180
           },
           {
             "path": "/media/maps-r1/whiteout-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 178050
+            "bytes": 171944
           }
         ]
       },
@@ -852,7 +852,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1089028
+        "bytes": 1016050
       }
     },
     {
@@ -864,19 +864,19 @@
             "path": "/media/maps-r1/orchard-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 40772
+            "bytes": 39502
           },
           {
             "path": "/media/maps-r1/orchard-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 135050
+            "bytes": 130174
           },
           {
             "path": "/media/maps-r1/orchard-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 325166
+            "bytes": 311826
           }
         ]
       },
@@ -886,7 +886,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1080622
+        "bytes": 1035847
       }
     },
     {
@@ -898,19 +898,19 @@
             "path": "/media/maps-r1/longleaf-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 42188
+            "bytes": 43254
           },
           {
             "path": "/media/maps-r1/longleaf-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 146116
+            "bytes": 143622
           },
           {
             "path": "/media/maps-r1/longleaf-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 301612
+            "bytes": 289996
           }
         ]
       },
@@ -920,7 +920,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1069250
+        "bytes": 1019105
       }
     },
     {
@@ -932,19 +932,19 @@
             "path": "/media/maps-r1/mangrove-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 19852
+            "bytes": 18872
           },
           {
             "path": "/media/maps-r1/mangrove-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 71080
+            "bytes": 66698
           },
           {
             "path": "/media/maps-r1/mangrove-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 180938
+            "bytes": 173068
           }
         ]
       },
@@ -954,7 +954,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1076344
+        "bytes": 985566
       }
     },
     {
@@ -966,19 +966,19 @@
             "path": "/media/maps-r1/saltwind-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 24602
+            "bytes": 25016
           },
           {
             "path": "/media/maps-r1/saltwind-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 80020
+            "bytes": 84614
           },
           {
             "path": "/media/maps-r1/saltwind-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 207706
+            "bytes": 207480
           }
         ]
       },
@@ -988,7 +988,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1071539
+        "bytes": 990327
       }
     },
     {
@@ -1000,19 +1000,19 @@
             "path": "/media/maps-r1/reservoir-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 31406
+            "bytes": 29700
           },
           {
             "path": "/media/maps-r1/reservoir-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 109236
+            "bytes": 108034
           },
           {
             "path": "/media/maps-r1/reservoir-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 285550
+            "bytes": 275778
           }
         ]
       },
@@ -1022,7 +1022,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1088601
+        "bytes": 1003614
       }
     },
     {
@@ -1034,19 +1034,19 @@
             "path": "/media/maps-r1/mars-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 44264
+            "bytes": 51266
           },
           {
             "path": "/media/maps-r1/mars-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 140202
+            "bytes": 156820
           },
           {
             "path": "/media/maps-r1/mars-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 317368
+            "bytes": 316900
           }
         ]
       },
@@ -1056,7 +1056,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1081846
+        "bytes": 999868
       }
     },
     {
@@ -1068,19 +1068,19 @@
             "path": "/media/maps-r1/moon-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 16142
+            "bytes": 17486
           },
           {
             "path": "/media/maps-r1/moon-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 49482
+            "bytes": 50072
           },
           {
             "path": "/media/maps-r1/moon-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 116110
+            "bytes": 113532
           }
         ]
       },
@@ -1090,7 +1090,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1081018
+        "bytes": 1017659
       }
     },
     {
@@ -1102,19 +1102,19 @@
             "path": "/media/maps-r1/cliffbridge-640.webp",
             "width": 640,
             "height": 360,
-            "bytes": 44518
+            "bytes": 43934
           },
           {
             "path": "/media/maps-r1/cliffbridge-1280.webp",
             "width": 1280,
             "height": 720,
-            "bytes": 149204
+            "bytes": 144176
           },
           {
             "path": "/media/maps-r1/cliffbridge-1920.webp",
             "width": 1920,
             "height": 1080,
-            "bytes": 309308
+            "bytes": 295082
           }
         ]
       },
@@ -1124,7 +1124,7 @@
         "width": 960,
         "height": 540,
         "seconds": 6.0,
-        "bytes": 1080882
+        "bytes": 991865
       }
     }
   ]

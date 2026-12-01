@@ -1,0 +1,73 @@
+{
+  "map": "copper_mesa",
+  "hour": "day",
+  "seed": 5000,
+  "camera": {
+    "pos": [
+      83.0014,
+      22.8744,
+      150.6937
+    ],
+    "lookAt": [
+      -0.8805,
+      -1.9727,
+      216.3012
+    ],
+    "fov": 37.9951,
+    "rollDeg": -0.0008
+  },
+  "groundY": 0.8661,
+  "loop": {
+    "direction": -1,
+    "offsetDeg": 0,
+    "camera": {
+      "pos": [
+        89.2487,
+        23.3539,
+        159.9384
+      ],
+      "lookAt": [
+        19.9858,
+        4.2316,
+        199.9954
+      ],
+      "fov": 37.9964,
+      "rollDeg": -0.002
+    },
+    "groundY": 1.331,
+    "measured": {
+      "swingDeg": -15.993,
+      "push": 0.0502,
+      "heightChange_m": -2.159,
+      "axisGap_m": 0.001,
+      "rule": {
+        "swingDeg": -16,
+        "push": 0.05,
+        "heightChange_m": 0
+      }
+    }
+  },
+  "provenance": {
+    "method": "fitted to the 251 card still (2026-10-26) on the 280 world, map-landmarks-280, 2026-11-30",
+    "card": {
+      "points": 1603,
+      "rms1920": 0.8450173363954695,
+      "p90": 1.2335606133886579,
+      "edgesWithin3px": 0.610964188423376,
+      "fov": 37.9951,
+      "pass": false
+    },
+    "loop0": {
+      "sameAsCard": null,
+      "points": 1052,
+      "rms1920": 1.342788173247768,
+      "rms": null,
+      "fov": 37.9964
+    },
+    "bars": {
+      "registered": "edge FAIL (registered bar)",
+      "geometry": "PASS (re-registered 2026-11-30, cause: the world changed)"
+    },
+    "newLens": false
+  }
+}

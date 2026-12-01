@@ -1,0 +1,73 @@
+{
+  "map": "cliffbridge",
+  "hour": "day",
+  "seed": 5000,
+  "camera": {
+    "pos": [
+      -184.3126,
+      27.8837,
+      -16.1047
+    ],
+    "lookAt": [
+      -11.6283,
+      -24.007,
+      -0.968
+    ],
+    "fov": 41.995,
+    "rollDeg": 0.0046
+  },
+  "groundY": -34.1424,
+  "loop": {
+    "direction": -1,
+    "offsetDeg": 0,
+    "camera": {
+      "pos": [
+        -180.2654,
+        26.8298,
+        -41.571
+      ],
+      "lookAt": [
+        0.0406,
+        -27.5312,
+        0.0392
+      ],
+      "fov": 42.0025,
+      "rollDeg": -0.001
+    },
+    "groundY": -35.1887,
+    "measured": {
+      "swingDeg": -15.99,
+      "push": 0.0501,
+      "heightChange_m": 0.878,
+      "axisGap_m": 0.002,
+      "rule": {
+        "swingDeg": -16,
+        "push": 0.05,
+        "heightChange_m": 0
+      }
+    }
+  },
+  "provenance": {
+    "method": "fitted to the 251 card still (2026-10-26) on the 280 world, map-landmarks-280, 2026-11-30",
+    "card": {
+      "points": 1714,
+      "rms1920": 0.685037138828784,
+      "p90": 1.0005135353360768,
+      "edgesWithin3px": 0.23677417798470557,
+      "fov": 41.995,
+      "pass": false
+    },
+    "loop0": {
+      "sameAsCard": null,
+      "points": 906,
+      "rms1920": 1.044989144412571,
+      "rms": null,
+      "fov": 42.0025
+    },
+    "bars": {
+      "registered": "edge FAIL (registered bar)",
+      "geometry": "PASS (re-registered 2026-11-30, cause: the world changed)"
+    },
+    "newLens": false
+  }
+}
