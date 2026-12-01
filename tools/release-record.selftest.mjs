@@ -24,7 +24,12 @@ try {
   const git = (...args) => execFileSync('git', ['-c', 'user.email=selftest@example.invalid', '-c', 'user.name=selftest', ...args],
     { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   git('init', '-q');
-  git('commit', '-q', '--allow-empty', '-m', 'release: the selftest commit');
+  // (release-version-280) deploy reads the release from package.json at the commit and refuses one not past docs/DEPLOYS.md
+  mkdirSync(join(repo, 'docs'));
+  writeFileSync(join(repo, 'package.json'), '{"name":"fixture","version":"280.0.0"}\n');
+  writeFileSync(join(repo, 'docs', 'DEPLOYS.md'), '| 279.1 | then | 69a9fdcb5 | Release 279.1 |\n');
+  git('add', 'package.json', 'docs/DEPLOYS.md');
+  git('commit', '-q', '-m', 'release: the selftest commit');
   const sha = git('rev-parse', 'HEAD'), sha12 = sha.slice(0, 12);
   for (const name of ['rooms', 'telemetry']) mkdirSync(join(repo, 'cloudflare', name), { recursive: true });
   const assets = join(repo, '.vercel', 'output', 'static', 'assets');

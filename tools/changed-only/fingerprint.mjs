@@ -160,10 +160,38 @@ export function readRowsAsync(root, env, tableModule = null, { groups, watch: wa
  * differs between in-sync installs of one lock by npm's peer flags) and NODE_OPTIONS (the chain sets its tools' own; a
  * heap cap decides nothing); installDrift holds the install to the lock instead. A change runs every step on every id.
  */
-export function toolchainOf(root, hashFile = (file) => (existsSync(file) ? sha256(readFileSync(file)) : 'missing')) {
+export function toolchainOf(root, readLock = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null)) {
+  const lock = readLock(resolve(root, 'package-lock.json'));
   const parts = [`schema:${SCHEMA}`, `node:${process.version}`, `platform:${process.platform}/${process.arch}`,
-    `package-lock:${hashFile(resolve(root, 'package-lock.json'))}`];
+    `package-lock:${lock == null ? 'missing' : lockDigest(lock)}`];
   return { toolchain: H(...parts), parts };
+}
+
+/** The root package's version every lock digest reads (the version the lock carried when the recorded keys were made). */
+export const LOCK_ROOT_VERSION_KEY = '1.0.0';
+
+/**
+ * package-lock.json's part of the toolchain: its bytes with the root package's own version read as LOCK_ROOT_VERSION_KEY
+ * (release-version-280). package.json's version is the release (Kevin 2026-12-01: 280.0.0, 280.1.0, ...) and npm mirrors
+ * it into the lock's top level and its "" package; a release bump changes no tool, so it must not run every step on every
+ * id. Every other byte keys as before (a dependency edit still moves the toolchain); a lock that does not parse keys raw.
+ */
+export function lockDigest(text) {
+  let keyed = String(text);
+  try {
+    const lock = JSON.parse(keyed);
+    const pinAt = (version, from) => {
+      const field = new RegExp(`("version"\\s*:\\s*)${JSON.stringify(version).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g');
+      field.lastIndex = from;
+      const match = field.exec(keyed);
+      if (match) keyed = `${keyed.slice(0, match.index)}${match[1]}${JSON.stringify(LOCK_ROOT_VERSION_KEY)}${keyed.slice(match.index + match[0].length)}`;
+    };
+    // npm writes name, version first at the top level and in the "" package, so each field's first occurrence is its own
+    if (typeof lock?.version === 'string') pinAt(lock.version, 0);
+    const rootAt = keyed.search(/""\s*:\s*\{/);
+    if (typeof lock?.packages?.['']?.version === 'string' && rootAt >= 0) pinAt(lock.packages[''].version, rootAt);
+  } catch { /* an unparsed lock keys on its raw bytes */ }
+  return sha256(keyed);
 }
 
 /** What moved between a table's toolchain and `parts` (this run's), part by part; a table recorded before 268 keeps
@@ -319,7 +347,10 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
   }
 
   // Toolchain: what runs every tool (toolchainOf). A change runs every step on every id.
-  const { toolchain: actualToolchain, parts: toolchainParts } = toolchainOf(root, graph.hashFile);
+  // (the lock read through the graph, so an overlaid tree's lock is the one keyed)
+  const { toolchain: actualToolchain, parts: toolchainParts } = toolchainOf(root, (file) => {
+    try { return graph.readText(file); } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+  });
   // toolchainOverride (the freshness receipt only): judge the tree as though it ran on the manifest's toolchain, so a
   // Node or lockfile change on this machine is reported apart instead of marking every id.
   const toolchain = toolchainOverride ?? actualToolchain;
