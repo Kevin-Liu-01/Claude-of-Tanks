@@ -6,12 +6,13 @@ import { mkdtempSync, writeFileSync, rmSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MAP_IDS } from '../../src/world/maps/catalog.ts';
-import { LOOP, STORYBOARD_MS, TAKE_MS, loopKeys, loopPose, loopScene, readLens, requireLenses, stillScene, validateLens } from './mapsR1Lenses.mjs';
+import { LOOP, STORYBOARD_MS, TAKE_MS, lensOrigin, loopKeys, loopPose, loopScene, readLens, requireLenses, stillScene, validateLens } from './mapsR1Lenses.mjs';
 import { WRAP } from './loopWrap.mjs';
 import { normalizeStoryboard, sampleCameraRail } from '../../src/game/studioTimeline.ts';
 
 const lensFor = (map, over = {}) => ({ map, hour: 'day', seed: 5000, groundY: 10,
-  camera: { pos: [100, 40, 0], lookAt: [0, 12, 0], fov: 42, rollDeg: 0 }, loop: { direction: 1, offsetDeg: 0 }, ...over });
+  camera: { pos: [100, 40, 0], lookAt: [0, 12, 0], fov: 42, rollDeg: 0 }, loop: { direction: 1, offsetDeg: 0 },
+  provenance: { card: { points: 400, rms1920: 0.9 }, newLens: false }, ...over });
 const close = (a, b, why, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${why}: ${a} vs ${b}`);
 
 // the loop is the lens's: both ends the card pose, the far end swung 16 degrees and pushed in 5%, height kept
@@ -80,10 +81,26 @@ const close = (a, b, why, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${wh
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
+// the fit check: a fitted lens passes the fit bar; a new lens names who chose it, when and why; anything else is refused
+{
+  assert.equal(lensOrigin(lensFor('verdant')), 'fitted');
+  const fitted = (card) => lensFor('verdant', { provenance: { card, newLens: false } });
+  assert.throws(() => validateLens(fitted({ points: 400, rms1920: 2.4 }), 'verdant'), /fails the fit bar/, 'control: RMS over the bar');
+  assert.throws(() => validateLens(fitted({ points: 5, rms1920: 0.5 }), 'verdant'), /fails the fit bar/, 'control: too few points');
+  assert.throws(() => validateLens(lensFor('verdant', { provenance: undefined }), 'verdant'), /fails the fit bar/, 'control: no provenance');
+  const chosen = { by: 'Kevin', date: '2026-12-01', reason: 'the station moved' };
+  assert.equal(lensOrigin(lensFor('verdant', { provenance: { newLens: chosen } })), 'new', 'a new lens is not held to the fit bar');
+  assert.throws(() => validateLens(lensFor('verdant', { provenance: { newLens: true } }), 'verdant'), /without by, date and reason/,
+    'control: a bare newLens flag is not a reason');
+  assert.throws(() => validateLens(lensFor('verdant', { provenance: { newLens: { ...chosen, reason: ' ' } } }), 'verdant'), /reason/);
+}
+
 // the real set: every MapId has a lens, and every lens derives its loop
 const lenses = requireLenses(MAP_IDS);
+const newLenses = lenses.filter(lens => lensOrigin(lens) === 'new').map(lens => lens.map);
+assert.deepEqual(newLenses, ['moon'], 'moon is the one new lens (Kevin, 2026-12-01); every other lens is fitted');
 for (const lens of lenses) {
   const scene = loopScene(lens, loopKeys(lens).map(() => lens.groundY));
   assert.deepEqual(scene.storyboard.shots.find(shot => shot.tMs === WRAP.runInMs).pos, (readLens(lens.map).loop.camera ?? lens.camera).pos);
 }
-console.log(`mapsR1Lenses selftest: ${lenses.length} lenses, loops derived; one-removed control fails`);
+console.log(`mapsR1Lenses selftest: ${lenses.length} lenses (${lenses.length - newLenses.length} fitted, new: ${newLenses.join(', ')}), loops derived; one-removed, off-bar and unnamed-new-lens controls fail`);

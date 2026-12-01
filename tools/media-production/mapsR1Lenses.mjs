@@ -29,6 +29,28 @@ export const STILL_FX_MS = 2000;
 
 const vec3 = (value) => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
 
+/** The fit check (the geometry bar, re-registered 2026-11-30): a fitted lens's card fit has at least `points` inliers at
+ *  an RMS of at most `rms1920` px at 1920. */
+export const FIT_BAR = Object.freeze({ points: 6, rms1920: 2.0 });
+
+/** How a lens was made, from its provenance: 'fitted' (fitted to the 251 card still and passing FIT_BAR) or 'new' (a
+ *  lens someone chose instead, recorded as provenance.newLens {by, date, reason}). A new lens is not held to the fit bar,
+ *  because nothing was fitted; it must say who chose it, when and why, so no lens skips the fit check unnamed. Throws with
+ *  the reason when a lens is neither. (Moon, 2026-12-01: Kevin chose a new lens; the station moved in round 278.) */
+export function lensOrigin(lens) {
+  const p = lens?.provenance;
+  if (p?.newLens) {
+    const n = p.newLens;
+    if (![n.by, n.date, n.reason].every(v => typeof v === 'string' && v.trim())) throw Error('new lens without by, date and reason');
+    return 'new';
+  }
+  const card = p?.card;
+  if (!(card?.points >= FIT_BAR.points && card?.rms1920 <= FIT_BAR.rms1920)) {
+    throw Error(`not a new lens, and its card fit fails the fit bar (${card?.points} points, RMS ${card?.rms1920})`);
+  }
+  return 'fitted';
+}
+
 /** Throws unless `lens` is a well-formed lens for `id`. */
 export function validateLens(lens, id) {
   const why = [];
@@ -52,6 +74,7 @@ export function validateLens(lens, id) {
     else if (!Number.isFinite(lens.loop.groundY) || !(lc.pos[1] > lens.loop.groundY)) why.push('loop.groundY');
     else if (Math.hypot(lc.pos[0] - lc.lookAt[0], lc.pos[2] - lc.lookAt[2]) < 1) why.push('loop: no horizontal subject distance');
   }
+  try { lensOrigin(lens); } catch (error) { why.push(error.message); }
   if (why.length) throw Error(`maps-r1 lens ${id}: ${why.join('; ')}`);
   return lens;
 }
