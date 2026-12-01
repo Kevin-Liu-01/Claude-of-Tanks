@@ -14,7 +14,7 @@
 
 // The run-in is 1.5 s so a dissolve (at most 1 s) takes no frame from the take's first spline segment, whose clamped
 // neighbour bends the camera off the periodic path (the closing segment has a key past the take's end for the same reason).
-export const WRAP = Object.freeze({ runInMs: 1500, dissolveMs: 1000 });
+export const WRAP = Object.freeze({ runInMs: 1500, dissolveMs: 500 });
 
 /**
  * The output frames of a loop of `frames` frames at `fps` from a take of runIn + frames rendered frames: for output k,
