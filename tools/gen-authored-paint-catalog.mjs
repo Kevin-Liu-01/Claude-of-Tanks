@@ -190,14 +190,31 @@ const publishedLabel = new Map([...published.matchAll(/\{id: '([^']+)',[^\n]*?la
 const holdsName = (e) => (publishedLabel.get(e.id) === e.label ? 1 : 0);
 const seen = new Map();
 for (const e of entries) { const k = e.label; seen.set(k, (seen.get(k) || 0) + 1); }
-const counters = new Map();
 const byFamily = entries.slice().sort((a, b) => (b.sourceTankIds.length - a.sourceTankIds.length) || (holdsName(b) - holdsName(a))
   || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-for (const e of byFamily) {
-  if ((seen.get(e.label) || 0) > 1) {
-    const n = (counters.get(e.label) || 0) + 1; counters.set(e.label, n);
-    const suffix = ROMAN[n - 1] ?? ` ${n}`; e.label = `${e.label}${suffix}`; e.labelZh = `${e.labelZh}${suffix}`;
-  }
+// A published paint keeps its numeral too (280: the Leopard 1A5 DK's own paint joining the Danish three-tones renamed the
+// 2A5 DK's "IV" and the M41 DK-1's "V"): each family's published labels hold their numbers, and a paint new to the family
+// takes the lowest number free (one, the bare name, included).
+const suffixOf = (n) => (n === 1 ? '' : ROMAN[n - 1] ?? ` ${n}`);
+const publishedNumber = (e) => {
+  const label = publishedLabel.get(e.id);
+  if (label === undefined) return null;
+  for (let n = 1; n <= ROMAN.length + 20; n++) if (label === `${e.label}${suffixOf(n)}`) return n;
+  return null;
+};
+const familyNumbers = new Map();
+for (const e of byFamily.filter((x) => (seen.get(x.label) || 0) > 1)) {
+  const used = familyNumbers.get(e.label) ?? new Set();
+  familyNumbers.set(e.label, used);
+  const kept = publishedNumber(e);
+  e.number = kept && !used.has(kept) ? kept : null;
+  if (e.number) used.add(e.number);
+}
+for (const e of byFamily.filter((x) => (seen.get(x.label) || 0) > 1)) {
+  const used = familyNumbers.get(e.label);
+  if (!e.number) { let n = 1; while (used.has(n)) n++; e.number = n; used.add(n); }
+  const suffix = suffixOf(e.number); e.label = `${e.label}${suffix}`; e.labelZh = `${e.labelZh}${suffix}`;
+  delete e.number;
 }
 const ids = entries.map((e) => e.id);
 if (new Set(ids).size !== ids.length) throw new Error('duplicate paint ids');
