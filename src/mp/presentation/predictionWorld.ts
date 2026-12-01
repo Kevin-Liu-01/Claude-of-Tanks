@@ -94,7 +94,7 @@ interface AuthorityHull {
   seen: boolean;
   /** The presented state the pose overrides (attitude and body read through it), and the pose at the stepped tick. */
   base: TankState | null;
-  state: TankState;
+  pose: TankState;
   entity: { spec: CollidableTank['spec']; state: TankState };
 }
 
@@ -107,7 +107,7 @@ function placeHull(hull: AuthorityHull, ticks: number): void {
   const row = hull.row;
   const lead = Math.max(-MAX_HULL_LEAD_TICKS, Math.min(MAX_HULL_LEAD_TICKS, ticks)) * TICK_S;
   const turn = hull.yawRate * lead;
-  const pos = hull.state.pos;
+  const pos = hull.pose.pos;
   pos.x = dequantizePosition(row.x);
   pos.y = dequantizePosition(row.y);
   pos.z = dequantizePosition(row.z);
@@ -121,7 +121,7 @@ function placeHull(hull: AuthorityHull, ticks: number): void {
     pos.x += radius * (Math.cos(track) - Math.cos(track + turn));
     pos.z += radius * (Math.sin(track + turn) - Math.sin(track));
   }
-  hull.state.yaw = dequantizeAngle(row.yaw) + turn;
+  hull.pose.yaw = dequantizeAngle(row.yaw) + turn;
 }
 
 /** The hull's motion from its new row and its previous one (null: its first row), carried along its yaw when the pair is no motion. */
@@ -242,8 +242,8 @@ export function createPredictionWorld({
       if (row.entityId === authority.row.entityId) continue;
       let hull = hulls.get(row.entityId);
       if (!hull) {
-        const state = { pos: { x: 0, y: 0, z: 0 }, yaw: 0 } as unknown as TankState;
-        hull = { row, yawRate: 0, track: 0, trackSpeed: 0, seen: true, base: null, state, entity: { spec: ownSpec, state } };
+        const pose = { pos: { x: 0, y: 0, z: 0 }, yaw: 0 } as unknown as TankState;
+        hull = { row, yawRate: 0, track: 0, trackSpeed: 0, seen: true, base: null, pose, entity: { spec: ownSpec, state: pose } };
         observeHullMotion(hull, row, null);
         hulls.set(row.entityId, hull);
       } else if (row.tick > hull.row.tick) observeHullMotion(hull, row, hull.row);
@@ -262,12 +262,12 @@ export function createPredictionWorld({
     if (!hull) return other;
     if (hull.base !== other.state) {
       // the attitude and the body read through to the presented state; the pose is the authority's
-      const pos = hull.state.pos;
-      hull.state = Object.create(other.state, { pos: { value: pos, writable: true }, yaw: { value: hull.state.yaw, writable: true } }) as TankState;
+      const pos = hull.pose.pos;
+      hull.pose = Object.create(other.state, { pos: { value: pos, writable: true }, yaw: { value: hull.pose.yaw, writable: true } }) as TankState;
       hull.base = other.state;
     }
     hull.entity.spec = other.spec;
-    hull.entity.state = hull.state;
+    hull.entity.state = hull.pose;
     return hull.entity;
   };
   /** Overlap of the own hull at `frame` with `other`'s hull, into `out`; false when apart. */
