@@ -50,6 +50,25 @@ const FLEET = {
   cv90105_tml: { r2: 'triage' },
   // KF51-U mantlet cone, hex clamp, jacket courses and cinch rings (leopard.ts): on the bore, radius = old underside.
   kf51_u: { r2: 'triage' },
+  // Source-eccentric parts, pinned (Main 2026-11-30): each stays off the bore in height as its source measures it.
+  // M1A1 family bore evacuator: r .183 about an axis 18 mm over the bore (m1a1GunMount.ts:86-88, the sliced model).
+  ...Object.fromEntries(['m1a1', 'm1a1ha', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'ua_m1a1',
+    'm1a1_aim_sa_aus'].map((id) => [id, { r2: true, pins: [{ slot: 'gun', fwdMm: [1785, 1805], dvMm: [17, 19] }] }])),
+  // Challenger 3 TD evacuator 3 cm high of the bore line, the oracle's 2.063 centre (challenger3Td.ts:397-400).
+  ...Object.fromEntries(['challenger3_td', 'challenger3_td_rws'].map((id) => [id,
+    { r2: true, pins: [{ slot: 'gun', fwdMm: [1965, 2545], dvMm: [25, 34] }] }])),
+  // M48A5 / Magach 3 evacuator band, 15 mm offset in the measured tube table (pattonCast.ts:2593).
+  ...Object.fromEntries(['m48a5_patton', 'magach3'].map((id) => [id,
+    { r2: true, pins: [{ slot: 'gun', fwdMm: [2340, 2356], dvMm: [14, 16] }] }])),
+  // K1A1 KM256 eccentric evacuator (k1a1_x.md:90 "an eccentric evacuator, not a concentric long taper"); the XK2
+  // reuses the K1A1's gun (its real CN08 is concentric: a fidelity card for later, not this lane).
+  ...Object.fromEntries(['k1a1', 'xk2_black_panther'].map((id) => [id,
+    { r2: true, pins: [{ slot: 'gun', fwdMm: [1725, 2292], dvMm: [26, 36] }] }])),
+  // C1 Ariete preserie gun-shield collar, 30 mm over the bore so its underside holds the published -4.3/-5.3 stops
+  // (misc.ts:805-808). A known compromise: the photo (Ariete_front_view.JPG) shows a round collar about the tube;
+  // centring it at its true radius moved 62 floors, and the underside radius would shrink it 60 mm. Centre it when the
+  // curve owner re-derives the stops (TESTS-OWED).
+  c1_ariete_preserie: { r2: 'triage', pins: [{ slot: 'gunMount', fwdMm: [1515, 1525], dvMm: [29, 31] }] },
   // Leopard 2A6 shoulder and evacuator (leopardA6X.ts, Leo2A6M_li.jpg): on the bore at their own radii.
   leo2a6: { r2: true }, leo2a6_ua: { r2: true },
   // T-90A Vladimir boot-shoulder ring (t90X.ts vMantlet): centred in x like its boot; its height follows the boot,
