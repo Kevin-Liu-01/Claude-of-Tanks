@@ -185,10 +185,12 @@ const lowMoves = (kind) => [1, -1].flatMap((s) => [
     { tMs: 0, frame: 'travel', lookFrame: 'travel', orbit: s * 24, radius: 10.5, lift: 4.2, fov: 41.3, lookHero: [0, 2.5, 2.2] },
     { tMs: Math.round(DUR * 0.5), frame: 'travel', lookFrame: 'travel', orbit: s * 34, radius: 14, lift: 5.2, fov: 32.6, lookHero: [0, 2.5, 2.2] },
     { tMs: 'end', frame: 'travel', lookFrame: 'travel', orbit: s * 44, radius: 18, lift: 6.4, fov: 26, lookHero: [0, 2.5, 2.2] }]],
+  // (281, Kevin on the high, far camera: the hero 15-25 % of the frame all take under a lens 25-30 m out and 6-9 m up;
+  // lens-check.mjs heroShare read 8-10 % in every beat) the long-lens track runs 16-19 m out and 4-6 m up
   ...(kind === 'scene' || kind === 'battle' ? [[`teleTrack${s > 0 ? 'R' : 'L'}`, [
-    { tMs: 0, frame: 'travel', lookFrame: 'travel', orbit: s * 40, radius: 30, lift: 6, fov: 26, lookHero: [0, 2, 1.2] },
-    { tMs: Math.round(DUR * 0.5), frame: 'travel', lookFrame: 'travel', orbit: s * 58, radius: 25, lift: 7.5, fov: 27, lookHero: [0, 1.5, 1.2] },
-    { tMs: 'end', frame: 'travel', lookFrame: 'travel', orbit: s * 74, radius: 28, lift: 9, fov: 28, lookHero: [0, 1, 1.1] }]]] : []),
+    { tMs: 0, frame: 'travel', lookFrame: 'travel', orbit: s * 40, radius: 19, lift: 4.2, fov: 26, lookHero: [0, 2, 1.2] },
+    { tMs: Math.round(DUR * 0.5), frame: 'travel', lookFrame: 'travel', orbit: s * 58, radius: 16, lift: 5.2, fov: 27, lookHero: [0, 1.5, 1.2] },
+    { tMs: 'end', frame: 'travel', lookFrame: 'travel', orbit: s * 74, radius: 18, lift: 6.2, fov: 28, lookHero: [0, 1, 1.1] }]]] : []),
 ]);
 
 /** Route leads (2026-10-08: in Steinburg's narrow streets every low orbit and every lens offset along the hull's heading
