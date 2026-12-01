@@ -10,7 +10,7 @@
 // Rasters draw each master onto a canvas in one headless browser (3 GB heap), so only pure-path SVGs are size-faithful;
 // the marks are pure paths by design. Run node tools/sync-brand-marks.mjs after this for the boot card.
 import { launchGuardedBrowser } from './browser-launch.mjs';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -188,6 +188,19 @@ const masters = {
 {
   const motion = brandMarkMotionSVG(106, PAPER, TUNGSTEN).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
   masters['title-card.svg'] = lockupTall(PAPER, TUNGSTEN, `<g class="cot-mark--motion">${place(motion, TANK, TALL.x, TALL.top, TALL.width)}</g>`);
+}
+// (arch-26) --check: the SVG masters against public/brand, nothing written, no browser (tools/generated-freshness.selftest.mjs);
+// the rasters and manifest need the browser and stay unchecked
+if (process.argv.includes('--check')) {
+  const stale = Object.entries(masters).filter(([name, text]) => {
+    try { return readFileSync(join(OUT, name), 'utf8') !== text; } catch { return true; }
+  }).map(([name]) => name);
+  if (stale.length) {
+    console.error(`brand-marks: ${stale.length} SVG master(s) differ from src/ui/brandMark.ts: ${stale.join(', ')}; run node tools/brand-marks.mjs`);
+    process.exit(1);
+  }
+  console.log('brand-marks:', Object.keys(masters).length, 'SVG masters current');
+  process.exit(0);
 }
 mkdirSync(OUT, { recursive: true });
 for (const [name, text] of Object.entries(masters)) writeFileSync(join(OUT, name), text);

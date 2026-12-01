@@ -68,7 +68,10 @@ const brandTop = Object.fromEntries(BRAND_TOP.map((file) => [file, edit(file)]))
 const brand = dueAfter(brandTop);
 assert.deepEqual(counts(brand, [...TANK_STEPS, ...WORLD]), every([...TANK_STEPS, ...WORLD], 0), '273.1 replayed marks no step');
 const brandThen = dueAfter(brandTop, 'then');
-assert.deepEqual(counts(brandThen, [...TANK_STEPS, ...WORLD]), { ...every(TANK_STEPS, 0), ...every(WORLD, MAPS), icons: ALL },
+// the world steps 273 had: their tools reached src/authorship.ts, which names docs/ATTRIBUTION.md (arch-26's
+// deployObjectives bake never did, so 273's keys mark none of its maps)
+const WORLD_273 = ['wreckPlan', 'collision', 'trenches'];
+assert.deepEqual(counts(brandThen, [...TANK_STEPS, ...WORLD]), { ...every(TANK_STEPS, 0), ...every(WORLD, 0), ...every(WORLD_273, MAPS), icons: ALL },
   'control: under 273\'s keys it marks every map (docs/ATTRIBUTION.md, which src/authorship.ts only names) and icons on every id '
   + '(tools/media-r5/motion, which media-r5/paths.mjs only names); centering\'s route table is out of its page since 274');
 for (const name of ['centering', 'icons']) {
