@@ -1,7 +1,7 @@
 // tools/webp-codec.mjs — the asset tools' WebP encode and RGBA decode through libwebp's own command-line tools (texture-diet-277).
 //
 // cwebp and dwebp (libwebp, `brew install webp`) are the encoder the repository's asset tools already call
-// (tools/map-thumbs.mjs). Nothing here is a hand edit: a tool hands RGBA (or an image file) and the cwebp arguments, and gets
+// (tools/media-production/publish.mjs). Nothing here is a hand edit: a tool hands RGBA (or an image file) and the cwebp arguments, and gets
 // the encoded bytes back; the version string goes in every ledger the tools write, since another libwebp may encode other
 // bytes for the same pixels.
 //   decodeRgba(file)            -> { width, height, rgba: Uint8Array } (JPEG, PNG or WebP; JPEG through cwebp's libjpeg)

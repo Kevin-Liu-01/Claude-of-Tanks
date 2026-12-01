@@ -536,9 +536,11 @@ development manuals or another tool, or included in the small maintained-rig
 set enforced by `public-repo-hygiene.selftest.mjs`. One-off visual experiments
 and superseded probes remain available through Git history instead of shipping
 in every public checkout.
-Generators must preserve typed output: `tools/map-thumbs.mjs`, for example,
-writes `src/ui/mapThumbs.ts` so regeneration cannot restore a deleted `.js`
-owner. After new map art is published (map thumbs or media cards), run
+Generators must preserve typed output: a generator writes the `.ts` owner so
+regeneration cannot restore a deleted `.js` one. Map art has one route:
+`npm run media:capture -- --task=maps`, a review, then `npm run media:publish`
+(each battlefield's hero, card and picker thumb under `public/maps/`, and the
+production manifest's rows). After it, run
 `node tools/map-lqip.mjs`: it writes the battle loading screen's blurred
 per-map placeholders (`src/ui/mapLqip.ts`, a lazy chunk) and the art's band
 colours (`src/ui/mapArtTones.ts`, the gradient under the art), checked by

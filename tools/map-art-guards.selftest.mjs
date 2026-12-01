@@ -1,15 +1,22 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import { MAP_IDS } from '../src/world/maps/catalog.ts';
-import { MAP_ART_VIEWS, preflightMapArt, requireNative4kPng, requireRequestedViews,
-  requireNativeCapture, requireMinimapCapture } from './map-art-guards.mjs';
+import { MAP_HEROES, MAP_THUMBS } from '../src/ui/mapThumbs.ts';
+import { requireNative4kPng, requireRequestedViews, requireNativeCapture, requireMinimapCapture } from './map-art-guards.mjs';
 
-assert.deepEqual(Object.keys(MAP_ART_VIEWS), MAP_IDS);
-assert.ok(MAP_IDS.includes('moon') && MAP_IDS.includes('cliffbridge'), 'new battlefields have native-art contracts');
+// Every battlefield has its art, named by its id: the rows src/ui/mapThumbs.ts keeps by hand, and the files
+// npm run media:publish writes (hero, card, picker thumb).
+assert.deepEqual(Object.keys(MAP_THUMBS), MAP_IDS, 'MAP_THUMBS has one row per MAP_IDS id, in order');
+assert.deepEqual(Object.keys(MAP_HEROES), MAP_IDS, 'MAP_HEROES has one row per MAP_IDS id, in order');
+for (const id of MAP_IDS) {
+  assert.equal(MAP_THUMBS[id], `/maps/thumbs/${id}.webp`);
+  assert.equal(MAP_HEROES[id], `/maps/${id}.webp`);
+  for (const path of [`public/maps/${id}.webp`, `public/maps/cards/${id}.webp`, `public/maps/thumbs/${id}.webp`]) {
+    assert.ok(existsSync(new URL(`../${path}`, import.meta.url)), `${id}: ${path} is published`);
+  }
+}
 assert.throws(() => requireRequestedViews(['battlefield'], ['typo']), /requested screenshot/);
 assert.throws(() => requireRequestedViews(['battlefield'], ['battlefield', 'battlefield']), /requested screenshot/);
 assert.deepEqual(requireRequestedViews(['one', 'two'], ['two', 'one']), ['two', 'one']);
@@ -26,8 +33,6 @@ assert.throws(() => requireMinimapCapture(result, 'mangrove'), /verified texture
 
 const fixture = mkdtempSync(join(tmpdir(), 'cot-map-art-guards-'));
 try {
-  const shots = join(fixture, 'shots');
-  mkdirSync(shots);
   const pngHeader = (width, height) => {
     const bytes = Buffer.alloc(24);
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(bytes);
@@ -35,21 +40,12 @@ try {
     bytes.writeUInt32BE(width, 16); bytes.writeUInt32BE(height, 20);
     return bytes;
   };
-  for (const view of Object.values(MAP_ART_VIEWS)) writeFileSync(join(shots, `${view}.png`), pngHeader(3840, 2160));
-  preflightMapArt({ shotsDir: shots, rootDir: fixture });
-  assert.throws(() => preflightMapArt({ only: ['bogus'], shotsDir: shots, rootDir: fixture }), /unknown/);
-  assert.throws(() => preflightMapArt({ only: ['verdant'], shotsDir: shots, rootDir: fixture }), /preserved/);
-  const last = join(shots, 'battlefield_reservoir.png');
-  writeFileSync(last, pngHeader(1440, 900));
-  assert.throws(() => requireNative4kPng(last), /no upscaling/);
-  // The actual generator must reject a bad LAST input before making any output
-  // directory or calling the encoder for an earlier valid input.
-  const run = spawnSync(process.execPath, [fileURLToPath(new URL('./map-thumbs.mjs', import.meta.url)), '--shots-dir', shots],
-    { cwd: fixture, encoding: 'utf8', timeout: 10000 });
-  assert.notEqual(run.status, 0);
-  assert.match(run.stderr, /no upscaling/);
-  assert.equal(existsSync(join(fixture, 'public')), false, 'failed batch does not write earlier assets');
-  writeFileSync(last, Buffer.from('not a PNG'));
-  assert.throws(() => requireNative4kPng(last), /invalid PNG/);
+  const master = join(fixture, 'battlefield_reservoir.png');
+  writeFileSync(master, pngHeader(3840, 2160));
+  requireNative4kPng(master);
+  writeFileSync(master, pngHeader(1440, 900));
+  assert.throws(() => requireNative4kPng(master), /no upscaling/);
+  writeFileSync(master, Buffer.from('not a PNG'));
+  assert.throws(() => requireNative4kPng(master), /invalid PNG/);
 } finally { rmSync(fixture, { recursive: true, force: true }); }
-console.log('map-art-guards.selftest: all catalog views, native4K, strict minimaps, and no partial writes on preflight failure passed');
+console.log('map-art-guards.selftest: every battlefield\'s art rows and files, native 4K masters, pinned 4K captures and strict minimaps passed');

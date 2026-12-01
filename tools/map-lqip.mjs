@@ -12,8 +12,8 @@
 //   for the boot graph (replacing the hand-picked per-biome gradients that left most maps near-black).
 //
 // Usage: node tools/map-lqip.mjs [--only id1,id2]
-// Run after tools/map-thumbs.mjs or after the media pipeline publishes new cards (tools/media-production/publish.mjs).
-// Needs ffmpeg and cwebp on PATH (as tools/map-thumbs.mjs does).
+// Run after the media pipeline publishes new map art (npm run media:publish, tools/media-production/publish.mjs).
+// Needs ffmpeg and cwebp on PATH.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';

@@ -1,10 +1,6 @@
-import { closeSync, existsSync, openSync, readSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { MAP_IDS } from '../src/world/maps/catalog.ts';
-
-export const MAP_ART_VIEWS = Object.freeze(Object.fromEntries(
-  MAP_IDS.map((id) => [id, id === 'verdant' ? 'battlefield' : `battlefield_${id}`]),
-));
+// The capture guards: a native 4K map master (tools/media-production/publish.mjs), a pinned native 4K screenshot and its
+// requested views (tools/screenshot.mjs), a verified tactical-map capture (tools/bake-minimap-assets.mjs).
+import { closeSync, openSync, readSync } from 'node:fs';
 
 /** Header-only validation; no decoded 4K image buffers or writes. */
 export function requireNative4kPng(path) {
@@ -19,20 +15,6 @@ export function requireNative4kPng(path) {
   }
   if (header.readUInt32BE(16) !== 3840 || header.readUInt32BE(20) !== 2160) {
     throw new Error(`native 3840x2160 source required (no upscaling): ${path}`);
-  }
-}
-
-/** Preflight the complete batch before the encoder can overwrite even one asset. */
-export function preflightMapArt({ only = null, shotsDir, rootDir = process.cwd() }) {
-  if (only && (!only.length || new Set(only).size !== only.length ||
-      only.some((id) => !Object.hasOwn(MAP_ART_VIEWS, id)))) {
-    throw new Error('unknown or duplicate --only map ID');
-  }
-  for (const [id, view] of Object.entries(MAP_ART_VIEWS)) {
-    if (!only || only.includes(id)) requireNative4kPng(resolve(shotsDir, `${view}.png`));
-    else for (const path of [`public/maps/${id}.webp`, `public/maps/thumbs/${id}.webp`]) {
-      if (!existsSync(resolve(rootDir, path))) throw new Error(`missing preserved asset: ${path}`);
-    }
   }
 }
 

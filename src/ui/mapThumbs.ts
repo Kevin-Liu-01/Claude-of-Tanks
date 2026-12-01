@@ -1,5 +1,7 @@
-// src/ui/mapThumbs.ts — GENERATED map art served from public/maps/.
-// Regenerate via: node tools/screenshot.mjs --width 3840 --height 2160 --dyn-scale 1 && node tools/map-thumbs.mjs
+// src/ui/mapThumbs.ts — each battlefield's art in public/maps/: the 512x288 picker thumb and the 3840x2160 hero (the
+// 1280x720 card sits beside them in public/maps/cards/). One row per MAP_IDS id, its paths named by the id
+// (tools/map-art-guards.selftest.mjs holds both). The pictures come from one route: npm run media:capture -- --task=maps,
+// review, npm run media:publish (tools/media-production), then node tools/map-lqip.mjs.
 // Empty string = no thumbnail yet; the picker falls back to a CSS gradient.
 
 export const MAP_THUMBS = Object.freeze({
