@@ -27,8 +27,8 @@ export function addNationalReceiver(P:TankBuilderPort,roof:number):void {
 }
 
 export function addNationalMantlet(P:TankBuilderPort,c:NationalModernizationConfig):void {
-  const crown=nationalModernizationDesign(c).roofY-.442,nose=noses[c.package][c.model];
-  const bevel=c.package==='cn'?.065:c.package==='pl'?.040:.025;
+  const crown=nationalModernizationDesign(c).roofY-.442,nose=noses[c.kit][c.model];
+  const bevel=c.kit==='cn'?.065:c.kit==='pl'?.040:.025;
   const ring=(width:number,lo:number,hi:number):SectionPoint[]=>[
     [-width+bevel,lo],[width-bevel,lo],[width,lo+.035],
     [width,hi-bevel],[width-bevel,hi],[-width+bevel,hi],
@@ -53,9 +53,9 @@ export function addNationalMantlet(P:TankBuilderPort,c:NationalModernizationConf
   // not a dark disc that read as a gap round it (the coordinator: close dark gaps with armour; no coax is added).
   nationalGland(P,nose+.013,.035);
   // Country-specific service covers sit on the upper receiving surface.
-  const length=c.package==='ua'?.18:.13,z=nose*.25;
+  const length=c.kit==='ua'?.18:.13,z=nose*.25;
   const y=crown*(1-.18*z/(nose*.52));
-  P.addEquipment('gunMount',KIT.box(c.package==='pl'?.47:.31,.018,length),0,y+.004,z,
+  P.addEquipment('gunMount',KIT.box(c.kit==='pl'?.47:.31,.018,length),0,y+.004,z,
     Math.atan(.18*crown/(nose*.52)),0,0);
 }
 

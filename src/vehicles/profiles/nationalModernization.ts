@@ -139,9 +139,9 @@ function* build(P:TankBuilderPort,c:NationalModernizationConfig):TankProfileBuil
  yield 'fenders';
  const donor=nationalDonorTurret(c.id);
  if(donor){
-  yield* fitDonorTurret(P,c.id,()=>({ua:buildUkraineDonorKit,pl:buildPolandDonorKit,cn:buildChinaDonorKit} as const)[c.package as 'ua'|'pl'|'cn'](P,c));
+  yield* fitDonorTurret(P,c.id,()=>({ua:buildUkraineDonorKit,pl:buildPolandDonorKit,cn:buildChinaDonorKit} as const)[c.kit as 'ua'|'pl'|'cn'](P,c));
   // The Chinese concepts keep their rear field rack (cans and unditching log) on the native transom.
-  if(c.package==='cn')addRearFieldStowage(P,true);
+  if(c.kit==='cn')addRearFieldStowage(P,true);
   if(REAR_SLOPE_DRUM_IDS.has(c.id))addRearSlopeFuelDrums(P);
   P.hullG.userData.familyRebuild={donor:c.donor,package:c.package,model:c.model,revision:7,concept:true,
    preserved:'native-hull-core-running-gear-and-fenders',primaryHull:'donor-with-add-on-modernization',
@@ -150,7 +150,7 @@ function* build(P:TankBuilderPort,c:NationalModernizationConfig):TankProfileBuil
  }
  // Release 227: every Chinese concept carries a donor fleet turret (nationalDonorTurrets.ts); the cast CN turrets are gone.
  // VEH-21 and national-realism-280: so does every Ukrainian and Russian one. The Polish Husarz is the cast path's last.
- if(c.package!=='pl')throw new Error(`${c.id}: the ${c.package} concepts carry donor turrets (nationalDonorTurrets.ts)`);
+ if(c.kit!=='pl')throw new Error(`${c.id}: the ${c.kit} concepts carry donor turrets (nationalDonorTurrets.ts)`);
  buildNationalPoland(P,c);
  yield 'national-package';
  P.add('turret',cylY(.94,.94,.20,64),0,.005,0);

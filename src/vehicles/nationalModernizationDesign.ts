@@ -8,6 +8,6 @@ export const NATIONAL_GUN_PIVOT = [0,.43,.90] as const;
 export const NATIONAL_BARREL_LENGTH = 5.20;
 export const NATIONAL_BARREL_RADIUS = .105;
 export function nationalModernizationDesign(c:NationalModernizationConfig) {
- const design={ua:NATIONAL_UKRAINE_DESIGNS,pl:NATIONAL_POLAND_DESIGNS,cn:NATIONAL_CHINA_DESIGNS,ru:NATIONAL_RUSSIA_DESIGNS}[c.package][c.model];
+ const design={ua:NATIONAL_UKRAINE_DESIGNS,pl:NATIONAL_POLAND_DESIGNS,cn:NATIONAL_CHINA_DESIGNS,ru:NATIONAL_RUSSIA_DESIGNS}[c.kit][c.model];
  return {...design,heightM:design.heightM-NATIONAL_TURRET_DROPS[c.model]};
 }

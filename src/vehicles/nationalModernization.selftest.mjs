@@ -7,7 +7,8 @@ import {auditFleetBalance} from './balanceAudit.ts';
 import {NATIONAL_MODERNIZATION_CONFIG} from './nationalModernizationConfig.ts';
 import {NATIONAL_LEGACY_CONFIG} from './nationalLegacyConfig.ts';
 import {NATIONAL_DONOR_TURRETS} from './nationalDonorTurrets.ts';
-const configs=[...NATIONAL_MODERNIZATION_CONFIG,...NATIONAL_LEGACY_CONFIG.map(c=>({...c,model:c.donor==='t72b3m_2016'?1:2}))];
+// the legacy pair (nationalLegacyConfig.ts) build their own package's kit
+const configs=[...NATIONAL_MODERNIZATION_CONFIG,...NATIONAL_LEGACY_CONFIG.map(c=>({...c,kit:c.package,model:c.donor==='t72b3m_2016'?1:2}))];
 import {NATIONAL_ROOF_LOADOUTS} from './nationalRoofConfig.ts';
 import {auxiliaryWeaponProfile} from './auxiliaryWeapons.ts';
 import {decorManifestFor} from './decorations.ts';
@@ -150,7 +151,7 @@ function physicalMounts(tank,c){
   // rectangle. ERA is removed above: its cassette/lid must not count toward
   // backing thickness. Every chosen station must contain substantial stock.
   if(!donor?.nativeHull)for(const side of [-1,1]){
-   for(const z of skirtProbeStations[c.package][c.model]){
+   for(const z of skirtProbeStations[c.kit][c.model]){
     ray.set(new Vector3(side*3.5,1.0,z),new Vector3(-side,0,0));
     const xs=ray.intersectObjects(skirtStock,false).map(h=>side*h.point.x).filter(x=>x>1.75);
     const thickness=xs.length?Math.max(...xs)-Math.min(...xs):0;
