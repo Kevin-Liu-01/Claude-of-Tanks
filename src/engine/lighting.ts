@@ -55,7 +55,7 @@ import { bindMaterialEnvIntensity } from './materialEnvIntensity.ts';
 import { limitPointLightFalloff } from './renderer.ts';
 import { shapeLampPointLights } from './lampLightShape.ts';
 import { attachMuzzleNearField } from './muzzleNearField.ts';
-import { deferOncePerBattle } from '../game/battleScope.ts';
+import { deferOncePerBattle } from '../battleScope.ts';
 
 /** What sky.ts publishes on scene.userData.atmosphere that the grounded light model reads (sky.ts AtmospherePublishedState). */
 interface AtmosphereLightInputs {

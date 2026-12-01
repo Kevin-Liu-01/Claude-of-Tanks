@@ -1,5 +1,5 @@
 // battleScopedSlots.selftest.mjs (roster-growth-279, Main 2026-11-28): module slots that hold a battle's objects end with
-// the battle's scope (game/battleScope.ts), not with the next battle's write. The class: a slot a battle writes and the
+// the battle's scope (src/battleScope.ts), not with the next battle's write. The class: a slot a battle writes and the
 // next battle overwrites, so the Garage between them keeps the last battle's world casters and hulls. Heap snapshots at
 // the Garage found the lighting's near-vehicle selection and the static shadow cache's caster lists holding them.
 //
@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deferOncePerBattle, endBattleScope, openBattleScope } from './battleScope.ts';
+import { deferOncePerBattle, endBattleScope, openBattleScope } from '../battleScope.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -56,7 +56,7 @@ for (const row of SCOPE_OWNED) assert.deepEqual(rowFails(row, read(row.module)),
 // every deferOncePerBattle user in src has a row
 const sources = readdirSync(join(root, 'src'), { recursive: true }).map(String)
   .filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts')).map((file) => `src/${file.split('\\').join('/')}`);
-const users = sources.filter((path) => path !== 'src/game/battleScope.ts' && read(path).includes('deferOncePerBattle('));
+const users = sources.filter((path) => path !== 'src/battleScope.ts' && read(path).includes('deferOncePerBattle('));
 assert.deepEqual(users.sort(), SCOPE_OWNED.map((row) => row.module).sort(), 'every deferOncePerBattle user is a listed slot');
 // control: lighting with the write's call removed (the slot back to the next battle's overwrite) fails its row
 {

@@ -9,7 +9,7 @@ import { getEntryTelemetry } from '../entry/telemetry.ts';
 import { resolvePresetName } from './quality.ts';
 import { installBlackWorldGuard, type BlackWorldGuard, type BlackWorldGuardPorts, type GuardPost } from './blackWorldGuard.ts';
 import { activeWorld, isBattlefieldRoot } from '../world/activeWorld.ts';
-import { currentBattleScope } from '../game/battleScope.ts';
+import { currentBattleScope } from '../battleScope.ts';
 
 export interface BlackWorldGuardArming {
   renderer: unknown;

@@ -24,7 +24,6 @@ export const PINNED_EDGES = Object.freeze({
     'src/audio/audioEngine.ts -> src/ui/i18n.ts', // T-ui-leaf-1
     'src/audio/lazyAudio.ts -> src/game/killcamScreen.ts', // T-shared-1
     'src/audio/listenerPoseRuntime.ts -> src/game/playerVisibility.ts', // T-shared-1
-    'src/engine/blackWorldGuardInstall.ts -> src/game/battleScope.ts', // T-shared-2
     'src/engine/cameraRig.ts -> src/game/strikeViewState.ts', // T-shared-2
     'src/engine/cameraRig.ts -> src/ui/accessibilityPreferences.ts', // T-ui-leaf-1
     'src/engine/deviceDiag.ts -> src/ui/i18n.ts', // T-ui-leaf-1
