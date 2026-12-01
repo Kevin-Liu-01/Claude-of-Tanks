@@ -211,6 +211,16 @@ for (const [k, id] of order.entries()) {
     ...titles(action, name, nameOf(foes[0]), map, time, zhNameOf(id), zhNameOf(foes[0])) });
 }
 writeFileSync(OUT, `${JSON.stringify([...prior, ...roster].sort((p, q) => p.n - q.n), null, 1)}\n`);
+// a re-planned take that moved drops its motion plan (280: s294's longleaf plan, a route for an ally2 its reservoir set
+// has none of, broke siteScene): a plan fits its take's set, and motion-search writes the new one
+const MOTION_FILE = join(HERE, 'site50-motion.json');
+const movedTakes = roster.filter((r) => { const was = existing.find((e) => e.n === r.n); return was && (was.map !== r.map || was.anchor.join() !== r.anchor.join()); }).map((r) => r.n);
+if (movedTakes.length && existsSync(MOTION_FILE)) {
+  const plan = JSON.parse(readFileSync(MOTION_FILE, 'utf8'));
+  for (const n of movedTakes) delete plan[n];
+  writeFileSync(MOTION_FILE, `${JSON.stringify(plan, null, 1)}\n`);
+  console.log(`[fleet-plan] moved ${movedTakes.map((n) => `s${n}`).join(' ')}: their motion plans dropped (run motion-search --ids=${movedTakes.join(',')})`);
+}
 // every production vehicle's own take, for wherever the site shows that tank (site-media.mjs builds fleet/index.json from
 // it): its fleet take, else its take among the owner's nine, else the first of the fifty it leads
 const TAKES_FILE = join(HERE, 'vehicle-takes.json');
