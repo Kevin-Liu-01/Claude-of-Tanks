@@ -70,7 +70,7 @@
   "chieftain_mk9": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"07a8bbcfbdeebfa4","gun":"f3a5187f7a848fbe"}},
   "christian2": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"6b7f493bc7df3d6a","gun":"d5cd59b10cc8f051"}},
   "cv90": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"dce5e06c97245b70","gun":"4c9acef044dc170f"}},
-  "cv90105_tml": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"6252a63a7151f66b","gun":"892e2c9b63a0f7a2"}},
+  "cv90105_tml": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"6252a63a7151f66b","gun":"80e363e2c105670b"}},
   "cv9035dk": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"2e11378f83a981b5","gun":"a0418345741fb25e"}},
   "cv9040c": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"7b51cc27e3fb3881","gun":"2268e1645c68f88c"}},
   "cv90_mk4": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"540bf7fa7539030b","gun":"b74203f4043013ba"}},

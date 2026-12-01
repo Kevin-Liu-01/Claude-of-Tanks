@@ -46,6 +46,8 @@ const FLEET = {
   chieftain3: { r2: true }, chieftain5: { r2: true },
   // Dardo sleeve flange (dardo.ts): the flange of the on-bore sleeve, 10 mm under it.
   dardo: { r2: true },
+  // CV90105 TML collar and seal (cv90105TmlSourceX.ts): round on the bore; the elliptical boot and bands keep their line.
+  cv90105_tml: { r2: 'triage' },
   // Leopard 2A6 shoulder and evacuator (leopardA6X.ts, Leo2A6M_li.jpg): on the bore at their own radii.
   leo2a6: { r2: true }, leo2a6_ua: { r2: true },
   // T-90A Vladimir boot-shoulder ring (t90X.ts vMantlet): centred in x like its boot; its height follows the boot,
