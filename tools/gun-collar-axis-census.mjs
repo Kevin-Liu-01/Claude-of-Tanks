@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Gun-collar axis census: is every round face of the gun assembly that the bore passes through centred on the bore?
 //
-//   node tools/gun-collar-axis-census.mjs --ids=object292[,b] [--json=path] [--gate] [--seed-collar-dy=<m>]
+//   node tools/gun-collar-axis-census.mjs --ids=object292[,b] [--json=path] [--gate] [--seed-collar-dy=<m> [--seed-slot=<name>]]
 //   node tools/gun-collar-axis-census.mjs --all [--report-mm=5] [--json=path]
 //
 // object292-gun-center-280 (Kevin 2026-11-30, his markup on the Object 292's gunMountDark front face at gun z .6525:
@@ -32,6 +32,8 @@
 // collar face over --report-mm (5) for Main's list.
 // --seed-collar-dy=<m> is the planted control: it lifts every gunMountDark mesh under rig_gun m metres in the gun's own
 // frame before measuring, which must read as an ~m offset (R1) and an uneven reveal (R2) on a coaxial assembly.
+// --seed-slot=<name> lifts that slot's meshes instead (a family whose collars are drawn in 'gun' or 'gunMount'); the
+// mouth object itself never moves, so the lift always reads against the unmoved bore.
 // --gate exits non-zero when a censused tank fails R1 or R2 (collar faces), or has no main-gun mouth.
 import { writeFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -43,7 +45,7 @@ const args = process.argv.slice(2);
 const opt = (name, fallback) => { const hit = args.find((a) => a.startsWith(`--${name}=`)); return hit ? hit.slice(name.length + 3) : fallback; };
 const flag = (name) => args.includes(`--${name}`);
 const MAX_MM = Number(opt('max-mm', '2')), REPORT_MM = Number(opt('report-mm', '5'));
-const SEED_DY = Number(opt('seed-collar-dy', '0'));
+const SEED_DY = Number(opt('seed-collar-dy', '0')), SEED_SLOT = opt('seed-slot', 'gunMountDark');
 const AZ = 24, FRONT_COS = Math.cos(Math.PI / 180), PLANE_MM = 0.25, KEY_MM = 0.1;
 const SEAT_WITHIN_M = 0.02, REVEAL_MIN_M = 0.001, REVEAL_SPREAD_M = 0.002, CUT_PAST_M = 0.001, COLLAR_FACTOR = 3;
 const DARK_SLOT = /^(gunDark|gunMountDark)$/, GATED_SEAT = 'gunMountDark';
@@ -164,7 +166,7 @@ function cutOuter(meshes, s, skip, limit) {
 function census(tank) {
   const root = tank.root, gun = root.getObjectByName('rig_gun');
   nearestLodOnly(root);
-  if (SEED_DY) gun?.traverse((o) => { if (o.isMesh && o.name === 'gunMountDark') o.position.y += SEED_DY; });
+  if (SEED_DY) gun?.traverse((o) => { if (o.isMesh && o.name === SEED_SLOT && !o.userData?.physicalMouth) o.position.y += SEED_DY; });
   root.updateMatrixWorld(true);
   const mouth = gun && mainMouth(gun);
   if (!mouth) return { status: 'no-mouth', faces: [] };
@@ -254,5 +256,5 @@ for (const id of ids) {
   await betweenBuilds();
 }
 if (opt('json', '')) writeFileSync(opt('json', ''), `${JSON.stringify({ maxMm: MAX_MM, reportMm: REPORT_MM, seedCollarDy: SEED_DY, rows: report }, null, 1)}\n`);
-console.log(`gun-collar-axis-census: ${report.length} ids, ${failures} failing (R1 ≤${MAX_MM} mm, R2 seat) ${SEED_DY ? `[seeded dy ${SEED_DY} m]` : ''}`);
+console.log(`gun-collar-axis-census: ${report.length} ids, ${failures} failing (R1 ≤${MAX_MM} mm, R2 seat) ${SEED_DY ? `[seeded dy ${SEED_DY} m on ${SEED_SLOT}]` : ''}`);
 if (flag('gate') && failures) process.exit(1);

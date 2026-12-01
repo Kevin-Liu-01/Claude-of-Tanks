@@ -36,6 +36,8 @@ assert.match(seeded.stdout, /seat FAIL/, `the planted lift makes an uneven revea
 const FLEET = {
   // M81 run (sheridan.ts): the mouth and fire anchor on the measured tube's axis 7.2 mm over the pivot, rear rings on it.
   m551_sheridan: { r2: 'triage' }, m551a1_tts: { r2: 'triage' }, t49: { r2: 'triage' },
+  // Merkava 4 sleeve and five clamp bands (merkavaX.ts, MerkavaMk4_ZE001m.jpg): round on the bore, radius = old underside.
+  merkava4: { r2: true }, merkava4_barak: { r2: true }, merkava4_trophy: { r2: true },
 };
 const dir = mkdtempSync(join(tmpdir(), 'gun-collar-fleet-'));
 try {
@@ -50,5 +52,11 @@ try {
     assert.ok(row.r1, `${id}: every round collar face within 2 mm of the bore (${round.filter((f) => f.offsetMm > 2).map((f) => `${f.slot}@${f.fwdOfTrunnionMm} ${f.offsetMm} mm`).join(', ')})`);
     if (want.r2 === true) assert.ok(row.r2, `${id}: every gunMountDark collar face seated`);
   }
+  // Planted control on a family drawn in the 'gun' slot (no gunMountDark faces): its collars lifted 4 mm off the
+  // unmoved mouth must fail R1, so a fleet pass is not the seed missing the parts.
+  const planted = run('--ids=merkava4', '--gate', '--seed-collar-dy=0.004', '--seed-slot=gun', `--json=${join(dir, 'planted.json')}`);
+  assert.equal(planted.status, 1, `merkava4's gun slot lifted 4 mm must fail the gate (exit ${planted.status})\n${planted.stdout}`);
+  const lift = JSON.parse(readFileSync(join(dir, 'planted.json'), 'utf8')).rows[0].faces.filter((f) => f.kind === 'collar' && f.round && f.slot === 'gun');
+  assert.ok(lift.length >= 5 && lift.every((f) => f.offsetMm >= 3.5 && f.offsetMm <= 4.5), `every round gun collar face reads ~4 mm (${lift.map((f) => f.offsetMm).join(', ')})`);
 } finally { rmSync(dir, { recursive: true, force: true }); }
 console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids`);
