@@ -42,6 +42,8 @@ const FLEET = {
   challenger2: { r2: 'triage' }, challenger2e: { r2: 'triage' }, ua_challenger2: { r2: 'triage' }, fv4034: { r2: 'triage' },
   // Chieftain L11 root hood (chieftain5XSourceGun.ts): symmetric about the bore, it stood 5.9 mm to the side.
   chieftain3: { r2: true }, chieftain5: { r2: true },
+  // Leopard 2A6 shoulder and evacuator (leopardA6X.ts, Leo2A6M_li.jpg): on the bore at their own radii.
+  leo2a6: { r2: true }, leo2a6_ua: { r2: true },
 };
 const dir = mkdtempSync(join(tmpdir(), 'gun-collar-fleet-'));
 try {

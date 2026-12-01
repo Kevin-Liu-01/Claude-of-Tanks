@@ -430,12 +430,12 @@
    "low": {"meshes":50,"vertices":220877,"triangles":84351,"digest":"70150de17bec7bdd","groups":{"hull":"6e67d28bb273622a","turret":"374a092160dd54e8","gun":"f753b91f2b431ddf","runningGear":"03b2068449ff6a7d","other":"e3b0c44298fc1c14"}}
   },
   "leo2a6": {
-   "high": {"meshes":44,"vertices":244102,"triangles":104850,"digest":"85496a30e1a5c4c3","groups":{"hull":"f72c21df2f728a17","turret":"943d1a2b474397b9","gun":"a2abe8ae7dbe365a","runningGear":"f7e009362321389e","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":43,"vertices":235518,"triangles":99378,"digest":"0fc05fde41ca4371","groups":{"hull":"30ce98b55a52eb20","turret":"943d1a2b474397b9","gun":"a2abe8ae7dbe365a","runningGear":"97b723a29b946738","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":44,"vertices":244102,"triangles":104850,"digest":"0e29bda07fc2af4b","groups":{"hull":"f72c21df2f728a17","turret":"943d1a2b474397b9","gun":"9695f197de55d704","runningGear":"f7e009362321389e","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":43,"vertices":235518,"triangles":99378,"digest":"c31814ac91710496","groups":{"hull":"30ce98b55a52eb20","turret":"943d1a2b474397b9","gun":"9695f197de55d704","runningGear":"97b723a29b946738","other":"e3b0c44298fc1c14"}}
   },
   "leo2a6_ua": {
-   "high": {"meshes":55,"vertices":335758,"triangles":135402,"digest":"0481e3de0bacc76d","groups":{"hull":"e8c59fd09f026044","turret":"d76f3c27ff35d82f","gun":"a671a3bfa21186a5","runningGear":"c4612259c21fd609","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":54,"vertices":299901,"triangles":120839,"digest":"4e93c561c3a882d4","groups":{"hull":"aa98ef4999a2fcc0","turret":"eb8103f06c5ef385","gun":"a671a3bfa21186a5","runningGear":"eed1c3294fb96472","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":55,"vertices":335770,"triangles":135406,"digest":"0e9d448d7ec91010","groups":{"hull":"91d827204aa617bc","turret":"d76f3c27ff35d82f","gun":"b8ee2a6fa2cc0445","runningGear":"c4612259c21fd609","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":54,"vertices":299913,"triangles":120843,"digest":"e24a4f5e01cd058f","groups":{"hull":"37d88b51c1e00f48","turret":"eb8103f06c5ef385","gun":"b8ee2a6fa2cc0445","runningGear":"eed1c3294fb96472","other":"e3b0c44298fc1c14"}}
   },
   "leo2a6m": {
    "high": {"meshes":57,"vertices":260992,"triangles":109784,"digest":"ba9576c0d7c9aadc","groups":{"hull":"587495796460e839","turret":"e39aba900b15071f","gun":"220e56ed7b16516d","runningGear":"4cff66c1905d7ec0","other":"e3b0c44298fc1c14"}},
