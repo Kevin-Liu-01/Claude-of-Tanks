@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { worldModel, sightBlockers, insideRecord } from './world-model.mjs';
 import { hullOf, propProblems } from './route-check.mjs';
-import { lensReport, absoluteShots, crushTimes, lensGrazes, LENS_GRAZE_SHARE } from './lens-check.mjs';
+import { lensReport, absoluteShots, crushTimes, lensGrazes, LENS_GRAZE_SHARE, VEIL_MS, veilFaults, veilRun, HERO_BEAT_FLOOR, heroShare, heroShareFaults } from './lens-check.mjs';
 
 // A synthetic battlefield in the lab's dump format: a flat 200 m square (one hill), and on the hero's lane a fence
 // (crushable), a stone wall (overrun 2.2 m/s), a bunker (999) beside it, a utility pole and a tree with its canopy.
@@ -156,6 +156,36 @@ assert.ok(hiddenByBush.blocked > 0.9 && hiddenByBush.worst[0]?.by === 'a bush',
   `a bush on the line hides the hull (${hiddenByBush.blocked}, ${JSON.stringify(hiddenByBush.worst[0])})`);
 assert.equal(crownAt([-6, 0, 22, 4.4, 5.0, 0]).blocked, 0, 'the same bush 8 m aside blocks nothing');
 assert.equal(crownAt([-6, 0, 30, 2.0, 1.0, 1]).blocked, 0, 'a low understorey crown on the line blocks nothing');
+
+// Dust and smoke on the sightlines (281, s324 and s335: the hero's own 152 mm blast threw its ground fan and haze between
+// the lens and the hull for 1-4 s, and no bar counted it). Planted: a parked hull fires a 152 mm round at a lens 14 m
+// ahead of its muzzle, and its dust veils the hull for over a second. Controls: the same shot from a lens behind the
+// hull, and the lens ahead with nothing fired, veil nothing.
+const shotAt = (lensX, fired) => lensReport({ ...parkedAt(0, 30, [
+  { id: 'a', tMs: 0, pos: [lensX, 2.0, 30], lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+  { id: 'b', tMs: 5000, pos: [lensX, 2.0, 30], lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+], { ...scene, actors: [] }), effects: fired ? [{ type: 'fire', actor: 'hero', tMs: 500, params: { caliberMm: 152 } }] : [],
+  actors: [{ name: 'hero', id: 'leo2a7v_x', pos: [0, 30], facingDeg: -90 }] }, model);
+const veiled = shotAt(-20, true);
+assert.ok(veilRun(veiled).ms >= VEIL_MS && veilFaults(veiled).length === 1 && /hero's fire/.test(veilRun(veiled).by),
+  `a blast toward the lens veils the hull for a second (${JSON.stringify(veilRun(veiled))})`);
+assert.deepEqual(veilFaults(shotAt(20, true)), [], `the same blast from behind the hull veils nothing (${JSON.stringify(veilRun(shotAt(20, true)))})`);
+assert.equal(veilRun(shotAt(-20, false)).ms, 0, 'nothing fired, nothing veils');
+
+// The hero's frame share (281, the crane-outs and the high, far long lens): a hull parked 12 m from a 2 m lens holds the
+// frame in every beat; from 60 m and 25 m up it is a speck all take, and a lens pulling out to there loses its last beat.
+const heldFrom = (from, to = from) => lensReport({ ...parkedAt(0, 30, [
+  { id: 'a', tMs: 0, pos: from, lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+  { id: 'b', tMs: 6600, pos: to, lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+]), storyboard: { ...parkedAt(0, 30, []).storyboard, durationMs: 6600, shots: [
+  { id: 'a', tMs: 0, pos: from, lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+  { id: 'b', tMs: 6600, pos: to, lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' }] } }, model);
+const close12 = heldFrom([-12, 2, 30]);
+assert.deepEqual(heroShareFaults(close12), [], `a hull 12 m off holds the frame (${JSON.stringify(heroShare(close12))})`);
+assert.equal(heroShareFaults(heldFrom([-55, 25, 30])).length, 2, 'a hull 60 m off and below is a speck in every beat');
+const pulled = heroShare(heldFrom([-12, 2, 30], [-55, 25, 30]));
+assert.ok(pulled.beats[0] > 3 * pulled.beats[2] && pulled.beats[2] < HERO_BEAT_FLOOR && heroShareFaults(heldFrom([-12, 2, 30], [-55, 25, 30])).some((f) => /a beat under/.test(f)),
+  `a lens pulling out loses the last beat (${JSON.stringify(pulled)})`);
 
 // A thing at the lens (280, s294: the lens passed 0.12 m from a well, whose roof crossed the whole frame for 200 ms,
 // clear of every sightline to the hull). Planted: a 2.6 m well 0.16 m from a 2.1 m lens, ahead and to its left, the

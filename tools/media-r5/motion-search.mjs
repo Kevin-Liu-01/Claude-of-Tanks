@@ -21,7 +21,7 @@ import { frame } from './setups.mjs';
 import { MOTION, aimFor, leadReveal, orbitRise, overtake, swoop, weave } from './moves.mjs';
 import { propProblems, routeProblems, waterBlocks } from './route-check.mjs';
 import { worldModel } from './world-model.mjs';
-import { frameEdgeFaults, frameEdgePenalty, framingScore, lensGrazes, lensReport } from './lens-check.mjs';
+import { frameEdgeFaults, frameEdgePenalty, framingScore, heroShareFaults, lensGrazes, lensReport, veilFaults } from './lens-check.mjs';
 import { blockedFraction, heroInFrameFraction } from './camera-clearance.mjs';
 import { sampleActorTrack } from '../../src/game/studioTimeline.ts';
 import { surveyPath } from './paths.mjs';
@@ -374,6 +374,10 @@ for (const [n, id, kind, title, set, film, still] of TAKES) {
         if (lensSeen?.inside > 0) { reject('lens inside a record'); continue; }
         const graze = lensSeen ? lensGrazes(lensSeen)[0] : null;
         if (graze) { reject(`a ${graze.kind} at the lens`); continue; }
+        // (281) the hero's frame share per beat and across the take (take-bars.mjs's bar, lens-check.mjs heroShare)
+        if (lensSeen && heroShareFaults(lensSeen).length) { reject('the hero small in the frame'); continue; }
+        // (281) no dust or smoke wall over the hero (take-bars.mjs's bar, lens-check.mjs veilFaults)
+        if (lensSeen && veilFaults(lensSeen).length) { reject('dust or smoke over the hero'); continue; }
         const blocked = Math.max(footprintBlocked, lensSeen?.blocked ?? 0);
         const fr = lensSeen ? framing(lensSeen) : { sweet: 0, bad: 1 };
         if (fr.bad > 0.5) { reject('framing: half the take outside the critics\' bar'); continue; }
