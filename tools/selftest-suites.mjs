@@ -1286,8 +1286,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/changed-only/rowsReadStop.selftest.mjs',
     // 268: the anatomy step's parallel parts merge byte for byte as one run; a part never writes a shared file
     'tools/combat-anatomy-parts.selftest.mjs',
-    // 279: a --crew-only re-seat writes the full measure's bytes (seats before plateFits), so --check reads it unchanged
-    'tools/combat-anatomy-reseat.selftest.mjs',
+    // 281: the crew seat table out of the anatomy rows: parts merge byte for byte, the join gives the pre-281 rows, the
+    // anatomy tool never runs the fit
+    'tools/crew-seat-files.selftest.mjs',
     // Generator freshness at resolver cost (R8d): committed fleet outputs current for release/fingerprints.tsv.
     'tools/changed-only/fresh.selftest.mjs',
     // 266 (Main): the balance pass keyed per id through the spec rows: a one-id lever on the real fleet marks that id on

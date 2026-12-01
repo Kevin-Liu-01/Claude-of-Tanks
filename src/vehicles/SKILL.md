@@ -210,16 +210,19 @@ mirrored; `finalizeCombatAnatomy` lets the sourced stations decide each sketch
 frame's handedness and mirrors a wrong frame whole (crew and its modules), so
 author new sketches with the left at +x. One placement pass then resolves the
 internals in a fixed order (shell, ring/basket, crew, then modules from hard to
-soft) and each row publishes `moduleSeats` beside `crewSeats`;
-`gen-combat-anatomy` prints sketches lying largely outside their armour as data
+soft) and each tank's seat row publishes `moduleSeats` beside `crewSeats`;
+`gen-crew-seats` prints sketches lying largely outside their armour as data
 fixes, and `internalPlacement.selftest.mjs` holds sides, ring, volumes and
 overlaps. `armorInterior.ts` is the one definition of the interior a volume
 fills: hull volumes in the hull's armour envelope, turret-local ones in the
 turret's or, under the deck, the basket (the ring's cylinder about the yaw
 axis). The receipt and `module-visual-align-probe`'s volume-out both read it.
-Crew stations are seated, not boxed (235): every calibration row carries
-`crewSeats` from `tools/crew-seat-fit.mjs` (run by `gen-combat-anatomy`; refit
-against committed rows with `--crew-only [--ids=…]`): a P50 1.75 m body (the
+Crew stations are seated, not boxed (235): every tank's seat row carries
+`crewSeats` from `tools/crew-seat-fit.mjs`, in their own table since 281
+(`src/vehicles/crewSeatGroups`, written by `tools/gen-crew-seats.mjs [--ids=…]`,
+its own chain step after the anatomy; `combatAnatomyCalibration(id)` joins the
+row into the tank's calibration, and the anatomy generator never runs the fit).
+The crew is fitted jointly (279), the committed seats its incumbent: a P50 1.75 m body (the
 Gallery mannequin's segment table) in its role's posture — modern MBT drivers
 recline, turret crew sit in the basket below the ring, a turret loader stands
 where the headroom allows — placed nearest its authored station inside the

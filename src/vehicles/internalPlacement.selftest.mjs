@@ -26,7 +26,7 @@ import { INTERNAL_LAYOUT_BY_TANK } from './internalLayoutRegistry.ts';
 import { stationSideSign } from './vehicleSide.ts';
 import { armorEnvelope, armorVolumeOverflows, basketExcess } from './armorInterior.ts';
 import { crewShell, shapeSurfaceSamples, shapesIntersect } from '../../tools/crew-seat-fit.mjs';
-import { COMBAT_ANATOMY_CALIBRATIONS } from './combatAnatomyCalibrations.ts';
+import { CREW_SEATS } from './crewSeats.generated.ts';
 
 assert.equal(stationSideSign('frontLeft'), 1);
 assert.equal(stationSideSign('rearRight'), -1);
@@ -130,7 +130,7 @@ for (const id of ALL_TANK_IDS) {
   const crew = armor?.crew || [];
   sided += (INTERNAL_LAYOUT_BY_TANK[id]?.crew || []).filter((station) => stationSideSign(station.station)).length;
   wrong.push(...wrongSides(id, crew));
-  const trimmed = new Set((COMBAT_ANATOMY_CALIBRATIONS[id]?.crewSeats || []).filter((seat) => seat.trimmed !== undefined).map((seat) => seat.crew));
+  const trimmed = new Set((CREW_SEATS[id]?.crewSeats || []).filter((seat) => seat.trimmed !== undefined).map((seat) => seat.crew));
   rings.push(...ringCrossings(id, armor, crew, combatAnatomyCalibration(id)?.turretRing, trimmed));
   outside.push(...volumesOut(id, armor, combatAnatomyCalibration(id)?.turretRing));
   overlapping.push(...overlaps(id, armor));

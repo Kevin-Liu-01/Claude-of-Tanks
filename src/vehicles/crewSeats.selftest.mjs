@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import '../vehicles/tankFactory.ts';
 import { ALL_TANK_IDS, getSpec } from './specs.ts';
 import { COMBAT_ANATOMY_CALIBRATIONS } from './combatAnatomyCalibrations.ts';
+import { CREW_SEATS } from './crewSeats.generated.ts';
 import { INTERNAL_LAYOUT_BY_TANK } from './internalLayoutRegistry.ts';
 import { crewArmour, crewFallbackLadders, crewPostureLadders, crewShell, shapeSurfaceSamples } from '../../tools/crew-seat-fit.mjs';
 
@@ -73,7 +74,7 @@ const trimmed = {};
 for (const id of ALL_TANK_IDS) {
   const calibration = COMBAT_ANATOMY_CALIBRATIONS[id];
   const layout = INTERNAL_LAYOUT_BY_TANK[id];
-  const seats = calibration.crewSeats;
+  const seats = CREW_SEATS[id].crewSeats;
   assert.ok(Array.isArray(seats), `${id}: calibration carries crew seats`);
   assert.deepEqual(seats.map((seat) => [seat.crew, seat.frame]), layout.crew.map((station) => [station.role, station.frame]),
     `${id}: one seat per researched crew station, in order, in its frame`);

@@ -277,6 +277,8 @@ export const MANUAL_SUITES = Object.freeze({
     // the whole-fleet anatomy check (npm run tank:anatomy:check without its fleetPassDefault, a receipt of this suite)
     { commands: Object.freeze([
       Object.freeze(['node', 'tools/gen-combat-anatomy.mjs', '--check', '--jobs=4']),
+      // 281: the crew and module seats, their own table and step since the fit left the anatomy step
+      Object.freeze(['node', 'tools/gen-crew-seats.mjs', '--check', '--jobs=4']),
       Object.freeze(['node', 'tools/gen-vehicle-marking-seats.mjs', '--check']),
       Object.freeze(['node', 'tools/module-hit-probe.mjs']),
       Object.freeze(['node', 'tools/tank-assets-check.mjs', '--views', 'armorSide,modulesSide,crewSide', '--skip-bore']),
@@ -930,6 +932,7 @@ export const STALE_GUARDS = Object.freeze({
   'src/vehicles/fleetPassLow.selftest.mjs': Object.freeze({ keeps: 'the geometry ledger, ERA registration', tanks: true }),
   'src/vehicles/fleetPassDefault.selftest.mjs': Object.freeze({ keeps: 'combat anatomy, marking seats, tank assets, the watertight gate, the turret deck', tanks: true }),
   'tools/gen-combat-anatomy.mjs': Object.freeze({ keeps: 'combat anatomy', tanks: true }),
+  'tools/gen-crew-seats.mjs': Object.freeze({ keeps: 'crew and module seats', tanks: true }),
 });
 
 /** Receipts folded into another receipt by the 266 audit: { file: { into, reason } }. */

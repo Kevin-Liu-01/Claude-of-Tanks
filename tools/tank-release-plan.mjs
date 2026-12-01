@@ -55,6 +55,8 @@ export function tankReleaseSteps(ids, gate, node = process.execPath, {lane = fal
     // tank-generation tool a lane runs by hand (npm run gen:fidelity), never a step here.
     // Per id since 266: the fleet-wide form is the manual `fleet` suite's command (see above).
     cpu('gen-combat-anatomy','--check',selected),
+    // 281: the crew and module seats, their own table since the fit left the anatomy step
+    cpu('gen-crew-seats','--check',selected),
     // 2026-10-29 (the owner's voxel blocks): no committed interior fill stands outside its current body (a skin moved
     // without a fills regen draws its old fills as stair-stepped slabs). --lane (Main, 2026-10-29): the selected ids
     // plus every id whose body or fill record moved against the merge-base with origin/main, so a shared builder's
