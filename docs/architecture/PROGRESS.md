@@ -376,3 +376,31 @@ One entry per round: what was found, what changed, the checks run and what the p
   byte-identical after); the failure tail reads the last 64 KB; the REFUSED line says the re-run re-measures the id. Known,
   inherited from the gun lines: their census keeps retired ids' rows too.
 
+## Round 24: arch-24, one writer for the census ledgers, retired rows pruned in it (T-gen-2, 2026-11-30)
+
+- Found (arch-23's review; Main asked for the class fix, not the one-liner): gun-junction-census never dropped a retired
+  id's row, roof-pocket-census did only on `--all`, and both census receipts fail "no row for a retired id" after a roster
+  removal. The cause is the class: gun-junction, roof-pocket and gun-barrel-align each wrote their ledger with their own
+  copy of one formatter (sorted rows under the ledger's fields), so a rule had to be copied three times.
+- Change: `tools/census-ledger.mjs` `writeCensusLedger(path, book, { roster })`, the one writer: the same bytes as the
+  formatter, and a row whose id is not in the roster dropped on every write (scoped or whole-fleet: a retired id is retired
+  either way), each said once. The three censuses cut over; roof-pocket-census's own prune is deleted. One guard found
+  while building it: `specs.ts` imported alone lists 5 ids (the fleet registers the rest as it loads), so a tool that read
+  ALL_TANK_IDS before importing the fleet would wipe its ledger; a write that would drop more than min(10, a tenth) of the
+  rows is refused naming that cause (`allowDrop` with the count passes a real roster cut that large).
+- Receipt: `tools/census-ledger.selftest.mjs`: both committed ledgers written back byte for byte; a planted retired row
+  dropped and the rest byte-identical; control: the same id in the roster keeps its row; an unregistered roster refused;
+  the three censuses import the writer and pass the roster, and no tool keeps a copy of the formatter (git grep). On the
+  tree: retired rows planted in gun-junction.json and roof-pockets.json, `--ids=t80 --steps=gunLines,roofPockets` drops
+  both (two `retired ... dropped` lines) and both ledgers are byte-identical; with the prune bypassed both rows survive
+  (control); the whole-fleet `--all --steps=gunLines,roofPockets` drops both and leaves both byte-identical (gunLines 231 s,
+  roofPockets 395 s at load 36-43).
+- Cost for integ: the two censuses' code moved, so their keys did: integ's next regen runs gunLines and roofPockets on
+  the whole fleet (roofPockets was due whole-fleet anyway: arch-23's bootstrap).
+- Independent review: no blocking defect (each census reads a full roster when it writes, the merge path included; the
+  bytes match the old formatter in every case). Taken from it: roof-pocket-census had the full roster only through an
+  indirect import (roof-pocket.mjs's test-support helper loads the factory), so it loads the fleet itself before reading
+  it; the guard's way out is a flag on every census (`--allow-drop=<count>`), not only a function option. Known, left:
+  the receipt's formatter grep matches the literal (a reworded copy passes it), and a row for an id outside the roster
+  is now dropped where the old gun-junction writer kept it (no ledger holds one).
+

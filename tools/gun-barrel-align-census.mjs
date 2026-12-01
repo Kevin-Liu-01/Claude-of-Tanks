@@ -40,6 +40,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as THREE from 'three';
 import './tank-surface-collect.mjs'; // node canvas shim: builders paint their canvas textures as in the browser
+import { writeCensusLedger } from './census-ledger.mjs';
 import { uniqueIds } from './id-list.mjs';
 import { ALIGN_TOLERANCE, alignPoses, boundGroups, combatBarrelDigest, hullAimed } from './gun-barrel-align.mjs';
 
@@ -459,11 +460,9 @@ if (LEDGER_PATH) {
     if (diffs.length) { console.log(`${r.id}: ledger differs: ${diffs.join('; ')}`); problems++; }
   }
   if (flag('update')) {
-    const tanks = Object.fromEntries(Object.keys(book.tanks).sort().map((id) => [id, book.tanks[id]]));
-    const head = JSON.stringify({ ...book, tanks: undefined }, null, 1).replace(/\n}$/, '');
-    const body = Object.entries(tanks).map(([id, row]) => `  ${JSON.stringify(id)}: ${JSON.stringify(row)}`).join(',\n');
-    writeFileSync(resolve(LEDGER_PATH), `${head},\n "tanks": {\n${body}\n }\n}\n`);
-    console.log(`gun-barrel-align ledger: wrote ${report.length} row(s) to ${LEDGER_PATH} (${Object.keys(tanks).length} held)`);
+    // (arch-24) the one census-ledger writer: sorted rows, retired ids dropped
+    const { held } = writeCensusLedger(resolve(LEDGER_PATH), book, { roster: ALL_TANK_IDS, allowDrop: Number(opt('allow-drop', '0')) || 0 });
+    console.log(`gun-barrel-align ledger: wrote ${report.length} row(s) to ${LEDGER_PATH} (${held} held)`);
   } else console.log(`gun-barrel-align ledger: ${problems ? `FAIL: ${problems} difference(s)` : `PASS: ${report.length} tank(s) match ${LEDGER_PATH}`}`);
   if (problems) process.exit(1);
 }

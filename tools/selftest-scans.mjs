@@ -259,6 +259,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/attribution-audit.mjs': tracked('**'),
   // arch-20: the new URL(…, import.meta.url) census reads every tracked code file and judges targets against the index
   'tools/url-targets.mjs': tracked('**'),
+  // arch-24: no census keeps its own copy of the ledger formatter (git grep over tools)
+  'tools/census-ledger.selftest.mjs': tracked('tools/**'),
   'tools/gallery-link-stamps.selftest.mjs': tracked('**'),
   // typecheck-coverage-279: every tracked script file, each owned by tsc, oxlint or the exclusion list (git ls-files)
   'tools/typecheck-coverage.mjs': tracked('**/*.{ts,tsx,mts,cts,js,mjs,cjs}'),
