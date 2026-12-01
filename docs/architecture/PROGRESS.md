@@ -459,3 +459,64 @@ One entry per round: what was found, what changed, the checks run and what the p
   keyed: a dependent runs after icons and rewrites only when its check fails); `generated-freshness.selftest`: the sitemap
   edited by hand fails naming it, the clean tree passes. The heavy files are T-gen-4.
 
+
+## Round 27: arch-27, a room's hit events are held to their closed sets at the client (T-ui-1 part a, 2026-12-01)
+
+- Census of hand-built HTML (three read-only audits, every site traced to where its values come from): 399 sites in 83
+  files (src/ui a–l 191, m–z 130, outside src/ui 78); about 30 escaper copies (10 in src/ui, 16 in src/docs, 3 in
+  presentation, 1 in pad), three of them partial (replayBar `& < >`, tutorialRunner without `'`, icon escapeAttr `& " <`).
+  The site the card named, replayBar's aria-label, takes only t() catalog strings: hygiene. One security bug elsewhere:
+  a hit's `zone` reached the shot log's innerHTML raw (src/ui/shotInfo.ts). A room's authority runs in the host player's
+  browser and writes `shell_hit.zone`; battlePresentation copied the payload unchecked onto `shell:hit`; zoneLabel passes
+  an unmatched word through as `{part}` and t() never escapes values. A modified host could write markup into every other
+  player's shot log. The other zone renders were already safe (the end screen escapes its best-shot line; the killcam's
+  X-ray label and shot card set textContent).
+- Ruling (Main): split. Part a (280) fixes the class at the wire, in two layers. Part b (281) is the one-escaper
+  migration, 12 OURS-WEAK sites and a lint row; it waits on roster-growth's hud.ts merge.
+- Fix: `src/mp/presentation/hitEventAdoption.ts` is the client's first trusted copy of `shell_hit` and `tank_destroyed`.
+  Every closed member is held to its set there, before any consumer sees it.
+  - Per the struck tank's finalized armour: zone (a plate, a module, `gun_barrel`, a seam), plate kind, ERA plate, ERA
+    activations, crew hit. The zone set walks every plate and module volume reachable from the armour, whichever list
+    holds it, and recomputes after a finalize.
+  - Fixed sets: outcome (damage.ts), impact frame (armor.ts), shell type, material and screen material, munition,
+    modules hit and their states, support source, kill cause.
+  - One rule for a value outside its set: a member the sim always writes reads as null, one it writes only sometimes is
+    removed, an outcome reads as nonpen, a list keeps its members in the set. `targetName` and `targetSpecId` are replaced
+    by this client's own record of the struck tank.
+  - The shot-log row (now `shotLogRowMarkup`) also escapes its zone.
+  - Validation only: the wire layout, WIRE_VERSION and PROTOCOL_VERSION are unchanged.
+- Census of string fields in the hit and kill payloads:
+  - shell_hit, closed and now held: kind, zone, plateKind, eraPlate, eraActivations[].plate, impactFrame, shellType,
+    material, screenMaterial, munition, attackerSource (held since ac130-fx-228), modulesHit[].module and .newState,
+    crewHit[], targetName, targetSpecId.
+  - tank_destroyed, closed and now held: cause, source (source held since ac130-fx-228).
+  - Not held: the ids (shooterId, attackerId, targetId, id, killerId) are the room's own players, looked up and never
+    rendered raw. shellName is the shooter's weapon's name, including aerial-support rounds the client does not
+    enumerate; every sink escapes it (shotInfo, the end screen). It is noted for part b.
+- Receipt `src/mp/presentation/hitEventAdoption.selftest.mjs`, pass rules written first:
+  - The planted zone `"<>&'` with an onerror img is adopted as null, and the shot-log row holds no element. Each layer
+    alone is inert: the adopted hit through the row, and the raw hit through the escaped row.
+  - Control: the old row, with zoneLabel straight into the markup, builds the img.
+  - No real zone is dropped. Rays from all round through traceTank (drone screens included) on a sample that holds every
+    armour source: 10 tanks, 2,934 trace hits, 364 zones struck, 24 of them outside the plate lists, none dropped. With
+    `--fleet`, run once by hand: 313 tanks, 92,470 trace hits, 11,340 zones, 395 outside the plate lists, none dropped.
+    Those 395 are the control: a set built from the plate lists and module ids alone would drop them.
+  - The fixed sets equal their sources, and a planted outcome the set lacks is seen.
+  - battlePresentation.selftest: a host-written zone, target name and kill cause never reach the bus, and the struck
+    tank's own plate stands. Control: on the pre-fix battlePresentation.ts it fails ("a host-written zone and target name
+    never reach the bus").
+  - `shotLogRowMarkup` lives in `src/ui/hitEventFormat.ts`, beside zoneLabel, and shotInfo calls it. Moving the row
+    there, and passing the struck actor straight to the adoption, keeps both files within their size-ratchet records
+    (battlePresentation 1,908 of 1,912, shotInfo 2,260 of 2,267), so no record was bumped.
+- Bundle (A/B production build against 96227a7d16, under the render lock, measured before the row moved to
+  hitEventFormat): battlePresentation's chunk, which loads lazily with a battle, grew 2,566 bytes raw (961 gzip); the hud
+  chunk grew 15 bytes (9 gzip). The entry `main-*.js` stayed 938.25 kB with only its hash changed. index.html and
+  matchHostWorker are unchanged.
+- Checks: the default receipt tier was run uncached on the final sources. The new receipt, battlePresentation.selftest,
+  size-ratchet and unused-exports pass. Four reds are pre-existing on the base sources or owed to integ:
+  - selftest-tiers: TEST-AUDIT.md is stale by the new receipt's row; integ writes it.
+  - media-freshness and og-images ("brand: no card named brand").
+  - changed-only/fresh: the fingerprints are stale for every id.
+  A cached confirm run reached 1,975 of 1,983 with no new red; its last browser receipts timed out waiting for the
+  capture lock while integ held it. They had passed in the uncached browser run. mp-client-soak's 1.233 m misprediction
+  is pre-existing and is on the pose-continuity card.
