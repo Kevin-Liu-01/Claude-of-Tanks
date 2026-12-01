@@ -756,6 +756,13 @@ export const DEPENDENTS = Object.freeze([
   // (arch-26) the garage display atlas samples the exhibit tanks' readout icons, which the icons step re-renders: after it,
   // the strict check (no browser) and, when stale, the write under a render hold (it launches Chrome: dependents.mjs)
   { name: 'garageAtlas', tool: 'tools/generate-garage-display-atlas.mjs', check: ['--check', '--strict'], write: [], after: ['icons'], hold: 'render' },
+  // (tank-photos-281) the per-tank pictures keyed on the icons step's rows: the hero cards (geometry and the angle render)
+  // and the technical drawings (geometry, metadata and the technical sidecar). Each check also holds its family to the
+  // production roster. No outer `hold`: a whole-fleet write outlasts one hold's cap, so each generator warms while queued
+  // and draws inside one render hold per browser chunk, as the GPU steps chunk (tools/picture-dependents.selftest.mjs);
+  // `renders` runs the write un-niced on its wall-clock limit (changed-only/dependents.mjs)
+  { name: 'heroCards', tool: 'tools/hero-cards-plan.mjs', check: ['--check'], write: ['--write'], after: ['icons'], renders: true, timeoutS: 6 * 3600 },
+  { name: 'drawings', tool: 'tools/drawings-plan.mjs', check: ['--check'], write: ['--write'], after: ['icons'], renders: true, timeoutS: 6 * 3600 },
 ]);
 
 /**
