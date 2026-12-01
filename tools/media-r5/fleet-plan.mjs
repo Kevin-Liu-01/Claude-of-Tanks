@@ -2,7 +2,7 @@
 // The fleet takes' plan (owner 2026-10-12: "make a special video for all tanks since it shouldnt be too hard on a wider
 // variety of maps and use that everywhere"): every production vehicle that leads none of the site takes (the fifty and
 // the owner's nine) leads one of its own. Writes tools/media-r5/fleet-roster.json, which site50.mjs turns into FLEET:
-//  - the battlefield: all 33 maps, about five takes each, each nation on the ground it fights on (FIELDS), the maps the
+//  - the battlefield: all 33 maps, each holding at most its even share plus one (fleetMapCap), each nation on the ground it fights on (FIELDS), the maps the
 //    fifty never used first;
 //  - the set: an anchor the battlefield's own records leave room for (flat, dry, clear for the column and the 90 m ahead
 //    where its enemy stands, off the edge, lived-in around), on a road when one passes, 150 m from the map's other takes;
@@ -28,7 +28,7 @@ import { signatureCamoPatternId, stockCamoPatternIdFor } from '../../src/vehicle
 import { MAP_IDS } from '../../src/world/maps/mapIds.ts';
 import { anchorsFinder } from './fleet-anchors.mjs';
 import { CAST_NAMES } from './cast.mjs';
-import { COMBAT, DUELS, FLEET, OWNER_NINE, SHOTS, siteScene } from './site50.mjs';
+import { COMBAT, DUELS, FLEET, FLEET_SPACE_MAPS, OWNER_NINE, SHOTS, fleetMapCap, siteScene } from './site50.mjs';
 import { sceneInCurrentTankIds } from '../../src/game/tankIdBoundaries.ts';
 import { TANK_ID_RENAMES, resolveTankId } from '../../src/vehicles/tankIdAliases.ts';
 import { surveyDirectory } from './paths.mjs';
@@ -104,9 +104,12 @@ const FIELDS = {
   Israel: ['desert', 'badlands', 'copper_mesa', 'oasis', 'caldera'],
   Ukraine: ['steppe', 'autumn', 'frontier', 'winter'],
 };
-const SPACE = ['mars', 'moon'];
+const SPACE = FLEET_SPACE_MAPS;
 const FIFTY_MAPS = new Set(['urban', 'verdant', 'alpine', 'oasis', 'fjord', 'monsoon', 'railyard', 'foundry', 'frontier', 'delta', 'winter', 'orchard', 'reservoir']);
-const CAP = 7;
+// a battlefield's fleet takes at most: the even share of the vehicles the fleet leads over the maps open to all, plus one
+// (site50.mjs fleetMapCap; 7 until 280)
+const siteLed = new Set([...SHOTS, ...OWNER_NINE].map((shot) => sceneInCurrentTankIds(siteScene(shot)).actors[0].id));
+const CAP = fleetMapCap(PRODUCTION_TANK_IDS.filter((id) => !siteLed.has(id)).length, MAP_IDS.filter((m) => !SPACE.includes(m)).length);
 const EN = JSON.parse(readFileSync(join(ROOT, 'src/ui/i18nCatalog.en-US.json'), 'utf8'));
 const ZH = JSON.parse(readFileSync(join(ROOT, 'src/ui/i18nCatalog.zh-CN.json'), 'utf8'));
 const cat = (c, id) => c[`map.${id}`] ?? c.map?.[id];
@@ -221,7 +224,7 @@ if (APPEND) {
   writeFileSync(TAKES_FILE, `${JSON.stringify(Object.fromEntries(PRODUCTION_TANK_IDS.filter((v) => takes[v]).map((v) => [v, takes[v]])), null, 1)}\n`);
 }
 const maps = [...new Set(roster.map((r) => r.map))];
-console.log(`[fleet-plan] ${roster.length} takes for ${heroes.length} tanks on ${maps.length} maps -> ${OUT}`);
+console.log(`[fleet-plan] ${roster.length} takes for ${heroes.length} tanks on ${maps.length} maps (${CAP} a map at most) -> ${OUT}`);
 console.log(`  per map: ${maps.map((m) => `${m} ${roster.filter((r) => r.map === m).length}`).join(', ')}`);
 console.log(`  hours: ${Object.entries(roster.reduce((h, r) => ({ ...h, [r.time]: (h[r.time] ?? 0) + 1 }), {})).map(([t, c]) => `${t} ${c}`).join(', ')}`);
 if (unplaced.length) console.log(`  unplaced: ${unplaced.join(', ')}`);

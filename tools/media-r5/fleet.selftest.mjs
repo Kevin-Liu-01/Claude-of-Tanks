@@ -3,7 +3,8 @@ import '../../src/vehicles/tankFactory.ts';
 import { PRODUCTION_TANK_IDS, TANK_SPECS } from '../../src/vehicles/specs.ts';
 import { isBuiltInCamoId, signatureCamoPatternId, stockCamoPatternIdFor } from '../../src/vehicles/camoPolicy.ts';
 import { CAST } from './cast.mjs';
-import { COMBAT, DUELS, FLEET, OWNER_NINE, SHOTS, siteScene } from './site50.mjs';
+import { MAP_IDS } from '../../src/world/maps/mapIds.ts';
+import { COMBAT, DUELS, FLEET, FLEET_SPACE_MAPS, OWNER_NINE, SHOTS, fleetMapCap, siteScene } from './site50.mjs';
 import { takeBars } from './take-bars.mjs';
 import { resolveTankId } from '../../src/vehicles/tankIdAliases.ts';
 import { sceneInCurrentTankIds } from '../../src/game/tankIdBoundaries.ts';
@@ -47,7 +48,9 @@ const waiting = PRODUCTION_TANK_IDS.filter((id) => !covered.has(id));
 const perMap = {};
 for (const sc of scenes.values()) perMap[sc.map] = (perMap[sc.map] ?? 0) + 1;
 assert.ok(Object.keys(perMap).length >= 25, `the fleet spreads over 25 battlefields at least (${Object.keys(perMap).length})`);
-for (const [map, count] of Object.entries(perMap)) assert.ok(count <= 7, `${map} holds ${count} fleet takes, 7 at most`);
+// none crowded: the bound fleet-plan places under, derived from the roster (site50.mjs fleetMapCap; 7 until 280)
+const CAP = fleetMapCap(PRODUCTION_TANK_IDS.filter((id) => !sitesHeroes.has(id)).length, MAP_IDS.filter((m) => !FLEET_SPACE_MAPS.includes(m)).length);
+for (const [map, count] of Object.entries(perMap)) assert.ok(count <= CAP, `${map} holds ${count} fleet takes, ${CAP} at most`);
 // the planner keeps takes 60 m apart at the least; two lanes appending at once each miss the other's takes and can pick
 // one set (265: the Centurion Mk 5/1 Aust on the Qinglong's copper_mesa anchor at 0 m), so the merge fails here
 const crowded = FLEET.flatMap(([n, , , , a], i) => FLEET.slice(i + 1).filter(([, , , , b]) => b.map === a.map

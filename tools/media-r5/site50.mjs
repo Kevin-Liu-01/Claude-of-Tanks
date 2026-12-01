@@ -800,6 +800,14 @@ export const OWNER_NINE = OWNER_NINE_TABLE.map(([n, from, id, title, lineup, foe
 // the fifty's best: its action, still and kind), allies, foes, paint and titles. The template's own routes, lens and
 // placement belong to its battlefield, so a fleet take flies the motion plan the search made for its own set (keyed by
 // its number) or, until then, the template's motion without routes.
+// The fleet's per-battlefield bound (280): derived, not a literal. 6494b8ce04 set 7 when 165 takes shared 33 maps (about
+// five each, plus headroom); a capacity number for that roster, which 280's 258 fleet vehicles outgrew (23 maps at 7, 37
+// tanks unplaceable). The bound is the even share of the vehicles the fleet must lead (the production ids no site take
+// leads) over the battlefields every vehicle may take (Mars and the Moon take only a few of the newest), plus one, so it
+// grows with the roster. Sets stay 150 m apart (60 m at the least) and the spread stays 25 maps or more: those are their
+// own rules (fleet-plan.mjs anchorFor, fleet.selftest).
+export const FLEET_SPACE_MAPS = Object.freeze(['mars', 'moon']);
+export const fleetMapCap = (vehicles, battlefields) => Math.ceil(vehicles / battlefields) + 1;
 const FLEET_FILE = join(dirname(fileURLToPath(import.meta.url)), 'fleet-roster.json');
 const FLEET_ROSTER = existsSync(FLEET_FILE) ? JSON.parse(readFileSync(FLEET_FILE, 'utf8')) : [];
 const PLACED = ['routes', 'aim', 'anchor', 'heading', 'picture', 'enemies'];
