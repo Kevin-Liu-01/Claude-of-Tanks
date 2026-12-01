@@ -81,3 +81,30 @@ export function gunSeatStock(points: readonly THREE.Vector3[]): THREE.BufferGeom
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   return geometry;
 }
+
+/** A builder's `add` (bucket, geometry, then the kit's place transform) and the kit's place (`xform`). */
+export type GunSeatAdd = (bucket: string, geometry: THREE.BufferGeometry, ...transform: number[]) => void;
+export type GunSeatPlace = (geometry: THREE.BufferGeometry, ...transform: number[]) => THREE.BufferGeometry;
+
+/** An `add` that holds convex turret stock inside `seat` (the K2B's crown over the mantlet; owner 2026-11-30: "the k2
+ * boxes should be one connected box"): stock reaching behind the trunnion or below the bore, or that the seat leaves
+ * whole, is added as authored; stock the seat cuts is added as its held stock; stock the seat removes is not added. The
+ * gun front's light box rides the seat's circle 8 mm outside. With no seat, `add` itself. */
+export function seatedAdd(add: GunSeatAdd, place: GunSeatPlace, seat: GunSeat | undefined): GunSeatAdd {
+  if (!seat) return add;
+  const [, py, pz] = seat.pivot;
+  return (bucket, geometry, ...transform) => {
+    const placed = place(geometry.clone(), ...transform);
+    const pos = placed.getAttribute('position'), corners: THREE.Vector3[] = [];
+    for (let i = 0; i < pos.count; i++) {
+      const p = new THREE.Vector3().fromBufferAttribute(pos, i);
+      if (!corners.some((q) => q.distanceToSquared(p) < 1e-14)) corners.push(p);
+    }
+    placed.dispose();
+    if (corners.some((p) => p.z < pz - 1e-6 || p.y < py)) { add(bucket, geometry, ...transform); return; }
+    const held = clipToGunSeat(corners, seat);
+    if (!held) return;
+    if (!held.cut) { add(bucket, geometry, ...transform); return; }
+    add(bucket, gunSeatStock(held.points));
+  };
+}

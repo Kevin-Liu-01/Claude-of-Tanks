@@ -122,14 +122,15 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // be part of the light"; "Make it a lamp"; r2 "the k2 boxes should be one connected box"): the K2 / K2B light box over
   // the mantlet is one closed body on the gun riding the turret's concentric seat (profiles/gunSeat.ts), its window a
   // searchlight; the K2B's roof over the mantlet is cut to the seat, which moves two turret collision hulls (Kevin
-  // approved, 2026-11-30). Armour held. k2b keeps its slab-mirror-279 kinds.
+  // approved, 2026-11-30): spec.armor's collisionShells.turret 7 and 8 and the turret contacts drawn from them [armor].
+  // Plates held. k2b keeps its slab-mirror-279 kinds.
   k2_black_panther: Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'k2-mantlet-light-280 (owner 2026-11-30, Main relayed): the light over the mantlet one closed box on the gun, the window a searchlight [build]',
   }),
   k2b: Object.freeze({
-    kinds: Object.freeze(['build', 'anatomy']),
-    why: 'slab-mirror-279 (Main ruling 2026-11-27): the settled slab split [build, anatomy]; k2-mantlet-light-280 (owner 2026-11-30): the light over the mantlet one closed box [build]; the roof cut to the gun seat, turretCollision hulls 7 and 8 (Kevin approved 2026-11-30) [anatomy]',
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'slab-mirror-279 (Main ruling 2026-11-27): the settled slab split [build, anatomy]; k2-mantlet-light-280 (owner 2026-11-30): the light over the mantlet one closed box [build]; the roof cut to the gun seat, turretCollision hulls 7 and 8 (Kevin approved 2026-11-30): collisionShells.turret 7 and 8 and the turret bodyContactPoints (101 -> 102) [armor], plates unchanged; the anatomy turret sourceHash [anatomy]',
   }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);

@@ -23,7 +23,7 @@ import { buildBmp2Turret, buildBmpBoatHull } from './profiles/bmpBoatHull.ts';
 import './modern3Specs.ts';
 import { drainTankBuild, steppedBuilder, type TankProfileBuild } from './tankBuildCooperation.ts';
 import { sectionSolid } from './profiles/sectionSolid.ts';
-import { clipToGunSeat, gunSeatStock, type GunSeat } from './profiles/gunSeat.ts';
+import { seatedAdd, type GunSeat, type GunSeatPlace } from './profiles/gunSeat.ts';
 import { markVehicleNightLens } from './vehicleNightLighting.ts';
 import { buildBradleyClassicTurret } from './profiles/bradleyClassicTurret.ts';
 
@@ -705,26 +705,7 @@ export function buildK2(P: Modern3BuilderPort,
   }
   };
   if (!addOnFront) buildK2TurretSideArmor();
-  // r280 r2 (`gunSeat`, the K2B; owner 2026-11-30: "the k2 boxes should be one connected box"): the crown ahead of the
-  // trunnion and over the bore is held inside the gun's seat (profiles/gunSeat.ts), the circle the gun front's light box
-  // rides 8 mm outside; a piece the seat leaves whole is drawn as authored, one it removes is not drawn
-  const crown = (bucket: string, geometry: THREE.BufferGeometry, ...transform: number[]): void => {
-    const seat = options.gunSeat;
-    if (!seat) { P.add(bucket, geometry, ...transform); return; }
-    const placed = (xform as (g: THREE.BufferGeometry, ...t: number[]) => THREE.BufferGeometry)(geometry.clone(), ...transform);
-    const pos = placed.getAttribute('position'), corners: THREE.Vector3[] = [];
-    for (let i = 0; i < pos.count; i++) {
-      const p = new THREE.Vector3().fromBufferAttribute(pos, i);
-      if (!corners.some((q) => q.distanceToSquared(p) < 1e-14)) corners.push(p);
-    }
-    placed.dispose();
-    const [, py, pz] = seat.pivot;
-    if (corners.some((p) => p.z < pz - 1e-6 || p.y < py)) { P.add(bucket, geometry, ...transform); return; }
-    const held = clipToGunSeat(corners, seat);
-    if (!held) return;
-    if (!held.cut) { P.add(bucket, geometry, ...transform); return; }
-    P.add(bucket, gunSeatStock(held.points));
-  };
+  const crown = seatedAdd((b, g, ...t) => P.add(b, g, ...t), xform as GunSeatPlace, options.gunSeat);
   const buildK2TurretCrown = (): void => {
   // A shallow crown follows Object_21's second roof component.  It is only
   // the center spine, never a turret-width cap.
