@@ -29,7 +29,7 @@
   "amx40": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"bbc411e795dfa64b","gun":"3c0b2c3e0eaf0f2f"}},
   "amx40_proto": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"38809374a529535f","gun":"e7fd6fab5ae22d6f"}},
   "amx56": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"b487d97762cc56fe","gun":"a21c3573246a650f"}},
-  "ares_apc": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"7018cf7eed37b5a5","gun":"a7614cd19fa7d69b"}},
+  "ares_apc": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"7018cf7eed37b5a5","gun":"a36563003b427479"}},
   "bm_oplot_m": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"ed2b49184c07d74a","gun":"a91fee59ed5a3957"}},
   "bm_oplot_t": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"73850f3fe514efce","gun":"a55b2fbcd636bb78"}},
   "bmp2": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"d36eb6c0c79c8f74","gun":"b21d836e1f459b29"}},

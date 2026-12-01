@@ -280,6 +280,9 @@ function exactL111A1(P: TankBuilderPort): void {
   FITTINGS.markExact(group, 'pintleMG');
   P.gunG.add(group);
   P.muzzleZ = group.userData.muzzleLocalZ;
+  // gun-collar-fleet-280: the L111A1's bore (receiver, barrel, jacket, flash hider, authored at .010) measures 9 mm over
+  // the trunnion on the built gun, so the mouth and the fire anchor (rig_muzzle: the tracer and the round) sit on it.
+  P.muzzleAxisY = 0.009;
 }
 
 function remoteWeaponStation(P: TankBuilderPort): void {
