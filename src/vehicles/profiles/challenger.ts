@@ -38,6 +38,7 @@ import {
 import type { UKBuilderPort } from './uk.ts';
 import type { VehicleProfileRecord } from '../profileBuilderAdapter.ts';
 import { buildHollowPairedRoadWheel } from '../hollowRoadWheelStock.ts';
+import { onBore } from '../factoryGeometry.ts';
 import { buildChallenger1Historic } from './challenger1Historic.ts';
 import { buildChallenger1SuppliedMk1, buildChallenger1SuppliedMk2 } from './challenger1XSupplied.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
@@ -3168,10 +3169,10 @@ function* buildChallenger2Steps(P: ChallengerBuilderPort): TankProfileBuild {
     P.addGunExtra(box(0.48, 0.40, 0.54), 0, 0.02, 0.45);
     P.addGunExtraDark(box(0.42, 0.30, 0.05), 0, 0.00, 0.74);
     P.addGunExtra(cylZ(0.09, 0.42, P.q ? 20 : 12, 0.14), 0, 0, 0.86);
-    // L30 canvas boot: nested compressed rings give the reference its deep
-    // accordion read around the bore instead of one smooth collar.
-    for (let k = 0; k < 5; k++) P.addGunExtraDark(
-      cylZ(0.205 - k * 0.012, 0.045, P.q ? 22 : 14), 0, 0.005, 0.68 + k * 0.070);
+    // L30 canvas boot: nested compressed rings give the reference its deep accordion read; round about the tube
+    // (MOD 45142222.jpg), so on the bore at their own radii (gun-collar-fleet-280: depression, clearance unchanged).
+    for (let k = 0; k < 5; k++) onBore((g, x, y, z) => P.addGunExtraDark(g, x, y, z),
+      0.205 - k * 0.012, 0.045, 0.68 + k * 0.070, P.q ? 22 : 14);
     P.addGunExtra(box(0.40, 0.30, 0.32), 0, 0.16, 0.39);                         // TOGS housing pitches with the gun
     P.addGunExtraDark(box(0.28, 0.16, 0.035), 0, 0.16, 0.565);
     P.addGunExtra(box(0.30, 0.39, 0.42), 0, 0.03, 1.09);                         // source 2.58..3.00 mantlet/TOGS band

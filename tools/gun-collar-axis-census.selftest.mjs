@@ -38,6 +38,8 @@ const FLEET = {
   m551_sheridan: { r2: 'triage' }, m551a1_tts: { r2: 'triage' }, t49: { r2: 'triage' },
   // Merkava 4 sleeve and five clamp bands (merkavaX.ts, MerkavaMk4_ZE001m.jpg): round on the bore, radius = old underside.
   merkava4: { r2: true }, merkava4_barak: { r2: true }, merkava4_trophy: { r2: true },
+  // Challenger 2 L30 boot rings (challenger.ts): round about the tube at their own radii; buried in the mantlet boxes.
+  challenger2: { r2: 'triage' }, challenger2e: { r2: 'triage' }, ua_challenger2: { r2: 'triage' }, fv4034: { r2: 'triage' },
 };
 const dir = mkdtempSync(join(tmpdir(), 'gun-collar-fleet-'));
 try {
@@ -58,5 +60,11 @@ try {
   assert.equal(planted.status, 1, `merkava4's gun slot lifted 4 mm must fail the gate (exit ${planted.status})\n${planted.stdout}`);
   const lift = JSON.parse(readFileSync(join(dir, 'planted.json'), 'utf8')).rows[0].faces.filter((f) => f.kind === 'collar' && f.round && f.slot === 'gun');
   assert.ok(lift.length >= 5 && lift.every((f) => f.offsetMm >= 3.5 && f.offsetMm <= 4.5), `every round gun collar face reads ~4 mm (${lift.map((f) => f.offsetMm).join(', ')})`);
+  // Main 2026-11-30: a round collar planted 4 mm off the bore still fails R1 on a family with a box over the gun (the
+  // Challenger 2's TOGS housing and mantlet blocks, non-round faces reported only).
+  const boxed = run('--ids=challenger2', '--gate', '--seed-collar-dy=0.004', `--json=${join(dir, 'boxed.json')}`);
+  assert.equal(boxed.status, 1, `challenger2's boot rings lifted 4 mm must fail the gate (exit ${boxed.status})\n${boxed.stdout}`);
+  const boxedRow = JSON.parse(readFileSync(join(dir, 'boxed.json'), 'utf8')).rows[0];
+  assert.ok(!boxedRow.r1 && boxedRow.faces.some((f) => f.kind === 'collar' && !f.round), `R1 fails beside the non-round box faces`);
 } finally { rmSync(dir, { recursive: true, force: true }); }
 console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids`);

@@ -68,7 +68,7 @@
     "src/vehicles/modern3.ts": {"start":2992},
     "src/vehicles/profiles/abrams.ts": {"start":8695},
     "src/vehicles/profiles/centurionFamily.ts": {"start":1909},
-    "src/vehicles/profiles/challenger.ts": {"start":4027},
+    "src/vehicles/profiles/challenger.ts": {"start":4027,"bumps":[{"to":4028,"why":"gun-collar-fleet-280: the L30 boot rings on the bore through onBore (its import)"}]},
     "src/vehicles/profiles/kit.ts": {"start":4071},
     "src/vehicles/profiles/leopard.ts": {"start":12119},
     "src/vehicles/profiles/misc.ts": {"start":4069},
