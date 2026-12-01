@@ -17,15 +17,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 |---|---:|---:|
 | KEEP | 1976 | 429.0 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 691 | 1202.4 |
+| MANUAL | 692 | 1223.0 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2668 | 1631.8 | 277.1 |
+| Before: every receipt (npm test without the tiers) | 2669 | 1652.4 | 279.6 |
 | After: the default tier | 1976 | 429.0 | 70.1 |
 
-Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
+Default tier: 26.0 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
 
 ## Manual suites
 
@@ -37,7 +37,7 @@ Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the 
 | `sims` | 15 | 5.7 | drone, missile, escort and counter-drone scenario runs |
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
 | `fleet` | 66 | 290.1 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
-| `tanks` | 422 | 316.6 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
+| `tanks` | 423 | 337.2 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
 | `world` | 141 | 408.8 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
 | `ui` | 10 | 16.0 | heavy interface paint and layout sweeps |
 | `browser` | 5 | 26.9 | strenuous real-battle browser receipts (a GPU and the capture lock each) |
@@ -146,7 +146,7 @@ Sim determinism and driver boundaries, the authority rules, armour/ballistics/da
 
 None. Folding receipts saves only process starts (about a second each) and would need a per-assertion coverage review; the CPU is in the receipts that build tanks and maps, which moved to manual suites instead.
 
-## MANUAL (691)
+## MANUAL (692)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -163,6 +163,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/fleetPassDefault.selftest.mjs` | 1361 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 1361 s: Group independent full-fleet builders to fill the four CPU slots before the 45-second FIFO drain. The default- | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/world/civic/civicArea.selftest.mjs` | 1338 | MANUAL (world) | world: world-wide map builds, 1338 s: civicArea.selftest.mjs — every planned map's civic areas as the props build them (the maps lane, 228; the owne | test:heavy -- world; test:recommend flags it when its inputs change |
 | `tools/building-integrity-check.selftest.mjs` | 1242 | MANUAL (world) | world: world-wide map builds, 1242 s: the buildings stream (2026-10-12; the owner: "make sure our roofs dont have empty spots in them"): every kit b | test:heavy -- world; test:recommend flags it when its inputs change |
+| `src/vehicles/profiles/k2LightHousing.selftest.mjs` | 1236 | MANUAL (tanks) | per-tank pin (k2b, k2_black_panther), 1236 s: r280 (owner 2026-11-30): the K2/K2B light closed, seated and swept clear of its turret cover; its window a sea | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/world/wreckBakePlanDrift.selftest.mjs` | 1226 | MANUAL (world) | world: world-wide map builds, 1226 s: 2026-10-08: the wreck bake plan holds every map, tier and terrain the tree builds | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/world/civic/roadLife.selftest.mjs` | 1120 | MANUAL (world) | world: world-wide map builds, 1120 s: (229) every map's road life: at its seats, out of the discs, no new pool, stream-neutral | test:heavy -- world; test:recommend flags it when its inputs change |
 | `server/authoritativeBots.selftest.mjs` | 1091 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1091 s | test:heavy -- bots; test:recommend flags it when its inputs change |

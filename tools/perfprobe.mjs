@@ -6,7 +6,7 @@ import { openCaptureHold } from './capture-hold.mjs';
 //        [--note tag] [--no-trend] [--roster random|id1,id2,...]
 //        [--map verdant|desert|winter|urban] [--scene battle|garage] [--breakdown]
 //        [--tier desktop|mobile] [--mobile-preset mobile-low|mobile|mobile-high]
-//        [--fps-target 60|120] [--msaa 0|2|4] [--entry player|sync]
+//        [--fps-target 60|120] [--msaa 0|2|4] [--entry player|sync] [--night]
 //        [--production] [--dist=/path/to/existing/build] [--early-window] [--native-cadence]
 //        [--camera-input] [--profile-window --out=/absolute/report.json]
 //        [--draw-attribution --out=/absolute/report.json]
@@ -298,6 +298,7 @@ const noTrend = args.includes('--no-trend'); // skip the perf-trend.jsonl append
 // per-frame {t, ms} series for temporal tail bucketing; --note tags the
 // trend row so experiment rows never read as regressions.
 const forcePreset = opt('preset', '');
+const forceNight = args.includes('--night'); // r280: battle times = night only (game/battlePreferences.ts), lamps lit
 const deviceTier = opt('tier', 'desktop');
 if (!['desktop', 'mobile'].includes(deviceTier)) {
   console.error(`[perf] unknown --tier ${deviceTier} (want desktop|mobile)`);
@@ -598,12 +599,13 @@ const consoleErrors = [];
 page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('favicon')) consoleErrors.push(m.text()); });
 page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
-await page.evaluateOnNewDocument((tier, desktopPreset, phonePreset) => {
+await page.evaluateOnNewDocument((tier, desktopPreset, phonePreset, night) => {
   try {
     if (desktopPreset) window.localStorage.setItem('cot.gfxPreset', desktopPreset);
     if (tier === 'mobile') window.localStorage.setItem('cot.gfxMobilePreset', phonePreset);
+    if (night) window.localStorage.setItem('cot.battle.times.v2', JSON.stringify(['night']));
   } catch (_) { /* storage can be blocked in hardened browser contexts */ }
-}, deviceTier, forcePreset, mobilePreset);
+}, deviceTier, forcePreset, mobilePreset, forceNight);
 
   const navigationAttempts = [];
   // PERF r3 (harness parity): one retry on navigation/ready timeout with the

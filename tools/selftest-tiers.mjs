@@ -439,6 +439,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/k21BowStock.selftest.mjs',
     'src/vehicles/profiles/k21Launcher.selftest.mjs',
     'src/vehicles/profiles/k21RearHullStock.selftest.mjs',
+    'src/vehicles/profiles/k2LightHousing.selftest.mjs',
     'src/vehicles/profiles/k2RunningGearSeat.selftest.mjs',
     'src/vehicles/profiles/k2XDetail.selftest.mjs',
     'src/vehicles/profiles/k2XReturnRollers.selftest.mjs',
