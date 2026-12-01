@@ -19,8 +19,8 @@
 //  6 one box: at gun -10, 0 and +20, no drawn ray of rule 1 travels more than 12 mm through air inside the box's run over
 //    the turret (its section from its rear, z -0.0065, to the lid joint, z 0.3796: the top line, the floor circle r 0.461 to
 //    46.9 deg and on to the lip): no slot, no V, no daylight between box and turret, and no void under a sheet.
-//  7 pocket (r3; Kevin 2026-11-30: close the gun-port cavity; the K2): the mantlet's upper rear is filled to the light
-//    box's floor circle (k2X.ts addPocketFill). a: no corner of the fill enters any turret stock over gun -10..+20 (0.25 deg). b: rule 1's
+//  7 pocket (r3; Kevin 2026-11-30: close the gun-port cavity): the mantlet's upper rear is filled to the light box's floor
+//    circle (k2X.ts addPocketFill). a: no corner of the fill enters any turret stock over gun -10..+20 (0.25 deg). b: rule 1's
 //    eye sweep, aimed at a grid over the pocket (gun frame x -0.2888..0.4018, the box's width 1 mm inside the light seat's
 //    own sides; y 0.03..0.335; z 0.20..0.53; 44 deg or more forward of up), at gun -10, 0, 10, 15 and 20: at most
 //    POCKET_RAYS_MAX rays first meet turret or recoil stock in the pocket (the seam's edge-on slivers).
@@ -28,8 +28,8 @@
 //    vehicle's CN-7 beam clearance, and no other stock within 3 m; its lower edge meets the ground 15..150 m ahead at gun 0.
 //  5 pool: two of these vehicles at night through the night-light runtime: the scene holds exactly the budget's lights,
 //    none casting a shadow.
-// Controls: COT_K2_LIGHT_ROOT=<a checkout> runs this on that tree (reverted controls: r2 6b0bef8e20 fails 7 on the K2, no
-// fill and 2116 rays into the pocket; r1 034c30dd82 fails 6 on the slot,
+// Controls: COT_K2_LIGHT_ROOT=<a checkout> runs this on that tree (reverted controls: r2 6b0bef8e20 fails 7 on both ids, no
+// fill and 2116 (K2) and 1047 (K2B) rays into the pocket; r1 034c30dd82 fails 6 on the slot,
 // both ids, and 3 on the K2B, its lip 137 mm into the roof at -10; the base ea6f4bdba8 fails 1, 2, 3 (K2B), 4 and 6);
 // COT_K2_LIGHT_CONTROL=planted deletes the light box's fill and its run over the turret, its lid a sheet over a void again
 // (1, 2 and 6 fail); COT_K2_LIGHT_CONTROL=capsule shrinks the beam clearance to nothing (4 fails).
@@ -101,9 +101,9 @@ const CAMERAS = {
   k2_black_panther: { eye: [-4.651, 1.858, 6.024], at: [0, 2.343, 0], gunDeg: 0 },
   k2b: { eye: [12.958, 0.362, 3.750], at: [0, 2.285, 0], gunDeg: -0.2 },
 };
-const POCKET_IDS = ['k2_black_panther']; // rule 7's ids (the K2B's pocket lands with its loft cut)
+const POCKET_IDS = ['k2_black_panther', 'k2b']; // rule 7's ids
 // rule 7's allowance: rays that graze the pocket's 8 mm concentric seam edge-on (Main accepted the seam's 1-2 px lines,
-// 2026-12-01); r3 measures 39 on the K2, 6b0bef8e20 2116
+// 2026-12-01); r3 measures 39 (K2) and 37 (K2B), 6b0bef8e20 2116 and 1047
 const POCKET_RAYS_MAX = 40;
 const failures = [], report = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };

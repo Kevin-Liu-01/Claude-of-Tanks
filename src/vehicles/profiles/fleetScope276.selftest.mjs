@@ -123,14 +123,18 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // the mantlet is one closed body on the gun riding the turret's concentric seat (profiles/gunSeat.ts), its window a
   // searchlight; the K2B's roof over the mantlet is cut to the seat, which moves two turret collision hulls (Kevin
   // approved, 2026-11-30): spec.armor's collisionShells.turret 7 and 8 and the turret contacts drawn from them [armor].
-  // Plates held. k2b keeps its slab-mirror-279 kinds.
+  // r3 (Kevin 2026-11-30, "close the K2 gun-port cavity"; "trim it if the battles hold"): a gun-slaved fill closes the
+  // mantlet's upper-rear pocket on both ids (the K2's armour byte-identical); the K2B's loft nose over the mantlet's width
+  // is held inside the same seat (gunSeat.ts holdOutOfGunSweep), which recuts collisionShells.turret 7 and 8 again and
+  // its turret contacts (102 -> 106); k2b duels against 6b0bef8e20 moved 0/12 series (cut cells hit 2473 times; planted
+  // cell-7 delete moved 5/12, max |d| 0.062). Plates held. k2b keeps its slab-mirror-279 kinds.
   k2_black_panther: Object.freeze({
     kinds: Object.freeze(['build']),
-    why: 'k2-mantlet-light-280 (owner 2026-11-30, Main relayed): the light over the mantlet one closed box on the gun, the window a searchlight [build]',
+    why: 'k2-mantlet-light-280 (owner 2026-11-30, Main relayed): the light over the mantlet one closed box on the gun, the window a searchlight [build]; r3: the gun-port pocket closed by a gun-slaved fill and turret plates (armour byte-identical) [build]',
   }),
   k2b: Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
-    why: 'slab-mirror-279 (Main ruling 2026-11-27): the settled slab split [build, anatomy]; k2-mantlet-light-280 (owner 2026-11-30): the light over the mantlet one closed box [build]; the roof cut to the gun seat, turretCollision hulls 7 and 8 (Kevin approved 2026-11-30): collisionShells.turret 7 and 8 and the turret bodyContactPoints (101 -> 102) [armor], plates unchanged; the anatomy turret sourceHash [anatomy]',
+    why: 'slab-mirror-279 (Main ruling 2026-11-27): the settled slab split [build, anatomy]; k2-mantlet-light-280 (owner 2026-11-30): the light over the mantlet one closed box [build]; the roof cut to the gun seat, turretCollision hulls 7 and 8 (Kevin approved 2026-11-30): collisionShells.turret 7 and 8 and the turret bodyContactPoints (101 -> 102) [armor], plates unchanged; the anatomy turret sourceHash [anatomy]; r3 (Kevin 2026-11-30, "trim it if the battles hold"): the gun-port pocket fill, and the loft nose held inside the gun seat over the mantlet\'s width, which recuts collisionShells.turret 7 and 8 and the turret bodyContactPoints (102 -> 106) [armor, build], the anatomy turret and turretCollision [anatomy]; duels against 6b0bef8e20 0/12 moved',
   }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);

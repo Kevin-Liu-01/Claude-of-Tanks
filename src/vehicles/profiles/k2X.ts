@@ -433,9 +433,17 @@ export function addK2GunFront(P: GunFrontPort, minDropM?: number, revealSeatM = 
  * runs from the box's rear to the lower mantlet on one circle and rides the turret's stock (inside r 0.457 there, the
  * light's seat at 0.453) clear at every pitch. It reaches 3 to 4 mm into the mantlet at its floor, wall and ceiling, and
  * on the K2 1.4 and 1.3 cm out past its sides, over the turret's cheek plates inside the circle (K2_POCKET_PLATES), so no
- * line of sight threads the corner between plate and fill (the cheeks stand at about -0.45 and 0.45). */
+ * line of sight threads the corner between plate and fill (the cheeks stand at about -0.45 and 0.45). The K2B's loft
+ * walls the pocket's sides, so its fill keeps 0.5 mm inside the mantlet's sides and its loft is held out of the fill's
+ * sweep to the mantlet's sides (K2B_POCKET_SWEEP_X): a flange there would leave a notch in the loft beside the mantlet
+ * whenever it swung clear. */
 export const K2_POCKET_FILL = Object.freeze({ floorY: .045, wallZ: .533, ceilY: .318 });
-export const K2_POCKET_FILL_X = Object.freeze([-.3300, .4450] as const);
+export const K2_POCKET_FILL_X = Object.freeze([-.3300, .4450] as const), K2B_POCKET_FILL_X = Object.freeze([-.3157, .4314] as const);
+/** The mantlet's sides: the K2B's loft shell between these is held out of the fill's sweep (gunSeat.ts holdOutOfGunSweep). */
+export const K2B_POCKET_SWEEP_X = Object.freeze([-.3162, .4319] as const);
+/** How far ahead of the trunnion the fill reaches over -10..+20 (its wall's top corner at full depression, 0.58) and an
+ * 8 mm seam: the K2B's loft ahead of it stands as authored. */
+export const K2B_POCKET_SWEEP_Z = .59;
 
 function addPocketFill(P: GunFrontPort, { fillX: [x0, x1], plates }: K2Pocket): void {
   const { floorR, floorFrontDeg } = K2_LIGHT_SEAT, { floorY, wallZ, ceilY } = K2_POCKET_FILL;
@@ -471,9 +479,11 @@ export const K2_POCKET_PLATES = Object.freeze([
   Object.freeze({ x0: .3980, x1: .4402, lowDeg: 58 }), Object.freeze({ x0: .4399, x1: .455, lowDeg: 100 }),
 ]);
 /** A K2 gun front's pocket closure: the fill's width and the turret's plates. The K2: the flanged fill and all four
- * plates. */
+ * plates. The K2B: the fill inside the mantlet's sides and only the strip plates beside the box; its own well cheek and
+ * loft wall the pocket's sides, where the cheek plates stood out as blocks in the gun well with a slot to the mantlet. */
 export interface K2Pocket { readonly fillX: readonly [number, number]; readonly plates: readonly { x0: number; x1: number; lowDeg: number }[] }
 export const K2_POCKET: K2Pocket = Object.freeze({ fillX: K2_POCKET_FILL_X, plates: K2_POCKET_PLATES });
+export const K2B_POCKET: K2Pocket = Object.freeze({ fillX: K2B_POCKET_FILL_X, plates: Object.freeze(K2_POCKET_PLATES.filter((p) => p.lowDeg < 100)) });
 
 /** The light box's width over the turret: the old rear lid's. */
 const LIGHT_X0 = -.2898, LIGHT_X1 = .4028;
