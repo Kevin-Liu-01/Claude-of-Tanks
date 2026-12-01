@@ -2159,7 +2159,7 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
     // the housing apart or leaves selected faces behind.
     trunnionRoll(P, 0.21, 0.68);
     gunHousing('turret', box(0.92, 0.62, 0.85), 0, 0.34, 1.05);                 // complete marked backplate, restored and pitch-owned
-    P.addGunExtraDark(cylZ(0.12, 0.06, 14), 0, 0, 0.985);                        // §B3.1 dust-boot ring where the tube exits the plate face (r 0.12 < the 0.132 junction collar — interior to the priced sleeve band)
+    // gun-collar-fleet-280 (Main 2026-12-01): the §B3.1 dust-boot ring at the plate face is gone; no census camera saw it.
     // 266 (both photo critics: "no canvas sock around the barrel root"): the Saumur Leclercs' gun sock, canvas from the
     // housing face 0.38 m out along the tube, gathered in two folds.
     // 267 round 3 (both critics, critic2: "no canvas boot at the gun root"): the sock sat behind the housing's face, inside
@@ -2193,7 +2193,7 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
   buildLeclercMarkingsStage2();
   yield 'buildLeclercMarkingsStage2';
   const buildLeclercGunStage1 = (): void => {
-    P.addGunExtraDark(cylZ(0.105, 0.035, 12), 0, -0.014, 3.15);
+    // gun-collar-fleet-280 (Main 2026-12-01): the dark collar at 3.15 is gone; no census camera saw it.
     // muzzle drum + evac HELD UNDER the 12% side body filter (0.296 band on
     // the 2.52 build): a 0.33-band muzzle collar made hullLengthM read the
     // whole gun as body (9.44 incident this round).
@@ -2444,10 +2444,9 @@ function buildAMX56(P: MiscBuilderPort): void {
   // clamps, all gun-owned.
   P.addGunExtra(box(1.02, 0.22, 0.32), 0, -0.02, 0.78);
   // 267 (Sonnet, round 3: "the gun root ring is oversized, a fat round collar around the tube"): the dark root torus is
-  // gone; the sock and the housing carry the root.
-  for (const z of [1.55, 2.42, 3.34, 4.28, 5.06]) {
-    P.addGunExtraDark(cylZ(0.112, 0.035, 12), 0, 0, z);
-  }
+  // gone; the sock and the housing carry the root. gun-collar-fleet-280 (Main 2026-12-01): of the thermal-section
+  // clamps only the root one at 1.55 is drawn; the four ahead of it (2.42-5.06) were seen by no census camera.
+  P.addGunExtraDark(cylZ(0.112, 0.035, 12), 0, 0, 1.55);
   // 267 round 4 (both critics, critic6: "a large rectangular box sits on the barrel one muzzle-length behind the muzzle;
   // the real barrel has only a plain thickened muzzle collar"): the top-mounted muzzle-reference unit is gone.
 
