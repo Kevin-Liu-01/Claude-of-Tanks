@@ -52,6 +52,9 @@ const FLEET = {
   kf51_u: { r2: 'triage' },
   // ARES APC L111A1 (aresApcX.ts): its mouth and fire anchor on the weapon's measured bore, 9 mm over the trunnion.
   ares_apc: { r2: 'triage' },
+  // AMX-40 canvas boot (france.ts, Kevin 2026-12-01 option C): its end section round on the bore at r .120; the 268 egg
+  // mounting ring is not round and keeps its line.
+  amx40_proto: { r2: 'triage' },
   // Source-eccentric parts, pinned (Main 2026-11-30): each stays off the bore in height as its source measures it.
   // M1A1 family bore evacuator: r .183 about an axis 18 mm over the bore (m1a1GunMount.ts:86-88, the sliced model).
   ...Object.fromEntries(['m1a1', 'm1a1ha', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'ua_m1a1',
