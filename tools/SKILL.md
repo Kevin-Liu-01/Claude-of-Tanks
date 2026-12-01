@@ -402,8 +402,6 @@ Standalone probes run by hand (each is its owning lane's reusable rig; none is i
 - `node tools/ground-surface-shots.mjs --out=<dir> --jobs=<jobs.json> [--tag=v1] [--wait-hours=16] [--pair-minutes=10]` —
   every map's ground at the gameplay camera (chase, near, long, town and the 200/600 m readability pair), each job's
   terrain-uniform variants and the `aa` control, one (job, map) pair at a time, resumable (ground-269).
-- `node tools/civic-census.mjs [--out=<file.jsonl>] [mapId…]` — read-only, from each map's collision shard and config:
-  its town pads, the legacy kerb pass replayed, and whether the map needs the civic-area or pathway kit (maps lane).
 - `node tools/click-timeline.mjs --base=<label>=<url> --out=<dir> [--paths=all|<id>,…] [--profile=desktop|phone]`, then
   `--report=<dir>` — click to next paint for every in-game click path, A/B across builds served by
   `tools/vercel-static-preview.mjs` (the click-perf rig beside `tools/nav-timeline.mjs`).
