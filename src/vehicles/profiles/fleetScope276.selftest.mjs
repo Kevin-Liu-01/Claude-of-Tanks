@@ -140,6 +140,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build']),
     why: "marksman-t55-skirts-280 (Kevin 2026-11-30; Main accepted the moved list): the T-80's segmented rubber skirts on the T-55 fender line [build]",
   }),
+  // object292-gun-center-280 (Kevin 2026-11-30; row ruled by Main 2026-11-30, missed at merge 4e58075141): the gun
+  // assembly coaxial with its bore. Build digest measured 0c2620d20db3f35a at 4e58075141 (baseline fcfbeca47f33b92b);
+  // armour and anatomy hold until the regen re-measures the gun group
+  object292: Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'object292-gun-center-280 (Kevin 2026-11-30; Main ruling 2026-11-30): the gun assembly on its bore [build]',
+  }),
   vt4a1: Object.freeze({
     kinds: Object.freeze(['build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27; kinds measured 2026-11-28 by slab-mirror-279-fb): the settled slab split, 10 quads re-split on hullExternalArmor and the turret (anatomy: turret sourceHash only; its turret fill 3 voxels fewer) [build, anatomy]; a TARGET, so the row records the move',
