@@ -28,7 +28,8 @@ import { signatureCamoPatternId, stockCamoPatternIdFor } from '../../src/vehicle
 import { MAP_IDS } from '../../src/world/maps/mapIds.ts';
 import { anchorsFinder } from './fleet-anchors.mjs';
 import { CAST_NAMES } from './cast.mjs';
-import { COMBAT, DUELS, FLEET, FLEET_SPACE_MAPS, OWNER_NINE, SHOTS, fleetMapCap, siteScene } from './site50.mjs';
+import { COMBAT, DUELS, FLEET, OWNER_NINE, SHOTS, siteScene } from './site50.mjs';
+import { FLEET_SPACE_MAPS, fleetMapCap } from './fleet-cap.mjs';
 import { sceneInCurrentTankIds } from '../../src/game/tankIdBoundaries.ts';
 import { TANK_ID_RENAMES, resolveTankId } from '../../src/vehicles/tankIdAliases.ts';
 import { surveyDirectory } from './paths.mjs';
@@ -112,7 +113,7 @@ const FIELDS = {
 const SPACE = FLEET_SPACE_MAPS;
 const FIFTY_MAPS = new Set(['urban', 'verdant', 'alpine', 'oasis', 'fjord', 'monsoon', 'railyard', 'foundry', 'frontier', 'delta', 'winter', 'orchard', 'reservoir']);
 // a battlefield's fleet takes at most: the even share of the vehicles the fleet leads over the maps open to all, plus one
-// (site50.mjs fleetMapCap; 7 until 280)
+// (fleet-cap.mjs fleetMapCap; 7 until 280)
 const siteLed = new Set([...SHOTS, ...OWNER_NINE].map((shot) => sceneInCurrentTankIds(siteScene(shot)).actors[0].id));
 const CAP = fleetMapCap(PRODUCTION_TANK_IDS.filter((id) => !siteLed.has(id)).length, MAP_IDS.filter((m) => !SPACE.includes(m)).length);
 const EN = JSON.parse(readFileSync(join(ROOT, 'src/ui/i18nCatalog.en-US.json'), 'utf8'));
