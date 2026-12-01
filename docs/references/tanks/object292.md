@@ -174,6 +174,21 @@
 - Camo (object292-cheeks-275, Kevin 2026-11-22: "russian woodland type camo suits obj 292 much better too"): stock in the shared Russian Woodland (paint_ru_t80u_modern, the T-80U Bars-M family's green, black and
   brown); the 272 Kubinka three-tone (paint_object292) stays in the catalog and is the spec's Factory coat.
 
+- object292-gun-center-280 (Kevin 2026-11-30, his markup on the gunMountDark front face at gun z 0.6525: "center the
+  object 292s cannon on here, also the super black components there are out of place"):
+  - Cause: the cradle flange, recoil housing, clamp bands, dark lip, step and cone stood 12-52 mm above the bore (since
+    the 11-05 turret round), so their undersides held the slimmer sleeve's line over the deck. The tube was on the
+    axis, so the marked face's centre sat 52 mm over it and the dark rings showed a tall crescent above the tube.
+  - Fix: every round part of the assembly is built by onBore (profiles/gunBoreParts.ts), which takes only a radius
+    and a z, so it is coaxial with the tube. Each radius is the old part's underside depth (flange 0.179, housing
+    0.169-0.175, bands 0.177, lip 0.172, step 0.160, cone to the 0.138 sleeve), so no underside moved and the
+    published depression curve is unchanged. The guide key now sits between the clamp bands instead of under them.
+  - Receipt: tools/gun-collar-axis-census.mjs and its selftest. Every round face the bore passes through is within
+    2 mm of it (all 0 mm; 52 mm on the base), and the dark bands and lip sit on their neighbours with an even reveal of
+    2.5-7 mm. Gun-junction stays closed at rest, full elevation and full depression; the depression sweep is nowhere
+    shallower than the published curve. Only the gun group's geometry moved (no armour, anatomy or centering change).
+  - Photos: the Kubinka crops show the LP-83's collar and rings concentric with the tube.
+
 ## Publication receipt (only if requested)
 
 - Not requested; the lane's READY to Main carries the branch, sha and receipts.

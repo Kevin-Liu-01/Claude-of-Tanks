@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 1975 | 428.9 |
+| KEEP | 1976 | 429.0 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 691 | 1202.9 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2667 | 1632.2 | 277.1 |
-| After: the default tier | 1975 | 428.9 | 70.1 |
+| Before: every receipt (npm test without the tiers) | 2668 | 1632.3 | 277.1 |
+| After: the default tier | 1976 | 429.0 | 70.1 |
 
 Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
 
@@ -680,12 +680,12 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/leclercTrackCourse.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (leclerc_s2, leclerc_sxxi, leclerc_s1), 15 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/leopard2A6UA.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (leo2a6_ua, leo2a4_otco, leo2a6), 15 s: Leopard 2A6 UA (264; the owner, 2026-10-28: rebuilt "off of our new current actual leopard 2a6"): the source-m | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/leopardRevolutionGeometry.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (leo2_revolution), 15 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
+| `src/vehicles/profiles/marksmanSkirts.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (marksman_t55), 15 s: 280 (marksman-t55-skirts-280): the Marksman (T-55) hangs the T-80's segmented rubber skirts (tagged sheets, re | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/strv103ATowRope.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (strv103a), 15 s: 274: the 103A's recovery rope on the family casemate (strv103TowRope.test-support.mjs holds the shared checks) | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/t90AwXSideMounts.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (t90), 15 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/roofStationKeepOutLive.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (object148_proto, leo2_improved, leo2a4_otco, t72b3m_xuanwu, ...), 15 s: No decor inside a roof station's traverse (275, lane roof-station-keepout-275; the owner on the Oplots: the "l | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/world/playableRelief.selftest.mjs` | 15 | MANUAL (world) | world: world-wide map builds, 15 s | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/world/roadBorderCorridor.selftest.mjs` | 15 | MANUAL (world) | world: world-wide map builds, 15 s | test:heavy -- world; test:recommend flags it when its inputs change |
-| `src/vehicles/profiles/marksmanSkirts.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (marksman_t55), 15 s: 280 (marksman-t55-skirts-280): the Marksman (T-55) hangs the T-80's segmented rubber skirts (tagged sheets, re | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/continuousShoeFloor.selftest.mjs` | 14 | MANUAL (tanks) | per-tank pin (m1a2_abrams_sepv3), 14 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/coplanarDepthLayers.selftest.mjs` | 14 | MANUAL (tanks) | per-tank pin (type10b), 14 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/abramsCwsRoofSeating.selftest.mjs` | 14 | MANUAL (tanks) | per-tank pin (m1a1, m1a1ha, ua_m1a1), 14 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
@@ -842,7 +842,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (1975)
+## KEEP (1976)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -1454,6 +1454,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/engine/shadowLatchOwners.selftest.mjs` | 3.7 | KEEP | renderer contract, 3.7 s: 2026-11-02 audit R4: an abandoned Garage restore never re-freezes the cascades; the enclosure apart from the f | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/presentation/mediaPlayer.selftest.mjs` | 3.7 | KEEP | site, manual or app contract, 3.7 s: brand-ui BUI-F7: the site's one playback policy and still helper, and the media receipts (fallbacks, rounds, o | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/garageLateStructures.selftest.mjs` | 3.7 | KEEP | interface contract, 3.7 s: garage-env-276 (the cold first visit): a page's pack presents on its structures' footprints, its buildings fad | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/gun-collar-axis-census.selftest.mjs` | 3.7 | KEEP | tool contract, 3.7 s: object292-gun-center-280 (Kevin 2026-11-30): the Object 292's gun assembly coaxial with its bore, its dark lip | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/airSupportNotices.selftest.mjs` | 3.6 | KEEP | interface contract, 3.6 s: air-support-275: INCOMING a threat-rung condition, refusals and shoot-downs answered events; a couch pane's HU | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/session/matchSessionEntry.selftest.mjs` | 3.5 | KEEP | multiplayer wire, session or host, 3.5 s: 2026-11-02 audit M2: a leave cancels a loading entry; a re-sent match_start joins it | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/couchRuntime.selftest.mjs` | 3.4 | KEEP | site, manual or app contract, 3.4 s: round 8 Y4 s3-02/s3-09: the couch view by its own reason in every couch battle; Start closes the join window f | default tier (npm test, the release gate; lane mode by its closure) |
