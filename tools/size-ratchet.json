@@ -75,7 +75,7 @@
     "src/vehicles/profiles/oplotBM.ts": {"start":1582},
     "src/vehicles/profiles/pattonCast.ts": {"start":4256},
     "src/vehicles/profiles/russia.ts": {"start":1954},
-    "src/vehicles/profiles/sheridan.ts": {"start":1859},
+    "src/vehicles/profiles/sheridan.ts": {"start":1859,"bumps":[{"to":1865,"why":"gun-collar-fleet-280: the M81 mouth and fire anchor on the measured gun axis (P.muzzleAxisY, its port field and the source note), +6"}]},
     "src/vehicles/profiles/t90X.ts": {"start":1912,"bumps":[{"to":1930,"why":"t90-lamps-279-r2 merge 303339453d (integ/279, per 279-MERGE-NOTES ratchet rule)"}]},
     "src/vehicles/profiles/uk.ts": {"start":2028},
     "src/vehicles/spareTrackSeat.ts": {"start":1648},
