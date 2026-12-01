@@ -10080,6 +10080,7 @@ function* buildTankCoreSteps(
     const seatRanges = seatRoleRangesFor(bucket, list);
     const rackRanges = partRangesFor(list, (part) => part.userData.weaponStock?.module === 'missileRack');
     const stowageRanges = partRangesFor(list, (part) => part.userData.stowage);
+    const namedPartRanges = partRangesFor(list, (part) => part.userData.namedPart);
     weaponDamage.bind(list, merged);
     const station=list[0]?.userData.auxiliaryStation as {name:string;stage:string}|undefined;
     equipmentDamage.bindMerged(list, merged, parentKey === 'hullG' ? 'hull' : parentKey === 'turretG' ? 'turret' : '',
@@ -10102,6 +10103,7 @@ function* buildTankCoreSteps(
     if (seatRanges.length) mesh.userData.seatRoleRanges = seatRanges;
     if (rackRanges.length) mesh.userData.missileRackRanges = rackRanges;
     if (stowageRanges.length) mesh.userData.stowageRanges = stowageRanges;
+    if (namedPartRanges.length) mesh.userData.namedPartRanges = namedPartRanges;
     // A merged material bucket can contain live equipment mixed with trim.
     // Retain its exact stock without splitting/rebuilding damage-bound ranges.
     if (authoredRanges.length || /OpenLattice/.test(bucket) || list.some(part =>

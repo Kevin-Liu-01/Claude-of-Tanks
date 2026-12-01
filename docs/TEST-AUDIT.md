@@ -17,12 +17,12 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 |---|---:|---:|
 | KEEP | 1975 | 428.9 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 690 | 1202.7 |
+| MANUAL | 691 | 1202.9 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2666 | 1632.0 | 277.1 |
+| Before: every receipt (npm test without the tiers) | 2667 | 1632.2 | 277.1 |
 | After: the default tier | 1975 | 428.9 | 70.1 |
 
 Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
@@ -37,7 +37,7 @@ Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the 
 | `sims` | 15 | 5.7 | drone, missile, escort and counter-drone scenario runs |
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
 | `fleet` | 66 | 290.1 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
-| `tanks` | 421 | 316.9 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
+| `tanks` | 422 | 317.1 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
 | `world` | 141 | 408.8 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
 | `ui` | 10 | 16.0 | heavy interface paint and layout sweeps |
 | `browser` | 5 | 26.9 | strenuous real-battle browser receipts (a GPU and the capture lock each) |
@@ -146,7 +146,7 @@ Sim determinism and driver boundaries, the authority rules, armour/ballistics/da
 
 None. Folding receipts saves only process starts (about a second each) and would need a per-assertion coverage review; the CPU is in the receipts that build tanks and maps, which moved to manual suites instead.
 
-## MANUAL (690)
+## MANUAL (691)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -685,6 +685,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/roofStationKeepOutLive.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (object148_proto, leo2_improved, leo2a4_otco, t72b3m_xuanwu, ...), 15 s: No decor inside a roof station's traverse (275, lane roof-station-keepout-275; the owner on the Oplots: the "l | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/world/playableRelief.selftest.mjs` | 15 | MANUAL (world) | world: world-wide map builds, 15 s | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/world/roadBorderCorridor.selftest.mjs` | 15 | MANUAL (world) | world: world-wide map builds, 15 s | test:heavy -- world; test:recommend flags it when its inputs change |
+| `src/vehicles/profiles/marksmanSkirts.selftest.mjs` | 15 | MANUAL (tanks) | per-tank pin (marksman_t55), 15 s: 280 (marksman-t55-skirts-280): the Marksman (T-55) hangs the T-80's segmented rubber skirts (tagged sheets, re | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/continuousShoeFloor.selftest.mjs` | 14 | MANUAL (tanks) | per-tank pin (m1a2_abrams_sepv3), 14 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/coplanarDepthLayers.selftest.mjs` | 14 | MANUAL (tanks) | per-tank pin (type10b), 14 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/abramsCwsRoofSeating.selftest.mjs` | 14 | MANUAL (tanks) | per-tank pin (m1a1, m1a1ha, ua_m1a1), 14 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |

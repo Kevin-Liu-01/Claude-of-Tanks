@@ -168,7 +168,7 @@
   "magach7c": {"turretRaisedCm2":3872,"turretBaseCm2":0,"hullCm2":0,"pockets":8,"geometry":{"hull":"a5fb797163932a95","turret":"e3517c9282f10928","gun":"8f9ec97afb42549b"}},
   "marder1a3": {"turretRaisedCm2":3016,"turretBaseCm2":0,"hullCm2":2884,"pockets":7,"geometry":{"hull":"b5194c5d478088a8","turret":"d36d35b844349a91","gun":"407f7a810249ce76"},"real":{"reason":"true stowage recesses: the gaps between the stowage boxes round the turret rear and under its bustle","ruled":"Main 2026-11-26 (turret-foot-seat-279)","still":"docs/qa/roof-pocket-real-279/marder1a3.jpg"}},
   "marder2": {"turretRaisedCm2":344,"turretBaseCm2":0,"hullCm2":0,"pockets":2,"geometry":{"hull":"5029942dca4df01a","turret":"e8ce50380e176654","gun":"b7bcd226aefc201f"}},
-  "marksman_t55": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"b254a968baf1cf8b","turret":"9f7f12453ad2dd48","gun":"c25ccb750f982149"}},
+  "marksman_t55": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"033d3e86767dad72","turret":"9f7f12453ad2dd48","gun":"c25ccb750f982149"}},
   "mbt70": {"turretRaisedCm2":0,"turretBaseCm2":328,"hullCm2":0,"pockets":2,"geometry":{"hull":"5ad5aaaa1e8d8b77","turret":"53d4b5951417699b","gun":"8f548128a08a419f"}},
   "merkava1b": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"968b2506b1082dbc","turret":"0130287b95fb16b1","gun":"f29dca694f34fa2b"}},
   "merkava2b": {"turretRaisedCm2":860,"turretBaseCm2":0,"hullCm2":0,"pockets":2,"geometry":{"hull":"7b1553a97eb74022","turret":"a205835e1ee0ee02","gun":"5466975b4e76004b"}},
