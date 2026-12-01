@@ -30,8 +30,9 @@ const sideRail=(row)=>row.name==='turretOpenLatticeDark'&&[row.tri.a,row.tri.b,r
 const sideRailY=(z)=>.892+(.28-z)/1.56*(.9116-.892);
 function anchorStock(id,row){
  if(row.solidBox)return false;
- // Zoria's bearers rest on the top lattice of the left roof-cage wing (rails, ties and cross rows at y 1.04).
- if(id==='t80u_zoria')return row.name==='turretOpenLattice'&&[row.tri.a,row.tri.b,row.tri.c].every(v=>v.x>=-1.645&&v.x<=-.955&&v.y>=1.015&&v.y<=1.065&&v.z>=-1.235&&v.z<=.345);
+ // Zoria's bearers rest on the +x lattice strip of its overhead screen (rails, tie and cross rows at y 1.04;
+ // national-realism-280, zoriaDonorKit.ts).
+ if(id==='t80u_zoria')return row.name==='turretOpenLattice'&&[row.tri.a,row.tri.b,row.tri.c].every(v=>v.x>=.955&&v.x<=1.645&&v.y>=1.015&&v.y<=1.065&&v.z>=-1.235&&v.z<=.345);
  // 264: the Leopard 2A6 UA's sockets stand on the cage roof's dock rail (leopardA6UaLayout.ts), its length of the roof
  if(id==='leo2a6_ua')return row.name==='turretDetail'&&[row.tri.a,row.tri.b,row.tri.c].every(v=>Math.abs(v.x-UA_DOCK.x)<.0161&&Math.abs(v.y-UA_DOCK.railY)<.0161&&v.z>=-4.0&&v.z<=.16);
  return (row.name==='turretOpenLatticeDark'&&[row.tri.a,row.tri.b,row.tri.c].every(v=>Math.abs(v.x+2.01)<.0161&&v.z>=-1.281&&v.z<=.281&&Math.abs(v.y-(1.3+(.28-v.z)*.04/1.56))<.0161))||sideRail(row);

@@ -17,12 +17,12 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 |---|---:|---:|
 | KEEP | 1976 | 429.0 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 691 | 1202.9 |
+| MANUAL | 691 | 1202.4 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2668 | 1632.3 | 277.1 |
+| Before: every receipt (npm test without the tiers) | 2668 | 1631.8 | 277.1 |
 | After: the default tier | 1976 | 429.0 | 70.1 |
 
 Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
@@ -37,7 +37,7 @@ Default tier: 26.3 % of the whole registry's CPU; 46.8 % of the 916 CPU-min the 
 | `sims` | 15 | 5.7 | drone, missile, escort and counter-drone scenario runs |
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
 | `fleet` | 66 | 290.1 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
-| `tanks` | 422 | 317.1 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
+| `tanks` | 422 | 316.6 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
 | `world` | 141 | 408.8 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
 | `ui` | 10 | 16.0 | heavy interface paint and layout sweeps |
 | `browser` | 5 | 26.9 | strenuous real-battle browser receipts (a GPU and the capture lock each) |
@@ -286,7 +286,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/world/shrubGrowthPlacement.selftest.mjs` | 75 | MANUAL (world) | world: world-wide map builds, 75 s | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/world/structureShellPool.selftest.mjs` | 75 | MANUAL (world) | world: world-wide map builds, 75 s: 2026-10-13 (the perf stream, Plan W): pooled structure shells equal the inline build | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/world/townNightLights.selftest.mjs` | 75 | MANUAL (world) | world: world-wide map builds, 75 s: 227 looks: the town kits' dwellings light their panes; Steinburg's street lamps beside its planned rows | test:heavy -- world; test:recommend flags it when its inputs change |
-| `src/vehicles/nationalLampGuards.selftest.mjs` | 74 | MANUAL (tanks) | per-tank pin (t80u_zoria, t72b3m_hetman, t72b3_sich, t80u_husarz, ...), 74 s: 2026-10-20 (release 227, national lamp guards): every national turret lamp's base plate runs 10 mm past its gu | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
+| `src/vehicles/nationalLampGuards.selftest.mjs` | 74 | MANUAL (tanks) | per-tank pin (t72b3m_hetman, t72b3_sich, t80u_husarz, t72b3m_wilk, ...), 74 s: 2026-10-20 (release 227, national lamp guards): every national turret lamp's base plate runs 10 mm past its gu | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/t14XReturnRollers.selftest.mjs` | 74 | MANUAL (tanks) | per-tank pin (t14_armata, object148_proto), 74 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/world/deltaPlasterPalette.selftest.mjs` | 74 | MANUAL (world) | world: world-wide map builds, 74 s | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/world/landmarks/landmarks.selftest.mjs` | 74 | MANUAL (world) | world: world-wide map builds, 74 s: the landmarks lane (2026-10-05): the set-piece library — budgets, collision, open gates, drivable bridges, the | test:heavy -- world; test:recommend flags it when its inputs change |
@@ -311,7 +311,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/object695X.selftest.mjs` | 65 | MANUAL (tanks) | per-tank pin (object695), 65 s: The frozen HIGH/LOW chassis payload digests (and their 26-row count) are retired: whole-tank change detection | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `tools/impostor-bake-coverage.selftest.mjs` | 64 | MANUAL (world) | world: world-wide map builds, 64 s: trees Fix B (2026-10-15): the impostor bake keeps the near tier's crown coverage (the give-back before the bak | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/vehicles/combatRigFromBuild.selftest.mjs` | 60 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 60 s: One tank on every driver (276 sim-det-trig; Main's ruling on the class of combat data only the visual builder | test:heavy -- fleet; test:recommend flags it when its inputs change |
-| `src/vehicles/profiles/nationalUkraineProtection.selftest.mjs` | 60 | MANUAL (tanks) | per-tank pin (t80u_zoria, t72b3m_hetman, t72b3_sich, t72b3m_hetman_ii), 60 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
+| `src/vehicles/profiles/nationalUkraineProtection.selftest.mjs` | 60 | MANUAL (tanks) | per-tank pin (t72b3m_hetman, t72b3_sich, t72b3m_hetman_ii), 60 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/ztz20Family.selftest.mjs` | 60 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 60 s: Release 262 (owner 2026-10-27: "the ztz 20 should be completely new, not based off of qilin, and the ztz 100 i | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/world/brokenVehiclePool.selftest.mjs` | 60 | MANUAL (world) | world: world-wide map builds, 60 s: perf-248: pooled broken vehicle bodies equal the inline build | test:heavy -- world; test:recommend flags it when its inputs change |
 | `tools/destruction-check.selftest.mjs` | 60 | MANUAL (world) | world: world-wide map builds, 60 s: 2026-10-12: Steinburg's buildings destroyed and judged (textured, nothing hanging, rubble at rest on the groun | test:heavy -- world; test:recommend flags it when its inputs change |
@@ -414,7 +414,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/chieftain5XSource.selftest.mjs` | 33 | MANUAL (tanks) | per-tank pin (chieftain5), 33 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/merkava4XEndReturns.selftest.mjs` | 33 | MANUAL (tanks) | per-tank pin (merkava4), 33 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/merkavaModernGeometry.selftest.mjs` | 33 | MANUAL (tanks) | per-family pin, 33 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
-| `src/vehicles/profiles/nationalRussiaChevrons.selftest.mjs` | 33 | MANUAL (tanks) | per-tank pin (t80u_bars_m, t72b3m_bulat_m, t72b3_bastion_m), 33 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/type100.selftest.mjs` | 33 | MANUAL (tanks) | per-tank pin (type100), 33 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/runningGearCadence.selftest.mjs` | 33 | MANUAL (tanks) | per-tank pin (m1a1_abrams_hc), 33 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/world/railSpurBerth.selftest.mjs` | 33 | MANUAL (world) | world: world-wide map builds, 33 s: The stream-neutral rail berth (the landmarks lane, 2026-10-05; railSpurs.ts `berth: 'clearance'`). - the optio | test:heavy -- world; test:recommend flags it when its inputs change |
@@ -837,6 +836,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/leopard2Prototype.selftest.mjs` | 3.3 | MANUAL (tanks) | per-tank pin (leopard2_proto, leo2a2, mbt70), 3.3 s: release 274: the Leopard 2 Prototype as PT 10 / T 17 with the T 11's Rh 202: the spec, the rig the authority f | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/game/replay/replayTerrainVariant.selftest.mjs` | 3.1 | MANUAL (sims) | sims: drone, missile, escort and counter-drone scenario runs, 3.1 s: replay-receipts-279: every mode with a battlefield variant (Frontline Assault's trenches) replays on its varia | test:heavy -- sims; test:recommend flags it when its inputs change |
 | `src/vehicles/profiles/marder1a3.selftest.mjs` | 2.7 | MANUAL (tanks) | per-tank pin (marder1a3), 2.7 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
+| `src/vehicles/nationalRealism.selftest.mjs` | 1.8 | MANUAL (tanks) | per-tank pin (t80u, t72b3m_2016, t72b3, t80u_zoria), 1.8 s: national-realism-280: the Bars-M, Zoria, Bulat-M and Bastion-M on their base vehicles at the real width, their | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/game/trainingSightGround.selftest.mjs` | 1.7 | MANUAL (sims) | sims: drone, missile, escort and counter-drone scenario runs, 1.7 s: 276 (sim-det-trig): the training shooters' whenSeen on the battle's own ground (MANUAL 'sims': a world and the | test:heavy -- sims; test:recommend flags it when its inputs change |
 | `src/fx/fxClockStampCensusFull.selftest.mjs` | 1.4 | MANUAL (fx) | fx: the fx-clock stamp census whole, 1.4 s: 2026-11-02 audit U12 (round 5): the census whole, with the two houses' destruction the default receipt leaves | test:heavy -- fx; test:recommend flags it when its inputs change |
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |

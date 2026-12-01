@@ -151,6 +151,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27; kinds measured 2026-11-28 by slab-mirror-279-fb): the settled slab split, 10 quads re-split on hullExternalArmor and the turret (anatomy: turret sourceHash only; its turret fill 3 voxels fewer) [build, anatomy]; a TARGET, so the row records the move',
   }),
+  // national-realism-280 (Kevin 2026-11-30: "redesign the bars m, bulat m, bastion m, and zoria to look more realistic";
+  // Main cleared the geometry and Kevin ruled "Leave it" on the duel move): each rides its base vehicle's turret and hull
+  // without the invented ERA, so armour, build and anatomy all move. Kinds measured by this receipt on 45173f69ad
+  ...Object.fromEntries(['t80u_bars_m', 't72b3m_bulat_m', 't72b3_bastion_m', 't80u_zoria'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'national-realism-280 (Kevin 2026-11-30; Main cleared the geometry, Kevin ruled "Leave it" on the duels): on its base vehicle, invented ERA removed [armor, build, anatomy]',
+  })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

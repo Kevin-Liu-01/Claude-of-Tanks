@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import {buildT72B3XTurret} from './t72b3X.ts';
 import {buildT72B3MXTurret} from './t72b3mX.ts';
+import {buildT80UXTurret} from './t80uX.ts';
 import {buildType96Turret} from './type96bX.ts';
 import {preserveSourceStudyGunMountAppearance} from './sourceStudyGunMount.ts';
 import {EASTERN_SOURCE_STUDIES} from '../easternSourceStudyData.ts';
@@ -31,7 +32,8 @@ export function buildNationalDonorTurret(P:TankBuilderPort,id:string):NationalDo
     preserveSourceStudyGunMountAppearance(P);
   // The concept's station on the commander's cupola sweeps the donor's rear roof masts/whips: each kit fits its own
   // aerials outside that sweep.
-  }else if(d.donor==='t72b3m_2016')buildT72B3MXTurret(P,{commanderGun:false,antennaMasts:false,...d.builderOptions});
+  }else if(d.donor==='t80u')buildT80UXTurret(P,{commanderMg:false,...d.builderOptions});
+  else if(d.donor==='t72b3m_2016')buildT72B3MXTurret(P,{commanderGun:false,antennaMasts:false,...d.builderOptions});
   else buildT72B3XTurret(P,{commanderGun:false,antennae:false,...d.builderOptions});
   P.turretG.position.set(...d.pivot);
   P.topY=d.roofY;

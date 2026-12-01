@@ -125,9 +125,10 @@ function engineDeck(P:TankBuilderPort,turbineDeck=true):void {
   if(turbineDeck)P.addEquipment('hullDark',box(1.094,.181,.286),0,1.329,-3.17);
 }
 
-function glacisEra(P:TankBuilderPort):void {
+function glacisEra(P:TankBuilderPort,era=true):void {
   for(const side of [-1,1]) {
     const a=side<0?-1.025:.077,b=side<0?-.077:1.025;
+    if(era){
     const g=roofSheet([[1.85,a,b,1.504,1.504],[2.10,a,b,1.424,1.424],
       [2.40,a,b,1.289,1.289],[2.70,a,b,1.187,1.187],[3.005,a,b,1.053,1.053]],.041);
     P.destructibleCluster(`glacis_era_${side<0?'L':'R'}`,()=>{
@@ -135,6 +136,7 @@ function glacisEra(P:TankBuilderPort):void {
       P.addExternalArmor('hull',markEraFurniture(box(.325,.011,.268)),side*.647,1.277,2.480,.40);
       for(const x of [side*.546,side*.670])P.addExternalArmor('hull',markEraFurniture(box(.029,.018,.143)),x,1.351,2.291,.38);
     });
+    }
     P.addEquipment('hullDetail',markVehicleNightLens(cylZ(.0735,.074,24),'headlight'),side*.8475,1.28473,2.62253);
     for(const dx of [-.066,.066])P.addEquipment('hullDetail',beamBetween([side*.8475+dx,1.199,2.60],[side*.8475+dx,1.346,2.67],.0108));
     // 2026-10-19 (owner float sweep): the guard's cross bar ran 90 mm behind its uprights' tops; it now joins them.
@@ -176,16 +178,16 @@ function cheek(P:TankBuilderPort,side:number,x:number,z:number,w:number,depth:nu
   });
 }
 
+/** The nine cheek Kontakt-5 blocks' seats (hull frame: side, x, z, width, depth, yaw, top), five on the left, four on the
+ * right; national-realism-280's Relikt and Nizh kits fit their own boxes in these seats. */
+export const T80U_X_CHEEK_SEATS=[
+  [-1,-1.47,.032,.36,.255,-1.52,1.803],[-1,-1.438,.484,.48,.272,-1.23,1.831],[-1,-1.284,.915,.44,.266,-.91,1.834],
+  [-1,-1.046,1.231,.43,.27,-.59,1.830],[-1,-.696,1.442,.44,.273,-.28,1.826],
+  [1,1.443,.091,.459,.230,1.51,1.857],[1,1.345,.623,.551,.278,1.12,1.861],[1,1.134,1.047,.364,.274,.77,1.857],
+  [1,.897,1.286,.336,.261,.46,1.841],
+] as const;
 function turretEra(P:TankBuilderPort):void {
-  cheek(P,-1,-1.47,.032,.36,.255,-1.52,1.803);
-  cheek(P,-1,-1.438,.484,.48,.272,-1.23,1.831);
-  cheek(P,-1,-1.284,.915,.44,.266,-.91,1.834);
-  cheek(P,-1,-1.046,1.231,.43,.27,-.59,1.830);
-  cheek(P,-1,-.696,1.442,.44,.273,-.28,1.826);
-  cheek(P,1,1.443,.091,.459,.230,1.51,1.857);
-  cheek(P,1,1.345,.623,.551,.278,1.12,1.861);
-  cheek(P,1,1.134,1.047,.364,.274,.77,1.857);
-  cheek(P,1,.897,1.286,.336,.261,.46,1.841);
+  for(const [side,x,z,w,depth,yaw,high] of T80U_X_CHEEK_SEATS)cheek(P,side,x,z,w,depth,yaw,high);
 }
 
 function roofEquipment(P:TankBuilderPort):void {
@@ -306,8 +308,9 @@ export function buildT80UXHullBase(P:TankBuilderPort,{apron=true,skirts=true,tur
   {apron?:boolean;skirts?:boolean;turbineDeck?:boolean}={}):void {
   P.hullG.position.set(0,0,0);hull(P,apron,skirts);runningGear(P);engineDeck(P,turbineDeck);
 }
-/** The glacis Kontakt-5 sheet, its lamps and splash strip alone (274: the T-84 over its own deck, profiles/t84.ts). */
-export function buildT80UXGlacisEra(P:TankBuilderPort):void { glacisEra(P); }
+/** The glacis Kontakt-5 sheet, its lamps and splash strip alone (274: the T-84 over its own deck, profiles/t84.ts); era false
+ * draws the lamps and the splash strip without the sheet (national-realism-280: the Zoria lays its own glacis Nizh). */
+export function buildT80UXGlacisEra(P:TankBuilderPort,{era=true}:{era?:boolean}={}):void { glacisEra(P,era); }
 
 export function buildT80UXHull(P:TankBuilderPort):void {
   buildT80UXHullBase(P);glacisEra(P);
@@ -324,11 +327,28 @@ export function buildT80UX(P:TankBuilderPort,{commanderMg=true}:{commanderMg?:bo
   // race bedded into the sloping roof (its foot 0.7-3.4 cm under the roof, inside the hull's 1.038 m half-width), its top
   // 2 mm under the casting's ring collar (cylY .994 at -.028 to .016 in the turret frame). Turret parts stay authored
   // against YAW, so the whole casting, its gun and its kit rise together.
-  P.hullG.position.set(0,0,0);P.turretG.position.set(YAW[0],YAW[1]+T80U_X_RING_RAISE_M,YAW[2]);
+  P.hullG.position.set(0,0,0);P.turretG.position.set(...T80U_X_RING_PIVOT);
+  buildT80UXRingRace(P);
+  P.topY=T80U_X_DATUMS.highestFittingM-YAW[1];
+  buildT80UXHull(P);buildT80UXTurret(P,{commanderMg});
+}
+/** The turret ring's centre on the T-80U X hull: the source's yaw datum raised T80U_X_RING_RAISE_M (release 231). */
+export const T80U_X_RING_PIVOT:Point3=[YAW[0],YAW[1]+T80U_X_RING_RAISE_M,YAW[2]];
+/** The stationary machined race under the raised casting (hull frame). */
+export function buildT80UXRingRace(P:TankBuilderPort):void {
   P.addEquipment('hullDetail',machinedRing(.90,1.01,YAW[1]+T80U_X_RING_RAISE_M-.030-1.522,.004,P.q?32:20),YAW[0],1.522,YAW[2]);
+}
+/** Options for reusing the T-80U turret on another build (national-realism-280: the Bars-M's and the Zoria's). kontakt5
+ * false leaves off the cheek Kontakt-5 blocks (a kit that fits its own cheek ERA in their seats); smoke false the eight
+ * cheek tubes; commanderMg false the NSVT (a fitted remote station replaces it). */
+export interface T80UXTurretOptions { commanderMg?:boolean; kontakt5?:boolean; smoke?:boolean }
+/** The complete T-80U turret in its own turret frame (the source's yaw datum is the origin): the casting, the cheek
+ * Kontakt-5, the roof equipment, the smoke banks, the commander's NSVT and the main gun. The caller places P.turretG on
+ * its hull's ring (T80U_X_RING_PIVOT on the T-80U X hull). */
+export function buildT80UXTurret(P:TankBuilderPort,{commanderMg=true,kontakt5=true,smoke:smokeBanks=true}:T80UXTurretOptions={}):void {
   P.gunG.position.set(GUN[0]-YAW[0],GUN[1]-YAW[1],GUN[2]-YAW[2]);
-  P.muzzleZ=T80U_X_DATUMS.muzzleZ-GUN[2];P.topY=T80U_X_DATUMS.highestFittingM-YAW[1];
-  buildT80UXHull(P);casting(P);turretEra(P);roofEquipment(P);smoke(P);if(commanderMg)machineGun(P);mainGun(P);
+  P.muzzleZ=T80U_X_DATUMS.muzzleZ-GUN[2];
+  casting(P);if(kontakt5)turretEra(P);roofEquipment(P);if(smokeBanks)smoke(P);if(commanderMg)machineGun(P);mainGun(P);
 }
 export const T80U_X_PROFILES={t80u:{build:buildT80UX}} as const;
 

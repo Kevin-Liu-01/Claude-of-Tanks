@@ -6294,7 +6294,7 @@
       "reload": 6.016,
       "aim": 1.73,
       "view": 420,
-      "smoke": 8,
+      "smoke": 6,
       "lights": true,
       "roofGun": true,
       "missile": false,

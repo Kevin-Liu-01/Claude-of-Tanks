@@ -193,6 +193,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/fleetRenewal.selftest.mjs',
     'src/vehicles/nationalModernization.selftest.mjs',
     'src/vehicles/nationalDonorTurrets.selftest.mjs',
+    // national-realism-280: the Bars-M, Zoria, Bulat-M and Bastion-M on their base vehicles at the real width, their
+    // photo-read kit rows first-hit (reverted control fails every row)
+    'src/vehicles/nationalRealism.selftest.mjs',
     'src/vehicles/profiles/nationalUkraineProtection.selftest.mjs',
     'src/vehicles/nationalPolandProtection.selftest.mjs',
     'src/vehicles/nationalRoof.selftest.mjs',
@@ -783,7 +786,6 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/abramsPlanarCheek.selftest.mjs',
     'src/vehicles/profiles/facetedSlab.selftest.mjs',
     'src/vehicles/profiles/nationalBaseShell.selftest.mjs',
-    'src/vehicles/profiles/nationalRussiaChevrons.selftest.mjs',
     'src/vehicles/profiles/chineseChevronEra.selftest.mjs',
   'src/vehicles/profiles/fieldEquipment.selftest.mjs',
     'src/vehicles/profiles/chineseFuelDrum.selftest.mjs',

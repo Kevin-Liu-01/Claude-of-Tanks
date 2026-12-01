@@ -85,7 +85,10 @@ function synchronizeDonorTurretConcept(c:(typeof NATIONAL_MODERNIZATION_CONFIG)[
   const d=NATIONAL_DONOR_TURRETS[c.id]!,turret=TANK_SPECS[d.donor];
   if(!turret)throw new Error(`${c.id}: donor turret ${d.donor} is not registered`);
   s.armor=structuredClone(turret.armor);
-  s.armor.hullPlates=structuredClone(sourceXSovietSkirtOutline(c.donor,hull.armor.hullPlates)).filter(p=>!['skirt_era_L','skirt_era_R'].includes(p.name));
+  // national-realism-280: a concept on its base vehicle's complete hull (nativeHull) draws that hull's own skirts, so it
+  // keeps the hull's own plates, the skirt facets included; the others draw no donor skirt (sourceXSovietSkirtOutline)
+  const hullPlates=d.nativeHull?hull.armor.hullPlates:sourceXSovietSkirtOutline(c.donor,hull.armor.hullPlates);
+  s.armor.hullPlates=structuredClone(hullPlates).filter(p=>!['skirt_era_L','skirt_era_R'].includes(p.name));
   const inheritedEra=upper.armor.turretPlates.find(p=>p.era)?.era;
   if(!inheritedEra)throw new Error('SM turret donor requires ERA definition');
   const x=design.width/2,sideEra={kind:'era',era:structuredClone(inheritedEra)};
