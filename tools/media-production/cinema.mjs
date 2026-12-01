@@ -8,7 +8,7 @@
 // proxy, plus supersampled stills. Receipts, digests, resume and the shared
 // capture lock follow produce.mjs. `--jobs=file.json` renders several jobs in
 // one browser session and one capture-lock hold (a trailer's shot list).
-import { launchGuardedBrowser } from '../browser-launch.mjs';
+import { browserGuardOf, launchGuardedBrowser } from '../browser-launch.mjs';
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, unlinkSync, readdirSync, createReadStream, statSync } from 'node:fs';
@@ -65,7 +65,7 @@ const LEASE_GRACE_MS = 2 * 60000;
 // history, wall-clock-gated reseeds, streaming and carpet budgets) reaches the next. A film that follows another on
 // the page (a job's next format too), or plays on a map the page was not loaded on, now starts on a freshly loaded
 // Studio for its own map; a film a resumed batch preserves loads nothing. --fresh-page=0 keeps the old one-page
-// batch, for A/B checks)
+// batch, for A/B checks. Since 280 each load is a new browser context too: its own renderer, newStudioPage below)
 const freshPage = args['fresh-page'] !== '0';
 
 /** Validate one job into its settings, receipt and output paths (before taking the GPU). */
@@ -227,13 +227,25 @@ try {
     protocolTimeout: 600000, args: ['--use-gl=angle', '--enable-webgl', '--no-sandbox', '--disable-dev-shm-usage', '--js-flags=--expose-gc'] });
   // the page's ready budget (2026-10-15: a loaded machine took past the fixed 300 s); COT_CINEMA_READY_MS raises it
   const READY_MS = Number(process.env.COT_CINEMA_READY_MS) || 300000;
-  const page = await browser.newPage(), errors = [];
-  page.on('pageerror', error => errors.push(String(error)));
-  page.on('console', message => { if (message.type() === 'error' && !message.text().includes('favicon')) errors.push(message.text()); });
-  await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
+  const errors = [];
+  let page = null, context = null;
+  // Each Studio load gets its own browser context, the last one closed first (280, media-takes-280): a context is its
+  // own renderer process. A fresh page used to be a goto on the same page, so the next take's map built in the
+  // renderer still holding the last one's, and three chunks' second takes passed the guard's 6 GB renderer cap
+  // (blackglass 6.26, ruinspires 6.08, saltwind 6.24 GB) where each of those takes rendered first-in, in a fresh
+  // browser, under it.
+  const newStudioPage = async () => {
+    if (context) await context.close().catch(() => {});
+    context = await browser.createBrowserContext();
+    page = await context.newPage();
+    page.on('pageerror', error => errors.push(String(error)));
+    page.on('console', message => { if (message.type() === 'error' && !message.text().includes('favicon')) errors.push(message.text()); });
+    await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
+  };
   let pageMap = null, pageFilmed = false;
   const openStudio = async (mapId) => {
     const map = mapId ?? 'verdant';
+    await newStudioPage();
     await page.goto(`${origin}/?studio=1&nosplash=1&tier=desktop&map=${map}&diag`, { waitUntil: 'domcontentloaded', timeout: READY_MS });
     await page.waitForFunction(() => window.__STUDIO?.active && window.__GAME_READY, { timeout: READY_MS, polling: 500 });
     await page.evaluate(async () => {
@@ -459,6 +471,9 @@ try {
   }
 } finally {
   clearTimeout(leaseLimit);
+  // the batch's renderer and tree peaks, so a batch near the guard's caps shows it before one trips them
+  const guardPeaks = browser ? browserGuardOf(browser) : null;
+  if (guardPeaks?.peakRendererMb) console.log(`[cinema] browser peaks: renderer ${(guardPeaks.peakRendererMb / 1024).toFixed(2)} GB, tree ${(guardPeaks.peakTreeMb / 1024).toFixed(2)} GB`);
   await browser?.close().catch(() => {}); await server?.close().catch(() => {}); await hold.release();
   process.removeListener('SIGINT', stop); process.removeListener('SIGTERM', stop);
   const changed = sourceDigest() !== fingerprint;
