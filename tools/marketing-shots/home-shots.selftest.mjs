@@ -105,7 +105,7 @@ assert.match(playSection, /data-rail-prev disabled[\s\S]*data-rail-next/, 'the r
 // --- the page as served: vite's HTML transforms (vite.config.ts: the app version, then cot-product-stats) leave no
 // {{...}} token behind (the coordinator, 2026-10-13: a raw "{{COT_BATTLE_MODES}}" heading must never ship)
 {
-  const served = renderProductStats(replaceAppVersionTokens(home, 'v0.0.0+selftest'));
+  const served = renderProductStats(replaceAppVersionTokens(home, 'v0+selftest', 'v0'));
   const left = [...new Set(served.match(/\{\{[^{}]*\}\}/g) ?? [])];
   assert.deepEqual(left, [], `site/home.html as served carries no unresolved token (${left.join(', ')})`);
   const modesCount = served.match(/<li>[^]*?<b>([^<]*)<\/b><span data-i18n="home\.stats\.modes">/)?.[1] ?? '';

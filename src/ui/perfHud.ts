@@ -292,6 +292,8 @@ const PERF_HUD_CSS = `
 #cot-perfhud .ph-title{flex:1 1 auto;min-width:0;margin:0;font:700 var(--fs-14)/1.2 var(--font-ui);letter-spacing:var(--track-label-s);
   text-transform:uppercase;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cot-perfhud .ph-state{flex:none}
+/* (the build identity, v280+g<sha9>: the one surface a player can open that names the commit; tools/appVersion.ts) */
+#cot-perfhud .ph-build{flex:none;font:500 max(var(--fs-floor-11),var(--fs-11))/1.2 var(--font-data);color:var(--ink-3);white-space:nowrap}
 #cot-perfhud .ph-head .cot-c-btn{flex:none;pointer-events:auto}
 #cot-perfhud .ph-mobile-toggle{display:none}
 #cot-perfhud .ph-mobile-toggle svg{transition:transform var(--dur-fast) var(--cot-ease-out)}
@@ -329,6 +331,16 @@ body:is([data-cot-width='phone'],[data-cot-width='compact']) #cot-perfhud:not(.m
 @media (prefers-reduced-motion:reduce){#cot-perfhud .ph-mobile-toggle svg{transition:none}}
 `;
 
+/**
+ * This page's build identity (`v280+g<sha9>`), from the application-version meta vite stamps (tools/appVersion.ts). The
+ * player-facing label (the boot card's foot) is the release alone; the commit is shown here, in the debug overlay.
+ */
+export function pageBuildIdentity(doc: Partial<Pick<Document, 'querySelector'>> | undefined = globalThis.document): string {
+  const meta = typeof doc?.querySelector === 'function' ? doc.querySelector('meta[name="application-version"]') : null;
+  const version = meta?.getAttribute('content') || '';
+  return !version || version.includes('{{') ? 'dev' : version;
+}
+
 export function createPerfHud({
   renderer,
   game,
@@ -350,6 +362,7 @@ export function createPerfHud({
   el.setAttribute('aria-label', tr('perfHud.ariaLabel'));
   // (the phone's fold and the close are the kit's ghost icon buttons, 48 px, as the Garage's closes)
   el.innerHTML = `<header class="ph-head"><h2 class="ph-title">${esc(tr('perfHud.title'))}</h2>`
+    + `<span class="ph-build num" data-build>${esc(pageBuildIdentity())}</span>`
     + `<span class="cot-c-tag cot-c-tag--ok ph-state">${esc(tr('perfHud.state.live'))}</span>`
     + `<button type="button" class="cot-c-btn cot-c-btn--icon cot-c-btn--ghost ph-mobile-toggle" data-ui-sound="toggle" aria-expanded="false" `
     + `aria-controls="cot-perfhud-grid" aria-label="${esc(tr('perfHud.expand'))}">${uiIconSVG('chevronDown', 18)}</button>`

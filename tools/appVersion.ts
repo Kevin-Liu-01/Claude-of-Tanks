@@ -2,9 +2,19 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+/** The build identity (`v280+g<sha9>[.dirty]`): the application-version meta, telemetry, the match build line. */
 export const APP_VERSION_TOKEN = '{{COT_APP_VERSION}}';
+/** The player-facing release label (`v280`, `v280.1`): the boot card's foot. Never carries the commit. */
+export const RELEASE_LABEL_TOKEN = '{{COT_RELEASE_LABEL}}';
 
-const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+/**
+ * The release number lives in one committed place, package.json's version (Kevin 2026-12-01): the release, then a patch,
+ * as semver major.minor with the third field 0. 280 is "280.0.0", its first hotfix 280.1 is "280.1.0". The game shows
+ * "v280" / "v280.1"; tools/release.mjs titles the deploy "Release 280.1 (<sha7>)" and refuses a version that is not past
+ * the last docs/DEPLOYS.md row. The commit appears only in the build identity below (the debug overlay reads it from the
+ * application-version meta) and in deploy titles.
+ */
+const RELEASE_SEMVER_RE = /^(\d+)\.(\d+)\.0$/;
 const REVISION_ENV_KEYS = Object.freeze([
   'COT_BUILD_REVISION',
   'VERCEL_GIT_COMMIT_SHA',
@@ -32,29 +42,41 @@ function gitOutput(root: string, args: readonly string[]): string {
   }
 }
 
+/** The release a package.json version names: "280.0.0" -> "280", "280.1.0" -> "280.1"; throws on any other form. */
+export function releaseFromPackageVersion(packageVersion: string): string {
+  const version = String(packageVersion || '').trim();
+  const match = RELEASE_SEMVER_RE.exec(version);
+  if (!match) {
+    throw new Error(`[app-version] package.json version ${version || '(empty)'} is not a release: `
+      + 'use "<release>.<patch>.0" (280 is "280.0.0", its hotfix 280.1 is "280.1.0")');
+  }
+  return match[2] === '0' ? String(Number(match[1])) : `${Number(match[1])}.${Number(match[2])}`;
+}
+
+/** The player-facing label: "v280", "v280.1". */
+export function formatReleaseLabel(packageVersion: string): string {
+  return `v${releaseFromPackageVersion(packageVersion)}`;
+}
+
+/** The build identity: the release label, then the commit and a dirty mark as build metadata ("v280+gabcdef123"). */
 export function formatAppVersion(
   packageVersion: string,
   revision = '',
   dirty = false,
 ): string {
-  const version = String(packageVersion || '').trim();
-  if (!SEMVER_RE.test(version)) {
-    throw new Error(`[app-version] package.json contains invalid semver: ${version || '(empty)'}`);
-  }
-
-  const plus = version.indexOf('+');
-  const core = plus === -1 ? version : version.slice(0, plus);
-  const metadata = plus === -1 ? [] : [version.slice(plus + 1)];
+  const metadata: string[] = [];
   const shortRevision = normalizedRevision(revision);
   if (shortRevision) metadata.push(`g${shortRevision}`);
   if (dirty) metadata.push('dirty');
-  return `v${core}${metadata.length ? `+${metadata.join('.')}` : ''}`;
+  return `${formatReleaseLabel(packageVersion)}${metadata.length ? `+${metadata.join('.')}` : ''}`;
+}
+
+/** package.json's version at `root`. */
+export function readPackageVersion(root: string): string {
+  return String((JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version?: string }).version || '');
 }
 
 export function resolveAppVersion(root: string, env: BuildEnvironment = process.env): string {
-  const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
-    version?: string;
-  };
   const envRevision = REVISION_ENV_KEYS
     .map((key) => normalizedRevision(env[key]))
     .find(Boolean) || '';
@@ -65,9 +87,10 @@ export function resolveAppVersion(root: string, env: BuildEnvironment = process.
   const dirty = !envRevision && Boolean(gitOutput(root, [
     'status', '--porcelain', '--untracked-files=normal', '--', '.', ':(exclude)package-lock.json',
   ]));
-  return formatAppVersion(packageJson.version || '', revision, dirty);
+  return formatAppVersion(readPackageVersion(root), revision, dirty);
 }
 
-export function replaceAppVersionTokens(html: string, version: string): string {
-  return html.replaceAll(APP_VERSION_TOKEN, version);
+/** Stamps the page: the build identity into {{COT_APP_VERSION}}, the release label into {{COT_RELEASE_LABEL}}. */
+export function replaceAppVersionTokens(html: string, version: string, releaseLabel: string): string {
+  return html.replaceAll(APP_VERSION_TOKEN, version).replaceAll(RELEASE_LABEL_TOKEN, releaseLabel);
 }

@@ -260,7 +260,7 @@ const old = decodeReplay(live.finished.bytes);
 delete old.header.teamNations;
 const oldRelease = { ...old, header: { ...old.header, replayDigest: 'f00dfeedbeef', build: 'v1.0.0+g1e7afa12d' } };
 assert.throws(() => createReplayRun(oldRelease, null, { localDigest: '0123456789ab' }),
-  (error) => error instanceof ReplayMismatch && error.code === 'refused' && error.message === 'replay recorded on v1.0.0+g1e7afa12d',
+  (error) => error instanceof ReplayMismatch && error.code === 'refused' && error.message === 'replay recorded on v1.0.0',
   'a release refuses a 277 file by its digest, before setup (no world is touched)');
 const oldDev = replay(old);
 mark('277 file');

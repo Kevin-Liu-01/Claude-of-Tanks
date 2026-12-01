@@ -5,7 +5,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { ASSET_CARRY_DEFAULTS, cacheControlIsLong, carryForwardReleaseAssets, chunkPaths, createRunner, defaultAssetCacheDir,
   deployMetadata, displayCommand, githubSlug, parseReleaseArgs, parseVersionStamp, previousProductionDeployment, recordReleaseAssets,
-  RELEASE_DEFAULTS, RELEASE_MANIFEST, stampNames, stripRedactedPublicEnv, verify, VERCEL_CLI_MAJOR, workerDeployArgs } from './release.mjs';
+  RELEASE_DEFAULTS, RELEASE_MANIFEST, runRelease, stampNames, stripRedactedPublicEnv, verify, VERCEL_CLI_MAJOR, workerDeployArgs } from './release.mjs';
 import { REPO_ROOT } from './selftest-cache.mjs';
 
 // Infra P14/P17, hygiene H2d (2026-10-01): tools/release.mjs is the versioned production release.
@@ -18,8 +18,10 @@ import { REPO_ROOT } from './selftest-cache.mjs';
   assert.deepEqual([build.command, build.sha, build.dryRun, build.scope, build.site], ['build', 'abc1234', true, 'kl01s-projects', 'https://cot.kevinliu.studio']);
   assert.equal(parseReleaseArgs(['build', 'HEAD'], { COT_VERCEL_SCOPE: 'team-from-env' }).scope, 'team-from-env', 'the scope comes from the environment');
   assert.equal(parseReleaseArgs(['build', 'HEAD', '--scope=flag-team'], { COT_VERCEL_SCOPE: 'env-team' }).scope, 'flag-team', 'a flag wins over the environment');
-  const deploy = parseReleaseArgs(['deploy', 'HEAD', '--title=deploy 164: gate', '--keep', '--no-verify', '--ref=main']);
-  assert.deepEqual([deploy.title, deploy.keep, deploy.verify, deploy.ref], ['deploy 164: gate', true, false, 'main']);
+  const deploy = parseReleaseArgs(['deploy', 'HEAD', '--keep', '--no-verify', '--ref=main']);
+  assert.deepEqual([deploy.keep, deploy.verify, deploy.ref], [true, false, 'main']);
+  // (2026-12-01) the deploy titles itself from package.json; a hand title is refused (tools/release-version.selftest.mjs)
+  assert.throws(() => parseReleaseArgs(['deploy', 'HEAD', '--title=deploy 164: gate']), /--title is gone/);
   const verifyOptions = parseReleaseArgs(['verify', 'HEAD', '--sweep', '--attempts=3', '--interval=2', '--site=http://127.0.0.1:9']);
   assert.deepEqual([verifyOptions.sweep, verifyOptions.attempts, verifyOptions.intervalMs, verifyOptions.site], [true, 3, 2000, 'http://127.0.0.1:9']);
   assert.equal(parseReleaseArgs(['rollback', '--to=claude-of-tanks-abc123-kl01s-projects.vercel.app']).to, 'claude-of-tanks-abc123-kl01s-projects.vercel.app');
@@ -181,14 +183,14 @@ import { REPO_ROOT } from './selftest-cache.mjs';
   assert.deepEqual(githubSlug('git@github.com:Kevin-Liu-01/Claude-of-Tanks'), { org: 'Kevin-Liu-01', repo: 'Claude-of-Tanks' });
   assert.equal(githubSlug('https://gitlab.com/x/y.git'), null);
   const commit = 'f'.repeat(40);
-  const metadata = deployMetadata({ commit, subject: 'gate: versioned tools', author: 'Kevin Liu' });
+  const metadata = deployMetadata({ commit, author: 'Kevin Liu', title: 'Release 280 (fffffff)' });
   const pairs = Object.fromEntries(metadata.filter((_, index) => index % 2).map((pair) => pair.split(/=(.*)/s).slice(0, 2)));
   assert.ok(metadata.filter((_, index) => index % 2 === 0).every((flag) => flag === '-m'), 'every pair is a -m flag');
-  assert.deepEqual(pairs, { githubDeployment: '1', githubCommitRef: 'main', githubCommitSha: commit, githubCommitMessage: 'gate: versioned tools',
+  assert.deepEqual(pairs, { githubDeployment: '1', githubCommitRef: 'main', githubCommitSha: commit, githubCommitMessage: 'Release 280 (fffffff)',
     githubCommitAuthorName: 'Kevin Liu', githubCommitAuthorLogin: RELEASE_DEFAULTS.githubLogin, githubOrg: 'Kevin-Liu-01', githubRepo: 'Claude-of-Tanks',
     githubRepoId: '1316388080', githubCommitOrg: 'Kevin-Liu-01', githubCommitRepo: 'Claude-of-Tanks', githubCommitRepoId: '1316388080',
-    title: 'gate: versioned tools', gateHead: commit }, 'the branch-link metadata of the CLI deploy, from git');
-  assert.equal(deployMetadata({ commit, subject: 's', author: 'a', title: 'deploy 164: gate' }).at(-3), 'title=deploy 164: gate');
+    title: 'Release 280 (fffffff)', gateHead: commit }, 'the branch-link metadata of the CLI deploy, titled by the release');
+  assert.throws(() => deployMetadata({ commit, author: 'a' }), /needs its title/, 'no untitled deployment');
 
   const deployment = (url, createdAt, sha, extra = {}) => ({ url, createdAt, meta: { githubCommitSha: sha }, state: 'READY', target: 'production', ...extra });
   const listing = { deployments: [
@@ -253,39 +255,61 @@ import { REPO_ROOT } from './selftest-cache.mjs';
   assert.match(offline[0], /^\[dry-run\] GET https:\/\/example\.invalid\/ until its application-version stamp names 123456789/);
 }
 
-// the CLI: every subcommand dry-runs against a closed port, prints its commands and changes nothing
+// the CLI: every subcommand dry-runs against a closed port, prints its commands and changes nothing. build and deploy read
+// the release from package.json and docs/DEPLOYS.md at the commit (2026-12-01), so they run on a fixture repository whose
+// version is past its last row: this checkout's own HEAD is refused between a release's row and the next bump, by design.
 {
   const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
   const run = (...args) => spawnSync(process.execPath, ['tools/release.mjs', ...args, '--dry-run', '--site=http://127.0.0.1:9'],
     { cwd: REPO_ROOT, encoding: 'utf8', env: { ...process.env, COT_VERCEL_BIN: 'vercel-must-not-run' } });
-  const build = run('build', 'HEAD');
+  const fixture = mkdtempSync(join(tmpdir(), 'cot-release-cli-'));
+  const fixtureGit = (...args) => execFileSync('git', args, { cwd: fixture, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  fixtureGit('init', '-q');
+  fixtureGit('config', 'user.email', 'receipt@example.invalid'); fixtureGit('config', 'user.name', 'receipt');
+  mkdirSync(join(fixture, 'docs'));
+  writeFileSync(join(fixture, 'package.json'), `${JSON.stringify({ name: 'fixture', version: '280.0.0' })}\n`);
+  writeFileSync(join(fixture, 'docs', 'DEPLOYS.md'), '| # | When | Commit | Notes |\n|---|---|---|---|\n| 279.1 | then | 69a9fdcb5 | Release 279.1 |\n');
+  fixtureGit('add', '-A'); fixtureGit('commit', '-q', '-m', 'fixture: 280');
+  const fixtureHead = fixtureGit('rev-parse', 'HEAD');
+  const priorBin = process.env.COT_VERCEL_BIN;
+  process.env.COT_VERCEL_BIN = 'vercel-must-not-run';
+  /** A subcommand's dry run on the fixture, in process: { status, stdout, stderr } as the spawned CLI's. */
+  const fixtureRun = async (...args) => {
+    const lines = [];
+    try {
+      await runRelease(parseReleaseArgs([...args, '--dry-run', '--site=http://127.0.0.1:9'], {}),
+        { root: fixture, runner: createRunner({ dryRun: true, log: (line) => lines.push(line) }), fetchImpl: async () => assert.fail('a dry run fetches nothing') });
+      return { status: 0, stdout: `${lines.join('\n')}\n`, stderr: '' };
+    } catch (error) { return { status: 1, stdout: lines.join('\n'), stderr: error.message }; }
+  };
+  const build = await fixtureRun('build', 'HEAD');
   assert.equal(build.status, 0, build.stderr);
-  for (const expected of [`git worktree add --detach ${join(tmpdir(), `cot-release-${head.slice(0, 12)}`)} ${head}`, '$ npm ci',
+  for (const expected of [`git worktree add --detach ${join(tmpdir(), `cot-release-${fixtureHead.slice(0, 12)}`)} ${fixtureHead}`, '$ npm ci',
     'vercel-must-not-run pull --yes --environment=production --scope kl01s-projects', 'drop redacted VITE_*="[SENSITIVE]" lines',
     'vercel-must-not-run build --prod --yes --scope kl01s-projects', 'git checkout -- package-lock.json',
     'node tools/vercel-output-immutable.mjs --check', 'finally: delete', '.vercel/.env*.local']) {
     assert.ok(build.stdout.includes(expected), `build plan names: ${expected}`);
   }
   assert.ok(build.stdout.indexOf('finally: delete') > build.stdout.indexOf('vercel-output-immutable.mjs --check'), 'the environment files go last');
-  assert.equal(existsSync(join(tmpdir(), `cot-release-${head.slice(0, 12)}`)), false, 'a dry run creates no worktree');
+  assert.equal(existsSync(join(tmpdir(), `cot-release-${fixtureHead.slice(0, 12)}`)), false, 'a dry run creates no worktree');
   const at = (text) => build.stdout.indexOf(text);
   assert.match(build.stdout, /carry-forward: copy the hashed \/assets files of the last 3 deployed releases cached in \S+ that this build lacks into \S+\/\.vercel\/output\/static\/assets \(newest first, at most 200 MB\); the cache is not written/);
   assert.match(build.stdout, /write this build's own hashed files to \S+\/\.vercel\/cot-release\.json \(recorded in the cache only when deployed\)/);
   assert.ok(at('remove ') < at('vercel-must-not-run build --prod') && at('git checkout -- package-lock.json') < at('carry-forward:')
     && at('carry-forward:') < at('$ node tools/vercel-output-immutable.mjs'), 'a fresh output, then the carry-forward between the build and the immutable routes');
-  const noCarry = run('build', 'HEAD', '--carry=0');
+  const noCarry = await fixtureRun('build', 'HEAD', '--carry=0');
   assert.equal(noCarry.status, 0, noCarry.stderr);
   assert.match(noCarry.stdout, /carry-forward: off \(--carry=0\)/);
-  const deploy = run('deploy', 'HEAD', '--title=deploy 164: gate');
+  const deploy = await fixtureRun('deploy', 'HEAD');
   assert.equal(deploy.status, 0, deploy.stderr);
-  assert.match(deploy.stdout, new RegExp(`vercel-must-not-run deploy --prebuilt --prod --yes --archive=tgz --scope kl01s-projects -m githubDeployment=1 -m githubCommitRef=main -m githubCommitSha=${head}`));
-  assert.match(deploy.stdout, /-m 'title=deploy 164: gate' -m gateHead=/);
+  assert.match(deploy.stdout, new RegExp(`vercel-must-not-run deploy --prebuilt --prod --yes --archive=tgz --scope kl01s-projects -m githubDeployment=1 -m githubCommitRef=main -m githubCommitSha=${fixtureHead}`));
+  assert.match(deploy.stdout, new RegExp(`-m 'title=Release 280 \\(${fixtureHead.slice(0, 7)}\\)' -m gateHead=`));
   assert.match(deploy.stdout, /GET http:\/\/127\.0\.0\.1:9\/ until its application-version stamp names/);
   // 2026-11-02 audit S5: the deploy is live at once, so it is recorded before verify (a failed verify used to leave a live
   // release out of the carry), and the build's own file list is checked before the deploy
   const seen = (text) => deploy.stdout.indexOf(text);
   assert.ok(seen('cot-release.json names') < seen('vercel-must-not-run deploy --prebuilt')
-    && seen('vercel-must-not-run deploy --prebuilt') < seen(`record ${head.slice(0, 12)}'s own hashed files`)
+    && seen('vercel-must-not-run deploy --prebuilt') < seen(`record ${fixtureHead.slice(0, 12)}'s own hashed files`)
     && seen('as the newest release in') < seen('until its application-version stamp')
     && seen('until its application-version stamp') < seen('git worktree remove'),
   'deploy checks the build\'s file list, deploys, records the release, then verifies, then cleans up');
@@ -309,6 +333,8 @@ import { REPO_ROOT } from './selftest-cache.mjs';
   assert.match(run('clean', 'HEAD').stdout, /git worktree remove --force/);
   const misuse = spawnSync(process.execPath, ['tools/release.mjs', 'deploy'], { cwd: REPO_ROOT, encoding: 'utf8' });
   assert.equal(misuse.status, 2); assert.match(misuse.stderr, /deploy needs the commit to release/);
+  if (priorBin === undefined) delete process.env.COT_VERCEL_BIN; else process.env.COT_VERCEL_BIN = priorBin;
+  rmSync(fixture, { recursive: true, force: true });
 }
 
 // versioned means portable: no machine paths, no credentials in the tool

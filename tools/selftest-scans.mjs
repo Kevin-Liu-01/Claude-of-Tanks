@@ -377,6 +377,7 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/frame-budget-probe.mjs': outside('the capture queue and the slot-record directories its CLI writes under .qa-dev'),
   'tools/mp-p2p-peer.selftest.mjs': outside('dist/, a finished build, when this checkout has one'),
   'tools/release.selftest.mjs': outside('the asset directories of the release fixtures it writes under tmpdir'),
+  'tools/release-version.selftest.mjs': outside('the fixture repository its release dry runs read under tmpdir'),
   'tools/selftest-schedule.mjs': outside("the proof store's run-time records (the cache directory outside the checkout)"),
   'tools/tool-only-public-files.mjs': outside('a build output directory (dist/) its caller names'),
   'tools/vercel-output-immutable.mjs': outside('the .vercel/output tree (or a tmpdir fixture) its caller names'),

@@ -30,7 +30,7 @@ import { expandTypeMarkers } from './src/ui/typeFaces.ts';
 import { localizeEntryDocument } from './src/presentation/localizedHtml.ts';
 import { hrefForLocale, resolveLocalePath } from './src/ui/localeRouting.ts';
 import { DEFAULT_LOCALE } from './src/ui/localePrefix.ts';
-import { replaceAppVersionTokens, resolveAppVersion } from './tools/appVersion.ts';
+import { formatReleaseLabel, readPackageVersion, replaceAppVersionTokens, resolveAppVersion } from './tools/appVersion.ts';
 import { resolveMatchBuild, resolveReplayDigest } from './tools/matchBuild.ts';
 import { assertPublicBuildEnv } from './tools/publicBuildEnv.ts';
 import { isExistingProjectDocument } from './tools/existing-document-route.ts';
@@ -47,6 +47,8 @@ import { responsiveSeed } from './tools/viteResponsiveSeed.ts';
 import { speculationRules } from './tools/viteSpeculationRules.ts';
 
 const appVersion = resolveAppVersion(dirname(fileURLToPath(import.meta.url)));
+/** The player-facing release ("v280"; package.json's version, tools/appVersion.ts): the boot card's foot. */
+const releaseLabel = formatReleaseLabel(readPackageVersion(dirname(fileURLToPath(import.meta.url))));
 /** The match build line every page and host Worker of this build send in their HELLO (src/mp/wire/matchBuild.ts). */
 const matchBuild = resolveMatchBuild(dirname(fileURLToPath(import.meta.url)), appVersion);
 /** The replay digest every recording of this build carries (src/game/replay/replayBuild.ts; docs/REPLAY.md §7). */
@@ -288,7 +290,7 @@ export default defineConfig({
         // beacon follows the same self-hosted switch as src/analytics.ts.
         // The sink origin (VITE_TELEMETRY_URL, the Cloudflare telemetry Worker) reaches the
         // inline watchdog through the meta's data-url; unset means the Vercel fallback.
-        return replaceAppVersionTokens(html, appVersion)
+        return replaceAppVersionTokens(html, appVersion, releaseLabel)
           .replaceAll('{{COT_TELEMETRY}}', process.env.VITE_SELF_HOSTED === '1' ? 'off' : 'on')
           .replaceAll('{{COT_TELEMETRY_URL}}', telemetrySinkOrigin(process.env.VITE_TELEMETRY_URL));
       },

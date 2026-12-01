@@ -150,7 +150,7 @@ The deployment owner releases a gated commit with the versioned tool instead of 
 `deploy-prod-main.sh`; [DEPLOYS.md](DEPLOYS.md) keeps the policy and the ledger.
 
     node tools/release.mjs build <sha>       # worktree of <sha>; npm ci; vercel pull; vercel build --prod; carry-forward; immutable routes
-    node tools/release.mjs deploy <sha> --title="deploy N: <title>"   # vercel deploy --prebuilt --prod --archive=tgz, verify, record the release
+    node tools/release.mjs deploy <sha>      # titled "Release <release> (<sha7>)"; vercel deploy --prebuilt --prod --archive=tgz, record, verify
     node tools/release.mjs record <sha> [--dir=<build worktree>]   # after a deploy run straight with the Vercel CLI: verify, then record
     node tools/release.mjs verify <sha> --sweep   # served stamp names <sha>; every chunk 200; a missing chunk uncacheable
     node tools/release.mjs rollback [--to=<deployment>]   # promote the deployment before the live one
@@ -183,9 +183,18 @@ The deployment owner releases a gated commit with the versioned tool instead of 
   carried that time. `tools/release.selftest.mjs` drives the carry, the cap, the pruning and the lock on
   temporary directories. Collision manifests (`/mp-collision/`) are not carried: the host reads their index
   before each fetch.
-- `deploy` attaches the branch-link metadata (`githubCommitSha`, `githubCommitRef=main`, the subject
-  or `--title`, the repository ids) and then waits for the served `application-version` to name the
-  commit. Append the DEPLOYS.md row by hand: number, time, sha, title, served bundle, deployment id.
+- **The release number (Kevin 2026-12-01).** package.json's `version` is the one source: the release, then a
+  patch, as semver major.minor (280 is `280.0.0`, its hotfix 280.1 is `280.1.0`). The boot card shows `v280` /
+  `v280.1`; the commit appears only in the build identity (`application-version`, `v280+g<sha9>`, which the
+  debug overlay shows) and in the deploy title. `build` and `deploy` read the version at `<sha>` and refuse
+  one that is not past the newest row of `docs/DEPLOYS.md` (the commit's and this checkout's), naming that
+  row: bump package.json first. `deploy` takes no `--title`: it titles the deployment
+  `Release <release> (<sha7>)` itself (279.1 went out untitled and the dashboard showed the last commit's
+  subject, "280: …", read as 280 being live). `tools/release-version.selftest.mjs` holds both rules.
+- `deploy` attaches the branch-link metadata (`githubCommitSha`, `githubCommitRef=main`, the release
+  title, the repository ids) and then waits for the served `application-version` to name the
+  commit. Append the DEPLOYS.md row by hand (the tool prints its first cells): release, time, sha, title,
+  served bundle, deployment id.
 - `rollback` uses `vercel promote`, which also turns production-domain auto-assignment back on; a
   plain `vercel rollback` leaves it off, so the next prebuilt deploy would not go live.
 - Scope: `--scope` or `COT_VERCEL_SCOPE` (default `kl01s-projects`). The `vercel` on PATH (or
