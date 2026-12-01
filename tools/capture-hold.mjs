@@ -241,7 +241,7 @@ async function closeWarm(warmed, say) {
 //   a release-gate step or a film render): past the cap it is logged, not stopped, as the lock alone did. It is declared
 //   at the call site, so the advisory holders are the ones that say so.
 function createHoldPhases({ lock, holdMinutes = null, graceSeconds = 60, capCheckMs = 30_000, atCap = 'stop', say, onAbort, onTeardown,
-  onYield = null, onResume = null, onForfeit = null, teardownWaitMs = 120_000, signal = null }) {
+  onYield = null, onResume = null, onForfeit = null, onBudget = null, teardownWaitMs = 120_000, signal = null }) {
   if (atCap !== 'stop' && atCap !== 'keep') throw new TypeError(`atCap: 'stop' or 'keep', not ${JSON.stringify(atCap)}`);
   let phase = 'holding', cooperative = false, segmentAt = Date.now(), keptNoted = false, teardownDone = null, ended = false, forfeited = false;
   let budgetTimer = null, capTimer = null, graceTimer = null, dueTimer = null, forfeitTimer = null;
@@ -297,7 +297,7 @@ function createHoldPhases({ lock, holdMinutes = null, graceSeconds = 60, capChec
   const arm = () => {
     segmentAt = Date.now();
     if (holdMinutes !== null && holdMinutes !== undefined) {
-      budgetTimer = setTimeout(() => stop(`hold limit ${holdMinutes} min`), holdMinutes * 60_000);
+      budgetTimer = setTimeout(() => { onBudget?.(); stop(`hold limit ${holdMinutes} min`); }, holdMinutes * 60_000);
     }
     if (!lock.nested && typeof lock.waiting === 'function') {
       capTimer = setInterval(capCheck, capCheckMs);
@@ -457,7 +457,7 @@ export async function withCaptureHold(work, { label = 'capture', lock = createCa
   ticket = null, lockClass = null, command = null, holdCapMinutes = null, holdCapReason = null, priority = null, ancestorHeld = false,
   prepare = null, holdMinutes = null, graceSeconds = 60, refreshMs = 30_000, capCheckMs = 30_000, atCap = 'stop', teardown = null, beforeRelease = null,
   afterRelease = null, onYield = null, onResume = null, signals = SIGNALS, onSignal = 'exit', teardownWaitMs = 120_000, signalWaitMs = 30_000,
-  log = console.log } = {}) {
+  backfill = false, log = console.log } = {}) {
   if (typeof work !== 'function') throw new TypeError('withCaptureHold needs work()');
   if (atCap !== 'stop' && atCap !== 'keep') throw new TypeError(`withCaptureHold atCap: 'stop' or 'keep', not ${JSON.stringify(atCap)}`);
   if (onSignal !== 'exit' && onSignal !== 'unwind') throw new TypeError(`withCaptureHold onSignal: 'exit' or 'unwind', not ${JSON.stringify(onSignal)}`);
@@ -506,7 +506,7 @@ export async function withCaptureHold(work, { label = 'capture', lock = createCa
   const queuedAt = Date.now();
   try {
     prepared = await lock.acquire(timeoutMs, { place, ticket, lockClass, command, holdCapMinutes, holdCapReason, priority,
-      ...(ancestorHeld ? { ancestorHeld: true } : {}), ...(unwind ? { signal: withdraw.signal } : {}),
+      ...(backfill ? { bounded: true } : {}), ...(ancestorHeld ? { ancestorHeld: true } : {}), ...(unwind ? { signal: withdraw.signal } : {}),
       ...(typeof prepare === 'function' ? { prepare: async () => (prepared = await prepare()) } : {}) });
   } catch (error) {
     if (signalStop && !unwind) return NEVER;
@@ -531,8 +531,22 @@ export async function withCaptureHold(work, { label = 'capture', lock = createCa
   process.once('exit', release);
   const refresher = setInterval(() => lock.refresh(), refreshMs);
   refresher.unref();
-  phases = createHoldPhases({ lock, holdMinutes, graceSeconds, capCheckMs, atCap, say, onYield, onResume, teardownWaitMs,
+  // (arch-22) a hold granted by backfill (it passed a blocked timing head) is stopped at its cap, waiters or not: the bound
+  // the head's wait rests on (capture-lock backfill). Its lock goes at most graceSeconds + teardownWaitMs later.
+  const backfilled = Boolean(backfill && lock.heldBackfilled);
+  let backfillCut = false;
+  const backfillCapMinutes = backfilled ? lock.heldCapMs / 60_000 : null;
+  // the cap is the budget unless the caller's own is shorter (then that stop is the caller's, not the backfill's)
+  const cutAtCap = backfilled && !(holdMinutes !== null && holdMinutes !== undefined && holdMinutes <= backfillCapMinutes);
+  const budgetMinutes = cutAtCap ? backfillCapMinutes : holdMinutes;
+  if (backfilled) say(`granted by backfill: stopped at its ${(lock.heldCapMs / 60_000).toFixed(1)}-min cap`);
+  phases = createHoldPhases({ lock, holdMinutes: budgetMinutes, graceSeconds, capCheckMs, atCap, say, onYield, onResume, teardownWaitMs,
     signal: controller.signal,
+    onBudget: cutAtCap ? () => {
+      backfillCut = true;
+      say('a backfilled hold at its cap: stopping its work (it passed a timing head that waits)');
+      lock.backfillStopped?.(Date.now() - heldAt);
+    } : null,
     onAbort: (reason) => {
       // a stopped hold launches nothing new (its teardown runs once); lifted once it is released
       lift = refuseGuardedLaunches(`the ${label} capture hold was stopped (${reason.message})`);
@@ -582,6 +596,8 @@ export async function withCaptureHold(work, { label = 'capture', lock = createCa
   say(forfeited ? `ended ${((Date.now() - heldAt) / 1000).toFixed(0)} s after the hold began (the lock was forfeited before)`
     : `released after ${((Date.now() - heldAt) / 1000).toFixed(0)} s`);
   if (!tornDown && afterRelease) { try { await afterRelease(prepared); } catch (error) { say(`after the release: ${error?.message ?? error}`); } }
+  // (arch-22) a work cut at its cap after a backfill says so: its caller re-runs it at its place, without backfill
+  if (failure && backfillCut && failure.error && typeof failure.error === 'object') failure.error.backfillStopped = true;
   if (failure) throw failure.error;
   return result;
 }

@@ -23,6 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BACKFILL_END_GRACE_MS, backfillDecision } from './capture-backfill.mjs';
 import { portBlockEnv } from './capture-ports.mjs';
 import { cotLogPath } from './durable-paths.mjs';
 
@@ -549,11 +550,32 @@ function freeRenderSlots(lockDir, lockStaleMs) {
   return Math.max(0, groupMax(owner.token) - readSlots(lockDir).filter((slot) => slotLive(slot, lockStaleMs)).length);
 }
 
+// ---- backfill past a blocked timing head (arch-22, T-tools-7): the policy is tools/capture-backfill.mjs; this module reads
+// the queue and the holders for it, takes the slot (joining a holding group only) and logs each grant and stop.
+/** The holders' expected ends at `lockDir` (startedAt + their cap now), [] when the path is free, or null when one is
+ *  unknown (an older copy's hold, a record being written). `capOf(record)` applies the release rule to a record's cap. */
+function holderEnds(lockDir, lockStaleMs, capOf) {
+  let at;
+  try { at = pathId(lockDir); } catch (error) { return error.code === 'ENOENT' ? [] : null; }
+  if (!at.isDir) return null;
+  const owner = readOwner(lockDir);
+  if (owner.state !== 'ok') return null;
+  const records = isGroupToken(owner.token, at.id)
+    ? readSlots(lockDir).filter((slot) => slotLive(slot, lockStaleMs)).map((slot) => slot.record) : [owner.token];
+  const ends = [];
+  for (const record of records) {
+    const start = Date.parse(record?.startedAt ?? '');
+    if (!record || !Number.isFinite(start) || !(record.capMs > 0)) return null;
+    ends.push(start + capOf(record));
+  }
+  return ends;
+}
+
 /**
  * Take a render slot: start a group at a free path, or join the render group there while it has a free slot. Returns
  * the hold ({ ..., slot, members }), or null (the path holds an exclusive lock, the group is full, or the mutex is busy).
  */
-function claimRenderSlot(lockDir, { ticket = null, terms = {}, lockStaleMs = DEFAULT_LOCK_STALE_MS, log = stderrLog, logFile = null } = {}) {
+function claimRenderSlot(lockDir, { ticket = null, terms = {}, lockStaleMs = DEFAULT_LOCK_STALE_MS, log = stderrLog, logFile = null, joinOnly = false } = {}) {
   const outcome = withMembersMutex(lockDir, () => {
     const nonce = randomBytes(12).toString('hex');
     const startedAt = new Date().toISOString();
@@ -574,6 +596,7 @@ function claimRenderSlot(lockDir, { ticket = null, terms = {}, lockStaleMs = DEF
       at = pathId(lockDir);
     } catch (error) {
       if (error.code !== 'ENOENT') return null;
+      if (joinOnly) return null; // (arch-22) a backfill joins a holding group: at a free path the head goes next
       try { mkdirSync(lockDir); } catch { return null; }
       let id;
       try { id = pathId(lockDir).id; } catch { return null; }
@@ -611,7 +634,7 @@ function claimRenderSlot(lockDir, { ticket = null, terms = {}, lockStaleMs = DEF
         why: 'a dead render member', heldMs: slot.record ? Date.now() - Date.parse(slot.record.startedAt) || null : null });
     }
     const max = groupMax(owner.token);
-    if (live >= max) return null;
+    if (live >= max || (joinOnly && live === 0)) return null;
     const slot = Array.from({ length: max }, (_, index) => `slot-${index}.holder`).find((name) => !taken.has(name));
     if (!slot || !write(slot)) return null;
     const hold = { lockDir, id: at.id, nonce, slot, pid: process.pid, ticket, token: record, lockStaleMs, lostNoted: false, members: live + 1 };
@@ -1185,6 +1208,24 @@ export function createCaptureLock({
    * leaked until the process exited, and an exclusive acquire waited on its own live pid until its timeout. Release first
    * (checkpoint() does), or use another instance.
    */
+  /** A holder record's cap now: the base cap for a raised normal cap while a release ticket waits (as capNow). */
+  const recordCap = (record) => (record.priority !== 'release' && record.capMs > holdCapMs && releaseWaiting(queueDir, queueRules)
+    ? holdCapMs : record.capMs);
+
+  /** (arch-22) The backfill decision for this ticket now: { head, reservation, holderEnds } when it may pass, else null. */
+  function backfillNow(names, ownTicket, terms) {
+    const all = readyAhead(queueDir, names, ownTicket, queueRules, () => false);
+    if (!all.length) return null;
+    const withTerms = (entry) => {
+      const meta = readTicketMeta(queueDir, entry.name);
+      return { ...entry, bounded: meta?.bounded === true, capMs: Number(meta?.capMs) || 0, ...(meta?.priority === 'release' ? { priority: 'release' } : {}) };
+    };
+    const [head, ...between] = all.map(withTerms);
+    const ends = holderEnds(lockDir, lockStaleMs, recordCap);
+    const decision = backfillDecision({ now: Date.now(), head, between, self: terms, holderEnds: ends, freeSlots: freeRenderSlots(lockDir, lockStaleMs) });
+    return decision.pass ? { head, reservation: decision.reservation, holderEnds: ends } : null;
+  }
+
   async function acquire(timeoutMs = 10 * 60 * 1000, options = {}) {
     if (hold) throw new Error(`capture lock: acquire() while this instance already holds (${holdName(hold)}); release() it first`);
     if (acquiring) throw new Error('capture lock: acquire() while this instance is already queued for the lock');
@@ -1197,7 +1238,7 @@ export function createCaptureLock({
   }
 
   async function acquireOnce(timeoutMs, { ticket = null, prepare = null, place = null, lockClass = null, command = null,
-    holdCapMinutes = null, holdCapReason = null, priority = null, ancestorHeld = false, signal = null,
+    holdCapMinutes = null, holdCapReason = null, priority = null, ancestorHeld = false, signal = null, bounded = false,
     warmAhead = Number(process.env.COT_SHOTS_WARM_AHEAD) >= 0 && process.env.COT_SHOTS_WARM_AHEAD !== '' ? Number(process.env.COT_SHOTS_WARM_AHEAD) : 2 } = {}) {
     // a child of a holder nests in its parent's hold (see nested holds above): read by name, the variables they are
     let parent = nestedParent(process.env.COT_SHOTS_HELD, lockDir, lockStaleMs), via = NESTED_HOLD_ENV;
@@ -1239,7 +1280,7 @@ export function createCaptureLock({
     const cap = resolveHoldCap(holdCapMinutes, holdCapReason, holdCapMs);
     const release = resolvePriority(priority) === 'release';
     const terms = { lockClass: classed.lockClass, classFrom: classed.from, capMs: cap.capMs, ...(cap.capReason ? { capReason: cap.capReason } : {}),
-      ...(release ? { priority: 'release' } : {}) };
+      ...(release ? { priority: 'release' } : {}), ...(bounded ? { bounded: true } : {}) };
     const render = terms.lockClass === 'render';
     // a render needs to know whether every ready ticket ahead is a render, and how many there are up to its slots
     const enough = render ? (ahead) => ahead.at(-1).lockClass !== 'render' || ahead.length >= RENDER_SLOTS : () => true;
@@ -1305,23 +1346,33 @@ export function createCaptureLock({
         // timing (and every exclusive hold): the head of the queue, at a free path. A render: only renders ahead of it,
         // fewer than the slots free for them, so it never passes a timing ticket nor a render queued before it.
         const turn = ready && (render ? ahead.every((other) => other.lockClass === 'render') && ahead.length < freeRenderSlots(lockDir, lockStaleMs) : atHead);
-        if (turn) {
+        // (arch-22) a bounded render behind a blocked timing head: backfill when it ends before the head's reservation
+        const backfill = !turn && ready && render && bounded && ahead[0] && ahead[0].lockClass !== 'render' ? backfillNow(names, ownTicket, terms) : null;
+        if (turn || backfill) {
           // a normal hold granted while a release ticket waits keeps the base cap, whatever it asked for
           const granted = !release && terms.capMs > holdCapMs && releaseWaiting(queueDir, queueRules, ownTicket)
             ? { ...terms, capMs: holdCapMs, capReason: `${terms.capReason} (raised cap refused: a release ticket waits)` } : terms;
           if (granted !== terms) log(`[capture-lock] a release ticket waits: this ${terms.lockClass} hold keeps the ${holdCapMs / 60_000}-min cap`);
-          const claimed = render ? claimRenderSlot(lockDir, { ticket: ownTicket, terms: granted, lockStaleMs, log, logFile })
+          const claimed = render ? claimRenderSlot(lockDir, { ticket: ownTicket, terms: granted, lockStaleMs, log, logFile, joinOnly: Boolean(backfill) })
             : claimOwnedLock(lockDir, { ticket: ownTicket, terms: granted });
           if (claimed) {
             hold = claimed;
             heldSince = Date.now();
+            if (backfill) {
+              hold.backfilled = true;
+              const endBy = heldSince + granted.capMs + BACKFILL_END_GRACE_MS;
+              log(`[capture-lock] backfilled past the blocked ${backfill.head.lockClass} head ${backfill.head.name}: this render ends by `
+                + `${new Date(endBy).toISOString()} (cap ${granted.capMs / 60_000} min), before its reservation ${new Date(backfill.reservation).toISOString()}`);
+              appendHoldLog(logFile, { e: 'backfill', pid: process.pid, ticket: ownTicket, passed: backfill.head.name, headClass: backfill.head.lockClass,
+                capMs: granted.capMs, grantAt: heldSince, endBy, headReservation: backfill.reservation, holderEnds: backfill.holderEnds });
+            }
             holdTerms = { ...granted, timeoutMs, command, holdCapMinutes, holdCapReason };
             heldLocks.add(api);
             if (place) { try { unlinkSync(placePath(queueDir, place)); } catch { /* gone */ } }
             appendHoldLog(logFile, { e: 'hold', pid: process.pid, ticket: ownTicket, waitedMs: Date.now() - startedAt, warmMs,
               lockClass: terms.lockClass, classFrom: terms.classFrom, ...(render ? { members: claimed.members } : {}), capMs: granted.capMs,
               ...(granted.capReason ? { capReason: granted.capReason } : {}), ...(release ? { priority: 'release' } : {}),
-              command: process.argv.slice(1).join(' ').slice(0, 300) });
+              ...(backfill ? { backfill: true } : {}), command: process.argv.slice(1).join(' ').slice(0, 300) });
             return prepared;
           }
         }
@@ -1469,7 +1520,14 @@ export function createCaptureLock({
     get nested() { return Boolean(hold?.nested); },
     /** The running hold's cap (the base cap while a release ticket waits behind a raised one), or null: nothing held, or
      *  a nested hold (its parent's cap applies). */
-    get heldCapMs() { return hold && !hold.nested ? capNow() : null; } };
+    get heldCapMs() { return hold && !hold.nested ? capNow() : null; },
+    /** (arch-22) Whether the running hold was granted by backfill (it passed a blocked timing head): its holder stops it at
+     *  its cap (withCaptureHold). */
+    get heldBackfilled() { return Boolean(hold?.backfilled); },
+    /** (arch-22) Record a backfilled hold's stop at its cap in the hold log. */
+    backfillStopped(heldMs) {
+      appendHoldLog(logFile, { e: 'backfill-stop', pid: process.pid, ticket: hold?.ticket ?? lastTicket, heldMs });
+    } };
   return api;
 }
 

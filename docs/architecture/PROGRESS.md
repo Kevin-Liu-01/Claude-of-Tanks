@@ -301,3 +301,43 @@ One entry per round: what was found, what changed, the checks run and what the p
   today).
 - Keys: a plain dry run after the change resolves 0 changed on every step (the gate, opt-in, reads "full 313 (roster)" at
   HEAD already). Cost on a whole-fleet `--all`: 1 file hashed, 4.2 MB, 2 ms; with the gate named, 5 files, 29.5 MB, 15 ms.
+
+## Round 22: arch-22, renders backfill past a blocked timing head (T-tools-7, 2026-11-30)
+
+- Found (Main): a timing ticket at the head waited out integ's whole-fleet regen (a `with-capture-lock` render at a
+  240-minute cap), and FIFO between the classes held every render behind it too, with a render slot free: four lane
+  renders idle for up to four hours. Two holes in the first rule, found before building: a bound resting on holders
+  running to their caps is no bound (holders end early), and a cap is enforced only at `checkpoint()`, which a
+  `with-capture-lock` command never calls (past the cap it is logged, not stopped).
+- Rule (approved by Main): the head's reservation T_H is the latest `startedAt + cap` among the holders (an exclusive head
+  waits for all of them). A render behind a blocked timing or legacy head takes a free slot when its ticket is `bounded`,
+  every ready ticket between them is a render and fewer eligible renders queued before it than free slots, and
+  `now + cap + 4 min <= T_H`. Bound: the head starts no later than the holders' release plus one backfilled cap and the
+  4-minute stop grace. A holder with no known start or cap (an older copy's) allows no backfill; older copies never
+  write `bounded` and keep FIFO.
+- Change: `tools/capture-backfill.mjs` `backfillDecision` (the pure policy, its own module: capture-lock.mjs is past the
+  1,500-line ratchet) and its admission in `tools/capture-lock.mjs`'s acquire loop, the grant's hold-log
+  line (`backfill`: who passed whom, cap, end, reservation, holders' ends) and `heldBackfilled`; `withCaptureHold`'s
+  `backfill` option queues bounded and stops a backfilled work at its cap, waiters or not (its existing budget stop; the
+  lock goes within 3 minutes), logging `backfill-stop`; `with-capture-lock --backfill` re-runs a cut command once from
+  the start at its own ticket's stamp, without backfill; `runInCaptureHold`'s `bounded` hands the work what is left of the
+  hold's cap, and the regen chain's GPU chunks and checks take it as their child's limit (it ran from the child's start).
+- Receipt: `tools/capture-backfill.selftest.mjs`. The real decision on 400 seeded traces: holders that end early delay
+  the head on 66 (worst 18.3 min, every one within one backfilled cap plus the grace); the 100 that run to their caps
+  delay it not at all; without backfill the head starts at the release. Unbounded renders, a cap ending past the
+  reservation, a second timing ticket, an unknown holder and a render head never pass. Real locks: a 10-minute render
+  hold, a timing head, an unbounded render (as an older copy's) that never passes, and a `--backfill` command that
+  passes, overruns, is stopped at its 3 s cap and re-runs behind the head; an older copy's lock allows none; the bound
+  re-read from the hold log alone. Controls: a decision without the reservation test fails it (and on a chain trace the
+  head starves, 8 renders deep); without the hard stop the command is never cut.
+- Independent review: the rule held (no bound failure at the lock, no starvation, older copies unaffected; each later
+  backfill must end before the earlier one's reservation, so none chains past the first). Fixed from it: a nested chain
+  (the regen under `with-capture-lock`, integ's case) has no cap of its own, and `secondsLeft` gave every GPU child 1 s;
+  it now keeps the fixed 20 minutes. A cut command's own children outlived it (a shell's renderer drawing beside the
+  timing head): a backfill run now leads its own process group and the stop signals the group. The grace gained a minute
+  of slack (4 min: late timers, the lock's synchronous stalls). A release ticket at the head is never passed. A backfill
+  only joins a render group that holds (once the holders left, the head goes next). The receipt's log check now rebuilds
+  the reservation from the holder's own hold line and measures the head against the actual releases, and the capless
+  holder has a positive control (with its cap, a 3 s render passes). Controls, each failing its assertion: the 1 s nested
+  limit, no process group, an unknown cap guessed as an hour, no reservation test, no hard stop. Known, unchanged: a
+  stopped (SIGSTOP) holder is never cut, as before backfill.

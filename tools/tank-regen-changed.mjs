@@ -295,16 +295,18 @@ async function runGpuStep(step, ids, state) {
   for (const [index, chunk] of chunks.entries()) {
     log(`[regen] ${step.name}: waiting for the capture lock (chunk ${index + 1}/${chunks.length}, ${chunk.length} ids)`);
     // the GPU child runs inside this hold: a tool of it that takes the lock itself nests in it (runInCaptureHold's env)
-    const run = await runInCaptureHold(async (env) => {
+    // (arch-22) bounded: the child's limit is what is left of the hold's cap, so the hold ends by its cap and the ticket
+    // may backfill past a blocked timing head (capture-lock backfill)
+    const run = await runInCaptureHold(async (env, { secondsLeft }) => {
       await gate(step.gb);
       // A whole-fleet run that fits one hold runs the tool's own whole-fleet mode (no --ids), exactly as a full regen.
       const scope = !ids && chunks.length === 1 ? step.full : step.scoped(chunk);
       const skippedFile = skipFile(step, index + 1);
       const result = await runChild([step.tool, ...step.flags, ...scope, ...(skippedFile ? [`${step.skipped}=${skippedFile}`] : [])],
-        { niced: false, timeoutS: Math.min(1200, timeoutFor(step, chunk.length)), label: `${step.name}-${index + 1}`, env });
+        { niced: false, timeoutS: Math.min(secondsLeft(), timeoutFor(step, chunk.length)), label: `${step.name}-${index + 1}`, env });
       if (result.code === 0) Object.assign(skipped, readSkipped(skippedFile));
       return result;
-    }, { label: `regen ${step.name}-${index + 1}`, baseEnv: childEnv, log });
+    }, { label: `regen ${step.name}-${index + 1}`, baseEnv: childEnv, log, bounded: true });
     if (run.code !== 0) return run;
   }
   return { code: 0, skipped };
@@ -531,7 +533,7 @@ async function runCheck(definition, ids) {
   const label = `${definition.name}-check${ids ? '-ids' : ''}`;
   if (definition.device === 'gpu') {
     // (round 2 U38) the check child carries the hold's token too, as runGpuStep's children do
-    return runInCaptureHold((env) => runChild(runArgs, { niced: false, timeoutS: 1200, label, env }), { label: `regen ${label}`, baseEnv: childEnv, log });
+    return runInCaptureHold((env, { secondsLeft }) => runChild(runArgs, { niced: false, timeoutS: secondsLeft(), label, env }), { bounded: true, label: `regen ${label}`, baseEnv: childEnv, log });
   }
   await gate(definition.gb);
   return runChild(runArgs, { niced: true, timeoutS: timeoutFor(definition, ids?.length ?? (definition.universe === 'maps' ? 40 : 220)), label });
