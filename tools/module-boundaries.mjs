@@ -94,6 +94,13 @@ export const RULES = Object.freeze([
       + 'into the local driver (arch-28)',
   },
   {
+    id: 'html-escape-is-a-leaf',
+    from: [/^src\/htmlEscape\.ts$/],
+    to: [/./],
+    why: 'the one HTML escaper and decoder are imported by the page, the docs, the public shell, the pad, the services and '
+      + 'the Node generators: a leaf that imports nothing, so none of them drags another in (arch-29)',
+  },
+  {
     id: 'lazy-chunk-policy-is-a-leaf',
     from: [/^src\/lazy\//],
     to: [/^(?!src\/lazy\/)/],
