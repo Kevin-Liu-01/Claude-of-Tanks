@@ -1297,7 +1297,9 @@ fails if a page enters a step key (a step that really reads one is listed in its
 
 The chain (`tools/tank-regen-changed.mjs`) regenerates the paint catalog and legacy specs, then runs controls, fills,
 seats, spare-track, anatomy and marking to a fixpoint (seats read the fills and roof guns; the dock seats feed the
-spare-track keep-out), then the geometry ledger, the manual reference, centering, icons and the geometry gate's generation-only comparison records (capture
+spare-track keep-out), then the geometry ledger, the gun-line and roof-pocket censuses bound to it (arch-23: a geometry
+edit re-binds `docs/geometry-gate/roof-pockets.json`; a pocket that grew fails the step and names the lane's
+`--allow-growth` re-baseline), the manual reference, centering, icons and the geometry gate's generation-only comparison records (capture
 lock, holds of at most 20 minutes; centering re-runs the CPU steps for any id whose anchors moved). Every CPU child runs
 `nice -n 10 node --max-old-space-size=4096` after `headroom can-start`; fills run with the release preset
 (`gen-interior-fills --release`, = `--rounds=8 --min-fine=1`; the bare defaults warn) as `--jobs` parallel parts merged

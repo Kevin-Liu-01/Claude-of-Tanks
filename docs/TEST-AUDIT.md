@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 1979 | 429.2 |
+| KEEP | 1980 | 429.3 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 692 | 1223.0 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2672 | 1652.6 | 279.6 |
-| After: the default tier | 1979 | 429.2 | 70.1 |
+| Before: every receipt (npm test without the tiers) | 2673 | 1652.6 | 279.7 |
+| After: the default tier | 1980 | 429.3 | 70.2 |
 
 Default tier: 26.0 % of the whole registry's CPU; 46.9 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.3 min pool, 18.6 min browser receipts.
 
@@ -843,7 +843,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (1979)
+## KEEP (1980)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -1197,7 +1197,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/capture-lock.selftest.mjs` | 11 | KEEP | tool contract, 11 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/map-layout-metrics.selftest.mjs` | 11 | KEEP | tool contract, 11 s: Receipt for tools/map-layout-metrics.mjs: the viewshed, cover, lane, route, choke and balance laws on syntheti | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/r2-standard.selftest.mjs` | 11 | KEEP | tool contract, 11 s: 2026-10-14 props lane A (E14): the bunker r2 standard's receipt and its painted-opening detector | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/capture-backfill.selftest.mjs` | 10 | KEEP | tool contract, 10 s: arch-22 (T-tools-7): EASY backfill past a blocked timing head: the bound on seeded traces, unbounded and over- | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/match/matchActorResume.selftest.mjs` | 10 | KEEP | match authority, 10 s: The match actor's peer-to-peer seams (P2 client lane): a ready collision world object stands in for the 'dedic | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/assetLibraryRetry.selftest.mjs` | 10 | KEEP | audio contract, 10 s: 2026-11-02 audit F11: failed assets retried after a backoff, owned pins (the battle warm replaces its own only | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/missileWires.selftest.mjs` | 10 | KEEP | effects contract, 10 s: missileWires.selftest.mjs — FX lane 10-14 (the owner: "make sure the actual tow from tow missiles is attached | default tier (npm test, the release gate; lane mode by its closure) |
@@ -1214,6 +1213,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/nationWheelSets.selftest.mjs` | 10 | KEEP | vehicle rule, 10 s: Nation road-wheel sets (owner 2026-09-22: "standardize our wheels across NATIONS! then we can delete any wheel | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/fieldHutCover.selftest.mjs` | 10 | KEEP | world rule, 10 s: 2026-10-16 physics DST-03: a field hut stops rounds on its own slabs; canvas lets them through | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/saltwindTrees.selftest.mjs` | 10 | KEEP | world rule, 10 s: the trees lane (2026-10-06, wave 177): Saltwind's olive groves, holm oak and Aleppo pine, maquis | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/capture-backfill.selftest.mjs` | 10 | KEEP | tool contract, 10 s: arch-22 (T-tools-7): EASY backfill past a blocked timing head: the bound on seeded traces, unbounded and over- | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/docs/docsSearch.selftest.mjs` | 9.9 | KEEP | site, manual or app contract, 9.9 s: docsSearch.selftest.mjs — the Field Manual's search (08 .side .search): the index is every chapter and section | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/earthLandReask.selftest.mjs` | 9.9 | KEEP | renderer contract, 9.9 s: 2026-11-02 audit A4 (round 3, U35): the Moon's land mask is asked again under the lazy-chunk policy, never per | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/watchBattleReport.selftest.mjs` | 9.9 | KEEP | interface contract, 9.9 s: (watch-mode-243) a watched battle's HUD frame and its neutral report: the sides by name, the ridden tank highl | default tier (npm test, the release gate; lane mode by its closure) |
@@ -1362,6 +1362,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/audio/ambienceTeardown.selftest.mjs` | 5.3 | KEEP | audio contract, 5.3 s: 2026-11-02 audit F11: under the battle loader only its bed (the director's scene goes with the teardown's loop | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/botRouteStartCell.selftest.mjs` | 5.3 | KEEP | simulation rule, 5.3 s: 2026-10-28 (bot-wedge-264): no route starts from a grid cell the hull cannot drive out of (the Badlands mesa f | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/maps/kitBuildLatch.selftest.mjs` | 5.3 | KEEP | world rule, 5.3 s: 2026-11-02 audit R2: the wall and fence kits' bands and fit throw when read before their build | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/changed-only/roof-pockets-step.selftest.mjs` | 5.1 | KEEP | test, gate or release tooling, 5.1 s: arch-23 (T-gen-1): the roof-pocket ledger is a regen step after the geometry ledger, keyed by each id's ledger | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/lifeReset.selftest.mjs` | 5.1 | KEEP | game flow, 5.1 s: lifeReset.selftest — a respawn and a new battle start clean (life-reset-279; Kevin 2026-11-24, live 276, a tra | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/collisionManifestIndex.selftest.mjs` | 5.0 | KEEP | server service, 5.0 s: 2026-10-14 (physics stream): every base and variant shard matches its index.json entry (the loaders' check) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.casemateLay.selftest.mjs` | 5.0 | KEEP | game flow, 5.0 s: 2026-10-03 (bots lane): an engaged casemate keeps its bow on its target (scoots, jinks, cover). | default tier (npm test, the release gate; lane mode by its closure) |

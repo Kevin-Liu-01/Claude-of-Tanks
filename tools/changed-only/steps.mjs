@@ -70,6 +70,8 @@ export const TABLES = Object.freeze({
   presentationProjections: { kind: 'module', files: ['src/vehicles/presentationAnchors.generated.ts'], exportName: 'TANK_PRESENTATION_PROJECTIONS' },
   tankAssets: { kind: 'jsonRow', files: ['public/icons/tank-assets/tanks/*.json'] },
   gunJunction: { kind: 'json', files: ['docs/geometry-gate/gun-junction.json'], path: ['tanks'] },
+  // arch-23 (T-gen-1): the shrink-only roof-pocket ledger, one row per id bound to its fleet-ledger digests
+  roofPockets: { kind: 'json', files: ['docs/geometry-gate/roof-pockets.json'], path: ['tanks'] },
   // 267: the sim-floor ledger the anatomy step checks each id against (tools/anatomy-floor-ledger.mjs); keyed per id
   simFloors: { kind: 'json', files: ['docs/geometry-gate/sim-floors.json'], path: ['rows'], canonical: true },
   // 267: the geometry gate's records, one per measured id beside the other steps' ledgers; each names its oracle
@@ -225,6 +227,16 @@ export const DECLARED_DYNAMIC = Object.freeze({
     // the fleet ledger is read at each measured id's row: keyed per id by the step's rowReads, never whole
     covered: ['docs/references/fleet-geometry-ledger.json'],
     note: 'reads its own ledger (the step\'s output, to keep the other ids\' rows) and each measured id\'s fleet-ledger row, keyed per id by the step\'s rowReads (geometryLedger)',
+  },
+  // arch-23 (T-gen-1): the roofPockets step's census, as gun-junction-census above
+  'tools/roof-pocket-census.mjs': {
+    pin: '9d874a6546bc952e',
+    reads: [],
+    // the fleet ledger is read at each measured id's row: keyed per id by the step's rowReads, never whole
+    covered: ['docs/references/fleet-geometry-ledger.json'],
+    // the ledger's `generator` field names the command that wrote it, a string, not a file
+    namesOnly: ['tools/roof-pocket-census.mjs --ledger'],
+    note: 'reads its own ledger (the step\'s output, to keep the other ids\' rows and the settings) and each measured id\'s fleet-ledger row, keyed per id by the step\'s rowReads (geometryLedger); --jobs spawns itself on id chunks and reads their --json under tmpdir',
   },
   // 229 (guards): gen-combat-anatomy checks each measured tank against the sim-floor ledger.
   'tools/anatomy-floor-ledger.mjs': {
@@ -626,6 +638,18 @@ export const STEPS = Object.freeze([
     // the census copies each id's turret and gun digests from that id's fleet-ledger row (gun-junction-census.mjs)
     rowReads: ['geometryLedger'], outputs: ['gunJunction'],
     files: [], gb: 8, timeoutS: 3600, perIdS: 20, after: true,
+  },
+  {
+    // arch-23 (T-gen-1): each id's roof-pocket row binds the hull, turret and gun digests of its ledger row, and the census
+    // measures the gun (the turret soup is every mesh under rig_turret), so it follows the ledger as the gun lines do: a
+    // geometry edit re-binds the row here, never by hand. Shrink-only: a class that grew fails the step naming the id and
+    // the lane-side re-baseline (the tool's --allow-growth, never passed by the chain). About 1.5 s an id and 2 GB a job.
+    name: 'roofPockets', device: 'cpu', tool: 'tools/roof-pocket-census.mjs',
+    flags: ['--ledger=docs/geometry-gate/roof-pockets.json', '--update', '--jobs=4'], full: ['--all'], scoped: (list) => [ids(list)],
+    check: ['--all'], checkScoped: (list) => [ids(list)], checkFlags: ['--ledger=docs/geometry-gate/roof-pockets.json', '--check', '--jobs=4'],
+    // the census copies each id's hull, turret and gun digests from that id's fleet-ledger row
+    rowReads: ['geometryLedger'], outputs: ['roofPockets'],
+    files: [], gb: 8, timeoutS: 1800, perIdS: 2, after: true,
   },
   {
     name: 'centering', device: 'gpu', tool: 'tools/presentation-centering.mjs', entries: ['tools/icons-page.html'],

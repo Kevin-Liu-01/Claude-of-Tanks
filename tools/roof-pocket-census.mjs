@@ -122,7 +122,10 @@ if (LEDGER_PATH) {
     const grew = held && !oldStandard ? CLASSES.filter((k) => row[k] > held[k] + slack(held[k])) : [];
     if (flag('update')) {
       if (grew.length && !allowGrowth.has(r.id)) {
-        console.log(`${r.id}: REFUSED, pockets grew: ${grew.map((k) => `${k} ${held[k]} -> ${row[k]}`).join('; ')} (shrink-only: close them, or re-baseline on purpose with --allow-growth=${r.id})`);
+        // (arch-23) the regen chain runs this step (roofPockets) and never passes --allow-growth: say the whole lane-side way out
+        console.log(`${r.id}: REFUSED, pockets grew: ${grew.map((k) => `${k} ${held[k]} -> ${row[k]}`).join('; ')} (shrink-only: close them; or, `
+          + `on purpose, in the lane: node tools/roof-pocket-census.mjs --ledger=${LEDGER_PATH} --update --ids=${r.id} --allow-growth=${r.id}, `
+          + 'say why in the commit, then run npm run tank:regen:changed again: it re-measures the id against the re-baselined row)');
         problems++;
         continue;
       }
@@ -136,6 +139,9 @@ if (LEDGER_PATH) {
     if (diffs.length) { console.log(`${r.id}: ledger differs: ${diffs.join('; ')}`); problems++; }
   }
   if (flag('update')) {
+    // (arch-23) a whole-fleet update drops the rows of retired ids (the regen chain's run after a roster change), so the
+    // receipt's "no row for a retired id" never waits on a hand edit; a scoped run leaves other ids' rows alone
+    if (flag('all')) for (const id of Object.keys(book.tanks)) if (!ALL_TANK_IDS.includes(id)) { console.log(`${id}: retired, its row dropped`); delete book.tanks[id]; }
     const tanks = Object.fromEntries(Object.keys(book.tanks).sort().map((id) => [id, book.tanks[id]]));
     const head = JSON.stringify({ ...book, tanks: undefined }, null, 1).replace(/\n}$/, '');
     const body = Object.entries(tanks).map(([id, row]) => `  ${JSON.stringify(id)}: ${JSON.stringify(row)}`).join(',\n');

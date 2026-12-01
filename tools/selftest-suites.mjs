@@ -1198,6 +1198,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // arch-18 (T-graph-3): keys hold what a file computes, not where it lies: arch-15's move and a rename key nothing; a
     // constant, a re-pointed import, a moved location-reading module or a removed @__PURE__ keys what loads it
     'tools/changed-only/path-blind-keys.selftest.mjs',
+    // arch-23 (T-gen-1): the roof-pocket ledger is a regen step after the geometry ledger, keyed by each id's ledger row:
+    // a gun edit marks it on that id (and the ids built on it) alone; without rowReads the edit is missed
+    'tools/changed-only/roof-pockets-step.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',

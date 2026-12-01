@@ -23,7 +23,8 @@
 //
 // Order: aggregates that feed the shared core (paint catalog, legacy specs); then the CPU fixpoint, at most
 // --max-passes passes over controls, fills, seats, spare-track, anatomy, marking (seats read the fills and roof guns,
-// missionDockSeats feeds the spare-track dock keep-out); the geometry ledger; the manual reference; then centering and
+// missionDockSeats feeds the spare-track dock keep-out); the geometry ledger and the censuses bound to it (gun lines, roof
+// pockets: arch-23); the manual reference; then centering and
 // icons under the capture lock in holds of at most 20 minutes. Centering moves the presentation anchors every build
 // reads, so the CPU fixpoint (and the ledger) runs again for any id they moved, and the GPU steps repeat until stable.
 // Then the pages built from what ran (steps.mjs DEPENDENTS: after icons the Field Manual prerender, after a prerender
@@ -46,7 +47,7 @@
 // Under COT_CAPTURE_PRIORITY=release (the integrator's release chain) CPU children run un-niced too
 // (tools/changed-only/childPriority.mjs, 267). A CPU child's limit is a budget of its process tree's CPU, not of wall
 // time, with a 30-minute no-progress cap for a hang (tools/changed-only/childBudget.mjs, 267).
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { emptyManifest, computeState, installDrift, MANIFEST_PATH, readManifest, readRowsAsync, recordStep, refreshComponents,
@@ -369,6 +370,22 @@ function upfrontPlan(state) {
   });
 }
 
+/** (arch-23) The last lines a failed step's tool wrote (its .out file), indented under the failure; '' when there are none. */
+function outputTail(file, lines = 6) {
+  let text = '';
+  try {
+    if (file && existsSync(file)) {
+      const handle = openSync(file, 'r'), size = fstatSync(handle).size, length = Math.min(size, 65_536);
+      const buffer = Buffer.alloc(length);
+      readSync(handle, buffer, 0, length, size - length);
+      closeSync(handle);
+      text = buffer.toString('utf8'); // the last 64 KB at most: a step's output can run to megabytes
+    }
+  } catch { return ''; }
+  const tail = text.split('\n').filter((line) => line.trim()).slice(-lines);
+  return tail.length ? `; it ended:\n${tail.map((line) => `    ${line.slice(0, 1200)}`).join('\n')}` : '';
+}
+
 /** --ids: a tank step's exact ids; a world step's maps that cast any of them as a wreck donor. */
 function idsScope(definition, fullState, state) {
   if (definition.universe !== 'maps') return { mode: 'ids', ids: [...IDS], reasons: { '*': ['--ids'] } };
@@ -427,7 +444,8 @@ async function step(name, { forceFull = false, restrict = false } = {}) {
   summary.runs.push({ step: name, mode: resolved.mode, count: (scoped ?? state.ids).length, ids: scoped ?? ['*'], seconds, code: run.code,
     ...(Object.keys(run.skipped ?? {}).length ? { notRun: Object.keys(run.skipped).sort() } : {}) });
   saveSummary();
-  if (run.code !== 0) throw new Error(`${name} failed (exit ${run.code}); output in ${run.out ?? qaDir}`);
+  // (arch-23) the failure says what the tool said last (a refused row names its way out), not only where the output is
+  if (run.code !== 0) throw new Error(`${name} failed (exit ${run.code}); output in ${run.out ?? qaDir}${outputTail(run.out)}`);
   // --ids with no table: the rows are not recorded (a partial table would mark every other id unrecorded)
   if (IDS && !TABLE_CURRENT) { log(`[regen] ${name}: done in ${seconds} s (rows not recorded: ${UNRECORDED})`); return true; }
   const after = await fresh();
