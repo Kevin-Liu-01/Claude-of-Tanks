@@ -762,6 +762,13 @@ One entry per round: what was found, what changed, the checks run and what the p
     comment does not; planted: the HUD editor's old literal fails V4). The modes chapter is listed as pending Main.
   - Noted: the whole index (world keys too, 3.7 KB) rides in the vehicleActions boot chunk, so a re-bake also re-hashes
     that chunk for returning players.
+- The client's copy (3/n, Main 2026-12-02): the boot chunk carried the whole index (3.7 KB, world keys too), so a world-key
+  move over the same bytes re-hashed it. `writePlates` now also writes `src/ui/minimapPlateVersions.generated.json`, each
+  registry map's 12-hex digest and nothing else (0.9 KB); `minimapAssetUrl` and the vehicleActions chunk group read that.
+  `stalePlates` reads a client version off its row, or one for a retired map, as stale. Receipts: V1 holds the file to
+  digests alone; V2 now also places every plate's own bytes under moved world keys and finds the client file's bytes
+  unchanged (planted: whole rows in the client file fail V2); D1 gains the client cases. C1 again: the file is in no
+  regen step's key. `check:bundle` on this commit waits for Main's release of the render holds.
 - Left: the Field Manual's modes chapter prerenders `/minimaps/<map>.webp` with no version (mars and verdant on
   /docs/modes). Versioning it makes `docsPrerender` depend on the plates, and that dependent runs before the world-phase
   `minimaps`, so it needs an order change first; proposed to Main.

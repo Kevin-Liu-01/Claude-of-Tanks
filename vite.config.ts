@@ -527,9 +527,10 @@ export default defineConfig({
             // 2026-11-21 (endscreen-modes-275): the preview vehicles by kind (vehicles/previewVehicles.ts, 0.5 KB, a DOM-free
             // table with no imports) that the Garage's Deploy card and the battle load read at boot on the game and cn and the
             // lazy HUD's end screen reads; alone it was one more boot request on both.
-            // 2026-12-02 (arch-37): the minimap plates' index (public/minimaps/plates.json, 3.7 KB) rides with minimapAssetUrl,
-            // which reads each plate's digest from it for the plate's URL; alone it was one more game and cn boot request.
-            { name: 'vehicleActions', test: /[\\/]src[\\/](?:game[\\/](?:vehicleActions|consumableLoadout|strikeViewState|couchSeats|shotCadence)|sim[\\/](?:spottingStats|equipmentRules|consumableRules|camoPaint|playerActions)|ui[\\/](?:minimapAssetUrl|battleSight|bodyFlags)|engine[\\/](?:chaseFraming|cameraLens|strikeMarks)|vehicles[\\/]previewVehicles)\.ts$|[\\/]public[\\/]minimaps[\\/]plates\.json$/, includeDependenciesRecursively: false },
+            // 2026-12-02 (arch-37): the plates' versions (ui/minimapPlateVersions.generated.json, 0.9 KB, each plate's digest and
+            // nothing else) ride with minimapAssetUrl, which builds each plate's URL from them; alone they were one more game
+            // and cn boot request.
+            { name: 'vehicleActions', test: /[\\/]src[\\/](?:game[\\/](?:vehicleActions|consumableLoadout|strikeViewState|couchSeats|shotCadence)|sim[\\/](?:spottingStats|equipmentRules|consumableRules|camoPaint|playerActions)|ui[\\/](?:minimapAssetUrl|battleSight|bodyFlags)|engine[\\/](?:chaseFraming|cameraLens|strikeMarks)|vehicles[\\/]previewVehicles)\.ts$|[\\/]src[\\/]ui[\\/]minimapPlateVersions\.generated\.json$/, includeDependenciesRecursively: false },
             // 2026-10-05 (media Studio): three's Pass base and the light-model family (atmosphere, cloudscapes, light
             // model core, haze law, ground bounce) stay the one chunk the game, map, terrain and urban kit share. The
             // Studio's cinema passes and horizon relight import members of it; without the group those split into a

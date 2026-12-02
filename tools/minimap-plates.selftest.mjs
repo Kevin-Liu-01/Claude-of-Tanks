@@ -3,14 +3,15 @@
 // Pass rules, written before measuring (~/cot-lanes/arch-governance/r36/PASS-RULES.md, D1 and D2):
 // D1 a plate is current when its row's worldKey is the collision step's recorded in-key for its map and its bytes are the
 //    row's. Control: plates placed today read current. One map's key moved reads that map alone stale; changed bytes, a
-//    missing row, a map with no recorded key and a row for a retired map each read stale.
+//    missing row, a map with no recorded key and a row for a retired map each read stale. (arch-37) So does a client
+//    version (the game's copy of the digests) that is not its row's, or one for a retired map.
 // D2 placing a plate writes its file only when its bytes changed and stamps its row; the index keeps registry maps only.
 // First-party tooling: Kevin B. Liu.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PLATES_DIR, placePlate, readPlates, stalePlates, worldKeys, writePlates } from './minimap-plates.mjs';
+import { CLIENT_VERSIONS, PLATES_DIR, placePlate, readPlates, stalePlates, worldKeys, writePlates } from './minimap-plates.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'cot-minimap-plates-'));
 const manifest = (keys) => {
@@ -29,6 +30,13 @@ try {
   // D1
   const stale = () => stalePlates(root, maps).map(({ map, why }) => `${map}: ${why}`);
   assert.deepEqual(stale(), [], 'D1 control: plates placed today read current');
+  const clientFile = join(root, CLIENT_VERSIONS), client = readFileSync(clientFile, 'utf8');
+  assert.deepEqual(Object.keys(JSON.parse(client)), maps, 'D2: the index writes the game\'s versions beside it');
+  writeFileSync(clientFile, client.replace(JSON.parse(client).bravo, '000000000000'));
+  assert.deepEqual(stale(), [`bravo: its client version is not its row's digest (${CLIENT_VERSIONS})`], 'D1: a client version off its row reads stale');
+  writeFileSync(clientFile, JSON.stringify({ ...JSON.parse(client), zulu: '000000000000' }));
+  assert.deepEqual(stale(), [`zulu: a client version for a map no longer in the registry (${CLIENT_VERSIONS})`], 'D1: a retired map\'s client version reads stale');
+  writeFileSync(clientFile, client);
   manifest({ alpha: 'k1', bravo: 'k2-moved', charlie: 'k3' });
   assert.deepEqual(stale(), ['bravo: its world moved (baked on k2, now k2-moved)'], 'D1: one map\'s world moved reads that map alone stale');
   manifest({ alpha: 'k1', bravo: 'k2', charlie: 'k3' });

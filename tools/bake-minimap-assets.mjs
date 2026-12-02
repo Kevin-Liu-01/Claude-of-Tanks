@@ -12,8 +12,9 @@
 // (arch-36) public/minimaps/plates.json records each plate's bytes and the world key it was baked on (tools/minimap-plates.mjs:
 // the collision step's in-key for its map). A bake into public/minimaps writes a plate only when its bytes changed and
 // stamps its row; --check lists the plates whose world moved since. Two bakes of one tree agree byte for byte (G1).
-// (arch-37) The game reads the same index: each plate's URL carries its own bytes' digest (src/ui/minimapAssetUrl.ts), so a
-// re-baked plate reaches browsers at once and the others keep their cache; there is no shared revision to bump.
+// (arch-37) Each plate's URL carries its own bytes' digest (src/ui/minimapAssetUrl.ts), so a re-baked plate reaches browsers
+// at once and the others keep their cache; there is no shared revision to bump. The game reads the digests alone
+// (src/ui/minimapPlateVersions.generated.json, written with the index), so its chunk moves only when a plate's bytes do.
 //
 // --reference DIR (2026-10-15, the Kestrel water plan's phase 2): beside each plate, the same capture with the water,
 // bog and ice paint left off (DIR/<map>-world.webp) — the world from straight above, to hold the plate's water against.
