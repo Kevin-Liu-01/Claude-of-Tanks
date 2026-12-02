@@ -159,7 +159,7 @@ const ID_CHECK = new RegExp([
 ].join('|'), 'g');
 /** The id checks that stay, each about a mode's own battle or not a game mode at all: [file, count, why]. */
 const KEPT = [
-  ['src/sim/matchModes.ts', 1, "Drone's own battle: the 20-kill race (drone_score_limit), not its launch part"],
+  ['src/sim/matchModes.ts', 1, "Drone's own battle: the 20-kill race (kill_limit), not its launch part"],
   ['src/ui/hud.ts', 1, "Drone's own battle: its kill race's status line"],
   ['src/engine/watchCamera.ts', 3, "Watch's camera mode 'drone' (the spectator's flight), not a game mode"],
   ['src/game/watchController.ts', 2, "Watch's camera mode 'drone', not a game mode"],

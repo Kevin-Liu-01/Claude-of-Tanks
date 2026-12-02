@@ -3392,9 +3392,9 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
           emit('mode_weapon_advanced', { id: killerId, stage, name: GUN_GAME_WEAPONS[stage]!.name });
         }
       }
-      // the kill races: Drone and Sword Tanks (sword-tanks-281) end at the kill target, one verdict (its name is Drone's,
-      // older than the second race; the ending replays the kill that decided it, battleEnding.ts)
-      if ((id === 'drone' || id === 'sword_tanks') && score[team] >= scoreTarget) finish(team, 'drone_score_limit');
+      // the kill races: Drone and Sword Tanks (sword-tanks-281) end at the kill target, one verdict (kill_limit; Drone's
+      // drone_score_limit until 281); the ending replays the kill that decided it (battleEnding.ts)
+      if ((id === 'drone' || id === 'sword_tanks') && score[team] >= scoreTarget) finish(team, 'kill_limit');
     },
     step(dt, timeS, botsHeld = false) {
       if (result) { settleAfterVerdict(dt, timeS); return result; }
