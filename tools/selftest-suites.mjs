@@ -2946,6 +2946,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/environment-shot-camera.selftest.mjs',
     'tools/water-shore-camera.selftest.mjs',
     'tools/map-probe-runtime.selftest.mjs',
+    // arch-36: a tool serving the game page from its own Vite server resolves the cot-i18n slices (the minimap bake 500ed)
+    'tools/game-page-servers.selftest.mjs',
     'tools/map-metrics.selftest.mjs',
     'tools/map-layout-metrics.selftest.mjs',
     // the horizons stream (2026-10-13, HB-1a): the horizon envelope reproduces H1's ring skylines (Verdant 1.72°, Titan 12.25°, Polders 0.71°)

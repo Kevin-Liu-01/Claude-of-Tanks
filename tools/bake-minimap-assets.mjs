@@ -21,6 +21,7 @@ import { requireMinimapCapture } from './map-art-guards.mjs';
 import { openCaptureHold } from './capture-hold.mjs';
 let hold; // the capture hold (tools/capture-hold.mjs openCaptureHold: refresh, cap, signals, release at exit)
 import { waitForBootLoaded } from './game-readiness.mjs';
+import { mapProbeServerOptions } from './map-probe-runtime.mjs';
 
 const argv = process.argv.slice(2);
 function option(name, fallback) {
@@ -48,19 +49,14 @@ hold = await openCaptureHold({ label: 'bake-minimap-assets', timeoutMs: 30 * 60 
 
 
 const cacheDir = resolve('/tmp', `cot-minimap-vite-${process.pid}`);
+// (arch-36) The page-booting tools' one server config (map-probe-runtime.mjs): the demand-loaded string slices
+// (virtual:cot-i18n-*) resolve, and three's addons are pinned in the optimizer. Its own inline config resolved neither: since
+// the Filter panel's fleet slice (11-21) the page asked for virtual:cot-i18n-fleet, got a 500 and the bake failed at verdant.
+const probe = mapProbeServerOptions(process.cwd(), cacheDir);
 const server = await createServer({
-  root: process.cwd(),
-  configFile: false,
-  cacheDir,
-  logLevel: 'error',
-  optimizeDeps: { noDiscovery: true },
-  server: {
-    host: '127.0.0.1',
-    port: 0, // OS-assigned (capture-ports.mjs): a pid-spread guess could still collide
-    strictPort: true,
-    hmr: false,
-    watch: null,
-  },
+  ...probe,
+  // OS-assigned (capture-ports.mjs): a pid-spread guess could still collide
+  server: { ...probe.server, port: 0, strictPort: true },
 });
 await server.listen();
 const address = server.httpServer.address();
