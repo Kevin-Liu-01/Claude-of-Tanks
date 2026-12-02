@@ -26,6 +26,7 @@ export const BATTLE_MODE_IDS = Object.freeze([
   'ac130',
   'air_support',
   'combined_arms',
+  'sword_tanks',
 ] as const);
 
 /**
@@ -37,7 +38,7 @@ export const BATTLE_MODE_IDS = Object.freeze([
 export const MODE_PRESENTATION_ORDER = Object.freeze([
   'standard', 'drone', 'zone_control', 'capture_the_flag',
   'frontline_assault', 'turbo_ball', 'mars', 'endless_horde',
-  'gun_game', 'juggernaut', 'infected', 'realistic', 'ac130', 'air_support', 'combined_arms',
+  'gun_game', 'juggernaut', 'infected', 'realistic', 'ac130', 'air_support', 'combined_arms', 'sword_tanks',
 ] as const satisfies readonly (typeof BATTLE_MODE_IDS[number])[]);
 /** How many of the presentation order's modes lead as picture cards (Deploy's top row). */
 export const HEADLINE_MODE_COUNT = 4;
@@ -153,6 +154,10 @@ export const GAME_MODE_DEFINITIONS: Readonly<Record<GameModeId, GameModeDefiniti
     // battle with Drone's launch (matchRuleset.ts COMPOSED_MODES), placed after Air Support in every list
     combined_arms: Object.freeze({ id: 'combined_arms', label: 'Combined Arms', shortLabel: 'ARMS', icon: 'modeCombinedArms',
       description: `Hold the three sectors with your FPV drone and your support points: launch the drone at an enemy, spend points on call-ins. Flying the drone parks your tank. First team to ${RULESET_SCORE_TARGETS.combined_arms} points wins.`,
+      respawns: true }),
+    // Sword Tanks (sword-tanks-281): blades in place of guns, Turbo Ball's boosts for the lunge
+    sword_tanks: Object.freeze({ id: 'sword_tanks', label: 'Sword Tanks', shortLabel: 'SWORD', icon: 'modeTurbo',
+      description: `Every tank swings a blade where its gun was: whip the turret to cut, boost to lunge, strike flanks and rears. First team to ${RULESET_SCORE_TARGETS.sword_tanks} kills wins.`,
       respawns: true }),
     // the proving ground (v2 progression, 2026-10-17): a test drive on a measured range — target hulls at set ranges
     // and angles, every shot's outcome on the shot card, no enemies, no clock, nothing recorded

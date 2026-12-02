@@ -998,7 +998,7 @@ export const TEAM_NATIONS_MODE_SCOPE: Readonly<Record<GameModeId, { readonly not
   juggernaut: { note: 'juggernaut' },
   // the escorts are the player's country, the ground force one enemy country
   ac130: { note: 'ac130' },
-  air_support: { note: null }, combined_arms: { note: null },
+  air_support: { note: null }, combined_arms: { note: null }, sword_tanks: { note: null },
   // the proving ground is a solo range against static target hulls: no team fiction applies (230 x gameplay-modes union)
   proving_ground: { note: null },
   // the training battle's hulls are the scenes' own (273): no team fiction applies
@@ -1231,13 +1231,13 @@ export const TEAM_ARRANGEMENT_LIMITS: {
   allies: Object.freeze({
     standard: SYMMETRIC_ALLIES, capture_the_flag: SYMMETRIC_ALLIES, zone_control: SYMMETRIC_ALLIES, turbo_ball: SYMMETRIC_ALLIES,
     endless_horde: COOP_ALLIES, frontline_assault: COOP_ALLIES, mars: SYMMETRIC_ALLIES,
-    juggernaut: SYMMETRIC_ALLIES, infected: SYMMETRIC_ALLIES, realistic: SYMMETRIC_ALLIES, gun_game: SYMMETRIC_ALLIES, drone: SYMMETRIC_ALLIES, ac130: range(2, 8), air_support: SYMMETRIC_ALLIES, combined_arms: SYMMETRIC_ALLIES,
+    juggernaut: SYMMETRIC_ALLIES, infected: SYMMETRIC_ALLIES, realistic: SYMMETRIC_ALLIES, gun_game: SYMMETRIC_ALLIES, drone: SYMMETRIC_ALLIES, ac130: range(2, 8), air_support: SYMMETRIC_ALLIES, combined_arms: SYMMETRIC_ALLIES, sword_tanks: SYMMETRIC_ALLIES,
     proving_ground: PROVING_ALLIES, training: TRAINING_ALLIES,
   }),
   enemies: Object.freeze({
     standard: SYMMETRIC_ENEMIES, capture_the_flag: SYMMETRIC_ENEMIES, zone_control: SYMMETRIC_ENEMIES, turbo_ball: SYMMETRIC_ENEMIES,
     endless_horde: range(6, 20), frontline_assault: range(4, 14), mars: SYMMETRIC_ENEMIES,
-    juggernaut: SYMMETRIC_ENEMIES, infected: SYMMETRIC_ENEMIES, realistic: SYMMETRIC_ENEMIES, gun_game: SYMMETRIC_ENEMIES, drone: SYMMETRIC_ENEMIES, ac130: range(4, 24), air_support: SYMMETRIC_ENEMIES, combined_arms: SYMMETRIC_ENEMIES,
+    juggernaut: SYMMETRIC_ENEMIES, infected: SYMMETRIC_ENEMIES, realistic: SYMMETRIC_ENEMIES, gun_game: SYMMETRIC_ENEMIES, drone: SYMMETRIC_ENEMIES, ac130: range(4, 24), air_support: SYMMETRIC_ENEMIES, combined_arms: SYMMETRIC_ENEMIES, sword_tanks: SYMMETRIC_ENEMIES,
     proving_ground: PROVING_TARGETS, training: TRAINING_ACTORS,
   }),
   waveSize: range(2, 12),
@@ -1547,7 +1547,7 @@ export interface WatchRules {
 }
 export const WATCH_RULES: WatchRules = Object.freeze({
   modes: Object.freeze(['standard', 'capture_the_flag', 'zone_control', 'turbo_ball', 'endless_horde', 'frontline_assault',
-    'mars', 'juggernaut', 'infected', 'realistic', 'gun_game', 'drone', 'air_support', 'combined_arms'] as const),
+    'mars', 'juggernaut', 'infected', 'realistic', 'gun_game', 'drone', 'air_support', 'combined_arms', 'sword_tanks'] as const),
   takeControl: true,
   deathHoldS: 1.6,
   takenDeathS: 3.5,
@@ -1997,6 +1997,16 @@ const BASE_RULESETS: Readonly<Record<GameModeId, MatchRuleset>> = Object.freeze(
   gun_game: Object.freeze({ ...STANDARD, mode: 'gun_game', scoresKills: true, respawnS: 4, ammo: 'unlimited', timeLimitS: 900,
     gunGame: Object.freeze({ killsPerWeapon: 2 }) }),
   drone: Object.freeze({ ...STANDARD, mode: 'drone', scoresKills: true, ...DRONE_LAUNCH_PART, respawnS: 6, timeLimitS: 600, scoreTarget: 20 }),
+  // Sword Tanks (sword-tanks-281; owner 2026-12-02: "tanks have swords and fight like dynamic sword tanks ... borrow turbo
+  // ball boosts"): blades only (the blade replaces the barrel; no gun, rounds, equipment or consumables), Turbo Ball's
+  // physics, jump, Turbo and boosts at 1.5× speed (melee needs reach time), five a side, kills to 20 on a seven-minute
+  // clock, 4 s respawns; modules never break, as in Turbo Ball. The blade's law: SWORD_TANKS_SWORD, sim/swordBlades.ts.
+  sword_tanks: Object.freeze({
+    ...STANDARD, mode: 'sword_tanks', scoresKills: true, scoreTarget: 20, gravityScale: 0.6, physics: TURBO_PHYSICS,
+    speedMultiplier: 1.5, ammo: 'unlimited', equipmentSlots: 0, consumables: false, criticalDamage: false,
+    jumpMps: TURBO_BALL_JUMP_MPS, turbo: TURBO_BALL_TURBO, airSpin: TURBO_BALL_AIR_SPIN, respawnS: 4, timeLimitS: 420,
+    destruction: DESTRUCTION_OFF, allies: 4, enemies: 5, sword: SWORD_TANKS_SWORD,
+  }),
   ac130: Object.freeze({ ...STANDARD, mode: 'ac130', scoresKills: true,
     middleReserve: Object.freeze({ kind: 'extraction', radiusM: 30, reliefM: 7 }), aerial: 'gunship', allies: 4, enemies: 12, alwaysVisible: true, equipmentBan: SCOUTING_OFF,
     ammo: 'unlimited', consumables: false, timeLimitS: 480, timeout: 'defeat',
@@ -2035,7 +2045,7 @@ export function rulesetObjectiveAxisM(ruleset: Pick<MatchRuleset, 'flagPitch' | 
 
 /** Score targets the modes play to (kept here so rule cards and controller agree). */
 export const RULESET_SCORE_TARGETS: Readonly<Record<string, number>> = Object.freeze({
-  capture_the_flag: 3, zone_control: 750, turbo_ball: 5, mars: 750, drone: 20,
+  capture_the_flag: 3, zone_control: 750, turbo_ball: 5, mars: 750, drone: 20, sword_tanks: 20,
   // Air Support's battle part plays to its own target (AIR_SUPPORT_SCORE_TARGET), and so does every mode composed with it
   air_support: AIR_SUPPORT_SCORE_TARGET, combined_arms: AIR_SUPPORT_SCORE_TARGET,
 });
@@ -2054,7 +2064,7 @@ function arrangementFieldApplies(mode: GameModeId | string, field: ArrangementCh
 }
 /** The winning score's clamp per mode (the authority applies it; Deploy offers only values inside it). */
 const SCORE_TARGET_RANGES: Readonly<Record<string, readonly [number, number]>> = Object.freeze({
-  capture_the_flag: [1, 9], turbo_ball: [1, 15], drone: [5, 100],
+  capture_the_flag: [1, 9], turbo_ball: [1, 15], drone: [5, 100], sword_tanks: [5, 50],
 });
 const SCORE_TARGET_RANGE: readonly [number, number] = [100, 2000];
 const RESPAWN_RANGE: readonly [number, number] = [2, 15];
@@ -2062,7 +2072,7 @@ const WAVE_STEP_RANGE: readonly [number, number] = [0, 3];
 const HOLD_RANGE: readonly [number, number] = [10, 60];
 /** The values Deploy offers before a mode's own default joins them (each inside its clamp). */
 const OFFERED_SCORE_TARGETS: Readonly<Record<string, readonly number[]>> = Object.freeze({
-  capture_the_flag: [1, 3, 5, 7, 9], turbo_ball: [3, 5, 7, 10, 15], drone: [5, 10, 20, 30, 50],
+  capture_the_flag: [1, 3, 5, 7, 9], turbo_ball: [3, 5, 7, 10, 15], drone: [5, 10, 20, 30, 50], sword_tanks: [5, 10, 20, 30, 50],
 });
 const OFFERED_SCORE_TARGET = [250, 500, 750, 1000, 1500, 2000];
 const OFFERED_RESPAWN_S = [2, 3, 6, 10, 15];

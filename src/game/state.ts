@@ -1,5 +1,6 @@
 import { initializeAerial, stepAerial, isGunship, droneTankAlong, strikeDrone, droneShellId, killSourceOf, supportKillSource, type AerialView,
   type AerialWorldQuery, type KillSourceShell } from '../sim/aerialCombat.ts';
+import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState } from '../sim/swordBlades.ts';
 import { mapCraterStampsOf, stampMapCraters, type MapCraterStamp } from '../world/mapCraters.ts';
 import { setModeWeapon } from '../sim/modeLoadout.ts';
 import { requestAuxiliary, stepRoofGun, stepRoofStation, roofStationCount, auxiliaryShot, smokeBlocks, smokeWindForMap, type SmokeScreen } from '../sim/auxiliarySystems.ts';
@@ -315,6 +316,8 @@ type SoloPooledEntity = Omit<RosterEntity,
     modeAirSpin?: AirSpinRules | null;
     turboReadyS?: number;
     airSpinReadyS?: number;
+    /** Sword Tanks' blade (sword-tanks-281; sim/swordBlades.ts), made at its first step. */
+    blade?: BladeState | null;
     modeRecoilLaunchScale?: number;
     modeShellKnockScale?: number;
     modePhysics?: RulesetPhysics | null;
@@ -2001,7 +2004,7 @@ function announceDestroyed(
   bus: EventBus,
   ent: SoloEntity,
   killerId: string | null,
-  cause: 'ammorack' | 'shot' | 'ram' | 'fire' | 'scuttle' | HullImpactKind,
+  cause: 'ammorack' | 'shot' | 'ram' | 'blade' | 'fire' | 'scuttle' | HullImpactKind,
   source: 'ac130' | 'drone' | 'strafe' | 'bomb' | 'missile' | 'artillery' | null = null,
 ): void {
   // a held player is never announced destroyed: the step's losses are undone before the verdict (devBattleHold.ts)
@@ -3104,6 +3107,30 @@ function publishRamDamage(
   bus.emit('tank:ram', event);
 }
 
+/**
+ * Sword Tanks (sword-tanks-281): every blade once a tick after the hulls' contacts, in roster order, the authority's place
+ * and rule (sim/swordBlades.ts; authoritativeMatch.ts resolveBlades). A strike is the striker's damage and, lethal, its
+ * kill; a clash deals nothing.
+ */
+const _bladeEvents: BladeEvent[] = [];
+function resolveBlades(game: SoloGameState, bus: EventBus): void {
+  _bladeEvents.length = 0;
+  stepSwordBlades(game.tanks as unknown as BladeHull[], game.ruleset.sword!, game.timeS, SIM_DT, _bladeEvents);
+  for (const event of _bladeEvents) {
+    if (event.kind === 'clash') {
+      bus.emit('tank:clash', { aId: event.aId, bId: event.bId, speedMps: event.speedMps, pos: [event.x, event.y, event.z] });
+      continue;
+    }
+    // a blade strikes only a live hull with its state and combat (stepSwordBlades' own gate)
+    const attacker = game.tankById.get(event.attackerId), target = game.tankById.get(event.targetId) as SoloEntity | undefined;
+    if (!attacker || !target) continue;
+    game._recentDamage?.record(target.id, attacker.id, game.timeS);
+    bus.emit('tank:blade', { attackerId: attacker.id, targetId: target.id, damage: event.damage, zone: event.zone,
+      speedMps: event.speedMps, pos: [event.x, event.y, event.z], targetMaxHp: target.combat.maxHp, timeS: game.timeS });
+    if (event.killed && !target._destroyedAnnounced) announceDestroyed(game, bus, target, attacker.id, 'blade');
+  }
+}
+
 function resolveRamContacts(
   game: SoloGameState,
   bus: EventBus,
@@ -3177,7 +3204,8 @@ function stepReloadAndFire(
     const reloadKind = combat.reload.kind;
     const done = tickReload(combat, SIM_DT);
     emitReloadProgress(entity, bus, reloadStartedAtS, reloadKind, done);
-    tryFire(game, entity, bus, rig);
+    // Sword Tanks: blades only, no gun (the blade replaces the barrel; owner 2026-12-02), as the authority
+    if (!game.ruleset.sword) tryFire(game, entity, bus, rig);
   }
 }
 
@@ -3226,6 +3254,8 @@ function stepAuxiliarySystems(game: SoloGameState, world: SoloWorld, bus: EventB
     if(bits&128)requestAuxiliary(entity,'lights',game.timeS);
     if(bits&512)requestAuxiliary(entity,'lightsOff',game.timeS);
     if(bits&256)requestAuxiliary(entity,'roofGun',game.timeS);
+    // Sword Tanks: no roof gun either (blades only), as the authority
+    if(game.ruleset.sword)continue;
     if(stepRoofGun(entity,game.timeS,SIM_DT,context))fireAuxiliaryShot(game,entity);
     // VH.02: a multi-station vehicle's later roof stations (the M551A1 TTS's M2 beside its 30 mm), in station order
     for(let station=1,stations=roofStationCount(entity.spec);station<stations;station++)
@@ -3550,6 +3580,7 @@ export function simStep(
       collider.queueRam(upper, lower, closing, nx, nz));
   resolveCrushContacts(collider, world, bus);
   resolveRamContacts(game, bus, rig, collider);
+  if (game.ruleset.sword) resolveBlades(game, bus);
   // (268) a bot rights itself on the timer, as the authority's do (sim/rollover.ts stepBotRollovers); a seat presses for it
   stepBotRollovers(game.tanks, SIM_DT, (entity) => bus.emit('tank:autoflip', { id: entity.id, specId: entity.specId }));
   // the hulls have moved: the turret bodies meet them where they stand now, before any shell this step is traced

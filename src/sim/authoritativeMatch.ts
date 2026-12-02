@@ -1,3 +1,4 @@
+import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState } from './swordBlades.ts';
 import type { ModeCheckpoint, ModeLife } from './matchModes.ts';
 import { initializeAerial, stepAerial, isGunship, captureAerial, restoreAerial, droneTankAlong, strikeDrone, droneShellId, killSourceOf, supportKillSource, type AerialCheckpoint, type AerialView, type AerialWorldQuery } from './aerialCombat.ts';
 import { worldImpactSpec } from './airCrash.ts';
@@ -286,6 +287,8 @@ export interface AuthoritativeEntity {
   modeAirSpin?: AirSpinRules | null;
   turboReadyS?: number;
   airSpinReadyS?: number;
+  /** Sword Tanks' blade (sword-tanks-281; sim/swordBlades.ts), made at its first step. */
+  blade?: BladeState | null;
   modeRecoilLaunchScale?: number;
   modeShellKnockScale?: number;
   /** Ruleset impact physics block (matchRuleset.ts) the movement reads for the landing rebound. */
@@ -2573,6 +2576,34 @@ export function createAuthoritativeMatch({
     resolveTankBodyContacts(activeBodyEntities, dt, queueBodyImpact);
     resolvePendingCrushes();
     resolvePendingRams();
+    if (ruleset.sword) resolveBlades(dt);
+  }
+
+  /**
+   * Sword Tanks (sword-tanks-281): every blade once a tick after the hulls' contacts, in roster order, on the battle clock
+   * (its cooling deadlines ride a migration with it), the solo step's place and rule (sim/swordBlades.ts). A strike is the
+   * striker's damage and, lethal, its kill; a clash deals nothing.
+   */
+  const bladeEvents: BladeEvent[] = [];
+  function resolveBlades(dt: number): void {
+    bladeEvents.length = 0;
+    stepSwordBlades(entities as unknown as BladeHull[], ruleset.sword!, battleS, dt, bladeEvents);
+    for (const event of bladeEvents) {
+      if (event.kind === 'clash') {
+        emit('tank_clash', { aId: event.aId, bId: event.bId, speedMps: event.speedMps, x: event.x, y: event.y, z: event.z });
+        continue;
+      }
+      const attacker = entityById.get(event.attackerId), target = entityById.get(event.targetId);
+      if (!attacker || !target) continue;
+      attacker.damage += event.damage;
+      recentDamage.record(target.id, attacker.id, battleS);
+      emit('tank_blade', { attackerId: attacker.id, targetId: target.id, damage: event.damage, zone: event.zone,
+        speedMps: event.speedMps, x: event.x, y: event.y, z: event.z });
+      if (event.killed) {
+        attacker.kills += 1;
+        emit('tank_destroyed', { id: target.id, killerId: attacker.id, cause: 'blade' });
+      }
+    }
   }
 
   function advanceRollover(dt: number): void {
@@ -2609,13 +2640,14 @@ export function createAuthoritativeMatch({
     for (const entity of entities) {
       if (entity.modeActive === false || entity.combat.destroyed) continue;
       tickReload(entity.combat, dt);
-      tryFire(entity);
+      // Sword Tanks: blades only, no gun (the blade replaces the barrel; owner 2026-12-02)
+      if (!ruleset.sword) tryFire(entity);
     }
     // the roof stations once every main gun has fired, as the solo step runs stepAuxiliarySystems after stepReloadAndFire
     // (275, driverStepParity's Mars fight): a station laid on a hull that fired this tick reads it after its recoil on both
     // drivers, and the rounds take their ids in the same order (interleaved here, the M41's shot parted the M1A1's M2)
     for (const entity of entities) {
-      if (entity.modeActive === false || entity.combat.destroyed) continue;
+      if (entity.modeActive === false || entity.combat.destroyed || ruleset.sword) continue;
       if (!result && stepRoofGun(entity,timeS,dt,auxContext)) fireAuxiliaryShot(entity);
       // VH.02: a multi-station vehicle's later roof stations (the M551A1 TTS's M2 beside its 30 mm), in station order
       if (!result) for (let station=1,stations=roofStationCount(entity.spec);station<stations;station++)

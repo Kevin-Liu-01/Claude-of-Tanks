@@ -44,6 +44,9 @@
 //     old host's state the ball held to the bit (the copy control). On the base no rounded hull touched the ball in that
 //     second. The bitwise threshold is unchanged; the quantum is the protocol's, not this run's. Controls (COT_WR_CONTROL):
 //     `nocopy` fails the bitwise part, `offset` (the ball 2 quanta off at the resume) fails the quantum part.
+// [9] (sword-tanks-281) Sword Tanks' blades: a swing planted mid-stroke across the keyframe, to the bit through the resume
+//     and the strike it makes (no window), and through a replayed window (the hulls the rows rounded given the old host's
+//     state, as [8]'s ball); the control `noblade` (the keyframe without its blades) fails both at the resume.
 // Also: a far tier's row is another seat's ([2]); a row that parts on the fire or the magazine alone ([3]); the play's own
 // events of the window go to no seat ([5]); a keyframe sealed in the countdown, with no mode checkpoint, or with its clocks
 // 2.5 ms apart is not replayed ([1]).
@@ -661,6 +664,106 @@ console.log('[8] the frame\'s view where the play parts from it: a zone meter, a
     const a = ballState(staged.old).ball, b = ballState(fresh).ball;
     const apart = [a.x - b.x, a.y - b.y, a.z - b.z].map(Math.abs);
     ok(apart.every((d) => d <= 1 / POSITION_SCALE), `turbo_ball: under the real rows the ball flies on within the rows' position quantum, ${1 / POSITION_SCALE} m (1 s on: ${apart.map((d) => d.toExponential(2)).join(', ')} m)${CONTROL === 'offset' ? ' [control: 2 quanta planted]' : ''}`);
+    staged.old.stop(); fresh.stop();
+  }
+}
+
+console.log('[9] Sword Tanks: the blades a resume carries');
+{
+  // Sword Tanks (sword-tanks-281): the blades are sim state (sim/swordBlades.ts BladeState), and the keyframe carries each
+  // live hull's whole (MigrationEntityExtras.blade). Just before the keyframe an enemy bot (b-0) is set 6 m beside the seat
+  // h0 with h0 90° off its blade, the blade itself planted 0.8 rad back off its turret (mid-swing: a fresh host's blade
+  // would lay on the turret): its own aim brings it round at the full rate through the window and past the resume.
+  // [a] no window (the frame is the keyframe's): every blade, hit point and kill is the old host's to the bit at the
+  //     resume and on every tick of the next second, through the strikes and clashes the swing makes in it.
+  // [b] a 10-tick window replayed from the rows: at the resume every blade's lay, stall, sweep state and cooling deadlines
+  //     are the old host's (the yaw to the bit; the pitch and last sweep within 1e-9, which read the hull pose the rows
+  //     rounded), every hit point and kill exact; with the hulls the rows rounded given the old host's state and held
+  //     input (as Turbo Ball's ball), every blade to the bit 1 s on.
+  // The control (COT_WR_CONTROL=noblade): the keyframe without its blades must fail [a] and [b] at the resume. ([b] 1 s on
+  // holds even then: a blade re-lays at the full rate and a cooling deadline runs out inside the second; [a] is the
+  // strict one.)
+  const CONTROL = process.env.COT_WR_CONTROL ?? '';
+  inputs.clear();
+  const besideSeat = (old) => {
+    const h0 = old.authority.entityById.get('h0'), b0 = old.authority.entityById.get('b-0');
+    const toH0 = b0.state.yaw + (b0.blade?.yaw ?? 0) + Math.PI / 2;
+    b0.state.pos.set(h0.state.pos.x - Math.sin(toH0) * 6, h0.state.pos.y, h0.state.pos.z - Math.cos(toH0) * 6);
+    b0.state.speed = 0;
+    // mid-swing: the blade 0.8 rad back from where it lay, off its turret (a fresh host's blade would lay on the turret)
+    if (b0.blade) { b0.blade.yaw -= 0.8; b0.blade.ready = false; }
+  };
+  const bladeRows = (actor) => actor.authority.entities.map((e) => [e.id, e.blade ?? null, e.combat.hp, e.combat.destroyed, e.kills]);
+  const blades = (actor) => JSON.stringify(bladeRows(actor));
+  const stripped = (keyframe) => { if (CONTROL === 'noblade') for (const extras of keyframe.entities) delete extras.blade; };
+  const stepWatch = (old, fresh, events) => {
+    for (const actor of [old, fresh]) {
+      actor.authority.step({ dt: 1 / 60, inputs });
+      const told = actor.authority.eventsForViewer('h0');
+      if (actor === old) for (const ev of told) if (ev.type === 'tank_blade' || ev.type === 'tank_clash') events.push(ev.type);
+      actor.authority.afterEventBroadcast();
+    }
+  };
+  const tag = CONTROL ? ` [control: ${CONTROL}]` : '';
+  {
+    // [a]
+    const staged = stage({ mode: 'sword_tanks', t0: 6, window: 0, before: besideSeat });
+    ok(staged.keyframe.entities.some((extras) => extras.blade), 'sword_tanks: the keyframe carries the blades');
+    stripped(staged.keyframe);
+    const { fresh, state } = resumeOf(staged);
+    ok(!state.replay, 'sword_tanks [a]: a frame at the keyframe\'s tick replays nothing');
+    let firstApart = -1;
+    const events = [];
+    if (blades(fresh) !== blades(staged.old)) firstApart = 0;
+    for (let k = 1; k <= 60; k++) {
+      stepWatch(staged.old, fresh, events);
+      if (firstApart < 0 && blades(fresh) !== blades(staged.old)) firstApart = k;
+    }
+    ok(firstApart < 0, `sword_tanks [a]: every blade, hit point and kill to the bit at the resume and every tick of the next second${firstApart >= 0 ? ` (apart from tick ${firstApart})` : ''}${tag}`);
+    ok(events.includes('tank_blade'), `sword_tanks [a]: the swing strikes in that second (${events.join(', ') || 'no events'})`);
+    staged.old.stop(); fresh.stop();
+  }
+  {
+    // [b]
+    const staged = stage({ mode: 'sword_tanks', t0: 6, window: 10, before: besideSeat });
+    stripped(staged.keyframe);
+    const { fresh, state } = resumeOf(staged);
+    ok(state.replay?.steps === 10, `sword_tanks [b]: the 10-tick window is replayed (${state.replay?.steps} steps)`);
+    const a = bladeRows(staged.old), b = bladeRows(fresh);
+    const close = (x, y) => x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) <= 1e-9);
+    const apart = [];
+    for (let i = 0; i < a.length; i++) {
+      const [id, ba, hpA, downA, killsA] = a[i], [, bb, hpB, downB, killsB] = b[i];
+      const same = hpA === hpB && downA === downB && killsA === killsB && (ba === null) === (bb === null)
+        && (ba === null || (ba.yaw === bb.yaw && ba.yawRate === bb.yawRate && ba.stallS === bb.stallS && ba.ready === bb.ready
+          && Math.abs(ba.pitch - bb.pitch) <= 1e-9 && close(ba.prev, bb.prev) && close(ba.prevPose, bb.prevPose)
+          && JSON.stringify(ba.rehit) === JSON.stringify(bb.rehit) && JSON.stringify(ba.clash) === JSON.stringify(bb.clash)));
+      if (!same) apart.push(id);
+    }
+    ok(apart.length === 0, `sword_tanks [b]: at the resume every blade is the old host's (the yaw to the bit, the pitch and sweep within 1e-9), every hit point and kill exact${apart.length ? ` (apart: ${apart.join(', ')})` : ''}${tag}`);
+    const leaves = (value, prefix = '', out = {}, depth = 0) => {
+      for (const [key, v] of Object.entries(value ?? {})) {
+        if (typeof v === 'number' || typeof v === 'boolean' || v === null || typeof v === 'string') out[prefix + key] = v;
+        else if (v && typeof v === 'object' && !Array.isArray(v) && depth < 4) leaves(v, `${prefix}${key}.`, out, depth + 1);
+      }
+      return out;
+    };
+    const copyLeaves = (dst, src, depth = 0) => {
+      for (const [key, v] of Object.entries(src ?? {})) {
+        if (typeof v === 'number' || typeof v === 'boolean' || v === null || typeof v === 'string') dst[key] = v;
+        else if (v && typeof v === 'object' && !Array.isArray(v) && depth < 4 && dst[key] && typeof dst[key] === 'object') copyLeaves(dst[key], v, depth + 1);
+      }
+    };
+    const rounded = [];
+    for (const [id, oldHull] of staged.old.authority.entityById) {
+      const newHull = fresh.authority.entityById.get(id);
+      if (!newHull || JSON.stringify([leaves(newHull.state), leaves(newHull.input)]) === JSON.stringify([leaves(oldHull.state), leaves(oldHull.input)])) continue;
+      rounded.push(id);
+      copyLeaves(newHull.state, oldHull.state); copyLeaves(newHull.input, oldHull.input);
+    }
+    const events = [];
+    for (let k = 0; k < 60; k++) stepWatch(staged.old, fresh, events);
+    ok(blades(fresh) === blades(staged.old), `sword_tanks [b]: with the hulls the rows rounded (${rounded.join(', ') || 'none'}) given the old host's state, every blade, hit point and kill to the bit 1 s on (${events.join(', ') || 'no events'})${tag}`);
     staged.old.stop(); fresh.stop();
   }
 }
