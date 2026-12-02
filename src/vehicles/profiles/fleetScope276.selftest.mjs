@@ -89,6 +89,9 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build, anatomy]',
   })])),
+  // fleet-reds-281 (Main's ruling 2026-12-02 on the Leclercs' roof guns): the S2's roof 7.62 stands on the riser its own
+  // swing allows (stationSweptFloor.ts), so leclerc_s2's build moves; the slab-mirror-279 row above already names that
+  // kind, so it needs no row of its own (armour and anatomy measured unmoved by it).
   // leo2-wedge-fit-280 7f4572b3b3 (Main ruling 2026-11-28; Kevin approved the armour): the Leopard 2 frontal wedges start
   // on their drawn cheeks, and the 2A5 and 2A5 DK wedges carry armour. Merged at 95821113c5; kinds measured by integ-279
   // fleetScope276 on b5da57a594. leo2a7-cheeks-fenders-280 (Kevin 2026-11-30, Main's moved-ids report): the cheek backs

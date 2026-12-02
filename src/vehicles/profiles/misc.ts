@@ -35,6 +35,7 @@ import { buildType74Family } from './type74Family.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import type { VehicleProfileRecord } from '../profileBuilderAdapter.ts';
 import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
+import { stationOnSweptRiser } from '../stationSweptFloor.ts';
 import { drainTankBuild, steppedBuilder, withBuildSteps, type TankProfileBuild } from '../tankBuildCooperation.ts';
 import { arieteLampCluster, arieteSideLouvre } from './arieteMkParts.ts';
 import { arieteDriverHatch, arieteGlacisGrille, arieteHatch, arietePanoHead, arieteTowClevis, arieteTurmsSight, arieteVentDome,
@@ -1996,11 +1997,16 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
         // station box with the gun on it", 6954, pic-3): the gun stands 3 cm lower on a stub column (the shared pintle's
         // negative riser, as deep as its cradle's sweep allows) inside an open black housing, the station's stock: a
         // turntable plate, side walls 2 cm outside the gun's width (pitch never moves a part sideways), a back wall
-        // behind its furthest recoiled reach and a lip under the barrel's lowest pass
+        // behind its furthest recoiled reach and a lip under the barrel's lowest pass.
+        // fleet-reds-281 (Main's ruling, 2026-12-02): the hand-picked -3 cm riser let the receiver's rear swing 5.2 cm
+        // into the turret roof at full elevation (43 deg), through the turntable plate. The riser is the lowest the gun's
+        // own swing allows: its swept floor over the plate (0.20 m round the yaw axis) keeps 5 mm over the plate's top
+        // (0.020), and the housing's walls rise with it (stationSweptFloor.ts).
+        const { station: anf1, liftM: anf1Lift } = stationOnSweptRiser((riser) => FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', tone: 'dark',
+          elev: -0.18, seed: 11, scale: 0.78, ammo: true, barrelBridge: true, working: true, ridingCradle: true, riser }),
+        { riser: -0.03, standY: 0.020, clearanceM: 0.005, radius: 0.20 });
         const finishAnf1 = captureAuxiliaryStock(P, 'leclercRoofAnf1');
-        rwsHousing(P, -0.85, 0.610, 0.413, -0.083, 0.113, 0.18, -0.30, 0.20, 0.04, true);
-        const anf1 = FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', tone: 'dark', elev: -0.18, seed: 11, scale: 0.78, ammo: true, barrelBridge: true,
-          working: true, ridingCradle: true, riser: -0.03 });
+        rwsHousing(P, -0.85, 0.610, 0.413, -0.083, 0.113, 0.18 + anf1Lift, -0.30, 0.20, 0.04, true);
         anf1.name = 'leclercRoofAnf1';
         anf1.position.set(-0.85, 0.610, 0.413);
         anf1.userData.roofContactY = 0.610;
