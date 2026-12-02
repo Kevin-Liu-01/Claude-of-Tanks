@@ -7362,6 +7362,33 @@ function buildGun(builder: object, config: object): void {
   buildGunStrict(builder, config);
 }
 
+const THERMAL_SLEEVES = [[0.16, 0.46], [0.52, 0.82]] as const;
+
+/** The bore evacuator's outer radius at gun-frame z, 0 off its span: the drum (radius x radiusScale) over the middle and
+ * a taper at each end down to radius x 1.16 (addBoreEvacuator's three parts). */
+function evacuatorRadiusAt(z: number, len: number, radius: number, evac: number | boolean, radiusScale: number): number {
+  const centre = (typeof evac === 'number' ? evac : 0) * len, half = Math.max(0.62, len * 0.13) * 0.59;
+  const d = Math.abs(z - centre), flat = half - Math.max(0.62, len * 0.13) * 0.32;
+  if (d > half) return 0;
+  if (d <= flat) return radius * radiusScale;
+  return radius * (radiusScale + (1.16 - radiusScale) * (d - flat) / (half - flat));
+}
+
+/**
+ * buildGun's thermal-sleeve bands (gun frame): a band at each sleeve's start (radius x 1.24, 45 mm) and end (x 1.31,
+ * 60 mm). gun-collar-fleet-280 (Main 2026-12-01, "judge what's drawn"): a band the gun's own bore evacuator encloses
+ * over its whole span (the evacuator wider than the band at both of its ends) can never be seen, so it is not built
+ * (kept: false). A band level with or proud of the evacuator stays.
+ */
+export function thermalSleeveBands(len: number, radius: number, evac: number | boolean | null, evacScale: number)
+  : { z: number; length: number; r: number; kept: boolean }[] {
+  const at = (z: number): number => (evac === null ? 0 : evacuatorRadiusAt(z, len, radius, evac, evacScale));
+  return THERMAL_SLEEVES.flatMap(([start, end]) => [
+    { z: start * len + 0.02, length: 0.045, r: radius * 1.24 },
+    { z: end * len + 0.03, length: 0.06, r: radius * 1.31 },
+  ]).map((b) => ({ ...b, kept: !(at(b.z - b.length / 2) > b.r + 1e-6 && at(b.z + b.length / 2) > b.r + 1e-6) }));
+}
+
 function addThermalSleeve(
   painted: THREE.BufferGeometry[],
   dark: THREE.BufferGeometry[],
@@ -7369,21 +7396,19 @@ function addThermalSleeve(
   radius: number,
   segments: number,
   paintBands: boolean,
+  bands: readonly { z: number; length: number; r: number; kept: boolean }[],
 ): void {
   const bandBucket = paintBands ? painted : dark;
-  for (const [start, end] of [[0.16, 0.46], [0.52, 0.82]]) {
+  THERMAL_SLEEVES.forEach(([start, end], i) => {
     const sleeveLength = (end - start) * len;
     painted.push(xform(
       cylZ(radius * 1.22, sleeveLength, segments),
       0, 0, start * len + sleeveLength / 2,
     ));
-    bandBucket.push(xform(
-      cylZ(radius * 1.24, 0.045, segments), 0, 0, start * len + 0.02,
-    ));
-    bandBucket.push(xform(
-      cylZ(radius * 1.31, 0.06, segments), 0, 0, end * len + 0.03,
-    ));
-  }
+    for (const band of bands.slice(2 * i, 2 * i + 2)) {
+      if (band.kept) bandBucket.push(xform(cylZ(band.r, band.length, segments), 0, 0, band.z));
+    }
+  });
 }
 
 function addBoreEvacuator(
@@ -7469,7 +7494,7 @@ function buildGunStrict(builder: object, cfg: GunBuildConfig): void {
   // buildGun tube ended 20 mm short of its muzzle marker (the fleet census found 92 ids short by 3-25 mm).
   const bLen = brake === 'double' ? len - 0.66 : brake ? len - 0.42 : len - tubeInset;
   g.push(xform(cylZ(r, bLen - 0.4, seg, r * 1.25), 0, 0, 0.4 + (bLen - 0.4) / 2));
-  if (sleeve) addThermalSleeve(g, gd, len, r, seg, paintSleeveBands);
+  if (sleeve) addThermalSleeve(g, gd, len, r, seg, paintSleeveBands, thermalSleeveBands(len, r, evac, evacR));
   if (evac !== null) addBoreEvacuator(g, len, r, seg, evac, evacR);
   if (collar) g.push(xform(cylZ(r * 1.35, 0.09, seg), 0, 0, len - 0.55));    // MRS collar
   if (brake) addMuzzleBrake(g, gd, len, r, seg, brake);

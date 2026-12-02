@@ -164,4 +164,19 @@ try {
   assert.ok(restored.status === 0 && ring && !ring.seat.pass && !ring.seat.visibility.visible && !ring.seat.counts,
     `the M551's restored relief ring is unseen and not counted (${JSON.stringify(ring?.seat)})\n${restored.stdout}`);
 } finally { rmSync(dir, { recursive: true, force: true }); }
-console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids`);
+
+// The evacuator class rule (Main 2026-12-01, option A): buildGun drops a thermal-sleeve band only when its own evacuator
+// encloses the band over the band's whole span. Centurion's tube (len 4.74, r .074, evac .45, evacR 1.55) loses only the
+// first sleeve's end band (r .0969 inside the evacuator's .1147); a planted band 1 mm wider than the evacuator survives,
+// and the same band with the evacuator 1 mm wider than it drops.
+await import('./tank-surface-collect.mjs');
+const { thermalSleeveBands } = await import('../src/vehicles/tankFactoryCore.ts');
+const cent = thermalSleeveBands(4.74, 0.074, 0.45, 1.55);
+assert.deepEqual(cent.map((b) => b.kept), [true, false, true, true], `centurion drops only the first sleeve's end band (${JSON.stringify(cent)})`);
+const endBandR = 0.074 * 1.31;
+const wider = thermalSleeveBands(4.74, 0.074, 0.45, (endBandR - 0.001) / 0.074)[1];
+assert.ok(wider.kept, `a band 1 mm wider than its evacuator survives (${JSON.stringify(wider)})`);
+const narrower = thermalSleeveBands(4.74, 0.074, 0.45, (endBandR + 0.001) / 0.074)[1];
+assert.ok(!narrower.kept, `a band its evacuator encloses by 1 mm drops (${JSON.stringify(narrower)})`);
+assert.ok(thermalSleeveBands(4.74, 0.074, null, 1.55).every((b) => b.kept), 'a tube with no evacuator keeps every band');
+console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids; evacuator rule drops only enclosed bands (planted 1 mm both ways)`);

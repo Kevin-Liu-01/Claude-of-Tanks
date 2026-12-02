@@ -698,7 +698,7 @@
       }
     ]
   },
-  "geometryHash": "7709fda2",
+  "geometryHash": "f3890ba5",
   "metadataHash": "00eba7dc",
   "presentationAnchor": {
     "xM": 0,
@@ -781,15 +781,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24104,
-      "sha256": "b14eb6a401d91ed31098e98d1d9a887c5f38f321274d9ed207a021466077882c",
+      "bytes": 24090,
+      "sha256": "555df6e18dbef0791eb5bd00844b4f4092c3e2677fba38da2c8b9a39a17822a7",
       "thumbnail": {
         "file": "thumbs/leo2_revolution_proto_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
         "bytes": 9898,
-        "sha256": "2d731c62fc43e4f5623d8cd6b80b3b4002e11e9c2e40cc605f8d3e78598b66ef",
+        "sha256": "c8cee17d13ced3ec75dda5bc1829e46177de165b7138f4bc0d6e64520aff47f6",
         "frame": [26,122,229,249]
       }
     },
