@@ -2584,6 +2584,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/sim/bridgeDeckNavigation.selftest.mjs',
     // 2026-10-08 (modes lane): symmetric deployments on every map — rotations, clear, spaced, seated as is.
     'src/sim/deployment.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281, Main's ruling 2): Sword Tanks deploys 200 m apart on every map on the spawn receipts' ground
+    'src/sim/swordDeployment.selftest.mjs',
     'src/sim/matchModes.selftest.mjs',
     // 2026-10-03 (bots lane): the frontline attack regroups before the last sector.
     'src/sim/frontlineRegroup.selftest.mjs',

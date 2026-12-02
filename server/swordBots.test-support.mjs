@@ -24,7 +24,9 @@ if (control === 'control') {
   }
 }
 const inputs = new Map();
-const out = { mapId, seed, control: control === 'control', endedS: 0, result: null, reason: null, strikes: 0, clashes: 0, kills: {} };
+const out = { mapId, seed, control: control === 'control', endedS: 0, result: null, reason: null, strikes: 0, clashes: 0, kills: {}, firstMeetS: null };
+/** Two enemies this close (centre to centre) have met: the sword drive's run-in is under way (game/botSword.ts). */
+const MEET_M = 30;
 const hitters = new Set();
 const limitTicks = 460 * 60; // the 420 s clock and the ending's hold
 let tick = 0;
@@ -36,6 +38,10 @@ for (; tick < limitTicks && !match.result; tick++) {
     else if (event.type === 'tank_destroyed') out.kills[event.cause] = (out.kills[event.cause] ?? 0) + 1;
   }
   match.afterEventBroadcast();
+  if (out.firstMeetS === null && tick % 6 === 0) {
+    const live = match.entities.filter((entity) => !entity.combat.destroyed);
+    for (const a of live) for (const b of live) if (a.team === 'alpha' && b.team === 'bravo' && a.state.pos.distanceTo(b.state.pos) < MEET_M) out.firstMeetS = +(tick / 60).toFixed(1);
+  }
 }
 out.endedS = +(tick / 60).toFixed(1);
 out.result = match.result ?? null;
