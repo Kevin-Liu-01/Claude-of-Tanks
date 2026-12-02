@@ -133,6 +133,10 @@ export const SELFTEST_SUITES = Object.freeze({
     // boost's drift and roll without a return, two summing, the sixth refused, the plumes drawing the force applied, the
     // ground press, Turbo's butt burn in flight, a replay round trip and page/authority parity, planted controls
     'src/sim/thrustBoosts.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281): Sword Tanks' blade: the price by the struck face at the swept speed, a still or carried
+    // blade costs nothing (world-frame control), one stroke strikes once, a corner clipped inside one tick at 90 m/s closing
+    // and two blades through each other in one tick still strike and clash (end-of-tick controls), a duel replays to the bit
+    'src/sim/swordBlades.selftest.mjs',
     // 2026-11-25 (thrust-flips-277; thrust-boosts-279): a boost a force at a point on a rigid body: r x F about the centre
     // of mass, a constant burn and nothing after it, the centre of mass ballistic in flight, a replay from mid-burn
     'src/sim/hullThrusters.selftest.mjs',

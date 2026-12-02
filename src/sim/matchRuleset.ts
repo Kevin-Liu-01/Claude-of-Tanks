@@ -14,6 +14,7 @@ import { DRONE_LAUNCH_HEIGHT_M } from './droneDockRules.ts';
 import { PLAYABLE_HALF_EXTENT_M } from '../world/battlefieldBounds.ts';
 import { EQUIPMENT_BY_ID, type EquipmentCategoryId } from './equipmentRules.ts';
 import type { ConsumableGateContext, ConsumableId, ConsumableTiming } from './consumableRules.ts';
+import type { SwordRules } from './swordBlades.ts';
 
 /** A mode's refused equipment (MatchRuleset.equipmentBan). */
 interface EquipmentBan {
@@ -1343,6 +1344,22 @@ const TURBO_BALL_AIR_SPIN: AirSpinRules = boostRulesForJump(
 const MARS_AIR_SPIN: AirSpinRules = boostRulesForJump(
   { forwardMps: 8, backMps: 7, sideMps: 9, hopMps: 9.5, charges: 5, cooldownS: 0.35 }, MARS_GRAVITY_OPTIONS.mars.jumpMps);
 
+/**
+ * Sword Tanks' blade (sword-tanks-281; owner 2026-12-02, the design approved as written): 5.2 m out from the gun's
+ * trunnion on every hull (it replaces the barrel; about 6.5-7 m from the turret ring on an MBT), traced at 8 points from
+ * 0.2 m out. One traverse for every hull, 180°/s:
+ * the fleet's own runs 0-84°/s (median 40°/s, a 5 m/s tip), at 180°/s the tip moves at 20 m/s. A strike costs
+ * 0.20 · ((v − 6) / 14)² of max hit points on a side (front 0.5, rear and roof 1.5), at most 0.6: a full-rate swing to the
+ * side 20 %, to the rear 30 %, into the glacis 10 %, a still blade nothing, a boosted lunge-stab (35 m/s and over) the cap.
+ */
+export const SWORD_TANKS_SWORD: SwordRules = Object.freeze({
+  lengthM: 5.2, guardM: 0.2, samples: 8, traverseDegS: 180, pitchDegS: 90, pitchMinDeg: -15, pitchMaxDeg: 20,
+  floorMps: 6, spanMps: 14, baseShare: 0.2, maxShare: 0.6,
+  zones: Object.freeze({ front: 0.5, side: 1, rear: 1.5, roof: 1.5 }),
+  stallS: 0.25, rehitS: 0.4, clashM: 0.3, clashCooldownS: 0.3, clashReboundDeg: 12, clashShoveMps: 3, knockShare: 0.35,
+  maxSweepM: 12,
+});
+
 /** Turbo Ball: arcade rebounds at 0.6 g, a single 13 m/s jump lands free, walls at 1.85× speed cost less per kJ. */
 const TURBO_PHYSICS: RulesetPhysics = Object.freeze({
   restitution: 0.28, bounceMinMps: 1.5, bounceMaxHeightM: LANDING_HOP_MAX_M, airAngularDrag: 0.9, airAngularSpeedMax: 1.4,
@@ -1367,6 +1384,8 @@ export interface MatchRuleset {
    */
   readonly infection?: { readonly infectedSpeed: number; readonly survivorHpScale: number; readonly infectedHpScale: number; readonly infectedReloadScale: number; readonly hunt: boolean };
   readonly gunGame?: { readonly killsPerWeapon: number };
+  /** Sword Tanks (sword-tanks-281): every hull's blade, its traverse, its damage law and its clash (sim/swordBlades.ts). */
+  readonly sword?: SwordRules;
   readonly aerial?: 'drone' | 'gunship';
   /** Air Support: the support points and the airstrikes (AIR_SUPPORT_RULES; sim/airSupport.ts). */
   readonly airSupport?: AirSupportRules;
