@@ -30,9 +30,10 @@ for (const marsGravity of MARS_GRAVITY_IDS) {
 }
 const jumpModes = rulesets.filter(({ ruleset }) => isJumpMode(ruleset)).map(({ name }) => name);
 const plainModes = rulesets.filter(({ ruleset }) => !isJumpMode(ruleset)).map(({ name }) => name);
-assert.ok(jumpModes.includes('turbo_ball') && jumpModes.includes('mars'), `Turbo Ball and Mars are jump modes: ${jumpModes}`);
+// (sword-tanks-281) Sword Tanks takes Turbo Ball's jump, Turbo and boosts
+assert.ok(jumpModes.includes('turbo_ball') && jumpModes.includes('mars') && jumpModes.includes('sword_tanks'), `Turbo Ball, Mars and Sword Tanks are jump modes: ${jumpModes}`);
 assert.ok(MARS_GRAVITY_IDS.every((g) => jumpModes.includes(`mars/${g}/standard`)), 'every Mars gravity world keeps its jump');
-assert.ok(plainModes.includes('standard') && plainModes.length >= GAME_MODE_IDS.length - 2, `the other modes have no jump: ${plainModes}`);
+assert.ok(plainModes.includes('standard') && plainModes.length >= GAME_MODE_IDS.length - 3, `the other modes have no jump: ${plainModes}`);
 for (const { name, ruleset } of rulesets) assert.equal(isJumpMode(ruleset), ruleset.jumpMps != null, `${name}: a jump mode is a ruleset with a jump launch`);
 assert.equal(isJumpMode(null), false, 'no ruleset (garage, before the pre-battle rules arrive) has no jump');
 

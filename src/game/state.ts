@@ -1,6 +1,7 @@
 import { initializeAerial, stepAerial, isGunship, droneTankAlong, strikeDrone, droneShellId, killSourceOf, supportKillSource, type AerialView,
   type AerialWorldQuery, type KillSourceShell } from '../sim/aerialCombat.ts';
-import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState, type SwordRules } from '../sim/swordBlades.ts';
+import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState } from '../sim/swordBlades.ts';
+import type { SwordRules } from '../sim/swordRules.ts';
 import { mapCraterStampsOf, stampMapCraters, type MapCraterStamp } from '../world/mapCraters.ts';
 import { setModeWeapon } from '../sim/modeLoadout.ts';
 import { requestAuxiliary, stepRoofGun, stepRoofStation, roofStationCount, auxiliaryShot, smokeBlocks, smokeWindForMap, type SmokeScreen } from '../sim/auxiliarySystems.ts';

@@ -32,46 +32,9 @@ import { matrixRotationX, matrixRotationY, quaternionFromEuler } from './detRota
 import * as detMath from './detMath.ts';
 import { shiftHullVelocityAlong } from './impact.ts';
 import { bladeMount } from './bladeMount.ts';
+import type { BladeZone, SwordRules } from './swordRules.ts';
 
-/** The mode's blade (MatchRuleset.sword). */
-export interface SwordRules {
-  /** From the gun's trunnion (where the barrel was) to the tip (m), the same on every hull. */
-  readonly lengthM: number;
-  /** Where the traced blade starts, out from the trunnion (m): the crossguard at the mantlet face. */
-  readonly guardM: number;
-  /** Points traced along the exposed blade, guard to tip. */
-  readonly samples: number;
-  /** The blade's traverse (°/s), the same on every hull whatever its turret's own. */
-  readonly traverseDegS: number;
-  /** The blade's elevation rate (°/s) and its limits (°). */
-  readonly pitchDegS: number;
-  readonly pitchMinDeg: number;
-  readonly pitchMaxDeg: number;
-  /** Relative speed below which a contact costs nothing (m/s), and the span over it to `baseShare`. */
-  readonly floorMps: number;
-  readonly spanMps: number;
-  /** Share of max hit points a strike at floor + span costs on a side, and the cap on one strike. */
-  readonly baseShare: number;
-  readonly maxShare: number;
-  /** The struck face's factor. */
-  readonly zones: Readonly<Record<BladeZone, number>>;
-  /** A struck or clashed blade stands still this long (s). */
-  readonly stallS: number;
-  /** One blade strikes one hull once in this long (s). */
-  readonly rehitS: number;
-  /** Two blades closer than this (m) clash; a pair clashes once in `clashCooldownS`. */
-  readonly clashM: number;
-  readonly clashCooldownS: number;
-  /** A clash throws each blade back this far (°) and shoves the hulls apart at this speed (m/s), split by mass. */
-  readonly clashReboundDeg: number;
-  readonly clashShoveMps: number;
-  /** Share of the strike's relative speed the struck hull takes as a shove (momentum conserved with the striker). */
-  readonly knockShare: number;
-  /** A sample that moved further than this in a tick (a respawn, a teleport) starts the blade's sweep afresh (m). */
-  readonly maxSweepM: number;
-}
 
-export type BladeZone = 'front' | 'side' | 'rear' | 'roof';
 
 /** One hull's blade (the simulation's state: a checkpoint copies it whole). */
 export interface BladeState {
@@ -303,11 +266,11 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
       if ((bladeA.clash[b.id] ?? -Infinity) > timeS) continue;
       const pa = bladeA.prev, pb = bladeB.prev, t0 = 0, t1 = (n - 1) * 3;
       const travel = Math.max(
-        Math.hypot(curA[t0]! - pa[t0]!, curA[t0 + 1]! - pa[t0 + 1]!, curA[t0 + 2]! - pa[t0 + 2]!),
-        Math.hypot(curA[t1]! - pa[t1]!, curA[t1 + 1]! - pa[t1 + 1]!, curA[t1 + 2]! - pa[t1 + 2]!))
+        detMath.hypot(curA[t0]! - pa[t0]!, curA[t0 + 1]! - pa[t0 + 1]!, curA[t0 + 2]! - pa[t0 + 2]!),
+        detMath.hypot(curA[t1]! - pa[t1]!, curA[t1 + 1]! - pa[t1 + 1]!, curA[t1 + 2]! - pa[t1 + 2]!))
         + Math.max(
-          Math.hypot(curB[t0]! - pb[t0]!, curB[t0 + 1]! - pb[t0 + 1]!, curB[t0 + 2]! - pb[t0 + 2]!),
-          Math.hypot(curB[t1]! - pb[t1]!, curB[t1 + 1]! - pb[t1 + 1]!, curB[t1 + 2]! - pb[t1 + 2]!));
+          detMath.hypot(curB[t0]! - pb[t0]!, curB[t0 + 1]! - pb[t0 + 1]!, curB[t0 + 2]! - pb[t0 + 2]!),
+          detMath.hypot(curB[t1]! - pb[t1]!, curB[t1 + 1]! - pb[t1 + 1]!, curB[t1 + 2]! - pb[t1 + 2]!));
       // broad phase: the tips' reach
       const reach = 2 * rules.lengthM + travel + rules.clashM;
       if ((a.state.pos.x - b.state.pos.x) ** 2 + (a.state.pos.z - b.state.pos.z) ** 2 > reach * reach) continue;
@@ -321,7 +284,7 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
           lerp(pb, curB, t0, f), lerp(pb, curB, t0 + 1, f), lerp(pb, curB, t0 + 2, f),
           lerp(pb, curB, t1, f), lerp(pb, curB, t1 + 1, f), lerp(pb, curB, t1 + 2, f), _w);
         if (d2 > rules.clashM * rules.clashM) continue;
-        const speedMps = Math.hypot(
+        const speedMps = detMath.hypot(
           (curA[t1]! - pa[t1]!) - (curB[t1]! - pb[t1]!), (curA[t1 + 1]! - pa[t1 + 1]!) - (curB[t1 + 1]! - pb[t1 + 1]!),
           (curA[t1 + 2]! - pa[t1 + 2]!) - (curB[t1 + 2]! - pb[t1 + 2]!)) / dt;
         const rebound = rules.clashReboundDeg * DEG;
@@ -329,7 +292,7 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
         b.state.turretYaw = wrapPi(b.state.turretYaw - Math.sign(b.state.turretYawRate) * rebound);
         bladeA.stallS = bladeB.stallS = rules.stallS;
         bladeA.clash[b.id] = bladeB.clash[a.id] = timeS + rules.clashCooldownS;
-        const dx = b.state.pos.x - a.state.pos.x, dz = b.state.pos.z - a.state.pos.z, len = Math.hypot(dx, dz);
+        const dx = b.state.pos.x - a.state.pos.x, dz = b.state.pos.z - a.state.pos.z, len = detMath.hypot(dx, dz);
         if (len > 1e-6) shove(a, b, dx / len, dz / len, rules.clashShoveMps);
         _clashed.add(pairKey(a.id, b.id));
         out.push({ kind: 'clash', aId: a.id, bId: b.id, speedMps, x: _w.x, y: _w.y, z: _w.z });
@@ -363,7 +326,7 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
         for (const h of hits) if (h.kind === 'plate') { hit = h; break; }
         if (!hit || hit.t >= bestT) continue;
         best = hit; bestT = hit.t; bestI = i; bestSpeed = sweep / dt;
-        const fx = _to.x - _from.x, fz = _to.z - _from.z, flat = Math.hypot(fx, fz);
+        const fx = _to.x - _from.x, fz = _to.z - _from.z, flat = detMath.hypot(fx, fz);
         bestNx = flat > 1e-6 ? fx / flat : 0; bestNz = flat > 1e-6 ? fz / flat : 0;
       }
       if (!best || bestI < 0) continue;

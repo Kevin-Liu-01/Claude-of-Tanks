@@ -14,7 +14,7 @@ import { DRONE_LAUNCH_HEIGHT_M } from './droneDockRules.ts';
 import { PLAYABLE_HALF_EXTENT_M } from '../world/battlefieldBounds.ts';
 import { EQUIPMENT_BY_ID, type EquipmentCategoryId } from './equipmentRules.ts';
 import type { ConsumableGateContext, ConsumableId, ConsumableTiming } from './consumableRules.ts';
-import type { SwordRules } from './swordBlades.ts';
+import type { SwordRules } from './swordRules.ts';
 
 /** A mode's refused equipment (MatchRuleset.equipmentBan). */
 interface EquipmentBan {

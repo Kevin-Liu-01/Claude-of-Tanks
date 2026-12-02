@@ -30,10 +30,12 @@ for (const mode of GAME_MODE_IDS) {
   const last = resolveCrewLine('last_tank', context(mode));
   assert.ok(mode === 'infected' ? last === 'last_survivor' : (last === 'last_tank') === final, `${mode}: last tank -> ${last}`);
 }
-// Each mode's opening; the standard battle and Realistic keep the plain one.
+// Each mode's opening; the standard battle and Realistic keep the plain one. Sword Tanks too until its own line is cast
+// in every voice pack (sword-tanks-281, Main's ruling 3, 2026-12-02: its sounds stand as placeholders, new ones are Kevin's)
 assert.equal(resolveCrewLine('battle_start', context('standard')), 'battle_start');
 assert.equal(resolveCrewLine('battle_start', context('realistic')), 'battle_start');
-for (const mode of GAME_MODE_IDS.filter((m) => !['standard', 'realistic', 'ac130'].includes(m))) {
+assert.equal(resolveCrewLine('battle_start', context('sword_tanks')), 'battle_start');
+for (const mode of GAME_MODE_IDS.filter((m) => !['standard', 'realistic', 'ac130', 'sword_tanks'].includes(m))) {
   assert.notEqual(resolveCrewLine('battle_start', context(mode)), 'battle_start', `${mode} opens with its own call`);
 }
 assert.equal(resolveCrewLine('battle_start', context('juggernaut', { juggernaut: 'hunter' })), 'start_hunt');

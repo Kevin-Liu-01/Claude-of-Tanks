@@ -23,7 +23,7 @@ import {
   assaultWaveHealthScale, cacheHealChance, hordeMaxAlive, hordeWaveHealthScale, hordeWaveSpecial, hordeWaveSpeedScale,
   hordeTrickleS, hordeWaveTotal, MARS_DEFAULT_RULES, GUN_GAME_WEAPONS, rulesetSeatHullScale, type ArrivalRules, type RulesetPhysics, type AirSpinRules, type TurboRules,
 } from './matchRuleset.ts';
-import type { SwordRules } from './swordBlades.ts';
+import type { SwordRules } from './swordRules.ts';
 
 /** The aerial unit's presentation view: what the mode state, the HUD, the cameras and the renderer read of a drone or
  * gunship in flight. Declared here, not in aerialCombat.ts, so the mode rules name it without importing the flight

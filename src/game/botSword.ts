@@ -15,6 +15,9 @@ export const BOT_SWORD = Object.freeze({
   /** Inside this (centre to centre, a target in sight) the sword drive takes the hull from the hunt: a gun's engagement
    *  stands off and fires, which a blade cannot (the probe: engaged bots stood at 100-200 m). */
   engageM: 250,
+  /** ... and stands within this of the hull's own height: a target up a cliff or down a gorge is the routed hunt's
+   *  (a straight drive at it from Cliffbridge's gorge floor never climbed out: a T-90 below its foes for six minutes). */
+  levelM: 6,
   /** The point the drive closes on: this far from the target's centre, on the near side turned toward its stern. */
   flankM: 6.4,
   rearBias: 0.8,
@@ -74,16 +77,16 @@ export function swingPhase(id: string): number {
 }
 
 /** The drive onto the target's flank: throttle and steer (positive steer turns the hull's yaw up). */
-export function swordDrive(self: SwordBotHull, target: SwordBotHull, out: { throttle: number; steer: number; brake: boolean }): void {
-  const s = self.state, t = target.state;
+export function swordDrive(bot: SwordBotHull, target: SwordBotHull, out: { throttle: number; steer: number; brake: boolean }): void {
+  const s = bot.state, t = target.state;
   let vx = s.pos.x - t.pos.x, vz = s.pos.z - t.pos.z;
-  const away = Math.hypot(vx, vz) || 1;
+  const away = detMath.hypot(vx, vz) || 1;
   vx /= away; vz /= away;
   // the near side turned toward the stern (the stern's factor is the dearest: sim/swordBlades.ts zones)
   const bx = vx - BOT_SWORD.rearBias * detMath.sin(t.yaw), bz = vz - BOT_SWORD.rearBias * detMath.cos(t.yaw);
-  const blen = Math.hypot(bx, bz) || 1;
+  const blen = detMath.hypot(bx, bz) || 1;
   const px = t.pos.x + BOT_SWORD.flankM * bx / blen, pz = t.pos.z + BOT_SWORD.flankM * bz / blen;
-  const dx = px - s.pos.x, dz = pz - s.pos.z, dist = Math.hypot(dx, dz);
+  const dx = px - s.pos.x, dz = pz - s.pos.z, dist = detMath.hypot(dx, dz);
   const error = wrapPi(detMath.atan2(dx, dz) - s.yaw);
   out.steer = Math.max(-1, Math.min(1, error * 2.5));
   // run in, then slow to a pace the hull can turn round the flank at (a joust at 20 m/s passes in half a second and
@@ -98,10 +101,10 @@ export function swordDrive(self: SwordBotHull, target: SwordBotHull, out: { thro
  * Where the blade is laid this tick: the guard on an enemy blade sweeping in, else the swing through the target inside
  * `swingInM`, else the target itself. `skill` 0..1. Writes `out` (the aim point).
  */
-export function swordAim(self: SwordBotHull, target: SwordBotHull, timeS: number, skill: number, out: Vector3,
+export function swordAim(bot: SwordBotHull, target: SwordBotHull, timeS: number, skill: number, out: Vector3,
   targetGroundY: number): 'guard' | 'swing' | 'track' {
-  const s = self.state, t = target.state;
-  const dx = t.pos.x - s.pos.x, dz = t.pos.z - s.pos.z, dist = Math.hypot(dx, dz);
+  const s = bot.state, t = target.state;
+  const dx = t.pos.x - s.pos.x, dz = t.pos.z - s.pos.z, dist = detMath.hypot(dx, dz);
   const toTarget = detMath.atan2(dx, dz);
   // the guard: the enemy's blade turning toward this hull
   if (skill >= BOT_SWORD.guardSkill && dist < BOT_SWORD.guardM) {
@@ -120,7 +123,7 @@ export function swordAim(self: SwordBotHull, target: SwordBotHull, timeS: number
     return 'track';
   }
   const period = BOT_SWORD.swingPeriodS + (1 - skill) * BOT_SWORD.swingSlackS;
-  const phase = timeS / period + swingPhase(self.id);
+  const phase = timeS / period + swingPhase(bot.id);
   const side = phase - Math.floor(phase) < 0.5 ? 1 : -1;
   const bearing = toTarget + side * BOT_SWORD.swingDeg * Math.PI / 180;
   const reach = Math.max(dist, 4);
@@ -129,9 +132,9 @@ export function swordAim(self: SwordBotHull, target: SwordBotHull, timeS: number
 }
 
 /** Turbo's lunge is due: the target at lunge range dead ahead of the bow (the caller checks Turbo's cooldown). */
-export function swordLungeDue(self: SwordBotHull, target: SwordBotHull): boolean {
-  const s = self.state, t = target.state;
-  const dx = t.pos.x - s.pos.x, dz = t.pos.z - s.pos.z, dist = Math.hypot(dx, dz);
+export function swordLungeDue(bot: SwordBotHull, target: SwordBotHull): boolean {
+  const s = bot.state, t = target.state;
+  const dx = t.pos.x - s.pos.x, dz = t.pos.z - s.pos.z, dist = detMath.hypot(dx, dz);
   if (dist < BOT_SWORD.lungeMinM || dist > BOT_SWORD.lungeMaxM) return false;
   return Math.abs(wrapPi(detMath.atan2(dx, dz) - s.yaw)) <= BOT_SWORD.lungeConeDeg * Math.PI / 180
     && Math.abs(wrapPi(s.turretYaw)) <= BOT_SWORD.lungeBladeDeg * Math.PI / 180 && s.speed > 2;

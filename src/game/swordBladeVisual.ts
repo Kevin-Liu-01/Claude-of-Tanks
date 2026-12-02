@@ -10,7 +10,7 @@
  */
 import type { Object3D } from 'three';
 import { bladeMount } from '../sim/bladeMount.ts';
-import type { SwordRules } from '../sim/swordBlades.ts';
+import type { SwordRules } from '../sim/swordRules.ts';
 import type { ArmorModel } from '../sim/armor.ts';
 import { fitSwordBlade, type FittedSwordBlade } from '../fx/swordBladeModel.ts';
 

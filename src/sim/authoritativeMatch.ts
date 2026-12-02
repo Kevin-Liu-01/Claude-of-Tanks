@@ -1,4 +1,5 @@
-import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState, type SwordRules } from './swordBlades.ts';
+import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState } from './swordBlades.ts';
+import type { SwordRules } from './swordRules.ts';
 import type { ModeCheckpoint, ModeLife } from './matchModes.ts';
 import { initializeAerial, stepAerial, isGunship, captureAerial, restoreAerial, droneTankAlong, strikeDrone, droneShellId, killSourceOf, supportKillSource, type AerialCheckpoint, type AerialView, type AerialWorldQuery } from './aerialCombat.ts';
 import { worldImpactSpec } from './airCrash.ts';

@@ -7217,6 +7217,7 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
   /** Sword Tanks (sword-tanks-281): a seen target inside the sword drive's reach, the one the melee layer fights. */
   function swordTarget(): AiEntity | null {
     if (!entity.modeSword || !target || !enemyAlive(target) || !losClear) return null;
+    if (Math.abs(target.state.pos.y - entity.state.pos.y) > BOT_SWORD.levelM) return null;
     return currentTargetDistance() <= BOT_SWORD.engageM ? target : null;
   }
   /** The skill the melee layer plays at (0 easy .. 1 hard), from the tier's trigger. */
