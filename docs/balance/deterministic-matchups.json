@@ -5056,11 +5056,11 @@
       "bWins": 3,
       "draws": 6,
       "aScore": 0.5,
-      "averageDurationS": 23.48,
-      "averageAEndHp": 53,
-      "averageBEndHp": 53,
-      "averageADamage": 2397,
-      "averageBDamage": 2397
+      "averageDurationS": 22.58,
+      "averageAEndHp": 70.58,
+      "averageBEndHp": 70.58,
+      "averageADamage": 2379.42,
+      "averageBDamage": 2379.42
     },
     {
       "id": "moving-mirror-control",
@@ -5140,11 +5140,11 @@
       "bWins": 0,
       "draws": 0,
       "aScore": 1,
-      "averageDurationS": 21.33,
-      "averageAEndHp": 1411.17,
+      "averageDurationS": 21.77,
+      "averageAEndHp": 1472.17,
       "averageBEndHp": 0,
       "averageADamage": 2450,
-      "averageBDamage": 1238.83
+      "averageBDamage": 1177.83
     },
     {
       "id": "nextgen-abrams-peer",
@@ -5388,15 +5388,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 5,
-      "bWins": 7,
+      "aWins": 3,
+      "bWins": 9,
       "draws": 0,
-      "aScore": 0.417,
-      "averageDurationS": 23.21,
-      "averageAEndHp": 105.58,
-      "averageBEndHp": 392.33,
-      "averageADamage": 1457.67,
-      "averageBDamage": 1494.42
+      "aScore": 0.25,
+      "averageDurationS": 21.92,
+      "averageAEndHp": 78,
+      "averageBEndHp": 366.25,
+      "averageADamage": 1483.75,
+      "averageBDamage": 1522
     },
     {
       "id": "puma-tier8-peer",
