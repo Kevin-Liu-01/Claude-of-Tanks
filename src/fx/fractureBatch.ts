@@ -69,8 +69,10 @@ export interface FractureBatchAudit {
 }
 
 export interface FractureBatch {
-  /** Draw `mesh` (a child of the parent) through a batch; false: not adoptable (it draws as it is). */
-  adopt(mesh: THREE.Mesh): boolean;
+  /** Draw `mesh` (a child of the parent) through a batch; false: not adoptable (it draws as it is). `warm`: a warm's
+   *  caster (one triangle, there to compile the batch's programs): a batch it is the first into is made at the floor
+   *  size, not the bodies' room, and grows to that room at once if a body ever joins it. */
+  adopt(mesh: THREE.Mesh, warm?: boolean): boolean;
   /** Bring every batch in line with its meshes (each frame, after the meshes changed and before the render). */
   sync(): void;
   /** Every adopted mesh against its instance, and every instance against a mesh: the problems found (none: in step). */
@@ -111,6 +113,8 @@ interface Entry {
   visible: boolean;
   disposed: boolean;
   onDispose: () => void;
+  /** A warm's caster (adopt's `warm`): a batch it is the first into is made at the floor size. */
+  warm: boolean;
 }
 
 const _m = new THREE.Matrix4();
@@ -154,6 +158,9 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
   const batchName = o.name ?? 'fx-fracture-bodies';
   const batches = new Map<string, Batch>();
   const firstInstances = Math.max(8, o.instances ?? 256), firstVertices = Math.max(1024, o.vertices ?? 65536);
+  // (ruinspires-gpu-step-281) a warm's batch: every warm laid a full-room batch per surface layout (about 80 at a
+  // Ruinspires entry, 65,536 vertices each for three), uploaded in its first frames beside the world's own
+  const WARM_INSTANCES = 8, WARM_VERTICES = 1024;
   const counts = { grows: 0, compactions: 0, disposedBatches: 0 };
 
   function keyOf(variant: THREE.Material, depthVariant: THREE.Material | null, castShadow: boolean, signature: string): string {
@@ -161,10 +168,11 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
   }
   const bump = (b: Batch): void => { b.epoch++; b.mesh.userData.cotShadowEpoch = b.epoch; };
 
-  function batchFor(e: Entry): Batch {
+  function batchFor(e: Entry, warm: boolean): Batch {
     let b = batches.get(e.key);
     if (b) return b;
-    const mesh = new THREE.BatchedMesh(firstInstances, firstVertices, 0, e.variant);
+    const mesh = warm ? new THREE.BatchedMesh(WARM_INSTANCES, WARM_VERTICES, 0, e.variant)
+      : new THREE.BatchedMesh(firstInstances, firstVertices, 0, e.variant);
     mesh.name = batchName;
     if (e.depthVariant) mesh.customDepthMaterial = e.depthVariant;
     mesh.userData.cotShadowEpoch = 0;
@@ -180,7 +188,8 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
     return b;
   }
 
-  /** Room for `vertices` more in `b`: compacted when half its reserve is freed, else doubled. */
+  /** Room for `vertices` more in `b`: compacted when half its reserve is freed, else doubled (a warm's batch: grown to
+   *  the bodies' room at once, not doubled up to it a step a body). */
   function makeRoom(b: Batch, vertices: number): void {
     if (b.mesh.unusedVertexCount < vertices && b.freed > 0 && b.freed * 2 >= b.reserved) {
       b.mesh.optimize();
@@ -191,11 +200,11 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
     if (b.mesh.unusedVertexCount < vertices) {
       // (reserved counts every geometry placed since the last compaction, the freed holes among them)
       const max = b.reserved + b.mesh.unusedVertexCount;
-      b.mesh.setGeometrySize(Math.max(max * 2, max + vertices), 0);
+      b.mesh.setGeometrySize(Math.max(max * 2, max + vertices, firstVertices), 0);
       counts.grows++;
     }
     if (b.mesh.instanceCount >= b.mesh.maxInstanceCount) {
-      b.mesh.setInstanceCount(b.mesh.maxInstanceCount * 2);
+      b.mesh.setInstanceCount(Math.max(b.mesh.maxInstanceCount * 2, firstInstances));
       counts.grows++;
     }
   }
@@ -205,7 +214,7 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
   }
 
   function place(e: Entry): void {
-    const b = batchFor(e);
+    const b = batchFor(e, e.warm);
     e.count = e.geometry.getAttribute('position').count;
     makeRoom(b, e.count);
     e.geometryId = b.mesh.addGeometry(e.geometry);
@@ -273,7 +282,7 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
   }
 
   return {
-    adopt(mesh) {
+    adopt(mesh, warm = false) {
       if (entries.has(mesh)) return true;
       if (mesh.parent !== o.parent || Array.isArray(mesh.material)) return false;
       const variant = o.variantOf(mesh.material);
@@ -285,7 +294,7 @@ export function createFractureBatch(o: FractureBatchOptions): FractureBatch {
       const e: Entry = { mesh, layers: mesh.layers.mask, material: mesh.material, variant, depth, depthVariant, ownerEpoch: NaN,
         key: keyOf(variant, depthVariant, mesh.castShadow, signature),
         geometry: mesh.geometry, version: 0, count: 0, batch: null, geometryId: -1, instanceId: -1, matrix: new Float64Array(16),
-        visible: true, disposed: false, onDispose: () => {} };
+        visible: true, disposed: false, onDispose: () => {}, warm };
       track(e);
       entries.set(mesh, e);
       mesh.layers.set(PARKED_LAYER);

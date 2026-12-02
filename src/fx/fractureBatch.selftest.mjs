@@ -82,7 +82,7 @@ const pose = (mesh, x, y, z, yaw = 0) => {
   assert.equal(batch.adopt(a), true);
   assert.equal(a.layers.mask, 1 << PARKED_LAYER, 'the mesh itself is parked: drawn once, by its batch');
   assert.equal(batches().length, 1);
-  assert.equal(batches()[0].material, variants.get(plain[0]), 'the batch draws the material\'s batching variant');
+  assert.ok(batches()[0].material === variants.get(plain[0]), 'the batch draws the material\'s batching variant');
   assert.equal(batches()[0].castShadow, true);
   clean(batch, 'in step at adoption');
   const read = new THREE.Matrix4();
@@ -212,7 +212,7 @@ const pose = (mesh, x, y, z, yaw = 0) => {
   face.userData.cotShadowEpochOf = owner;
   assert.equal(batch.adopt(face), true);
   const fb = batches().find((b) => b.customDepthMaterial);
-  assert.equal(fb?.customDepthMaterial, depthVariant, 'the batch casts through the depth material\'s variant');
+  assert.ok(fb?.customDepthMaterial === depthVariant, 'the batch casts through the depth material\'s variant');
   const plainBody = body(plain[0], 2);
   batch.adopt(plainBody);
   assert.equal(batches().length, 2, 'a face with its own depth and a body with three\'s are batches apart');
@@ -251,4 +251,30 @@ const pose = (mesh, x, y, z, yaw = 0) => {
   assert.equal(batch.stats().adopted, 0);
 }
 
-console.log('fractureBatch: adoption, sync of every change, planted desyncs caught, bounded churn, reset');
+// (ruinspires-gpu-step-281) a warm's caster: the batch it is the first into is made at the floor size (8 instances, 1024
+// vertices: about 80 such at a Ruinspires entry tripped the tree guard at full room), a body joining it grows it to the
+// bodies' room in one step, and a body's own batch is made at that room as before
+{
+  const { plain, batch, body, batches } = rig();
+  const warm = body(plain[0], 1, 3);
+  assert.equal(batch.adopt(warm, true), true);
+  // the room as allocated: the batch geometry's vertex count (what three uploads), and its instance room
+  const room = (b) => b.geometry.getAttribute('position').count;
+  const w = batches()[0];
+  assert.ok(room(w) === 1024 && w.maxInstanceCount === 8, `a warm's batch at the floor: ${room(w)} vertices, ${w.maxInstanceCount} instances`);
+  clean(batch, 'a warm caster in step');
+  const grows0 = batch.stats().grows;
+  const real = body(plain[0], 2, 2000);
+  assert.equal(batch.adopt(real), true);
+  assert.ok(batches().length === 1 && batches()[0] === w, 'a body of the same key joins the warm\'s batch');
+  assert.ok(room(w) >= 65536, `the warm's batch grown to the bodies' room at once: ${room(w)}`);
+  assert.equal(batch.stats().grows - grows0, 1, 'one grow, not a doubling a step');
+  clean(batch, 'a body in a warm\'s batch in step');
+  const other = body(plain[1], 3, 36);
+  assert.equal(batch.adopt(other), true);
+  const o = batches().find((b) => b !== w);
+  assert.ok(room(o) === 65536 && o.maxInstanceCount === 256, `a body's own batch at the bodies' room: ${room(o)}, ${o.maxInstanceCount}`);
+  batch.reset();
+}
+
+console.log('fractureBatch: adoption, sync of every change, planted desyncs caught, bounded churn, reset, a warm caster\'s batch at the floor');

@@ -795,7 +795,7 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
           twin.castShadow = true;
           twin.receiveShadow = true;
           o.group.add(twin);
-          if (o.bodyBatch.adopt(twin)) warmed.push(twin); else twin.removeFromParent();
+          if (o.bodyBatch.adopt(twin, true)) warmed.push(twin); else twin.removeFromParent();
         }
         // and as a settled face draws it: under the static root, casting through its bucket's depth material's variant
         if (o.settledBatch && o.settled) {
@@ -805,7 +805,7 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
           face.receiveShadow = true;
           if (depth) face.customDepthMaterial = depth;
           o.settled.add(face);
-          if (o.settledBatch.adopt(face)) warmed.push(face); else face.removeFromParent();
+          if (o.settledBatch.adopt(face, true)) warmed.push(face); else face.removeFromParent();
         }
       };
       for (const { material, geometry, depth } of surfaces) {
