@@ -288,6 +288,6 @@ export function buildBradleyClassicTurret(P: TankBuilderPort, ring: ClassicTurre
   P.muzzleZ = CLASSIC_MUZZLE_Z;
   // VH.04 (2026-10-15): the suppressor mouth is the muzzle anchor (2.23)
   P.add('gunDark', cylZ(0.044, 0.13, 8), 0, 0, 2.165);                              // flash suppressor
-  P.add('gunDark', cylZ(0.026, 0.012, 12), 0, 0, 2.2095);                           // muzzle bore disc on its face
+  // gun-collar-fleet-280 (Main 2026-12-01, class C): the bore disc inside the closed suppressor is gone; no census camera saw it.
   P.topY = 1.05;
 }
