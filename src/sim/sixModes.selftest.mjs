@@ -67,6 +67,18 @@ function mode(id,entities,arrangement=null){return createMatchModeController({mo
  assert.equal(e.state.pos.y,AERIAL_RULES.gunship.altitudeM);assert.ok(Math.abs(Math.hypot(e.state.pos.x,e.state.pos.z)-AERIAL_RULES.gunship.radiusM)<1e-6);
  const hostile=tank('ground','bravo');initializeAerial(hostile,matchRulesetFor('ac130'));assert.equal(hostile.aerial,undefined);
 }
+// sword-tanks-281: Sword Tanks is a kill race to 20 (the kill target's verdict, Drone's); every hull carries the blade's lay
+{
+ const a=tank('striker'),b=tank('struck','bravo');const m=mode('sword_tanks',[a,b]);
+ assert.equal(a.modeSword,matchRulesetFor('sword_tanks').sword,'the mode stamps the blade\'s lay');
+ for(let kill=1;kill<=20;kill++){
+  b.combat.destroyed=true;m.recordDestruction(b.id,a.id);
+  const out=m.step(.1,kill*10);
+  if(kill<20){assert.equal(out,null,`no verdict at ${kill} kills`);m.step(.1,kill*10+5);assert.equal(b.combat.destroyed,false,'the struck hull respawns');}
+  else assert.deepEqual([out?.result,out?.reason],['alpha','drone_score_limit'],'the 20th kill wins the race');
+ }
+ const plain=tank('x');mode('standard',[plain,tank('y','bravo')]);assert.equal(plain.modeSword,null,'no blade outside the mode');
+}
 console.log('sixModes: boss roles, infection, progression, realistic impacts, drone lifecycle and gunship weapons passed');
 
 {

@@ -365,6 +365,9 @@ interface ModuleStateEvent { id: string; module: string; state: string; source?:
 interface TankImpactEvent { id?: string; pos: Vec3; speedMps: number; cause?: string; struck?: string | null;
   /** the building struck, when the solo step knows it (`struck` 'structure'): it sounds of its walls */
   struckStructureId?: number | null }
+/** Sword Tanks (sword-tanks-281): a blade's strike (its speed against the struck plate) and two blades' clash. */
+interface TankBladeEvent { attackerId?: string; targetId?: string; damage?: number; speedMps?: number; pos: Vec3 }
+interface TankClashEvent { aId?: string; bId?: string; speedMps?: number; pos: Vec3 }
 interface TankRamEvent { aId?: string; bId?: string; aIsPlayer?: boolean; bIsPlayer?: boolean; pos: Vec3; closingMps?: number; dmgA?: number; dmgB?: number }
 /** `loose`: a loose prop (a drum, a bucket) knocked about rather than destroyed (props.ts kickLooseRecord). */
 interface PropEvent { id?: string; kind?: string; pos: Vec3; h?: number; cause?: string; speedMps?: number; loose?: boolean; nearMiss?: number }
@@ -2143,6 +2146,23 @@ export function createAudio({
     logSound('tank:ram', { aId: event.aId, bId: event.bId, occupied, closingMps: closing });
   }
 
+  /** Sword Tanks: a strike rings the struck plate's steel, louder the faster the blade met it; the struck crew hears it
+   *  through the hull. A clash is steel on steel: the glance's ring over the plate's knock. */
+  function onTankBlade(event: TankBladeEvent): void {
+    if (!event?.pos) return;
+    const k = clamp((Number(event.speedMps) || 0) / 30, 0, 1);
+    play(k > 0.55 ? 'pen_heavy' : 'hit_metal', { ...at(event.pos), gainDb: -10 + 10 * k });
+    if (isOwn(event.targetId)) play('nonpen_interior', hullOptions({ bus: 'ownCombat', gainDb: -8 + 6 * k }));
+    logSound('tank:blade', { attackerId: event.attackerId, targetId: event.targetId, speedMps: event.speedMps });
+  }
+  function onTankClash(event: TankClashEvent): void {
+    if (!event?.pos) return;
+    const k = clamp((Number(event.speedMps) || 0) / 30, 0, 1);
+    play('ricochet_heavy', { ...at(event.pos), gainDb: -6 + 6 * k });
+    play('hit_metal', { ...at(event.pos), gainDb: -12 + 6 * k });
+    logSound('tank:clash', { aId: event.aId, bId: event.bId, speedMps: event.speedMps });
+  }
+
   // ---------------------------------------------------------- module state ---
 
   /** Drops one hull's module states (the `${id}:${module}` keys) with no string built; module names hold no ':'. */
@@ -3779,6 +3799,8 @@ export function createAudio({
     listen('battle:restarted', () => restartLives());
     on<TankImpactEvent>('tank:impact', onTankImpact);
     on<TankRamEvent>('tank:ram', (e) => onTankRam(e));
+    on<TankBladeEvent>('tank:blade', onTankBlade);
+    on<TankClashEvent>('tank:clash', onTankClash);
     on<PropEvent>('prop:crushed', (e) => onProp(e, false));
     // destruction-fx lane: a building crossing a stage (DESTRUCTION.md §11); a settled stage is laid down silently
     on<StructureStageEvent>('structure:stage', (e) => {

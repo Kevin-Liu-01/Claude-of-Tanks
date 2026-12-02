@@ -157,7 +157,7 @@ export const GAME_MODE_DEFINITIONS: Readonly<Record<GameModeId, GameModeDefiniti
       respawns: true }),
     // Sword Tanks (sword-tanks-281): blades in place of guns, Turbo Ball's boosts for the lunge
     sword_tanks: Object.freeze({ id: 'sword_tanks', label: 'Sword Tanks', shortLabel: 'SWORD', icon: 'modeTurbo',
-      description: `Every tank swings a blade where its gun was: whip the turret to cut, boost to lunge, strike flanks and rears. First team to ${RULESET_SCORE_TARGETS.sword_tanks} kills wins.`,
+      description: `Tanks fight with blades: whip the turret to cut, click to lunge, and strike flanks and sterns. First team to ${RULESET_SCORE_TARGETS.sword_tanks} kills wins.`,
       respawns: true }),
     // the proving ground (v2 progression, 2026-10-17): a test drive on a measured range — target hulls at set ranges
     // and angles, every shot's outcome on the shot card, no enemies, no clock, nothing recorded

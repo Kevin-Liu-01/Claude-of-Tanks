@@ -301,8 +301,8 @@ export const MODE_CREW: Readonly<Record<GameModeId, ModeCrew>> = Object.freeze({
     results: { victory: { line_held: 'victory_assault' }, defeat: { assault_overrun: 'defeat_overrun' } },
   },
   mars: { swap: { battle_start: 'start_mars', ...NO_TEAM_COUNTS } },
-  // Sword Tanks (sword-tanks-281): 4 s respawns, so the counts are not news; the battle opens on the standard call until
-  // its own line is cast
+  // Sword Tanks (sword-tanks-281): a kill race on 4 s respawns, so the counts are not news (Drone's rule); the battle opens
+  // on the standard call (a line of its own is a casting in every voice pack)
   sword_tanks: { swap: { ...NO_TEAM_COUNTS } },
   juggernaut: {
     swap: { battle_start: 'start_juggernaut', ...NO_TEAM_COUNTS },

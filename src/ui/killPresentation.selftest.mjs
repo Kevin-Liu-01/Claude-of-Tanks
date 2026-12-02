@@ -7,6 +7,8 @@ assert.equal(killPresentation({victimId:'enemy'}).relation,null,'no player ident
 assert.equal(killPresentation({...base,cause:'ammorack',drone:true}).icon,'ammoRack');
 assert.equal(killPresentation({...base,drone:true}).icon,'modeDrone');
 assert.equal(killPresentation({...base,cause:'ram'}).icon,'killRam');
+// (sword-tanks-281) a blade's kill reads as the blade's, never as a shot
+{const blade=killPresentation({...base,cause:'blade'});assert.equal(blade.cause,'blade');assert.notEqual(blade.label,killPresentation(base).label,'the blade is named');}
 assert.equal(killPresentation({...base,victimTeam:'allies'}).relation,'friendly');
 assert.equal(killPresentation({...base,victimId:'me'}).relation,'self');
 assert.equal(killPresentation({...base,killerId:'e',victimId:'me'}).relation,'victim');

@@ -1731,6 +1731,16 @@ export function createBattlePresentation({
           aIsPlayer: payload.aId === own?.id, bIsPlayer: payload.bId === own?.id, pos: [payload.x, payload.y, payload.z],
         });
         return;
+      // Sword Tanks (sword-tanks-281): a blade's strike and two blades' clash, the solo bus's shapes
+      case 'tank_blade':
+        bus.emit('tank:blade', {
+          attackerId: payload.attackerId, targetId: payload.targetId, damage: payload.damage, zone: payload.zone,
+          speedMps: payload.speedMps, pos: [payload.x, payload.y, payload.z], timeS: payload.timeS ?? null,
+        });
+        return;
+      case 'tank_clash':
+        bus.emit('tank:clash', { aId: payload.aId, bId: payload.bId, speedMps: payload.speedMps, pos: [payload.x, payload.y, payload.z] });
+        return;
       case 'tank_impact': {
         // impact physics (2026-09-25): a crash or a hard landing the authority priced — the solo bus shape
         const impactId = String(payload.id ?? '');

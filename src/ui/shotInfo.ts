@@ -2015,6 +2015,18 @@ export function createShotInfo(bus: EventBus, mount: HTMLElement = document.body
     recordIncomingHit(ev);
   });
 
+  // Sword Tanks (sword-tanks-281): a blade's strike is the hull points it took off, dealt and received as a round's are
+  // (the end screen's tiles; no round was fired, so no hit or pen counts)
+  bus.on('tank:blade', (payload) => {
+    const ev = eventPayload<{ attackerId?: string; targetId?: string; damage?: number; timeS?: number }>(payload);
+    const removed = Math.max(0, Number(ev.damage) || 0);
+    if (playerId == null || removed <= 0) return;
+    if (ev.attackerId === playerId && ev.targetId !== playerId) {
+      stats.dealt += removed;
+      stats.timeline.push({ t: ev.timeS || 0, d: removed });
+    } else if (ev.targetId === playerId) stats.received += removed;
+  });
+
   bus.on('tank:destroyed', (payload) => {
     latestToast = null; // A kill notification ends the previous incoming run.
     const p = eventPayload<TankDestroyedEvent>(payload);
