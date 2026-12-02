@@ -80,6 +80,11 @@ const FLEET = {
   // which the source measures off the bore (t90a_vladimir_x.md:125-127), so v is pinned, not gated.
   t90a_vladimir: { r2: true, pins: [{ slot: 'gunMount', fwdMm: [185, 215], dvMm: [24, 28] }] },
   t90a_2006: { r2: true, pins: [{ slot: 'gunMount', fwdMm: [185, 215], dvMm: [24, 28] }] },
+  // Seat classes (Main 2026-12-02): dark collars centred on the bore and set into a square, cast or faceted face (the
+  // CV90 cradle front, the Leopard 1 and Type 74 mantlets, the T-14 152 and Type 90 shields), evenly on a round one
+  // (MBT-70, AMX-30), on a neighbour of their own polygon (the Ariete prototypes), or under a ghillie net (Olifant Mk1A).
+  ...Object.fromEntries(['cv90', 'cv9040c', 'ua_cv9040c', 'type74', 'type90a', 'c1_ariete_proto_serie1', 'c2_ariete_proto',
+    'mbt70', 'amx30', 'amx30b2', 'leo1a2a1', 'leo1a3dk', 'leopard_as1', 't14_152', 'olifant_mk1a'].map((id) => [id, { r2: true }])),
 };
 const dir = mkdtempSync(join(tmpdir(), 'gun-collar-fleet-'));
 try {
@@ -139,13 +144,19 @@ try {
   assert.ok(liftRow.faces.filter((f) => f.seat?.counts).every((f) => f.seat.visibility?.visible) && !liftRow.r2,
     `the 4 mm lift fails R2 on visible faces`);
   // Box control, as rings on the bore: one hung in the air (r 300 mm, nothing within 2 cm under it) is seen and fails;
-  // the same kind of floating ring inside the cradle by the trunnion is never seen and does not count.
+  // the same ring sunk inside the cradle by the trunnion is embedded in its solid, so it reads set all round (Main
+  // 2026-12-02 seat classes); sunk there 3 mm off the bore on a round neighbour it fails its seat, unseen, and does not
+  // count (R2 holds; R1 still reads the 3 mm).
   const air = fixture('air', '--seed-ring=2000,300,40');
   assert.ok(air.out.status === 1 && air.at(2000)?.seat.floats === 24 && air.at(2000).seat.visibility.visible && air.at(2000).seat.counts,
     `a floating ring in plain view fails R2 (${JSON.stringify(air.at(2000)?.seat)})`);
   const buried = fixture('buried', '--seed-ring=150,60,40');
-  assert.ok(buried.out.status === 0 && buried.at(150)?.seat.floats === 24 && !buried.at(150).seat.visibility.visible && !buried.at(150).seat.counts,
-    `a floating ring no camera sees is reported, not counted (${JSON.stringify(buried.at(150)?.seat)})\n${buried.out.stdout}`);
+  assert.ok(buried.out.status === 0 && buried.at(150)?.seat.mode === 'set' && !buried.at(150).seat.counts,
+    `a ring sunk inside the cradle reads set (${JSON.stringify(buried.at(150)?.seat)})\n${buried.out.stdout}`);
+  const sunk = fixture('sunk', '--seed-ring=150,60,40,3', '--seed-back=round,110,56,40');
+  const sunkSeat = sunk.at(150)?.seat;
+  assert.ok(sunkSeat && !sunkSeat.pass && sunkSeat.mode === 'eccentric' && sunkSeat.visibility?.visible === false && !sunkSeat.counts && sunk.row.r2,
+    `an eccentric ring no camera sees fails its seat and does not count (${JSON.stringify(sunkSeat)})`);
   // Steps: a ring 5 mm under the band behind it (r 141.1 against 146.1) passes centred; 1.3 mm off the bore it spreads
   // ~3 mm and fails R2 while R1 (2 mm) still passes, so the spread alone catches it.
   const step = fixture('step', '--seed-ring=3784.2,141.1,30');
@@ -156,13 +167,41 @@ try {
   assert.ok(skew.out.status === 1 && skew.row.r1 && skewSeat && !skewSeat.pass && skewSeat.floats === 0
     && skewSeat.revealSpreadMm >= 2.5 && skewSeat.revealSpreadMm <= 4 && skewSeat.counts,
     `an even step 1.3 mm off the bore (~3 mm spread) fails R2 (${JSON.stringify(skewSeat)})`);
+  // Seat classes (Main 2026-12-02: a round collar set on a square face is how guns are built; dressing is never a
+  // neighbour). A ring r 300 mm in plain view (2000 mm ahead of the trunnion) on a planted neighbour behind it:
+  const planted2000 = (name, ring, back) => {
+    const out = run('--ids=object292', '--gate', `--seed-ring=${ring}`, `--seed-back=${back}`, `--json=${join(dir, `${name}.json`)}`);
+    const face = JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8')).rows[0].faces
+      .find((f) => f.slot === 'gunMountDark' && Math.abs(f.fwdOfTrunnionMm - 2000) < 1);
+    return { status: out.status, seat: face?.seat, stdout: out.stdout };
+  };
+  // must fail: 3 mm off the bore on a round neighbour (a 6 mm fitted spread), and set into a square face on part of
+  // its circle with a 15 mm gap on the rest (the longwei 715 case)
+  const ecc = planted2000('ecc', '2000,300,40,3', 'round,1960,296,40');
+  assert.ok(ecc.status === 1 && ecc.seat?.mode === 'eccentric' && ecc.seat.counts && ecc.seat.revealSpreadMm >= 5.5,
+    `a ring 3 mm off the bore on a round neighbour fails (${JSON.stringify(ecc.seat)})`);
+  const partial = planted2000('partial', '2000,300,40', 'square,1960,285,40');
+  assert.ok(partial.status === 1 && partial.seat?.mode === 'partly set' && partial.seat.counts && partial.seat.crossing > 0,
+    `a ring set into a square face on part of its circle, proud of it on the rest, fails (${JSON.stringify(partial.seat)})`);
+  // must pass: set into a square face wider than it all round; a 12-gon on a 20-gon (facets read 0 between the fitted
+  // circles); the same ring with a ghillie net (userData.fieldSuit) draped off-centre over its rim
+  const square = planted2000('square', '2000,300,40', 'square,1960,310,40');
+  assert.ok(square.status === 0 && square.seat?.pass && square.seat.mode === 'set', `a ring set into a square face passes (${JSON.stringify(square.seat)})`);
+  const facets = planted2000('facets', '2000,300,40,0,12', 'round,1960,296,40,0,20');
+  assert.ok(facets.status === 0 && facets.seat?.pass && facets.seat.mode === 'round' && facets.seat.revealSpreadMm <= 0.5,
+    `a 12-gon lip on a 20-gon passes (${JSON.stringify(facets.seat)})`);
+  const net = planted2000('net', '2000,300,40', 'round,1960,296,40;net,2010,310,20,20');
+  assert.ok(net.status === 0 && net.seat?.pass, `a ghillie net over the rim is not a neighbour (${JSON.stringify(net.seat)})`);
+  // ...and the same net untagged is one: it sits 20 mm off the bore, so it must fail
+  const bare = planted2000('bare', '2000,300,40', 'round,1960,296,40;bare-net,2010,310,20,20');
+  assert.ok(bare.status === 1 && !bare.seat?.pass, `the same cylinder untagged reads as an eccentric neighbour (${JSON.stringify(bare.seat)})`);
   // The reverted fixture: the M551's deleted 4th relief ring (sheridan.ts, r .183 x 16 mm, front 473.4 mm ahead of the
-  // trunnion) restored on the bore still reads buried and unseen, and does not count.
+  // trunnion) restored on the bore reads embedded in the mantlet's solid (set), and the gate holds.
   const restored = run('--ids=m551_sheridan', '--gate', '--seed-ring=473.4,183,16', `--json=${join(dir, 'restored.json')}`);
   const ring = JSON.parse(readFileSync(join(dir, 'restored.json'), 'utf8')).rows[0].faces
     .find((f) => f.slot === 'gunMountDark' && Math.abs(f.fwdOfTrunnionMm - 473.4) < 1);
-  assert.ok(restored.status === 0 && ring && !ring.seat.pass && !ring.seat.visibility.visible && !ring.seat.counts,
-    `the M551's restored relief ring is unseen and not counted (${JSON.stringify(ring?.seat)})\n${restored.stdout}`);
+  assert.ok(restored.status === 0 && ring && ring.seat.mode === 'set' && !ring.seat.counts,
+    `the M551's restored relief ring reads set inside the mantlet (${JSON.stringify(ring?.seat)})\n${restored.stdout}`);
 } finally { rmSync(dir, { recursive: true, force: true }); }
 
 // The evacuator class rule (Main 2026-12-01, option A): buildGun drops a thermal-sleeve band only when its own evacuator
@@ -179,4 +218,4 @@ assert.ok(wider.kept, `a band 1 mm wider than its evacuator survives (${JSON.str
 const narrower = thermalSleeveBands(4.74, 0.074, 0.45, (endBandR + 0.001) / 0.074)[1];
 assert.ok(!narrower.kept, `a band its evacuator encloses by 1 mm drops (${JSON.stringify(narrower)})`);
 assert.ok(thermalSleeveBands(4.74, 0.074, null, 1.55).every((b) => b.kept), 'a tube with no evacuator keeps every band');
-console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids; evacuator rule drops only enclosed bands (planted 1 mm both ways)`);
+console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids; seat classes (eccentric, partly set fail; square, facets, net pass; untagged net fails); evacuator rule drops only enclosed bands (planted 1 mm both ways)`);

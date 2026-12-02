@@ -22,11 +22,25 @@
 //     that belong on the tube's axis; a box over the gun (the Challenger 2's TOGS housing, a mount block) is another
 //     object, so a non-round collar-size face is reported (round: false), not gated.
 //   R2 seat, for each mount face in the gunMountDark slot (bands, rings, lips): the dark part (the mesh's
-//     connected solid behind that face) against the material just ahead of and behind it, cut 1 mm past its ends, along
-//     24 azimuths: reveal = the part's outer radius less the outermost neighbour surface within 2 cm under its rim.
-//     PASS when every azimuth has such a neighbour (no float) and the reveals spread at most 2 mm: seated and
-//     concentric, which only a coaxial part gives. gun-collar-fleet-280 (Main 2026-12-01): the depth is a design choice,
-//     so a lip (reveal >= 1 mm) and an even step under a neighbour at any depth both pass; minRevealMm is reported.
+//     connected solid behind that face) against the material just ahead of and behind it, cut 1 mm past its ends. Each
+//     connected solid of each neighbour mesh cut there is a section; a section is round when it encloses the bore and
+//     its outline about its own centre varies at most 2 % (1 mm), the R1 test. Along 24 azimuths the ring's rim (its
+//     face's outer radius) is:
+//       set     inside a section's solid 2 mm in from the rim, at it, or 1 mm out (flush with an inner wall); inside
+//               means the ray from the bore crosses its outline an odd number of times beyond that point: the ring is
+//               set into a face, a collar on a square cradle front, a seal in a collar's mouth, or embedded in a part;
+//       round   the outermost outline within 2 cm either side of the rim is a round section's (a non-round one no
+//               more than 2 mm past it): a lip over it or a step under it;
+//       lip     only a non-round outline lies within 2 cm under the rim (the ring proud of a face not round about it);
+//       float   no outline within 2 cm and no solid round the rim (a ring hung in the air, or in a hollow).
+//     PASS when no azimuth floats, no lip's section runs past the rim elsewhere (a face the rim is set into on part of
+//     its circle and proud of on the rest: 'partly set'), and the reveals of the round and lip azimuths spread at most
+//     2 mm. A round reveal is read between the fitted circles (centre and radius of each outline), so a 12-gon on a
+//     20-gon reads 0 and only eccentricity spreads it ('eccentric'); a lip reads against the face itself ('uneven').
+//     gun-collar-fleet-280 (Main 2026-12-01): the depth is a design choice, so a lip and
+//     an even step under a neighbour at any depth both pass; minRevealMm is reported. Main 2026-12-02: a round collar
+//     set on a square face is how guns are built, and dressing (meshes tagged userData.fieldSuit: ghillie nets and
+//     their leaves) is never read, as a face or a neighbour.
 //     Only what is drawn is judged: a face that fails its seat counts against R2 only when gun-collar-visibility.mjs sees
 //     it from a census camera (the gallery's fit distance, 24 azimuths x 5 elevations, gun at pitch -5/0/+10); an unseen
 //     failing face is reported 'unseen' and does not count (the lane deletes such parts unless something reads them).
@@ -40,9 +54,12 @@
 // frame before measuring, which must read as an ~m offset (R1) and an uneven reveal (R2) on a coaxial assembly.
 // --seed-slot=<name> lifts that slot's meshes instead (a family whose collars are drawn in 'gun' or 'gunMount'); the
 // mouth object itself never moves, so the lift always reads against the unmoved bore.
-// --seed-ring=<fwdMm>,<rMm>,<lenMm>[,<dvMm>] plants a gunMountDark cylinder on the bore (its front face fwdMm ahead of
-// the trunnion, radius rMm, lenMm long, dvMm up the gun's +y off the bore): the gate selftest's fixtures (a part hung
-// in the air must count; a buried part must not; an eccentric step must fail its seat).
+// --seed-ring=<fwdMm>,<rMm>,<lenMm>[,<dvMm>[,<segments>]] plants a gunMountDark cylinder on the bore (its front face
+// fwdMm ahead of the trunnion, radius rMm, lenMm long, dvMm up the gun's +y off the bore, 48 segments by default): the
+// gate selftest's fixtures (a part hung in the air must count; a buried part must not; an eccentric step must fail).
+// --seed-back=<round|square|net|bare-net>,<fwdMm>,<sizeMm>,<lenMm>[,<dvMm>[,<segments>]][;...] plants gunMount neighbours on
+// the bore with its front face fwdMm ahead of the trunnion (a cylinder of radius sizeMm, or a square of half-width
+// sizeMm); net is a cylinder tagged userData.fieldSuit (dressing), bare-net the same cylinder untagged.
 // --gate exits non-zero when a censused tank fails R1 or R2 (collar faces), or has no main-gun mouth.
 import { writeFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -57,8 +74,9 @@ const flag = (name) => args.includes(`--${name}`);
 const MAX_MM = Number(opt('max-mm', '2')), REPORT_MM = Number(opt('report-mm', '5'));
 const SEED_DY = Number(opt('seed-collar-dy', '0')), SEED_SLOT = opt('seed-slot', 'gunMountDark');
 const SEED_RING = opt('seed-ring', '') ? opt('seed-ring', '').split(',').map(Number) : null;
+const SEED_BACK = opt('seed-back', '') ? opt('seed-back', '').split(';').map((s) => s.split(',')) : null;
 const AZ = 24, FRONT_COS = Math.cos(Math.PI / 180), PLANE_MM = 0.25, KEY_MM = 0.1;
-const SEAT_WITHIN_M = 0.02, REVEAL_SPREAD_M = 0.002, CUT_PAST_M = 0.001, COLLAR_FACTOR = 3;
+const SEAT_WITHIN_M = 0.02, SEAT_SET_M = 0.002, SEAT_FLUSH_M = 0.001, REVEAL_SPREAD_M = 0.002, CUT_PAST_M = 0.001, COLLAR_FACTOR = 3;
 const DARK_SLOT = /^(gunDark|gunMountDark)$/, GATED_SEAT = 'gunMountDark';
 
 const { createTank } = await import('../src/vehicles/tankFactory.ts');
@@ -104,7 +122,8 @@ function gunTriangles(gun, toAxis) {
   const out = [], p = new THREE.Vector3();
   gun.traverse((o) => {
     if (!o.isMesh || o.isInstancedMesh || !o.geometry?.getAttribute('position')) return;
-    if (/muzzleBore|shadow/i.test(o.name || '') || !visibleInTree(o) || !writesColor(o)) return;
+    // dressing (userData.fieldSuit: ghillie nets and their leaves) is no part of the gun: never a face, never a neighbour
+    if (/muzzleBore|shadow/i.test(o.name || '') || o.userData?.fieldSuit === true || !visibleInTree(o) || !writesColor(o)) return;
     const pos = o.geometry.getAttribute('position'), index = o.geometry.index;
     const v = new Float64Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); v.set(toAxis(p), i * 3); }
@@ -153,27 +172,6 @@ function outerByAzimuth(mesh, tris) {
   return r;
 }
 
-/** The outermost surface along each azimuth where the plane s cuts the given meshes (excluding one component). */
-function cutOuter(meshes, s, skip, limit) {
-  const r = new Array(AZ).fill(NaN);
-  for (const mesh of meshes) for (const t of mesh.tris) {
-    if (skip && skip.has(t)) continue;
-    const pts = [];
-    for (let e = 0; e < 3; e++) {
-      const i = t[e], j = t[(e + 1) % 3], si = mesh.v[i * 3], sj = mesh.v[j * 3];
-      if ((si - s) * (sj - s) > 0 || si === sj) continue;
-      const w = (s - si) / (sj - si);
-      pts.push([mesh.v[i * 3 + 1] + (mesh.v[j * 3 + 1] - mesh.v[i * 3 + 1]) * w, mesh.v[i * 3 + 2] + (mesh.v[j * 3 + 2] - mesh.v[i * 3 + 2]) * w]);
-    }
-    if (pts.length < 2) continue;
-    for (let k = 0; k < AZ; k++) {
-      const h = rayHit(k, pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
-      if (h !== null && h <= limit[k] && !(h <= r[k])) r[k] = h;
-    }
-  }
-  return r;
-}
-
 function census(tank) {
   const root = tank.root, gun = root.getObjectByName('rig_gun');
   nearestLodOnly(root);
@@ -184,6 +182,7 @@ function census(tank) {
   let toAxis = axisFrame(mouth, gun);
   const sTrunnion = toAxis(new THREE.Vector3().setFromMatrixPosition(gun.matrixWorld))[0];
   if (SEED_RING) { plantRing(gun, mouth, sTrunnion, SEED_RING); root.updateMatrixWorld(true); toAxis = axisFrame(mouth, gun); }
+  if (SEED_BACK) { for (const b of SEED_BACK) plantBack(gun, mouth, sTrunnion, b); root.updateMatrixWorld(true); toAxis = axisFrame(mouth, gun); }
   const meshes = gunTriangles(gun, toAxis), faces = [], seen = [];
   for (const mesh of meshes) {
     // front faces: normal along the bore's forward direction, between the mouth and the trunnion. The axis frame
@@ -219,7 +218,7 @@ function census(tank) {
         halfExtentMm: +(half * 1e3).toFixed(1), kind: half <= COLLAR_FACTOR * mouth.outer ? 'collar' : 'mantlet', round,
         offsetMm: +(Math.hypot(du, dv) * 1e3).toFixed(2), duMm: +(du * 1e3).toFixed(2), dvMm: +(dv * 1e3).toFixed(2) };
       if (DARK_SLOT.test(mesh.slot)) {
-        face.seat = seatOf(mesh, patch, meshes, s, outer);
+        face.seat = seatOf(mesh, patch, meshes, s, outer, { du, dv, r: Math.max(...about) });
         if (!face.seat.pass && face.kind === 'collar') seen.push({ face, obj: mesh.obj, tris: seatSolid.get(face.seat).map((t) => t.k) });
       }
       faces.push(face);
@@ -232,36 +231,142 @@ function census(tank) {
 }
 
 /** The --seed-ring fixture: a closed dark cylinder on the bore, fwd metres ahead of the trunnion to its front face. */
-function plantRing(gun, mouth, sTrunnion, [fwdMm, rMm, lenMm, dvMm = 0]) {
+function plantRing(gun, mouth, sTrunnion, [fwdMm, rMm, lenMm, dvMm = 0, segments = 48]) {
+  const geometry = new THREE.CylinderGeometry(rMm / 1e3, rMm / 1e3, lenMm / 1e3, segments).rotateX(Math.PI / 2);
+  plantOnBore(gun, mouth, sTrunnion, geometry, GATED_SEAT, fwdMm, lenMm, dvMm);
+}
+
+/** The --seed-back fixture: a gunMount neighbour on the bore (round, square, or a round net tagged as dressing). */
+function plantBack(gun, mouth, sTrunnion, [shape, ...nums]) {
+  const [fwdMm, sizeMm, lenMm, dvMm = 0, segments = 48] = nums.map(Number), size = sizeMm / 1e3, len = lenMm / 1e3;
+  const geometry = shape === 'square' ? new THREE.BoxGeometry(2 * size, 2 * size, len)
+    : new THREE.CylinderGeometry(size, size, len, segments).rotateX(Math.PI / 2);
+  const back = plantOnBore(gun, mouth, sTrunnion, geometry, shape === 'net' || shape === 'bare-net' ? 'seed_net' : 'gunMount', fwdMm, lenMm, dvMm);
+  if (shape === 'net') back.userData.fieldSuit = true;
+}
+
+function plantOnBore(gun, mouth, sTrunnion, geometry, name, fwdMm, lenMm, dvMm) {
   const len = lenMm / 1e3, ev = new THREE.Vector3(0, 1, 0).transformDirection(gun.matrixWorld);
   ev.addScaledVector(mouth.axis, -ev.dot(mouth.axis)).normalize();
   const centre = mouth.origin.clone().addScaledVector(mouth.axis, fwdMm / 1e3 - sTrunnion - len / 2).addScaledVector(ev, dvMm / 1e3);
-  const geometry = new THREE.CylinderGeometry(rMm / 1e3, rMm / 1e3, len, 48).rotateX(Math.PI / 2);
-  const ring = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x111111 }));
-  ring.name = GATED_SEAT;
-  ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), mouth.axis);
-  ring.position.copy(centre);
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x111111 }));
+  mesh.name = name;
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), mouth.axis);
+  mesh.position.copy(centre);
   gun.updateMatrixWorld(true);
-  gun.attach(ring);
+  gun.attach(mesh);
+  return mesh;
+}
+
+const meshComponents = new WeakMap();
+/** Each triangle's connected-solid index within its mesh (cached per mesh). */
+function componentOf(mesh) {
+  if (!meshComponents.has(mesh)) {
+    const of = new Map();
+    components(mesh, mesh.tris).forEach((c, n) => { for (const t of c) of.set(t, n); });
+    meshComponents.set(mesh, of);
+  }
+  return meshComponents.get(mesh);
+}
+
+/** Outer radius along each azimuth from (cu, cv) of a set of 2D segments [u0, v0, u1, v1] (NaN where none reaches). */
+function outerOfSegments(segments, cu = 0, cv = 0) {
+  const r = new Array(AZ).fill(NaN);
+  for (const [u0, v0, u1, v1] of segments) for (let k = 0; k < AZ; k++) {
+    const h = rayHit(k, u0 - cu, v0 - cv, u1 - cu, v1 - cv);
+    if (h !== null && !(h <= r[k])) r[k] = h;
+  }
+  return r;
+}
+
+/** Where the plane s cuts the neighbour meshes: one section per connected solid (the ring's own solid left out), with
+ * every distance along each azimuth at which a ray from the bore crosses its outline (hits) and, when it encloses the
+ * bore and its outline about its own centre varies at most 2 % (1 mm), its fitted circle. */
+function sectionsAt(meshes, s, skip) {
+  const out = [];
+  for (const mesh of meshes) {
+    const comp = componentOf(mesh), bySolid = new Map();
+    for (const t of mesh.tris) {
+      if (skip.has(t)) continue;
+      const pts = [];
+      for (let e = 0; e < 3; e++) {
+        const i = t[e], j = t[(e + 1) % 3], si = mesh.v[i * 3], sj = mesh.v[j * 3];
+        if ((si - s) * (sj - s) > 0 || si === sj) continue;
+        const w = (s - si) / (sj - si);
+        pts.push(mesh.v[i * 3 + 1] + (mesh.v[j * 3 + 1] - mesh.v[i * 3 + 1]) * w, mesh.v[i * 3 + 2] + (mesh.v[j * 3 + 2] - mesh.v[i * 3 + 2]) * w);
+      }
+      if (pts.length < 4) continue;
+      const n = comp.get(t);
+      if (!bySolid.has(n)) bySolid.set(n, []);
+      bySolid.get(n).push(pts.slice(0, 4));
+    }
+    for (const segments of bySolid.values()) {
+      const hits = Array.from({ length: AZ }, () => []);
+      for (const [u0, v0, u1, v1] of segments) for (let k = 0; k < AZ; k++) {
+        const h = rayHit(k, u0, v0, u1, v1);
+        // a ray through a vertex meets both edges there: one crossing, not two
+        if (h !== null && !hits[k].some((x) => Math.abs(x - h) < 1e-7)) hits[k].push(h);
+      }
+      const r = hits.map((list) => (list.length ? Math.max(...list) : NaN));
+      if (!r.some(Number.isFinite)) continue;
+      let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+      for (const [u0, v0, u1, v1] of segments) {
+        minU = Math.min(minU, u0, u1); maxU = Math.max(maxU, u0, u1); minV = Math.min(minV, v0, v1); maxV = Math.max(maxV, v0, v1);
+      }
+      const cu = (minU + maxU) / 2, cv = (minV + maxV) / 2, about = outerOfSegments(segments, cu, cv);
+      const aboutMax = Math.max(...about), aboutMin = Math.min(...about);
+      const round = r.every(Number.isFinite) && about.every(Number.isFinite) && aboutMax - aboutMin <= Math.max(0.001, 0.02 * aboutMax);
+      out.push({ hits, circle: round ? { cu, cv, rho: aboutMax } : null });
+    }
+  }
+  return out;
+}
+
+/** Distance from the bore along azimuth k to the circle (centre cu, cv; radius rho). */
+function circleAt(k, { cu, cv, rho }) {
+  const [dx, dy] = DIRS[k], b = dx * cu + dy * cv;
+  return b + Math.sqrt(Math.max(0, rho * rho - (cu * cu + cv * cv) + b * b));
 }
 
 const seatSolid = new WeakMap();
-/** R2 for a dark face: its solid's ends, the neighbours cut 1 mm past them, and the reveal at each azimuth. */
-function seatOf(mesh, patch, meshes, sFront, outer) {
+/** R2 for a dark face: its solid's ends, the neighbours cut 1 mm past them, and each azimuth of its rim read as set,
+ * round, lip or float (see the header). `ring` is the face's fitted circle (outline centre du, dv; radius r). */
+function seatOf(mesh, patch, meshes, sFront, outer, ring) {
   const solid = components(mesh, mesh.tris).find((c) => c.includes(patch[0]));
   const own = new Set(solid);
   let sBack = sFront;
   for (const t of solid) for (const i of t) sBack = Math.max(sBack, mesh.v[i * 3]);
-  const limit = outer.map((r) => r + SEAT_WITHIN_M);
-  const ahead = cutOuter(meshes, sFront - CUT_PAST_M, own, limit), behind = cutOuter(meshes, sBack + CUT_PAST_M, own, limit);
-  const reveal = outer.map((r, k) => {
-    const nb = [ahead[k], behind[k]].filter((x) => Number.isFinite(x) && x >= r - SEAT_WITHIN_M);
-    return nb.length ? r - Math.max(...nb) : NaN;
-  });
-  const fin = reveal.filter(Number.isFinite);
-  const floats = AZ - fin.length, minReveal = fin.length ? Math.min(...fin) : NaN, spread = fin.length ? Math.max(...fin) - minReveal : NaN;
-  const pass = floats === 0 && spread <= REVEAL_SPREAD_M + 1e-6;
-  const seat = { pass, floats, minRevealMm: +(minReveal * 1e3).toFixed(2), revealSpreadMm: +(spread * 1e3).toFixed(2), lengthMm: +((sBack - sFront) * 1e3).toFixed(1) };
+  const sections = [...sectionsAt(meshes, sFront - CUT_PAST_M, own), ...sectionsAt(meshes, sBack + CUT_PAST_M, own)];
+  const ringCircle = { cu: ring.du, cv: ring.dv, rho: ring.r > 0 ? ring.r : Math.max(...outer.filter(Number.isFinite)) };
+  let floats = 0, set = 0, round = 0, lip = 0;
+  const even = [], rawReveal = [], lipOn = new Map();
+  // the rim (2 mm in) lies inside a section's solid when the ray from the bore crosses its outline an odd number of
+  // times beyond it; its outline reaches the rim when it crosses within 2 cm either side of it
+  const inside = (x, k, inset = SEAT_SET_M) => x.hits[k].filter((h) => h > outer[k] - inset - 1e-6).length % 2 === 1;
+  const reach = (x, k) => Math.max(-Infinity, ...x.hits[k].filter((h) => Math.abs(h - outer[k]) <= SEAT_WITHIN_M));
+  for (let k = 0; k < AZ; k++) {
+    const R = outer[k];
+    const near = sections.filter((x) => reach(x, k) > -Infinity || inside(x, k));
+    const top = (list) => list.reduce((best, x) => (reach(x, k) > -Infinity && (!best || reach(x, k) > reach(best, k)) ? x : best), null);
+    const nonRound = top(near.filter((x) => !x.circle)), ring = top(near.filter((x) => x.circle));
+    const outmost = Math.max(-Infinity, ...near.map((x) => reach(x, k)));
+    rawReveal.push(Number.isFinite(outmost) ? R - outmost : NaN);
+    if (!near.length) { floats++; continue; }
+    const isSet = near.some((x) => inside(x, k, -SEAT_FLUSH_M) || inside(x, k, 0) || inside(x, k));
+    const isRound = ring && (!nonRound || reach(nonRound, k) <= reach(ring, k) + REVEAL_SPREAD_M);
+    if (isSet) set++;
+    if (isRound) { round++; even.push(circleAt(k, ringCircle) - circleAt(k, ring.circle)); }
+    else if (!isSet) { lip++; even.push(R - reach(nonRound, k)); lipOn.set(k, nonRound); }
+  }
+  // a face whose outline runs past the rim on part of its circle and more than 2 mm under it on the rest crosses the rim
+  const crossing = [...new Set(lipOn.values())].filter((x) => outer.some((_, k) => inside(x, k, 0))).length;
+  const spread = even.length ? Math.max(...even) - Math.min(...even) : 0;
+  const pass = !floats && !crossing && spread <= REVEAL_SPREAD_M + 1e-6;
+  const mode = floats ? 'float' : crossing ? 'partly set' : spread > REVEAL_SPREAD_M + 1e-6 ? (lip ? 'uneven' : 'eccentric')
+    : round === AZ ? 'round' : set === AZ ? 'set' : 'mixed';
+  const fin = rawReveal.filter(Number.isFinite);
+  const seat = { pass, mode, floats, set, round, lip, crossing, minRevealMm: fin.length ? +(Math.min(...fin) * 1e3).toFixed(2) : NaN,
+    revealSpreadMm: +(spread * 1e3).toFixed(2), lengthMm: +((sBack - sFront) * 1e3).toFixed(1) };
   seatSolid.set(seat, solid);
   return seat;
 }
@@ -285,7 +390,7 @@ for (const id of ids) {
   console.log(`${id}: ${row.status === 'measured' ? `${row.r1 && row.r2 ? 'PASS' : 'FAIL'} R1 ${row.r1 ? 'ok' : 'FAIL'} R2 ${row.r2 ? 'ok' : 'FAIL'}, ${collars.length} collar / ${row.faces.length - collars.length} mantlet faces, worst round collar ${worst} mm${row.hiddenTubeBands ? `, ${row.hiddenTubeBands} tube band(s) hidden by caller parts` : ''}` : row.status.toUpperCase()}`);
   for (const f of row.faces) {
     if (!flag('verbose') && f.offsetMm <= MAX_MM && (!f.seat || f.seat.pass)) continue;
-    const seat = f.seat ? ` seat ${f.seat.pass ? 'ok' : f.seat.counts ? 'FAIL' : f.seat.visibility?.visible === false ? 'off (unseen, not counted)' : 'off (not gated)'} (floats ${f.seat.floats}, reveal ${f.seat.minRevealMm}+${f.seat.revealSpreadMm} mm)${f.seat.visibility ? ` ${f.seat.visibility.visible ? 'VISIBLE' : 'unseen'} ${JSON.stringify(f.seat.visibility.pitches)}` : ''}` : '';
+    const seat = f.seat ? ` seat ${f.seat.pass ? 'ok' : f.seat.counts ? 'FAIL' : f.seat.visibility?.visible === false ? 'off (unseen, not counted)' : 'off (not gated)'} (${f.seat.mode}: set ${f.seat.set}, round ${f.seat.round}, lip ${f.seat.lip}, crossing ${f.seat.crossing}, floats ${f.seat.floats}; reveal ${f.seat.minRevealMm}, spread ${f.seat.revealSpreadMm} mm)${f.seat.visibility ? ` ${f.seat.visibility.visible ? 'VISIBLE' : 'unseen'} ${JSON.stringify(f.seat.visibility.pitches)}` : ''}` : '';
     console.log(`   ${f.kind}${f.round ? '' : ' (not round)'} ${f.slot} at ${f.fwdOfTrunnionMm} mm fwd of trunnion, half ${f.halfExtentMm} mm: offset ${f.offsetMm} mm (u ${f.duMm}, v ${f.dvMm})${seat}`);
   }
   tank.dispose?.();
