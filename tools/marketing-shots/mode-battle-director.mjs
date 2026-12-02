@@ -738,7 +738,9 @@ export function installModeBattleDirector() {
     'tank:spotted', 'player:spotted', 'battle:ended', 'ending:begin', 'ending:done', 'tank:ram', 'tank:impact',
     'killcam:start', 'killcam:done', 'player:reload',
     // the match modes' own events (game/state.ts drains matchModes emit('mode_x') onto the bus as 'mode:x')
-    'mode:ball_hit', 'mode:goal_scored', 'mode:flag_taken', 'mode:flag_captured', 'mode:flag_dropped'];
+    'mode:ball_hit', 'mode:goal_scored', 'mode:flag_taken', 'mode:flag_captured', 'mode:flag_dropped',
+    // Sword Tanks (sword-tanks-281): a blade's strike and two blades' clash (the solo bus's, at the contact)
+    'tank:blade', 'tank:clash'];
   const COPY = ['shooterId', 'id', 'targetId', 'attackerId', 'killerId', 'cause', 'kind', 'isPlayer', 'shellType',
     'shellName', 'caliberMm', 'rocket', 'destroyed', 'ammoRacked', 'fireStarted', 'damage', 'module', 'state',
     'burning', 'team', 'speedMps', 'beat', 'specId', 'shellId', 'muzzleIndex', 'by'];

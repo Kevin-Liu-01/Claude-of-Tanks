@@ -7225,6 +7225,20 @@
    "home": "modes/combined_arms"
   },
   {
+   "path": "media/site50-r14/home/modes/sword_tanks-640.webp",
+   "bytes": 30290,
+   "sha256": "7206ff14610aaf5786e534aa1534ce53b0c5381dc9c48cc6350d8fb1c8cf4d29",
+   "source": "sword-tanks-281-notes/shots r3 modes/sword_tanks c012.png (provisional)",
+   "home": "modes/sword_tanks"
+  },
+  {
+   "path": "media/site50-r14/home/modes/sword_tanks.webp",
+   "bytes": 93008,
+   "sha256": "00e3e9196fc706c296f1c5da7c6a4d9f7ea64d70bc158f7cd51a69d971069a84",
+   "source": "sword-tanks-281-notes/shots r3 modes/sword_tanks c012.png (provisional)",
+   "home": "modes/sword_tanks"
+  },
+  {
    "path": "media/site50-r14/home/modes/capture_the_flag-640.webp",
    "bytes": 35872,
    "sha256": "3f1fba64acce5db6c1880678c4701db67a1393706880dc21c1a4bb87b0153360",
