@@ -375,6 +375,10 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/roster-read-guard.selftest.mjs': outside('its planted files under tmpdir'),
   'tools/changed-only/resolver.selftest.mjs': outside('its declared fixture repository (SELFTEST_DECLARED_INPUTS)'),
   'tools/changed-only/world.selftest.mjs': outside('its declared fixture repository (SELFTEST_DECLARED_INPUTS)'),
+  // arch-30: the rows key mode's receipts work on a fixture fleet they write under tmpdir (rows-fixture.test-support.mjs)
+  'tools/changed-only/rows-keys.selftest.mjs': outside('its fixture fleet under tmpdir (rows-fixture.test-support.mjs)'),
+  'tools/changed-only/rows-fixture.test-support.mjs': outside('the fixture fleet it writes under tmpdir'),
+  'tools/changed-only/rows-trace.mjs': cli('the tree --root names (a scratch copy of this checkout, or a fixture), and its coverage and moved-row reports under tmpdir'),
   'tools/selftest-cache-dir.selftest.mjs': outside('the fixture repositories it creates under tmpdir'),
   'tools/shared-main-preflight.selftest.mjs': outside('the fixture repositories it creates under tmpdir'),
   'tools/capture-backfill.selftest.mjs': outside('its private lock directories under tmpdir (a holder\'s render slot file)'),

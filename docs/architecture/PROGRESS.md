@@ -549,3 +549,67 @@ One entry per round: what was found, what changed, the checks run and what the p
   uncached: all 15 browser receipts PASS; of 1,980 Node receipts, 3 reds, none reading the change and all under
   public/media or tools/marketing-shots (og-images and media-freshness as on the base; media-library's thumbnail lock,
   which integ's 280.1 media-library commit owns).
+
+## Round 30: arch-30, a step that builds no tank is keyed on its rows alone (281, 2026-12-01)
+
+- The class, measured by seat-search-279 on 280's tools: one re-seat marked every per-id step, the GPU steps included, on
+  all 313 tanks. Each step keys every table the fleet's build reaches (fingerprint.mjs `buildReadTables`), and the crew
+  seats sat in the anatomy rows. The fit itself (about 460 CPU-min over the fleet) builds no tank, yet it was keyed on
+  the shared core and every builder group on the id's chain.
+- Ruling (Main, 2026-12-01). The seats get their own table and step, which the seat lane builds. Arch builds the key
+  machinery, under four conditions: runtime proof, not only static; the declared rows alone; the roster and the spec
+  chain kept; and the mode joins the step definition, with the rekey bootstrapping the step.
+- Mechanism (tools/changed-only):
+  - `keys: 'rows'` (steps.mjs ROWS_ENTRY_EXPORTS): inKey = H(schema, toolchain, tool', roster, rows).
+    - tool' walks the tool through the shared core and stops at the fleet entries and loaders.
+    - rows are its rowReads and the spec rest row, over the spec chain.
+  - A tool that imports more than a listed data lookup from an entry is refused and keyed as a builder step, with the
+    reason in `rowsRefused`. So is one that reaches a group file or an unnamed table, or runs with no spec rows.
+    - Main's wording was "run on every id". Builder keys are the same fallback, sound and narrower.
+  - `rowReads` may name a projection, `{ table, omit }`, a denylist. rows-child hashes it in the table's own convention.
+  - TABLES `rowReadsOnly`: a build-read table that keys only the steps naming it, the SPEC_COMBAT pattern.
+  - `keys` joins the step definition. KEYS_273/274/279 key every step with its builders, so `rekeyManifest` leaves a rows
+    step due on every id (its bootstrap).
+  - The runtime proofs live in `rows-trace.mjs`:
+    - `--coverage`: once the tool calls `fleetLoaded()` (fleet-loaded.mjs, v8.takeCoverage), every function that runs
+      must lie in tool' or a keyed table. This catches what a static walk cannot, such as a builder function an entry
+      registered in a core registry.
+    - `--rows=<table>[:fields]` moves every non-integer number in the table (rows-perturb.mjs). A step whose rows follow
+      must key what moved. `--rows=crewSeats` is the seat trace, and `--rows=unnamed` moves every table a rows step does
+      not key.
+- Receipts, pass rules written first (~/cot-lanes/arch-governance/r30/PASS-RULES.md):
+  - `rows-keys.selftest` (R1–R12) runs on a fixture fleet whose rows come from rows-child itself:
+    - a plateFits or eraPlates edit marks no crew id (control: reading the whole row, it marks a1 and a2);
+    - a turretRing edit marks a1 and a2, the ids built on it;
+    - a builder edit marks no crew id, and a core edit inside tool' marks every id, outside it none;
+    - a crew edit marks no other step (rowReadsOnly);
+    - control: keyed on the tool alone, the turretRing edit is missed;
+    - every refusal falls back to builder keys and names its cause;
+    - the rekey bootstraps the step.
+  - `rows-trace.selftest` (R14–R15) has planted controls:
+    - a builder hook run through a registry, and a tool that never marks, both fail;
+    - an omitted field moves nothing, while a planted read of it fails;
+    - the seat trace fails a builder step that follows the crew rows unnamed.
+    - It also checks that the listed entry names are data.
+  - `fleet-partition.selftest` holds every rows step to its mode on the real tree. It is vacuous on main, which has no
+    rows step yet.
+- Proven on the seat branch (item/seat-search-279 5b3fff95bf), merged onto a detached probe and thrown away:
+  - As committed (`rowReads: [SPEC_COMBAT]`), the partition clause refuses crewSeats, naming `auxiliaryRoofGuns` and
+    `combatAnatomy`. The tool's entry imports pass the allowlist (the tankFactory load and `ALL_TANK_IDS`).
+  - With `rowReads: [{ table: 'combatAnatomy', omit: ['plateFits', 'eraPlates'] }, SPEC_COMBAT, 'auxiliaryRoofGuns']`
+    and crewSeats `rowReadsOnly`, the mode holds on all 313 ids.
+  - With a `fleetLoaded()` mark added to gen-crew-seats, coverage on m1a1 finds nothing outside tool'.
+  - Moving every plateFits and eraPlates number (769,654) leaves m1a1's seats unchanged. Moving turretRing moves them,
+    and they are keyed.
+- Owed by the seat lane, before its bootstrap records keys:
+  - the rowReads above, `rowReadsOnly` on crewSeats, and the `fleetLoaded()` call;
+  - `rows-trace --rows=crewSeats` over the CPU steps on a sample;
+  - `--rows=unnamed --coverage` for crewSeats.
+- Results, uncached:
+  - `npm run test:lane`: 68 of 69 receipts pass. The one red, selftest-tiers, wants `node tools/test-audit.mjs --write`
+    for the two new receipts, which integ runs at merge.
+  - Every changed-only receipt passes. `fresh.selftest` reads all 11 steps × 313 ids as current against the committed
+    fingerprints, so no existing key moved.
+  - The warranted manual checks pass: `test:heavy -- fleet --only=balance-keys` and
+    `test:heavy -- world --only=destruction-slab-kinds`.
+  - Typecheck and oxlint are clean.

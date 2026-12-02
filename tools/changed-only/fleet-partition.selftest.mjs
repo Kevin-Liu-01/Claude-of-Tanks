@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { accessorPin, createGraph, dynamicSites, h16 } from './graph.mjs';
 import { balanceTokens, computeState, emptyManifest, parseGroupLoaders, recordStep, refreshComponents, resolveChanged } from './fingerprint.mjs';
 import { BALANCE, CPU_FIXPOINT_STEPS, DECLARED_DYNAMIC, FLEET_API_TOKENS, FLEET_API_USERS, GROUP_LOADERS_FILE, LOADER_FILES, PER_ID_ACCESSORS,
-  PROCESS_MARKER_ENV, SCHEDULING_ENV, SPEC_COMBAT, SPEC_REST, STEPS, TABLES, WORLD_STEPS, isCatalogFile, gpuChunks } from './steps.mjs';
+  PROCESS_MARKER_ENV, rowReadName, rowReadTable, SCHEDULING_ENV, SPEC_COMBAT, SPEC_REST, STEPS, TABLES, WORLD_STEPS, isCatalogFile, gpuChunks } from './steps.mjs';
 import { browserIdCap } from '../browser-id-chunks.mjs';
 import { declaredNotInput, tableFileList } from './globs.mjs';
 import { tokenPin } from './world.mjs';
@@ -78,6 +78,25 @@ assert.deepEqual(state.toolchainParts.map((part) => part.slice(0, part.indexOf('
   'the toolchain keys the schema, Node, the platform and the lock alone');
 assert.deepEqual(state.globalReasons, [], 'the fleet decomposes');
 for (const step of STEPS) assert.ok(state.steps[step.name].decomposed, `${step.name}: ${state.steps[step.name].reasons.join('; ')}`);
+// (arch-30) a rows step (steps.mjs `keys: 'rows'`) holds its mode on the real fleet: not refused, its closure clear of every
+// builder group, keyed on its rowReads, the spec rest and its own input files alone. A rowReadsOnly table keys only the
+// steps naming it. (Fixture proofs of both, refusals included: rows-keys.selftest.mjs.)
+const groupFileSet = new Set(Object.values(state.partition.groups).flat());
+const rowsSteps = STEPS.filter((step) => step.keys === 'rows');
+for (const step of rowsSteps) {
+  const entry = state.steps[step.name];
+  assert.deepEqual([entry.keys, entry.rowsRefused], ['rows', []], `${step.name}: its rows mode is refused: ${entry.rowsRefused?.join('; ')}`);
+  assert.deepEqual(entry.toolFiles.filter((file) => groupFileSet.has(file)), [], `${step.name}: its closure reaches builder group files`);
+  const inputs = step.outputs.filter((table) => TABLES[table]?.inputField).map((table) => `${table}.${TABLES[table].inputField}`);
+  assert.deepEqual(entry.rowTables, [...new Set([...(step.rowReads ?? []).map(rowReadName), SPEC_REST, ...inputs])].sort(),
+    `${step.name}: keyed on its rowReads, the spec rest and its own input files alone`);
+}
+for (const [table] of Object.entries(TABLES).filter(([, declaration]) => declaration.rowReadsOnly)) {
+  for (const [name, entry] of Object.entries(state.steps)) {
+    assert.equal(entry.rowTables.includes(table), Boolean(entry.step.rowReads?.map(rowReadTable).includes(table)),
+      `${name}: the rowReadsOnly table ${table} only through its rowReads`);
+  }
+}
 assert.ok(state.ids.length >= 200, 'the roster is read');
 
 // Registry agreement: each id's group has a demand loader, and every loader module is one the eager tool factory
@@ -261,4 +280,4 @@ assert.ok(graph.edges(join(root, 'tools/browser-id-chunks.mjs')).exec.has(join(r
 assert.ok(declaredNotInput(DECLARED_DYNAMIC['tools/browser-id-chunks.mjs'], capsTable) && !declaredNotInput({}, capsTable),
   'control: only the scheduleOnly declaration takes the table out of the key');
 
-console.log(`changed-only fleet-partition.selftest: PASS (${state.ids.length} ids, ${Object.keys(state.groups).length} groups, core ${state.partition.core.length} files; kit marks ${marked.ids.length}; ${state.world.ids.length} maps, a ${t90Group} edit marks ${remarked.ids.length})`);
+console.log(`changed-only fleet-partition.selftest: PASS (${state.ids.length} ids, ${Object.keys(state.groups).length} groups, core ${state.partition.core.length} files; kit marks ${marked.ids.length}; ${state.world.ids.length} maps, a ${t90Group} edit marks ${remarked.ids.length}; ${rowsSteps.length} rows step(s) hold their mode)`);
