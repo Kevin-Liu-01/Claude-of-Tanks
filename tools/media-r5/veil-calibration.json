@@ -9,6 +9,7 @@
   { "take": "s306-cv9035dk-caldera", "plan": "cc5cec98b0", "frameRunMs": 200, "modelMeanMs": 0 },
   { "take": "s343-t49-frontier", "plan": "cc5cec98b0", "frameRunMs": 200, "modelMeanMs": 500 },
   { "take": "s325-tunguska-m-whiteout", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 0 },
-  { "take": "s330-ttd-coastal", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 0 }
+  { "take": "s330-ttd-coastal", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 0 },
+  { "take": "s335-strv152-winter", "plan": "354bdd88d4", "frameRunMs": 700, "modelMeanMs": 0 }
  ]
 }
