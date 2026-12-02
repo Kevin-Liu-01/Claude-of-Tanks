@@ -6,7 +6,7 @@
 // entry of a released world is stale.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { allocSites, drawnVerdict, installBattleDraws, judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, shaderLinks, slopeRule } from './garage-return-memory.mjs';
+import { allocSites, drawnVerdict, installBattleDraws, installWarmGrows, judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, shaderLinks, slopeRule } from './garage-return-memory.mjs';
 
 const garage = (series) => series.map((r, i) => ({ point: 'garage-after-gc', battle: i + 1, ...r }));
 const flat = garage([2200, 2260, 2240, 2290, 2270, 2300].map((mb) => ({ rendererMb: mb, gpuMb: 2600, jsHeapUsedMb: 240 })));
@@ -246,4 +246,32 @@ assert.equal(registryV3([]).pass, null, 'v3: no readings, no verdict');
   if (saved.win === undefined) delete globalThis.window; else globalThis.window = saved.win;
 }
 
-console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry; D v2 needs a FIX rebuild within the BASE-against-BASE noise and a control that fails; the shader check fails its planted program and nothing else; the battle-draws census keeps its marks, window, owners and first use');
+// (ruinspires-gpu-step-281) --warm-grows: a batch's first sight and each change of its allocated room, under the batch
+// roots; the warm's floor batch grown to the bodies' room reads as one change from 1024; a non-batch child is not read
+{
+  const saved = { raf: globalThis.requestAnimationFrame, win: globalThis.window, now: performance.now };
+  let tick = null, t = 0;
+  globalThis.requestAnimationFrame = (f) => { tick = f; };
+  performance.now = () => t;
+  const batch = (name, n) => ({ isBatchedMesh: true, name, geometry: { getAttribute: () => ({ count: n }) } });
+  const warm = batch('fx-fracture-bodies', 1024), body = batch('fx-fracture-bodies', 65536);
+  const root = { userData: { fractureBatch: {} }, children: [warm, { name: 'plain', geometry: { getAttribute: () => ({ count: 9 }) } }] };
+  const scene = { traverse: (f) => { f(scene); f(root); } };
+  globalThis.window = { __DEBUG: { scene }, __BR279_BATTLE: 1 };
+  installWarmGrows();
+  const frame = (ms) => { t += ms; tick(); };
+  frame(16); frame(16);
+  warm.geometry = { getAttribute: () => ({ count: 65536 }) };
+  frame(16);
+  root.children.push(body);
+  frame(16); frame(16);
+  const ev = window.__WARM_GROWS(1);
+  assert.deepEqual(ev.map((e) => [e.from, e.to]), [[null, 1024], [1024, 65536], [null, 65536]], `warm-grows events: ${JSON.stringify(ev)}`);
+  assert.equal(window.__WARM_GROWS(2).length, 0, 'events are per battle');
+  // control: the grown batch read once (a read that never looks again) would miss the grow
+  assert.ok(ev.some((e) => e.from === 1024 && e.to === 65536), 'the floor batch grown to the room reads as a change from 1024');
+  globalThis.requestAnimationFrame = saved.raf; performance.now = saved.now;
+  if (saved.win === undefined) delete globalThis.window; else globalThis.window = saved.win;
+}
+
+console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry; D v2 needs a FIX rebuild within the BASE-against-BASE noise and a control that fails; the shader check fails its planted program and nothing else; the battle-draws census keeps its marks, window, owners and first use; warm-grows reads every batch room as it changes');

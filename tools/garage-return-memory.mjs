@@ -89,6 +89,9 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // logs the battle's programs over 30 draws a frame (ANGLE Metal keeps GPU memory per draw of a heavy program past ~30);
     // and at a drive's end, each program's most before and after its 10th second, with owners (<label>.battle-draws.json)
     battleDraws: argv.includes('--battle-draws'),
+    // (--warm-grows, ruinspires-gpu-step-281) every fracture batch's allocated room, each frame: a batch's first sight and
+    // each change (a warm caster's batch at the 1,024-vertex floor grown to the bodies' room when a body joins it)
+    warmGrows: argv.includes('--warm-grows'),
     // (--scene-trace, ruinspires-gpu-step-279) through the drive, every 250 ms: three's geometry count and the scene's objects;
     // a tick that adds or removes 20+ objects logs them grouped by ancestor names, type and name; plus every rAF interval
     // (the frame-time rule's p99 and freezes)
@@ -211,6 +214,31 @@ export function parseArgs(argv = process.argv.slice(2)) {
  * --draw-window), the window's owners (the objects three drew it for, by name stem) and when it first drew. One census
  * (roster-growth-279's per-battle maxima; ruinspires-gpu-step-279's drive marks, window, owners and first use folded in).
  */
+/** In-page (--warm-grows): the fracture batches' rooms (fractureBatch.ts) under the batch roots, read each frame; the
+ *  roots (userData.fractureBatch) found again every 2 s. Events: { wall, battle, name, from (null: first sight), to }. */
+export function installWarmGrows() {
+  const events = [];
+  const seen = new WeakMap();
+  let roots = [], found = -Infinity;
+  const tick = () => {
+    const now = performance.now();
+    if (now - found > 2000) {
+      found = now; roots = [];
+      window.__DEBUG?.scene?.traverse?.((x) => { if (x.userData?.fractureBatch) roots.push(x); });
+    }
+    for (const r of roots) for (const c of r.children) {
+      if (!c.isBatchedMesh) continue;
+      const n = c.geometry?.getAttribute?.('position')?.count ?? 0;
+      const was = seen.get(c);
+      if (was !== n) events.push({ wall: Date.now(), battle: window.__BR279_BATTLE ?? 0, name: c.name, from: was ?? null, to: n });
+      seen.set(c, n);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  window.__WARM_GROWS = (battle) => events.filter((e) => battle == null || e.battle === battle);
+}
+
 export function installBattleDraws() {
   const byBattle = new Map(); // battle -> Map<WebGLProgram, max draws a frame>
   const totals = new Map(); // battle -> max draws a frame (all programs)
@@ -1496,6 +1524,7 @@ export async function runGarageReturnMemory(o) {
     page.on('pageerror', (error) => report.errors.push(String(error?.message ?? error).slice(0, 300)));
     await page.evaluateOnNewDocument(installGlCensus, { shaders: o.shaderCensus });
     if (o.battleDraws) await page.evaluateOnNewDocument(installBattleDraws);
+    if (o.warmGrows) await page.evaluateOnNewDocument(installWarmGrows);
     if (o.bufferCensus) await page.evaluateOnNewDocument(installBufferCensus, o.bufferCensusMinKb);
     if (o.allocTrace) await page.evaluateOnNewDocument(installAllocTrace);
     await page.evaluateOnNewDocument(() => {
@@ -1566,7 +1595,7 @@ export async function runGarageReturnMemory(o) {
           const big = measureTree(rows, rootPid).processes.filter((p) => p.type === 'renderer' || p.type === 'gpu-process').map((p) => p.pid);
           const foot = big.length ? parseFootprint(await run('/usr/bin/footprint', ['--noCategories', '-f', 'bytes', ...big.flatMap((pid) => ['-p', String(pid)])])) : new Map();
           const tree = measureTree(rows, rootPid, foot);
-          const e = { point: 'gpu-trace', battle, tMs: at - t0, rendererMb: Math.round(tree.rendererMb), gpuMb: Math.round(tree.gpuMb), treeMb: Math.round(tree.treeMb), footprintRead: foot.size > 0 };
+          const e = { point: 'gpu-trace', battle, tMs: at - t0, at, rendererMb: Math.round(tree.rendererMb), gpuMb: Math.round(tree.gpuMb), treeMb: Math.round(tree.treeMb), footprintRead: foot.size > 0 };
           if (o.gpuCategories) {
             const gpuPid = tree.processes.find((p) => p.type === 'gpu-process')?.pid;
             if (gpuPid) e.gpuCategories = parseFootprintCategories(await run('/usr/bin/footprint', ['-p', String(gpuPid)]));
@@ -2000,6 +2029,8 @@ export async function runGarageReturnMemory(o) {
         if (!leave) throw new Error('no LEAVE BATTLE drawn on the Settings pause');
         if (o.tier === 'phone') await page.touchscreen.tap(leave.x, leave.y); else await page.mouse.click(leave.x, leave.y);
       } else {
+        // (ruinspires-gpu-step-281) the watched battle's footprint trace too, from before the fast-forward to the leave
+        const watchedTrace = o.gpuTrace > 0 ? gpuTrace(battle) : null;
         if (o.ride) {
           // (--ride) the Reddit capture's watched take: fast-forward to contact (8 s at a time, at most 8 times), then ride
           // the nearest tank with an enemy within 180 m
@@ -2022,8 +2053,15 @@ export async function runGarageReturnMemory(o) {
           if (ride) await page.evaluate((id) => window.__DEBUG.watch?.rideId?.(id), ride.id);
         }
         await sleep(o.seconds * 1000);
+        if (watchedTrace) await watchedTrace.stop();
         if (o.tankRetainers) log(`  tank markers ${battle}: ${JSON.stringify(await page.evaluate(plantTankMarkers, battle))}`);
         await page.evaluate(() => window.__DEBUG.leaveBattleToGarage());
+      }
+      if (o.warmGrows) {
+        const ev = await page.evaluate((b) => window.__WARM_GROWS?.(b) ?? null, battle).catch(() => null);
+        appendFileSync(jsonl, `${JSON.stringify({ point: 'warm-grows', battle, events: ev })}\n`);
+        const grown = (ev ?? []).filter((e) => e.from !== null), made = (ev ?? []).filter((e) => e.from === null);
+        log(`  warm-grows ${battle}: ${made.length} batches made (${made.filter((e) => e.to <= 1024).length} at the floor), ${grown.length} rooms changed${grown.length ? `: ${JSON.stringify(grown.slice(0, 8))}` : ''}`);
       }
       await page.waitForFunction(readinessExpression('garage'), { timeout: 300_000, polling: 500 });
       await sleep(3000);
