@@ -79,6 +79,11 @@ if (sheet) writeFileSync(sheetPath, sheet.toBuffer('image/png'));
 
 // Each page shares its own card, and its /cn twin the Chinese one (src/presentation/localizedHtml.ts); the brand's
 // wordless cards serve both languages. /studio and room links take theirs from siteMetadata.ts.
+// (arch-35) The brand page (/brand, 274) shares the brand set's own OG card (tools/brand-marks.mjs og-logo.png), wordless, in
+// both languages; every other page shares its own card from OG_IMAGE_CARDS. This receipt read /brand as owing one of those
+// since 11-18 ("brand: no card named brand"), a red on every lane.
+const SHARES_BRAND_CARD = new Set(['brand']);
+const BRAND_CARD = `${SITE_ORIGIN}/brand/og-logo.png`;
 const cardOf = (route) => (route.id === 'notFound' ? '404' : route.id === 'game' ? 'game' : route.id.replace(/^docs(?=[A-Z])/, 'docs-').toLowerCase());
 const cardUrl = (card, locale) => `${SITE_ORIGIN}/${ogCardPath(card, locale).replace(/^public\//, '')}`;
 const metaImage = (html, key, selector = 'property') =>
@@ -87,6 +92,12 @@ for (const route of PUBLIC_ROUTE_RECORDS) {
   if (route.id === 'studio') continue;
   const file = ['index.html', '404.html'].includes(route.sourceHtml) ? route.sourceHtml : `site/${route.sourceHtml}`;
   const source = renderProductStats(readFileSync(new URL(file, root), 'utf8'));
+  if (SHARES_BRAND_CARD.has(route.id)) {
+    assert.equal(metaImage(source, 'og:image'), BRAND_CARD, `${file} shares the brand set's card`);
+    assert.equal(metaImage(localizeHtmlDocument(source, route, 'zh-CN'), 'og:image'), BRAND_CARD, `/cn ${route.pathname} shares the same wordless card`);
+    assert.ok(existsSync(new URL('public/brand/og-logo.png', root)), 'the brand card is rendered (tools/brand-marks.mjs)');
+    continue;
+  }
   const card = cardOf(route);
   assert.ok(OG_IMAGE_CARDS.some(([id]) => id === card), `${route.id}: no card named ${card}`);
   assert.equal(metaImage(source, 'og:image'), cardUrl(card, 'en'), `${file} shares its own card`);

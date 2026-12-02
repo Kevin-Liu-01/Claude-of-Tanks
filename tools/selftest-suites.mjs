@@ -1223,6 +1223,14 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/changed-only/deploy-objectives-step.selftest.mjs',
     // arch-26: a dependent that renders (the garage atlas) writes inside a bounded render hold; the others as CPU children
     'tools/changed-only/dependents.selftest.mjs',
+    // arch-36: the minimap plates' index tells a current plate from a stale one with no browser (the minimaps dependent)
+    'tools/minimap-plates.selftest.mjs',
+    // arch-31 (T-gen-4): a report page is held to its tool up to its generation date (report-doc.mjs), and the report pages
+    // to what their tools measure today (the manual reports suite)
+    'tools/report-doc.selftest.mjs',
+    'tools/report-docs-fresh.selftest.mjs',
+    // arch-34 (T-gen-4): the riding-parts manifest's rows are each tank's own (the regen chain's ridingParts step)
+    'tools/riding-parts-rows.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',
@@ -1590,6 +1598,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/presentation/notFoundSearchLoad.selftest.mjs',
     'src/presentation/seoMetadata.selftest.mjs',
     'tools/marketing-shots/og-images.selftest.mjs',
+    // arch-36: each social card's pin moves with its own inputs (title, framing, lockup) and no other card's
+    'tools/marketing-shots/og-cards-pins.selftest.mjs',
     // og-r2: a tank link shares its tank (the table, the cards, the rewrite)
     'tools/media-r5/tank-share.selftest.mjs',
     'src/ui/localeRouting.selftest.mjs',
@@ -2942,6 +2952,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/environment-shot-camera.selftest.mjs',
     'tools/water-shore-camera.selftest.mjs',
     'tools/map-probe-runtime.selftest.mjs',
+    // arch-36: a tool serving the game page from its own Vite server resolves the cot-i18n slices (the minimap bake 500ed)
+    'tools/game-page-servers.selftest.mjs',
     'tools/map-metrics.selftest.mjs',
     'tools/map-layout-metrics.selftest.mjs',
     // the horizons stream (2026-10-13, HB-1a): the horizon envelope reproduces H1's ring skylines (Verdant 1.72°, Titan 12.25°, Polders 0.71°)
@@ -3629,6 +3641,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/touchClimbRelease.selftest.mjs', // 2026-11-02 audit F8: leaving the battle releases a held climb
     'src/ui/mobileLayout.selftest.mjs',
     'src/ui/minimapOrientation.selftest.mjs',
+    'src/ui/minimapPlateVersion.selftest.mjs',
     'src/ui/minimapObjectives.selftest.mjs',
     // 2026-11-26 (map-icon-heading-278, Kevin: "make sure they actually face the right way, esp plane icons"): every
     // directional minimap icon's drawn nose against its heading, with its controls
@@ -3709,6 +3722,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/decorPlanWire.selftest.mjs',
     // 2026-11-02 audit R6: one worker-client pattern (a deadline from dispatch, messageerror, a fresh worker after a failure)
     'src/vehicles/workerClients.selftest.mjs',
+    // arch-35 (Main's TESTS-OWED from arch-34): the riding-parts worker prefetches every set the committed manifest names
+    'src/vehicles/ridingPartsWorkerPrefetch.selftest.mjs',
     'src/vehicles/fleetSpecRegistry.selftest.mjs',
     'src/vehicles/leopardRevolutionRegistry.selftest.mjs',
     'src/ui/spectatorSwitcher.selftest.mjs',

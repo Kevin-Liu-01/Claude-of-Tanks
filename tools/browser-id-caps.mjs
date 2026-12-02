@@ -36,8 +36,6 @@ export const BROWSER_ID_CAPS = Object.freeze({
   // 3 workers, whole fleet, 11 chunks of 24 (the last 87 ids rerun as 4 chunks of 22): at most 2.72 / 7.41 GB
   // (4 workers: 3.69 / 9.41 GB, four chunks past 8 GB)
   'fleet-surface-overlap-audit': 25,
-  // not measured: a whole-fleet run stops at its fingerprint check before any browser (as on main, 2026-10-31)
-  'fleet-freeze-snapshot': 60,
   // whole fleet at 60, 5 chunks of 51: 4.62 / 5.76 GB; 36 keeps a chunk near 3.5 GB
   'turret-parent-audit': 36,
   // a page per tank, as turret-parent-audit and track-clip-audit (4.2-4.6 GB at 51); smoke only (2 ids): 1.04 / 2.14 GB

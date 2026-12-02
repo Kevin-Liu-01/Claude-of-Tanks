@@ -493,9 +493,11 @@ async function aggregates(list, label) {
  * earlier dependent wrote) runs its check, and when that finds its output stale its write and the check again. In a dry
  * run each one that would be checked is listed.
  */
-async function dependents() {
-  const moved = new Set(summary.runs.filter((run) => run.code === 0 || run.dryRun).map((run) => run.step));
-  for (const dependent of DEPENDENTS) {
+async function dependents(phase) {
+  const moved = new Set([...summary.runs.filter((run) => run.code === 0 || run.dryRun).map((run) => run.step),
+    ...summary.dependents.filter((entry) => entry.wrote || entry.dryRun).map((entry) => entry.step)]);
+  // (arch-36) a dependent of the world steps (phase 'world': the minimap plates) runs after them; the others after the tank steps
+  for (const dependent of DEPENDENTS.filter((entry) => (entry.phase ?? 'fleet') === phase)) {
     const after = dependent.after.filter((name) => moved.has(name));
     if (!after.length) continue;
     const entry = { step: dependent.name, after };
@@ -503,6 +505,9 @@ async function dependents() {
     if (DRY) { log(`[regen] ${dependent.name}: would check ${dependent.tool} (after ${after.join(', ')})`); entry.dryRun = true; moved.add(dependent.name); continue; }
     const check = () => runChild([dependent.tool, ...dependent.check], { niced: true, timeoutS: 900, label: `${dependent.name}-check` });
     if ((await check()).code === 0) { log(`[regen] ${dependent.name}: current (after ${after.join(', ')})`); entry.wrote = false; continue; }
+    // (arch-36) --no-gpu renders nothing: a dependent whose write renders (`hold`) is checked and left stale, as a GPU step
+    // is left due. The minimap plates follow a CPU step (collision), so without this a --no-gpu chain opened a render hold.
+    if (NO_GPU && dependent.hold) { log(`[regen] ${dependent.name}: stale, left for a chain with the GPU (--no-gpu)`); entry.wrote = false; entry.leftStale = 'no-gpu'; continue; }
     // (arch-26) a dependent that renders writes inside a capture hold of its class (changed-only/dependents.mjs)
     const write = await runDependentWrite(dependent, { runChild, runInCaptureHold, childEnv, log });
     if (write.code !== 0) throw new Error(`${dependent.name} failed (exit ${write.code}); output in ${write.out}`);
@@ -590,7 +595,8 @@ async function checkAll() {
     log(`[regen] ${definition.name} --check: ${run.code === 0 ? 'PASS' : `FAIL (${run.out})`}`);
   }
   await aggregates(POST_AGGREGATES, 'post');
-  for (const dependent of DEPENDENTS) {
+  // (arch-36) --no-world checks no dependent of the world steps (the minimap plates), as it checks no world step
+  for (const dependent of DEPENDENTS.filter((entry) => !NO_WORLD || (entry.phase ?? 'fleet') !== 'world')) {
     const run = await runChild([dependent.tool, ...dependent.check], { niced: true, timeoutS: 900, label: `${dependent.name}-check` });
     summary.dependents.push({ step: dependent.name, check: run.code === 0 ? 'pass' : 'fail', code: run.code });
     log(`[regen] ${dependent.name} check: ${run.code === 0 ? 'PASS' : `FAIL (${run.out})`}`);
@@ -654,7 +660,7 @@ try {
       }
       if (!ran || DRY || IDS) break;
     }
-    await dependents();
+    await dependents('fleet');
     // The world steps last: a wreck donor's build reads the fleet's settled rows. A pass that moves nothing ends it (a
     // wreck plan whose donors changed re-keys its own map and its collision shards once more).
     if (!NO_WORLD && WORLD_NAMES.some(selected)) for (let pass = 1; pass <= MAX_PASSES; pass++) {
@@ -662,6 +668,7 @@ try {
       for (const name of WORLD_NAMES.filter(selected)) if (await step(name, { forceFull: ALL && pass === 1, restrict: pass > 1 })) moved = true;
       if (!moved || DRY || IDS) break;
     }
+    await dependents('world');
     const state = await fresh();
     const names = STEPS.filter((entry) => selected(entry.name) && (!NO_GPU || entry.device !== 'gpu')).map((entry) => entry.name);
     const worldNames = NO_WORLD ? [] : WORLD_NAMES.filter(selected);

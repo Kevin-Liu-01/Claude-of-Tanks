@@ -1,4 +1,5 @@
 import { installMedalToasts } from './medalToast.ts';
+import { minimapAssetUrl } from './minimapAssetUrl.ts';
 import { MEDALS } from '../game/serviceRecord.ts';
 import { getSupportedLocales, setLocale } from './i18n.ts';
 /** Isolated, presentation-only battle. No renderer, tank builders or simulation loop. */
@@ -74,7 +75,7 @@ async function prepare(): Promise<void> {
     matchModeState:{id:focus==='aircraft'?'ac130':'zone_control',score:{alpha:240,bravo:180},target:750},
     auxiliaryKeyLabels:{smoke:'G',lights:'N',roofGun:'B',atgm:'Q'},
     aim:{distM:240,shellSlot:0,reload:{t:0,totalS:6},shells:[{name:'M829A2',type:'APFSDS',count:24},{name:'M830',type:'HEAT',count:12},{name:'M908',type:'HE',count:8}]}};
-  await Promise.all([healthPanel(hud.root),hud.buildMinimapFromAsset({size:1200,minY:0,maxY:80,getHeightAt:()=>0,getGroundType:()=> 'grass'},'/minimaps/verdant.webp'),document.fonts.ready]);
+  await Promise.all([healthPanel(hud.root),hud.buildMinimapFromAsset({size:1200,minY:0,maxY:80,getHeightAt:()=>0,getGroundType:()=> 'grass'},minimapAssetUrl('verdant')),document.fonts.ready]);
   hud.setMode('battle'); for(let i=0;i<31;i++)hud.update(frame);
   bus.emit('tank:destroyed',{id:tanks[8]!.id,killerId:player.id,cause:'fire'});
   bus.emit('shell:hit',{attackerId:player.id,targetId:tanks[8]!.id,attackerName:'Vanguard',targetName:'T-90M',targetSpecId:'t90am',attackerSpecId:'m1a1_abrams_hc',

@@ -10,6 +10,7 @@
 // Rasters draw each master onto a canvas in one headless browser (3 GB heap), so only pure-path SVGs are size-faithful;
 // the marks are pure paths by design. Run node tools/sync-brand-marks.mjs after this for the boot card.
 import { launchGuardedBrowser } from './browser-launch.mjs';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -189,25 +190,7 @@ const masters = {
   const motion = brandMarkMotionSVG(106, PAPER, TUNGSTEN).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
   masters['title-card.svg'] = lockupTall(PAPER, TUNGSTEN, `<g class="cot-mark--motion">${place(motion, TANK, TALL.x, TALL.top, TALL.width)}</g>`);
 }
-// (arch-26) --check: the SVG masters against public/brand, nothing written, no browser (tools/generated-freshness.selftest.mjs);
-// the rasters and manifest need the browser and stay unchecked
-if (process.argv.includes('--check')) {
-  const stale = Object.entries(masters).filter(([name, text]) => {
-    try { return readFileSync(join(OUT, name), 'utf8') !== text; } catch { return true; }
-  }).map(([name]) => name);
-  if (stale.length) {
-    console.error(`brand-marks: ${stale.length} SVG master(s) differ from src/ui/brandMark.ts: ${stale.join(', ')}; run node tools/brand-marks.mjs`);
-    process.exit(1);
-  }
-  console.log('brand-marks:', Object.keys(masters).length, 'SVG masters current');
-  process.exit(0);
-}
-mkdirSync(OUT, { recursive: true });
-for (const [name, text] of Object.entries(masters)) writeFileSync(join(OUT, name), text);
-console.log('brand-marks:', Object.keys(masters).length, 'SVG masters');
-if (process.argv.includes('--svg')) process.exit(0);
-
-// ---- rasters: [file, master, width, height, ground]
+// ---- rasters: [file, master, width, height]
 const IOS = [20, 29, 40, 58, 60, 76, 80, 87, 120, 152, 167, 180, 1024];
 const MACOS = [16, 32, 64, 128, 256, 512, 1024];
 const rasters = [
@@ -223,6 +206,98 @@ const rasters = [
   ['mark-1024.png', 'mark.svg', 1024], ['mark-paper-1024.png', 'mark-paper.svg', 1024],
   ['lockup-2400.png', 'lockup.svg', 2400], ['lockup-paper-2400.png', 'lockup-paper.svg', 2400],
 ];
+// the OG brand card (1200x630): the tall lockup on graphite, a tungsten glow from the foot; and the lockup alone on a
+// clear card (og-logo-transparent.png, which the featured encodes lay over their stills)
+const [, , lw, lh] = /viewBox="([^"]+)"/.exec(masters['lockup-tall.svg'])[1].split(' ').map(Number);
+const cardW = 820, cardH = Math.round(cardW * lh / lw);
+const lockupImage = `<image href="data:image/svg+xml;base64,${Buffer.from(masters['lockup-tall.svg']).toString('base64')}" `
+  + `x="${(1200 - cardW) / 2}" y="${Math.round((630 - cardH) / 2)}" width="${cardW}" height="${cardH}"/>`;
+const card = svg('0 0 1200 630', '<defs><radialGradient id="g" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#f0a030" stop-opacity=".18"/>'
+  + `<stop offset="1" stop-color="#f0a030" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="630" fill="${GROUND}"/>`
+  + '<rect width="1200" height="630" fill="url(#g)"/>' + lockupImage);
+const clear = svg('0 0 1200 630', lockupImage);
+// (arch-35) each raster records the digest of the SVG it was drawn from, so the check holds a raster to its master
+// without a browser: a master whose bytes moved reads its rasters stale
+const sourceDigest = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
+const sources = { ...masters, 'og-logo.svg': card, 'og-logo-clear.svg': clear };
+
+// ---- favicon.ico (16, 32, 48) and the Windows tile's ico: ICONDIR, one ICONDIRENTRY per image, then the PNG payloads
+const ico = (files, pngOf) => {
+  const images = files.map(pngOf);
+  const header = Buffer.alloc(6 + 16 * images.length);
+  header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(images.length, 4);
+  let offset = header.length;
+  files.forEach((file, index) => {
+    const size = Number(/-(\d+)\.png$/.exec(file)[1]);
+    const entry = 6 + 16 * index;
+    header.writeUInt8(size % 256, entry); header.writeUInt8(size % 256, entry + 1);
+    header.writeUInt16LE(1, entry + 4); header.writeUInt16LE(32, entry + 6);
+    header.writeUInt32LE(images[index].length, entry + 8); header.writeUInt32LE(offset, entry + 12);
+    offset += images[index].length;
+  });
+  return Buffer.concat([header, ...images]);
+};
+const ICO_FILES = ['favicon-16.png', 'favicon-32.png', 'favicon-48.png'];
+const browserconfig = `<?xml version="1.0" encoding="utf-8"?>\n<!-- ${NOTICE} -->\n<browserconfig><msapplication><tile>`
+  + '<square150x150logo src="/brand/mstile-150.png"/><square310x310logo src="/brand/mstile-310.png"/>'
+  + `<TileColor>${GRAPHITE}</TileColor></tile></msapplication></browserconfig>\n`;
+
+// ---- the set's manifest: every file, its size, what it is for, and each raster's source digest
+const purpose = {
+  'mark.svg': 'the mark on dark', 'mark-paper.svg': 'the mark on paper', 'mark-mono.svg': 'one colour, paper', 'mark-mono-ink.svg': 'one colour, ink',
+  'mark-metal.svg': 'the mark in brushed metal (Garage signs)',
+  'mark-motion.svg': 'the living mark (CSS loop)', 'favicon.svg': 'browser tab (32 cell master)', 'favicon-16.svg': 'browser tab at 16 px (16 cell master)',
+  'favicon-mark.svg': 'the mark on the tab tile (48 and 192 px)',
+  'app-icon.svg': 'app icon master (full bleed)', 'maskable.svg': 'maskable and tile master (80 % safe zone)',
+  'social-avatar.svg': 'X / GitHub avatar', 'lockup.svg': 'horizontal lockup on dark', 'lockup-paper.svg': 'horizontal lockup on paper',
+  'lockup-mono.svg': 'horizontal lockup, one colour', 'lockup-tall.svg': 'the mark over the one-line wordmark, on dark',
+  'lockup-tall-paper.svg': 'the mark over the one-line wordmark, on paper', 'logo-full.svg': 'Garage sign source (the horizontal lockup)', 'lockup-boot.svg': 'the boot card: the tank beside the stacked words',
+  'logo-full-metal.svg': 'Garage sign source in brushed metal', 'title-card.svg': 'the living mark over the one-line wordmark (brand motion)',
+  'og-logo.svg': 'OG brand card',
+};
+const items = [...Object.keys(masters), 'og-logo.svg'].map((file) => ({ file, use: purpose[file] ?? '' }))
+  .concat(rasters.map(([file, master, width, height]) => ({ file: file.replace(/^\.\.\//, '../'), from: master, size: `${width}x${height ?? width}`,
+    fromSha256: sourceDigest(sources[master]) })))
+  .concat([{ file: 'og-logo.png', from: 'og-logo.svg', size: '1200x630', fromSha256: sourceDigest(card) },
+    { file: 'og-logo-transparent.png', from: 'lockup-tall.svg', size: '1200x630', fromSha256: sourceDigest(clear) },
+    { file: 'favicon.ico', sizes: '16,32,48' },
+    { file: '../favicon.ico', sizes: '16,32,48' }, { file: '../browserconfig.xml', use: 'Windows tile' }]);
+const manifest = `${JSON.stringify({
+  libraryId: 'claude-of-tanks-brand-245', author: 'Kevin B. Liu', copyright: 'Copyright © 2026 Kevin B. Liu',
+  license: 'LicenseRef-Claude-of-Tanks-Proprietary-Content-1.0',
+  thirdParty: 'The commander figure is the Claude Code mascot glyph (Anthropic), verbatim; see docs/ATTRIBUTION.md.',
+  generatedBy: 'node tools/brand-marks.mjs (src/ui/brandMark.ts, src/ui/brandMarkMotion.ts)', count: items.length, items,
+}, null, 1)}\n`;
+
+// (arch-26, arch-35) --check: nothing written, no browser (tools/generated-freshness.selftest.mjs). The SVG masters and
+// the OG card against public/brand; the manifest, whose rasters record the digest of the SVG each was drawn from (a master
+// that moved reads its rasters stale); every raster present; both favicon.ico rebuilt from the committed PNGs; the tile's
+// browserconfig.xml.
+if (process.argv.includes('--check')) {
+  const read = (path) => { try { return readFileSync(path); } catch { return null; } };
+  const stale = [
+    ...Object.entries({ ...masters, 'og-logo.svg': card }).filter(([name, text]) => read(join(OUT, name))?.toString('utf8') !== text).map(([name]) => name),
+    ...(read(join(OUT, 'manifest.json'))?.toString('utf8') === manifest ? [] : ['manifest.json (a raster\'s master moved, or the set changed)']),
+    ...[...rasters.map(([file]) => file), 'og-logo.png', 'og-logo-transparent.png'].filter((file) => !read(join(OUT, file))).map((file) => `${file} (absent)`),
+  ];
+  const pngs = ICO_FILES.map((file) => read(join(OUT, file)));
+  if (pngs.every(Boolean)) {
+    const expected = ico(ICO_FILES, (file) => pngs[ICO_FILES.indexOf(file)]);
+    for (const path of [join(ROOT, 'public/favicon.ico'), join(OUT, 'favicon.ico')]) if (!read(path)?.equals(expected)) stale.push(`${path.slice(ROOT.length + 1)} (not its PNGs)`);
+  }
+  if (read(join(ROOT, 'public/browserconfig.xml'))?.toString('utf8') !== browserconfig) stale.push('public/browserconfig.xml');
+  if (stale.length) {
+    console.error(`brand-marks: ${stale.length} stale: ${stale.join(', ')}; run node tools/brand-marks.mjs (the rasters in a render hold)`);
+    process.exit(1);
+  }
+  console.log('brand-marks:', Object.keys(masters).length, 'SVG masters,', rasters.length + 2, 'rasters held to their masters, the manifest and the icos current');
+  process.exit(0);
+}
+mkdirSync(OUT, { recursive: true });
+for (const [name, text] of Object.entries(masters)) writeFileSync(join(OUT, name), text);
+console.log('brand-marks:', Object.keys(masters).length, 'SVG masters');
+if (process.argv.includes('--svg')) process.exit(0);
+
 const { default: puppeteer } = await import('puppeteer');
 const browser = await launchGuardedBrowser(puppeteer, { headless: 'shell', args: ['--js-flags=--max-old-space-size=3072'] });
 const png = new Map();
@@ -241,74 +316,21 @@ try {
     g.drawImage(img, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL('image/png').split(',')[1];
   }, uri, width, height ?? 0);
-  const uriOf = (name) => `data:image/svg+xml;base64,${Buffer.from(masters[name]).toString('base64')}`;
+  const uriOf = (text) => `data:image/svg+xml;base64,${Buffer.from(text).toString('base64')}`;
   for (const [file, master, width, height] of rasters) {
-    const bytes = Buffer.from(await draw(uriOf(master), width, height), 'base64');
+    const bytes = Buffer.from(await draw(uriOf(masters[master]), width, height), 'base64');
     mkdirSync(dirname(join(OUT, file)), { recursive: true });
     writeFileSync(join(OUT, file), bytes);
     png.set(file, bytes);
   }
-  // the OG brand card (1200x630): the tall lockup on graphite, a tungsten glow from the foot; and the lockup alone on a
-  // clear card (og-logo-transparent.png, which the featured encodes lay over their stills)
-  const [, , lw, lh] = /viewBox="([^"]+)"/.exec(masters['lockup-tall.svg'])[1].split(' ').map(Number);
-  const cardW = 820, cardH = Math.round(cardW * lh / lw);
-  const lockupImage = `<image href="data:image/svg+xml;base64,${Buffer.from(masters['lockup-tall.svg']).toString('base64')}" `
-    + `x="${(1200 - cardW) / 2}" y="${Math.round((630 - cardH) / 2)}" width="${cardW}" height="${cardH}"/>`;
-  const card = svg('0 0 1200 630', '<defs><radialGradient id="g" cx="50%" cy="100%" r="70%"><stop offset="0" stop-color="#f0a030" stop-opacity=".18"/>'
-    + `<stop offset="1" stop-color="#f0a030" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="630" fill="${GROUND}"/>`
-    + '<rect width="1200" height="630" fill="url(#g)"/>' + lockupImage);
   writeFileSync(join(OUT, 'og-logo.svg'), card);
-  writeFileSync(join(OUT, 'og-logo.png'), Buffer.from(await draw(`data:image/svg+xml;base64,${Buffer.from(card).toString('base64')}`, 1200, 630), 'base64'));
-  const clear = svg('0 0 1200 630', lockupImage);
-  writeFileSync(join(OUT, 'og-logo-transparent.png'), Buffer.from(await draw(`data:image/svg+xml;base64,${Buffer.from(clear).toString('base64')}`, 1200, 630), 'base64'));
+  writeFileSync(join(OUT, 'og-logo.png'), Buffer.from(await draw(uriOf(card), 1200, 630), 'base64'));
+  writeFileSync(join(OUT, 'og-logo-transparent.png'), Buffer.from(await draw(uriOf(clear), 1200, 630), 'base64'));
 } finally {
   await browser.close();
 }
-
-// ---- favicon.ico (16, 32, 48) and the Windows tile's ico: ICONDIR, one ICONDIRENTRY per image, then the PNG payloads
-const ico = (files) => {
-  const images = files.map((file) => png.get(file));
-  const header = Buffer.alloc(6 + 16 * images.length);
-  header.writeUInt16LE(0, 0); header.writeUInt16LE(1, 2); header.writeUInt16LE(images.length, 4);
-  let offset = header.length;
-  files.forEach((file, index) => {
-    const size = Number(/-(\d+)\.png$/.exec(file)[1]);
-    const entry = 6 + 16 * index;
-    header.writeUInt8(size % 256, entry); header.writeUInt8(size % 256, entry + 1);
-    header.writeUInt16LE(1, entry + 4); header.writeUInt16LE(32, entry + 6);
-    header.writeUInt32LE(images[index].length, entry + 8); header.writeUInt32LE(offset, entry + 12);
-    offset += images[index].length;
-  });
-  return Buffer.concat([header, ...images]);
-};
-writeFileSync(join(ROOT, 'public/favicon.ico'), ico(['favicon-16.png', 'favicon-32.png', 'favicon-48.png']));
-writeFileSync(join(OUT, 'favicon.ico'), ico(['favicon-16.png', 'favicon-32.png', 'favicon-48.png']));
-writeFileSync(join(ROOT, 'public/browserconfig.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<!-- ${NOTICE} -->\n<browserconfig><msapplication><tile>`
-  + '<square150x150logo src="/brand/mstile-150.png"/><square310x310logo src="/brand/mstile-310.png"/>'
-  + `<TileColor>${GRAPHITE}</TileColor></tile></msapplication></browserconfig>\n`);
-
-// ---- the set's manifest: every file, its size, what it is for
-const purpose = {
-  'mark.svg': 'the mark on dark', 'mark-paper.svg': 'the mark on paper', 'mark-mono.svg': 'one colour, paper', 'mark-mono-ink.svg': 'one colour, ink',
-  'mark-metal.svg': 'the mark in brushed metal (Garage signs)',
-  'mark-motion.svg': 'the living mark (CSS loop)', 'favicon.svg': 'browser tab (32 cell master)', 'favicon-16.svg': 'browser tab at 16 px (16 cell master)',
-  'favicon-mark.svg': 'the mark on the tab tile (48 and 192 px)',
-  'app-icon.svg': 'app icon master (full bleed)', 'maskable.svg': 'maskable and tile master (80 % safe zone)',
-  'social-avatar.svg': 'X / GitHub avatar', 'lockup.svg': 'horizontal lockup on dark', 'lockup-paper.svg': 'horizontal lockup on paper',
-  'lockup-mono.svg': 'horizontal lockup, one colour', 'lockup-tall.svg': 'the mark over the one-line wordmark, on dark',
-  'lockup-tall-paper.svg': 'the mark over the one-line wordmark, on paper', 'logo-full.svg': 'Garage sign source (the horizontal lockup)', 'lockup-boot.svg': 'the boot card: the tank beside the stacked words',
-  'logo-full-metal.svg': 'Garage sign source in brushed metal', 'title-card.svg': 'the living mark over the one-line wordmark (brand motion)',
-  'og-logo.svg': 'OG brand card',
-};
-const items = [...Object.keys(masters), 'og-logo.svg'].map((file) => ({ file, use: purpose[file] ?? '' }))
-  .concat(rasters.map(([file, master, width, height]) => ({ file: file.replace(/^\.\.\//, '../'), from: master, size: `${width}x${height ?? width}` })))
-  .concat([{ file: 'og-logo.png', from: 'og-logo.svg', size: '1200x630' }, { file: 'og-logo-transparent.png', from: 'lockup-tall.svg', size: '1200x630' },
-    { file: 'favicon.ico', sizes: '16,32,48' },
-    { file: '../favicon.ico', sizes: '16,32,48' }, { file: '../browserconfig.xml', use: 'Windows tile' }]);
-writeFileSync(join(OUT, 'manifest.json'), `${JSON.stringify({
-  libraryId: 'claude-of-tanks-brand-245', author: 'Kevin B. Liu', copyright: 'Copyright © 2026 Kevin B. Liu',
-  license: 'LicenseRef-Claude-of-Tanks-Proprietary-Content-1.0',
-  thirdParty: 'The commander figure is the Claude Code mascot glyph (Anthropic), verbatim; see docs/ATTRIBUTION.md.',
-  generatedBy: 'node tools/brand-marks.mjs (src/ui/brandMark.ts, src/ui/brandMarkMotion.ts)', count: items.length, items,
-}, null, 1)}\n`);
+writeFileSync(join(ROOT, 'public/favicon.ico'), ico(ICO_FILES, (file) => png.get(file)));
+writeFileSync(join(OUT, 'favicon.ico'), ico(ICO_FILES, (file) => png.get(file)));
+writeFileSync(join(ROOT, 'public/browserconfig.xml'), browserconfig);
+writeFileSync(join(OUT, 'manifest.json'), manifest);
 console.log('brand-marks:', rasters.length + 1, 'rasters, 2 ico, browserconfig.xml, manifest.json');
