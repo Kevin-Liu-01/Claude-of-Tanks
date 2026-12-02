@@ -70,7 +70,7 @@ const failureOf = async (pass) => {
     { name: 'paints', create: () => ({ check(id, tank) { received.push([id, tank.turret.rotation.y]); if (id === 'b') tank.mesh.geometry.attributes.position.array[0] += 1; } }) },
     { name: 'last', create: () => ({ check(id, tank) { received.push(['last', id, tank.turret.rotation.y]); tank.turret.rotation.y = 1; } }) },
   ] });
-  assert.match(error.message, /^guard: 2 of 4 fleet audits failed$/m);
+  assert.match(error.message, /^guard: 2 of 4 audits failed$/m);
   assert.match(error.message, /\[poses\] a: a: poses left the shared build changed \(Group\/rig_turret quaternion\.y\)/);
   assert.match(error.message, /\[paints\] b: b: paints left the shared build changed \(mesh geometry, instances or materials\/metadata\)/);
   assert.doesNotMatch(error.message, /\[restores\]|\[last\]/, 'restoring audits and the last audit pass');
@@ -92,7 +92,7 @@ const failureOf = async (pass) => {
   ] });
   assert.deepEqual(calls, { flaky: ['a', 'b', 'c'], steady: ['a', 'b', 'c'] }, 'a failure never stops an audit');
   assert.deepEqual(finished, ['flaky', 'steady'], 'finish() runs for every audit whose setup ran');
-  assert.match(error.message, /^isolation: 1 of 2 fleet audits failed\n {2}\[flaky\] b: b: only a passes\n/);
+  assert.match(error.message, /^isolation: 1 of 2 audits failed\n {2}\[flaky\] b: b: only a passes\n/);
   assert.match(error.message, /\n {2}\[flaky\] c: c: only a passes\n/, 'the second failing tank is named too');
   assert.match(error.message, /^ {6}'b' !== 'a'$/m, 'the original assertion values are quoted under the audit line');
 }
@@ -111,7 +111,7 @@ const failureOf = async (pass) => {
     { name: 'counts', create: () => ({ check() {}, finish() { assert.fail('fleet floor not reached'); } }) },
   ] });
   assert.deepEqual(covered, ['c'], 'the build failure at "broken" fails every audit pending there; "c" is still measured');
-  assert.match(error.message, /^named: 3 of 3 fleet audits failed$/m);
+  assert.match(error.message, /^named: 3 of 3 audits failed$/m);
   assert.match(error.message, /\[setupFails\] setup: generator source drifted/);
   assert.match(error.message, /\[partial\] broken: builder exploded/);
   assert.match(error.message, /\[counts\] broken: builder exploded/);
@@ -153,7 +153,7 @@ const failureOf = async (pass) => {
     createTank: factory.createTank, audits: [reds(bad)] });
   assert.deepEqual(await run(['b'], { 'reds b': row }), { tanks: 3, builds: 3, carried: 1 }, 'a carried row passes');
   const fresh = await run(['b', 'c'], { 'reds b': row }).catch((error) => error);
-  assert.match(fresh.message, /^carry: 1 of 1 fleet audits failed\n {2}\[reds\] c: c: red/, 'the new row fails');
+  assert.match(fresh.message, /^carry: 1 of 1 audits failed\n {2}\[reds\] c: c: red/, 'the new row fails');
   assert.doesNotMatch(fresh.message, /\[reds\] b/, 'the carried row is not reported as a failure');
   const healed = await run([], { 'reds b': row }).catch((error) => error);
   assert.match(healed.message, /^carry: 1 carried row\(s\) pass now; delete them from docs\/geometry-gate\/fleet-carry\.json\n {2}\[reds\] b: carried, passes now$/);
@@ -167,6 +167,36 @@ const failureOf = async (pass) => {
   const setupHealed = await runFleetPass({ ...quiet, name: 'carry', build: {}, ids: ['a'], createTank: factory.createTank,
     carry: { 'fixed setup': row }, audits: [{ name: 'fixed', create: () => ({ check() {} }) }] }).catch((error) => error);
   assert.match(setupHealed.message, /\[fixed\] setup: carried, passes now/);
+}
+
+{
+  // sized rows ratchet (Main 2026-12-02, watertight's leakL rule): a check error's `size` and a finish row's `size` reach
+  // the judge; a carried row passes only at its recorded size: grown is a regression, fallen must be lowered, and a size
+  // the row does not record (or a recorded size the failure does not measure) fails
+  const factory = scriptedFactory();
+  const row = (size) => ({ birth: '0123456789', class: 'a scripted sized red', note: 'scripted', ...(size ? { size } : {}) });
+  const sized = (sizes) => ({ name: 'sized', create: () => ({ check(id) {
+    if (sizes[id] !== undefined) throw Object.assign(new assert.AssertionError({ message: `${id}: ${sizes[id]} groups` }), { size: sizes[id] });
+  } }) });
+  const run = (sizes, carry) => runFleetPass({ ...quiet, name: 'ratchet', build: {}, ids: ['a', 'b'], carry,
+    createTank: factory.createTank, audits: [sized(sizes)] }).catch((error) => error);
+  assert.deepEqual(await run({ a: 2 }, { 'sized a': row(2) }), { tanks: 2, builds: 2, carried: 1 }, 'the same size is carried');
+  assert.match((await run({ a: 3 }, { 'sized a': row(2) })).message,
+    /^ratchet: 1 carried row\(s\) changed size .*\n {2}\[sized\] a: 3 grew past its carried size 2$/m, 'a grown size fails');
+  assert.match((await run({ a: 1 }, { 'sized a': row(2) })).message,
+    /\[sized\] a: 1 is below its carried size 2: lower its row to 1$/m, 'a fallen size fails until the row is lowered');
+  assert.match((await run({ a: 2 }, { 'sized a': row() })).message, /\[sized\] a: its failure measures 2; record "size": 2/);
+  const unsized = { name: 'sized', create: () => ({ check(id) { assert.ok(id !== 'a', 'a: red'); } }) };
+  assert.match((await runFleetPass({ ...quiet, name: 'ratchet', build: {}, ids: ['a'], carry: { 'sized a': row(2) },
+    createTank: factory.createTank, audits: [unsized] }).catch((error) => error)).message,
+  /\[sized\] a: its row records size 2, its failure measures none/);
+  const finishSized = (size) => ({ name: 'caps', create: () => ({ check() {}, finish() {
+    throw Object.assign(new Error('lint failed'), { rows: [{ id: 'b', message: `${size} overlapping groups`, size }] });
+  } }) });
+  const finishRun = (size, carried) => runFleetPass({ ...quiet, name: 'ratchet', build: {}, ids: ['a', 'b'],
+    carry: { 'caps b': row(carried) }, createTank: factory.createTank, audits: [finishSized(size)] }).catch((error) => error);
+  assert.equal((await finishRun(2, 2)).carried, 1, "a finish row's size is carried");
+  assert.match((await finishRun(3, 2)).message, /\[caps\] b: 3 grew past its carried size 2/, "a finish row's grown size fails");
 }
 
 // Formerly invisible mutations must fail the offending audit and rebuild before

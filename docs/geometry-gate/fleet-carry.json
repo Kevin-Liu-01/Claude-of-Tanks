@@ -1,5 +1,5 @@
 {
- "note": "Named carries for the fleet receipts (tools/fleet-carry.mjs; fleet-reds-281, Main's ruling 2026-12-02). Hand-edited. Each receipt's table names its known red (audit, id) rows: key '<audit> <id>' (id 'setup' when the audit failed before any tank, 'fleet' for its whole-fleet finish), birth = the commit that turned the row red (first-parent bisect on main), class = why, note = what fixes it. A receipt passes while its failing rows are exactly its carried ones; a new red row fails, a carried row that passes now fails until its row is deleted. Rows are only ever deleted.",
+ "note": "Named carries for the fleet receipts (tools/fleet-carry.mjs; fleet-reds-281, Main's ruling 2026-12-02). Hand-edited. Each receipt's table names its known red (audit, id) rows: key '<audit> <id>' (id 'setup' when the audit failed before any tank, 'fleet' for its whole-fleet finish), birth = the commit that turned the row red (first-parent bisect on main), class = why, note = what fixes it. size (on a row whose failure measures one: circular cap groups, a share, a ratio) is what the failure measured. A receipt passes while its failing rows are exactly its carried ones at their recorded sizes; a new red row fails, a carried row whose size grew fails, a carried row whose size fell fails until its size is lowered, and a carried row that passes now fails until its row is deleted. Rows are only ever deleted or lowered.",
  "receipts": {
   "fleetPassDefault": {
    "combatAnatomy bwp1": {
@@ -62,204 +62,244 @@
    "circularCapOverlap amx40_proto": {
     "birth": "435949d6b5",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap bm_oplot_m": {
     "birth": "f3bb455602",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap bmp3": {
     "birth": "bcc6a0a77a",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap challenger1_mk1": {
     "birth": "612edbcd65",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap challenger1_mk2": {
     "birth": "612edbcd65",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap challenger1_mk3": {
     "birth": "612edbcd65",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap m113a1_fsv": {
     "birth": "f53b1b154c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap m113a1_mrv": {
     "birth": "f53b1b154c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap m113as4": {
     "birth": "f53b1b154c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap marder1a3": {
     "birth": "5d2bb1eb75",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap merkava1b": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "14 overlapping cap groups; unsupported meshes 0"
+    "note": "14 overlapping cap groups; unsupported meshes 0",
+    "size": 14
    },
    "circularCapOverlap merkava2b": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "3 overlapping cap groups; unsupported meshes 0"
+    "note": "3 overlapping cap groups; unsupported meshes 0",
+    "size": 3
    },
    "circularCapOverlap merkava3_baz": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "5 overlapping cap groups; unsupported meshes 0"
+    "note": "5 overlapping cap groups; unsupported meshes 0",
+    "size": 5
    },
    "circularCapOverlap merkava3c": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "4 overlapping cap groups; unsupported meshes 0"
+    "note": "4 overlapping cap groups; unsupported meshes 0",
+    "size": 4
    },
    "circularCapOverlap merkava4b": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap olifant_mk1": {
     "birth": "500ab5ca94",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "4 overlapping cap groups; unsupported meshes 0"
+    "note": "4 overlapping cap groups; unsupported meshes 0",
+    "size": 4
    },
    "circularCapOverlap pantsir_s1": {
     "birth": "cb5f45e532",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap t90_1992": {
     "birth": "72564233bc",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "9 overlapping cap groups; unsupported meshes 0"
+    "note": "9 overlapping cap groups; unsupported meshes 0",
+    "size": 9
    },
    "circularCapOverlap tunguska_m": {
     "birth": "cb5f45e532",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap type10_dozer": {
     "birth": "22dfcd083f",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap ua_t80bv": {
     "birth": "a99378053b",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    }
   },
   "fleetPassLow": {
    "circularCapOverlap amx40_proto": {
     "birth": "435949d6b5",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap bm_oplot_m": {
     "birth": "f3bb455602",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap bmp3": {
     "birth": "bcc6a0a77a",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap challenger1_mk1": {
     "birth": "612edbcd65",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap challenger1_mk2": {
     "birth": "612edbcd65",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap challenger1_mk3": {
     "birth": "612edbcd65",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap m113a1_fsv": {
     "birth": "f53b1b154c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap m113a1_mrv": {
     "birth": "f53b1b154c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap m113as4": {
     "birth": "f53b1b154c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap marder1a3": {
     "birth": "5d2bb1eb75",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap merkava1b": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "14 overlapping cap groups; unsupported meshes 0"
+    "note": "14 overlapping cap groups; unsupported meshes 0",
+    "size": 14
    },
    "circularCapOverlap merkava2b": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "3 overlapping cap groups; unsupported meshes 0"
+    "note": "3 overlapping cap groups; unsupported meshes 0",
+    "size": 3
    },
    "circularCapOverlap merkava3_baz": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "5 overlapping cap groups; unsupported meshes 0"
+    "note": "5 overlapping cap groups; unsupported meshes 0",
+    "size": 5
    },
    "circularCapOverlap merkava3c": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "4 overlapping cap groups; unsupported meshes 0"
+    "note": "4 overlapping cap groups; unsupported meshes 0",
+    "size": 4
    },
    "circularCapOverlap merkava4b": {
     "birth": "817c0f490c",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "2 overlapping cap groups; unsupported meshes 0"
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
    },
    "circularCapOverlap olifant_mk1": {
     "birth": "500ab5ca94",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "4 overlapping cap groups; unsupported meshes 0"
+    "note": "4 overlapping cap groups; unsupported meshes 0",
+    "size": 4
    },
    "circularCapOverlap t90_1992": {
     "birth": "72564233bc",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "9 overlapping cap groups; unsupported meshes 0"
+    "note": "9 overlapping cap groups; unsupported meshes 0",
+    "size": 9
    },
    "circularCapOverlap type10_dozer": {
     "birth": "22dfcd083f",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "circularCapOverlap ua_t80bv": {
     "birth": "a99378053b",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0"
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
    },
    "gunArticulation itpsv_leopard2": {
     "birth": "8f8714ca2b",

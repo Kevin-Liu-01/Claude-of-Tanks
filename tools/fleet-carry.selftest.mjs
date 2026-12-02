@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { FLEET_GROUP_BY_ID } from '../src/vehicles/fleetManifest.ts';
 import {
-  FLEET_CARRY_FILE, carryKey, judgeFleetCarry, readFleetCarry, readFleetCarryList, validateFleetCarry,
+  FLEET_CARRY_FILE, assertFleetCarry, carryKey, judgeFleetCarry, readFleetCarry, readFleetCarryList, validateFleetCarry,
 } from './fleet-carry.mjs';
 
 const roster = Object.keys(FLEET_GROUP_BY_ID);
@@ -28,6 +28,9 @@ assert.deepEqual(readFleetCarry('no-such-receipt'), {}, 'an unlisted receipt car
       'audit fleet': row({ class: '' }),
       'bad-key': row(),
       'other leclerc_s1': { birth: '9a95336245', class: 'a negative control row' },
+      'sized leclerc_s1': row({ size: 0 }),
+      'sized leclerc_s2': row({ size: '3' }),
+      'sized m1a1': row({ size: 2 }),
     },
     broken: [],
   } }, roster);
@@ -37,8 +40,10 @@ assert.deepEqual(readFleetCarry('no-such-receipt'), {}, 'an unlisted receipt car
     'pass [audit setup]: birth HEAD is not the 10-hex commit that turned the row red',
     'pass [audit fleet]: no class',
     'pass [bad-key]: the key is not "<audit> <id>"',
-    'pass [other leclerc_s1]: fields are birth, class; expected birth, class, note',
+    'pass [other leclerc_s1]: fields are birth, class; expected birth, class, note (and size, for a sized failure)',
     'pass [other leclerc_s1]: no note',
+    'pass [sized leclerc_s1]: size 0 is not the positive number its failure measures',
+    'pass [sized leclerc_s2]: size 3 is not the positive number its failure measures',
     'broken: the table is not an object',
   ]);
 }
@@ -49,7 +54,7 @@ assert.deepEqual(readFleetCarry('no-such-receipt'), {}, 'an unlisted receipt car
   const all = () => true;
   const audits = ['pintle', 'assets'];
   assert.deepEqual(judgeFleetCarry({ failing: ['pintle leclerc_s2', 'assets setup'], carry, measured: all, audits }),
-    { fresh: [], carried: ['pintle leclerc_s2', 'assets setup'], healed: [], orphaned: ['gone a'] },
+    { fresh: [], carried: ['pintle leclerc_s2', 'assets setup'], resized: [], healed: [], orphaned: ['gone a'] },
     'a row of an audit the receipt no longer runs is named apart');
   const judged = judgeFleetCarry({ failing: ['pintle leclerc_s1', 'assets setup'], carry, measured: all, audits });
   assert.deepEqual(judged.fresh, ['pintle leclerc_s1'], 'a failing row without a carry is new');
@@ -58,6 +63,30 @@ assert.deepEqual(readFleetCarry('no-such-receipt'), {}, 'an unlisted receipt car
     [], 'a limited run never calls an unmeasured row healed');
 }
 
+// 4. sized rows ratchet: only the recorded size is carried (watertight's leakL rule, both ways)
+{
+  const carry = { 'caps a': row({ size: 2 }), 'caps b': row() };
+  const judge = (sizes) => judgeFleetCarry({ failing: Object.keys(sizes).map((id) => `caps ${id}`), carry, measured: () => true,
+    audits: ['caps'], sizeOf: (key) => sizes[key.slice(5)] ?? undefined });
+  assert.deepEqual(judge({ a: 2, b: null }), { fresh: [], carried: ['caps a', 'caps b'], resized: [], healed: [], orphaned: [] });
+  assert.deepEqual(judge({ a: 3, b: null }).resized, [{ key: 'caps a', problem: '3 grew past its carried size 2' }]);
+  assert.deepEqual(judge({ a: 1, b: null }).resized, [{ key: 'caps a', problem: '1 is below its carried size 2: lower its row to 1' }]);
+  assert.deepEqual(judge({ a: 2, b: 4 }).resized, [{ key: 'caps b', problem: 'its failure measures 4; record "size": 4 in its row' }]);
+  assert.deepEqual(judge({ a: null, b: null }).resized, [{ key: 'caps a', problem: 'its row records size 2, its failure measures none' }]);
+  assert.deepEqual(judge({ a: 3, b: null }).carried, ['caps b'], 'a resized row is not counted as carried');
+}
+
+// 5. the shared verdict standalone receipts call (assertFleetCarry): carried rows return their count; anything else throws once
+{
+  const quiet = { log() {}, logError() {} };
+  const failures = [{ audit: 'caps', id: 'a', error: Object.assign(new Error('a: 2 groups'), { size: 2 }) },
+    { audit: 'caps', id: 'a', error: new Error('a: a later failure of the same row is not judged') }];
+  assert.deepEqual(assertFleetCarry({ receipt: 'r', failures, carry: { 'caps a': row({ size: 2 }) }, measured: () => true,
+    audits: ['caps'], ...quiet }), { carried: 1 });
+  assert.throws(() => assertFleetCarry({ receipt: 'r', failures, carry: {}, measured: () => true, audits: ['caps'], ...quiet }),
+    /^AssertionError \[ERR_ASSERTION\]: r: 1 of 1 audits failed\n {2}\[caps\] a: a: 2 groups$/);
+}
+
 console.log(`fleet-carry.selftest: ${Object.values(shipped.receipts).reduce((n, rows) => n + Object.keys(rows).length, 0)} named carries `
-  + `in ${Object.keys(shipped.receipts).length} receipts well formed against ${roster.length} ids; malformed rows, new, healed, orphaned and `
-  + 'unmeasured rows judged PASS');
+  + `in ${Object.keys(shipped.receipts).length} receipts well formed against ${roster.length} ids; malformed rows, new, resized, healed, `
+  + 'orphaned and unmeasured rows judged PASS');
