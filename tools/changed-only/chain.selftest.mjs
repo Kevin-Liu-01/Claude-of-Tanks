@@ -492,7 +492,7 @@ assert.ok(started(P3).includes('fills-part1') && !started(P3).includes('fills-me
 const runsOf = (summary) => summary.runs.map((run) => `${run.step}[${run.ids.join(',')}]`).join(' ');
 // The repository's dependents: the Field Manual prerender after the icons step (its fleet tiles read the icons
 // manifest, which the icons step writes), the public shell after a prerender write.
-assert.deepEqual(DEPENDENTS.map((entry) => `${entry.name}<${entry.after.join(',')}`), ['docsPrerender<icons', 'publicShell<docsPrerender', 'garageAtlas<icons', 'heroCards<icons', 'drawings<icons']);
+assert.deepEqual(DEPENDENTS.map((entry) => `${entry.name}<${entry.after.join(',')}`), ['heroCards<icons', 'drawings<icons', 'docsPrerender<icons,heroCards,drawings', 'homePremiere<icons,heroCards', 'publicShell<docsPrerender,homePremiere', 'garageAtlas<icons']);
 assert.ok(stepByName('icons').outputs.includes('tankAssets'), 'icons writes the manifest the prerender reads');
 for (const entry of DEPENDENTS) assert.ok(existsSync(join(repo, entry.tool)), `${entry.name}: ${entry.tool} exists`);
 

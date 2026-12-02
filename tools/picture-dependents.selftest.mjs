@@ -5,6 +5,9 @@
 // (tools/changed-only/steps.mjs DEPENDENTS), whose check forms this receipt holds to the pass rule. CPU only, no lock.
 //  1. The table: heroCards and drawings follow icons with a --check and a --write, `renders` (their own holds, un-niced
 //     on a wall-clock limit), no outer hold; every dependent without a hold is either CPU-only or a picture writer below.
+//     The pages built from the pictures follow them: the Field Manual prerender (the fleet chapter reads hero-cards.json,
+//     the combat chapter a drawing) and the landing's blocks (home-premiere reads hero-cards.json). The chain runs its
+//     dependents once, in order, so each follows every dependent it names (planted: a table out of order fails).
 //  2. Hero cards (tools/hero-cards-plan.mjs planHeroCards): on real rows, a current pair is clean (control); a planted
 //     stale row (its geometry key moved) and a planted missing card each are due; a roster id with no tank-asset row is
 //     reported unrowed.
@@ -32,7 +35,7 @@ const PICTURE_WRITERS = Object.freeze({
   drawings: { spawns: 'tools/genDrawings.mjs', render: '__drawTank(' },
 });
 /** Dependents without a hold that render nothing (they run as niced CPU children). */
-const CPU_DEPENDENTS = Object.freeze(['docsPrerender', 'publicShell']);
+const CPU_DEPENDENTS = Object.freeze(['docsPrerender', 'homePremiere', 'publicShell']);
 
 // 1. the table
 for (const name of Object.keys(PICTURE_WRITERS)) {
@@ -48,6 +51,25 @@ for (const entry of DEPENDENTS.filter((dependent) => !dependent.hold)) {
     `${entry.name}: a dependent without a hold is either CPU-only or a picture writer this receipt holds to the lock rule`);
   assert.equal(!!entry.renders, !!PICTURE_WRITERS[entry.name], `${entry.name}: renders exactly when it is a picture writer`);
 }
+
+/** Dependents named in `after` that the table lists at or after the one naming them (the chain's single pass misses them). */
+export function outOfOrder(table) {
+  const at = new Map(table.map((entry, i) => [entry.name, i]));
+  return table.flatMap((entry, i) => entry.after.filter((name) => at.has(name) && at.get(name) >= i).map((name) => `${entry.name} before ${name}`));
+}
+assert.deepEqual(outOfOrder(DEPENDENTS), [], 'control: every dependent follows the dependents it names');
+const swapped = [...DEPENDENTS];
+const di = swapped.findIndex((entry) => entry.name === 'docsPrerender'), hi = swapped.findIndex((entry) => entry.name === 'heroCards');
+[swapped[di], swapped[hi]] = [swapped[hi], swapped[di]];
+assert.ok(outOfOrder(swapped).includes('docsPrerender before heroCards'), 'planted: a prerender listed before the hero cards it reads fails');
+const afterOf = (name) => DEPENDENTS.find((entry) => entry.name === name)?.after ?? [];
+for (const [reader, source, needs] of [['docsPrerender', 'src/docs/chapters/fleet.ts', 'heroCards'], ['docsPrerender', 'src/docs/chapters/combat.ts', 'drawings'],
+  ['homePremiere', 'tools/home-premiere.mjs', 'heroCards']]) {
+  const text = readFileSync(join(ROOT, source), 'utf8');
+  assert.ok(text.includes(needs === 'heroCards' ? 'hero-cards.json' : '_drawing.json'), `${source} still reads the ${needs} output`);
+  assert.ok(afterOf(reader).includes(needs), `${reader} follows ${needs}: ${source} reads its output`);
+}
+assert.ok(afterOf('publicShell').includes('homePremiere') && afterOf('publicShell').includes('docsPrerender'), 'the shell follows both page writers');
 
 // 2. hero cards, on real rows: two ids whose cards are current today (the control), then planted cases
 const fleet = fleetRecords(), manifest = readHeroManifest(), key = tankPolicyKey();
@@ -158,6 +180,6 @@ assert.equal(rendersOutsideHold(afterHold, '__drawTank(').length, 1, 'planted: a
 const noHold = drawings.replaceAll('runWarmHold', 'runPlain');
 assert.deepEqual(rendersOutsideHold(noHold, '__drawTank('), ['holds no capture hold (runWarmHold)'], 'planted: a genDrawings with no hold fails');
 
-console.log(`picture-dependents.selftest: PASS (heroCards and drawings follow icons, render through their own holds; `
+console.log(`picture-dependents.selftest: PASS (heroCards and drawings follow icons, render through their own holds; the pages follow them in order (planted: out of order); `
   + `hero: control, stale row, missing card, unrowed; drawings: control, 3 moved keys, off-row, unkeyed, missing, unrowed, extra; `
   + `renders only inside a hold: 2 controls, warm, after-hold and no-hold planted)`);

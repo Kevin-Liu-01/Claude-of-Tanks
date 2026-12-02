@@ -751,11 +751,6 @@ export const POST_AGGREGATES = Object.freeze([
  * chapters reference, so it follows a prerender write.
  */
 export const DEPENDENTS = Object.freeze([
-  { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons'] },
-  { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender'] },
-  // (arch-26) the garage display atlas samples the exhibit tanks' readout icons, which the icons step re-renders: after it,
-  // the strict check (no browser) and, when stale, the write under a render hold (it launches Chrome: dependents.mjs)
-  { name: 'garageAtlas', tool: 'tools/generate-garage-display-atlas.mjs', check: ['--check', '--strict'], write: [], after: ['icons'], hold: 'render' },
   // (tank-photos-281) the per-tank pictures keyed on the icons step's rows: the hero cards (geometry and the angle render)
   // and the technical drawings (geometry, metadata and the technical sidecar). Each check also holds its family to the
   // production roster. No outer `hold`: a whole-fleet write outlasts one hold's cap, so each generator warms while queued
@@ -763,6 +758,19 @@ export const DEPENDENTS = Object.freeze([
   // `renders` runs the write un-niced on its wall-clock limit (changed-only/dependents.mjs)
   { name: 'heroCards', tool: 'tools/hero-cards-plan.mjs', check: ['--check'], write: ['--write'], after: ['icons'], renders: true, timeoutS: 6 * 3600 },
   { name: 'drawings', tool: 'tools/drawings-plan.mjs', check: ['--check'], write: ['--write'], after: ['icons'], renders: true, timeoutS: 6 * 3600 },
+  // the Field Manual's prerendered chapters: the fleet chapter's tiles and cards (tank-asset rows, hero-cards.json) and
+  // the combat chapter's reference drawing, so after the pictures too (tank-photos-281: a hero or drawing write left
+  // src/docs/topicPrerender.*.json stale). The chain runs dependents in this order, once: a dependent follows each one
+  // it names (picture-dependents.selftest holds the order)
+  { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons', 'heroCards', 'drawings'] },
+  // (tank-photos-281) the landing's blocks and the fleet records the 404 searches (src/presentation/fleetWall.json) read the
+  // tank-asset rows and hero-cards.json: a hero write left them stale (generated-freshness still holds them strictly)
+  { name: 'homePremiere', tool: 'tools/home-premiere.mjs', check: [], write: ['--write'], after: ['icons', 'heroCards'] },
+  // the public shell inlines the glyphs the prerendered chapters and the landing's blocks reference
+  { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender', 'homePremiere'] },
+  // (arch-26) the garage display atlas samples the exhibit tanks' readout icons, which the icons step re-renders: after it,
+  // the strict check (no browser) and, when stale, the write under a render hold (it launches Chrome: dependents.mjs)
+  { name: 'garageAtlas', tool: 'tools/generate-garage-display-atlas.mjs', check: ['--check', '--strict'], write: [], after: ['icons'], hold: 'render' },
 ]);
 
 /**
