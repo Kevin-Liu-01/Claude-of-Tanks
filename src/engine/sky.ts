@@ -111,11 +111,7 @@ export interface SkyPreset {
    * carried here by main.ts's authored-preset getter; null = the layer derived from the deck fields alone.
    */
   cloudscape: CloudscapeConfig | null;
-  /**
-   * The map's scene wind (world/sceneWind.ts, carried by world/mapAuthoredSky.ts): the clouds drift on its veered direction
-   * aloft (cloudPresets.ts) and the sky publishes its surface wind as the ground wind (281 follow-up). None on a stub sky.
-   */
-  sceneWind?: SkySceneWind | null;
+  sceneWind?: SkySceneWind | null; // the map's scene wind (world/mapAuthoredSky.ts): the clouds' veered drift, the ground wind
   /**
    * 2026-10-01 (the grounded light model, lightModel.ts): the map's lighting block — overcast, exposure EV, the sky's
    * diffuse light, the ground's albedo and the subtle grade; null = every value from the model.
@@ -2365,9 +2361,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
       atmosphereKeySuffix = environmentKeySuffix();
       updateCloudDecks(); // tint/opacity/sun-rotation/haze follow the preset
       scene.userData.postExposure = preset.postExposure; // post.ts grade trim
-      // (281 follow-up, Kevin's ruling: smoke follows the trees) the one ground wind: the scene wind's surface wind, which
-      // fx/worldWind.ts reads for the smoke and the dust (the cloud layer keeps the veered drift aloft); null without one
-      scene.userData.surfaceWind = skySurfaceWind(preset);
+      scene.userData.surfaceWind = skySurfaceWind(preset); // (281) the one ground wind, the trees': fx/worldWind.ts
       scene.userData.skyEarthDisc = preset.earth > 0.5;
       // Garage variants keep the one boot PMREM resident. Rebuilding a cube
       // environment for every selector hover/rapid click caused visible frame

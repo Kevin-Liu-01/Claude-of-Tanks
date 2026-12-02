@@ -10,7 +10,7 @@
     "src/engine/lighting.ts": {"start":2049,"bumps":[{"to":2058,"why":"roster-growth-280: the near hulls and the static cache's casters end with the battle scope (deferOncePerBattle)"}]},
     "src/engine/post.ts": {"start":3602},
     "src/engine/programWarm.selftest.mjs": {"start":2180},
-    "src/engine/sky.ts": {"start":2387},
+    "src/engine/sky.ts": {"start":2387,"bumps":[{"to":2389,"why":"studio-wind 281: the sky publishes the one ground wind (scene.userData.surfaceWind) and carries sceneWind as a typed SkyPreset field"}]},
     "src/engine/vehicleGroundOcclusion.ts": {"start":1642},
     "src/engine/volumetricClouds.ts": {"start":2024},
     "src/fx/blastRecipes.ts": {"start":1842},
