@@ -28,6 +28,8 @@ const FRESHNESS = Object.freeze([
   { artifact: 'src/presentation/fleetWall.json', check: ['tools/home-premiere.mjs'] },
   // (arch-35) the SVG masters, and the rasters held to them by the source digest the manifest records (no browser)
   { artifact: 'public/brand/* (SVG masters, rasters, manifest, icos)', check: ['tools/brand-marks.mjs', '--check'] },
+  // (arch-35) the brand motion loops, held to their scenes' inputs by the digests their manifest records (no browser)
+  { artifact: 'public/brand/motion/*', check: ['tools/brand-motion-export.mjs', '--check'] },
   { artifact: 'src/world/maps/poldersVillage.ts', check: streetRows('polders', 'src/world/maps/poldersVillage.ts') },
   { artifact: 'src/world/maps/steinburgRows.ts', check: streetRows('urban', 'src/world/maps/steinburgRows.ts') },
 ]);
