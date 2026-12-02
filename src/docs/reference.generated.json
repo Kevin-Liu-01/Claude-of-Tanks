@@ -3487,6 +3487,27 @@
       "suspension": false
     },
     {
+      "id": "t72b3_baszta",
+      "name": "T-72B3 Baszta",
+      "nation": "Poland",
+      "role": "mbt",
+      "tier": 8,
+      "hp": 2500,
+      "speed": 68,
+      "reverse": 25,
+      "hull": 41.8,
+      "turret": 44.7,
+      "dispersion": 0.316,
+      "reload": 6.016,
+      "aim": 1.73,
+      "view": 420,
+      "smoke": 8,
+      "lights": true,
+      "roofGun": true,
+      "missile": false,
+      "suspension": false
+    },
+    {
       "id": "t72b3_zubr",
       "name": "T-72B3 Zubr",
       "nation": "Poland",

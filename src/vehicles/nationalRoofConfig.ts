@@ -54,6 +54,7 @@ export interface NationalRoofLoadout {
 // the same Type 96B cupola, so on the same riser.
 const KUNLUN_RISER_M=.036;
 const BULAT_M_STATION:NationalRoofLoadout={name:'Grom heavy cannon',caliber:30,mount:'shield',feedSide:-1,axisHeight:.79,muzzleZ:1.18,eyes:'twin',eyeRadius:.18,roof:'spine',roofZ:-.16,lamp:'square'};
+const BASTION_M_STATION:NationalRoofLoadout={name:'Rys open drum gun',caliber:12.7,mount:'drum',feedSide:1,axisHeight:.63,muzzleZ:1.02,eyes:'monocle-left',eyeRadius:.165,roof:'scanner',roofZ:-.12,lamp:'slit'};
 const BARS_M_STATION:NationalRoofLoadout={name:'Bastion drum-fed gun',caliber:12.7,mount:'drum',feedSide:-1,axisHeight:.67,muzzleZ:1.09,eyes:'twin',eyeRadius:.17,roof:'radome',roofZ:-.16,lamp:'round'};
 export const NATIONAL_ROOF_LOADOUTS:Readonly<Record<string,NationalRoofLoadout>>={
  t80u_zoria:{name:'Bureviy open cradle',caliber:12.7,mount:'fork',feedSide:1,axisHeight:.62,muzzleZ:1.04,eyes:'monocle-left',eyeRadius:.145,roof:'split-panels',roofZ:-.12,lamp:'round'},
@@ -92,11 +93,12 @@ export const NATIONAL_ROOF_LOADOUTS:Readonly<Record<string,NationalRoofLoadout>>
   eyes:'flat',eyeRadius:.10,roof:'split-panels',roofZ:-.12,lamp:'round'},
  t80u_bars_m:BARS_M_STATION,
  t72b3m_bulat_m:BULAT_M_STATION,
- t72b3_bastion_m:{name:'Rys open drum gun',caliber:12.7,mount:'drum',feedSide:1,axisHeight:.63,muzzleZ:1.02,eyes:'monocle-left',eyeRadius:.165,roof:'scanner',roofZ:-.12,lamp:'slit'},
+ t72b3_bastion_m:BASTION_M_STATION,
  // polish-trio-281: the heavy cast kit's stations (nationalHeavyCast.ts), the Bars-M's, Bulat-M's and Bastion-M's until
  // national-realism-280, under Polish names
  t80u_irbis:{...BARS_M_STATION,name:'Irbis WKM-B drum-fed gun',cheekEyes:true},
  t72b3m_szabla:{...BULAT_M_STATION,name:'Szabla 30 mm shielded cannon',cheekEyes:true},
+ t72b3_baszta:{...BASTION_M_STATION,name:'Baszta WKM-B open drum gun'},
  t72b3m_hetman_ii:{name:'Hetman II command weapon',caliber:30,mount:'wedge',feedSide:-1,axisHeight:.77,muzzleZ:1.17,eyes:'twin',eyeRadius:.155,roof:'scanner',roofZ:-.10,lamp:'slit'},
  t72b3_zubr_ii:{name:'Zubr II WKM-B armoured emplacement',caliber:12.7,mount:'casemate',feedSide:-1,axisHeight:.55,muzzleZ:1.14,eyes:'monocle-right',eyeRadius:.175,roof:'split-panels',roofZ:-.04,lamp:'square'},
 };

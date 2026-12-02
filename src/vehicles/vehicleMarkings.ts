@@ -525,6 +525,7 @@ export const VEHICLE_MARKING_ANCHORS: Readonly<Record<string, VehicleMarkingAnch
   t72b3m_wilk: anchor('turret', 'left', .14, .65, .24, 1),
   t80u_irbis: anchor('turret', 'left', .14, .65, .24, 1),
   t72b3m_szabla: anchor('turret', 'left', .14, .65, .24, 1),
+  t72b3_baszta: anchor('turret', 'left', .14, .65, .24, 1),
   t72b3_zubr: anchor('turret', 'left', .14, .65, .24, 1),
   t80u_yun: anchor('turret', 'left', .14, .65, .24, 1),
   t72b3m_kunlun: anchor('turret', 'left', .14, .65, .24, 1),

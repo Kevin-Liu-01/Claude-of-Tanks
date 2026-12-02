@@ -133,5 +133,5 @@ for(const quality of ['high','low']){
  // only the riser set them apart); every other national roof keeps its own
  assert.equal(shapeOf.t72b3_qilin,shapeOf.t72b3m_kunlun,'the Qilin and the Kunlun share the Type 96B cupola\'s QJC-88');
  // polish-trio-281: the Irbis's drum station takes the Polish NSVT (the Bars-M's drum carries the Kord)
- assert.equal(shapes.size,15,'fifteen distinct complete weapon assemblies');
+ assert.equal(shapes.size,16,'sixteen distinct complete weapon assemblies');
 }

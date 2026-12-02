@@ -202,6 +202,55 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
       }
     ]
   },
+  "t72b3_baszta": {
+    "schemaVersion": 1,
+    "seats": [
+      {
+        "kind": "insignia",
+        "parent": "turret",
+        "size": 0.24,
+        "pos": [
+          -0.5402675,
+          0.5765065,
+          -1.1672566
+        ],
+        "quaternion": [
+          0.5845894,
+          0.6554668,
+          0.3182526,
+          -0.3568386
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "t72b3_baszta",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0.0128898
+      },
+      {
+        "kind": "designation",
+        "parent": "turret",
+        "size": 0.24,
+        "pos": [
+          0.5402675,
+          0.5765065,
+          -1.1672566
+        ],
+        "quaternion": [
+          -0.5845894,
+          0.6554668,
+          0.3182526,
+          0.3568386
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "t72b3_baszta",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0.0128898
+      }
+    ]
+  },
   "t72b3_zubr": {
     "schemaVersion": 1,
     "seats": [

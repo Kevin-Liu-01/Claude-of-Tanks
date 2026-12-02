@@ -500,6 +500,41 @@
       "test": "src/vehicles/nationalModernization.selftest.mjs",
       "weaponSystem": "conventional-cannon",
       "silhouette": "Szabla: a Polish T-72B3M heavy modernization concept: a cast-core turret inside a continuous cheek-and-command-bustle armour enclosure, layered ERAWA-2 cassettes, thick wraparound side armour over soft lower packs, guarded panoramic sights and a 30 mm remote station. Distinct mounted roof weapon, paired guarded mantlet lamps, dedicated observation optics and roof sensor installation."
+    },
+    "t72b3_baszta": {
+      "id": "t72b3_baszta",
+      "ring": [
+        0.008,
+        1.39,
+        0.065591
+      ],
+      "gunLocal": [
+        0,
+        0.43,
+        0.9
+      ],
+      "barrelLengthM": 5.2,
+      "barrelRadiusM": 0.105,
+      "pitchDeg": [
+        -6,
+        14
+      ],
+      "mainCaliberMm": 125,
+      "roofMachineGuns": 1,
+      "hullLengthM": 6.92035,
+      "hullWidthM": 4.45,
+      "widthM": 4.45,
+      "overallLengthM": 9.5268,
+      "tallestM": 2.995,
+      "specDimensions": {
+        "hullLengthM": 6.92035,
+        "overallLengthM": 9.625766,
+        "widthM": 4.45,
+        "heightM": 2.995
+      },
+      "test": "src/vehicles/nationalModernization.selftest.mjs",
+      "weaponSystem": "conventional-cannon",
+      "silhouette": "Baszta: a Polish T-72B3 compact modernization concept: a rounded turret in a connected cheek-and-pannier armour frame with broad cheek banks, fine side cassettes, thick returned skirt modules, a short open basket, rectangular sight guards and a drum-fed 12.7 mm WKM-B station. Distinct mounted roof weapon, paired guarded mantlet lamps, dedicated observation optics and roof sensor installation."
     }
   },
   "revision": 5,

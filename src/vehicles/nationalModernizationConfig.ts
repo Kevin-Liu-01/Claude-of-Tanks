@@ -158,6 +158,17 @@ export const NATIONAL_MODERNIZATION_CONFIG = [
     "name": "T-72B3M Szabla",
     "y": 1.545 - NATIONAL_TURRET_DROPS[1],
     "z": 0.114315
+  },
+  {
+    "id": "t72b3_baszta",
+    "nation": "Poland",
+    "package": "pl",
+    "kit": "heavy",
+    "donor": "t72b3",
+    "model": 2,
+    "name": "T-72B3 Baszta",
+    "y": 1.475 - NATIONAL_TURRET_DROPS[2],
+    "z": 0.065591
   }
 ] as const;
 export const NATIONAL_MODERNIZATION_IDS=NATIONAL_MODERNIZATION_CONFIG.map(row=>row.id);

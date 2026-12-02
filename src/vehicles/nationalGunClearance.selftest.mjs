@@ -30,6 +30,7 @@ const CURVES = {
   // polish-trio-281: the heavy cast kit (the Bars-M, Bulat-M and Bastion-M until national-realism-280)
   t80u_irbis: [],
   t72b3m_szabla: [],
+  t72b3_baszta: [],
   type96b: [],
   gepard_1a2: [], // 268: its published curve lifts the guns at most 1 deg over the stern deck's outlet covers (yaw 140-180)
   // 269: the Marksman turret's measured stern curve on the Leopard 2A4 deck (marksmanSpecs.ts). The T-55 Marksman has

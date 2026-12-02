@@ -292,6 +292,13 @@
     "hull skirt_rubber_L": 1
    }
   },
+  "t72b3_baszta": {
+   "faces": 2,
+   "deepestM": 0.34,
+   "held": {
+    "hull skirt_rubber_L": 1
+   }
+  },
   "t72b3_qilin": {
    "faces": 2,
    "deepestM": 0.34,

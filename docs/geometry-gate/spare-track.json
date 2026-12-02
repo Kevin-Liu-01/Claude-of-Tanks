@@ -3249,6 +3249,12 @@
    "uncovered": [],
    "hostSweep": []
   },
+  "t72b3_baszta": {
+   "inputHash": "3166f26543c5ffc8",
+   "runs": [],
+   "uncovered": [],
+   "hostSweep": []
+  },
   "t72b3_qilin": {
    "inputHash": "0fd49a6f590e9fe2",
    "runs": [],

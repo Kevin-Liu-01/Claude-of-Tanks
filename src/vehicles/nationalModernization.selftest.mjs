@@ -278,7 +278,7 @@ for(const quality of ['high','low']) {
  }
  assert(hullShapes.size>=3,`${quality}: three distinct retained donor hull foundations`);
  // polish-trio-281: + the heavy cast concepts' own turrets (the Irbis)
- assert.equal(silhouettes.size,16,`${quality}: each concept has a distinct structural turret`);
+ assert.equal(silhouettes.size,17,`${quality}: each concept has a distinct structural turret`);
 }
 assert.equal(getSpec('t62mv1').gun.caliberMm,125);
 assert.equal(tankTier('bmpt_terminator2'),5); // 258: matchmaking reads the shown tier (the approved 257 capability re-tier)

@@ -49,6 +49,6 @@ export const POLAND_TREE: NationTree = Object.freeze({
     node({ id: 't80u_husarz', tier: 7, line: 'special', lane: 0, parents: [], slot: 'special' }),
     // polish-trio-281 (owner 2026-12-01): the heavy cast concepts, the Bars-M, Bulat-M and Bastion-M until 280, at VIII
     node({ id: 't80u_irbis', tier: 8, line: 'special', lane: 2, parents: [], slot: 'special' }),
-    node({ id: 't72b3m_szabla', tier: 8, line: 'special', lane: 3, parents: [], slot: 'special' }),
+    node({ id: 't72b3m_szabla', tier: 8, line: 'special', lane: 3, parents: [], slot: 'special', builds: ['t72b3_baszta'] }),
   ]),
 });

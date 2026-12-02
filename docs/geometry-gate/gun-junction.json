@@ -241,6 +241,7 @@
   "t72_rys": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"64c51c6b265d5c69","gun":"19928470e2c2af86"}},
   "t72b3": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"62b291a4941466f0","gun":"6d8918b5861aa2c4"}},
   "t72b3_bastion_m": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"3202fb39069e7a14","gun":"74e7a96c5efa0b23"}},
+  "t72b3_baszta": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"d522fa04b67bcb02","gun":"1f95305856f25906"}},
   "t72b3_qilin": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"bae6775326087b7e","gun":"b44ab6c5643b0bad"}},
   "t72b3_sich": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"fc70169b91cdba57","gun":"2b29d84d589d1480"}},
   "t72b3_zhuque": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"0097f0b8eaf371b7","gun":"7a06f90c1e13b6f1"}},

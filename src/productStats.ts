@@ -19,12 +19,12 @@ interface ProductStats {
 }
 
 export const PRODUCT_STATS: Readonly<ProductStats> = Object.freeze({
-  productionVehicles: 315,
-  developmentVehicles: 315,
-  savedVehicleRecords: 315,
+  productionVehicles: 316,
+  developmentVehicles: 316,
+  savedVehicleRecords: 316,
   developmentOnlyVehicles: 0,
   referenceVehicleRecords: 0,
-  battlePlayableVehicles: 315,
+  battlePlayableVehicles: 316,
   battlefields: 33,
   battleModes: 15,
 });

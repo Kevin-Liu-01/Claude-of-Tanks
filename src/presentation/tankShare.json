@@ -893,6 +893,10 @@
    "name": "T-72B3 Bastion-M",
    "card": "/brand/og-r2/tanks/t72b3_bastion_m-card.jpg"
   },
+  "t72b3_baszta": {
+   "name": "T-72B3 Baszta",
+   "card": null
+  },
   "t72b3_qilin": {
    "name": "T-72B3 Qilin",
    "card": "/brand/og-r2/tanks/t72b3_qilin-card.jpg"

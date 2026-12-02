@@ -34,7 +34,7 @@ const TIERS: Readonly<Record<string, TreeTier>> = Object.freeze({
   strv121: 10, strv122: 10, strv81: 2, t14_armata: 10, t62_1975: 1, t62mv1: 2, t64b1v_2022: 4, t64bm1m: 4, t64bv: 3,
   t64bv1: 3, t64bv_donbas: 4,
   osorio_p1: 3, osorio_p2: 4,
-  t72_rys: 5, t72b3: 6, t72b3_bastion_m: 8, t72b3_qilin: 7, t72b3_sich: 7, t72b3_zubr: 6, t72b3_zubr_ii: 6,
+  t72_rys: 5, t72b3: 6, t72b3_bastion_m: 8, t72b3_baszta: 8, t72b3_qilin: 7, t72b3_sich: 7, t72b3_zubr: 6, t72b3_zubr_ii: 6,
   t72b3m_2016: 6, t72b3m_2022: 6, t72b3m_bulat_m: 8, t72b3m_hetman: 7, t72b3m_hetman_ii: 7, t72b3m_kunlun: 7, t72b3m_szabla: 8,
   t72b3m_wilk: 7, t72b_1987: 3, t72bu: 3, t72bu_1989: 3, t72m1_jaguar: 4, t80: 3, t80b: 4, t80bv: 4, t80u: 6,
   t80u_bars_m: 8, t80u_husarz: 7, t80u_irbis: 8, t80u_kursk: 6, t80u_yun: 7, t80u_zoria: 7, t80uk: 6, t84: 6, t84bm_oplot_m: 6,
