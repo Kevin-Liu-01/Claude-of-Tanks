@@ -1259,8 +1259,9 @@ Re-pin it after an intended geometry change and review the diff:
 
     npm run tank:geometry:update -- --ids=<ids>
 
-The browser-era `npm run tank:freeze:check` ledger (`docs/FLEET-FREEZE-CURRENT.json`) is no longer maintained. It is
-not a release step: a nightly or explicit refresh may scope it with `--ids=<ids>` (other rows kept as recorded).
+The browser-era fleet freeze (`docs/FLEET-FREEZE-CURRENT.json`, `npm run tank:freeze`) retired on 2026-12-01 (arch-31): it
+had gone unmaintained (219 of 313 ids), and what it recorded is held elsewhere. This ledger hashes each build's world and
+instance matrices in Node, and each tank's asset row (the icons step) carries the browser build's `geometryHash`.
 
 ### Changed-only regeneration (2026-10-16)
 

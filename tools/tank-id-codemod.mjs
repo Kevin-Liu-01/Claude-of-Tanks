@@ -108,7 +108,7 @@ const SKIP_EXACT = new Set([
   'tools/tank-id-rename-table.mjs', 'tools/tank-id-rename-table.selftest.mjs', 'tools/tank-id-codemod.mjs',
   'tools/tank-id-codemod.selftest.mjs', 'tools/tank-id-move-files.selftest.mjs',
   // Generated or re-keyed by their own tools / later steps.
-  'docs/VEHICLE-ROSTER.md', 'docs/FLEET-FREEZE-CURRENT.json', 'src/vehicles/camoProductionBaseline.json',
+  'docs/VEHICLE-ROSTER.md', 'src/vehicles/camoProductionBaseline.json',
   // Schema-1 id vocabulary, matched against tankSeedId(id).
   'src/audio/vehicleAudioProfiles.ts', 'src/vehicles/smokeFan.ts', 'src/vehicles/suspensionPatterns.ts',
   'src/vehicles/trackPatterns.ts', 'src/vehicles/wheelPatterns.ts', 'src/fx/projectileTracers.ts',

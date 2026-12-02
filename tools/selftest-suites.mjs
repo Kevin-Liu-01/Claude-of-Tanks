@@ -1223,6 +1223,10 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/changed-only/deploy-objectives-step.selftest.mjs',
     // arch-26: a dependent that renders (the garage atlas) writes inside a bounded render hold; the others as CPU children
     'tools/changed-only/dependents.selftest.mjs',
+    // arch-31 (T-gen-4): a report page is held to its tool up to its generation date (report-doc.mjs), and the report pages
+    // to what their tools measure today (the manual reports suite)
+    'tools/report-doc.selftest.mjs',
+    'tools/report-docs-fresh.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',
