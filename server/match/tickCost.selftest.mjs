@@ -7,6 +7,7 @@ import { encodeMessage, peekMessageType } from '../../src/mp/wire/codec.ts';
 import { createLoopbackLink } from './link.ts';
 import { createMatchActor } from './matchActor.ts';
 import { threadCpuMs } from '../../tools/starvation-meter.mjs';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 // The charter's phase-1 gate: 28 bots (14v14) on the six heaviest maps of the
 // round-59 perf table (by cpuP95Max) plus the map with the most collision
@@ -69,7 +70,7 @@ for (const mapId of maps) {
     for (let index = 0; index < viewers; index++) seats.push({ seat: index, playerId: `viewer-${index}`, name: `Viewer ${index}`, team: 'spectator', specId: '' });
     const loaded = performance.now();
     const actor = createMatchActor({
-      roomId: `tick-${mapId}-${viewers}`, mapId, seed: 1337, countdownS: 0, seats, bots, world: 'dedicated',
+      ruleset: matchRulesetFor('standard'), roomId: `tick-${mapId}-${viewers}`, mapId, seed: 1337, countdownS: 0, seats, bots, world: 'dedicated',
       now: () => nowMs, schedule: () => () => {},
     });
     const loadMs = performance.now() - loaded;
@@ -119,7 +120,7 @@ const PLANT_TICKS = 200;
   const mapId = rows.filter((row) => row.viewers === 0).sort((a, b) => a.p95 - b.p95)[0].mapId;
   const bots = Array.from({ length: 28 }, (_, index) => ({ playerId: `bot-${index}`, name: `Bot ${index}`, team: index < 14 ? 'alpha' : 'bravo', specId: specs[index % 14] }));
   const clock = { nowMs: 0 };
-  const actor = createMatchActor({ roomId: `tick-plant-${mapId}`, mapId, seed: 1337, countdownS: 0, seats: [], bots, world: 'dedicated',
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: `tick-plant-${mapId}`, mapId, seed: 1337, countdownS: 0, seats: [], bots, world: 'dedicated',
     now: () => clock.nowMs, schedule: () => () => {} });
   for (let tick = 0; tick < WARM_TICKS; tick++) { clock.nowMs += TICK_MS; actor.advance(clock.nowMs); }
   const blockedOn = new Int32Array(new SharedArrayBuffer(4));

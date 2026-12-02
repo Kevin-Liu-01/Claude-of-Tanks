@@ -17,6 +17,7 @@ import type http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { CLOSE_REASON } from '../../src/mp/wire/constants.ts';
 import { TANK_IDS } from '../../src/vehicles/tankIdAliases.ts';
+import { normalizeGameMode, type GameModeId } from '../../src/sim/matchModes.ts';
 import { matchConcluded, matchStatusPhase } from './matchActor.ts';
 import type { ActorBotSpec, ActorSeatSpec, MatchActor, MatchStatusPhase } from './matchActor.ts';
 
@@ -27,7 +28,8 @@ export interface MatchStartRequest {
   roomId: string;
   matchId: string;
   mapId: string;
-  mode?: string;
+  /** A known game mode (an unknown one is refused, arch-33); absent reads as standard. */
+  mode?: GameModeId;
   seed: number;
   seats: ActorSeatSpec[];
   bots?: Array<{ playerId: string; name: string; team: 'alpha' | 'bravo'; specId: string; difficulty?: 'easy' | 'normal' | 'hard' }>;
@@ -89,6 +91,8 @@ function readMatchStartRequest(value: unknown): MatchStartRequest | null {
   if (typeof value.matchId !== 'string' || !/^[a-zA-Z0-9_-]{1,48}$/.test(value.matchId)) return null;
   if (typeof value.mapId !== 'string' || !/^[a-z0-9_-]{1,64}$/.test(value.mapId)) return null;
   if (!Number.isInteger(value.seed) || (value.seed as number) < 0 || (value.seed as number) > 0xffffffff) return null;
+  // (arch-33) an unknown mode is refused, never played as standard
+  if (value.mode !== undefined && (typeof value.mode !== 'string' || normalizeGameMode(value.mode) !== value.mode)) return null;
   if (!Array.isArray(value.seats) || value.seats.length > 64) return null;
   const seats: ActorSeatSpec[] = [];
   for (const raw of value.seats) { const seat = readSeat(raw); if (!seat) return null; seats.push(seat); }
@@ -103,7 +107,7 @@ function readMatchStartRequest(value: unknown): MatchStartRequest | null {
   if (battleLimitS !== undefined && (!Number.isFinite(battleLimitS) || battleLimitS < 10 || battleLimitS > 3600)) return null;
   return {
     roomId: value.roomId, matchId: value.matchId, mapId: value.mapId,
-    mode: typeof value.mode === 'string' ? value.mode : 'standard', seed: value.seed as number,
+    mode: value.mode === undefined ? 'standard' : normalizeGameMode(value.mode), seed: value.seed as number,
     seats, bots, ...(countdownS !== undefined ? { countdownS } : {}), ...(battleLimitS !== undefined ? { battleLimitS } : {}),
   };
 }

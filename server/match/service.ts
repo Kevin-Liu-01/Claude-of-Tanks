@@ -19,6 +19,8 @@ import { toUint8Array } from '../../src/mp/wire/bytes.ts';
 import type { ClientLink } from './link.ts';
 import { createLogger, type Logger } from './log.ts';
 import { createMatchActor, type MatchActor, type MatchActorOptions, type MatchActorStats } from './matchActor.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
+import { normalizeGameMode, type GameModeId } from '../../src/sim/matchModes.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
 import { createServiceRooms, type ServiceRoomOptions, type ServiceRooms } from './serviceRooms.ts';
 import { verifySeatToken } from './seatToken.ts';
@@ -143,6 +145,13 @@ function optionalNumber(value: unknown, field: string, low: number, high: number
 }
 
 /** Validate a room-creation body before the actor sees it (the actor re-validates the roster). */
+/** A request's mode: absent reads as standard; anything but a known mode id is a 400. */
+function knownMode(value: unknown): GameModeId {
+  if (value === undefined || value === null) return 'standard';
+  if (typeof value !== 'string' || normalizeGameMode(value) !== value) throw Object.assign(new Error('mode is not a game mode'), { status: 400 });
+  return value as GameModeId;
+}
+
 function roomOptionsFromBody(body: Record<string, unknown>): ServiceRoomOptions {
   const mapId = optionalString(body.mapId, 'mapId', ID_RE);
   if (!mapId) throw Object.assign(new Error('mapId is required'), { status: 400 });
@@ -181,7 +190,8 @@ function roomOptionsFromBody(body: Record<string, unknown>): ServiceRoomOptions 
   return {
     roomId: optionalString(body.roomId, 'roomId', ID_RE),
     mapId,
-    mode: optionalString(body.mode, 'mode', ID_RE),
+    // (arch-33) a body carries no arrangement: the mode's plain rules, and an unknown mode is refused, never played as standard
+    ruleset: matchRulesetFor(knownMode(body.mode)),
     seed: optionalNumber(body.seed, 'seed', 0, 0xffffffff),
     seats,
     bots,
@@ -355,7 +365,9 @@ export async function createMatchService({
     port: {
       actor: (roomId) => actors.get(roomId) ?? concluded.get(roomId),
       createActor: (request: MatchStartRequest) => createActor({
-        roomId: request.roomId, mapId: request.mapId, mode: request.mode, seed: request.seed, seats: request.seats, bots: request.bots,
+        // (arch-33) a control request carries no arrangement: the mode's plain rules, said here, never made up by the actor
+        roomId: request.roomId, mapId: request.mapId, ruleset: matchRulesetFor(request.mode ?? 'standard'), seed: request.seed,
+        seats: request.seats, bots: request.bots,
         countdownS: request.countdownS, battleLimitS: request.battleLimitS ?? defaultBattleLimitS,
       }),
       removeActor: (roomId, reason) => removeActor(roomId, reason as CloseReasonId | undefined),

@@ -35,7 +35,7 @@ changing; take those after it ships.
 | T-rng-1b | A census that every mulberry32 copy draws §1.4's sequence and that sim/fx/world/vehicles hold no other random source | Main's replacement for T-rng-1; strict text equality would regenerate hash-pinned modules, so the check is output equality (Main accepted) | none; spotting, bot routes and map picks now require their stream | DONE arch-3 |
 | T-scalar-1 | `sim/scalar.ts` and `sim/detAngle.ts` with named variants; migrate byte-identical bodies only | 72 `clamp`, 7 `wrapAngle` variants | `-0` and rounding differences change bytes if mixed | open |
 | T-state-1 | `strikeViewState` gets one writer (the air-support HUD) and a battle scope | two writers | none | open |
-| T-matchactor-1 | Make the match actor's ruleset argument required (it silently falls back to plain mode rules) | `server/match/matchActor.ts:516` | hash-pinned authority | open |
+| T-matchactor-1 | Make the match actor's ruleset argument required (it silently falls back to plain mode rules) | `server/match/matchActor.ts:516` | hash-pinned authority | done (arch-33: required, owns the mode; `server/match/actorRuleset.selftest.mjs`) |
 
 ## Contracts, config, auth, network
 

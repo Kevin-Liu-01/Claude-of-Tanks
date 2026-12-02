@@ -32,6 +32,7 @@ import { createLoopbackPair } from '../transport/loopbackTransport.ts';
 import { TRACER_ABSENCE_GRACE_S, createProjectileTracers } from '../../fx/projectileTracers.ts';
 import { createDronePresentation } from '../../fx/dronePresentation.ts';
 import { createFx } from '../../fx/effects.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 // the two specs the seats drive (round 3 B17: the whole fleet's anatomy was most of this receipt's cost)
 await ensureAuthorityFleet(['m1a1_abrams_hc', 't90am']);
@@ -40,7 +41,7 @@ await ensureAuthorityFleet(['m1a1_abrams_hc', 't90am']);
 {
   let nowMs = 10_000;
   const actor = createMatchActor({
-    roomId: 'unseen', mapId: 'verdant', seed: 11, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {},
+    ruleset: matchRulesetFor('standard'), roomId: 'unseen', mapId: 'verdant', seed: 11, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {},
     snapshotHz: 60,
     seats: [
       { seat: 0, playerId: 'a1', name: 'A', team: 'alpha', specId: 'm1a1_abrams_hc' },
@@ -324,7 +325,7 @@ await ensureAuthorityFleet(['m1a1_abrams_hc', 't90am']);
 {
   let nowMs = 30_000;
   const actor = createMatchActor({
-    roomId: 'client', mapId: 'verdant', seed: 13, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {},
+    ruleset: matchRulesetFor('standard'), roomId: 'client', mapId: 'verdant', seed: 13, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {},
     seats: [
       { seat: 0, playerId: 'a1', name: 'A', team: 'alpha', specId: 'm1a1_abrams_hc' },
       { seat: 1, playerId: 'b1', name: 'B', team: 'bravo', specId: 't90am' },

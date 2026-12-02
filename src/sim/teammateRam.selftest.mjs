@@ -34,6 +34,7 @@
 // ramModuleLaw.selftest's. Run: node src/sim/teammateRam.selftest.mjs
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { matchRulesetFor } from './matchRuleset.ts';
 
 // the page's saved loadouts: none
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
@@ -255,7 +256,7 @@ async function onlineRam(mateTeam) {
   const now = () => nowMs;
   const roomId = `teammate-ram-${mateTeam}`;
   const actor = createMatchActor({
-    roomId, mapId: MAP, seed: 7, countdownS: 0, world: 'terrain', now, schedule: () => () => {},
+    ruleset: matchRulesetFor('standard'), roomId, mapId: MAP, seed: 7, countdownS: 0, world: 'terrain', now, schedule: () => () => {},
     seats: [{ seat: 0, playerId: 'me', name: 'Me', team: 'alpha', specId: HULL }],
     bots: [{ playerId: 'mate', name: 'Mate', team: mateTeam, specId: ALLY, difficulty: 'easy' },
       { playerId: 'foe', name: 'Foe', team: 'bravo', specId: FOE, difficulty: 'easy' }],

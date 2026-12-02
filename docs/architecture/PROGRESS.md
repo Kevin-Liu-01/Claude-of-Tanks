@@ -549,3 +549,47 @@ One entry per round: what was found, what changed, the checks run and what the p
   uncached: all 15 browser receipts PASS; of 1,980 Node receipts, 3 reds, none reading the change and all under
   public/media or tools/marketing-shots (og-images and media-freshness as on the base; media-library's thumbnail lock,
   which integ's 280.1 media-library commit owns).
+
+## Round 33: arch-33, the match actor plays the ruleset it is handed (T-matchactor-1, 281, 2026-12-01)
+
+- The defect: `server/match/matchActor.ts` took a `mode` and an optional `ruleset`, and played `matchRulesetFor(mode)`
+  whenever the ruleset was absent or its mode differed from `mode`, with no error. On the old tree:
+  - a zone ruleset with the arrangement "First to 100" (`hostRulesetFor`), handed over with `mode: 'capture_the_flag'`,
+    played Capture the Flag's defaults;
+  - handed over with no ruleset, it dropped the target;
+  - handed over with no `mode`, it played Standard.
+  hostRuleset.ts records the 09-30 case this default hid ("First to 100" played to 750).
+- Today's real paths: the browser host and the LAN helper pass `hostRulesetFor`, which normalizes the mode the same way,
+  so no live match fell back. The match service's control port and rooms route passed no ruleset. Their request bodies
+  carry no arrangement, so they played plain rules, but an unknown mode string silently played Standard.
+- Ruling (Main): remove `mode`, and make the ruleset the one owner of the mode.
+- Cutover:
+  - `MatchActorOptions.ruleset` is required and `mode` is gone. createMatchActor throws on an absent ruleset, on one for no
+    known mode, and on a `mode` option. The actor makes no ruleset of its own.
+  - The control port and rooms route say `matchRulesetFor(mode)` themselves, and refuse an unknown mode with 400.
+  - `ServiceRoomOptions` takes a ruleset. The browser host and the LAN helper keep the `hostRulesetFor` ruleset they
+    passed.
+  - About 120 receipt and tool call sites moved: an AST codemod took 43 files, and 7 were edited by hand (spread bases,
+    an options object, the service calls). Each mode and ruleset pair was checked to agree before its mode was dropped.
+- Pass rules (approved R1–R5, ~/cot-lanes/arch-governance/r33):
+  - R1–R3 are `server/match/actorRuleset.selftest.mjs` (default tier):
+    - R1: the three refusals; an arrangement is played as given.
+    - R2: an AST census of the 52 files that build an actor: each hands it a ruleset, directly, through a same-file base
+      or through an options object. TypeScript callers are held by the required option. Controls: planted calls are
+      caught, and origin/main's actor is caught making `matchRulesetFor`.
+    - R3: the control and rooms routes refuse `zone_contrl` and `not_a_mode`, and play a known mode's plain rules.
+  - R4, no behaviour change: a parity probe ran every one of the 17 modes, seeded, 3 v 3 bots, 600 ticks, hashing a frame
+    each second, with the same ruleset on each side. It is byte-identical on origin/main and the tip, and deterministic
+    across two base runs.
+  - R5: on the tip, the old tree's three silent cases throw, and the ruleset-only call plays the zone arrangement (100).
+- Rooms Worker: integ's closure probe finds 0 changed files among the Worker's 54, so this needs no Rooms deploy.
+  `PROTOCOL_VERSION`, saves and replays are unchanged, and `MATCH_BUILD` is commit-stamped.
+- Results:
+  - `npm run test:lane` ran 226 receipts. One own red is selftest-tiers (TEST-AUDIT.md for the new receipt, owed at
+    merge). The other, typecheck-coverage, was a lint finding in the new receipt, now fixed. media-freshness is inherited.
+  - The 50 receipts that build an actor or a service room all pass, run directly.
+  - test:recommend's checks: sims (teammateRam, watchTakeover), fleet (workingPintleCradle, balance-keys) and world
+    (destruction-slab-kinds) pass.
+  - perf: mp-client-soak.selftest fails on p4's misprediction (1.233 m), identically on origin/main, so it is inherited;
+    its actor's ruleset, `matchRulesetFor('standard')`, is the one it played before.
+  - Typecheck and oxlint are clean.

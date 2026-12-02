@@ -49,7 +49,7 @@ function crashPoint(strike, downedS) {
 }
 
 function downedJet({ removeCrash = false } = {}) {
-  const actor = createMatchActor({ roomId: 'air-crash', mapId: 'verdant', mode: 'air_support', seed: 31, seats: SEATS, bots: [],
+  const actor = createMatchActor({ roomId: 'air-crash', mapId: 'verdant', seed: 31, seats: SEATS, bots: [],
     ruleset: matchRulesetFor('air_support'), world: { mapId: 'verdant', heightField: firmField, getObstacles: () => [] },
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: null });
   const sim = actor.authority;

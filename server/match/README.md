@@ -34,6 +34,11 @@ no geometry). Its caller loads the roster's combat anatomy first —
 `createMatchService` for every vehicle at start — and `createMatchActor`
 refuses a roster whose calibration groups never loaded.
 
+Rules (arch-33, 2026-12-01): `createMatchActor` plays the `ruleset` it is handed, which is required and owns the
+mode (there is no `mode` option). A host passes `hostRulesetFor(mode, arrangement, operation)`; the service's control
+port and rooms route, whose requests carry no arrangement, pass `matchRulesetFor(mode)` and refuse an unknown mode.
+The actor never makes up rules of its own: until arch-33 a missing or mismatched ruleset silently played plain rules.
+
 ## Tick pipeline
 
 Every tick: collect each seated client's control for this tick from its jitter

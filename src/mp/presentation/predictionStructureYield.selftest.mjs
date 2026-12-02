@@ -193,7 +193,7 @@ function pageWorld() {
   // the room's host: the match actor on the battlefield's collision, one human seat and a far bot, as the browser host's
   // core boots it (matchHostCore.ts: hostRulesetFor)
   const actor = createMatchActor({
-    roomId: 'ram-yield', mapId: MAP, mode: 'standard', seed: 31, countdownS: 0.2, world: authorityWorld, now: () => now, schedule,
+    roomId: 'ram-yield', mapId: MAP, seed: 31, countdownS: 0.2, world: authorityWorld, now: () => now, schedule,
     ruleset: hostRulesetFor('standard', null, null),
     seats: [{ seat: 0, playerId: 'player', name: 'Probe', team: 'alpha', specId: 't84bm_oplot_m' }],
     bots: [{ playerId: 'enemy', name: 'Far', team: 'bravo', specId: 't90am', difficulty: 'easy' }],

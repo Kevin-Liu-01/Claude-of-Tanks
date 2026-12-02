@@ -25,6 +25,7 @@ import { decodeMessage, encodeMessage } from '../wire/codec.ts';
 import { matchRefusalCodeOf, matchRefusalMessage } from '../wire/matchBuild.ts';
 import { MatchClient } from './index.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 /** The three codes 278 (b6c100411f) parses: src/mp/wire/matchBuild.ts matchRefusalCodeOf compares the detail to them exactly. */
 const CODES_278 = ['build_mismatch', 'build_host_older', 'build_host_newer'];
@@ -33,7 +34,7 @@ console.log('[1] the authority refuses another protocol with a version refusal c
 {
   await ensureAuthorityFleet(['m1a1_abrams_hc']);
   const world = { mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] };
-  const actor = createMatchActor({ roomId: 'protocol-refusal', mapId: 'verdant', seed: 5, world, countdownS: 0, autoStart: false, now: () => 0,
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'protocol-refusal', mapId: 'verdant', seed: 5, world, countdownS: 0, autoStart: false, now: () => 0,
     schedule: () => () => {}, seats: [{ seat: 0, playerId: 'p1', name: 'One', team: 'alpha', specId: 'm1a1_abrams_hc' }], bots: [] });
   const claims = { v: 1, roomId: 'protocol-refusal', seat: 0, playerId: 'p1', name: 'p1', team: 'alpha', specId: 'm1a1_abrams_hc', iat: 0, exp: 1 };
   for (const [joiner, code] of [[PROTOCOL_VERSION - 1, 'build_host_newer'], [PROTOCOL_VERSION + 1, 'build_host_older']]) {

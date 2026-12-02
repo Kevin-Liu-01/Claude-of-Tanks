@@ -15,6 +15,7 @@ import { NetworkStatusModel } from '../session/networkStatus.ts';
 import { createPredictionWorld } from '../presentation/predictionWorld.ts';
 import { getSpec } from '../../vehicles/specs.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 // The actor reads finalized combat anatomy; production hosts load their roster's groups first (Node: all).
 await ensureAuthorityFleet();
@@ -68,7 +69,7 @@ function attachClient(actor, world, seat, playerId, team = 'alpha') {
 async function run(snapshotHz) {
   const world = createDedicatedWorldCollision('verdant', { retain: true });
   const actor = createMatchActor({
-    roomId: `rate-${snapshotHz}`, mapId: 'verdant', seed: 9, countdownS: 0, world, now, schedule, snapshotHz,
+    ruleset: matchRulesetFor('standard'), roomId: `rate-${snapshotHz}`, mapId: 'verdant', seed: 9, countdownS: 0, world, now, schedule, snapshotHz,
     seats: [{ seat: 0, playerId: 'p1', name: 'One', team: 'alpha', specId: 'm1a1_abrams_hc' }, { seat: 1, playerId: 'p2', name: 'Two', team: 'alpha', specId: 'm1a1_abrams_hc' }],
   });
   const one = attachClient(actor, world, 0, 'p1');
@@ -175,5 +176,5 @@ async function run(snapshotHz) {
 const at20 = await run(20);
 const at30 = await run(30);
 assert.ok(at20.delayMs > at30.delayMs, `the delay is longer at 20 Hz (${at20.delayMs.toFixed(1)} vs ${at30.delayMs.toFixed(1)} ms)`);
-assert.throws(() => createMatchActor({ roomId: 'rate-bad', mapId: 'verdant', seed: 1, seats: [{ seat: 0, playerId: 'p1', name: 'One', team: 'alpha', specId: 'm1a1_abrams_hc' }], world: 'terrain', now, schedule, autoStart: false, snapshotHz: 25 }), /divisor/);
+assert.throws(() => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'rate-bad', mapId: 'verdant', seed: 1, seats: [{ seat: 0, playerId: 'p1', name: 'One', team: 'alpha', specId: 'm1a1_abrams_hc' }], world: 'terrain', now, schedule, autoStart: false, snapshotHz: 25 }), /divisor/);
 console.log(`snapshotRate.selftest: 20 Hz — ${at20.snapshots} snapshots in 4 s, delay ${at20.delayMs.toFixed(1)} ms, misprediction ${at20.predictionErrorM.toFixed(4)} m; 30 Hz — ${at30.snapshots}, delay ${at30.delayMs.toFixed(1)} ms, misprediction ${at30.predictionErrorM.toFixed(4)} m; the client adopts the WELCOME's rate, no false gaps, the status model expects it, a carried own row reconciles at its frame's tick, 25 Hz refused`);

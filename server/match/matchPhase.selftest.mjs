@@ -26,7 +26,7 @@ const TICK_MS = 1000 / 60;
 // ---- the phase: one reading, from the authority's phases through the hold to the stop
 {
   let nowMs = 0;
-  const actor = createMatchActor({ roomId: 'phase', mapId: 'verdant', seed: 5, seats, bots: [], world: world(), countdownS: 0, battleLimitS: 1, now: () => nowMs, schedule: () => () => {} });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'phase', mapId: 'verdant', seed: 5, seats, bots: [], world: world(), countdownS: 0, battleLimitS: 1, now: () => nowMs, schedule: () => () => {} });
   const advance = (ticks) => { for (let n = 0; n < ticks; n++) { nowMs += TICK_MS; actor.advance(nowMs); } };
   const seen = [];
   const note = () => {
@@ -45,7 +45,7 @@ const TICK_MS = 1000 / 60;
 
 // ---- Zone Control decided by the clock: the controller freezes with the authority's verdict
 {
-  const actor = createMatchActor({ roomId: 'zone-hold', mapId: 'verdant', mode: 'zone_control', seed: 3, seats, bots: [], ruleset: matchRulesetFor('zone_control'), world: world(), countdownS: 0, battleLimitS: 10, autoStart: false, now: () => 0, schedule: () => () => {} });
+  const actor = createMatchActor({ roomId: 'zone-hold', mapId: 'verdant', seed: 3, seats, bots: [], ruleset: matchRulesetFor('zone_control'), world: world(), countdownS: 0, battleLimitS: 10, autoStart: false, now: () => 0, schedule: () => () => {} });
   const sim = actor.authority;
   sim.onMatchReady();
   const pilot = sim.entityById.get('pilot'), enemy = sim.entityById.get('enemy');

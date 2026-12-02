@@ -55,6 +55,7 @@ import { createMatchService } from '../server/match/service.ts';
 import { MAX_LEAD_TICKS } from '../server/match/inputBuffer.ts';
 import { createStarvationMeter, threadCpuMs } from './starvation-meter.mjs';
 import { SELFTEST_STARVED_EXIT } from './selftest-verdict.mjs';
+import { matchRulesetFor } from '../src/sim/matchRuleset.ts';
 
 // ------------------------------------------------------------ arguments
 function argValue(name, fallback) {
@@ -539,7 +540,8 @@ async function startInProcessServer() {
     get actor() { return actor; },
     onTickCost(listener) { tickCostListeners.push(listener); },
     async createRoom(mapId, seats) {
-      const room = service.rooms.createRoom(roomBody(mapId, seats));
+      // (arch-33) the in-process room is handed its rules (the HTTP body's absent mode reads as standard, as here)
+      const room = service.rooms.createRoom({ ...roomBody(mapId, seats), ruleset: matchRulesetFor('standard') });
       actor = room.actor;
       const histogram = actor.loop.tickCost;
       const push = histogram.push;

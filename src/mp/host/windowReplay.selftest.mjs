@@ -83,7 +83,7 @@ const makeWorld = () => {
     crushObstacle(obstacle) { if (obstacle.crushed) return false; obstacle.crushed = true; return true; },
   };
 };
-const makeFor = (mode, ruleset = matchRulesetFor(mode)) => (resume) => createMatchActor({ roomId: 'window-replay', mapId: 'verdant', mode, seed: 5, seats, bots, ruleset,
+const makeFor = (mode, ruleset = matchRulesetFor(mode)) => (resume) => createMatchActor({ roomId: 'window-replay', mapId: 'verdant', seed: 5, seats, bots, ruleset,
   world: makeWorld(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 const make = makeFor('capture_the_flag');
 const inputs = new Map();

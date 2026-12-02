@@ -96,7 +96,7 @@ export function createInProcessMatchHost({
       if (existing && !matchConcluded(existing.phase)) throw new Error('a match is already running for this room');
       if (existing) matchService.removeActor(config.roomId);
       matchService.createActor({
-        roomId: config.roomId, mapId: config.mapId, mode: config.mode, seed: config.seed,
+        roomId: config.roomId, mapId: config.mapId, seed: config.seed,
         seats: config.seats.map((seat) => ({ seat: seat.seat, playerId: seat.playerId, name: seat.name, team: seat.team, specId: seat.specId, equipment: seat.equipment, consumables: seat.consumables, camo: seat.camo })),
         bots: config.bots, world, countdownS: config.countdownS ?? countdownS, battleLimitS,
         ruleset: hostRulesetFor(config.mode, config.arrangement, config.campaignOperationId),

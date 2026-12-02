@@ -248,7 +248,7 @@ console.log('[5] a trickle arrival after the keyframe, through the real resume (
   function gapArrival(hostiles, infected = false) {
     const bots = [...Array.from({ length: hostiles }, (_, i) => ({ playerId: `z-${i}`, name: `Z${i}`, team: 'bravo', specId: spec })),
       ...(infected ? [0, 1, 2].map((i) => ({ playerId: `s-${i}`, name: `S${i}`, team: 'alpha', specId: spec })) : [])];
-    const make = (resume) => createMatchActor({ roomId: 'hunt-revive', mapId: 'verdant', mode: infected ? 'infected' : 'endless_horde', seed: 7, seats,
+    const make = (resume) => createMatchActor({ roomId: 'hunt-revive', mapId: 'verdant', seed: 7, seats,
       bots, ruleset: infected ? infectedArrivals : rules, world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
     const era = createEraIndexer();
     const frameOf = (actor, tick) => hostFrame(actor, tick, era);
@@ -373,7 +373,7 @@ console.log('[6] the objective modes\' stages across a migration: a lone raider 
    * after the old host's last route push, so neither host has staged it at the keyframe.
    */
   function migrateStage({ mode, insideM, outsideM, band, waitS }, scenario) {
-    const make = (resume) => createMatchActor({ roomId: 'stage-clock', mapId: 'verdant', mode, seed: 33, seats, bots, ruleset: matchRulesetFor(mode),
+    const make = (resume) => createMatchActor({ roomId: 'stage-clock', mapId: 'verdant', seed: 33, seats, bots, ruleset: matchRulesetFor(mode),
       world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
     const old = make(null), sim = old.authority;
     sim.onMatchReady();
@@ -497,7 +497,7 @@ console.log('[6] the objective modes\' stages across a migration: a lone raider 
     const reviveBots = ctf ? [bots[0], { playerId: 'a-1', name: 'A1', team: 'alpha', specId: spec }, bots[1]] : bots;
     const ruleset = ctf ? { ...matchRulesetFor(mode), respawnS: 2 }
       : { ...matchRulesetFor(mode), assault: { ...matchRulesetFor(mode).assault, allyReviveS: 2 } };
-    const make = (resume) => createMatchActor({ roomId: 'stage-revive', mapId: 'verdant', mode, seed: 33, seats, bots: reviveBots, ruleset,
+    const make = (resume) => createMatchActor({ roomId: 'stage-revive', mapId: 'verdant', seed: 33, seats, bots: reviveBots, ruleset,
       world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
     const old = make(null), sim = old.authority;
     sim.onMatchReady();

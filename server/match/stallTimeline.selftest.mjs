@@ -17,6 +17,7 @@ import { InputStream } from '../../src/mp/match/inputStream.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
 import { createLoopbackLink } from './link.ts';
 import { createMatchActor } from './matchActor.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 await ensureAuthorityFleet();
 
@@ -143,7 +144,7 @@ async function stall(actor, client, ms, order) {
 }
 
 for (const order of ['timer', 'io']) {
-  const actor = createMatchActor({ roomId: `stall-${order}`, mapId: 'verdant', seed: 7, seats, world: 'terrain', countdownS: 0, now, schedule: () => () => {} });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: `stall-${order}`, mapId: 'verdant', seed: 7, seats, world: 'terrain', countdownS: 0, now, schedule: () => () => {} });
   const client = attachClient(actor);
   const offsets = [];
   await run(actor, client, 2000, offsets);
@@ -173,7 +174,7 @@ for (const order of ['timer', 'io']) {
 
 // ---- negative control: a client 1.7 s ahead (the clock a drop used to leave) is refused and its tank brakes for seconds
 {
-  const actor = createMatchActor({ roomId: 'stall-control', mapId: 'verdant', seed: 7, seats, world: 'terrain', countdownS: 0, now, schedule: () => () => {} });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'stall-control', mapId: 'verdant', seed: 7, seats, world: 'terrain', countdownS: 0, now, schedule: () => () => {} });
   const client = attachClient(actor, { plantAheadMs: 1700 });
   await run(actor, client, 3000);
   const input = seatInput(actor, client);

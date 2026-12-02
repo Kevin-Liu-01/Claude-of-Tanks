@@ -15,6 +15,7 @@ import {
   deriveMigrationKey, encodeBootConfig, encodeMigrationKeyframe, MIGRATION_KEYFRAME_LAYOUT, openMigrationBlob, resumeStateFromRetained, sealMigrationBlob,
 } from './migrationState.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 // The actor reads finalized combat anatomy; production hosts load their roster's groups first (Node: all).
 await ensureAuthorityFleet();
@@ -55,7 +56,7 @@ const makeWorld = () => {
   };
 };
 const worldA = makeWorld();
-const a = createMatchActor({ roomId: 'mig', mapId: 'verdant', seed: 99, seats, bots, world: worldA, countdownS: 0, now, schedule });
+const a = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'mig', mapId: 'verdant', seed: 99, seats, bots, world: worldA, countdownS: 0, now, schedule });
 for (let tick = 0; tick < 240; tick++) { nowMs += TICK_MS; a.advance(nowMs); }
 // the old host had destroyed three props (its revision ran ahead of the count: one of them twice through a re-send)
 assert.deepEqual(a.authority.restoreDestroyedObstacles([3, 9, 27], 7), { restored: 3, unknown: 0 });
@@ -125,7 +126,7 @@ assert.deepEqual([...roundTripped], [...encoded]);
 
 // ---- restore B from the keyframe (a resumed actor at A's tick)
 const worldB = makeWorld();
-const b = createMatchActor({ roomId: 'mig', mapId: 'verdant', seed: 99, seats, bots, world: worldB, now, schedule, autoStart: false, resume: { tick: decoded.tick, battleTimeMs: decoded.battleTimeMs } });
+const b = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'mig', mapId: 'verdant', seed: 99, seats, bots, world: worldB, now, schedule, autoStart: false, resume: { tick: decoded.tick, battleTimeMs: decoded.battleTimeMs } });
 const applied = applyResumeState(b, decoded);
 assert.deepEqual(applied, { restored: 4, skipped: 0, destroyedRestored: 3, destroyedUnknown: 0 });
 // the destroyed props (world state audit, 2026-10-01): crushed in the new host's world, no event, the revision continued
@@ -189,7 +190,7 @@ const frameAt = (tick, destroyed, revision, entities = rows) => ({ ...decoded.fr
   assert.equal(behind.state.frame.meta.destructibleRevision, 5);
   // booted from it, a second actor stands none of them again
   const worldC = makeWorld();
-  const c = createMatchActor({ roomId: 'mig', mapId: 'verdant', seed: 99, seats, bots, world: worldC, now, schedule, autoStart: false, resume: { tick: state.tick, battleTimeMs: state.battleTimeMs } });
+  const c = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'mig', mapId: 'verdant', seed: 99, seats, bots, world: worldC, now, schedule, autoStart: false, resume: { tick: state.tick, battleTimeMs: state.battleTimeMs } });
   assert.equal(applyResumeState(c, state).destroyedRestored, 5);
   assert.deepEqual(worldC.obstacles.map((o, index) => (o.crushed ? index : -1)).filter((index) => index >= 0), [3, 4, 9, 11, 27]);
   assert.equal(c.authority.snapshot({ tick: state.tick, serverTimeMs: 0, viewerId: 'migration', ackInputSeq: null }).meta.destructibleRevision, 9);

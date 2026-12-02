@@ -20,7 +20,7 @@ import { stockCamoPatternIdFor } from '../../src/vehicles/camoPolicy.ts';
 import type {
   AuthoritativeEntity, AuthoritativeMatch, AuthoritativePlayerInput, AuthoritativePlayerRecord, AuthoritativeWorldCollision,
 } from '../../src/sim/authoritativeMatch.ts';
-import { endingHoldExpired, matchRulesetFor, terrainVariantFor, type MatchRuleset } from '../../src/sim/matchRuleset.ts';
+import { endingHoldExpired, terrainVariantFor, type MatchRuleset } from '../../src/sim/matchRuleset.ts';
 import { normalizeGameMode, type GameModeId } from '../../src/sim/matchModes.ts';
 import { SIM_DT } from '../../src/sim/movement.ts';
 import { applyAuthorityRow } from '../../src/mp/match/authorityRow.ts';
@@ -140,11 +140,16 @@ export interface MatchActorResume {
 export interface MatchActorOptions {
   roomId: string;
   mapId: string;
-  mode?: string;
   seed: number;
   seats: ActorSeatSpec[];
   bots?: ActorBotSpec[];
-  ruleset?: MatchRuleset;
+  /**
+   * The rules the match plays, and its mode (`ruleset.mode`): required (arch-33, T-matchactor-1). Until then an absent ruleset,
+   * or one whose mode was not the `mode` option, played the mode's plain rules without a word (a room's "First to 100" ran
+   * to the default; hostRuleset.ts records the 09-30 case). A host passes `hostRulesetFor(mode, arrangement, operation)`;
+   * a caller with no arrangement passes `matchRulesetFor(mode)`.
+   */
+  ruleset: MatchRuleset;
   countdownS?: number;
   battleLimitS?: number;
   /**
@@ -519,8 +524,13 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
     throw new TypeError('resume battleId must be a u32');
   }
   const battleId = resume?.battleId ?? 0;
-  const mode: GameModeId = normalizeGameMode(options.mode ?? 'standard');
-  const ruleset = options.ruleset && options.ruleset.mode === mode ? options.ruleset : matchRulesetFor(mode);
+  // (arch-33) the ruleset is the one owner of the mode: no second field to disagree with it, and no rules made up here
+  if (Object.hasOwn(options, 'mode')) throw new TypeError('createMatchActor takes no mode: the mode is the ruleset\'s (pass ruleset: matchRulesetFor(mode))');
+  const { ruleset } = options;
+  if (!ruleset || normalizeGameMode(ruleset.mode) !== ruleset.mode) {
+    throw new TypeError(`createMatchActor needs a ruleset for a known mode (${ruleset ? `mode ${String(ruleset.mode)}` : 'none given'})`);
+  }
+  const mode: GameModeId = ruleset.mode;
   const snapshotHz = options.snapshotHz ?? SNAPSHOT_HZ;
   if (!Number.isInteger(snapshotHz) || snapshotHz < 1 || snapshotHz > TICK_HZ || TICK_HZ % snapshotHz !== 0) {
     throw new TypeError(`snapshotHz must be an integer divisor of ${TICK_HZ} (${snapshotHz})`);

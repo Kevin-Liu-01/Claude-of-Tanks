@@ -35,6 +35,7 @@ import { RecordingPresentation, bindMatchPresentation, createPredictionWorld } f
 import { ScriptedMatchServer } from '../src/mp/match/scriptedServer.test-support.ts';
 import { MESSAGE_TYPE, NO_ENTITY, TEAM, TICK_HZ, decodeMessage, encodeMessage } from '../src/mp/wire/index.ts';
 import { MATCH_PHASE, TRANSPORT_STATE } from './mp-states.mjs';
+import { matchRulesetFor } from '../src/sim/matchRuleset.ts';
 
 const TICK_MS = 1000 / TICK_HZ;
 const SEAT_SECRET = 'mp-client-soak-seat-secret-0123456789';
@@ -139,7 +140,7 @@ async function createActorServer({ clock, clientCount, seats, mapId, seed, snaps
   }));
   const worldKernels = kernels ? await (await import('../server/match/simKernels.ts')).serverWorldKernels('wasm') : null;
   const actor = createMatchActor({
-    roomId: 'soak', mapId, seed, seats: actorSeats, bots, world: worldKind, worldKernels, countdownS: 2,
+    roomId: 'soak', mapId, ruleset: matchRulesetFor('standard'), seed, seats: actorSeats, bots, world: worldKind, worldKernels, countdownS: 2,
     now: clock, schedule: () => () => {}, autoStart: true, endedLingerTicks: 600,
     ...(snapshotHz !== undefined ? { snapshotHz } : {}),
   });

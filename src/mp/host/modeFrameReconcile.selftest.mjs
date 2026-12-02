@@ -47,7 +47,7 @@ const frameOf = (actor, viewerId) => {
 
 const lost = [];
 for (const mode of ['turbo_ball', 'zone_control', 'capture_the_flag']) {
-  const make = (resume) => createMatchActor({ roomId: 'mode-frame', mapId: 'verdant', mode, seed: 33, seats, bots: [], ruleset: matchRulesetFor(mode), world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
+  const make = (resume) => createMatchActor({ roomId: 'mode-frame', mapId: 'verdant', seed: 33, seats, bots: [], ruleset: matchRulesetFor(mode), world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const first = make(null), sim = first.authority;
   sim.onMatchReady();
   const pilot = sim.entityById.get('pilot');

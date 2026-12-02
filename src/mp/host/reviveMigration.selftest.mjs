@@ -71,7 +71,7 @@ const kill = (entity) => { entity.combat.hp = 0; entity.combat.destroyed = true;
 
 /** A match of `ruleset` played to a revive of the IFV inside the gap; returns the fresh host after the resume. */
 function handoff({ ruleset, killBeforeKeyframe, respawnsTold, keyframeLives = null, benchBeforeKeyframe = [] }) {
-  const make = (resume) => createMatchActor({ roomId: 'revive-migration', mapId: 'verdant', mode: ruleset.mode, ruleset, seed: 5, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
+  const make = (resume) => createMatchActor({ roomId: 'revive-migration', mapId: 'verdant', ruleset, seed: 5, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
   let tick = 0;

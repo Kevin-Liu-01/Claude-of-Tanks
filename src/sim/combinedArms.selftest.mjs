@@ -19,7 +19,7 @@ await ensureAuthorityFleet([SPEC]);
 const world = () => ({ mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] });
 const idle = { throttle: 0, steer: 0, fire: false, brake: true, aimYaw: 0, aimPitch: 0, aimDistance: 100, shellSlot: 0, actionBits: 0 };
 const ruleset = matchRulesetFor('combined_arms');
-const actorOf = (seed, bots) => createMatchActor({ roomId: `arms-${seed}`, mapId: 'verdant', mode: 'combined_arms', seed,
+const actorOf = (seed, bots) => createMatchActor({ roomId: `arms-${seed}`, mapId: 'verdant', seed,
   seats: [{ seat: 0, playerId: 'p', name: 'P', team: 'alpha', specId: SPEC }], bots, ruleset, world: world(), countdownS: 0,
   autoStart: false, now: () => 0, schedule: () => () => {}, resume: null });
 
@@ -121,7 +121,7 @@ const actorOf = (seed, bots) => createMatchActor({ roomId: `arms-${seed}`, mapId
 // player calls in with its points, the bots fly drones into the enemy and call strikes, the sectors score, a side wins
 {
   const bots = [['a1', 'alpha'], ['a2', 'alpha'], ['b1', 'bravo'], ['b2', 'bravo'], ['b3', 'bravo']].map(([id, team]) => ({ playerId: id, name: id, team, specId: SPEC }));
-  const actor = createMatchActor({ roomId: 'arms-e2e', mapId: 'verdant', mode: 'combined_arms', seed: 21,
+  const actor = createMatchActor({ roomId: 'arms-e2e', mapId: 'verdant', seed: 21,
     seats: [{ seat: 0, playerId: 'p', name: 'P', team: 'alpha', specId: SPEC }], bots, ruleset: matchRulesetFor('combined_arms', null, { scoreTarget: 250 }),
     world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: null });
   const sim = actor.authority; sim.onMatchReady();

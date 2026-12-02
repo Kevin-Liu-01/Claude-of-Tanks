@@ -121,7 +121,7 @@ console.log('[1] Frontline attackers after the advance, the keyframe alone: to t
 {
   const bots = [...Array.from({ length: 3 }, (_, i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...Array.from({ length: 8 }, (_, i) => ({ playerId: `d-${i}`, name: `D${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'twin-line', mapId: 'verdant', mode: 'frontline_assault', seed: 7, seats, bots,
+  const make = (resumed) => createMatchActor({ roomId: 'twin-line', mapId: 'verdant', seed: 7, seats, bots,
     ruleset: matchRulesetFor('frontline_assault'), world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   // the attack takes sector 1 (the attackers on its centre, every defender but one pinned 300 m off the line falls), the
   // line advances, and the keyframe is sealed 30 ticks later
@@ -173,7 +173,7 @@ function hordeTwin(window, hidden) {
   const bots = Array.from({ length: 10 }, (_, i) => ({ playerId: `z-${i}`, name: `Z${i}`, team: 'bravo', specId: spec }));
   const horde = matchRulesetFor('endless_horde');
   const rules = { ...horde, horde: { ...horde.horde, spawnOutOfSight: false, waveSize: 12, maxAlive: 6, maxAliveCap: 6 } };
-  const make = (resumed) => createMatchActor({ roomId: 'twin-horde', mapId: 'verdant', mode: 'endless_horde', seed: 7, seats, bots, ruleset: rules, world,
+  const make = (resumed) => createMatchActor({ roomId: 'twin-horde', mapId: 'verdant', seed: 7, seats, bots, ruleset: rules, world,
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
@@ -218,7 +218,7 @@ console.log('[4] Frontline, the line advanced in the window');
 {
   const bots = [...Array.from({ length: 3 }, (_, i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...Array.from({ length: 8 }, (_, i) => ({ playerId: `d-${i}`, name: `D${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'twin-line-window', mapId: 'verdant', mode: 'frontline_assault', seed: 7, seats, bots,
+  const make = (resumed) => createMatchActor({ roomId: 'twin-line-window', mapId: 'verdant', seed: 7, seats, bots,
     ruleset: matchRulesetFor('frontline_assault'), world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
@@ -267,7 +267,7 @@ console.log('[4] Frontline, the line advanced in the window');
 function fightTwin({ seed, window = 30, t0 = 45, hilly = false, human = false, mode = 'capture_the_flag' }) {
   const bots = [...[0, 1, 2, 3].map((i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...[0, 1, 2, 3].map((i) => ({ playerId: `b-${i}`, name: `B${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'twin-fight', mapId: 'verdant', mode, seed, seats, bots, ruleset: matchRulesetFor(mode),
+  const make = (resumed) => createMatchActor({ roomId: 'twin-fight', mapId: 'verdant', seed, seats, bots, ruleset: matchRulesetFor(mode),
     world: hilly ? hillyWorld : flatWorld, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const drive = (sim, k) => {
     if (!human) return;
@@ -354,7 +354,7 @@ console.log('[9] a hull a bot kills in the window: its turret thrown as the old 
   // authority's own clock, which a migrated host restarts at 0: the play threw it 0.2 m from the one every seat saw
   const bots = [...[0, 1, 2, 3].map((i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...[0, 1, 2, 3].map((i) => ({ playerId: `b-${i}`, name: `B${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'twin-kill', mapId: 'verdant', mode: 'capture_the_flag', seed: 9, seats, bots, ruleset: matchRulesetFor('capture_the_flag'),
+  const make = (resumed) => createMatchActor({ roomId: 'twin-kill', mapId: 'verdant', seed: 9, seats, bots, ruleset: matchRulesetFor('capture_the_flag'),
     world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   let killTick = -1, victim = null;
   const scout = make(null);

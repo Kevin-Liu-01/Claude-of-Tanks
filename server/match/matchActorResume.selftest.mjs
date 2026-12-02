@@ -12,6 +12,7 @@ import { createLoopbackLink } from './link.ts';
 import { createMatchActor } from './matchActor.ts';
 import { planFromRoster } from '../../src/mp/host/hostPlan.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 // The actor reads finalized combat anatomy; production hosts load their roster's groups first (Node: all).
 await ensureAuthorityFleet();
@@ -55,12 +56,12 @@ async function advance(actor, ticks) {
 
 // ---- invalid resume options
 for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 0 }, { tick: 3, battleTimeMs: -1 }, { tick: 3, battleTimeMs: Number.NaN }, { tick: 3, battleTimeMs: 0, dueAtMs: Number.NaN }]) {
-  assert.throws(() => createMatchActor({ roomId: 'resume-bad', mapId: 'verdant', seed: 1, seats, world: 'terrain', now, schedule, autoStart: false, resume }), /resume needs/);
+  assert.throws(() => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'resume-bad', mapId: 'verdant', seed: 1, seats, world: 'terrain', now, schedule, autoStart: false, resume }), /resume needs/);
 }
 
 // ---- a fresh actor: tick 0, the countdown, no offset
 {
-  const actor = createMatchActor({ roomId: 'fresh', mapId: 'verdant', seed: 11, seats, bots, world: 'terrain', countdownS: 1, now, schedule });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'fresh', mapId: 'verdant', seed: 11, seats, bots, world: 'terrain', countdownS: 1, now, schedule });
   assert.equal(actor.tick, 0);
   assert.equal(actor.resumedBattleTimeMs, 0);
   assert.equal(actor.authority.phase, 'countdown');
@@ -78,7 +79,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
   const world = createDedicatedWorldCollision('verdant', { retain: true });
   let released = 0;
   const wrapped = Object.assign(Object.create(world), { release: () => { released++; world.release(); } });
-  const actor = createMatchActor({ roomId: 'world-obj', mapId: 'verdant', seed: 5, seats, world: wrapped, countdownS: 0, now, schedule });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'world-obj', mapId: 'verdant', seed: 5, seats, world: wrapped, countdownS: 0, now, schedule });
   assert.ok(actor.authority.entities.length === 2);
   assert.ok(typeof actor.authority.heightField === 'object', 'the authority took the world');
   await advance(actor, 5);
@@ -91,7 +92,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
 {
   const verdicts = [];
   const actor = createMatchActor({
-    roomId: 'resumed', mapId: 'verdant', seed: 21, seats, bots, world: 'terrain', countdownS: 5, now, schedule,
+    ruleset: matchRulesetFor('standard'), roomId: 'resumed', mapId: 'verdant', seed: 21, seats, bots, world: 'terrain', countdownS: 5, now, schedule,
     resume: { tick: 1200, battleTimeMs: 30_000 }, battleLimitS: 31, endedLingerTicks: 2, onVerdict: (verdict) => verdicts.push(verdict),
   });
   assert.equal(actor.tick, 1200, 'the loop starts at the resumed tick');
@@ -123,7 +124,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
 // the battle clock, which only steps, skipped nothing
 {
   const actor = createMatchActor({
-    roomId: 'resumed-due', mapId: 'verdant', seed: 21, seats, bots, world: 'terrain', countdownS: 5, now, schedule, autoStart: false,
+    ruleset: matchRulesetFor('standard'), roomId: 'resumed-due', mapId: 'verdant', seed: 21, seats, bots, world: 'terrain', countdownS: 5, now, schedule, autoStart: false,
     resume: { tick: 1200, battleTimeMs: 30_000, dueAtMs: nowMs },
   });
   assert.equal(actor.tick, 1200, 'the still world sits at the resume tick');
@@ -143,7 +144,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
 
 // ---- a resume with the ruleset's own clock: the limit counts from the resumed time
 {
-  const actor = createMatchActor({ roomId: 'resumed-ruleset', mapId: 'verdant', seed: 3, seats, world: 'terrain', now, schedule, autoStart: false, resume: { tick: 60, battleTimeMs: 12_000 } });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'resumed-ruleset', mapId: 'verdant', seed: 3, seats, world: 'terrain', now, schedule, autoStart: false, resume: { tick: 60, battleTimeMs: 12_000 } });
   assert.equal(actor.tick, 60);
   assert.equal(actor.authority.phase, 'loading');
   actor.start();
@@ -158,7 +159,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
     yaw: quantizeAngle(0.5), pitch: 0, roll: 0, turretYaw: quantizeAngle(0.2), gunPitch: 0,
   });
   const actor = createMatchActor({
-    roomId: 'resumed-hint', mapId: 'verdant', seed: 33, seats: [...seats, { seat: 9, playerId: 'w', name: 'W', team: 'spectator', specId: '' }], bots, world: 'terrain', now, schedule,
+    ruleset: matchRulesetFor('standard'), roomId: 'resumed-hint', mapId: 'verdant', seed: 33, seats: [...seats, { seat: 9, playerId: 'w', name: 'W', team: 'spectator', specId: '' }], bots, world: 'terrain', now, schedule,
     resume: { tick: 1200, battleTimeMs: 30_000 },
   });
   const p1Entity = actor.entityForWireId(1);
@@ -213,7 +214,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
 // ---- a revoked seat (security audit 2026-10-22): the room removed p2 mid-match (a kick); the actor detaches it at once
 // and refuses its seat token for the rest of the match, while p1 plays on
 {
-  const actor = createMatchActor({ roomId: 'revoked-seat', mapId: 'verdant', seed: 35, seats, bots, world: 'terrain', now, schedule });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'revoked-seat', mapId: 'verdant', seed: 35, seats, bots, world: 'terrain', now, schedule });
   const p1 = attachViewer(actor, 0, 'p1');
   const p2 = attachViewer(actor, 1, 'p2', 'bravo');
   await flush();
@@ -236,7 +237,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
     type: MESSAGE_TYPE.RESUME_HINT, tick, x: quantizePosition(x), y: quantizePosition(5), z: quantizePosition(z), speed: 0, verticalSpeed: 0,
     yaw: 0, pitch: 0, roll: 0, turretYaw: 0, gunPitch: 0,
   });
-  const actor = createMatchActor({ roomId: 'resumed-late-hint', mapId: 'verdant', seed: 34, seats, bots, world: 'terrain', now, schedule, resume: { tick: 1200, battleTimeMs: 30_000 } });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'resumed-late-hint', mapId: 'verdant', seed: 34, seats, bots, world: 'terrain', now, schedule, resume: { tick: 1200, battleTimeMs: 30_000 } });
   const p1Entity = actor.entityForWireId(1);
   const x0 = p1Entity.state.pos.x;
   const z0 = p1Entity.state.pos.z;
@@ -256,7 +257,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
   p1.send(hintFor(1100, p1Entity.state.pos.x + 5, p1Entity.state.pos.z)); await flush();
   assert.equal(actor.stats().resumeHints.applied, 1, 'a fresh migration takes one hint again');
   actor.stop();
-  const fresh = createMatchActor({ roomId: 'fresh-hint', mapId: 'verdant', seed: 34, seats, world: 'terrain', now, schedule });
+  const fresh = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'fresh-hint', mapId: 'verdant', seed: 34, seats, world: 'terrain', now, schedule });
   fresh.noteRestoredRow(1, 10, 0, 0);
   const f1 = attachViewer(fresh, 0, 'p1');
   await flush();
@@ -268,7 +269,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
 // ---- (improve-271 plan 006) a hint's gun pitch past the gun's elevation is clamped to it, not refused: the rest of a true
 // row still lands (a rounding difference must never cost the seat its pose)
 {
-  const actor = createMatchActor({ roomId: 'resumed-hint-pitch', mapId: 'verdant', seed: 36, seats, bots, world: 'terrain', now, schedule, resume: { tick: 1200, battleTimeMs: 30_000 } });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'resumed-hint-pitch', mapId: 'verdant', seed: 36, seats, bots, world: 'terrain', now, schedule, resume: { tick: 1200, battleTimeMs: 30_000 } });
   const p1Entity = actor.entityForWireId(1);
   const { x: x0, y: y0, z: z0 } = p1Entity.state.pos;
   actor.noteRestoredRow(1, 1000, x0, z0);
@@ -289,7 +290,7 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
 // elected host's plan (host/hostPlan.ts planFromRoster), and the resumed actor restores it instead of rolling again
 {
   const painters = Array.from({ length: 6 }, (_, index) => ({ playerId: `bot-${index}`, name: `Bot ${index}`, team: index % 2 ? 'bravo' : 'alpha', specId: 'leo2_improved' }));
-  const old = createMatchActor({ roomId: 'paint-old', mapId: 'verdant', seed: 41, seats, bots: painters, world: 'terrain', countdownS: 1, now, schedule });
+  const old = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'paint-old', mapId: 'verdant', seed: 41, seats, bots: painters, world: 'terrain', countdownS: 1, now, schedule });
   const viewer = attachViewer(old, 0, 'p1');
   await flush();
   const paintOf = (actor) => painters.map((bot) => actor.authority.entityById.get(bot.playerId).camo);
@@ -298,13 +299,13 @@ for (const resume of [{ tick: -1, battleTimeMs: 0 }, { tick: 1.5, battleTimeMs: 
   assert.ok(before.includes('auto') && before.includes('factory'), `the roll paints both ways (${before.join(' ')})`);
   const plan = planFromRoster(viewer.welcome.roster, null);
   assert.deepEqual(plan.bots.map((bot) => bot.camo), before, 'the elected host\'s plan keeps each bot\'s paint');
-  const resumed = createMatchActor({ roomId: 'paint-new', mapId: 'verdant', seed: 42, seats: plan.seats, bots: plan.bots, world: 'terrain', now, schedule,
+  const resumed = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'paint-new', mapId: 'verdant', seed: 42, seats: plan.seats, bots: plan.bots, world: 'terrain', now, schedule,
     autoStart: false, resume: { tick: 1200, battleTimeMs: 20_000 } });
   assert.deepEqual(paintOf(resumed), before, 'the resumed actor restores every bot\'s paint');
   assert.deepEqual(painters.map((bot) => resumed.authority.entityById.get(bot.playerId).camoBonus), painters.map((bot) => old.authority.entityById.get(bot.playerId).camoBonus),
     'and the bonus each earns');
   // control: the same plan without the roster's paint rolls again on the elected host's seed and paints them otherwise
-  const rerolled = createMatchActor({ roomId: 'paint-reroll', mapId: 'verdant', seed: 42, seats: plan.seats, bots: plan.bots.map(({ camo, ...bot }) => bot),
+  const rerolled = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'paint-reroll', mapId: 'verdant', seed: 42, seats: plan.seats, bots: plan.bots.map(({ camo, ...bot }) => bot),
     world: 'terrain', now, schedule, autoStart: false, resume: { tick: 1200, battleTimeMs: 20_000 } });
   assert.notDeepEqual(paintOf(rerolled), before, 'without the roster\'s paint the bots would be repainted');
   for (const actor of [old, resumed, rerolled]) actor.stop();

@@ -6,12 +6,13 @@ import { createServiceRooms } from './serviceRooms.ts';
 import { silentLogger } from './log.ts';
 import { createMatchService } from './service.ts';
 import { signSeatToken } from './seatToken.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 const secret = 'service-selftest-secret-0123456789';
 const service = await createMatchService({ host: '127.0.0.1', port: 0, allowedOrigins: ['https://tanks.example'], seatSecret: secret, log: silentLogger, maxActors: 4 });
 const rooms = createServiceRooms({ service, seatSecret: secret });
 const room = rooms.createRoom({
-  roomId: 'svc-room', mapId: 'verdant', seed: 11, countdownS: 0, world: 'terrain',
+  ruleset: matchRulesetFor('standard'), roomId: 'svc-room', mapId: 'verdant', seed: 11, countdownS: 0, world: 'terrain',
   seats: [
     { playerId: 'alice', name: 'Alice', team: 'alpha', specId: 'm1a1_abrams_hc' },
     { playerId: 'bob', name: 'Bob', team: 'bravo', specId: 't90am' },
@@ -189,11 +190,11 @@ console.log('service.selftest: seat replacement and leave over sockets; the matc
 }
 
 // Capacity and duplicate rooms are refused; drain closes every client with SERVER_DRAIN and stops the listeners.
-assert.throws(() => rooms.createRoom({ roomId: 'svc-room', mapId: 'verdant', seats: [{ playerId: 'x', name: 'x', team: 'alpha', specId: 'm1a1_abrams_hc' }], world: 'terrain' }), /already has a match/);
+assert.throws(() => rooms.createRoom({ ruleset: matchRulesetFor('standard'), roomId: 'svc-room', mapId: 'verdant', seats: [{ playerId: 'x', name: 'x', team: 'alpha', specId: 'm1a1_abrams_hc' }], world: 'terrain' }), /already has a match/);
 for (let index = 0; index < 3; index++) {
-  rooms.createRoom({ roomId: `filler-${index}`, mapId: 'verdant', seats: [{ playerId: 'f', name: 'f', team: 'alpha', specId: 'm1a1_abrams_hc' }], world: 'terrain' });
+  rooms.createRoom({ ruleset: matchRulesetFor('standard'), roomId: `filler-${index}`, mapId: 'verdant', seats: [{ playerId: 'f', name: 'f', team: 'alpha', specId: 'm1a1_abrams_hc' }], world: 'terrain' });
 }
-assert.throws(() => rooms.createRoom({ roomId: 'one-too-many', mapId: 'verdant', seats: [{ playerId: 'f', name: 'f', team: 'alpha', specId: 'm1a1_abrams_hc' }], world: 'terrain' }), /full/);
+assert.throws(() => rooms.createRoom({ ruleset: matchRulesetFor('standard'), roomId: 'one-too-many', mapId: 'verdant', seats: [{ playerId: 'f', name: 'f', team: 'alpha', specId: 'm1a1_abrams_hc' }], world: 'terrain' }), /full/);
 await service.close();
 await until(() => closeOf(alice) && closeOf(eve) && alice.closeCode != null && eve.closeCode != null);
 assert.equal(closeOf(alice)?.reason, CLOSE_REASON.SERVER_DRAIN);

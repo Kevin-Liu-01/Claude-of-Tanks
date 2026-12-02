@@ -374,6 +374,8 @@ export const SELFTEST_SCANS = Object.freeze({
   // arch-25: it imports the runner for its preload flag, and runs its planted files from a tmpdir
   'tools/roster-read-guard.selftest.mjs': outside('its planted files under tmpdir'),
   'tools/changed-only/resolver.selftest.mjs': outside('its declared fixture repository (SELFTEST_DECLARED_INPUTS)'),
+  // arch-33: the files that build a match actor (git grep), held to hand it a ruleset
+  'server/match/actorRuleset.selftest.mjs': tracked('**/*.{mjs,js}'),
   'tools/changed-only/world.selftest.mjs': outside('its declared fixture repository (SELFTEST_DECLARED_INPUTS)'),
   'tools/selftest-cache-dir.selftest.mjs': outside('the fixture repositories it creates under tmpdir'),
   'tools/shared-main-preflight.selftest.mjs': outside('the fixture repositories it creates under tmpdir'),

@@ -14,6 +14,7 @@ import * as actorModule from './matchActor.ts';
 import { CLOSE_REASON, MESSAGE_TYPE, PROTOCOL_VERSION } from '../../src/mp/wire/constants.ts';
 import { applySnapshotPacket, decodeMessage, encodeMessage } from '../../src/mp/wire/codec.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 const { createMatchActor, SNAPSHOT_SKIP_BYTES } = actorModule;
 const LIMIT_MS = actorModule.SNAPSHOT_STARVED_CLOSE_MS ?? 10_000;
@@ -27,7 +28,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 async function starvationCase({ pressureAt, ms, entryGraceMs = 0, entrySustainedMs = 60_000 }) {
   let nowMs = 1000;
-  const actor = createMatchActor({ roomId: 'starve', mapId: 'verdant', seed: 4, seats, bots: [], world: 'terrain', countdownS: 0, battleLimitS: 600, now: () => nowMs, schedule: () => () => {},
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'starve', mapId: 'verdant', seed: 4, seats, bots: [], world: 'terrain', countdownS: 0, battleLimitS: 600, now: () => nowMs, schedule: () => () => {},
     entryBackpressureGraceMs: entryGraceMs, entryBackpressureSustainedMs: entrySustainedMs });
   const link = createLoopbackLink('p2');
   let snapshots = 0, closed = null;

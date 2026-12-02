@@ -19,6 +19,7 @@ import { PLAYER_ACTION_BITS } from '../../sim/playerActions.ts';
 import { SMOKE_DURATION_S } from '../../sim/smokeScreen.ts';
 import { applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe } from './migrationState.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const seats = [
   { seat: 0, playerId: 'screen', name: 'Screen', team: 'alpha', specId: 'leclerc_s2' },
@@ -27,7 +28,7 @@ const seats = [
 await ensureAuthorityFleet(seats.map((seat) => seat.specId));
 const world = () => ({ mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] });
 let nowMs = 1000;
-const make = (resume, autoStart = false) => createMatchActor({ roomId: 'resume-smoke', mapId: 'verdant', seed: 61, seats, bots: [], world: world(), countdownS: 0, autoStart, now: () => nowMs, schedule: () => () => {}, resume });
+const make = (resume, autoStart = false) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'resume-smoke', mapId: 'verdant', seed: 61, seats, bots: [], world: world(), countdownS: 0, autoStart, now: () => nowMs, schedule: () => () => {}, resume });
 const still = { throttle: 0, steer: 0, brake: true, fire: false, aimLocked: true, shellSlot: 0, actionBits: 0 };
 const smokeInputs = new Map([['screen', { ...still, actionBits: PLAYER_ACTION_BITS.SMOKE }], ['watch', still]]);
 const stillInputs = new Map([['screen', still], ['watch', still]]);

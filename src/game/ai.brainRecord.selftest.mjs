@@ -116,7 +116,7 @@ console.log('[2] the record through the authority\'s bots: JSON-safe, taken up e
   const bots = [...[0, 1, 2].map((i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...[0, 1, 2].map((i) => ({ playerId: `d-${i}`, name: `D${i}`, team: 'bravo', specId: spec }))];
   const world = { mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] };
-  const make = () => createMatchActor({ roomId: 'brain-record', mapId: 'verdant', mode, seed: 11, seats: [], bots, ruleset: matchRulesetFor(mode), world,
+  const make = () => createMatchActor({ roomId: 'brain-record', mapId: 'verdant', seed: 11, seats: [], bots, ruleset: matchRulesetFor(mode), world,
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {} });
   // (a bot's opening route, laid after its brain is built, moves a few of its fields alike on every host)
   const fresh = make(), built = fresh.authority.entityById.get('a-0').aiCtl, opening = built.captureBrain();

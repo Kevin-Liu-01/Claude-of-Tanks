@@ -17,6 +17,7 @@ import { createMatchActor } from './matchActor.ts';
 import { KEYFRAME_INTERVAL_TICKS } from './publisher.ts';
 import { MAX_DEFERRED_STALENESS, snapshotRowBudgetBytes } from './interestTiers.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 await ensureAuthorityFleet();
 
@@ -79,7 +80,7 @@ async function run(uplinkTargetBps) {
     })),
   ];
   const actor = createMatchActor({
-    roomId: `budget-${uplinkTargetBps}`, mapId: 'verdant', seed: 31, countdownS: 0, world: 'terrain', snapshotHz: 30,
+    ruleset: matchRulesetFor('standard'), roomId: `budget-${uplinkTargetBps}`, mapId: 'verdant', seed: 31, countdownS: 0, world: 'terrain', snapshotHz: 30,
     now: () => nowMs, schedule: () => () => {}, seats, uplinkTargetBps,
   });
   const ids = Object.fromEntries(seats.map((seat) => [seat.playerId, actor.wireIdOf(seat.playerId)]));

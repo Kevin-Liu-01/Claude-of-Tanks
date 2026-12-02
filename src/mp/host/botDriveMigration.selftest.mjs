@@ -52,7 +52,7 @@ const seats = [{ seat: 0, playerId: 'pilot', name: 'Pilot', team: 'alpha', specI
 const bots = [{ playerId: 'a-0', name: 'A0', team: 'alpha', specId: spec }, { playerId: 'b-0', name: 'B0', team: 'bravo', specId: spec }];
 const world = { mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] };
 const inputs = new Map([['pilot', { throttle: 0, steer: 0, fire: false, brake: false, aimYaw: 0, aimPitch: 0, shellSlot: 0, actionBits: 0 }]]);
-const make = (resume) => createMatchActor({ roomId: 'bot-drive', mapId: 'verdant', mode, seed: 33, seats, bots, ruleset: matchRulesetFor(mode),
+const make = (resume) => createMatchActor({ roomId: 'bot-drive', mapId: 'verdant', seed: 33, seats, bots, ruleset: matchRulesetFor(mode),
   world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 function hostFrame(actor, tick, era) {
   const sim = actor.authority, battleTimeMs = Math.round(sim.timeS * 1000);
@@ -231,7 +231,7 @@ console.log('[6] a raider revived after the keyframe: the fresh brain\'s drive, 
   // mode 2 s on (an arranged 2 s respawn, the shortest a room sets: within the keyframe cadence) and the seat's newest
   // frame taken 0.25 s after the revive it was told
   const reviveRules = { ...matchRulesetFor(mode), respawnS: 2 };
-  const makeRevive = (resume) => createMatchActor({ roomId: 'bot-drive-revive', mapId: 'verdant', mode, seed: 33, seats, bots, ruleset: reviveRules,
+  const makeRevive = (resume) => createMatchActor({ roomId: 'bot-drive-revive', mapId: 'verdant', seed: 33, seats, bots, ruleset: reviveRules,
     world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const old = makeRevive(null), sim = old.authority;
   sim.onMatchReady();
@@ -289,7 +289,7 @@ console.log('[6] a raider revived after the keyframe: the fresh brain\'s drive, 
  */
 function downAtKeyframe(revivedInWindow, replay = false) {
   const reviveRules = { ...matchRulesetFor(mode), respawnS: 2 };
-  const makeRevive = (resume) => createMatchActor({ roomId: 'bot-drive-revive', mapId: 'verdant', mode, seed: 33, seats, bots, ruleset: reviveRules,
+  const makeRevive = (resume) => createMatchActor({ roomId: 'bot-drive-revive', mapId: 'verdant', seed: 33, seats, bots, ruleset: reviveRules,
     world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const old = makeRevive(null), sim = old.authority;
   sim.onMatchReady();

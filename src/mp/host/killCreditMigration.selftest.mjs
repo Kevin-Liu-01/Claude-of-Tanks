@@ -21,6 +21,7 @@ import { applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeM
 import { PLAYER_ACTION_BITS } from '../../sim/playerActions.ts';
 import { SCUTTLE_CREDIT_S } from '../../sim/matchRuleset.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const seats = [
   { seat: 0, playerId: 'shooter', name: 'Shooter', team: 'bravo', specId: 'leclerc_s2' },
@@ -29,7 +30,7 @@ const seats = [
 ];
 await ensureAuthorityFleet(seats.map((seat) => seat.specId));
 const world = () => ({ mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] });
-const make = (resume) => createMatchActor({ roomId: 'kill-credit', mapId: 'verdant', seed: 33, seats, bots: [], world: world(), countdownS: 0, autoStart: false,
+const make = (resume) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'kill-credit', mapId: 'verdant', seed: 33, seats, bots: [], world: world(), countdownS: 0, autoStart: false,
   now: () => 0, schedule: () => () => {}, resume });
 const DT = 1 / 60;
 

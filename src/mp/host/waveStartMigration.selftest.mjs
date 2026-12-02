@@ -64,7 +64,7 @@ const horde = matchRulesetFor('endless_horde');
 const rules = { ...horde, horde: { ...horde.horde, spawnOutOfSight: false, waveSize: 12, maxAlive: 6, maxAliveCap: 6 } };
 const world = { mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] };
 const inputs = new Map();
-const make = (resume, roster = bots) => createMatchActor({ roomId: 'wave-start', mapId: 'verdant', mode: 'endless_horde', seed: 7, seats, bots: roster, ruleset: rules, world,
+const make = (resume, roster = bots) => createMatchActor({ roomId: 'wave-start', mapId: 'verdant', seed: 7, seats, bots: roster, ruleset: rules, world,
   countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 
 /** The actor's frame at `tick` in the host's shape (matchActor.ts frames, its mode state included); `hidden`: no bravo row. */
@@ -246,7 +246,7 @@ function frontlineWindow(hidden, holdAttack = false, replayed = false, hand = fa
   const lineSeats = [{ seat: 0, playerId: 'h0', name: 'H0', team: 'alpha', specId: spec }];
   const lineBots = [...Array.from({ length: 3 }, (_, i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...Array.from({ length: 8 }, (_, i) => ({ playerId: `d-${i}`, name: `D${i}`, team: 'bravo', specId: spec }))];
-  const makeLine = (resume) => createMatchActor({ roomId: 'line-window', mapId: 'verdant', mode: 'frontline_assault', seed: 7, seats: lineSeats, bots: lineBots,
+  const makeLine = (resume) => createMatchActor({ roomId: 'line-window', mapId: 'verdant', seed: 7, seats: lineSeats, bots: lineBots,
     ruleset: matchRulesetFor('frontline_assault'), world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const old = makeLine(null), sim = old.authority;
   sim.onMatchReady();
@@ -855,7 +855,7 @@ console.log('[8h] a cache the play\'s held hull drives onto that the seat never 
  * frame and the respawns it was told. Both hosts then run 1 s side by side.
  */
 function cacheWindow({ mode, roomId, roster, taker, setUp, listOf, landed, pin }) {
-  const makeMode = (resume) => createMatchActor({ roomId, mapId: 'verdant', mode, seed: 7, seats, bots: roster, ruleset: matchRulesetFor(mode), world,
+  const makeMode = (resume) => createMatchActor({ roomId, mapId: 'verdant', seed: 7, seats, bots: roster, ruleset: matchRulesetFor(mode), world,
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const old = makeMode(null), sim = old.authority;
   sim.onMatchReady();
@@ -931,7 +931,7 @@ for (const [label, setting] of [
 /** Frontline as shipped (seed 7, the attackers 3 allied bots and h0, eight defenders) for [9] and [10]. */
 const lineBots = [...Array.from({ length: 3 }, (_, i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
   ...Array.from({ length: 8 }, (_, i) => ({ playerId: `d-${i}`, name: `D${i}`, team: 'bravo', specId: spec }))];
-const makeFront = (resume, roomId) => createMatchActor({ roomId, mapId: 'verdant', mode: 'frontline_assault', seed: 7, seats, bots: lineBots,
+const makeFront = (resume, roomId) => createMatchActor({ roomId, mapId: 'verdant', seed: 7, seats, bots: lineBots,
   ruleset: matchRulesetFor('frontline_assault'), world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 const lineCheckpoint = (actor) => actor.authority.captureModeCheckpoint().mode;
 const stepper = (old) => {

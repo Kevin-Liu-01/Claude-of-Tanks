@@ -17,6 +17,7 @@ import {
 } from './interestTiers.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
 import { auxiliaryState } from '../../src/sim/auxiliarySystems.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 // The actor reads finalized combat anatomy; production hosts load their roster's groups first (Node: all).
 await ensureAuthorityFleet();
@@ -113,7 +114,7 @@ const seats = [
   { seat: 9, playerId: 's1', name: 'Watcher', team: 'spectator', specId: '' },
 ];
 // at an explicit 30 Hz: the cadences below are written in ticks (4 = every second snapshot, 6 = every third)
-const actor = createMatchActor({ roomId: 'room-tiers', mapId: 'verdant', seed: 77, countdownS: 0, world: 'terrain', now, schedule, seats, snapshotHz: 30 });
+const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'room-tiers', mapId: 'verdant', seed: 77, countdownS: 0, world: 'terrain', now, schedule, seats, snapshotHz: 30 });
 const ids = Object.fromEntries(seats.filter((seat) => seat.team !== 'spectator').map((seat) => [seat.playerId, actor.wireIdOf(seat.playerId)]));
 const p1 = createHeadlessClient(actor, 0, 'p1', 'alpha');
 const p2 = createHeadlessClient(actor, 1, 'p2', 'alpha');

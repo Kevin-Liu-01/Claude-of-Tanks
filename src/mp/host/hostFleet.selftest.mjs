@@ -7,6 +7,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAst } from 'rolldown/parseAst';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -127,7 +128,7 @@ const seats = [
   { seat: 1, playerId: 'p2', name: 'Two', team: 'bravo', specId: 'm1a1_abrams_hc' },
   { seat: 9, playerId: 'w', name: 'Watcher', team: 'spectator', specId: 'leo2_improved' },
 ];
-const options = { roomId: 'fleet', mapId: 'verdant', seed: 3, seats, world: 'terrain', autoStart: false, countdownS: 1 };
+const options = { roomId: 'fleet', mapId: 'verdant', ruleset: matchRulesetFor('standard'), seed: 3, seats, world: 'terrain', autoStart: false, countdownS: 1 };
 assert.equal(isCombatAnatomyCalibrationReady('type96b'), false);
 assert.throws(() => createMatchActor(options), /combat anatomy is not loaded for type96b, m1a1_abrams_hc/,
   'an unloaded roster is refused, naming the hulls');
