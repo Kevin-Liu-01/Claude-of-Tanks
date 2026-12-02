@@ -35,6 +35,9 @@ const FRESHNESS = Object.freeze([
   // (arch-36) the social cards: each render held to its inputs (the card's HTML, its source's recorded digest, the render
   // code) and its bytes by the pins its generator records (no browser, no staging folder)
   { artifact: 'public/brand/og-r2/*', check: ['tools/marketing-shots/generate-og-images.mjs', '--check'] },
+  // (arch-36) the field guide's photographs, each held to its own scene's recipe and its bytes (no browser; the world and
+  // fleet a scene stages are the deferred GPU world keys class)
+  { artifact: 'public/field-guide/*', check: ['tools/field-guide-capture.mjs', '--check'] },
   { artifact: 'src/world/maps/poldersVillage.ts', check: streetRows('polders', 'src/world/maps/poldersVillage.ts') },
   { artifact: 'src/world/maps/steinburgRows.ts', check: streetRows('urban', 'src/world/maps/steinburgRows.ts') },
 ]);

@@ -6,13 +6,14 @@
     {
       "id": "ammunition",
       "file": "ammunition.webp",
-      "sha256": "5683783ce1916ecef97b3507aa1ed3bb70eb933e12421e18255ccbaea279f9b3",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "c6df351c6742bb226bf965de5b8cfdfcf29a03d20ed650c6f65d181af29d622d",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "b10d1b48dd7041592e87c8482df062de5ae18bc376e2538b164088fea25fd947",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -82,13 +83,14 @@
     {
       "id": "armament",
       "file": "armament.webp",
-      "sha256": "f990c1e2e100ba1f46fb55f33f6f71cd23f7635b7f9c0f35ce33c2fa579e8433",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "f3c83818d6c3e17086f8def472a26bc1e71ac9403f9ec50353da5321b78f3fad",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "7c855e5f2db3b23ff77d810934eea2a180fd590fa7f0f92e65f046fe48e47cbc",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -147,13 +149,14 @@
     {
       "id": "camo",
       "file": "camo.webp",
-      "sha256": "1351d6343cde0544d53c9060cf025215deb6cc3e8fc29bf3365e679ee2c907cc",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
+      "sha256": "0f0c6fd80575290df55ec3c93477b3324faaf25e3e422054b1b307fa6a91400f",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
       "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "244ceee78e560f7e800822fa27ee7ef12c5c8082c9c07ffe924d803d2b8c569b",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -212,13 +215,14 @@
     {
       "id": "crew",
       "file": "crew.webp",
-      "sha256": "80f23e13d28792dd39d71d7538540d39ff58e5a967fd6b78f239c39ccc68dfcd",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "8c6f0260459008266f6dde86d1819e27712135173c7582dba44477d9add3491f",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "4934b53568b67930b1410433e71f6e7c3c6b9b7e688194bca62d5d4d02f472e7",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -277,13 +281,14 @@
     {
       "id": "dossier",
       "file": "dossier.webp",
-      "sha256": "a36cc2da982f0778f4b9238eba5227a9217da55b2c97ae857348c58313cc7b11",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "1aacdeee7d3f1d8845a27432228b4fa7bf9cb81a50e96dd94f750535bdbd4621",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "fbc5a90144840d66af78772880558edb5a8be2393c4c93fe0ad42ce213a50ae0",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -342,13 +347,14 @@
     {
       "id": "equipment",
       "file": "equipment.webp",
-      "sha256": "ae887c78915d8da9b70e3283828d369c313c7962c951efa59815d7bc01cd5673",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "d1072792361ffecd28bd6223024ba08e834e6d60b4121bdc09f0731f560f521a",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "c66d48b2e2eaba50afa162691bf0aef2ea7d98d9fccd5f5478fc6da67698f79a",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -407,13 +413,14 @@
     {
       "id": "maps",
       "file": "maps.webp",
-      "sha256": "4c6410706a4323908ffcbc929466dcfb4170444ed2c68064598a14091a37ad78",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "6f2d5f73d17936112d59eef9a4086313871bc6ad69a4cfb520b8b58967e0d1db",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "7818531436484d71ff73750fadba582aa041e86d6bb1472a72ea6f6a2c96367d",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -472,13 +479,14 @@
     {
       "id": "modules",
       "file": "modules.webp",
-      "sha256": "323d178b411c9792cbb570471021234c66c82d44dfc32b541eb5ebc618743598",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "6d5f792bab462b03889e4da0a084c868e10c067c10ac5b7b6bf16cc3ba5f2691",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "648716d7420e39962fac29808eb3aa526df57d2b2d17a382d6fd2ce35c08a824",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -537,13 +545,14 @@
     {
       "id": "performance",
       "file": "performance.webp",
-      "sha256": "b79b1670d7ab23669e6b75c4a7885833265048771b223c6844871002ba2ce3a2",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "1d35bad8f29559f607a3ce353cca12ade0cd92f16292115e4a0e823372b97486",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "4d52c593f88c8acd73c9543c443a5b74364e1cd16f6d5dfc5158085fffd1410b",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -602,13 +611,14 @@
     {
       "id": "protection",
       "file": "protection.webp",
-      "sha256": "3194a3e28e0661f5992ff386a1665b7a1522bd34339b2b3e170e11ef43a538d2",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "29bcad9b519b045c49ca3df0cc51f53139ba64f1ebe8ff3bcf13438f7dafbb20",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "d381cab51d84bd0ac9803fd3cfe1d6775c7150c4960d816788ffd8802be93805",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -655,7 +665,7 @@
         "applied": 5
       },
       "overlay": "armor",
-      "overlayCount": 2445,
+      "overlayCount": 2446,
       "smoke": null,
       "arcs": [],
       "vehicle": {
@@ -667,13 +677,14 @@
     {
       "id": "smoke",
       "file": "smoke.webp",
-      "sha256": "a165e899a9905b8cb4bf1678e2e1dc7dd435a392bdf8324bd38b0937a3582862",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
+      "sha256": "43fc3b7e25c0b2884e0b93867366a6b0878aa607218e92ab3e63216018354c05",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
       "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "cb6252e66072b53e0b5182d62f2a0eca6b0eddaf878a510121d742764f7693f3",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -1016,13 +1027,14 @@
     {
       "id": "smoke-launch",
       "file": "smoke-launch.webp",
-      "sha256": "6b1a810a322b282bfb750ccf4ff5af57e7e4f2e1a830a07d8de08cba13c15bbf",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
+      "sha256": "ddbe5aaa2c4668fc21d3929d0e14e081091aa4483d5b1f584e388cb0e7bb1d2f",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
       "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "cd367eeb1c0f4fcc63a43209559bdf34b2e611c647eac4b3b9f1b9b628224811",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },
@@ -1365,13 +1377,14 @@
     {
       "id": "special",
       "file": "special.webp",
-      "sha256": "7260713c9940b3de5c3876d325ef93b0082a5f75bdbcf11ede3fbc40d1fd482f",
-      "sourceCommit": "f02eb8653ae152501312315ddeae938731cb0294",
-      "recipeSha256": "77a55871ef78cd2a8196bc6c0d8b52741e43d1aeda502ad1faaebd5ed59bb27c",
+      "sha256": "891e63f0bb4e7f4b7603d8bd7366a5105c753f48f4fb42672cef4b2eab1827a5",
+      "sourceCommit": "f4d350fb383a76891a9f075eb287260b545f95a0",
+      "recipeSha256": "08411e09ca04cbe4c2398dfc42e58977f8a54e4f6e43d60d0f872edffadbe9e9",
+      "sceneSha256": "d2ded643daedf8905906969208f61bba5db95a5baa19b2597a30c9186e905005",
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
       "launch": {
         "verified": true,
-        "argumentCount": 37,
+        "argumentCount": 45,
         "checkedBackgroundFlags": 3,
         "backgroundOverridesPresent": 0
       },

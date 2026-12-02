@@ -30,11 +30,11 @@ import { filterPublishedImage, masterFilter } from '../media-r5/master-filter.mj
 import { mediaDigest, mediaSource } from '../media-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-export const OG_DIR = 'public/brand/og-r2';
+const OG_DIR = 'public/brand/og-r2';
 const LOCKUP = join(ROOT, 'public/brand/lockup.svg');
 const FONT = join(ROOT, 'public/fonts/chakra-petch/ChakraPetch-Bold-Latin.woff2');
 /** Each render's inputs and bytes (arch-36): { cards: [{ id, locale, file, inputSha256, sha256, filtered }] }. */
-export const OG_PINS = 'tools/marketing-shots/og-cards.pins.json';
+const OG_PINS = 'tools/marketing-shots/og-cards.pins.json';
 
 // [id, title (English, '' for a brand card), source, focus (object-position), corner (tl | tr)]
 export const OG_IMAGE_CARDS = [
@@ -90,7 +90,7 @@ const MIME = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
 
 /** A source as a data URL: a still as it is, a clip's frame (`<clip>.mp4#t=<s>`) through ffmpeg. Its bytes come from
  *  public/, or for big media on Blob from the staging folder (tools/media-files.mjs mediaSource). */
-export function sourceDataUrl(source) {
+function sourceDataUrl(source) {
   const [path, at] = source.split('#t=');
   const file = mediaSource(`/${path.replace(/^public\//, '')}`);
   if (!at) return asDataUrl(file, MIME[path.split('.').pop()]);
