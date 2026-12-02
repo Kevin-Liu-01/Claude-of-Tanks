@@ -26,6 +26,8 @@ import { Euler, Quaternion, Vector3 } from 'three';
 import { quaternionFromEuler } from '../sim/detRotation.ts';
 import type { BotMission } from '../sim/matchModes.ts';
 import { BOT_TURBO, createBotAbilityPlanner, type BotAbilityContext } from './botAbilities.ts';
+import { BOT_SWORD, swordAim, swordDrive, swordLungeDue } from './botSword.ts';
+import { turboReadyIn } from '../sim/modeMoves.ts';
 import { tankAirborne } from '../sim/hullFlight.ts';
 import { computeDispersionRadM, IMPACT_SOURCE_COLLIDER } from '../sim/movement.ts';
 import { createBotTerrainSafety } from '../sim/botTerrainSafety.ts';
@@ -286,6 +288,8 @@ interface AiEntity {
   modeTurbo?: TurboRules | null;
   modeAirSpin?: AirSpinRules | null;
   turboReadyS?: number;
+  /** Sword Tanks' blade (sword-tanks-281), stamped by the mode: the bot closes, lunges and swings (game/botSword.ts). */
+  modeSword?: { readonly lengthM: number } | null;
   spec: AiSpec;
   state: TankState;
   combat?: CombatState;
@@ -545,6 +549,9 @@ interface CreateAiOptions {
   deps: AiDependencies;
   /** The side's doctrine (sim/matchRuleset.ts rulesetBotDoctrine), read live (an Infected convert changes side). */
   doctrine?: () => BotDoctrine;
+  /** Sword Tanks (sword-tanks-281): the mode's blade turns all the way round on every hull, a casemate's on its roof post
+   *  (sim/bladeMount.ts), so no hull lays a gun with its hull. */
+  sword?: boolean;
 }
 
 interface RoleSpec {
@@ -1446,7 +1453,9 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
   const tune = ROLE_TUNE[role];
   // Casemate: the gun aims with the HULL (movement.ts §7 auto hull-traverse)
   // — angling would swing the gun off target, so casemates always face in.
-  const casemate = isCasemate(spec);
+  // a casemate lays its gun with its hull; in Sword Tanks the blade turns all the way round on its roof post, so its hull
+  // is free (opts.sword)
+  const casemate = isCasemate(spec) && opts.sword !== true;
   // r7: the spec's REAL HE-class slot (not a blind index 2 — the sturmtiger
   // carries [HE, HEAT] and `shells[2]` crashed tryFire; probed by class so
   // splash fallbacks and the no-pen fire gate work on every magazine).
@@ -7166,6 +7175,10 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
       laneGap(other, fx, fz, RUSH_DRIVE.noRamM, stopM);
     }
     if (!Number.isFinite(ramGap)) return;
+    // Sword Tanks (sword-tanks-281): the blade's reach is a hull's length, so only the brake short of a ram holds; the
+    // swerve off the line at noRamM kept the hunters 9-20 m off (the bot-match probe: 18 pair-seconds inside 9 m of 298
+    // inside 20 m)
+    if (entity.modeSword && ramGap > stopM + RUSH_DRIVE.brakeGapM) return;
     ramHoldOffs++;
     // a rusher held off the hull its orbit circles turns off the line the way its drive already turns (the orbit's
     // side), never against it (268, item 10): the hold-off's own side (away from the hull's offset) fought the orbit's turn
@@ -7201,7 +7214,18 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
     input.brake = false;
   }
 
+  /** Sword Tanks (sword-tanks-281): a seen target inside the sword drive's reach, the one the melee layer fights. */
+  function swordTarget(): AiEntity | null {
+    if (!entity.modeSword || !target || !enemyAlive(target) || !losClear) return null;
+    return currentTargetDistance() <= BOT_SWORD.engageM ? target : null;
+  }
+  /** The skill the melee layer plays at (0 easy .. 1 hard), from the tier's trigger. */
+  const swordSkill = Math.max(0, Math.min(1, (tier.fireFactor - 0.55) / 0.45));
+
   function finishStep(input: AiInput, dt: number, timeS: number): void {
+    // Sword Tanks: inside reach the drive is the melee's (onto the target's flank); the safety layers below still hold
+    const melee = swordTarget();
+    if (melee && entity.state.overturned !== true) swordDrive(entity, melee, input);
     avoidAllies(input, dt, timeS);
     if (liquidSafe && entity.state.grounded) {
       const st = entity.state;
@@ -7332,6 +7356,10 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
     const abilityBits = abilities.update(entity, timeS, abilityContext);
     if (abilityContext.offensive && (abilityBits & PLAYER_ACTION_BITS.SELF_RIGHT)) offensiveJumps++;
     input.actionBits |= abilityBits;
+    // Sword Tanks: Turbo is the lunge, lined up on the target at lunge range
+    if (melee && entity.state.grounded && turboReadyIn(entity, hullNowS) <= 0 && swordLungeDue(entity, melee)) {
+      input.actionBits |= PLAYER_ACTION_BITS.TURBO;
+    }
     if (entity.state.overturned === true) {
       // round 60 pacing: on its roof the drive only resets the rollover settle (see chooseAiSupportActionBits)
       input.throttle = 0;
@@ -7339,6 +7367,11 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
       input.brake = false;
     }
     aimAndFire(input, dt, timeS);
+    // Sword Tanks: no gun; the blade is laid to swing through the target, or to guard
+    if (entity.modeSword) {
+      input.fire = false;
+      if (target && enemyAlive(target) && losClear) swordAim(entity, target, timeS, swordSkill, input.aimPoint, target.state.pos.y);
+    }
     controller.state = mode;
   }
 
@@ -7398,6 +7431,8 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
    */
   function layGunFirst(input: AiInput): void {
     if (settleTickTurn(input) !== null) return;
+    // Sword Tanks: no shot to lay; the blade turns at the mode's rate whatever the hull does
+    if (entity.modeSword) return;
     if (casemate || !target || !losClear || !fireGate.reloadReady || !fireGate.rangeReady || fireGate.aligned) return;
     if (nowS < scootUntilS || nowS < fallbackUntilS || nowS < kiteUntilS) return;
     const cap = LAY_FIRST_TURN_SHARE * spec.turretTraverseDegS / Math.max(spec.hullTraverseDegS, 1e-6);

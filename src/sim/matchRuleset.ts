@@ -1366,6 +1366,9 @@ const TURBO_PHYSICS: RulesetPhysics = Object.freeze({
   launchCeilingMps: 45, fallMinMps: 15, fallHpPerKj: 0.12,
   impactMinMps: 9, impactHpPerKj: 0.05, ramScale: 1, ramRestitution: 0.5,
 });
+/** Sword Tanks (sword-tanks-281): Turbo Ball's physics, the ram's pool at 0.4 so the blade decides a fight and a ram
+ *  mostly shoves (the bot-match probe at 1: 30 ram kills to 40 blade kills over four seeds). */
+const SWORD_PHYSICS: RulesetPhysics = Object.freeze({ ...TURBO_PHYSICS, ramScale: 0.4 });
 /** Mars: a small, bounded landing rebound; the full 9.5 m/s rocket jump still lands free. */
 const MARS_PHYSICS: RulesetPhysics = Object.freeze({
   restitution: 0.30, bounceMinMps: 1.2, bounceMaxHeightM: LANDING_HOP_MAX_M, airAngularDrag: 0.8, airAngularSpeedMax: 1.2,
@@ -1749,6 +1752,9 @@ const HORDE_ALLY_DOCTRINE: Partial<BotDoctrine> = Object.freeze({
 // the infected keep firing at range on the way in (a zombie's long shot is wasted; the infected's is pressure) and lay
 // on the survivor their pack already shoots (gameplay-modes-233: packFire, with infectionBots.packPullM)
 const INFECTED_DOCTRINE: Partial<BotDoctrine> = Object.freeze({ ...RUSH_DOCTRINE, hitReactions: 'angle', claimRangeM: null, packFire: 0.5 });
+// Sword Tanks (sword-tanks-281): every side hunts (no gun to hold a band for, no cover to duck to, nothing to fall back
+// on); inside the sword drive's reach the melee layer takes the hull (game/botSword.ts)
+const SWORD_DOCTRINE: Partial<BotDoctrine> = Object.freeze({ ...RUSH_DOCTRINE, hitReactions: 'none', claimRangeM: null, searchRouting: 'live' });
 const SURVIVOR_DOCTRINE: Partial<BotDoctrine> = Object.freeze({
   missionOwnsRoute: true,
   openingRead: false, conserveRounds: false, fallbackScale: 0.5, hitReactions: 'angle', stalemateSilentS: 6,
@@ -2002,10 +2008,11 @@ const BASE_RULESETS: Readonly<Record<GameModeId, MatchRuleset>> = Object.freeze(
   // physics, jump, Turbo and boosts at 1.5× speed (melee needs reach time), five a side, kills to 20 on a seven-minute
   // clock, 4 s respawns; modules never break, as in Turbo Ball. The blade's law: SWORD_TANKS_SWORD, sim/swordBlades.ts.
   sword_tanks: Object.freeze({
-    ...STANDARD, mode: 'sword_tanks', scoresKills: true, scoreTarget: 20, gravityScale: 0.6, physics: TURBO_PHYSICS,
+    ...STANDARD, mode: 'sword_tanks', scoresKills: true, scoreTarget: 20, gravityScale: 0.6, physics: SWORD_PHYSICS,
     speedMultiplier: 1.5, ammo: 'unlimited', equipmentSlots: 0, consumables: false, criticalDamage: false,
     jumpMps: TURBO_BALL_JUMP_MPS, turbo: TURBO_BALL_TURBO, airSpin: TURBO_BALL_AIR_SPIN, respawnS: 4, timeLimitS: 420,
     destruction: DESTRUCTION_OFF, allies: 4, enemies: 5, sword: SWORD_TANKS_SWORD,
+    bots: Object.freeze({ alpha: SWORD_DOCTRINE, bravo: SWORD_DOCTRINE }),
   }),
   ac130: Object.freeze({ ...STANDARD, mode: 'ac130', scoresKills: true,
     middleReserve: Object.freeze({ kind: 'extraction', radiusM: 30, reliefM: 7 }), aerial: 'gunship', allies: 4, enemies: 12, alwaysVisible: true, equipmentBan: SCOUTING_OFF,
