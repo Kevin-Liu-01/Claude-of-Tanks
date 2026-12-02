@@ -20,7 +20,7 @@
  * Battle-wide state (the score, the kill feed and counts, the battle record, the contact memory) stays on the battle.
  * Pure: no DOM (lifeScope.selftest.mjs drives it in Node).
  */
-import { createScope, currentBattleScope, type BattleScope, type BattleScopeCounts } from './battleScope.ts';
+import { createScope, currentBattleScope, type BattleScope, type BattleScopeCounts } from '../battleScope.ts';
 
 export interface LifeScope extends BattleScope {
   /** The seat's hull whose life this is. */

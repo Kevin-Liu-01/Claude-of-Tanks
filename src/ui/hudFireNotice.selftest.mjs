@@ -12,7 +12,7 @@ import { createCombatState } from '../sim/damage.ts';
 import { createSpecialActionState } from '../sim/specialActionPolicy.ts';
 import { createBus } from '../game/stateCore.ts';
 import { initHud } from './hud.ts';
-import { openBattleScope } from '../game/battleScope.ts';
+import { openBattleScope } from '../battleScope.ts';
 
 const SPEC = 'm1a1_abrams_hc';
 await ensureAuthorityFleet([SPEC]);

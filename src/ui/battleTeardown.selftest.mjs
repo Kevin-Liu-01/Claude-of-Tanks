@@ -2,7 +2,7 @@
 // with the battle's "(!) Gunship overhead · NOW" still at top centre: "notifications till here in garage - properly clear
 // game state stuff after leaving"). Copyright (c) 2026 Kevin B. Liu (NOTICE.md).
 //
-// The class: battle-scoped state with no owner that ends it. The owner is the battle's scope (game/battleScope.ts), opened
+// The class: battle-scoped state with no owner that ends it. The owner is the battle's scope (src/battleScope.ts), opened
 // and ended by the one phase writer (game/appLifecycle.ts transitionAppPhase), which every way out of a battle takes. This
 // receipt opens a battle through that writer, raises what a battle raises (the gunship overhead, an incoming strike, the
 // crew's own call-in, the aim warning, the drone's event, the pointer lock's notice, the first-use hints, the binoculars),
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createBus } from '../game/stateCore.ts';
 import { createAppLifecycle, transitionAppPhase } from '../game/appLifecycle.ts';
-import { battleScopeSnapshot, battleScoped, currentBattleScope } from '../game/battleScope.ts';
+import { battleScopeSnapshot, battleScoped, currentBattleScope } from '../battleScope.ts';
 import { strikeView } from '../game/strikeViewState.ts';
 import { createPointerLockFeedbackRuntime } from '../game/pointerLockFeedbackRuntime.ts';
 import { releasedBombs, crashedStrikes, installAirSupportBridge } from '../game/airSupportBridge.ts';

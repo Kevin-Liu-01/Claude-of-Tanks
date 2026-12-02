@@ -35,6 +35,7 @@ import { createTutorialOverlay, type OverlayView, type TutorialOverlay } from '.
 import { createTutorialGuide, type GuidePort, type TutorialGuideLayer } from './tutorialGuide.ts';
 import { headingFromLine } from './tutorialGuideMath.ts';
 import { trainingExposure } from '../../sim/trainingSight.ts';
+import { escapeHtml } from '../../htmlEscape.ts';
 
 /** Diagnostics (app/tutorialAccess.ts debugGuide): the guide alone, on whatever battle is showing. */
 export { createTutorialGuide };
@@ -179,24 +180,22 @@ function segmentDistance(a: { x: number; z: number }, b: { x: number; z: number 
   return Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z);
 }
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 /** A body line with its {placeholders} as key caps (the line itself escaped). */
 function bodyHtml(step: TutorialStep, port: TutorialPort): string {
   const keys = step.keys ?? {};
   const marks = Object.fromEntries(Object.keys(keys).map((name, i) => [name, `\u0000${i}\u0000`]));
   // (273) a step's figures from its run (the debrief), and its lines (the tour's three: tells, shows, lets)
   const figures = step.params === 'trainingSummary' ? trainingFigures(port.trainingRun?.() ?? null) : {};
-  let html = esc(t(step.body, { ...figures, ...marks })).split('\n').join('<br>');
+  let html = escapeHtml(t(step.body, { ...figures, ...marks })).split('\n').join('<br>');
   Object.values(keys).forEach((action, i) => {
     const cap = port.keyLabel(action);
-    html = html.split(`\u0000${i}\u0000`).join(`<kbd class="cot-c-kbd"${/[㐀-鿿]/.test(cap) ? ' data-cjk' : ''}>${esc(cap)}</kbd>`);
+    html = html.split(`\u0000${i}\u0000`).join(`<kbd class="cot-c-kbd"${/[㐀-鿿]/.test(cap) ? ' data-cjk' : ''}>${escapeHtml(cap)}</kbd>`);
   });
   // (273) the debrief's checklist: each lesson, ticked where the player got past it
   const lessons = step.checklist === 'trainingLessons' ? trainingLessonTicks(port.trainingRun?.() ?? null) : [];
   if (lessons.length) {
     html += `<ul class="cot-tut-checklist">${lessons.map((lesson) =>
-      `<li${lesson.done ? ' data-done' : ''}><span class="cot-tut-tick" aria-hidden="true"></span>${esc(t(lesson.label))}</li>`).join('')}</ul>`;
+      `<li${lesson.done ? ' data-done' : ''}><span class="cot-tut-tick" aria-hidden="true"></span>${escapeHtml(t(lesson.label))}</li>`).join('')}</ul>`;
   }
   return html;
 }

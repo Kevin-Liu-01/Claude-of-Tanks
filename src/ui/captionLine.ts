@@ -14,8 +14,8 @@
 // sight, never on the sight, the centre notices (the detection and the event lane) or a control; where nothing clears it
 // waits unseen. The script loads with the first caption, its own chunk.
 import { createLazyChunk } from '../lazy/lazyChunk.ts';
-import { esc } from './components/escape.ts';
 import { getLocale, t } from './i18n.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 interface CaptionPayload {
   readonly kind?: string;
@@ -79,8 +79,8 @@ export function createCaptionLine(host: CaptionLineHost) {
       const text = takes[payload.take ?? 0] ?? takes[0];
       if (!text) return;
       const role = payload.speaker && SPEAKERS.has(payload.speaker) ? t(`garage.crew.${payload.speaker}`) : '';
-      el.innerHTML = (role ? `<span class="cot-caption-line__who">${esc(role)}</span>` : '')
-        + `<span class="cot-caption-line__text">${esc(text)}</span>`;
+      el.innerHTML = (role ? `<span class="cot-caption-line__who">${escapeHtml(role)}</span>` : '')
+        + `<span class="cot-caption-line__text">${escapeHtml(text)}</span>`;
       const wasHidden = el.hidden;
       el.hidden = false;
       leftMs = Math.max(1600, (payload.holdS ?? 2) * 1000);

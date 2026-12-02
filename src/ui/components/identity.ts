@@ -5,7 +5,8 @@
 // into its chunk or its Node receipt.
 import { flagIconUrl } from '../flags.ts';
 import { iconUrl } from '../icons.ts';
-import { chip, esc, type ChipOptions } from './components.ts';
+import { chip, type ChipOptions } from './components.ts';
+import { escapeHtml } from '../../htmlEscape.ts';
 
 /* ----------------------------------------------------------------------------------------- vehicle identity */
 
@@ -15,13 +16,13 @@ const FLAG_BOX: Readonly<Record<FlagSize, readonly [number, number]>> = { sm: [1
 /** A nation flag (the 4:3 flag-icons art in a hairline frame, SPEC §6.2 badge). Decorative: the nation is named beside it. */
 export function flag(nation: string, size: FlagSize = 'md'): string {
   const [width, height] = FLAG_BOX[size];
-  return `<img class="cot-c-flag cot-c-flag--${size}" src="${esc(flagIconUrl(nation))}" alt="" aria-hidden="true" width="${width}" height="${height}" draggable="false">`;
+  return `<img class="cot-c-flag cot-c-flag--${size}" src="${escapeHtml(flagIconUrl(nation))}" alt="" aria-hidden="true" width="${width}" height="${height}" draggable="false">`;
 }
 
 /** A vehicle's side silhouette, tinted by the text colour (team colours come from the host). */
 export function silhouette(id: string, facing: 'left' | 'right' = 'left'): string {
   return `<span class="cot-c-sil${facing === 'right' ? ' cot-c-sil--right' : ''}" aria-hidden="true" `
-    + `style="--sil:url(${esc(iconUrl(id, 'side_silhouette'))})"></span>`;
+    + `style="--sil:url(${escapeHtml(iconUrl(id, 'side_silhouette'))})"></span>`;
 }
 
 interface VehicleOptions {
@@ -35,7 +36,7 @@ interface VehicleOptions {
 /** Flag, silhouette and name: how every vehicle is named on screen (owner UI rule 3). */
 export function vehicle(options: VehicleOptions): string {
   return `<span class="cot-c-veh${options.className ? ` ${options.className}` : ''}">${flag(options.nation, 'sm')}`
-    + `${silhouette(options.id, options.facing)}<b>${esc(options.name)}</b></span>`;
+    + `${silhouette(options.id, options.facing)}<b>${escapeHtml(options.name)}</b></span>`;
 }
 
 /** A nation filter chip: the kit's chip led by the nation's flag. */

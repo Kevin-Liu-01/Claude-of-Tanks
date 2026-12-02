@@ -32,7 +32,7 @@ import { AIR_STRIKE_KINDS, AIR_SUPPORT_RULES as R, type AirStrikeKind } from '..
 import { strikeCovers, strikeDangerS, type AirSupportView } from '../sim/airSupport.ts';
 import { strikeCallBlocker as callBlocker } from '../sim/strikeCall.ts';
 import { endStrikeView, strikeView, STRIKE_VIEW_TRANSITION_S } from '../game/strikeViewState.ts';
-import { battleScoped, currentBattleScope, type BattleScope } from '../game/battleScope.ts';
+import { battleScoped, currentBattleScope, type BattleScope } from '../battleScope.ts';
 import type { StrikeOrderRefusal } from '../game/strikeOrder.ts';
 
 const strikeCallBlocker = (air: AirSupportView | null | undefined, kind: AirStrikeKind, rangeM: number) => callBlocker(R, air, kind, rangeM);
@@ -185,7 +185,7 @@ export function createAirSupportHud(parent: HTMLElement, bus: EventBus, notices:
 
   // ---- the air lane's plates: each raised only when what it says changes (its whole seconds), taken down when it passes ----
   // (battle-teardown-276) the plates raised are the battle's own memo: a gunship's "NOW" raised in one battle is never taken
-  // for already raised in the next (the region took the plate down with its battle, game/battleScope.ts)
+  // for already raised in the next (the region took the plate down with its battle, src/battleScope.ts)
   const platesOf = battleScoped(() => new Map<string, string>());
   function plate(id: string, kind: 'airIncoming' | 'airOrder' | 'airDown', strike: AirStrikeKind | null, text: string, detail: string,
     severity: 'info' | 'success' | 'warning', priority: number, durationMs: number | null = null): void {

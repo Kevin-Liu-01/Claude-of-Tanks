@@ -23,6 +23,7 @@ import { getSpec } from '../src/vehicles/specs.ts';
 import { displayTier, tierNumeral } from '../src/techTree/tiers.ts';
 import { vehicleFacetSearchWords, vehicleFacetsForId } from '../src/vehicles/vehicleFacets.ts';
 import { GAME_MODE_DEFINITIONS, MODE_PRESENTATION_ORDER } from '../src/sim/gameModeCatalog.ts';
+import { escapeHtml, unescapeHtml } from '../src/htmlEscape.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const json = (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
@@ -34,13 +35,12 @@ const TAKES = json('public/media/site50-r14/fleet/index.json');
 const SITE = json('public/media/site50-r14/manifest.json');
 const STAMP = TANK_IDS.linkParam();
 
-const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const camel = (id) => id.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 const text = (key) => {
   if (typeof EN[key] !== 'string') throw new Error(`home-premiere: ${key} is not in the en-US catalog`);
   return EN[key];
 };
-const t = (key, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''} data-i18n="${key}">${esc(text(key))}</${tag}>`;
+const t = (key, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''} data-i18n="${key}">${escapeHtml(text(key))}</${tag}>`;
 /** Vetted catalog markup (a headline's .t-hollow word), which each locale places in its own word order. */
 const html = (key) => `<span data-i18n-html="${key}">${text(key)}</span>`;
 const tank = (id) => {
@@ -103,7 +103,7 @@ function ladder(clip) {
     clip.mobile && { ...clip.mobile, rung: 'phone' }].filter(Boolean);
   for (const file of files) if (!mediaExists(file.path)) throw new Error(`home-premiere: ${file.path} ships from neither public/ nor Blob`);
   // an AV1 file's type names its codec in quotes (video/webm; codecs="av01..."): escaped, so the attribute holds whole
-  return files.map((file) => `<source data-src="${file.path}" type="${esc(file.type ?? (file.path.endsWith('.mp4') ? 'video/mp4' : 'video/webm'))}"`
+  return files.map((file) => `<source data-src="${file.path}" type="${escapeHtml(file.type ?? (file.path.endsWith('.mp4') ? 'video/mp4' : 'video/webm'))}"`
     + `${file.rung ? ` data-rung="${file.rung}"` : ''}>`).join('');
 }
 const seconds = (clip) => (clip.film ?? clip.wide ?? clip.mobile)?.seconds ?? 0;
@@ -124,7 +124,7 @@ function matchupOf(id, tanks) {
 /** The matchup as one catalog line. */
 function matchup(id, tanks) {
   const { key, vars, line } = matchupOf(id, tanks);
-  return `<b data-i18n="${key}" data-i18n-vars="${esc(JSON.stringify(vars))}">${esc(line)}</b>`;
+  return `<b data-i18n="${key}" data-i18n-vars="${escapeHtml(JSON.stringify(vars))}">${escapeHtml(line)}</b>`;
 }
 /** A clip's mode: its glyph in the mode's own hue, and its name. */
 function modeMark(clip) {
@@ -145,7 +145,7 @@ const shotCaption = (clip, on) => `<span class="hero__shot${on ? ' is-on' : ''}"
 /** One of the trailer's controls: a ghost icon button named for the action it takes (publicPages.ts swaps both as it plays). */
 // a toggle holds its other glyph too (homePage.ts sets data-on): the page's inline sprite carries only what the markup names
 const filmButton = (role, icon, key, alt = '') => `<button class="${btn('icon', '36')} cot-c-btn--ghost film-btn" type="button" data-film-${role}`
-  + ` aria-label="${esc(text(key))}" data-i18n-aria-label="${key}">${iconMarkup(icon, 20)}${alt ? iconMarkup(alt, 20).replace('class="cot-i', 'class="cot-i film-alt') : ''}</button>`;
+  + ` aria-label="${escapeHtml(text(key))}" data-i18n-aria-label="${key}">${iconMarkup(icon, 20)}${alt ? iconMarkup(alt, 20).replace('class="cot-i', 'class="cot-i film-alt') : ''}</button>`;
 function heroBlock() {
   if (!REEL.hero?.length) throw new Error('home-premiere: public/media/home-r2/manifest.json names no hero clip');
   if (!TRAILER) throw new Error('home-premiere: the trailer is missing from the site manifest');
@@ -156,7 +156,7 @@ function heroBlock() {
   const clips = moving.map((clip) => {
     const alt = altOf(clip);
     return `<video class="hero__clip" muted playsinline loop preload="none" aria-hidden="true" data-reel-clip data-shot="${clip.id}" data-seconds="${seconds(clip)}"`
-      + ` data-label="${esc(alt.en)}" data-i18n-label="${alt.key}">${ladder(clip)}</video>`;
+      + ` data-label="${escapeHtml(alt.en)}" data-i18n-label="${alt.key}">${ladder(clip)}</video>`;
   }).join('');
   // the poster is the first clip's frame, so its caption shows until the reel turns (heroReel.ts)
   const shots = [first, ...moving.filter((clip) => clip !== first)].map((clip) => shotCaption(clip, clip === first)).join('');
@@ -164,7 +164,7 @@ function heroBlock() {
   return `<header class="hero" aria-labelledby="hero-title" data-hero-reel>`
     // its inline preview (tools/hero-lqip.mjs) paints at once under it; the still fades in over it once decoded
     + `<div class="hero__lqip" aria-hidden="true" style="--hero-lqip:url(&quot;${heroLqip(heroDefault())}&quot;)"></div>`
-    + `<img class="hero__still" src="${heroDefault()}" alt="${esc(lead.en)}" data-i18n-alt="${lead.key}" width="1920" height="${Math.round(1920 * size.height / size.width)}"`
+    + `<img class="hero__still" src="${heroDefault()}" alt="${escapeHtml(lead.en)}" data-i18n-alt="${lead.key}" width="1920" height="${Math.round(1920 * size.height / size.width)}"`
     + ` fetchpriority="high" decoding="async" srcset="${heroSrcset()}" sizes="${HERO_SIZES}">`
     + `<div class="hero__reel">${clips}</div>`
     + `<div class="hero__grade" aria-hidden="true"></div>`
@@ -181,7 +181,7 @@ function heroBlock() {
     + `<div class="hero__reelbar"><p class="hero__shots" aria-hidden="true">${shots}</p>`
     // the kit's square icon button from the first paint: its slot (home.css) is the size the reel shows it at, so the
     // caption beside it never moves when it appears
-    + `<button class="hero__toggle ${btn('icon', '')}" type="button" data-reel-toggle hidden aria-label="${esc(text('publicPages.reel.pauseAria'))}" data-i18n-aria-label="publicPages.reel.pauseAria">`
+    + `<button class="hero__toggle ${btn('icon', '')}" type="button" data-reel-toggle hidden aria-label="${escapeHtml(text('publicPages.reel.pauseAria'))}" data-i18n-aria-label="publicPages.reel.pauseAria">`
     // the media player's own pause glyph (mediaPlayer.ts), so the reel's control and the features' are one
     + `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${MEDIA_PAUSE_ICON}"/></svg></button></div></div>`
     + `<ul class="hero__stats" data-datum="fleet-counts">`
@@ -192,22 +192,22 @@ function heroBlock() {
     + `<li>${iconMarkup('team', 18)}<b lang="en">7v7</b>${t('home.stats.rooms')}</li></ul>`
     // the trailer plays in a dialog with its sound, on the viewer's press: nothing of it loads before then. Its controls are
     // the kit's (ghost icon buttons, the Studio's scrubber), never the browser's own (publicPages.ts mountFilm)
-    + `<dialog class="hero__film" data-trailer-dialog aria-label="${esc(text('home.hero.trailer'))}" data-i18n-aria-label="home.hero.trailer">`
-    + `<video playsinline preload="none" data-trailer data-poster="${C}/films/trailer.jpg" aria-label="${esc(text('home.trailers.trailerAria').replace('{seconds}', String(Math.round(TRAILER.seconds))))}"`
+    + `<dialog class="hero__film" data-trailer-dialog aria-label="${escapeHtml(text('home.hero.trailer'))}" data-i18n-aria-label="home.hero.trailer">`
+    + `<video playsinline preload="none" data-trailer data-poster="${C}/films/trailer.jpg" aria-label="${escapeHtml(text('home.trailers.trailerAria').replace('{seconds}', String(Math.round(TRAILER.seconds))))}"`
     + ` data-i18n-aria-label="home.trailers.trailerAria" data-i18n-vars='{"seconds":"${Math.round(TRAILER.seconds)}"}'>`
     + `${trailer ? `<source data-src="/${trailer.path}" type="video/webm">` : ''}<source data-src="/${TRAILER.path}" type="video/mp4"></video>`
     + `<div class="film-bar">`
     + filmButton('play', 'play', 'publicPages.film.play', 'pause')
-    + `<input class="film-scrub" type="range" min="0" max="1000" step="1" value="0" data-film-scrub aria-label="${esc(text('publicPages.film.seek'))}" data-i18n-aria-label="publicPages.film.seek">`
+    + `<input class="film-scrub" type="range" min="0" max="1000" step="1" value="0" data-film-scrub aria-label="${escapeHtml(text('publicPages.film.seek'))}" data-i18n-aria-label="publicPages.film.seek">`
     + `<span class="film-time num" lang="en" data-film-time>0:00 / ${clock(TRAILER.seconds)}</span>`
     + filmButton('mute', 'sound', 'publicPages.film.mute', 'soundOff')
     + filmButton('full', 'fullscreen', 'publicPages.film.fullscreen')
     + `</div>`
     // a film that cannot load (the link dropped) says so over its poster, with the kit's Retry (homePage.ts mountFilm)
     + `<div class="cot-c-notice hero__film-failed" data-severity="error" role="alert" data-film-failed hidden>`
-    + `<span class="cot-c-notice__glyph">${iconMarkup('alert', 20)}</span><span class="cot-c-notice__body"><span class="cot-c-notice__text" data-i18n="home.hero.trailerFailed">${esc(text('home.hero.trailerFailed'))}</span></span>`
-    + `<span class="cot-c-notice__acts"><button type="button" class="${btn('', '36')}" data-i18n="notice.retry">${esc(text('notice.retry'))}</button></span></div>`
-    + `<button class="${btn('icon', '36')} hero__film-close" type="button" data-trailer-close aria-label="${esc(text('home.hero.closeTrailerAria'))}" data-i18n-aria-label="home.hero.closeTrailerAria">`
+    + `<span class="cot-c-notice__glyph">${iconMarkup('alert', 20)}</span><span class="cot-c-notice__body"><span class="cot-c-notice__text" data-i18n="home.hero.trailerFailed">${escapeHtml(text('home.hero.trailerFailed'))}</span></span>`
+    + `<span class="cot-c-notice__acts"><button type="button" class="${btn('', '36')}" data-i18n="notice.retry">${escapeHtml(text('notice.retry'))}</button></span></div>`
+    + `<button class="${btn('icon', '36')} hero__film-close" type="button" data-trailer-close aria-label="${escapeHtml(text('home.hero.closeTrailerAria'))}" data-i18n-aria-label="home.hero.closeTrailerAria">`
     + `${iconMarkup('close', 20)}</button></dialog>`
     + `</header>`;
 }
@@ -226,9 +226,9 @@ function featureTile(slot, wide) {
   const big = rungs.at(-1);
   const sizes = wide ? '(width < 1100px) 100vw, 1440px' : '(width < 768px) 100vw, 50vw';
   const picture = `<img src="${big.path}"${rungs.length > 1 ? ` srcset="${rungs.map((rung) => `${rung.path} ${rung.width}w`).join(', ')}" sizes="${sizes}"` : ''}`
-    + ` width="${big.width}" height="${big.height}" alt="${esc(alt.en)}" data-i18n-alt="${alt.key}" loading="lazy" decoding="async">`;
+    + ` width="${big.width}" height="${big.height}" alt="${escapeHtml(alt.en)}" data-i18n-alt="${alt.key}" loading="lazy" decoding="async">`;
   const film = clip.film || clip.mobile || clip.wide
-    ? `<video data-media-player muted loop playsinline preload="none" aria-hidden="true" data-label="${esc(text(`home.features.${slot}`))}"`
+    ? `<video data-media-player muted loop playsinline preload="none" aria-hidden="true" data-label="${escapeHtml(text(`home.features.${slot}`))}"`
       + ` data-i18n-label="home.features.${slot}" data-duration="${seconds(clip)}">${ladder(clip)}</video>`
     : '';
   return `<figure class="feat${wide ? ' feat--wide' : ''} cot-c-media" data-feature="${slot}">${picture}${film}`
@@ -236,7 +236,7 @@ function featureTile(slot, wide) {
 }
 function featuresBlock() {
   const tiles = FEATURE_ROWS.flatMap((row) => row.map((slot) => featureTile(slot, row.length === 1))).join('');
-  return `<section class="features" aria-label="${esc(text('home.features.aria'))}" data-i18n-aria-label="home.features.aria">`
+  return `<section class="features" aria-label="${escapeHtml(text('home.features.aria'))}" data-i18n-aria-label="home.features.aria">`
     + `<div class="features-grid home-shell">${tiles}</div></section>`;
 }
 // ---- how it plays (owner 2026-10-12: "a new section highlighting all game modes with custom shots for all of them" and
@@ -265,7 +265,7 @@ const CARD_SIZES = '(width < 768px) 86vw, (width < 1100px) 62vw, 42vw';
 function stillTag(path, altKey) {
   const base = siteFile(`${C}/home/${path}.webp`), small = siteFile(`${C}/home/${path}-640.webp`);
   return `<img data-home-slot="${path}" src="${base}" srcset="${small} 640w, ${base} 1280w" sizes="${CARD_SIZES}" width="1280" height="720"`
-    + ` alt="${esc(text(altKey))}" data-i18n-alt="${altKey}" loading="lazy" decoding="async">`;
+    + ` alt="${escapeHtml(text(altKey))}" data-i18n-alt="${altKey}" loading="lazy" decoding="async">`;
 }
 function modeTile(id) {
   const def = GAME_MODE_DEFINITIONS[id];
@@ -285,7 +285,7 @@ function playBlock() {
     .map(([value, icon, key, extra], i) => `<button class="cot-c-seg__opt" type="button" role="tab" id="play-tab-${value}" aria-controls="play-panel-${value}"`
       + ` data-play-tab="${value}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">`
       + `${iconMarkup(icon, 16)}${t(key)}${extra}</button>`).join('');
-  const arrow = (dir, key) => `<button class="${btn('icon', '')}" type="button" data-rail-${dir}${dir === 'prev' ? ' disabled' : ''} aria-label="${esc(text(key))}" data-i18n-aria-label="${key}">`
+  const arrow = (dir, key) => `<button class="${btn('icon', '')}" type="button" data-rail-${dir}${dir === 'prev' ? ' disabled' : ''} aria-label="${escapeHtml(text(key))}" data-i18n-aria-label="${key}">`
     + `${iconMarkup(dir === 'prev' ? 'chevronLeft' : 'chevronRight', 18)}</button>`;
   const panel = (value, tiles, hidden) => `<div class="play-rail" id="play-panel-${value}" data-play-panel="${value}" tabindex="0" role="tabpanel" aria-labelledby="play-tab-${value}"${hidden ? ' hidden' : ''}>${tiles.join('')}</div>`;
   return `<section class="play" id="modes" aria-labelledby="play-title"><div class="home-shell">`
@@ -348,7 +348,7 @@ function duelsBlock() {
     // the loop names itself for its player's control ("Play <matchup>"), in either language (publicPages.ts videoLabels)
     const shot = clip && matchupOf(id, [hero.id, foe.id]);
     const film = clip ? `<video data-media-player muted loop playsinline preload="none" aria-hidden="true" data-duration="${seconds(clip)}"`
-      + ` data-label="${esc(shot.line)}" data-i18n-label="${shot.key}" data-i18n-vars="${esc(JSON.stringify(shot.vars))}">${ladder(clip)}</video>` : '';
+      + ` data-label="${escapeHtml(shot.line)}" data-i18n-label="${shot.key}" data-i18n-vars="${escapeHtml(JSON.stringify(shot.vars))}">${ladder(clip)}</video>` : '';
     // the duel opens in the Gallery as a duel: its hero, its foe the rival (gallery.ts reads vs)
     return bentoTile(`bento__tile${i === 0 ? ' bento__tile--lead' : ''}`, bentoPicture(clip ? clip.poster.rungs : item.rungs, i === 0) + film,
       `${galleryHref(hero.id)}&amp;vs=${foe.id}`, name, [t(`map.${item.map}`), t(`atmosphere.${item.hour}`)]);
@@ -370,7 +370,7 @@ function clipsBlock() {
     // the loop names itself for its player's control ("Play <matchup>"), in either language (publicPages.ts videoLabels)
     const shot = matchupOf(clip.id, clip.tanks);
     const film = `<video data-media-player muted loop playsinline preload="none" aria-hidden="true" data-duration="${seconds(clip)}"`
-      + ` data-label="${esc(shot.line)}" data-i18n-label="${shot.key}" data-i18n-vars="${esc(JSON.stringify(shot.vars))}">${ladder(clip)}</video>`;
+      + ` data-label="${escapeHtml(shot.line)}" data-i18n-label="${shot.key}" data-i18n-vars="${escapeHtml(JSON.stringify(shot.vars))}">${ladder(clip)}</video>`;
     return `<figure class="bento__tile cot-c-media" data-clip="${clip.id}">${picture}${film}`
       + `<figcaption class="bento__cap"><a href="${galleryHref(clip.tanks[0])}"><span class="bento__words">${matchup(clip.id, clip.tanks)}`
       + `<span class="bento__where">${whereLine(clip)}</span></span></a></figcaption></figure>`;
@@ -384,7 +384,7 @@ function fleetBlock() {
   const tiles = strip.map((entry, i) => {
     const a = tank(entry.specId);
     return bentoTile(`bento__tile${i === 0 ? ' bento__tile--lead' : ''}`, bentoPicture(entry.rungs, i === 0), galleryHref(entry.specId),
-      `<b>${esc(a.name.replace(/ /g, '\u00a0'))}</b>`, [t(`nation.${a.nation}`), t(`map.${entry.map}`)]);
+      `<b>${escapeHtml(a.name.replace(/ /g, '\u00a0'))}</b>`, [t(`nation.${a.nation}`), t(`map.${entry.map}`)]);
   });
   return `<section class="bento bento--fleet" aria-labelledby="fleet-title"><div class="home-shell">`
     + bentoHead('fleet-title', 'home.fleet.title', '/gallery', 'publicNav.tankGallery')
@@ -435,7 +435,7 @@ function fleetCard(take, entry) {
 /** The plate's facts of one vehicle (publicPages.ts FleetFeature): what a tile shows when it is pointed at. */
 const feature = (c) => ({ name: c.a.name, flag: c.a.countryCode, tier: tierNumeral(c.id), cal: c.a.gun?.caliberMm ?? 0,
   pen: pen(c.a), crew: c.m.crew, weight: c.m.weight, speed: c.m.speed, tank: c.hero.tank, banner: c.hero.flag, place: c.hero.place,
-  anatomy: galleryHref(c.id, 'modules').replace(/&amp;/g, '&'), drive: driveHref(c.id).replace(/&amp;/g, '&') });
+  anatomy: unescapeHtml(galleryHref(c.id, 'modules')), drive: unescapeHtml(driveHref(c.id)) });
 let wall = null;
 function fleetWall() {
   if (wall) return wall;
@@ -453,7 +453,7 @@ function fleetWall() {
     const words = [c.a.name, ...(c.a.label?.searchAliases ?? []), ...nationTerms, c.a.era, `tier ${displayTier(c.id)}`, tierNumeral(c.id),
       vehicleFacetSearchWords(facets, (key) => EN[key] ?? key), vehicleFacetSearchWords(facets, (key) => ZH[key] ?? key)];
     return {
-      id: c.id, name: c.a.name, flag: c.a.countryCode, href: galleryHref(c.id).replace(/&amp;/g, '&'), poster: c.take.poster, loop: c.take.loop, title: c.take.title,
+      id: c.id, name: c.a.name, flag: c.a.countryCode, href: unescapeHtml(galleryHref(c.id)), poster: c.take.poster, loop: c.take.loop, title: c.take.title,
       // each word once (the facet labels and their aliases repeat across the English and Chinese words)
       entry: { searchText: [...new Set(lower(words.join(' ')).split(/\s+/).filter(Boolean))].join(' '), facets, era: c.a.era, nationTerms, tier: displayTier(c.id) },
       feature: feature(c),

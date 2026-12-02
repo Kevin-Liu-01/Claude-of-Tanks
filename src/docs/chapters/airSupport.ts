@@ -11,17 +11,16 @@ import { DEFAULT_BINDINGS, labelForCode, type ActionId } from '../../game/input.
 import { icon, type IconId } from '../../ui/icons/icon.ts';
 import { t } from '../../ui/i18n.ts';
 import type { RichSection } from './types.ts';
+import { escapeHtml, unescapeHtml } from '../../htmlEscape.ts';
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plain = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
-const kbd = (label: string): string => `<kbd class="cot-c-kbd"${/[㐀-鿿]/.test(label) ? ' data-cjk' : ''}>${esc(label)}</kbd>`;
+const plain = (html: string): string => unescapeHtml(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const kbd = (label: string): string => `<kbd class="cot-c-kbd"${/[㐀-鿿]/.test(label) ? ' data-cjk' : ''}>${escapeHtml(label)}</kbd>`;
 const key = (id: ActionId): string => kbd(labelForCode(DEFAULT_BINDINGS[id] ?? null));
 
 /** A catalog line whose {placeholders} take markup (key caps) or text (numbers): the line itself is escaped. */
 function line(id: string, values: Readonly<Record<string, string>>, markup: Readonly<Record<string, string>> = {}): string {
   const tokens = Object.fromEntries(Object.keys(markup).map((name, i) => [name, `\u0000${i}\u0000`]));
-  let text = esc(t(id, { ...values, ...tokens }));
+  let text = escapeHtml(t(id, { ...values, ...tokens }));
   Object.values(markup).forEach((html, i) => { text = text.split(`\u0000${i}\u0000`).join(html); });
   return text;
 }
@@ -41,7 +40,7 @@ function effect(kind: AirStrikeKind): string {
     missile: { count: String(R.missile.missiles), radius: String(R.missile.radiusM) },
     gunship: { seconds: String(R.gunship.orbitS), radius: String(R.gunship.radiusM) },
   };
-  return esc(t(`docs.air.effect.${kind}`, values[kind]));
+  return escapeHtml(t(`docs.air.effect.${kind}`, values[kind]));
 }
 
 /** The six call-ins: price, the caller's reload, the warning, the aircraft's hit points and what it does. */
@@ -49,12 +48,12 @@ function strikesTable(): string {
   const seconds = (s: number): string => t('docs.air.seconds', { n: String(s) });
   const rows = AIR_STRIKE_KINDS.map((kind, i) => {
     const row = R[kind];
-    return `<tr><th scope="row">${kbd(String(i + 1))} ${icon(STRIKE_GLYPH[kind], { size: 18 })}<span>${esc(t(`airSupport.kind.${kind}`))}</span></th>`
-      + `<td>${esc(t('docs.air.points', { n: String(row.cost) }))}</td><td>${esc(seconds(row.cooldownS))}</td><td>${esc(seconds(row.warningS))}</td>`
-      + `<td>${row.hp > 0 ? esc(String(row.hp)) : '–'}</td><td>${effect(kind)}</td></tr>`;
+    return `<tr><th scope="row">${kbd(String(i + 1))} ${icon(STRIKE_GLYPH[kind], { size: 18 })}<span>${escapeHtml(t(`airSupport.kind.${kind}`))}</span></th>`
+      + `<td>${escapeHtml(t('docs.air.points', { n: String(row.cost) }))}</td><td>${escapeHtml(seconds(row.cooldownS))}</td><td>${escapeHtml(seconds(row.warningS))}</td>`
+      + `<td>${row.hp > 0 ? escapeHtml(String(row.hp)) : '–'}</td><td>${effect(kind)}</td></tr>`;
   }).join('');
-  const head = ['strike', 'cost', 'reload', 'warning', 'aircraft', 'effect'].map((col) => `<th scope="col">${esc(t(`docs.air.col.${col}`))}</th>`).join('');
-  return `<div class="dm-table dm-table--wrap" tabindex="0" role="region" aria-label="${esc(t('docs.air.strikes'))}"><table>`
+  const head = ['strike', 'cost', 'reload', 'warning', 'aircraft', 'effect'].map((col) => `<th scope="col">${escapeHtml(t(`docs.air.col.${col}`))}</th>`).join('');
+  return `<div class="dm-table dm-table--wrap" tabindex="0" role="region" aria-label="${escapeHtml(t('docs.air.strikes'))}"><table>`
     + `<thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
@@ -68,8 +67,8 @@ function callSection(): string {
   ];
   return `<p>${line('docs.air.lede', { airSupport: t('playMenu.matchMode.air_support.label'), combinedArms: t('playMenu.matchMode.combined_arms.label') })}</p>`
     + `<ol class="dm-steps">${steps.map((body, i) => `<li><span class="dm-steps__n">${i + 1}</span><p>${body}</p></li>`).join('')}</ol>`
-    + `<p>${esc(t('docs.air.pad', { action: t('airSupport.view') }))}</p>`
-    + `<p>${esc(t('docs.air.refused', { air: String(R.teamAirCap) }))}</p>`;
+    + `<p>${escapeHtml(t('docs.air.pad', { action: t('airSupport.view') }))}</p>`
+    + `<p>${escapeHtml(t('docs.air.refused', { air: String(R.teamAirCap) }))}</p>`;
 }
 
 function pointsSection(): string {
@@ -82,14 +81,14 @@ function pointsSection(): string {
     ['modeAirSupport', 'docs.air.earn.downed', { points: String(p.downed) }],
     ['clock', 'docs.air.earn.trickle', { seconds: String(p.trickleS) }],
   ];
-  return `<ul class="dm-roles dm-roles--rows">${rows.map(([glyph, id, values]) => `<li>${icon(glyph, { size: 20 })}<div><p>${esc(t(id, values))}</p></div></li>`).join('')}</ul>`
-    + `<p>${esc(t('docs.air.earn.bank', { start: String(p.start), cap: String(p.cap) }))}</p>`;
+  return `<ul class="dm-roles dm-roles--rows">${rows.map(([glyph, id, values]) => `<li>${icon(glyph, { size: 20 })}<div><p>${escapeHtml(t(id, values))}</p></div></li>`).join('')}</ul>`
+    + `<p>${escapeHtml(t('docs.air.earn.bank', { start: String(p.start), cap: String(p.cap) }))}</p>`;
 }
 
 function warnSection(): string {
   const warnings = AIR_STRIKE_KINDS.map((kind) => R[kind].warningS);
-  return `<ul class="dm-facts"><li>${esc(t('docs.air.warn.plate'))}</li>`
-    + `<li>${esc(t('docs.air.warn.time', { min: String(Math.min(...warnings)), max: String(Math.max(...warnings)) }))}</li></ul>`;
+  return `<ul class="dm-facts"><li>${escapeHtml(t('docs.air.warn.plate'))}</li>`
+    + `<li>${escapeHtml(t('docs.air.warn.time', { min: String(Math.min(...warnings)), max: String(Math.max(...warnings)) }))}</li></ul>`;
 }
 
 function downSection(): string {
@@ -103,7 +102,7 @@ function downSection(): string {
       { hit: String(R.counterAir.droneHit), drones: String(Math.ceil(R.gunship.hp / R.counterAir.droneHit)) }),
     t('docs.air.down.crash', { min: String(Math.min(...blasts)), max: String(Math.max(...blasts)), seconds: String(AIR_CRASH_RULES.wreck.lifeS) }),
   ];
-  return `<ul class="dm-facts">${facts.map((fact) => `<li>${esc(fact)}</li>`).join('')}</ul>`;
+  return `<ul class="dm-facts">${facts.map((fact) => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>`;
 }
 
 /** The modes chapter's air support sections, after its mode cards. */
@@ -111,7 +110,7 @@ export function airSupportSections(): RichSection[] {
   const sections: Array<[string, string, string]> = [
     ['air', t('docs.air.call'), callSection()],
     ['air-points', t('docs.air.earn'), pointsSection()],
-    ['air-strikes', t('docs.air.strikes'), `${strikesTable()}<p>${esc(t('docs.air.limits', { air: String(R.teamAirCap), gunships: String(R.teamGunshipCap) }))}</p>`],
+    ['air-strikes', t('docs.air.strikes'), `${strikesTable()}<p>${escapeHtml(t('docs.air.limits', { air: String(R.teamAirCap), gunships: String(R.teamGunshipCap) }))}</p>`],
     ['air-warning', t('docs.air.warn'), warnSection()],
     ['air-down', t('docs.air.down'), downSection()],
   ];

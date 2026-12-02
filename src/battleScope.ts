@@ -8,7 +8,7 @@
  * stops the frames; a timer, a listener, a body attribute or a memo did the same. One owner ends them all now:
  *
  * - The scope opens when a battle takes the scene and ends when the scene goes anywhere else. Its one opener and closer
- *   is the one phase writer (appLifecycle.ts transitionAppPhase → battleScopeEdge), so every exit path ends it: the
+ *   is the one phase writer (game/appLifecycle.ts transitionAppPhase → battleScopeEdge), so every exit path ends it: the
  *   Garage return's write (the Leave, the report's return, the room's return, the prepare behind the report), a dev
  *   still's and a rematch's (a battle written over a battle is a new battle: the old scope ends first). A dev still
  *   ('shot') stages the battle's HUD, so it runs a scope of its own too.
@@ -17,7 +17,11 @@
  *   made fresh for each scope, so a producer's "already raised" can never carry into the next battle).
  * - A producer cannot outlive the scope: defer() on an ended scope runs at once, a timer asked of it never starts, and a
  *   reader with no live scope (currentBattleScope() null) raises nothing.
- * Pure: no DOM (Node receipts drive it; battleScope.selftest.mjs).
+ * Pure: no DOM (Node receipts drive it: ui/battleTeardown.selftest.mjs, game/battleScopedSlots.selftest.mjs).
+ *
+ * (arch-28) A leaf at the src root that imports nothing (tools/module-boundaries.mjs battle-scope-is-a-leaf): the battle's
+ * lifetime is read by every layer, the renderer included (lighting's casters, the black-world guard), so it sits below
+ * them all rather than under the local driver (src/game), which the foundation layers may not import.
  */
 
 /** A disposer, a timer's run, a listener. */
@@ -65,7 +69,7 @@ const caf = (handle: number): void => {
   else clearTimeout(handle as unknown as TimerHandle);
 };
 
-/** A lifetime's holdings and its end (the battle's here, a life's in lifeScope.ts: one implementation of both). */
+/** A lifetime's holdings and its end (the battle's here, a life's in game/lifeScope.ts: one implementation of both). */
 export function createScope(id: number, reason: string): BattleScope & { end(): void } {
   const abort = new AbortController();
   const timers = new Set<TimerHandle>();
@@ -182,7 +186,7 @@ export function endBattleScope(reason: string): void {
 const BATTLE_PHASES: ReadonlySet<string> = new Set(['battle', 'shot']);
 
 /**
- * The one phase writer's hook (appLifecycle.ts transitionAppPhase), between its write and its announcement, so
+ * The one phase writer's hook (game/appLifecycle.ts transitionAppPhase), between its write and its announcement, so
  * phase:change listeners see the new battle's scope (or none): a battle written opens a fresh scope (a rematch in place
  * too); a still re-written keeps its own; any other phase ends it.
  */

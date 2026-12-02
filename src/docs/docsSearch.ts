@@ -6,6 +6,7 @@
 import { getLocale, t } from '../ui/i18n.ts';
 import { hrefForLocale } from '../ui/localeRouting.ts';
 import type { ManualRecord } from './searchIndex.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 export interface ManualEntry {
   readonly href: string;
@@ -66,19 +67,18 @@ export function searchManual(entries: readonly ManualEntry[], query: string, lim
   return scored.sort((a, b) => b[1] - a[1]).slice(0, limit).map(([entry]) => entry);
 }
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pattern = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The text with the query's words marked (on the text as written: a word typed without its accents marks nothing). */
 export function markedText(text: string, query: string): string {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return esc(text);
+  if (!words.length) return escapeHtml(text);
   let out = '', at = 0;
   for (const match of text.matchAll(new RegExp(words.map(pattern).join('|'), 'giu'))) {
-    out += `${esc(text.slice(at, match.index))}<mark>${esc(match[0])}</mark>`;
+    out += `${escapeHtml(text.slice(at, match.index))}<mark>${escapeHtml(match[0])}</mark>`;
     at = match.index + match[0].length;
   }
-  return out + esc(text.slice(at));
+  return out + escapeHtml(text.slice(at));
 }
 
 /**
@@ -114,8 +114,8 @@ export async function mountDocsSearch(root: HTMLElement, input: HTMLInputElement
     const hits = searchManual(entries, query);
     side.classList.toggle('is-searching', query.length > 0);
     list.hidden = !hits.length;
-    list.innerHTML = hits.map((entry) => `<a class="dm-hit" href="${esc(hrefForLocale(entry.href, locale))}">`
-      + `<b>${markedText(entry.title, query)}</b><small>${esc(entry.chapter)}</small><span>${markedText(snippetOf(entry.text, query), query)}</span></a>`).join('');
+    list.innerHTML = hits.map((entry) => `<a class="dm-hit" href="${escapeHtml(hrefForLocale(entry.href, locale))}">`
+      + `<b>${markedText(entry.title, query)}</b><small>${escapeHtml(entry.chapter)}</small><span>${markedText(snippetOf(entry.text, query), query)}</span></a>`).join('');
     status.textContent = !query ? '' : hits.length ? t('docs.search.count', { count: hits.length }) : t('docs.search.none');
   };
   input.addEventListener('input', update);

@@ -1,6 +1,6 @@
 import { endingHoldExpired, type MatchRuleset } from '../sim/matchRuleset.ts';
 import { battleCountdownState } from './preBattleCountdown.ts';
-import { battleScopeEdge } from './battleScope.ts';
+import { battleScopeEdge } from '../battleScope.ts';
 
 /**
  * The app's lifecycle (2026-11-02 audit F1). `game.phase` says who owns the scene and the simulation; it is written

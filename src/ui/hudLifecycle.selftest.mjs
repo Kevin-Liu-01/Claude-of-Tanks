@@ -15,7 +15,7 @@ import { createSpecialActionState } from '../sim/specialActionPolicy.ts';
 import { matchRulesetFor } from '../sim/matchRuleset.ts';
 import { createBus } from '../game/stateCore.ts';
 import { initHud } from './hud.ts';
-import { endBattleScope, openBattleScope } from '../game/battleScope.ts';
+import { endBattleScope, openBattleScope } from '../battleScope.ts';
 import { setBodyFlag } from './bodyFlags.ts';
 import { openSurfaceIds } from './components/surfaceStack.ts';
 
@@ -96,7 +96,7 @@ const resizeTo = (width, height) => {
   windowStub.dispatchEvent(new Event('resize'));
 };
 // (a short landscape's touch layout parks the aim warning beside the map: the kit's notice in the battle's region, which
-// holds a battle's conditions only while its scope lives: battle-teardown-276, game/battleScope.ts)
+// holds a battle's conditions only while its scope lives: battle-teardown-276, src/battleScope.ts)
 hud.setMode('hidden');
 openBattleScope('solo-start');
 hud.setMode('battle');

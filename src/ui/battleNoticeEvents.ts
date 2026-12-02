@@ -23,7 +23,7 @@
 //   through another view (view()) a tank kind is held, the latest of each, and shown when the view returns to the tank if
 //   it is under VIEW_HOLD_MS old; a tank event showing as the view changes is taken down and held with them.
 import type { ActionId } from '../game/input.ts';
-import { currentBattleScope, type BattleScope } from '../game/battleScope.ts';
+import { currentBattleScope, type BattleScope } from '../battleScope.ts';
 import { NOTICE_PRIORITY } from './battleNotices.ts';
 import { NoticeQueue, noticeContentHtml, type QueuedToast } from './components/notice.ts';
 import { markDatum } from './dom.ts';
@@ -166,7 +166,7 @@ export function createBattleEventLane(host: EventLaneHost) {
     }, Math.ceil(next));
   }
 
-  // (battle-teardown-276) the events a battle raised go with it (game/battleScope.ts), however it is left: the lane empties
+  // (battle-teardown-276) the events a battle raised go with it (src/battleScope.ts), however it is left: the lane empties
   // and looks through the tank again. An event raised outside a battle (a receipt, a preview) is the lane's alone.
   let adopted: BattleScope | null = null;
   function adoptScope(): void {

@@ -54,6 +54,7 @@ import os from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readinessExpression } from '../game-readiness.mjs';
+import { escapeHtml } from '../../src/htmlEscape.ts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 process.chdir(ROOT);
@@ -896,10 +897,6 @@ function webpSize(bytes) {
     return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
   }
   throw new Error(`unknown WebP chunk ${chunk}`);
-}
-
-function escapeHtml(text) {
-  return String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
 
 function compositionHtml({ panels, fonts }) {

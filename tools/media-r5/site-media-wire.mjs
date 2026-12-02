@@ -27,6 +27,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { srcsetFor, stillRungs } from '../../src/presentation/responsivePicture.ts';
 import { imageSize } from '../media-page-scan.mjs';
+import { escapeHtml } from '../../src/htmlEscape.ts';
 
 const MEDIA = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -120,7 +121,6 @@ const featuredBoot = (f) => {
   if (!rung) throw new Error(`featured ${f.versus}: ${f.bootVersus ?? f.versus} has no 1280 rung`);
   return rung.path;
 };
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const mapName = (map) => EN[`map.${map}`] ?? map;
 const reKey = (key) => key.replace(/\./g, '\\.');
 
@@ -144,7 +144,7 @@ function swap(path, re, fn, label, wired) {
 // the text of the one element carrying data-i18n(-html)="key" (with or without data-i18n-vars)
 function swapText(path, key, value, html = false) {
   swap(path, new RegExp(`(data-i18n${html ? '-html' : ''}="${reKey(key)}"(?: data-i18n-vars='[^']*')?>)(?:[^<]|<a [^>]*>[^<]*</a>)*(</)`),
-    (_, open, close) => `${open}${html ? value : esc(value)}${close}`, `copy ${key}`);
+    (_, open, close) => `${open}${html ? value : escapeHtml(value)}${close}`, `copy ${key}`);
 }
 
 // --- the landing page's own shots (home r2, 2026-10-12) -------------------------------------------------------------
@@ -187,44 +187,44 @@ function wireDocs() {
   const hero = PICKS.docs.hero;
   swap(D, /<link rel="preload" href="\/media\/[^"]+\.webp" as="image">/, () => `<link rel="preload" href="${still(hero.id, hero.still)}" as="image">`, 'manual hero preload');
   swap(D, /(<header class="docs-hero docs-hero--visual">\n[ \t]*)<img [^>]*>/,
-    (_, open) => `${open}<img src="${still(hero.id, hero.still)}" alt="${esc(take(hero.id).en)}" data-i18n-alt="${titleKey(hero.id)}">`, 'manual hero image');
+    (_, open) => `${open}<img src="${still(hero.id, hero.still)}" alt="${escapeHtml(take(hero.id).en)}" data-i18n-alt="${titleKey(hero.id)}">`, 'manual hero image');
   const trailer = BUILT.get(built(`${C}/films/trailer.mp4`));
   const seconds = String(Math.round(trailer.seconds));
   // the trailer (round six): its VP9 webm first, the H.264 mp4 for a browser that plays no VP9; it loads on a click
   swap(D, /<video controls playsinline preload="(?:metadata|none)" poster="[^"]*" aria-label="[^"]*" data-i18n-aria-label="[^"]*">(?:<source src="[^"]*" type="video\/webm">)?<source src="[^"]*" type="video\/mp4">(?:<track [^>]*>)?<\/video>/,
-    () => `<video controls playsinline preload="none" poster="${built(`${C}/films/trailer.jpg`)}" aria-label="${esc(COPY.en['docs.hero.trailerAria'])}" data-i18n-aria-label="docs.hero.trailerAria"><source src="${built(`${C}/films/trailer.webm`)}" type="video/webm"><source src="${built(`${C}/films/trailer.mp4`)}" type="video/mp4"></video>`, 'trailer player');
+    () => `<video controls playsinline preload="none" poster="${built(`${C}/films/trailer.jpg`)}" aria-label="${escapeHtml(COPY.en['docs.hero.trailerAria'])}" data-i18n-aria-label="docs.hero.trailerAria"><source src="${built(`${C}/films/trailer.webm`)}" type="video/webm"><source src="${built(`${C}/films/trailer.mp4`)}" type="video/mp4"></video>`, 'trailer player');
   swap(D, /<figcaption><span data-i18n="docs\.hero\.(?:reelCaption|trailerCaption)">[^<]*<\/span><strong data-i18n="docs\.hero\.(?:reelApproved|trailerSpec)"[^>]*>[^<]*<\/strong><\/figcaption>/,
-    () => `<figcaption><span data-i18n="docs.hero.trailerCaption">${esc(COPY.en['docs.hero.trailerCaption'])}</span><strong data-i18n="docs.hero.trailerSpec" data-i18n-vars='{"seconds":"${seconds}"}'>${esc(COPY.en['docs.hero.trailerSpec'].replace('{seconds}', seconds))}</strong></figcaption>`, 'trailer caption');
+    () => `<figcaption><span data-i18n="docs.hero.trailerCaption">${escapeHtml(COPY.en['docs.hero.trailerCaption'])}</span><strong data-i18n="docs.hero.trailerSpec" data-i18n-vars='{"seconds":"${seconds}"}'>${escapeHtml(COPY.en['docs.hero.trailerSpec'].replace('{seconds}', seconds))}</strong></figcaption>`, 'trailer caption');
   for (const [chapter, c] of Object.entries(PICKS.docs.chapters)) {
     swap(D, new RegExp(`(<a href="/docs/${chapter}"><span class="docs-chapter-media">)<img [^>]*>`),
-      (_, open) => `${open}${chapterImage(still(c.id, c.still), esc(take(c.id).en), titleKey(c.id))}`, `chapter card ${chapter}`);
+      (_, open) => `${open}${chapterImage(still(c.id, c.still), escapeHtml(take(c.id).en), titleKey(c.id))}`, `chapter card ${chapter}`);
   }
   // the battle takes (battleReels.ts fills the grid; the first take is the page's static state)
   const reels = PICKS.docs.reels;
   const first = reels[0];
   // (the battle-take player sits far below the fold: battleReels.ts sets its poster as it nears the viewport)
   swap(D, /<video controls playsinline preload="(?:metadata|none)" (?:data-)?poster="[^"]*" data-battle-reel-video aria-label="[^"]*" data-i18n-aria-label="[^"]*"><source src="[^"]*" type="video\/mp4"><\/video>/,
-    () => `<video controls playsinline preload="none" data-poster="${built(`${C}/reels/${first}.webp`)}" data-battle-reel-video aria-label="${esc(take(first).shortEn)}" data-i18n-aria-label="${shortKey(first)}"><source src="${built(`${C}/reels/${first}.mp4`)}" type="video/mp4"></video>`, 'battle-take player');
+    () => `<video controls playsinline preload="none" data-poster="${built(`${C}/reels/${first}.webp`)}" data-battle-reel-video aria-label="${escapeHtml(take(first).shortEn)}" data-i18n-aria-label="${shortKey(first)}"><source src="${built(`${C}/reels/${first}.mp4`)}" type="video/mp4"></video>`, 'battle-take player');
   // (2026-10-24, the site lane: the /cn build kept the English caption until scripts ran) the title, the map and the
   // spec each carry their catalog key, the map and the spec as two spans; the plain form and the keyed one both match
   swap(D, /<strong data-battle-reel-title(?: data-i18n="[^"]*")?>[^<]*<\/strong><small data-battle-reel-map>(?:[^<]*|<span data-i18n="[^"]*">[^<]*<\/span> · <span data-i18n="[^"]*">[^<]*<\/span>)<\/small><\/span><b data-battle-reel-count>[^<]*<\/b>/,
-    () => `<strong data-battle-reel-title data-i18n="${shortKey(first)}">${esc(take(first).shortEn)}</strong><small data-battle-reel-map>`
-      + `<span data-i18n="map.${take(first).map}">${esc(mapName(take(first).map))}</span> · <span data-i18n="docs.studio.reelSpec">${esc(COPY.en['docs.studio.reelSpec'])}</span>`
+    () => `<strong data-battle-reel-title data-i18n="${shortKey(first)}">${escapeHtml(take(first).shortEn)}</strong><small data-battle-reel-map>`
+      + `<span data-i18n="map.${take(first).map}">${escapeHtml(mapName(take(first).map))}</span> · <span data-i18n="docs.studio.reelSpec">${escapeHtml(COPY.en['docs.studio.reelSpec'])}</span>`
       + `</small></span><b data-battle-reel-count>01 / ${reels.length}</b>`, 'battle-take status');
   swap(D, /(data-battle-reel-grid) aria-label="[^"]*" data-i18n-aria-label="[^"]*"/,
-    (_, open) => `${open} aria-label="${esc(COPY.en['docs.studio.reelsGridAria'])}" data-i18n-aria-label="docs.studio.reelsGridAria"`, 'battle-take grid label');
+    (_, open) => `${open} aria-label="${escapeHtml(COPY.en['docs.studio.reelsGridAria'])}" data-i18n-aria-label="docs.studio.reelsGridAria"`, 'battle-take grid label');
   swap(D, /(<noscript><p><a class="inline-link" href=")[^"]*(" data-i18n="docs\.studio\.reelNoscript">)[^<]*(<\/a>)/,
-    (_, a, b, c) => `${a}${built(`${C}/reels/${first}.mp4`)}${b}${esc(COPY.en['docs.studio.reelNoscript'])}${c}`, 'battle-take noscript');
+    (_, a, b, c) => `${a}${built(`${C}/reels/${first}.mp4`)}${b}${escapeHtml(COPY.en['docs.studio.reelNoscript'])}${c}`, 'battle-take noscript');
   swap(D, /(<span data-i18n="docs\.studio\.reelsHead" data-i18n-vars=')[^']*('>)[^<]*(<)/,
-    (_, a, b, c) => `${a}{"count":"${reels.length}"}${b}${esc(COPY.en['docs.studio.reelsHead'].replace('{count}', reels.length))}${c}`, 'battle-take head');
+    (_, a, b, c) => `${a}{"count":"${reels.length}"}${b}${escapeHtml(COPY.en['docs.studio.reelsHead'].replace('{count}', reels.length))}${c}`, 'battle-take head');
   // the contact sheets: the fifty frames, ten to a sheet
   const sheets = MANIFEST.files.filter((f) => /\/frames\/sheet-\d+\.webp$/.test(f.path)).sort((a, b) => a.sheet - b.sheet);
   const frameCount = MANIFEST.frames.length;
   const sheetLinks = sheets.map((s) => {
     const url = `/${s.path}`;
-    return `            <a href="${url}" target="_blank"><img src="${url}" alt="${esc(SHEET_ALT.en(s))}" data-i18n-alt="docs.media.alt.framesSheet${s.sheet}" loading="lazy"></a>\n`;
+    return `            <a href="${url}" target="_blank"><img src="${url}" alt="${escapeHtml(SHEET_ALT.en(s))}" data-i18n-alt="docs.media.alt.framesSheet${s.sheet}" loading="lazy"></a>\n`;
   });
-  const group = `        <div class="process-sheet-group">\n          <header><span data-i18n="docs.studio.framesHead">${esc(COPY.en['docs.studio.framesHead'])}</span><strong data-i18n="docs.studio.framesSheets" data-i18n-vars='{"count":"${frameCount}","sheets":"${sheets.length}"}'>${frameCount} frames · ${sheets.length} review sheets</strong></header>\n          <div class="process-sheet-grid">\n${sheetLinks.join('')}          </div>\n          <p class="process-sheet-note" data-i18n="docs.studio.framesNote">${esc(COPY.en['docs.studio.framesNote'])}</p>\n        </div>\n`;
+  const group = `        <div class="process-sheet-group">\n          <header><span data-i18n="docs.studio.framesHead">${escapeHtml(COPY.en['docs.studio.framesHead'])}</span><strong data-i18n="docs.studio.framesSheets" data-i18n-vars='{"count":"${frameCount}","sheets":"${sheets.length}"}'>${frameCount} frames · ${sheets.length} review sheets</strong></header>\n          <div class="process-sheet-grid">\n${sheetLinks.join('')}          </div>\n          <p class="process-sheet-note" data-i18n="docs.studio.framesNote">${escapeHtml(COPY.en['docs.studio.framesNote'])}</p>\n        </div>\n`;
   // the old two campaign groups, or (re-run) the fifty frames' one group
   swap(D, / {8}<div class="process-sheet-group">\n {10}<header><span data-i18n="docs\.studio\.framesHead">[\s\S]*?\n {8}<\/div>\n| {8}<div class="process-sheet-group">\n[\s\S]*?\n {8}<\/div>\n {8}<div class="process-sheet-group">\n[\s\S]*?\n {8}<\/div>\n/, () => group, 'contact sheets');
   // the sheets are five 480×270 frames by two rows (site-media.mjs SHEET), not the old 2400×592 labelled strips
@@ -232,14 +232,14 @@ function wireDocs() {
     /\.process-sheet-grid img\{[^}]*aspect-ratio:2400\/540/);
   // the archive dialog's loops (the shared player, src/presentation/mediaPlayer.ts: nothing loads until the dialog opens;
   // the phone's H.264 rung is the fallback for a browser without VP9) and both archive counts
-  const loops = PICKS.docs.archiveLoops.map((id) => `      <div class="docs-motion-item"><video data-media-player muted loop playsinline preload="none" data-poster="${built(`${C}/loops/${id}.jpg`)}" data-i18n-label="${titleKey(id)}" data-label="${esc(take(id).en)}" aria-hidden="true"><source data-src="${built(`${C}/loops/${id}-960.webm`)}" type="video/webm"><source data-src="/media/web-video-r1/${id}-mobile.mp4" type="video/mp4" data-rung="phone"></video></div>\n`);
+  const loops = PICKS.docs.archiveLoops.map((id) => `      <div class="docs-motion-item"><video data-media-player muted loop playsinline preload="none" data-poster="${built(`${C}/loops/${id}.jpg`)}" data-i18n-label="${titleKey(id)}" data-label="${escapeHtml(take(id).en)}" aria-hidden="true"><source data-src="${built(`${C}/loops/${id}-960.webm`)}" type="video/webm"><source data-src="/media/web-video-r1/${id}-mobile.mp4" type="video/mp4" data-rung="phone"></video></div>\n`);
   swap(D, /(<div class="docs-motion-grid"[^>]*>\n)(?:[ \t]*(?:<div class="docs-motion-item">)?<video [^\n]*<\/video>(?:<\/div>)?\n)+([ \t]*<\/div>)/, (_, open, close) => `${open}${loops.join('')}${close}`, 'archive loops');
   wireWallCount();
   // (the archive dialog's count left site/docs.html with the Field Manual rebuild, 245: its heading is gone)
   // the manual's paired figures (their captions stay; the image under each is a site fifty still)
   for (const [caption, pick] of Object.entries(PICKS.docs.figures)) {
     swap(D, new RegExp(`<figure><img src="/media/[^"]+" alt="[^"]*" data-i18n-alt="[^"]*" loading="lazy">(<figcaption data-i18n="${reKey(caption)}">)`),
-      (_, open) => `<figure><img src="${still(pick.id, pick.still)}" alt="${esc(take(pick.id).en)}" data-i18n-alt="${titleKey(pick.id)}" loading="lazy">${open}`, `figure ${caption}`);
+      (_, open) => `<figure><img src="${still(pick.id, pick.still)}" alt="${escapeHtml(take(pick.id).en)}" data-i18n-alt="${titleKey(pick.id)}" loading="lazy">${open}`, `figure ${caption}`);
   }
   for (const key of ['docs.studio.reelsTitle', 'docs.studio.reelsLede', 'docs.studio.contactBody', 'docs.archive.lede']) swapText(D, key, COPY.en[key]);
   swapText(D, 'docs.studio.body', COPY.en['docs.studio.body'], true);

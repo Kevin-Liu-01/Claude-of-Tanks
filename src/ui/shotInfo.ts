@@ -20,7 +20,7 @@ import type { RuntimeValue } from '../runtimeTypes.ts';
 
 import { MAX_BATTLE_NOTIFICATIONS } from './battleHudLayout.ts';
 import { FONT_STACK, FONT_COND, ensureFonts } from './fonts.ts';
-import { createElement as el, escapeHtml, markDatum } from './dom.ts';
+import { createElement as el, markDatum } from './dom.ts';
 import { NoticeQueue } from './components/notice.ts';
 import { battleInputOwnerFor } from './battleInputOwner.ts';
 import { createBattleReportGate } from './battleReportGate.ts';
@@ -69,6 +69,7 @@ import { rosterCallsigns, PLAYER_CALLSIGN } from './botCallsigns.ts';
 import { NO_PLAYER_FACTS, type EndPlayerFacts } from './endScreenModes.ts';
 import type { ModeEndReport } from '../sim/modeEndReport.ts';
 import type { GameModeId } from '../sim/matchModes.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 type EntityId = string;
 type TeamSide = 'ally' | 'enemy' | null;

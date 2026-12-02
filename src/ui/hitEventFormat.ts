@@ -7,7 +7,7 @@ import { RUNTIME_TANK_IDS, getSpec } from '../vehicles/specs.ts';
 import { GUNSHIP_WEAPONS } from '../sim/matchRuleset.ts';
 import { formatNumber, t } from './i18n.ts';
 import { hullPointsRemoved } from '../game/hullPointsRemoved.ts';
-import { escapeHtml } from './dom.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 export interface HitEventPresentation {
   readonly caliberMm?: number;

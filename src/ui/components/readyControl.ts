@@ -11,7 +11,7 @@
 
 import { t } from '../i18n.ts';
 import { uiIconSVG } from '../uiIcons.ts';
-import { esc } from './components.ts';
+import { escapeHtml } from '../../htmlEscape.ts';
 
 export type ReadyControlState = 'idle' | 'ready' | 'watching';
 
@@ -59,8 +59,8 @@ export function renderReadyControl(button: HTMLButtonElement, input: ReadyContro
   button.classList.add('cot-ready');
   button.dataset.readyState = view.state;
   button.innerHTML = `${view.state === 'ready' ? uiIconSVG('check', iconSize, 'currentColor', landed ? 'cot-ready__mark cot-m-beat' : 'cot-ready__mark') : ''}` +
-    `<span class="cot-ready__copy"><span class="cot-ready__label cot-c-btn__label">${esc(view.label)}</span>` +
-    `${view.hint ? `<small class="cot-ready__hint">${esc(view.hint)}</small>` : ''}</span>`;
+    `<span class="cot-ready__copy"><span class="cot-ready__label cot-c-btn__label">${escapeHtml(view.label)}</span>` +
+    `${view.hint ? `<small class="cot-ready__hint">${escapeHtml(view.hint)}</small>` : ''}</span>`;
   if (view.state === 'watching') button.removeAttribute('aria-pressed');
   else button.setAttribute('aria-pressed', String(view.pressed));
   button.setAttribute('aria-label', view.hint ? `${view.ariaLabel} ${view.hint}` : view.ariaLabel);
@@ -86,5 +86,5 @@ const TAG_ICON: Record<ReadyTagState, string> = { ready: 'check', waiting: 'cloc
 export function readyTagHTML(player: { ready: boolean; connected?: boolean; team: string }, iconSize = 13): string {
   const state = readyTagState(player);
   return `<span class="cot-ready-tag" data-ready-state="${state}">${uiIconSVG(TAG_ICON[state], iconSize)}` +
-    `<span>${esc(t(`readyControl.tag.${state}`))}</span></span>`;
+    `<span>${escapeHtml(t(`readyControl.tag.${state}`))}</span></span>`;
 }

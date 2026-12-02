@@ -28,7 +28,7 @@ import { rulesetUnlimitedFor } from '../sim/matchRuleset.ts';
 import { createPlayerBattleActions } from './playerBattleActions.ts';
 import { createBattleHudFrameRuntime } from './battleHudFrameRuntime.ts';
 import { strikeView } from './strikeViewState.ts';
-import { endBattleScope, openBattleScope } from './battleScope.ts';
+import { endBattleScope, openBattleScope } from '../battleScope.ts';
 import { attachLifeScopeEdges, lifeScope, lifeScopeSnapshot } from './lifeScope.ts';
 import { initHud } from '../ui/hud.ts';
 import { createDamagePanel } from '../ui/damagePanel.ts';

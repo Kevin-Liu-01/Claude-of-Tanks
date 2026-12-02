@@ -29,7 +29,7 @@ import * as battleClient from './battleClientRuntime.ts';
 import { createPlayerBattleActions } from './playerBattleActions.ts';
 import { createBattleHudFrameRuntime } from './battleHudFrameRuntime.ts';
 import { createTurboCooldown, modeMovesUnavailable } from './turboCooldown.ts';
-import { openBattleScope, endBattleScope } from './battleScope.ts';
+import { openBattleScope, endBattleScope } from '../battleScope.ts';
 import { attachLifeScopeEdges, lifeScope } from './lifeScope.ts';
 import { initHud } from '../ui/hud.ts';
 import { createDamagePanel } from '../ui/damagePanel.ts';

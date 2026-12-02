@@ -23,7 +23,7 @@ edge (static, lazy, Worker); `tools/driver-boundaries.mjs` enforces the finer co
 
 | Layer | Areas | May import | Owner of |
 | --- | --- | --- | --- |
-| 0 Contracts and leaves | `src/*.ts` root leaves (`workerCalls`, `workerClientHealth`, `authorship`, `runtimeTypes`, `deploymentPolicy`, `roomsAddress`, `reconnectBackoff`), `src/entry` (the telemetry beacon and its record schema), `src/mp/wire`, `src/mp/room` | nothing above | wire formats, deployment policy, shared primitives |
+| 0 Contracts and leaves | `src/*.ts` root leaves (`workerCalls`, `workerClientHealth`, `authorship`, `runtimeTypes`, `deploymentPolicy`, `roomsAddress`, `reconnectBackoff`, `battleScope`, `htmlEscape`), `src/entry` (the telemetry beacon and its record schema), `src/mp/wire`, `src/mp/room` | nothing above | wire formats, deployment policy, shared primitives |
 | 1 Core | `src/sim`, the bots (`src/game/ai.ts`, `botAbilities.ts`, `botConstruction.ts`), world collision and kernels, vehicle specs and inventories | layer 0 | every game rule (`matchRuleset.ts`), the step, armour, ballistics, spotting |
 | 2 Content and render foundation | `src/world` builders, `src/vehicles` builders, `src/engine` | 0-1 | maps, tanks, renderer, camera, lighting |
 | 3 Presentation services | `src/fx`, `src/audio` | 0-2 | effects and sound, reacting to the bus |
@@ -49,7 +49,7 @@ leaves (the pin in `tools/module-boundaries.pin.mjs` tags each with its task; 56
 | Upward edges | Count | Cause | Task |
 | --- | --- | --- | --- |
 | vehicles, world, engine, fx, audio (18) and mp (1) → `src/app/lazyChunk.ts`, `lazyRuntimeOwner.ts` | 19 → 0 | the lazy-chunk policy (imports only `lazyImportRetry.ts`) lived in the composition layer; now the leaf `src/lazy/` | T-lazy-1 (done, arch-15) |
-| fx, audio, engine → `src/game` (`eraActivation`, `shotCadence`, `weaponHitKind`, `killcamScreen`, `playerVisibility`, `gunshipVisual`, `missionAttachmentVisual`, `strikeViewState`, `battleScope`) | 13 | presentation definitions filed under the local driver | T-shared-1, T-shared-2 |
+| fx, audio, engine → `src/game` (`eraActivation`, `shotCadence`, `weaponHitKind`, `killcamScreen`, `playerVisibility`, `gunshipVisual`, `missionAttachmentVisual`, `strikeViewState`) | 13 → 12 | presentation definitions filed under the local driver; the battle's lifetime (`battleScope`) is now the root leaf `src/battleScope.ts` (arch-28), which retired the guard's pinned edge and lighting's new one | T-shared-1, T-shared-2 |
 | engine, fx, audio, vehicles, world → `src/ui`, `src/techTree`, `src/dev` (`i18n`, `accessibilityPreferences`, `flagCodes`, `glacisText`, `minimapAsset*`, `modalLayer`, `tiers`, `debugIntent`) | 17 | preferences, locale and data filed under the page shell | T-ui-leaf-1 |
 | engine, world → `src/entry/telemetry.ts`; engine → `server/telemetryRecord.ts` | 4 → 0 | the beacon is a leaf (it was filed as composition); the render guard took its record encoding from the services' validator | T-telemetry-1 (done, arch-2) |
 | mp → `src/game` (`campaignOperations`, `preBattleCountdown`, `appLifecycle`, `couchSeats`, `gunshipVisual`) | 6 | the online host reaches local-driver modules; `campaignOperations` reaches `localStorage` | T-mp-1, T-shared-2 |
@@ -79,7 +79,7 @@ because of hoisted function declarations or lazy closures (T-cycles).
 | Rule constants copied into both loops (`FIRE_TICK_S`, ram cooldown, impact thresholds, smoke cap 84 and life 18) | 2-4 each | `sim/impact.ts`, `sim/smokeScreen.ts`, `matchRuleset.ts` | T-rules-1 |
 | `mulberry32` | 134 step copies, 127 drawing §1.4's sequence; 7 seeded variants pinned with reasons | §1.4 keeps verbatim copies; `tools/prng-census.mjs` runs every copy | T-rng-1 declined; T-rng-1b done (arch-3) |
 | `clamp`/`lerp`/`smoothstep`/`wrapAngle` | 72/32/34/7, several rounding variants | `sim/scalar.ts`, `sim/detAngle.ts` by variant | T-scalar-1 |
-| HTML escaping | 32, four behaviours (one attribute-injection gap) | `src/ui/components/escape.ts` | T-ui-1 |
+| HTML escaping | one escaper and one decoder (79 copies before arch-29) | `src/htmlEscape.ts` (a leaf, rule `html-escape-is-a-leaf`; `tools/html-escape-copies.mjs` fails on any other copy) | done (arch-27 a, arch-29 b; T-ui-1c the harness tools) |
 | m:ss clock formatting | 12, disagreeing on rounding | `formatClock` beside `formatNumber` | T-ui-2 (player-visible) |
 | Reduced-motion checks | canonical + 6 copies, 3 ignoring the in-game setting | an import-free motion-choice leaf | T-ui-3 (player-visible) |
 | Element builders, tab roving, dialogs | 8, 7, 3 ways | `dom.ts`, `wireRoving`, `createModal` | T-ui-4 |
@@ -89,6 +89,7 @@ because of hoisted function declarations or lazy closures (T-cycles).
 | Collision-shard loader | 2 (the tested one is unused in production) | `src/mp/host/worldCollision.ts` | T-mp-2 |
 | Seat-token signer, secret minimum length | 1 signer (the room's); one rule `isUsableSeatSecret`, migrationState pinned until 279 | `server/match/seatClaims.ts` | T-auth-1 done (arch-4) |
 | Reconnect backoff (transports and pad) | one policy and schedule | `src/reconnectBackoff.ts` (a leaf, rule `reconnect-backoff-is-a-leaf`) | T-mp-3 done (arch-5) |
+| Battle lifetime (timers, listeners, disposers, memos that end with the battle) | one scope | `src/battleScope.ts` (a leaf, rule `battle-scope-is-a-leaf`; every layer, the renderer included) | done (arch-28) |
 | Tool CLI parsing, free ports, Vite servers | 229 local parsers, 5 port finders, ~110 Vite servers off `toolServerOptions` | `bindFirstFree`, `toolServerOptions` | T-tools-2 |
 
 ## Technical solutions in use

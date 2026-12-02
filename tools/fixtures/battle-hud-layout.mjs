@@ -48,7 +48,7 @@ import { strikeView } from '../../src/game/strikeViewState.ts';
 import { AIR_STRIKE_KINDS, AIR_SUPPORT_RULES } from '../../src/sim/matchRuleset.ts';
 import { zhTypeFloorStyle } from '../../src/ui/zhTypeFloor.ts';
 import { createAppLifecycle, transitionAppPhase } from '../../src/game/appLifecycle.ts';
-import { battleScopeSnapshot } from '../../src/game/battleScope.ts';
+import { battleScopeSnapshot } from '../../src/battleScope.ts';
 
 // the catalog lands before the HUD builds (the game awaits it too), and a zh-CN capture carries the label floor its /cn/
 // document ships (src/presentation/localizedHtml.ts), as the end-screen fixture does
@@ -60,7 +60,7 @@ if(new URLSearchParams(location.search).has('coarse')){const native=window.match
 installResponsiveLayout();
 const bus = createBus();
 // (battle-teardown-276) the fixture's page takes a battle as the game's does: its session is bound to a lifecycle and the
-// one phase writer moves it into 'battle', which opens the battle's scope (game/battleScope.ts) before anything is raised.
+// one phase writer moves it into 'battle', which opens the battle's scope (src/battleScope.ts) before anything is raised.
 // Every condition is the battle's (battleNotices files it under the scope that raised it and draws none outside a battle),
 // so the conditions the states raise (the probe's, the network's banner, the pointer lock's, Air Support's INCOMING) show
 // as a battle's would. (written before the HUD is built, as a battle's phase is before its first frame)

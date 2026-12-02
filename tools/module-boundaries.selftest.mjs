@@ -23,7 +23,7 @@ assert.ok(graph.size > 2000, `the runtime graph lists the page, the services and
 const seeded = {
   'src/sim/matchRuleset.ts': "import './damage.ts';\nimport type { T } from '../ui/hud.ts';\nexport const a = () => import('../ui/i18n.ts');\n",
   'src/sim/damage.ts': "export { a } from './matchRuleset.ts';\n",
-  'src/fx/effects.ts': "import '../app/combatWarmComposition.ts';\nimport '../lazy/lazyChunk.ts';\nimport '../../tools/static-import-closure.mjs';\n",
+  'src/fx/effects.ts': "import '../app/combatWarmComposition.ts';\nimport '../lazy/lazyChunk.ts';\nimport '../battleScope.ts';\nimport '../../tools/static-import-closure.mjs';\n",
   // a build-time chapter may use tools/; a shipped module may not import the chapter
   'src/docs/chapters/modes.ts': "import '../../../tools/static-import-closure.mjs';\n",
   'src/ui/hud.ts': "import '../docs/chapters/index.ts';\n",
@@ -31,6 +31,10 @@ const seeded = {
   'src/entry/telemetry.ts': "import './telemetrySchema.ts';\nimport '../ui/i18n.ts';\n",
   // the reconnect leaf imports nothing
   'src/reconnectBackoff.ts': "import { DEFAULT_BACKPRESSURE } from './mp/transport/transport.ts';\n",
+  // (arch-28) the battle's lifetime imports nothing; every layer, the renderer included, may import it
+  'src/battleScope.ts': "import { transitionAppPhase } from './game/appLifecycle.ts';\n",
+  // (arch-29) the one HTML escaper imports nothing
+  'src/htmlEscape.ts': "import { uiIconSVG } from './ui/uiIcons.ts';\n",
   // the lazy-chunk policy imports only within src/lazy; every layer may import it
   'src/lazy/lazyChunk.ts': "import './lazyImportRetry.ts';\nimport '../ui/i18n.ts';\n",
 };
@@ -40,15 +44,17 @@ const seededEdges = layerEdges(seededGraph);
 assert.deepEqual(seededEdges.get('foundation-layers-import-no-shell'), [
   'src/fx/effects.ts -> src/app/combatWarmComposition.ts',
   'src/sim/matchRuleset.ts -> src/ui/i18n.ts',
-], 'a lazy import counts for layers; a type-only import does not; the lazy-chunk leaf is open to the foundation');
+], 'a lazy import counts for layers; a type-only import does not; the lazy-chunk and battle-scope leaves are open to the foundation');
 assert.deepEqual(seededEdges.get('runtime-imports-no-tools'), ['src/fx/effects.ts -> tools/static-import-closure.mjs'],
   'a build-time chapter may import tools/');
 assert.deepEqual(seededEdges.get('shipped-imports-no-build-time'), ['src/ui/hud.ts -> src/docs/chapters/index.ts']);
 assert.deepEqual(seededEdges.get('telemetry-beacon-is-a-leaf'), ['src/entry/telemetry.ts -> src/ui/i18n.ts']);
 assert.deepEqual(seededEdges.get('reconnect-backoff-is-a-leaf'), ['src/reconnectBackoff.ts -> src/mp/transport/transport.ts']);
+assert.deepEqual(seededEdges.get('battle-scope-is-a-leaf'), ['src/battleScope.ts -> src/game/appLifecycle.ts']);
+assert.deepEqual(seededEdges.get('html-escape-is-a-leaf'), ['src/htmlEscape.ts -> src/ui/uiIcons.ts']);
 assert.deepEqual(seededEdges.get('lazy-chunk-policy-is-a-leaf'), ['src/lazy/lazyChunk.ts -> src/ui/i18n.ts'], 'within src/lazy is free');
 const seededResult = moduleBoundaryViolations({ graph: seededGraph, pinnedCycles: [], pinnedEdges: {} });
-assert.equal(seededResult.violations.length, 8, `cycle + seven layer edges:\n${seededResult.violations.join('\n')}`);
+assert.equal(seededResult.violations.length, 10, `cycle + nine layer edges:\n${seededResult.violations.join('\n')}`);
 assert.ok(seededResult.violations[0].startsWith('import cycle (static imports): src/sim/damage.ts <-> src/sim/matchRuleset.ts'));
 
 // A relative import naming no file is reported, not dropped.

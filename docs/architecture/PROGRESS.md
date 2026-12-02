@@ -520,3 +520,103 @@ One entry per round: what was found, what changed, the checks run and what the p
   A cached confirm run reached 1,975 of 1,983 with no new red; its last browser receipts timed out waiting for the
   capture lock while integ held it. They had passed in the uncached browser run. mp-client-soak's 1.233 m misprediction
   is pre-existing and is on the pose-continuity card.
+
+## Round 28: arch-28, the battle's lifetime is a leaf below every layer (280.1, 2026-12-01)
+
+- Red: the 280 gate's module-boundaries found `foundation-layers-import-no-shell: src/engine/lighting.ts ->
+  src/game/battleScope.ts`. roster-growth (011943a988) ends lighting's near-hull and static-cache casters with the battle
+  through `deferOncePerBattle`. The same reach was already pinned for `engine/blackWorldGuardInstall.ts`.
+- The class: the battle's scope is read by every layer, the renderer included, but it was filed under the local driver
+  (src/game), which the foundation layers may not import. Every foundation module that needs its slots to end with the
+  battle hit the same rule.
+- Ruling (Main): fix the class, not the import, with no layer-rule exception.
+- Fix: `src/game/battleScope.ts` moves to the root leaf `src/battleScope.ts`, its code unchanged (it imported nothing).
+  Its 12 runtime importers, 9 receipts and a fixture follow, with the comments that named it. The new rule
+  `battle-scope-is-a-leaf` keeps it importing nothing, so every layer may import it. The pinned `blackWorldGuardInstall`
+  edge goes with it: 37 pinned layer edges become 36, and nothing new is pinned. MAP.md lists it with the layer-0
+  leaves.
+  - The other option, lighting receiving the deferral as a parameter, would have fixed lighting alone and left the
+    guard's pin.
+- Receipt: module-boundaries.selftest seeds the leaf rule (the scope importing `game/appLifecycle.ts` is caught) and a
+  foundation module importing the leaf (allowed). module-boundaries over the tree has 0 violations; on the base, the
+  gate's red.
+- Bundle (A/B production builds of the tip and a16d76d9e2 under the render lock): every one of the 1,853 JS files is the
+  same set at the same raw size, 0 bytes in all. The battleScope chunk is byte-identical (the same name and hash,
+  1,723 B raw); the entry `main-*.js` is 939,752 B in both, with only its hash moved; index.html is unchanged.
+- Checks: module-boundaries 0 violations; typecheck PASS; the scope's 11 Node receipts PASS; battle-retention PASS
+  (world-verdant collected at world-winter's settle, 0 of 1,177 arrays alive); second-solo PASS (revealed in 47.6 s,
+  the Leave resolved); test:recommend's sims and its fleet, world and ui `--only` checks PASS. The default tier
+  uncached: all 15 browser receipts PASS; of 1,980 Node receipts, 3 reds, none reading the change and all under
+  public/media or tools/marketing-shots (og-images and media-freshness as on the base; media-library's thumbnail lock,
+  which integ's 280.1 media-library commit owns).
+
+## Round 29: arch-29, one HTML escaper and decoder (T-ui-1 part b, 281, 2026-12-01)
+
+- Census, from the tool that now guards it (`tools/html-escape-copies.mjs`): 79 encoder and decoder lines in 50 files.
+  About a third were partial:
+  - three characters (replayBar, the docs fleet grid, the og images);
+  - four, with no apostrophe (11 docs chapters, the manual search, publicShell, tutorialRunner, home-premiere);
+  - attributes only (icon, garageConsumables, endScreen's medal labels, responsivePicture, tankShareMeta, localizedHtml);
+  - numeric entities (the pad, keyPrompt, the drawing labels).
+  Twelve decoders read some of them back (the chapters' plain(), the search index, localizedHtml, home-premiere's links).
+- Ruling (Main): one leaf, no re-export (dom.ts and the component kit stop exporting an escaper, every caller imports
+  the leaf), the tools whose output ships in scope, and two commits so a bisect can separate them.
+- Commit 1, the one escaper: `src/htmlEscape.ts` holds escapeHtml (`& < > " '`, nothing else; null reads '') and
+  unescapeHtml (those five back, and `&apos;`, in one pass). It is a root leaf with the rule `html-escape-is-a-leaf`.
+  The lint `tools/html-escape-copies.mjs` fails on any other encoder, decoder or re-export across the runtime and every
+  tool. Seven tools whose entity work never ships (local review pages and read-only readers) are listed with reasons,
+  as follow-up T-ui-1c. Commit 1 pinned that day's copies shrink-only.
+- Commit 2, the migration: every copy deleted and its call sites moved to the leaf (61 files), the pin emptied and
+  deleted, and the superseded `src/ui/htmlEscape.selftest.mjs` (security-audit-240) folded into the leaf's receipt. The
+  partial copies are fixed by being gone. featureVideos' `data-i18n-vars` is double-quoted and escaped rather than
+  single-quoted with only `'` replaced.
+- The weapon's name (shellName, which a host's browser writes) already reached markup only escaped or as textContent: the
+  shot info row and the end screen's final blow through escapeHtml, the killcam card as text. The site audit now holds it.
+- Receipts, pass rules written first (in each file):
+  - `src/htmlEscape.selftest.mjs`: every one of the 65,536 UTF-16 units, the hostile corpus, 4,000 seeded round trips.
+    Control: the census's four partial copies each fail.
+  - `tools/html-escape-copies.selftest.mjs`: the tree clean. Planted encoder, decoder, numeric encoder and re-export are
+    caught; a stale harness entry is caught.
+  - `src/htmlEscapeSites.selftest.mjs`: 7 sites x 4 hostile values. Each render equals the plain-token render with the
+    token replaced by the escaped value. The weapon's name is escaped at every template sink. Control: sites built on
+    the partial copies fail.
+- No player-visible change: the docs prerender and the landing regenerate, and 18 generated files change only entity
+  spelling (an apostrophe as `&#39;`) and attribute quoting. A one-off equivalence proof parses each file's text runs and
+  attribute values, decoded, against the base: all 18 read the same. Its first run caught a real change, so it bites:
+  the rename had turned the controls chapter's `{ esc: … }` placeholder key into `escapeHtml:`, leaving `{esc}` unfilled
+  in 7 locales and their search indexes. That was fixed before the commit. The sitemap's own check passes unchanged.
+- Five receipts read a moved copy and were repointed to the leaf in commit 2:
+  - garageFleetTake: the panel's dots, plus a pin that garage.ts imports the leaf;
+  - components: the attribute assertion;
+  - topics: the fleet tile name, decoded by unescapeHtml;
+  - referenceTakes: the `data-vehicle` source pattern;
+  - mediaPlayer section 11: responsivePicture and mediaPlayer may import only the leaf.
+- Results, uncached, split into Node and browser runs. Core, pre and the suites run with no outer hold (the runner
+  leases the GPU per browser receipt):
+  - Default tier: every Node receipt passes, and all 15 browser receipts pass. Two yielded to integ-280 mid-run and
+    passed on the rerun.
+  - The sims and world suites pass, and so do the browser (replay-ui-flow rerun) and ui suites.
+  - module-boundaries, size-ratchet and generated-freshness pass, and the equivalence proof reads 18 of 18 the same.
+- Reds this branch does not touch. Each reproduces with the same message on the base 3fda7bc666, or comes from inputs
+  this branch leaves alone:
+  - selftest-tiers: TEST-AUDIT.md owes `node tools/test-audit.mjs --write` (integ's);
+  - og-images: "brand: no card named brand";
+  - media-freshness: media references are off the current rounds;
+  - media-library: thumbnails await a library rebuild;
+  - the media suite's fleet-coverage: a backlog of 92 items;
+  - fleetPassHigh: circularCapOverlap;
+  - fleetPassDefault: tankAssets, workingPintleCradle leclerc_s2 (0.00 mm at 37.7°) and combatAnatomy merkava2b optics.
+- Bundle bytes after commit 2, tip against base, built back to back under one render hold:
+  - JS overall: +464 B raw, +50 B gzip.
+  - Entry (main.js): +14 B raw, −37 B gzip.
+  - Lazy, across 355 chunks: +450 B raw, +87 B gzip.
+  - dom.js −137 B, serviceRecordDialog −70 B, fonts −67 B, reference −59 B and tutorialRunner −56 B lost their copies.
+  - The leaf built as a chunk of its own, `htmlEscape.js` (140 B raw, 138 B gzip). Each of 142 pages preloaded it: one
+    more request per page (each page's HTML +79–83 B).
+- Commit 3 (Main's ruling: no request for a 0.1 KB leaf) puts the leaf in the `fonts` chunk group. That group already
+  holds the kit's escape helper, the leaf's first importer, and every one of the 142 pages boots it. It takes exactly
+  this module, the way the fleet's leaf layout tables were settled. check:bundle, tip against base:
+  - Requests are back at base on every page: game 166, cn 167, gallery 87, pad 15, docs 14, home 9, 404 7. The tip
+    dist holds no `htmlEscape` chunk.
+  - Brotli: game and cn −291 B, pad −69, gallery +49, 404 +25, home +11, docs −2. The budget check passes.
+  - Nothing player-visible.

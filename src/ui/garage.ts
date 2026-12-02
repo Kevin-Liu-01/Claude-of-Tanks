@@ -120,6 +120,7 @@ import type { ImagePriority } from './imagePreload.ts';
 import type { FleetTake, FleetTakeIndex, FleetTakePlayer } from './fleetTakes.ts';
 import { countryOfVehicle } from '../sim/countries.ts';
 import { modePreviewVehicle, previewAircraft } from '../vehicles/previewVehicles.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 /** What the Garage's photo mode needs from the composition root (main.ts): the stage, its orbit and its capture. */
 interface GaragePhotoControl {
@@ -454,12 +455,6 @@ function eventNode(event: Event): Node | null {
 
 function eventElement(event: Event): Element | null {
   return event.target instanceof Element ? event.target : null;
-}
-
-function escapeHtmlAttribute(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[character] || character);
 }
 
 /** Why a tile is shut, from equipmentPicker's lock (the gates spawn and the multiplayer authority run too). */
@@ -1004,7 +999,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
       `<button class="fnav next" type="button" aria-label="${t('garage.gallery.nextShot')}">${uiIconSVG('chevronRight', 14)}</button>` +
       `<div class="fcap"></div></div>` +
       `<div class="ftitle cot-sidebar-section-title"><span class="fdots" role="group" aria-label="${t('garage.gallery.title')}">` +
-      FEATURED_SHOTS.map((_, n) => `<button type="button" tabindex="-1" aria-label="${escapeHtmlAttribute(t('garage.gallery.shot', { n: n + 1, count: FEATURED_SHOTS.length }))}"></button>`).join('') +
+      FEATURED_SHOTS.map((_, n) => `<button type="button" tabindex="-1" aria-label="${escapeHtml(t('garage.gallery.shot', { n: n + 1, count: FEATURED_SHOTS.length }))}"></button>`).join('') +
       `</span></div>`;
     root.appendChild(panel);
     const layers = panel.querySelectorAll<HTMLElement>('.fly');
@@ -1375,7 +1370,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
    */
   const ammoCount = (shell: GarageShellSpec): string => {
     const rounds = shellAmmunitionCapacity(shell);
-    return `<span class="ct" data-tip="${escapeHtmlAttribute(t('garage.dossier.shell.carried', { n: rounds }))}">` +
+    return `<span class="ct" data-tip="${escapeHtml(t('garage.dossier.shell.carried', { n: rounds }))}">` +
       `${uiIconSVG('ammoRack', 14)}<span class="num">${rounds}</span></span>`;
   };
   function overviewSection(spec: GarageTankSpec, eqM: ReturnType<typeof computeEquipMults>,
@@ -2377,7 +2372,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
     `<button type="button" class="cot-c-btn cot-c-btn--icon cot-c-btn--36 cot-c-btn--ghost x" aria-label="${t('garage.equipment.headingClose')}">` +
     `${uiIconSVG('close', 18)}</button></div>` +
     `<div class="cot-eq-picker"></div>` +
-    `<div class="cot-eqpreview" role="group" aria-label="${escapeHtmlAttribute(t('garage.equipment.projectedStatsAria'))}"></div>`;
+    `<div class="cot-eqpreview" role="group" aria-label="${escapeHtml(t('garage.equipment.projectedStatsAria'))}"></div>`;
   root.appendChild(eqpickEl);
   const eqTitleEl = requiredElement<HTMLElement>(eqpickEl, '.ph .t');
   const eqReadoutEl = requiredElement<HTMLElement>(eqpickEl, '.cot-eqpreview');
@@ -2740,7 +2735,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
     refreshBandPaint(spec, selectedPatternId);
     if (applyNationButton) {
       const label = t('garage.camo.applyNation', { nation: tNation(spec.nation) });
-      applyNationButton.innerHTML = `${uiIconSVG('globe', 16)}<span>${escapeHtmlAttribute(label)}</span>`;
+      applyNationButton.innerHTML = `${uiIconSVG('globe', 16)}<span>${escapeHtml(label)}</span>`;
       applyNationButton.setAttribute('aria-label', label);
       // a custom paint is this tank's own drawing: it is not worn by the rest of the nation
       applyNationButton.disabled = selectedPatternId === CUSTOM_CAMO_ID;
@@ -2909,7 +2904,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
   rosterSearch.className = 'cot-roster-search';
   rosterSearch.innerHTML = `${uiIconSVG('search', 16)}<input type="search" data-roster-search autocomplete="off" ` +
     `spellcheck="false" enterkeyhint="search" aria-label="${t('garage.search.aria')}" ` +
-    `placeholder="${escapeHtmlAttribute(t('garage.search.short'))}">${keycap('/')}`;
+    `placeholder="${escapeHtml(t('garage.search.short'))}">${keycap('/')}`;
   countryRailEl.insertBefore(rosterSearch, facetToggle);
   // how many of the fleet the strip shows under the nation, the filter and the search (the direction's "18 of 220")
   const rosterCount = document.createElement('span');
@@ -3347,7 +3342,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
       return `<div class="shellrow" style="--shell-color:${color}">` +
         `<span class="shellkind">${shellIconSVG(shell.type, 24)}<span class="ty">${shellTypeLabel(shell.type)}</span></span>` +
         `<span class="nm">${shell.name}<small>${detail}</small></span>` +
-        `<span class="shellmetric shellcount" data-tip="${escapeHtmlAttribute(t('garage.dossier.shell.carried', { n: rounds }))}">` +
+        `<span class="shellmetric shellcount" data-tip="${escapeHtml(t('garage.dossier.shell.carried', { n: rounds }))}">` +
         `<b class="num">${rounds}</b></span>` +
         `<span class="shellmetric"><b class="num">${penetration}</b>mm</span>` +
         `<span class="shellmetric"><b class="num">${shell.dmg}</b>hp</span></div>`;
@@ -3364,12 +3359,12 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
       const tooltip = item ? slotLabel : t('garage.dossier.equipment.emptyTip');
       slots.push(item
         ? `<button type="button" class="eqslot" data-slot="${index}" ` +
-          `aria-label="${escapeHtmlAttribute(slotLabel)}" data-tip="${escapeHtmlAttribute(slotLabel)}">` +
+          `aria-label="${escapeHtml(slotLabel)}" data-tip="${escapeHtml(slotLabel)}">` +
           `${equipIconSVG(item.id, 26)}<span class="sl">${t(`equipment.${item.id}.short`) || item.short}</span>` +
           // a fitted slot opens the picker: the kit's chevron at its corner (Main's 10-27 ruling; an empty slot keeps its +)
           `<span class="chev" aria-hidden="true">${uiIconSVG('chevronDown', 12)}</span></button>`
         : `<button type="button" class="eqslot empty" data-slot="${index}" ` +
-          `aria-label="${escapeHtmlAttribute(slotLabel)}" data-tip="${escapeHtmlAttribute(tooltip)}">` +
+          `aria-label="${escapeHtml(slotLabel)}" data-tip="${escapeHtml(tooltip)}">` +
           `<span class="plus" aria-hidden="true">+</span><span class="sl">${t('garage.equipment.empty.name')}</span></button>`);
     }
     return slots.join('');
@@ -3388,7 +3383,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
     const actions = vehicleActionsFor(spec, {}, keyFor);
     if (!actions.length) return '';
     return `<div class="cot-actions" role="list" aria-label="${t('garage.actions.heading')}">` + actions.map((action) =>
-      `<span class="cot-action" role="listitem" data-tip="${escapeHtmlAttribute(action.help)}">` +
+      `<span class="cot-action" role="listitem" data-tip="${escapeHtml(action.help)}">` +
       `${uiIconSVG(action.glyph, 15)}<span>${action.label}</span><kbd class="cot-c-kbd">${action.key}</kbd></span>`).join('') +
       `</div>`;
   }
@@ -3587,7 +3582,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
       `<span class="lt-nation"${datumAttr('nation')}>${flagIconHTML(spec.nation, 32, 24)}<span>${tNation(spec.nation)}</span></span>` +
       `<span>${uiIconSVG(ERA_GLYPH[spec.era] || 'eraModern', 18)}<span>${vehicleEraLabelI18n(spec.era, t)}</span></span>` +
       (tier ? `<span class="lt-tier"${datumAttr('tier')}>${tierChipHTML(tier)}</span>` : '') +
-      `<span data-tip="${escapeHtmlAttribute(t('garage.dossier.section.crew'))}">${uiIconSVG('crew', 18)}<span class="num">${crew}</span></span>` +
+      `<span data-tip="${escapeHtml(t('garage.dossier.section.crew'))}">${uiIconSVG('crew', 18)}<span class="num">${crew}</span></span>` +
       `<span class="lt-class" hidden></span>`;
     // The class glyph and name ride with the facet tables, loaded beside the stage (never in the boot graph); the slot
     // closes the row, so its arrival moves nothing.
@@ -3707,7 +3702,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
       `<span class="go">&#8250;</span></button>` +
       // the proving ground (v2 progression, 2026-10-17): this vehicle on the measured range, one press from its dossier
       `<button class="cot-gallery-link cot-test-drive" type="button" data-test-drive ` +
-      `aria-label="${escapeHtmlAttribute(t('garage.dossier.testDrive.aria', { name: spec.label?.displayName || spec.name }))}">` +
+      `aria-label="${escapeHtml(t('garage.dossier.testDrive.aria', { name: spec.label?.displayName || spec.name }))}">` +
       `${uiIconSVG('modeProving', 15)}<span>${t('garage.dossier.testDrive')}</span>` +
       `<span class="go">&#8250;</span></button></section>`;
     const moduleRows = garageModuleRows(spec);
@@ -3755,14 +3750,14 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
       `</div></section>` +
       `<section class="cot-stat-section" data-stations="firepower">${statSectionTitle('shell', t('garage.dossier.section.ammunition'), t('garage.dossier.ammunition.types', { count: shells.length }), 'Ammunition')}` +
       `<div class="shellhead"><span>${t('garage.dossier.shell.type')}</span><span>${t('garage.dossier.shell.round')}</span>` +
-      `<span class="shellcount" role="img" aria-label="${escapeHtmlAttribute(t('garage.deploy.rule.ammo'))}" data-tip="${escapeHtmlAttribute(t('garage.deploy.rule.ammo'))}">` +
+      `<span class="shellcount" role="img" aria-label="${escapeHtml(t('garage.deploy.rule.ammo'))}" data-tip="${escapeHtml(t('garage.deploy.rule.ammo'))}">` +
       `${uiIconSVG('ammoRack', 14)}</span><span>${t('garage.dossier.shell.pen')}</span><span>${t('garage.dossier.shell.damage')}</span></div>` +
       shellRows + `</section>` +
       `<section class="cot-stat-section" data-stations="firepower">${statSectionTitle('gun', t('garage.dossier.section.armament'), '', 'Armament')}` +
       `<div class="armor-grid">` +
       figurePlate('gun', t('garage.dossier.armament.gun'), `${spec.gun.caliberMm} mm`) +
       // the arc and, where the gun cannot come down to level over the rear (its fuel drums), the rear stop (the vehicles lane, 258)
-      figurePlate('scope', t('garage.dossier.armament.arc'), escapeHtmlAttribute(garageGunArc(spec))) + `</div></section>` +
+      figurePlate('scope', t('garage.dossier.armament.arc'), escapeHtml(garageGunArc(spec))) + `</div></section>` +
       `<section class="cot-stat-section cot-performance-section cot-primary" data-stations="mobility">${statSectionTitle('speed', t('garage.station.mobility'), `${spec.weightTons.toFixed(1)} t`, 'Performance', true)}` +
       `<div class="cot-performance-grid">` +
       statBar(t('garage.dossier.stat.speed'), `${spec.topSpeedKmh} km/h`, statFrac(grp, 'speed', spec.topSpeedKmh), { icon: 'speed' }) +
@@ -4672,10 +4667,10 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
       return glyph ? statChip({ icon: glyph, tip: equipmentLabel(id) }) : '';
     }).join('');
     deployTank.insertAdjacentHTML('beforeend', `<div class="info"><div class="head"><b${datumAttr('tank-name')}>${flagIconHTML(spec.nation, 22, 16)}` +
-      `<span>${escapeHtmlAttribute(spec.label?.displayName || spec.name)}</span></b>` +
+      `<span>${escapeHtml(spec.label?.displayName || spec.name)}</span></b>` +
       `</div><div class="load">${rounds}${fittings}</div></div>` +
       `<button type="button" class="cot-c-btn cot-c-btn--36 cot-c-btn--icon chg" data-battle-close data-ui-sound="back" ` +
-      `aria-label="${escapeHtmlAttribute(t('garage.deploy.changeTank'))}">${uiIconSVG('garage', 18)}</button>`);
+      `aria-label="${escapeHtml(t('garage.deploy.changeTank'))}">${uiIconSVG('garage', 18)}</button>`);
   }
   /**
    * (endscreen-modes-275; the owner: "when we select ac 130 game mode the tank previews should have a ac 130 presented like
@@ -4719,9 +4714,9 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
         tip: t('garage.deploy.roundTip', { name: weapon.name || type, pen }) });
     }).join('');
     deployTank.insertAdjacentHTML('beforeend', `<div class="info"><div class="head"><b${datumAttr('tank-name')}>${flagIconHTML(aircraft.nation, 22, 16)}` +
-      `<span>${escapeHtmlAttribute(t(aircraft.labelKey))}</span></b></div><div class="load">${rounds}</div></div>` +
+      `<span>${escapeHtml(t(aircraft.labelKey))}</span></b></div><div class="load">${rounds}</div></div>` +
       `<button type="button" class="cot-c-btn cot-c-btn--36 cot-c-btn--icon chg" data-battle-close data-ui-sound="back" ` +
-      `aria-label="${escapeHtmlAttribute(t('garage.deploy.changeTank'))}">${uiIconSVG('garage', 18)}</button>`);
+      `aria-label="${escapeHtml(t('garage.deploy.changeTank'))}">${uiIconSVG('garage', 18)}</button>`);
   }
   // the lower band (the direction's .lower): the campaign's next operation over its battlefield, then the player's
   // recent battles, each with its tank's hero card, the result, the battlefield and the kills and damage
@@ -4732,7 +4727,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
     if (next) {
       const { operation, status } = next;
       const thumb = maps.find((map) => map.id === operation.mapId)?.thumb;
-      parts.push(`<article class="cot-deploy-camp">${thumb ? `<img src="${escapeHtmlAttribute(thumb)}" alt="" decoding="async">` : ''}` +
+      parts.push(`<article class="cot-deploy-camp">${thumb ? `<img src="${escapeHtml(thumb)}" alt="" decoding="async">` : ''}` +
         `<div class="t">` +
         `<b>${t(`campaign.op.${operation.id}.title`)}</b>${rules([['map', t(`map.${operation.mapId}`)]])}` +
         `<button type="button" class="cot-c-btn cot-c-btn--36" data-campaign-launch="${operation.id}" data-map-id="${operation.mapId}"` +
@@ -4755,19 +4750,19 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
     deployOps.innerHTML = campaignLadder().map(({ operation, status, progress, stars }) => {
       const title = t(`campaign.op.${operation.id}.title`);
       const action = status === 'locked'
-        ? `<span class="cot-deploy-op-lock" data-tip="${escapeHtmlAttribute(t('campaign.lockedHint', { index: operation.index - 1 }))}">${uiIconSVG('battlePrivate', 20)}</span>`
+        ? `<span class="cot-deploy-op-lock" data-tip="${escapeHtml(t('campaign.lockedHint', { index: operation.index - 1 }))}">${uiIconSVG('battlePrivate', 20)}</span>`
         : `<button class="cot-deploy-op-launch" type="button" data-campaign-launch="${operation.id}" data-map-id="${operation.mapId}">${
           uiIconSVG('deploy', 16)}${t(status === 'cleared' ? 'campaign.replay' : 'campaign.launch')}</button>`;
       // the operation's battlefield, as the Garage's map cards show it
       const thumb = maps.find((map) => map.id === operation.mapId)?.thumb;
-      return `<article class="cot-deploy-op ${status}" role="listitem" aria-label="${escapeHtmlAttribute(title)}">` +
+      return `<article class="cot-deploy-op ${status}" role="listitem" aria-label="${escapeHtml(title)}">` +
         `<span class="cot-deploy-op-index" aria-hidden="true">${String(operation.index).padStart(2, '0')}</span>` +
-        `<span class="cot-deploy-op-map" aria-hidden="true"${thumb ? ` style="background-image:url(&quot;${escapeHtmlAttribute(thumb)}&quot;)"` : ''}></span>` +
+        `<span class="cot-deploy-op-map" aria-hidden="true"${thumb ? ` style="background-image:url(&quot;${escapeHtml(thumb)}&quot;)"` : ''}></span>` +
         `<span><b class="cot-deploy-op-name">${title}</b><span class="cot-deploy-op-meta">` +
         `<span>${uiIconSVG('map', 14)}<span class="cot-deploy-op-mapname">${t(`map.${operation.mapId}`)}</span></span><span>${uiIconSVG('clock', 14)}${clockText(operation.timeLimitS)}</span>` +
-        `<span class="cot-deploy-op-stars" role="img" aria-label="${escapeHtmlAttribute(t('campaign.starsAria', { stars, max: 3 }))}">${
+        `<span class="cot-deploy-op-stars" role="img" aria-label="${escapeHtml(t('campaign.starsAria', { stars, max: 3 }))}">${
           [0, 1, 2].map((slot) => `<i class="${slot < stars ? 'on' : ''}">${uiIconSVG('star', 14)}</i>`).join('')}</span>` +
-        `<span class="cot-deploy-op-diff" role="img" aria-label="${escapeHtmlAttribute(t('garage.deploy.difficulty', { value: operation.difficulty, max: CAMPAIGN_OPERATIONS.length }))}">${
+        `<span class="cot-deploy-op-diff" role="img" aria-label="${escapeHtml(t('garage.deploy.difficulty', { value: operation.difficulty, max: CAMPAIGN_OPERATIONS.length }))}">${
           CAMPAIGN_OPERATIONS.map((_, slot) => `<i class="${slot < operation.difficulty ? 'on' : ''}"></i>`).join('')}</span>` +
         (progress ? `<span>${t('campaign.best', { best: progress.bestLine, total: progress.total })}</span>` : '') +
         `</span></span>${action}</article>`;

@@ -13,9 +13,8 @@
 // Modal, select, slider and tooltip keep their existing owners (modal.ts, selectPickerMenu.ts, settings.ts, richTooltip.ts).
 
 import { icon, type IconId } from '../icons/icon.ts';
-import { attrs, esc, type Attrs } from './escape.ts';
-/** Text and attribute values are escaped once (escape.ts). */
-export { esc };
+import { attrs, type Attrs } from './escape.ts';
+import { escapeHtml } from '../../htmlEscape.ts';
 
 /** What a control sounds like when used (SPEC §10; src/audio/interfaceSounds.ts reads it). */
 type SoundRole = 'tick' | 'press' | 'confirm' | 'back' | 'tab' | 'toggle' | 'select' | 'deploy' | 'error';
@@ -47,8 +46,8 @@ export function button(options: ButtonOptions): string {
   const cls = ['cot-c-btn', `cot-c-btn--${variant}`, `cot-c-btn--${size}`, options.iconOnly ? 'cot-c-btn--icon' : '',
     options.className ?? ''].filter(Boolean).join(' ');
   const sound = options.sound ?? (variant === 'primary' ? 'confirm' : 'press');
-  const name = options.iconOnly ? ` aria-label="${esc(options.label)}"` : '';
-  const text = options.iconOnly ? '' : `<span class="cot-c-btn__label">${esc(options.label)}</span>`;
+  const name = options.iconOnly ? ` aria-label="${escapeHtml(options.label)}"` : '';
+  const text = options.iconOnly ? '' : `<span class="cot-c-btn__label">${escapeHtml(options.label)}</span>`;
   return `<button type="button" class="${cls}" data-ui-sound="${sound}"${name}${attrs(options.attrs)}>${glyph}${text}`
     + `${options.key && !options.iconOnly ? keycap(options.key) : ''}</button>`;
 }
@@ -59,7 +58,7 @@ const KEYCAP_GLYPHS: Readonly<Record<string, IconId>> = { '↑': 'moveForward', 
 /** A keyboard key cap; touch layouts hide it (SPEC §6.2 input glyphs). */
 export function keycap(key: string): string {
   const glyph = KEYCAP_GLYPHS[key];
-  return `<kbd class="cot-c-kbd" aria-hidden="true">${glyph ? icon(glyph, { size: 12 }) : esc(key)}</kbd>`;
+  return `<kbd class="cot-c-kbd" aria-hidden="true">${glyph ? icon(glyph, { size: 12 }) : escapeHtml(key)}</kbd>`;
 }
 
 /* ------------------------------------------------------------------------------------------------- chips and tags */
@@ -81,9 +80,9 @@ export interface ChipOptions {
 export function chip(options: ChipOptions): string {
   const lead = options.glyph ?? (options.icon ? icon(options.icon, { size: 16 }) : '');
   const cls = `cot-c-chip${options.compact ? ' cot-c-chip--compact' : ''}${options.className ? ` ${options.className}` : ''}`;
-  const count = options.count === undefined ? '' : `<span class="cot-c-chip__count num">${esc(options.count)}</span>`;
-  const text = options.compact ? '' : `<span class="cot-c-chip__label">${esc(options.label)}</span>`;
-  const name = options.compact ? ` aria-label="${esc(options.label)}"` : '';
+  const count = options.count === undefined ? '' : `<span class="cot-c-chip__count num">${escapeHtml(options.count)}</span>`;
+  const text = options.compact ? '' : `<span class="cot-c-chip__label">${escapeHtml(options.label)}</span>`;
+  const name = options.compact ? ` aria-label="${escapeHtml(options.label)}"` : '';
   if (options.pressed === undefined) return `<span class="${cls}"${name}${attrs(options.attrs)}>${lead}${text}${count}</span>`;
   return `<button type="button" class="${cls}" aria-pressed="${options.pressed}" data-ui-sound="toggle"${name}`
     + `${attrs(options.attrs)}>${lead}${text}${count}</button>`;
@@ -92,7 +91,7 @@ export function chip(options: ChipOptions): string {
 type TagTone = 'neutral' | 'accent' | 'ok' | 'warn' | 'danger';
 /** A short status word (New, Recommended, Campaign 3/6): at most 14 characters. */
 export function tag(text: string, tone: TagTone = 'neutral', className = ''): string {
-  return `<span class="cot-c-tag cot-c-tag--${tone}${className ? ` ${esc(className)}` : ''}">${esc(text)}</span>`;
+  return `<span class="cot-c-tag cot-c-tag--${tone}${className ? ` ${escapeHtml(className)}` : ''}">${escapeHtml(text)}</span>`;
 }
 
 interface StatChipOptions {
@@ -112,10 +111,10 @@ interface StatChipOptions {
 export function statChip(options: StatChipOptions): string {
   const glyphOnly = options.label === undefined && options.value === undefined;
   const cls = `cot-c-statchip${glyphOnly ? ' cot-c-statchip--glyph' : ''}${options.className ? ` ${options.className}` : ''}`;
-  const tip = options.tip ? ` data-tip="${esc(options.tip)}"${glyphOnly ? ` role="img" aria-label="${esc(options.tip)}"` : ''}` : '';
-  const label = options.label === undefined ? '' : `<span class="cot-c-statchip__label">${esc(options.label)}</span>`;
-  const value = options.value === undefined ? '' : `<b class="num">${esc(options.value)}</b>`;
-  const unit = options.unit ? `<small>${esc(options.unit)}</small>` : '';
+  const tip = options.tip ? ` data-tip="${escapeHtml(options.tip)}"${glyphOnly ? ` role="img" aria-label="${escapeHtml(options.tip)}"` : ''}` : '';
+  const label = options.label === undefined ? '' : `<span class="cot-c-statchip__label">${escapeHtml(options.label)}</span>`;
+  const value = options.value === undefined ? '' : `<b class="num">${escapeHtml(options.value)}</b>`;
+  const unit = options.unit ? `<small>${escapeHtml(options.unit)}</small>` : '';
   return `<span class="${cls}"${tip}>${options.icon ? icon(options.icon, { size: 14 }) : ''}${label}${value}${unit}</span>`;
 }
 
@@ -145,15 +144,15 @@ export function segmented(options: SegmentedOptions): string {
   const items = options.options.map((option) => {
     const on = option.value === options.value;
     const glyph = option.icon ? icon(option.icon, { size: 16 }) : '';
-    const text = option.iconOnly ? '' : `<span>${esc(option.label)}</span>`;
-    const name = option.iconOnly ? ` aria-label="${esc(option.label)}"` : '';
-    const key = option.key ? ` aria-keyshortcuts="${esc(option.key)}"` : '';
-    return `<button type="button" role="radio" class="cot-c-seg__opt" data-value="${esc(option.value)}" aria-checked="${on}"`
+    const text = option.iconOnly ? '' : `<span>${escapeHtml(option.label)}</span>`;
+    const name = option.iconOnly ? ` aria-label="${escapeHtml(option.label)}"` : '';
+    const key = option.key ? ` aria-keyshortcuts="${escapeHtml(option.key)}"` : '';
+    return `<button type="button" role="radio" class="cot-c-seg__opt" data-value="${escapeHtml(option.value)}" aria-checked="${on}"`
       + ` tabindex="${on ? 0 : -1}" data-ui-sound="select"${option.disabled ? ' disabled' : ''}${name}${key}>${glyph}${text}`
       + `${option.key ? keycap(option.key) : ''}</button>`;
   }).join('');
   return `<div class="cot-c-seg${options.className ? ` ${options.className}` : ''}" role="radiogroup" `
-    + `aria-label="${esc(options.label)}"${attrs(options.attrs)}>${items}</div>`;
+    + `aria-label="${escapeHtml(options.label)}"${attrs(options.attrs)}>${items}</div>`;
 }
 
 interface TabOption {
@@ -177,14 +176,14 @@ interface TabsOptions {
 export function tabs(options: TabsOptions): string {
   const items = options.tabs.map((tab) => {
     const on = tab.id === options.selected;
-    const controls = options.panelPrefix ? ` aria-controls="${esc(`${options.panelPrefix}-${tab.id}`)}"` : '';
-    const count = tab.count === undefined ? '' : `<span class="cot-c-tabs__count num">${esc(tab.count)}</span>`;
-    return `<button type="button" role="tab" class="cot-c-tabs__tab" data-tab="${esc(tab.id)}" aria-selected="${on}"`
+    const controls = options.panelPrefix ? ` aria-controls="${escapeHtml(`${options.panelPrefix}-${tab.id}`)}"` : '';
+    const count = tab.count === undefined ? '' : `<span class="cot-c-tabs__count num">${escapeHtml(tab.count)}</span>`;
+    return `<button type="button" role="tab" class="cot-c-tabs__tab" data-tab="${escapeHtml(tab.id)}" aria-selected="${on}"`
       + ` tabindex="${on ? 0 : -1}" data-ui-sound="tab"${controls}>${tab.icon ? icon(tab.icon, { size: 18 }) : ''}`
-      + `<span>${esc(tab.label)}</span>${count}${tab.key ? keycap(tab.key) : ''}</button>`;
+      + `<span>${escapeHtml(tab.label)}</span>${count}${tab.key ? keycap(tab.key) : ''}</button>`;
   }).join('');
   return `<div class="cot-c-tabs${options.className ? ` ${options.className}` : ''}" role="tablist" `
-    + `aria-label="${esc(options.label)}">${items}</div>`;
+    + `aria-label="${escapeHtml(options.label)}">${items}</div>`;
 }
 
 const ROVING_ITEM = '[role=tab],[role=radio]';
@@ -271,10 +270,10 @@ interface ToggleOptions {
 
 /** A switch with a square knob and its state written beside it (SPEC §6.2). */
 export function toggle(options: ToggleOptions): string {
-  return `<button type="button" role="switch" class="cot-c-toggle" aria-checked="${options.checked}" aria-label="${esc(options.label)}"`
+  return `<button type="button" role="switch" class="cot-c-toggle" aria-checked="${options.checked}" aria-label="${escapeHtml(options.label)}"`
     + ` data-ui-sound="toggle"${attrs(options.attrs)}><span class="cot-c-toggle__track" aria-hidden="true"><i></i></span>`
-    + `<span class="cot-c-toggle__word" data-on="${esc(options.onWord)}" data-off="${esc(options.offWord)}" aria-hidden="true">`
-    + `${esc(options.checked ? options.onWord : options.offWord)}</span></button>`;
+    + `<span class="cot-c-toggle__word" data-on="${escapeHtml(options.onWord)}" data-off="${escapeHtml(options.offWord)}" aria-hidden="true">`
+    + `${escapeHtml(options.checked ? options.onWord : options.offWord)}</span></button>`;
 }
 
 /** Set a toggle()'s state: its switch and the state word written beside it. */
@@ -325,11 +324,11 @@ interface StatRowOptions {
 /** Value + unit beside a fixed scale; raw values always shown beside any rating (SPEC §6.2). */
 export function statRow(options: StatRowOptions): string {
   const tone = options.better === undefined ? '' : options.better ? ' is-better' : ' is-worse';
-  const delta = options.delta ? `<em class="cot-c-stat__delta${tone}">${esc(options.delta)}</em>` : '';
-  const unit = options.unit ? `<small>${esc(options.unit)}</small>` : '';
+  const delta = options.delta ? `<em class="cot-c-stat__delta${tone}">${escapeHtml(options.delta)}</em>` : '';
+  const unit = options.unit ? `<small>${escapeHtml(options.unit)}</small>` : '';
   return `<div class="cot-c-stat${options.compact ? ' cot-c-stat--compact' : ''}">${options.icon ? icon(options.icon, { size: 18 }) : '<span></span>'}`
-    + `<span class="cot-c-stat__label">${esc(options.label)}</span>`
-    + `<span class="cot-c-stat__value"><b class="num">${esc(options.value)}</b>${unit}${delta}</span>`
+    + `<span class="cot-c-stat__label">${escapeHtml(options.label)}</span>`
+    + `<span class="cot-c-stat__value"><b class="num">${escapeHtml(options.value)}</b>${unit}${delta}</span>`
     + `${scale20(options.cells, options.rivalCells)}</div>`;
 }
 
@@ -348,10 +347,10 @@ interface StatTileOptions {
 
 /** One figure with its name (a record's battles, a battle's accuracy): the glyph and name over the figure. */
 export function statTile(options: StatTileOptions): string {
-  const value = options.valueIcon ? icon(options.valueIcon, { size: 24 }) : esc(options.value ?? '');
-  const note = options.note ? `<small class="cot-c-tile__note">${esc(options.note)}</small>` : '';
+  const value = options.valueIcon ? icon(options.valueIcon, { size: 24 }) : escapeHtml(options.value ?? '');
+  const note = options.note ? `<small class="cot-c-tile__note">${escapeHtml(options.note)}</small>` : '';
   return `<div class="cot-c-tile${options.className ? ` ${options.className}` : ''}"><span class="cot-c-tile__label">`
-    + `${options.icon ? icon(options.icon, { size: 16 }) : ''}${esc(options.label)}</span><strong class="cot-c-tile__value">${value}</strong>${note}</div>`;
+    + `${options.icon ? icon(options.icon, { size: 16 }) : ''}${escapeHtml(options.label)}</span><strong class="cot-c-tile__value">${value}</strong>${note}</div>`;
 }
 
 /* ------------------------------------------------------------------------------------------------ empty states */
@@ -367,9 +366,9 @@ interface EmptyStateOptions {
 /** What a list says when it has nothing to show: one line, an optional glyph and at most one action. */
 export function emptyState(options: EmptyStateOptions): string {
   const action = options.action
-    ? `<button type="button" class="cot-c-btn cot-c-btn--36" data-ui-sound="press"${attrs(options.action.attrs)}>${esc(options.action.label)}</button>` : '';
+    ? `<button type="button" class="cot-c-btn cot-c-btn--36" data-ui-sound="press"${attrs(options.action.attrs)}>${escapeHtml(options.action.label)}</button>` : '';
   return `<div class="cot-c-empty${options.className ? ` ${options.className}` : ''}">${options.icon ? icon(options.icon, { size: 24 }) : ''}`
-    + `<p>${esc(options.text)}</p>${action}</div>`;
+    + `<p>${escapeHtml(options.text)}</p>${action}</div>`;
 }
 
 /* ---------------------------------------------------------------------------------------------------- rules */
@@ -379,8 +378,8 @@ export function emptyState(options: EmptyStateOptions): string {
  * glyph is decorative; give the row an accessible name where the values need one.
  */
 export function rules(items: readonly (readonly [IconId, string])[], className = ''): string {
-  return `<span class="cot-c-rules${className ? ` ${esc(className)}` : ''}">`
-    + items.map(([glyph, value]) => `<span>${icon(glyph, { size: 14 })}${esc(value)}</span>`).join('') + '</span>';
+  return `<span class="cot-c-rules${className ? ` ${escapeHtml(className)}` : ''}">`
+    + items.map(([glyph, value]) => `<span>${icon(glyph, { size: 14 })}${escapeHtml(value)}</span>`).join('') + '</span>';
 }
 
 /* -------------------------------------------------------------------------------------------------- skeleton */
@@ -390,5 +389,5 @@ export function rules(items: readonly (readonly [IconId, string])[], className =
  * shell at once, never block navigation, no visual pops). Size it like the content it stands for; it never animates.
  */
 export function skeleton(className = ''): string {
-  return `<span class="cot-c-skel${className ? ` ${esc(className)}` : ''}" aria-hidden="true"></span>`;
+  return `<span class="cot-c-skel${className ? ` ${escapeHtml(className)}` : ''}" aria-hidden="true"></span>`;
 }

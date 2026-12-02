@@ -10,6 +10,7 @@ import {
   type PublicRouteRecord,
 } from '../ui/localeRouting.ts';
 import { localeRecord, type SupportedLocale } from '../ui/localePrefix.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 /** The canonical origin, from the deployment policy module (src/deploymentPolicy.ts). */
 export const SITE_ORIGIN = CANONICAL_ORIGIN;
@@ -184,12 +185,6 @@ export function privateRoomMetadata(url: URL, locale: SupportedLocale = 'en-US')
     ogTitle: title.replace(' · Claude of Tanks', ''),
     ogDescription: description,
   };
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[character] || character);
 }
 
 function replaceAttribute(tag: string, name: string, value: string): string {

@@ -13,6 +13,7 @@
 
 import { ACTIVE_MASTERS, BOOT_SYMBOLS, SMALL_MASTERS, type IconId } from './spriteIndex.ts';
 import { STYLE_LAYER_ORDER } from '../styleLayers.ts';
+import { escapeHtml } from '../../htmlEscape.ts';
 
 export type { IconId };
 
@@ -43,8 +44,6 @@ let lazyHost: SVGSVGElement | null = null;
 
 /** A real DOM to mount into (receipts may stub `document` without SVG support). */
 const canMount = (): boolean => typeof document !== 'undefined' && typeof document.createElementNS === 'function';
-
-const escapeAttr = (value: string): string => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function attachHost(host: SVGSVGElement | null = spriteHost): void {
   if (!host) return;
@@ -117,8 +116,8 @@ export function icon(id: IconId, options: IconOptions = {}): string {
   const fillable = ACTIVE_MASTERS.includes(` ${id} `);
   const filled = fillable && options.active;
   const cls = options.className ? `cot-i ${options.className}` : 'cot-i';
-  const a11y = options.label ? ` role="img" aria-label="${escapeAttr(options.label)}"` : ' aria-hidden="true"';
-  const color = options.color && options.color !== 'currentColor' ? ` style="color:${escapeAttr(options.color)}"` : '';
+  const a11y = options.label ? ` role="img" aria-label="${escapeHtml(options.label)}"` : ' aria-hidden="true"';
+  const color = options.color && options.color !== 'currentColor' ? ` style="color:${escapeHtml(options.color)}"` : '';
   return `<svg class="${cls}" viewBox="0 0 ${grid} ${grid}" width="${size}" height="${size}"${a11y} focusable="false"`
     + ` data-icon="${id}"${fillable ? ' data-af=""' : ''}${color}`
     + ` fill="${filled ? 'currentColor" fill-rule="evenodd' : 'none'}" stroke="currentColor"`
@@ -134,7 +133,7 @@ export function iconInSvg(id: IconId, x: number, y: number, size: number, color 
   if (!id) return '';
   if (!spriteHost?.isConnected && canMount()) void mountIconSprite();
   const scale = +(size / 24).toFixed(4);
-  const tint = color && color !== 'currentColor' ? ` color="${escapeAttr(color)}"` : '';
+  const tint = color && color !== 'currentColor' ? ` color="${escapeHtml(color)}"` : '';
   return `<g transform="translate(${+x.toFixed(2)} ${+y.toFixed(2)}) scale(${scale})" data-icon="${id}"${tint} fill="none"`
     + ' stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">'
     + `<use href="#i-${id}"/></g>`;

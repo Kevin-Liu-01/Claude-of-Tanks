@@ -1,7 +1,7 @@
 {
   "name": "claude-of-tanks",
   "private": true,
-  "version": "280.0.0",
+  "version": "280.2.0",
   "description": "A browser-native Three.js armored combat simulator with plate-level armor, first-party procedural vehicles, destructible battlefields, and persistent multiplayer.",
   "scripts": {
     "agent-docs": "node scripts/run-agent-docs.ts",

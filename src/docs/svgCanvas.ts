@@ -4,8 +4,9 @@
 // becomes an SVG element. It covers what the glyphs use (paths with lines, arcs and one quadratic curve, rectangles,
 // dashes, alpha, text) and no transforms. DOM-free, so tools/docs-prerender.mjs runs it in Node.
 
+import { escapeHtml } from '../htmlEscape.ts';
+
 const fmt = (n: number): string => String(Math.round(n * 100) / 100);
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 interface PaintState {
   fillStyle: string;
@@ -99,16 +100,16 @@ export class SvgCanvas {
   private alpha(): string { return this.globalAlpha < 1 ? ` opacity="${fmt(this.globalAlpha)}"` : ''; }
 
   private strokeAttrs(): string {
-    return ` stroke="${esc(this.strokeStyle)}" stroke-width="${fmt(this.lineWidth)}" stroke-linecap="${this.lineCap}"`
+    return ` stroke="${escapeHtml(this.strokeStyle)}" stroke-width="${fmt(this.lineWidth)}" stroke-linecap="${this.lineCap}"`
       + ` stroke-linejoin="${this.lineJoin}"${this.dash.length ? ` stroke-dasharray="${this.dash.map(fmt).join(' ')}"` : ''}`;
   }
 
-  fill(): void { if (this.path) this.out.push(`<path d="${this.path}" fill="${esc(this.fillStyle)}"${this.alpha()}/>`); }
+  fill(): void { if (this.path) this.out.push(`<path d="${this.path}" fill="${escapeHtml(this.fillStyle)}"${this.alpha()}/>`); }
 
   stroke(): void { if (this.path) this.out.push(`<path d="${this.path}" fill="none"${this.strokeAttrs()}${this.alpha()}/>`); }
 
   fillRect(x: number, y: number, w: number, h: number): void {
-    this.out.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" fill="${esc(this.fillStyle)}"${this.alpha()}/>`);
+    this.out.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(h)}" fill="${escapeHtml(this.fillStyle)}"${this.alpha()}/>`);
   }
 
   private textAttrs(x: number, y: number): string {
@@ -121,11 +122,11 @@ export class SvgCanvas {
   }
 
   fillText(text: string, x: number, y: number): void {
-    this.out.push(`<text${this.textAttrs(x, y)} fill="${esc(this.fillStyle)}"${this.alpha()}>${esc(text)}</text>`);
+    this.out.push(`<text${this.textAttrs(x, y)} fill="${escapeHtml(this.fillStyle)}"${this.alpha()}>${escapeHtml(text)}</text>`);
   }
 
   strokeText(text: string, x: number, y: number): void {
-    this.out.push(`<text${this.textAttrs(x, y)} fill="none"${this.strokeAttrs()}${this.alpha()}>${esc(text)}</text>`);
+    this.out.push(`<text${this.textAttrs(x, y)} fill="none"${this.strokeAttrs()}${this.alpha()}>${escapeHtml(text)}</text>`);
   }
 
   /** The elements drawn so far. */

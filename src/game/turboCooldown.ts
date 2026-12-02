@@ -5,7 +5,7 @@
  * authority state, counts down as the host does. DOM-free, Node-runnable.
  */
 import type { EventBus } from './stateCore.ts';
-import { battleScoped } from './battleScope.ts';
+import { battleScoped } from '../battleScope.ts';
 import { onLifeStart } from './lifeScope.ts';
 import { canTankBoost, type HullFlightState } from '../sim/hullFlight.ts';
 
@@ -24,7 +24,7 @@ interface TurboCooldown {
 export function createTurboCooldown(
   bus: EventBus, ownId: () => string | null | undefined, clock: () => number, event: 'tank:turbo' | 'tank:airSpin' = 'tank:turbo',
 ): TurboCooldown {
-  // (life-reset-279) the battle's own (game/battleScope.ts battleScoped): its time is the battle's clock, which restarts at 0,
+  // (life-reset-279) the battle's own (src/battleScope.ts battleScoped): its time is the battle's clock, which restarts at 0,
   // so a Turbo used at 500 s greyed the next battle's tile and the phone's key for its first 500 s. And the life's (Kevin
   // 2026-11-26: Turbo starts READY on revive): the seat's new life readies it, as both drivers' revive readies the hull
   // (sim/modeMoves.ts resetHullModeMoves), so the tile and the key read ready on the new life's first frame.
