@@ -26,6 +26,11 @@ import { getSpec } from '../specs.ts';
 import { createTank } from '../tankFactory.ts';
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 
+// seat-search-279 (281, Main's ruling 2026-12-02: re-pin, not a block over every id): the crew seats are their own
+// rows-keyed step, and seats enter the armour through combatAnatomy.ts addPreciseInternalShapes (applyCrewSeat,
+// applyModuleSeat), so every id's armour and anatomy fingerprints moved with the bootstrap (783 of 1083 seats on 302
+// ids; 11 more changed seat shapes only). The armour and anatomy columns of all 313 rows were re-pinned from the
+// bootstrapped tree (fa6c244d40); the build column was not touched, so every build pin and exemption row above still holds.
 const BASELINE = fileURLToPath(new URL('./fleetScope276.baseline.json', import.meta.url));
 const TARGETS = Object.freeze(['ztz99a2', 'ztz99a', 'vt4a1']);
 // Other 276 lanes that move an id on purpose, each with its owner ruling; every id not named here stays pinned.
