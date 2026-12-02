@@ -901,3 +901,14 @@ One entry per round: what was found, what changed, the checks run and what the p
     receipt-wait.selftest's. The per-receipt starver runs of the slower ones wait for the transcreate trial's pause.
   - The ledger shrinks to 92 receipts (76 owed). CE2 now holds the named forms as they stood (embedded), since the
     receipts change as they convert.
+- The gauntlet wait (3/n; Main named it: photo-mode-gauntlet's `__GAME_READY` wait, which ran out its 900 s holding the
+  render lock 10:27-10:53 at load 40-88 on 280.2's live smoke, where production reaches it in 7-8 s). It stays a kept
+  browser wait, made honest in tools/capture-hold.mjs:
+  - a ready timeout is STARVED (exit 75 through receipt-wait's monitor) when the page's main thread had under 30 s of CPU
+    in it (puppeteer's TaskDuration) while the starvation meter saw the machine withhold at least 20 % of the span;
+    a page that had its CPU, or idled on a quiet machine, stays red;
+  - a page re-warmed inside the hold waits at most the cap's time left (the lock's heldCapMs), and is not re-warmed with
+    under 30 s left, so it cannot hold the lock past the cap unseen.
+  - Receipt: capture-hold-ready.selftest (G1 the verdict; G2 fake never-ready pages: an idle one STARVED under the
+    starver, a busy one red at any load; planted: without the STARVED branch the starved idle page is red; G3 the cap
+    bound on a fake lock).
