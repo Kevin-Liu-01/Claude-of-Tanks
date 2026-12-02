@@ -32,10 +32,20 @@
     "class": "a calibration row written without the drawn receipt its spec requires (the generator does not refuse it)",
     "note": "one owner-canonical optics receipt"
    },
-   "tankAssets setup": {
+   "tankAssets bmpt_terminator": {
+    "birth": "cb5f45e532",
+    "class": "its turret shadow proxy is over the bounded triangle budget (222); masked from integ/271 on by the setup failure",
+    "note": "bmpt_terminator/procShadow_turret: bounded shadow triangle budget (222)"
+   },
+   "tankAssets itpsv_leopard2": {
     "birth": "8f8714ca2b",
-    "class": "a source-text receipt pinned a function signature and a loop shape (icons-270 moved both)",
-    "note": "angle portraits normalize dense chassis pixels through the shared placement math"
+    "class": "a new hull born without a complete articulation-aware shadow caster set, never measured behind the setup failure",
+    "note": "complete bounded articulation-aware shadow caster set"
+   },
+   "tankAssets t95": {
+    "birth": "b660679c0f",
+    "class": "a new hull born without a complete articulation-aware shadow caster set, never measured behind the setup failure",
+    "note": "complete bounded articulation-aware shadow caster set"
    },
    "workingPintleCradle leclerc_s1": {
     "birth": "435949d6b5",
