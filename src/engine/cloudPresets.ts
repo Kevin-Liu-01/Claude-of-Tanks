@@ -124,6 +124,28 @@ export interface CloudLayerPreset {
 /** 2026-10-01: the three skies a battle can open under (battleWeatherPolicy.ts BATTLE_TIMES). */
 export type CloudTimeOfDay = 'day' | 'sunset' | 'night';
 
+/** The scene wind a sky preset carries (world/sceneWind.ts SceneWind): the surface wind and its drift aloft. */
+export interface SkySceneWind {
+  /** The clouds' drift: the surface wind veered with height (degrees). */
+  cloudDirDeg: number;
+  /** The surface wind's unit vector (world xz) and its speed near the ground (m/s): the trees' and the grass' sway. */
+  dirX?: number;
+  dirZ?: number;
+  speed?: number;
+}
+
+/**
+ * (281 follow-up, Kevin's ruling: smoke follows the trees) The sky's ground wind (m/s, world xz): its scene wind's surface
+ * wind, unveered — the one wind the trees, the grass, the smoke, the dust and the near-ground clouds share near the ground.
+ * sky.ts publishes it with each preset (scene.userData.surfaceWind) and fx/worldWind.ts reads it; the veer
+ * (cloudDirDeg) stays aloft, on the cloud layer. Null for a sky without a scene wind (a harness stub, the Garage).
+ */
+export function skySurfaceWind(sky: { sceneWind?: SkySceneWind | null } | null | undefined): { x: number; z: number } | null {
+  const w = sky?.sceneWind;
+  if (!w || !Number.isFinite(w.dirX) || !Number.isFinite(w.dirZ) || !Number.isFinite(w.speed)) return null;
+  return { x: (w.dirX as number) * (w.speed as number), z: (w.dirZ as number) * (w.speed as number) };
+}
+
 /** The sky preset fields the derivation reads (a subset of sky.ts's SkyPreset). */
 export interface CloudLayerSkyInput extends AtmosphereSkyPresetInput {
   skyIntensity: number;
@@ -143,7 +165,7 @@ export interface CloudLayerSkyInput extends AtmosphereSkyPresetInput {
    * height — carried on the preset beside the cloudscape; it replaces both the sun-derived legacy drift and a cloudscape's
    * own windDirDeg (the table keeps an authored one's wind as the surface wind it came from)
    */
-  sceneWind?: { cloudDirDeg: number } | null;
+  sceneWind?: SkySceneWind | null;
   /** A forced night sky (sky.ts; the galaxy domes): its key is daylight, never the night's (2026-10-07: the night key). */
   nightSky?: number | null;
 }

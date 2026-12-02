@@ -1,23 +1,27 @@
-// studioWind.selftest — the Studio's wind is the battle's (281, the studio-wind lane; found by the media-281 lane).
+// studioWind.selftest — the Studio's wind is the battle's, and both are the trees' (281, the studio-wind lane; found by the
+// media-281 lane).
 //
-// The media drift on worldWind (fx/worldWind.ts): the cloud layer's wind aloft brought down to the ground. The battle's
-// layer carries the map's scene wind (world/sceneWind.ts: the surface wind veered 25°); the Studio's light runtime
-// derived its layer from a hand-built copy of the authored sky without it, so its smoke and dust drifted on the legacy wind
-// (the authored sun's azimuth + 90°), nearly opposite the battle's on 26 of the 33 maps. Both now start from one builder
-// (world/mapAuthoredSky.ts).
+// The media drift on worldWind (fx/worldWind.ts). The Studio's light runtime derived its sky from a hand-built copy of the
+// authored sky without the map's scene wind, so its smoke and dust drifted on the legacy wind (the authored sun's azimuth
+// + 90°), nearly opposite the battle's on 26 of the 33 maps. Both now start from one builder (world/mapAuthoredSky.ts).
 //
-// Pass rule, registered before the fix was measured: on every map, at every Studio time (the exact authored day, the day
-// with the sun moved, and each other time), the worldWind of the sky the Studio applies equals the battle's worldWind
-// (x and z within 1e-9 m/s), and its direction is the map's scene wind as the battle's clouds carry it (cloudDirDeg).
-// The control — the Studio's copy without the scene wind — fails on 26 of the 33 maps (the 7 legacy-row maps agree by
-// construction: their scene wind is the legacy drift).
+// (281 follow-up, Kevin's ruling: smoke follows the trees) Two wind fields near the ground: the trees and the grass swayed
+// on the map's surface wind (world/sceneWind.ts) while the media took the cloud layer's wind aloft brought down (veered
+// 25°, at 0.4 of the layer's speed). The sky now publishes its scene wind's surface wind as the one ground wind
+// (cloudPresets.ts skySurfaceWind → scene.userData.surfaceWind, sky.ts); worldWind reads it, and the veer stays aloft.
+//
+// Pass rule, registered before the publish was measured: on every map, the battle's worldWind and the Studio's at every
+// Studio time (the exact authored day, the day with the sun moved, and each other time) equal the map's surface wind —
+// sceneWindFor(id).dirX/dirZ × speed, the trees' sway — within 1e-9 m/s in x and z; the clouds aloft keep the veered
+// drift (cloudDirDeg), the Studio's the battle's. Controls: without the publish all 33 maps fail; the Studio's copy
+// without the scene wind failed 26 of 33 (the 7 legacy-row maps agreed by construction).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MAP_IDS } from '../world/maps/mapIds.ts';
 import { getMapConfig } from '../world/maps/index.ts';
 import { sceneWindFor } from '../world/sceneWind.ts';
 import { mapAuthoredSky } from '../world/mapAuthoredSky.ts';
-import { deriveCloudLayerPreset, loadCloudscapeLayers } from '../engine/cloudPresets.ts';
+import { deriveCloudLayerPreset, loadCloudscapeLayers, skySurfaceWind } from '../engine/cloudPresets.ts';
 import { DEFAULT_SKY_PRESET } from '../engine/sky.ts';
 import { createBattleAtmosphereRuntime } from '../engine/battleAtmosphereRuntime.ts';
 import { surfaceWindOf } from '../fx/worldWind.ts';
@@ -29,14 +33,23 @@ await loadCloudscapeLayers();
 const here = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const norm = (d) => ((d % 360) + 360) % 360;
 const apart = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
-/** The worldWind a scene shows once sky.ts has applied `preset` (its volumetric layer derived over the default preset). */
-const windOf = (preset) => surfaceWindOf({ volumetricClouds: { currentPreset: deriveCloudLayerPreset({ ...DEFAULT_SKY_PRESET, ...preset }) } }, { x: 0, z: 0 });
+/** What a scene shows once sky.ts has applied `preset`: its published ground wind and its volumetric layer (both over the
+ *  default preset), and the worldWind the media drift on. */
+const sceneOf = (preset) => {
+  const sky = { ...DEFAULT_SKY_PRESET, ...preset };
+  const layer = deriveCloudLayerPreset(sky);
+  return { aloftDeg: norm(layer.windDirRad * 180 / Math.PI), wind: surfaceWindOf({ surfaceWind: skySurfaceWind(sky), volumetricClouds: { currentPreset: layer } }, { x: 0, z: 0 }) };
+};
+const fmt = (w) => `${norm(Math.atan2(w.z, w.x) * 180 / Math.PI).toFixed(0)}° ${Math.hypot(w.x, w.z).toFixed(2)} m/s`;
 
 // ---- the battle's wind (the battle atmosphere's authored day, as main.ts wires it) and the Studio's, on every map
 const failing = [];
 let checked = 0;
 for (const id of MAP_IDS) {
   const config = getMapConfig(id);
+  const scene = sceneWindFor(id);
+  const want = { x: scene.dirX * scene.speed, z: scene.dirZ * scene.speed };
+  const off = (w) => Math.abs(w.x - want.x) > 1e-9 || Math.abs(w.z - want.z) > 1e-9;
   let applied = null;
   const battle = createBattleAtmosphereRuntime({
     getAuthoredPreset: () => mapAuthoredSky(config),
@@ -45,10 +58,12 @@ for (const id of MAP_IDS) {
   });
   battle.prepare(undefined, id);
   battle.dispose();
-  const want = windOf(applied);
-  const drift = norm(Math.atan2(want.z, want.x) * 180 / Math.PI);
-  // the battle's drift is its scene wind's (Mars' own sky agrees: its scene wind is its legacy drift)
-  assert.ok(apart(drift, sceneWindFor(id).cloudDirDeg) < 1e-6, `${id}: the battle drifts toward ${drift.toFixed(1)}°, its scene wind's ${sceneWindFor(id).cloudDirDeg}°`);
+  const fought = sceneOf(applied);
+  // aloft, the battle's clouds drift on the scene wind veered with height
+  assert.ok(apart(fought.aloftDeg, scene.cloudDirDeg) < 1e-6, `${id}: the battle's clouds drift toward ${fought.aloftDeg.toFixed(1)}°, its scene wind's ${scene.cloudDirDeg}°`);
+  const wrong = [];
+  checked++;
+  if (off(fought.wind)) wrong.push(`battle ${fmt(fought.wind)}`);
 
   const world = { mapId: id, group: null, config };
   const authored = studioAuthoredSky(world);
@@ -57,18 +72,19 @@ for (const id of MAP_IDS) {
     ...studioTimesFor(id).map((time) => [time, planStudioLight(id, authored, time, null, clouds)]),
     ['day, sun moved', planStudioLight(id, authored, 'day', { sunAzimuthDeg: norm((authored.sunAzimuthDeg ?? 115) + 40), sunElevationDeg: 30 }, clouds)],
   ];
-  const wrong = [];
   for (const [label, plan] of plans) {
-    const got = windOf(plan.sky);
+    const shown = sceneOf(plan.sky);
     checked++;
-    if (Math.abs(got.x - want.x) > 1e-9 || Math.abs(got.z - want.z) > 1e-9) {
-      const deg = norm(Math.atan2(got.z, got.x) * 180 / Math.PI);
-      wrong.push(`${label} ${deg.toFixed(0)}° ${Math.hypot(got.x, got.z).toFixed(2)} m/s`);
-    }
+    assert.ok(apart(shown.aloftDeg, fought.aloftDeg) < 1e-6, `${id} ${label}: the Studio's clouds drift toward ${shown.aloftDeg.toFixed(1)}°, the battle's ${fought.aloftDeg.toFixed(1)}°`);
+    if (off(shown.wind)) wrong.push(`${label} ${fmt(shown.wind)}`);
   }
-  if (wrong.length) failing.push(`${id} (battle ${drift.toFixed(0)}° ${Math.hypot(want.x, want.z).toFixed(2)} m/s): ${wrong.join('; ')}`);
+  if (wrong.length) failing.push(`${id} (trees ${fmt(want)}): ${wrong.join('; ')}`);
 }
-assert.equal(failing.length, 0, `the Studio's wind is not the battle's on ${failing.length} of ${MAP_IDS.length} maps:\n  ${failing.join('\n  ')}`);
+assert.equal(failing.length, 0, `the media's ground wind is not the trees' on ${failing.length} of ${MAP_IDS.length} maps:\n  ${failing.join('\n  ')}`);
+
+// ---- the sky publishes the ground wind on every preset it applies; the battle's Mars sky carries the map's scene wind
+assert.match(here('../engine/sky.ts'), /scene\.userData\.surfaceWind = skySurfaceWind\(preset\);/, 'sky.ts publishes the ground wind with each preset');
+assert.match(here('../engine/battleAtmosphereRuntime.ts'), /\{ \.\.\.MARS_SKY_PRESET, \.\.\.\(nextAuthored\.sceneWind \? \{ sceneWind: nextAuthored\.sceneWind \} : \{\}\) \}/, 'the battle\'s Mars sky keeps the map\'s scene wind');
 
 // ---- every path that shows a map's sky starts from the one builder (no hand-built copy left to drift)
 const main = here('../main.ts');
@@ -80,4 +96,4 @@ for (const [file, src] of [['main.ts', main], ['worldActivationRuntime.ts', here
   assert.doesNotMatch(src, /cloudscape: [a-zA-Z.]*clouds \}/, `${file}: no hand-built authored sky`);
 }
 
-console.log(`studioWind.selftest: ${MAP_IDS.length} maps, ${checked} Studio skies — each Studio worldWind the battle's, its drift the scene wind's PASS`);
+console.log(`studioWind.selftest: ${MAP_IDS.length} maps, ${checked} battle and Studio skies — each worldWind the trees' surface wind, the clouds aloft veered PASS`);

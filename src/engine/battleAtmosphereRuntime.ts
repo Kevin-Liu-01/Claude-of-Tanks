@@ -174,7 +174,9 @@ export function createBattleAtmosphereRuntime(options: BattleAtmosphereRuntimeOp
     const nextAuthored = { ...options.getAuthoredPreset() };
     // (the nightsky lane) the far panoramas keep the map's day sky, while it still shows, as their relight's reference
     noteHorizonDaySky(root);
-    options.applyPreset(mapId === 'moon' ? nextAuthored : mars ? { ...MARS_SKY_PRESET } : weatherPreset(nextAuthored, next));
+    // (281 follow-up) the Mars sky keeps the map's scene wind: its smoke and dust take the ground wind the sky publishes
+    options.applyPreset(mapId === 'moon' ? nextAuthored
+      : mars ? { ...MARS_SKY_PRESET, ...(nextAuthored.sceneWind ? { sceneWind: nextAuthored.sceneWind } : {}) } : weatherPreset(nextAuthored, next));
     // 2026-09-14: night .34 (was .24, night readability lifted with the moon); 2026-10-01: × the light's own share
     const light = options.getLightReadability?.() ?? 1;
     setVehicleReadabilityScale((next?.timeOfDay === 'night' ? .34 : 1) * (Number.isFinite(light) ? Math.min(1, Math.max(0, light)) : 1));
