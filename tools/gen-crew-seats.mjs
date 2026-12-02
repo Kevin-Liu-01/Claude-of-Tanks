@@ -39,6 +39,9 @@ const { INTERNAL_LAYOUT_BY_TANK } = await import('../src/vehicles/internalLayout
 const { COMBAT_ANATOMY_CALIBRATIONS } = await import('../src/vehicles/combatAnatomyCalibrations.ts');
 const { CREW_SEATS } = await import('../src/vehicles/crewSeats.generated.ts');
 const { fitCrewSeats, MODULE_OUTSIDE_SHARE_LIMIT, placeModules } = await import('./crew-seat-fit.mjs');
+// the rows key's runtime proof (arch-30): after this mark only the tool's own closure and the tables its rows key run
+const { fleetLoaded } = await import('./changed-only/fleet-loaded.mjs');
+fleetLoaded();
 
 const TOOL = 'gen-crew-seats';
 const outPath = resolve('src/vehicles/crewSeats.generated.ts');

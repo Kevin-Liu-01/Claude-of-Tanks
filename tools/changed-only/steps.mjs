@@ -68,8 +68,10 @@ export const TABLES = Object.freeze({
   spareTrackLedger: { kind: 'json', files: ['docs/geometry-gate/spare-track.json'], path: ['rows'] },
   spareTrackSeatPlan: { kind: 'module', files: ['src/vehicles/spareTrackSeatPlan.ts'], exportName: 'SPARE_TRACK_SEAT_PLAN' },
   combatAnatomy: { kind: 'module', files: ['src/vehicles/combatAnatomyGroups/*.generated.ts'], exportName: 'COMBAT_ANATOMY_CALIBRATIONS' },
-  // 281: the crew and module seats, their own table (tools/gen-crew-seats.mjs); combatAnatomyCalibration(id) joins them
-  crewSeats: { kind: 'module', files: ['src/vehicles/crewSeatGroups/*.generated.ts'], exportName: 'CREW_SEATS' },
+  // 281: the crew and module seats, their own table (tools/gen-crew-seats.mjs). The fleet's build reaches them
+  // (combatAnatomyCalibration(id) joins them), yet only the steps naming them key them (rowReadsOnly): the seat trace
+  // (rows-trace --rows=crewSeats) holds every other step's rows still under moved seats
+  crewSeats: { kind: 'module', files: ['src/vehicles/crewSeatGroups/*.generated.ts'], exportName: 'CREW_SEATS', rowReadsOnly: true },
   markingSeats: { kind: 'module', files: ['src/vehicles/vehicleMarkingSeatGroups/*.generated.ts'], exportName: 'VEHICLE_MARKING_SEATS' },
   geometryLedger: { kind: 'json', files: ['docs/references/fleet-geometry-ledger.json'], path: ['tanks'] },
   presentationAnchors: { kind: 'module', files: ['src/vehicles/presentationAnchors.generated.ts'], exportName: 'TANK_PRESENTATION_ANCHORS' },
@@ -690,11 +692,12 @@ export const STEPS = Object.freeze([
     // split out of the anatomy step, which no longer runs the fit; reads the anatomy rows the step before it wrote, and
     // (as the anatomy step did) the plates' ke/ce and the gun's cadence and rounds through the module layout
     name: 'crewSeats', device: 'cpu', tool: 'tools/gen-crew-seats.mjs',
-    // keyed on its rows alone (arch-30: no builder key; its anatomy rows as the step reads them, without the plateFits and
-    // eraPlates measurement mode skips): until then today's keying marks it wherever an id's build moves (sound, over-marked)
+    // keyed on its rows alone (arch-30: no builder key): its anatomy rows as the fit reads them, without the plateFits and
+    // eraPlates measurement mode skips (moving all of them leaves the seats; a turretRing move moves them), the spec's
+    // combat row and the auxiliary roof guns the fit keeps the crew clear of (rows-trace --coverage and --rows=unnamed)
     keys: 'rows',
     flags: [], full: [], scoped: (list) => [ids(list)], parts: (dir) => [`--out-dir=${dir}`],
-    rowReads: [SPEC_COMBAT],
+    rowReads: [{ table: 'combatAnatomy', omit: ['plateFits', 'eraPlates'] }, SPEC_COMBAT, 'auxiliaryRoofGuns'],
     check: ['--check', '--jobs=4'], checkScoped: (list) => ['--check', '--jobs=4', ids(list)],
     outputs: ['crewSeats'],
     files: ['src/vehicles/crewSeats.generated.ts', 'src/vehicles/crewSeatLoaders.generated.ts'],
