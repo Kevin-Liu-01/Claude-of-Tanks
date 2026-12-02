@@ -29,6 +29,9 @@ const base = { now: stateOf(undefined), then: stateOf(KEYS_273) };
 const ALL = base.now.ids.length, MAPS = base.now.world.ids.length;
 const TANK_STEPS = STEPS.map((step) => step.name), GPU = STEPS.filter((step) => step.device === 'gpu').map((step) => step.name);
 const CPU = TANK_STEPS.filter((name) => !GPU.includes(name)), WORLD = WORLD_STEPS.map((step) => step.name);
+// (281) a step keyed on its rows alone (arch-30 keys: 'rows', the crew seat fit) keys the core only through its tool closure
+// (tool'), which the fleet core's materials.ts is not in: a core edit outside tool' marks the builder steps alone
+const ROWS = STEPS.filter((step) => step.keys === 'rows').map((step) => step.name), BUILT = TANK_STEPS.filter((name) => !ROWS.includes(name));
 
 /** step -> how many ids (maps) an edit makes due: those whose in-key moved from the unedited tree's, same formula. */
 function dueAfter(overlay, formula = 'now') {
@@ -98,12 +101,13 @@ assert.deepEqual(counts(penThen, [...TANK_STEPS, ...WORLD]), { ...every(TANK_STE
 // ---- controls: a file a step reads moves, and the step is due
 const constant = materials.replace('export const ARMOR_PAINT_SET_SLOTS = 64;', 'export const ARMOR_PAINT_SET_SLOTS = 65;');
 assert.notEqual(constant, materials, `${MATERIALS}: ARMOR_PAINT_SET_SLOTS`);
-assert.deepEqual(counts(dueAfter({ [MATERIALS]: constant }), [...TANK_STEPS, ...WORLD]), { ...every(TANK_STEPS, ALL), ...every(WORLD, MAPS) },
-  'a materials.ts constant outside the shader text (the shader and the game read it) marks every step');
+for (const name of ROWS) assert.ok(!base.now.steps[name].toolFiles.includes(MATERIALS), `${name}: a rows step whose tool' never reaches ${MATERIALS}`);
+assert.deepEqual(counts(dueAfter({ [MATERIALS]: constant }), [...TANK_STEPS, ...WORLD]), { ...every(BUILT, ALL), ...every(ROWS, 0), ...every(WORLD, MAPS) },
+  'a materials.ts constant outside the shader text (the shader and the game read it) marks every step that builds a tank');
 const leak = dueAfter({ [MATERIALS]: `${materials}\nexport const ARMOR_PAINT_TEXT_LENGTH = ARMOR_PAINT_DIFFUSE_GLSL.length;\n` });
 assert.deepEqual(leak.state.partition.shaderText.masked, [], 'shader text named outside a compile hook: the file is keyed whole');
 assert.match(leak.state.partition.shaderText.problems.join('\n'), /ARMOR_PAINT_DIFFUSE_GLSL is named outside a compile hook/);
-assert.deepEqual(counts(leak, [...TANK_STEPS, ...WORLD]), { ...every(TANK_STEPS, ALL), ...every(WORLD, MAPS) }, 'and marks every step');
+assert.deepEqual(counts(leak, [...TANK_STEPS, ...WORLD]), { ...every(BUILT, ALL), ...every(ROWS, 0), ...every(WORLD, MAPS) }, 'and marks every step that builds a tank');
 const prefix = dueAfter({ 'src/ui/localePrefix.ts': `${text('src/ui/localePrefix.ts')}\nexport const MOVED_REPLAY = 1;\n` });
 assert.deepEqual(counts(prefix, [...TANK_STEPS, ...WORLD]), { ...every(TANK_STEPS, 0), ...every(WORLD, 0), centering: ALL, icons: ALL },
   'localePrefix.ts (the icons page\'s i18n reads it) marks centering and icons');
@@ -125,8 +129,10 @@ const report = rekeyManifest(table, base.then, base.now);
 assert.deepEqual([report.controls, report.collision, report.fills], [{ carried: ALL - 1, left: 1 }, { carried: MAPS - 1, left: 1 }, { carried: ALL, left: 0 }]);
 const left = { ...resolveChanged(base.now, table), ...resolveChanged(base.now.world, table) };
 assert.deepEqual(Object.fromEntries(Object.entries(left).map(([name, entry]) => [name, entry.ids])),
-  { ...Object.fromEntries([...TANK_STEPS, ...WORLD].map((name) => [name, []])), controls: [staleId], collision: [staleMap] },
-  'after the re-key only the stale rows are due');
+  { ...Object.fromEntries([...TANK_STEPS, ...WORLD].map((name) => [name, []])), controls: [staleId], collision: [staleMap],
+    // (arch-30) 273's keys key every step with its builders, so a rows step carries nothing: it is due on every id (its bootstrap)
+    ...Object.fromEntries(ROWS.map((name) => [name, base.now.ids])) },
+  'after the re-key only the stale rows are due, and the rows steps on every id');
 assert.equal(table.core, base.now.core, 'the shared lines move to these keys');
 const worldTool = (name) => table.comps[`world:tool:${name}`];
 assert.equal(worldTool('wreckPlan'), base.now.world.comps['world:tool:wreckPlan'], 'a step that carried every map takes its own lines');

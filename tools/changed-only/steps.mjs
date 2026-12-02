@@ -771,8 +771,10 @@ export const STEPS = Object.freeze([
   {
     name: 'icons', device: 'gpu', tool: 'tools/genIcons.mjs', entries: ['tools/icons-page.html'],
     flags: [], full: [], scoped: (list) => [ids(list)],
-    // the armour, module and crew views draw each id's plates and stats (266: keyed through the combat row)
-    rowReads: [SPEC_COMBAT],
+    // the armour, module and crew views draw each id's plates and stats (266: keyed through the combat row), and its crew
+    // and module seats (281: the crew and module x-rays, the technical sheet's anchors and tankAssets; seats moved 1 cm on
+    // disk move all of them, notes seat-trace-drawn), which the crewSeats table keys only for the steps naming it
+    rowReads: [SPEC_COMBAT, 'crewSeats'],
     check: null, checkScoped: null,
     outputs: ['tankAssets'],
     // The images, silhouettes and side diagrams beside the manifest are this step's output too (genIcons writes them all
