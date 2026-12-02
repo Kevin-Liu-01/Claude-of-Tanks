@@ -43,6 +43,8 @@ const FRESHNESS = Object.freeze([
  *  turn one lane red over another lane's file, the r9 lesson), each with the chain step or dependent that rewrites it. */
 const CHAIN_OWNED = Object.freeze({
   'public/minimaps/objectives.json': { world: 'deployObjectives' },
+  // (arch-36) the tactical-map plates and their index, re-baked after the collision step moves a map's world
+  'public/minimaps/plates.json and <map>.webp': { dependent: 'minimaps' },
   'src/ui/garageDisplayAtlas.generated.ts': { dependent: 'garageAtlas' },
   'src/docs/searchIndex.*.json': { dependent: 'docsPrerender' },
 });

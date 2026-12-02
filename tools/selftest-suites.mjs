@@ -1223,6 +1223,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/changed-only/deploy-objectives-step.selftest.mjs',
     // arch-26: a dependent that renders (the garage atlas) writes inside a bounded render hold; the others as CPU children
     'tools/changed-only/dependents.selftest.mjs',
+    // arch-36: the minimap plates' index tells a current plate from a stale one with no browser (the minimaps dependent)
+    'tools/minimap-plates.selftest.mjs',
     // arch-31 (T-gen-4): a report page is held to its tool up to its generation date (report-doc.mjs), and the report pages
     // to what their tools measure today (the manual reports suite)
     'tools/report-doc.selftest.mjs',

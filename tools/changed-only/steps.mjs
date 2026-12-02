@@ -772,6 +772,11 @@ export const DEPENDENTS = Object.freeze([
   // (arch-26) the garage display atlas samples the exhibit tanks' readout icons, which the icons step re-renders: after it,
   // the strict check (no browser) and, when stale, the write under a render hold (it launches Chrome: dependents.mjs)
   { name: 'garageAtlas', tool: 'tools/generate-garage-display-atlas.mjs', check: ['--check', '--strict'], write: [], after: ['icons'], hold: 'render' },
+  // (arch-36) the HUD's tactical-map plates (public/minimaps/<map>.webp): a top-down render of each map's world. After the
+  // collision world step (phase 'world': once the world steps ran), the Node check compares each plate's recorded world
+  // key with the collision step's in-key for its map; when stale, the stale maps alone are baked under a render hold
+  // (about 9 s a map; two bakes agree byte for byte) and a plate is written only when its bytes changed.
+  { name: 'minimaps', tool: 'tools/bake-minimap-assets.mjs', check: ['--check'], write: ['--stale'], after: ['collision'], hold: 'render', phase: 'world' },
 ]);
 
 /**

@@ -493,9 +493,11 @@ async function aggregates(list, label) {
  * earlier dependent wrote) runs its check, and when that finds its output stale its write and the check again. In a dry
  * run each one that would be checked is listed.
  */
-async function dependents() {
-  const moved = new Set(summary.runs.filter((run) => run.code === 0 || run.dryRun).map((run) => run.step));
-  for (const dependent of DEPENDENTS) {
+async function dependents(phase) {
+  const moved = new Set([...summary.runs.filter((run) => run.code === 0 || run.dryRun).map((run) => run.step),
+    ...summary.dependents.filter((entry) => entry.wrote || entry.dryRun).map((entry) => entry.step)]);
+  // (arch-36) a dependent of the world steps (phase 'world': the minimap plates) runs after them; the others after the tank steps
+  for (const dependent of DEPENDENTS.filter((entry) => (entry.phase ?? 'fleet') === phase)) {
     const after = dependent.after.filter((name) => moved.has(name));
     if (!after.length) continue;
     const entry = { step: dependent.name, after };
@@ -654,7 +656,7 @@ try {
       }
       if (!ran || DRY || IDS) break;
     }
-    await dependents();
+    await dependents('fleet');
     // The world steps last: a wreck donor's build reads the fleet's settled rows. A pass that moves nothing ends it (a
     // wreck plan whose donors changed re-keys its own map and its collision shards once more).
     if (!NO_WORLD && WORLD_NAMES.some(selected)) for (let pass = 1; pass <= MAX_PASSES; pass++) {
@@ -662,6 +664,7 @@ try {
       for (const name of WORLD_NAMES.filter(selected)) if (await step(name, { forceFull: ALL && pass === 1, restrict: pass > 1 })) moved = true;
       if (!moved || DRY || IDS) break;
     }
+    await dependents('world');
     const state = await fresh();
     const names = STEPS.filter((entry) => selected(entry.name) && (!NO_GPU || entry.device !== 'gpu')).map((entry) => entry.name);
     const worldNames = NO_WORLD ? [] : WORLD_NAMES.filter(selected);

@@ -30,6 +30,13 @@ assert.deepEqual([calls.map((call) => call.kind), calls[0].options.niced, calls[
 // the chain's table: the atlas follows the icons step under a render hold; the other dependents take none
 const atlas = DEPENDENTS.find((entry) => entry.name === 'garageAtlas');
 assert.deepEqual([atlas?.after, atlas?.hold, atlas?.check], [['icons'], 'render', ['--check', '--strict']], 'the garage atlas follows icons, strict, under a render hold');
-assert.deepEqual(DEPENDENTS.filter((entry) => entry.hold).map((entry) => entry.name), ['garageAtlas'], 'only the atlas renders');
+// (arch-36, D3) the minimap plates follow the collision world step: after the world steps, a Node check, the stale maps
+// alone baked under a render hold
+const minimaps = DEPENDENTS.find((entry) => entry.name === 'minimaps');
+assert.deepEqual([minimaps?.after, minimaps?.hold, minimaps?.phase, minimaps?.check, minimaps?.write],
+  [['collision'], 'render', 'world', ['--check'], ['--stale']], 'the minimaps follow collision after the world steps, under a render hold');
+assert.deepEqual(DEPENDENTS.filter((entry) => entry.hold).map((entry) => entry.name), ['garageAtlas', 'minimaps'], 'only the atlas and the plates render');
+assert.deepEqual(DEPENDENTS.filter((entry) => (entry.phase ?? 'fleet') === 'world').map((entry) => entry.name), ['minimaps'],
+  'only the plates wait for the world steps');
 
-console.log('dependents.selftest: PASS (a render dependent writes in a bounded render hold; the others as niced CPU children; the atlas follows icons)');
+console.log('dependents.selftest: PASS (a render dependent writes in a bounded render hold; the others as niced CPU children; the atlas follows icons; the plates follow collision after the world steps)');
