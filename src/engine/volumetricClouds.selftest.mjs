@@ -744,7 +744,9 @@ assert.match(skySource, /scene\.userData\.volumetricClouds = volumetricClouds;/)
 assert.match(skySource, /CLOUD_NOISE_KINDS\.every\(\(kind\) => cloudNoiseUpload\[kind\]\)/, 'the worker handshake waits for every kind');
 // 2026-10-03: no cascade gobos — the dithered shade under the PCF taps was the gauntlet's stipple, arcs and weave
 assert.ok(!mainSource.includes('attachShadowCascades') && !skySource.includes('attachShadowCascades'), 'nothing attaches the cascades to the clouds');
-assert.match(mainSource, /cloudscape: config\.clouds/, 'the map\'s clouds block rides with its sky block into the rig');
+// (281: through the one authored-sky builder, world/mapAuthoredSky.ts; studioWind.selftest pins its callers)
+assert.match(mainSource, /mapAuthoredSky\(config\)/, 'the map\'s clouds block rides with its sky block into the rig');
+assert.match(here('../world/mapAuthoredSky.ts'), /cloudscape: config\.clouds/, 'the builder carries the clouds block');
 assert.ok(layerSource.includes('cloud2TraceFragment(defs, ATMOSPHERE_SKY_GLSL, weather)') && layerSource.includes('atmoSkyVisible( skyDir )'), 'the trace hazes toward the sky-view LUT');
 for (const gone of ['markShadowOnly', 'setShadowCasterCascades', 'customDepthMaterial', 'GOBO_FRAGMENT', 'uShadowCellOrigin', 'bindCloudShadowCascade']) {
   assert.ok(!layerSource.includes(gone), `no shadow-map gobo left (${gone})`);
