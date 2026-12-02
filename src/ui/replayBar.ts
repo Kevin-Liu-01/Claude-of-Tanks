@@ -25,6 +25,7 @@ import { setBodyFlag } from './bodyFlags.ts';
 import type { ReplayBarState } from '../game/replay/replayViewer.ts';
 import type { ReplayKeyAction } from '../game/replay/replayPlayback.ts';
 import { markAt, markTargetPx, timeAtX, type TimelineMark } from '../game/replay/replayTimeline.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 export interface ReplayBarHandlers {
   key(action: ReplayKeyAction): void;
@@ -98,8 +99,6 @@ body.cot-replay-live :is(.cot-shells,.cot-cons,.cot-vehicle-controls){visibility
 export const REPLAY_STRIP_IDLE_MS = 2500;
 /** Its seat under the Watch bar is re-read at most this often (a layout read; the bar moves on a resize or a ride). */
 const PLACE_MS = 500;
-
-const escapeHtml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** m:ss of a battle time. */
 function replayClockText(seconds: number): string {

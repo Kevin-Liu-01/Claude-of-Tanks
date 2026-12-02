@@ -274,6 +274,8 @@ export const SELFTEST_SCANS = Object.freeze({
   // receipt for a second specifier resolver
   'tools/module-boundaries.mjs': tracked('{src,server,api,cloudflare}/**', 'middleware.ts'),
   'tools/module-boundaries.selftest.mjs': tracked('{api,cloudflare,scripts,server,src,tools}/**'),
+  // arch-29: the escaper lint reads every runtime module and tool for encoder and decoder copies (git ls-files)
+  'tools/html-escape-copies.mjs': tracked('{src,server,api,cloudflare,tools}/**', 'middleware.ts'),
   // arch-3: the PRNG census runs every mulberry32 copy and reads the simulation, effects, world and vehicles (git ls-files)
   'tools/prng-census.mjs': tracked('{api,cloudflare,server,src,tools}/**'),
   // arch-4: the seat-secret census reads every service, Worker and page module (git ls-files)
@@ -434,6 +436,7 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/interior-fill-exposure.mjs': cli('--lane diffs its own inputs against the base (git diff --name-only) only when started as ' +
     'a command; its receipt imports laneScope and fillExposure, and gate.selftest only names the command'),
   'tools/media-r5/combat-check.mjs': cli('lists the scenes directory its CLI names; combat.selftest imports combatVerdict'),
+  'tools/media-r5/site50-book.mjs': cli('lists the site fifty versions only when started as a command; html-escape-copies names it as a harness copy, never runs it'),
   'tools/qa-evidence-manifest.mjs': cli('lists the evidence roots its CLI names (.qa-dev, .qa-bots, shots, ...)'),
   'tools/release.mjs': cli('the release CLI lists cloudflare/* Workers, .vercel env files and its tree\'s git status; ' +
     'release.selftest drives its planners on tmpdir fixtures'),

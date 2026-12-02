@@ -18,7 +18,6 @@ import { TANK_IDS } from '../../vehicles/tankIdAliases.ts';
 import { flagIconCode } from '../../ui/flagCodes.ts';
 import { flagLabel, nationFlags } from '../../gallery/galleryFacets.ts';
 import { emptyState, segmented } from '../../ui/components/components.ts';
-import { esc } from '../../ui/components/escape.ts';
 import { heroTierChipHTML } from '../../ui/heroCardChips.ts';
 import { icon, type IconId } from '../../ui/icons/icon.ts';
 import { flagMarkup } from '../../presentation/publicShell.ts';
@@ -27,6 +26,7 @@ import { hrefForLocale } from '../../ui/localeRouting.ts';
 import { fleetTanks, heroCardMarkup, heroFacing, type FleetTank } from './fleet.ts';
 import { nameHtml } from '../designations.ts';
 import type { RichSection } from './types.ts';
+import { escapeHtml } from '../../htmlEscape.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -91,7 +91,7 @@ const facetWords = (meta: VehicleFacetValueMeta): string => [meta.label, meta.sh
 /** The count, a readout: its figures in the data face (.num, figures only), its words in the reading face (fleetGrid.ts
  *  writes it the same way as the filters change). */
 const countMarkup = (template: string, values: Record<string, number>): string => template.split(/(\{\w+\})/)
-  .map((part) => (/^\{\w+\}$/.test(part) ? `<span class="num">${values[part.slice(1, -1)] ?? ''}</span>` : esc(part))).join('');
+  .map((part) => (/^\{\w+\}$/.test(part) ? `<span class="num">${values[part.slice(1, -1)] ?? ''}</span>` : escapeHtml(part))).join('');
 const fold = (text: string): string => [...new Set(text.toLocaleLowerCase('en-US').split(/\s+/).filter(Boolean))].join(' ');
 
 let tiles: readonly Tile[] | null = null;
@@ -168,16 +168,16 @@ export function fleetGridData(): FleetGridData {
 function triggerMarkup(facet: FleetFacet): string {
   const every = facet.options[0];
   return `<div class="dm-fleet__menu" data-fleet-facet="${facet.key}"><button type="button" class="cot-c-menu__trigger" aria-haspopup="listbox"`
-    + ` aria-expanded="false" data-picker-menu="docs-fleet-filter" data-ui-sound="press" aria-label="${esc(`${facet.label}: ${every.name}`)}">`
+    + ` aria-expanded="false" data-picker-menu="docs-fleet-filter" data-ui-sound="press" aria-label="${escapeHtml(`${facet.label}: ${every.name}`)}">`
     + `<span class="cot-c-menu__glyph">${icon(every.glyph!, { size: 18 })}</span>`
-    + `<span class="cot-c-menu__words"><span class="cot-c-menu__name">${esc(every.name)}</span></span>`
+    + `<span class="cot-c-menu__words"><span class="cot-c-menu__name">${escapeHtml(every.name)}</span></span>`
     + `<span class="cot-c-menu__chev">${icon('chevronDown', { size: 16 })}</span></button></div>`;
 }
 
 /** One tank: its hero card (the angle and side pictures are built when asked for, from data-v) and its tier chip, its name,
  *  its flag and class, all one link to its dossier, named as the Garage names a card ("Tier X AbramsX, United States"). */
 function tileMarkup({ tank, code, facets, classLabel }: Tile, gallery: string, stamp: string): string {
-  const data = FLEET_FACETS.map((key) => ` data-${key}="${esc(facets[key])}"`).join('');
+  const data = FLEET_FACETS.map((key) => ` data-${key}="${escapeHtml(facets[key])}"`).join('');
   const status = vehicleFacetsForId(tank.id)!.designStatus;
   // the aliases' words a search needs beyond the name's (never an id)
   const named = new Set(tank.displayName.toLocaleLowerCase('en-US').split(/\s+/));
@@ -186,12 +186,12 @@ function tileMarkup({ tank, code, facets, classLabel }: Tile, gallery: string, s
   const nation = flagLabel(code, new Map([[code, [tank.nation]]]), t);
   const name = `${t('garage.card.aria', { tier: tank.tierNumeral, name: tank.displayName, nation })}, ${classLabel}`;
   return `<li class="dm-fleet__tile" data-id="${tank.id}"${data} data-status="${status}" data-v="${tank.views.angle} ${tank.views.angleThumb} ${tank.views.side}"`
-    + `${aliases ? ` data-aliases="${esc(aliases)}"` : ''}>`
-    + `<a class="dm-fleet__card" href="${gallery}?id=${tank.id}${stamp ? `&amp;${stamp}` : ''}" aria-label="${esc(name)}">`
+    + `${aliases ? ` data-aliases="${escapeHtml(aliases)}"` : ''}>`
+    + `<a class="dm-fleet__card" href="${gallery}?id=${tank.id}${stamp ? `&amp;${stamp}` : ''}" aria-label="${escapeHtml(name)}">`
     + `<span class="dm-fleet__media cot-hc" data-hero-facing="${heroFacing()}">`
     + `${heroCardMarkup(tank.id, '', { chip: false, className: 'dm-fleet__layer', attrs: 'data-layer="hero"' })}${heroTierChipHTML(tank.id)}</span>`
     + `<span class="dm-fleet__words"><span class="dm-fleet__name">${nameHtml(tank.displayName)}</span>`
-    + `<span class="dm-fleet__meta">${flagMarkup(code, 'cot-c-flag cot-c-flag--sm')}<span>${esc(classLabel)}</span></span></span></a></li>`;
+    + `<span class="dm-fleet__meta">${flagMarkup(code, 'cot-c-flag cot-c-flag--sm')}<span>${escapeHtml(classLabel)}</span></span></span></a></li>`;
 }
 
 export function fleetGridSections(): RichSection[] {
@@ -203,7 +203,7 @@ export function fleetGridSections(): RichSection[] {
     options: FLEET_VIEWS.map((view) => ({ value: view, label: t(`docs.fleet.view.${view}`) })),
   });
   const search = `<label class="dm-search__field dm-fleet__search">${icon('search', { size: 16 })}`
-    + `<input type="search" data-fleet-search placeholder="${esc(t('docs.fleet.searchLabel'))}" aria-label="${esc(t('docs.fleet.searchLabel'))}"`
+    + `<input type="search" data-fleet-search placeholder="${escapeHtml(t('docs.fleet.searchLabel'))}" aria-label="${escapeHtml(t('docs.fleet.searchLabel'))}"`
     + ` autocomplete="off" spellcheck="false" enterkeyhint="search"></label>`;
   const count = `<span class="dm-fleet__count" role="status" data-fleet-count>${countMarkup(data.text.total, { total: data.total })}</span>`;
   const bar = `<div class="dm-fleet__bar">${search}<div class="dm-fleet__menus">${data.facets.map(triggerMarkup).join('')}</div>${views}${count}</div>`;

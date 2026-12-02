@@ -8,6 +8,8 @@
 // (a side count, a number and its unit) takes no-break spaces. Only the text between tags changes: markup and entities
 // pass through. DOM-free, so the prerender and the pages share it.
 
+import { escapeHtml } from '../htmlEscape.ts';
+
 const DESIGNATION = /(?<![\w&#-])(?:(?=[A-Za-z\d-]*\d)[A-Za-z\d]+(?:-[A-Za-z\d]+)+|(?=[A-Za-z]*\d)(?=\d*[A-Za-z])[A-Za-z\d]+)(?![\w-])/g;
 /** In a name: every hyphenated word (Self-propelled, anti-aircraft, KV-2) and every letters-and-digits designation (2A7V). */
 const NAME_WORD = /(?<![\w&#-])(?:[A-Za-z\d]+(?:-[A-Za-z\d]+)+|(?=[A-Za-z]*\d)(?=\d*[A-Za-z])[A-Za-z\d]+)(?![\w-])/g;
@@ -17,7 +19,6 @@ const SIDES = /(\d) (v|vs\.?|对) (?=\d)/g;
 const UNIT = /(\d) (?=(?:m\/s|km\/h|mm|cm|km|ms|min|dB|Hz|FPS|LUFS|kg|px|m|s|h|g|%|°|毫米|厘米|千米|公里|米|毫秒|秒|分钟|小时|分贝|赫兹|帧)(?![\w/]))/g;
 const NBSP = ' ';
 
-const escapeHtml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const textParts = (html: string, edit: (text: string) => string): string => html.split(/(<[^>]*>)/).map((part, index) => (index % 2 ? part : edit(part))).join('');
 
 /** Markup with each designation in its text held on one line. */

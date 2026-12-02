@@ -27,6 +27,6 @@ for (const tag of videos) {
 assert.equal((all.match(/<source src="https:\/\/store\.public\.blob\.vercel-storage\.com\/media\//g) ?? []).length, FEATURE_VIDEOS.length,
   'every source is the store\'s');
 // a dated clip says its release
-assert.match(all, /data-i18n="docs\.videos\.release\.title" data-i18n-vars='\{"release":"\d+"\}'/, 'the release cut is labelled with its release');
+assert.match(all, /data-i18n="docs\.videos\.release\.title" data-i18n-vars="\{&quot;release&quot;:&quot;\d+&quot;\}"/, 'the release cut is labelled with its release');
 
 console.log(`featureVideos.selftest: ${FEATURE_VIDEOS.length} clips, ${uploaded} uploaded; every card plays on a click`);

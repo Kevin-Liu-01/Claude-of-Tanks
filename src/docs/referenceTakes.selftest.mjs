@@ -84,7 +84,7 @@ assert.equal(dom.state.fetches.length, 1, 'the index loads once per page');
 
 // Wiring: reference.ts marks every vehicle record and watches the list; the manual's graph stays lazy.
 const reference = read('src/docs/reference.ts');
-assert.match(reference, /<details class="manual-record" data-vehicle="\$\{escape\(v\.id\)\}"/, 'each vehicle record names its spec id');
+assert.match(reference, /<details class="manual-record" data-vehicle="\$\{escapeHtml\(v\.id\)\}"/, 'each vehicle record names its spec id');
 assert.match(reference, /\.join\(''\);\n\s+watchVehicleTakes\(records\);/, 'the vehicles reference watches its records');
 assert.equal(reference.match(/watchVehicleTakes\(/g).length, 1, 'only the vehicles reference');
 const data = JSON.parse(read('src/docs/reference.generated.json'));

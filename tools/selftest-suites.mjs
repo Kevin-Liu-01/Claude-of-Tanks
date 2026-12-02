@@ -1845,6 +1845,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/driver-boundaries.selftest.mjs',
     // arch-1: no import cycle or layer edge outside the shrink-only pin; one import reader (docs/architecture/adr/0001)
     'tools/module-boundaries.selftest.mjs',
+    // arch-29 (T-ui-1 b): one HTML escaper and decoder, in src/htmlEscape.ts; any other copy or a re-export of it fails
+    'tools/html-escape-copies.selftest.mjs',
     // arch-20 (T-tools-3): every new URL('<literal>', import.meta.url) in code names something in the tree (mp-soak spawned
     // the deleted server/match/main.ts for two months); query and hash stripped, receipts left out, a shrink-only pin
     'tools/url-targets.selftest.mjs',
@@ -2258,6 +2260,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/host/hostFleet.selftest.mjs',
     'src/mp/presentation/battlePresentation.selftest.mjs',
     'src/mp/presentation/hitEventAdoption.selftest.mjs', // arch-27 (T-ui-1): a room's hit and kill events held to their closed sets at the client's first copy (a host-written zone reached the shot log's innerHTML); `--fleet` sweeps every tank by hand
+    'src/htmlEscape.selftest.mjs', // arch-29 (T-ui-1 b): supersedes security-audit-240's src/ui/htmlEscape.selftest; the one escaper escapes & < > " ' and nothing else (every code unit), its decoder reads it back; the census's partial copies fail
+    'src/htmlEscapeSites.selftest.mjs', // arch-29 (T-ui-1 b): a hostile value is inert at the migrated sites (the former partial copies, the shot log); the weapon's name reaches a template only escaped
     'src/mp/presentation/wreckCause.selftest.mjs', // 2026-11-02 audit F10: a late cook-off cause reaches the wreck; a respawn forgets the last life's cause
     'src/mp/presentation/settledFalls.selftest.mjs', // 2026-11-02 audit U27: a late joiner's settled props lie as they fell (wire 11 falls, withheld as their events are), a withheld one along its own heading (one prop in 64 hashes to +Z), not every one toward +Z
     'src/mp/presentation/battleRestartReset.selftest.mjs', // 2026-11-02 audit round 3 X5: a battle restart stands the old battle's settled props, structures and heaps on the seat, and the effects' stages on the bus; the restarted battle lays and draws its own; review r1: it takes the world as every battle start does (resetWorldForBattle)
@@ -3574,8 +3578,6 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/battleHudLayout.selftest.mjs',
     // (local-fps-266) the HUD layout's queries skip the Garage, the icon sprite and the play screen, the document's order kept
     'src/ui/hudQueryScope.selftest.mjs',
-    // the security audit's receipt (item/security-audit-240)
-    'src/ui/htmlEscape.selftest.mjs',
     // 2026-10-16 (desk notices): the mouse centre notices clear the reticle, the instruments and the lanes on every census size.
     'src/ui/mouseNoticePlan.selftest.mjs',
     // r10e: a touch layout's centre notices keep off the reticle's footprint and the HUD's panels

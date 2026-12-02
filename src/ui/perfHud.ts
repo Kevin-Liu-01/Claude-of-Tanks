@@ -4,11 +4,11 @@
 
 import { isTypingTarget } from './keyboardOwnership.ts';
 import { ensureStyle } from './styleLayers.ts';
-import { esc } from './components/escape.ts';
 import { openSurfaceIds } from './components/surfaceStack.ts';
 import { t as tr } from './i18n.ts';
 import { uiIconSVG } from './uiIcons.ts';
 import type { CompletedPostFrame } from '../engine/postFrameAccounting.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 export { debugModeRequested } from '../dev/debugIntent.ts';
 
@@ -361,13 +361,13 @@ export function createPerfHud({
   el.className = 'cot-c-plate cot-c-plate--hud';
   el.setAttribute('aria-label', tr('perfHud.ariaLabel'));
   // (the phone's fold and the close are the kit's ghost icon buttons, 48 px, as the Garage's closes)
-  el.innerHTML = `<header class="ph-head"><h2 class="ph-title">${esc(tr('perfHud.title'))}</h2>`
-    + `<span class="ph-build num" data-build>${esc(pageBuildIdentity())}</span>`
-    + `<span class="cot-c-tag cot-c-tag--ok ph-state">${esc(tr('perfHud.state.live'))}</span>`
+  el.innerHTML = `<header class="ph-head"><h2 class="ph-title">${escapeHtml(tr('perfHud.title'))}</h2>`
+    + `<span class="ph-build num" data-build>${escapeHtml(pageBuildIdentity())}</span>`
+    + `<span class="cot-c-tag cot-c-tag--ok ph-state">${escapeHtml(tr('perfHud.state.live'))}</span>`
     + `<button type="button" class="cot-c-btn cot-c-btn--icon cot-c-btn--ghost ph-mobile-toggle" data-ui-sound="toggle" aria-expanded="false" `
-    + `aria-controls="cot-perfhud-grid" aria-label="${esc(tr('perfHud.expand'))}">${uiIconSVG('chevronDown', 18)}</button>`
+    + `aria-controls="cot-perfhud-grid" aria-label="${escapeHtml(tr('perfHud.expand'))}">${uiIconSVG('chevronDown', 18)}</button>`
     + `<button type="button" class="cot-c-btn cot-c-btn--icon cot-c-btn--ghost ph-close" data-ui-sound="back" `
-    + `aria-label="${esc(tr('perfHud.close'))}">${uiIconSVG('close', 18)}</button></header>`;
+    + `aria-label="${escapeHtml(tr('perfHud.close'))}">${uiIconSVG('close', 18)}</button></header>`;
   const statusNode = el.querySelector<HTMLElement>('.ph-state');
   const mobileToggle = el.querySelector<HTMLButtonElement>('.ph-mobile-toggle');
   const closeButton = el.querySelector<HTMLButtonElement>('.ph-close');

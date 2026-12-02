@@ -11,11 +11,11 @@
 
 import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { createPicker, type PickerFilter, type PickerItem, type PickerText } from './components/picker.ts';
-import { esc } from './components/escape.ts';
 import { prefersReducedMotion } from './accessibilityPreferences.ts';
 import { stillDataSaver } from '../presentation/responsivePicture.ts';
 import { minimapAssetUrl } from './minimapAssetUrl.ts';
 import { createUiCanvas } from './uiCanvas.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 /** A battlefield as its cards show it; `hero` is the preview's larger picture (the card's poster when absent), `loop` the
  *  muted loop the preview plays while the card is previewed. */
@@ -120,10 +120,10 @@ export function createBattlefieldPicker(host: HTMLElement, options: BattlefieldP
     if (picture) hero.src = picture; else hero.removeAttribute('src');
     settle(hero);
     // a card with no one picture (Random) shows its card's own mosaic
-    heroMosaic.innerHTML = picture ? '' : (next?.media?.mosaic ?? []).slice(0, 4).map((src) => `<img src="${esc(src)}" alt="" decoding="async">`).join('');
+    heroMosaic.innerHTML = picture ? '' : (next?.media?.mosaic ?? []).slice(0, 4).map((src) => `<img src="${escapeHtml(src)}" alt="" decoding="async">`).join('');
     heroMosaic.querySelectorAll('img').forEach(settle);
     name.textContent = next?.name ?? '';
-    facts.innerHTML = (next?.facts ?? []).slice(0, 2).map((fact) => `<span>${esc(fact)}</span>`).join('');
+    facts.innerHTML = (next?.facts ?? []).slice(0, 2).map((fact) => `<span>${escapeHtml(fact)}</span>`).join('');
     // Random has no one map to show: no tactical inset
     const map = next && next.id !== options.randomId ? next.id : null;
     inset.hidden = !map;

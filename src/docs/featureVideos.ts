@@ -7,6 +7,7 @@
 // <!--docs:videos--> markers; the static page localizes the data-i18n copy as it does the rest of the index.
 import { BLOB_MEDIA, blobMediaItem, type BlobMediaManifest } from '../presentation/blobMedia.ts';
 import { t } from '../ui/i18n.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 /** The clips in page order: the manifest id, the copy's key, the chapter it explains, and the release a dated clip shows. */
 export const FEATURE_VIDEOS: ReadonlyArray<{ readonly id: string; readonly key: string; readonly chapter: string; readonly release?: string }> = [
@@ -24,8 +25,7 @@ const CHAPTER_LABEL: Readonly<Record<string, string>> = {
   '/docs/rendering': 'docs.topic.rendering.label', '/docs/build': 'docs.topic.build.label',
 };
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const vars = (values: Record<string, string>): string => ` data-i18n-vars='${JSON.stringify(values).replace(/'/g, '&#39;')}'`;
+const vars = (values: Record<string, string>): string => ` data-i18n-vars="${escapeHtml(JSON.stringify(values))}"`;
 
 /** The section's markup (English, with its data-i18n keys), or '' when no clip is uploaded yet. */
 export function featureVideosMarkup(manifest: BlobMediaManifest = BLOB_MEDIA): string {
@@ -37,17 +37,17 @@ export function featureVideosMarkup(manifest: BlobMediaManifest = BLOB_MEDIA): s
     const seconds = String(Math.round(item.durationS));
     const link = CHAPTER_LABEL[chapter];
     return [`        <figure class="docs-video">`
-      + `<video controls playsinline preload="none" width="${item.width}" height="${item.height}" data-feature-video data-poster="${esc(item.poster)}"`
-      + ` aria-label="${esc(t(titleKey, titleVars))}" data-i18n-aria-label="${titleKey}"${release ? vars(titleVars) : ''}>`
-      + `<source src="${esc(item.url)}" type="${esc(item.type)}"></video>`
-      + `<figcaption><strong data-i18n="${titleKey}"${release ? vars(titleVars) : ''}>${esc(t(titleKey, titleVars))}</strong>`
-      + `<span data-i18n="docs.videos.${key}.caption">${esc(t(`docs.videos.${key}.caption`))}</span>`
-      + `<small><span data-i18n="docs.videos.length"${vars({ seconds })}>${esc(t('docs.videos.length', { seconds }))}</span>`
-      + ` · <a class="inline-link" href="${chapter}" data-i18n="${link}">${esc(t(link))}</a></small></figcaption></figure>`];
+      + `<video controls playsinline preload="none" width="${item.width}" height="${item.height}" data-feature-video data-poster="${escapeHtml(item.poster)}"`
+      + ` aria-label="${escapeHtml(t(titleKey, titleVars))}" data-i18n-aria-label="${titleKey}"${release ? vars(titleVars) : ''}>`
+      + `<source src="${escapeHtml(item.url)}" type="${escapeHtml(item.type)}"></video>`
+      + `<figcaption><strong data-i18n="${titleKey}"${release ? vars(titleVars) : ''}>${escapeHtml(t(titleKey, titleVars))}</strong>`
+      + `<span data-i18n="docs.videos.${key}.caption">${escapeHtml(t(`docs.videos.${key}.caption`))}</span>`
+      + `<small><span data-i18n="docs.videos.length"${vars({ seconds })}>${escapeHtml(t('docs.videos.length', { seconds }))}</span>`
+      + ` · <a class="inline-link" href="${chapter}" data-i18n="${link}">${escapeHtml(t(link))}</a></small></figcaption></figure>`];
   });
   if (!cards.length) return '';
   return `    <section class="docs-videos" aria-labelledby="videosTitle">\n`
-    + `      <header class="docs-videos-head"><h2 id="videosTitle" data-i18n="docs.videos.title">${esc(t('docs.videos.title'))}</h2>`
-    + `<p data-i18n="docs.videos.lede">${esc(t('docs.videos.lede'))}</p></header>\n`
+    + `      <header class="docs-videos-head"><h2 id="videosTitle" data-i18n="docs.videos.title">${escapeHtml(t('docs.videos.title'))}</h2>`
+    + `<p data-i18n="docs.videos.lede">${escapeHtml(t('docs.videos.lede'))}</p></header>\n`
     + `      <div class="docs-video-grid">\n${cards.join('\n')}\n      </div>\n    </section>`;
 }

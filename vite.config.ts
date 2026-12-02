@@ -590,7 +590,10 @@ export default defineConfig({
             // 2026-10-25 (premiere-site 250): the kit's escape helper (components/escape.ts, pure, 0.3 KB) rides here too: every
             // page that builds kit markup or a kit notice (the game, the Gallery, the Field Manual) loads this chunk at boot, so
             // the docs page's notices no longer pull the test-drive link's chunk and the fleet registry behind it.
-            { name: 'fonts', test: /[\\/]src[\\/]ui[\\/](?:fonts|styleLayers|components[\\/]escape)\.ts$/, includeDependenciesRecursively: false },
+            // 2026-12-01 (arch-29): the one HTML escaper and decoder (src/htmlEscape.ts, a leaf importing nothing, 0.1 KB)
+            // rides here too. The kit's escape helper, dom.ts, the docs, the Gallery and the game all import it; on its own it
+            // was one more boot request on 142 pages, every one of which already boots this chunk.
+            { name: 'fonts', test: /[\\/]src[\\/](?:htmlEscape|ui[\\/](?:fonts|styleLayers|components[\\/]escape))\.ts$/, includeDependenciesRecursively: false },
             // 2026-10-25 (tech-tree view 252): the kit's markup factories (src/ui/components/components.ts and its escape
             // helper) ride in the chunk the game and the Gallery share at boot with the test-drive link, where they sat
             // before. The tech tree's lazy chunk is their third importer; on their own they became one more boot request on

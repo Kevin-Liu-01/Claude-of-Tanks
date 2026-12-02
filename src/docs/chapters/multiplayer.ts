@@ -22,14 +22,13 @@ import { COUCH_RULES } from '../../sim/matchRuleset.ts';
 import { PAD_LOBBY_SEATS } from '../../pad/padProtocol.ts';
 import { LAN_ROOMS_PORT } from '../../roomsAddress.ts';
 import type { RichSection } from './types.ts';
+import { escapeHtml, unescapeHtml } from '../../htmlEscape.ts';
 
 /** The LAN helper's default port (server/rooms/main.ts COT_ROOMS_PORT). */
 const LOBBY_STILL = '/media/docs-r1/mp-lobby-1920.webp';
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plain = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
-const p = (key: string, values: Record<string, string> = {}): string => `<p>${esc(t(key, values))}</p>`;
+const plain = (html: string): string => unescapeHtml(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const p = (key: string, values: Record<string, string> = {}): string => `<p>${escapeHtml(t(key, values))}</p>`;
 const seconds = (ms: number): string => String(Math.round(ms / 1000));
 
 /** A card per way into a room: its glyph, the Play menu's own name for it, and one line. */
@@ -39,8 +38,8 @@ function waysSection(): string {
     ['copy', 'playMenu.join.title', 'docs.mp.join', {}],
     ['battleLan', 'playMenu.lan.title', 'docs.mp.lan', { port: String(LAN_ROOMS_PORT) }],
   ];
-  const cards = ways.map(([glyph, title, body, values]) => `<li>${icon(glyph, { size: 22 })}<div><b>${esc(t(title))}</b>`
-    + `<p>${esc(t(body, values)).replace(/`([^`]+)`/g, '<code>$1</code>')}</p></div></li>`).join('');
+  const cards = ways.map(([glyph, title, body, values]) => `<li>${icon(glyph, { size: 22 })}<div><b>${escapeHtml(t(title))}</b>`
+    + `<p>${escapeHtml(t(body, values)).replace(/`([^`]+)`/g, '<code>$1</code>')}</p></div></li>`).join('');
   const lobby = mediaExists(LOBBY_STILL)
     ? `<figure class="dm-figure">${pictureMarkup({ src: LOBBY_STILL, width: 1920, height: 1080, alt: t('docs.mp.lobbyAlt'), sizes: '(width < 1100px) 100vw, 60vw',
       rungs: [{ src: LOBBY_STILL.replace('-1920.', '-640.'), width: 640 }, { src: LOBBY_STILL, width: 1920 }] }, false)}</figure>` : '';
@@ -51,13 +50,13 @@ function waysSection(): string {
 function seatsSection(): string {
   const defaults = defaultRoomSettings(null);
   const pips = (count: number, filled: number): string => Array.from({ length: count }, (_, i) => `<li${i < filled ? ' class="is-on"' : ''}></li>`).join('');
-  const side = (team: 'alpha' | 'bravo'): string => `<div class="dm-seats__side is-${team}"><b>${esc(t(`playMenu.team.${team}`))}</b>`
+  const side = (team: 'alpha' | 'bravo'): string => `<div class="dm-seats__side is-${team}"><b>${escapeHtml(t(`playMenu.team.${team}`))}</b>`
     + `<ol aria-hidden="true">${pips(ROOM_MAX_TEAM_SIZE, defaults.teamSize)}</ol></div>`;
-  const figure = `<figure class="dm-seats" aria-label="${esc(t('docs.mp.seatsAria', { side: String(ROOM_MAX_TEAM_SIZE), spectators: String(ROOM_MAX_SPECTATORS) }))}">`
+  const figure = `<figure class="dm-seats" aria-label="${escapeHtml(t('docs.mp.seatsAria', { side: String(ROOM_MAX_TEAM_SIZE), spectators: String(ROOM_MAX_SPECTATORS) }))}">`
     + `${side('alpha')}<span class="dm-seats__vs" aria-hidden="true">v</span>${side('bravo')}`
-    + `<div class="dm-seats__side is-spectator"><b>${esc(t('playMenu.team.spectator'))}</b><ol aria-hidden="true">${pips(ROOM_MAX_SPECTATORS, 0)}</ol></div>`
-    + `<figcaption><span><i class="is-on"></i>${esc(t('docs.mp.seatsDefault', { size: String(defaults.teamSize) }))}</span>`
-    + `<span><i></i>${esc(t('docs.mp.seatsMax', { size: String(ROOM_MAX_TEAM_SIZE) }))}</span></figcaption></figure>`;
+    + `<div class="dm-seats__side is-spectator"><b>${escapeHtml(t('playMenu.team.spectator'))}</b><ol aria-hidden="true">${pips(ROOM_MAX_SPECTATORS, 0)}</ol></div>`
+    + `<figcaption><span><i class="is-on"></i>${escapeHtml(t('docs.mp.seatsDefault', { size: String(defaults.teamSize) }))}</span>`
+    + `<span><i></i>${escapeHtml(t('docs.mp.seatsMax', { size: String(ROOM_MAX_TEAM_SIZE) }))}</span></figcaption></figure>`;
   const facts: Array<[string, Record<string, string>]> = [
     ['docs.mp.fact.capacity', { players: String(ROOM_MAX_PLAYERS), spectators: String(ROOM_MAX_SPECTATORS) }],
     ['docs.mp.fact.balance', {}],
@@ -65,14 +64,14 @@ function seatsSection(): string {
     ['docs.mp.fact.tanks', { equipment: String(ROOM_MAX_EQUIPMENT) }],
     ['docs.mp.fact.names', { chars: String(ROOM_MAX_NAME_CHARS) }],
   ];
-  return p('docs.mp.seatsLede') + figure + `<ul class="dm-facts">${facts.map(([key, values]) => `<li>${esc(t(key, values))}</li>`).join('')}</ul>`;
+  return p('docs.mp.seatsLede') + figure + `<ul class="dm-facts">${facts.map(([key, values]) => `<li>${escapeHtml(t(key, values))}</li>`).join('')}</ul>`;
 }
 
 /** The modes a room plays, each a chip that opens its card in the modes chapter. */
 function modesSection(): string {
   const modes = hrefForLocale('/docs/modes', getLocale());
   const chip = (mode: GameModeId): string => `<li><a href="${modes}#${modeAnchor(mode)}" data-mode-tone="${mode}">${icon(GAME_MODE_DEFINITIONS[mode].icon as IconId, { size: 18, className: 'dm-mode-glyph' })}`
-    + `<span>${esc(t(`playMenu.matchMode.${mode}.label`))}</span></a></li>`;
+    + `<span>${escapeHtml(t(`playMenu.matchMode.${mode}.label`))}</span></a></li>`;
   const coop = BATTLE_MODE_IDS.filter((mode) => isCoopGameMode(mode)).map((mode) => t(`playMenu.matchMode.${mode}.label`));
   return p('docs.mp.modesLede') + `<ul class="dm-chips dm-chips--icons dm-chips--links">${BATTLE_MODE_IDS.map((mode) => chip(mode as GameModeId)).join('')}</ul>`
     + p('docs.mp.coop', { modes: coop.join(t('docs.mp.listJoin')), players: String(ROOM_MAX_COOP_PLAYERS) });
@@ -81,7 +80,7 @@ function modesSection(): string {
 /** Ready to battle, as the three steps the lobby takes. */
 function startSection(): string {
   const steps = ['docs.mp.step.pick', 'docs.mp.step.ready', 'docs.mp.step.host'];
-  return `<ol class="dm-steps">${steps.map((key, i) => `<li><span class="dm-steps__n">${i + 1}</span><p>${esc(t(key))}</p></li>`).join('')}</ol>`;
+  return `<ol class="dm-steps">${steps.map((key, i) => `<li><span class="dm-steps__n">${i + 1}</span><p>${escapeHtml(t(key))}</p></li>`).join('')}</ol>`;
 }
 
 function leavingSection(): string {
@@ -92,7 +91,7 @@ function leavingSection(): string {
     ['clock', 'docs.mp.fact.idle', { hours: String(Math.round(ROOM_IDLE_TTL_MS / 3600000)) }],
     ['player', 'docs.mp.fact.chat', { history: String(ROOM_CHAT_HISTORY), chars: String(ROOM_CHAT_MAX_CHARS) }],
   ];
-  return `<ul class="dm-roles dm-roles--rows">${rows.map(([glyph, key, values]) => `<li>${icon(glyph, { size: 20 })}<div><p>${esc(t(key, values))}</p></div></li>`).join('')}</ul>`;
+  return `<ul class="dm-roles dm-roles--rows">${rows.map(([glyph, key, values]) => `<li>${icon(glyph, { size: 20 })}<div><p>${escapeHtml(t(key, values))}</p></div></li>`).join('')}</ul>`;
 }
 
 /** Couch play: one screen, a phone per seat (the Garage's Couch button, src/ui/couchLobby.ts; the seats, modes and sides
@@ -113,8 +112,8 @@ function couchSection(): string {
     t('docs.mp.couch.inputs'),
   ];
   return p('docs.mp.couch.lede', { seats: String(Math.min(COUCH_RULES.maxSeats, PAD_LOBBY_SEATS)) })
-    + `<ol class="dm-steps">${steps.map((body, i) => `<li><span class="dm-steps__n">${i + 1}</span><p>${esc(body)}</p></li>`).join('')}</ol>`
-    + `<ul class="dm-facts">${facts.map((fact) => `<li>${esc(fact)}</li>`).join('')}</ul>`;
+    + `<ol class="dm-steps">${steps.map((body, i) => `<li><span class="dm-steps__n">${i + 1}</span><p>${escapeHtml(body)}</p></li>`).join('')}</ol>`
+    + `<ul class="dm-facts">${facts.map((fact) => `<li>${escapeHtml(fact)}</li>`).join('')}</ul>`;
 }
 
 export function multiplayerSections(): RichSection[] {

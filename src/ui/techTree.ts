@@ -14,7 +14,7 @@ import type { FleetTankSpec } from '../vehicles/specContracts.ts';
 import type { NationTree, TreeNode } from '../techTree/model.ts';
 import { layoutTree, type GridPoint, type TreeLayout } from '../techTree/layout.ts';
 import { TECH_TREES, rootOf, vehiclesOf } from '../techTree/trees.ts';
-import { esc, scaleCells, statRow } from './components/components.ts';
+import { scaleCells, statRow } from './components/components.ts';
 import { flag, silhouette } from './components/identity.ts';
 import { closeSurface, openSurface, type TransientSurface } from './components/surfaceStack.ts';
 import { liftModal } from './components/modalLayer.ts';
@@ -26,6 +26,7 @@ import type { IconId } from './icons/spriteIndex.ts';
 import { containModalTab } from './modal.ts';
 import { ensureFonts } from './fonts.ts';
 import { formatNumber, t } from './i18n.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 const NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'] as const;
 /** The tier bands reach this far past their first and last cards, so no card sits on a band's end; they stop this far
@@ -130,9 +131,9 @@ function kitButton(label: string, options: { readonly glyph?: IconId; readonly v
   const iconOnly = !!options.glyph;
   const cls = ['cot-c-btn', `cot-c-btn--${options.variant}`, `cot-c-btn--${options.size}`, iconOnly ? 'cot-c-btn--icon' : '',
     options.className ?? ''].filter(Boolean).join(' ');
-  const name = iconOnly ? ` aria-label="${esc(label)}"` : '';
+  const name = iconOnly ? ` aria-label="${escapeHtml(label)}"` : '';
   const zoom = options.zoom ? ` data-zoom="${options.zoom}"` : '';
-  const body = iconOnly ? icon(options.glyph!, { size: 18 }) : `<span class="cot-c-btn__label">${esc(label)}</span>`;
+  const body = iconOnly ? icon(options.glyph!, { size: 18 }) : `<span class="cot-c-btn__label">${escapeHtml(label)}</span>`;
   return `<button type="button" class="${cls}" data-ui-sound="${options.sound}"${name}${zoom}>${body}</button>`;
 }
 
@@ -207,7 +208,7 @@ export function createTechTreeScreen(options: TechTreeOptions): TechTreeScreen {
     `<div class="tt-grid"><div class="tt-tiers" aria-hidden="true"></div>` +
     // the special lane's rule opens with its label
     `<svg class="tt-wires" aria-hidden="true"></svg><div class="tt-rule" aria-hidden="true">` +
-    `<span class="tt-rule-label">${esc(t('techTree.special'))}</span></div></div></div>` +
+    `<span class="tt-rule-label">${escapeHtml(t('techTree.special'))}</span></div></div></div>` +
     // the fades at the edges the board has scrolled past (the stage's own overlays fade the edges it scrolls toward)
     `<div class="tt-edges" aria-hidden="true"></div></div>` +
     `<section class="tt-detail" aria-live="polite">` +
@@ -215,7 +216,7 @@ export function createTechTreeScreen(options: TechTreeOptions): TechTreeScreen {
     `<div class="tt-detail-info"><div class="tt-detail-id"><h2 class="tt-detail-name"${datumAttr('tank-name')}></h2>` +
     // the kit's tags (components.css .cot-c-tag): the tier, and Special for a vehicle outside the lines
     `<div class="tt-detail-meta"><span class="cot-c-tag cot-c-tag--neutral tt-detail-tier"${datumAttr('tier')}></span>` +
-    `<span class="cot-c-tag cot-c-tag--neutral tt-detail-special" hidden>${esc(t('techTree.special'))}</span></div>` +
+    `<span class="cot-c-tag cot-c-tag--neutral tt-detail-special" hidden>${escapeHtml(t('techTree.special'))}</span></div>` +
     // a node's twin builds: the kit's segmented control (components.css .cot-c-seg, the slate plate marks the choice)
     `<div class="cot-c-seg tt-builds" role="radiogroup" aria-label="${t('techTree.builds')}"></div></div>` +
     `<div class="tt-stats"></div></div>` +

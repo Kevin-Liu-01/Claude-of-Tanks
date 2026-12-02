@@ -6,11 +6,13 @@
  * - An inline LQIP (≤ 1 KB data URI) or the dominant tone behind the picture, so overlaid text reads before it decodes.
  * - Data saving (Save-Data, 2g/3g) gets the 640 rung and nothing larger.
  *
- * The module imports nothing and runs nothing at import; it never enters the game entry's boot graph.
+ * The module imports only the escaper leaf (src/htmlEscape.ts, which imports nothing) and runs nothing at import; it never
+ * enters the game entry's boot graph.
  */
+import { escapeHtml } from '../htmlEscape.ts';
 
 /** (media-blob-279) The old /media/ path a moved still's Vercel Blob URL stands for (blobMediaPath.ts sitePathOf, kept
- *  here so this module imports nothing: tools/blob-media-cutover.selftest.mjs holds the two equal). */
+ *  here so this module imports no media module: tools/blob-media-cutover.selftest.mjs holds the two equal). */
 export function stillPathOf(url: string): string {
   const match = /^[a-z][a-z0-9+.-]*:\/\/[^/]+(\/media\/.+)-[0-9a-f]{16}(\.[a-z0-9]+)$/i.exec(url);
   return match ? `${match[1]}${match[2]}` : url;
@@ -109,9 +111,6 @@ export interface PictureOptions {
 /** The phone layout (src/ui/responsiveLayout.ts phone + compact bands), as src/presentation/mediaPlayer.ts reads it. */
 export const PHONE_MEDIA = '(max-width: 767px)';
 
-const escapeAttribute = (value: string): string => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-  .replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
 /** The attributes of one responsive picture, in markup order. */
 function pictureAttributes(options: PictureOptions, saving = stillDataSaver()): Array<readonly [string, string]> {
   const rungs = options.rungs ?? stillRungs(options.src, options.width);
@@ -143,9 +142,9 @@ function pictureAttributes(options: PictureOptions, saving = stillDataSaver()): 
 /** One responsive picture as markup (pages that render HTML strings: the manual's topics). A phone still makes it a
  *  `<picture>` whose phone source wins on narrow layouts. */
 export function pictureMarkup(options: PictureOptions, saving = stillDataSaver()): string {
-  const image = `<img ${pictureAttributes(options, saving).map(([name, value]) => `${name}="${escapeAttribute(value)}"`).join(' ')}>`;
+  const image = `<img ${pictureAttributes(options, saving).map(([name, value]) => `${name}="${escapeHtml(value)}"`).join(' ')}>`;
   if (!options.phone || saving) return image;
-  return `<picture><source media="${PHONE_MEDIA}" srcset="${escapeAttribute(options.phone.src)}">${image}</picture>`;
+  return `<picture><source media="${PHONE_MEDIA}" srcset="${escapeHtml(options.phone.src)}">${image}</picture>`;
 }
 
 /** One responsive picture as an element (`<picture>` when it has a phone still). */
