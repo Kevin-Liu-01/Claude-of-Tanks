@@ -3713,6 +3713,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/decorPlanWire.selftest.mjs',
     // 2026-11-02 audit R6: one worker-client pattern (a deadline from dispatch, messageerror, a fresh worker after a failure)
     'src/vehicles/workerClients.selftest.mjs',
+    // arch-35 (Main's TESTS-OWED from arch-34): the riding-parts worker prefetches every set the committed manifest names
+    'src/vehicles/ridingPartsWorkerPrefetch.selftest.mjs',
     'src/vehicles/fleetSpecRegistry.selftest.mjs',
     'src/vehicles/leopardRevolutionRegistry.selftest.mjs',
     'src/ui/spectatorSwitcher.selftest.mjs',
