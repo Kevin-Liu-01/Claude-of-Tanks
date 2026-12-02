@@ -27,10 +27,12 @@
 // pockets: arch-23); the manual reference; then centering and
 // icons under the capture lock in holds of at most 20 minutes. Centering moves the presentation anchors every build
 // reads, so the CPU fixpoint (and the ledger) runs again for any id they moved, and the GPU steps repeat until stable.
-// Then the pages built from what ran (steps.mjs DEPENDENTS: after icons the Field Manual prerender, after a prerender
-// write the public shell), each checked and rewritten only when stale. Then the world steps, per map (tools/changed-only/world.mjs): the wreck bake plan, the collision shards and the
-// assault-trench shards, on the maps whose config, world core or wreck donors moved (a donor's build reads the fleet's
-// settled rows, so they run last), repeated until a pass moves nothing (a plan's new donors re-key its map).
+// Then the pages built from the tank steps (steps.mjs DEPENDENTS, phase 'fleet': after icons the garage atlas), each
+// checked and rewritten only when stale. Then the world steps, per map (tools/changed-only/world.mjs): the wreck bake plan,
+// the collision shards and the assault-trench shards, on the maps whose config, world core or wreck donors moved (a
+// donor's build reads the fleet's settled rows, so they run last), repeated until a pass moves nothing (a plan's new
+// donors re-key its map). Then the pages that read world outputs (phase 'world'): the minimap plates after collision,
+// the Field Manual prerender after icons, deployObjectives or the plates (arch-37), and the public shell after it.
 // Each step's keys are written to release/fingerprints.tsv as soon as it finishes (inKeys taken before the run, outKeys
 // after; a step's own input rows as the run recorded them, stampedInKeys), so the chain resumes after a crash. The final resolve must report 0 changed for every step; otherwise the chain fails and names the ids.
 //
@@ -57,7 +59,7 @@ import { checkInputs, plannedInputs, report as preflightReport } from './changed
 import { runDependentWrite } from './changed-only/dependents.mjs';
 import { cpuChildCommand } from './changed-only/childPriority.mjs';
 import { watchChild } from './changed-only/childBudget.mjs';
-import { chainSelection, gpuChunks } from './changed-only/steps.mjs';
+import { chainSelection, gpuChunks, worldOnlyDependent } from './changed-only/steps.mjs';
 import { expandGlobs } from './changed-only/globs.mjs';
 import { movedShared, sharedDigests, sharedOutputs } from './changed-only/parts.mjs';
 import { browserIdCap } from './browser-id-chunks.mjs';
@@ -595,8 +597,9 @@ async function checkAll() {
     log(`[regen] ${definition.name} --check: ${run.code === 0 ? 'PASS' : `FAIL (${run.out})`}`);
   }
   await aggregates(POST_AGGREGATES, 'post');
-  // (arch-36) --no-world checks no dependent of the world steps (the minimap plates), as it checks no world step
-  for (const dependent of DEPENDENTS.filter((entry) => !NO_WORLD || (entry.phase ?? 'fleet') !== 'world')) {
+  // (arch-36) --no-world checks no dependent of the world steps alone (the minimap plates), as it checks no world step;
+  // (arch-37) a world-phase page with a fleet trigger too (the Field Manual) is still checked
+  for (const dependent of DEPENDENTS.filter((entry) => !NO_WORLD || !worldOnlyDependent(entry, table))) {
     const run = await runChild([dependent.tool, ...dependent.check], { niced: true, timeoutS: 900, label: `${dependent.name}-check` });
     summary.dependents.push({ step: dependent.name, check: run.code === 0 ? 'pass' : 'fail', code: run.code });
     log(`[regen] ${dependent.name} check: ${run.code === 0 ? 'PASS' : `FAIL (${run.out})`}`);

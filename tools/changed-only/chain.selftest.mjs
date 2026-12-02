@@ -178,6 +178,14 @@ put(B, 'tools/gen-plates.mjs', [
   'const out = `${JSON.stringify({ world: world.length, sum: [...world].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) })}\n`;',
   "if (process.argv.includes('--write')) { mkdirSync('docs', { recursive: true }); writeFileSync('docs/plates.json', out); }",
   "else if ((existsSync('docs/plates.json') ? readFileSync('docs/plates.json', 'utf8') : '') !== out) { console.error('plates: stale'); process.exitCode = 1; }", ''].join('\n'));
+// (arch-37) A page built from a tank page and the world page (the Field Manual from the icons manifest, the objectives and
+// the plates' versions): current only if it ran after both.
+put(B, 'tools/gen-atlas.mjs', [
+  "import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';",
+  "const read = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : '');",
+  "const out = `${JSON.stringify({ fleet: read('docs/fleet.json').trim(), plates: read('docs/plates.json').trim() })}\\n`;",
+  "if (process.argv.includes('--write')) { mkdirSync('docs', { recursive: true }); writeFileSync('docs/atlas.json', out); }",
+  "else if (read('docs/atlas.json') !== out) { console.error('atlas: stale'); process.exitCode = 1; }", ''].join('\n'));
 
 // The fixture step table (tools/changed-only/table.mjs), kept outside every closure the resolver walks.
 const tableModule = join(base, 'table.mjs');
@@ -219,7 +227,11 @@ writeFileSync(tableModule, [
   "export const DEPENDENTS = [...DOCS, { name: 'plates', tool: 'tools/gen-plates.mjs', check: [], write: ['--write'],",
   "  after: early ? ['seats'] : ['collision'], phase: early ? 'fleet' : 'world',",
   // COT_FIXTURE_PLATES_HOLD=1: the page renders (a capture hold), as the minimap plates do
-  "  ...(process.env.COT_FIXTURE_PLATES_HOLD === '1' ? { hold: 'render' } : {}) }];", ''].join('\n'));
+  "  ...(process.env.COT_FIXTURE_PLATES_HOLD === '1' ? { hold: 'render' } : {}) },",
+  // (arch-37) a world-phase page after a tank step and the world page, as the Field Manual follows icons and the plates.
+  // Planted control, COT_FIXTURE_ATLAS_EARLY=1: the same page in the fleet phase
+  "  { name: 'atlas', tool: 'tools/gen-atlas.mjs', check: [], write: ['--write'], after: ['seats', 'plates'],",
+  "    phase: process.env.COT_FIXTURE_ATLAS_EARLY === '1' ? 'fleet' : 'world' }];", ''].join('\n'));
 
 // A pristine copy before any chain ran: no fingerprints table, empty generated tables (main before 265's bootstrap).
 const N = join(base, 'N');
@@ -287,7 +299,8 @@ assert.deepEqual(boot.verify.map((entry) => `${entry.step}:${entry.check}`), ['c
 assert.equal(boot.final.collision.mode, 'none', 'the world step is recorded too');
 assert.ok(boot.passes >= 2, 'controls re-keyed after the fills it reads moved (a second pass)');
 assert.match(read(B, 'src/vehicles/seats.generated.ts'), /"a1":\{"seat":/);
-assert.deepEqual(boot.dependents.map((entry) => `${entry.step}:${entry.wrote}`), ['docs:true', 'plates:true'], 'seats ran: the page built from it is rewritten; collision ran: so is the world page');
+assert.deepEqual(boot.dependents.map((entry) => `${entry.step}:${entry.wrote}`), ['docs:true', 'plates:true', 'atlas:true'],
+  'seats ran: the page built from it is rewritten; collision ran: so is the world page, and the page built from both');
 
 // 2. Unchanged: nothing runs and nothing is rewritten.
 const quiet = snapshot(B);
@@ -304,8 +317,8 @@ for (const root of [C, F]) put(root, 'src/vehicles/profiles/turretKit.ts', 'expo
 const changedRun = await chain(C, '--verify');
 const fullRun = await chain(F, '--all');
 assert.deepEqual(snapshot(C), snapshot(F), 'changed-only outputs and manifest are byte-identical to a whole-fleet regen');
-assert.deepEqual(changedRun.dependents.map((entry) => `${entry.step}:${entry.wrote}`), ['docs:true', 'plates:true'],
-  'the kit moved seats rows and alpha\'s world: both pages are rewritten');
+assert.deepEqual(changedRun.dependents.map((entry) => `${entry.step}:${entry.wrote}`), ['docs:true', 'plates:true', 'atlas:true'],
+  'the kit moved seats rows and alpha\'s world: the three pages are rewritten');
 // (arch-36, D3) the world page ran after the world step, so it is current with the collision index the chain left
 const platesCheck = (root) => spawnSync(process.execPath, ['tools/gen-plates.mjs'], { cwd: root, encoding: 'utf8' }).status;
 assert.equal(platesCheck(C), 0, 'D3: a world-phase dependent runs after the world steps (current with their output)');
@@ -330,6 +343,18 @@ assert.deepEqual(held.dependents.filter((entry) => entry.step === 'plates').map(
   'a rendering dependent under --no-gpu is left stale');
 assert.notEqual(platesCheck(NOGPU), 0, 'and its page is not written');
 rmSync(NOGPU, { recursive: true, force: true });
+// (arch-37, F2) a world-phase page after a tank step and a world-phase page ends current with both
+const atlasCheck = (root) => spawnSync(process.execPath, ['tools/gen-atlas.mjs'], { cwd: root, encoding: 'utf8' }).status;
+assert.equal(atlasCheck(C), 0, 'F2: a world-phase page that reads the world page is current at the chain\'s end');
+// planted control: the same page in the fleet phase runs after seats, before the world page is rewritten: left stale
+const ATLAS = join(base, 'atlas-early');
+cpSync(B, ATLAS, { recursive: true });
+put(ATLAS, 'src/vehicles/profiles/turretKit.ts', 'export const TURRET = 3;\n');
+const atlasEarly = await chainWith({ COT_FIXTURE_ATLAS_EARLY: '1' }, ATLAS);
+assert.deepEqual(atlasEarly.dependents.map((entry) => `${entry.step}:${entry.wrote}`), ['docs:true', 'atlas:true', 'plates:true'],
+  'F2 control: the fleet-phase page ran before the world page was rewritten');
+assert.notEqual(atlasCheck(ATLAS), 0, 'F2 control: a page that reads the world page, run before it, is left stale');
+rmSync(ATLAS, { recursive: true, force: true });
 assert.notDeepEqual(snapshot(C), quiet, 'the edit moved rows');
 for (const name of ['controls', 'fills', 'seats']) {
   const ids = new Set(ranIds(changedRun, name));
@@ -351,8 +376,8 @@ const seats = read(C, 'src/vehicles/seats.generated.ts');
 put(C, 'src/vehicles/seats.generated.ts', seats.replace(/"b1":\{"seat":\d+\}/, '"b1":{"seat":-1}'));
 const repair = await chain(C);
 assert.deepEqual(ranIds(repair, 'seats'), ['b1'], 'the hand-edited row is the only one regenerated');
-assert.deepEqual(repair.dependents.map((entry) => `${entry.step}:${entry.wrote}`), ['docs:false'],
-  'seats ran but restored the rows the page was built from: checked, not rewritten');
+assert.deepEqual(repair.dependents.map((entry) => `${entry.step}:${entry.wrote}`), ['docs:false', 'atlas:false'],
+  'seats ran but restored the rows the pages were built from: checked, not rewritten');
 assert.deepEqual(snapshot(C), snapshot(F), 'the repair restores the full regen bytes');
 
 // 4b (267). A tool that cannot run an id in this tree reports it (steps.mjs `skipped`): the chain records the other ids,
@@ -530,9 +555,11 @@ assert.match(raced.stdout, /fills: a part wrote src\/vehicles\/fills\.generated\
 assert.ok(started(P3).includes('fills-part1') && !started(P3).includes('fills-merge'), 'the parts ran; the merge did not');
 
 const runsOf = (summary) => summary.runs.map((run) => `${run.step}[${run.ids.join(',')}]`).join(' ');
-// The repository's dependents: the Field Manual prerender after the icons step (its fleet tiles read the icons
-// manifest, which the icons step writes), the public shell after a prerender write.
-assert.deepEqual(DEPENDENTS.map((entry) => `${entry.name}<${entry.after.join(',')}`), ['docsPrerender<icons', 'publicShell<docsPrerender', 'garageAtlas<icons', 'minimaps<collision']);
+// The repository's dependents: the garage atlas after icons; then, after the world steps, the minimap plates after
+// collision, the Field Manual prerender after icons (its fleet tiles read the icons manifest), the objectives world step
+// or the plates (arch-37: its modes diagrams draw both), and the public shell after a prerender write.
+assert.deepEqual(DEPENDENTS.map((entry) => `${entry.name}<${entry.after.join(',')}`),
+  ['garageAtlas<icons', 'minimaps<collision', 'docsPrerender<icons,deployObjectives,minimaps', 'publicShell<docsPrerender']);
 assert.ok(stepByName('icons').outputs.includes('tankAssets'), 'icons writes the manifest the prerender reads');
 for (const entry of DEPENDENTS) assert.ok(existsSync(join(repo, entry.tool)), `${entry.name}: ${entry.tool} exists`);
 

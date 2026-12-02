@@ -767,8 +767,6 @@ export const POST_AGGREGATES = Object.freeze([
  * chapters reference, so it follows a prerender write.
  */
 export const DEPENDENTS = Object.freeze([
-  { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons'] },
-  { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender'] },
   // (arch-26) the garage display atlas samples the exhibit tanks' readout icons, which the icons step re-renders: after it,
   // the strict check (no browser) and, when stale, the write under a render hold (it launches Chrome: dependents.mjs)
   { name: 'garageAtlas', tool: 'tools/generate-garage-display-atlas.mjs', check: ['--check', '--strict'], write: [], after: ['icons'], hold: 'render' },
@@ -777,6 +775,11 @@ export const DEPENDENTS = Object.freeze([
   // key with the collision step's in-key for its map; when stale, the stale maps alone are baked under a render hold
   // (about 9 s a map; two bakes agree byte for byte) and a plate is written only when its bytes changed.
   { name: 'minimaps', tool: 'tools/bake-minimap-assets.mjs', check: ['--check'], write: ['--stale'], after: ['collision'], hold: 'render', phase: 'world' },
+  // (arch-37) the Field Manual reads world outputs too: the modes chapter draws each map's opening objectives
+  // (public/minimaps/objectives.json, the deployObjectives world step's) on its plate, whose URL carries the plate's digest
+  // (src/ui/minimapAssetUrl.ts). So it runs after the world steps and the plates: icons, deployObjectives or minimaps.
+  { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons', 'deployObjectives', 'minimaps'], phase: 'world' },
+  { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender'], phase: 'world' },
 ]);
 
 /**
@@ -907,3 +910,12 @@ export const WORLD_STEPS = Object.freeze([
   },
 ]);
 export const worldStepByName = (name) => WORLD_STEPS.find((step) => step.name === name);
+/**
+ * (arch-37) Whether a dependent answers to the world steps alone: every step in its `after` is a world step or such a
+ * dependent (the minimap plates). `--no-world` checks no such page, as it checks no world step; a world-phase page with a
+ * fleet trigger too (the Field Manual: icons) is still checked. `table` is the chain's loaded table (fixtures swap it).
+ */
+export function worldOnlyDependent(dependent, table = { DEPENDENTS, WORLD_STEPS }) {
+  return dependent.after.every((name) => table.WORLD_STEPS.some((step) => step.name === name)
+    || table.DEPENDENTS.some((entry) => entry.name === name && worldOnlyDependent(entry, table)));
+}

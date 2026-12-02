@@ -5,7 +5,7 @@
 // First-party tooling: Kevin B. Liu.
 import assert from 'node:assert/strict';
 import { runDependentWrite } from './dependents.mjs';
-import { DEPENDENTS } from './steps.mjs';
+import { DEPENDENTS, WORLD_STEPS, worldOnlyDependent } from './steps.mjs';
 
 const calls = [];
 const runChild = async (argv, options) => { calls.push({ kind: 'child', argv, options }); return { code: 0, out: 'x.out' }; };
@@ -36,7 +36,23 @@ const minimaps = DEPENDENTS.find((entry) => entry.name === 'minimaps');
 assert.deepEqual([minimaps?.after, minimaps?.hold, minimaps?.phase, minimaps?.check, minimaps?.write],
   [['collision'], 'render', 'world', ['--check'], ['--stale']], 'the minimaps follow collision after the world steps, under a render hold');
 assert.deepEqual(DEPENDENTS.filter((entry) => entry.hold).map((entry) => entry.name), ['garageAtlas', 'minimaps'], 'only the atlas and the plates render');
-assert.deepEqual(DEPENDENTS.filter((entry) => (entry.phase ?? 'fleet') === 'world').map((entry) => entry.name), ['minimaps'],
-  'only the plates wait for the world steps');
+assert.deepEqual(DEPENDENTS.filter((entry) => (entry.phase ?? 'fleet') === 'world').map((entry) => entry.name), ['minimaps', 'docsPrerender', 'publicShell'],
+  '(arch-37) the plates, the Field Manual and its shell wait for the world steps, in that order');
+const docs = DEPENDENTS.find((entry) => entry.name === 'docsPrerender');
+assert.deepEqual(docs.after, ['icons', 'deployObjectives', 'minimaps'], 'F2: the Field Manual follows icons, the objectives world step and the plates');
+const order = DEPENDENTS.map((entry) => entry.name);
+for (const entry of DEPENDENTS) {
+  for (const name of entry.after.filter((after) => order.includes(after))) {
+    assert.ok(order.indexOf(name) < order.indexOf(entry.name), `F2: ${entry.name} comes after the dependent ${name} it follows`);
+    assert.ok(DEPENDENTS.find((other) => other.name === name).phase === entry.phase || entry.phase === 'world', `F2: ${entry.name} runs no earlier than ${name}'s phase`);
+  }
+}
+// F3: --no-world skips the pages that answer to the world steps alone
+assert.deepEqual(DEPENDENTS.filter((entry) => worldOnlyDependent(entry)).map((entry) => entry.name), ['minimaps'],
+  'F3: only the plates answer to the world steps alone (--no-world still checks the Field Manual and its shell)');
+const fixture = { WORLD_STEPS: [{ name: 'w' }], DEPENDENTS: [{ name: 'a', after: ['w'] }, { name: 'b', after: ['a'] }, { name: 'c', after: ['a', 'fleet'] }] };
+assert.deepEqual(fixture.DEPENDENTS.filter((entry) => worldOnlyDependent(entry, fixture)).map((entry) => entry.name), ['a', 'b'],
+  'F3 control: a page after a world-only page is world-only; one with a fleet trigger too is not');
+assert.ok(WORLD_STEPS.some((step) => step.name === 'deployObjectives'), 'F2 setup: deployObjectives is a world step');
 
-console.log('dependents.selftest: PASS (a render dependent writes in a bounded render hold; the others as niced CPU children; the atlas follows icons; the plates follow collision after the world steps)');
+console.log('dependents.selftest: PASS (a render dependent writes in a bounded render hold; the others as niced CPU children; the atlas follows icons; the plates follow collision after the world steps; the Field Manual and its shell follow icons, the objectives and the plates; --no-world skips the plates alone)');
