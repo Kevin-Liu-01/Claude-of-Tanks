@@ -9451,7 +9451,7 @@ function* buildTankCoreSteps(
   const spareTrackStartedAt = coreClock();
   try {
     const spareTrackSeats = yield* checkpointed(seatAuthoredSpareTracks({
-      spec, buckets, root, hullG, turretG, gunG, fixedMount: P.fixedMount, isEra: isEraPart, markings: decals,
+      spec, buckets, root, hullG, turretG, gunG, fixedMount: P.fixedMount, isEra: isEraPart, markings: decals, disposables,
       bucketParent: (bucket) => rigByKey[BUCKET_DEF[bucket]?.[0] ?? ''] ?? null,
     }), coreYield);
     root.userData.spareTrack = spareTrackSeats.runs;

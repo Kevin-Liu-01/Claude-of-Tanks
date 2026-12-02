@@ -17,7 +17,6 @@ import * as THREE from 'three';
 import { minimumMechanicalGunPitch, type GunPitchByYawCurve } from '../sim/gunPitchLimits.ts';
 import { casemateGunYawLimit } from './casemateGunPose.ts';
 import { mergeAll } from './factoryGeometry.ts';
-import { ownFittingGeometry } from './ownedFittingGeometry.ts';
 import { SPARE_TRACK_SEAT_PLAN, type SeatPlanEntry } from './spareTrackSeatPlan.ts';
 import { MISSION_DOCK_SEATS } from '../sim/missionDockSeats.generated.ts';
 import { missionAirframeVolumes, missionCradleVolumes } from '../sim/missionDockVolumes.ts';
@@ -245,6 +244,8 @@ export interface AuthoredSeatArgs {
   turretG: THREE.Group;
   gunG: THREE.Group;
   fixedMount: boolean;
+  /** The vehicle's dispose list: a rack merged here is the vehicle's to end (battle-growth-281). */
+  disposables: { push(geometry: THREE.BufferGeometry): unknown };
   /** The builder's queued markings (decal stations, frame coordinates, edge `size`), kept clear by chosen seats. */
   markings?: ReadonlyArray<{ parent: 'hull' | 'turret'; pos: readonly number[]; size: number }>;
 }
@@ -678,8 +679,8 @@ function addRack(a: AuthoredSeatArgs, run: AuthoredRun, rack: RackSeat): void {
     });
     if (!material || !detail) return;
     const geometry = mergeAll(pieces);
-    // a fresh per-visual merge, the fitting's own: the visual's disposal walk ends it (ownedFittingGeometry.ts)
-    ownFittingGeometry(geometry);
+    // a fresh per-visual merge: the vehicle ends it with its other geometries
+    a.disposables.push(geometry);
     // frame coordinates into the fitting's own
     geometry.applyMatrix4(relativeMatrix(frameG, run.group).invert());
     const mesh = new THREE.Mesh(geometry, material);
