@@ -80,11 +80,6 @@
     "birth": "b660679c0f",
     "class": "a new hull born without a complete articulation-aware shadow caster set, never measured behind the setup failure",
     "note": "complete bounded articulation-aware shadow caster set"
-   },
-   "workingPintleCradle leclerc_s1": {
-    "birth": "435949d6b5",
-    "class": "a station housing sized by hand, never fitted to its gun's pitch and recoil sweep",
-    "note": "amx56RoofRwsGun: the moving parts keep 1.5 mm from their own mount through pitch and recoil (0.00 mm at 42.7 deg, recoil 6 mm)"
    }
   },
   "fleetPassHigh": {

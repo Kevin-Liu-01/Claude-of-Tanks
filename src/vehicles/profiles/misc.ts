@@ -35,7 +35,7 @@ import { buildType74Family } from './type74Family.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import type { VehicleProfileRecord } from '../profileBuilderAdapter.ts';
 import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
-import { stationOnSweptRiser } from '../stationSweptFloor.ts';
+import { stationOnSweptRiser, stationSweptPocket, type StationSweptPocket } from '../stationSweptFloor.ts';
 import { drainTankBuild, steppedBuilder, withBuildSteps, type TankProfileBuild } from '../tankBuildCooperation.ts';
 import { arieteLampCluster, arieteSideLouvre } from './arieteMkParts.ts';
 import { arieteDriverHatch, arieteGlacisGrille, arieteHatch, arietePanoHead, arieteTowClevis, arieteTurmsSight, arieteVentDome,
@@ -193,6 +193,25 @@ function rwsHousing(P: MiscBuilderPort, x: number, y: number, z: number, gx0: nu
   if (back) P.add('turretDetail', box(w, h, t), x + (xl + xr) / 2, y + h / 2, z + zBack - t / 2);
   if (lip > 0) P.add('turretDetail', box(w, lip, t), x + (xl + xr) / 2, y + lip / 2, z + zFront + t / 2);
   if (plate) P.add('turretDetail', cylY(0.20, 0.20, 0.02, 18), x, y + 0.01, z);
+}
+
+// fleet-reds-281: a box of stock (centre x, y, z; size w, h, d) with a pocket sunk into its top where a station's gun
+// swings (`pocket` in the box's own frame offset: the station's x0..x1, z0..z1 and floor, plus the station's position in
+// the box's frame), as a slab under the pocket's floor and the walls round it.
+function boxWithSweptPocket(P: MiscBuilderPort, slot: string, x: number, y: number, z: number, w: number, h: number, d: number,
+  pocket: StationSweptPocket | null, at: readonly [number, number, number]): void {
+  const { box } = KIT;
+  if (!pocket) { P.add(slot, box(w, h, d), x, y, z); return; }
+  const bx0 = x - w / 2, bx1 = x + w / 2, by0 = y - h / 2, by1 = y + h / 2, bz0 = z - d / 2, bz1 = z + d / 2;
+  const px0 = at[0] + pocket.x0, px1 = at[0] + pocket.x1, pz0 = at[2] + pocket.z0, pz1 = at[2] + pocket.z1, floor = at[1] + pocket.floorY;
+  const part = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): void => {
+    if (x1 - x0 > 1e-4 && y1 - y0 > 1e-4 && z1 - z0 > 1e-4) P.add(slot, box(x1 - x0, y1 - y0, z1 - z0), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  };
+  part(bx0, bx1, by0, floor, bz0, bz1);
+  part(bx0, px0, floor, by1, bz0, bz1);
+  part(px1, bx1, floor, by1, bz0, bz1);
+  part(px0, px1, floor, by1, bz0, pz0);
+  part(px0, px1, floor, by1, pz1, bz1);
 }
 
 // (268b: the armored optics housing helper `sightBox`, used only by the C1 Preserie's old left-hand TURMS, is gone with
@@ -2469,15 +2488,19 @@ function buildAMX56(P: MiscBuilderPort): void {
   // black box with the gun close on top"): a stub column (the shared pintle's negative riser), the shield down with the
   // gun; (round 5c) the base and body in detail paint, as the housing
   P.add('turretDetail', cylY(0.24, 0.24, 0.08, 16), amxRwsX, 0.792, amxRwsZ);
-  P.add('turretDetail', box(0.40, 0.18, 0.38), amxRwsX, 0.922, -0.25);
+  // fleet-reds-281 (Main's ruling, 2026-12-02): at full elevation the receiver's rear swung 1.2 cm into the body's top.
+  // The gun is built first and the body keeps a pocket, 5 mm clear, wherever its swing comes down to the top
+  // (stationSweptFloor.ts); the station stands on the body's top at (amxRwsX, 1.012, -0.23)
+  const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'heavy', tone: 'dark', elev: 0.06, seed: 56, scale: 0.82, ammo: true,
+    remoteControlled: true, ridingCradle: true, riser: -0.035 });
+  const mgPocket = stationSweptPocket(mg, { topY: 0, clearanceM: 0.005, over: { x0: -0.20, x1: 0.20, z0: -0.21, z1: 0.17 } });
+  boxWithSweptPocket(P, 'turretDetail', amxRwsX, 0.922, -0.25, 0.40, 0.18, 0.38, mgPocket, [amxRwsX, 1.012, -0.23]);
   P.add('turretGlass', box(0.15, 0.10, 0.025), amxRwsX, 0.942, -0.04);
   // release 230: the receiver's front swept 4 cm into the shield's top edge from full depression to 2 degrees of
   // elevation; it passes through an embrasure 124 mm wide and 44 mm deep
   embrasuredShield(P, 0.52, 0.30, 0.045, amxRwsX, 1.052 - 0.035, -0.025, -0.16, 0.124, 0.044);
   rwsHousing(P, amxRwsX, 1.012, -0.23, -0.165, 0.110, 0.215, -0.21, 0.17, 0, false, false);
   {
-    const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'heavy', tone: 'dark', elev: 0.06, seed: 56, scale: 0.82, ammo: true,
-      remoteControlled: true, ridingCradle: true, riser: -0.035 });
     mg.name = 'amx56RoofRwsGun';
     mg.position.set(amxRwsX, 1.012, -0.23);
     mg.userData.mountContactY = 1.012;
