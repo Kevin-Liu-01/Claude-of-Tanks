@@ -117,6 +117,7 @@ Through `__DEBUG.beginSoloBattle` (the solo entry, its cover and countdown):
 - `tools/destruction-first-use.browser.selftest.mjs`
 - `tools/dev-perf-probe.mjs`
 - `tools/environment-motion-probe.mjs`
+- `tools/fx-light-root-warm.browser.selftest.mjs`
 - `tools/garage-return-memory.mjs`
 - `tools/gunship-lens-strip.browser.mjs`
 - `tools/hud-chase-bands.browser.mjs`
