@@ -1,0 +1,276 @@
+{
+ "note": "Named carries for the fleet receipts (tools/fleet-carry.mjs; fleet-reds-281, Main's ruling 2026-12-02). Hand-edited. Each receipt's table names its known red (audit, id) rows: key '<audit> <id>' (id 'setup' when the audit failed before any tank, 'fleet' for its whole-fleet finish), birth = the commit that turned the row red (first-parent bisect on main), class = why, note = what fixes it. A receipt passes while its failing rows are exactly its carried ones; a new red row fails, a carried row that passes now fails until its row is deleted. Rows are only ever deleted.",
+ "receipts": {
+  "fleetPassDefault": {
+   "combatAnatomy bwp1": {
+    "birth": "bcc6a0a77a",
+    "class": "its calibration finalizes fewer than five turret cells (the BWP-1 merge); its sight glass is also hull-owned while its spec optics is turret-local",
+    "note": "finalized turret cells"
+   },
+   "combatAnatomy fleet": {
+    "birth": "22db07d6e0",
+    "class": "the finish check of the SEPv2 (m1a1_abrams_aim) calibration: fewer than two separate hatch structures since the id-slug rename",
+    "note": "SEPv2 commander and loader hatches retain independent structural armor"
+   },
+   "combatAnatomy lvkv9040": {
+    "birth": "8f8714ca2b",
+    "class": "its spec lists one damage module twice (12 volumes, 11 names), born with the air-defence ids",
+    "note": "one damage volume per module"
+   },
+   "combatAnatomy merkava2b": {
+    "birth": "817c0f490c",
+    "class": "a calibration row written without the drawn receipt its spec requires (the generator does not refuse it)",
+    "note": "one owner-canonical optics receipt"
+   },
+   "combatAnatomy merkava3_baz": {
+    "birth": "817c0f490c",
+    "class": "a calibration row written without the drawn receipt its spec requires (the generator does not refuse it)",
+    "note": "one owner-canonical optics receipt"
+   },
+   "combatAnatomy merkava3c": {
+    "birth": "817c0f490c",
+    "class": "a calibration row written without the drawn receipt its spec requires (the generator does not refuse it)",
+    "note": "one owner-canonical optics receipt"
+   },
+   "tankAssets setup": {
+    "birth": "8f8714ca2b",
+    "class": "a source-text receipt pinned a function signature and a loop shape (icons-270 moved both)",
+    "note": "angle portraits normalize dense chassis pixels through the shared placement math"
+   },
+   "workingPintleCradle leclerc_s1": {
+    "birth": "435949d6b5",
+    "class": "a station housing sized by hand, never fitted to its gun's pitch and recoil sweep",
+    "note": "amx56RoofRwsGun: the moving parts keep 1.5 mm from their own mount through pitch and recoil (0.00 mm at 42.7 deg, recoil 6 mm)"
+   },
+   "workingPintleCradle leclerc_s2": {
+    "birth": "435949d6b5",
+    "class": "a station housing sized by hand, never fitted to its gun's pitch and recoil sweep",
+    "note": "leclercRoofAnf1: the moving parts keep 1.5 mm from their own mount through pitch and recoil (0.00 mm at 37.7 deg, recoil 4 mm)"
+   }
+  },
+  "fleetPassHigh": {
+   "circularCapOverlap amx40_proto": {
+    "birth": "435949d6b5",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap bm_oplot_m": {
+    "birth": "f3bb455602",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap bmp3": {
+    "birth": "bcc6a0a77a",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap challenger1_mk1": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap challenger1_mk2": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap challenger1_mk3": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap m113a1_fsv": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap m113a1_mrv": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap m113as4": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap marder1a3": {
+    "birth": "5d2bb1eb75",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava1b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "14 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava2b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "3 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava3_baz": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "5 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava3c": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "4 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava4b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap olifant_mk1": {
+    "birth": "500ab5ca94",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "4 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap pantsir_s1": {
+    "birth": "cb5f45e532",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap t90_1992": {
+    "birth": "72564233bc",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "9 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap tunguska_m": {
+    "birth": "cb5f45e532",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap type10_dozer": {
+    "birth": "22dfcd083f",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap ua_t80bv": {
+    "birth": "a99378053b",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   }
+  },
+  "fleetPassLow": {
+   "circularCapOverlap amx40_proto": {
+    "birth": "435949d6b5",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap bm_oplot_m": {
+    "birth": "f3bb455602",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap bmp3": {
+    "birth": "bcc6a0a77a",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap challenger1_mk1": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap challenger1_mk2": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap challenger1_mk3": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap m113a1_fsv": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap m113a1_mrv": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap m113as4": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap marder1a3": {
+    "birth": "5d2bb1eb75",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava1b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "14 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava2b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "3 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava3_baz": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "5 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava3c": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "4 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap merkava4b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap olifant_mk1": {
+    "birth": "500ab5ca94",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "4 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap t90_1992": {
+    "birth": "72564233bc",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "9 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap type10_dozer": {
+    "birth": "22dfcd083f",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "circularCapOverlap ua_t80bv": {
+    "birth": "a99378053b",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0"
+   },
+   "gunArticulation itpsv_leopard2": {
+    "birth": "8f8714ca2b",
+    "class": "visible mantlet/cradle geometry authored outside the pitching gunMount bucket, born with the hull",
+    "note": "visible mantlet/cradle geometry is authored in the pitching gunMount bucket"
+   },
+   "gunArticulation osorio_p1": {
+    "birth": "55b96e2e8d",
+    "class": "a moving gun housing that does not follow the barrel (27 cm off it at -10 deg), born with the Brazil line",
+    "note": "moving housing remains attached to barrel at -10° (gap 0.2725946108644792)"
+   },
+   "gunArticulation osorio_p2": {
+    "birth": "55b96e2e8d",
+    "class": "a moving gun housing that does not follow the barrel (27 cm off it at -10 deg), born with the Brazil line",
+    "note": "moving housing remains attached to barrel at -10° (gap 0.2680797594457669)"
+   },
+   "gunArticulation vickers_mk1": {
+    "birth": "7720a8356e",
+    "class": "visible mantlet/cradle geometry authored outside the pitching gunMount bucket, born with the hull",
+    "note": "visible mantlet/cradle geometry is authored in the pitching gunMount bucket"
+   }
+  }
+ }
+}

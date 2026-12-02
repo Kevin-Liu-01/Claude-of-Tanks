@@ -19,12 +19,16 @@
 //   last. After every audit but the last, the pass compares every node's parent, visibility and local transform, and
 //   every mesh's geometry, attribute bytes, index, instance matrices and materials, with what the audit received, and
 //   fails the audit that left a difference.
-// - An audit that throws stops receiving tanks, as its receipt stopped at its first failure; the other audits go on.
-//   A build an audit may have left half-posed is discarded and the remaining audits of that tank get a fresh build.
-//   finish() runs only for audits that never failed. The pass throws once at the end, naming every failed audit and
-//   tank, with each original error printed in full above it.
+// - An audit that throws on a tank goes on to the next tank (fleet-reds-281: an audit stopped at its first failure hid
+//   every later red behind it, for ten releases in tankAssets' case). A build an audit may have left half-posed is
+//   discarded and the remaining audits of that tank get a fresh build. finish() runs for every audit whose setup ran;
+//   a finish() error may name its tanks (`error.rows`, [{ id, message }]), else it is the audit's `fleet` row.
+// - The failing (audit, id) rows are judged against the receipt's named carries (tools/fleet-carry.mjs,
+//   docs/geometry-gate/fleet-carry.json): the pass throws once at the end on any row without a carry and on any carried
+//   row that passes now, naming each with its original error printed in full above it; carried rows are counted.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { carryKey, judgeFleetCarry, readFleetCarry, FLEET_CARRY_FILE } from '../../tools/fleet-carry.mjs';
 
 const POSE_FIELDS = ['parent', 'visible', 'position.x', 'position.y', 'position.z', 'quaternion.x', 'quaternion.y',
   'quaternion.z', 'quaternion.w', 'scale.x', 'scale.y', 'scale.z'];
@@ -171,7 +175,7 @@ function sharedBuildChange(tank, guarded, pose, meshes, stats) {
 }
 
 async function checkTank(id, entries, create, build, stats, fail) {
-  const pending = entries.filter((entry) => !entry.failed && (!entry.covers || entry.covers.has(id)));
+  const pending = entries.filter((entry) => entry.audit && (!entry.covers || entry.covers.has(id)));
   const firstAsync = pending.findIndex((entry) => isAsyncFunction(entry.audit.check));
   let tank = null, settled = false;
   const discard = () => {
@@ -215,10 +219,12 @@ async function checkTank(id, entries, create, build, stats, fail) {
  * @param {{ name: string, build: object, ids: Iterable<string>,
  *   audits: { name: string, ids?: Iterable<string>, create: () => { check(id, tank): unknown, finish?(): unknown } }[],
  *   createTank: (id: string, engine: null, build: object) => { root: object, dispose(): void },
- *   log?: typeof console.log, logError?: typeof console.error }} pass
- * @returns {Promise<{ tanks: number, builds: number }>} once every audit finished; throws when any audit failed
+ *   carry?: Record<string, object>, log?: typeof console.log, logError?: typeof console.error }} pass `carry`: the
+ *   receipt's carried rows (default: its table in docs/geometry-gate/fleet-carry.json, none for an unlisted name)
+ * @returns {Promise<{ tanks: number, builds: number, carried: number }>} once every audit finished; throws on a failing
+ *   row without a carry or a carried row that passes
  */
-export async function runFleetPass({ name, build, ids, audits, createTank: create,
+export async function runFleetPass({ name, build, ids, audits, createTank: create, carry = readFleetCarry(name),
   log = console.log, logError = console.error }) {
   assert.equal(typeof create, 'function', `${name}: pass createTank from tankFactory.ts`);
   assert.ok(audits.length > 0 && new Set(audits.map((audit) => audit.name)).size === audits.length,
@@ -241,20 +247,51 @@ export async function runFleetPass({ name, build, ids, audits, createTank: creat
   for (const id of roster) await checkTank(id, entries, create, build, stats, fail);
   const { builds, buildMs, guardMs } = stats;
   for (const entry of entries) {
-    if (entry.failed) continue;
+    if (!entry.audit) continue;
     const at = performance.now();
-    try { await entry.audit.finish?.(); } catch (error) { fail(entry, 'fleet', error); }
-    finally { entry.ms += performance.now() - at; }
+    try { await entry.audit.finish?.(); } catch (error) {
+      if (Array.isArray(error?.rows) && error.rows.length) {
+        for (const row of error.rows) fail(entry, row.id, new assert.AssertionError({ message: `${row.id}: ${row.message}` }));
+      } else fail(entry, 'fleet', error);
+    } finally { entry.ms += performance.now() - at; }
   }
   const seconds = (ms) => `${(ms / 1000).toFixed(1)} s`;
   log(`[fleet-pass] ${name}: ${roster.length} tanks, ${builds} builds ${seconds(buildMs)}, guards ${seconds(guardMs)}, `
     + `audits ${entries.map((entry) => `${entry.name} ${seconds(entry.ms)}`).join(', ')}; ${seconds(performance.now() - started)}`);
-  if (failures.length) {
-    for (const failure of failures) logError(`\n[fleet-pass] ${name}: ${failure.audit} at ${failure.id}:`, failure.error);
-    throw new assert.AssertionError({
-      message: `${name}: ${new Set(failures.map((failure) => failure.audit)).size} of ${entries.length} fleet audits failed\n`
-        + failures.map((failure) => `  [${failure.audit}] ${failure.id}: ${messageOf(failure.error)}`).join('\n'),
-    });
+  const inRoster = new Set(roster);
+  const measured = (key) => {
+    const [audit, id] = [key.slice(0, key.indexOf(' ')), key.slice(key.indexOf(' ') + 1)];
+    const entry = entries.find((candidate) => candidate.name === audit);
+    if (!entry) return false;
+    if (id === 'setup') return true;
+    if (!entry.audit) return false; // its setup failed: nothing after it ran
+    return id === 'fleet' || (inRoster.has(id) && (!entry.covers || entry.covers.has(id)));
+  };
+  const firstOf = new Map();
+  for (const failure of failures) {
+    const key = carryKey(failure.audit, failure.id);
+    if (!firstOf.has(key)) firstOf.set(key, failure);
   }
-  return { tanks: roster.length, builds };
+  const { fresh, carried, healed, orphaned } = judgeFleetCarry({ failing: firstOf.keys(), carry, measured,
+    audits: entries.map((entry) => entry.name) });
+  if (carried.length) log(`[fleet-pass] ${name}: ${carried.length} carried red row(s) still red (${FLEET_CARRY_FILE})`);
+  if (fresh.length || healed.length || orphaned.length) {
+    const freshFailures = fresh.map((key) => firstOf.get(key));
+    for (const failure of freshFailures) logError(`\n[fleet-pass] ${name}: ${failure.audit} at ${failure.id}:`, failure.error);
+    const lines = [];
+    if (fresh.length) {
+      lines.push(`${name}: ${new Set(freshFailures.map((failure) => failure.audit)).size} of ${entries.length} fleet audits failed`);
+      lines.push(...freshFailures.map((failure) => `  [${failure.audit}] ${failure.id}: ${messageOf(failure.error)}`));
+    }
+    if (healed.length) {
+      lines.push(`${name}: ${healed.length} carried row(s) pass now; delete them from docs/geometry-gate/fleet-carry.json`);
+      lines.push(...healed.map((key) => `  [${key.replace(' ', '] ')}: carried, passes now`));
+    }
+    if (orphaned.length) {
+      lines.push(`${name}: ${orphaned.length} carried row(s) name an audit this receipt no longer runs`);
+      lines.push(...orphaned.map((key) => `  [${key.replace(' ', '] ')}: no such audit`));
+    }
+    throw new assert.AssertionError({ message: lines.join('\n') });
+  }
+  return { tanks: roster.length, builds, carried: carried.length };
 }
