@@ -18,7 +18,7 @@
 // tool, its children and a GPU step's page read the same moved rows. What a step writes is judged: its table rows and the
 // bytes of its files and `writes` (icons' images and drawings), each put back after every run. An output that follows the
 // move must be keyed: the table, or a projection of it that keeps every moved field. An output that differs between the
-// two plain runs is reported, never judged. `unnamed` moves, for each step, every module or json table its rows do not
+// two plain runs is reported, never judged; a written JSON file is compared with its generatedAt stamps masked. `unnamed` moves, for each step, every module or json table its rows do not
 // key, one at a time. A step's own output tables are never moved for it. A GPU step (name it in --steps) runs inside a
 // render hold (with-capture-lock).
 import { execFile } from 'node:child_process';
@@ -29,7 +29,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { computeState, readRows } from './fingerprint.mjs';
 import { expandGlobs } from './globs.mjs';
-import { moveTableOnDisk } from './rows-move.mjs';
+import { moveTableOnDisk, writtenDigest } from './rows-move.mjs';
 
 const args = process.argv.slice(2);
 const value = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -54,6 +54,8 @@ const run = (step, extra) => new Promise((done) => {
   }, (error, stdout, stderr) => done({ error: error ? `exit ${error.code ?? 1}: ${String(stderr).trim().split('\n').slice(-2).join(' / ')}` : null, stderr: String(stderr) }));
 });
 const hashOf = (path) => (existsSync(path) ? createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16) : 'absent');
+/** What a run wrote, as compared between runs: JSON with its generatedAt stamps masked (rows-move.mjs writtenDigest). */
+const digestOf = (path) => (existsSync(path) ? writtenDigest(path, readFileSync(path)) : 'absent');
 const rowsOf = (step) => {
   const all = readRows(root, env, tableModule).rows;
   return step.outputs.flatMap((name) => ids.map((id) => [`${name}[${id}]`, all[name]?.[id] ?? 'absent']));
@@ -128,7 +130,7 @@ if (moves) {
       }
       for (const file of before.keys()) if (!existsSync(join(root, file))) copyFileSync(join(backup, file), join(root, file));
     };
-    const outputsOf = () => [...rowsOf(step), ...written().map((file) => [`file ${file}`, hashOf(join(root, file))]),
+    const outputsOf = () => [...rowsOf(step), ...written().map((file) => [`file ${file}`, digestOf(join(root, file))]),
       ...[...before.keys()].filter((file) => !existsSync(join(root, file))).map((file) => [`file ${file}`, 'absent'])];
     try {
       for (const move of plan) {

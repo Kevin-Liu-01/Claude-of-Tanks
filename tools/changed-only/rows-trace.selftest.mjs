@@ -14,6 +14,9 @@
 //     public/icons/<id>.json from the crew rows fails until its rowReads name crew; control: named, it passes; the files
 //     it wrote are put back after every run. (Before: rows-perturb.mjs moved rows inside the tool's process alone, and
 //     compared table rows alone, so such a step read "does not follow" whatever it drew.)
+// R18 (follow-up) a written JSON file is compared with its generatedAt stamps masked: a page that stamps generatedAt into its
+//     drawing reads stable across two plain runs and passes keyed. Control: the same stamp under another name reads
+//     "differs between two plain runs". The files are put back byte for byte.
 // The entry names a rows tool may import (steps.mjs ROWS_ENTRY_EXPORTS) are data on the real fleet, never functions.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -77,6 +80,21 @@ assert.equal(result.rc, 0, `R17 control: naming crew, it passes:\n${result.out}`
 assert.match(result.out, /rows page crew: \d+ numbers moved; follows on \d+ \(keyed\)/, 'R17 control: it follows, keyed');
 assert.equal(fixture.read('src/vehicles/crew.generated.ts'), crewBefore, 'R17: the moved table is put back on disk, byte for byte');
 
+// R18: a drawing stamped with its run's clock
+const stampedDraw = (key) => ["import { mkdirSync, writeFileSync } from 'node:fs';",
+  "import { createTank } from '../src/vehicles/tankFactory.ts';",
+  "mkdirSync('public/icons', { recursive: true });",
+  `for (const id of process.argv[2].split(',')) writeFileSync(\`public/icons/\${id}.json\`, JSON.stringify({ ${key}: process.hrtime.bigint().toString(), crew: createTank(id).crew }));`, ''].join('\n');
+const pageKeyed = { COT_ROWS_FIXTURE_STEPS: JSON.stringify({ page: { rowReads: ['crew'] } }) };
+result = withTool('tools/page-draw.mjs', stampedDraw('generatedAt'), () => trace(['--steps=page', '--ids=a1,b1', '--rows=crew'], pageKeyed));
+assert.equal(result.rc, 0, `R18: a generatedAt stamp is masked:\n${result.out}`);
+assert.match(result.out, /rows page crew: \d+ numbers moved; follows on \d+ \(keyed\)/, 'R18: the moved rows are still judged');
+assert.equal(drawn(), committedDrawing, 'R18: the stamped files are put back byte for byte');
+result = withTool('tools/page-draw.mjs', stampedDraw('stamp'), () => trace(['--steps=page', '--ids=a1,b1', '--rows=crew'], pageKeyed));
+assert.equal(result.rc, 1, 'R18 control: a stamp under another name is not masked');
+assert.match(result.out, /file public\/icons\/a1\.json differs between two plain runs \(not judged\)/, 'R18 control: reported unstable');
+assert.equal(drawn(), committedDrawing, 'R18 control: put back');
+
 // the unstable control
 result = withTool('tools/gen-crew.mjs', crewTool({ body: 'const seat = () => Math.random();' }), () => trace(['--steps=crew', '--ids=a1', '--rows=aux']));
 assert.match(result.out, /differs between two plain runs \(not judged\)/, 'R15: rows that differ between plain runs are reported');
@@ -98,4 +116,5 @@ rmSync(root, { recursive: true, force: true });
 rmSync(fixture.cacheDir, { recursive: true, force: true });
 console.log('changed-only rows-trace.selftest: PASS (R14 coverage passes its closure, fails a builder hook and an unmarked tool; '
   + 'R15 omitted fields unread, whole table keyed, a planted omitted read fails, the seat trace fails an unnamed reader; '
-  + `R17 a page process drawing moved rows on disk fails unnamed, passes named, its files put back; ${Object.values(ROWS_ENTRY_EXPORTS).flat().length} entry names are data)`);
+  + `R17 a page process drawing moved rows on disk fails unnamed, passes named, its files put back; `
+  + `R18 a generatedAt stamp is masked, control: another stamp reads unstable; ${Object.values(ROWS_ENTRY_EXPORTS).flat().length} entry names are data)`);

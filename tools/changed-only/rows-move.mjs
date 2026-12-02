@@ -4,6 +4,7 @@
 // table. Here the table's file itself is rewritten for the moved run and put back after it, so a Node tool, its children and
 // a browser page read the same moved rows. Every non-integer number +0.01 (a seat 1 cm), or only under the named fields of
 // each row; integers (counts, indices) stay. First-party tooling: Kevin B. Liu.
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -36,6 +37,22 @@ export function movedNumbers(rows, fields) {
     else walk(row);
   }
   return count;
+}
+
+/**
+ * A written file's digest for comparing runs (arch-30b follow-up): a JSON file with every `generatedAt` field masked, at
+ * any depth (a run's own clock: docs/geometry-gate/ledger.json stamps one each run, so two plain runs read different and
+ * the move was never judged), any other file, or JSON that does not parse, its bytes. Putting a file back compares raw
+ * bytes, never this.
+ */
+export function writtenDigest(path, bytes) {
+  const sha = (data) => createHash('sha256').update(data).digest('hex').slice(0, 16);
+  if (!path.endsWith('.json')) return sha(bytes);
+  let parsed;
+  try { parsed = JSON.parse(bytes.toString('utf8')); } catch { return sha(bytes); }
+  const mask = (value) => (Array.isArray(value) ? value.map(mask) : value && typeof value === 'object'
+    ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'generatedAt' ? 'masked' : mask(item)])) : value);
+  return sha(JSON.stringify(mask(parsed)));
 }
 
 /**
