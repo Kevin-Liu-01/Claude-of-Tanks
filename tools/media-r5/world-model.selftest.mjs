@@ -171,6 +171,28 @@ assert.ok(veilRun(veiled).ms >= VEIL_MS && veilFaults(veiled).length === 1 && /h
   `a blast toward the lens veils the hull for a second (${JSON.stringify(veilRun(veiled))})`);
 assert.deepEqual(veilFaults(shotAt(20, true)), [], `the same blast from behind the hull veils nothing (${JSON.stringify(veilRun(shotAt(20, true)))})`);
 assert.equal(veilRun(shotAt(-20, false)).ms, 0, 'nothing fired, nothing veils');
+// (281, s335's refilm of d74d01566e: on the frames its lower hull a ghost in smoke at 2.7-4.3 s, the bar at 0.05) The game
+// layer's own muzzle blast (blastRecipes.ts: the propellant cloud, and on snow the dust round the hull's front) is part
+// of the veil. Planted: that plan as filmed, about the hero: a Strv 152 stopped on snow fires its 152 mm, and the lens
+// rises from 16 m off its front quarter (26 degrees off the bore) to 35 m out and 12 m up, as the take's crane did. Its
+// run passes the second. Controls: the same lens mirrored onto the rear quarter (as the clean takes stand), and the
+// same shot on the front quarter with nothing fired.
+const s335At = (side, fired) => {
+  const at = (dx, y, dz) => [side * dx, y, 30 + side * dz];
+  return lensReport({ ...scene, map: 'winter',
+    actors: [{ name: 'hero', id: 'strv152', pos: [0, 30], facingDeg: 70.8, turretDeg: -0.9, gunDeg: 1 }],
+    effects: fired ? [{ type: 'fire', actor: 'hero', tMs: 500, params: { slot: 0 } }] : [],
+    storyboard: { ...scene.storyboard, durationMs: 4000, actorTracks: [], shots: [
+      { id: 'a', tMs: 600, pos: at(12.5, 2.1, 9.9), lookAt: [0, 1.1, 30], fov: 31, transition: 'linear' },
+      { id: 'b', tMs: 1600, pos: at(15.8, 5.8, 16.7), lookAt: [0, 1.1, 30], fov: 27, transition: 'linear' },
+      { id: 'c', tMs: 2600, pos: at(18.4, 11.8, 27.3), lookAt: [0, 1.1, 30], fov: 20, transition: 'linear' },
+    ] } }, model);
+};
+const s335 = s335At(1, true);
+assert.ok(veilRun(s335).ms >= VEIL_MS && /hero's fire/.test(veilRun(s335).by),
+  `s335's plan: its own blast's cloud veils the hull for a second (${JSON.stringify(veilRun(s335))})`);
+assert.deepEqual(veilFaults(s335At(-1, true)), [], `the lens on the rear quarter: no veil (${JSON.stringify(veilRun(s335At(-1, true)))})`);
+assert.equal(veilRun(s335At(1, false)).ms, 0, 'nothing fired, nothing veils');
 
 // The hero's frame share (281, the crane-outs and the high, far long lens): a hull parked 12 m from a 2 m lens holds the
 // frame in every beat; from 60 m and 25 m up it is a speck all take, and a lens pulling out to there loses its last beat.

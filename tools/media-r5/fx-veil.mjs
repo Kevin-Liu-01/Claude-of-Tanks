@@ -7,8 +7,19 @@
 // sightline's veil is the cards it passes through, each a soft disc facing the lens at its opacity then, composited:
 // 1 - the product of what each lets through. The additive pools (fire, flash) light the frame and hide nothing; the
 // wrecks' slow smoke columns and the ground fires (emitters) climb clear of the hull and are fx-cover.mjs's.
+// (281, s335's refilm: its lower hull a ghost in smoke at 3-4 s on the frames while this read 0.05) A gun's shot also
+// raises the game layer's own muzzle blast (effects.ts muzzleFlash -> blastRecipes.ts muzzleBlast, simulated media in
+// volumeMedia.ts): the propellant cloud, the brake's lobes, and on loose ground (snow, sand) the dust sheet and the
+// cloud round the hull's front. Those puffs are replayed too, through the recipe itself, and move, grow and fade by the
+// volume layer's own law (its wind: worldWind.ts's fixed lean; its near fade: from the puff's centre, by its size).
+// Known gaps: the game layer's other media are not replayed yet — a knockout's (effects.ts destruction: killFireball,
+// killDust, dustSurge), a burst's on the ground (groundBurst, craterEjecta) and the hulls' track skirts (trackSkirt) —
+// so a veil from those reads short; the lane takes' frames still separate on the muzzle blasts alone (281). The ground
+// under a muzzle is snow on SNOW_MAPS and soil elsewhere (the map's classifyTerrain is not in the world model).
 // Pure: a scene and a world model in, the cards out (cached per scene).
 import { cineRng, cineSeed, debrisBurst, fireball, heBurst, muzzleBlast, shockwave, trackDustPacket } from '../../src/fx/cinematicRecipes.ts';
+import { muzzleBlast as mediaMuzzleBlast } from '../../src/fx/blastRecipes.ts';
+import { makeVolumePuff } from '../../src/fx/volumeMedia.ts';
 import { sampleActorTrack } from '../../src/game/studioTimeline.ts';
 import { hullOf } from './route-check.mjs';
 
@@ -21,6 +32,9 @@ const SNOW_MAPS = new Set(['winter', 'alpine', 'whiteout']);
 /** cinematicFx.ts track dust: a packet every 0.42 m of track, on the 60 Hz grid. */
 const TRACK_SPACING_M = 0.42, TRACK_TICK_S = 1 / 60;
 const TONE = { light: [0.6, 0.55, 0.48], dark: [0.4, 0.36, 0.3], snow: false, wet: false };
+/** The volume media's wind (worldWind.ts FALLBACK_X/Z, m/s) and its near fade (volumeMedia.ts uNearFade: from the
+ *  puff's centre, from 0.8 m + a quarter of its size to 3.4 m + 0.6 of it). */
+const MEDIA_WIND = [1.6, 0.55], MEDIA_NEAR = [0.8, 3.4], MEDIA_SHEAR_K = 0.03;
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** An actor's pose at tMs: { x, z, yaw, turret, gun } (its track, else where it stands). */
@@ -56,6 +70,20 @@ export function fxCards(scene, model, { trackDust = true } = {}) {
   const night = scene.meta?.time === 'night' ? 1 : 0;
   const ctxFor = (id, salt) => ({ sink, world, env: { night, nowS: 0 }, rng: cineRng(cineSeed(seed, id, salt)), shift: 0,
     pulse() {}, addEmitter() {}, scorch() {}, shockRing() {} });
+  // the game layer's blast context: its media puffs kept as cards (vol), its light, sparks and chunks hide nothing
+  const noop = () => {};
+  const blastCtx = (id) => {
+    const rng = cineRng(cineSeed(seed, id, 21));
+    return { rand: rng, groundY: (x, z) => model.heightAt(x, z), tier: 1, distBoost: () => 1,
+      m: makeVolumePuff(), k: {}, lp: { pos: [0, 0, 0], vel: [0, 0, 0] }, ls: { pos: [0, 0, 0], vel: [0, 0, 0] }, lj: { pos: [0, 0, 0], vel: [0, 0, 0] },
+      chunk: noop, flash: noop, fire: noop, sparks: noop, jet: noop, shockRing: noop, lightPulse: noop, glow: noop,
+      media(m) {
+        if (!(m.density > 0)) return;
+        cards.push({ vol: 1, pool: 'media', b: base + m.birthOffset, x: m.x, y: m.y, z: m.z, vx: m.vx, vy: m.vy, vz: m.vz, k: m.drag,
+          rise: m.rise, windK: m.windK, g: m.grav, life: m.life, s0: m.size0, s1: m.size1, ge: m.growExp, a: m.density,
+          fi: m.fadeIn, fo: m.fadeOut, by });
+      } };
+  };
   // the Studio names an unnamed effect fx<n> in time order (take-bars.mjs's census): its seed's id
   let seq = 1;
   const named = [...(scene.effects ?? [])].sort((a, b) => (a.tMs ?? 0) - (b.tMs ?? 0)).map((e) => {
@@ -76,7 +104,11 @@ export function fxCards(scene, model, { trackDust = true } = {}) {
       const [hl, , reach = hl + 2.4, heightM = 2.4, caliber = 120] = hullOf(q.a.id), gy = (model.supportAt ?? model.heightAt)(q.x, q.z);
       const yaw = q.yaw + q.turret * Math.PI / 180, pitch = q.gun * Math.PI / 180;
       const dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
-      muzzleBlast(ctxFor(id, 1), q.x + dir[0] * reach, gy + heightM * 0.8 + dir[1] * reach, q.z + dir[2] * reach, dir[0], dir[1], dir[2], p.caliberMm ?? caliber);
+      const mx = q.x + dir[0] * reach, my = gy + heightM * 0.8 + dir[1] * reach, mz = q.z + dir[2] * reach;
+      muzzleBlast(ctxFor(id, 1), mx, my, mz, dir[0], dir[1], dir[2], p.caliberMm ?? caliber);
+      // the game layer's (effects.ts: surface by classifyTerrain, nearAtt 1 off the scope)
+      mediaMuzzleBlast(blastCtx(id), { x: mx, y: my, z: mz, dx: dir[0], dy: dir[1], dz: dir[2], caliberMm: p.caliberMm ?? caliber,
+        surface: snow ? 'snow' : 'soil', birthOffset: 0, nearAtt: 1 });
     } else if (e.type === 'explosion') {
       const at = xzOf(e) ?? (e.actor ? [poseOf(scene, e.actor, e.tMs)?.x, poseOf(scene, e.actor, e.tMs)?.z] : null);
       if (!at || at[0] == null) continue;
@@ -164,6 +196,19 @@ export function cardsAt(cards, tS, out = []) {
   for (const c of cards) {
     const age = tS - c.b;
     if (age <= 0 || age >= c.life) continue;
+    if (c.vol) {
+      // volumeMedia.ts's law: toward the wind (by windK) and the rise, drag k; the shear; size on its grow curve; the
+      // density in over fadeIn s and eroded from fadeOut of its life
+      const u = age / c.life, k = Math.max(c.k, 1e-3), s = (1 - Math.exp(-k * age)) / k;
+      const tx = MEDIA_WIND[0] * c.windK, tz = MEDIA_WIND[1] * c.windK;
+      const y = c.y + c.rise * age + (c.vy - c.rise) * s + 0.5 * c.g * age * age, up = Math.max(0, y - c.y) * MEDIA_SHEAR_K * age * c.windK;
+      const size = c.s0 + (c.s1 - c.s0) * (1 - Math.pow(1 - u, Math.max(c.ge, 0.3)));
+      const a = c.a * (c.fi > 0 ? smooth(0, c.fi, age) : 1) * (1 - smooth(c.fo, 1, u));
+      if (a < 0.01) continue;
+      out.push({ x: c.x + tx * age + (c.vx - tx) * s + MEDIA_WIND[0] * up, y, z: c.z + tz * age + (c.vz - tz) * s + MEDIA_WIND[1] * up,
+        r: size / 2, a, pool: c.pool, by: c.by, near: [MEDIA_NEAR[0] + 0.25 * size, MEDIA_NEAR[1] + 0.6 * size] });
+      continue;
+    }
     const u = age / c.life, s = c.k > 1e-4 ? (1 - Math.exp(-c.k * age)) / c.k : age;
     const a = c.a * smooth(0, 0.12, u) * (1 - smooth(0.5, 1, u));
     if (a < 0.01) continue;
@@ -189,7 +234,9 @@ export function veilOn(alive, eye, p, { skipNearM = 1.5 } = {}) {
     // the lens fade is a vertex's (particles.ts nearFade(wpos) at each corner of the card, interpolated across it): a
     // card metres wide beside the lens keeps its corners past the fade and is drawn nearly whole
     const corner = Math.sqrt(w[0] * w[0] + w[1] * w[1] + w[2] * w[2] + 2 * c.r * c.r);
-    const q = off / c.r, cover = c.a * (1 - q * q) * smooth(NEAR_FADE_M[0], NEAR_FADE_M[1], corner);
+    // (a volume puff fades by its centre's distance, against its own size: volumeMedia.ts)
+    const fade = c.near ? smooth(c.near[0], c.near[1], Math.hypot(...w)) : smooth(NEAR_FADE_M[0], NEAR_FADE_M[1], corner);
+    const q = off / c.r, cover = c.a * (1 - q * q) * fade;
     through *= 1 - Math.min(0.98, cover);
     if (through < 0.01) break;
   }

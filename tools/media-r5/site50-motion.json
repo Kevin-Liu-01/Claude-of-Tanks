@@ -36869,9 +36869,10 @@
   }
  },
  "335": {
-  "note": "flank-left[45,25]/column/stop at 0 m/s; leadRevealR",
+  "note": "flank-left[45,25]/column/stop at 0 m/s; raisedPull34R; 1 tanks",
   "rail": "spline",
   "travelS": 1.5,
+  "count": 1,
   "routes": {
    "hero": {
     "pts": [
@@ -36896,68 +36897,54 @@
     "tMs": 0,
     "frame": "travel",
     "lookFrame": "travel",
-    "orbit": 8,
-    "radius": 11,
-    "lift": 1.8,
-    "fov": 34,
+    "orbit": 24,
+    "radius": 10.5,
+    "lift": 4.2,
+    "fov": 41.3,
     "lookHero": [
      0,
-     0,
-     1.8
+     2.5,
+     2.2
     ]
    },
    {
-    "tMs": 2310,
+    "tMs": 3300,
     "frame": "travel",
     "lookFrame": "travel",
-    "orbit": 21.5,
-    "radius": 17.6,
-    "lift": 3.24,
-    "fov": 30.3,
+    "orbit": 34,
+    "radius": 14,
+    "lift": 5.2,
+    "fov": 32.6,
     "lookHero": [
      0,
-     1,
-     1.8
-    ]
-   },
-   {
-    "tMs": 4620,
-    "frame": "travel",
-    "lookFrame": "travel",
-    "orbit": 41.75,
-    "radius": 39.050000000000004,
-    "lift": 15.9,
-    "fov": 16.9,
-    "lookHero": [
-     0,
-     0,
-     1.5
+     2.5,
+     2.2
     ]
    },
    {
     "tMs": "end",
     "frame": "travel",
     "lookFrame": "travel",
-    "orbit": 53,
-    "radius": 60,
-    "lift": 30,
-    "fov": 12.8,
+    "orbit": 44,
+    "radius": 18,
+    "lift": 6.4,
+    "fov": 26,
     "lookHero": [
      0,
-     0,
-     1.2
+     2.5,
+     2.2
     ]
    }
   ],
   "checks": {
-   "lens": "11–60 m",
-   "climb": 28.3,
+   "lens": "10–18 m",
+   "climb": 2.2,
    "front": 1,
    "inFrame": 1,
    "blocked": 0,
-   "sweet": 0.28,
-   "bad": 0.49,
-   "candidates": 20
+   "sweet": 0,
+   "bad": 0,
+   "candidates": 14
   }
  },
  "336": {
