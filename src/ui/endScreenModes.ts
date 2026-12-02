@@ -71,7 +71,7 @@ export const END_SCREEN_MODES: Readonly<Record<GameModeId, EndScreenModeView>> =
   combined_arms: view({ tiles: ['zones', 'kills', 'callIns', 'droneKills', 'strikeKills', 'dealt'], details: ['accuracy', 'pens', 'received'],
     headline: 'mode' }),
   // Sword Tanks (sword-tanks-281): blades only, no rounds: what the blade dealt and took, no accuracy or penetrations
-  sword_tanks: view({ tiles: ['kills', 'dealt', 'assist', 'received', 'deaths', 'spotted'], details: ['received'] }),
+  sword_tanks: view({ tiles: ['kills', 'dealt', 'received', 'assist', 'deaths', 'spotted'], details: [] }),
   // a practice or tutorial session keeps no record; when one does show the report it reads as a standard battle's
   proving_ground: view({ tiles: ['dealt', 'kills', 'accuracy', 'pens', 'fired', 'blocked'], details: ['modules', 'received'] }),
   training: view({ tiles: ['dealt', 'kills', 'accuracy', 'spotted', 'assist', 'blocked'] }),
@@ -187,7 +187,7 @@ export function headlineScore(view: EndScreenModeView, report: ModeEndReport | n
 
 /** The outcome reasons that have their own line, by result (endScreen.outcome.<reason>.<result>). */
 export const OUTCOME_REASONS: Readonly<Record<string, readonly ('victory' | 'defeat')[]>> = Object.freeze({
-  flag_limit: ['victory', 'defeat'], score_limit: ['victory', 'defeat'], drone_score_limit: ['victory', 'defeat'],
+  flag_limit: ['victory', 'defeat'], score_limit: ['victory', 'defeat'], kill_limit: ['victory', 'defeat'],
   goal_limit: ['victory', 'defeat'], line_held: ['victory', 'defeat'], assault_overrun: ['victory', 'defeat'],
   horde_overrun: ['defeat'], juggernaut_destroyed: ['victory', 'defeat'], juggernaut_survived: ['victory', 'defeat'],
   weapon_ladder_complete: ['victory', 'defeat'], escort_extracted: ['victory'], escort_lost: ['defeat'], escort_time_expired: ['defeat'],
