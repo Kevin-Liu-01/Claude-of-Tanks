@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createStudioCinematics } from './cinematicFx.ts';
 import { createParticleSystem } from './particles.ts';
-import { cineRng, cineSeed } from './cinematicRecipes.ts';
+import { streamRng, streamSeed } from './fxStreams.ts';
 
 function fakePort() {
   const tex = () => new THREE.Texture();
@@ -134,7 +134,7 @@ assert.deepEqual(a.log.flashes, b.log.flashes, 'light pulses are deterministic')
 // 2. step-size independence: 4 ms, 2-8 ms jitter and capture interleaving
 const fine = run(() => 0.004);
 assertSame(a, fine, '16.67 ms vs 4 ms');
-const jitterRng = cineRng(99);
+const jitterRng = streamRng(99);
 const jitter = run(() => 0.002 + jitterRng() * 0.006, { captureEvery: 0.05 });
 assertSame(a, jitter, '16.67 ms vs 2-8 ms + captures');
 // The pooled explosion light at every sampled playhead comes from the same
@@ -182,8 +182,8 @@ assert.equal(a.log.lateFx, null, 'dispose releases the late-pass hook');
 assert.deepEqual(a.log.muzzle, [1, 1], 'dispose restores the battle muzzle exposure');
 
 // 6. stable effect seeds
-assert.equal(cineSeed(5000, 'fx1'), cineSeed(5000, 'fx1'));
-assert.notEqual(cineSeed(5000, 'fx1'), cineSeed(5000, 'fx2'));
-assert.notEqual(cineSeed(5000, 'fx1', 1), cineSeed(5000, 'fx1', 2));
+assert.equal(streamSeed(5000, 'fx1'), streamSeed(5000, 'fx1'));
+assert.notEqual(streamSeed(5000, 'fx1'), streamSeed(5000, 'fx2'));
+assert.notEqual(streamSeed(5000, 'fx1', 1), streamSeed(5000, 'fx1', 2));
 
 console.log('cinematicFx.selftest: deterministic, step-size independent (1/60, 4 ms, 2-8 ms + captures), budgets held');
