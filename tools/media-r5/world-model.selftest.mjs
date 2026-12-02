@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { worldModel, sightBlockers, insideRecord } from './world-model.mjs';
 import { hullOf, propProblems } from './route-check.mjs';
+import { studioWindOf } from './fx-veil.mjs';
 import { lensReport, absoluteShots, crushTimes, lensGrazes, LENS_GRAZE_SHARE, VEIL_MS, veilFaults, veilRun, veilPlanK, kthWorst, HERO_BEAT_FLOOR, heroShare, heroShareFaults } from './lens-check.mjs';
 
 // A synthetic battlefield in the lab's dump format: a flat 200 m square (one hill), and on the hero's lane a fence
@@ -177,11 +178,13 @@ assert.equal(veilRun(shotAt(-20, false)).ms, 0, 'nothing fired, nothing veils');
 // of the veil. Planted: that plan as filmed, about the hero: a Strv 152 stopped on snow fires its 152 mm, and the lens
 // rises from 16 m off its front quarter (26 degrees off the bore) to 35 m out and 12 m up, as the take's crane did. Its
 // run passes the second. Controls: the same lens mirrored onto the rear quarter (as the clean takes stand), and the
-// same shot on the front quarter with nothing fired.
+// same shot on the front quarter with nothing fired. (The take drifted on the winter wind it was filmed in, 205° at
+// 2.4 m/s; the case turns about the hull by the wind's turn since, so its cloud meets the lens as it did.)
+const POSED_WIND_DEG = 205, [windX, windZ] = studioWindOf('winter'), turn = Math.atan2(windZ, windX) - POSED_WIND_DEG * Math.PI / 180;
 const s335At = (side, fired) => {
-  const at = (dx, y, dz) => [side * dx, y, 30 + side * dz];
+  const at = (dx, y, dz) => [side * dx * Math.cos(turn) - side * dz * Math.sin(turn), y, 30 + side * dx * Math.sin(turn) + side * dz * Math.cos(turn)];
   return lensReport({ ...scene, map: 'winter',
-    actors: [{ name: 'hero', id: 'strv152', pos: [0, 30], facingDeg: 70.8, turretDeg: -0.9, gunDeg: 1 }],
+    actors: [{ name: 'hero', id: 'strv152', pos: [0, 30], facingDeg: 70.8 - turn * 180 / Math.PI, turretDeg: -0.9, gunDeg: 1 }],
     effects: fired ? [{ type: 'fire', actor: 'hero', tMs: 500, params: { slot: 0 } }] : [],
     storyboard: { ...scene.storyboard, durationMs: 4000, actorTracks: [], shots: [
       { id: 'a', tMs: 600, pos: at(12.5, 2.1, 9.9), lookAt: [0, 1.1, 30], fov: 31, transition: 'linear' },
