@@ -69,7 +69,8 @@ function killCentred(key, what, L) {
   if (k > BOUND) fails.push(`${what}: ${(k * 100).toFixed(1)}% of the hull's length off its centre`);
 }
 const ids = [...ALL_TANK_IDS];
-assert.equal(ids.length, 313, `the fleet's ${ids.length} ids (the brief's 313)`);
+// (polish-trio-281: 313 and the T-80U Irbis)
+assert.equal(ids.length, 314, `the fleet's ${ids.length} ids (the brief's 313, and the Irbis)`);
 const _w = new THREE.Vector3(), _c = new THREE.Vector3(), _e = new THREE.Vector3(), _l = new THREE.Vector3();
 for (const [n, id] of ids.entries()) {
   const spec = finalizeCombatAnatomy(getSpec(id)), cal = COMBAT_ANATOMY_CALIBRATIONS[id];

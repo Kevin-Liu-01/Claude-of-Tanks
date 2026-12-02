@@ -400,6 +400,14 @@
     "hull skirt_R": 3
    }
   },
+  "t80u_irbis": {
+   "faces": 0,
+   "deepestM": 0,
+   "held": {
+    "hull skirt_L": 1,
+    "hull skirt_R": 2
+   }
+  },
   "t80u_yun": {
    "faces": 0,
    "deepestM": 0,

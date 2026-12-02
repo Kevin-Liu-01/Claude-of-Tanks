@@ -985,6 +985,10 @@
    "name": "T-80U Husarz",
    "card": "/brand/og-r2/tanks/t80u_husarz-card.jpg"
   },
+  "t80u_irbis": {
+   "name": "T-80U Irbis",
+   "card": null
+  },
   "t80u_kursk": {
    "name": "T-80U Kursk",
    "card": "/brand/og-r2/tanks/t80u_kursk-card.jpg"

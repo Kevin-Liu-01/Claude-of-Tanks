@@ -10,7 +10,8 @@ import {crosswiseSolid} from './eraModuleKit.ts';
 import {nationalStationWidth,type NationalRoofLoadout,type NationalRoofMount} from '../nationalRoofConfig.ts';
 import type {NationalPintleSocket} from '../nationalDonorTurrets.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
-import {tankSeedId} from '../tankIdAliases.ts';
+import {NATIONAL_MODERNIZATION_CONFIG} from '../nationalModernizationConfig.ts';
+import {NATIONAL_LEGACY_CONFIG} from '../nationalLegacyConfig.ts';
 type Point=readonly[number,number,number];
 type Gun=ReturnType<typeof sourceMachineGun>;
 const {box,cylX,cylY,cylZ}=KIT;
@@ -133,10 +134,14 @@ function emplacementSeed(name:string):number {
 
 /** The 12.7 mm class each nation's concept station carries: the NSV family in Ukraine and Poland, the Kord in Russia,
  * the QJC-88 in China (MG_CLASSES). */
+// The station's heavy machine gun is a nation item, like the markings (polish-trio-281, Main 2026-12-01): the config row's
+// package picks it, never the id's spelling (it read the schema-1 nation prefix until then). A station outside the national
+// configs (the Longwei family's) keeps the NSVT it drew.
+const MG_CLASS_BY_PACKAGE:Readonly<Record<string,MgClassKey>>={ru:'kord',cn:'qjc88',pl:'nsvt',ua:'nsvt'};
+const PACKAGE_BY_ID:ReadonlyMap<string,string>=new Map([...NATIONAL_MODERNIZATION_CONFIG,...NATIONAL_LEGACY_CONFIG].map(c=>[c.id,c.package]));
 function nationalMgClass(P:TankBuilderPort):MgClassKey {
- // The nation prefix is schema-1 vocabulary (tankIdAliases.ts): the rename drops ua_/pl_/cn_/ru_ from these ids.
- const nation=tankSeedId(String(P.spec?.id??'')).split('_')[0];
- return nation==='ru'?'kord':nation==='cn'?'qjc88':'nsvt';
+ const pkg=PACKAGE_BY_ID.get(String(P.spec?.id??''));
+ return pkg?MG_CLASS_BY_PACKAGE[pkg]:'nsvt';
 }
 
 /** The fleet heavy machine gun in an open cradle: receiver centred where the old receiver block stood (z - 0.08),

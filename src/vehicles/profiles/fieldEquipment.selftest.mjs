@@ -79,8 +79,8 @@ for(const quality of ['high','low'])for(const id of rearIds){
 }
 // Owner-requested attachment revisions: retain real contact and articulation.
 // (national-realism-280: the Bars-M and Bulat-M left this loop: on their base vehicles' turrets they carry the T-80U's and
-// the T-72B3M's own sights, not the national cheek optics)
-for(const quality of ['high','low'])for(const id of ['leo2a5m','leo2a5','ua_challenger2','m1a3','challenger3','challenger1_mk3','t72b3m_kunlun']){
+// the T-72B3M's own sights, not the national cheek optics; polish-trio-281: the heavy cast kit's T-80U and T-72B3M carry them)
+for(const quality of ['high','low'])for(const id of ['leo2a5m','leo2a5','ua_challenger2','m1a3','challenger3','challenger1_mk3','t72b3m_kunlun','t80u_irbis']){
  await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
  const tank=createTank(id,null,{quality,proceduralOnly:true,geometryReceipt:true,camoSeed:4242}),mat=new MeshBasicMaterial({side:DoubleSide});
  try{
@@ -111,11 +111,11 @@ for(const quality of ['high','low'])for(const id of ['leo2a5m','leo2a5','ua_chal
    }
    assert(turret.getObjectByName('turretOpenLattice'),'physical open cage stock exists');
   }
-  if(id==='t72b3m_kunlun'){
+  if(['t72b3m_kunlun','t80u_irbis'].includes(id)){
    const receipt=turret.userData.cheekOptics;assert.equal(receipt.anchors.length,2);
    const lens=new Mesh(turret.getObjectByName('turretGlass').geometry,mat);lens.updateMatrixWorld();
    // Owner 2026-10-15 (VEH-20): the Kunlun's Shtora heads flank the Type 96B mantlet (chinaDonorTurretKit.ts).
-   const [eyeX,eyeY]=[.6,.205];
+   const [eyeX,eyeY]=id==='t72b3m_kunlun'?[.6,.205]:[.9,.43];
    for(const [x,y,z]of receipt.anchors){
     assert.equal(Math.abs(x),eyeX);assert.equal(y,eyeY);
     const hit=new Raycaster(new Vector3(x,y,z+.6),new Vector3(0,0,-1),0,.4).intersectObject(lens)[0];

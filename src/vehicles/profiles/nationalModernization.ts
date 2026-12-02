@@ -9,6 +9,7 @@ import {buildT72B3XRunningGear,buildT72B3XFenders,buildT72B3XHullCore,buildT72B3
 import {buildRussiaDonorKit} from './russiaDonorTurretKit.ts';
 import {buildZoriaDonorKit} from './zoriaDonorKit.ts';
 import {buildNationalPoland} from './nationalPoland.ts';
+import {buildNationalHeavyCast} from './nationalHeavyCast.ts';
 import {buildHetmanII} from './hetmanII.ts';
 import {buildZubrII} from './zubrII.ts';
 import {NATIONAL_LEGACY_CONFIG} from '../nationalLegacyConfig.ts';
@@ -19,6 +20,7 @@ import {NATIONAL_ROOF_LOADOUTS} from '../nationalRoofConfig.ts';
 import {NATIONAL_MODERNIZATION_CONFIG,type NationalModernizationConfig} from '../nationalModernizationConfig.ts';
 import {NATIONAL_GUN_PIVOT,NATIONAL_BARREL_LENGTH} from '../nationalModernizationDesign.ts';
 import {NATIONAL_POLAND_DESIGNS} from '../nationalPolandDesign.ts';
+import {NATIONAL_HEAVY_CAST_DESIGNS} from '../nationalHeavyCastDesign.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
 import {addNationalMantlet,nationalGland} from './nationalMantlet.ts';
 import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
@@ -149,17 +151,22 @@ function* build(P:TankBuilderPort,c:NationalModernizationConfig):TankProfileBuil
   return;
  }
  // Release 227: every Chinese concept carries a donor fleet turret (nationalDonorTurrets.ts); the cast CN turrets are gone.
- // VEH-21 and national-realism-280: so does every Ukrainian and Russian one. The Polish Husarz is the cast path's last.
- if(c.kit!=='pl')throw new Error(`${c.id}: the ${c.kit} concepts carry donor turrets (nationalDonorTurrets.ts)`);
- buildNationalPoland(P,c);
+ // VEH-21 and national-realism-280: so does every Ukrainian and Russian one. The cast path keeps the Polish kit (Husarz,
+ // Wilk) and the heavy cast kit (polish-trio-281: the Irbis, Szabla and Baszta, nationalHeavyCast.ts).
+ if(c.kit!=='pl'&&c.kit!=='heavy')throw new Error(`${c.id}: the ${c.kit} concepts carry donor turrets (nationalDonorTurrets.ts)`);
+ (c.kit==='heavy'?buildNationalHeavyCast:buildNationalPoland)(P,c);
  yield 'national-package';
  P.add('turret',cylY(.94,.94,.20,64),0,.005,0);
  mainWeapon(P,c);
  const floodlight=NATIONAL_GUN_FLOODLIGHTS[c.id];
  if(floodlight)addGunFloodlight(P,floodlight);
  yield 'main-weapon';
- const d=NATIONAL_POLAND_DESIGNS[c.model],l=NATIONAL_ROOF_LOADOUTS[c.id];
+ const model:number=c.model,d=(c.kit==='heavy'?NATIONAL_HEAVY_CAST_DESIGNS:NATIONAL_POLAND_DESIGNS)[model],l=NATIONAL_ROOF_LOADOUTS[c.id];
  nationalRoofSystems(P,l);nationalRoofWeapon(P,d.rws,d.cupola,l);
+ // the heavy cast T-72s' rear stores, as the Bulat-M and Bastion-M carried them (2026-10-26 owner: the two fuel drums
+ // across the upper rear slope)
+ if(c.kit==='heavy'&&model===1)addRearFieldStowage(P,false);
+ if(c.kit==='heavy'&&model>0)addRearSlopeFuelDrums(P);
  P.topY=d.roofY;
  P.hullG.userData.familyRebuild={donor:c.donor,package:c.package,model:c.model,revision:6,concept:true,
   preserved:'native-hull-core-running-gear-and-fenders',primaryHull:'donor-with-add-on-modernization',primaryTurret:'cast-ancestry-with-national-armor'};

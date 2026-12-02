@@ -235,6 +235,8 @@ const laterChannelCounts = {
   t80u_husarz: 3, t72b3m_wilk: 3, t72b3_zubr: 3,
   t80u_yun: 3, t72b3m_kunlun: 3, t72b3_qilin: 3,
   t80u_bars_m: 3, t72b3m_bulat_m: 3, t72b3_bastion_m: 3,
+  // polish-trio-281: the heavy cast concepts
+  t80u_irbis: 3,
   // 2026-10-02 (main): the two preserved-design national successors carry the same three channels.
   t72b3m_hetman_ii: 3, t72b3_zubr_ii: 3,
   // (the Type 10 Kaitaku, 1cb19b32da/8295c63e03) the Type 10's own three rounds
@@ -326,14 +328,15 @@ assert.equal(fleetRenewalChannels, 12, 'the four fleet-renewal concepts add twel
 assert.deepEqual(NATIONAL_MODERNIZATION_IDS.filter((id) => !(id in laterChannelCounts)), [],
   'every national modernization concept is counted beside the established census');
 const nationalModernizationChannels = NATIONAL_MODERNIZATION_IDS.reduce((count, id) => count + laterChannelCounts[id], 0);
-assert.equal(nationalModernizationChannels, 36, 'the twelve national modernization concepts add thirty-six separately covered channels');
+// polish-trio-281: the heavy cast concepts (the Irbis) add three each
+assert.equal(nationalModernizationChannels, 39, 'the thirteen national modernization concepts add thirty-nine separately covered channels');
 for (const id of NATIONAL_MODERNIZATION_IDS) {
   assert.deepEqual(TANK_SPECS[id].gun.shells, TANK_SPECS.t90sm.gun.shells,
     `${id}: the concept keeps the T-90SM X turret's ammunition, no invented rounds`);
 }
 const nationalChannels = nationalModernizationChannels
   + laterChannelCounts.t72b3m_hetman_ii + laterChannelCounts.t72b3_zubr_ii;
-assert.equal(nationalChannels, 42, 'fourteen national concepts add three separately exercised ammunition channels each');
+assert.equal(nationalChannels, 45, 'fifteen national concepts add three separately exercised ammunition channels each');
 const laterIds = new Set([...Object.keys(laterChannelCounts), ...SUPPLIED_SOURCE_IDS]);
 for (const [id, count] of Object.entries(laterChannelCounts)) {
   assert.equal(TANK_SPECS[id].gun.shells.length, count,

@@ -45,7 +45,8 @@ const skirtProbeStations={
  ua:[[-.976,0,.976],[-.697,0,.697],[-1.22,-.407,.407]],
  pl:[[-.706,.03,.766],[-1.385,-.415,.555],[-.936,-.292,.352]],
  cn:[[-1.26,-.38,.5],[-.604,.215,1.034],[-.844,.16,1.164]],
- ru:[[-1.17,-.35,.47],[-.643,.06,.763],[-1.17,-.35,.47]],
+ // polish-trio-281: the heavy cast kit's skirts (the Russian concepts' until national-realism-280 moved them to native hulls)
+ heavy:[[-1.17,-.35,.47],[-.643,.06,.763],[-1.17,-.35,.47]],
 };
 // Owner 2026-10-15 (VEH-19..VEH-22): seven concepts carry a donor fleet turret (nationalDonorTurrets.ts). Its shell,
 // mantlet, trunnion and gun are the donor's own (witnessed by the donor's receipts); here the station must sit on the
@@ -276,7 +277,8 @@ for(const quality of ['high','low']) {
   }finally{tank.dispose()}
  }
  assert(hullShapes.size>=3,`${quality}: three distinct retained donor hull foundations`);
- assert.equal(silhouettes.size,14,`${quality}: each concept has a distinct structural turret`);
+ // polish-trio-281: + the heavy cast concepts' own turrets (the Irbis)
+ assert.equal(silhouettes.size,15,`${quality}: each concept has a distinct structural turret`);
 }
 assert.equal(getSpec('t62mv1').gun.caliberMm,125);
 assert.equal(tankTier('bmpt_terminator2'),5); // 258: matchmaking reads the shown tier (the approved 257 capability re-tier)

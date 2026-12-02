@@ -15,6 +15,10 @@ const cases=[
  {id:'t80u_bars_m',x:0,z:-1.54,rise:.045,region:[-.20,.20,-1.71,-1.37],roof:()=>.62,expectedHousingFeet:4},
  {id:'t72b3m_bulat_m',x:.70,z:-1.75,rise:.045,region:[.50,.90,-1.92,-1.58],roof:()=>1.43,expectedHousingFeet:4},
  {id:'t72b3_bastion_m',x:.582,z:-1.22,rise:.045,offset:[.36,0],region:[.35,.75,-1.37,-1.03],roof:()=>1.33,expectedHousingFeet:4},
+ // polish-trio-281: the heavy cast kit docks as the Bars-M, Bulat-M and Bastion-M did until 280, the Irbis and Baszta with
+ // two shoes on the original cast roof
+ {id:'t80u_irbis',x:-1.05,z:-.70,rise:.085,region:[-1.22,-1.09,-.86,-.54],
+  roof:p=>.71-(.01/1.05)*(p.z+1.02),expectedHousingFeet:2},
  {id:'t72b3m_wilk',x:-1.51,z:-.02,rise:.125,region:[-1.69,-1.28,-.22,.28],
   roof:()=>.740,expectedHousingFeet:4},
 ];

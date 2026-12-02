@@ -456,6 +456,13 @@ Before fleet-wide generation, check each added ID's explicit surface anchor in
 LOW, core module ownership (including optics), and internal-layout confidence
 category. A generated marking record with `seats: []` is still missing visible
 markings; a generator's record count alone does not qualify that vehicle.
+A brand-new id's first `tank:regen:changed --ids=<id>` needs three bootstraps (polish-trio-281): run
+`node tools/gen-combat-anatomy.mjs --ids=<id>` first (combat-rig-bootstrap skips an id with no calibration row) and record
+its first sim-floor row as a first measurement; give a netted turret its dock and marking seats by seeding the generated seat
+files (missionDockSeats, missionAttachmentSeats, vehicleMarkingSeatGroups) with measured rows (the suit opens only round
+recorded seats; the chooser and the marking solver then re-measure them); and render its hero card
+(`node tools/genHeroCards.mjs --ids=<id> --out <dir>`, then `hero-cards-compose.mjs ship`): docs-prerender refuses a
+fleet id without one.
 
 For every added or changed playable tank, run this required sequence:
 

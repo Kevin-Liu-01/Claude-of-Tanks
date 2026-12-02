@@ -104,6 +104,55 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
       }
     ]
   },
+  "t80u_irbis": {
+    "schemaVersion": 1,
+    "seats": [
+      {
+        "kind": "insignia",
+        "parent": "turret",
+        "size": 0.24,
+        "pos": [
+          -0.6394011,
+          0.6109055,
+          -1.1977314
+        ],
+        "quaternion": [
+          0.5487231,
+          0.6781205,
+          0.3075574,
+          -0.3800842
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "t80u_irbis",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0.0101998
+      },
+      {
+        "kind": "designation",
+        "parent": "turret",
+        "size": 0.24,
+        "pos": [
+          0.549242,
+          0.6110858,
+          -1.2281106
+        ],
+        "quaternion": [
+          -0.5610704,
+          0.6540228,
+          0.3303739,
+          0.3851069
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "t80u_irbis",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0.0096913
+      }
+    ]
+  },
   "t72b3_zubr": {
     "schemaVersion": 1,
     "seats": [

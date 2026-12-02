@@ -259,6 +259,7 @@
   "t80u": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"40c19c33dafab685","turret":"521e7a88b0659262","gun":"eb3721af91cd1c6d"}},
   "t80u_bars_m": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"59d08e0603802835","turret":"3b48d72ee5da2152","gun":"63ca163a176eb056"}},
   "t80u_husarz": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"293f0a86d885a791","turret":"fda0a07c1083ebf9","gun":"aace79b147674b25"}},
+  "t80u_irbis": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"f23866cdce4917d3","turret":"d472a4e2cf4e3d91","gun":"30a5835ac8d9bd5b"}},
   "t80u_kursk": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"9a752e0932726318","turret":"21aef12af4c444d9","gun":"8d1c66a8d019f600"}},
   "t80u_yun": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":1288,"pockets":2,"geometry":{"hull":"05a173d130694625","turret":"8d9317a21625801e","gun":"77912d574e034a4b"}},
   "t80u_zoria": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"66e0a7f700c89d5f","turret":"f800b58123e5bb75","gun":"a6d95637b770749e"}},

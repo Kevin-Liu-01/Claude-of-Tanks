@@ -32,11 +32,13 @@ import { zFightCensus } from './coplanarOverlap.test-support.mjs';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 
 // (national-realism-280: the Zoria, Bars-M, Bulat-M and Bastion-M carry their base vehicles' own lamps now, not national ones)
-const IDS = ['t72b3m_hetman', 't72b3_sich', 't80u_husarz', 't72b3m_wilk', 't72b3_zubr', 't72b3m_hetman_ii', 't72b3_zubr_ii'];
+const IDS = ['t72b3m_hetman', 't72b3_sich', 't80u_husarz', 't72b3m_wilk', 't72b3_zubr', 't72b3m_hetman_ii', 't72b3_zubr_ii',
+  // polish-trio-281: the heavy cast kit's national lamps, as the Bars-M, Bulat-M and Bastion-M carried them until 280
+  't80u_irbis'];
 // one lamp of each shape for the negative control (round, square, slit)
 const CONTROLS = new Set(['t72b3_zubr', 't80u_husarz', 't72b3_sich']);
 // the lamps nationalRoofSystems seats straight on the cast roof, each on its levelling shim
-const ROOF_SEATED = new Set(['t80u_husarz', 't72b3m_wilk']);
+const ROOF_SEATED = new Set(['t80u_husarz', 't72b3m_wilk', 't80u_irbis']);
 // the common lamp seat (profiles/nationalRoofSystems.ts NATIONAL_LAMP_SEAT), for the Wilk's negative control
 const COMMON_SEAT = [.68, .96];
 const CLEAR_M = .001, FRAME_SEAT_M = .010, CARRIED_M = .001;

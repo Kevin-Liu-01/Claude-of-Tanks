@@ -8,7 +8,8 @@ import {nationalModernizationDesign} from '../nationalModernizationDesign.ts';
 import type {NationalModernizationConfig} from '../nationalModernizationConfig.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
 
-const noses={ua:[.96,.98,.87],pl:[.68,.72,.61],cn:[.61,.68,.50],ru:[.81,.96,.78]} as const;
+// polish-trio-281: the heavy cast kit's noses are the Russian concepts' until national-realism-280 moved them to donor turrets
+const noses={ua:[.96,.98,.87],pl:[.68,.72,.61],cn:[.61,.68,.50],heavy:[.81,.96,.78]} as const;
 
 /** Actual permanent receiver stock behind the moving shield. The circular
  * surface keeps a 30 mm radial gap through elevation, unlike a flat bulkhead. */
@@ -27,7 +28,7 @@ export function addNationalReceiver(P:TankBuilderPort,roof:number):void {
 }
 
 export function addNationalMantlet(P:TankBuilderPort,c:NationalModernizationConfig):void {
-  const crown=nationalModernizationDesign(c).roofY-.442,nose=noses[c.kit][c.model];
+  const crown=nationalModernizationDesign(c).roofY-.442,nose=noses[c.kit as keyof typeof noses][c.model];
   const bevel=c.kit==='cn'?.065:c.kit==='pl'?.040:.025;
   const ring=(width:number,lo:number,hi:number):SectionPoint[]=>[
     [-width+bevel,lo],[width-bevel,lo],[width,lo+.035],
@@ -41,7 +42,7 @@ export function addNationalMantlet(P:TankBuilderPort,c:NationalModernizationConf
   P.add('gunMount',sectionSolid([...rear,
     {z:nose*.52,ring:ring(.371,-.25,crown*.82)},
     {z:nose*.83,ring:ring(.365,-.21,.19)},
-    {z:nose,ring:ring(.215,-.17,.17)},
+    {z:nose,ring:ring(c.kit==='heavy'?.245:.215,-.17,.17)},
   ]));
   for(const side of [-1,1]) {
     P.add('gunMountDark',KIT.cylX(.276,.020,32),side*.367,0,-.04);
@@ -52,11 +53,14 @@ export function addNationalMantlet(P:TankBuilderPort,c:NationalModernizationConf
   // plain box face"): the gland round the gun is a painted armour collar with only a thin dark seal hugging the barrel,
   // not a dark disc that read as a gap round it (the coordinator: close dark gaps with armour; no coax is added).
   nationalGland(P,nose+.013,.035);
-  // Country-specific service covers sit on the upper receiving surface.
-  const length=c.kit==='ua'?.18:.13,z=nose*.25;
-  const y=crown*(1-.18*z/(nose*.52));
-  P.addEquipment('gunMount',KIT.box(c.kit==='pl'?.47:.31,.018,length),0,y+.004,z,
-    Math.atan(.18*crown/(nose*.52)),0,0);
+  // The heavy cast kit's round collar ahead of the gland; the other kits' service covers on the upper receiving surface.
+  if(c.kit==='heavy')P.add('gunMount',KIT.cylZ(.225,.105,32),0,0,nose-.015);
+  else {
+    const length=c.kit==='ua'?.18:.13,z=nose*.25;
+    const y=crown*(1-.18*z/(nose*.52));
+    P.addEquipment('gunMount',KIT.box(c.kit==='pl'?.47:.31,.018,length),0,y+.004,z,
+      Math.atan(.18*crown/(nose*.52)),0,0);
+  }
 }
 
 /** The mantlet's gland: a painted 181 mm collar on the face (`front` its centre station) and a dark 13 mm seal ring

@@ -3387,6 +3387,12 @@
    "uncovered": [],
    "hostSweep": []
   },
+  "t80u_irbis": {
+   "inputHash": "d4e3be8a5ee1d06c",
+   "runs": [],
+   "uncovered": [],
+   "hostSweep": []
+  },
   "t80u_kursk": {
    "inputHash": "a18230560e55f1ae",
    "runs": [],

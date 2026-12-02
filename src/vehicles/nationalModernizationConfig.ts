@@ -136,6 +136,17 @@ export const NATIONAL_MODERNIZATION_CONFIG = [
     "name": "T-72B3 Bastion-M",
     "y": 1.475 - NATIONAL_TURRET_DROPS[2],
     "z": 0.065591
+  },
+  {
+    "id": "t80u_irbis",
+    "nation": "Poland",
+    "package": "pl",
+    "kit": "heavy",
+    "donor": "t80u",
+    "model": 0,
+    "name": "T-80U Irbis",
+    "y": 1.565 - NATIONAL_TURRET_DROPS[0],
+    "z": 0.07187
   }
 ] as const;
 export const NATIONAL_MODERNIZATION_IDS=NATIONAL_MODERNIZATION_CONFIG.map(row=>row.id);
