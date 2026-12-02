@@ -3934,7 +3934,7 @@ function* buildChallenger3Steps(P: ChallengerBuilderPort): TankProfileBuild {
     P.addGunExtra(box(0.56, 0.34, 0.28), 0, 0.02, 0.62);                         // source-measured 310 mm vertical mantlet section
     P.addGunExtraDark(box(0.58, 0.05, 0.26), 0, -0.16, 0.62);                    // mantlet chin shadow seam
     P.addGunExtra(cylZ(0.145, 0.30, P.q ? 20 : 12, 0.165), 0, 0, 0.86);          // boot collar ahead of the block
-    P.addGunExtraDark(cylZ(0.150, 0.05, P.q ? 20 : 12), 0, 0, 0.78);             // boot seam
+    // gun-collar-fleet-280 (Main 2026-12-01): the dark boot seam at 0.78 is gone; no census camera saw it.
     {
       const rootSleeve = cylZ(0.185, 0.95, P.q ? 20 : 12);                       // source plan width stays 370 mm
       rootSleeve.scale(1, 0.62, 1);                                               // oval thermal jacket: measured side height 230 mm

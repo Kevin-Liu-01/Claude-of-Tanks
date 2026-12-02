@@ -740,13 +740,13 @@
    "hostSweep": []
   },
   "challenger3": {
-   "inputHash": "03276608257ee9ef",
+   "inputHash": "14f28cad7567807d",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
   },
   "challenger3_proto": {
-   "inputHash": "761329711d10c907",
+   "inputHash": "32878b6b01ac998b",
    "runs": [
     {
      "index": 0,

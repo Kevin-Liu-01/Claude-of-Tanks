@@ -174,12 +174,12 @@
    "low": {"meshes":91,"vertices":280968,"triangles":94427,"digest":"0aee0e59d9bd72d5","groups":{"hull":"a3ff16c0bccb819e","turret":"aa2fc8db4abceb56","gun":"75b18abda49269ef","runningGear":"6b7ece36924732ad","other":"e3b0c44298fc1c14"}}
   },
   "challenger3": {
-   "high": {"meshes":78,"vertices":361529,"triangles":121306,"digest":"23eb1b9f5e420817","groups":{"hull":"3d11bec7668877cc","turret":"e773fc7bb6940721","gun":"097cf074f9df4531","runningGear":"22ca2f140b9ee951","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":69,"vertices":282173,"triangles":94726,"digest":"97a7affdbe656337","groups":{"hull":"1a72a0a104565c85","turret":"9eda976849dbea52","gun":"cb64cbc7e6591f8f","runningGear":"1325560420a301d4","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":78,"vertices":361289,"triangles":121226,"digest":"d212dc535fddee5c","groups":{"hull":"3d11bec7668877cc","turret":"e773fc7bb6940721","gun":"adda33102d269609","runningGear":"22ca2f140b9ee951","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":69,"vertices":282029,"triangles":94678,"digest":"3979ec9120ff1db5","groups":{"hull":"1a72a0a104565c85","turret":"9eda976849dbea52","gun":"eb57de2f5ba7f305","runningGear":"1325560420a301d4","other":"e3b0c44298fc1c14"}}
   },
   "challenger3_proto": {
-   "high": {"meshes":75,"vertices":320543,"triangles":107644,"digest":"98078c8cd27626cd","groups":{"hull":"1584c3415d032c9f","turret":"02046a7e7ba9c607","gun":"60c581e216e962c9","runningGear":"de138ec3547e406c","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":65,"vertices":244007,"triangles":82004,"digest":"4f98e6b0182a4f66","groups":{"hull":"e1b76c869024160c","turret":"b889e4ae17c3e180","gun":"c2651da445ae6fc6","runningGear":"46879380b4dcbb33","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":75,"vertices":320303,"triangles":107564,"digest":"462326b6b9a08e5b","groups":{"hull":"1584c3415d032c9f","turret":"02046a7e7ba9c607","gun":"dacc7c8f78e31155","runningGear":"de138ec3547e406c","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":65,"vertices":243863,"triangles":81956,"digest":"fb2a4184f558cfd0","groups":{"hull":"e1b76c869024160c","turret":"b889e4ae17c3e180","gun":"12f2f63bf3992c80","runningGear":"46879380b4dcbb33","other":"e3b0c44298fc1c14"}}
   },
   "challenger3_td": {
    "high": {"meshes":50,"vertices":328063,"triangles":110118,"digest":"98f38ec669bc9103","groups":{"hull":"885ea81f2e2c65d4","turret":"fe3e8418b38546c3","gun":"52ed2d2016dca230","runningGear":"583f0bb2acf31500","other":"e3b0c44298fc1c14"}},
