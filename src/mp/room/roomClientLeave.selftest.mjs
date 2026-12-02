@@ -9,12 +9,11 @@ import { RoomClient } from './roomClient.ts';
 import { p2pMatchUrl } from './protocol.ts';
 import { createRoom, serializeRoom } from './roomPolicy.ts';
 import { Listeners } from '../transport/transport.ts';
+import { waitFor } from '../../../tools/receipt-wait.mjs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (predicate, label, timeoutMs = 3000) => {
-  const started = Date.now();
-  while (!predicate()) { if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}`); await sleep(5); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (predicate, label, budgetMs = 3000) => waitFor(predicate, { label, budgetMs, pollMs: 5 });
 function scriptedTransport() {
   const frames = new Listeners();
   const states = new Listeners();

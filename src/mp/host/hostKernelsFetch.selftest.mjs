@@ -28,6 +28,7 @@ import { ELECTED_HOST_BOOT_MS } from '../match/recovery.ts';
 import { FakeSignalRelay, RtcWorld } from '../transport/rtcDouble.test-support.ts';
 import * as worldCollision from './worldCollision.ts';
 import { simKernelsFailureReason } from '../../world/simKernelsStatus.ts';
+import { waitFor, watchdog } from '../../../tools/receipt-wait.mjs';
 
 /** What an unprepared boot needs past the bound for its manifest and world (3.4-4.3 s: worldCollision.ts). */
 const BOOT_ROOM_MS = 5_000;
@@ -37,12 +38,13 @@ const SETTLE_WALL_MS = 120_000;
  * its boot timer is 30 s) before it has dropped the word. */
 const WORD_WALL_MS = 5_000;
 // a stuck guard, not a cost bound (the receipt's user time is a few seconds; under a heavy load its wall runs minutes)
-const watchdog = setTimeout(() => { console.error('hostKernelsFetch.selftest: stuck'); process.exit(1); }, 600_000);
-watchdog.unref();
+// (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
+watchdog(600_000, () => { console.error('hostKernelsFetch.selftest: stuck'); process.exit(1); });
 const memoryGuard = setInterval(() => { if (process.memoryUsage().rss > 1.5e9) { console.error('hostKernelsFetch.selftest: RSS past 1.5 GB'); process.exit(1); } }, 200);
 memoryGuard.unref();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (predicate, label, timeoutMs = 5000) => { const started = Date.now(); while (!predicate()) { if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}`); await sleep(10); } };
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (predicate, label, budgetMs = 5000) => waitFor(predicate, { label, budgetMs, pollMs: 10 });
 /** Waits up to timeoutMs for predicate; whether it holds, never a throw. */
 const within = async (predicate, timeoutMs) => { const started = Date.now(); while (!predicate() && Date.now() - started < timeoutMs) await sleep(10); return predicate(); };
 const turns = async (n = 20) => { for (let i = 0; i < n; i++) await new Promise((resolve) => setImmediate(resolve)); };

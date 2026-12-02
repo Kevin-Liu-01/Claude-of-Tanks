@@ -2,7 +2,7 @@
 // (tools/wall-clock-census.mjs, arch-38). Pass rules, written before measuring (~/cot-lanes/arch-governance/r38/PASS-RULES.md):
 // CE1 one planted snippet per form (K1-K5) is detected; pacing snippets (a sleep in a poll, a setInterval pump, a time only
 //     printed, a fake timer's own method, a loop that only lets time pass) are not.
-// CE2 the receipts Main named are found: matchSessionEntryReports (K1, K2) and rowsReadStop (K2).
+// CE2 the forms Main named are found: matchSessionEntryReports' (K1, K2) and rowsReadStop's until (K2), as they stood.
 // CE4 the ledger (tools/wall-clock-census.json) equals the detection and only shrinks: planted, a new receipt with a
 //     watchdog is undeclared, a declared one that gained a form grew, and a row whose receipt lost every form is gone.
 // (CE3, precision, was measured by hand once: 22 of 25 seeded lines were real verdicts; r38/PASS-RULES.md.)
@@ -36,11 +36,25 @@ const PACING = {
 };
 for (const [name, snippet] of Object.entries(PACING)) assert.deepEqual(kinds(snippet), [], `CE1 control: ${name} is not a wall-clock verdict`);
 
-// CE2
+// CE2: the forms Main named, as they stood before arch-38 converted them (embedded: the receipts change as they convert)
+const ENTRY_REPORTS = [
+  "const watchdog = setTimeout(() => { console.error(`matchSessionEntryReports.selftest: stuck at ${stage}`); process.exit(1); }, 120_000);",
+  'watchdog.unref();',
+  'const until = async (predicate, label, timeoutMs = 8000) => {',
+  '  const started = Date.now();',
+  "  while (!predicate()) { if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}`); await sleep(10); }",
+  '};',
+].join('\n');
+const ROWS_READ_UNTIL = [
+  'async function until(test, ms, step = 25) {',
+  '  const end = Date.now() + ms;',
+  '  while (Date.now() < end) { if (test()) return true; await sleep(step); }',
+  '  return test();',
+  '}',
+].join('\n');
+assert.deepEqual([...new Set(kinds(ENTRY_REPORTS))], ['K1', 'K2'], 'CE2: matchSessionEntryReports as it stood (its watchdog and its waitFor)');
+assert.deepEqual([...new Set(kinds(ROWS_READ_UNTIL))], ['K2'], 'CE2: rowsReadStop\'s until as it stood');
 const found = census(root);
-const named = (file) => [...new Set((found[file] ?? []).map((entry) => entry.kind))];
-assert.deepEqual(named('src/mp/session/matchSessionEntryReports.selftest.mjs'), ['K1', 'K2'], 'CE2: matchSessionEntryReports (its watchdog and its waitFor)');
-assert.deepEqual(named('tools/changed-only/rowsReadStop.selftest.mjs'), ['K2'], 'CE2: rowsReadStop (its within)');
 
 // CE4: the ledger is the detection
 const ledger = readLedger(root);

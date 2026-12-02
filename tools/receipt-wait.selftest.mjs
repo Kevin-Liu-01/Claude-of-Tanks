@@ -117,6 +117,10 @@ try {
   assert.equal(run(oldForm, true), 1, 'W2 control: under the starver the wall-clock wait fails');
   assert.equal(run(newForm, true), 0, 'W2: under the starver the wait on the time it had passes');
   assert.equal(run(hang, false), 1, 'W2: an event that never comes still fails (a hang is red)');
+  // a StarvedError left uncaught at a receipt's top level is the STARVED verdict; any other error stays red
+  const starvedTop = fixture('starved-top.mjs', [`import { StarvedError } from '${helper}';`, "await Promise.reject(new StarvedError('withheld'));"].join('\n'));
+  const redTop = fixture('red-top.mjs', [`import '${helper}';`, "await Promise.reject(new Error('broken'));"].join('\n'));
+  assert.deepEqual([run(starvedTop, false), run(redTop, false)], [SELFTEST_STARVED_EXIT, 1], 'an uncaught StarvedError exits 75, any other error 1');
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

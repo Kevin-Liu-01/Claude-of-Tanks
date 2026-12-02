@@ -892,3 +892,12 @@ One entry per round: what was found, what changed, the checks run and what the p
   under `tools/receipt-starver.mjs`, which SIGSTOPs and SIGCONTs only the process group it started: the old copy-pasted
   wait fails under it, the same fixture on receipt-wait passes, a hang still fails. (The old form's quiet run is printed,
   not judged: at load ~130 it failed with no starver at all, which is the class.)
+- src/mp's copy-pasted wait (2/n; W3): the 16 receipts whose `until(predicate, label, timeoutMs)` threw after fixed wall
+  seconds now wrap `waitFor` with the same budget and poll (one line each), and the four whole-receipt watchdogs among
+  them use receipt-wait's `watchdog` (STARVED past its wall cap). receipt-wait also turns a StarvedError left uncaught at
+  a receipt's top level into exit 75 (an `uncaughtExceptionMonitor`; any other error stays red; control in its receipt).
+  - All 16 pass unchanged at load 287. Under the starver, roomClientLeave's old form passed too (it ends in about 1 s,
+    inside its 3 s deadline), so the failure does not reproduce on a receipt that fast; the generic control is
+    receipt-wait.selftest's. The per-receipt starver runs of the slower ones wait for the transcreate trial's pause.
+  - The ledger shrinks to 92 receipts (76 owed). CE2 now holds the named forms as they stood (embedded), since the
+    receipts change as they convert.

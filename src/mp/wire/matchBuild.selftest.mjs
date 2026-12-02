@@ -27,6 +27,7 @@ import { createP2pRoomDouble } from '../../../tools/mp-p2p-room-double.ts';
 import { createHeadlessSession, memoryStorage, scriptedControls } from '../session/headlessSession.ts';
 import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
+import { waitFor } from '../../../tools/receipt-wait.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const line = (prediction, authority, { version = 'v1.0.0+g1234567', committedAt = 1_760_000_000 } = {}) =>
@@ -263,10 +264,8 @@ await ensureAuthorityFleet();
   const sessions = [];
   let ticking = true;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const until = async (predicate, label, timeoutMs) => {
-    const started = Date.now();
-    while (!predicate()) { if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}`); await sleep(25); }
-  };
+  // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+  const until = (predicate, label, budgetMs) => waitFor(predicate, { label, budgetMs, pollMs: 25 });
   const ticker = (async () => {
     let last = performance.now();
     while (ticking) {

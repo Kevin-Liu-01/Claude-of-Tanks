@@ -80,20 +80,6 @@
     "K1"
    ]
   },
-  "src/mp/host/hostKernelsFetch.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1",
-    "K2"
-   ]
-  },
-  "src/mp/host/hostStandby.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1",
-    "K2"
-   ]
-  },
   "src/mp/host/hostStopRace.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -125,12 +111,6 @@
     "K5"
    ]
   },
-  "src/mp/room/roomClientLeave.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
   "src/mp/room/roomWorkerProgram.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -149,79 +129,10 @@
     "K1"
    ]
   },
-  "src/mp/session/matchSessionBootRace.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/session/matchSessionDecline.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/session/matchSessionEntry.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/session/matchSessionEntryReports.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1",
-    "K2"
-   ]
-  },
-  "src/mp/session/matchSessionFallbackDecline.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/session/matchSessionHandOff.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1",
-    "K2"
-   ]
-  },
-  "src/mp/session/matchSessionLiveHostFailure.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/session/matchSessionLoadingElection.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
   "src/mp/session/matchSessionP2p.selftest.mjs": {
    "status": "owed",
    "kinds": [
-    "K2",
     "K5"
-   ]
-  },
-  "src/mp/session/matchSessionRematchHost.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/session/matchSessionRole.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/session/matchSessionTimers.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
    ]
   },
   "src/mp/session/playMenuAdapter.selftest.mjs": {
@@ -239,7 +150,6 @@
   "src/mp/wire/matchBuild.selftest.mjs": {
    "status": "owed",
    "kinds": [
-    "K2",
     "K4"
    ]
   },

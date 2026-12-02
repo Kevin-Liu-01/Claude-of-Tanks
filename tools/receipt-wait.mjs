@@ -54,6 +54,12 @@ export class StarvedError extends Error {
   constructor(message) { super(message); this.name = 'StarvedError'; this.exitCode = SELFTEST_STARVED_EXIT; }
 }
 
+// A StarvedError a receipt does not catch (a wait at its top level) ends the process STARVED, not red: the monitor sees
+// every uncaught error before Node's own handling and leaves any other error to it (exit 1 with its stack).
+process.on('uncaughtExceptionMonitor', (error) => {
+  if (error instanceof StarvedError) { console.error(`STARVED: ${error.message}`); process.exit(SELFTEST_STARVED_EXIT); }
+});
+
 /** End the process STARVED when `error` is a StarvedError (a receipt's top-level catch, or the default for watchdog). */
 export function exitIfStarved(error, { log = console.error } = {}) {
   if (!(error instanceof StarvedError)) return false;
