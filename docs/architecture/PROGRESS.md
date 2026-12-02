@@ -649,3 +649,38 @@ One entry per round: what was found, what changed, the checks run and what the p
   - Typecheck is clean.
 - Hero cards and the technical drawings leave T-gen-4: tank-photos-281 made them chain dependents after icons
   (d1096cf36e, `picture-dependents.selftest`).
+
+## Round 35: arch-35, the heavy generated files pinned to their inputs (T-gen-4, 281, 2026-12-02)
+
+- The class: renders and browser-made files whose inputs nothing recorded, so no check could tell an old one from a
+  current one. Main's order was digest pins first, with the minimaps a cheap dependent gated on measurement (r36) and
+  media renders left to the media lanes.
+- Pins, each a browser-free `--check` that generated-freshness holds:
+  - Brand rasters (2/n): the manifest records the digest of the SVG each raster was drawn from. `brand-marks --check`
+    rebuilds the manifest, the OG card, both favicon.ico (from the committed PNGs) and browserconfig.xml in Node.
+    - Regenerated: social-avatar-400.png was stale. Two renders agree, and 37 rasters reproduced exactly.
+    - Control: a planted digest is named.
+  - Brand motion (3/n): each scene records the digest of its page, frames and encodes.
+    - The encodes are not byte-deterministic, which is why the pin is on inputs. A second render reproduced the
+      committed mp4 and gif, so the loops stand.
+    - Control: a planted title-card edit is caught.
+  - Aircraft assets (5/n): each airframe is built in Node and held to the geometryHash its files were rendered from (all
+    five reproduce the page's), and each file to its sha256. Control: a planted hash is named.
+  - Field guide (6/n): each shot records its scene's own recipe digest. The whole-file pin read 10 of 13 scenes stale
+    after one scene's edit. The 13 shots predate the pin, so the row joins generated-freshness with the next recapture
+    (a render).
+- Also in this round:
+  - (1/n) Main's TESTS-OWED item: `ridingPartsWorkerPrefetch.selftest` drives the real worker over the committed manifest.
+    141 sets are built once, the asked-for tanks' first, and held sets are skipped (control: all but two).
+  - (4/n) The og-images red every lane inherited since 11-18 ("brand: no card named brand"): /brand shares the brand
+    set's own wordless card by design, and the receipt now holds that exception.
+- Left:
+  - The minimaps, as a dependent after the world steps (r36 pass rules G1–G3, registered). The gates need renders, held
+    until disk is back over 40 GB.
+  - og card pins: the cards' sources may sit on Blob outside a checkout, so the pin keys the card row, the source path,
+    the template, the lockup and the font.
+  - Map art and media renders go to the media lanes.
+  - The world and fleet a render stages are the deferred GPU world keys class (TESTS-OWED).
+- Results: `npm run test:lane` (base arch-34) passed 97 of 100. The own red is selftest-tiers (TEST-AUDIT, owed at
+  merge). fresh (arch-34's ridingParts never recorded) and media-freshness are inherited. og-images now passes.
+  Typecheck is clean.
