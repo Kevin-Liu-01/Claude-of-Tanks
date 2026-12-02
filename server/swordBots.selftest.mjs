@@ -9,12 +9,17 @@
 // (the melee layer, game/botSword.ts, off; the movement still lays the blade): the same match lands no strike, so the
 // layer is what fights (under a tenth of the strikes: a hunter that runs into a blade's sweep still meets it).
 //
+// The stranded rule (Main's rulings 1-3, registered before measuring): no hull stays stranded past MatchRuleset.stranded's
+// wait and a look (measured here on the law's terms, apart from the mode's tracker), every ring-out credits the hull's last
+// striker (blade or ram), a ring-out happens on the four seeds, and its control (the same Cliffbridge match without the
+// rule) strands a hull past the wait.
 // Measured when written (2026-12-02): strikes 48-74, clashes 58-153, blade kills 9-14 to ram kills 2-4, every tank a
 // striker on all four; the control 1 strike to 48. Before the layer (the gun's engagement) the bots stood 100-200 m off.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { matchRulesetFor } from '../src/sim/matchRuleset.ts';
 
 const run = promisify(execFile);
 const RUNNER = fileURLToPath(new URL('./swordBots.test-support.mjs', import.meta.url));
@@ -25,7 +30,10 @@ const match = async (mapId, seed, control = '') => {
     { maxBuffer: 1 << 20 });
   return JSON.parse(stdout.trim().split('\n').at(-1));
 };
-const results = await Promise.all([...SEEDS.map(([mapId, seed]) => match(mapId, seed)), match('alpine', 3, 'control')]);
+const law = matchRulesetFor('sword_tanks').stranded;
+const results = await Promise.all([...SEEDS.map(([mapId, seed]) => match(mapId, seed)), match('alpine', 3, 'control'),
+  match('cliffbridge', 4, 'nostrand')]);
+const unstranded = results.pop();
 const control = results.pop();
 for (const r of results) {
   const tag = `${r.mapId}/${r.seed}`;
@@ -34,10 +42,18 @@ for (const r of results) {
   assert.deepEqual(r.missed, [], `${tag}: every tank lands a strike`);
   // (Main's ruling 2: deployments ~200 m apart, sim/swordDeployment.selftest.mjs) the sides meet within about 15 s
   assert.ok(r.firstMeetS !== null && r.firstMeetS <= MEET_BY_S, `${tag}: the sides meet within ${MEET_BY_S} s (${r.firstMeetS} s)`);
+  // (Main's ruling 1-3, registered before measuring) no hull stays stranded past the rule's wait and a look; every
+  // ring-out is the last striker's
+  assert.ok(r.maxStrandS <= law.afterS + 1, `${tag}: no hull stays stranded past ${law.afterS + 1} s (${r.maxStrandS} s, ${r.strandedHull})`);
+  assert.deepEqual(r.ringoutMiscredits, [], `${tag}: every ring-out credits the last striker`);
   const blade = r.kills.blade ?? 0, ram = r.kills.ram ?? 0;
   assert.ok(blade > ram, `${tag}: the blade wins the fight, not the ram (${blade} blade kills, ${ram} ram kills)`);
-  console.log(`swordBots: ${tag} ${r.result} by ${r.reason} at ${r.endedS} s; met at ${r.firstMeetS} s; ${r.strikes} strikes, ${r.clashes} clashes, kills ${JSON.stringify(r.kills)}`);
+  console.log(`swordBots: ${tag} ${r.result} by ${r.reason} at ${r.endedS} s; met at ${r.firstMeetS} s; stranded at most ${r.maxStrandS} s; ${r.ringouts} ring-outs; ${r.strikes} strikes, ${r.clashes} clashes, kills ${JSON.stringify(r.kills)}`);
 }
+assert.ok(results.reduce((sum, r) => sum + r.ringouts, 0) > 0, 'a ring-out happens on the four seeds (the credit is read, not vacuous)');
+// the stranded rule's control: without it the same Cliffbridge match strands a hull past the rule's wait
+assert.ok(unstranded.maxStrandS > law.afterS + 1,
+  `control: without the stranded rule Cliffbridge strands a hull past ${law.afterS + 1} s (${unstranded.maxStrandS} s, ${unstranded.strandedHull})`);
 const alpine = results.find((r) => r.mapId === 'alpine');
 assert.ok(control.strikes * 10 < alpine.strikes,
   `control: with the melee layer off the same match lands under a tenth of the strikes (${control.strikes} of ${alpine.strikes})`);
