@@ -4027,7 +4027,7 @@ function* buildAMX30Steps(P: MiscBuilderPort, b2: boolean): TankProfileBuild {
   const gunRadius = b2 ? 0.106 : 0.103;                                        // clean F1 tube: no evac, no sleeve
   const buildAMX30GunStage1 = (): void => {
     buildGun(P, { len: gunLen, r: gunRadius, sleeve: false, evac: null, collar: false, baseR: 0.165 });
-    P.addGunExtraDark(cylZ(gunRadius + 0.010, 0.035, 12), 0, 0, 2.62);           // jacket seam rings
+    // jacket seam ring (gun-collar-fleet-280, Main 2026-12-01: its twin at 2.62 was seen by no census camera and is gone)
     P.addGunExtraDark(cylZ(gunRadius + 0.010, 0.035, 12), 0, 0, 3.86);
     muzzleBore(P, gunRadius, gunLen - 0.02);                                     // §B3.1 muzzle bore
     if (b2) {
