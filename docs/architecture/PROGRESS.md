@@ -868,3 +868,27 @@ One entry per round: what was found, what changed, the checks run and what the p
     follows a world-phase one (and reads a missing phase as fleet).
 - check:bundle on 3/n: PASS at 166 game requests, the game page 2,979 bytes lighter than with the whole index, and no world
   key in the vehicleActions chunk.
+
+## Round 38: arch-38, receipts judged by the time they had, and suite slots (281, 2026-12-02)
+
+- The class (Main 2026-12-02): on the shared 18-core Mac, 8 lanes ran core, pre or heavy suites at once (load 81-90 and
+  up to 600), and receipts whose verdict hangs on a fixed number of wall seconds failed for the machine, not the
+  product (TESTS-OWED's load class). Plan approved by Main: a census of those receipts with a shrink-only ledger, one
+  shared wait over the starvation meter, conversions in batches, and (measured first) a suite-slot lock.
+- The census (1/n; r38 PASS-RULES CE1-CE4): `tools/wall-clock-census.mjs` lists every receipt where a fixed wall limit
+  decides the verdict: K1 a watchdog timer, K2 a deadline (`now() - start > limit`, or a wait bounded by a wall
+  deadline), K3 a spawned child's `timeout:`, K4 Promise.race against a rejecting timer, K5 an assert on a wall time
+  the file measures. String literals and comments are blanked first (a receipt's fixture source is not its own wait).
+  106 receipts: 90 owed, 16 browser receipts kept (a GPU child's wall limit bounds its capture hold).
+  - Precision, read by hand on 25 seeded lines: 22 real verdicts; the three false shapes (a fake timer's method, two
+    loops that only let time pass) are excluded since. It is a lower bound: widening K5 to any `*Ms < N` assert flagged
+    50 more receipts, most of them logical clocks (a battle clock, a fake clock's age), so a time measured in another
+    process (capture-lock-reentry) is not counted.
+  - `tools/wall-clock-census.json` declares each; `wall-clock-census.selftest` holds detection and ledger equal
+    (planted: a new receipt with a watchdog, a declared one gaining a form, a converted one left in the ledger).
+- The wait (1/n; W1, W2): `tools/receipt-wait.mjs` (waitFor, within, settles, watchdog) bounds a wait by the time the
+  receipt had: wall minus the starvation tools/starvation-meter.mjs measured in the span. An idle hang still spends its
+  budget and fails; past a hard cap of wall with the budget not had, the verdict is STARVED (exit 75). Its controls run
+  under `tools/receipt-starver.mjs`, which SIGSTOPs and SIGCONTs only the process group it started: the old copy-pasted
+  wait fails under it, the same fixture on receipt-wait passes, a hang still fails. (The old form's quiet run is printed,
+  not judged: at load ~130 it failed with no starver at all, which is the class.)

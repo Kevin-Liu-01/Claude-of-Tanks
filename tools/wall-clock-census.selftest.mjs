@@ -1,0 +1,64 @@
+// wall-clock-census.selftest.mjs — the receipts whose verdict depends on wall time are listed and declared
+// (tools/wall-clock-census.mjs, arch-38). Pass rules, written before measuring (~/cot-lanes/arch-governance/r38/PASS-RULES.md):
+// CE1 one planted snippet per form (K1-K5) is detected; pacing snippets (a sleep in a poll, a setInterval pump, a time only
+//     printed, a fake timer's own method, a loop that only lets time pass) are not.
+// CE2 the receipts Main named are found: matchSessionEntryReports (K1, K2) and rowsReadStop (K2).
+// CE4 the ledger (tools/wall-clock-census.json) equals the detection and only shrinks: planted, a new receipt with a
+//     watchdog is undeclared, a declared one that gained a form grew, and a row whose receipt lost every form is gone.
+// (CE3, precision, was measured by hand once: 22 of 25 seeded lines were real verdicts; r38/PASS-RULES.md.)
+// First-party tooling: Kevin B. Liu.
+import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import { census, detect, KINDS, ledgerDrift, readLedger } from './wall-clock-census.mjs';
+
+const root = resolve(import.meta.dirname, '..');
+const kinds = (text) => detect(text).map((entry) => entry.kind);
+
+// CE1: each form
+const FORMS = {
+  K1: "const watchdog = setTimeout(() => { console.error('stuck'); process.exit(1); }, 120_000);",
+  K2: "while (!ready()) { if (Date.now() - started > timeoutMs) throw new Error('timeout'); await sleep(10); }",
+  K3: "const run = spawnSync(process.execPath, ['tool.mjs'], {\n  encoding: 'utf8',\n  timeout: 60_000,\n});",
+  K4: "await Promise.race([work, new Promise((_, reject) => setTimeout(() => reject(new Error('late')), 2000))]);",
+  K5: "const waited = performance.now() - from;\nassert.ok(waited < 500, 'fast enough');",
+};
+for (const [kind, snippet] of Object.entries(FORMS)) assert.ok(kinds(snippet).includes(kind), `CE1: the ${kind} snippet (${KINDS[kind]}) is detected`);
+const deadlineLoop = 'async function within(ms, test) {\n  const end = Date.now() + ms;\n  while (Date.now() < end) { if (test()) return true; await sleep(5); }\n  return false;\n}';
+assert.ok(kinds(deadlineLoop).includes('K2'), 'CE1: a wait bounded by a wall deadline (rowsReadStop\'s within) is K2');
+// CE1 controls: pacing, never a verdict
+const PACING = {
+  'a sleep in a poll': 'const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nawait sleep(10);',
+  'a setInterval pump': 'const pump = setInterval(() => session.update(performance.now(), 1 / 60), 16);',
+  'a time only printed': "const took = performance.now() - from;\nconsole.log(`took ${took} ms`);",
+  "a fake timer's own method": 'const timers = {\n  setTimeout(callback, delay) { queue.push({ callback, delay }); return queue.length; },\n};',
+  'a loop that only lets time pass': 'while (performance.now() < until + 1500) await new Promise((resolve) => requestAnimationFrame(resolve));',
+  'a comment naming a timeout': '// setTimeout(() => process.exit(1), 5000) was the old watchdog',
+};
+for (const [name, snippet] of Object.entries(PACING)) assert.deepEqual(kinds(snippet), [], `CE1 control: ${name} is not a wall-clock verdict`);
+
+// CE2
+const found = census(root);
+const named = (file) => [...new Set((found[file] ?? []).map((entry) => entry.kind))];
+assert.deepEqual(named('src/mp/session/matchSessionEntryReports.selftest.mjs'), ['K1', 'K2'], 'CE2: matchSessionEntryReports (its watchdog and its waitFor)');
+assert.deepEqual(named('tools/changed-only/rowsReadStop.selftest.mjs'), ['K2'], 'CE2: rowsReadStop (its within)');
+
+// CE4: the ledger is the detection
+const ledger = readLedger(root);
+assert.deepEqual(ledgerDrift(found, ledger), { undeclared: [], gone: [], grew: [] },
+  'CE4: every receipt judged by wall time is declared, each with its forms (node tools/wall-clock-census.mjs --check names the difference)');
+for (const [file, row] of Object.entries(ledger.receipts)) {
+  assert.ok(row.status === 'owed' || (row.status === 'kept' && row.reason), `CE4: ${file} is owed, or kept with its reason`);
+}
+// planted: a new receipt, a declared one gaining a form, a declared one converted
+const planted = { ...found, 'tools/new.selftest.mjs': detect(FORMS.K1) };
+assert.deepEqual(ledgerDrift(planted, ledger).undeclared, ['tools/new.selftest.mjs'], 'CE4 planted: a new receipt with a watchdog is undeclared');
+const someOwed = Object.keys(ledger.receipts).find((file) => !ledger.receipts[file].kinds.includes('K5'));
+const gained = { ...found, [someOwed]: [...found[someOwed], ...detect(FORMS.K5)] };
+assert.deepEqual(ledgerDrift(gained, ledger).grew, [{ file: someOwed, kinds: ['K5'] }], 'CE4 planted: a declared receipt that gained a form grew');
+const converted = { ...found };
+delete converted[someOwed];
+assert.deepEqual(ledgerDrift(converted, ledger).gone, [someOwed], 'CE4 planted: a converted receipt\'s row must leave the ledger');
+
+const owed = Object.values(ledger.receipts).filter((row) => row.status === 'owed').length;
+console.log(`wall-clock-census.selftest: PASS (${Object.keys(found).length} receipts judged by wall time, ${owed} owed and `
+  + `${Object.keys(found).length - owed} kept; each form detected, six pacing shapes not; planted: new, grown and converted rows caught)`);

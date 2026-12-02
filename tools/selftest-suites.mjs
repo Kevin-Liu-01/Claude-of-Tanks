@@ -2430,6 +2430,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'server/match/tickCost.selftest.mjs',
     'tools/mp-soak.selftest.mjs',
     'tools/starvation-meter.selftest.mjs', // 267: the soak's starvation meter on driven clocks
+    'tools/receipt-wait.selftest.mjs', // arch-38: waits bounded by the time a receipt had (starver controls)
+    'tools/wall-clock-census.selftest.mjs', // arch-38: the receipts judged by wall time, declared and shrinking
     'server/authoritativeBots.selftest.mjs',
     'server/soakRams.selftest.mjs', // 2026-11-06 round 3 B8: the bot soak's ally gate and per-ram viewer check judge a staged battle with rams (the soak's own battles had none)
     'server/botModes.selftest.mjs',

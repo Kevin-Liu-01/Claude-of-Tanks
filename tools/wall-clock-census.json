@@ -1,0 +1,687 @@
+{
+ "note": "arch-38: receipts whose verdict depends on wall time (tools/wall-clock-census.mjs). owed: to convert (tools/receipt-wait.mjs, tools/changed-only/childBudget.mjs budgetedSync, or the STARVED verdict); kept: with its reason. Shrink-only: tools/wall-clock-census.selftest.mjs.",
+ "receipts": {
+  "server/collisionManifestCodec.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "server/dedicatedWorldCollisionMemory.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "server/match/service.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K2"
+   ]
+  },
+  "server/match/unseenShellMarks.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "server/rooms/lanServices.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "server/rooms/localPadService.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/engine/shadowGeometryClaims.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/engine/sharedInstall.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "src/engine/structureGroundOcclusionFallback.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "src/game/armorPaintPanels.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/game/battleEntryReveal.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/game/studioRecording.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1"
+   ]
+  },
+  "src/lazy/lazyChunk.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1"
+   ]
+  },
+  "src/mp/host/hostKernelsFetch.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K2"
+   ]
+  },
+  "src/mp/host/hostStandby.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K2"
+   ]
+  },
+  "src/mp/host/hostStopRace.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1"
+   ]
+  },
+  "src/mp/host/matchHostCore.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1"
+   ]
+  },
+  "src/mp/host/resumeHoldClocks.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/presentation/predictionStructureYield.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1"
+   ]
+  },
+  "src/mp/room/roomClient.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2",
+    "K5"
+   ]
+  },
+  "src/mp/room/roomClientLeave.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/room/roomWorkerProgram.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/mp/session/browserComposition.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "src/mp/session/hostHeadroom.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1"
+   ]
+  },
+  "src/mp/session/matchSessionBootRace.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionDecline.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionEntry.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionEntryReports.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionFallbackDecline.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionHandOff.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionLiveHostFailure.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionLoadingElection.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionP2p.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2",
+    "K5"
+   ]
+  },
+  "src/mp/session/matchSessionRematchHost.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionRole.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/matchSessionTimers.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/playMenuAdapter.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/session/roomServiceLimit.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/mp/wire/matchBuild.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2",
+    "K4"
+   ]
+  },
+  "src/mp/wire/wireFuzz.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K5"
+   ]
+  },
+  "src/pad/padLink.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/pad/padLobby.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/pad/padLobbyResume.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/pad/padTour.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/sim/nationIndex.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/sim/preparedAuthorityGround.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1"
+   ]
+  },
+  "src/ui/battleHudAccess.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1"
+   ]
+  },
+  "src/ui/shotSchematic.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K4"
+   ]
+  },
+  "src/vehicles/eraSurfaceDeduplication.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/eraWholeFitReuse.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/farHullDraw.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/vehicles/farLod.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/vehicles/fleetLazy.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/ghilliePlacementDeterminism.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/ownedFittingGeometry.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/workerClients.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "src/world/deltaPlasterPalette.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/world/horizonPanorama.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/world/horizonRingWorker.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/world/reservoirWaterworks.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/world/shallowWater.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "src/world/worldBuildLazyKits.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/articulated-shadow-batch.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/assert-graph-guard.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/black-world.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/browser-launch.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "tools/camo-sheet-layout.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K2"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/capture-backfill.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2",
+    "K5"
+   ]
+  },
+  "tools/capture-hold-phases.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "tools/capture-lock.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "tools/changed-only/rowsReadStop.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "tools/cloud-history.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/context-shader-release.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/frame-budget-probe.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "tools/garage-picker-images.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "tools/gpu-reset.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/gun-collar-axis-census.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/gun-junction-census.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/horizon-panorama-bake.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/id-list.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/late-fx-matrix.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/map-probe-runtime.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/memory-capped.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3",
+    "K5"
+   ]
+  },
+  "tools/middleware-diet.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/mp-p2p-decline.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2",
+    "K4"
+   ]
+  },
+  "tools/mp-p2p-early-link.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K2",
+    "K4"
+   ]
+  },
+  "tools/mp-p2p-stepdown.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2",
+    "K4",
+    "K5"
+   ]
+  },
+  "tools/pane-stack-layer.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/replay-ui-flow.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K2"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/resolved-depth-copy.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/roof-pocket-census.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/second-solo-battle.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/selftest-process-groups.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K2",
+    "K4"
+   ]
+  },
+  "tools/sniper-zoom-drawn.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K2"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/sourced-building-source.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/spare-track-key.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/spare-track-outline.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/tank-id-codemod.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/tank-id-move-files.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/tank-id-rekey-assets.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/test-commands-exit.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "tools/track-texture-source.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/vehicle-ground-occlusion.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/visual-census-lock.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2"
+   ]
+  },
+  "tools/visual-census.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/world-residency-diagnostics.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  }
+ }
+}
