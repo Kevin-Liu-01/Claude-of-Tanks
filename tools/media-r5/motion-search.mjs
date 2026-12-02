@@ -21,7 +21,7 @@ import { frame } from './setups.mjs';
 import { MOTION, aimFor, leadReveal, orbitRise, overtake, swoop, weave } from './moves.mjs';
 import { propProblems, routeProblems, waterBlocks } from './route-check.mjs';
 import { worldModel } from './world-model.mjs';
-import { frameEdgeFaults, frameEdgePenalty, framingScore, heroShareFaults, lensGrazes, lensReport, VEIL_MS, veilFaults, veilMeanRun } from './lens-check.mjs';
+import { frameEdgeFaults, frameEdgePenalty, framingScore, heroShareFaults, lensGrazes, lensReport, VEIL_MS, veilFaults, veilPlanK, veilSeedRuns, kthWorst } from './lens-check.mjs';
 import { blockedFraction, heroInFrameFraction } from './camera-clearance.mjs';
 import { sampleActorTrack } from '../../src/game/studioTimeline.ts';
 import { surveyPath } from './paths.mjs';
@@ -35,24 +35,22 @@ const USAGE_W = Number(process.env.USAGE_W ?? 0.5);
 const OCCLUDE_MS = Number(process.env.OCCLUDE_MS ?? 300);
 /**
  * (281) The veil's planning margin. A plan passes the take bar (lens-check.mjs veilFaults: no veil of VEIL_SHARE 0.2 for
- * VEIL_MS 1000 ms on the model's own draw) and still films over it, since the effects launch at random and the model's
- * draw is never the Studio's: on 281's filmed takes the frame-measured veil run against the model's ran
- *   s335 (raisedPull)  frames 1800 ms · 16-draw mean 1300 · 4-draw means 1600, 1400, 800, 1000
- *   s335 (trackLowR)   frames 1000 ms · 16-draw mean  400 · 4-draw means 1300, 0, 0, 0
- *   s335 (d74)         frames  400 ms · 16-draw mean 1100
- *   s320               frames    0    · 16-draw mean  800 · s343 frames 200 · 16-draw mean 500
- *   s306, s325, s330   frames 0-200   · 16-draw mean 0
- * (frames: the hull's hidden contrast every 0.1 s on the proxy, the lane probe frame-run.py). A 4-draw mean can read
- * 0 on a take that filmed 1000 ms, so no margin on it covers the error; on the 16-draw mean the worst under-read was
- * 600 ms (s335 trackLowR), so a plan's 16-draw mean veil run stayed under 300 ms: 300 + 600 leaves 100 ms short of the
- * bar. At 281 that rejected 35 of the 258 surveyed fleet plans (6 of the lane's 59), no map more than half its takes.
- * The films are data, veil-calibration.json (one row per film checked on frames): the margin is read from its worst
- * under-read, so each film checked tightens or loosens it; a film whose under-read beats the worst is a finding.
+ * VEIL_MS 1000 ms on the model's own draw) and can still film over it, since the effects launch at random and the
+ * model's draw is never the Studio's (the game layer's blasts draw from one fx stream the whole take shares). On 281's
+ * filmed takes the veil was hit-or-miss across the model's 16 draws, and each film's frame run sat inside its own
+ * draws' spread (veil-calibration.json seedRunsMs; frames: the hull's hidden contrast every 0.1 s on the proxy):
+ *   s335 raisedPull  frames 1800 · draws at the bar 10 of 16      s335 trackLowR  frames 1000 · 5 of 16
+ *   s335 trackLowL   frames  700 · 4 of 16                        s335 d74        frames  400 · 10 of 16
+ *   s320             frames    0 · 5 of 16                        s306, s325, s330, s343  0 of 16
+ * A 16-draw mean averaged trackLowR's hit away (400 ms on a film of 1000), and no single k-th worst draw splits the
+ * films by their frames (trackLowR is caught at k <= 5, s320 passes at k >= 6). So the margin errs to the safe side
+ * (Main, 2026-12-02): a plan is rejected when its k-th worst draw reaches the bar, k the largest that rejects every film
+ * failing on frames (lens-check.mjs veilPlanK: 5 at 281). At k = 5 s320's and s335 d74's plans would be rejected though
+ * their films passed (an over-reject costs a re-plan; filmed takes are not re-judged). Each film checked on frames is a
+ * row of veil-calibration.json, so it re-derives k; a failing film no draw reaches is a finding.
  */
 const VEIL_CALIBRATION = JSON.parse(readFileSync(new URL('./veil-calibration.json', import.meta.url), 'utf8'));
-const VEIL_UNDER_READ_MS = Math.max(0, ...VEIL_CALIBRATION.films.map((f) => f.frameRunMs - f.modelMeanMs));
-const PLAN_VEIL_SEEDS = VEIL_CALIBRATION.seeds, PLAN_VEIL_ROOM_MS = 100;
-const PLAN_VEIL_MS = Math.max(0, VEIL_MS - VEIL_UNDER_READ_MS - PLAN_VEIL_ROOM_MS);
+const PLAN_VEIL_SEEDS = VEIL_CALIBRATION.seeds, { k: PLAN_VEIL_K } = veilPlanK(VEIL_CALIBRATION.films, PLAN_VEIL_SEEDS);
 // the longest span of consecutive samples passing `test`, in ms (one sample alone is 0)
 const longestRun = (samples, test) => { let best = 0, from = null; for (const q of samples) { if (test(q)) { from ??= q.tMs; best = Math.max(best, q.tMs - from); } else from = null; } return best; };
 const rad = (d) => d * Math.PI / 180;
@@ -417,9 +415,9 @@ for (const [n, id, kind, title, set, film, still] of TAKES) {
         // (EDGE=0 leaves the rule out: a control run, to tell the rule's cost from a re-search's own drift)
         const edge = process.env.EDGE === '0' ? [] : frameEdgeFaults(scene, lensSeen);
         if (edge.length) { reject(edge[0].key); continue; }
-        // (281) the veil's planning margin (PLAN_VEIL_MS): the expected veil, on the mean of PLAN_VEIL_SEEDS draws, short of
-        // the bar by the model's measured error; last, since it re-runs the lens report for each draw
-        if (model && veilMeanRun(scene, model, PLAN_VEIL_SEEDS, lensSeen).ms >= PLAN_VEIL_MS) { reject('dust or smoke near the hero (the planning margin)'); continue; }
+        // (281) the veil's planning margin: the PLAN_VEIL_K-th worst of PLAN_VEIL_SEEDS draws short of the bar; last, since
+        // it re-runs the lens report for each draw
+        if (model && kthWorst(veilSeedRuns(scene, model, PLAN_VEIL_SEEDS, lensSeen), PLAN_VEIL_K) >= VEIL_MS) { reject('dust or smoke near the hero (the planning margin)'); continue; }
         const m = metrics(scene), range = m.far / Math.max(3, m.near), road = family.startsWith('road');
         // a FLANK take swings the hero's gun out across the frame (site50.selftest: 40° off the hull in ten takes); the
         // stabilised aim sets that angle from where the foes stand, so a route that brings it scores

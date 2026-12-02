@@ -280,20 +280,34 @@ export function veilRun(report) {
   return best;
 }
 /**
- * (281) The veil run on the mean of `seeds` draws of the effects' random launches (fx-veil.mjs seeds its cards by the
- * scene's seed; the Studio's own draw is another one): the expected veil, which a planning margin judges (motion-search
- * PLAN_VEIL_MS). `first` (optional) is the scene's own report, reused as the first draw.
+ * (281) The veil runs of `seeds` draws of the effects' random launches, in seed order (seed i = the scene's seed +
+ * i * 7919; fx-veil.mjs seeds its cards by the scene's seed, and the Studio's own draw is another one): what the
+ * planning margin judges (motion-search PLAN_VEIL_K). `first` (optional) is the scene's own report, reused as draw 0.
  */
-export function veilMeanRun(scene, model, seeds = 16, first = null) {
-  const base = Number(scene.meta?.seed ?? scene.seed ?? 0) || 0;
-  let sum = null;
+export function veilSeedRuns(scene, model, seeds = 16, first = null) {
+  const base = Number(scene.meta?.seed ?? scene.seed ?? 0) || 0, runs = [];
   for (let k = 0; k < seeds; k++) {
     const seed = base + k * 7919;
-    const rep = k === 0 && first ? first : lensReport({ ...scene, seed, meta: { ...scene.meta, seed } }, model);
-    if (!sum) sum = rep.perSample.map((q) => ({ tMs: q.tMs, veil: 0 }));
-    rep.perSample.forEach((q, i) => { sum[i].veil += (q.veil ?? 0) / seeds; });
+    runs.push(veilRun(k === 0 && first ? first : lensReport({ ...scene, seed, meta: { ...scene.meta, seed } }, model)).ms);
   }
-  return veilRun({ perSample: sum ?? [] });
+  return runs;
+}
+/** The k-th worst of a take's per-seed veil runs (k from 1). */
+export const kthWorst = (runs, k) => [...runs].sort((a, b) => b - a)[k - 1] ?? 0;
+/**
+ * (281) The planning margin's k, from the films checked on frames (veil-calibration.json rows: frameRunMs, seedRunsMs):
+ * the largest k at which every film whose frames fail the bar (a frame run of VEIL_MS or more) has its k-th worst seed
+ * run at the bar too, so a plan the model draws like one of those films is rejected. The veil is hit-or-miss across
+ * draws (a draw veils the hull or misses it), so a mean of draws averages a filmed hit away. Films that pass on frames
+ * and still reach the bar at k are over-rejected (`overRejected`): a re-plan, the safe side.
+ */
+export function veilPlanK(films, seeds = 16) {
+  const failing = films.filter((f) => f.frameRunMs >= VEIL_MS);
+  for (const f of films) if (!Array.isArray(f.seedRunsMs) || f.seedRunsMs.length !== seeds) throw new Error(`veil-calibration: ${f.take} (${f.plan}) has no ${seeds} seed runs`);
+  let k = seeds;
+  while (k > 1 && failing.some((f) => kthWorst(f.seedRunsMs, k) < VEIL_MS)) k--;
+  if (failing.some((f) => kthWorst(f.seedRunsMs, k) < VEIL_MS)) throw new Error('veil-calibration: a film failing on frames that no seed of the model reaches; a finding');
+  return { k, overRejected: films.filter((f) => f.frameRunMs < VEIL_MS && kthWorst(f.seedRunsMs, k) >= VEIL_MS).map((f) => `${f.take} (${f.plan})`) };
 }
 export function veilFaults(report) {
   const run = veilRun(report);

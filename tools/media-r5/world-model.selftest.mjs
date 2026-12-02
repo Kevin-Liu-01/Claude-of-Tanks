@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { worldModel, sightBlockers, insideRecord } from './world-model.mjs';
 import { hullOf, propProblems } from './route-check.mjs';
-import { lensReport, absoluteShots, crushTimes, lensGrazes, LENS_GRAZE_SHARE, VEIL_MS, veilFaults, veilRun, HERO_BEAT_FLOOR, heroShare, heroShareFaults } from './lens-check.mjs';
+import { lensReport, absoluteShots, crushTimes, lensGrazes, LENS_GRAZE_SHARE, VEIL_MS, veilFaults, veilRun, veilPlanK, kthWorst, HERO_BEAT_FLOOR, heroShare, heroShareFaults } from './lens-check.mjs';
 
 // A synthetic battlefield in the lab's dump format: a flat 200 m square (one hill), and on the hero's lane a fence
 // (crushable), a stone wall (overrun 2.2 m/s), a bunker (999) beside it, a utility pole and a tree with its canopy.
@@ -193,6 +194,18 @@ assert.ok(veilRun(s335).ms >= VEIL_MS && /hero's fire/.test(veilRun(s335).by),
   `s335's plan: its own blast's cloud veils the hull for a second (${JSON.stringify(veilRun(s335))})`);
 assert.deepEqual(veilFaults(s335At(-1, true)), [], `the lens on the rear quarter: no veil (${JSON.stringify(veilRun(s335At(-1, true)))})`);
 assert.equal(veilRun(s335At(1, false)).ms, 0, 'nothing fired, nothing veils');
+
+// The veil's planning margin (281: each film one hit-or-miss draw of the fx; motion-search rejects a plan whose k-th
+// worst of 16 draws reaches the bar). Planted: the committed films give k = 5, the largest at which both films failing
+// on frames (s335 raisedPull 1800 ms, trackLowR 1000 ms) are rejected, and it over-rejects s320 and s335 d74 (films that
+// passed). Controls: without trackLowR, raisedPull alone allows k = 10; a failing film no draw reaches is refused.
+const calibration = JSON.parse(readFileSync(new URL('./veil-calibration.json', import.meta.url), 'utf8'));
+const planK = veilPlanK(calibration.films, calibration.seeds);
+assert.equal(planK.k, 5, `the films give k = 5 (${JSON.stringify(planK)})`);
+assert.deepEqual(planK.overRejected, ['s335-strv152-winter (d74d01566e)', 's320-pza-loara-longleaf (cc5cec98b0)'], 'k = 5 over-rejects s335 d74 and s320');
+assert.equal(veilPlanK(calibration.films.filter((f) => f.plan !== 'cc5cec98b0' || !f.take.startsWith('s335')), calibration.seeds).k, 10, 'raisedPull alone allows k = 10');
+assert.throws(() => veilPlanK([...calibration.films, { take: 'sX', plan: 'x', frameRunMs: 1200, seedRunsMs: Array(16).fill(0) }], 16), /a finding/, 'a failing film no draw reaches is a finding');
+assert.equal(kthWorst([0, 1600, 900, 1400], 2), 1400, 'the k-th worst counts from the worst');
 
 // The hero's frame share (281, the crane-outs and the high, far long lens): a hull parked 12 m from a 2 m lens holds the
 // frame in every beat; from 60 m and 25 m up it is a speck all take, and a lens pulling out to there loses its last beat.
