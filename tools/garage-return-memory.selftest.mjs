@@ -225,6 +225,8 @@ assert.equal(registryV3([]).pass, null, 'v3: no readings, no verdict');
   installBattleDraws();
   const gl = new GL(); renderer.gl = gl;
   const frame = (atMs, draws) => { clock = atMs; for (const [program, name, n] of draws) for (let i = 0; i < n; i++) renderer.renderBufferDirect(null, null, null, null, { program, name }); tick(); };
+  // a warm's render: one renderer.render call, 250 draws (the census wraps render when it hooks the renderer)
+  renderer.render = function () { for (let i = 0; i < 250; i++) this.renderBufferDirect(null, null, null, null, { program: C, name: 'warm-cast' }); };
   frame(0, []); // hooks the renderer
   window.__BATTLE_DRAWS_MARK(10_000);
   window.__BATTLE_DRAWS_WINDOW(10_000, 20_000, 26_000);
@@ -242,6 +244,17 @@ assert.equal(registryV3([]).pass, null, 'v3: no readings, no verdict');
   assert.ok(c.firstS < 20 && c.win === 0, 'battle-draws: a program drawn only before the window is not in it');
   const per = window.__BATTLE_DRAWS(1);
   assert.deepEqual([per.heavyPrograms, per.excessDraws, per.top[0].n], [1, 10, 40], 'battle-draws: the per-battle reading over 30 is kept');
+  // (281) the busiest frame before the mark keeps its owners; a heavy frame (over 400 draws) is timed with its
+  // renderer.render calls and streamed to the sink as it happens (a guard-killed run keeps it)
+  assert.equal(a.preWho, 'props-bucket-stonex5', 'battle-draws: the warm-side maximum keeps its owners');
+  const sunk = [];
+  window.__br281Frame = (r) => sunk.push(r);
+  window.__BR279_BATTLE = 2;
+  clock = 31_000; renderer.render(); renderer.render(); tick();
+  window.__BR279_BATTLE = 1;
+  const heavy = window.__BATTLE_DRAWS_TIMELINE(2);
+  assert.ok(heavy.length === 1 && heavy[0].total === 500 && heavy[0].renders === 2 && heavy[0].top[0].who === 'warm-castx500', `battle-draws: a heavy frame timed with its renders: ${JSON.stringify(heavy)}`);
+  assert.equal(sunk.length, 1, 'battle-draws: the heavy frame streamed to the sink');
   Object.assign(globalThis, { WebGL2RenderingContext: saved.gl2, requestAnimationFrame: saved.raf }); performance.now = saved.now;
   if (saved.win === undefined) delete globalThis.window; else globalThis.window = saved.win;
 }

@@ -243,7 +243,9 @@ export function installBattleDraws() {
   const byBattle = new Map(); // battle -> Map<WebGLProgram, max draws a frame>
   const totals = new Map(); // battle -> max draws a frame (all programs)
   const drive = new Map(); // WebGLProgram -> { pre, post, postAt, who, base, win, winWho, first }
-  let frame = new Map(), current = null, frameTotal = 0, drawing = null;
+  let frame = new Map(), current = null, frameTotal = 0, drawing = null, frameRenders = 0;
+  // (ruinspires-gpu-step-281) the heavy frames (over 400 draws), with their wall time and renderer.render calls
+  const timeline = [];
   let mark = Infinity, baseFrom = Infinity, winFrom = Infinity, winTo = -Infinity;
   const whoFrame = new Map(); // WebGLProgram -> Map<stem, n>
   const owners = (p) => [...(whoFrame.get(p) ?? new Map())].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k}x${v}`).join(' ');
@@ -252,6 +254,8 @@ export function installBattleDraws() {
     const r = window.__DEBUG?.renderer;
     if (!r || r.__battleDrawsHooked) return;
     r.__battleDrawsHooked = true;
+    const render = r.render;
+    r.render = function (...args) { frameRenders++; return render.apply(this, args); };
     const rbd = r.renderBufferDirect;
     r.renderBufferDirect = function (camera, scene, geometry, material, object, group) { drawing = object; try { return rbd.call(this, camera, scene, geometry, material, object, group); } finally { drawing = null; } };
   };
@@ -262,14 +266,22 @@ export function installBattleDraws() {
     let maxes = byBattle.get(battle); if (!maxes) byBattle.set(battle, maxes = new Map());
     for (const [program, n] of frame) {
       if (n > (maxes.get(program) ?? 0)) maxes.set(program, n);
-      let e = drive.get(program); if (!e) drive.set(program, e = { pre: 0, post: 0, postAt: 0, who: null, base: 0, win: 0, winWho: null, first: now });
+      let e = drive.get(program); if (!e) drive.set(program, e = { pre: 0, preAt: 0, preWho: null, post: 0, postAt: 0, who: null, base: 0, win: 0, winWho: null, first: now });
       if (now >= baseFrom && now < winFrom) e.base = Math.max(e.base, n);
       else if (now >= winFrom && now < winTo && n > e.win) { e.win = n; e.winWho = owners(program); }
-      if (now < mark) e.pre = Math.max(e.pre, n);
+      if (now < mark) { if (n > e.pre) { e.pre = n; e.preAt = now; e.preWho = owners(program); } }
       else if (n > e.post) { e.post = n; e.postAt = now; e.who = owners(program); }
     }
     if (frameTotal > (totals.get(battle) ?? 0)) totals.set(battle, frameTotal);
-    frame = new Map(); frameTotal = 0; whoFrame.clear();
+    if (frameTotal > 400 && timeline.length < 4000) {
+      const nameOf = names();
+      const top = [...frame].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, n]) => ({ n, program: (nameOf.get(p) ?? '(released)').slice(0, 90), who: owners(p) }));
+      const row = { wall: Date.now(), battle, total: frameTotal, renders: frameRenders, programs: frame.size, top };
+      timeline.push(row);
+      // streamed out as it happens: a run the guard kills keeps its heavy frames (the harness's exposed sink)
+      try { window.__br281Frame?.(row); } catch { /* no sink */ }
+    }
+    frame = new Map(); frameTotal = 0; frameRenders = 0; whoFrame.clear();
     requestAnimationFrame(flush);
   };
   requestAnimationFrame(flush);
@@ -324,8 +336,9 @@ export function installBattleDraws() {
     const nameOf = names();
     return [...drive.entries()].map(([p, e]) => ({ program: nameOf.get(p) ?? '(released)', pre: e.pre, post: e.post, rise: e.post - e.pre,
       atS: Math.round((e.postAt - fromMs) / 100) / 10, who: e.who, base: e.base, win: e.win, winRise: e.win - e.base, winWho: e.winWho,
-      firstS: Math.round((e.first - fromMs) / 100) / 10 })).sort((a, b) => b.rise - a.rise);
+      firstS: Math.round((e.first - fromMs) / 100) / 10, preAtS: Math.round((e.preAt - fromMs) / 100) / 10, preWho: e.preWho })).sort((a, b) => b.rise - a.rise);
   };
+  window.__BATTLE_DRAWS_TIMELINE = (battle) => timeline.filter((x) => battle == null || x.battle === battle);
 }
 
 /** In-page, before boot: count the live WebGL objects by kind (create adds, delete removes; a lost context's are gone). */
@@ -1523,7 +1536,11 @@ export async function runGarageReturnMemory(o) {
     if (o.tier === 'phone') await page.emulate(PHONE); else await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
     page.on('pageerror', (error) => report.errors.push(String(error?.message ?? error).slice(0, 300)));
     await page.evaluateOnNewDocument(installGlCensus, { shaders: o.shaderCensus });
-    if (o.battleDraws) await page.evaluateOnNewDocument(installBattleDraws);
+    if (o.battleDraws) {
+      // (ruinspires-gpu-step-281) each heavy frame (over 400 draws) to the samples as it happens, before any guard trip
+      await page.exposeFunction('__br281Frame', (row) => { appendFileSync(jsonl, `${JSON.stringify({ point: 'heavy-frame', ...row })}\n`); });
+      await page.evaluateOnNewDocument(installBattleDraws);
+    }
     if (o.warmGrows) await page.evaluateOnNewDocument(installWarmGrows);
     if (o.bufferCensus) await page.evaluateOnNewDocument(installBufferCensus, o.bufferCensusMinKb);
     if (o.allocTrace) await page.evaluateOnNewDocument(installAllocTrace);
@@ -1567,7 +1584,7 @@ export async function runGarageReturnMemory(o) {
             page.evaluate(() => { const D = window.__DEBUG; return { ids: D?.worldCacheIds ?? null, current: D?.world?.mapId ?? null, phase: D?.game?.phase ?? null }; }).catch(() => null),
             sleep(1500).then(() => null),
           ]);
-          const e = { point: 'entry', battle, map, tMs: Date.now() - t0, rendererMb: Math.round(tree.rendererMb), gpuMb: Math.round(tree.gpuMb), treeMb: Math.round(tree.treeMb),
+          const e = { point: 'entry', battle, map, tMs: Date.now() - t0, at: Date.now(), rendererMb: Math.round(tree.rendererMb), gpuMb: Math.round(tree.gpuMb), treeMb: Math.round(tree.treeMb),
             footprintRead: foot.size > 0, ids: state?.ids ?? null, current: state?.current ?? null, phase: state?.phase ?? null };
           report.samples.push(e);
           appendFileSync(jsonl, `${JSON.stringify(e)}\n`);
