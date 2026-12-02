@@ -69,7 +69,8 @@ export function parseArgs(argv = process.argv.slice(2)) {
     // shot every 2 s at a fifth of the way down the screen (raise: the gun raised into what is ahead) or near the middle
     // (level); (--sample-every=<s>) a sample in the battle every s seconds of the drive (the ruin-fire rule's readings)
     drive: arg('drive', 'keys'), sampleEvery: Number(arg('sample-every', 0)),
-    // (--repeat-after=N, rotate roster) battles N+1..2N re-field battles 1..N's rosters (the repeat-roster bound rule);
+    // (--repeat-after=N, rotate roster, --battles=kN, k >= 2) each lap of N battles after the first re-fields battles 1..N's
+    // rosters (the repeat-roster bound rule; battle-growth-281's J2' runs 3 laps);
     // (--control=hold-visuals) the page keeps every battle's bot visuals from its start (a per-battle registry: the rule's control)
     repeatAfter: Number(arg('repeat-after', 0)), control: arg('control', null),
     // (--entry-trace) through each battle's entry, about every second: the renderer, GPU process and tree (footprint-raised),
@@ -146,7 +147,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
   if (!['desktop', 'phone'].includes(o.tier)) throw new Error(`${TOOL}: --tier=desktop|phone`);
   if (o.sequence.length) o.battles = o.sequence.length;
   if (!(o.battles >= (o.sampleEvery > 0 ? 1 : 2))) throw new Error(`${TOOL}: --battles at least 2 (1 with --sample-every)`);
-  if (o.repeatAfter && (o.roster !== 'rotate' || o.battles !== 2 * o.repeatAfter)) throw new Error(`${TOOL}: --repeat-after=N wants --roster=rotate and --battles=2N`);
+  if (o.repeatAfter && (o.roster !== 'rotate' || o.battles < 2 * o.repeatAfter || o.battles % o.repeatAfter)) throw new Error(`${TOOL}: --repeat-after=N wants --roster=rotate and --battles=kN, k >= 2 laps`);
   if (o.control && o.control !== 'hold-visuals') throw new Error(`${TOOL}: --control=hold-visuals`);
   if (!['keys', 'raise', 'level'].includes(o.drive)) throw new Error(`${TOOL}: --drive=keys|raise|level`);
   return o;
@@ -695,26 +696,31 @@ export function ruinFireRule(samples, { boundMb = 600, baseS = 10 } = {}) {
 /**
  * The repeat-roster bound rule (pre-registered with Main, 2026-11-27, for the V8 growth; the class rule: every cache keyed by
  * a tank spec or id has a stated bound or is released at the Garage). Battles 1..N each field 13 opponents new to the run;
- * battles N+1..2N field battles 1..N's rosters again. PASS when both hold, on the Garage-after-GC readings:
+ * each later lap of N battles fields battles 1..N's rosters again (`laps` k >= 2; 2 unless the run is longer). PASS when
+ * both hold, on the Garage-after-GC readings:
  *   - new specs: the renderer and the GPU process after battle N within `band` (10 %) of battle 1's;
- *   - repeats: the JS heap after battle 2N within max(`heapMb` 8 MB, `heapPct` 3 %) (the pinned live runs moved ±4 MB a battle) of battle N's, and the renderer and
- *     GPU after battle 2N within `band` of battle N's.
- * The JS heap is not judged over the new-spec half: a family's code and spec data load on its first battle, once.
+ *   - repeats: the JS heap after the last lap's end (battle kN) within max(`heapMb` 8 MB, `heapPct` 3 %) (the pinned live runs moved ±4 MB a battle) of the lap
+ *     before's end ((k-1)N; battle N when k = 2), and the renderer and GPU after battle kN within `band` of battle (k-1)N's.
+ * The JS heap is not judged over the new-spec half: a family's code and spec data load on its first battle, once. With k > 2
+ * the repeat half reads the last lap against the one before it (battle-growth-281, Main 2026-12-02: a run's steady state, the
+ * shape of its J2' rule), so a growth the second lap still settles is not read as retention.
  */
-export function repeatRule(samples, n, { band = 0.10, heapMb = 8, heapPct = 0.03 } = {}) {
+export function repeatRule(samples, n, { band = 0.10, heapMb = 8, heapPct = 0.03, laps = 2 } = {}) {
+  if (!(Number.isInteger(laps) && laps >= 2)) return { pass: false, error: `laps must be a whole number >= 2 (got ${laps})` };
   const g = (k) => samples.find((s) => s.point === 'garage-after-gc' && s.battle === k);
-  const a = g(1), b = g(n), c = g(2 * n);
-  if (!a || !b || !c) return { pass: false, error: 'missing Garage-after-GC rows' };
+  // a: battle 1; e: the first lap's end (N); b: the lap before the last's end ((k-1)N, = e when k = 2); c: the last lap's end (kN)
+  const a = g(1), e = g(n), b = g((laps - 1) * n), c = g(laps * n);
+  if (!a || !e || !b || !c) return { pass: false, error: 'missing Garage-after-GC rows' };
   const pct = (x, y) => Math.round(((y - x) / x) * 1000) / 10;
   const heapLimit = Math.max(heapMb, b.jsHeapUsedMb * heapPct);
   const rows = [
-    { half: 'new', key: 'rendererMb', fromMb: a.rendererMb, toMb: b.rendererMb, risePct: pct(a.rendererMb, b.rendererMb), pass: b.rendererMb <= a.rendererMb * (1 + band) },
-    { half: 'new', key: 'gpuMb', fromMb: a.gpuMb, toMb: b.gpuMb, risePct: pct(a.gpuMb, b.gpuMb), pass: b.gpuMb <= a.gpuMb * (1 + band) },
-    { half: 'repeat', key: 'jsHeapUsedMb', fromMb: b.jsHeapUsedMb, toMb: c.jsHeapUsedMb, riseMb: Math.round((c.jsHeapUsedMb - b.jsHeapUsedMb) * 10) / 10, limitMb: Math.round(heapLimit * 10) / 10, pass: c.jsHeapUsedMb - b.jsHeapUsedMb <= heapLimit },
+    { half: 'new', key: 'rendererMb', fromMb: a.rendererMb, toMb: e.rendererMb, risePct: pct(a.rendererMb, e.rendererMb), pass: e.rendererMb <= a.rendererMb * (1 + band) },
+    { half: 'new', key: 'gpuMb', fromMb: a.gpuMb, toMb: e.gpuMb, risePct: pct(a.gpuMb, e.gpuMb), pass: e.gpuMb <= a.gpuMb * (1 + band) },
+    { half: 'repeat', key: 'jsHeapUsedMb', fromBattle: (laps - 1) * n, toBattle: laps * n, fromMb: b.jsHeapUsedMb, toMb: c.jsHeapUsedMb, riseMb: Math.round((c.jsHeapUsedMb - b.jsHeapUsedMb) * 10) / 10, limitMb: Math.round(heapLimit * 10) / 10, pass: c.jsHeapUsedMb - b.jsHeapUsedMb <= heapLimit },
     { half: 'repeat', key: 'rendererMb', fromMb: b.rendererMb, toMb: c.rendererMb, risePct: pct(b.rendererMb, c.rendererMb), pass: c.rendererMb <= b.rendererMb * (1 + band) },
     { half: 'repeat', key: 'gpuMb', fromMb: b.gpuMb, toMb: c.gpuMb, risePct: pct(b.gpuMb, c.gpuMb), pass: c.gpuMb <= b.gpuMb * (1 + band) },
   ];
-  return { n, band, rows, pass: rows.every((r) => r.pass) };
+  return { n, laps, band, rows, pass: rows.every((r) => r.pass) };
 }
 
 /**
@@ -831,7 +837,7 @@ export function judgement(o, samples, ruinRule = null) {
   if (o.allocSampling != null) return { diagnostic: true, judged: false, note: 'diagnostic, not judged (--alloc-sampling profiles the heap it measures)' };
   if (o.drawnView) return { diagnostic: true, judged: false, note: 'a drawn receipt: its memory is not judged (the captures freeze and hide the battle)' };
   if (o.battles === 1 && ruinRule) return { pass: ruinRule.pass, ruin: true };
-  return o.repeatAfter ? repeatRule(samples, o.repeatAfter, { band: o.band }) : bandVerdict(samples, o.band, o.battles);
+  return o.repeatAfter ? repeatRule(samples, o.repeatAfter, { band: o.band, laps: o.battles / o.repeatAfter }) : bandVerdict(samples, o.band, o.battles);
 }
 
 /** The verdict: each reading after the last battle against battle 1's, within `band`. */

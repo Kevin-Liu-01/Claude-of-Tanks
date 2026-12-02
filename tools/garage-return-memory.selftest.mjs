@@ -59,6 +59,28 @@ const held = repeatRule(repeat(303), 4);
 assert.equal(held.pass, false, 'repeat control: +65 MB over the repeat half fails');
 assert.equal(held.rows.find((r) => r.half === 'repeat' && r.key === 'jsHeapUsedMb').pass, false, 'repeat control: the heap row is the one that fails');
 
+// k laps (battle-growth-281's J2' shape: --battles=kN, k >= 2): the repeat half reads the last lap's end against the lap
+// before's; a growth the second lap settles passes, one the third lap still makes fails; the new half stays battle 1 -> N
+const rotate = (battles) => parseArgs(['--dist=/tmp/x', '--roster=rotate', '--repeat-after=4', `--battles=${battles}`]);
+assert.equal(rotate(12).battles, 12, 'laps: --battles=3N is a run');
+assert.throws(() => rotate(10), /--battles=kN, k >= 2/, 'laps: --battles not a multiple of N is refused');
+assert.throws(() => rotate(4), /--battles=kN, k >= 2/, 'laps: one lap is refused');
+const laps3 = (heap12) => garage([
+  [2130, 2700, 200], [2260, 2670, 220], [2290, 2680, 229], [2300, 2680, 238],
+  [2360, 2790, 244], [2380, 2790, 260], [2380, 2390, 270], [2380, 2800, 280],
+  [2390, 2800, 279], [2390, 2800, 281], [2390, 2800, 280], [2390, 2800, heap12],
+].map(([rendererMb, gpuMb, jsHeapUsedMb]) => ({ rendererMb, gpuMb, jsHeapUsedMb })));
+assert.equal(repeatRule(laps3(282), 4).pass, false, 'laps: two laps of these readings read battle 4 -> 8 (+42 MB heap) and fail');
+const settled = repeatRule(laps3(282), 4, { laps: 3 });
+assert.equal(settled.pass, true, 'laps: the third lap within 8 MB of battle 8 passes (the second lap settled)');
+assert.deepEqual([settled.rows[0].toMb, settled.rows[2].fromBattle, settled.rows[2].toBattle], [2300, 8, 12], 'laps: new half 1 -> N, repeat half 2N -> 3N');
+const still = repeatRule(laps3(300), 4, { laps: 3 });
+assert.equal(still.pass, false, 'laps control: +20 MB over the third lap fails');
+assert.equal(still.rows.find((r) => r.half === 'repeat' && r.key === 'jsHeapUsedMb').pass, false, 'laps control: the heap row is the one that fails');
+assert.equal(judgement(rotate(12), laps3(300)).pass, false, 'laps: the run judges its own lap count (battles / N)');
+assert.equal(judgement(rotate(12), laps3(282)).pass, true, 'laps: and passes the settled run');
+assert.equal(repeatRule(laps3(282), 4, { laps: 2.5 }).pass, false, 'laps: a fractional lap count is no verdict');
+
 // the ruin-fire rule: growth from the 10 s reading within 600 MB
 const fire = (gpuStep) => [0, 5, 10, 15, 20, 25].map((driveS) => ({ point: 'fire', driveS, shots: driveS / 2,
   rendererMb: 3600, gpuMb: driveS >= 20 ? 3800 + gpuStep : 3800, treeMb: 8300, jsHeapUsedMb: 350 }));
