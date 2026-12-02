@@ -76,12 +76,13 @@ export interface MigrationEntityExtras {
   /** The gap left before the next boost press (s; flip-boost-276); absent when ready or the mode has none. */
   airSpinReadyIn?: number;
   /**
-   * Sword Tanks' blade (sword-tanks-281; sim/swordBlades.ts BladeState), a live hull's, whole: its lay and stall, last
-   * tick's sweep and pose (the next strike is swept from them), and the strike and clash cooling deadlines on the battle
-   * clock, which a migration carries exact. JSON keeps every double to the bit. Absent outside the mode.
+   * Sword Tanks' blade (sword-tanks-281; sim/swordBlades.ts BladeState), a live hull's, whole: its stall, last tick's
+   * sweep and pose (the next strike is swept from them), and the strike and clash cooling deadlines on the battle clock,
+   * which a migration carries exact (its lay is the turret's, which the hull carries). JSON keeps every double to the
+   * bit. Absent outside the mode.
    */
   blade?: {
-    yaw: number; pitch: number; yawRate: number; stallS: number; ready: boolean; prev: number[];
+    stallS: number; ready: boolean; prev: number[];
     prevPose: [number, number, number, number, number, number]; rehit: Record<string, number>; clash: Record<string, number>;
   };
   /**

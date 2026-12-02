@@ -11,6 +11,9 @@
 //     alone meets no plate); with the target's own half of the motion carried, the same;
 //   - the clash: two blades passing through each other in one tick at that speed clash (no damage, both stall, the hulls
 //     shoved apart, the pair's strikes void), though the blades are 0.75 m apart at either end (the control);
+//   - the lay is the movement's: through updateTank a casemate (the Strv 103B, a hydraulic fixed gun) turns its blade all
+//     the way round to a sight astern at the mode's rate while its hull stays put (the control: without the mode the
+//     gun stays laid along the hull and the hull itself turns toward the sight);
 //   - determinism: a scripted 600-tick duel run twice gives the same events and hit points to the bit (the checkpoint
 //     resume is windowReplay's, src/mp/host/windowReplay.selftest.mjs).
 import assert from 'node:assert/strict';
@@ -18,7 +21,7 @@ import { Vector3 } from 'three';
 import '../vehicles/tankFactory.ts'; // register the full authored fleet
 import { getSpec } from '../vehicles/specs.ts';
 import { createCombatState } from './damage.ts';
-import { createTankState, SIM_DT } from './movement.ts';
+import { createTankState, SIM_DT, updateSwordLay, updateTank } from './movement.ts';
 import { tankPoseFromState, traceTank } from './armor.ts';
 import { hullVelocityAlong } from './impact.ts';
 import { SWORD_TANKS_SWORD as RULES } from './matchRuleset.ts';
@@ -34,7 +37,9 @@ function hull(id, team, specId, x, z, yaw) {
   return { id, team, spec, state, combat: createCombatState(spec), input: { aimPoint: null }, blade: null };
 }
 const aimAt = (h, x, z, y = 1.5) => { h.input.aimPoint = new Vector3(x, y, z); };
-const step = (hulls, t) => stepSwordBlades(hulls, RULES, t, DT, []);
+// one tick as the drivers run it: the movement lays each turret (the blade's lay), then the blades
+const lay = (hulls) => { for (const h of hulls) updateSwordLay(h, RULES, DT); };
+const step = (hulls, t) => { lay(hulls); return stepSwordBlades(hulls, RULES, t, DT, []); };
 const hpShare = (h) => 1 - h.combat.hp / h.combat.maxHp;
 
 // ---- the price ---------------------------------------------------------------------------------------------------
@@ -75,10 +80,10 @@ assert.ok(rear.strike.share > side.strike.share * 1.2 && front.strike.share < si
 // one stroke strikes once: the striking blade stalls and the pair cools
 {
   const { a, b, tick } = side;
-  const yaw = a.blade.yaw, hp = b.combat.hp;
+  const yaw = a.state.turretYaw, hp = b.combat.hp;
   const next = step([a, b], (tick + 1) * DT);
   assert.equal(next.filter((e) => e.kind === 'strike').length, 0, 'the next tick strikes nothing (rehit cooling)');
-  assert.equal(a.blade.yaw, yaw, 'the striking blade stands still (stall)');
+  assert.equal(a.state.turretYaw, yaw, 'the striking blade stands still (stall: the movement holds the turret)');
   assert.equal(b.combat.hp, hp, 'the target keeps its hit points');
 }
 
@@ -125,8 +130,8 @@ function plantedCorner(split) {
   // A faces +n (into B's corner), its blade level: the chord is searched at the blade's height (the trunnion's, 1.9 m:
   // the turret's corner)
   const a = hull('A', 'alpha', MBT, 0, 0, Math.atan2(n.x, n.z));
-  a.blade = createBladeState(RULES, 0);
-  const y = bladeSamples(a, a.blade, RULES, []).at(-2);
+  a.blade = createBladeState(RULES);
+  const y = bladeSamples(a, RULES, []).at(-2);
   let chord = null;
   // the corner line: through (x0, y, z0) along U, scanned outward from the hull's centre along the corner diagonal
   for (let off = -1; off <= 8; off += 0.02) {
@@ -142,16 +147,16 @@ function plantedCorner(split) {
   // A's blade along +n (pointing into the corner from outside), its tip half a tick past the chord's middle
   a.input.aimPoint = null;
   const tipEnd = chord.mid.clone().addScaledVector(U, SWEEP / 2);
-  const tip = () => { const s = bladeSamples(a, a.blade, RULES, []); return new Vector3(s.at(-3), s.at(-2), s.at(-1)); };
+  const tip = () => { const s = bladeSamples(a, RULES, []); return new Vector3(s.at(-3), s.at(-2), s.at(-1)); };
   a.state.pos.add(tipEnd.clone().sub(tip()));
-  const cur = bladeSamples(a, a.blade, RULES, []);
+  const cur = bladeSamples(a, RULES, []);
   // last tick: A was `share` of the sweep back along U, and B the rest forward (B's frame carries it)
   const aBack = SWEEP * (1 - split), bBack = SWEEP * split;
   a.blade.prev = cur.map((v, i) => v - (i % 3 === 0 ? U.x : i % 3 === 2 ? U.z : 0) * aBack);
   a.blade.ready = true;
-  b.blade = createBladeState(RULES, 0);
+  b.blade = createBladeState(RULES);
   b.blade.ready = true;
-  b.blade.prev = bladeSamples(b, b.blade, RULES, []);
+  b.blade.prev = bladeSamples(b, RULES, []);
   b.blade.prevPose = [b.state.pos.x + U.x * bBack, 0, b.state.pos.z + U.z * bBack, 0, 0, 0];
   // the control: at neither tick end does the blade meet the hull (B at its own pose at each end)
   const segAt = (pts) => [new Vector3(pts[0], pts[1], pts[2]), new Vector3(pts.at(-3), pts.at(-2), pts.at(-1))];
@@ -179,16 +184,16 @@ function plantedClash(apartAtEndsM) {
   // B at the origin facing +X, its blade laid forward along +X; A facing it (−X), far enough that neither blade reaches
   // the other's hull; A's blade moves +Z across B's at the closing speed: z from −apart to +apart in one tick
   const b = hull('B', 'bravo', MBT, 0, 0, Math.PI / 2), a = hull('A', 'alpha', MBT, 11, 0, -Math.PI / 2);
-  for (const h of [a, b]) { h.blade = createBladeState(RULES, 0); h.blade.ready = true; }
-  const sb = bladeSamples(b, b.blade, RULES, []), sa0 = bladeSamples(a, a.blade, RULES, []);
+  for (const h of [a, b]) { h.blade = createBladeState(RULES); h.blade.ready = true; }
+  const sb = bladeSamples(b, RULES, []), sa0 = bladeSamples(a, RULES, []);
   // align A's blade line with B's (same height and z), then offset A's end by +apart in z
   const dy = sb[1] - sa0[1], dz = sb[2] - sa0[2];
   a.state.pos.y += dy; a.state.pos.z += dz + apartAtEndsM;
-  const sa = bladeSamples(a, a.blade, RULES, []);
+  const sa = bladeSamples(a, RULES, []);
   b.blade.prev = sb.slice(); b.blade.prevPose = [b.state.pos.x, b.state.pos.y, b.state.pos.z, b.state.yaw, 0, 0];
   a.blade.prev = sa.map((v, i) => (i % 3 === 2 ? v - 2 * apartAtEndsM : v));
   a.blade.prevPose = [a.state.pos.x, a.state.pos.y, a.state.pos.z - 2 * apartAtEndsM, a.state.yaw, 0, 0];
-  a.blade.yawRate = 1; b.blade.yawRate = -1;
+  a.state.turretYawRate = 1; b.state.turretYawRate = -1;
   // the control: at either end the blades stand apart by more than the clash distance
   const gap = (p, q) => Math.min(...[0, 3, 6, 9, 12, 15, 18, 21].map((i) => Math.hypot(p[i] - q[i], p[i + 1] - q[i + 1], p[i + 2] - q[i + 2])));
   const hp = [a.combat.hp, b.combat.hp], v0 = [a.state.speed, b.state.speed];
@@ -211,6 +216,24 @@ function plantedClash(apartAtEndsM) {
   assert.equal(far.events.filter((e) => e.kind === 'clash').length, 1, 'a 3 m pass through each other still clashes (sub-stepped)');
 }
 
+// ---- the lay is the movement's: a casemate's blade turns all the way round, its hull stays put ---------------------
+{
+  const field = { getHeightAt: () => 0, getGroundType: () => 'dirt', getNormalAt: () => new Vector3(0, 1, 0) };
+  const casemate = (sword) => {
+    const spec = getSpec('strv103b');
+    const e = { spec, state: createTankState(spec, new Vector3(0, 0, 0), 0), combat: null, modeSword: sword ? RULES : null,
+      input: { throttle: 0, steer: 0, brake: false, aimPoint: new Vector3(-0.5, 1.5, -60) } };
+    for (let i = 0; i < 90; i++) updateTank(e, field, DT);
+    return e.state;
+  };
+  const sword = casemate(true);
+  assert.ok(Math.abs(Math.abs(sword.turretYaw) - Math.PI) < 0.05, `the casemate's blade turns astern (${(sword.turretYaw * 180 / Math.PI).toFixed(1)}°)`);
+  assert.ok(Math.abs(sword.yaw) < 1e-9, `its hull stays put (${sword.yaw})`);
+  const control = casemate(false);
+  assert.ok(Math.abs(control.turretYaw) < 0.2 && Math.abs(control.yaw) > 0.3,
+    `control: without the mode the gun stays along the hull (${control.turretYaw.toFixed(3)}) and the hull turns (${control.yaw.toFixed(3)})`);
+}
+
 // ---- determinism: a scripted duel twice, and a checkpoint resumed ---------------------------------------------------
 function duel(ticks) {
   const a = hull('A', 'alpha', MBT, -4, 0, Math.PI / 2), b = hull('B', 'bravo', 't72b3', 4, 1, -Math.PI / 2);
@@ -224,8 +247,8 @@ function duel(ticks) {
     a.state.yaw += 0.01; b.state.yaw -= 0.013;
     a.state.pos.x += Math.cos(t) * 0.05; b.state.pos.z += Math.sin(t * 1.3) * 0.05;
     if (a.combat.destroyed || b.combat.destroyed) { a.combat.hp = a.combat.maxHp; b.combat.hp = b.combat.maxHp; a.combat.destroyed = b.combat.destroyed = false; }
-    for (const e of stepSwordBlades([a, b], RULES, t, DT, [])) log.push(JSON.stringify(e));
-    log.push(`${i}:${a.combat.hp}:${b.combat.hp}:${a.blade.yaw}:${b.blade.yaw}:${a.state.speed}:${b.state.speed}`);
+    for (const e of step([a, b], t)) log.push(JSON.stringify(e));
+    log.push(`${i}:${a.combat.hp}:${b.combat.hp}:${a.state.turretYaw}:${b.state.turretYaw}:${a.state.speed}:${b.state.speed}`);
   }
   return { log };
 }

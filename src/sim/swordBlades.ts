@@ -1,8 +1,10 @@
 /**
  * swordBlades.ts — Sword Tanks' one mechanism (sword-tanks-281; owner 2026-12-02: "make a game mode thats like the tanks
- * have swords and fight like dynamic sword tanks"). Every hull carries one rigid blade on its turret ring, laid where the
- * crew aims at the mode's one traverse rate, out from the gun's trunnion where the barrel was. Nothing animates a swing: the stroke is the blade's traverse plus the hull's
- * motion, and a hit costs what the blade's speed against the struck surface says.
+ * have swords and fight like dynamic sword tanks"). Every hull carries one rigid blade out from the gun's trunnion where
+ * the barrel was. The turret IS the blade's lay: the movement step turns it toward the sight at the mode's one traverse
+ * rate (movement.ts updateSwordLay, which the client's prediction runs too), and this module reads the turret's yaw and
+ * the gun's pitch. Nothing animates a swing: the stroke is the turret's traverse plus the hull's motion, and a hit costs
+ * what the blade's speed against the struck surface says.
  *
  * Hits are swept, never one overlap test (melee games trace points along the blade from their last positions because a
  * fast stroke passes through a single collider). Each tick, `samples` points along the blade are traced from where they
@@ -20,7 +22,7 @@
  * crossing blades cannot pass between ticks either. A clash deals nothing: both blades stall and rebound, the hulls are
  * shoved apart, and the pair's strikes are void that tick. That is the guard.
  *
- * Pure and DOM-free; both drivers call stepSwordBlades once a tick after the hulls' contacts, in roster order.
+ * Pure and DOM-free; both drivers call stepSwordBlades once a tick after the hulls' movement and contacts, in roster order.
  * Allocates only on a hit or a clash (the event).
  */
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
@@ -72,12 +74,7 @@ export type BladeZone = 'front' | 'side' | 'rear' | 'roof';
 
 /** One hull's blade (the simulation's state: a checkpoint copies it whole). */
 export interface BladeState {
-  /** Hull-relative yaw and elevation (rad). */
-  yaw: number;
-  pitch: number;
-  /** The yaw rate the last step moved at (rad/s). */
-  yawRate: number;
-  /** Seconds the blade stands still after a strike or a clash. */
+  /** Seconds the blade stands still after a strike or a clash (the movement step holds the turret while it runs). */
   stallS: number;
   /** Whether `prev` holds last tick's sweep (false on the first tick and after a respawn). */
   ready: boolean;
@@ -97,9 +94,10 @@ export interface BladeHull {
   team: string;
   modeActive?: boolean;
   blade?: BladeState | null;
-  input: { aimPoint?: Vector3 | null };
-  spec: { weightTons: number; armor?: ArmorModel | null; turretless?: boolean };
-  state: Parameters<typeof tankPoseFromState>[0] & { speed: number; _spring: { recoilVX: number; recoilVZ: number } };
+  spec: { weightTons: number; armor?: ArmorModel | null };
+  /** The turret's yaw and the gun's pitch are the blade's lay (hull-relative, rad); the yaw rate the last step turned at. */
+  state: Parameters<typeof tankPoseFromState>[0] & { speed: number; turretYawRate: number;
+    _spring: { recoilVX: number; recoilVZ: number } };
   combat: Parameters<typeof hullDamageTaken>[0] & { hp: number; maxHp: number; destroyed: boolean };
 }
 
@@ -133,10 +131,10 @@ export type BladeEvent = BladeStrike | BladeClash;
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
 
-/** A fresh blade, laid along the turret. */
-export function createBladeState(rules: SwordRules, turretYaw = 0): BladeState {
+/** A fresh blade (no sweep yet). */
+export function createBladeState(rules: SwordRules): BladeState {
   return {
-    yaw: turretYaw, pitch: 0, yawRate: 0, stallS: 0, ready: false,
+    stallS: 0, ready: false,
     prev: new Array<number>(rules.samples * 3).fill(0), prevPose: [0, 0, 0, 0, 0, 0], rehit: {}, clash: {},
   };
 }
@@ -196,22 +194,22 @@ export function bladeMount(armor: ArmorModel | null | undefined): BladeMount {
   return mount;
 }
 
-/** The blade's frame: hull · T(pivot) · Ry(yaw) · T(trunnion) · Rx(−pitch) (bladeMount); the blade runs along its +Z. */
-function bladeMatrix(out: Matrix4, hull: BladeHull, blade: BladeState): Matrix4 {
+/** The blade's frame: hull · T(pivot) · Ry(turretYaw) · T(trunnion) · Rx(−gunPitch) (bladeMount); the blade runs along +Z. */
+function bladeMatrix(out: Matrix4, hull: BladeHull): Matrix4 {
   const s = hull.state;
   hullMatrix(out, s.pos.x, s.pos.y, s.pos.z, s.yaw, s.visualPitch, s.visualRoll);
   const { pivot, trunnion } = bladeMount(hull.spec.armor);
-  matrixRotationY(_mA, blade.yaw);
+  matrixRotationY(_mA, s.turretYaw);
   _mA.setPosition(pivot[0], pivot[1], pivot[2]);
   out.multiply(_mA);
-  matrixRotationX(_mA, -blade.pitch);
+  matrixRotationX(_mA, -s.gunPitch);
   _mA.setPosition(trunnion[0], trunnion[1], trunnion[2]);
   return out.multiply(_mA);
 }
 
 /** The blade's sample points, world, guard to tip, into `out` (xyz interleaved). */
-export function bladeSamples(hull: BladeHull, blade: BladeState, rules: SwordRules, out: number[]): number[] {
-  bladeMatrix(_blade, hull, blade);
+export function bladeSamples(hull: BladeHull, rules: SwordRules, out: number[]): number[] {
+  bladeMatrix(_blade, hull);
   const n = rules.samples;
   for (let i = 0; i < n; i++) {
     const along = rules.guardM + (rules.lengthM - rules.guardM) * (n > 1 ? i / (n - 1) : 1);
@@ -219,29 +217,6 @@ export function bladeSamples(hull: BladeHull, blade: BladeState, rules: SwordRul
     out[i * 3] = _v.x; out[i * 3 + 1] = _v.y; out[i * 3 + 2] = _v.z;
   }
   return out;
-}
-
-// ── aim ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
-/** Lay the blade toward the hull's aim point at the mode's rates; a stalled blade stands still. */
-export function stepBladeAim(hull: BladeHull, blade: BladeState, rules: SwordRules, dt: number): void {
-  const before = blade.yaw;
-  blade.stallS = Math.max(0, blade.stallS - dt);
-  const aim = hull.input.aimPoint;
-  if (aim && blade.stallS <= 0) {
-    const s = hull.state;
-    const dx = aim.x - s.pos.x, dz = aim.z - s.pos.z;
-    const want = wrapPi(detMath.atan2(dx, dz) - s.yaw);
-    const step = rules.traverseDegS * DEG * dt;
-    const diff = wrapPi(want - blade.yaw);
-    blade.yaw = wrapPi(blade.yaw + Math.max(-step, Math.min(step, diff)));
-    const flat = Math.sqrt(dx * dx + dz * dz);
-    const { pivot, trunnion } = bladeMount(hull.spec.armor);
-    const wantPitch = Math.max(rules.pitchMinDeg * DEG, Math.min(rules.pitchMaxDeg * DEG,
-      detMath.atan2(aim.y - (s.pos.y + pivot[1] + trunnion[1]), Math.max(flat, 1e-6)) - s.visualPitch));
-    const pitchStep = rules.pitchDegS * DEG * dt;
-    blade.pitch += Math.max(-pitchStep, Math.min(pitchStep, wantPitch - blade.pitch));
-  }
-  blade.yawRate = dt > 0 ? wrapPi(blade.yaw - before) / dt : 0;
 }
 
 // ── geometry ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -325,7 +300,7 @@ function shove(a: BladeHull, b: BladeHull, nx: number, nz: number, speedMps: num
 }
 
 /**
- * One tick of every blade: lay each at its aim, then clashes, then strikes, then remember this tick's sweep. `hulls` in
+ * One tick of every blade: its stall runs down, then clashes, then strikes, then remember this tick's sweep. `hulls` in
  * roster order; events are appended to `out` in a fixed order (clash pairs by roster, strikes by attacker then target).
  */
 export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, timeS: number, dt: number,
@@ -335,9 +310,9 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
   const n = rules.samples;
   for (const hull of hulls) {
     if (!live(hull)) { if (hull.blade) hull.blade.ready = false; continue; }
-    const blade = hull.blade ??= createBladeState(rules, hull.state.turretYaw);
-    stepBladeAim(hull, blade, rules, dt);
-    const cur = bladeSamples(hull, blade, rules, new Array<number>(n * 3));
+    const blade = hull.blade ??= createBladeState(rules);
+    blade.stallS = Math.max(0, blade.stallS - dt);
+    const cur = bladeSamples(hull, rules, new Array<number>(n * 3));
     // a respawn or a teleport: no sweep from where the hull was
     if (blade.ready) {
       for (let i = 0; i < n * 3; i += 3) {
@@ -380,8 +355,8 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
           (curA[t1]! - pa[t1]!) - (curB[t1]! - pb[t1]!), (curA[t1 + 1]! - pa[t1 + 1]!) - (curB[t1 + 1]! - pb[t1 + 1]!),
           (curA[t1 + 2]! - pa[t1 + 2]!) - (curB[t1 + 2]! - pb[t1 + 2]!)) / dt;
         const rebound = rules.clashReboundDeg * DEG;
-        bladeA.yaw = wrapPi(bladeA.yaw - Math.sign(bladeA.yawRate) * rebound);
-        bladeB.yaw = wrapPi(bladeB.yaw - Math.sign(bladeB.yawRate) * rebound);
+        a.state.turretYaw = wrapPi(a.state.turretYaw - Math.sign(a.state.turretYawRate) * rebound);
+        b.state.turretYaw = wrapPi(b.state.turretYaw - Math.sign(b.state.turretYawRate) * rebound);
         bladeA.stallS = bladeB.stallS = rules.stallS;
         bladeA.clash[b.id] = bladeB.clash[a.id] = timeS + rules.clashCooldownS;
         const dx = b.state.pos.x - a.state.pos.x, dz = b.state.pos.z - a.state.pos.z, len = Math.hypot(dx, dz);

@@ -23,6 +23,7 @@ import {
   assaultWaveHealthScale, cacheHealChance, hordeMaxAlive, hordeWaveHealthScale, hordeWaveSpecial, hordeWaveSpeedScale,
   hordeTrickleS, hordeWaveTotal, MARS_DEFAULT_RULES, GUN_GAME_WEAPONS, rulesetSeatHullScale, type ArrivalRules, type RulesetPhysics, type AirSpinRules, type TurboRules,
 } from './matchRuleset.ts';
+import type { SwordRules } from './swordBlades.ts';
 
 /** The aerial unit's presentation view: what the mode state, the HUD, the cameras and the renderer read of a drone or
  * gunship in flight. Declared here, not in aerialCombat.ts, so the mode rules name it without importing the flight
@@ -153,6 +154,8 @@ export interface MatchModeEntity {
   /** Turbo and the air spin (turbo-spin-275), stamped with the jump. */
   modeTurbo?: TurboRules | null;
   modeAirSpin?: AirSpinRules | null;
+  /** Sword Tanks' blade rules (sword-tanks-281): the movement lays the turret by them (movement.ts updateSwordLay). */
+  modeSword?: SwordRules | null;
   modeRecoilLaunchScale?: number;
   modeShellKnockScale?: number;
   /** Ruleset impact physics block (matchRuleset.ts) the movement reads for the landing rebound. */
@@ -758,6 +761,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
     entity.modeJumpMps = ruleset.jumpMps;
     entity.modeTurbo = ruleset.turbo;
     entity.modeAirSpin = ruleset.airSpin;
+    entity.modeSword = ruleset.sword ?? null;
     entity.modeRecoilLaunchScale = ruleset.recoilLaunchScale;
     entity.modeShellKnockScale = ruleset.shellKnockScale;
     entity.modePhysics = ruleset.physics;

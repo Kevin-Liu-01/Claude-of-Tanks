@@ -291,6 +291,9 @@ export function createPredictionWorld({
   const gameMode = normalizeGameMode(mode || 'standard');
   const physicsAt = (gravityScale: number): RulesetPhysics => rulesetPhysicsAt(gameMode, gravityScale);
   // the mode's air spin (thrust-flips-277): a replayed burn shoves the hull by the rules the authority's burn reads
-  const airSpin = matchRulesetFor(gameMode).airSpin ?? null;
-  return { heightField: support, collide, physics, physicsAt, airSpin, anchor, beginStep };
+  const ruleset = matchRulesetFor(gameMode);
+  const airSpin = ruleset.airSpin ?? null;
+  // Sword Tanks (sword-tanks-281): the own turret lays the blade at the mode's rates, as the authority's movement does
+  const sword = ruleset.sword ?? null;
+  return { heightField: support, collide, physics, physicsAt, airSpin, sword, anchor, beginStep };
 }

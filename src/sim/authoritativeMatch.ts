@@ -1,4 +1,4 @@
-import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState } from './swordBlades.ts';
+import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState, type SwordRules } from './swordBlades.ts';
 import type { ModeCheckpoint, ModeLife } from './matchModes.ts';
 import { initializeAerial, stepAerial, isGunship, captureAerial, restoreAerial, droneTankAlong, strikeDrone, droneShellId, killSourceOf, supportKillSource, type AerialCheckpoint, type AerialView, type AerialWorldQuery } from './aerialCombat.ts';
 import { worldImpactSpec } from './airCrash.ts';
@@ -285,6 +285,7 @@ export interface AuthoritativeEntity {
   /** Turbo and the air spin (turbo-spin-275; sim/hullActions.ts TurboHull), stamped with the jump. */
   modeTurbo?: TurboRules | null;
   modeAirSpin?: AirSpinRules | null;
+  modeSword?: SwordRules | null;
   turboReadyS?: number;
   airSpinReadyS?: number;
   /** Sword Tanks' blade (sword-tanks-281; sim/swordBlades.ts), made at its first step. */

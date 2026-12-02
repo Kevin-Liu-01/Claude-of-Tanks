@@ -1,6 +1,6 @@
 import { initializeAerial, stepAerial, isGunship, droneTankAlong, strikeDrone, droneShellId, killSourceOf, supportKillSource, type AerialView,
   type AerialWorldQuery, type KillSourceShell } from '../sim/aerialCombat.ts';
-import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState } from '../sim/swordBlades.ts';
+import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState, type SwordRules } from '../sim/swordBlades.ts';
 import { mapCraterStampsOf, stampMapCraters, type MapCraterStamp } from '../world/mapCraters.ts';
 import { setModeWeapon } from '../sim/modeLoadout.ts';
 import { requestAuxiliary, stepRoofGun, stepRoofStation, roofStationCount, auxiliaryShot, smokeBlocks, smokeWindForMap, type SmokeScreen } from '../sim/auxiliarySystems.ts';
@@ -314,6 +314,7 @@ type SoloPooledEntity = Omit<RosterEntity,
     /** Turbo and the air spin (turbo-spin-275; sim/hullActions.ts TurboHull), stamped with the jump. */
     modeTurbo?: TurboRules | null;
     modeAirSpin?: AirSpinRules | null;
+    modeSword?: SwordRules | null;
     turboReadyS?: number;
     airSpinReadyS?: number;
     /** Sword Tanks' blade (sword-tanks-281; sim/swordBlades.ts), made at its first step. */
