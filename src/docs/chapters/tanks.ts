@@ -22,10 +22,9 @@ import { hrefForLocale } from '../../ui/localeRouting.ts';
 import { fleetTanks, heroCardMarkup } from './fleet.ts';
 import { nameHtml } from '../designations.ts';
 import type { RichSection } from './types.ts';
+import { escapeHtml, unescapeHtml } from '../../htmlEscape.ts';
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plain = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const plain = (html: string): string => unescapeHtml(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 const CLASS_ICONS: Readonly<Record<string, IconId>> = {
   mbt: 'classMbt', medium: 'classMedium', heavy: 'classHeavy', light: 'classLight', ifv: 'classIfv', apc: 'classApc', td: 'classTd', spaa: 'classSpaa',
@@ -61,9 +60,9 @@ function rolesSection(): string {
     const meta = VEHICLE_BATTLE_ROLE_META[role];
     const count = vehicleIdsForFacet('role', role).length;
     return `<li>${icon(ROLE_ICONS[role] ?? 'team', { size: 20 })}<div><b>${nameHtml(vehicleFacetLabel(meta, t))}</b><span>${count}</span>`
-      + `${meta.hintKey ? `<p>${esc(t(meta.hintKey))}</p>` : ''}</div></li>`;
+      + `${meta.hintKey ? `<p>${escapeHtml(t(meta.hintKey))}</p>` : ''}</div></li>`;
   }).join('');
-  return `<p>${esc(t('docs.tanks.rolesLede'))}</p><ul class="dm-roles dm-roles--counts">${items}</ul>`;
+  return `<p>${escapeHtml(t('docs.tanks.rolesLede'))}</p><ul class="dm-roles dm-roles--counts">${items}</ul>`;
 }
 
 /** Tiers as bars drawn to one scale (the count each bar names is the count it reaches). */
@@ -81,29 +80,29 @@ function tiersSection(): string {
     byNation.set(tank.countryCode, entry);
   }
   const nations = [...byNation.values()].sort((a, b) => b.n - a.n).map((entry) => `<li>${flagMarkup(entry.code, 'cot-c-flag cot-c-flag--md')}`
-    + `<span>${esc(t(`nation.${entry.nation}`))}</span><b>${entry.n}</b></li>`).join('');
-  return `<p>${esc(t('docs.tanks.tiersLede'))}</p><ul class="dm-bars" aria-label="${esc(t('docs.tanks.tiersAria'))}">${bars}</ul>`
-    + `<h3>${esc(t('docs.tanks.nations', { nations: String(byNation.size) }))}</h3><ul class="dm-nations">${nations}</ul>`;
+    + `<span>${escapeHtml(t(`nation.${entry.nation}`))}</span><b>${entry.n}</b></li>`).join('');
+  return `<p>${escapeHtml(t('docs.tanks.tiersLede'))}</p><ul class="dm-bars" aria-label="${escapeHtml(t('docs.tanks.tiersAria'))}">${bars}</ul>`
+    + `<h3>${escapeHtml(t('docs.tanks.nations', { nations: String(byNation.size) }))}</h3><ul class="dm-nations">${nations}</ul>`;
 }
 
 /** The hull an item needs, in the manual's words (the gates equipIneligibility applies in the Garage and at spawn). */
 function equipmentGateNote(item: EquipmentItem): string {
   const notes = [item.era === 'modern' ? 'docs.tanks.modernOnly' : '', item.needs ? `docs.tanks.needs.${item.needs}` : '']
-    .filter(Boolean).map((key) => esc(t(key)));
+    .filter(Boolean).map((key) => escapeHtml(t(key)));
   return notes.length ? `<small>${notes.join(' · ')}</small>` : '';
 }
 
 function equipmentSection(): string {
   const groups = EQUIP_CATEGORIES.filter((cat) => cat.id !== 'all').map((cat) => {
     const items = EQUIPMENT_CATALOG.filter((item) => item.cat === cat.id).map((item) => `<li>${equipIconSVG(item.id, 26)}<div>`
-      + `<b>${esc(t(`equipment.${item.id}.name`))}</b><span>${esc(t(`equipment.${item.id}.desc`))}</span>`
+      + `<b>${escapeHtml(t(`equipment.${item.id}.name`))}</b><span>${escapeHtml(t(`equipment.${item.id}.desc`))}</span>`
       + `${equipmentGateNote(item)}</div></li>`).join('');
-    return `<div class="dm-equip"><h3>${esc(t(`garage.equipment.cat.${cat.id}`))}</h3><ul>${items}</ul></div>`;
+    return `<div class="dm-equip"><h3>${escapeHtml(t(`garage.equipment.cat.${cat.id}`))}</h3><ul>${items}</ul></div>`;
   }).join('');
   // the Garage's equipment station, cut to 4:3 (public/media/docs-r1 tanks-equipment-crop)
   const station = pictureMarkup({ src: '/media/docs-r1/tanks-equipment-crop-1280.webp', width: 1280, height: 960, alt: t('docs.tanks.equipmentAlt'),
     sizes: '(width < 768px) 100vw, 480px', rungs: [{ src: '/media/docs-r1/tanks-equipment-crop-640.webp', width: 640 }, { src: '/media/docs-r1/tanks-equipment-crop-1280.webp', width: 1280 }] }, false);
-  return `<p>${esc(t('docs.tanks.equipmentLede', { slots: String(EQUIP_SLOTS), items: String(EQUIPMENT_CATALOG.length) }))}</p>`
+  return `<p>${escapeHtml(t('docs.tanks.equipmentLede', { slots: String(EQUIP_SLOTS), items: String(EQUIPMENT_CATALOG.length) }))}</p>`
     + `<figure class="dm-figure dm-figure--crop">${station}</figure><div class="dm-equips">${groups}</div>`;
 }
 
@@ -112,8 +111,8 @@ function kitsSection(): string {
   const drone = AERIAL_RULES.drone;
   // the catalog (2026-10-26): every consumable with its badge, name, effect and cooldown (ui/equipIcons.ts, as the
   // equipment list's)
-  const kits = CONSUMABLE_RULES.map((rule) => `<li>${consumableIconSVG(rule.id, 26)}<div><b>${esc(t(consumableNameKey(rule.id)))}</b>`
-    + `<span>${esc(t(consumableEffectKey(rule.id)))} · ${esc(t('docs.tanks.cooldown', { value: String(rule.cooldownS) }))}</span></div></li>`).join('');
+  const kits = CONSUMABLE_RULES.map((rule) => `<li>${consumableIconSVG(rule.id, 26)}<div><b>${escapeHtml(t(consumableNameKey(rule.id)))}</b>`
+    + `<span>${escapeHtml(t(consumableEffectKey(rule.id)))} · ${escapeHtml(t('docs.tanks.cooldown', { value: String(rule.cooldownS) }))}</span></div></li>`).join('');
   const systems: Array<[IconId, string, Record<string, string>]> = [
     ['smoke', 'docs.tanks.smoke', { screen: String(SMOKE_DURATION_S), cooldown: String(SMOKE_COOLDOWN_S) }],
     ['modeDrone', 'docs.tanks.drone', { battery: String(drone.batteryS), range: String(drone.rangeM), spot: String(drone.spotRangeM), cooldown: String(drone.cooldownS) }],
@@ -122,14 +121,14 @@ function kitsSection(): string {
   const figure = pictureMarkup({ src: '/media/site50-r14/home/mechanics/consumables.webp', width: 1280, height: 720, alt: t('docs.tanks.kitsAlt'),
     sizes: '(width < 1100px) 100vw, 50vw', rungs: [{ src: '/media/site50-r14/home/mechanics/consumables-640.webp', width: 640 },
       { src: '/media/site50-r14/home/mechanics/consumables.webp', width: 1280 }] }, false);
-  return `<p>${esc(t('docs.tanks.kitsLede'))}</p><figure class="dm-figure">${figure}</figure><ul class="dm-roles dm-roles--kits">${kits}</ul>`
-    + `<ul class="dm-roles">${systems.map(([glyph, key, values]) => `<li>${icon(glyph, { size: 20 })}<div><b>${esc(t(`${key}.title`))}</b><p>${esc(t(`${key}.body`, values))}</p></div></li>`).join('')}</ul>`;
+  return `<p>${escapeHtml(t('docs.tanks.kitsLede'))}</p><figure class="dm-figure">${figure}</figure><ul class="dm-roles dm-roles--kits">${kits}</ul>`
+    + `<ul class="dm-roles">${systems.map(([glyph, key, values]) => `<li>${icon(glyph, { size: 20 })}<div><b>${escapeHtml(t(`${key}.title`))}</b><p>${escapeHtml(t(`${key}.body`, values))}</p></div></li>`).join('')}</ul>`;
 }
 
 export function tanksSections(): RichSection[] {
   const gallery = hrefForLocale('/gallery', getLocale());
   const sections: Array<[string, string, string]> = [
-    ['classes', t('docs.tanks.classes'), `${classesSection()}<p><a class="dm-link" href="${gallery}">${icon('gallery', { size: 16 })}<span>${esc(t('docs.tanks.gallery'))}</span></a></p>`],
+    ['classes', t('docs.tanks.classes'), `${classesSection()}<p><a class="dm-link" href="${gallery}">${icon('gallery', { size: 16 })}<span>${escapeHtml(t('docs.tanks.gallery'))}</span></a></p>`],
     ['roles', t('docs.tanks.roles'), rolesSection()],
     ['tiers', t('docs.tanks.tiers'), tiersSection()],
     ['equipment', t('docs.tanks.equipment'), equipmentSection()],

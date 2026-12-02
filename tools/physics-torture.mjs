@@ -54,6 +54,7 @@ import { prefersVerticalTankContact, tanksVerticallyClear } from '../src/sim/tan
 import { createTerrainContactSampler } from '../src/world/terrainContactSurface.ts';
 import * as collisionModule from '../src/world/collision.ts';
 import { createPredictionWorld } from '../src/mp/presentation/predictionWorld.ts';
+import { ENTITY_FLAGS, quantizeAngle, quantizePosition, quantizeVelocity, zeroEntityRow } from '../src/mp/wire/index.ts';
 
 const { hullPassesObstacleTop, pointInsideCollisionRecord, pushHullFromHull, pushHullFromObstacle, setObbShape, setCircleShape,
   setCompoundShape } = collisionModule;
@@ -878,7 +879,7 @@ function runCaseOn(hullId, worldId, caseDef, { replay = true, trace = null, rule
     worldCollision: world.worldCollision,
     ownSpec: subject.spec,
     ownState: () => replayState,
-    others: () => others.map((entity) => ({ spec: entity.spec, state: entity.state, collidable: true })),
+    others: () => others.map((entity, index) => ({ entityId: index + 2, spec: entity.spec, state: entity.state, collidable: true })),
     mode: worldDef.mode,
   });
 
@@ -911,7 +912,11 @@ function runCaseOn(hullId, worldId, caseDef, { replay = true, trace = null, rule
       for (let k = tick; k <= tick + REPLAY_TICKS; k++) if (impulseTicks.has(k)) clean = false;
       if (clean) {
         replayState = replayStateFrom(subject);
-        predictionWorld.anchor?.(replayState);
+        // the other hulls where the authority has them this tick, as a frame's rows carry them (pose-continuity-280)
+        const rowFor = (entity, entityId) => ({ ...zeroEntityRow(entityId), tick, x: quantizePosition(entity.state.pos.x),
+          y: quantizePosition(entity.state.pos.y), z: quantizePosition(entity.state.pos.z), speed: quantizeVelocity(entity.state.speed),
+          yaw: quantizeAngle(entity.state.yaw), hp: 1, maxHp: 1, flags: entity.combat?.destroyed ? ENTITY_FLAGS.DESTROYED : 0 });
+        predictionWorld.rewind?.({ tick, row: rowFor(subject, 1), viewer: null, others: others.map((entity, index) => rowFor(entity, index + 2)) });
         const sim = { spec: subject.spec, state: replayState, combat: { destroyed: false, modules: {}, crew: {}, equipMults: {} },
           modeSpeedMultiplier: subject.modeSpeedMultiplier ?? 1, modeGravityScale: subject.modeGravityScale ?? 1,
           modePhysics: predictionWorld.physicsAt?.(subject.modeGravityScale ?? 1) ?? predictionWorld.physics ?? null, rigidGear: false,
@@ -921,7 +926,7 @@ function runCaseOn(hullId, worldId, caseDef, { replay = true, trace = null, rule
           sim.input.throttle = c.throttle ?? 0;
           sim.input.steer = c.steer ?? 0;
           sim.input.brake = !!c.brake;
-          predictionWorld.beginStep?.(replayState); // as LocalPredictor.step does
+          predictionWorld.beginStep?.(replayState, tick + k + 1); // as LocalPredictor.step does
           updateTank(sim, predictionWorld.heightField, DT, predictionWorld.collide);
         }
         replays.push({ due: tick + REPLAY_TICKS, x: replayState.pos.x, y: replayState.pos.y, z: replayState.pos.z,

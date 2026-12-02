@@ -21,8 +21,9 @@
 import { icon, type IconId } from '../icons/icon.ts';
 import { t } from '../i18n.ts';
 import { leaveThen } from './surfaceMotion.ts';
-import { attrs, esc, type Attrs } from './escape.ts';
+import { attrs, type Attrs } from './escape.ts';
 import { noticeArtUrl, type NoticeArtId } from './noticeArt.ts';
+import { escapeHtml } from '../../htmlEscape.ts';
 
 export type NoticeSeverity = 'info' | 'success' | 'warning' | 'error' | 'progress';
 
@@ -64,10 +65,10 @@ export function noticeContentHtml(options: NoticeContent): string {
   const severity = options.severity ?? 'info';
   // (the art first: absolutely placed, it paints before the parts that follow it, over the host's plate, notices.css)
   return noticeArtHtml(options.art) + `<span class="cot-c-notice__glyph">${icon(options.icon ?? GLYPH[severity], { size: 20 })}</span>`
-    + `<span class="cot-c-notice__body"><span class="cot-c-notice__text">${esc(options.text)}</span>`
+    + `<span class="cot-c-notice__body"><span class="cot-c-notice__text">${escapeHtml(options.text)}</span>`
     + `${options.detailHtml ? `<span class="cot-c-notice__detail">${options.detailHtml}</span>`
-      : options.detail ? `<span class="cot-c-notice__detail">${esc(options.detail)}</span>` : ''}</span>`
-    + (options.media ? `<span class="cot-c-notice__media" role="img" aria-label="${esc(options.media.label)}" title="${esc(options.media.label)}">`
+      : options.detail ? `<span class="cot-c-notice__detail">${escapeHtml(options.detail)}</span>` : ''}</span>`
+    + (options.media ? `<span class="cot-c-notice__media" role="img" aria-label="${escapeHtml(options.media.label)}" title="${escapeHtml(options.media.label)}">`
       + `${options.media.svg}</span>` : '');
 }
 
@@ -75,12 +76,12 @@ export function noticeContentHtml(options: NoticeContent): string {
  *  (the kit's notices, and a plate of the same family that carries a render, hudKillRibbon.ts). */
 export function noticeArtHtml(art: NoticeArtId | undefined): string {
   const url = noticeArtUrl(art);
-  return url ? `<span class="cot-c-notice__art" aria-hidden="true"><img src="${esc(url)}" alt="" decoding="async" draggable="false"></span>` : '';
+  return url ? `<span class="cot-c-notice__art" aria-hidden="true"><img src="${escapeHtml(url)}" alt="" decoding="async" draggable="false"></span>` : '';
 }
 
 function actionButton(label: string, primary: boolean | undefined, extra?: Attrs): string {
   return `<button type="button" class="cot-c-btn cot-c-btn--36${primary ? ' cot-c-btn--primary' : ''}" data-ui-sound="press"`
-    + `${attrs(extra)}>${esc(label)}</button>`;
+    + `${attrs(extra)}>${escapeHtml(label)}</button>`;
 }
 
 /**
@@ -345,7 +346,7 @@ function render(region: Region, toast: QueuedToast, el: HTMLElement): void {
   const dismissible = o.dismissible ?? severity !== 'progress';
   const close = dismissible
     ? `<button type="button" class="cot-c-btn cot-c-btn--36 cot-c-btn--icon cot-c-btn--ghost cot-c-notice__close" data-notice-close `
-      + `aria-label="${esc(t('notice.dismiss'))}">${icon('close', { size: 16 })}</button>` : '';
+      + `aria-label="${escapeHtml(t('notice.dismiss'))}">${icon('close', { size: 16 })}</button>` : '';
   el.innerHTML = `${noticeContentHtml(o)}${count}${progress}${acts}${close}`;
   el.onclick = (event) => {
     const target = (event.target as Element | null)?.closest<HTMLElement>('[data-notice-action],[data-notice-close]');

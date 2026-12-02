@@ -14,20 +14,19 @@ import { getLocale, t } from '../../ui/i18n.ts';
 import { icon } from '../../ui/icons/icon.ts';
 import type { RichSection } from './types.ts';
 import { TUTORIAL_ON } from '../../ui/tutorial/tutorialRecord.ts';
+import { escapeHtml, unescapeHtml } from '../../htmlEscape.ts';
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plain = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const plain = (html: string): string => unescapeHtml(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 // a Chinese key cap (空格, 左键) is a word, set at the zh floor (docs.css .cot-c-kbd[data-cjk])
 const kbd = (id: ActionId): string => {
   const label = labelForCode(DEFAULT_BINDINGS[id] ?? null);
-  return `<kbd class="cot-c-kbd"${/[\u3400-\u9fff]/.test(label) ? ' data-cjk' : ''}>${esc(label)}</kbd>`;
+  return `<kbd class="cot-c-kbd"${/[\u3400-\u9fff]/.test(label) ? ' data-cjk' : ''}>${escapeHtml(label)}</kbd>`;
 };
 
 /** A catalog line whose {placeholders} take markup (keys) or text (numbers, names): the line itself is escaped. */
 function line(key: string, values: Readonly<Record<string, string>>, markup: Readonly<Record<string, string>> = {}): string {
   const tokens = Object.fromEntries(Object.keys(markup).map((name, i) => [name, `\u0000${i}\u0000`]));
-  let text = esc(t(key, { ...values, ...tokens }));
+  let text = escapeHtml(t(key, { ...values, ...tokens }));
   Object.values(markup).forEach((html, i) => { text = text.split(`\u0000${i}\u0000`).join(html); });
   return text;
 }
@@ -75,11 +74,11 @@ export function startSections(): RichSection[] {
   });
   // where to go next: the chapters a new player reads after a first battle
   const next = ([['controls', 'interface'], ['modes', 'modes']] as const).map(([slug, glyph]) => `<a class="dm-next" href="${hrefForLocale(`/docs/${slug}`, locale)}">`
-    + `${icon(glyph === 'interface' ? 'settings' : 'modeStandard', { size: 20 })}<b>${esc(t(`docs.topic.${slug}.label`))}</b>`
-    + `<span>${esc(t(`docs.chapter.${slug}Lede`))}</span></a>`).join('');
+    + `${icon(glyph === 'interface' ? 'settings' : 'modeStandard', { size: 20 })}<b>${escapeHtml(t(`docs.topic.${slug}.label`))}</b>`
+    + `<span>${escapeHtml(t(`docs.chapter.${slug}Lede`))}</span></a>`).join('');
   // (272) the game's own first-game tutorial, replayed: the Garage tour, then the first-battle steps (app/tutorialAccess.ts)
   const replay = `<a class="dm-next" href="${hrefForLocale('/?tutorial=1', locale)}">${icon('play', { size: 20 })}`
-    + `<b>${esc(t('docs.start.replay'))}</b><span>${esc(t('docs.start.replayLede'))}</span></a>`;
+    + `<b>${escapeHtml(t('docs.start.replay'))}</b><span>${escapeHtml(t('docs.start.replayLede'))}</span></a>`;
   const html = `<div class="dm-nexts">${TUTORIAL_ON ? replay : ''}${next}</div>`;
   sections.push({ id: 'next', title: t('docs.start.next.title'), html, text: plain(html) });
   return sections;

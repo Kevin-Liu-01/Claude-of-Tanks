@@ -23,7 +23,7 @@ import { buildBmp2Turret, buildBmpBoatHull } from './profiles/bmpBoatHull.ts';
 import './modern3Specs.ts';
 import { drainTankBuild, steppedBuilder, type TankProfileBuild } from './tankBuildCooperation.ts';
 import { sectionSolid } from './profiles/sectionSolid.ts';
-import { seatedAdd, type GunSeat, type GunSeatPlace } from './profiles/gunSeat.ts';
+import { seatedAdd, seatedStock, type GunSeat, type GunSeatPlace } from './profiles/gunSeat.ts';
 import { markVehicleNightLens } from './vehicleNightLighting.ts';
 import { buildBradleyClassicTurret } from './profiles/bradleyClassicTurret.ts';
 
@@ -545,12 +545,8 @@ export function buildK2(P: Modern3BuilderPort,
   // Each station is convex armor stock. A fixed quad diagonal previously
   // dimpled one flank inward and chose a different physical face on its mirror.
   // Preserve every silhouette datum and let the supporting planes own faces.
-  const addShellStock = (...corners: [Vec3Tuple, Vec3Tuple, Vec3Tuple, Vec3Tuple,
-    Vec3Tuple, Vec3Tuple, Vec3Tuple, Vec3Tuple]) => {
-    const geometry = convexSlab(...corners);
-    geometry.userData.primaryStockRole = 'k2-turret-shell';
-    P.add('turret', geometry);
-  };
+  const addShellStock = (...corners: [Vec3Tuple, Vec3Tuple, Vec3Tuple, Vec3Tuple, Vec3Tuple, Vec3Tuple, Vec3Tuple, Vec3Tuple]) =>
+    seatedStock((g) => P.add('turret', g), convexSlab(...corners), options.gunSeat, 'k2-turret-shell'); // r3: gunSeat.ts
   const turretRoofLift = -0.05;
   for (let k = 0; k < turretStations.length - 1; k++) {
     const [za, bwa, bya, twa, tya] = turretStations[k];

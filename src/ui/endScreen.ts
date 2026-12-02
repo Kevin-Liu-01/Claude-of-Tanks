@@ -38,7 +38,7 @@ import { wireRovingKeys } from './components/components.ts';
 import { createRichTooltip } from './richTooltip.ts';
 import { awardDetails } from './awardDetails.ts';
 import { FONT_STACK, FONT_COND, ensureFonts } from './fonts.ts';
-import { createElement as el, escapeHtml, datumAttr, datumGlyph, markDatum } from './dom.ts';
+import { createElement as el, datumAttr, datumGlyph, markDatum } from './dom.ts';
 import { ensureStyle } from './styleLayers.ts';
 import { iconUrl, maskIcon } from './icons.ts';
 import { killSourceIdentity } from './killSourceIdentity.ts';
@@ -59,6 +59,7 @@ import { endScreenModeView, endStatValue, headlineScore, outcomeKey, type EndPla
 import type { ModeEndReport } from '../sim/modeEndReport.ts';
 import { PREVIEW_AIRCRAFT } from '../vehicles/previewVehicles.ts';
 import type { LobbyPlayer, SerializedLobby } from '../mp/room/lobbyShape.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 export type EndScreenResult = '' | 'victory' | 'defeat' | 'draw';
 
@@ -1368,10 +1369,9 @@ export function createEndScreen(bus: EventBus, host: HTMLElement): EndScreenRunt
     const strip = el('div', 'es-awards', parent);
     strip.setAttribute('aria-label', t('endScreen.medals.aria'));
     strip.style.setProperty('--i', nextI());
-    const attr = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     strip.innerHTML = `<div class="ak">${uiIconSVG('gold', 20)}<span>${t('endScreen.medals.heading')}</span><small>${medals.length + tiers.length}</small></div>` +
-      `<div class="al">${medals.map(medal => `<button type="button" class="aw${medal.tier==='signature'?' signature':''}" data-award-earned="true" data-medal-tip="${medal.id}" aria-label="${attr(t(`service.medal.${medal.id}.name`))}">${medalSVG(medal,60)}<b>${t(`service.medal.${medal.id}.name`)}</b></button>`).join('')}` +
-      `${tiers.map(({def,tier})=>`<button type="button" class="aw tier" data-achievement-tip="${def!.id}" data-award-tier="${tier}" aria-label="${attr(t(`service.achievement.${def!.id}.name`))}">${achievementSVG(def!,tier,60)}<b>${t(`service.achievement.${def!.id}.name`)} ${['','I','II','III'][tier]}</b></button>`).join('')}</div>`;
+      `<div class="al">${medals.map(medal => `<button type="button" class="aw${medal.tier==='signature'?' signature':''}" data-award-earned="true" data-medal-tip="${medal.id}" aria-label="${escapeHtml(t(`service.medal.${medal.id}.name`))}">${medalSVG(medal,60)}<b>${t(`service.medal.${medal.id}.name`)}</b></button>`).join('')}` +
+      `${tiers.map(({def,tier})=>`<button type="button" class="aw tier" data-achievement-tip="${def!.id}" data-award-tier="${tier}" aria-label="${escapeHtml(t(`service.achievement.${def!.id}.name`))}">${achievementSVG(def!,tier,60)}<b>${t(`service.achievement.${def!.id}.name`)} ${['','I','II','III'][tier]}</b></button>`).join('')}</div>`;
   }
 
   /**

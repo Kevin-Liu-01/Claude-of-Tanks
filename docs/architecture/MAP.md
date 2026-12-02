@@ -23,7 +23,7 @@ edge (static, lazy, Worker); `tools/driver-boundaries.mjs` enforces the finer co
 
 | Layer | Areas | May import | Owner of |
 | --- | --- | --- | --- |
-| 0 Contracts and leaves | `src/*.ts` root leaves (`workerCalls`, `workerClientHealth`, `authorship`, `runtimeTypes`, `deploymentPolicy`, `roomsAddress`, `reconnectBackoff`, `battleScope`), `src/entry` (the telemetry beacon and its record schema), `src/mp/wire`, `src/mp/room` | nothing above | wire formats, deployment policy, shared primitives |
+| 0 Contracts and leaves | `src/*.ts` root leaves (`workerCalls`, `workerClientHealth`, `authorship`, `runtimeTypes`, `deploymentPolicy`, `roomsAddress`, `reconnectBackoff`, `battleScope`, `htmlEscape`), `src/entry` (the telemetry beacon and its record schema), `src/mp/wire`, `src/mp/room` | nothing above | wire formats, deployment policy, shared primitives |
 | 1 Core | `src/sim`, the bots (`src/game/ai.ts`, `botAbilities.ts`, `botConstruction.ts`), world collision and kernels, vehicle specs and inventories | layer 0 | every game rule (`matchRuleset.ts`), the step, armour, ballistics, spotting |
 | 2 Content and render foundation | `src/world` builders, `src/vehicles` builders, `src/engine` | 0-1 | maps, tanks, renderer, camera, lighting |
 | 3 Presentation services | `src/fx`, `src/audio` | 0-2 | effects and sound, reacting to the bus |
@@ -79,7 +79,7 @@ because of hoisted function declarations or lazy closures (T-cycles).
 | Rule constants copied into both loops (`FIRE_TICK_S`, ram cooldown, impact thresholds, smoke cap 84 and life 18) | 2-4 each | `sim/impact.ts`, `sim/smokeScreen.ts`, `matchRuleset.ts` | T-rules-1 |
 | `mulberry32` | 134 step copies, 127 drawing §1.4's sequence; 7 seeded variants pinned with reasons | §1.4 keeps verbatim copies; `tools/prng-census.mjs` runs every copy | T-rng-1 declined; T-rng-1b done (arch-3) |
 | `clamp`/`lerp`/`smoothstep`/`wrapAngle` | 72/32/34/7, several rounding variants | `sim/scalar.ts`, `sim/detAngle.ts` by variant | T-scalar-1 |
-| HTML escaping | 32, four behaviours (one attribute-injection gap) | `src/ui/components/escape.ts` | T-ui-1 |
+| HTML escaping | one escaper and one decoder (79 copies before arch-29) | `src/htmlEscape.ts` (a leaf, rule `html-escape-is-a-leaf`; `tools/html-escape-copies.mjs` fails on any other copy) | done (arch-27 a, arch-29 b; T-ui-1c the harness tools) |
 | m:ss clock formatting | 12, disagreeing on rounding | `formatClock` beside `formatNumber` | T-ui-2 (player-visible) |
 | Reduced-motion checks | canonical + 6 copies, 3 ignoring the in-game setting | an import-free motion-choice leaf | T-ui-3 (player-visible) |
 | Element builders, tab roving, dialogs | 8, 7, 3 ways | `dom.ts`, `wireRoving`, `createModal` | T-ui-4 |

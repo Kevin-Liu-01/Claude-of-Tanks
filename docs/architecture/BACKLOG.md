@@ -56,7 +56,8 @@ changing; take those after it ships.
 
 | Id | Task | Evidence | Risk | Status |
 | --- | --- | --- | --- | --- |
-| T-ui-1 | One HTML escaper (`components/escape.ts`); fixes the `replayBar` attribute gap | 32 copies | none visible | open |
+| T-ui-1 | One HTML escaper and decoder: the leaf `src/htmlEscape.ts`; every copy in the runtime and the shipping generators moved to it, the partial ones fixed; `tools/html-escape-copies.mjs` fails on any other copy or a re-export | 79 encoder and decoder lines in 50 files (arch-29 census) | generated public pages change entity spelling only | a: host-written hit fields held at the wire (arch-27); b: arch-29 |
+| T-ui-1c | The listed harness copies (`HARNESS_COPIES` in `tools/html-escape-copies.mjs`): review pages and read-only tools whose entity work never ships | 7 tools | none | open |
 | T-ui-2 | One `formatClock` | 12 copies; "1:60" and 0:59/1:00 disagreements | player-visible (fixes) | PENDING CONFIRMATION |
 | T-ui-3 | One reduced-motion leaf honouring the in-game setting | 3 copies ignore it | player-visible (fixes) | PENDING CONFIRMATION |
 | T-ui-4 | Element builders, tab roving, dialogs on the kit | 8/7/3 | focus and stacking | open |

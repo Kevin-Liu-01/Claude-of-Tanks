@@ -28,6 +28,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { filterPublishedImage, masterFilter } from '../media-r5/master-filter.mjs';
 import { mediaDigest, mediaSource } from '../media-files.mjs';
+import { escapeHtml } from '../../src/htmlEscape.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const OG_DIR = 'public/brand/og-r2';
@@ -84,7 +85,6 @@ export const ogCardPath = (id, locale = 'en') => {
   return `${OG_DIR}/${locale === 'zh' && titled ? 'zh/' : ''}${id}.jpg`;
 };
 
-const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const asDataUrl = (path, mime) => `data:${mime};base64,${readFileSync(path).toString('base64')}`;
 const MIME = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
 

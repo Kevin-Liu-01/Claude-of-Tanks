@@ -11,11 +11,11 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createCanvas } from '@napi-rs/canvas';
 import { MOTION, SITE_URL } from '../paths.mjs';
+import { escapeHtml } from '../../../src/htmlEscape.ts';
 
 export const MIN_TYPE = 56;
 export const TITLE_KINDS = Object.freeze(['section', 'stat', 'line', 'logo', 'tank']);
 
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const r3 = x => Math.round(x * 1000) / 1000;
 const FONTS = `@font-face{font-family:'Monument';src:url('assets/fonts/ABCMonumentGrotesk-Regular.woff2') format('woff2');font-weight:400;}
 @font-face{font-family:'Monument';src:url('assets/fonts/ABCMonumentGrotesk-Medium.woff2') format('woff2');font-weight:500;}
@@ -73,7 +73,7 @@ window.__timelines["${id}"] = tl;
   // ------------------------------------------------------------- titles
   {
     const js = [], els = [];
-    const letters = (text, cls = 'lt') => [...text].map(ch => `<span class="${cls}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
+    const letters = (text, cls = 'lt') => [...text].map(ch => `<span class="${cls}">${ch === ' ' ? '&nbsp;' : escapeHtml(ch)}</span>`).join('');
     for (const [i, t] of (edl.titles ?? []).entries()) {
       const id = `t${i}`, st = r3(t.start), du = r3(t.dur), out = r3(t.start + t.dur - 0.32);
       if (t.kind === 'section') {
@@ -82,13 +82,13 @@ window.__timelines["${id}"] = tl;
         js.push(`tl.fromTo('#${id} .inner', {clipPath:'inset(0 0 0 0%)'}, {clipPath:'inset(0 0 0 100%)', duration:0.3, ease:'power3.in'}, ${out});`);
       } else if (t.kind === 'stat') {
         const n = String(t.num);
-        els.push(`<div id="${id}" class="clip ttl ttl-stat ${t.align ?? 'left'}" data-start="${st}" data-duration="${du}"><div class="inner"><div class="num">${'0'.repeat(n.length)}</div><div class="lab">${esc(t.label)}</div></div></div>`);
+        els.push(`<div id="${id}" class="clip ttl ttl-stat ${t.align ?? 'left'}" data-start="${st}" data-duration="${du}"><div class="inner"><div class="num">${'0'.repeat(n.length)}</div><div class="lab">${escapeHtml(t.label)}</div></div></div>`);
         js.push(`tl.to({ v: 0 }, { v: ${t.num}, duration: 0.9, ease: 'power4.out', onUpdate() { document.querySelector('#${id} .num').textContent = String(Math.round(this.targets()[0].v)).padStart(${n.length}, '0'); } }, ${st});`);
         js.push(`tl.fromTo('#${id} .num', {opacity:0}, {opacity:1, duration:0.12, ease:'none'}, ${st});`);
         js.push(`tl.fromTo('#${id} .lab', {opacity:0, x:-20}, {opacity:1, x:0, duration:0.35, ease:'power3.out'}, ${r3(t.start + 0.25)});`);
         js.push(`tl.fromTo('#${id} .inner', {clipPath:'inset(0 0 0 0%)'}, {clipPath:'inset(0 0 0 100%)', duration:0.28, ease:'power3.in'}, ${out});`);
       } else if (t.kind === 'line') {
-        els.push(`<div id="${id}" class="clip ttl ttl-line ${t.align ?? 'left'}" data-start="${st}" data-duration="${du}"><div class="inner"><div class="ln">${esc(t.text)}</div></div></div>`);
+        els.push(`<div id="${id}" class="clip ttl ttl-line ${t.align ?? 'left'}" data-start="${st}" data-duration="${du}"><div class="inner"><div class="ln">${escapeHtml(t.text)}</div></div></div>`);
         js.push(`tl.fromTo('#${id} .ln', {opacity:0, scale:1.07, color:'#ffffff'}, {opacity:1, scale:1, color:'#e8edf2', duration:0.16, ease:'expo.out'}, ${st});`);
         js.push(`tl.fromTo('#${id} .inner', {clipPath:'inset(0 0 0 0%)'}, {clipPath:'inset(0 0 0 100%)', duration:0.26, ease:'power3.in'}, ${out});`);
       } else if (t.kind === 'logo') {
@@ -143,7 +143,7 @@ window.__timelines["${id}"] = tl;
   // ------------------------------------------------------------- end card: the tank mark, wordmark, the address
   if (edl.endcard) {
     const e = edl.endcard, du = D - e.start, js = [];
-    const word = (id, text) => `<div id="${id}">${[...text].map(ch => `<span>${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')}</div>`;
+    const word = (id, text) => `<div id="${id}">${[...text].map(ch => `<span>${ch === ' ' ? '&nbsp;' : escapeHtml(ch)}</span>`).join('')}</div>`;
     js.push(`tl.fromTo('#end-bg', {opacity:0}, {opacity:1, duration:0.5, ease:'power2.inOut'}, 0);`);
     js.push(`tl.fromTo('#end-glow', {opacity:0, scale:0.8}, {opacity:1, scale:1, duration:2.4, ease:'power2.out'}, 0.2);`);
     js.push(`tl.fromTo('#crest', {opacity:0, scale:1.18, filter:'blur(14px)'}, {opacity:1, scale:1, filter:'blur(0px)', duration:0.9, ease:'expo.out'}, 0.25);`);
@@ -153,7 +153,7 @@ window.__timelines["${id}"] = tl;
     const markup = `<div id="end-bg"></div><div id="end-glow"></div>
 <img id="crest" src="assets/brand/mark-metal.svg" alt="">
 <div id="wordmark">${word('w1', 'CLAUDE')}${word('w2', 'OF TANKS')}</div>
-<div id="url">${esc(e.url ?? SITE_URL)}</div>`;
+<div id="url">${escapeHtml(e.url ?? SITE_URL)}</div>`;
     const css = `#end-bg{position:absolute;inset:0;background:#0b0e11}
 #end-glow{position:absolute;left:50%;top:44%;width:${px(1400)};height:${px(900)};margin:${px(-450)} 0 0 ${px(-700)};background:radial-gradient(closest-side,rgba(240,161,46,.22),rgba(240,161,46,0))}
 #crest{position:absolute;left:50%;top:${Math.round(H * 0.12 + 150 * S * (1 - 106 / 184))}px;width:${px(300)};height:auto;margin-left:${px(-150)}}
@@ -179,7 +179,7 @@ tl.to({ k: 0 }, { k: ${frames}, duration: ${D}, ease: 'none', onUpdate() { const
     const body = [];
     for (const [i, s] of edl.shots.entries()) {
       const id = `v${String(i + 1).padStart(2, '0')}`;
-      body.push(`<video id="${id}" class="clip shot" src="${esc(s.src)}" muted playsinline data-start="${r3(s.start)}" data-duration="${r3(s.dur)}" data-media-start="${r3(s.in ?? 0)}" data-track-index="${1 + (i % 2)}"${s.rate ? ` data-playback-rate="${s.rate}"` : ''}></video>`);
+      body.push(`<video id="${id}" class="clip shot" src="${escapeHtml(s.src)}" muted playsinline data-start="${r3(s.start)}" data-duration="${r3(s.dur)}" data-media-start="${r3(s.in ?? 0)}" data-track-index="${1 + (i % 2)}"${s.rate ? ` data-playback-rate="${s.rate}"` : ''}></video>`);
     }
     const host = (id, start, dur, track) => `<div id="${id}-host" data-composition-id="${id}" data-composition-src="compositions/${id}.html" data-start="${r3(start)}" data-duration="${r3(dur)}" data-track-index="${track}" data-width="${W}" data-height="${H}"></div>`;
     body.push(host('flashes', 0, D, 5));
@@ -187,7 +187,7 @@ tl.to({ k: 0 }, { k: ${frames}, duration: ${D}, ease: 'none', onUpdate() { const
     body.push(host('titles', 0, D, 7));
     if (edl.endcard) body.push(host('endcard', edl.endcard.start, D - edl.endcard.start, 8));
     body.push(host('grain', 0, D, 9));
-    if (edl.audio) body.push(`<audio id="mix" src="${esc(edl.audio)}" data-start="0" data-duration="${D}" data-track-index="20" data-volume="1"></audio>`);
+    if (edl.audio) body.push(`<audio id="mix" src="${escapeHtml(edl.audio)}" data-start="0" data-duration="${D}" data-track-index="20" data-volume="1"></audio>`);
     files[edl.out ?? 'index.html'] = `<!doctype html>
 <html lang="en">
 <head>

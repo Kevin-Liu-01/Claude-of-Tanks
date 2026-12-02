@@ -16,6 +16,7 @@ import { t } from './i18n.ts';
 import { createGameReadyWaiter } from './gameReady.ts';
 import { createBootReadiness } from '../app/bootReadiness.ts';
 import { createLazyChunk } from '../lazy/lazyChunk.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (file) => readFileSync(join(ROOT, file), 'utf8');
@@ -28,9 +29,7 @@ const panelSource = garage.slice(start, end + '\n  })();'.length);
 assert.equal(panelSource.match(/import\(/g).length, 2, 'the panel\'s two dynamic imports');
 const executable = stripTypeScriptTypes(panelSource.replace("import('./fleetTakes.ts')", '__importFleetTakes()')
   .replace("import('./galleryShots.ts')", '__importGalleryShots()'));
-const escapeStart = garage.indexOf('function escapeHtmlAttribute(');
-const escapeHelper = stripTypeScriptTypes(garage.slice(escapeStart, garage.indexOf('\n}\n', escapeStart) + 2));
-assert.ok(escapeStart > 0, 'garage.ts holds escapeHtmlAttribute');
+assert.match(garage, /^import \{ escapeHtml \} from '\.\.\/htmlEscape\.ts';$/m, 'garage.ts escapes through the leaf');
 
 const dom = createFakeDom();
 const uninstall = dom.install();
@@ -85,10 +84,10 @@ function mountPanel(module) {
     createLazyChunk,
     __importFleetTakes() { harness.imports++; return module(); },
     __importGalleryShots() { harness.galleryImports++; return import('./galleryShots.ts'); },
-    Promise, console,
+    escapeHtml, Promise, console,
   };
-  // (the panel names its dots through garage.ts's escapeHtmlAttribute since the lead's 261 follow-up: its own source joins)
-  runInNewContext(`${escapeHelper}\n${executable}\nglobalThis.featuredPanel = featuredPanel;`, context);
+  // (the panel names its dots through the escaper leaf, src/htmlEscape.ts, since arch-29)
+  runInNewContext(`${executable}\nglobalThis.featuredPanel = featuredPanel;`, context);
   harness.panel = context.featuredPanel;
   // the take sits under the dossier on the Garage root (brand-ui S2), not in the left column
   harness.element = root.querySelector('.cot-featured');

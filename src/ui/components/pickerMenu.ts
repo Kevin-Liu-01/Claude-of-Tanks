@@ -15,7 +15,7 @@
 import { createPicker, type PickerFilter, type PickerItem, type PickerText } from './picker.ts';
 import { closeSurface, openSurface, type TransientSurface } from './surfaceStack.ts';
 import { icon } from '../icons/icon.ts';
-import { esc } from './escape.ts';
+import { escapeHtml } from '../../htmlEscape.ts';
 
 interface PickerMenuOptions {
   /** The registry id (src/ui/interactionRegistry.ts), stamped as data-picker on the popover's picker. */
@@ -184,8 +184,8 @@ export function createPickerMenu(host: HTMLElement, options: PickerMenuOptions):
   // a sheet's head: the set's name and a close (a popover's trigger names it; a sheet stands apart from its trigger)
   const head = doc.createElement('div');
   head.className = 'cot-c-menu__head';
-  head.innerHTML = `<span class="cot-c-menu__title">${esc(options.label)}</span>`
-    + `<button type="button" class="cot-c-btn cot-c-btn--icon cot-c-btn--ghost cot-c-menu__close" aria-label="${esc(options.text.close ?? options.label)}">`
+  head.innerHTML = `<span class="cot-c-menu__title">${escapeHtml(options.label)}</span>`
+    + `<button type="button" class="cot-c-btn cot-c-btn--icon cot-c-btn--ghost cot-c-menu__close" aria-label="${escapeHtml(options.text.close ?? options.label)}">`
     + `${icon('close', { size: 18 })}</button>`;
   const pickerHost = doc.createElement('div');
   pickerHost.className = 'cot-c-menu__picker';
@@ -220,7 +220,7 @@ export function createPickerMenu(host: HTMLElement, options: PickerMenuOptions):
     const fact = shown?.facts?.[0];
     const words = doc.createElement('span');
     words.className = 'cot-c-menu__words';
-    words.innerHTML = `<span class="cot-c-menu__name">${esc(shown?.name ?? '')}</span>${fact ? `<span class="cot-c-menu__fact">${esc(fact)}</span>` : ''}`;
+    words.innerHTML = `<span class="cot-c-menu__name">${escapeHtml(shown?.name ?? '')}</span>${fact ? `<span class="cot-c-menu__fact">${escapeHtml(fact)}</span>` : ''}`;
     const chev = doc.createElement('span');
     chev.className = 'cot-c-menu__chev';
     chev.innerHTML = icon('chevronDown', { size: 16 });
@@ -230,7 +230,7 @@ export function createPickerMenu(host: HTMLElement, options: PickerMenuOptions):
       lead = doc.createElement('span');
       lead.className = `cot-c-menu__glyph${shown.chip ? ' cot-c-picker__chip' : ''}`;
       if (shown.tone && !shown.chip) lead.dataset.modeTone = shown.tone;
-      lead.innerHTML = shown.chip ? `<img src="${esc(shown.chip)}" alt="" decoding="async">` : icon(shown.glyph!, { size: 18 });
+      lead.innerHTML = shown.chip ? `<img src="${escapeHtml(shown.chip)}" alt="" decoding="async">` : icon(shown.glyph!, { size: 18 });
     }
     trigger.replaceChildren(...(lead ? [lead] : []), words, chev);
     trigger.setAttribute('aria-label', shown ? `${options.label}: ${shown.name}` : options.label);

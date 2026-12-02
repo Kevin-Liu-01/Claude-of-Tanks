@@ -26,7 +26,7 @@ import * as THREE from 'three';
 import { KIT, FITTINGS, convexSlab } from './kit.ts';
 import { markSmokeTube } from '../vehicleAuxiliaryGeometry.ts';
 import { markVehicleNightLens } from '../vehicleNightLighting.ts';
-import { addK2GunFront, K2_LIGHT_SEAT } from './k2X.ts';
+import { addK2GunFront, K2_LIGHT_SEAT, K2B_POCKET, K2B_POCKET_SWEEP_X, K2B_POCKET_SWEEP_Z } from './k2X.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { buildK2 } from '../modern3.ts';
 import type { Modern3BuilderPort } from '../modern3.ts';
@@ -385,7 +385,7 @@ function addK2BPackage(P: ProceduralBuilderPort & Modern3BuilderPort): void {
   const gunFrontPort = P as ProceduralBuilderPort & Partial<Pick<TankBuilderPort, 'addEquipment'>>;
   if (!gunFrontPort.addEquipment) throw new Error('K2B gun front requires the builder equipment slots');
   // (r269s3: the light box's side reveals 1 mm proud of the lid faces they shared, a coplanar flicker.)
-  addK2GunFront(gunFrontPort as Pick<TankBuilderPort, 'add' | 'addEquipment'> & { readonly spec?: TankBuilderPort['spec'] }, 0.24, 0.001);
+  addK2GunFront(gunFrontPort as Pick<TankBuilderPort, 'add' | 'addEquipment'> & { readonly spec?: TankBuilderPort['spec'] }, 0.24, 0.001, K2B_POCKET);
   P.add('turretDetail', cylY(0.11, 0.12, 0.08, 14), 0.56, 0.73, -0.22);
   // the hull number on the right side's armour group (k2bHullKit.ts; its upper tier's face x -1.885), inside the tile
   // -0.23..-0.61, clear of its corner bolts
@@ -400,7 +400,10 @@ function buildK2B(P: ProceduralBuilderPort & Modern3BuilderPort): void {
   // r280 r2 (owner 2026-11-30: "the k2 boxes should be one connected box"): the K2's crown stands 0.57 m further forward
   // of the K2B's trunnion than of its own, so its front overhung the K2 mantlet (the lip 5-6 cm inside it at rest). The
   // crown ahead of the trunnion is held inside the K2 light's seat (k2X.ts K2_LIGHT_SEAT), which the light box rides.
-  buildK2(P, { addOnFront: true, k2bBow: true, gunSeat: { pivot: P.spec.armor.gunPivot, r: K2_LIGHT_SEAT.seatR } });
+  // r3 (Kevin 2026-11-30, "trim it if the battles hold"): the loft nose stood in the mantlet's pocket (from 57 degrees down,
+  // r 0.455-0.62), where the pocket fill rides; over the mantlet's width it is held inside the same seat.
+  const gunSeat = { pivot: P.spec.armor.gunPivot, r: K2_LIGHT_SEAT.seatR, sweepX: K2B_POCKET_SWEEP_X, sweepZ: K2B_POCKET_SWEEP_Z };
+  buildK2(P, { addOnFront: true, k2bBow: true, gunSeat });
   addK2BPackage(P);
   // Release 240 (the owner: "make sure all tank turrets are clear of hulls"): the ring receipt reads the deck at its
   // well's floor (1.56), so its seat (turretSeatRace.ts) stopped at 1.63, 3 cm into the 1.66 roof round the ring, and the

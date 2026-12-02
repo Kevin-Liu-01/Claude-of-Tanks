@@ -12,15 +12,10 @@ import { renderProductStats } from '../productStats.ts';
 import { SITE_ORIGIN, shareVideoForRoute, socialCardUrl } from './siteMetadata.ts';
 import { zhTypeFloorStyle } from '../ui/zhTypeFloor.ts';
 import { jaTypeStyle } from '../ui/typeFaces.ts';
-
-function escapeAttribute(value: string): string {
-  return value.replace(/[&<>"]/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
-  })[character] || character);
-}
+import { escapeHtml, unescapeHtml } from '../htmlEscape.ts';
 
 function replaceAttribute(tag: string, attribute: string, value: string): string {
-  const encoded = escapeAttribute(value);
+  const encoded = escapeHtml(value);
   const pattern = new RegExp(`(${attribute}\\s*=\\s*["'])[^"']*(["'])`, 'i');
   return pattern.test(tag)
     ? tag.replace(pattern, `$1${encoded}$2`)
@@ -65,7 +60,7 @@ function addShareVideo(html: string, route: PublicRouteRecord): string {
   const tags = ([
     ['og:video', url], ['og:video:url', url], ['og:video:secure_url', url],
     ['og:video:type', 'video/mp4'], ['og:video:width', String(width)], ['og:video:height', String(height)],
-  ] as const).map(([property, content]) => `<meta property="${property}" content="${escapeAttribute(content)}">`).join('');
+  ] as const).map(([property, content]) => `<meta property="${property}" content="${escapeHtml(content)}">`).join('');
   const output = replaceMeta(html.replace(SHARE_VIDEO_TAG, ''), 'property', 'og:type', 'video.other');
   const image = [...output.matchAll(SHARE_IMAGE_TAG)].at(-1);
   const at = image ? (image.index ?? 0) + image[0].length : output.search(/<\/head>/i);
@@ -203,7 +198,7 @@ function addLocaleCatalogPreload(html: string, locale: SupportedLocale): string 
     }
   }
   if (!/^\/assets\/[^"'<>\s]+\.js$/.test(href)) return html;
-  const link = `<link rel="modulepreload" crossorigin href="${escapeAttribute(href)}">`;
+  const link = `<link rel="modulepreload" crossorigin href="${escapeHtml(href)}">`;
   if (html.includes(link)) return html;
   const entry = /<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["'][^"']+["'][^>]*>\s*<\/script>/i.exec(html);
   if (entry) {
@@ -234,10 +229,6 @@ function addJaType(html: string): string {
     : html.replace(/<\/head>/i, `${style}\n</head>`);
 }
 
-const escapeText = (value: string): string =>
-  value.replace(/[&<>]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[character] || character);
-const decodeAttribute = (value: string): string => value
-  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const VOID_ELEMENTS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 /** The static-i18n attributes (src/presentation/staticI18n.ts) that set an attribute, and the attribute they set. */
 const ATTRIBUTE_HOSTS: readonly (readonly [string, string])[] = [
@@ -247,7 +238,7 @@ const ATTRIBUTE_HOSTS: readonly (readonly [string, string])[] = [
 
 /** Set one attribute on an opening tag (a whole-name match: `title` never touches `data-i18n-title`). */
 function setTagAttribute(tag: string, name: string, value: string): string {
-  const encoded = escapeAttribute(value);
+  const encoded = escapeHtml(value);
   const pattern = new RegExp(`(\\s${name}\\s*=\\s*)(?:"[^"]*"|'[^']*')`, 'i');
   return pattern.test(tag)
     ? tag.replace(pattern, (_, head: string) => `${head}"${encoded}"`)
@@ -256,7 +247,7 @@ function setTagAttribute(tag: string, name: string, value: string): string {
 
 function attributeValue(tag: string, name: string): string | null {
   const match = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag);
-  return match ? decodeAttribute(match[1] ?? match[2] ?? '') : null;
+  return match ? unescapeHtml(match[1] ?? match[2] ?? '') : null;
 }
 
 /** Index just past the element's matching close tag, counting nested elements of the same name; -1 if unclosed. */
@@ -313,7 +304,7 @@ export function localizeBodyHtml(html: string, locale: SupportedLocale): string 
     if (!key || !localizedHas(key) || VOID_ELEMENTS.has(name) || tag.endsWith('/>')) continue;
     const close = elementEnd(html, name, copied);
     if (!close) continue;
-    out += textKey ? escapeText(text(key)) : text(key);
+    out += textKey ? escapeHtml(text(key)) : text(key);
     copied = close.contentEnd;
     tagPattern.lastIndex = close.contentEnd;
   }
@@ -387,7 +378,7 @@ export function localizeHtmlDocument(
   let output = html.replace(/<html\b[^>]*>/i, (tag) => replaceAttribute(tag, 'lang', locale));
   if (locale !== DEFAULT_LOCALE || route.id === 'notFound') {
     // Catalog text, not markup (security audit 2026-10-22): escaped, and a function replacer so `$&` stays literal.
-    output = output.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeAttribute(title)}</title>`);
+    output = output.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(title)}</title>`);
     output = replaceMeta(output, 'name', 'description', description);
     output = replaceMeta(output, 'property', 'og:title', title);
     output = replaceMeta(output, 'property', 'og:description', description);

@@ -39,6 +39,7 @@ import type { IconId } from '../ui/icons/icon.ts';
 import { prefersReducedMotion } from '../ui/accessibilityPreferences.ts';
 import { datumAttr } from '../ui/dom.ts';
 import { dialogSurface } from '../ui/components/surfaceStack.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 const SETTINGS_KEY = 'cot.pad.v2';
 const RESUME_KEY = 'cot.pad.resume';
@@ -72,19 +73,18 @@ const html = (markup: string): HTMLElement => {
   host.innerHTML = markup.trim();
   return host.firstElementChild as HTMLElement;
 };
-const esc = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 /** A motion token's length in ms (1 under reduced motion, as the tokens collapse). */
 const tokenMs = (name: string): number => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
 
 // ---- screens ---------------------------------------------------------------------------------------------------
 const join = html(`<section class="pad-join">
-  <h1 class="pad-title">${icon('phone', { size: 28 })}<span>${esc(t('pad.title'))}</span></h1>
+  <h1 class="pad-title">${icon('phone', { size: 28 })}<span>${escapeHtml(t('pad.title'))}</span></h1>
   <form class="pad-form" novalidate>
-    <label for="pad-code">${esc(t('pad.join.label'))}</label>
+    <label for="pad-code">${escapeHtml(t('pad.join.label'))}</label>
     <input class="pad-code" id="pad-code" name="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="7" inputmode="text">
-    <button class="pad-key pad-go" type="submit">${esc(t('pad.join.connect'))}</button>
+    <button class="pad-key pad-go" type="submit">${escapeHtml(t('pad.join.connect'))}</button>
   </form>
-  <p class="pad-hint">${esc(t('pad.join.hint'))}</p>
+  <p class="pad-hint">${escapeHtml(t('pad.join.hint'))}</p>
   <p class="pad-error" role="alert"></p>
 </section>`);
 const form = join.querySelector('form') as HTMLFormElement;
@@ -107,8 +107,8 @@ const ctl = html(`<section class="pad-ctl" hidden data-mode="idle">
     <span class="pad-mode"></span>
     <span class="pad-kmh num" aria-hidden="true"></span>
     <p class="pad-msg" role="status"></p>
-    <button class="pad-key pad-sq" type="button" data-pause aria-label="${esc(t('pad.pause'))}">${icon('pause', { size: 22 })}</button>
-    <button class="pad-key pad-sq" type="button" data-menu aria-label="${esc(t('pad.menu'))}">${icon('settings', { size: 22 })}</button>
+    <button class="pad-key pad-sq" type="button" data-pause aria-label="${escapeHtml(t('pad.pause'))}">${icon('pause', { size: 22 })}</button>
+    <button class="pad-key pad-sq" type="button" data-menu aria-label="${escapeHtml(t('pad.menu'))}">${icon('settings', { size: 22 })}</button>
   </header>
   <div class="pad-col pad-col-l" role="group"></div>
   <div class="pad-drive">
@@ -127,44 +127,44 @@ const ctl = html(`<section class="pad-ctl" hidden data-mode="idle">
     <div class="pad-fire-keys" role="group"></div>
     <div class="pad-trigger">
       <span class="pad-ring" aria-hidden="true"><span class="pad-ring-half"><i></i></span><span class="pad-ring-half"><i></i></span></span>
-      <button class="pad-fire" type="button" aria-label="${esc(t('pad.fire'))}"></button>
+      <button class="pad-fire" type="button" aria-label="${escapeHtml(t('pad.fire'))}"></button>
     </div>
   </div>
   <div class="pad-col pad-col-r" role="group"></div>
   <dialog class="pad-opts">
-    <div class="row"><span>${esc(t('pad.opt.hand'))}</span><button class="pad-key" type="button" data-hand></button></div>
-    <div class="row"><span>${esc(t('pad.opt.buzz'))}</span><button class="pad-key" type="button" data-buzz aria-pressed="true"></button></div>
-    <div class="row"><span>${esc(t('pad.opt.flip'))}</span><button class="pad-key" type="button" data-flip aria-pressed="false"></button></div>
-    <div class="row"><span>${esc(t('pad.opt.tour'))}</span><button class="pad-key" type="button" data-tour>${esc(t('pad.opt.show'))}</button></div>
-    <div class="row"><span id="pad-opt-aim">${esc(t('pad.opt.aim'))}</span><span class="pad-step" role="group" aria-labelledby="pad-opt-aim">`
-      + `<button class="pad-key" type="button" data-step="aim" data-dir="-1" aria-label="${esc(t('pad.opt.lower'))}">${icon('chevronLeft', { size: 18 })}</button>`
+    <div class="row"><span>${escapeHtml(t('pad.opt.hand'))}</span><button class="pad-key" type="button" data-hand></button></div>
+    <div class="row"><span>${escapeHtml(t('pad.opt.buzz'))}</span><button class="pad-key" type="button" data-buzz aria-pressed="true"></button></div>
+    <div class="row"><span>${escapeHtml(t('pad.opt.flip'))}</span><button class="pad-key" type="button" data-flip aria-pressed="false"></button></div>
+    <div class="row"><span>${escapeHtml(t('pad.opt.tour'))}</span><button class="pad-key" type="button" data-tour>${escapeHtml(t('pad.opt.show'))}</button></div>
+    <div class="row"><span id="pad-opt-aim">${escapeHtml(t('pad.opt.aim'))}</span><span class="pad-step" role="group" aria-labelledby="pad-opt-aim">`
+      + `<button class="pad-key" type="button" data-step="aim" data-dir="-1" aria-label="${escapeHtml(t('pad.opt.lower'))}">${icon('chevronLeft', { size: 18 })}</button>`
       + `<b class="num" data-value="aim" aria-live="polite"></b>`
-      + `<button class="pad-key" type="button" data-step="aim" data-dir="1" aria-label="${esc(t('pad.opt.raise'))}">${icon('chevronRight', { size: 18 })}</button>`
+      + `<button class="pad-key" type="button" data-step="aim" data-dir="1" aria-label="${escapeHtml(t('pad.opt.raise'))}">${icon('chevronRight', { size: 18 })}</button>`
     + `</span></div>
-    <div class="row pad-screen"><span>${esc(t('pad.opt.screen'))}</span><span class="pad-step">
-      <button class="pad-key" type="button" data-screen="minimapZoom" aria-label="${esc(t('action.minimapZoom'))}">${icon('map', { size: 20 })}</button>
-      <button class="pad-key" type="button" data-screen="shotLog" aria-label="${esc(t('action.shotLog'))}">${icon('penetration', { size: 20 })}</button>
-      <button class="pad-key" type="button" data-screen="networkPanel" aria-label="${esc(t('action.networkPanel'))}">${icon('telemetry', { size: 20 })}</button>
+    <div class="row pad-screen"><span>${escapeHtml(t('pad.opt.screen'))}</span><span class="pad-step">
+      <button class="pad-key" type="button" data-screen="minimapZoom" aria-label="${escapeHtml(t('action.minimapZoom'))}">${icon('map', { size: 20 })}</button>
+      <button class="pad-key" type="button" data-screen="shotLog" aria-label="${escapeHtml(t('action.shotLog'))}">${icon('penetration', { size: 20 })}</button>
+      <button class="pad-key" type="button" data-screen="networkPanel" aria-label="${escapeHtml(t('action.networkPanel'))}">${icon('telemetry', { size: 20 })}</button>
     </span></div>
     <div class="end">
-      <button class="pad-key pad-stop" type="button" data-disconnect>${esc(t('pad.opt.disconnect'))}</button>
-      <button class="pad-key" type="button" data-close>${esc(t('pad.opt.close'))}</button>
+      <button class="pad-key pad-stop" type="button" data-disconnect>${escapeHtml(t('pad.opt.disconnect'))}</button>
+      <button class="pad-key" type="button" data-close>${escapeHtml(t('pad.opt.close'))}</button>
     </div>
   </dialog>
   <div class="pad-brief" hidden role="group">
     <p class="pad-brief-step num" aria-live="polite"></p>
-    <p class="pad-brief-note">${esc(t('pad.brief.note'))}</p>
+    <p class="pad-brief-note">${escapeHtml(t('pad.brief.note'))}</p>
     <div class="pad-brief-keys">
-      <button class="pad-key pad-brief-ready" type="button" data-brief="ready" aria-pressed="false"><i class="pad-lamp" aria-hidden="true"></i>${icon('check', { size: 28 })}<span class="pad-word">${esc(t('pad.brief.ready'))}</span></button>
-      <button class="pad-key pad-brief-skip" type="button" data-brief="skip">${icon('chevronRight', { size: 28 })}<span class="pad-word">${esc(t('pad.brief.skip'))}</span></button>
+      <button class="pad-key pad-brief-ready" type="button" data-brief="ready" aria-pressed="false"><i class="pad-lamp" aria-hidden="true"></i>${icon('check', { size: 28 })}<span class="pad-word">${escapeHtml(t('pad.brief.ready'))}</span></button>
+      <button class="pad-key pad-brief-skip" type="button" data-brief="skip">${icon('chevronRight', { size: 28 })}<span class="pad-word">${escapeHtml(t('pad.brief.skip'))}</span></button>
     </div>
   </div>
-  <div class="pad-tour" hidden><button class="pad-key pad-tour-skip" type="button">${esc(t('pad.tour.skip'))}<i class="pad-tour-clock" aria-hidden="true"></i></button></div>
+  <div class="pad-tour" hidden><button class="pad-key pad-tour-skip" type="button">${escapeHtml(t('pad.tour.skip'))}<i class="pad-tour-clock" aria-hidden="true"></i></button></div>
 </section>`);
 const end = html(`<section class="pad-end" hidden>
-  <h1 class="pad-title">${icon('phone', { size: 28 })}<span>${esc(t('pad.title'))}</span></h1>
+  <h1 class="pad-title">${icon('phone', { size: 28 })}<span>${escapeHtml(t('pad.title'))}</span></h1>
   <p class="pad-end-msg" role="alert"></p>
-  <button class="pad-key pad-go" type="button">${esc(t('pad.ended.again'))}</button>
+  <button class="pad-key pad-go" type="button">${escapeHtml(t('pad.ended.again'))}</button>
 </section>`);
 // the safe areas (the island, the home bar) as the system lays them on the viewport, read once per layout
 const probe = html('<div class="pad-probe" aria-hidden="true"></div>');
@@ -559,7 +559,7 @@ function keyFor(control: PadControl, kind: 'col' | 'deck' | 'thumb'): HTMLButton
   if (/^consumable\d$/.test(control.id)) button.dataset.guard = '';
   button.setAttribute('aria-label', t(control.label));
   button.innerHTML = `${control.lit ? '<i class="pad-lamp" aria-hidden="true"></i>' : ''}${icon(control.glyph as IconId, { size: kind === 'thumb' ? 22 : 24 })}`
-    + `<span class="pad-word">${esc(t(control.short ?? control.label))}</span>`;
+    + `<span class="pad-word">${escapeHtml(t(control.short ?? control.label))}</span>`;
   return button;
 }
 
@@ -763,7 +763,7 @@ function placeTour(): void {
     const mark = html(`<span class="pad-tour-mark" aria-hidden="true"${stop.ring ? ` data-ring="${stop.ring}"` : ''}>${stop.move ? `<i class="pad-tour-ghost" data-move="${stop.move}"></i>` : ''}</span>`);
     mark.style.cssText = `width:${box.w + 8}px;height:${box.h + 8}px;transform:translate(${box.x - 4}px,${box.y - 4}px)`;
     tour.append(mark);
-    const tip = html(`<span class="pad-tour-tip" aria-hidden="true">${esc(stop.words)}</span>`);
+    const tip = html(`<span class="pad-tour-tip" aria-hidden="true">${escapeHtml(stop.words)}</span>`);
     tour.append(tip);
     const w = tip.offsetWidth;
     const h = tip.offsetHeight;
@@ -889,7 +889,7 @@ function paintStatus(next: PadStatus): void {
     if (!shell) return;
     const code = shell.type;
     const count = shell.unlimited ? '∞' : String(shell.count);
-    const markup = `<i class="pad-lamp" aria-hidden="true"></i>${icon(shell.icon as IconId, { size: 22 })}<span class="pad-type">${esc(code)}</span><b class="pad-count num">${esc(count)}</b>`;
+    const markup = `<i class="pad-lamp" aria-hidden="true"></i>${icon(shell.icon as IconId, { size: 22 })}<span class="pad-type">${escapeHtml(code)}</span><b class="pad-count num">${escapeHtml(count)}</b>`;
     if (button.dataset.markup !== markup) {
       const rolled = button.dataset.count !== undefined && button.dataset.count !== count;
       button.innerHTML = markup;

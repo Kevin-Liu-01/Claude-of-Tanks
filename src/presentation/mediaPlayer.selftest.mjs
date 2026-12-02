@@ -441,14 +441,16 @@ assert.equal(page.dataSaver(), false);
   ], 'the earlier form: the file, its H.264 twin, then the phone rung');
 }
 
-// 11. Bundle isolation: neither module enters the game entry's boot graph, and the player imports nothing (so the
-// fleet takes' lazy chunk, which the Garage reaches through import(), keeps its dependency list).
+// 11. Bundle isolation: neither module enters the game entry's boot graph, and the player imports nothing but the escaper
+// leaf (src/htmlEscape.ts, which imports nothing; arch-29), so the fleet takes' lazy chunk, which the Garage reaches
+// through import(), keeps its dependency list.
 const boot = staticImportClosure('src/main.ts', { root: ROOT });
 for (const file of ['src/presentation/mediaPlayer.ts', 'src/presentation/responsivePicture.ts', 'src/ui/fleetTakes.ts']) {
   assert.ok(!boot.has(file), `${file} is in the game's boot graph: ${importChain(boot, file)}`);
 }
 for (const file of ['src/presentation/mediaPlayer.ts', 'src/presentation/responsivePicture.ts']) {
-  assert.deepEqual(runtimeImportSpecifiers(readFileSync(join(ROOT, file), 'utf8'), file), [], `${file} imports nothing`);
+  const imports = runtimeImportSpecifiers(readFileSync(join(ROOT, file), 'utf8'), file).filter((specifier) => specifier !== '../htmlEscape.ts');
+  assert.deepEqual(imports, [], `${file} imports nothing but the escaper leaf`);
 }
 for (const entry of ['src/presentation/publicPages.ts', 'src/presentation/publicNav.ts']) {
   const closure = staticImportClosure(entry, { root: ROOT });

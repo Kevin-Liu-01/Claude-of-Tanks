@@ -7,11 +7,11 @@
 // caller reads from sim/matchRuleset.ts. Leaving the cards restores the chosen mode; one press chooses it.
 
 import { createPicker, type PickerItem, type PickerText } from './components/picker.ts';
-import { esc } from './components/escape.ts';
 import { icon } from './icons/icon.ts';
 import { t } from './i18n.ts';
 import { matchRulesetFor, rulesetLines, type TeamArrangement } from '../sim/matchRuleset.ts';
 import type { GameModeId } from '../sim/matchModes.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 /** A mode as its card shows it; `description` and `rules` fill the preview's rules card. */
 export interface ModeCard extends PickerItem {
@@ -79,7 +79,7 @@ export function createModePicker(host: HTMLElement, options: ModePickerOptions):
     if (next?.tone) glyph.dataset.modeTone = next.tone; else delete glyph.dataset.modeTone;
     name.textContent = next?.name ?? '';
     description.textContent = next?.description ?? '';
-    rules.innerHTML = (next?.rules ?? []).map((rule) => `<li>${esc(rule)}</li>`).join('');
+    rules.innerHTML = (next?.rules ?? []).map((rule) => `<li>${escapeHtml(rule)}</li>`).join('');
   };
 
   const picker = createPicker(host.querySelector<HTMLElement>('.cot-mp__cards')!, {

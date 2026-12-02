@@ -12,6 +12,7 @@ import phoneMap from '../presentation/blobMediaFamilies/web-video-r1.json' with 
 import heroMap from '../presentation/blobMediaFamilies/docs-hero-r2.json' with { type: 'json' };
 import { familyMediaUrl, type BlobMediaFamily } from '../presentation/blobMediaFamily.ts';
 import { sitePathOf } from '../presentation/blobMediaPath.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 type TopicSection = readonly [string, ...string[]];
 type TopicMedia = readonly [string, string];
@@ -438,7 +439,7 @@ export function topicHeroMarkup(hero: string, alt: string, saving = stillDataSav
     `<source data-src="${ladder.wide}" type="video/webm"${ladder.r960 ? ' data-rung="wide"' : ''}>`,
     ladder.phone ? `<source data-src="${ladder.phone}" type="video/mp4" data-rung="phone">` : '',
   ].join('');
-  const label = alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const label = escapeHtml(alt);
   return `${waitsOverPreview(poster)}<video data-media-player muted loop playsinline preload="none" aria-hidden="true" data-label="${label}">${sources}</video>`;
 }
 
