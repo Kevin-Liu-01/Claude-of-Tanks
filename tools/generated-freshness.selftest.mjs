@@ -30,6 +30,8 @@ const FRESHNESS = Object.freeze([
   { artifact: 'public/brand/* (SVG masters, rasters, manifest, icos)', check: ['tools/brand-marks.mjs', '--check'] },
   // (arch-35) the brand motion loops, held to their scenes' inputs by the digests their manifest records (no browser)
   { artifact: 'public/brand/motion/*', check: ['tools/brand-motion-export.mjs', '--check'] },
+  // (arch-35) the aircraft preview assets: each airframe built in Node to its recorded geometryHash, each file its bytes
+  { artifact: 'public/icons/aircraft-assets.json and its files', check: ['tools/genAircraftAssets.mjs', '--check'] },
   { artifact: 'src/world/maps/poldersVillage.ts', check: streetRows('polders', 'src/world/maps/poldersVillage.ts') },
   { artifact: 'src/world/maps/steinburgRows.ts', check: streetRows('urban', 'src/world/maps/steinburgRows.ts') },
 ]);
