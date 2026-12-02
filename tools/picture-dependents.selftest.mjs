@@ -7,7 +7,8 @@
 //     on a wall-clock limit), no outer hold; every dependent without a hold is either CPU-only or a picture writer below.
 //     The pages built from the pictures follow them: the Field Manual prerender (the fleet chapter reads hero-cards.json,
 //     the combat chapter a drawing) and the landing's blocks (home-premiere reads hero-cards.json). The chain runs its
-//     dependents once, in order, so each follows every dependent it names (planted: a table out of order fails).
+//     dependents once per phase ('fleet' after the tank steps, 'world' after the world steps), in order, so each
+//     follows every dependent it names (planted: a same-phase swap, and a picture writer moved to the world phase, fail).
 //  2. Hero cards (tools/hero-cards-plan.mjs planHeroCards): on real rows, a current pair is clean (control); a planted
 //     stale row (its geometry key moved) and a planted missing card each are due; a roster id with no tank-asset row is
 //     reported unrowed.
@@ -52,16 +53,20 @@ for (const entry of DEPENDENTS.filter((dependent) => !dependent.hold)) {
   assert.equal(!!entry.renders, !!PICTURE_WRITERS[entry.name], `${entry.name}: renders exactly when it is a picture writer`);
 }
 
-/** Dependents named in `after` that the table lists at or after the one naming them (the chain's single pass misses them). */
+/** Dependents named in `after` that run at or after the one naming them: a later phase ('fleet' after the tank steps,
+ *  'world' after the world steps), or the same phase at or below it in the table (the chain's single pass misses them). */
 export function outOfOrder(table) {
-  const at = new Map(table.map((entry, i) => [entry.name, i]));
-  return table.flatMap((entry, i) => entry.after.filter((name) => at.has(name) && at.get(name) >= i).map((name) => `${entry.name} before ${name}`));
+  const rank = (entry, i) => (entry.phase === 'world' ? table.length : 0) + i;
+  const at = new Map(table.map((entry, i) => [entry.name, rank(entry, i)]));
+  return table.flatMap((entry, i) => entry.after.filter((name) => at.has(name) && at.get(name) >= rank(entry, i)).map((name) => `${entry.name} before ${name}`));
 }
 assert.deepEqual(outOfOrder(DEPENDENTS), [], 'control: every dependent follows the dependents it names');
 const swapped = [...DEPENDENTS];
-const di = swapped.findIndex((entry) => entry.name === 'docsPrerender'), hi = swapped.findIndex((entry) => entry.name === 'heroCards');
-[swapped[di], swapped[hi]] = [swapped[hi], swapped[di]];
-assert.ok(outOfOrder(swapped).includes('docsPrerender before heroCards'), 'planted: a prerender listed before the hero cards it reads fails');
+const pi = swapped.findIndex((entry) => entry.name === 'homePremiere'), hi = swapped.findIndex((entry) => entry.name === 'heroCards');
+[swapped[pi], swapped[hi]] = [swapped[hi], swapped[pi]];
+assert.ok(outOfOrder(swapped).includes('homePremiere before heroCards'), 'planted: the landing listed before the hero cards it reads fails');
+const worldPictures = DEPENDENTS.map((entry) => (entry.name === 'heroCards' ? { ...entry, phase: 'world' } : entry));
+assert.ok(outOfOrder(worldPictures).includes('homePremiere before heroCards'), 'planted: a fleet-phase page after a world-phase picture writer fails');
 const afterOf = (name) => DEPENDENTS.find((entry) => entry.name === name)?.after ?? [];
 for (const [reader, source, needs] of [['docsPrerender', 'src/docs/chapters/fleet.ts', 'heroCards'], ['docsPrerender', 'src/docs/chapters/combat.ts', 'drawings'],
   ['homePremiere', 'tools/home-premiere.mjs', 'heroCards']]) {

@@ -399,7 +399,6 @@ const BINARY = /\.(png|webp|jpe?g|gif|glb|gltf|bin|mp4|webm|mov|mp3|wav|ogg|m4a|
 const CATEGORY_RULES = [
   ['roster-docs', (p) => /(^|\/)docs\/VEHICLE-ROSTER\.md$/.test(p)],
   ['history', (p) => /^docs\/history\//.test(p)], // dated records: read through the table, never rewritten
-  ['fleet-freeze', (p) => /FLEET-FREEZE/.test(p) || /fleet-freeze/.test(p)],
   ['technical-diagrams', (p) => /^public\/icons\/.*_(armor|modules|crew)_side\.png$/.test(p)],
   ['icons', (p) => /^public\/icons\//.test(p) || /genIcons|tank-assets/.test(p)],
   ['anatomy', (p) => /combatAnatomy|internalLayout|interiorFill|crewLayout|moduleLayout/i.test(p)],
@@ -551,7 +550,7 @@ function renderMarkdown(table) {
   lines.push('', '## Ids that stay', '');
   lines.push(rows.filter((r) => !r.changes).map((r) => `\`${r.id}\` (${cell(r.displayName)})`).join(', '), '');
   lines.push('## Usage categories', '');
-  lines.push('roster-docs (docs/VEHICLE-ROSTER.md), history (docs/history: dated records the rename leaves as written), fleet-freeze, technical-diagrams (armor/modules/crew side icons), icons, anatomy, marking-seats, ledgers (geometry gate, sealed, fleet geometry), inventories, generated, receipts, ordering (fleetOrder, garageOrder), progression (tier, taxonomy), profiles, specs, studio-scenes, media, source-references, docs, code, other. `[path]` marks a file whose path is named by the id (icons, references, ledgers). URL occurrences are counted inside each file entry in the JSON (`urlOccurrences`).', '');
+  lines.push('roster-docs (docs/VEHICLE-ROSTER.md), history (docs/history: dated records the rename leaves as written), technical-diagrams (armor/modules/crew side icons), icons, anatomy, marking-seats, ledgers (geometry gate, sealed, fleet geometry), inventories, generated, receipts, ordering (fleetOrder, garageOrder), progression (tier, taxonomy), profiles, specs, studio-scenes, media, source-references, docs, code, other. `[path]` marks a file whose path is named by the id (icons, references, ledgers). URL occurrences are counted inside each file entry in the JSON (`urlOccurrences`).', '');
   return lines.join('\n');
 }
 

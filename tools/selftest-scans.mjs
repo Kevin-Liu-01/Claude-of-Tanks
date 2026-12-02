@@ -101,6 +101,7 @@ export const SELFTEST_SCANS = Object.freeze({
   // (combined-arms-276) the id checks for a part's mode, in every source of the client and the server
   'src/sim/modeComposition.selftest.mjs': lists('src/**/*.ts', 'server/**/*.ts'),
   'src/techTree/techTree.selftest.mjs': lists('src/techTree/*.ts', 'src/techTree/nations/*'),
+  'src/ui/minimapPlateVersion.selftest.mjs': lists('src/**/*.ts', 'site/docs-*.html', 'src/docs/topicPrerender.*.json'),
   'src/ui/tokens/modeColours.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts', 'src/**/*.mjs', 'src/**/*.html'),
   // item 259: every source, for a Settings category hue written outside the token files
   'src/ui/tokens/settingsColours.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts', 'src/**/*.mjs', 'src/**/*.html'),
@@ -170,6 +171,10 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/hot-path-alloc.mjs': lists('src/**/*.ts'),
   'tools/i18n-scan.mjs': lists('src/**/*.{ts,tsx,js,mjs,cjs,html}'),
   'tools/id-list.selftest.mjs': lists('tools/*.mjs'),
+  // arch-36: every tool, for a game-page server built inline without the cot-i18n plugin
+  'tools/game-page-servers.selftest.mjs': lists('tools/*.mjs'),
+  // arch-36: the plate index reads release/fingerprints.tsv through readManifest; it computes no state through fingerprint.mjs
+  'tools/minimap-plates.mjs': none('readManifest(root) from changed-only/fingerprint.mjs: one named file, nothing listed'),
   // 256 (owner: "no more object containns"): every module, sheet and page, for a contain fit or an unfocused cover
   'tools/image-fit-lint.mjs': lists('src/**/*.{ts,css}', 'site/**/*.html'),
   // 254 (interaction census, part D): every module and static page, for a choose-one built outside the picker

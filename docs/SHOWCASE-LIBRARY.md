@@ -154,5 +154,5 @@ whose output ships stays and is documented here; the one-off proof pass
 | `tools/marketing-shots/publish-battle-reels.mjs` | `public/media/battle-reels-v3/**` (`battleReels.selftest`, `npm run reels:publish`): h264 720p reels and 640×360 posters from the `battle-reels` masters, `--only <n,…>` for a subset |
 | `tools/marketing-shots/publish-feature-evidence.mjs` | `public/media/feature-evidence-r2/**` (`feature-evidence.selftest`) |
 | `tools/marketing-shots/encode-featured.mjs` | `public/media/featured/*.webp` and `public/brand/og-image.png` (`landing-media.selftest`); `--only <name,…>` re-encodes named sources into the `f<N>_` slots they occupy |
-| `tools/marketing-shots/gen-scenes.mjs` | `tools/marketing-shots/scenes/*.json`, the first scene set cited by `public/media/capture-recipes-r1.json` |
-| `tools/marketing-shots/gen-scenes2.mjs` | `tools/marketing-shots/scenes2/*.json`, read by `npm run shots:battle:generate` and `public/media/capture-recipes-r1.json` |
+| `tools/marketing-shots/gen-scenes.mjs` | `tools/marketing-shots/scenes/*.json`, the first scene set |
+| `tools/marketing-shots/gen-scenes2.mjs` | `tools/marketing-shots/scenes2/*.json`, read by `npm run shots:battle:generate` |

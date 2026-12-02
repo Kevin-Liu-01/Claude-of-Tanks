@@ -18,7 +18,6 @@ const CURRENT = Object.freeze({
   'filming-r1': 'the Filming manual\'s takes and process',
   'social-proof': 'community posts (not showcase media)',
   'production-r1': 'the production archive\'s manifest',
-  'capture-recipes-r1.json': 'the Studio recipes behind the archive\'s media',
   'versus-r1': 'the versus stills (the GO renders, media/land226)',
   'versus-films-r1': 'the versus films (round 7, 2026-10-22): the landing\'s versus wall',
   'gallery-r1': 'the owner\'s whole loading-screen gallery, all seventy-eight stills at 1920 and 640 (2026-11-11, rendered on b5b7bef466: public/media/gallery-r1/manifest.json): the Garage\'s slideshow and the manual\'s archive wall (src/ui/galleryShots.ts)',
@@ -98,7 +97,7 @@ function verdict(path, tree) {
   assert.equal(verdict('/media/showcase-r2/process/review-01.webp', after).ok, true, 'the process sheets are not the garages');
   assert.equal(verdict('/media/site50-r14/stills/s05-barn-advance.webp', after).ok, true);
   assert.equal(verdict('/media/brand-new-r1/x.webp', before).ok, false, 'an unknown collection fails until it is allowlisted');
-  assert.equal(collectionOf('/media/capture-recipes-r1.json'), 'capture-recipes-r1.json');
+  assert.equal(collectionOf('/media/example-r1.json'), 'example-r1.json', 'a top-level file under /media is its own collection');
 }
 
 // The references.

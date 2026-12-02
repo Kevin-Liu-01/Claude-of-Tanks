@@ -24,7 +24,10 @@
 //   node tools/horizon-envelope.mjs --eyes=centre         the centre eye only (fast; H1's numbers)
 //   node tools/horizon-envelope.mjs --json=out.json --md=docs/HORIZON-ENVELOPE.md
 //   node tools/horizon-envelope.mjs --new                 also measure a lab draft for maps with none (HL-1)
-import { writeFileSync } from 'node:fs';
+//   node tools/horizon-envelope.mjs --check=docs/HORIZON-ENVELOPE.md   exit 1 when the page differs from today's measure
+//                                                         (its generation date aside; arch-31, report-docs-fresh)
+import { readFileSync, writeFileSync } from 'node:fs';
+import { sameReport } from './report-doc.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -344,7 +347,7 @@ async function main(argv) {
     if (process.env.HZ_ENVELOPE_TIMING) console.error(`${id}: ${(performance.now() - started).toFixed(0)} ms`);
   }
   if (arg('json')) writeFileSync(arg('json'), JSON.stringify(rows, null, 1));
-  if (arg('md')) {
+  if (arg('md') || arg('check')) {
     const lines = [
       '# Horizon envelope (HB-1a)',
       '',
@@ -368,7 +371,12 @@ async function main(argv) {
       ...rows.filter(({ row }) => row.path === 'ring' && row.openings.length).map(({ row }) => `- ${row.id}: ${row.openings.map((o) => `${o.az}° ±${o.width / 2}° at ${o.level} m (${o.source})`).join('; ')}`),
       '',
     ];
-    writeFileSync(arg('md'), lines.join('\n'));
+    if (arg('md')) writeFileSync(arg('md'), lines.join('\n'));
+    if (arg('check')) {
+      const problem = sameReport(readFileSync(arg('check'), 'utf8'), lines.join('\n'));
+      console.error(problem ? `horizon-envelope: ${arg('check')} is stale: ${problem}; regenerate it with --md=${arg('check')}` : `horizon-envelope: ${arg('check')} is current`);
+      if (problem) process.exitCode = 1;
+    }
   }
   return rows;
 }

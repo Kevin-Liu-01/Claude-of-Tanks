@@ -46,6 +46,7 @@ src/docs/*.generated.json
 src/fx/*.ledger.json
 src/game/*.generated.ts
 src/sim/*.generated.ts
+src/ui/*.generated.json
 src/ui/*.generated.ts
 tools/audio/**
 tools/marketing-shots/**

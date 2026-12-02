@@ -1,0 +1,356 @@
+{
+ "cards": [
+  {
+   "id": "404",
+   "locale": "en",
+   "file": "public/brand/og-r2/404.jpg",
+   "inputSha256": "5cd26a9b8068c4b189347aa290674d60c056540be419397d45517d6133755c84",
+   "sha256": "80548bbc09ead65f9c2995b19aa852c98c0274dd81ff84ae29e34c2f22dcdc60",
+   "filtered": false
+  },
+  {
+   "id": "docs",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs.jpg",
+   "inputSha256": "1e6b60b2ad6b7d6b8d6bfaf813f827107bb185fe810ad257c3104ffdf72ca2c3",
+   "sha256": "5556103b808efd74b4ec8b31fe253d39d7b4b31b90ee84ae0273ed64ec97db80",
+   "filtered": false
+  },
+  {
+   "id": "docs-ai",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-ai.jpg",
+   "inputSha256": "3d4dde7103033c0cf098f174b433b0d7938c198231fb0517f2df3b0d1129f346",
+   "sha256": "8a6b145e02998b8dea8a96e1f317fed148f2d33dcec64d7d0e0671cdcdccc8da",
+   "filtered": false
+  },
+  {
+   "id": "docs-audio",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-audio.jpg",
+   "inputSha256": "c530fdaedfe5067644cc2b3c973bb1f9cd023a5e5f82871b1d2fbc3fe3ae36f4",
+   "sha256": "95acd055175af16d2a57fd56547062c6f1b2f7ca5fa4c2adf1d57aeb1b8456d4",
+   "filtered": false
+  },
+  {
+   "id": "docs-battlefields",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-battlefields.jpg",
+   "inputSha256": "2807812c03314394135514d99d9939dff909d080c81bc569dcc3d0f4af1b1c11",
+   "sha256": "abb209333ad56942564c892822a45489120779eec8027b6f7f3d137b1eed1017",
+   "filtered": false
+  },
+  {
+   "id": "docs-build",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-build.jpg",
+   "inputSha256": "a39c72b2a483ef3b0d45bcd80dc134d41ad0abe47bf38c7b6429557f850f5bad",
+   "sha256": "31c01a088f6b2d1b91f732b4d9d2b844b3da0ea6264d195818451d260155efd8",
+   "filtered": false
+  },
+  {
+   "id": "docs-combat",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-combat.jpg",
+   "inputSha256": "37688659ea1ae27e61931c7042b306769c8acb6fa1ce8655443ff50ed28ccaba",
+   "sha256": "df6ededbed19dcb488529dfea26be484f85af363289c4e597928a20fedcab158",
+   "filtered": false
+  },
+  {
+   "id": "docs-controls",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-controls.jpg",
+   "inputSha256": "45e22c787b55f90ff0c737b578502afce42086fb9df9097f07335f8971d5ef01",
+   "sha256": "65a677331bf7e15e6232e4ee4afb38e01b75aa7bd79e185cd7ec58732fd565bc",
+   "filtered": false
+  },
+  {
+   "id": "docs-filming",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-filming.jpg",
+   "inputSha256": "03f56e17bb9acf00c7ff65b20c0708a86ad4d2af5690833c93afdc44dea8bb0b",
+   "sha256": "d84d5580d0d1d7afa227458f1656a0885f3be5898e7871da6d401b84939ab085",
+   "filtered": false
+  },
+  {
+   "id": "docs-fleet",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-fleet.jpg",
+   "inputSha256": "e72e38405b28670640fd47c552658afcc967abecf46387881cda350dcafbe576",
+   "sha256": "4b0283d3911a591c66862b1ac55f3cf548eefdfe4fabfd22058ebb49d9b955aa",
+   "filtered": false
+  },
+  {
+   "id": "docs-models",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-models.jpg",
+   "inputSha256": "7285a10cdd3c7b7d177fadf68cb786522001fb6f390e6c4c0b5e40a52daab3e9",
+   "sha256": "dc768ee4fb39847b0826426de88e73f2cfd1ec91105f4f4d9f6fc00a6b21626c",
+   "filtered": false
+  },
+  {
+   "id": "docs-modes",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-modes.jpg",
+   "inputSha256": "93d375fa22e4e6de0deaea2f7bed13c2f11440a0b82f01eb5fc490d1e72d69b5",
+   "sha256": "82d2cb47256448d902e56abb264c45189e3f22e48ef4e3e0d0d6671aba97438d",
+   "filtered": false
+  },
+  {
+   "id": "docs-multiplayer",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-multiplayer.jpg",
+   "inputSha256": "6bc60197ae5275bfa0381972a8cfb4d95d23385ec90b88df1b4d9065aee6cce1",
+   "sha256": "0fe1d3c79018c1e7f925fcf1b7b988fa387b72b85dd383193bbadeb100fd2c5b",
+   "filtered": false
+  },
+  {
+   "id": "docs-rendering",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-rendering.jpg",
+   "inputSha256": "0bcf44fd243aaf9ecd81cc3e0c5c45011450896c57763f7b69b7d0a81166e8b9",
+   "sha256": "ede32a45f3fd9e8d1c382f6dc36f32fc873323a1bab2fe5dcdfc464c8e2e3c81",
+   "filtered": false
+  },
+  {
+   "id": "docs-simulation",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-simulation.jpg",
+   "inputSha256": "84a36b9aa83ba5f6c863f9099c56e4581eba974af2d6b15bd804990c77af55e0",
+   "sha256": "1d4975036d19c79e2b0022e92bfdb3d7e9e7963d1fe5e9d59afe35d2a1ad8343",
+   "filtered": false
+  },
+  {
+   "id": "docs-start",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-start.jpg",
+   "inputSha256": "3b2eecd8a683ae7e35e780f9aeaf35f0eaa884733be1d5a0de61b825953d74d9",
+   "sha256": "a5d5d8feb5bf9453908abb45c66faa61759a5178d9b4971f285f56a68d8d9ec0",
+   "filtered": false
+  },
+  {
+   "id": "docs-studio",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-studio.jpg",
+   "inputSha256": "45cf44b4ec1320aba643ac2962cd41ed9c859dc631a7c044632606e86390e9b9",
+   "sha256": "8bb2f0cc6a3a9850dac47102e0ccdf65f6df3ef9e61230681416d4952ca14e3e",
+   "filtered": false
+  },
+  {
+   "id": "docs-tanks",
+   "locale": "en",
+   "file": "public/brand/og-r2/docs-tanks.jpg",
+   "inputSha256": "f6ca104f66844b2a808c14a10420ec7d7940be99c6597cf93fa0ad0eee69160e",
+   "sha256": "e41d82cf91f465ebff1945d163aaebb05240f5414afd83205b3fd632cbed805b",
+   "filtered": false
+  },
+  {
+   "id": "gallery",
+   "locale": "en",
+   "file": "public/brand/og-r2/gallery.jpg",
+   "inputSha256": "641e0fd0d9be6555b9b94015dc1b42fad23ed961e0d775e03d247e2ac1723fec",
+   "sha256": "dd99c28d000a22de2e87252bb5cfc7f9851f1521ce95e93ab7b6166b811a3b08",
+   "filtered": false
+  },
+  {
+   "id": "game",
+   "locale": "en",
+   "file": "public/brand/og-r2/game.jpg",
+   "inputSha256": "6f5a43efcb92314c476dac2c6fb5ad645580b4f7d195c990bc32006e8614db47",
+   "sha256": "aa3d21f74302c4f03258f7292ef7672bc9ed72ac3ac5ec27323192ea1f958d0d",
+   "filtered": false
+  },
+  {
+   "id": "home",
+   "locale": "en",
+   "file": "public/brand/og-r2/home.jpg",
+   "inputSha256": "e26083a36701b2a72276a08832caba4c240221769d1d7feed0600b7032f21fc3",
+   "sha256": "db77cee7102cd0111d0b00fc735eef7c14f3a6583b9d36f65f570d2d549c6d06",
+   "filtered": false
+  },
+  {
+   "id": "private-room",
+   "locale": "en",
+   "file": "public/brand/og-r2/private-room.jpg",
+   "inputSha256": "5c34c24db4f1cb0821cf9295290c0c359c452e80e863f0bbd6b5e560e10d3d3a",
+   "sha256": "5f78535980e8018347ec431d522072f709213c7cb313f08112a0f9ce79a6268f",
+   "filtered": false
+  },
+  {
+   "id": "studio",
+   "locale": "en",
+   "file": "public/brand/og-r2/studio.jpg",
+   "inputSha256": "45cf44b4ec1320aba643ac2962cd41ed9c859dc631a7c044632606e86390e9b9",
+   "sha256": "8bb2f0cc6a3a9850dac47102e0ccdf65f6df3ef9e61230681416d4952ca14e3e",
+   "filtered": false
+  },
+  {
+   "id": "404",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/404.jpg",
+   "inputSha256": "f0b9fcab93f59385280d2d628286fba20d176c640733912313c7bf1136e62cb4",
+   "sha256": "36688b10fd76f520c6f53524e823d17bdab174236e4a231d5cbffc8f7514b725",
+   "filtered": false
+  },
+  {
+   "id": "docs",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs.jpg",
+   "inputSha256": "81f81360cb6bc0893bcb54b3b3aaa965f30aeba59cff98b10a2ef5cf14f9462a",
+   "sha256": "1713226ec1be7c9e2de0ea786eae6715542674aa4f8baf2b999f29ded0c7a323",
+   "filtered": false
+  },
+  {
+   "id": "docs-ai",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-ai.jpg",
+   "inputSha256": "26f15734c8541a7bc5f5a08a2a1319e44bce88b810da09e1b1e4a62ae759d3d9",
+   "sha256": "b9a4cf5b199d8babc7d6b67516d31aeb343c9b2ea7877240049311277dd49e8f",
+   "filtered": false
+  },
+  {
+   "id": "docs-audio",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-audio.jpg",
+   "inputSha256": "332ee6011d8d29f21bc2fdf5c096f8222b1219468e08e618abec34f8cc3c62fd",
+   "sha256": "8e21af2467287cc68c37a275d85d925965107a090bfa34cb9d970e6bb7aa11d7",
+   "filtered": false
+  },
+  {
+   "id": "docs-battlefields",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-battlefields.jpg",
+   "inputSha256": "e8c500bf88e62808d4ce0bce5efa98269275373e64be4e27199e37430fcb168e",
+   "sha256": "a3741b710803520c7afc065737a43afba8964693b150beb16bcc00192c73d380",
+   "filtered": false
+  },
+  {
+   "id": "docs-build",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-build.jpg",
+   "inputSha256": "f9aa683cbbe9a2da9f873fc6ae312f7a5dfa3adc1693c0487217720a64f41f95",
+   "sha256": "f9ec4351a46620b0e536ae368e22f133886e6b4f0a4b839a9faf1cc41674fe86",
+   "filtered": false
+  },
+  {
+   "id": "docs-combat",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-combat.jpg",
+   "inputSha256": "f06c4cc1626f48c6e2838bd71d46965c2893c5e894a6aebb09025a581fe6442c",
+   "sha256": "107e9479f3dffe29759fcbf1fec5b2d30c26e25c409d7ba3a508a0afea5890a5",
+   "filtered": false
+  },
+  {
+   "id": "docs-controls",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-controls.jpg",
+   "inputSha256": "7d4a3d77cd1da91ab7a178cfe20b2e33f64cfb767a81ccd29311c9dff4e4675d",
+   "sha256": "ffc24c578e2fe3a5a1975dabed5f6ffd8ff38b16059e2f0fd24a1b87c6b33dc0",
+   "filtered": false
+  },
+  {
+   "id": "docs-filming",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-filming.jpg",
+   "inputSha256": "144405ebf0b6538fb62805f306673dc0f458376328aab3854ca3f4949f225485",
+   "sha256": "ee6c312e557b93554664acabab1e0a834579f3400ed6736b2137e094d4d3ebe9",
+   "filtered": false
+  },
+  {
+   "id": "docs-fleet",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-fleet.jpg",
+   "inputSha256": "4a2392ce0485de46e6338ffff9e187b6adc12293504f59bfa99db0f917629d6b",
+   "sha256": "e50476e198a2e14f8a99f03b4f08aceaab48fedc90e4386caad442a6e8a28056",
+   "filtered": false
+  },
+  {
+   "id": "docs-models",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-models.jpg",
+   "inputSha256": "891606875427da4ee82064bbd5b64256b0865609c4375958e82be8519e66ac1f",
+   "sha256": "e383a40b90876d8ad7fd865713759c5451cbdc6db717445522edb2c68fdff88a",
+   "filtered": false
+  },
+  {
+   "id": "docs-modes",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-modes.jpg",
+   "inputSha256": "0e3491af2dbf246273f1c897c5b7b864add98e2c752c373edc5d06694f748272",
+   "sha256": "1436ba76bd646c88bc4bfda1f3915db94441a398d02b804f0a91a92eded76714",
+   "filtered": false
+  },
+  {
+   "id": "docs-multiplayer",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-multiplayer.jpg",
+   "inputSha256": "95e1c2d8c6ad07e6e9e34cb80520d08eb1ecd811319933c04eae53f02075151c",
+   "sha256": "6c3f97ab032544367e37ea344d124cdc06ca29b2bfb1b70ee5a503020d89d373",
+   "filtered": false
+  },
+  {
+   "id": "docs-rendering",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-rendering.jpg",
+   "inputSha256": "08f68dc71aedc93b8b51019daeb12920e6e23480606940bfd769fc80de8e197e",
+   "sha256": "08700fe9021140cbe0d1b674a51d440fd2a61091d862137439dde8895152172f",
+   "filtered": false
+  },
+  {
+   "id": "docs-simulation",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-simulation.jpg",
+   "inputSha256": "01482488a2560198ac6173894527d59e7122573641bd2ee484c13e1229375d1c",
+   "sha256": "ee3914b7d1ac076bb7507c0382430a69910c447714750b62586dd7b32528457a",
+   "filtered": false
+  },
+  {
+   "id": "docs-start",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-start.jpg",
+   "inputSha256": "de63f204df70383d873c140a72d29a73acdd4443a94ae2b5f0884ea746a06352",
+   "sha256": "d31e632f88536d3374d1b5397fdaad30ec75366bef84d8d96c5de07e0489910e",
+   "filtered": false
+  },
+  {
+   "id": "docs-studio",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-studio.jpg",
+   "inputSha256": "61fc7c5c079c8027b811134f326a6dc994b30453ab7bc63b568d46774e612dbe",
+   "sha256": "d2cec9f0233628e72a26dceea716c02e468f74e78fdd1785ef3c93fa4b6873e7",
+   "filtered": false
+  },
+  {
+   "id": "docs-tanks",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/docs-tanks.jpg",
+   "inputSha256": "4a31a0bf2bf226bad7b58ba6ae9dd05b45d7f5f00009a731f91d2aef959ce1f4",
+   "sha256": "c27127cd1fe4e3e439fc1d174cb1a6b8aad4ff34d07ecc8038def7b8bf74b5d5",
+   "filtered": false
+  },
+  {
+   "id": "gallery",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/gallery.jpg",
+   "inputSha256": "13dde4d8b7740922de9949bedec36783ad13b771846d904f04e341e3163ac35d",
+   "sha256": "de5e33bfaf796e1d314fac8d679d73ef753c6a81500104ce464033dbae4bc4eb",
+   "filtered": false
+  },
+  {
+   "id": "private-room",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/private-room.jpg",
+   "inputSha256": "75e61a00adbd1179af568c54db0f51e201028b4ded4db57068573c710855cd62",
+   "sha256": "1421b8c10aef8c78360cb9a4a819100d632cc0631589430390c0be5d7b6850b1",
+   "filtered": false
+  },
+  {
+   "id": "studio",
+   "locale": "zh",
+   "file": "public/brand/og-r2/zh/studio.jpg",
+   "inputSha256": "61fc7c5c079c8027b811134f326a6dc994b30453ab7bc63b568d46774e612dbe",
+   "sha256": "d2cec9f0233628e72a26dceea716c02e468f74e78fdd1785ef3c93fa4b6873e7",
+   "filtered": false
+  }
+ ]
+}

@@ -1,5 +1,8 @@
 import type { RuntimeValue } from '../runtimeTypes.ts';
-const RECIPES_URL = '/media/capture-recipes-r1.json';
+// The Scene Studio recipes behind the archive's media: the production batch's manifest holds them (its `media` maps a
+// file to a recipe id, its `recipes` the recipes). arch-32: the older base catalog (capture-recipes-r1.json) went empty
+// when the site fifty retired the showcase it was built from (2026-10-12), so this is the one source.
+const RECIPES_URL = '/media/production-r1/manifest.json';
 interface CaptureRecipeCatalog {
   media: Record<string, string>;
   recipes: Record<string, RuntimeValue>;
@@ -7,21 +10,12 @@ interface CaptureRecipeCatalog {
 
 let recipesPromise: Promise<CaptureRecipeCatalog> | undefined;
 
+/** The recipes, fetched once. An unpublished, unreachable or unreadable batch reads as no recipes, never an error. */
 export function loadCaptureRecipes(): Promise<CaptureRecipeCatalog> {
-  if (!recipesPromise) {
-    const archive = fetch(RECIPES_URL).then((response) => {
-      if (!response.ok) throw new Error(`Capture recipes unavailable (${response.status})`);
-      return response.json() as Promise<CaptureRecipeCatalog>;
-    });
-    // A production batch can remain unpublished without disabling existing recipes.
-    const production = fetch('/media/production-r1/manifest.json').then((response) =>
-      response.ok ? response.json() as Promise<CaptureRecipeCatalog> : null,
-    ).catch(() => null);
-    recipesPromise = Promise.all([archive, production]).then(([base, fresh]) => ({
-      media: { ...base.media, ...fresh?.media },
-      recipes: { ...base.recipes, ...fresh?.recipes },
-    }));
-  }
+  recipesPromise ??= fetch(RECIPES_URL)
+    .then((response) => (response.ok ? response.json() as Promise<Partial<CaptureRecipeCatalog>> : null))
+    .catch(() => null)
+    .then((batch) => ({ media: { ...batch?.media }, recipes: { ...batch?.recipes } }));
   return recipesPromise;
 }
 

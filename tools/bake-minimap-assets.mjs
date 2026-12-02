@@ -6,6 +6,15 @@
 //   node tools/bake-minimap-assets.mjs
 //   node tools/bake-minimap-assets.mjs --maps verdant,desert --out /tmp/minimaps
 //   node tools/bake-minimap-assets.mjs --maps coastal --reference /tmp/minimap-world
+//   node tools/bake-minimap-assets.mjs --check   (arch-36) no browser: every plate current with its map's world
+//   node tools/bake-minimap-assets.mjs --stale   (arch-36) bake only the stale plates (the regen chain's minimaps dependent)
+//
+// (arch-36) public/minimaps/plates.json records each plate's bytes and the world key it was baked on (tools/minimap-plates.mjs:
+// the collision step's in-key for its map). A bake into public/minimaps writes a plate only when its bytes changed and
+// stamps its row; --check lists the plates whose world moved since. Two bakes of one tree agree byte for byte (G1).
+// (arch-37) Each plate's URL carries its own bytes' digest (src/ui/minimapAssetUrl.ts), so a re-baked plate reaches browsers
+// at once and the others keep their cache; there is no shared revision to bump. The game reads the digests alone
+// (src/ui/minimapPlateVersions.generated.json, written with the index), so its chunk moves only when a plate's bytes do.
 //
 // --reference DIR (2026-10-15, the Kestrel water plan's phase 2): beside each plate, the same capture with the water,
 // bog and ice paint left off (DIR/<map>-world.webp) — the world from straight above, to hold the plate's water against.
@@ -21,6 +30,8 @@ import { requireMinimapCapture } from './map-art-guards.mjs';
 import { openCaptureHold } from './capture-hold.mjs';
 let hold; // the capture hold (tools/capture-hold.mjs openCaptureHold: refresh, cap, signals, release at exit)
 import { waitForBootLoaded } from './game-readiness.mjs';
+import { mapProbeServerOptions } from './map-probe-runtime.mjs';
+import { PLATES_DIR, placePlate, readPlates, stalePlates, writePlates } from './minimap-plates.mjs';
 
 const argv = process.argv.slice(2);
 function option(name, fallback) {
@@ -30,14 +41,36 @@ function option(name, fallback) {
   return index >= 0 ? argv[index + 1] : fallback;
 }
 
+const root = process.cwd();
+if (argv.includes('--check')) {
+  const stale = stalePlates(root, [...MAP_IDS]);
+  if (stale.length) {
+    console.error(`[minimap-assets] stale (node tools/bake-minimap-assets.mjs --stale, in a render hold):\n  ${stale.map(({ map, why }) => `${map}: ${why}`).join('\n  ')}`);
+    process.exit(1);
+  }
+  console.log(`[minimap-assets] ${MAP_IDS.length} plates current with their maps' worlds and their recorded bytes`);
+  process.exit(0);
+}
 const requested = option('maps', 'all');
-const maps = requested === 'all'
-  ? [...MAP_IDS]
-  : requested.split(',').map((id) => id.trim()).filter(Boolean);
+// --stale bakes no map the collision step has not recorded: its row could take no world key, so it would stay stale after
+// a whole render (the check names it; run the world steps first)
+const maps = argv.includes('--stale')
+  ? [...new Set(stalePlates(root, [...MAP_IDS]).filter(({ why }) => !why.startsWith('no recorded world key')).map(({ map }) => map))]
+    .filter((id) => MAP_IDS.includes(id))
+  : requested === 'all'
+    ? [...MAP_IDS]
+    : requested.split(',').map((id) => id.trim()).filter(Boolean);
 for (const id of maps) {
   if (!MAP_IDS.includes(id)) throw new Error(`Unknown battlefield '${id}'`);
 }
-const outDir = resolve(option('out', 'public/minimaps'));
+const outDir = resolve(option('out', PLATES_DIR));
+// a bake into the published folder keeps the plate index; one elsewhere (a scratch comparison) writes plates alone
+const index = outDir === resolve(root, PLATES_DIR) ? readPlates(root) : null;
+if (!maps.length) {
+  if (index) writePlates(root, index, [...MAP_IDS]);
+  console.log('[minimap-assets] nothing to bake (--check names any plate still stale)');
+  process.exit(0);
+}
 await mkdir(outDir, { recursive: true });
 const referenceOption = option('reference', '');
 const referenceDir = referenceOption ? resolve(referenceOption) : null;
@@ -48,19 +81,14 @@ hold = await openCaptureHold({ label: 'bake-minimap-assets', timeoutMs: 30 * 60 
 
 
 const cacheDir = resolve('/tmp', `cot-minimap-vite-${process.pid}`);
+// (arch-36) The page-booting tools' one server config (map-probe-runtime.mjs): the demand-loaded string slices
+// (virtual:cot-i18n-*) resolve, and three's addons are pinned in the optimizer. Its own inline config resolved neither: since
+// the Filter panel's fleet slice (11-21) the page asked for virtual:cot-i18n-fleet, got a 500 and the bake failed at verdant.
+const probe = mapProbeServerOptions(process.cwd(), cacheDir);
 const server = await createServer({
-  root: process.cwd(),
-  configFile: false,
-  cacheDir,
-  logLevel: 'error',
-  optimizeDeps: { noDiscovery: true },
-  server: {
-    host: '127.0.0.1',
-    port: 0, // OS-assigned (capture-ports.mjs): a pid-spread guess could still collide
-    strictPort: true,
-    hmr: false,
-    watch: null,
-  },
+  ...probe,
+  // OS-assigned (capture-ports.mjs): a pid-spread guess could still collide
+  server: { ...probe.server, port: 0, strictPort: true },
 });
 await server.listen();
 const address = server.httpServer.address();
@@ -150,8 +178,16 @@ try {
     const { dataUrl } = result;
     const bytes = await filterPublishedImage(Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'),
       `minimap-${id}`, { type: 'image/webp', quality: 92 });
-    await writeFile(resolve(outDir, `${id}.webp`), bytes);
-    console.log(`[minimap-assets] ${id}: ${bytes.length} bytes`);
+    if (index) {
+      const wrote = placePlate(root, index, id, bytes);
+      // (arch-37) the row lands with its plate: a bake that fails later leaves no new bytes under an old row (the game's URL
+      // for a plate is its row's digest, so a stale row would keep the old plate cached)
+      writePlates(root, index, [...MAP_IDS]);
+      console.log(`[minimap-assets] ${id}: ${bytes.length} bytes${wrote ? '' : ' (unchanged, not rewritten)'}`);
+    } else {
+      await writeFile(resolve(outDir, `${id}.webp`), bytes);
+      console.log(`[minimap-assets] ${id}: ${bytes.length} bytes`);
+    }
     if (referenceDir) {
       const reference = await bakeReference(id);
       if (errors.length) throw new Error(`Browser errors before ${id} reference export:\n${errors.join('\n')}`);
@@ -163,6 +199,7 @@ try {
     hold?.refresh();
   }
   if (errors.length) throw new Error(`Browser errors:\n${errors.join('\n')}`);
+  if (index) writePlates(root, index, [...MAP_IDS]); // an empty --stale bake still drops a retired map's row
 } catch (error) {
   failed = true;
   console.error(error);

@@ -15,6 +15,7 @@ import {
 } from '../../ui/objectiveGlyphs.ts';
 import { drawGlyphLetter } from '../../ui/objectiveGlyphLetters.ts';
 import { projectWorldToMinimap } from '../../ui/minimapOrientation.ts';
+import { minimapAssetUrl } from '../../ui/minimapAssetUrl.ts';
 import { icon, type IconId } from '../../ui/icons/icon.ts';
 import { getMapName } from '../../world/maps/mapIds.ts';
 import { pictureMarkup } from '../../presentation/responsivePicture.ts';
@@ -126,7 +127,7 @@ export function objectiveDiagram(mode: string, mapId: string, box = DIAGRAM_BOX)
   }
   const name = getMapName(mapId);
   return `<figure class="dm-objectives"><span class="dm-objectives__map">`
-    + `<img src="/minimaps/${mapId}.webp" width="440" height="440" alt="" loading="lazy" decoding="async">`
+    + `<img src="${minimapAssetUrl(mapId)}" width="440" height="440" alt="" loading="lazy" decoding="async">`
     + `<svg viewBox="0 0 ${box} ${box}" role="img" aria-label="${escapeHtml(t('docs.modes.diagramAria', { mode: modeName(mode as GameModeId), map: name }))}">`
     + `${ctx.markup()}</svg></span><figcaption>${escapeHtml(t(`map.${mapId}`))}</figcaption></figure>`;
 }

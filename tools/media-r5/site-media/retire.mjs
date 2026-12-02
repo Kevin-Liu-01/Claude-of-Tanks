@@ -24,7 +24,7 @@ const RETIRED = ['hero-rails-r2', 'promo-v13', 'featured', 'showcase-r1', 'prese
 const KEPT_NAME = /^ui_/;
 const OWNER_RETIRED = new Set(['presentation-r1/ui_explosion.webp']);
 /** Producers of the retired collections: they name their outputs, they do not use them. */
-const PRODUCERS = /^tools\/(marketing-shots\/(publish-[a-z0-9-]+|encode-featured|build-capture-recipes)\.mjs|media-production\/publishCampaign\.mjs|publish-gameplay-capture\.mjs)$/;
+const PRODUCERS = /^tools\/(marketing-shots\/(publish-[a-z0-9-]+|encode-featured)\.mjs|media-production\/publishCampaign\.mjs|publish-gameplay-capture\.mjs)$/;
 const SCAN_DIRS = ['site', 'src', 'tools', 'server', 'api', 'public'];
 const SCAN_FILES = ['index.html', '404.html', 'README.md', 'vite.config.ts', 'vercel.json'];
 const TEXT = /\.(html|ts|mts|mjs|js|css|json|md)$/;
@@ -44,9 +44,9 @@ for (const dir of SCAN_DIRS) if (existsSync(join(ROOT, dir))) {
   for (const file of walk(join(ROOT, dir))) {
     const rel = relative(ROOT, file);
     if (!TEXT.test(rel) || PRODUCERS.test(rel)) continue;
-    // a retired collection's own manifest, and the capture recipes (pruned with it), describe the old media
+    // a retired collection's own manifest describes the old media
     // (a collection's nested manifests too: director-r4/gameplay/manifest.json named its own files)
-    if (RETIRED.some((c) => rel.startsWith(`public/media/${c}/`) && rel.endsWith('/manifest.json')) || rel === 'public/media/capture-recipes-r1.json') continue;
+    if (RETIRED.some((c) => rel.startsWith(`public/media/${c}/`) && rel.endsWith('/manifest.json'))) continue;
     if (rel.startsWith('public/') && !rel.endsWith('.json') && !rel.endsWith('.css')) continue;
     sources.push(rel);
   }
@@ -99,17 +99,6 @@ if (apply) {
     manifest.retired = 'The site fifty (public/media/site50-r14) replaced this collection\'s gameplay frames on 2026-10-12; its interface captures remain.';
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     console.log(`pruned ${collection}/manifest.json: ${before} -> ${manifest.shots.length} shots`);
-  }
-  // the capture recipes (the archive's "copy Studio JSON"): only media that still ships, only recipes still named
-  const recipesPath = join(MEDIA, 'capture-recipes-r1.json');
-  if (existsSync(recipesPath)) {
-    const catalog = JSON.parse(readFileSync(recipesPath, 'utf8'));
-    const before = [Object.keys(catalog.media).length, Object.keys(catalog.recipes).length];
-    catalog.media = Object.fromEntries(Object.entries(catalog.media).filter(([url]) => mediaExists(`/${url.replace(/^\//, '')}`)));
-    const named = new Set(Object.values(catalog.media));
-    catalog.recipes = Object.fromEntries(Object.entries(catalog.recipes).filter(([id]) => named.has(id)));
-    writeFileSync(recipesPath, `${JSON.stringify(catalog)}\n`); // compact, as build-capture-recipes.mjs writes it
-    console.log(`capture recipes: media ${before[0]} -> ${Object.keys(catalog.media).length}, recipes ${before[1]} -> ${Object.keys(catalog.recipes).length}`);
   }
   console.log(`removed ${retire.length} files`);
 }

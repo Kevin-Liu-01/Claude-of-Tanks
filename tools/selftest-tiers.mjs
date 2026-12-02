@@ -879,6 +879,11 @@ export const MANUAL_SUITES = Object.freeze({
   fx: suite('the fx-clock stamp census whole: two houses brought down (stages, sections, collapse bodies, the hanging sweep) before the rebase, and every fx-clock site\'s reach', [
     'src/fx/fxClockStampCensusFull.selftest.mjs',
   ]),
+  // arch-31 (T-gen-4): the report pages tools write, each held to its tool's measure today (~25 min: the building census
+  // builds every battlefield in Node, ~20 min; the horizon envelope ~4)
+  reports: suite('the report pages tools write (docs/HORIZON-ENVELOPE.md, docs/BUILDING-DETAIL.md) against what their tools measure today', [
+    'tools/report-docs-fresh.selftest.mjs',
+  ]),
   media: suite('the media lane\'s fleet backlog: every production vehicle leads a take, and every fleet take clears its battlefield survey (the media lane\'s local dumps: run it where they are)', [
     'tools/media-r5/fleet-coverage.selftest.mjs',
   ]),
