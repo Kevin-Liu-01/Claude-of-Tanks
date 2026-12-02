@@ -20,7 +20,7 @@ await buildWorldCollisionData('ruinspires', { inspect({ dressing }) {
     seen.add(m);
     if (o.isBatchedMesh) {
       batches++;
-      assert.equal(dressing.batchVariantOf(m), m, `${o.name}: a batch's material is its own variant`);
+      assert.ok(dressing.batchVariantOf(m) === m, `${o.name}: a batch's material is its own variant`);
       return;
     }
     plains.add(m);
@@ -51,7 +51,7 @@ await buildWorldCollisionData('ruinspires', { inspect({ dressing }) {
     const plain = [...plains].find((p) => p.userData.propsKind === kind);
     // (a kind whose plain surface took a night mask after its batch was made keeps that batch's own copy; its bodies draw
     // as meshes: no variant, above)
-    if (plain && plain.userData.nightLightKind === undefined) assert.equal(dressing.batchVariantOf(plain), o.material, `${o.name}: the batch and the fracture share the ${kind} variant`);
+    if (plain && plain.userData.nightLightKind === undefined) assert.ok(dressing.batchVariantOf(plain) === o.material, `${o.name}: the batch and the fracture share the ${kind} variant`);
   });
   assert.equal(dressing.batchVariantOf(new THREE.MeshStandardMaterial()), null, 'a material the build did not make has none');
   // the structures' depth materials (a settled fracture face casts through its bucket's): one variant each, its own copy

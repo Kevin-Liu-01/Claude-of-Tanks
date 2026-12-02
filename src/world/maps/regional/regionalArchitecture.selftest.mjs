@@ -322,6 +322,8 @@ const stage = props.compile(dependencies, `return function* place(config, height
   // the build's locals the sections read, as props.ts declares them per build (the slice names any they gain): the
   // desktop's ground contacts, the surface materials it keeps
   const mobileProps = false, retainedSurfaceMaterials = [];
+  // (ruinspires-gpu-step-279) a props surface's batching variant: none in this Node build (its meshes draw as they are)
+  const batchVariantOf = () => null;
   ${props.LOCALS}
   ${section('function mergeInto(', 'type GroundDecalKind')}
   ${section('  function groundFit(', "  yield { stage: 'yard-clutter' };\n")}
