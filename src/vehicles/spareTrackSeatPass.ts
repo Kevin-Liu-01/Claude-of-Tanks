@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { minimumMechanicalGunPitch, type GunPitchByYawCurve } from '../sim/gunPitchLimits.ts';
 import { casemateGunYawLimit } from './casemateGunPose.ts';
 import { mergeAll } from './factoryGeometry.ts';
+import { ownFittingGeometry } from './ownedFittingGeometry.ts';
 import { SPARE_TRACK_SEAT_PLAN, type SeatPlanEntry } from './spareTrackSeatPlan.ts';
 import { MISSION_DOCK_SEATS } from '../sim/missionDockSeats.generated.ts';
 import { missionAirframeVolumes, missionCradleVolumes } from '../sim/missionDockVolumes.ts';
@@ -677,6 +678,8 @@ function addRack(a: AuthoredSeatArgs, run: AuthoredRun, rack: RackSeat): void {
     });
     if (!material || !detail) return;
     const geometry = mergeAll(pieces);
+    // a fresh per-visual merge, the fitting's own: the visual's disposal walk ends it (ownedFittingGeometry.ts)
+    ownFittingGeometry(geometry);
     // frame coordinates into the fitting's own
     geometry.applyMatrix4(relativeMatrix(frameG, run.group).invert());
     const mesh = new THREE.Mesh(geometry, material);

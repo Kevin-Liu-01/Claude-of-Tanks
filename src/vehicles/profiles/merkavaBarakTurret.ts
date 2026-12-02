@@ -181,7 +181,7 @@ export function addBarakWhips(P: TankBuilderPort): void {
     const pose=new THREE.Object3D();pose.rotation.x=-Math.PI/60;
     pose.position.set(x,y-Y,z-Z);pose.updateMatrix();whips.setMatrixAt(i,pose.matrix);
   }
-  whips.instanceMatrix.needsUpdate=true;P.turretG.add(whips);
+  whips.instanceMatrix.needsUpdate=true;P.turretG.add(whips);P.disposables.push(whips.geometry);
 }
 
 function basketStowage(P: TankBuilderPort): void {

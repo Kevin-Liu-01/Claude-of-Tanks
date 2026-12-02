@@ -978,6 +978,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // the 45-second FIFO drain. The default-build pass hosts combatAnatomy, mudguardFenderSeating,
     // vehicleMarkings and tankAssets (2026-10-02).
     'src/vehicles/fleetPassDefault.selftest.mjs',
+    // battle-growth-281: the dispose-ownership fleet audit's own controls (the audit runs in fleetPassDefault)
+    'src/vehicles/disposeOwnershipAudit.selftest.mjs',
     'src/vehicles/fleetFloorClearance.selftest.mjs',
     // release 268 (Main): a suit-painted marking is backed by its suit within the armour's 5 cm, and by nothing farther
     'src/vehicles/vehicleMarkingSuitBacking.selftest.mjs',

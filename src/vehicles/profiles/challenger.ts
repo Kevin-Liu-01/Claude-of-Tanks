@@ -662,6 +662,7 @@ function addChallenger2WeaponTowerMg(
     name = 'challenger2BrowningDerivedPart',
   ): THREE.Mesh => {
     const mesh = new THREE.Mesh(geometry, material);
+    P.disposables.push(geometry);
     mesh.name = name;
     mesh.position.set(stationX(px), stationY(py), pz);
     mesh.castShadow = mesh.receiveShadow = true;

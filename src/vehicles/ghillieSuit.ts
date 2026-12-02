@@ -6389,7 +6389,7 @@ function* buildGhillieSuit(P: GhillieBuilderPort, cfg: GhillieConfig): Generator
   }
   if (cfg.gunStopTrimM !== undefined && !clearance) {
     yield;
-    trimHullSuitUnderGun(P.hullG, fieldClearance(P, cfg.gunStopTrimM, false, true));
+    trimHullSuitUnderGun(P.hullG, fieldClearance(P, cfg.gunStopTrimM, false, true), P.disposables);
   }
 }
 
@@ -6398,7 +6398,7 @@ function* buildGhillieSuit(P: GhillieBuilderPort, cfg: GhillieConfig): Generator
  * identity under rig_hull) the main gun's sweep reaches, cut whole. Each is sampled at its corners, edge midpoints and
  * triangle centres.
  */
-function trimHullSuitUnderGun(hull: THREE.Object3D, clearance: FieldClearance): void {
+function trimHullSuitUnderGun(hull: THREE.Object3D, clearance: FieldClearance, disposables: DisposableResource[]): void {
   const p = [0, 0, 0];
   const ok = (x: number, y: number, z: number): boolean => { p[0] = x; p[1] = y; p[2] = z; return clearance.gunOk('hull', p); };
   for (const mesh of hull.children) {
@@ -6429,6 +6429,10 @@ function trimHullSuitUnderGun(hull: THREE.Object3D, clearance: FieldClearance): 
     trimmed.computeBoundingBox(); trimmed.computeBoundingSphere();
     geometry.dispose();
     mesh.geometry = trimmed;
+    // (battle-growth-281) the trimmed geometry takes the suit's place in the visual's disposables: the list held the
+    // build's geometry, which this disposes, and the swapped-in one had no owner (three kept its binding state)
+    const at = disposables.indexOf(geometry);
+    if (at >= 0) disposables[at] = trimmed; else disposables.push(trimmed);
   }
 }
 

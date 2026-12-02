@@ -11,6 +11,7 @@
 // Release 229: every working pintle rides its cradle, its moving parts 1.5 mm clear of its own mount through its profile's
 // pitch range and recoil (workingPintleCradleAudit.test-support.mjs; it reads the build and poses nothing). Release 230:
 // so do the American M2 and M240 working stations, the TTS-derived RWS towers and the armed open-yoke towers.
+// Release 281 (battle-growth-281): the vehicle's dispose ends every geometry its build drew (disposeOwnershipAudit).
 // Release 274 (turret-deck-gate): every turret's foot stands at least a centimetre over the deck it turns over, no hull
 // kit beside it stands over it, and the seat brought the whole foot onto its plane (turretDeckAudit.test-support.mjs).
 import { runFleetPass } from './fleetPass.test-support.mjs';
@@ -24,6 +25,7 @@ import { createTankAssetsAudit } from './tankAssetsAudit.test-support.mjs';
 import { createRunningGearRegistrationAudit } from './runningGearRegistrationAudit.test-support.mjs';
 import { createWorkingPintleCradleAudit } from './workingPintleCradleAudit.test-support.mjs';
 import { createTurretDeckAudit } from './turretDeckAudit.test-support.mjs';
+import { createDisposeOwnershipAudit } from './disposeOwnershipAudit.test-support.mjs';
 
 // 274: the turret-deck gate's carry (what a hull keeps until its own fix lands) and the ids their own lanes are fixing
 // (measured, never failing here)
@@ -61,5 +63,8 @@ await runFleetPass({
       minimumStations: { pintleMG: 60, americanM2: 12, americanRws: 3, openYokeRws: 9 } }) },
     { name: 'turretDeck', create: () => createTurretDeckAudit({ carry: TURRET_DECK_CARRY, exclude: TURRET_DECK_LANES }) },
     { name: 'tankAssets', create: createTankAssetsAudit },
+    // battle-growth-281: every geometry the build drew ends with the vehicle's dispose (three keeps a dropped, undisposed
+    // geometry's binding state for the page's life); it disposes the build, so it is declared last
+    { name: 'disposeOwnership', create: createDisposeOwnershipAudit },
   ],
 });
