@@ -1,5 +1,6 @@
 import type { Object3D } from 'three';
 import { clearJuggernautVisual, hasGarageTankEnergyVisual } from './juggernautVisual.ts';
+import { disarmSwordBlade } from './swordBladeVisual.ts';
 import { transitionBattleCountdown } from './preBattleCountdown.ts';
 import type { RuntimeValue } from '../runtimeTypes.ts';
 /**
@@ -122,6 +123,8 @@ export function resetBattleTankForGarage({
 
   if (!visual) return;
   if (visual.root) clearJuggernautVisual(visual.root);
+  // Sword Tanks (sword-tanks-281): the blade off, the barrel back, before the pedestal shows the hull
+  if (visual.root) disarmSwordBlade(visual.root);
   if (typeof visual.resetForGaragePresentation === 'function') {
     visual.resetForGaragePresentation();
   } else if (typeof visual.resetDestroyed === 'function') {

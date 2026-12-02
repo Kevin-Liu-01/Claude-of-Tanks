@@ -5,22 +5,23 @@
  * what is drawn is what strikes. A turretless hull (a casemate) gets a pivot post on its roof at the armour's turret
  * pivot, the blade on it, since the blade there turns all the way round whatever its gun could.
  *
- * The blade lies flat, its edges to either side: a turret's traverse is a horizontal stroke, and the edge leads it. A
- * lens section (thick at the spine, thin at the edges), tapering to a clipped point; a darker fuller down the middle; a
- * bright bevel on each edge in the team's tint; a crossguard collar where the barrel met the mantlet.
+ * The blade stands on its edge (owner 2026-12-02, from the stills: 'vertical', the flat to the sides), so a blade seen
+ * from a flank, as a parry sees it, reads broad. A lens section (thick at the spine, thin at the edges), tapering to a
+ * clipped point; a darker fuller down the middle; a bright bevel on each edge in the team's tint; a crossguard collar
+ * where the barrel met the mantlet.
  *
  * Rendering only (three's own math): the simulation never reads it.
  */
 import * as THREE from 'three';
-import type { BladeMount } from '../sim/swordBlades.ts';
+import type { BladeMount } from '../sim/bladeMount.ts';
 
 export interface SwordBladeOptions {
   /** From the trunnion (the gun group's origin) to the tip, m: SwordRules.lengthM. */
   lengthM: number;
   /** The team's tint for the edge bevels. */
   edgeColor?: THREE.ColorRepresentation;
-  /** How the flat lies: 'horizontal' (the edges to the sides, leading a traverse) or 'vertical' (the flat to the sides,
-   * broad from a flank). The owner picks from the stills. */
+  /** How the flat lies: 'vertical' (the flat to the sides, broad from a flank: the owner's pick, the default) or
+   * 'horizontal' (the edges to the sides, leading a traverse; the stills' comparison). */
   flat?: 'horizontal' | 'vertical';
 }
 
@@ -127,9 +128,10 @@ export function createSwordBlade(z0: number, options: SwordBladeOptions): THREE.
   flatG.name = 'sword_blade_flat';
   flatG.add(body, edges);
   for (const child of [...group.children]) if (child.name === 'sword_blade_fuller') flatG.add(child);
-  if (options.flat === 'vertical') flatG.rotation.z = Math.PI / 2;
+  if ((options.flat ?? 'vertical') === 'vertical') flatG.rotation.z = Math.PI / 2;
   group.add(flatG, guard, sleeve);
   group.userData.swordLengthM = length;
+  group.userData.swordEdge = edgeMat;
   return group;
 }
 
@@ -158,8 +160,10 @@ export interface FittedSwordBlade {
   readonly blade: THREE.Group;
   /** The group the blade turns with (the gun group, or a casemate's roof pivot). */
   readonly mount: THREE.Object3D;
-  /** A casemate's roof pivot: its yaw and the blade's pitch, hull-relative (rad); null where the turret carries it. */
+  /** A casemate's roof pivot: its yaw and the blade's pitch, hull-relative (rad); nothing where the turret carries it. */
   setLay(yaw: number, pitch: number): void;
+  /** The edge bevels' tint (the viewer's ally or enemy colour). */
+  setEdgeColor(color: number): void;
   dispose(): void;
 }
 
@@ -188,7 +192,7 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
   let yawG: THREE.Object3D | null = null;
   const extras: THREE.Object3D[] = [];
   if (turretless) {
-    // the roof post (sim/swordBlades.ts bladeMount): a squat drum on the hull's top over the turret pivot, the blade at
+    // the roof post (sim/bladeMount.ts): a squat drum on the hull's top over the turret pivot, the blade at
     // its trunnion; the simulation's frame, hull · T(pivot) · Ry(yaw) · T(trunnion) · Rx(−pitch)
     const hullG = root.getObjectByName('rig_hull') ?? root;
     const { pivot, trunnion } = options.mount;
@@ -217,6 +221,13 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
       if (!yawG) return;
       yawG.rotation.y = yaw;
       mount.rotation.x = -pitch;
+    },
+    setEdgeColor(color: number) {
+      const edge = blade.userData.swordEdge as THREE.MeshStandardMaterial;
+      if (edge.color.getHex() === color) return;
+      edge.color.setHex(color);
+      edge.emissive.setHex(color);
+      edge.emissiveIntensity = 0.35;
     },
     dispose() {
       if (recoilG) recoilG.visible = true;
