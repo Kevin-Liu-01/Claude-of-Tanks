@@ -1596,6 +1596,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/presentation/notFoundSearchLoad.selftest.mjs',
     'src/presentation/seoMetadata.selftest.mjs',
     'tools/marketing-shots/og-images.selftest.mjs',
+    // arch-36: each social card's pin moves with its own inputs (title, framing, lockup) and no other card's
+    'tools/marketing-shots/og-cards-pins.selftest.mjs',
     // og-r2: a tank link shares its tank (the table, the cards, the rewrite)
     'tools/media-r5/tank-share.selftest.mjs',
     'src/ui/localeRouting.selftest.mjs',

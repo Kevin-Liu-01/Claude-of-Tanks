@@ -32,6 +32,9 @@ const FRESHNESS = Object.freeze([
   { artifact: 'public/brand/motion/*', check: ['tools/brand-motion-export.mjs', '--check'] },
   // (arch-35) the aircraft preview assets: each airframe built in Node to its recorded geometryHash, each file its bytes
   { artifact: 'public/icons/aircraft-assets.json and its files', check: ['tools/genAircraftAssets.mjs', '--check'] },
+  // (arch-36) the social cards: each render held to its inputs (the card's HTML, its source's recorded digest, the render
+  // code) and its bytes by the pins its generator records (no browser, no staging folder)
+  { artifact: 'public/brand/og-r2/*', check: ['tools/marketing-shots/generate-og-images.mjs', '--check'] },
   { artifact: 'src/world/maps/poldersVillage.ts', check: streetRows('polders', 'src/world/maps/poldersVillage.ts') },
   { artifact: 'src/world/maps/steinburgRows.ts', check: streetRows('urban', 'src/world/maps/steinburgRows.ts') },
 ]);
