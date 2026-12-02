@@ -1121,6 +1121,11 @@
    "build": "655b865e7804b433",
    "anatomy": "2fbd47edd86cf468"
   },
+  "t72b3_baszta": {
+   "armor": "2ef331990b8ffb69",
+   "build": "0c5cf0536470ef2c",
+   "anatomy": "2fbd47edd86cf468"
+  },
   "t72b3_qilin": {
    "armor": "f5c90e1e3a01e019",
    "build": "5f339d7b1c01cc28",
@@ -1175,6 +1180,11 @@
    "armor": "402d2e3e6d4a689a",
    "build": "1d5122a8c6574e8d",
    "anatomy": "6b2b9d7f62ce4be0"
+  },
+  "t72b3m_szabla": {
+   "armor": "041992d9eaa59814",
+   "build": "86a5294e45ceb1ff",
+   "anatomy": "2ee682514a666ee2"
   },
   "t72b3m_wilk": {
    "armor": "3f46c1865c7b55af",
@@ -1235,6 +1245,11 @@
    "armor": "cbfb56555f0caf23",
    "build": "5e34b463e48127e6",
    "anatomy": "068a57b08d76ebfc"
+  },
+  "t80u_irbis": {
+   "armor": "5e2100072ee88a02",
+   "build": "1d2f7760edba0422",
+   "anatomy": "8c27cbf2d5e16aa7"
   },
   "t80u_kursk": {
    "armor": "850b20ebe6ed5dde",
