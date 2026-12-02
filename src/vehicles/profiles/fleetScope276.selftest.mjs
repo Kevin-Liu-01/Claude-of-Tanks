@@ -172,6 +172,15 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27): the settled slab split [build, anatomy]; k2-mantlet-light-280 (owner 2026-11-30): the light over the mantlet one closed box [build]; the roof cut to the gun seat, turretCollision hulls 7 and 8 (Kevin approved 2026-11-30): collisionShells.turret 7 and 8 and the turret bodyContactPoints (101 -> 102) [armor], plates unchanged; the anatomy turret sourceHash [anatomy]',
   }),
+  // challenger1-front-280/281 (Kevin 2026-11-28: "the geometry of the challenger turrets is wrong and tilted and making the
+  // turret non symetric, and they need proper gun assemblies and mantlets"; Kevin approved the armour on "wins and losses
+  // unchanged"; Main pushed r1 ecc1e69b3f and ruled r2, the drawn mantlet_slot on the L11A5 block's face, 2026-11-28):
+  // the sealed symmetric turret front, the mantlet block on the gun and the drawn slot plate. Kinds measured by this
+  // receipt on c66f4f8e9f
+  ...Object.fromEntries(['challenger1_mk1', 'challenger1_mk2', 'challenger1_mk3'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'challenger1-front-280 (Kevin 2026-11-28; Main pushed r1, ruled r2): sealed symmetric turret front, L11A5 mantlet block, mantlet_slot drawn on its face [armor, build, anatomy]',
+  })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
