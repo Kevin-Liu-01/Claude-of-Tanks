@@ -52,8 +52,10 @@ for (const r of results) {
 }
 assert.ok(results.reduce((sum, r) => sum + r.ringouts, 0) > 0, 'a ring-out happens on the four seeds (the credit is read, not vacuous)');
 // the stranded rule's control: without it the same Cliffbridge match strands a hull past the rule's wait
-assert.ok(unstranded.maxStrandS > law.afterS + 1,
-  `control: without the stranded rule Cliffbridge strands a hull past ${law.afterS + 1} s (${unstranded.maxStrandS} s, ${unstranded.strandedHull})`);
+// (a drop the runner's own law reads; a wedge its own whole-second sampling reads, longer than the mode's looks may)
+const controlS = Math.max(unstranded.maxStrandS, unstranded.maxWedgeS);
+assert.ok(controlS > law.afterS + 1, `control: without the stranded rule Cliffbridge strands a hull past ${law.afterS + 1} s `
+  + `(dropped ${unstranded.maxStrandS} s, ${unstranded.strandedHull}; wedged ${unstranded.maxWedgeS} s, ${unstranded.wedgedHull})`);
 const alpine = results.find((r) => r.mapId === 'alpine');
 assert.ok(control.strikes * 10 < alpine.strikes,
   `control: with the melee layer off the same match lands under a tenth of the strikes (${control.strikes} of ${alpine.strikes})`);

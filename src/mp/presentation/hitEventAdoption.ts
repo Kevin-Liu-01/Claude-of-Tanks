@@ -35,7 +35,7 @@ export const HIT_KINDS: ReadonlySet<string> = new Set([
 /** The armour trace's frames (armor.ts FRAME_NAME); the receipt reads them there. */
 export const IMPACT_FRAMES: ReadonlySet<string> = new Set(['hull', 'turret', 'gun', 'barrel', 'roofGun']);
 /** How a hull died, as the authority writes `tank_destroyed.cause` (authoritativeMatch.ts; impact.ts HullImpactKind). */
-export const KILL_CAUSES: ReadonlySet<string> = new Set(['shot', 'ammo_rack', 'fire', 'ram', 'blade', 'scuttle', 'impact', 'fall']);
+export const KILL_CAUSES: ReadonlySet<string> = new Set(['shot', 'ammo_rack', 'fire', 'ram', 'blade', 'ringout', 'scuttle', 'impact', 'fall']);
 /** A kill or hit made from a weapons platform rather than the vehicle (sim/aerialCombat.ts supportKillSource). */
 export const SUPPORT_SOURCES: ReadonlySet<string> = new Set(['ac130', 'drone']);
 const MODULES: ReadonlySet<string> = new Set(MODULE_IDS);

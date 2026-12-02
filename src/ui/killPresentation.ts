@@ -24,9 +24,9 @@ function killRelationship(context: KillContext): 'self' | 'friendly' | 'you' | '
 /** Physical cause and relationship are separate: a friendly drone can rack a tank. */
 export function killPresentation(context: KillContext) {
   const cause = context.cause === 'ammorack' ? 'ammorack' : context.drone ? 'drone' : context.cause || 'shot';
-  const icon = ({ ammorack: 'ammoRack', drone: 'modeDrone', ram: 'killRam', fire: 'statusFire', impact: 'damage', fall: 'killFall' } as Record<string, string>)[cause] || 'skull';
+  const icon = ({ ammorack: 'ammoRack', drone: 'modeDrone', ram: 'killRam', ringout: 'killFall', fire: 'statusFire', impact: 'damage', fall: 'killFall' } as Record<string, string>)[cause] || 'skull';
   // (sword-tanks-281) a blade's kill is named; it keeps the skull until the icon set has a blade
-  const label = t(`hud.kill.${['ammorack','drone','ram','blade','fire','impact','fall'].includes(cause) ? cause : 'shot'}`);
+  const label = t(`hud.kill.${['ammorack','drone','ram','blade','ringout','fire','impact','fall'].includes(cause) ? cause : 'shot'}`);
   const relation = killRelationship(context);
   return { cause, icon, label, relation, relationIcon: relation === 'self' ? 'killSelf' : relation === 'friendly' ? 'killFriendly' : 'player', relationLabel: relation ? t(`hud.kill.${relation}`) : '' };
 }

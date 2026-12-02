@@ -1295,6 +1295,18 @@ export function createAuthoritativeMatch({
     revive: reviveForMode,
     setWeaponStage: setModeWeapon,
     setActive(entity, active) { entity.modeActive = active; },
+    // Sword Tanks (sword-tanks-281; Main's ruling 1): a stranded hull is scuttled, and the enemy that struck it within the
+    // ring-out window before its stranding began takes the kill as a ring-out (the solo step's rule: state.ts)
+    strand(entity, sinceS) {
+      if (entity.combat.destroyed || !ruleset.stranded) return;
+      const credited = entityById.get(recentDamage.creditFor(entity.id, sinceS, ruleset.stranded.ringoutS) ?? '');
+      const killer = credited && credited.team !== entity.team ? credited : null;
+      entity.combat.hp = 0;
+      entity.combat.destroyed = true;
+      entity.combat.fire.burning = false;
+      if (killer) killer.kills += 1;
+      emit('tank_destroyed', { id: entity.id, killerId: killer?.id ?? entity.id, cause: killer ? 'ringout' : 'scuttle' });
+    },
     terrainHeight: (x, z) => heightField.getHeightAt(x, z),
     ballFloorHeight: (x, z, previousBottomY) => bridgeBallFloor(heightField, x, z, previousBottomY),
     emit,
@@ -1728,6 +1740,11 @@ export function createAuthoritativeMatch({
     });
     if (bWasDestroyed) wreckRams.add(ram);
     if (dealt.friendly) return;
+    // Sword Tanks: a ram's blow is a blow a ring-out credits (the stranded rule reads the ledger), each way it dealt
+    if (ruleset.stranded) {
+      if (damageB > 0) recentDamage.record(b.id, a.id, battleS);
+      if (damageA > 0) recentDamage.record(a.id, b.id, battleS);
+    }
     // the lethal ram's module receipts before the destruction, as the solo step publishes them (state.ts
     // publishRamDamage) and as a crash's are (publishEntityImpact): a client sets a peer's module stage only from these
     for (const hit of aModulesHit) emit('module_state', { id: a.id, module: hit.module, state: hit.newState, source: 'ram' });

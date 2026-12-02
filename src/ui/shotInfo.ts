@@ -2040,6 +2040,8 @@ export function createShotInfo(bus: EventBus, mount: HTMLElement = document.body
       beatLog.kill(String(p.id), p.specId, undefined, p.source ?? null);
       // (endscreen-modes-275) a kill a platform made for the player (a call-in, the drone): the mode's tiles count them
       if (p.source) facts.sourceKills[p.source] = (facts.sourceKills[p.source] ?? 0) + 1;
+      // (sword-tanks-281) a ring-out the player's blow made: Sword Tanks' own tile counts them
+      if (p.cause === 'ringout') facts.sourceKills.ringout = (facts.sourceKills.ringout ?? 0) + 1;
     }
     // and the battle's own line: every kill, to the killer's side (a fire or a fall: the victim's enemy)
     const killerSide = p.killerId != null && p.killerId !== p.id ? battleSide(teamOf(p.killerId)) : null;

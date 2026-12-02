@@ -405,6 +405,8 @@ interface SoloGameState extends Omit<RosterGameState, 'allTanks' | 'tankById' | 
   matchModeState: MatchModePresentationState | null;
   matchModeController: MatchModeController<SoloEntity> | null;
   modeEvents: ModeEvent[];
+  /** Sword Tanks' stranded hulls scuttled in this step's mode controller, announced once it returns (stepMatchMode). */
+  _strandedDeaths?: { ent: SoloEntity; killerId: string; cause: 'ringout' | 'scuttle' }[];
   ruleset: MatchRuleset;
   campaignOperationId: string | null;
   player: SoloEntity | null;
@@ -1583,6 +1585,18 @@ export function setupBattle(
     // what each side has spotted (the honest hunt); the solo battle names its sides player / enemy
     spotting: { isSpotted: (id, side) => (game.spotting ? game.spotting.isSpotted(id, side === 'alpha' ? 'player' : 'enemy') : true) },
     setActive(modeEntity, active) { trainingHostSetActive(game, modeEntity, active); },
+    // Sword Tanks (sword-tanks-281; Main's ruling 1): a stranded hull is scuttled, the enemy that struck it within the
+    // ring-out window before its stranding began taking the kill as a ring-out (the authority's rule:
+    // authoritativeMatch.ts); announced when the controller's step returns (stepMatchMode), where the bus is
+    strand(ent: SoloEntity, sinceS: number) {
+      if (ent.combat.destroyed || !game.ruleset.stranded) return;
+      const credited = game.tankById.get(game._recentDamage?.creditFor(ent.id, sinceS, game.ruleset.stranded.ringoutS) ?? '');
+      const killer = credited && credited.team !== ent.team ? credited : null;
+      ent.combat.hp = 0;
+      ent.combat.destroyed = true;
+      ent.combat.fire.burning = false;
+      (game._strandedDeaths ??= []).push({ ent, killerId: killer?.id ?? ent.id, cause: killer ? 'ringout' : 'scuttle' });
+    },
     // the training battle (273): a scene's finished goal and the skirmish stay down (sim/trainingGround.ts trainingRespawns)
     ...(game.ruleset.training ? { respawns: (ent: SoloEntity) => trainingRespawns(TRAINING_RULES, ent.specId) } : {}),
     revive(ent: SoloEntity, rawSpawn: MatchModeSpawn, healthScale: number) {
@@ -2006,7 +2020,7 @@ function announceDestroyed(
   bus: EventBus,
   ent: SoloEntity,
   killerId: string | null,
-  cause: 'ammorack' | 'shot' | 'ram' | 'blade' | 'fire' | 'scuttle' | HullImpactKind,
+  cause: 'ammorack' | 'shot' | 'ram' | 'blade' | 'ringout' | 'fire' | 'scuttle' | HullImpactKind,
   source: 'ac130' | 'drone' | 'strafe' | 'bomb' | 'missile' | 'artillery' | null = null,
 ): void {
   // a held player is never announced destroyed: the step's losses are undone before the verdict (devBattleHold.ts)
@@ -3054,6 +3068,11 @@ function resolveRamDamage(
   if (!dealt) return null;
   cooldowns.set(key, game.timeS);
   const { damageA, damageB, bWasDestroyed: bWasWreck, aModulesHit, bModulesHit } = dealt;
+  // Sword Tanks: a ram's blow is a blow a ring-out credits (the stranded rule reads the ledger), as the authority's is
+  if (game.ruleset.stranded && !dealt.friendly) {
+    if (damageB > 0) game._recentDamage?.record(b.id, a.id, game.timeS);
+    if (damageA > 0) game._recentDamage?.record(a.id, b.id, game.timeS);
+  }
   return {
     a,
     b,
@@ -3316,6 +3335,13 @@ function stepMatchMode(game: SoloGameState, bus: EventBus): MatchModeResult | nu
   const held = battleHeld(game);
   if (held) undoHeldDamage(game, bus);
   const outcome = game.matchModeController?.step(SIM_DT, game.timeS, held) || null;
+  // Sword Tanks' stranded hulls the step scuttled (the strand hook), announced as the authority emits them
+  if (game._strandedDeaths?.length) {
+    for (const death of game._strandedDeaths) {
+      if (!death.ent._destroyedAnnounced) announceDestroyed(game, bus, death.ent, death.killerId, death.cause);
+    }
+    game._strandedDeaths.length = 0;
+  }
   // a watched battle with no driver reads the mode from the battle's side (watchSeat.ts watchViewer)
   const perspective = game.player ?? (game.watch ? watchViewer(game) : null);
   if (game.matchModeState && perspective) {

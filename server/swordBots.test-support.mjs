@@ -6,8 +6,10 @@
 // `control` hides the blade from the bots' brains (the movement still lays it): the melee layer (game/botSword.ts) off.
 // `nostrand` plays the mode without its stranded rule (MatchRuleset.stranded): the stranding it removes.
 // The stranding is measured here on the law's own terms, apart from the mode's tracker (sim/strandTracker.ts): once a
-// second each live hull's 3D reach of the nearest live enemy; stranded since the last second it was within contactM or
-// came gainM nearer its best.
+// second whether some live enemy stands within the law's dropM above (or anywhere below) the hull; stranded since the last
+// second one did. The law's wedge clause (a bot that has not moved wedgeM from where its spell began) reads positions at
+// its own looks, so it is read from the mode's record (its checkpoint's strand tracks, once a second): no track older than
+// the wait and a look.
 import '../src/vehicles/fleetFactory.ts';
 import { createAuthoritativeMatch } from '../src/sim/authoritativeMatch.ts';
 import { createDedicatedWorldCollision } from './dedicatedWorldCollision.ts';
@@ -33,7 +35,10 @@ if (control === 'control') {
 }
 const inputs = new Map();
 const out = { mapId, seed, control: control ?? null, endedS: 0, result: null, reason: null, strikes: 0, clashes: 0, kills: {}, firstMeetS: null,
-  maxStrandS: 0, strandedHull: null, ringouts: 0, ringoutMiscredits: [] };
+  maxStrandS: 0, strandedHull: null, maxWedgeS: 0, wedgedHull: null, ringouts: 0, ringoutMiscredits: [] };
+/** Each live hull's wedge spell measured here (no enemy within the law's wedgeClearM, not wedgeM from where it began):
+ *  sampled on whole seconds, so it reads a spell longer than the mode's own looks may (the control's measure). */
+const wedge = new Map();
 /** Each live hull's best reach and since when (the law, measured apart); each hull's last blow (blade or ram) and when. */
 const reach = new Map(), lastBlow = new Map();
 const blow = (victim, by, atS) => { if (victim && by && victim !== by) lastBlow.set(victim, { by, atS }); };
@@ -69,16 +74,30 @@ for (; tick < limitTicks && !match.result; tick++) {
   if (tick % 60 === 0) {
     const nowS = tick / 60;
     for (const hull of match.entities) {
-      if (hull.combat.destroyed || hull.modeActive === false) { reach.delete(hull.id); continue; }
-      let near = Infinity;
+      if (hull.combat.destroyed || hull.modeActive === false) { reach.delete(hull.id); wedge.delete(hull.id); continue; }
+      let enemies = 0, level = false, pressed = false;
       for (const other of match.entities) {
         if (other.team === hull.team || other.combat.destroyed || other.modeActive === false) continue;
-        near = Math.min(near, hull.state.pos.distanceTo(other.state.pos));
+        enemies++;
+        if (other.state.pos.y - hull.state.pos.y <= law.dropM) level = true;
+        if (hull.state.pos.distanceTo(other.state.pos) <= law.wedgeClearM) pressed = true;
       }
-      if (!Number.isFinite(near)) continue;
+      if (!enemies) continue;
+      const w = wedge.get(hull.id), p = hull.state.pos;
+      if (!w || pressed || Math.hypot(p.x - w.x, p.z - w.z) >= law.wedgeM) wedge.set(hull.id, { sinceS: nowS, x: p.x, z: p.z });
+      else if (nowS - w.sinceS > out.maxWedgeS) { out.maxWedgeS = nowS - w.sinceS; out.wedgedHull = `${hull.id} at ${nowS}s`; }
       const track = reach.get(hull.id);
-      if (!track || near <= law.contactM || near <= track.bestM - law.gainM) { reach.set(hull.id, { bestM: near, sinceS: nowS }); continue; }
+      if (!track || level) { reach.set(hull.id, { sinceS: nowS }); continue; }
       if (nowS - track.sinceS > out.maxStrandS) { out.maxStrandS = nowS - track.sinceS; out.strandedHull = `${hull.id} at ${nowS}s`; }
+    }
+  }
+  if (tick % 60 === 0 && law && ruleset.stranded) {
+    // the mode's own record: a hull it tracks whose spell began longer ago than the wait and a look
+    const nowS = tick / 60;
+    for (const [id, , sinceS] of match.modeController.captureCheckpoint(nowS).strand?.track ?? []) {
+      const hull = match.entityById.get(id);
+      if (!hull || hull.combat.destroyed) continue;
+      if (nowS - sinceS > out.maxStrandS) { out.maxStrandS = +(nowS - sinceS).toFixed(1); out.strandedHull = `${id} at ${nowS}s (the mode's record)`; }
     }
   }
   if (out.firstMeetS === null && tick % 6 === 0) {

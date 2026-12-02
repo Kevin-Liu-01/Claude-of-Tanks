@@ -15,6 +15,7 @@ import { PLAYABLE_HALF_EXTENT_M } from '../world/battlefieldBounds.ts';
 import { EQUIPMENT_BY_ID, type EquipmentCategoryId } from './equipmentRules.ts';
 import type { ConsumableGateContext, ConsumableId, ConsumableTiming } from './consumableRules.ts';
 import type { SwordRules } from './swordRules.ts';
+import type { StrandLaw } from './strandTracker.ts';
 
 /** A mode's refused equipment (MatchRuleset.equipmentBan). */
 interface EquipmentBan {
@@ -1344,6 +1345,24 @@ const TURBO_BALL_AIR_SPIN: AirSpinRules = boostRulesForJump(
 const MARS_AIR_SPIN: AirSpinRules = boostRulesForJump(
   { forwardMps: 8, backMps: 7, sideMps: 9, hopMps: 9.5, charges: 5, cooldownS: 0.35 }, MARS_GRAVITY_OPTIONS.mars.jumpMps);
 
+/** MatchRuleset.stranded: the Horde's strand law, the drop below every enemy that strands a hull (m) and the ring-out's
+ *  window (s). */
+export interface StrandedRules extends StrandLaw {
+  readonly dropM: number; readonly wedgeM: number; readonly wedgeClearM: number; readonly ringoutS: number;
+}
+/**
+ * Sword Tanks' stranded rule (Main's ruling 1, 2026-12-02): a hull more than `dropM` below every live enemy for afterS =
+ * 15 s is stranded (Cliffbridge's gorge stands 35 m under the bridge; a hull knocked into it was 160 s cut off in the
+ * probe). The reach the Horde's law reads is 0 while some enemy stands within dropM above or below, else none: the
+ * Horde's distance progress scuttled hulls on their way round a bend (52 on Cliffbridge, whose sides drive away from each
+ * other to the bridge) and hulls circling a fight (11-25 a match at a 25 m contact). A bot is stranded too when it has
+ * not moved `wedgeM` from where its spell began with no enemy within `wedgeClearM` (wedged alone: Cliffbridge's Abrams
+ * pinned 150 s on the bridge's edge, its unstick cycling; a hull pressed in a melee is no wedge: without the clear the
+ * clause scuttled 30 a match on Verdant; a seat's crew scuttles a wedged hull itself, death-flow-275 R7).
+ */
+export const SWORD_TANKS_STRANDED: StrandedRules = Object.freeze({ afterS: 15, gainM: 0, contactM: 0, dropM: 25, wedgeM: 4,
+  wedgeClearM: 15, ringoutS: 5 });
+
 /**
  * Sword Tanks' blade (sword-tanks-281; owner 2026-12-02, the design approved as written): 5.2 m out from the gun's
  * trunnion on every hull (it replaces the barrel; about 6.5-7 m from the turret ring on an MBT), traced at 8 points from
@@ -1504,6 +1523,18 @@ export interface MatchRuleset {
   readonly middleReserve?: { readonly kind: 'kickoff' | 'extraction'; readonly radiusM: number; readonly reliefM: number; readonly arena?: boolean };
   /** The bots' routes are pushed toward the mode's objective (sim/modeRoutePush.ts); Standard's hunt on their own. */
   readonly routePush?: boolean;
+  /**
+   * A close deployment (sword-tanks-281): the sides' centres this far apart on the map's own axis, each side a compact
+   * block, its slots on the spawn law's ground (sim/deployment.ts closeFrame through sim/matchPlacement.ts); absent, the
+   * map's own deployment.
+   */
+  readonly deploymentGapM?: number;
+  /**
+   * The stranded hull (sword-tanks-281; sim/strandTracker.ts, the Horde's law): a hull that comes no `gainM` nearer any
+   * live enemy (3D) while farther than `contactM` from all of them for `afterS` is scuttled and respawns; the enemy that
+   * struck it within `ringoutS` before its stranding began takes the kill as a ring-out. Absent: no hull is stranded.
+   */
+  readonly stranded?: StrandedRules;
   /** The proving ground's range: the firing line, the lanes, the reference plates and the moving-target option. */
   readonly provingGround?: ProvingGroundRules;
   /** The training battle (273): its ground, loaner, seed, start and scenes' hulls are sim/trainingGround.ts TRAINING_RULES,
@@ -2011,7 +2042,7 @@ const BASE_RULESETS: Readonly<Record<GameModeId, MatchRuleset>> = Object.freeze(
     ...STANDARD, mode: 'sword_tanks', scoresKills: true, scoreTarget: 20, gravityScale: 0.6, physics: SWORD_PHYSICS,
     speedMultiplier: 1.5, ammo: 'unlimited', equipmentSlots: 0, consumables: false, criticalDamage: false,
     jumpMps: TURBO_BALL_JUMP_MPS, turbo: TURBO_BALL_TURBO, airSpin: TURBO_BALL_AIR_SPIN, respawnS: 4, timeLimitS: 420,
-    destruction: DESTRUCTION_OFF, allies: 4, enemies: 5, sword: SWORD_TANKS_SWORD,
+    destruction: DESTRUCTION_OFF, allies: 4, enemies: 5, sword: SWORD_TANKS_SWORD, deploymentGapM: 200, stranded: SWORD_TANKS_STRANDED,
     bots: Object.freeze({ alpha: SWORD_DOCTRINE, bravo: SWORD_DOCTRINE }),
   }),
   ac130: Object.freeze({ ...STANDARD, mode: 'ac130', scoresKills: true,
@@ -2320,6 +2351,11 @@ export function rulesetPhysicsAt(mode: GameModeId, gravityScale: number): Rulese
   if (mode !== 'mars') return physics;
   const gravity = MARS_GRAVITY_IDS.find((id) => Math.abs(MARS_GRAVITY_OPTIONS[id].gravityScale - gravityScale) < 1e-3);
   return gravity ? gravityPhysics(physics, gravity) : physics;
+}
+
+/** A mode's close deployment (MatchRuleset.deploymentGapM), or null for the map's own: the placement reads it by mode. */
+export function deploymentGapFor(mode: GameModeId | string | null | undefined): number | null {
+  return BASE_RULESETS[mode as GameModeId]?.deploymentGapM ?? null;
 }
 
 /** The battlefield a mode plays whatever the player picked, or null for any: the proving ground's range is laid out for

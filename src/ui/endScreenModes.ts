@@ -20,7 +20,7 @@ import { shotAccuracy } from './battleReportMedia.ts';
 export type EndStatId =
   | 'dealt' | 'kills' | 'accuracy' | 'spotted' | 'assist' | 'blocked' | 'received' | 'modules' | 'pens' | 'deaths'
   | 'fired' | 'hits' | 'flags' | 'returns' | 'goals' | 'zones' | 'wave' | 'sectors' | 'rescued' | 'troopsLost'
-  | 'callIns' | 'strikeKills' | 'aircraftDown' | 'droneKills' | 'weapon' | 'role';
+  | 'callIns' | 'strikeKills' | 'aircraftDown' | 'droneKills' | 'ringouts' | 'weapon' | 'role';
 
 /** A roster column after the combatant: the row's kills, its deaths (reviving modes only), its objective (the mode's
  *  per-row scoring, flags or goals), its damage. The survival mark always closes the row. */
@@ -71,7 +71,9 @@ export const END_SCREEN_MODES: Readonly<Record<GameModeId, EndScreenModeView>> =
   combined_arms: view({ tiles: ['zones', 'kills', 'callIns', 'droneKills', 'strikeKills', 'dealt'], details: ['accuracy', 'pens', 'received'],
     headline: 'mode' }),
   // Sword Tanks (sword-tanks-281): blades only, no rounds: what the blade dealt and took, no accuracy or penetrations
-  sword_tanks: view({ tiles: ['kills', 'dealt', 'received', 'assist', 'deaths', 'spotted'], details: [] }),
+  // (Main's ruling 2: a knock off a drop scores, the ring-out) the ring-outs in the spotting assist's place, a figure a
+  // melee hardly earns
+  sword_tanks: view({ tiles: ['kills', 'ringouts', 'dealt', 'received', 'deaths', 'spotted'], details: [] }),
   // a practice or tutorial session keeps no record; when one does show the report it reads as a standard battle's
   proving_ground: view({ tiles: ['dealt', 'kills', 'accuracy', 'pens', 'fired', 'blocked'], details: ['modules', 'received'] }),
   training: view({ tiles: ['dealt', 'kills', 'accuracy', 'spotted', 'assist', 'blocked'] }),
@@ -167,6 +169,7 @@ export function endStatValue(id: EndStatId, sum: EndStatSource, words: Readonly<
     }
     case 'aircraftDown': return { value: facts.aircraftDown };
     case 'droneKills': return { value: n(facts.sourceKills.drone) };
+    case 'ringouts': return { value: n(facts.sourceKills.ringout) };
     case 'weapon': return report?.weaponStage ? { text: `${report.weaponStage.index} / ${report.weaponStage.total}`, fraction: [report.weaponStage.index, report.weaponStage.total] } : null;
     case 'role':
       if (sum.mode === 'juggernaut') return report?.boss ? { text: report.boss.isPlayer ? words.juggernaut : words.hunter } : null;
