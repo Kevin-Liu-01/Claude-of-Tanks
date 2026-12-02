@@ -9,6 +9,11 @@
 //     passes; moving the whole anatomy table moves them and is keyed: passes. Planted: a crew tool that reads plateFits
 //     fails. The seat trace: a builder step whose build follows the crew rows (rowReadsOnly) fails until its rowReads
 //     name them. Two plain runs that differ are reported, never judged.
+// R17 (follow-up) the rows are moved on disk and a step's written files are judged: a step whose drawing happens in a
+//     process the tool's hooks never reach (a GPU step's page: here a child with a clean environment) and that writes
+//     public/icons/<id>.json from the crew rows fails until its rowReads name crew; control: named, it passes; the files
+//     it wrote are put back after every run. (Before: rows-perturb.mjs moved rows inside the tool's process alone, and
+//     compared table rows alone, so such a step read "does not follow" whatever it drew.)
 // The entry names a rows tool may import (steps.mjs ROWS_ENTRY_EXPORTS) are data on the real fleet, never functions.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -46,7 +51,7 @@ assert.equal(result.rc, 0, `R15: the omitted fields move no crew row:\n${result.
 assert.match(result.out, /rows crew anatomy:plateFits,eraPlates: [1-9]\d* numbers moved; does not follow/, 'R15: the move happened');
 result = trace(['--steps=crew', '--ids=a1,b1', '--rows=anatomy']);
 assert.equal(result.rc, 0, `R15: the whole table moves the crew rows, keyed:\n${result.out}`);
-assert.match(result.out, /rows crew anatomy: \d+ numbers moved; follows on 2 \(keyed\)/);
+assert.match(result.out, /rows crew anatomy: \d+ numbers moved; follows on \d+ \(keyed\)/);
 result = withTool('tools/gen-crew.mjs', crewTool({ body: 'const seat = (id) => ANATOMY[id].plateFits[0] + ANATOMY[id].turretRing;' }),
   () => trace(['--steps=crew', '--ids=a1,b1', '--rows=anatomy:plateFits']));
 assert.equal(result.rc, 1, 'R15 planted: a tool reading an omitted field fails');
@@ -60,6 +65,18 @@ result = withTool('tools/gen-marks.mjs', marksTool('crew'), () => trace(['--step
 assert.equal(result.rc, 0, `R15 seats: naming them in its rowReads passes:\n${result.out}`);
 result = trace(['--steps=marking', '--ids=a1,b1', '--rows=crew']);
 assert.equal(result.rc, 0, `R15 seats: a builder step whose rows ignore them passes:\n${result.out}`);
+// R17: a drawing process the hooks never reach, judged by the files it writes
+const drawn = () => fixture.read('public/icons/a1.json');
+const committedDrawing = drawn(), crewBefore = fixture.read('src/vehicles/crew.generated.ts');
+result = trace(['--steps=page', '--ids=a1,b1', '--rows=crew']);
+assert.equal(result.rc, 1, `R17: a page that draws the moved crew rows without naming them fails:\n${result.out}`);
+assert.match(result.out, /file public\/icons\/a1\.json follows crew, which its key does not hold/, 'R17: judged by the file it wrote');
+assert.equal(drawn(), committedDrawing, 'R17: the files it wrote are put back');
+result = trace(['--steps=page', '--ids=a1,b1', '--rows=crew'], { COT_ROWS_FIXTURE_STEPS: JSON.stringify({ page: { rowReads: ['crew'] } }) });
+assert.equal(result.rc, 0, `R17 control: naming crew, it passes:\n${result.out}`);
+assert.match(result.out, /rows page crew: \d+ numbers moved; follows on \d+ \(keyed\)/, 'R17 control: it follows, keyed');
+assert.equal(fixture.read('src/vehicles/crew.generated.ts'), crewBefore, 'R17: the moved table is put back on disk, byte for byte');
+
 // the unstable control
 result = withTool('tools/gen-crew.mjs', crewTool({ body: 'const seat = () => Math.random();' }), () => trace(['--steps=crew', '--ids=a1', '--rows=aux']));
 assert.match(result.out, /differs between two plain runs \(not judged\)/, 'R15: rows that differ between plain runs are reported');
@@ -81,4 +98,4 @@ rmSync(root, { recursive: true, force: true });
 rmSync(fixture.cacheDir, { recursive: true, force: true });
 console.log('changed-only rows-trace.selftest: PASS (R14 coverage passes its closure, fails a builder hook and an unmarked tool; '
   + 'R15 omitted fields unread, whole table keyed, a planted omitted read fails, the seat trace fails an unnamed reader; '
-  + `${Object.values(ROWS_ENTRY_EXPORTS).flat().length} entry names are data)`);
+  + `R17 a page process drawing moved rows on disk fails unnamed, passes named, its files put back; ${Object.values(ROWS_ENTRY_EXPORTS).flat().length} entry names are data)`);

@@ -74,7 +74,8 @@ export function rowsFixture({ name = 'cot-rows-fixture' } = {}) {
   put('src/vehicles/tankIdAliases.ts', 'export const TANK_ID_RENAMES = [];\nexport const TANK_ID_SCHEMA = 2;\n');
   put('src/vehicles/kit.ts', 'export const KIT = { wheel: 0.4 };\n');
   put('src/vehicles/decor.ts', 'export const DECOR = { stowage: 1 };\n');
-  put('src/vehicles/layout.ts', 'export const LAYOUT = { seatPitch: 0.9 };\n');
+  // (arch-30 follow-up) a core module naming a source model that exists nowhere, as the seat branch's reference record did
+  put('src/vehicles/layout.ts', "export const LAYOUT = { seatPitch: 0.9 };\nexport const SOURCE_MODEL = 'public/models/community-candidates/missing_source.glb';\n");
   put('src/vehicles/registry.ts', 'export const hooks = [];\nexport const lookup = (id) => hooks[0]?.(id);\n');
   put('src/vehicles/anatomy.generated.ts', table('ANATOMY', anatomyRows()));
   put('src/vehicles/crew.generated.ts', table('CREW', crewRows()));
@@ -94,6 +95,14 @@ export function rowsFixture({ name = 'cot-rows-fixture' } = {}) {
   put('tools/gen-anatomy.mjs', "import { createTank } from '../src/vehicles/tankFactory.ts';\nexport default createTank;\n");
   put('tools/gen-marks.mjs', marksTool());
   put('tools/gen-crew.mjs', crewTool());
+  put('tools/gen-page.mjs', ["import { execFileSync } from 'node:child_process';",
+    "const ids = (process.argv.find((arg) => arg.startsWith('--ids='))?.slice(6) ?? 'a1,a2,b1');",
+    "execFileSync(process.execPath, ['tools/page-draw.mjs', ids], { env: { ...process.env, NODE_OPTIONS: '' }, stdio: 'inherit' });", ''].join('\n'));
+  put('tools/page-draw.mjs', ["import { mkdirSync, writeFileSync } from 'node:fs';",
+    "import { createTank } from '../src/vehicles/tankFactory.ts';",
+    "mkdirSync('public/icons', { recursive: true });",
+    "for (const id of process.argv[2].split(',')) writeFileSync(`public/icons/${id}.json`, JSON.stringify(createTank(id).crew));", ''].join('\n'));
+  put('public/icons/a1.json', '{}');
 
   const step = (stepName, tool, outputs, extra = {}) => ({ name: stepName, device: 'cpu', tool, flags: [], full: [],
     scoped: (ids) => [`--ids=${ids}`], outputs, files: [], ...extra });
@@ -124,6 +133,7 @@ export function fixtureSteps() {
     step('anatomy', 'tools/gen-anatomy.mjs', ['anatomy']),
     step('crew', 'tools/gen-crew.mjs', ['crew'], { keys: 'rows', rowReads: [PROJECTION, 'specCombat'], ...extra.crew }),
     step('marking', 'tools/gen-marks.mjs', ['marks'], extra.marking ?? {}),
+    step('page', 'tools/gen-page.mjs', [], { writes: ['public/icons/**'], ...extra.page }),
   ];
 }
 
@@ -131,7 +141,7 @@ export function fixtureSteps() {
 export function fixtureConfig(root) {
   const read = (rel) => readFileSync(join(root, rel), 'utf8');
   const tokens = ['balance.ts', 'applyBalance'];
-  const declared = Object.fromEntries(['tools/gen-crew.mjs', 'tools/gen-marks.mjs'].map((file) => [file,
+  const declared = Object.fromEntries(['tools/gen-crew.mjs', 'tools/gen-marks.mjs', 'tools/gen-page.mjs', 'tools/page-draw.mjs'].map((file) => [file,
     { pin: h16(dynamicSites(read(file), file).join('\n')), reads: [], note: 'writes its own table' }]));
   return {
     tables: TABLES, aggregates: [],

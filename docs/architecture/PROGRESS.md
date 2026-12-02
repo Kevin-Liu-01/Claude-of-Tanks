@@ -613,3 +613,44 @@ One entry per round: what was found, what changed, the checks run and what the p
   - The warranted manual checks pass: `test:heavy -- fleet --only=balance-keys` and
     `test:heavy -- world --only=destruction-slab-kinds`.
   - Typecheck and oxlint are clean.
+
+## Round 30b: arch-30 follow-up, rows keys read what is read, and the rows proof reaches the page (281, 2026-12-01)
+
+Two items from the seat lane, relayed by Main. The first blocked the seat lane's bootstrap; the second is a proof gap.
+
+1. Data the core only names, keyed as a rows step's inputs.
+   - On the seat branch (302710d6e5), `tank:regen:changed --dry-run` refused crewSeats at preflight. Three source GLBs
+     named in docs/references/source-assemblies/20260919/object695_x.json were "absent (needed by crewSeats)"; none of
+     them exists anywhere.
+   - Cause: the rows walk goes through the shared core and kept every file a core module names. The builder keys leave
+     those out (`coreSet` drops mention-only data, source models among them), because a fleet module cannot read a file.
+   - Fix: a rows step keys a file the tool reaches only through the core exactly when the core key would (`coreSet`).
+     What the tool itself names stays its input.
+   - `rows-keys.selftest` R16: a core module naming a missing source model leaves it out of the crew step's inputs.
+     Control: the rows tool naming it keeps it. The receipt fails on arch-30's keys, naming the GLB.
+   - On the seat branch with this `fingerprint.mjs`, the dry run's preflight finds 0 problems, and crewSeats reads
+     "full 313 (never recorded)", its bootstrap.
+2. The rows proof stopped at the tool's process, and at table rows.
+   - `rows-perturb.mjs`, a Node load hook, moved a table only inside the tool's process. A GPU step's page, served by Vite
+     from the files, never saw the move, so centering and icons read "does not follow" whatever the table.
+   - It also compared table rows only, while icons writes public/icons/**.
+   - On the seat branch the icons do follow the seats: m1a1's crew anchors and its _crew_side and _modules_side images
+     moved.
+   - Fix (cutover; rows-perturb.mjs deleted): `rows-move.mjs` rewrites the table's file for the moved run and puts it
+     back byte for byte. The same self-contained shift is written into a module table, and a json table is rewritten.
+     So the tool, its children and a page read the same moved rows.
+   - rows-trace judges what a step writes: its table rows, and the bytes of its files and `writes`. Those are
+     snapshotted once and restored after every run.
+   - A GPU step runs inside a render hold. `--rows=unnamed` covers json tables too.
+   - `rows-trace.selftest` R17: a step whose drawing happens in a child the tool's hooks never reach (a clean
+     environment, standing for the page), writing public/icons/<id>.json from the crew rows, fails until its rowReads
+     name crew. Control: named, it passes. Its files and the table are put back. On the same planted step the old trace
+     moved 0 numbers and passed.
+   - With this, rowReadsOnly tables are proven for GPU steps as they are for CPU steps: the seat trace (`--rows=crewSeats`)
+     can now catch icons, which the seat lane is adding crewSeats to.
+- Results:
+  - `npm run test:lane` passes 60 receipts with 0 own reds. selftest-tiers is inherited from arch-30, which also owes
+    TEST-AUDIT.
+  - fresh.selftest reads 11 steps × 313 ids current, so no builder step's key moved.
+  - test:recommend's `fleet --only=balance-keys` and `world --only=destruction-slab-kinds` pass.
+  - Typecheck and oxlint are clean.

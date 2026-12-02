@@ -16,6 +16,8 @@
 // R10 the projected row keeps the table's convention: a reordered omitted field moves nothing, a reordered kept field does
 // R11 a rowReadsOnly table keys only the steps naming it
 // R12 rekeyManifest leaves a rows step whose old formula keyed its builders due on every id, carries the rest, never throws
+// R16 (follow-up) a file a core module only names (a source model that exists nowhere) is no input of a rows step, as it
+//     is none of the core's; control: one the rows tool itself names stays its input (a tool may read what it names)
 import assert from 'node:assert/strict';
 import { rmSync } from 'node:fs';
 import { computeState, emptyManifest, KEYS_279, readRows, recordStep, refreshComponents, rekeyManifest, resolveChanged } from './fingerprint.mjs';
@@ -116,6 +118,13 @@ assert.deepEqual([unbalanced.steps.crew.keys, unbalanced.steps.crew.rowsRefused.
   'R8: with the balance pass in the core the spec rows are absent: refused');
 assert.match(state({ stepList: steps({ crew: { keys: 'row' } }) }).steps.crew.reasons.join(' '), /not a key mode/, 'an unknown mode fails closed');
 
+// R16: what the core only names
+const MISSING = 'public/models/community-candidates/missing_source.glb';
+assert.ok(s0.partition.core.includes('src/vehicles/layout.ts') && !s0.partition.core.includes(MISSING), 'setup: the core names the model and keys it not');
+assert.ok(!s0.steps.crew.toolFiles.includes(MISSING), `R16: a model the core only names is no input of the rows step (${s0.steps.crew.toolFiles.filter((file) => file.endsWith('.glb'))})`);
+assert.ok(edit('tools/gen-crew.mjs', crewTool(`const SOURCE = '${MISSING}';`), () => state().steps.crew.toolFiles.includes(MISSING)),
+  'R16 control: a model the rows tool itself names is its input');
+
 // R9: the step definition
 const plain = { ...steps()[1], keys: undefined };
 delete plain.keys;
@@ -141,4 +150,4 @@ rmSync(root, { recursive: true, force: true });
 rmSync(cacheDir, { recursive: true, force: true });
 console.log('changed-only rows-keys.selftest: PASS (R1 plateFits/eraPlates mark no crew id; R2 turretRing marks a1,a2; R3 a builder edit marks no crew id; '
   + "R4/R11 crew rowReadsOnly; R5 core in tool' marks all, outside none; R6 control bites; R7/R8 refusals fall back to builder keys; R9 definition; "
-  + 'R10 projection convention; R12 rekey bootstraps the rows step)');
+  + 'R10 projection convention; R12 rekey bootstraps the rows step; R16 a model the core only names is no rows input)');

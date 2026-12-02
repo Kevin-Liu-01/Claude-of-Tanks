@@ -646,11 +646,18 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
         return true;
       };
       const closure = graph.closure(entries, { stop: new Set([...(rows ? entryStop : coreSet), ...tableStop]), skip });
+      // (arch-30 follow-up) what the tool reaches by itself, stopped at the core as a builder step's walk is: a tool may read
+      // what it names, but a fleet module cannot read a file (checked above), so what the core only names is no input. A
+      // rows step keys a core file exactly when the core key would (coreSet: its mention-only data, source models among
+      // them, left out); the seat branch's crewSeats walked the spec chain into a reference record and took the three
+      // source GLBs it names, which exist nowhere, as inputs, and preflight refused the step.
+      const own = rows ? graph.closure(entries, { stop: new Set([...coreSet, ...tableStop]), skip }) : closure;
       const namedTables = new Set([...(step.rowReads ?? []).map(rowReadTable), ...step.outputs]);
       const toolFiles = new Set(), foreignTables = new Set(), toolAggregates = new Set();
       for (const file of closure.files) {
         if (ownFiles.has(file)) continue;
         if (rows ? entryStop.has(file) : (coreSet.has(file) || aggregateFiles.has(file))) continue;
+        if (rows && !own.files.has(file) && !coreSet.has(file) && !tableFiles.has(file) && !aggregateFiles.has(file)) continue;
         // (267) a receipt the closure only names is no tool input, as in the core (the gate's concept records list theirs);
         // other named data stays keyed here, since a tool, unlike a fleet module, may read what it names
         if (!closure.expanded.has(file) && /\.selftest\.mjs$/.test(file)) continue;
