@@ -579,7 +579,7 @@ function addTurretRoof(P: TankBuilderPort, v: T62Variant): void {
 }
 
 /** The canvas-covered mantlet slot: a pleated canvas bag over the gun's slot through the casting (gun frame). */
-function addMantletCover(P: TankBuilderPort): void {
+function addMantletCover(P: TankBuilderPort, v: T62Variant): void {
   const { cylZ } = KIT;
   // a short bulbous boot (photo t62_1975/08; blind critic: the long cone read sharp)
   const stations: [number, number, number][] = [[0.04, 0.56, 0.56], [0.44, 0.58, 0.56], [0.60, 0.48, 0.46],
@@ -594,7 +594,9 @@ function addMantletCover(P: TankBuilderPort): void {
   for (const [z, w, h] of stations.slice(2, -1)) {
     P.add('gunMountCloth', KIT.xform(cylZ(0.5, 0.03, n), 0, 0, 0, 0, 0, 0, [w + 0.014, h + 0.014, 1]), 0, 0, z);
   }
-  P.addGunExtraDark(cylZ(0.122, 0.035, n), 0, 0, 0.825);
+  // the boot's dark end clamp (gun-collar-fleet-280, Main 2026-12-01: on the T-62MV no census camera sees it, so it is
+  // drawn on the obr. 1975 only)
+  if (!v.mv) P.addGunExtraDark(cylZ(0.122, 0.035, n), 0, 0, 0.825);
   P.add('gunMount', cylZ(0.13, 0.20, n), 0, 0, 0.18);
   // the coaxial PKT's port in the cover, right of the gun
   P.addGunExtraDark(cylZ(0.022, 0.08, 10), -0.19, -0.03, 0.56);
@@ -703,7 +705,7 @@ function buildFamilyTurret(P: TankBuilderPort, v: T62Variant): void {
   addTurretRail(P, T62_SKIN, 0.30, 50 * D2R, 140 * D2R);
   addTurretRail(P, T62_SKIN, 0.30, -50 * D2R, -140 * D2R);
   addTurretRoof(P, v);
-  addMantletCover(P);
+  addMantletCover(P, v);
   addMainGun(P, v);
   addRangefinder(P, v);
   addSearchlight(P, v);
