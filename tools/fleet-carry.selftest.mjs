@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { FLEET_GROUP_BY_ID } from '../src/vehicles/fleetManifest.ts';
 import {
-  FLEET_CARRY_FILE, assertFleetCarry, carryKey, judgeFleetCarry, readFleetCarry, readFleetCarryList, validateFleetCarry,
+  FLEET_CARRY_FILE, assertFleetCarry, carryKey, createFleetCarryRows, judgeFleetCarry, readFleetCarry, readFleetCarryList, validateFleetCarry,
 } from './fleet-carry.mjs';
 
 const roster = Object.keys(FLEET_GROUP_BY_ID);
@@ -87,6 +87,28 @@ assert.deepEqual(readFleetCarry('no-such-receipt'), {}, 'an unlisted receipt car
     /^AssertionError \[ERR_ASSERTION\]: r: 1 of 1 audits failed\n {2}\[caps\] a: a: 2 groups$/);
 }
 
+// 6. a standalone receipt's rows (createFleetCarryRows): only measured rows are judged, undeclared audits throw
+{
+  const quiet = { log() {}, logError() {} };
+  const carry = { 'clipping a': row({ size: 2 }), 'clipping b': row() };
+  const make = () => createFleetCarryRows('r', { audits: ['clipping', 'floating'], carry, ...quiet });
+  const sized = (n) => Object.assign(new Error(`${n} pieces`), { size: n });
+  let rows = make();
+  rows.measure('clipping', 'a'); rows.fail('clipping', 'a', sized(2)); rows.fail('clipping', 'b', new Error('b clips'));
+  assert.deepEqual(rows.judge(), { carried: 2 }, 'carried rows at their sizes pass');
+  rows = make();
+  rows.fail('clipping', 'a', sized(2));
+  assert.deepEqual(rows.judge(), { carried: 1 }, 'an unmeasured carried row (b) is not healed');
+  rows = make();
+  rows.fail('clipping', 'a', sized(2)); rows.measure('clipping', 'b');
+  assert.throws(() => rows.judge(), /\[clipping\] b: carried, passes now/, 'a measured carried row that passes is healed');
+  rows = make();
+  rows.fail('clipping', 'a', sized(3)); rows.fail('clipping', 'b', new Error('b clips')); rows.fail('floating', 'c', new Error('c floats'));
+  assert.throws(() => rows.judge(), (error) => /\[floating\] c: c floats/.test(error.message)
+    && /\[clipping\] a: 3 grew past its carried size 2/.test(error.message), 'a new row and a grown row both fail');
+  assert.throws(() => make().measure('other', 'a'), /r: other is not one of its declared audits/);
+}
+
 console.log(`fleet-carry.selftest: ${Object.values(shipped.receipts).reduce((n, rows) => n + Object.keys(rows).length, 0)} named carries `
   + `in ${Object.keys(shipped.receipts).length} receipts well formed against ${roster.length} ids; malformed rows, new, resized, healed, `
-  + 'orphaned and unmeasured rows judged PASS');
+  + 'orphaned and unmeasured rows judged; standalone receipt rows PASS');

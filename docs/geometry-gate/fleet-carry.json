@@ -321,6 +321,50 @@
     "class": "visible mantlet/cradle geometry authored outside the pitching gunMount bucket, born with the hull",
     "note": "visible mantlet/cradle geometry is authored in the pitching gunMount bucket"
    }
+  },
+  "ghillieSuit": {
+   "fleet c2_ariete_proto": {
+    "birth": "bcc6a0a77a",
+    "class": "a suit piece left floating when the hull under it moved (the suit was not regrown on its new hull)",
+    "note": "fleet suit pieces touch nothing within 15 mm:"
+   },
+   "fleet leclerc_sxxi": {
+    "birth": "435949d6b5",
+    "class": "the suit's hull leaves built as one merged mesh on their owner rig, which the suit's rig contract forbids",
+    "note": "hull leaves is a merged mesh on its owner rig"
+   },
+   "fleet m1a1_aim_sa_aus": {
+    "birth": "f53b1b154c",
+    "class": "a suit piece left floating when the hull under it moved (the suit was not regrown on its new hull)",
+    "note": "fleet suit pieces touch nothing within 15 mm:"
+   }
+  },
+  "interiorFillSurface": {
+   "triangleShare fleet": {
+    "birth": "9c9c9655de",
+    "class": "the fleet's interior-fill surface removes under 15 % of fill triangles since the abrams-bradley-268 fills; unseen while the receipt was red and inherited",
+    "note": "the surface removes at least 15 % of fill triangles (416506 of 481656)",
+    "size": 0.8647
+   }
+  },
+  "m1a1Mantlet": {
+   "mantletFitHigh m1a1_aim_sa_aus": {
+    "birth": "f53b1b154c",
+    "class": "the AIM SA (Aus) suit's gun net, cut to the gun's stops but not to the deck, reaches into the hull at legal poses; the LOW checks never ran behind the last red HIGH id",
+    "note": "whole gun assembly retains5mm clearance from finite structural deck/armor at runtime-legal poses: {\"minimum\":-0.07510411580645715,\"witness\":{\"pitch\":-1.0153846153846147,\"yaw\":155,\"recoil\":0,\"gun\":\"m1a"
+   },
+   "mantletFitLow m1a1_aim_sa_aus": {
+    "birth": "f53b1b154c",
+    "class": "the AIM SA (Aus) suit's gun net, cut to the gun's stops but not to the deck, reaches into the hull at legal poses; the LOW checks never ran behind the last red HIGH id",
+    "note": "whole gun assembly retains5mm clearance from finite structural deck/armor at runtime-legal poses: {\"minimum\":-0.0779453607818783,\"witness\":{\"pitch\":-6.199999999999958,\"yaw\":140,\"recoil\":0,\"gun\":\"m1a1_"
+   }
+  },
+  "nationalGunClearance": {
+   "gunHullClearance t90m_proryv": {
+    "birth": "72564233bc",
+    "class": "a hull or mount moved into the gun's published depression curve without a re-sweep (tools/gun-depression-sweep.mjs); unseen while the receipt stopped at its first failing tank",
+    "note": "the main gun (all) keeps 25 mm from its hull at every yaw (0.00 mm at yaw -63, pitch 14.00 deg, from hull)"
+   }
   }
  }
 }

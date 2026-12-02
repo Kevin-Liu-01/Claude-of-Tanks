@@ -158,3 +158,22 @@ export function assertFleetCarry({ receipt, failures, carry = readFleetCarry(rec
   }
   throw new assert.AssertionError({ message: lines.join('\n') });
 }
+
+/**
+ * A standalone fleet receipt's rows (a receipt that loops over tanks itself rather than through runFleetPass): it names
+ * its audits once, calls measure(audit, id) for every row it checks, fail(audit, id, error) for every row that fails (a
+ * numeric `error.size` is the row's size), and judge() once after the last tank, which throws as runFleetPass does.
+ * @param {string} receipt the receipt's table in docs/geometry-gate/fleet-carry.json
+ * @param {{ audits: Iterable<string>, carry?: Record<string, object>, log?: typeof console.log,
+ *   logError?: typeof console.error }} options
+ */
+export function createFleetCarryRows(receipt, { audits, carry, log, logError }) {
+  const declared = new Set(audits), measuredKeys = new Set(), failures = [];
+  const known = (audit) => assert.ok(declared.has(audit), `${receipt}: ${audit} is not one of its declared audits`);
+  return {
+    measure(audit, id) { known(audit); measuredKeys.add(carryKey(audit, id)); },
+    fail(audit, id, error) { known(audit); measuredKeys.add(carryKey(audit, id)); failures.push({ audit, id, error }); },
+    judge: () => assertFleetCarry({ receipt, failures, carry, measured: (key) => measuredKeys.has(key), audits: declared,
+      log, logError }),
+  };
+}

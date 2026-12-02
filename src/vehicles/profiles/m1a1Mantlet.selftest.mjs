@@ -8,6 +8,7 @@ import {M1A1_GUN_PITCH_BY_YAW} from '../m1a1GunLimits.ts';
 import {near} from '../../../tools/receipt-kit.test-support.mjs';
 import {measureGunHullClearance} from './bradleyGunClearance.test-support.mjs';
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
+import { createFleetCarryRows } from '../../../tools/fleet-carry.mjs';
 
 // 269: the Australian M1A1 AIM SA (australiaSpecs.ts, on the m1a1 turret) joins the family's fit checks
 const ids=['m1a1','m1a1ha','m1a1_abrams_hc','m1a1_abrams_sa','m1a1_abrams_aim','m1a1_abrams_fep','ua_m1a1','m1a1_aim_sa_aus'];
@@ -55,10 +56,16 @@ function visible(object){
   for(let p=object;p;p=p.parent)if(!p.visible)return false;
   return true;
 }
+// fleet-reds-281: a failing (quality, id) no longer stops the rest (a red last HIGH id hid every LOW check); each row is
+// judged at the end against the named carries (tools/fleet-carry.mjs, rows `mantletFitHigh <id>`, `mantletFitLow <id>`)
+const auditOf=quality=>quality==='high'?'mantletFitHigh':'mantletFitLow';
+const rows=createFleetCarryRows('m1a1Mantlet',{audits:['mantletFitHigh','mantletFitLow']});
 for(const quality of ['high','low'])for(const id of ids){
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
-  const tank=createTank(id,null,{quality,proceduralOnly:true,geometryReceipt:true,camoSeed:4242});
+  rows.measure(auditOf(quality),id);
+  let tank=null;
   try{
+    tank=createTank(id,null,{quality,proceduralOnly:true,geometryReceipt:true,camoSeed:4242});
     const spec=getSpec(id),state=createTankState(spec,new Vector3(),0);
     near(minimumMechanicalGunPitch(spec,0),-10*Math.PI/180,1e-12,`${id}: full forward depression retained`);
     for(const yaw of [0,30,75,125,163,180,245,285]){
@@ -212,6 +219,7 @@ for(const quality of ['high','low'])for(const id of ids){
     }
     console.log(`${id}/${quality}: slot-filling bulged shield, roof-course top, rotor recess, coax tube, round collar, pitch/recoil PASS; hull clearance >= ${(minClearance*1000).toFixed(1)} mm`);
     console.log(`${id}/${quality}: whole gun/structural hull clearance ${(hullClearance.minimum*1000).toFixed(2)} mm across ${hullClearance.poses} poses`);
-  }finally{tank.dispose();}
+  }catch(error){rows.fail(auditOf(quality),id,error);}finally{tank?.dispose();}
 }
 mat.dispose();
+rows.judge();
