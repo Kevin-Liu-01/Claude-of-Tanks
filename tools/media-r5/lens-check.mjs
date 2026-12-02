@@ -279,6 +279,22 @@ export function veilRun(report) {
   }
   return best;
 }
+/**
+ * (281) The veil run on the mean of `seeds` draws of the effects' random launches (fx-veil.mjs seeds its cards by the
+ * scene's seed; the Studio's own draw is another one): the expected veil, which a planning margin judges (motion-search
+ * PLAN_VEIL_MS). `first` (optional) is the scene's own report, reused as the first draw.
+ */
+export function veilMeanRun(scene, model, seeds = 16, first = null) {
+  const base = Number(scene.meta?.seed ?? scene.seed ?? 0) || 0;
+  let sum = null;
+  for (let k = 0; k < seeds; k++) {
+    const seed = base + k * 7919;
+    const rep = k === 0 && first ? first : lensReport({ ...scene, seed, meta: { ...scene.meta, seed } }, model);
+    if (!sum) sum = rep.perSample.map((q) => ({ tMs: q.tMs, veil: 0 }));
+    rep.perSample.forEach((q, i) => { sum[i].veil += (q.veil ?? 0) / seeds; });
+  }
+  return veilRun({ perSample: sum ?? [] });
+}
 export function veilFaults(report) {
   const run = veilRun(report);
   return run.ms >= VEIL_MS ? [`${run.ms} ms from ${run.fromMs} ms (${run.by ?? 'dust and smoke'})`] : [];

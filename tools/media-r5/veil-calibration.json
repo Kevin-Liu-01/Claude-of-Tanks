@@ -1,0 +1,14 @@
+{
+ "about": "281: the veil model (fx-veil.mjs) against the frames. One row per film checked on frames: the plan's commit, the frame-measured veil run (the hull's hidden contrast every 0.1 s on the film's proxy, 1 - its luminance std over the take's clean 80th-percentile std, at 0.2 or more; the lane probe frame-run.py) and the model's veil run on the mean of 16 draws (lens-check.mjs veilMeanRun). motion-search.mjs sets its planning margin from the worst under-read (frames over model) here; a new film whose under-read beats the worst is a finding to report.",
+ "seeds": 16,
+ "films": [
+  { "take": "s335-strv152-winter", "plan": "d74d01566e", "frameRunMs": 400, "modelMeanMs": 1100 },
+  { "take": "s335-strv152-winter", "plan": "120d0f0a83", "frameRunMs": 1800, "modelMeanMs": 1300 },
+  { "take": "s335-strv152-winter", "plan": "cc5cec98b0", "frameRunMs": 1000, "modelMeanMs": 400 },
+  { "take": "s320-pza-loara-longleaf", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 800 },
+  { "take": "s306-cv9035dk-caldera", "plan": "cc5cec98b0", "frameRunMs": 200, "modelMeanMs": 0 },
+  { "take": "s343-t49-frontier", "plan": "cc5cec98b0", "frameRunMs": 200, "modelMeanMs": 500 },
+  { "take": "s325-tunguska-m-whiteout", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 0 },
+  { "take": "s330-ttd-coastal", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 0 }
+ ]
+}
