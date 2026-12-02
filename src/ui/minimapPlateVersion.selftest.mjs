@@ -1,65 +1,105 @@
 // minimapPlateVersion.selftest.mjs — each tactical-map plate's URL carries its own bytes' digest (arch-37, Main's ruling
 // 2026-12-02: one shared revision left a single re-baked plate stale in browsers for up to a day).
 // Pass rules, written before measuring (~/cot-lanes/arch-governance/r37/PASS-RULES.md):
-// V1 every registry map's URL is /minimaps/<map>.webp?v=<first 12 hex of its row's sha256>; every map has a row; the
-//    versions are distinct.
-// V2 one plate's bytes changed moves exactly that map's URL; the same bytes placed again move none. Control: a shared
-//    revision bumped (the old scheme) moves every URL, and the judge rejects it.
+// V1 every registry map's URL is /minimaps/<map>.webp?v=<first 12 hex of its row's sha256>, the row is the plate's bytes,
+//    and the versions are distinct.
+// V2 one plate's bytes changed and its index written (the bake's own placePlate and writePlates, on a temp copy) moves
+//    exactly that map's URL from the real URL module; the same bytes placed again move none. Planted: the URL module with
+//    the shared revision restored (the pre-arch-37 line) fails V1, and its bump moves every URL, which the judge rejects.
 // V3 an explicit version and the base URL are honoured; a map with no row carries no version.
+// V4 no module under src/ writes a plate URL by hand (every one goes through minimapAssetUrl). Listed, pending Main: the
+//    Field Manual's modes chapter, which prerenders its two plates (its order behind the world-phase minimaps dependent).
 // First-party: Kevin B. Liu.
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { MAP_IDS } from '../world/maps/index.ts';
-import { PLATES_DIR, placePlate, readPlates } from '../../tools/minimap-plates.mjs';
+import { PLATES_DIR, placePlate, readPlates, writePlates } from '../../tools/minimap-plates.mjs';
 import { minimapAssetUrl, minimapPlateVersion } from './minimapAssetUrl.ts';
 
 const root = resolve(import.meta.dirname, '../..');
 const committed = readPlates(root);
-
-// V1
-for (const map of MAP_IDS) {
-  assert.ok(Object.hasOwn(committed.plates, map), `V1: ${map} has a row in the plate index`);
-  assert.equal(minimapAssetUrl(map), `/minimaps/${map}.webp?v=${committed.plates[map].sha256.slice(0, 12)}`,
-    `V1: ${map}'s URL carries its own plate's digest`);
-}
-const versions = MAP_IDS.map((map) => minimapPlateVersion(map));
-assert.equal(new Set(versions).size, MAP_IDS.length, 'V1: every plate has its own version');
-
-// V2: a judge over two indexes' URLs, the planted change on a temp copy of the plates
-/** The maps whose URL differs between two derivations. */
-const moved = (before, after) => MAP_IDS.filter((map) => before(map) !== after(map));
-const urlsOf = (index) => (map) => `/minimaps/${map}.webp?v=${minimapPlateVersion(map, index)}`;
-const exactlyOne = (maps, want) => maps.length === 1 && maps[0] === want;
+const SOURCE = readFileSync(resolve(import.meta.dirname, 'minimapAssetUrl.ts'), 'utf8');
+const IMPORT = "'../../public/minimaps/plates.json'";
+assert.equal(SOURCE.split(IMPORT).length, 2, 'setup: the URL module imports the plate index once, by this path');
 const temp = mkdtempSync(join(tmpdir(), 'cot-plate-version-'));
+let copies = 0;
+/** The real URL module, reading the index at `indexPath` (its source copied, with `edit` applied: the planted variants). */
+const urlModule = async (indexPath, edit = (text) => text) => {
+  const file = join(temp, `minimapAssetUrl.${copies++}.ts`);
+  // each copy reads the index afresh (Node keeps a JSON module per URL, so the query names this read)
+  writeFileSync(file, edit(SOURCE.replace(IMPORT, `'${pathToFileURL(indexPath).href}?read=${copies}'`)));
+  return import(pathToFileURL(file).href);
+};
+/** The maps whose URL differs between two URL modules. */
+const moved = (before, after) => MAP_IDS.filter((map) => before.minimapAssetUrl(map) !== after.minimapAssetUrl(map));
+const exactlyOne = (maps, want) => maps.length === 1 && maps[0] === want;
+/** V1's judge over a URL module: the maps whose URL is not its row's digest. */
+const offRow = (module) => MAP_IDS.filter((map) => module.minimapAssetUrl(map) !== `/minimaps/${map}.webp?v=${committed.plates[map].sha256.slice(0, 12)}`);
+const SHARED = (revision) => (text) => text.replace('const assetVersion = version || minimapPlateVersion(mapId);', `const assetVersion = version || '${revision}';`);
+
 try {
-  mkdirSync(join(temp, PLATES_DIR), { recursive: true });
-  cpSync(join(root, PLATES_DIR), join(temp, PLATES_DIR), { recursive: true });
-  const planted = MAP_IDS[Math.floor(MAP_IDS.length / 2)];
+  // V1
+  for (const map of MAP_IDS) {
+    assert.ok(Object.hasOwn(committed.plates, map), `V1: ${map} has a row in the plate index`);
+    const bytes = readFileSync(join(root, PLATES_DIR, `${map}.webp`));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), committed.plates[map].sha256, `V1: ${map}'s row is its plate's bytes`);
+  }
+  assert.deepEqual(offRow({ minimapAssetUrl }), [], 'V1: every URL carries its own plate\'s digest');
+  assert.equal(new Set(MAP_IDS.map((map) => minimapPlateVersion(map))).size, MAP_IDS.length, 'V1: every plate has its own version');
+
+  // V2, on a temp copy of the plates and their index
+  const tree = join(temp, 'tree');
+  cpSync(join(root, PLATES_DIR), join(tree, PLATES_DIR), { recursive: true });
+  const indexPath = join(tree, PLATES_DIR, 'plates.json');
   const keys = Object.fromEntries(MAP_IDS.map((map) => [map, committed.plates[map].worldKey]));
-  const same = structuredClone(committed);
-  for (const map of MAP_IDS) placePlate(temp, same, map, readFileSync(join(root, PLATES_DIR, `${map}.webp`)), keys);
-  assert.deepEqual(moved(urlsOf(committed), urlsOf(same)), [], 'V2: every plate placed again with its own bytes moves no URL');
-  const changed = structuredClone(committed);
+  const before = await urlModule(indexPath);
+  assert.deepEqual(moved({ minimapAssetUrl }, before), [], 'V2 setup: the copied index gives the committed URLs');
+  const index = readPlates(tree);
+  for (const map of MAP_IDS) placePlate(tree, index, map, readFileSync(join(root, PLATES_DIR, `${map}.webp`)), keys);
+  writePlates(tree, index, [...MAP_IDS]);
+  assert.deepEqual(moved(before, await urlModule(indexPath)), [], 'V2: every plate placed again with its own bytes moves no URL');
+  const planted = MAP_IDS[Math.floor(MAP_IDS.length / 2)];
   const bytes = Buffer.from(readFileSync(join(root, PLATES_DIR, `${planted}.webp`)));
   bytes[bytes.length - 1] ^= 1;
-  assert.equal(placePlate(temp, changed, planted, bytes, keys), true, 'V2 setup: the planted plate is written');
-  const one = moved(urlsOf(committed), urlsOf(changed));
-  assert.ok(exactlyOne(one, planted), `V2: one plate's changed byte moves exactly its URL (moved: ${one.join(', ')})`);
-  const shared = (revision) => (map) => `/minimaps/${map}.webp?v=${revision}`;
-  const all = moved(shared('north-up-v25-world281'), shared('north-up-v26'));
-  assert.ok(!exactlyOne(all, planted) && all.length === MAP_IDS.length, 'V2 control: a shared revision bumped moves every URL; the judge rejects it');
+  assert.equal(placePlate(tree, index, planted, bytes, keys), true, 'V2 setup: the planted plate is written');
+  writePlates(tree, index, [...MAP_IDS]);
+  const one = moved(before, await urlModule(indexPath));
+  assert.ok(exactlyOne(one, planted), `V2: one plate's changed byte moves exactly its URL (moved: ${one.join(', ') || 'none'})`);
+
+  // planted: the shared revision restored in the real module
+  const shared = await urlModule(indexPath, SHARED('north-up-v25-world281'));
+  assert.equal(offRow(shared).length, MAP_IDS.length, 'planted: the shared revision fails V1 on every map');
+  const bumped = moved(shared, await urlModule(indexPath, SHARED('north-up-v26')));
+  assert.ok(!exactlyOne(bumped, planted) && bumped.length === MAP_IDS.length, 'planted: a shared bump moves every URL; the judge rejects it');
+
+  // V3
+  const map = MAP_IDS[0], version = minimapPlateVersion(map);
+  assert.equal(minimapAssetUrl(map, '/game/'), `/game/minimaps/${map}.webp?v=${version}`, 'V3: the base URL is honoured');
+  assert.equal(minimapAssetUrl(map, '/game/', 'capture-fixture'), `/game/minimaps/${map}.webp?v=capture-fixture`, 'V3: an explicit version wins');
+  assert.equal(minimapAssetUrl('test/map name', ''), '/minimaps/test%2Fmap%20name.webp', 'V3: a map with no row carries no version');
+  assert.equal(minimapPlateVersion('constructor'), '', 'V3: an inherited key is no row');
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
 
-// V3
-const map = MAP_IDS[0], version = minimapPlateVersion(map);
-assert.equal(minimapAssetUrl(map, '/game/'), `/game/minimaps/${map}.webp?v=${version}`, 'V3: the base URL is honoured');
-assert.equal(minimapAssetUrl(map, '/game/', 'capture-fixture'), `/game/minimaps/${map}.webp?v=capture-fixture`, 'V3: an explicit version wins');
-assert.equal(minimapAssetUrl('test/map name', ''), '/minimaps/test%2Fmap%20name.webp', 'V3: a map with no row carries no version');
-assert.equal(minimapPlateVersion('constructor'), '', 'V3: an inherited key is no row');
+// V4: plate URLs written by hand under src/ (a template or a literal naming /minimaps/<something>.webp)
+const PENDING = new Set(['src/docs/chapters/modes.ts']);
+const HAND_URL = /minimaps\/(?:\$\{[^}]+\}|[\w-]+)\.webp/;
+const handWritten = (text) => text.split('\n').some((line) => HAND_URL.test(line) && !/^\s*(?:\/\/|\*)/.test(line));
+assert.ok(handWritten("  hud.buildMinimapFromAsset(layout, '/minimaps/verdant.webp');") && handWritten('src="/minimaps/${mapId}.webp"'),
+  'V4 control: a literal and a template plate URL read as hand-written');
+assert.ok(!handWritten('  // the baked plate is /minimaps/<map id>.webp'), 'V4 control: a comment is not a URL');
+const found = readdirSync(resolve(root, 'src'), { recursive: true })
+  .filter((file) => /\.ts$/.test(file) && !file.endsWith('.d.ts'))
+  .map((file) => `src/${file.split('\\').join('/')}`)
+  .filter((file) => file !== 'src/ui/minimapAssetUrl.ts' && handWritten(readFileSync(resolve(root, file), 'utf8')));
+assert.deepEqual(found.filter((file) => !PENDING.has(file)), [], 'V4: plate URLs go through minimapAssetUrl');
+for (const file of PENDING) assert.ok(found.includes(file), `V4: ${file} no longer writes a plate URL by hand: it leaves the pending list`);
 
-console.log(`minimapPlateVersion.selftest: PASS (${MAP_IDS.length} plates each on its own digest; one changed byte moves exactly its URL, the same `
-  + 'bytes move none, control: a shared revision moves all; overrides, base URL and an unindexed map hold)');
+console.log(`minimapPlateVersion.selftest: PASS (${MAP_IDS.length} plates each on its own bytes' digest; one changed byte moves exactly its URL `
+  + 'through the real module, the same bytes move none; planted: the shared revision fails and its bump moves all; overrides hold; '
+  + `no hand-written plate URL under src/ (${PENDING.size} pending Main))`);

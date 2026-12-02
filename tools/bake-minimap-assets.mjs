@@ -179,6 +179,9 @@ try {
       `minimap-${id}`, { type: 'image/webp', quality: 92 });
     if (index) {
       const wrote = placePlate(root, index, id, bytes);
+      // (arch-37) the row lands with its plate: a bake that fails later leaves no new bytes under an old row (the game's URL
+      // for a plate is its row's digest, so a stale row would keep the old plate cached)
+      writePlates(root, index, [...MAP_IDS]);
       console.log(`[minimap-assets] ${id}: ${bytes.length} bytes${wrote ? '' : ' (unchanged, not rewritten)'}`);
     } else {
       await writeFile(resolve(outDir, `${id}.webp`), bytes);
@@ -195,7 +198,7 @@ try {
     hold?.refresh();
   }
   if (errors.length) throw new Error(`Browser errors:\n${errors.join('\n')}`);
-  if (index) writePlates(root, index, [...MAP_IDS]);
+  if (index) writePlates(root, index, [...MAP_IDS]); // an empty --stale bake still drops a retired map's row
 } catch (error) {
   failed = true;
   console.error(error);

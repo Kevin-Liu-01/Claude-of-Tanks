@@ -751,6 +751,17 @@ One entry per round: what was found, what changed, the checks run and what the p
 - Results: the touched receipts and the warranted manual checks (`test:recommend`: fleet, ui, world, each `--only`) pass;
   typecheck and oxlint are clean; `npm run build` passes. The warranted browser check (`replay-ui-flow`) waits for
   Main's release of the render holds (paused for 280.2).
+- Independent review (2/2): no defect that breaks the game today. Taken:
+  - A bake that failed partway left re-written plates under their old rows until the end-of-run index write, so their
+    URLs kept the old version. The bake now writes the index with each plate.
+  - The receipt built its URLs and its control without the product code. V1 now also holds every row to its plate's
+    bytes. V2 loads copies of the real URL module, each reading a temp index the bake's own placePlate and writePlates
+    wrote. The planted shared revision is a copy of that module with the pre-arch-37 line (it fails V1, and its bump
+    moves all 33). Planted by hand: a wrong row fails V1.
+  - V4 (new): no module under src/ writes a plate URL by hand (control: a literal and a template read as hand-written, a
+    comment does not; planted: the HUD editor's old literal fails V4). The modes chapter is listed as pending Main.
+  - Noted: the whole index (world keys too, 3.7 KB) rides in the vehicleActions boot chunk, so a re-bake also re-hashes
+    that chunk for returning players.
 - Left: the Field Manual's modes chapter prerenders `/minimaps/<map>.webp` with no version (mars and verdant on
   /docs/modes). Versioning it makes `docsPrerender` depend on the plates, and that dependent runs before the world-phase
   `minimaps`, so it needs an order change first; proposed to Main.
