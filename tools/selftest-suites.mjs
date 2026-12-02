@@ -642,6 +642,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/studioProduction.selftest.mjs',
     'src/game/studioProductionPersistence.selftest.mjs',
     'src/game/studioLight.selftest.mjs',
+    // 281 (the studio-wind lane): the Studio's worldWind is the battle's on every map at every Studio time (one authored-sky builder)
+    'src/game/studioWind.selftest.mjs',
     'src/ui/studioProductionPanel.selftest.mjs',
     'src/ui/studioQueue.selftest.mjs',
     // 2026-11-02 audit F9: Clear during a queue run skips no job, Export film waits for the queue, a hidden sound lane stops

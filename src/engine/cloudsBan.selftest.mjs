@@ -18,7 +18,7 @@ import { BATTLE_TIMES } from './battleWeatherPolicy.ts';
 import { resolveOvercast } from './lightModelCore.ts';
 import { MAP_IDS } from '../world/maps/catalog.ts';
 import { getMapConfig } from '../world/maps/index.ts';
-import { sceneWindOf } from '../world/sceneWind.ts';
+import { mapAuthoredSky } from '../world/mapAuthoredSky.ts';
 import { resolveTreeWind } from '../world/treeClimate.ts';
 import { horizonPanoramaDeckM } from '../world/maps/horizon.ts';
 import { GARAGE_SKY_PRESETS } from '../game/garageSkyPresets.ts';
@@ -53,12 +53,9 @@ assert.doesNotMatch(here('./cloudscapes.ts').replace(/\/\*[\s\S]*?\*\//g, '').re
   'cloudscapes.ts names it only in its history note');
 for (const name of CUMULIFORM) assert.ok(isCloudscapeRegime(name), `${name} is a regime`);
 
-// the sky a battle starts from (main.ts getAuthoredPreset: the sky block, the cloudscape and the scene wind ride together)
-const authoredOf = (id) => {
-  if (id === 'mars') return { ...MARS_SKY_PRESET };
-  const cfg = getMapConfig(id);
-  return { ...(cfg.sky ?? {}), ...(cfg.clouds ? { cloudscape: cfg.clouds } : {}), ...sceneWindOf(cfg) };
-};
+// the sky a battle starts from (main.ts getAuthoredPreset: the sky block, the cloudscape and the scene wind ride together,
+// world/mapAuthoredSky.ts; the battle atmosphere applies Mars' preset itself)
+const authoredOf = (id) => id === 'mars' ? { ...MARS_SKY_PRESET } : mapAuthoredSky(getMapConfig(id));
 const layerOf = (preset) => deriveCloudLayerPreset({ ...DEFAULT_SKY_PRESET, ...preset });
 const skyMaps = MAP_IDS.filter((id) => id !== 'moon'); // the Moon's airless sky draws no cloud (cloudOpacity 0)
 assert.equal(getMapConfig('moon').sky.cloudOpacity, 0);
