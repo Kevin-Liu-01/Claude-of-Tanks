@@ -387,7 +387,7 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     }
     let veil = 0, veilBy = null;
     if (cards.length && cardsAt(cards, t / 1000, alive).length) {
-      for (const p of points) veil += veilOn(alive, eye, p);
+      for (const p of points) veil += veilOn(alive, eye, p, { fovDeg: cam.fov ?? 40 });
       veil /= points.length;
       if (veil >= VEIL_SHARE) {
         // what veils it most: the source whose own cards veil the hull's centre most
@@ -395,7 +395,7 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
         for (const by of new Set(alive.map((c) => c.by))) {
           veilCards.length = 0;
           for (const c of alive) if (c.by === by) veilCards.push(c);
-          const v = veilOn(veilCards, eye, points[0]);
+          const v = veilOn(veilCards, eye, points[0], { fovDeg: cam.fov ?? 40 });
           if (v > most) { most = v; veilBy = by; }
         }
       }

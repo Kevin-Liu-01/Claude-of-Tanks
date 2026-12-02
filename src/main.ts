@@ -83,8 +83,8 @@ import {
   reportSustainedOverload, setPresetName, setMobilePresetName,
   noteGpuRenderer, getDeviceTier, shouldReleaseInactivePhaseGpu, applyGraphicsRecovery, onPresetChange, getPreset,
 } from './engine/quality.ts';
-import { createSky, DEFAULT_SKY_PRESET } from './engine/sky.ts';
-import { deriveCloudLayerPreset } from './engine/cloudPresets.ts';
+import { createSky } from './engine/sky.ts';
+import { studioCloudIdentity } from './game/studioCloudIdentity.ts';
 import { createBattleAtmosphereAccess, loadGroundedLightModel } from './engine/battleAtmosphereAccess.ts';
 import { EXPOSURE_REFERENCE_ILLUMINANCE } from './engine/lightModelCore.ts';
 import { loadCloudscapeLayers } from './engine/cloudPresets.ts';
@@ -5083,10 +5083,7 @@ const studioAccess = createStudioAccess({
         const runtime = createStudioLightRuntime({
           scene,
           getWorld: currentWorld,
-          cloudIdentity: (authored) => {
-            const layer = deriveCloudLayerPreset({ ...DEFAULT_SKY_PRESET, ...authored } as Parameters<typeof deriveCloudLayerPreset>[0]);
-            return { offset: [layer.offset[0], layer.offset[1]], windDirRad: layer.windDirRad };
-          },
+          cloudIdentity: studioCloudIdentity, // (281) one source with the media lane's dust and smoke model
           applySky: (preset, keyDirection) => {
             sky.applyPreset(preset, scene);
             lighting.setSun(keyDirection ?? sky.sunDir, preset);
