@@ -438,6 +438,20 @@ let phoneDropped = 0;
   assert.equal(disposed, 0, 'and never disposes their depth materials (a release would drop the program a body needs)');
 }
 
+// (ruinspires-gpu-step-281) with batches, the warm's twins leave their batches at clearWarm itself, not at the next update:
+// a batch kept drawing them until its sync, in every isolated warm render between (the fx root holds lights: never hidden)
+{
+  const r = rig(undefined, [], false, true);
+  const plain = new THREE.MeshStandardMaterial({ name: 'plaster' });
+  const g = () => { const x = new THREE.BufferGeometry(); x.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(6), 2)); return x; };
+  const batchesUnder = () => [...r.group.children, ...r.settled.children].filter((x) => x.isBatchedMesh);
+  r.fx.warm({ x: 1, y: 2, z: 3 }, [{ material: plain, geometry: g(), depth: new THREE.MeshDepthMaterial() }]);
+  assert.ok(batchesUnder().length >= 1, `the warm's twins draw through batches: ${batchesUnder().length}`);
+  r.fx.clearWarm();
+  assert.equal(batchesUnder().length, 0, 'clearWarm alone (no update) leaves no batch drawing the warm');
+  assert.deepEqual([r.bodyBatch.audit().problems, r.settledBatch.audit().problems], [[], []], 'both batch sets in step after the clear');
+}
+
 // (roster-growth-279) the fracture's reset resets its hanging sweep (nothing did: the sweep's builds and its floors' memo
 // kept the last structure, and its world, through the Garage)
 {

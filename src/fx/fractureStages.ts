@@ -261,6 +261,12 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
   const clearWarm = (): void => {
     for (const m of warmed) { m.removeFromParent(); m.geometry.dispose(); }
     warmed.length = 0;
+    // (ruinspires-gpu-step-281) the batches let the warm's twins go now, not at the next update: a batch keeps drawing its
+    // instances until its sync, and the fx root holds lights, so no isolated warm hides it; the warms between this clear
+    // and the next update drew every warm batch in each of their cohort renders (37-51 a frame, 1,200-1,800 draws a
+    // frame at a Ruinspires entry), and the GPU process kept that frame's high-water mark
+    o.bodyBatch?.sync();
+    o.settledBatch?.sync();
   };
   /** Record boxes of a structure that no longer hold its pieces (a lift bridge's leaves over their gap): world x/z. */
   const passes = new Map<number, number[]>();
