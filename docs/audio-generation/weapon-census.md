@@ -15,7 +15,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | `12.7/belt` | M2HB, NSVT, Kord, DShK, QJC-88, WKM-B, K6 (roof and remote stations); the Ares APC's L111A1 | rifled | long | flash_hider | belt | autocannon | `mg_heavy_close` / `mg_heavy_own` / `mg_heavy_interior` / `mg_heavy_far` | 147 |
 | `120/combustible` | Rh-120 L/44 and L/55, M256, CN120-26, Type 90/10, K2 CN08, OTO 120/44, MG251/253, the Osório's 120 mm | smoothbore | long (L/44–L/55) | none | combustible | manual | `gun_120_close` / `gun_120_own` / `gun_120_interior` / `gun_120_far` | 86 |
 | `120/separate_bag` | L11 and L30 rifled (Chieftain, Challenger 1 and 2) | rifled | long (L/55) | none | separate_bag | manual | `gun_120r_close` / `gun_120r_own` / `gun_120r_interior` / `gun_120r_far` | 13 |
-| `125/two_piece` | 2A46M family and 2A82 (T-64, T-72, T-80, T-84, T-90, T-14, PT-91, Type 96/99, VT4) | smoothbore | long (L/48–L/56) | none | two_piece | manual | `gun_125_close` / `gun_125_own` / `gun_125_interior` / `gun_125_far` | 74 |
+| `125/two_piece` | 2A46M family and 2A82 (T-64, T-72, T-80, T-84, T-90, T-14, PT-91, Type 96/99, VT4) | smoothbore | long (L/48–L/56) | none | two_piece | manual | `gun_125_close` / `gun_125_own` / `gun_125_interior` / `gun_125_far` | 75 |
 | `130/combustible` | Rh-130 L/51 (KF51 Panther family), the EE-T4's 130 mm | smoothbore | long (L/51) | none | combustible | manual | `gun_130_close` / `gun_130_own` / `gun_130_interior` / `gun_130_far` | 4 |
 | `152-2a73/two_piece` | the Perm 152 mm smoothbore, btvt's 2A73, in its armoured casing (Object 477 Molot) | smoothbore | long, cased | none | two_piece | manual | `gun_152_2a73_close` / `gun_152_2a73_own` / `gun_152_2a73_interior` / `gun_152_2a73_far` | 1 |
 | `152-2a83/two_piece` | 2A83 152 mm smoothbore (Object 195, T-14 152) | smoothbore | long (about L/52) | none | two_piece | manual | `gun_152_2a83_close` / `gun_152_2a83_own` / `gun_152_2a83_interior` / `gun_152_2a83_far` | 2 |
@@ -28,7 +28,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | `20/belt` | Rh 202 (Marder 1A3, AMX-10P, the MBT-70's station) | rifled | long | multi_baffle | belt | autocannon | `ac_20_close` / `ac_20_own` / `ac_20_interior` / `ac_20_far` | 5 |
 | `220/rocket` | 220 mm rockets (TOS-1A) | none | launcher tubes | none | rocket | rocket_rack | `rocket_salvo` / `—` / `—` / `rocket_salvo_far` | 1 |
 | `25/belt` | 25 mm: the M242 Bushmaster chain gun (Bradley, Dardo, AMX-10P 25), the GAU-12/U rotary (Linebacker) | rifled | long | flash_hider | belt | autocannon | `ac_25_close` / `ac_25_own` / `ac_25_interior` / `ac_25_far` | 8 |
-| `30/belt` | 2A42, 2A72, Mk 30-2, L21A1 Rarden, the 30 mm remote cannons | rifled | long | multi_baffle | belt | autocannon | `ac_30_close` / `ac_30_own` / `ac_30_interior` / `ac_30_far` | 38 |
+| `30/belt` | 2A42, 2A72, Mk 30-2, L21A1 Rarden, the 30 mm remote cannons | rifled | long | multi_baffle | belt | autocannon | `ac_30_close` / `ac_30_own` / `ac_30_interior` / `ac_30_far` | 39 |
 | `35/belt` | Oerlikon KDE 35 (CV9035, Lynx KF41, Type 89, the ZTZ-100 prototype) | rifled | long | multi_baffle | belt | autocannon | `ac_35_close` / `ac_35_own` / `ac_35_interior` / `ac_35_far` | 12 |
 | `40/belt` | Bofors 40/70 (CV9040, Ajax, K21) | rifled | long | multi_baffle | belt | autocannon | `ac_40_close` / `ac_40_own` / `ac_40_interior` / `ac_40_far` | 6 |
 | `50/belt` | XM913, Rh 503 (CV90 Mk IV, Griffin, Marder 2) | rifled | long | multi_baffle | belt | autocannon | `ac_50_close` / `ac_50_own` / `ac_50_interior` / `ac_50_far` | 4 |
@@ -279,6 +279,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | T-72B3M Hetman (`t72b3m_hetman`) | 125 mm | `125/two_piece`: 3BM60 Svinets-2, 3BK31 HEAT, 3OF82 HE-Frag | carousel_az | no | 30 mm `30/belt` |
 | T-72B3M Hetman II (`t72b3m_hetman_ii`) | 125 mm | `125/two_piece`: 3BM60 Svinets-2, 3BK31 HEAT, 3OF82 HE-Frag | carousel_az | no | 30 mm `30/belt` |
 | T-72B3M Kunlun (`t72b3m_kunlun`) | 125 mm | `125/two_piece`: 3BM60 Svinets-2, 3BK31 HEAT, 3OF82 HE-Frag | carousel_az | no | 12.7 mm `12.7/belt` |
+| T-72B3M Szabla (`t72b3m_szabla`) | 125 mm | `125/two_piece`: 3BM60 Svinets-2, 3BK31 HEAT, 3OF82 HE-Frag | carousel_az | no | 30 mm `30/belt` |
 | T-72B3M Wilk (`t72b3m_wilk`) | 125 mm | `125/two_piece`: 3BM60 Svinets-2, 3BK31 HEAT, 3OF82 HE-Frag | carousel_az | no | 30 mm `30/belt` |
 | T-72B3M Xuanwu (`t72b3m_xuanwu`) | 125 mm | `125/two_piece`: 3BM60 Svinets-2, 3BK31 HEAT, 3OF82 HE-Frag | carousel_az | no | 12.7 mm `12.7/belt` |
 | T-72B obr. 1987 (`t72b_1987`) | 125 mm | `125/two_piece`: 3BM46 Svinets, 3BK29 HEAT, 3OF26 HE-Frag | carousel_az | no | 12.7 mm `12.7/belt` |

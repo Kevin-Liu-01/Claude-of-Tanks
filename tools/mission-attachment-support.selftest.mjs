@@ -19,6 +19,8 @@ const cases=[
  // two shoes on the original cast roof
  {id:'t80u_irbis',x:-1.05,z:-.70,rise:.085,region:[-1.22,-1.09,-.86,-.54],
   roof:p=>.71-(.01/1.05)*(p.z+1.02),expectedHousingFeet:2},
+ {id:'t72b3m_szabla',x:-1.45,z:.45,rise:.045,offset:[-.24,0],region:[-1.615,-1.28,.28,.62],
+  roof:p=>.77-(.07/.74)*(p.z-.14),expectedHousingFeet:4},
  {id:'t72b3m_wilk',x:-1.51,z:-.02,rise:.125,region:[-1.69,-1.28,-.22,.28],
   roof:()=>.740,expectedHousingFeet:4},
 ];

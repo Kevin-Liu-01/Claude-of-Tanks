@@ -147,6 +147,17 @@ export const NATIONAL_MODERNIZATION_CONFIG = [
     "name": "T-80U Irbis",
     "y": 1.565 - NATIONAL_TURRET_DROPS[0],
     "z": 0.07187
+  },
+  {
+    "id": "t72b3m_szabla",
+    "nation": "Poland",
+    "package": "pl",
+    "kit": "heavy",
+    "donor": "t72b3m_2016",
+    "model": 1,
+    "name": "T-72B3M Szabla",
+    "y": 1.545 - NATIONAL_TURRET_DROPS[1],
+    "z": 0.114315
   }
 ] as const;
 export const NATIONAL_MODERNIZATION_IDS=NATIONAL_MODERNIZATION_CONFIG.map(row=>row.id);

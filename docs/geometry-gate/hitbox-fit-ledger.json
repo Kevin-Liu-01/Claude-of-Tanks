@@ -352,6 +352,14 @@
    "faces": 10,
    "deepestM": 0.458
   },
+  "t72b3m_szabla": {
+   "faces": 7,
+   "deepestM": 0.458,
+   "held": {
+    "hull skirt_rubber_L": 9,
+    "hull skirt_rubber_R": 8
+   }
+  },
   "t72b3m_wilk": {
    "faces": 8,
    "deepestM": 0.38

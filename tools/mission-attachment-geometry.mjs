@@ -20,6 +20,7 @@ const WELDED_SUPPORT_PATCHES={
  // polish-trio-281: the heavy cast kit's welded receiving patches, the Bars-M's, Bulat-M's and Bastion-M's until
  // national-realism-280 (ea6f4bdba8), on the same geometry
  t80u_irbis:{region:{minX:-1.22,maxX:-1.09,minZ:-.86,maxZ:-.54},plane:p=>.71-(.01/1.05)*(p.z+1.02),tolerance:.000002},
+ t72b3m_szabla:{region:{minX:-1.615,maxX:-1.28,minZ:.28,maxZ:.62},plane:p=>.77-(.07/.74)*(p.z-.14),tolerance:.000002},
  // Owner 2026-10-15 (VEH-21): the Ukrainian donor-turret concepts' drone landings (ukraineDonorTurretKit.ts
  // UKRAINE_DOCK_LANDINGS): flat steel plates behind the Hetman's cage wing, raised over the Hetman II's command basket
  // and on the Sich's rear case.

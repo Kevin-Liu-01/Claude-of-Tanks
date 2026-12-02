@@ -252,6 +252,7 @@
   "t72b3m_hetman": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"57bdc398b79263a9","gun":"900efaa6dec20de2"}},
   "t72b3m_hetman_ii": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"30120071335a32da","gun":"d3ab2b8977d09ada"}},
   "t72b3m_kunlun": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"a871bd4f82d28b8a","gun":"d0cdae2a404c2b60"}},
+  "t72b3m_szabla": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"fd40f5542c9725ff","gun":"2c00007038cc2ad4"}},
   "t72b3m_wilk": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"b65da12cd0f2ed68","gun":"37adbc4478dd014e"}},
   "t72b3m_xuanwu": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"4013124d324dad77","gun":"bd89e223993680e7"}},
   "t72b_1987": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"9ae0c7b6e19f49e9","gun":"c863abeef405067a"}},

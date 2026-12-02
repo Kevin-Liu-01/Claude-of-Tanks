@@ -108,6 +108,7 @@ const vehicleAmmunition: Readonly<Record<string,AuxiliaryWeaponProfile>> = {
   t80u_husarz:heavy,
   t72b3m_wilk:cannon,
   t80u_irbis:b32Heavy,
+  t72b3m_szabla:ubr6,
   t72b3_zubr:wkmb,
   t80u_yun:type54,
   t72b3m_kunlun:qjc88Cupola,

@@ -465,6 +465,41 @@
       "test": "src/vehicles/nationalModernization.selftest.mjs",
       "weaponSystem": "conventional-cannon",
       "silhouette": "Irbis: a Polish heavy T-80U modernization concept: the turbine hull under a compact cast turret wrapped in a connected cheek, flank and rear housing faced with two courses of ERAWA-2 cassettes, round protection sensors, a broad rear cage and deep chamfered skirts returned round both track ends. Distinct mounted roof weapon, paired guarded mantlet lamps, dedicated observation optics and roof sensor installation."
+    },
+    "t72b3m_szabla": {
+      "id": "t72b3m_szabla",
+      "ring": [
+        0.008,
+        1.46,
+        0.114315
+      ],
+      "gunLocal": [
+        0,
+        0.43,
+        0.9
+      ],
+      "barrelLengthM": 5.2,
+      "barrelRadiusM": 0.105,
+      "pitchDeg": [
+        -6,
+        14
+      ],
+      "mainCaliberMm": 125,
+      "roofMachineGuns": 1,
+      "hullLengthM": 7.31,
+      "hullWidthM": 4.61,
+      "widthM": 4.61,
+      "overallLengthM": 9.6902,
+      "tallestM": 3.325,
+      "specDimensions": {
+        "hullLengthM": 7.31,
+        "overallLengthM": 9.869315,
+        "widthM": 4.61,
+        "heightM": 3.325
+      },
+      "test": "src/vehicles/nationalModernization.selftest.mjs",
+      "weaponSystem": "conventional-cannon",
+      "silhouette": "Szabla: a Polish T-72B3M heavy modernization concept: a cast-core turret inside a continuous cheek-and-command-bustle armour enclosure, layered ERAWA-2 cassettes, thick wraparound side armour over soft lower packs, guarded panoramic sights and a 30 mm remote station. Distinct mounted roof weapon, paired guarded mantlet lamps, dedicated observation optics and roof sensor installation."
     }
   },
   "revision": 5,

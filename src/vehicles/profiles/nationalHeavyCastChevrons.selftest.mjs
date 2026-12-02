@@ -6,7 +6,7 @@ import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 
 // polish-trio-281: the heavy cast kit's chevrons (nationalHeavyCastChevrons.ts), the receipt the Bars-M, Bulat-M and Bastion-M
 // carried until national-realism-280 (ea6f4bdba8 nationalRussiaChevrons.selftest.mjs), on their Polish successors
-const IDS=['t80u_irbis'];
+const IDS=['t80u_irbis','t72b3m_szabla'];
 const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
 const vec=p=>new THREE.Vector3(...p);
 const key=p=>p.toArray().map(v=>v.toFixed(5)).join(',');

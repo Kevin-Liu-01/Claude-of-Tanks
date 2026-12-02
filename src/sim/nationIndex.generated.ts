@@ -171,6 +171,7 @@ export const NATION_INDEX: readonly (readonly [string, CountryId | null, string 
   ["t80u_husarz","poland","modern",7],
   ["t72b3m_wilk","poland","modern",7],
   ["t80u_irbis","poland","modern",8],
+  ["t72b3m_szabla","poland","modern",8],
   ["t72b3_zubr","poland","modern",6],
   ["t72b3_zubr_ii","poland","modern",6],
   ["pt64_tur","poland","modern",4],

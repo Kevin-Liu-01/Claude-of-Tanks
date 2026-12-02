@@ -2,7 +2,7 @@
 // Round 31/32 (owner 2026-09-20/21): every distinct authored paint in the fleet as a reusable catalog entry, named for
 // its nation and pattern (never a vehicle); recipes that already exist as a named Signature / Service / national preset
 // are not repeated, and scale / patch / cell knobs never split one paint into two.
-// 68 entries over 150 vehicles.
+// 68 entries over 151 vehicles.
 
 export const AUTHORED_PAINT_IDS = Object.freeze([
   'paint_amx40',
@@ -138,7 +138,7 @@ export const AUTHORED_PAINT_ENTRIES: readonly AuthoredPaintEntry[] = Object.free
   {id: 'paint_osorio_p1',lead: 'osorio_p1',sourceTankIds: ['osorio_p1'],nation: 'Brazil',label: 'Brazilian Blotch Woodland II',tags: ['woodland','organic','signature'],visual: {scheme: 'blotch',base: '#6a5644',weather: '#72634c',patches: ['#3c3f33'],camoScale: 0.48,patchK: 2}},
   {id: 'paint_osorio_p2',lead: 'osorio_p2',sourceTankIds: ['osorio_p2'],nation: 'Brazil',label: 'Brazilian Blotch Woodland III',tags: ['woodland','organic','signature'],visual: {scheme: 'blotch',base: '#5e4232',weather: '#664a35',patches: ['#323a2c'],camoScale: 0.48,patchK: 2.2}},
   {id: 'paint_pantsir_s1',lead: 'pantsir_s1',sourceTankIds: ['pantsir_s1'],nation: 'Russia',label: 'Russian Blotch Woodland',tags: ['ru','woodland','organic','signature'],visual: {scheme: 'blotch',base: '#4b5a36',weather: '#5c6844',patches: ['#8c7a55','#24271f'],camoScale: 0.7,patchK: 1.3}},
-  {id: 'paint_pl_t80u_modern',lead: 't80u_husarz',sourceTankIds: ['t80u_husarz','t72b3m_wilk','t80u_irbis','t72b3_zubr','t72b3_zubr_ii','pt64_tur'],nation: 'Poland',label: 'Polish Three-Tone Woodland',tags: ['pl','woodland','organic','signature'],visual: {scheme: 'nato',base: '#4a563b',weather: '#4a5c42',patches: ['#29342d','#827458']}},
+  {id: 'paint_pl_t80u_modern',lead: 't80u_husarz',sourceTankIds: ['t80u_husarz','t72b3m_wilk','t80u_irbis','t72b3m_szabla','t72b3_zubr','t72b3_zubr_ii','pt64_tur'],nation: 'Poland',label: 'Polish Three-Tone Woodland',tags: ['pl','woodland','organic','signature'],visual: {scheme: 'nato',base: '#4a563b',weather: '#4a5c42',patches: ['#29342d','#827458']}},
   {id: 'paint_pt84_orzel',lead: 'pt84_orzel',sourceTankIds: ['pt84_orzel'],nation: 'Poland',label: 'Polish Blotch Desert',tags: ['pl','desert','organic','signature'],visual: {scheme: 'blotch',base: '#ad9a70',weather: '#bcab82',patches: ['#7b6b47','#56573a','#3a3326'],camoScale: 0.52}},
   {id: 'paint_pt84_sokol',lead: 'pt84_sokol',sourceTankIds: ['pt84_sokol'],nation: 'Poland',label: 'Polish Digital Woodland',tags: ['pl','woodland','digital','signature'],visual: {scheme: 'digital',base: '#55604a',weather: '#606a52',patches: ['#2f3a2c','#7d8466','#9a9c8a'],camoScale: 0.48}},
   {id: 'paint_pt84_zbik',lead: 'pt84_zbik',sourceTankIds: ['pt84_zbik'],nation: 'Poland',label: 'Polish Three-Tone Urban',tags: ['pl','urban','organic','signature'],visual: {scheme: 'nato',base: '#5d625d',weather: '#6c706a',patches: ['#3a3d3a','#8a8d87','#24262a'],camoScale: 0.5}},
