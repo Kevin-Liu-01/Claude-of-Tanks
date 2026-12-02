@@ -2,7 +2,9 @@
  * The battle's own actions in a recording (replay-system, docs/REPLAY.md §2): the solo runtime's calls
  * (game/soloBattleAccess.ts SoloBattleRuntime) that change a battle between two steps from outside its seats: a
  * training step's cue (its scripted shooter, whose sight clock and volley the step then runs), the training battle's
- * checkpoint and its end, and the proving ground's reset and moving-target switch. Each is recorded as a seat -1 action
+ * checkpoint and its end, the proving ground's reset and moving-target switch, and the debug surface's battle clock
+ * (replay-drift-281: a receipt that ended its battle by the clock wrote the ruleset past the recorder, and the replay played
+ * on with no verdict). Each is recorded as a seat -1 action
  * before the next step, as the footprint is, and the replay calls the same rule there on its own battle.
  *
  * Every call of the runtime is classified (battleActions.selftest.mjs fails on one that is not): recorded here, or the
@@ -12,7 +14,7 @@ import type { ReplayAction } from '../../sim/replayFormat.ts';
 
 /** The runtime's calls that change a battle between two steps: recorded. */
 export const RECORDED_BATTLE_RULES = ['cueTrainingActor', 'setTrainingCheckpoint', 'finishTrainingBattle', 'resetProvingRange',
-  'setProvingTargetsMoving'] as const;
+  'setProvingTargetsMoving', 'setBattleTimeLimit'] as const;
 export type RecordedBattleRule = typeof RECORDED_BATTLE_RULES[number];
 
 /** The rest of the runtime, by why it is not recorded here. */
@@ -45,6 +47,7 @@ function recordedArgs(kind: RecordedBattleRule, args: readonly unknown[]): { arg
     case 'cueTrainingActor': return { args: [args[2] ? 1 : 0], key: String(args[1] ?? '') };
     case 'setTrainingCheckpoint': return { args: [num(args[1]), num(args[2])] };
     case 'setProvingTargetsMoving': return { args: [args[1] ? 1 : 0] };
+    case 'setBattleTimeLimit': return { args: [num(args[1])] };
     default: return { args: [] };
   }
 }
@@ -84,6 +87,7 @@ export function replayBattleAction(action: ReplayAction, game: object, rules: Re
     case 'cueTrainingActor': rule(game, action.key ?? '', a === 1); return;
     case 'setTrainingCheckpoint': rule(game, a, b); return;
     case 'setProvingTargetsMoving': rule(game, a === 1); return;
+    case 'setBattleTimeLimit': rule(game, a); return;
     default: rule(game);
   }
 }

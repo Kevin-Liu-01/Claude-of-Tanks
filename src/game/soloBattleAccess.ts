@@ -8,6 +8,8 @@ interface SoloBattleRuntime {
   /** The proving ground's quick reset and its moving-target switch (game/state.ts). */
   resetProvingRange(...args: RuntimeValue[]): RuntimeValue;
   setProvingTargetsMoving(...args: RuntimeValue[]): RuntimeValue;
+  /** (replay-drift-281) The debug surface's battle clock (game/battleClock.ts). */
+  setBattleTimeLimit(...args: RuntimeValue[]): RuntimeValue;
   /** The training battle's scripted shooters (273): a step's cue, and the angling arc's verdicts (game/state.ts). */
   cueTrainingActor(...args: RuntimeValue[]): RuntimeValue;
   /** The training battle's end and its checkpoint (273, game/state.ts). */
@@ -74,6 +76,7 @@ export function createSoloBattleRuntimeAccess(
     prepareNextOpeningRoute: (...args) => requireRuntime().prepareNextOpeningRoute(...args),
     resetProvingRange: (...args) => requireRuntime().resetProvingRange(...args),
     setProvingTargetsMoving: (...args) => requireRuntime().setProvingTargetsMoving(...args),
+    setBattleTimeLimit: (...args) => requireRuntime().setBattleTimeLimit(...args),
     cueTrainingActor: (...args) => requireRuntime().cueTrainingActor(...args),
     finishTrainingBattle: (...args) => requireRuntime().finishTrainingBattle(...args),
     setTrainingCheckpoint: (...args) => requireRuntime().setTrainingCheckpoint(...args),

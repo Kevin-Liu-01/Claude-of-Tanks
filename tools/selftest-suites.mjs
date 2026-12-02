@@ -373,6 +373,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // replay-lazy-276: the battle recorder behind its lazy chunk: idle before it loads, every tap and wrapped rule bound
     // after, a battle set up after the preload recorded from its first step
     'src/game/replayRecordingAccess.selftest.mjs',
+    // replay-drift-281: the recorder stages what the step reads behind it (a ruleset past the recorded battle actions, the dev
+    // battle hold, markStaged); the recorded clock stages nothing (no world)
+    'src/game/replay/replayRecorderStaging.selftest.mjs',
     // 276 (sim-det-trig): the fields a replay's state diff leaves out are the page's presentation and no simulation
     // module reads one (both drivers' import graph; a planted read, the clock and rosterState's sampler are named)
     'src/game/replay/replayPageOnly.selftest.mjs',
@@ -381,6 +384,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // replay-receipts-279: every mode with a battlefield variant (Frontline Assault's trenches) replays on its variant,
     // headless and through the indexer Worker's job; the Worker's old flat field drifts at step 600 (MANUAL 'sims')
     'src/game/replay/replayTerrainVariant.selftest.mjs',
+    // replay-drift-281: a battle ended by a receipt's clock under a planted stall schedule: the recorded clock replays
+    // bitwise; the raw ruleset write is staged; without the clock action, or the staging, it drifts (MANUAL 'sims')
+    'src/game/replay/replayDebugClock.selftest.mjs',
     'tools/first-party-concept-policy.selftest.mjs',
     'src/vehicles/arieteModernSpecs.selftest.mjs',
     'src/vehicles/suppliedSourceArmorRegistration.selftest.mjs',

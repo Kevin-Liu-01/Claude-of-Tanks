@@ -184,6 +184,10 @@ export const MANUAL_SUITES = Object.freeze({
     // 1200 steps recorded on its variant's shard, replayed headless and through the indexer Worker's job, and the
     // control on the Worker's old flat field (about 7 s of user CPU, peak 0.55 GiB under its own 1.5 GiB cap)
     'src/game/replay/replayTerrainVariant.selftest.mjs',
+    // replay-drift-281 (live 281: replay-ui-flow path B drifted at step 2400 at load 168-215): a battle ended by a receipt's
+    // clock, modelled as the page plays it (the frame loop's capped accumulator, a planted stall schedule): four battles
+    // and seven replays of ~1,400 steps
+    'src/game/replay/replayDebugClock.selftest.mjs',
     // round 8 Y4 (2026-11-02 audit, sm-fix, ROUND8 amendment 4): a couch battle's Battle Again through main's intent and
     // Garage handler, seated twice by the page's setupBattle (a page import, a world and the staged roster's anatomy: about
     // 4 s of user CPU at load 50-60); the replay rule and main's bindings stay default (battleEntryIntent, mainFlowPorts)

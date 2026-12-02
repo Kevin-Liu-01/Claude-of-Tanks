@@ -803,11 +803,12 @@ const devTrace = traceRequested
 // the battle recorder (docs/REPLAY.md): every solo battle's seat controls, actions and timeline marks, saved on leaving it
 const replayRecorder = replayRecording.recorder;
 // the solo runtime's calls that change a battle between two steps (a training cue, its checkpoint and end, the proving
-// ground's reset and moving targets): recorded as the battle's own actions, so its replay runs them before the same step
-const { resetProvingRange, setProvingTargetsMoving, cueTrainingActor, finishTrainingBattle, setTrainingCheckpoint } =
+// ground's reset and moving targets, the debug clock): recorded as the battle's actions, replayed before the same step
+const { resetProvingRange, setProvingTargetsMoving, setBattleTimeLimit, cueTrainingActor, finishTrainingBattle, setTrainingCheckpoint } =
   replayRecorder.wrapBattleRules({
     resetProvingRange: soloBattleRuntime.resetProvingRange,
     setProvingTargetsMoving: soloBattleRuntime.setProvingTargetsMoving,
+    setBattleTimeLimit: soloBattleRuntime.setBattleTimeLimit,
     cueTrainingActor: soloBattleRuntime.cueTrainingActor,
     finishTrainingBattle: soloBattleRuntime.finishTrainingBattle,
     setTrainingCheckpoint: soloBattleRuntime.setTrainingCheckpoint,
@@ -5314,6 +5315,8 @@ if (diagnosticsRequested) {
       aimState: driveTestController.aimState,
       fastForward: driveTestController.fastForward,
       slayEnemies: driveTestController.slayEnemies,
+      setBattleTimeLimit: (seconds: number) => Boolean(setBattleTimeLimit(game, seconds)),
+      markReplayStaged: replayRecorder.markStaged,
       startBattle: debugStartBattle,
       bakeMinimapForMap: async (mapId: string) => {
         const { awaitMapCaptureReadiness } = await import('./dev/mapCaptureReadiness.ts');

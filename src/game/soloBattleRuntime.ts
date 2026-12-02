@@ -22,6 +22,8 @@ export {
   setupBattle,
   simStep,
 } from './state.ts';
+// (replay-drift-281) the debug surface's battle clock, a recorded battle action
+export { setBattleTimeLimit } from './battleClock.ts';
 
 // The solo worlds' support and ground on the WebAssembly kernels (world/soloWorldKernels.ts, docs/RUST-KERNELS.md), on by
 // default: ?simKernels=ts keeps the TypeScript, ?simKernels=wasm-check runs both side by side. The module loads with this

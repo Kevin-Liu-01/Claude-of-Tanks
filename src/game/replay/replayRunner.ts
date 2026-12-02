@@ -20,6 +20,7 @@ import { pressSelfRight, requestHullAirSpin, requestHullTurbo } from '../../sim/
 import type { RuntimeValue } from '../../runtimeTypes.ts';
 import { createBus, createCollider, createGameState, cueTrainingActor, finishTrainingBattle, resetProvingRange, setProvingTargetsMoving,
   setTrainingCheckpoint, setupBattle, simStep } from '../state.ts';
+import { setBattleTimeLimit } from '../battleClock.ts';
 import { spawnTanks } from '../rosterState.ts';
 import { transitionAppPhase, type AppPhase } from '../appLifecycle.ts';
 import { useSoloConsumable } from '../soloConsumables.ts';
@@ -67,7 +68,8 @@ const RULES = { selectShell, repairAllModules, startMagazineReload, activateSpec
 
 /** The recorded battle actions' implementations (battleActions.ts RECORDED_BATTLE_RULES; battleActions.selftest.mjs keeps
  *  the two equal). */
-const BATTLE_RULES = { cueTrainingActor, setTrainingCheckpoint, finishTrainingBattle, resetProvingRange, setProvingTargetsMoving };
+const BATTLE_RULES = { cueTrainingActor, setTrainingCheckpoint, finishTrainingBattle, resetProvingRange, setProvingTargetsMoving,
+  setBattleTimeLimit };
 
 function stubVisual(): object {
   return { root: new Group(), setVisible() {}, syncFromState() {}, dispose() {}, recoilKick() {}, setDestroyed() {}, resetDestroyed() {} };
