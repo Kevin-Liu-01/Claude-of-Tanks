@@ -138,7 +138,7 @@ import { createWorldFramePresentationRuntime } from './world/worldFramePresentat
 import { createDugHeightFieldProxy, createLiveHeightFieldProxy } from './world/liveHeightFieldProxy.ts';
 import type { WaterDisturbance } from './world/shallowWater.ts';
 import { waterContactMaskAt } from './world/waterContactMask.ts';
-import { sceneWindOf } from './world/sceneWind.ts';
+import { mapAuthoredSky } from './world/mapAuthoredSky.ts';
 import type { GroundDisturbance } from './world/groundPressure.ts';
 import { tankContactRect } from './sim/tankContactShape.ts';
 import { publishedTrackContact } from './sim/trackContact.ts';
@@ -671,9 +671,8 @@ const currentWorld = () => worldRuntime?.current ?? null;
  */
 const withWorldCloudscape = <T extends MainWorld['config']['sky'] | null>(skyConfig: T): T => {
   const config: MapCompositionConfig | undefined = currentWorld()?.config;
-  // (2026-10-05: and the battlefield's scene wind, world/sceneWind.ts)
-  return skyConfig && config && config.sky === skyConfig
-    ? { ...skyConfig, ...(config.clouds ? { cloudscape: config.clouds } : {}), ...sceneWindOf(config as { id?: string }) } as T : skyConfig;
+  // (2026-10-05: and the battlefield's scene wind, world/sceneWind.ts; 281: one builder, world/mapAuthoredSky.ts)
+  return skyConfig && config && config.sky === skyConfig ? mapAuthoredSky(config) as T : skyConfig;
 };
 const currentHud = () => battleHudRuntime?.currentHud() ?? null;
 const currentDamagePanel = () => battleHudRuntime?.currentDamagePanel() ?? null;
@@ -2151,11 +2150,10 @@ const battleAtmosphere = createBattleAtmosphereAccess(() => ({
   getRenderer: () => renderer,
   getAuthoredPreset: () => {
     const config: MapCompositionConfig | undefined = currentWorld()?.config;
-    if (!config) return {};
-    const sky = config.sky ?? {};
     // round 71: the map's authored cloudscape (its `clouds` block) rides with its sky block so the volumetric
     // layer derives per map (cloudPresets.ts); the sky block itself stays byte-identical to the Garage's copy
-    return { ...sky, ...(config.clouds ? { cloudscape: config.clouds } : {}), ...sceneWindOf(config as { id?: string }) };
+    // (2026-10-05: and the scene wind; 281: one builder with the Studio's, world/mapAuthoredSky.ts)
+    return config ? mapAuthoredSky(config) : {};
   },
   applyPreset: (preset) => {
     sky.applyPreset(preset, scene);

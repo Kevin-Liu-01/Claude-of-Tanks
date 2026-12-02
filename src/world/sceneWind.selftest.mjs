@@ -10,6 +10,7 @@ import { MAP_IDS } from './maps/mapIds.ts';
 import { getMapConfig } from './maps/index.ts';
 import { resolveGroundReduxProfile } from './groundRedux.ts';
 import { SCENE_WIND, SCENE_WIND_VEER_DEG, sceneWindFor } from './sceneWind.ts';
+import { mapAuthoredSky } from './mapAuthoredSky.ts';
 import { CLOUDSCAPE_REGIMES } from '../engine/cloudscapes.ts';
 import { deriveCloudLayerPreset, loadCloudscapeLayers } from '../engine/cloudPresets.ts';
 import { DEFAULT_SKY_PRESET } from '../engine/sky.ts';
@@ -37,9 +38,9 @@ for (const id of MAP_IDS) {
   assert.ok(apart(row.dirDeg, dir) <= 0.51, `${id}: the surface wind ${row.dirDeg}° is its source's ${dir.toFixed(1)}° (re-derive the table)`);
   assert.ok(Math.abs(row.speed - speed) <= 0.051, `${id}: the speed ${row.speed} is its source's ${speed.toFixed(2)}`);
   // ---- the clouds' drift as the battle derives it (main.ts getAuthoredPreset: the cloudscape and the scene wind ride
-  // with the sky block; the Mars mode's own sky)
+  // with the sky block, world/mapAuthoredSky.ts; Mars' config sky is its preset)
   const wind = sceneWindFor(id);
-  const sky = { ...DEFAULT_SKY_PRESET, ...(id === 'mars' ? MARS_SKY_PRESET : cfg.sky ?? {}), ...(id !== 'mars' && cfg.clouds ? { cloudscape: cfg.clouds } : {}), sceneWind: wind };
+  const sky = { ...DEFAULT_SKY_PRESET, ...mapAuthoredSky(cfg) };
   const drift = norm(deriveCloudLayerPreset(sky).windDirRad * 180 / Math.PI);
   assert.ok(apart(drift, wind.surfaceDirDeg) <= 45, `${id}: the clouds drift toward ${drift.toFixed(0)}°, within 45° of the surface wind ${wind.surfaceDirDeg}°`);
   assert.ok(apart(drift, wind.surfaceDirDeg + SCENE_WIND_VEER_DEG) < 1e-6, `${id}: the surface wind veered by ${SCENE_WIND_VEER_DEG}°`);

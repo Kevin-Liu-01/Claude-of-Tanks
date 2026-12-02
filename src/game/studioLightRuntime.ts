@@ -20,9 +20,9 @@ import {
   planStudioLight, studioTimeLightsLamps, type StudioCloudIdentity, type StudioLight, type StudioLightLab, type StudioLightPlan,
   type StudioTimeOfDay,
 } from './studioLight.ts';
-import { MARS_SKY_PRESET } from '../engine/marsAtmosphere.ts';
 import { setVehicleReadabilityScale } from '../vehicles/vehicleReadability.ts';
 import type { MapSkyConfig } from '../world/maps/horizon.ts';
+import { mapAuthoredSky } from '../world/mapAuthoredSky.ts';
 import type { bakeHorizonRelief, HorizonReliefField } from '../world/horizonRelief.ts';
 import type { CloudscapeConfig } from '../engine/cloudscapes.ts';
 import { createNightLightingRuntime, type NightLightingBudget, type NightLightingRuntime } from '../engine/nightLightingRuntime.ts';
@@ -31,7 +31,7 @@ import { t } from '../ui/i18n.ts';
 interface StudioLightWorld {
   readonly mapId: string;
   readonly group: THREE.Object3D;
-  readonly config: { readonly sky?: MapSkyConfig; readonly clouds?: CloudscapeConfig };
+  readonly config: { readonly id?: string; readonly sky?: MapSkyConfig; readonly clouds?: CloudscapeConfig };
 }
 
 interface StudioLightRuntimeOptions {
@@ -122,11 +122,13 @@ function rebakeRingSun(ring: THREE.Mesh, texture: THREE.DataTexture, sun: THREE.
 }
 const AUTHORED_DAY = 'authored-day';
 
-/** The map's authored sky as the battle atmosphere starts from it (main.ts getAuthoredPreset; Mars's shared preset). */
+/**
+ * The map's authored sky as the battle atmosphere starts from it: the one builder main.ts's getAuthoredPreset calls
+ * (world/mapAuthoredSky.ts; Mars's config sky is its shared preset). (281) The scene wind rides with it, so the Studio's
+ * clouds and the media on their wind drift as the battle's (studioWind.selftest).
+ */
 export function studioAuthoredSky(world: StudioLightWorld): MapSkyConfig {
-  if (world.mapId === 'mars') return { ...MARS_SKY_PRESET };
-  const sky = world.config.sky ?? {};
-  return world.config.clouds ? { ...sky, cloudscape: world.config.clouds } : { ...sky };
+  return mapAuthoredSky(world.config);
 }
 
 function linearHex(hex: number): THREE.Color {
