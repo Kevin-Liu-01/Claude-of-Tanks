@@ -20,6 +20,8 @@ import { fileURLToPath } from 'node:url';
 import '../../../tools/tank-surface-collect.mjs';
 import { digestTankRoot, fleetRoster, ledgerBuildOptions } from '../../../tools/fleet-geometry-digest.mjs';
 import { COMBAT_ANATOMY_GROUP_LOADERS } from '../combatAnatomyLoaders.generated.ts';
+import { CREW_SEAT_GROUP_LOADERS } from '../crewSeatLoaders.generated.ts';
+import { combatAnatomyCalibration, registerCombatAnatomyCalibrations, registerCrewSeats } from '../combatAnatomyCalibrationRegistry.ts';
 import { getSpec } from '../specs.ts';
 import { createTank } from '../tankFactory.ts';
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
@@ -227,8 +229,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
 
+// (281) the committed row is the anatomy row joined with its crew seats (the seat table, crewSeatGroups), as the runtime
+// joins them (combatAnatomyCalibration): the row the generator wrote before 281, so a split that moves no seat moves no id
 const anatomy = {};
 for (const load of Object.values(COMBAT_ANATOMY_GROUP_LOADERS)) Object.assign(anatomy, (await load()).COMBAT_ANATOMY_CALIBRATIONS);
+for (const load of Object.values(CREW_SEAT_GROUP_LOADERS)) registerCrewSeats((await load()).CREW_SEATS);
+registerCombatAnatomyCalibrations(anatomy);
+for (const id of Object.keys(anatomy)) anatomy[id] = combatAnatomyCalibration(id);
 
 const rows = {};
 for (const id of fleetRoster()) {

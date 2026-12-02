@@ -20,7 +20,8 @@ import { createRequire } from 'node:module';
 import * as THREE from 'three';
 import { ALL_TANK_IDS, getSpec } from '../vehicles/specs.ts';
 import { COMBAT_ANATOMY_CALIBRATIONS } from '../vehicles/combatAnatomyCalibrations.ts';
-import { registerCombatAnatomyCalibrations } from '../vehicles/combatAnatomyCalibrationRegistry.ts';
+import { CREW_SEATS } from '../vehicles/crewSeats.generated.ts';
+import { registerCombatAnatomyCalibrations, registerCrewSeats } from '../vehicles/combatAnatomyCalibrationRegistry.ts';
 import { finalizeCombatAnatomy } from '../vehicles/combatAnatomy.ts';
 import { createFx } from './effects.ts';
 import { hullFireFrame } from './hullFireAnchor.ts';
@@ -30,6 +31,7 @@ const { createCanvas } = require('@napi-rs/canvas');
 globalThis.document ??= { createElement: () => createCanvas(1, 1) };
 
 registerCombatAnatomyCalibrations(COMBAT_ANATOMY_CALIBRATIONS);
+registerCrewSeats(CREW_SEATS); // (281) a calibration is its anatomy row joined with its seats
 
 const BOUND = 0.05; // of the hull's length
 const LICK_BASE_M = 0.8; // effects.ts LIVE_FIRE_LICK_BASE_M: a live fire's point stands this far under the hull's skin

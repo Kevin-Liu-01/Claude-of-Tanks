@@ -66,7 +66,7 @@ const SITES = [
   ['src/ui/deployScreen.ts', ["createLazyChunk(() => import('./deployObjectives.ts'))"], [/\bdrawer\s*\?\?=/]],
   ['src/engine/lighting.ts', ["createLazyChunk((): Promise<CasterProxyModule> => import('./shadowCasterProxies.ts'))"], [/\bcasterProxiesLoad\s*\?\?=/]],
   ['src/vehicles/vehicleMarkingSeatLoader.ts', ['createLazyChunk(() => load()'], [/\bpendingGroups\b/, /\breadyGroups\b/]],
-  ['src/vehicles/combatAnatomyCalibrationLoader.ts', ['createLazyChunk(() => load()'], [/\bpendingGroups\b/, /\breadyGroups\b/]],
+  ['src/vehicles/combatAnatomyCalibrationLoader.ts', ['createLazyChunk(() => importAll([load(), loadSeats()])'], [/\bpendingGroups\b/, /\breadyGroups\b/]],
   // (review round 2) the AC-130's airframe, which every frame's sync and the lens guns ask for, and the hero cards' one
   // load (their sheet had six boundaries in the game, each with its own state)
   ['src/game/gunshipVisual.ts', ["createLazyChunk((): Promise<AirframeModule> => import('./gunshipAirframe.ts')"], [/\bloading\s*\?\?=/]],
