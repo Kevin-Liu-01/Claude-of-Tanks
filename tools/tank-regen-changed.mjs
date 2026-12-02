@@ -49,7 +49,7 @@
 // Under COT_CAPTURE_PRIORITY=release (the integrator's release chain) CPU children run un-niced too
 // (tools/changed-only/childPriority.mjs, 267). A CPU child's limit is a budget of its process tree's CPU, not of wall
 // time, with a 30-minute no-progress cap for a hang (tools/changed-only/childBudget.mjs, 267).
-import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { emptyManifest, computeState, installDrift, MANIFEST_PATH, readManifest, readRowsAsync, recordStep, refreshComponents,
@@ -118,10 +118,32 @@ mkdirSync(qaDir, { recursive: true });
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const logPath = join(qaDir, `${stamp}.log`);
 const summary = { stamp, root, mode: CHECK ? 'check' : ALL ? 'all' : IDS ? 'ids' : 'changed', ...(IDS ? { ids: IDS } : {}), dryRun: DRY,
-  runs: [], passes: 0, final: null, verify: [], dependents: [], resolveSeconds: [] };
+  runs: [], passes: 0, final: null, verify: [], dependents: [], resolveSeconds: [], inheritedTriggers: { from: null, steps: [] } };
 const log = (line) => { console.log(line); appendFileSync(logPath, `${line}\n`); };
 // The summary is rewritten after every step, so a chain stopped part-way still records what it ran.
 const saveSummary = () => writeFileSync(join(qaDir, `${stamp}.json`), `${JSON.stringify(summary, null, 1)}\n`);
+/**
+ * (arch-37) The steps a chain that did not finish moved, which its pages never answered: a page runs only when a step in
+ * its `after` ran in its own chain, and every step's keys are stamped as it ends, so a chain that failed between a step and
+ * its pages (a world step, or the plates' bake, after icons) left them stale with nothing to rerun them. The newest earlier
+ * chain that wrote (no dry run, no --check) passes its moved steps, and those it inherited, to this one's pages; their
+ * checks are Node runs that write only what is stale. A chain that finished passes none.
+ */
+function inheritedTriggers() {
+  const earlier = readdirSync(qaDir).filter((name) => /^\d{4}-.*Z\.json$/.test(name) && name !== `${stamp}.json`).sort().reverse();
+  for (const name of earlier) {
+    let prior;
+    try { prior = JSON.parse(readFileSync(join(qaDir, name), 'utf8')); } catch { continue; }
+    if (prior.dryRun || prior.mode === 'check') continue;
+    if (prior.ok) return { from: null, steps: [] };
+    const steps = [...new Set([...(prior.inheritedTriggers?.steps ?? []), ...(prior.runs ?? []).filter((run) => run.code === 0).map((run) => run.step),
+      ...(prior.dependents ?? []).filter((entry) => entry.wrote).map((entry) => entry.step)])].sort();
+    return { from: prior.stamp ?? name, steps };
+  }
+  return { from: null, steps: [] };
+}
+// read before anything can refuse, so a chain that ran nothing still carries an earlier chain's triggers on
+if (!CHECK) summary.inheritedTriggers = inheritedTriggers();
 for (const name of ONLY ?? []) if (!stepByName(name)) throw new Error(`unknown step ${name}`);
 /** (268) A chain that leaves some step out (--steps, --no-gpu, --no-world): it writes only the lines of the steps it ran.
  *  (274) An opt-in step (the gate) runs only when --steps names it, and leaving it out is no partial chain: the plain chain
@@ -496,7 +518,7 @@ async function aggregates(list, label) {
  * run each one that would be checked is listed.
  */
 async function dependents(phase) {
-  const moved = new Set([...summary.runs.filter((run) => run.code === 0 || run.dryRun).map((run) => run.step),
+  const moved = new Set([...summary.inheritedTriggers.steps, ...summary.runs.filter((run) => run.code === 0 || run.dryRun).map((run) => run.step),
     ...summary.dependents.filter((entry) => entry.wrote || entry.dryRun).map((entry) => entry.step)]);
   // (arch-36) a dependent of the world steps (phase 'world': the minimap plates) runs after them; the others after the tank steps
   for (const dependent of DEPENDENTS.filter((entry) => (entry.phase ?? 'fleet') === phase)) {
@@ -639,6 +661,9 @@ try {
   await preflight(planned, upfrontPlan(planned), { refusal: true });
   if (CHECK) await checkAll();
   else {
+    if (summary.inheritedTriggers.steps.length) {
+      log(`[regen] the chain of ${summary.inheritedTriggers.from} did not finish after ${summary.inheritedTriggers.steps.join(', ')} moved: their pages are checked here`);
+    }
     if (!DRY) await rigBootstrap();
     if (!DRY) await aggregates(PRE_AGGREGATES, 'pre');
     await cpuFixpoint(ALL || !!IDS);

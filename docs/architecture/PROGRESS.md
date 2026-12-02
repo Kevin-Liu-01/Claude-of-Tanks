@@ -783,5 +783,17 @@ One entry per round: what was found, what changed, the checks run and what the p
     fleet phase it runs before the world page is rewritten and is left stale); dependents.selftest pins the order, the
     triggers and F3 (control: a fixture table where a page after a world-only page is world-only and one with a fleet
     trigger is not).
+- Independent review of 3/n and 4/n (5/n): no ordering defect. Taken:
+  - A chain that failed between a step and its pages (a world step or the plates' bake failing after icons ran) left the
+    Field Manual stale for good: the steps are stamped as they end, so the rerun ran none and triggered no page. 4/n
+    widened the window that the plates already had after collision. A chain now reads the newest earlier writing chain's
+    summary, and if that chain did not finish, its moved steps (and those it inherited) trigger this chain's pages too; their
+    checks write only what is stale. Receipt: chain.selftest's resume case (the plates' bake fails; the rerun runs no step,
+    inherits seats and collision, and both world pages end current). Planted: without the failed chain's record, the rerun
+    checks no page and both stay stale.
+  - V2's planted whole-rows writer is now in the receipt (a copy of the bake's writer as it shipped before 3/n); it had
+    been run by hand only.
+  - The phase assertion in dependents.selftest passed for any world-phase entry; it now fails a fleet-phase page that
+    follows a world-phase one (and reads a missing phase as fleet).
 - check:bundle on 3/n: PASS at 166 game requests, the game page 2,979 bytes lighter than with the whole index, and no world
   key in the vehicleActions chunk.

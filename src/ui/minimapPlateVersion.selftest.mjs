@@ -6,7 +6,8 @@
 //    12-hex digest and no other field.
 // V2 one plate's bytes changed and its index written (the bake's own placePlate and writePlates, on a temp copy) moves
 //    exactly that map's URL from the real URL module; the same bytes placed again move none, and with their world keys
-//    moved they leave the client file's bytes as they were (Main 2026-12-02: the boot chunk re-hashes only for new bytes). Planted: the URL module with
+//    moved they leave the client file's bytes as they were (Main 2026-12-02: the boot chunk re-hashes only for new bytes;
+//    planted: the writer as it shipped before, whole rows in the client file, moves it). Planted: the URL module with
 //    the shared revision restored (the pre-arch-37 line) fails V1, and its bump moves every URL, which the judge rejects.
 // V3 an explicit version and the base URL are honoured; a map with no row carries no version.
 // V4 no module under src/ writes a plate URL by hand (every one goes through minimapAssetUrl).
@@ -75,6 +76,20 @@ try {
   writePlates(tree, index, [...MAP_IDS]);
   assert.ok(readPlates(tree).plates[MAP_IDS[0]].worldKey.endsWith('-moved'), 'V2 setup: the rows carry the moved world keys');
   assert.ok(readFileSync(versionsPath).equals(committedClient), 'V2: world keys moved over the same bytes leave the client file as it was');
+  // planted: the writer as it shipped before 3/n (the client carries whole rows, world keys too) moves the client file
+  const TOOL = resolve(root, 'tools/minimap-plates.mjs'), toolSource = readFileSync(TOOL, 'utf8');
+  const SHIP = '[map, clientVersion(row.sha256)]';
+  assert.equal(toolSource.split(SHIP).length, 2, 'planted setup: the writer derives each client version once, by this line');
+  const plantedTool = join(temp, 'minimap-plates.planted.mjs');
+  writeFileSync(plantedTool, toolSource.replace(SHIP, '[map, row]')
+    .replace("'./changed-only/fingerprint.mjs'", `'${pathToFileURL(resolve(root, 'tools/changed-only/fingerprint.mjs')).href}'`));
+  const oldWriter = await import(pathToFileURL(plantedTool).href);
+  const plantedIndex = readPlates(tree);
+  for (const map of MAP_IDS) oldWriter.placePlate(tree, plantedIndex, map, readFileSync(join(root, PLATES_DIR, `${map}.webp`)), { [map]: `${keys[map]}-again` });
+  oldWriter.writePlates(tree, plantedIndex, [...MAP_IDS]);
+  assert.ok(!readFileSync(versionsPath).equals(committedClient), 'planted: a client file with whole rows moves when only the world keys do');
+  writePlates(tree, plantedIndex, [...MAP_IDS]);
+  assert.ok(readFileSync(versionsPath).equals(committedClient), 'V2: the shipped writer puts the digests-only file back');
   const planted = MAP_IDS[Math.floor(MAP_IDS.length / 2)];
   const bytes = Buffer.from(readFileSync(join(root, PLATES_DIR, `${planted}.webp`)));
   bytes[bytes.length - 1] ^= 1;

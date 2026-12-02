@@ -176,6 +176,8 @@ put(B, 'tools/gen-plates.mjs', [
   "import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';",
   "const world = existsSync('server/world-collision-manifests/index.json') ? readFileSync('server/world-collision-manifests/index.json', 'utf8') : '';",
   'const out = `${JSON.stringify({ world: world.length, sum: [...world].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) })}\n`;',
+  // COT_FIXTURE_PLATES_FAIL=1: the bake fails (arch-37: the chain stops between its world step and its pages)
+  "if (process.argv.includes('--write') && process.env.COT_FIXTURE_PLATES_FAIL === '1') { console.error('plates: bake failed'); process.exit(1); }",
   "if (process.argv.includes('--write')) { mkdirSync('docs', { recursive: true }); writeFileSync('docs/plates.json', out); }",
   "else if ((existsSync('docs/plates.json') ? readFileSync('docs/plates.json', 'utf8') : '') !== out) { console.error('plates: stale'); process.exitCode = 1; }", ''].join('\n'));
 // (arch-37) A page built from a tank page and the world page (the Field Manual from the icons manifest, the objectives and
@@ -355,6 +357,30 @@ assert.deepEqual(atlasEarly.dependents.map((entry) => `${entry.step}:${entry.wro
   'F2 control: the fleet-phase page ran before the world page was rewritten');
 assert.notEqual(atlasCheck(ATLAS), 0, 'F2 control: a page that reads the world page, run before it, is left stale');
 rmSync(ATLAS, { recursive: true, force: true });
+// (arch-37, review) a chain that fails between a step and its pages: the steps are stamped, so a plain rerun runs none of
+// them; it inherits the failed chain's moved steps and its pages are checked and written
+const resume = async (dropFailed) => {
+  const dir = join(base, dropFailed ? 'resume-control' : 'resume');
+  cpSync(B, dir, { recursive: true });
+  rmSync(join(dir, '.qa-dev'), { recursive: true, force: true });
+  put(dir, 'src/vehicles/profiles/turretKit.ts', 'export const TURRET = 3;\n');
+  const failed = await runChain(dir, ['--no-gpu', '--jobs=1'], { ...env, COT_FIXTURE_PLATES_FAIL: '1' });
+  assert.notEqual(failed.status, 0, 'resume setup: the plates bake fails the chain');
+  if (dropFailed) rmSync(join(dir, '.qa-dev/changed-only'), { recursive: true, force: true });
+  const rerun = await chain(dir);
+  const pages = [platesCheck(dir), atlasCheck(dir)];
+  rmSync(dir, { recursive: true, force: true });
+  return { rerun, pages };
+};
+const resumed = await resume(false);
+assert.deepEqual(resumed.rerun.runs, [], 'resume: the failed chain\'s steps are stamped, so the rerun runs none');
+assert.ok(resumed.rerun.inheritedTriggers.steps.includes('collision') && resumed.rerun.inheritedTriggers.steps.includes('seats'),
+  `resume: the rerun inherits the failed chain's moved steps (${resumed.rerun.inheritedTriggers.steps.join(', ')})`);
+assert.deepEqual(resumed.pages, [0, 0], 'resume: the pages the failed chain left are current after the rerun');
+const resumeControl = await resume(true);
+assert.deepEqual(resumeControl.rerun.dependents, [], 'resume control: without the failed chain\'s record the rerun checks no page');
+assert.deepEqual(resumeControl.pages.map((code) => code !== 0), [true, true], 'resume control: and both pages stay stale');
+assert.deepEqual(noop.dependents, [], 'resume: a chain after one that finished inherits nothing (the unchanged run above)');
 assert.notDeepEqual(snapshot(C), quiet, 'the edit moved rows');
 for (const name of ['controls', 'fills', 'seats']) {
   const ids = new Set(ranIds(changedRun, name));

@@ -44,7 +44,9 @@ const order = DEPENDENTS.map((entry) => entry.name);
 for (const entry of DEPENDENTS) {
   for (const name of entry.after.filter((after) => order.includes(after))) {
     assert.ok(order.indexOf(name) < order.indexOf(entry.name), `F2: ${entry.name} comes after the dependent ${name} it follows`);
-    assert.ok(DEPENDENTS.find((other) => other.name === name).phase === entry.phase || entry.phase === 'world', `F2: ${entry.name} runs no earlier than ${name}'s phase`);
+    const phaseOf = (dependent) => dependent.phase ?? 'fleet';
+    assert.ok(phaseOf(entry) === 'world' || phaseOf(DEPENDENTS.find((other) => other.name === name)) === 'fleet',
+      `F2: ${entry.name} (fleet phase) follows ${name}, which runs after the world steps`);
   }
 }
 // F3: --no-world skips the pages that answer to the world steps alone
