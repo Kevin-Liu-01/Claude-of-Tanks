@@ -158,10 +158,19 @@ try {
   // the fx lights' light on the hull: ON minus OFF, through an isolated warm (the tree's module and the pre-281 one) and
   // through a plain render of the battle frame
   report.lighting = await page.evaluate(async (beforeUrl, wantFrames) => {
-    const THREE = window.__flrThree, R = window.__DEBUG.renderer, S = window.__DEBUG.scene, camera = window.__DEBUG.camera;
+    const THREE = window.__flrThree, R = window.__DEBUG.renderer, S = window.__DEBUG.scene;
     const hull = window.__DEBUG.game?.player?.visual?.root;
     const fx = S.children.find((child) => child.name === 'fx');
     if (!hull || !fx) return { error: `no ${hull ? 'fx root' : 'player hull'}` };
+    // a fixed frame: the hull from a three-quarter view in its own frame (the battle camera's framing varies run to run:
+    // a control load framed a different view, 17% of the OFF frame changed), with the battle camera's layers
+    const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 600);
+    camera.layers.mask = window.__DEBUG.camera.layers.mask;
+    hull.updateWorldMatrix(true, false);
+    camera.position.copy(hull.localToWorld(new THREE.Vector3(6, 4, 7)));
+    const aim = new THREE.Vector3(); hull.getWorldPosition(aim); aim.y += 1;
+    camera.lookAt(aim);
+    camera.updateMatrixWorld(true);
     const lights = [];
     fx.traverse((object) => { if (object.isLight) lights.push(object); });
     const tree = await import('/src/engine/deploymentWarm.ts');
@@ -232,13 +241,17 @@ try {
     + `${JSON.stringify(e.collateralBy)}), ${e.heavyOtherDraws} outside; fx lights missing in ${e.lightsMissing} of ${e.lightsChecked}; `
     + `warm lighting lit ${(w.litTree * 100).toFixed(2)}% / before ${(w.litBefore * 100).toFixed(2)}%, A/B ${(w.ab * 100).toFixed(3)}% `
     + `(noise ${(w.noise * 100).toFixed(3)}%); battle lit ${(report.lighting.battle.lit * 100).toFixed(2)}%`);
-  assert.deepEqual(report.errors, [], 'no page errors');
-  assert.ok(e.warmRendersPlanted >= 20, `the entry ran >= 20 warm renders with the plant in place (${e.warmRendersPlanted})`);
-  assert.equal(e.lightsMissing, 0, 'every warm render had both fx lights on its drawn path');
-  assert.ok(w.litTree >= 0.01 && w.litBefore >= 0.01, 'the fx lights light the hull in the warm');
-  assert.ok(report.lighting.battle.lit >= 0.01, 'the fx lights light the battle frame');
-  assert.ok(w.ab <= w.noise + 0.001, `the warm's lighting is the pre-281 warm's (A/B ${w.ab}, noise ${w.noise})`);
-  assert.equal(e.collateral, 0, 'no other root\'s cohort drew the planted mesh under the fx veil');
+  // every check is read (a control's red names its collateral draws whatever else it misses)
+  const failed = [];
+  const check = (ok, what) => { if (!ok) failed.push(what); };
+  check(report.errors.length === 0, `no page errors (${report.errors.length})`);
+  check(e.warmRendersPlanted >= 20, `the entry ran >= 20 warm renders with the plant in place (${e.warmRendersPlanted})`);
+  check(e.lightsMissing === 0, `every warm render had both fx lights on its drawn path (${e.lightsMissing} missed)`);
+  check(w.litTree >= 0.01 && w.litBefore >= 0.01, 'the fx lights light the hull in the warm');
+  check(report.lighting.battle.lit >= 0.01, 'the fx lights light the battle frame');
+  check(w.ab <= w.noise + 0.001, `the warm's lighting is the pre-281 warm's (A/B ${w.ab}, noise ${w.noise})`);
+  check(e.collateral === 0, `no other root's cohort drew the planted mesh under the fx veil (${e.collateral} draws)`);
+  assert.deepEqual(failed, [], failed.join('; '));
   report.pass = true;
 } catch (error) {
   report.pass = false;
