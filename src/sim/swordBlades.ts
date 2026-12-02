@@ -165,17 +165,47 @@ function hullMatrix(out: Matrix4, x: number, y: number, z: number, yaw: number, 
   return out.compose(_pos.set(x, y, z), _quat, _one);
 }
 
-/** The blade's frame: hull · T(turretPivot) · Ry(yaw) · T(gunPivot) · Rx(−pitch); the blade runs along its +Z. */
+/**
+ * Where a hull's blade turns (hull frame, m): the turret's pivot and, from it, the gun's trunnion, where the barrel was.
+ * A turretless hull (a casemate: its gun is built into the hull, its pivot inside it) has a post on its roof instead:
+ * the pivot over the armour's turret pivot at the hull's top (its highest hull plate), the trunnion `ROOF_POST_M` above.
+ * The drawn blade reads the same mount (fx/swordBladeModel.ts), so what is drawn is what strikes.
+ */
+export interface BladeMount {
+  readonly pivot: readonly [number, number, number];
+  readonly trunnion: readonly [number, number, number];
+  readonly roofPost: boolean;
+}
+export const ROOF_POST_M = 0.3;
+const _mounts = new WeakMap<ArmorModel, BladeMount>();
+const NO_ARMOR_MOUNT: BladeMount = Object.freeze({ pivot: [0, 1.5, 0] as const, trunnion: [0, 0.25, 0.5] as const, roofPost: false });
+export function bladeMount(armor: ArmorModel | null | undefined): BladeMount {
+  if (!armor) return NO_ARMOR_MOUNT;
+  let mount = _mounts.get(armor);
+  if (mount) return mount;
+  const tp = armor.turretPivot ?? [0, 1.5, 0], gp = armor.gunPivot ?? [0, 0, 0];
+  if (armor.turretless) {
+    let top = tp[1] ?? 1.5;
+    for (const plate of armor.hullPlates ?? []) for (const v of plate.verts) top = Math.max(top, v[1]);
+    mount = Object.freeze({ pivot: [tp[0] ?? 0, top, tp[2] ?? 0] as const, trunnion: [0, ROOF_POST_M, 0] as const, roofPost: true });
+  } else {
+    mount = Object.freeze({ pivot: [tp[0] ?? 0, tp[1] ?? 0, tp[2] ?? 0] as const,
+      trunnion: [gp[0] ?? 0, gp[1] ?? 0, gp[2] ?? 0] as const, roofPost: false });
+  }
+  _mounts.set(armor, mount);
+  return mount;
+}
+
+/** The blade's frame: hull · T(pivot) · Ry(yaw) · T(trunnion) · Rx(−pitch) (bladeMount); the blade runs along its +Z. */
 function bladeMatrix(out: Matrix4, hull: BladeHull, blade: BladeState): Matrix4 {
   const s = hull.state;
   hullMatrix(out, s.pos.x, s.pos.y, s.pos.z, s.yaw, s.visualPitch, s.visualRoll);
-  const tp = hull.spec.armor?.turretPivot ?? [0, 0, 0];
-  const gp = hull.spec.armor?.gunPivot ?? [0, 0, 0];
+  const { pivot, trunnion } = bladeMount(hull.spec.armor);
   matrixRotationY(_mA, blade.yaw);
-  _mA.setPosition(tp[0] ?? 0, tp[1] ?? 0, tp[2] ?? 0);
+  _mA.setPosition(pivot[0], pivot[1], pivot[2]);
   out.multiply(_mA);
   matrixRotationX(_mA, -blade.pitch);
-  _mA.setPosition(gp[0] ?? 0, gp[1] ?? 0, gp[2] ?? 0);
+  _mA.setPosition(trunnion[0], trunnion[1], trunnion[2]);
   return out.multiply(_mA);
 }
 
@@ -205,9 +235,9 @@ export function stepBladeAim(hull: BladeHull, blade: BladeState, rules: SwordRul
     const diff = wrapPi(want - blade.yaw);
     blade.yaw = wrapPi(blade.yaw + Math.max(-step, Math.min(step, diff)));
     const flat = Math.sqrt(dx * dx + dz * dz);
-    const tp = hull.spec.armor?.turretPivot;
+    const { pivot, trunnion } = bladeMount(hull.spec.armor);
     const wantPitch = Math.max(rules.pitchMinDeg * DEG, Math.min(rules.pitchMaxDeg * DEG,
-      detMath.atan2(aim.y - (s.pos.y + (tp?.[1] ?? 1.5)), Math.max(flat, 1e-6)) - s.visualPitch));
+      detMath.atan2(aim.y - (s.pos.y + pivot[1] + trunnion[1]), Math.max(flat, 1e-6)) - s.visualPitch));
     const pitchStep = rules.pitchDegS * DEG * dt;
     blade.pitch += Math.max(-pitchStep, Math.min(pitchStep, wantPitch - blade.pitch));
   }

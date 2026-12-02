@@ -1883,6 +1883,8 @@ void document.fonts?.ready.then(() => revealRow(vehicleList.querySelector<HTMLEl
 window.__TANK_GALLERY = {
   get ready() { return !!window.__TANK_GALLERY_READY; },
   get count() { return records.length; },
+  /** The shown tank's root (probes that dress the model in place: tools' stills, e.g. Sword Tanks' blade). */
+  get visualRoot() { return visual?.root ?? null; },
   loadTank,
   setMode,
   frameView,
