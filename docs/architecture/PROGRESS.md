@@ -588,3 +588,29 @@ One entry per round: what was found, what changed, the checks run and what the p
   - The rename table, codemod, scans and suites receipts pass.
 - Next (arch-32): the capture recipes. Their base catalog is an empty stub, and its generator throws on the retired
   showcase-r1 manifest. The live recipes are the production manifest's 33.
+
+## Round 32: arch-32, the capture recipes read one source (T-gen-4, 2026-12-01)
+
+- The defect: the docs page and the media archive fetched two catalogs for the Scene Studio recipes.
+  - The base catalog `public/media/capture-recipes-r1.json` had been an empty stub since the site fifty retired the
+    showcase on 10-12.
+  - Its generator `tools/marketing-shots/build-capture-recipes.mjs` threw on the missing showcase-r1 manifest.
+  - The live recipes are the production batch's (`public/media/production-r1/manifest.json`, 33 recipes over 99 media).
+- Cutover:
+  - `src/presentation/captureRecipes.ts` reads the batch's manifest alone. A missing, offline or HTML-fallback batch reads
+    as no recipes, never an error. Until now the required stub's failure rejected the load, but no source is required now.
+  - Deleted: the stub, its generator and `npm run showcase:recipes`. `showcase:publish` keeps the publisher.
+  - `retire.mjs` drops its stub branch, and media-freshness drops the stub's allowlist row. The media-281 lane was told
+    first, through Main, and confirmed no collision.
+  - SHOWCASE-LIBRARY no longer cites it. The dated history docs are left as written.
+- Pass rules (~/cot-lanes/arch-governance/r32/PASS-RULES.md), in `optionalProduction.selftest`:
+  - The catalog is exactly the batch's media and recipes, in one fetch.
+  - A planted capture-recipes-r1.json is never requested and its recipe never served.
+  - A missing batch reads as none.
+  - Control: the two-source loader fails the same judge, on the stub read and on the extra fetch.
+- Equivalence (r32/equivalence.mjs): origin/main's loader over the committed stub and this checkout's batch gives the
+  same catalog as the new one, 99 media and 33 recipes. Fetches go from 2 to 1.
+- Results:
+  - `npm run test:lane` passes 184 receipts with 0 own reds. The three reds are inherited from the base: selftest-tiers
+    (TEST-AUDIT, owed at merge), og-images and media-freshness's rounds.
+  - test:recommend's world subset and `browser --only=replay-ui-flow` pass, and so does typecheck.
