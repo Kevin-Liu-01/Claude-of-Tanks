@@ -36,22 +36,32 @@ import { crewArmour, crewFallbackLadders, crewPostureLadders, crewShell, shapeSu
 // under the sharpened turret (untrimmed before it; the Mk 2's commander already 6 mm). Read from the 269 regen 933f8820bf.
 // 274.0 regen: the 274 turret-deck seat (turret-deck-gate-274b and its fixes) leaves the leopard2_proto driver untrimmed and trims the
 // kf51_evo commander 21 mm (was 17 mm).
+// Units (281): every value here, and every "N mm" in the history above, is the share of the body outside the measured
+// shell at the best placement (crew-seat-fit.mjs ROUND3(outside); "21 mm" read 0.021, 2.1 %), not a depth in mm.
+// 281 (seat-search-279, Main's ruling (a) 2026-12-02): the crewSeats bootstrap fa6c244d40 seats under 279's clear-first
+// best effort (bestEffortPlacement ranks stations clear at MARGIN + CLEARANCE_M first, then by inside share), so twelve
+// trimmed stations on eleven ids keep more clearance and leave a larger share outside. All twelve at modules+crew,
+// postures held, no new trimmed station: ua_m2a3_bradley commander 0.061 -> 0.075 and gunner 0.06 -> 0.07, olifant_mk1b commander 0.009 ->
+// 0.019, x1_pioneiro radioOperator 0.009 -> 0.018, kf51_evo commander 0.021 -> 0.025, kf51_panther commander 0.035 ->
+// 0.039, kf41_lynx gunner 0.047 -> 0.049, t72b3_qilin gunner 0.077 -> 0.079, type96_72_long gunner 0.079 -> 0.081,
+// m46_patton driver 0.016 -> 0.018, olifant_mk2 commander 0.006 -> 0.008, k2_black_panther commander 0.004 -> 0.005
+// (the three other trimmed stations hold).
 const TRIMMED = Object.freeze({
-  'm46_patton/driver': 0.016,
+  'm46_patton/driver': 0.018,
   'leclerc_xlr/driver': 0.013,
   't72b3m_hetman_ii/driver': 0.001,
-  'type96_72_long/gunner': 0.079,
-  'k2_black_panther/commander': 0.004,
-  'kf51_evo/commander': 0.021,
-  'kf51_panther/commander': 0.035,
-  'kf41_lynx/gunner': 0.047,
-  't72b3_qilin/gunner': 0.077,
-  'olifant_mk1b/commander': 0.009,
-  'olifant_mk2/commander': 0.006,
-  'ua_m2a3_bradley/commander': 0.061,
-  'ua_m2a3_bradley/gunner': 0.06,
+  'type96_72_long/gunner': 0.081,
+  'k2_black_panther/commander': 0.005,
+  'kf51_evo/commander': 0.025,
+  'kf51_panther/commander': 0.039,
+  'kf41_lynx/gunner': 0.049,
+  't72b3_qilin/gunner': 0.079,
+  'olifant_mk1b/commander': 0.019,
+  'olifant_mk2/commander': 0.008,
+  'ua_m2a3_bradley/commander': 0.075,
+  'ua_m2a3_bradley/gunner': 0.07,
   'x1_pioneiro/driver': 0.011,
-  'x1_pioneiro/radioOperator': 0.009,
+  'x1_pioneiro/radioOperator': 0.018,
 });
 
 assert.deepEqual(crewPostureLadders('leo2a6', 'leopard', 'driver', 'hull'), ['driverReclined']);
