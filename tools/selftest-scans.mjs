@@ -172,6 +172,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/id-list.selftest.mjs': lists('tools/*.mjs'),
   // arch-36: every tool, for a game-page server built inline without the cot-i18n plugin
   'tools/game-page-servers.selftest.mjs': lists('tools/*.mjs'),
+  // arch-36: the plate index reads release/fingerprints.tsv through readManifest; it computes no state through fingerprint.mjs
+  'tools/minimap-plates.mjs': none('readManifest(root) from changed-only/fingerprint.mjs: one named file, nothing listed'),
   // 256 (owner: "no more object containns"): every module, sheet and page, for a contain fit or an unfocused cover
   'tools/image-fit-lint.mjs': lists('src/**/*.{ts,css}', 'site/**/*.html'),
   // 254 (interaction census, part D): every module and static page, for a choose-one built outside the picker

@@ -684,3 +684,42 @@ One entry per round: what was found, what changed, the checks run and what the p
 - Results: `npm run test:lane` (base arch-34) passed 97 of 100. The own red is selftest-tiers (TEST-AUDIT, owed at
   merge). fresh (arch-34's ridingParts never recorded) and media-freshness are inherited. og-images now passes.
   Typecheck is clean.
+
+## Round 36: arch-36, the renders arch-35 left: minimaps, share cards, field guide (T-gen-4, 281, 2026-12-02)
+
+- The class, continued from round 35: renders and browser-made files no check could tell stale from current. Round 35
+  pinned the ones a Node check could hold; this round ran the renders the disk had held (Main's ping at 53 GB).
+- Minimaps (2/n, 3/n), on Main's gates, written before measuring (r36 PASS-RULES G1–G3):
+  - The bake had not run since 11-21: it built its own Vite server with `configFile: false`, so the cot-i18n plugin never
+    loaded, and the page 500ed on `virtual:cot-i18n-fleet` before the first plate. It now takes the page-booting tools'
+    shared options (`mapProbeServerOptions`). `game-page-servers.selftest` keeps any tool from serving the game page that
+    way again (control: the bake as it stood).
+  - G1: two bakes of one tree agree byte for byte on all 33 plates. G3: a full bake holds the render lock 261–295 s.
+  - G2: a plant inside one map's square (the Cinder Cone knoll) moves that plate alone. Three earlier plants missed the
+    plate's inputs (two sat in the map's `horizon` block, outside the square the capture frames; one in the fallback
+    palette), so G2 is judged on the fourth.
+  - The dependent: `public/minimaps/plates.json` stamps each plate with its bytes and the collision step's in-key for its
+    map. `bake-minimap-assets --check` (no browser) lists the stale plates; `--stale` bakes those maps alone and writes a
+    plate only when its bytes changed. DEPENDENTS gains `minimaps` (after collision, render hold, phase `world`), and the
+    chain runs world-phase dependents after the world steps.
+    - Receipts: `minimap-plates.selftest` (D1, D2, with controls); chain.selftest D3 (a world-phase dependent ends
+      current with the world step's output; planted: run before the world steps, it is left stale).
+  - The committed plates (10-15..10-22) differed from today's world on every map (steppe 29 % of pixels): all 33 are
+    re-baked and indexed, and `MINIMAP_RASTER_REVISION` moves to `north-up-v25-world281`.
+- Share cards (1/n): `og-cards.pins.json` keys each of the 44 renders to its HTML (title, framing, lockup, font), its
+  source's recorded digest (`mediaDigest`, so no staging folder is read) and the render code. `--check` holds every card
+  with no browser (O1, O2 with controls). The first pinned render found docs-battlefields stale since the 11-30 map
+  re-shoot (8 % of pixels); all 44 are re-rendered, since only that makes the pins true.
+- Field guide (4/n): the 13 photographs re-taken on their per-scene pins; the row joins generated-freshness.
+- arch-30b (2/n, ae50a89c7b, on its READY tip): the rows proof compares written JSON with its `generatedAt` stamps
+  masked (R18, control: a stamp under another name reads unstable), the TESTS-OWED ledger item.
+- Left:
+  - Per-plate cache versions: a partial re-bake keeps the shared raster revision, so a changed plate reaches a visitor
+    within the hour's max-age and the day's stale-while-revalidate. A per-map version (the index's sha) is a runtime
+    change, proposed to Main.
+  - The renderer, materials and textures a plate, card or photograph draws with are not keyed (GPU world keys,
+    TESTS-OWED).
+  - Pre-existing: origin/main reads centering and icons due for all 313 ids (their tool keys), before this round.
+- Results: `npm run test:lane` (base arch-35), 194 receipts. Own reds: selftest-scans (minimap-plates.mjs undeclared,
+  fixed in 5/n and passing) and selftest-tiers (TEST-AUDIT, owed at merge). fresh and media-freshness are inherited. The
+  warranted manual checks (`test:recommend` on arch-35: fleet, ui, browser, world, each `--only`) pass; typecheck is clean.
