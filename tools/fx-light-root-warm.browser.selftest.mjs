@@ -81,10 +81,11 @@ try {
 
   // the plant and the draw reads, before the entry
   report.installed = await page.evaluate(async () => {
-    // the page's own three (the module instance the app draws with)
-    const url = performance.getEntriesByType('resource').map((entry) => entry.name)
-      .find((name) => /\/node_modules\/\.vite\/deps\/three\.js(\?|$)/.test(name));
-    if (!url) return { error: 'no three module among the page resources' };
+    // the page's own three (the module instance the app draws with): the exact URL main.ts imports it by (the dev server's
+    // prebundle and its version query; a different query would be a second three)
+    const served = await (await fetch('/src/main.ts')).text();
+    const url = /["'](\/node_modules\/\.vite\/deps\/three\.js(?:\?[^"']*)?)["']/.exec(served)?.[1];
+    if (!url) return { error: 'main.ts as served imports no prebundled three' };
     const THREE = window.__flrThree = await import(url);
     Error.stackTraceLimit = 80;
     const R = window.__DEBUG.renderer, S = window.__DEBUG.scene;
