@@ -84,7 +84,7 @@ try {
     // the page's own three (the module instance the app draws with): the exact URL main.ts imports it by (the dev server's
     // prebundle and its version query; a different query would be a second three)
     const served = await (await fetch('/src/main.ts')).text();
-    const url = /["'](\/node_modules\/\.vite\/deps\/three\.js(?:\?[^"']*)?)["']/.exec(served)?.[1];
+    const url = /["'](\/(?:[^"']*\/)?\.vite\/deps\/three\.js(?:\?[^"']*)?)["']/.exec(served)?.[1];
     if (!url) return { error: 'main.ts as served imports no prebundled three' };
     const THREE = window.__flrThree = await import(url);
     Error.stackTraceLimit = 80;
@@ -143,7 +143,7 @@ try {
       return direct.call(this, camera, scene, geometry, material, object, group);
     };
     window.__DEBUG.battleHold.set(true);
-    return { three: url.replace(/^.*\/node_modules/, 'node_modules'), fxInScene: !!fxRoot() };
+    return { three: url, fxInScene: !!fxRoot() };
   });
   assert.ok(!report.installed?.error, report.installed?.error);
 
