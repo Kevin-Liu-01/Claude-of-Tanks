@@ -26,7 +26,8 @@ function streetRows(mapId, file) {
 const FRESHNESS = Object.freeze([
   { artifact: 'public/sitemap.xml', check: ['tools/generate-locale-sitemap.mjs', '--check'] },
   { artifact: 'src/presentation/fleetWall.json', check: ['tools/home-premiere.mjs'] },
-  { artifact: 'public/brand/*.svg', check: ['tools/brand-marks.mjs', '--check'] },
+  // (arch-35) the SVG masters, and the rasters held to them by the source digest the manifest records (no browser)
+  { artifact: 'public/brand/* (SVG masters, rasters, manifest, icos)', check: ['tools/brand-marks.mjs', '--check'] },
   { artifact: 'src/world/maps/poldersVillage.ts', check: streetRows('polders', 'src/world/maps/poldersVillage.ts') },
   { artifact: 'src/world/maps/steinburgRows.ts', check: streetRows('urban', 'src/world/maps/steinburgRows.ts') },
 ]);
