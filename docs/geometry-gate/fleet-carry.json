@@ -27,6 +27,14 @@
     "size": 4
    }
   },
+  "anatomyFidelity": {
+   "fidelity kf51_evo": {
+    "birth": "419a2fba4a",
+    "class": "the KF51 Evo's drawn turret roof stands over the sim's combat plates (a ray meets the drawn roof first where traceTank strikes the hull hatch or nothing) since its ifv-kf51-modern-267 rebuild",
+    "note": "2 rays: ray 2 drawn turret_roof @8.408 m, sim hull_hatch_01_top @9.640 m; ray 20 drawn turret_roof @8.965 m, sim nothing",
+    "size": 2
+   }
+  },
   "fleetPassDefault": {
    "combatAnatomy bwp1": {
     "birth": "bcc6a0a77a",

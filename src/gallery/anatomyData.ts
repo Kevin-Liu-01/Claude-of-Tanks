@@ -84,7 +84,7 @@ export interface AnatomyArmor {
   turretPlates?: readonly AnatomyPlate[];
   collisionShells?: { hull?: readonly AnatomyCell[]; turret?: readonly AnatomyCell[] };
   externalWeapons?: readonly AnatomyWeaponStock[];
-  trackShapes?: ReadonlyArray<{ module: string; x0: number; x1: number; poly: ReadonlyArray<readonly [number, number]> }>;
+  trackShapes?: ReadonlyArray<{ module: string; x0: number; x1: number; poly: ReadonlyArray<readonly [number, number]>; plate?: AnatomyPlate }>;
   modules?: readonly AnatomyVolume[];
   crew?: readonly AnatomyVolume[];
   roofGun?: { owner?: string; position: readonly number[]; rotation: readonly number[]; scale: readonly number[]; pivot: readonly number[] };
@@ -300,6 +300,35 @@ function plateSurfaces(
 }
 
 /**
+ * (fleet-reds-281) The track prisms traceTank strikes (src/sim/armor.ts traceTrackShapes: each prism is a hit surface with
+ * its plate's armour; since 276 sim-det-trig-b every driver carries them, and the legacy track plates they replace are
+ * skipped above as the sim skips them): each prism's two caps and its side faces, the polygon in (z, y) run across x0..x1,
+ * hull frame, wound outward.
+ */
+function trackPrismSurfaces(shapes: AnatomyArmor['trackShapes'], out: ArmorSurface[]): void {
+  for (const shape of shapes || []) {
+    const plate = shape.plate;
+    if (!plate || !(shape.x1 > shape.x0) || (shape.poly?.length ?? 0) < 3) continue;
+    const at = (x: number, [z, y]: readonly [number, number]): P3 => [x, y, z];
+    const centre: P3 = [(shape.x0 + shape.x1) / 2, 0, 0];
+    for (const [z, y] of shape.poly) { centre[1] += y / shape.poly.length; centre[2] += z / shape.poly.length; }
+    const faces: P3[][] = [shape.poly.map((point) => at(shape.x0, point)), shape.poly.map((point) => at(shape.x1, point))];
+    shape.poly.forEach((a, index) => {
+      const b = shape.poly[(index + 1) % shape.poly.length];
+      faces.push([at(shape.x0, a), at(shape.x1, a), at(shape.x1, b), at(shape.x0, b)]);
+    });
+    const positions: number[] = [];
+    for (const face of faces) {
+      if (polygonArea(face) < 1e-9) continue;
+      const mid = face.reduce((sum, point) => scaleAdd(sum, point, 1 / face.length), [0, 0, 0] as P3);
+      const normal = cross(sub(face[1], face[0]), sub(face[2], face[0]));
+      fanPolygon(dot(normal, sub(mid, centre)) < 0 ? [...face].reverse() : face, positions);
+    }
+    if (positions.length) out.push({ plate, frame: 'hull', source: 'plate', layer: plateLayer(plate, 'plate'), positions });
+  }
+}
+
+/**
  * Every armor surface a shell can strike first, in the order traceTank tests them. `eraSpent` names detonated tiles
  * (the Gallery specimen removes stripped plates from its armor model itself).
  */
@@ -320,6 +349,7 @@ export function armorSurfaces(armor: AnatomyArmor, eraSpent: ReadonlySet<string>
       if (positions.length) out.push({ plate, frame, source: 'weapon', layer: 'housing', positions, weapon });
     }
   });
+  trackPrismSurfaces(armor.trackShapes, out);
   return out;
 }
 
