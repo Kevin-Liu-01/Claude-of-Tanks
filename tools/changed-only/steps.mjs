@@ -72,6 +72,8 @@ export const TABLES = Object.freeze({
   gunJunction: { kind: 'json', files: ['docs/geometry-gate/gun-junction.json'], path: ['tanks'] },
   // arch-23 (T-gen-1): the shrink-only roof-pocket ledger, one row per id bound to its fleet-ledger digests
   roofPockets: { kind: 'json', files: ['docs/geometry-gate/roof-pockets.json'], path: ['tanks'] },
+  // arch-34 (T-gen-4): the option sets each tank's build reads for the riding-parts worker's prefetch, one row a tank
+  ridingParts: { kind: 'module', files: ['src/vehicles/ridingPartsManifest.generated.ts'], exportName: 'RIDING_PARTS_BY_SPEC' },
   // 267: the sim-floor ledger the anatomy step checks each id against (tools/anatomy-floor-ledger.mjs); keyed per id
   simFloors: { kind: 'json', files: ['docs/geometry-gate/sim-floors.json'], path: ['rows'], canonical: true },
   // 267: the geometry gate's records, one per measured id beside the other steps' ledgers; each names its oracle
@@ -241,6 +243,11 @@ export const DECLARED_DYNAMIC = Object.freeze({
     note: 'reads each map\'s collision shard and the index: the collision and trench steps\' outputs, moved only by what a world step keys per map (its config, the world core, the fleet, its wreck donors); a change to the collision tool alone does not re-key a reader',
   },
   // arch-23 (T-gen-1): the roofPockets step's census, as gun-junction-census above
+  'tools/riding-parts-manifest.mjs': {
+    pin: 'bf962a40a0f75613',
+    reads: [],
+    note: 'reads its own manifest (the step\'s output) under --check, to compare; every other row it keeps is the step\'s own',
+  },
   'tools/roof-pocket-census.mjs': {
     pin: '9d874a6546bc952e',
     reads: [],
@@ -662,6 +669,15 @@ export const STEPS = Object.freeze([
     // the census copies each id's hull, turret and gun digests from that id's fleet-ledger row
     rowReads: ['geometryLedger'], outputs: ['roofPockets'],
     files: [], gb: 8, timeoutS: 1800, perIdS: 2, after: true,
+  },  {
+    // arch-34 (T-gen-4): the riding-parts manifest (src/vehicles/ridingPartsManifest.generated.ts), each tank's riding cradle
+    // and station option sets at HIGH and LOW for the worker's prefetch. It went stale with nothing re-running it (its
+    // whole-fleet --check builds every tank twice, 301 s); one row a tank (tools/riding-parts-rows.mjs), so it re-measures
+    // only the tanks whose builds moved. It measures the settled builds, as the ledger does. About 1 s a tank.
+    name: 'ridingParts', device: 'cpu', tool: 'tools/riding-parts-manifest.mjs',
+    flags: [], full: [], scoped: (list) => [ids(list)],
+    check: ['--check'], checkScoped: (list) => ['--check', ids(list)], checkFlags: [],
+    outputs: ['ridingParts'], files: [], gb: 6, timeoutS: 1800, perIdS: 1, after: true,
   },
   {
     name: 'centering', device: 'gpu', tool: 'tools/presentation-centering.mjs', entries: ['tools/icons-page.html'],

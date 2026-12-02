@@ -614,3 +614,38 @@ One entry per round: what was found, what changed, the checks run and what the p
   - `npm run test:lane` passes 184 receipts with 0 own reds. The three reds are inherited from the base: selftest-tiers
     (TEST-AUDIT, owed at merge), og-images and media-freshness's rounds.
   - test:recommend's world subset and `browser --only=replay-ui-flow` pass, and so does typecheck.
+
+## Round 34: arch-34, the riding-parts manifest joins the regen chain (T-gen-4, 281, 2026-12-01)
+
+- Found: `src/vehicles/ridingPartsManifest.generated.ts`, the option sets the riding-parts worker prefetches for each tank,
+  was stale. It held 110 tanks and 111 sets; the fleet builds 178 tanks reading 141. Nothing re-ran it, and its whole-fleet
+  `--check` builds every tank twice (301 s).
+- The class fix: a regen-chain step, `ridingParts` (CPU, after the settled builds). It has a table of one row per tank,
+  a declared dynamic read (its own output under `--check`) and `--ids`, so the chain re-measures only the tanks whose
+  builds moved.
+- Revised before landing: `ridingPartsWorker.ts` is a fleet-core file (the partition names it through
+  `new Worker(new URL(...))`), and editing it would re-key every step on every id. So the manifest keeps the worker's shape,
+  an index list into one array.
+  - A scoped run (`tools/riding-parts-rows.mjs`) keeps the committed list in place, appends the sets it newly needs and
+    leaves a hole (null, which the worker already skips) where a set is no longer read. It moves only its tanks' rows.
+  - A whole run compacts the list.
+- Receipts and proofs (~/cot-lanes/arch-governance/r34):
+  - `tools/riding-parts-rows.selftest.mjs` (default tier):
+    - a scoped re-seat moves one row; control: a whole write renumbers others;
+    - a scoped run over current rows writes the whole run's text, and its rows read back;
+    - no hole after a whole run; empty and retired ids drop; every committed index names a set.
+  - R2: the whole run's text equals what the old tool wrote from the same reads, apart from the list's annotation
+    (string | null).
+  - The regenerated manifest passes `--check`, whole (319 s, so the tool is deterministic) and scoped on three tanks (16 s).
+- Results:
+  - `npm run test:lane` passed 604 of 606. The own reds:
+    - fresh.selftest reads ridingParts "never recorded" on every id and nothing else stale. That is arch-23's precedent:
+      integ's next whole-fleet regen records it, and it also shows the core key did not move.
+    - selftest-tiers wants TEST-AUDIT.md regenerated for the new receipt.
+    - media-freshness is inherited.
+  - test:recommend names fleet, tanks and world because it counts 175 tanks' manifest rows as changed. Only the browser
+    worker reads the manifest, and the changed-only keys (fresh.selftest) find no build input moved, so those suites
+    were not run.
+  - Typecheck is clean.
+- Hero cards and the technical drawings leave T-gen-4: tank-photos-281 made them chain dependents after icons
+  (d1096cf36e, `picture-dependents.selftest`).

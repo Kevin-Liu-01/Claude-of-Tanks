@@ -1227,6 +1227,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // to what their tools measure today (the manual reports suite)
     'tools/report-doc.selftest.mjs',
     'tools/report-docs-fresh.selftest.mjs',
+    // arch-34 (T-gen-4): the riding-parts manifest's rows are each tank's own (the regen chain's ridingParts step)
+    'tools/riding-parts-rows.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',
