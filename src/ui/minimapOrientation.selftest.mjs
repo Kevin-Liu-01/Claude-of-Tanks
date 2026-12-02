@@ -5,7 +5,6 @@ import { MAP_IDS, getMapConfig } from '../world/maps/index.ts';
 import { createLayout } from '../world/terrain.ts';
 import { SHORELINE_SEGMENTS, shorelineRadiusAt } from '../world/shoreline.ts';
 import { splitMinimapWater } from '../world/minimapWaterPatches.ts';
-import { MINIMAP_RASTER_REVISION, minimapAssetUrl } from './minimapAssetUrl.ts';
 import {
   minimapAngleForDirection,
   minimapYawForHeading,
@@ -60,20 +59,9 @@ assert.match(mainSource, /import \{ minimapAssetUrl as getMinimapAssetUrl \} fro
 assert.match(mainSource, /getMinimapAssetUrl\(mapId, import\.meta\.env\.BASE_URL \|\| '\/'\)/,
   'intent prefetch uses the same versioned URL owner as activation');
 assert.match(worldActivationSource, /minimapAssetUrl\(mapId, baseUrl, options\.minimapAssetVersion\)/);
-assert.doesNotMatch(mainSource + worldActivationSource, /north-up-v\d/,
-  'callers cannot retain a stale hardcoded raster revision');
-// tactical map 2026-09-15: every raster was re-baked (tone curve, hillshade, union
-// shorelines), so one shared revision invalidates every cache entry at once.
-assert.equal(MINIMAP_RASTER_REVISION, 'north-up-v25-world281'); // 2026-12-02: all 33 plates re-baked on the 281 world (arch-36: the bake had failed since 11-21; plates from 10-15..10-22; tools/minimap-plates.mjs index); v24 2026-10-23: Copper Mesa Mine's plate re-baked on its Hinterland's rimH 12 (item/horizons-hinterland-240); v23 2026-10-23: Saltmere Bay's plate re-baked on landmarks L2's port (the granite bourg, the harbour's mole and quay, the strand's boulders and kelp kilns; item/maps-frontier-saltmere-241); v22 2026-10-23: Frontier Basin's plate re-baked on landmarks L2's port (the Hofreiten, the Gewann strips, the mill ponds, the ridge woods; item/maps-frontier-saltmere-241); v21 2026-10-22: sixteen plates with the natural maps' aprons softened; v20 2026-10-21: thirty plates on the 227 world; v19 2026-10-15: the liquid maps' visible water; v18 2026-10-14: water only where the world draws it; v17 2026-10-05: the map-revival lane's plates (Suzhou Creek); v16 2026-10-03: maps lane B's gauntlet wave 28 plates (maps lane A's twenty on the merged head: v15; lane B's gauntlet wave 11: v14; batches 7 and 8: v13; batches 5 and 6: v12; batch 1's four: v11; the pilot's three: v10; round 48: v9)
-for (const mapId of MAP_IDS) {
-  const revision = MINIMAP_RASTER_REVISION;
-  assert.equal(minimapAssetUrl(mapId), `/minimaps/${mapId}.webp?v=${revision}`,
-    'a refreshed raster invalidates its previous browser cache entry');
-  assert.equal(minimapAssetUrl(mapId, '/game/'), `/game/minimaps/${mapId}.webp?v=${revision}`);
-  assert.equal(minimapAssetUrl(mapId, '/game/', 'capture-fixture'),
-    `/game/minimaps/${mapId}.webp?v=capture-fixture`, 'explicit capture/test overrides remain honored');
-}
-assert.equal(minimapAssetUrl('test/map name', ''), '/minimaps/test%2Fmap%20name.webp?v=north-up-v25-world281');
+assert.doesNotMatch(mainSource + worldActivationSource, /minimaps\/[^'"`\n]*\?v=/,
+  'callers cannot retain a hardcoded plate version (minimapAssetUrl takes each plate\'s own)');
+// (arch-37) each plate's URL and its per-plate cache version: minimapPlateVersion.selftest.mjs
 
 // Exercise the actual nested canvas painters without creating the full HUD,
 // WebGL, DOM, or a second copy of their presentation policy.

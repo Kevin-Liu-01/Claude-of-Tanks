@@ -3639,6 +3639,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/touchClimbRelease.selftest.mjs', // 2026-11-02 audit F8: leaving the battle releases a held climb
     'src/ui/mobileLayout.selftest.mjs',
     'src/ui/minimapOrientation.selftest.mjs',
+    'src/ui/minimapPlateVersion.selftest.mjs',
     'src/ui/minimapObjectives.selftest.mjs',
     // 2026-11-26 (map-icon-heading-278, Kevin: "make sure they actually face the right way, esp plane icons"): every
     // directional minimap icon's drawn nose against its heading, with its controls

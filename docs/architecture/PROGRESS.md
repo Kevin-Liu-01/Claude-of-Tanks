@@ -730,3 +730,27 @@ One entry per round: what was found, what changed, the checks run and what the p
 - Results: `npm run test:lane` (base arch-35), 194 receipts. Own reds: selftest-scans (minimap-plates.mjs undeclared,
   fixed in 5/n and passing) and selftest-tiers (TEST-AUDIT, owed at merge). fresh and media-freshness are inherited. The
   warranted manual checks (`test:recommend` on arch-35: fleet, ui, browser, world, each `--only`) pass; typecheck is clean.
+
+## Round 37: arch-37, each minimap plate's URL carries its own digest (T-gen-4, 281, 2026-12-02)
+
+- The class: a cache key shared by files that change one at a time. Round 36 made the plates a dependent that re-bakes
+  only the maps whose world moved, but every plate's URL still carried one `MINIMAP_RASTER_REVISION`: a partial re-bake
+  left it alone, so a changed plate reached a visitor only after the hour's max-age and the day's stale-while-revalidate,
+  and a bump would have refetched all 33. Main ruled it a correctness bug and approved the cutover (2026-12-02).
+- The fix: `minimapAssetUrl` reads `public/minimaps/plates.json` (the bake's own index) and puts the first 12 hex of each
+  plate's sha256 in its `?v=`. `MINIMAP_RASTER_REVISION` and its changelog are deleted (git keeps the history); there is
+  nothing left to bump. A map with no row has no `?v`; an explicit version (capture fixtures) still wins. The HUD
+  editor's preview drops its hand-written `/minimaps/verdant.webp` for the same owner.
+- Receipts, pass rules written first (r37 PASS-RULES V1–V3, C1): `minimapPlateVersion.selftest` holds every map's URL
+  to its row and the 33 versions distinct (V1); on a temp copy of the plates, one changed byte moves exactly that map's URL
+  and the same bytes placed again move none (V2; control: a shared revision bumped moves all 33 and the judge rejects
+  it). Planted: the old shared revision restored in `minimapAssetUrl` fails V1. C1: the index and the modules that import
+  the URL owner are in no regen step's key, and a planted index edit leaves the chain's due set unchanged.
+- Bundle: the index first built as a chunk of its own (one more game and cn boot request, `check:bundle` red); it now rides
+  in the `vehicleActions` group with `minimapAssetUrl` (vite.config.ts), and `check:bundle` passes at 166 game requests.
+- Results: the touched receipts and the warranted manual checks (`test:recommend`: fleet, ui, world, each `--only`) pass;
+  typecheck and oxlint are clean; `npm run build` passes. The warranted browser check (`replay-ui-flow`) waits for
+  Main's release of the render holds (paused for 280.2).
+- Left: the Field Manual's modes chapter prerenders `/minimaps/<map>.webp` with no version (mars and verdant on
+  /docs/modes). Versioning it makes `docsPrerender` depend on the plates, and that dependent runs before the world-phase
+  `minimaps`, so it needs an order change first; proposed to Main.
