@@ -1,15 +1,15 @@
 {
- "about": "281: the veil model (fx-veil.mjs) against the frames. One row per film checked on frames: the plan's commit, the frame-measured veil run (the hull's hidden contrast every 0.1 s on the film's proxy, 1 - its luminance std over the take's clean 80th-percentile std, at 0.2 or more; the lane probe frame-run.py) and the model's veil run on the mean of 16 draws (lens-check.mjs veilMeanRun). motion-search.mjs sets its planning margin from the worst under-read (frames over model) here; a new film whose under-read beats the worst is a finding to report.",
+ "about": "281: the veil model (fx-veil.mjs) against the frames. One row per film checked on frames: the plan's commit, the frame-measured veil run (the hull's hidden contrast every 0.1 s on the film's proxy, 1 - its luminance std over the take's clean 80th-percentile std, at 0.2 or more; the lane probe frame-run.py) and the model's veil run on the mean of 16 draws (lens-check.mjs veilMeanRun). motion-search.mjs sets its planning margin from the worst under-read (frames over model) here; a new film whose under-read beats the worst is a finding to report. Each row also keeps the model's 16 per-seed veil runs (seedRunsMs, seed i = the take's seed + i * 7919, in that order) under the wind the film was shot in (wind: 'studio-legacy' = the Studio's cloud-layer wind before studio-wind-281's 4071bb3b4c, the model as at 237ca19397); a new film's row is measured under its own wind.",
  "seeds": 16,
  "films": [
-  { "take": "s335-strv152-winter", "plan": "d74d01566e", "frameRunMs": 400, "modelMeanMs": 1100 },
-  { "take": "s335-strv152-winter", "plan": "120d0f0a83", "frameRunMs": 1800, "modelMeanMs": 1300 },
-  { "take": "s335-strv152-winter", "plan": "cc5cec98b0", "frameRunMs": 1000, "modelMeanMs": 400 },
-  { "take": "s320-pza-loara-longleaf", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 800 },
-  { "take": "s306-cv9035dk-caldera", "plan": "cc5cec98b0", "frameRunMs": 200, "modelMeanMs": 0 },
-  { "take": "s343-t49-frontier", "plan": "cc5cec98b0", "frameRunMs": 200, "modelMeanMs": 500 },
-  { "take": "s325-tunguska-m-whiteout", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 0 },
-  { "take": "s330-ttd-coastal", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 0 },
-  { "take": "s335-strv152-winter", "plan": "354bdd88d4", "frameRunMs": 700, "modelMeanMs": 0 }
+ { "take": "s335-strv152-winter", "plan": "d74d01566e", "frameRunMs": 400, "modelMeanMs": 1100, "wind": "studio-legacy", "seedRunsMs": [1500,1500,0,1800,0,1800,1400,1300,0,1100,0,1100,1500,800,0,1400] },
+ { "take": "s335-strv152-winter", "plan": "120d0f0a83", "frameRunMs": 1800, "modelMeanMs": 1300, "wind": "studio-legacy", "seedRunsMs": [1400,1600,0,1700,100,1700,1300,1300,0,1000,0,1200,1500,900,0,1200] },
+ { "take": "s335-strv152-winter", "plan": "cc5cec98b0", "frameRunMs": 1000, "modelMeanMs": 400, "wind": "studio-legacy", "seedRunsMs": [900,1700,500,1600,1100,300,400,0,600,1100,0,0,0,0,0,1500] },
+ { "take": "s320-pza-loara-longleaf", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 800, "wind": "studio-legacy", "seedRunsMs": [800,0,800,400,0,1200,1500,0,1300,1500,500,0,1200,600,900,700] },
+ { "take": "s306-cv9035dk-caldera", "plan": "cc5cec98b0", "frameRunMs": 200, "modelMeanMs": 0, "wind": "studio-legacy", "seedRunsMs": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] },
+ { "take": "s343-t49-frontier", "plan": "cc5cec98b0", "frameRunMs": 200, "modelMeanMs": 500, "wind": "studio-legacy", "seedRunsMs": [500,400,300,300,300,300,400,500,300,400,400,400,400,500,200,400] },
+ { "take": "s325-tunguska-m-whiteout", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 0, "wind": "studio-legacy", "seedRunsMs": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] },
+ { "take": "s330-ttd-coastal", "plan": "cc5cec98b0", "frameRunMs": 0, "modelMeanMs": 0, "wind": "studio-legacy", "seedRunsMs": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] },
+ { "take": "s335-strv152-winter", "plan": "354bdd88d4", "frameRunMs": 700, "modelMeanMs": 0, "wind": "studio-legacy", "seedRunsMs": [0,0,900,0,0,0,300,1400,0,1100,1600,0,1000,0,0,0] }
  ]
 }
