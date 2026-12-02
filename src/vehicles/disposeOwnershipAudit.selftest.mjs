@@ -7,11 +7,15 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createTank } from './tankFactory.ts';
 import { createDisposeOwnershipAudit } from './disposeOwnershipAudit.test-support.mjs';
+import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 
 const BUILD = { proceduralOnly: true, geometryReceipt: true };
 const shared = new THREE.BoxGeometry(1, 1, 1);
 const audit = createDisposeOwnershipAudit();
-for (const id of ['challenger2', 'challenger3_td_rws']) audit.check(id, createTank(id, null, BUILD));
+for (const id of ['challenger2', 'challenger3_td_rws']) {
+  audit.check(id, createTank(id, null, BUILD));
+  await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
+}
 
 // a part the build makes and lists nowhere (the shape of the Challenger 2's pintle before 281)
 {
