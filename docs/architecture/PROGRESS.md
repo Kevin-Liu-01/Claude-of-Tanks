@@ -720,6 +720,13 @@ One entry per round: what was found, what changed, the checks run and what the p
   - The renderer, materials and textures a plate, card or photograph draws with are not keyed (GPU world keys,
     TESTS-OWED).
   - Pre-existing: origin/main reads centering and icons due for all 313 ids (their tool keys), before this round.
+- Independent review (6/6): no high-severity defect. Taken: a `--no-gpu` chain opened a render hold for the plates (their
+  trigger, collision, is a CPU step), so a rendering dependent is now checked and left stale there (planted: without the
+  guard the chain receipt fails); `--check --no-world` skips the world-phase checks; `--stale` bakes no map without a
+  recorded world key; the B1 control holds the pre-fix server text instead of reading a commit; the D3 control now runs the
+  page before the world steps (it reads current then, and stale after). Noted: a failed plate bake is retried only from a
+  `--check` (as the atlas is), and a toolchain move re-keys collision, so all 33 plates re-bake (about 4.5 min) to the same
+  bytes, which are not rewritten.
 - Results: `npm run test:lane` (base arch-35), 194 receipts. Own reds: selftest-scans (minimap-plates.mjs undeclared,
   fixed in 5/n and passing) and selftest-tiers (TEST-AUDIT, owed at merge). fresh and media-freshness are inherited. The
   warranted manual checks (`test:recommend` on arch-35: fleet, ui, browser, world, each `--only`) pass; typecheck is clean.

@@ -212,9 +212,14 @@ writeFileSync(tableModule, [
   // Listed out of dependency order on purpose: the chain must follow CPU_FIXPOINT_STEPS, not alphabetical order.
   "export const STEPS = [step('controls'), { ...step('fills'), parts: (dir) => [`--out-dir=${dir}`], report: '--report' },",
   "  { ...step('seats'), skipped: '--skipped', stamp: gateStamp, rowReads: ['floors'] }];",
-  "export const DEPENDENTS = [{ name: 'docs', tool: 'tools/gen-docs.mjs', check: [], write: ['--write'], after: ['seats'] },",
-  // (arch-36) a world-phase dependent; COT_FIXTURE_PLATES_PHASE=fleet is the planted control (run before the world steps)
-  "  { name: 'plates', tool: 'tools/gen-plates.mjs', check: [], write: ['--write'], after: ['collision'], phase: process.env.COT_FIXTURE_PLATES_PHASE ?? 'world' }];", ''].join('\n'));
+  "const DOCS = [{ name: 'docs', tool: 'tools/gen-docs.mjs', check: [], write: ['--write'], after: ['seats'] }];",
+  // (arch-36) a world-phase dependent. Planted control, COT_FIXTURE_PLATES_EARLY=1: the same page in the fleet phase, after
+  // seats, so it runs before the world steps
+  "const early = process.env.COT_FIXTURE_PLATES_EARLY === '1';",
+  "export const DEPENDENTS = [...DOCS, { name: 'plates', tool: 'tools/gen-plates.mjs', check: [], write: ['--write'],",
+  "  after: early ? ['seats'] : ['collision'], phase: early ? 'fleet' : 'world',",
+  // COT_FIXTURE_PLATES_HOLD=1: the page renders (a capture hold), as the minimap plates do
+  "  ...(process.env.COT_FIXTURE_PLATES_HOLD === '1' ? { hold: 'render' } : {}) }];", ''].join('\n'));
 
 // A pristine copy before any chain ran: no fingerprints table, empty generated tables (main before 265's bootstrap).
 const N = join(base, 'N');
@@ -308,10 +313,23 @@ assert.equal(platesCheck(C), 0, 'D3: a world-phase dependent runs after the worl
 const EARLY = join(base, 'plates-early');
 cpSync(B, EARLY, { recursive: true });
 put(EARLY, 'src/vehicles/profiles/turretKit.ts', 'export const TURRET = 3;\n');
-const early = await chainWith({ COT_FIXTURE_PLATES_PHASE: 'fleet' }, EARLY);
+const early = await chainWith({ COT_FIXTURE_PLATES_EARLY: '1' }, EARLY);
 assert.deepEqual(ranIds(early, 'collision'), ['alpha'], 'D3 control: the world step ran');
+// it was checked before the world step moved alpha, so it read current then and was not rewritten
+assert.deepEqual(early.dependents.filter((entry) => entry.step === 'plates').map((entry) => entry.wrote), [false],
+  'D3 control: the page was checked, before the world steps');
 assert.notEqual(platesCheck(EARLY), 0, 'D3 control: a world page run before the world steps is left stale');
 rmSync(EARLY, { recursive: true, force: true });
+// (arch-36, review) --no-gpu renders nothing: a world page that renders is checked and left stale, no hold opened (the
+// fixture's chains all run --no-gpu; the page above, which renders nothing, is the control and was written)
+const NOGPU = join(base, 'plates-nogpu');
+cpSync(B, NOGPU, { recursive: true });
+put(NOGPU, 'src/vehicles/profiles/turretKit.ts', 'export const TURRET = 3;\n');
+const held = await chainWith({ COT_FIXTURE_PLATES_HOLD: '1' }, NOGPU);
+assert.deepEqual(held.dependents.filter((entry) => entry.step === 'plates').map((entry) => entry.leftStale), ['no-gpu'],
+  'a rendering dependent under --no-gpu is left stale');
+assert.notEqual(platesCheck(NOGPU), 0, 'and its page is not written');
+rmSync(NOGPU, { recursive: true, force: true });
 assert.notDeepEqual(snapshot(C), quiet, 'the edit moved rows');
 for (const name of ['controls', 'fills', 'seats']) {
   const ids = new Set(ranIds(changedRun, name));

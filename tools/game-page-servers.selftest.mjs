@@ -7,11 +7,10 @@
 // (map-probe-runtime.mjs mapProbeServerOptions, which registers the plugin).
 // Pass rules, written before measuring (~/cot-lanes/arch-governance/r36/PASS-RULES.md, bake server):
 // B1 every tools/*.mjs that starts a Vite dev server (createServer) and opens the game page (http://127.0.0.1:<port>/?...) and sets
-//    `configFile: false` builds its options from mapProbeServerOptions. Planted control: the bake as it stood before the
-//    fix fails. B2 the shared options register the plugin that serves virtual:cot-i18n-*.
+//    `configFile: false` builds its options from mapProbeServerOptions. Planted control: the bake's server as it stood
+//    before the fix (held in this file) fails. B2 the shared options register the plugin that serves virtual:cot-i18n-*.
 // First-party tooling: Kevin B. Liu.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mapProbeServerOptions } from './map-probe-runtime.mjs';
@@ -31,7 +30,16 @@ const problems = readdirSync(tools).filter((name) => name.endsWith('.mjs') && !n
   .map((name) => [name, gamePageServerProblem(readFileSync(join(tools, name), 'utf8'))]).filter(([, problem]) => problem);
 assert.deepEqual(problems, [], `B1: ${problems.map(([name, problem]) => `${name}: ${problem}`).join('; ')}`);
 assert.equal(gamePageServerProblem(readFileSync(join(tools, 'bake-minimap-assets.mjs'), 'utf8')), null, 'B1: the minimap bake holds');
-const beforeFix = execFileSync('git', ['show', 'f15c40df94:tools/bake-minimap-assets.mjs'], { encoding: 'utf8', cwd: tools });
+// the bake's server as it stood before the fix (f15c40df94), held here so the control needs no history
+const beforeFix = [
+  "import { createServer } from 'vite';",
+  'const server = await createServer({',
+  "  root: process.cwd(), configFile: false, cacheDir, logLevel: 'error', optimizeDeps: { noDiscovery: true },",
+  "  server: { host: '127.0.0.1', port: 0, strictPort: true, hmr: false, watch: null },",
+  '});',
+  'const url = `http://127.0.0.1:${port}/?qa=1`;',
+  "await fresh.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });",
+].join('\n');
 assert.match(gamePageServerProblem(beforeFix) ?? '', /without mapProbeServerOptions/, 'B1 control: the bake before the fix fails');
 
 // B2

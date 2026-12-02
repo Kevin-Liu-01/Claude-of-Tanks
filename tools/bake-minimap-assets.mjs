@@ -49,8 +49,11 @@ if (argv.includes('--check')) {
   process.exit(0);
 }
 const requested = option('maps', 'all');
+// --stale bakes no map the collision step has not recorded: its row could take no world key, so it would stay stale after
+// a whole render (the check names it; run the world steps first)
 const maps = argv.includes('--stale')
-  ? [...new Set(stalePlates(root, [...MAP_IDS]).map(({ map }) => map))].filter((id) => MAP_IDS.includes(id))
+  ? [...new Set(stalePlates(root, [...MAP_IDS]).filter(({ why }) => !why.startsWith('no recorded world key')).map(({ map }) => map))]
+    .filter((id) => MAP_IDS.includes(id))
   : requested === 'all'
     ? [...MAP_IDS]
     : requested.split(',').map((id) => id.trim()).filter(Boolean);
@@ -62,7 +65,7 @@ const outDir = resolve(option('out', PLATES_DIR));
 const index = outDir === resolve(root, PLATES_DIR) ? readPlates(root) : null;
 if (!maps.length) {
   if (index) writePlates(root, index, [...MAP_IDS]);
-  console.log('[minimap-assets] every plate current; nothing to bake');
+  console.log('[minimap-assets] nothing to bake (--check names any plate still stale)');
   process.exit(0);
 }
 await mkdir(outDir, { recursive: true });

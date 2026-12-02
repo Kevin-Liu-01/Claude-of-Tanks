@@ -505,6 +505,9 @@ async function dependents(phase) {
     if (DRY) { log(`[regen] ${dependent.name}: would check ${dependent.tool} (after ${after.join(', ')})`); entry.dryRun = true; moved.add(dependent.name); continue; }
     const check = () => runChild([dependent.tool, ...dependent.check], { niced: true, timeoutS: 900, label: `${dependent.name}-check` });
     if ((await check()).code === 0) { log(`[regen] ${dependent.name}: current (after ${after.join(', ')})`); entry.wrote = false; continue; }
+    // (arch-36) --no-gpu renders nothing: a dependent whose write renders (`hold`) is checked and left stale, as a GPU step
+    // is left due. The minimap plates follow a CPU step (collision), so without this a --no-gpu chain opened a render hold.
+    if (NO_GPU && dependent.hold) { log(`[regen] ${dependent.name}: stale, left for a chain with the GPU (--no-gpu)`); entry.wrote = false; entry.leftStale = 'no-gpu'; continue; }
     // (arch-26) a dependent that renders writes inside a capture hold of its class (changed-only/dependents.mjs)
     const write = await runDependentWrite(dependent, { runChild, runInCaptureHold, childEnv, log });
     if (write.code !== 0) throw new Error(`${dependent.name} failed (exit ${write.code}); output in ${write.out}`);
@@ -592,7 +595,8 @@ async function checkAll() {
     log(`[regen] ${definition.name} --check: ${run.code === 0 ? 'PASS' : `FAIL (${run.out})`}`);
   }
   await aggregates(POST_AGGREGATES, 'post');
-  for (const dependent of DEPENDENTS) {
+  // (arch-36) --no-world checks no dependent of the world steps (the minimap plates), as it checks no world step
+  for (const dependent of DEPENDENTS.filter((entry) => !NO_WORLD || (entry.phase ?? 'fleet') !== 'world')) {
     const run = await runChild([dependent.tool, ...dependent.check], { niced: true, timeoutS: 900, label: `${dependent.name}-check` });
     summary.dependents.push({ step: dependent.name, check: run.code === 0 ? 'pass' : 'fail', code: run.code });
     log(`[regen] ${dependent.name} check: ${run.code === 0 ? 'PASS' : `FAIL (${run.out})`}`);
