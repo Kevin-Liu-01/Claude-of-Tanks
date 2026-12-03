@@ -437,7 +437,9 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
 // row, it stood still and jumped a row's distance at each. (d) The kill's own effects are released on the render clock
 // (matchClient: the reliable queue flushed through each sample's tick) at the authority's death position: within 0.5 m
 // of where the hull is drawn; released on receipt they would land ahead of it. (e) A wreck at rest whose rows carry a
-// stale speed does not creep: continued along what its rows show, under 5 cm over a row's interval. (g, reported) The own
+// stale speed does not creep: continued along what its rows show, under 5 cm over a row's interval. (h) A wreck whose rows
+// carry no speed while it slides (pushed or settling) steps no more than (b): frozen by a cap at its row's speed, it
+// stood still and jumped. (g, reported) The own
 // player's kill keeps the newer frame's tick (the own feedback unlagged), so its blast may land up to an interval ahead.
 {
   await ensureAuthorityFleet(['m1a1_abrams_hc']);
@@ -445,7 +447,7 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
   const TICK = 1000 / 60, ID = 5, ROW_EVERY = 9, OWD = 60, END = 900;
   const pointsOf = (pose) => { const out = new Float64Array(DRAWN_POINTS * 3); drawnPoints(spec, { x: 0, y: 0, yaw: 0, pitch: 0, roll: 0, turretYaw: 0, gunPitch: 0, ...pose }, out); return out; };
   /** `truth(tick)` -> { z, speed, destroyed }; the hull drives +z. `event`: the tick and position of a kill event. */
-  function drawStream(truth, { phase = 0, event = null, minDelay = 2 } = {}) {
+  function drawStream(truth, { phase = 0, event = null, minDelay = 2, creepFromTick = 0 } = {}) {
     const interp = new RemoteInterpolator({ snapshotIntervalMs: 50, minDelayIntervals: minDelay });
     const queue = new ReliableEventQueue();
     const arrivals = [];
@@ -485,7 +487,7 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
         out.worstStep = Math.max(out.worstStep, Math.hypot(drawn[o] - last.drawn[o] - (true_[o] - last.true_[o]), drawn[o + 1] - last.drawn[o + 1] - (true_[o + 1] - last.true_[o + 1]),
           drawn[o + 2] - last.drawn[o + 2] - (true_[o + 2] - last.true_[o + 2])));
       }
-      out.creep = Math.max(out.creep, Math.abs(entity.z - tr.z));
+      if (sample.renderTimeMs >= creepFromTick * TICK) out.creep = Math.max(out.creep, Math.abs(entity.z - tr.z));
       last = { drawn, true_ };
     }
     return out;
@@ -510,6 +512,9 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
   }
   // (b): a wreck already sliding (killed 200 ticks before rest), over every phase of its rows
   for (const phase of [0, 2, 4, 6, 8]) b.worstStep = Math.max(b.worstStep, drawStream((tick) => { const t = killed(D0)(tick); return t; }, { phase }).worstStep);
+  // (h, part 4): a wreck sliding between its rows whose rows carry no speed (pushed or settling), over every phase
+  const h = { worstStep: 0 };
+  for (const phase of [0, 2, 4, 6, 8]) h.worstStep = Math.max(h.worstStep, drawStream((tick) => { const t = killed(D0)(tick); return { ...t, speed: t.destroyed ? 0 : t.speed }; }, { phase }).worstStep);
   // (e): a wreck at rest whose rows still carry 3 m/s (a stale speed)
   let e = 0;
   for (const phase of [0, 3, 6]) e = Math.max(e, drawStream((tick) => ({ z: 20, speed: 3, destroyed: true }), { phase }).creep);
@@ -519,9 +524,20 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
   assert.ok(d <= 0.5, `(d) the kill's effects land within 0.5 m of the hull as drawn (${d.toFixed(3)} m)`);
   assert.ok(dReceipt > 0.5, `(d) control: released on receipt they would land ${dReceipt.toFixed(3)} m from it`);
   assert.ok(e <= 0.05, `(e) a wreck at rest with a stale speed does not creep (${e.toFixed(3)} m)`);
+  // (i, part 4): a wreck at rest whose previous row is across a teleport (a respawn far off, then its death there): no
+  // speed on its rows, and the secant across the jump is no motion; measured once its wreck row is drawn
+  let iCreep = 0;
+  for (const phase of [0, 3, 6]) {
+    const jumped = (tick) => (tick < D0 ? { z: 0, speed: 0, destroyed: false } : { z: 100, speed: 0, destroyed: true });
+    // from the first wreck row's own time: the one whose previous row is across the jump
+    let firstWreck = D0; while ((firstWreck + phase) % ROW_EVERY !== 0) firstWreck++;
+    iCreep = Math.max(iCreep, drawStream(jumped, { phase, creepFromTick: firstWreck + 1 }).creep);
+  }
+  assert.ok(iCreep <= 0.05, `(i) a wreck whose previous row is across a teleport does not creep along that jump (${iCreep.toFixed(3)} m)`);
+  assert.ok(h.worstStep <= 0.5, `(h) a wreck sliding while its rows carry no speed steps no more than 0.5 m past its motion (${h.worstStep.toFixed(3)} m)`);
   console.log(`mp interpolation: deaths between far rows: (a) the wreck at its row's time, worst step ${a.worstStep.toFixed(3)} m; (b) a sliding wreck ${b.worstStep.toFixed(3)} m; `
     + `(d) the kill's effects ${d.toFixed(3)} m from the drawn hull (on receipt ${dReceipt.toFixed(3)} m); (e) a resting wreck creeps ${e.toFixed(3)} m; `
-    + `(g, reported) the own player's kill blast ${g.toFixed(3)} m from the hull it killed (a known limit: the own feedback unlagged)`);
+    + `(g, reported) the own player's kill blast ${g.toFixed(3)} m from the hull it killed (a known limit: the own feedback unlagged); (h) a wreck sliding on rows with no speed ${h.worstStep.toFixed(3)} m; (i) a wreck across a teleport creeps ${iCreep.toFixed(3)} m`);
 }
 
 console.log('mp interpolation: v·dt steps at two intervals of delay, jitter/loss adaptation bounded at four, one-interval extrapolation cap, shortest-arc angles, teleports snap, hidden entities leave, monotone ground / ballistic air, shells + meta pass');

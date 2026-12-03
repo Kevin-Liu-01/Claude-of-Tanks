@@ -157,14 +157,15 @@ export function continueRowPose(row: EntityRow, previousRow: EntityRow | null, d
   if (extraS <= 0) return continuous;
   if (row.flags & ENTITY_FLAGS.DESTROYED) {
     // (pose-continuity-282 part 3) A wreck slides on along what its rows show it doing: the secant from its previous
-    // wreck row, never faster than the row's own speed. Frozen, a wreck sliding between far rows was drawn stopped and
+    // wreck row, never faster than the row's own speed where the row has one. Frozen, a wreck sliding between far rows was drawn stopped and
     // jumped a row's distance at each; along the row's speed alone, a wreck at rest with a stale speed would creep.
     // (its predecessor may be the live hull's last row: the death flips the life, not the motion)
     out.vy = 0;
     if (!previousRow || !(durationS > 0) || !noTeleport(previousRow, row, durationS)) { out.vx = out.vz = 0; return continuous; }
     let vx = (row.x - previousRow.x) / 1000 / durationS, vz = (row.z - previousRow.z) / 1000 / durationS;
     const secant = Math.hypot(vx, vz), rowSpeed = Math.hypot(out.vx, out.vz);
-    if (secant > rowSpeed) { const scale = secant > 0 ? rowSpeed / secant : 0; vx *= scale; vz *= scale; }
+    // (a wreck's row may carry no speed while it slides, pushed or settling: there the secant alone; 282 part 4)
+    if (rowSpeed > 0 && secant > rowSpeed) { const scale = rowSpeed / secant; vx *= scale; vz *= scale; }
     out.vx = vx; out.vz = vz;
     out.x += vx * extraS;
     out.z += vz * extraS;
