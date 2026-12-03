@@ -160,12 +160,6 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/browser-launch.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
   "tools/camo-sheet-layout.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -184,18 +178,6 @@
    "status": "owed",
    "kinds": [
     "K4"
-   ]
-  },
-  "tools/capture-lock.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "tools/changed-only/rowsReadStop.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
    ]
   },
   "tools/cloud-history.browser.selftest.mjs": {
@@ -379,12 +361,6 @@
     "K4"
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
-  },
-  "tools/visual-census-lock.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
   }
  }
 }

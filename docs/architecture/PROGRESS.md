@@ -995,3 +995,9 @@ One entry per round: what was found, what changed, the checks run and what the p
   - All ten pass quiet (1-15 s). Under the starver the old forms of armorPaintPanels (20 of every 400 ms run) and
     matchHostCore (10 of every 1000 ms; 163 s against its 60 s watchdog) still passed, so the failure does not
     reproduce on these; the class's control stays receipt-wait.selftest's W2. The ledger is 57 (36 owed).
+- tools waits (13/n; W3): browser-launch's, capture-lock's and visual-census-lock's `until` wrap `waitFor` (same
+  budgets, polls and messages); rowsReadStop's `until` (the form Main first named, CE2) is `holdsWithin` and still
+  answers true or false, so its stop-in-time checks judge as before. All four pass quiet (3-48 s), with
+  run-selftests.selftest (declarations) and typecheck. visual-census-lock's old form under the starver (20 of every
+  400 ms run) stretched 3 s to 6 s and passed, so the failure does not reproduce; the class control is W2's. The
+  ledger is 53 (32 owed).

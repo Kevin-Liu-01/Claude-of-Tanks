@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classifyCommand, createCaptureLock, readHoldLogLines, stampBehindWaiting, summarizeHoldLog, ticketAt } from './capture-lock.mjs';
+import { waitFor } from './receipt-wait.mjs';
 // This receipt pins the lock's own semantics, so it owns every variable the lock reads (267), taken from the lock's
 // source so a new one is owned without a list: a landing chain's COT_SHOTS_LOCK_TIMEOUT_MS, a lane's COT_SHOTS_LOCK_CLASS
 // and the integrator's COT_CAPTURE_PRIORITY=release (under which the dead-lock reaping waiter never got the lock) would
@@ -173,13 +174,8 @@ function deadPid() {
   }
   throw new Error('no unused pid to stand for a dead owner');
 }
-async function until(what, ready, timeoutMs = 10_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (!ready()) {
-    if (Date.now() > deadline) throw new Error(`capture-lock.selftest: ${what} never happened within ${timeoutMs} ms`);
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-}
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (what, ready, timeoutMs = 10_000) => waitFor(ready, { label: `capture-lock.selftest: ${what}`, budgetMs: timeoutMs, pollMs: 20 });
 const leftovers = (prefix) => readdirSync(root).filter((name) => name.startsWith(`${prefix}.`) && !name.endsWith('.queue'));
 
 // The 2026-10-21 cascade (ui-type-230): A held; its directory was removed under it; B took the free path; A failed and
