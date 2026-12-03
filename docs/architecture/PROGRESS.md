@@ -1028,3 +1028,9 @@ One entry per round: what was found, what changed, the checks run and what the p
   (> 0). Upper bounds are owed under Main's K5 principle (assert the reason the product exposes; time had only where it
   exposes none): capture-hold-phases (two), studioSceneShare, roomClientSignals, wreckWorkerFallback (two),
   capture-lock-reentry, garage-picker-images. The ledger is 52 (26 owed).
+- roomClient's give-up (18/n; Main's K5 ruling: assert the reason the product exposes, not the time): its admission
+  against a dead host already asserts `transportReason === 'timeout'`, the request-timeout path; the reconnect window's
+  own give-up reads `exhausted` (TRANSPORT_CLOSE.EXHAUSTED). `tookMs < 5000` is dropped, and a planted control runs in
+  the receipt: a client with no request timeout and a 1.5 s window gives up as `exhausted`, so the reason tells the two
+  paths apart. Passes quiet; under the starver (10 of every 1000 ms run) both the old and the new form passed (327 s,
+  334 s): the old bound measured two timers of the same process, which stretch together.
