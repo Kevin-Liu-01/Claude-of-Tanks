@@ -1146,3 +1146,11 @@ One entry per round: what was found, what changed, the checks run and what the p
   selftest-process-groups): a runner signalled in the same turn as its spawn still reports 143. Planted twice: a
   stand-in runner armed after its spawn dies of the signal, silent; and the old runSelftestFile under the same signal
   fails the receipt with empty output. run-selftests, selftest-cpu-pool, selftest-cache, selftest-scans and typecheck pass.
+- battleRestartReset's page stand-in (40/n; Main's (2)): section 5's `globalThis.document` stub carries no-op
+  add/removeEventListener and `hidden: false`, so the presentation's paint work, still yielding under load when it
+  appears (core at load 58-131 on 54076229e7), finds a page it can listen on. Passes quiet; under the starver (20 of
+  every 400 ms) both forms passed twice, so the load race does not reproduce at that duty and no planted failure of the
+  old form is claimed. The product half (Main's (1), frameScheduler's cleanup tolerant of a listener-less document, its
+  planted control proven: the old cleanup reports "removeEventListener is not a function" in place of the setup's own
+  error) is held: src/engine/frameScheduler.ts sits in the world steps' key, and the edit re-keys wreckPlan, collision,
+  trenches and deployObjectives on all 33 maps (tools/changed-ids.mjs); the patch is saved for Main's call.

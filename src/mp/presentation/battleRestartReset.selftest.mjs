@@ -173,7 +173,9 @@ const frame = ({ restarts, destroyed = [], destruction = [], revision = destroye
   // the effects' canvases (after the presentation, whose paint scheduler would take this stub for a page)
   const require = createRequire(import.meta.url);
   const { createCanvas } = require('@napi-rs/canvas');
-  globalThis.document ??= { createElement: () => createCanvas(1, 1) };
+  // (arch-38) a page stand-in that is one: under load the presentation's paint work still yields when it appears, and the
+  // paint scheduler then listens on it for visibility (it had no listener methods, and the wait threw)
+  globalThis.document ??= { createElement: () => createCanvas(1, 1), hidden: false, addEventListener() {}, removeEventListener() {} };
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.5, 5000);
   camera.position.set(40, 20, -60); camera.lookAt(40, 0, 0); camera.updateMatrixWorld(true);
