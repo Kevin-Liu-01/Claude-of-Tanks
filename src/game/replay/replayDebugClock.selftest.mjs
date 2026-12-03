@@ -50,7 +50,8 @@ if (isMainThread) {
 async function body(say) {
   const { Group } = await import('three');
   const { ensureAuthorityFleet } = await import('../../vehicles/authorityFleet.ts');
-  const { createBus, createCollider, createGameState, setBattleTimeLimit, setupBattle, simStep } = await import('../state.ts');
+  const { createBus, createCollider, createGameState, setupBattle, simStep } = await import('../state.ts');
+  const { setBattleTimeLimit } = await import('../battleClock.ts');
   const { planBattleParticipantIds, spawnTanks } = await import('../rosterState.ts');
   const { soloRosterPlan } = await import('../soloRosterPlan.ts');
   const { endingHoldExpired } = await import('../../sim/matchRuleset.ts');
