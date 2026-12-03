@@ -6,18 +6,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createPoliteCaptureLock } from './visual-census-lock.mjs';
+import { waitFor } from './receipt-wait.mjs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const fast = { requeuePauseMs: 30, headPollMs: 15, maxHolderWaitMs: 2000, patientPollMs: 25, ticketRefreshMs: 50 };
 // (2026-10-16, the perf lane: the triage's flake class) every step waits on what it needs — a log line, a won lock — never
 // on a fixed sleep a loaded host can outrun; each wait is bounded, and a miss names what never happened
-async function until(what, ready, timeoutMs = 20_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (!ready()) {
-    if (Date.now() > deadline) throw new Error(`visual-census-lock.selftest: ${what} never happened within ${timeoutMs} ms`);
-    await sleep(10);
-  }
-}
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (what, ready, timeoutMs = 20_000) => waitFor(ready, { label: `visual-census-lock.selftest: ${what}`, budgetMs: timeoutMs, pollMs: 10 });
 
 async function race(patientHeadMs) {
   const root = mkdtempSync(path.join(tmpdir(), 'cot-patient-head-'));

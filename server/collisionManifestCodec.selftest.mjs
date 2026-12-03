@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from '../tools/receipt-child.mjs';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -363,10 +363,10 @@ for (const [tool, args] of [
   ['capture-world-collision-manifests.mjs', ['unused-session', '--migrate']],
   ['capture-world-collision-manifests.mjs', ['--migrate=true']],
 ]) {
-  const child = spawnSync(process.execPath, [fileURLToPath(new URL(`../tools/${tool}`, import.meta.url)), ...args], {
+  const child = spawnBudgeted(process.execPath, [fileURLToPath(new URL(`../tools/${tool}`, import.meta.url)), ...args], {
     // An empty PATH: a browser the retired option might start fails with ENOENT. The keys are named (272) so the result
     // cache can key this receipt; NODE_OPTIONS and the observer's two keep the runner's preloads in the child.
-    encoding: 'utf8', timeout: 10_000, env: { PATH: '', NODE_OPTIONS: process.env.NODE_OPTIONS,
+    encoding: 'utf8', budgetS: 10, env: { PATH: '', NODE_OPTIONS: process.env.NODE_OPTIONS,
       COT_SELFTEST_OBSERVE_DIR: process.env.COT_SELFTEST_OBSERVE_DIR, COT_SELFTEST_OBSERVE_ROOT: process.env.COT_SELFTEST_OBSERVE_ROOT },
   });
   assert.equal(child.status, 1, `${tool} rejects retired migration`);

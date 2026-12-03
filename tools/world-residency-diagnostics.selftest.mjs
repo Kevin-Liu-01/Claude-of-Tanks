@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,8 +14,8 @@ import {
 import { RESIDENCY_TERRAIN_PROTOCOL, settleResidencyTerrain } from './world-residency-acquisition.mjs';
 
 if (typeof globalThis.gc !== 'function') {
-  const result = spawnSync(process.execPath, ['--expose-gc', fileURLToPath(import.meta.url)],
-    { stdio: 'inherit', timeout: 30_000 });
+  const result = spawnBudgeted(process.execPath, ['--expose-gc', fileURLToPath(import.meta.url)],
+    { stdio: 'inherit', budgetS: 30 });
   assert.equal(result.status, 0, result.error?.message || 'native GC selftest child failed');
   process.exit(0);
 }

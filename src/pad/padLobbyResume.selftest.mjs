@@ -24,15 +24,14 @@ import { PadActor } from './padActor.ts';
 import * as padLobby from './padLobby.ts';
 import * as couchLobby from '../ui/couchLobby.ts';
 import { PAD_DESKTOP_GRACE_MS, PAD_LOBBY_JOIN_MS } from './padProtocol.ts';
+import { StarvedError, waitFor } from '../../tools/receipt-wait.mjs';
 
 // the receiver samples on the next animation frame (the latency readout); Node has none
 globalThis.requestAnimationFrame ??= (callback) => setTimeout(() => callback(performance.now()), 16);
 
 const later = (callback) => setTimeout(callback, 0);
-const until = async (test, label, ms = 8000) => {
-  const end = Date.now() + ms;
-  while (!test()) { if (Date.now() > end) throw new Error(`timed out: ${label}`); await new Promise((r) => setTimeout(r, 5)); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (test, label, ms = 8000) => waitFor(test, { label, budgetMs: ms, pollMs: 5 });
 const settle = (ms = 60) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** One pairing host in memory: a PadActor for one code, and each client socket's server half. A frame crosses on the
@@ -278,7 +277,7 @@ function closeWhenAway(lobby, also = () => {}) {
   await settle();
   assert.equal(lobby.view.state, 'open', 'it resumes with its window');
   assert.deepEqual(lobby.view.seats.map((seat) => [seat.seat, seat.presence]), [[1, 'here']], 'the seat is kept');
-  await until(() => host.iceGrants > 0, 'an ICE ask reaches the host', 3000).catch(() => {});
+  await until(() => host.iceGrants > 0, 'an ICE ask reaches the host', 3000).catch((error) => { if (error instanceof StarvedError) throw error; });
   assert.equal(host.iceGrants, 1,
     'the seat asks for ICE again after the resume and one ask reaches the host (H0: an ask that met the closed socket left the lobby marked asked, and none did)');
   assert.deepEqual(gone, []);

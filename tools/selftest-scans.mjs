@@ -157,6 +157,7 @@ export const SELFTEST_SCANS = Object.freeze({
   // webcontent-diet-278: the accessor-closure census reads every page source
   'tools/accessor-closures.selftest.mjs': lists('src/**/*.ts'),
   // arch-13: the API files (readdir, all tracked) and the official-host census over every runtime module (git ls-files)
+  'tools/wall-clock-census.mjs': tracked('**/*.selftest.mjs'),
   'tools/deployment-policy.selftest.mjs': tracked('{api,cloudflare,server,src}/**', 'middleware.ts'),
   'tools/gate.mjs': lists('cloudflare/*/package.json'),
   // 276 (sim-det-trig-c): the merge drops a group file no row names any more (combat-rig-bootstrap runs it as a child)

@@ -9,6 +9,7 @@ import { RoomError } from './protocol.ts';
 import { createRoomsServer } from '../../../server/rooms/serve.ts';
 import { silentLogger } from '../../../server/match/log.ts';
 import { verifySeatToken } from '../../../server/match/seatToken.ts';
+import { waitFor } from '../../../tools/receipt-wait.mjs';
 
 const SECRET = 'room-client-receipt-secret-0123456789';
 const server = await createRoomsServer({ seatSecret: SECRET, world: 'terrain', countdownS: 1, battleLimitS: 30 });
@@ -22,15 +23,8 @@ function client(id, storage = memory()) {
   clients.push(created);
   return created;
 }
-const until = (predicate, label, timeoutMs = 8000) => new Promise((resolve, reject) => {
-  const started = Date.now();
-  const poll = () => {
-    if (predicate()) return resolve();
-    if (Date.now() - started > timeoutMs) return reject(new Error(`timeout: ${label}`));
-    setTimeout(poll, 10);
-  };
-  poll();
-});
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (predicate, label, budgetMs = 8000) => waitFor(predicate, { label, budgetMs, pollMs: 10 });
 const rejects = async (promise, code) => {
   let thrown = null;
   try { await promise; } catch (error) { thrown = error; }

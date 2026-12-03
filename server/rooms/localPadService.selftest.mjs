@@ -7,6 +7,7 @@ import { WebSocket } from 'ws';
 import { createLocalPadService } from './localPadService.ts';
 import { createRoomsServer } from './serve.ts';
 import { PAD_DESKTOP_GRACE_MS } from '../../src/pad/padProtocol.ts';
+import { holdsWithin } from '../../tools/receipt-wait.mjs';
 
 const server = http.createServer();
 const draws = ['AAAAAA', 'AAAAAA', 'BBBBBB', 'CCCCCC', 'DDDDDD', 'EEEEEE', 'FFFFFF', 'GGGGGG'];
@@ -166,8 +167,8 @@ await new Promise((resolve) => server.close(resolve));
   offset += PAD_DESKTOP_GRACE_MS - 400;
   seated.send({ t: 'end' });
   assert.deepEqual(await seated.next(), { t: 'end', reason: 'ended' });
-  const by = Date.now() + 5000;
-  while (graceLobbies.pairs && Date.now() < by) await new Promise((resolve) => setTimeout(resolve, 25));
+  // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+  await holdsWithin(() => !graceLobbies.pairs, 5000, { pollMs: 25 });
   assert.equal(graceLobbies.pairs, 0, "the lobby ends at its desktop's grace after its last seat left, not at its join window");
   await graceLobbies.close();
   await new Promise((resolve) => graceServer.close(resolve));

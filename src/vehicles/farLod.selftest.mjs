@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { installCanvasFixture } from './canvasFixture.test-support.mjs';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
+import { holdsWithin } from '../../tools/receipt-wait.mjs';
 
 const restoreCanvas = installCanvasFixture();
 const { createTank, ensureTankBuilder } = await import('./fleetFactory.ts');
@@ -97,8 +98,8 @@ const settle = async (visual, state, dist, frames = 2) => {
 /** Frames at `dist` until the far LOD is built, as a battle's frames ask: a build waits as long as the last one took
  * (claimFarLodBuild), so on a loaded machine one slow build holds the next past any fixed number of frames. */
 const settleFar = async (visual, state, dist = 200) => {
-  const until = performance.now() + 30_000;
-  do await settle(visual, state, dist, 1); while (!visual.root.userData.farLod && performance.now() < until);
+  // (arch-38) bounded by the time this receipt had (tools/receipt-wait.mjs); each poll steps a frame
+  await holdsWithin(async () => { await settle(visual, state, dist, 1); return Boolean(visual.root.userData.farLod); }, 30_000, { pollMs: 0 });
   return visual.root.userData.farLod;
 };
 const rows = [];

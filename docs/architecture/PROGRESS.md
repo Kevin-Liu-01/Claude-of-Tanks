@@ -620,6 +620,7 @@ One entry per round: what was found, what changed, the checks run and what the p
     dist holds no `htmlEscape` chunk.
   - Brotli: game and cn −291 B, pad −69, gallery +49, 404 +25, home +11, docs −2. The budget check passes.
   - Nothing player-visible.
+
 ## Round 31: arch-31, generated records nothing re-ran (T-gen-4, first batch, 2026-12-01)
 
 - The class: committed records a tool wrote once, which no step, receipt or suite ever re-ran. They went stale without
@@ -867,3 +868,136 @@ One entry per round: what was found, what changed, the checks run and what the p
     follows a world-phase one (and reads a missing phase as fleet).
 - check:bundle on 3/n: PASS at 166 game requests, the game page 2,979 bytes lighter than with the whole index, and no world
   key in the vehicleActions chunk.
+
+## Round 38: arch-38, receipts judged by the time they had, and suite slots (281, 2026-12-02)
+
+- The class (Main 2026-12-02): on the shared 18-core Mac, 8 lanes ran core, pre or heavy suites at once (load 81-90 and
+  up to 600), and receipts whose verdict hangs on a fixed number of wall seconds failed for the machine, not the
+  product (TESTS-OWED's load class). Plan approved by Main: a census of those receipts with a shrink-only ledger, one
+  shared wait over the starvation meter, conversions in batches, and (measured first) a suite-slot lock.
+- The census (1/n; r38 PASS-RULES CE1-CE4): `tools/wall-clock-census.mjs` lists every receipt where a fixed wall limit
+  decides the verdict: K1 a watchdog timer, K2 a deadline (`now() - start > limit`, or a wait bounded by a wall
+  deadline), K3 a spawned child's `timeout:`, K4 Promise.race against a rejecting timer, K5 an assert on a wall time
+  the file measures. String literals and comments are blanked first (a receipt's fixture source is not its own wait).
+  106 receipts: 90 owed, 16 browser receipts kept (a GPU child's wall limit bounds its capture hold).
+  - Precision, read by hand on 25 seeded lines: 22 real verdicts; the three false shapes (a fake timer's method, two
+    loops that only let time pass) are excluded since. It is a lower bound: widening K5 to any `*Ms < N` assert flagged
+    50 more receipts, most of them logical clocks (a battle clock, a fake clock's age), so a time measured in another
+    process (capture-lock-reentry) is not counted.
+  - `tools/wall-clock-census.json` declares each; `wall-clock-census.selftest` holds detection and ledger equal
+    (planted: a new receipt with a watchdog, a declared one gaining a form, a converted one left in the ledger).
+- The wait (1/n; W1, W2): `tools/receipt-wait.mjs` (waitFor, within, settles, watchdog) bounds a wait by the time the
+  receipt had: wall minus the starvation tools/starvation-meter.mjs measured in the span. An idle hang still spends its
+  budget and fails; past a hard cap of wall with the budget not had, the verdict is STARVED (exit 75). Its controls run
+  under `tools/receipt-starver.mjs`, which SIGSTOPs and SIGCONTs only the process group it started: the old copy-pasted
+  wait fails under it, the same fixture on receipt-wait passes, a hang still fails. (The old form's quiet run is printed,
+  not judged: at load ~130 it failed with no starver at all, which is the class.)
+- src/mp's copy-pasted wait (2/n; W3): the 16 receipts whose `until(predicate, label, timeoutMs)` threw after fixed wall
+  seconds now wrap `waitFor` with the same budget and poll (one line each), and the four whole-receipt watchdogs among
+  them use receipt-wait's `watchdog` (STARVED past its wall cap). receipt-wait also turns a StarvedError left uncaught at
+  a receipt's top level into the STARVED exit, 75 (an `uncaughtExceptionMonitor`; any other error stays red; control in its receipt).
+  - All 16 pass unchanged at load 287. Under the starver, roomClientLeave's old form passed too (it ends in about 1 s,
+    inside its 3 s deadline), so the failure does not reproduce on a receipt that fast; the generic control is
+    receipt-wait.selftest's. The per-receipt starver runs of the slower ones wait for the transcreate trial's pause.
+  - The ledger shrinks to 92 receipts (76 owed). CE2 now holds the named forms as they stood (embedded), since the
+    receipts change as they convert.
+- The gauntlet wait (3/n; Main named it: photo-mode-gauntlet's `__GAME_READY` wait, which ran out its 900 s holding the
+  render lock 10:27-10:53 at load 40-88 on 280.2's live smoke, where production reaches it in 7-8 s). It stays a kept
+  browser wait, made honest in tools/capture-hold.mjs:
+  - a ready timeout is STARVED (exit 75 through receipt-wait's monitor) when the page's main thread had under 30 s of CPU
+    in it (puppeteer's TaskDuration) while the starvation meter saw the machine withhold at least 20 % of the span;
+    a page that had its CPU, or idled on a quiet machine, stays red;
+  - a page re-warmed inside the hold waits at most the cap's time left (the lock's heldCapMs), and is not re-warmed with
+    under 30 s left, so it cannot hold the lock past the cap unseen.
+  - Receipt: capture-hold-ready.selftest (G1 the verdict; G2 fake never-ready pages: an idle one STARVED under the
+    starver, a busy one red at any load; planted: without the STARVED branch the starved idle page is red; G3 the cap
+    bound on a fake lock).
+- The rest of the copy-pasted waits (4/n; W3): ten receipts outside src/mp's first batch. roomClient, roomServiceLimit and
+  the four src/pad receipts' `until` wrap `waitFor` (same budgets and polls); resumeHoldClocks' `settleUntil` (which only
+  ends its wait, the assertions after it judging) waits on `waitFor` with its own settle step and swallows only a red;
+  hostStopRace, hostHeadroom and predictionStructureYield's whole-receipt watchdogs use `watchdog` (predictionStructureYield
+  stops its guard where it cleared the timer).
+  - All ten pass quiet (load 52-61) and under the starver (250 of every 300 ms stopped; 3-28 s). The old forms of
+    padTour, padLink and roomServiceLimit also passed under that starver (their 3-8 s deadlines are far above what they
+    need), so the failure does not reproduce on these; the generic control stays receipt-wait.selftest's.
+  - roomClient keeps one owed row: K5, its assertion that an unreachable room gives up inside the 5 s request timeout
+    rather than the 60 s reconnect window (a product latency bound, not a wait). The ledger shrinks to 83 (67 owed).
+- A receipt's child bounded by its tree's CPU (5/n; RC1-RC3, W3): `tools/receipt-child.mjs` `spawnBudgeted` is spawnSync
+  with its wall `timeout` replaced by `budgetS`, the CPU seconds the child's tree may spend (the old timeout's seconds),
+  through the changed-only chain's own runner (tools/changed-only/childBudget.mjs: stopped past its budget, or after
+  `hangS` of wall with no CPU progress), so callers keep reading { status, stdout, stderr, error }. Receipt:
+  receipt-child.selftest (RC1 the shape, a wall timeout refused; RC2 a spinner past its budget and an idle child past
+  its hang cap stopped, status 1, the verdict on stderr; RC3 a child needing 0.4 s of CPU under the starver passes on a
+  5 s budget; planted, the same child fails spawnSync's 1 s wall timeout).
+  - The 14 default-tier receipts whose spawnSync carried a wall `timeout:` now run their child through it (GC re-runs,
+    the nation-index and rekey checks, the census tools, CLI refusals): all pass quiet at load 44-57.
+  - Not converted: collisionManifestCodec and assert-graph-guard run their child with an empty PATH, where the runner's
+    `ps` fails, every sample is skipped and the child would run unbounded; they wait for childBudget to read /bin/ps.
+    The manual-suite K3 receipts (tanks, fleet, world, perf) wait for their owners' runs.
+  - The ledger shrinks to 69 (53 owed).
+- B, the suite-slot measurement (registered before measuring; ~/cot-lanes/arch-governance/r38/PASS-RULES.md): the 152-
+  receipt core subset (seed 38), four runs per arm, cache off. C: all four at once on the default 2 workers; S: three at
+  once on 6 workers (the slot formula's three slots of floor(18/3)), the fourth queued. Order C, S, C, S on 46da92138f.
+  - C1 284 s, S1 225 s (0.79); C2 248 s, S2 209 s (0.84). Arm-start load 44, 63, 53, 54 with 5-7 other suites running.
+  - Every run had the same single red (selftest-tiers: docs/TEST-AUDIT.md waits for the integrator's write) and none
+    STARVED. S passes (<= 0.9 x C in both pairs, no new red), so the slots (A) are built next. The known limit: core has
+    no browser-leasing receipt, so B says nothing about suites waiting on the GPU lock.
+- The review's fixes (6/n; an independent reviewer read 1/n-5/n):
+  - The census ledger missed receipt-child.selftest's planted wall timeout (the census lists tracked files, and it was
+    not yet tracked when checked): a kept row. Census false positives: a regex's `.exec(`, a page's `goto` timeout and
+    an unref'd abort timer are no longer read as verdicts (planted, the old detector flags all three).
+  - capture-hold read the page's CPU from puppeteer's TaskDuration, which is wall time inside tasks: a starved busy page
+    passed the 30 s floor and stayed red, the case 3/n targets. It now reads CDP's ThreadTime (puppeteer filters it out;
+    a probe showed 2.0 s after 2 s busy, 0.002 after 3 s idle). Planted, a page whose tasks take wall but little CPU is
+    STARVED now and red on the old code.
+  - receipt-wait's clock samples every 50 ms, not 5: the meter grants an idle thread at most its period per sample, so
+    an idle hang whose wake-ups ran 45 ms late was credited a tenth of its wall and ran into STARVED (planted in W1: the
+    same hang is red at 50 ms and STARVED at 5). hadSince samples first; the hard cap is at most 30 min over the budget
+    (a 600 s watchdog could hold a starved receipt 100 min); within() rejects on a falsy reason.
+  - Two catches that swallowed a StarvedError into a red (matchSessionLiveHostFailure, padLobbyResume) rethrow it.
+  - childBudget's runner reads /bin/ps: with PATH '' a bare ps failed, every sample was skipped and the child ran
+    unbounded (planted: still running at 20 s). collisionManifestCodec and assert-graph-guard convert; the ledger is 68
+    (51 owed). Every receipt on receipt-wait, the chain's own receipts and typecheck pass.
+- core and pre uncached on 6/n (7/n; Main asked before the push): pre PASS (344, 12 min). core showed three reds of
+  arch-38's own, fixed here:
+  - the cache's import inspector counted a receipt as spawning (`spawns`, a broad key) only when it imported
+    node:child_process, so the 15 receipts 5/n moved onto receipt-child stopped keying on the tools they run (a stale
+    PASS could be reused; selftest-scans saw world-residency-probe drop out of every run set). Importing receipt-child or
+    childBudget now counts as spawning (planted in selftest-cache.selftest: the old inspector fails it);
+  - chain.selftest's declared inputs gain receipt-wait, starvation-meter and selftest-verdict (capture-hold imports them);
+  - a PROGRESS line named exit 75 without STARVED (lease-exit's doc check).
+  The rest were not arch-38's: selftest-tiers (TEST-AUDIT.md waits for the integrator), changed-only/fresh (arch-31's
+  browser-id-caps row re-keyed icons and centering for all 313, and arch-34's ridingParts has no manifest rows: both
+  owed to arch, relayed by Main), media-freshness (boot-r1 stills on no current round, from main), and mp-soak STARVED.
+- The slots are held (Main 2026-12-03): 8/n and 9/n stay on branch arch-38-slots-held, not routed. A-live was a MISS,
+  and a shared lock every lane's runs pass through is a new moving part whose case (speed) was not shown, while it
+  raised peak processes and memory pressure. Both B and A-live changed workers and slotting together (6 workers a run
+  against 2), so neither isolates the slot: if the slots return, that is a new experiment, slotting the only variable.
+  arch-38 continues from 7/n; its next commits are numbered from 10/n.
+- Census precision (10/n): a fake timer's own `setTimeout(fn) {` method written inside an object literal, mid-line
+  (studioRecording), is a stand-in, not a watchdog; the method rule now matches after a comma or brace with bare-name
+  parameters, so `setTimeout(function () {` still counts (CE1 holds both; planted, the old detector flags the method).
+  Three receipts are kept with reasons: lazyChunk and battleHudAccess (a stand-in loader rejecting after 5 ms to
+  simulate a failure) and shallowWater (a busy loop that only spends a stand-in's cost). The ledger is 67 (47 owed).
+  - (11/n) 10/n's inline-method control lacked the stand-in's throw that made the old detector misread studioRecording,
+    so the old detector passed it too; it now carries one (the old detector reads it K1, the new one nothing). Run
+    against the old detector, CE1 also fails first on `setTimeout(function () { process.exit(1); }, 5000)`: the old
+    line-start method rule matched `setTimeout(function () {` and dropped a real watchdog, which the new rule keeps.
+- src and server waits (12/n; W3): ten receipts. `receipt-wait` gains `holdsWithin(predicate, budgetMs)`: the copy-pasted
+  bounded wait that only ends (`for (const end = now() + cap; !done() && now() < end;) await sleep()`) and lets the
+  assertions after it judge, true or false on the time had, STARVED past the hard cap (W1, planted: a holdsWithin that
+  swallowed StarvedError returns a quiet false and fails it). service (its settle and its connect limit, now a
+  `watchdog` stopped at open or error), localPadService, farHullDraw's two and farLod's step-and-check loops (the
+  predicate steps a frame each poll) and horizonPanorama's settle use it; lanServices, playMenuAdapter and
+  armorPaintPanels' far-build wait use `waitFor`; matchHostCore's and preparedAuthorityGround's watchdogs use
+  `watchdog`. battleEntryReveal is kept: its 1200 ms lets three of the product's own wall-time abandon ceilings pass,
+  so wall time is what it tests.
+  - All ten pass quiet (1-15 s). Under the starver the old forms of armorPaintPanels (20 of every 400 ms run) and
+    matchHostCore (10 of every 1000 ms; 163 s against its 60 s watchdog) still passed, so the failure does not
+    reproduce on these; the class's control stays receipt-wait.selftest's W2. The ledger is 57 (36 owed).
+- tools waits (13/n; W3): browser-launch's, capture-lock's and visual-census-lock's `until` wrap `waitFor` (same
+  budgets, polls and messages); rowsReadStop's `until` (the form Main first named, CE2) is `holdsWithin` and still
+  answers true or false, so its stop-in-time checks judge as before. All four pass quiet (3-48 s), with
+  run-selftests.selftest (declarations) and typecheck. visual-census-lock's old form under the starver (20 of every
+  400 ms run) stretched 3 s to 6 s and passed, so the failure does not reproduce; the class control is W2's. The
+  ledger is 53 (32 owed).

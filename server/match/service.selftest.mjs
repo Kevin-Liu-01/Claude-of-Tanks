@@ -6,6 +6,7 @@ import { createServiceRooms } from './serviceRooms.ts';
 import { silentLogger } from './log.ts';
 import { createMatchService } from './service.ts';
 import { signSeatToken } from './seatToken.ts';
+import { holdsWithin, watchdog } from '../../tools/receipt-wait.mjs';
 
 const secret = 'service-selftest-secret-0123456789';
 const service = await createMatchService({ host: '127.0.0.1', port: 0, allowedOrigins: ['https://tanks.example'], seatSecret: secret, log: silentLogger, maxActors: 4 });
@@ -52,7 +53,10 @@ function connect({ origin = 'https://tanks.example', token, firstFrame = null, t
       }
     });
     socket.on('close', (code, reason) => { result.closeCode = code; result.closeReason = String(reason); });
-    setTimeout(() => reject(new Error('connect timeout')), 5000).unref();
+    // (arch-38) the connect's limit counts the time this receipt had (tools/receipt-wait.mjs; STARVED past its wall cap)
+    const guard = watchdog(5000, () => reject(new Error('connect timeout')), { checkMs: 50, onStarved: reject });
+    socket.once('open', () => guard.stop());
+    socket.once('error', () => guard.stop());
   });
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -60,9 +64,8 @@ const closeOf = (result) => result.messages.find((message) => message.type === M
 // (266, main's reds: under a loaded suite the server's fixed-step loop dropped ticks and this process read its sockets
 // late, so fixed sleeps ended before the stream, the pong, the drive or a CLOSE had arrived) every check waits for the
 // event it reads, capped at 15 s, and the snapshot cadence is judged in the server's own ticks.
-const until = async (done, capMs = 15_000) => {
-  for (const end = performance.now() + capMs; !done() && performance.now() < end;) await sleep(10);
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (done, capMs = 15_000) => holdsWithin(done, capMs, { pollMs: 10 });
 const deltasOf = (result) => result.messages.filter((m) => m.type === MESSAGE_TYPE.SNAPSHOT && !m.keyframe).length;
 
 // A seated player and a spectator over real sockets: welcome, 30 Hz snapshots, acks, deltas, pong, healthz/metrics.

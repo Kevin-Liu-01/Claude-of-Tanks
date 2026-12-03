@@ -48,8 +48,10 @@ export function budgetedSync(command, args, { budgetS, hangS, pollMs, graceMs, .
   return execFileSync(process.execPath, [import.meta.filename, JSON.stringify({ budgetS, hangS, pollMs, graceMs }), command, ...args], options);
 }
 
+// ps by its path: a caller may run its child with an empty env or PATH (a receipt's hermetic child), where a bare 'ps'
+// fails, every sample is skipped and the child runs unbounded (arch-38)
 const psRows = () => new Promise((done) => {
-  execFile('ps', ['-A', '-o', 'pid=,ppid=,time='], { maxBuffer: 1 << 24, timeout: 15_000 }, (error, stdout) => {
+  execFile('/bin/ps', ['-A', '-o', 'pid=,ppid=,time='], { maxBuffer: 1 << 24, timeout: 15_000 }, (error, stdout) => {
     done(error ? null : String(stdout).split('\n').map((line) => line.match(/^\s*(\d+)\s+(\d+)\s+(\S+)/)).filter(Boolean)
       .map(([, pid, ppid, time]) => ({ pid: +pid, ppid: +ppid, cpuS: psCpuSeconds(time) })));
   });

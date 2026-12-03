@@ -5,7 +5,7 @@
 // delegated check, so a new reader cannot skip it; (4) real tools refuse a repeated id at once, before a server, a
 // browser or a capture hold.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { uniqueIds } from './id-list.mjs';
 import { interiorFillSelection } from './interior-fill-selection.mjs';
@@ -75,7 +75,7 @@ const refusals = [
   ['tools/tank-release-check.mjs'],
 ];
 for (const [tool, ...flags] of refusals) {
-  const run = spawnSync(process.execPath, [tool, ...flags, '--ids=leo2a7v,zz_not_a_tank,leo2a7v'], { encoding: 'utf8', timeout: 90_000 });
+  const run = spawnBudgeted(process.execPath, [tool, ...flags, '--ids=leo2a7v,zz_not_a_tank,leo2a7v'], { encoding: 'utf8', budgetS: 90 });
   const output = `${run.stdout}\n${run.stderr}`;
   assert.notEqual(run.status, 0, `${tool}: a repeated id fails (status ${run.status}, signal ${run.signal})\n${output}`);
   assert.match(output, /leo2a7v 2 times|repeated: leo2a7v/, `${tool}: the refusal names the repeated id\n${output}`);

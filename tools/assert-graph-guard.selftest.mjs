@@ -4,13 +4,13 @@
 // is guarded: the default export, named imports, assert/strict and a destructured method.
 // First-party tooling: Kevin B. Liu.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 // The runner's flag (tools/run-selftests.mjs SELFTEST_GRAPH_GUARD, held there by run-selftests.selftest); spelled here so
 // this receipt's inputs stay the guard alone.
 const SELFTEST_GRAPH_GUARD = `--import=${new URL('./assert-graph-guard.mjs', import.meta.url).href}`;
 
-const run = (body) => spawnSync(process.execPath, ['--max-old-space-size=512', '--input-type=module', '-e', body], {
-  encoding: 'utf8', timeout: 60_000,
+const run = (body) => spawnBudgeted(process.execPath, ['--max-old-space-size=512', '--input-type=module', '-e', body], {
+  encoding: 'utf8', budgetS: 60,
   // only the guard: the child gets no other options or variables (its heap cap is the argument above)
   env: { NODE_OPTIONS: SELFTEST_GRAPH_GUARD },
 });

@@ -16,12 +16,11 @@ import { Listeners } from '../transport/transport.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
 import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
+import { waitFor } from '../../../tools/receipt-wait.mjs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (predicate, label, timeoutMs = 10_000) => {
-  const started = Date.now();
-  while (!predicate()) { if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}`); await sleep(15); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (predicate, label, budgetMs = 10_000) => waitFor(predicate, { label, budgetMs, pollMs: 15 });
 function scriptedTransport() {
   const frames = new Listeners();
   const states = new Listeners();

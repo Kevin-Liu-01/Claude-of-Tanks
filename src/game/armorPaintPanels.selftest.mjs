@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { installCanvasFixture } from '../vehicles/canvasFixture.test-support.mjs';
+import { waitFor } from '../../tools/receipt-wait.mjs';
 
 const restoreCanvas = installCanvasFixture();
 const { bakePaintPanels, bakePaintPanelSteps, measurePanels, panelBakeStats } = await import('./armorPaintPanels.ts');
@@ -399,13 +400,10 @@ function hullScene() {
   // machine outran (22 draws against 1)
   const FAR_BUILD_DEADLINE_MS = 10_000;
   const settleFarBuilt = async (visual, state, label) => {
-    const until = performance.now() + FAR_BUILD_DEADLINE_MS;
     await settle(visual, state, 200);
-    while (!visual.root.userData.farLod?.hullDraw) {
-      if (performance.now() > until) assert.fail(`t72b3: the ${label} visual's far build did not finish within ${FAR_BUILD_DEADLINE_MS / 1000} s`);
-      visual.syncFromState(state, 1 / 30, 200);
-      await new Promise((r) => setTimeout(r, 5));
-    }
+    // (arch-38) bounded by the time this receipt had (tools/receipt-wait.mjs): each poll steps a frame
+    await waitFor(() => visual.root.userData.farLod?.hullDraw || (visual.syncFromState(state, 1 / 30, 200), false),
+      { label: `t72b3: the ${label} visual's far build within ${FAR_BUILD_DEADLINE_MS / 1000} s`, budgetMs: FAR_BUILD_DEADLINE_MS, pollMs: 5 });
   };
   const plain = build(), baked = build();
   const state = createTankState(spec, new THREE.Vector3(0, 0, 0), 0);

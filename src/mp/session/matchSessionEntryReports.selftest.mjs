@@ -18,10 +18,11 @@ import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { createHostPortPair } from '../host/hostProtocol.ts';
 import { createMatchHostCore } from '../host/matchHostCore.ts';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
+import { waitFor, watchdog } from '../../../tools/receipt-wait.mjs';
 
 let stage = 'setup';
-const watchdog = setTimeout(() => { console.error(`matchSessionEntryReports.selftest: stuck at ${stage}`); process.exit(1); }, 120_000);
-watchdog.unref();
+// (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
+watchdog(120_000, () => { console.error(`matchSessionEntryReports.selftest: stuck at ${stage}`); process.exit(1); });
 // a receipt that can leak a running actor bounds itself (2026-10-13: before the core fix below, a leaked actor grew a run
 // to 46 GB): past 1.5 GB of RSS it stops at once and names the case
 let peakRss = 0;
@@ -32,10 +33,8 @@ const memoryGuard = setInterval(() => {
 }, 200);
 memoryGuard.unref();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (predicate, label, timeoutMs = 8000) => {
-  const started = Date.now();
-  while (!predicate()) { if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}`); await sleep(10); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (predicate, label, budgetMs = 8000) => waitFor(predicate, { label, budgetMs, pollMs: 10 });
 // (267, main's load class: "timers slip under load" at load 280-600) the event loop's own stalls, sampled every 5 ms. A
 // report timer cannot fire while the loop is stalled, so the entry reports' cadence is judged against what the loop gave
 // them: a gap is the reports' fault only past the loop's own longest stall in it plus two intervals

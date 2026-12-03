@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { installCanvasFixture } from './canvasFixture.test-support.mjs';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 import { readFileSync } from 'node:fs';
+import { holdsWithin } from '../../tools/receipt-wait.mjs';
 
 // (279, far-hull-279-fb) The vehicle switches: every define materials.ts copies with a vehicle material
 // (VEHICLE_SHADER_SWITCHES, read from its text) is one the far program expresses from a piece's record (farHullDraw.ts
@@ -65,9 +66,9 @@ const settle = async (visual, state, dist, frames = 2) => {
   for (let i = 0; i < frames; i++) { visual.syncFromState(state, 1 / 30, dist); await new Promise((r) => setTimeout(r, 20)); }
 };
 const settleFar = async (visual, state, dist = 200) => {
-  const until = performance.now() + 30_000;
-  // (the one draw builds in a later frame than the stand-ins, each when claimFarLodBuild lets it)
-  do await settle(visual, state, dist, 1); while (!visual.root.userData.farLod?.hullDraw && performance.now() < until);
+  // (the one draw builds in a later frame than the stand-ins, each when claimFarLodBuild lets it; arch-38: bounded by the
+  // time this receipt had, tools/receipt-wait.mjs; each poll steps a frame)
+  await holdsWithin(async () => { await settle(visual, state, dist, 1); return Boolean(visual.root.userData.farLod?.hullDraw); }, 30_000, { pollMs: 0 });
   return visual.root.userData.farLod;
 };
 
@@ -238,9 +239,9 @@ assert.ok(samplingSeen > 0, `a sampling-only switch was met (${samplingSeen} mat
     await new Promise((r) => setTimeout(r, 20));
   };
   const until = async (distOf, done, label) => {
-    const end = performance.now() + 30_000;
     let c;
-    do { await step(distOf); c = census(); } while (!done(c) && performance.now() < end);
+    // (arch-38) bounded by the time this receipt had (tools/receipt-wait.mjs); each poll steps the battle
+    await holdsWithin(async () => { await step(distOf); c = census(); return done(c); }, 30_000, { pollMs: 0 });
     assert.ok(done(c), `battle: ${label} (${JSON.stringify({ far: c.far, gear: c.gear, built: c.built, refused: c.refused, missing: c.missing })})`);
     return c;
   };
