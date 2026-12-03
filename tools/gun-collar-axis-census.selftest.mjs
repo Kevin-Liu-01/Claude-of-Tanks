@@ -55,6 +55,9 @@ const FLEET = {
   // AMX-40 canvas boot (france.ts, Kevin 2026-12-01 option C): its end section round on the bore at r .120; the 268 egg
   // mounting ring is not round and keeps its line.
   amx40_proto: { r2: 'triage' },
+  // Longwei turret canvas boot (longwei.ts buildLongweiTurret, Main 2026-12-02): squared off the mantlet, round from z .68
+  // under its clamp band, so the band seats evenly (its corners stood 8 mm past the band, its flats 7 mm under it).
+  ...Object.fromEntries(['ztz99_longwei', 'ztz99a2_qinglong', 'vt4a1_baihu', 't72b3_zhuque', 't72b3m_xuanwu'].map((id) => [id, { r2: true }])),
   // Source-eccentric parts, pinned (Main 2026-11-30): each stays off the bore in height as its source measures it.
   // M1A1 family bore evacuator: r .183 about an axis 18 mm over the bore (m1a1GunMount.ts:86-88, the sliced model).
   ...Object.fromEntries(['m1a1', 'm1a1ha', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'ua_m1a1',

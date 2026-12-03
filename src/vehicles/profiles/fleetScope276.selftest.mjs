@@ -136,6 +136,12 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'gun-collar-fleet-280 (Main 2026-11-29): the mouth and fire anchor on the measured bore; gun collars on it [armor, build, anatomy]',
   })])),
+  // gun-collar-fleet-280 (Main 2026-12-02): the Longwei turret's canvas boot closes round under its clamp band (shared by
+  // the family; vt4a1_baihu and ztz99a2_qinglong stay under their slab-mirror-279 build rows above)
+  ...Object.fromEntries(['t72b3_zhuque', 't72b3m_xuanwu', 'ztz99_longwei'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'gun-collar-fleet-280 (Main 2026-12-02): the Longwei boot closes round under its clamp band [build]',
+  })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
