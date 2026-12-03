@@ -1117,3 +1117,10 @@ One entry per round: what was found, what changed, the checks run and what the p
   (GPU_STEP_LOCK_CLASS); a future GPU step that measures time takes its own timing hold. tools/changed-ids.mjs is
   unchanged by the edit (no step re-keyed); chain, fleet-partition, rowsReadStop, timing-gate, chain-lifecycle and
   typecheck pass.
+- Capture holds name their class (34/n; Main 2026-12-03): tools/capture-class-census.mjs lists every runInCaptureHold,
+  withCaptureHold, runWarmHold and openCaptureHold call whose arguments name no `lockClass` (the default is exclusive
+  timing); tools/capture-class-census.json holds the 84 such calls in 82 files found today, and only shrinks, so a new
+  unnamed holder fails (CC1-CC3). Classing all 84 is an audit of its own (each tool's measures read), left as the
+  ledger's to shrink. Planted: an unnamed call of each hold is found and a named one is not; a new, a grown and a named
+  file are caught; the regen's two old holds are found, and the regen at 6e050035da run against the census fails it.
+  Its receipt joins docs/TEST-AUDIT.md's rows at the integrator's next write.
