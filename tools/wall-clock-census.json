@@ -145,11 +145,11 @@
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
   "tools/capture-hold-phases.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
-    "K4",
-    "K5"
-   ]
+    "K4"
+   ],
+   "reason": "its one race only paces a shoot (its abort, or 400 ms); the verdicts read the stop's reason"
   },
   "tools/capture-lock-reentry.selftest.mjs": {
    "status": "owed",

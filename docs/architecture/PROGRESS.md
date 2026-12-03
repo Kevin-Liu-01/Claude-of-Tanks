@@ -1057,3 +1057,11 @@ One entry per round: what was found, what changed, the checks run and what the p
   wall (spawnBudgeted, 60 s and 30 s), so a hung tool still ends the receipt. The receipt's own reverted control
   (COT_MEMORY_CAPPED=<the 275 tool>) keeps the reason's teeth. Passes quiet; under the starver (10 of every 1000 ms)
   both forms passed (22 s, 31 s): no planted failure of the old form reproduces.
+- capture-hold-phases' stops (24/n; Main's K5 ruling): the non-checkpointing shoot asserts its signal's reason, the
+  cap's own stop ("hold cap … with N waiting, and no checkpoint"), not `< 380 ms`; the unwinding child's "not at the
+  bound" is the order assert that follows (its finally ran through the release to the report; an exit forced at the
+  bound cuts that short), so its `< 20 s` is dropped. Passes quiet. Under the starver (10 of every 1000 ms) both forms
+  fail alike at block (i), "closed before the release": that block races the hold's own wall-time timers (a 120 ms
+  budget, a 50 ms grace, a 400 ms cap) against each other, and at 1 % CPU their order breaks. That is the product's
+  timing, not a receipt wall verdict (as battleEntryReveal's ceilings); a fake clock for createHoldPhases would make it
+  load-proof, owed to arch. The ledger keeps the receipt (its one race paces a shoot).
