@@ -23,12 +23,14 @@ const AMMO = {
   juggernaut: 'unlimited', infected: 'unlimited', endless_horde: 'unlimited', mars: 'unlimited', frontline_assault: 'unlimited',
   proving_ground: 'unlimited', // 230: the test drive's range (matchRuleset.ts PROVING_GROUND ammo: 'unlimited')
   training: 'unlimited', // 273: the training battle (matchRuleset.ts training ammo: 'unlimited')
+  sword_tanks: 'unlimited', // sword-tanks-281: no gun; the class makes every cache a repair (its card claims no rounds)
 };
 assert.deepEqual(Object.keys(AMMO).sort(), [...GAME_MODE_IDS].sort(), 'every mode is classed');
 for (const mode of GAME_MODE_IDS) {
   const rules = matchRulesetFor(mode);
   assert.equal(rules.ammo, AMMO[mode], `${mode}: ${AMMO[mode]} rounds`);
-  assert.equal(rulesetLines(rules).some((line) => line.key === 'ammoUnlimited'), AMMO[mode] === 'unlimited', `${mode}: the card states unlimited rounds exactly when they are`);
+  assert.equal(rulesetLines(rules).some((line) => line.key === 'ammoUnlimited'), AMMO[mode] === 'unlimited' && !rules.sword,
+    `${mode}: the card states unlimited rounds exactly when they are and the mode has a gun`);
   assert.equal(cacheHealChance(rules, 1) === 1, AMMO[mode] === 'unlimited', `${mode}: unlimited rounds make every cache a repair`);
   // an arrangement never changes the ammunition class
   assert.equal(matchRulesetFor(mode, null, { allies: 2, enemies: 9 }).ammo, AMMO[mode], `${mode}: arranged sides keep the class`);

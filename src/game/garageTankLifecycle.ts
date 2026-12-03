@@ -91,6 +91,8 @@ interface BattleExitState<Visual extends LifecycleVisual = LifecycleVisual> {
   _fortified?: RuntimeValue | null;
   _fireCredit?: RuntimeValue | null;
   _recentDamage?: RuntimeValue | null;
+  /** Sword Tanks' stranded hulls scuttled in a step, announced as it returns (state.ts stepMatchMode). */
+  _strandedDeaths?: unknown[];
   _wreckTurrets?: RuntimeValue | null;
   _provingRange?: RuntimeValue | null;
   _provingPresentation?: RuntimeValue | null;
@@ -247,6 +249,8 @@ export function clearBattleAfterExit<Visual extends LifecycleVisual>({
   game._fortified = null;
   game._fireCredit = null;
   game._recentDamage = null;
+  // Sword Tanks' queue of the step's stranded scuttles (sword-tanks-281): none carries into the Garage
+  if (game._strandedDeaths) game._strandedDeaths.length = 0;
   game._wreckTurrets = null;
   game._provingRange = null;
   game._provingPresentation = null;

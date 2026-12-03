@@ -2613,7 +2613,8 @@ export function rulesetLines(ruleset: MatchRuleset): RulesetLine[] {
   if (ruleset.damageScale !== 1) line('damage', { value: percent(ruleset.damageScale) });
   if (ruleset.reloadScale !== 1) line('reload', { value: percent(1 / ruleset.reloadScale) });
   if (ruleset.ammo === 'he_only') line('ammoHeOnly');
-  if (ruleset.ammo === 'unlimited') line('ammoUnlimited');
+  // (Sword Tanks has no gun: its unlimited class only makes every cache a repair, so the card claims no rounds)
+  if (ruleset.ammo === 'unlimited' && !ruleset.sword) line('ammoUnlimited');
   if (ruleset.equipmentSlots === 0) line('noEquipment');
   else if (ruleset.equipmentSlots < 3) line('equipmentSlots', { value: String(ruleset.equipmentSlots) });
   if (!ruleset.consumables) line('noConsumables');
