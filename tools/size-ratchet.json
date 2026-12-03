@@ -71,7 +71,7 @@
     "src/vehicles/profiles/challenger.ts": {"start":4027},
     "src/vehicles/profiles/kit.ts": {"start":4071},
     "src/vehicles/profiles/leopard.ts": {"start":12119},
-    "src/vehicles/profiles/misc.ts": {"start":4069},
+    "src/vehicles/profiles/misc.ts": {"start":4069,"bumps":[{"to":4077,"why":"fleet-reds-281 (Main 2026-12-02): the Leclerc S2's roof 7.62 on the riser its own swing derives (stationOnSweptRiser) and the S1's RWS gun built before its body so the body keeps a swing-derived pocket; the pocket's box arithmetic lives in stationSweptFloor.ts"}]},
     "src/vehicles/profiles/oplotBM.ts": {"start":1582},
     "src/vehicles/profiles/pattonCast.ts": {"start":4256},
     "src/vehicles/profiles/russia.ts": {"start":1954},

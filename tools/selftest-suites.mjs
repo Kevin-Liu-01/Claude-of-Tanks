@@ -439,6 +439,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/watertightAudit.selftest.mjs',
     // 2026-10-16 (test-speed R7c): the gate's named carries (docs/geometry-gate/watertight-carry.json) and their rules
     'tools/watertight-carry.selftest.mjs',
+    // fleet-reds-281: the fleet receipts' named carries (docs/geometry-gate/fleet-carry.json): a new red row or a healed
+    // carried row fails (the fleet passes judge them; fleetPass.selftest holds the harness side)
+    'tools/fleet-carry.selftest.mjs',
     // 2026-10-16 (tank-opt HIDDEN): fills drawn as their exact, conforming boundary surface; closed boxes bit-identical
     'src/vehicles/interiorFillSurface.selftest.mjs',
     // 2026-10-16 (tank-opt HIDDEN): a wreck draws the closed boxes again (setDestroyed), the rematch the surface

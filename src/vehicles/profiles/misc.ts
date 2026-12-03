@@ -35,6 +35,7 @@ import { buildType74Family } from './type74Family.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import type { VehicleProfileRecord } from '../profileBuilderAdapter.ts';
 import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
+import { stationOnSweptRiser, stationSweptPocket, stockBoxesWithPocket } from '../stationSweptFloor.ts';
 import { drainTankBuild, steppedBuilder, withBuildSteps, type TankProfileBuild } from '../tankBuildCooperation.ts';
 import { arieteLampCluster, arieteSideLouvre } from './arieteMkParts.ts';
 import { arieteDriverHatch, arieteGlacisGrille, arieteHatch, arietePanoHead, arieteTowClevis, arieteTurmsSight, arieteVentDome,
@@ -1993,14 +1994,16 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
       if (!centeredRoofStations) {
         // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): a working station
         // 267 round 5 (both critics, critic7: "a thin MG on a tiny stalk; the photos show a low black remote weapon
-        // station box with the gun on it", 6954, pic-3): the gun stands 3 cm lower on a stub column (the shared pintle's
-        // negative riser, as deep as its cradle's sweep allows) inside an open black housing, the station's stock: a
-        // turntable plate, side walls 2 cm outside the gun's width (pitch never moves a part sideways), a back wall
-        // behind its furthest recoiled reach and a lip under the barrel's lowest pass
+        // station box with the gun on it", 6954, pic-3): the gun stands low inside an open black housing, the station's
+        // stock: a turntable plate, side walls 2 cm outside the gun's width (pitch never moves a part sideways), a back
+        // wall behind its furthest recoiled reach and a lip under the barrel's lowest pass. fleet-reds-281 (Main, 12-02):
+        // the riser is the lowest its own swing allows (5 mm over the plate within 0.20 m; stationSweptFloor.ts), not a
+        // hand-picked -3 cm that swung the receiver 5.2 cm into the roof at 43 deg; the walls rise with it.
+        const { station: anf1, liftM: anf1Lift } = stationOnSweptRiser((riser) => FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', tone: 'dark',
+          elev: -0.18, seed: 11, scale: 0.78, ammo: true, barrelBridge: true, working: true, ridingCradle: true, riser }),
+        { riser: -0.03, standY: 0.020, clearanceM: 0.005, radius: 0.20 });
         const finishAnf1 = captureAuxiliaryStock(P, 'leclercRoofAnf1');
-        rwsHousing(P, -0.85, 0.610, 0.413, -0.083, 0.113, 0.18, -0.30, 0.20, 0.04, true);
-        const anf1 = FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', tone: 'dark', elev: -0.18, seed: 11, scale: 0.78, ammo: true, barrelBridge: true,
-          working: true, ridingCradle: true, riser: -0.03 });
+        rwsHousing(P, -0.85, 0.610, 0.413, -0.083, 0.113, 0.18 + anf1Lift, -0.30, 0.20, 0.04, true);
         anf1.name = 'leclercRoofAnf1';
         anf1.position.set(-0.85, 0.610, 0.413);
         anf1.userData.roofContactY = 0.610;
@@ -2463,15 +2466,20 @@ function buildAMX56(P: MiscBuilderPort): void {
   // black box with the gun close on top"): a stub column (the shared pintle's negative riser), the shield down with the
   // gun; (round 5c) the base and body in detail paint, as the housing
   P.add('turretDetail', cylY(0.24, 0.24, 0.08, 16), amxRwsX, 0.792, amxRwsZ);
-  P.add('turretDetail', box(0.40, 0.18, 0.38), amxRwsX, 0.922, -0.25);
+  // fleet-reds-281 (Main, 12-02): the gun first, then the body with a pocket 5 mm clear of its swing (its receiver swung
+  // 1.2 cm into the top at full elevation; stationSweptFloor.ts); the station stands at (amxRwsX, 1.012, -0.23)
+  const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'heavy', tone: 'dark', elev: 0.06, seed: 56, scale: 0.82, ammo: true,
+    remoteControlled: true, ridingCradle: true, riser: -0.035 });
+  const mgPocket = stationSweptPocket(mg, { topY: 0, clearanceM: 0.005, over: { x0: -0.20, x1: 0.20, z0: -0.21, z1: 0.17 } });
+  for (const b of stockBoxesWithPocket({ w: 0.40, h: 0.18, d: 0.38, x: amxRwsX, y: 0.922, z: -0.25 }, mgPocket, [amxRwsX, 1.012, -0.23])) {
+    P.add('turretDetail', box(b.w, b.h, b.d), b.x, b.y, b.z);
+  }
   P.add('turretGlass', box(0.15, 0.10, 0.025), amxRwsX, 0.942, -0.04);
   // release 230: the receiver's front swept 4 cm into the shield's top edge from full depression to 2 degrees of
   // elevation; it passes through an embrasure 124 mm wide and 44 mm deep
   embrasuredShield(P, 0.52, 0.30, 0.045, amxRwsX, 1.052 - 0.035, -0.025, -0.16, 0.124, 0.044);
   rwsHousing(P, amxRwsX, 1.012, -0.23, -0.165, 0.110, 0.215, -0.21, 0.17, 0, false, false);
   {
-    const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'heavy', tone: 'dark', elev: 0.06, seed: 56, scale: 0.82, ammo: true,
-      remoteControlled: true, ridingCradle: true, riser: -0.035 });
     mg.name = 'amx56RoofRwsGun';
     mg.position.set(amxRwsX, 1.012, -0.23);
     mg.userData.mountContactY = 1.012;

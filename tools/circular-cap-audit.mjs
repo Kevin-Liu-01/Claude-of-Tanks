@@ -35,7 +35,13 @@ export function createCircularCapAudit({ quality, out } = {}) {
       if (affected.length) {
         const descriptions = affected.map(row => row.error ? `${row.id}: ${row.error}`
           : `${row.id}: ${row.findings.length} overlapping cap groups; unsupported meshes ${row.stats.skipped.batchedMeshes + row.stats.skipped.instancedMeshes}`);
-        throw Error(`Circular cap lint failed (${quality}):\n${descriptions.join('\n')}\nFull planes, surface paths and triangle witnesses: ${output}`);
+        // fleet-reds-281: one row per affected tank, so the fleet pass carries (or fails) each tank on its own
+        throw Object.assign(Error(`Circular cap lint failed (${quality}):\n${descriptions.join('\n')}\nFull planes, surface paths and triangle witnesses: ${output}`),
+          // a tank's size is its overlapping cap-group count (a carried row ratchets on it); an error or an unsupported mesh
+          // has no size, so it can never pass as a carried count
+          { rows: affected.map((row, index) => ({ id: row.id, message: descriptions[index].slice(row.id.length + 2),
+            ...(row.error || row.stats.skipped.batchedMeshes || row.stats.skipped.instancedMeshes ? {}
+              : { size: row.findings.length }) })) });
       }
       return report;
     },

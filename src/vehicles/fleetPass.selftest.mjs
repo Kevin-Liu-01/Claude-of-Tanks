@@ -1,7 +1,9 @@
 // The fleet pass harness (fleetPass.test-support.mjs) on a scripted factory, no fleet build: one construction per tank
 // shared in declared order, synchronous checks before the build's microtasks and async ones after one turn, the
 // shared-build guard (pose and mesh bytes), failure isolation with a fresh build for the remaining audits, coverage
-// rosters, setup and build failures, and a final error that names every failed audit and tank.
+// rosters, setup and build failures, and a final error that names every failed audit and tank. fleet-reds-281: an audit
+// that fails a tank goes on measuring the rest, and the failing rows are judged against the receipt's named carries
+// (tools/fleet-carry.mjs): a new row fails, a carried row that passes now fails, a limited run judges only what it measured.
 import assert from 'node:assert/strict';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
 import { runFleetPass } from './fleetPass.test-support.mjs';
@@ -43,7 +45,7 @@ const failureOf = async (pass) => {
   });
   const result = await runFleetPass({ ...quiet, name: 'order', build: { quality: 'high' }, ids: ['a', 'b'],
     createTank: factory.createTank, audits: [audit('first'), audit('second'), audit('third', { async: true }), audit('fourth')] });
-  assert.deepEqual(result, { tanks: 2, builds: 2 });
+  assert.deepEqual(result, { tanks: 2, builds: 2, carried: 0 });
   assert.deepEqual(factory.built, [{ id: 'a', build: { quality: 'high' } }, { id: 'b', build: { quality: 'high' } }]);
   assert.deepEqual(factory.disposed, ['a', 'b'], 'every build is disposed once');
   assert.deepEqual(seen, [
@@ -68,7 +70,7 @@ const failureOf = async (pass) => {
     { name: 'paints', create: () => ({ check(id, tank) { received.push([id, tank.turret.rotation.y]); if (id === 'b') tank.mesh.geometry.attributes.position.array[0] += 1; } }) },
     { name: 'last', create: () => ({ check(id, tank) { received.push(['last', id, tank.turret.rotation.y]); tank.turret.rotation.y = 1; } }) },
   ] });
-  assert.match(error.message, /^guard: 2 of 4 fleet audits failed$/m);
+  assert.match(error.message, /^guard: 2 of 4 audits failed$/m);
   assert.match(error.message, /\[poses\] a: a: poses left the shared build changed \(Group\/rig_turret quaternion\.y\)/);
   assert.match(error.message, /\[paints\] b: b: paints left the shared build changed \(mesh geometry, instances or materials\/metadata\)/);
   assert.doesNotMatch(error.message, /\[restores\]|\[last\]/, 'restoring audits and the last audit pass');
@@ -79,7 +81,8 @@ const failureOf = async (pass) => {
 }
 
 {
-  // isolation: a failing audit stops receiving tanks and skips finish(); the others go on; its message keeps the values
+  // isolation: a failing audit goes on receiving tanks (every failing row is named) and still finishes; the others go
+  // on; its message keeps the values
   const factory = scriptedFactory();
   const calls = { steady: [], flaky: [] };
   const finished = [];
@@ -87,9 +90,10 @@ const failureOf = async (pass) => {
     { name: 'flaky', create: () => ({ check(id) { calls.flaky.push(id); assert.equal(id, 'a', `${id}: only a passes`); }, finish() { finished.push('flaky'); } }) },
     { name: 'steady', create: () => ({ check(id) { calls.steady.push(id); }, finish() { finished.push('steady'); } }) },
   ] });
-  assert.deepEqual(calls, { flaky: ['a', 'b'], steady: ['a', 'b', 'c'] });
-  assert.deepEqual(finished, ['steady'], 'finish() runs only for audits that never failed');
-  assert.match(error.message, /^isolation: 1 of 2 fleet audits failed\n {2}\[flaky\] b: b: only a passes\n/);
+  assert.deepEqual(calls, { flaky: ['a', 'b', 'c'], steady: ['a', 'b', 'c'] }, 'a failure never stops an audit');
+  assert.deepEqual(finished, ['flaky', 'steady'], 'finish() runs for every audit whose setup ran');
+  assert.match(error.message, /^isolation: 1 of 2 audits failed\n {2}\[flaky\] b: b: only a passes\n/);
+  assert.match(error.message, /\n {2}\[flaky\] c: c: only a passes\n/, 'the second failing tank is named too');
   assert.match(error.message, /^ {6}'b' !== 'a'$/m, 'the original assertion values are quoted under the audit line');
 }
 
@@ -106,12 +110,12 @@ const failureOf = async (pass) => {
     { name: 'setupFails', create: () => { throw new Error('generator source drifted'); } },
     { name: 'counts', create: () => ({ check() {}, finish() { assert.fail('fleet floor not reached'); } }) },
   ] });
-  assert.deepEqual(covered, [], 'the build failure at "broken" stops every audit pending there, so none reaches "c"');
-  assert.match(error.message, /^named: 3 of 3 fleet audits failed$/m);
+  assert.deepEqual(covered, ['c'], 'the build failure at "broken" fails every audit pending there; "c" is still measured');
+  assert.match(error.message, /^named: 3 of 3 audits failed$/m);
   assert.match(error.message, /\[setupFails\] setup: generator source drifted/);
   assert.match(error.message, /\[partial\] broken: builder exploded/);
   assert.match(error.message, /\[counts\] broken: builder exploded/);
-  assert.doesNotMatch(error.message, /fleet floor not reached/, 'a failed audit runs no finish()');
+  assert.match(error.message, /\[counts\] fleet: fleet floor not reached/, 'an audit that failed a tank still finishes');
   const roster = [];
   await runFleetPass({ ...quiet, name: 'roster', build: {}, ids: ['a', 'b', 'c'], createTank: factory.createTank, audits: [
     { name: 'some', ids: new Set(['b']), create: () => ({ check(id) { roster.push(id); } }) },
@@ -121,12 +125,78 @@ const failureOf = async (pass) => {
     { name: 'counts', create: () => ({ check() {}, finish() { assert.fail('fleet floor not reached'); } }) },
   ] });
   assert.match(finishError.message, /\[counts\] fleet: fleet floor not reached/);
+  // a finish() error that names its tanks is one row per tank
+  const rowsError = await failureOf({ name: 'finish-rows', build: {}, ids: ['a', 'b'], createTank: factory.createTank, audits: [
+    { name: 'caps', create: () => ({ check() {}, finish() {
+      throw Object.assign(new Error('lint failed'), { rows: [{ id: 'a', message: '2 overlapping groups' }, { id: 'b', message: '1' }] });
+    } }) },
+  ] });
+  assert.match(rowsError.message, /\[caps\] a: a: 2 overlapping groups/);
+  assert.match(rowsError.message, /\[caps\] b: b: 1/);
+  assert.doesNotMatch(rowsError.message, /\[caps\] fleet/);
   await assert.rejects(runFleetPass({ ...quiet, name: 'dupe', build: {}, ids: ['a'], createTank: factory.createTank, audits: [
     { name: 'x', create: () => ({ check() {} }) }, { name: 'x', create: () => ({ check() {} }) },
   ] }), /dupe: name each fleet audit once/);
   await assert.rejects(runFleetPass({ ...quiet, name: 'nofactory', build: {}, ids: ['a'], audits: [
     { name: 'x', create: () => ({ check() {} }) },
   ] }), /nofactory: pass createTank from tankFactory\.ts/);
+}
+
+{
+  // the named carries (tools/fleet-carry.mjs): carried rows pass and are counted; a new row fails alone; a carried row that
+  // passes now fails ("delete it"); a carried row of an audit the pass no longer runs fails; a limited roster judges only
+  // what it measured; a carried setup row covers the audit's tanks it never reached
+  const factory = scriptedFactory();
+  const row = { birth: '0123456789', class: 'a scripted red', note: 'scripted' };
+  const reds = (bad) => ({ name: 'reds', create: () => ({ check(id) { assert.ok(!bad.includes(id), `${id}: red`); } }) });
+  const run = (bad, carry, ids = ['a', 'b', 'c']) => runFleetPass({ ...quiet, name: 'carry', build: {}, ids, carry,
+    createTank: factory.createTank, audits: [reds(bad)] });
+  assert.deepEqual(await run(['b'], { 'reds b': row }), { tanks: 3, builds: 3, carried: 1 }, 'a carried row passes');
+  const fresh = await run(['b', 'c'], { 'reds b': row }).catch((error) => error);
+  assert.match(fresh.message, /^carry: 1 of 1 audits failed\n {2}\[reds\] c: c: red/, 'the new row fails');
+  assert.doesNotMatch(fresh.message, /\[reds\] b/, 'the carried row is not reported as a failure');
+  const healed = await run([], { 'reds b': row }).catch((error) => error);
+  assert.match(healed.message, /^carry: 1 carried row\(s\) pass now; delete them from docs\/geometry-gate\/fleet-carry\.json\n {2}\[reds\] b: carried, passes now$/);
+  const orphan = await run(['b'], { 'reds b': row, 'gone a': row }).catch((error) => error);
+  assert.match(orphan.message, /\[gone\] a: no such audit/);
+  assert.deepEqual(await run([], { 'reds b': row }, ['a', 'c']), { tanks: 2, builds: 2, carried: 0 },
+    'a limited roster never calls an unmeasured carried row healed');
+  assert.deepEqual(await runFleetPass({ ...quiet, name: 'carry', build: {}, ids: ['a'], createTank: factory.createTank,
+    carry: { 'broken setup': row }, audits: [{ name: 'broken', create: () => { throw new Error('drifted'); } }] }),
+  { tanks: 1, builds: 0, carried: 1 }, 'a carried setup row');
+  const setupHealed = await runFleetPass({ ...quiet, name: 'carry', build: {}, ids: ['a'], createTank: factory.createTank,
+    carry: { 'fixed setup': row }, audits: [{ name: 'fixed', create: () => ({ check() {} }) }] }).catch((error) => error);
+  assert.match(setupHealed.message, /\[fixed\] setup: carried, passes now/);
+}
+
+{
+  // sized rows ratchet (Main 2026-12-02, watertight's leakL rule): a check error's `size` and a finish row's `size` reach
+  // the judge; a carried row passes only at its recorded size: grown is a regression, fallen must be lowered, and a size
+  // the row does not record (or a recorded size the failure does not measure) fails
+  const factory = scriptedFactory();
+  const row = (size) => ({ birth: '0123456789', class: 'a scripted sized red', note: 'scripted', ...(size ? { size } : {}) });
+  const sized = (sizes) => ({ name: 'sized', create: () => ({ check(id) {
+    if (sizes[id] !== undefined) throw Object.assign(new assert.AssertionError({ message: `${id}: ${sizes[id]} groups` }), { size: sizes[id] });
+  } }) });
+  const run = (sizes, carry) => runFleetPass({ ...quiet, name: 'ratchet', build: {}, ids: ['a', 'b'], carry,
+    createTank: factory.createTank, audits: [sized(sizes)] }).catch((error) => error);
+  assert.deepEqual(await run({ a: 2 }, { 'sized a': row(2) }), { tanks: 2, builds: 2, carried: 1 }, 'the same size is carried');
+  assert.match((await run({ a: 3 }, { 'sized a': row(2) })).message,
+    /^ratchet: 1 carried row\(s\) changed size .*\n {2}\[sized\] a: 3 grew past its carried size 2$/m, 'a grown size fails');
+  assert.match((await run({ a: 1 }, { 'sized a': row(2) })).message,
+    /\[sized\] a: 1 is below its carried size 2: lower its row to 1$/m, 'a fallen size fails until the row is lowered');
+  assert.match((await run({ a: 2 }, { 'sized a': row() })).message, /\[sized\] a: its failure measures 2; record "size": 2/);
+  const unsized = { name: 'sized', create: () => ({ check(id) { assert.ok(id !== 'a', 'a: red'); } }) };
+  assert.match((await runFleetPass({ ...quiet, name: 'ratchet', build: {}, ids: ['a'], carry: { 'sized a': row(2) },
+    createTank: factory.createTank, audits: [unsized] }).catch((error) => error)).message,
+  /\[sized\] a: its row records size 2, its failure measures none/);
+  const finishSized = (size) => ({ name: 'caps', create: () => ({ check() {}, finish() {
+    throw Object.assign(new Error('lint failed'), { rows: [{ id: 'b', message: `${size} overlapping groups`, size }] });
+  } }) });
+  const finishRun = (size, carried) => runFleetPass({ ...quiet, name: 'ratchet', build: {}, ids: ['a', 'b'],
+    carry: { 'caps b': row(carried) }, createTank: factory.createTank, audits: [finishSized(size)] }).catch((error) => error);
+  assert.equal((await finishRun(2, 2)).carried, 1, "a finish row's size is carried");
+  assert.match((await finishRun(3, 2)).message, /\[caps\] b: 3 grew past its carried size 2/, "a finish row's grown size fails");
 }
 
 // Formerly invisible mutations must fail the offending audit and rebuild before
@@ -175,4 +245,4 @@ for (const [name, mutate, read] of [
   assert.equal(result.builds, 1, 'restoring paint, texture and metadata safely reuses the build');
 }
 
-console.log('fleetPass.selftest: shared builds in declared order, the microtask turn, the shared-build guard, isolation and named failures pass');
+console.log('fleetPass.selftest: shared builds in declared order, the microtask turn, the shared-build guard, isolation, every failing row named, and named carries pass');
