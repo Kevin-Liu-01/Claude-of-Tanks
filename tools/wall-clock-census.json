@@ -174,12 +174,6 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/garage-picker-images.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
   "tools/gpu-reset.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [

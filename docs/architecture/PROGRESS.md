@@ -1077,3 +1077,6 @@ One entry per round: what was found, what changed, the checks run and what the p
 - capture-lock-reentry's refusal (26/n; Main's ruling on the K5s 17/n found): the refusal's reason is asserted alone
   ("already holds", never "lock timeout"), and `< 450 ms` is dropped. Planted in the receipt: another instance that
   waits behind the hold runs out as "lock timeout", so the two messages tell refused-at-once from waited-out apart.
+- garage-picker-images' own timeout (27/n): the failure's message names its own timeout ("never settled in 60 ms"),
+  not the protocol's 180 s, which section 2's old wait shows; `< 1000 ms` is dropped. Planted: a 120 ms timeout names
+  120 ms, so the message reports the timeout that fired.

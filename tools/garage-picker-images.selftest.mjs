@@ -40,10 +40,12 @@ const oldWait = (images) => Promise.all(images.map((image) => image.complete ? P
 assert.equal(await settles(oldWait(shelf()), 200), false, 'the old wait hangs on the same shelf (the 180 s protocol timeout)');
 
 // 3. negative control: a thumbnail that never loads fails at the timeout, by name
-const started = Date.now();
-await assert.rejects(awaitPickerImages([new FakeThumb('/media/ok.webp'), new FakeThumb('/media/stuck.webp', { lazy: true, never: true })],
-  { timeoutMs: 60 }), /picker thumbnails never settled in 60 ms: 1 of 2 \(\/media\/stuck\.webp\)/);
-assert.ok(Date.now() - started < 1000, 'and fails at its own timeout, not the protocol\'s');
+// (arch-38, Main's K5 ruling) the reason, not the time: the failure names its own timeout, not the protocol's (the elapsed
+// bound is dropped); planted, a 120 ms timeout names 120 ms, so the message reports the timeout that fired
+for (const timeoutMs of [60, 120]) {
+  await assert.rejects(awaitPickerImages([new FakeThumb('/media/ok.webp'), new FakeThumb('/media/stuck.webp', { lazy: true, never: true })],
+    { timeoutMs }), new RegExp(`picker thumbnails never settled in ${timeoutMs} ms: 1 of 2 \\(/media/stuck\\.webp\\)`));
+}
 
 // 4. nothing to wait on; an error settles a thumbnail too
 assert.deepEqual(await awaitPickerImages([new FakeThumb('/a.webp', { complete: true })]), { images: 1, waitedOn: 0 });
