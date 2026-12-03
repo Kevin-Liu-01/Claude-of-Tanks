@@ -976,9 +976,11 @@ function selectEntitySpawn(
   const team = isPlayer || isAlly ? 'alpha' : 'bravo';
   // the proving ground seats the player on the firing line and each target hull on its lane's mark
   const mark = context.provingLayout ? provingSpawn(context.provingLayout, isPlayer, isPlayer ? 0 : context.enemyIndex++) : null;
-  if (mark) return { pos: [mark.x, context.world.heightField.getHeightAt(mark.x, mark.z), mark.z], yaw: mark.yaw };
+  // the match's ground (the map's craters laid in it), as the authority seats on its own (authoritativeMatch.ts)
+  const ground = groundFor(context.world).field;
+  if (mark) return { pos: [mark.x, ground.getHeightAt(mark.x, mark.z), mark.z], yaw: mark.yaw };
   const slot = context.placement.deploymentSlot(team, team === 'alpha' ? context.allyIndex++ : context.enemyIndex++);
-  return { pos: [slot.x, context.world.heightField.getHeightAt(slot.x, slot.z), slot.z], yaw: slot.yaw };
+  return { pos: [slot.x, ground.getHeightAt(slot.x, slot.z), slot.z], yaw: slot.yaw };
 }
 
 function initializeBattleEntity(
@@ -1236,8 +1238,11 @@ function warmStartBattleEntity(
   entity: SoloEntity,
   world: SoloWorld,
 ): void {
+  // settled on the match's ground, the map's craters in it, as the authority settles its spawns (sword-tanks-281: the bare
+  // field settled a hull seated by a crater's rim a few micrometres from the authority's, driverStepParity's Sword battle)
+  const ground = groundFor(world).field;
   for (let tick = 0; tick < 30; tick++) {
-    updateTank(entity, world.heightField, SIM_DT);
+    updateTank(entity, ground, SIM_DT);
   }
   if (!entity.visual) return;
   entity.visual.syncFromState(entity.state);
@@ -1253,7 +1258,7 @@ function spawnBattleEntities(context: BattleSpawnContext): void {
     const preferred = selectEntitySpawn(context, isPlayer, isAlly);
     const safe = context.placement.spawn({ x: preferred.pos[0], z: preferred.pos[2], yaw: preferred.yaw },
       entity.id, placementTankRadius(entity.spec));
-    const spawn: SpawnPoint = { pos: [safe.x, context.world.heightField.getHeightAt(safe.x, safe.z), safe.z], yaw: safe.yaw };
+    const spawn: SpawnPoint = { pos: [safe.x, groundFor(context.world).field.getHeightAt(safe.x, safe.z), safe.z], yaw: safe.yaw };
     initializeBattleEntity(context, entity, spawn, isPlayer, isAlly);
     // a training battle's skirmish bots (S14) stand on their marks with brains of their own, not as the scenes' hulls
     const skirmishBot = !isPlayer && !!game.ruleset.training && trainingSkirmishSide(TRAINING_RULES, entity.specId) !== null;
@@ -1603,7 +1608,8 @@ export function setupBattle(
       // the training player comes back at the checkpoint (the last ring reached), not the start
       const checkpoint = game.ruleset.training && ent.isPlayer ? game._trainingCheckpoint : null;
       const spawn = checkpoint ? { x: checkpoint.x, z: checkpoint.z, yaw: checkpoint.yaw } : rawSpawn;
-      _spawnPos.set(spawn.x, world.heightField.getHeightAt(spawn.x, spawn.z), spawn.z);
+      // on the match's ground (the map's craters in it), as the authority's revive (reviveForMode)
+      _spawnPos.set(spawn.x, modeGround.getHeightAt(spawn.x, spawn.z), spawn.z);
       ent.state = createTankState(ent.spec, _spawnPos, spawn.yaw);
       ent.combat = createCombatState(ent.spec);
       applyEquipmentToCombat(
@@ -1637,7 +1643,7 @@ export function setupBattle(
       ent.visual?.resetDestroyed?.();
       ent.visual?.setVisible(true);
       for (let tick = 0; !isGunship(ent) && tick < 30; tick++) {
-        updateTank(ent, world.heightField, SIM_DT);
+        updateTank(ent, modeGround, SIM_DT);
       }
       ent.visual?.syncFromState?.(ent.state);
       // the same brain drives the new life: what it measures between ticks restarts from the hull at its spawn (ai.ts

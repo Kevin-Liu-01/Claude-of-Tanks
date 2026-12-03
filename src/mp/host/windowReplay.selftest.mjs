@@ -676,7 +676,10 @@ console.log('[9] Sword Tanks: the blades a resume carries');
   // sweep forgotten and the blade stalled as by a clash (0.25 s, longer than the window, so only a carried blade holds the
   // turret through the resume): then its own aim brings it round at the full rate past the resume.
   // [a] no window (the frame is the keyframe's): every blade, hit point and kill is the old host's to the bit at the
-  //     resume and on every tick of the next second, through the strikes and clashes the swing makes in it.
+  //     resume and on every tick of the next two seconds, through the strikes and clashes the swing makes in them.
+  // The keyframe stands 2 s in, before the sides meet (the mode deploys them about 200 m apart, sim/matchPlacement.ts; they
+  // meet at 6-9 s): at 6 s every bravo bot already held a-0, rushing them, and b-0 set beside the seat turned its blade
+  // onto it and held it there, the carried stall then changing nothing the control could catch (sword-tanks-281).
   // [b] a 10-tick window replayed from the rows: at the resume every blade's stall, readiness and cooling deadlines are the
   //     old host's exactly, its lay (the turret) and last sweep within 1e-9 (they read the hull pose the rows rounded),
   //     every hit point and kill exact; with the hulls the rows rounded given the old host's state and held
@@ -708,7 +711,7 @@ console.log('[9] Sword Tanks: the blades a resume carries');
   const tag = CONTROL ? ` [control: ${CONTROL}]` : '';
   {
     // [a]
-    const staged = stage({ mode: 'sword_tanks', t0: 6, window: 0, before: besideSeat });
+    const staged = stage({ mode: 'sword_tanks', t0: 2, window: 0, before: besideSeat });
     ok(staged.keyframe.entities.some((extras) => extras.blade), 'sword_tanks: the keyframe carries the blades');
     stripped(staged.keyframe);
     const { fresh, state } = resumeOf(staged);
@@ -716,17 +719,17 @@ console.log('[9] Sword Tanks: the blades a resume carries');
     let firstApart = -1;
     const events = [];
     if (blades(fresh) !== blades(staged.old)) firstApart = 0;
-    for (let k = 1; k <= 60; k++) {
+    for (let k = 1; k <= 120; k++) {
       stepWatch(staged.old, fresh, events);
       if (firstApart < 0 && blades(fresh) !== blades(staged.old)) firstApart = k;
     }
-    ok(firstApart < 0, `sword_tanks [a]: every blade, hit point and kill to the bit at the resume and every tick of the next second${firstApart >= 0 ? ` (apart from tick ${firstApart})` : ''}${tag}`);
-    ok(events.includes('tank_blade'), `sword_tanks [a]: the swing strikes in that second (${events.join(', ') || 'no events'})`);
+    ok(firstApart < 0, `sword_tanks [a]: every blade, hit point and kill to the bit at the resume and every tick of the next two seconds${firstApart >= 0 ? ` (apart from tick ${firstApart})` : ''}${tag}`);
+    ok(events.includes('tank_blade'), `sword_tanks [a]: the swing strikes in them (${events.join(', ') || 'no events'})`);
     staged.old.stop(); fresh.stop();
   }
   {
     // [b]
-    const staged = stage({ mode: 'sword_tanks', t0: 6, window: 10, before: besideSeat });
+    const staged = stage({ mode: 'sword_tanks', t0: 2, window: 10, before: besideSeat });
     stripped(staged.keyframe);
     const { fresh, state } = resumeOf(staged);
     ok(state.replay?.steps === 10, `sword_tanks [b]: the 10-tick window is replayed (${state.replay?.steps} steps)`);

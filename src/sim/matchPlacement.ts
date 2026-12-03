@@ -115,6 +115,10 @@ const CLOSE_SYMMETRIC_SEATS = 7;
  *  slot's 2 m, less a margin for what falls between): any hull up to the slot's radius then seats where its samples fall. */
 const CLOSE_DENSE_M = 0.5;
 const CLOSE_DENSE_RELIEF_M = 1.9;
+/** ... and its dense lane: the slot's heading read every CLOSE_LANE_STEP_M from its centre to the largest hull's lane end,
+ *  each disc half a step wider than the spawn lane's, so every hull's own lane samples (spawnFacing: from its radius plus
+ *  2 m, every 2 m) fall inside it (Urban's alpha slot 3 passed the slot's lane and turned the Challenger 3 TD 30 degrees). */
+const CLOSE_LANE_STEP_M = 0.25;
 function denseSlotGround(field: PlacementTerrain, point: PlacementPoint): boolean {
   const r = DEPLOYMENT_SLOT_RADIUS_M;
   let low = Infinity, high = -Infinity;
@@ -373,16 +377,16 @@ function blockedByWorld(world: PlacementWorld, point: PlacementPoint, footprint:
  * radius r: r + SPAWN_LANE_STEP_M to r + SPAWN_LANE_M; no wall, no cliff).
  */
 function laneOpen(world: PlacementWorld, point: PlacementPoint, fromM: number, toM: number, yaw: number,
-  scratch: CollisionRecord[]): boolean {
+  scratch: CollisionRecord[], stepM = SPAWN_LANE_STEP_M, halfM = SPAWN_LANE_HALF_M): boolean {
   const field = world.heightField, fx = detMath.sin(yaw), fz = detMath.cos(yaw);
   let previous = field.getHeightAt(point.x, point.z), previousD = 0;
-  for (let d = fromM; d <= toM + 1e-6; d += SPAWN_LANE_STEP_M) {
+  for (let d = fromM; d <= toM + 1e-6; d += stepM) {
     const x = point.x + fx * d, z = point.z + fz * d, y = field.getHeightAt(x, z);
     if (!Number.isFinite(y) || Math.abs(y - previous) > CLIFF_GRADE * (d - previousD)) return false;
     previous = y; previousD = d;
     // the query reaches a metre past the lane: the footprint test's margin is mitered, so a sharp corner it touches can
     // stand past the lane's own box
-    const r = SPAWN_LANE_HALF_M, q = r + 1;
+    const r = halfM, q = r + 1;
     const obstacles = world.queryObstacles ? world.queryObstacles(x - q, z - q, x + q, z + q, scratch) : world.obstacles;
     for (const obstacle of obstacles) {
       if (obstacle.crushed || obstacle.dead || obstacle.crushable) continue;
@@ -642,9 +646,11 @@ export function createMatchPlacement(options: PlacementOptions): MatchPlacement 
       };
       // and the whole disc is sound: a hull's own footprint samples its disc at offsets the slot's 2 m lattice does not
       // (Steppe's bravo slot 5 passed the slot's test and refused the Challenger 3 TD's 5.69 m one), so a close slot reads
-      // its disc densely (denseSlotGround), last, on a point every other test took
+      // its disc densely (denseSlotGround) and its heading's lane (CLOSE_LANE_STEP_M), last, on a point every other test took
       return (team, point, held, yaw) => inBand(point) && clearSlot(point)
-        && check(team, point, held, yaw) && denseSlotGround(options.heightField, point);
+        && check(team, point, held, yaw) && denseSlotGround(options.heightField, point)
+        && (yaw === undefined || laneOpen(options, point, CLOSE_LANE_STEP_M, SLOT_FOOTPRINT.radius + SPAWN_LANE_M + CLOSE_LANE_STEP_M,
+          yaw, scratch, CLOSE_LANE_STEP_M, SPAWN_LANE_HALF_M + CLOSE_LANE_STEP_M / 2));
     };
     // the first of the candidates (gaps round the rule's, the pivot moved across the axis) whose first
     // CLOSE_SYMMETRIC_SEATS pairs all stand symmetric; else the one with the most (the first of them): a map whose mirrored
