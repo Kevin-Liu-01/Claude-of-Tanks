@@ -21,11 +21,11 @@
 //     radius about its own centre varies at most 2 %). gun-collar-fleet-280 (Main 2026-11-30): the class is round parts
 //     that belong on the tube's axis; a box over the gun (the Challenger 2's TOGS housing, a mount block) is another
 //     object, so a non-round collar-size face is reported (round: false), not gated.
-//   R2 seat, for each mount face in the gunMountDark slot (bands, rings, lips): the dark part (the mesh's
-//     connected solid behind that face) against the material just ahead of and behind it, cut 1 mm past its ends. Each
-//     connected solid of each neighbour mesh cut there is a section; a section is round when it encloses the bore and
-//     its outline about its own centre varies at most 2 % (1 mm), the R1 test. Along 24 azimuths the ring's rim (its
-//     face's outer radius) is:
+//   R2 seat, for each mount face in the gunMountDark slot (bands, rings, lips, and the blocks among them): the dark
+//     part (the mesh's connected solid behind that face) against the material just ahead of and behind it, cut 1 mm
+//     past its ends. Each connected solid of each neighbour mesh cut there is a section; a section is round when it
+//     encloses the bore and its outline about its own centre varies at most 2 % (1 mm), the R1 test. Along 24
+//     azimuths the face's rim (its outer radius) is:
 //       set     inside a section's solid 2 mm in from the rim, at it, or 1 mm out (flush with an inner wall); inside
 //               means the ray from the bore crosses its outline an odd number of times beyond that point: the ring is
 //               set into a face, a collar on a square cradle front, a seal in a collar's mouth, or embedded in a part;
@@ -33,14 +33,17 @@
 //               more than 2 mm past it): a lip over it or a step under it;
 //       lip     only a non-round outline lies within 2 cm under the rim (the ring proud of a face not round about it);
 //       float   no outline within 2 cm and no solid round the rim (a ring hung in the air, or in a hollow).
-//     PASS when no azimuth floats, no lip's section runs past the rim elsewhere (a face the rim is set into on part of
-//     its circle and proud of on the rest: 'partly set'), and the reveals of the round and lip azimuths spread at most
-//     2 mm. A round reveal is read between the fitted circles (centre and radius of each outline), so a 12-gon on a
-//     20-gon reads 0 and only eccentricity spreads it ('eccentric'); a lip reads against the face itself ('uneven').
-//     gun-collar-fleet-280 (Main 2026-12-01): the depth is a design choice, so a lip and
-//     an even step under a neighbour at any depth both pass; minRevealMm is reported. Main 2026-12-02: a round collar
-//     set on a square face is how guns are built, and dressing (meshes tagged userData.fieldSuit: ghillie nets and
-//     their leaves) is never read, as a face or a neighbour.
+//     Every face must seat: no azimuth floats, and no lip's section runs past the rim elsewhere (a face the rim is
+//     set into on part of its circle and proud of on the rest: 'partly set'). A ring (its outline about its own
+//     centre varies at most 1 - cos(pi/8), 7.6 %: any disc of 8 or more sides) must also reveal evenly about the bore:
+//     its round and lip azimuths' reveals spread at most 2 mm. A round reveal is read between the fitted circles
+//     (centre and radius of each outline), so a 12-gon on a 20-gon reads 0 and only eccentricity spreads it
+//     ('eccentric'); a lip reads against the face itself ('uneven'). A box face (a receiver front, a twin-gun block)
+//     cannot be uneven about the bore, so it is judged on seating alone (Main 2026-12-02: shape decides which test
+//     applies). gun-collar-fleet-280 (Main 2026-12-01): the depth is a design choice, so a lip and an even step under
+//     a neighbour at any depth both pass; minRevealMm is reported. Main 2026-12-02: a round collar set on a square
+//     face is how guns are built, and dressing (meshes tagged userData.fieldSuit: ghillie nets and their leaves) is
+//     never read, as a face or a neighbour.
 //     Only what is drawn is judged: a face that fails its seat counts against R2 only when gun-collar-visibility.mjs sees
 //     it from a census camera (the gallery's fit distance, 24 azimuths x 5 elevations, gun at pitch -5/0/+10); an unseen
 //     failing face is reported 'unseen' and does not count (the lane deletes such parts unless something reads them).
@@ -76,6 +79,7 @@ const SEED_DY = Number(opt('seed-collar-dy', '0')), SEED_SLOT = opt('seed-slot',
 const SEED_RING = opt('seed-ring', '') ? opt('seed-ring', '').split(',').map(Number) : null;
 const SEED_BACK = opt('seed-back', '') ? opt('seed-back', '').split(';').map((s) => s.split(',')) : null;
 const AZ = 24, FRONT_COS = Math.cos(Math.PI / 180), PLANE_MM = 0.25, KEY_MM = 0.1;
+const RING_SHAPE = 1 - Math.cos(Math.PI / 8);
 const SEAT_WITHIN_M = 0.02, SEAT_SET_M = 0.002, SEAT_FLUSH_M = 0.001, REVEAL_SPREAD_M = 0.002, CUT_PAST_M = 0.001, COLLAR_FACTOR = 3;
 const DARK_SLOT = /^(gunDark|gunMountDark)$/, GATED_SEAT = 'gunMountDark';
 
@@ -214,11 +218,15 @@ function census(tank) {
       // round: the outline's radius about the face's own centre varies by at most 2 % (a disc or ring, not a plate)
       const about = outerByAzimuth({ v: mesh.v.map((x, i) => (i % 3 === 1 ? x - du : i % 3 === 2 ? x - dv : x)) }, patch).filter(Number.isFinite);
       const round = about.length === AZ && Math.max(...about) - Math.min(...about) <= Math.max(0.001, 0.02 * Math.max(...about));
+      // ring: a disc or ring of 8 or more sides (its outline varies at most 1 - cos(pi/8), 7.6 %, about its own centre);
+      // R2 judges a ring's evenness about the bore, a box face (a receiver, a block: 29 % and more) only its seating
+      const ring = about.length === AZ && Math.max(...about) - Math.min(...about) <= Math.max(0.001, RING_SHAPE * Math.max(...about));
       const face = { slot: mesh.slot, sMm: +(s * 1e3).toFixed(1), fwdOfTrunnionMm: +((sTrunnion - s) * 1e3).toFixed(1),
-        halfExtentMm: +(half * 1e3).toFixed(1), kind: half <= COLLAR_FACTOR * mouth.outer ? 'collar' : 'mantlet', round,
+        halfExtentMm: +(half * 1e3).toFixed(1), kind: half <= COLLAR_FACTOR * mouth.outer ? 'collar' : 'mantlet', round, ring,
+        outlinePct: about.length === AZ ? +((Math.max(...about) - Math.min(...about)) / Math.max(...about) * 100).toFixed(1) : null,
         offsetMm: +(Math.hypot(du, dv) * 1e3).toFixed(2), duMm: +(du * 1e3).toFixed(2), dvMm: +(dv * 1e3).toFixed(2) };
       if (DARK_SLOT.test(mesh.slot)) {
-        face.seat = seatOf(mesh, patch, meshes, s, outer, { du, dv, r: Math.max(...about) });
+        face.seat = seatOf(mesh, patch, meshes, s, outer, { du, dv, r: Math.max(...about) }, ring);
         if (!face.seat.pass && face.kind === 'collar') seen.push({ face, obj: mesh.obj, tris: seatSolid.get(face.seat).map((t) => t.k) });
       }
       faces.push(face);
@@ -331,7 +339,7 @@ function circleAt(k, { cu, cv, rho }) {
 const seatSolid = new WeakMap();
 /** R2 for a dark face: its solid's ends, the neighbours cut 1 mm past them, and each azimuth of its rim read as set,
  * round, lip or float (see the header). `ring` is the face's fitted circle (outline centre du, dv; radius r). */
-function seatOf(mesh, patch, meshes, sFront, outer, ring) {
+function seatOf(mesh, patch, meshes, sFront, outer, ring, isRing) {
   const solid = components(mesh, mesh.tris).find((c) => c.includes(patch[0]));
   const own = new Set(solid);
   let sBack = sFront;
@@ -361,9 +369,11 @@ function seatOf(mesh, patch, meshes, sFront, outer, ring) {
   // a face whose outline runs past the rim on part of its circle and more than 2 mm under it on the rest crosses the rim
   const crossing = [...new Set(lipOn.values())].filter((x) => outer.some((_, k) => inside(x, k, 0))).length;
   const spread = even.length ? Math.max(...even) - Math.min(...even) : 0;
-  const pass = !floats && !crossing && spread <= REVEAL_SPREAD_M + 1e-6;
-  const mode = floats ? 'float' : crossing ? 'partly set' : spread > REVEAL_SPREAD_M + 1e-6 ? (lip ? 'uneven' : 'eccentric')
-    : round === AZ ? 'round' : set === AZ ? 'set' : 'mixed';
+  // evenness about the bore is a ring's test; seating (no float, no partly set) is every face's
+  const even_ = !isRing || spread <= REVEAL_SPREAD_M + 1e-6;
+  const pass = !floats && !crossing && even_;
+  const mode = floats ? 'float' : crossing ? 'partly set' : !even_ ? (lip ? 'uneven' : 'eccentric')
+    : !isRing ? 'seated (not a ring)' : round === AZ ? 'round' : set === AZ ? 'set' : 'mixed';
   const fin = rawReveal.filter(Number.isFinite);
   const seat = { pass, mode, floats, set, round, lip, crossing, minRevealMm: fin.length ? +(Math.min(...fin) * 1e3).toFixed(2) : NaN,
     revealSpreadMm: +(spread * 1e3).toFixed(2), lengthMm: +((sBack - sFront) * 1e3).toFixed(1) };
@@ -381,6 +391,7 @@ for (const id of ids) {
   row.r1 = collars.every((f) => !f.round || f.offsetMm <= MAX_MM);
   row.r2 = collars.every((f) => !f.seat?.counts);
   row.r2Unseen = collars.filter((f) => f.slot === GATED_SEAT && !f.seat.pass && !f.seat.counts).length;
+  row.notRings = collars.filter((f) => f.slot === GATED_SEAT && !f.ring).length;
   row.tubeSeatFails = collars.filter((f) => f.slot !== GATED_SEAT && f.seat && !f.seat.pass).length;
   row.hiddenTubeBands = collars.filter((f) => f.slot !== GATED_SEAT && f.seat && !f.seat.pass && f.seat.visibility?.visible === false).length;
   row.listed = collars.filter((f) => f.offsetMm > REPORT_MM).length;

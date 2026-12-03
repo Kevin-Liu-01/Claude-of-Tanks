@@ -150,6 +150,18 @@ try {
   const air = fixture('air', '--seed-ring=2000,300,40');
   assert.ok(air.out.status === 1 && air.at(2000)?.seat.floats === 24 && air.at(2000).seat.visibility.visible && air.at(2000).seat.counts,
     `a floating ring in plain view fails R2 (${JSON.stringify(air.at(2000)?.seat)})`);
+  // Shape decides which test applies (Main 2026-12-02): seating holds every face, evenness only a ring (8 or more
+  // sides). The floating part drawn as a 4-sided block fails as a float like the octagon does; the block 3 mm off the
+  // bore on a round neighbour is seated and, not being a ring, is not held to evenness (the same ring fails, above).
+  const block = fixture('block', '--seed-ring=2000,300,40,0,4');
+  assert.ok(block.out.status === 1 && block.at(2000)?.ring === false && block.at(2000).seat.mode === 'float' && block.at(2000).seat.counts,
+    `a floating 4-sided block fails as a float (${JSON.stringify(block.at(2000))})`);
+  const octagon = fixture('octagon', '--seed-ring=2000,300,40,0,8');
+  assert.ok(octagon.out.status === 1 && octagon.at(2000)?.ring === true && octagon.at(2000).seat.mode === 'float' && octagon.at(2000).seat.counts,
+    `the same part as an octagon is a ring and fails as a float (${JSON.stringify(octagon.at(2000))})`);
+  const offBlock = fixture('offblock', '--seed-ring=2000,300,40,3,4', '--seed-back=round,1960,296,40');
+  assert.ok(offBlock.out.status === 0 && offBlock.at(2000)?.ring === false && offBlock.at(2000).seat.pass && offBlock.at(2000).seat.revealSpreadMm >= 5,
+    `a block 3 mm off the bore is seated and not held to evenness (${JSON.stringify(offBlock.at(2000))})`);
   const buried = fixture('buried', '--seed-ring=150,60,40');
   assert.ok(buried.out.status === 0 && buried.at(150)?.seat.mode === 'set' && !buried.at(150).seat.counts,
     `a ring sunk inside the cradle reads set (${JSON.stringify(buried.at(150)?.seat)})\n${buried.out.stdout}`);
@@ -218,4 +230,4 @@ assert.ok(wider.kept, `a band 1 mm wider than its evacuator survives (${JSON.str
 const narrower = thermalSleeveBands(4.74, 0.074, 0.45, (endBandR + 0.001) / 0.074)[1];
 assert.ok(!narrower.kept, `a band its evacuator encloses by 1 mm drops (${JSON.stringify(narrower)})`);
 assert.ok(thermalSleeveBands(4.74, 0.074, null, 1.55).every((b) => b.kept), 'a tube with no evacuator keeps every band');
-console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids; seat classes (eccentric, partly set fail; square, facets, net pass; untagged net fails); evacuator rule drops only enclosed bands (planted 1 mm both ways)`);
+console.log(`gun-collar-axis-census.selftest: object292 coaxial (${faces.length} collar faces, ${dark.length} seated dark), planted 4 mm lift caught (${lifted.length} faces); fleet R1 ${Object.keys(FLEET).length} ids; seat classes (eccentric, partly set fail; square, facets, net pass; untagged net fails; a floating block and octagon fail, an off-centre block is not held to evenness); evacuator rule drops only enclosed bands (planted 1 mm both ways)`);
