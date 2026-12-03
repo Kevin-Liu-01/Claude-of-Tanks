@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2015 | 431.6 |
+| KEEP | 2016 | 431.7 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 696 | 1248.4 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2712 | 1680.4 | 283.1 |
-| After: the default tier | 2015 | 431.6 | 70.4 |
+| Before: every receipt (npm test without the tiers) | 2713 | 1680.4 | 283.1 |
+| After: the default tier | 2016 | 431.7 | 70.5 |
 
 Default tier: 25.7 % of the whole registry's CPU; 47.1 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.6 min pool, 18.6 min browser receipts.
 
@@ -755,10 +755,10 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/warriorRearFenderSeating.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (warrior_tes_h), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/westXEraBinding.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (merkava3d, kf51_panther), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/suppliedSourceWeapons.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (cv90, hayate_ifv, spz_puma, spz_wotan, ...), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
-| `src/vehicles/profiles/challenger1SuppliedFront.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (challenger1_mk1, challenger1_mk2, challenger1_mk3), 11 s: 280: the supplied C1 front (no wall, symmetric, sealed) and its mantlet's sweep | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/afvBalance.selftest.mjs` | 11 | MANUAL (balance) | balance: fleet round-robin duels on the authoritative battle path and the balance tables they hold, 11 s: Regression coverage for ordinary, explicit, per-vehicle IFV stats. */ | test:heavy -- balance; test:recommend flags it when its inputs change |
 | `src/vehicles/profiles/abramsTrackLayer.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (m1a1, m1a1ha, ua_m1a1, m1a1_abrams_hc, ...), 11 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/arieteProportions.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (c1_ariete_preserie, c1_ariete_proto_serie1, c2_ariete_proto), 11 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
+| `src/vehicles/profiles/challenger1SuppliedFront.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (challenger1_mk1, challenger1_mk2, challenger1_mk3), 11 s: 280: the supplied C1 front (no wall, symmetric, sealed) and its mantlet's sweep | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/chieftain5XSourceClosure.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (chieftain5), 11 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/k21BowStock.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (k21), 11 s: Measure historical source witnesses in their original metre frame. Installed 0.90 size and unit-scale rigs are | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/shtora.selftest.mjs` | 11 | MANUAL (tanks) | per-tank pin (t90, t90a, t90a_vladimir, t90a_2004, ...), 11 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
@@ -848,7 +848,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (2015)
+## KEEP (2016)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -1527,6 +1527,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/game/ai.huntRunIn.selftest.mjs` | 2.5 | KEEP | game flow, 2.5 s: round 3 (the critic's M2/M3): the hunt's run-in beside its quarry and the orbit rings spread by the pack | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.missionOwnership.selftest.mjs` | 2.5 | KEEP | game flow, 2.5 s: A labelled mission owns its waypoints (gameplay-modes-228, study-bots 2.5). On integ/228 the 25 s no-contact s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/host/migrationHull.selftest.mjs` | 2.5 | KEEP | multiplayer wire, session or host, 2.5 s: 276: every number and flag of a live hull (pose, integrator, the step's contact and damage reading, below 0.5 | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/fx/fxStreams.selftest.mjs` | 2.4 | KEEP | effects contract, 2.4 s: fx-seed-281: each game-layer effect draws its own stream (keyed by the Studio effect id or its entry's ordinal | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/voiceLines.selftest.mjs` | 2.4 | KEEP | audio contract, 2.4 s: (crew-lines-269) every mode's crew calls, the AC-130 crew's, the team counts by deathsAreFinal | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/weaponCensus.selftest.mjs` | 2.4 | KEEP | audio contract, 2.4 s: gun-reports-269: the weapon census (every key the fleet fires has a row; loader makes from the layouts) is the | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/builderLoadFailure.selftest.mjs` | 2.4 | KEEP | vehicle rule, 2.4 s: 2026-11-02 audit R6: a failed interior-fill, turret-ring or prebuild chunk is asked again; the builder predica | default tier (npm test, the release gate; lane mode by its closure) |

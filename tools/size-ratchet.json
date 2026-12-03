@@ -16,7 +16,7 @@
     "src/fx/blastRecipes.ts": {"start":1842},
     "src/fx/collapseBodies.ts": {"start":2366},
     "src/fx/collapsePieces.ts": {"start":1982},
-    "src/fx/effects.ts": {"start":8845,"bumps":[{"to":8857,"why":"shader-key-mask-279-fb f66105171b merge: the fracture warm's casters draw in the deployment's depth warm (Main ruling 2026-11-28)"},{"to":8884,"why":"roster-growth-280: releaseWorld drops every world-keyed fx cache when the coordinator releases a world"},{"to":8885,"why":"roster-growth-280 6a9692cf55: the drone world seam is one closure over the fx world, released with it (census)"}]},
+    "src/fx/effects.ts": {"start":8845,"bumps":[{"to":8857,"why":"shader-key-mask-279-fb f66105171b merge: the fracture warm's casters draw in the deployment's depth warm (Main ruling 2026-11-28)"},{"to":8884,"why":"roster-growth-280: releaseWorld drops every world-keyed fx cache when the coordinator releases a world"},{"to":8885,"why":"roster-growth-280 6a9692cf55: the drone world seam is one closure over the fx world, released with it (census)"},{"to":8950,"why":"fx-seed-281: each effect's stream scope at its entries (bus listeners, outside hooks, live fire), its deferred parts' forks (timers, columns, pending hull bursts) and the column ticks' own-time stage; the scope machinery lives in fxStreams.ts"},{"to":8962,"why":"fx-seed-281: each effect's stream scope at its entries (the runtime's methods, wrapped in its own closure; bus listeners, outside hooks, live fire), its deferred parts' forks (timers, columns, pending hull bursts) and the column ticks' own-time stage; the scope machinery lives in fxStreams.ts"}]},
     "src/fx/particles.ts": {"start":2183},
     "src/fx/structureFracture.ts": {"start":2493},
     "src/fx/structureStages.ts": {"start":2033},

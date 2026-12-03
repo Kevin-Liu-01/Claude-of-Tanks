@@ -41,6 +41,13 @@ A graze (sim/shellSurface.ts `grazes`) sprays its ground forward and low instead
 <!-- agent-docs:fill:patterns -->
 Pool hot objects, bound lifetime/count, use event positions as presentation
 inputs only, and respect pause/killcam/shot-mode time scaling.
+Every random draw belongs to one effect's stream (`fxStreams.ts`, fx-seed-281): an effect
+draws from its own stream, keyed by the Studio effect id (`fx.keyed`) or its entry's
+ordinal, never from one stream the take shares; a per-frame consumer runs its own
+(`FX_AMBIENT_STREAMS`), a deferred part (timer, column, pending burst) forks its
+stream when scheduled, and blastRecipes' `C.rand` is the effect's media stream, which
+`fxMediaRng` replays. A new runtime method or outside hook names its scope
+(`FX_STREAM_ENTRIES`); `fxStreams.selftest.mjs` holds the stray draws at 0.
 A moving source's media trail (track skirt, exhaust) is laid by the distance it
 travels through `trailCadence.ts`, never by a per-call coin toss, and each body is
 sized against that spacing so neighbours overlap (EF.01: deploy 208's random gate

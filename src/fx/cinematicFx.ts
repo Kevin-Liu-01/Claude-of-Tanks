@@ -25,13 +25,14 @@ import { LATE_FX_LAYER } from './layers.ts';
 import { lightTintFromRig } from './sceneLightTint.ts';
 import type { FxCinematicPort } from './effects.ts';
 import {
-  cineRng, cineSeed, toneFromHex, muzzleBlast, fireball, shockwave, debrisBurst, emberBurst,
+  toneFromHex, muzzleBlast, fireball, shockwave, debrisBurst, emberBurst,
   sparkShower, penetration, heBurst, cookOffs, burningEmitter, fireFieldEmitter, emberEmitter,
   columnEmitter, flareEmitter, smokeScreenEmitter, trackDustPacket, cineClamp,
 } from './cinematicRecipes.ts';
+import { streamRng, streamSeed, type Rng } from './fxStreams.ts';
 import type {
   CineCtx, CineEmitter, CineEnv, CineGlow, CineLight, CineSink, CineSprite, CineWorld,
-  FlameSource, GroundTone, Puff, PuffPool, Rng, Streak, Chunk, Jet, SmokeScreenWalls,
+  FlameSource, GroundTone, Puff, PuffPool, Streak, Chunk, Jet, SmokeScreenWalls,
 } from './cinematicRecipes.ts';
 
 type CinematicQuality = 'battle' | 'cinematic';
@@ -371,11 +372,11 @@ export function createStudioCinematics(opts: StudioCinematicsOptions): StudioCin
   }
 
   function ctxFor(id: string, salt = 0, shift = 0): CineCtx {
-    return makeCtx(cineRng(cineSeed(opts.seed(), id, salt)), shift);
+    return makeCtx(streamRng(streamSeed(opts.seed(), id, salt)), shift);
   }
 
   function rngFor(id: string, salt: number): Rng {
-    return cineRng(cineSeed(opts.seed(), id, salt));
+    return streamRng(streamSeed(opts.seed(), id, salt));
   }
 
   // --- glare sprites ------------------------------------------------------------

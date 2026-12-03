@@ -19,7 +19,8 @@
 // skirts (trackSkirt) are not replayed yet, so a veil from those reads short. The ground under a muzzle or a burst is
 // snow on SNOW_MAPS and soil elsewhere (the map's classifyTerrain is not in the world model).
 // Pure: a scene and a world model in, the cards out (cached per scene).
-import { cineRng, cineSeed, debrisBurst, fireball, heBurst, muzzleBlast, shockwave, trackDustPacket } from '../../src/fx/cinematicRecipes.ts';
+import { debrisBurst, fireball, heBurst, muzzleBlast, shockwave, trackDustPacket } from '../../src/fx/cinematicRecipes.ts';
+import { streamRng, streamSeed } from '../../src/fx/fxStreams.ts';
 import { columnPuff, dustSurge, killDust, killFireball, muzzleBlast as mediaMuzzleBlast } from '../../src/fx/blastRecipes.ts';
 import { cookOffChargeKg } from '../../src/sim/munitionBlast.ts';
 import { loadCloudscapeLayers, skySurfaceWind } from '../../src/engine/cloudPresets.ts';
@@ -164,12 +165,12 @@ export function fxCards(scene, model, { trackDust = true } = {}) {
     tone: (x, z, out) => Object.assign(out, TONE, { snow }),
   };
   const night = scene.meta?.time === 'night' ? 1 : 0;
-  const ctxFor = (id, salt) => ({ sink, world, env: { night, nowS: 0 }, rng: cineRng(cineSeed(seed, id, salt)), shift: 0,
+  const ctxFor = (id, salt) => ({ sink, world, env: { night, nowS: 0 }, rng: streamRng(streamSeed(seed, id, salt)), shift: 0,
     pulse() {}, addEmitter() {}, scorch() {}, shockRing() {} });
   // the game layer's blast context: its media puffs kept as cards (vol), its light, sparks and chunks hide nothing
   const noop = () => {};
   const blastCtx = (id) => {
-    const rng = cineRng(cineSeed(seed, id, 21));
+    const rng = streamRng(streamSeed(seed, id, 21));
     return { rand: rng, groundY: (x, z) => model.heightAt(x, z), tier: 1, distBoost: () => 1,
       m: makeVolumePuff(), k: {}, lp: { pos: [0, 0, 0], vel: [0, 0, 0] }, ls: { pos: [0, 0, 0], vel: [0, 0, 0] }, lj: { pos: [0, 0, 0], vel: [0, 0, 0] },
       chunk: noop, flash: noop, fire: noop, sparks: noop, jet: noop, shockRing: noop, lightPulse: noop, glow: noop,

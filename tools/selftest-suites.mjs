@@ -672,6 +672,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/fx/cinematicFx.selftest.mjs',
     'src/fx/cinematicShotBlast.selftest.mjs',
     'src/fx/shellBurstColumn.selftest.mjs',
+    'src/fx/fxStreams.selftest.mjs', // fx-seed-281: each game-layer effect draws its own stream (keyed by the Studio effect id or its entry's ordinal): planted draws leave a burst unchanged, 1/60 and 1/24 s films lay the same blast media, fxMediaRng replays a Studio effect's draw, every runtime entry opens a scope (no stray draws)
     'src/fx/killLight.selftest.mjs',
     'src/fx/absenceGrace.selftest.mjs', // 2026-11-02 audit F10: a round missing from a frame has not ended (tracers, trails, wires, drones)
     'src/fx/fxLifecycles.selftest.mjs', // 2026-11-02 audit F10: the battle FX runtime's deferred beats, stage ledger, columns, visibility, HE dedupe, bus binding; a hull's event point on the hull where it stands (round 4 merge review r2), never measured from a hidden network hull's last sample (round 5 U16)

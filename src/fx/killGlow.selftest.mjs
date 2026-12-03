@@ -6,7 +6,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
-import { burningEmitter, cineRng } from './cinematicRecipes.ts';
+import { burningEmitter } from './cinematicRecipes.ts';
+import { streamRng } from './fxStreams.ts';
 import { createStudioCinematics } from './cinematicFx.ts';
 import { createParticleSystem } from './particles.ts';
 
@@ -15,11 +16,11 @@ import { createParticleSystem } from './particles.ts';
   const log = [];
   const ctx = {
     sink: { puff: (pool, o) => log.push({ pool, ...structuredClone(o) }), streak: () => {}, chunk: () => {}, jet: () => {} },
-    world: { groundY: () => 0, tone: (x, z, out) => out, water: () => 0 }, env: { night: 0 }, rng: cineRng(77), shift: 0,
+    world: { groundY: () => 0, tone: (x, z, out) => out, water: () => 0 }, env: { night: 0 }, rng: streamRng(77), shift: 0,
     pulse: () => {}, addEmitter: () => {}, scorch: () => {}, shockRing: () => {},
   };
   const sources = [{ x: 0, y: 1.5, z: -2, size: 1.2 }, { x: 0, y: 1.9, z: 0.2, size: 1.0 }, { x: 0.9, y: 1.4, z: 0, size: 0.75 }];
-  const em = burningEmitter('k', cineRng(5), 0, Infinity, sources, 1.15, 26, 3);
+  const em = burningEmitter('k', streamRng(5), 0, Infinity, sources, 1.15, 26, 3);
   for (let k = 1; k <= 30 * 8; k++) em.tick(ctx, k / 30, 0, k / 30);
   const fire = log.filter((p) => p.pool === 'fire');
   assert.ok(fire.length > 200, `the fire licks (${fire.length} in 8 s)`);

@@ -16,8 +16,7 @@
  * seeded RNG stream: the interleaving of other effects never changes it.
  */
 import { shooterVelocityGain } from './effectAttachments.ts';
-
-export type Rng = () => number;
+import type { Rng } from './fxStreams.ts';
 type Vec3 = [number, number, number];
 
 export type PuffPool = 'smoke' | 'fire' | 'billow' | 'psmoke' | 'screen' | 'dust' | 'flash';
@@ -129,29 +128,6 @@ export interface CineEmitter {
 // ---------------------------------------------------------------------------
 // Deterministic helpers
 // ---------------------------------------------------------------------------
-
-/** Canonical PRNG (same algorithm as particles.ts mulberry32). */
-export function cineRng(seed: number): Rng {
-  let a = seed | 0;
-  return () => {
-    a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Stable 32-bit seed from the scene seed, an effect id and a salt. */
-export function cineSeed(sceneSeed: number, id: string, salt = 0): number {
-  let h = (0x811c9dc5 ^ (sceneSeed | 0) ^ Math.imul(salt | 0, 0x9e3779b1)) >>> 0;
-  for (let i = 0; i < id.length; i++) {
-    h ^= id.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0;
-  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0;
-  return (h ^ (h >>> 16)) | 0;
-}
 
 const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
