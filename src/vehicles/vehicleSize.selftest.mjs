@@ -39,6 +39,8 @@ const near=(a,b,label,tolerance=.00002)=>assert.ok(Math.abs(a-b)<tolerance,`${la
 // 2026-11-22 (274, turret-deck-gate-274b 0a971bb934 and fix3): the seat's foot band stands each turret's foot over its
 // own hull's swept tops, so the turret's lowest corner rises: type100 and ares_apc's turret min y are re-measured as the
 // current build / factor (type100 0.052 -> 0.068 m, ares_apc 0 -> 0.090 m); every other pinned extent is unchanged.
+// 2026-12-01 (gun-collar-fleet-280, 36f1d37927): the ARES APC's mouth sits on its L111A1's bore, not the trunnion line,
+// so ares_apc's muzzle y is re-measured as the current build / factor (3.078 -> 3.088); x, z and every other extent unchanged.
 for(const [id,b] of Object.entries(before)){
  if(id==='upior')continue; // rebuilt turret/course covered by escortModernization.selftest
  const factor=VEHICLE_SIZE_FACTORS[id];
