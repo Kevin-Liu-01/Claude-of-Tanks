@@ -1096,3 +1096,10 @@ One entry per round: what was found, what changed, the checks run and what the p
   never sees. Passes quiet; under the starver (2 of every 1000 ms, ~31 min a run) both forms passed. Finding: a full
   inflate of the 12 MB bomb costs 6.5 ms of CPU, so no 2 s bound, wall or CPU, can tell "abandoned early" from "inflated
   it all"; the claim needs the bytes the inflate produced (a count from the product's readCapped), proposed to Main.
+- studioSceneShare's bomb, counted (31/n; Main approved the product edit): a 'too-large' inflate refusal carries
+  `inflatedBytes`, the bytes it had inflated when it stopped (readCapped reports them; no test-only seam). The receipt
+  asserts the cap plus at most one 1 KB slice's output (deflate's ~1032:1 ceiling) and drops 30/n's CPU bound, which
+  could not tell (a full inflate of the bomb is ~7 ms). Planted twice: a reader that drains the bomb reports all
+  12 000 000 bytes, past the bound; and with the product's reader patched to drain before it checks the cap, the
+  receipt fails ("the bomb is abandoned early (12000000 bytes inflated)"). Typecheck and the three other receipts on
+  the module pass.

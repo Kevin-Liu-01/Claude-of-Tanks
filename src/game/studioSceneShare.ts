@@ -91,7 +91,9 @@ type SceneLinkFailure = 'too-large' | 'encoding' | 'version' | 'unsupported' | '
 type SharedScene = Record<string, unknown>;
 export type SceneLinkDecoded =
   | { readonly ok: true; readonly scene: SharedScene; readonly jsonBytes: number }
-  | { readonly ok: false; readonly reason: SceneLinkFailure; readonly detail: string; readonly chars?: number };
+  | { readonly ok: false; readonly reason: SceneLinkFailure; readonly detail: string; readonly chars?: number;
+      /** A 'too-large' inflate: the bytes it had inflated when it stopped (the cap plus at most one slice's output). */
+      readonly inflatedBytes?: number };
 export type SceneLinkEncoded =
   | { readonly ok: true; readonly value: string; readonly chars: number; readonly jsonBytes: number }
   | { readonly ok: false; readonly reason: 'too-large' | 'schema'; readonly chars: number; readonly detail: string };
@@ -658,8 +660,8 @@ function concat(chunks: readonly Uint8Array[], total: number): Uint8Array {
   return out;
 }
 
-/** Read a byte stream to its end, or stop (cancelling it) once it passes `cap`: null. */
-async function readCapped(readable: ReadableStream<Uint8Array>, cap: number): Promise<Uint8Array | null> {
+/** Read a byte stream to its end, or stop (cancelling it) once it passes `cap`: { over }, the bytes read by then. */
+async function readCapped(readable: ReadableStream<Uint8Array>, cap: number): Promise<Uint8Array | { readonly over: number }> {
   const reader = readable.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -669,7 +671,7 @@ async function readCapped(readable: ReadableStream<Uint8Array>, cap: number): Pr
     total += value.byteLength;
     if (total > cap) {
       reader.cancel().catch(() => {});
-      return null;
+      return { over: total };
     }
     chunks.push(value);
   }
@@ -703,18 +705,20 @@ async function deflate(bytes: Uint8Array): Promise<Uint8Array | null> {
   if (!compressionAvailable()) return null;
   try {
     const stream = streamOf(bytes, bytes.byteLength).pipeThrough(new CompressionStream('deflate-raw') as unknown as ReadableWritablePair<Uint8Array, Uint8Array>);
-    return await readCapped(stream, Number.POSITIVE_INFINITY);
+    const out = await readCapped(stream, Number.POSITIVE_INFINITY);
+    return out instanceof Uint8Array ? out : null;
   } catch (_) {
     return null;
   }
 }
 
-/** Inflate at most `cap` bytes; 'too-large' past it (a decompression bomb stops after one chunk), null when corrupt. */
-async function inflate(bytes: Uint8Array, cap: number): Promise<Uint8Array | 'too-large' | null> {
+/** Inflate at most `cap` bytes; { tooLarge } past it, the bytes inflated by then (a decompression bomb stops after one
+ *  chunk), null when corrupt. */
+async function inflate(bytes: Uint8Array, cap: number): Promise<Uint8Array | { readonly tooLarge: number } | null> {
   try {
     const stream = streamOf(bytes, INFLATE_SLICE_BYTES).pipeThrough(new DecompressionStream('deflate-raw') as unknown as ReadableWritablePair<Uint8Array, Uint8Array>);
     const out = await readCapped(stream, cap);
-    return out ?? 'too-large';
+    return out instanceof Uint8Array ? out : { tooLarge: out.over };
   } catch (_) {
     return null;
   }
@@ -765,8 +769,8 @@ export async function decodeSceneLink(value: unknown): Promise<SceneLinkDecoded>
     if (codec === 'z') {
       if (!compressionAvailable()) return { ok: false, reason: 'unsupported', detail: 'DecompressionStream' };
       const inflated = await inflate(bytes, SCENE_LINK_MAX_JSON_BYTES);
-      if (inflated === 'too-large') return { ok: false, reason: 'too-large', detail: 'scene JSON' };
       if (!inflated) return { ok: false, reason: 'encoding', detail: 'deflate' };
+      if (!(inflated instanceof Uint8Array)) return { ok: false, reason: 'too-large', detail: 'scene JSON', inflatedBytes: inflated.tooLarge };
       json = inflated;
     } else {
       if (bytes.byteLength > SCENE_LINK_MAX_JSON_BYTES) return { ok: false, reason: 'too-large', detail: 'scene JSON' };
