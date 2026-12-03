@@ -338,11 +338,12 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
 
 // (pose-continuity-282) A far hull that stops dead, turns, stops its turret, or tips over a crest between two of its rows,
 // as a viewer draws it: the host picks each snapshot's row by the far tier's cadence (every third snapshot at 20 Hz, 9
-// ticks) and refreshes a held row the moment what this interpolator continues from it moves a drawn point of the hull
-// (interestTiers.ts heldRowDiverged: the box's corners, the turret ring, the muzzle); the frames reach the interpolator
-// 60 ms later and it is sampled every 60 Hz frame. Over every phase of the change between two rows and every far phase,
-// no frame corrects a drawn point by more than 0.3 m beyond the hull's own motion (the full soak's bound). The control
-// holds the rows to the cadence (no divergence refresh): each change is drawn past it and pulled back in a frame.
+// ticks) and refreshes a held row when what this interpolator continues from it, at the latest point this viewer can draw
+// it (its one-way delay, less the render delay it reports), has moved a drawn point of the hull (the box's corners, the
+// turret ring, the muzzle) more than 0.25 m from its true pose (interestTiers.ts heldRowDiverged); the frames reach the
+// interpolator 60 ms later and it is sampled every 60 Hz frame. Over every phase of the change between two rows and every
+// far phase: the worst one-frame correction of a drawn point beyond the hull's own motion. The control holds the rows to
+// the cadence (no divergence refresh): each change is drawn past it and pulled back in a frame.
 {
   await ensureAuthorityFleet(['m1a1_abrams_hc']);
   const spec = TANK_SPECS.m1a1_abrams_hc;
@@ -409,12 +410,15 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
     const slope = inside ? -height * Math.PI / (2 * half) * Math.sin(Math.PI * dz / half) : 0;
     return { x: 0, y, z, speed: V, vy: V * slope, pitch: Math.atan(slope), yaw: 0, turretYaw: 0 };
   };
-  const BOUND = 0.3;
+  // (pose-continuity-282, Kevin's trade 2026-12-02) pins of the accepted (iv): each case within its measured value +10 %
+  // (stop 0.262, hull turn 0.346, turret 0.286, crest 0.518 m; the soak's 0.3 m bound is passed by the turn and the
+  // crest, by decision), and the control held to the cadence a metre or more past where the hull went
   const lines = [];
-  for (const [name, make] of [['stop', stop], ['hull turn', turn], ['turret stop', turretStop], ['pitch over a crest', crest]]) {
+  for (const [name, make, pin, controlFloor] of [['stop', stop, 0.29, 1.0], ['hull turn', turn, 0.38, 1.0], ['turret stop', turretStop, 0.32, null], ['pitch over a crest', crest, 0.57, 1.0]]) {
     const fixed = worstOf(make, true), control = worstOf(make, false);
-    assert.ok(fixed <= BOUND, `a far hull's ${name} between rows, refreshed on divergence: no drawn point corrected past ${BOUND} m in a frame (${fixed.toFixed(3)} m)`);
-    assert.ok(control > BOUND, `control: held to the cadence, the ${name} is drawn past ${BOUND} m and pulled back (${control.toFixed(3)} m)`);
+    assert.ok(fixed <= pin, `a far hull's ${name} between rows, refreshed on divergence: no drawn point corrected past ${pin} m in a frame (${fixed.toFixed(3)} m)`);
+    if (controlFloor !== null) assert.ok(control >= controlFloor, `control: held to the cadence, the ${name} is drawn ${controlFloor} m or more past and pulled back (${control.toFixed(3)} m)`);
+    else assert.ok(control > pin, `control: held to the cadence, the ${name} is drawn past ${pin} m (${control.toFixed(3)} m)`);
     lines.push(`${name} ${fixed.toFixed(3)} m (held to the cadence ${control.toFixed(3)} m)`);
   }
   console.log(`mp interpolation: a far hull between its rows, refreshed on its drawn error, worst one-frame correction of a drawn point: ${lines.join(', ')}`);

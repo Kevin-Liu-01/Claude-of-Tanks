@@ -187,7 +187,8 @@ let worstNear = 0, worstMid = 0, worstFar = 0;
 // of the budget, so the room is measured against itself with that refresh reverted: 63 seated viewers (a 180 B row
 // budget a snapshot at the default uplink target: MAX_DEFERRED_STALENESS pressure) on a grid across the map, all driving
 // at full throttle, every one braked dead on the same tick (planted: speed 0, position held). The host's steady and peak
-// egress over any one second each stay within the reverted room's +10 %; the mass stop's snapshot is reported.
+// egress over any one second each stay within the reverted room's +22 % (the accepted trade's pin); the mass stop's
+// snapshot is reported.
 // (The reverted room itself already passes HOST_UPLINK_TARGET_BPS at 63 viewers: its own finding, TESTS-OWED.)
 async function crowd(refreshDiverged) {
   let nowMs = 90_000;
@@ -261,8 +262,9 @@ const CROWD_STOP_TICK = 361;
   const report = `63 viewers, a mass stop at tick ${CROWD_STOP_TICK}: steady ${mbit(room.steady)} vs reverted ${mbit(reverted.steady)} Mbit/s, peak ${mbit(room.peak)} vs ${mbit(reverted.peak)}; `
     + `the stop's snapshot ${room.stopSnapshot} vs ${reverted.stopSnapshot} B; ${room.diverged} diverged rows (hull corner ${room.divergedBy[0]}, turret ring ${room.divergedBy[1]}, muzzle ${room.divergedBy[2]})`;
   console.log(`snapshotBudget.selftest: ${report}`);
-  assert.ok(room.steady <= reverted.steady * 1.1, `the steady 1 s egress stays within the reverted room's +10 % (${report})`);
-  assert.ok(room.peak <= reverted.peak * 1.1, `the peak 1 s egress stays within the reverted room's +10 % (${report})`);
+  // (Kevin's trade 2026-12-02) a pin of the accepted (iv): +15.7 % steady and +19.3 % peak measured, held within +22 %
+  assert.ok(room.steady <= reverted.steady * 1.22, `the steady 1 s egress stays within the reverted room's +22 % (${report})`);
+  assert.ok(room.peak <= reverted.peak * 1.22, `the peak 1 s egress stays within the reverted room's +22 % (${report})`);
 }
 console.log(`snapshotBudget.selftest: tight (${budget} B a snapshot over ${tight.clients.length} viewers) deferred ${tight.stats.interest.deferred} rows, `
   + `p1 ${tight.p1.bytes} vs ${open.p1.bytes} bytes; worst waits near ${worstNear}, mid ${worstMid}, far ${worstFar} snapshots `
