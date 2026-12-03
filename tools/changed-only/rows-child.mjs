@@ -16,8 +16,11 @@ import { tableFileList } from './globs.mjs';
 
 const root = resolve(process.argv[2] ?? join(import.meta.dirname, '../..'));
 // The repository's step table, or a fixture's (tools/changed-only/table.mjs).
-const { TABLES, WORLD_TABLES, MAP_REGISTRY_FILE, BALANCE, SPEC_COMBAT, SPEC_REST } = process.argv[3]
+const { TABLES, WORLD_TABLES, MAP_REGISTRY_FILE, BALANCE, SPEC_COMBAT, SPEC_REST, STEPS = [], rowProjections } = process.argv[3]
   ? await import(pathToFileURL(resolve(process.argv[3])).href) : await import('./steps.mjs');
+// (arch-30) the projections the steps' rowReads name (steps.mjs rowReadName): table -> [{ name, omit }]
+const projections = {};
+for (const projection of rowProjections?.(STEPS) ?? []) (projections[projection.table] ??= []).push(projection);
 const h16 = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 const load = (rel) => import(pathToFileURL(join(root, rel)).href);
 
@@ -70,6 +73,12 @@ for (const [name, table] of Object.entries(TABLES)) {
       for (const id of ids) {
         if (Object.hasOwn(rows[name], id)) errors.push(`${name}: ${id} appears in more than one file`);
         rows[name][id] = h16(JSON.stringify(table.canonical ? canonical(data[id]) : data[id]) ?? 'undefined');
+        // (arch-30) the row without the omitted fields, in the table's own convention
+        for (const projection of projections[name] ?? []) {
+          const kept = data[id] && typeof data[id] === 'object' && !Array.isArray(data[id])
+            ? Object.fromEntries(Object.entries(data[id]).filter(([field]) => !projection.omit.includes(field))) : data[id];
+          (rows[projection.name] ??= {})[id] = h16(JSON.stringify(table.canonical ? canonical(kept) : kept) ?? 'undefined');
+        }
         if (table.inputField && data[id]?.[table.inputField]) (named[name] ??= {})[id] = data[id][table.inputField];
       }
     }

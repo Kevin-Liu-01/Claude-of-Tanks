@@ -1257,6 +1257,11 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/report-docs-fresh.selftest.mjs',
     // arch-34 (T-gen-4): the riding-parts manifest's rows are each tank's own (the regen chain's ridingParts step)
     'tools/riding-parts-rows.selftest.mjs',
+    // arch-30: the rows key mode (a step that builds no tank keyed on its rows alone) on a fixture fleet: a projection's omitted
+    // fields mark nothing, a builder edit marks no rows step, a rowReadsOnly table keys only its readers, refusals fall back to
+    // builder keys, the rekey bootstraps the step; and its runtime proofs (coverage after fleetLoaded, moved rows) bite
+    'tools/changed-only/rows-keys.selftest.mjs',
+    'tools/changed-only/rows-trace.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',

@@ -21,6 +21,12 @@
 // slot filled with what it imports), with no path, so a move, a rename or a comment keys nothing; a file any member names
 // by path, a directory, and a module that reads its own location keep their path and bytes. KEYS_279 keys every file by
 // path and bytes, for the re-key (rekey.mjs --from=279).
+// (arch-30) A step with `keys: 'rows'` (steps.mjs ROWS_ENTRY_EXPORTS) builds no tank and is keyed on its rows alone:
+//   inKey(step, id)  = H(schema, toolchain, tool'(step), roster, rowsKey(step, id))
+// tool' walks the tool through the shared core and stops at the fleet entries and loaders; rowsKey keys its rowReads (a
+// projection where one names it) and the spec rest row, never every table the build reaches. A tool that imports more
+// than a listed data lookup from an entry, or reaches a group file or an unnamed table, is keyed as a builder step and
+// the step records why (rowsRefused). A `rowReadsOnly` table keys only the steps whose rowReads name it.
 // An id is changed when its row is missing, its inKey moved or its outKey moved (an output edited outside the chain).
 // Anything the graph cannot see fails closed: an undeclared dynamic read or a computed import makes the step run on
 // every id; a roster change, a missing manifest or a frame edit of an output file runs the step on the whole fleet.
@@ -36,8 +42,8 @@ import ts from 'typescript-compiler-api';
 import { accessorPin, createGraph, h16, sha256 } from './graph.mjs';
 import { budgetedSync, watchChild } from './childBudget.mjs';
 import { AGGREGATES, BALANCE, DECLARED_DYNAMIC, FLEET_API_TOKENS, FLEET_API_USERS, FLEET_ENTRIES, GROUP_LOADERS_FILE, LOADER_FILES,
-  isCatalogFile, MAP_REGISTRY_FILE, PER_ID_ACCESSORS, PROCESS_MARKER_ENV, SCHEDULING_ENV, SHADER_TEXT, SPEC_COMBAT, SPEC_REST, STEPS, TABLES, WORLD_OUTPUTS,
-  WORLD_STEPS, stepDefinition } from './steps.mjs';
+  isCatalogFile, MAP_REGISTRY_FILE, PER_ID_ACCESSORS, PROCESS_MARKER_ENV, ROWS_ENTRY_EXPORTS, rowReadName, rowReadTable, SCHEDULING_ENV, SHADER_TEXT,
+  SPEC_COMBAT, SPEC_REST, STEPS, TABLES, WORLD_OUTPUTS, WORLD_STEPS, stepDefinition } from './steps.mjs';
 import { maskShaderText, switchSites } from './shader-text.mjs';
 import { expandGlobs, declaredNotInput, tableFileList } from './globs.mjs';
 import { computeWorldState, tokenPin } from './world.mjs';
@@ -238,6 +244,8 @@ export function installRefusal(root, drift = installDrift) {
 export const DEFAULT_CONFIG = Object.freeze({
   tables: TABLES, aggregates: AGGREGATES, fleetEntries: FLEET_ENTRIES, loaderFiles: LOADER_FILES,
   groupLoadersFile: GROUP_LOADERS_FILE, declared: DECLARED_DYNAMIC, accessors: PER_ID_ACCESSORS, balance: BALANCE,
+  // (arch-30) what a rows step may import from a fleet entry (steps.mjs ROWS_ENTRY_EXPORTS)
+  entryExports: ROWS_ENTRY_EXPORTS,
   // (274) shader text the CPU and world keys mask (steps.mjs SHADER_TEXT)
   shaderText: SHADER_TEXT,
   // (279) which files are string catalogs (steps.mjs isCatalogFile): a step that declares `catalogKeys` keys those keys'
@@ -249,6 +257,8 @@ export const DEFAULT_CONFIG = Object.freeze({
     fleetApiTokens: FLEET_API_TOKENS, stopAtFleetCore: true }),
   // (arch-18, T-graph-3) rows of what a file computes, not where it lies (graph.mjs rowsOf `pathBlind`)
   pathBlind: true,
+  // (arch-30) honour `keys: 'rows'` (steps.mjs); the older formulas below predate it and key every step with its builders
+  rowsKeys: true,
 });
 
 /**
@@ -261,7 +271,7 @@ export const DEFAULT_CONFIG = Object.freeze({
 const CATALOGS_274 = Object.freeze(['src/ui/i18nCatalog.en-US.json', 'src/ui/i18nCatalog.zh-CN.json']);
 const listedCatalog = (path) => CATALOGS_274.includes(path);
 
-export const KEYS_273 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, shaderText: Object.freeze({}), catalogs: listedCatalog,
+export const KEYS_273 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, rowsKeys: false, shaderText: Object.freeze({}), catalogs: listedCatalog,
   declared: Object.freeze(Object.fromEntries(Object.entries(DECLARED_DYNAMIC).filter(([file]) => file !== 'tools/media-r5/paths.mjs'))),
   world: Object.freeze({ ...DEFAULT_CONFIG.world, stopAtFleetCore: false }) });
 
@@ -270,7 +280,7 @@ export const KEYS_273 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, sha
  * FIELD_DUST_GLSL keyed, and only the en-US and zh-CN string catalogs taken out of the GPU steps' keys. tools/changed-only/rekey.mjs --from=274 carries a table recorded under them over to these
  * without a regen (these key a part of what they keyed); delete it with that option once main's table is re-keyed.
  */
-export const KEYS_274 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, shaderText: Object.freeze({
+export const KEYS_274 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, rowsKeys: false, shaderText: Object.freeze({
   'src/vehicles/materials.ts': Object.freeze({
     consts: Object.freeze(SHADER_TEXT['src/vehicles/materials.ts'].consts.filter((name) => name !== 'FIELD_DUST_GLSL')),
   }),
@@ -282,7 +292,7 @@ export const KEYS_274 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, sha
  * --from=279 carries a table recorded under them over to these without a regen (these key a part of what they keyed);
  * delete it with that option once main's table is re-keyed.
  */
-export const KEYS_279 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false });
+export const KEYS_279 = Object.freeze({ ...DEFAULT_CONFIG, pathBlind: false, rowsKeys: false });
 
 
 /** The tokens that pin the balance pass's importers (steps.mjs BALANCE): its own `tokens` and every name its entries
@@ -324,7 +334,7 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
   root = resolve(root);
   const { tables: TABLES, aggregates: AGGREGATES, fleetEntries: FLEET_ENTRIES, loaderFiles: LOADER_FILES,
     groupLoadersFile: GROUP_LOADERS_FILE, declared: DECLARED_DYNAMIC, accessors: ACCESSORS, balance: BALANCE_PASS,
-    shaderText: SHADER_DECLARED = {}, catalogs: isCatalog } = { ...DEFAULT_CONFIG, ...config };
+    shaderText: SHADER_DECLARED = {}, catalogs: isCatalog, entryExports: ENTRY_EXPORTS = {}, rowsKeys: ROWS_KEYS = true } = { ...DEFAULT_CONFIG, ...config };
   const declaredHelpers = Object.fromEntries(Object.entries(DECLARED_DYNAMIC)
     .filter(([, declaration]) => declaration.importHelper).map(([file, declaration]) => [file, declaration.importHelper]));
   graph ??= createGraph({ root, importHelpers: declaredHelpers, ...(cacheDir ? { cacheDir } : {}) });
@@ -473,7 +483,9 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
   const tableClosure = graph.closure(tableModules.map(rel), { stop: fleetFiles });
   const tableImports = new Set([...tableClosure.expanded].filter((file) => !fleetFiles.has(file) && !tableStop.has(file)));
   for (const file of tableImports) executed.add(file);
-  const buildReadTables = [...reachedTables].sort();
+  // (arch-30) a `rowReadsOnly` table keys only the steps whose rowReads name it (TABLES; rows-trace.mjs --rows proves it)
+  const buildReadTables = [...reachedTables].filter((name) => !TABLES[name]?.rowReadsOnly).sort();
+  const fleetReadTables = [...reachedTables].sort();
 
   // Dynamic reads: declared and pinned, or fail closed.
   const dynamicProblem = (file) => {
@@ -538,10 +550,75 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
   // what a page compiles: the bytes of every masked file the fleet builds with
   const shaderRows = [...shaderMasked.keys()].filter((file) => executed.has(file)).map((file) => `shader:${rel(file)}:${graph.hashFile(file)}`).sort();
 
+  /**
+   * (arch-30) What a file of a rows step's closure imports from a fleet entry or loader, held to ENTRY_EXPORTS: a side-effect
+   * load (`import './x.ts'`, `await import(...)` as a statement) and the listed names of a named import or of a
+   * destructured `await import()` pass; a default or namespace import, a re-export, an unlisted name or an import() used any
+   * other way is refused. A listed name is data the roster and spec rows key (ROWS_ENTRY_EXPORTS).
+   */
+  const entryImportProblems = (file) => {
+    const targets = [...graph.edges(file).exec].filter((target) => FLEET_ENTRIES.concat(LOADER_FILES).map(abs).includes(target));
+    if (!targets.length) return [];
+    const text = graph.readText(file), problems = [];
+    const source = ts.createSourceFile(rel(file), text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const entryOf = (specifier) => {
+      if (!specifier.startsWith('.')) return null;
+      const target = resolve(dirname(file), specifier);
+      return targets.includes(target) ? rel(target) : null;
+    };
+    const check = (entry, names, how) => {
+      const allowed = ENTRY_EXPORTS[entry] ?? [];
+      if (how) problems.push(`${rel(file)}: ${how} of ${entry}`);
+      for (const name of names) if (!allowed.includes(name)) problems.push(`${rel(file)} imports ${name} from ${entry} (not a data lookup ROWS_ENTRY_EXPORTS lists)`);
+    };
+    const seen = new Set();
+    const visit = (node) => {
+      if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+        const entry = entryOf(node.moduleSpecifier.text);
+        if (entry) {
+          seen.add(entry);
+          if (ts.isExportDeclaration(node)) check(entry, [], 're-export');
+          else {
+            const clause = node.importClause;
+            if (clause?.name) check(entry, [], 'default import');
+            const bindings = clause?.namedBindings;
+            if (bindings && ts.isNamespaceImport(bindings)) check(entry, [], 'namespace import');
+            else if (bindings) check(entry, bindings.elements.map((element) => (element.propertyName ?? element.name).text), null);
+          }
+        }
+      }
+      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
+        const entry = entryOf(node.arguments[0].text);
+        if (entry) {
+          seen.add(entry);
+          const awaited = ts.isAwaitExpression(node.parent) ? node.parent : null;
+          const holder = awaited?.parent;
+          if (holder && ts.isExpressionStatement(holder)) { /* a side-effect load */ }
+          else if (holder && ts.isVariableDeclaration(holder) && ts.isObjectBindingPattern(holder.name)
+            && holder.name.elements.every((element) => !element.dotDotDotToken && ts.isIdentifier(element.propertyName ?? element.name))) {
+            check(entry, holder.name.elements.map((element) => (element.propertyName ?? element.name).text), null);
+          } else check(entry, [], 'an import() used other than as a load or a destructured lookup');
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+    for (const target of targets) if (!seen.has(rel(target))) problems.push(`${rel(file)}: an import of ${rel(target)} the parser cannot read`);
+    return problems;
+  };
+
   // Per-step tool keys.
+  // (arch-30) a rows step (steps.mjs `keys: 'rows'`) walks its tool through the shared core and stops at the fleet entries
+  // and loaders; the files it imports from them are held to ROWS_ENTRY_EXPORTS
+  const entryStop = new Set([...FLEET_ENTRIES, ...LOADER_FILES].map(abs));
+  const allGroupFiles = new Set(Object.values(groupFiles).flatMap((files) => [...files]));
+  const tableOfFile = (file) => [...(tableFiles.get(file) ?? []),
+    ...(aggregateFiles.has(file) ? [...graph.edges(file).exec].flatMap((target) => [...(tableFiles.get(target) ?? [])]) : [])];
+  const rowReadNames = (step) => (step.rowReads ?? []).filter((entry) => specRows || entry !== SPEC_COMBAT).map(rowReadName);
   const stepStates = {};
   for (const step of steps) {
     const reasons = [...globalReasons];
+    if (step.keys !== undefined && step.keys !== 'rows') reasons.push(`keys: ${JSON.stringify(step.keys)} is not a key mode ('rows')`);
     const ownTables = new Set(step.outputs);
     // What the step writes: its tables' files, files written whole, and `writes` globs (the icon images beside the
     // manifest). None of it is an input of the step's own key.
@@ -549,82 +626,121 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
       ...[...tableFiles].filter(([, names]) => [...names].some((name) => ownTables.has(name))).map(([file]) => file)]);
     const ownFiles = new Set([...recorded, ...expandGlobs(root, step.writes ?? []).map(abs)]);
     const entries = [step.tool, ...(step.entries ?? [])];
-    // A declaration may name what a tool reads that the fleet keys already cover (see steps.mjs `covered`), and a
-    // per-id accessor turns its table into per-id rows (steps.mjs PER_ID_ACCESSORS).
-    const perIdTables = new Set();
-    const skip = (from, to) => {
-      const declaration = DECLARED_DYNAMIC[rel(from)];
-      if (declaredNotInput(declaration, rel(to))) return true;
-      const accessor = ACCESSORS[rel(from)];
-      const names = [...(tableFiles.get(to) ?? [])];
-      if (!accessor || !names.length || !names.every((name) => accessor.tables.includes(name))) return false;
-      if (accessorPin(readFileSync(from, 'utf8'), accessor.exportName) !== accessor.pin) return false; // stale: whole table
-      for (const name of names) perIdTables.add(name);
-      return true;
-    };
-    const closure = graph.closure(entries, { stop: new Set([...coreSet, ...tableStop]), skip });
-    const toolFiles = new Set(), foreignTables = new Set();
-    for (const file of closure.files) {
-      if (coreSet.has(file) || aggregateFiles.has(file) || ownFiles.has(file)) continue;
-      // (267) a receipt the closure only names is no tool input, as in the core (the gate's concept records list theirs);
-      // other named data stays keyed here, since a tool, unlike a fleet module, may read what it names
-      if (!closure.expanded.has(file) && /\.selftest\.mjs$/.test(file)) continue;
-      if (tableFiles.has(file)) { foreignTables.add(file); continue; }
-      toolFiles.add(file);
-    }
-    const toolExecuted = [...toolFiles].filter((file) => closure.expanded.has(file));
-    if (step.device === 'gpu') {
-      // A page also runs the worker modules its code hands to `new Worker(new URL(...))`; Node never does, so the
-      // fleet partition only names them. Follow them (and what they import) as this step's own inputs.
-      const executedCore = new Set([...coreSet].filter((file) => executed.has(file)));
-      const roots = new Set();
-      for (const file of [...executed, ...closure.expanded]) for (const url of graph.edges(file).urls) roots.add(rel(url));
-      const pageWorkers = graph.closure([...roots], { stop: new Set([...executedCore, ...tableStop]), browser: true });
-      for (const file of pageWorkers.files) {
-        if (executedCore.has(file) || tableStop.has(file) || ownFiles.has(file)) continue;
-        toolFiles.add(file);
-        if (pageWorkers.expanded.has(file)) toolExecuted.push(file);
-      }
-    }
-    for (const file of toolExecuted) {
-      const problem = dynamicProblem(file) ?? (step.device === 'gpu' ? null : shaderSwitchProblem(file));
-      if (problem) reasons.push(problem);
-    }
-    const declaredReads = toolExecuted.flatMap((file) => DECLARED_DYNAMIC[rel(file)]?.reads ?? []);
-    const readGlobs = [...(step.reads ?? []), ...declaredReads];
-    const excluded = new Set([...ownFiles]);
-    const readFiles = readGlobs.length
-      ? expandGlobs(root, readGlobs, { exclude: [...(step.excludeReads ?? [])] }).map(abs).filter((file) => !excluded.has(file))
-      : [];
-    // rowReads: tables the step's tool reads at the id it measures, by a declared computed path (steps.mjs); the spec
-    // rows when the balance pass is out of the core (the combat row only where rowReads names it)
-    const rowTables = [...new Set([...buildReadTables, ...perIdTables, ...(specRows ? [SPEC_REST] : []),
-      ...(step.rowReads ?? []).filter((table) => specRows || table !== SPEC_COMBAT),
-      // the per-id files its own output rows name (266, `inputField`)
-      ...step.outputs.filter((table) => inputTables[table]).map((table) => inputTables[table])])].sort();
-    // (267) a step that declares the catalog keys its page draws keys their values, not the whole string catalogs
-    const catalogFiles = step.catalogKeys ? [...toolFiles].map(rel).filter(isCatalog) : [];
-    const catalogRows = step.catalogKeys ? catalogValues(step.catalogKeys, catalogFiles) : [];
-    const keyedFiles = step.catalogKeys ? new Set([...toolFiles].filter((file) => !isCatalog(rel(file)))) : toolFiles;
     const gpu = step.device === 'gpu';
-    const tool = H(`step:${stepDefinition(step)}`,
-      ...(gpu ? pageRows : nodeRows)(new Set([...keyedFiles, ...foreignTables]), { exclude: ownFiles }),
-      ...(gpu ? shaderRows : []),
-      ...catalogRows,
-      ...readFiles.map((file) => `read:${rel(file)}:${graph.hashFile(file)}`),
-      ...envRows(environmentOf(toolExecuted)),
-      // (267) a canonical table's frame, its fields beside the rows, decides every id it reads (TABLES `canonical`):
-      // keyed whole as canonical content, so a reorder of rows or fields moves no key
-      ...rowTables.filter((table) => data.frames?.[table]).map((table) => `frame:${table}:${data.frames[table]}`));
+    // The tool key in one mode: 'builder' (the core and groups keyed by builderKey) or 'rows' (the core the tool runs keyed
+    // here, nothing of the builders). `refusals` (rows only): why the mode cannot hold for this tool.
+    const measure = (mode) => {
+      const rows = mode === 'rows';
+      const stepReasons = [], refusals = [];
+      // A declaration may name what a tool reads that the fleet keys already cover (see steps.mjs `covered`), and a
+      // per-id accessor turns its table into per-id rows (steps.mjs PER_ID_ACCESSORS).
+      const perIdTables = new Set();
+      const skip = (from, to) => {
+        const declaration = DECLARED_DYNAMIC[rel(from)];
+        if (declaredNotInput(declaration, rel(to))) return true;
+        const accessor = ACCESSORS[rel(from)];
+        const names = [...(tableFiles.get(to) ?? [])];
+        if (!accessor || !names.length || !names.every((name) => accessor.tables.includes(name))) return false;
+        if (accessorPin(readFileSync(from, 'utf8'), accessor.exportName) !== accessor.pin) return false; // stale: whole table
+        for (const name of names) perIdTables.add(name);
+        return true;
+      };
+      const closure = graph.closure(entries, { stop: new Set([...(rows ? entryStop : coreSet), ...tableStop]), skip });
+      // (arch-30 follow-up) what the tool reaches by itself, stopped at the core as a builder step's walk is: a tool may read
+      // what it names, but a fleet module cannot read a file (checked above), so what the core only names is no input. A
+      // rows step keys a core file exactly when the core key would (coreSet: its mention-only data, source models among
+      // them, left out); the seat branch's crewSeats walked the spec chain into a reference record and took the three
+      // source GLBs it names, which exist nowhere, as inputs, and preflight refused the step.
+      const own = rows ? graph.closure(entries, { stop: new Set([...coreSet, ...tableStop]), skip }) : closure;
+      const namedTables = new Set([...(step.rowReads ?? []).map(rowReadTable), ...step.outputs]);
+      const toolFiles = new Set(), foreignTables = new Set(), toolAggregates = new Set();
+      for (const file of closure.files) {
+        if (ownFiles.has(file)) continue;
+        if (rows ? entryStop.has(file) : (coreSet.has(file) || aggregateFiles.has(file))) continue;
+        if (rows && !own.files.has(file) && !coreSet.has(file) && !tableFiles.has(file) && !aggregateFiles.has(file)) continue;
+        // (267) a receipt the closure only names is no tool input, as in the core (the gate's concept records list theirs);
+        // other named data stays keyed here, since a tool, unlike a fleet module, may read what it names
+        if (!closure.expanded.has(file) && /\.selftest\.mjs$/.test(file)) continue;
+        if (rows && aggregateFiles.has(file)) { toolAggregates.add(file); continue; }
+        // (arch-30) a rows tool reads a table its rowReads name at the ids it measures: keyed per id by those rows, not
+        // whole (one it does not name refuses the mode, below)
+        if (rows && tableFiles.has(file) && [...tableFiles.get(file)].every((name) => namedTables.has(name))) continue;
+        if (tableFiles.has(file)) { foreignTables.add(file); continue; }
+        toolFiles.add(file);
+      }
+      const toolExecuted = [...toolFiles].filter((file) => closure.expanded.has(file));
+      if (gpu) {
+        // A page also runs the worker modules its code hands to `new Worker(new URL(...))`; Node never does, so the
+        // fleet partition only names them. Follow them (and what they import) as this step's own inputs.
+        const executedCore = new Set([...coreSet].filter((file) => executed.has(file)));
+        const roots = new Set();
+        for (const file of [...executed, ...closure.expanded]) for (const url of graph.edges(file).urls) roots.add(rel(url));
+        const pageWorkers = graph.closure([...roots], { stop: new Set([...executedCore, ...tableStop]), browser: true });
+        for (const file of pageWorkers.files) {
+          if (executedCore.has(file) || tableStop.has(file) || ownFiles.has(file)) continue;
+          toolFiles.add(file);
+          if (pageWorkers.expanded.has(file)) toolExecuted.push(file);
+        }
+      }
+      for (const file of toolExecuted) {
+        const problem = dynamicProblem(file) ?? (gpu ? null : shaderSwitchProblem(file));
+        if (problem) stepReasons.push(problem);
+      }
+      if (rows) {
+        if (!specRows) refusals.push('no spec rows (the balance pass is in the shared core), so the registered specs are unkeyed');
+        for (const file of closure.expanded) for (const problem of entryImportProblems(file)) refusals.push(problem);
+        const builders = [...closure.files].filter((file) => allGroupFiles.has(file)).map(rel).sort();
+        if (builders.length) refusals.push(`its closure reaches builder group files (${builders.join(', ')})`);
+        const tables = new Set([...closure.stopped, ...closure.files].flatMap(tableOfFile));
+        for (const name of [...tables].filter((table) => !namedTables.has(table) && !perIdTables.has(table)).sort()) {
+          refusals.push(`its closure reaches table ${name}, which its rowReads do not name`);
+        }
+      }
+      const declaredReads = toolExecuted.flatMap((file) => DECLARED_DYNAMIC[rel(file)]?.reads ?? []);
+      const readGlobs = [...(step.reads ?? []), ...declaredReads];
+      const readFiles = readGlobs.length
+        ? expandGlobs(root, readGlobs, { exclude: [...(step.excludeReads ?? [])] }).map(abs).filter((file) => !ownFiles.has(file))
+        : [];
+      // rowReads: tables the step's tool reads at the id it measures, by a declared computed path (steps.mjs); the spec
+      // rows when the balance pass is out of the core (the combat row only where rowReads names it). (arch-30) a rows step
+      // keys its rowReads alone, never every table the fleet's build reaches.
+      const rowTables = [...new Set([...(rows ? [] : buildReadTables), ...perIdTables, ...(specRows ? [SPEC_REST] : []),
+        ...rowReadNames(step),
+        // the per-id files its own output rows name (266, `inputField`)
+        ...step.outputs.filter((table) => inputTables[table]).map((table) => inputTables[table])])].sort();
+      // (267) a step that declares the catalog keys its page draws keys their values, not the whole string catalogs
+      const catalogFiles = step.catalogKeys ? [...toolFiles].map(rel).filter(isCatalog) : [];
+      const catalogRows = step.catalogKeys ? catalogValues(step.catalogKeys, catalogFiles) : [];
+      const keyedFiles = step.catalogKeys ? new Set([...toolFiles].filter((file) => !isCatalog(rel(file)))) : toolFiles;
+      const tool = H(`step:${stepDefinition(step)}`,
+        ...(gpu ? pageRows : nodeRows)(new Set([...keyedFiles, ...foreignTables]), { exclude: ownFiles }),
+        ...(gpu ? shaderRows : []),
+        ...catalogRows,
+        ...readFiles.map((file) => `read:${rel(file)}:${graph.hashFile(file)}`),
+        ...envRows(environmentOf(toolExecuted)),
+        // (arch-30) an index map the rows tool imports: which shards exist
+        ...[...toolAggregates].sort().map((file) => `agg:${rel(file)}:${graph.hashFile(file)}`),
+        // (267) a canonical table's frame, its fields beside the rows, decides every id it reads (TABLES `canonical`):
+        // keyed whole as canonical content, so a reorder of rows or fields moves no key
+        ...[...new Set(rowTables.map((name) => name.split('!')[0]))].filter((table) => data.frames?.[table]).map((table) => `frame:${table}:${data.frames[table]}`));
+      return { tool, stepReasons, refusals, toolFiles, foreignTables, rowTables, closureFiles: closure.files };
+    };
+    let keys = step.keys === 'rows' && ROWS_KEYS ? 'rows' : 'builder';
+    let measured = measure(keys);
+    const refused = measured.refusals;
+    if (keys === 'rows' && refused.length) { keys = 'builder'; measured = measure('builder'); }
+    reasons.push(...measured.stepReasons);
     // Recorded (frame-checked) outputs: the tables' files and files written whole. `writes` files are bound to the rows
     // by the tool itself (the icon manifest holds each image's sha256), so they are not tracked file by file.
     const outputFiles = [...recorded].filter((file) => !aggregateFiles.has(file) || step.files.includes(rel(file)));
     stepStates[step.name] = {
-      step, tool, reasons, decomposed: reasons.length === 0,
+      step, tool: measured.tool, reasons, decomposed: reasons.length === 0, keys,
+      // (arch-30) why a rows step is keyed as a builder step (its tool reaches what its rows cannot key)
+      ...(step.keys === 'rows' ? { rowsRefused: refused } : {}),
       outputFiles: outputFiles.map(rel).sort(),
-      toolFiles: [...toolFiles].map(rel).sort(),
-      foreignTables: [...foreignTables].map(rel).sort(),
-      rowTables,
+      toolFiles: [...measured.toolFiles].map(rel).sort(),
+      foreignTables: [...measured.foreignTables].map(rel).sort(),
+      rowTables: measured.rowTables,
     };
   }
 
@@ -656,7 +772,9 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
   };
   const inKey = (name, id, ownRow = null) => {
     const state = stepStates[name];
-    return H(`schema:${SCHEMA}`, `toolchain:${toolchain}`, `tool:${state.tool}`, `builder:${builderKey(id)}`, `rows:${rowsKey(state.step, id, ownRow)}`);
+    // (arch-30) a rows step: no builder key (core and groups), the roster kept
+    const builder = state.keys === 'rows' ? `roster:${roster}` : `builder:${builderKey(id)}`;
+    return H(`schema:${SCHEMA}`, `toolchain:${toolchain}`, `tool:${state.tool}`, builder, `rows:${rowsKey(state.step, id, ownRow)}`);
   };
   const outKey = (name, id) => H(...stepStates[name].step.outputs.map((table) => `${table}:${rowOf(table, id)}`));
   const fileHash = (file) => graph.hashFile(abs(file)).slice(0, 16);
@@ -674,7 +792,7 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
     Object.keys(data.rows[table] ?? {}).sort().map((id) => `${table}:${id}:${data.rows[table][id]}`)))}`] : [];
   const world = computeWorldState({
     root, graph, world: data.world, steps: worldSteps, toolchain, schema: SCHEMA, fleetEntries: [...FLEET_ENTRIES.map(abs)],
-    fleetKey: H(`core:${core}`, `roster:${roster}`, ...specsKey), builderKey, chainOf, rowOf, buildReadTables, dynamicProblem,
+    fleetKey: H(`core:${core}`, `roster:${roster}`, ...specsKey), builderKey, chainOf, rowOf, buildReadTables: fleetReadTables, dynamicProblem,
     shaderSwitchProblem, environmentOf, envRows, rowsOf: nodeRows, fleetCore: coreSet, loaderFiles: [...loaderFiles],
     config: { ...worldConfig, declared: DECLARED_DYNAMIC, expandGlobs, stepDefinition },
   });
@@ -683,7 +801,8 @@ function computeStateOnce({ root, steps = STEPS, worldSteps = WORLD_STEPS, env =
   return {
     world,
     root, schema: SCHEMA, toolchain, toolchainParts, roster, core, groups, groupChain, chainOf, buildReadTables,
-    tableNames: [...Object.keys(TABLES), ...(specRows ? [SPEC_COMBAT, SPEC_REST] : []), ...ownInputs],
+    tableNames: [...Object.keys(TABLES), ...(specRows ? [SPEC_COMBAT, SPEC_REST] : []), ...ownInputs,
+      ...[...new Set(Object.values(stepStates).flatMap((entry) => entry.rowTables))].filter((name) => name.includes('!omit='))],
     ownInputs,
     // why an id cannot run here: the per-id file its row names is absent from this checkout (266, `inputField`)
     inputAbsent: (name, id) => stepStates[name].step.outputs.map((table) => absentInputs[table]?.[id]).find(Boolean) ?? null,
@@ -870,6 +989,12 @@ export function recordStep(manifest, name, ids, inKeys, after, { skip = new Set(
 export function rekeyManifest(manifest, before, after, { leave = new Set() } = {}) {
   const report = {}, whole = [];
   const carry = (name, view0, view1) => {
+    // (arch-30) a step the old formula does not have, or keyed in another mode there (a rows step: every older formula keys
+    // its builders), has no key to carry: every id stays due, its bootstrap
+    if (!view0.steps?.[name] || view0.steps[name].keys !== view1.steps[name].keys) {
+      report[name] = { carried: 0, left: view1.ids.length, absent: true };
+      return;
+    }
     const keys = manifest.keys[name] ?? {}, stamps = manifest.stamps?.[name] ?? {};
     const rosterHolds = !leave.has(name) && manifest.rosters?.[name] === view0.roster; // the resolver's first test (resolveChanged)
     let carried = 0, left = 0;
@@ -898,8 +1023,11 @@ const reasonsFor = (manifest, state, name, id) => {
   const step = state.steps[name];
   if (manifest.toolchain !== state.toolchain) out.push('toolchain');
   if (manifest.tools[name] !== step.tool) out.push(`tool ${step.step.tool} or its flags`);
-  if (manifest.core !== state.core) out.push('core');
-  for (const group of state.groupChain(id)) if (manifest.groups[group] !== state.groups[group]) out.push(`group ${group}`);
+  // (arch-30) a rows step keys neither the core nor the groups
+  if (step.keys !== 'rows') {
+    if (manifest.core !== state.core) out.push('core');
+    for (const group of state.groupChain(id)) if (manifest.groups[group] !== state.groups[group]) out.push(`group ${group}`);
+  }
   for (const table of step.rowTables) for (const member of state.chainOf(id)) {
     if (member === id && step.step.outputs.includes(table)) continue;
     if (member !== id && state.ownInputs?.has(table)) continue;
