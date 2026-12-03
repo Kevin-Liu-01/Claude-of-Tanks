@@ -176,6 +176,22 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27): the settled slab split [build, anatomy]; k2-mantlet-light-280 (owner 2026-11-30): the light over the mantlet one closed box [build]; the roof cut to the gun seat, turretCollision hulls 7 and 8 (Kevin approved 2026-11-30): collisionShells.turret 7 and 8 and the turret bodyContactPoints (101 -> 102) [armor], plates unchanged; the anatomy turret sourceHash [anatomy]; r3 (Kevin 2026-11-30, "trim it if the battles hold"): the gun-port pocket fill, and the loft nose held inside the gun seat over the mantlet\'s width, which recuts collisionShells.turret 7 and 8 and the turret bodyContactPoints (102 -> 106) [armor, build], the anatomy turret and turretCollision [anatomy]; duels against 6b0bef8e20 0/12 moved',
   }),
+  // leo2rev-skirt-281 (Main ruling 2026-12-01): a skirt layer whose part is two sheets standing apart (a step) is fitted as
+  // the two sheets, each half on its own (hitbox-fit-census-lib.mjs fitLayer stepCut, whole layers only), so the hit
+  // volume lies on the visible skirts: the Leopard 2 Revolution's rear lattice and solid skirt, the Leclerc S2's rear
+  // sheet and front module, the T-90AM / T-90SM rubber skirt and its rear segment (no coverage over bare road wheels).
+  // anatomy plateFits only; the fits re-seat and crop plates, so the armour the simulation traces follows. Each id keeps
+  // the kinds of its earlier row; leclerc_s2 adds armour.
+  ...Object.fromEntries(Object.entries({
+    leo2_revolution: 'slab-mirror-279: the settled slab split; collision follows the drawn skin [armor, build, anatomy]',
+    leclerc_s2: 'slab-mirror-279: the settled slab split [build, anatomy]',
+    t90am: 'fleet-debt-279 8a03d75d8e: the raised outer road wheels wrap their track at the seated radius and carry the hull (support span) [armor, build, anatomy]',
+    t90sm: 'fleet-debt-279 8a03d75d8e: the raised outer road wheels wrap their track at the seated radius and carry the hull (support span) [armor, build, anatomy]',
+    t90sm_2013: 'fleet-debt-279 8a03d75d8e: the raised outer road wheels wrap their track at the seated radius and carry the hull (support span) [armor, build, anatomy]',
+  }).map(([id, earlier]) => [id, Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: `${earlier}; leo2rev-skirt-281 (Main ruling 2026-12-01): a stepped skirt part fitted as its two sheets, the hit volume on the visible skirts [armor, anatomy]`,
+  })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

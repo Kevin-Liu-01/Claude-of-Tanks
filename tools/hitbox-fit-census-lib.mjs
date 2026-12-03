@@ -442,6 +442,63 @@ function isLayerPart(index, backing, T, q, o, n) {
   return ts.length >= 2 && ts[0] <= 0.02 + SHEET_MAX_M && ts[1] - ts[0] <= SHEET_BACKING_M;
 }
 
+/** Least squares t = c0 + c1 x + c2 y from its normal equations (3x3 `M`, `r`); null when singular. */
+function solve3(M, r) {
+  const A = M.map((row, i) => [...row, r[i]]);
+  for (let c = 0; c < 3; c++) {
+    let pivot = c;
+    for (let rr = c + 1; rr < 3; rr++) if (Math.abs(A[rr][c]) > Math.abs(A[pivot][c])) pivot = rr;
+    [A[c], A[pivot]] = [A[pivot], A[c]];
+    if (Math.abs(A[c][c]) < 1e-9) return null;
+    for (let rr = 0; rr < 3; rr++) {
+      if (rr === c) continue;
+      const factor = A[rr][c] / A[c][c];
+      for (let cc = c; cc < 4; cc++) A[rr][cc] -= factor * A[c][cc];
+    }
+  }
+  return [A[0][3] / A[0][0], A[1][3] / A[1][1], A[2][3] / A[2][2]];
+}
+
+/**
+ * Whether a layer's part is two sheets standing apart (a step): the cut along either of the layer's axes that best splits
+ * the fitted rows ([x, y, offset]) into two planes, each side holding at least `minRows`. A step when the two planes stand
+ * SUPPORT_TOL_M or more apart along the cut (a layer lies on one sheet within that, never on both) and the two halve the
+ * one plane's RMS residual (`sse` over the rows): a curved or noisy part bends or scatters without a jump. Null otherwise.
+ */
+function stepCut(rows, minRows, sse) {
+  const n = rows.length;
+  if (n < 2 * minRows) return null;
+  const sums = (list) => {
+    const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], r = [0, 0, 0];
+    let tt = 0;
+    for (const [x, y, t] of list) { const g = [1, x, y]; for (let a = 0; a < 3; a++) { r[a] += g[a] * t; for (let b = 0; b < 3; b++) M[a][b] += g[a] * g[b]; } tt += t * t; }
+    return { M, r, tt };
+  };
+  const all = sums(rows);
+  let best = null;
+  for (const axis of [0, 1]) {
+    const sorted = [...rows].sort((a, b) => a[axis] - b[axis]);
+    const left = { M: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], r: [0, 0, 0], tt: 0 };
+    for (let i = 0; i < n - 1; i++) {
+      const [x, y, t] = sorted[i], g = [1, x, y];
+      for (let a = 0; a < 3; a++) { left.r[a] += g[a] * t; for (let b = 0; b < 3; b++) left.M[a][b] += g[a] * g[b]; }
+      left.tt += t * t;
+      if (i + 1 < minRows || n - i - 1 < minRows || sorted[i + 1][axis] - sorted[i][axis] < 1e-9) continue;
+      const right = { M: all.M.map((row, a) => row.map((v, b) => v - left.M[a][b])), r: all.r.map((v, a) => v - left.r[a]), tt: all.tt - left.tt };
+      const cl = solve3(left.M, left.r), cr = solve3(right.M, right.r);
+      if (!cl || !cr) continue;
+      const split = left.tt - dot(cl, left.r) + right.tt - dot(cr, right.r);
+      if (!best || split < best.split) best = { axis, cut: (sorted[i][axis] + sorted[i + 1][axis]) / 2, split, cl, cr, sorted };
+    }
+  }
+  if (!best || best.split > sse / 4) return null;
+  // the jump along the cut, at the rows' own reach across it
+  const across = best.sorted.map((row) => row[1 - best.axis]), lo = Math.min(...across), hi = Math.max(...across);
+  const at = (c, s) => (best.axis === 0 ? c[0] + c[1] * best.cut + c[2] * s : c[0] + c[1] * s + c[2] * best.cut);
+  const jump = Math.min(Math.abs(at(best.cl, lo) - at(best.cr, lo)), Math.abs(at(best.cl, hi) - at(best.cr, hi)));
+  return jump >= SUPPORT_TOL_M ? { axis: best.axis, cut: best.cut, jump, rms: Math.sqrt(Math.max(0, best.split) / n) } : null;
+}
+
 /**
  * Fit a layer standing off its part onto it: each grid point's nearest drawn surface (never the running gear) within
  * FIT_REACH_M that is a layer's part (isLayerPart) gives its offset along the layer's normal; a plane through those
@@ -515,6 +572,21 @@ function fitLayer(verts, index, backing, T, support, centre, onBuild, depth = 0)
   let sse = 0;
   for (const [x, y, t] of kept) sse += (t - plane(x, y)) ** 2;
   if (process.env.COT_FIT_DEBUG) console.error(`[fit] residual ${Math.sqrt(sse / kept.length).toFixed(3)} coef ${coef.map((c) => c.toFixed(3))} kept ${kept.length}/${rows.length}`);
+  const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
+  // leo2rev-skirt-281: a stepped part (the Leopard 2 Revolution's slat lattice at the rear of its skirt line, the solid
+  // skirt 9 cm in ahead of it) is two sheets: one plane through both passed FIT_RESIDUAL_M and ran 3.3 cm proud of the
+  // lattice at one end and inside the skirt at the other. Fitted as the two sheets, each half on its own.
+  const step = depth === 0 ? stepCut(kept, Math.max(3, FIT_MIN_SHARE * points.length), sse) : null;
+  if (process.env.COT_FIT_DEBUG && step) console.error(`[fit] step axis ${step.axis} at ${step.cut.toFixed(3)} jump ${step.jump.toFixed(3)} rms ${step.rms.toFixed(3)}`);
+  if (step) {
+    const halves = step.axis === 0 ? [[u0, step.cut, v0, v1], [step.cut, u1, v0, v1]] : [[u0, u1, v0, step.cut], [u0, u1, step.cut, v1]];
+    const pieces = [];
+    for (const rect of halves) {
+      const half = clipToRect(f.outline, rect);
+      if (half) pieces.push(...(fitLayer(half.map((p) => fromUv(f, p)), index, backing, T, support, centre, onBuild, depth + 1) || []));
+    }
+    return pieces.length ? pieces : null;
+  }
   const moved = f.outline.map((p) => fromUv(f, p, plane(p[0], p[1])));
   const one = Math.sqrt(sse / kept.length) <= FIT_RESIDUAL_M && !moved.some((p, i) => Math.hypot(...sub(p, verts[i])) > FIT_REACH_M)
     ? cropLayer(moved, support, FIT_MIN_SHARE) : null;
@@ -522,7 +594,6 @@ function fitLayer(verts, index, backing, T, support, centre, onBuild, depth = 0)
   // a folded part (a wedge's faces, a stepped ERA array) is not one sheet: fit each quarter of the layer on its own, to
   // FIT_SPLIT_DEPTH, keeping the quarters that land on their part
   if (depth >= FIT_SPLIT_DEPTH) return null;
-  const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
   const um = (u0 + u1) / 2, vm = (v0 + v1) / 2, pieces = [];
   for (const rect of [[u0, um, v0, vm], [um, u1, v0, vm], [u0, um, vm, v1], [um, u1, vm, v1]]) {
     const quarter = clipToRect(f.outline, rect);
