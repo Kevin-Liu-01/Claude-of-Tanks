@@ -23,6 +23,7 @@ import { GUN_HULL_KEEP_M, SurfaceGrid, densePoints, gunHullProbe, meshTriangles,
 import { minimumMechanicalGunPitch } from '../../sim/gunPitchLimits.ts';
 import { armorVolumeOverflows } from '../armorInterior.ts';
 import { combatAnatomyCalibration } from '../combatAnatomyCalibrationRegistry.ts';
+import { CREW_MODULE_KEEP_M, crewModuleGaps } from '../crewModuleClearance.test-support.mjs';
 import { LVKV_MUZZLE_Z, LVKV_RADAR, LVKV_SIGHTS, LVKV_TRUNNION, LVKV_TURRET as T } from './lvkv9040Frame.ts';
 
 const DEG = Math.PI / 180;
@@ -179,10 +180,24 @@ const overlap = (a, b) => [0, 1, 2].every((k) => a[0][k] < b[1][k] - 0.02 && b[0
 // the fleet registers lamps, 1.6 m apart), not the box that spans them
 const partsOf = (record) => (record.parts?.length ? record.parts.map((part) => [part.min, part.max]) : [boxOf(record)]);
 const clear = (a, b) => partsOf(a).every((p) => partsOf(b).every((q) => !overlap(p, q)));
-// (internalPlacement.selftest.mjs's exception: a crew member at the drawn sight he uses)
-for (const c of turretCrew) for (const m of turretModules) {
-  if (c.crew === 'gunner' && m.module === 'optics') continue;
-  assert.ok(clear(c, m), `${c.crew}: clear of the ${m.module} module`);
+// seat-search-279 (282, Main's rulings 2026-12-03): the crew clear the turret's modules by what the runtime hits on both
+// sides, the crew's hit shapes CREW_MODULE_KEEP_M off each module's (crewModuleClearance.test-support.mjs, the fleet's rule
+// in crewModuleClearance.selftest.mjs and the seat fitter). It was the station box against the module box with 2 cm of
+// interpenetration allowed, a proxy: the 281 seats put the radio operator's box 3 cm into the gun's (a 1 cm miss) while
+// his shapes stood 0.274 m off the gun's capsule.
+for (const g of crewModuleGaps(spec)) {
+  assert.ok(g.gap >= CREW_MODULE_KEEP_M, `${g.crew}: ${CREW_MODULE_KEEP_M} m off the ${g.module} module's hit shapes (${g.gap.toFixed(3)} m)`);
+}
+// the planted control: the radio operator moved onto the gun's capsule (his torso's middle on its axis's) is caught
+{
+  const gun = turretModules.find((m) => m.module === 'gun');
+  const operator = turretCrew.find((c) => c.crew === 'radioOperator');
+  const mid = (s) => s.a.map((v, k) => (v + s.b[k]) / 2);
+  const gunAxis = gun.shapes.find((s) => s.kind === 'capsule'), torso = operator.shapes.find((s) => s.kind === 'capsule');
+  const by = mid(gunAxis).map((v, k) => v - mid(torso)[k]);
+  const moved = (s) => (s.kind === 'capsule' ? { ...s, a: s.a.map((v, k) => v + by[k]), b: s.b.map((v, k) => v + by[k]) } : { ...s, center: s.center.map((v, k) => v + by[k]) });
+  const [planted] = crewModuleGaps(spec, { crew: [{ ...operator, shapes: operator.shapes.map(moved) }], modules: [gun] });
+  assert.ok(planted.gap < 0, `the control: a radio operator planted on the gun's capsule meets it (${planted.gap.toFixed(3)} m)`);
 }
 for (const [i, a] of turretModules.entries()) for (const b of turretModules.slice(i + 1)) {
   assert.ok(clear(a, b), `${a.module} clear of ${b.module}`);
