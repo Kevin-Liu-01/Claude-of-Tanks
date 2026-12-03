@@ -9,7 +9,7 @@ import { DUR, KINDS, LOOP_MS, XFADE_MS, beatCoverage, siteScene } from './site50
 import { blockedFraction, heroInFrameFraction } from './camera-clearance.mjs';
 import { propProblems, routeProblems, waterBlocks } from './route-check.mjs';
 import { worldModel } from './world-model.mjs';
-import { frameEdgeFaults, lensReport } from './lens-check.mjs';
+import { LENS_GRAZE_SHARE, VEIL_SHARE, frameEdgeFaults, heroShareFaults, lensGrazes, lensReport, veilFaults } from './lens-check.mjs';
 import { STUDIO_MAX_ACTOR_KEYS, STUDIO_MAX_CAMERA_SHOTS } from './setups.mjs';
 import { surveyPath } from './paths.mjs';
 
@@ -63,6 +63,14 @@ export function takeBars(shot, { cast = new Set(Object.values(CAST)), scene = si
     const lens = lensReport(scene, model, { wireTopPx: FLEET_WIRE_TOP_PX });
     no(lens.blocked <= 0.05, `the lens sees the hero past the props (${(lens.blocked * 100).toFixed(0)} %: ${lens.worst.map((w) => `${w.tMs} ms ${w.by}`).join(', ')})`);
     no(lens.inside === 0, `the lens never passes inside a building, wall or prop (${(lens.inside * 100).toFixed(0)} %)`);
+    // (281, Kevin: crane-out endings and high, far cameras) the hero holds its share of the frame, per beat and across
+    // the take (lens-check.mjs heroShare)
+    for (const f of heroShareFaults(lens)) no(false, `the hero holds the frame: ${f}`);
+    // (281, Kevin: dust and smoke walls) no dust or smoke veils the hero for a second (lens-check.mjs veilFaults)
+    for (const f of veilFaults(lens)) no(false, `no dust or smoke veils the hero (${VEIL_SHARE * 100} % or more) for a second: ${f}`);
+    // (280: s294's lens passed 0.12 m from a well, whose roof crossed the whole frame for 200 ms, clear of every sightline)
+    const grazes = lensGrazes(lens);
+    no(!grazes.length, `nothing at the lens covers over ${LENS_GRAZE_SHARE * 100} % of the frame (${grazes.slice(0, 4).map((g) => `${g.tMs} ms a ${g.kind} ${Math.round(g.share * 100)} %`).join(', ')})`);
     // the overhead wires (2026-10-14, the coordinator: wires are occluders): none across the hero, and none reading
     // across 35 % of the frame's top, for 300 ms or more (lens-check's wire and wireHero; the combat round's rule)
     no(wireRunMs(lens.perSample, (q) => !!q.wireHero) < WIRE_RUN_MS, `no wire crosses the hero (${wireRunMs(lens.perSample, (q) => !!q.wireHero)} ms)`);

@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2014 | 431.6 |
+| KEEP | 2015 | 431.6 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 694 | 1248.1 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2709 | 1680.1 | 283.1 |
-| After: the default tier | 2014 | 431.6 | 70.4 |
+| Before: every receipt (npm test without the tiers) | 2710 | 1680.1 | 283.1 |
+| After: the default tier | 2015 | 431.6 | 70.4 |
 
 Default tier: 25.7 % of the whole registry's CPU; 47.1 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 51.6 min pool, 18.6 min browser receipts.
 
@@ -846,7 +846,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (2014)
+## KEEP (2015)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -1058,7 +1058,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/motion-lint.selftest.mjs` | 19 | KEEP | static motion lint (must-keep: UI lint) | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/sourced-building-source.browser.selftest.mjs` | 19 | KEEP | GPU regression, 19 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/tank-id-rekey-assets.selftest.mjs` | 19 | KEEP | tool contract, 19 s: 2026-10-14 (SSOT 2.19 ID.04/05): the tank asset manifest is keyed to the current ids; the CPU re-key reproduce | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/vehicles/disposeOwnershipAudit.selftest.mjs` | 18 | KEEP | vehicle rule, 18 s: battle-growth-281: the dispose-ownership fleet audit's own controls (the audit runs in fleetPassDefault) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/audioRevival.selftest.mjs` | 18 | KEEP | audio contract, 18 s: Receipt (the 2.0 revival, 2026-10-06): the engine plays the revival's sounds at their moments, on the shipped | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/gallery/damageLab.selftest.mjs` | 18 | KEEP | site, manual or app contract, 18 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.eventOrder.selftest.mjs` | 18 | KEEP | game flow, 18 s: 2026-11-02 audit M7: news between ticks lands at the next update in one declared order (any telling, one bot) | default tier (npm test, the release gate; lane mode by its closure) |
@@ -1067,6 +1066,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/mp/session/roomServiceLimit.selftest.mjs` | 18 | KEEP | room service daily limit (must-keep: security audit NV-5/NV-9) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/teammateRamListeners.selftest.mjs` | 18 | KEEP | simulation rule, 18 s: Round 5 S2 (2026-11-06), the default-tier half of src/sim/teammateRam.selftest.mjs. That receipt (MANUAL, test | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/battleStaticDrawMerge.selftest.mjs` | 18 | KEEP | per-vehicle battle draw merges (vehicle core) | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/vehicles/disposeOwnershipAudit.selftest.mjs` | 18 | KEEP | vehicle rule, 18 s: battle-growth-281: the dispose-ownership fleet audit's own controls (the audit runs in fleetPassDefault) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/sharedTextureWorkerLease.selftest.mjs` | 18 | KEEP | shared texture Worker lease (vehicle core) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/wreckStates.selftest.mjs` | 18 | KEEP | world rule, 18 s: wrecks-270 (2026-11-05): one donor baked in each of the eight damage states | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/media-production/lease-exit.selftest.mjs` | 18 | KEEP | tool contract, 18 s: 2026-11-02 audit S5: cinema's lease-over exit is its own number, not the selftests' STARVED 75 | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2576,7 +2576,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/lane-reds.selftest.mjs` | 0.6 | KEEP | tool contract, 0.6 s: 267: test:lane's red classes (OWN, INHERITED, FLAKY) and the base results kept by input fingerprint | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/letterbox-bands.selftest.mjs` | 0.6 | KEEP | tool contract, 0.6 s: The letterbox-band judge (tools/letterbox-bands.mjs) on synthetic frames: the bars a contain fit or an overlay | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/technicalDrawingTrace.selftest.mjs` | 0.6 | KEEP | tool contract, 0.6 s: 258: the technical drawings (the ID-buffer trace; the published plates' resolution, fill, overlays and labels) | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/picture-dependents.selftest.mjs` | 0.5 | KEEP | tool contract, 0.5 s: (tank-photos-281) the hero cards and technical drawings as regen-chain dependents after icons: their check for | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/media-r5/hull-dims.selftest.mjs` | 0.5 | KEEP | tool contract, 0.5 s: media-281: hull-dims.json is chain-owned (hull-dims.mjs --check): planted stale, missing and unowned rows, and | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/match/lagCompensationLife.selftest.mjs` | 0.5 | KEEP | match authority, 0.5 s: 2026-11-02 audit M4: a revive is a life boundary for lag compensation's pose history (no rewind into a wreck's | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/programOriginWatch.selftest.mjs` | 0.5 | KEEP | site, manual or app contract, 0.5 s: 2026-11-02 audit F2: one shared draw wrapper; any stop order restores it | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/battleAtmosphereChunkReask.selftest.mjs` | 0.5 | KEEP | renderer contract, 0.5 s: 2026-11-02 audit R6 (round 2 U35): a failed light model or cloudscape chunk is asked again by the next battle; | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2609,6 +2609,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/world/worldActivationOneWorld.selftest.mjs` | 0.5 | KEEP | world rule, 0.5 s: mp-one-map-274 (the owner, 2026-11-19: two battlefields merged in one multiplayer scene): one battlefield draw | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/worldActivationOrphans.selftest.mjs` | 0.5 | KEEP | world rule, 0.5 s: 2026-11-02 audit U26 (round 2): an orphaned build is speculative again, a superseded warm hides its world at o | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/battle-spike-budget.selftest.mjs` | 0.5 | KEEP | tool contract, 0.5 s: battle-spikes-253: the spike-budget receipt's judge and the shipped budget | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/picture-dependents.selftest.mjs` | 0.5 | KEEP | tool contract, 0.5 s: (tank-photos-281) the hero cards and technical drawings as regen-chain dependents after icons: their check for | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/shot-pairs.selftest.mjs` | 0.5 | KEEP | tool contract, 0.5 s: gaps 274 (S3/S4): the pair shot tools (building-style, built-env, ground-surface) hold through withCaptureHold | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/viteGameEntryMeta.selftest.mjs` | 0.5 | KEEP | tool contract, 0.5 s: viteGameEntryMeta.selftest.mjs — the public pages name the game's entry chunk for the Play button's hover pref | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/couchOpener.selftest.mjs` | 0.4 | KEEP | site, manual or app contract, 0.4 s: round 8 Y4 s3-03: the couch lobby opens only over the Garage that asked (its ticket), once; a failed chunk is | default tier (npm test, the release gate; lane mode by its closure) |

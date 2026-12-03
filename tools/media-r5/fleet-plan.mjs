@@ -2,7 +2,7 @@
 // The fleet takes' plan (owner 2026-10-12: "make a special video for all tanks since it shouldnt be too hard on a wider
 // variety of maps and use that everywhere"): every production vehicle that leads none of the site takes (the fifty and
 // the owner's nine) leads one of its own. Writes tools/media-r5/fleet-roster.json, which site50.mjs turns into FLEET:
-//  - the battlefield: all 33 maps, about five takes each, each nation on the ground it fights on (FIELDS), the maps the
+//  - the battlefield: all 33 maps, each holding at most its even share plus one (fleetMapCap), each nation on the ground it fights on (FIELDS), the maps the
 //    fifty never used first;
 //  - the set: an anchor the battlefield's own records leave room for (flat, dry, clear for the column and the 90 m ahead
 //    where its enemy stands, off the edge, lived-in around), on a road when one passes, 150 m from the map's other takes;
@@ -29,6 +29,7 @@ import { MAP_IDS } from '../../src/world/maps/mapIds.ts';
 import { anchorsFinder } from './fleet-anchors.mjs';
 import { CAST_NAMES } from './cast.mjs';
 import { COMBAT, DUELS, FLEET, OWNER_NINE, SHOTS, siteScene } from './site50.mjs';
+import { FLEET_SPACE_MAPS, fleetMapCap } from './fleet-cap.mjs';
 import { sceneInCurrentTankIds } from '../../src/game/tankIdBoundaries.ts';
 import { TANK_ID_RENAMES, resolveTankId } from '../../src/vehicles/tankIdAliases.ts';
 import { surveyDirectory } from './paths.mjs';
@@ -37,6 +38,11 @@ const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '../..')
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const FEATURES = arg('features') ?? surveyDirectory(); // paths.mjs: MEDIA_R5_FEATURES, else this tool's own dumps
 const OUT = join(HERE, 'fleet-roster.json');
+// the sets fleet-replan.mjs tried for a hero and found no motion for (fleet-rejects.json): a replan (--only) offers none of
+// them again (the next free set on that battlefield, else the next map with room; 280: leo2a7dk and semel, whose
+// cliffbridge sets fleet-replan had exhausted, were offered the same two sets back until this)
+const REJECTS = JSON.parse(existsSync(join(HERE, 'fleet-rejects.json')) ? readFileSync(join(HERE, 'fleet-rejects.json'), 'utf8') : '{}');
+const rejected = (id, [x, z]) => (REJECTS[id] ?? []).some(([rx, rz]) => Math.hypot(rx - x, rz - z) <= 30);
 // the roster's motion plans (site50-motion.json) are keyed by take and fit its anchors: planning afresh moves anchors and
 // voids them, so an existing roster is kept unless --fresh (single takes move with fleet-replan.mjs)
 const APPEND = process.argv.includes('--append');
@@ -104,9 +110,12 @@ const FIELDS = {
   Israel: ['desert', 'badlands', 'copper_mesa', 'oasis', 'caldera'],
   Ukraine: ['steppe', 'autumn', 'frontier', 'winter'],
 };
-const SPACE = ['mars', 'moon'];
+const SPACE = FLEET_SPACE_MAPS;
 const FIFTY_MAPS = new Set(['urban', 'verdant', 'alpine', 'oasis', 'fjord', 'monsoon', 'railyard', 'foundry', 'frontier', 'delta', 'winter', 'orchard', 'reservoir']);
-const CAP = 7;
+// a battlefield's fleet takes at most: the even share of the vehicles the fleet leads over the maps open to all, plus one
+// (fleet-cap.mjs fleetMapCap; 7 until 280)
+const siteLed = new Set([...SHOTS, ...OWNER_NINE].map((shot) => sceneInCurrentTankIds(siteScene(shot)).actors[0].id));
+const CAP = fleetMapCap(PRODUCTION_TANK_IDS.filter((id) => !siteLed.has(id)).length, MAP_IDS.filter((m) => !SPACE.includes(m)).length);
 const EN = JSON.parse(readFileSync(join(ROOT, 'src/ui/i18nCatalog.en-US.json'), 'utf8'));
 const ZH = JSON.parse(readFileSync(join(ROOT, 'src/ui/i18nCatalog.zh-CN.json'), 'utf8'));
 const cat = (c, id) => c[`map.${id}`] ?? c.map?.[id];
@@ -167,11 +176,11 @@ const rankedMaps = (id) => {
   const own = open(prefs);
   return [...own, ...open(MAP_IDS.filter((m) => !own.includes(m) && !SPACE.includes(m)))];
 };
-const anchorFor = (map) => {
+const anchorFor = (map, id) => {
   if (!anchorCache.has(map)) anchorCache.set(map, anchorsOf(map));
-  const used = taken.get(map) ?? [];
-  const spot = anchorCache.get(map).find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 150))
-    ?? anchorCache.get(map).find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 60));
+  const used = taken.get(map) ?? [], free = anchorCache.get(map).filter((a) => !rejected(id, a));
+  const spot = free.find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 150))
+    ?? free.find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 60));
   if (spot) taken.set(map, [...used, spot]);
   return spot ?? null;
 };
@@ -180,7 +189,7 @@ const roster = [], unplaced = heroes.filter((id) => !asWritten(id));
 const order = heroes.map(asWritten).filter(Boolean).sort((p, q) => (spec(p).nation ?? '').localeCompare(spec(q).nation ?? '') || p.localeCompare(q));
 for (const [k, id] of order.entries()) {
   let map = null, spot = null;
-  for (const m of rankedMaps(id)) { spot = anchorFor(m); if (spot) { map = m; break; } }
+  for (const m of rankedMaps(id)) { spot = anchorFor(m, id); if (spot) { map = m; break; } }
   if (!spot) { unplaced.push(id); continue; }
   perMap.set(map, perMap.get(map) + 1);
   const time = SPACE.includes(map) ? 'day' : HOURS[(k + hash(id)) % HOURS.length];
@@ -202,6 +211,16 @@ for (const [k, id] of order.entries()) {
     ...titles(action, name, nameOf(foes[0]), map, time, zhNameOf(id), zhNameOf(foes[0])) });
 }
 writeFileSync(OUT, `${JSON.stringify([...prior, ...roster].sort((p, q) => p.n - q.n), null, 1)}\n`);
+// a re-planned take that moved drops its motion plan (280: s294's longleaf plan, a route for an ally2 its reservoir set
+// has none of, broke siteScene): a plan fits its take's set, and motion-search writes the new one
+const MOTION_FILE = join(HERE, 'site50-motion.json');
+const movedTakes = roster.filter((r) => { const was = existing.find((e) => e.n === r.n); return was && (was.map !== r.map || was.anchor.join() !== r.anchor.join()); }).map((r) => r.n);
+if (movedTakes.length && existsSync(MOTION_FILE)) {
+  const plan = JSON.parse(readFileSync(MOTION_FILE, 'utf8'));
+  for (const n of movedTakes) delete plan[n];
+  writeFileSync(MOTION_FILE, `${JSON.stringify(plan, null, 1)}\n`);
+  console.log(`[fleet-plan] moved ${movedTakes.map((n) => `s${n}`).join(' ')}: their motion plans dropped (run motion-search --ids=${movedTakes.join(',')})`);
+}
 // every production vehicle's own take, for wherever the site shows that tank (site-media.mjs builds fleet/index.json from
 // it): its fleet take, else its take among the owner's nine, else the first of the fifty it leads
 const TAKES_FILE = join(HERE, 'vehicle-takes.json');
@@ -221,7 +240,7 @@ if (APPEND) {
   writeFileSync(TAKES_FILE, `${JSON.stringify(Object.fromEntries(PRODUCTION_TANK_IDS.filter((v) => takes[v]).map((v) => [v, takes[v]])), null, 1)}\n`);
 }
 const maps = [...new Set(roster.map((r) => r.map))];
-console.log(`[fleet-plan] ${roster.length} takes for ${heroes.length} tanks on ${maps.length} maps -> ${OUT}`);
+console.log(`[fleet-plan] ${roster.length} takes for ${heroes.length} tanks on ${maps.length} maps (${CAP} a map at most) -> ${OUT}`);
 console.log(`  per map: ${maps.map((m) => `${m} ${roster.filter((r) => r.map === m).length}`).join(', ')}`);
 console.log(`  hours: ${Object.entries(roster.reduce((h, r) => ({ ...h, [r.time]: (h[r.time] ?? 0) + 1 }), {})).map(([t, c]) => `${t} ${c}`).join(', ')}`);
 if (unplaced.length) console.log(`  unplaced: ${unplaced.join(', ')}`);

@@ -70,7 +70,7 @@ const LEASE_GRACE_MS = 2 * 60000;
 // history, wall-clock-gated reseeds, streaming and carpet budgets) reaches the next. A film that follows another on
 // the page (a job's next format too), or plays on a map the page was not loaded on, now starts on a freshly loaded
 // Studio for its own map; a film a resumed batch preserves loads nothing. --fresh-page=0 keeps the old one-page
-// batch, for A/B checks)
+// batch, for A/B checks. Since 280 each load is a new browser context too: its own renderer, newStudioPage below)
 const freshPage = args['fresh-page'] !== '0';
 
 /** Validate one job into its settings, receipt and output paths (before taking the GPU). */
@@ -247,10 +247,24 @@ try {
   // for a 33-map batch kept the renderers of closed pages alive until the guard stopped the tree. Each job launches and
   // closes its own guarded browser; its receipt keeps that browser's record (pipeline.mjs browserRecord), and the batch
   // is checked with requireBrowserPerMap.
-  let page = null, errors = [], rendererInfo = null;
+  // Inside it, each Studio load gets its own browser context, the last one closed first (280, media-takes-280): a context
+  // is its own renderer process. A fresh page used to be a goto on the same page, so the next take's map built in the
+  // renderer still holding the last one's, and three chunks' second takes passed the guard's 6 GB renderer cap
+  // (blackglass 6.26, ruinspires 6.08, saltwind 6.24 GB) where each of those takes rendered first-in, in a fresh
+  // browser, under it. The browser bounds the batch; the context bounds each take within it (integ 280.2: both kept).
+  let page = null, context = null, errors = [], rendererInfo = null;
+  const newStudioPage = async () => {
+    if (context) await context.close().catch(() => {});
+    context = await browser.createBrowserContext();
+    page = await context.newPage();
+    page.on('pageerror', error => errors.push(String(error)));
+    page.on('console', message => { if (message.type() === 'error' && !message.text().includes('favicon')) errors.push(message.text()); });
+    await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
+  };
   let pageMap = null, pageFilmed = false;
   const openStudio = async (mapId) => {
     const map = mapId ?? 'verdant';
+    await newStudioPage();
     await page.goto(`${origin}/?studio=1&nosplash=1&tier=desktop&map=${map}&diag`, { waitUntil: 'domcontentloaded', timeout: READY_MS });
     await page.waitForFunction(() => window.__STUDIO?.active && window.__GAME_READY, { timeout: READY_MS, polling: 500 });
     await page.evaluate(async () => {
@@ -264,10 +278,7 @@ try {
   const launchForJob = async (mapId) => {
     browser = await launchGuardedBrowser(puppeteer, { headless: true, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
       protocolTimeout: 600000, args: ['--use-gl=angle', '--enable-webgl', '--no-sandbox', '--disable-dev-shm-usage', '--js-flags=--expose-gc'] });
-    page = await browser.newPage(); errors = [];
-    page.on('pageerror', error => errors.push(String(error)));
-    page.on('console', message => { if (message.type() === 'error' && !message.text().includes('favicon')) errors.push(message.text()); });
-    await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
+    context = null; errors = []; // a new browser has no context yet: openStudio's newStudioPage makes it, its page and listeners
     await openStudio(mapId);
     rendererInfo = await page.evaluate(() => {
       const r = window.__DEBUG.renderer, gl = r.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info');
@@ -278,7 +289,7 @@ try {
   const closeForJob = async (job, launchedAt) => {
     if (!browser) return;
     const guard = browserGuardOf(browser);
-    await browser.close().catch(() => {}); browser = null; page = null;
+    await browser.close().catch(() => {}); browser = null; context = null; page = null;
     job.receipt.browser = browserRecord(guard, launchedAt, Date.now());
     job.save();
     console.log(`[cinema] ${job.lens?.map ?? job.scene.map}: browser ${job.receipt.browser.id}, tree peak ${job.receipt.browser.peakTreeMb} MB`);
@@ -566,6 +577,9 @@ try {
   }
 } finally {
   clearTimeout(leaseLimit);
+  // the batch's renderer and tree peaks, so a batch near the guard's caps shows it before one trips them
+  const guardPeaks = browser ? browserGuardOf(browser) : null;
+  if (guardPeaks?.peakRendererMb) console.log(`[cinema] browser peaks: renderer ${(guardPeaks.peakRendererMb / 1024).toFixed(2)} GB, tree ${(guardPeaks.peakTreeMb / 1024).toFixed(2)} GB`);
   await browser?.close().catch(() => {}); await server?.close().catch(() => {}); await hold.release();
   process.removeListener('SIGINT', stop); process.removeListener('SIGTERM', stop);
   const changed = sourceDigest() !== fingerprint;
