@@ -1103,3 +1103,9 @@ One entry per round: what was found, what changed, the checks run and what the p
   12 000 000 bytes, past the bound; and with the product's reader patched to drain before it checks the cap, the
   receipt fails ("the bomb is abandoned early (12000000 bytes inflated)"). Typecheck and the three other receipts on
   the module pass.
+- wreckWorkerFallback's answering workers (32/n; Main approved the receipt-only fix over a clock in wreckBakeClient,
+  which would have re-keyed four world steps on all 33 maps): the harness's worker timeout is 60 ms only where a silent
+  worker must run it out, 30 s where every worker answers; section 7's manual worker gets 1.5 s (its pause stays twice
+  the timeout, 3 s). The silent paths keep their 60 ms and 40 ms, and 28/n's count still asserts one timed-out warning.
+  Under the starver (20 of every 400 ms) the old form crashed twice on an uncaught "Wreck worker timed out" (the manual
+  worker's 200 ms, run out by a stretched first wait), and the new one passes twice (62 s, 66 s).

@@ -53,7 +53,9 @@ class FixtureWorker {
  * client is the real one over FixtureWorker ports (`modes[n]` for the n-th worker it starts); the main-thread fallback
  * is `mainBake` (bakeTankWreckSteps' seat) after `acquire` (ensureTankBuilder's).
  */
-function harness({ steps, modes, timeoutMs = 60, acquire = async () => {}, mainBake, tick = null, prefetch = null }) {
+// (arch-38) the worker timeout: 60 ms where a silent worker must run it out, else 30 s, so a worker that answers (in 2 ms,
+// on a timer) is never timed out by a loaded machine (its 60 ms was wall time, and an ok worker missed it under load)
+function harness({ steps, modes, timeoutMs = modes.includes('silent') ? 60 : 30_000, acquire = async () => {}, mainBake, tick = null, prefetch = null }) {
   const workers = [];
   const events = [];
   const warnings = [];
@@ -195,10 +197,12 @@ for (const mode of ['silent', 'error-reply', 'onerror', 'worker-rejection']) {
 //    lease, a hidden tab) far longer than the timeout never times out a worker that answers after it.
 {
   let worker = null, checkpoints = 0;
-  const client = createWreckBakeClient(() => (worker = new FixtureWorker('manual')), 200);
+  // (arch-38) an answering worker's timeout is generous (1.5 s): its 200 ms was wall time, and a loaded machine stretched
+  // the client's first 30 ms wait past it before the pause began; the pause stays twice the timeout
+  const client = createWreckBakeClient(() => (worker = new FixtureWorker('manual')), 1_500);
   const pending = client.bake('t90am', {}, async () => {
     if (++checkpoints !== 1) return;
-    await sleep(400); // twice the timeout, with no reply yet; the reply comes in the next wait
+    await sleep(3_000); // twice the timeout, with no reply yet; the reply comes in the next wait
     setTimeout(() => worker.onmessage({ data: { requestId: worker.requests[0].requestId, ok: true, wire: null } }), 5);
   });
   assert.equal(await pending, null, 'a paused build is not worker silence');
