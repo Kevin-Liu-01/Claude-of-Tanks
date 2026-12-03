@@ -15,7 +15,8 @@ import { quantizeAimDistance, quantizeAngle } from '../../src/mp/wire/quantize.t
 import { createLoopbackLink } from './link.ts';
 import { createMatchActor } from './matchActor.ts';
 import { KEYFRAME_INTERVAL_TICKS } from './publisher.ts';
-import { MAX_DEFERRED_STALENESS, snapshotRowBudgetBytes } from './interestTiers.ts';
+import { HOST_UPLINK_TARGET_BPS, MAX_DEFERRED_STALENESS, snapshotRowBudgetBytes } from './interestTiers.ts';
+import { CONTROL_FLAGS } from '../../src/mp/wire/constants.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
 
 await ensureAuthorityFleet();
@@ -119,8 +120,9 @@ async function run(uplinkTargetBps) {
     await flush();
   }
   const stats = actor.stats();
+  const p1Diverged = actor.clientStats().find((entry) => entry.playerId === 'p1').interest.diverged;
   actor.stop();
-  return { clients, ids, oracleAt, stats, p1: clients[0] };
+  return { clients, ids, oracleAt, stats, p1: clients[0], p1Diverged };
 }
 
 /** Snapshots between an entity's fresh samples on the viewer's frames (rows of one tick are one sample). */
@@ -151,7 +153,10 @@ for (const [label, result] of [['tight', tight], ['open', open]]) {
   for (const place of placements.filter((entry) => entry.team === 'alpha')) {
     const cadence = place.name.startsWith('near') ? 1 : place.name.startsWith('mid') ? 2 : 3;
     const gaps = freshGaps(frames, open.ids[place.name]);
-    assert.ok(gaps.length && gaps.every((gap) => gap === cadence), `open: ${place.name} refreshed every ${cadence} snapshot(s) (${gaps.slice(0, 12).join(',')})`);
+    // (pose-continuity-282) never later than the cadence; sooner only as a diverged refresh and the phased one after it
+    assert.ok(gaps.length && gaps.every((gap) => gap <= cadence), `open: ${place.name} refreshed at least every ${cadence} snapshot(s) (${[...new Set(gaps)].join(',')})`);
+    const early = gaps.filter((gap) => gap < cadence).length;
+    assert.ok(early <= 2 * open.p1Diverged, `open: ${place.name}'s early refreshes (${early}) are diverged ones (${open.p1Diverged} for p1) and the phased one after each`);
   }
   assert.equal(open.stats.interest.deferred, 0, 'open: no row deferred');
 }
@@ -177,6 +182,85 @@ let worstNear = 0, worstMid = 0, worstFar = 0;
   assert.ok(total >= 1, `periodic keyframes were drawn (${total})`);
   assert.ok(worst <= 2, `thirty viewers' periodic keyframes spread over the cycle (at most ${worst} on one snapshot)`);
   void KEYFRAME_INTERVAL_TICKS;
+}
+// (pose-continuity-282) The crowded room under a mass stop. A held row whose drawn pose left the hull's is refreshed ahead
+// of the budget, so the room is measured against itself with that refresh reverted: 63 seated viewers (a 180 B row
+// budget a snapshot at the default uplink target: MAX_DEFERRED_STALENESS pressure) on a grid across the map, all driving
+// at full throttle, every one braked dead on the same tick (planted: speed 0, position held). The host's steady and peak
+// egress over any one second each stay within the reverted room's +10 %; the mass stop's snapshot is reported.
+// (The reverted room itself already passes HOST_UPLINK_TARGET_BPS at 63 viewers: its own finding, TESTS-OWED.)
+async function crowd(refreshDiverged) {
+  let nowMs = 90_000;
+  const seats = [];
+  for (let index = 0; index < 63; index++) {
+    const col = index % 8, line = Math.floor(index / 8);
+    seats.push({ seat: index, playerId: `c${index}`, name: `c${index}`, team: 'alpha', specId: 'm1a1_abrams_hc', spawn: { x: -350 + col * 100, z: -350 + line * 100, yaw: 0 } });
+  }
+  const actor = createMatchActor({ roomId: `budget-crowd-${refreshDiverged}`, mapId: 'verdant', seed: 33, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {}, seats, refreshDiverged });
+  const clients = seats.map((seat) => {
+    const link = createLoopbackLink(seat.playerId);
+    const client = { seat, link, history: new Map(), latestTick: NO_TICK, tickBytes: 0 };
+    link.client.onMessage((bytes) => {
+      client.tickBytes += bytes.byteLength;
+      const decoded = decodeMessage(bytes, { resolveBaseline: (tick) => client.history.get(tick) ?? null });
+      assert.ok(decoded.ok, `${seat.playerId} decodes every frame`);
+      if (decoded.message.type !== MESSAGE_TYPE.SNAPSHOT) return;
+      const frame = applySnapshotPacket(decoded.message, decoded.message.keyframe ? null : client.history.get(decoded.message.baseTick) ?? null);
+      client.history.set(frame.tick, frame);
+      if (client.history.size > 64) client.history.delete(client.history.keys().next().value);
+      client.latestTick = frame.tick;
+    });
+    const hello = { type: MESSAGE_TYPE.HELLO, protocolVersion: PROTOCOL_VERSION, capabilities: 1, token: '', clientBuild: 'crowd' };
+    assert.ok(actor.attach(link.server, hello, { v: 1, roomId: actor.roomId, seat: seat.seat, playerId: seat.playerId, name: seat.name, team: seat.team, specId: seat.specId, iat: 0, exp: 1 }));
+    return client;
+  });
+  const entities = seats.map((seat) => actor.authority.entityById.get(seat.playerId));
+  const perTick = [];
+  let stopPositions = null;
+  for (let n = 0; n < 600; n++) {
+    nowMs += TICK_MS;
+    const tick = actor.tick + 1;
+    const stopped = tick > CROWD_STOP_TICK;
+    for (const client of clients) {
+      client.link.client.send(encodeMessage({
+        type: MESSAGE_TYPE.INPUT, clientTick: tick + 3, snapshotAckTick: client.latestTick, interpDelayMs: 100,
+        controls: [{ throttle: stopped ? 0 : 127, steer: 0, flags: stopped ? CONTROL_FLAGS.BRAKE : 0, aimYaw: quantizeAngle(0), aimPitch: 0, aimDistance: quantizeAimDistance(500), shellSlot: 0, fireSeq: 0, actionSeq: 0, actionBits: 0 }],
+      }));
+    }
+    for (const client of clients) client.tickBytes = 0;
+    actor.advance(nowMs);
+    if (actor.tick === CROWD_STOP_TICK) stopPositions = entities.map((entity) => entity.state.pos.clone());
+    if (stopPositions) entities.forEach((entity, index) => { entity.state.speed = 0; entity.state.pos.copy(stopPositions[index]); });
+    await flush();
+    perTick.push({ tick: actor.tick, bytes: clients.reduce((sum, client) => sum + client.tickBytes, 0) });
+  }
+  const stats = actor.stats();
+  actor.stop();
+  // the host's egress over every window of one second (60 ticks), after the joins' keyframes settle; steady: the windows
+  // that end before the stop
+  let peak = 0, steady = 0;
+  for (let start = 120; start + 60 <= perTick.length; start++) {
+    let sum = 0;
+    for (let k = start; k < start + 60; k++) sum += perTick[k].bytes;
+    peak = Math.max(peak, sum);
+    if (perTick[start + 59].tick < CROWD_STOP_TICK) steady = Math.max(steady, sum);
+  }
+  // the mass stop's snapshot: the first published after the stop tick (every third tick at 20 Hz)
+  const stopSnapshot = perTick.find((entry) => entry.tick > CROWD_STOP_TICK && entry.tick % 3 === 0)?.bytes ?? 0;
+  return { peak, steady, stopSnapshot, diverged: stats.interest.diverged, divergedBy: stats.interest.divergedBy, deferred: stats.interest.deferred };
+}
+const CROWD_STOP_TICK = 361;
+{
+  const reverted = await crowd(false);
+  const room = await crowd(true);
+  const mbit = (bytes) => (bytes * 8 / 1e6).toFixed(2);
+  assert.equal(reverted.diverged, 0, 'the reverted room refreshes nothing on divergence');
+  assert.ok(room.diverged > 0 && room.deferred > 0, `the room refreshed diverged rows (${room.diverged}) under budget pressure (${room.deferred} deferred)`);
+  const report = `63 viewers, a mass stop at tick ${CROWD_STOP_TICK}: steady ${mbit(room.steady)} vs reverted ${mbit(reverted.steady)} Mbit/s, peak ${mbit(room.peak)} vs ${mbit(reverted.peak)}; `
+    + `the stop's snapshot ${room.stopSnapshot} vs ${reverted.stopSnapshot} B; ${room.diverged} diverged rows (hull corner ${room.divergedBy[0]}, turret ring ${room.divergedBy[1]}, muzzle ${room.divergedBy[2]})`;
+  console.log(`snapshotBudget.selftest: ${report}`);
+  assert.ok(room.steady <= reverted.steady * 1.1, `the steady 1 s egress stays within the reverted room's +10 % (${report})`);
+  assert.ok(room.peak <= reverted.peak * 1.1, `the peak 1 s egress stays within the reverted room's +10 % (${report})`);
 }
 console.log(`snapshotBudget.selftest: tight (${budget} B a snapshot over ${tight.clients.length} viewers) deferred ${tight.stats.interest.deferred} rows, `
   + `p1 ${tight.p1.bytes} vs ${open.p1.bytes} bytes; worst waits near ${worstNear}, mid ${worstMid}, far ${worstFar} snapshots `

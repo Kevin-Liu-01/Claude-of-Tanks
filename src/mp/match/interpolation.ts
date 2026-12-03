@@ -264,6 +264,43 @@ function continuousPose(previous: EntityRow, current: EntityRow, durationS: numb
   return distanceM <= Math.max(TELEPORT_FLOOR_M, speedMps * Math.max(0, durationS) * TELEPORT_SPEED_MULTIPLIER);
 }
 
+/**
+ * The pose a client draws for `row` `extraS` past its own time, its predecessor `previousRow` `durationS` earlier (null:
+ * none in the buffer): along the row's velocity, the height along the observed secant while grounded, the last short-arc
+ * angular motion for at most one observed interval. Returns whether the pair is continuous (else the sample snaps).
+ * (pose-continuity-282) The one continuation: the client's interpolator draws with it and the host's interest tiers
+ * (server/match/interestTiers.ts heldRowDiverged) refresh a held row when what it draws has left the entity's true pose.
+ */
+export function continueRowPose(row: EntityRow, previousRow: EntityRow | null, durationS: number, extraS: number,
+  out: EntitySample, scratch: EntitySample): boolean {
+  decodeRow(row, out);
+  const continuous = !!previousRow && durationS > 0 && continuousPose(previousRow, row, durationS);
+  out.snapped = !continuous;
+  if (extraS <= 0) return continuous;
+  if (row.flags & ENTITY_FLAGS.DESTROYED) { out.vx = out.vy = out.vz = 0; return continuous; }
+  out.x += out.vx * extraS;
+  out.z += out.vz * extraS;
+  // A grounded chassis follows its support: continue the height only along the observed secant.
+  if (row.flags & ENTITY_FLAGS.AIRBORNE) out.y += out.vy * extraS;
+  else if (continuous && previousRow) {
+    const slope = (row.y - previousRow.y) / 1000 / durationS;
+    const vy = slope * out.vy > 0 ? Math.sign(slope) * Math.min(Math.abs(out.vy), 3 * Math.abs(slope)) : 0;
+    out.vy = vy;
+    out.y += vy * extraS;
+  } else out.vy = 0;
+  out.reloadS = Math.max(0, out.reloadS - extraS);
+  out.gunReloadS = Math.max(0, out.gunReloadS - extraS);
+  // Continue the last short-arc angular motion for at most one observed interval: never in the rigid phase (a plain
+  // tumble included: wire 10's TUMBLING, round 2 U14), nor across a change of ground contact or body phase.
+  if (continuous && previousRow && !(row.flags & RIGID_PHASE_ROW_FLAGS) &&
+      !((previousRow.flags ^ row.flags) & BODY_PHASE_ROW_FLAGS)) {
+    const fraction = Math.min(1, extraS / durationS);
+    const a = decodeRow(previousRow, scratch);
+    for (const key of CONTINUED_ANGLES) out[key] += shortestAngleDelta(a[key], out[key]) * fraction;
+  }
+  return continuous;
+}
+
 interface BufferedFrame {
   frame: SnapshotFrame;
   serverTimeMs: number;
@@ -591,31 +628,8 @@ export class RemoteInterpolator {
 
   /** Continue a sample `extraS` past its own time along its velocity (its predecessor `durationS` earlier gives continuity, the ground secant and the angular motion). */
   private continueRow(row: EntityRow, previousRow: EntityRow | null, durationS: number, extraS: number, out: EntitySample): void {
-    decodeRow(row, out);
-    const continuous = !!previousRow && durationS > 0 && continuousPose(previousRow, row, durationS);
-    out.snapped = !continuous;
-    if (extraS <= 0) { if (!continuous) this.snappedSamples++; return; }
-    if (row.flags & ENTITY_FLAGS.DESTROYED) { out.vx = out.vy = out.vz = 0; return; }
-    out.x += out.vx * extraS;
-    out.z += out.vz * extraS;
-    // A grounded chassis follows its support: continue the height only along the observed secant.
-    if (row.flags & ENTITY_FLAGS.AIRBORNE) out.y += out.vy * extraS;
-    else if (continuous && previousRow) {
-      const slope = (row.y - previousRow.y) / 1000 / durationS;
-      const vy = slope * out.vy > 0 ? Math.sign(slope) * Math.min(Math.abs(out.vy), 3 * Math.abs(slope)) : 0;
-      out.vy = vy;
-      out.y += vy * extraS;
-    } else out.vy = 0;
-    out.reloadS = Math.max(0, out.reloadS - extraS);
-    out.gunReloadS = Math.max(0, out.gunReloadS - extraS);
-    // Continue the last short-arc angular motion for at most one observed interval: never in the rigid phase (a plain
-    // tumble included: wire 10's TUMBLING, round 2 U14), nor across a change of ground contact or body phase.
-    if (continuous && previousRow && !(row.flags & RIGID_PHASE_ROW_FLAGS) &&
-        !((previousRow.flags ^ row.flags) & BODY_PHASE_ROW_FLAGS)) {
-      const fraction = Math.min(1, extraS / durationS);
-      const a = decodeRow(previousRow, this.scratchA);
-      for (const key of CONTINUED_ANGLES) out[key] += shortestAngleDelta(a[key], out[key]) * fraction;
-    }
+    const continuous = continueRowPose(row, previousRow, durationS, extraS, out, this.scratchA);
+    if (extraS <= 0 && !continuous) this.snappedSamples++;
   }
 
   private sampleShells(older: BufferedFrame, newer: BufferedFrame, renderTime: number, extraMs: number): void {

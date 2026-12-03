@@ -27,9 +27,27 @@
  * row between its refreshes is, and is due again on the next snapshot (`deferred`); one that has waited
  * MAX_DEFERRED_STALENESS cadences is refreshed whatever the budget, so it never starves. With the budget unspent the
  * tiers' cadences are exactly what they were.
+ *
+ * Divergence (pose-continuity-282). Between its refreshes a viewer's client draws an entity by continuing the row it holds
+ * (src/mp/match/interpolation.ts continueRowPose: along the row's velocity, the last angular motion). A tank that stops,
+ * turns or is rammed between two far rows was drawn up to a metre past where it went and pulled back when the next row
+ * came (0.87 m at 13 m/s; the full soak's backwards pose steps). So on every snapshot a held row is compared with the
+ * entity's: at a snapshot interval past the server's tick (the latest the client can draw it before a refresh sent now
+ * lands), the pose the client continues from the held row against the pose it would continue from the row captured now,
+ * measured as one quantity, what a player sees move: the largest displacement of the hull's drawn points (its box's
+ * eight corners, the turret ring, the muzzle; the spec's own extents, pivots and barrel). A turn of the hull counts by
+ * how far it swings the corners and the muzzle, a gun's pitch by the barrel's length. Past DIVERGENCE_DRAWN_M the row is
+ * refreshed on this snapshot whatever its tier's cadence, and ahead of the budget, as the rows a viewer must have are.
+ * Every tier then draws as the near tier does, at any cadence, latency or budget; a hull moving as its row says costs
+ * nothing.
  */
 import { MAX_ENTITIES, TICK_HZ } from '../../src/mp/wire/constants.ts';
 import type { EntityRow } from '../../src/mp/wire/messages.ts';
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
+import { continueRowPose, createEntitySample } from '../../src/mp/match/interpolation.ts';
+import type { EntitySample } from '../../src/mp/match/interpolation.ts';
+import { quaternionFromEuler } from '../../src/sim/detRotation.ts';
+import { gunWorldPose, turretPivotOf, type GunPoseEntity } from '../../src/sim/gunPose.ts';
 
 /** Every snapshot inside this distance (m) of the viewer's hull. */
 export const INTEREST_NEAR_M = 100;
@@ -44,6 +62,14 @@ export const INTEREST_ENGAGED_TICKS = INTEREST_ENGAGED_S * TICK_HZ;
 export const INTEREST_NEAR_MISS_M = 15;
 
 export type InterestTier = 0 | 1 | 2;
+
+/**
+ * A held row is refreshed once what the client draws from it is this far (m) from what it would draw from the row captured
+ * now, at any of the hull's drawn points (drawnPointError: the box's eight corners, the turret ring, the muzzle).
+ */
+export const DIVERGENCE_DRAWN_M = 0.25;
+/** The drawn points by kind, the order drawnPointError reports which one moved most. */
+export const DRAWN_POINT_KINDS = ['hull corner', 'turret ring', 'muzzle'] as const;
 
 /** The host uplink a match aims to stay under (bits per second; §13.9's 14v14 line), shared by its viewers. */
 export const HOST_UPLINK_TARGET_BPS = 4_000_000;
@@ -84,6 +110,8 @@ export function refreshDue(snapshotIndex: number, entityId: number, cadence: num
 export interface ViewerInterest {
   /** The row the viewer holds per entity id (null: never sent). */
   readonly rows: Array<EntityRow | null>;
+  /** The row it held before that one (the predecessor its client continues angles and height from; null: none). */
+  readonly previousRows: Array<EntityRow | null>;
   /** The snapshot index each entity was last included at (-1: never). */
   readonly seenAt: Int32Array;
   /** The authority tick until which each entity is engaged with the viewer (0: not engaged). */
@@ -94,6 +122,10 @@ export interface ViewerInterest {
   readonly deferred: Uint8Array;
   /** Due rows the budget held back since the viewer attached. */
   deferredRows: number;
+  /** Held rows refreshed before their cadence because the drawn pose left the entity's (heldRowDiverged). */
+  divergedRows: number;
+  /** Those rows by the drawn point that moved most (DRAWN_POINT_KINDS). */
+  readonly divergedBy: [number, number, number];
   /** Rows refreshed per tier since the viewer attached. */
   readonly published: [number, number, number];
   /** Rows carried over unchanged since the viewer attached. */
@@ -105,11 +137,14 @@ export interface ViewerInterest {
 export function createViewerInterest(): ViewerInterest {
   return {
     rows: new Array<EntityRow | null>(MAX_ENTITIES + 1).fill(null),
+    previousRows: new Array<EntityRow | null>(MAX_ENTITIES + 1).fill(null),
     seenAt: new Int32Array(MAX_ENTITIES + 1).fill(-1),
     engagedUntil: new Int32Array(MAX_ENTITIES + 1),
     freshAt: new Int32Array(MAX_ENTITIES + 1).fill(-1),
     deferred: new Uint8Array(MAX_ENTITIES + 1),
     deferredRows: 0,
+    divergedRows: 0,
+    divergedBy: [0, 0, 0],
     published: [0, 0, 0],
     held: 0,
     population: [0, 0, 0],
@@ -176,6 +211,8 @@ export function beginSnapshot(interest: ViewerInterest): void {
 
 /** Record the row chosen for `entityId` at `snapshotIndex` on `tier`. */
 export function recordRow(interest: ViewerInterest, entityId: number, tier: InterestTier, snapshotIndex: number, row: EntityRow, fresh: boolean): void {
+  const held = interest.rows[entityId]!;
+  if (held && held.tick !== row.tick) interest.previousRows[entityId] = held;
   interest.rows[entityId] = row;
   interest.seenAt[entityId] = snapshotIndex;
   interest.population[tier]++;
@@ -184,4 +221,86 @@ export function recordRow(interest: ViewerInterest, entityId: number, tier: Inte
     interest.freshAt[entityId] = snapshotIndex;
     interest.deferred[entityId] = 0;
   } else interest.held++;
+}
+
+const drawnScratch = createEntitySample();
+const previousScratch = createEntitySample();
+const truthScratch = createEntitySample();
+
+/** What the drawn points read of a hull: its spec's extents, its turret pivot and its gun (gunPose.ts). */
+export type DrawnSpec = GunPoseEntity['spec'] & { readonly dims: { readonly hullLengthM: number; readonly widthM: number; readonly heightM: number } };
+
+/** The drawn points a hull has (drawnPoints: eight box corners, the turret ring, the muzzle). */
+export const DRAWN_POINTS = 10;
+const _euler = new Euler();
+const _quat = new Quaternion();
+const _unit = new Vector3(1, 1, 1);
+const _hull = new Matrix4();
+const _point = new Vector3();
+const _posed = { spec: null as unknown as DrawnSpec, combat: {}, state: { pos: new Vector3(), yaw: 0, visualPitch: 0, visualRoll: 0, turretYaw: 0, gunPitch: 0 } };
+const _drawnA = new Float64Array(DRAWN_POINTS * 3);
+const _drawnB = new Float64Array(DRAWN_POINTS * 3);
+
+/** The hull's drawn points in the world for `sample` (eight box corners, the turret ring, the muzzle) into `out` (x, y, z each). */
+export function drawnPoints(spec: DrawnSpec, sample: EntitySample, out: Float64Array): void {
+  // the hull's attitude as the gun's pose composes it (gunPose.ts gunWorldPose): yaw, then the drawn pitch and roll
+  _euler.set(-sample.pitch, sample.yaw, sample.roll, 'YXZ');
+  quaternionFromEuler(_quat, _euler);
+  _hull.compose(_point.set(sample.x, sample.y, sample.z), _quat, _unit);
+  const halfLength = spec.dims.hullLengthM / 2, halfWidth = spec.dims.widthM / 2, height = spec.dims.heightM;
+  let k = 0;
+  for (const x of [-halfWidth, halfWidth]) for (const y of [0, height]) for (const z of [-halfLength, halfLength]) {
+    _point.set(x, y, z).applyMatrix4(_hull);
+    out[k++] = _point.x; out[k++] = _point.y; out[k++] = _point.z;
+  }
+  const ring = turretPivotOf(spec);
+  _point.set(ring[0]!, ring[1]!, ring[2]!).applyMatrix4(_hull);
+  out[k++] = _point.x; out[k++] = _point.y; out[k++] = _point.z;
+  const state = _posed.state;
+  _posed.spec = spec;
+  state.pos.set(sample.x, sample.y, sample.z);
+  state.yaw = sample.yaw; state.visualPitch = sample.pitch; state.visualRoll = sample.roll;
+  state.turretYaw = sample.turretYaw; state.gunPitch = sample.gunPitch;
+  const { muzzle } = gunWorldPose(_posed);
+  out[k++] = muzzle.x; out[k++] = muzzle.y; out[k++] = muzzle.z;
+}
+
+/**
+ * The largest displacement (m) between the hull's drawn points posed as `a` and as `b`, and which kind of point it was
+ * (`kind[0]`: an index of DRAWN_POINT_KINDS).
+ */
+export function drawnPointError(spec: DrawnSpec, a: EntitySample, b: EntitySample, kind?: [number]): number {
+  drawnPoints(spec, a, _drawnA);
+  drawnPoints(spec, b, _drawnB);
+  let worst = 0, worstAt = 0;
+  for (let index = 0; index < DRAWN_POINTS; index++) {
+    const o = index * 3;
+    const distance = Math.hypot(_drawnA[o]! - _drawnB[o]!, _drawnA[o + 1]! - _drawnB[o + 1]!, _drawnA[o + 2]! - _drawnB[o + 2]!);
+    if (distance > worst) { worst = distance; worstAt = index; }
+  }
+  if (kind) kind[0] = worstAt < 8 ? 0 : worstAt === 8 ? 1 : 2;
+  return worst;
+}
+
+const _kind: [number] = [0];
+
+/**
+ * Whether the row the viewer holds for `entityId` has left the entity's pose, and by which drawn point: -1 when not, else
+ * an index of DRAWN_POINT_KINDS. `current` is its row captured at `tick`, the server's current tick; `horizonTicks` the
+ * latest a held row can still be drawn past it before a refresh sent now could replace it (a snapshot interval: the
+ * client draws past its newest frame by at most one). Compared there: the pose the client continues from the held row
+ * and its predecessor, against the pose it would continue from `current` (with the held row as its predecessor), both by
+ * continueRowPose, the interpolator's own continuation; diverged when a drawn point of `spec` is more than
+ * DIVERGENCE_DRAWN_M apart. A viewer that holds no row, or holds `current`, has nothing to diverge; a hull moving as its
+ * rows say never diverges, however far ahead it is drawn.
+ */
+export function heldRowDiverged(interest: ViewerInterest, entityId: number, current: EntityRow, tick: number, horizonTicks: number, spec: DrawnSpec): number {
+  const held = interest.rows[entityId];
+  if (!held || held.tick >= current.tick) return -1;
+  const previous = interest.previousRows[entityId];
+  const durationS = previous && previous.tick < held.tick ? (held.tick - previous.tick) / TICK_HZ : 0;
+  const atTick = tick + Math.max(0, horizonTicks);
+  continueRowPose(held, durationS > 0 ? previous : null, durationS, (atTick - held.tick) / TICK_HZ, drawnScratch, previousScratch);
+  continueRowPose(current, held, (current.tick - held.tick) / TICK_HZ, (atTick - current.tick) / TICK_HZ, truthScratch, previousScratch);
+  return drawnPointError(spec, drawnScratch, truthScratch, _kind) > DIVERGENCE_DRAWN_M ? _kind[0] : -1;
 }

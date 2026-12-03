@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
-import { ENTITY_FLAGS, PHASE, quantizeAngle, zeroEntityRow } from '../wire/index.ts';
+import { ENTITY_FLAGS, PHASE, quantizeAngle, quantizePosition, quantizeVelocity, zeroEntityRow } from '../wire/index.ts';
 import { RemoteInterpolator, hermite, monotoneHermite } from './interpolation.ts';
+import { DRAWN_POINTS, createViewerInterest, drawnPoints, heldRowDiverged, recordRow, refreshDue } from '../../../server/match/interestTiers.ts';
+import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { TANK_SPECS } from '../../vehicles/specs.ts';
 
 const INTERVAL = 1000 / 30;
 
@@ -331,6 +334,86 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
   const entering = continuedYaw((n) => (n === 3 ? 0 : ENTITY_FLAGS.TUMBLING));
   assert.ok(Math.abs(entering) < 1e-3, `a hull that just left the tumble is not continued from its tumbling row (${entering.toFixed(4)} rad)`);
   console.log('mp interpolation: the rigid phase, a plain tumble (TUMBLING alone) included, keeps no angular continuation');
+}
+
+// (pose-continuity-282) A far hull that stops dead, turns, stops its turret, or tips over a crest between two of its rows,
+// as a viewer draws it: the host picks each snapshot's row by the far tier's cadence (every third snapshot at 20 Hz, 9
+// ticks) and refreshes a held row the moment what this interpolator continues from it moves a drawn point of the hull
+// (interestTiers.ts heldRowDiverged: the box's corners, the turret ring, the muzzle); the frames reach the interpolator
+// 60 ms later and it is sampled every 60 Hz frame. Over every phase of the change between two rows and every far phase,
+// no frame corrects a drawn point by more than 0.3 m beyond the hull's own motion (the full soak's bound). The control
+// holds the rows to the cadence (no divergence refresh): each change is drawn past it and pulled back in a frame.
+{
+  await ensureAuthorityFleet(['m1a1_abrams_hc']);
+  const spec = TANK_SPECS.m1a1_abrams_hc;
+  const TICK = 1000 / 60, ID = 5, V = 13, T0 = 450;
+  const pointsOf = (pose) => { const out = new Float64Array(DRAWN_POINTS * 3); drawnPoints(spec, { roll: 0, ...pose }, out); return out; };
+  function drawFar(truth, { divergence, phase, owdMs = 60 }) {
+    const interp = new RemoteInterpolator({ snapshotIntervalMs: 50 });
+    const interest = createViewerInterest();
+    const arrivals = [];
+    for (let tick = 3; tick <= 900; tick += 3) {
+      const t = truth(tick);
+      const current = { ...zeroEntityRow(ID), tick, x: quantizePosition(t.x), y: quantizePosition(t.y), z: quantizePosition(t.z), speed: quantizeVelocity(t.speed),
+        verticalSpeed: quantizeVelocity(t.vy), yaw: quantizeAngle(t.yaw), pitch: quantizeAngle(t.pitch), turretYaw: quantizeAngle(t.turretYaw), hp: 1, maxHp: 1 };
+      const index = tick / 3 + phase;
+      const held = interest.rows[ID];
+      const fresh = !held || refreshDue(index, ID, 3) || (divergence && heldRowDiverged(interest, ID, current, tick, 3, spec) >= 0);
+      const row = fresh ? current : held;
+      recordRow(interest, ID, 2, index, row, fresh);
+      arrivals.push({ at: tick * TICK + owdMs, frame: frame(tick, [fresh ? row : { ...row, held: true }]) });
+    }
+    let last = null, worst = 0;
+    for (let k = 0; k <= 900; k++) {
+      const now = k * TICK;
+      while (arrivals.length && arrivals[0].at <= now) { const { frame: f } = arrivals.shift(); interp.push(f, f.serverTimeMs, now, false); }
+      const sample = interp.sample(now);
+      const e = sample?.entities.find((entity) => entity.entityId === ID);
+      if (!e) continue;
+      const drawn = pointsOf({ x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch, roll: e.roll, turretYaw: e.turretYaw, gunPitch: e.gunPitch });
+      const true_ = pointsOf({ gunPitch: 0, ...truth(sample.renderTimeMs / TICK) });
+      if (last) {
+        for (let o = 0; o < DRAWN_POINTS * 3; o += 3) {
+          const correction = Math.hypot(drawn[o] - last.drawn[o] - (true_[o] - last.true_[o]), drawn[o + 1] - last.drawn[o + 1] - (true_[o + 1] - last.true_[o + 1]),
+            drawn[o + 2] - last.drawn[o + 2] - (true_[o + 2] - last.true_[o + 2]));
+          worst = Math.max(worst, correction);
+        }
+      }
+      last = { drawn, true_ };
+    }
+    return worst;
+  }
+  const worstOf = (make, divergence) => {
+    let worst = 0;
+    for (let k = 1; k <= 9; k++) for (const phase of [0, 1, 2]) worst = Math.max(worst, drawFar(make(T0 + k), { divergence, phase }));
+    return worst;
+  };
+  // forward is +sin(yaw), +cos(yaw): the hull drives +z at 13 m/s on flat ground unless the case says otherwise
+  const flat = { y: 0, vy: 0, pitch: 0 };
+  const stop = (at) => (tick) => ({ ...flat, x: 0, z: V * Math.min(tick, at) / 60, speed: tick < at ? V : 0, yaw: 0, turretYaw: 0 });
+  const turn = (at, rate = Math.PI / 2) => (tick) => {
+    if (tick <= at) return { ...flat, x: 0, z: V * tick / 60, speed: V, yaw: 0, turretYaw: 0 };
+    const yaw = rate * (tick - at) / 60, radius = V / rate;
+    return { ...flat, x: radius * (1 - Math.cos(yaw)), z: V * at / 60 + radius * Math.sin(yaw), speed: V, yaw, turretYaw: 0 };
+  };
+  const turretStop = (at, rate = Math.PI / 3) => (tick) => ({ ...flat, x: 0, z: 0, speed: 0, yaw: 0, turretYaw: rate * Math.min(tick, at) / 60 });
+  // a smooth ridge 1.5 m high and 12 m across (flanks to 21 degrees: the pitch turns some 13 degrees between two far rows)
+  // whose crest the hull reaches at tick `at`
+  const crest = (at, height = 1.5, half = 6) => (tick) => {
+    const z = V * tick / 60, dz = z - V * at / 60, inside = Math.abs(dz) < half;
+    const y = inside ? height * (1 + Math.cos(Math.PI * dz / half)) / 2 : 0;
+    const slope = inside ? -height * Math.PI / (2 * half) * Math.sin(Math.PI * dz / half) : 0;
+    return { x: 0, y, z, speed: V, vy: V * slope, pitch: Math.atan(slope), yaw: 0, turretYaw: 0 };
+  };
+  const BOUND = 0.3;
+  const lines = [];
+  for (const [name, make] of [['stop', stop], ['hull turn', turn], ['turret stop', turretStop], ['pitch over a crest', crest]]) {
+    const fixed = worstOf(make, true), control = worstOf(make, false);
+    assert.ok(fixed <= BOUND, `a far hull's ${name} between rows, refreshed on divergence: no drawn point corrected past ${BOUND} m in a frame (${fixed.toFixed(3)} m)`);
+    assert.ok(control > BOUND, `control: held to the cadence, the ${name} is drawn past ${BOUND} m and pulled back (${control.toFixed(3)} m)`);
+    lines.push(`${name} ${fixed.toFixed(3)} m (held to the cadence ${control.toFixed(3)} m)`);
+  }
+  console.log(`mp interpolation: a far hull between its rows, refreshed on its drawn error, worst one-frame correction of a drawn point: ${lines.join(', ')}`);
 }
 
 console.log('mp interpolation: v·dt steps at two intervals of delay, jitter/loss adaptation bounded at four, one-interval extrapolation cap, shortest-arc angles, teleports snap, hidden entities leave, monotone ground / ballistic air, shells + meta pass');
