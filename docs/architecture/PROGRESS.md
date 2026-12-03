@@ -1138,3 +1138,11 @@ One entry per round: what was found, what changed, the checks run and what the p
   each is `holdsWithin` (the two helpers still answer true or false). All four pass quiet with typecheck. Under the
   starver (10 of every 1000 ms) hostStopRace's old form also passed (185 s), so no planted failure reproduces on these;
   the class control stays W2's. The ledger is 42 (14 owed, all manual-suite K3s).
+- The runner arms before it spawns (38/n; Main's (c)): core at load 85 had selftest-process-groups fail "SIGTERM: the
+  runner reports the interruption (143)" with empty output. runSelftestFile spawned the receipt and only then armed its
+  signal handlers; a receipt can say it exists (its pids) at once, and a runner descheduled between the two lines died of
+  the signal's default action, silent. The handlers are now armed before the spawn; a signal that comes before the child
+  exists is forwarded the moment it does, and a spawn that throws disarms them. Receipt (deterministic, in
+  selftest-process-groups): a runner signalled in the same turn as its spawn still reports 143. Planted twice: a
+  stand-in runner armed after its spawn dies of the signal, silent; and the old runSelftestFile under the same signal
+  fails the receipt with empty output. run-selftests, selftest-cpu-pool, selftest-cache, selftest-scans and typecheck pass.

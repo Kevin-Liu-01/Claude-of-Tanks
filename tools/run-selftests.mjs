@@ -234,32 +234,41 @@ export function runSelftestFile(file, { spawnProcess = spawn, signals = process,
       output = openSync(logFile, 'w');
     }
     if (observeDir) env = { ...env, COT_SELFTEST_OBSERVE_DIR: observeDir, COT_SELFTEST_OBSERVE_ROOT: realpathSync(cwd) };
-    let child;
-    try {
-      child = spawnProcess(process.execPath, [file], {
-        cwd, env, stdio: output === null ? 'inherit' : ['inherit', output, output], detached: true,
-      });
-    } finally {
-      if (output !== null) closeSync(output); // the child holds its own descriptor
-    }
-    // CPU work under nice (229): never raise a child above the runner's own niceness
-    if (nice && child?.pid) { try { setPriority(child.pid, Math.max(nice, getPriority(child.pid))); } catch { /* exited */ } }
-    let error, interruptedBy;
+    let child = null, error, interruptedBy;
     const send = (signal) => {
+      if (!child) return; // signalled before the spawn: forwarded once the child exists (below)
       if (child.pid) { try { killGroup(child.pid, signal); return; } catch { /* the group is gone */ } }
       child.kill(signal);
     };
-    const sweep = () => { if (child.pid) { try { killGroup(child.pid, 'SIGKILL'); } catch { /* nothing left */ } } };
+    const sweep = () => { if (child?.pid) { try { killGroup(child.pid, 'SIGKILL'); } catch { /* nothing left */ } } };
     // SIGINT stays SIGINT; the rest end the receipt with SIGTERM (it may clean up) and keep their own exit status.
+    const forwarded = (signal) => (signal === 'SIGINT' ? 'SIGINT' : 'SIGTERM');
     const handlers = SELFTEST_FORWARDED_SIGNALS.map((signal) => [signal, () => {
       interruptedBy ??= signal;
-      send(signal === 'SIGINT' ? 'SIGINT' : 'SIGTERM');
+      send(forwarded(signal));
     }]);
+    // (arch-38, Main 2026-12-03) armed before the spawn: once the child exists it can say so (a receipt writes its pids),
+    // and a signal sent on that word must find the runner armed. Armed after it, a runner descheduled between the spawn
+    // and these lines (load 85) died of the signal's default action, silent (selftest-process-groups' 'runner 143').
     // Repeated signals must keep reaching surviving children while they drain.
     // Removing a one-shot handler early could terminate the parent and release
     // its resource lease before the last child has actually closed.
     for (const [signal, handler] of handlers) signals.on(signal, handler);
     signals.on('exit', sweep);
+    try {
+      child = spawnProcess(process.execPath, [file], {
+        cwd, env, stdio: output === null ? 'inherit' : ['inherit', output, output], detached: true,
+      });
+    } catch (failure) {
+      for (const [name, handler] of handlers) signals.removeListener(name, handler);
+      signals.removeListener('exit', sweep);
+      throw failure;
+    } finally {
+      if (output !== null) closeSync(output); // the child holds its own descriptor
+    }
+    if (interruptedBy) send(forwarded(interruptedBy));
+    // CPU work under nice (229): never raise a child above the runner's own niceness
+    if (nice && child?.pid) { try { setPriority(child.pid, Math.max(nice, getPriority(child.pid))); } catch { /* exited */ } }
     child.once('error', (failure) => { error = failure; });
     child.once('close', (status, signal) => {
       for (const [name, handler] of handlers) signals.removeListener(name, handler);

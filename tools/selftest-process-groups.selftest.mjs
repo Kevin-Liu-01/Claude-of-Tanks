@@ -31,14 +31,27 @@ ${ending}
 const DRIVER = `import { spawn } from 'node:child_process';
 const [runner, file, logFile, mode] = process.argv.slice(2);
 const { runSelftestFile } = await import(runner);
+// at-spawn (arch-38): the runner is signalled in the same turn it spawns the receipt, the earliest a pid exists
+const atSpawn = mode === 'at-spawn' ? { spawnProcess: (command, args, options) => { const c = spawn(command, args, options); process.kill(process.pid, 'SIGTERM'); return c; } } : {};
 const legacy = mode === 'legacy' ? {
   spawnProcess: (command, args, options) => spawn(command, args, { ...options, detached: false }),
   killGroup: () => { throw new Error('legacy: no group'); },
 } : {};
-const result = await runSelftestFile(file, { logFile, ...legacy });
+const result = await runSelftestFile(file, { logFile, ...legacy, ...atSpawn });
 console.log('runner ' + result.status);
 `;
 const RUNNER = pathToFileURL(join(import.meta.dirname, 'run-selftests.mjs')).href;
+// The planted control for at-spawn: a runner that arms its SIGTERM handler only after it has spawned the receipt (the
+// order runSelftestFile had before arch-38), signalled at the same point, dies of the signal's default action, silent.
+const LATE_DRIVER = `import { spawn } from 'node:child_process';
+const [file, logFile] = process.argv.slice(2);
+const { openSync } = await import('node:fs');
+const out = openSync(logFile, 'w');
+const child = spawn(process.execPath, [file], { stdio: ['ignore', out, out], detached: true });
+process.kill(process.pid, 'SIGTERM');
+process.on('SIGTERM', () => { try { process.kill(-child.pid, 'SIGTERM'); } catch {} });
+child.once('close', () => console.log('runner 143'));
+`;
 const noGroup = () => { throw new Error('no group'); };
 
 const dir = mkdtempSync(join(tmpdir(), 'cot-selftest-groups-'));
@@ -114,6 +127,26 @@ try {
     }
     assert.match(output, new RegExp(`runner ${status}\\b`), `${signal}: the runner reports the interruption (${status})`);
     assert.deepEqual(left, [], `${signal} to the runner: no process of the hung receipt's group is left`);
+  }
+  // (arch-38, Main 2026-12-03) signalled at the spawn itself: runSelftestFile arms its handlers before the spawn, so the
+  // runner still reports 143 and ends the receipt's group; planted, a runner armed only after the spawn dies silent
+  {
+    const logFile = join(dir, 'hanging-at-spawn.log');
+    const runner = spawn(process.execPath, [driver, RUNNER, hanging, logFile, 'at-spawn'], { stdio: ['ignore', 'pipe', 'inherit'] });
+    started.push(runner.pid);
+    let output = '';
+    runner.stdout.on('data', (chunk) => { output += chunk; });
+    await withinHad(new Promise((resolve) => runner.once('close', resolve)), HANG_MS, { label: 'the runner signalled at its spawn' });
+    assert.match(output, /runner 143\b/, `signalled at its spawn, the runner reports the interruption (143): ${JSON.stringify(output)}`);
+    const lateDriver = join(dir, 'late-runner.mjs'), lateLog = join(dir, 'late.log');
+    writeFileSync(lateDriver, LATE_DRIVER);
+    const late = spawn(process.execPath, [lateDriver, hanging, lateLog], { stdio: ['ignore', 'pipe', 'inherit'] });
+    started.push(late.pid);
+    let lateOutput = '';
+    late.stdout.on('data', (chunk) => { lateOutput += chunk; });
+    const ended = await withinHad(new Promise((resolve) => late.once('close', (code, signal) => resolve(signal))), HANG_MS, { label: 'the late runner' });
+    try { started.push(...(await fixturePids(lateLog))); } catch { /* killed before it wrote them */ }
+    assert.deepEqual([ended, lateOutput], ['SIGTERM', ''], 'planted: a runner armed after its spawn dies of the signal, silent');
   }
   console.log('selftest-process-groups.selftest: a failed receipt, and a hung one whose runner gets SIGTERM or SIGALRM, '
     + 'leave no process in their group; controls: the old kill leaves three burners after the failure and after SIGTERM');
