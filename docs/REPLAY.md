@@ -315,6 +315,21 @@ Differences from the plan above, each for a measured or found reason:
 - **No footprints are recorded.** Every driver's step reads the spec's track-contact receipt (275), so a visual that
   streams in mid-battle changes nothing the replayer needs.
 - **Any step the recorder did not see** (a debug fast-forward stepping `simStep` itself) marks the recording staged.
+- **What the step reads must not change behind the recorder** (replay-drift-281). Live 281: replay-ui-flow path B ended
+  its battle by writing `__DEBUG.game.ruleset` (its clock), which no recording carried. The page reached its verdict at
+  step 2341, the replay never did, and the checksum at 2400 fell inside the window recorded after the verdict (until the
+  end screen's Watch replay). Machine load only moved that window: the frame loop steps at most four fixed steps a frame,
+  so a wall-timed write lands earlier under load; at normal load the window crossed no checksum and the wrong replay
+  passed unnoticed (DEPLOYS 277's "known flake"). Now:
+  - the debug surface's clock is a recorded battle action, `__DEBUG.setBattleTimeLimit(seconds)` (`battleClock.ts
+    setBattleTimeLimit`, `battleActions.ts`), so a battle ended by it replays through its verdict;
+  - the recorder compares the ruleset by identity before each step: a ruleset that no recorded battle action set stages
+    the recording from that step (only recorded actions replace it mid-battle: the proving ground's moving targets and
+    the clock), and so does the dev battle hold (`__DEBUG.battleHold`) armed or released;
+  - the drive-test writers `__DEBUG.slayEnemies` and `__DEBUG.spawnKillShell` call `markStaged`.
+  Receipt: `src/game/replay/replayDebugClock.selftest.mjs` (MANUAL `sims`) models the page's frame loop with a planted
+  stall schedule. Multiplayer has no such exposure: the authority's ruleset is a `const` of its match
+  (`sim/authoritativeMatch.ts`), built from the room's plan, and a migration rebuilds it from the same plan.
 - **"Download replay" and "Watch replay" move to P2**, where the end screen and Garage list get their one stills
   round. P1 keeps recordings in IndexedDB; tools read them through `window.__COT_REPLAY`.
 - **P1 limits**: couch and Watch battles, and Jev battles, are not recorded yet.

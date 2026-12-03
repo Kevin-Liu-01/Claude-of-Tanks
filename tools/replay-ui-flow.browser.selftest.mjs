@@ -4,7 +4,13 @@
  * entered from the Garage's own Deploy key and driven with real keys, then each way the game offers to watch it:
  *
  *   A  leave from Settings, open the Service Record (R), its Replays tab, the newest row's Watch;
- *   B  a second battle ended by its clock, the end screen's Watch replay;
+ *   B  a second battle ended by its clock, the end screen's Watch replay. (replay-drift-281) The clock is set through
+ *      `__DEBUG.setBattleTimeLimit`, a recorded battle action, to a verdict 59 steps before a checksum (a multiple of
+ *      REPLAY_CHECKSUM_EVERY), so the post-verdict hold (~188 steps) always runs over it: the replay must hold through its
+ *      verdict and the hold. Through 280 the receipt wrote `game.ruleset` itself, which the recording never carried; the
+ *      replay played on with no verdict and drifted when a checksum fell in the hold (live 281 at load 168-215, step
+ *      2400; DEPLOYS 277's "known flake"), which the load decided only by where the 20 s drive left the clock. --clock=raw
+ *      is that write (the control): the recorder now stages the recording at it, and the viewer says where it stops.
  *   C  A's file, saved by the row's Download replay, opened on a fresh profile through Open replay file (a file that is
  *      not a replay and one of another format first: each says why in the tab and enters nothing);
  *   D  (asked for: --paths=...,D) a battle's replay filmed to an MP4 through the strip's Export video and its dialog
@@ -52,6 +58,7 @@ import { BOOT_LOADED_EXPRESSION, readinessExpression } from './game-readiness.mj
 import { createGameState } from '../src/game/stateCore.ts';
 import { WATCH_INDEXER, clickVisible, drive, enterBattle, leaveBattle } from './replay-flow.test-support.mjs';
 import { spawnTanks } from '../src/game/rosterState.ts';
+import { REPLAY_CHECKSUM_EVERY, decodeReplay } from '../src/sim/replayFormat.ts';
 
 const TOOL = 'replay-ui-flow';
 const QUERY = 'nosplash=1&tier=desktop&gfxreset=1';
@@ -59,7 +66,7 @@ const QUERY = 'nosplash=1&tier=desktop&gfxreset=1';
 
 export function parseFlowArgs(argv) {
   const out = { out: null, dist: null, port: 4238, seconds: 20, paths: ['A', 'B', 'C'], url: null, film: null, hud: false, width: 1600, height: 900,
-    map: null, raise: true, cancel: true };
+    map: null, raise: true, cancel: true, clock: 'recorded' };
   for (const arg of argv) {
     const m = /^--([a-z]+)=(.*)$/.exec(arg);
     if (!m) throw new Error(`unknown argument ${arg}`);
@@ -78,6 +85,11 @@ export function parseFlowArgs(argv) {
     else if (m[1] === 'raise') out.raise = !(m[2] === '0' || m[2] === 'false');
     // (279 r2) --cancel=0: E's control, the Leave's cancel removed from the served main.ts
     else if (m[1] === 'cancel') out.cancel = !(m[2] === '0' || m[2] === 'false');
+    // (replay-drift-281) B's clock: 'recorded' (the debug surface's recorded action) or 'raw' (the 280 write, the control)
+    else if (m[1] === 'clock') {
+      if (!['recorded', 'raw'].includes(m[2])) throw new Error('--clock takes recorded or raw');
+      out.clock = m[2];
+    }
     else throw new Error(`unknown flag --${m[1]}`);
   }
   out.out ??= mkdtempSync(path.join(tmpdir(), 'replay-ui-flow-'));
@@ -549,12 +561,20 @@ async function pathB(page, options, shot, log) {
   const shots = [];
   await drive(page, options.seconds, { raise: options.raise, shots });
   log.push({ at: 'shots', raise: options.raise, shots });
-  // the battle's clock runs out a few seconds on (the debug surface's game; the rule the step reads, a timeout result)
-  await page.evaluate(() => {
+  // (replay-drift-281) the battle's clock runs out at least 3 s on, its verdict 59 steps before a checksum so the
+  // post-verdict hold runs over it: through the debug surface's recorded clock, or (--clock=raw, the control) the 280
+  // receipt's own write of the ruleset, which no recording carries
+  const clock = await page.evaluate((raw, every) => {
     const game = window.__DEBUG.game;
-    game.ruleset = Object.freeze({ ...game.ruleset, timeLimitS: Math.ceil(game.timeS) + 3 });
-  });
-  log.push({ at: 'driven', recorder: await recorderState(page) });
+    const checksumTick = Math.ceil((game.tick + 240) / every) * every;
+    const limitS = checksumTick / 60 - 1;
+    let set;
+    if (raw) { game.ruleset = Object.freeze({ ...game.ruleset, timeLimitS: limitS }); set = true; }
+    else set = window.__DEBUG.setBattleTimeLimit(limitS);
+    return { tick: game.tick, limitS, checksumTick, set, raw };
+  }, options.clock === 'raw', REPLAY_CHECKSUM_EVERY);
+  log.push({ at: 'driven', recorder: await recorderState(page), clock });
+  if (!clock.set) return { ok: false, why: `the battle clock was refused (${JSON.stringify(clock)})` };
   try {
     await page.waitForSelector('.cot-es.show [data-action="replay"], .cot-es.show .es-replay-actions button', { visible: true, timeout: 120_000 });
   } catch {
@@ -569,7 +589,26 @@ async function pathB(page, options, shot, log) {
   const saved = await listReplays(page);
   log.push({ at: 'saved', saved });
   if (saved.length) await keepRecording(page, saved[0].id, options.out, 'B');
+  // (replay-drift-281) the planted clock as the recording holds it: the verdict before the checksum, the hold over it
+  const planted = plantedClock(path.join(options.out, 'B-recording.cotreplay'), clock.checksumTick);
+  log.push({ at: 'planted', ...planted });
+  if (!planted.ok) return { ok: false, why: `the planted clock: ${planted.why}` };
   return watchToEnd(page, shot, log);
+}
+
+/** (replay-drift-281) B's saved recording read back: the battle's verdict mark before `checksumTick`, the recording past
+ *  it with that checksum sealed (the post-verdict hold ran over it), and with --clock=raw the recording staged. */
+function plantedClock(file, checksumTick) {
+  if (!existsSync(file)) return { ok: false, why: 'no recording was saved' };
+  const raw = readFileSync(file);
+  const recording = decodeReplay(new Uint8Array(raw[0] === 0x1f && raw[1] === 0x8b ? gunzipSync(raw) : raw));
+  const verdictTick = recording.events.find((mark) => mark[1] === 'end')?.[0] ?? null;
+  const sealed = recording.checksums.some(([tick]) => tick === checksumTick);
+  const facts = { verdictTick, checksumTick, recordedSteps: recording.seatSteps.length, sealed, stagedAtTick: recording.end.stagedAtTick,
+    clockActions: recording.actions.filter((action) => action.kind === 'setBattleTimeLimit').map((action) => [action.tick, ...action.args]) };
+  if (verdictTick === null || verdictTick >= checksumTick) return { ok: false, why: `the verdict at ${verdictTick} is not before the checksum at ${checksumTick}`, ...facts };
+  if (!sealed) return { ok: false, why: `the recording (${facts.recordedSteps} steps) sealed no checksum at ${checksumTick}`, ...facts };
+  return { ok: true, ...facts };
 }
 
 /** The battle pool as Node builds it (rosterState.spawnTanks): the page's must be the same, id for id (a seeded draw over
