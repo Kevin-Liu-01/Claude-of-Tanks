@@ -65,6 +65,10 @@ interface CollapseBodiesOptions {
   pool: DebrisPhysics;
   /** Where the pieces and the remnant are drawn (the fx group). */
   group: THREE.Group;
+  /** (ruinspires-gpu-step-279) Where the pieces and the remnant are drawn as instances: each mesh, once posed and its shadow
+   *  flag set, handed to the batches (fractureBatch.ts: the mesh itself parked); absent, each draws as a mesh. Urban's
+   *  collapses drew 444 pieces a frame into the cascades, every one a draw call of its own. */
+  bodyDraw?: { adopt(mesh: THREE.Mesh): boolean };
   /** A bucket's own material (the world's plain mesh material: compiled already). */
   materialFor(bucket: string): THREE.Material | null;
   /** The ground as drawn (the battle's craters and heaps in it). */
@@ -1104,6 +1108,8 @@ export function createCollapseBodies(o: CollapseBodiesOptions): CollapseBodies {
       shattered: false, tipped: false, pose: new Float64Array(7).fill(NaN), spawn: { ...spawn, ...(tumble ?? {}) }, rested: false, shape, half,
       shoves: 0, box: shapeBox ?? plannedBox(piece), slowS: 0, retipped: 0 };
     writeWhole(lp, [spawn.x, spawn.y, spawn.z, spawn.qx, spawn.qy, spawn.qz, spawn.qw]);
+    // (ruinspires-gpu-step-279) posed and its shadow flag set: drawn through its material's batch from its first frame
+    for (const pp of parts) for (const m of pp.meshes) o.bodyDraw?.adopt(m);
     lc.pieces.push(lp);
     if (now) spawnBody(lc, lp); else lc.spawnQueue.push(lp);
   }
@@ -1537,6 +1543,7 @@ export function createCollapseBodies(o: CollapseBodiesOptions): CollapseBodies {
     for (const { material, geometry } of built.get(STATIC_PIECE) ?? []) {
       const mesh = meshOf(geometry, material, `fx-collapse-remnant-${anatomy.structureIdx}`);
       mesh.matrix.identity();
+      o.bodyDraw?.adopt(mesh);
       lc.remnant.push(mesh);
     }
     built.delete(STATIC_PIECE);

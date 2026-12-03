@@ -721,6 +721,9 @@ export const MANUAL_SUITES = Object.freeze({
     'server/collisionManifestDrift.selftest.mjs',
     // 276 (sim-world-packed): the page's records rounded as the shards are, on two real map builds
     'src/world/collisionRecordPacking.selftest.mjs',
+    // ruinspires-gpu-step-279: every props structure surface one batching variant (its hook's program key), shared by the
+    // fine-detail batches and the fracture's body batches; none for a night fixture's (Ruinspires' real build)
+    'src/world/batchVariant.selftest.mjs',
     'src/ui/minimapLiquidWater.selftest.mjs',
     'src/world/authoredTreePlacement.selftest.mjs',
     'src/world/autumnHeadlands.selftest.mjs',

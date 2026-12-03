@@ -595,7 +595,8 @@ assert.ok(shader.uniforms.uRockLichenTile.value === tile);
 assert.ok(shader.uniforms.uRockLichen.value.x > 0.1, 'the climate\'s lichen cover');
 assert.match(shader.vertexShader, /attribute float aRockGround;[\s\S]*vRockAbove = vGrimeW\.y - aRockGround;/);
 assert.match(shader.vertexShader, /#ifdef USE_INSTANCING\nattribute vec2 aRockSlope;\n#endif/, 'a boulder carries the slope of its ground');
-assert.match(shader.vertexShader, /vRockAbove -= dot\(aRockSlope, vGrimeW\.xz - \(modelMatrix \* instanceMatrix\[3\]\)\.xz\);/, 'its ground line is a plane through its centre along that slope');
+// (ruinspires-gpu-step-279) its centre carried to world space by worldPositionGlsl (instancing, then model)
+assert.match(shader.vertexShader, /vec4 cotRockAt = vec4\(0\.0, 0\.0, 0\.0, 1\.0\);[\s\S]*cotRockAt = instanceMatrix \* cotRockAt;[\s\S]*cotRockAt = modelMatrix \* cotRockAt;\s*vRockAbove -= dot\(aRockSlope, vGrimeW\.xz - cotRockAt\.xz\);/, 'its ground line is a plane through its centre along that slope');
 assert.match(shader.vertexShader, /vRockSeed = -1\.0;[\s\S]*#ifdef USE_INSTANCING[\s\S]*vRockSeed = fract\(sin\(dot\(instanceMatrix\[3\]\.xz/, 'the merged meshes are not boulders; an instance hashes its place');
 assert.ok(!shader.fragmentShader.includes('#include <map_fragment>') && shader.fragmentShader.includes('texture2D(map, rockPw.yz).rgb'), 'the map slot samples the stone triplanar, its colour too');
 assert.match(shader.fragmentShader, /vec3 rockF = rockPhoto \/ max\(uRockStoneMean, vec3\(0\.01\)\);[\s\S]*mix\(vec3\(1\.0\), mix\(vec3\(rockFL\), rockF, uRockPhoto\.y\), uRockPhoto\.x\)/,

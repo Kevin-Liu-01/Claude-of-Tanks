@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2020 | 437.5 |
+| KEEP | 2022 | 437.5 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 696 | 1248.4 |
+| MANUAL | 697 | 1249.1 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2717 | 1686.2 | 283.9 |
-| After: the default tier | 2020 | 437.5 | 71.2 |
+| Before: every receipt (npm test without the tiers) | 2720 | 1686.9 | 283.9 |
+| After: the default tier | 2022 | 437.5 | 71.2 |
 
 Default tier: 25.9 % of the whole registry's CPU; 47.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.3 min pool, 18.6 min browser receipts.
 
@@ -38,7 +38,7 @@ Default tier: 25.9 % of the whole registry's CPU; 47.8 % of the 916 CPU-min the 
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
 | `fleet` | 66 | 290.1 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
 | `tanks` | 425 | 337.5 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
-| `world` | 141 | 408.8 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
+| `world` | 142 | 409.5 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
 | `ui` | 10 | 16.0 | heavy interface paint and layout sweeps |
 | `browser` | 5 | 26.9 | strenuous real-battle browser receipts (a GPU and the capture lock each) |
 | `fx` | 1 | 0.0 | the fx-clock stamp census whole: two houses brought down (stages, sections, collapse bodies, the hanging sweep) before the rebase, and every fx-clock site's reach |
@@ -147,7 +147,7 @@ Sim determinism and driver boundaries, the authority rules, armour/ballistics/da
 
 None. Folding receipts saves only process starts (about a second each) and would need a per-assertion coverage review; the CPU is in the receipts that build tanks and maps, which moved to manual suites instead.
 
-## MANUAL (696)
+## MANUAL (697)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -366,6 +366,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/type96bSightBoot.selftest.mjs` | 43 | MANUAL (tanks) | per-tank pin (type96b), 43 s: release 227: the fleet Type 96B's box sight rides the gun at its measured top; the mantlet stands over the hul | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/europeSourceDetail.selftest.mjs` | 42 | MANUAL (tanks) | per-tank pin (cv90105_tml, sabra_mk2), 42 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/world/wreckDiscardedPaint.selftest.mjs` | 42 | MANUAL (world) | world: world-wide map builds, 42 s | test:heavy -- world; test:recommend flags it when its inputs change |
+| `src/world/batchVariant.selftest.mjs` | 41 | MANUAL (world) | world: world-wide map builds, 41 s: ruinspires-gpu-step-279: one batching variant a props structure surface, shared by the fine-detail and body ba | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/vehicles/cnAddOns.selftest.mjs` | 41 | MANUAL (tanks) | per-tank pin (t72b3m_kunlun, t80u_yun, t72b3_qilin), 41 s: 2026-10-16 (release 227, CN track): the Yun's and Qilin's add-ons wrapped round their base turrets, the Qilin | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/launcherOrigins.selftest.mjs` | 41 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 41 s | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/world/maps/regional/choufEarthRoof.selftest.mjs` | 41 | MANUAL (world) | world: world-wide map builds, 41 s: 2026-10-07: the Chouf's earth roofs in clay inside stone parapets, every other kit's build unchanged by the pa | test:heavy -- world; test:recommend flags it when its inputs change |
@@ -848,7 +849,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (2020)
+## KEEP (2022)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -1645,6 +1646,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/tool-only-public-files.selftest.mjs` | 2.0 | KEEP | tool contract, 2.0 s: tool-only-public-files.selftest.mjs — the build drops files only repository tools read (FE-P15), and nothing t | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/tool-page-load.selftest.mjs` | 2.0 | KEEP | tool contract, 2.0 s: Fleet browser tools' servers and first page loads (2026-10-16, test-speed PLAN R4c; tools/tool-page-load.mjs). | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/typescriptToolchain.selftest.mjs` | 2.0 | KEEP | tool contract, 2.0 s | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/engine/worldPositionGlsl.selftest.mjs` | 2.0 | KEEP | renderer contract, 2.0 s: ruinspires-gpu-step-279: one world-position chain for shader hooks (batching, instancing, model) and the censu | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/battleEntryReveal.selftest.mjs` | 1.9 | KEEP | game flow, 1.9 s: 2026-11-02 audit F2: the reveal has exits; entry edges and serial (F3 waits) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/studioTransport.selftest.mjs` | 1.9 | KEEP | game flow, 1.9 s: 2026-11-02 audit F9: the take owns the playhead (one busy reading); pointercancel releases the history hold | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/combinedArms.selftest.mjs` | 1.9 | KEEP | simulation rule, 1.9 s: combined-arms-276: the sector battle with the ledger and a drone on every crew; bots use both, one control sea | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2750,6 +2752,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/plate-fitted-cell.selftest.mjs` | 0.2 | KEEP | tool contract, 0.2 s: 247: plate-fitted collision cells lie on their slice's plates, hold its hull to the tolerance, carry no sliver | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/strip-nc-probe-cache.selftest.mjs` | 0.2 | KEEP | tool contract, 0.2 s: strip-nc-assets.mjs reuses its registry probe's result only while every file the probe loaded is byte-identica | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/tree-breakdown.selftest.mjs` | 0.2 | KEEP | tool contract, 0.2 s: tree-breakdown-277: the guard's tree peak broken down by process type and top pids, with the probe's vite besi | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/fx/fractureBatch.selftest.mjs` | 0.1 | KEEP | effects contract, 0.1 s: ruinspires-gpu-step-279: the fracture's bodies drawn as batches (one draw a material, not one a body): adoptio | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/battleChunkPrefetch.selftest.mjs` | 0.1 | KEEP | site, manual or app contract, 0.1 s: entry-cpu-278: the solo battle's chunks preloaded behind the ready Garage at the idle class | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/captions.selftest.mjs` | 0.1 | KEEP | audio contract, 0.1 s: captions.selftest.mjs — the caption stream for radio, alarms and key sound effects (brand-ui SPEC 10 and 14; P | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/crewRadioInterrupt.selftest.mjs` | 0.1 | KEEP | audio contract, 0.1 s: 2026-11-02 audit F11: an interrupted transmission takes its scheduled release click, crackle and static swell | default tier (npm test, the release gate; lane mode by its closure) |

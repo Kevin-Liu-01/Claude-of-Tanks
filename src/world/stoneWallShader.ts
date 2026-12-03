@@ -20,6 +20,7 @@
  * a lost cope's height (the module's copes stand 12-20 cm before the envelope fit).
  */
 import * as THREE from 'three';
+import { worldPositionGlsl } from '../engine/worldPositionGlsl.ts';
 
 /** The deepest a wall's top settles (m), at its top; less down the wall. */
 export const STONE_SETTLE_M = 0.06;
@@ -54,12 +55,16 @@ const STONE_DISPLACE_GLSL = /* glsl */`
   float cotTop = max(1e-3, uStoneShape.x);
   if (cotKind < 0.5 || cotKind > 4.5) {
     // the hearting and the snow load, vertex by vertex
-    vec3 cotW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+    vec4 cotW4 = vec4(transformed, 1.0);
+${worldPositionGlsl('cotW4')}
+    vec3 cotW = cotW4.xyz;
     float cotUp = clamp(transformed.y / cotTop, 0.0, 1.0);
     transformed.y -= uStoneShape.y * cotStoneSettle(cotW.xz) * cotUp * cotUp;
   } else if (cotKind < 3.5) {
     // a stone, moved whole by its centre's place
-    vec3 cotC = (modelMatrix * instanceMatrix * vec4(aStone.xyz, 1.0)).xyz;
+    vec4 cotC4 = vec4(aStone.xyz, 1.0);
+${worldPositionGlsl('cotC4')}
+    vec3 cotC = cotC4.xyz;
     float cotUp = clamp(aStone.y / cotTop, 0.0, 1.0);
     transformed.y -= uStoneShape.y * cotStoneSettle(cotC.xz) * cotUp * cotUp;
     if (cotKind > 2.5 && uStoneShape.z > 0.5 && cotStoneGone(cotC.xz) > 0.5) transformed = aStone.xyz;

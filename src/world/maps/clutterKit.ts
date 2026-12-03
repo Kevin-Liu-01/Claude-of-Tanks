@@ -14,6 +14,7 @@
 // reads 0 (material.defaultAttributeValues) and is never folded. Only kinds that cast no dynamic shadow take a distance
 // form (destructibleRenderPolicy: under 1.15 m and 1 m reach, no collider), so the shadow pass never draws them.
 import * as THREE from 'three';
+import { worldPositionGlsl } from '../../engine/worldPositionGlsl.ts';
 import { DESTRUCTIBLE_TYPES, type DestructiblePropType } from './inhabitKit.ts';
 import { hexLin, type Rgb } from './craftMesh.ts';
 import {
@@ -53,9 +54,8 @@ export function clutterLodHook(shader: { vertexShader: string }): void {
   // warmth from a hash of where it stands
   if (${CLUTTER_LOD_ATTRIBUTE} > 0.5) {
     vec4 cotTintAt = vec4(0.0, 0.0, 0.0, 1.0);
-    #ifdef USE_INSTANCING
-    cotTintAt = instanceMatrix * cotTintAt;
-    #endif
+    // (ruinspires-gpu-step-279; color_vertex runs before batching_vertex declares batchingMatrix: early)
+${worldPositionGlsl('cotTintAt', { model: false, early: true })}
     vec2 cotTintCell = floor(cotTintAt.xz * 4.0);
     float cotTintA = fract(sin(dot(cotTintCell, vec2(12.9898, 78.233))) * 43758.5453);
     float cotTintB = fract(sin(dot(cotTintCell, vec2(39.3468, 11.1351))) * 24634.6345);
@@ -68,10 +68,8 @@ export function clutterLodHook(shader: { vertexShader: string }): void {
   // (clutterKit.ts) a clutter pool's near form folds away past CLUTTER_NEAR_M, its far form within it (a lean form never)
   if (${CLUTTER_LOD_ATTRIBUTE} > 0.5 && ${CLUTTER_LOD_ATTRIBUTE} < 2.5) {
     vec4 cotClutterAt = vec4(0.0, 0.0, 0.0, 1.0);
-    #ifdef USE_INSTANCING
-    cotClutterAt = instanceMatrix * cotClutterAt;
-    #endif
-    cotClutterAt = modelMatrix * cotClutterAt;
+    // (ruinspires-gpu-step-279) a batched copy folds by its own place, as its plain mesh does
+${worldPositionGlsl('cotClutterAt')}
     vec2 cotClutterD = cotClutterAt.xz - cameraPosition.xz;
     bool cotClutterFar = dot(cotClutterD, cotClutterD) > ${(CLUTTER_NEAR_M * CLUTTER_NEAR_M).toFixed(1)};
     if ((${CLUTTER_LOD_ATTRIBUTE} < 1.5) == cotClutterFar) transformed = vec3(0.0);

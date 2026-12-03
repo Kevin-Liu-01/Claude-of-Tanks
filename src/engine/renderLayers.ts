@@ -11,6 +11,13 @@ import type { Camera, Object3D, Scene, WebGLRenderer } from 'three';
  */
 export const SHADOW_ONLY_LAYER = 29;
 
+/**
+ * (ruinspires-gpu-step-279) The layer no camera renders: an object parked here keeps its matrices and its owners' state
+ * but is never drawn (another object draws it: the fracture's body batches, fx/fractureBatch.ts). The far LOD parks its
+ * detail on the same number (vehicles/farLod.ts FAR_LOD_PARKED_LAYER; fractureBatch.selftest.mjs holds them equal).
+ */
+export const PARKED_LAYER = 27;
+
 /*
  * 2026-10-15 (SKY shadows r2a): the cascades' fade law (shadowCascadeFade.ts) reaches lighting.ts, the caster profiles and
  * the static cache through this module alone. Imported directly from those three, whose chunks differ in reach, the law

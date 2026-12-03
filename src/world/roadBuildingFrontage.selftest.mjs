@@ -130,6 +130,8 @@ function build(config, enable) {
     // the build's locals the sections read, as props.ts declares them per build (the slice names any it gains):
     // this build's look ledger (buildings-270, 6117763918), the desktop's ground contacts, the surface materials it retains
     const lookLedger = new AppearanceLedger(), mobileProps = false, retainedSurfaceMaterials = [];
+    // (ruinspires-gpu-step-279) a props surface's batching variant: none in this Node build (its meshes draw as they are)
+    const batchVariantOf = () => null;
     ${props.LOCALS}
     ${section('function mergeInto(', 'type GroundDecalKind')}
     ${section('  function groundFit(', "  yield { stage: 'yard-clutter' };\n")}

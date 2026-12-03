@@ -383,6 +383,8 @@ const makePlacement = props.compile(dependencies, `return function* build(config
   // the build's locals the stages read, as props.ts declares them per build (the slice names any they gain): its group,
   // this build's look ledger (buildings-270), the desktop's contacts, the surface materials it keeps, no steel atlas
   const group = new THREE.Group(), lookLedger = new AppearanceLedger(), mobileProps = false, retainedSurfaceMaterials = [];
+  // (ruinspires-gpu-step-279) a props surface's batching variant: none in this Node build (its meshes draw as they are)
+  const batchVariantOf = () => null;
   const ensureSteelAtlas = () => {}, ensureSteelAtlasSteps = function* () {};
   ${props.LOCALS}
   ${section('function mergeInto(', 'type GroundDecalKind')}
