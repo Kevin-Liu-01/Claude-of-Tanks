@@ -1795,7 +1795,8 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
     // bridges brow to cap at the 2.13w line, clamp-frame plan footprint
     // (x ±0.26 — no new plan extreme), tube passes through like the frame.
     gunHousing('turret', box(0.52, 0.194, 0.10), 0, 0.433, 2.155);
-    gunHousing('turretDark', cylZ(0.14, 0.05, 14), 0, 0.25, 3.02);               // §B3.1 thermal-sleeve clamp ring at the root exit
+    // §B3.1 thermal-sleeve clamp ring at the root exit, on the bore at y .27 (gun-collar-fleet-280: it stood 20 mm under it)
+    gunHousing('turretDark', cylZ(0.14, 0.05, 14), 0, 0.27, 3.02);
     // §B3.1 GUN-RUN TELLS (owner directive 2026-08-06 — no bare prisms on the
     // gun run): the root collar + chin stack read as plain cuboids at 1x. The
     // real CN120-26 root wears a bolted face frame with the tube passing a
@@ -2187,8 +2188,8 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
     P.addGunExtra(cylZ(0.126, 0.17, 12), 0, -0.02, 3.50);
     // §B3.1 thermal-sleeve SECTION CLAMP RINGS (photo round, read 3: sleeve
     // sections + clamp rings on the F1 tube). r 0.105 tops 1.975w < the
-    // priced 1.994 tube line; on the bare tube runs between the collars.
-    P.addGunExtraDark(cylZ(0.105, 0.035, 12), 0, -0.005, 1.60);
+    // priced 1.994 tube line; on the bare tube runs between the collars, on the bore (gun-collar-fleet-280: was 5 mm under).
+    P.addGunExtraDark(cylZ(0.105, 0.035, 12), 0, 0, 1.60);
   };
   buildLeclercMarkingsStage2();
   yield 'buildLeclercMarkingsStage2';
