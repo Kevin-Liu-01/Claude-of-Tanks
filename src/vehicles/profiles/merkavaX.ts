@@ -11,6 +11,7 @@ import { KIT, FITTINGS, orientedSlab } from './kit.ts';
 import { sectionSolid, type SolidSection } from './sectionSolid.ts';
 import { profileSkirtGeometry, skirtBottomAt, skirtTopAt, type ProfileSkirt } from './profileSkirt.ts';
 import { addGunFloodlight } from './gunFloodlight.ts';
+import { onBore } from '../factoryGeometry.ts';
 import { markEraHitFaces } from './eraHitFaces.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { merkava4RearFoldSolids } from './merkava4RearHull.ts';
@@ -1206,14 +1207,22 @@ function buildMerkava4Family(P: TankBuilderPort, candidate: 'merkava4'|'merkava4
   // The muzzle segment runs to the muzzle face (muzzleZ 2.8755). It stopped 20 mm short for the factory's old seated
   // bore lip, which the carved cannon bores (a28e4d8e6) no longer add (westXGeometry: 4.786 vs the source 4.806).
   P.add('gun',cylZ(.0811,.2355,24),0,0,2.75775);
-  P.add('gun',cylZ(.156,.632,24),0,.0262,.886);
-  P.add('gun',cylZ(.1395,.052,20),0,.0262,.6151);
-  // Source clamp centers, eccentric clamp shells and their real top clasps.
+  // gun-collar-fleet-280 (Kevin 2026-11-30, the Object 292's collars: the class across the fleet): the thick root
+  // section and its step are round about the tube (Commons MerkavaMk4_ZE001m.jpg: it steps out evenly above and below),
+  // so they are built on the bore; each radius is the old underside depth (.156 and .1395 at y +.0262), so no underside
+  // moves and the depression stops hold.
+  const gunOnBore=(g:THREE.BufferGeometry,x:number,y:number,z:number)=>P.add('gun',g,x,y,z);
+  onBore(gunOnBore,.1298,.632,.886,24);
+  onBore(gunOnBore,.1133,.052,.6151,20);
+  // Source clamp centers: round bands on the bore with their real top clasps (MerkavaMk4_ZE001m.jpg: each band is a
+  // round strap, the clasp a separate block on its crown). The radius is the old underside depth (.1165 at y +.0076);
+  // the clasp and its pin drop with the band's crown (.0152) so they stay seated on it.
   // Draft .085 m rings were buried inside the thermal sleeve and invisible.
+  const clampOnBore=(g:THREE.BufferGeometry,x:number,y:number,z:number)=>P.addEquipment('gun',g,x,y,z);
   for(const worldZ of[3.2669,3.5715,3.876,4.1805,4.4851]){
-    P.addEquipment('gun',cylZ(.1165,.042,24),0,.0076,worldZ-1.93);
-    P.addEquipment('gun',box(.104,.020,.043),.013,.112,worldZ-1.93);
-    P.addEquipment('gunDark',cylX(.010,.125,10),.013,.112,worldZ-1.93);
+    onBore(clampOnBore,.1089,.042,worldZ-1.93,24);
+    P.addEquipment('gun',box(.104,.020,.043),.013,.0968,worldZ-1.93);
+    P.addEquipment('gunDark',cylX(.010,.125,10),.013,.0968,worldZ-1.93);
   }
   if(candidate!=='merkava4_barak'){
     // 2026-10-07 (tank-accessories round 3): the critics read "two full-size machine guns crowded onto a single shared

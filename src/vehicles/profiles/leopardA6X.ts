@@ -6,6 +6,7 @@ import { markFixedPaintedPanel } from './fixedPaintedPanel.ts';
 import * as THREE from 'three';
 import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import { KIT } from './kit.ts';
+import { onBore, type BorePlace } from '../factoryGeometry.ts';
 import { sectionSolid, type SolidSection } from './sectionSolid.ts';
 import { LEOPARD_A6_CHEEKS, leopardA6CheekFloor, leopardA6CheekOuter, leopardA6CheekRoof, leopardA6CheekStations,
   type LeopardA6Cheek } from '../leopardXWedges.ts';
@@ -418,15 +419,17 @@ function smokeAndRearGear(P: TankBuilderPort): void {
 }
 
 function weapons(P: TankBuilderPort): void {
-  const [gx, gy, gz] = D.trunnion;
+  const [gx, , gz] = D.trunnion;
   P.muzzleZ = D.muzzleZ - gz;
-  const barrel = (radius: number, back: number, front: number, y = gy) =>
-    P.add('gun', cylZ(radius, front - back, 32), -gx, y - gy, (back + front) / 2 - gz);
+  const barrel = (radius: number, back: number, front: number) =>
+    P.add('gun', cylZ(radius, front - back, 32), -gx, 0, (back + front) / 2 - gz);
   barrel(.1413, 2.6038, 3.35);
-  const shoulder = new THREE.CylinderGeometry(.17423, .1413, .102, 32);
-  shoulder.rotateX(Math.PI / 2);
-  P.add('gun', shoulder, 0, .01497, 3.40 - gz);
-  barrel(.17423, 3.45, 3.88, 2.00048);
+  // gun-collar-fleet-280: the shoulder cone and the evacuator stood 15 / 30 mm over the bore; the Rh-120 L55's
+  // evacuator bulges evenly round the tube (Leo2A6M_li.jpg), so both sit on it at their own radii (depression floors,
+  // elevation ceilings and mount conflicts unchanged; gun clearance unchanged).
+  const onTube: BorePlace = (g, x, y, z) => P.add('gun', g, x, y, z);
+  onBore(onTube, .17423, .102, 3.40 - gz, 32, .1413);
+  onBore(onTube, .17423, 3.88 - 3.45, (3.45 + 3.88) / 2 - gz, 32);
   barrel(.14, 3.88, 4.08);
   barrel(.11821, 4.08, 6.72);
   barrel(.13034, 6.72, 6.88);

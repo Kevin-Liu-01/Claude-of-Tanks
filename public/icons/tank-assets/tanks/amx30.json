@@ -497,7 +497,7 @@
       }
     ]
   },
-  "geometryHash": "ff5d4c01",
+  "geometryHash": "a2a0ce0a",
   "metadataHash": "e31af7b5",
   "presentationAnchor": {
     "xM": -0.0034,
@@ -559,8 +559,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24890,
-      "sha256": "cf870305895961d6f761c48c2297d408138015fa2fc23f08adcebd8e24468f4f",
+      "bytes": 24886,
+      "sha256": "7a0de585a8e2437a5c25f3965b98913d7a434eb2519c9310e3d48649a739458d",
       "thumbnail": {
         "file": "thumbs/amx30_angle.webp",
         "width": 256,

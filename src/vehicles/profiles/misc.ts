@@ -1796,7 +1796,8 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
     // bridges brow to cap at the 2.13w line, clamp-frame plan footprint
     // (x ±0.26 — no new plan extreme), tube passes through like the frame.
     gunHousing('turret', box(0.52, 0.194, 0.10), 0, 0.433, 2.155);
-    gunHousing('turretDark', cylZ(0.14, 0.05, 14), 0, 0.25, 3.02);               // §B3.1 thermal-sleeve clamp ring at the root exit
+    // §B3.1 thermal-sleeve clamp ring at the root exit, on the bore at y .27 (gun-collar-fleet-280: it stood 20 mm under it)
+    gunHousing('turretDark', cylZ(0.14, 0.05, 14), 0, 0.27, 3.02);
     // §B3.1 GUN-RUN TELLS (owner directive 2026-08-06 — no bare prisms on the
     // gun run): the root collar + chin stack read as plain cuboids at 1x. The
     // real CN120-26 root wears a bolted face frame with the tube passing a
@@ -2162,7 +2163,7 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
     // the housing apart or leaves selected faces behind.
     trunnionRoll(P, 0.21, 0.68);
     gunHousing('turret', box(0.92, 0.62, 0.85), 0, 0.34, 1.05);                 // complete marked backplate, restored and pitch-owned
-    P.addGunExtraDark(cylZ(0.12, 0.06, 14), 0, 0, 0.985);                        // §B3.1 dust-boot ring where the tube exits the plate face (r 0.12 < the 0.132 junction collar — interior to the priced sleeve band)
+    // gun-collar-fleet-280 (Main 2026-12-01): the §B3.1 dust-boot ring at the plate face is gone; no census camera saw it.
     // 266 (both photo critics: "no canvas sock around the barrel root"): the Saumur Leclercs' gun sock, canvas from the
     // housing face 0.38 m out along the tube, gathered in two folds.
     // 267 round 3 (both critics, critic2: "no canvas boot at the gun root"): the sock sat behind the housing's face, inside
@@ -2190,13 +2191,13 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
     P.addGunExtra(cylZ(0.126, 0.17, 12), 0, -0.02, 3.50);
     // §B3.1 thermal-sleeve SECTION CLAMP RINGS (photo round, read 3: sleeve
     // sections + clamp rings on the F1 tube). r 0.105 tops 1.975w < the
-    // priced 1.994 tube line; on the bare tube runs between the collars.
-    P.addGunExtraDark(cylZ(0.105, 0.035, 12), 0, -0.005, 1.60);
+    // priced 1.994 tube line; on the bare tube runs between the collars, on the bore (gun-collar-fleet-280: was 5 mm under).
+    P.addGunExtraDark(cylZ(0.105, 0.035, 12), 0, 0, 1.60);
   };
   buildLeclercMarkingsStage2();
   yield 'buildLeclercMarkingsStage2';
   const buildLeclercGunStage1 = (): void => {
-    P.addGunExtraDark(cylZ(0.105, 0.035, 12), 0, -0.014, 3.15);
+    // gun-collar-fleet-280 (Main 2026-12-01): the dark collar at 3.15 is gone; no census camera saw it.
     // muzzle drum + evac HELD UNDER the 12% side body filter (0.296 band on
     // the 2.52 build): a 0.33-band muzzle collar made hullLengthM read the
     // whole gun as body (9.44 incident this round).
@@ -2447,10 +2448,9 @@ function buildAMX56(P: MiscBuilderPort): void {
   // clamps, all gun-owned.
   P.addGunExtra(box(1.02, 0.22, 0.32), 0, -0.02, 0.78);
   // 267 (Sonnet, round 3: "the gun root ring is oversized, a fat round collar around the tube"): the dark root torus is
-  // gone; the sock and the housing carry the root.
-  for (const z of [1.55, 2.42, 3.34, 4.28, 5.06]) {
-    P.addGunExtraDark(cylZ(0.112, 0.035, 12), 0, 0, z);
-  }
+  // gone; the sock and the housing carry the root. gun-collar-fleet-280: the thermal-section clamps are gone, the four
+  // at 2.42-5.06 seen by no census camera (Main 2026-12-01), the root one at 1.55 inside the housing but for an 18 mm
+  // sliver under its lower face (Main 2026-12-02: a defect, not detail).
   // 267 round 4 (both critics, critic6: "a large rectangular box sits on the barrel one muzzle-length behind the muzzle;
   // the real barrel has only a plain thickened muzzle collar"): the top-mounted muzzle-reference unit is gone.
 
@@ -3146,7 +3146,7 @@ function buildType90Gun(P: MiscBuilderPort): void {
   }
   P.addGunExtra(box(1.08, 0.48, 0.28), 0, 0, 0.05);                            // THE MANTLET PLATE: x ±0.54 (tucked under the ±0.56 brow), y 1.446..1.926 w on the 1.42..1.95 face, z_w 1.21..1.49
   P.addGunExtra(box(1.02, 0.44, 0.03), 0, 0, 0.205);                           // the proud FLAT FACE plate (the boxy Kyū-maru tell, z_w 1.49..1.52)
-  P.addGunExtraDark(cylZ(0.105, 0.05, 14), 0, 0, 0.235);                       // dark tube-exit collar on the face
+  // gun-collar-fleet-280 (Main 2026-12-01): the dark tube-exit collar on the face is gone; no census camera saw it.
   P.addGunExtraDark(torus(0.128, 0.020, 14), 0, 0, 0.265);                     // canvas bellows ring at the tube/plate junction (§B3 tell)
   P.addGunExtraDark(cylZ(0.030, 0.10, 8), 0.36, 0.105, 0.20);                  // coax port through the face (right of the bore, both marks' precedent)
   P.addGunExtraDark(box(0.085, 0.055, 0.06), 0.36, 0.155, 0.17);               // coax hood
@@ -4036,7 +4036,7 @@ function* buildAMX30Steps(P: MiscBuilderPort, b2: boolean): TankProfileBuild {
   const gunRadius = b2 ? 0.106 : 0.103;                                        // clean F1 tube: no evac, no sleeve
   const buildAMX30GunStage1 = (): void => {
     buildGun(P, { len: gunLen, r: gunRadius, sleeve: false, evac: null, collar: false, baseR: 0.165 });
-    P.addGunExtraDark(cylZ(gunRadius + 0.010, 0.035, 12), 0, 0, 2.62);           // jacket seam rings
+    // jacket seam ring (gun-collar-fleet-280, Main 2026-12-01: its twin at 2.62 was seen by no census camera and is gone)
     P.addGunExtraDark(cylZ(gunRadius + 0.010, 0.035, 12), 0, 0, 3.86);
     muzzleBore(P, gunRadius, gunLen - 0.02);                                     // §B3.1 muzzle bore
     if (b2) {

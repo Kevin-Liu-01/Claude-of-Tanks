@@ -1757,7 +1757,7 @@
       }
     ]
   },
-  "geometryHash": "19b17feb",
+  "geometryHash": "af9bddbc",
   "metadataHash": "d735ebbc",
   "presentationAnchor": {
     "xM": -0.0013,
@@ -1818,15 +1818,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26634,
-      "sha256": "2d4a66d387d0dd31f033ae13727380439754a79a338ce6ff1673c834f02a7d7b",
+      "bytes": 26626,
+      "sha256": "4c69d3047c5b6f7806f185798cae1b330044dc9693b292580bd26a92af78419e",
       "thumbnail": {
         "file": "thumbs/amx30b2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10778,
-        "sha256": "c65c790cc02bbd3eef9e2b6cae73eddd98c2a43705145be768e255a95d32fe6d",
+        "bytes": 10780,
+        "sha256": "6e29f72cc2144398382c794f9ace8d13fe871b47ae7ad0187bf78506fddbbc94",
         "frame": [14,99,224,248]
       }
     },

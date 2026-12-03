@@ -42,6 +42,8 @@ const near=(a,b,label,tolerance=.00002)=>assert.ok(Math.abs(a-b)<tolerance,`${la
 // 2026-11-28 (challenger1-front-280, Kevin's markup on the Mk 1's front wall): the L11A5 now rides in a real mantlet
 // between the cheeks, centred on the turret axis (profiles/challenger1XSuppliedGun.ts addMantlet), so challenger1_mk3's
 // gunMount box is re-measured as the current build / factor; dims, pivots, contact, muzzle and the turret box are unchanged.
+// 2026-12-01 (gun-collar-fleet-280, 36f1d37927): the ARES APC's mouth sits on its L111A1's bore, not the trunnion line,
+// so ares_apc's muzzle y is re-measured as the current build / factor (3.078 -> 3.088); x, z and every other extent unchanged.
 for(const [id,b] of Object.entries(before)){
  if(id==='upior')continue; // rebuilt turret/course covered by escortModernization.selftest
  const factor=VEHICLE_SIZE_FACTORS[id];

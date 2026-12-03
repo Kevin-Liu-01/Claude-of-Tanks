@@ -230,7 +230,7 @@ function vMantlet(P:TankBuilderPort):void {
     return [Math.cos(a)*r*fold,(low+high)/2+Math.sin(a)*(high-low)/2*fold-V.gun[1]] as const;
   })}));
   P.add('gunMountCanvasSkin',sectionSolid(sections));
-  P.add('gunMount',cylZ(.199,.040,32),.008,1.754-V.gun[1],1.514-V.gun[2]);
+  P.add('gunMount',cylZ(.199,.040,32),0,1.754-V.gun[1],1.514-V.gun[2]); // centred in x like its boot (gun-collar-fleet-280)
   P.add('gunMount',cylZ(.151,.026,32),0,0,1.707-V.gun[2]);
 }
 

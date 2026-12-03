@@ -25,7 +25,7 @@ import { markSmokeTube } from '../vehicleAuxiliaryGeometry.ts';
 import { skirtSections } from './rubberSkirtSheets.ts';
 import { buildT80UXCasting, buildT80UXHullBase, commanderSightHead, machineGun, T80U_X_CAST_ROWS, T80U_X_TRUNNION, T80U_X_YAW } from './t80uX.ts';
 import { GUN_LP83, build152Gun } from './gun152.ts';
-import { onBore, type BorePlace } from './gunBoreParts.ts';
+import { onBore, type BorePlace } from '../factoryGeometry.ts';
 import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import { machinedRing } from '../machineGunGeometry.ts';
 import { OBJECT292_FRAME as F } from '../russia152Frames.ts';
@@ -576,7 +576,7 @@ function addGun(P: TankBuilderPort): void {
     P.addGunExtra(box(.13, .10, .06), x, y, z);
     P.addGunExtraDark(box(.10, .06, .012), x, y - .005, z + .031);
     P.addGunExtra(box(.15, .016, .09), x, y + .055, z + .01); }
-  // the round parts below are built by onBore (profiles/gunBoreParts.ts) on the bore: the gun frame's z axis is the tube's
+  // the round parts below are built by onBore (factoryGeometry.ts) on the bore: the gun frame's z axis is the tube's
   const mount: BorePlace = (g, x, y, z) => P.addGunExtra(g, x, y, z), mountDark: BorePlace = (g, x, y, z) => P.addGunExtraDark(g, x, y, z);
   // the cradle flange where the barrel enters the shield, its bolt ring
   onBore(mount, GUN_FLANGE_R, .045, R + .005, seg);

@@ -1233,7 +1233,7 @@
       }
     ]
   },
-  "geometryHash": "ba67f781",
+  "geometryHash": "e4d2d233",
   "metadataHash": "3396714a",
   "presentationAnchor": {
     "xM": -0.0011,
@@ -1289,39 +1289,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32152,
-      "sha256": "2700bb65ba4d1d0f5f03adbbc57c1f6ad29e82ae2eae24e9e73c7a4c3545aa4c"
+      "bytes": 32232,
+      "sha256": "9d8e9e0248640c698b198033ccc5da5cb2a0e1e2cf3f98f652b015c0e5048a20"
     },
     "modulesSide": {
       "file": "dardo_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30362,
-      "sha256": "f24be2809133ebc751f45b7ea146a88a2a7c87faaad2a7c237e1c82743a3520e"
+      "bytes": 30348,
+      "sha256": "a104a66490b56f3e6e22ed75089a461dcc813ac90ecc269a6a6fa92e06c2384a"
     },
     "crewSide": {
       "file": "dardo_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28342,
-      "sha256": "5b0d110e0b95b688dcf1eb0a77d80eac9eb4a70278a71ecd36628c0c9f9d4ecd"
+      "bytes": 28446,
+      "sha256": "fa71a9d385eeae20602db80508097596e9b4d8ac77b0ca2a6a339377e50e4dfc"
     },
     "angle": {
       "file": "dardo_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23674,
-      "sha256": "9ec47ec14b86d2c43bec887467b371592b939d607d3d6c1de2fcc1723def2e16",
+      "bytes": 23660,
+      "sha256": "5c7d1f11a15de249106cf47fd3a29dadd65d2c153c101bf8578de1272bde6e7a",
       "thumbnail": {
         "file": "thumbs/dardo_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9966,
-        "sha256": "7071dcb49c51b7b0aaa53829d7e27f90546663040f0a7c6d28dff25ff0d4800b",
+        "bytes": 9958,
+        "sha256": "3e648b46110e75c8a452b9b6819dc6ca66fc8b0b1eb5d7842925c65bbedd2405",
         "frame": [23,85,223,249]
       }
     },
@@ -1330,16 +1330,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 14480,
-      "sha256": "667eadbd8634dad57be1ef1e32e9e9b2d1f4820fd1b7467139b87ffe8e6229bd"
+      "bytes": 14476,
+      "sha256": "63f73428a27e0ede9ed78d13e0628eb2e552df71e3995f22d16d83fbc9cf973c"
     },
     "side": {
       "file": "dardo_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11942,
-      "sha256": "f77221e7b9746b3781c967ae5f668d6b39cbe03a104ac1622356704652e3c948"
+      "bytes": 11934,
+      "sha256": "d28b3505398fd5a0ad354cbf63017deddd47993283b0e3ddcc89320a3601e26d"
     },
     "topSilhouette": {
       "file": "dardo_top_silhouette.png",
@@ -1354,8 +1354,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5371,
-      "sha256": "ddf3ee608664708640823ac70e72c6191c1b0d1f3c01d6949a91a24c2e13885d"
+      "bytes": 5372,
+      "sha256": "44c541ff9168947e5c88b064214df248136118c88a2d6141d658937ca0f2174f"
     },
     "markings": {
       "file": "dardo_markings.png",

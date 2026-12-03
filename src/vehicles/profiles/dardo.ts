@@ -2,6 +2,7 @@ import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 // Dardo production IFV: HITFIST 25 turret and six-wheel Italian chassis.
 // Dimensions and photographed equipment: docs/references/batches/europe-ifvs-20260925.md.
 import { KIT } from './kit.ts';
+import { onBore } from '../factoryGeometry.ts';
 import { sectionSolid, type SectionPoint } from './sectionSolid.ts';
 import { reserveDecorVolume } from './fieldChest.ts';
 import { chassisLoft, armorLoft, sideWall, openTube, optic, antenna, deckGrille, smokeBank } from './europeSourcePrimitives.ts';
@@ -85,7 +86,7 @@ function addHitfistMantlet(P: TankBuilderPort): void {
     {z:.30,ring:mantletRing(-.28,.24,-.16,.17,.07)},
   ]));
   for(const x of [-.335,.295]) P.addGunExtraDark(cylX(.085,.03,P.q?20:12),x,0,0);   // trunnion caps on the drum's ends
-  P.addGunExtra(cylZ(.088,.024,n),0,-.01,.312);                                     // sleeve flange on the face
+  onBore((g,x,y,z)=>P.addGunExtra(g,x,y,z),.088,.024,.312,n);                       // sleeve flange, on the bore
   P.addGunExtra(cylZ(.074,.15,n),0,0,.395);                                         // armoured sleeve
   P.addGunExtra(cylZ(.058,.05,n),0,0,.495);                                         // step-down collar to the tube
   // the coaxial MG's port: a raised collar in the face, its dark mouth and the muzzle standing just proud of it

@@ -12612,7 +12612,7 @@
       }
     ]
   },
-  "geometryHash": "6133728e",
+  "geometryHash": "fceb21bd",
   "metadataHash": "2fc25560",
   "presentationAnchor": {
     "xM": 0.0067,
@@ -12688,16 +12688,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10390,
-      "sha256": "8636a5408ef0a0e060de476615de3ba80f6d54bd14b0de9ef8f70e94b035ea88"
+      "bytes": 10398,
+      "sha256": "65071141ee96b545e55cd83fd2ed2122bb63e512299db6e35aa5a12dbb2aa50f"
     },
     "side": {
       "file": "object292_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9284,
-      "sha256": "99311e402be6846625e64a7acb00091ed718fcdac04fb4274c42dcb52666f749"
+      "bytes": 9294,
+      "sha256": "5fc981ad0307c2cd9d56aa44c3557c6e7b394312d4f31e338daf2abee92bbde1"
     },
     "topSilhouette": {
       "file": "object292_top_silhouette.png",
@@ -12713,15 +12713,15 @@
       "height": 128,
       "mime": "image/png",
       "bytes": 4155,
-      "sha256": "b88f5159de3c7d4ef37f996c6813ea7226afc8b441b8329c3d82523de9a8f9a1"
+      "sha256": "7048c585f9930081d79247a52c6557fb376048fe811a66ff303fab88623b37db"
     },
     "armorSide": {
       "file": "object292_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26900,
-      "sha256": "9583a6b5b41bad04cb1d8865047b7c919de6bb77b793ba3fdfe94f9e798ef551"
+      "bytes": 26892,
+      "sha256": "4eb8e14b9d82244f1a0b7b955edbf8a3e2286da686a7ec852d5acc3e300442cc"
     },
     "modulesSide": {
       "file": "object292_modules_side.webp",
@@ -12729,15 +12729,15 @@
       "height": 512,
       "mime": "image/webp",
       "bytes": 21360,
-      "sha256": "a237c7282e3b3b02d57166253c4cfb491bb37a5a3cb4664f68bffe849fb4d9e0"
+      "sha256": "e4338c7d3358e9b846811390de728c65ca42f61c2399b8c08758ab3fb347e1f2"
     },
     "crewSide": {
       "file": "object292_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18474,
-      "sha256": "766cc21fd94ee9a9eea3fd4c813e75b31b4f433bf68917dd526c6d6eba8688d4"
+      "bytes": 18468,
+      "sha256": "71a7d262e3209d12d402d3cdde9ec617e792d1c055c235cd0446ed0380f62be3"
     },
     "markings": {
       "file": "object292_markings.png",

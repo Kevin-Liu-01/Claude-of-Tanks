@@ -53,7 +53,8 @@ const movingTriangles = [
   {
     mesh: 'gunMountDark',
     label: 'marked thermal-clamp face',
-    points: [[-0.13649, -0.05115, 2.545], [-0.10946, -0.10729, 2.545], [0, -0.020, 2.545]],
+    // on the bore since gun-collar-fleet-280 (it stood 20 mm under it)
+    points: [[-0.13649, -0.03115, 2.545], [-0.10946, -0.08729, 2.545], [0, 0, 2.545]],
   },
 ];
 

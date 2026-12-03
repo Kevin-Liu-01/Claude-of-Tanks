@@ -974,9 +974,11 @@ function buildAMX40(P: FranceBuilderPort): void {
   // fabric boot tapering from a wide toothed ring): the ring and the boot keep the 267 flare over the top and sides
   // (0.43 m across) but are shallower underneath, their feet at -0.144 and -0.135 (gun frame), so the whole gun keeps
   // its depression over the front roof corners; the boot tapers round onto sleeve A.
+  // gun-collar-fleet-280 (Kevin 2026-12-01, option C): the boot's end section closes round on the bore (it stood 10 mm
+  // aside and 5 mm up), at r .120, the largest bore circle inside the old section; the ring and the rest stay 268's.
   P.addGunExtraDark(loftZ([bootRing(1.05, 0.215, 0.25, 0.149, 1.20), bootRing(1.11, 0.215, 0.25, 0.149, 1.20)]));  // mounting ring
   P.add('gunMountCanvasSkin', loftZ([bootRing(1.11, 0.200, 0.200, 0.140), bootRing(1.45, 0.155, 0.155, 0.134),
-    bootRing(1.63, 0.132, 0.132, 0.132)]));                                     // canvas boot
+    eggRing(1.63, 0, 0, 0.120, 0.120, 0.120)]));                                // canvas boot
   P.add('gunMountCanvasSkin', loftZ([bootRing(1.24, 0.188, 0.188, 0.142), bootRing(1.28, 0.188, 0.188, 0.142)])); // its fold
   P.addGunExtra(cylZ(0.12, 0.16, P.q ? 18 : 12), -0.03, 0, 0.72);              // shorter left trunnion shoulder
   // LLLTV/thermal camera box on the mantlet LEFT (print Object_5:

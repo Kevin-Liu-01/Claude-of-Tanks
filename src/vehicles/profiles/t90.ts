@@ -673,7 +673,8 @@ function finishT90BurlakNative2026(P: T90BuilderPort): void {
   // inside the mature T-90A muzzle envelope.
   P.add('gun', cylZ(0.105, 1.36, 18), 0, 0, 1.22);
   P.add('gun', cylZ(0.082, 2.34, 18), 0, 0, 3.05);
-  for (const z of [0.56, 1.90, 2.18, 3.02, 4.18]) P.add('gunDark', cylZ(z < 2 ? 0.116 : 0.098, 0.030, 16), 0, 0, z);
+  // gun-collar-fleet-280 (Main 2026-12-01, class C): the band at 3.02 is gone; no census camera saw it (the other four are seen).
+  for (const z of [0.56, 1.90, 2.18, 4.18]) P.add('gunDark', cylZ(z < 2 ? 0.116 : 0.098, 0.030, 16), 0, 0, z);
   P.gunG.scale.z = 0.955;
   // 267: the trunnion stays where the 266 rig drew it (80 mm over the T-90A seat, seen through the retired 0.85
   // section squash), so the combat frame (t90MarkFrames.ts) and the gun-pitch curve (turretScaleGunPitch.ts) still

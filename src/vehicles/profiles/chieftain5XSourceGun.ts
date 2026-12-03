@@ -15,7 +15,7 @@ function rootHood(): THREE.BufferGeometry {
   return sectionSolid(rows.map(([z, width, low, top]) => ({ z,
     ring: Array.from({ length: 24 }, (_, i): [number, number] => {
       const a = -Math.PI / 2 + i * Math.PI / 12;
-      return [-.0022 + width * Math.cos(a), (top + low) / 2 + (top - low) / 2 * Math.sin(a)];
+      return [width * Math.cos(a), (top + low) / 2 + (top - low) / 2 * Math.sin(a)];
     }),
   })));
 }
@@ -36,7 +36,9 @@ function collar(radius: number, length: number): THREE.BufferGeometry {
 }
 
 export function addChieftain5XSourceGun(P: TankBuilderPort, trunnion: Point): void {
-  P.add('gunMount', rootHood().translate(-trunnion[0], -trunnion[1], -trunnion[2]));
+  // The L11 root hood is symmetric about the bore: centred on the gun's own x (it stood 5.9 mm to the side, with no
+  // source for the offset; gun-collar-fleet-280). Its egg profile in height is the measured shape and stays.
+  P.add('gunMount', rootHood().translate(0, -trunnion[1], -trunnion[2]));
   P.add('gun', outerBarrel(trunnion[2], P.q ? 40 : 24));
   for (const [z, radius, length] of [[2.342, .146, .014], [4.318, .140, .050],
     [5.291, .140, .050], [6.458, .127, .048]]) {
