@@ -16,7 +16,7 @@ import { Listeners } from '../transport/transport.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
 import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
-import { waitFor } from '../../../tools/receipt-wait.mjs';
+import { createReceiptClock, waitFor } from '../../../tools/receipt-wait.mjs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
@@ -223,17 +223,26 @@ console.log('matchSessionP2p.selftest: the host boot and its reports, the start 
     transport: { reconnect: { initialDelayMs: 10, maxDelayMs: 20, factor: 1, jitterFraction: 0, windowMs: 1500, attemptTimeoutMs: 400 } },
     p2p: { createPeerConnection: world.createPeerConnection, manifestBase: null, tier: 'desktop', countdownS: 1 },
   });
-  peer.onPhase((change) => phases.push(change.phase));
+  const lostDetails = [];
+  peer.onPhase((change) => { phases.push(change.phase); if (change.phase === 'lost') lostDetails.push(change.detail); });
   peer.start();
   transport.deliver({ type: 'room_state', payload: { room: snapshotWith({ transport: 'p2p', hostId: 'other', generation: 1, since: 2000 }) } });
   transport.deliver({ type: 'match_start', payload: { matchId, round: 1, mapId: 'verdant', mode: 'standard', seed: 7, seat: 0, team: 'alpha', seatToken: token, matchUrl: p2pMatchUrl(roomCode, 1), hostId: 'other', expiresAt: Date.now() + 3_600_000 } });
   await until(() => peer.phase === 'match', 'the peer entered');
   assert.equal(peer.role, 'peer');
-  const started = performance.now();
+  // (arch-38, Main's K5 ruling) the reason first: the session says it gave up for want of a connection (the link window,
+  // not a boot failure or a match end). The window's lower bound stays on wall time (load only lengthens it); its upper
+  // bound counts the time this receipt had (tools/receipt-wait.mjs), so a starved machine cannot turn it red.
+  const clock = createReceiptClock();
+  clock.start();
+  const started = clock.now();
   await until(() => transport.outbound.some((envelope) => envelope.type === 'room_signal' && envelope.payload.kind === 'offer'), 'an offer left for the host');
   await until(() => peer.phase === 'lost', 'the session gives up at the window', 6000);
-  const waitedMs = performance.now() - started;
-  assert.ok(waitedMs >= 1000 && waitedMs < 5000, `bounded by the link window (${Math.round(waitedMs)} ms)`);
+  const waitedMs = clock.now() - started, hadMs = clock.hadSince(started);
+  clock.stop();
+  assert.match(lostDetails[0] ?? '', /^no connection for \d+ ms$/, `it gave up at the link window (${lostDetails[0]})`);
+  assert.ok(waitedMs >= 1000, `it waited out the link window (${Math.round(waitedMs)} ms)`);
+  assert.ok(hadMs < 5000, `and gave up within it (${Math.round(hadMs)} ms had, ${Math.round(waitedMs)} ms of wall)`);
   assert.ok(transport.outbound.filter((envelope) => envelope.type === 'room_signal' && envelope.payload.kind === 'offer').length >= 2, 'it re-offered before giving up');
   assert.equal(phases.filter((phase) => phase === 'lost').length, 1);
   assert.equal(peer.stats().p2p?.migrating ?? false, false, 'nothing left migrating');

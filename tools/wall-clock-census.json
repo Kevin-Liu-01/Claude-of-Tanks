@@ -33,12 +33,6 @@
     "K5"
    ]
   },
-  "src/mp/session/matchSessionP2p.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
   "src/mp/wire/matchBuild.selftest.mjs": {
    "status": "kept",
    "kinds": [

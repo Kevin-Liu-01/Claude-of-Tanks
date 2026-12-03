@@ -1038,3 +1038,10 @@ One entry per round: what was found, what changed, the checks run and what the p
   (starvation-meter's threadCpuMs), the same 20 s; the wall time is printed, never judged. Planted, under the starver
   (2 of every 1000 ms run): the old form fails (52 s of wall against its 20 s), the new one passes (127 ms of CPU in
   59 s of wall). Quiet: 103 ms of CPU, 389 ms of wall.
+- matchSessionP2p's link window (20/n; Main's K5 ruling): the reason first, the session's `lost` detail
+  (`no connection for N ms`: the link window, not a boot failure or a match end); the window's lower bound stays on
+  wall time (load only lengthens it), its upper bound reads a receipt clock's time had. Passes quiet. Under the starver
+  (10 of every 1000 ms) both forms failed alike on a later assert, "it re-offered before giving up": at 1 % CPU the
+  product's own 1.5 s wall-time window closes before a second offer leaves. That is the product's wall rule meeting
+  extreme starvation, not this receipt's measure, and the old form's 5 s bound passed there too, so no planted
+  failure of the old form reproduces.
