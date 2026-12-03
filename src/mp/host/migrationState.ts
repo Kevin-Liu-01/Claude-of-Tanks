@@ -120,7 +120,8 @@ export interface MigrationKeyframe {
  * could otherwise be elected and read a keyframe written to another shape. Bump it with any change to what the extras or
  * the checkpoint carry.
  */
-export const MIGRATION_KEYFRAME_LAYOUT = 1;
+// 2 (sword-tanks-281): the extras' blade (MigrationEntityExtras.blade), Sword Tanks' blade state.
+export const MIGRATION_KEYFRAME_LAYOUT = 2;
 
 export function encodeMigrationKeyframe(keyframe: MigrationKeyframe): Uint8Array {
   const packet = encodeMessage(buildSnapshotPacket(keyframe.frame, null));
@@ -1067,6 +1068,12 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
       if (lifeGoesOn && Number.isFinite(extras.airSpinReadyIn)) {
         entity.airSpinReadyS = actor.authority.timeS + Math.max(0, extras.airSpinReadyIn! - gapS - tailS);
       }
+      // Sword Tanks' blade (sword-tanks-281): whole where the play goes on from the keyframe; across a gap its last sweep
+      // was another pose's, so it lays on as it was and sweeps afresh from its next step
+      if (lifeGoesOn && extras.blade) {
+        entity.blade = structuredClone(extras.blade);
+        if (gapS > 0 || tailS > 0) entity.blade.ready = false;
+      }
       // the hull exact (276; restoreHull): from its own row rounded, the old host's hull to the bit (a boost mid-burn, the
       // spin and drift it gave and the boosts spent among it); from a newer row, its drive (the turn rate, the slew, the
       // bloom, the spool), the boosted flight with its burn aged by the gap, and held input
@@ -1696,6 +1703,8 @@ export function captureEntityExtras(actor: MatchActor): MigrationEntityExtras[] 
       if (turboReadyIn > 0) extras.turboReadyIn = turboReadyIn;
       const airSpinReadyIn = leftOf(entity.airSpinReadyS ?? -Infinity, timeS);
       if (airSpinReadyIn > 0) extras.airSpinReadyIn = airSpinReadyIn;
+      // Sword Tanks' blade, whole (sword-tanks-281): its deadlines are on the battle clock, which the keyframe carries exact
+      if (entity.blade) extras.blade = structuredClone(entity.blade);
       const hull = packHull(entity as unknown as HullHolder);
       if (hull) extras.hull = hull;
       const way = entity.aiCtl?.captureDrive?.();

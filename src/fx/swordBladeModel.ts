@@ -1,0 +1,245 @@
+/**
+ * swordBladeModel.ts — Sword Tanks' blade as drawn (sword-tanks-281; owner 2026-12-02: the blade replaces the barrel).
+ * One procedural blade for every hull, fitted to its rig: the barrel's recoil group hidden, the blade seated in the gun
+ * group from the mantlet face out to the simulation's tip (SwordRules.lengthM from the trunnion, sim/swordBlades.ts), so
+ * what is drawn is what strikes. A turretless hull (a casemate) gets a pivot post on its roof at the armour's turret
+ * pivot, the blade on it, since the blade there turns all the way round whatever its gun could.
+ *
+ * The blade stands on its edge (owner 2026-12-02, from the stills: 'vertical', the flat to the sides), so a blade seen
+ * from a flank, as a parry sees it, reads broad. A lens section (thick at the spine, thin at the edges), tapering to a
+ * clipped point; a darker fuller down the middle; a bright bevel on each edge in the team's tint; a crossguard collar
+ * where the barrel met the mantlet.
+ *
+ * Rendering only (three's own math): the simulation never reads it.
+ */
+import * as THREE from 'three';
+import type { BladeMount } from '../sim/bladeMount.ts';
+
+export interface SwordBladeOptions {
+  /** From the trunnion (the gun group's origin) to the tip, m: SwordRules.lengthM. */
+  lengthM: number;
+  /** The team's tint for the edge bevels. */
+  edgeColor?: THREE.ColorRepresentation;
+  /** How the flat lies: 'vertical' (the flat to the sides, broad from a flank: the owner's pick, the default) or
+   * 'horizontal' (the edges to the sides, leading a traverse; the stills' comparison). */
+  flat?: 'horizontal' | 'vertical';
+}
+
+const STEEL = 0x8f989f;
+const FULLER = 0x6d747b;
+const GUARD = 0x2f3337;
+
+/** The blade's half width (m) at a fraction `u` of its length from the guard: broad at the base, a clipped point. */
+function halfWidthAt(u: number, baseHalf: number): number {
+  if (u < 0.82) return baseHalf * (1 - 0.28 * u);
+  // the clip: the last 18 % runs to the point
+  const k = (u - 0.82) / 0.18;
+  return baseHalf * (1 - 0.28 * 0.82) * (1 - k);
+}
+
+/**
+ * The blade body along +Z from z0 to z1: a lens section (spine thickness `spine`, edges `edge`) at `rings` stations.
+ * Vertices per station: left edge, upper spine, right edge, lower spine (a rhombus), so the faces catch light as two
+ * bevels a side.
+ */
+function bladeBody(z0: number, z1: number, baseHalf: number, spine: number, rings = 24): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const index: number[] = [];
+  for (let i = 0; i <= rings; i++) {
+    const u = i / rings, z = z0 + (z1 - z0) * u;
+    const half = Math.max(0.004, halfWidthAt(u, baseHalf)), t = Math.max(0.004, spine * (1 - 0.65 * u)) / 2;
+    positions.push(-half, 0, z, 0, t, z, half, 0, z, 0, -t, z);
+  }
+  for (let i = 0; i < rings; i++) {
+    const a = i * 4, b = (i + 1) * 4;
+    for (let s = 0; s < 4; s++) {
+      const s1 = (s + 1) % 4;
+      index.push(a + s, b + s, a + s1, a + s1, b + s, b + s1);
+    }
+  }
+  // the base cap
+  index.push(0, 1, 2, 0, 2, 3);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(index);
+  const flat = geometry.toNonIndexed();
+  flat.computeVertexNormals();
+  geometry.dispose();
+  return flat;
+}
+
+/** A thin strip along each edge (the bevel), from z0 to z1, following the taper; raised a hair over the faces. */
+function edgeStrips(z0: number, z1: number, baseHalf: number, rings = 24): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const band = 0.05;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < rings; i++) {
+      const u0 = i / rings, u1 = (i + 1) / rings;
+      const za = z0 + (z1 - z0) * u0, zb = z0 + (z1 - z0) * u1;
+      const ha = halfWidthAt(u0, baseHalf), hb = halfWidthAt(u1, baseHalf);
+      for (const y of [0.0015, -0.0015]) {
+        const ia = side * Math.max(0, ha - band), ib = side * Math.max(0, hb - band);
+        positions.push(side * ha, y, za, ia, y, za, side * hb, y, zb, ia, y, za, ib, y, zb, side * hb, y, zb);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** The blade, its guard at z0 (the mantlet face) and its tip at `lengthM`, along +Z of its parent. */
+export function createSwordBlade(z0: number, options: SwordBladeOptions): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'sword_blade';
+  const length = options.lengthM - z0;
+  const baseHalf = 0.29, spine = 0.09, guardDepth = 0.16;
+  const bladeStart = z0 + guardDepth;
+  const steel = new THREE.MeshStandardMaterial({ color: STEEL, metalness: 0.6, roughness: 0.42 });
+  const fullerMat = new THREE.MeshStandardMaterial({ color: FULLER, metalness: 0.85, roughness: 0.45 });
+  const guardMat = new THREE.MeshStandardMaterial({ color: GUARD, metalness: 0.7, roughness: 0.5 });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: options.edgeColor ?? 0xd8dde2, metalness: 0.6, roughness: 0.2,
+    emissive: options.edgeColor ?? 0x000000, emissiveIntensity: options.edgeColor ? 0.35 : 0, side: THREE.DoubleSide });
+  const body = new THREE.Mesh(bladeBody(bladeStart, options.lengthM, baseHalf, spine), steel);
+  body.name = 'sword_blade_body';
+  // the fuller: a darker groove down the first two thirds, on both faces
+  const fullerLength = (options.lengthM - bladeStart) * 0.62;
+  for (const y of [1, -1]) {
+    const fuller = new THREE.Mesh(new THREE.PlaneGeometry(0.07, fullerLength), fullerMat);
+    fuller.rotation.x = -Math.PI / 2 * y;
+    fuller.position.set(0, y * (spine / 2 - 0.004), bladeStart + 0.15 + fullerLength / 2);
+    fuller.name = 'sword_blade_fuller';
+    group.add(fuller);
+  }
+  const edges = new THREE.Mesh(edgeStrips(bladeStart, options.lengthM, baseHalf), edgeMat);
+  edges.name = 'sword_blade_edges';
+  // the guard where the barrel met the mantlet: a round collar (a tsuba) and a short sleeve behind it
+  const guard = new THREE.Mesh(new THREE.CylinderGeometry(baseHalf + 0.16, baseHalf + 0.16, guardDepth * 0.6, 28), guardMat);
+  guard.rotation.x = Math.PI / 2;
+  guard.position.set(0, 0, z0 + guardDepth * 0.7);
+  guard.name = 'sword_blade_guard';
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, guardDepth + 0.1, 16), guardMat);
+  sleeve.rotation.x = Math.PI / 2;
+  sleeve.position.set(0, 0, z0 + guardDepth / 2 - 0.05);
+  sleeve.name = 'sword_blade_sleeve';
+  // the flat: the body, its edges and fullers banked a quarter turn about the blade's axis for 'vertical'
+  const flatG = new THREE.Group();
+  flatG.name = 'sword_blade_flat';
+  flatG.add(body, edges);
+  for (const child of [...group.children]) if (child.name === 'sword_blade_fuller') flatG.add(child);
+  if ((options.flat ?? 'vertical') === 'vertical') flatG.rotation.z = Math.PI / 2;
+  group.add(flatG, guard, sleeve);
+  group.userData.swordLengthM = length;
+  group.userData.swordEdge = edgeMat;
+  return group;
+}
+
+/** The z of the gun group's own geometry nearest the muzzle (the mantlet's face), from its meshes outside the recoil group. */
+function mantletFaceZ(gunG: THREE.Object3D, recoilG: THREE.Object3D | null): number {
+  const box = new THREE.Box3(), part = new THREE.Box3();
+  gunG.updateMatrixWorld(true);
+  const toGun = new THREE.Matrix4().copy(gunG.matrixWorld).invert();
+  gunG.traverse((object) => {
+    if (recoilG && (object === recoilG || isInside(object, recoilG))) return;
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+    mesh.geometry.computeBoundingBox();
+    part.copy(mesh.geometry.boundingBox!).applyMatrix4(new THREE.Matrix4().multiplyMatrices(toGun, mesh.matrixWorld));
+    box.union(part);
+  });
+  return box.isEmpty() ? 0.4 : Math.min(1.2, Math.max(0.2, box.max.z));
+}
+
+function isInside(object: THREE.Object3D, ancestor: THREE.Object3D): boolean {
+  for (let o: THREE.Object3D | null = object.parent; o; o = o.parent) if (o === ancestor) return true;
+  return false;
+}
+
+export interface FittedSwordBlade {
+  readonly blade: THREE.Group;
+  /** The group the blade turns with (the gun group, or a casemate's roof pivot). */
+  readonly mount: THREE.Object3D;
+  /** A casemate's roof pivot: its yaw and the blade's pitch, hull-relative (rad); nothing where the turret carries it. */
+  setLay(yaw: number, pitch: number): void;
+  /** The edge bevels' tint (the viewer's ally or enemy colour). */
+  setEdgeColor(color: number): void;
+  dispose(): void;
+}
+
+/**
+ * Fits the blade to a built tank's rig (tankFactoryCore's rig_turret / rig_gun / rig_recoil): the recoil group hidden,
+ * the blade in the gun group from the mantlet face. A turretless hull's blade stands on a roof post at `turretPivot`
+ * with the gun's pivot offset, turned by setLay. Returns null for a rig with no gun group.
+ */
+export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions & { mount: BladeMount }): FittedSwordBlade | null {
+  const gunG = root.getObjectByName('rig_gun');
+  if (!gunG) return null;
+  const recoilG = root.getObjectByName('rig_recoil') ?? null;
+  const face = mantletFaceZ(gunG, recoilG);
+  if (recoilG) recoilG.visible = false;
+  // a casemate's gun is built into its hull (the hullGun buckets, tankFactoryCore.ts) with its muzzle group: hidden too
+  const hidden: THREE.Object3D[] = [];
+  const turretless = options.mount.roofPost;
+  if (turretless) {
+    root.traverse((object) => {
+      if (object.visible && (object.name === 'hullGun' || object.name === 'hullGunDark' || object.name === 'rig_muzzle'
+        || object.name.startsWith('muzzleBore'))) hidden.push(object);
+    });
+    for (const object of hidden) object.visible = false;
+  }
+  let mount: THREE.Object3D = gunG;
+  let yawG: THREE.Object3D | null = null;
+  const extras: THREE.Object3D[] = [];
+  if (turretless) {
+    // the roof post (sim/bladeMount.ts): a squat drum on the hull's top over the turret pivot, the blade at
+    // its trunnion; the simulation's frame, hull · T(pivot) · Ry(yaw) · T(trunnion) · Rx(−pitch)
+    const hullG = root.getObjectByName('rig_hull') ?? root;
+    const { pivot, trunnion } = options.mount;
+    yawG = new THREE.Group();
+    yawG.name = 'sword_roof_pivot';
+    yawG.position.set(pivot[0], pivot[1], pivot[2]);
+    const drumMat = new THREE.MeshStandardMaterial({ color: GUARD, metalness: 0.6, roughness: 0.55 });
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.52, trunnion[1] + 0.05, 24), drumMat);
+    drum.position.y = (trunnion[1] + 0.05) / 2 - 0.05;
+    drum.name = 'sword_roof_drum';
+    yawG.add(drum);
+    const pitchG = new THREE.Group();
+    pitchG.name = 'sword_roof_trunnion';
+    pitchG.position.set(trunnion[0], trunnion[1], trunnion[2]);
+    yawG.add(pitchG);
+    hullG.add(yawG);
+    extras.push(yawG);
+    mount = pitchG;
+  }
+  const blade = createSwordBlade(turretless ? 0.25 : face, options);
+  mount.add(blade);
+  return {
+    blade,
+    mount,
+    setLay(yaw: number, pitch: number) {
+      if (!yawG) return;
+      yawG.rotation.y = yaw;
+      mount.rotation.x = -pitch;
+    },
+    setEdgeColor(color: number) {
+      const edge = blade.userData.swordEdge as THREE.MeshStandardMaterial;
+      if (edge.color.getHex() === color) return;
+      edge.color.setHex(color);
+      edge.emissive.setHex(color);
+      edge.emissiveIntensity = 0.35;
+    },
+    dispose() {
+      if (recoilG) recoilG.visible = true;
+      for (const object of hidden) object.visible = true;
+      blade.removeFromParent();
+      for (const extra of extras) extra.removeFromParent();
+      for (const holder of [blade, ...extras]) holder.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.geometry.dispose();
+        (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach((m) => m.dispose());
+      });
+    },
+  };
+}

@@ -4,6 +4,7 @@ import { SIM_DT, createTankState, updateTank } from '../../sim/movement.ts';
 import { ENTITY_FLAGS, quantizeAngle, quantizePosition, quantizeVelocity, zeroEntityRow } from '../wire/index.ts';
 import { captureMovementCheckpoint } from './movementCheckpoint.ts';
 import { DEFAULT_CORRECTION_POLICY, LocalPredictor } from './prediction.ts';
+import { SWORD_TANKS_SWORD } from '../../sim/matchRuleset.ts';
 
 const SPEC = {
   enginePowerHp: 1500, weightTons: 60, topSpeedKmh: 65, reverseSpeedKmh: 30, hullTraverseDegS: 42,
@@ -23,8 +24,8 @@ function createReference(x = 0, z = 0, yaw = 0) {
   return { spec: SPEC, state, combat: null, input: { throttle: 0, steer: 0, brake: false, aimLocked: true, aimPoint: new Vector3(0, 0, 500) } };
 }
 
-function control(tick, { throttle = 0, steer = 0, brake = false, aimYaw = 0, fire = false } = {}) {
-  return { tick, throttle, steer, brake, fire, aimLocked: true, aimYaw, aimPitch: 0, aimDistance: 500, shellSlot: 0, fireSeq: 0, actionSeq: 0, actionBits: 0 };
+function control(tick, { throttle = 0, steer = 0, brake = false, aimYaw = 0, fire = false, aimLocked = true } = {}) {
+  return { tick, throttle, steer, brake, fire, aimLocked, aimYaw, aimPitch: 0, aimDistance: 500, shellSlot: 0, fireSeq: 0, actionSeq: 0, actionBits: 0 };
 }
 
 function applyControl(entity, c) {
@@ -438,6 +439,32 @@ function maxStep(presented, from = 1) {
   p.reconcile({ tick: 6, row: rowOf(here), viewer: noCheckpoint }, () => null, 6);
   assert.equal(p.simulationState._body.tumbling, false, 'a row without a rigid bit is a supported hull');
   assert.equal(p.simulationState.overturned, false);
+}
+
+// ------------------------------------------------------------ Sword Tanks: the own blade is predicted at the mode's lay
+// (sword-tanks-281) the turret is the blade: the authority lays it at 180°/s whatever the hull's own traverse (40°/s
+// here), and a room's prediction world carries the lay, so the own blade swings where the authority's does. Control:
+// a predictor without the lay turns the turret at the hull's own rate and lags the authority's blade.
+{
+  const script = (tick) => ({ throttle: tick > 20 ? 0.6 : 0, aimLocked: false, aimYaw: Math.floor(tick / 45) % 2 ? 1.4 : -1.4 });
+  const armed = (server) => { server.modeSword = SWORD_TANKS_SWORD; };
+  const run = (world) => {
+    const predictor = new LocalPredictor(SPEC, world);
+    let worst = 0;
+    // every tick once the first row seeded the predictor: the predicted turret against the authority's at the same tick
+    const onTick = (tick, p, server) => {
+      if (tick > 10) worst = Math.max(worst, Math.abs(p.simulationState.turretYaw - server.state.turretYaw));
+    };
+    const { server } = simulate({ ticks: 240, script, lagTicks: 7, predictor, beforeServerStep: armed, onTick });
+    return { predictor, server, worst };
+  };
+  const sword = run({ heightField: FIELD, sword: SWORD_TANKS_SWORD });
+  // within the row's angle quantum: each rewind starts from the rounded turret
+  assert.ok(sword.worst < 2 * Math.PI / 65536, `the predicted blade is the authority's, within the row's angle quantum (${sword.worst})`);
+  const stats = sword.predictor.getStats();
+  assert.equal(stats.hardSnaps, 0, 'no snap');
+  const plain = run({ heightField: FIELD });
+  assert.ok(plain.worst > 0.2, `control: without the lay the predicted turret lags the authority's blade (${plain.worst.toFixed(3)} rad)`);
 }
 
 console.log('mp prediction: exact replay with matching controls, divergence corrected inside the 110/160/75 ms envelopes with ≤ 0.2 m releases, hard snap at 7 m, death/respawn, resting hold, disclosed hulls met where the authority had them (a stale lane, a straight and a turning ram), a hull resting on a roof replayed on it, collision adapter pass');

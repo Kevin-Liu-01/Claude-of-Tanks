@@ -20,7 +20,7 @@ import { shotAccuracy } from './battleReportMedia.ts';
 export type EndStatId =
   | 'dealt' | 'kills' | 'accuracy' | 'spotted' | 'assist' | 'blocked' | 'received' | 'modules' | 'pens' | 'deaths'
   | 'fired' | 'hits' | 'flags' | 'returns' | 'goals' | 'zones' | 'wave' | 'sectors' | 'rescued' | 'troopsLost'
-  | 'callIns' | 'strikeKills' | 'aircraftDown' | 'droneKills' | 'weapon' | 'role';
+  | 'callIns' | 'strikeKills' | 'aircraftDown' | 'droneKills' | 'ringouts' | 'weapon' | 'role';
 
 /** A roster column after the combatant: the row's kills, its deaths (reviving modes only), its objective (the mode's
  *  per-row scoring, flags or goals), its damage. The survival mark always closes the row. */
@@ -70,6 +70,10 @@ export const END_SCREEN_MODES: Readonly<Record<GameModeId, EndScreenModeView>> =
   // Combined Arms (combined-arms-276): Air Support's sector battle, with the drone's kills beside the call-ins'
   combined_arms: view({ tiles: ['zones', 'kills', 'callIns', 'droneKills', 'strikeKills', 'dealt'], details: ['accuracy', 'pens', 'received'],
     headline: 'mode' }),
+  // Sword Tanks (sword-tanks-281): blades only, no rounds: what the blade dealt and took, no accuracy or penetrations
+  // (Main's ruling 2: a knock off a drop scores, the ring-out) the ring-outs in the spotting assist's place, a figure a
+  // melee hardly earns
+  sword_tanks: view({ tiles: ['kills', 'ringouts', 'dealt', 'received', 'deaths', 'spotted'], details: [] }),
   // a practice or tutorial session keeps no record; when one does show the report it reads as a standard battle's
   proving_ground: view({ tiles: ['dealt', 'kills', 'accuracy', 'pens', 'fired', 'blocked'], details: ['modules', 'received'] }),
   training: view({ tiles: ['dealt', 'kills', 'accuracy', 'spotted', 'assist', 'blocked'] }),
@@ -165,6 +169,7 @@ export function endStatValue(id: EndStatId, sum: EndStatSource, words: Readonly<
     }
     case 'aircraftDown': return { value: facts.aircraftDown };
     case 'droneKills': return { value: n(facts.sourceKills.drone) };
+    case 'ringouts': return { value: n(facts.sourceKills.ringout) };
     case 'weapon': return report?.weaponStage ? { text: `${report.weaponStage.index} / ${report.weaponStage.total}`, fraction: [report.weaponStage.index, report.weaponStage.total] } : null;
     case 'role':
       if (sum.mode === 'juggernaut') return report?.boss ? { text: report.boss.isPlayer ? words.juggernaut : words.hunter } : null;
@@ -185,7 +190,7 @@ export function headlineScore(view: EndScreenModeView, report: ModeEndReport | n
 
 /** The outcome reasons that have their own line, by result (endScreen.outcome.<reason>.<result>). */
 export const OUTCOME_REASONS: Readonly<Record<string, readonly ('victory' | 'defeat')[]>> = Object.freeze({
-  flag_limit: ['victory', 'defeat'], score_limit: ['victory', 'defeat'], drone_score_limit: ['victory', 'defeat'],
+  flag_limit: ['victory', 'defeat'], score_limit: ['victory', 'defeat'], kill_limit: ['victory', 'defeat'],
   goal_limit: ['victory', 'defeat'], line_held: ['victory', 'defeat'], assault_overrun: ['victory', 'defeat'],
   horde_overrun: ['defeat'], juggernaut_destroyed: ['victory', 'defeat'], juggernaut_survived: ['victory', 'defeat'],
   weapon_ladder_complete: ['victory', 'defeat'], escort_extracted: ['victory'], escort_lost: ['defeat'], escort_time_expired: ['defeat'],

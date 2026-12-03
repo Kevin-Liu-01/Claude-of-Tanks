@@ -695,6 +695,101 @@ async function modeBattle(authorityWorld, pageWorld, ticks, perturb) {
   exercised.zoneOwners = [...exercised.zoneOwners];
   return { divergence, exercised, shed: shed.id, foe: foe.id };
 }
+// ---- Sword Tanks (sword-tanks-281): the blades on both drivers -----------------------------------------------------
+// The own hull closes on a real-AI bot (the melee layer, game/botSword.ts, on both drivers) and swings its blade through
+// it, 70 degrees past one way then the other; both hulls, their blades (stall, sweep, cooling) and hit points compared
+// byte for byte every tick. Control: the own blade's stall a billionth off on the page, caught there.
+const SWORD_TICKS = 2400;
+async function runSwordBattle(ticks, perturb = null) {
+  return withWorlds(async (authorityWorld, pageWorld) => {
+    const authored = pageWorld.heightField._layout.spawns;
+    const spawnOf = (point) => ({ pos: [point.x, pageWorld.heightField.getHeightAt(point.x, point.z), point.z], yaw: point.yaw ?? 0 });
+    pageWorld.spawnPoints = { player: spawnOf(authored.player), enemies: authored.enemies.map(spawnOf) };
+    const game = createGameState({ rosterSeed: 3 });
+    game.mapId = MAP;
+    spawnTanks(game, { scene: { remove() {} } });
+    for (const entity of game.allTanks) entity.visual = { root: new Group(), setVisible() {}, syncFromState() {}, dispose() {} };
+    const previousDebug = globalThis.__DEBUG;
+    globalThis.__DEBUG = { flags: { forceRoster: [MODE_FOE_SPEC], rosterExact: true } };
+    try {
+      setupBattle(game, OWN_SPEC, pageWorld, { gameMode: 'sword_tanks', random: true, brain: null, deferVisuals: true, deferCamoRepaint: true, deferOpeningRoutes: false, seed: SEED });
+    } finally {
+      globalThis.__DEBUG = previousDebug;
+    }
+    const [own, foe] = game.tanks;
+    const match = createAuthoritativeMatch({ mapId: MAP, seed: SEED, countdownS: 0, gameMode: 'sword_tanks', worldCollision: authorityWorld, players: [
+      { id: own.id, specId: own.specId, team: 'alpha', equipment: [], camoBonus: own.camoBonus },
+      { id: foe.id, specId: foe.specId, team: 'bravo', bot: true },
+    ] });
+    match.onMatchReady();
+    const authorityOf = (entity) => match.entityById.get(entity.id);
+    // the fight starts on open ground in the village's east, 40 m apart, face to face
+    for (const [entity, at] of [[own, { x: 160, z: 120, yaw: 0 }], [foe, { x: 160, z: 160, yaw: Math.PI }]]) {
+      const state = authorityOf(entity).state;
+      state.pos.set(at.x, authorityWorld.heightField.getHeightAt(at.x, at.z) + 0.05, at.z);
+      state.yaw = at.yaw;
+    }
+    for (const entity of game.tanks) {
+      await betweenBuilds();
+      const authority = authorityOf(entity);
+      entity.visual = { root: new Group(), contactGeom: drawnContact(entity.specId), recoilKick() {}, setDestroyed() {}, syncFromState() {}, setVisible() {}, dispose() {} };
+      const pos = entity.state.pos;
+      Object.assign(entity.state, structuredClone({ ...authority.state, pos: undefined }), { pos });
+      pos.copy(authority.state.pos);
+      entity.input.aimPoint ??= new Vector3();
+      for (const state of [entity.state, authority.state]) if (state._sup) state._sup.x = NaN;
+    }
+    game.combatRng = mulberry32(SEED);
+    const bus = createBus(() => {});
+    const pageEmit = (type, payload) => bus.emit(type, payload);
+    const collider = createCollider(game, pageWorld);
+    const swing = (tick, self, other) => {
+      const dx = other.state.pos.x - self.state.pos.x, dz = other.state.pos.z - self.state.pos.z, dist = Math.hypot(dx, dz);
+      const toOther = Math.atan2(dx, dz);
+      let error = toOther - self.state.yaw;
+      error = Math.atan2(Math.sin(error), Math.cos(error));
+      const lay = dist < 14 ? toOther + (Math.floor(tick / 48) % 2 ? 1.2 : -1.2) : toOther;
+      const aim = { x: self.state.pos.x + 20 * Math.sin(lay), y: other.state.pos.y + 1, z: self.state.pos.z + 20 * Math.cos(lay) };
+      return { throttle: dist > 9 ? 1 : 0.3, steer: Math.max(-1, Math.min(1, error * 2)), brake: false, fire: false, shellSlot: 0,
+        actionBits: 0, aimLocked: false, ...encodeAimIntent(self.state.pos, aim) };
+    };
+    const bladeBytes = (entity) => JSON.stringify(entity.blade ?? null, (key, value) => (typeof value === 'number' ? hex(value) : value));
+    let divergence = null;
+    const exercised = { strikes: 0, ticks: 0 };
+    let lastHp = [own.combat.hp, foe.combat.hp];
+    for (let tick = 0; tick < ticks && !divergence; tick++) {
+      const authorityInput = swing(tick, authorityOf(own), authorityOf(foe)), pageInput = swing(tick, own, foe);
+      match.step({ dt: 1 / 60, inputs: new Map([[own.id, authorityInput]]) });
+      applyPlayerInput(own, pageInput, pageEmit);
+      simStep(game, bus, pageWorld, null, collider);
+      perturb?.(tick, own);
+      for (const entity of game.tanks) {
+        const page = hullBytes(entity), authority = hullBytes(authorityOf(entity));
+        const index = page.findIndex(([, value], i) => value !== authority[i][1]);
+        if (index >= 0) { divergence = { tick, hull: entity === own ? 'own' : 'bot', field: page[index][0] }; break; }
+        if (bladeBytes(entity) !== bladeBytes(authorityOf(entity))) { divergence = { tick, hull: entity === own ? 'own' : 'bot', field: 'blade' }; break; }
+      }
+      const hp = [own.combat.hp, foe.combat.hp];
+      if (hp[0] < lastHp[0] || hp[1] < lastHp[1]) exercised.strikes++;
+      lastHp = hp;
+      exercised.ticks = tick + 1;
+    }
+    return { divergence, exercised };
+  });
+}
+const SWORD_NUDGE = 900;
+await section('control: Sword Tanks, the own blade\'s stall a billionth off', async () => {
+  const nudged = await runSwordBattle(SWORD_NUDGE + 20, (tick, own) => { if (tick === SWORD_NUDGE && own.blade) own.blade.stallS += 1e-9; });
+  assert.deepEqual(nudged.divergence?.tick, SWORD_NUDGE, `the stall a billionth off at ${SWORD_NUDGE} is caught there (${JSON.stringify(nudged.divergence)})`);
+  return `caught at tick ${nudged.divergence.tick} (${nudged.divergence.field})`;
+});
+await section('Sword Tanks, byte-identical', async () => {
+  const sword = await runSwordBattle(SWORD_TICKS);
+  assert.equal(sword.divergence, null, `Sword Tanks parts the two drivers at ${JSON.stringify(sword.divergence)}`);
+  assert.ok(sword.exercised.strikes >= 2, `blades struck on both drivers alike (${sword.exercised.strikes} strikes)`);
+  return `${sword.exercised.ticks} ticks, ${sword.exercised.strikes} strikes`;
+});
+
 const MODE_NUDGE = 1200;
 let marsNudged = null;
 await section('control: Mars, the own heading a billionth off', async () => {

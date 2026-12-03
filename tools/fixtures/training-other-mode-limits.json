@@ -188,6 +188,19 @@
    "rulesetEnemies": null,
    "respawnS": null
   },
+  "sword_tanks": {
+   "allies": [
+    0,
+    40
+   ],
+   "enemies": [
+    1,
+    41
+   ],
+   "rulesetAllies": 4,
+   "rulesetEnemies": 5,
+   "respawnS": 4
+  },
   "turbo_ball": {
    "allies": [
     0,

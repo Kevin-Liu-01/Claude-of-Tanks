@@ -139,9 +139,11 @@ assert.equal(modeLaunchesDrones('not-a-mode'), false);
 assert.equal(modeCallsAirSupport(null), false);
 
 // ---- the catalog: appended to the wire's order, after Air Support in every list, with its own icon
-assert.equal(BATTLE_MODE_IDS.at(-1), 'combined_arms', 'a new battle mode is appended to the wire\'s order');
+// (sword-tanks-281) Sword Tanks after it, the newest: the wire's order and the presentation order both append
+assert.deepEqual(BATTLE_MODE_IDS.slice(-2), ['combined_arms', 'sword_tanks'], 'a new battle mode is appended to the wire\'s order');
 assert.equal(MODE_PRESENTATION_ORDER[MODE_PRESENTATION_ORDER.indexOf('air_support') + 1], 'combined_arms', 'Combined Arms follows Air Support');
-assert.deepEqual(MODE_PRESENTATION_ORDER.slice(0, -1), ['standard', 'drone', 'zone_control', 'capture_the_flag', 'frontline_assault',
+assert.equal(MODE_PRESENTATION_ORDER.at(-1), 'sword_tanks', 'Sword Tanks is appended to the presentation order');
+assert.deepEqual(MODE_PRESENTATION_ORDER.slice(0, -2), ['standard', 'drone', 'zone_control', 'capture_the_flag', 'frontline_assault',
   'turbo_ball', 'mars', 'endless_horde', 'gun_game', 'juggernaut', 'infected', 'realistic', 'ac130', 'air_support'],
   'the owner-ordered list (2026-10-25) is unchanged before it');
 assert.equal(GAME_MODE_DEFINITIONS.combined_arms.label, 'Combined Arms');
@@ -157,7 +159,7 @@ const ID_CHECK = new RegExp([
 ].join('|'), 'g');
 /** The id checks that stay, each about a mode's own battle or not a game mode at all: [file, count, why]. */
 const KEPT = [
-  ['src/sim/matchModes.ts', 1, "Drone's own battle: the 20-kill race (drone_score_limit), not its launch part"],
+  ['src/sim/matchModes.ts', 1, "Drone's own battle: the 20-kill race (kill_limit), not its launch part"],
   ['src/ui/hud.ts', 1, "Drone's own battle: its kill race's status line"],
   ['src/engine/watchCamera.ts', 3, "Watch's camera mode 'drone' (the spectator's flight), not a game mode"],
   ['src/game/watchController.ts', 2, "Watch's camera mode 'drone', not a game mode"],

@@ -16,7 +16,7 @@ import { Vector3 } from 'three';
 import { SIM_DT, createTankState, updateTank } from '../../sim/movement.ts';
 import { restoreHullBodyMode, setHullGrounded } from '../../sim/hullBodyMode.ts';
 import type {
-  MovementCollisionResolver, MovementCombatState, MovementHeightField, MovementSpec,
+  MovementCollisionResolver, MovementCombatState, MovementHeightField, MovementSpec, SwordLay,
   TankState,
 } from '../../sim/movement.ts';
 import type { AirSpinRules, RulesetPhysics } from '../../sim/matchRuleset.ts';
@@ -44,6 +44,8 @@ export interface PredictionWorld {
   /** The room's air spin (thrust-flips-277): a replayed flip or roll's burn shoves the hull by its rules, as the
    *  authority's does; absent = a mode without one. */
   airSpin?: AirSpinRules | null;
+  /** The room's blade lay (sword-tanks-281): the turret is the blade and turns by the mode's rates, as the authority's. */
+  sword?: SwordLay | null;
   /**
    * Called with the authority a reconciliation rewinds to, before the replay: the other rows of its frame are where the
    * authority had every disclosed hull at that tick (pose-continuity-280). The world collides the replay with them there
@@ -245,6 +247,7 @@ export class LocalPredictor {
     spec: MovementSpec; state: TankState; combat: MovementCombatState;
     modeSpeedMultiplier: number; modeGravityScale: number; modePhysics: RulesetPhysics | null; rigidGear: boolean;
     modeAirSpin: AirSpinRules | null;
+    modeSword: SwordLay | null;
     input: { throttle: number; steer: number; brake: boolean; aimLocked: boolean; aimPoint: Vector3 };
   };
   private readonly correction: Correction = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, turretYaw: 0, gunPitch: 0 };
@@ -294,6 +297,7 @@ export class LocalPredictor {
       spec, state, combat: { destroyed: false, modules: {}, crew: {}, equipMults: {} },
       modeSpeedMultiplier: 1, modeGravityScale: 1, modePhysics: world.physics ?? null, rigidGear: false,
       modeAirSpin: world.airSpin ?? null,
+      modeSword: world.sword ?? null,
       input: { throttle: 0, steer: 0, brake: false, aimLocked: false, aimPoint: state.aimPoint.clone() },
     };
     for (const name of VIEWER_MODULES) this.sim.combat.modules![name] = { state: 'ok' };

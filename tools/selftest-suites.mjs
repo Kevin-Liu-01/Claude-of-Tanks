@@ -129,10 +129,16 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/host/turboSpinMigration.selftest.mjs',
     // 2026-11-24 (bot-turbo-276): bots take Turbo and the belly boost through the action step, only where the mode carries them
     'src/sim/botTurboSpin.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281): the bots' melee layer: the swing crosses the target, the lunge lined up, a hard bot's guard
+    'src/game/botSword.selftest.mjs',
     // 2026-11-27 (thrust-boosts-279): boosts as plain force vectors, five a flight: the stepped climb under its cap, a side
     // boost's drift and roll without a return, two summing, the sixth refused, the plumes drawing the force applied, the
     // ground press, Turbo's butt burn in flight, a replay round trip and page/authority parity, planted controls
     'src/sim/thrustBoosts.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281): Sword Tanks' blade: the price by the struck face at the swept speed, a still or carried
+    // blade costs nothing (world-frame control), one stroke strikes once, a corner clipped inside one tick at 90 m/s closing
+    // and two blades through each other in one tick still strike and clash (end-of-tick controls), a duel replays to the bit
+    'src/sim/swordBlades.selftest.mjs',
     // 2026-11-25 (thrust-flips-277; thrust-boosts-279): a boost a force at a point on a rigid body: r x F about the centre
     // of mass, a constant burn and nothing after it, the centre of mass ballistic in flight, a replay from mid-burn
     'src/sim/hullThrusters.selftest.mjs',
@@ -2458,6 +2464,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'server/soakRams.selftest.mjs', // 2026-11-06 round 3 B8: the bot soak's ally gate and per-ram viewer check judge a staged battle with rams (the soak's own battles had none)
     'server/botModes.selftest.mjs',
     'server/botObjectives.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281): bots play Sword Tanks to a verdict on four seeds, every tank strikes, blades outkill rams
+    'server/swordBots.selftest.mjs',
     // 2026-10-16 (test-speed R9a): the 132 pacing matches play in eight one-thread shards; battlePacing merges their
     // records and judges them (the runner admits it last; it plays any share without records from this run).
     'server/battlePacingShard1.selftest.mjs',
@@ -2614,6 +2622,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/sim/bridgeDeckNavigation.selftest.mjs',
     // 2026-10-08 (modes lane): symmetric deployments on every map — rotations, clear, spaced, seated as is.
     'src/sim/deployment.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281, Main's ruling 2): Sword Tanks deploys 200 m apart on every map on the spawn receipts' ground
+    'src/sim/swordDeployment.selftest.mjs',
     'src/sim/matchModes.selftest.mjs',
     // 2026-10-03 (bots lane): the frontline attack regroups before the last sector.
     'src/sim/frontlineRegroup.selftest.mjs',

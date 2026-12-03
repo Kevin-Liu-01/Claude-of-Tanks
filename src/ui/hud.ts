@@ -9732,6 +9732,9 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
       // inline display: the wrapper's own display rule (contents / mobile column) would outrank [hidden]
       conSep.style.display = noConsumables ? 'none' : '';
       conBox.style.display = noConsumables ? 'none' : '';
+      // Sword Tanks (sword-tanks-281): no gun, so no rounds to choose: the ammunition tray stands down (Turbo's tile and its
+      // cooldown are the lunge's)
+      shellBox.style.display = ruleset?.sword ? 'none' : '';
       pbRules.replaceChildren();
       // the proving ground's rules show on the range itself (its card, its boards): no rule chips over the count
       if (!ruleset || ruleset.provingGround || ruleset.training) return;

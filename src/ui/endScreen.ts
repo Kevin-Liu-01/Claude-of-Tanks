@@ -255,6 +255,7 @@ const STAT_TEXT: Readonly<Record<EndStatId, { readonly label: string; readonly s
   strikeKills: { label: 'endScreen.tile.strikeKills', short: 'endScreen.tile.short.strikeKills', icon: 'strikeStrafe' },
   aircraftDown: { label: 'endScreen.tile.aircraftDown', short: 'endScreen.tile.short.aircraftDown', icon: 'altitude' },
   droneKills: { label: 'endScreen.tile.droneKills', short: 'endScreen.tile.short.droneKills', icon: 'modeDrone' },
+  ringouts: { label: 'endScreen.tile.ringouts', short: 'endScreen.tile.short.ringouts', icon: 'killFall' },
   weapon: { label: 'endScreen.tile.weapon', short: 'endScreen.tile.short.weapon', icon: 'modeGunGame' },
   role: { label: 'endScreen.tile.role', icon: 'player' },
 });

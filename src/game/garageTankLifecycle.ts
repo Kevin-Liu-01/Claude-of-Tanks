@@ -1,5 +1,6 @@
 import type { Object3D } from 'three';
 import { clearJuggernautVisual, hasGarageTankEnergyVisual } from './juggernautVisual.ts';
+import { disarmSwordBlade } from './swordBladeVisual.ts';
 import { transitionBattleCountdown } from './preBattleCountdown.ts';
 import type { RuntimeValue } from '../runtimeTypes.ts';
 /**
@@ -90,6 +91,8 @@ interface BattleExitState<Visual extends LifecycleVisual = LifecycleVisual> {
   _fortified?: RuntimeValue | null;
   _fireCredit?: RuntimeValue | null;
   _recentDamage?: RuntimeValue | null;
+  /** Sword Tanks' stranded hulls scuttled in a step, announced as it returns (state.ts stepMatchMode). */
+  _strandedDeaths?: unknown[];
   _wreckTurrets?: RuntimeValue | null;
   _provingRange?: RuntimeValue | null;
   _provingPresentation?: RuntimeValue | null;
@@ -122,6 +125,8 @@ export function resetBattleTankForGarage({
 
   if (!visual) return;
   if (visual.root) clearJuggernautVisual(visual.root);
+  // Sword Tanks (sword-tanks-281): the blade off, the barrel back, before the pedestal shows the hull
+  if (visual.root) disarmSwordBlade(visual.root);
   if (typeof visual.resetForGaragePresentation === 'function') {
     visual.resetForGaragePresentation();
   } else if (typeof visual.resetDestroyed === 'function') {
@@ -244,6 +249,8 @@ export function clearBattleAfterExit<Visual extends LifecycleVisual>({
   game._fortified = null;
   game._fireCredit = null;
   game._recentDamage = null;
+  // Sword Tanks' queue of the step's stranded scuttles (sword-tanks-281): none carries into the Garage
+  if (game._strandedDeaths) game._strandedDeaths.length = 0;
   game._wreckTurrets = null;
   game._provingRange = null;
   game._provingPresentation = null;

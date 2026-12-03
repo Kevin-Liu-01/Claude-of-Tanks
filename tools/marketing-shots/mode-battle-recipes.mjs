@@ -204,6 +204,74 @@ const SEL = {
     return ours.length ? H.info(ours[0]) : null;`,
 };
 
+// ------------------------------------------------------------------------------------------------ sword tanks
+/**
+ * Sword Tanks (sword-tanks-281): a melee on open ground. The fight is staged close (three enemies 25-40 m out, two allies
+ * beside the player, their AI kept: the bots' melee layer closes, lunges and swings, game/botSword.ts), the player
+ * driven at the nearest enemy and swinging its blade through it as a bot does (70 degrees past one way then the other),
+ * lunging (Turbo) when lined up; candidates freeze on the strikes and clashes, filmed from beside the nearest opposing
+ * pair (selectors meleeA/meleeB) and around the player. Under the external poses the page writes the player's aim.
+ */
+const SWORD_SEL = {
+  meleeA: `let best = null, bd = Infinity; const live = H.liveTanks();
+    for (const a of live) for (const b of live) { if (a.team === b.team) continue; const d = H.dist(a.state.pos, b.state.pos); if (d < bd) { bd = d; best = [a, b]; } }
+    return best ? H.info(best[0]) : null;`,
+  meleeB: `let best = null, bd = Infinity; const live = H.liveTanks();
+    for (const a of live) for (const b of live) { if (a.team === b.team) continue; const d = H.dist(a.state.pos, b.state.pos); if (d < bd) { bd = d; best = [a, b]; } }
+    return best ? H.info(best[1]) : null;`,
+};
+const swordHero = `
+  const p = H.player(); if (!p || !H.live(p)) return;
+  const t = H.sel('nearestEnemy'); if (!t) return;
+  const dx = t.x - p.state.pos.x, dz = t.z - p.state.pos.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz);
+  let err = to - p.state.yaw; err = Math.atan2(Math.sin(err), Math.cos(err));
+  D.input.setVirtualMove(-Math.max(-1, Math.min(1, err * 2.5)), d > 9 ? 1 : 0.35);
+  const side = Math.floor(performance.now() / 800) % 2 ? 1 : -1;
+  const lay = d < 13 ? to + side * 1.22 : to;
+  if (p.input?.aimPoint?.set) p.input.aimPoint.set(p.state.pos.x + 20 * Math.sin(lay), t.y + 1, p.state.pos.z + 20 * Math.cos(lay));
+  const st = MB.onFrameState;
+  if (d > 8 && d < 16 && Math.abs(err) < 0.2 && Math.abs(p.state.turretYaw) < 0.35 && !(performance.now() - (st.lunged || 0) < 3500)) {
+    H.tap('turbo'); st.lunged = performance.now();
+  }`;
+async function swordMelee(ctx, { hud = 'hidden' } = {}) {
+  for (const [name, body] of Object.entries(SWORD_SEL)) await define(ctx, name, body);
+  // (r1: the team badges over the hulls, an enemy's diamond and its range, and the notice chip stood in the HUD-free
+  // frames) the overlay sprites and the mode's markers move to a layer the camera never draws, each frame (they rebuild),
+  // and the notices and hints are hidden with the HUD, as Air Support's staging does
+  await ctx.eval(() => {
+    const D = window.__DEBUG, OFF = 31;
+    const style = document.createElement('style');
+    style.textContent = '.cot-battle-notices,.cot-hints,.cot-alert,.cot-c-notice{display:none!important}';
+    document.head.append(style);
+    const loop = () => {
+      D.scene.getObjectByName('match-mode-objectives')?.traverse((o) => o.layers.set(OFF));
+      D.scene.traverse((o) => { if (o.isSprite && o.material?.depthTest === false) o.layers.set(OFF); });
+      requestAnimationFrame(loop);
+    };
+    loop();
+  });
+  ctx.log('contact', JSON.stringify(await toContact(ctx, { rangeM: 60, minRangeM: 0, maxS: 6, enemies: 3, allies: 2, dists: [25, 32, 40] })));
+  await ctx.mb('setOnFrame', swordHero);
+  await settle(ctx, 2);
+  await ctx.capture({
+    cameras: [
+      // beside the nearest opposing pair, both blades and both hulls in frame
+      { kind: 'between', from: 'meleeA', to: 'meleeB', backM: 9, sideM: 10, heightM: 2.6, lookAtFrac: 0.5, lookAtHeightM: 1.8, fov: 42, smoothS: 0.25, hud },
+      // (r2) the hero's duel: beside the player and its nearest enemy, low, both blades between them
+      { kind: 'between', from: 'player', to: 'nearestEnemy', backM: 5, sideM: 13, heightM: 1.6, lookAtFrac: 0.5, lookAtHeightM: 2.2, fov: 40, smoothS: 0.25, hud },
+      // the hero at low front three-quarter, both sides
+      { kind: 'follow', subject: 'player', azimuthDeg: 35, distM: 15, heightM: 1.4, lookAtHeightM: 2, fov: 46, hud },
+      { kind: 'follow', subject: 'player', azimuthDeg: -50, distM: 16, heightM: 2.2, lookAtHeightM: 2, fov: 46, hud },
+    ],
+    cameraEvery: 3,
+    triggers: [
+      { type: 'tank:blade', who: 'any', delays: [0, 50, 120], maxDistM: 90 },
+      { type: 'tank:clash', who: 'any', delays: [0, 60], maxDistM: 90 },
+      T.killOnScreen([60, 200], 120),
+    ],
+  });
+}
+
 // ------------------------------------------------------------------------------------------------ recipes
 export const RECIPES = {
   // ============================================================== the thirteen modes
@@ -892,6 +960,22 @@ export const RECIPES = {
   // ahead (Air Support's staging), and the player launches its FPV drone so it reaches the pair as the strike lands, its aim
   // laid on the pair. The camera is pinned behind and over the drone, looking at the mark: the drone in the foreground, the
   // jet's run over the pair beyond it; the HUD, markers, notices and hints hidden.
+  // (sword-tanks-281) the Deploy tile and panel, and the home page's mode tile: the melee, HUD hidden
+  'deploy/sword_tanks': {
+    battle: { specId: 'm1a1_abrams_hc', mapId: 'verdant', gameMode: 'sword_tanks' },
+    hour: 'day',
+    windowS: 60,
+    hud: 'hidden',
+    run: (ctx) => swordMelee(ctx),
+  },
+  'modes/sword_tanks': {
+    battle: { specId: 'leo2_improved', mapId: 'verdant', gameMode: 'sword_tanks' },
+    hour: 'sunset',
+    windowS: 60,
+    hud: 'hidden',
+    run: (ctx) => swordMelee(ctx),
+  },
+
   'deploy/combined_arms': {
     battle: { specId: 'm1a1_abrams_hc', mapId: 'verdant', gameMode: 'combined_arms' },
     hour: 'day',

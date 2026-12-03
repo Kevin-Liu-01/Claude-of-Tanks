@@ -6,13 +6,13 @@ import { createObjectiveAccess, type ObjectiveAccess } from './matchPlacementAcc
 import { CLIFF_GRADE } from './terrainMobility.ts';
 import type { BotNavigationGrid } from './botRoutePlanner.ts';
 import {
-  createDeployment, deploymentFrame, DEPLOYMENT_CLEARED_SLOTS, DEPLOYMENT_LATTICE_M, DEPLOYMENT_SLOT_RADIUS_M,
+  closeFrame, createDeployment, deploymentFrame, DEPLOYMENT_CLEARED_SLOTS, DEPLOYMENT_LATTICE_M, DEPLOYMENT_SLOT_RADIUS_M,
   DEPLOYMENT_SLOT_SPACING_M, type Deployment, type DeploymentCheck, type DeploymentFrame, type DeploymentPoint,
   type DeploymentSlot, type DeploymentSpawns, type DeploymentTeam,
 } from './deployment.ts';
 
 import * as detMath from './detMath.ts';
-import { objectivePlacementFor, rulesetKeepsMarkFacing } from './matchRuleset.ts';
+import { deploymentGapFor, objectivePlacementFor, rulesetKeepsMarkFacing } from './matchRuleset.ts';
 export interface PlacementPoint { x: number; z: number }
 interface PlacementSpawn extends PlacementPoint { yaw: number }
 export interface PlacementTerrain {
@@ -97,6 +97,51 @@ function deploymentSpawnsOf(anchors: PlacementAnchors): DeploymentSpawns {
 
 /** A deployment slot's ground: the spawn footprint at the fleet's largest placement radius, whole inside the playable square. */
 const SLOT_FOOTPRINT: Footprint = { radius: DEPLOYMENT_SLOT_RADIUS_M, relief: 2, normalY: SPAWN_NORMAL_Y, halfExtent: PLAYABLE_HALF_EXTENT_M };
+
+/** How much wider than the slot's disc a close deployment's clearance query reaches (a record's footprint may reach past
+ *  its box: the spawn receipts query 8 m round a 6 m disc). */
+const CLOSE_SLOT_QUERY_PAD_M = 2;
+/** How much nearer the middle line, and further from it, than its side's anchor a close deployment's slot may stand (m). */
+const CLOSE_INWARD_M = 25;
+const CLOSE_OUTWARD_M = 25;
+/** A close deployment's sideways bound (m from its pivot across the axis), its candidates' gaps (the rule's, then this
+ *  less and more) and pivot shifts across the axis (m), and the seats each candidate must stand symmetric (seven a side). */
+const CLOSE_LATERAL_M = 100;
+const CLOSE_GAP_STEP_M = 15;
+const CLOSE_SHIFTS_M = Object.freeze([0, 40, -40, 80, -80, 120, -120]);
+const CLOSE_SYMMETRIC_SEATS = 7;
+/** A close deployment's dense slot ground: the slot footprint's disc on a CLOSE_DENSE_M lattice and its rim every
+ *  CLOSE_DENSE_M, every sample sound at the spawn law's slope, the relief across them under CLOSE_DENSE_RELIEF_M (the
+ *  slot's 2 m, less a margin for what falls between): any hull up to the slot's radius then seats where its samples fall. */
+const CLOSE_DENSE_M = 0.5;
+const CLOSE_DENSE_RELIEF_M = 1.9;
+/** ... and its dense lane: the slot's heading read every CLOSE_LANE_STEP_M from its centre to the largest hull's lane end,
+ *  each disc half a step wider than the spawn lane's, so every hull's own lane samples (spawnFacing: from its radius plus
+ *  2 m, every 2 m) fall inside it (Urban's alpha slot 3 passed the slot's lane and turned the Challenger 3 TD 30 degrees). */
+const CLOSE_LANE_STEP_M = 0.25;
+function denseSlotGround(field: PlacementTerrain, point: PlacementPoint): boolean {
+  const r = DEPLOYMENT_SLOT_RADIUS_M;
+  let low = Infinity, high = -Infinity;
+  const sample = (x: number, z: number): boolean => {
+    if (!safeTerrainPoint(field, x, z, SPAWN_NORMAL_Y)) return false;
+    const y = field.getHeightAt(x, z);
+    if (y < low) low = y;
+    if (y > high) high = y;
+    return high - low <= CLOSE_DENSE_RELIEF_M;
+  };
+  for (let dz = -r; dz <= r + 1e-9; dz += CLOSE_DENSE_M) {
+    for (let dx = -r; dx <= r + 1e-9; dx += CLOSE_DENSE_M) {
+      if (dx * dx + dz * dz > r * r + 1e-9) continue;
+      if (!sample(point.x + dx, point.z + dz)) return false;
+    }
+  }
+  const count = Math.ceil(2 * Math.PI * r / CLOSE_DENSE_M);
+  for (let i = 0; i < count; i++) {
+    const angle = i / count * Math.PI * 2;
+    if (!sample(point.x + detMath.sin(angle) * r, point.z + detMath.cos(angle) * r)) return false;
+  }
+  return true;
+}
 
 /** A slot's lane starts past the fleet's narrowest hull (placementTankRadius's 3.5 m floor). */
 const SLOT_LANE_FROM_M = 3.5 + SPAWN_LANE_STEP_M;
@@ -332,16 +377,16 @@ function blockedByWorld(world: PlacementWorld, point: PlacementPoint, footprint:
  * radius r: r + SPAWN_LANE_STEP_M to r + SPAWN_LANE_M; no wall, no cliff).
  */
 function laneOpen(world: PlacementWorld, point: PlacementPoint, fromM: number, toM: number, yaw: number,
-  scratch: CollisionRecord[]): boolean {
+  scratch: CollisionRecord[], stepM = SPAWN_LANE_STEP_M, halfM = SPAWN_LANE_HALF_M): boolean {
   const field = world.heightField, fx = detMath.sin(yaw), fz = detMath.cos(yaw);
   let previous = field.getHeightAt(point.x, point.z), previousD = 0;
-  for (let d = fromM; d <= toM + 1e-6; d += SPAWN_LANE_STEP_M) {
+  for (let d = fromM; d <= toM + 1e-6; d += stepM) {
     const x = point.x + fx * d, z = point.z + fz * d, y = field.getHeightAt(x, z);
     if (!Number.isFinite(y) || Math.abs(y - previous) > CLIFF_GRADE * (d - previousD)) return false;
     previous = y; previousD = d;
     // the query reaches a metre past the lane: the footprint test's margin is mitered, so a sharp corner it touches can
     // stand past the lane's own box
-    const r = SPAWN_LANE_HALF_M, q = r + 1;
+    const r = halfM, q = r + 1;
     const obstacles = world.queryObstacles ? world.queryObstacles(x - q, z - q, x + q, z + q, scratch) : world.obstacles;
     for (const obstacle of obstacles) {
       if (obstacle.crushed || obstacle.dead || obstacle.crushable) continue;
@@ -568,7 +613,61 @@ export function createMatchPlacement(options: PlacementOptions): MatchPlacement 
         && (!access || access.departs(point))
         && (yaw === undefined || laneOpen(options, point, SLOT_LANE_FROM_M, SLOT_FOOTPRINT.radius + SPAWN_LANE_M, yaw, scratch));
     };
-    return deployment = createDeployment(ground.frame, check, (k) => ground.pair(k));
+    // a close deployment (sword-tanks-281, the ruleset's deploymentGapM) starts from its pulled block's nominal slots;
+    // every other mode from the ground stage's (the world keeps its clearings round those). Its slots stand where the
+    // world kept no clearing, so they are held to the spawn law's own clearance: no record of any kind in the slot's
+    // disc, crushables included, queried as wide as a record's footprint reaches (blockedByWorld's box query, radius-
+    // wide, missed a road sign whose footprint reaches 7.3 m off Verdant's bravo slot 4 while its box stood clear)
+    const gapM = deploymentGapFor(mode);
+    if (gapM == null) return deployment = createDeployment(ground.frame, check, (k) => ground.pair(k));
+    const clearSlot = (point: PlacementPoint): boolean => {
+      const floor = options.heightField.getHeightAt(point.x, point.z), reach = DEPLOYMENT_SLOT_RADIUS_M + CLOSE_SLOT_QUERY_PAD_M;
+      const records = options.queryObstacles
+        ? options.queryObstacles(point.x - reach, point.z - reach, point.x + reach, point.z + reach, scratch) : options.obstacles;
+      for (const record of records) {
+        if (record.crushed || record.dead || record.max[1] < floor - .5 || record.min[1] > floor + 5) continue;
+        if (collisionFootprintContainsPoint(record, point.x, point.z, DEPLOYMENT_SLOT_RADIUS_M)) return false;
+      }
+      return true;
+    };
+    // and every slot stands in a band along the axis round its side's anchor, CLOSE_INWARD_M nearer the middle line to
+    // CLOSE_OUTWARD_M further (the block's back row stands 13.5 m behind): a pair moved off an obstacle moves round it,
+    // along the line, never far toward or away from the other side (the ring search's nearest valid ground took Desert's
+    // centres to 157 m with no band, and Urban's to 255 m with only the inner bound)
+    // and no further across the axis than CLOSE_LATERAL_M from the frame's pivot (mirrored moves across it part the sides'
+    // centres: Delta's stood 274 m apart)
+    const forward = ground.frame.forward;
+    const closeCheckFor = (frame: DeploymentFrame, gap: number): DeploymentCheck => {
+      const { pivot } = frame, nearest = gap / 2 - CLOSE_INWARD_M, furthest = gap / 2 + CLOSE_OUTWARD_M;
+      const inBand = (point: PlacementPoint): boolean => {
+        const dx = point.x - pivot.x, dz = point.z - pivot.z;
+        const along = Math.abs(dx * forward.x + dz * forward.z), across = Math.abs(dx * forward.z - dz * forward.x);
+        return along >= nearest && along <= furthest && across <= CLOSE_LATERAL_M;
+      };
+      // and the whole disc is sound: a hull's own footprint samples its disc at offsets the slot's 2 m lattice does not
+      // (Steppe's bravo slot 5 passed the slot's test and refused the Challenger 3 TD's 5.69 m one), so a close slot reads
+      // its disc densely (denseSlotGround) and its heading's lane (CLOSE_LANE_STEP_M), last, on a point every other test took
+      return (team, point, held, yaw) => inBand(point) && clearSlot(point)
+        && check(team, point, held, yaw) && denseSlotGround(options.heightField, point)
+        && (yaw === undefined || laneOpen(options, point, CLOSE_LANE_STEP_M, SLOT_FOOTPRINT.radius + SPAWN_LANE_M + CLOSE_LANE_STEP_M,
+          yaw, scratch, CLOSE_LANE_STEP_M, SPAWN_LANE_HALF_M + CLOSE_LANE_STEP_M / 2));
+    };
+    // the first of the candidates (gaps round the rule's, the pivot moved across the axis) whose first
+    // CLOSE_SYMMETRIC_SEATS pairs all stand symmetric; else the one with the most (the first of them): a map whose mirrored
+    // ground at the rule's gap on its axis is taken (Autumn, Railyard, Monsoon, Blackglass, Saltwind, Reservoir) deploys
+    // beside it. Deterministic: the candidates in a fixed order.
+    let best: Deployment | null = null, bestSymmetric = -1;
+    for (const gap of [gapM, gapM - CLOSE_GAP_STEP_M, gapM + CLOSE_GAP_STEP_M]) {
+      for (const shift of CLOSE_SHIFTS_M) {
+        const frame = closeFrame(ground.frame, gap, shift);
+        const candidate = createDeployment(frame, closeCheckFor(frame, gap));
+        let symmetric = 0;
+        while (symmetric < CLOSE_SYMMETRIC_SEATS && candidate.pair(symmetric).symmetric) symmetric++;
+        if (symmetric === CLOSE_SYMMETRIC_SEATS) return deployment = candidate;
+        if (symmetric > bestSymmetric) { best = candidate; bestSymmetric = symmetric; }
+      }
+    }
+    return deployment = best!;
   };
 
   function resolveSpawn(point: PlacementSpawn, key: string, radius: number | undefined,

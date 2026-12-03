@@ -2016,6 +2016,19 @@ export function createShotInfo(bus: EventBus, mount: HTMLElement = document.body
     recordIncomingHit(ev);
   });
 
+  // Sword Tanks (sword-tanks-281): a blade's strike is the hull points it took off, dealt and received as a round's are
+  // (the end screen's tiles; no round was fired, so no hit or pen counts)
+  bus.on('tank:blade', (payload) => {
+    // (a strike's damage is the hull points it took off, min(hp, the share): sim/swordBlades.ts)
+    const ev = eventPayload<{ attackerId?: string; targetId?: string; damage?: number; timeS?: number }>(payload);
+    const removed = hullPointsRemoved(ev);
+    if (playerId == null || removed <= 0) return;
+    if (ev.attackerId === playerId && ev.targetId !== playerId) {
+      stats.dealt += removed;
+      stats.timeline.push({ t: ev.timeS || 0, d: removed });
+    } else if (ev.targetId === playerId) stats.received += removed;
+  });
+
   bus.on('tank:destroyed', (payload) => {
     latestToast = null; // A kill notification ends the previous incoming run.
     const p = eventPayload<TankDestroyedEvent>(payload);
@@ -2028,6 +2041,8 @@ export function createShotInfo(bus: EventBus, mount: HTMLElement = document.body
       beatLog.kill(String(p.id), p.specId, undefined, p.source ?? null);
       // (endscreen-modes-275) a kill a platform made for the player (a call-in, the drone): the mode's tiles count them
       if (p.source) facts.sourceKills[p.source] = (facts.sourceKills[p.source] ?? 0) + 1;
+      // (sword-tanks-281) a ring-out the player's blow made: Sword Tanks' own tile counts them
+      if (p.cause === 'ringout') facts.sourceKills.ringout = (facts.sourceKills.ringout ?? 0) + 1;
     }
     // and the battle's own line: every kill, to the killer's side (a fire or a fall: the victim's enemy)
     const killerSide = p.killerId != null && p.killerId !== p.id ? battleSide(teamOf(p.killerId)) : null;

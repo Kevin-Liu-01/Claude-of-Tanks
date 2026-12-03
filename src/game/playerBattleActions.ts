@@ -79,7 +79,8 @@ interface BattleActionGame<TEntity extends BattleActionEntity> {
   timeS: number;
   player: TEntity | null;
   /** The ruleset in force (sim/matchRuleset.ts); Turbo Ball switches consumables off; Air Support carries its call-ins. */
-  ruleset?: { consumables: boolean; ammo?: string; aerial?: string | null; airSupport?: object | null; couch?: object | null } | null;
+  ruleset?: { consumables: boolean; ammo?: string; aerial?: string | null; airSupport?: object | null; couch?: object | null;
+    sword?: object | null } | null;
   /** A couch battle (game/couchSeats.ts): phones drive every seat through the input stage, the page's keys no tank, while
    *  that battle runs (stateCore.ts couchSeatsActive). */
   couch?: object | null;
@@ -298,7 +299,11 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
     bus.emit('ui:aircraftDowned', { kind: down.kind });
   });
   onAction('strikeView', () => bus.emit('ui:strikeViewToggle', {}));
-  onAction('fire', () => { if (strikeView.open) bus.emit('ui:strikeCall', {}); });
+  // Sword Tanks (sword-tanks-281): no gun, so the trigger is the lunge, Turbo's leap (Z's)
+  onAction('fire', () => {
+    if (strikeView.open) bus.emit('ui:strikeCall', {});
+    else if (game.ruleset?.sword && battleInputAllowed()) bus.emit('ui:turbo', {});
+  });
   onAction('freeCamera', () => { if (strikeView.open) setStrikeView(false); });
   onAction('settingsMenu', () => { if (strikeView.open) setStrikeView(false); });
   listen('ui:strikeViewClose', () => setStrikeView(false));

@@ -37,7 +37,7 @@ function drawBadgeLetter(c: CanvasRenderingContext2D, label: string, x: number, 
 const GROUPS: ReadonlyArray<{ readonly id: string; readonly modes: readonly GameModeId[] }> = [
   { id: 'team', modes: ['standard', 'capture_the_flag', 'zone_control', 'mars', 'air_support', 'combined_arms', 'gun_game', 'drone', 'realistic'] },
   { id: 'survive', modes: ['endless_horde', 'frontline_assault', 'ac130', 'juggernaut', 'infected'] },
-  { id: 'arcade', modes: ['turbo_ball'] },
+  { id: 'arcade', modes: ['turbo_ball', 'sword_tanks'] },
   { id: 'practice', modes: ['proving_ground'] },
 ];
 

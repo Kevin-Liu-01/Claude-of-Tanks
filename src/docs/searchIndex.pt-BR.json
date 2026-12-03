@@ -15,7 +15,7 @@
   "href": "/docs/start#deploy",
   "title": "Entrar em combate",
   "chapter": "Sua primeira batalha",
-  "text": "02 Em Entrar em combate, você configura a batalha: um dos 15 modos, um dos 33 campos de batalha ou um aleatório, a hora do dia e o tamanho das equipes, 7 x 7 ou 14 x 14."
+  "text": "02 Em Entrar em combate, você configura a batalha: um dos 16 modos, um dos 33 campos de batalha ou um aleatório, a hora do dia e o tamanho das equipes, 7 x 7 ou 14 x 14."
  },
  {
   "href": "/docs/start#drive",
@@ -75,7 +75,7 @@
   "href": "/docs/controls#watch",
   "title": "Modo espectador",
   "chapter": "Controles e modo espectador",
-  "text": "Assista a uma batalha entre bots pela garagem: Assistir fica ao lado de Entrar em combate. Todos os tanques são controlados por bots, todos ficam visíveis e nada é gravado. Disponível em 14 modos. Drone Voe livremente sobre a batalha. Você começa a 70 m de altura, com velocidade de 14 m/s; a roda do mouse ajusta a velocidade em etapas (4 / 8 / 14 / 24 / 40 / 64 m/s) e Shift a multiplica por 2.5. W A S D Voar ESPAÇO C Subir e descer L-SHIFT Acelerar WHEEL ↑ WHEEL ↓ Ajustar a velocidade em etapas Acompanhar Siga qualquer tanque por trás ou use a mira do atirador com ampliação de ×2 / ×4 / ×8. F Acompanhar o tanque no centro da tela Q E Próximo tanque e tanque anterior L-SHIFT Mira do atirador V Voltar ao drone Assumir o controle Assuma o controle do tanque que você acompanha e lute com ele. Se ele for destruído, você retorna ao drone após 3.5 s. ENTER Assumir ou devolver o controle"
+  "text": "Assista a uma batalha entre bots pela garagem: Assistir fica ao lado de Entrar em combate. Todos os tanques são controlados por bots, todos ficam visíveis e nada é gravado. Disponível em 15 modos. Drone Voe livremente sobre a batalha. Você começa a 70 m de altura, com velocidade de 14 m/s; a roda do mouse ajusta a velocidade em etapas (4 / 8 / 14 / 24 / 40 / 64 m/s) e Shift a multiplica por 2.5. W A S D Voar ESPAÇO C Subir e descer L-SHIFT Acelerar WHEEL ↑ WHEEL ↓ Ajustar a velocidade em etapas Acompanhar Siga qualquer tanque por trás ou use a mira do atirador com ampliação de ×2 / ×4 / ×8. F Acompanhar o tanque no centro da tela Q E Próximo tanque e tanque anterior L-SHIFT Mira do atirador V Voltar ao drone Assumir o controle Assuma o controle do tanque que você acompanha e lute com ele. Se ele for destruído, você retorna ao drone após 3.5 s. ENTER Assumir ou devolver o controle"
  },
  {
   "href": "/docs/controls#replays",
@@ -105,7 +105,7 @@
   "href": "/docs/modes#glance",
   "title": "Visão geral",
   "chapter": "Modos de jogo",
-  "text": "Seu ponto de surgimento Ponto de surgimento inimigo A A Zona ou setor Base da bandeira Gol Bola\nModo · Condição de vitória · Tempo · Ressurgimento · Equipes · Batalha padrão · Destrua todos os inimigos · 15 min · – · 7 x 7 · Capture the Flag · 3 capturas · 15 min · 6 s · 7 x 7 · Zone Control · 750 pontos · 15 min · 6 s · 7 x 7 · Gravity Mode · 750 pontos · 12 min · 6 s · 7 x 7 · Air Support · Primeiro a chegar a 2000 · 12 min · 8 s · 7 x 7 · Combined Arms · Primeiro a chegar a 2000 · 12 min · 8 s · 7 x 7 · Jogo de armas · Uma eliminação com cada um dos 5 canhões · 15 min · 4 s · 7 x 7 · Drone · 20 eliminações · 10 min · 6 s · 7 x 7 · Realista · Destrua todos os inimigos · 15 min · – · 7 x 7 · Endless Horde · Sobreviva às ondas · – · – · 5 x 20 · Assalto à linha de frente · Tome todos os setores e mantenha o último por 20 s · 12 min · – · 4 x 12 · AC-130 · Escolte metade até o ponto de extração · 8 min · – · 5 x 12 · Colosso · Elimine o chefe ou sobreviva até o tempo acabar · 10 min · 6 s · 1 x 12 · Infectados · Sobreviva por 3 min · 3 min · 5 s · 10 x 5 · Bola turbo · 5 gols · 10 min · 3 s · 7 x 7 · Proving Ground · Treino, sem pontuação · – · 3 s · 5 rotas"
+  "text": "Seu ponto de surgimento Ponto de surgimento inimigo A A Zona ou setor Base da bandeira Gol Bola\nModo · Condição de vitória · Tempo · Ressurgimento · Equipes · Batalha padrão · Destrua todos os inimigos · 15 min · – · 7 x 7 · Capture the Flag · 3 capturas · 15 min · 6 s · 7 x 7 · Zone Control · 750 pontos · 15 min · 6 s · 7 x 7 · Gravity Mode · 750 pontos · 12 min · 6 s · 7 x 7 · Air Support · Primeiro a chegar a 2000 · 12 min · 8 s · 7 x 7 · Combined Arms · Primeiro a chegar a 2000 · 12 min · 8 s · 7 x 7 · Jogo de armas · Uma eliminação com cada um dos 5 canhões · 15 min · 4 s · 7 x 7 · Drone · 20 eliminações · 10 min · 6 s · 7 x 7 · Realista · Destrua todos os inimigos · 15 min · – · 7 x 7 · Endless Horde · Sobreviva às ondas · – · – · 5 x 20 · Assalto à linha de frente · Tome todos os setores e mantenha o último por 20 s · 12 min · – · 4 x 12 · AC-130 · Escolte metade até o ponto de extração · 8 min · – · 5 x 12 · Colosso · Elimine o chefe ou sobreviva até o tempo acabar · 10 min · 6 s · 1 x 12 · Infectados · Sobreviva por 3 min · 3 min · 5 s · 10 x 5 · Bola turbo · 5 gols · 10 min · 3 s · 7 x 7 · Tanques de Espada · 20 eliminações · 7 min · 4 s · 5 x 5 · Proving Ground · Treino, sem pontuação · – · 3 s · 5 rotas"
  },
  {
   "href": "/docs/modes#team",
@@ -123,7 +123,7 @@
   "href": "/docs/modes#arcade",
   "title": "Arcade",
   "chapter": "Modos de jogo",
-  "text": "Bola turbo Tanques armados e supervelozes empurram a bola ou atiram nela para marcar no gol inimigo. Tempo 10 min Equipes 7 x 7 Ressurgimento 3 s gravidade 0.6 g velocidade +85 % resistência do casco +50 % dano -50 % taxa de recarga +43 % munição ilimitada sem equipamento sem consumíveis sem danos a módulos ou tripulantes, nem por incêndio salto de 13 m/s (F) turbo, recarga de 3 s (Z) impulsos (F no ar, 5 por salto) impulso por recuo ×12 empurrão por impacto ×2.5 ressalto ao pousar 28 % dano de queda acima de 15 m/s\nVerdant Fields"
+  "text": "Bola turbo Tanques armados e supervelozes empurram a bola ou atiram nela para marcar no gol inimigo. Tempo 10 min Equipes 7 x 7 Ressurgimento 3 s gravidade 0.6 g velocidade +85 % resistência do casco +50 % dano -50 % taxa de recarga +43 % munição ilimitada sem equipamento sem consumíveis sem danos a módulos ou tripulantes, nem por incêndio salto de 13 m/s (F) turbo, recarga de 3 s (Z) impulsos (F no ar, 5 por salto) impulso por recuo ×12 empurrão por impacto ×2.5 ressalto ao pousar 28 % dano de queda acima de 15 m/s Tanques de Espada Tanques lutam com lâminas: gire a torre de uma vez para cortar, clique para investir e acerte flancos e traseiras. Vence a primeira equipe a chegar a 20 eliminações. Tempo 7 min Equipes 5 x 5 Ressurgimento 4 s gravidade 0.6 g velocidade +50 % sem equipamento sem consumíveis sem danos a módulos ou tripulantes, nem por incêndio salto de 13 m/s (F) turbo, recarga de 3 s (Z) impulsos (F no ar, 5 por salto) ressalto ao pousar 28 % dano de queda acima de 15 m/s\nVerdant Fields"
  },
  {
   "href": "/docs/modes#practice",
@@ -303,7 +303,7 @@
   "href": "/docs/multiplayer#modes",
   "title": "Modos",
   "chapter": "Multijogador",
-  "text": "Uma sala permite jogar em qualquer modo de batalha; o Proving Ground continua sendo individual. Batalha padrão Capture the Flag Zone Control Bola turbo Endless Horde Assalto à linha de frente Gravity Mode Colosso Infectados Realista Jogo de armas Drone AC-130 Air Support Combined Arms Em Endless Horde e Assalto à linha de frente, todos jogam na mesma equipe, com até 7 jogadores, contra as ondas de inimigos."
+  "text": "Uma sala permite jogar em qualquer modo de batalha; o Proving Ground continua sendo individual. Batalha padrão Capture the Flag Zone Control Bola turbo Endless Horde Assalto à linha de frente Gravity Mode Colosso Infectados Realista Jogo de armas Drone AC-130 Air Support Combined Arms Tanques de Espada Em Endless Horde e Assalto à linha de frente, todos jogam na mesma equipe, com até 7 jogadores, contra as ondas de inimigos."
  },
  {
   "href": "/docs/multiplayer#start",

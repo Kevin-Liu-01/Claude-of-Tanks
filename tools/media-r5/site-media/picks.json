@@ -1566,6 +1566,14 @@
           "zh": "翠野原的诸兵种合成：一架乘员的 FPV 无人机悬停在林地上空，下方的山坡上一次扫射掀起两道尘土，草地上是航道的箭头"
         },
         "standIn": null
+      },
+      {
+        "id": "sword_tanks",
+        "alt": {
+          "en": "Sword Tanks at Verdant Fields at sunset: a Leopard 2 holds its blade high beside a burning tank thrown into the air, its own blade still out",
+          "zh": "日落时分翠野原上的剑战坦克：一辆豹2高举长剑，旁边一辆燃烧的坦克被掀上半空，它的剑仍伸在外面"
+        },
+        "standIn": null
       }
     ],
     "versus": [
