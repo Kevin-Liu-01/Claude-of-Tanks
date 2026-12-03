@@ -186,8 +186,10 @@ export const SELFTEST_SCANS = Object.freeze({
     'tools/marketing-shots/scenes-foreground-r3/*.json'),
   'tools/media-r5/films/restore.mjs': lists('tools/media-r5/films/**'),
   'tools/media-r5/films/restore.selftest.mjs': lists('tools/media-r5/films/**'),
-  // 280: the survey dumps decide whether the fleet's media backlog is judged or skipped with its reason
-  'tools/media-r5/fleet-coverage.selftest.mjs': lists('shots/media-r5/features/*'),
+  // 280: the survey dumps decide whether the fleet's media backlog is judged or skipped with its reason. 282: they are
+  // gitignored local output, absent on the integrator, so a `lists` entry read "shots/media-r5/features is gone" there
+  'tools/media-r5/fleet-coverage.selftest.mjs': outside('the battlefield survey dumps (MEDIA_R5_FEATURES, else the gitignored ' +
+    'shots/media-r5/features that lab --features writes on the media lane\'s machine; without them the receipt skips, named)'),
   'tools/media-r5/motion-type.selftest.mjs': lists('tools/media-r5/**/*.{mjs,json,md}'),
   // round 8 Y9 s6-08: every card on disk has its provenance record (and a fixture card folder under tmpdir)
   'tools/media-r5/tank-share.selftest.mjs': lists('public/brand/og-r2/tanks/*'),
