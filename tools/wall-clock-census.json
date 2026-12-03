@@ -80,25 +80,7 @@
     "K1"
    ]
   },
-  "src/mp/host/hostStopRace.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1"
-   ]
-  },
   "src/mp/host/matchHostCore.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1"
-   ]
-  },
-  "src/mp/host/resumeHoldClocks.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/presentation/predictionStructureYield.selftest.mjs": {
    "status": "owed",
    "kinds": [
     "K1"
@@ -107,7 +89,6 @@
   "src/mp/room/roomClient.selftest.mjs": {
    "status": "owed",
    "kinds": [
-    "K2",
     "K5"
    ]
   },
@@ -123,12 +104,6 @@
     "K4"
    ]
   },
-  "src/mp/session/hostHeadroom.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1"
-   ]
-  },
   "src/mp/session/matchSessionP2p.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -136,12 +111,6 @@
    ]
   },
   "src/mp/session/playMenuAdapter.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/session/roomServiceLimit.selftest.mjs": {
    "status": "owed",
    "kinds": [
     "K2"
@@ -157,30 +126,6 @@
    "status": "owed",
    "kinds": [
     "K5"
-   ]
-  },
-  "src/pad/padLink.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/pad/padLobby.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/pad/padLobbyResume.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/pad/padTour.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
    ]
   },
   "src/sim/nationIndex.selftest.mjs": {

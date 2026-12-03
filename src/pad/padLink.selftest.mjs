@@ -9,6 +9,7 @@ import { createLocalPadService } from '../../server/rooms/localPadService.ts';
 import { createPadLink } from './padLink.ts';
 import { createPadInputMapper, decodePadAxes } from './padDesk.ts';
 import { PAD_RELAY_HZ, encodePadAxes } from './padProtocol.ts';
+import { waitFor } from '../../tools/receipt-wait.mjs';
 
 const server = http.createServer();
 const pads = createLocalPadService();
@@ -16,10 +17,8 @@ server.on('upgrade', (request, socket, head) => { if (!pads.handleUpgrade(reques
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const serviceUrl = `ws://127.0.0.1:${server.address().port}`;
 const noRtc = () => { throw new Error('no WebRTC here'); };
-const until = async (test, label, ms = 5000) => {
-  const end = Date.now() + ms;
-  while (!test()) { if (Date.now() > end) throw new Error(`timed out: ${label}`); await new Promise((r) => setTimeout(r, 10)); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (test, label, ms = 5000) => waitFor(test, { label, budgetMs: ms, pollMs: 10 });
 
 const calls = [];
 const input = {

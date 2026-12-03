@@ -12,6 +12,7 @@ import { classifyRoomFailure } from './roomFailure.ts';
 import { RoomClient } from '../room/roomClient.ts';
 import { createRoomsServer } from '../../../server/rooms/serve.ts';
 import { silentLogger } from '../../../server/match/log.ts';
+import { waitFor } from '../../../tools/receipt-wait.mjs';
 
 // ---- the probe's classification: Cloudflare's daily-limit refusal (error 1027, a 429) is `limited`
 assert.equal(classifyRoomsHealth(200, ''), 'ok');
@@ -97,11 +98,8 @@ const request = (overrides = {}) => ({
   kind: 'create', mode: 'private', teamSize: 2, roomsUrl: server.url, player: { id: 'p_limit01', name: 'Limit' },
   selection: { specId: 'm1a1_abrams_hc', mapId: 'verdant' }, ...overrides,
 });
-const until = (predicate, label, timeoutMs = 8000) => new Promise((resolve, reject) => {
-  const started = Date.now();
-  const poll = () => { if (predicate()) resolve(); else if (Date.now() - started > timeoutMs) reject(new Error(`timeout: ${label}`)); else setTimeout(poll, 10); };
-  poll();
-});
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (predicate, label, budgetMs = 8000) => waitFor(predicate, { label, budgetMs, pollMs: 10 });
 try {
   const connection = await adapter.connect(request());
   assert.ok(connection, 'the room opened');

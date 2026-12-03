@@ -9,6 +9,7 @@ import { createLocalPadService } from '../../server/rooms/localPadService.ts';
 import { createPadLink } from './padLink.ts';
 import { startPadLobby } from './padLobby.ts';
 import { encodePadAxes } from './padProtocol.ts';
+import { waitFor } from '../../tools/receipt-wait.mjs';
 
 // the receiver samples on the next animation frame (the latency readout); Node has none
 globalThis.requestAnimationFrame ??= (callback) => setTimeout(() => callback(performance.now()), 16);
@@ -20,10 +21,8 @@ server.on('upgrade', (request, socket, head) => { if (!pads.handleUpgrade(reques
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const serviceUrl = `ws://127.0.0.1:${server.address().port}`;
 const noRtc = () => { throw new Error('no WebRTC here'); };
-const until = async (test, label, ms = 8000) => {
-  const end = Date.now() + ms;
-  while (!test()) { if (Date.now() > end) throw new Error(`timed out: ${label}`); await new Promise((r) => setTimeout(r, 10)); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (test, label, ms = 8000) => waitFor(test, { label, budgetMs: ms, pollMs: 10 });
 
 /** Each seat's input port records what its phone did; its status source is a tank in battle. */
 const calls = new Map();

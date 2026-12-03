@@ -24,15 +24,14 @@ import { PadActor } from './padActor.ts';
 import * as padLobby from './padLobby.ts';
 import * as couchLobby from '../ui/couchLobby.ts';
 import { PAD_DESKTOP_GRACE_MS, PAD_LOBBY_JOIN_MS } from './padProtocol.ts';
+import { waitFor } from '../../tools/receipt-wait.mjs';
 
 // the receiver samples on the next animation frame (the latency readout); Node has none
 globalThis.requestAnimationFrame ??= (callback) => setTimeout(() => callback(performance.now()), 16);
 
 const later = (callback) => setTimeout(callback, 0);
-const until = async (test, label, ms = 8000) => {
-  const end = Date.now() + ms;
-  while (!test()) { if (Date.now() > end) throw new Error(`timed out: ${label}`); await new Promise((r) => setTimeout(r, 5)); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (test, label, ms = 8000) => waitFor(test, { label, budgetMs: ms, pollMs: 5 });
 const settle = (ms = 60) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** One pairing host in memory: a PadActor for one code, and each client socket's server half. A frame crosses on the

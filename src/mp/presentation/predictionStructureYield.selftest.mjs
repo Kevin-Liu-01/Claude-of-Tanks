@@ -34,9 +34,10 @@ import { MatchClient } from '../match/matchClient.ts';
 import { createLoopbackPair } from '../transport/loopbackTransport.ts';
 import { MESSAGE_TYPE, decodeMessage } from '../wire/index.ts';
 import { bindMatchPresentation } from './adapter.ts';
+import { watchdog } from '../../../tools/receipt-wait.mjs';
 
-const watchdog = setTimeout(() => { console.error('predictionStructureYield.selftest: stuck'); process.exit(1); }, 240_000);
-watchdog.unref();
+// (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
+const guard = watchdog(240_000, () => { console.error('predictionStructureYield.selftest: stuck'); process.exit(1); });
 await ensureAuthorityFleet();
 const MAP = 'verdant';
 const HOUSE = 2;                                    // Verdant's house #2, 11.4 × 15.8 m at (3.4, 1.1)
@@ -270,6 +271,6 @@ function pageWorld() {
   assert.ok(maxGap < 1.5, `the drawn hull keeps to the authority's (largest gap ${maxGap.toFixed(2)} m; 262: 9.4 m)`);
   assert.ok(maxBack < 0.5, `and is never thrown back (${maxBack.toFixed(2)} m; 262: 7.3 m)`);
 }
-clearTimeout(watchdog);
+guard.stop();
 console.log('predictionStructureYield.selftest: PASS');
 process.exit(0);

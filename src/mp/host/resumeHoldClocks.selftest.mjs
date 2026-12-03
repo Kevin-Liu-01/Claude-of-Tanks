@@ -25,6 +25,7 @@ import { signSeatToken } from '../../../server/match/seatToken.ts';
 import { createHostPortPair } from './hostProtocol.ts';
 import { createMatchHostCore } from './matchHostCore.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { StarvedError, waitFor } from '../../../tools/receipt-wait.mjs';
 
 const { ConnectionRecovery } = recoveryModule;
 const RESUME_HOLD_MS = recoveryModule.RESUME_HOLD_MS ?? 3_000;
@@ -116,10 +117,10 @@ const STALL_MS = 5_000;
   // checks each HELLO's seat token (verifySeatTokenWeb) and derives its migration key at boot with WebCrypto, on the libuv
   // threadpool: under load a fixed count of setImmediate rounds ran out first (40 rounds failed 2 of 46 runs). Port
   // messages arrive in a microtask and a link's close is synchronous, so what must stay false keeps a fixed settle.
-  const settleUntil = async (ready, boundMs = 5_000) => {
-    const deadline = performance.now() + boundMs;
-    while (!ready() && performance.now() < deadline) await settle(1);
-  };
+  // (arch-38) bounded by the time this receipt had (tools/receipt-wait.mjs); running out still only ends the wait, and the
+  // assertions after it judge
+  const settleUntil = (ready, boundMs = 5_000) => waitFor(ready, { label: 'settle', budgetMs: boundMs, pollMs: 0, sleep: () => settle(1) })
+    .catch((error) => { if (error instanceof StarvedError) throw error; });
   await settleUntil(() => !!core.actor);
   assert.ok(core.actor, 'the core booted');
   const send = (peer, bytes) => pair.main.post({ type: 'link_frame', peer, bytes: bytes.slice().buffer });

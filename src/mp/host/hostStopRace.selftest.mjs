@@ -18,9 +18,10 @@ import { createRoom, joinRoom } from '../room/roomPolicy.ts';
 import { encodeMessage } from '../wire/codec.ts';
 import { CLOSE_REASON, MESSAGE_TYPE, PROTOCOL_VERSION } from '../wire/index.ts';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
+import { watchdog } from '../../../tools/receipt-wait.mjs';
 
-const watchdog = setTimeout(() => { console.error('hostStopRace.selftest: stuck (a running actor keeps the process alive)'); process.exit(1); }, 30_000);
-watchdog.unref();
+// (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
+watchdog(30_000, () => { console.error('hostStopRace.selftest: stuck (a running actor keeps the process alive)'); process.exit(1); });
 const memoryGuard = setInterval(() => { if (process.memoryUsage().rss > 1.5e9) { console.error('hostStopRace.selftest: RSS past 1.5 GB: a leak'); process.exit(1); } }, 200);
 memoryGuard.unref();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -912,3 +912,13 @@ One entry per round: what was found, what changed, the checks run and what the p
   - Receipt: capture-hold-ready.selftest (G1 the verdict; G2 fake never-ready pages: an idle one STARVED under the
     starver, a busy one red at any load; planted: without the STARVED branch the starved idle page is red; G3 the cap
     bound on a fake lock).
+- The rest of the copy-pasted waits (4/n; W3): ten receipts outside src/mp's first batch. roomClient, roomServiceLimit and
+  the four src/pad receipts' `until` wrap `waitFor` (same budgets and polls); resumeHoldClocks' `settleUntil` (which only
+  ends its wait, the assertions after it judging) waits on `waitFor` with its own settle step and swallows only a red;
+  hostStopRace, hostHeadroom and predictionStructureYield's whole-receipt watchdogs use `watchdog` (predictionStructureYield
+  stops its guard where it cleared the timer).
+  - All ten pass quiet (load 52-61) and under the starver (250 of every 300 ms stopped; 3-28 s). The old forms of
+    padTour, padLink and roomServiceLimit also passed under that starver (their 3-8 s deadlines are far above what they
+    need), so the failure does not reproduce on these; the generic control stays receipt-wait.selftest's.
+  - roomClient keeps one owed row: K5, its assertion that an unreachable room gives up inside the 5 s request timeout
+    rather than the 60 s reconnect window (a product latency bound, not a wait). The ledger shrinks to 83 (67 owed).
