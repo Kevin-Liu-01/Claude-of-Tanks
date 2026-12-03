@@ -239,11 +239,12 @@
    ]
   },
   "tools/mp-p2p-stepdown.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
     "K4",
     "K5"
-   ]
+   ],
+   "reason": "K5 is a lower bound (the election waited out the grace): load can't false-red it (Main 2026-12-03); the K4 races bound close() cleanups"
   },
   "tools/pane-stack-layer.browser.selftest.mjs": {
    "status": "kept",

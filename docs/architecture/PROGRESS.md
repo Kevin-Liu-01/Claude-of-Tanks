@@ -1049,3 +1049,5 @@ One entry per round: what was found, what changed, the checks run and what the p
   "stopped at its cap after a backfill" line, which is logged only for a hold its cap stopped (error.backfillStopped),
   never for a command that ran out its own 20 s; `cutAfter < 15` is dropped. Passes quiet; under the starver (10 of
   every 1000 ms) both forms passed (34 s, 31 s), so no planted failure of the old form reproduces.
+- mp-p2p-stepdown is kept (22/n; Main's K5 ruling): its K5 is a lower bound, the election waited out the grace, which
+  load can only lengthen, so it cannot false-red; what else it has bounds close() cleanups.
