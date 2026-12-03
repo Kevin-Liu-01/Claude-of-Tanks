@@ -541,6 +541,10 @@ export default defineConfig({
             // the gallery and main all import it, so on its own it became one more boot request on every page. The group takes
             // exactly these four modules, none of their dependencies.
             { name: 'fleetSpecRegistry', test: /[\\/]src[\\/](?:vehicles[\\/](?:fleetSpecRegistry|tankIdAliases)|game[\\/](?:tankIdBoundaries|tankIdStorageMigration))\.ts$/, includeDependenciesRecursively: false },
+            // 2026-12-03 (studio-wind 281; Main: game requests 167 over 166): the one authored-sky builder (world/mapAuthoredSky.ts,
+            // which main and the Studio's light runtime import) rides with the scene wind, its only import, the leaf chunk main,
+            // damage and the map ambience already share; on its own it was one more boot request on the game and cn pages.
+            { name: 'sceneWind', test: /[\\/]src[\\/]world[\\/](?:sceneWind|mapAuthoredSky)\.ts$/, includeDependenciesRecursively: false },
             // 2026-10-16 (the perf lane; 226's bundle budget: game requests 131 over 128): the fleet's leaf layout data — the
             // supplied frames, skirt and hull layouts, upgrade datums and the national donor designs — are pure tables
             // (no import but other tables) that the builders, the gallery and main all reach, so each split into a chunk of
