@@ -32,8 +32,9 @@
  * (src/mp/match/interpolation.ts continueRowPose: along the row's velocity, the last angular motion). A tank that stops,
  * turns or is rammed between two far rows was drawn up to a metre past where it went and pulled back when the next row
  * came (0.87 m at 13 m/s; the full soak's backwards pose steps). So on every snapshot a held row is compared with the
- * entity's: at a snapshot interval past the server's tick (the latest the client can draw it before a refresh sent now
- * lands), the pose the client continues from the held row against the pose it would continue from the row captured now,
+ * entity's: at the latest point this viewer's client can draw it before the next refresh lands (drawHorizonTicks: a
+ * snapshot interval, its measured one-way delay, less its reported render delay held to the interpolator's own range),
+ * the pose the client continues from the held row against the hull's true pose there (lag compensation's pose ring),
  * measured as one quantity, what a player sees move: the largest displacement of the hull's drawn points (its box's
  * eight corners, the turret ring, the muzzle; the spec's own extents, pivots and barrel). A turn of the hull counts by
  * how far it swings the corners and the muzzle, a gun's pitch by the barrel's length. Past DIVERGENCE_DRAWN_M the row is
@@ -41,10 +42,12 @@
  * Every tier then draws as the near tier does, at any cadence, latency or budget; a hull moving as its row says costs
  * nothing.
  */
-import { MAX_ENTITIES, TICK_HZ } from '../../src/mp/wire/constants.ts';
+import { MAX_ENTITIES, TICK_HZ, TICK_MS } from '../../src/mp/wire/constants.ts';
 import type { EntityRow } from '../../src/mp/wire/messages.ts';
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
-import { continueRowPose, createEntitySample } from '../../src/mp/match/interpolation.ts';
+import {
+  INTERP_MAX_DELAY_INTERVALS, INTERP_MAX_EXTRAPOLATION_INTERVALS, INTERP_MIN_DELAY_INTERVALS, continueRowPose, createEntitySample, decodeRow,
+} from '../../src/mp/match/interpolation.ts';
 import type { EntitySample } from '../../src/mp/match/interpolation.ts';
 import { quaternionFromEuler } from '../../src/sim/detRotation.ts';
 import { gunWorldPose, turretPivotOf, type GunPoseEntity } from '../../src/sim/gunPose.ts';
@@ -283,24 +286,48 @@ export function drawnPointError(spec: DrawnSpec, a: EntitySample, b: EntitySampl
 }
 
 const _kind: [number] = [0];
+const _true = createEntitySample();
+
+/**
+ * The latest point (ticks past `tick`; below zero: before it) this viewer's client can draw a held row before a refresh
+ * decided at the next snapshot replaces it: that row leaves a snapshot interval after `tick` and lands `owdMs` later, when
+ * the client draws `delayMs` behind the server. The reported delay is held to the interpolator's own range (a client
+ * reporting less than it can draw would earn itself refreshes), and the point never passes the furthest a client draws
+ * past its newest frame (INTERP_MAX_EXTRAPOLATION_INTERVALS), whatever the measured delay.
+ */
+export function drawHorizonTicks(snapshotEveryTicks: number, owdMs: number, reportedDelayMs: number): number {
+  const intervalMs = snapshotEveryTicks * TICK_MS;
+  const delayMs = Math.max(INTERP_MIN_DELAY_INTERVALS * intervalMs, Math.min(INTERP_MAX_DELAY_INTERVALS * intervalMs, Number.isFinite(reportedDelayMs) ? reportedDelayMs : 0));
+  const horizon = snapshotEveryTicks + (Math.max(0, Number.isFinite(owdMs) ? owdMs : 0) - delayMs) / TICK_MS;
+  return Math.min(horizon, snapshotEveryTicks * (1 + INTERP_MAX_EXTRAPOLATION_INTERVALS));
+}
+
+/** An entity's true pose at a past tick (lag compensation's pose ring) into `out`; false when the ring no longer holds it. */
+export type TruePoseAt = (entityId: number, tick: number, out: EntitySample) => boolean;
 
 /**
  * Whether the row the viewer holds for `entityId` has left the entity's pose, and by which drawn point: -1 when not, else
  * an index of DRAWN_POINT_KINDS. `current` is its row captured at `tick`, the server's current tick; `horizonTicks` the
- * latest a held row can still be drawn past it before a refresh sent now could replace it (a snapshot interval: the
- * client draws past its newest frame by at most one). Compared there: the pose the client continues from the held row
- * and its predecessor, against the pose it would continue from `current` (with the held row as its predecessor), both by
- * continueRowPose, the interpolator's own continuation; diverged when a drawn point of `spec` is more than
- * DIVERGENCE_DRAWN_M apart. A viewer that holds no row, or holds `current`, has nothing to diverge; a hull moving as its
- * rows say never diverges, however far ahead it is drawn.
+ * latest point past `tick` the viewer's client can draw the held row (drawHorizonTicks), never before the held row's own
+ * tick. Compared there: the pose the client continues from the held row and its predecessor (continueRowPose, the
+ * interpolator's own continuation) against the hull's true pose at that tick (`truePoseAt`; past what the ring holds,
+ * the newest pose). A point ahead of `tick` has no true pose yet: there the newest row is continued, as the client would
+ * draw it refreshed now. Diverged when a drawn point of `spec` is more than DIVERGENCE_DRAWN_M apart. A viewer that holds
+ * no row, or holds `current`, has nothing to diverge.
  */
-export function heldRowDiverged(interest: ViewerInterest, entityId: number, current: EntityRow, tick: number, horizonTicks: number, spec: DrawnSpec): number {
+export function heldRowDiverged(interest: ViewerInterest, entityId: number, current: EntityRow, tick: number, horizonTicks: number,
+  spec: DrawnSpec, truePoseAt: TruePoseAt | null = null): number {
   const held = interest.rows[entityId];
   if (!held || held.tick >= current.tick) return -1;
   const previous = interest.previousRows[entityId];
   const durationS = previous && previous.tick < held.tick ? (held.tick - previous.tick) / TICK_HZ : 0;
-  const atTick = tick + Math.max(0, horizonTicks);
+  const atTick = Math.max(held.tick, tick + horizonTicks);
   continueRowPose(held, durationS > 0 ? previous : null, durationS, (atTick - held.tick) / TICK_HZ, drawnScratch, previousScratch);
-  continueRowPose(current, held, (current.tick - held.tick) / TICK_HZ, (atTick - current.tick) / TICK_HZ, truthScratch, previousScratch);
-  return drawnPointError(spec, drawnScratch, truthScratch, _kind) > DIVERGENCE_DRAWN_M ? _kind[0] : -1;
+  let truth: EntitySample;
+  if (atTick > current.tick) {
+    continueRowPose(current, held, (current.tick - held.tick) / TICK_HZ, (atTick - current.tick) / TICK_HZ, truthScratch, previousScratch);
+    truth = truthScratch;
+  } else if (truePoseAt && truePoseAt(entityId, Math.round(atTick), _true)) truth = _true;
+  else truth = decodeRow(current, truthScratch);
+  return drawnPointError(spec, drawnScratch, truth, _kind) > DIVERGENCE_DRAWN_M ? _kind[0] : -1;
 }

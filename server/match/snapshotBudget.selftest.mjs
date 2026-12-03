@@ -194,7 +194,8 @@ async function crowd(refreshDiverged) {
   const seats = [];
   for (let index = 0; index < 63; index++) {
     const col = index % 8, line = Math.floor(index / 8);
-    seats.push({ seat: index, playerId: `c${index}`, name: `c${index}`, team: 'alpha', specId: 'm1a1_abrams_hc', spawn: { x: -350 + col * 100, z: -350 + line * 100, yaw: 0 } });
+    // two teams, so the battle plays (one team settles its verdict at once, and an ended match records no poses)
+    seats.push({ seat: index, playerId: `c${index}`, name: `c${index}`, team: index % 2 ? 'bravo' : 'alpha', specId: 'm1a1_abrams_hc', spawn: { x: -350 + col * 100, z: -350 + line * 100, yaw: 0 } });
   }
   const actor = createMatchActor({ roomId: `budget-crowd-${refreshDiverged}`, mapId: 'verdant', seed: 33, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {}, seats, refreshDiverged });
   const clients = seats.map((seat) => {
@@ -235,6 +236,7 @@ async function crowd(refreshDiverged) {
     perTick.push({ tick: actor.tick, bytes: clients.reduce((sum, client) => sum + client.tickBytes, 0) });
   }
   const stats = actor.stats();
+  assert.equal(stats.phase, 'playing', `the crowded battle is still playing at the end (${stats.phase})`);
   actor.stop();
   // the host's egress over every window of one second (60 ticks), after the joins' keyframes settle; steady: the windows
   // that end before the stop

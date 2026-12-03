@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { ENTITY_FLAGS, PHASE, quantizeAngle, quantizePosition, quantizeVelocity, zeroEntityRow } from '../wire/index.ts';
 import { RemoteInterpolator, hermite, monotoneHermite } from './interpolation.ts';
-import { DRAWN_POINTS, createViewerInterest, drawnPoints, heldRowDiverged, recordRow, refreshDue } from '../../../server/match/interestTiers.ts';
+import { DRAWN_POINTS, createViewerInterest, drawHorizonTicks, drawnPoints, heldRowDiverged, recordRow, refreshDue } from '../../../server/match/interestTiers.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
 import { TANK_SPECS } from '../../vehicles/specs.ts';
 
@@ -349,22 +349,26 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
   const TICK = 1000 / 60, ID = 5, V = 13, T0 = 450;
   const pointsOf = (pose) => { const out = new Float64Array(DRAWN_POINTS * 3); drawnPoints(spec, { roll: 0, ...pose }, out); return out; };
   function drawFar(truth, { divergence, phase, owdMs = 60 }) {
+    // the host's decision as matchActor makes it: the viewer's one-way delay (measured) and the render delay its client
+    // reports (this interpolator's own), the hull's true pose from its history (lag compensation's ring)
     const interp = new RemoteInterpolator({ snapshotIntervalMs: 50 });
     const interest = createViewerInterest();
+    const truePoseAt = (entityId, tick, out) => { const t = truth(tick); Object.assign(out, { roll: 0, gunPitch: 0, ...t }); return true; };
     const arrivals = [];
-    for (let tick = 3; tick <= 900; tick += 3) {
-      const t = truth(tick);
-      const current = { ...zeroEntityRow(ID), tick, x: quantizePosition(t.x), y: quantizePosition(t.y), z: quantizePosition(t.z), speed: quantizeVelocity(t.speed),
-        verticalSpeed: quantizeVelocity(t.vy), yaw: quantizeAngle(t.yaw), pitch: quantizeAngle(t.pitch), turretYaw: quantizeAngle(t.turretYaw), hp: 1, maxHp: 1 };
-      const index = tick / 3 + phase;
-      const held = interest.rows[ID];
-      const fresh = !held || refreshDue(index, ID, 3) || (divergence && heldRowDiverged(interest, ID, current, tick, 3, spec) >= 0);
-      const row = fresh ? current : held;
-      recordRow(interest, ID, 2, index, row, fresh);
-      arrivals.push({ at: tick * TICK + owdMs, frame: frame(tick, [fresh ? row : { ...row, held: true }]) });
-    }
     let last = null, worst = 0;
     for (let k = 0; k <= 900; k++) {
+      if (k >= 3 && k % 3 === 0) {
+        const tick = k, t = truth(tick);
+        const current = { ...zeroEntityRow(ID), tick, x: quantizePosition(t.x), y: quantizePosition(t.y), z: quantizePosition(t.z), speed: quantizeVelocity(t.speed),
+          verticalSpeed: quantizeVelocity(t.vy), yaw: quantizeAngle(t.yaw), pitch: quantizeAngle(t.pitch), turretYaw: quantizeAngle(t.turretYaw), hp: 1, maxHp: 1 };
+        const index = tick / 3 + phase;
+        const held = interest.rows[ID];
+        const horizon = drawHorizonTicks(3, owdMs, Math.round(interp.delay));
+        const fresh = !held || refreshDue(index, ID, 3) || (divergence && heldRowDiverged(interest, ID, current, tick, horizon, spec, truePoseAt) >= 0);
+        const row = fresh ? current : held;
+        recordRow(interest, ID, 2, index, row, fresh);
+        arrivals.push({ at: tick * TICK + owdMs, frame: frame(tick, [fresh ? row : { ...row, held: true }]) });
+      }
       const now = k * TICK;
       while (arrivals.length && arrivals[0].at <= now) { const { frame: f } = arrivals.shift(); interp.push(f, f.serverTimeMs, now, false); }
       const sample = interp.sample(now);

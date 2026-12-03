@@ -24,6 +24,8 @@ import { endingHoldExpired, matchRulesetFor, terrainVariantFor, type MatchRulese
 import { normalizeGameMode, type GameModeId } from '../../src/sim/matchModes.ts';
 import { SIM_DT } from '../../src/sim/movement.ts';
 import { applyAuthorityRow } from '../../src/mp/match/authorityRow.ts';
+import type { EntitySample } from '../../src/mp/match/interpolation.ts';
+import { createTankArmorPose } from '../../src/sim/poseHistory.ts';
 import { createDedicatedWorldCollision } from '../dedicatedWorldCollision.ts';
 import type { WorldKernelModule } from '../../src/world/wasmWorldKernels.ts';
 import {
@@ -43,7 +45,7 @@ import { MATCH_BUILD, compareMatchBuilds, matchBuildRefusalCode, matchBuildRefus
 import { captureEntityRow, captureMeta, captureViewerState, createEraIndexer } from './entityRows.ts';
 import {
   HOST_UPLINK_TARGET_BPS, INTEREST_ENGAGED_TICKS, INTEREST_NEAR_MISS_M, MAX_DEFERRED_STALENESS, beginSnapshot, createViewerInterest,
-  deferRow, engageEntity, heldRowDiverged, mustRefreshRow, needsFreshRow, recordRow, rowStaleness, snapshotRowBudgetBytes, viewerTierFor,
+  deferRow, drawHorizonTicks, engageEntity, heldRowDiverged, mustRefreshRow, needsFreshRow, recordRow, rowStaleness, snapshotRowBudgetBytes, viewerTierFor,
 } from './interestTiers.ts';
 import type { InterestTier, ViewerInterest } from './interestTiers.ts';
 import { createSeatInputBuffer, type SeatInputBuffer } from './inputBuffer.ts';
@@ -976,6 +978,16 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
     }
   }
 
+  /** (pose-continuity-282) An entity's true pose at a past tick from lag compensation's pose ring (no second history). */
+  const ringPose = createTankArmorPose();
+  function truePoseAt(entityId: number, tick: number, out: EntitySample): boolean {
+    if (!lagComp.history.rewind(entityId - 1, tick, ringPose)) return false;
+    out.x = ringPose.pos.x; out.y = ringPose.pos.y; out.z = ringPose.pos.z;
+    out.yaw = ringPose.yaw; out.pitch = ringPose.pitch; out.roll = ringPose.roll;
+    out.turretYaw = ringPose.turretYaw; out.gunPitch = ringPose.gunPitch;
+    return true;
+  }
+
   function rowFor(entity: AuthoritativeEntity, entityId: number, tick: number): EntityRow {
     if (rowCacheTick !== tick) { rowCache.clear(); rowCacheTick = tick; }
     let row = rowCache.get(entityId);
@@ -1070,6 +1082,8 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
     // the rows that must be fresh go first and spend the budget; the due mid and far rows queue for what is left
     let budget = blobBytes > 0 && rowBudgetBytes !== Infinity ? snapshotRowBudgetBytes(clients.size, snapshotHz, uplinkTargetBps, blobBytes) : rowBudgetBytes;
     let queued = 0;
+    // (pose-continuity-282) the latest point this viewer can draw a held row before the next refresh lands (interestTiers.ts)
+    const drawHorizon = drawHorizonTicks(snapshotEveryTicks, client.latency.owdMs, client.latency.interpDelayMs);
     for (const entity of viewEntities) {
       const entityId = entityIdOf.get(entity.id);
       if (entityId == null || entityByWireId.get(entityId) !== entity) continue;
@@ -1083,7 +1097,8 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
       const due = needsFreshRow(interest, entityId, tier, snapshotIndex);
       // (pose-continuity-282) a held row whose drawn continuation has left the entity's pose is refreshed now, ahead of
       // the budget (interestTiers.ts heldRowDiverged; the row capture is once per tick, shared by every viewer)
-      const crossed = refreshDiverged && tier > 0 && interest.rows[entityId] !== null ? heldRowDiverged(interest, entityId, rowFor(entity, entityId, tick), tick, snapshotEveryTicks, entity.spec) : -1;
+      const crossed = refreshDiverged && tier > 0 && interest.rows[entityId] !== null
+        ? heldRowDiverged(interest, entityId, rowFor(entity, entityId, tick), tick, drawHorizon, entity.spec, truePoseAt) : -1;
       const diverged = crossed >= 0;
       if (!due && !diverged) {
         const held = interest.rows[entityId]!;

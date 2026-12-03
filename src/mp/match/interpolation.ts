@@ -141,6 +141,12 @@ export interface InterpolatorStats {
   maxRowExtrapolatedMs: number;
 }
 
+/** The render delay's range and the extrapolation cap, in snapshot intervals (the defaults every client draws with; the
+ *  host's interest tiers bound what a viewer can draw by them, server/match/interestTiers.ts drawHorizonTicks). */
+export const INTERP_MIN_DELAY_INTERVALS = 2;
+export const INTERP_MAX_DELAY_INTERVALS = 4;
+export const INTERP_MAX_EXTRAPOLATION_INTERVALS = 1;
+
 const TELEPORT_FLOOR_M = 8;
 const TELEPORT_SPEED_MULTIPLIER = 3;
 const MAX_SAMPLE_ELAPSED_MS = 250;
@@ -349,9 +355,9 @@ export class RemoteInterpolator {
 
   constructor({
     snapshotIntervalMs = 1000 / 30,
-    minDelayIntervals = 2,
-    maxDelayIntervals = 4,
-    maxExtrapolationIntervals = 1,
+    minDelayIntervals = INTERP_MIN_DELAY_INTERVALS,
+    maxDelayIntervals = INTERP_MAX_DELAY_INTERVALS,
+    maxExtrapolationIntervals = INTERP_MAX_EXTRAPOLATION_INTERVALS,
     capacity = 16,
     jitterAttack = 0.25,
     jitterRelease = 0.05,
