@@ -33,6 +33,10 @@ const PACING = {
   "a fake timer's own method": 'const timers = {\n  setTimeout(callback, delay) { queue.push({ callback, delay }); return queue.length; },\n};',
   'a loop that only lets time pass': 'while (performance.now() < until + 1500) await new Promise((resolve) => requestAnimationFrame(resolve));',
   'a comment naming a timeout': '// setTimeout(() => process.exit(1), 5000) was the old watchdog',
+  // (the arch-38 review) a regex's exec and a page's goto are no child call; an unref'd abort timer is no watchdog
+  "a regex's exec near a timeout": "const hit = /x/.exec(line);\nawait page.goto(url, { timeout: 30_000 });",
+  "a browser page's goto": "const page = await browser.newPage();\nawait page.goto(url, { timeout: 30_000 });",
+  "an unref'd abort timer": "setTimeout(() => ac.abort(), 5000).unref();\ntry { await fetch(url, { signal: ac.signal }); } catch (error) {\n  throw error;\n}",
 };
 for (const [name, snippet] of Object.entries(PACING)) assert.deepEqual(kinds(snippet), [], `CE1 control: ${name} is not a wall-clock verdict`);
 
@@ -75,4 +79,4 @@ assert.deepEqual(ledgerDrift(converted, ledger).gone, [someOwed], 'CE4 planted: 
 
 const owed = Object.values(ledger.receipts).filter((row) => row.status === 'owed').length;
 console.log(`wall-clock-census.selftest: PASS (${Object.keys(found).length} receipts judged by wall time, ${owed} owed and `
-  + `${Object.keys(found).length - owed} kept; each form detected, six pacing shapes not; planted: new, grown and converted rows caught)`);
+  + `${Object.keys(found).length - owed} kept; each form detected, ${Object.keys(PACING).length} pacing shapes not; planted: new, grown and converted rows caught)`);

@@ -165,9 +165,21 @@ export function readyTimeoutVerdict({ pageCpuS, wallS, starvedS }) {
   return null;
 }
 
-/** The page's main-thread CPU so far (s), or null when the page cannot answer. */
+/**
+ * The page's main-thread CPU so far (s), or null when the page cannot answer: CDP's `ThreadTime`, which puppeteer's
+ * page.metrics() filters out. (The arch-38 review: page.metrics()'s TaskDuration is wall time spent inside tasks, so a
+ * starved busy page piled it up past the floor and read red.) One CDP session per page, Performance enabled once.
+ */
+const cpuSessions = new WeakMap();
 const pageCpuSeconds = async (page) => {
-  try { return (await page.metrics()).TaskDuration ?? null; } catch { return null; }
+  try {
+    if (!cpuSessions.has(page)) cpuSessions.set(page, page.createCDPSession().then(async (cdp) => { await cdp.send('Performance.enable'); return cdp; }));
+    const { metrics } = await (await cpuSessions.get(page)).send('Performance.getMetrics');
+    return metrics.find((metric) => metric.name === 'ThreadTime')?.value ?? null;
+  } catch {
+    cpuSessions.delete(page);
+    return null;
+  }
 };
 
 /** Wait for `ready` on `page`; a timeout the machine caused rejects as STARVED (readyTimeoutVerdict), any other as itself. */

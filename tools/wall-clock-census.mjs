@@ -36,7 +36,8 @@ export const KINDS = Object.freeze({
 const NOW = /\b(?:Date|performance)\.now\(\)/;
 /** A statement that ends the receipt red (or rejects/throws out of a wait). */
 const FAILS = /process\.exit\(\s*(?:[1-9]\d*|code|[A-Z_]+)\s*\)|\bthrow\b|\breject\(|assert\.fail\(|process\.exitCode\s*=\s*[1-9]/;
-const CHILD_CALL = /\b(?:spawnSync|execFileSync|execSync|execFile|exec|spawn)\(/;
+// a child_process call, named or on its module (`cp.spawnSync(`); never a method of another object (`/x/.exec(`, `page.goto(`)
+const CHILD_CALL = /(?:(?<![.\w])|\b(?:child_process|childProcess|cp)\.)(?:spawnSync|execFileSync|execSync|execFile|exec|spawn)\(/;
 
 /**
  * The code of each line with its comments dropped and its string literals blanked (a fixture's source held in a string,
@@ -101,7 +102,7 @@ export function detect(text) {
     // (a fake timer's own method, `setTimeout(callback, delay) {`, is a stand-in, not a timer)
     if (/\bsetTimeout\(/.test(line) && !/^\s*setTimeout\([^)]*\)\s*\{/.test(line)) {
       const body = window(index, 3).slice(window(index, 3).indexOf('setTimeout('));
-      const callback = body.split(/,\s*[\w.]+\s*\)\s*;?\s*$/m)[0];
+      const callback = body.split(/,\s*[\w.]+\s*\)(?:\.unref\(\))?\s*;?\s*$/m)[0];
       if (FAILS.test(callback) && !/^\s*setTimeout\(\s*(?:resolve|r|done|next)\s*,/.test(body)) add('K1', index);
     }
     // K2: a now() difference compared to a limit, failing within the next two lines

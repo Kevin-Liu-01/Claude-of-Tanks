@@ -1,12 +1,6 @@
 {
  "note": "arch-38: receipts whose verdict depends on wall time (tools/wall-clock-census.mjs). owed: to convert (tools/receipt-wait.mjs, tools/changed-only/childBudget.mjs budgetedSync, or the STARVED verdict); kept: with its reason. Shrink-only: tools/wall-clock-census.selftest.mjs.",
  "receipts": {
-  "server/collisionManifestCodec.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
   "server/dedicatedWorldCollisionMemory.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -221,12 +215,6 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/assert-graph-guard.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
   "tools/black-world.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -368,6 +356,13 @@
     "K4"
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/receipt-child.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K3"
+   ],
+   "reason": "the planted control: a starved child must fail spawnSync's 1 s wall timeout (RC3)"
   },
   "tools/replay-ui-flow.browser.selftest.mjs": {
    "status": "kept",

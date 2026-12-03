@@ -15,7 +15,7 @@ import { loadavg, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createStarvationMeter } from './starvation-meter.mjs';
-import { createReceiptClock, settles, StarvedError, waitFor, watchdog, within } from './receipt-wait.mjs';
+import { createReceiptClock, hardCapFor, settles, StarvedError, waitFor, watchdog, within } from './receipt-wait.mjs';
 import { SELFTEST_STARVED_EXIT } from './selftest-verdict.mjs';
 
 // ---- W1, by hand: wall `t` and thread CPU `c` advance only when the test says so -----------------------------------
@@ -64,11 +64,29 @@ function handClock() {
   'W1: past the hard cap with the budget not had, the verdict is STARVED');
 }
 {
+  // (the arch-38 review) an idle hang on a loaded machine: each 10 ms poll wakes 45 ms late. Sampled every 50 ms (the
+  // clock's period) the meter credits most of the wall and the hang is red; planted, sampled every 5 ms it read nine
+  // tenths of the wall as starvation and the same hang ran into STARVED.
+  const lateIdle = (periodMs) => {
+    let t = 0, c = 0;
+    const meter = createStarvationMeter({ periodMs, now: () => t, cpuNow: () => c });
+    meter.sample();
+    const clock = createReceiptClock({ meter, now: () => t, autoSample: false });
+    return waitFor(() => false, { label: 'late idle', budgetMs: 20_000, clock, sleep: async () => { t += 55; c += 0.01; meter.sample(); } });
+  };
+  await assert.rejects(lateIdle(50), (error) => !(error instanceof StarvedError) && /timeout: late idle/.test(error.message),
+    'W1: an idle hang whose wake-ups run 45 ms late is red on the 50 ms clock');
+  await assert.rejects(lateIdle(5), StarvedError, 'W1 planted: on a 5 ms clock the same hang read as STARVED');
+}
+{
   // settles and within on the real clock: a promise that settles in time, one that never does
   assert.equal(await settles(new Promise((done) => setTimeout(done, 20)), 2000), true, 'settles: a promise settling in time');
   assert.equal(await settles(new Promise(() => {}), 100), false, 'settles: one that never settles, after its budget');
   assert.equal(await within(Promise.resolve(7), 1000), 7, 'within: the value');
   await assert.rejects(within(new Promise(() => {}), 100, { label: 'never' }), /timeout: never/, 'within: a timeout');
+  await assert.rejects(within(Promise.reject(undefined), 1000), (reason) => reason === undefined, 'within: a rejection with a falsy reason is a rejection');
+  // the hard cap: ten times the budget, at least 2 min and at most 30 min over it
+  assert.deepEqual([hardCapFor(8000), hardCapFor(60_000), hardCapFor(600_000)], [128_000, 600_000, 2_400_000], 'hardCapFor: bounded both ways');
   // watchdog: a hang (idle) fires onExpire near its budget; stop() ends it
   // (the watchdog's own timer is unref'd, as it must be in a receipt; this test's 3 s fallback keeps the loop alive)
   const expired = await new Promise((done) => {

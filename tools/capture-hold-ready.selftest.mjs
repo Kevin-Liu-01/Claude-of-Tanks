@@ -3,7 +3,8 @@
 // Pass rules, written before measuring (~/cot-lanes/arch-governance/r38/PASS-RULES.md, G1-G3):
 // G1 the verdict: a timeout is STARVED when the page had under READY_CPU_FLOOR_S of CPU while the machine withheld at
 //    least READY_STARVED_SHARE of the span; a page that had more CPU, or that idled on a quiet machine, is red.
-// G2 end to end, a fake page whose ready never comes: an idle one run under the starver (tools/receipt-starver.mjs) exits
+// G2 end to end, a fake page whose ready never comes (its CPU read as CDP ThreadTime): an idle one, and one whose tasks
+//    took wall but little CPU, run under the starver (tools/receipt-starver.mjs) exit
 //    STARVED (75); a busy one (its CPU climbs) is red quiet or starved; the idle one with no starver is red or STARVED,
 //    never a pass (on this shared machine the load itself may withhold the share). Planted: without the STARVED branch
 //    the starved idle page is red.
@@ -30,17 +31,22 @@ assert.ok(readyTimeoutVerdict({ pageCpuS: 0, wallS: 100, starvedS: 100 * READY_S
 const dir = mkdtempSync(join(tmpdir(), 'cot-ready-wait-'));
 try {
   const hold = pathToFileURL(resolve(import.meta.dirname, 'capture-hold.mjs')).href;
-  /** A page whose ready never comes; `cpuStepS`: the main-thread CPU it reports more at each read. */
-  const fixtureFor = (name, cpuStepS) => { const file = join(dir, name); writeFileSync(file, [
+  /** A page whose ready never comes; `cpuStepS`: the main-thread CPU (CDP ThreadTime) it reports more at each read;
+   *  `taskStepS`: the time in tasks (page.metrics()'s TaskDuration, wall in tasks) it reports more. */
+  const fixtureFor = (name, cpuStepS, taskStepS = cpuStepS) => { const file = join(dir, name); writeFileSync(file, [
     `import { warmPage } from '${hold}';`,
     'const page = {',
     '  async setViewport() {}, async evaluateOnNewDocument() {}, async goto() {}, async evaluate() {},',
-    `  cpu: 0, async metrics() { this.cpu += ${cpuStepS}; return { TaskDuration: this.cpu }; },`,
+    `  cpu: 0, task: 0, async metrics() { this.task += ${taskStepS}; return { TaskDuration: this.task }; },`,
+    `  async createCDPSession() { const page = this; return { async send(method) { if (method !== 'Performance.getMetrics') return {}; page.cpu += ${cpuStepS}; return { metrics: [{ name: 'ThreadTime', value: page.cpu }] }; } }; },`,
     "  waitForFunction(_ready, { timeout }) { return new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('Waiting failed: timeout exceeded'), { name: 'TimeoutError' })), timeout)); },",
     '};',
     "await warmPage({ newPage: async () => page }, 'http://fixture.test/', { ready: 'window.__GAME_READY === true', readyTimeoutMs: 2000 });",
   ].join('\n')); return file; };
   const idle = fixtureFor('never-ready-idle.mjs', 0.25), busy = fixtureFor('never-ready-busy.mjs', 50);
+  // a starved page busy in its tasks: wall in tasks climbs, its thread's CPU does not (the review's case: read from
+  // TaskDuration, it was red)
+  const taskBound = fixtureFor('never-ready-starved-tasks.mjs', 0.25, 50);
   const starver = resolve(import.meta.dirname, 'receipt-starver.mjs');
   const run = (fixture, starved) => {
     try {
@@ -52,6 +58,7 @@ try {
     }
   };
   assert.equal(run(idle, true), SELFTEST_STARVED_EXIT, 'G2: starved, an idle page\'s wait is STARVED');
+  assert.equal(run(taskBound, true), SELFTEST_STARVED_EXIT, 'G2: starved, a page whose tasks took wall but little CPU is STARVED (its CPU is ThreadTime, not TaskDuration)');
   // a page that had its CPU (50 s more at the timeout than at the start) is red at any load, starved or not
   assert.deepEqual([run(busy, false), run(busy, true)], [1, 1], 'G2: a page that had its CPU and is not ready is red, quiet or starved');
   // the idle page run with no starver is red on a quiet machine; on this shared one (load 100-300) the machine may itself

@@ -935,3 +935,26 @@ One entry per round: what was found, what changed, the checks run and what the p
     `ps` fails, every sample is skipped and the child would run unbounded; they wait for childBudget to read /bin/ps.
     The manual-suite K3 receipts (tanks, fleet, world, perf) wait for their owners' runs.
   - The ledger shrinks to 69 (53 owed).
+- B, the suite-slot measurement (registered before measuring; ~/cot-lanes/arch-governance/r38/PASS-RULES.md): the 152-
+  receipt core subset (seed 38), four runs per arm, cache off. C: all four at once on the default 2 workers; S: three at
+  once on 6 workers (the slot formula's three slots of floor(18/3)), the fourth queued. Order C, S, C, S on 46da92138f.
+  - C1 284 s, S1 225 s (0.79); C2 248 s, S2 209 s (0.84). Arm-start load 44, 63, 53, 54 with 5-7 other suites running.
+  - Every run had the same single red (selftest-tiers: docs/TEST-AUDIT.md waits for the integrator's write) and none
+    STARVED. S passes (<= 0.9 x C in both pairs, no new red), so the slots (A) are built next. The known limit: core has
+    no browser-leasing receipt, so B says nothing about suites waiting on the GPU lock.
+- The review's fixes (6/n; an independent reviewer read 1/n-5/n):
+  - The census ledger missed receipt-child.selftest's planted wall timeout (the census lists tracked files, and it was
+    not yet tracked when checked): a kept row. Census false positives: a regex's `.exec(`, a page's `goto` timeout and
+    an unref'd abort timer are no longer read as verdicts (planted, the old detector flags all three).
+  - capture-hold read the page's CPU from puppeteer's TaskDuration, which is wall time inside tasks: a starved busy page
+    passed the 30 s floor and stayed red, the case 3/n targets. It now reads CDP's ThreadTime (puppeteer filters it out;
+    a probe showed 2.0 s after 2 s busy, 0.002 after 3 s idle). Planted, a page whose tasks take wall but little CPU is
+    STARVED now and red on the old code.
+  - receipt-wait's clock samples every 50 ms, not 5: the meter grants an idle thread at most its period per sample, so
+    an idle hang whose wake-ups ran 45 ms late was credited a tenth of its wall and ran into STARVED (planted in W1: the
+    same hang is red at 50 ms and STARVED at 5). hadSince samples first; the hard cap is at most 30 min over the budget
+    (a 600 s watchdog could hold a starved receipt 100 min); within() rejects on a falsy reason.
+  - Two catches that swallowed a StarvedError into a red (matchSessionLiveHostFailure, padLobbyResume) rethrow it.
+  - childBudget's runner reads /bin/ps: with PATH '' a bare ps failed, every sample was skipped and the child ran
+    unbounded (planted: still running at 20 s). collisionManifestCodec and assert-graph-guard convert; the ledger is 68
+    (51 owed). Every receipt on receipt-wait, the chain's own receipts and typecheck pass.

@@ -14,15 +14,22 @@
 import { createStarvationMeter } from './starvation-meter.mjs';
 import { SELFTEST_STARVED_EXIT } from './selftest-verdict.mjs';
 
-/** The wall cap for a budget: STARVED past it (a starved machine is not given forever). */
-export const hardCapFor = (budgetMs) => Math.max(10 * budgetMs, budgetMs + 120_000);
+/**
+ * The wall cap for a budget: STARVED past it (a starved machine is not given forever). Ten times the budget, at least two
+ * minutes over it and at most half an hour over it (the arch-38 review: a 600 s watchdog held a starved receipt 100 min,
+ * and the runner has no outer bound).
+ */
+export const hardCapFor = (budgetMs) => Math.max(budgetMs + 120_000, Math.min(10 * budgetMs, budgetMs + 1_800_000));
 
 /**
  * A clock that tells the time a thread had: `now()` (wall ms) and `hadSince(fromMs)` (wall since then minus the measured
  * starvation in the span). The sampler runs on an unref'd interval, so it never keeps a receipt alive. `meter` is a seam
  * for receipts that drive the samples by hand (createStarvationMeter's `now` and `cpuNow`).
+ * It samples every 50 ms: the meter grants an idle thread at most its period per sample, so at 5 ms an idle wait's late
+ * wake-ups read as starvation (45 ms late credited a tenth of the wall) and a real hang ran into STARVED (the arch-38
+ * review).
  */
-export function createReceiptClock({ periodMs = 5, meter = null, now = () => performance.now(), autoSample = true } = {}) {
+export function createReceiptClock({ periodMs = 50, meter = null, now = () => performance.now(), autoSample = true } = {}) {
   const owned = meter ?? createStarvationMeter({ periodMs, now });
   let timer = null, users = 0;
   return {
@@ -40,6 +47,8 @@ export function createReceiptClock({ periodMs = 5, meter = null, now = () => per
       if (users > 0 && --users === 0 && timer) { clearInterval(timer); timer = null; }
     },
     hadSince(fromMs) {
+      // the newest stretch first: after a stall the wait's timer may fire before the sampler's (the arch-38 review)
+      if (timer) owned.sample();
       const at = now();
       return Math.max(0, at - fromMs - owned.starvedIn(fromMs, at));
     },
@@ -107,7 +116,7 @@ export async function within(promise, budgetMs, { label = 'the promise', ...opti
   let outcome = null;
   Promise.resolve(promise).then((value) => { outcome = { value }; }, (error) => { outcome = { error }; });
   await waitFor(() => outcome !== null, { label, budgetMs, ...options });
-  if (outcome.error) throw outcome.error;
+  if ('error' in outcome) throw outcome.error; // a rejection with a falsy reason is still a rejection
   return outcome.value;
 }
 
