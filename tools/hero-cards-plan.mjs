@@ -14,12 +14,21 @@
 //
 //   node tools/hero-cards-plan.mjs              list the stale ids and nations with their reasons
 //   node tools/hero-cards-plan.mjs --ids-only   print the stale ids as one comma list (for --ids=)
-//   node tools/hero-cards-plan.mjs --check      exit 1 when anything is stale
+//   node tools/hero-cards-plan.mjs --check      exit 1 when anything is stale or a production tank has no card
+//   node tools/hero-cards-plan.mjs --write      render the stale ids' layers (genHeroCards --plan: one render hold per
+//                                               browser chunk) and ship them (hero-cards-compose ship --plan)
+// (tank-photos-281) The cards are a regen-chain dependent after the icons step (tools/changed-only/steps.mjs DEPENDENTS:
+// --check, then --write when stale, then --check again), so the chain rewrites them and they cannot go stale unnoticed.
+// The check holds the family to the production roster (tools/production-roster.mjs): a production tank with no
+// tank-asset row is reported (run the icons step first), as is one with no card.
 
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { productionTankIds } from './production-roster.mjs';
 import { readTankAssets } from './tank-assets-store.mjs';
 import { flagIconCode } from '../src/ui/flagCodes.ts';
 import { tierNumeral } from '../src/techTree/tiers.ts';
@@ -103,11 +112,13 @@ export function readHeroManifest(path = HERO_MANIFEST_PATH) {
 /**
  * The plan: stale tank ids and flag codes with reasons, the ids the manifest holds that the fleet
  * no longer has, and whether the policy moved (every row stale: the renderer then needs --all).
+ * `roster` (the production ids, tools/production-roster.mjs): each one the tank-asset manifest has no row for is
+ * `unrowed`, since no card can be keyed or rendered for it until the icons step writes its row. `fleet` and the policy
+ * key are injectable for the receipt's planted cases (tools/picture-dependents.selftest.mjs).
  */
-export function planHeroCards({ manifest = readHeroManifest() } = {}) {
-  const fleet = fleetRecords();
-  const tankKey = tankPolicyKey();
+export function planHeroCards({ manifest = readHeroManifest(), fleet = fleetRecords(), roster = null, tankKey = tankPolicyKey() } = {}) {
   const policyMoved = !!manifest && manifest.tankPolicyKey !== tankKey;
+  const unrowed = roster ? roster.filter((id) => !fleet.has(id)) : [];
   const stale = [];
   for (const record of fleet.values()) {
     const row = manifest?.tanks?.[record.id];
@@ -137,11 +148,14 @@ export function planHeroCards({ manifest = readHeroManifest() } = {}) {
     if (why.length) flags.push({ code, why });
   }
   const extra = Object.keys(manifest?.tanks || {}).filter((id) => !fleet.has(id));
-  return { stale, flags, extra, policyMoved, tankPolicyKey: tankKey, flagPolicyKey: flagPolicyKey(), codes };
+  return { stale, flags, extra, unrowed, policyMoved, tankPolicyKey: tankKey, flagPolicyKey: flagPolicyKey(), codes };
 }
 
+/** True when the plan holds anything for the chain to do (or, for `unrowed`, for the icons step). */
+export const heroPlanDue = (plan) => !!(plan.stale.length || plan.flags.length || plan.extra.length || plan.unrowed.length);
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const plan = planHeroCards();
+  const plan = planHeroCards({ roster: await productionTankIds() });
   const args = process.argv.slice(2);
   if (args.includes('--ids-only')) {
     console.log(plan.stale.map((row) => row.id).join(','));
@@ -151,6 +165,32 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (plan.stale.length > 40) console.log(`  ... ${plan.stale.length - 40} more`);
     for (const row of plan.flags) console.log(`  flag ${row.code}: ${row.why.join(', ')}`);
     for (const id of plan.extra) console.log(`  extra row (not in the fleet): ${id}`);
+    for (const id of plan.unrowed) console.log(`  production tank with no tank-asset row (run the icons step): ${id}`);
   }
-  if (args.includes('--check') && (plan.stale.length || plan.flags.length || plan.extra.length)) process.exit(1);
+  if (args.includes('--write')) process.exit(writeHeroCards(plan));
+  if (args.includes('--check') && heroPlanDue(plan)) process.exit(1);
+}
+
+/**
+ * The chain's write: the stale ids' tank layers through genHeroCards --plan (warm while queued, render inside one
+ * render hold per browser chunk), then hero-cards-compose ship --plan (CPU: the encodes, flag layers and rows).
+ * A moved policy needs an explicit --all render (the owner's call), and an unrowed tank needs the icons step: both refuse.
+ */
+function writeHeroCards(plan) {
+  if (plan.policyMoved) { console.error('[hero-plan] --write: the policy moved; a full re-render needs genHeroCards --all (on request)'); return 2; }
+  if (plan.unrowed.length) { console.error(`[hero-plan] --write: ${plan.unrowed.length} production tanks have no tank-asset row; run the icons step first`); return 2; }
+  if (!plan.stale.length && !plan.flags.length) return 0;
+  const layers = mkdtempSync(join(tmpdir(), 'cot-hero-layers-'));
+  try {
+    const node = (argv) => spawnSync(process.execPath, argv, { cwd: ROOT, stdio: 'inherit' }).status ?? 1;
+    // genHeroCards exits 3 when a hold's alarm stopped it with layers left: --resume continues in a new hold
+    let rendered = plan.stale.length ? 3 : 0;
+    for (let attempt = 1; rendered === 3 && attempt <= 8; attempt++) {
+      rendered = node(['tools/genHeroCards.mjs', '--plan', '--resume', '--out', layers]);
+    }
+    if (rendered !== 0) return rendered;
+    return node(['tools/hero-cards-compose.mjs', 'ship', '--layers', layers, '--plan']);
+  } finally {
+    rmSync(layers, { recursive: true, force: true });
+  }
 }

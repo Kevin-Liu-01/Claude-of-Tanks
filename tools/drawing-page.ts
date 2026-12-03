@@ -13,6 +13,7 @@
 // First-party: Kevin B. Liu (NOTICE.md).
 import * as THREE from 'three';
 import { createTank } from '../src/vehicles/tankFactory.ts';
+import { exteriorFingerprint } from '../src/vehicles/tankAssets.ts';
 import { getSpec } from '../src/vehicles/specs.ts';
 import { createTechnicalCompositeMaterial } from '../src/engine/technicalPass.ts';
 import { buildAnatomyScene, type AnatomyPick } from '../src/gallery/anatomyScene.ts';
@@ -415,6 +416,8 @@ async function drawTank(id: string, views: readonly View[] = ['side', 'top', 'fr
   const visual = createTank(id, null, { camoSeed: 4100, quality: 'high' });
   const root = visual.root;
   root.updateMatrixWorld(true);
+  // (tank-photos-281) the drawing's audit: the exterior fingerprint of the tank drawn, taken before any mesh is parked
+  const audit = exteriorFingerprint(root);
   const meshes = visibleMeshes(root);
   const box = meshBounds(meshes);
   // every other mesh (the nets, decals and shadow proxies visibleMeshes leaves out) stays hidden while the plates draw
@@ -437,7 +440,7 @@ async function drawTank(id: string, views: readonly View[] = ['side', 'top', 'fr
     for (const object of parked) object.visible = true;
     visual.dispose?.();
   }
-  return { files, data };
+  return { files, data, audit };
 }
 
 (window as unknown as { __drawTank: typeof drawTank; __drawingReady: boolean }).__drawTank = drawTank;

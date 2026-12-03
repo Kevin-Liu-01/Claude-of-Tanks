@@ -581,11 +581,13 @@ assert.match(raced.stdout, /fills: a part wrote src\/vehicles\/fills\.generated\
 assert.ok(started(P3).includes('fills-part1') && !started(P3).includes('fills-merge'), 'the parts ran; the merge did not');
 
 const runsOf = (summary) => summary.runs.map((run) => `${run.step}[${run.ids.join(',')}]`).join(' ');
-// The repository's dependents: the garage atlas after icons; then, after the world steps, the minimap plates after
-// collision, the Field Manual prerender after icons (its fleet tiles read the icons manifest), the objectives world step
-// or the plates (arch-37: its modes diagrams draw both), and the public shell after a prerender write.
+// The repository's dependents: after the tank steps the garage atlas after icons, the hero cards and drawings after icons
+// and the landing after the hero cards (tank-photos-281); then, after the world steps, the minimap plates after
+// collision, the Field Manual prerender after icons, the pictures, the objectives world step or the plates (arch-37: its
+// modes diagrams draw both), and the public shell after a prerender or landing write.
 assert.deepEqual(DEPENDENTS.map((entry) => `${entry.name}<${entry.after.join(',')}`),
-  ['garageAtlas<icons', 'minimaps<collision', 'docsPrerender<icons,deployObjectives,minimaps', 'publicShell<docsPrerender']);
+  ['garageAtlas<icons', 'heroCards<icons', 'drawings<icons', 'homePremiere<icons,heroCards', 'minimaps<collision',
+    'docsPrerender<icons,heroCards,drawings,deployObjectives,minimaps', 'publicShell<docsPrerender,homePremiere']);
 assert.ok(stepByName('icons').outputs.includes('tankAssets'), 'icons writes the manifest the prerender reads');
 for (const entry of DEPENDENTS) assert.ok(existsSync(join(repo, entry.tool)), `${entry.name}: ${entry.tool} exists`);
 

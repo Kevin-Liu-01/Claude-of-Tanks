@@ -767,9 +767,22 @@ export const POST_AGGREGATES = Object.freeze([
  * chapters reference, so it follows a prerender write.
  */
 export const DEPENDENTS = Object.freeze([
+  // Phase 'fleet' (the default) runs after the tank steps, phase 'world' after the world steps; within a phase the chain
+  // runs this table once, in order, so a dependent follows each one it names (dependents.selftest F2;
+  // picture-dependents.selftest's planted out-of-order table).
   // (arch-26) the garage display atlas samples the exhibit tanks' readout icons, which the icons step re-renders: after it,
   // the strict check (no browser) and, when stale, the write under a render hold (it launches Chrome: dependents.mjs)
   { name: 'garageAtlas', tool: 'tools/generate-garage-display-atlas.mjs', check: ['--check', '--strict'], write: [], after: ['icons'], hold: 'render' },
+  // (tank-photos-281) the per-tank pictures keyed on the icons step's rows: the hero cards (geometry and the angle render)
+  // and the technical drawings (geometry, metadata and the technical sidecar). Each check also holds its family to the
+  // production roster. No outer `hold`: a whole-fleet write outlasts one hold's cap, so each generator warms while queued
+  // and draws inside one render hold per browser chunk, as the GPU steps chunk (tools/picture-dependents.selftest.mjs);
+  // `renders` runs the write un-niced on its wall-clock limit (changed-only/dependents.mjs), and --no-gpu leaves it stale
+  { name: 'heroCards', tool: 'tools/hero-cards-plan.mjs', check: ['--check'], write: ['--write'], after: ['icons'], renders: true, timeoutS: 6 * 3600 },
+  { name: 'drawings', tool: 'tools/drawings-plan.mjs', check: ['--check'], write: ['--write'], after: ['icons'], renders: true, timeoutS: 6 * 3600 },
+  // (tank-photos-281) the landing's blocks and the fleet records the 404 searches (src/presentation/fleetWall.json) read the
+  // tank-asset rows and hero-cards.json: a hero write left them stale (generated-freshness still holds them strictly)
+  { name: 'homePremiere', tool: 'tools/home-premiere.mjs', check: [], write: ['--write'], after: ['icons', 'heroCards'] },
   // (arch-36) the HUD's tactical-map plates (public/minimaps/<map>.webp): a top-down render of each map's world. After the
   // collision world step (phase 'world': once the world steps ran), the Node check compares each plate's recorded world
   // key with the collision step's in-key for its map; when stale, the stale maps alone are baked under a render hold
@@ -778,8 +791,10 @@ export const DEPENDENTS = Object.freeze([
   // (arch-37) the Field Manual reads world outputs too: the modes chapter draws each map's opening objectives
   // (public/minimaps/objectives.json, the deployObjectives world step's) on its plate, whose URL carries the plate's digest
   // (src/ui/minimapAssetUrl.ts). So it runs after the world steps and the plates: icons, deployObjectives or minimaps.
-  { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons', 'deployObjectives', 'minimaps'], phase: 'world' },
-  { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender'], phase: 'world' },
+  // (tank-photos-281) and after the pictures: the fleet chapter reads hero-cards.json, the combat chapter a drawing.
+  { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons', 'heroCards', 'drawings', 'deployObjectives', 'minimaps'], phase: 'world' },
+  // the public shell inlines the glyphs the prerendered chapters and the landing's blocks reference
+  { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender', 'homePremiere'], phase: 'world' },
 ]);
 
 /**

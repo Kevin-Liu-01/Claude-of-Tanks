@@ -27,6 +27,12 @@ calls.length = 0;
 await runDependentWrite({ name: 'docs', tool: 'tools/docs.mjs', write: ['--write'] }, deps);
 assert.deepEqual([calls.map((call) => call.kind), calls[0].options.niced, calls[0].options.timeoutS], [['child'], true, 900], 'control: no hold, a niced CPU child');
 
+// (tank-photos-281) a dependent that renders through holds of its own: no outer hold, un-niced, on its wall-clock limit
+calls.length = 0;
+await runDependentWrite({ name: 'pictures', tool: 'tools/pictures.mjs', write: ['--write'], renders: true, timeoutS: 21600 }, deps);
+assert.deepEqual([calls.map((call) => call.kind), calls[0].options.niced, calls[0].options.timeoutS], [['child'], false, 21600],
+  'a renders dependent: no outer hold, an un-niced child on its own wall-clock limit (the CPU watchdog would stop it queued)');
+
 // the chain's table: the atlas follows the icons step under a render hold; the other dependents take none
 const atlas = DEPENDENTS.find((entry) => entry.name === 'garageAtlas');
 assert.deepEqual([atlas?.after, atlas?.hold, atlas?.check], [['icons'], 'render', ['--check', '--strict']], 'the garage atlas follows icons, strict, under a render hold');
@@ -39,7 +45,11 @@ assert.deepEqual(DEPENDENTS.filter((entry) => entry.hold).map((entry) => entry.n
 assert.deepEqual(DEPENDENTS.filter((entry) => (entry.phase ?? 'fleet') === 'world').map((entry) => entry.name), ['minimaps', 'docsPrerender', 'publicShell'],
   '(arch-37) the plates, the Field Manual and its shell wait for the world steps, in that order');
 const docs = DEPENDENTS.find((entry) => entry.name === 'docsPrerender');
-assert.deepEqual(docs.after, ['icons', 'deployObjectives', 'minimaps'], 'F2: the Field Manual follows icons, the objectives world step and the plates');
+assert.deepEqual(docs.after, ['icons', 'heroCards', 'drawings', 'deployObjectives', 'minimaps'],
+  'F2: the Field Manual follows icons, the pictures (tank-photos-281), the objectives world step and the plates');
+// (tank-photos-281) the picture writers render through holds of their own, in the fleet phase, before the pages that read them
+assert.deepEqual(DEPENDENTS.filter((entry) => entry.renders).map((entry) => [entry.name, entry.phase ?? 'fleet', entry.hold]),
+  [['heroCards', 'fleet', undefined], ['drawings', 'fleet', undefined]], 'the hero cards and drawings render through their own holds, in the fleet phase');
 const order = DEPENDENTS.map((entry) => entry.name);
 for (const entry of DEPENDENTS) {
   for (const name of entry.after.filter((after) => order.includes(after))) {
@@ -57,4 +67,4 @@ assert.deepEqual(fixture.DEPENDENTS.filter((entry) => worldOnlyDependent(entry, 
   'F3 control: a page after a world-only page is world-only; one with a fleet trigger too is not');
 assert.ok(WORLD_STEPS.some((step) => step.name === 'deployObjectives'), 'F2 setup: deployObjectives is a world step');
 
-console.log('dependents.selftest: PASS (a render dependent writes in a bounded render hold; the others as niced CPU children; the atlas follows icons; the plates follow collision after the world steps; the Field Manual and its shell follow icons, the objectives and the plates; --no-world skips the plates alone)');
+console.log('dependents.selftest: PASS (a render dependent writes in a bounded render hold; a renders dependent un-niced on its wall-clock limit; the others as niced CPU children; the atlas follows icons; the plates follow collision after the world steps; the Field Manual and its shell follow icons, the objectives and the plates; --no-world skips the plates alone)');

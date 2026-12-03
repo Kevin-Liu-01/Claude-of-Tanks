@@ -3694,6 +3694,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // by projection, no clip, files matching the manifest, byte budgets); stale rows are reported for the
     // changed-only re-render
     'tools/hero-cards-check.mjs',
+    // (tank-photos-281) the hero cards and technical drawings as regen-chain dependents after icons: their check forms
+    // catch a stale row and a missing picture (controls on current ones), and their generators render only inside a hold
+    'tools/picture-dependents.selftest.mjs',
     // the multiplayer dual view: the published WebP is the one its manifest names, from one match
     'tools/marketing-shots/capture-multiplayer-dual-screen.selftest.mjs',
     // 2026-10-12 (home r2): the live-battle capture director's clock, freezes, bursts and staging helpers

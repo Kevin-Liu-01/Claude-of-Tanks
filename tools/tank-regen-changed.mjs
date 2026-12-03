@@ -531,7 +531,8 @@ async function dependents(phase) {
     if ((await check()).code === 0) { log(`[regen] ${dependent.name}: current (after ${after.join(', ')})`); entry.wrote = false; continue; }
     // (arch-36) --no-gpu renders nothing: a dependent whose write renders (`hold`) is checked and left stale, as a GPU step
     // is left due. The minimap plates follow a CPU step (collision), so without this a --no-gpu chain opened a render hold.
-    if (NO_GPU && dependent.hold) { log(`[regen] ${dependent.name}: stale, left for a chain with the GPU (--no-gpu)`); entry.wrote = false; entry.leftStale = 'no-gpu'; continue; }
+    // (tank-photos-281) so is one that `renders` through holds of its own (the hero cards, the drawings)
+    if (NO_GPU && (dependent.hold || dependent.renders)) { log(`[regen] ${dependent.name}: stale, left for a chain with the GPU (--no-gpu)`); entry.wrote = false; entry.leftStale = 'no-gpu'; continue; }
     // (arch-26) a dependent that renders writes inside a capture hold of its class (changed-only/dependents.mjs)
     const write = await runDependentWrite(dependent, { runChild, runInCaptureHold, childEnv, log });
     if (write.code !== 0) throw new Error(`${dependent.name} failed (exit ${write.code}); output in ${write.out}`);

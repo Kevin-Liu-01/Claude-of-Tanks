@@ -51,6 +51,8 @@ const CHAIN_OWNED = Object.freeze({
   'public/minimaps/plates.json and <map>.webp, src/ui/minimapPlateVersions.generated.json': { dependent: 'minimaps' },
   'src/ui/garageDisplayAtlas.generated.ts': { dependent: 'garageAtlas' },
   'src/docs/searchIndex.*.json': { dependent: 'docsPrerender' },
+  'public/icons/hero/**': { dependent: 'heroCards' },
+  'public/icons/*_drawing*': { dependent: 'drawings' },
 });
 
 /** Committed files a generator once made that cannot (or must not) be regenerated from this repository, with why. */

@@ -438,6 +438,7 @@ export const SELFTEST_SCANS = Object.freeze({
   // ---- the listing runs only when the module is started as a command; receipts import its functions or run it in a
   // fixture repository
   'tools/code-quality-metrics.ts': cli('trackedRuntimeFiles (git ls-files) runs from the CLI; its receipt analyzes fixture text'),
+  'tools/drawings-plan.mjs': cli('drawingIds lists the drawings directory only when the CLI plans; picture-dependents.selftest passes its own ids'),
   'tools/frame-capture-compare.mjs': cli('run() lists the capture directory its CLI names'),
   'tools/interior-fill-exposure.mjs': cli('--lane diffs its own inputs against the base (git diff --name-only) only when started as ' +
     'a command; its receipt imports laneScope and fillExposure, and gate.selftest only names the command'),
