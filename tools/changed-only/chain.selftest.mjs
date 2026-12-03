@@ -83,7 +83,7 @@ put(B, 'src/vehicles/fleetFactory.ts', "import './fleetRegistration.ts';\nconst 
 // the ids it wrote to --report (the chain gives that flag to the merge alone). COT_FIXTURE_PARTS_RACE is the mutant:
 // each part also writes the shared table, as two --ids runs would.
 const generator = (table, exportName, formula, { skips = false, parts = false } = {}) => [
-  "import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';",
+  "import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';",
   "import { createTank } from '../src/vehicles/tankFactory.ts';",
   "import { ALL_TANK_IDS } from '../src/vehicles/specs.ts';",
   'const args = process.argv.slice(2);',
@@ -109,7 +109,9 @@ const generator = (table, exportName, formula, { skips = false, parts = false } 
   ...(skips ? ["const report = args.find((arg) => arg.startsWith('--skipped='))?.slice(10);",
     'if (report) writeFileSync(report, JSON.stringify(skipped));'] : []),
   ...(parts ? ['if (partDir) {', '  mkdirSync(partDir, { recursive: true });', '  writeFileSync(`${partDir}/rows.json`, JSON.stringify(rows));',
-    `  if (process.env.COT_FIXTURE_PARTS_RACE) writeFileSync('src/vehicles/${table}.generated.ts', \`\${head}\${JSON.stringify({ ...previous, ...rows })};\\n\`);`,
+    // the mutant writes the shared table whole (temp, then rename): the race planted is the write the chain names, never a
+    // torn read by the other part (arch-38 41/n: under load a plain write was read half-done, and the part died on JSON.parse)
+    `  if (process.env.COT_FIXTURE_PARTS_RACE) { const tmp = \`\${partDir}/table.tmp\`; writeFileSync(tmp, \`\${head}\${JSON.stringify({ ...previous, ...rows })};\\n\`); renameSync(tmp, 'src/vehicles/${table}.generated.ts'); }`,
     '  process.exit(0);', '}',
     "const reportFile = args.find((arg) => arg.startsWith('--report='))?.slice(9);",
     "if (reportFile) appendFileSync(reportFile, `${JSON.stringify(Object.keys(rows))}\\n`);"] : []),

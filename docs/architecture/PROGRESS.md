@@ -1162,3 +1162,12 @@ One entry per round: what was found, what changed, the checks run and what the p
   place of the first error. It RE-KEYS the world steps on all 33 maps (frameScheduler.ts is in their key: wreckPlan,
   collision, trenches, deployObjectives), which 282's whole-fleet --all regen carries. frameScheduler,
   battleRestartReset, terrainWetLayer, worldBuildCoordinator, driver-boundaries, the other importers and typecheck pass.
+- chain.selftest's planted parts race writes whole (41/n; Main's go): core at load 108 on 2fa11e641a failed P3 on a
+  torn read. The fixture's COT_FIXTURE_PARTS_RACE mutant wrote the shared fills table with a plain write, the other
+  part's JSON.parse read it half-done and died, and the chain failed "fills failed (exit 1)" in place of the race it
+  plants. The mutant now writes the table to its own part directory and renames it into place, so the planted race is
+  the write the chain names, never a torn read. (A temp name built from process.pid added a dynamic site the input
+  analysis cannot resolve, and fills then ran every id: "ran *". The part directory is a site the fixture already has.)
+  Planted with the mechanism alone under the starver (20 of every 100 ms): a reader parsing a table rewritten 400 times
+  saw 21 torn reads in 1063 with plain writes and none in 961 with temp-and-rename
+  (~/cot-lanes/arch-governance/r38/torn-read-plant.mjs). chain.selftest passes (144 s).
