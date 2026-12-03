@@ -45,7 +45,7 @@ import {
   bakeCumulusPixelsSteps,
   type CumulusBakeConfig,
 } from './skyCloudBake.ts';
-import { deriveCloudLayerPreset, type CloudLayerPreset } from './cloudPresets.ts';
+import { deriveCloudLayerPreset, skySurfaceWind, type CloudLayerPreset, type SkySceneWind } from './cloudPresets.ts';
 import type { CloudscapeConfig } from './cloudscapes.ts';
 import { CLOUD_NOISE_KINDS, VolumetricCloudLayer, type CloudNoiseKind, type CloudNoiseUpload } from './volumetricClouds.ts';
 import { bakeCloudNoise, bakeCloudNoiseKindSteps } from './cloudNoise.ts';
@@ -111,6 +111,7 @@ export interface SkyPreset {
    * carried here by main.ts's authored-preset getter; null = the layer derived from the deck fields alone.
    */
   cloudscape: CloudscapeConfig | null;
+  sceneWind?: SkySceneWind | null; // the map's scene wind (world/mapAuthoredSky.ts): the clouds' veered drift, the ground wind
   /**
    * 2026-10-01 (the grounded light model, lightModel.ts): the map's lighting block — overcast, exposure EV, the sky's
    * diffuse light, the ground's albedo and the subtle grade; null = every value from the model.
@@ -2360,6 +2361,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
       atmosphereKeySuffix = environmentKeySuffix();
       updateCloudDecks(); // tint/opacity/sun-rotation/haze follow the preset
       scene.userData.postExposure = preset.postExposure; // post.ts grade trim
+      scene.userData.surfaceWind = skySurfaceWind(preset); // (281) the one ground wind, the trees': fx/worldWind.ts
       scene.userData.skyEarthDisc = preset.earth > 0.5;
       // Garage variants keep the one boot PMREM resident. Rebuilding a cube
       // environment for every selector hover/rapid click caused visible frame

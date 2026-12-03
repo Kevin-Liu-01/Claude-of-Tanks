@@ -11,6 +11,7 @@ import {
 import { createStudioLightRuntime, studioAuthoredSky } from './studioLightRuntime.ts';
 import { getVehicleReadabilityScale, setVehicleReadabilityScale } from '../vehicles/vehicleReadability.ts';
 import { MARS_SKY_PRESET } from '../engine/marsAtmosphere.ts';
+import { sceneWindFor } from '../world/sceneWind.ts';
 import { DEFAULT_SKY_PRESET } from '../engine/sky.ts';
 import { deriveCloudLayerPreset } from '../engine/cloudPresets.ts';
 import { HORIZON_SEGMENTS, horizonSkyTint } from '../world/maps/horizon.ts';
@@ -161,7 +162,8 @@ assert.deepEqual([...studioTimesFor('verdant')], [...STUDIO_TIMES]);
 assert.equal(studioTimeFor('verdant', 'dusk'), 'dusk');
 
 // --- authored sky as the battle atmosphere starts from it ------------------------------------------------------
-assert.deepEqual(studioAuthoredSky({ mapId: 'mars', group: null, config: { sky: { sunIntensity: 9 } } }), { ...MARS_SKY_PRESET });
+// (281) the battle's builder (world/mapAuthoredSky.ts): a map config's id brings its scene wind (Mars' config sky is its preset)
+assert.deepEqual(studioAuthoredSky({ mapId: 'mars', group: null, config: { id: 'mars', sky: MARS_SKY_PRESET } }), { ...MARS_SKY_PRESET, sceneWind: sceneWindFor('mars') });
 assert.deepEqual(studioAuthoredSky({ mapId: 'verdant', group: null, config: { sky: { fogMix: 0.5 }, clouds: { regime: 'x' } } }),
   { fogMix: 0.5, cloudscape: { regime: 'x' } });
 assert.deepEqual(studioAuthoredSky({ mapId: 'moon', group: null, config: { sky: { earth: 1 } } }), { earth: 1 });

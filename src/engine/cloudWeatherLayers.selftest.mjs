@@ -157,11 +157,12 @@ const here = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 // ---- every path that shows a map's sky carries its cloudscape (the battle's getAuthoredPreset, and the world activation's
 // restore for the shots, the Studio staging and the census — which showed the legacy layer of the sky block alone)
 {
-  const activation = here('../world/worldActivationRuntime.ts');
-  // (2026-10-05: and the scene wind beside it, world/sceneWind.ts — sceneWind.selftest pins the drift it gives)
-  assert.match(activation, /\.\.\.\(world\.config\.sky \?\? \{\}\), \.\.\.\(world\.config\.clouds \? \{ cloudscape: world\.config\.clouds \} : \{\}\),\s*\.\.\.sceneWindOf\(/, 'restoreAtmosphere carries config.clouds and the scene wind');
-  assert.match(here('../main.ts'), /return \{ \.\.\.sky, \.\.\.\(config\.clouds \? \{ cloudscape: config\.clouds \} : \{\}\), \.\.\.sceneWindOf\(/, 'the battle path carries both');
-  assert.match(here('../main.ts'), /\.\.\.\(config\.clouds \? \{ cloudscape: config\.clouds \} : \{\}\), \.\.\.sceneWindOf\(config as \{ id\?: string \}\) \} as T : skyConfig;/, 'and the live world\'s light');
+  // (2026-10-05: and the scene wind beside it, world/sceneWind.ts — sceneWind.selftest pins the drift it gives; 281: one
+  // builder for every path, world/mapAuthoredSky.ts — studioWind.selftest pins its four callers, the Studio's among them)
+  assert.match(here('../world/mapAuthoredSky.ts'), /return \{ \.\.\.\(config\.sky \?\? \{\}\), \.\.\.\(config\.clouds \? \{ cloudscape: config\.clouds \} : \{\}\), \.\.\.sceneWindOf\(config\) \};/, 'the authored sky carries config.clouds and the scene wind');
+  assert.match(here('../world/worldActivationRuntime.ts'), /mapAuthoredSky\(world\.config\)/, 'restoreAtmosphere builds it');
+  assert.match(here('../main.ts'), /return config \? mapAuthoredSky\(config\) : \{\};/, 'the battle path builds it');
+  assert.match(here('../main.ts'), /\? mapAuthoredSky\(config\) as T : skyConfig;/, 'and the live world\'s light');
 }
 
 // ---- the time of day
