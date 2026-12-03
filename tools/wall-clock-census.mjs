@@ -123,6 +123,8 @@ export function detect(text) {
     if (/Promise\.race\(/.test(line) && /setTimeout|timeout|delay|sleep/i.test(window(index, 3))) add('K4', index);
     // K5: an assert reading a measured wall time
     if (/\bassert[\w.]*\(/.test(line) && [...elapsed].some((name) => new RegExp(`\\b${name}\\b\\s*[<>]=?|[<>]=?\\s*${name}\\b`).test(line))) add('K5', index);
+    // K5 inline (arch-38, Main 2026-12-03): the measurement inside the assert itself, `assert.ok(Date.now() - started < 380)`
+    else if (/\bassert[\w.]*\(/.test(line) && /(?:Date|performance)\.now\(\)\s*-\s*[\w.]+\s*[<>]=?|[<>]=?\s*(?:Date|performance)\.now\(\)\s*-/.test(line)) add('K5', index);
   });
   return found.sort((a, b) => a.line - b.line || a.kind.localeCompare(b.kind));
 }

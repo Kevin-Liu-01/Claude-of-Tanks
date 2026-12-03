@@ -23,6 +23,9 @@ const FORMS = {
   K5: "const waited = performance.now() - from;\nassert.ok(waited < 500, 'fast enough');",
 };
 for (const [kind, snippet] of Object.entries(FORMS)) assert.ok(kinds(snippet).includes(kind), `CE1: the ${kind} snippet (${KINDS[kind]}) is detected`);
+// (arch-38, Main 2026-12-03) the measurement inside the assert itself is K5 too
+assert.ok(kinds("const started = Date.now();\nawait stop();\nassert.ok(Date.now() - started < 380, 'stopped at its cap');").includes('K5'), 'CE1: an inline elapsed assert is K5');
+assert.ok(kinds('assert.ok(performance.now() - startedAt < 2000);').includes('K5'), 'CE1: an inline performance.now() elapsed assert is K5');
 const deadlineLoop = 'async function within(ms, test) {\n  const end = Date.now() + ms;\n  while (Date.now() < end) { if (test()) return true; await sleep(5); }\n  return false;\n}';
 assert.ok(kinds(deadlineLoop).includes('K2'), 'CE1: a wait bounded by a wall deadline (rowsReadStop\'s within) is K2');
 assert.ok(kinds("setTimeout(function () { process.exit(1); }, 5000);").includes('K1'), 'CE1: a watchdog written as setTimeout(function () {...}) is K1 (the fake-method rule leaves it)');

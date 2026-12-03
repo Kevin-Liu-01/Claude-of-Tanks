@@ -1021,3 +1021,10 @@ One entry per round: what was found, what changed, the checks run and what the p
   left open, the receipt's red unchanged; passes quiet, 9 s). Its other race (line 134) only paces a shoot; the
   assert after it, `Date.now() - started < 380` (a non-checkpointing shoot is stopped at its cap), is an elapsed bound
   the census's K5 rule misses (it reads named variables only), and goes to Main with the K5s.
+- The K5 rule reads the inline form (17/n; Main 2026-12-03): an assert whose own line compares a `Date.now()` or
+  `performance.now()` difference (`assert.ok(Date.now() - started < 380)`) is K5; before, K5 read only a named elapsed
+  variable, so these were missed (planted in CE1: the old detector fails both inline cases). It finds 10 more asserts
+  in 9 receipts. Lower bounds are kept (load only lengthens them): browser-launch (>= 6 s), chain (> 2 s), session-mutex
+  (> 0). Upper bounds are owed under Main's K5 principle (assert the reason the product exposes; time had only where it
+  exposes none): capture-hold-phases (two), studioSceneShare, roomClientSignals, wreckWorkerFallback (two),
+  capture-lock-reentry, garage-picker-images. The ledger is 52 (26 owed).

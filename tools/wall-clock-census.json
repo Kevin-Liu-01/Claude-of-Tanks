@@ -14,6 +14,12 @@
    ],
    "reason": "its 1200 ms lets three of the product's own wall-time abandon ceilings pass with the window blurred: wall time is what it tests"
   },
+  "src/game/studioSceneShare.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K5"
+   ]
+  },
   "src/lazy/lazyChunk.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -22,6 +28,12 @@
    "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
   },
   "src/mp/room/roomClient.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K5"
+   ]
+  },
+  "src/mp/room/roomClientSignals.selftest.mjs": {
    "status": "owed",
    "kinds": [
     "K5"
@@ -114,6 +126,12 @@
     "K3"
    ]
   },
+  "src/world/wreckWorkerFallback.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K5"
+   ]
+  },
   "tools/articulated-shadow-batch.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -129,6 +147,13 @@
     "K4"
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/browser-launch.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K5"
+   ],
+   "reason": "an elapsed lower bound (it waited at least this long): load only lengthens it, so it cannot false-red"
   },
   "tools/camo-sheet-layout.browser.selftest.mjs": {
    "status": "kept",
@@ -146,8 +171,22 @@
   "tools/capture-hold-phases.selftest.mjs": {
    "status": "owed",
    "kinds": [
-    "K4"
+    "K4",
+    "K5"
    ]
+  },
+  "tools/capture-lock-reentry.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K5"
+   ]
+  },
+  "tools/changed-only/chain.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K5"
+   ],
+   "reason": "an elapsed lower bound (it waited at least this long): load only lengthens it, so it cannot false-red"
   },
   "tools/cloud-history.browser.selftest.mjs": {
    "status": "kept",
@@ -164,6 +203,12 @@
     "K4"
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/garage-picker-images.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K5"
+   ]
   },
   "tools/gpu-reset.browser.selftest.mjs": {
    "status": "kept",
@@ -260,6 +305,13 @@
     "K4"
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/session-mutex.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K5"
+   ],
+   "reason": "an elapsed lower bound (it waited at least this long): load only lengthens it, so it cannot false-red"
   },
   "tools/sniper-zoom-drawn.browser.selftest.mjs": {
    "status": "kept",
