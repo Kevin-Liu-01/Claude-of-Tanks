@@ -577,7 +577,9 @@ export class MatchClient {
     // the previous frame's events were presented: the queue no longer owes them (a destroyed-list entry may now settle)
     this.events.release(frame.events);
     frame.events.length = 0;
-    this.events.flush(sample.tick, frame.events);
+    // (pose-continuity-282 part 3) the remote world's events when the render time reaches them; the own player's, the
+    // HUD's and the global ones with the newer frame (events.ts EVENT_RELEASE)
+    this.events.flush(sample.tick, frame.events, Math.floor(sample.renderTick + 1e-6), this.ownPlayerId || null);
     // Double-buffered: shots that arrived since the last frame are this frame's; the other array collects the next.
     const delivered = frame.ownShots;
     delivered.length = 0;

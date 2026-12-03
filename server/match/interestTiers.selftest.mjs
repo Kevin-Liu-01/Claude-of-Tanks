@@ -6,7 +6,7 @@
 // entity set is exactly the authority's visibility set for the viewer: a hidden enemy is never sent at any tier), a far
 // ally's shell landing beside the viewer putting it on the near tier for four seconds, and the actor's counters.
 import assert from 'node:assert/strict';
-import { CONTROL_FLAGS, MESSAGE_TYPE, NO_TICK, PROTOCOL_VERSION, TICK_HZ } from '../../src/mp/wire/constants.ts';
+import { CONTROL_FLAGS, ENTITY_FLAGS, MESSAGE_TYPE, NO_TICK, PROTOCOL_VERSION, TICK_HZ } from '../../src/mp/wire/constants.ts';
 import { applySnapshotPacket, decodeMessage, encodeMessage } from '../../src/mp/wire/codec.ts';
 import { quantizeAimDistance, quantizeAimPitch, quantizeAngle } from '../../src/mp/wire/quantize.ts';
 import { createLoopbackLink } from './link.ts';
@@ -98,6 +98,11 @@ console.log('interestTiers.selftest: radii, the phased cadences, fresh-row rules
   const slewing = holding(row(94, { speed: 0, z: 0 }), row(100, { speed: 0, z: 0, turretYaw: 6 * DEG }));
   assert.equal(heldRowDiverged(slewing, ID, row(103, { speed: 0, z: 0, turretYaw: 9 * DEG }), 103, 3, spec), -1, 'a turret slewing as its rows say: no refresh');
   assert.equal(kind(heldRowDiverged(slewing, ID, row(103, { speed: 0, z: 0, turretYaw: 6 * DEG }), 103, 3, spec)), 'muzzle', 'the slew stopped dead: diverged at the muzzle');
+  // (part 3) a wreck slides on along what its rows show (continueRowPose): sliding as they say, no refresh; stopped dead, one
+  const wreck = (tick, fields) => ({ ...row(tick, fields), hp: 0, flags: ENTITY_FLAGS.DESTROYED });
+  const sliding = holding(wreck(91), wreck(100));
+  assert.equal(heldRowDiverged(sliding, ID, wreck(103), 103, 3, spec), -1, 'a wreck sliding as its rows say: no refresh');
+  assert.notEqual(heldRowDiverged(sliding, ID, wreck(103, { z: V * 101 / 60, speed: 0 }), 103, 3, spec), -1, 'a sliding wreck stopped dead: refreshed like a hull');
   assert.equal(heldRowDiverged(createViewerInterest(), ID, row(103), 103, 3, spec), -1, 'a viewer holding no row has nothing to diverge (it is sent fresh)');
   // the draw horizon (iv): a snapshot interval, the viewer's one-way delay, less its reported render delay held to the
   // interpolator's own range (2-4 intervals: 100-200 ms at 20 Hz), never past one extrapolation interval beyond the next frame

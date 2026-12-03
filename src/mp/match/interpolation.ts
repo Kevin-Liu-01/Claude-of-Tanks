@@ -13,55 +13,18 @@
  * for it). Each entity is therefore presented between its own two nearest distinct samples — never between two frames
  * as if a held row were a fresh pose — and continued from its own newest sample when the render time has passed it.
  */
-import { ENTITY_FLAGS, RELOAD_KIND_NAMES, TICK_MS, dequantizeAngle, dequantizePosition, dequantizeReloadS,
-  dequantizeShellVelocity, dequantizeUnitComponent, dequantizeVelocity, shellTypeName } from '../wire/index.ts';
+import { ENTITY_FLAGS, TICK_MS, dequantizePosition, dequantizeShellVelocity, shellTypeName } from '../wire/index.ts';
 import type { EntityRow, PhaseId, ShellRow, SnapshotFrame, VerdictId } from '../wire/index.ts';
-import { BODY_PHASE_ROW_FLAGS, RIGID_PHASE_ROW_FLAGS } from './hullBodyRow.ts';
+import {
+  INTERP_MAX_DELAY_INTERVALS, INTERP_MAX_EXTRAPOLATION_INTERVALS, INTERP_MIN_DELAY_INTERVALS, continueRowPose, continuousPose, createEntitySample,
+  decodeRow, shortestAngleDelta, type EntitySample,
+} from './rowPose.ts';
+export {
+  INTERP_MAX_DELAY_INTERVALS, INTERP_MAX_EXTRAPOLATION_INTERVALS, INTERP_MIN_DELAY_INTERVALS, continueRowPose, createEntitySample, decodeRow,
+} from './rowPose.ts';
+export type { EntitySample } from './rowPose.ts';
 
 const NO_UNSEEN_SHELLS: readonly number[] = Object.freeze([]);
-
-/** One presented entity in SI units (metres, m/s, radians, seconds). */
-export interface EntitySample {
-  auxiliaryJson?: string;
-  entityId: number;
-  x: number;
-  y: number;
-  z: number;
-  vx: number;
-  vy: number;
-  vz: number;
-  yaw: number;
-  pitch: number;
-  roll: number;
-  turretYaw: number;
-  gunPitch: number;
-  hp: number;
-  maxHp: number;
-  reloadS: number;
-  reloadTotalS: number;
-  reloadKind: string;
-  gunReloadS: number;
-  gunReloadTotalS: number;
-  gunReloadKind: string;
-  magazineRounds: number;
-  magazineCapacity: number;
-  shellSlot: number;
-  ammo0: number;
-  ammo1: number;
-  ammo2: number;
-  flags: number;
-  eraSpent: readonly number[];
-  /**
-   * A wreck's turret body (physics lane, wire 5): present, the turret frame's world pose (m, unit quaternion) and
-   * whether it sleeps. Blended between two rows that both carry one (position linear, rotation on the short arc).
-   */
-  wreckBody: boolean;
-  wbx: number; wby: number; wbz: number;
-  wbqx: number; wbqy: number; wbqz: number; wbqw: number;
-  wreckBodyAsleep: boolean;
-  /** True when this sample was produced from a single frame (no pair to blend, or a discontinuity). */
-  snapped: boolean;
-}
 
 export interface ShellSample {
   id: number;
@@ -91,6 +54,8 @@ export interface FrameSample {
   tick: number;
   /** The server time rendered. */
   renderTimeMs: number;
+  /** The simulation tick rendered (fractional), on the newer frame's own tick clock: what a reliable WORLD event waits for. */
+  renderTick: number;
   entities: EntitySample[];
   shells: ShellSample[];
   /** The newer frame's rounds that left this view still in flight (wire 11, SnapshotFrame.unseenShells): a round gone from
@@ -141,24 +106,7 @@ export interface InterpolatorStats {
   maxRowExtrapolatedMs: number;
 }
 
-/** The render delay's range and the extrapolation cap, in snapshot intervals (the defaults every client draws with; the
- *  host's interest tiers bound what a viewer can draw by them, server/match/interestTiers.ts drawHorizonTicks). */
-export const INTERP_MIN_DELAY_INTERVALS = 2;
-export const INTERP_MAX_DELAY_INTERVALS = 4;
-export const INTERP_MAX_EXTRAPOLATION_INTERVALS = 1;
-
-const TELEPORT_FLOOR_M = 8;
-const TELEPORT_SPEED_MULTIPLIER = 3;
 const MAX_SAMPLE_ELAPSED_MS = 250;
-const CONTINUED_ANGLES = ['yaw', 'pitch', 'roll', 'turretYaw', 'gunPitch'] as const;
-
-function shortestAngleDelta(from: number, to: number): number {
-  let delta = (to - from) % (Math.PI * 2);
-  if (delta > Math.PI) delta -= Math.PI * 2;
-  else if (delta < -Math.PI) delta += Math.PI * 2;
-  return delta;
-}
-
 export function lerpAngle(a: number, b: number, t: number): number {
   return a + shortestAngleDelta(a, b) * t;
 }
@@ -188,64 +136,6 @@ export function monotoneHermite(p0: number, v0: number, p1: number, v1: number, 
   return hermite(p0, m0, p1, m1, t, durationS);
 }
 
-export function createEntitySample(entityId = 0): EntitySample {
-  return {
-    entityId, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, roll: 0, turretYaw: 0, gunPitch: 0,
-    hp: 0, maxHp: 1, reloadS: 0, reloadTotalS: 0, reloadKind: 'ready', gunReloadS: 0, gunReloadTotalS: 0,
-    gunReloadKind: 'ready', magazineRounds: 0, magazineCapacity: 0, shellSlot: 0, ammo0: 0, ammo1: 0, ammo2: 0,
-    flags: 0, eraSpent: [], wreckBody: false, wbx: 0, wby: 0, wbz: 0, wbqx: 0, wbqy: 0, wbqz: 0, wbqw: 1,
-    wreckBodyAsleep: false, snapped: true,
-  };
-}
-
-/** Dequantize one row into a sample (velocity from speed along yaw + vertical speed). */
-export function decodeRow(row: EntityRow, out: EntitySample): EntitySample {
-  out.entityId = row.entityId;
-  out.x = dequantizePosition(row.x);
-  out.y = dequantizePosition(row.y);
-  out.z = dequantizePosition(row.z);
-  const yaw = dequantizeAngle(row.yaw);
-  const speed = dequantizeVelocity(row.speed);
-  out.vx = Math.sin(yaw) * speed;
-  out.vz = Math.cos(yaw) * speed;
-  out.vy = dequantizeVelocity(row.verticalSpeed);
-  out.yaw = yaw;
-  out.pitch = dequantizeAngle(row.pitch);
-  out.roll = dequantizeAngle(row.roll);
-  out.turretYaw = dequantizeAngle(row.turretYaw);
-  out.gunPitch = dequantizeAngle(row.gunPitch);
-  out.hp = row.hp;
-  out.maxHp = row.maxHp;
-  out.reloadS = dequantizeReloadS(row.reload);
-  out.reloadTotalS = dequantizeReloadS(row.reloadTotal);
-  out.reloadKind = RELOAD_KIND_NAMES[row.reloadKind] ?? 'ready';
-  out.gunReloadS = dequantizeReloadS(row.gunReload);
-  out.gunReloadTotalS = dequantizeReloadS(row.gunReloadTotal);
-  out.gunReloadKind = RELOAD_KIND_NAMES[row.gunReloadKind] ?? 'ready';
-  out.magazineRounds = row.magazineRounds;
-  out.magazineCapacity = row.magazineCapacity;
-  out.shellSlot = row.shellSlot;
-  out.ammo0 = row.ammo0;
-  out.ammo1 = row.ammo1;
-  out.ammo2 = row.ammo2;
-  out.flags = row.flags;
-  out.auxiliaryJson = row.auxiliaryJson || '';
-  out.eraSpent = row.eraSpent;
-  const body = row.wreckBody;
-  out.wreckBody = !!body;
-  if (body) {
-    out.wbx = dequantizePosition(body.x); out.wby = dequantizePosition(body.y); out.wbz = dequantizePosition(body.z);
-    let qx = dequantizeUnitComponent(body.qx), qy = dequantizeUnitComponent(body.qy);
-    let qz = dequantizeUnitComponent(body.qz), qw = dequantizeUnitComponent(body.qw);
-    const n = 1 / (Math.sqrt(qx * qx + qy * qy + qz * qz + qw * qw) || 1);
-    qx *= n; qy *= n; qz *= n; qw *= n;
-    out.wbqx = qx; out.wbqy = qy; out.wbqz = qz; out.wbqw = qw;
-    out.wreckBodyAsleep = body.asleep;
-  }
-  out.snapped = true;
-  return out;
-}
-
 function decodeShell(row: ShellRow, out: ShellSample): ShellSample {
   out.id = row.id;
   out.shooterEntityId = row.shooterEntityId;
@@ -258,53 +148,6 @@ function decodeShell(row: ShellRow, out: ShellSample): ShellSample {
   out.shellType = shellTypeName(row.shellType);
   out.guided = (row.flags & 1) !== 0;
   return out;
-}
-
-/** Same life and no teleport between two rows: interpolation is meaningful. */
-function continuousPose(previous: EntityRow, current: EntityRow, durationS: number): boolean {
-  if ((previous.flags ^ current.flags) & ENTITY_FLAGS.DESTROYED) return false;
-  const distanceM = Math.hypot(current.x - previous.x, current.y - previous.y, current.z - previous.z) / 1000;
-  const speedMps = Math.max(
-    Math.hypot(previous.speed, previous.verticalSpeed), Math.hypot(current.speed, current.verticalSpeed),
-  ) / 100;
-  return distanceM <= Math.max(TELEPORT_FLOOR_M, speedMps * Math.max(0, durationS) * TELEPORT_SPEED_MULTIPLIER);
-}
-
-/**
- * The pose a client draws for `row` `extraS` past its own time, its predecessor `previousRow` `durationS` earlier (null:
- * none in the buffer): along the row's velocity, the height along the observed secant while grounded, the last short-arc
- * angular motion for at most one observed interval. Returns whether the pair is continuous (else the sample snaps).
- * (pose-continuity-282) The one continuation: the client's interpolator draws with it and the host's interest tiers
- * (server/match/interestTiers.ts heldRowDiverged) refresh a held row when what it draws has left the entity's true pose.
- */
-export function continueRowPose(row: EntityRow, previousRow: EntityRow | null, durationS: number, extraS: number,
-  out: EntitySample, scratch: EntitySample): boolean {
-  decodeRow(row, out);
-  const continuous = !!previousRow && durationS > 0 && continuousPose(previousRow, row, durationS);
-  out.snapped = !continuous;
-  if (extraS <= 0) return continuous;
-  if (row.flags & ENTITY_FLAGS.DESTROYED) { out.vx = out.vy = out.vz = 0; return continuous; }
-  out.x += out.vx * extraS;
-  out.z += out.vz * extraS;
-  // A grounded chassis follows its support: continue the height only along the observed secant.
-  if (row.flags & ENTITY_FLAGS.AIRBORNE) out.y += out.vy * extraS;
-  else if (continuous && previousRow) {
-    const slope = (row.y - previousRow.y) / 1000 / durationS;
-    const vy = slope * out.vy > 0 ? Math.sign(slope) * Math.min(Math.abs(out.vy), 3 * Math.abs(slope)) : 0;
-    out.vy = vy;
-    out.y += vy * extraS;
-  } else out.vy = 0;
-  out.reloadS = Math.max(0, out.reloadS - extraS);
-  out.gunReloadS = Math.max(0, out.gunReloadS - extraS);
-  // Continue the last short-arc angular motion for at most one observed interval: never in the rigid phase (a plain
-  // tumble included: wire 10's TUMBLING, round 2 U14), nor across a change of ground contact or body phase.
-  if (continuous && previousRow && !(row.flags & RIGID_PHASE_ROW_FLAGS) &&
-      !((previousRow.flags ^ row.flags) & BODY_PHASE_ROW_FLAGS)) {
-    const fraction = Math.min(1, extraS / durationS);
-    const a = decodeRow(previousRow, scratch);
-    for (const key of CONTINUED_ANGLES) out[key] += shortestAngleDelta(a[key], out[key]) * fraction;
-  }
-  return continuous;
 }
 
 interface BufferedFrame {
@@ -383,7 +226,7 @@ export class RemoteInterpolator {
     this.delayMs = this.minDelayMs;
     this.targetDelayMs = this.minDelayMs;
     this.output = {
-      tick: 0, renderTimeMs: 0, entities: [], shells: this.shellSamples, unseenShells: NO_UNSEEN_SHELLS,
+      tick: 0, renderTimeMs: 0, renderTick: 0, entities: [], shells: this.shellSamples, unseenShells: NO_UNSEEN_SHELLS,
       meta: { phase: 0, countdownMs: 0, battleTimeMs: 0, verdict: 0, verdictReason: '', destructibleRevision: 0 },
       modeStateJson: null, extrapolatedMs: 0, resynced: false,
     };
@@ -503,6 +346,7 @@ export class RemoteInterpolator {
     }
     out.tick = newer.frame.tick;
     out.renderTimeMs = renderTime;
+    out.renderTick = newer.frame.tick - (newer.serverTimeMs - renderTime) / TICK_MS;
     out.extrapolatedMs = extrapolatedMs;
     out.resynced = resynced;
     if (resynced) for (const entity of out.entities) entity.snapped = true;
@@ -568,12 +412,21 @@ export class RemoteInterpolator {
       if (a && b) {
         const durationMs = bTime - aTime;
         const durationS = durationMs / 1000;
-        if (!continuousPose(a, b, durationS)) {
+        if (continuousPose(a, b, durationS)) {
+          this.blend(a, b, Math.max(0, Math.min(1, (renderTime - aTime) / durationMs)), durationS, out);
+          entities.push(out);
+          continue;
+        }
+        // (pose-continuity-282 part 3) A death, a teleport or a respawn between two rows is shown at its own row's time:
+        // until the render time reaches it the older row is continued as it would be without the newer one. Shown as soon
+        // as the render time entered the pair, a hull killed between its far rows jumped to its wreck up to a row early.
+        if (renderTime >= bTime) {
           decodeRow(b, out);
           this.snappedSamples++;
-        } else this.blend(a, b, Math.max(0, Math.min(1, (renderTime - aTime) / durationMs)), durationS, out);
-        entities.push(out);
-        continue;
+          entities.push(out);
+          continue;
+        }
+        b = null;
       }
       if (!a) {
         decodeRow(b!, out);

@@ -29,7 +29,7 @@
  * tiers' cadences are exactly what they were.
  *
  * Divergence (pose-continuity-282). Between its refreshes a viewer's client draws an entity by continuing the row it holds
- * (src/mp/match/interpolation.ts continueRowPose: along the row's velocity, the last angular motion). A tank that stops,
+ * (src/mp/match/rowPose.ts continueRowPose: along the row's velocity, the last angular motion). A tank that stops,
  * turns or is rammed between two far rows was drawn up to a metre past where it went and pulled back when the next row
  * came (0.87 m at 13 m/s; the full soak's backwards pose steps). So on every snapshot a held row is compared with the
  * entity's: at the latest point this viewer's client can draw it before the next refresh lands (drawHorizonTicks: a
@@ -47,8 +47,8 @@ import type { EntityRow } from '../../src/mp/wire/messages.ts';
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import {
   INTERP_MAX_DELAY_INTERVALS, INTERP_MAX_EXTRAPOLATION_INTERVALS, INTERP_MIN_DELAY_INTERVALS, continueRowPose, createEntitySample, decodeRow,
-} from '../../src/mp/match/interpolation.ts';
-import type { EntitySample } from '../../src/mp/match/interpolation.ts';
+} from '../../src/mp/match/rowPose.ts';
+import type { EntitySample } from '../../src/mp/match/rowPose.ts';
 import { quaternionFromEuler } from '../../src/sim/detRotation.ts';
 import { gunWorldPose, turretPivotOf, type GunPoseEntity } from '../../src/sim/gunPose.ts';
 
