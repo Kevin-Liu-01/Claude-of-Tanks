@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   MESSAGE_TYPE, NO_TICK, WIRE_VERSION, WireError, buildSnapshotPacket, decodeMessage, encodeMessage,
 } from './index.ts';
+import { threadCpuMs } from '../../../tools/starvation-meter.mjs';
 
 // 10k random byte strings plus 10k structured mutations of valid frames: the
 // decoder must answer every one with a typed result and never throw.
@@ -67,7 +68,9 @@ const observe = (bytes) => {
   codes.set(result.error.code, (codes.get(result.error.code) || 0) + 1);
 };
 
-const started = performance.now();
+// (arch-38, Main's K5 ruling) a compute budget: the decode's own thread CPU (tools/starvation-meter.mjs threadCpuMs), the
+// same 20 s, so a machine that withholds the CPU cannot turn it red; the wall time is printed, never judged
+const started = performance.now(), cpuFrom = threadCpuMs();
 for (let n = 0; n < 10_000; n++) {
   const length = int(0, 300);
   const bytes = new Uint8Array(length);
@@ -84,8 +87,8 @@ for (let n = 0; n < 10_000; n++) {
   }
   observe(bytes);
 }
-const elapsed = performance.now() - started;
-assert.ok(elapsed < 20_000, `fuzz decode took ${elapsed.toFixed(0)} ms`);
+const elapsed = performance.now() - started, cpuMs = threadCpuMs() - cpuFrom;
+assert.ok(cpuMs < 20_000, `fuzz decode took ${cpuMs.toFixed(0)} ms of CPU (${elapsed.toFixed(0)} ms of wall)`);
 assert.ok(rejected > 15_000, `most fuzzed frames must be rejected (${rejected})`);
 assert.ok(!codes.has('internal'), `no rejection may come from an unexpected exception: ${JSON.stringify([...codes])}`);
-console.log(`wireFuzz.selftest: 20000 frames decoded in ${elapsed.toFixed(0)} ms, ${accepted} accepted, ${rejected} rejected (${[...codes].map(([code, count]) => `${code}:${count}`).join(' ')}), no throw, no 'internal' code`);
+console.log(`wireFuzz.selftest: 20000 frames decoded in ${cpuMs.toFixed(0)} ms of CPU (${elapsed.toFixed(0)} ms of wall), ${accepted} accepted, ${rejected} rejected (${[...codes].map(([code, count]) => `${code}:${count}`).join(' ')}), no throw, no 'internal' code`);

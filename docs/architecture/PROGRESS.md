@@ -1034,3 +1034,7 @@ One entry per round: what was found, what changed, the checks run and what the p
   the receipt: a client with no request timeout and a 1.5 s window gives up as `exhausted`, so the reason tells the two
   paths apart. Passes quiet; under the starver (10 of every 1000 ms run) both the old and the new form passed (327 s,
   334 s): the old bound measured two timers of the same process, which stretch together.
+- wireFuzz's budget (19/n; Main's K5 ruling: a compute budget): the 20 000-frame decode is judged on its own thread CPU
+  (starvation-meter's threadCpuMs), the same 20 s; the wall time is printed, never judged. Planted, under the starver
+  (2 of every 1000 ms run): the old form fails (52 s of wall against its 20 s), the new one passes (127 ms of CPU in
+  59 s of wall). Quiet: 103 ms of CPU, 389 ms of wall.

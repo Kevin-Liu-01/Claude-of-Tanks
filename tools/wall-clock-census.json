@@ -46,12 +46,6 @@
    ],
    "reason": "Promise.race([rooms.close(), sleep(5000)]) bounds a cleanup and decides nothing"
   },
-  "src/mp/wire/wireFuzz.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
   "src/ui/battleHudAccess.selftest.mjs": {
    "status": "kept",
    "kinds": [
