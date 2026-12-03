@@ -508,7 +508,10 @@ function addGun(P: TankBuilderPort): void {
     const a = (i / n) * Math.PI * 2;
     return [Math.cos(a) * w / 2, Math.sin(a) * h / 2] as const;
   });
-  P.add('gunMountCanvasSkin', sectionSolid(stations.map(([z, w, h]) => ({ z, ring: round(w, h) })),
+  // the cover runs round from z .58 under the clamp band (gun-collar-fleet-280, Main 2026-12-02: the band sat on the
+  // cover's oval, its reveal 2 to 10 mm round it); the cloth bands keep their stations
+  const skin: [number, number, number][] = [...stations.slice(0, -1), [0.58, 0.25, 0.25], stations[stations.length - 1]];
+  P.add('gunMountCanvasSkin', sectionSolid(skin.map(([z, w, h]) => ({ z, ring: round(w, h) })),
     { smoothSideEdges: Array.from({ length: n }, (_, i) => i) }));
   for (const [z, w, h] of stations.slice(1, -1)) {
     P.add('gunMountCloth', KIT.xform(cylZ(0.5, 0.03, n), 0, 0, 0, 0, 0, 0, [w + 0.014, h + 0.014, 1]), 0, 0, z);

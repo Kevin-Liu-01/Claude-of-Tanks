@@ -1246,8 +1246,8 @@
    "low": {"meshes":47,"vertices":178453,"triangles":62153,"digest":"fca8553780c281ff","groups":{"hull":"cb6b41c47cbed3c0","turret":"e0898f08e51a62ec","gun":"c32f5afd6de357c9","runningGear":"9fe442e6a8b4d613","other":"e3b0c44298fc1c14"}}
   },
   "ztz85_iii": {
-   "high": {"meshes":63,"vertices":282175,"triangles":98910,"digest":"8b18c9362881aa03","groups":{"hull":"cdb79bbf2c7de593","turret":"74fe356ca62829e7","gun":"63913cc84dc499fd","runningGear":"30d6fd4b3ff56ca2","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":60,"vertices":205807,"triangles":71198,"digest":"b6c559dea283a5d8","groups":{"hull":"5d7eec5a9f7c89c9","turret":"043e516640838a25","gun":"36dfbbe2ee44e46d","runningGear":"92845a7324532e35","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":63,"vertices":282295,"triangles":98950,"digest":"4550b5ef8b4c42d8","groups":{"hull":"cdb79bbf2c7de593","turret":"74fe356ca62829e7","gun":"89ed9849f7c37890","runningGear":"30d6fd4b3ff56ca2","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":60,"vertices":205879,"triangles":71222,"digest":"8e8d4af9f4ae36bd","groups":{"hull":"5d7eec5a9f7c89c9","turret":"043e516640838a25","gun":"c412f3731935b440","runningGear":"92845a7324532e35","other":"e3b0c44298fc1c14"}}
   },
   "ztz99_longwei": {
    "high": {"meshes":73,"vertices":312988,"triangles":108964,"digest":"d5a71973cc946c2f","groups":{"hull":"3359006b9a623690","turret":"006b8b07ea336d7d","gun":"fdb58e431ecfdcf7","runningGear":"0f674729cdce2250","other":"e3b0c44298fc1c14"}},

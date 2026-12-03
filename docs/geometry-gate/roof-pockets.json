@@ -321,7 +321,7 @@
   "ztz100_prototype": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"ad683aa774b2bb53","turret":"0b6768722b0ca69a","gun":"51f6e4f11daba255"}},
   "ztz20": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"2e51956464d290e5","turret":"6362b64c6c5cde77","gun":"6a9ab5dac0562aa3"}},
   "ztz20_prototype": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"306caf56910c4376","turret":"9f47cdae2a5d0d52","gun":"2f15d1c1e6560e56"}},
-  "ztz85_iii": {"turretRaisedCm2":2100,"turretBaseCm2":0,"hullCm2":0,"pockets":2,"geometry":{"hull":"cdb79bbf2c7de593","turret":"74fe356ca62829e7","gun":"63913cc84dc499fd"}},
+  "ztz85_iii": {"turretRaisedCm2":2100,"turretBaseCm2":0,"hullCm2":0,"pockets":2,"geometry":{"hull":"cdb79bbf2c7de593","turret":"74fe356ca62829e7","gun":"89ed9849f7c37890"}},
   "ztz99_longwei": {"turretRaisedCm2":6816,"turretBaseCm2":580,"hullCm2":0,"pockets":3,"geometry":{"hull":"3359006b9a623690","turret":"006b8b07ea336d7d","gun":"fdb58e431ecfdcf7"}},
   "ztz99a": {"turretRaisedCm2":312,"turretBaseCm2":12556,"hullCm2":744,"pockets":10,"geometry":{"hull":"d453c9abd6b8f523","turret":"0b16f028aab814ca","gun":"ca5600f2c3578d4f"}},
   "ztz99a2": {"turretRaisedCm2":8684,"turretBaseCm2":9908,"hullCm2":808,"pockets":14,"geometry":{"hull":"0db6e47228eae437","turret":"68162850d0998189","gun":"f9f012f1579d8e6d"}},

@@ -142,6 +142,10 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'gun-collar-fleet-280 (Main 2026-12-02): the Longwei boot closes round under its clamp band [build]',
   })])),
+  ztz85_iii: Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'gun-collar-fleet-280 (Main 2026-12-02): the gun cover runs round under its clamp band [build]',
+  }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

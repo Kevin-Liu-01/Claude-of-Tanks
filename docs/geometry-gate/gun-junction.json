@@ -326,7 +326,7 @@
   "ztz100_prototype": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"0b6768722b0ca69a","gun":"51f6e4f11daba255"}},
   "ztz20": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"6362b64c6c5cde77","gun":"6a9ab5dac0562aa3"}},
   "ztz20_prototype": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"9f47cdae2a5d0d52","gun":"2f15d1c1e6560e56"}},
-  "ztz85_iii": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"74fe356ca62829e7","gun":"63913cc84dc499fd"}},
+  "ztz85_iii": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"74fe356ca62829e7","gun":"89ed9849f7c37890"}},
   "ztz99_longwei": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"006b8b07ea336d7d","gun":"fdb58e431ecfdcf7"}},
   "ztz99a": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"0b16f028aab814ca","gun":"ca5600f2c3578d4f"}},
   "ztz99a2": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"68162850d0998189","gun":"f9f012f1579d8e6d"}},
