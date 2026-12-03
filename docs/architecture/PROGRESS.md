@@ -1130,3 +1130,6 @@ One entry per round: what was found, what changed, the checks run and what the p
   quietly and the assert after it judges): cpu-burners, hostKernelsFetch's within, hostStopRace's and hostHeadroom's
   welcome waits, matchHostCore's ready wait and until (owed), and two in replay-ui-flow.browser (kept with its row).
   The ledger is 47 (19 owed).
+- cpu-burners' goneWithin (36/n; Main's (b)): the wait for the burners to go is `holdsWithin` on the time had, and the
+  wall it took is still reported. Planted under the starver (10 of every 1000 ms): the old form fails ("the helper's
+  burners outlived their parent's SIGKILL by 1.5 s"), the new one passes. Quiet: 0-43 ms.

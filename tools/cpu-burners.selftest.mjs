@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { startCpuBurners } from './cpu-burners.test-support.mjs';
+import { holdsWithin } from './receipt-wait.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const childMode = process.argv.find((a) => a.startsWith('--child='))?.slice(8);
@@ -40,13 +41,10 @@ if (childMode) {
     child.once('error', reject);
   });
   /** Milliseconds until every pid is gone, or null past `limitMs`. */
+  // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs); the wall it took is reported
   const goneWithin = async (pids, limitMs) => {
     const started = Date.now();
-    while (Date.now() - started <= limitMs) {
-      if (!pids.some(alive)) return Date.now() - started;
-      await sleep(20);
-    }
-    return null;
+    return (await holdsWithin(() => !pids.some(alive), limitMs, { pollMs: 20 })) ? Date.now() - started : null;
   };
 
   const leaked = await run('raw', 'SIGKILL');

@@ -180,12 +180,6 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/cpu-burners.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
   "tools/gpu-reset.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [
