@@ -30,7 +30,7 @@ import { signSeatToken } from '../../../server/match/seatToken.ts';
 import { DEFAULT_CONSUMABLE_LOADOUT } from '../../sim/consumableRules.ts';
 import { camoSelectionBonus } from '../../sim/camoPaint.ts';
 import { stockCamoPatternIdFor } from '../../vehicles/camoPolicy.ts';
-import { watchdog } from '../../../tools/receipt-wait.mjs';
+import { holdsWithin, watchdog } from '../../../tools/receipt-wait.mjs';
 
 // (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
 watchdog(60_000, () => { console.error('matchHostCore.selftest: stuck (a running actor keeps the process alive)'); process.exit(1); });
@@ -77,8 +77,7 @@ async function bootedHost(seats, resume = null) {
     }
   });
   pair.main.post({ type: 'boot', config: bootConfig(seats, resume) });
-  const started = Date.now();
-  while (!posted.includes('ready') && Date.now() - started < 20_000) await sleep(20);
+  await holdsWithin(() => posted.includes('ready'), 20_000, { pollMs: 20 }); // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
   const join = (peer, playerId, onWelcome = null) => {
     const seat = { store: new MigrationStore(), welcomed: false, welcomedAtMs: null, onWelcome, configEvents: 0, configParts: 0 };
     seatsByPeer.set(peer, seat);
@@ -88,7 +87,7 @@ async function bootedHost(seats, resume = null) {
   };
   return { pair, core, posted, join };
 }
-const until = async (test, ms = 5000) => { const started = Date.now(); while (!test() && Date.now() - started < ms) await sleep(10); return test(); };
+const until = async (test, ms = 5000) => (await holdsWithin(test, ms, { pollMs: 10 })) || Boolean(test()); // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
 async function openedConfig(store) {
   const retained = store.config;
   if (!retained) return null;

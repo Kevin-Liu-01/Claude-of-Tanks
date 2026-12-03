@@ -28,7 +28,7 @@ import { ELECTED_HOST_BOOT_MS } from '../match/recovery.ts';
 import { FakeSignalRelay, RtcWorld } from '../transport/rtcDouble.test-support.ts';
 import * as worldCollision from './worldCollision.ts';
 import { simKernelsFailureReason } from '../../world/simKernelsStatus.ts';
-import { waitFor, watchdog } from '../../../tools/receipt-wait.mjs';
+import { holdsWithin, waitFor, watchdog } from '../../../tools/receipt-wait.mjs';
 
 /** What an unprepared boot needs past the bound for its manifest and world (3.4-4.3 s: worldCollision.ts). */
 const BOOT_ROOM_MS = 5_000;
@@ -46,7 +46,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
 const until = (predicate, label, budgetMs = 5000) => waitFor(predicate, { label, budgetMs, pollMs: 10 });
 /** Waits up to timeoutMs for predicate; whether it holds, never a throw. */
-const within = async (predicate, timeoutMs) => { const started = Date.now(); while (!predicate() && Date.now() - started < timeoutMs) await sleep(10); return predicate(); };
+const within = async (predicate, timeoutMs) => (await holdsWithin(predicate, timeoutMs, { pollMs: 10 })) || Boolean(predicate()); // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
 const turns = async (n = 20) => { for (let i = 0; i < n; i++) await new Promise((resolve) => setImmediate(resolve)); };
 
 const MAP = 'longleaf';

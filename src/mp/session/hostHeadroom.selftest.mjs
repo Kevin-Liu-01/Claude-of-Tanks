@@ -13,7 +13,7 @@ import { RecordingPresentation } from '../presentation/adapter.ts';
 import { Listeners } from '../transport/transport.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
 import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
-import { watchdog } from '../../../tools/receipt-wait.mjs';
+import { holdsWithin, watchdog } from '../../../tools/receipt-wait.mjs';
 
 // (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
 watchdog(60_000, () => { console.error('hostHeadroom.selftest: stuck'); process.exit(1); });
@@ -105,8 +105,7 @@ const declinesOf = (transport) => transport.outbound.filter((envelope) => envelo
   const { client, session, transport } = await seat();
   transport.deliver({ type: 'room_state', payload: { room: { ...serializeRoom(room), host: { transport: 'p2p', hostId: 'other', generation: 1, since: 2000 } } } });
   transport.deliver({ type: 'match_start', payload: { matchId: 'm1-0000a0a0', round: 1, mapId: 'verdant', mode: 'standard', seed: 7, seat: 0, team: 'alpha', seatToken: 'x.y', matchUrl: 'rtc://HEADRM/1', hostId: 'other', expiresAt: Date.now() + 3_600_000 } });
-  const started = Date.now();
-  while (session.phase !== 'match' && Date.now() - started < 5000) await sleep(10);
+  await holdsWithin(() => session.phase === 'match', 5000, { pollMs: 10 }); // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
   assert.equal(session.phase, 'match');
   feed((ms) => session.observeFrame(ms), 50, 600);
   await sleep(0);

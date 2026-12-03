@@ -1133,3 +1133,8 @@ One entry per round: what was found, what changed, the checks run and what the p
 - cpu-burners' goneWithin (36/n; Main's (b)): the wait for the burners to go is `holdsWithin` on the time had, and the
   wall it took is still reported. Planted under the starver (10 of every 1000 ms): the old form fails ("the helper's
   burners outlived their parent's SIGKILL by 1.5 s"), the new one passes. Quiet: 0-43 ms.
+- The quiet waits 35/n found in src/mp (37/n): hostKernelsFetch's `within`, matchHostCore's ready wait and `until`, and
+  hostStopRace's and hostHeadroom's waits for a welcome or the match end quietly and let the assert after them judge:
+  each is `holdsWithin` (the two helpers still answer true or false). All four pass quiet with typecheck. Under the
+  starver (10 of every 1000 ms) hostStopRace's old form also passed (185 s), so no planted failure reproduces on these;
+  the class control stays W2's. The ledger is 42 (14 owed, all manual-suite K3s).

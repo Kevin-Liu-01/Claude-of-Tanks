@@ -21,30 +21,6 @@
    ],
    "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
   },
-  "src/mp/host/hostKernelsFetch.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/host/hostStopRace.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/host/matchHostCore.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/mp/session/hostHeadroom.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
   "src/mp/wire/matchBuild.selftest.mjs": {
    "status": "kept",
    "kinds": [
