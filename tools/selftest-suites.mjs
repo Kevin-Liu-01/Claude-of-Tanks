@@ -797,6 +797,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/abramsPlanarCheek.selftest.mjs',
     'src/vehicles/profiles/facetedSlab.selftest.mjs',
     'src/vehicles/profiles/nationalBaseShell.selftest.mjs',
+    'src/vehicles/profiles/nationalHeavyCastChevrons.selftest.mjs',
     'src/vehicles/profiles/chineseChevronEra.selftest.mjs',
   'src/vehicles/profiles/fieldEquipment.selftest.mjs',
     'src/vehicles/profiles/chineseFuelDrum.selftest.mjs',

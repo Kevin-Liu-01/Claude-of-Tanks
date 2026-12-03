@@ -186,7 +186,10 @@ const ADDED_IN_NATION_COAT = { m41a3: 'service_usa_desert', t49: 'service_usa_de
   m163_vads: 'service_usa_desert',
   // 269: the 152 mm line: the Object 195 and the T-14 152 in the T-14's Russian service digital (272: the Object 292 has
   // its own paint, above; the Molot wears the Pantsir-S1's, below)
-  object195: 'service_t90m', t14_152: 'service_t90m' };
+  object195: 'service_t90m', t14_152: 'service_t90m',
+  // polish-trio-281: the heavy cast Polish concept wears Poland's Factory coat with the Husarz and Wilk
+  t80u_irbis: 'service_pl01', t72b3m_szabla: 'service_pl01',
+  t72b3_baszta: 'service_pl01' };
 // (266: the Ukrainian CV9040C wears Ukraine's Bradley service coat, the national Factory coat for its IFVs)
 // Added since production in a donor's coat: the tank's stock is its donor's (release 262: the T-55A wears the T-62
 // obr. 1975's Soviet stock; the true T-64s wear their kept siblings' coats, the T-64BV the T-64BV1's, the T-64B1V mod.

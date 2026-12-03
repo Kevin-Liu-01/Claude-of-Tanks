@@ -292,6 +292,13 @@
     "hull skirt_rubber_L": 1
    }
   },
+  "t72b3_baszta": {
+   "faces": 2,
+   "deepestM": 0.34,
+   "held": {
+    "hull skirt_rubber_L": 1
+   }
+  },
   "t72b3_qilin": {
    "faces": 2,
    "deepestM": 0.34,
@@ -352,6 +359,14 @@
    "faces": 10,
    "deepestM": 0.458
   },
+  "t72b3m_szabla": {
+   "faces": 7,
+   "deepestM": 0.458,
+   "held": {
+    "hull skirt_rubber_L": 9,
+    "hull skirt_rubber_R": 8
+   }
+  },
   "t72b3m_wilk": {
    "faces": 8,
    "deepestM": 0.38
@@ -398,6 +413,14 @@
    "held": {
     "hull skirt_L": 3,
     "hull skirt_R": 3
+   }
+  },
+  "t80u_irbis": {
+   "faces": 0,
+   "deepestM": 0,
+   "held": {
+    "hull skirt_L": 1,
+    "hull skirt_R": 2
    }
   },
   "t80u_yun": {

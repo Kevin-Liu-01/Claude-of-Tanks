@@ -2,7 +2,7 @@
 // It is deliberately plain data so asking which chunk owns a tank never
 // downloads or evaluates that chunk.
 export const FLEET_GROUP_IDS = Object.freeze({
-  nationalModernization: Object.freeze(["t72b3_zhuque", "t72b3m_xuanwu", "t72b3m_hetman_ii", "t72b3_zubr_ii", "t80u_zoria", "t72b3m_hetman", "t72b3_sich", "t80u_husarz", "t72b3m_wilk", "t72b3_zubr", "t80u_yun", "t72b3m_kunlun", "t72b3_qilin", "t80u_bars_m", "t72b3m_bulat_m", "t72b3_bastion_m"]),
+  nationalModernization: Object.freeze(["t72b3_zhuque", "t72b3m_xuanwu", "t72b3m_hetman_ii", "t72b3_zubr_ii", "t80u_zoria", "t72b3m_hetman", "t72b3_sich", "t80u_husarz", "t72b3m_wilk", "t80u_irbis", "t72b3m_szabla", "t72b3_baszta", "t72b3_zubr", "t80u_yun", "t72b3m_kunlun", "t72b3_qilin", "t80u_bars_m", "t72b3m_bulat_m", "t72b3_bastion_m"]),
   sinoSovietConcepts: Object.freeze(['type96_72_long','type96_80_feng','type96_72m_lei']),
   t72Rys: Object.freeze(['t72_rys']),
   m6Linebacker: Object.freeze(['m6_linebacker']),

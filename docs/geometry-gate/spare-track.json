@@ -3249,6 +3249,12 @@
    "uncovered": [],
    "hostSweep": []
   },
+  "t72b3_baszta": {
+   "inputHash": "3166f26543c5ffc8",
+   "runs": [],
+   "uncovered": [],
+   "hostSweep": []
+  },
   "t72b3_qilin": {
    "inputHash": "0fd49a6f590e9fe2",
    "runs": [],
@@ -3311,6 +3317,12 @@
   },
   "t72b3m_kunlun": {
    "inputHash": "c96a529c43e44dca",
+   "runs": [],
+   "uncovered": [],
+   "hostSweep": []
+  },
+  "t72b3m_szabla": {
+   "inputHash": "0713743b24942c3d",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3383,6 +3395,12 @@
   },
   "t80u_husarz": {
    "inputHash": "01f0172d8042b426",
+   "runs": [],
+   "uncovered": [],
+   "hostSweep": []
+  },
+  "t80u_irbis": {
+   "inputHash": "d4e3be8a5ee1d06c",
    "runs": [],
    "uncovered": [],
    "hostSweep": []

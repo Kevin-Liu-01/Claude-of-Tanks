@@ -810,6 +810,30 @@ export const FLEET_GHILLIE_SUITS: Readonly<Record<string, GhillieConfig>> = Obje
       side: [...flanks(-2.84, -2.06, 1.42, 0.52, 1.93, 41), ...flanks(-1.96, -1.22, 1.44, 0.55, 1.93, 47)],
     },
   },
+  // T-80U Irbis (polish-trio-281): the Bars-M's suit as it stood until national-realism-280 (ea6f4bdba8), on the same
+  // heavy cast build: the roof netted round its drum-fed station (the builder), sights and hatches, drapes behind each
+  // side's smoke bank, a rear drape; the engine deck netted short of the turbine exhaust, the front deck, four drapes a
+  // side.
+  t80u_irbis: {
+    id: 't80u_irbis', seed: 8032, style: 'leafy', ...DENSE, ...WOODLAND,
+    fieldClearanceM: 0.03, maxHalfWidth: 2.43, hemFloorM: 0.84,
+    turret: {
+      // open round the bustle sides' insignia and number (their seats lie on the plates sloping into the roof)
+      top: [laid({ x0: -1.84, x1: 1.86, z0: -2.28, z1: 1.90, nx: 46, nz: 52, y: 0.72, holes: pair(0.36, 0.86, -1.44, -0.96),
+        garnishRiseM: 0.16, seed: 11 })],
+      // the bustle sides' insignia and number stay clear (vehicleMarkings.ts concept stations: turret z -1.0 to -1.3)
+      side: [...flanks(-2.13, -0.56, 0.76, 0.46, 1.83, 17, {}, () => [cut(-1.50, -0.86, 0.40, 0.95)]).filter((p) => p.side < 0),
+        ...flanks(-2.13, -0.04, 0.76, 0.46, 1.83, 17, {}, () => [cut(-1.50, -0.86, 0.40, 0.95)]).filter((p) => p.side > 0)],
+      face: [face({ z: -2.29, x0: -1.30, x1: 1.30, y0: 0.30, y1: 0.70, nx: 26, ny: 6, seed: 23 })],
+    },
+    hull: {
+      top: [
+        laid({ x0: -1.80, x1: 1.80, z0: -2.95, z1: 0.07, nx: 36, nz: 30, y: 1.55, garnishRiseM: 0.14, seed: 31 }),
+        laid({ x0: -1.80, x1: 1.80, z0: 0.07, z1: 3.15, nx: 36, nz: 31, y: 1.50, garnishRiseM: 0.08, garnishDensity: 0.8, seed: 37 }),
+      ],
+      side: skirts(-3.10, 3.20, 1.34, 0.40, 2.25, 41),
+    },
+  },
   // T-80U Kursk (release 274; the 93rd brigade's captured T-80UKs, 2022, lane t80-family-274 photos/t80u-ukraine): the
   // T-80U X casting's rear roof under one net (turret frame from the yaw datum), behind the field Kontakt-1 that covers
   // the roof's front half (profiles/t80uKursk.ts; hull z from .0); the cupolas, hatches, the M2 and the gunner's post
