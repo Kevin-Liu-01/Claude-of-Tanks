@@ -95,3 +95,30 @@ export function stationSweptPocket(station: THREE.Object3D, { topY, clearanceM, 
   return { x0: Math.max(over.x0, x0 - clearanceM), x1: Math.min(over.x1, x1 + clearanceM),
     z0: Math.max(over.z0, z0 - clearanceM), z1: Math.min(over.z1, z1 + clearanceM), floorY: low - clearanceM };
 }
+
+/** One box of stock: its size and centre (the builder's frame, m). */
+export interface StockBox { readonly w: number; readonly h: number; readonly d: number; readonly x: number; readonly y: number; readonly z: number }
+
+/**
+ * A box of stock (centre x, y, z; size w, h, d) with `pocket` sunk into its top, for a station standing at `at` in the
+ * box's frame: a slab under the pocket's floor and the four walls round it (any part thinner than 0.1 mm dropped). With
+ * no pocket, the box whole.
+ */
+export function stockBoxesWithPocket(box: StockBox, pocket: StationSweptPocket | null, at: readonly [number, number, number]): StockBox[] {
+  if (!pocket) return [box];
+  const { w, h, d, x, y, z } = box;
+  const bx0 = x - w / 2, bx1 = x + w / 2, by0 = y - h / 2, by1 = y + h / 2, bz0 = z - d / 2, bz1 = z + d / 2;
+  const px0 = at[0] + pocket.x0, px1 = at[0] + pocket.x1, pz0 = at[2] + pocket.z0, pz1 = at[2] + pocket.z1, floor = at[1] + pocket.floorY;
+  const parts: StockBox[] = [];
+  const part = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): void => {
+    if (x1 - x0 > 1e-4 && y1 - y0 > 1e-4 && z1 - z0 > 1e-4) {
+      parts.push({ w: x1 - x0, h: y1 - y0, d: z1 - z0, x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2 });
+    }
+  };
+  part(bx0, bx1, by0, floor, bz0, bz1);
+  part(bx0, px0, floor, by1, bz0, bz1);
+  part(px1, bx1, floor, by1, bz0, bz1);
+  part(px0, px1, floor, by1, bz0, pz0);
+  part(px0, px1, floor, by1, pz1, bz1);
+  return parts;
+}
