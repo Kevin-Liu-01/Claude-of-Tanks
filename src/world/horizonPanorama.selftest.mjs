@@ -20,6 +20,7 @@ import { hazeSigma } from '../engine/hazeLaw.ts';
 import { authoredSunOf, importGroundedLightModel, resolveLightModel } from '../engine/lightModelCore.ts';
 import { skyPresetToAtmosphere, sunDirectionOf } from '../engine/atmosphere.ts';
 import { battleTimePreset } from '../engine/battleAtmosphereRuntime.ts';
+import { holdsWithin } from '../../tools/receipt-wait.mjs';
 
 const P = HORIZON_PANORAMA;
 const n = 431;
@@ -736,9 +737,8 @@ const options = { seed: 1337, character: 'alpine', palette, sun: [0.5, 0.6, 0.6]
 
 // (266, main's reds: under a loaded suite the 10 ms timer ran twice in the 35 ms these blocks slept, "the poll ran on (2)")
 // the two compile-poll blocks below wait for the poll's own rounds and for the release itself, capped, never wall time
-const settle = async (done, capMs = 10_000) => {
-  for (const end = Date.now() + capMs; !done() && Date.now() < end;) await new Promise((resolve) => setTimeout(resolve, 5));
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const settle = (done, capMs = 10_000) => holdsWithin(done, capMs, { pollMs: 5 });
 
 // --- 2026-10-14 (the engine-cs lane): the Studio's "Cannot read properties of undefined (reading 'isReady')", on main too ----
 // three's compileAsync (WebGLRenderer, r18x) polls every material it compiled from a 10 ms timer its promise does not guard:

@@ -983,3 +983,15 @@ One entry per round: what was found, what changed, the checks run and what the p
     so the old detector passed it too; it now carries one (the old detector reads it K1, the new one nothing). Run
     against the old detector, CE1 also fails first on `setTimeout(function () { process.exit(1); }, 5000)`: the old
     line-start method rule matched `setTimeout(function () {` and dropped a real watchdog, which the new rule keeps.
+- src and server waits (12/n; W3): ten receipts. `receipt-wait` gains `holdsWithin(predicate, budgetMs)`: the copy-pasted
+  bounded wait that only ends (`for (const end = now() + cap; !done() && now() < end;) await sleep()`) and lets the
+  assertions after it judge, true or false on the time had, STARVED past the hard cap (W1, planted: a holdsWithin that
+  swallowed StarvedError returns a quiet false and fails it). service (its settle and its connect limit, now a
+  `watchdog` stopped at open or error), localPadService, farHullDraw's two and farLod's step-and-check loops (the
+  predicate steps a frame each poll) and horizonPanorama's settle use it; lanServices, playMenuAdapter and
+  armorPaintPanels' far-build wait use `waitFor`; matchHostCore's and preparedAuthorityGround's watchdogs use
+  `watchdog`. battleEntryReveal is kept: its 1200 ms lets three of the product's own wall-time abandon ceilings pass,
+  so wall time is what it tests.
+  - All ten pass quiet (1-15 s). Under the starver the old forms of armorPaintPanels (20 of every 400 ms run) and
+    matchHostCore (10 of every 1000 ms; 163 s against its 60 s watchdog) still passed, so the failure does not
+    reproduce on these; the class's control stays receipt-wait.selftest's W2. The ledger is 57 (36 owed).

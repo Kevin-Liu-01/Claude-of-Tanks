@@ -7,25 +7,6 @@
     "K3"
    ]
   },
-  "server/match/service.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1",
-    "K2"
-   ]
-  },
-  "server/rooms/lanServices.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "server/rooms/localPadService.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
   "src/engine/sharedInstall.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -38,17 +19,12 @@
     "K4"
    ]
   },
-  "src/game/armorPaintPanels.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
   "src/game/battleEntryReveal.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
     "K2"
-   ]
+   ],
+   "reason": "its 1200 ms lets three of the product's own wall-time abandon ceilings pass with the window blurred: wall time is what it tests"
   },
   "src/lazy/lazyChunk.selftest.mjs": {
    "status": "kept",
@@ -56,12 +32,6 @@
     "K1"
    ],
    "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
-  },
-  "src/mp/host/matchHostCore.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1"
-   ]
   },
   "src/mp/room/roomClient.selftest.mjs": {
    "status": "owed",
@@ -81,12 +51,6 @@
     "K5"
    ]
   },
-  "src/mp/session/playMenuAdapter.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
   "src/mp/wire/matchBuild.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -97,12 +61,6 @@
    "status": "owed",
    "kinds": [
     "K5"
-   ]
-  },
-  "src/sim/preparedAuthorityGround.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1"
    ]
   },
   "src/ui/battleHudAccess.selftest.mjs": {
@@ -129,18 +87,6 @@
    "status": "owed",
    "kinds": [
     "K3"
-   ]
-  },
-  "src/vehicles/farHullDraw.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
-   ]
-  },
-  "src/vehicles/farLod.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
    ]
   },
   "src/vehicles/fleetLazy.selftest.mjs": {
@@ -171,12 +117,6 @@
    "status": "owed",
    "kinds": [
     "K3"
-   ]
-  },
-  "src/world/horizonPanorama.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2"
    ]
   },
   "src/world/horizonRingWorker.selftest.mjs": {

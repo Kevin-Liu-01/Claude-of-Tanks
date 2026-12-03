@@ -30,9 +30,10 @@ import { signSeatToken } from '../../../server/match/seatToken.ts';
 import { DEFAULT_CONSUMABLE_LOADOUT } from '../../sim/consumableRules.ts';
 import { camoSelectionBonus } from '../../sim/camoPaint.ts';
 import { stockCamoPatternIdFor } from '../../vehicles/camoPolicy.ts';
+import { watchdog } from '../../../tools/receipt-wait.mjs';
 
-const watchdog = setTimeout(() => { console.error('matchHostCore.selftest: stuck (a running actor keeps the process alive)'); process.exit(1); }, 60_000);
-watchdog.unref();
+// (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
+watchdog(60_000, () => { console.error('matchHostCore.selftest: stuck (a running actor keeps the process alive)'); process.exit(1); });
 const memoryGuard = setInterval(() => { if (process.memoryUsage().rss > 1.5e9) { console.error('matchHostCore.selftest: RSS past 1.5 GB'); process.exit(1); } }, 200);
 memoryGuard.unref();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

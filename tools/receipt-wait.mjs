@@ -111,6 +111,21 @@ export async function settles(promise, budgetMs, options = {}) {
   }
 }
 
+/**
+ * Whether `predicate()` comes true within `budgetMs` had (true), or not (false): a bounded wait that only ends, the
+ * assertions after it judging (the copy-pasted `for (const end = now() + cap; !done() && now() < end;) await sleep()`).
+ * STARVED past the hard cap, never a quiet false. `predicate` may step the work it waits on (it is called once per poll).
+ */
+export async function holdsWithin(predicate, budgetMs, options = {}) {
+  try {
+    await waitFor(predicate, { label: 'the condition', budgetMs, ...options });
+    return true;
+  } catch (error) {
+    if (error instanceof StarvedError) throw error;
+    return false;
+  }
+}
+
 /** `promise`'s value, or a rejection once the receipt had `budgetMs` without it settling (STARVED past the hard cap). */
 export async function within(promise, budgetMs, { label = 'the promise', ...options } = {}) {
   let outcome = null;

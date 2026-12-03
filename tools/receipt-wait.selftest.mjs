@@ -15,7 +15,7 @@ import { loadavg, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createStarvationMeter } from './starvation-meter.mjs';
-import { createReceiptClock, hardCapFor, settles, StarvedError, waitFor, watchdog, within } from './receipt-wait.mjs';
+import { createReceiptClock, hardCapFor, holdsWithin, settles, StarvedError, waitFor, watchdog, within } from './receipt-wait.mjs';
 import { SELFTEST_STARVED_EXIT } from './selftest-verdict.mjs';
 
 // ---- W1, by hand: wall `t` and thread CPU `c` advance only when the test says so -----------------------------------
@@ -64,6 +64,12 @@ function handClock() {
   'W1: past the hard cap with the budget not had, the verdict is STARVED');
 }
 {
+  // holdsWithin's quiet false is for a wait that ran out its time; starved past the cap it is STARVED, never false
+  const hand = handClock();
+  await assert.rejects(holdsWithin(() => false, 5000, { hardCapMs: 20_000, clock: hand.clock, sleep: async () => hand.pass(5, { starved: true }) }),
+    StarvedError, 'W1: holdsWithin starved past the hard cap is STARVED, not a quiet false');
+}
+{
   // (the arch-38 review) an idle hang on a loaded machine: each 10 ms poll wakes 45 ms late. Sampled every 50 ms (the
   // clock's period) the meter credits most of the wall and the hang is red; planted, sampled every 5 ms it read nine
   // tenths of the wall as starvation and the same hang ran into STARVED.
@@ -82,6 +88,9 @@ function handClock() {
   // settles and within on the real clock: a promise that settles in time, one that never does
   assert.equal(await settles(new Promise((done) => setTimeout(done, 20)), 2000), true, 'settles: a promise settling in time');
   assert.equal(await settles(new Promise(() => {}), 100), false, 'settles: one that never settles, after its budget');
+  let steps = 0;
+  assert.equal(await holdsWithin(() => ++steps >= 3, 2000, { pollMs: 1 }), true, 'holdsWithin: a predicate that comes true (it may step its work)');
+  assert.equal(await holdsWithin(() => false, 100), false, 'holdsWithin: one that never does, quietly false after its budget');
   assert.equal(await within(Promise.resolve(7), 1000), 7, 'within: the value');
   await assert.rejects(within(new Promise(() => {}), 100, { label: 'never' }), /timeout: never/, 'within: a timeout');
   await assert.rejects(within(Promise.reject(undefined), 1000), (reason) => reason === undefined, 'within: a rejection with a falsy reason is a rejection');
