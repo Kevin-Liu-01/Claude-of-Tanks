@@ -216,13 +216,6 @@
     "K3"
    ]
   },
-  "tools/memory-capped.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3",
-    "K5"
-   ]
-  },
   "tools/mp-p2p-decline.selftest.mjs": {
    "status": "kept",
    "kinds": [

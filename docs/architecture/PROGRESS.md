@@ -1051,3 +1051,9 @@ One entry per round: what was found, what changed, the checks run and what the p
   every 1000 ms) both forms passed (34 s, 31 s), so no planted failure of the old form reproduces.
 - mp-p2p-stepdown is kept (22/n; Main's K5 ruling): its K5 is a lower bound, the election waited out the grace, which
   load can only lengthen, so it cannot false-red; what else it has bounds close() cleanups.
+- memory-capped's cap stop (23/n; Main's K5 ruling): exit 137 and the tool's "stopped at the cap" on stderr (both
+  already asserted) name the cap stop, where the allocator's own end is exit 0 after 30 s; `seconds < 25` is dropped.
+  Main read the child timeouts as redundant with the reason; they stay as a hang guard, on the tree's CPU instead of
+  wall (spawnBudgeted, 60 s and 30 s), so a hung tool still ends the receipt. The receipt's own reverted control
+  (COT_MEMORY_CAPPED=<the 275 tool>) keeps the reason's teeth. Passes quiet; under the starver (10 of every 1000 ms)
+  both forms passed (22 s, 31 s): no planted failure of the old form reproduces.
