@@ -6690,7 +6690,11 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
 
   /**
    * The Turbo Ball striker's jump (offensiveJump): its objective is the ball (`ball` on the objective) within
-   * STRIKER_JUMP.rangeM ahead of the bow, on the line the hull is driving (inside STRIKER_JUMP.coneRad).
+   * STRIKER_JUMP.rangeM ahead of the bow, on the line the hull is driving (inside STRIKER_JUMP.coneRad): the ball and
+   * the striker's destination both, as Turbo's chase reads it (turboChaseM). (bot-turbo-anatomy-282: a striker going
+   * round the ball to line up behind it swept the ball through its bow cone mid-turn and leapt at it, full steer held for
+   * the go-round point: the leap fell short, the steer held in flight kept the butt's burn off (BOT_TURBO, W or no
+   * drive) and turned the hull off the ball, and the jump's cooldown left no leap for the line-up that followed.)
    */
   let offensiveJumps = 0;
   function offensiveJumpDue(): boolean {
@@ -6701,7 +6705,9 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
     const st = entity.state;
     const dx = ball.x - st.pos.x, dz = ball.z - st.pos.z, dist = detMath.hypot(dx, dz);
     if (dist > STRIKER_JUMP.rangeM || dist < STRIKER_JUMP.minM) return false;
-    return Math.abs(wrapAngle(detMath.atan2(dx, dz) - st.yaw)) < STRIKER_JUMP.coneRad;
+    if (Math.abs(wrapAngle(detMath.atan2(dx, dz) - st.yaw)) >= STRIKER_JUMP.coneRad) return false;
+    // driving through the ball, not round it
+    return Math.abs(wrapAngle(detMath.atan2(objective!.x - st.pos.x, objective!.z - st.pos.z) - st.yaw)) < STRIKER_JUMP.coneRad;
   }
 
   /**
