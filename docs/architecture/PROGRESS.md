@@ -1091,3 +1091,8 @@ One entry per round: what was found, what changed, the checks run and what the p
   the ordinary request timeout reject alike (RoomError 'internal', "<type> timed out"), so the `< 900 ms` bound reads a
   receipt clock's time had. Planted under the starver (10 of every 1000 ms): the old form fails ("well inside the
   ordinary request timeout"), the new one passes.
+- studioSceneShare's bomb (30/n; Main's ruling: a compute budget as wireFuzz's): the decode's CPU, the same 2 s, read
+  from the process, not the thread: Node's DecompressionStream inflates on the libuv threadpool, which a thread clock
+  never sees. Passes quiet; under the starver (2 of every 1000 ms, ~31 min a run) both forms passed. Finding: a full
+  inflate of the 12 MB bomb costs 6.5 ms of CPU, so no 2 s bound, wall or CPU, can tell "abandoned early" from "inflated
+  it all"; the claim needs the bytes the inflate produced (a count from the product's readCapped), proposed to Main.

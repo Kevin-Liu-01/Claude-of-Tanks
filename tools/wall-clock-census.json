@@ -14,12 +14,6 @@
    ],
    "reason": "its 1200 ms lets three of the product's own wall-time abandon ceilings pass with the window blurred: wall time is what it tests"
   },
-  "src/game/studioSceneShare.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
   "src/lazy/lazyChunk.selftest.mjs": {
    "status": "kept",
    "kinds": [

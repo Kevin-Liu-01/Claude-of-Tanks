@@ -289,9 +289,12 @@ await failsWith(zLink([1, 2, 3, 4, 5]), 'encoding', 'corrupt deflate');
   // a decompression bomb: ~12 KB that inflates to 12 MB stops at the JSON cap, after at most one more chunk
   const bomb = deflateRawSync(Buffer.alloc(12_000_000, 0x20), { level: 9 });
   assert.ok(zLink(bomb).length <= SCENE_LINK_MAX_CHARS, 'the bomb fits the character cap');
-  const started = performance.now();
+  // (arch-38, Main's K5 ruling) a compute budget, as wireFuzz's: the decode's CPU, the same 2 s. The process's, not the
+  // thread's: Node's DecompressionStream inflates on the libuv threadpool, which a thread clock never sees
+  const cpuFrom = process.cpuUsage();
   await failsWith(zLink(bomb), 'too-large', 'a decompression bomb');
-  assert.ok(performance.now() - started < 2000, 'the bomb is abandoned early');
+  const { user, system } = process.cpuUsage(cpuFrom);
+  assert.ok((user + system) / 1000 < 2000, `the bomb is abandoned early (${((user + system) / 1000).toFixed(0)} ms of CPU)`);
   // a valid scene whose JSON passes the inflate cap is too large as well
   const big = JSON.stringify({ map: 'verdant', pad: 'x'.repeat(SCENE_LINK_MAX_JSON_BYTES) });
   await failsWith(zLink(deflateRawSync(Buffer.from(big))), 'too-large', 'inflated JSON past the cap');
