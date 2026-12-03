@@ -45,12 +45,14 @@ for (const mapId of ['verdant', 'cliffbridge']) {
 // runner from 60 m out, no ammunition (it drives the ball), a 120 s clock; a goal on any of four match seeds passes (a
 // single run is chaotic: a remote change in the world moves the bots' routes). The pairs that stall without any set piece
 // near (the same runs with every set piece's structure records left out stall too) are named below with the stall; the
-// list only shrinks: a listed pair that scores fails until it is struck off.
+// list only shrinks: a listed pair that scores fails until it is struck off. (One exception, Main's ruling for release 282,
+// bot-turbo-anatomy-282: fjord->alpha joined as skybridge->bravo left, a stall the offensive-jump misfire had masked.)
 const SEEDS = [6767, 1, 2, 3];
 const KNOWN_STALLS = new Map([
   ['monsoon->bravo', 'the ball never comes nearer than its 60 m start (no set piece on the run)'],
-  ['ruinspires->bravo', 'the ball never comes nearer than its 60 m start (the map has no set piece near the run)'],
+  ['ruinspires->bravo', 'the ball never comes nearer than its 60 m start (the map has no set piece near the run); the runner has no clear spot within 60 m (turboBallRun.test-support.mjs: its hull stands in a structure at every step, so it keeps 22 m)'],
   ['ruinspires->alpha', 'the ball never comes nearer than its 60 m start (the map has no set piece near the run)'],
+  ['fjord->alpha', 'base goal at 103.5 s came from the offensive-jump misfire removed in 2e0000715c; masked stall; follow-up: hold the drive through a leap (added by Main\'s ruling for 282, an exception to "only shrinks", as skybridge->bravo came off)'],
 ]);
 /** One run toward `goalTeam`'s goal: the ball `fromM` before it on the kick-off's line, the runner behind it where
  *  turboBallRun.test-support.mjs places it (22 m, or the first spot past it its hull stands clear of world solids). */
