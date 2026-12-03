@@ -979,3 +979,7 @@ One entry per round: what was found, what changed, the checks run and what the p
   parameters, so `setTimeout(function () {` still counts (CE1 holds both; planted, the old detector flags the method).
   Three receipts are kept with reasons: lazyChunk and battleHudAccess (a stand-in loader rejecting after 5 ms to
   simulate a failure) and shallowWater (a busy loop that only spends a stand-in's cost). The ledger is 67 (47 owed).
+  - (11/n) 10/n's inline-method control lacked the stand-in's throw that made the old detector misread studioRecording,
+    so the old detector passed it too; it now carries one (the old detector reads it K1, the new one nothing). Run
+    against the old detector, CE1 also fails first on `setTimeout(function () { process.exit(1); }, 5000)`: the old
+    line-start method rule matched `setTimeout(function () {` and dropped a real watchdog, which the new rule keeps.

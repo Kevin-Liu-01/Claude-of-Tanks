@@ -38,7 +38,8 @@ const PACING = {
   "a regex's exec near a timeout": "const hit = /x/.exec(line);\nawait page.goto(url, { timeout: 30_000 });",
   "a browser page's goto": "const page = await browser.newPage();\nawait page.goto(url, { timeout: 30_000 });",
   // (arch-38 10/n) a fake timer's own method inside an object literal, mid-line
-  'an inline fake timer method': 'const fake = { now: () => 0, setTimeout(fn) { timers.set(1, fn); return 1; }, clearTimeout(id) { timers.delete(id); } };',
+  // (a stand-in's throw within the window: the old method rule, at a line's start only, read it as a watchdog)
+  'an inline fake timer method': "const fake = { now: () => 0, setTimeout(fn) { timers.set(1, fn); return 1; }, clearTimeout(id) { timers.delete(id); },\n  post: { render() { if (broken) throw Error('render'); } } };",
   "an unref'd abort timer": "setTimeout(() => ac.abort(), 5000).unref();\ntry { await fetch(url, { signal: ac.signal }); } catch (error) {\n  throw error;\n}",
 };
 for (const [name, snippet] of Object.entries(PACING)) assert.deepEqual(kinds(snippet), [], `CE1 control: ${name} is not a wall-clock verdict`);
