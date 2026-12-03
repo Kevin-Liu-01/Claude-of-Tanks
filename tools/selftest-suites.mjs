@@ -1067,6 +1067,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite
     'tools/media-r5/fleet-coverage.selftest.mjs',
     'tools/media-r5/fleet-rekey.selftest.mjs',
+    // 282: a fleet take's set 150 m clear on any map before a 60 m one (fleet-anchors.mjs pickSet; planted control)
+    'tools/media-r5/fleet-anchors.selftest.mjs',
     'tools/media-r5/combat.selftest.mjs',
     // 2026-10-26: the duel wall in motion, takes 234-245 (site50.mjs DUEL_TABLE): races, quiet fire, a knockout each
     'tools/media-r5/duels.selftest.mjs',

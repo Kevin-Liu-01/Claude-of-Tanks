@@ -30457,6 +30457,284 @@
    "candidates": 1
   }
  },
+ "269": {
+  "note": "arc-left[25,-40]/column at 14 m/s; orbitLowL",
+  "rail": "spline",
+  "travelS": 1.5,
+  "routes": {
+   "hero": {
+    "pts": [
+     [
+      25,
+      -40
+     ],
+     [
+      19.5,
+      -9.2
+     ],
+     [
+      -5.4,
+      12.7
+     ],
+     [
+      -24.3,
+      37
+     ],
+     [
+      -55.8,
+      44.4
+     ]
+    ],
+    "speed": 15
+   },
+   "ally1": {
+    "pts": [
+     [
+      27,
+      -57
+     ],
+     [
+      16.3,
+      -27.8
+     ],
+     [
+      6.1,
+      1.3
+     ],
+     [
+      -20.1,
+      20
+     ],
+     [
+      -44.8,
+      37.7
+     ]
+    ],
+    "speed": 15.6
+   },
+   "ally2": {
+    "pts": [
+     [
+      23,
+      -74
+     ],
+     [
+      17.7,
+      -43.3
+     ],
+     [
+      -2.8,
+      -18.5
+     ],
+     [
+      -20.1,
+      6.9
+     ],
+     [
+      -48.8,
+      20.7
+     ]
+    ],
+    "speed": 15.6
+   }
+  },
+  "aim": {
+   "hero": "foe0",
+   "ally1": "foe1",
+   "ally2": "foe0"
+  },
+  "cam": [
+   {
+    "tMs": 0,
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": 55,
+    "radius": 12,
+    "lift": 1.6,
+    "fov": 40,
+    "lookHero": [
+     0,
+     2,
+     1.6
+    ]
+   },
+   {
+    "tMs": 1650,
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": 22.5,
+    "radius": 12.78125,
+    "lift": 2.053125,
+    "fov": 39.5,
+    "lookHero": [
+     0,
+     2,
+     1.50625
+    ]
+   },
+   {
+    "tMs": 3300,
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": -10,
+    "radius": 14.5,
+    "lift": 3.05,
+    "fov": 39,
+    "lookHero": [
+     0,
+     2,
+     1.3
+    ]
+   },
+   {
+    "tMs": 4950,
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": -42.5,
+    "radius": 16.21875,
+    "lift": 4.046875,
+    "fov": 38.5,
+    "lookHero": [
+     0,
+     2,
+     1.09375
+    ]
+   },
+   {
+    "tMs": "end",
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": -75,
+    "radius": 17,
+    "lift": 4.5,
+    "fov": 38,
+    "lookHero": [
+     0,
+     2,
+     1
+    ]
+   }
+  ],
+  "checks": {
+   "lens": "12–17 m",
+   "climb": 2.9,
+   "front": 1,
+   "inFrame": 1,
+   "blocked": 0,
+   "sweet": 0.13,
+   "bad": 0.33,
+   "candidates": 2
+  }
+ },
+ "277": {
+  "note": "diagonal-left[30,-70]/fan/stop at 15 m/s; pushZoomR",
+  "rail": "spline",
+  "travelS": 1.5,
+  "routes": {
+   "hero": {
+    "pts": [
+     [
+      30,
+      -70
+     ],
+     [
+      15.5,
+      -42.3
+     ],
+     [
+      -8.8,
+      -21.5
+     ],
+     [
+      -16.8,
+      -0.3
+     ]
+    ],
+    "speed": 15,
+    "stop": true
+   },
+   "ally1": {
+    "pts": [
+     [
+      46.2,
+      -75.7
+     ],
+     [
+      29.6,
+      -49.3
+     ],
+     [
+      20.5,
+      -19.2
+     ],
+     [
+      8.6,
+      -3.5
+     ]
+    ],
+    "speed": 15.6,
+    "stop": true
+   }
+  },
+  "aim": {
+   "hero": "foe0",
+   "ally1": "foe1"
+  },
+  "cam": [
+   {
+    "tMs": 0,
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": 38,
+    "radius": 32,
+    "lift": 3.2,
+    "fov": 16,
+    "lookHero": [
+     0,
+     0.5,
+     1.4
+    ]
+   },
+   {
+    "tMs": 3300,
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": 28,
+    "radius": 20,
+    "lift": 2.4,
+    "fov": 25,
+    "lookHero": [
+     0,
+     0.5,
+     1.4
+    ]
+   },
+   {
+    "tMs": "end",
+    "frame": "travel",
+    "lookFrame": "travel",
+    "orbit": 18,
+    "radius": 11,
+    "lift": 1.8,
+    "fov": 38,
+    "lookHero": [
+     0,
+     0.5,
+     1.5
+    ]
+   }
+  ],
+  "checks": {
+   "lens": "11–32 m",
+   "climb": 1.4,
+   "front": 1,
+   "inFrame": 1,
+   "blocked": 0,
+   "sweet": 0.28,
+   "bad": 0.03,
+   "candidates": 40
+  }
+ },
  "288": {
   "note": "flank-left[45,25]/column at 15 m/s; trackLowR; 1 tanks",
   "rail": "spline",
