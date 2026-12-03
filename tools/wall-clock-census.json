@@ -27,12 +27,6 @@
    ],
    "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
   },
-  "src/mp/room/roomClientSignals.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
   "src/mp/wire/matchBuild.selftest.mjs": {
    "status": "kept",
    "kinds": [

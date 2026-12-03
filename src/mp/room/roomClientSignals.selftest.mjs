@@ -8,6 +8,7 @@ import { ROOM_SOCKET_MAX_BUFFERED_BYTES, RoomClient } from './roomClient.ts';
 import { ROOM_MAX_PLAYERS, ROOM_SIGNAL_MAX_BYTES, p2pMatchUrl } from './protocol.ts';
 import { createRoom, serializeRoom, joinRoom } from './roomPolicy.ts';
 import { Listeners } from '../transport/transport.ts';
+import { createReceiptClock } from '../../../tools/receipt-wait.mjs';
 
 // ------------------------------------------------------------ a scripted room socket (the v2 transport contract)
 function scriptedTransport() {
@@ -171,9 +172,15 @@ await declining;
   await new Promise((resolve) => setTimeout(resolve, 0));
   transport.deliver({ type: 'room_relay', requestId: transport.outbound.findLast((envelope) => envelope.type === 'room_relay').requestId, payload: { iceServers: [{ urls: 'https://x.test' }] } });
   await assert.rejects(malformed, (error) => error.code === 'invalid_payload', 'a malformed answer is refused');
-  const startedAt = Date.now();
+  // (arch-38, Main's K5 ruling) its own 30 ms budget and the ordinary request timeout reject alike ('internal', '<type>
+  // timed out'), so no reason tells them apart: the bound counts the time this receipt had (tools/receipt-wait.mjs)
+  const clock = createReceiptClock();
+  clock.start();
+  const startedAt = clock.now();
   await assert.rejects(client.requestRelay({ timeoutMs: 30 }), (error) => error.code === 'internal', 'an unanswered request times out on its own budget');
-  assert.ok(Date.now() - startedAt < 900, 'well inside the ordinary request timeout');
+  const hadMs = clock.hadSince(startedAt);
+  clock.stop();
+  assert.ok(hadMs < 900, `well inside the ordinary request timeout (${Math.round(hadMs)} ms had)`);
 }
 
 // ---- the match's end clears the election and the match_start; a new match starts from its own URL

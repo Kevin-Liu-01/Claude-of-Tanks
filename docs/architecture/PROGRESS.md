@@ -1087,3 +1087,7 @@ One entry per round: what was found, what changed, the checks run and what the p
   wall-time timeout, which an ok fixture worker misses under load. At 5 % (20 of every 400 ms) both forms crash that
   way, twice each. That short product timeout is the receipt's remaining load class, one the census cannot see (a
   parameter, not a form): owed to arch.
+- roomClientSignals' relay budget (29/n; (b), no reason to read): a relay request on its own 30 ms budget and one on
+  the ordinary request timeout reject alike (RoomError 'internal', "<type> timed out"), so the `< 900 ms` bound reads a
+  receipt clock's time had. Planted under the starver (10 of every 1000 ms): the old form fails ("well inside the
+  ordinary request timeout"), the new one passes.
