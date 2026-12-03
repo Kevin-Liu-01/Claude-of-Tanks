@@ -1017,3 +1017,7 @@ One entry per round: what was found, what changed, the checks run and what the p
   sleep: cleanups). What is left in mp-p2p-stepdown and capture-backfill is a K5, an assert on measured wall time,
   which goes to Main receipt by receipt with roomClient's, matchSessionP2p's, wireFuzz's, memory-capped's and
   capture-hold-phases'. The ledger is 44 (21 owed: those 7 and 14 in manual suites).
+- capture-hold-phases' child wait (16/n): its 60 s race for the re-queued child to close is `outcomeWithin` (no timer
+  left open, the receipt's red unchanged; passes quiet, 9 s). Its other race (line 134) only paces a shoot; the
+  assert after it, `Date.now() - started < 380` (a non-checkpointing shoot is stopped at its cap), is an elapsed bound
+  the census's K5 rule misses (it reads named variables only), and goes to Main with the K5s.
