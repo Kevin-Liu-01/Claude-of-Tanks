@@ -20,12 +20,6 @@
     "K2"
    ]
   },
-  "server/match/unseenShellMarks.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
   "server/rooms/lanServices.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -36,12 +30,6 @@
    "status": "owed",
    "kinds": [
     "K2"
-   ]
-  },
-  "src/engine/shadowGeometryClaims.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
    ]
   },
   "src/engine/sharedInstall.selftest.mjs": {
@@ -92,12 +80,6 @@
     "K5"
    ]
   },
-  "src/mp/room/roomWorkerProgram.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
   "src/mp/session/browserComposition.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -126,12 +108,6 @@
    "status": "owed",
    "kinds": [
     "K5"
-   ]
-  },
-  "src/sim/nationIndex.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
    ]
   },
   "src/sim/preparedAuthorityGround.selftest.mjs": {
@@ -333,18 +309,6 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/gun-collar-axis-census.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
-  "tools/gun-junction-census.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
   "tools/horizon-panorama-bake.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -352,12 +316,6 @@
     "K4"
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
-  },
-  "tools/id-list.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
   },
   "tools/late-fx-matrix.browser.selftest.mjs": {
    "status": "kept",
@@ -378,12 +336,6 @@
    "kinds": [
     "K3",
     "K5"
-   ]
-  },
-  "tools/middleware-diet.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
    ]
   },
   "tools/mp-p2p-decline.selftest.mjs": {
@@ -432,12 +384,6 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/roof-pocket-census.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
   "tools/second-solo-battle.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -468,12 +414,6 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/spare-track-key.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
   "tools/spare-track-outline.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -481,18 +421,6 @@
    ]
   },
   "tools/tank-id-codemod.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
-  "tools/tank-id-move-files.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
-  "tools/tank-id-rekey-assets.selftest.mjs": {
    "status": "owed",
    "kinds": [
     "K3"
@@ -524,18 +452,6 @@
    "status": "owed",
    "kinds": [
     "K2"
-   ]
-  },
-  "tools/visual-census.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
-   ]
-  },
-  "tools/world-residency-diagnostics.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3"
    ]
   }
  }

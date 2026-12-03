@@ -5,7 +5,7 @@
 // Part 1 pins the decision; part 2 runs the real middleware in a fresh process with a resolve hook and records which
 // modules a plain `/` loads (none of them) and which a studio request loads (all three).
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 import { fileURLToPath } from 'node:url';
 import { needsDocumentRewrite } from '../middleware.ts';
 
@@ -42,7 +42,7 @@ const afterStudio = heavy();
 console.log(JSON.stringify({ afterPlain, afterGallery, afterTank, tankShared: tankBody.includes('M1A1'), afterCnPage, afterStudio, plain: plain.status, gallery: gallery.status, studio: studio.status,
   plainNext: plain.headers.get('x-middleware-next'), cnPageNext: cnPage.headers.get('x-middleware-next'), studioBody: (await studio.text()).includes('Scene Studio') }));
 `;
-const run = spawnSync(process.execPath, ['--input-type=module', '-e', probe], { cwd: root, encoding: 'utf8', timeout: 60_000 });
+const run = spawnBudgeted(process.execPath, ['--input-type=module', '-e', probe], { cwd: root, encoding: 'utf8', budgetS: 60 });
 assert.equal(run.status, 0, `the probe ran: ${run.stderr.slice(-800)}`);
 const result = JSON.parse(run.stdout.trim().split('\n').at(-1));
 assert.deepEqual(result.afterPlain, [], 'a plain / loads none of the metadata or localization modules');

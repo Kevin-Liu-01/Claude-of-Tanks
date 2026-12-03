@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from '../../tools/receipt-child.mjs';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { markShadowOnly, SHADOW_ONLY_LAYER } from './renderLayers.ts';
 
 if (typeof global.gc !== 'function') {
-  const child = spawnSync(process.execPath, ['--expose-gc', fileURLToPath(import.meta.url)], {
-    stdio: 'inherit', timeout: 30_000,
+  const child = spawnBudgeted(process.execPath, ['--expose-gc', fileURLToPath(import.meta.url)], {
+    stdio: 'inherit', budgetS: 30,
   });
   assert.equal(child.error, undefined, 'native GC test must finish within its finite timeout');
   assert.equal(child.status, 0, 'native GC child must pass');

@@ -5,7 +5,8 @@
 // compare outputs are produced from a synthetic census, and the CLI fails closed without starting a server or browser.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -432,7 +433,7 @@ try {
   assert.deepEqual(pickCaptureMaps(ids, progress, { batch: 5 }), ['winter', 'urban'], 'batches skip done maps and maps failed twice');
   assert.deepEqual(pickCaptureMaps(ids, progress, { batch: 1 }), ['winter']);
   for (const argv of [['--help'], ['capture', '--out=/nonexistent', '--bogus=1']]) {
-    const run = spawnSync(process.execPath, [path.join(ROOT, 'tools/visual-census.mjs'), ...argv], { encoding: 'utf8', timeout: 60000 });
+    const run = spawnBudgeted(process.execPath, [path.join(ROOT, 'tools/visual-census.mjs'), ...argv], { encoding: 'utf8', budgetS: 60 });
     assert.equal(run.status, argv[0] === '--help' ? 0 : 1, `${argv.join(' ')} exits without a server`);
     assert.ok((run.stdout + run.stderr).includes('node tools/visual-census.mjs <command>'));
   }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { ENVELOPE_GAP_M, OWNER_RULES, POCKET_CLASSES, POCKET_MIN_AREA_M2, POCKET_MIN_DEPTH_M, RAISED_ROOF_Y, VOXEL_M, roofPockets } from './roof-pocket.mjs';
 
@@ -48,7 +48,7 @@ for (const id of realRows) {
 const total = (k) => ALL_TANK_IDS.reduce((t, id) => t + rows[id][k], 0);
 
 // Two rows re-measured: the Leclerc S2 (its false roofs closed in 263) and a tank with no pocket at all.
-const run = (...args) => spawnSync(process.execPath, ['--max-old-space-size=4096', 'tools/roof-pocket-census.mjs', ...args], { encoding: 'utf8', timeout: 900000 });
+const run = (...args) => spawnBudgeted(process.execPath, ['--max-old-space-size=4096', 'tools/roof-pocket-census.mjs', ...args], { encoding: 'utf8', budgetS: 900 });
 const clean = ALL_TANK_IDS.find((id) => POCKET_CLASSES.every((k) => rows[id][k] === 0));
 assert.ok(clean, 'some tank reads no pocket');
 const live = run(`--ledger=${LEDGER}`, '--check', `--ids=leclerc_s2,${clean}`);

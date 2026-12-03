@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 
 // Gun-collar axis receipt (object292-gun-center-280, Kevin 2026-11-30: "center the object 292s cannon on here, also the
 // super black components there are out of place"; his markup: the Object 292's gunMountDark front face at gun z .6525,
@@ -10,8 +10,8 @@ import { spawnSync } from 'node:child_process';
 // dark band, ring and lip sits on its neighbour with an even reveal of at least 1 mm all round (R2). The planted control
 // lifts the gunMountDark meshes 4 mm, which must read as a ~4 mm offset and an uneven reveal; the reverted control (the
 // base 56aeaffc64) read 52 mm on the lip, recorded in the lane's evidence.
-const run = (...args) => spawnSync(process.execPath, ['--max-old-space-size=4096', 'tools/gun-collar-axis-census.mjs', ...args],
-  { encoding: 'utf8', timeout: 600000 });
+const run = (...args) => spawnBudgeted(process.execPath, ['--max-old-space-size=4096', 'tools/gun-collar-axis-census.mjs', ...args],
+  { encoding: 'utf8', budgetS: 600 });
 
 const live = run('--ids=object292', '--gate', '--verbose');
 assert.equal(live.status, 0, `object292's gun assembly is coaxial with its bore (exit ${live.status})\n${live.stdout}\n${live.stderr}`);

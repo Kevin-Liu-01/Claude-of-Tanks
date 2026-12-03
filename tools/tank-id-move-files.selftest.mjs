@@ -2,7 +2,8 @@
 // (leo2a6m_x -> leo2a6m while leo2a6m -> leo2a4_otco) without losing or crossing a file, stages exactly what it
 // moved, leaves untracked files alone, and refuses a second run (SSOT 2.19, ID.04/05).
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -15,8 +16,8 @@ writeFileSync(table, JSON.stringify({ renames: { leo2a6m_x: 'leo2a6m', leo2a6m: 
 const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', NODE_OPTIONS: '--max-old-space-size=1024' };
 const git = (...argv) => execFileSync('git', ['-c', 'user.name=receipt', '-c', 'user.email=receipt@example.invalid',
   '-c', 'commit.gpgsign=false', ...argv], { cwd: repo, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-const run = (...argv) => spawnSync(process.execPath, [TOOL, `--table=${table}`, '--schema=3', ...argv],
-  { cwd: repo, env, encoding: 'utf8', timeout: 60_000 });
+const run = (...argv) => spawnBudgeted(process.execPath, [TOOL, `--table=${table}`, '--schema=3', ...argv],
+  { cwd: repo, env, encoding: 'utf8', budgetS: 60 });
 const write = (rel, text) => { mkdirSync(dirname(join(repo, rel)), { recursive: true }); writeFileSync(join(repo, rel), text); };
 const read = (rel) => readFileSync(join(repo, rel), 'utf8');
 

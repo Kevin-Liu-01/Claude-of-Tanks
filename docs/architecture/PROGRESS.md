@@ -922,3 +922,16 @@ One entry per round: what was found, what changed, the checks run and what the p
     need), so the failure does not reproduce on these; the generic control stays receipt-wait.selftest's.
   - roomClient keeps one owed row: K5, its assertion that an unreachable room gives up inside the 5 s request timeout
     rather than the 60 s reconnect window (a product latency bound, not a wait). The ledger shrinks to 83 (67 owed).
+- A receipt's child bounded by its tree's CPU (5/n; RC1-RC3, W3): `tools/receipt-child.mjs` `spawnBudgeted` is spawnSync
+  with its wall `timeout` replaced by `budgetS`, the CPU seconds the child's tree may spend (the old timeout's seconds),
+  through the changed-only chain's own runner (tools/changed-only/childBudget.mjs: stopped past its budget, or after
+  `hangS` of wall with no CPU progress), so callers keep reading { status, stdout, stderr, error }. Receipt:
+  receipt-child.selftest (RC1 the shape, a wall timeout refused; RC2 a spinner past its budget and an idle child past
+  its hang cap stopped, status 1, the verdict on stderr; RC3 a child needing 0.4 s of CPU under the starver passes on a
+  5 s budget; planted, the same child fails spawnSync's 1 s wall timeout).
+  - The 14 default-tier receipts whose spawnSync carried a wall `timeout:` now run their child through it (GC re-runs,
+    the nation-index and rekey checks, the census tools, CLI refusals): all pass quiet at load 44-57.
+  - Not converted: collisionManifestCodec and assert-graph-guard run their child with an empty PATH, where the runner's
+    `ps` fails, every sample is skipped and the child would run unbounded; they wait for childBudget to read /bin/ps.
+    The manual-suite K3 receipts (tanks, fleet, world, perf) wait for their owners' runs.
+  - The ledger shrinks to 69 (53 owed).
