@@ -1109,3 +1109,11 @@ One entry per round: what was found, what changed, the checks run and what the p
   the timeout, 3 s). The silent paths keep their 60 ms and 40 ms, and 28/n's count still asserts one timed-out warning.
   Under the starver (20 of every 400 ms) the old form crashed twice on an uncaught "Wreck worker timed out" (the manual
   worker's 200 ms, run out by a stretched first wait), and the new one passes twice (62 s, 66 s).
+- The regen's GPU holds are renders (33/n; Main 2026-12-03): tank-regen-changed's runGpuStep and its GPU check named no
+  lockClass, so they defaulted to timing, which is exclusive: a lane's --ids regen waited behind any whole-fleet regen
+  hold and FIFO-blocked the render queue behind it (it idled render slot 1 behind integ's regen). Its GPU steps
+  (centering, icons, the geometry gate) draw deterministic stills and measure silhouettes, voxels and rasters; none
+  reads a clock (presentation-centering, genIcons and geometry-gate checked). Both holds now name 'render'
+  (GPU_STEP_LOCK_CLASS); a future GPU step that measures time takes its own timing hold. tools/changed-ids.mjs is
+  unchanged by the edit (no step re-keyed); chain, fleet-partition, rowsReadStop, timing-gate, chain-lifecycle and
+  typecheck pass.
