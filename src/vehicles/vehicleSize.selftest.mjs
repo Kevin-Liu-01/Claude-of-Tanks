@@ -39,6 +39,9 @@ const near=(a,b,label,tolerance=.00002)=>assert.ok(Math.abs(a-b)<tolerance,`${la
 // 2026-11-22 (274, turret-deck-gate-274b 0a971bb934 and fix3): the seat's foot band stands each turret's foot over its
 // own hull's swept tops, so the turret's lowest corner rises: type100 and ares_apc's turret min y are re-measured as the
 // current build / factor (type100 0.052 -> 0.068 m, ares_apc 0 -> 0.090 m); every other pinned extent is unchanged.
+// 2026-11-28 (challenger1-front-280, Kevin's markup on the Mk 1's front wall): the L11A5 now rides in a real mantlet
+// between the cheeks, centred on the turret axis (profiles/challenger1XSuppliedGun.ts addMantlet), so challenger1_mk3's
+// gunMount box is re-measured as the current build / factor; dims, pivots, contact, muzzle and the turret box are unchanged.
 for(const [id,b] of Object.entries(before)){
  if(id==='upior')continue; // rebuilt turret/course covered by escortModernization.selftest
  const factor=VEHICLE_SIZE_FACTORS[id];

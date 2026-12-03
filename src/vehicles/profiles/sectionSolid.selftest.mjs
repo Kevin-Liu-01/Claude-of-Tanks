@@ -53,4 +53,31 @@ const shoulderLeft=sectionSolid(mirroredShoulder,{sideQuadDiagonal:'bd'});
 assert.ok(mirroredSurfaceError(shellPart(shoulderRight),shellPart(shoulderWrong)).maxM>.01,'reversing contours alone changes a folded shoulder surface');
 assert.ok(mirroredSurfaceError(shellPart(shoulderRight),shellPart(shoulderLeft)).maxM<1e-6,'explicit reflected diagonal retains shoulder geometry');
 for(const g of [shoulderRight,shoulderWrong,shoulderLeft])g.dispose();
-console.log('sectionSolid: convex/concave caps, watertight winding and invalid inputs passed');
+
+// Release 280: the caps option. The default and 'both' are byte-identical; an open end drops exactly its cap's n - 2
+// triangles and leaves exactly that ring's n edges open, and 'none' leaves both rings open.
+{
+  const sections = [-1, 0, 1].map((z) => ({ z, ring: concave })), n = concave.length;
+  const bytes = (g) => [...g.getAttribute('position').array].join(',');
+  const tris = (g) => g.getAttribute('position').count / 3;
+  const openEdgeZ = (g) => {
+    const p = g.getAttribute('position'), edges = new Map(), at = (i) => [p.getX(i), p.getY(i), p.getZ(i)].join(',');
+    for (let i = 0; i < p.count; i += 3) for (let k = 0; k < 3; k++) {
+      const key = [at(i + k), at(i + (k + 1) % 3)].sort().join('|');
+      edges.set(key, (edges.get(key) ?? 0) + 1);
+    }
+    return [...edges].filter(([, count]) => count === 1).map(([key]) => key.split('|').map((v) => +v.split(',')[2]));
+  };
+  const all = sectionSolid(sections);
+  assert.equal(bytes(sectionSolid(sections, { caps: 'both' })), bytes(all), 'caps both is the default, byte for byte');
+  assert.equal(openEdgeZ(all).length, 0, 'the default solid is closed');
+  for (const [caps, openRings] of [['start', [1]], ['end', [-1]], ['none', [-1, 1]]]) {
+    const g = sectionSolid(sections, { caps }), edges = openEdgeZ(g);
+    assert.equal(tris(g), tris(all) - openRings.length * (n - 2), `caps ${caps} drops only the open end's cap`);
+    assert.equal(edges.length, openRings.length * n, `caps ${caps} leaves exactly the open ring's edges open`);
+    assert.ok(edges.every(([a, b]) => a === b && openRings.includes(a)), `caps ${caps}: every open edge lies on an uncapped ring`);
+    g.dispose();
+  }
+  all.dispose();
+}
+console.log('sectionSolid: convex/concave caps, watertight winding, invalid inputs and open ends passed');

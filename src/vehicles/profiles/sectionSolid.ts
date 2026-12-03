@@ -23,6 +23,10 @@ export interface SectionSolidOptions {
   /** Contour edges that form one continuous casting. Caps and other edges
    * retain their face normals, including floors and gun-throat inner walls. */
   readonly smoothSideEdges?: readonly number[];
+  /** Which end caps to close (default both). An open end is for a loft whose end ring another closed surface
+   * continues edge for edge (release 280, the supplied Challenger 1 turret: its body runs on into the cheeks and the
+   * gun opening); the caller owns proving the joined shell sealed. */
+  readonly caps?: 'both' | 'start' | 'end' | 'none';
 }
 
 function validateContour(ring: readonly SectionPoint[], count: number): void {
@@ -87,7 +91,9 @@ export function sectionSolid(sections: readonly SolidSection[], options: Section
     }
   }
   smooth=false;
+  const closed = options.caps ?? 'both';
   for (const s of [0, sections.length - 1]) {
+    if (closed === 'none' || (s === 0 ? closed === 'end' : closed === 'start')) continue;
     const contour = sections[s].ring.map(([x, y]) => new THREE.Vector2(x, y));
     const caps = THREE.ShapeUtils.triangulateShape(contour, []);
     if (options.preserveCapBoundary) {
