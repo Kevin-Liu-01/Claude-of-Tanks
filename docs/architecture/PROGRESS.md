@@ -839,6 +839,31 @@ One entry per round: what was found, what changed, the checks run and what the p
   digests alone; V2 now also places every plate's own bytes under moved world keys and finds the client file's bytes
   unchanged (planted: whole rows in the client file fail V2); D1 gains the client cases. C1 again: the file is in no
   regen step's key. `check:bundle` on this commit waits for Main's release of the render holds.
-- Left: the Field Manual's modes chapter prerenders `/minimaps/<map>.webp` with no version (mars and verdant on
-  /docs/modes). Versioning it makes `docsPrerender` depend on the plates, and that dependent runs before the world-phase
-  `minimaps`, so it needs an order change first; proposed to Main.
+- The Field Manual (4/n, Main 2026-12-02; r37 PASS-RULES F1–F4):
+  - The modes chapter's plate images go through `minimapAssetUrl` (mars and verdant, in site/docs-modes.html and the six
+    locales' topicPrerender files; nothing else in them moved). V4's pending list is empty, and V5 holds every plate URL
+    the Field Manual prerenders to the owner's (control: the old unversioned markup fails).
+  - `docsPrerender` and `publicShell` now run after the world steps (phase `world`). The prerender's triggers are icons,
+    `deployObjectives` and `minimaps`. The objectives trigger was missing before: the modes chapter imports
+    `public/minimaps/objectives.json`, which that world step writes, so a map that moved its spawns left the diagrams stale
+    with nothing to rerun them.
+  - `--check --no-world` used to skip every world-phase dependent; it now skips only one whose triggers are all world-side
+    (`worldOnlyDependent`: the plates), so the Field Manual is still checked.
+  - Receipts: chain.selftest F2 (a world-phase page reading a tank page and the world page ends current; planted: in the
+    fleet phase it runs before the world page is rewritten and is left stale); dependents.selftest pins the order, the
+    triggers and F3 (control: a fixture table where a page after a world-only page is world-only and one with a fleet
+    trigger is not).
+- Independent review of 3/n and 4/n (5/n): no ordering defect. Taken:
+  - A chain that failed between a step and its pages (a world step or the plates' bake failing after icons ran) left the
+    Field Manual stale for good: the steps are stamped as they end, so the rerun ran none and triggered no page. 4/n
+    widened the window that the plates already had after collision. A chain now reads the newest earlier writing chain's
+    summary, and if that chain did not finish, its moved steps (and those it inherited) trigger this chain's pages too; their
+    checks write only what is stale. Receipt: chain.selftest's resume case (the plates' bake fails; the rerun runs no step,
+    inherits seats and collision, and both world pages end current). Planted: without the failed chain's record, the rerun
+    checks no page and both stay stale.
+  - V2's planted whole-rows writer is now in the receipt (a copy of the bake's writer as it shipped before 3/n); it had
+    been run by hand only.
+  - The phase assertion in dependents.selftest passed for any world-phase entry; it now fails a fleet-phase page that
+    follows a world-phase one (and reads a missing phase as fleet).
+- check:bundle on 3/n: PASS at 166 game requests, the game page 2,979 bytes lighter than with the whole index, and no world
+  key in the vehicleActions chunk.

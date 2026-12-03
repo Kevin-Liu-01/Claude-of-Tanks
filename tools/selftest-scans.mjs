@@ -101,7 +101,7 @@ export const SELFTEST_SCANS = Object.freeze({
   // (combined-arms-276) the id checks for a part's mode, in every source of the client and the server
   'src/sim/modeComposition.selftest.mjs': lists('src/**/*.ts', 'server/**/*.ts'),
   'src/techTree/techTree.selftest.mjs': lists('src/techTree/*.ts', 'src/techTree/nations/*'),
-  'src/ui/minimapPlateVersion.selftest.mjs': lists('src/**/*.ts'),
+  'src/ui/minimapPlateVersion.selftest.mjs': lists('src/**/*.ts', 'site/docs-*.html', 'src/docs/topicPrerender.*.json'),
   'src/ui/tokens/modeColours.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts', 'src/**/*.mjs', 'src/**/*.html'),
   // item 259: every source, for a Settings category hue written outside the token files
   'src/ui/tokens/settingsColours.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts', 'src/**/*.mjs', 'src/**/*.html'),
