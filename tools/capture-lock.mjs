@@ -539,6 +539,13 @@ function withMembersMutex(lockDir, work, { waitMs = 1_000 } = {}) {
   }
 }
 
+/** (arch-38) Whether a render could take a slot at `lockDir` now: the path is free, or a render group holds it with a slot
+ *  free (an exclusive hold has none). A waiter that yields to others reads it: a long hold in slot 0 with slot 1 idle is no
+ *  reason to wait (tools/media-r5/priority-yield.mjs). */
+export function renderSlotFree(lockDir = DEFAULT_LOCK_DIR, lockStaleMs = DEFAULT_LOCK_STALE_MS) {
+  return freeRenderSlots(lockDir, lockStaleMs) > 0;
+}
+
 /** Free render slots at `lockDir` as a waiter sees them (no mutex): all of them when the path is free, the group's
  *  free ones when a render group holds it, none while an exclusive hold (an older copy's included) is there. */
 function freeRenderSlots(lockDir, lockStaleMs) {

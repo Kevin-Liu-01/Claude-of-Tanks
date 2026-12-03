@@ -7,8 +7,11 @@
 // of it (its owner's): a ticket back-dated by more than a day is another priority lease (another media lease, perf's
 // band), which is passed by and never counts. With the lock free a minute and no normal-band ticket waiting (five minutes
 // at most), the lane goes on. `fifo2` (the capture service's own hold count) replaces the lock-directory count when given.
+// (arch-38, Main 2026-12-03) A held lock with a render slot free and nobody queued counts as free too: a render group's
+// directory stands while any member holds, so with integ's 98-minute regen in slot 0 and slot 1 idle the finals waited 39
+// minutes for nothing (`readSlotFree`, capture-lock renderSlotFree).
 import { readdirSync, statSync } from 'node:fs';
-import { CAPTURE_LOCK_DIR, CAPTURE_QUEUE_DIR } from '../capture-lock.mjs';
+import { CAPTURE_LOCK_DIR, CAPTURE_QUEUE_DIR, renderSlotFree } from '../capture-lock.mjs';
 
 /** A ticket stamped back by more than this is a priority-band ticket. */
 export const PRIORITY_AGE_MS = 24 * 3600 * 1000;
@@ -62,7 +65,8 @@ export function createHoldClassifier({ tickets = new Map(), priorityAgeMs = PRIO
  */
 export async function yieldToNormalHolds({ holds, lockDir = CAPTURE_LOCK_DIR, queueDir = CAPTURE_QUEUE_DIR, fifo2 = null, fifo2Base = null,
   stopped = () => false, onPriority = () => {}, now = Date.now, sleep = (ms) => new Promise((done) => setTimeout(done, ms)), pollMs = 200,
-  readHold = () => holdIdAt(lockDir), readTickets = () => queueTicketStamps(queueDir), priorityAgeMs = PRIORITY_AGE_MS,
+  readHold = () => holdIdAt(lockDir), readTickets = () => queueTicketStamps(queueDir), readSlotFree = () => renderSlotFree(lockDir),
+  priorityAgeMs = PRIORITY_AGE_MS,
   freeGoMs = 60_000, freeMaxMs = 300_000, fifo2EveryMs = 5000 }) {
   const began = now();
   const classifier = createHoldClassifier({ tickets: readTickets(), priorityAgeMs });
@@ -72,7 +76,9 @@ export async function yieldToNormalHolds({ holds, lockDir = CAPTURE_LOCK_DIR, qu
     if (stopped()) return result({ stopped: true });
     const id = readHold(), tickets = readTickets(), t = now();
     for (const { priority } of classifier.observe({ holdId: id, tickets, t })) if (priority) onPriority();
-    if (id) freeSince = t;
+    // free: no hold, or a held lock with a render slot free and no ticket waiting
+    const open = !id || (tickets.size === 0 && readSlotFree());
+    if (!open) freeSince = t;
     if (fifo2 && t - readAt > fifo2EveryMs) {
       readAt = t;
       const count = fifo2();
@@ -82,7 +88,7 @@ export async function yieldToNormalHolds({ holds, lockDir = CAPTURE_LOCK_DIR, qu
     }
     if ((fifo2 ? served : classifier.normal) >= holds) return result();
     // with the lock free a minute and no normal-band ticket waiting (five minutes at most), the lane goes on
-    const free = id ? 0 : t - freeSince;
+    const free = open ? t - freeSince : 0;
     const normalWaiting = [...tickets.values()].some((at) => at >= t - priorityAgeMs);
     if ((free > freeGoMs && !normalWaiting) || free > freeMaxMs) return result();
     await sleep(pollMs);
