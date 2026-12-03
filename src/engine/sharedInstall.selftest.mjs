@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createSharedInstall, InstallCallersGoneError } from './sharedInstall.ts';
+import { outcomeWithin } from '../../tools/receipt-wait.mjs';
 
 // 2026-11-02 audit R3 (sky cloud bake): ensureCloudTexturesChunked / ensureCloudDecksChunked memoized their promise with
 // `??=`, so a later caller (the world activation, a second covered load) joined the first caller's promise and
@@ -65,10 +66,11 @@ function tickOf(label, log, { failAt = Infinity } = {}) {
   // (review round 1) a call made straight in a settled caller's continuation or rejection handler, with no flush, starts
   // a fresh install: it never joins the finished job (which would never settle it) or the dead one (whose fate it would
   // inherit). The job closes synchronously when it commits to end, before its members resume.
-  const within = (promise, ms = 200) => Promise.race([
-    promise.then(() => 'resolved', (error) => `rejected: ${error?.name}`),
-    new Promise((resolve) => setTimeout(() => resolve('pending'), ms)),
-  ]);
+  // (arch-38) on the time this receipt had (tools/receipt-wait.mjs)
+  const within = async (promise, ms = 200) => {
+    const { state, error } = await outcomeWithin(promise, ms);
+    return state === 'rejected' ? `rejected: ${error?.name}` : state;
+  };
   const live = () => Promise.resolve();
   let runs = 0;
   const jobs = [];

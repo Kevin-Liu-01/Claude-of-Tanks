@@ -7,18 +7,6 @@
     "K3"
    ]
   },
-  "src/engine/sharedInstall.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
-  },
-  "src/engine/structureGroundOcclusionFallback.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
-  },
   "src/game/battleEntryReveal.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -39,12 +27,6 @@
     "K5"
    ]
   },
-  "src/mp/session/browserComposition.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
-  },
   "src/mp/session/matchSessionP2p.selftest.mjs": {
    "status": "owed",
    "kinds": [
@@ -52,10 +34,11 @@
    ]
   },
   "src/mp/wire/matchBuild.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
     "K4"
-   ]
+   ],
+   "reason": "Promise.race([rooms.close(), sleep(5000)]) bounds a cleanup and decides nothing"
   },
   "src/mp/wire/wireFuzz.selftest.mjs": {
    "status": "owed",
@@ -69,13 +52,6 @@
     "K1"
    ],
    "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
-  },
-  "src/ui/shotSchematic.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1",
-    "K4"
-   ]
   },
   "src/vehicles/eraSurfaceDeduplication.selftest.mjs": {
    "status": "owed",
@@ -105,12 +81,6 @@
    "status": "owed",
    "kinds": [
     "K3"
-   ]
-  },
-  "src/vehicles/workerClients.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
    ]
   },
   "src/world/deltaPlasterPalette.selftest.mjs": {
@@ -195,18 +165,6 @@
     "K4"
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
-  },
-  "tools/frame-budget-probe.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
-  },
-  "tools/garage-picker-images.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
   },
   "tools/gpu-reset.browser.selftest.mjs": {
    "status": "kept",
@@ -305,14 +263,6 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/selftest-process-groups.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1",
-    "K2",
-    "K4"
-   ]
-  },
   "tools/sniper-zoom-drawn.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -338,12 +288,6 @@
    "status": "owed",
    "kinds": [
     "K3"
-   ]
-  },
-  "tools/test-commands-exit.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
    ]
   },
   "tools/track-texture-source.browser.selftest.mjs": {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createStructureGroundOcclusion } from './structureGroundOcclusionRuntime.ts';
 import { SGO_POLL_S } from './structureGroundOcclusion.ts';
+import { outcomeWithin } from '../../tools/receipt-wait.mjs';
 
 // 2026-11-02 audit R3 (structure ground occlusion): after the worker's onerror the handle baked the initial raster on the
 // main thread and only cleared stats.worker; request() and requestAur() still tested the worker constant and posted to the
@@ -49,7 +50,9 @@ try {
   assert.equal(posts.filter((post) => post.afterTerminate).length, 0, 'nothing is posted to the terminated worker');
   assert.equal(handle.stats.rebakes, 2, 'the later region re-bake lands');
   assert.equal(handle.stats.aureoleBakes, 1, 'the later aureole bake lands');
-  const waited = await Promise.race([handle.whenReady(), new Promise((resolve) => setTimeout(() => resolve('hung'), 200))]);
+  // (arch-38) on the time this receipt had (tools/receipt-wait.mjs)
+  const ready = await outcomeWithin(handle.whenReady(), 200);
+  const waited = ready.state === 'pending' ? 'hung' : ready.value;
   assert.equal(waited, true, 'a capture\'s wait settles');
   onerror(new Event('error'));
   assert.equal(worker.terminated, 1, 'a second error report changes nothing');

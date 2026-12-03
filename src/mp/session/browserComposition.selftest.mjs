@@ -16,6 +16,9 @@ import * as appLifecycleModule from '../../game/appLifecycle.ts';
 // (by name: canTransitionAppPhase and AppPhaseTransitionError are main's round 3 B2 rule's)
 const { assertAppPhaseTransition, AppPhaseTransitionError, canTransitionAppPhase, GarageScreenUnsettledError } = appLifecycleModule;
 import { mainSource, runMainStatements } from '../../app/mainComposition.test-support.mjs';
+import { outcomeWithin } from '../../../tools/receipt-wait.mjs';
+// (arch-38) an entering round's verdict within 2 s the receipt had, else 'still entering' (tools/receipt-wait.mjs)
+const enteringWithin = async (entering) => { const { state, value, error } = await outcomeWithin(entering, 2_000); if (state === 'rejected') throw error; return state === 'pending' ? 'still entering' : value; };
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 const settle = async (times = 6) => { for (let index = 0; index < times; index++) await tick(); };
@@ -1744,7 +1747,8 @@ for (const [code, words] of [
     'the restore keeps the refusal on screen (no "Restoring Garage" over it)');
   assert.equal(ended.battleLoad.visible, true, 'the cover holds while the Garage restores');
   releaseGarage();
-  const outcome = await Promise.race([entering, new Promise((resolve) => setTimeout(() => resolve('still entering'), 2_000))]);
+  // (arch-38) on the time this receipt had (tools/receipt-wait.mjs)
+  const outcome = await enteringWithin(entering);
   assert.equal(outcome, false, `a verdict before the reveal refuses the entering round at once (${outcome})`);
   assert.equal(ended.ports.failure.reason, 'match_ended');
   assert.match(ended.ports.failure.message, /match ended while you were joining/);
@@ -1787,7 +1791,7 @@ for (const [code, words] of [
   assert.equal(long.battleLoad.visible, true);
   releaseGarage();
   releaseCompile();
-  assert.equal(await Promise.race([entering, new Promise((resolve) => setTimeout(() => resolve('still entering'), 2_000))]), false);
+  assert.equal(await enteringWithin(entering), false);
   await settle();
   assert.equal(long.ports.failure.reason, 'match_ended');
   assert.deepEqual(long.menu.shown, [long.ports.failure.message], 'and the lobby repeats it once the loader fades');

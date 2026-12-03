@@ -10,6 +10,7 @@
 // signal-ignoring child must outlive four times the slowest stop the tracked children took.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { outcomeWithin } from './receipt-wait.mjs';
 
 const helpers = JSON.stringify(new URL('./test-diff.mjs', import.meta.url).href);
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
@@ -69,9 +70,9 @@ await new Promise(() => setInterval(() => {}, 1000));`;
   await new Promise((done) => command.stdout.once('data', done));
   const exited = new Promise((done) => command.once('exit', (code, endedBy) => done(endedBy ?? `code ${code}`)));
   command.kill(signal);
-  let timer;
-  const ended = await Promise.race([exited, new Promise((done) => { timer = setTimeout(() => done(null), STOP_CAP_MS); })]);
-  clearTimeout(timer);
+  // (arch-38) on the time this receipt had (tools/receipt-wait.mjs)
+  const stop = await outcomeWithin(exited, STOP_CAP_MS);
+  const ended = stop.state === 'resolved' ? stop.value : null;
   if (ended === null) command.kill('SIGKILL'); // this receipt's own command
   assert.ok(ended !== null, `${signal}: the busy command ${command.pid} still ran ${STOP_CAP_MS / 1000} s after it`);
   return ended;

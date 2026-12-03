@@ -16,6 +16,7 @@ import {
 import { readFileSync } from 'node:fs';
 import { compareCaptureSet, crc32, decodeLum, encodeLum, encodeRgbPng, interiorChanges } from './frame-capture-compare.mjs';
 import { VEHICLE_SHADOW_DETAIL_KEY } from '../src/engine/nearVehicleShadowDetail.ts';
+import { outcomeWithin } from './receipt-wait.mjs';
 
 // ---------------------------------------------------------------------------------------------- fake page
 
@@ -329,7 +330,8 @@ assert.equal(stats([]).med, null);
     const lock = { nested: true, acquires: 0, acquire: async () => { lock.acquires++; }, release: () => {}, refresh: () => {} };
     return lock;
   };
-  const bounded = (promise) => Promise.race([promise, new Promise((done) => setTimeout(() => done('looping'), 2_000))]);
+  // (arch-38) on the time this receipt had (tools/receipt-wait.mjs)
+  const bounded = async (promise) => { const { state, value, error } = await outcomeWithin(promise, 2_000); if (state === 'rejected') throw error; return state === 'pending' ? 'looping' : value; };
   const queuedLock = nestedLock();
   const queued = await bounded(acquireProbeLocks({ sessionMutex: '/m', lock: queuedLock, mutexWaitMs: 5, pause: () => new Promise((done) => setTimeout(done, 5)),
     tryMutex: () => false, releaseMutex: () => {}, mutexBusy: () => true, holderQueued: () => true, mutexNested: () => false }).catch((error) => error));

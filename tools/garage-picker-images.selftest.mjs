@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { awaitPickerImages } from './garage-picker-images.mjs';
+import { settles } from './receipt-wait.mjs';
 
 /** A picker thumbnail: a lazy one past the fold starts loading only when made eager; `never` never settles. */
 class FakeThumb {
@@ -25,7 +26,7 @@ class FakeThumb {
   addEventListener(type, fn) { this.listeners[type].push(fn); }
 }
 
-const settles = (promise, ms) => Promise.race([promise.then(() => true, () => true), new Promise((r) => setTimeout(() => r(false), ms))]);
+// (arch-38) settles: on the time this receipt had (tools/receipt-wait.mjs), the same answer
 
 // 1. the fix: lazy thumbnails past the fold load once made eager
 const shelf = () => [new FakeThumb('/media/verdant.webp'), new FakeThumb('/media/sirocco.webp', { lazy: true }),

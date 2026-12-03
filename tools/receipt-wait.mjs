@@ -126,6 +126,21 @@ export async function holdsWithin(predicate, budgetMs, options = {}) {
   }
 }
 
+/**
+ * Where `promise` stands once it settles or the receipt had `budgetMs`: { state: 'resolved', value }, { state: 'rejected',
+ * error } or { state: 'pending' } (the copy-pasted `Promise.race([promise, sleep-then-resolve('pending')])`, a receipt
+ * asserting that something settles, or that it does not yet). STARVED past the hard cap, never a quiet 'pending'.
+ */
+export function outcomeWithin(promise, budgetMs, options = {}) {
+  // settled: answered in the settling turn, as the race was (a poll's turn later, a receipt's next promise could reject
+  // before its handler is attached: workerClients); the poll only answers pending, or STARVED
+  let done = false;
+  const settled = Promise.resolve(promise).then((value) => ({ state: 'resolved', value }), (error) => ({ state: 'rejected', error }));
+  settled.then(() => { done = true; });
+  const timedOut = holdsWithin(() => done, budgetMs, { pollMs: 1, ...options }).then(() => ({ state: 'pending' }));
+  return Promise.race([settled, timedOut]);
+}
+
 /** `promise`'s value, or a rejection once the receipt had `budgetMs` without it settling (STARVED past the hard cap). */
 export async function within(promise, budgetMs, { label = 'the promise', ...options } = {}) {
   let outcome = null;

@@ -11,12 +11,14 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { MAX_CONSECUTIVE_WORKER_FAILURES, createWorkerClientHealth } from '../workerClientHealth.ts';
+import { outcomeWithin } from '../../tools/receipt-wait.mjs';
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
-const within = (promise, ms = 400) => Promise.race([
-  promise.then((value) => ({ outcome: 'resolved', value }), (error) => ({ outcome: 'rejected', error })),
-  new Promise((resolve) => setTimeout(() => resolve({ outcome: 'hung' }), ms)),
-]);
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const within = async (promise, ms = 400) => {
+  const { state, value, error } = await outcomeWithin(promise, ms);
+  return state === 'pending' ? { outcome: 'hung' } : state === 'resolved' ? { outcome: 'resolved', value } : { outcome: 'rejected', error };
+};
 
 // the wire's heavy neighbour (the decoration planner itself) is stubbed: this proves the client, not the plan
 const WIRE_STUB = `data:text/javascript,${encodeURIComponent(

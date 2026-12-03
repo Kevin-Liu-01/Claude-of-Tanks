@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runSelftestFile } from './run-selftests.mjs';
+import { holdsWithin, within as withinHad } from './receipt-wait.mjs';
 
 const BURNER = 'const end = Date.now() + 300000; for (;;) if (Date.now() > end) process.exit(0);';
 const fixture = (ending) => `import { spawn } from 'node:child_process';
@@ -69,16 +70,14 @@ async function fixturePids(logFile) {
 /** The pids still alive once the processes have had up to `ms` to go: polled, since a loaded machine reaps a killed
  *  group late (267: one test:lane run found a pid 300 ms after SIGALRM that was gone on every rerun). */
 const survivors = async (pids, ms = 5000) => {
-  const deadline = Date.now() + ms;
+  // (arch-38) on the time this receipt had (tools/receipt-wait.mjs)
   let left = pids.filter(alive);
-  while (left.length && Date.now() < deadline) { await sleep(50); left = left.filter(alive); }
+  await holdsWithin(() => !(left = left.filter(alive)).length, ms, { pollMs: 50 });
   return left;
 };
 /** `promise`, or a failure naming `what` once `ms` have passed. */
 function within(promise, ms, what) {
-  let timer;
-  const hang = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${what} did not return within ${ms} ms`)), ms); });
-  return Promise.race([promise, hang]).finally(() => clearTimeout(timer));
+  return withinHad(promise, ms, { label: `${what} returning` }); // (arch-38) on the time this receipt had
 }
 
 try {

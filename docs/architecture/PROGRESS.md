@@ -1001,3 +1001,13 @@ One entry per round: what was found, what changed, the checks run and what the p
   run-selftests.selftest (declarations) and typecheck. visual-census-lock's old form under the starver (20 of every
   400 ms run) stretched 3 s to 6 s and passed, so the failure does not reproduce; the class control is W2's. The
   ledger is 53 (32 owed).
+- The races (14/n; K4, W3): `receipt-wait` gains `outcomeWithin(promise, budgetMs)`: where a promise stands once it
+  settles or the receipt had its budget, { resolved, value } / { rejected, error } / { pending } (the copy-pasted
+  `Promise.race([promise, sleep-then-'pending'])`), STARVED past the hard cap, never a quiet pending (W1). It answers a
+  settled promise in its settling turn, as the race did: a first version polled a millisecond later, and workerClients'
+  next promise rejected unhandled in that gap (planted in W1: the polled version leaves 'second' unhandled).
+  sharedInstall, structureGroundOcclusionFallback, browserComposition (twice), workerClients, frame-budget-probe and
+  test-commands-exit use it; shotSchematic's and selftest-process-groups' deadline helpers use `within`;
+  garage-picker-images uses receipt-wait's `settles`; selftest-process-groups' survivor poll uses `holdsWithin`.
+  matchBuild is kept (its race bounds `rooms.close()`, a cleanup that decides nothing). All nine pass quiet with
+  typecheck. The ledger is 44 (22 owed).
