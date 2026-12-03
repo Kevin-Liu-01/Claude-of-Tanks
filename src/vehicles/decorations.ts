@@ -337,7 +337,8 @@ export interface DecorationAttachmentArgs {
   turretG: THREE.Group;
   spec: FleetTankSpec;
   engineCtx?: ShadowEngineContext | null;
-  disposables?: Array<THREE.BufferGeometry | THREE.Material | THREE.Texture>;
+  /** The vehicle's dispose list (a sink: decoration only adds what it authored). */
+  disposables?: { push(resource: THREE.BufferGeometry | THREE.Material | THREE.Texture): unknown };
   opts?: DecorOptions;
   isDestroyed?: () => boolean;
 }
@@ -5561,7 +5562,7 @@ const decorationWorkNow = (): number => performance.now();
 /** Only newly authored decoration resources enter this per-job owner. */
 function createDecorationResourceOwner(
   root: THREE.Object3D,
-  disposables: Array<THREE.BufferGeometry | THREE.Material | THREE.Texture>,
+  disposables: { push(resource: THREE.BufferGeometry | THREE.Material | THREE.Texture): unknown },
   engineCtx: ShadowEngineContext | null | undefined,
 ) {
   const pending = new Set<THREE.BufferGeometry>();

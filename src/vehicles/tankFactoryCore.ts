@@ -193,7 +193,15 @@ type Rng = () => number;
 type Side = -1 | 1;
 type GeometryScale = number | readonly [number, number, number];
 export type VehicleOwner = 'hull' | 'turret';
-export type DisposableVehicleResource = THREE.BufferGeometry | THREE.Material | THREE.Texture;
+/**
+ * What a vehicle ends with it: a GPU resource it made, or (battle-growth-281) a part that owns resources it replaces after
+ * the build (the far hull draw: each rebuild swaps its merged geometry). The part is listed, never a snapshot of what it
+ * held at build: a snapshot is disposed by the part's own rebuild and the geometry swapped in had no owner (three keeps a
+ * dropped, undisposed geometry's binding state, its VAO and attribute buffers, for the page's life).
+ */
+export type DisposableVehicleResource = THREE.BufferGeometry | THREE.Material | THREE.Texture | VehiclePartOwner;
+/** A vehicle part that ends the resources it holds, whatever they are by then. */
+export interface VehiclePartOwner { dispose(): void }
 type TankBuilder = (...args: never[]) => void;
 type FactoryFitting = (...args: never[]) => RuntimeValue;
 type TankBuilderRecord = Record<string, TankBuilder>;
@@ -9443,7 +9451,7 @@ function* buildTankCoreSteps(
   const spareTrackStartedAt = coreClock();
   try {
     const spareTrackSeats = yield* checkpointed(seatAuthoredSpareTracks({
-      spec, buckets, root, hullG, turretG, gunG, fixedMount: P.fixedMount, isEra: isEraPart, markings: decals,
+      spec, buckets, root, hullG, turretG, gunG, fixedMount: P.fixedMount, isEra: isEraPart, markings: decals, disposables,
       bucketParent: (bucket) => rigByKey[BUCKET_DEF[bucket]?.[0] ?? ''] ?? null,
     }), coreYield);
     root.userData.spareTrack = spareTrackSeats.runs;
@@ -11500,7 +11508,9 @@ export function* createTankRuntimeSteps(
     const drawn = draw ? [...meshes.filter((mesh) => !carried.has(mesh)), ...leftovers, draw.mesh] : meshes;
     if (draw) {
       wrapVehicleGround(draw.mesh, root);
-      disposables.push(draw.mesh.geometry, draw.material, ...draw.textures);
+      // the draw itself: its dispose ends the geometry it holds then (a rebuild swaps it), its live pieces' data, its
+      // material and records; the material is listed too for the shadow registry's release before the disposes
+      disposables.push(draw, draw.material);
     }
     (root.userData.farLod as Record<string, unknown>).hullDraw = draw ? { carried: draw.pieces.length,
       of: pieces.length + gearPieces.length + livePieces.length, live: draw.pieces.filter((piece) => piece.live).length,
