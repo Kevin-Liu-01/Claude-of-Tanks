@@ -969,3 +969,13 @@ One entry per round: what was found, what changed, the checks run and what the p
   The rest were not arch-38's: selftest-tiers (TEST-AUDIT.md waits for the integrator), changed-only/fresh (arch-31's
   browser-id-caps row re-keyed icons and centering for all 313, and arch-34's ridingParts has no manifest rows: both
   owed to arch, relayed by Main), media-freshness (boot-r1 stills on no current round, from main), and mp-soak STARVED.
+- The slots are held (Main 2026-12-03): 8/n and 9/n stay on branch arch-38-slots-held, not routed. A-live was a MISS,
+  and a shared lock every lane's runs pass through is a new moving part whose case (speed) was not shown, while it
+  raised peak processes and memory pressure. Both B and A-live changed workers and slotting together (6 workers a run
+  against 2), so neither isolates the slot: if the slots return, that is a new experiment, slotting the only variable.
+  arch-38 continues from 7/n; its next commits are numbered from 10/n.
+- Census precision (10/n): a fake timer's own `setTimeout(fn) {` method written inside an object literal, mid-line
+  (studioRecording), is a stand-in, not a watchdog; the method rule now matches after a comma or brace with bare-name
+  parameters, so `setTimeout(function () {` still counts (CE1 holds both; planted, the old detector flags the method).
+  Three receipts are kept with reasons: lazyChunk and battleHudAccess (a stand-in loader rejecting after 5 ms to
+  simulate a failure) and shallowWater (a busy loop that only spends a stand-in's cost). The ledger is 67 (47 owed).

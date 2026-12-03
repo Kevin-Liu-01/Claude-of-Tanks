@@ -25,6 +25,7 @@ const FORMS = {
 for (const [kind, snippet] of Object.entries(FORMS)) assert.ok(kinds(snippet).includes(kind), `CE1: the ${kind} snippet (${KINDS[kind]}) is detected`);
 const deadlineLoop = 'async function within(ms, test) {\n  const end = Date.now() + ms;\n  while (Date.now() < end) { if (test()) return true; await sleep(5); }\n  return false;\n}';
 assert.ok(kinds(deadlineLoop).includes('K2'), 'CE1: a wait bounded by a wall deadline (rowsReadStop\'s within) is K2');
+assert.ok(kinds("setTimeout(function () { process.exit(1); }, 5000);").includes('K1'), 'CE1: a watchdog written as setTimeout(function () {...}) is K1 (the fake-method rule leaves it)');
 // CE1 controls: pacing, never a verdict
 const PACING = {
   'a sleep in a poll': 'const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nawait sleep(10);',
@@ -36,6 +37,8 @@ const PACING = {
   // (the arch-38 review) a regex's exec and a page's goto are no child call; an unref'd abort timer is no watchdog
   "a regex's exec near a timeout": "const hit = /x/.exec(line);\nawait page.goto(url, { timeout: 30_000 });",
   "a browser page's goto": "const page = await browser.newPage();\nawait page.goto(url, { timeout: 30_000 });",
+  // (arch-38 10/n) a fake timer's own method inside an object literal, mid-line
+  'an inline fake timer method': 'const fake = { now: () => 0, setTimeout(fn) { timers.set(1, fn); return 1; }, clearTimeout(id) { timers.delete(id); } };',
   "an unref'd abort timer": "setTimeout(() => ac.abort(), 5000).unref();\ntry { await fetch(url, { signal: ac.signal }); } catch (error) {\n  throw error;\n}",
 };
 for (const [name, snippet] of Object.entries(PACING)) assert.deepEqual(kinds(snippet), [], `CE1 control: ${name} is not a wall-clock verdict`);

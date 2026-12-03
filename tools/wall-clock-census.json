@@ -50,17 +50,12 @@
     "K2"
    ]
   },
-  "src/game/studioRecording.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1"
-   ]
-  },
   "src/lazy/lazyChunk.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
     "K1"
-   ]
+   ],
+   "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
   },
   "src/mp/host/matchHostCore.selftest.mjs": {
    "status": "owed",
@@ -111,10 +106,11 @@
    ]
   },
   "src/ui/battleHudAccess.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
     "K1"
-   ]
+   ],
+   "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
   },
   "src/ui/shotSchematic.selftest.mjs": {
    "status": "owed",
@@ -196,10 +192,11 @@
    ]
   },
   "src/world/shallowWater.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
     "K2"
-   ]
+   ],
+   "reason": "a busy loop spending 0.4 ms as a stand-in sampler's cost, no verdict"
   },
   "src/world/worldBuildLazyKits.selftest.mjs": {
    "status": "owed",

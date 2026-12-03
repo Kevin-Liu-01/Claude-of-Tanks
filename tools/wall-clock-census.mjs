@@ -99,8 +99,9 @@ export function detect(text) {
   lines.forEach((line, index) => {
     if (!line.trim()) return;
     // K1: setTimeout(() => { ... fails ... }, <delay>) within a few lines; a bare resolve is pacing
-    // (a fake timer's own method, `setTimeout(callback, delay) {`, is a stand-in, not a timer)
-    if (/\bsetTimeout\(/.test(line) && !/^\s*setTimeout\([^)]*\)\s*\{/.test(line)) {
+    // (a fake timer's own method, `setTimeout(callback, delay) {`, is a stand-in, not a timer: at the line's start or after
+    // a comma or brace (an object literal's method), its parameters bare names, so `setTimeout(function () {` still counts)
+    if (/\bsetTimeout\(/.test(line) && !/(?:^|[,{])\s*setTimeout\(\s*[\w$]+(?:\s*,\s*[\w$]+)*\s*\)\s*\{/.test(line)) {
       const body = window(index, 3).slice(window(index, 3).indexOf('setTimeout('));
       const callback = body.split(/,\s*[\w.]+\s*\)(?:\.unref\(\))?\s*;?\s*$/m)[0];
       if (FAILS.test(callback) && !/^\s*setTimeout\(\s*(?:resolve|r|done|next)\s*,/.test(body)) add('K1', index);
