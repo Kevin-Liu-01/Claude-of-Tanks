@@ -1124,3 +1124,9 @@ One entry per round: what was found, what changed, the checks run and what the p
   ledger's to shrink. Planted: an unnamed call of each hold is found and a named one is not; a new, a grown and a named
   file are caught; the regen's two old holds are found, and the regen at 6e050035da run against the census fails it.
   Its receipt joins docs/TEST-AUDIT.md's rows at the integrator's next write.
+- The census reads the difference-form deadline loop (35/n; Main's (a)): `while (Date.now() - started <= limit)` with a
+  test inside is K2, as `while (Date.now() < end)` was; core at load 85 had shown cpu-burners' goneWithin, this form,
+  going red unseen. Planted in CE1: the old detector misses the snippet. It finds 7 more waits, all real (each ends
+  quietly and the assert after it judges): cpu-burners, hostKernelsFetch's within, hostStopRace's and hostHeadroom's
+  welcome waits, matchHostCore's ready wait and until (owed), and two in replay-ui-flow.browser (kept with its row).
+  The ledger is 47 (19 owed).
