@@ -99,7 +99,7 @@
   "kf51_u": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"ff4f77f4c41f5b91","gun":"4109e95a2e6968fe"}},
   "kurganets25": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"db9ec4a0ab3fc5fc","gun":"3f89ae065c2ed22d"}},
   "kv2": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"c108436e42786290","gun":"30af178f72653641"}},
-  "leclerc_s1": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"5d275ff8f54c3325","gun":"944f9d28990f5ea3"}},
+  "leclerc_s1": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"5d275ff8f54c3325","gun":"41fabbd75f01a6bb"}},
   "leclerc_s2": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"ac4d87c1607a0beb","gun":"5ccc7c0ccc925282"}},
   "leclerc_sxxi": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"92717b8c6bb8ea41","gun":"abaca10e2b166fc3"}},
   "leclerc_xlr": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"afa2450b50af7c17","gun":"feaf409009663183"}},

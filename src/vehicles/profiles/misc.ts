@@ -2445,9 +2445,9 @@ function buildAMX56(P: MiscBuilderPort): void {
   // clamps, all gun-owned.
   P.addGunExtra(box(1.02, 0.22, 0.32), 0, -0.02, 0.78);
   // 267 (Sonnet, round 3: "the gun root ring is oversized, a fat round collar around the tube"): the dark root torus is
-  // gone; the sock and the housing carry the root. gun-collar-fleet-280 (Main 2026-12-01): of the thermal-section
-  // clamps only the root one at 1.55 is drawn; the four ahead of it (2.42-5.06) were seen by no census camera.
-  P.addGunExtraDark(cylZ(0.112, 0.035, 12), 0, 0, 1.55);
+  // gone; the sock and the housing carry the root. gun-collar-fleet-280: the thermal-section clamps are gone, the four
+  // at 2.42-5.06 seen by no census camera (Main 2026-12-01), the root one at 1.55 inside the housing but for an 18 mm
+  // sliver under its lower face (Main 2026-12-02: a defect, not detail).
   // 267 round 4 (both critics, critic6: "a large rectangular box sits on the barrel one muzzle-length behind the muzzle;
   // the real barrel has only a plain thickened muzzle collar"): the top-mounted muzzle-reference unit is gone.
 
