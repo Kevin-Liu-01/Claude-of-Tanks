@@ -689,6 +689,7 @@ export const MANUAL_SUITES = Object.freeze({
     'tools/asset-provenance.selftest.mjs',
     'tools/barak-rear-bay-fill-policy.selftest.mjs',
     'tools/chieftain10-collision.selftest.mjs',
+    'tools/crew-seat-gun-relax.selftest.mjs', // 282 (seat-search-279): where no seat clears the gun, the fit takes the shallowest (m41a3, planted)
     'tools/hitbox-fit-census.selftest.mjs', // hitbox-fit-274: no plate or housing floats off its drawn build (the pinned ids)
     'tools/plate-fit-dressing.selftest.mjs', // 280: a camouflage suit is never a layer's part (the plate fit's dressing mask)
     'tools/hull-contact-census.selftest.mjs',

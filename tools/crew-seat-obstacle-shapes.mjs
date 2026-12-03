@@ -1,6 +1,7 @@
 // seat-search-279 (282, Main's ruling 2026-12-03): the hit shapes the seat fitter (tools/crew-seat-fit.mjs) seats its crew
 // clear of, the gun's capsule and a hull gun's elliptic-cylinder mount, as columns: a body point at (x, z) lies outside
-// the shape's vertical chord there. Pure numbers; tools/crew-seat-chord.selftest.mjs checks the chord against a point test.
+// the shape's vertical chord there; and (282) how deep a body reaches into those chords, the depth the fitter ranks a seat
+// that may ignore the gun by. Pure numbers; tools/crew-seat-chord.selftest.mjs checks the chord against a point test.
 
 /**
  * (282) The vertical chord of a hit shape grown by `pad` through (x, z): [lo, hi], or null where the line misses it. A
@@ -74,5 +75,43 @@ export function shapeBounds(shape, pad) {
   const half = shape.kind === 'ellipsoid' ? shape.radii
     : [0, 1, 2].map((axis) => (axis === shape.axis ? shape.halfLength : shape.radii[[0, 1, 2].filter((k) => k !== shape.axis).indexOf(axis)]));
   return { min: shape.center.map((value, axis) => value - half[axis] - pad), max: shape.center.map((value, axis) => value + half[axis] + pad) };
+}
+
+
+/** An obstacle's vertical span over (x, z) in its frame: [lo, hi], or null where the column misses it. */
+export function obstacleSpan(obstacle, x, z) {
+  if (!(x > obstacle.min[0] && x < obstacle.max[0] && z > obstacle.min[2] && z < obstacle.max[2])) return null;
+  return obstacle.shape ? shapeChord(obstacle.shape, x, z, obstacle.pad) : [obstacle.min[1], obstacle.max[1]];
+}
+
+/** A body's chords through the obstacles at (px, pz), as pelvis heights: [lo, hi] per sample point the column meets. */
+export function pelvisChords(body, obstacles, px, pz) {
+  if (!obstacles.length) return [];
+  const out = [];
+  for (const p of body.points) {
+    for (const obstacle of obstacles) {
+      const span = obstacleSpan(obstacle, px + p[0], pz + p[2]);
+      if (span) out.push([span[0] - p[1], span[1] - p[1]]);
+    }
+  }
+  return out;
+}
+/** The deepest a body at pelvis height `py` lies inside its chords (m, vertical; 0 where every point is outside). */
+export function depthAt(chords, py) {
+  let deepest = 0;
+  for (const [lo, hi] of chords) if (py > lo && py < hi) deepest = Math.max(deepest, Math.min(py - lo, hi - py));
+  return deepest;
+}
+export const DEPTH_STEP_M = 0.005;
+/** A lower bound on the depth over pelvis heights [lo, hi]: depth is 1-Lipschitz in height, so the least of its samples
+ *  every DEPTH_STEP_M less half a step. */
+export function depthFloor(chords, lo, hi) {
+  if (!chords.length) return 0;
+  let least = Infinity;
+  for (let y = lo; least > 0; y += DEPTH_STEP_M) {
+    least = Math.min(least, depthAt(chords, Math.min(y, hi)));
+    if (y >= hi) break;
+  }
+  return Math.max(0, least - DEPTH_STEP_M / 2);
 }
 

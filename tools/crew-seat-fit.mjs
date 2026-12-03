@@ -30,7 +30,7 @@
 // Pure numbers, no three.js; deterministic (fixed grids, fixed order).
 
 import { stationSideSign } from '../src/vehicles/vehicleSide.ts';
-import { shapeBounds, shapeChord, shiftShape } from './crew-seat-obstacle-shapes.mjs';
+import { depthAt, depthFloor, obstacleSpan, pelvisChords, shapeBounds, shiftShape } from './crew-seat-obstacle-shapes.mjs';
 
 const H = 1.75;
 const SEG = Object.freeze({
@@ -451,12 +451,6 @@ export const CREW_MODULE_KEEP_M = 0.02;
 // shapes are fitted after the crew are seated.
 const SHAPE_OBSTACLES = new Set(['gun', 'gunMount']);
 
-/** An obstacle's vertical span over (x, z) in its frame: [lo, hi], or null where the column misses it. */
-function obstacleSpan(obstacle, x, z) {
-  if (!(x > obstacle.min[0] && x < obstacle.max[0] && z > obstacle.min[2] && z < obstacle.max[2])) return null;
-  return obstacle.shape ? shapeChord(obstacle.shape, x, z, obstacle.pad) : [obstacle.min[1], obstacle.max[1]];
-}
-
 function obstaclesOf(armor, frame, names) {
   const pivot = armor.turretPivot || [0, 0, 0];
   const out = [];
@@ -800,13 +794,22 @@ const RUNG_COST = 0.6;
 const COST_EPS = 1e-9;
 // (279) a committed pelvis is rounded to 0.1 mm: it is read in the interval within 2 mm of it
 const HOLD_TOL = 0.002;
+// (282, Main's ruling 2026-12-03) A seat that may ignore the gun (a pass from "modules" on, or a trimmed best effort)
+// is ranked first by how deep it reaches into the gun's (and a hull gun mount's) hit shapes grown CREW_MODULE_KEEP_M,
+// then by the preferences above: without it such a seat was placed by distance alone (chieftain_mk10's gunner went from
+// 12.6 to 19.5 cm into the barrel). PENETRATION_COST per metre: the deepest a body reaches (~0.31 m, the capsule's
+// radius and a torso's) stays under one RELAX_COST, so the fewest relaxations still come first; 2.5 mm of it outweighs
+// 5 m of distance, so it ranks before distance and posture but for seats within ~2.5 mm of each other.
+const PENETRATION_COST = 2000;
+const MODULES_RELAX = RELAXED.indexOf('modules');
 
 /**
  * Plan one station alone. `anchor` is the station's legacy combat box (frame-local); `frame` 'hull' | 'turret'.
  * Returns null when the frame has no shell; a `fixed` placement when no posture fits (the best effort, trimmed); or
  * the station's candidates, whose placements (`poses`) are measured lazily in order of their lower bound.
+ * `penetrationWeight` is PENETRATION_COST (0 is crew-seat-chord.selftest's reverted control).
  */
-function planStation({ armor, anchor, frame, station, ladders, fallback, limit, incumbent = null }) {
+function planStation({ armor, anchor, frame, station, ladders, fallback, limit, incumbent = null, penetrationWeight = PENETRATION_COST }) {
   const incumbentRelax = incumbent ? Math.max(0, RELAXED.indexOf(incumbent.relaxed ?? null)) : BARE;
   const rise = (relax) => (relax > incumbentRelax ? RISE_COST : 0);
   // (279) clearance is held, not bought: an unclear placement costs UNCLEAR_COST only where the incumbent seat is clear
@@ -826,6 +829,12 @@ function planStation({ armor, anchor, frame, station, ladders, fallback, limit, 
     [],
     [],
   ];
+  // (282) the gun's shapes a seat that may ignore them is ranked by (PENETRATION_COST)
+  const guns = penetrationWeight > 0 ? obstaclesOf(armor, frame, SHAPE_OBSTACLES) : [];
+  // each candidate's chords through them once (a pass before "modules" holds every point outside them)
+  const chordsOf = (candidate) => (candidate.gunChords ??= pelvisChords(candidate.body, guns, candidate.px, candidate.pz));
+  const deepAt = (candidate, relax, py) => (relax >= MODULES_RELAX ? depthAt(chordsOf(candidate), py) : 0);
+  const deepFloor = (candidate, relax, lo, hi) => (relax >= MODULES_RELAX ? depthFloor(chordsOf(candidate), lo, hi) : 0);
   // (249) a placement whose hit shapes, held to the armour, come to fewer than the crew receipt's head, torso, thighs
   // and shins (a pelvis in the turret ring's open gap loses both thighs to it) is passed over by the obstacle passes for
   // the next; the bare pass keeps it
@@ -922,7 +931,7 @@ function planStation({ armor, anchor, frame, station, ladders, fallback, limit, 
   const attempt = (kinds, within) => {
     const candidates = coarse(kinds);
     if (fitsBare(candidates, within)) return { candidates, within };
-    const best = bestEffortPlacement(candidates.slice().sort((a, b) => a.cost - b.cost || a.tuck - b.tuck || a.px - b.px || a.pz - b.pz), within, armour);
+    const best = bestEffortPlacement(candidates.slice().sort((a, b) => a.cost - b.cost || a.tuck - b.tuck || a.px - b.px || a.pz - b.pz), within, armour, guns);
     if (!best) return null;
     const near = fine(best.candidate);
     return fitsBare(near, within) ? { candidates: near, within } : { best, within };
@@ -938,7 +947,8 @@ function planStation({ armor, anchor, frame, station, ladders, fallback, limit, 
     }
   }
   if (!result) return null;
-  const costAt = (candidate, unclear, relax, py) => unclearCost(unclear) + relax * RELAX_COST + rise(relax) + candidate.posture
+  const costAt = (candidate, unclear, relax, py) => unclearCost(unclear) + relax * RELAX_COST + rise(relax)
+    + penetrationWeight * deepAt(candidate, relax, py) + candidate.posture
     + Math.hypot(candidate.dx, py + candidate.body.center[1] - center[1], candidate.dz);
   if (!result.candidates) {
     const { best, within } = result;
@@ -973,7 +983,9 @@ function planStation({ armor, anchor, frame, station, ladders, fallback, limit, 
       // the body centre's height may rise anywhere in the interval (over a crew member below): the bound is its nearest
       const cy = center[1] - candidate.body.center[1];
       const dy = Math.max(0, lo - cy, cy - hi);
-      const bound = unclearCost(unclear) + relax * RELAX_COST + rise(relax) + candidate.posture + Math.hypot(candidate.dx, dy, candidate.dz);
+      // (282) and its depth into the gun, the least anywhere in the interval
+      const bound = unclearCost(unclear) + relax * RELAX_COST + rise(relax) + penetrationWeight * deepFloor(candidate, relax, lo, hi)
+        + candidate.posture + Math.hypot(candidate.dx, dy, candidate.dz);
       const pose = { candidate, unclear, relax, py, lo, hi, bound };
       // sorted insert by bound, then measurement order
       let at = poses.length;
@@ -1041,9 +1053,10 @@ function planStation({ armor, anchor, frame, station, ladders, fallback, limit, 
 /**
  * The coarse placement (10 cm, three tucks) that leaves the most of the body inside the shell (279: inside it with the
  * clear margin first), among those whose head the armour can hold once trimmed (266: finishSeat never keeps a station
- * without its head).
+ * without its head). (282) A best effort ignores the gun, so the least deep into the gun's shapes (`guns`, grown
+ * CREW_MODULE_KEEP_M) comes first, then the clear and inside counts.
  */
-function bestEffortPlacement(candidates, shell, armour) {
+function bestEffortPlacement(candidates, shell, armour, guns = []) {
   let best = null;
   for (const candidate of candidates) {
     if (candidate.ix % 2 || candidate.iz % 2 || ![0, 0.4, 1].includes(candidate.tuck)) continue;
@@ -1053,16 +1066,19 @@ function bestEffortPlacement(candidates, shell, armour) {
     // each point's column once (and at the clear margin, 279); then count, per pelvis height, the points inside theirs
     const columnsAt = (margin) => body.points.map((p) => shell.column(candidate.px + p[0], candidate.pz + p[2], margin).map(([lo, hi]) => [lo - p[1], hi - p[1]]));
     const columns = columnsAt(MARGIN), clearColumns = columnsAt(MARGIN + CLEARANCE_M);
+    // (282) each point's chords through the gun's shapes, pelvis-relative
+    const chords = pelvisChords(body, guns, candidate.px, candidate.pz);
     const lo = pelvisColumn[0][0] - 0.3, hi = pelvisColumn[pelvisColumn.length - 1][1] + 0.3;
     for (let py = lo; py <= hi; py += 0.03) {
       let inside = 0, clear = 0;
       for (const column of columns) if (column.some(([a, b]) => py >= a && py <= b)) inside++;
       for (const column of clearColumns) if (column.some(([a, b]) => py >= a && py <= b)) clear++;
-      if (best && !(clear > best.clear || (clear === best.clear && (inside > best.inside
-        || (inside === best.inside && candidate.cost < best.candidate.cost))))) continue;
+      const deep = depthAt(chords, py);
+      if (best && !(deep < best.deep - 1e-9 || (deep <= best.deep + 1e-9 && (clear > best.clear || (clear === best.clear
+        && (inside > best.inside || (inside === best.inside && candidate.cost < best.candidate.cost))))))) continue;
       const head = translate(body.parts.shapes[0], [candidate.px, py, candidate.pz]);
       if (!(trimShape(head, armour) ?? lowerHead(head, armour))) continue;
-      best = { candidate, py, inside, clear };
+      best = { candidate, py, inside, clear, deep };
     }
   }
   return best;
@@ -1170,7 +1186,7 @@ export function seatSpareMargin(armor, ring, seat) {
  * (planStation). A branch and bound over the roster finds it exactly; the first full set it finds is each station's
  * cheapest placement clear of those before it (the old crew-order seating), and only a cheaper set replaces it.
  */
-export function fitCrewSeats(spec, layoutKey, ring = null, { incumbent = null } = {}) {
+export function fitCrewSeats(spec, layoutKey, ring = null, { incumbent = null, penetrationWeight = PENETRATION_COST } = {}) {
   const armor = spec.armor;
   const pivot = armor.turretPivot || [0, 0, 0];
   const limits = ringLimits(armor, ring);
@@ -1184,7 +1200,7 @@ export function fitCrewSeats(spec, layoutKey, ring = null, { incumbent = null } 
     const at = (incumbent || []).findIndex((row, n) => !used.has(n) && row.crew === anchor.crew && row.frame === frame);
     if (at >= 0) used.add(at);
     const plan = planStation({ armor, anchor, frame, station: anchor.station, ladders, fallback, limit: limits[frame],
-      incumbent: at >= 0 ? incumbent[at] : null });
+      incumbent: at >= 0 ? incumbent[at] : null, penetrationWeight });
     if (plan) stations.push({ crew: anchor.crew, index: stations.length, ...plan });
   }
   // a chosen placement's hit shapes (held to the armour, as finishSeat keeps them) in either frame, once
