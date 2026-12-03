@@ -1154,3 +1154,11 @@ One entry per round: what was found, what changed, the checks run and what the p
   planted control proven: the old cleanup reports "removeEventListener is not a function" in place of the setup's own
   error) is held: src/engine/frameScheduler.ts sits in the world steps' key, and the edit re-keys wreckPlan, collision,
   trenches and deployObjectives on all 33 maps (tools/changed-ids.mjs); the patch is saved for Main's call.
+- frameScheduler's cleanup tolerates a listener-less document (39/n, committed after 40/n; Main's (1), routed to 282's
+  --all regen): waitForPaintOpportunity's cleanup, which also runs from its setup's catch, removes the visibility
+  listener only when the document has removeEventListener, so the setup's own error surfaces. Receipt in
+  frameScheduler.selftest: a document with no listener methods makes the wait reject with "addEventListener is not a
+  function". Planted: the old cleanup fails it, reporting "paintDocument?.removeEventListener is not a function" in
+  place of the first error. It RE-KEYS the world steps on all 33 maps (frameScheduler.ts is in their key: wreckPlan,
+  collision, trenches, deployObjectives), which 282's whole-fleet --all regen carries. frameScheduler,
+  battleRestartReset, terrainWetLayer, worldBuildCoordinator, driver-boundaries, the other importers and typecheck pass.

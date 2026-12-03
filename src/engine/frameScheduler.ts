@@ -84,7 +84,9 @@ function waitForPaintOpportunity(): Promise<void> {
       done = true;
       if (timer !== null) clearTimeout(timer);
       if (frame !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
-      paintDocument?.removeEventListener('visibilitychange', visibilityChanged);
+      // tolerant of a document without listener methods (arch-38): cleanup also runs from the setup's catch, and a throw
+      // here replaced the setup's own error (a page stand-in with no addEventListener read as a missing removeEventListener)
+      if (typeof paintDocument?.removeEventListener === 'function') paintDocument.removeEventListener('visibilitychange', visibilityChanged);
       return true;
     };
     const finish = (): void => { if (cleanup()) resolve(); };

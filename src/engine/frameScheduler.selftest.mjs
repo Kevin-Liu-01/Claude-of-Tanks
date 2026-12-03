@@ -10,7 +10,7 @@ import {
 import { createBackgroundYielder } from './backgroundYield.ts';
 
 async function withFrameHost({ animationFrame = true, taskScheduler = false,
-  hidden = false, documentAvailable = true, frameError = null } = {}, run) {
+  hidden = false, documentAvailable = true, frameError = null, listenerless = false } = {}, run) {
   const keys = ['requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout',
     'clearTimeout', 'scheduler', 'document'];
   const prior = new Map(keys.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -19,7 +19,7 @@ async function withFrameHost({ animationFrame = true, taskScheduler = false,
   const tasks = [];
   const cancelledFrames = [];
   const listeners = new Set();
-  const paintDocument = {
+  const paintDocument = listenerless ? { hidden } : {
     hidden,
     addEventListener(type, callback) { assert.equal(type, 'visibilitychange'); listeners.add(callback); },
     removeEventListener(type, callback) { assert.equal(type, 'visibilitychange'); listeners.delete(callback); },
@@ -238,6 +238,15 @@ await withFrameHost({ taskScheduler: true }, async ({ frames, tasks, timers, lis
     assert.equal(timers.length, 1, 'setup failure cannot enter the task continuation');
   });
 }
+
+// (arch-38, Main 2026-12-03) a page stand-in with no listener methods (battleRestartReset's, under load): the setup's own
+// error is what the wait reports. Planted: the old cleanup, run from the setup's catch, threw again on the missing
+// removeEventListener and replaced it.
+await withFrameHost({ listenerless: true }, async ({ timers }) => {
+  await assert.rejects(nextPaintFrame(), (error) => error instanceof TypeError && /addEventListener/.test(error.message) && !/removeEventListener/.test(error.message),
+    'a document without listener methods: the wait reports the setup\'s own error, not one from its cleanup');
+  assert.ok(timers.every((timer) => timer.cancelled), 'and its cleanup still ran (no timer left armed)');
+});
 
 // Exercise the opaque default itself: injected frame ports below intentionally
 // bypass it and cannot prove whether real rAF microtasks resume loading work.
