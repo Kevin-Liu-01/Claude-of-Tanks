@@ -1011,3 +1011,9 @@ One entry per round: what was found, what changed, the checks run and what the p
   garage-picker-images uses receipt-wait's `settles`; selftest-process-groups' survivor poll uses `holdsWithin`.
   matchBuild is kept (its race bounds `rooms.close()`, a cleanup that decides nothing). All nine pass quiet with
   typecheck. The ledger is 44 (22 owed).
+- The waits beside the elapsed asserts (15/n; W3): mp-p2p-decline's and mp-p2p-stepdown's `until` (their failure still
+  appends the scenario's `describe()`; STARVED passes through untouched) and capture-backfill's `until` wrap `waitFor`.
+  All three pass quiet. mp-p2p-decline is kept (what remains is `server.close()` and `rooms.close()` bounded by a
+  sleep: cleanups). What is left in mp-p2p-stepdown and capture-backfill is a K5, an assert on measured wall time,
+  which goes to Main receipt by receipt with roomClient's, matchSessionP2p's, wireFuzz's, memory-capped's and
+  capture-hold-phases'. The ledger is 44 (21 owed: those 7 and 14 in manual suites).

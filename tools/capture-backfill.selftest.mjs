@@ -19,6 +19,7 @@ import { BACKFILL_END_GRACE_MS, backfillDecision } from './capture-backfill.mjs'
 import { createCaptureLock, readHoldLogLines } from './capture-lock.mjs';
 import { holdCommand } from './with-capture-lock.mjs';
 import { NESTED_CHILD_LIMIT_S, runInCaptureHold } from './chain-lifecycle.mjs';
+import { waitFor } from './receipt-wait.mjs';
 
 const MIN = 60_000, GRACE = BACKFILL_END_GRACE_MS, SLOTS = 2;
 
@@ -97,7 +98,8 @@ const dir = mkdtempSync(join(tmpdir(), 'cot-capture-backfill-'));
 const quiet = () => {};
 const make = (name, extra = {}) => createCaptureLock({ lockDir: join(dir, `${name}.lock`), queueDir: join(dir, `${name}.queue`),
   logFile: join(dir, `${name}.log`), log: quiet, ticketRefreshMs: 200, ...extra });
-const until = async (test, ms, what) => { const end = Date.now() + ms; while (Date.now() < end) { if (test()) return; await new Promise((done) => setTimeout(done, 50)); } throw new Error(`timed out: ${what}`); };
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (test, ms, what) => waitFor(test, { label: what, budgetMs: ms, pollMs: 50 });
 try {
   // a long render hold (a whole-fleet regen at its raised cap), a timing head behind it
   const holder = make('q');

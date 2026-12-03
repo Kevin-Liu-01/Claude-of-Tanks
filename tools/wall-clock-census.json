@@ -140,7 +140,6 @@
   "tools/capture-backfill.selftest.mjs": {
    "status": "owed",
    "kinds": [
-    "K2",
     "K5"
    ]
   },
@@ -204,11 +203,11 @@
    ]
   },
   "tools/mp-p2p-decline.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
-    "K2",
     "K4"
-   ]
+   ],
+   "reason": "Promise.race([server.close(), sleep(5000)]) and rooms.close(): cleanups' bounds that decide nothing"
   },
   "tools/mp-p2p-early-link.selftest.mjs": {
    "status": "owed",
@@ -221,7 +220,6 @@
   "tools/mp-p2p-stepdown.selftest.mjs": {
    "status": "owed",
    "kinds": [
-    "K2",
     "K4",
     "K5"
    ]
