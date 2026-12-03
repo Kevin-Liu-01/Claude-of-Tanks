@@ -895,7 +895,7 @@ One entry per round: what was found, what changed, the checks run and what the p
 - src/mp's copy-pasted wait (2/n; W3): the 16 receipts whose `until(predicate, label, timeoutMs)` threw after fixed wall
   seconds now wrap `waitFor` with the same budget and poll (one line each), and the four whole-receipt watchdogs among
   them use receipt-wait's `watchdog` (STARVED past its wall cap). receipt-wait also turns a StarvedError left uncaught at
-  a receipt's top level into exit 75 (an `uncaughtExceptionMonitor`; any other error stays red; control in its receipt).
+  a receipt's top level into the STARVED exit, 75 (an `uncaughtExceptionMonitor`; any other error stays red; control in its receipt).
   - All 16 pass unchanged at load 287. Under the starver, roomClientLeave's old form passed too (it ends in about 1 s,
     inside its 3 s deadline), so the failure does not reproduce on a receipt that fast; the generic control is
     receipt-wait.selftest's. The per-receipt starver runs of the slower ones wait for the transcreate trial's pause.
@@ -958,3 +958,14 @@ One entry per round: what was found, what changed, the checks run and what the p
   - childBudget's runner reads /bin/ps: with PATH '' a bare ps failed, every sample was skipped and the child ran
     unbounded (planted: still running at 20 s). collisionManifestCodec and assert-graph-guard convert; the ledger is 68
     (51 owed). Every receipt on receipt-wait, the chain's own receipts and typecheck pass.
+- core and pre uncached on 6/n (7/n; Main asked before the push): pre PASS (344, 12 min). core showed three reds of
+  arch-38's own, fixed here:
+  - the cache's import inspector counted a receipt as spawning (`spawns`, a broad key) only when it imported
+    node:child_process, so the 15 receipts 5/n moved onto receipt-child stopped keying on the tools they run (a stale
+    PASS could be reused; selftest-scans saw world-residency-probe drop out of every run set). Importing receipt-child or
+    childBudget now counts as spawning (planted in selftest-cache.selftest: the old inspector fails it);
+  - chain.selftest's declared inputs gain receipt-wait, starvation-meter and selftest-verdict (capture-hold imports them);
+  - a PROGRESS line named exit 75 without STARVED (lease-exit's doc check).
+  The rest were not arch-38's: selftest-tiers (TEST-AUDIT.md waits for the integrator), changed-only/fresh (arch-31's
+  browser-id-caps row re-keyed icons and centering for all 313, and arch-34's ridingParts has no manifest rows: both
+  owed to arch, relayed by Main), media-freshness (boot-r1 stills on no current round, from main), and mp-soak STARVED.
