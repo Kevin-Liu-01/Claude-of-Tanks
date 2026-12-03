@@ -144,12 +144,6 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/capture-backfill.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
   "tools/capture-hold-phases.selftest.mjs": {
    "status": "owed",
    "kinds": [

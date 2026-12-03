@@ -1045,3 +1045,7 @@ One entry per round: what was found, what changed, the checks run and what the p
   product's own 1.5 s wall-time window closes before a second offer leaves. That is the product's wall rule meeting
   extreme starvation, not this receipt's measure, and the old form's 5 s bound passed there too, so no planted
   failure of the old form reproduces.
+- capture-backfill's cap stop (21/n; Main's K5 ruling): the receipt already waits for the reason, holdCommand's
+  "stopped at its cap after a backfill" line, which is logged only for a hold its cap stopped (error.backfillStopped),
+  never for a command that ran out its own 20 s; `cutAfter < 15` is dropped. Passes quiet; under the starver (10 of
+  every 1000 ms) both forms passed (34 s, 31 s), so no planted failure of the old form reproduces.

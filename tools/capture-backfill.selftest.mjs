@@ -118,12 +118,11 @@ try {
     + `const g=cp.spawn(process.execPath,['-e','setTimeout(()=>{},20000)'],{stdio:'ignore'});fs.writeFileSync(${JSON.stringify(grandchildPid)},String(g.pid));setTimeout(()=>{},20000);}`;
   const filler = make('q', { holdCapMs: 3_000 });
   const lines = [];
-  const started = Date.now();
   const fillerDone = holdCommand({ command: process.execPath, args: ['-e', script], lockClass: 'render', backfill: true, label: 'filler' },
     { lock: filler, log: (line) => lines.push(line), stdio: 'ignore' }).then((code) => { order.push('filler'); return code; });
+  // (arch-38, Main's K5 ruling) the reason, not the time: holdCommand logs this line only for a hold its cap stopped after
+  // a backfill (error.backfillStopped), never for a command that ran out its own 20 s; the elapsed bound is dropped
   await until(() => lines.some((line) => /stopped at its cap after a backfill/.test(line)), 15_000, 'the filler passes, overruns and is stopped at its cap');
-  const cutAfter = (Date.now() - started) / 1000;
-  assert.ok(cutAfter < 15, `the backfilled command was stopped at its 3 s cap (after ${cutAfter.toFixed(1)} s), not at its 20 s run`);
   assert.deepEqual([head.held, unbounded.held], [false, false], 'control: the head still waits and the unbounded render never passed it');
   const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
   const grandchild = Number(readFileSync(grandchildPid, 'utf8'));
