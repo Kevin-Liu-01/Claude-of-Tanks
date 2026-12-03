@@ -37,9 +37,13 @@ try {
     const lock = createCaptureLock(dirs);
     await lock.acquire(2_000);
     const held = lock.heldTicket;
-    const started = Date.now();
-    await assert.rejects(lock.acquire(600), /already holds/, 'a second acquire on a holding instance is refused, not queued behind its own pid');
-    assert.ok(Date.now() - started < 450, `refused at once (${Date.now() - started} ms), not after its timeout`);
+    // (arch-38, Main's K5 ruling) the reason, not the time: refused at once reads 'already holds'; a wait that ran out
+    // its timeout reads 'lock timeout' (the planted control below), so the elapsed bound is dropped
+    await assert.rejects(lock.acquire(600), (error) => /already holds/.test(error.message) && !/lock timeout/.test(error.message),
+      'a second acquire on a holding instance is refused at once, not queued behind its own pid until its timeout');
+    const other = createCaptureLock(dirs);
+    await assert.rejects(other.acquire(100), (error) => /lock timeout/.test(error.message) && !/already holds/.test(error.message),
+      'planted: another instance that waits behind the hold runs out as a lock timeout');
     assert.equal(lock.heldTicket, held, 'the refused acquire leaves the hold as it was');
     assert.equal(lock.refresh(), true, 'the hold still refreshes');
     assert.equal(lock.release(), true);

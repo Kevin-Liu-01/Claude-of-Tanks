@@ -1068,3 +1068,12 @@ One entry per round: what was found, what changed, the checks run and what the p
 - The size ratchet (25/n): core on 24/n found 14/n had grown browserComposition.selftest (over 1,500 lines) by 4
   unrecorded lines. Its helper folds to one line (+2: the import and the helper), recorded as a bump with its reason
   (tools/size-ratchet.mjs --bump). size-ratchet.selftest and browserComposition pass.
+- Which planted controls bit, 17/n-25/n (Main asked that it be recorded as written): only wireFuzz's old form failed
+  under the starver while the new one passed. For the others the old bounds measured timers of the same process,
+  which stretch together, or the product's own timers broke first in both forms (matchSessionP2p's 1.5 s link window,
+  capture-hold-phases block (i)). The in-receipt reason controls (roomClient's `exhausted`, memory-capped's reverted
+  COT_MEMORY_CAPPED) carry the teeth. Main accepted memory-capped's child timeouts kept as a CPU hang guard: they claim
+  that the receipt ends, not a time.
+- capture-lock-reentry's refusal (26/n; Main's ruling on the K5s 17/n found): the refusal's reason is asserted alone
+  ("already holds", never "lock timeout"), and `< 450 ms` is dropped. Planted in the receipt: another instance that
+  waits behind the hold runs out as "lock timeout", so the two messages tell refused-at-once from waited-out apart.

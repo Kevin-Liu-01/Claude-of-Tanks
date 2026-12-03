@@ -151,12 +151,6 @@
    ],
    "reason": "its one race only paces a shoot (its abort, or 400 ms); the verdicts read the stop's reason"
   },
-  "tools/capture-lock-reentry.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
   "tools/changed-only/chain.selftest.mjs": {
    "status": "kept",
    "kinds": [
