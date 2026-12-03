@@ -31,7 +31,7 @@
     "src/main.ts": {"start":5553,"bumps":[{"to":5554,"why":"mp-migration-drift-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":5565,"why":"life-reset-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":5570,"why":"replay-receipts-279-r2: the Frontline replay's terrain variant and the Leave-during-load quiet cancel (+5 lines, integ merge)"},{"to":5571,"why":"battle-retention-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":5573,"why":"thrust-boosts-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":5601,"why":"roster-growth-280: a released world leaves fx, the drawn ground, the wheels' records and every HUD's height field; the battle caches go at the return; replay probes made outside the setupBattle wrapper"}]},
     "src/mp/host/migrationState.ts": {"start":1708,"why":"mp-migration-drift-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)","bumps":[{"to":1713,"why":"thrust-boosts-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"}]},
     "src/mp/presentation/battlePresentation.ts": {"start":1912},
-    "src/mp/session/browserComposition.selftest.mjs": {"start":1797},
+    "src/mp/session/browserComposition.selftest.mjs": {"start":1797,"bumps":[{"to":1799,"why":"arch-38 14/n: the entering round's 2 s wait counts the time the receipt had (receipt-wait outcomeWithin): its import and a one-line helper"}]},
     "src/mp/session/browserComposition.ts": {"start":1806},
     "src/mp/session/matchSession.ts": {"start":1520},
     "src/sim/armor.ts": {"start":1664},

@@ -1065,3 +1065,6 @@ One entry per round: what was found, what changed, the checks run and what the p
   budget, a 50 ms grace, a 400 ms cap) against each other, and at 1 % CPU their order breaks. That is the product's
   timing, not a receipt wall verdict (as battleEntryReveal's ceilings); a fake clock for createHoldPhases would make it
   load-proof, owed to arch. The ledger keeps the receipt (its one race paces a shoot).
+- The size ratchet (25/n): core on 24/n found 14/n had grown browserComposition.selftest (over 1,500 lines) by 4
+  unrecorded lines. Its helper folds to one line (+2: the import and the helper), recorded as a bump with its reason
+  (tools/size-ratchet.mjs --bump). size-ratchet.selftest and browserComposition pass.
