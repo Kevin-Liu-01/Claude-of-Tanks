@@ -7,6 +7,7 @@ import { decodeCollisionManifest } from './collisionManifestCodec.ts';
 import { createHeadlessCollisionWorld } from '../src/world/headlessCollisionWorld.ts';
 import { createHeightField } from '../src/world/terrain.ts';
 import { MAP_IDS, getMapConfig } from '../src/world/maps/index.ts';
+import { placeTurboBallRun, RUNNER_BEHIND_M } from './turboBallRun.test-support.mjs';
 
 // Real driving + mode scoring, not a test that teleports a flag carrier home.
 // Remove cannon attrition to isolate whether the bot can complete its job.
@@ -22,21 +23,8 @@ for (const mapId of ['verdant', 'cliffbridge']) {
     });
     match.onMatchReady();
     for (const entity of match.entities) entity.combat.ammo.fill(0);
-    if (gameMode === 'turbo_ball') {
-      const ball = match.modeController.state.ball;
-      const goal = match.modeController.state.goals.find(g => g.team === 'bravo');
-      const dx = goal.x - ball.x, dz = goal.z - ball.z, length = Math.hypot(dx, dz);
-      const nx = dx / length, nz = dz / length;
-      ball.x = goal.x - nx * 60; ball.z = goal.z - nz * 60;
-      ball.y = match.heightField.getHeightAt(ball.x, ball.z) + 2.2;
-      const bot = match.entityById.get('runner');
-      bot.state.pos.set(ball.x - nx * 22, match.heightField.getHeightAt(ball.x - nx * 22, ball.z - nz * 22), ball.z - nz * 22);
-      bot.state.yaw = Math.atan2(nx, nz);
-      // A passive opponent watches from outside the goal mouth.
-      const opponent = match.entityById.get('opponent');
-      opponent.state.pos.x += 75;
-      opponent.state.pos.y = match.heightField.getHeightAt(opponent.state.pos.x, opponent.state.pos.z);
-    }
+    // the ball 60 m before bravo's goal, the runner behind it clear of world solids, a passive opponent aside
+    if (gameMode === 'turbo_ball') placeTurboBallRun(match, world, 'bravo', 60);
     const events = new Map(), inputs = new Map();
     const wanted = gameMode === 'turbo_ball' ? 'mode_goal_scored' : 'mode_flag_captured';
     for (let tick = 0; tick < 480 * 60 && !events.has(wanted); tick++) {
@@ -63,9 +51,10 @@ const KNOWN_STALLS = new Map([
   ['monsoon->bravo', 'the ball never comes nearer than its 60 m start (no set piece on the run)'],
   ['ruinspires->bravo', 'the ball never comes nearer than its 60 m start (the map has no set piece near the run)'],
   ['ruinspires->alpha', 'the ball never comes nearer than its 60 m start (the map has no set piece near the run)'],
-  ['skybridge->bravo', 'the ball comes to rest on a 2 m ledge 19.6 m short of the goal, at (-75.6, 4.3, 277.4) against the goal\'s (-60.2, 2.3, 289.4), and the runner never dislodges it (thrust-boosts-279; base b6c100411f scored it on 1 of 4 seeds, and the scoring bot fired belly boosts upside down, which bots no longer do)'],
 ]);
-/** One run toward `goalTeam`'s goal: the ball `fromM` before it on the kick-off's line, the runner 22 m behind it. */
+/** One run toward `goalTeam`'s goal: the ball `fromM` before it on the kick-off's line, the runner behind it where
+ *  turboBallRun.test-support.mjs places it (22 m, or the first spot past it its hull stands clear of world solids). */
+const spots = new Map();
 function ballRun(mapId, world, goalTeam, fromM, seed, capS) {
   const runnerTeam = goalTeam === 'bravo' ? 'alpha' : 'bravo';
   const match = createAuthoritativeMatch({
@@ -77,16 +66,10 @@ function ballRun(mapId, world, goalTeam, fromM, seed, capS) {
   });
   match.onMatchReady();
   for (const entity of match.entities) entity.combat.ammo.fill(0);
-  const { ball, goals } = match.modeController.state, goal = goals.find((g) => g.team === goalTeam);
-  const dx = goal.x - ball.x, dz = goal.z - ball.z, length = Math.hypot(dx, dz), nx = dx / length, nz = dz / length;
-  ball.x = goal.x - nx * fromM; ball.z = goal.z - nz * fromM;
-  ball.y = match.heightField.getHeightAt(ball.x, ball.z) + 2.2;
-  const bot = match.entityById.get('runner');
-  bot.state.pos.set(ball.x - nx * 22, match.heightField.getHeightAt(ball.x - nx * 22, ball.z - nz * 22), ball.z - nz * 22);
-  bot.state.yaw = Math.atan2(nx, nz);
-  const opponent = match.entityById.get('opponent');
-  opponent.state.pos.x += 75;
-  opponent.state.pos.y = match.heightField.getHeightAt(opponent.state.pos.x, opponent.state.pos.z);
+  const spot = placeTurboBallRun(match, world, goalTeam, fromM);
+  if (spot.behindM !== RUNNER_BEHIND_M || !spot.clear) {
+    spots.set(`${mapId}->${goalTeam} from ${fromM} m`, spot.clear ? `${spot.behindM} m` : 'no clear spot');
+  }
   const inputs = new Map();
   for (let tick = 0; tick < capS * 60; tick++) {
     match.step({ dt: 1 / 60, inputs });
@@ -125,4 +108,5 @@ const reverted = decodeCollisionManifest(JSON.parse(execFileSync('git', ['show',
 const moonReverted = moonLane(() => createHeadlessCollisionWorld({ mapId: 'moon', heightField: createHeightField(1337, getMapConfig('moon')), manifest: reverted }));
 assert.ok(moonReverted < 3, `the reverted control: with the commons back on the lane the run scores on ${moonReverted} of 4 seeds (it must fail)`);
 console.log(`botObjectives.selftest: real-map flag captures and ball goals passed; Turbo Ball scores toward ${pairs - KNOWN_STALLS.size} of ${pairs} goals `
-  + `(${KNOWN_STALLS.size} known stalls), moon's lane ${moonNow}/4 against the reverted control's ${moonReverted}/4`);
+  + `(${KNOWN_STALLS.size} known stalls), moon's lane ${moonNow}/4 against the reverted control's ${moonReverted}/4; runner spots off `
+  + `the 22 m one: ${[...spots].map(([key, at]) => `${key} ${at}`).join(', ') || 'none'}`);
