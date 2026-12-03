@@ -1080,3 +1080,10 @@ One entry per round: what was found, what changed, the checks run and what the p
 - garage-picker-images' own timeout (27/n): the failure's message names its own timeout ("never settled in 60 ms"),
   not the protocol's 180 s, which section 2's old wait shows; `< 1000 ms` is dropped. Planted: a 120 ms timeout names
   120 ms, so the message reports the timeout that fired.
+- wreckWorkerFallback's one timeout (28/n): counted, not timed. One timed-out warning for the two wrecks that fell back
+  (one worker, two fallbacks), and one silent prefetch worker with none of the build's own; both `< 2000 ms` are
+  dropped. Under the starver at 1 % CPU (10 of every 1000 ms) the old form failed on its own bound ("one timeout in
+  all"), but the new form failed too, on an uncaught "Wreck worker timed out": the receipt hands the client a 60 ms
+  wall-time timeout, which an ok fixture worker misses under load. At 5 % (20 of every 400 ms) both forms crash that
+  way, twice each. That short product timeout is the receipt's remaining load class, one the census cannot see (a
+  parameter, not a form): owed to arch.

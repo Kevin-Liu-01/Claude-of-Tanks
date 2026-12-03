@@ -108,12 +108,6 @@
     "K3"
    ]
   },
-  "src/world/wreckWorkerFallback.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
   "tools/articulated-shadow-batch.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [

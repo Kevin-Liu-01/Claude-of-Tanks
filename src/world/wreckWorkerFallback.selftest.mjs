@@ -95,7 +95,6 @@ for (const mode of ['silent', 'error-reply', 'onerror', 'worker-rejection']) {
   const first = request('m551_sheridan'), second = request('marder1a3', 2133, 'turret_blown_off');
   const h = harness({ steps: [{ fine: true, progress: false, wreckBake: first }, { fine: true, progress: false, wreckBake: second }],
     modes: [mode], acquire: async (id) => { acquired.push(id); }, mainBake: mainBakeOf(calls) });
-  const startedAt = performance.now();
   const runtime = await h.run();
   assert.deepEqual(runtime.built, true, `${mode}: the props build completes`);
   assert.deepEqual(h.events, ['work', 'work', 'complete', 'closed'], `${mode}: every step ran`);
@@ -111,8 +110,9 @@ for (const mode of ['silent', 'error-reply', 'onerror', 'worker-rejection']) {
   assert.match(h.warnings[0], /wreck worker failed/);
   assert.deepEqual(runtime._buildDetail.wreckFallbacks, { count: 2, missing: 0, reason: h.warnings[0].match(/failed \((.*)\);/)[1] });
   if (mode === 'silent') {
-    assert.match(h.warnings[0], /timed out/);
-    assert.ok(performance.now() - startedAt < 2000, 'a silent worker costs its timeout once, not per wreck');
+    // (arch-38, Main's K5 ruling) counted, not timed: one timed-out warning for the two wrecks that fell back (asserted
+    // above: one worker, two fallbacks), so the silence cost one timeout, not one per wreck
+    assert.equal(h.warnings.filter((warning) => /timed out/.test(warning)).length, 1, 'a silent worker costs its timeout once, not per wreck');
   }
 }
 
@@ -168,7 +168,6 @@ for (const mode of ['silent', 'error-reply', 'onerror', 'worker-rejection']) {
   const first = request('m551_sheridan'), second = request('marder1a3', 2133, 'turret_blown_off');
   const h = harness({ steps: [{ fine: true, progress: false, wreckBake: first }, { fine: true, progress: false, wreckBake: second }],
     modes: ['ok'], mainBake: mainBakeOf(calls), prefetch });
-  const startedAt = performance.now();
   try {
     const runtime = await h.run();
     assert.deepEqual(runtime.built, true, 'planned bakes failed: the props build completes');
@@ -176,8 +175,8 @@ for (const mode of ['silent', 'error-reply', 'onerror', 'worker-rejection']) {
     assert.equal(second.result.mainThread, true);
     assert.equal(prefetch.stats.taken, 2, 'both requests are the plan\'s rows (one key: donor, seed and damage state)');
     assert.equal(h.workers.length, 0, 'the props build starts no worker of its own after the planned bake failed');
-    assert.equal(prefetchWorkers.length, 1, 'the plan stops after its first failure: no second silent worker');
-    assert.ok(performance.now() - startedAt < 2000, 'one timeout in all');
+    // (arch-38, Main's K5 ruling) one timeout in all, counted: one silent worker, and the build started none of its own
+    assert.equal(prefetchWorkers.length, 1, 'the plan stops after its first failure: no second silent worker, one timeout in all');
   } finally { prefetch.dispose(); }
 }
 
