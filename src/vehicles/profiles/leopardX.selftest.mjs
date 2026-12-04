@@ -365,8 +365,10 @@ for (const [id, source] of Object.entries(sources)) {
         `${id}: source narrow rear evacuator collar is not missing below bore`);
       for(const z of [2.60,2.75])near(ray(barrel,[.024,0,z],[0,1,0])?.y??NaN,1.8486,.003,
         `${id}: source lower sleeve remains continuous at z=${z}, separate from the mantlet`);
-      near(ray(barrel,[.0238,4,3.35],[0,-1,0])?.y??NaN,2.1276,.003,
-        `${id}: actual source collar precedes the raised eccentric evacuator`);
+      // gun-collar-fleet-280 R1 (Main 2026-12-04): the collar rides the bore, grown in height by its 3 mm offset so the
+      // underside above (1.8619) holds; its top stands 6.3 mm over the source's measured 2.1276.
+      near(ray(barrel,[.0238,4,3.35],[0,-1,0])?.y??NaN,2.1339,.003,
+        `${id}: the source collar, on the bore, precedes the raised eccentric evacuator`);
       near(ray(barrel,[.0238,4,3.95],[0,-1,0])?.y??NaN,2.1913,.004,
         `${id}: source evacuator forward taper at fixed world station`);
       near(ray(barrel,[.0238,0,4.05],[0,1,0])?.y??NaN,1.8626,.004,
