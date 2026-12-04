@@ -365,10 +365,10 @@
   },
   "interiorFillSurface": {
    "triangleShare fleet": {
-    "birth": "9c9c9655de",
+    "birth": "d994dfddbe",
     "class": "the fleet's interior-fill surface removes under 15 % of fill triangles since the abrams-bradley-268 fills; unseen while the receipt was red and inherited",
-    "note": "the surface removes at least 15 % of fill triangles (416506 of 481656)",
-    "size": 0.8647
+    "note": "the surface removes at least 15 % of fill triangles; re-sized on integ/281 at the 281 regen (0.8647 measured on fleet-reds-281's 280.1 base, 0.865 on integ after A+B+fix283 and the regen; Main ruling 2026-12-03: carry rows are sized against integ HEAD)",
+    "size": 0.865
    }
   },
   "m1a1Mantlet": {
