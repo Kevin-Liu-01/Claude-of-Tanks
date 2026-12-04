@@ -50,6 +50,10 @@ export const GROUP_LOADERS_FILE = 'src/vehicles/fleetFactory.ts';
  * `canonical` (267): a ledger whose order means nothing, read by a step per id (its rowReads) instead of whole: each row
  * is hashed as canonical JSON (keys sorted), and its frame (the fields beside the rows: a tolerance) is keyed whole into
  * each reading step's tool key, canonically too, so re-serializing or reordering the file moves no key.
+ * `rowReadsOnly` (arch-30): a table the fleet's build reaches that keys only the steps naming it in their rowReads, as
+ * SPEC_COMBAT does (BALANCE). Without it every step that builds a tank keys each id's row of every table the fleet
+ * reaches. Prove it with tools/changed-only/rows-trace.mjs --rows=<table>: every float in the table moved, and a step
+ * whose rows follow without naming the table fails.
  */
 export const TABLES = Object.freeze({
   auxiliaryInventory: { kind: 'module', files: ['src/vehicles/auxiliaryInventory.generated.ts'], exportName: 'AUXILIARY_INVENTORY' },
@@ -482,6 +486,45 @@ export const PER_ID_ACCESSORS = Object.freeze({
 });
 
 /**
+ * (arch-30) A step's rowReads entry: a table's name, or { table, omit } for the table's rows as this step's tool reads them,
+ * without the omitted fields. The omit list is a denylist, so a field added later is keyed until a trace shows the tool
+ * never reads it. The projected rows are keyed under rowReadName(entry), hashed in the table's own convention
+ * (insertion order, or canonical for a `canonical` table) by tools/changed-only/rows-child.mjs.
+ */
+export const rowReadName = (entry) => (typeof entry === 'string' ? entry : `${entry.table}!omit=${[...entry.omit].sort().join(',')}`);
+export const rowReadTable = (entry) => (typeof entry === 'string' ? entry : entry.table);
+/** Every projection the steps name, once each: { name, table, omit }. */
+export function rowProjections(steps) {
+  const out = new Map();
+  for (const step of steps) for (const entry of step.rowReads ?? []) {
+    if (typeof entry !== 'string') out.set(rowReadName(entry), { name: rowReadName(entry), table: entry.table, omit: [...entry.omit].sort() });
+  }
+  return [...out.values()];
+}
+
+/**
+ * (arch-30) A step with `keys: 'rows'` is keyed on its rows alone: inKey = H(schema, toolchain, tool', roster, rows), with
+ * no builder key (no shared core, no groups). It is for a step that builds no tank: what it measures reaches it as rows.
+ *   tool'   the tool's closure walked through the shared core and stopped at the fleet entries and loaders
+ *           (FLEET_ENTRIES, LOADER_FILES) and at the tables: the core code the tool runs is keyed by its code
+ *   rows    its rowReads (a projection where it names one), the spec rest row (each registered spec arrives through the
+ *           entries) and its own inputField tables, for every id on the spec chain. The roster stays in the key.
+ * A rows step whose tool does any of the following is refused, and keyed as a builder step with the reason recorded:
+ *   imports from an entry anything but a side-effect load or a name ROWS_ENTRY_EXPORTS lists;
+ *   reaches a table its rowReads and outputs do not name, or a builder group's file;
+ *   runs where the spec rows are absent (the balance pass back in the core).
+ * The entries' data closure (registered specs, tables, group modules registering their builders) loads too. That nothing
+ * from it runs or is read unkeyed is a runtime proof (tools/changed-only/rows-trace.mjs): after the tool calls
+ * fleetLoaded() (tools/changed-only/fleet-loaded.mjs), every function that runs lies in tool' or outside the repository,
+ * and moving the rows of any table it does not name moves none of its rows.
+ */
+export const ROWS_ENTRY_EXPORTS = Object.freeze({
+  // the roster and the registered specs, data the roster key and the spec rows cover (rows-trace's receipt checks that
+  // each is data, not a function)
+  'src/vehicles/specs.ts': Object.freeze(['ALL_TANK_IDS', 'SAVED_TANK_IDS', 'TANK_SPECS']),
+});
+
+/**
  * The fleet balance pass (266, Main: a balance merge re-keyed every generator step on every id through the shared core,
  * though ~19 ids' outputs moved). fleetRegistration.ts applies it to the registered specs and nothing else imports it,
  * so what it does reaches a tool only through those specs. It leaves the core, and each id's registered spec is keyed as
@@ -567,6 +610,8 @@ export function gpuChunks(step, list) {
  *           reason becomes a stamp ({ code, files } or null; tools/changed-only/fingerprint.mjs recordStep); neither keyed
  *   chunkS, perIdS  a GPU step's capture-lock holds: at most chunkS seconds of estimated work, and at most the tool's
  *           BROWSER_ID_CAPS ids per browser (gpuChunks); none of them is keyed
+ *   rowReads tables (or projections, rowReadName) the tool reads at the id it measures, keyed per id
+ *   keys    (arch-30) 'rows': keyed on its rows alone, with no builder key (ROWS_ENTRY_EXPORTS says when it holds)
  */
 export const STEPS = Object.freeze([
   {
@@ -816,7 +861,7 @@ export function chainSelection(steps, worldSteps, { only = null, noGpu = false, 
 const KEYED_FIELDS = ['name', 'device', 'tool', 'entries', 'flags', 'full', 'scoped', 'outputs', 'files', 'reads', 'excludeReads'];
 /** Keyed fields added after schema 1: part of the definition only when a step sets them (so adding one to the table does
  *  not move every step's key). */
-const LATE_KEYED_FIELDS = ['writes', 'universe', 'donors', 'rowReads'];
+const LATE_KEYED_FIELDS = ['writes', 'universe', 'donors', 'rowReads', 'keys'];
 
 /** The step's definition as data (functions applied to a fixed probe), for its key: any edit marks the step's ids. */
 export function stepDefinition(step) {

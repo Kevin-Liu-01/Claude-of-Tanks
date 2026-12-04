@@ -15,17 +15,17 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2022 | 438.9 |
+| KEEP | 2024 | 439.2 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 697 | 1249.1 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2720 | 1688.3 | 284.1 |
-| After: the default tier | 2022 | 438.9 | 71.4 |
+| Before: every receipt (npm test without the tiers) | 2722 | 1688.6 | 284.2 |
+| After: the default tier | 2024 | 439.2 | 71.4 |
 
-Default tier: 26.0 % of the whole registry's CPU; 47.9 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.5 min pool, 18.6 min browser receipts.
+Default tier: 26.0 % of the whole registry's CPU; 48.0 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.5 min pool, 18.6 min browser receipts.
 
 ## Manual suites
 
@@ -849,7 +849,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (2022)
+## KEEP (2024)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -888,8 +888,8 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/game/deathFlowExits.selftest.mjs` | 85 | KEEP | game flow, 85 s: 2026-11-02 audit round 5 U4: every exit that ends the player's death flow (a teardown, a fresh or left Watch s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/profiles/m3a2Bradley.selftest.mjs` | 84 | KEEP | vehicle rule, 84 s: 268: the M3A2 under the classic turret (its photo packet fixture) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/profiles/australia.selftest.mjs` | 83 | KEEP | vehicle rule, 83 s: release 269 (owner: "flesh out south african and australian tank trees"): the Australian line's M113s, Leopard | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/fx-light-root-warm.browser.selftest.mjs` | 82 | KEEP | GPU regression, 82 s: fx-light-root-281 (ruinspires-gpu-step-281: stale batches under the fx veil drew in every entry cohort): a mes | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/collisionManifestCodec.selftest.mjs` | 82 | KEEP | the committed collision shards decode bit for bit (generated-output guard, ~82 s) | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/fx-light-root-warm.browser.selftest.mjs` | 82 | KEEP | GPU regression, 82 s: fx-light-root-281 (ruinspires-gpu-step-281: stale batches under the fx veil drew in every entry cohort): a mes | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/selftest-scans.selftest.mjs` | 82 | KEEP | listing receipts select and key on what they list (must-keep: changed-only guard) | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/swordBots.selftest.mjs` | 81 | KEEP | server service, 81 s: 2026-12-02 (sword-tanks-281): bots play Sword Tanks to a verdict on four seeds, every tank strikes, blades out | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/crushPress.selftest.mjs` | 81 | KEEP | simulation rule, 81 s: 2026-11-02 audit M6: the crush press is the battle's, per hull and record, on both drivers | default tier (npm test, the release gate; lane mode by its closure) |
@@ -1112,6 +1112,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/object3d-assert-lint.selftest.mjs` | 16 | KEEP | no equality asserts on three.js objects (must-keep: lint) | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/receipt-wait.selftest.mjs` | 16 | KEEP | tool contract, 16 s: arch-38: waits bounded by the time a receipt had (starver controls) | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/studio-example-scenarios.selftest.mjs` | 16 | KEEP | tool contract, 16 s | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/changed-only/rows-trace.selftest.mjs` | 16 | KEEP | test, gate or release tooling, 16 s: The rows keys' runtime proofs (tools/changed-only/rows-trace.mjs, arch-30) bite on a fixture fleet whose tools | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.allyYield.selftest.mjs` | 15 | KEEP | game flow, 15 s: 268 (Main item 10b): exactly one hull of an ally pair yields; the follower in a following pair, whatever the i | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.driveOwner.selftest.mjs` | 15 | KEEP | game flow, 15 s: 2026-11-02 audit M7: the drive owners, doctrine starts and drive layers run from declared tables in the old or | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/gunshipAirframeLoadFailure.selftest.mjs` | 15 | KEEP | game flow, 15 s: 2026-11-02 audit R6 (review round 2): a failed airframe chunk is asked past the policy's backoff by its sync a | default tier (npm test, the release gate; lane mode by its closure) |
@@ -1341,6 +1342,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/game/strikeOrder.selftest.mjs` | 6.3 | KEEP | game flow, 6.3 s: 2026-11-11 (air-support-runs-272): the strike order is the authority's verdict, never a stale lock or a guess | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/garageOpenState.selftest.mjs` | 6.3 | KEEP | interface contract, 6.3 s: 2026-11-02 audit F5: the Garage's one open state, the epoch its lazy openers check, the shared ready wait | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/maps/mapBuildScopes.selftest.mjs` | 6.3 | KEEP | world rule, 6.3 s: 2026-11-02 audit R1: kit build slots in one registry, asserted at yields; no cross-build latches | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/changed-only/rows-keys.selftest.mjs` | 6.1 | KEEP | test, gate or release tooling, 6.1 s: arch-30: the rows key mode (a step that builds no tank keyed on its rows alone) on a fixture fleet: a projecti | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/audioEngine.selftest.mjs` | 6.0 | KEEP | audio contract, 6.0 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/countdownAudio.selftest.mjs` | 6.0 | KEEP | audio contract, 6.0 s: 2026-10-14: the countdown is heard (the hull, the tanks, the world, once; 3-2-1 and one horn, solo and network | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/voiceTriggers.selftest.mjs` | 6.0 | KEEP | audio contract, 6.0 s: Every crew line has a game moment that asks for it, and the moments a player cares about are heard (owner 2026 | default tier (npm test, the release gate; lane mode by its closure) |

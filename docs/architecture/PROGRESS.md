@@ -621,6 +621,111 @@ One entry per round: what was found, what changed, the checks run and what the p
   - Brotli: game and cn −291 B, pad −69, gallery +49, 404 +25, home +11, docs −2. The budget check passes.
   - Nothing player-visible.
 
+## Round 30: arch-30, a step that builds no tank is keyed on its rows alone (281, 2026-12-01)
+
+- The class, measured by seat-search-279 on 280's tools: one re-seat marked every per-id step, the GPU steps included, on
+  all 313 tanks. Each step keys every table the fleet's build reaches (fingerprint.mjs `buildReadTables`), and the crew
+  seats sat in the anatomy rows. The fit itself (about 460 CPU-min over the fleet) builds no tank, yet it was keyed on
+  the shared core and every builder group on the id's chain.
+- Ruling (Main, 2026-12-01). The seats get their own table and step, which the seat lane builds. Arch builds the key
+  machinery, under four conditions: runtime proof, not only static; the declared rows alone; the roster and the spec
+  chain kept; and the mode joins the step definition, with the rekey bootstrapping the step.
+- Mechanism (tools/changed-only):
+  - `keys: 'rows'` (steps.mjs ROWS_ENTRY_EXPORTS): inKey = H(schema, toolchain, tool', roster, rows).
+    - tool' walks the tool through the shared core and stops at the fleet entries and loaders.
+    - rows are its rowReads and the spec rest row, over the spec chain.
+  - A tool that imports more than a listed data lookup from an entry is refused and keyed as a builder step, with the
+    reason in `rowsRefused`. So is one that reaches a group file or an unnamed table, or runs with no spec rows.
+    - Main's wording was "run on every id". Builder keys are the same fallback, sound and narrower.
+  - `rowReads` may name a projection, `{ table, omit }`, a denylist. rows-child hashes it in the table's own convention.
+  - TABLES `rowReadsOnly`: a build-read table that keys only the steps naming it, the SPEC_COMBAT pattern.
+  - `keys` joins the step definition. KEYS_273/274/279 key every step with its builders, so `rekeyManifest` leaves a rows
+    step due on every id (its bootstrap).
+  - The runtime proofs live in `rows-trace.mjs`:
+    - `--coverage`: once the tool calls `fleetLoaded()` (fleet-loaded.mjs, v8.takeCoverage), every function that runs
+      must lie in tool' or a keyed table. This catches what a static walk cannot, such as a builder function an entry
+      registered in a core registry.
+    - `--rows=<table>[:fields]` moves every non-integer number in the table (rows-perturb.mjs). A step whose rows follow
+      must key what moved. `--rows=crewSeats` is the seat trace, and `--rows=unnamed` moves every table a rows step does
+      not key.
+- Receipts, pass rules written first (~/cot-lanes/arch-governance/r30/PASS-RULES.md):
+  - `rows-keys.selftest` (R1–R12) runs on a fixture fleet whose rows come from rows-child itself:
+    - a plateFits or eraPlates edit marks no crew id (control: reading the whole row, it marks a1 and a2);
+    - a turretRing edit marks a1 and a2, the ids built on it;
+    - a builder edit marks no crew id, and a core edit inside tool' marks every id, outside it none;
+    - a crew edit marks no other step (rowReadsOnly);
+    - control: keyed on the tool alone, the turretRing edit is missed;
+    - every refusal falls back to builder keys and names its cause;
+    - the rekey bootstraps the step.
+  - `rows-trace.selftest` (R14–R15) has planted controls:
+    - a builder hook run through a registry, and a tool that never marks, both fail;
+    - an omitted field moves nothing, while a planted read of it fails;
+    - the seat trace fails a builder step that follows the crew rows unnamed.
+    - It also checks that the listed entry names are data.
+  - `fleet-partition.selftest` holds every rows step to its mode on the real tree. It is vacuous on main, which has no
+    rows step yet.
+- Proven on the seat branch (item/seat-search-279 5b3fff95bf), merged onto a detached probe and thrown away:
+  - As committed (`rowReads: [SPEC_COMBAT]`), the partition clause refuses crewSeats, naming `auxiliaryRoofGuns` and
+    `combatAnatomy`. The tool's entry imports pass the allowlist (the tankFactory load and `ALL_TANK_IDS`).
+  - With `rowReads: [{ table: 'combatAnatomy', omit: ['plateFits', 'eraPlates'] }, SPEC_COMBAT, 'auxiliaryRoofGuns']`
+    and crewSeats `rowReadsOnly`, the mode holds on all 313 ids.
+  - With a `fleetLoaded()` mark added to gen-crew-seats, coverage on m1a1 finds nothing outside tool'.
+  - Moving every plateFits and eraPlates number (769,654) leaves m1a1's seats unchanged. Moving turretRing moves them,
+    and they are keyed.
+- Owed by the seat lane, before its bootstrap records keys:
+  - the rowReads above, `rowReadsOnly` on crewSeats, and the `fleetLoaded()` call;
+  - `rows-trace --rows=crewSeats` over the CPU steps on a sample;
+  - `--rows=unnamed --coverage` for crewSeats.
+- Results, uncached:
+  - `npm run test:lane`: 68 of 69 receipts pass. The one red, selftest-tiers, wants `node tools/test-audit.mjs --write`
+    for the two new receipts, which integ runs at merge.
+  - Every changed-only receipt passes. `fresh.selftest` reads all 11 steps × 313 ids as current against the committed
+    fingerprints, so no existing key moved.
+  - The warranted manual checks pass: `test:heavy -- fleet --only=balance-keys` and
+    `test:heavy -- world --only=destruction-slab-kinds`.
+  - Typecheck and oxlint are clean.
+
+## Round 30b: arch-30 follow-up, rows keys read what is read, and the rows proof reaches the page (281, 2026-12-01)
+
+Two items from the seat lane, relayed by Main. The first blocked the seat lane's bootstrap; the second is a proof gap.
+
+1. Data the core only names, keyed as a rows step's inputs.
+   - On the seat branch (302710d6e5), `tank:regen:changed --dry-run` refused crewSeats at preflight. Three source GLBs
+     named in docs/references/source-assemblies/20260919/object695_x.json were "absent (needed by crewSeats)"; none of
+     them exists anywhere.
+   - Cause: the rows walk goes through the shared core and kept every file a core module names. The builder keys leave
+     those out (`coreSet` drops mention-only data, source models among them), because a fleet module cannot read a file.
+   - Fix: a rows step keys a file the tool reaches only through the core exactly when the core key would (`coreSet`).
+     What the tool itself names stays its input.
+   - `rows-keys.selftest` R16: a core module naming a missing source model leaves it out of the crew step's inputs.
+     Control: the rows tool naming it keeps it. The receipt fails on arch-30's keys, naming the GLB.
+   - On the seat branch with this `fingerprint.mjs`, the dry run's preflight finds 0 problems, and crewSeats reads
+     "full 313 (never recorded)", its bootstrap.
+2. The rows proof stopped at the tool's process, and at table rows.
+   - `rows-perturb.mjs`, a Node load hook, moved a table only inside the tool's process. A GPU step's page, served by Vite
+     from the files, never saw the move, so centering and icons read "does not follow" whatever the table.
+   - It also compared table rows only, while icons writes public/icons/**.
+   - On the seat branch the icons do follow the seats: m1a1's crew anchors and its _crew_side and _modules_side images
+     moved.
+   - Fix (cutover; rows-perturb.mjs deleted): `rows-move.mjs` rewrites the table's file for the moved run and puts it
+     back byte for byte. The same self-contained shift is written into a module table, and a json table is rewritten.
+     So the tool, its children and a page read the same moved rows.
+   - rows-trace judges what a step writes: its table rows, and the bytes of its files and `writes`. Those are
+     snapshotted once and restored after every run.
+   - A GPU step runs inside a render hold. `--rows=unnamed` covers json tables too.
+   - `rows-trace.selftest` R17: a step whose drawing happens in a child the tool's hooks never reach (a clean
+     environment, standing for the page), writing public/icons/<id>.json from the crew rows, fails until its rowReads
+     name crew. Control: named, it passes. Its files and the table are put back. On the same planted step the old trace
+     moved 0 numbers and passed.
+   - With this, rowReadsOnly tables are proven for GPU steps as they are for CPU steps: the seat trace (`--rows=crewSeats`)
+     can now catch icons, which the seat lane is adding crewSeats to.
+- Results:
+  - `npm run test:lane` passes 60 receipts with 0 own reds. selftest-tiers is inherited from arch-30, which also owes
+    TEST-AUDIT.
+  - fresh.selftest reads 11 steps × 313 ids current, so no builder step's key moved.
+  - test:recommend's `fleet --only=balance-keys` and `world --only=destruction-slab-kinds` pass.
+  - Typecheck and oxlint are clean.
+
 ## Round 31: arch-31, generated records nothing re-ran (T-gen-4, first batch, 2026-12-01)
 
 - The class: committed records a tool wrote once, which no step, receipt or suite ever re-ran. They went stale without
