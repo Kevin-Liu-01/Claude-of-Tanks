@@ -96,7 +96,9 @@ try {
   assert.doesNotMatch(anatomyTool, /crew-seat-fit|seatsFor|fitCrewSeats|placeModules/, 'gen-combat-anatomy never runs the fit');
   const seatTool = readFileSync(new URL('./gen-crew-seats.mjs', import.meta.url), 'utf8');
   assert.match(seatTool, /crewSeatOutputFiles\(rows, FLEET_GROUP_BY_ID,/, 'gen-crew-seats writes through crewSeatOutputFiles');
-  assert.match(seatTool, /incumbent: CREW_SEATS\[id\]\?\.crewSeats/, 'its committed seats are the fit\'s incumbent');
+  // (seat-fixpoint-282) the committed seats are the first pass's incumbent; each later pass takes the one before's seats
+  assert.match(seatTool, /fitToFixedPoint\(\(incumbent\) => fitCrewSeats\([^;]*\{ incumbent \}\), CREW_SEATS\[id\]\?\.crewSeats \?\? null, \{ id \}\)/,
+    'its committed seats are the fit\'s first incumbent, refitted to its fixed point');
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
