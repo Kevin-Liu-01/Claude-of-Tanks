@@ -29,6 +29,7 @@ import { uniqueIds } from './id-list.mjs';
 import { anatomyRows, crewSeatOutputFiles } from './combat-anatomy-files.mjs';
 import { readPartRows, writePartRows } from './changed-only/parts.mjs';
 import { journaled, partJournal } from './changed-only/part-journal.mjs';
+import { fitToFixedPoint } from './crew-seat-fixpoint.mjs';
 import { FLEET_GROUP_BY_ID } from '../src/vehicles/fleetManifest.ts';
 import { enableCombatAnatomyMeasurementMode } from '../src/vehicles/combatAnatomyMeasurementMode.ts';
 
@@ -87,8 +88,11 @@ function seatsFor(id) {
   if (!probe) throw new Error(`[${TOOL}] ${id}: no authored combat anatomy to seat the crew in`);
   finalizeCombatAnatomy(probe, calibration);
   const ring = calibration.turretRing ?? null;
-  const crewSeats = fitCrewSeats(probe, INTERNAL_LAYOUT_BY_TANK[id]?.layoutKey ?? null, ring,
-    { incumbent: CREW_SEATS[id]?.crewSeats ?? null });
+  // fitted from its own output until a pass reproduces its incumbent (crew-seat-fixpoint.mjs): every row written is a
+  // fixed point, and --check (incumbent: the committed row) refits a current row in one pass
+  const { seats: crewSeats, passes } = fitToFixedPoint((incumbent) => fitCrewSeats(probe,
+    INTERNAL_LAYOUT_BY_TANK[id]?.layoutKey ?? null, ring, { incumbent }), CREW_SEATS[id]?.crewSeats ?? null, { id });
+  if (passes > 1) console.log(`[${TOOL}] ${id}: the crew fit reached its fixed point in ${passes} passes`);
   const drawn = new Set((calibration.moduleShapes || []).map((receipt) => `${receipt.module}|${!!receipt.turretLocal}`));
   const { seats: moduleSeats, report } = placeModules(probe, crewSeats, { drawn, ring, hitShapes: moduleHitShapes });
   // a sketch that lies largely outside its armour, or has almost no room, is wrong data: the pass keeps what fits, and

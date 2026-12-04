@@ -782,8 +782,8 @@ const RELAX_COST = 1000;
 // `incumbent`) costs RISE_COST more. Under RELAX_COST over a crew (six seats), so the fewest relaxations still come first;
 // over any crew's clearance, distance and posture (six seats, each under UNCLEAR_COST + 5 m: 36 < 100), so where the
 // crew's total relaxation is the committed total the committed seat-by-seat assignment is kept (a crew never trades one
-// seat's relaxation for another's). The committed rows the fit writes are its own incumbent next time: the fit is a
-// fixed point.
+// seat's relaxation for another's). gen-crew-seats refits each tank from its own output until a pass reproduces it (else
+// it throws: crew-seat-fixpoint.mjs), so every committed row is a fixed point; one pass from another incumbent need not be.
 const RISE_COST = 100;
 const CLEARANCE_M = 0.02;
 // (279) 1.0 m: the smallest of the values swept (0.3, 0.5, 1.0) under which no seat clear in its committed row is

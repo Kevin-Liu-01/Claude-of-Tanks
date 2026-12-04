@@ -691,6 +691,7 @@ export const MANUAL_SUITES = Object.freeze({
     'tools/chieftain10-collision.selftest.mjs',
     'tools/crew-seat-gun-relax.selftest.mjs', // 282 (seat-search-279): where no seat clears the gun, the fit takes the shallowest (m41a3, planted)
     'tools/crew-seat-t95-heap.selftest.mjs', // 282 (seat-search-279): t95's crew fit inside a 3 GB heap (hull gun chords)
+    'tools/crew-seat-fixpoint.selftest.mjs', // 282 (seat-fixpoint-282): a tank's crew fit runs to its fixed point (cv9040c, ~70 s)
     'tools/hitbox-fit-census.selftest.mjs', // hitbox-fit-274: no plate or housing floats off its drawn build (the pinned ids)
     'tools/plate-fit-dressing.selftest.mjs', // 280: a camouflage suit is never a layer's part (the plate fit's dressing mask)
     'tools/hull-contact-census.selftest.mjs',

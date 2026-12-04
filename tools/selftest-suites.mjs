@@ -3512,6 +3512,7 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-12-03 (seat-search-279, 282): t95's crew fit completes inside a 3 GB heap (gun chords kept only for a candidate
     // resolved past "modules"; manual tanks suite, ~3-4 min of one fit in a child)
     'tools/crew-seat-t95-heap.selftest.mjs',
+    'tools/crew-seat-fixpoint.selftest.mjs',
     // 2026-10-30 (crew-side 266): +X is the vehicle's left; every side-named station on its side, no ring crossings, no
     // crew or module hit shape inside another module (default tier: the fleet's finalized anatomy, no builds)
     'src/vehicles/internalPlacement.selftest.mjs',
