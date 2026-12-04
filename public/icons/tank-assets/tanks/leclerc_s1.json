@@ -1403,7 +1403,7 @@
       }
     ]
   },
-  "geometryHash": "0621d128",
+  "geometryHash": "845242f8",
   "metadataHash": "ee255e15",
   "presentationAnchor": {
     "xM": 0.003,
@@ -1464,15 +1464,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22038,
-      "sha256": "9753ae78f577139f636f1ffebe6af984ad542f233f0e80bb6acdd8c8ab5308ae",
+      "bytes": 22070,
+      "sha256": "dd7ee232c4fd8aa7853652d0c31f6a5628a58143033906a4180c446df5531cb4",
       "thumbnail": {
         "file": "thumbs/leclerc_s1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
         "bytes": 9460,
-        "sha256": "519929ff8ed68adece9536ca684066f22bb149e7527fe5acabc5070d65bb2346",
+        "sha256": "5684f1f29913cd280cb29c9e2b1d6e33d15cbe18849fdbb9824010daa553d334",
         "frame": [22,120,227,249]
       }
     },
@@ -1481,16 +1481,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9520,
-      "sha256": "19e3d1d96b7db1b693fb747b31c41770126cdc3367534ff4819a0a969a16d616"
+      "bytes": 9508,
+      "sha256": "a18da0400a6a939fdd6bc458e3434020cda2ec835f2154dbbf4dfeba9021e349"
     },
     "side": {
       "file": "leclerc_s1_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 7832,
-      "sha256": "2c9f4c0bb0dac38a000fcc2ca450808b9b6787b81a02d220ed7d975574c20180"
+      "bytes": 8016,
+      "sha256": "01ad306408b6a4a488e658bc4043c40b0b593ee0c4a10493be89273f4aab5763"
     },
     "topSilhouette": {
       "file": "leclerc_s1_top_silhouette.png",
@@ -1505,32 +1505,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 3815,
-      "sha256": "ae4bbc6643b2b6dc43c096d3c4655cb81fc2e0a6b525e52f982b39021962417b"
+      "bytes": 3812,
+      "sha256": "e2b7c97a93e24c16b87a78b0f90ffc4c682680e2ee764e230c1c2e693a0ff596"
     },
     "armorSide": {
       "file": "leclerc_s1_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21918,
-      "sha256": "e2448ce6f1f6c6abb2d23185386e6a5e111a44819a6592864e0850049dfaa46b"
+      "bytes": 21942,
+      "sha256": "3c9b8e1b43d3fd379138fec67617d527a496fb9d85abfceb31f5fd47385caa58"
     },
     "modulesSide": {
       "file": "leclerc_s1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22134,
-      "sha256": "fdc6a067024b9cca1b610e8989824d77a73ef3bb5fa8d3850c4e714beb6a27d5"
+      "bytes": 22094,
+      "sha256": "d851f623897d204ccee05d2439d1b3751f20f2897d2b22cb3a0ddb3429523ab2"
     },
     "crewSide": {
       "file": "leclerc_s1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19318,
-      "sha256": "bc600ee869bac061de96ec62547f36d7573083f9e549b14b6caba56339e639bd"
+      "bytes": 19360,
+      "sha256": "f028f37001c35592d116ff1e317046f6441445f33ff7d7fee0e07196a1ed0a0d"
     },
     "markings": {
       "file": "leclerc_s1_markings.png",

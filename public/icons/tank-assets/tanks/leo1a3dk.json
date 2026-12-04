@@ -877,15 +877,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24546,
-      "sha256": "a79310bc733d00951642fdcea1400f124e6fa64fc893c3d433afb02e68033576",
+      "bytes": 24226,
+      "sha256": "271bdedad9bb5bc3663d07b01ad7eab6195763d1b20ec363eeb15a8660e02b8e",
       "thumbnail": {
         "file": "thumbs/leo1a3dk_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10572,
-        "sha256": "8e30c5be218a02c5fc9f7c3a8c5cfc59704cd7a600e43507f5a9f1f618417c99",
+        "bytes": 10346,
+        "sha256": "9eac998d1eeed3ead442c44361b86365eec18c25c6a971ab29c841bb4ed71e19",
         "frame": [21,113,227,249]
       }
     },
@@ -894,16 +894,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9080,
-      "sha256": "967e4ff72195e0aecaeb3cc267de12e1fbd70a61dd9a4385c10c1145d12673cb"
+      "bytes": 8462,
+      "sha256": "6bd8ef41be0b113acb1fd25db6195641b8425e80e6687cbb112e9de64b21e8ca"
     },
     "side": {
       "file": "leo1a3dk_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10304,
-      "sha256": "bad6390fe8a26680300c98ea8ce96b1f66942240a622d9d1be3e918198393016"
+      "bytes": 9918,
+      "sha256": "e8cc2ad983a1a66f4271e1af51984613997fb9eb9dade1cd60b5978de48a61d3"
     },
     "topSilhouette": {
       "file": "leo1a3dk_top_silhouette.png",
@@ -926,24 +926,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20896,
-      "sha256": "8031a50c0fd1b4639c403e90423c7ed6c05ddfad002858c06f2ae65149f2c09b"
+      "bytes": 20540,
+      "sha256": "e9d13c5f4ca3356f3b9e6995362810664db1c7e304142938bec41c4c8670c497"
     },
     "modulesSide": {
       "file": "leo1a3dk_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23636,
-      "sha256": "76dc0a20b296b7fc7070bfe3ffe723fc83873e88b6535a72a328e50a111a0265"
+      "bytes": 23250,
+      "sha256": "0a43e1eb35162984be9e97d49c572cce3e10ceee16ea3f66177bfb378afb0f94"
     },
     "crewSide": {
       "file": "leo1a3dk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21090,
-      "sha256": "ebe001e117de597c46a7bda04010c0a7365070e519face9c569063d28af44ce6"
+      "bytes": 20832,
+      "sha256": "74b246399984de60e1650af0f789182614ea48c909126367e1032a4915dc0c11"
     },
     "markings": {
       "file": "leo1a3dk_markings.png",
