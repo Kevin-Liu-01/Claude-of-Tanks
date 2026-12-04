@@ -15,17 +15,17 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2022 | 437.5 |
+| KEEP | 2022 | 438.9 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 697 | 1249.1 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2720 | 1686.9 | 283.9 |
-| After: the default tier | 2022 | 437.5 | 71.2 |
+| Before: every receipt (npm test without the tiers) | 2720 | 1688.3 | 284.1 |
+| After: the default tier | 2022 | 438.9 | 71.4 |
 
-Default tier: 25.9 % of the whole registry's CPU; 47.8 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.3 min pool, 18.6 min browser receipts.
+Default tier: 26.0 % of the whole registry's CPU; 47.9 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.5 min pool, 18.6 min browser receipts.
 
 ## Manual suites
 
@@ -888,6 +888,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/game/deathFlowExits.selftest.mjs` | 85 | KEEP | game flow, 85 s: 2026-11-02 audit round 5 U4: every exit that ends the player's death flow (a teardown, a fresh or left Watch s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/profiles/m3a2Bradley.selftest.mjs` | 84 | KEEP | vehicle rule, 84 s: 268: the M3A2 under the classic turret (its photo packet fixture) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/profiles/australia.selftest.mjs` | 83 | KEEP | vehicle rule, 83 s: release 269 (owner: "flesh out south african and australian tank trees"): the Australian line's M113s, Leopard | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/fx-light-root-warm.browser.selftest.mjs` | 82 | KEEP | GPU regression, 82 s: fx-light-root-281 (ruinspires-gpu-step-281: stale batches under the fx veil drew in every entry cohort): a mes | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/collisionManifestCodec.selftest.mjs` | 82 | KEEP | the committed collision shards decode bit for bit (generated-output guard, ~82 s) | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/selftest-scans.selftest.mjs` | 82 | KEEP | listing receipts select and key on what they list (must-keep: changed-only guard) | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/swordBots.selftest.mjs` | 81 | KEEP | server service, 81 s: 2026-12-02 (sword-tanks-281): bots play Sword Tanks to a verdict on four seeds, every tank strikes, blades out | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2867,7 +2868,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/battle-retention-probe.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: webcontent-diet-278: the retention probe's verdict (world A released, its control retained) | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/build-loop-yield.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: roadlife-retention-277: a WeakRef target built in an await-only loop stays alive until betweenBuilds() ends th | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/changed-only/dependents.selftest.mjs` | 0.0 | KEEP | test, gate or release tooling, 0.0 s: arch-26: a dependent that renders (the garage atlas) writes inside a bounded render hold; the others as CPU ch | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/fx-light-root-warm.browser.selftest.mjs` | n/a | KEEP | GPU regression, n/a s: fx-light-root-281 (ruinspires-gpu-step-281: stale batches under the fx veil drew in every entry cohort): a mes | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/hud-chase-bands-drift.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: guidance-pointers-276: the recorded chase bands' stale check (a fresh capture within a few px, or --check fail | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/media-production/loopWrap.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: The hover loops' seamless wrap (loopWrap.mjs). Control: a take whose emitter runs on its own clock (period 1.3 | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/media-production/mapsR1Lenses.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: 2026-11-30 (map-landmarks-280): the picker's 33 saved lenses (each MapId has one; the loop derived from it, pe | default tier (npm test, the release gate; lane mode by its closure) |
