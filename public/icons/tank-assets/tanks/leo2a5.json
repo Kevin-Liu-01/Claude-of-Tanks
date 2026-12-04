@@ -1359,7 +1359,7 @@
       }
     ]
   },
-  "geometryHash": "c5d3eeaa",
+  "geometryHash": "747e65b9",
   "metadataHash": "479d88c4",
   "presentationAnchor": {
     "xM": 0.0022,
@@ -1420,39 +1420,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24580,
-      "sha256": "751aaa9cdb4651afbe2d3a4d22737527a67301e762ab690ab3dd65ac1bd3e2bd"
+      "bytes": 24538,
+      "sha256": "034cd57c21f7062b2a243f89c70e905435f6298378de58c6951772e65ff42bfd"
     },
     "modulesSide": {
       "file": "leo2a5_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23724,
-      "sha256": "b39e97a76d56ee6daa50c7fa8d1d4a8e58f160b605d57ca13693a3f2a3e9c81e"
+      "bytes": 23704,
+      "sha256": "8c5449ee2d313663dd7c562a724b898b1bacfb29d5edb036abc26a12a66c7437"
     },
     "crewSide": {
       "file": "leo2a5_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20970,
-      "sha256": "e931097e72ea97cb81169e1fe99f1f6f8882504100272d6224d95c1ddbef4ef0"
+      "bytes": 20960,
+      "sha256": "31d4d54b54a31fb560d3d3d8fb43672efaa3efbd5c8dbcc37f7c9a39e1822385"
     },
     "angle": {
       "file": "leo2a5_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29716,
-      "sha256": "f2587ecd17ae745fc363845ee715eb2957088ce239485c89eb92fca423e285b4",
+      "bytes": 29700,
+      "sha256": "4feff57fba744196480668cd788e5bb601fd22de9f1f54e107281322dbeaef8e",
       "thumbnail": {
         "file": "thumbs/leo2a5_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11298,
-        "sha256": "9c3a1b25fc4047ac656e1f58fd07d77be82bd20d868ff9dcd2dab59f9fbea4f0",
+        "bytes": 11296,
+        "sha256": "3774d4e6338ee33e481a9019211d350ed08b653b7696abe5cdefa04cee74f841",
         "frame": [23,105,225,250]
       }
     },
@@ -1461,16 +1461,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18188,
-      "sha256": "cb6f7ee87420216ace7107733143f30a58123ff8dfcb5ddd4a850d285633bfd7"
+      "bytes": 18190,
+      "sha256": "40adcce7a3e71bf0d0d2df67a41483e6a5e4eda21fb3c8257326f331a77fed31"
     },
     "side": {
       "file": "leo2a5_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14426,
-      "sha256": "8fa3623b28f33146cd78a988c53579473949801d623fa756f583dad9d3aa7c02"
+      "bytes": 14402,
+      "sha256": "525bf8db4ed4b9ffe268cbbf12b8bd805f66467f4bd4c5314141b5d966fdc71d"
     },
     "topSilhouette": {
       "file": "leo2a5_top_silhouette.png",
@@ -1485,8 +1485,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5216,
-      "sha256": "f002026b210c12cd0ce1926b7e2db23e249a6823f8e5e66f77a9ba3dd13a4605"
+      "bytes": 5215,
+      "sha256": "8799aa16f93b890cedad5c484ddb78fc332b5e1fcf6c540757b8ed14136a5cfb"
     },
     "markings": {
       "file": "leo2a5_markings.png",

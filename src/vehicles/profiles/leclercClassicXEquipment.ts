@@ -132,7 +132,8 @@ function tube(P: TankBuilderPort): void {
   const ring = new THREE.LatheGeometry([[.124, 5.31787], [.1342315, 5.31787],
     [.1342315, 6.246341], [.124, 6.246341], [.124, 5.31787]]
     .map(([r, z]) => new THREE.Vector2(r, z)), P.q ? 48 : 32).rotateX(Math.PI / 2);
-  classicGun(P, 'gun', ring, .0056525, 1.9602115, 0);
+  // centred on the tube (gun-collar-fleet-280 R1 batch, Main 2026-12-03: the source station put it 3.4 mm high)
+  classicGun(P, 'gun', ring, D.trunnion[0], D.trunnion[1], 0);
   P.muzzleZ = D.muzzleZ - D.trunnion[2];
 }
 

@@ -213,11 +213,17 @@ function a5Evacuator(P:TankBuilderPort,d:Datum): void {
   // Source radial section witnesses distinguish the narrow rear collar
   // from the eccentric evacuator. The generic centered cone began too far
   // aft, removing the lower collar and lifting the forward taper off bore.
+  // The round collars fore and aft of it ride the bore (gun-collar-fleet-280 R1 batch, Main 2026-12-03: the source rays
+  // put their centres 3 mm under it; only the evacuator is eccentric), each grown in height by that offset so its
+  // underside stays where the source put it, its width held (the underside rule: at their measured radii the depression
+  // floors moved; grown in width too, the sides came closer to the hull). Below the old centre each new section lies
+  // inside the old one; the top stands 6.3 mm over the measured 2.12760.
+  const onBore=([z,y,rx,ry]:readonly number[]):number[]=>{const o=d.trunnion[1]-y;return [z,d.trunnion[1],rx,ry+o];};
   const rows=[
-    [3.278,1.99475,.1328,.13285],[3.420,1.99475,.1328,.13285],
+    onBore([3.278,1.99475,.1328,.13285]),onBore([3.420,1.99475,.1328,.13285]),
     [3.516,2.0366,.1781,.1767],[3.900,2.0365,.1781,.1766],
     [3.950,2.0256,.17555,.1657],[4.000,2.00075,.14515,.14085],
-    [4.025,1.9948,.1322,.1322],[4.125,1.99475,.1307,.13175],
+    onBore([4.025,1.9948,.1322,.1322]),onBore([4.125,1.99475,.1307,.13175]),
   ];
   const sections=rows.map(([z,y,rx,ry])=>({z:z-d.trunnion[2],
     ring:Array.from({length:32},(_,i)=>{
