@@ -47,8 +47,8 @@ const DATA_FIXES = Object.freeze({
 // (274: the S-tank family's casemate gun box, pinned here for the 103A, 103B and UDES 03, now lands on the drawn axis;
 // sweden.ts siegeArmor authors it in the pre-reconcile frame)
 // (282, seat-search-279: the whole-fleet seat fit seats cv90105_tml's turret gunner inside its armour, so its pin, Main
-// 275.0's "gunner head inside turret_cupola structure cell", is off; tools/module-visual-align-probe.mjs keeps its
-// VOLUME_OUT_ACCEPT tolerance until that browser probe re-measures it)
+// 275.0's "gunner head inside turret_cupola structure cell", is off, and tools/module-visual-align-probe.mjs's accept for
+// it with it: the probe measures its overflow 0.04 m, under its 0.15 m tolerance)
 const VOLUME_DATA_FIXES = Object.freeze({});
 /** module-visual-align-probe's TOL. */
 const VOLUME_TOL_M = 0.15;
