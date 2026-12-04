@@ -605,7 +605,7 @@ async function startInProcessServer() {
       if (actor.loop.running) await new Promise((resolve) => batchWaiters.push(resolve));
       return { stats: actor.stats(), clients: actor.clientStats() };
     },
-    async memory() { if (typeof globalThis.gc === 'function') globalThis.gc(); return process.memoryUsage().rss; },
+    async memory({ collect = true } = {}) { if (collect && typeof globalThis.gc === 'function') globalThis.gc(); return process.memoryUsage().rss; },
     async close() { await service.close(); },
   };
 }
@@ -733,8 +733,11 @@ async function main() {
       droppedFrom: lastTickSample.dropped, droppedTo: last.stats.loop.droppedTicks });
     lastTickSample = { tick: last.stats.tick, dropped: last.stats.loop.droppedTicks, at: now };
     if (elapsed >= 30 && Math.round(elapsed) % 10 === 0) {
-      // retained memory of the server: a forced collection first (the npm script runs with --expose-gc)
-      const rss = await server.memory();
+      // retained memory of the server: a forced collection first (the npm script runs with --expose-gc), only for the
+      // first sample: the gate reads the first and the last (taken after the run), and a forced gc on this thread stalls
+      // the in-process server (282: every 10 s it dropped ticks and stamped rows past what they simulated); the samples
+      // between are read without one
+      const rss = await server.memory({ collect: rssSamples.length === 0 });
       rssSamples.push(rss);
       if (diag) {
         const live = clients.filter((c) => c.welcome && !c.left && !c.killed);
@@ -772,6 +775,8 @@ async function main() {
   meter.stop();
   const final = await server.inspect();
   const stats = final.stats;
+  // the memory gate's last sample, collected after the measured window and the server's final stats
+  if (rssSamples.length) rssSamples.push(await server.memory());
 
   // ------------------------------------------------------------ gates
   const welcomed = clients.filter((client) => client.welcome);
