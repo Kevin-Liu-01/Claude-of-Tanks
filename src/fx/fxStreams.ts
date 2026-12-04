@@ -25,15 +25,20 @@
 
 export type Rng = () => number;
 
-/** Canonical PRNG (mulberry32, the same algorithm as particles.ts mulberry32). */
-export function streamRng(seed: number): Rng {
-  let a = seed | 0;
-  return () => {
-    a = (a + 0x6D2B79F5) | 0;
+/** A stream whose state sits on itself, so an fx scope can save and restore it. */
+export type FxStream = Rng & { state: number };
+
+/** Canonical PRNG (mulberry32, ARCHITECTURE §1.4, held to it by tools/prng-census.mjs); the fx runtime's only copy. */
+export function streamRng(seed: number): FxStream {
+  function next(): number {
+    next.state = (next.state + 0x6D2B79F5) | 0;
+    const a = next.state;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  }
+  next.state = seed | 0;
+  return next;
 }
 
 /** Stable 32-bit seed from the scene seed, an effect id and a salt. */
@@ -124,8 +129,8 @@ export interface FxStreamDebug { sceneSeed: number; strays: number; depth: numbe
  */
 export function createFxScopes(seed: number) {
   let sceneSeed = seed | 0;
-  let rs = 0;
-  let ms = 0;
+  const sprites = streamRng(0);
+  const media = streamRng(0);
   /** >0 inside an effect's scope: an entry it reaches (fx.destruction from a bus listener) is part of it */
   let effectDepth = 0;
   /** the Studio effect the entries run under (keyed), else null: a battle effect, keyed by its entry's ordinal */
@@ -143,30 +148,24 @@ export function createFxScopes(seed: number) {
       ambientStates[i * 2] = fxStreamSeed(sceneSeed, `ambient:${FX_AMBIENT_STREAMS[i]}`, 0);
       ambientStates[i * 2 + 1] = fxStreamSeed(sceneSeed, `ambient:${FX_AMBIENT_STREAMS[i]}`, 1);
     }
-    rs = fxStreamSeed(sceneSeed, 'stray', 0);
-    ms = fxStreamSeed(sceneSeed, 'stray', 1);
+    sprites.state = fxStreamSeed(sceneSeed, 'stray', 0);
+    media.state = fxStreamSeed(sceneSeed, 'stray', 1);
   }
   reseed(seed);
   function rng(): number {
     if (sp === 0) strays++;
-    rs = (rs + 0x6D2B79F5) | 0;
-    let t = Math.imul(rs ^ (rs >>> 15), 1 | rs);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    return sprites();
   }
   function mediaRand(): number {
     if (sp === 0) strays++;
-    ms = (ms + 0x6D2B79F5) | 0;
-    let t = Math.imul(ms ^ (ms >>> 15), 1 | ms);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    return media();
   }
   function push(): void {
     if (sp >= stack.length) throw new Error('fx/fxStreams: stream scopes nest past 32');
-    stack[sp++] = rs; stack[sp++] = ms; stack[sp++] = effectDepth;
+    stack[sp++] = sprites.state; stack[sp++] = media.state; stack[sp++] = effectDepth;
   }
   function pop(): void {
-    effectDepth = stack[--sp]; ms = stack[--sp]; rs = stack[--sp];
+    effectDepth = stack[--sp]; media.state = stack[--sp]; sprites.state = stack[--sp];
   }
   /** Opens `entry`'s effect scope, or (inside an effect) counts it in; true when it opened one. */
   function openEffect(entry: string): boolean {
@@ -176,8 +175,8 @@ export function createFxScopes(seed: number) {
     counts.set(entry, n + 1);
     const key = fxEffectKey(effectName, entry, n);
     push();
-    rs = fxStreamSeed(sceneSeed, key, 0);
-    ms = fxStreamSeed(sceneSeed, key, 1);
+    sprites.state = fxStreamSeed(sceneSeed, key, 0);
+    media.state = fxStreamSeed(sceneSeed, key, 1);
     effectDepth = 1;
     return true;
   }
@@ -191,11 +190,11 @@ export function createFxScopes(seed: number) {
   }
   function openForked(f: FxForked): void {
     push();
-    rs = f.rs; ms = f.ms;
+    sprites.state = f.rs; media.state = f.ms;
     effectDepth = 1;
   }
   function closeForked(f: FxForked): void {
-    f.rs = rs; f.ms = ms;
+    f.rs = sprites.state; f.ms = media.state;
     pop();
   }
   return {
@@ -212,9 +211,9 @@ export function createFxScopes(seed: number) {
     inAmbient<R>(stream: FxAmbientStream, fn: () => R): R {
       const i = FX_AMBIENT_STREAMS.indexOf(stream);
       push();
-      rs = ambientStates[i * 2]; ms = ambientStates[i * 2 + 1];
+      sprites.state = ambientStates[i * 2]; media.state = ambientStates[i * 2 + 1];
       effectDepth = 0;
-      try { return fn(); } finally { ambientStates[i * 2] = rs; ambientStates[i * 2 + 1] = ms; pop(); }
+      try { return fn(); } finally { ambientStates[i * 2] = sprites.state; ambientStates[i * 2 + 1] = media.state; pop(); }
     },
     forkInto,
     forked(): FxForked {
