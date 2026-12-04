@@ -3366,6 +3366,28 @@ function pruneTrackHitboxHull(hull: TrackPoint[], maxV: number): void {
   }
 }
 
+/**
+ * (gun-collar-281-fix, Main 2026-12-03) The running gear's hitbox in the combat hull frame: rig_hull's frame with its
+ * scale baked in and its position as the origin (tools/rigid-hull-frame.mjs, which the anatomy measures in). The gear's
+ * meshes are rig_hull's children and its receipts are in their numbers, so a builder that scales rig_hull after the gear
+ * (the Sheridan pair 0.928 x 0.965, the Merkava 4 Barak 0.972 wide, the Namer 0.95 x 1.012 x 0.976, the MBT-70 0.94 long)
+ * drew its tracks where the prisms were not: the Sheridan's stood 7-11 cm outboard of the drawn track. 258 baked that
+ * scale into the hull's cells, plates, modules and crew; this gives it to the track prisms, and replaces the conversions
+ * the Challenger 2/3 families, the KF51-U and the Leopard improved hull made by hand. A rig_hull at scale 1 returns the
+ * receipts as they are. A rotated rig_hull has no (z, y) prism to give, and fails loudly.
+ */
+function trackHitboxInHullFrame(hitbox: readonly TrackHitboxReceipt[], hull: THREE.Object3D): TrackHitboxReceipt[] {
+  const { x: sx, y: sy, z: sz } = hull.scale, q = hull.quaternion;
+  if (Math.abs(q.x) + Math.abs(q.y) + Math.abs(q.z) > 1e-9) throw new Error('trackHitboxInHullFrame: rig_hull is rotated');
+  if (sx === 1 && sy === 1 && sz === 1) return hitbox as TrackHitboxReceipt[];
+  const r = (v: number): number => Math.round(v * 1e6) / 1e6;
+  return hitbox.map((lane) => ({
+    x0: r(lane.x0 * sx),
+    x1: r(lane.x1 * sx),
+    poly: lane.poly.map(([z, y]) => [r(z * sz), r(y * sy)] as [number, number]),
+  }));
+}
+
 function trackHitboxHull(pts: readonly TrackPoint[], r: number, maxV = 12): TrackPoint[] {
   const cloud = expandedTrackHitboxCloud(pts, r);
   const hull = convexTrackHitboxHull(cloud);
@@ -12597,7 +12619,7 @@ export function* createTankRuntimeSteps(
     },
     /** @param {THREE.Vector3} out @returns {THREE.Vector3} world-space gun trunnion */
     gunPivotWorld(out) { return gunG.getWorldPosition(out); },
-    trackHitbox: P.gear?.trackHitbox?.length ? P.gear.trackHitbox : null,
+    trackHitbox: P.gear?.trackHitbox?.length ? trackHitboxInHullFrame(P.gear.trackHitbox, hullG) : null,
     launcherTipCount: launcherTips.length,
     /** @param {THREE.Vector3} out @returns {THREE.Vector3} world-space turret roof anchor */
     turretTopWorld(out) { return turretTop.getWorldPosition(out); },

@@ -266,9 +266,11 @@ function idMaterial(id: number): THREE.ShaderMaterial {
     const color = new THREE.Vector3((id & 255) / 255, ((id >> 8) & 255) / 255, ((id >> 16) & 255) / 255);
     material = new THREE.ShaderMaterial({
       uniforms: { idColor: { value: color } },
-      vertexShader: '#include <common>\n#include <morphtarget_pars_vertex>\nvoid main(){\n#include <begin_vertex>\n#include <project_vertex>\n}',
-      fragmentShader: 'uniform vec3 idColor; void main(){ gl_FragColor = vec4(idColor, 1.); }',
-      side: THREE.DoubleSide, toneMapped: false,
+      // the clipping chunks honour the armour pass's ground plane (renderer.clippingPlanes, gun-collar-281-fix); with no
+      // planes set they compile to nothing
+      vertexShader: '#include <common>\n#include <morphtarget_pars_vertex>\n#include <clipping_planes_pars_vertex>\nvoid main(){\n#include <begin_vertex>\n#include <project_vertex>\n#include <clipping_planes_vertex>\n}',
+      fragmentShader: '#include <clipping_planes_pars_fragment>\nuniform vec3 idColor; void main(){\n#include <clipping_planes_fragment>\ngl_FragColor = vec4(idColor, 1.); }',
+      side: THREE.DoubleSide, toneMapped: false, clipping: true,
     });
     idMaterials.set(id, material);
   }
@@ -360,6 +362,10 @@ function traceKind(spec: { readonly armor?: unknown; readonly era?: unknown; rea
     }
     idScene.add(root);
     root.updateMatrixWorld(true);
+    // (gun-collar-281-fix, Main 2026-12-03) armour is drawn down to the ground plane only: the track prisms carry a 4.5 cm
+    // hit margin (tankFactoryCore trackHitboxHull) that runs under the ground, where no shot meets them, and stood 5-8 px
+    // under the plate in the front view; the hull frame's y 0 is the ground the tank stands on
+    if (kind === 'armor') renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0).applyMatrix4(anatomy.frames.hull.matrixWorld)];
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setRenderTarget(target);
@@ -396,6 +402,7 @@ function traceKind(spec: { readonly armor?: unknown; readonly era?: unknown; rea
     elements.sort((a, b) => b.area - a.area);
     return elements;
   } finally {
+    renderer.clippingPlanes = [];
     target.dispose();
     for (const resource of owned) resource.dispose();
     anatomy.dispose();

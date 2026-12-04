@@ -1306,11 +1306,7 @@ function scaleChallenger2Family(P: ChallengerBuilderPort): void {
       for (const key of ['dzM', 'frontM', 'rearM'] as const) P.gear.contactGeom.endRise[key] *= scale;
     }
   }
-  for (const lane of P.gear?.trackHitbox || []) {
-    lane.x0 *= scale;
-    lane.x1 *= scale;
-    lane.poly = lane.poly.map(([z, y]) => [z * scale, y * scale]);
-  }
+  // the track hit geometry follows rig_hull's scale in the factory (tankFactoryCore trackHitboxInHullFrame)
 
   const receipt = Object.freeze({
     uniformScale: scale,
@@ -1336,11 +1332,7 @@ function scaleChallenger3Family(P: ChallengerBuilderPort): void {
       for (const key of ['dzM', 'frontM', 'rearM'] as const) P.gear.contactGeom.endRise[key] *= scale;
     }
   }
-  for (const lane of P.gear?.trackHitbox || []) {
-    lane.x0 *= scale;
-    lane.x1 *= scale;
-    lane.poly = lane.poly.map(([z, y]) => [z * scale, y * scale]);
-  }
+  // the track hit geometry follows rig_hull's scale in the factory (tankFactoryCore trackHitboxInHullFrame)
 
   const receipt = Object.freeze({
     uniformScale: scale,

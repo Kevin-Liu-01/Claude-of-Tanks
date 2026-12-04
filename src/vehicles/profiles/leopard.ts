@@ -1,4 +1,5 @@
 import { tankSeedId } from '../tankIdAliases.ts';
+import { markEraHitFaces } from './eraHitFaces.ts';
 import { antennaPart } from './antennaPart.ts';
 import { lathedWheelSection } from './lathedWheelStock.ts';
 import { withSpareTrackRun } from '../spareTrackSeat.ts';
@@ -7885,13 +7886,8 @@ function* buildLeo2A7VSteps(P: TankBuilderPort): TankProfileBuild {
   // One owner transform keeps the deck, skirts, ERA, wheels and tracks seated
   // together. Turret and gun are sibling rigs and retain their full width.
   P.hullG.scale.x *= LEOPARD_IMPROVED_HULL_WIDTH_SCALE;
-  if (P.gear) {
-    P.gear.contactGeom.halfWidM *= LEOPARD_IMPROVED_HULL_WIDTH_SCALE;
-    for (const lane of P.gear.trackHitbox ?? []) {
-      lane.x0 *= LEOPARD_IMPROVED_HULL_WIDTH_SCALE;
-      lane.x1 *= LEOPARD_IMPROVED_HULL_WIDTH_SCALE;
-    }
-  }
+  // (the track hit geometry follows rig_hull's scale in the factory, tankFactoryCore trackHitboxInHullFrame)
+  if (P.gear) P.gear.contactGeom.halfWidM *= LEOPARD_IMPROVED_HULL_WIDTH_SCALE;
 }
 function buildLeo2A7V(...args: Parameters<typeof buildLeo2A7VSteps>): void {
   drainTankBuild(buildLeo2A7VSteps(...args));
@@ -9048,14 +9044,16 @@ function* buildKF51OwnerExactSteps(P: TankBuilderPort): TankProfileBuild {
         }
         // the angular leading block over the idler, its band falling to the front fender box. r16 (owner 11-03; r15 critics:
         // its lower edge "reads thin"): it angles forward and down to a pointed toe beside the idler (z 3.40, y 0.80;
-        // outboard of the track) and rises steeply from it to the fender box's underside, thick to the track's side
-        P.add('hull', sectionSolid([
+        // outboard of the track) and rises steeply from it to the fender box's underside, thick to the track's side.
+        // (gun-collar-281-fix, Main 2026-12-03) it is hit on its own outward triangles: a plane fitted through the thick
+        // block's points leaned 7 cm out at its hem on the left (4 cm on the right) and stood past the drawn hull
+        P.add('hull', markEraHitFaces(sectionSolid([
           { z: 2.62, ring: leadRing(s, skirtHemY, skirtOuterX, skirtBandY, skirtTopY, skirtKeelInsetM) },
           { z: 3.00, ring: leadRing(s, 0.84, skirtOuterX - 0.01, 1.36, 1.50, skirtKeelInsetM * 0.45) },
           { z: 3.40, ring: leadRing(s, 0.80, skirtOuterX - 0.02, 1.30, 1.42) },
           { z: 3.62, ring: leadRing(s, 0.93, skirtOuterX - 0.03, 1.22, 1.33) },
           { z: 3.82, ring: leadRing(s, 1.05, skirtOuterX - 0.05, 1.17, 1.26) },
-        ]));
+        ]), [s, 0, 0]));
         // the raked tail fin over the sprocket, out past the rear plate (Commons KF-51U_03/05)
         P.add('hull', sectionSolid([
           { z: -3.84, ring: skirtRing(s, 1.06, skirtOuterX - 0.04, 1.30, 1.44) },
@@ -10040,11 +10038,7 @@ function* buildKF51OwnerExactSteps(P: TankBuilderPort): TankProfileBuild {
         }
       }
     }
-    for (const lane of P.gear?.trackHitbox || []) {
-      lane.x0 *= uniformScale;
-      lane.x1 *= uniformScale;
-      lane.poly = lane.poly.map(([z, y]) => [z * uniformScale, y * uniformScale]);
-    }
+    // the track hit geometry follows rig_hull's scale in the factory (tankFactoryCore trackHitboxInHullFrame)
   };
   buildKF51OwnerExactTurretStage3();
   yield 'buildKF51OwnerExactTurretStage3';
