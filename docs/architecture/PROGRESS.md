@@ -1180,3 +1180,5 @@ One entry per round: what was found, what changed, the checks run and what the p
   on after the minute; controls: the slots full, or a ticket waiting, wait on to the 10-minute stop. Planted: the old
   rule fails it. On a real lock renderSlotFree reads a free path and one render member as a free slot, two members or a
   timing hold as none. changed-ids is unchanged; the capture-lock receipts and typecheck pass.
+- The ratchet on 42/n (43/n): core on d9b6f75b3e found 42/n had grown capture-lock.mjs (over 1,500 lines) by 7
+  unrecorded lines. renderSlotFree folds to a doc line and a one-line function (+2), recorded as a bump with its reason.

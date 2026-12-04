@@ -103,7 +103,7 @@
     "src/world/treeSprayAtlas.ts": {"start":1648},
     "src/world/vegetation.ts": {"start":10190},
     "tools/black-world-repro.mjs": {"start":1897},
-    "tools/capture-lock.mjs": {"start":1566,"bumps":[{"to":1624,"why":"arch-22 (T-tools-7, Main 2026-11-30): the backfill mechanism (the holders' ends, the admission in the acquire loop, the grant and stop log, the join-only claim); its policy is its own module, tools/capture-backfill.mjs"}]},
+    "tools/capture-lock.mjs": {"start":1566,"bumps":[{"to":1624,"why":"arch-22 (T-tools-7, Main 2026-11-30): the backfill mechanism (the holders' ends, the admission in the acquire loop, the grant and stop log, the join-only claim); its policy is its own module, tools/capture-backfill.mjs"},{"to":1626,"why":"arch-38 42/n: renderSlotFree, the free-slot read priority-yield uses (a doc line and the function)"}]},
     "tools/destruction-slab-check.mjs": {"start":1840},
     "tools/frame-budget-probe.mjs": {"start":1911},
     "tools/marketing-shots/mode-battle-recipes.mjs": {"start":2515,"bumps":[{"to":2516,"why":"media-blob-279-r3 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"}]},
