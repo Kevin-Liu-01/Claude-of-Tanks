@@ -175,6 +175,13 @@ export const DECLARED_DYNAMIC = Object.freeze({
     reads: [],
     note: 'readdirSync of its own crewSeatGroups directory (stale shards); --check --jobs spawns itself on --ids parts of the same tree (reads nothing new)',
   },
+  // 282 (seat-search-279): a part's journal (gen-crew-seats). Undeclared, it keyed crewSeats on every id for any edit
+  // (balance-keys: a combat lever on one id marked crewSeats on all 316).
+  'tools/changed-only/part-journal.mjs': {
+    pin: 'e7b1f0026ee8ba16',
+    reads: [],
+    note: 'reads and appends rows.jsonl in the part\'s own --out-dir; the chain gives each run its parts in a fresh mkdtemp (tank-regen-changed.mjs runParts), so a chain part finds no journal and reads nothing the key misses',
+  },
   // 268: the parallel parts of a step (the chain's --jobs)
   'tools/changed-only/parts.mjs': {
     pin: 'bb0efc46ca9f9553',
