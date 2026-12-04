@@ -55,6 +55,19 @@ const FLEET = {
   // AMX-40 canvas boot (france.ts, Kevin 2026-12-01 option C): its end section round on the bore at r .120; the 268 egg
   // mounting ring is not round and keeps its line.
   amx40_proto: { r2: 'triage' },
+  // Longwei turret canvas boot (longwei.ts buildLongweiTurret, Main 2026-12-02): squared off the mantlet, round from z .68
+  // under its clamp band, so the band seats evenly (its corners stood 8 mm past the band, its flats 7 mm under it).
+  ...Object.fromEntries(['ztz99_longwei', 'ztz99a2_qinglong', 'vt4a1_baihu', 't72b3_zhuque', 't72b3m_xuanwu'].map((id) => [id, { r2: true }])),
+  // ZTZ-85-III gun cover (ztz85iii.ts, Main 2026-12-02): oval off the mantlet, round from z .58 under its clamp band.
+  ztz85_iii: { r2: true },
+  // Magach 6B gun sleeve (pattonCast.ts, Main 2026-12-02): its canvas folds unfold to a round section 16 mm either side
+  // of each strap, so both straps seat evenly (they sat on the folds, their reveal 3 to 15 mm).
+  magach6b: { r2: true },
+  // R1 2-5 mm class (Main 2026-12-03..04): round collars 2-5 mm off the bore go on it where every gun row holds (sweep rows
+  // byte-identical, no clearance row closer): the ZTZ-100 guide collar and the T-14 bracket ring at y 0, the AMX-56
+  // reflective collar on the trunnion, the Leopard 2A5 evacuator's fore and aft collars on the bore at their measured
+  // underside (height grown 3.15 mm, width held). leclerc_xlr and jpz_e100 stay off it (their rows move / no probe).
+  ...Object.fromEntries(['ztz100_prototype', 't14_armata', 'amx56', 'leo2a5', 'leo2a5dk'].map((id) => [id, { r2: true }])),
   // Source-eccentric parts, pinned (Main 2026-11-30): each stays off the bore in height as its source measures it.
   // M1A1 family bore evacuator: r .183 about an axis 18 mm over the bore (m1a1GunMount.ts:86-88, the sliced model).
   ...Object.fromEntries(['m1a1', 'm1a1ha', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'ua_m1a1',

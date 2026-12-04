@@ -600,7 +600,8 @@ function addCannon(P: TankBuilderPort): void {
   P.addEquipment('gunMount', box(.21, .045, .31), .055, .208, .23);
   // Muzzle-reference bracket and its short electrical guide: separate
   // source fixture, not an arbitrary attachment extending the barrel.
-  P.addEquipment('gunDark', cylZ(.1003, .0263, 24), 0, .00336, 4.302);
+  // its ring clamps the tube, on the bore (gun-collar-fleet-280 R1 batch, Main 2026-12-03: it sat 3.4 mm high)
+  P.addEquipment('gunDark', cylZ(.1003, .0263, 24), 0, 0, 4.302);
   P.addEquipment('gun', box(.07509, .07027, .04067), 0, .080565, 4.45228);
   P.addEquipment('gunDark', box(.07046, .03206, .01835), 0, .09841, 4.42463);
   P.addEquipment('gunDark', cylZ(.010025, .49992, 10), 0, .093625, 4.02017);

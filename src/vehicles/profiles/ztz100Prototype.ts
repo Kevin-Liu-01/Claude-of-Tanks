@@ -122,7 +122,8 @@ function backupCannon(P: TankBuilderPort): void {
   for (const s of [-1, 1]) {
     P.addEquipment('gunMountDark', part(cylZ(.028, .52, m), 'backup-recoil-buffer'), s * .075, -.07, .43);
   }
-  P.addEquipment('gunMount', part(cylZ(.078, .08, n), 'backup-guide-collar'), 0, -.004, .78);
+  // the guide collar rides the receiver round, on the bore (gun-collar-fleet-280 R1 batch, Main 2026-12-03: it sat 4 mm low)
+  P.addEquipment('gunMount', part(cylZ(.078, .08, n), 'backup-guide-collar'), 0, 0, .78);
   P.add('gun', part(cylZ(.062, .80, n), 'backup-receiver'), 0, 0, .45);
   P.add('gun', part(cylZ(.056, .80, n, .062), 'backup-jacket'), 0, 0, 1.25);
   P.add('gun', part(cylZ(.044, 1.65, m), 'backup-barrel'), 0, 0, 2.465);

@@ -706,14 +706,17 @@ function addMantlet(P: TankBuilderPort): void {
     const top = Math.sqrt(shieldR * shieldR - z * z);
     return { z, ring: [[-shieldHalfW, 0.18], [shieldHalfW, 0.18], [shieldHalfW, top], [-shieldHalfW, top]] as SectionPoint[] };
   })));
-  // canvas boot from the mantlet face to the tube
-  const n = P.q ? 18 : 12, e = 2 / 3;
-  const boot = (w: number, h: number): SectionPoint[] => Array.from({ length: n }, (_, i) => {
+  // canvas boot from the mantlet face to the tube: squared off the mantlet (superellipse 2/3), cinched round under the
+  // clamp band from z .68 (gun-collar-fleet-280, Main 2026-12-02: the band sat on the squared boot, its corners 8 mm
+  // past the band's rim and its flats 7 mm under it)
+  const n = P.q ? 18 : 12, squared = 2 / 3;
+  const boot = (w: number, h: number, e: number): SectionPoint[] => Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
     return [Math.sign(c) * Math.abs(c) ** e * w / 2, Math.sign(s) * Math.abs(s) ** e * h / 2] as const;
   });
-  P.add('gunMountCanvasSkin', sectionSolid([[0.36, 0.34, 0.30], [0.48, 0.30, 0.27], [0.60, 0.25, 0.24], [0.72, 0.23, 0.23]]
-    .map(([z, w, h]) => ({ z, ring: boot(w, h) })), { smoothSideEdges: Array.from({ length: n }, (_, i) => i) }));
+  P.add('gunMountCanvasSkin', sectionSolid([[0.36, 0.34, 0.30, squared], [0.48, 0.30, 0.27, squared], [0.60, 0.25, 0.24, squared],
+    [0.68, 0.23, 0.23, 1], [0.72, 0.23, 0.23, 1]]
+    .map(([z, w, h, e]) => ({ z, ring: boot(w, h, e) })), { smoothSideEdges: Array.from({ length: n }, (_, i) => i) }));
   P.add('gunMountDark', cylZ(0.122, 0.035, n), 0, 0, 0.71);
   P.add('gunMountDark', cylZ(0.032, 0.03, 12), -0.15, -0.07, 0.405);
 }

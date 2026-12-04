@@ -52,7 +52,7 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // moves none of armour, build or anatomy.
   bmpt_t90: 'fleet-debt-278 1d7476826a: the drawn turret ERA bricks bind their plates and protect [armor, anatomy]',
   magach3: 'fleet-debt-278 b6d5840df3: the turret ERA clusters carry their own side\'s name and protect that side [armor, anatomy]',
-  magach6b: 'fleet-debt-278 b6d5840df3: the turret ERA clusters carry their own side\'s name and protect that side [armor, anatomy]',
+  magach6b: 'fleet-debt-278 b6d5840df3: the turret ERA clusters carry their own side\'s name and protect that side [armor, anatomy]; gun-collar-fleet-280 (Main 2026-12-02): the gun sleeve runs round under its straps [build]',
   marder1a3: 'fleet-debt-278 c1b8637aea: the MILAN launcher is damageable weapon stock [armor, anatomy]',
   cv90_mk4_concept: 'fleet-debt-278 2c4e36606e + c96b7db78b: anatomy measures the authored launcher exits (twin pod) [anatomy]',
   raiju_ifv: Object.freeze({
@@ -219,12 +219,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // gun-collar-fleet-280 (Main's rulings 2026-11-29..12-02; the stack ships in 281): gun-assembly round parts go on the
   // bore, and parts no census camera sees are deleted, one family per commit, rows held (sweep-diff rowsSame, no gun
   // clearance closer). Kinds measured by this receipt on 1f6b75b5eb. Ids the lane moves that hold a row above stay
-  // under it (the Leclercs, challenger2/3, type90a, amx30, amx30b2, leo2a4_v, t90a_vladimir, t90a_burlak_proto, k21).
+  // under it (the Leclercs, challenger2/3, type90a, amx30, amx30b2, leo2a4_v, t90a_vladimir, t90a_burlak_proto, k21; the R1
+  // 2-5 mm class, Main 2026-12-03..04: leo2a5, leo2a5dk, t14_armata, amx56; ztz100_prototype is listed here).
   ...Object.fromEntries(['bm_oplot_m', 'bm_oplot_t', 'bmp3m_dragun125', 'c1_ariete_proto_serie1', 'c2_ariete_proto', 'centurion13',
     'centurion5_2', 'centurion5_2dk', 'chieftain5', 'christian2', 'cv90105_tml', 'dardo', 'leo2_improved', 'leo2a2',
     'leo2a3', 'leo2a3_b4', 'leo2a4', 'leo2a4_otco', 'leo2a4m', 'leo2a4m_can', 'leo2a6', 'leo2a6_ua', 'm113a3', 'm113as4',
     'm2a2_bradley', 'merkava4', 'merkava4_trophy', 'object195', 'olifant_mk1b', 'pt84_orzel',
-    'pt84_sokol', 'pt84_zbik', 'strv105', 'strv121', 't62mv1', 't84bm_oplot_m'].map((id) => [id, Object.freeze({
+    'pt84_sokol', 'pt84_zbik', 'strv105', 'strv121', 't62mv1', 't84bm_oplot_m', 'ztz100_prototype'].map((id) => [id, Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'gun-collar-fleet-280 (Main 2026-11-29..12-02): gun collars, rings and bands on the bore; unseen ones deleted [build]',
   })])),
@@ -242,6 +243,16 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'gun-collar-fleet-280 (Main 2026-11-29): the mouth and fire anchor on the measured bore; gun collars on it [armor, build, anatomy]',
   })])),
+  // gun-collar-fleet-280 (Main 2026-12-02): the Longwei turret's canvas boot closes round under its clamp band (shared by
+  // the family; vt4a1_baihu and ztz99a2_qinglong stay under their slab-mirror-279 build rows above)
+  ...Object.fromEntries(['t72b3_zhuque', 't72b3m_xuanwu', 'ztz99_longwei'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'gun-collar-fleet-280 (Main 2026-12-02): the Longwei boot closes round under its clamp band [build]',
+  })])),
+  ztz85_iii: Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'gun-collar-fleet-280 (Main 2026-12-02): the gun cover runs round under its clamp band [build]',
+  }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

@@ -1858,7 +1858,7 @@
       }
     ]
   },
-  "geometryHash": "106e48d7",
+  "geometryHash": "3cbece13",
   "metadataHash": "c84b9878",
   "presentationAnchor": {
     "xM": 0.0006,
@@ -1918,15 +1918,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25492,
-      "sha256": "02760b52c9662e5fb41fbbd23e3df8191c79fecaeb70eedc2ba7e23d02899195",
+      "bytes": 25468,
+      "sha256": "e4b279a9e9ae0754b8421e0b75600fb633c753e0a58bbddbb9162d69101ce21f",
       "thumbnail": {
         "file": "thumbs/ztz99_longwei_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10544,
-        "sha256": "3bbd0622fa8183400b037392e34f5ac92c3098f6f15bdadc6be99f5d90446b63",
+        "bytes": 10550,
+        "sha256": "5a1083c6ba64e6e2d5fad9ed2bdf0fa949d76783a9a4fba0cc03b57a9824287f",
         "frame": [7,124,224,249]
       }
     },
@@ -1935,16 +1935,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 8232,
-      "sha256": "659a593cb85cfe5f4908be13dd9db9172cbfa6c4db581b2c1602cffc5a8ea64a"
+      "bytes": 8236,
+      "sha256": "87bc24e7d33b55e6677b98863013a837e7bb303cede187bdcabc4e1f6b58d970"
     },
     "side": {
       "file": "ztz99_longwei_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8762,
-      "sha256": "3ae86133a5bad5a19e3776f0045ee89b7ca8124bb5da24dcf201ecc6fdcf3a13"
+      "bytes": 8756,
+      "sha256": "179bf450cf89405c63f4bf6af2acfc3adde642a8df1ed83c6500d1a89678d53f"
     },
     "topSilhouette": {
       "file": "ztz99_longwei_top_silhouette.png",
@@ -1959,32 +1959,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 3811,
-      "sha256": "befb92c843891233fc869d393d76a134f489b475e672d7a85f35b8165c03615c"
+      "bytes": 3814,
+      "sha256": "72ddf9442fea2bd453f36212d3fd042463f3a4a8ef2334f9986b0fe46d38c0c2"
     },
     "armorSide": {
       "file": "ztz99_longwei_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21240,
-      "sha256": "2212c295242d54cb8b0473249855668e5354d385283e78e03fa8f1cab2c63582"
+      "bytes": 21262,
+      "sha256": "cbc099c9fa046029345f5373d779338853188013de882b2cf82f5ec04d56fde3"
     },
     "modulesSide": {
       "file": "ztz99_longwei_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19220,
-      "sha256": "e17e1ea76d45eb2288c9d5abccde4a07e6366ce0a3edd264e69c2a661a38f900"
+      "bytes": 19258,
+      "sha256": "aaaa4f28628040dd536499e307a45ecd27537636cefae5b66bc4ef0ad043397f"
     },
     "crewSide": {
       "file": "ztz99_longwei_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15840,
-      "sha256": "49e4c8aa00c1c11bf997a242c36e5b8e230569c2db1a8e0d030a65907fd410c3"
+      "bytes": 15828,
+      "sha256": "42f920578072fd644328d69785a854cee93cf4f7051f5f458c7c4d59ebf27e82"
     },
     "markings": {
       "file": "ztz99_longwei_markings.png",
