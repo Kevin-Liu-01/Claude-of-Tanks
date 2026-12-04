@@ -3515,6 +3515,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-10-30 (crew-side 266): +X is the vehicle's left; every side-named station on its side, no ring crossings, no
     // crew or module hit shape inside another module (default tier: the fleet's finalized anatomy, no builds)
     'src/vehicles/internalPlacement.selftest.mjs',
+    // 2026-12-03 (seat-search-279, 282): every turret crew member's hit shapes 2 cm off each turret module's, fleet-wide;
+    // the pairs under 2 cm when the rule landed are KNOWN with their birth, none born in the lane meets (default tier)
+    'src/vehicles/crewModuleClearance.selftest.mjs',
     'src/world/wreckPaintDedup.selftest.mjs',
     'src/world/wreckDiscardedPaint.selftest.mjs',
     'src/world/wreckBakeWire.selftest.mjs',
