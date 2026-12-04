@@ -17,54 +17,54 @@
    "anatomy": "48747a3e3a99ad4c"
   },
   "ajax": {
-   "armor": "40e92857281b896a",
+   "armor": "1fb592127695c1f0",
    "build": "03fa6c010c5277ce",
-   "anatomy": "880b4552fc866575"
+   "anatomy": "a7b37e8b5a536a94"
   },
   "amx10p": {
-   "armor": "fc9c11720bf793d7",
+   "armor": "7dee697acfa1efc9",
    "build": "e714fdf9e3e3d381",
-   "anatomy": "9402b01631d54da2"
+   "anatomy": "912db78d3465a7d8"
   },
   "amx10p_25": {
-   "armor": "3d816f751eee7c0c",
+   "armor": "f53ea7c070fda669",
    "build": "e3a8b4eac5fa7e5f",
-   "anatomy": "6eddfdfeae0b186f"
+   "anatomy": "849da199a49217b6"
   },
   "amx30": {
-   "armor": "f3b728f655458a3f",
+   "armor": "5fbc9eedc21a9f00",
    "build": "8aa46740948a8dcd",
-   "anatomy": "f1a6f1c100be81cf"
+   "anatomy": "3cfaf6d5a2b19c2d"
   },
   "amx30b": {
-   "armor": "1b990e9a4c460067",
+   "armor": "8f142a9593bf9d75",
    "build": "ebb6405d18bd9094",
-   "anatomy": "0a0ec7d71976bb40"
+   "anatomy": "97aa115286705459"
   },
   "amx30b2": {
-   "armor": "3f5605e6d29023ea",
+   "armor": "850862598ec7f852",
    "build": "8a5aa1a43cd625ed",
-   "anatomy": "5c4c0c0f54eb3241"
+   "anatomy": "a2b842dcf4343fda"
   },
   "amx40": {
-   "armor": "b02197254981231e",
+   "armor": "d6b58bca9c4fec0e",
    "build": "aa9b005196554dbd",
-   "anatomy": "de54666f348cf999"
+   "anatomy": "9c8a3c6e1101842b"
   },
   "amx40_proto": {
-   "armor": "92f5f2de6d6cb790",
+   "armor": "e277ef757097e01b",
    "build": "1849ec137a0417a1",
-   "anatomy": "c9d26242d2a9133e"
+   "anatomy": "661d3e443ccc7f0c"
   },
   "amx56": {
-   "armor": "d7f7bd1ce33507e5",
+   "armor": "085018697acbcd29",
    "build": "02ab96b52132319c",
-   "anatomy": "3472110e4e224b2e"
+   "anatomy": "0602a3108b8b9296"
   },
   "ares_apc": {
-   "armor": "2bef20edf29d63f5",
+   "armor": "c6dfd4e91aa66552",
    "build": "d9c618ae794af9c9",
-   "anatomy": "cd8d9d573b39d3f4"
+   "anatomy": "8b9e7708cc67519f"
   },
   "bm_oplot_m": {
    "armor": "51e8b3b7efbe0ad1",
@@ -77,9 +77,9 @@
    "anatomy": "8b8305968e737b32"
   },
   "bmp2": {
-   "armor": "695a6689040ecce4",
+   "armor": "96338ed96aeb81e6",
    "build": "e3bcefea642e6775",
-   "anatomy": "ffde30dfb2f453fc"
+   "anatomy": "be87391eb72ae0b0"
   },
   "bmp3": {
    "armor": "5e2e260fc63c016a",
@@ -87,14 +87,14 @@
    "anatomy": "7658100028ffcbba"
   },
   "bmp3_rok": {
-   "armor": "2f4e630b8f5386c4",
+   "armor": "b5ea69944edd2e1b",
    "build": "ad7d9fb638c6b549",
-   "anatomy": "10b638ecb3a0f8a3"
+   "anatomy": "7356694c9da6661d"
   },
   "bmp3m_dragun125": {
-   "armor": "8ca55762533d4150",
+   "armor": "39d7cfbf603d2b37",
    "build": "f4e1be66e6a3c7db",
-   "anatomy": "3da05752139c5205"
+   "anatomy": "fe5f0fe232c3915c"
   },
   "bmpt_t90": {
    "armor": "86880a50fb7b4853",
@@ -107,9 +107,9 @@
    "anatomy": "3003fc4974fa7b00"
   },
   "bmpt_terminator2": {
-   "armor": "cd78c51ab7449f4f",
+   "armor": "dbb4fc66e4f0fc9c",
    "build": "f5f163c1114027e9",
-   "anatomy": "090d2a2b62862709"
+   "anatomy": "3d9389299b8c1775"
   },
   "borsuk": {
    "armor": "c056e855b9dc7859",
@@ -117,34 +117,34 @@
    "anatomy": "88bc575c5c4068fd"
   },
   "bwp1": {
-   "armor": "09ab918ae4842b50",
+   "armor": "e248d3e9fc6e9815",
    "build": "a16ae067053e00ea",
-   "anatomy": "05f256078ca7c3d8"
+   "anatomy": "ec1ff624018c38a0"
   },
   "c1_ariete": {
-   "armor": "fdf7206e77a70edc",
+   "armor": "d39f9ce108ca1bf0",
    "build": "521206669a357a5d",
-   "anatomy": "9144704cc53d6d97"
+   "anatomy": "2ab7d1a1774c6abb"
   },
   "c1_ariete_preserie": {
-   "armor": "5df42c6104e450dc",
+   "armor": "2f21e3ed25a37c5a",
    "build": "2237f53e78a6b84d",
-   "anatomy": "4bcdf30f96648b36"
+   "anatomy": "ac89409598865557"
   },
   "c1_ariete_proto_serie1": {
-   "armor": "92aac8c0f6792ccc",
+   "armor": "0a9a8626aadec438",
    "build": "9d30a8ecfe3b7949",
-   "anatomy": "2a8492eb118f5321"
+   "anatomy": "40763a883de0737d"
   },
   "c2_ariete": {
-   "armor": "34547de536f7b283",
+   "armor": "8763cf06cec11bb6",
    "build": "51c6b71f743a358e",
-   "anatomy": "98c9430c28009c39"
+   "anatomy": "2fbb5897c05ff6e3"
   },
   "c2_ariete_proto": {
-   "armor": "11eafa711098dabf",
+   "armor": "332e3046cdf03fbc",
    "build": "d0c45d93b28b8cb1",
-   "anatomy": "956a9a3f05bf9b5e"
+   "anatomy": "bc22ac331d62872f"
   },
   "carro45t": {
    "armor": "b582815de6ab99a9",
@@ -152,64 +152,64 @@
    "anatomy": "bc7dee1367abde0e"
   },
   "centurion13": {
-   "armor": "735ce3917c2094e7",
+   "armor": "2c5959615383414e",
    "build": "3ca70ce095bb6054",
-   "anatomy": "9f9a3eb54ba44d43"
+   "anatomy": "0f3dd16b01a47259"
   },
   "centurion3": {
-   "armor": "382a692cc8ed375d",
+   "armor": "8f61bb26b8c0ae66",
    "build": "823da2bd40a287ec",
-   "anatomy": "b37388c8d699309d"
+   "anatomy": "87fef13f663d70cd"
   },
   "centurion5_1_aus": {
-   "armor": "c4a6f17018d5667a",
+   "armor": "af0f545e440f593d",
    "build": "a9a76fcbf342a8c8",
-   "anatomy": "ccde4a14267afe1f"
+   "anatomy": "1bbf91302606daa5"
   },
   "centurion5_2": {
-   "armor": "8c47c094a1c8acf1",
+   "armor": "1931e96f20a33690",
    "build": "b2b01d982bb0ba75",
-   "anatomy": "18f239f06f3cebbd"
+   "anatomy": "c3fb65c90b05f567"
   },
   "centurion5_2dk": {
-   "armor": "5dc397cf5d882513",
+   "armor": "4240183bac6ef558",
    "build": "a475754b9d02b3db",
-   "anatomy": "af83c8bf53b06741"
+   "anatomy": "af7687f7a51b2c6c"
   },
   "centurion5_avre": {
-   "armor": "01a90cdfbc9a8be9",
+   "armor": "41b5d47675a89466",
    "build": "f1105796fbc89df3",
-   "anatomy": "28428bef675917ae"
+   "anatomy": "73e5a1024b7fa30d"
   },
   "challenger1_mk1": {
-   "armor": "24374db5ee489ba7",
+   "armor": "f720280e0b1c24dd",
    "build": "5e906a1aab45eea5",
-   "anatomy": "53ee2848688944b3"
+   "anatomy": "866a2b731902d0ac"
   },
   "challenger1_mk2": {
-   "armor": "16014ab75c93c673",
+   "armor": "13132ca5e816c959",
    "build": "e3d08254423f631f",
-   "anatomy": "53ee2848688944b3"
+   "anatomy": "866a2b731902d0ac"
   },
   "challenger1_mk3": {
-   "armor": "9e16cbe26c68c348",
+   "armor": "104359e3ca709c71",
    "build": "60958953804eccb3",
-   "anatomy": "c572bcb9673394e3"
+   "anatomy": "594c4b6371cc21fa"
   },
   "challenger2": {
-   "armor": "22e83e82d94ab5c4",
+   "armor": "eb5f2a7d8f63ae58",
    "build": "39e7e44f8322071f",
-   "anatomy": "abc53bcad47aab41"
+   "anatomy": "dc25c8cf57cdeebd"
   },
   "challenger2e": {
-   "armor": "6b55c5374d0bb00c",
+   "armor": "d39fff0bbb9bb4f2",
    "build": "30eabaca1c3c1cce",
-   "anatomy": "3e7632a8e17d020d"
+   "anatomy": "0d6eed917647016b"
   },
   "challenger3": {
-   "armor": "8abc949066c98e4a",
+   "armor": "c47d7848df41926f",
    "build": "1e3147a555bbff62",
-   "anatomy": "c369c6fc4d1da193"
+   "anatomy": "a655d0910fd205c2"
   },
   "challenger3_proto": {
    "armor": "d0ef470d4b2f6e63",
@@ -227,34 +227,34 @@
    "anatomy": "36cea2fc651acb8b"
   },
   "challenger_x": {
-   "armor": "b0be562f5f7b9e7d",
+   "armor": "74ee7e2a1ef7c5a6",
    "build": "99bda945cbfe91e1",
-   "anatomy": "680d6c5be673761b"
+   "anatomy": "206ed073c3036ff2"
   },
   "challenger_x_sleek": {
-   "armor": "06c51575cfd8bc7b",
+   "armor": "ead588336c367e88",
    "build": "fb6cd937d89fb3be",
-   "anatomy": "1321860b53099a4c"
+   "anatomy": "ae17485b80561e45"
   },
   "chieftain3": {
-   "armor": "470d3b9fccab36b0",
+   "armor": "5e4f1e7ef1a7dfad",
    "build": "29c7166242c87582",
-   "anatomy": "61f4f6f4cd39a636"
+   "anatomy": "867d8fd13feb87dd"
   },
   "chieftain5": {
-   "armor": "dec59f9d392268d1",
+   "armor": "7d62fec599868901",
    "build": "402300adf069b454",
-   "anatomy": "d7514544cc894067"
+   "anatomy": "ab5ef936350974db"
   },
   "chieftain_mk10": {
-   "armor": "02ef833f13065491",
+   "armor": "b0d47ba02beefaf2",
    "build": "47d28a5152eef785",
-   "anatomy": "d7a8743ddd6d06f1"
+   "anatomy": "93627424209e4555"
   },
   "chieftain_mk9": {
-   "armor": "1c7bf5d891ac9ca1",
+   "armor": "7c069c9e463f0e67",
    "build": "970f467ad86293cd",
-   "anatomy": "4f02f7e3839365e4"
+   "anatomy": "8d2276e166735bba"
   },
   "christian2": {
    "armor": "512903093cb91992",
@@ -262,64 +262,64 @@
    "anatomy": "bacf84bb60a5a1e1"
   },
   "cv90": {
-   "armor": "6e634a121e569fe5",
+   "armor": "3053d8b78aabfedc",
    "build": "32b5a989ea73842c",
-   "anatomy": "16a7e9c1b69801fd"
+   "anatomy": "55e602da953f9091"
   },
   "cv90105_tml": {
-   "armor": "4a553ce3dede9a95",
+   "armor": "46b8d65222a5fe93",
    "build": "839b2a19e6f25df1",
-   "anatomy": "2acb6f103e99bafd"
+   "anatomy": "4fdd4bf0546ba7ea"
   },
   "cv9035dk": {
-   "armor": "92a12aeae926c4f2",
+   "armor": "223c2492efe5a7a1",
    "build": "0784f695880881d6",
-   "anatomy": "7722c1d4facd8a71"
+   "anatomy": "30ffe41fe50202ad"
   },
   "cv9040c": {
-   "armor": "92d63f57b66b665c",
+   "armor": "2890d8cfb04d21ac",
    "build": "d055ab496ada0724",
-   "anatomy": "5d3dcbed77dd991f"
+   "anatomy": "97f0a1aaf7ea4177"
   },
   "cv90_mk4": {
-   "armor": "549f2bc5f8c79101",
+   "armor": "84b968c8db7d3c15",
    "build": "20564fcf08c57f9b",
-   "anatomy": "840ff769b9cebd6c"
+   "anatomy": "9f12480764da0186"
   },
   "cv90_mk4_concept": {
-   "armor": "583a888d39d2a238",
+   "armor": "ffa4f106ce1f7f4d",
    "build": "b639153a04f802e8",
-   "anatomy": "5a6ad25a1eb70330"
+   "anatomy": "845cd7a5971a481f"
   },
   "dardo": {
-   "armor": "c4f3c93b25001f90",
+   "armor": "519ff787bc9f314a",
    "build": "26aa2c74128e7e41",
-   "anatomy": "af7152a0cbb925b4"
+   "anatomy": "f6fe54fddb3d7628"
   },
   "ee_t3_osorio": {
-   "armor": "1078190b4b275176",
+   "armor": "deeb194643c1c479",
    "build": "712b3569f2d31d5a",
-   "anatomy": "ccf6dfbbfda53b57"
+   "anatomy": "4169283ed03af75d"
   },
   "ee_t4_osorio": {
-   "armor": "2b51d45c31f805f6",
+   "armor": "4b617c3140c9f8e4",
    "build": "076fc27f4cce02f6",
-   "anatomy": "4bdfa0dc06d350a7"
+   "anatomy": "486540f2fd6cde43"
   },
   "fv4034": {
-   "armor": "4da07a2ec1c3947f",
+   "armor": "3e410c3dfd2179d9",
    "build": "dd3189995e49a2ab",
-   "anatomy": "da628adaf6867406"
+   "anatomy": "a0eca08da98e443e"
   },
   "fv510": {
-   "armor": "4cb00052f97e5f22",
+   "armor": "68a2a8842e18647d",
    "build": "040a679f7565bb1c",
-   "anatomy": "1e9f96fe8e45f474"
+   "anatomy": "a4e2bdb02bab5829"
   },
   "fv510_milan": {
-   "armor": "2f13f5d19e470406",
+   "armor": "c77acfb9b3a2f976",
    "build": "fcb10bddc52484e2",
-   "anatomy": "f8f95227b649ad57"
+   "anatomy": "b4af43a37e83c261"
   },
   "gepard_1a2": {
    "armor": "c6f543fa7092a50b",
@@ -327,9 +327,9 @@
    "anatomy": "3935dbc8b1b16f29"
   },
   "griffin50mm": {
-   "armor": "be23e6cfe18b3fce",
+   "armor": "98f8d790c9181ce0",
    "build": "42dda29afaf7c0b5",
-   "anatomy": "6d82b06c0b556947"
+   "anatomy": "5a89f41294c61390"
   },
   "griffin_viper": {
    "armor": "0e7e7e2b517e5900",
@@ -337,9 +337,9 @@
    "anatomy": "c6d671cf0b25bc5c"
   },
   "hayate_ifv": {
-   "armor": "50cdb4a13105e881",
+   "armor": "d063d2f74c2fadd3",
    "build": "d3cdccfeb381c4c2",
-   "anatomy": "5055ca8ba430219b"
+   "anatomy": "c557db78b8d13d7d"
   },
   "itpsv_leopard2": {
    "armor": "fc42a6772152e191",
@@ -347,34 +347,34 @@
    "anatomy": "452045a369f6e819"
   },
   "jpz_e100": {
-   "armor": "e95d2d1fea2d8637",
+   "armor": "5bc0a336778d4665",
    "build": "21959d446178a72a",
-   "anatomy": "e07d68aad2965241"
+   "anatomy": "414cf5c23fbd34b5"
   },
   "k1a1": {
-   "armor": "9c87ffd593c476cd",
+   "armor": "12fca681a381cc79",
    "build": "10058b8626015804",
-   "anatomy": "f9e7d1b1cb7baf47"
+   "anatomy": "06e6563924376973"
   },
   "k1e1": {
-   "armor": "d96cea562518fe02",
+   "armor": "99c0ff47055762f7",
    "build": "1b14911e2684ac18",
-   "anatomy": "0c495fd1b3605b2d"
+   "anatomy": "d729698f7e302e7c"
   },
   "k21": {
-   "armor": "b05a9db0f400e990",
+   "armor": "c2bb757513c25bad",
    "build": "b8d4d4962a53636b",
-   "anatomy": "5d19c500288a820f"
+   "anatomy": "b7285c66e01d6d8b"
   },
   "k2_black_panther": {
-   "armor": "3fea08f4b039d953",
+   "armor": "f7fbc4d8d6f194b5",
    "build": "8a0504b7c6df932b",
-   "anatomy": "a1eeb031b538386f"
+   "anatomy": "19d7cb0a3032fdb6"
   },
   "k2b": {
-   "armor": "3d97767ea99cf99e",
+   "armor": "d4a28de4b35245c8",
    "build": "b8e8d6de97efdfe7",
-   "anatomy": "aa56d1c0b8d9d3a3"
+   "anatomy": "6470d713c98f98ec"
   },
   "k30_biho": {
    "armor": "2b265498e9e19ec5",
@@ -382,19 +382,19 @@
    "anatomy": "ee080bf9d1b8d827"
   },
   "kf41_lynx": {
-   "armor": "f4c97f6b020ab1bc",
+   "armor": "62adfdbc3c29a5cb",
    "build": "2d15d2bbf8eac281",
-   "anatomy": "92508d2713e784d7"
+   "anatomy": "50f8f4131855c181"
   },
   "kf51_evo": {
-   "armor": "5c2b2adcadce1523",
+   "armor": "4b22a4fe4c95f4bf",
    "build": "4378d019b8bde8f7",
-   "anatomy": "993ab3722386a990"
+   "anatomy": "f4b88ffe12df5e5c"
   },
   "kf51_panther": {
-   "armor": "140a4d9f6db562fc",
+   "armor": "bdc48156744646c2",
    "build": "0acb8be57924d234",
-   "anatomy": "3f85fcc51f43511a"
+   "anatomy": "2f96d3668e2c482d"
   },
   "kf51_u": {
    "armor": "40eed1ae7fb1f1ec",
@@ -402,29 +402,29 @@
    "anatomy": "b1eed19cfb3b12ef"
   },
   "kurganets25": {
-   "armor": "33d486fe270c5e74",
+   "armor": "fe9bbf1ea15a99a8",
    "build": "54dc866876aaf271",
-   "anatomy": "8a5905ec056149c9"
+   "anatomy": "59c38981b94e0ab7"
   },
   "kv2": {
-   "armor": "36e165492189bf17",
+   "armor": "15cf5d2da412090c",
    "build": "02ddd3b9853e7f76",
-   "anatomy": "4a172d1f1884932c"
+   "anatomy": "778a4c2dfad8ef97"
   },
   "leclerc_s1": {
-   "armor": "f1ce1603ef0806c3",
+   "armor": "be04be73d9f041b8",
    "build": "1c32b0f5c153c4ce",
-   "anatomy": "d43351f22a6fbe1a"
+   "anatomy": "ba0989bdce21612c"
   },
   "leclerc_s2": {
-   "armor": "fa6ce6b67e4752ff",
+   "armor": "ebff9a5af2c1bd1a",
    "build": "48015631f977d94c",
-   "anatomy": "0a555ab0761f89df"
+   "anatomy": "e504b62caacdf6fa"
   },
   "leclerc_sxxi": {
-   "armor": "6de2485a588aa3f1",
+   "armor": "060ce609736cbfdb",
    "build": "3355ff8b78991cf5",
-   "anatomy": "8ae91a839b50c786"
+   "anatomy": "5e2bf64cd7e0389a"
   },
   "leclerc_xlr": {
    "armor": "f6c9c443eca5f041",
@@ -432,44 +432,44 @@
    "anatomy": "3da476038ccda140"
   },
   "leo1a2a1": {
-   "armor": "6dd07a45dc9b1004",
+   "armor": "33ced48d73a43689",
    "build": "77952e2a088efea9",
-   "anatomy": "3fa006b508043dd7"
+   "anatomy": "94acb72551af5fdd"
   },
   "leo1a3dk": {
-   "armor": "5dcc408dedd7a2f1",
+   "armor": "944e7600f9670521",
    "build": "adcb24a97d57e38b",
-   "anatomy": "202b3429f895ed0d"
+   "anatomy": "7c2dd10490f759d5"
   },
   "leo1a5": {
-   "armor": "5412e1a6470924f4",
+   "armor": "8c699d4d4f16b4cc",
    "build": "b343934efa5f62b9",
-   "anatomy": "380c493df872bf28"
+   "anatomy": "21c716eb7efa5baf"
   },
   "leo1a5dk": {
-   "armor": "58a3930523816484",
+   "armor": "18c6559b323313a3",
    "build": "7b5c3df06440715d",
-   "anatomy": "ba218a059fb0ca4c"
+   "anatomy": "36e1ee4d9728da61"
   },
   "leo1a5dk1": {
-   "armor": "86bbc4772027a220",
+   "armor": "801eeccb7fafbead",
    "build": "a131afad7dcb5349",
-   "anatomy": "d6e20c9ca9e2a29b"
+   "anatomy": "2d7bc8e2af94fed4"
   },
   "leo2_improved": {
-   "armor": "ea8bc4d467a199ca",
+   "armor": "9df14fd570f88238",
    "build": "833997f22ea43282",
-   "anatomy": "caa0e9fea6963165"
+   "anatomy": "83d04061b52636d9"
   },
   "leo2_revolution": {
-   "armor": "1bd92f905b0ef92e",
+   "armor": "580142cdede047f4",
    "build": "0334159387d1197c",
-   "anatomy": "673d89f761a78ba9"
+   "anatomy": "92ac7edb0cc4e238"
   },
   "leo2_revolution_proto": {
-   "armor": "9946bd0af4b2a2d6",
+   "armor": "f63c291bd69a5b40",
    "build": "c88f0417ef5b8ced",
-   "anatomy": "242a8e1fb5cce6e8"
+   "anatomy": "b13e14813df40a37"
   },
   "leo2a2": {
    "armor": "c24594b3f40b3dad",
@@ -492,9 +492,9 @@
    "anatomy": "5041e2551eeb558e"
   },
   "leo2a4_otco": {
-   "armor": "63872a00171fbf52",
+   "armor": "7afc468e9a35fe10",
    "build": "698700700e32383d",
-   "anatomy": "3988899ff3316ae7"
+   "anatomy": "0d1fe2835d6e5e0e"
   },
   "leo2a4_v": {
    "armor": "f8f9ee82df30b4a9",
@@ -502,9 +502,9 @@
    "anatomy": "8d2ef1ebe667257b"
   },
   "leo2a4m": {
-   "armor": "e6c36175f23325ef",
+   "armor": "0575a839491460ae",
    "build": "e220c0fcdca6067b",
-   "anatomy": "799199bd51111485"
+   "anatomy": "4d9e4e5ed1138f39"
   },
   "leo2a4m_can": {
    "armor": "eea5d53ed1badb49",
@@ -522,34 +522,34 @@
    "anatomy": "ad627297d8fa68a0"
   },
   "leo2a5m": {
-   "armor": "963e54c836bd67c7",
+   "armor": "e2d1c7ccf91455bb",
    "build": "a5256398688c15bd",
-   "anatomy": "749cd9a143221b95"
+   "anatomy": "d73f5cf4ebf576e1"
   },
   "leo2a6": {
-   "armor": "7d04218cd591770e",
+   "armor": "43d6e3554e511466",
    "build": "85496a30e1a5c4c3",
-   "anatomy": "8f3b6f50bb25a5f7"
+   "anatomy": "a0419d1740be60a5"
   },
   "leo2a6_ua": {
-   "armor": "ab21e6a4f4842c53",
+   "armor": "946c89c5f9ae456c",
    "build": "02fceb3308960991",
-   "anatomy": "796da96a55af7dd6"
+   "anatomy": "c31f96245dfeacba"
   },
   "leo2a6m": {
-   "armor": "39f54ad6eca22175",
+   "armor": "0417721bcc4e2f3a",
    "build": "03ec7b0165703d7a",
-   "anatomy": "68ede64b06e0a2fc"
+   "anatomy": "17d20b6ba7bd1575"
   },
   "leo2a7dk": {
-   "armor": "6aa4b35acc84cfe3",
+   "armor": "bb4888073afcbe6b",
    "build": "11fc3575bea9bc90",
-   "anatomy": "e56548365a9c4c4f"
+   "anatomy": "d25e47823fd5c091"
   },
   "leo2a7v": {
-   "armor": "2ab9545a2afa01f6",
+   "armor": "f6a450cd88b16b74",
    "build": "2a055e007f8cf983",
-   "anatomy": "5793aa34338a2ad6"
+   "anatomy": "9c3ff48bc54b3cfc"
   },
   "leopard2_proto": {
    "armor": "b653e45057022b6c",
@@ -557,39 +557,39 @@
    "anatomy": "1c389c6fbb8a1165"
   },
   "leopard_as1": {
-   "armor": "70802a8fc69309e5",
+   "armor": "a54398ee519dd9f7",
    "build": "b76ae137dc29ab67",
-   "anatomy": "adb8a001cb9a1a7d"
+   "anatomy": "7ae054780dbe5c7e"
   },
   "lrmv_lynx": {
-   "armor": "8260ce0807de7866",
+   "armor": "1a33d119f09f6c79",
    "build": "be3de3ffe95c58bf",
-   "anatomy": "edc457b9bd671137"
+   "anatomy": "fe2f0ac8b424db05"
   },
   "lvkv9040": {
-   "armor": "c83c5d7cf77edd39",
+   "armor": "64105093cb94299a",
    "build": "fdd784e46343719d",
-   "anatomy": "7a7bb365d4cda089"
+   "anatomy": "4865a32297fbda72"
   },
   "m113a1_fsv": {
-   "armor": "92bb02a4199e6b45",
+   "armor": "fe1603ff3606763a",
    "build": "44aaaea376e5cbad",
-   "anatomy": "7499ff799113cfcb"
+   "anatomy": "4f1c0accaeac2212"
   },
   "m113a1_mrv": {
-   "armor": "23e6f5245d800c9f",
+   "armor": "ac2462760e117b82",
    "build": "b5d1455a7d821564",
-   "anatomy": "ec53c176515ce3b0"
+   "anatomy": "8e3fce9e1f2a44be"
   },
   "m113a3": {
-   "armor": "935a821ce2eadae1",
+   "armor": "19d1c8bb76359ca8",
    "build": "73a319f3291687bd",
-   "anatomy": "745e88728dd6e34d"
+   "anatomy": "7b183e839aaa92ee"
   },
   "m113as4": {
-   "armor": "05c9faa268c59131",
+   "armor": "027732b2959a0b1c",
    "build": "db6cc04021cf8127",
-   "anatomy": "4acd3e095be8de65"
+   "anatomy": "e7f50b894bdeff80"
   },
   "m163_vads": {
    "armor": "019d5c3003b546b9",
@@ -597,29 +597,29 @@
    "anatomy": "8fa75fa2322be242"
   },
   "m1a1": {
-   "armor": "848613ad589c7a02",
+   "armor": "5882e6cd781795e8",
    "build": "2f35fbaea56fcd9f",
-   "anatomy": "06bfb44700b259d3"
+   "anatomy": "8d93ab0697736a89"
   },
   "m1a1_abrams_aim": {
-   "armor": "7b27c80002202c3a",
+   "armor": "6b46ed9343721d49",
    "build": "81f1157431622ced",
-   "anatomy": "e16966a509989344"
+   "anatomy": "200455f720177bd1"
   },
   "m1a1_abrams_fep": {
-   "armor": "793d711aabd41607",
+   "armor": "e82d11dc55cac356",
    "build": "990a6fb90c38ea49",
-   "anatomy": "cab3ff1c831a40f5"
+   "anatomy": "10b51f83d1c9ff26"
   },
   "m1a1_abrams_hc": {
-   "armor": "3e98c6143c3688ca",
+   "armor": "c9cfe3a983cb0895",
    "build": "d7fd9fabe524bee0",
-   "anatomy": "07657941516f2ec5"
+   "anatomy": "3f017ff7ed78f664"
   },
   "m1a1_abrams_sa": {
-   "armor": "d50176f1481707f2",
+   "armor": "5d30676fa0f6b40e",
    "build": "d88bb2e0e91169c5",
-   "anatomy": "a9ca22eee01ac3cc"
+   "anatomy": "2f48b74cac48efae"
   },
   "m1a1_aim_sa_aus": {
    "armor": "14e6417403907c77",
@@ -627,69 +627,69 @@
    "anatomy": "40b6f63eac164751"
   },
   "m1a1ha": {
-   "armor": "a7fc01e662848177",
+   "armor": "c2aacca7fe94128e",
    "build": "d3a7490e4d08f68f",
-   "anatomy": "112428868068104c"
+   "anatomy": "2ecf6b487f44b55a"
   },
   "m1a2_abrams": {
-   "armor": "bb812eece835d02f",
+   "armor": "1430fcdd31d75757",
    "build": "1bced7e55dd814e3",
-   "anatomy": "2c2ba52655cadfe2"
+   "anatomy": "949da320eebaec1f"
   },
   "m1a2_abrams_sepv2": {
-   "armor": "cca623de106f7065",
+   "armor": "8d5c6f930413d4a8",
    "build": "485ab2640cb3d022",
-   "anatomy": "2ff30995b8f5350e"
+   "anatomy": "98db95a5f9069014"
   },
   "m1a2_abrams_sepv3": {
-   "armor": "9fbbf02578ae756c",
+   "armor": "d0371109fd83f95c",
    "build": "1c57499adfac539d",
-   "anatomy": "3258942960141df9"
+   "anatomy": "bb7e3f66e7315bdc"
   },
   "m1a2_abrams_tusk": {
-   "armor": "c1547d5f26b58851",
+   "armor": "572ca8a320af195c",
    "build": "7ba9b60ac32d9900",
-   "anatomy": "d458ef79bc9eefdb"
+   "anatomy": "4b8eb145d2c63e31"
   },
   "m1a2_sepv3_aus": {
-   "armor": "60ece6176d1372a5",
+   "armor": "2b1fadbecb33cd51",
    "build": "492f08a6cdb5aeb5",
-   "anatomy": "693f0c893b04396e"
+   "anatomy": "f840a198550a040e"
   },
   "m1a3": {
-   "armor": "78a9d823bb624008",
+   "armor": "0adc8670ac9531d3",
    "build": "396d81bd8e60062c",
-   "anatomy": "ab2c12aa156fc656"
+   "anatomy": "3790d1c67b047fd2"
   },
   "m2a2_bradley": {
-   "armor": "f89010e6441a98d1",
+   "armor": "402b0f0eae6884fb",
    "build": "dfa8f1e0b89ccbca",
-   "anatomy": "2979c495dd424f08"
+   "anatomy": "f61b471ffe413dd7"
   },
   "m3a2_bradley": {
-   "armor": "4ff075357c1470ab",
+   "armor": "2cb7d9a8ea4cdea6",
    "build": "30e6ee81d4d5a48d",
-   "anatomy": "942e55890ea84b2d"
+   "anatomy": "bac10765f43d5c96"
   },
   "m3a3_bradley": {
-   "armor": "f256a148e18823f7",
+   "armor": "062f58f38d675601",
    "build": "5d56e8006c9a1a59",
-   "anatomy": "4a9bd24e767866f6"
+   "anatomy": "5be23570cbc76084"
   },
   "m41_bw": {
-   "armor": "b3a8e5b2b106ae64",
+   "armor": "7c61f7e0f0b0f660",
    "build": "f42e78cc727ae54f",
-   "anatomy": "c6e509187e58632f"
+   "anatomy": "87a1a74b24a680f0"
   },
   "m41_jgsdf": {
-   "armor": "b3a8e5b2b106ae64",
+   "armor": "7c61f7e0f0b0f660",
    "build": "0e74ddc7b82d7030",
-   "anatomy": "c6e509187e58632f"
+   "anatomy": "87a1a74b24a680f0"
   },
   "m41a3": {
-   "armor": "b3a8e5b2b106ae64",
+   "armor": "7c61f7e0f0b0f660",
    "build": "157273499dfe2578",
-   "anatomy": "c6e509187e58632f"
+   "anatomy": "87a1a74b24a680f0"
   },
   "m41dk1": {
    "armor": "fc907e3b20e309e6",
@@ -697,84 +697,84 @@
    "anatomy": "e5d1e4b6a40e8b7a"
   },
   "m46_patton": {
-   "armor": "11ae349c6bebafc5",
+   "armor": "263fe3b5d66df23a",
    "build": "c3f303109c489235",
-   "anatomy": "c4851b5055b32329"
+   "anatomy": "da17b3e7f4543b37"
   },
   "m47_patton": {
-   "armor": "c08bcd761646f17a",
+   "armor": "3c6c25328587cd9b",
    "build": "064ebd2d2bbae4d5",
-   "anatomy": "c370c120e3d53e93"
+   "anatomy": "bb6aefe0fc5694f0"
   },
   "m48_super": {
-   "armor": "fa1653ebe7dfab79",
+   "armor": "05fb1678ce97e4fc",
    "build": "1e7c99b2c9cc5c8f",
-   "anatomy": "af508a88c5821d4e"
+   "anatomy": "2c8a99e88c3f9d76"
   },
   "m48a2ga2": {
-   "armor": "c19850fd1fc1c687",
+   "armor": "a951d9fcfd3561c7",
    "build": "722238d9806365a9",
-   "anatomy": "b1ee44b31f5acc69"
+   "anatomy": "ae1d00171c3871ec"
   },
   "m48a3_patton": {
-   "armor": "fcb9bcbdd51680ea",
+   "armor": "c6b906a4153a79f3",
    "build": "15b5c8d9a7e9f165",
-   "anatomy": "228bf2db235bae4e"
+   "anatomy": "fe682014d5fa87a7"
   },
   "m48a5_patton": {
-   "armor": "1815f211e7d8e736",
+   "armor": "bff84fa8d09e6e5e",
    "build": "739ec7aa34195521",
-   "anatomy": "f730696643e8147f"
+   "anatomy": "0ade4c003364789a"
   },
   "m551_sheridan": {
-   "armor": "116ff706fb4c002c",
+   "armor": "80aca3196d0046fb",
    "build": "be02f50c4365e9ed",
-   "anatomy": "7d353e7e767c0be2"
+   "anatomy": "579f6c5c19278cb8"
   },
   "m551a1_tts": {
-   "armor": "e94ebf8dd29fcc83",
+   "armor": "489aabd4b4a2407c",
    "build": "6d483f935ee5e6c8",
-   "anatomy": "383b138cd542c77f"
+   "anatomy": "7b1de7035ccc297b"
   },
   "m60a1": {
-   "armor": "8a9b0c4a01a0f7e5",
+   "armor": "ed87180a30e21f64",
    "build": "bee7ecdff113c7df",
-   "anatomy": "9d47c4c3dd0609f0"
+   "anatomy": "3c5a33092663d73d"
   },
   "m60a2": {
-   "armor": "7bdaf9d6730637a9",
+   "armor": "9b0a8311ca538970",
    "build": "1d9649ec3cfb6379",
-   "anatomy": "1fcc1dbc746b3a1e"
+   "anatomy": "f6725d6e217a866c"
   },
   "m60a3": {
-   "armor": "b67ec99850916f76",
+   "armor": "b63e512bcf01fb4f",
    "build": "12480431b357618f",
-   "anatomy": "d13aaa900291b258"
+   "anatomy": "5fa0869d77d67fd2"
   },
   "m6_linebacker": {
-   "armor": "1b6bf755c081ce7d",
+   "armor": "43ae63e373c98882",
    "build": "76bf5b86811051e5",
-   "anatomy": "95fb7e1b9c19efba"
+   "anatomy": "3d95cb6db7750c2b"
   },
   "magach3": {
-   "armor": "fd418260afd9abaf",
+   "armor": "7ddb5cc445b99998",
    "build": "8dc74465ee061ec8",
-   "anatomy": "9b1047589b6e685a"
+   "anatomy": "32918cb6f03c6e27"
   },
   "magach6b": {
-   "armor": "b26e357f1db44073",
+   "armor": "e68bc445e6601c9f",
    "build": "08f685b4d6371cc4",
-   "anatomy": "908608b6e3276f22"
+   "anatomy": "3623b337ef6445de"
   },
   "magach7c": {
-   "armor": "7574322348195999",
+   "armor": "e550aea3f22b2da4",
    "build": "1c805643e7c3edb1",
-   "anatomy": "85989d04aa82894c"
+   "anatomy": "03294be97dedf146"
   },
   "marder1a3": {
-   "armor": "4103f2a1cb7a7298",
+   "armor": "eb5c777e778eea6d",
    "build": "0867f87e3fdcc174",
-   "anatomy": "311fd159b9ce0c25"
+   "anatomy": "d4109ae322303a25"
   },
   "marder2": {
    "armor": "3e89ef13ca0ad761",
@@ -787,34 +787,34 @@
    "anatomy": "186b43e7a203c07d"
   },
   "mbt70": {
-   "armor": "8f17c6f58cae18b0",
+   "armor": "26b4c1dcb5206020",
    "build": "f153541ba84d330c",
-   "anatomy": "b3a90310d4f2fb4b"
+   "anatomy": "6c1aad888cbfd6d1"
   },
   "merkava1b": {
-   "armor": "7caee9853281aaa3",
+   "armor": "8dad84db2fe78f68",
    "build": "d7c2280da8a736f3",
-   "anatomy": "5f4d5d0749ebae0d"
+   "anatomy": "fac5f5b7885f2b38"
   },
   "merkava2b": {
-   "armor": "8777793fae169e5a",
+   "armor": "083f7534cc2736d8",
    "build": "d8ef97b48bd76e7b",
-   "anatomy": "5c49ed6f868c9c68"
+   "anatomy": "d2d1a527647051e3"
   },
   "merkava2d": {
-   "armor": "cc436f513a87e6c3",
+   "armor": "0b9a75d87cb93b0e",
    "build": "1aab28814efc4d14",
-   "anatomy": "f8b8992e140567be"
+   "anatomy": "16f4dfe5953a9726"
   },
   "merkava3_baz": {
-   "armor": "accdb2c7211568c1",
+   "armor": "45d119c314202917",
    "build": "698946adcb346c03",
-   "anatomy": "0183ebc92cd961ac"
+   "anatomy": "3491614d3f9f9f2b"
   },
   "merkava3c": {
-   "armor": "6f9898a9e1364ba4",
+   "armor": "81a8858f91d5b1d0",
    "build": "e2b515f3b093e8a0",
-   "anatomy": "b7f1a0bfbdc2f33c"
+   "anatomy": "44d4f62cc2e729a6"
   },
   "merkava3d": {
    "armor": "bb3aa5fb31e4e82f",
@@ -822,24 +822,24 @@
    "anatomy": "ab794c64e77c9478"
   },
   "merkava4": {
-   "armor": "faf25a2fdfe0c32f",
+   "armor": "eccefbbe0fcf108d",
    "build": "7ecf06a5e68c2915",
-   "anatomy": "708e8163d31bfacf"
+   "anatomy": "fff5c1d8d71ffe12"
   },
   "merkava4_barak": {
-   "armor": "4b507fe3f19083c3",
+   "armor": "44b5106767673089",
    "build": "9de42ca3f89b6769",
-   "anatomy": "a722b73f6031fb6c"
+   "anatomy": "66ad5cc73f0a20b1"
   },
   "merkava4_trophy": {
-   "armor": "7e0beba6e8fcc8a8",
+   "armor": "3da29ce6ab57b085",
    "build": "d179d35df2fd531b",
-   "anatomy": "318af47f22ae25a9"
+   "anatomy": "6eb2fb9cdefc63a6"
   },
   "merkava4b": {
-   "armor": "9c481f428ec9f5cc",
+   "armor": "772acaaca67405e5",
    "build": "fef5488fa0c9e68d",
-   "anatomy": "65313cb012bc5444"
+   "anatomy": "61da094409277d41"
   },
   "namer_ifv": {
    "armor": "3e013bc4881c2098",
@@ -857,39 +857,39 @@
    "anatomy": "465b5ab5bd95a4dc"
   },
   "object292": {
-   "armor": "6c2655e72edb4ef5",
+   "armor": "52b4b97a6046c8b8",
    "build": "fcfbeca47f33b92b",
-   "anatomy": "829aa21e499d77d1"
+   "anatomy": "c4257c497fa9767e"
   },
   "object477_molot": {
-   "armor": "5459bc42e5d86c4f",
+   "armor": "7457a1d48e8b9df3",
    "build": "8ebb8fd5f4bbcf87",
-   "anatomy": "37516bb8e5c57d1a"
+   "anatomy": "1f0ef5743a4c4b7c"
   },
   "object695": {
-   "armor": "151d5a84b73a316d",
+   "armor": "2b1542b8afbc5208",
    "build": "76f743561bc4d94a",
-   "anatomy": "2f1c7af8cb990581"
+   "anatomy": "255e3244408d2603"
   },
   "olifant_mk1": {
-   "armor": "224135c8f598f9be",
+   "armor": "aa9fb8744ae782d0",
    "build": "7d8e7f0494f275ec",
-   "anatomy": "723d84da66c6a8a9"
+   "anatomy": "6d96b2d05897a59b"
   },
   "olifant_mk1a": {
-   "armor": "3281c58bf2bfd0c3",
+   "armor": "8f349473a5423c21",
    "build": "ad50f0cef8782513",
-   "anatomy": "c45dd60be43331e0"
+   "anatomy": "26848f82e486b8cc"
   },
   "olifant_mk1b": {
-   "armor": "14c05790160186fc",
+   "armor": "7a3919751b061d20",
    "build": "13232613bf0e9725",
-   "anatomy": "7c6c3925c6ba272c"
+   "anatomy": "ddae7c3ea653c142"
   },
   "olifant_mk2": {
-   "armor": "cbcd5978146fde89",
+   "armor": "20bada1426aec79f",
    "build": "0f1245416ce9f1e2",
-   "anatomy": "6cea0d1cc5efdb74"
+   "anatomy": "8f3cc86cd2d52747"
   },
   "osorio_p1": {
    "armor": "5c7384aedaa64982",
@@ -897,44 +897,44 @@
    "anatomy": "97fd8e13aa574876"
   },
   "osorio_p2": {
-   "armor": "9c1b9acb88146dec",
+   "armor": "e1416aeccbae4389",
    "build": "5646a38dfacb14a8",
-   "anatomy": "d2227874ffa5face"
+   "anatomy": "814f42f3b35e2717"
   },
   "pantsir_s1": {
-   "armor": "23cad92615eadd7b",
+   "armor": "0c73a44c25e235c4",
    "build": "4e74798615e3e563",
-   "anatomy": "57e1879ce038231f"
+   "anatomy": "b48576de35f14cbf"
   },
   "pgz09": {
-   "armor": "de7acc8628a1b2df",
+   "armor": "af5de05f46077095",
    "build": "f36c1c602389d737",
-   "anatomy": "633f1fa416f20268"
+   "anatomy": "79239a584a25adf4"
   },
   "pgz95": {
-   "armor": "89f11f872da42a63",
+   "armor": "01411585c42b646d",
    "build": "8d4406d15a72616a",
-   "anatomy": "9a4d794cab2ebe80"
+   "anatomy": "b24f6fb492ae54bb"
   },
   "pl01": {
-   "armor": "88cc82a2ee72b70e",
+   "armor": "0ad298e202e9045a",
    "build": "7e1a65ded5ef31df",
-   "anatomy": "e61ff54f71e96bc6"
+   "anatomy": "a55491e7e2c800bb"
   },
   "pl01_105": {
-   "armor": "61e18bb7db228d6f",
+   "armor": "13c19dbab71617da",
    "build": "dac88788c4261b91",
-   "anatomy": "bf4d940c5e5ca179"
+   "anatomy": "81daade6b86ec06e"
   },
   "pt64_tur": {
-   "armor": "f571b10bc0025937",
+   "armor": "2f8b4369d5b0022c",
    "build": "d99a75d493d31c2a",
-   "anatomy": "f26bd3004466d179"
+   "anatomy": "0350fb4f86411d62"
   },
   "pt84_orzel": {
-   "armor": "8cb6cb9375afdce3",
+   "armor": "a2f2f7d6ca179f3e",
    "build": "386f1d2d866e4c1f",
-   "anatomy": "1da08f8ec9bf66ec"
+   "anatomy": "e4baac60eae96428"
   },
   "pt84_sokol": {
    "armor": "30dd20e4c4bab8de",
@@ -952,14 +952,14 @@
    "anatomy": "3c6aec3bd08c148f"
   },
   "pt91m": {
-   "armor": "4cc614b9c6aa1f8d",
+   "armor": "433ee7a633d14fef",
    "build": "c2ccfd7dd447a678",
-   "anatomy": "e44e026fd16ad978"
+   "anatomy": "4255ec4198dfd778"
   },
   "puma_s1": {
-   "armor": "71aafecbdcb2417e",
+   "armor": "0c43fdaacdfcba7e",
    "build": "422e576dfac2da1b",
-   "anatomy": "d661a8aa77c3571a"
+   "anatomy": "64b749fe61010123"
   },
   "pza_loara": {
    "armor": "7d69c608429ef0e3",
@@ -967,9 +967,9 @@
    "anatomy": "9c24b6c1a0e5554a"
   },
   "raiju_ifv": {
-   "armor": "582abc3a88f0b413",
+   "armor": "830d5514661b6f99",
    "build": "fb4adb5a82276881",
-   "anatomy": "ee36393a5d889d8a"
+   "anatomy": "954d41f57ef9dae1"
   },
   "redback": {
    "armor": "a71321cfe9ec81a5",
@@ -977,49 +977,49 @@
    "anatomy": "f95a36f4d3d5ceb1"
   },
   "sabra_mk2": {
-   "armor": "3a6a25ace7097a61",
+   "armor": "e0154175a6f2e13a",
    "build": "b0af84517183d317",
-   "anatomy": "351eece2148e6717"
+   "anatomy": "5f77319854d6eb12"
   },
   "semel": {
-   "armor": "a9d74b7725052c6b",
+   "armor": "9e0a30b429747429",
    "build": "44cb573000a304d3",
-   "anatomy": "b8bdc908765bea19"
+   "anatomy": "be26543249ba4dc4"
   },
   "shot_kal": {
-   "armor": "7abcf4725fc1801a",
+   "armor": "15e34d727ed8d3a2",
    "build": "1a4250649785b468",
-   "anatomy": "b426fbb298a4faaf"
+   "anatomy": "45a75245791bdcb8"
   },
   "spz_puma": {
-   "armor": "9f8ffa6aa31d7a5e",
+   "armor": "1fe467746980856d",
    "build": "5086bf5743242a2f",
-   "anatomy": "806669b648bf6b5e"
+   "anatomy": "1f69a214b84e8e07"
   },
   "spz_wotan": {
-   "armor": "0a7ff0e6e4be29e0",
+   "armor": "d69f9935865e4d49",
    "build": "c2385886a2c07338",
-   "anatomy": "6381a0573a719944"
+   "anatomy": "54546a7e0a04a870"
   },
   "stb1": {
-   "armor": "b1e1575064274a23",
+   "armor": "b3faba5e1a80ca70",
    "build": "c0602b5856654a0c",
-   "anatomy": "5f2bb4542d2da690"
+   "anatomy": "b7fbfffad5cc7ec3"
   },
   "strv103a": {
-   "armor": "6b4b1ab8777428ea",
+   "armor": "b1ff17e965146d2a",
    "build": "2d3a31cf501c95db",
-   "anatomy": "222bbfe762847780"
+   "anatomy": "e9fec2f7f37600d5"
   },
   "strv103b": {
-   "armor": "de851774cec6ee12",
+   "armor": "a4a12f1f6964e1c9",
    "build": "591182c19e7fd830",
-   "anatomy": "63424c03de7f8264"
+   "anatomy": "758b853c2e2915a2"
   },
   "strv103b_net": {
-   "armor": "de851774cec6ee12",
+   "armor": "a4a12f1f6964e1c9",
    "build": "f4dd3a4265bd84dc",
-   "anatomy": "63424c03de7f8264"
+   "anatomy": "758b853c2e2915a2"
   },
   "strv103e": {
    "armor": "dd1c244d009a4ae3",
@@ -1027,9 +1027,9 @@
    "anatomy": "5356f2e9ae822c63"
   },
   "strv105": {
-   "armor": "1fb9555c061397f5",
+   "armor": "2f5d5277abe7cb09",
    "build": "1301d256b8f3e774",
-   "anatomy": "97c02fd148c56688"
+   "anatomy": "559a34613903e391"
   },
   "strv121": {
    "armor": "37693a33671e58cd",
@@ -1047,9 +1047,9 @@
    "anatomy": "8b37ef7a018501a2"
   },
   "strv81": {
-   "armor": "098c578a0d4196a5",
+   "armor": "1c3df331bd99a3f5",
    "build": "7e6e5fc6cbe64fb4",
-   "anatomy": "8719eb8a71ab4163"
+   "anatomy": "2d2c9cd923cd825b"
   },
   "t14_152": {
    "armor": "1d53f1a5a123b012",
@@ -1062,39 +1062,39 @@
    "anatomy": "70bcc9b54c795337"
   },
   "t49": {
-   "armor": "56f91b26813234c5",
+   "armor": "4b7c45eb2d2a2b5b",
    "build": "e5cd0cc2b7d8c7ae",
-   "anatomy": "c991056808883fa6"
+   "anatomy": "fa1f72aaad4ecf7b"
   },
   "t55a": {
-   "armor": "60d904b70ac66e24",
+   "armor": "d67114e5b2a17677",
    "build": "b31f0b192a7ee578",
-   "anatomy": "e25324817c42d1ac"
+   "anatomy": "b20336e2bfbc1351"
   },
   "t62_1975": {
-   "armor": "58416e1f32ac33a7",
+   "armor": "3a362f072ba6b5b6",
    "build": "16f240ecfe761e5a",
-   "anatomy": "6d13d9541e029eb9"
+   "anatomy": "2b66eb50bae08934"
   },
   "t62mv1": {
-   "armor": "4c7f374c908835aa",
+   "armor": "fb4c0c9668aedbba",
    "build": "9eafd4cd6322faca",
-   "anatomy": "ce78f9c828d58cd8"
+   "anatomy": "acca033da440b553"
   },
   "t64b1v_2022": {
-   "armor": "938ed1d353c072c1",
+   "armor": "bc8a3bb8d6aee228",
    "build": "5b5709a1dfce1562",
-   "anatomy": "3ec96344768a9f32"
+   "anatomy": "c50cfb553f57d9aa"
   },
   "t64bm1m": {
-   "armor": "27127f4f8efa65d4",
+   "armor": "77a71b1158a8cfd2",
    "build": "73979d68cc7ddbc0",
-   "anatomy": "9a7d2108d9c6e838"
+   "anatomy": "11014559a0b92878"
   },
   "t64bv": {
-   "armor": "41a8f3e7625293f1",
+   "armor": "e8c5dbf2dfc08ce2",
    "build": "e2d504d3a81d68db",
-   "anatomy": "9f97bb9511451cdd"
+   "anatomy": "1e18e571faa6e370"
   },
   "t64bv1": {
    "armor": "5b2ca4cb8c134deb",
@@ -1107,9 +1107,9 @@
    "anatomy": "d3cf41bc7101c50f"
   },
   "t72_rys": {
-   "armor": "11fa5ed4d51902fe",
+   "armor": "c6bafeae8853981d",
    "build": "2bed5a6b38df1030",
-   "anatomy": "e0b20cea7c4fb760"
+   "anatomy": "47378abc75843433"
   },
   "t72b3": {
    "armor": "7f12cd5354f5b216",
@@ -1122,14 +1122,14 @@
    "anatomy": "c925d1f57e0bb1c1"
   },
   "t72b3_baszta": {
-   "armor": "2ef331990b8ffb69",
+   "armor": "ba7f3785d05896ef",
    "build": "0c5cf0536470ef2c",
-   "anatomy": "2fbd47edd86cf468"
+   "anatomy": "34e569792382b3c4"
   },
   "t72b3_qilin": {
-   "armor": "c6d812dc31b90df0",
+   "armor": "19dcfb025d57855e",
    "build": "5f339d7b1c01cc28",
-   "anatomy": "62587a512c593614"
+   "anatomy": "0ad0f6e36740e9db"
   },
   "t72b3_sich": {
    "armor": "9408e989757461b6",
@@ -1137,9 +1137,9 @@
    "anatomy": "25a6de16eb1ccdc1"
   },
   "t72b3_zhuque": {
-   "armor": "1c0575953ae1744a",
+   "armor": "bc1616c2f9659cd0",
    "build": "1edd86a7858b8c9b",
-   "anatomy": "5ec1e557d94804ac"
+   "anatomy": "c9c1ca146fdf4df7"
   },
   "t72b3_zubr": {
    "armor": "e9f6a6f42429a795",
@@ -1152,14 +1152,14 @@
    "anatomy": "51a861f6b7e2756b"
   },
   "t72b3m_2016": {
-   "armor": "0bdb0c5befaa14c8",
+   "armor": "0bacd385f5aec6f3",
    "build": "951e223c69c4581d",
-   "anatomy": "523853a3765fde18"
+   "anatomy": "3b501ef5f8f2959b"
   },
   "t72b3m_2022": {
-   "armor": "3b8683324dadff7b",
+   "armor": "aa64db5e7a7e4a52",
    "build": "b61337942e5addf1",
-   "anatomy": "5d45d7fedcb5dd3d"
+   "anatomy": "dab98bf3e774201c"
   },
   "t72b3m_bulat_m": {
    "armor": "f1eefee9745a6e8c",
@@ -1167,49 +1167,49 @@
    "anatomy": "42bc36d9bd55c4d1"
   },
   "t72b3m_hetman": {
-   "armor": "ae4a9ab194f38681",
+   "armor": "8db6f37f20195d4a",
    "build": "f34a3e1608be443a",
-   "anatomy": "4917376728aa41df"
+   "anatomy": "3266e96af4e0c4af"
   },
   "t72b3m_hetman_ii": {
-   "armor": "fcb0289448a9277f",
+   "armor": "62d38b4e74e113d6",
    "build": "1db51fb79425bd2e",
-   "anatomy": "21be6439d023a8e7"
+   "anatomy": "80ff8f930f025556"
   },
   "t72b3m_kunlun": {
-   "armor": "8ac01bff3bb3bf69",
+   "armor": "4ec34ac859d224c4",
    "build": "1d5122a8c6574e8d",
-   "anatomy": "af5f3d40f396ff2a"
+   "anatomy": "85c6b607128288da"
   },
   "t72b3m_szabla": {
-   "armor": "041992d9eaa59814",
+   "armor": "c9bd1107219ec4c5",
    "build": "86a5294e45ceb1ff",
-   "anatomy": "2ee682514a666ee2"
+   "anatomy": "de353f7565d96e3a"
   },
   "t72b3m_wilk": {
-   "armor": "bc86580c14084ea0",
+   "armor": "b0721261c0574a6b",
    "build": "4a7c9d49ad7ebba0",
-   "anatomy": "06c928f3c0b0a95f"
+   "anatomy": "a42bd102f3f3d311"
   },
   "t72b3m_xuanwu": {
-   "armor": "843f15f029004d37",
+   "armor": "3ce0d1f4be529a0f",
    "build": "ae357a46eaa8ce76",
-   "anatomy": "0e5bdc60c8efc966"
+   "anatomy": "23e01d2214f0cf74"
   },
   "t72b_1987": {
-   "armor": "2f7ab37ae6657a11",
+   "armor": "51a7281145081d27",
    "build": "1f68d01b73c54493",
-   "anatomy": "b4ddd66856cdbd99"
+   "anatomy": "87954f7fdf07855c"
   },
   "t72bu": {
-   "armor": "dee4b3aecd1b6119",
+   "armor": "f12488ae185e63af",
    "build": "134d4f9b1409f7a0",
-   "anatomy": "dfcfcc3ca273f2a7"
+   "anatomy": "f0e89f1a6e1396e1"
   },
   "t72bu_1989": {
-   "armor": "de851db98b23179e",
+   "armor": "eb50c03bb7290cce",
    "build": "fec618c20eda2fd6",
-   "anatomy": "27bb8b54ab5a20c0"
+   "anatomy": "92db3d07067b9b7c"
   },
   "t72m1_jaguar": {
    "armor": "c28611359daf20a0",
@@ -1217,44 +1217,44 @@
    "anatomy": "1f5eef0dc9cd8cb4"
   },
   "t80": {
-   "armor": "1822a5d5b74e23d7",
+   "armor": "3be79109eea32a25",
    "build": "85849c87b2300d11",
-   "anatomy": "cc04de0acf541cd8"
+   "anatomy": "f94adb9a4a56274a"
   },
   "t80b": {
-   "armor": "724cc7322d3e5f7e",
+   "armor": "2ebb90ab661d62f7",
    "build": "1332eefeb5d408f9",
-   "anatomy": "2123545b6e87e310"
+   "anatomy": "af37a2d3bca62181"
   },
   "t80bv": {
-   "armor": "97af9aeb87be5e81",
+   "armor": "82eef059342a1308",
    "build": "c4756cfd1c1206d7",
-   "anatomy": "fc719e58a0905c86"
+   "anatomy": "f0efe644e158dc32"
   },
   "t80u": {
-   "armor": "80cd4522cbdbda85",
+   "armor": "654c3573e133b30c",
    "build": "fbd1f561680f2cd9",
-   "anatomy": "07b3ab942e4da952"
+   "anatomy": "f1cd1fd64b6cb79a"
   },
   "t80u_bars_m": {
-   "armor": "8098d432a7c9a5f3",
+   "armor": "bc0e8144b34c0fce",
    "build": "62deac18f240152b",
-   "anatomy": "0941cff58965b81a"
+   "anatomy": "79166c486bb7489d"
   },
   "t80u_husarz": {
-   "armor": "d90014c4ecc3677c",
+   "armor": "27c293b81a9a6fac",
    "build": "5e34b463e48127e6",
-   "anatomy": "b410da4320821ced"
+   "anatomy": "4003bca492f3d655"
   },
   "t80u_irbis": {
-   "armor": "5e2100072ee88a02",
+   "armor": "f4219621840d977b",
    "build": "1d2f7760edba0422",
-   "anatomy": "8c27cbf2d5e16aa7"
+   "anatomy": "4f84864f95f8341c"
   },
   "t80u_kursk": {
-   "armor": "9b14e597aa505c68",
+   "armor": "23a2af3c510fc571",
    "build": "864143d073bb6efc",
-   "anatomy": "a6d58916baf22af3"
+   "anatomy": "5f4b28312e7d5aa8"
   },
   "t80u_yun": {
    "armor": "724736ea571af206",
@@ -1262,44 +1262,44 @@
    "anatomy": "a0a26e35957152a7"
   },
   "t80u_zoria": {
-   "armor": "b9e77c13baa26043",
+   "armor": "387bec216b5c44b5",
    "build": "566a81ad6f466077",
-   "anatomy": "3dbfdbf7f3831c39"
+   "anatomy": "48870bc8f0bddd48"
   },
   "t80uk": {
-   "armor": "80cd4522cbdbda85",
+   "armor": "654c3573e133b30c",
    "build": "21c360b8a40910df",
-   "anatomy": "3f281bbd516ced9d"
+   "anatomy": "bbc8f26c7f5302a7"
   },
   "t84": {
-   "armor": "1394525f8a0a7f65",
+   "armor": "b3402932dd002217",
    "build": "bdc00105e5c8e756",
-   "anatomy": "d09e38dbbc1b5ab0"
+   "anatomy": "b810207950fb757b"
   },
   "t84bm_oplot_m": {
-   "armor": "915318c56af4b4e7",
+   "armor": "acaa7da1ae47d909",
    "build": "4ffb3f4a9c8e0371",
-   "anatomy": "f09d7f4b7ae49345"
+   "anatomy": "3879e2a12f438044"
   },
   "t90": {
-   "armor": "fd10baf0e36f9199",
+   "armor": "912440b5871ac439",
    "build": "061e008f22023d02",
-   "anatomy": "f53ed9016107a6a2"
+   "anatomy": "c689f17071435179"
   },
   "t90_1992": {
-   "armor": "3d97a0f9cf912f86",
+   "armor": "6d0911a8cbde0876",
    "build": "736b6907a6c39be0",
-   "anatomy": "0f8a4b1689478e8c"
+   "anatomy": "48a4a984c9155047"
   },
   "t90a": {
-   "armor": "ee2d032663b9584d",
+   "armor": "2be6eba58d2d5fa6",
    "build": "9a9865c0d1714bbf",
-   "anatomy": "7db1cc54894e3bd2"
+   "anatomy": "3259e1f966ec2459"
   },
   "t90a_2004": {
-   "armor": "df118a7290aae1c7",
+   "armor": "3f7b1be4f8e916ce",
    "build": "fe74f20c98c7a6b1",
-   "anatomy": "11e8ed8866a8d4e3"
+   "anatomy": "9d3c7fbe5b539f43"
   },
   "t90a_2006": {
    "armor": "e13a0c88fc5d82e5",
@@ -1312,9 +1312,9 @@
    "anatomy": "9297784d51ec2f9c"
   },
   "t90a_burlak_proto": {
-   "armor": "30ed40124fb8f0a9",
+   "armor": "98d63084b5dec956",
    "build": "a889658f25e99124",
-   "anatomy": "f2162009131acde4"
+   "anatomy": "5e483c59aa422d76"
   },
   "t90a_vladimir": {
    "armor": "7147fb6f39b515d5",
@@ -1322,9 +1322,9 @@
    "anatomy": "7dd875626263cf66"
   },
   "t90am": {
-   "armor": "4772ffc01449ea45",
+   "armor": "653db97f1d55e398",
    "build": "849eb0828949026b",
-   "anatomy": "b66b6f34f5754d59"
+   "anatomy": "bcfa22dcc53fe32f"
   },
   "t90m": {
    "armor": "3a051cc1b3141292",
@@ -1337,34 +1337,34 @@
    "anatomy": "9366369c5d9fe0d7"
   },
   "t90ms_2011": {
-   "armor": "e4d3ddc5660d0d70",
+   "armor": "cdae6f8deef72ca2",
    "build": "b73a8234c10394dc",
-   "anatomy": "00c8e2bc7be64fa4"
+   "anatomy": "66a23af2917294b2"
   },
   "t90ms_tagil": {
-   "armor": "985d194be1dc19f4",
+   "armor": "38c9c44755f1d1cf",
    "build": "3ff44e18263d0612",
-   "anatomy": "7924a2471b289aae"
+   "anatomy": "b6193e0e9a4b08bf"
   },
   "t90sm": {
-   "armor": "cb0aaa45094ef7b3",
+   "armor": "07aa082c5d629cba",
    "build": "489bee5f0967dc95",
-   "anatomy": "04f006fdaa1fc9bf"
+   "anatomy": "454e70d66a1e265e"
   },
   "t90sm_2013": {
-   "armor": "b4e04b8c3df46dc2",
+   "armor": "9a9e807b4b339186",
    "build": "1c1f3f2fa8c4cd05",
-   "anatomy": "6ee8eb575115aaef"
+   "anatomy": "39344f69aba582db"
   },
   "t95": {
-   "armor": "34105623c1e8d48f",
+   "armor": "9aa9faff537f28fc",
    "build": "bfadf412436eacc7",
-   "anatomy": "7a67090929028af7"
+   "anatomy": "bffafcf40de2afbc"
   },
   "tamoyo1": {
-   "armor": "088c0416a8a649f2",
+   "armor": "b2fbf0760b60060b",
    "build": "dd4a173c08f59ea9",
-   "anatomy": "6336e5e873fe133f"
+   "anatomy": "8cb592a545d27b21"
   },
   "tamoyo3": {
    "armor": "24fa0739ad9882a8",
@@ -1412,29 +1412,29 @@
    "anatomy": "de1c9b0fdaf09e10"
   },
   "type59": {
-   "armor": "b1e0cf1d83095049",
+   "armor": "e0b066b911ce5fe1",
    "build": "87fe5a7af952a544",
-   "anatomy": "f64ee50320359199"
+   "anatomy": "e6697f3c486486de"
   },
   "type74": {
-   "armor": "9525ea37731a841e",
+   "armor": "1428e9cdd5257612",
    "build": "f04ff55e7b48b854",
-   "anatomy": "a569c3865fc99043"
+   "anatomy": "40b45ef726438e5c"
   },
   "type87_aw": {
-   "armor": "934244f0d3a20321",
+   "armor": "b1d03629c7a05125",
    "build": "5d2b2ff41ffe3947",
-   "anatomy": "41784cf5018e2017"
+   "anatomy": "a45024272e8e3f0f"
   },
   "type89": {
-   "armor": "a68616fa934d17de",
+   "armor": "f823113774bb4774",
    "build": "5d1004167365c181",
-   "anatomy": "d48ab2f6570391a9"
+   "anatomy": "d77690f0f48da605"
   },
   "type90": {
-   "armor": "b506191dff9933a0",
+   "armor": "0467d33912eca284",
    "build": "79d3b5ee6f01c3b0",
-   "anatomy": "e2677a3984866c19"
+   "anatomy": "dae193ecada2aa63"
   },
   "type90a": {
    "armor": "1ae2b55c468bc9c7",
@@ -1442,14 +1442,14 @@
    "anatomy": "c32b1a8b83ab8383"
   },
   "type90b": {
-   "armor": "b2449773359b4d68",
+   "armor": "10b914d967bcdf87",
    "build": "f18d886af2d7a056",
-   "anatomy": "4722aed2d9cefab4"
+   "anatomy": "726e1d8c32a3cf48"
   },
   "type96_72_long": {
-   "armor": "5579be768127eece",
+   "armor": "2abecc99c1d1d959",
    "build": "647ae9c7a0121c97",
-   "anatomy": "0454eb7738d21367"
+   "anatomy": "b635ac8606ceab82"
   },
   "type96_72m_lei": {
    "armor": "06b3441db4a447d0",
@@ -1462,54 +1462,54 @@
    "anatomy": "2dd46ac709522155"
   },
   "type96b": {
-   "armor": "f6315e5d3d808393",
+   "armor": "437f144b751cf5d5",
    "build": "92f793f89b6a498e",
-   "anatomy": "5c83eca492c7bcc9"
+   "anatomy": "a941285bce1072e2"
   },
   "ua_challenger2": {
-   "armor": "3cbdfc4ff3b2c685",
+   "armor": "8632399cfe2ee36a",
    "build": "ab17501d9e80164a",
-   "anatomy": "df664cf496093ead"
+   "anatomy": "96b63aa463a0b3ab"
   },
   "ua_cv9040c": {
-   "armor": "92d63f57b66b665c",
+   "armor": "2890d8cfb04d21ac",
    "build": "15cefa026ee537ce",
-   "anatomy": "95a4668a550a1fa0"
+   "anatomy": "ef7d0401d17d563d"
   },
   "ua_m1a1": {
-   "armor": "a8a9ed9a4b0a89f8",
+   "armor": "ceab894058a72067",
    "build": "15bd176de9f06b12",
-   "anatomy": "b8af05819d5bda9f"
+   "anatomy": "69679ff48ad97546"
   },
   "ua_m1a2_abrams": {
-   "armor": "319a100e1e00681f",
+   "armor": "9cfb6129599bca0f",
    "build": "71a02a51f80a9a91",
-   "anatomy": "299b61c6f6ad171d"
+   "anatomy": "4a04116ee9918355"
   },
   "ua_m2a3_bradley": {
-   "armor": "462104d1369e8c9a",
+   "armor": "ab5f49bbbf065579",
    "build": "d206328fa8fff34f",
-   "anatomy": "c8eecb7ffa5ca663"
+   "anatomy": "edbfca775d22fcc0"
   },
   "ua_t80bv": {
-   "armor": "02bab5d27ac736c9",
+   "armor": "ce71e834e73575a6",
    "build": "49bdcfb394e75480",
-   "anatomy": "e6c02699ba34b5ca"
+   "anatomy": "fd5cc72b5ae177e2"
   },
   "udes03": {
-   "armor": "01cd7a69896a3a26",
+   "armor": "4d1cba81e8fd2b92",
    "build": "5d660644057dc289",
-   "anatomy": "7894fdb111d2054b"
+   "anatomy": "da0e7d11e09a6786"
   },
   "upior": {
-   "armor": "43dea588e59987ed",
+   "armor": "3267fdb8871a4624",
    "build": "1d04e1dbdaea9750",
-   "anatomy": "c7d69c2f4702c747"
+   "anatomy": "72c8c0d9ba23dc17"
   },
   "vickers_mk1": {
-   "armor": "108bd8107a75e14e",
+   "armor": "1e4d012863e31e5e",
    "build": "bd6fa146364b7bcb",
-   "anatomy": "088a7d91d5931409"
+   "anatomy": "532b3caba7bb573c"
   },
   "vt4a1": {
    "armor": "e02b027cf58f7946",
@@ -1522,9 +1522,9 @@
    "anatomy": "19474fc8df877a09"
   },
   "warrior_tes_h": {
-   "armor": "4f07f35e7035ae8c",
+   "armor": "7c06b91bdee33c7d",
    "build": "680e07803457ec1f",
-   "anatomy": "99c2506efaa7b634"
+   "anatomy": "0373b10f8a008c67"
   },
   "x1_pioneiro": {
    "armor": "31a5a2f40a92eaf2",
@@ -1532,14 +1532,14 @@
    "anatomy": "144099957ff4efe3"
   },
   "x1a2_carcara": {
-   "armor": "5be985e05b8d63af",
+   "armor": "2b4701d840e2bb14",
    "build": "61628ea80b15a99d",
-   "anatomy": "bef042b814de62b5"
+   "anatomy": "60e2b575887ec19e"
   },
   "xk2_black_panther": {
-   "armor": "c8cfdb34489bdde1",
+   "armor": "67cfdc15c50d9291",
    "build": "c70a12de7a1e1348",
-   "anatomy": "cf85bf460d62f279"
+   "anatomy": "f44db0e6445e2f00"
   },
   "ztz100": {
    "armor": "747cffa24812b935",
@@ -1572,14 +1572,14 @@
    "anatomy": "a3fd47e99edda9a5"
   },
   "ztz99a": {
-   "armor": "673b41ea59a98a6f",
+   "armor": "f6082ae2368cbeb9",
    "build": "1018fcc1f6ea2c55",
-   "anatomy": "c0fb428bc5adc3fe"
+   "anatomy": "5ca085b5704b5e38"
   },
   "ztz99a2": {
-   "armor": "c4123dc3d2374858",
+   "armor": "78f89903b41ac99e",
    "build": "cfc510b8eb9f4605",
-   "anatomy": "8fb9e505efd7aa6b"
+   "anatomy": "d37938c894872643"
   },
   "ztz99a2_qinglong": {
    "armor": "a694a57612aba972",

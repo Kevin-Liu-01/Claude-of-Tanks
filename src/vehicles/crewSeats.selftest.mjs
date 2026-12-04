@@ -46,20 +46,25 @@ import { crewArmour, crewFallbackLadders, crewPostureLadders, crewShell, shapeSu
 // 0.039, kf41_lynx gunner 0.047 -> 0.049, t72b3_qilin gunner 0.077 -> 0.079, type96_72_long gunner 0.079 -> 0.081,
 // m46_patton driver 0.016 -> 0.018, olifant_mk2 commander 0.006 -> 0.008, k2_black_panther commander 0.004 -> 0.005
 // (the three other trimmed stations hold).
+// 282 (seat-search-279, Main's rulings 2026-12-03): the whole-fleet fit 28d335ef39 under one clearance rule (the gun's
+// and a hull gun mount's hit shapes are the crew's obstacles, a best effort takes the seat least deep into them first).
+// The same fifteen trimmed stations, all at modules+crew, postures held; six leave a larger share outside:
+// t72b3_qilin gunner 0.079 -> 0.118, type96_72_long gunner 0.081 -> 0.118, ua_m2a3_bradley gunner 0.07 -> 0.078 and
+// commander 0.075 -> 0.078, k2_black_panther commander 0.005 -> 0.007, olifant_mk2 commander 0.008 -> 0.011.
 const TRIMMED = Object.freeze({
   'm46_patton/driver': 0.018,
   'leclerc_xlr/driver': 0.013,
   't72b3m_hetman_ii/driver': 0.001,
-  'type96_72_long/gunner': 0.081,
-  'k2_black_panther/commander': 0.005,
+  'type96_72_long/gunner': 0.118,
+  'k2_black_panther/commander': 0.007,
   'kf51_evo/commander': 0.025,
   'kf51_panther/commander': 0.039,
   'kf41_lynx/gunner': 0.049,
-  't72b3_qilin/gunner': 0.079,
+  't72b3_qilin/gunner': 0.118,
   'olifant_mk1b/commander': 0.019,
-  'olifant_mk2/commander': 0.008,
-  'ua_m2a3_bradley/commander': 0.075,
-  'ua_m2a3_bradley/gunner': 0.07,
+  'olifant_mk2/commander': 0.011,
+  'ua_m2a3_bradley/commander': 0.078,
+  'ua_m2a3_bradley/gunner': 0.078,
   'x1_pioneiro/driver': 0.011,
   'x1_pioneiro/radioOperator': 0.018,
 });
