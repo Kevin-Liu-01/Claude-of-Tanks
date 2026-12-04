@@ -171,10 +171,22 @@ export interface CombatAnatomyCalibration extends Record<string, RuntimeValue> {
   readonly rig?: AnatomyCombatRig;
   /** The turret ring as built (turreted tanks). */
   readonly turretRing?: AnatomyTurretRingReceipt;
-  /** Where each crew member sits (235 crew fit), in the internal layout's crew order. */
+  /** Where each crew member sits (235 crew fit), in the internal layout's crew order: joined from the tank's
+   *  CrewSeatRow on read (281), never in the anatomy table itself. */
   readonly crewSeats?: readonly AnatomyCrewSeatReceipt[];
-  /** Where each sketched module sits (266), placed around the seated crew in one priority order, inside its armour. */
+  /** Where each sketched module sits (266), placed around the seated crew in one priority order, inside its armour:
+   *  joined from the CrewSeatRow on read (281). */
   readonly moduleSeats?: readonly AnatomyModuleSeatReceipt[];
+}
+
+/**
+ * (281) One tank's seats (tools/gen-crew-seats.mjs, src/vehicles/crewSeatGroups): their own table beside the anatomy, so
+ * a seat re-fit rewrites only them and an anatomy measurement never runs the fit. combatAnatomyCalibration(id) joins
+ * them into the tank's calibration, so every reader sees the calibration it saw when the seats were in its row.
+ */
+export interface CrewSeatRow extends Record<string, RuntimeValue> {
+  readonly crewSeats: readonly AnatomyCrewSeatReceipt[];
+  readonly moduleSeats: readonly AnatomyModuleSeatReceipt[];
 }
 
 /**
@@ -195,6 +207,8 @@ export interface AnatomyWeaponReceipt extends AnatomyCalibrationCell {
 }
 
 const calibrations = new Map<string, CombatAnatomyCalibration>();
+const seatRows = new Map<string, CrewSeatRow>();
+const joined = new Map<string, CombatAnatomyCalibration>();
 
 function isRecord(value: RuntimeValue): value is Record<string, RuntimeValue> {
   return value !== null && typeof value === 'object';
@@ -205,6 +219,10 @@ function isCalibration(value: RuntimeValue): value is CombatAnatomyCalibration {
   return isRecord(value.tracks.left) && isRecord(value.tracks.right);
 }
 
+function isSeatRow(value: RuntimeValue): value is CrewSeatRow {
+  return isRecord(value) && Array.isArray(value.crewSeats) && Array.isArray(value.moduleSeats);
+}
+
 export function registerCombatAnatomyCalibrations(
   nextCalibrations: Readonly<Record<string, RuntimeValue>> | null | undefined,
 ): void {
@@ -212,14 +230,36 @@ export function registerCombatAnatomyCalibrations(
     if (!isCalibration(calibration)) {
       throw new Error(`Invalid combat anatomy calibration: ${id}`);
     }
-    calibrations.set(id, calibration);
+    // (281) a tank's seats come from its seat row alone: a joined calibration registered back (a receipt varying one
+    // field) leaves its seats behind
+    const { crewSeats: _crew, moduleSeats: _modules, ...anatomy } = calibration;
+    calibrations.set(id, anatomy as CombatAnatomyCalibration);
+    joined.delete(id);
   }
 }
 
+/** (281) Register tanks' seat rows (a crewSeatGroups module, or the crewSeats index for the whole fleet). */
+export function registerCrewSeats(nextSeats: Readonly<Record<string, RuntimeValue>> | null | undefined): void {
+  for (const [id, row] of Object.entries(nextSeats || {})) {
+    if (!isSeatRow(row)) throw new Error(`Invalid crew seat row: ${id}`);
+    seatRows.set(id, row);
+    joined.delete(id);
+  }
+}
+
+/** A tank's calibration with its seats joined in (281); null until both its anatomy and its seats are registered. */
 export function combatAnatomyCalibration(id: string): CombatAnatomyCalibration | null {
-  return calibrations.get(id) || null;
+  const cached = joined.get(id);
+  if (cached) return cached;
+  const calibration = calibrations.get(id), seats = seatRows.get(id);
+  if (!calibration || !seats) return null;
+  // the seats sit where the generator wrote them in the row before 281: after the measured cells, before plateFits
+  const { plateFits, ...cells } = calibration;
+  const row = Object.freeze({ ...cells, crewSeats: seats.crewSeats, moduleSeats: seats.moduleSeats, ...(plateFits ? { plateFits } : {}) });
+  joined.set(id, row);
+  return row;
 }
 
 export function hasCombatAnatomyCalibration(id: string): boolean {
-  return calibrations.has(id);
+  return calibrations.has(id) && seatRows.has(id);
 }

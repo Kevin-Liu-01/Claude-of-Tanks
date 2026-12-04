@@ -5140,11 +5140,11 @@
       "bWins": 0,
       "draws": 0,
       "aScore": 1,
-      "averageDurationS": 21.33,
-      "averageAEndHp": 1411.17,
+      "averageDurationS": 21.77,
+      "averageAEndHp": 1472.17,
       "averageBEndHp": 0,
       "averageADamage": 2450,
-      "averageBDamage": 1238.83
+      "averageBDamage": 1177.83
     },
     {
       "id": "nextgen-abrams-peer",
@@ -5178,8 +5178,8 @@
       "id": "t90-export-step",
       "purpose": "Tier VII T-90 against a K2 prototype peer",
       "band": [
-        0.083,
-        0.083
+        0.167,
+        0.167
       ],
       "aId": "t90_1992",
       "bId": "k2b",
@@ -5192,15 +5192,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 1,
-      "bWins": 11,
+      "aWins": 2,
+      "bWins": 10,
       "draws": 0,
-      "aScore": 0.083,
-      "averageDurationS": 22.97,
-      "averageAEndHp": 34.08,
-      "averageBEndHp": 552.42,
-      "averageADamage": 2047.58,
-      "averageBDamage": 2515.92
+      "aScore": 0.167,
+      "averageDurationS": 22.08,
+      "averageAEndHp": 35.83,
+      "averageBEndHp": 573.58,
+      "averageADamage": 2026.42,
+      "averageBDamage": 2514.17
     },
     {
       "id": "chieftain-tier8",
@@ -5388,15 +5388,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 5,
-      "bWins": 7,
+      "aWins": 4,
+      "bWins": 8,
       "draws": 0,
-      "aScore": 0.417,
-      "averageDurationS": 23.21,
-      "averageAEndHp": 105.58,
-      "averageBEndHp": 392.33,
-      "averageADamage": 1457.67,
-      "averageBDamage": 1494.42
+      "aScore": 0.333,
+      "averageDurationS": 21.27,
+      "averageAEndHp": 167.58,
+      "averageBEndHp": 358.75,
+      "averageADamage": 1491.25,
+      "averageBDamage": 1432.42
     },
     {
       "id": "puma-tier8-peer",

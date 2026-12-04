@@ -144,7 +144,9 @@ export const SELFTEST_DECLARED_INPUTS = Object.freeze(Object.fromEntries([
   // arch-21 (T-tools-6): the chain's preflight reads the oracle pins (and the Barak source's, through its owner)
   'tools/oracle-pins.mjs', 'tools/barak-source-openings.mjs', 'tools/contig-grid.mjs',
   // arch-22 (T-tools-7): the capture lock asks its backfill policy
-  'tools/capture-backfill.mjs'])])));
+  'tools/capture-backfill.mjs',
+  // 282 (seat-search-279): part-journal.selftest drives its journal through anatomyRows, the path gen-crew-seats runs
+  'tools/combat-anatomy-files.mjs'])])));
 
 // Test-speed R9a (2026-10-16): a judge merges the records other receipts of the same run wrote
 // and plays whatever nobody else plays in the run. server/battlePacing.selftest.mjs judges the

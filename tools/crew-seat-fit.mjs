@@ -11,7 +11,8 @@
 //     turret basket has the headroom, else sits.
 // A station's seat is the placement nearest its authored station (the legacy combat box, reconciled to the measured
 // frame) where the whole body (head, torso, thighs, shins, boots) lies 6 mm inside the shell, off the stowage and
-// powerplant modules and the gun, and clear of the crew already seated. Each placement keeps the least tucked posture
+// powerplant modules and the gun (282: the gun and a hull gun's mount by their hit shapes, CREW_MODULE_KEEP_M off), and
+// clear of the crew already seated. Each placement keeps the least tucked posture
 // that fits, with the boots at most 20 cm over the floor under them (a seated person rests on a footrest or pedals; a
 // standing loader on the basket floor). "Inside the shell" is armour at every turret yaw (crewShell): hull crew inside
 // the hull; turret crew inside the turret, the hull under it at every yaw (the basket turns with the turret) or the
@@ -29,6 +30,7 @@
 // Pure numbers, no three.js; deterministic (fixed grids, fixed order).
 
 import { stationSideSign } from '../src/vehicles/vehicleSide.ts';
+import { depthAt, depthFloor, obstacleSpan, pelvisChords, shapeBounds, shiftShape } from './crew-seat-obstacle-shapes.mjs';
 
 const H = 1.75;
 const SEG = Object.freeze({
@@ -437,16 +439,37 @@ function makeShell(armor, frame, ring, limit = null, crew = null) {
 // --- obstacles ----------------------------------------------------------------------------------------------------
 const HARD_OBSTACLES = new Set(['engine', 'transmission', 'autoloader', 'gun', 'gunMount']);
 const SOFT_OBSTACLES = new Set(['ammoRack', 'fuelTank', 'feedSystem', 'missileRack']);
+/**
+ * (282, Main's ruling 2026-12-03: one clearance rule) The clearance a crew member's hit shapes keep from a module's hit
+ * shapes. The fixed modules below are the crew's obstacles by those shapes, grown by it; the sketched modules settle
+ * this far off the crew's shapes (placeModules); src/vehicles/crewModuleClearance.selftest.mjs measures the same shapes.
+ */
+export const CREW_MODULE_KEEP_M = 0.02;
+// (282) The fixed modules the crew clear by their hit shapes (the gun's capsule down the barrel, a hull gun's mount),
+// not their boxes: a box holds a gun's capsule with room round it, and where no seat cleared the box the station gave
+// up every module (amx30b's gunner, relaxed "modules", 7 cm into the barrel). The sketched modules stay boxes here: their
+// shapes are fitted after the crew are seated.
+const SHAPE_OBSTACLES = new Set(['gun', 'gunMount']);
 
-function obstacleBoxes(armor, frame, names) {
+function obstaclesOf(armor, frame, names) {
   const pivot = armor.turretPivot || [0, 0, 0];
   const out = [];
   for (const box of armor.modules || []) {
     if (!names.has(box.module) || box.external === true || box.roofGunFollow) continue;
-    const parts = Array.isArray(box.parts) && box.parts.length ? box.parts : [box];
     const boxFrame = box.turretLocal || box.gunFollow ? 'turret' : 'hull';
     // (a gun-follow box is turret-local at rest: the trunnion frame is the turret pitched about the gun pivot)
     const shift = boxFrame === frame ? [0, 0, 0] : frame === 'turret' ? pivot.map((value) => -value) : pivot;
+    if (SHAPE_OBSTACLES.has(box.module)) {
+      const shapes = (box.shapes || []).filter((shape) => ['capsule', 'ellipsoid', 'ellipticCylinder'].includes(shape.kind));
+      if (!shapes.length) throw new Error(`crew-seat-fit: the ${box.module} has no hit shapes to seat the crew clear of`);
+      for (const shape of shapes) {
+        const moved = shiftShape(shape, shift);
+        const { min, max } = shapeBounds(moved, CREW_MODULE_KEEP_M);
+        out.push({ module: box.module, shape: moved, pad: CREW_MODULE_KEEP_M, min, max });
+      }
+      continue;
+    }
+    const parts = Array.isArray(box.parts) && box.parts.length ? box.parts : [box];
     for (const part of parts) {
       out.push({
         module: box.module,
@@ -493,6 +516,12 @@ function posedBody(kind, tuck) {
   return BODY_CACHE.get(key);
 }
 
+/** A seat row's body centre (frame-local): its pelvis plus the centre of the body posed as the row says. */
+export function seatBodyCentre(seat) {
+  const body = posedBody(seat.posture.kind, seat.posture.tuck);
+  return body.center.map((value, axis) => value + seat.pelvis[axis]);
+}
+
 /** The pelvis heights at which every body point lies inside the shell and outside the obstacles. */
 function feasibleHeights(body, shell, obstacles, px, pz, state) {
   let feasible = [[-50, 50]];
@@ -502,8 +531,9 @@ function feasibleHeights(body, shell, obstacles, px, pz, state) {
     const p = body.points[index];
     const x = px + p[0], z = pz + p[2];
     let column = shell.column(x, z);
-    for (const box of obstacles) {
-      if (x > box.min[0] && x < box.max[0] && z > box.min[2] && z < box.max[2]) column = subtractInterval(column, box.min[1], box.max[1]);
+    for (const obstacle of obstacles) {
+      const span = obstacleSpan(obstacle, x, z);
+      if (span) column = subtractInterval(column, span[0], span[1]);
     }
     feasible = intersectIntervals(feasible, column.map(([lo, hi]) => [lo - p[1], hi - p[1]]));
     if (!feasible.length) {
@@ -515,6 +545,54 @@ function feasibleHeights(body, shell, obstacles, px, pz, state) {
   return feasible;
 }
 
+/**
+ * feasibleHeights for several obstacle sets at once (279): the shell's columns are read once, for the bare set (none
+ * empties early), then each set's obstacles are cut from the columns of the points under them.
+ */
+function feasibleHeightSets(body, shell, obstacleSets, px, pz, state, margin = MARGIN) {
+  let feasible = [[-50, 50]];
+  const columns = new Array(body.points.length);
+  const order = state.order;
+  for (let n = 0; n < order.length; n++) {
+    const index = order[n];
+    const p = body.points[index];
+    const column = columns[index] = shell.column(px + p[0], pz + p[2], margin);
+    feasible = intersectIntervals(feasible, column.map(([lo, hi]) => [lo - p[1], hi - p[1]]));
+    if (!feasible.length) {
+      order.splice(n, 1); order.unshift(index);
+      return obstacleSets.map(() => feasible);
+    }
+  }
+  return obstacleSets.map((obstacles) => {
+    if (!obstacles.length) return feasible;
+    let out = feasible;
+    for (let index = 0; index < body.points.length && out.length; index++) {
+      const p = body.points[index];
+      const x = px + p[0], z = pz + p[2];
+      let column = null;
+      for (const obstacle of obstacles) {
+        const span = obstacleSpan(obstacle, x, z);
+        if (span) column = subtractInterval(column ?? columns[index], span[0], span[1]);
+      }
+      if (column) out = intersectIntervals(out, column.map(([lo, hi]) => [lo - p[1], hi - p[1]]));
+    }
+    return out;
+  });
+}
+
+/**
+ * (279) A height as the row writes it (ROUND, 0.1 mm) inside [lo, hi], or null where the interval holds none: a
+ * placement is measured where it is written, so a written row is feasible at its own pass (an interval narrower than
+ * the rounding is no placement).
+ */
+function snapIn(y, lo, hi) {
+  const tol = 1e-9;
+  let r = ROUND(y);
+  if (r < lo - tol) r = ROUND(Math.ceil(lo * 1e4) / 1e4);
+  if (r > hi + tol) r = ROUND(Math.floor(hi * 1e4) / 1e4);
+  return r >= lo - tol && r <= hi + tol ? r : null;
+}
+
 /** The seat height: standing on the floor; seated as high as the boots may rise over the floor (a footrest). */
 function chooseHeight(kind, feasible) {
   const [lo, hi] = feasible[0];
@@ -522,15 +600,77 @@ function chooseHeight(kind, feasible) {
   return Math.min(hi, lo + FOOTREST_M);
 }
 
-function overlapsPlaced(body, px, py, pz, placed) {
-  for (const other of placed) {
-    for (const p of body.points) {
-      const q = [px + p[0], py + p[1], pz + p[2]];
-      if (q[0] < other.min[0] || q[0] > other.max[0] || q[1] < other.min[1] || q[1] > other.max[1] || q[2] < other.min[2] || q[2] > other.max[2]) continue;
-      for (const shape of other.shapes) if (pointInShape(shape, q)) return true;
+/** The y-interval of the vertical line (x, z) inside a hit shape (pointInShape's set), or null. */
+function shapeVerticalSpan(shape, x, z) {
+  if (shape.kind === 'ellipsoid') {
+    const [cx, cy, cz] = shape.center, [rx, ry, rz] = shape.radii;
+    const s = 1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2;
+    if (s < 0) return null;
+    const h = ry * Math.sqrt(s);
+    return [cy - h, cy + h];
+  }
+  const { a, b, radius: r } = shape;
+  let lo = Infinity, hi = -Infinity;
+  const take = (from, to) => { if (from <= to) { lo = Math.min(lo, from); hi = Math.max(hi, to); } };
+  // the end spheres
+  for (const c of [a, b]) {
+    const s = r * r - (x - c[0]) ** 2 - (z - c[2]) ** 2;
+    if (s >= 0) take(c[1] - Math.sqrt(s), c[1] + Math.sqrt(s));
+  }
+  // the cylinder between them: perpendicular distance <= r where the projection lies on the segment
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const l2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+  if (l2 > 1e-12) {
+    const w = [x - a[0], -a[1], z - a[2]];
+    const wd = w[0] * d[0] + w[1] * d[1] + w[2] * d[2];
+    // u(t) = (wd + t dy) / l2 in [0, 1]
+    let tLo = -Infinity, tHi = Infinity;
+    if (Math.abs(d[1]) > 1e-12) {
+      const t0 = -wd / d[1], t1 = (l2 - wd) / d[1];
+      tLo = Math.min(t0, t1); tHi = Math.max(t0, t1);
+    } else if (wd < 0 || wd > l2) {
+      tLo = Infinity;
+    }
+    if (tLo <= tHi) {
+      // |perp|^2 - r^2 = A t^2 + B t + C
+      const A = 1 - (d[1] * d[1]) / l2;
+      const B = 2 * (w[1] - (wd * d[1]) / l2);
+      const C = w[0] * w[0] + w[1] * w[1] + w[2] * w[2] - (wd * wd) / l2 - r * r;
+      if (A > 1e-12) {
+        const disc = B * B - 4 * A * C;
+        if (disc >= 0) {
+          const root = Math.sqrt(disc);
+          take(Math.max(tLo, (-B - root) / (2 * A)), Math.min(tHi, (-B + root) / (2 * A)));
+        }
+      } else if (C <= 0) {
+        take(tLo, tHi);
+      }
     }
   }
-  return false;
+  return lo <= hi ? [lo, hi] : null;
+}
+
+/**
+ * Which of the pelvis heights `ys` (ascending) put a point of a body at (px, pz) inside a placed crew member's hit shapes
+ * (279: the exact sets, where the crew-order seating tested one height at a time against every point).
+ */
+function clashMask(body, px, pz, placed, ys) {
+  const mask = new Uint8Array(ys.length);
+  // a body whose box misses the placed one's at every height blocks nothing
+  if (px + body.max[0] < placed.min[0] || px + body.min[0] > placed.max[0] || pz + body.max[2] < placed.min[2] || pz + body.min[2] > placed.max[2]
+    || ys[0] + body.min[1] > placed.max[1] || ys[ys.length - 1] + body.max[1] < placed.min[1]) return mask;
+  const first = (value) => { let lo = 0, hi = ys.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (ys[mid] < value) lo = mid + 1; else hi = mid; } return lo; };
+  for (const p of body.points) {
+    const x = px + p[0], z = pz + p[2];
+    if (x < placed.min[0] || x > placed.max[0] || z < placed.min[2] || z > placed.max[2]) continue;
+    for (const shape of placed.shapes) {
+      const span = shapeVerticalSpan(shape, x, z);
+      if (!span) continue;
+      const lo = Math.max(span[0], placed.min[1]) - p[1], hi = Math.min(span[1], placed.max[1]) - p[1];
+      for (let k = first(lo); k < ys.length && ys[k] <= hi; k++) mask[k] = 1;
+    }
+  }
+  return mask;
 }
 
 function boundsOf(shapes) {
@@ -622,31 +762,112 @@ const roundShape = (shape) => shape.kind === 'ellipsoid'
   ? { kind: 'ellipsoid', center: shape.center.map(ROUND), radii: shape.radii.map(ROUND) }
   : { kind: 'capsule', a: shape.a.map(ROUND), b: shape.b.map(ROUND), radius: ROUND(shape.radius) };
 
+// (279 seat-search) The crew are seated together. Each station is planned alone first (its shell, its candidate
+// placements, the obstacle pass each placement passes); then the crew's placements are chosen as one set, the set of
+// least total cost (fitCrewSeats). A placement's cost ranks, in order (Main's rulings, 2026-11-27 and 11-28): the
+// obstacle passes it relaxes (RELAX_COST each: the fewest relaxations first); a relaxation above its committed seat's
+// (RISE_COST, the incumbent tie-break); then its body centre's distance to its station centre in 3D plus its posture
+// (the tuck and the ladder rung), with UNCLEAR_COST, a bounded weight in metres, where it is not clear (the body also
+// fits with CLEARANCE_M more margin somewhere in its interval of heights, so a centimetre's change in the armour cannot
+// unseat it) and its committed seat is. Clearance is held, not bought: a seat unclear in its committed row never trades
+// distance or posture for clearance (bought clearance moved almost every driver, seated first in the old roster order and
+// so already nearest its station, a grid step away from it). A placement is measured as the row writes it (ROUND), so
+// a written row is feasible at its own pass. Ties go to the first set found in a fixed order: the crew in roster order,
+// each station's placements by their lower bound, then by the candidate order (cost, tuck, x, z, generation order), then
+// by height.
+const RELAXED = Object.freeze([null, 'stowage', 'modules', 'modules+crew']);
+const BARE = RELAXED.length - 1;
+const RELAX_COST = 1000;
+// (279) The incumbent tie-break: a seat whose obstacle pass relaxes more than its committed row's (fitCrewSeats'
+// `incumbent`) costs RISE_COST more. Under RELAX_COST over a crew (six seats), so the fewest relaxations still come first;
+// over any crew's clearance, distance and posture (six seats, each under UNCLEAR_COST + 5 m: 36 < 100), so where the
+// crew's total relaxation is the committed total the committed seat-by-seat assignment is kept (a crew never trades one
+// seat's relaxation for another's). The committed rows the fit writes are its own incumbent next time: the fit is a
+// fixed point.
+const RISE_COST = 100;
+const CLEARANCE_M = 0.02;
+// (279) 1.0 m: the smallest of the values swept (0.3, 0.5, 1.0) under which no seat clear in its committed row is
+// given up anywhere in the fleet (at 0.5 merkava2d's commander still traded its clearance for 76 cm)
+const UNCLEAR_COST = 1.0;
+const TUCK_COST = 0.35;
+const RUNG_COST = 0.6;
+const COST_EPS = 1e-9;
+// (279) a committed pelvis is rounded to 0.1 mm: it is read in the interval within 2 mm of it
+const HOLD_TOL = 0.002;
+// (282, Main's ruling 2026-12-03) A seat that may ignore the gun (a pass from "modules" on, or a trimmed best effort)
+// is ranked first by how deep it reaches into the gun's (and a hull gun mount's) hit shapes grown CREW_MODULE_KEEP_M,
+// then by the preferences above: without it such a seat was placed by distance alone (chieftain_mk10's gunner went from
+// 12.6 to 19.5 cm into the barrel). PENETRATION_COST per metre: the deepest a body reaches (~0.31 m, the capsule's
+// radius and a torso's) stays under one RELAX_COST, so the fewest relaxations still come first; 2.5 mm of it outweighs
+// 5 m of distance, so it ranks before distance and posture but for seats within ~2.5 mm of each other.
+const PENETRATION_COST = 2000;
+const MODULES_RELAX = RELAXED.indexOf('modules');
+
 /**
- * Seat one station. `anchor` is the station's legacy combat box (frame-local); `frame` 'hull' | 'turret'.
- * Returns the seat record (rounded) or null when the frame has no shell.
+ * Plan one station alone. `anchor` is the station's legacy combat box (frame-local); `frame` 'hull' | 'turret'.
+ * Returns null when the frame has no shell; a `fixed` placement when no posture fits (the best effort, trimmed); or
+ * the station's candidates, whose placements (`poses`) are measured lazily in order of their lower bound.
+ * `penetrationWeight` is PENETRATION_COST (0 is crew-seat-chord.selftest's reverted control).
  */
-function seatStation({ armor, anchor, frame, station, ladders, fallback, placed, limit }) {
+function planStation({ armor, anchor, frame, station, ladders, fallback, limit, incumbent = null, penetrationWeight = PENETRATION_COST }) {
+  const incumbentRelax = incumbent ? Math.max(0, RELAXED.indexOf(incumbent.relaxed ?? null)) : BARE;
+  const rise = (relax) => (relax > incumbentRelax ? RISE_COST : 0);
+  // (279) clearance is held, not bought: an unclear placement costs UNCLEAR_COST only where the incumbent seat is clear
+  // (or there is none); a seat unclear in its committed row never trades distance or posture for clearance
+  let holdsClear = true;
+  const unclearCost = (unclear) => (unclear && holdsClear ? UNCLEAR_COST : 0);
   const shell = makeShell(armor, frame, 'axis', limit, anchor.crew);
   if (!shell.cells.length) return null;
   const armour = makeShell(armor, frame, false, null, anchor.crew);
   const center = anchor.min.map((value, axis) => (value + anchor.max[axis]) / 2);
   const side = stationSideSign(station);
+  // one obstacle set per relaxation (RELAXED's order): the bare pass, the cascade's gate and last resort, ignores the
+  // modules and the crew
   const obstacleSets = [
-    { relaxed: null, boxes: obstacleBoxes(armor, frame, new Set([...HARD_OBSTACLES, ...SOFT_OBSTACLES])), crew: true, limbs: true },
-    { relaxed: 'stowage', boxes: obstacleBoxes(armor, frame, HARD_OBSTACLES), crew: true, limbs: true },
-    { relaxed: 'modules', boxes: [], crew: true, limbs: true },
-    { relaxed: 'modules+crew', boxes: [], crew: false },
+    obstaclesOf(armor, frame, new Set([...HARD_OBSTACLES, ...SOFT_OBSTACLES])),
+    obstaclesOf(armor, frame, HARD_OBSTACLES),
+    [],
+    [],
   ];
+  // (282) the gun's shapes a seat that may ignore them is ranked by (PENETRATION_COST)
+  const guns = penetrationWeight > 0 ? obstaclesOf(armor, frame, SHAPE_OBSTACLES) : [];
+  // a candidate's chords through them, kept once it is resolved at "modules" or past it (282: kept for every candidate
+  // the bound measures, t95's hull gun and mount held its fit past a 4 GB heap; tools/crew-seat-t95-heap.selftest.mjs)
+  const chordsOf = (candidate) => (candidate.gunChords ??= pelvisChords(candidate.body, guns, candidate.px, candidate.pz));
+  const deepAt = (candidate, relax, py) => (relax >= MODULES_RELAX ? depthAt(chordsOf(candidate), py) : 0);
   // (249) a placement whose hit shapes, held to the armour, come to fewer than the crew receipt's head, torso, thighs
   // and shins (a pelvis in the turret ring's open gap loses both thighs to it) is passed over by the obstacle passes for
-  // the next; the bare pass, the cascade's gate and last resort, keeps it
+  // the next; the bare pass keeps it
   const keepsLimbs = (candidate, py) => {
     const offset = [candidate.px, py, candidate.pz];
     let kept = 0;
     for (const shape of candidate.body.parts.shapes) kept += clipToArmour(translate(shape, offset), armour).length;
     return kept >= 5;
   };
+  // (266) no pass seats a head the armour cannot hold (one in the ring's open gap clips to nothing)
+  const holdsHead = (candidate, py) => clipToArmour(translate(candidate.body.parts.shapes[0], [candidate.px, py, candidate.pz]), armour).length > 0;
+  // (the obstacle passes' limb and head checks, once per candidate and height)
+  const held = new Map();
+  const heads = new Map();
+  const headAt = (candidate, py) => {
+    let byHeight = heads.get(candidate);
+    if (!byHeight) heads.set(candidate, byHeight = new Map());
+    if (!byHeight.has(py)) byHeight.set(py, holdsHead(candidate, py));
+    return byHeight.get(py);
+  };
+  const heldAt = (candidate, py) => {
+    let byHeight = held.get(candidate);
+    if (!byHeight) held.set(candidate, byHeight = new Map());
+    if (!byHeight.has(py)) byHeight.set(py, keepsLimbs(candidate, py) && headAt(candidate, py));
+    return byHeight.get(py);
+  };
+  // the candidate's posture cost and its body centre's horizontal offset from the station
+  const scored = (candidate) => {
+    const dx = candidate.px + candidate.body.center[0] - center[0];
+    const dz = candidate.pz + candidate.body.center[2] - center[2];
+    return { ...candidate, dx, dz, posture: candidate.tuck * TUCK_COST + candidate.rank * RUNG_COST, flat: Math.hypot(dx, dz) };
+  };
+  const order = (a, b) => (a.flat + a.posture) - (b.flat + b.posture) || a.tuck - b.tuck || a.px - b.px || a.pz - b.pz;
   const coarse = (kinds) => {
     const candidates = [];
     kinds.forEach((kind, rank) => {
@@ -657,18 +878,18 @@ function seatStation({ armor, anchor, frame, station, ladders, fallback, placed,
         // the pelvis that centres the posed body on the station
         const ax = center[0] - body.center[0], az = center[2] - body.center[2];
         for (let ix = -8; ix <= 8; ix++) {
-          const px = ax + ix * 0.05;
+          const px = ROUND(ax + ix * 0.05);
           // a side station keeps its side of the centreline (it may move outboard freely)
           if (side < 0 && ix > 0 && px > -0.05) continue;
           if (side > 0 && ix < 0 && px < 0.05) continue;
           for (let iz = -16; iz <= 16; iz++) {
-            const pz = az + iz * 0.05;
-            candidates.push({ body, kind, tuck, px, pz, ix, iz, cost: Math.abs(ix) * 0.05 + Math.abs(iz) * 0.05 * 0.7 + tuck * 0.35 + rank * 0.6 });
+            const pz = ROUND(az + iz * 0.05);
+            candidates.push(scored({ body, kind, tuck, rank, px, pz, ix, iz, cost: Math.abs(ix) * 0.05 + Math.abs(iz) * 0.05 * 0.7 + tuck * 0.35 + rank * 0.6 }));
           }
         }
       }
     });
-    return candidates.sort((a, b) => a.cost - b.cost || a.tuck - b.tuck || a.px - b.px || a.pz - b.pz);
+    return candidates;
   };
   // 1 cm and 0.05 of tuck around a near miss
   const fine = (near) => {
@@ -678,96 +899,189 @@ function seatStation({ armor, anchor, frame, station, ladders, fallback, placed,
       if (tuck < 0 || tuck > 1 || (near.kind === 'loaderStanding' && tuck > 0.6)) continue;
       const body = posedBody(near.kind, tuck);
       for (let ix = -5; ix <= 5; ix++) for (let iz = -5; iz <= 5; iz++) {
-        const px = near.px + ix * 0.01, pz = near.pz + iz * 0.01;
-        candidates.push({ body, kind: near.kind, tuck, px, pz, ix, iz, cost: Math.abs(ix) * 0.01 + Math.abs(iz) * 0.007 + Math.abs(dt) * 0.0175 });
+        candidates.push(scored({ body, kind: near.kind, tuck, rank: near.rank, px: ROUND(near.px + ix * 0.01), pz: ROUND(near.pz + iz * 0.01), ix, iz }));
       }
     }
-    return candidates.sort((a, b) => a.cost - b.cost || a.tuck - b.tuck || a.px - b.px || a.pz - b.pz);
+    return candidates;
   };
-  const scan = (candidates, within, set) => {
-    const states = new Map();
-    for (const candidate of candidates) {
-      const { body } = candidate;
-      let state = states.get(body);
-      if (!state) states.set(body, state = { order: body.points.map((_, index) => index) });
-      const feasible = feasibleHeights(body, within, set.boxes, candidate.px, candidate.pz, state);
-      if (!feasible.length) continue;
-      let py = chooseHeight(candidate.kind, feasible);
-      // a seat over a crew member already seated may rise within the feasible heights (a commander over his gunner)
-      if (set.crew && overlapsPlaced(body, candidate.px, py, candidate.pz, placed)) {
-        py = null;
-        for (const [lo, hi] of feasible) {
-          for (let y = lo; y <= hi + 1e-9 && py === null; y += 0.02) {
-            if (!overlapsPlaced(body, candidate.px, y, candidate.pz, placed)) py = y;
-          }
-          if (py !== null) break;
-        }
-        if (py === null) continue;
-      }
-      if (set.limbs && !keepsLimbs(candidate, py)) continue;
-      // (266) no pass seats a head the armour cannot hold (one in the ring's open gap clips to nothing)
-      if (!clipToArmour(translate(body.parts.shapes[0], [candidate.px, py, candidate.pz]), armour).length) continue;
-      return { candidate, py, relaxed: set.relaxed };
-    }
-    return null;
+  const states = new Map();
+  const stateOf = (body) => {
+    let state = states.get(body);
+    if (!state) states.set(body, state = { order: body.points.map((_, index) => index) });
+    return state;
   };
-  const cascade = (candidates, within) => {
-    const bare = scan(candidates, within, obstacleSets[obstacleSets.length - 1]);
-    if (!bare) return null;
-    for (const set of obstacleSets.slice(0, -1)) {
-      const found = scan(candidates, within, set);
-      if (found) return found;
-    }
-    return bare;
+  // one placement per feasible interval of pelvis heights (whether the armour holds its head is asked when it is chosen)
+  const placementsIn = (candidate, feasible) => feasible
+    .map((interval) => ({ py: snapIn(chooseHeight(candidate.kind, [interval]), interval[0], interval[1]), lo: interval[0], hi: interval[1] }))
+    .filter(({ py }) => py !== null);
+  // a candidate's placements inside `within` for every pass, off each pass's obstacles
+  // a candidate's placements inside `within` for every pass, off each pass's obstacles, each marked clear or not
+  const placements = (candidate, within) => {
+    const state = stateOf(candidate.body);
+    const sets = feasibleHeightSets(candidate.body, within, obstacleSets, candidate.px, candidate.pz, state);
+    if (!sets[BARE].length) return sets.map(() => []);
+    const clearSets = feasibleHeightSets(candidate.body, within, obstacleSets, candidate.px, candidate.pz, state, MARGIN + CLEARANCE_M);
+    return sets.map((feasible, relax) => placementsIn(candidate, feasible)
+      .map((placement) => ({ ...placement, unclear: clearSets[relax].some(([lo, hi]) => lo <= placement.hi && hi >= placement.lo) ? 0 : 1 })));
   };
-  // The armour alone first (a station where no posture fits it skips the obstacle passes); then the near misses around
+  const fitsBare = (candidates, within) => candidates.some((candidate) => placementsIn(candidate,
+    feasibleHeights(candidate.body, within, [], candidate.px, candidate.pz, stateOf(candidate.body))).some(({ py }) => holdsHead(candidate, py)));
+  // The armour alone first (a station where no posture fits it has no placement to choose); then the near misses around
   // the coarse placement that leaves most of the body inside.
   const attempt = (kinds, within) => {
     const candidates = coarse(kinds);
-    const found = cascade(candidates, within);
-    if (found) return { found, within };
-    const best = bestEffortPlacement(candidates, within, armour);
+    if (fitsBare(candidates, within)) return { candidates, within };
+    const best = bestEffortPlacement(candidates.slice().sort((a, b) => a.cost - b.cost || a.tuck - b.tuck || a.px - b.px || a.pz - b.pz), within, armour, guns);
     if (!best) return null;
-    const near = cascade(fine(best.candidate), within);
-    return near ? { found: near, within } : { best, within };
+    const near = fine(best.candidate);
+    return fitsBare(near, within) ? { candidates: near, within } : { best, within };
   };
   // Where no posture fits, the fallback: a hull crew capsule's seat reclines, a turret seat reaches across the full
   // ring; then the best effort, trimmed.
   let result = attempt(ladders, shell);
-  if (result?.found) return finishSeat({ ...result.found, shell, armour, trimmed: null });
-  const wide = frame === 'turret' ? makeShell(armor, frame, 'full', limit, anchor.crew) : shell;
-  if (result && (fallback.length > ladders.length || wide !== shell)) {
-    const second = attempt(fallback, wide);
-    if (second?.found) return finishSeat({ ...second.found, shell: wide, armour, trimmed: null });
-    if (second) result = second;
+  if (!result?.candidates) {
+    const wide = frame === 'turret' ? makeShell(armor, frame, 'full', limit, anchor.crew) : shell;
+    if (result && (fallback.length > ladders.length || wide !== shell)) {
+      const second = attempt(fallback, wide);
+      if (second) result = second;
+    }
   }
   if (!result) return null;
-  const { best, within } = result;
-  const outside = 1 - best.inside / best.candidate.body.points.length;
-  return finishSeat({ candidate: best.candidate, py: best.py, shell: within, armour, relaxed: 'modules+crew', trimmed: ROUND3(outside) });
+  const costAt = (candidate, unclear, relax, py) => unclearCost(unclear) + relax * RELAX_COST + rise(relax)
+    + penetrationWeight * deepAt(candidate, relax, py) + candidate.posture
+    + Math.hypot(candidate.dx, py + candidate.body.center[1] - center[1], candidate.dz);
+  if (!result.candidates) {
+    const { best, within } = result;
+    const outside = 1 - best.inside / best.candidate.body.points.length;
+    const fixed = { candidate: best.candidate, py: best.py, relax: BARE, trimmed: ROUND3(outside) };
+    return { frame, armour, within, fixed: { ...fixed, cost: costAt(best.candidate, 1, BARE, best.py) } };
+  }
+  const { within } = result;
+  if (incumbent && incumbent.trimmed == null) {
+    // the committed row, posed as it says at its pelvis: clear where the body also fits CLEARANCE_M further in at its
+    // relaxation's obstacle pass, in the height interval that holds its pelvis
+    const body = posedBody(incumbent.posture.kind, incumbent.posture.tuck);
+    const [px, py, pz] = incumbent.pelvis;
+    const state = { order: body.points.map((_, index) => index) };
+    const sets = feasibleHeightSets(body, within, obstacleSets, px, pz, state);
+    const clearSets = feasibleHeightSets(body, within, obstacleSets, px, pz, state, MARGIN + CLEARANCE_M);
+    const at = (sets[incumbentRelax] ?? []).find(([lo, hi]) => py >= lo - HOLD_TOL && py <= hi + HOLD_TOL);
+    holdsClear = !!at && (clearSets[incumbentRelax] ?? []).some(([lo, hi]) => lo <= at[1] && hi >= at[0]);
+  } else if (incumbent) {
+    holdsClear = false;
+  }
+  const candidates = result.candidates.sort(order);
+  candidates.forEach((candidate, id) => { candidate.id = id; });
+  const count = candidates.length;
+  // the lazy list: the candidates in order of their least lower bound (the strictest pass's)
+  const listBound = (index) => candidates[index].posture + candidates[index].flat;
+  const poses = [];
+  let next = 0;
+  const measure = () => {
+    const candidate = candidates[next++];
+    let chords = null;
+    const deepFloor = (relax, lo, hi) => (relax >= MODULES_RELAX
+      ? depthFloor(chords ??= candidate.gunChords ?? pelvisChords(candidate.body, guns, candidate.px, candidate.pz), lo, hi) : 0);
+    placements(candidate, within).forEach((list, relax) => list.forEach(({ py, lo, hi, unclear }) => {
+      // the body centre's height may rise anywhere in the interval (over a crew member below): the bound is its nearest
+      const cy = center[1] - candidate.body.center[1];
+      const dy = Math.max(0, lo - cy, cy - hi);
+      // (282) and its depth into the gun, the least anywhere in the interval
+      const bound = unclearCost(unclear) + relax * RELAX_COST + rise(relax) + penetrationWeight * deepFloor(relax, lo, hi)
+        + candidate.posture + Math.hypot(candidate.dx, dy, candidate.dz);
+      const pose = { candidate, unclear, relax, py, lo, hi, bound };
+      // sorted insert by bound, then measurement order
+      let at = poses.length;
+      while (at > 0 && poses[at - 1].bound > bound) at--;
+      poses.splice(at, 0, pose);
+    }));
+  };
+  return {
+    frame, armour, within, fixed: null,
+    /** (279) Whether the placement, as written, is feasible at its own pass (the fit's guard: never written otherwise). */
+    holds({ candidate, relax, py }) {
+      const sets = feasibleHeightSets(candidate.body, within, obstacleSets, candidate.px, candidate.pz, stateOf(candidate.body));
+      return (sets[relax] ?? []).some(([lo, hi]) => py >= lo - 1e-9 && py <= hi + 1e-9);
+    },
+    /** The placements whose lower bound is under `limit`, every candidate under it measured. */
+    posesUnder(limit) {
+      while (next < count && listBound(next) < limit) measure();
+      let end = 0;
+      while (end < poses.length && poses[end].bound < limit) end++;
+      return poses.slice(0, end);
+    },
+    /** The least lower bound of any placement (every candidate that could undercut it measured). */
+    lowerBound() {
+      while (next < count && (!poses.length || listBound(next) < poses[0].bound)) measure();
+      return poses.length ? poses[0].bound : Infinity;
+    },
+    /**
+     * The placement at `pose` beside the crew already chosen before it (`clashes(body, px, py, pz)`): kept where it is
+     * clear, else risen through its interval 2 cm at a time (a commander over his gunner); null where neither holds.
+     */
+    resolve(pose, placed) {
+      const { candidate, relax } = pose;
+      let py = pose.py;
+      if (relax < BARE) {
+        // the heights it may take: its seat, then (over a crew member below) its interval 2 cm at a time from the
+        // bottom; which of them each placed crew member blocks, once per pair
+        if (!pose.ys) {
+          const rises = [];
+          for (let y = pose.lo; y <= pose.hi + 1e-9; y += 0.02) { const at = snapIn(y, pose.lo, pose.hi); if (at !== null) rises.push(at); }
+          pose.ys = [...new Set([py, ...rises])].sort((a, b) => a - b);
+          pose.seat = pose.ys.indexOf(py);
+          pose.rises = rises.map((y) => pose.ys.indexOf(y));
+          pose.clash = new Map();
+        }
+        const blocked = new Uint8Array(pose.ys.length);
+        for (const { key, shapes } of placed) {
+          if (!pose.clash.has(key)) pose.clash.set(key, clashMask(candidate.body, candidate.px, candidate.pz, shapes, pose.ys));
+          const mask = pose.clash.get(key);
+          for (let k = 0; k < mask.length; k++) blocked[k] |= mask[k];
+        }
+        if (blocked[pose.seat]) {
+          const free = pose.rises.find((k) => !blocked[k]);
+          if (free === undefined) return null;
+          py = pose.ys[free];
+        }
+        if (!heldAt(candidate, py)) return null;
+      } else if (!headAt(candidate, py)) {
+        return null;
+      }
+      return { candidate, relax, py, cost: costAt(candidate, pose.unclear, relax, py) };
+    },
+  };
 }
 
 /**
- * The coarse placement (10 cm, three tucks) that leaves the most of the body inside the shell, among those whose head
- * the armour can hold once trimmed (266: finishSeat never keeps a station without its head).
+ * The coarse placement (10 cm, three tucks) that leaves the most of the body inside the shell (279: inside it with the
+ * clear margin first), among those whose head the armour can hold once trimmed (266: finishSeat never keeps a station
+ * without its head). (282) A best effort ignores the gun, so the least deep into the gun's shapes (`guns`, grown
+ * CREW_MODULE_KEEP_M) comes first, then the clear and inside counts.
  */
-function bestEffortPlacement(candidates, shell, armour) {
+function bestEffortPlacement(candidates, shell, armour, guns = []) {
   let best = null;
   for (const candidate of candidates) {
     if (candidate.ix % 2 || candidate.iz % 2 || ![0, 0.4, 1].includes(candidate.tuck)) continue;
     const { body } = candidate;
     const pelvisColumn = shell.column(candidate.px, candidate.pz, 0);
     if (!pelvisColumn.length) continue;
-    // each point's column once; then count, per pelvis height, the points inside theirs
-    const columns = body.points.map((p) => shell.column(candidate.px + p[0], candidate.pz + p[2]).map(([lo, hi]) => [lo - p[1], hi - p[1]]));
+    // each point's column once (and at the clear margin, 279); then count, per pelvis height, the points inside theirs
+    const columnsAt = (margin) => body.points.map((p) => shell.column(candidate.px + p[0], candidate.pz + p[2], margin).map(([lo, hi]) => [lo - p[1], hi - p[1]]));
+    const columns = columnsAt(MARGIN), clearColumns = columnsAt(MARGIN + CLEARANCE_M);
+    // (282) each point's chords through the gun's shapes, pelvis-relative
+    const chords = pelvisChords(body, guns, candidate.px, candidate.pz);
     const lo = pelvisColumn[0][0] - 0.3, hi = pelvisColumn[pelvisColumn.length - 1][1] + 0.3;
     for (let py = lo; py <= hi; py += 0.03) {
-      let inside = 0;
+      let inside = 0, clear = 0;
       for (const column of columns) if (column.some(([a, b]) => py >= a && py <= b)) inside++;
-      if (best && !(inside > best.inside || (inside === best.inside && candidate.cost < best.candidate.cost))) continue;
+      for (const column of clearColumns) if (column.some(([a, b]) => py >= a && py <= b)) clear++;
+      const deep = depthAt(chords, py);
+      if (best && !(deep < best.deep - 1e-9 || (deep <= best.deep + 1e-9 && (clear > best.clear || (clear === best.clear
+        && (inside > best.inside || (inside === best.inside && candidate.cost < best.candidate.cost))))))) continue;
       const head = translate(body.parts.shapes[0], [candidate.px, py, candidate.pz]);
       if (!(trimShape(head, armour) ?? lowerHead(head, armour))) continue;
-      best = { candidate, py, inside };
+      best = { candidate, py, inside, clear, deep };
     }
   }
   return best;
@@ -841,37 +1155,144 @@ function finishSeat({ candidate, py, shell, armour, relaxed, trimmed }) {
   };
 }
 
+/** The turret ring's limits on each frame's seats (266; fitCrewSeats). */
+function ringLimits(armor, ring) {
+  const basket = (armor.crew || []).some((anchor) => anchor.turretLocal);
+  return ring && Number.isFinite(ring.rimR) && Number.isFinite(ring.deckY) && (armor.collisionShells?.turret || []).length
+    ? { turret: { ringR: ring.rimR }, hull: { ringR: ring.rimR, deckY: ring.deckY, basket } }
+    : { turret: null, hull: null };
+}
+
+/**
+ * The margin a seated body has to spare (279): the most margin, beyond the fit's own, at which the body posed as the
+ * row says, at its pelvis, still lies inside the shell it was seated in (the opening over the turret axis, else the
+ * full ring); -MARGIN or less where it does not fit at all (a trimmed seat). Obstacles are not counted.
+ */
+export function seatSpareMargin(armor, ring, seat) {
+  const body = posedBody(seat.posture.kind, seat.posture.tuck);
+  const limit = ringLimits(armor, ring)[seat.frame];
+  const fits = (shell, spare) => body.points.every((p) => shell.inside([seat.pelvis[0] + p[0], seat.pelvis[1] + p[1], seat.pelvis[2] + p[2]], MARGIN + spare));
+  let shell = makeShell(armor, seat.frame, 'axis', limit, seat.crew);
+  if (!fits(shell, -MARGIN) && seat.frame === 'turret') shell = makeShell(armor, seat.frame, 'full', limit, seat.crew);
+  if (!fits(shell, -MARGIN)) return -MARGIN;
+  let lo = -MARGIN, hi = 0.1;
+  for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (fits(shell, mid)) lo = mid; else hi = mid; }
+  return lo;
+}
+
 /**
  * Seats for every crew station of a finalized probe spec (its crew boxes are the legacy stations; its collision shells
  * and modules come from the calibration being written). `layoutKey` picks the drivers' posture family; `ring` is the
  * calibration's turretRing (266: the ring/basket limit, which outranks the crew).
+ * (279) The crew are seated as one set: of every choice of one placement per station, clear of each other (a station
+ * keeps clear of those before it in the roster unless its placement ignores the crew), the one of least total cost
+ * (planStation). A branch and bound over the roster finds it exactly; the first full set it finds is each station's
+ * cheapest placement clear of those before it (the old crew-order seating), and only a cheaper set replaces it.
  */
-export function fitCrewSeats(spec, layoutKey, ring = null) {
+export function fitCrewSeats(spec, layoutKey, ring = null, { incumbent = null, penetrationWeight = PENETRATION_COST } = {}) {
   const armor = spec.armor;
   const pivot = armor.turretPivot || [0, 0, 0];
-  const placed = [];
-  const seats = [];
-  const basket = (armor.crew || []).some((anchor) => anchor.turretLocal);
-  const limits = ring && Number.isFinite(ring.rimR) && Number.isFinite(ring.deckY) && (armor.collisionShells?.turret || []).length
-    ? { turret: { ringR: ring.rimR }, hull: { ringR: ring.rimR, deckY: ring.deckY, basket } }
-    : { turret: null, hull: null };
+  const limits = ringLimits(armor, ring);
+  const stations = [];
+  // (279) each station's incumbent: the committed seat of its crew and frame, in roster order (RISE_COST)
+  const used = new Set();
   for (const anchor of armor.crew || []) {
     const frame = anchor.turretLocal ? 'turret' : 'hull';
     const ladders = crewPostureLadders(spec.id, layoutKey, anchor.crew, frame);
     const fallback = crewFallbackLadders(spec.id, layoutKey, anchor.crew, frame);
-    // the crew already seated, in this station's frame (turret at rest)
-    const others = placed.map((entry) => {
-      if (entry.frame === frame) return entry;
-      const shift = frame === 'turret' ? pivot.map((value) => -value) : pivot;
-      const shapes = entry.shapes.map((shape) => translate(shape, shift));
-      return { frame, shapes, ...boundsOf(shapes) };
-    });
-    const seat = seatStation({ armor, anchor, frame, station: anchor.station, ladders, fallback, placed: others, limit: limits[frame] });
-    if (!seat) continue;
-    seats.push({ crew: anchor.crew, frame, ...seat });
-    placed.push({ frame, shapes: seat.shapes, ...boundsOf(seat.shapes) });
+    const at = (incumbent || []).findIndex((row, n) => !used.has(n) && row.crew === anchor.crew && row.frame === frame);
+    if (at >= 0) used.add(at);
+    const plan = planStation({ armor, anchor, frame, station: anchor.station, ladders, fallback, limit: limits[frame],
+      incumbent: at >= 0 ? incumbent[at] : null, penetrationWeight });
+    if (plan) stations.push({ crew: anchor.crew, index: stations.length, ...plan });
   }
-  return seats;
+  // a chosen placement's hit shapes (held to the armour, as finishSeat keeps them) in either frame, once
+  const shapesIn = (choice, frame) => {
+    choice.shapes ??= {};
+    if (!choice.shapes[frame]) {
+      const { station, candidate, py } = choice;
+      const own = choice.shapes[station.frame] ??= (() => {
+        const shapes = candidate.body.parts.shapes.map((shape) => translate(shape, [candidate.px, py, candidate.pz]));
+        const held = (choice.trimmed !== null
+          ? [trimShape(shapes[0], station.armour) ?? lowerHead(shapes[0], station.armour), ...shapes.slice(1).map((shape) => trimShape(shape, station.armour))].filter(Boolean)
+          : shapes).flatMap((shape) => clipToArmour(shape, station.armour));
+        return { shapes: held, ...boundsOf(held) };
+      })();
+      if (frame !== station.frame) {
+        const shift = frame === 'turret' ? pivot.map((value) => -value) : pivot;
+        const shapes = own.shapes.map((shape) => translate(shape, shift));
+        choice.shapes[frame] = { shapes, ...boundsOf(shapes) };
+      }
+    }
+    return choice.shapes[frame];
+  };
+  const chosen = [];
+  // a placement's identity (its pose's candidate and height), for the clash cache
+  const choiceKey = (station, { candidate, py }) => `${station.index}:${candidate.id}:${py}`;
+  const clashesFor = (station) => chosen.map((choice) => ({ key: choice.key, shapes: shapesIn(choice, station.frame) }));
+  const fixedChoice = (station) => ({ station, ...station.fixed, key: `${station.index}:fixed` });
+  const restBound = (from) => {
+    let sum = 0;
+    for (let k = from; k < stations.length; k++) sum += stations[k].fixed ? stations[k].fixed.cost : stations[k].lowerBound();
+    return sum;
+  };
+  let best = null, bestCost = Infinity;
+  // the first set: each station's cheapest placement clear of those before it
+  for (const station of stations) {
+    if (station.fixed) { chosen.push(fixedChoice(station)); continue; }
+    // (the bound doubles until the cheapest clear placement found lies under it)
+    let pick = null;
+    const clashes = clashesFor(station);
+    for (let limit = 0.5; !(pick && pick.cost < limit); limit *= 2) {
+      if (limit > RELAX_COST * 8) throw new Error(`crew seat: ${spec.id} ${station.crew} has no placement`);
+      pick = null;
+      for (const pose of station.posesUnder(limit)) {
+        if (pick && pose.bound >= pick.cost - COST_EPS) break;
+        const resolved = station.resolve(pose, clashes);
+        if (resolved && (!pick || resolved.cost < pick.cost - COST_EPS)) pick = resolved;
+      }
+    }
+    chosen.push({ station, ...pick, key: choiceKey(station, pick), trimmed: null });
+  }
+  best = chosen.slice();
+  bestCost = best.reduce((sum, choice) => sum + choice.cost, 0);
+  chosen.length = 0;
+  const search = (k, partial) => {
+    if (k === stations.length) {
+      if (partial < bestCost - COST_EPS) { bestCost = partial; best = chosen.slice(); }
+      return;
+    }
+    const station = stations[k];
+    if (station.fixed) {
+      chosen.push(fixedChoice(station));
+      search(k + 1, partial + station.fixed.cost);
+      chosen.pop();
+      return;
+    }
+    const rest = restBound(k + 1);
+    const clashes = clashesFor(station);
+    for (const pose of station.posesUnder(bestCost - partial - rest)) {
+      if (partial + pose.bound + rest >= bestCost - COST_EPS) break;
+      const resolved = station.resolve(pose, clashes);
+      if (!resolved || partial + resolved.cost + rest >= bestCost - COST_EPS) continue;
+      chosen.push({ station, ...resolved, key: choiceKey(station, resolved), trimmed: null });
+      search(k + 1, partial + resolved.cost);
+      chosen.pop();
+    }
+  };
+  search(0, 0);
+  for (const choice of best) {
+    if (choice.station.fixed || choice.station.holds(choice)) continue;
+    throw new Error(`crew seat: ${spec.id} ${choice.station.crew} chose a placement infeasible as written`);
+  }
+  return best.map((choice) => ({
+    crew: choice.station.crew,
+    frame: choice.station.frame,
+    ...finishSeat({
+      candidate: choice.candidate, py: choice.py, shell: choice.station.within, armour: choice.station.armour,
+      relaxed: RELAXED[choice.relax], trimmed: choice.trimmed,
+    }),
+  }));
 }
 
 // --- module placement (266) ----------------------------------------------------------------------------------------
@@ -891,9 +1312,10 @@ const FIXED_MODULES = new Set(['trackL', 'trackR', 'turretRing', 'gun', 'gunMoun
 /** Pairs placed through each other on purpose (later|earlier): the carousel's rounds are ammunition. */
 const NESTED = new Set(['ammoRack|autoloader']);
 const VOXEL_M = 0.03;
-const CREW_PAD_M = 0.01;
-/** How far one hit shape may reach into another before they count as overlapping (the receipt allows 2 cm). */
+/** How far one module's hit shape may reach into another module's or a drawn sight's before they count as overlapping. */
 const PLACE_TOL_M = 0.01;
+// (282) a module's hit shapes settle CREW_MODULE_KEEP_M off the crew's (the grown box keeps its voxels that far off them
+// too): the crew's clearance from a module is one rule, read on the shapes on both sides (crewModuleClearance.selftest)
 const SETTLE_SCALE = 0.94;
 const SETTLE_STEPS = 24;
 /**
@@ -1094,13 +1516,14 @@ export function placeModules(spec, seats, { drawn = new Set(), ring = null, hitS
     const earlier = placed.filter((entry) => !NESTED.has(`${box.module}|${entry.module}`))
       .flatMap((entry) => entry.shapes.map((shape) => translate(shape, toFrame(frame, entry.frame))));
     const sightShapes = sights.flatMap((entry) => entry.shapes.map((shape) => translate(shape, toFrame(frame, entry.frame))));
-    const obstacles = [...crewShapes, ...earlier, ...sightShapes];
+    const others = [...earlier, ...sightShapes];
+    const meets = (fitted) => shapesIntersect(fitted, crewShapes, -CREW_MODULE_KEEP_M) || shapesIntersect(fitted, others, PLACE_TOL_M);
     // the hit shapes the runtime fits to one part (the inscribed ellipsoid where no fitter is given)
     const partShapes = (part) => (hitShapes
       ? hitShapes(armor, { module: box.module, turretLocal: !!box.turretLocal, external: box.external, min: part.min, max: part.max, parts: [part] })
         .filter((shape) => shape.kind === 'capsule' || shape.kind === 'ellipsoid')
       : [inscribed(part)]);
-    const blocked = (p) => (crewShapes.some((shape) => pointInShape(shape, p, CREW_PAD_M)) ? 1
+    const blocked = (p) => (crewShapes.some((shape) => pointInShape(shape, p, CREW_MODULE_KEEP_M)) ? 1
       : earlier.some((shape) => pointInShape(shape, p)) ? 2 : 0);
     const column = (x, z) => shells[frame].column(x, z, 0);
     const parts = [], shapes = [];
@@ -1117,14 +1540,14 @@ export function placeModules(spec, seats, { drawn = new Set(), ring = null, hitS
       // box thinner than the release floor along any axis fails that strategy.
       const settle = (start, about) => {
         let at = start, fitted = partShapes(start);
-        for (let step = 0; step < SETTLE_STEPS && shapesIntersect(fitted, obstacles, PLACE_TOL_M); step++) {
+        for (let step = 0; step < SETTLE_STEPS && meets(fitted); step++) {
           const pivotPoint = about ?? at.min.map((value, axis) => (value + at.max[axis]) / 2);
           const toward = (value, axis) => ROUND(pivotPoint[axis] + (value - pivotPoint[axis]) * SETTLE_SCALE);
           at = { min: at.min.map(toward), max: at.max.map(toward) };
           fitted = partShapes(at);
           settled++;
         }
-        return shapesIntersect(fitted, obstacles, PLACE_TOL_M) || !thickEnough(at) ? null : { box: at, fitted };
+        return meets(fitted) || !thickEnough(at) ? null : { box: at, fitted };
       };
       let result = grown ? settle(grown, null) ?? settle(grown, seed) : null;
       if (!result && grown) {

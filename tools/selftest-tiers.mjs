@@ -277,6 +277,8 @@ export const MANUAL_SUITES = Object.freeze({
     // the whole-fleet anatomy check (npm run tank:anatomy:check without its fleetPassDefault, a receipt of this suite)
     { commands: Object.freeze([
       Object.freeze(['node', 'tools/gen-combat-anatomy.mjs', '--check', '--jobs=4']),
+      // 281: the crew and module seats, their own table and step since the fit left the anatomy step
+      Object.freeze(['node', 'tools/gen-crew-seats.mjs', '--check', '--jobs=4']),
       Object.freeze(['node', 'tools/gen-vehicle-marking-seats.mjs', '--check']),
       Object.freeze(['node', 'tools/module-hit-probe.mjs']),
       Object.freeze(['node', 'tools/tank-assets-check.mjs', '--views', 'armorSide,modulesSide,crewSide', '--skip-bore']),
@@ -687,6 +689,8 @@ export const MANUAL_SUITES = Object.freeze({
     'tools/asset-provenance.selftest.mjs',
     'tools/barak-rear-bay-fill-policy.selftest.mjs',
     'tools/chieftain10-collision.selftest.mjs',
+    'tools/crew-seat-gun-relax.selftest.mjs', // 282 (seat-search-279): where no seat clears the gun, the fit takes the shallowest (m41a3, planted)
+    'tools/crew-seat-t95-heap.selftest.mjs', // 282 (seat-search-279): t95's crew fit inside a 3 GB heap (hull gun chords)
     'tools/hitbox-fit-census.selftest.mjs', // hitbox-fit-274: no plate or housing floats off its drawn build (the pinned ids)
     'tools/plate-fit-dressing.selftest.mjs', // 280: a camouflage suit is never a layer's part (the plate fit's dressing mask)
     'tools/hull-contact-census.selftest.mjs',
@@ -930,6 +934,7 @@ export const STALE_GUARDS = Object.freeze({
   'src/vehicles/fleetPassLow.selftest.mjs': Object.freeze({ keeps: 'the geometry ledger, ERA registration', tanks: true }),
   'src/vehicles/fleetPassDefault.selftest.mjs': Object.freeze({ keeps: 'combat anatomy, marking seats, tank assets, the watertight gate, the turret deck', tanks: true }),
   'tools/gen-combat-anatomy.mjs': Object.freeze({ keeps: 'combat anatomy', tanks: true }),
+  'tools/gen-crew-seats.mjs': Object.freeze({ keeps: 'crew and module seats', tanks: true }),
 });
 
 /** Receipts folded into another receipt by the 266 audit: { file: { into, reason } }. */

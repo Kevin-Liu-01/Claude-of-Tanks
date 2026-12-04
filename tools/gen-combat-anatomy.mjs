@@ -4,7 +4,6 @@
 //
 //   node tools/gen-combat-anatomy.mjs          # regenerate the full fleet
 //   node tools/gen-combat-anatomy.mjs --check [--jobs=4]  # fail when a tank changed (--jobs: parallel parts, no merge)
-//   node tools/gen-combat-anatomy.mjs --crew-only [--ids=a,b]  # re-seat the crew in the committed calibrations
 //   node tools/gen-combat-anatomy.mjs --ids=a,b --out-dir=<dir>  # one part of a parallel run: its rows into <dir> alone
 //   node tools/gen-combat-anatomy.mjs [--ids=a,b,c,d] --merge-from=<dir>,<dir>  # write the parts' rows as this run's
 //
@@ -16,10 +15,8 @@
 // ids' measurement with the committed files, and this process adds the one fleet-wide clause of a whole check, a
 // sim-floor ledger row for an id that left the fleet.
 //
-// Every row carries its crew seats (235, tools/crew-seat-fit.mjs): a P50 body per crew station, seated in its role's
-// posture inside the shell this row measures, and (266) its module seats: the sketched modules placed around the crew
-// in one priority order, inside their armour. --crew-only refits both against the committed rows without rebuilding a
-// tank (the full regen writes the same seats for an unchanged tank).
+// The crew and module seats fitted inside these rows are their own table since 281 (tools/gen-crew-seats.mjs,
+// src/vehicles/crewSeatGroups): this tool measures the anatomy and never runs the fit, and a row carries no seats.
 //
 // Both modes also hold every measured tank's belly pan, track bottom and combat hull box to
 // docs/geometry-gate/sim-floors.json (tools/anatomy-floor-ledger.mjs): a move over 5 cm fails, naming the parts
@@ -63,18 +60,14 @@ const { measureTurretRing, measureTurretSweep, turretRingRadius, TURRET_RING_SID
 const { captureChieftain10Collision } = await import('./chieftain10-collision.mjs');
 const { captureTos1aTagilCollision } = await import('./tos1a-tagil-collision.mjs');
 const { captureArieteC2Collision } = await import('./ariete-c2-collision.mjs');
-const { applyEraPlateReceipts, authoredCombatAnatomy, finalizeCombatAnatomy, moduleHitShapes } = await import('../src/vehicles/combatAnatomy.ts');
+const { applyEraPlateReceipts, authoredCombatAnatomy, finalizeCombatAnatomy } = await import('../src/vehicles/combatAnatomy.ts');
 const { combatAnatomyCalibration } = await import('../src/vehicles/combatAnatomyCalibrationRegistry.ts');
-const { INTERNAL_LAYOUT_BY_TANK } = await import('../src/vehicles/internalLayoutRegistry.ts');
-const { fitCrewSeats, MODULE_OUTSIDE_SHARE_LIMIT, placeModules } = await import('./crew-seat-fit.mjs');
 const { plateFitReceipts, visibleTriangles } = await import('./hitbox-fit-census-lib.mjs');
 
 const outPath = resolve('src/vehicles/combatAnatomyCalibrations.ts');
 const groupOutputDir = resolve('src/vehicles/combatAnatomyGroups');
 const loaderOutputPath = resolve('src/vehicles/combatAnatomyLoaders.generated.ts');
 const check = process.argv.includes('--check');
-const crewOnly = process.argv.includes('--crew-only');
-if (check && crewOnly) throw new Error('[combat-anatomy] --crew-only writes seats: run --check after it');
 // --ids=a,b re-measures only those tanks and keeps every other row as generated (a targeted lane update; the full
 // regen and the gate's --check stay fleet-wide).
 const onlyIds = (() => {
@@ -84,10 +77,10 @@ const onlyIds = (() => {
 const optionValue = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
 const partDir = optionValue('out-dir');
 const mergeFrom = optionValue('merge-from')?.split(',').filter(Boolean) ?? null;
-if (partDir && (!onlyIds || check || crewOnly || mergeFrom || process.argv.some((a) => a.startsWith('--accept-floor=')))) {
-  throw new Error('[combat-anatomy] --out-dir measures one part: it takes --ids, never --check, --crew-only, --merge-from or --accept-floor (the merge records accepts)');
+if (partDir && (!onlyIds || check || mergeFrom || process.argv.some((a) => a.startsWith('--accept-floor=')))) {
+  throw new Error('[combat-anatomy] --out-dir measures one part: it takes --ids, never --check, --merge-from or --accept-floor (the merge records accepts)');
 }
-if (mergeFrom && (check || crewOnly)) throw new Error('[combat-anatomy] --merge-from writes the parts\' rows: never with --check or --crew-only');
+if (mergeFrom && check) throw new Error('[combat-anatomy] --merge-from writes the parts\' rows: never with --check');
 const PART_TOOL = 'gen-combat-anatomy';
 const checkJobs = check ? Math.max(1, Number(optionValue('jobs') ?? 1) | 0) : 1;
 const checkIds = ALL_TANK_IDS.filter((id) => !onlyIds || onlyIds.has(id));
@@ -112,7 +105,7 @@ if (checkJobs > 1 && checkIds.length >= 8) {
     + `(exits ${codes.join(', ')})`);
   process.exit(code);
 }
-const COMBAT_ANATOMY_CALIBRATIONS = check || onlyIds || crewOnly
+const COMBAT_ANATOMY_CALIBRATIONS = check || onlyIds
   ? (await import('../src/vehicles/combatAnatomyCalibrations.ts')).COMBAT_ANATOMY_CALIBRATIONS
   : Object.freeze({});
 const round = (value) => Number(value.toFixed(4));
@@ -857,52 +850,16 @@ function receiptFor(id) {
   }
 }
 
-/** A module sketch with MODULE_OUTSIDE_SHARE_LIMIT of its box outside its armour (crew-seat-fit.mjs; the
- *  module-outside-share receipt fails on it), or keeping less than DATA_FIX_KEPT_SHARE of it once placed, is reported
- *  as a data fix. */
-const DATA_FIX_KEPT_SHARE = 0.1;
-
-/**
- * The internal placement of one measured row (266, tools/crew-seat-fit.mjs): the authored spec finalized against that
- * row, its crew seated in its shell inside the turret ring's limits, then its sketched modules placed around them.
- */
-function seatsFor(id, calibration) {
-  const probe = authoredCombatAnatomy(id);
-  if (!probe) throw new Error(`[combat-anatomy] ${id}: no authored combat anatomy to seat the crew in`);
-  finalizeCombatAnatomy(probe, calibration);
-  const ring = calibration.turretRing ?? null;
-  const crewSeats = fitCrewSeats(probe, INTERNAL_LAYOUT_BY_TANK[id]?.layoutKey ?? null, ring);
-  const drawn = new Set((calibration.moduleShapes || []).map((receipt) => `${receipt.module}|${!!receipt.turretLocal}`));
-  const { seats: moduleSeats, report } = placeModules(probe, crewSeats, { drawn, ring, hitShapes: moduleHitShapes });
-  // a sketch that lies largely outside its armour, or has almost no room, is wrong data: the pass keeps what fits, and
-  // says so
-  for (const entry of report) {
-    if (entry.outside >= MODULE_OUTSIDE_SHARE_LIMIT || entry.kept < DATA_FIX_KEPT_SHARE || entry.unplaced) {
-      console.log(`[combat-anatomy] data fix: ${id} ${entry.module} (${entry.frame}) sketch ${entry.sketchedL} L, `
-        + `${Math.round(entry.outside * 100)}% outside its armour, ${Math.round(entry.kept * 100)}% kept${entry.unplaced ? ', UNPLACED' : ''}`);
-    }
-  }
-  return { crewSeats, moduleSeats };
-}
-
 const rows = anatomyRows({
   roster: ALL_TANK_IDS, only: onlyIds, committed: COMBAT_ANATOMY_CALIBRATIONS, part: !!partDir,
   parts: mergeFrom ? readPartRows(mergeFrom, PART_TOOL) : null,
   measure: (id) => {
-    const { [VISIBLE]: visible, ...measured } = receiptFor(id);
-    const row = { ...measured, ...seatsFor(id, measured) };
+    const { [VISIBLE]: visible, ...row } = receiptFor(id);
     const plateFits = plateFitsFor(id, row, visible);
     if (plateFits.length) row.plateFits = plateFits;
     console.log(`[combat-anatomy] measured ${id}`);
     return row;
   },
-  reseat: crewOnly ? (id) => {
-    if (!COMBAT_ANATOMY_CALIBRATIONS[id]) throw new Error(`[combat-anatomy] ${id}: --crew-only needs a committed calibration`);
-    const { crewSeats: _previous, moduleSeats: _previousModules, ...measured } = COMBAT_ANATOMY_CALIBRATIONS[id];
-    const row = { ...measured, ...seatsFor(id, measured) };
-    console.log(`[combat-anatomy] seated ${id}`);
-    return row;
-  } : null,
 });
 if (partDir) {
   // a part's rows go to its own directory alone; the merge writes every shared file and holds the sim floors

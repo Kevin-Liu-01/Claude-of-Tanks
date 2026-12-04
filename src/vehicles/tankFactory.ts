@@ -21,7 +21,8 @@ import { PROFILED_BUILDERS } from './profiledProcedurals.ts';
 import { VEHICLE_MARKING_SEATS } from './vehicleMarkingSeats.generated.ts';
 import { registerVehicleMarkingSeatRecords } from './vehicleMarkingSeatRegistry.ts';
 import { COMBAT_ANATOMY_CALIBRATIONS } from './combatAnatomyCalibrations.ts';
-import { registerCombatAnatomyCalibrations } from './combatAnatomyCalibrationRegistry.ts';
+import { CREW_SEATS } from './crewSeats.generated.ts';
+import { registerCombatAnatomyCalibrations, registerCrewSeats } from './combatAnatomyCalibrationRegistry.ts';
 import { finalizeCombatAnatomy } from './combatAnatomy.ts';
 import './combatVariantSpecs.ts';
 import './kf51Specs.ts';
@@ -37,6 +38,7 @@ import './fleetRegistration.ts';
 import { SAVED_TANK_IDS, TANK_SPECS } from './specs.ts';
 
 registerCombatAnatomyCalibrations(COMBAT_ANATOMY_CALIBRATIONS);
+registerCrewSeats(CREW_SEATS);
 for (const id of SAVED_TANK_IDS) finalizeCombatAnatomy(TANK_SPECS[id]);
 registerVehicleMarkingSeatRecords(VEHICLE_MARKING_SEATS);
 configureTankFactory({

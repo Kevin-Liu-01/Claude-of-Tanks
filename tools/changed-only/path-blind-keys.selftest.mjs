@@ -19,6 +19,7 @@ import { codeTokens, codeTokenStream, selfLocated } from './code-tokens.mjs';
 import { computeState, emptyManifest, KEYS_279, readRows, recordStep, refreshComponents, rekeyManifest, resolveChanged } from './fingerprint.mjs';
 import { createGraph, ROOT_DIRS } from './graph.mjs';
 import { resolveInputPath } from '../static-import-closure.mjs';
+import { STEPS as STEP_DEFS } from './steps.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const same = (a, b, file = 'a.ts') => codeTokens(a, file).l1 === codeTokens(b, file).l1;
@@ -126,6 +127,9 @@ const due = (overlay, formula = 'now') => {
     ...WORLD.map((name) => [name, before.world.ids.filter((map) => before.world.inKey(name, map) !== after.world.inKey(name, map)).length])]);
 };
 const every = (n, names = [...STEPS, ...WORLD]) => Object.fromEntries(names.map((name) => [name, name.startsWith('wreck') || WORLD.includes(name) ? (n && MAPS) : n]));
+// (281) a rows-keyed step (keys: 'rows', arch-30) keys its tool's own closure and its tables, never the fleet core
+const ROWS = STEP_DEFS.filter((step) => step.keys === 'rows').map((step) => step.name);
+const core = () => ({ ...every(ALL), ...every(0, ROWS) });
 const text = (file) => readFileSync(resolve(root, file), 'utf8');
 
 /** Move files (repository paths) and rewrite every key member's import of them: what a pure move commit does. */
@@ -177,18 +181,18 @@ assert.deepEqual(due(comment, 'then'), every(ALL), 'control: under 279\'s keys e
 const MATERIALS = 'src/vehicles/materials.ts';
 const constant = text(MATERIALS).replace('export const ARMOR_PAINT_SET_SLOTS = 64;', 'export const ARMOR_PAINT_SET_SLOTS = 65;');
 assert.notEqual(constant, text(MATERIALS), `${MATERIALS}: ARMOR_PAINT_SET_SLOTS`);
-assert.deepEqual(due({ [MATERIALS]: constant }), every(ALL), 'a constant in a fleet-core file keys every id that loads it (the core: all)');
+assert.deepEqual(due({ [MATERIALS]: constant }), core(), 'a constant in a fleet-core file keys every id that loads it (the core: all; a rows step none)');
 const call = 'createLazyChunk(';
 const lazyUser = base.now.partition.core.find((file) => file !== LAZY && /\.ts$/.test(file) && text(file).includes(`= ${call}`));
 assert.ok(lazyUser, 'a core file that assigns a lazy chunk');
 const annotated = { [lazyUser]: text(lazyUser).replace(`= ${call}`, `= /* @__PURE__ */ ${call}`) };
 const unannotated = computeState({ root, rows, graph: createGraph({ root, overlay: annotated }) });
-assert.deepEqual(STEPS.map((name) => base.now.ids.filter((id) => unannotated.inKey(name, id) !== base.now.inKey(name, id)).length), STEPS.map(() => ALL),
-  `removing a @__PURE__ annotation from ${lazyUser} keys every id`);
+assert.deepEqual(STEPS.map((name) => base.now.ids.filter((id) => unannotated.inKey(name, id) !== base.now.inKey(name, id)).length), STEPS.map((name) => (ROWS.includes(name) ? 0 : ALL)),
+  `removing a @__PURE__ annotation from ${lazyUser} keys every id (a rows step none)`);
 const interior = 'src/vehicles/interiorFills.ts';
 const repointed = text(interior).replace("from './interiorFillSurface.ts'", "from './fleetManifest.ts'");
 assert.ok(repointed !== text(interior) && base.now.partition.core.includes('src/vehicles/fleetManifest.ts'), 'two core files');
-assert.deepEqual(due({ [interior]: repointed }), every(ALL), 'an import re-pointed between two core files keys every id');
+assert.deepEqual(due({ [interior]: repointed }), core(), 'an import re-pointed between two core files keys every id (a rows step none)');
 const PATHS = 'tools/media-r5/paths.mjs';
 assert.ok(located2.includes(PATHS), `${PATHS} reads its own location`);
 const readers = STEPS.filter((name) => base.now.steps[name].toolFiles.includes(PATHS));
@@ -203,9 +207,10 @@ for (const view of [base.then, base.then.world]) for (const name of Object.keys(
 }
 refreshComponents(table, base.then);
 const report = rekeyManifest(table, base.then, base.now);
-assert.ok(Object.values(report).every(({ left }) => left === 0), `the re-key from 279's keys leaves nothing due: ${JSON.stringify(report)}`);
+// (281) a rows step carries nothing from 279's keys, which keyed it with its builders: it is due on every id (its bootstrap)
+assert.ok(Object.entries(report).every(([name, { left }]) => left === (ROWS.includes(name) ? ALL : 0)), `the re-key from 279's keys leaves nothing due but the rows steps: ${JSON.stringify(report)}`);
 const left = { ...resolveChanged(base.now, table), ...resolveChanged(base.now.world, table) };
-assert.deepEqual(Object.entries(left).filter(([, entry]) => entry.ids.length).map(([name]) => name), [], 'and resolves nothing');
+assert.deepEqual(Object.entries(left).filter(([, entry]) => entry.ids.length).map(([name]) => name), ROWS, 'and resolves only the rows steps');
 
 console.log(`changed-only path-blind-keys.selftest: PASS (arch-15's move and a rename key nothing, 279's keys ${ALL} ids and ${MAPS} maps; `
   + `${checked} modules token for token; ${located2.length} key members read their own location and keep path rows: ${located2.join(', ')})`);

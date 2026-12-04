@@ -1286,6 +1286,11 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/changed-only/rowsReadStop.selftest.mjs',
     // 268: the anatomy step's parallel parts merge byte for byte as one run; a part never writes a shared file
     'tools/combat-anatomy-parts.selftest.mjs',
+    // 281: the crew seat table out of the anatomy rows: parts merge byte for byte, the join gives the pre-281 rows, the
+    // anatomy tool never runs the fit
+    'tools/crew-seat-files.selftest.mjs',
+    // 282 (seat-search-279): a part journals each row as it measures it; a part that dies re-runs only its unmeasured ids
+    'tools/changed-only/part-journal.selftest.mjs',
     // Generator freshness at resolver cost (R8d): committed fleet outputs current for release/fingerprints.tsv.
     'tools/changed-only/fresh.selftest.mjs',
     // 266 (Main): the balance pass keyed per id through the spec rows: a one-id lever on the real fleet marks that id on
@@ -3498,9 +3503,21 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/turretDeckAudit.selftest.mjs',
     // 2026-10-22 (crew-fit 235): every crew station a seated P50 body inside the shell at every turret yaw
     'src/vehicles/crewSeats.selftest.mjs',
+    // 2026-12-03 (seat-search-279, 282): the fitter's gun obstacle is its hit shapes' vertical chord, grown 2 cm (against
+    // a point test on seeded shapes; the unpadded control caught)
+    'tools/crew-seat-chord.selftest.mjs',
+    // 2026-12-03 (seat-search-279, 282): where no seat clears the gun, the fit takes the seat least deep into it (m41a3 planted;
+    // the shallowest set and the reverted control; manual tanks suite, ~5 min of three fits)
+    'tools/crew-seat-gun-relax.selftest.mjs',
+    // 2026-12-03 (seat-search-279, 282): t95's crew fit completes inside a 3 GB heap (gun chords kept only for a candidate
+    // resolved past "modules"; manual tanks suite, ~3-4 min of one fit in a child)
+    'tools/crew-seat-t95-heap.selftest.mjs',
     // 2026-10-30 (crew-side 266): +X is the vehicle's left; every side-named station on its side, no ring crossings, no
     // crew or module hit shape inside another module (default tier: the fleet's finalized anatomy, no builds)
     'src/vehicles/internalPlacement.selftest.mjs',
+    // 2026-12-03 (seat-search-279, 282): every turret crew member's hit shapes 2 cm off each turret module's, fleet-wide;
+    // the pairs under 2 cm when the rule landed are KNOWN with their birth, none born in the lane meets (default tier)
+    'src/vehicles/crewModuleClearance.selftest.mjs',
     'src/world/wreckPaintDedup.selftest.mjs',
     'src/world/wreckDiscardedPaint.selftest.mjs',
     'src/world/wreckBakeWire.selftest.mjs',

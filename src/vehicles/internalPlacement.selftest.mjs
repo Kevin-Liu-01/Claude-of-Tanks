@@ -26,7 +26,7 @@ import { INTERNAL_LAYOUT_BY_TANK } from './internalLayoutRegistry.ts';
 import { stationSideSign } from './vehicleSide.ts';
 import { armorEnvelope, armorVolumeOverflows, basketExcess } from './armorInterior.ts';
 import { crewShell, shapeSurfaceSamples, shapesIntersect } from '../../tools/crew-seat-fit.mjs';
-import { COMBAT_ANATOMY_CALIBRATIONS } from './combatAnatomyCalibrations.ts';
+import { CREW_SEATS } from './crewSeats.generated.ts';
 
 assert.equal(stationSideSign('frontLeft'), 1);
 assert.equal(stationSideSign('rearRight'), -1);
@@ -46,10 +46,10 @@ const DATA_FIXES = Object.freeze({
 /** Volumes outside their frame's armour envelope that are authored that way: data fixes, pinned. */
 // (274: the S-tank family's casemate gun box, pinned here for the 103A, 103B and UDES 03, now lands on the drawn axis;
 // sweden.ts siegeArmor authors it in the pre-reconcile frame)
-const VOLUME_DATA_FIXES = Object.freeze({
-  // Main 275.0: same cause as tools/module-visual-align-probe.mjs VOLUME_OUT_ACCEPT; the 276 envelope and seat-fit items unpin it
-  'cv90105_tml: turret gunner': 'gunner head inside turret_cupola structure cell (cv90105 lane probe, MAIN accept 2026-11-23)',
-});
+// (282, seat-search-279: the whole-fleet seat fit seats cv90105_tml's turret gunner inside its armour, so its pin, Main
+// 275.0's "gunner head inside turret_cupola structure cell", is off, and tools/module-visual-align-probe.mjs's accept for
+// it with it: the probe measures its overflow 0.04 m, under its 0.15 m tolerance)
+const VOLUME_DATA_FIXES = Object.freeze({});
 /** module-visual-align-probe's TOL. */
 const VOLUME_TOL_M = 0.15;
 
@@ -130,7 +130,7 @@ for (const id of ALL_TANK_IDS) {
   const crew = armor?.crew || [];
   sided += (INTERNAL_LAYOUT_BY_TANK[id]?.crew || []).filter((station) => stationSideSign(station.station)).length;
   wrong.push(...wrongSides(id, crew));
-  const trimmed = new Set((COMBAT_ANATOMY_CALIBRATIONS[id]?.crewSeats || []).filter((seat) => seat.trimmed !== undefined).map((seat) => seat.crew));
+  const trimmed = new Set((CREW_SEATS[id]?.crewSeats || []).filter((seat) => seat.trimmed !== undefined).map((seat) => seat.crew));
   rings.push(...ringCrossings(id, armor, crew, combatAnatomyCalibration(id)?.turretRing, trimmed));
   outside.push(...volumesOut(id, armor, combatAnatomyCalibration(id)?.turretRing));
   overlapping.push(...overlaps(id, armor));

@@ -1,10 +1,12 @@
-import { createLazyChunk, type LazyChunk } from '../lazy/lazyChunk.ts';
+import { createLazyChunk, importAll, type LazyChunk } from '../lazy/lazyChunk.ts';
 import { FLEET_GROUP_BY_ID } from './fleetManifest.ts';
 import type { FleetGroup } from './fleetManifest.ts';
 import { COMBAT_ANATOMY_GROUP_LOADERS } from './combatAnatomyLoaders.generated.ts';
+import { CREW_SEAT_GROUP_LOADERS } from './crewSeatLoaders.generated.ts';
 import {
   hasCombatAnatomyCalibration,
   registerCombatAnatomyCalibrations,
+  registerCrewSeats,
 } from './combatAnatomyCalibrationRegistry.ts';
 
 type CalibrationGroupLoader = typeof COMBAT_ANATOMY_GROUP_LOADERS[string];
@@ -24,10 +26,13 @@ function groupForId(id: string): CalibrationGroup {
 function ensureCombatAnatomyGroup(group: CalibrationGroup): Promise<void> {
   let chunk = groupLoads.get(group);
   if (!chunk) {
-    const load = GROUP_LOADERS[group];
-    if (!load) return Promise.reject(new Error(`Unknown combat anatomy group: ${group}`));
-    chunk = createLazyChunk(() => load().then((module) => {
+    const load = GROUP_LOADERS[group], loadSeats = CREW_SEAT_GROUP_LOADERS[group];
+    if (!load || !loadSeats) return Promise.reject(new Error(`Unknown combat anatomy group: ${group}`));
+    // (281) a group's seats are their own chunk (crewSeatGroups), fetched beside its anatomy: the group is ready when
+    // both are registered (combatAnatomyCalibration joins them)
+    chunk = createLazyChunk(() => importAll([load(), loadSeats()]).then(([module, seats]) => {
       registerCombatAnatomyCalibrations(module.COMBAT_ANATOMY_CALIBRATIONS);
+      registerCrewSeats(seats.CREW_SEATS);
     }));
     groupLoads.set(group, chunk);
   }

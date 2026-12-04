@@ -20,10 +20,21 @@ import { fileURLToPath } from 'node:url';
 import '../../../tools/tank-surface-collect.mjs';
 import { digestTankRoot, fleetRoster, ledgerBuildOptions } from '../../../tools/fleet-geometry-digest.mjs';
 import { COMBAT_ANATOMY_GROUP_LOADERS } from '../combatAnatomyLoaders.generated.ts';
+import { CREW_SEAT_GROUP_LOADERS } from '../crewSeatLoaders.generated.ts';
+import { combatAnatomyCalibration, registerCombatAnatomyCalibrations, registerCrewSeats } from '../combatAnatomyCalibrationRegistry.ts';
 import { getSpec } from '../specs.ts';
 import { createTank } from '../tankFactory.ts';
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 
+// seat-search-279 (281, Main's ruling 2026-12-02: re-pin, not a block over every id): the crew seats are their own
+// rows-keyed step, and seats enter the armour through combatAnatomy.ts addPreciseInternalShapes (applyCrewSeat,
+// applyModuleSeat), so every id's armour and anatomy fingerprints moved with the bootstrap (783 of 1083 seats on 302
+// ids; 11 more changed seat shapes only). The armour and anatomy columns of all 313 rows were re-pinned from the
+// bootstrapped tree (fa6c244d40); the build column was not touched, so every build pin and exemption row above still holds.
+// seat-search-279 (282, the same ruling): the whole-fleet seat fit 28d335ef39 (one clearance rule: the gun's and a hull
+// gun mount's hit shapes are the crew's obstacles, the sketched modules settle 2 cm off the crew) moved 204 ids' crew
+// seats and 26 more ids' module seats; their armour and anatomy columns (230 rows) were re-pinned from that tree. The
+// build column was not touched.
 const BASELINE = fileURLToPath(new URL('./fleetScope276.baseline.json', import.meta.url));
 const TARGETS = Object.freeze(['ztz99a2', 'ztz99a', 'vt4a1']);
 // Other 276 lanes that move an id on purpose, each with its owner ruling; every id not named here stays pinned.
@@ -235,8 +246,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
 
+// (281) the committed row is the anatomy row joined with its crew seats (the seat table, crewSeatGroups), as the runtime
+// joins them (combatAnatomyCalibration): the row the generator wrote before 281, so a split that moves no seat moves no id
 const anatomy = {};
 for (const load of Object.values(COMBAT_ANATOMY_GROUP_LOADERS)) Object.assign(anatomy, (await load()).COMBAT_ANATOMY_CALIBRATIONS);
+for (const load of Object.values(CREW_SEAT_GROUP_LOADERS)) registerCrewSeats((await load()).CREW_SEATS);
+registerCombatAnatomyCalibrations(anatomy);
+for (const id of Object.keys(anatomy)) anatomy[id] = combatAnatomyCalibration(id);
 
 const rows = {};
 for (const id of fleetRoster()) {

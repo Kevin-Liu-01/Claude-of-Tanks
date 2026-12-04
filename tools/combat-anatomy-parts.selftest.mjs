@@ -140,7 +140,7 @@ try {
   // literal ones exist here
   const repo = join(import.meta.dirname, '..');
   const partsSteps = STEPS.filter((step) => step.parts);
-  assert.deepEqual(partsSteps.map((step) => step.name), ['fills', 'seats', 'spareTrack', 'anatomy', 'gunLines']);
+  assert.deepEqual(partsSteps.map((step) => step.name), ['fills', 'seats', 'spareTrack', 'anatomy', 'crewSeats', 'gunLines']);
   for (const step of partsSteps) {
     const held = sharedOutputs(step, TABLES);
     for (const name of step.outputs) assert.ok(TABLES[name]?.files.every((file) => held.includes(file)), `${step.name}: ${name}'s files are held`);

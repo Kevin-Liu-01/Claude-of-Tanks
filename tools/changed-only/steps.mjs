@@ -68,6 +68,10 @@ export const TABLES = Object.freeze({
   spareTrackLedger: { kind: 'json', files: ['docs/geometry-gate/spare-track.json'], path: ['rows'] },
   spareTrackSeatPlan: { kind: 'module', files: ['src/vehicles/spareTrackSeatPlan.ts'], exportName: 'SPARE_TRACK_SEAT_PLAN' },
   combatAnatomy: { kind: 'module', files: ['src/vehicles/combatAnatomyGroups/*.generated.ts'], exportName: 'COMBAT_ANATOMY_CALIBRATIONS' },
+  // 281: the crew and module seats, their own table (tools/gen-crew-seats.mjs). The fleet's build reaches them
+  // (combatAnatomyCalibration(id) joins them), yet only the steps naming them key them (rowReadsOnly): the seat trace
+  // (rows-trace --rows=crewSeats) holds every other step's rows still under moved seats
+  crewSeats: { kind: 'module', files: ['src/vehicles/crewSeatGroups/*.generated.ts'], exportName: 'CREW_SEATS', rowReadsOnly: true },
   markingSeats: { kind: 'module', files: ['src/vehicles/vehicleMarkingSeatGroups/*.generated.ts'], exportName: 'VEHICLE_MARKING_SEATS' },
   geometryLedger: { kind: 'json', files: ['docs/references/fleet-geometry-ledger.json'], path: ['tanks'] },
   presentationAnchors: { kind: 'module', files: ['src/vehicles/presentationAnchors.generated.ts'], exportName: 'TANK_PRESENTATION_ANCHORS' },
@@ -89,6 +93,8 @@ export const TABLES = Object.freeze({
 export const AGGREGATES = Object.freeze([
   'src/vehicles/combatAnatomyCalibrations.ts',
   'src/vehicles/combatAnatomyLoaders.generated.ts',
+  'src/vehicles/crewSeats.generated.ts',
+  'src/vehicles/crewSeatLoaders.generated.ts',
   'src/vehicles/vehicleMarkingSeats.generated.ts',
   'src/vehicles/vehicleMarkingSeatLoaders.generated.ts',
   'src/vehicles/interiorFillLoaders.generated.ts',
@@ -163,6 +169,18 @@ export const DECLARED_DYNAMIC = Object.freeze({
     reads: [],
     note: 'readdirSync and reads of its own combatAnatomyGroups directory and index (stale shards, --check); 268: '
       + '--check --jobs spawns itself on --ids parts of the same tree (reads nothing new)',
+  },
+  'tools/gen-crew-seats.mjs': {
+    pin: 'd59d402d211d9b75',
+    reads: [],
+    note: 'readdirSync of its own crewSeatGroups directory (stale shards); --check --jobs spawns itself on --ids parts of the same tree (reads nothing new)',
+  },
+  // 282 (seat-search-279): a part's journal (gen-crew-seats). Undeclared, it keyed crewSeats on every id for any edit
+  // (balance-keys: a combat lever on one id marked crewSeats on all 316).
+  'tools/changed-only/part-journal.mjs': {
+    pin: '58d17a234f8b2008',
+    reads: [],
+    note: 'reads and appends rows.jsonl in the part\'s own --out-dir; a journal already there is taken only under the generator\'s --resume, which no chain step passes (part-journal.selftest.mjs), and throws otherwise, so a chain part reads nothing the key misses',
   },
   // 268: the parallel parts of a step (the chain's --jobs)
   'tools/changed-only/parts.mjs': {
@@ -594,7 +612,7 @@ export function gpuChunks(step, list) {
 
 /**
  * The fleet steps, in chain order. Seats read the fills and the roof guns (controls), and missionDockSeats feeds the
- * spare-track dock keep-out, so the CPU order is controls, fills, seats, spare-track, anatomy, marking; the ledger
+ * spare-track dock keep-out, so the CPU order is controls, fills, seats, spare-track, anatomy, crew seats, marking; the ledger
  * measures the settled builds; the GPU steps follow.
  *   flags   canonical flags (part of the step key)
  *   full    extra args for a whole-fleet run; scoped(list) for an id run; check/checkScoped for verification (run by
@@ -677,6 +695,22 @@ export const STEPS = Object.freeze([
     gb: 8, timeoutS: 3600, perIdS: 15,
   },
   {
+    // 281: the crew and module seats (tools/crew-seat-fit.mjs, the joint fit: ~90 s an id, ~460 CPU-min over the fleet),
+    // split out of the anatomy step, which no longer runs the fit; reads the anatomy rows the step before it wrote, and
+    // (as the anatomy step did) the plates' ke/ce and the gun's cadence and rounds through the module layout
+    name: 'crewSeats', device: 'cpu', tool: 'tools/gen-crew-seats.mjs',
+    // keyed on its rows alone (arch-30: no builder key): its anatomy rows as the fit reads them, without the plateFits and
+    // eraPlates measurement mode skips (moving all of them leaves the seats; a turretRing move moves them), the spec's
+    // combat row and the auxiliary roof guns the fit keeps the crew clear of (rows-trace --coverage and --rows=unnamed)
+    keys: 'rows',
+    flags: [], full: [], scoped: (list) => [ids(list)], parts: (dir) => [`--out-dir=${dir}`],
+    rowReads: [{ table: 'combatAnatomy', omit: ['plateFits', 'eraPlates'] }, SPEC_COMBAT, 'auxiliaryRoofGuns'],
+    check: ['--check', '--jobs=4'], checkScoped: (list) => ['--check', '--jobs=4', ids(list)],
+    outputs: ['crewSeats'],
+    files: ['src/vehicles/crewSeats.generated.ts', 'src/vehicles/crewSeatLoaders.generated.ts'],
+    gb: 8, timeoutS: 3600, perIdS: 90,
+  },
+  {
     name: 'marking', device: 'cpu', tool: 'tools/gen-vehicle-marking-seats.mjs',
     flags: [], full: [], scoped: (list) => [ids(list)],
     check: ['--check'], checkScoped: (list) => ['--check', ids(list)],
@@ -744,8 +778,10 @@ export const STEPS = Object.freeze([
   {
     name: 'icons', device: 'gpu', tool: 'tools/genIcons.mjs', entries: ['tools/icons-page.html'],
     flags: [], full: [], scoped: (list) => [ids(list)],
-    // the armour, module and crew views draw each id's plates and stats (266: keyed through the combat row)
-    rowReads: [SPEC_COMBAT],
+    // the armour, module and crew views draw each id's plates and stats (266: keyed through the combat row), and its crew
+    // and module seats (281: the crew and module x-rays, the technical sheet's anchors and tankAssets; seats moved 1 cm on
+    // disk move all of them, notes seat-trace-drawn), which the crewSeats table keys only for the steps naming it
+    rowReads: [SPEC_COMBAT, 'crewSeats'],
     check: null, checkScoped: null,
     outputs: ['tankAssets'],
     // The images, silhouettes and side diagrams beside the manifest are this step's output too (genIcons writes them all

@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import '../vehicles/tankFactory.ts';
 import { ALL_TANK_IDS, getSpec } from './specs.ts';
 import { COMBAT_ANATOMY_CALIBRATIONS } from './combatAnatomyCalibrations.ts';
+import { CREW_SEATS } from './crewSeats.generated.ts';
 import { INTERNAL_LAYOUT_BY_TANK } from './internalLayoutRegistry.ts';
 import { crewArmour, crewFallbackLadders, crewPostureLadders, crewShell, shapeSurfaceSamples } from '../../tools/crew-seat-fit.mjs';
 
@@ -35,22 +36,37 @@ import { crewArmour, crewFallbackLadders, crewPostureLadders, crewShell, shapeSu
 // under the sharpened turret (untrimmed before it; the Mk 2's commander already 6 mm). Read from the 269 regen 933f8820bf.
 // 274.0 regen: the 274 turret-deck seat (turret-deck-gate-274b and its fixes) leaves the leopard2_proto driver untrimmed and trims the
 // kf51_evo commander 21 mm (was 17 mm).
+// Units (281): every value here, and every "N mm" in the history above, is the share of the body outside the measured
+// shell at the best placement (crew-seat-fit.mjs ROUND3(outside); "21 mm" read 0.021, 2.1 %), not a depth in mm.
+// 281 (seat-search-279, Main's ruling (a) 2026-12-02): the crewSeats bootstrap fa6c244d40 seats under 279's clear-first
+// best effort (bestEffortPlacement ranks stations clear at MARGIN + CLEARANCE_M first, then by inside share), so twelve
+// trimmed stations on eleven ids keep more clearance and leave a larger share outside. All twelve at modules+crew,
+// postures held, no new trimmed station: ua_m2a3_bradley commander 0.061 -> 0.075 and gunner 0.06 -> 0.07, olifant_mk1b commander 0.009 ->
+// 0.019, x1_pioneiro radioOperator 0.009 -> 0.018, kf51_evo commander 0.021 -> 0.025, kf51_panther commander 0.035 ->
+// 0.039, kf41_lynx gunner 0.047 -> 0.049, t72b3_qilin gunner 0.077 -> 0.079, type96_72_long gunner 0.079 -> 0.081,
+// m46_patton driver 0.016 -> 0.018, olifant_mk2 commander 0.006 -> 0.008, k2_black_panther commander 0.004 -> 0.005
+// (the three other trimmed stations hold).
+// 282 (seat-search-279, Main's rulings 2026-12-03): the whole-fleet fit 28d335ef39 under one clearance rule (the gun's
+// and a hull gun mount's hit shapes are the crew's obstacles, a best effort takes the seat least deep into them first).
+// The same fifteen trimmed stations, all at modules+crew, postures held; six leave a larger share outside:
+// t72b3_qilin gunner 0.079 -> 0.118, type96_72_long gunner 0.081 -> 0.118, ua_m2a3_bradley gunner 0.07 -> 0.078 and
+// commander 0.075 -> 0.078, k2_black_panther commander 0.005 -> 0.007, olifant_mk2 commander 0.008 -> 0.011.
 const TRIMMED = Object.freeze({
-  'm46_patton/driver': 0.016,
+  'm46_patton/driver': 0.018,
   'leclerc_xlr/driver': 0.013,
   't72b3m_hetman_ii/driver': 0.001,
-  'type96_72_long/gunner': 0.079,
-  'k2_black_panther/commander': 0.004,
-  'kf51_evo/commander': 0.021,
-  'kf51_panther/commander': 0.035,
-  'kf41_lynx/gunner': 0.047,
-  't72b3_qilin/gunner': 0.077,
-  'olifant_mk1b/commander': 0.009,
-  'olifant_mk2/commander': 0.006,
-  'ua_m2a3_bradley/commander': 0.061,
-  'ua_m2a3_bradley/gunner': 0.06,
+  'type96_72_long/gunner': 0.118,
+  'k2_black_panther/commander': 0.007,
+  'kf51_evo/commander': 0.025,
+  'kf51_panther/commander': 0.039,
+  'kf41_lynx/gunner': 0.049,
+  't72b3_qilin/gunner': 0.118,
+  'olifant_mk1b/commander': 0.019,
+  'olifant_mk2/commander': 0.011,
+  'ua_m2a3_bradley/commander': 0.078,
+  'ua_m2a3_bradley/gunner': 0.078,
   'x1_pioneiro/driver': 0.011,
-  'x1_pioneiro/radioOperator': 0.009,
+  'x1_pioneiro/radioOperator': 0.018,
 });
 
 assert.deepEqual(crewPostureLadders('leo2a6', 'leopard', 'driver', 'hull'), ['driverReclined']);
@@ -73,7 +89,7 @@ const trimmed = {};
 for (const id of ALL_TANK_IDS) {
   const calibration = COMBAT_ANATOMY_CALIBRATIONS[id];
   const layout = INTERNAL_LAYOUT_BY_TANK[id];
-  const seats = calibration.crewSeats;
+  const seats = CREW_SEATS[id].crewSeats;
   assert.ok(Array.isArray(seats), `${id}: calibration carries crew seats`);
   assert.deepEqual(seats.map((seat) => [seat.crew, seat.frame]), layout.crew.map((station) => [station.role, station.frame]),
     `${id}: one seat per researched crew station, in order, in its frame`);

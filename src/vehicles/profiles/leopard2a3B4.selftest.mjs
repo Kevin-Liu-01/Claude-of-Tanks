@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { createTank } from '../tankFactory.ts';
 import { getSpec } from '../specs.ts';
 import { COMBAT_ANATOMY_CALIBRATIONS } from '../combatAnatomyCalibrations.ts';
+import { CREW_SEATS } from '../crewSeats.generated.ts';
 import { tankTier } from '../tier.ts';
 import { tankDisplayName } from '../tankLabels.ts';
 import { geometryHash } from '../../../tools/receipt-kit.test-support.mjs';
@@ -142,7 +143,7 @@ const anatomy = (id) => {
   // deck with no reader beyond capping the race, which the rim covers further out by design
   const { seat, deckY, rimR, skirt, floorY, wellR, skinR } = c.turretRing;
   return { box: [c.turret.min, c.turret.max, c.turret.bodyRoofY], collision: c.turretCollision,
-    ring: { seat, deckY, rimR, skirt, floorY, wellR, skinR }, seats: c.crewSeats, plates: getSpec(id).armor.turretPlates };
+    ring: { seat, deckY, rimR, skirt, floorY, wellR, skinR }, seats: CREW_SEATS[id].crewSeats, plates: getSpec(id).armor.turretPlates };
 };
 const otcoAnatomy = anatomy('leo2a3'), a3Anatomy = anatomy('leo2a3_b4');
 // to 2 mm: the seat lifts each turret's underside by its own hull's swept tops (the OTCO's stern load a few mm higher)

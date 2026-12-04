@@ -140,6 +140,8 @@ assert.deepEqual(base.now.partition.shaderText, { masked: [MATERIALS], problems:
 const ALL = base.now.ids.length, MAPS = base.now.world.ids.length;
 const TANK_STEPS = STEPS.map((step) => step.name), GPU = STEPS.filter((step) => step.device === 'gpu').map((step) => step.name);
 const CPU = TANK_STEPS.filter((name) => !GPU.includes(name)), WORLD = WORLD_STEPS.map((step) => step.name), EVERY = [...TANK_STEPS, ...WORLD];
+// (281) a rows-keyed step (keys: 'rows', arch-30) never keys the fleet core, so a core edit outside the regions leaves it
+const ROWS = STEPS.filter((step) => step.keys === 'rows').map((step) => step.name), BUILT = TANK_STEPS.filter((name) => !ROWS.includes(name));
 function dueAfter(text, formula = 'now') {
   const before = base[formula], after = stateOf(formula === 'now' ? undefined : KEYS_274, { [MATERIALS]: text });
   const out = { state: after };
@@ -181,7 +183,7 @@ const afterDefine = replace(splice(materials), `${DEFINE_AT}${SHEEN}${END}`, `${
 const outsideList = replace(materials, "'COT_NO_FIELD_DUST',\n  // shader-text:begin", "'COT_NO_FIELD_DUST', 'COT_RUBBER_SHEEN',\n  // shader-text:begin");
 for (const [text, what] of [[afterHook, 'the hook\'s shader text just after its region'], [afterDefine, 'a define just after its region'],
   [outsideList, 'a switch just before the list\'s region']]) {
-  assert.deepEqual(counts(dueAfter(text), EVERY), { ...every(TANK_STEPS, ALL), ...every(WORLD, MAPS) }, `${what} marks every step as before`);
+  assert.deepEqual(counts(dueAfter(text), EVERY), { ...every(BUILT, ALL), ...every(ROWS, 0), ...every(WORLD, MAPS) }, `${what} marks every step as before (a rows step none)`);
 }
 assert.match(dueAfter(afterDefine).state.partition.shaderText.problems.join('\n'),
   /its switch COT_RUBBER_SHEEN is named in src\/vehicles\/materials\.ts outside its regions/, 'a switch set outside a region refuses the mask');
@@ -197,11 +199,11 @@ for (const view of [recorded, recorded.world]) for (const name of Object.keys(vi
 refreshComponents(table, recorded);
 const report = rekeyManifest(table, recorded, base.now, { leave: new Set(GPU) });
 assert.deepEqual(Object.fromEntries(Object.entries(report).map(([name, { carried }]) => [name, carried])),
-  Object.fromEntries(EVERY.map((name) => [name, GPU.includes(name) ? 0 : (WORLD.includes(name) ? MAPS : ALL)])),
-  're-keyed from the marker-free table: every CPU and world row carries; the GPU steps (their page compiles the markers\' bytes) stay due');
+  Object.fromEntries(EVERY.map((name) => [name, GPU.includes(name) || ROWS.includes(name) ? 0 : (WORLD.includes(name) ? MAPS : ALL)])),
+  're-keyed from the marker-free table: every CPU and world row carries; the GPU steps (their page compiles the markers\' bytes) stay due, and a rows step, which 274\'s keys never keyed by its rows (its bootstrap)');
 const left = { ...resolveChanged(base.now, table), ...resolveChanged(base.now.world, table) };
 assert.deepEqual(Object.fromEntries(Object.entries(left).map(([name, entry]) => [name, entry.ids.length])),
-  Object.fromEntries(EVERY.map((name) => [name, GPU.includes(name) ? ALL : 0])), 'after the re-key only the GPU steps are due');
+  Object.fromEntries(EVERY.map((name) => [name, GPU.includes(name) || ROWS.includes(name) ? ALL : 0])), 'after the re-key only the GPU and rows steps are due');
 
 console.log(`changed-only shader-text.selftest: PASS (the checker's fixture and ${refusals} refusals; a rubber-tiles splice marks `
   + `${GPU.join(', ')} on ${ALL} ids and nothing else; just outside, or under 274's keys, every step on ${ALL} ids and ${MAPS} maps; `

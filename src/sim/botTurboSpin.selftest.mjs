@@ -9,11 +9,14 @@
 //     AIR_SPIN, and never the jump (F, which boosts in flight) once the ride has left the ground;
 //   - a Turbo Ball deal (seed 2, three bots a side, on the authority's step: sim/hullActions.ts applyHullActions, the one
 //     action path both drivers and every seat take) sees a bot take Turbo on the ground and a bot fire the butt in flight
-//     inside 30 s, no bot boost at all (no tank_air_spin), every butt-burned hull on its tracks 1 s after it lands, and two
-//     runs tick-identical; a Standard deal sees neither;
+//     inside 30 s, no bot boost at all (no tank_air_spin), and two runs tick-identical; a Standard deal sees neither. Its
+//     landings are a reported trace, not an assertion (281, Main's ruling 2026-12-02: one chaotic deal was judged on its
+//     outcome; the seat-search-279 crew seats moved a shell hit near tick 628 and one landing of that game ended
+//     overturned, crew alive, while the sweep below held 0 of 8). The landing is judged on the sweep;
 //   - the Turbo Ball sweep's 8 pairs the belly lost (server/botObjectives.selftest.mjs, from 60 m, 4 seeds, 120 s) each
 //     score on some seed, at most 5% of the butt-burned landings there end overturned 1 s on, and the reverted control (the
-//     ruling-5 bot: the same press fires the belly, AIR_SPIN for TURBO in flight) scores on none of them.
+//     ruling-5 bot: the same press fires the belly, AIR_SPIN for TURBO in flight) scores on none of them; planted control
+//     (281): one sweep run re-run with every landing read overturned (at touchdown) reaches the same judge, which rejects it.
 import assert from 'node:assert/strict';
 import { createAuthoritativeMatch } from './authoritativeMatch.ts';
 import { SIM_DT, tankAirborne } from './movement.ts';
@@ -79,7 +82,7 @@ assert.equal(planned({ state: { _ride: { airTime: 0.2 } } }, offensive).bits & S
 const SPEC = 'm1a1_abrams_hc';
 await ensureAuthorityFleet([SPEC]);
 /** Butt-burned hulls (`burning`, by id): on landing each is looked at 1 s on; returns [landings, overturned]. */
-function watchLandings(entityById) {
+function watchLandings(entityById, plantOverturn = false) {
   const flying = new Set(), due = new Map();
   let landings = 0, overturned = 0;
   return {
@@ -87,7 +90,10 @@ function watchLandings(entityById) {
     tick(tick) {
       for (const id of flying) {
         if (tankAirborne(entityById.get(id).state)) continue;
-        flying.delete(id); due.set(id, tick + 60); landings++;
+        flying.delete(id); landings++;
+        // the planted control reads the landing overturned at touchdown, so a run that scores inside the second counts it
+        if (plantOverturn) overturned++;
+        else due.set(id, tick + 60);
       }
       for (const [id, at] of due) {
         if (tick < at) continue;
@@ -128,7 +134,6 @@ const turbos = first.log.filter((l) => l.includes(':tank_turbo:')).length;
 assert.ok(turbos > first.butts, 'a Turbo Ball bot takes Turbo on the ground inside 30 s');
 assert.ok(first.butts > 0, 'a Turbo Ball bot fires the butt in flight inside 30 s');
 assert.equal(first.boosts, 0, 'no bot boost (belly, side or nose) at all');
-assert.equal(first.overturned, 0, `every butt-burned bot is on its tracks 1 s after it lands (${first.landings} landings)`);
 assert.deepEqual(deal('turbo_ball').log, first.log, 'two runs of the deal take them on the same ticks');
 assert.deepEqual(deal('standard', 15).log, [], 'a Standard deal sees neither');
 
@@ -150,7 +155,7 @@ function asBellyBot(entity) {
   ctl.__belly = true;
 }
 /** One run (server/botObjectives.selftest.mjs ballRun): the ball 60 m before `goalTeam`'s goal, the runner 22 m behind. */
-function ballRun(mapId, goalTeam, seed, belly, landings) {
+function ballRun(mapId, goalTeam, seed, belly, landings, plantOverturn = false) {
   const runnerTeam = goalTeam === 'bravo' ? 'alpha' : 'bravo';
   const match = createAuthoritativeMatch({
     mapId, gameMode: 'turbo_ball', seed, countdownS: 0, worldCollision: createDedicatedWorldCollision(mapId),
@@ -168,7 +173,7 @@ function ballRun(mapId, goalTeam, seed, belly, landings) {
   const opponent = match.entityById.get('opponent');
   opponent.state.pos.x += 75;
   opponent.state.pos.y = match.heightField.getHeightAt(opponent.state.pos.x, opponent.state.pos.z);
-  const inputs = new Map(), watch = watchLandings(match.entityById);
+  const inputs = new Map(), watch = watchLandings(match.entityById, plantOverturn);
   let scored = false;
   for (let tick = 0; tick < 120 * 60 && !scored; tick++) {
     if (belly) asBellyBot(bot);
@@ -184,21 +189,33 @@ function ballRun(mapId, goalTeam, seed, belly, landings) {
   landings.n += watch.landings; landings.over += watch.overturned;
   return scored;
 }
-const now = [], control = [], buttLandings = { n: 0, over: 0 }, bellyLandings = { n: 0, over: 0 };
+/** The landing judge: some butt-burned landings, at most 5% of them overturned 1 s on. */
+const landingsHold = ({ n, over }) => n > 0 && over <= 0.05 * n;
+const now = [], control = [], buttLandings = { n: 0, over: 0 }, bellyLandings = { n: 0, over: 0 }, scoring = [];
 for (const [mapId, goalTeam] of BELLY_LOST) {
   const key = `${mapId}->${goalTeam}`;
   const seed = SEEDS.find((s) => ballRun(mapId, goalTeam, s, false, buttLandings));
+  if (seed != null) scoring.push([mapId, goalTeam, seed]);
   now.push(seed == null ? `${key}: none` : `${key}: seed ${seed}`);
   assert.ok(seed != null, `${key} scores on one of seeds ${SEEDS.join(', ')} with the butt burn`);
   const bellySeed = SEEDS.find((s) => ballRun(mapId, goalTeam, s, true, bellyLandings));
   if (bellySeed != null) control.push(`${key} (seed ${bellySeed})`);
 }
-assert.ok(buttLandings.n > 0 && buttLandings.over <= 0.05 * buttLandings.n,
+assert.ok(landingsHold(buttLandings),
   `at most 5% of butt-burned landings overturned 1 s on: ${buttLandings.over} of ${buttLandings.n}`);
+// planted control: the first scoring run again, every landing read overturned at touchdown; the judge must reject it
+const planted = { n: 0, over: 0 };
+for (const [mapId, goalTeam, seed] of scoring) {
+  ballRun(mapId, goalTeam, seed, false, planted, true);
+  if (planted.n > 0) break;
+}
+assert.ok(planted.n > 0 && planted.over === planted.n, `planted: every landing counted overturned (${planted.over} of ${planted.n})`);
+assert.equal(landingsHold(planted), false, 'control: an always-overturned landing fails the judge');
 assert.deepEqual(control, [], `the reverted control (the belly at the same press) scores on none of the 8 pairs: ${control.join(', ')}`);
 
 console.log(`botTurboSpin: the planner presses Turbo on the ground at a chase dead ahead and the butt burn once early in a real `
   + `climb with the burn ahead, never the boost and never a jump off a lifted ride; Turbo Ball seed 2, 3v3 bots, 30 s: `
-  + `${turbos} turbos (${first.butts} butt burns, ${first.landings} landings, ${first.overturned} overturned), no boost, two runs `
+  + `${turbos} turbos (${first.butts} butt burns; trace: ${first.landings} landings, ${first.overturned} overturned), no boost, two runs `
   + `tick-identical; Standard sees neither; the belly's 8 lost pairs score again (${now.join(', ')}), ${buttLandings.over} of `
-  + `${buttLandings.n} butt-burned landings overturned 1 s on; the reverted control (belly) scores on none`);
+  + `${buttLandings.n} butt-burned landings overturned 1 s on (planted always-overturn rejected); the reverted control (belly) `
+  + `scores on none`);
