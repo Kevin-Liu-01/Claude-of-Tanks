@@ -105,9 +105,11 @@ function seatsFor(id) {
   return { crewSeats, moduleSeats };
 }
 
-// a part journals each tank's row as it is seated (changed-only/part-journal.mjs): a re-run of a part that died seats
-// only the tanks it had not reached
-const journal = partDir ? partJournal(partDir, TOOL, onlyIds) : null;
+// a part journals each tank's row as it is seated (changed-only/part-journal.mjs). A re-run of a part that died, under
+// --resume (no chain step passes it), seats only the tanks it had not reached; a journal left without --resume throws
+const resume = process.argv.includes('--resume');
+if (resume && !partDir) throw new Error(`[${TOOL}] --resume takes a part's journal: it needs --out-dir`);
+const journal = partDir ? partJournal(partDir, TOOL, onlyIds, { resume }) : null;
 if (journal?.kept) console.log(`[${TOOL}] part: ${journal.kept} rows kept from ${partDir}'s journal`);
 const rows = anatomyRows({
   roster: ALL_TANK_IDS, only: onlyIds, committed: CREW_SEATS, part: !!partDir, label: TOOL,

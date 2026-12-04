@@ -178,9 +178,9 @@ export const DECLARED_DYNAMIC = Object.freeze({
   // 282 (seat-search-279): a part's journal (gen-crew-seats). Undeclared, it keyed crewSeats on every id for any edit
   // (balance-keys: a combat lever on one id marked crewSeats on all 316).
   'tools/changed-only/part-journal.mjs': {
-    pin: 'e7b1f0026ee8ba16',
+    pin: '58d17a234f8b2008',
     reads: [],
-    note: 'reads and appends rows.jsonl in the part\'s own --out-dir; the chain gives each run its parts in a fresh mkdtemp (tank-regen-changed.mjs runParts), so a chain part finds no journal and reads nothing the key misses',
+    note: 'reads and appends rows.jsonl in the part\'s own --out-dir; a journal already there is taken only under the generator\'s --resume, which no chain step passes (part-journal.selftest.mjs), and throws otherwise, so a chain part reads nothing the key misses',
   },
   // 268: the parallel parts of a step (the chain's --jobs)
   'tools/changed-only/parts.mjs': {
