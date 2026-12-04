@@ -41,7 +41,7 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // moves none of armour, build or anatomy.
   bmpt_t90: 'fleet-debt-278 1d7476826a: the drawn turret ERA bricks bind their plates and protect [armor, anatomy]',
   magach3: 'fleet-debt-278 b6d5840df3: the turret ERA clusters carry their own side\'s name and protect that side [armor, anatomy]',
-  magach6b: 'fleet-debt-278 b6d5840df3: the turret ERA clusters carry their own side\'s name and protect that side [armor, anatomy]',
+  magach6b: 'fleet-debt-278 b6d5840df3: the turret ERA clusters carry their own side\'s name and protect that side [armor, anatomy]; gun-collar-fleet-280 (Main 2026-12-02): the gun sleeve runs round under its straps [build]',
   marder1a3: 'fleet-debt-278 c1b8637aea: the MILAN launcher is damageable weapon stock [armor, anatomy]',
   cv90_mk4_concept: 'fleet-debt-278 2c4e36606e + c96b7db78b: anatomy measures the authored launcher exits (twin pod) [anatomy]',
   raiju_ifv: Object.freeze({

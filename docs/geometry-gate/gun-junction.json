@@ -169,7 +169,7 @@
   "m60a3": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"76941e8e4391300c","gun":"841bef0ed46dc9ec"}},
   "m6_linebacker": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"d08c803793f2e0f2","gun":"e7e2e981d60e16b7"}},
   "magach3": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"02ed285c374fc0ce","gun":"635004500a27b961"}},
-  "magach6b": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"95d5075caa853798","gun":"76df192a94fd7fce"}},
+  "magach6b": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"95d5075caa853798","gun":"64b483806418587b"}},
   "magach7c": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"e3517c9282f10928","gun":"8f9ec97afb42549b"}},
   "marder1a3": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"d36d35b844349a91","gun":"407f7a810249ce76"}},
   "marder2": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"e8ce50380e176654","gun":"b7bcd226aefc201f"}},

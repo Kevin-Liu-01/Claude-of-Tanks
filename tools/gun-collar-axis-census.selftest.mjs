@@ -60,6 +60,9 @@ const FLEET = {
   ...Object.fromEntries(['ztz99_longwei', 'ztz99a2_qinglong', 'vt4a1_baihu', 't72b3_zhuque', 't72b3m_xuanwu'].map((id) => [id, { r2: true }])),
   // ZTZ-85-III gun cover (ztz85iii.ts, Main 2026-12-02): oval off the mantlet, round from z .58 under its clamp band.
   ztz85_iii: { r2: true },
+  // Magach 6B gun sleeve (pattonCast.ts, Main 2026-12-02): its canvas folds unfold to a round section 16 mm either side
+  // of each strap, so both straps seat evenly (they sat on the folds, their reveal 3 to 15 mm).
+  magach6b: { r2: true },
   // Source-eccentric parts, pinned (Main 2026-11-30): each stays off the bore in height as its source measures it.
   // M1A1 family bore evacuator: r .183 about an axis 18 mm over the bore (m1a1GunMount.ts:86-88, the sliced model).
   ...Object.fromEntries(['m1a1', 'm1a1ha', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'ua_m1a1',

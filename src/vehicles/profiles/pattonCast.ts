@@ -3108,7 +3108,13 @@ function* m60TurretSteps(P: CastPort, mark: M60TurretMark): TankProfileBuild {
         [0.68, 0.30, 0.22, -0.22, 0.20], [0.72, 0.20, 0.20, -0.20, 0.195], [0.86, 0.165, 0.165, -0.165, 0.16],
         [1.02, 0.135, 0.135, -0.135, 0.13],
       ];
-      const sections = rows.map(([z, w, t, b, r], k) => ({ z, ring: roundedRectRing(w, t, b, r, n, 0, (nx, ny) => {
+      // each strap cinches the sleeve round under it, unfolded 16 mm either side at the sleeve's size there
+      // (gun-collar-fleet-280, Main 2026-12-02: the straps sat on the folds, their reveal 3-15 mm)
+      const cinch = [[0.784, 0.184, 0.179], [0.816, 0.176, 0.171], [0.924, 0.153, 0.148], [0.956, 0.147, 0.142]] as const;
+      const stations = [...rows.map((row, k) => ({ row, k })), ...cinch.map(([z, w, r]) => ({ row: [z, w, w, -w, r] as const, k: -1 }))]
+        .sort((x, y) => x.row[0] - y.row[0]);
+      const sections = stations.map(({ row: [z, w, t, b, r], k }) => ({ z, ring: roundedRectRing(w, t, b, r, n, 0, (nx, ny) => {
+        if (k < 0) return 0;
         const u = Math.atan2(ny, nx) / (2 * Math.PI);
         const fold = 0.03 * Math.sin(2 * Math.PI * (5.3 * u + 0.6 * k) + 1.1) + 0.015 * Math.sin(2 * Math.PI * (2.1 * u - 1.3 * k));
         return (k > 0 && k < 4 ? 1 : 0.3) * fold;

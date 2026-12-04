@@ -73,7 +73,7 @@
     "src/vehicles/profiles/leopard.ts": {"start":12119,"bumps":[{"to":12120,"why":"gun-collar-fleet-280: the KF51-U's round gun parts on the bore through onBore (+1, the source note)"}]},
     "src/vehicles/profiles/misc.ts": {"start":4069},
     "src/vehicles/profiles/oplotBM.ts": {"start":1582},
-    "src/vehicles/profiles/pattonCast.ts": {"start":4256},
+    "src/vehicles/profiles/pattonCast.ts": {"start":4256,"bumps":[{"to":4262,"why":"gun-collar-fleet-280: Magach 6B sleeve cinch stations under its straps (+6 lines)"}]},
     "src/vehicles/profiles/russia.ts": {"start":1954},
     "src/vehicles/profiles/sheridan.ts": {"start":1859,"bumps":[{"to":1865,"why":"gun-collar-fleet-280: the M81 mouth and fire anchor on the measured gun axis (P.muzzleAxisY, its port field and the source note), +6"}]},
     "src/vehicles/profiles/t90X.ts": {"start":1912,"bumps":[{"to":1930,"why":"t90-lamps-279-r2 merge 303339453d (integ/279, per 279-MERGE-NOTES ratchet rule)"}]},
