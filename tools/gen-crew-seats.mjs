@@ -7,6 +7,7 @@
 //   node tools/gen-crew-seats.mjs --ids=a,b          # re-fit those tanks; every other row is kept as committed
 //   node tools/gen-crew-seats.mjs --check [--ids=a,b] [--jobs=4]  # fail when a fit no longer gives the committed seats
 //   node tools/gen-crew-seats.mjs --ids=a,b --out-dir=<dir>       # one part of a parallel run: its rows into <dir> alone
+//                                                                  # (journaled per tank; a re-run resumes)
 //   node tools/gen-crew-seats.mjs [--ids=a,b,c,d] --merge-from=<dir>,<dir>  # write the parts' rows as this run's
 //
 // Each row (235, tools/crew-seat-fit.mjs): a P50 body per crew station, seated jointly in its role's posture inside the
@@ -27,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { uniqueIds } from './id-list.mjs';
 import { anatomyRows, crewSeatOutputFiles } from './combat-anatomy-files.mjs';
 import { readPartRows, writePartRows } from './changed-only/parts.mjs';
+import { journaled, partJournal } from './changed-only/part-journal.mjs';
 import { FLEET_GROUP_BY_ID } from '../src/vehicles/fleetManifest.ts';
 import { enableCombatAnatomyMeasurementMode } from '../src/vehicles/combatAnatomyMeasurementMode.ts';
 
@@ -97,14 +99,20 @@ function seatsFor(id) {
         + `${Math.round(entry.outside * 100)}% outside its armour, ${Math.round(entry.kept * 100)}% kept${entry.unplaced ? ', UNPLACED' : ''}`);
     }
   }
-  console.log(`[${TOOL}] seated ${id}`);
+  // node --expose-gc: the live heap after each tank, so a part's growth across its tanks reads as a curve
+  const heap = globalThis.gc ? (globalThis.gc(), ` (heap ${Math.round(process.memoryUsage().heapUsed / 2 ** 20)} MB)`) : '';
+  console.log(`[${TOOL}] seated ${id}${heap}`);
   return { crewSeats, moduleSeats };
 }
 
+// a part journals each tank's row as it is seated (changed-only/part-journal.mjs): a re-run of a part that died seats
+// only the tanks it had not reached
+const journal = partDir ? partJournal(partDir, TOOL, onlyIds) : null;
+if (journal?.kept) console.log(`[${TOOL}] part: ${journal.kept} rows kept from ${partDir}'s journal`);
 const rows = anatomyRows({
   roster: ALL_TANK_IDS, only: onlyIds, committed: CREW_SEATS, part: !!partDir, label: TOOL,
   parts: mergeFrom ? readPartRows(mergeFrom, TOOL) : null,
-  measure: seatsFor,
+  measure: journal ? journaled(seatsFor, journal) : seatsFor,
 });
 if (partDir) {
   writePartRows(partDir, TOOL, rows);

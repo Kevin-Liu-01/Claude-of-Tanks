@@ -1289,6 +1289,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // 281: the crew seat table out of the anatomy rows: parts merge byte for byte, the join gives the pre-281 rows, the
     // anatomy tool never runs the fit
     'tools/crew-seat-files.selftest.mjs',
+    // 282 (seat-search-279): a part journals each row as it measures it; a part that dies re-runs only its unmeasured ids
+    'tools/changed-only/part-journal.selftest.mjs',
     // Generator freshness at resolver cost (R8d): committed fleet outputs current for release/fingerprints.tsv.
     'tools/changed-only/fresh.selftest.mjs',
     // 266 (Main): the balance pass keyed per id through the spec rows: a one-id lever on the real fleet marks that id on
@@ -3507,6 +3509,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-12-03 (seat-search-279, 282): where no seat clears the gun, the fit takes the seat least deep into it (m41a3 planted;
     // the shallowest set and the reverted control; manual tanks suite, ~5 min of three fits)
     'tools/crew-seat-gun-relax.selftest.mjs',
+    // 2026-12-03 (seat-search-279, 282): t95's crew fit completes inside a 3 GB heap (gun chords kept only for a candidate
+    // resolved past "modules"; manual tanks suite, ~3-4 min of one fit in a child)
+    'tools/crew-seat-t95-heap.selftest.mjs',
     // 2026-10-30 (crew-side 266): +X is the vehicle's left; every side-named station on its side, no ring crossings, no
     // crew or module hit shape inside another module (default tier: the fleet's finalized anatomy, no builds)
     'src/vehicles/internalPlacement.selftest.mjs',

@@ -831,10 +831,10 @@ function planStation({ armor, anchor, frame, station, ladders, fallback, limit, 
   ];
   // (282) the gun's shapes a seat that may ignore them is ranked by (PENETRATION_COST)
   const guns = penetrationWeight > 0 ? obstaclesOf(armor, frame, SHAPE_OBSTACLES) : [];
-  // each candidate's chords through them once (a pass before "modules" holds every point outside them)
+  // a candidate's chords through them, kept once it is resolved at "modules" or past it (282: kept for every candidate
+  // the bound measures, t95's hull gun and mount held its fit past a 4 GB heap; tools/crew-seat-t95-heap.selftest.mjs)
   const chordsOf = (candidate) => (candidate.gunChords ??= pelvisChords(candidate.body, guns, candidate.px, candidate.pz));
   const deepAt = (candidate, relax, py) => (relax >= MODULES_RELAX ? depthAt(chordsOf(candidate), py) : 0);
-  const deepFloor = (candidate, relax, lo, hi) => (relax >= MODULES_RELAX ? depthFloor(chordsOf(candidate), lo, hi) : 0);
   // (249) a placement whose hit shapes, held to the armour, come to fewer than the crew receipt's head, torso, thighs
   // and shins (a pelvis in the turret ring's open gap loses both thighs to it) is passed over by the obstacle passes for
   // the next; the bare pass keeps it
@@ -979,12 +979,15 @@ function planStation({ armor, anchor, frame, station, ladders, fallback, limit, 
   let next = 0;
   const measure = () => {
     const candidate = candidates[next++];
+    let chords = null;
+    const deepFloor = (relax, lo, hi) => (relax >= MODULES_RELAX
+      ? depthFloor(chords ??= candidate.gunChords ?? pelvisChords(candidate.body, guns, candidate.px, candidate.pz), lo, hi) : 0);
     placements(candidate, within).forEach((list, relax) => list.forEach(({ py, lo, hi, unclear }) => {
       // the body centre's height may rise anywhere in the interval (over a crew member below): the bound is its nearest
       const cy = center[1] - candidate.body.center[1];
       const dy = Math.max(0, lo - cy, cy - hi);
       // (282) and its depth into the gun, the least anywhere in the interval
-      const bound = unclearCost(unclear) + relax * RELAX_COST + rise(relax) + penetrationWeight * deepFloor(candidate, relax, lo, hi)
+      const bound = unclearCost(unclear) + relax * RELAX_COST + rise(relax) + penetrationWeight * deepFloor(relax, lo, hi)
         + candidate.posture + Math.hypot(candidate.dx, dy, candidate.dz);
       const pose = { candidate, unclear, relax, py, lo, hi, bound };
       // sorted insert by bound, then measurement order
