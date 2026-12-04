@@ -15,7 +15,7 @@ import { loadavg, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createStarvationMeter } from './starvation-meter.mjs';
-import { createReceiptClock, hardCapFor, holdsWithin, settles, StarvedError, waitFor, watchdog, within } from './receipt-wait.mjs';
+import { createReceiptClock, hardCapFor, holdsWithin, outcomeWithin, settles, StarvedError, waitFor, watchdog, within } from './receipt-wait.mjs';
 import { SELFTEST_STARVED_EXIT } from './selftest-verdict.mjs';
 
 // ---- W1, by hand: wall `t` and thread CPU `c` advance only when the test says so -----------------------------------
@@ -68,6 +68,9 @@ function handClock() {
   const hand = handClock();
   await assert.rejects(holdsWithin(() => false, 5000, { hardCapMs: 20_000, clock: hand.clock, sleep: async () => hand.pass(5, { starved: true }) }),
     StarvedError, 'W1: holdsWithin starved past the hard cap is STARVED, not a quiet false');
+  const late = handClock();
+  await assert.rejects(outcomeWithin(new Promise(() => {}), 5000, { hardCapMs: 20_000, clock: late.clock, sleep: async () => late.pass(5, { starved: true }) }),
+    StarvedError, 'W1: outcomeWithin starved past the hard cap is STARVED, never a quiet pending');
 }
 {
   // (the arch-38 review) an idle hang on a loaded machine: each 10 ms poll wakes 45 ms late. Sampled every 50 ms (the
@@ -91,6 +94,19 @@ function handClock() {
   let steps = 0;
   assert.equal(await holdsWithin(() => ++steps >= 3, 2000, { pollMs: 1 }), true, 'holdsWithin: a predicate that comes true (it may step its work)');
   assert.equal(await holdsWithin(() => false, 100), false, 'holdsWithin: one that never does, quietly false after its budget');
+  assert.deepEqual(await outcomeWithin(Promise.resolve(3), 1000), { state: 'resolved', value: 3 }, 'outcomeWithin: resolved, with its value');
+  assert.equal((await outcomeWithin(Promise.reject(new Error('no')), 1000)).state, 'rejected', 'outcomeWithin: rejected');
+  assert.deepEqual(await outcomeWithin(new Promise(() => {}), 50), { state: 'pending' }, 'outcomeWithin: pending after its budget');
+  // answered in the settling turn, as the race it replaces was: a receipt's next promise, rejected meanwhile, has its
+  // handler attached before the loop turns (polled a millisecond later, workerClients' second promise went unhandled)
+  const unhandled = [];
+  const note = (reason) => unhandled.push(reason);
+  process.on('unhandledRejection', note);
+  const first = Promise.reject(new Error('first')), second = Promise.reject(new Error('second'));
+  await outcomeWithin(first, 20); await outcomeWithin(second, 20);
+  await new Promise((done) => setTimeout(done, 20));
+  process.off('unhandledRejection', note);
+  assert.deepEqual(unhandled, [], 'outcomeWithin answers a settled promise in its own turn');
   assert.equal(await within(Promise.resolve(7), 1000), 7, 'within: the value');
   await assert.rejects(within(new Promise(() => {}), 100, { label: 'never' }), /timeout: never/, 'within: a timeout');
   await assert.rejects(within(Promise.reject(undefined), 1000), (reason) => reason === undefined, 'within: a rejection with a falsy reason is a rejection');

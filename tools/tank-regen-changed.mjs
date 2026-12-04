@@ -312,6 +312,11 @@ async function runParts(step, ids, state, scopedArgs, extra) {
 }
 
 /** Run a GPU step on `ids` in capture-lock holds, each one browser within the step's time and renderer caps (gpuChunks). */
+// (arch-38, Main 2026-12-03) the GPU steps' holds are renders: centering, icons and the geometry gate draw deterministic
+// stills and measure silhouettes, voxels and rasters, never frame time (none reads a clock). Unnamed, they defaulted to the
+// exclusive timing class, so a lane's --ids regen waited behind any whole-fleet regen hold and blocked the render queue
+// behind it (it idled render slot 1 behind integ's regen). A future GPU step that measures time takes its own timing hold.
+const GPU_STEP_LOCK_CLASS = 'render';
 async function runGpuStep(step, ids, state) {
   const list = ids ?? state.ids;
   const skipped = {};
@@ -332,7 +337,7 @@ async function runGpuStep(step, ids, state) {
         { niced: false, timeoutS: Math.min(secondsLeft(), timeoutFor(step, chunk.length)), label: `${step.name}-${index + 1}`, env });
       if (result.code === 0) Object.assign(skipped, readSkipped(skippedFile));
       return result;
-    }, { label: `regen ${step.name}-${index + 1}`, baseEnv: childEnv, log, bounded: true });
+    }, { label: `regen ${step.name}-${index + 1}`, baseEnv: childEnv, log, bounded: true, lockClass: GPU_STEP_LOCK_CLASS });
     if (run.code !== 0) return run;
   }
   return { code: 0, skipped };
@@ -583,7 +588,8 @@ async function runCheck(definition, ids) {
   const label = `${definition.name}-check${ids ? '-ids' : ''}`;
   if (definition.device === 'gpu') {
     // (round 2 U38) the check child carries the hold's token too, as runGpuStep's children do
-    return runInCaptureHold((env, { secondsLeft }) => runChild(runArgs, { niced: false, timeoutS: secondsLeft(), label, env }), { bounded: true, label: `regen ${label}`, baseEnv: childEnv, log });
+    return runInCaptureHold((env, { secondsLeft }) => runChild(runArgs, { niced: false, timeoutS: secondsLeft(), label, env }), { bounded: true, label: `regen ${label}`, baseEnv: childEnv, log,
+      lockClass: GPU_STEP_LOCK_CLASS });
   }
   await gate(definition.gb);
   return runChild(runArgs, { niced: true, timeoutS: timeoutFor(definition, ids?.length ?? (definition.universe === 'maps' ? 40 : 220)), label });

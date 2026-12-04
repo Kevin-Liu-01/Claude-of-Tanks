@@ -112,7 +112,8 @@ export function detect(text) {
     // K2: a wait bounded by a wall deadline (`while (Date.now() < end)`) that tests something on the way (a predicate in
     // its condition, or an `if` or `return` in its body): what it holds at the deadline is the verdict. A loop that only
     // lets a fixed time pass (frames, checkpoints) decides nothing.
-    if (/\b(?:while|for)\s*\(/.test(line) && /(?:Date|performance)\.now\(\)\s*[<>]=?\s*[\w.]+|[\w.]+\s*[<>]=?\s*(?:Date|performance)\.now\(\)/.test(line)
+    // (the difference form too, `while (Date.now() - started <= limit)`: cpu-burners' goneWithin, arch-38 35/n)
+    if (/\b(?:while|for)\s*\(/.test(line) && /(?:Date|performance)\.now\(\)\s*(?:-\s*[\w.]+\s*)?[<>]=?\s*[\w.]+|[\w.]+\s*[<>]=?\s*(?:Date|performance)\.now\(\)/.test(line)
       && (/!\w|&&|\|\|/.test(line.slice(0, line.indexOf('{') >= 0 ? line.indexOf('{') : line.length)) || /\bif\s*\(|\breturn\b/.test(window(index, 2)))) add('K2', index);
     // K3: a `timeout:` option inside a child call (the call's line through the next six)
     if (/\btimeout\s*:\s*[\w.]/.test(line)) {
@@ -123,6 +124,8 @@ export function detect(text) {
     if (/Promise\.race\(/.test(line) && /setTimeout|timeout|delay|sleep/i.test(window(index, 3))) add('K4', index);
     // K5: an assert reading a measured wall time
     if (/\bassert[\w.]*\(/.test(line) && [...elapsed].some((name) => new RegExp(`\\b${name}\\b\\s*[<>]=?|[<>]=?\\s*${name}\\b`).test(line))) add('K5', index);
+    // K5 inline (arch-38, Main 2026-12-03): the measurement inside the assert itself, `assert.ok(Date.now() - started < 380)`
+    else if (/\bassert[\w.]*\(/.test(line) && /(?:Date|performance)\.now\(\)\s*-\s*[\w.]+\s*[<>]=?|[<>]=?\s*(?:Date|performance)\.now\(\)\s*-/.test(line)) add('K5', index);
   });
   return found.sort((a, b) => a.line - b.line || a.kind.localeCompare(b.kind));
 }

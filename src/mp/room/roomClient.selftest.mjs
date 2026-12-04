@@ -248,13 +248,23 @@ try {
       transport: { createSocket: (url) => { const ws = new WebSocket(url); ws.on('error', () => {}); sockets.push(ws); return ws; }, reconnect: { initialDelayMs: 20, maxDelayMs: 40, factor: 1, jitterFraction: 0, windowMs: 60_000, attemptTimeoutMs: 300 } },
     });
     clients.push(dead);
-    const startedAt = Date.now();
-    await assert.rejects(dead.create({ mode: 'private', selection: { specId: 'm1a1_abrams_hc' } }), (error) => error instanceof RoomConnectError && error.code === 'room_unreachable' && error.transportReason === 'timeout');
-    const tookMs = Date.now() - startedAt;
-    assert.ok(tookMs < 5_000, `the admission gave up in ${tookMs} ms, inside the request timeout, not the 60 s window`);
+    // (arch-38, Main's K5 ruling) the path, not the time: the request timeout gives up as `timeout`; the reconnect window's
+    // own give-up reads `exhausted` (the planted control below), so a wall-clock bound on it added nothing a load could not
+    // turn red
+    await assert.rejects(dead.create({ mode: 'private', selection: { specId: 'm1a1_abrams_hc' } }), (error) => error instanceof RoomConnectError && error.code === 'room_unreachable' && error.transportReason === 'timeout',
+      'the admission gave up on its request timeout, not the reconnect window');
     assert.equal(dead.phase, 'idle', 'the failed create leaves the client idle');
     await new Promise((resolve) => setTimeout(resolve, 150));
     assert.ok(sockets.every((ws) => ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING), 'no socket keeps retrying after the refusal');
+    // planted: with no request timeout (0) the admission waits out the reconnect window (shortened to 1.5 s here) and reads
+    // `exhausted`: the reason above tells the two paths apart
+    const windowed = new RoomClient({
+      endpoint: `ws://127.0.0.1:${deadPort}`, player: { id: 'dead3', name: 'Dead Three' }, storage: memory(), clientBuild: 'receipt', pingIntervalMs: 0, requestTimeoutMs: 0,
+      transport: { createSocket: (url) => { const ws = new WebSocket(url); ws.on('error', () => {}); return ws; }, reconnect: { initialDelayMs: 20, maxDelayMs: 40, factor: 1, jitterFraction: 0, windowMs: 1_500, attemptTimeoutMs: 300 } },
+    });
+    clients.push(windowed);
+    await assert.rejects(windowed.create({ mode: 'private', selection: { specId: 'm1a1_abrams_hc' } }), (error) => error instanceof RoomConnectError && error.transportReason === 'exhausted',
+      'planted: the reconnect window\'s give-up reads exhausted, not timeout');
     // a join against the dead host takes the same bounded path
     const deadJoin = new RoomClient({
       endpoint: `ws://127.0.0.1:${deadPort}`, player: { id: 'dead2', name: 'Dead Two' }, storage: memory(), clientBuild: 'receipt', pingIntervalMs: 0, requestTimeoutMs: 400,

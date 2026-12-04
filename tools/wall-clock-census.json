@@ -7,18 +7,6 @@
     "K3"
    ]
   },
-  "src/engine/sharedInstall.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
-  },
-  "src/engine/structureGroundOcclusionFallback.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
-  },
   "src/game/battleEntryReveal.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -33,35 +21,12 @@
    ],
    "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
   },
-  "src/mp/room/roomClient.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
-  "src/mp/session/browserComposition.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
-  },
-  "src/mp/session/matchSessionP2p.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
-  },
   "src/mp/wire/matchBuild.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
     "K4"
-   ]
-  },
-  "src/mp/wire/wireFuzz.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K5"
-   ]
+   ],
+   "reason": "Promise.race([rooms.close(), sleep(5000)]) bounds a cleanup and decides nothing"
   },
   "src/ui/battleHudAccess.selftest.mjs": {
    "status": "kept",
@@ -69,13 +34,6 @@
     "K1"
    ],
    "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
-  },
-  "src/ui/shotSchematic.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K1",
-    "K4"
-   ]
   },
   "src/vehicles/eraSurfaceDeduplication.selftest.mjs": {
    "status": "owed",
@@ -105,12 +63,6 @@
    "status": "owed",
    "kinds": [
     "K3"
-   ]
-  },
-  "src/vehicles/workerClients.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
    ]
   },
   "src/world/deltaPlasterPalette.selftest.mjs": {
@@ -160,6 +112,13 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
+  "tools/browser-launch.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K5"
+   ],
+   "reason": "an elapsed lower bound (it waited at least this long): load only lengthens it, so it cannot false-red"
+  },
   "tools/camo-sheet-layout.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [
@@ -167,18 +126,19 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/capture-backfill.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K2",
-    "K5"
-   ]
-  },
   "tools/capture-hold-phases.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
     "K4"
-   ]
+   ],
+   "reason": "its one race only paces a shoot (its abort, or 400 ms); the verdicts read the stop's reason"
+  },
+  "tools/changed-only/chain.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K5"
+   ],
+   "reason": "an elapsed lower bound (it waited at least this long): load only lengthens it, so it cannot false-red"
   },
   "tools/cloud-history.browser.selftest.mjs": {
    "status": "kept",
@@ -195,18 +155,6 @@
     "K4"
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
-  },
-  "tools/frame-budget-probe.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
-  },
-  "tools/garage-picker-images.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
-   ]
   },
   "tools/gpu-reset.browser.selftest.mjs": {
    "status": "kept",
@@ -238,19 +186,12 @@
     "K3"
    ]
   },
-  "tools/memory-capped.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K3",
-    "K5"
-   ]
-  },
   "tools/mp-p2p-decline.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
-    "K2",
     "K4"
-   ]
+   ],
+   "reason": "Promise.race([server.close(), sleep(5000)]) and rooms.close(): cleanups' bounds that decide nothing"
   },
   "tools/mp-p2p-early-link.selftest.mjs": {
    "status": "owed",
@@ -261,12 +202,12 @@
    ]
   },
   "tools/mp-p2p-stepdown.selftest.mjs": {
-   "status": "owed",
+   "status": "kept",
    "kinds": [
-    "K2",
     "K4",
     "K5"
-   ]
+   ],
+   "reason": "K5 is a lower bound (the election waited out the grace): load can't false-red it (Main 2026-12-03); the K4 races bound close() cleanups"
   },
   "tools/pane-stack-layer.browser.selftest.mjs": {
    "status": "kept",
@@ -305,13 +246,12 @@
    ],
    "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
   },
-  "tools/selftest-process-groups.selftest.mjs": {
-   "status": "owed",
+  "tools/session-mutex.selftest.mjs": {
+   "status": "kept",
    "kinds": [
-    "K1",
-    "K2",
-    "K4"
-   ]
+    "K5"
+   ],
+   "reason": "an elapsed lower bound (it waited at least this long): load only lengthens it, so it cannot false-red"
   },
   "tools/sniper-zoom-drawn.browser.selftest.mjs": {
    "status": "kept",
@@ -338,12 +278,6 @@
    "status": "owed",
    "kinds": [
     "K3"
-   ]
-  },
-  "tools/test-commands-exit.selftest.mjs": {
-   "status": "owed",
-   "kinds": [
-    "K4"
    ]
   },
   "tools/track-texture-source.browser.selftest.mjs": {

@@ -18,7 +18,7 @@ import { createRoom, joinRoom } from '../room/roomPolicy.ts';
 import { encodeMessage } from '../wire/codec.ts';
 import { CLOSE_REASON, MESSAGE_TYPE, PROTOCOL_VERSION } from '../wire/index.ts';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
-import { watchdog } from '../../../tools/receipt-wait.mjs';
+import { holdsWithin, watchdog } from '../../../tools/receipt-wait.mjs';
 
 // (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
 watchdog(30_000, () => { console.error('hostStopRace.selftest: stuck (a running actor keeps the process alive)'); process.exit(1); });
@@ -77,8 +77,7 @@ function hostWithSlowWorld(loadMs) {
   pair.main.post({ type: 'link_open', peer: HOST_LOOPBACK_PEER, label: 'loopback', playerId: 'me' });
   pair.main.post({ type: 'link_frame', peer: HOST_LOOPBACK_PEER, bytes: hello.slice().buffer });
   while (!isLoaded()) await sleep(20);
-  const started = Date.now();
-  while (!sent.includes(MESSAGE_TYPE.WELCOME) && Date.now() - started < 3000) await sleep(20);
+  await holdsWithin(() => sent.includes(MESSAGE_TYPE.WELCOME), 3000, { pollMs: 20 }); // (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
   assert.ok(core.actor, 'an actor once the world loads');
   assert.ok(sent.includes(MESSAGE_TYPE.WELCOME), 'the queued loopback seat is welcomed');
   assert.ok(posted.includes('ready'), 'and the core reports ready (the check above is not vacuous)');

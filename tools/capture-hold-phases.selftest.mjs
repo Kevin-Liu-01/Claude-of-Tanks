@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as captureHold from './capture-hold.mjs';
 import { runWarmHold, withCaptureHold } from './capture-hold.mjs';
+import { outcomeWithin } from './receipt-wait.mjs';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -127,13 +128,17 @@ const watchAbort = (signal, events) => signal.addEventListener('abort', () => ev
 // ---- the cap, not cooperative: stopped past the cap while anyone waits; kept with nobody waiting ---------------------
 for (const waiters of [1, 0]) {
   const { events, options } = rig({ capMs: 60, waiters });
-  const started = Date.now();
+  let stoppedFor = null;
   await runWarmHold({ ...options, graceSeconds: 0.05, shoot: async ({ signal }) => {
     watchAbort(signal, events);
     await Promise.race([new Promise((done) => signal.addEventListener('abort', done, { once: true })), sleep(400)]);
+    stoppedFor = signal.aborted ? String(signal.reason?.message ?? signal.reason) : null;
   } });
   if (waiters) {
-    assert.ok(events.includes('abort') && Date.now() - started < 380, `a shoot that never checkpoints is stopped at the cap with a waiter (${events.join(' ')})`);
+    // (arch-38, Main's K5 ruling) the reason, not the time: the work is stopped by the cap's own stop (its signal's
+    // reason), before the shoot's 400 ms end; an elapsed bound added nothing a load could not turn red
+    assert.ok(events.includes('abort') && /^hold cap [\d.]+ min with \d+ waiting, and no checkpoint$/.test(stoppedFor ?? ''),
+      `a shoot that never checkpoints is stopped at the cap with a waiter (${events.join(' ')}; ${stoppedFor})`);
   } else {
     assert.ok(!events.includes('abort'), 'past the cap with nobody waiting, the hold keeps the lock');
   }
@@ -381,12 +386,12 @@ for (const waiters of [1, 0]) {
     const serverPid = Number(/server=(\d+)/.exec(up)?.[1]), browserPid = Number(/browser=(\d+)/.exec(up)?.[1]);
     strays.push(serverPid, browserPid);
     assert.ok(serverPid > 0 && browserPid > 0 && existsSync(lockDir), `the child holds, with a server and a browser up: ${err.slice(-400)}`);
-    const started = Date.now();
     child.kill('SIGTERM');
     const code = await new Promise((done) => child.once('close', (status, signal) => done(status ?? signal)));
     const lines = read();
     assert.equal(code, 143, `it exits 128 + SIGTERM (${lines.join(', ')}; ${err.slice(-300)})`);
-    assert.ok(Date.now() - started < 20_000, 'on its own once its way out is done, not at the bound');
+    // (arch-38, Main's K5 ruling) on its own, not at the bound: the order below (the finally ran through its release to
+    // the report) is the reason; an exit forced at the bound cuts it short, so the elapsed bound is dropped
     const order = ['run failed: Target closed (signal aborted: true)', 'released', 'server stopped', 'report written'];
     assert.deepEqual(lines.filter((line) => order.includes(line)), order, `the browser stopped, the finally ran to its release, then what follows (${lines.join(', ')})`);
     assert.ok(lines.some((line) => /^relaunch: .*refused: SIGTERM: the process is stopping/.test(line)), `no browser launches after the signal (${lines.join(', ')})`);
@@ -677,9 +682,9 @@ for (const waiters of [1, 0]) {
     await waiter.acquire(20_000);
     // (round 3 A5 review) the wall is cleared once the child closes: an open 60 s timer kept this receipt alive a minute
     // past its last assertion
-    let wall = null;
-    const code = await Promise.race([closed, new Promise((done) => { wall = setTimeout(() => done('still running'), 60_000); })]);
-    clearTimeout(wall);
+    // (arch-38) on the time this receipt had (tools/receipt-wait.mjs), no timer left open
+    const ending = await outcomeWithin(closed, 60_000);
+    const code = ending.state === 'resolved' ? ending.value : 'still running';
     if (code === 'still running') child.kill('SIGKILL');
     const lines = read();
     assert.equal(code, 0, `the child ends on its own (${lines.join(', ')}; ${err.slice(-300)})`);

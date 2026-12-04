@@ -289,9 +289,15 @@ await failsWith(zLink([1, 2, 3, 4, 5]), 'encoding', 'corrupt deflate');
   // a decompression bomb: ~12 KB that inflates to 12 MB stops at the JSON cap, after at most one more chunk
   const bomb = deflateRawSync(Buffer.alloc(12_000_000, 0x20), { level: 9 });
   assert.ok(zLink(bomb).length <= SCENE_LINK_MAX_CHARS, 'the bomb fits the character cap');
-  const started = performance.now();
-  await failsWith(zLink(bomb), 'too-large', 'a decompression bomb');
-  assert.ok(performance.now() - started < 2000, 'the bomb is abandoned early');
+  // (arch-38, Main's ruling) abandoned early, counted: the refusal carries the bytes the inflate produced before it stopped,
+  // the cap plus at most one 1 KB slice's output (deflate's ~1032:1 ceiling); a time bound could not tell (a full inflate
+  // of this bomb costs ~7 ms of CPU). Planted: a reader that drains the same bomb reports all 12 MB, past the bound.
+  const withinOneSlice = (bytes) => bytes > SCENE_LINK_MAX_JSON_BYTES && bytes <= SCENE_LINK_MAX_JSON_BYTES + 1024 * 1032;
+  const refused = await decodeSceneLink(zLink(bomb));
+  assert.equal(refused.reason, 'too-large', `a decompression bomb: ${refused.reason} (${refused.detail})`);
+  assert.ok(withinOneSlice(refused.inflatedBytes), `the bomb is abandoned early (${refused.inflatedBytes} bytes inflated)`);
+  const drained = await new Response(new Blob([bomb]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+  assert.ok(drained.byteLength === 12_000_000 && !withinOneSlice(drained.byteLength), `planted: a drained bomb reports ${drained.byteLength} bytes, past the bound`);
   // a valid scene whose JSON passes the inflate cap is too large as well
   const big = JSON.stringify({ map: 'verdant', pad: 'x'.repeat(SCENE_LINK_MAX_JSON_BYTES) });
   await failsWith(zLink(deflateRawSync(Buffer.from(big))), 'too-large', 'inflated JSON past the cap');

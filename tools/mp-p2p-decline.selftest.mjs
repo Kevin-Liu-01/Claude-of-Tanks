@@ -18,6 +18,7 @@ import { createInProcessHostPort } from '../src/mp/host/inProcessHost.test-suppo
 import { RtcWorld } from '../src/mp/transport/rtcDouble.test-support.ts';
 import { ROOM_MATCH_REPORT_STALE_AFTER_MS } from '../src/mp/room/protocol.ts';
 import { HOST_STATE, MATCH_PHASE, SESSION_ROLE } from './mp-states.mjs';
+import { StarvedError, waitFor } from './receipt-wait.mjs';
 
 const SECRET = 'mp-p2p-decline-seat-secret-0123456789abcdef';
 /** The election must beat the report budget: it follows the decline itself (reason `declined`), where a lapsed host is
@@ -28,11 +29,13 @@ const ELECTION_BUDGET_MS = ROOM_MATCH_REPORT_STALE_AFTER_MS;
  *  every cap is this one bound on the work, there only to name a hang. */
 const EVENT_CAP_MS = 90_000;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
 const until = async (predicate, label, timeoutMs, describe = () => '') => {
-  const started = Date.now();
-  while (!predicate()) {
-    if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}${describe() ? ` — ${describe()}` : ''}`);
-    await sleep(25);
+  try {
+    await waitFor(predicate, { label, budgetMs: timeoutMs, pollMs: 25 });
+  } catch (error) {
+    if (error instanceof StarvedError) throw error;
+    throw new Error(`${error.message}${describe() ? ` — ${describe()}` : ''}`);
   }
 };
 

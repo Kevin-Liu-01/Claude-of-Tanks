@@ -9,6 +9,7 @@
 // 3. Under the cap the child's own exit code passes through.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -40,11 +41,11 @@ try {
   // the parent (npm's place) starts the allocator detached, in its own group, and waits on it
   const parent = `const c = require('child_process').spawn(process.execPath, ['-e', ${JSON.stringify(grandchild)}], { stdio: 'inherit', detached: true });`
     + "c.on('exit', (code) => process.exit(code ?? 1));";
-  const started = Date.now();
-  const run = spawnSync(process.execPath, [TOOL, '--cap-gib=0.35', '--', process.execPath, '-e', parent], { encoding: 'utf8', timeout: 60_000 });
-  const seconds = (Date.now() - started) / 1000;
-  assert.equal(run.status, 137, `the tree passed the cap and was stopped (exit ${run.status} after ${seconds.toFixed(1)} s): ${run.stderr.trim()}`);
-  assert.ok(seconds < 25, `stopped at the cap, not at the allocator's own end (${seconds.toFixed(1)} s)`);
+  // (arch-38, Main's K5 ruling) the reason, not the time: exit 137 and the tool's own "stopped at the cap" (below) name the
+  // cap stop, where the allocator's own end is exit 0 after 30 s; the elapsed bound is dropped, and the child is bounded by
+  // its tree's CPU, not wall (tools/receipt-child.mjs)
+  const run = spawnBudgeted(process.execPath, [TOOL, '--cap-gib=0.35', '--', process.execPath, '-e', parent], { encoding: 'utf8', budgetS: 60 });
+  assert.equal(run.status, 137, `the tree passed the cap and was stopped (exit ${run.status}): ${run.stderr.trim()}`);
   const gpid = Number(readFileSync(pidFile, 'utf8'));
   let alive = true;
   for (let i = 0; i < 40 && alive; i++) {
@@ -59,7 +60,7 @@ try {
 
 // 3. under the cap, the child's code
 {
-  const run = spawnSync(process.execPath, [TOOL, '--cap-gib=2', '--', process.execPath, '-e', 'process.exit(3)'], { encoding: 'utf8', timeout: 30_000 });
+  const run = spawnBudgeted(process.execPath, [TOOL, '--cap-gib=2', '--', process.execPath, '-e', 'process.exit(3)'], { encoding: 'utf8', budgetS: 30 });
   assert.equal(run.status, 3, 'the child\'s exit code passes through');
 }
 

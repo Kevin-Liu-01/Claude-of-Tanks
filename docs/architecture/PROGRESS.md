@@ -1106,3 +1106,164 @@ Two items from the seat lane, relayed by Main. The first blocked the seat lane's
   run-selftests.selftest (declarations) and typecheck. visual-census-lock's old form under the starver (20 of every
   400 ms run) stretched 3 s to 6 s and passed, so the failure does not reproduce; the class control is W2's. The
   ledger is 53 (32 owed).
+- The races (14/n; K4, W3): `receipt-wait` gains `outcomeWithin(promise, budgetMs)`: where a promise stands once it
+  settles or the receipt had its budget, { resolved, value } / { rejected, error } / { pending } (the copy-pasted
+  `Promise.race([promise, sleep-then-'pending'])`), STARVED past the hard cap, never a quiet pending (W1). It answers a
+  settled promise in its settling turn, as the race did: a first version polled a millisecond later, and workerClients'
+  next promise rejected unhandled in that gap (planted in W1: the polled version leaves 'second' unhandled).
+  sharedInstall, structureGroundOcclusionFallback, browserComposition (twice), workerClients, frame-budget-probe and
+  test-commands-exit use it; shotSchematic's and selftest-process-groups' deadline helpers use `within`;
+  garage-picker-images uses receipt-wait's `settles`; selftest-process-groups' survivor poll uses `holdsWithin`.
+  matchBuild is kept (its race bounds `rooms.close()`, a cleanup that decides nothing). All nine pass quiet with
+  typecheck. The ledger is 44 (22 owed).
+- The waits beside the elapsed asserts (15/n; W3): mp-p2p-decline's and mp-p2p-stepdown's `until` (their failure still
+  appends the scenario's `describe()`; STARVED passes through untouched) and capture-backfill's `until` wrap `waitFor`.
+  All three pass quiet. mp-p2p-decline is kept (what remains is `server.close()` and `rooms.close()` bounded by a
+  sleep: cleanups). What is left in mp-p2p-stepdown and capture-backfill is a K5, an assert on measured wall time,
+  which goes to Main receipt by receipt with roomClient's, matchSessionP2p's, wireFuzz's, memory-capped's and
+  capture-hold-phases'. The ledger is 44 (21 owed: those 7 and 14 in manual suites).
+- capture-hold-phases' child wait (16/n): its 60 s race for the re-queued child to close is `outcomeWithin` (no timer
+  left open, the receipt's red unchanged; passes quiet, 9 s). Its other race (line 134) only paces a shoot; the
+  assert after it, `Date.now() - started < 380` (a non-checkpointing shoot is stopped at its cap), is an elapsed bound
+  the census's K5 rule misses (it reads named variables only), and goes to Main with the K5s.
+- The K5 rule reads the inline form (17/n; Main 2026-12-03): an assert whose own line compares a `Date.now()` or
+  `performance.now()` difference (`assert.ok(Date.now() - started < 380)`) is K5; before, K5 read only a named elapsed
+  variable, so these were missed (planted in CE1: the old detector fails both inline cases). It finds 10 more asserts
+  in 9 receipts. Lower bounds are kept (load only lengthens them): browser-launch (>= 6 s), chain (> 2 s), session-mutex
+  (> 0). Upper bounds are owed under Main's K5 principle (assert the reason the product exposes; time had only where it
+  exposes none): capture-hold-phases (two), studioSceneShare, roomClientSignals, wreckWorkerFallback (two),
+  capture-lock-reentry, garage-picker-images. The ledger is 52 (26 owed).
+- roomClient's give-up (18/n; Main's K5 ruling: assert the reason the product exposes, not the time): its admission
+  against a dead host already asserts `transportReason === 'timeout'`, the request-timeout path; the reconnect window's
+  own give-up reads `exhausted` (TRANSPORT_CLOSE.EXHAUSTED). `tookMs < 5000` is dropped, and a planted control runs in
+  the receipt: a client with no request timeout and a 1.5 s window gives up as `exhausted`, so the reason tells the two
+  paths apart. Passes quiet; under the starver (10 of every 1000 ms run) both the old and the new form passed (327 s,
+  334 s): the old bound measured two timers of the same process, which stretch together.
+- wireFuzz's budget (19/n; Main's K5 ruling: a compute budget): the 20 000-frame decode is judged on its own thread CPU
+  (starvation-meter's threadCpuMs), the same 20 s; the wall time is printed, never judged. Planted, under the starver
+  (2 of every 1000 ms run): the old form fails (52 s of wall against its 20 s), the new one passes (127 ms of CPU in
+  59 s of wall). Quiet: 103 ms of CPU, 389 ms of wall.
+- matchSessionP2p's link window (20/n; Main's K5 ruling): the reason first, the session's `lost` detail
+  (`no connection for N ms`: the link window, not a boot failure or a match end); the window's lower bound stays on
+  wall time (load only lengthens it), its upper bound reads a receipt clock's time had. Passes quiet. Under the starver
+  (10 of every 1000 ms) both forms failed alike on a later assert, "it re-offered before giving up": at 1 % CPU the
+  product's own 1.5 s wall-time window closes before a second offer leaves. That is the product's wall rule meeting
+  extreme starvation, not this receipt's measure, and the old form's 5 s bound passed there too, so no planted
+  failure of the old form reproduces.
+- capture-backfill's cap stop (21/n; Main's K5 ruling): the receipt already waits for the reason, holdCommand's
+  "stopped at its cap after a backfill" line, which is logged only for a hold its cap stopped (error.backfillStopped),
+  never for a command that ran out its own 20 s; `cutAfter < 15` is dropped. Passes quiet; under the starver (10 of
+  every 1000 ms) both forms passed (34 s, 31 s), so no planted failure of the old form reproduces.
+- mp-p2p-stepdown is kept (22/n; Main's K5 ruling): its K5 is a lower bound, the election waited out the grace, which
+  load can only lengthen, so it cannot false-red; what else it has bounds close() cleanups.
+- memory-capped's cap stop (23/n; Main's K5 ruling): exit 137 and the tool's "stopped at the cap" on stderr (both
+  already asserted) name the cap stop, where the allocator's own end is exit 0 after 30 s; `seconds < 25` is dropped.
+  Main read the child timeouts as redundant with the reason; they stay as a hang guard, on the tree's CPU instead of
+  wall (spawnBudgeted, 60 s and 30 s), so a hung tool still ends the receipt. The receipt's own reverted control
+  (COT_MEMORY_CAPPED=<the 275 tool>) keeps the reason's teeth. Passes quiet; under the starver (10 of every 1000 ms)
+  both forms passed (22 s, 31 s): no planted failure of the old form reproduces.
+- capture-hold-phases' stops (24/n; Main's K5 ruling): the non-checkpointing shoot asserts its signal's reason, the
+  cap's own stop ("hold cap … with N waiting, and no checkpoint"), not `< 380 ms`; the unwinding child's "not at the
+  bound" is the order assert that follows (its finally ran through the release to the report; an exit forced at the
+  bound cuts that short), so its `< 20 s` is dropped. Passes quiet. Under the starver (10 of every 1000 ms) both forms
+  fail alike at block (i), "closed before the release": that block races the hold's own wall-time timers (a 120 ms
+  budget, a 50 ms grace, a 400 ms cap) against each other, and at 1 % CPU their order breaks. That is the product's
+  timing, not a receipt wall verdict (as battleEntryReveal's ceilings); a fake clock for createHoldPhases would make it
+  load-proof, owed to arch. The ledger keeps the receipt (its one race paces a shoot).
+- The size ratchet (25/n): core on 24/n found 14/n had grown browserComposition.selftest (over 1,500 lines) by 4
+  unrecorded lines. Its helper folds to one line (+2: the import and the helper), recorded as a bump with its reason
+  (tools/size-ratchet.mjs --bump). size-ratchet.selftest and browserComposition pass.
+- Which planted controls bit, 17/n-25/n (Main asked that it be recorded as written): only wireFuzz's old form failed
+  under the starver while the new one passed. For the others the old bounds measured timers of the same process,
+  which stretch together, or the product's own timers broke first in both forms (matchSessionP2p's 1.5 s link window,
+  capture-hold-phases block (i)). The in-receipt reason controls (roomClient's `exhausted`, memory-capped's reverted
+  COT_MEMORY_CAPPED) carry the teeth. Main accepted memory-capped's child timeouts kept as a CPU hang guard: they claim
+  that the receipt ends, not a time.
+- capture-lock-reentry's refusal (26/n; Main's ruling on the K5s 17/n found): the refusal's reason is asserted alone
+  ("already holds", never "lock timeout"), and `< 450 ms` is dropped. Planted in the receipt: another instance that
+  waits behind the hold runs out as "lock timeout", so the two messages tell refused-at-once from waited-out apart.
+- garage-picker-images' own timeout (27/n): the failure's message names its own timeout ("never settled in 60 ms"),
+  not the protocol's 180 s, which section 2's old wait shows; `< 1000 ms` is dropped. Planted: a 120 ms timeout names
+  120 ms, so the message reports the timeout that fired.
+- wreckWorkerFallback's one timeout (28/n): counted, not timed. One timed-out warning for the two wrecks that fell back
+  (one worker, two fallbacks), and one silent prefetch worker with none of the build's own; both `< 2000 ms` are
+  dropped. Under the starver at 1 % CPU (10 of every 1000 ms) the old form failed on its own bound ("one timeout in
+  all"), but the new form failed too, on an uncaught "Wreck worker timed out": the receipt hands the client a 60 ms
+  wall-time timeout, which an ok fixture worker misses under load. At 5 % (20 of every 400 ms) both forms crash that
+  way, twice each. That short product timeout is the receipt's remaining load class, one the census cannot see (a
+  parameter, not a form): owed to arch.
+- roomClientSignals' relay budget (29/n; (b), no reason to read): a relay request on its own 30 ms budget and one on
+  the ordinary request timeout reject alike (RoomError 'internal', "<type> timed out"), so the `< 900 ms` bound reads a
+  receipt clock's time had. Planted under the starver (10 of every 1000 ms): the old form fails ("well inside the
+  ordinary request timeout"), the new one passes.
+- studioSceneShare's bomb (30/n; Main's ruling: a compute budget as wireFuzz's): the decode's CPU, the same 2 s, read
+  from the process, not the thread: Node's DecompressionStream inflates on the libuv threadpool, which a thread clock
+  never sees. Passes quiet; under the starver (2 of every 1000 ms, ~31 min a run) both forms passed. Finding: a full
+  inflate of the 12 MB bomb costs 6.5 ms of CPU, so no 2 s bound, wall or CPU, can tell "abandoned early" from "inflated
+  it all"; the claim needs the bytes the inflate produced (a count from the product's readCapped), proposed to Main.
+- studioSceneShare's bomb, counted (31/n; Main approved the product edit): a 'too-large' inflate refusal carries
+  `inflatedBytes`, the bytes it had inflated when it stopped (readCapped reports them; no test-only seam). The receipt
+  asserts the cap plus at most one 1 KB slice's output (deflate's ~1032:1 ceiling) and drops 30/n's CPU bound, which
+  could not tell (a full inflate of the bomb is ~7 ms). Planted twice: a reader that drains the bomb reports all
+  12 000 000 bytes, past the bound; and with the product's reader patched to drain before it checks the cap, the
+  receipt fails ("the bomb is abandoned early (12000000 bytes inflated)"). Typecheck and the three other receipts on
+  the module pass.
+- wreckWorkerFallback's answering workers (32/n; Main approved the receipt-only fix over a clock in wreckBakeClient,
+  which would have re-keyed four world steps on all 33 maps): the harness's worker timeout is 60 ms only where a silent
+  worker must run it out, 30 s where every worker answers; section 7's manual worker gets 1.5 s (its pause stays twice
+  the timeout, 3 s). The silent paths keep their 60 ms and 40 ms, and 28/n's count still asserts one timed-out warning.
+  Under the starver (20 of every 400 ms) the old form crashed twice on an uncaught "Wreck worker timed out" (the manual
+  worker's 200 ms, run out by a stretched first wait), and the new one passes twice (62 s, 66 s).
+- The regen's GPU holds are renders (33/n; Main 2026-12-03): tank-regen-changed's runGpuStep and its GPU check named no
+  lockClass, so they defaulted to timing, which is exclusive: a lane's --ids regen waited behind any whole-fleet regen
+  hold and FIFO-blocked the render queue behind it (it idled render slot 1 behind integ's regen). Its GPU steps
+  (centering, icons, the geometry gate) draw deterministic stills and measure silhouettes, voxels and rasters; none
+  reads a clock (presentation-centering, genIcons and geometry-gate checked). Both holds now name 'render'
+  (GPU_STEP_LOCK_CLASS); a future GPU step that measures time takes its own timing hold. tools/changed-ids.mjs is
+  unchanged by the edit (no step re-keyed); chain, fleet-partition, rowsReadStop, timing-gate, chain-lifecycle and
+  typecheck pass.
+- Capture holds name their class (34/n; Main 2026-12-03): tools/capture-class-census.mjs lists every runInCaptureHold,
+  withCaptureHold, runWarmHold and openCaptureHold call whose arguments name no `lockClass` (the default is exclusive
+  timing); tools/capture-class-census.json holds the 84 such calls in 82 files found today, and only shrinks, so a new
+  unnamed holder fails (CC1-CC3). Classing all 84 is an audit of its own (each tool's measures read), left as the
+  ledger's to shrink. Planted: an unnamed call of each hold is found and a named one is not; a new, a grown and a named
+  file are caught; the regen's two old holds are found, and the regen at 6e050035da run against the census fails it.
+  Its receipt joins docs/TEST-AUDIT.md's rows at the integrator's next write.
+- The census reads the difference-form deadline loop (35/n; Main's (a)): `while (Date.now() - started <= limit)` with a
+  test inside is K2, as `while (Date.now() < end)` was; core at load 85 had shown cpu-burners' goneWithin, this form,
+  going red unseen. Planted in CE1: the old detector misses the snippet. It finds 7 more waits, all real (each ends
+  quietly and the assert after it judges): cpu-burners, hostKernelsFetch's within, hostStopRace's and hostHeadroom's
+  welcome waits, matchHostCore's ready wait and until (owed), and two in replay-ui-flow.browser (kept with its row).
+  The ledger is 47 (19 owed).
+- cpu-burners' goneWithin (36/n; Main's (b)): the wait for the burners to go is `holdsWithin` on the time had, and the
+  wall it took is still reported. Planted under the starver (10 of every 1000 ms): the old form fails ("the helper's
+  burners outlived their parent's SIGKILL by 1.5 s"), the new one passes. Quiet: 0-43 ms.
+- The quiet waits 35/n found in src/mp (37/n): hostKernelsFetch's `within`, matchHostCore's ready wait and `until`, and
+  hostStopRace's and hostHeadroom's waits for a welcome or the match end quietly and let the assert after them judge:
+  each is `holdsWithin` (the two helpers still answer true or false). All four pass quiet with typecheck. Under the
+  starver (10 of every 1000 ms) hostStopRace's old form also passed (185 s), so no planted failure reproduces on these;
+  the class control stays W2's. The ledger is 42 (14 owed, all manual-suite K3s).
+- The runner arms before it spawns (38/n; Main's (c)): core at load 85 had selftest-process-groups fail "SIGTERM: the
+  runner reports the interruption (143)" with empty output. runSelftestFile spawned the receipt and only then armed its
+  signal handlers; a receipt can say it exists (its pids) at once, and a runner descheduled between the two lines died of
+  the signal's default action, silent. The handlers are now armed before the spawn; a signal that comes before the child
+  exists is forwarded the moment it does, and a spawn that throws disarms them. Receipt (deterministic, in
+  selftest-process-groups): a runner signalled in the same turn as its spawn still reports 143. Planted twice: a
+  stand-in runner armed after its spawn dies of the signal, silent; and the old runSelftestFile under the same signal
+  fails the receipt with empty output. run-selftests, selftest-cpu-pool, selftest-cache, selftest-scans and typecheck pass.
+- battleRestartReset's page stand-in (40/n; Main's (2)): section 5's `globalThis.document` stub carries no-op
+  add/removeEventListener and `hidden: false`, so the presentation's paint work, still yielding under load when it
+  appears (core at load 58-131 on 54076229e7), finds a page it can listen on. Passes quiet; under the starver (20 of
+  every 400 ms) both forms passed twice, so the load race does not reproduce at that duty and no planted failure of the
+  old form is claimed. The product half (Main's (1), frameScheduler's cleanup tolerant of a listener-less document, its
+  planted control proven: the old cleanup reports "removeEventListener is not a function" in place of the setup's own
+  error) is held: src/engine/frameScheduler.ts sits in the world steps' key, and the edit re-keys wreckPlan, collision,
+  trenches and deployObjectives on all 33 maps (tools/changed-ids.mjs); the patch is saved for Main's call.
+- frameScheduler's cleanup tolerates a listener-less document (39/n, committed after 40/n; Main's (1), routed to 282's
+  --all regen): waitForPaintOpportunity's cleanup, which also runs from its setup's catch, removes the visibility
+  listener only when the document has removeEventListener, so the setup's own error surfaces. Receipt in
+  frameScheduler.selftest: a document with no listener methods makes the wait reject with "addEventListener is not a
+  function". Planted: the old cleanup fails it, reporting "paintDocument?.removeEventListener is not a function" in
+  place of the first error. It RE-KEYS the world steps on all 33 maps (frameScheduler.ts is in their key: wreckPlan,
+  collision, trenches, deployObjectives), which 282's whole-fleet --all regen carries. frameScheduler,
+  battleRestartReset, terrainWetLayer, worldBuildCoordinator, driver-boundaries, the other importers and typecheck pass.

@@ -7,6 +7,7 @@ import { createSchematicClient, prepareSchematicFallback } from './shotSchematic
 import { createSchematicWorkerHandler } from './shotSchematicWorker.ts';
 import { MissileBlastLedger } from './shotReadoutPolicy.ts';
 import { createCanvas, loadImage, Image as RasterImage } from '@napi-rs/canvas';
+import { within } from '../../tools/receipt-wait.mjs';
 
 let checks = 0;
 const check = (condition, label) => { assert.ok(condition, label); checks++; };
@@ -280,13 +281,8 @@ for (const invalid of ['wrong-id', 'wrong-url', 'empty-png']) {
 // wake it (node rc 13, "unsettled top-level await"). The stub is now a hidden document (the paint wait takes its 34 ms
 // timer), every such wait is bounded, and the section runs twice: on the real clock, and on a clock that makes every
 // yield checkpoint paint-due, the loaded machine's path.
-const settles = (promise, label, ms = 20000) => {
-  let timer;
-  const deadline = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new assert.AssertionError({ message: `${label}: did not settle within ${ms} ms` })), ms);
-  });
-  return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const settles = (promise, label, ms = 20000) => within(promise, ms, { label: `${label}: settling` });
 const hiddenDocument = createElement => ({ hidden: true, addEventListener() {}, removeEventListener() {}, createElement });
 async function realFallbackLifetime(clock) {
   const saved = { document: globalThis.document, Image: globalThis.Image, scheduler: globalThis.scheduler };

@@ -16,14 +16,17 @@ import { createInProcessHostPort } from '../src/mp/host/inProcessHost.test-suppo
 import { RtcWorld } from '../src/mp/transport/rtcDouble.test-support.ts';
 import { ROOM_HOST_DISCONNECT_GRACE_MS, parseP2pMatchUrl } from '../src/mp/room/protocol.ts';
 import { HOST_STATE, MATCH_PHASE, SESSION_ROLE } from './mp-states.mjs';
+import { StarvedError, waitFor } from './receipt-wait.mjs';
 
 const SECRET = 'mp-p2p-stepdown-seat-secret-0123456789abcdef';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
 const until = async (predicate, label, timeoutMs, describe = () => '') => {
-  const started = Date.now();
-  while (!predicate()) {
-    if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}${describe() ? ` — ${describe()}` : ''}`);
-    await sleep(25);
+  try {
+    await waitFor(predicate, { label, budgetMs: timeoutMs, pollMs: 25 });
+  } catch (error) {
+    if (error instanceof StarvedError) throw error;
+    throw new Error(`${error.message}${describe() ? ` — ${describe()}` : ''}`);
   }
 };
 
