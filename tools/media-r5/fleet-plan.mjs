@@ -26,7 +26,7 @@ import '../../src/vehicles/tankFactory.ts';
 import { PRODUCTION_TANK_IDS, TANK_SPECS } from '../../src/vehicles/specs.ts';
 import { signatureCamoPatternId, stockCamoPatternIdFor } from '../../src/vehicles/camoPolicy.ts';
 import { MAP_IDS } from '../../src/world/maps/mapIds.ts';
-import { anchorsFinder } from './fleet-anchors.mjs';
+import { anchorsFinder, pickSet } from './fleet-anchors.mjs';
 import { CAST_NAMES } from './cast.mjs';
 import { COMBAT, DUELS, FLEET, OWNER_NINE, SHOTS, siteScene } from './site50.mjs';
 import { FLEET_SPACE_MAPS, fleetMapCap } from './fleet-cap.mjs';
@@ -176,21 +176,19 @@ const rankedMaps = (id) => {
   const own = open(prefs);
   return [...own, ...open(MAP_IDS.filter((m) => !own.includes(m) && !SPACE.includes(m)))];
 };
-const anchorFor = (map, id) => {
+// a set 150 m from the map's other takes on any map with room before a 60 m one on the first (fleet-anchors.mjs pickSet)
+const freeOf = (id) => (map) => {
   if (!anchorCache.has(map)) anchorCache.set(map, anchorsOf(map));
-  const used = taken.get(map) ?? [], free = anchorCache.get(map).filter((a) => !rejected(id, a));
-  const spot = free.find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 150))
-    ?? free.find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > 60));
-  if (spot) taken.set(map, [...used, spot]);
-  return spot ?? null;
+  return anchorCache.get(map).filter((a) => !rejected(id, a));
 };
 const allyPool = (id) => PRODUCTION_TANK_IDS.map(asWritten).filter((o) => o && o !== id && spec(o).nation === spec(id).nation && old(o) === old(id));
 const roster = [], unplaced = heroes.filter((id) => !asWritten(id));
 const order = heroes.map(asWritten).filter(Boolean).sort((p, q) => (spec(p).nation ?? '').localeCompare(spec(q).nation ?? '') || p.localeCompare(q));
 for (const [k, id] of order.entries()) {
-  let map = null, spot = null;
-  for (const m of rankedMaps(id)) { spot = anchorFor(m, id); if (spot) { map = m; break; } }
-  if (!spot) { unplaced.push(id); continue; }
+  const placed = pickSet(rankedMaps(id), freeOf(id), (m) => taken.get(m) ?? []);
+  if (!placed) { unplaced.push(id); continue; }
+  const [map, spot] = placed;
+  taken.set(map, [...(taken.get(map) ?? []), spot]);
   perMap.set(map, perMap.get(map) + 1);
   const time = SPACE.includes(map) ? 'day' : HOURS[(k + hash(id)) % HOURS.length];
   const tpls = time === 'night' ? NIGHT_TEMPLATES : TEMPLATES, [template, action] = tpls[(k * 7 + hash(id)) % tpls.length];

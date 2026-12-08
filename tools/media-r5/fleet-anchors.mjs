@@ -67,3 +67,18 @@ export function anchorsFinder(FEATURES) {
 
   return { anchorsOf, modelOf };
 }
+
+/** One take's set (fleet-plan.mjs): over the maps in their rank order, the first free anchor `spacings[0]` m from every
+ * take already on its map; only when no map has one, the first `spacings[1]` m clear, in the same order (282, Main:
+ * trying the close fallback map by map dropped s256 to a set 68 m from s82 on longleaf while reservoir still had a set
+ * 150 m clear). `freeOf(map)` is the map's anchors best first, minus the hero's rejects; `usedOf(map)` the sets taken
+ * there. Returns [map, anchor] or null. */
+export function pickSet(maps, freeOf, usedOf, spacings = [150, 60]) {
+  for (const gap of spacings) {
+    for (const map of maps) {
+      const used = usedOf(map), spot = freeOf(map).find(([x, z]) => used.every(([ux, uz]) => Math.hypot(ux - x, uz - z) > gap));
+      if (spot) return [map, spot];
+    }
+  }
+  return null;
+}
