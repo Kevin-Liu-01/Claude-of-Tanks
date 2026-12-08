@@ -17,6 +17,16 @@
 //     score on some seed, at most 5% of the butt-burned landings there end overturned 1 s on, and the reverted control (the
 //     ruling-5 bot: the same press fires the belly, AIR_SPIN for TURBO in flight) scores on none of them; planted control
 //     (281): one sweep run re-run with every landing read overturned (at touchdown) reaches the same judge, which rejects it.
+//   - (bot-turbo-anatomy-282, Main's re-registration P1 of 2026-12-02, before measuring) the last clause is now the claim
+//     ruling 5 made: on each of the 8 pairs the butt bot scores within 2 s of its first butt-burned landing on some seed,
+//     and the belly control does not score within 2 s of its first belly-boosted landing on any seed. (The old clause, the
+//     control scoring on none in 120 s, judged what the striker did on the ground after a failed leap, which a bot bug
+//     decided: game/ai.ts offensiveJumpDue leapt at a ball swept through the bow mid go-round. With it fixed the belly
+//     pushes the ball in some 20 s on, the butt carries it in within a quarter second of landing.) Reported beside the 5%
+//     clause: the overturned share of the landings that reached their 1 s look (a run that scores first never looks).
+//   - (bot-turbo-anatomy-282, Main's ruling Q2 of 2026-12-02) the runs start where server/turboBallRun.test-support.mjs
+//     places them, the runner's hull clear of world solids; the planted control: desert->bravo's old spot, 22 m behind the
+//     ball from the height field alone, reports a blocked spawn (its hull stood in an earthwork).
 import assert from 'node:assert/strict';
 import { createAuthoritativeMatch } from './authoritativeMatch.ts';
 import { SIM_DT, tankAirborne } from './movement.ts';
@@ -26,6 +36,7 @@ import { BOOST_BURN_S, BOOST_NOZZLES } from './hullFlight.ts';
 import { createDedicatedWorldCollision } from '../../server/dedicatedWorldCollision.ts';
 import { BOT_TURBO, createBotAbilityPlanner } from '../game/botAbilities.ts';
 import { ensureAuthorityFleet } from '../vehicles/authorityFleet.ts';
+import { placeTurboBallRun, RUNNER_BEHIND_M } from '../../server/turboBallRun.test-support.mjs';
 
 const { TURBO, AIR_SPIN, SELF_RIGHT } = PLAYER_ACTION_BITS;
 
@@ -84,25 +95,30 @@ await ensureAuthorityFleet([SPEC]);
 /** Butt-burned hulls (`burning`, by id): on landing each is looked at 1 s on; returns [landings, overturned]. */
 function watchLandings(entityById, plantOverturn = false) {
   const flying = new Set(), due = new Map();
-  let landings = 0, overturned = 0;
+  let landings = 0, overturned = 0, looked = 0, firstLanding = -1;
   return {
     burned(id) { flying.add(id); },
     tick(tick) {
       for (const id of flying) {
         if (tankAirborne(entityById.get(id).state)) continue;
         flying.delete(id); landings++;
+        if (firstLanding < 0) firstLanding = tick;
         // the planted control reads the landing overturned at touchdown, so a run that scores inside the second counts it
         if (plantOverturn) overturned++;
         else due.set(id, tick + 60);
       }
       for (const [id, at] of due) {
         if (tick < at) continue;
-        due.delete(id);
+        due.delete(id); looked++;
         if (entityById.get(id).state.overturned === true) overturned++;
       }
     },
     get landings() { return landings; },
     get overturned() { return overturned; },
+    /** Landings whose 1 s look came round (a run that ends first never looks). */
+    get looked() { return looked; },
+    /** The tick of the first landing watched, else -1. */
+    get firstLanding() { return firstLanding; },
   };
 }
 function deal(gameMode, seconds = 30) {
@@ -154,68 +170,96 @@ function asBellyBot(entity) {
   };
   ctl.__belly = true;
 }
-/** One run (server/botObjectives.selftest.mjs ballRun): the ball 60 m before `goalTeam`'s goal, the runner 22 m behind. */
+/** A goal within this many ticks (2 s) of the first boosted landing is the leap's (P1). The goal is read on the 15-tick
+ *  snapshots, so it lands up to 15 ticks late. */
+const LEAP_GOAL_TICKS = 120;
+/**
+ * One run (server/botObjectives.selftest.mjs ballRun): the ball 60 m before `goalTeam`'s goal, the runner behind it where
+ * server/turboBallRun.test-support.mjs places it (22 m, or the first spot past it its hull stands clear of world solids).
+ * Returns whether it scored and whether that goal was the leap's (within LEAP_GOAL_TICKS of the first butt-burned landing,
+ * or of the first belly-boosted one for the control). A belly run ends once its leap's window has passed: only the leap
+ * is judged.
+ */
 function ballRun(mapId, goalTeam, seed, belly, landings, plantOverturn = false) {
   const runnerTeam = goalTeam === 'bravo' ? 'alpha' : 'bravo';
+  const world = createDedicatedWorldCollision(mapId);
   const match = createAuthoritativeMatch({
-    mapId, gameMode: 'turbo_ball', seed, countdownS: 0, worldCollision: createDedicatedWorldCollision(mapId),
+    mapId, gameMode: 'turbo_ball', seed, countdownS: 0, worldCollision: world,
     players: [{ id: 'runner', specId: 'm551_sheridan', team: runnerTeam, bot: true }, { id: 'opponent', specId: 't90am', team: goalTeam }],
   });
   match.onMatchReady();
   for (const entity of match.entities) entity.combat.ammo.fill(0);
-  const { ball, goals } = match.modeController.state, goal = goals.find((g) => g.team === goalTeam);
-  const dx = goal.x - ball.x, dz = goal.z - ball.z, length = Math.hypot(dx, dz), nx = dx / length, nz = dz / length;
-  ball.x = goal.x - nx * 60; ball.z = goal.z - nz * 60;
-  ball.y = match.heightField.getHeightAt(ball.x, ball.z) + 2.2;
+  placements.set(`${mapId}->${goalTeam}`, placeTurboBallRun(match, world, goalTeam, 60));
   const bot = match.entityById.get('runner');
-  bot.state.pos.set(ball.x - nx * 22, match.heightField.getHeightAt(ball.x - nx * 22, ball.z - nz * 22), ball.z - nz * 22);
-  bot.state.yaw = Math.atan2(nx, nz);
-  const opponent = match.entityById.get('opponent');
-  opponent.state.pos.x += 75;
-  opponent.state.pos.y = match.heightField.getHeightAt(opponent.state.pos.x, opponent.state.pos.z);
   const inputs = new Map(), watch = watchLandings(match.entityById, plantOverturn);
-  let scored = false;
+  let scored = false, scoredAt = -1;
   for (let tick = 0; tick < 120 * 60 && !scored; tick++) {
+    if (belly && watch.firstLanding >= 0 && tick > watch.firstLanding + LEAP_GOAL_TICKS) break;
     if (belly) asBellyBot(bot);
     match.step({ dt: SIM_DT, inputs });
     watch.tick(tick);
     if (tick % 15 !== 0) continue;
     for (const ev of match.snapshot({ tick, serverTimeMs: tick * 1000 / 60 }).events) {
-      if (ev.type === 'mode_goal_scored') scored = true;
+      if (ev.type === 'mode_goal_scored') { scored = true; scoredAt = tick; }
       if (ev.type === 'tank_turbo' && ev.id === 'runner' && ev.nozzle === BOOST_NOZZLES.FORWARD) watch.burned('runner');
+      if (belly && ev.type === 'tank_air_spin' && ev.id === 'runner') watch.burned('runner');
     }
     match.afterSnapshotBroadcast();
   }
-  landings.n += watch.landings; landings.over += watch.overturned;
-  return scored;
+  landings.n += watch.landings; landings.over += watch.overturned; landings.looked += watch.looked;
+  const leap = scored && watch.firstLanding >= 0 && scoredAt - watch.firstLanding <= LEAP_GOAL_TICKS;
+  return { scored, leap, landed: watch.firstLanding >= 0 };
 }
 /** The landing judge: some butt-burned landings, at most 5% of them overturned 1 s on. */
 const landingsHold = ({ n, over }) => n > 0 && over <= 0.05 * n;
-const now = [], control = [], buttLandings = { n: 0, over: 0 }, bellyLandings = { n: 0, over: 0 }, scoring = [];
+const now = [], control = [], bellyLeaps = [], placements = new Map(), scoring = [];
+const buttLandings = { n: 0, over: 0, looked: 0 }, bellyLandings = { n: 0, over: 0, looked: 0 };
 for (const [mapId, goalTeam] of BELLY_LOST) {
   const key = `${mapId}->${goalTeam}`;
-  const seed = SEEDS.find((s) => ballRun(mapId, goalTeam, s, false, buttLandings));
+  // the seeds in order until one scores and one scores off the leap (the same seed, where the leap scores first)
+  let seed = null, leapSeed = null;
+  for (const s of SEEDS) {
+    const run = ballRun(mapId, goalTeam, s, false, buttLandings);
+    if (run.scored && seed == null) seed = s;
+    if (run.leap && leapSeed == null) leapSeed = s;
+    if (seed != null && leapSeed != null) break;
+  }
   if (seed != null) scoring.push([mapId, goalTeam, seed]);
-  now.push(seed == null ? `${key}: none` : `${key}: seed ${seed}`);
+  now.push(seed == null ? `${key}: none` : `${key}: seed ${seed}${leapSeed == null ? '' : `, leap seed ${leapSeed}`}`);
   assert.ok(seed != null, `${key} scores on one of seeds ${SEEDS.join(', ')} with the butt burn`);
-  const bellySeed = SEEDS.find((s) => ballRun(mapId, goalTeam, s, true, bellyLandings));
-  if (bellySeed != null) control.push(`${key} (seed ${bellySeed})`);
+  assert.ok(leapSeed != null, `${key}: the butt's leap scores within 2 s of its landing on one of seeds ${SEEDS.join(', ')}`);
+  let bellyLanded = 0;
+  for (const s of SEEDS) {
+    const run = ballRun(mapId, goalTeam, s, true, bellyLandings);
+    if (run.landed) bellyLanded++;
+    if (run.leap) { control.push(`${key} (seed ${s})`); break; }
+  }
+  bellyLeaps.push(`${key} ${bellyLanded}/${SEEDS.length}`);
 }
+// the planted control (Main's ruling Q2): the old placement, 22 m behind the ball from the height field alone, stands
+// desert->bravo's runner in a world solid; every pair's spot off the 22 m one is reported
+const desertSpot = placements.get('desert->bravo');
+assert.equal(desertSpot.blocked[0]?.behindM, RUNNER_BEHIND_M, 'desert->bravo: the old 22 m spot reports a blocked spawn');
+assert.ok(desertSpot.clear && desertSpot.behindM > RUNNER_BEHIND_M, `desert->bravo: the runner starts clear, ${desertSpot.behindM} m behind`);
+const moved = [...placements].filter(([, p]) => p.behindM !== RUNNER_BEHIND_M || !p.clear)
+  .map(([key, p]) => `${key} ${p.clear ? `${p.behindM} m` : 'no clear spot'} (${p.blocked[0].blocker})`);
 assert.ok(landingsHold(buttLandings),
   `at most 5% of butt-burned landings overturned 1 s on: ${buttLandings.over} of ${buttLandings.n}`);
 // planted control: the first scoring run again, every landing read overturned at touchdown; the judge must reject it
-const planted = { n: 0, over: 0 };
+const planted = { n: 0, over: 0, looked: 0 };
 for (const [mapId, goalTeam, seed] of scoring) {
   ballRun(mapId, goalTeam, seed, false, planted, true);
   if (planted.n > 0) break;
 }
 assert.ok(planted.n > 0 && planted.over === planted.n, `planted: every landing counted overturned (${planted.over} of ${planted.n})`);
 assert.equal(landingsHold(planted), false, 'control: an always-overturned landing fails the judge');
-assert.deepEqual(control, [], `the reverted control (the belly at the same press) scores on none of the 8 pairs: ${control.join(', ')}`);
+assert.deepEqual(control, [],
+  `the reverted control (the belly at the same press) scores within 2 s of its landing on none of the 8 pairs: ${control.join(', ')}`);
 
 console.log(`botTurboSpin: the planner presses Turbo on the ground at a chase dead ahead and the butt burn once early in a real `
   + `climb with the burn ahead, never the boost and never a jump off a lifted ride; Turbo Ball seed 2, 3v3 bots, 30 s: `
   + `${turbos} turbos (${first.butts} butt burns; trace: ${first.landings} landings, ${first.overturned} overturned), no boost, two runs `
   + `tick-identical; Standard sees neither; the belly's 8 lost pairs score again (${now.join(', ')}), ${buttLandings.over} of `
-  + `${buttLandings.n} butt-burned landings overturned 1 s on (planted always-overturn rejected); the reverted control (belly) `
-  + `scores on none`);
+  + `${buttLandings.n} butt-burned landings overturned 1 s on (${buttLandings.over} of the ${buttLandings.looked} that reached `
+  + `their look; planted always-overturn rejected); the reverted control (belly) scores off its leap on none (seeds with a belly-boosted landing: `
+  + `${bellyLeaps.join(', ')}); runner spots off the 22 m one: ${moved.join(', ') || 'none'}`);
