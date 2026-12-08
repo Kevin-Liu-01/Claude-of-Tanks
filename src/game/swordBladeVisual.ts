@@ -41,14 +41,15 @@ export function disarmSwordBlade(root: Object3D): void {
   fitted.delete(root);
 }
 
-/** A frame: the blade armed, its edge in the viewer's colour, a roof post laid at the turret's yaw and the gun's pitch,
- *  and the move's offsets from that lay (sword-combos-283; game/swordMovePresenter.ts), none where no move plays. */
+/** A frame: the blade armed, its edge in the viewer's colour, a roof post laid at the turret's yaw and the gun's pitch
+ *  (the drawn lay, a move's swing already in it: battlePresentationRuntime swungPose), and the move's slide and roll
+ *  (sword-combos-283; game/swordMovePresenter.ts), none where no move plays. */
 export function syncSwordBlade(root: Object3D, armor: ArmorModel | null | undefined, sword: SwordRules | null | undefined,
   ally: boolean, turretYaw: number, gunPitch: number,
-  move?: { readonly yaw: number; readonly pitch: number; readonly reach: number; readonly roll: number } | null): void {
+  move?: { readonly reach: number; readonly roll: number } | null): void {
   const blade = armSwordBlade(root, armor, sword);
   if (!blade) return;
   blade.setEdgeColor(ally ? SWORD_EDGE_ALLY : SWORD_EDGE_ENEMY);
   blade.setLay(turretYaw, gunPitch);
-  blade.setMove(move?.yaw ?? 0, move?.pitch ?? 0, move?.reach ?? 0, move?.roll ?? 0);
+  blade.setMove(move?.reach ?? 0, move?.roll ?? 0);
 }

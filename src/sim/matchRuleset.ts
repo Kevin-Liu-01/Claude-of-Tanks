@@ -1368,15 +1368,17 @@ export const SWORD_TANKS_STRANDED: StrandedRules = Object.freeze({ afterS: 15, g
  * Sword Tanks' blade (sword-tanks-281; owner 2026-12-02, the design approved as written; the moves sword-combos-283,
  * owner 2026-12-08: "the goal shouldnt be you swing your turret yourself, it should be clicking, aiming, do swipe and
  * slash and heavy hit"): 5.2 m out from the gun's trunnion on every hull (it replaces the barrel), traced at 8 points from
- * 0.2 m out. The turret only aims (90°/s, 30°/s while a move is committed); the blade swings along a move's path
- * (sim/swordStances.ts), and only a move's active frames strike or clash. A strike costs
- * 0.12 · ((v − 6) / 24) · the face · the move's power of max hit points, at most 0.35: a Sabre swipe's tip (36 m/s) on a
- * side 15 %, its middle (20 m/s) 7 %, into the glacis half that, a still blade nothing. Stamina is the reload: 100 points,
+ * 0.2 m out. Between moves the turret and gun are the aim's, as fast as 281's (180°/s, the gun 90°/s; owner: "we should
+ * be able to turn our turret and look up and down ourselves when were not swinging"); a move swings the turret and tilts
+ * the gun along its path (sim/swordStances.ts) while the aim's lay turns at 30°/s, and only a move's active frames strike
+ * or clash. A strike costs
+ * 0.12 · ((v − 6) / 32) · the face · the move's power of max hit points, at most 0.35: a Sabre swipe's tip (46 m/s, the
+ * turret's swing) on a side 15 %, into the glacis half that, a still blade nothing. Stamina is the reload: 100 points,
  * 25 a second after 0.6 s without a spend.
  */
 export const SWORD_TANKS_SWORD: SwordRules = Object.freeze({
-  lengthM: 5.2, guardM: 0.2, samples: 8, traverseDegS: 90, pitchDegS: 60, pitchMinDeg: -15, pitchMaxDeg: 20,
-  floorMps: 6, spanMps: 24, baseShare: 0.12, maxShare: 0.35, speedExponent: 1,
+  lengthM: 5.2, guardM: 0.2, samples: 8, traverseDegS: 180, pitchDegS: 90, pitchMinDeg: -15, pitchMaxDeg: 20,
+  floorMps: 6, spanMps: 32, baseShare: 0.12, maxShare: 0.35, speedExponent: 1,
   zones: Object.freeze({ front: 0.5, side: 1, rear: 1.5, roof: 1.5 }),
   stallS: 0.1, rehitS: 0.3, clashM: 0.3, clashCooldownS: 0.3, clashShoveMps: 3, knockShare: 0.35,
   maxSweepM: 12, commitDegS: 30, stances: SWORD_STANCES,

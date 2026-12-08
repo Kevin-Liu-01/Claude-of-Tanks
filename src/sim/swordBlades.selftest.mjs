@@ -59,6 +59,26 @@ function freeze(h, name, frac = 0, stance = 0) {
   h.blade.stallS = 1;
 }
 
+// ---- the swing is the turret's (owner 2026-12-08: "swings should turn turret for me when i click ... swinging my turret
+// and gun angle") ----------------------------------------------------------------------------------------------------
+// A move's yaw and pitch are the turret's and the gun's: a blade mid-swing lies where the same turret, turned and tilted
+// by the move's angles with no move playing, lays it (the swing turns about the turret ring, not a wrist at the gun).
+{
+  const swung = hull('swung', 'a', MBT, 0, 0, 0), turned = hull('turned', 'a', MBT, 0, 0, 0);
+  for (const h of [swung, turned]) { h.state.turretYaw = 0.2; h.state.gunPitch = 0.05; }
+  const m = swung.blade.moves;
+  m.yaw = 40; m.pitch = 12; m.reach = 0; m.roll = 0;
+  turned.state.turretYaw += 40 * Math.PI / 180;
+  turned.state.gunPitch += 12 * Math.PI / 180;
+  const a = bladeSamples(swung, RULES, []), b = bladeSamples(turned, RULES, []);
+  for (let i = 0; i < a.length; i++) assert.ok(Math.abs(a[i] - b[i]) < 1e-9, `the swung blade's sample ${i} lies on the turned turret's`);
+  // and not where a wrist at the trunnion put it: the guard end sits off the unturned barrel's line
+  const rest = hull('rest', 'a', MBT, 0, 0, 0);
+  rest.state.turretYaw = 0.2; rest.state.gunPitch = 0.05;
+  const r = bladeSamples(rest, RULES, []);
+  assert.ok(Math.hypot(a[0] - r[0], a[2] - r[2]) > 0.3, 'the swing moves the blade\'s guard end with the turret');
+}
+
 // ---- the price ---------------------------------------------------------------------------------------------------
 // A at the origin facing +Z, its turret laid ahead and low; B ahead and to the right (−X: +yaw is the hull's left), the
 // face under test turned to A. A swipe sweeps left to right, so its active frames run into B's near face.

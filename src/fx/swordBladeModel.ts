@@ -164,9 +164,9 @@ export interface FittedSwordBlade {
   setLay(yaw: number, pitch: number): void;
   /** The edge bevels' tint (the viewer's ally or enemy colour). */
   setEdgeColor(color: number): void;
-  /** The move's offsets from the lay (sword-combos-283; sim/swordBlades.ts bladeMatrix): degrees left and up about the
-   *  trunnion (the wrist), metres slid out along the blade, degrees about its axis (the flat's turn). */
-  setMove(yawDeg: number, pitchDeg: number, reachM: number, rollDeg: number): void;
+  /** The move's slide (sword-combos-283; sim/swordBlades.ts bladeMatrix): metres out along the blade and degrees about
+   *  its axis (the flat's turn). The move's yaw and pitch turn the turret and the gun (the lay the caller draws). */
+  setMove(reachM: number, rollDeg: number): void;
   dispose(): void;
 }
 
@@ -216,17 +216,13 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
     mount = pitchG;
   }
   const blade = createSwordBlade(turretless ? 0.25 : face, options);
-  // the wrist (sword-combos-283): the move's path turns the blade about the trunnion, the mount's origin, as the
-  // simulation's frame does (Ry(yaw) · Rx(−pitch) · T(0, 0, reach)); the roll turns the flat about the blade's own axis
-  const wrist = new THREE.Group();
-  wrist.name = 'sword_wrist';
-  wrist.rotation.order = 'YXZ';
+  // the slide (sword-combos-283): a move's reach slides the blade out along its axis and its roll turns the flat; its yaw
+  // and pitch are the turret's and the gun's (the drawn lay), as the simulation's frame has them
   const slide = new THREE.Group();
   slide.name = 'sword_slide';
-  wrist.add(slide);
   slide.add(blade);
-  mount.add(wrist);
-  extras.push(wrist);
+  mount.add(slide);
+  extras.push(slide);
   const DEG = Math.PI / 180;
   return {
     blade,
@@ -236,9 +232,7 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
       yawG.rotation.y = yaw;
       mount.rotation.x = -pitch;
     },
-    setMove(yawDeg: number, pitchDeg: number, reachM: number, rollDeg: number) {
-      wrist.rotation.y = yawDeg * DEG;
-      wrist.rotation.x = -pitchDeg * DEG;
+    setMove(reachM: number, rollDeg: number) {
       slide.position.z = reachM;
       slide.rotation.z = rollDeg * DEG;
     },

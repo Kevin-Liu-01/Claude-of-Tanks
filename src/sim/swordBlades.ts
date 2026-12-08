@@ -170,26 +170,22 @@ function hullMatrix(out: Matrix4, x: number, y: number, z: number, yaw: number, 
 }
 
 /**
- * The blade's frame: hull · T(pivot) · Ry(turretYaw) · T(trunnion) · Rx(−gunPitch) (bladeMount), then the move's wrist at
- * the trunnion, Ry(moveYaw) · Rx(−movePitch); the blade runs along +Z, slid out by the move's reach.
+ * The blade's frame: hull · T(pivot) · Ry(turretYaw + moveYaw) · T(trunnion) · Rx(−(gunPitch + movePitch)) (bladeMount):
+ * a move swings the whole turret and tilts the gun along its path (owner 2026-12-08: "swings should turn turret for me
+ * when i click ... swinging my turret and gun angle"), the lay is the aim's; the blade runs along +Z, slid out by the
+ * move's reach.
  */
 function bladeMatrix(out: Matrix4, hull: BladeHull): Matrix4 {
   const s = hull.state;
   hullMatrix(out, s.pos.x, s.pos.y, s.pos.z, s.yaw, s.visualPitch, s.visualRoll);
   const { pivot, trunnion } = bladeMount(hull.spec.armor);
-  matrixRotationY(_mA, s.turretYaw);
+  const moves = hull.blade?.moves;
+  matrixRotationY(_mA, s.turretYaw + (moves ? moves.yaw * DEG : 0));
   _mA.setPosition(pivot[0], pivot[1], pivot[2]);
   out.multiply(_mA);
-  matrixRotationX(_mA, -s.gunPitch);
+  matrixRotationX(_mA, -(s.gunPitch + (moves ? moves.pitch * DEG : 0)));
   _mA.setPosition(trunnion[0], trunnion[1], trunnion[2]);
   out.multiply(_mA);
-  const moves = hull.blade?.moves;
-  if (moves && (moves.yaw !== 0 || moves.pitch !== 0)) {
-    matrixRotationY(_mA, moves.yaw * DEG);
-    out.multiply(_mA);
-    matrixRotationX(_mA, -moves.pitch * DEG);
-    out.multiply(_mA);
-  }
   return out;
 }
 
