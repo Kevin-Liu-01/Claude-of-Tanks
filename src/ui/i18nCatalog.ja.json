@@ -1916,7 +1916,7 @@
   "playMenu.matchMode.turbo_ball.desc": "超高速の武装戦車で、体当たりや砲撃でボールを敵のゴールに叩き込みましょう。",
   "playMenu.matchMode.sword_tanks.label": "ソードタンク",
   "playMenu.matchMode.sword_tanks.short": "ソード",
-  "playMenu.matchMode.sword_tanks.desc": "戦車が剣で戦います。砲塔を振って斬り、クリックで突進し、側面と後部を狙いましょう。先に{target}両撃破したチームの勝利です。",
+  "playMenu.matchMode.sword_tanks.desc": "戦車が剣で戦います。狙ってクリックで斬り、右クリックで重い一撃。コンボをつなぎ、1・2・3で構えを切り替えましょう。技はスタミナを消費します。先に{target}両撃破したチームの勝利です。",
   "playMenu.matchMode.endless_horde.label": "Endless Horde",
   "playMenu.matchMode.endless_horde.short": "大群",
   "playMenu.matchMode.endless_horde.desc": "耐久力は低くても、波ごとに数を増す敵の猛攻を生き延び、浮遊する修理物資を探しましょう。",

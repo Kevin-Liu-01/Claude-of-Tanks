@@ -1916,7 +1916,7 @@
   "playMenu.matchMode.turbo_ball.desc": "Сверхбыстрые вооружённые танки загоняют мяч в ворота противника корпусом или выстрелами.",
   "playMenu.matchMode.sword_tanks.label": "Танки с мечами",
   "playMenu.matchMode.sword_tanks.short": "Мечи",
-  "playMenu.matchMode.sword_tanks.desc": "Танки сражаются клинками: резко доворачивайте башню для удара, кликайте для выпада и бейте в борта и корму. Побеждает команда, первой набравшая {target} уничтожений.",
+  "playMenu.matchMode.sword_tanks.desc": "Танки сражаются клинками: цельтесь, кликайте для удара, правый клик — тяжёлый удар, связывайте комбо и меняйте стойку клавишами 1, 2, 3. Каждый приём тратит выносливость. Побеждает команда, первой набравшая {target} уничтожений.",
   "playMenu.matchMode.endless_horde.label": "Endless Horde",
   "playMenu.matchMode.endless_horde.short": "Орда",
   "playMenu.matchMode.endless_horde.desc": "Выдерживайте всё более многочисленные волны легкоуязвимых врагов и ищите парящие ремонтные ящики.",

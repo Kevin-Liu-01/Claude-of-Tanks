@@ -1916,7 +1916,7 @@
   "playMenu.matchMode.turbo_ball.desc": "Tanques armados y ultrarrápidos meten el balón en la portería enemiga empujándolo o disparándole.",
   "playMenu.matchMode.sword_tanks.label": "Tanques espada",
   "playMenu.matchMode.sword_tanks.short": "Espada",
-  "playMenu.matchMode.sword_tanks.desc": "Los tanques luchan con espadas: gira la torreta de golpe para cortar, haz clic para embestir y golpea flancos y popas. Gana el primer equipo que llegue a {target} bajas.",
+  "playMenu.matchMode.sword_tanks.desc": "Los tanques luchan con espadas: apunta, haz clic para tajar, clic derecho para un golpe pesado, encadena combos y cambia de guardia con 1, 2, 3. Cada movimiento gasta aguante. Gana el primer equipo que llegue a {target} bajas.",
   "playMenu.matchMode.endless_horde.label": "Endless Horde",
   "playMenu.matchMode.endless_horde.short": "Horda",
   "playMenu.matchMode.endless_horde.desc": "Sobrevive a oleadas cada vez más numerosas de enemigos poco resistentes y busca suministros de reparación flotantes.",
