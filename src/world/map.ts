@@ -302,6 +302,12 @@ export interface WorldRuntime {
    * `aDamage` (structureIdx + 1; 0 for anything else). Every bucket mesh and batch is in world space.
    */
   patchStructureMaterials(patch: (material: THREE.Material, info: StructureMaterialInfo) => void): number;
+  /**
+   * (ruinspires-gpu-step-279) A props-bucket surface material's batching variant (props.ts batchVariantOf: its own copy
+   * wearing the plain one's hook and program key, kept with this world; a variant is its own), or null. A variant made
+   * after patchStructureMaterials ran is not patched: its caller patches it (fx/fractureBatch.ts).
+   */
+  batchVariantOf(material: THREE.Material): THREE.Material | null;
   /** The structure's seam `touchShadows()` by id (a no-op for an id the world does not know). */
   touchStructureShadows(structureIdx: number): void;
   /**
@@ -1189,6 +1195,7 @@ function* assembleWorldSteps(
     structureDamage: getStructureDamage,
     warmDestruction: () => { structureTable ??= createStructureDamage(obstacles, colliders); getBodyRecordQuery(); },
     patchStructureMaterials: (patch) => patchStructureMaterialEntries(props.structureMaterials, patch),
+    batchVariantOf: (material) => props.batchVariantOf(material),
     touchStructureShadows: (structureIdx) => { getStructureDamage(structureIdx)?.touchShadows(); },
     bodyRecordQuery: getBodyRecordQuery,
     bindGroundOverlay: (overlay) => {

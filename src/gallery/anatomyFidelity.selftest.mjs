@@ -24,6 +24,7 @@ import {
 } from './anatomyData.ts';
 import { armorRampRgb, armorRampHex, crewRole, moduleSystem, ARMOR_RAMP } from './anatomyPalette.ts';
 import { buildAnatomyScene } from './anatomyScene.ts';
+import { createFleetCarryRows } from '../../tools/fleet-carry.mjs';
 import { MANNEQUIN_STATURE_M, mannequinStandingHeight } from './anatomyCrew.ts';
 
 // --- unit contracts -------------------------------------------------------------------------------------------------
@@ -85,8 +86,13 @@ const RAYS = Number(process.env.ANATOMY_RAYS || 72);
 const ids = process.env.ANATOMY_IDS ? process.env.ANATOMY_IDS.split(',') : [...ALL_TANK_IDS];
 const TURRET_YAW = 0.35, GUN_PITCH = 0.05;
 const totals = { slid: 0, legsInside: 0, unshapedCrew: 0, vehicles: 0, rays: 0, ties: 0, surfaces: 0, parts: 0, models: 0, crew: 0, hits: 0, maxModuleTriangles: 0, maxFigureTriangles: 0 };
-const failures = [];
-const fail = (id, message) => { if (failures.length < 40) failures.push(`${id}: ${message}`); };
+// fleet-reds-281: every vehicle's failures are kept (a 40-message cap hid every vehicle after the 40th message); each
+// vehicle is one row `fidelity <id>` whose size is its failure count, judged against the named carries
+// (tools/fleet-carry.mjs, docs/geometry-gate/fleet-carry.json), so a carried vehicle that gains a failure fails.
+const rows = createFleetCarryRows('anatomyFidelity', { audits: ['fidelity'] });
+const failuresOf = new Map();
+const fail = (id, message) => { if (!failuresOf.has(id)) failuresOf.set(id, []); failuresOf.get(id).push(message); };
+const SHOWN = 12;
 const raycaster = new THREE.Raycaster();
 
 for (const id of ids) {
@@ -237,13 +243,21 @@ for (const id of ids) {
 
   scene.dispose();
   if (hash(armor) !== before) fail(id, 'building the anatomy changed the armor model');
+  rows.measure('fidelity', id);
+  const messages = failuresOf.get(id) ?? [];
+  if (messages.length) {
+    rows.fail('fidelity', id, Object.assign(new assert.AssertionError({ message: `${id}: ${messages.length} fidelity failure(s):\n  `
+      + [...messages.slice(0, SHOWN), ...(messages.length > SHOWN ? [`… ${messages.length - SHOWN} more`] : [])].join('\n  ') }),
+    { size: messages.length }));
+  }
 }
 
-assert.deepEqual(failures, [], `anatomy fidelity:\n  ${failures.join('\n  ')}`);
+const { carried } = rows.judge();
 assert.ok(totals.vehicles === ids.length && totals.rays > 0);
 assert.ok(totals.maxModuleTriangles <= 40000, `module set ${totals.maxModuleTriangles} triangles (budget 40k per vehicle)`);
 assert.ok(totals.maxFigureTriangles <= 3000, `mannequin ${totals.maxFigureTriangles} triangles (budget 3k)`);
 console.log(`anatomy fidelity: ${totals.vehicles} vehicles · ${totals.rays} armor rays agree with traceTank (${totals.ties} coincident-surface ties) · `
   + `${totals.surfaces} armor surfaces · ${totals.models} module models in ${totals.parts} combat parts · ${totals.crew} mannequins on their stations `
   + `(${totals.crew - totals.slid} on the head shape, ${totals.slid} slid within the station box; legs inside the hull shell: ${totals.legsInside}) · `
-  + `${totals.hits} hit volumes · max ${Math.round(totals.maxModuleTriangles)} module / ${Math.round(totals.maxFigureTriangles)} figure triangles PASS`);
+  + `${totals.hits} hit volumes · max ${Math.round(totals.maxModuleTriangles)} module / ${Math.round(totals.maxFigureTriangles)} figure triangles PASS`
+  + ` (${carried} carried red)`);

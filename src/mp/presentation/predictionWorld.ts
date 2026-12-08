@@ -8,17 +8,18 @@
  * to the authority so the local hull does not stop at a fence the next
  * snapshot is about to destroy.
  *
- * Disclosed hulls are presented one interpolation delay in the past. The
- * authority resolved every contact at the tick a reconciliation rewinds to, so
- * a presented hull its own pose penetrates is stale (a turning or reversing
- * hull's old pose): `anchor` seats that hull against the authority's pose —
- * shifted out by the penetration until the next rewind — so the replay meets
- * it where it can be, not where it used to be. Before, the replay started
- * inside it and ground its speed away every tick (client soak, 2026-10-01:
- * 2.2 m of misprediction beside an ally bot backing out of a human's way).
- * Dropping the hull instead loses a contact that is one tick away (a hull
- * pivoting in place as the viewer drives into it). A parked or wrecked hull is
- * presented where it is and pushes unchanged.
+ * Disclosed hulls are met where the authority had them at the tick being
+ * stepped, never where they are presented (pose-continuity-280). `rewind`
+ * takes the rows of the frame a reconciliation rewinds to (each hull at its own
+ * capture tick) and `beginStep` carries every hull from its row along its own
+ * motion, the arc its speed and its yaw rate since its previous row describe, to
+ * the tick the replay or the prediction steps. The presented hulls were one
+ * interpolation delay old and still while a replay ran: a hull reversing out of
+ * the viewer's lane stayed in it (client soak, 2026-10-01: 2.2 m of
+ * misprediction; an anchor seated it against each rewound pose), and a hull
+ * ramming the viewer never pushed it through the replay's ticks (client soak,
+ * 280: 1.2 m, every seed but one over 1 m). A hull with no row yet (before the
+ * first reconciliation) is met where it is presented.
  */
 import type { Vector3 } from 'three';
 import type { MovementCollisionResolver, MovementHeightField, TankState } from '../../sim/movement.ts';
@@ -33,7 +34,9 @@ import { matchRulesetFor, rulesetPhysicsAt, type RulesetPhysics } from '../../si
 import { createHullSupportPose, createStructureSupportField, hullSupportPose } from '../../sim/structureSupport.ts';
 import { prefersVerticalTankContact, tanksVerticallyClear } from '../../sim/tankBodyContacts.ts';
 import { normalizeGameMode } from '../../sim/gameModeCatalog.ts';
-import type { PredictionWorld } from '../match/prediction.ts';
+import type { PredictionAuthority, PredictionWorld } from '../match/prediction.ts';
+import { ENTITY_FLAGS, TICK_MS, dequantizeAngle, dequantizePosition, dequantizeVelocity } from '../wire/index.ts';
+import type { EntityRow } from '../wire/index.ts';
 
 export interface PredictionObstacle extends CollisionRecord {
   crushed?: boolean;
@@ -58,16 +61,92 @@ export interface WorldCollisionLike {
 
 /** A disclosed tank the prediction may collide with. */
 export interface CollidableTank {
+  /** The wire's entity id: the hull is met at the pose its authority rows give for the stepped tick. */
+  entityId: number;
   spec: Parameters<typeof tankContactRect>[0];
-  /** `state.pos` is the same object for the same tank from call to call: the world remembers stale hulls by it. */
+  /** The presented state: its attitude and body (the vertical contact rules); its pose only before any row. */
   state: TankState;
   collidable: boolean;
 }
 
-/** A presented hull the authority's own pose penetrates deeper than this is stale (wire quantization is ~1 mm). */
-const STALE_HULL_PENETRATION_M = 0.05;
-/** A seated hull clears the authority's pose by this much, not by a rounding error that would still read as contact. */
-const SEAT_CLEARANCE_M = 0.001;
+/** A hull is carried along its motion at most this far past its row (a stall's replay is capped as far). */
+const MAX_HULL_LEAD_TICKS = 30;
+/** A yaw rate is read from two of a hull's rows at most this far apart (a far tier's cadence is 9 ticks). */
+const MAX_YAW_RATE_SPAN_TICKS = 30;
+const TICK_S = TICK_MS / 1000;
+
+/** Two rows further apart than max(this, TELEPORT x the row speed x their span) are a teleport, not motion (interpolation.ts). */
+const HULL_TELEPORT_FLOOR_M = 8;
+const HULL_TELEPORT_SPEED_MULTIPLIER = 3;
+
+/**
+ * A disclosed hull as the authority had it: its newest row, its motion since its previous row (the ground track and
+ * speed of the displacement, and the yaw rate), its pose at the stepped tick. The track is the rows' own displacement,
+ * not the hull's heading: a hull pushed or skidding sideways moves off its yaw (the client soak's rammed hull, 13 degrees
+ * off; carried along its yaw the replay met it 1 m from where the authority had it).
+ */
+interface AuthorityHull {
+  row: EntityRow;
+  yawRate: number;
+  /** The ground track (radians, forward +sin/+cos) and speed (m/s) the hull moves at; speed 0 = still. */
+  track: number;
+  trackSpeed: number;
+  seen: boolean;
+  /** The presented state the pose overrides (attitude and body read through it), and the pose at the stepped tick. */
+  base: TankState | null;
+  pose: TankState;
+  entity: { spec: CollidableTank['spec']; state: TankState };
+}
+
+function wrapAngle(angle: number): number {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
+/** The pose `ticks` past the hull's row: along the arc of its signed speed and its yaw rate (forward is +sin, +cos). */
+function placeHull(hull: AuthorityHull, ticks: number): void {
+  const row = hull.row;
+  const lead = Math.max(-MAX_HULL_LEAD_TICKS, Math.min(MAX_HULL_LEAD_TICKS, ticks)) * TICK_S;
+  const turn = hull.yawRate * lead;
+  const pos = hull.pose.pos;
+  pos.x = dequantizePosition(row.x);
+  pos.y = dequantizePosition(row.y);
+  pos.z = dequantizePosition(row.z);
+  const track = hull.track, speed = hull.trackSpeed;
+  if (Math.abs(turn) < 1e-6) {
+    pos.x += Math.sin(track) * speed * lead;
+    pos.z += Math.cos(track) * speed * lead;
+  } else {
+    // the track turns with the hull: an arc of the track speed at the yaw rate
+    const radius = speed / hull.yawRate;
+    pos.x += radius * (Math.cos(track) - Math.cos(track + turn));
+    pos.z += radius * (Math.sin(track + turn) - Math.sin(track));
+  }
+  hull.pose.yaw = dequantizeAngle(row.yaw) + turn;
+}
+
+/** The hull's motion from its new row and its previous one (null: its first row), carried along its yaw when the pair is no motion. */
+function observeHullMotion(hull: AuthorityHull, row: EntityRow, previous: EntityRow | null): void {
+  hull.row = row;
+  hull.yawRate = 0;
+  const destroyed = (row.flags & ENTITY_FLAGS.DESTROYED) !== 0;
+  const rowSpeed = destroyed ? 0 : dequantizeVelocity(row.speed);
+  // the hull's own heading and speed: a first row, a teleport, a wreck
+  hull.track = dequantizeAngle(row.yaw) + (rowSpeed < 0 ? Math.PI : 0);
+  hull.trackSpeed = Math.abs(rowSpeed);
+  if (!previous || destroyed || (previous.flags & ENTITY_FLAGS.DESTROYED) !== 0) return;
+  const span = row.tick - previous.tick;
+  if (span <= 0 || span > MAX_YAW_RATE_SPAN_TICKS) return;
+  const dx = dequantizePosition(row.x - previous.x), dz = dequantizePosition(row.z - previous.z);
+  const distance = Math.hypot(dx, dz);
+  const spanS = span * TICK_S;
+  const fastest = Math.max(Math.abs(rowSpeed), Math.abs(dequantizeVelocity(previous.speed)));
+  if (distance > Math.max(HULL_TELEPORT_FLOOR_M, fastest * spanS * HULL_TELEPORT_SPEED_MULTIPLIER)) return;
+  hull.yawRate = wrapAngle(dequantizeAngle(row.yaw) - dequantizeAngle(previous.yaw)) / spanS;
+  if (distance < 1e-4) { hull.trackSpeed = 0; return; }
+  // the displacement's track at the newer row: the secant's direction advanced by half the span's turn
+  hull.track = Math.atan2(dx, dz) + hull.yawRate * spanS / 2;
+  hull.trackSpeed = distance / spanS;
+}
 
 export interface PredictionWorldOptions {
   worldCollision: WorldCollisionLike;
@@ -153,20 +232,47 @@ export function createPredictionWorld({
   // (tankBodyContacts: the replay pushed a hull resting on a wreck 1.9 m off in 12 ticks).
   const support = createStructureSupportField(heightField, worldCollision);
   const ownBody = { spec: ownSpec, state: null as TankState | null };
-  // The hulls the last anchor found stale, by their `state.pos`, and the shift that seats each one against the
-  // authority's own pose (slot lists reused every reconciliation).
-  const staleHulls: unknown[] = [];
-  const staleShift: number[] = [];
-  let staleCount = 0;
-  const anchorPush = { x: 0, z: 0 };
-  const staleSlot = (key: unknown): number => {
-    for (let index = 0; index < staleCount; index++) if (staleHulls[index] === key) return index;
-    return -1;
+  // The disclosed hulls as the authority had them, by entity id (pose-continuity-280): set by each rewind, moved to each
+  // stepped tick.
+  const hulls = new Map<number, AuthorityHull>();
+  let steppedTick: number | null = null;
+  const rewind = (authority: PredictionAuthority): void => {
+    for (const hull of hulls.values()) hull.seen = false;
+    for (const row of authority.others ?? []) {
+      if (row.entityId === authority.row.entityId) continue;
+      let hull = hulls.get(row.entityId);
+      if (!hull) {
+        const pose = { pos: { x: 0, y: 0, z: 0 }, yaw: 0 } as unknown as TankState;
+        hull = { row, yawRate: 0, track: 0, trackSpeed: 0, seen: true, base: null, pose, entity: { spec: ownSpec, state: pose } };
+        observeHullMotion(hull, row, null);
+        hulls.set(row.entityId, hull);
+      } else if (row.tick > hull.row.tick) observeHullMotion(hull, row, hull.row);
+      hull.seen = true;
+    }
+    for (const [entityId, hull] of hulls) if (!hull.seen) hulls.delete(entityId);
+    placeAll(authority.tick);
   };
-
-  /** Overlap of the own hull at `frame` with `other`'s hull shifted by (shiftX, shiftZ), into `out`; false when apart. */
-  const hullOverlap = (other: CollidableTank, shiftX: number, shiftZ: number, out: { x: number; z: number }): boolean => {
-    contactFrame(other.spec, other.state.pos.x + shiftX, other.state.pos.z + shiftZ, other.state.yaw, otherFrame);
+  const placeAll = (tick: number): void => {
+    steppedTick = tick;
+    for (const hull of hulls.values()) placeHull(hull, tick - hull.row.tick);
+  };
+  /** The hull `other` is met as: its authority pose at the stepped tick over its presented state, else as presented. */
+  const metAs = (other: CollidableTank): { spec: CollidableTank['spec']; state: TankState } => {
+    const hull = steppedTick === null ? undefined : hulls.get(other.entityId);
+    if (!hull) return other;
+    if (hull.base !== other.state) {
+      // the attitude and the body read through to the presented state; the pose is the authority's
+      const pos = hull.pose.pos;
+      hull.pose = Object.create(other.state, { pos: { value: pos, writable: true }, yaw: { value: hull.pose.yaw, writable: true } }) as TankState;
+      hull.base = other.state;
+    }
+    hull.entity.spec = other.spec;
+    hull.entity.state = hull.pose;
+    return hull.entity;
+  };
+  /** Overlap of the own hull at `frame` with `other`'s hull, into `out`; false when apart. */
+  const hullOverlap = (other: { spec: CollidableTank['spec']; state: TankState }, out: { x: number; z: number }): boolean => {
+    contactFrame(other.spec, other.state.pos.x, other.state.pos.z, other.state.yaw, otherFrame);
     const dx = frame.centerX - otherFrame.centerX;
     const dz = frame.centerZ - otherFrame.centerZ;
     const outer = frame.broadRadius + otherFrame.broadRadius - 0.02;
@@ -177,25 +283,6 @@ export function createPredictionWorld({
       otherFrame.halfLength, otherFrame.halfWidth, out,
     );
   };
-
-  const anchor = (state: TankState): void => {
-    staleCount = 0;
-    contactFrame(ownSpec, state.pos.x, state.pos.z, state.yaw, frame);
-    for (const other of others()) {
-      if (!other.collidable) continue;
-      anchorPush.x = 0;
-      anchorPush.z = 0;
-      if (!hullOverlap(other, 0, 0, anchorPush)) continue;
-      const depth = Math.hypot(anchorPush.x, anchorPush.z);
-      if (depth <= STALE_HULL_PENETRATION_M) continue;
-      const seat = (depth + SEAT_CLEARANCE_M) / depth;
-      staleHulls[staleCount] = other.state.pos;
-      staleShift[staleCount * 2] = -anchorPush.x * seat;
-      staleShift[staleCount * 2 + 1] = -anchorPush.z * seat;
-      staleCount++;
-    }
-  };
-
   const collide: MovementCollisionResolver = (position: Vector3, _radius: number, outPush: Vector3): boolean => {
     outPush.set(0, 0, 0);
     const state = ownState();
@@ -275,22 +362,25 @@ export function createPredictionWorld({
     ownBody.state = state;
     for (const other of others()) {
       if (!other.collidable) continue;
-      if (state && (prefersVerticalTankContact(ownBody as never, other as never) || tanksVerticallyClear(ownBody as never, other as never))) continue;
-      const slot = staleCount > 0 ? staleSlot(other.state.pos) : -1;
-      if (slot < 0) hullOverlap(other, 0, 0, outPush);
-      else hullOverlap(other, staleShift[slot * 2]!, staleShift[slot * 2 + 1]!, outPush);
+      const met = metAs(other);
+      if (state && (prefersVerticalTankContact(ownBody as never, met as never) || tanksVerticallyClear(ownBody as never, met as never))) continue;
+      hullOverlap(met, outPush);
     }
     return outPush.x !== 0 || outPush.z !== 0;
   };
 
   // the authority's floor rule: the hull's underside over each part (structureSupport.ts hullSupportPose)
   const supportPose = createHullSupportPose();
-  const beginStep = (state: TankState): void => {
+  const beginStep = (state: TankState, tick: number): void => {
     support.beginHull(state.pos.x, state.pos.z, state.pos.y, hullSupportPose(ownSpec, state, supportPose));
+    placeAll(tick);
   };
   const gameMode = normalizeGameMode(mode || 'standard');
   const physicsAt = (gravityScale: number): RulesetPhysics => rulesetPhysicsAt(gameMode, gravityScale);
   // the mode's air spin (thrust-flips-277): a replayed burn shoves the hull by the rules the authority's burn reads
-  const airSpin = matchRulesetFor(gameMode).airSpin ?? null;
-  return { heightField: support, collide, physics, physicsAt, airSpin, anchor, beginStep };
+  const ruleset = matchRulesetFor(gameMode);
+  const airSpin = ruleset.airSpin ?? null;
+  // Sword Tanks (sword-tanks-281): the own turret lays the blade at the mode's rates, as the authority's movement does
+  const sword = ruleset.sword ?? null;
+  return { heightField: support, collide, physics, physicsAt, airSpin, sword, rewind, beginStep };
 }

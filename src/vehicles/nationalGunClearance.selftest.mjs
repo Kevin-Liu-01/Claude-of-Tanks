@@ -7,9 +7,12 @@
 // A tank whose gun mount (mantlet, boot) stands in a known conflict with its hull at some yaws, which no depression stop
 // cures (the sweep's mountConflicts), lists those yaw windows (absolute degrees): there only the barrel is held to 25 mm,
 // and the window is the owning lane's geometry fix to make.
+// fleet-reds-281: a failing tank no longer stops the tanks after it; every row is judged at the end against the named
+// carries (tools/fleet-carry.mjs, docs/geometry-gate/fleet-carry.json, rows `gunHullClearance <id>`).
 import assert from 'node:assert/strict';
 import { gunHullProbe, gunHullSweep, GUN_HULL_KEEP_M } from './gunHullClearance.test-support.mjs';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
+import { createFleetCarryRows } from '../../tools/fleet-carry.mjs';
 
 const DEG = Math.PI / 180, T0 = Date.now();
 /** id -> the yaw windows [from, to] (absolute degrees) where its gun mount stands in a known conflict with the hull, or
@@ -27,6 +30,10 @@ const CURVES = {
   // national-realism-280: its turret 6 mm over the B3M ring seat, the mount clear of the hull's driver's hatch by 25 mm
   t72b3m_bulat_m: [],
   t72b3_bastion_m: [],
+  // polish-trio-281: the heavy cast kit (the Bars-M, Bulat-M and Bastion-M until national-realism-280)
+  t80u_irbis: [],
+  t72b3m_szabla: [],
+  t72b3_baszta: [],
   type96b: [],
   gepard_1a2: [], // 268: its published curve lifts the guns at most 1 deg over the stern deck's outlet covers (yaw 140-180)
   // 269: the Marksman turret's measured stern curve on the Leopard 2A4 deck (marksmanSpecs.ts). The T-55 Marksman has
@@ -161,10 +168,14 @@ const CURVES = {
 const SUIT_TOO_CLOSE = new Set([]);
 // GUN_CLEARANCE_IDS=<ids> limits a local run (the suite runs them all)
 const ids = process.env.GUN_CLEARANCE_IDS?.split(',') ?? Object.keys(CURVES);
+const rows = createFleetCarryRows('nationalGunClearance', { audits: ['gunHullClearance'] });
 for (const id of ids) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
-  const t0 = Date.now(), probe = gunHullProbe(id, { suit: !SUIT_TOO_CLOSE.has(id) }), windows = CURVES[id] ?? [];
+  rows.measure('gunHullClearance', id);
+  let probe = null;
   try {
+    const t0 = Date.now(), windows = CURVES[id] ?? [];
+    probe = gunHullProbe(id, { suit: !SUIT_TOO_CLOSE.has(id) });
     const { spec } = probe, partsAt = (yd) => {
       const w = windows.find(([a, b]) => yd >= a && yd <= b);
       return !w ? 'all' : w[2] === 'skip' ? null : 'barrel';
@@ -178,7 +189,8 @@ for (const id of ids) {
       + `of its hull (its nearest approach ${(bare.d * 1000).toFixed(2)} mm)`);
     if (process.env.GUN_CLEARANCE_PROGRESS) console.error(`  ${id}: ${(worst.d * 1000).toFixed(2)} mm at yaw ${worst.yd}; bare: first approach `
       + `under 25 mm at yaw ${bare.yd} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
-  } finally { probe.dispose(); }
+  } catch (error) { rows.fail('gunHullClearance', id, error); } finally { probe?.dispose(); }
 }
+const { carried } = rows.judge();
 console.log(`nationalGunClearance: ${ids.length} published curves keep each main gun 25 mm from its hull at every yaw and legal pitch; `
-  + `each bare depression meets the hull PASS (${((Date.now() - T0) / 1000).toFixed(0)} s)`);
+  + `each bare depression meets the hull PASS (${carried} carried red; ${((Date.now() - T0) / 1000).toFixed(0)} s)`);

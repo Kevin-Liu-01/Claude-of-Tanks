@@ -29,7 +29,7 @@ type BotEntity = Parameters<typeof createAI>[0] & { combat: { destroyed?: boolea
 /** What a driver hands the construction, read live where the battle changes under the bot. */
 export interface BotMatch {
   seed: number;
-  ruleset(): Pick<MatchRuleset, 'bots' | 'horde' | 'assault'>;
+  ruleset(): Pick<MatchRuleset, 'bots' | 'horde' | 'assault' | 'sword'>;
   /** The battle's hulls: the solo battle's tanks, the authority's entities. */
   tanks(): readonly BotEntity[];
   /** The side's spotting (sim/spotting.ts), or null where the battle runs none (every hull is seen). */
@@ -68,6 +68,7 @@ export function createBotController(entity: BotEntity, index: number, difficulty
     difficulty: rulesetBotDifficulty(match.ruleset(), entity.team, difficulty),
     // the side's doctrine, read live: an Infected convert plays the infected's table from its first tick
     doctrine: () => rulesetBotDoctrine(match.ruleset(), entity.team),
+    sword: !!match.ruleset()?.sword,
     rng: mulberry32(seeds.controller),
     deps: {
       heightField: match.heightField,

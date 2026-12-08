@@ -6,6 +6,7 @@
 // through the real receiver (padReceiver.ts) and the real screen (padTourScreen.ts) over a socket stand-in, with a
 // small stand-in for the page's DOM: the open class is what pad-e2e reads in the browser.
 import assert from 'node:assert/strict';
+import { waitFor } from '../../tools/receipt-wait.mjs';
 
 // ---- a page stand-in: enough DOM for the guide's screen, and the open state pad-e2e reads ------------------------------
 class FakeElement {
@@ -55,10 +56,8 @@ const { encodePadTour, readPadCtl, PAD_RELAY_CTL, PAD_RELAY_DATA_MAX, PAD_TOUR_M
 const screen = () => body.children.find((child) => child.classList.contains('cot-pad-tour')) ?? null;
 const screenOpen = () => !!screen()?.classList.contains('is-open');
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (test, label, ms = 3000) => {
-  const end = Date.now() + ms;
-  while (!test()) { if (Date.now() > end) throw new Error(`timed out: ${label}`); await wait(5); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (test, label, ms = 3000) => waitFor(test, { label, budgetMs: ms, pollMs: 5 });
 
 /** A desktop receiver on a socket stand-in: the test speaks for the pairing service and the phone (over the relay). */
 function pairedReceiver(ports = {}) {

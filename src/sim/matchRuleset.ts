@@ -14,6 +14,8 @@ import { DRONE_LAUNCH_HEIGHT_M } from './droneDockRules.ts';
 import { PLAYABLE_HALF_EXTENT_M } from '../world/battlefieldBounds.ts';
 import { EQUIPMENT_BY_ID, type EquipmentCategoryId } from './equipmentRules.ts';
 import type { ConsumableGateContext, ConsumableId, ConsumableTiming } from './consumableRules.ts';
+import type { SwordRules } from './swordRules.ts';
+import type { StrandLaw } from './strandTracker.ts';
 
 /** A mode's refused equipment (MatchRuleset.equipmentBan). */
 interface EquipmentBan {
@@ -997,7 +999,7 @@ export const TEAM_NATIONS_MODE_SCOPE: Readonly<Record<GameModeId, { readonly not
   juggernaut: { note: 'juggernaut' },
   // the escorts are the player's country, the ground force one enemy country
   ac130: { note: 'ac130' },
-  air_support: { note: null }, combined_arms: { note: null },
+  air_support: { note: null }, combined_arms: { note: null }, sword_tanks: { note: null },
   // the proving ground is a solo range against static target hulls: no team fiction applies (230 x gameplay-modes union)
   proving_ground: { note: null },
   // the training battle's hulls are the scenes' own (273): no team fiction applies
@@ -1230,13 +1232,13 @@ export const TEAM_ARRANGEMENT_LIMITS: {
   allies: Object.freeze({
     standard: SYMMETRIC_ALLIES, capture_the_flag: SYMMETRIC_ALLIES, zone_control: SYMMETRIC_ALLIES, turbo_ball: SYMMETRIC_ALLIES,
     endless_horde: COOP_ALLIES, frontline_assault: COOP_ALLIES, mars: SYMMETRIC_ALLIES,
-    juggernaut: SYMMETRIC_ALLIES, infected: SYMMETRIC_ALLIES, realistic: SYMMETRIC_ALLIES, gun_game: SYMMETRIC_ALLIES, drone: SYMMETRIC_ALLIES, ac130: range(2, 8), air_support: SYMMETRIC_ALLIES, combined_arms: SYMMETRIC_ALLIES,
+    juggernaut: SYMMETRIC_ALLIES, infected: SYMMETRIC_ALLIES, realistic: SYMMETRIC_ALLIES, gun_game: SYMMETRIC_ALLIES, drone: SYMMETRIC_ALLIES, ac130: range(2, 8), air_support: SYMMETRIC_ALLIES, combined_arms: SYMMETRIC_ALLIES, sword_tanks: SYMMETRIC_ALLIES,
     proving_ground: PROVING_ALLIES, training: TRAINING_ALLIES,
   }),
   enemies: Object.freeze({
     standard: SYMMETRIC_ENEMIES, capture_the_flag: SYMMETRIC_ENEMIES, zone_control: SYMMETRIC_ENEMIES, turbo_ball: SYMMETRIC_ENEMIES,
     endless_horde: range(6, 20), frontline_assault: range(4, 14), mars: SYMMETRIC_ENEMIES,
-    juggernaut: SYMMETRIC_ENEMIES, infected: SYMMETRIC_ENEMIES, realistic: SYMMETRIC_ENEMIES, gun_game: SYMMETRIC_ENEMIES, drone: SYMMETRIC_ENEMIES, ac130: range(4, 24), air_support: SYMMETRIC_ENEMIES, combined_arms: SYMMETRIC_ENEMIES,
+    juggernaut: SYMMETRIC_ENEMIES, infected: SYMMETRIC_ENEMIES, realistic: SYMMETRIC_ENEMIES, gun_game: SYMMETRIC_ENEMIES, drone: SYMMETRIC_ENEMIES, ac130: range(4, 24), air_support: SYMMETRIC_ENEMIES, combined_arms: SYMMETRIC_ENEMIES, sword_tanks: SYMMETRIC_ENEMIES,
     proving_ground: PROVING_TARGETS, training: TRAINING_ACTORS,
   }),
   waveSize: range(2, 12),
@@ -1343,12 +1345,49 @@ const TURBO_BALL_AIR_SPIN: AirSpinRules = boostRulesForJump(
 const MARS_AIR_SPIN: AirSpinRules = boostRulesForJump(
   { forwardMps: 8, backMps: 7, sideMps: 9, hopMps: 9.5, charges: 5, cooldownS: 0.35 }, MARS_GRAVITY_OPTIONS.mars.jumpMps);
 
+/** MatchRuleset.stranded: the Horde's strand law, the drop below every enemy that strands a hull (m) and the ring-out's
+ *  window (s). */
+export interface StrandedRules extends StrandLaw {
+  readonly dropM: number; readonly wedgeM: number; readonly wedgeClearM: number; readonly ringoutS: number;
+}
+/**
+ * Sword Tanks' stranded rule (Main's ruling 1, 2026-12-02): a hull more than `dropM` below every live enemy for afterS =
+ * 15 s is stranded (Cliffbridge's gorge stands 35 m under the bridge; a hull knocked into it was 160 s cut off in the
+ * probe). The reach the Horde's law reads is 0 while some enemy stands within dropM above or below, else none: the
+ * Horde's distance progress scuttled hulls on their way round a bend (52 on Cliffbridge, whose sides drive away from each
+ * other to the bridge) and hulls circling a fight (11-25 a match at a 25 m contact). A bot is stranded too when it has
+ * not moved `wedgeM` from where its spell began with no enemy within `wedgeClearM` (wedged alone: Cliffbridge's Abrams
+ * pinned 150 s on the bridge's edge, its unstick cycling; a hull pressed in a melee is no wedge: without the clear the
+ * clause scuttled 30 a match on Verdant; a seat's crew scuttles a wedged hull itself, death-flow-275 R7).
+ */
+export const SWORD_TANKS_STRANDED: StrandedRules = Object.freeze({ afterS: 15, gainM: 0, contactM: 0, dropM: 25, wedgeM: 4,
+  wedgeClearM: 15, ringoutS: 5 });
+
+/**
+ * Sword Tanks' blade (sword-tanks-281; owner 2026-12-02, the design approved as written): 5.2 m out from the gun's
+ * trunnion on every hull (it replaces the barrel; about 6.5-7 m from the turret ring on an MBT), traced at 8 points from
+ * 0.2 m out. One traverse for every hull, 180°/s:
+ * the fleet's own runs 0-84°/s (median 40°/s, a 5 m/s tip), at 180°/s the tip moves at 20 m/s. A strike costs
+ * 0.20 · ((v − 6) / 14)² of max hit points on a side (front 0.5, rear and roof 1.5), at most 0.6: a full-rate swing to the
+ * side 20 %, to the rear 30 %, into the glacis 10 %, a still blade nothing, a boosted lunge-stab (35 m/s and over) the cap.
+ */
+export const SWORD_TANKS_SWORD: SwordRules = Object.freeze({
+  lengthM: 5.2, guardM: 0.2, samples: 8, traverseDegS: 180, pitchDegS: 90, pitchMinDeg: -15, pitchMaxDeg: 20,
+  floorMps: 6, spanMps: 14, baseShare: 0.2, maxShare: 0.6,
+  zones: Object.freeze({ front: 0.5, side: 1, rear: 1.5, roof: 1.5 }),
+  stallS: 0.25, rehitS: 0.4, clashM: 0.3, clashCooldownS: 0.3, clashReboundDeg: 12, clashShoveMps: 3, knockShare: 0.35,
+  maxSweepM: 12,
+});
+
 /** Turbo Ball: arcade rebounds at 0.6 g, a single 13 m/s jump lands free, walls at 1.85× speed cost less per kJ. */
 const TURBO_PHYSICS: RulesetPhysics = Object.freeze({
   restitution: 0.28, bounceMinMps: 1.5, bounceMaxHeightM: LANDING_HOP_MAX_M, airAngularDrag: 0.9, airAngularSpeedMax: 1.4,
   launchCeilingMps: 45, fallMinMps: 15, fallHpPerKj: 0.12,
   impactMinMps: 9, impactHpPerKj: 0.05, ramScale: 1, ramRestitution: 0.5,
 });
+/** Sword Tanks (sword-tanks-281): Turbo Ball's physics, the ram's pool at 0.4 so the blade decides a fight and a ram
+ *  mostly shoves (the bot-match probe at 1: 30 ram kills to 40 blade kills over four seeds). */
+const SWORD_PHYSICS: RulesetPhysics = Object.freeze({ ...TURBO_PHYSICS, ramScale: 0.4 });
 /** Mars: a small, bounded landing rebound; the full 9.5 m/s rocket jump still lands free. */
 const MARS_PHYSICS: RulesetPhysics = Object.freeze({
   restitution: 0.30, bounceMinMps: 1.2, bounceMaxHeightM: LANDING_HOP_MAX_M, airAngularDrag: 0.8, airAngularSpeedMax: 1.2,
@@ -1367,6 +1406,8 @@ export interface MatchRuleset {
    */
   readonly infection?: { readonly infectedSpeed: number; readonly survivorHpScale: number; readonly infectedHpScale: number; readonly infectedReloadScale: number; readonly hunt: boolean };
   readonly gunGame?: { readonly killsPerWeapon: number };
+  /** Sword Tanks (sword-tanks-281): every hull's blade, its traverse, its damage law and its clash (sim/swordBlades.ts). */
+  readonly sword?: SwordRules;
   readonly aerial?: 'drone' | 'gunship';
   /** Air Support: the support points and the airstrikes (AIR_SUPPORT_RULES; sim/airSupport.ts). */
   readonly airSupport?: AirSupportRules;
@@ -1482,6 +1523,18 @@ export interface MatchRuleset {
   readonly middleReserve?: { readonly kind: 'kickoff' | 'extraction'; readonly radiusM: number; readonly reliefM: number; readonly arena?: boolean };
   /** The bots' routes are pushed toward the mode's objective (sim/modeRoutePush.ts); Standard's hunt on their own. */
   readonly routePush?: boolean;
+  /**
+   * A close deployment (sword-tanks-281): the sides' centres this far apart on the map's own axis, each side a compact
+   * block, its slots on the spawn law's ground (sim/deployment.ts closeFrame through sim/matchPlacement.ts); absent, the
+   * map's own deployment.
+   */
+  readonly deploymentGapM?: number;
+  /**
+   * The stranded hull (sword-tanks-281; sim/strandTracker.ts, the Horde's law): a hull that comes no `gainM` nearer any
+   * live enemy (3D) while farther than `contactM` from all of them for `afterS` is scuttled and respawns; the enemy that
+   * struck it within `ringoutS` before its stranding began takes the kill as a ring-out. Absent: no hull is stranded.
+   */
+  readonly stranded?: StrandedRules;
   /** The proving ground's range: the firing line, the lanes, the reference plates and the moving-target option. */
   readonly provingGround?: ProvingGroundRules;
   /** The training battle (273): its ground, loaner, seed, start and scenes' hulls are sim/trainingGround.ts TRAINING_RULES,
@@ -1528,7 +1581,7 @@ export interface WatchRules {
 }
 export const WATCH_RULES: WatchRules = Object.freeze({
   modes: Object.freeze(['standard', 'capture_the_flag', 'zone_control', 'turbo_ball', 'endless_horde', 'frontline_assault',
-    'mars', 'juggernaut', 'infected', 'realistic', 'gun_game', 'drone', 'air_support', 'combined_arms'] as const),
+    'mars', 'juggernaut', 'infected', 'realistic', 'gun_game', 'drone', 'air_support', 'combined_arms', 'sword_tanks'] as const),
   takeControl: true,
   deathHoldS: 1.6,
   takenDeathS: 3.5,
@@ -1730,6 +1783,9 @@ const HORDE_ALLY_DOCTRINE: Partial<BotDoctrine> = Object.freeze({
 // the infected keep firing at range on the way in (a zombie's long shot is wasted; the infected's is pressure) and lay
 // on the survivor their pack already shoots (gameplay-modes-233: packFire, with infectionBots.packPullM)
 const INFECTED_DOCTRINE: Partial<BotDoctrine> = Object.freeze({ ...RUSH_DOCTRINE, hitReactions: 'angle', claimRangeM: null, packFire: 0.5 });
+// Sword Tanks (sword-tanks-281): every side hunts (no gun to hold a band for, no cover to duck to, nothing to fall back
+// on); inside the sword drive's reach the melee layer takes the hull (game/botSword.ts)
+const SWORD_DOCTRINE: Partial<BotDoctrine> = Object.freeze({ ...RUSH_DOCTRINE, hitReactions: 'none', claimRangeM: null, searchRouting: 'live' });
 const SURVIVOR_DOCTRINE: Partial<BotDoctrine> = Object.freeze({
   missionOwnsRoute: true,
   openingRead: false, conserveRounds: false, fallbackScale: 0.5, hitReactions: 'angle', stalemateSilentS: 6,
@@ -1978,6 +2034,17 @@ const BASE_RULESETS: Readonly<Record<GameModeId, MatchRuleset>> = Object.freeze(
   gun_game: Object.freeze({ ...STANDARD, mode: 'gun_game', scoresKills: true, respawnS: 4, ammo: 'unlimited', timeLimitS: 900,
     gunGame: Object.freeze({ killsPerWeapon: 2 }) }),
   drone: Object.freeze({ ...STANDARD, mode: 'drone', scoresKills: true, ...DRONE_LAUNCH_PART, respawnS: 6, timeLimitS: 600, scoreTarget: 20 }),
+  // Sword Tanks (sword-tanks-281; owner 2026-12-02: "tanks have swords and fight like dynamic sword tanks ... borrow turbo
+  // ball boosts"): blades only (the blade replaces the barrel; no gun, rounds, equipment or consumables), Turbo Ball's
+  // physics, jump, Turbo and boosts at 1.5× speed (melee needs reach time), five a side, kills to 20 on a seven-minute
+  // clock, 4 s respawns; modules never break, as in Turbo Ball. The blade's law: SWORD_TANKS_SWORD, sim/swordBlades.ts.
+  sword_tanks: Object.freeze({
+    ...STANDARD, mode: 'sword_tanks', scoresKills: true, scoreTarget: 20, gravityScale: 0.6, physics: SWORD_PHYSICS,
+    speedMultiplier: 1.5, ammo: 'unlimited', equipmentSlots: 0, consumables: false, criticalDamage: false,
+    jumpMps: TURBO_BALL_JUMP_MPS, turbo: TURBO_BALL_TURBO, airSpin: TURBO_BALL_AIR_SPIN, respawnS: 4, timeLimitS: 420,
+    destruction: DESTRUCTION_OFF, allies: 4, enemies: 5, sword: SWORD_TANKS_SWORD, deploymentGapM: 200, stranded: SWORD_TANKS_STRANDED,
+    bots: Object.freeze({ alpha: SWORD_DOCTRINE, bravo: SWORD_DOCTRINE }),
+  }),
   ac130: Object.freeze({ ...STANDARD, mode: 'ac130', scoresKills: true,
     middleReserve: Object.freeze({ kind: 'extraction', radiusM: 30, reliefM: 7 }), aerial: 'gunship', allies: 4, enemies: 12, alwaysVisible: true, equipmentBan: SCOUTING_OFF,
     ammo: 'unlimited', consumables: false, timeLimitS: 480, timeout: 'defeat',
@@ -2016,7 +2083,7 @@ export function rulesetObjectiveAxisM(ruleset: Pick<MatchRuleset, 'flagPitch' | 
 
 /** Score targets the modes play to (kept here so rule cards and controller agree). */
 export const RULESET_SCORE_TARGETS: Readonly<Record<string, number>> = Object.freeze({
-  capture_the_flag: 3, zone_control: 750, turbo_ball: 5, mars: 750, drone: 20,
+  capture_the_flag: 3, zone_control: 750, turbo_ball: 5, mars: 750, drone: 20, sword_tanks: 20,
   // Air Support's battle part plays to its own target (AIR_SUPPORT_SCORE_TARGET), and so does every mode composed with it
   air_support: AIR_SUPPORT_SCORE_TARGET, combined_arms: AIR_SUPPORT_SCORE_TARGET,
 });
@@ -2035,7 +2102,7 @@ function arrangementFieldApplies(mode: GameModeId | string, field: ArrangementCh
 }
 /** The winning score's clamp per mode (the authority applies it; Deploy offers only values inside it). */
 const SCORE_TARGET_RANGES: Readonly<Record<string, readonly [number, number]>> = Object.freeze({
-  capture_the_flag: [1, 9], turbo_ball: [1, 15], drone: [5, 100],
+  capture_the_flag: [1, 9], turbo_ball: [1, 15], drone: [5, 100], sword_tanks: [5, 50],
 });
 const SCORE_TARGET_RANGE: readonly [number, number] = [100, 2000];
 const RESPAWN_RANGE: readonly [number, number] = [2, 15];
@@ -2043,7 +2110,7 @@ const WAVE_STEP_RANGE: readonly [number, number] = [0, 3];
 const HOLD_RANGE: readonly [number, number] = [10, 60];
 /** The values Deploy offers before a mode's own default joins them (each inside its clamp). */
 const OFFERED_SCORE_TARGETS: Readonly<Record<string, readonly number[]>> = Object.freeze({
-  capture_the_flag: [1, 3, 5, 7, 9], turbo_ball: [3, 5, 7, 10, 15], drone: [5, 10, 20, 30, 50],
+  capture_the_flag: [1, 3, 5, 7, 9], turbo_ball: [3, 5, 7, 10, 15], drone: [5, 10, 20, 30, 50], sword_tanks: [5, 10, 20, 30, 50],
 });
 const OFFERED_SCORE_TARGET = [250, 500, 750, 1000, 1500, 2000];
 const OFFERED_RESPAWN_S = [2, 3, 6, 10, 15];
@@ -2284,6 +2351,11 @@ export function rulesetPhysicsAt(mode: GameModeId, gravityScale: number): Rulese
   if (mode !== 'mars') return physics;
   const gravity = MARS_GRAVITY_IDS.find((id) => Math.abs(MARS_GRAVITY_OPTIONS[id].gravityScale - gravityScale) < 1e-3);
   return gravity ? gravityPhysics(physics, gravity) : physics;
+}
+
+/** A mode's close deployment (MatchRuleset.deploymentGapM), or null for the map's own: the placement reads it by mode. */
+export function deploymentGapFor(mode: GameModeId | string | null | undefined): number | null {
+  return BASE_RULESETS[mode as GameModeId]?.deploymentGapM ?? null;
 }
 
 /** The battlefield a mode plays whatever the player picked, or null for any: the proving ground's range is laid out for
@@ -2541,7 +2613,8 @@ export function rulesetLines(ruleset: MatchRuleset): RulesetLine[] {
   if (ruleset.damageScale !== 1) line('damage', { value: percent(ruleset.damageScale) });
   if (ruleset.reloadScale !== 1) line('reload', { value: percent(1 / ruleset.reloadScale) });
   if (ruleset.ammo === 'he_only') line('ammoHeOnly');
-  if (ruleset.ammo === 'unlimited') line('ammoUnlimited');
+  // (Sword Tanks has no gun: its unlimited class only makes every cache a repair, so the card claims no rounds)
+  if (ruleset.ammo === 'unlimited' && !ruleset.sword) line('ammoUnlimited');
   if (ruleset.equipmentSlots === 0) line('noEquipment');
   else if (ruleset.equipmentSlots < 3) line('equipmentSlots', { value: String(ruleset.equipmentSlots) });
   if (!ruleset.consumables) line('noConsumables');

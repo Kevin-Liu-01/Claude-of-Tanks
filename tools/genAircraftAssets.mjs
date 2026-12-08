@@ -7,12 +7,13 @@
 //   node tools/with-capture-lock.mjs --lock-class=render -- node tools/genAircraftAssets.mjs [--ids=ac130] [--out=public/icons]
 // (notices-276) It also renders the aircraft the battle notices picture (previewVehicles.ts RENDERED_AIRCRAFT: the A-10, the
 // F-16, the drone), in the same studio and framing; those get no hero card.
+// (arch-35) --check: no browser. Each aircraft is built in Node and its exterior fingerprint held to the geometryHash its
+// files were rendered from, every recorded file and thumbnail to its sha256, and the manifest to the rendered roster
+// (tools/generated-freshness.selftest.mjs). A moved airframe reads its files stale.
 // First-party tooling: Kevin B. Liu (NOTICE.md).
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import puppeteer from 'puppeteer';
-import { createServer } from 'vite';
 import { launchGuardedBrowser } from './browser-launch.mjs';
 import { uniqueIds } from './id-list.mjs';
 import { filterPublishedImage } from './media-r5/master-filter.mjs';
@@ -27,6 +28,34 @@ for (const id of ids) if (!RENDERED_AIRCRAFT_IDS.includes(id)) throw new Error(`
 const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex');
 const manifestPath = resolve(outDir, AIRCRAFT_ASSETS_FILE);
 const previous = (() => { try { return JSON.parse(readFileSync(manifestPath, 'utf8')); } catch { return null; } })();
+
+if (process.argv.includes('--check')) {
+  const { buildPreviewAircraft } = await import('../src/game/previewAircraftBuild.ts');
+  const { exteriorFingerprint } = await import('../src/vehicles/tankAssets.ts');
+  const stale = [];
+  const recorded = previous?.aircraft ?? {};
+  const listed = Object.keys(recorded).sort(), rendered = [...RENDERED_AIRCRAFT_IDS].sort();
+  if (JSON.stringify(listed) !== JSON.stringify(rendered)) stale.push(`the manifest lists ${listed.join(',')}, not the rendered ${rendered.join(',')}`);
+  for (const id of RENDERED_AIRCRAFT_IDS) {
+    const row = recorded[id];
+    if (!row) continue;
+    const built = await buildPreviewAircraft(id);
+    const hash = exteriorFingerprint(built?.root ?? built);
+    built?.dispose?.();
+    if (hash !== row.geometryHash) stale.push(`${id}: its airframe builds to ${hash}, its files were rendered from ${row.geometryHash}`);
+    for (const asset of Object.values(row.assets ?? {}).flatMap((entry) => [entry, ...(entry.thumbnail ? [entry.thumbnail] : [])])) {
+      let bytes = null;
+      try { bytes = readFileSync(resolve(outDir, asset.file)); } catch { /* absent */ }
+      if (!bytes) stale.push(`${asset.file} absent`);
+      else if (sha256(bytes) !== asset.sha256) stale.push(`${asset.file} is not the file its manifest records`);
+    }
+  }
+  if (stale.length) { console.error(`[aircraft-assets] stale (render under the capture lock):\n  ${stale.join('\n  ')}`); process.exit(1); }
+  console.log(`[aircraft-assets] ${rendered.length} aircraft current: each airframe builds to its recorded geometryHash, every file is its recorded bytes`);
+  process.exit(0);
+}
+const { default: puppeteer } = await import('puppeteer');
+const { createServer } = await import('vite');
 
 const viteCacheDir = resolve('/tmp', `cot-aircraft-vite-${process.pid}`);
 const server = await createServer({

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 import { fileURLToPath } from 'node:url';
 import { ledgerSiteKeys } from './spare-track-digest.mjs';
 
@@ -78,9 +78,9 @@ try {
   fs.writeFileSync(L, JSON.stringify({ ...committed, rows }, null, 1) + '\n');
   const receipt = (mode, ...extra) => {
     const out = path.join(T, `${mode}.json`);
-    const r = spawnSync(process.execPath, ['--max-old-space-size=4096', path.join(ROOT, 'tools/spare-track-placement-check.mjs'),
+    const r = spawnBudgeted(process.execPath, ['--max-old-space-size=4096', path.join(ROOT, 'tools/spare-track-placement-check.mjs'),
       `--wt=${T}`, `--ids=${IDS.join(',')}`, `--ledger=${L}`, `--${mode}`, `--json=${out}`, ...extra],
-    { encoding: 'utf8', timeout: 900000 });
+    { encoding: 'utf8', budgetS: 900 });
     assert.ok(fs.existsSync(out), `the ${mode} run reports\n${r.stdout}${r.stderr}`);
     return { ...r, problems: JSON.parse(fs.readFileSync(out, 'utf8')).problems };
   };

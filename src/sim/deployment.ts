@@ -95,18 +95,28 @@ export function deploymentFrame(spawns: DeploymentSpawns): DeploymentFrame {
   if (kind === 'arc') {
     base = pads.map((pad) => ({ x: pad.x, z: pad.z, yaw: pad.yaw ?? facingAlpha(pad) }));
   } else {
-    // the 4 + 3 block, built at alpha's pad facing bravo's anchor (vehicle right = (cos yaw, -sin yaw)), then rotated
-    const yaw = detMath.atan2(-forward.x, -forward.z);
-    const sin = detMath.sin(yaw), cos = detMath.cos(yaw), s = DEPLOYMENT_SLOT_SPACING_M;
-    const rows: (readonly [number, number])[] = [
-      [-1.5 * s, 0], [-0.5 * s, 0], [0.5 * s, 0], [1.5 * s, 0],
-      [-s, 0.9 * s], [0, 0.9 * s], [s, 0.9 * s],
-    ];
-    base = rows.map(([right, back]) => rotateAboutPivot(pivot, {
-      x: alpha.x + right * cos - back * sin, z: alpha.z - right * sin - back * cos, yaw,
-    }));
+    base = blockBase(alpha, pivot, forward);
   }
-  // slot order in bravo's frame: most central, then forward, then right (rounded so float noise never breaks a tie)
+  return freezeFrame(kind, pivot, alpha, bravo, forward, base);
+}
+
+/** The 4 + 3 block, built at alpha's anchor facing bravo's (vehicle right = (cos yaw, -sin yaw)), then rotated: bravo's. */
+function blockBase(alpha: DeploymentPoint, pivot: DeploymentPoint, forward: DeploymentPoint): DeploymentSlot[] {
+  const yaw = detMath.atan2(-forward.x, -forward.z);
+  const sin = detMath.sin(yaw), cos = detMath.cos(yaw), s = DEPLOYMENT_SLOT_SPACING_M;
+  const rows: (readonly [number, number])[] = [
+    [-1.5 * s, 0], [-0.5 * s, 0], [0.5 * s, 0], [1.5 * s, 0],
+    [-s, 0.9 * s], [0, 0.9 * s], [s, 0.9 * s],
+  ];
+  return rows.map(([right, back]) => rotateAboutPivot(pivot, {
+    x: alpha.x + right * cos - back * sin, z: alpha.z - right * sin - back * cos, yaw,
+  }));
+}
+
+/** The frame, its base in slot order in bravo's frame: most central, then forward, then right (rounded so float noise
+ *  never breaks a tie). */
+function freezeFrame(kind: DeploymentFrame['kind'], pivot: DeploymentPoint, alpha: DeploymentPoint, bravo: DeploymentPoint,
+  forward: DeploymentPoint, base: DeploymentSlot[]): DeploymentFrame {
   const key = (slot: DeploymentSlot) => {
     const dx = slot.x - bravo.x, dz = slot.z - bravo.z;
     return { lateral: Math.round((dx * forward.z - dz * forward.x) * 1e6) / 1e6, ahead: Math.round((dx * forward.x + dz * forward.z) * 1e6) / 1e6 };
@@ -117,6 +127,25 @@ export function deploymentFrame(spawns: DeploymentSpawns): DeploymentFrame {
   });
   return Object.freeze({ kind, pivot: Object.freeze(pivot), anchors: Object.freeze({ alpha, bravo }),
     forward: Object.freeze(forward), base: Object.freeze(base.map((slot) => Object.freeze(slot))) });
+}
+
+/**
+ * A close deployment (sword-tanks-281; MatchRuleset.deploymentGapM): the map's frame with both anchors pulled along its
+ * axis to `gapM` apart about the same pivot, each side in the 4 + 3 block (an authored arc spreads a side over hundreds
+ * of metres; a melee wants the side together). The pivot and the axis are the map's, so the sides stay on their own
+ * halves and the rotation law holds; the slots are then moved onto valid ground by the same searches. A frame already
+ * closer than `gapM` is kept. `shiftM` moves the pivot across the axis (both sides with it): a map whose mirrored ground
+ * on the axis is taken by its buildings or its relief deploys beside it (sim/matchPlacement.ts tries a few).
+ */
+export function closeFrame(frame: DeploymentFrame, gapM: number, shiftM = 0): DeploymentFrame {
+  const { forward } = frame;
+  const half = detMath.hypot(frame.anchors.alpha.x - frame.pivot.x, frame.anchors.alpha.z - frame.pivot.z);
+  if (!(gapM > 0) || half <= gapM / 2) return frame;
+  // the pivot moved `shiftM` across the axis (its right: (forward.z, -forward.x)): both sides with it, still rotations
+  const pivot = { x: frame.pivot.x + forward.z * shiftM, z: frame.pivot.z - forward.x * shiftM };
+  const alpha = { x: pivot.x + forward.x * gapM / 2, z: pivot.z + forward.z * gapM / 2 };
+  const bravo = { x: pivot.x - forward.x * gapM / 2, z: pivot.z - forward.z * gapM / 2 };
+  return freezeFrame('block', pivot, alpha, bravo, { ...forward }, blockBase(alpha, pivot, forward));
 }
 
 /** Bravo's nominal slot k: a base slot, or one spacing behind a base slot per round past the base. */

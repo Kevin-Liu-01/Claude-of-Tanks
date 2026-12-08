@@ -124,6 +124,7 @@ export function hullFittings(P: TankBuilderPort, mark: Strv103Mark): void {
     for (const [z0, z1] of [[-2.10, -0.42], [-0.36, 0.84], [0.90, 2.10]]) {
       const seg = new THREE.Mesh(cylZ(0.019, z1 - z0, P.q ? 12 : 8), P.mats.dark);
       seg.name = 'strv103_side_tow_rope_segment';
+      P.disposables.push(seg.geometry);
       seg.position.set(ropeX - 0.019, 1.54, (z0 + z1) / 2);
       seg.castShadow = true; seg.receiveShadow = true;
       rope.add(seg);

@@ -35,6 +35,7 @@ import { buildType74Family } from './type74Family.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import type { VehicleProfileRecord } from '../profileBuilderAdapter.ts';
 import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
+import { stationOnSweptRiser, stationSweptPocket, stockBoxesWithPocket } from '../stationSweptFloor.ts';
 import { drainTankBuild, steppedBuilder, withBuildSteps, type TankProfileBuild } from '../tankBuildCooperation.ts';
 import { arieteLampCluster, arieteSideLouvre } from './arieteMkParts.ts';
 import { arieteDriverHatch, arieteGlacisGrille, arieteHatch, arietePanoHead, arieteTowClevis, arieteTurmsSight, arieteVentDome,
@@ -1795,7 +1796,8 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
     // bridges brow to cap at the 2.13w line, clamp-frame plan footprint
     // (x ±0.26 — no new plan extreme), tube passes through like the frame.
     gunHousing('turret', box(0.52, 0.194, 0.10), 0, 0.433, 2.155);
-    gunHousing('turretDark', cylZ(0.14, 0.05, 14), 0, 0.25, 3.02);               // §B3.1 thermal-sleeve clamp ring at the root exit
+    // §B3.1 thermal-sleeve clamp ring at the root exit, on the bore at y .27 (gun-collar-fleet-280: it stood 20 mm under it)
+    gunHousing('turretDark', cylZ(0.14, 0.05, 14), 0, 0.27, 3.02);
     // §B3.1 GUN-RUN TELLS (owner directive 2026-08-06 — no bare prisms on the
     // gun run): the root collar + chin stack read as plain cuboids at 1x. The
     // real CN120-26 root wears a bolted face frame with the tube passing a
@@ -1993,14 +1995,16 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
       if (!centeredRoofStations) {
         // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): a working station
         // 267 round 5 (both critics, critic7: "a thin MG on a tiny stalk; the photos show a low black remote weapon
-        // station box with the gun on it", 6954, pic-3): the gun stands 3 cm lower on a stub column (the shared pintle's
-        // negative riser, as deep as its cradle's sweep allows) inside an open black housing, the station's stock: a
-        // turntable plate, side walls 2 cm outside the gun's width (pitch never moves a part sideways), a back wall
-        // behind its furthest recoiled reach and a lip under the barrel's lowest pass
+        // station box with the gun on it", 6954, pic-3): the gun stands low inside an open black housing, the station's
+        // stock: a turntable plate, side walls 2 cm outside the gun's width (pitch never moves a part sideways), a back
+        // wall behind its furthest recoiled reach and a lip under the barrel's lowest pass. fleet-reds-281 (Main, 12-02):
+        // the riser is the lowest its own swing allows (5 mm over the plate within 0.20 m; stationSweptFloor.ts), not a
+        // hand-picked -3 cm that swung the receiver 5.2 cm into the roof at 43 deg; the walls rise with it.
+        const { station: anf1, liftM: anf1Lift } = stationOnSweptRiser((riser) => FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', tone: 'dark',
+          elev: -0.18, seed: 11, scale: 0.78, ammo: true, barrelBridge: true, working: true, ridingCradle: true, riser }),
+        { riser: -0.03, standY: 0.020, clearanceM: 0.005, radius: 0.20 });
         const finishAnf1 = captureAuxiliaryStock(P, 'leclercRoofAnf1');
-        rwsHousing(P, -0.85, 0.610, 0.413, -0.083, 0.113, 0.18, -0.30, 0.20, 0.04, true);
-        const anf1 = FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', tone: 'dark', elev: -0.18, seed: 11, scale: 0.78, ammo: true, barrelBridge: true,
-          working: true, ridingCradle: true, riser: -0.03 });
+        rwsHousing(P, -0.85, 0.610, 0.413, -0.083, 0.113, 0.18 + anf1Lift, -0.30, 0.20, 0.04, true);
         anf1.name = 'leclercRoofAnf1';
         anf1.position.set(-0.85, 0.610, 0.413);
         anf1.userData.roofContactY = 0.610;
@@ -2159,7 +2163,7 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
     // the housing apart or leaves selected faces behind.
     trunnionRoll(P, 0.21, 0.68);
     gunHousing('turret', box(0.92, 0.62, 0.85), 0, 0.34, 1.05);                 // complete marked backplate, restored and pitch-owned
-    P.addGunExtraDark(cylZ(0.12, 0.06, 14), 0, 0, 0.985);                        // §B3.1 dust-boot ring where the tube exits the plate face (r 0.12 < the 0.132 junction collar — interior to the priced sleeve band)
+    // gun-collar-fleet-280 (Main 2026-12-01): the §B3.1 dust-boot ring at the plate face is gone; no census camera saw it.
     // 266 (both photo critics: "no canvas sock around the barrel root"): the Saumur Leclercs' gun sock, canvas from the
     // housing face 0.38 m out along the tube, gathered in two folds.
     // 267 round 3 (both critics, critic2: "no canvas boot at the gun root"): the sock sat behind the housing's face, inside
@@ -2187,13 +2191,13 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
     P.addGunExtra(cylZ(0.126, 0.17, 12), 0, -0.02, 3.50);
     // §B3.1 thermal-sleeve SECTION CLAMP RINGS (photo round, read 3: sleeve
     // sections + clamp rings on the F1 tube). r 0.105 tops 1.975w < the
-    // priced 1.994 tube line; on the bare tube runs between the collars.
-    P.addGunExtraDark(cylZ(0.105, 0.035, 12), 0, -0.005, 1.60);
+    // priced 1.994 tube line; on the bare tube runs between the collars, on the bore (gun-collar-fleet-280: was 5 mm under).
+    P.addGunExtraDark(cylZ(0.105, 0.035, 12), 0, 0, 1.60);
   };
   buildLeclercMarkingsStage2();
   yield 'buildLeclercMarkingsStage2';
   const buildLeclercGunStage1 = (): void => {
-    P.addGunExtraDark(cylZ(0.105, 0.035, 12), 0, -0.014, 3.15);
+    // gun-collar-fleet-280 (Main 2026-12-01): the dark collar at 3.15 is gone; no census camera saw it.
     // muzzle drum + evac HELD UNDER the 12% side body filter (0.296 band on
     // the 2.52 build): a 0.33-band muzzle collar made hullLengthM read the
     // whole gun as body (9.44 incident this round).
@@ -2444,10 +2448,9 @@ function buildAMX56(P: MiscBuilderPort): void {
   // clamps, all gun-owned.
   P.addGunExtra(box(1.02, 0.22, 0.32), 0, -0.02, 0.78);
   // 267 (Sonnet, round 3: "the gun root ring is oversized, a fat round collar around the tube"): the dark root torus is
-  // gone; the sock and the housing carry the root.
-  for (const z of [1.55, 2.42, 3.34, 4.28, 5.06]) {
-    P.addGunExtraDark(cylZ(0.112, 0.035, 12), 0, 0, z);
-  }
+  // gone; the sock and the housing carry the root. gun-collar-fleet-280: the thermal-section clamps are gone, the four
+  // at 2.42-5.06 seen by no census camera (Main 2026-12-01), the root one at 1.55 inside the housing but for an 18 mm
+  // sliver under its lower face (Main 2026-12-02: a defect, not detail).
   // 267 round 4 (both critics, critic6: "a large rectangular box sits on the barrel one muzzle-length behind the muzzle;
   // the real barrel has only a plain thickened muzzle collar"): the top-mounted muzzle-reference unit is gone.
 
@@ -2463,15 +2466,20 @@ function buildAMX56(P: MiscBuilderPort): void {
   // black box with the gun close on top"): a stub column (the shared pintle's negative riser), the shield down with the
   // gun; (round 5c) the base and body in detail paint, as the housing
   P.add('turretDetail', cylY(0.24, 0.24, 0.08, 16), amxRwsX, 0.792, amxRwsZ);
-  P.add('turretDetail', box(0.40, 0.18, 0.38), amxRwsX, 0.922, -0.25);
+  // fleet-reds-281 (Main, 12-02): the gun first, then the body with a pocket 5 mm clear of its swing (its receiver swung
+  // 1.2 cm into the top at full elevation; stationSweptFloor.ts); the station stands at (amxRwsX, 1.012, -0.23)
+  const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'heavy', tone: 'dark', elev: 0.06, seed: 56, scale: 0.82, ammo: true,
+    remoteControlled: true, ridingCradle: true, riser: -0.035 });
+  const mgPocket = stationSweptPocket(mg, { topY: 0, clearanceM: 0.005, over: { x0: -0.20, x1: 0.20, z0: -0.21, z1: 0.17 } });
+  for (const b of stockBoxesWithPocket({ w: 0.40, h: 0.18, d: 0.38, x: amxRwsX, y: 0.922, z: -0.25 }, mgPocket, [amxRwsX, 1.012, -0.23])) {
+    P.add('turretDetail', box(b.w, b.h, b.d), b.x, b.y, b.z);
+  }
   P.add('turretGlass', box(0.15, 0.10, 0.025), amxRwsX, 0.942, -0.04);
   // release 230: the receiver's front swept 4 cm into the shield's top edge from full depression to 2 degrees of
   // elevation; it passes through an embrasure 124 mm wide and 44 mm deep
   embrasuredShield(P, 0.52, 0.30, 0.045, amxRwsX, 1.052 - 0.035, -0.025, -0.16, 0.124, 0.044);
   rwsHousing(P, amxRwsX, 1.012, -0.23, -0.165, 0.110, 0.215, -0.21, 0.17, 0, false, false);
   {
-    const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'heavy', tone: 'dark', elev: 0.06, seed: 56, scale: 0.82, ammo: true,
-      remoteControlled: true, ridingCradle: true, riser: -0.035 });
     mg.name = 'amx56RoofRwsGun';
     mg.position.set(amxRwsX, 1.012, -0.23);
     mg.userData.mountContactY = 1.012;
@@ -3138,7 +3146,7 @@ function buildType90Gun(P: MiscBuilderPort): void {
   }
   P.addGunExtra(box(1.08, 0.48, 0.28), 0, 0, 0.05);                            // THE MANTLET PLATE: x ±0.54 (tucked under the ±0.56 brow), y 1.446..1.926 w on the 1.42..1.95 face, z_w 1.21..1.49
   P.addGunExtra(box(1.02, 0.44, 0.03), 0, 0, 0.205);                           // the proud FLAT FACE plate (the boxy Kyū-maru tell, z_w 1.49..1.52)
-  P.addGunExtraDark(cylZ(0.105, 0.05, 14), 0, 0, 0.235);                       // dark tube-exit collar on the face
+  // gun-collar-fleet-280 (Main 2026-12-01): the dark tube-exit collar on the face is gone; no census camera saw it.
   P.addGunExtraDark(torus(0.128, 0.020, 14), 0, 0, 0.265);                     // canvas bellows ring at the tube/plate junction (§B3 tell)
   P.addGunExtraDark(cylZ(0.030, 0.10, 8), 0.36, 0.105, 0.20);                  // coax port through the face (right of the bore, both marks' precedent)
   P.addGunExtraDark(box(0.085, 0.055, 0.06), 0.36, 0.155, 0.17);               // coax hood
@@ -4028,7 +4036,7 @@ function* buildAMX30Steps(P: MiscBuilderPort, b2: boolean): TankProfileBuild {
   const gunRadius = b2 ? 0.106 : 0.103;                                        // clean F1 tube: no evac, no sleeve
   const buildAMX30GunStage1 = (): void => {
     buildGun(P, { len: gunLen, r: gunRadius, sleeve: false, evac: null, collar: false, baseR: 0.165 });
-    P.addGunExtraDark(cylZ(gunRadius + 0.010, 0.035, 12), 0, 0, 2.62);           // jacket seam rings
+    // jacket seam ring (gun-collar-fleet-280, Main 2026-12-01: its twin at 2.62 was seen by no census camera and is gone)
     P.addGunExtraDark(cylZ(gunRadius + 0.010, 0.035, 12), 0, 0, 3.86);
     muzzleBore(P, gunRadius, gunLen - 0.02);                                     // §B3.1 muzzle bore
     if (b2) {

@@ -398,14 +398,44 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [1.77,0.431,0.2],
-          [1.874,0.431,-3.3],
-          [1.902,1.006,-3.3],
-          [1.798,1.006,0.2]
+          [1.791,0.431,0.2],
+          [1.792,0.431,-1.22],
+          [1.807,1.006,-1.22],
+          [1.806,1.006,0.2]
         ]
       },
       {
         "hitboxId": "H24",
+        "name": "skirt_rubber_R",
+        "physicalMm": 8,
+        "keMm": 8,
+        "ceMm": 8,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.876,0.718,-2.26],
+          [1.876,1.006,-2.26],
+          [1.876,1.006,-1.22],
+          [1.876,0.718,-1.22]
+        ]
+      },
+      {
+        "hitboxId": "H25",
+        "name": "skirt_rubber_R",
+        "physicalMm": 8,
+        "keMm": 8,
+        "ceMm": 8,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.876,0.918,-3.3],
+          [1.876,1.006,-3.3],
+          [1.876,1.006,-2.26],
+          [1.876,0.918,-2.26]
+        ]
+      },
+      {
+        "hitboxId": "H26",
         "name": "skirt_rubber_L",
         "physicalMm": 8,
         "keMm": 8,
@@ -413,14 +443,44 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [-1.868,0.431,-3.3],
-          [-1.758,0.431,0.2],
-          [-1.786,1.006,0.2],
-          [-1.896,1.006,-3.3]
+          [-1.87,0.918,-2.26],
+          [-1.87,1.006,-2.26],
+          [-1.87,1.006,-3.3],
+          [-1.87,0.918,-3.3]
         ]
       },
       {
-        "hitboxId": "H25",
+        "hitboxId": "H27",
+        "name": "skirt_rubber_L",
+        "physicalMm": 8,
+        "keMm": 8,
+        "ceMm": 8,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.87,0.718,-1.22],
+          [-1.87,1.006,-1.22],
+          [-1.87,1.006,-2.26],
+          [-1.87,0.718,-2.26]
+        ]
+      },
+      {
+        "hitboxId": "H28",
+        "name": "skirt_rubber_L",
+        "physicalMm": 8,
+        "keMm": 8,
+        "ceMm": 8,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.781,0.431,-1.22],
+          [-1.78,0.431,0.2],
+          [-1.795,1.006,0.2],
+          [-1.796,1.006,-1.22]
+        ]
+      },
+      {
+        "hitboxId": "H29",
         "name": "track_R",
         "physicalMm": 20,
         "keMm": 20,
@@ -435,7 +495,7 @@
         ]
       },
       {
-        "hitboxId": "H26",
+        "hitboxId": "H30",
         "name": "track_L",
         "physicalMm": 20,
         "keMm": 20,
@@ -450,7 +510,7 @@
         ]
       },
       {
-        "hitboxId": "H27",
+        "hitboxId": "H31",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -465,7 +525,7 @@
         ]
       },
       {
-        "hitboxId": "H28",
+        "hitboxId": "H32",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -480,7 +540,7 @@
         ]
       },
       {
-        "hitboxId": "H29",
+        "hitboxId": "H33",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -496,7 +556,7 @@
         ]
       },
       {
-        "hitboxId": "H30",
+        "hitboxId": "H34",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -511,7 +571,7 @@
         ]
       },
       {
-        "hitboxId": "H31",
+        "hitboxId": "H35",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -527,7 +587,7 @@
         ]
       },
       {
-        "hitboxId": "H32",
+        "hitboxId": "H36",
         "name": "hull_rear",
         "physicalMm": 45,
         "keMm": 45,
@@ -542,7 +602,7 @@
         ]
       },
       {
-        "hitboxId": "H33",
+        "hitboxId": "H37",
         "name": "hull_roof",
         "physicalMm": 40,
         "keMm": 40,
@@ -557,7 +617,7 @@
         ]
       },
       {
-        "hitboxId": "H34",
+        "hitboxId": "H38",
         "name": "hull_hatch_01_front",
         "physicalMm": 40,
         "keMm": 40,
@@ -572,7 +632,7 @@
         ]
       },
       {
-        "hitboxId": "H35",
+        "hitboxId": "H39",
         "name": "hull_hatch_01_rear",
         "physicalMm": 40,
         "keMm": 40,
@@ -587,7 +647,7 @@
         ]
       },
       {
-        "hitboxId": "H36",
+        "hitboxId": "H40",
         "name": "hull_hatch_01_right",
         "physicalMm": 40,
         "keMm": 40,
@@ -602,7 +662,7 @@
         ]
       },
       {
-        "hitboxId": "H37",
+        "hitboxId": "H41",
         "name": "hull_hatch_01_left",
         "physicalMm": 40,
         "keMm": 40,
@@ -617,7 +677,7 @@
         ]
       },
       {
-        "hitboxId": "H38",
+        "hitboxId": "H42",
         "name": "hull_hatch_01_top",
         "physicalMm": 40,
         "keMm": 40,
@@ -4251,7 +4311,7 @@
     ]
   },
   "geometryHash": "1f81bb72",
-  "metadataHash": "217bb60b",
+  "metadataHash": "b9cdb762",
   "presentationAnchor": {
     "xM": -0.007,
     "zM": -0.0209
@@ -4307,8 +4367,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19746,
-      "sha256": "8948fa1b204e2dfd11e8b1022ff5720e4bad40cff58078091a521639d78b3e7c"
+      "bytes": 19934,
+      "sha256": "2e5b7297a9fe388500e08ab952c6eb977449cd28c9a14246868627a2bbfe1f7a"
     },
     "modulesSide": {
       "file": "t90sm_modules_side.webp",
@@ -4385,8 +4445,8 @@
     "technicalLabels": {
       "file": "t90sm_technical.json",
       "mime": "application/json",
-      "bytes": 4343,
-      "sha256": "d430d363028aab8bc49b40c945578e598507f4ff67d58a7a6361ab3ddace60d6"
+      "bytes": 4350,
+      "sha256": "3c7b9fc205c88b0fd6c1bb398dd54bfcbd2e55e97343a1b5fc77735cae68f3d4"
     }
   }
 }

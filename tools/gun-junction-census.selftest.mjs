@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from './receipt-child.mjs';
 import { readFileSync } from 'node:fs';
 
 // Gun-junction receipt (227 gun-gaps, owner 2026-10-17: "c2 ariete has gap in gun. fix any of these"). The fleet census
@@ -42,8 +42,8 @@ for (const id of ALL_TANK_IDS) {
 }
 const count = (k, v) => ALL_TANK_IDS.filter((id) => rows[id][k] === v).length;
 
-const run = (...args) => spawnSync(process.execPath, ['--max-old-space-size=4096', 'tools/gun-junction-census.mjs', ...args],
-  { encoding: 'utf8', timeout: 900000 });
+const run = (...args) => spawnBudgeted(process.execPath, ['--max-old-space-size=4096', 'tools/gun-junction-census.mjs', ...args],
+  { encoding: 'utf8', budgetS: 900 });
 // Two rows re-measured: the M3A3's trunnion hood (r4) and a gun fixed in the hull (Strv 103A).
 const live = run(`--ledger=${LEDGER}`, '--check', '--gate', '--ids=m3a3_bradley,strv103a');
 assert.equal(live.status, 0, `re-measured rows match the ledger (exit ${live.status})\n${live.stdout}\n${live.stderr}`);

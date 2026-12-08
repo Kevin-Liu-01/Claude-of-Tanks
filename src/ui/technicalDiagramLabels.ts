@@ -8,6 +8,7 @@
 // First-party: Kevin B. Liu (NOTICE.md).
 import { formatNumber, onLocaleChange, t } from './i18n.ts';
 import { TECHNICAL_LEGENDS, technicalToneOf, type TechnicalKind } from './technicalDiagramLegend.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 export { TECHNICAL_LEGENDS, type TechnicalKind };
 
@@ -195,8 +196,6 @@ export interface TechnicalMountOptions {
 
 const SVG = 'http://www.w3.org/2000/svg';
 let sheet: Promise<unknown> | null = null;
-
-const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /**
  * The same overlay as static HTML, for a page prerendered in Node (the Field Manual), where the image's box is fluid: the

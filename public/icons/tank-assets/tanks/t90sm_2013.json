@@ -413,14 +413,29 @@
         "kind": "spaced",
         "turretLocal": false,
         "verts": [
-          [-1.961,0.453,-3.465],
-          [-1.846,0.453,0.21],
-          [-1.875,1.056,0.21],
-          [-1.99,1.056,-3.465]
+          [-1.964,0.914,-2.265],
+          [-1.964,1.056,-2.265],
+          [-1.964,1.056,-3.465],
+          [-1.964,0.914,-3.465]
         ]
       },
       {
         "hitboxId": "H25",
+        "name": "skirt_rubber_L",
+        "physicalMm": 8,
+        "keMm": 8,
+        "ceMm": 8,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.869,0.453,-1.065],
+          [-1.869,0.453,0.21],
+          [-1.884,1.056,0.21],
+          [-1.884,1.056,-1.065]
+        ]
+      },
+      {
+        "hitboxId": "H26",
         "name": "track_R",
         "physicalMm": 20,
         "keMm": 20,
@@ -435,7 +450,7 @@
         ]
       },
       {
-        "hitboxId": "H26",
+        "hitboxId": "H27",
         "name": "track_L",
         "physicalMm": 20,
         "keMm": 20,
@@ -450,7 +465,7 @@
         ]
       },
       {
-        "hitboxId": "H27",
+        "hitboxId": "H28",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -465,7 +480,7 @@
         ]
       },
       {
-        "hitboxId": "H28",
+        "hitboxId": "H29",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -480,7 +495,7 @@
         ]
       },
       {
-        "hitboxId": "H29",
+        "hitboxId": "H30",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -495,7 +510,7 @@
         ]
       },
       {
-        "hitboxId": "H30",
+        "hitboxId": "H31",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -510,7 +525,7 @@
         ]
       },
       {
-        "hitboxId": "H31",
+        "hitboxId": "H32",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -525,7 +540,7 @@
         ]
       },
       {
-        "hitboxId": "H32",
+        "hitboxId": "H33",
         "name": "slat_cage",
         "physicalMm": 10,
         "keMm": 10,
@@ -541,7 +556,7 @@
         ]
       },
       {
-        "hitboxId": "H33",
+        "hitboxId": "H34",
         "name": "hull_rear",
         "physicalMm": 45,
         "keMm": 45,
@@ -556,7 +571,7 @@
         ]
       },
       {
-        "hitboxId": "H34",
+        "hitboxId": "H35",
         "name": "hull_roof",
         "physicalMm": 40,
         "keMm": 40,
@@ -571,7 +586,7 @@
         ]
       },
       {
-        "hitboxId": "H35",
+        "hitboxId": "H36",
         "name": "hull_hatch_01_front",
         "physicalMm": 40,
         "keMm": 40,
@@ -586,7 +601,7 @@
         ]
       },
       {
-        "hitboxId": "H36",
+        "hitboxId": "H37",
         "name": "hull_hatch_01_rear",
         "physicalMm": 40,
         "keMm": 40,
@@ -601,7 +616,7 @@
         ]
       },
       {
-        "hitboxId": "H37",
+        "hitboxId": "H38",
         "name": "hull_hatch_01_right",
         "physicalMm": 40,
         "keMm": 40,
@@ -616,7 +631,7 @@
         ]
       },
       {
-        "hitboxId": "H38",
+        "hitboxId": "H39",
         "name": "hull_hatch_01_left",
         "physicalMm": 40,
         "keMm": 40,
@@ -631,7 +646,7 @@
         ]
       },
       {
-        "hitboxId": "H39",
+        "hitboxId": "H40",
         "name": "hull_hatch_01_top",
         "physicalMm": 40,
         "keMm": 40,
@@ -4269,7 +4284,7 @@
     ]
   },
   "geometryHash": "8269a09a",
-  "metadataHash": "4530aeed",
+  "metadataHash": "56068e43",
   "presentationAnchor": {
     "xM": 0.0008,
     "zM": -0.1612
@@ -4375,8 +4390,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26822,
-      "sha256": "a5c8d2ac35e7540fa555eaf8db1f9be569b1e43a0626733ecdde714f850b695a"
+      "bytes": 27220,
+      "sha256": "83280cb3b1f42a9ae1030993442ceadf9c4e4e79ba10d35cd401bf59b7ae312e"
     },
     "modulesSide": {
       "file": "t90sm_2013_modules_side.webp",
@@ -4405,8 +4420,8 @@
     "technicalLabels": {
       "file": "t90sm_2013_technical.json",
       "mime": "application/json",
-      "bytes": 4940,
-      "sha256": "a45d953911ffc21d96d8227e9dd687d3fa4abb0f007764c4be1d8271ca96c9cd"
+      "bytes": 4941,
+      "sha256": "7f63bac095a763f549743ee80408b9b6439820ece8b6c808faf39864f9c19c30"
     }
   }
 }

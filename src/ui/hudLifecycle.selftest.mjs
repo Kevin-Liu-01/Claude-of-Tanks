@@ -277,4 +277,13 @@ for (const leave of ['setMode', 'phase']) {
   assert.equal(body.classes.has('cot-es-armed'), false, `${leave}: and so does the armed suppressor`);
 }
 
+// (sword-tanks-281) Sword Tanks has no gun: its rules stand the ammunition tray down, and the next battle's bring it back
+{
+  const tray = one('cot-shells');
+  hud.setPreBattleRules(matchRulesetFor('sword_tanks'));
+  assert.equal(tray.style.display, 'none', 'Sword Tanks: no ammunition tray');
+  hud.setPreBattleRules(matchRulesetFor('standard'));
+  assert.equal(tray.style.display, '', 'Standard: the tray is back');
+}
+
 console.log('hudLifecycle.selftest: the frame-mode entry resets, the hidden cleanup (revive count, aerial class, parked aim notice, picker of allies, ready pulse), the revive count on the battle clock, the scope attribute through a killcam, one display owner, the spectating reasons, the couch view bounded by its battle, the re-sided spawn flags, a hidden frame through the lifecycle and the end report\'s freeze bounded by the battle pass');

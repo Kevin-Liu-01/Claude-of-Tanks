@@ -6167,7 +6167,7 @@
       }
     ]
   },
-  "geometryHash": "3d8a7e01",
+  "geometryHash": "40597749",
   "metadataHash": "1cc20a6b",
   "presentationAnchor": {
     "xM": 0,
@@ -6227,15 +6227,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27554,
-      "sha256": "64ec36dd3bcc06816d71c27f1637f46e36cc57358474a257893fceccbda9c087",
+      "bytes": 27556,
+      "sha256": "15724aef2018fc07b3862996a10e44500305f43639233377b35e801a4c53e9b2",
       "thumbnail": {
         "file": "thumbs/t90a_2006_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10744,
-        "sha256": "8e9c135b8416d124dccbcf4dd9c0e8c32b8a96921f613a08a91f25388a6da44d",
+        "bytes": 10762,
+        "sha256": "d0bcfa1fee046220430e4f73c604afee4e71b6b31e56908820984b8148766ea1",
         "frame": [22,121,225,249]
       }
     },
@@ -6244,8 +6244,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13256,
-      "sha256": "c04f162bc0414a616244f9d0355112b7496b54c6d9f29b213800de9d8669a0e2"
+      "bytes": 13272,
+      "sha256": "b05d36a81513a65eb124830ff723a71239314c3a33d4edcada15656a7e95fcf1"
     },
     "side": {
       "file": "t90a_2006_side.webp",

@@ -29,7 +29,9 @@ const MODES = {
   combined_arms: { shape: 'quick', reasons: { score_limit: 'objective', time_limit: 'timesUp', left: null } },
   turbo_ball: { shape: 'card', reasons: { goal_limit: 'objective', time_limit: 'timesUp', left: null } },
   gun_game: { shape: 'card', reasons: { weapon_ladder_complete: 'replay', time_limit: 'timesUp', left: null } },
-  drone: { shape: 'quick', reasons: { drone_score_limit: 'replay', time_limit: 'timesUp', left: null } },
+  drone: { shape: 'quick', reasons: { kill_limit: 'replay', time_limit: 'timesUp', left: null } },
+  // sword-tanks-281: the kill race's verdict, 4 s respawns (the card)
+  sword_tanks: { shape: 'card', reasons: { kill_limit: 'replay', time_limit: 'timesUp', left: null } },
   juggernaut: { shape: 'quick', reasons: { juggernaut_destroyed: 'replay', juggernaut_survived: 'timesUp', left: null } },
   infected: { shape: 'quick', reasons: { outbreak_complete: 'replay', survivors_extracted: 'timesUp', left: null } },
   endless_horde: { shape: 'full', reasons: { horde_overrun: 'lastStand', left: null } },

@@ -359,6 +359,17 @@ console.log(`wire.selftest: 600 rounds of every message type and ${frames} delta
   samples.push(encodeMessage(buildSnapshotPacket(frame, null)));
   samples.push(encodeMessage({ type: MESSAGE_TYPE.EVENT, tick: 3, events: [{ kind: 'shell_fired', payload: { a: 1 } }, { kind: 'custom_thing', payload: { b: [1] } }] }));
   samples.push(encodeMessage({ type: MESSAGE_TYPE.CLOSE, reason: CLOSE_REASON.SERVER_DRAIN, detail: 'bye' }));
+  // (sword-tanks-281, protocol 19) a blade's strike and a clash travel as named kinds: one byte, the size of shell_fired's,
+  // where kind 255 would add the name inline; control: an unnamed kind is longer by its name
+  {
+    const sized = (kind) => encodeMessage({ type: MESSAGE_TYPE.EVENT, tick: 3, events: [{ kind, payload: { a: 1 } }] }).byteLength;
+    for (const kind of ['tank_blade', 'tank_clash']) {
+      assert.equal(sized(kind), sized('shell_fired'), `${kind} is a named event kind (no inline name)`);
+      const decoded = decodeMessage(encodeMessage({ type: MESSAGE_TYPE.EVENT, tick: 3, events: [{ kind, payload: { a: 1 } }] }));
+      assert.ok(decoded.ok && decoded.message.events[0].kind === kind, `${kind} crosses intact`);
+    }
+    assert.ok(sized('tank_bladx') > sized('shell_fired'), 'control: an unnamed kind carries its name');
+  }
   let rejected = 0;
   for (const sample of samples) {
     for (let length = 0; length < sample.byteLength; length++) {

@@ -18,13 +18,14 @@ registerHooks({
 });
 
 const {
-  button, chip, emptyState, esc, keycap, scale20, scaleCells, segmented, statChip, statRow, statTile, tabs, tag, toggle, wireRoving,
+  button, chip, emptyState, keycap, scale20, scaleCells, segmented, statChip, statRow, statTile, tabs, tag, toggle, wireRoving,
   wireRovingKeys,
 } = await import('./components.ts');
 const { nationChip, vehicle } = await import('./identity.ts');
+const { escapeHtml } = await import('../../htmlEscape.ts');
 
 /* 1. markup -------------------------------------------------------------------------------------------------- */
-assert.equal(esc(`<a href="x">'&'</a>`), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;', 'text and attributes are escaped');
+assert.equal(escapeHtml(`<a href="x">'&'</a>`), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;', 'text and attributes are escaped');
 const primary = button({ label: 'Deploy <now>', variant: 'primary', size: 64, icon: 'deploy', key: 'Enter' });
 assert.match(primary, /^<button type="button" class="cot-c-btn cot-c-btn--primary cot-c-btn--64" data-ui-sound="confirm">/);
 assert.match(primary, /Deploy &lt;now&gt;/, 'the label is escaped');

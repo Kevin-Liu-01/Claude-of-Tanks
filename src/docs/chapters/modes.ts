@@ -15,6 +15,7 @@ import {
 } from '../../ui/objectiveGlyphs.ts';
 import { drawGlyphLetter } from '../../ui/objectiveGlyphLetters.ts';
 import { projectWorldToMinimap } from '../../ui/minimapOrientation.ts';
+import { minimapAssetUrl } from '../../ui/minimapAssetUrl.ts';
 import { icon, type IconId } from '../../ui/icons/icon.ts';
 import { getMapName } from '../../world/maps/mapIds.ts';
 import { pictureMarkup } from '../../presentation/responsivePicture.ts';
@@ -23,6 +24,7 @@ import { SvgCanvas } from '../svgCanvas.ts';
 import type { RichSection } from './types.ts';
 import { airSupportSections } from './airSupport.ts';
 import baked from '../../../public/minimaps/objectives.json' with { type: 'json' };
+import { escapeHtml, unescapeHtml } from '../../htmlEscape.ts';
 
 /** A zone's letter in the diagrams' SVG (the glyphs draw none: objectiveGlyphs.ts badgeLetter). */
 const diagramLetter: GlyphLetter = { x: 0, y: 0, px: 0, color: '', halo: 0 };
@@ -35,7 +37,7 @@ function drawBadgeLetter(c: CanvasRenderingContext2D, label: string, x: number, 
 const GROUPS: ReadonlyArray<{ readonly id: string; readonly modes: readonly GameModeId[] }> = [
   { id: 'team', modes: ['standard', 'capture_the_flag', 'zone_control', 'mars', 'air_support', 'combined_arms', 'gun_game', 'drone', 'realistic'] },
   { id: 'survive', modes: ['endless_horde', 'frontline_assault', 'ac130', 'juggernaut', 'infected'] },
-  { id: 'arcade', modes: ['turbo_ball'] },
+  { id: 'arcade', modes: ['turbo_ball', 'sword_tanks'] },
   { id: 'practice', modes: ['proving_ground'] },
 ];
 
@@ -45,9 +47,7 @@ const DEFAULT_DIAGRAM_MAP = 'verdant';
 
 export const modeAnchor = (mode: string): string => mode.replace(/_/g, '-');
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plain = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const plain = (html: string): string => unescapeHtml(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 const modeName = (mode: GameModeId): string => t(`playMenu.matchMode.${mode}.label`);
 const modeDescription = (mode: GameModeId): string => {
@@ -127,9 +127,9 @@ export function objectiveDiagram(mode: string, mapId: string, box = DIAGRAM_BOX)
   }
   const name = getMapName(mapId);
   return `<figure class="dm-objectives"><span class="dm-objectives__map">`
-    + `<img src="/minimaps/${mapId}.webp" width="440" height="440" alt="" loading="lazy" decoding="async">`
-    + `<svg viewBox="0 0 ${box} ${box}" role="img" aria-label="${esc(t('docs.modes.diagramAria', { mode: modeName(mode as GameModeId), map: name }))}">`
-    + `${ctx.markup()}</svg></span><figcaption>${esc(t(`map.${mapId}`))}</figcaption></figure>`;
+    + `<img src="${minimapAssetUrl(mapId)}" width="440" height="440" alt="" loading="lazy" decoding="async">`
+    + `<svg viewBox="0 0 ${box} ${box}" role="img" aria-label="${escapeHtml(t('docs.modes.diagramAria', { mode: modeName(mode as GameModeId), map: name }))}">`
+    + `${ctx.markup()}</svg></span><figcaption>${escapeHtml(t(`map.${mapId}`))}</figcaption></figure>`;
 }
 
 /** The glyph legend: what the diagrams draw. */
@@ -152,7 +152,7 @@ function legend(): string {
     [glyph((c) => drawGoalGlyph(c, m, m, r * 0.9, sideColor('enemy'), sideFill('enemy'))), t('docs.modes.legend.goal')],
     [glyph((c) => drawBallGlyph(c, m, m, r * 0.6)), t('docs.modes.legend.ball')],
   ];
-  return `<ul class="dm-legend">${items.map(([svg, label]) => `<li>${svg}<span>${esc(label)}</span></li>`).join('')}</ul>`;
+  return `<ul class="dm-legend">${items.map(([svg, label]) => `<li>${svg}<span>${escapeHtml(label)}</span></li>`).join('')}</ul>`;
 }
 
 function modeStill(mode: GameModeId): string {
@@ -177,21 +177,21 @@ function modeCard(mode: GameModeId): string {
   ];
   return `<article class="dm-mode" id="${modeAnchor(mode)}"><div class="dm-mode__media${diagram ? ' has-map' : ''}">`
     + `<div class="dm-mode__still">${modeStill(mode)}</div>${diagram}</div>`
-    + `<div class="dm-mode__body"><h3 data-mode-tone="${mode}">${icon(definition.icon as IconId, { size: 20, className: 'dm-mode-glyph' })}<span>${esc(modeName(mode))}</span></h3>`
-    + `<p>${esc(modeDescription(mode))}</p>`
-    + `<dl class="dm-mode__facts">${facts.map(([glyph, label, value]) => `<div>${icon(glyph, { size: 18 })}<dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`
-    + `${chips.length ? `<ul class="dm-chips">${chips.map((chip) => `<li>${esc(chip)}</li>`).join('')}</ul>` : ''}</div></article>`;
+    + `<div class="dm-mode__body"><h3 data-mode-tone="${mode}">${icon(definition.icon as IconId, { size: 20, className: 'dm-mode-glyph' })}<span>${escapeHtml(modeName(mode))}</span></h3>`
+    + `<p>${escapeHtml(modeDescription(mode))}</p>`
+    + `<dl class="dm-mode__facts">${facts.map(([glyph, label, value]) => `<div>${icon(glyph, { size: 18 })}<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>`
+    + `${chips.length ? `<ul class="dm-chips">${chips.map((chip) => `<li>${escapeHtml(chip)}</li>`).join('')}</ul>` : ''}</div></article>`;
 }
 
 function glanceTable(): string {
   const rows = GROUPS.flatMap((group) => group.modes).map((mode) => {
     const rules = matchRulesetFor(mode);
     return `<tr><th scope="row"><a href="#${modeAnchor(mode)}" data-mode-tone="${mode}">${icon(GAME_MODE_DEFINITIONS[mode].icon as IconId, { size: 18, className: 'dm-mode-glyph' })}`
-      + `<span>${esc(modeName(mode))}</span></a></th><td>${esc(winBy(mode, rules))}</td><td>${esc(clockText(rules))}</td>`
-      + `<td>${esc(respawnText(rules))}</td><td>${esc(sidesText(rules))}</td></tr>`;
+      + `<span>${escapeHtml(modeName(mode))}</span></a></th><td>${escapeHtml(winBy(mode, rules))}</td><td>${escapeHtml(clockText(rules))}</td>`
+      + `<td>${escapeHtml(respawnText(rules))}</td><td>${escapeHtml(sidesText(rules))}</td></tr>`;
   }).join('');
-  const head = ['mode', 'win', 'clock', 'respawn', 'sides'].map((col) => `<th scope="col">${esc(t(`docs.modes.col.${col}`))}</th>`).join('');
-  return `<div class="dm-table" tabindex="0" role="region" aria-label="${esc(t('docs.modes.glance'))}"><table>`
+  const head = ['mode', 'win', 'clock', 'respawn', 'sides'].map((col) => `<th scope="col">${escapeHtml(t(`docs.modes.col.${col}`))}</th>`).join('');
+  return `<div class="dm-table" tabindex="0" role="region" aria-label="${escapeHtml(t('docs.modes.glance'))}"><table>`
     + `<thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 

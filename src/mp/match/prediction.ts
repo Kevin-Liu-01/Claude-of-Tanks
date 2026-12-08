@@ -16,7 +16,7 @@ import { Vector3 } from 'three';
 import { SIM_DT, createTankState, updateTank } from '../../sim/movement.ts';
 import { restoreHullBodyMode, setHullGrounded } from '../../sim/hullBodyMode.ts';
 import type {
-  MovementCollisionResolver, MovementCombatState, MovementHeightField, MovementSpec,
+  MovementCollisionResolver, MovementCombatState, MovementHeightField, MovementSpec, SwordLay,
   TankState,
 } from '../../sim/movement.ts';
 import type { AirSpinRules, RulesetPhysics } from '../../sim/matchRuleset.ts';
@@ -44,21 +44,27 @@ export interface PredictionWorld {
   /** The room's air spin (thrust-flips-277): a replayed flip or roll's burn shoves the hull by its rules, as the
    *  authority's does; absent = a mode without one. */
   airSpin?: AirSpinRules | null;
+  /** The room's blade lay (sword-tanks-281): the turret is the blade and turns by the mode's rates, as the authority's. */
+  sword?: SwordLay | null;
   /**
-   * Called with the authority's own pose after every rewind, before the replay. The authority resolved every contact
-   * at that tick, so a disclosed hull this pose already penetrates is presented where it used to be (the interpolation
-   * delay behind a turning or reversing hull); the world seats that hull against the pose until the next anchor, so
-   * the replay does not start inside it and grind its speed away (client soak, 2026-10-01).
+   * Called with the authority a reconciliation rewinds to, before the replay: the other rows of its frame are where the
+   * authority had every disclosed hull at that tick (pose-continuity-280). The world collides the replay with them there
+   * and carries them along their own motion through the ticks it replays and predicts, never with the hulls as presented
+   * (one interpolation delay old, and still while the replay runs: a hull ramming the viewer at 16.8 m/s left it 1.2 m
+   * short of where the authority pushed it, in the client soak).
    */
-  anchor?: ((state: TankState) => void) | null;
-  /** Called before every replayed step with the simulated hull (the structure support gathers the primitives under it). */
-  beginStep?: ((state: TankState) => void) | null;
+  rewind?: ((authority: PredictionAuthority) => void) | null;
+  /** Called before every step with the simulated hull and the tick it steps to (the structure support gathers the
+   *  primitives under it; the disclosed hulls move to that tick). */
+  beginStep?: ((state: TankState, tick: number) => void) | null;
 }
 
 export interface PredictionAuthority {
   tick: number;
   row: EntityRow;
   viewer: ViewerState | null;
+  /** The other rows of the frame the own row reconciles at (each at its own capture tick); absent: none known. */
+  others?: readonly EntityRow[] | null;
 }
 
 export interface CorrectionPolicy {
@@ -241,6 +247,7 @@ export class LocalPredictor {
     spec: MovementSpec; state: TankState; combat: MovementCombatState;
     modeSpeedMultiplier: number; modeGravityScale: number; modePhysics: RulesetPhysics | null; rigidGear: boolean;
     modeAirSpin: AirSpinRules | null;
+    modeSword: SwordLay | null;
     input: { throttle: number; steer: number; brake: boolean; aimLocked: boolean; aimPoint: Vector3 };
   };
   private readonly correction: Correction = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, turretYaw: 0, gunPitch: 0 };
@@ -290,6 +297,7 @@ export class LocalPredictor {
       spec, state, combat: { destroyed: false, modules: {}, crew: {}, equipMults: {} },
       modeSpeedMultiplier: 1, modeGravityScale: 1, modePhysics: world.physics ?? null, rigidGear: false,
       modeAirSpin: world.airSpin ?? null,
+      modeSword: world.sword ?? null,
       input: { throttle: 0, steer: 0, brake: false, aimLocked: false, aimPoint: state.aimPoint.clone() },
     };
     for (const name of VIEWER_MODULES) this.sim.combat.modules![name] = { state: 'ok' };
@@ -317,7 +325,7 @@ export class LocalPredictor {
     if (this.terminal || !this.initialized) return;
     this.motionIntent = hasDriveIntent(control);
     if (this.motionIntent) this.holdingRest = false;
-    this.step(control);
+    this.step(control, control.tick);
     this.storePose(control.tick);
     if (this.holdingRest) {
       if (withinRestDeadzone(this.heldPose, this.currentTickPose)) this.stats.heldTicks++;
@@ -343,7 +351,7 @@ export class LocalPredictor {
     if (!control) return;
     const end = firstTick + count;
     for (let tick = Math.max(end - MAX_STALL_STEPS, this.currentTick + 1); tick < end; tick++) {
-      this.step(this.heldOrReleased(control, tick));
+      this.step(this.heldOrReleased(control, tick), tick);
       this.storePose(tick);
       this.stats.stallTicks++;
     }
@@ -386,7 +394,7 @@ export class LocalPredictor {
     return this.poseRingTicks[slot] === tick ? this.poseRing[slot]! : null;
   }
 
-  private step(control: PredictionControl): void {
+  private step(control: PredictionControl, tick: number): void {
     const input = this.sim.input;
     input.throttle = control.throttle;
     input.steer = control.steer;
@@ -399,7 +407,7 @@ export class LocalPredictor {
       origin.y + Math.sin(control.aimPitch) * control.aimDistance,
       origin.z + Math.cos(control.aimYaw) * cosPitch * control.aimDistance,
     );
-    this.world.beginStep?.(this.sim.state);
+    this.world.beginStep?.(this.sim.state, tick);
     updateTank(this.sim, this.world.heightField, SIM_DT, this.collide);
   }
 
@@ -484,7 +492,7 @@ export class LocalPredictor {
     const state = createTankState(this.spec, this.sim.state.pos, dequantizeAngle(authority.row.yaw));
     this.sim.state = state;
     this.applyAuthority(authority);
-    this.world.anchor?.(state);
+    this.world.rewind?.(authority);
     this.clearCorrection();
     this.holdingRest = false;
     this.contactSmoothingS = 0;
@@ -499,7 +507,7 @@ export class LocalPredictor {
 
   private rewind(authority: PredictionAuthority): void {
     this.applyAuthority(authority);
-    this.world.anchor?.(this.sim.state);
+    this.world.rewind?.(authority);
   }
 
   /**
@@ -525,7 +533,7 @@ export class LocalPredictor {
       control = controls(tick) ?? control ?? this.lastControl;
       if (!control) continue;
       // a gap in the seat's own controls (controls() answers the newest earlier one) replays as the authority held it (step 9)
-      this.step(this.heldOrReleased(control, tick));
+      this.step(this.heldOrReleased(control, tick), tick);
       this.storePose(tick);
       this.stats.replayedTicks++;
       steppedLatest = tick === latestSampledTick;

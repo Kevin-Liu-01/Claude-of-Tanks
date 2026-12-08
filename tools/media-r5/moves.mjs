@@ -24,14 +24,24 @@ export function swoop(dur, { side = 1, high = [38, 70], low = [2.2, 8], out = [1
 }
 
 /** Lead and reveal: right in front of the charging hull, then flying backwards and up as it bears down, the battle
- * opening up behind it. */
-export function leadReveal(dur, { side = 1, near = [1.4, 9], far = [22, 55], fov = [34, 42], swing = 30 } = {}) {
-  return [
-    key(dur, 0, { orbit: side * 8, radius: near[1], lift: near[0], fov: fov[0], lookHero: [0, 0, 1.8] }),
-    key(dur, 0.35, { orbit: side * (8 + swing * 0.3), radius: near[1] * 1.6, lift: near[0] * 1.8, fov: fov[0] + 2, lookHero: [0, 2, 1.8] }),
-    key(dur, 0.7, { orbit: side * (8 + swing * 0.75), radius: (near[1] + far[1]) * 0.55, lift: (near[0] + far[0]) * 0.5, fov: (fov[0] + fov[1]) / 2, lookHero: [0, -4, 1.4] }),
-    key(dur, 1, { orbit: side * (8 + swing), radius: far[1], lift: far[0], fov: fov[1], lookHero: [0, -12, 0.8] }),
+ * opening up behind it. (281, Kevin on the crane-outs: by 4-6 s the hero was 5-8 % of the frame among allies in its
+ * camo, the lens 50 m out and 26 m up on a 42° lens, looking 12 m ahead of it) The reveal holds the hero: as the lens
+ * climbs and falls back it closes, as the dolly zooms do, so the hull's size on screen falls to no less than 1 / `hold`
+ * of the opening's, and it looks at the hull, not past it. */
+export function leadReveal(dur, { side = 1, near = [1.4, 9], far = [22, 55], fov = [34, 42], swing = 30, hold = 2.2 } = {}) {
+  const keys = [
+    [0, { orbit: side * 8, radius: near[1], lift: near[0], fov: fov[0], lookHero: [0, 0, 1.8] }],
+    [0.35, { orbit: side * (8 + swing * 0.3), radius: near[1] * 1.6, lift: near[0] * 1.8, fov: fov[0] + 2, lookHero: [0, 1, 1.8] }],
+    [0.7, { orbit: side * (8 + swing * 0.75), radius: (near[1] + far[1]) * 0.55, lift: (near[0] + far[0]) * 0.5, fov: (fov[0] + fov[1]) / 2, lookHero: [0, 0, 1.5] }],
+    [1, { orbit: side * (8 + swing), radius: far[1], lift: far[0], fov: fov[1], lookHero: [0, 0, 1.2] }],
   ];
+  // the hull's size on screen goes as 1 / (distance x tan(fov / 2)): each key's lens closes to hold it at the opening's,
+  // less a share that grows to 1 / hold at the end
+  const span = (k) => Math.hypot(k.radius, k.lift) * Math.tan(k.fov * Math.PI / 360), open = span(keys[0][1]);
+  return keys.map(([u, k]) => {
+    const most = open * (1 + (hold - 1) * u), fovHeld = 2 * Math.atan(most / Math.hypot(k.radius, k.lift)) * 180 / Math.PI;
+    return key(dur, u, { ...k, fov: +Math.min(k.fov, fovHeld).toFixed(1) });
+  });
 }
 
 /** Orbit and rise: a half circle round the hull at speed, climbing from the tracks to a high three-quarter. */

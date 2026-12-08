@@ -190,6 +190,8 @@ interface StudioFxRuntime {
   bindBus(bus: ReturnType<typeof createBus>): void;
   resetAll(options?: { running?: boolean }): void;
   resetSeed(seed: number): void;
+  /** (fx-seed-281) the game layer's draws for one effect, keyed by its id (fxStreams.ts fxEffectKey) */
+  keyed<T>(name: string, fn: () => T): T;
   resetClock(atTimeS?: number): void;
   setFrozen(frozen: boolean): void;
   update(
@@ -3087,7 +3089,8 @@ export function createStudio(ctx: StudioContext): StudioRuntime {
     const fireMs = opts.tMs ?? (opts.record === false && e.tMs != null ? e.tMs : clockMs);
     effectFireS = fireMs / 1000;
     cinematics?.beginEffect(effectFireS);
-    const ok = handler({ id, input: e, actor: a, position: pos, params });
+    // (fx-seed-281) the game layer draws this effect from its own streams, keyed by the same id (fxStreams.ts)
+    const ok = fx.keyed(id, () => handler({ id, input: e, actor: a, position: pos, params }));
     if (ok) {
       recordFiredEffect(e, opts);
       if (w) w.setWindTime(0.35 + clockMs / 1000);

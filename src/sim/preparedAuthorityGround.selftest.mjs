@@ -9,9 +9,10 @@ import '../vehicles/tankFactory.ts';
 import { ALL_TANK_IDS, getSpec } from '../vehicles/specs.ts';
 import { createAuthoritativeMatch, hasPreparedAuthorityGround, prepareAuthorityGround } from './authoritativeMatch.ts';
 import { createDedicatedWorldCollision } from '../../server/dedicatedWorldCollision.ts';
+import { watchdog } from '../../tools/receipt-wait.mjs';
 
-const watchdog = setTimeout(() => { console.error('preparedAuthorityGround.selftest: stuck'); process.exit(1); }, 240_000);
-watchdog.unref();
+// (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
+watchdog(240_000, () => { console.error('preparedAuthorityGround.selftest: stuck'); process.exit(1); });
 const SPECS = ALL_TANK_IDS.filter((id) => ['light', 'medium', 'heavy'].includes(getSpec(id).role)).slice(0, 6);
 assert.equal(SPECS.length, 6);
 const players = () => SPECS.map((specId, index) => ({ id: `bot-${index}`, specId, team: index < 3 ? 'alpha' : 'bravo', bot: true, difficulty: 'normal' }));

@@ -90,14 +90,17 @@ assert.match(topicsSource, /slug === 'filming'\) \{\n\s+whenOnline\(\(\) => impo
 
 // The copy's numbers, held to the code that makes them true.
 const text = [filming.lede, ...filming.sections.flat()].join(' ');
-// (the plan holds the site's fifty, 1-50, and the fleet's takes, 60 on, one for each vehicle that leads none of the
-// fifty: the copy's two counts come from it)
+// (the plan holds the site's fifty, 1-50, and fleet takes, 60 on. The copy's fleet count is the fleet roster's takes
+// with a plan (280: the plan's every entry from 60 on counted a retired take's library plan, 274's s123, and the
+// copy said "all" while the roster's takes without a plan keep their template motion), so it names what it counts)
 const motionPlan = JSON.parse(read('tools/media-r5/site50-motion.json'));
 const planned = Object.keys(motionPlan).map(Number);
-const siteTakes = planned.filter((n) => n <= 50).length, fleetTakes = planned.filter((n) => n >= 60).length;
+const roster = JSON.parse(read('tools/media-r5/fleet-roster.json'));
+const siteTakes = planned.filter((n) => n <= 50).length, fleetTakes = roster.filter((take) => motionPlan[take.n]).length;
 assert.equal(siteTakes, 50, 'the motion search staged every site take (s40 too since the 2.0 maps, 2c831bd28)');
-assert.equal(siteTakes + fleetTakes, planned.length, 'the plan holds the site takes and the fleet takes (60 on), nothing else');
-assert.match(text, new RegExp(`The motion search staged all ${siteTakes} site takes and all ${fleetTakes} fleet takes\\.`));
+assert.ok(planned.every((n) => n <= 50 || n >= 60), 'the plan holds the site takes and fleet-numbered takes (60 on), nothing else');
+assert.ok(fleetTakes > 0 && fleetTakes <= roster.length, `the copy's fleet takes are roster takes with a plan (${fleetTakes} of ${roster.length})`);
+assert.match(text, new RegExp(`The motion search staged all ${siteTakes} site takes and ${fleetTakes} fleet takes\\.`));
 const setups = read('tools/media-r5/setups.mjs');
 const film = /scene\.film = m\.film \?\? s\.film \?\? \{ fps: (\d+), shutterDeg: (\d+), samples: (\d+), maxSamples: (\d+) \}/.exec(setups);
 assert.ok(film, 'the site fifty\'s film block in setups.mjs');

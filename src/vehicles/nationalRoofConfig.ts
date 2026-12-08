@@ -41,6 +41,10 @@ export interface NationalRoofLoadout {
   /** The right turret lamp's seat [x, z] on a cast national turret (the left lamp mirrors it), where the common seat
    * (profiles/nationalRoofSystems.ts NATIONAL_LAMP_SEAT) would put the lamp into this turret's own roof ERA. */
   lampSeat?:readonly [number,number];
+  /** The eyes on brackets at the turret cheeks, ahead of the removable ERA (profiles/nationalRoofSystems.ts), not on the
+   * roof: the Kunlun's, and the heavy cast T-80U's and T-72B3M's (polish-trio-281, as the Bars-M and Bulat-M carried them
+   * until national-realism-280). */
+  cheekEyes?:true;
 }
 // The emplacements' pintle risers (m), measured with the moving gun's clearance sweep (cnClearance.selftest.mjs check 4).
 // Round 3 (critic D6: the emplacement stands no taller than 0.46 m, foot to leaf sight). Round 4 (critics D10, S1: the
@@ -49,6 +53,9 @@ export interface NationalRoofLoadout {
 // full elevation and in recoil (at 0.90 m, 25.7 mm), 458 mm tall. 252: the Qilin's QJC-88 stands in the same socket on
 // the same Type 96B cupola, so on the same riser.
 const KUNLUN_RISER_M=.036;
+const BULAT_M_STATION:NationalRoofLoadout={name:'Grom heavy cannon',caliber:30,mount:'shield',feedSide:-1,axisHeight:.79,muzzleZ:1.18,eyes:'twin',eyeRadius:.18,roof:'spine',roofZ:-.16,lamp:'square'};
+const BASTION_M_STATION:NationalRoofLoadout={name:'Rys open drum gun',caliber:12.7,mount:'drum',feedSide:1,axisHeight:.63,muzzleZ:1.02,eyes:'monocle-left',eyeRadius:.165,roof:'scanner',roofZ:-.12,lamp:'slit'};
+const BARS_M_STATION:NationalRoofLoadout={name:'Bastion drum-fed gun',caliber:12.7,mount:'drum',feedSide:-1,axisHeight:.67,muzzleZ:1.09,eyes:'twin',eyeRadius:.17,roof:'radome',roofZ:-.16,lamp:'round'};
 export const NATIONAL_ROOF_LOADOUTS:Readonly<Record<string,NationalRoofLoadout>>={
  t80u_zoria:{name:'Bureviy open cradle',caliber:12.7,mount:'fork',feedSide:1,axisHeight:.62,muzzleZ:1.04,eyes:'monocle-left',eyeRadius:.145,roof:'split-panels',roofZ:-.12,lamp:'round'},
  t72b3m_hetman:{name:'Hetman command cannon',caliber:30,mount:'shield',feedSide:1,axisHeight:.75,muzzleZ:1.13,eyes:'monocle-right',eyeRadius:.16,roof:'radome',roofZ:-.20,lamp:'square'},
@@ -75,7 +82,7 @@ export const NATIONAL_ROOF_LOADOUTS:Readonly<Record<string,NationalRoofLoadout>>
  // forward periscopes (nationalDonorTurrets.ts) with no race ring of its own; it turns the full circle at the QJC-88's
  // full depression (35 mm at worst), so it publishes no arc and no table.
  // The pintle's trunnion stands .304 m over its foot plus the measured riser; its crew barrel's muzzle 1.321 m ahead.
- t72b3m_kunlun:{name:'Kunlun cupola QJC-88',caliber:12.7,mount:'pintle',feedSide:1,axisHeight:.304+KUNLUN_RISER_M,muzzleZ:1.321,
+ t72b3m_kunlun:{name:'Kunlun cupola QJC-88',caliber:12.7,mount:'pintle',cheekEyes:true,feedSide:1,axisHeight:.304+KUNLUN_RISER_M,muzzleZ:1.321,
   emplacement:{cls:'qjc88',shield:true,riserM:KUNLUN_RISER_M,crewServed:true},
   eyes:'twin',eyeRadius:.145,roof:'scanner',roofZ:-.16,lamp:'square'},
  // Release 227: the Qilin's QJC-88 behind the class's standard light shield. 252 (owner: "redesign the qilin around a type
@@ -84,9 +91,14 @@ export const NATIONAL_ROOF_LOADOUTS:Readonly<Record<string,NationalRoofLoadout>>
  t72b3_qilin:{name:'Qilin cupola QJC-88',caliber:12.7,mount:'pintle',feedSide:1,axisHeight:.304+KUNLUN_RISER_M,muzzleZ:1.321,
   emplacement:{cls:'qjc88',shield:true,riserM:KUNLUN_RISER_M,crewServed:true},
   eyes:'flat',eyeRadius:.10,roof:'split-panels',roofZ:-.12,lamp:'round'},
- t80u_bars_m:{name:'Bastion drum-fed gun',caliber:12.7,mount:'drum',feedSide:-1,axisHeight:.67,muzzleZ:1.09,eyes:'twin',eyeRadius:.17,roof:'radome',roofZ:-.16,lamp:'round'},
- t72b3m_bulat_m:{name:'Grom heavy cannon',caliber:30,mount:'shield',feedSide:-1,axisHeight:.79,muzzleZ:1.18,eyes:'twin',eyeRadius:.18,roof:'spine',roofZ:-.16,lamp:'square'},
- t72b3_bastion_m:{name:'Rys open drum gun',caliber:12.7,mount:'drum',feedSide:1,axisHeight:.63,muzzleZ:1.02,eyes:'monocle-left',eyeRadius:.165,roof:'scanner',roofZ:-.12,lamp:'slit'},
+ t80u_bars_m:BARS_M_STATION,
+ t72b3m_bulat_m:BULAT_M_STATION,
+ t72b3_bastion_m:BASTION_M_STATION,
+ // polish-trio-281: the heavy cast kit's stations (nationalHeavyCast.ts), the Bars-M's, Bulat-M's and Bastion-M's until
+ // national-realism-280, under Polish names
+ t80u_irbis:{...BARS_M_STATION,name:'Irbis WKM-B drum-fed gun',cheekEyes:true},
+ t72b3m_szabla:{...BULAT_M_STATION,name:'Szabla 30 mm shielded cannon',cheekEyes:true},
+ t72b3_baszta:{...BASTION_M_STATION,name:'Baszta WKM-B open drum gun'},
  t72b3m_hetman_ii:{name:'Hetman II command weapon',caliber:30,mount:'wedge',feedSide:-1,axisHeight:.77,muzzleZ:1.17,eyes:'twin',eyeRadius:.155,roof:'scanner',roofZ:-.10,lamp:'slit'},
  t72b3_zubr_ii:{name:'Zubr II WKM-B armoured emplacement',caliber:12.7,mount:'casemate',feedSide:-1,axisHeight:.55,muzzleZ:1.14,eyes:'monocle-right',eyeRadius:.175,roof:'split-panels',roofZ:-.04,lamp:'square'},
 };

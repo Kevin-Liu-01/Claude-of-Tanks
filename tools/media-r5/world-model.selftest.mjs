@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { worldModel, sightBlockers, insideRecord } from './world-model.mjs';
 import { hullOf, propProblems } from './route-check.mjs';
-import { lensReport, absoluteShots, crushTimes } from './lens-check.mjs';
+import { studioWindOf } from './fx-veil.mjs';
+import { lensReport, absoluteShots, crushTimes, lensGrazes, LENS_GRAZE_SHARE, VEIL_MS, veilFaults, veilRun, veilPlanK, kthWorst, HERO_BEAT_FLOOR, heroShare, heroShareFaults } from './lens-check.mjs';
 
 // A synthetic battlefield in the lab's dump format: a flat 200 m square (one hill), and on the hero's lane a fence
 // (crushable), a stone wall (overrun 2.2 m/s), a bunker (999) beside it, a utility pole and a tree with its canopy.
@@ -147,6 +149,98 @@ assert.equal(lensReport(parkedAt(0, 30, fixedAt([-9, 1.6, 30], [0, 1.2, 30]), sc
 const inBush = lensReport(parkedAt(0, 30, fixedAt([-5, 1.2, 30], [0, 1.2, 30]), scene), shrubbed);
 assert.ok(inBush.inside > 0.9, `a lens inside a crown is caught (${inBush.inside})`);
 assert.equal(lensReport(parkedAt(0, 30, fixedAt([-5, 3.0, 30], [0, 1.2, 30]), scene), shrubbed).inside, 0, 'a lens over the crown is not');
+// A shrub's crown on the sightlines (280, s302: one bush, its crown 4.4 m round and 5 m tall, stood between the lens and
+// the hero all take, and the bar read no shrub). Planted: that bush 6 m short of a hull 12 m from a 1.3 m lens hides it.
+// Controls: the same bush 8 m aside of the line, and a low understorey crown on it, block nothing.
+const crownAt = (shrub) => lensReport(parkedAt(0, 30, fixedAt([-12, 1.3, 30], [0, 1.2, 30]), scene), worldModel({ ...features, shrubs: [shrub] }));
+const hiddenByBush = crownAt([-6, 0, 30, 4.4, 5.0, 0]);
+assert.ok(hiddenByBush.blocked > 0.9 && hiddenByBush.worst[0]?.by === 'a bush',
+  `a bush on the line hides the hull (${hiddenByBush.blocked}, ${JSON.stringify(hiddenByBush.worst[0])})`);
+assert.equal(crownAt([-6, 0, 22, 4.4, 5.0, 0]).blocked, 0, 'the same bush 8 m aside blocks nothing');
+assert.equal(crownAt([-6, 0, 30, 2.0, 1.0, 1]).blocked, 0, 'a low understorey crown on the line blocks nothing');
+
+// Dust and smoke on the sightlines (281, s324 and s335: the hero's own 152 mm blast threw its ground fan and haze between
+// the lens and the hull for 1-4 s, and no bar counted it). Planted: a parked hull fires a 152 mm round at a lens 14 m
+// ahead of its muzzle, and its dust veils the hull for over a second. Controls: the same shot from a lens behind the
+// hull, and the lens ahead with nothing fired, veil nothing.
+const shotAt = (lensX, fired) => lensReport({ ...parkedAt(0, 30, [
+  { id: 'a', tMs: 0, pos: [lensX, 2.0, 30], lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+  { id: 'b', tMs: 5000, pos: [lensX, 2.0, 30], lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+], { ...scene, actors: [] }), effects: fired ? [{ type: 'fire', actor: 'hero', tMs: 500, params: { caliberMm: 152 } }] : [],
+  actors: [{ name: 'hero', id: 'leo2a7v_x', pos: [0, 30], facingDeg: -90 }] }, model);
+const veiled = shotAt(-20, true);
+assert.ok(veilRun(veiled).ms >= VEIL_MS && veilFaults(veiled).length === 1 && /hero's fire/.test(veilRun(veiled).by),
+  `a blast toward the lens veils the hull for a second (${JSON.stringify(veilRun(veiled))})`);
+assert.deepEqual(veilFaults(shotAt(20, true)), [], `the same blast from behind the hull veils nothing (${JSON.stringify(veilRun(shotAt(20, true)))})`);
+assert.equal(veilRun(shotAt(-20, false)).ms, 0, 'nothing fired, nothing veils');
+// (281, s335's refilm of d74d01566e: on the frames its lower hull a ghost in smoke at 2.7-4.3 s, the bar at 0.05) The game
+// layer's own muzzle blast (blastRecipes.ts: the propellant cloud, and on snow the dust round the hull's front) is part
+// of the veil. Planted: that plan as filmed, about the hero: a Strv 152 stopped on snow fires its 152 mm, and the lens
+// rises from 16 m off its front quarter (26 degrees off the bore) to 35 m out and 12 m up, as the take's crane did. Its
+// run passes the second. Controls: the same lens mirrored onto the rear quarter (as the clean takes stand), and the
+// same shot on the front quarter with nothing fired. (The take drifted on the winter wind it was filmed in, 205° at
+// 2.4 m/s; the case turns about the hull by the wind's turn since, so its cloud meets the lens as it did.)
+const POSED_WIND_DEG = 205, [windX, windZ] = studioWindOf('winter'), turn = Math.atan2(windZ, windX) - POSED_WIND_DEG * Math.PI / 180;
+const s335At = (side, fired) => {
+  const at = (dx, y, dz) => [side * dx * Math.cos(turn) - side * dz * Math.sin(turn), y, 30 + side * dx * Math.sin(turn) + side * dz * Math.cos(turn)];
+  return lensReport({ ...scene, map: 'winter',
+    actors: [{ name: 'hero', id: 'strv152', pos: [0, 30], facingDeg: 70.8 - turn * 180 / Math.PI, turretDeg: -0.9, gunDeg: 1 }],
+    effects: fired ? [{ type: 'fire', actor: 'hero', tMs: 500, params: { slot: 0 } }] : [],
+    storyboard: { ...scene.storyboard, durationMs: 4000, actorTracks: [], shots: [
+      { id: 'a', tMs: 600, pos: at(12.5, 2.1, 9.9), lookAt: [0, 1.1, 30], fov: 31, transition: 'linear' },
+      { id: 'b', tMs: 1600, pos: at(15.8, 5.8, 16.7), lookAt: [0, 1.1, 30], fov: 27, transition: 'linear' },
+      { id: 'c', tMs: 2600, pos: at(18.4, 11.8, 27.3), lookAt: [0, 1.1, 30], fov: 20, transition: 'linear' },
+    ] } }, model);
+};
+const s335 = s335At(1, true);
+assert.ok(veilRun(s335).ms >= VEIL_MS && /hero's fire/.test(veilRun(s335).by),
+  `s335's plan: its own blast's cloud veils the hull for a second (${JSON.stringify(veilRun(s335))})`);
+assert.deepEqual(veilFaults(s335At(-1, true)), [], `the lens on the rear quarter: no veil (${JSON.stringify(veilRun(s335At(-1, true)))})`);
+assert.equal(veilRun(s335At(1, false)).ms, 0, 'nothing fired, nothing veils');
+
+// The veil's planning margin (281: each film one hit-or-miss draw of the fx; motion-search rejects a plan whose k-th
+// worst of 16 draws reaches the bar). Planted: the committed films give k = 5, the largest at which both films failing
+// on frames (s335 raisedPull 1800 ms, trackLowR 1000 ms) are rejected, and it over-rejects s320 and s335 d74 (films that
+// passed). Controls: without trackLowR, raisedPull alone allows k = 10; a failing film no draw reaches is refused.
+const calibration = JSON.parse(readFileSync(new URL('./veil-calibration.json', import.meta.url), 'utf8'));
+const planK = veilPlanK(calibration.films, calibration.seeds);
+assert.equal(planK.k, 5, `the films give k = 5 (${JSON.stringify(planK)})`);
+assert.deepEqual(planK.overRejected, ['s335-strv152-winter (d74d01566e)', 's320-pza-loara-longleaf (cc5cec98b0)'], 'k = 5 over-rejects s335 d74 and s320');
+assert.equal(veilPlanK(calibration.films.filter((f) => f.plan !== 'cc5cec98b0' || !f.take.startsWith('s335')), calibration.seeds).k, 10, 'raisedPull alone allows k = 10');
+assert.throws(() => veilPlanK([...calibration.films, { take: 'sX', plan: 'x', frameRunMs: 1200, seedRunsMs: Array(16).fill(0) }], 16), /a finding/, 'a failing film no draw reaches is a finding');
+assert.equal(kthWorst([0, 1600, 900, 1400], 2), 1400, 'the k-th worst counts from the worst');
+
+// The hero's frame share (281, the crane-outs and the high, far long lens): a hull parked 12 m from a 2 m lens holds the
+// frame in every beat; from 60 m and 25 m up it is a speck all take, and a lens pulling out to there loses its last beat.
+const heldFrom = (from, to = from) => lensReport({ ...parkedAt(0, 30, [
+  { id: 'a', tMs: 0, pos: from, lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+  { id: 'b', tMs: 6600, pos: to, lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+]), storyboard: { ...parkedAt(0, 30, []).storyboard, durationMs: 6600, shots: [
+  { id: 'a', tMs: 0, pos: from, lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' },
+  { id: 'b', tMs: 6600, pos: to, lookAt: [0, 1.4, 30], fov: 40, transition: 'linear' }] } }, model);
+const close12 = heldFrom([-12, 2, 30]);
+assert.deepEqual(heroShareFaults(close12), [], `a hull 12 m off holds the frame (${JSON.stringify(heroShare(close12))})`);
+assert.equal(heroShareFaults(heldFrom([-55, 25, 30])).length, 2, 'a hull 60 m off and below is a speck in every beat');
+const pulled = heroShare(heldFrom([-12, 2, 30], [-55, 25, 30]));
+assert.ok(pulled.beats[0] > 3 * pulled.beats[2] && pulled.beats[2] < HERO_BEAT_FLOOR && heroShareFaults(heldFrom([-12, 2, 30], [-55, 25, 30])).some((f) => /a beat under/.test(f)),
+  `a lens pulling out loses the last beat (${JSON.stringify(pulled)})`);
+
+// A thing at the lens (280, s294: the lens passed 0.12 m from a well, whose roof crossed the whole frame for 200 ms,
+// clear of every sightline to the hull). Planted: a 2.6 m well 0.16 m from a 2.1 m lens, ahead and to its left, the
+// hull 10 m on: it grazes the lens and fails the bar. Controls: the same well 40 m off grazes nothing; low sandbags 2 m
+// ahead (s322's) crowd the frame's bottom but are no graze.
+const lensBy = (obstacle) => lensReport(parkedAt(0, 30, fixedAt([-10, 2.1, 30.5], [0, 1.2, 30])),
+  worldModel({ ...features, obstacles: [...features.obstacles, obstacle] }));
+const wellAt = (dz) => ({ k: 'well', b: [-9.9, 0, 30.62 + dz, -8.4, 2.6, 32.12 + dz] });
+const grazed = lensBy(wellAt(0));
+assert.ok(grazed.perSample[0].fore.lens > LENS_GRAZE_SHARE && grazed.perSample[0].fore.lensKind === 'well',
+  `a well at the lens covers its frame (${JSON.stringify(grazed.perSample[0].fore)})`);
+assert.ok(lensGrazes(grazed).length > 0 && lensGrazes(grazed)[0].kind === 'well', 'and fails the lens bar');
+const wellAway = lensBy(wellAt(40));
+assert.deepEqual([wellAway.perSample[0].fore.lens, lensGrazes(wellAway)], [0, []], 'the same well 40 m off grazes nothing');
+const sandbags = lensBy({ k: 'sandbagwall', b: [-8, 0, 29.2, -7.2, 1.0, 31.8], c: 1.5 });
+assert.ok(sandbags.perSample[0].fore.share > 0.01 && sandbags.perSample[0].fore.lens === 0 && !lensGrazes(sandbags).length,
+  `sandbags 2 m ahead crowd the frame but graze nothing (${JSON.stringify(sandbags.perSample[0].fore)})`);
 
 // The gun's room (composition wave c3: barrels cut by the frame's edge): a broadside hull 15 m off keeps about a quarter
 // of the frame ahead of its muzzle (the Leopard's reaches 7.1 m from its centre); 10 m off, the muzzle is past the edge.

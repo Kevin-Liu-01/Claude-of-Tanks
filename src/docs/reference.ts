@@ -1,12 +1,11 @@
 import data from './reference.generated.json';
 import {getLocale, t} from '../ui/i18n.ts';
 import {watchVehicleTakes} from './referenceTakes.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
-const escape = (value: unknown): string => String(value).replace(/[&<>"']/g, character =>
-  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]!));
 const text = (key: string): string => t(`docs.reference.${key}`);
 const number = (value: number): string => new Intl.NumberFormat(getLocale(), {maximumFractionDigits:3}).format(value);
-const pair = (label: string, value: unknown): string => `<div><dt>${text(label)}</dt><dd>${escape(value)}</dd></div>`;
+const pair = (label: string, value: unknown): string => `<div><dt>${text(label)}</dt><dd>${escapeHtml(value)}</dd></div>`;
 /** A catalog name, or the raw value when the catalog has none (a nation or class added after the copy). */
 const named = (key: string, fallback: string): string => { const value = t(key); return value === key ? fallback : value; };
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -27,13 +26,13 @@ export function mountReference(article: HTMLElement, slug: string): void {
     // strings load only with the panel), the tier as the fleet writes it
     const nation = named(`nation.${v.nation}`, v.nation), role = named(`docs.reference.class.${v.role}`, v.role);
     const tier = t('killcam.tier', { tier: ROMAN[v.tier] ?? String(v.tier) });
-    return `<details class="manual-record" data-vehicle="${escape(v.id)}" data-search="${escape(`${v.name} ${nation} ${role} ${v.nation} ${v.role}`)}">
-      <summary><strong>${escape(v.name)}</strong><span>${escape(nation)} · ${escape(role)} · ${escape(tier)}</span></summary>
+    return `<details class="manual-record" data-vehicle="${escapeHtml(v.id)}" data-search="${escapeHtml(`${v.name} ${nation} ${role} ${v.nation} ${v.role}`)}">
+      <summary><strong>${escapeHtml(v.name)}</strong><span>${escapeHtml(nation)} · ${escapeHtml(role)} · ${escapeHtml(tier)}</span></summary>
       <dl>${pair('hp',number(v.hp))}${pair('speed',`${number(v.speed)} / ${number(v.reverse)} km/h`)}
       ${pair('hull',`${number(v.hull)} °/s`)}${pair('turret',`${number(v.turret)} °/s`)}
       ${pair('dispersion',`${number(v.dispersion)} m / 100 m`)}${pair('aim',`${number(v.aim)} s`)}
       ${pair('reload',`${number(v.reload)} s`)}${pair('view',`${number(v.view)} m`)}</dl>
-      <p>${escape(systems.join(' · '))}</p></details>`;
+      <p>${escapeHtml(systems.join(' · '))}</p></details>`;
   }).join('');
   watchVehicleTakes(records); // an opened record shows the vehicle's own take (referenceTakes.ts)
   const input = section.querySelector<HTMLInputElement>('input')!, count = section.querySelector<HTMLElement>('.manual-count')!;

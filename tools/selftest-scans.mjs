@@ -72,6 +72,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/audio/soundAssets.selftest.mjs': lists('src/audio/*.ts'),
   'src/audio/voiceTriggers.selftest.mjs': lists('src/audio/*.ts'),
   'src/engine/shadowCascadeFade.selftest.mjs': lists('src/**/*.ts'),
+  // ruinspires-gpu-step-279: the census of hand-built world positions reads every source module
+  'src/engine/worldPositionGlsl.selftest.mjs': lists('src/**/*.ts'),
   // (round 4 F7) the fx-clock census: every src/fx module with a clock read must be one its scenario loads (round 5 U12:
   // its harness lists, for the default receipt and the manual fx suite's whole one)
   'src/fx/fxClockStampCensus.test-support.mjs': lists('src/fx/*.ts'),
@@ -103,6 +105,7 @@ export const SELFTEST_SCANS = Object.freeze({
   // (combined-arms-276) the id checks for a part's mode, in every source of the client and the server
   'src/sim/modeComposition.selftest.mjs': lists('src/**/*.ts', 'server/**/*.ts'),
   'src/techTree/techTree.selftest.mjs': lists('src/techTree/*.ts', 'src/techTree/nations/*'),
+  'src/ui/minimapPlateVersion.selftest.mjs': lists('src/**/*.ts', 'site/docs-*.html', 'src/docs/topicPrerender.*.json'),
   'src/ui/tokens/modeColours.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts', 'src/**/*.mjs', 'src/**/*.html'),
   // item 259: every source, for a Settings category hue written outside the token files
   'src/ui/tokens/settingsColours.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts', 'src/**/*.mjs', 'src/**/*.html'),
@@ -158,6 +161,7 @@ export const SELFTEST_SCANS = Object.freeze({
   // webcontent-diet-278: the accessor-closure census reads every page source
   'tools/accessor-closures.selftest.mjs': lists('src/**/*.ts'),
   // arch-13: the API files (readdir, all tracked) and the official-host census over every runtime module (git ls-files)
+  'tools/wall-clock-census.mjs': tracked('**/*.selftest.mjs'),
   'tools/deployment-policy.selftest.mjs': tracked('{api,cloudflare,server,src}/**', 'middleware.ts'),
   'tools/gate.mjs': lists('cloudflare/*/package.json'),
   // 276 (sim-det-trig-c): the merge drops a group file no row names any more (combat-rig-bootstrap runs it as a child)
@@ -172,6 +176,10 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/hot-path-alloc.mjs': lists('src/**/*.ts'),
   'tools/i18n-scan.mjs': lists('src/**/*.{ts,tsx,js,mjs,cjs,html}'),
   'tools/id-list.selftest.mjs': lists('tools/*.mjs'),
+  // arch-36: every tool, for a game-page server built inline without the cot-i18n plugin
+  'tools/game-page-servers.selftest.mjs': lists('tools/*.mjs'),
+  // arch-36: the plate index reads release/fingerprints.tsv through readManifest; it computes no state through fingerprint.mjs
+  'tools/minimap-plates.mjs': none('readManifest(root) from changed-only/fingerprint.mjs: one named file, nothing listed'),
   // 256 (owner: "no more object containns"): every module, sheet and page, for a contain fit or an unfocused cover
   'tools/image-fit-lint.mjs': lists('src/**/*.{ts,css}', 'site/**/*.html'),
   // 254 (interaction census, part D): every module and static page, for a choose-one built outside the picker
@@ -182,6 +190,10 @@ export const SELFTEST_SCANS = Object.freeze({
     'tools/marketing-shots/scenes-foreground-r3/*.json'),
   'tools/media-r5/films/restore.mjs': lists('tools/media-r5/films/**'),
   'tools/media-r5/films/restore.selftest.mjs': lists('tools/media-r5/films/**'),
+  // 280: the survey dumps decide whether the fleet's media backlog is judged or skipped with its reason. 282: they are
+  // gitignored local output, absent on the integrator, so a `lists` entry read "shots/media-r5/features is gone" there
+  'tools/media-r5/fleet-coverage.selftest.mjs': outside('the battlefield survey dumps (MEDIA_R5_FEATURES, else the gitignored ' +
+    'shots/media-r5/features that lab --features writes on the media lane\'s machine; without them the receipt skips, named)'),
   'tools/media-r5/motion-type.selftest.mjs': lists('tools/media-r5/**/*.{mjs,json,md}'),
   // round 8 Y9 s6-08: every card on disk has its provenance record (and a fixture card folder under tmpdir)
   'tools/media-r5/tank-share.selftest.mjs': lists('public/brand/og-r2/tanks/*'),
@@ -276,6 +288,8 @@ export const SELFTEST_SCANS = Object.freeze({
   // receipt for a second specifier resolver
   'tools/module-boundaries.mjs': tracked('{src,server,api,cloudflare}/**', 'middleware.ts'),
   'tools/module-boundaries.selftest.mjs': tracked('{api,cloudflare,scripts,server,src,tools}/**'),
+  // arch-29: the escaper lint reads every runtime module and tool for encoder and decoder copies (git ls-files)
+  'tools/html-escape-copies.mjs': tracked('{src,server,api,cloudflare,tools}/**', 'middleware.ts'),
   // arch-3: the PRNG census runs every mulberry32 copy and reads the simulation, effects, world and vehicles (git ls-files)
   'tools/prng-census.mjs': tracked('{api,cloudflare,server,src,tools}/**'),
   // arch-4: the seat-secret census reads every service, Worker and page module (git ls-files)
@@ -432,10 +446,12 @@ export const SELFTEST_SCANS = Object.freeze({
   // ---- the listing runs only when the module is started as a command; receipts import its functions or run it in a
   // fixture repository
   'tools/code-quality-metrics.ts': cli('trackedRuntimeFiles (git ls-files) runs from the CLI; its receipt analyzes fixture text'),
+  'tools/drawings-plan.mjs': cli('drawingIds lists the drawings directory only when the CLI plans; picture-dependents.selftest passes its own ids'),
   'tools/frame-capture-compare.mjs': cli('run() lists the capture directory its CLI names'),
   'tools/interior-fill-exposure.mjs': cli('--lane diffs its own inputs against the base (git diff --name-only) only when started as ' +
     'a command; its receipt imports laneScope and fillExposure, and gate.selftest only names the command'),
   'tools/media-r5/combat-check.mjs': cli('lists the scenes directory its CLI names; combat.selftest imports combatVerdict'),
+  'tools/media-r5/site50-book.mjs': cli('lists the site fifty versions only when started as a command; html-escape-copies names it as a harness copy, never runs it'),
   'tools/qa-evidence-manifest.mjs': cli('lists the evidence roots its CLI names (.qa-dev, .qa-bots, shots, ...)'),
   'tools/release.mjs': cli('the release CLI lists cloudflare/* Workers, .vercel env files and its tree\'s git status; ' +
     'release.selftest drives its planners on tmpdir fixtures'),

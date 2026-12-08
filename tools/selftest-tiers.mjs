@@ -184,6 +184,10 @@ export const MANUAL_SUITES = Object.freeze({
     // 1200 steps recorded on its variant's shard, replayed headless and through the indexer Worker's job, and the
     // control on the Worker's old flat field (about 7 s of user CPU, peak 0.55 GiB under its own 1.5 GiB cap)
     'src/game/replay/replayTerrainVariant.selftest.mjs',
+    // replay-drift-281 (live 281: replay-ui-flow path B drifted at step 2400 at load 168-215): a battle ended by a receipt's
+    // clock, modelled as the page plays it (the frame loop's capped accumulator, a planted stall schedule): four battles
+    // and seven replays of ~1,400 steps
+    'src/game/replay/replayDebugClock.selftest.mjs',
     // round 8 Y4 (2026-11-02 audit, sm-fix, ROUND8 amendment 4): a couch battle's Battle Again through main's intent and
     // Garage handler, seated twice by the page's setupBattle (a page import, a world and the staged roster's anatomy: about
     // 4 s of user CPU at load 50-60); the replay rule and main's bindings stay default (battleEntryIntent, mainFlowPorts)
@@ -381,6 +385,8 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/carro45tRoof.selftest.mjs',
     'src/vehicles/profiles/challenger1XSourceHood.selftest.mjs',
     'src/vehicles/profiles/challenger1XSupplied.selftest.mjs',
+    // 280 (Kevin's markup on the Mk 1's front wall): the supplied C1 front: no wall, symmetric, sealed, its mantlet's sweep
+    'src/vehicles/profiles/challenger1SuppliedFront.selftest.mjs',
     'src/vehicles/profiles/challenger2Family.selftest.mjs',
     'src/vehicles/profiles/challenger2Geometry.selftest.mjs',
     'src/vehicles/profiles/challenger3HullClosure.selftest.mjs',
@@ -516,6 +522,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/namerSourceAssembly.selftest.mjs',
     'src/vehicles/profiles/namerWheelStock.selftest.mjs',
     'src/vehicles/nationalRealism.selftest.mjs',
+    'src/vehicles/profiles/nationalHeavyCastChevrons.selftest.mjs',
     'src/vehicles/profiles/nationalUkraineProtection.selftest.mjs',
     'src/vehicles/profiles/object695X.selftest.mjs',
     'src/vehicles/profiles/openYokeRwsFleet.selftest.mjs',
@@ -714,6 +721,9 @@ export const MANUAL_SUITES = Object.freeze({
     'server/collisionManifestDrift.selftest.mjs',
     // 276 (sim-world-packed): the page's records rounded as the shards are, on two real map builds
     'src/world/collisionRecordPacking.selftest.mjs',
+    // ruinspires-gpu-step-279: every props structure surface one batching variant (its hook's program key), shared by the
+    // fine-detail batches and the fracture's body batches; none for a night fixture's (Ruinspires' real build)
+    'src/world/batchVariant.selftest.mjs',
     'src/ui/minimapLiquidWater.selftest.mjs',
     'src/world/authoredTreePlacement.selftest.mjs',
     'src/world/autumnHeadlands.selftest.mjs',
@@ -878,6 +888,11 @@ export const MANUAL_SUITES = Object.freeze({
   // reaches, wherever it lives (the houses' modules, structureMask's crumble fronts, the rubble bodies), to this one
   fx: suite('the fx-clock stamp census whole: two houses brought down (stages, sections, collapse bodies, the hanging sweep) before the rebase, and every fx-clock site\'s reach', [
     'src/fx/fxClockStampCensusFull.selftest.mjs',
+  ]),
+  // arch-31 (T-gen-4): the report pages tools write, each held to its tool's measure today (~25 min: the building census
+  // builds every battlefield in Node, ~20 min; the horizon envelope ~4)
+  reports: suite('the report pages tools write (docs/HORIZON-ENVELOPE.md, docs/BUILDING-DETAIL.md) against what their tools measure today', [
+    'tools/report-docs-fresh.selftest.mjs',
   ]),
   media: suite('the media lane\'s fleet backlog: every production vehicle leads a take, and every fleet take clears its battlefield survey (the media lane\'s local dumps: run it where they are)', [
     'tools/media-r5/fleet-coverage.selftest.mjs',

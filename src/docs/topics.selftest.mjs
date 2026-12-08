@@ -10,6 +10,7 @@ import { CREW_LANGUAGES } from '../audio/vehicleAudioProfiles.ts';
 import { WEAPON_CLASSES } from '../audio/weaponAudio.ts';
 import { staleChapters } from '../../tools/docs-prerender.mjs';
 import { heroFlagMaskCss } from '../ui/heroCardPolicy.ts';
+import { unescapeHtml } from '../htmlEscape.ts';
 import { mediaExists } from '../../tools/media-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -154,7 +155,8 @@ assert.match(topicsSource, /root\.dataset\.prerendered === slug && root\.dataset
   assert.deepEqual(tiles.map(([, id]) => id).sort(), Object.keys(assets).sort(), 'the fleet grid has one tile per playable tank');
   for (const [tile, id] of tiles) {
     assert.match(tile, new RegExp(`href="/gallery\\?id=${id}[&"]`), `${id}: its tile opens its Gallery dossier`);
-    const name = tile.match(/<span class="dm-fleet__name">([\s\S]*?)<\/span><span class="dm-fleet__meta">/)?.[1]?.replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ');
+    const raw = tile.match(/<span class="dm-fleet__name">([\s\S]*?)<\/span><span class="dm-fleet__meta">/)?.[1];
+    const name = unescapeHtml(raw?.replace(/<[^>]+>/g, '') ?? '').replace(/\u00a0/g, ' ');
     assert.equal(name, assets[id].label.displayName, `${id}: its tile names it by its display name, never its id`);
   }
   const data = JSON.parse(grid.html.match(/<script type="application\/json" id="dmFleetData">([\s\S]*?)<\/script>/)[1]);

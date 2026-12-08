@@ -471,6 +471,11 @@ export interface MovementEntity {
    *  (thrust-boosts-279). The press is the action step's; the burn is this step's, so the client's prediction carries the
    *  rules too. */
   modeAirSpin?: AirSpinRules | null;
+  /** Sword Tanks (sword-tanks-281): the turret carries the blade and lays at the mode's rates, all the way round on any
+   *  hull; the client's prediction carries the lay too, so its own blade turns as the authority's does. */
+  modeSword?: SwordLay | null;
+  /** The blade's stall after a strike or a clash (sim/swordBlades.ts): the turret stands still while it runs. */
+  blade?: { readonly stallS: number } | null;
   /**
    * The pace (m/s) a hull that is moved for it rather than driven travels at, for its climb onto an edge (EDGE_CLIMB_*):
    * the Studio poses its actors along their tracks and steps the movement at speed 0 for their ground; without it they
@@ -1581,6 +1586,14 @@ const HYDRAULIC_REACH_DEFAULT_DEG = 3;
 // A sight in the rear cone keeps the traverse direction it started with (the shortest way flips sign across
 // 180°, which dithered the hull left/right on a target dead astern).
 const REAR_LATCH_RAD = 165 * DEG2RAD;
+
+/** Sword Tanks' lay (sim/swordBlades.ts SwordRules): the blade's traverse and elevation rates and its elevation stops. */
+export interface SwordLay {
+  readonly traverseDegS: number;
+  readonly pitchDegS: number;
+  readonly pitchMinDeg: number;
+  readonly pitchMaxDeg: number;
+}
 
 /** True when the rendered barrel is rigidly attached to a hydraulic hull. */
 function hasFixedHydraulicGun(spec: MovementSpec): boolean {
@@ -3125,6 +3138,30 @@ function updateConventionalGunLay(
   updateGunLimitDwell(state, labelWanted, dt);
 }
 
+/**
+ * Sword Tanks (sword-tanks-281): the turret lays the blade toward the sight at the mode's one traverse rate whatever the
+ * hull's own, elevation inside the blade's stops; a turretless hull's blade turns on its roof post all the way round
+ * (no hydraulic lay, no casemate arc). A stalled blade (a strike or a clash, sim/swordBlades.ts) stands still. The bore
+ * line is solved as a gun's (solveGunLay), so the reticle and the blade agree. Exported for the blade law's receipt,
+ * which lays its hulls the way the movement step does.
+ */
+export function updateSwordLay(entity: Pick<MovementEntity, 'input' | 'spec' | 'state' | 'blade'>, lay: SwordLay,
+  dt: number): void {
+  const { input, spec, state } = entity;
+  const previousTurretYaw = state.turretYaw;
+  state.atGunLimit = false;
+  state.gunLimitSpec = false;
+  state._gunLimitHoldS = 0;
+  if (input.aimPoint && !input.aimLocked && !((entity.blade?.stallS ?? 0) > 0)) {
+    const solution = solveGunLay(spec, state, input.aimPoint, _gunLaySolution);
+    state.turretYaw = chaseAngle(state.turretYaw, solution.turretYaw, lay.traverseDegS * DEG2RAD * dt);
+    const low = lay.pitchMinDeg * DEG2RAD, high = lay.pitchMaxDeg * DEG2RAD;
+    state.gunPitch = clamp(approach(state.gunPitch, clamp(solution.gunPitch, low, high), lay.pitchDegS * DEG2RAD * dt),
+      low, high);
+  }
+  state.turretYawRate = wrapAngle(state.turretYaw - previousTurretYaw) / dt;
+}
+
 function updateGunLay(
   entity: MovementEntity,
   debuff: MovementDebuffs,
@@ -3134,6 +3171,7 @@ function updateGunLay(
 ): void {
   const { input, spec, state } = entity;
   const previousTurretYaw = state.turretYaw;
+  if (entity.modeSword) { updateSwordLay(entity, entity.modeSword, dt); return; }
   if (input.aimPoint && !input.aimLocked) {
     const solution = solveGunLay(spec, state, input.aimPoint, _gunLaySolution);
     if (hasFixedHydraulicGun(spec)) {
@@ -5142,7 +5180,8 @@ function prepareDriveStep(
   drive.topSpeed = spec.topSpeedKmh / 3.6 * drive.speedMultiplier;
   drive.reverseSpeed = spec.reverseSpeedKmh / 3.6 * drive.speedMultiplier;
   drive.traverseMax = 0;
-  drive.gunArc = gunArcRadFor(spec);
+  // Sword Tanks: the blade turns all the way round on every hull, so no fixed mount turns the hull onto the sight
+  drive.gunArc = entity.modeSword ? Infinity : gunArcRadFor(spec);
   drive.acceleration = 0;
   drive.baseRate = 0;
   drive.brakeRate = 0;

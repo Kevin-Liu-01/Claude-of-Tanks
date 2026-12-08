@@ -182,14 +182,15 @@ function buildTmlCastMantlet(P: TankBuilderPort): void {
   P.add('gunMount', sectionSolid([station(-.05, .62, 0, .02), station(.12, .617, 0), station(.20, .615, 0),
     station(.245, .595, .022)]));
   // Collar: a proud cast ring 40 mm deep round the sleeve; a dark seal closes it on the sleeve. Its underside is cut flat
-  // on the sleeve's own lowest line (186 mm under the axis), so nothing on the gun reaches lower than before.
+  // 186 mm under the axis, so nothing on the gun reaches lower than before. Collar and seal are round about the bore and
+  // sit on it (gun-collar-fleet-280: they stood 8 mm under it; the elliptical boot and its bands keep their measured line).
   const collar = new THREE.Shape(), lip = Math.sqrt(.192 ** 2 - .186 ** 2);
   collar.absarc(0, 0, .192, Math.atan2(-.186, lip), Math.atan2(-.186, -lip), false); collar.closePath();
   const bore = new THREE.Path(); bore.absarc(0, 0, .181, 0, Math.PI * 2, true); collar.holes.push(bore);
   P.add('gunMount', new THREE.ExtrudeGeometry(collar, { depth: .04, bevelEnabled: false, curveSegments: 32 }),
-    0, -.008, .245);
+    0, 0, .245);
   // 32 sides at both qualities: the seal must span the collar's bore all round the sleeve's flats.
-  P.add('gunMountDark', new THREE.RingGeometry(.172, .1815, 32), 0, -.008, .2852);
+  P.add('gunMountDark', new THREE.RingGeometry(.172, .1815, 32), 0, 0, .2852);
 }
 
 function buildTmlMantlet(P: TankBuilderPort): void {

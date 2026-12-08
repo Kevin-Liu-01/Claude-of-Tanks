@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { sceneWindOf } from './sceneWind.ts';
+import { mapAuthoredSky } from './mapAuthoredSky.ts';
 import { bindActiveWorld } from './activeWorld.ts';
 import { minimapAssetUrl } from '../ui/minimapAssetUrl.ts';
 import {
@@ -320,10 +320,8 @@ export function createWorldActivationRuntime<
     // battle) — the shots, the Studio staging and the census frames showed the legacy cloud layer derived from the sky
     // block alone (Titan Gorge's dense overcast as scattered cumulus, every authored regime lost)
     // (2026-10-05: and its scene wind — the clouds drift with the battlefield's surface wind, veered: world/sceneWind.ts)
-    const skyConfig = {
-      ...(world.config.sky ?? {}), ...(world.config.clouds ? { cloudscape: world.config.clouds } : {}),
-      ...sceneWindOf(world.config as { id?: string }),
-    } as SkyConfig;
+    // (281: one builder with the battle's and the Studio's, world/mapAuthoredSky.ts)
+    const skyConfig = mapAuthoredSky(world.config) as SkyConfig;
     if (atmosphere === 'covered-battle') {
       // This authored daytime presentation is only intermediate. The covered
       // deployment/authority owner bakes the selected day/night IBL once.

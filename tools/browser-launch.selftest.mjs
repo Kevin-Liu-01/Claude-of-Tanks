@@ -16,6 +16,7 @@ import {
   measureTree, parseFootprint, parsePsRows, processType, psCpuSeconds,
 } from './browser-launch.mjs';
 import { createCaptureLock } from './capture-lock.mjs';
+import { waitFor } from './receipt-wait.mjs';
 
 // a page that allocates 32 MB every 40 ms and touches every page of it; it stops at 1.5 GB whatever happens
 const HOG = 'data:text/html,' + encodeURIComponent(`<title>hog</title><script>
@@ -38,13 +39,8 @@ const groupPids = (rootPid) => {
   }
 };
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
-const until = async (test, ms, what) => {
-  const end = Date.now() + ms;
-  while (!(await test())) {
-    if (Date.now() > end) throw new Error(`timed out after ${ms} ms: ${what}`);
-    await new Promise((done) => setTimeout(done, 100));
-  }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (test, ms, what) => waitFor(test, { label: what, budgetMs: ms, pollMs: 100 });
 
 if (process.argv[2] === '--child') {
   // the child: a guarded browser in the default (exit) mode on the hog page; the parent reads the exit code

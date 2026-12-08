@@ -21,7 +21,8 @@ const rejects = existsSync(REJECTS) ? JSON.parse(readFileSync(REJECTS, 'utf8')) 
 const { anchorsOf } = anchorsFinder(FEATURES);
 const moved = [], stuck = [];
 for (const r of roster.filter((x) => want.has(x.n))) {
-  (rejects[r.hero] ??= []).push(r.anchor);
+  const tried = (rejects[r.hero] ??= []);
+  if (!tried.some(([x, z]) => x === r.anchor[0] && z === r.anchor[1])) tried.push(r.anchor); // a rerun records a set once
   const others = roster.filter((x) => x.map === r.map && x.n !== r.n).map((x) => x.anchor);
   const spot = anchorsOf(r.map).find(([x, z]) => others.every(([ox, oz]) => Math.hypot(ox - x, oz - z) > SPACING)
     && rejects[r.hero].every(([rx, rz]) => Math.hypot(rx - x, rz - z) > 30));
@@ -32,4 +33,11 @@ for (const r of roster.filter((x) => want.has(x.n))) {
 }
 writeFileSync(ROSTER, `${JSON.stringify(roster, null, 1)}\n`);
 writeFileSync(REJECTS, `${JSON.stringify(rejects, null, 1)}\n`);
+// a moved take drops its motion plan: a plan fits its take's set (fleet-plan.mjs drops a re-planned take's the same way)
+const MOTION_FILE = join(HERE, 'site50-motion.json');
+if (moved.length && existsSync(MOTION_FILE)) {
+  const plan = JSON.parse(readFileSync(MOTION_FILE, 'utf8'));
+  for (const id of moved) delete plan[Number(id.slice(1))];
+  writeFileSync(MOTION_FILE, `${JSON.stringify(plan, null, 1)}\n`);
+}
 console.log(`[fleet-replan] re-anchored ${moved.length}: ${moved.join(' ')}${stuck.length ? `; no anchor left: ${stuck.join(', ')}` : ''}`);

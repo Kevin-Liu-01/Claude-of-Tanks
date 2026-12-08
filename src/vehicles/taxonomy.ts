@@ -106,7 +106,7 @@ const ERA_VEHICLE_IDS: Readonly<Record<VehicleEra, readonly string[]>> = Object.
     // modern however recent. The T-72B3 and T-80U national modernizations, the Challenger 3 (a rebuilt Challenger 2),
     // the C2 Ariete and Type 10B prototypes, the CV90 Mk IV, the KF41 Lynx and its Italian build, the Borsuk, and the
     // 1989 Type 89 and M551A1 TTS left next generation.
-    't72b3m_hetman_ii', 't72b3_zubr_ii', 't80u_zoria', 't72b3m_hetman', 't72b3_sich', 't80u_husarz', 't72b3m_wilk',
+    't72b3m_hetman_ii', 't72b3_zubr_ii', 't80u_zoria', 't72b3m_hetman', 't72b3_sich', 't80u_husarz', 't72b3m_wilk', 't80u_irbis', 't72b3m_szabla', 't72b3_baszta',
     't72b3_zubr', 't80u_yun', 't72b3m_kunlun', 't72b3_qilin', 't80u_bars_m', 't72b3m_bulat_m', 't72b3_bastion_m',
     'challenger3_proto', 'challenger3', 'challenger3_td', 'challenger3_td_rws', 'c2_ariete_proto', 'type10b', 'cv90_mk4', 'cv90_mk4_concept', 'strv103e', 'strv152', 'kf41_lynx',
     'lrmv_lynx', 'borsuk', 'type89', 'm551a1_tts',

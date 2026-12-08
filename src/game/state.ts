@@ -1,5 +1,7 @@
 import { initializeAerial, stepAerial, isGunship, droneTankAlong, strikeDrone, droneShellId, killSourceOf, supportKillSource, type AerialView,
   type AerialWorldQuery, type KillSourceShell } from '../sim/aerialCombat.ts';
+import { stepSwordBlades, type BladeEvent, type BladeHull, type BladeState } from '../sim/swordBlades.ts';
+import type { SwordRules } from '../sim/swordRules.ts';
 import { mapCraterStampsOf, stampMapCraters, type MapCraterStamp } from '../world/mapCraters.ts';
 import { setModeWeapon } from '../sim/modeLoadout.ts';
 import { requestAuxiliary, stepRoofGun, stepRoofStation, roofStationCount, auxiliaryShot, smokeBlocks, smokeWindForMap, type SmokeScreen } from '../sim/auxiliarySystems.ts';
@@ -313,8 +315,11 @@ type SoloPooledEntity = Omit<RosterEntity,
     /** Turbo and the air spin (turbo-spin-275; sim/hullActions.ts TurboHull), stamped with the jump. */
     modeTurbo?: TurboRules | null;
     modeAirSpin?: AirSpinRules | null;
+    modeSword?: SwordRules | null;
     turboReadyS?: number;
     airSpinReadyS?: number;
+    /** Sword Tanks' blade (sword-tanks-281; sim/swordBlades.ts), made at its first step. */
+    blade?: BladeState | null;
     modeRecoilLaunchScale?: number;
     modeShellKnockScale?: number;
     modePhysics?: RulesetPhysics | null;
@@ -400,6 +405,8 @@ interface SoloGameState extends Omit<RosterGameState, 'allTanks' | 'tankById' | 
   matchModeState: MatchModePresentationState | null;
   matchModeController: MatchModeController<SoloEntity> | null;
   modeEvents: ModeEvent[];
+  /** Sword Tanks' stranded hulls scuttled in this step's mode controller, announced once it returns (stepMatchMode). */
+  _strandedDeaths?: { ent: SoloEntity; killerId: string; cause: 'ringout' | 'scuttle' }[];
   ruleset: MatchRuleset;
   campaignOperationId: string | null;
   player: SoloEntity | null;
@@ -969,9 +976,11 @@ function selectEntitySpawn(
   const team = isPlayer || isAlly ? 'alpha' : 'bravo';
   // the proving ground seats the player on the firing line and each target hull on its lane's mark
   const mark = context.provingLayout ? provingSpawn(context.provingLayout, isPlayer, isPlayer ? 0 : context.enemyIndex++) : null;
-  if (mark) return { pos: [mark.x, context.world.heightField.getHeightAt(mark.x, mark.z), mark.z], yaw: mark.yaw };
+  // the match's ground (the map's craters laid in it), as the authority seats on its own (authoritativeMatch.ts)
+  const ground = groundFor(context.world).field;
+  if (mark) return { pos: [mark.x, ground.getHeightAt(mark.x, mark.z), mark.z], yaw: mark.yaw };
   const slot = context.placement.deploymentSlot(team, team === 'alpha' ? context.allyIndex++ : context.enemyIndex++);
-  return { pos: [slot.x, context.world.heightField.getHeightAt(slot.x, slot.z), slot.z], yaw: slot.yaw };
+  return { pos: [slot.x, ground.getHeightAt(slot.x, slot.z), slot.z], yaw: slot.yaw };
 }
 
 function initializeBattleEntity(
@@ -1229,8 +1238,11 @@ function warmStartBattleEntity(
   entity: SoloEntity,
   world: SoloWorld,
 ): void {
+  // settled on the match's ground, the map's craters in it, as the authority settles its spawns (sword-tanks-281: the bare
+  // field settled a hull seated by a crater's rim a few micrometres from the authority's, driverStepParity's Sword battle)
+  const ground = groundFor(world).field;
   for (let tick = 0; tick < 30; tick++) {
-    updateTank(entity, world.heightField, SIM_DT);
+    updateTank(entity, ground, SIM_DT);
   }
   if (!entity.visual) return;
   entity.visual.syncFromState(entity.state);
@@ -1246,7 +1258,7 @@ function spawnBattleEntities(context: BattleSpawnContext): void {
     const preferred = selectEntitySpawn(context, isPlayer, isAlly);
     const safe = context.placement.spawn({ x: preferred.pos[0], z: preferred.pos[2], yaw: preferred.yaw },
       entity.id, placementTankRadius(entity.spec));
-    const spawn: SpawnPoint = { pos: [safe.x, context.world.heightField.getHeightAt(safe.x, safe.z), safe.z], yaw: safe.yaw };
+    const spawn: SpawnPoint = { pos: [safe.x, groundFor(context.world).field.getHeightAt(safe.x, safe.z), safe.z], yaw: safe.yaw };
     initializeBattleEntity(context, entity, spawn, isPlayer, isAlly);
     // a training battle's skirmish bots (S14) stand on their marks with brains of their own, not as the scenes' hulls
     const skirmishBot = !isPlayer && !!game.ruleset.training && trainingSkirmishSide(TRAINING_RULES, entity.specId) !== null;
@@ -1578,13 +1590,26 @@ export function setupBattle(
     // what each side has spotted (the honest hunt); the solo battle names its sides player / enemy
     spotting: { isSpotted: (id, side) => (game.spotting ? game.spotting.isSpotted(id, side === 'alpha' ? 'player' : 'enemy') : true) },
     setActive(modeEntity, active) { trainingHostSetActive(game, modeEntity, active); },
+    // Sword Tanks (sword-tanks-281; Main's ruling 1): a stranded hull is scuttled, the enemy that struck it within the
+    // ring-out window before its stranding began taking the kill as a ring-out (the authority's rule:
+    // authoritativeMatch.ts); announced when the controller's step returns (stepMatchMode), where the bus is
+    strand(ent: SoloEntity, sinceS: number) {
+      if (ent.combat.destroyed || !game.ruleset.stranded) return;
+      const credited = game.tankById.get(game._recentDamage?.creditFor(ent.id, sinceS, game.ruleset.stranded.ringoutS) ?? '');
+      const killer = credited && credited.team !== ent.team ? credited : null;
+      ent.combat.hp = 0;
+      ent.combat.destroyed = true;
+      ent.combat.fire.burning = false;
+      (game._strandedDeaths ??= []).push({ ent, killerId: killer?.id ?? ent.id, cause: killer ? 'ringout' : 'scuttle' });
+    },
     // the training battle (273): a scene's finished goal and the skirmish stay down (sim/trainingGround.ts trainingRespawns)
     ...(game.ruleset.training ? { respawns: (ent: SoloEntity) => trainingRespawns(TRAINING_RULES, ent.specId) } : {}),
     revive(ent: SoloEntity, rawSpawn: MatchModeSpawn, healthScale: number) {
       // the training player comes back at the checkpoint (the last ring reached), not the start
       const checkpoint = game.ruleset.training && ent.isPlayer ? game._trainingCheckpoint : null;
       const spawn = checkpoint ? { x: checkpoint.x, z: checkpoint.z, yaw: checkpoint.yaw } : rawSpawn;
-      _spawnPos.set(spawn.x, world.heightField.getHeightAt(spawn.x, spawn.z), spawn.z);
+      // on the match's ground (the map's craters in it), as the authority's revive (reviveForMode)
+      _spawnPos.set(spawn.x, modeGround.getHeightAt(spawn.x, spawn.z), spawn.z);
       ent.state = createTankState(ent.spec, _spawnPos, spawn.yaw);
       ent.combat = createCombatState(ent.spec);
       applyEquipmentToCombat(
@@ -1618,7 +1643,7 @@ export function setupBattle(
       ent.visual?.resetDestroyed?.();
       ent.visual?.setVisible(true);
       for (let tick = 0; !isGunship(ent) && tick < 30; tick++) {
-        updateTank(ent, world.heightField, SIM_DT);
+        updateTank(ent, modeGround, SIM_DT);
       }
       ent.visual?.syncFromState?.(ent.state);
       // the same brain drives the new life: what it measures between ticks restarts from the hull at its spawn (ai.ts
@@ -2001,7 +2026,7 @@ function announceDestroyed(
   bus: EventBus,
   ent: SoloEntity,
   killerId: string | null,
-  cause: 'ammorack' | 'shot' | 'ram' | 'fire' | 'scuttle' | HullImpactKind,
+  cause: 'ammorack' | 'shot' | 'ram' | 'blade' | 'ringout' | 'fire' | 'scuttle' | HullImpactKind,
   source: 'ac130' | 'drone' | 'strafe' | 'bomb' | 'missile' | 'artillery' | null = null,
 ): void {
   // a held player is never announced destroyed: the step's losses are undone before the verdict (devBattleHold.ts)
@@ -3049,6 +3074,11 @@ function resolveRamDamage(
   if (!dealt) return null;
   cooldowns.set(key, game.timeS);
   const { damageA, damageB, bWasDestroyed: bWasWreck, aModulesHit, bModulesHit } = dealt;
+  // Sword Tanks: a ram's blow is a blow a ring-out credits (the stranded rule reads the ledger), as the authority's is
+  if (game.ruleset.stranded && !dealt.friendly) {
+    if (damageB > 0) game._recentDamage?.record(b.id, a.id, game.timeS);
+    if (damageA > 0) game._recentDamage?.record(a.id, b.id, game.timeS);
+  }
   return {
     a,
     b,
@@ -3102,6 +3132,30 @@ function publishRamDamage(
     rig.addTrauma(Math.min(0.55, 0.12 + playerJolt * 0.0009));
   }
   bus.emit('tank:ram', event);
+}
+
+/**
+ * Sword Tanks (sword-tanks-281): every blade once a tick after the hulls' contacts, in roster order, the authority's place
+ * and rule (sim/swordBlades.ts; authoritativeMatch.ts resolveBlades). A strike is the striker's damage and, lethal, its
+ * kill; a clash deals nothing.
+ */
+const _bladeEvents: BladeEvent[] = [];
+function resolveBlades(game: SoloGameState, bus: EventBus): void {
+  _bladeEvents.length = 0;
+  stepSwordBlades(game.tanks as unknown as BladeHull[], game.ruleset.sword!, game.timeS, SIM_DT, _bladeEvents);
+  for (const event of _bladeEvents) {
+    if (event.kind === 'clash') {
+      bus.emit('tank:clash', { aId: event.aId, bId: event.bId, speedMps: event.speedMps, pos: [event.x, event.y, event.z] });
+      continue;
+    }
+    // a blade strikes only a live hull with its state and combat (stepSwordBlades' own gate)
+    const attacker = game.tankById.get(event.attackerId), target = game.tankById.get(event.targetId) as SoloEntity | undefined;
+    if (!attacker || !target) continue;
+    game._recentDamage?.record(target.id, attacker.id, game.timeS);
+    bus.emit('tank:blade', { attackerId: attacker.id, targetId: target.id, damage: event.damage, zone: event.zone,
+      speedMps: event.speedMps, pos: [event.x, event.y, event.z], targetMaxHp: target.combat.maxHp, timeS: game.timeS });
+    if (event.killed && !target._destroyedAnnounced) announceDestroyed(game, bus, target, attacker.id, 'blade');
+  }
 }
 
 function resolveRamContacts(
@@ -3177,7 +3231,8 @@ function stepReloadAndFire(
     const reloadKind = combat.reload.kind;
     const done = tickReload(combat, SIM_DT);
     emitReloadProgress(entity, bus, reloadStartedAtS, reloadKind, done);
-    tryFire(game, entity, bus, rig);
+    // Sword Tanks: blades only, no gun (the blade replaces the barrel; owner 2026-12-02), as the authority
+    if (!game.ruleset.sword) tryFire(game, entity, bus, rig);
   }
 }
 
@@ -3226,6 +3281,8 @@ function stepAuxiliarySystems(game: SoloGameState, world: SoloWorld, bus: EventB
     if(bits&128)requestAuxiliary(entity,'lights',game.timeS);
     if(bits&512)requestAuxiliary(entity,'lightsOff',game.timeS);
     if(bits&256)requestAuxiliary(entity,'roofGun',game.timeS);
+    // Sword Tanks: no roof gun either (blades only), as the authority
+    if(game.ruleset.sword)continue;
     if(stepRoofGun(entity,game.timeS,SIM_DT,context))fireAuxiliaryShot(game,entity);
     // VH.02: a multi-station vehicle's later roof stations (the M551A1 TTS's M2 beside its 30 mm), in station order
     for(let station=1,stations=roofStationCount(entity.spec);station<stations;station++)
@@ -3284,6 +3341,13 @@ function stepMatchMode(game: SoloGameState, bus: EventBus): MatchModeResult | nu
   const held = battleHeld(game);
   if (held) undoHeldDamage(game, bus);
   const outcome = game.matchModeController?.step(SIM_DT, game.timeS, held) || null;
+  // Sword Tanks' stranded hulls the step scuttled (the strand hook), announced as the authority emits them
+  if (game._strandedDeaths?.length) {
+    for (const death of game._strandedDeaths) {
+      if (!death.ent._destroyedAnnounced) announceDestroyed(game, bus, death.ent, death.killerId, death.cause);
+    }
+    game._strandedDeaths.length = 0;
+  }
   // a watched battle with no driver reads the mode from the battle's side (watchSeat.ts watchViewer)
   const perspective = game.player ?? (game.watch ? watchViewer(game) : null);
   if (game.matchModeState && perspective) {
@@ -3550,6 +3614,7 @@ export function simStep(
       collider.queueRam(upper, lower, closing, nx, nz));
   resolveCrushContacts(collider, world, bus);
   resolveRamContacts(game, bus, rig, collider);
+  if (game.ruleset.sword) resolveBlades(game, bus);
   // (268) a bot rights itself on the timer, as the authority's do (sim/rollover.ts stepBotRollovers); a seat presses for it
   stepBotRollovers(game.tanks, SIM_DT, (entity) => bus.emit('tank:autoflip', { id: entity.id, specId: entity.specId }));
   // the hulls have moved: the turret bodies meet them where they stand now, before any shell this step is traced

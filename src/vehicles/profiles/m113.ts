@@ -497,7 +497,7 @@ function* buildM113Steps(P: TankBuilderPort, mark: M113Mark): TankProfileBuild {
     P.add('gunDark', box(0.10, 0.015, 0.015), 0, 0.05, -0.43);
     P.add('gunDark', box(0.04, 0.03, 0.01), 0, 0, -0.415);
     P.add('gunDark', box(0.03, 0.02, 0.06), -0.068, 0.02, -0.08);
-    P.add('gunDark', cylZ(0.042, 0.14, 12), 0, 0, 0.09);
+    // gun-collar-fleet-280 (Main 2026-12-01, class C): the dark core under the M113A3's three fins is gone; no census camera saw it.
     for (const z of [0.045, 0.09, 0.135]) P.add('gun', cylZ(0.045, 0.012, 12), 0, 0, z);
     for (const z of [0.30, 0.42]) P.add('gunDark', box(0.015, 0.07, 0.015), 0.05, 0.035, z);
     P.add('gunDark', box(0.015, 0.015, 0.14), 0.05, 0.075, 0.36);
@@ -527,7 +527,7 @@ function* buildM113Steps(P: TankBuilderPort, mark: M113Mark): TankProfileBuild {
     // the M2 in its cradle, its barrel out of the turret's front
     P.gunG.position.set(0.22, 0.26, 0.56);
     P.addGunExtra(box(0.20, 0.18, 0.30), 0, 0, -0.05);
-    P.add('gunDark', cylZ(0.04, 0.24, 10), 0, 0, 0.22);
+    // gun-collar-fleet-280 (Main 2026-12-01, class C): the dark cradle sleeve behind the M2's breech is gone; no census camera saw it.
     buildGun(P, { len: 1.10, r: 0.022, evac: null, baseR: 0.04, collar: false });
     P.add('gunDark', cylZ(0.032, 0.10, 10), 0, 0, 1.05);
     muzzleBore(P, { len: 1.10, r: 0.022 });

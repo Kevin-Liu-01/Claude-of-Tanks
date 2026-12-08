@@ -37,6 +37,7 @@ import {missionAttachmentVisualFrame} from '../game/missionAttachmentVisual.ts';
 import { configureGunshipMaterials, GUNSHIP_BANK_RAD, loadedGunshipAirframe, loadGunshipAirframe } from '../game/gunshipVisual.ts';
 import { waterContactMaskAt } from '../world/waterContactMask.ts';
 import { createParticleSystem, mulberry32, makeFbm } from './particles.ts';
+import { createFxScopes, FX_STREAM_ENTRIES, type FxForked, type FxStreamDebug } from './fxStreams.ts';
 import { LATE_FX_LAYER } from './layers.ts';
 import { registerFxClock, noteFxClockShift, registerPopTrail, onTurretLanding } from './clock.ts';
 import { createImpactDecalsSteps } from './impactDecals.ts';
@@ -86,6 +87,7 @@ import { createStructureScars, type StructureScars } from './structureScars.ts';
 import { createStructureDebris, type StructureDebris } from './structureDebris.ts';
 import { createRubbleBodies, RUBBLE_BODY_CAPACITY, type RubbleBodies } from './rubbleBodies.ts';
 import { createFractureStages, type FractureStages, type FractureWarmSurface } from './fractureStages.ts';
+import { createFractureBatch } from './fractureBatch.ts';
 import type { RigidEnvironment } from '../sim/rigidBody.ts';
 import type { CollisionRecord } from '../world/collision.ts';
 import type { StructureDamageSeam, StructureMaterialInfo } from '../world/structureDamageSeam.ts';
@@ -144,6 +146,8 @@ interface FxHeightField {
 /** The world seam the structure looks read (world/map.ts; DESTRUCTION.md §16.4). */
 export interface FxWorldSeam {
   patchStructureMaterials?(patch: (material: THREE.Material, info: StructureMaterialInfo) => void): number;
+  /** (ruinspires-gpu-step-279) A bucket surface material's batching variant (world/map.ts batchVariantOf), or null. */
+  batchVariantOf?(material: THREE.Material): THREE.Material | null;
   structureDamage?(structureIdx: number): StructureDamageSeam | null;
   /** the battle world's raycast (terrain and every live collider), the one the shells sweep; a drone flying home avoids it */
   raycast?(origin: { x: number; y: number; z: number }, direction: { x: number; y: number; z: number }, maxDist: number):
@@ -366,12 +370,12 @@ interface GuidedTrail {
   lensK?: number;
 }
 
-interface FxTimer {
+interface FxTimer extends FxForked {
   t: number;
   fn: () => void;
 }
 
-interface SmokeColumn {
+interface SmokeColumn extends FxForked {
   key: string | null;
   /**
    * wreck r1 (owner 2026-09-17: fire/smoke belong to the vehicle object, so a
@@ -706,7 +710,15 @@ export interface FxRuntime {
    *  one go. */
   releaseWorld(world: unknown): boolean;
   setFrozen(frozen: boolean, atTimeS?: number | null): void;
+  /** Re-seed every stream (fxStreams.ts): the effects' keys and ordinals, and the per-frame consumers' streams. */
   resetSeed(seed: number): void;
+  /**
+   * (fx-seed-281) Run `fn` as the Studio effect `name`: each entry it reaches opens its stream under the key
+   * `${name}:${entry}` (fxStreams fxEffectKey), never a battle ordinal, so a media model replays it from its id.
+   */
+  keyed<T>(name: string, fn: () => T): T;
+  /** (fx-seed-281) draws made with no stream scope open (an entry missing from FX_STREAM_ENTRIES), the open depth, the ordinals */
+  getStreamDebug(): FxStreamDebug;
   /** Pin the shared fx clock to exactly `atTimeS` (every live stamp keeps its age). */
   resetClock(atTimeS?: number): void;
   /** `running`: the hulls are already running (a Studio scene), so no engine coughs a cold start */
@@ -1284,7 +1296,11 @@ function* createFxSteps(
   // bird" with no motion cue): tankFactory's applyPop samples the arc through
   // this bridge — dark smoke puffs + cooling ember flecks glued to the
   // turret's real flight path (backdated births for composed captures).
+  // (fx-seed-281) on the pop trail's own running stream (it samples the arc every frame)
   registerPopTrail((x, y, z, heat, birthOffset = 0) => {
+    scopes.inAmbient('popTrail', () => popTrailPuff(x, y, z, heat, birthOffset));
+  });
+  function popTrailPuff(x: number, y: number, z: number, heat: number, birthOffset: number): void {
     _puffO.pos[0] = x; _puffO.pos[1] = y; _puffO.pos[2] = z;
     _puffO.vel[0] = (rng() - 0.5) * 0.7 + COLUMN_WIND_X * 0.4;
     _puffO.vel[1] = 0.4 + rng() * 0.7;
@@ -1306,11 +1322,12 @@ function* createFxSteps(
       _strkO.birthOffset = birthOffset;
       particles.emit('sparks', _strkO);
     }
-  });
+  }
   // physics lane (2026-10-10): a popped turret is a rigid body now; where it hits the ground (or a hull, a wall) its own
   // dust kicks out round the impact, sized by how fast it fell — not on a timer beside the hull
   detachTurretLandingDust?.();
-  detachTurretLandingDust = onTurretLanding((x, y, z, speed) => {
+  detachTurretLandingDust = onTurretLanding((x, y, z, speed) => { inEffect('turretLanding', () => turretLandingDust(x, y, z, speed)); });
+  function turretLandingDust(x: number, y: number, z: number, speed: number): void {
     const gy = groundY(x, z);
     const ground = heightField?.getGroundType?.(x, z) ?? 'medium';
     updateDryDustColors(ground);
@@ -1331,7 +1348,7 @@ function* createFxSteps(
       _puffO.birthOffset = 0;
       particles.emit('smoke', _puffO);
     }
-  });
+  }
   // (round 2 U31) the runtime's root (fx.group: the pooled lights and the veil) and the veil every visual is made under
   // (`group` below): the killcam's suppression hides the veil, one switch only it writes (holdReplayHidden), so each
   // subsystem's own visibility writes are never rewritten and stand at the release (the lights stay lit in the root:
@@ -1516,8 +1533,23 @@ function* createFxSteps(
   // (round 2 U31) through the root and its veil (shadowStaticCache.ts walks a nest inside a nest)
   root.userData.staticShadowNest = true;
   group.userData.staticShadowNest = true;
+  // (ruinspires-gpu-step-279) the flying bodies drawn through one batch a material (fractureBatch.ts): a house's 150-250
+  // bodies were as many draw calls a pass, and ANGLE Metal's GPU process grew 0.8-1.1 GB for good at the first of them.
+  // Each batch draws the world's batching variant of its bodies' material, patched by the mask as every bucket material
+  const variantOf = (material: THREE.Material): THREE.Material | null => {
+    const variant = world?.()?.batchVariantOf?.(material) ?? null;
+    if (variant) structMask?.patch(variant); // (once: the mask keeps what it patched)
+    return variant;
+  };
+  const bodyBatch = createFractureBatch({ parent: group, variantOf });
+  // and what stands still, the redrawn faces (103 draw calls a frame into Urban's cascades), the rooms and the heaps: under
+  // the static shadow root, each face casting through its bucket's depth material's variant
+  const settledBatch = createFractureBatch({ parent: settledFracture, variantOf, name: 'fx-fracture-settled' });
+  // (the receipts' handles: their audits and stats, read from the groups the batches draw under)
+  group.userData.fractureBatch = bodyBatch;
+  settledFracture.userData.fractureBatch = settledBatch;
   const fractureStages: FractureStages | null = createFractureStages({
-    group, settled: settledFracture, now: () => particles.getTime(), environment: bodyEnvironment, groundAt: landingGround,
+    group, settled: settledFracture, bodyBatch, settledBatch, now: () => particles.getTime(), environment: bodyEnvironment, groundAt: landingGround,
     viewAt: () => (fractureView.known ? fractureView : null),
     materialFor: (bucket) => bucketMaterials.get(bucket)?.material ?? null,
     onLanding: pieceLanding,
@@ -1555,7 +1587,8 @@ function* createFxSteps(
     w.patchStructureMaterials((material, info) => {
       structMask.patch(material);
       if (!info || info.role !== 'surface' || !info.bucket) return;
-      warmSurfaces.push({ material, geometry: (info.mesh as THREE.Mesh | undefined)?.geometry ?? null });
+      warmSurfaces.push({ material, geometry: (info.mesh as THREE.Mesh | undefined)?.geometry ?? null,
+        depth: (info.mesh as THREE.Mesh | undefined)?.customDepthMaterial ?? null });
       const known = bucketMaterials.get(info.bucket);
       if (!known || (known.batched && !info.batched)) bucketMaterials.set(info.bucket, { material, batched: info.batched });
     });
@@ -1592,7 +1625,17 @@ function* createFxSteps(
   if (craters) group.add(craters.mesh);
   if (mapCraterMarks) group.add(mapCraterMarks.mesh);
 
-  let rng = mulberry32(seed);
+  // (fx-seed-281) every effect draws from its own stream, never one the whole take shares (fxStreams.ts): a muzzle
+  // blast's draw used to depend on every dust puff and column tick drawn before it, frame by frame
+  const scopes = createFxScopes(seed);
+  const { rng, mediaRand, openEffect, closeEffect, inEffect, forkInto, forked, inForked } = scopes;
+  /** A deferred beat of the open effect, on its own fork. */
+  function later(t: number, fn: () => void): void {
+    const timer: FxTimer = { t, fn, rs: 0, ms: 0 };
+    forkInto(timer);
+    timers.push(timer);
+  }
+
   let frozen = false;
   // Killcam reconstruction temporarily presents a pre-impact tank in the
   // same world as its already-recorded destruction. Keep the pooled scene
@@ -2674,7 +2717,7 @@ function* createFxSteps(
   }
   const blast: BlastContext | null = vol && chunks ? {
     crowd: (x: number, z: number) => burstCrowd(x, z),
-    rand: () => rng(),
+    rand: mediaRand,
     groundY: (x: number, z: number) => groundY(x, z),
     // a billow body born low over the ground softens its silhouette further (volumeMedia's `low`)
     media: (p) => { p.low = p.medium === 'billow' && p.y - groundY(p.x, p.z) < 1.5; vol.emit(p); },
@@ -2693,7 +2736,7 @@ function* createFxSteps(
       const k = Math.min(1, Math.max(0, peakK));
       if (delayS <= 0) { flashLight(lightStates[1], _pulseV.set(x, y, z), EXPLOSION_LIGHT_PEAK * k, -delayS, durS, pw, hex); return; }
       // (2026-11-02 audit F10) a light is a moment: one due under the killcam's suppression stays dark (advanceTimers)
-      timers.push({ t: delayS, fn: () => { if (!replaySuppressed) flashLight(lightStates[1], _pulseV.set(x, y, z), EXPLOSION_LIGHT_PEAK * k, 0, durS, pw, hex); } });
+      later(delayS, () => { if (!replaySuppressed) flashLight(lightStates[1], _pulseV.set(x, y, z), EXPLOSION_LIGHT_PEAK * k, 0, durS, pw, hex); });
     },
     glow: (x: number, y: number, z: number, radiusM: number, peak: number, durS: number, birthOffset: number) => {
       if (replaySuppressed) return;
@@ -2727,7 +2770,7 @@ function* createFxSteps(
   // shell beside four tanks drew five explosions). The hull events wait here until the next update: when the round's
   // shell:expired drew the burst, they are fragments striking the hulls; otherwise the first of them (the struck hull)
   // is the burst and the rest are fragments.
-  interface PendingHeHit {
+  interface PendingHeHit extends FxForked {
     shellId: ShellId | null; x: number; y: number; z: number; nx: number; ny: number; nz: number;
     caliberMm: number; at: number;
     /** (2026-11-02 audit F10) its round burst elsewhere (no detonation on a hull named it): an expiry is coming */
@@ -2736,7 +2779,7 @@ function* createFxSteps(
   const PENDING_HE_MAX = 48;
   const pendingHe: PendingHeHit[] = [];
   for (let i = 0; i < PENDING_HE_MAX; i++) {
-    pendingHe.push({ shellId: null, x: 0, y: 0, z: 0, nx: 0, ny: 1, nz: 0, caliberMm: 0, at: 0, expiryDue: false });
+    pendingHe.push({ shellId: null, x: 0, y: 0, z: 0, nx: 0, ny: 1, nz: 0, caliberMm: 0, at: 0, expiryDue: false, rs: 0, ms: 0 });
   }
   let pendingHeCount = 0;
   /**
@@ -2813,6 +2856,8 @@ function* createFxSteps(
     r.nx = e.normal[0]; r.ny = e.normal[1]; r.nz = e.normal[2];
     r.caliberMm = e.caliberMm || 120;
     r.at = particles.getTime();
+    // (fx-seed-281) its burst draws from its hit's effect, whichever frame resolves it
+    forkInto(r);
     return true;
   }
 
@@ -2826,41 +2871,47 @@ function* createFxSteps(
     let waiting = 0;
     for (let i = 0; i < pendingHeCount; i++) {
       const r = pendingHe[i];
-      const id = r.shellId;
-      // (round 2 U31 review) a round its fired record names uncharged (WP smoke: HE class in the sim, so its hull events
-      // come) bursts nowhere (sim/destructionEvents.ts: a screen, never a blast): each hull it reaches takes fragments
-      // at once, with no expiry to wait for and no burst to note (its expiry strikes the ground as its own)
-      const known = id != null ? munitionOf(id) : null;
-      if (known && !(isExplosive(known.munition) && known.chargeKg > 0)) {
-        fragmentStrike(blast, r.x, r.y, r.z, r.nx, r.ny, r.nz, Math.min(0, r.at - now));
-        continue;
-      }
-      // (2026-11-02 audit F10) its round burst elsewhere and the expiry has not landed yet: it waits (at most HE_WAIT_S;
-      // a frozen capture never). A direct hit's never does: its round has no expiry (the solo step and a peer's
-      // shell_hit end it on the hull), and its burst draws on the next update as it always did
-      if (r.expiryDue && id != null && !frozen && !burstRecent(id) && !recent(roundEndedAt, id) && now - r.at < HE_WAIT_S) {
-        pendingHe[i] = pendingHe[waiting]; pendingHe[waiting++] = r;
-        continue;
-      }
-      const bo = Math.min(0, r.at - now);
-      if (id != null && burstRecent(id)) {
-        fragmentStrike(blast, r.x, r.y, r.z, r.nx, r.ny, r.nz, bo);
-        continue;
-      }
-      if (id != null) noteBurst(id);
-      const info = known ?? heByCaliber(r.caliberMm);
-      // (round 2 U31 review) a round with its expiry still to come keeps its record for it: the late expiry's mark (the
-      // ground's, kept since U31) is its own class's, not a guess from its type (an L31 HESH, typed HE, left an HE crater)
-      if (id != null && !r.expiryDue) forgetMunition(id);
-      const gy = groundY(r.x, r.z);
-      // (ac130-fx-228 r3) a heavy charge (the gunship's howitzer shell, a missile's warhead) on a roof still throws the
-      // ground's earth: it reaches the ground from a turret's top, a light charge from a hull's side only
-      const reach = (info.munition === 'howitzer' || info.munition === 'missile') && info.chargeKg >= HULL_EARTH_MIN_KG ? 4 : 2.5;
-      plateBurst(blast, { x: r.x, y: r.y, z: r.z, nx: r.nx, ny: r.ny, nz: r.nz, munition: info.munition,
-        chargeKg: Math.max(0.3, info.chargeKg), ground: r.y - gy < reach ? classifyTerrain(heightField, r.x, r.z) : null,
-        birthOffset: bo });
+      if (inForked(r, () => resolveHeHit(r, now))) { pendingHe[i] = pendingHe[waiting]; pendingHe[waiting++] = r; }
     }
     pendingHeCount = waiting;
+  }
+
+  /** One pending hull burst, in its own stream; true while it still waits for its round's expiry. */
+  function resolveHeHit(r: PendingHeHit, now: number): boolean {
+    if (!blast) return false;
+    const id = r.shellId;
+    // (round 2 U31 review) a round its fired record names uncharged (WP smoke: HE class in the sim, so its hull events
+    // come) bursts nowhere (sim/destructionEvents.ts: a screen, never a blast): each hull it reaches takes fragments
+    // at once, with no expiry to wait for and no burst to note (its expiry strikes the ground as its own)
+    const known = id != null ? munitionOf(id) : null;
+    if (known && !(isExplosive(known.munition) && known.chargeKg > 0)) {
+      fragmentStrike(blast, r.x, r.y, r.z, r.nx, r.ny, r.nz, Math.min(0, r.at - now));
+      return false;
+    }
+    // (2026-11-02 audit F10) its round burst elsewhere and the expiry has not landed yet: it waits (at most HE_WAIT_S;
+    // a frozen capture never). A direct hit's never does: its round has no expiry (the solo step and a peer's
+    // shell_hit end it on the hull), and its burst draws on the next update as it always did
+    if (r.expiryDue && id != null && !frozen && !burstRecent(id) && !recent(roundEndedAt, id) && now - r.at < HE_WAIT_S) {
+      return true;
+    }
+    const bo = Math.min(0, r.at - now);
+    if (id != null && burstRecent(id)) {
+      fragmentStrike(blast, r.x, r.y, r.z, r.nx, r.ny, r.nz, bo);
+      return false;
+    }
+    if (id != null) noteBurst(id);
+    const info = known ?? heByCaliber(r.caliberMm);
+    // (round 2 U31 review) a round with its expiry still to come keeps its record for it: the late expiry's mark (the
+    // ground's, kept since U31) is its own class's, not a guess from its type (an L31 HESH, typed HE, left an HE crater)
+    if (id != null && !r.expiryDue) forgetMunition(id);
+    const gy = groundY(r.x, r.z);
+    // (ac130-fx-228 r3) a heavy charge (the gunship's howitzer shell, a missile's warhead) on a roof still throws the
+    // ground's earth: it reaches the ground from a turret's top, a light charge from a hull's side only
+    const reach = (info.munition === 'howitzer' || info.munition === 'missile') && info.chargeKg >= HULL_EARTH_MIN_KG ? 4 : 2.5;
+    plateBurst(blast, { x: r.x, y: r.y, z: r.z, nx: r.nx, ny: r.ny, nz: r.nz, munition: info.munition,
+      chargeKg: Math.max(0.3, info.chargeKg), ground: r.y - gy < reach ? classifyTerrain(heightField, r.x, r.z) : null,
+      birthOffset: bo });
+    return false;
   }
 
   /**
@@ -4139,8 +4190,9 @@ function* createFxSteps(
   }
 
   function deferFxBatch(birthOffset: number, delayS: number, fn: () => void): void {
-    if (birthOffset < 0 || frozen) fn();
-    else timers.push({ t: delayS, fn });
+    // (fx-seed-281) a batch draws the same now or deferred: its own fork either way
+    if (!(birthOffset < 0 || frozen)) { later(delayS, fn); return; }
+    inForked(forked(), fn);
   }
 
   function scheduleDestructionSmokeTakeover(
@@ -4632,7 +4684,7 @@ function* createFxSteps(
     // (2026-11-02 audit F10) made for this life of the visual: a reset (a Studio actor restaged) or a disposal inside
     // the delay cancels it, never re-wrecks what stands again
     const life = visual.wreckLife?.();
-    timers.push({ t: delay, fn: () => { if (visual.wreckLife?.() === life) visual.setDestroyed({ pop: rack }); } });
+    later(delay, () => { if (visual.wreckLife?.() === life) visual.setDestroyed({ pop: rack }); });
   }
 
   /**
@@ -4703,12 +4755,12 @@ function* createFxSteps(
       // over the hull in the kill's first frame; wave 266: six bodies on a fixed beat rose as a chain of beads)
       const colScale = (burn ? 1.45 : 1.3) * dk;
       for (let i = 0; i < 3; i++) {
-        mediaColumnPuff(blast, pos.x, Math.max(pos.y, gy), pos.z, 1, colScale, birthOffset + 0.7 + i * 0.45 + rng() * 0.3);
+        mediaColumnPuff(blast, pos.x, Math.max(pos.y, gy), pos.z, 1, colScale, birthOffset + 0.7 + i * 0.45 + blast.rand() * 0.3);
       }
       // (integration, 2026-10-09) media's shell burst (the Studio's stand-in blast on open ground) keeps its shorter,
       // smoke-only column on this tier too: no flame licks over bare ground and no smolder (shellBurstColumn.selftest)
       columns.push({ key: wreckOf ? `wreck:${wreckOf}` : null, wreckOf, pos: [pos.x, Math.max(pos.y, gy), pos.z], acc: 0,
-        ttl: shellBurst ? SHELL_BURST_COLUMN_S : SMOKE_COLUMN_S, scale: burn ? 1.45 : 1.3, flame: !shellBurst });
+        ttl: shellBurst ? SHELL_BURST_COLUMN_S : SMOKE_COLUMN_S, scale: burn ? 1.45 : 1.3, flame: !shellBurst, ...forked() });
       capColumns();
       finalizeDestroyedVisual(visual, rack, birthOffset);
       return;
@@ -4774,7 +4826,7 @@ function* createFxSteps(
     // composed replays and warm-ups pass no id and keep the world-fixed column.
     // a shell burst leaves a shorter smoke-only column: no wreck burns there
     columns.push({ key: wreckOf ? `wreck:${wreckOf}` : null, wreckOf, pos: [pos.x, Math.max(pos.y, gy), pos.z], acc: 0,
-      ttl: shellBurst ? SHELL_BURST_COLUMN_S : SMOKE_COLUMN_S, scale: burn ? 1.45 : 1.3, flame: !shellBurst });
+      ttl: shellBurst ? SHELL_BURST_COLUMN_S : SMOKE_COLUMN_S, scale: burn ? 1.45 : 1.3, flame: !shellBurst, ...forked() });
     capColumns();
     finalizeDestroyedVisual(visual, rack, birthOffset);
   }
@@ -4831,8 +4883,11 @@ function* createFxSteps(
     }
   }
 
-  /** One tick of a persistent smoke column emitter (stage-decayed). */
+  /** One tick of a persistent smoke column emitter (stage-decayed), on the column's own stream. */
   function emitColumnPuff(col: SmokeColumn, birthOffset = 0): void {
+    inForked(col, () => columnPuff(col, birthOffset));
+  }
+  function columnPuff(col: SmokeColumn, birthOffset: number): void {
     // Stage decay: a fresh kill pumps thick black smoke; over the column's
     // life it thins toward pale grey wisps instead of cutting off.
     const stage = Math.min(1, Math.max(0, col.ttl / SMOKE_COLUMN_S));
@@ -5014,6 +5069,9 @@ function* createFxSteps(
    * of going cold the moment the column emitter dies (r7 aftermath critique).
    */
   function emitSmolderPuff(col: SmokeColumn, birthOffset = 0): void {
+    inForked(col, () => smolderPuff(col, birthOffset));
+  }
+  function smolderPuff(col: SmokeColumn, birthOffset: number): void {
     const k = Math.max(0, (col.smolder ?? 0) / SMOKE_SMOLDER_S); // 1 -> 0 over the tail
     const dk = distBoost(col.pos[0], col.pos[1], col.pos[2]);
     if (blast) { if (rng() < 0.6) mediaSmolderPuff(blast, col.pos[0], col.pos[1], col.pos[2], k, birthOffset); return; }
@@ -5275,8 +5333,13 @@ function* createFxSteps(
 
   /** One live column per burning hull (refreshed if it burns on): from tank:fire, or the combat scan below. */
   function startLiveColumn(id: string, p: MutableVec3): void {
+    // (fx-seed-281) a live fire is an effect of its own when the burn scan lights it (inside the frame), else its event's
+    const opened = openEffect('liveFire');
+    try { startLiveColumnIn(id, p); } finally { closeEffect(opened); }
+  }
+  function startLiveColumnIn(id: string, p: MutableVec3): void {
     for (const col of columns) if (col.key === id) { col.ttl = SMOKE_COLUMN_S; return; }
-    const col: SmokeColumn = { key: id, pos: [p[0], p[1], p[2]], acc: 0, ttl: SMOKE_COLUMN_S, scale: 0.8 };
+    const col: SmokeColumn = { key: id, pos: [p[0], p[1], p[2]], acc: 0, ttl: SMOKE_COLUMN_S, scale: 0.8, ...forked() };
     syncLiveFireAnchor(col, decalEntityFor(id));
     columns.push(col);
     // (fire-visible-275) the live fires' own budget: one past it, the farthest goes (this one, if it is)
@@ -5431,7 +5494,9 @@ function* createFxSteps(
     // (2026-11-02 audit F10) every due beat fires, suppressed or not: its particles join the hidden emitters, which keep
     // aging (setReplaySuppressed), so a kill's smoke takeover due under the killcam is there when it ends (it was dropped
     // for good); a light checks the suppression itself, and a wreck its visual's life
-    for (const timer of _due) timer.fn();
+    for (const timer of _due) {
+      inForked(timer, timer.fn);
+    }
     _due.length = 0;
   }
 
@@ -5449,10 +5514,15 @@ function* createFxSteps(
       return;
     }
     col.acc += tickDt;
+    // (fx-seed-281) each tick reads the column's age at its own time (its stage, its flame), not the frame's end: a film
+    // at another frame step lays the same column
+    const ttl = col.ttl;
     while (col.acc >= COLUMN_TICK_S) {
       col.acc -= COLUMN_TICK_S;
+      col.ttl = ttl + col.acc;
       emitColumnPuff(col, -col.acc);
     }
+    col.ttl = ttl;
   }
 
   function advanceSmolderColumn(col: SmokeColumn, tickDt: number): boolean {
@@ -5463,10 +5533,13 @@ function* createFxSteps(
       return true;
     }
     col.acc += tickDt;
+    const smolder = col.smolder;
     while (col.acc >= 0.45) {
       col.acc -= 0.45;
+      col.smolder = smolder + col.acc;
       emitSmolderPuff(col, -col.acc);
     }
+    col.smolder = smolder;
     return true;
   }
 
@@ -7450,8 +7523,12 @@ function* createFxSteps(
       busBinders.get(source)?.();
       const offs: Array<() => void> = [];
       const bus: FxEventBus = {
+        // (fx-seed-281) every listener runs in its event's effect stream
         on: (event, listener) => {
-          const off = source.on(event, listener);
+          const off = source.on(event, (payload) => {
+            const opened = openEffect(event);
+            try { listener(payload); } finally { closeEffect(opened); }
+          });
           if (typeof off === 'function') offs.push(off);
           return off;
         },
@@ -8578,7 +8655,7 @@ function* createFxSteps(
         // its cabin (its base under the car's), its light lower and night-scaled
         const car = Math.hypot(dir.x, dir.z) > 0.3;
         const col: SmokeColumn = { key: null, pos: [pos.x, car ? pos.y : Math.max(pos.y, gy), pos.z], acc: 0, ttl: car ? CAR_BURN_S : VEHICLE_BURN_S,
-          scale: Math.max(0.45, Math.min(0.75, heightM * 0.3)), flame: true,
+          scale: Math.max(0.45, Math.min(0.75, heightM * 0.3)), flame: true, ...forked(),
           ...(car ? { car: [dir.x, dir.z, heightM] as [number, number, number] } : {}) };
         columns.push(col);
         emitColumnPuff(col);
@@ -8666,8 +8743,10 @@ function* createFxSteps(
      * @param {number} newSeed
      */
     resetSeed(newSeed: number): void {
-      rng = mulberry32(newSeed);
+      scopes.reseed(newSeed);
     },
+    keyed: scopes.keyed,
+    getStreamDebug: scopes.debug,
 
     /**
      * Pin the shared clock to exactly `atTimeS` with the age-preserving rebase
@@ -8875,10 +8954,27 @@ function* createFxSteps(
       if (frozen) return; // screenshot pins stay deterministic
       _bkPos.set(x, y, z);
       _bkDir.set(dx, 0, dz);
-      fx.propBreak(kind, _bkPos, _bkDir, h);
-      // (a fracture-ready kind's churned ground: its anatomy's groundScarM, the charred decal under its wreck)
-      if (scarM > 0) spawnScorch(x, z, scarM);
+      inEffect('propBreak', () => {
+        fx.propBreak(kind, _bkPos, _bkDir, h);
+        // (a fracture-ready kind's churned ground: its anatomy's groundScarM, the charred decal under its wreck)
+        if (scarM > 0) spawnScorch(x, z, scarM);
+      });
     });
+  }
+
+  // (fx-seed-281) every entry opens its stream scope (FX_STREAM_ENTRIES). The wrappers are made here, in this closure: a
+  // debugger's view of a method (heRoundRecords' records through fx.update) still reaches the runtime's state
+  const entries = fx as unknown as Record<string, (...args: unknown[]) => unknown>;
+  for (const name of FX_STREAM_ENTRIES.effects) {
+    const method = entries[name];
+    entries[name] = function (this: unknown, ...args: unknown[]): unknown {
+      const opened = openEffect(name);
+      try { return method.apply(this, args); } finally { closeEffect(opened); }
+    };
+  }
+  for (const [name, stream] of Object.entries(FX_STREAM_ENTRIES.ambient)) {
+    const method = entries[name];
+    entries[name] = function (this: unknown, ...args: unknown[]): unknown { return scopes.inAmbient(stream, () => method.apply(this, args)); };
   }
 
   return fx;

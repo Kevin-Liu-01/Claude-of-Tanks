@@ -9,18 +9,12 @@ import { createRoomConnectionAdapter, isMultiplayerV2Session } from './playMenuA
 import { RoomClient, RoomConnectError } from '../room/roomClient.ts';
 import { classifyRoomFailure } from './roomFailure.ts';
 import { createRoomsServer } from '../../../server/rooms/serve.ts';
+import { waitFor } from '../../../tools/receipt-wait.mjs';
 
 const server = await createRoomsServer({ seatSecret: 'play-menu-adapter-receipt-secret-0123456789', world: 'terrain', countdownS: 1, battleLimitS: 30 });
 const memory = () => { const map = new Map(); return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v), removeItem: (k) => map.delete(k) }; };
-const until = (predicate, label, timeoutMs = 8000) => new Promise((resolve, reject) => {
-  const started = Date.now();
-  const poll = () => {
-    if (predicate()) return resolve();
-    if (Date.now() - started > timeoutMs) return reject(new Error(`timeout: ${label}`));
-    setTimeout(poll, 10);
-  };
-  poll();
-});
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (predicate, label, budgetMs = 8000) => waitFor(predicate, { label, budgetMs, pollMs: 10 });
 const freePort = () => new Promise((resolve, reject) => {
   const probe = net.createServer();
   probe.once('error', reject);

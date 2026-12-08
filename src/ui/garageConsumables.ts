@@ -22,6 +22,7 @@ import {
   isConsumableId, loadConsumables, saveConsumables, type ConsumableId,
 } from '../game/consumableLoadout.ts';
 import { CONSUMABLE_CATEGORIES, type ConsumableLock } from '../sim/consumableRules.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 interface GarageConsumablesOptions {
   /** The band group the slots render into. */
@@ -89,8 +90,6 @@ export function nextConsumablesPicker(
   }
 }
 
-const escapeAttr = (value: string): string => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-
 // which tanks carry smoke dischargers is the auxiliary inventory's, a large generated table the Garage's boot never
 // carries: the picker loads it on first open, and the smoke gate holds from then on (the battle always reads it)
 let smokeOf: ((id: string) => boolean) | null = null;
@@ -118,7 +117,7 @@ export function createGarageConsumables(options: GarageConsumablesOptions): Gara
   panel.tabIndex = -1;
   panel.innerHTML =
     `<div class="ph"><span class="t"></span>` +
-    `<button type="button" class="cot-c-btn cot-c-btn--icon cot-c-btn--36 cot-c-btn--ghost x" aria-label="${escapeAttr(t('garage.equipment.headingClose'))}">` +
+    `<button type="button" class="cot-c-btn cot-c-btn--icon cot-c-btn--36 cot-c-btn--ghost x" aria-label="${escapeHtml(t('garage.equipment.headingClose'))}">` +
     `${uiIconSVG('close', 18)}</button></div><div class="cot-eq-picker cot-cs-picker"></div><div class="cot-eqpreview cot-cspreview"></div>`;
   root.appendChild(panel);
   const titleEl = panel.querySelector<HTMLElement>('.ph .t')!;
@@ -322,9 +321,9 @@ export function createGarageConsumables(options: GarageConsumablesOptions): Gara
     host.innerHTML = views.map((view) =>
       // the equipment slot's primitive (one control, one selected state: .open), styled with the band (showroom.css)
       `<button type="button" class="eqslot csslot" data-slot="${view.slot}" data-item="${view.itemId}" ` +
-      `aria-label="${escapeAttr(`${t('garage.consumableSlot', { n: String(view.slot + 1) })}: ${tip(view.itemId)}`)}" ` +
-      `data-tip="${escapeAttr(slotTip(view.itemId, n))}">${consumableIconSVG(view.itemId, 26)}` +
-      `<span class="sl">${escapeAttr(t(view.shortKey))}</span>` +
+      `aria-label="${escapeHtml(`${t('garage.consumableSlot', { n: String(view.slot + 1) })}: ${tip(view.itemId)}`)}" ` +
+      `data-tip="${escapeHtml(slotTip(view.itemId, n))}">${consumableIconSVG(view.itemId, 26)}` +
+      `<span class="sl">${escapeHtml(t(view.shortKey))}</span>` +
       // the kit's chevron, as a fitted equipment slot ends (gallery-studio's .chev rule in showroom.css styles both groups)
       `<span class="chev" aria-hidden="true">${uiIconSVG('chevronDown', 12)}</span></button>`).join('');
     // the settings rows (canvas-ui) read each slot's view: its action, item, name keys and glyph; at boot with the shown

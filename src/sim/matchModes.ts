@@ -10,6 +10,7 @@ import {
   totalAmmunitionCapacity,
 } from './ammunition.ts';
 import { createGunshipEscort, ESCORT_RULES, type EscortState } from './gunshipEscort.ts';
+import { createStrandTracker, type StrandLaw } from './strandTracker.ts';
 import { createAirSupport, STRIKE_TICK_HZ, type AirSupport, type AirSupportCheckpoint, type AirSupportView } from './airSupport.ts';
 import { applyJuggernautScale } from './juggernautScale.ts';
 import { setModeMultiplier } from './consumableRules.ts';
@@ -23,6 +24,7 @@ import {
   assaultWaveHealthScale, cacheHealChance, hordeMaxAlive, hordeWaveHealthScale, hordeWaveSpecial, hordeWaveSpeedScale,
   hordeTrickleS, hordeWaveTotal, MARS_DEFAULT_RULES, GUN_GAME_WEAPONS, rulesetSeatHullScale, type ArrivalRules, type RulesetPhysics, type AirSpinRules, type TurboRules,
 } from './matchRuleset.ts';
+import type { SwordRules } from './swordRules.ts';
 
 /** The aerial unit's presentation view: what the mode state, the HUD, the cameras and the renderer read of a drone or
  * gunship in flight. Declared here, not in aerialCombat.ts, so the mode rules name it without importing the flight
@@ -153,6 +155,8 @@ export interface MatchModeEntity {
   /** Turbo and the air spin (turbo-spin-275), stamped with the jump. */
   modeTurbo?: TurboRules | null;
   modeAirSpin?: AirSpinRules | null;
+  /** Sword Tanks' blade rules (sword-tanks-281): the movement lays the turret by them (movement.ts updateSwordLay). */
+  modeSword?: SwordRules | null;
   modeRecoilLaunchScale?: number;
   modeShellKnockScale?: number;
   /** Ruleset impact physics block (matchRuleset.ts) the movement reads for the landing rebound. */
@@ -190,6 +194,12 @@ interface MatchModeHooks<Entity extends MatchModeEntity> {
   /** Whether a destroyed hull comes back under the ruleset's respawn (default: every one). The training battle's driver
    *  answers no for a scene's hull its scene has finished (273: sim/trainingGround.ts `staysDown`); no other passes it. */
   respawns?(entity: Entity): boolean;
+  /**
+   * A stranded hull (MatchRuleset.stranded; sim/strandTracker.ts), in the modes that scuttle one (Sword Tanks): the driver
+   * scuttles it, the enemy that struck it within the rule's ring-out window of `sinceS` (when its stranding began) taking
+   * the kill as a ring-out. Called from step().
+   */
+  strand?(entity: Entity, sinceS: number): void;
 }
 
 interface MatchModeControllerOptions<Entity extends MatchModeEntity>
@@ -481,6 +491,9 @@ export interface ModeCheckpoint {
    *  ring or a lead its own opening drew): each hunter's search, its plan, the sides' sightings and refresh clock, the
    *  last contact and the arrivals' lead seed. Mode time throughout; null stands for "never". */
   hunt?: HuntCheckpoint;
+  /** The stranded tracker of a mode that scuttles a stranded hull (sword-tanks-281; MatchRuleset.stranded): when it last
+   *  looked (null: never), each hull's best reach of the enemy and since when, and where a bot's spell began. Mode time. */
+  strand?: { atS: number | null; track: [id: string, bestM: number, sinceS: number][]; at?: [id: string, x: number, z: number][] };
   /** The mode's two seeded streams where the old host left them (gaps 274, G1: a migrated host drew from its own seed,
    *  restarted, so the next Horde or Frontline wave fielded other hulls than the old host's, and the caches fell
    *  elsewhere): the draws (the waves' shuffles, the caches) and the arrival points (the rings, the line slots). */
@@ -711,7 +724,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
   mode = 'standard', entities, seed = 6000, revive, setActive = () => {},
   terrainHeight = () => 0, ballFloorHeight = terrainHeight, emit = () => {},
   placement, setWeaponStage = () => {}, respawns = () => true,
-  ruleset: rulesetOption, range = null, spotting,
+  ruleset: rulesetOption, range = null, spotting, strand = () => {},
 }: MatchModeControllerOptions<Entity>): MatchModeController<Entity> {
   if (!Array.isArray(entities) || entities.length < 1 || typeof revive !== 'function') {
     throw new TypeError('match mode controller requires entities and a revive hook');
@@ -758,6 +771,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
     entity.modeJumpMps = ruleset.jumpMps;
     entity.modeTurbo = ruleset.turbo;
     entity.modeAirSpin = ruleset.airSpin;
+    entity.modeSword = ruleset.sword ?? null;
     entity.modeRecoilLaunchScale = ruleset.recoilLaunchScale;
     entity.modeShellKnockScale = ruleset.shellKnockScale;
     entity.modePhysics = ruleset.physics;
@@ -2435,26 +2449,20 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
   };
 
   /** The stranded hostile (strandedS): benched and queued again, so it re-arrives on the ring (checked once a second). */
-  const strandTrack = new Map<string, { bestM: number; sinceS: number }>();
+  const strandTrack = createStrandTracker();
   let strandCheckAtS = -Infinity;
+  const hordeStrandLaw: StrandLaw = Object.freeze({ afterS: hordeRules.strandedS, gainM: hordeRules.strandedGainM, contactM: hordeRules.strandedContactM });
   const recycleStranded = (timeS: number): void => {
     if (hordeRules.strandedS <= 0 || timeS < strandCheckAtS + 1) return;
     strandCheckAtS = timeS;
     for (const hostile of hordeEnemies) {
-      if (hostile.modeActive === false || hostile.combat.destroyed) { strandTrack.delete(hostile.id); continue; }
+      if (hostile.modeActive === false || hostile.combat.destroyed) { strandTrack.forget(hostile.id); continue; }
       let nearSq = Infinity;
       for (const human of teams.alpha) {
         if (human.modeActive !== false && !human.combat.destroyed) nearSq = Math.min(nearSq, squaredDistance(hostile, human.state.pos.x, human.state.pos.z));
       }
       if (!Number.isFinite(nearSq)) return;
-      const near = Math.sqrt(nearSq), track = strandTrack.get(hostile.id);
-      if (!track) { strandTrack.set(hostile.id, { bestM: near, sinceS: timeS }); continue; }
-      if (near <= hordeRules.strandedContactM || near <= track.bestM - hordeRules.strandedGainM) {
-        track.bestM = near; track.sinceS = timeS; // reused: the once-a-second check allocates only a new hostile's track
-        continue;
-      }
-      if (timeS - track.sinceS < hordeRules.strandedS) continue;
-      strandTrack.delete(hostile.id);
+      if (strandTrack.look(hostile.id, Math.sqrt(nearSq), timeS, hordeStrandLaw) === null) continue;
       deactivate(hostile);
       const benched = (strandRecycles.get(hostile.id) ?? 0) + 1;
       strandRecycles.delete(hostile.id);
@@ -2467,6 +2475,42 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
       strandedPending++;
       hordeQueued++;
       emit('mode_horde_recycled', { id: hostile.id, wave });
+    }
+  };
+
+  /**
+   * Sword Tanks (sword-tanks-281; Main's ruling 1): a stranded hull (MatchRuleset.stranded, the Horde's law through
+   * sim/strandTracker.ts) is scuttled by the driver (the `strand` hook), a ring-out credited where a blow put it there.
+   * Its reach is 0 while a live enemy stands within the rule's `dropM` of its height, else none: a hull knocked down a
+   * gorge under the fight is cut off however near it stands. A bot with no enemy within `wedgeClearM` has reach 0 only
+   * once it has also moved `wedgeM` from where its spell began (hullStrandAt): a bot wedged alone is stranded too.
+   * Looked at once a second, in roster order, after the deaths and respawns.
+   */
+  const strandLaw = ruleset.stranded ?? null;
+  const hullStrand = createStrandTracker();
+  const hullStrandAt = new Map<string, [x: number, z: number]>();
+  let hullStrandAtS = -Infinity;
+  const stepStrandedHulls = (timeS: number): void => {
+    if (!strandLaw || timeS < hullStrandAtS + 1) return;
+    hullStrandAtS = timeS;
+    for (const entity of entities) {
+      if (entity.modeActive === false || entity.combat.destroyed) { hullStrand.forget(entity.id); hullStrandAt.delete(entity.id); continue; }
+      const team = teamOf(entity), p = entity.state.pos;
+      let enemies = 0, level = false, pressed = false;
+      for (const other of entities) {
+        if (other.modeActive === false || other.combat.destroyed || teamOf(other) === team) continue;
+        enemies++;
+        const q = other.state.pos;
+        if (q.y - p.y <= strandLaw.dropM) level = true;
+        if (detMath.hypot(q.x - p.x, q.y - p.y, q.z - p.z) <= strandLaw.wedgeClearM) pressed = true;
+      }
+      if (!enemies) continue;
+      const at = hullStrandAt.get(entity.id);
+      const moved = !entity.bot || pressed || !at || detMath.hypot(p.x - at[0], p.z - at[1]) >= strandLaw.wedgeM;
+      const progress = level && moved;
+      if (progress || !at) hullStrandAt.set(entity.id, [p.x, p.z]);
+      const sinceS = hullStrand.look(entity.id, progress ? 0 : Infinity, timeS, strandLaw);
+      if (sinceS !== null) { hullStrandAt.delete(entity.id); strand(entity, sinceS); }
     }
   };
 
@@ -3216,8 +3260,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
       // the stranded tracker and a resume hold's due arrivals as the old host had them (275)
       const strand = saved.horde.strand;
       strandCheckAtS = finite(strand?.atS) ? strand!.atS! : -Infinity;
-      strandTrack.clear();
-      for (const [key, bestM, sinceS] of strand?.track ?? []) if (finite(bestM) && finite(sinceS)) strandTrack.set(key, { bestM, sinceS });
+      strandTrack.restore(strand?.track ?? []);
       hordeArrivalDue.clear();
       for (const [key, x, z, yaw, seed] of saved.horde.due ?? []) if ([x, z, yaw].every(finite) && Number.isInteger(seed)) hordeArrivalDue.set(key, [x, z, yaw, seed]);
       pickups.length = 0; pickups.push(...saved.horde.pickups.map((p) => ({ ...p }))); pickupSequence = saved.horde.sequence;
@@ -3388,13 +3431,16 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
           emit('mode_weapon_advanced', { id: killerId, stage, name: GUN_GAME_WEAPONS[stage]!.name });
         }
       }
-      if (id === 'drone' && score[team] >= scoreTarget) finish(team, 'drone_score_limit');
+      // the kill races: Drone and Sword Tanks (sword-tanks-281) end at the kill target, one verdict (kill_limit; Drone's
+      // drone_score_limit until 281); the ending replays the kill that decided it (battleEnding.ts)
+      if ((id === 'drone' || id === 'sword_tanks') && score[team] >= scoreTarget) finish(team, 'kill_limit');
     },
     step(dt, timeS, botsHeld = false) {
       if (result) { settleAfterVerdict(dt, timeS); return result; }
       placementTimeS = timeS;
       refreshIntel(timeS);
       handleDeathsAndRespawns(timeS);
+      stepStrandedHulls(timeS);
       stepSupport(timeS);
       air?.step(timeS, botsHeld);
       // (death-flow-275 R10) a null clock is no clock: the escort's time runs out only where the ruleset keeps one
@@ -3502,7 +3548,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
           ...(strandRecycles.size ? { benched: [...strandRecycles] } : {}), ...(strandStrikeQueue.length ? { strikes: [...strandStrikeQueue] } : {}), pickups: pickups.map((p) => ({ ...p })),
           sequence: pickupSequence,
           ...(strandTrack.size || Number.isFinite(strandCheckAtS) ? { strand: { atS: Number.isFinite(strandCheckAtS) ? strandCheckAtS : null,
-            track: [...strandTrack].map(([key, track]): [string, number, number] => [key, track.bestM, track.sinceS]) } } : {}),
+            track: strandTrack.capture() } } : {}),
           ...(hordeArrivalDue.size ? { due: [...hordeArrivalDue].map(([key, due]): [string, number, number, number, number] => [key, ...due]) } : {}) } } : {}),
         ...(ruleset.assault ? { line: { index: lineIndex, holdUntilS, regroup: regroup ? { ...regroup } : null,
           counter: counter ? { x: counter.x, z: counter.z, atS: counter.atS, untilS: counter.untilS, ids: [...counter.ids], line: counter.line,
@@ -3530,6 +3576,9 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
           ...captureDeals(),
         } } : {}),
         ...(huntSearch.size || huntPlan.size ? { hunt: captureHunt() } : {}), ...(air ? { air: air.capture() } : {}),
+        ...(strandLaw && (hullStrand.size || Number.isFinite(hullStrandAtS)) ? { strand: {
+          atS: Number.isFinite(hullStrandAtS) ? hullStrandAtS : null, track: hullStrand.capture(),
+          ...(hullStrandAt.size ? { at: [...hullStrandAt].map(([id, [x, z]]): [string, number, number] => [id, x, z]) } : {}) } } : {}),
         rng: [rng.state, spawnRng.state] };
     },
     restoreCheckpoint(checkpoint) {
@@ -3565,6 +3614,13 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
       // lead and starts its hunter's search over (takeArrival); restored after them, the hunt put the keyframe's searches
       // and lead seed back over what the replay took
       if (checkpoint.hunt) restoreHunt(checkpoint.hunt);
+      // the stranded hulls' tracks as the old host had them (sword-tanks-281)
+      if (strandLaw) {
+        hullStrandAtS = finite(checkpoint.strand?.atS) ? checkpoint.strand!.atS! : -Infinity;
+        hullStrand.restore(checkpoint.strand?.track ?? []);
+        hullStrandAt.clear();
+        for (const [id, x, z] of checkpoint.strand?.at ?? []) if (finite(x) && finite(z)) hullStrandAt.set(id, [x, z]);
+      }
       if (checkpoint.waves) restoreWaves(checkpoint.waves, checkpoint.ringRisen ?? []);
       takeInfectedArrivals(checkpoint.ringRisen ?? []);
       if (air && checkpoint.air) air.restore(checkpoint.air);

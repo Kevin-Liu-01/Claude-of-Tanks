@@ -193,7 +193,15 @@ type Rng = () => number;
 type Side = -1 | 1;
 type GeometryScale = number | readonly [number, number, number];
 export type VehicleOwner = 'hull' | 'turret';
-export type DisposableVehicleResource = THREE.BufferGeometry | THREE.Material | THREE.Texture;
+/**
+ * What a vehicle ends with it: a GPU resource it made, or (battle-growth-281) a part that owns resources it replaces after
+ * the build (the far hull draw: each rebuild swaps its merged geometry). The part is listed, never a snapshot of what it
+ * held at build: a snapshot is disposed by the part's own rebuild and the geometry swapped in had no owner (three keeps a
+ * dropped, undisposed geometry's binding state, its VAO and attribute buffers, for the page's life).
+ */
+export type DisposableVehicleResource = THREE.BufferGeometry | THREE.Material | THREE.Texture | VehiclePartOwner;
+/** A vehicle part that ends the resources it holds, whatever they are by then. */
+export interface VehiclePartOwner { dispose(): void }
 type TankBuilder = (...args: never[]) => void;
 type FactoryFitting = (...args: never[]) => RuntimeValue;
 type TankBuilderRecord = Record<string, TankBuilder>;
@@ -3356,6 +3364,28 @@ function pruneTrackHitboxHull(hull: TrackPoint[], maxV: number): void {
       hull.splice(bi, 2, bp);
     }
   }
+}
+
+/**
+ * (gun-collar-281-fix, Main 2026-12-03) The running gear's hitbox in the combat hull frame: rig_hull's frame with its
+ * scale baked in and its position as the origin (tools/rigid-hull-frame.mjs, which the anatomy measures in). The gear's
+ * meshes are rig_hull's children and its receipts are in their numbers, so a builder that scales rig_hull after the gear
+ * (the Sheridan pair 0.928 x 0.965, the Merkava 4 Barak 0.972 wide, the Namer 0.95 x 1.012 x 0.976, the MBT-70 0.94 long)
+ * drew its tracks where the prisms were not: the Sheridan's stood 7-11 cm outboard of the drawn track. 258 baked that
+ * scale into the hull's cells, plates, modules and crew; this gives it to the track prisms, and replaces the conversions
+ * the Challenger 2/3 families, the KF51-U and the Leopard improved hull made by hand. A rig_hull at scale 1 returns the
+ * receipts as they are. A rotated rig_hull has no (z, y) prism to give, and fails loudly.
+ */
+function trackHitboxInHullFrame(hitbox: readonly TrackHitboxReceipt[], hull: THREE.Object3D): TrackHitboxReceipt[] {
+  const { x: sx, y: sy, z: sz } = hull.scale, q = hull.quaternion;
+  if (Math.abs(q.x) + Math.abs(q.y) + Math.abs(q.z) > 1e-9) throw new Error('trackHitboxInHullFrame: rig_hull is rotated');
+  if (sx === 1 && sy === 1 && sz === 1) return hitbox as TrackHitboxReceipt[];
+  const r = (v: number): number => Math.round(v * 1e6) / 1e6;
+  return hitbox.map((lane) => ({
+    x0: r(lane.x0 * sx),
+    x1: r(lane.x1 * sx),
+    poly: lane.poly.map(([z, y]) => [r(z * sz), r(y * sy)] as [number, number]),
+  }));
 }
 
 function trackHitboxHull(pts: readonly TrackPoint[], r: number, maxV = 12): TrackPoint[] {
@@ -7362,6 +7392,33 @@ function buildGun(builder: object, config: object): void {
   buildGunStrict(builder, config);
 }
 
+const THERMAL_SLEEVES = [[0.16, 0.46], [0.52, 0.82]] as const;
+
+/** The bore evacuator's outer radius at gun-frame z, 0 off its span: the drum (radius x radiusScale) over the middle and
+ * a taper at each end down to radius x 1.16 (addBoreEvacuator's three parts). */
+function evacuatorRadiusAt(z: number, len: number, radius: number, evac: number | boolean, radiusScale: number): number {
+  const centre = (typeof evac === 'number' ? evac : 0) * len, half = Math.max(0.62, len * 0.13) * 0.59;
+  const d = Math.abs(z - centre), flat = half - Math.max(0.62, len * 0.13) * 0.32;
+  if (d > half) return 0;
+  if (d <= flat) return radius * radiusScale;
+  return radius * (radiusScale + (1.16 - radiusScale) * (d - flat) / (half - flat));
+}
+
+/**
+ * buildGun's thermal-sleeve bands (gun frame): a band at each sleeve's start (radius x 1.24, 45 mm) and end (x 1.31,
+ * 60 mm). gun-collar-fleet-280 (Main 2026-12-01, "judge what's drawn"): a band the gun's own bore evacuator encloses
+ * over its whole span (the evacuator wider than the band at both of its ends) can never be seen, so it is not built
+ * (kept: false). A band level with or proud of the evacuator stays.
+ */
+export function thermalSleeveBands(len: number, radius: number, evac: number | boolean | null, evacScale: number)
+  : { z: number; length: number; r: number; kept: boolean }[] {
+  const at = (z: number): number => (evac === null ? 0 : evacuatorRadiusAt(z, len, radius, evac, evacScale));
+  return THERMAL_SLEEVES.flatMap(([start, end]) => [
+    { z: start * len + 0.02, length: 0.045, r: radius * 1.24 },
+    { z: end * len + 0.03, length: 0.06, r: radius * 1.31 },
+  ]).map((b) => ({ ...b, kept: !(at(b.z - b.length / 2) > b.r + 1e-6 && at(b.z + b.length / 2) > b.r + 1e-6) }));
+}
+
 function addThermalSleeve(
   painted: THREE.BufferGeometry[],
   dark: THREE.BufferGeometry[],
@@ -7369,21 +7426,19 @@ function addThermalSleeve(
   radius: number,
   segments: number,
   paintBands: boolean,
+  bands: readonly { z: number; length: number; r: number; kept: boolean }[],
 ): void {
   const bandBucket = paintBands ? painted : dark;
-  for (const [start, end] of [[0.16, 0.46], [0.52, 0.82]]) {
+  THERMAL_SLEEVES.forEach(([start, end], i) => {
     const sleeveLength = (end - start) * len;
     painted.push(xform(
       cylZ(radius * 1.22, sleeveLength, segments),
       0, 0, start * len + sleeveLength / 2,
     ));
-    bandBucket.push(xform(
-      cylZ(radius * 1.24, 0.045, segments), 0, 0, start * len + 0.02,
-    ));
-    bandBucket.push(xform(
-      cylZ(radius * 1.31, 0.06, segments), 0, 0, end * len + 0.03,
-    ));
-  }
+    for (const band of bands.slice(2 * i, 2 * i + 2)) {
+      if (band.kept) bandBucket.push(xform(cylZ(band.r, band.length, segments), 0, 0, band.z));
+    }
+  });
 }
 
 function addBoreEvacuator(
@@ -7469,7 +7524,7 @@ function buildGunStrict(builder: object, cfg: GunBuildConfig): void {
   // buildGun tube ended 20 mm short of its muzzle marker (the fleet census found 92 ids short by 3-25 mm).
   const bLen = brake === 'double' ? len - 0.66 : brake ? len - 0.42 : len - tubeInset;
   g.push(xform(cylZ(r, bLen - 0.4, seg, r * 1.25), 0, 0, 0.4 + (bLen - 0.4) / 2));
-  if (sleeve) addThermalSleeve(g, gd, len, r, seg, paintSleeveBands);
+  if (sleeve) addThermalSleeve(g, gd, len, r, seg, paintSleeveBands, thermalSleeveBands(len, r, evac, evacR));
   if (evac !== null) addBoreEvacuator(g, len, r, seg, evac, evacR);
   if (collar) g.push(xform(cylZ(r * 1.35, 0.09, seg), 0, 0, len - 0.55));    // MRS collar
   if (brake) addMuzzleBrake(g, gd, len, r, seg, brake);
@@ -9443,7 +9498,7 @@ function* buildTankCoreSteps(
   const spareTrackStartedAt = coreClock();
   try {
     const spareTrackSeats = yield* checkpointed(seatAuthoredSpareTracks({
-      spec, buckets, root, hullG, turretG, gunG, fixedMount: P.fixedMount, isEra: isEraPart, markings: decals,
+      spec, buckets, root, hullG, turretG, gunG, fixedMount: P.fixedMount, isEra: isEraPart, markings: decals, disposables,
       bucketParent: (bucket) => rigByKey[BUCKET_DEF[bucket]?.[0] ?? ''] ?? null,
     }), coreYield);
     root.userData.spareTrack = spareTrackSeats.runs;
@@ -11500,7 +11555,9 @@ export function* createTankRuntimeSteps(
     const drawn = draw ? [...meshes.filter((mesh) => !carried.has(mesh)), ...leftovers, draw.mesh] : meshes;
     if (draw) {
       wrapVehicleGround(draw.mesh, root);
-      disposables.push(draw.mesh.geometry, draw.material, ...draw.textures);
+      // the draw itself: its dispose ends the geometry it holds then (a rebuild swaps it), its live pieces' data, its
+      // material and records; the material is listed too for the shadow registry's release before the disposes
+      disposables.push(draw, draw.material);
     }
     (root.userData.farLod as Record<string, unknown>).hullDraw = draw ? { carried: draw.pieces.length,
       of: pieces.length + gearPieces.length + livePieces.length, live: draw.pieces.filter((piece) => piece.live).length,
@@ -12562,7 +12619,7 @@ export function* createTankRuntimeSteps(
     },
     /** @param {THREE.Vector3} out @returns {THREE.Vector3} world-space gun trunnion */
     gunPivotWorld(out) { return gunG.getWorldPosition(out); },
-    trackHitbox: P.gear?.trackHitbox?.length ? P.gear.trackHitbox : null,
+    trackHitbox: P.gear?.trackHitbox?.length ? trackHitboxInHullFrame(P.gear.trackHitbox, hullG) : null,
     launcherTipCount: launcherTips.length,
     /** @param {THREE.Vector3} out @returns {THREE.Vector3} world-space turret roof anchor */
     turretTopWorld(out) { return turretTop.getWorldPosition(out); },

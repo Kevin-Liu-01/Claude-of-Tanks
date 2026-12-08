@@ -10,6 +10,9 @@ import {NATIONAL_PROTECTION_WIDTHS_M} from './nationalProtectionDimensions.ts';
 import {NATIONAL_DONOR_TURRETS,NATIONAL_GUN_PITCH_BY_YAW} from './nationalDonorTurrets.ts';
 import {bustleCutZ} from './donorBustleCut.ts';
 const entries:Record<string,FleetTankSpec>={};
+// The heavy capability package (engine, weight, reverse, hp, reload): the Russian concepts', and the heavy cast kit's
+// (polish-trio-281, owner 2026-12-01: the Irbis, Szabla and Baszta keep the Bars-M, Bulat-M and Bastion-M's package).
+const heavyCapability=(c:{kit:string}):boolean=>c.kit==='ru'||c.kit==='heavy';
 for(const c of NATIONAL_MODERNIZATION_CONFIG){
   const s=cloneFleetVariant(TANK_SPECS,c.id,'t90sm',{name:c.name,nation:c.nation,era:'next-generation'});
   delete s.label;delete s.roster;delete s.publicVisualFallback;delete s.balancePeerOf;
@@ -63,12 +66,12 @@ export function synchronizeNationalModernizationMetadata():void {
       number:String(810+NATIONAL_MODERNIZATION_IDS.indexOf(c.id))};
     s.gun=structuredClone(upper.gun);
     // Concept capability packages are game balance, not real ammunition data.
-    s.enginePowerHp=c.package==='ru'?1500:c.model===0?1350:c.package==='pl'?1200:1300;
-    s.weightTons=hull.weightTons+(c.package==='ru'?7:5);
-    s.reverseSpeedKmh=c.package==='ru'?25:22;
+    s.enginePowerHp=heavyCapability(c)?1500:c.model===0?1350:c.package==='pl'?1200:1300;
+    s.weightTons=hull.weightTons+(heavyCapability(c)?7:5);
+    s.reverseSpeedKmh=heavyCapability(c)?25:22;
     s.topSpeedKmh=c.model===0?72:68;
-    s.hp=upper.hp+(c.package==='ru'?100:0);
-    s.gun.reloadS=upper.gun.reloadS*(c.package==='ru'?.94:1);
+    s.hp=upper.hp+(heavyCapability(c)?100:0);
+    s.gun.reloadS=upper.gun.reloadS*(heavyCapability(c)?.94:1);
     s.turretTraverseDegS=upper.turretTraverseDegS+3;
     // its gun's measured deck clearance over this hull (data, nationalDonorTurrets.ts)
     const pitchByYaw=NATIONAL_GUN_PITCH_BY_YAW[c.id];
@@ -130,12 +133,12 @@ function synchronizeDonorTurretConcept(c:(typeof NATIONAL_MODERNIZATION_CONFIG)[
     number:String(810+NATIONAL_MODERNIZATION_IDS.indexOf(c.id))};
   // Concept capability packages are game balance, not real ammunition data: the T-90SM fire control stays.
   s.gun=structuredClone(upper.gun);
-  s.enginePowerHp=c.package==='ru'?1500:c.model===0?1350:c.package==='pl'?1200:1300;
-  s.weightTons=hull.weightTons+(c.package==='ru'?7:5);
-  s.reverseSpeedKmh=c.package==='ru'?25:22;
+  s.enginePowerHp=heavyCapability(c)?1500:c.model===0?1350:c.package==='pl'?1200:1300;
+  s.weightTons=hull.weightTons+(heavyCapability(c)?7:5);
+  s.reverseSpeedKmh=heavyCapability(c)?25:22;
   s.topSpeedKmh=c.model===0?72:68;
-  s.hp=upper.hp+(c.package==='ru'?100:0);
-  s.gun.reloadS=upper.gun.reloadS*(c.package==='ru'?.94:1);
+  s.hp=upper.hp+(heavyCapability(c)?100:0);
+  s.gun.reloadS=upper.gun.reloadS*(heavyCapability(c)?.94:1);
   s.turretTraverseDegS=upper.turretTraverseDegS+3;
   // release 227: the rear-arc deck clearance of the donor gun over this hull (data, nationalDonorTurrets.ts)
   const pitchByYaw=NATIONAL_GUN_PITCH_BY_YAW[c.id];

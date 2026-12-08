@@ -52,6 +52,8 @@ import { fileURLToPath } from 'node:url';
 import { refuseGuardedLaunches, setBrowserGuardContext, stopGuardedBrowsers } from './browser-launch.mjs';
 import { createCaptureLock } from './capture-lock.mjs';
 import { previewPortCandidates } from './capture-ports.mjs';
+import { StarvedError } from './receipt-wait.mjs';
+import { createStarvationMeter } from './starvation-meter.mjs';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -145,9 +147,63 @@ export function rememberWarm(page, { url, ready = null, after = null, navTimeout
   warmRecords.set(page, { url, ready, after, navTimeoutMs, readyTimeoutMs });
 }
 
+/**
+ * (arch-38, Main 2026-12-02) Why a page's ready wait ran out: STARVED when the page's main thread had less than
+ * READY_CPU_FLOOR_S of CPU in it while this process lost at least READY_STARVED_SHARE of the span to the machine (the
+ * starvation meter's measure of this thread, standing in for the machine's); otherwise null, the red timeout. 280.2's live
+ * smoke: photo-mode-gauntlet's `__GAME_READY` wait ran out its 900 s at load 40-88 holding the render lock, where
+ * production reaches it in 7-8 s of wall. A page that had READY_CPU_FLOOR_S of CPU and is still not ready is stuck (red);
+ * one idle on a quiet machine is stuck too (a deadlock spends no CPU, but the machine withheld nothing).
+ */
+export const READY_CPU_FLOOR_S = 30;
+export const READY_STARVED_SHARE = 0.2;
+export function readyTimeoutVerdict({ pageCpuS, wallS, starvedS }) {
+  if (!(wallS > 0) || pageCpuS === null || !Number.isFinite(pageCpuS)) return null;
+  if (pageCpuS < READY_CPU_FLOOR_S && starvedS / wallS >= READY_STARVED_SHARE) {
+    return `the page had ${pageCpuS.toFixed(1)} s of CPU in ${wallS.toFixed(0)} s of wall, ${(100 * starvedS / wallS).toFixed(0)} % of which the machine withheld`;
+  }
+  return null;
+}
+
+/**
+ * The page's main-thread CPU so far (s), or null when the page cannot answer: CDP's `ThreadTime`, which puppeteer's
+ * page.metrics() filters out. (The arch-38 review: page.metrics()'s TaskDuration is wall time spent inside tasks, so a
+ * starved busy page piled it up past the floor and read red.) One CDP session per page, Performance enabled once.
+ */
+const cpuSessions = new WeakMap();
+const pageCpuSeconds = async (page) => {
+  try {
+    if (!cpuSessions.has(page)) cpuSessions.set(page, page.createCDPSession().then(async (cdp) => { await cdp.send('Performance.enable'); return cdp; }));
+    const { metrics } = await (await cpuSessions.get(page)).send('Performance.getMetrics');
+    return metrics.find((metric) => metric.name === 'ThreadTime')?.value ?? null;
+  } catch {
+    cpuSessions.delete(page);
+    return null;
+  }
+};
+
+/** Wait for `ready` on `page`; a timeout the machine caused rejects as STARVED (readyTimeoutVerdict), any other as itself. */
+async function waitReady(page, ready, timeoutMs, { meter = createStarvationMeter({ periodMs: 50 }) } = {}) {
+  const before = await pageCpuSeconds(page);
+  const from = performance.now();
+  meter.start();
+  try {
+    await page.waitForFunction(ready, { timeout: timeoutMs, polling: 1000 });
+  } catch (error) {
+    if (error?.name !== 'TimeoutError') throw error;
+    const after = await pageCpuSeconds(page), to = performance.now();
+    const why = readyTimeoutVerdict({ pageCpuS: before === null || after === null ? null : after - before, wallS: (to - from) / 1000,
+      starvedS: meter.starvedIn(from, to) / 1000 });
+    if (why) throw new StarvedError(`the page's ready wait (${ready}) ran out its ${timeoutMs / 1000} s: ${why}`);
+    throw error;
+  } finally {
+    meter.stop();
+  }
+}
+
 async function loadReady(page, { url, ready, after, navTimeoutMs, readyTimeoutMs } = warmRecords.get(page)) {
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: navTimeoutMs });
-  if (ready) await page.waitForFunction(ready, { timeout: readyTimeoutMs, polling: 1000 });
+  if (ready) await waitReady(page, ready, readyTimeoutMs);
   await page.evaluate(async () => {
     const images = [...document.images];
     for (const image of images) image.loading = 'eager';
@@ -198,11 +254,14 @@ export async function checkPage(page, { timeoutMs = 30_000 } = {}) {
   }
 }
 
-/** Load a warmed page again from its record (warmPage or rememberWarm); throws for a page without one. */
-export async function rewarmPage(page) {
+/**
+ * Load a warmed page again from its record (warmPage or rememberWarm); throws for a page without one. `readyTimeoutMs`
+ * shortens its ready wait (a re-warm inside a hold gets at most the cap's time left: runWarmHold).
+ */
+export async function rewarmPage(page, { readyTimeoutMs = null } = {}) {
   const record = warmRecords.get(page);
   if (!record) throw new Error('no warm record for this page (load it with warmPage, or call rememberWarm)');
-  await loadReady(page);
+  await loadReady(page, readyTimeoutMs ? { ...record, readyTimeoutMs: Math.min(record.readyTimeoutMs, readyTimeoutMs) } : record);
 }
 
 async function closeWarm(warmed, say) {
@@ -691,16 +750,25 @@ export async function runWarmHold({ label = 'capture', warm, shoot, holdMinutes 
     if (healthTimer) clearInterval(healthTimer);
     await pageWork;
   };
-  const thawAll = async (where) => {
+  // (arch-38) a re-warm inside the hold spends hold time: its ready wait gets at most the cap's time left (the lock's
+  // heldCapMs from `since`, the hold's start or its resume), so a page that does not come up cannot hold the lock past the
+  // cap unseen (280.2's live smoke held the render lock 26 min on one ready wait)
+  const capLeftMs = (since) => (lock.heldCapMs ? lock.heldCapMs - (Date.now() - since) : null);
+  const thawAll = async (where, since = Date.now()) => {
     for (const [page, session] of sessions) await thaw(page, session);
     // A page that lost its warm state while frozen (a reload, a crash) is loaded again before shoot sees it.
     for (const page of sessions.keys()) {
       const state = await check(page);
       if (state.ok) continue;
-      const started = Date.now();
-      say(`a page lost its warm state ${where} (${state.why}); re-warming it inside the hold`);
+      const started = Date.now(), left = capLeftMs(since);
+      if (left !== null && left < 30_000) {
+        say(`a page lost its warm state ${where} (${state.why}); ${Math.max(0, Math.round(left / 1000))} s of the hold cap left, too little to re-warm it: shoot gets the page as it is`);
+        continue;
+      }
+      say(`a page lost its warm state ${where} (${state.why}); re-warming it inside the hold`
+        + (left === null ? '' : ` (its ready wait bounded by the ${Math.round(left / 1000)} s of the hold cap left)`));
       try {
-        await rewarm(page);
+        await rewarm(page, left === null ? {} : { readyTimeoutMs: left });
         say(`re-warmed in ${((Date.now() - started) / 1000).toFixed(0)} s`);
       } catch (error) {
         say(`re-warm failed (${error?.message ?? error}); shoot gets the page as it is`);
@@ -712,7 +780,7 @@ export async function runWarmHold({ label = 'capture', warm, shoot, holdMinutes 
   try {
     return await withCaptureHold(async ({ prepared: warmed, signal, checkpoint, heldAt }) => {
       await stopChecks();
-      await thawAll('at the thaw');
+      await thawAll('at the thaw', heldAt);
       return shoot({ ...warmed, signal, heldAt, checkpoint });
     }, {
       label, lock, log, timeoutMs: waitHours * 3600 * 1000, place, ticket, lockClass, holdCapMinutes, holdCapReason, holdMinutes,
@@ -748,7 +816,7 @@ export async function runWarmHold({ label = 'capture', warm, shoot, holdMinutes 
       },
       onResume: async () => {
         say('lock held again after the hold-cap yield');
-        await thawAll('after the hold-cap yield');
+        await thawAll('after the hold-cap yield', Date.now());
       },
     });
   } finally {

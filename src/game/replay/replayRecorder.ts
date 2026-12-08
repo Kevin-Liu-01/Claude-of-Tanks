@@ -15,6 +15,16 @@
  *    cue, its checkpoint and end, the proving ground's reset and moving targets: battleActions.ts);
  *  - the bus: `onEvent` keeps the timeline's marks (createBus's recorder hook in main.ts).
  *
+ * (replay-drift-281) What the step reads besides those taps must not change between steps behind them. The ruleset is
+ * the battle's configuration, replaced whole (never mutated: frozen) by its writers; only a recorded battle action may
+ * replace it mid-battle (battleActions.ts: the proving ground's moving targets, the debug surface's battle clock). A
+ * step that meets a ruleset no recorded action set (a receipt's `__DEBUG.game.ruleset = ...`: live 281's replay-ui-flow
+ * path B ended its battle by its clock at step 2341, the replay never did, and drifted at the checksum at 2400 when the
+ * post-verdict hold ran past it) marks the recording staged from that step: the replay stops there instead of drifting.
+ * So does the dev battle hold (game/devBattleHold.ts, `__DEBUG.battleHold`), a switch the step reads and no replay
+ * holds: a step that meets it armed (from step 1, when armed before setup) or released is staged. The debug surface's
+ * other writers of the battle's state between steps (dev/debugSurface.ts: slayEnemies, spawnKillShell) call `markStaged`.
+ *
  * Couch and Watch seats (phones, a taken bot) are P1 limits: such a battle is not recorded. Node-runnable.
  */
 import { REPLAY_CHECKSUM_EVERY, REPLAY_FORMAT_VERSION, SeatStreamWriter, encodeReplay, type ReplayAction, type ReplayEnd,
@@ -58,6 +68,10 @@ export interface RecorderGame {
   result: string | null;
   resultReason: string | null;
   couch?: unknown;
+  /** The battle's ruleset, compared by identity (replay-drift-281): a step meeting one no recorded action set is staged. */
+  ruleset?: unknown;
+  /** The dev battle hold's switch (game/devBattleHold.ts): no replay holds a battle, so a step that meets it changed is staged. */
+  devBattleHold?: boolean;
 }
 
 export interface ReplaySetupOptions {
@@ -141,6 +155,10 @@ export function createReplayRecorder({ storageProto = typeof Storage === 'undefi
   let traceBegun = false;
   let pendingSetup: { playerSpecId: string; options: ReplaySetupOptions; before: Record<string, RuntimeValue> } | null = null;
   let unsupported = false;
+  // the ruleset as setup and the recorded battle actions left it (replay-drift-281)
+  let rulesetSeen: unknown = null;
+  // the dev battle hold as the previous step met it; a replay never holds (replay-drift-281)
+  let holdSeen = false;
   // the storage tap: every value read while setting up or stepping, as first read
   const reads = new Map<string, string | null>();
   let tapping = false;
@@ -159,7 +177,7 @@ export function createReplayRecorder({ storageProto = typeof Storage === 'undefi
   function reset(): void {
     game = null; header = null; seats = []; controls = []; stream = null; actions = []; events = []; checksums = [];
     rosterIndex = new Map(); stagedAtTick = null; pendingSetup = null; unsupported = false;
-    trace = null; traceBegun = false;
+    trace = null; traceBegun = false; rulesetSeen = null; holdSeen = false;
     reads.clear(); tapping = false;
   }
 
@@ -243,6 +261,7 @@ export function createReplayRecorder({ storageProto = typeof Storage === 'undefi
         seats: seats.map((hull) => hull.id),
       };
       pendingSetup = null;
+      rulesetSeen = battle.ruleset;
       trace = recorder.trace ? createReplayTrace() : null;
     },
     beforeStep() {
@@ -250,6 +269,9 @@ export function createReplayRecorder({ storageProto = typeof Storage === 'undefi
       // a step that ran without the recorder (a debug fast-forward stepping simStep itself) has no seat row: the
       // recording replays only up to it
       if (game.tick !== stream.steps) stagedAtTick ??= stream.steps + 1;
+      // a ruleset no recorded action set (replay-drift-281): this step reads it, and the replay would not
+      if (game.ruleset !== rulesetSeen) { stagedAtTick ??= game.tick + 1; rulesetSeen = game.ruleset; }
+      if ((game.devBattleHold === true) !== holdSeen) { stagedAtTick ??= game.tick + 1; holdSeen = !holdSeen; }
       for (let i = 0; i < seats.length; i++) {
         const hull = seats[i]!, control = controls[i]!;
         if (hull.state && hull.input) {
@@ -276,7 +298,10 @@ export function createReplayRecorder({ storageProto = typeof Storage === 'undefi
     },
     wrapBattleRules(rules) {
       return wrapBattleRules(rules as never, (owner) => !!game && owner === game, (kind, args, key) => {
-        if (stream && game) actions.push({ tick: game.tick + 1, seat: -1, kind, args, ...(key !== undefined ? { key } : {}) });
+        if (!stream || !game) return;
+        actions.push({ tick: game.tick + 1, seat: -1, kind, args, ...(key !== undefined ? { key } : {}) });
+        // the replay runs the same rule before the same step: the ruleset it left is the recording's own
+        rulesetSeen = game.ruleset;
       }) as typeof rules;
     },
     recordSeatWrite(kind, args) {

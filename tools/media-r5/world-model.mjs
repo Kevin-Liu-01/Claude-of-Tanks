@@ -186,6 +186,29 @@ export function sightBlockers(model, a, b, { skipNearB = 2.5, ignore = null, out
   }
   return out;
 }
+/**
+ * The shrub crowns a sightline from `a` to `b` passes through: each crown the ellipsoid inside its bounds, its radius
+ * round, its base to its top. Crowns within `skipNearB` m of b are left out: a hull drives through the bush it stands in.
+ * (280, s302: one bush, its crown 4.4 m round and 5 m tall, stood across all five of the hero's sightlines for the
+ * whole take, the rays through its lower body at 0.03-0.4 of its radius; the records held no solid on the line and
+ * sightBlockers read no shrub, so the bar passed a take whose hero never showed. A box crown, as the foreground has it,
+ * also caught rays over a bush's top (s294 at 2.4 s, at 1.0 of its height) and past its side (s330 at 2.4 s, at 0.8-1.3
+ * of its radius) where the frames show the hull clear: a drawn crown is round.)
+ */
+export function shrubsOnSight(model, a, b, { skipNearB = 2.5, out = [] } = {}) {
+  out.length = 0;
+  const found = model.queryShrubs?.(Math.min(a[0], b[0]), Math.min(a[2], b[2]), Math.max(a[0], b[0]), Math.max(a[2], b[2]), []) ?? [];
+  for (const sh of found) {
+    if (Math.hypot(sh.x - b[0], sh.z - b[2]) < skipNearB || !(sh.r > 0 && sh.h > 0)) continue;
+    // in the crown's unit sphere: across by its radius, up by half its height about its middle
+    const cy = sh.y + sh.h / 2, ky = 2 / sh.h;
+    const p = [(a[0] - sh.x) / sh.r, (a[1] - cy) * ky, (a[2] - sh.z) / sh.r];
+    const d = [(b[0] - a[0]) / sh.r, (b[1] - a[1]) * ky, (b[2] - a[2]) / sh.r], dd = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const u = dd > 0 ? Math.max(0, Math.min(1, -(p[0] * d[0] + p[1] * d[1] + p[2] * d[2]) / dd)) : 0;
+    if ((p[0] + d[0] * u) ** 2 + (p[1] + d[1] * u) ** 2 + (p[2] + d[2] * u) ** 2 < 1) out.push(sh);
+  }
+  return out;
+}
 /** The record (or canopy) a point ([x, y, z]) sits inside, padded by `pad`; null when clear. */
 export function insideRecord(model, p, pad = 0.4) {
   const found = [];

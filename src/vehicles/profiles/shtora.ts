@@ -9,8 +9,9 @@ import { markVehicleNightLens, prepareVehicleNightLensParts, registerVehicleNigh
 interface ShtoraPort {
   readonly mats: { readonly dark: THREE.MeshStandardMaterial };
   readonly turretG: THREE.Group;
-  /** The tank's disposables: the lens material holds its own cascade registration until the tank releases it. */
-  readonly disposables?: { push(material: THREE.Material): unknown };
+  /** The tank's disposables: the lens material holds its own cascade registration until the tank releases it, and the
+   *  lens geometries end with the tank (battle-growth-281). */
+  readonly disposables?: { push(resource: THREE.Material | THREE.BufferGeometry): unknown };
   _shtoraRed?: THREE.MeshStandardMaterial;
   _shtoraBlue?: THREE.MeshStandardMaterial;
   _shtoraSlit?: THREE.MeshStandardMaterial;
@@ -65,6 +66,7 @@ export function addShtoraEyes(P: ShtoraPort, seats: ShtoraSeats): void {
       lens.position.set(s * x + dx, y, zc + 0.127 * es);
       lens.castShadow = lens.receiveShadow = true;
       P.turretG.add(lens);
+      P.disposables?.push(geometry);
       registerVehicleNightLensMesh(lens, [geometry]);
     } else if (seats.round) {
       P.add('turretDark', KIT.cylZ(0.100 * es, 0.055 * es, 16), s * x + dx, y, zc + 0.0975 * es);
@@ -75,6 +77,7 @@ export function addShtoraEyes(P: ShtoraPort, seats: ShtoraSeats): void {
       lens.position.set(s * x + dx, y, zc + 0.123 * es);
       lens.castShadow = lens.receiveShadow = true;
       P.turretG.add(lens);
+      P.disposables?.push(geometry);
       registerVehicleNightLensMesh(lens, [geometry]);
     } else {
       P.add('turretGlass', markVehicleNightLens(box(0.17, 0.18, 0.03), 'shtora'), s * x + dx, y, zc + 0.115);

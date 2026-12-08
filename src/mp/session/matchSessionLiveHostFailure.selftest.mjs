@@ -21,12 +21,11 @@ import { Listeners } from '../transport/transport.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
 import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
+import { StarvedError, waitFor } from '../../../tools/receipt-wait.mjs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (predicate, label, timeoutMs = 10_000) => {
-  const started = Date.now();
-  while (!predicate()) { if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}`); await sleep(15); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (predicate, label, budgetMs = 10_000) => waitFor(predicate, { label, budgetMs, pollMs: 15 });
 function scriptedTransport() {
   const frames = new Listeners();
   const states = new Listeners();
@@ -106,7 +105,7 @@ try {
   ports.at(-1).workerError();
   await until(() => host.state === 'failed', 'the live host fails (review round 2: live -> failed)', 5000);
   let declined = null;
-  try { await until(() => hostDeclines(mark).length > 0, 'a decline', 3000); declined = hostDeclines(mark)[0].payload.command; } catch { declined = null; }
+  try { await until(() => hostDeclines(mark).length > 0, 'a decline', 3000); declined = hostDeclines(mark)[0].payload.command; } catch (error) { if (error instanceof StarvedError) throw error; declined = null; }
   assert.ok(declined, `the seat tells the room at once that it cannot host (it said nothing: role ${session.roleStatus}, the peers wait out the room's 90 s report staleness)`);
   assert.equal(declined.declined, true);
   assert.equal(declined.unable, true, 'as unable: the room elects another seat, or ends the match when none can');

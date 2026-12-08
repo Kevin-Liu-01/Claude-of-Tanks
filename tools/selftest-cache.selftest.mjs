@@ -50,6 +50,13 @@ assert.equal(collectSelftestInputs('// puppeteer keyboard.press\nexport const va
 assert.equal(collectSelftestInputs('const message = "puppeteer";', 'input.ts').browser, false,
   'a literal mention does not execute a browser');
 assert.equal(collectSelftestInputs('import browser from "puppeteer";', 'probe.mjs').browser, true);
+// (arch-38) a receipt that spawns through the repository's helpers spawns: the key follows the tool it names (5/n moved
+// 15 receipts off node:child_process onto receipt-child, and their keys stopped following their tools)
+for (const helper of ['./receipt-child.mjs', '../tools/receipt-child.mjs', './changed-only/childBudget.mjs']) {
+  const read = collectSelftestInputs(`import { spawnBudgeted } from '${helper}';`, 'probe.selftest.mjs');
+  assert.deepEqual([read.spawns, read.broad], [true, true], `importing ${helper} spawns`);
+}
+assert.equal(collectSelftestInputs("import { x } from './receipt-children.mjs';", 'probe.selftest.mjs').spawns, false, 'a name that only begins alike does not');
 assert.deepEqual(rel(make(), 'src/simple.selftest.mjs'), ['src/a.ts', 'src/b.ts', 'src/simple.selftest.mjs'], 'static imports follow recursively');
 assert.ok(rel(make(), 'src/lazy.selftest.mjs').includes('src/profiles'), 'a template dynamic import pulls in its directory');
 assert.deepEqual(rel(make(), 'src/contract.selftest.mjs'), ['docs/contract.json', 'src/contract-target.ts', 'src/contract.selftest.mjs'],

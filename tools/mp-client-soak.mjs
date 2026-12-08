@@ -205,7 +205,7 @@ async function createActorServer({ clock, clientCount, seats, mapId, seed, snaps
             spec = getSpec(entry.specId);
             specOf.set(pose.entityId, spec);
           }
-          yield { spec, state: { pos: pose, yaw: pose.yaw }, collidable: true };
+          yield { entityId: pose.entityId, spec, state: { pos: pose, yaw: pose.yaw }, collidable: true };
         }
       };
       const world = createPredictionWorld({

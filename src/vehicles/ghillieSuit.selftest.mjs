@@ -11,6 +11,7 @@ import { missionAirframeVolumes, missionCradleVolumes } from '../sim/missionAtta
 import { DRONE_DOCK_EXEMPT } from '../sim/droneDockExempt.ts';
 import { tankSeedId } from './tankIdAliases.ts'; // suit meshes keep the schema-1 spelling (ghillieSuit.ts)
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
+import { createFleetCarryRows } from '../../tools/fleet-carry.mjs';
 
 const ids = [
   't64bv_donbas', 'm1a1_abrams_fep',
@@ -157,24 +158,27 @@ function suitContact(tank, id) {
 // (267, Main: the receipt stopped at its first failing tank, so each fix only revealed the next red: merkava4b, then
 // merkava3c, then m1a3) every per-id check runs for every suited id. A failure is collected with its section and id, the
 // id's tanks are disposed either way, and the receipt fails once after the fleet suits, naming them all (as
-// destruction-slab-kinds names every map). The checks themselves are unchanged.
-const failures = [];
-function checkSuited(section, id, body, into = failures) {
+// destruction-slab-kinds names every map). The checks themselves are unchanged. fleet-reds-281: each section is an audit
+// and each (section, id) a row judged against the named carries (tools/fleet-carry.mjs, docs/geometry-gate/fleet-carry.json).
+const rows = createFleetCarryRows('ghillieSuit', { audits: ['suited', 'ownContact', 'roofCage', 'fleet'] });
+function checkSuited(section, id, body, into = rows) {
   const built = [];
+  into.measure(section, id);
   try { body((tank) => { built.push(tank); return tank; }); }
-  catch (error) { into.push(`${section} ${id}: ${error?.message ?? error}`); }
+  catch (error) { into.fail(section, id, error); }
   finally { for (const tank of built) tank.dispose(); }
 }
 // the negative control: two planted failures around a passing id are both named, the id after them still runs, and every
 // tank built is disposed whether its checks passed or not
 {
   const planted = [], ran = [], disposed = [];
+  const plantedRows = { measure() {}, fail: (section, id, error) => planted.push(`${section} ${id}: ${error.message}`) };
   for (const id of ['planted_a', 'clean', 'planted_b']) {
     checkSuited('control', id, (track) => {
       ran.push(id);
       track({ dispose: () => disposed.push(id) });
       assert.ok(!id.startsWith('planted'), `${id} fails as planted`);
-    }, planted);
+    }, plantedRows);
   }
   assert.deepEqual(ran, ['planted_a', 'clean', 'planted_b'], 'a failing id never stops the ids after it');
   assert.deepEqual(disposed, ['planted_a', 'clean', 'planted_b'], "each id's tanks are disposed, failing or not");
@@ -276,7 +280,7 @@ for (const id of ids) { await betweenBuilds(); checkSuited('suited', id, (track)
 
 // the suits with their own field configs (the Ukrainian national rebuilds, push 3: nationalUkraineProtection.ts) are held
 // to the same contact rule (262: the old A4's suit retired with its build; the 2A2 now drives unsuited)
-for (const id of ['t72b3m_hetman_ii', 't72b3_sich', 't80u_zoria', 't72b3m_hetman']) { await betweenBuilds(); checkSuited('own contact', id, (track) => {
+for (const id of ['t72b3m_hetman_ii', 't72b3_sich', 't80u_zoria', 't72b3m_hetman']) { await betweenBuilds(); checkSuited('ownContact', id, (track) => {
   const tank = track(createTank(id, null, { proceduralOnly: true, geometryReceipt: true, quality: 'high' }));
   tank.root.updateMatrixWorld(true);
   const floating = suitContact(tank, id);
@@ -326,7 +330,7 @@ for (const id of ['t72b3m_hetman_ii', 't72b3_sich', 't80u_zoria', 't72b3m_hetman
   // (national-realism-280: the t80u_zoria left this list; it no longer carries push 3b's cage but its own overhead screen
   // from the Ukrainian T-80BV photographs, its net laid over the screen's frame (zoriaDonorKit.ts; nationalRealism.selftest
   // Z4 reads the net as the first hit over it))
-  for (const id of ['t72b3m_hetman_ii', 't72b3_sich', 't72b3m_hetman']) { await betweenBuilds(); checkSuited('roof cage', id, (track) => {
+  for (const id of ['t72b3m_hetman_ii', 't72b3_sich', 't72b3m_hetman']) { await betweenBuilds(); checkSuited('roofCage', id, (track) => {
     const tank = track(createTank(id, null, { proceduralOnly: true, geometryReceipt: true, quality: 'high' }));
     tank.root.updateMatrixWorld(true);
     const turret = tank.root.getObjectByName('rig_turret');
@@ -568,6 +572,6 @@ for (const [id, cfg] of Object.entries({ ...FLEET_GHILLIE_SUITS, ...POLISH_FIELD
     }
   }
 }); }
-assert.deepEqual(failures, [], `${failures.length} suited-tank failure(s), every one:\n  ${failures.join('\n  ')}`);
+rows.judge();
 
 console.log('Shared physical-ghillie suit selftest passed');

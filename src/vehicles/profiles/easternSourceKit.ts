@@ -116,7 +116,7 @@ export function barrel(P: TankBuilderPort, length: number, radius: number,
   boreRadius = radius * .72): void {
   P.add('gun', cylZ(radius * 1.28, sleeveEnd, P.q ? 28 : 16, radius * 1.72), 0, 0, sleeveEnd / 2);
   openGunTube(P,sleeveEnd,length,radius,radius,boreRadius);
-  P.add('gunDark', cylZ(radius * 1.82, .06, P.q ? 28 : 16), 0, 0, .06);
+  // gun-collar-fleet-280 (Main 2026-12-01, class C): the dark root collar at .06 is gone; no census camera saw it on bmp3m_dragun125 or k21.
   if (evacuator) P.add('gun', cylZ(evacuator.radius, evacuator.length, P.q ? 28 : 16), 0, 0, evacuator.z);
 }
 

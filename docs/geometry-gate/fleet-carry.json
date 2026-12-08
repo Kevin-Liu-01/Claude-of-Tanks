@@ -1,0 +1,1656 @@
+{
+ "note": "Named carries for the fleet receipts (tools/fleet-carry.mjs; fleet-reds-281, Main's ruling 2026-12-02). Hand-edited. Each receipt's table names its known red (audit, id) rows: key '<audit> <id>' (id 'setup' when the audit failed before any tank, 'fleet' for its whole-fleet finish), birth = the commit that turned the row red (first-parent bisect on main), class = why, note = what fixes it. size (on a row whose failure measures one: circular cap groups, a share, a ratio) is what the failure measured. A receipt passes while its failing rows are exactly its carried ones at their recorded sizes; a new red row fails, a carried row whose size grew fails, a carried row whose size fell fails until its size is lowered, and a carried row that passes now fails until its row is deleted. Rows are only ever deleted or lowered.",
+ "receipts": {
+  "accessoryContact": {
+   "clipping m46_patton": {
+    "birth": "791de05f98",
+    "class": "an accessory piece in contact only by crossing another piece's surface (unseen behind the receipt's first failing tank)",
+    "note": "1 accessory piece(s) touch only by crossing another piece's surface:",
+    "size": 1
+   },
+   "clipping pt91a_twardy": {
+    "birth": "fc73e81ae6",
+    "class": "enrolled in the receipt's KNOWN_CLIPPING (262): a hung load's L-arm runs 5 mm through its own wall cleat on the T-72B3 study's sloped lower wall",
+    "note": "1 accessory piece(s) touch only by crossing another piece's surface:",
+    "size": 1
+   },
+   "clipping t72b3m_2022": {
+    "birth": "22db07d6e0",
+    "class": "enrolled in the receipt's KNOWN_CLIPPING (round 5): the left smoke bank no wall seat backs keeps the old fan so its sockets hold (enrolled as t72b3m at b4b8972b67; the row's id since the slug rename)",
+    "note": "1 accessory piece(s) touch only by crossing another piece's surface:",
+    "size": 1
+   },
+   "clipping ztz99_longwei": {
+    "birth": "ecd0013653",
+    "class": "an accessory piece in contact only by crossing another piece's surface (unseen behind the receipt's first failing tank)",
+    "note": "4 accessory piece(s) touch only by crossing another piece's surface:",
+    "size": 4
+   }
+  },
+  "anatomyFidelity": {
+   "fidelity kf51_evo": {
+    "birth": "419a2fba4a",
+    "class": "the KF51 Evo's drawn turret roof stands over the sim's combat plates (a ray meets the drawn roof first where traceTank strikes the hull hatch or nothing) since its ifv-kf51-modern-267 rebuild",
+    "note": "2 rays: ray 2 drawn turret_roof @8.408 m, sim hull_hatch_01_top @9.640 m; ray 20 drawn turret_roof @8.965 m, sim nothing",
+    "size": 2
+   }
+  },
+  "fleetPassDefault": {
+   "combatAnatomy bwp1": {
+    "birth": "bcc6a0a77a",
+    "class": "its calibration finalizes fewer than five turret cells (the BWP-1 merge); its sight glass is also hull-owned while its spec optics is turret-local",
+    "note": "finalized turret cells"
+   },
+   "combatAnatomy fleet": {
+    "birth": "22db07d6e0",
+    "class": "the finish check of the SEPv2 (m1a1_abrams_aim) calibration: fewer than two separate hatch structures since the id-slug rename",
+    "note": "SEPv2 commander and loader hatches retain independent structural armor"
+   },
+   "combatAnatomy lvkv9040": {
+    "birth": "8f8714ca2b",
+    "class": "its spec lists one damage module twice (12 volumes, 11 names), born with the air-defence ids",
+    "note": "one damage volume per module"
+   },
+   "combatAnatomy merkava2b": {
+    "birth": "817c0f490c",
+    "class": "a calibration row written without the drawn receipt its spec requires (the generator does not refuse it)",
+    "note": "one owner-canonical optics receipt"
+   },
+   "combatAnatomy merkava3_baz": {
+    "birth": "817c0f490c",
+    "class": "a calibration row written without the drawn receipt its spec requires (the generator does not refuse it)",
+    "note": "one owner-canonical optics receipt"
+   },
+   "combatAnatomy merkava3c": {
+    "birth": "817c0f490c",
+    "class": "a calibration row written without the drawn receipt its spec requires (the generator does not refuse it)",
+    "note": "one owner-canonical optics receipt"
+   },
+   "tankAssets bmpt_terminator": {
+    "birth": "cb5f45e532",
+    "class": "its turret shadow proxy is over the bounded triangle budget (222); masked from integ/271 on by the setup failure",
+    "note": "bmpt_terminator/procShadow_turret: bounded shadow triangle budget (222)"
+   },
+   "tankAssets itpsv_leopard2": {
+    "birth": "8f8714ca2b",
+    "class": "a new hull born without a complete articulation-aware shadow caster set, never measured behind the setup failure",
+    "note": "complete bounded articulation-aware shadow caster set"
+   },
+   "tankAssets t95": {
+    "birth": "b660679c0f",
+    "class": "a new hull born without a complete articulation-aware shadow caster set, never measured behind the setup failure",
+    "note": "complete bounded articulation-aware shadow caster set"
+   }
+  },
+  "fleetPassHigh": {
+   "circularCapOverlap amx40_proto": {
+    "birth": "435949d6b5",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap bm_oplot_m": {
+    "birth": "f3bb455602",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap bmp3": {
+    "birth": "bcc6a0a77a",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap challenger1_mk1": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap challenger1_mk2": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap challenger1_mk3": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap m113a1_fsv": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap m113a1_mrv": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap m113as4": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap marder1a3": {
+    "birth": "5d2bb1eb75",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap merkava1b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "14 overlapping cap groups; unsupported meshes 0",
+    "size": 14
+   },
+   "circularCapOverlap merkava2b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "3 overlapping cap groups; unsupported meshes 0",
+    "size": 3
+   },
+   "circularCapOverlap merkava3_baz": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "5 overlapping cap groups; unsupported meshes 0",
+    "size": 5
+   },
+   "circularCapOverlap merkava3c": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "4 overlapping cap groups; unsupported meshes 0",
+    "size": 4
+   },
+   "circularCapOverlap merkava4b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap olifant_mk1": {
+    "birth": "500ab5ca94",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "4 overlapping cap groups; unsupported meshes 0",
+    "size": 4
+   },
+   "circularCapOverlap pantsir_s1": {
+    "birth": "cb5f45e532",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap t90_1992": {
+    "birth": "72564233bc",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "9 overlapping cap groups; unsupported meshes 0",
+    "size": 9
+   },
+   "circularCapOverlap tunguska_m": {
+    "birth": "cb5f45e532",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap type10_dozer": {
+    "birth": "22dfcd083f",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap ua_t80bv": {
+    "birth": "a99378053b",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   }
+  },
+  "fleetPassLow": {
+   "circularCapOverlap amx40_proto": {
+    "birth": "435949d6b5",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap bm_oplot_m": {
+    "birth": "f3bb455602",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap bmp3": {
+    "birth": "bcc6a0a77a",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap challenger1_mk1": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap challenger1_mk2": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap challenger1_mk3": {
+    "birth": "612edbcd65",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap m113a1_fsv": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap m113a1_mrv": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap m113as4": {
+    "birth": "f53b1b154c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap marder1a3": {
+    "birth": "5d2bb1eb75",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap merkava1b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "14 overlapping cap groups; unsupported meshes 0",
+    "size": 14
+   },
+   "circularCapOverlap merkava2b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "3 overlapping cap groups; unsupported meshes 0",
+    "size": 3
+   },
+   "circularCapOverlap merkava3_baz": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "5 overlapping cap groups; unsupported meshes 0",
+    "size": 5
+   },
+   "circularCapOverlap merkava3c": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "4 overlapping cap groups; unsupported meshes 0",
+    "size": 4
+   },
+   "circularCapOverlap merkava4b": {
+    "birth": "817c0f490c",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "2 overlapping cap groups; unsupported meshes 0",
+    "size": 2
+   },
+   "circularCapOverlap olifant_mk1": {
+    "birth": "500ab5ca94",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "4 overlapping cap groups; unsupported meshes 0",
+    "size": 4
+   },
+   "circularCapOverlap t90_1992": {
+    "birth": "72564233bc",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "9 overlapping cap groups; unsupported meshes 0",
+    "size": 9
+   },
+   "circularCapOverlap type10_dozer": {
+    "birth": "22dfcd083f",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "circularCapOverlap ua_t80bv": {
+    "birth": "a99378053b",
+    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
+    "note": "1 overlapping cap groups; unsupported meshes 0",
+    "size": 1
+   },
+   "gunArticulation itpsv_leopard2": {
+    "birth": "8f8714ca2b",
+    "class": "visible mantlet/cradle geometry authored outside the pitching gunMount bucket, born with the hull",
+    "note": "visible mantlet/cradle geometry is authored in the pitching gunMount bucket"
+   },
+   "gunArticulation osorio_p1": {
+    "birth": "55b96e2e8d",
+    "class": "a moving gun housing that does not follow the barrel (27 cm off it at -10 deg), born with the Brazil line",
+    "note": "moving housing remains attached to barrel at -10° (gap 0.2725946108644792)"
+   },
+   "gunArticulation osorio_p2": {
+    "birth": "55b96e2e8d",
+    "class": "a moving gun housing that does not follow the barrel (27 cm off it at -10 deg), born with the Brazil line",
+    "note": "moving housing remains attached to barrel at -10° (gap 0.2680797594457669)"
+   },
+   "gunArticulation vickers_mk1": {
+    "birth": "7720a8356e",
+    "class": "visible mantlet/cradle geometry authored outside the pitching gunMount bucket, born with the hull",
+    "note": "visible mantlet/cradle geometry is authored in the pitching gunMount bucket"
+   }
+  },
+  "ghillieSuit": {
+   "fleet c2_ariete_proto": {
+    "birth": "bcc6a0a77a",
+    "class": "a suit piece left floating when the hull under it moved (the suit was not regrown on its new hull)",
+    "note": "fleet suit pieces touch nothing within 15 mm:"
+   },
+   "fleet leclerc_sxxi": {
+    "birth": "435949d6b5",
+    "class": "the suit's hull leaves built as one merged mesh on their owner rig, which the suit's rig contract forbids",
+    "note": "hull leaves is a merged mesh on its owner rig"
+   },
+   "fleet m1a1_aim_sa_aus": {
+    "birth": "f53b1b154c",
+    "class": "a suit piece left floating when the hull under it moved (the suit was not regrown on its new hull)",
+    "note": "fleet suit pieces touch nothing within 15 mm:"
+   }
+  },
+  "interiorFillSurface": {
+   "triangleShare fleet": {
+    "birth": "d994dfddbe",
+    "class": "the fleet's interior-fill surface removes under 15 % of fill triangles since the abrams-bradley-268 fills; unseen while the receipt was red and inherited",
+    "note": "the surface removes at least 15 % of fill triangles; re-sized on integ/281 at the 281 regen (0.8647 measured on fleet-reds-281's 280.1 base, 0.865 on integ after A+B+fix283 and the regen; Main ruling 2026-12-03: carry rows are sized against integ HEAD)",
+    "size": 0.865
+   }
+  },
+  "m1a1Mantlet": {
+   "mantletFitHigh m1a1_aim_sa_aus": {
+    "birth": "f53b1b154c",
+    "class": "the AIM SA (Aus) suit's gun net, cut to the gun's stops but not to the deck, reaches into the hull at legal poses; the LOW checks never ran behind the last red HIGH id",
+    "note": "whole gun assembly retains5mm clearance from finite structural deck/armor at runtime-legal poses: {\"minimum\":-0.07510411580645715,\"witness\":{\"pitch\":-1.0153846153846147,\"yaw\":155,\"recoil\":0,\"gun\":\"m1a"
+   },
+   "mantletFitLow m1a1_aim_sa_aus": {
+    "birth": "f53b1b154c",
+    "class": "the AIM SA (Aus) suit's gun net, cut to the gun's stops but not to the deck, reaches into the hull at legal poses; the LOW checks never ran behind the last red HIGH id",
+    "note": "whole gun assembly retains5mm clearance from finite structural deck/armor at runtime-legal poses: {\"minimum\":-0.0779453607818783,\"witness\":{\"pitch\":-6.199999999999958,\"yaw\":140,\"recoil\":0,\"gun\":\"m1a1_"
+   }
+  },
+  "moduleOutsideShare": {
+   "ammoRack-hull amx30b": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 33.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.331
+   },
+   "ammoRack-hull amx40": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 47.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.479
+   },
+   "ammoRack-hull chieftain3": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 33.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.337
+   },
+   "ammoRack-hull chieftain5": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 42.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.429
+   },
+   "ammoRack-hull chieftain_mk10": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 69.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.698
+   },
+   "ammoRack-hull chieftain_mk9": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 64.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.642
+   },
+   "ammoRack-hull leo2a6": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 31.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.315
+   },
+   "ammoRack-hull t84bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 48.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.48
+   },
+   "ammoRack-hull t90am": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 40.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.402
+   },
+   "ammoRack-hull t90ms_2011": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 47.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.479
+   },
+   "ammoRack-hull t90ms_tagil": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 47.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.479
+   },
+   "ammoRack-hull t90sm": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 41.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.411
+   },
+   "ammoRack-hull t90sm_2013": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 40.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.402
+   },
+   "ammoRack-hull vickers_mk1": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 49.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.496
+   },
+   "ammoRack-hull ztz100_prototype": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 54.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.54
+   },
+   "ammoRack-hull ztz85_iii": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-hull sketch is 57.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.57
+   },
+   "ammoRack-turret amx56": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 53.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.53
+   },
+   "ammoRack-turret ares_apc": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 69.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.692
+   },
+   "ammoRack-turret bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 57.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.572
+   },
+   "ammoRack-turret bm_oplot_t": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 49.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.495
+   },
+   "ammoRack-turret bmpt_terminator2": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 45.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.451
+   },
+   "ammoRack-turret bwp1": {
+    "birth": "bcc6a0a77a",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its ammoRack-turret sketch is 43.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.434
+   },
+   "ammoRack-turret c1_ariete": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 36.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.361
+   },
+   "ammoRack-turret c2_ariete": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 36.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.361
+   },
+   "ammoRack-turret k1a1": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 38.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.386
+   },
+   "ammoRack-turret k2_black_panther": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 63.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.636
+   },
+   "ammoRack-turret k2b": {
+    "birth": "bcc6a0a77a",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its ammoRack-turret sketch is 32.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.321
+   },
+   "ammoRack-turret leclerc_xlr": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 37.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.373
+   },
+   "ammoRack-turret m113a3": {
+    "birth": "7b8d78c90b",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its ammoRack-turret sketch is 32.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.325
+   },
+   "ammoRack-turret m1a1_aim_sa_aus": {
+    "birth": "f53b1b154c",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its ammoRack-turret sketch is 45.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.453
+   },
+   "ammoRack-turret pl01": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 47.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.472
+   },
+   "ammoRack-turret pl01_105": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 47.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.472
+   },
+   "ammoRack-turret pt84_orzel": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 35.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.352
+   },
+   "ammoRack-turret pt84_sokol": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 56.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.56
+   },
+   "ammoRack-turret pt84_zbik": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 54.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.542
+   },
+   "ammoRack-turret xk2_black_panther": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its ammoRack-turret sketch is 36.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.365
+   },
+   "autoloader-hull t84bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its autoloader-hull sketch is 39.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.399
+   },
+   "autoloader-hull ztz85_iii": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its autoloader-hull sketch is 53.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.536
+   },
+   "autoloader-turret amx56": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its autoloader-turret sketch is 50.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.5
+   },
+   "autoloader-turret bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its autoloader-turret sketch is 38.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.381
+   },
+   "autoloader-turret bm_oplot_t": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its autoloader-turret sketch is 30.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.307
+   },
+   "autoloader-turret k2_black_panther": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its autoloader-turret sketch is 49.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.491
+   },
+   "autoloader-turret object477_molot": {
+    "birth": "1cb51584dc",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its autoloader-turret sketch is 86.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.861
+   },
+   "autoloader-turret pt84_sokol": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its autoloader-turret sketch is 35.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.352
+   },
+   "autoloader-turret pt84_zbik": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its autoloader-turret sketch is 34.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.342
+   },
+   "engine-hull amx30b": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 34.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.346
+   },
+   "engine-hull bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 31.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.31
+   },
+   "engine-hull bm_oplot_t": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 31.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.31
+   },
+   "engine-hull challenger3_proto": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 31.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.314
+   },
+   "engine-hull chieftain_mk10": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 35.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.353
+   },
+   "engine-hull chieftain_mk9": {
+    "birth": "bcc6a0a77a",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its engine-hull sketch is 32.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.323
+   },
+   "engine-hull m551_sheridan": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 68.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.68
+   },
+   "engine-hull pt84_orzel": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 31.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.31
+   },
+   "engine-hull pt84_sokol": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 31.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.31
+   },
+   "engine-hull pt84_zbik": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 31.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.31
+   },
+   "engine-hull t84bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 31.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.31
+   },
+   "engine-hull t90am": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 40.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.403
+   },
+   "engine-hull t90sm": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 39.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.394
+   },
+   "engine-hull t90sm_2013": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 40.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.403
+   },
+   "engine-hull type90": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 30.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.3
+   },
+   "engine-hull type90b": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its engine-hull sketch is 30.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.3
+   },
+   "engine-hull ztz100": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 38.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.382
+   },
+   "engine-hull ztz100_prototype": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 40.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.402
+   },
+   "engine-hull ztz20": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 38.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.382
+   },
+   "engine-hull ztz20_prototype": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its engine-hull sketch is 38.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.382
+   },
+   "feedSystem-turret bmpt_terminator": {
+    "birth": "cb5f45e532",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its feedSystem-turret sketch is 44.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.441
+   },
+   "feedSystem-turret m163_vads": {
+    "birth": "8f8714ca2b",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its feedSystem-turret sketch is 80.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.808
+   },
+   "feedSystem-turret marder1a3": {
+    "birth": "5d2bb1eb75",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its feedSystem-turret sketch is 61.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.618
+   },
+   "feedSystem-turret object695": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its feedSystem-turret sketch is 35.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.357
+   },
+   "feedSystem-turret pgz95": {
+    "birth": "cb5f45e532",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its feedSystem-turret sketch is 50.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.504
+   },
+   "fuelTank-hull amx30b": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 60.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.604
+   },
+   "fuelTank-hull amx40": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 37.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.374
+   },
+   "fuelTank-hull bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.359
+   },
+   "fuelTank-hull bm_oplot_t": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.359
+   },
+   "fuelTank-hull c1_ariete": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.351
+   },
+   "fuelTank-hull challenger3_proto": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 46.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.463
+   },
+   "fuelTank-hull chieftain5": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 34.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.347
+   },
+   "fuelTank-hull chieftain_mk10": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 54.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.549
+   },
+   "fuelTank-hull chieftain_mk9": {
+    "birth": "bcc6a0a77a",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its fuelTank-hull sketch is 50.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.501
+   },
+   "fuelTank-hull gepard_1a2": {
+    "birth": "cb5f45e532",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its fuelTank-hull sketch is 54.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.541
+   },
+   "fuelTank-hull leo1a5": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 32.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.327
+   },
+   "fuelTank-hull leo2a6": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 44.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.44
+   },
+   "fuelTank-hull leo2a6_ua": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 40.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.407
+   },
+   "fuelTank-hull leo2a6m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 31.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.31
+   },
+   "fuelTank-hull m1a1_abrams_sa": {
+    "birth": "9c9c9655de",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its fuelTank-hull sketch is 30.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.309
+   },
+   "fuelTank-hull m1a2_abrams": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 45.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.458
+   },
+   "fuelTank-hull m1a2_abrams_sepv2": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.351
+   },
+   "fuelTank-hull m1a2_abrams_sepv3": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.356
+   },
+   "fuelTank-hull m1a2_abrams_tusk": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.353
+   },
+   "fuelTank-hull m1a2_sepv3_aus": {
+    "birth": "f53b1b154c",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its fuelTank-hull sketch is 37.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.374
+   },
+   "fuelTank-hull m48_super": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 50.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.502
+   },
+   "fuelTank-hull m48a2ga2": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 50.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.502
+   },
+   "fuelTank-hull m48a3_patton": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 50.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.502
+   },
+   "fuelTank-hull m48a5_patton": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 50.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.502
+   },
+   "fuelTank-hull magach3": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 50.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.502
+   },
+   "fuelTank-hull namer_ifv": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 40.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.402
+   },
+   "fuelTank-hull pt84_orzel": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.359
+   },
+   "fuelTank-hull pt84_sokol": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.359
+   },
+   "fuelTank-hull pt84_zbik": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.359
+   },
+   "fuelTank-hull t84bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.359
+   },
+   "fuelTank-hull t90am": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 52.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.521
+   },
+   "fuelTank-hull t90sm": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 52.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.52
+   },
+   "fuelTank-hull t90sm_2013": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 52.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.521
+   },
+   "fuelTank-hull type90": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.352
+   },
+   "fuelTank-hull type90b": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its fuelTank-hull sketch is 35.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.352
+   },
+   "fuelTank-hull type96b": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 35.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.352
+   },
+   "fuelTank-hull ua_m1a2_abrams": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 34.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.349
+   },
+   "fuelTank-hull vickers_mk1": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 38.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.389
+   },
+   "fuelTank-hull ztz100": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 45.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.453
+   },
+   "fuelTank-hull ztz100_prototype": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 47.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.477
+   },
+   "fuelTank-hull ztz20": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 45.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.453
+   },
+   "fuelTank-hull ztz20_prototype": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 45.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.453
+   },
+   "fuelTank-hull ztz85_iii": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its fuelTank-hull sketch is 30.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.305
+   },
+   "missileRack-turret bmpt_terminator2": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its missileRack-turret sketch is 44.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.44
+   },
+   "missileRack-turret bwp1": {
+    "birth": "bcc6a0a77a",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its missileRack-turret sketch is 62.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.625
+   },
+   "missileRack-turret cv9035dk": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its missileRack-turret sketch is 41.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.419
+   },
+   "missileRack-turret cv90_mk4": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its missileRack-turret sketch is 41.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.419
+   },
+   "missileRack-turret ztz100_prototype": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its missileRack-turret sketch is 79.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.795
+   },
+   "radio-hull jpz_e100": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-hull sketch is 92.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.921
+   },
+   "radio-hull kf51_panther": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-hull sketch is 41.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.412
+   },
+   "radio-hull t95": {
+    "birth": "b660679c0f",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its radio-hull sketch is 63.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.635
+   },
+   "radio-turret amx40_proto": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 42.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.426
+   },
+   "radio-turret bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 41.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.416
+   },
+   "radio-turret bm_oplot_t": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 37.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.37
+   },
+   "radio-turret bmp3_rok": {
+    "birth": "bcc6a0a77a",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its radio-turret sketch is 45.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.454
+   },
+   "radio-turret bmpt_terminator2": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 76.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.765
+   },
+   "radio-turret bwp1": {
+    "birth": "bcc6a0a77a",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its radio-turret sketch is 46.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.469
+   },
+   "radio-turret c1_ariete": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 40.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.407
+   },
+   "radio-turret c2_ariete": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 40.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.407
+   },
+   "radio-turret chieftain_mk10": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 40.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.401
+   },
+   "radio-turret k2_black_panther": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 49.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.49
+   },
+   "radio-turret leo2_revolution": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 41.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.417
+   },
+   "radio-turret leo2a7dk": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its radio-turret sketch is 46.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.462
+   },
+   "radio-turret leo2a7v": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 46.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.462
+   },
+   "radio-turret m2a2_bradley": {
+    "birth": "9c9c9655de",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its radio-turret sketch is 32.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.326
+   },
+   "radio-turret m3a2_bradley": {
+    "birth": "d7b0571e4f",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its radio-turret sketch is 30.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.302
+   },
+   "radio-turret m41_bw": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 66.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.663
+   },
+   "radio-turret m41_jgsdf": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 66.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.663
+   },
+   "radio-turret m41a3": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 66.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.663
+   },
+   "radio-turret m41dk1": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 66.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.663
+   },
+   "radio-turret pt64_tur": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 61.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.617
+   },
+   "radio-turret pt84_orzel": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 39.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.39
+   },
+   "radio-turret pt84_sokol": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 42.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.423
+   },
+   "radio-turret pt84_zbik": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 39.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.39
+   },
+   "radio-turret pt91a_twardy": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 65.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.652
+   },
+   "radio-turret pt91m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 59.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.593
+   },
+   "radio-turret spz_puma": {
+    "birth": "a8a28bad35",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its radio-turret sketch is 34.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.346
+   },
+   "radio-turret t64b1v_2022": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 34.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.34
+   },
+   "radio-turret t64bm1m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 61.7% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.617
+   },
+   "radio-turret t64bv": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 34.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.342
+   },
+   "radio-turret t64bv1": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 65.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.652
+   },
+   "radio-turret t64bv_donbas": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 65.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.652
+   },
+   "radio-turret t72b3": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 64.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.64
+   },
+   "radio-turret t72b3_bastion_m": {
+    "birth": "5781286bcd",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 64.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.64
+   },
+   "radio-turret t72b3_qilin": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 49.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.494
+   },
+   "radio-turret t72b3_sich": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 61.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.615
+   },
+   "radio-turret t72b3_zubr": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 63.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.632
+   },
+   "radio-turret t72b3_zubr_ii": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 63.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.632
+   },
+   "radio-turret t72b3m_2016": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 63.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.634
+   },
+   "radio-turret t72b3m_2022": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 63.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.634
+   },
+   "radio-turret t72b3m_bulat_m": {
+    "birth": "5781286bcd",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 63.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.632
+   },
+   "radio-turret t72b3m_hetman": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 63.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.63
+   },
+   "radio-turret t72b3m_hetman_ii": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 63.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.633
+   },
+   "radio-turret t72b3m_kunlun": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 49.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.498
+   },
+   "radio-turret t72b_1987": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 65.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.655
+   },
+   "radio-turret t72m1_jaguar": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 64.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.64
+   },
+   "radio-turret t80u_yun": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 49.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.496
+   },
+   "radio-turret t84bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 39.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.39
+   },
+   "radio-turret t90a_burlak": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 42.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.422
+   },
+   "radio-turret ttd": {
+    "birth": "21c07ac439",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its radio-turret sketch is 34.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.344
+   },
+   "radio-turret type96_72_long": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 50.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.501
+   },
+   "radio-turret type96_72m_lei": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 54.5% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.545
+   },
+   "radio-turret type96_80_feng": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 50.3% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.503
+   },
+   "radio-turret type96b": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 48.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.484
+   },
+   "radio-turret x1_pioneiro": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 40.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.406
+   },
+   "radio-turret x1a2_carcara": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its radio-turret sketch is 32.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.326
+   },
+   "transmission-hull bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 31.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.319
+   },
+   "transmission-hull bm_oplot_t": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 31.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.319
+   },
+   "transmission-hull challenger2": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 44.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.44
+   },
+   "transmission-hull challenger2e": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 38.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.384
+   },
+   "transmission-hull challenger3": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 52.1% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.521
+   },
+   "transmission-hull challenger3_proto": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 54.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.549
+   },
+   "transmission-hull chieftain_mk10": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 36.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.36
+   },
+   "transmission-hull chieftain_mk9": {
+    "birth": "bcc6a0a77a",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its transmission-hull sketch is 31.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.318
+   },
+   "transmission-hull fv4034": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 44.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.44
+   },
+   "transmission-hull leo2_revolution_proto": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 58.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.588
+   },
+   "transmission-hull leo2a6m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 37.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.37
+   },
+   "transmission-hull leo2a7dk": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its transmission-hull sketch is 33.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.332
+   },
+   "transmission-hull leo2a7v": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 33.2% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.332
+   },
+   "transmission-hull m1a3": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 39.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.394
+   },
+   "transmission-hull pt84_orzel": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 31.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.319
+   },
+   "transmission-hull pt84_sokol": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 31.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.319
+   },
+   "transmission-hull pt84_zbik": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 31.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.319
+   },
+   "transmission-hull t14_152": {
+    "birth": "1cb51584dc",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its transmission-hull sketch is 33.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.338
+   },
+   "transmission-hull t14_armata": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 33.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.338
+   },
+   "transmission-hull t84bm_oplot_m": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 31.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.319
+   },
+   "transmission-hull t90am": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 32.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.329
+   },
+   "transmission-hull t90sm": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 32.8% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.328
+   },
+   "transmission-hull t90sm_2013": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 32.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.329
+   },
+   "transmission-hull type10": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 31.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.316
+   },
+   "transmission-hull type10_dozer": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 31.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.316
+   },
+   "transmission-hull type10_tk_x": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its transmission-hull sketch is 31.6% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.316
+   },
+   "transmission-hull type10b": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its transmission-hull sketch is 30.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.3
+   },
+   "transmission-hull type90": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 36.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.364
+   },
+   "transmission-hull type90b": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
+    "note": "its transmission-hull sketch is 36.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.364
+   },
+   "transmission-hull ua_challenger2": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 38.4% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.384
+   },
+   "transmission-hull ztz100": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 53.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.53
+   },
+   "transmission-hull ztz100_prototype": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 56.9% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.569
+   },
+   "transmission-hull ztz20": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 53.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.53
+   },
+   "transmission-hull ztz20_prototype": {
+    "birth": "49a0343cf6",
+    "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",
+    "note": "its transmission-hull sketch is 53.0% outside its armour (the limit 30%: move the sketch inside)",
+    "size": 0.53
+   }
+  },
+  "nationalGunClearance": {
+   "gunHullClearance t90m_proryv": {
+    "birth": "72564233bc",
+    "class": "a hull or mount moved into the gun's published depression curve without a re-sweep (tools/gun-depression-sweep.mjs); unseen while the receipt stopped at its first failing tank",
+    "note": "the main gun (all) keeps 25 mm from its hull at every yaw (0.00 mm at yaw -63, pitch 14.00 deg, from hull)"
+   }
+  }
+ }
+}

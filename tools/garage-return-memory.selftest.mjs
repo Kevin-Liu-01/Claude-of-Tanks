@@ -5,7 +5,8 @@
 // control. The registry ledger (v3): a page-lifetime pool's tagged materials are counted apart, an untagged undrawn
 // entry of a released world is stale.
 import assert from 'node:assert/strict';
-import { allocSites, drawnVerdict, judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, slopeRule } from './garage-return-memory.mjs';
+import { readFileSync } from 'node:fs';
+import { allocSites, drawnVerdict, installBattleDraws, installWarmGrows, judgement, parseArgs, registryLedger, registryV3, repeatRule, ruinFireRule, shaderLinks, slopeRule } from './garage-return-memory.mjs';
 
 const garage = (series) => series.map((r, i) => ({ point: 'garage-after-gc', battle: i + 1, ...r }));
 const flat = garage([2200, 2260, 2240, 2290, 2270, 2300].map((mb) => ({ rendererMb: mb, gpuMb: 2600, jsHeapUsedMb: 240 })));
@@ -58,6 +59,28 @@ assert.equal(repeatRule(repeat(244), 4).pass, true, 'repeat: the heap within 8 M
 const held = repeatRule(repeat(303), 4);
 assert.equal(held.pass, false, 'repeat control: +65 MB over the repeat half fails');
 assert.equal(held.rows.find((r) => r.half === 'repeat' && r.key === 'jsHeapUsedMb').pass, false, 'repeat control: the heap row is the one that fails');
+
+// k laps (battle-growth-281's J2' shape: --battles=kN, k >= 2): the repeat half reads the last lap's end against the lap
+// before's; a growth the second lap settles passes, one the third lap still makes fails; the new half stays battle 1 -> N
+const rotate = (battles) => parseArgs(['--dist=/tmp/x', '--roster=rotate', '--repeat-after=4', `--battles=${battles}`]);
+assert.equal(rotate(12).battles, 12, 'laps: --battles=3N is a run');
+assert.throws(() => rotate(10), /--battles=kN, k >= 2/, 'laps: --battles not a multiple of N is refused');
+assert.throws(() => rotate(4), /--battles=kN, k >= 2/, 'laps: one lap is refused');
+const laps3 = (heap12) => garage([
+  [2130, 2700, 200], [2260, 2670, 220], [2290, 2680, 229], [2300, 2680, 238],
+  [2360, 2790, 244], [2380, 2790, 260], [2380, 2390, 270], [2380, 2800, 280],
+  [2390, 2800, 279], [2390, 2800, 281], [2390, 2800, 280], [2390, 2800, heap12],
+].map(([rendererMb, gpuMb, jsHeapUsedMb]) => ({ rendererMb, gpuMb, jsHeapUsedMb })));
+assert.equal(repeatRule(laps3(282), 4).pass, false, 'laps: two laps of these readings read battle 4 -> 8 (+42 MB heap) and fail');
+const settled = repeatRule(laps3(282), 4, { laps: 3 });
+assert.equal(settled.pass, true, 'laps: the third lap within 8 MB of battle 8 passes (the second lap settled)');
+assert.deepEqual([settled.rows[0].toMb, settled.rows[2].fromBattle, settled.rows[2].toBattle], [2300, 8, 12], 'laps: new half 1 -> N, repeat half 2N -> 3N');
+const still = repeatRule(laps3(300), 4, { laps: 3 });
+assert.equal(still.pass, false, 'laps control: +20 MB over the third lap fails');
+assert.equal(still.rows.find((r) => r.half === 'repeat' && r.key === 'jsHeapUsedMb').pass, false, 'laps control: the heap row is the one that fails');
+assert.equal(judgement(rotate(12), laps3(300)).pass, false, 'laps: the run judges its own lap count (battles / N)');
+assert.equal(judgement(rotate(12), laps3(282)).pass, true, 'laps: and passes the settled run');
+assert.equal(repeatRule(laps3(282), 4, { laps: 2.5 }).pass, false, 'laps: a fractional lap count is no verdict');
 
 // the ruin-fire rule: growth from the 10 s reading within 600 MB
 const fire = (gpuStep) => [0, 5, 10, 15, 20, 25].map((driveS) => ({ point: 'fire', driveS, shots: driveS / 2,
@@ -140,4 +163,150 @@ assert.equal(registryV3([]).pass, null, 'v3: no readings, no verdict');
   assert.equal(judgement({ drawnView: 'centre-far', snapshots: [] }, []).judged, false, 'a drawn run\'s memory is not judged');
 }
 
-console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry; D v2 needs a FIX rebuild within the BASE-against-BASE noise and a control that fails');
+// the shader check (shaderLinks, ruinspires-gpu-step-279): a stand-in renderer whose "compiler" fails a program whose vertex
+// hook names cotPlantedUndeclared inside a USE_BATCHING branch, compiled on a BatchedMesh. The planted control must reach a
+// batched compile and come back failed; with no plant nothing fails; and the harness must read it into report.errors at
+// every drive's end (3a4d3e920f's console listener never fired: the game routes compile failures to window.__GL_DIAG and
+// turns three's checks off for battles)
+{
+  class BatchedBase { constructor(_n, _v, _i, material) { this.isBatchedMesh = true; this.isMesh = true; this.material = material; } dispose() {} }
+  BatchedBase.prototype.addGeometry = function addGeometry() {};
+  class ShadowBatch extends BatchedBase { constructor(a) { super(1, 1, 1, null); this.a = a; } } // the scene's batch is a subclass
+  class Scene { constructor() { this.children = []; } add(o) { this.children.push(o); } remove(o) { this.children = this.children.filter((c) => c !== o); } traverse(f) { f(this); for (const c of this.children) f(c); } }
+  class Standard { constructor() { this.isMeshStandardMaterial = true; } }
+  // three's order (WebGLPrograms getProgramCacheKey): the kind and every parameter first, the custom key last; a real
+  // key runs past 300 characters, so its head never carries the custom key (r9-plant's label read only the head)
+  const threeKey = (m) => ['physical', 'STANDARD', '', 'highp', 'srgb', 306, 1024, ...Array(60).fill(false), 'srgb', m.customProgramCacheKey?.() ?? m.onBeforeCompile?.toString() ?? ''].join();
+  const hook = (tag) => { const m = new Standard(); m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n  // ${tag}`); }; return m; };
+  const made = () => {
+    const scene = new Scene();
+    scene.add(new ShadowBatch('x'));
+    const grime = hook('grime'), depth = hook('depth'), mud = hook('mud'), plain = new Standard();
+    // an instancing-only hook: reads instanceMatrix bare, has no batching variant, and must never be compiled batched
+    const crown = hook('instanceMatrix');
+    scene.add({ isMesh: true, material: grime, customDepthMaterial: depth });
+    scene.add({ isMesh: true, material: [plain, mud] });
+    scene.add({ isMesh: true, material: crown });
+    scene.add({ isMesh: true, isInstancedMesh: true, material: hook('instanced') });
+    const variants = new Map([grime, depth, mud].map((m) => [m, hook('variant')]));
+    const world = { batchVariantOf: (m) => variants.get(m) ?? null };
+    const programs = [];
+    const renderer = {
+      info: { programs },
+      getContext: () => ({ LINK_STATUS: 0x8b82, getProgramParameter: (p) => p.links, getProgramInfoLog: (p) => (p.links ? '' : "ERROR: 'cotPlantedUndeclared' : undeclared identifier"), getShaderInfoLog: () => '' }),
+      compile(temp) {
+        for (const o of temp.children) {
+          const s = { vertexShader: '#include <begin_vertex>' };
+          o.material.onBeforeCompile?.(s);
+          const broken = o.isBatchedMesh && (/#ifdef USE_BATCHING\s+transformed = cotPlantedUndeclared;/.test(s.vertexShader) || /instanceMatrix/.test(s.vertexShader));
+          programs.push({ name: '', cacheKey: threeKey(o.material), program: { links: !broken } });
+        }
+      },
+    };
+    return { scene, renderer, world };
+  };
+  const run = (opts, edit) => { const w = made(); edit?.(w); globalThis.window = { __DEBUG: { renderer: w.renderer, scene: w.scene, camera: {}, world: w.world }, __GL_DIAG: { errors: ['boot: VS link failed'] } }; return shaderLinks(opts); };
+  const planted = run({ compileBatched: true, plant: true });
+  assert.equal(planted.planted, true, 'the plant is made');
+  assert.equal(planted.compiled, 4, "the three variants (a depth material's among them) and the plant compile batched; a material with no variant does not");
+  assert.equal(planted.failed.length, 1, 'exactly the planted program fails (the instancing-only hook, never batched, is not compiled batched)');
+  assert.match(planted.failed[0], /^cot-planted \[cot-planted-shader-error\]: .*undeclared identifier/, 'the failure is named by the plant\'s custom key and carries its log');
+  // control: the stand-in's key is long the way three's is, so a label from the key's head (the r9-plant label) misses the plant
+  assert.doesNotMatch(threeKey({ customProgramCacheKey: () => 'cot-planted-shader-error' }).slice(0, 80), /cot-planted/, 'control: the first 80 characters of the planted key do not name it');
+  assert.deepEqual(planted.boot, ['boot: VS link failed'], "the game's boot collector is read too");
+  const clean = run({ compileBatched: true, plant: false });
+  assert.equal(clean.failed.length, 0, 'no plant: nothing fails');
+  assert.equal(clean.compiled, 3);
+  const scanOnly = run({ compileBatched: false, plant: false });
+  assert.equal(scanOnly.compiled, 0, 'without the flags only the live programs are read');
+  const noWorld = run({ compileBatched: true, plant: false }, (w) => { w.world.batchVariantOf = undefined; });
+  assert.match(noWorld.error ?? '', /batchVariantOf/, 'no world to take the variants from is an error, not a pass');
+  const noBatch = run({ compileBatched: true, plant: true }, (w) => { w.scene.children = w.scene.children.filter((c) => !c.isBatchedMesh); });
+  assert.match(noBatch.error ?? '', /no BatchedMesh/, 'a scene with no batch to take the class from says so (the run records it as an error)');
+  delete globalThis.window;
+  const harness = readFileSync(new URL('./garage-return-memory.mjs', import.meta.url), 'utf8');
+  assert.match(harness, /await page\.evaluate\(shaderLinks, \{ compileBatched: o\.compileBatched, plant: o\.plantShaderError \}\)/, 'every drive ends in the shader check');
+  assert.match(harness, /for \(const f of sh\.failed\) report\.errors\.push\(`shader: \$\{f\}`\)/, 'a failed link is a run error');
+  assert.match(harness, /if \(sh\.error\) report\.errors\.push/, 'a check that could not compile is a run error');
+}
+
+// the battle-draws census (roster-growth-279's per-battle maxima, with ruinspires-gpu-step-279's drive marks, window, owners
+// and first use folded in): a stand-in GL context, renderer and frame clock. Program A draws 5 a frame before the mark and in
+// the base, then 40 for fracture bodies in the window; B first draws inside the window; C draws only before it.
+{
+  const saved = { gl2: globalThis.WebGL2RenderingContext, raf: globalThis.requestAnimationFrame, win: globalThis.window, now: performance.now };
+  class GL { useProgram() {} drawElements() {} drawArrays() {} getExtension() { return null; } }
+  globalThis.WebGL2RenderingContext = GL;
+  let tick = null, clock = 0;
+  globalThis.requestAnimationFrame = (f) => { tick = f; };
+  performance.now = () => clock;
+  const A = { id: 'A' }, B = { id: 'B' }, C = { id: 'C' };
+  const renderer = { info: { programs: [{ program: A, name: '', cacheKey: 'physical,STANDARD,bucket' }, { program: B, name: '', cacheKey: 'depth,batched' }, { program: C, name: '', cacheKey: 'basic' }] },
+    renderBufferDirect(_c, _s, _g, _m, object) { this.gl.useProgram(object.program); this.gl.drawElements(); } };
+  globalThis.window = { __DEBUG: { renderer }, __BR279_BATTLE: 1 };
+  installBattleDraws();
+  const gl = new GL(); renderer.gl = gl;
+  const frame = (atMs, draws) => { clock = atMs; for (const [program, name, n] of draws) for (let i = 0; i < n; i++) renderer.renderBufferDirect(null, null, null, null, { program, name }); tick(); };
+  // a warm's render: one renderer.render call, 250 draws (the census wraps render when it hooks the renderer)
+  renderer.render = function () { for (let i = 0; i < 250; i++) this.renderBufferDirect(null, null, null, null, { program: C, name: 'warm-cast' }); };
+  frame(0, []); // hooks the renderer
+  window.__BATTLE_DRAWS_MARK(10_000);
+  window.__BATTLE_DRAWS_WINDOW(10_000, 20_000, 26_000);
+  frame(5_000, [[A, 'props-bucket-stone', 5], [C, 'hud-ring', 2]]);
+  frame(15_000, [[A, 'props-bucket-stone', 5]]);
+  frame(22_000, [[A, 'fx-fracture-body-17', 40], [B, 'fx-fracture-settled', 1]]);
+  frame(30_000, [[A, 'props-bucket-stone', 6]]);
+  const rows = window.__BATTLE_DRAWS_DRIVE(0);
+  const row = (key) => rows.find((r) => r.program.endsWith(key));
+  const a = row('bucket'), b = row('batched'), c = row('basic');
+  assert.deepEqual([a.pre, a.post, a.atS], [5, 40, 22], 'battle-draws: a program\'s most before and after the mark, and when');
+  assert.deepEqual([a.base, a.win, a.winRise], [5, 40, 35], 'battle-draws: the window against its base');
+  assert.equal(a.winWho, 'fx-fracture-bodyx40', 'battle-draws: the window\'s owners by name stem');
+  assert.equal(b.firstS, 22, 'battle-draws: a program first drawn in the window says when');
+  assert.ok(c.firstS < 20 && c.win === 0, 'battle-draws: a program drawn only before the window is not in it');
+  const per = window.__BATTLE_DRAWS(1);
+  assert.deepEqual([per.heavyPrograms, per.excessDraws, per.top[0].n], [1, 10, 40], 'battle-draws: the per-battle reading over 30 is kept');
+  // (281) the busiest frame before the mark keeps its owners; a heavy frame (over 400 draws) is timed with its
+  // renderer.render calls and streamed to the sink as it happens (a guard-killed run keeps it)
+  assert.equal(a.preWho, 'props-bucket-stonex5', 'battle-draws: the warm-side maximum keeps its owners');
+  const sunk = [];
+  window.__br281Frame = (r) => sunk.push(r);
+  window.__BR279_BATTLE = 2;
+  clock = 31_000; renderer.render(); renderer.render(); tick();
+  window.__BR279_BATTLE = 1;
+  const heavy = window.__BATTLE_DRAWS_TIMELINE(2);
+  assert.ok(heavy.length === 1 && heavy[0].total === 500 && heavy[0].renders === 2 && heavy[0].top[0].who === 'warm-castx500', `battle-draws: a heavy frame timed with its renders: ${JSON.stringify(heavy)}`);
+  assert.equal(sunk.length, 1, 'battle-draws: the heavy frame streamed to the sink');
+  Object.assign(globalThis, { WebGL2RenderingContext: saved.gl2, requestAnimationFrame: saved.raf }); performance.now = saved.now;
+  if (saved.win === undefined) delete globalThis.window; else globalThis.window = saved.win;
+}
+
+// (ruinspires-gpu-step-281) --warm-grows: a batch's first sight and each change of its allocated room, under the batch
+// roots; the warm's floor batch grown to the bodies' room reads as one change from 1024; a non-batch child is not read
+{
+  const saved = { raf: globalThis.requestAnimationFrame, win: globalThis.window, now: performance.now };
+  let tick = null, t = 0;
+  globalThis.requestAnimationFrame = (f) => { tick = f; };
+  performance.now = () => t;
+  const batch = (name, n) => ({ isBatchedMesh: true, name, geometry: { getAttribute: () => ({ count: n }) } });
+  const warm = batch('fx-fracture-bodies', 1024), body = batch('fx-fracture-bodies', 65536);
+  const root = { userData: { fractureBatch: {} }, children: [warm, { name: 'plain', geometry: { getAttribute: () => ({ count: 9 }) } }] };
+  const scene = { traverse: (f) => { f(scene); f(root); } };
+  globalThis.window = { __DEBUG: { scene }, __BR279_BATTLE: 1 };
+  installWarmGrows();
+  const frame = (ms) => { t += ms; tick(); };
+  frame(16); frame(16);
+  warm.geometry = { getAttribute: () => ({ count: 65536 }) };
+  frame(16);
+  root.children.push(body);
+  frame(16); frame(16);
+  const ev = window.__WARM_GROWS(1);
+  assert.deepEqual(ev.map((e) => [e.from, e.to]), [[null, 1024], [1024, 65536], [null, 65536]], `warm-grows events: ${JSON.stringify(ev)}`);
+  assert.equal(window.__WARM_GROWS(2).length, 0, 'events are per battle');
+  // control: the grown batch read once (a read that never looks again) would miss the grow
+  assert.ok(ev.some((e) => e.from === 1024 && e.to === 65536), 'the floor batch grown to the room reads as a change from 1024');
+  globalThis.requestAnimationFrame = saved.raf; performance.now = saved.now;
+  if (saved.win === undefined) delete globalThis.window; else globalThis.window = saved.win;
+}
+
+console.log('garage-return-memory.selftest: a snapshot run is diagnostic, never judged; slope, repeat and ruin rules decide as pre-registered (each with a retaining control); the registry ledger counts pool-tagged materials apart and v3 fails an untagged stale entry; D v2 needs a FIX rebuild within the BASE-against-BASE noise and a control that fails; the shader check fails its planted program and nothing else; the battle-draws census keeps its marks, window, owners and first use; warm-grows reads every batch room as it changes');

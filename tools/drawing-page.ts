@@ -13,6 +13,7 @@
 // First-party: Kevin B. Liu (NOTICE.md).
 import * as THREE from 'three';
 import { createTank } from '../src/vehicles/tankFactory.ts';
+import { exteriorFingerprint } from '../src/vehicles/tankAssets.ts';
 import { getSpec } from '../src/vehicles/specs.ts';
 import { createTechnicalCompositeMaterial } from '../src/engine/technicalPass.ts';
 import { buildAnatomyScene, type AnatomyPick } from '../src/gallery/anatomyScene.ts';
@@ -265,9 +266,11 @@ function idMaterial(id: number): THREE.ShaderMaterial {
     const color = new THREE.Vector3((id & 255) / 255, ((id >> 8) & 255) / 255, ((id >> 16) & 255) / 255);
     material = new THREE.ShaderMaterial({
       uniforms: { idColor: { value: color } },
-      vertexShader: '#include <common>\n#include <morphtarget_pars_vertex>\nvoid main(){\n#include <begin_vertex>\n#include <project_vertex>\n}',
-      fragmentShader: 'uniform vec3 idColor; void main(){ gl_FragColor = vec4(idColor, 1.); }',
-      side: THREE.DoubleSide, toneMapped: false,
+      // the clipping chunks honour the armour pass's ground plane (renderer.clippingPlanes, gun-collar-281-fix); with no
+      // planes set they compile to nothing
+      vertexShader: '#include <common>\n#include <morphtarget_pars_vertex>\n#include <clipping_planes_pars_vertex>\nvoid main(){\n#include <begin_vertex>\n#include <project_vertex>\n#include <clipping_planes_vertex>\n}',
+      fragmentShader: '#include <clipping_planes_pars_fragment>\nuniform vec3 idColor; void main(){\n#include <clipping_planes_fragment>\ngl_FragColor = vec4(idColor, 1.); }',
+      side: THREE.DoubleSide, toneMapped: false, clipping: true,
     });
     idMaterials.set(id, material);
   }
@@ -359,6 +362,10 @@ function traceKind(spec: { readonly armor?: unknown; readonly era?: unknown; rea
     }
     idScene.add(root);
     root.updateMatrixWorld(true);
+    // (gun-collar-281-fix, Main 2026-12-03) armour is drawn down to the ground plane only: the track prisms carry a 4.5 cm
+    // hit margin (tankFactoryCore trackHitboxHull) that runs under the ground, where no shot meets them, and stood 5-8 px
+    // under the plate in the front view; the hull frame's y 0 is the ground the tank stands on
+    if (kind === 'armor') renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0).applyMatrix4(anatomy.frames.hull.matrixWorld)];
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setRenderTarget(target);
@@ -395,6 +402,7 @@ function traceKind(spec: { readonly armor?: unknown; readonly era?: unknown; rea
     elements.sort((a, b) => b.area - a.area);
     return elements;
   } finally {
+    renderer.clippingPlanes = [];
     target.dispose();
     for (const resource of owned) resource.dispose();
     anatomy.dispose();
@@ -415,6 +423,8 @@ async function drawTank(id: string, views: readonly View[] = ['side', 'top', 'fr
   const visual = createTank(id, null, { camoSeed: 4100, quality: 'high' });
   const root = visual.root;
   root.updateMatrixWorld(true);
+  // (tank-photos-281) the drawing's audit: the exterior fingerprint of the tank drawn, taken before any mesh is parked
+  const audit = exteriorFingerprint(root);
   const meshes = visibleMeshes(root);
   const box = meshBounds(meshes);
   // every other mesh (the nets, decals and shadow proxies visibleMeshes leaves out) stays hidden while the plates draw
@@ -437,7 +447,7 @@ async function drawTank(id: string, views: readonly View[] = ['side', 'top', 'fr
     for (const object of parked) object.visible = true;
     visual.dispose?.();
   }
-  return { files, data };
+  return { files, data, audit };
 }
 
 (window as unknown as { __drawTank: typeof drawTank; __drawingReady: boolean }).__drawTank = drawTank;

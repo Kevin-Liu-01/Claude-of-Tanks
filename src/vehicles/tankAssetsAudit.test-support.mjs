@@ -24,6 +24,11 @@ import {
 import { isKillcamGhostSurface } from '../game/killcamGhostPolicy.ts';
 import { FIRST_PARTY_LICENSE } from '../authorship.ts';
 
+/** The body of `function <name>(...) {` up to its closing brace at column 0, or null. */
+function functionBody(source, name) {
+  return source.match(new RegExp(`\\nfunction ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\}`))?.[0] ?? null;
+}
+
 export function createTankAssetsAudit() {
   const technicalGenerator = readFileSync(
     new URL('../../tools/icons-page.html', import.meta.url),
@@ -71,8 +76,12 @@ export function createTankAssetsAudit() {
     'retired metadata reconstruction and redundant hit-zone rendering are absent');
   assert.match(technicalGenerator, /from '\/src\/ui\/portraitFraming\.ts'/,
     'asset generation imports the same DOM-free portrait policy as the Garage');
-  assert.match(technicalGenerator,
-    /function normalizeAnglePortrait\(src, outSize\)[\s\S]*measurePortraitCoreBounds[\s\S]*directPortraitPlacement[\s\S]*drawImage\(src, dx, dy, drawWidth, drawHeight\)/,
+  // fleet-reds-281: read the normalizer's own body, whatever its parameters (270 added the card's whip-free placement
+  // canvas, and a pinned parameter list kept this audit red for ten releases); the placement still runs through the
+  // shared measure and placement math, and the source is drawn where it puts it
+  const anglePortrait = functionBody(technicalGenerator, 'normalizeAnglePortrait');
+  assert.match(anglePortrait ?? '',
+    /measurePortraitCoreBounds\([\s\S]*directPortraitPlacement\([\s\S]*drawImage\(src, dx, dy, drawWidth, drawHeight\)/,
     'angle portraits normalize dense chassis pixels through the shared placement math');
   assert.match(portraitFraming,
     /widthRatio: 0\.54[\s\S]*heightRatio: 0\.68[\s\S]*baselineRatio: 0\.88[\s\S]*new Float64Array/,
@@ -90,8 +99,10 @@ export function createTankAssetsAudit() {
     'portrait-only generation preserves independent anatomy and presentation receipts');
   assert.match(assetChecker, /__AUDIT_PORTRAITS[\s\S]*portrait framing outside fleet envelope/,
     'the tank asset release checker rejects missing or misframed thumbnails');
+  // fleet-reds-281: the ladder's azimuths reach the camera through one helper (270); every one keeps the fixed elevation
+  // and forward direction, and the shipped capture walks the ladder
   assert.match(technicalGenerator,
-    /for \(const ratio of portraitSideRatios\(\)\) \{\s*const dir = new THREE\.Vector3\(ratio, 0\.34, 1\.0\)/,
+    /const ladder = portraitSideRatios\(\);[\s\S]*?const (\w+) = \(ratio\) => \{\s*const dir = new THREE\.Vector3\(ratio, 0\.34, 1\.0\)[\s\S]*?for \(const ratio of ladder\) \{\s*const angleCam = \1\(ratio\);/,
     'portrait-only azimuth policy preserves fixed elevation and forward direction');
   assert.match(technicalGenerator, /from '\/tools\/portrait-camera\.ts'/,
     'portrait azimuth uses the separately regression-tested bounded policy');

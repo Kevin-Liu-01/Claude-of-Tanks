@@ -35,7 +35,7 @@ const NOT_RUNTIME_RE = /(?:\.(?:selftest|test-support|test|gencheck|fixture)\.|\
 const BUILD_TIME = Object.freeze([/^src\/docs\/chapters\//, /^src\/docs\/searchIndex\.ts$/]);
 
 /** The core's bot modules, which the simulation may import (ARCHITECTURE §1.6; tools/driver-boundaries.mjs CORE_GAME_MODULES). */
-const NOT_CORE_GAME = /^src\/game\/(?!(?:ai|botAbilities|botConstruction)\.ts$)/;
+const NOT_CORE_GAME = /^src\/game\/(?!(?:ai|botAbilities|botConstruction|botSword)\.ts$)/;
 
 /**
  * The layer rules: a module matching `from` (and not `except`) never imports one matching `to`. Each says why; MAP.md
@@ -92,6 +92,13 @@ export const RULES = Object.freeze([
     why: 'the battle\'s lifetime (its timers, listeners, disposers and memos) is read by every layer, the renderer '
       + 'included: a leaf that imports nothing, so a foundation module can end its slots with the battle without reaching '
       + 'into the local driver (arch-28)',
+  },
+  {
+    id: 'html-escape-is-a-leaf',
+    from: [/^src\/htmlEscape\.ts$/],
+    to: [/./],
+    why: 'the one HTML escaper and decoder are imported by the page, the docs, the public shell, the pad, the services and '
+      + 'the Node generators: a leaf that imports nothing, so none of them drags another in (arch-29)',
   },
   {
     id: 'lazy-chunk-policy-is-a-leaf',

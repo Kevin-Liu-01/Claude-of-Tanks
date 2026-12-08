@@ -23,6 +23,7 @@ import { brandMarkSVG } from '../ui/brandMark.ts';
 import { gtSymbolSvg } from '../ui/gtSymbol.ts';
 import { pathForLocale } from '../ui/localeRouting.ts';
 import { LOCALE_RECORDS } from '../ui/localePrefix.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 export type PublicPageKey = 'home' | 'gallery' | 'docs' | 'studio' | 'media';
 
@@ -45,8 +46,6 @@ export const PUBLIC_DESTINATIONS: ReadonlyArray<{ readonly page: PublicPageKey; 
   { page: 'studio', href: '/studio', icon: 'studio', key: 'publicNav.studio' },
   { page: 'media', href: '/docs/filming#library', icon: 'media', key: 'publicNav.media' },
 ]);
-
-const escapeHtml = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * The static form of src/ui/icons/icon.ts icon(): a host <svg> referencing the inline symbol block. The stroke the

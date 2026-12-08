@@ -4,6 +4,7 @@ import { SIM_DT, createTankState, updateTank } from '../../sim/movement.ts';
 import { ENTITY_FLAGS, quantizeAngle, quantizePosition, quantizeVelocity, zeroEntityRow } from '../wire/index.ts';
 import { captureMovementCheckpoint } from './movementCheckpoint.ts';
 import { DEFAULT_CORRECTION_POLICY, LocalPredictor } from './prediction.ts';
+import { SWORD_TANKS_SWORD } from '../../sim/matchRuleset.ts';
 
 const SPEC = {
   enginePowerHp: 1500, weightTons: 60, topSpeedKmh: 65, reverseSpeedKmh: 30, hullTraverseDegS: 42,
@@ -23,8 +24,8 @@ function createReference(x = 0, z = 0, yaw = 0) {
   return { spec: SPEC, state, combat: null, input: { throttle: 0, steer: 0, brake: false, aimLocked: true, aimPoint: new Vector3(0, 0, 500) } };
 }
 
-function control(tick, { throttle = 0, steer = 0, brake = false, aimYaw = 0, fire = false } = {}) {
-  return { tick, throttle, steer, brake, fire, aimLocked: true, aimYaw, aimPitch: 0, aimDistance: 500, shellSlot: 0, fireSeq: 0, actionSeq: 0, actionBits: 0 };
+function control(tick, { throttle = 0, steer = 0, brake = false, aimYaw = 0, fire = false, aimLocked = true } = {}) {
+  return { tick, throttle, steer, brake, fire, aimLocked, aimYaw, aimPitch: 0, aimDistance: 500, shellSlot: 0, fireSeq: 0, actionSeq: 0, actionBits: 0 };
 }
 
 function applyControl(entity, c) {
@@ -257,48 +258,116 @@ function maxStep(presented, from = 1) {
   assert.equal(p.holdsRestingHull, false, 'drive intent releases the hold at once');
 }
 
-// ------------------------------------------------------------ a disclosed hull presented where it used to be (client soak, 2026-10-01)
-// Remote hulls are presented one interpolation delay old, while the authority row a reconciliation rewinds to has
-// already resolved every contact of its tick. Here the authority drives up its lane alone and a hull is presented
-// inside that lane (it has since pulled away). Without the world's anchor every replay starts inside the presented
-// hull: a parallel one shoves the prediction sideways on every rewind, an angled one grinds the replay's speed away
-// (2.2 m of misprediction in the client soak beside an ally bot backing out of a human's way). The anchor seats the
-// stale hull against the authority's pose instead, so the prediction drives the authority's lane.
+// ------------------------------------------------------------ disclosed hulls met where the authority had them (pose-continuity-280)
+// Remote hulls are presented one interpolation delay old and stood still through a replay. The world meets each at the
+// pose its authority rows give for the stepped tick instead: the rows of the frame a reconciliation rewinds to, carried
+// along each hull's own track and yaw rate. The control is the presented hull (the world given no rows meets every hull
+// as presented, as it did before 280). The cases:
+//  - a hull presented in the lane the authority drives, whose rows put it clear (client soak, 2026-10-01: 2.2 m of
+//    misprediction beside an ally bot backing out of a human's way; an anchor seated it until 280), parallel and angled;
+//  - a hull ramming the parked viewer at 15 m/s across a 12-tick replay (client soak, 280: 1.2 m);
+//  - the same hull turning into the viewer at the fleet's hull traverse (42 deg/s): straight-line motion's weak spot.
 {
   const { createPredictionWorld } = await import('../presentation/predictionWorld.ts');
-  const staleHullRun = (hull, anchored) => {
-    let predictor = null;
-    const other = { spec: SPEC, state: { pos: new Vector3(hull.x, 0, hull.z), yaw: hull.yaw }, collidable: true };
-    const world = createPredictionWorld({
-      worldCollision: { heightField: FIELD, getObstacles: () => [] }, ownSpec: SPEC,
-      ownState: () => predictor?.simulationState ?? null, others: () => [other],
+  const REMOTE = 9;
+  const remoteRow = (pose, tick) => ({
+    ...zeroEntityRow(REMOTE), tick, x: quantizePosition(pose.x), y: quantizePosition(height(pose.x, pose.z)), z: quantizePosition(pose.z),
+    speed: quantizeVelocity(pose.speed), yaw: quantizeAngle(pose.yaw), hp: 2000, maxHp: 2000,
+  });
+  /**
+   * The authority drives the viewer's hull by `script` against the remote at `path(tick)`; the client's rows arrive
+   * `lagTicks` late at 20 Hz (the remote's row beside its own when `withRows`), its remote presented at `shown(tick)`.
+   */
+  const hullRun = ({ path, shown = (tick) => path(Math.max(0, tick - 6)), script, withRows, ticks = 150, lagTicks = 12 }) => {
+    const server = createReference();
+    const truth = { pos: new Vector3(), yaw: 0 };
+    const authorityWorld = createPredictionWorld({
+      worldCollision: { heightField: FIELD, getObstacles: () => [] }, ownSpec: SPEC, ownState: () => server.state,
+      others: () => [{ entityId: REMOTE, spec: SPEC, state: truth, collidable: true }],
     });
-    predictor = new LocalPredictor(SPEC, anchored ? world : { ...world, anchor: null });
-    const { server } = simulate({ ticks: 240, script: (tick) => ({ throttle: tick > 10 ? 1 : 0 }), lagTicks: 6, predictor });
-    return { stats: predictor.getStats(), lateralM: Math.abs(predictor.simulationState.pos.x - server.state.pos.x) };
+    const presented = { pos: new Vector3(), yaw: 0 };
+    let predictor = null;
+    const clientWorld = createPredictionWorld({
+      worldCollision: { heightField: FIELD, getObstacles: () => [] }, ownSpec: SPEC, ownState: () => predictor?.simulationState ?? null,
+      others: () => [{ entityId: REMOTE, spec: SPEC, state: presented, collidable: true }],
+    });
+    predictor = new LocalPredictor(SPEC, clientWorld);
+    const history = new Map();
+    const controls = new Map();
+    let seeded = false;
+    for (let tick = 0; tick < ticks; tick++) {
+      const pose = path(tick);
+      truth.pos.set(pose.x, height(pose.x, pose.z), pose.z);
+      truth.yaw = pose.yaw;
+      const c = control(tick, script(tick));
+      controls.set(tick, c);
+      applyControl(server, c);
+      updateTank(server, FIELD, SIM_DT, authorityWorld.collide);
+      if (tick % 3 === 0) history.set(tick, { row: rowOf(server), viewer: viewerOf(server), others: withRows ? [remoteRow(pose, tick)] : null });
+      const view = shown(tick);
+      presented.pos.set(view.x, height(view.x, view.z), view.z);
+      presented.yaw = view.yaw;
+      const authorityTick = tick - lagTicks;
+      const authority = authorityTick >= 0 && authorityTick % 3 === 0 ? history.get(authorityTick) : null;
+      if (authority && !seeded) {
+        predictor.reconcile({ tick: authorityTick, ...authority }, (t) => controls.get(t) ?? null, tick - 1);
+        seeded = true;
+      }
+      predictor.recordTick(c);
+      if (authority) predictor.reconcile({ tick: authorityTick, ...authority }, (t) => controls.get(t) ?? null, tick);
+    }
+    return { stats: predictor.getStats(), lateralM: Math.abs(predictor.simulationState.pos.x - server.state.pos.x), pushedM: Math.hypot(server.state.pos.x, server.state.pos.z) };
   };
-  const alongside = { x: 3.4, z: 0, yaw: 0 }; // parallel, 0.3 m into the lane for the whole run
-  const plainAlongside = staleHullRun(alongside, false);
-  const seatedAlongside = staleHullRun(alongside, true);
-  // (2026-10-13, physics stream: the control is relative to the anchored run. The destruction stream's gradual
-  // depenetration (item/destruct-s3-rough-ground 9eb995834: an overlap a hull already stands in leaves over a few steps)
-  // shrinks the un-anchored shove's absolute error, 0.394 m on main to 0.280 m, while the anchored run stays at 0.0016 m —
-  // 240x and 172x. The control must still show every replay starting inside the presented hull: its reconciliations, and
-  // an error at least CONTROL_RATIO times the anchored one (floored at 5 mm so a perfect anchor does not void the bound).)
-  const CONTROL_RATIO = 20;
-  const anchoredFloorM = Math.max(seatedAlongside.stats.maxPositionErrorM, 0.005);
-  assert.ok(plainAlongside.stats.contactReconciliations > 50
-    && plainAlongside.stats.maxPositionErrorM >= CONTROL_RATIO * anchoredFloorM,
-    `control: without the anchor every replay starts inside the presented hull (${plainAlongside.stats.contactReconciliations} contact reconciliations, ${plainAlongside.stats.maxPositionErrorM.toFixed(3)} m against the anchored ${seatedAlongside.stats.maxPositionErrorM.toFixed(4)} m)`);
-  assert.equal(seatedAlongside.stats.contactReconciliations, 0, 'the seated hull never touches the lane the authority drives');
-  assert.ok(seatedAlongside.stats.maxPositionErrorM < 0.01, `seated: ${seatedAlongside.stats.maxPositionErrorM.toFixed(4)} m`);
-  assert.ok(seatedAlongside.lateralM < 0.01, 'the prediction keeps the authority\'s lane');
-  const angled = { x: 3.3, z: 8, yaw: 0.12 }; // its rear corner reaches into the lane ahead
-  const plainAngled = staleHullRun(angled, false);
-  const seatedAngled = staleHullRun(angled, true);
-  assert.ok(plainAngled.stats.maxPositionErrorM > 1.2, `control: the plain replay grinds its speed away (${plainAngled.stats.maxPositionErrorM.toFixed(3)} m)`);
-  assert.ok(seatedAngled.stats.maxPositionErrorM < 0.6 && seatedAngled.stats.maxPositionErrorM < plainAngled.stats.maxPositionErrorM / 2,
-    `seated: ${seatedAngled.stats.maxPositionErrorM.toFixed(3)} m against ${plainAngled.stats.maxPositionErrorM.toFixed(3)} m`);
+  const fmt = (run) => `${run.stats.maxPositionErrorM.toFixed(3)} m`;
+
+  // the lane: the authority drives up x = 0 alone; the hull is presented 0.3 m into the lane, its rows 2 m clear of it
+  const drive = (tick) => ({ throttle: tick > 10 ? 1 : 0 });
+  // (the parallel hull shoves every replay sideways; the angled one's corner grinds the replay's speed away once it is reached)
+  for (const [name, clear, inLane, contacts, floor] of [
+    ['parallel', { x: 5.7, z: 0, yaw: 0, speed: 0 }, { x: 3.4, z: 0, yaw: 0, speed: 0 }, 50, 0.05],
+    ['angled', { x: 6.0, z: 8, yaw: 0.12, speed: 0 }, { x: 3.3, z: 8, yaw: 0.12, speed: 0 }, 20, 1.2],
+  ]) {
+    const shownRun = hullRun({ path: () => clear, shown: () => inLane, script: drive, withRows: false, ticks: 240, lagTicks: 6 });
+    const metRun = hullRun({ path: () => clear, shown: () => inLane, script: drive, withRows: true, ticks: 240, lagTicks: 6 });
+    assert.ok(shownRun.stats.contactReconciliations > contacts && shownRun.stats.maxPositionErrorM > floor,
+      `control (${name}): the presented hull stands in the lane (${shownRun.stats.contactReconciliations} contact reconciliations, ${fmt(shownRun)})`);
+    assert.equal(metRun.stats.contactReconciliations, 0, `${name}: the hull met where its rows put it never touches the lane`);
+    assert.ok(metRun.stats.maxPositionErrorM < 0.01 && metRun.lateralM < 0.01, `${name}: met at its rows, ${fmt(metRun)}, ${metRun.lateralM.toFixed(4)} m off the lane`);
+  }
+
+  // the rams: a hull at 15 m/s crossing the parked hull's nose (level with it at tick 90), straight or turning into it at
+  // the fleet's hull traverse (42 deg/s), at every offset from a bulldozing 4.4 m ahead of the hull's centre to a graze at
+  // 5.2 m. Presented, the ramming hull stands still through the replay and the replay stops short of the shove; met where
+  // its rows put it, the replay is shoved as the authority's hull is. At the one offset of each path where the shove turns
+  // from a bulldoze into a glance, a few millimetres of the rows' quantization can send the replay down the other branch:
+  // the receipt bounds those (one of 17) and judges the rest.
+  const park = () => ({});
+  const SPEED = 15;
+  const RATE = 42 * Math.PI / 180;
+  const straightAt = (z) => (tick) => ({ x: (tick - 90) * SPEED / 60, z, yaw: Math.PI / 2, speed: SPEED });
+  const arcAt = (z) => (tick) => {
+    const yaw = Math.PI / 2 + RATE * (tick - 90) / 60;
+    return { x: -SPEED / RATE * Math.cos(yaw), z: z + SPEED / RATE * (Math.sin(yaw) - 1), yaw, speed: SPEED };
+  };
+  const report = [];
+  for (const [name, pathAt] of [['straight', straightAt], ['turning', arcAt]]) {
+    const runs = [];
+    for (let step = 0; step <= 16; step++) {
+      const path = pathAt(4.4 + step * 0.05);
+      const shown = (tick) => path(Math.max(0, tick - 9));
+      const presentedRun = hullRun({ path, shown, script: park, withRows: false });
+      const metRun = hullRun({ path, shown, script: park, withRows: true });
+      runs.push({ shown: presentedRun.stats.maxPositionErrorM, met: metRun.stats.maxPositionErrorM, pushed: presentedRun.pushedM });
+    }
+    const mean = (key) => runs.reduce((sum, run) => sum + run[key], 0) / runs.length;
+    const worse = runs.filter((run) => run.met > run.shown).length;
+    const line = `${name}: met better at ${runs.length - worse}/${runs.length} offsets, mean ${mean('met').toFixed(3)} m against the presented hull's ${mean('shown').toFixed(3)} m, worst ${Math.max(...runs.map((run) => run.met)).toFixed(3)} against ${Math.max(...runs.map((run) => run.shown)).toFixed(3)}`;
+    report.push(line);
+    assert.ok(runs.every((run) => run.pushed > 0.25), `${name}: every ram shoves the authority's hull`);
+    assert.ok(mean('shown') >= 1, `control (${name}): the presented hull leaves the replay short of the shove, ${line}`);
+    assert.ok(worse <= 1 && mean('met') < 0.3, `${name}: ${line}`);
+  }
+  console.log(`  disclosed hulls: ${report.join('; ')}`);
 }
 
 // ------------------------------------------------------------ a hull resting on another hull's roof (checkpoint v3)
@@ -372,4 +441,30 @@ function maxStep(presented, from = 1) {
   assert.equal(p.simulationState.overturned, false);
 }
 
-console.log('mp prediction: exact replay with matching controls, divergence corrected inside the 110/160/75 ms envelopes with ≤ 0.2 m releases, hard snap at 7 m, death/respawn, resting hold, stale presented hulls seated at the rewind, a hull resting on a roof replayed on it, collision adapter pass');
+// ------------------------------------------------------------ Sword Tanks: the own blade is predicted at the mode's lay
+// (sword-tanks-281) the turret is the blade: the authority lays it at 180°/s whatever the hull's own traverse (40°/s
+// here), and a room's prediction world carries the lay, so the own blade swings where the authority's does. Control:
+// a predictor without the lay turns the turret at the hull's own rate and lags the authority's blade.
+{
+  const script = (tick) => ({ throttle: tick > 20 ? 0.6 : 0, aimLocked: false, aimYaw: Math.floor(tick / 45) % 2 ? 1.4 : -1.4 });
+  const armed = (server) => { server.modeSword = SWORD_TANKS_SWORD; };
+  const run = (world) => {
+    const predictor = new LocalPredictor(SPEC, world);
+    let worst = 0;
+    // every tick once the first row seeded the predictor: the predicted turret against the authority's at the same tick
+    const onTick = (tick, p, server) => {
+      if (tick > 10) worst = Math.max(worst, Math.abs(p.simulationState.turretYaw - server.state.turretYaw));
+    };
+    const { server } = simulate({ ticks: 240, script, lagTicks: 7, predictor, beforeServerStep: armed, onTick });
+    return { predictor, server, worst };
+  };
+  const sword = run({ heightField: FIELD, sword: SWORD_TANKS_SWORD });
+  // within the row's angle quantum: each rewind starts from the rounded turret
+  assert.ok(sword.worst < 2 * Math.PI / 65536, `the predicted blade is the authority's, within the row's angle quantum (${sword.worst})`);
+  const stats = sword.predictor.getStats();
+  assert.equal(stats.hardSnaps, 0, 'no snap');
+  const plain = run({ heightField: FIELD });
+  assert.ok(plain.worst > 0.2, `control: without the lay the predicted turret lags the authority's blade (${plain.worst.toFixed(3)} rad)`);
+}
+
+console.log('mp prediction: exact replay with matching controls, divergence corrected inside the 110/160/75 ms envelopes with ≤ 0.2 m releases, hard snap at 7 m, death/respawn, resting hold, disclosed hulls met where the authority had them (a stale lane, a straight and a turning ram), a hull resting on a roof replayed on it, collision adapter pass');

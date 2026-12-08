@@ -10,7 +10,7 @@
   "width": 640,
   "height": 360
  },
- "count": 38,
+ "count": 40,
  "items": [
   {
    "id": "standard",
@@ -547,6 +547,34 @@
    "objective": "line-1",
    "width": 1280,
    "height": 720
+  },
+  {
+   "id": "sword_tanks-tile",
+   "file": "sword_tanks-480.webp",
+   "mode": "sword_tanks",
+   "source": "in-engine battle capture on the sword-tanks-281 lane (release 281), HUD and markers hidden: a Leopard 2 at Verdant Fields at sunset, its blade raised, beside a burning tank thrown into the air with its blade out (tools/marketing-shots/mode-battle-shots.mjs modes/sword_tanks r3 #12, 3840x2160). Provisional: Kevin's pick pending",
+   "capture": {
+    "run": "sword-tanks-281/r3",
+    "slot": "modes/sword_tanks",
+    "candidate": 12,
+    "crop": null
+   },
+   "width": 480,
+   "height": 270
+  },
+  {
+   "id": "sword_tanks-panel",
+   "file": "sword_tanks-1600.webp",
+   "mode": "sword_tanks",
+   "source": "in-engine battle capture on the sword-tanks-281 lane (release 281), HUD and markers hidden: a Leopard 2 at Verdant Fields at sunset, its blade raised, beside a burning tank thrown into the air with its blade out (tools/marketing-shots/mode-battle-shots.mjs modes/sword_tanks r3 #12, 3840x2160). Provisional: Kevin's pick pending",
+   "capture": {
+    "run": "sword-tanks-281/r3",
+    "slot": "modes/sword_tanks",
+    "candidate": 12,
+    "crop": null
+   },
+   "width": 1600,
+   "height": 900
   }
  ]
 }

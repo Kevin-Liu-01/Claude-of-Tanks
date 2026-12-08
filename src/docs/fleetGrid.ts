@@ -12,6 +12,7 @@ import { setRoving, wireRoving } from '../ui/components/components.ts';
 import type { IconId } from '../ui/icons/icon.ts';
 import { flagIconUrl } from '../ui/flags.ts';
 import { pickerText } from '../ui/pickerText.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 const FACETS = ['nation', 'tier', 'era', 'class', 'role'] as const;
 type Facet = typeof FACETS[number];
@@ -30,10 +31,9 @@ interface Data {
 
 /** Lower case with the accents folded away, so "schutzenpanzer" finds the Schützenpanzer. */
 const fold = (text: string): string => text.normalize('NFD').replace(/[̀-ͯ⁠]/g, '').toLocaleLowerCase('en-US');
-const escapeText = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** The count, a readout: its figures in the data face (.num holds figures only), its words in the reading face. */
 const fill = (template: string, values: Record<string, number>): string => template.split(/(\{\w+\})/)
-  .map((part) => (/^\{\w+\}$/.test(part) ? `<span class="num">${values[part.slice(1, -1)] ?? ''}</span>` : escapeText(part))).join('');
+  .map((part) => (/^\{\w+\}$/.test(part) ? `<span class="num">${values[part.slice(1, -1)] ?? ''}</span>` : escapeHtml(part))).join('');
 /** The picture each presentation builds per tile (the sizes the hero card's are written for). */
 const SIZES = '(width < 520px) 46vw, (width < 1100px) 30vw, 240px';
 

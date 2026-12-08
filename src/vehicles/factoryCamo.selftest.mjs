@@ -11,6 +11,7 @@ import {
   camoMatchesTag,
   camoNationTag,
   CAMO_PATTERN_LABEL,
+  OWNER_OWN_PAINT_TANK_IDS,
   camoPatternTags,
   defaultCamoPatternId,
   factoryCamoPatternIdFor,
@@ -51,6 +52,20 @@ for (const id of ALL_TANK_IDS) {
   checked += 1;
 }
 assert.ok(checked >= 190, `the whole fleet resolves Factory (${checked})`);
+// 280: every production tank names its stock paint. The Leopard 1A3 DK and 1A5 DK had none (Denmark has no national
+// Factory row and their coats folded into named presets), so they filmed and played in a nameless coat; Kevin
+// (2026-12-01): "keep todays camo as a unique camo". Their stock paints are their specs' own recipes, by value.
+const stocklessProduction = PRODUCTION_TANK_IDS.filter((id) => {
+  const spec = getSpec(id);
+  return spec.visual?.base && !stockCamoPatternIdFor(id, spec.nation, spec.era);
+});
+assert.deepEqual(stocklessProduction, [], 'every production tank names a stock paint');
+const recipeOfVisual = (v) => ({ scheme: v.scheme, base: v.base, weather: v.weather, patches: [...(v.patches || [])], camoScale: v.camoScale, patchK: v.patchK });
+for (const [id, paint] of [['leo1a3dk', 'paint_leo1a3dk'], ['leo1a5dk', 'paint_leo1a5dk']]) {
+  const spec = getSpec(id);
+  assert.equal(stockCamoPatternIdFor(id, spec.nation, spec.era), paint, `${id}: its own coat is its stock`);
+  assert.deepEqual(recipeOfVisual(sharedCamoPreset(paint).visual), recipeOfVisual(spec.visual), `${id}: ${paint} is its spec's recipe`);
+}
 for (const [nation, era, expected] of [
   ['USSR', 'ww2', 'service_soviet_ww2'], ['USSR', 'interwar', 'service_soviet_ww2'], ['USSR/Russia', 'cold-war', 'service_soviet_coldwar'],
   ['Russia', 'modern', 'service_t90m'], ['USA', 'modern', 'service_usa_desert'], ['USA', 'ww2', 'service_usa_desert'],
@@ -118,8 +133,10 @@ assert.ok(paints >= 10 && paints <= ALL_TANK_IDS.length, `the authored paint cat
 {
   const paintPresets = SHARED_CAMO_PRESETS.filter((preset) => preset.id.startsWith('paint_'));
   for (const paint of paintPresets) {
+    // the owner's own-paint calls may shade a preset (Kevin 2026-12-01 on the Leopard 1 DKs), no other paint
+    if (OWNER_OWN_PAINT_TANK_IDS.includes(paint.sourceTankId)) continue;
     for (const other of SHARED_CAMO_PRESETS) {
-      if (other === paint) continue;
+      if (other === paint || OWNER_OWN_PAINT_TANK_IDS.includes(other.sourceTankId)) continue;
       assert.ok(!nearRecipe(paint.visual, other.visual), `${paint.id} duplicates ${other.id}`);
     }
   }

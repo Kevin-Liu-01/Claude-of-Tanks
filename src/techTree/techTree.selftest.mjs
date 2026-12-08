@@ -92,11 +92,11 @@ const FAMILY_UPGRADES = Object.freeze({
     ...after('m1a2_abrams', ['m1a2_abrams_sepv2', 'm1a2_abrams_tusk', 'ua_m1a2_abrams'])],
   t72: [['t72b_1987', 't72b3'], ['t72b3', 't72b3m_2016'], ['t72b3m_2016', 't72b3m_2022'],
     ...after('t72b3', ['t72b3_sich', 't72b3_zubr', 't72b3_zubr_ii', 't72b3_qilin', 't72b3_bastion_m', 't72b3m_hetman',
-      't72b3m_hetman_ii', 't72b3m_wilk', 't72b3m_kunlun', 't72b3m_bulat_m'])],
+      't72b3m_hetman_ii', 't72b3m_wilk', 't72b3m_kunlun', 't72b3m_bulat_m', 't72b3m_szabla', 't72b3_baszta'])],
   t80: [['t80', 't80b'], ['t80b', 't80bv'], ['t80bv', 't80u'], ['t80bv', 'ua_t80bv'], ['t84', 't84bm_oplot_m'],
     // 262: the T-84U Oplot (478DU9) -> the T-84BM Oplot-M (478DU9-1) -> its Thai export, the Oplot-T (478DU9-T)
     ['t84bm_oplot_m', 'bm_oplot_m'], ['bm_oplot_m', 'bm_oplot_t'],
-    ...after('t80u', ['t80u_kursk', 't80uk', 't84', 't80u_zoria', 't80u_husarz', 't80u_yun', 't80u_bars_m'])],
+    ...after('t80u', ['t80u_kursk', 't80uk', 't84', 't80u_zoria', 't80u_husarz', 't80u_yun', 't80u_bars_m', 't80u_irbis'])],
   t90: [['t72bu', 't90_1992'], ['t90_1992', 't90'], ['t90a_2004', 't90a'], ['t90a_2006', 't90a_vladimir'],
     ['t90ms_2011', 't90ms_tagil'], ['t90sm_2013', 't90sm'], ['t90am', 't90m']],
   challenger: [['challenger1_mk1', 'challenger1_mk2'], ['challenger1_mk2', 'challenger1_mk3'], ['challenger1_mk3', 'challenger2'],
@@ -290,5 +290,8 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // 274 (owner 2026-11-21: "strv 122 should be tier x"): the Strv 122 node (its Strv 121 twin with it) at X, the Strv 152
 // one lane up beside it off the same node (was 9fcd0265ad820a43).
 // 275 (Kevin 2026-11-22: "the fv 4030/6 should be tier 7"): the FV4030/6 at VII on lane 5 (was d23b6882ac9663e4).
-assert.equal(digest, 'acc6a9e1e148949c', `tree content changed: re-pin to ${digest} if deliberate`);
+// polish-trio-281 (owner 2026-12-01): the T-80U Irbis at VIII in Poland's special lane 2 (was acc6a9e1e148949c), then
+// the T-72B3M Szabla in lane 3 (was 2e6cabdef7bd66e1), building the T-72B3 Baszta as the Bulat-M built the Bastion-M
+// (was 360042f75c748176).
+assert.equal(digest, '2b268bf2987a4427', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

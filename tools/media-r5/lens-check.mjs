@@ -2,14 +2,16 @@
 // footprint check's 12 m hid the hero in six takes that check had passed). The rail is resolved as the lab resolves it
 // (ground-relative heights over the smoothed ground, absolute keys kept) and sampled as the Studio plays it
 // (sampleCameraRail, every 100 ms, the spline between keys included). At each sample the hero's hull is seen through
-// five sightlines — its centre, nose, tail and both flanks — and the sample is blocked when two or more cross a record
-// or a canopy (world-model.mjs) or the lens sits inside one. Low crushable cover (under 1.4 m: fences, wire, sandbags)
-// never blocks: it lies under the lens or flat under a hull. What the hulls crush (the Studio's own plan,
+// five sightlines — its centre, nose, tail and both flanks — and the sample is blocked when two or more cross a record,
+// a canopy or a shrub's crown (world-model.mjs; the crowns since 280, s302) or the lens sits inside one. Low crushable
+// cover and low shrubs (under 1.4 m: fences, wire, sandbags, understorey) never block: they lie under the lens or flat
+// under a hull. What the hulls crush (the Studio's own plan,
 // studioCrush.ts) stops blocking once it falls: a felled tree's canopy is no longer over the road.
 import { sampleActorTrack, sampleCameraRail } from '../../src/game/studioTimeline.ts';
 import { planStudioCrushes } from '../../src/game/studioCrush.ts';
-import { insideRecord, sightBlockers, solidsOf } from './world-model.mjs';
+import { insideRecord, shrubsOnSight, sightBlockers, solidsOf } from './world-model.mjs';
 import { hullOf } from './route-check.mjs';
+import { cardsAt, fxCards, veilOn } from './fx-veil.mjs';
 
 const LOW_COVER_M = 1.4;
 /** A blocker this large against the hero's width on screen hides it (lensReport). */
@@ -21,6 +23,22 @@ export const FORE_SHARE = 0.04;
  *  screen box. Houses that line a street stand at the frame's sides and stay out of it; a roof or a wreck under the
  *  lens is in it. */
 export const FORE_ZONE = 0.03;
+/** (280) A thing this near the lens (its nearest point, metres) grazes it: the lens passes beside or under it, and
+ *  whatever of it reaches the frame is a blur across the shot (s294: a well's roof at 0.12 m crossed 56 % to all of the
+ *  frame, clear of the hero's sightlines). `fore.lens` is the largest share of the frame such a thing covers. */
+export const LENS_GRAZE_M = 1;
+/** (280) The share of the frame the solids within LENS_GRAZE_M of the lens may cover, together, at any sample. Calibrated
+ *  on the three pilots' frames: s294's laundry line 0.17-0.30 at 3.6-3.8 s and its well 0.25 at 4.1 s (0.14 at 4.0 s,
+ *  its farther posts uncounted) fail; s307 and s322 graze nothing (0). Set in the fleet's gap, which runs to 0.12 and
+ *  resumes at 0.19. A near prop past the metre is no graze: s322's sandbags at 2 m and s294's wagon at 1.7 m crowd the
+ *  frame's bottom alike, and FORE_ZONE and the framing score judge that. */
+export const LENS_GRAZE_SHARE = 0.15;
+/** The samples where a thing at the lens covers more than LENS_GRAZE_SHARE of the frame (take-bars fails a take on one;
+ *  the motion search rejects the move). */
+export function lensGrazes(report) {
+  return (report?.perSample ?? []).filter((p) => (p.fore?.lens ?? 0) > LENS_GRAZE_SHARE)
+    .map((p) => ({ tMs: p.tMs, share: p.fore.lens, kind: p.fore.lensKind }));
+}
 /** Roadside shrines (combat round, 2026-10-13: a wayside cross by the Verdant road covered s225's hero over its last
  *  second while the sightline test passed it, thin as it is): a cross, calvary, shrine, statue, monument, obelisk or
  *  grave in front of the hull counts toward the foreground's cover of it however low or crushable. */
@@ -171,12 +189,140 @@ function clipSegment(p, q, x0, y0, x1, y1) {
   return [[p[0] + t0 * dx, p[1] + t0 * dy], [p[0] + t1 * dx, p[1] + t1 * dy]];
 }
 
+// (281) the hull's outline on screen: the convex hull of its box's corners, clipped to the frame (Sutherland-Hodgman)
+const cross2 = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+function outline(pts) {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), lo = [], hi = [];
+  for (const q of p) { while (lo.length >= 2 && cross2(lo.at(-2), lo.at(-1), q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.reverse()) { while (hi.length >= 2 && cross2(hi.at(-2), hi.at(-1), q) <= 0) hi.pop(); hi.push(q); }
+  let poly = lo.slice(0, -1).concat(hi.slice(0, -1));
+  for (const [ax, sgn] of [[0, 1], [0, -1], [1, 1], [1, -1]]) {
+    const inp = poly; poly = [];
+    for (let i = 0; i < inp.length; i++) {
+      const a = inp[i], b = inp[(i + 1) % inp.length], ina = sgn * a[ax] <= 1, inb = sgn * b[ax] <= 1;
+      if (ina) poly.push(a);
+      if (ina !== inb) { const u = (sgn - a[ax]) / (b[ax] - a[ax]); poly.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
+    }
+    if (!poly.length) break;
+  }
+  return poly;
+}
+function silhouetteShare(x, z, gy, fx, fz, hl, hw, hm, cam, fw, right, up, tx, ty) {
+  const pts = [];
+  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) for (const h of [0, hm]) {
+    const d = [x + fx * hl * a + fz * hw * b - cam.x, gy + h - cam.y, z + fz * hl * a - fx * hw * b - cam.z], depth = d[0] * fw[0] + d[1] * fw[1] + d[2] * fw[2];
+    if (depth <= 0.5) return 0;
+    pts.push([(d[0] * right[0] + d[1] * right[1] + d[2] * right[2]) / depth / tx, (d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) / depth / ty]);
+  }
+  const poly = outline(pts);
+  let area = 0;
+  for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  return Math.abs(area) / 8;
+}
+
+/**
+ * (281, Kevin on the 280 lane's framing sheet: "crane-out endings and high, far cameras get one hero frame-share floor
+ * bar") The hero's frame share, judged per beat: the take in thirds (one action beat in each, site50.mjs BEAT_MS), each
+ * beat its samples' median of the hull's outline as a share of the frame (lensReport's `share`), and none under
+ * HERO_BEAT_FLOOR; and across the take, the lens's framing of it: the beats' geometric mean of `framed`, the share a
+ * standard hull at the hero's pose holds, at HERO_TAKE_FLOOR or more (a beat half the size needs another twice it).
+ * Calibrated on the 59 lane takes' frames (the outline drawn over each sheet frame hugs the hull; ~/cot-lanes/media-281),
+ * on hull-dims.json as its generator writes it: the crane-outs (s296, s325, s330, s345) fall to 1.4-1.8 % in their last
+ * beat, the clean takes' least beat is 4.7 % (s291, an M113 at its lead's far end); the lens's framing runs 7.1-7.3 % for
+ * the crane-outs and 8.8-9.1 % for the high, far long lens (teleTrack: s306, s320, s337, and the pilots s294 and s307 on
+ * the same move), 10.3 % and up for the clean takes (s319's lead falling back). Across the take the hull's own share
+ * cannot judge the lens: an M113 under a close lead (s291 6.6 %) reads smaller than a PzH 2000 under the far long lens
+ * (s320 14.3 %). Kevin's "about 15 % of the frame" is his eye on the hull's height; these are areas.
+ */
+export const HERO_BEAT_FLOOR = 0.03, HERO_TAKE_FLOOR = 0.097;
+/** The standard hull the lens's framing is judged with: [halfLength, halfWidth, height] (an MBT's, route-check's default). */
+export const STANDARD_HULL = [4.1, 1.95, 2.4];
+export function heroShare(report) {
+  const ps = report?.perSample ?? [], n = ps.length;
+  const thirds = (f) => { const b = [[], [], []]; ps.forEach((p, i) => b[Math.min(2, Math.floor(i * 3 / n))].push(f(p))); return b.map(med); };
+  const med = (a) => { const q = [...a].sort((x, y) => x - y); return q.length ? q[Math.floor(q.length / 2)] : 0; };
+  const geo = (b) => Math.exp(b.reduce((s, v) => s + Math.log(Math.max(1e-4, v)), 0) / b.length);
+  const beats = thirds((p) => p.share ?? 0), framedBeats = thirds((p) => p.framed ?? 0);
+  return { beats, framedBeats, take: geo(framedBeats) };
+}
+/** The frame-share bar's faults (take-bars.mjs fails a take on one; the motion search rejects the move). */
+export function heroShareFaults(report) {
+  if (!report?.perSample?.length) return [];
+  const { beats, framedBeats, take } = heroShare(report), pct = (v) => (v * 100).toFixed(1), out = [];
+  if (beats.some((b) => b < HERO_BEAT_FLOOR)) out.push(`a beat under ${pct(HERO_BEAT_FLOOR)} % (beats ${beats.map(pct).join('/')} %)`);
+  if (take < HERO_TAKE_FLOOR) out.push(`the lens frames it at ${pct(take)} % across the take, under ${pct(HERO_TAKE_FLOOR)} % (beats ${framedBeats.map(pct).join('/')} % for a standard hull)`);
+  return out;
+}
+
+/**
+ * (281, Kevin: "dust and smoke walls get a sightline-occluder bar") The dust and smoke on the hero's sightlines
+ * (fx-veil.mjs: the take's effects replayed through the Studio's cinematic recipes): a sample is veiled when its five
+ * sightlines' mean veil reaches VEIL_SHARE, and a take fails on a veiled run of VEIL_MS or more. Calibrated on the 59 lane
+ * takes against their frames (the 4K proxies at 0.3-0.4 s steps): s324's own 152 mm blast veils its hero 4.8 s (frames:
+ * the dust fills the frame from 2 s on), s335's 1.3 s (a wall from 2.8 to 4.0 s, the hull a ghost; the replay reads it
+ * at 0.2-0.4 where the frames show more, so its run is the bar's measure, not its depth); s343's kill and s340's burst
+ * dust run 1.7 and 1.1 s (frames: dust over the hull, lighter, s340's hull washed out at 2.7-3.0 s); every other lane
+ * take 0.8 s or less (s288's).
+ */
+export const VEIL_SHARE = 0.2, VEIL_MS = 1000;
+/** The longest veiled run: { ms, fromMs, by } (by: what veils the hero most at the run's worst sample). */
+export function veilRun(report) {
+  const ps = report?.perSample ?? [];
+  let best = { ms: 0, fromMs: null, by: null }, from = null, n = 0, top = null;
+  for (const q of ps) {
+    if ((q.veil ?? 0) >= VEIL_SHARE) {
+      if (from == null) { from = q.tMs; n = 0; top = q; }
+      n++;
+      if (q.veil > top.veil) top = q;
+      if (n * 100 > best.ms) best = { ms: n * 100, fromMs: from, by: top.veilBy };
+    } else from = null;
+  }
+  return best;
+}
+/**
+ * (281) The veil runs of `seeds` draws of the effects' random launches, in seed order (seed i = the scene's seed +
+ * i * 7919; fx-veil.mjs seeds its cards by the scene's seed, and the Studio's own draw is another one): what the
+ * planning margin judges (motion-search PLAN_VEIL_K). `first` (optional) is the scene's own report, reused as draw 0.
+ */
+export function veilSeedRuns(scene, model, seeds = 16, first = null) {
+  const base = Number(scene.meta?.seed ?? scene.seed ?? 0) || 0, runs = [];
+  for (let k = 0; k < seeds; k++) {
+    const seed = base + k * 7919;
+    runs.push(veilRun(k === 0 && first ? first : lensReport({ ...scene, seed, meta: { ...scene.meta, seed } }, model)).ms);
+  }
+  return runs;
+}
+/** The k-th worst of a take's per-seed veil runs (k from 1). */
+export const kthWorst = (runs, k) => [...runs].sort((a, b) => b - a)[k - 1] ?? 0;
+/**
+ * (281) The planning margin's k, from the films checked on frames (veil-calibration.json rows: frameRunMs, seedRunsMs):
+ * the largest k at which every film whose frames fail the bar (a frame run of VEIL_MS or more) has its k-th worst seed
+ * run at the bar too, so a plan the model draws like one of those films is rejected. The veil is hit-or-miss across
+ * draws (a draw veils the hull or misses it), so a mean of draws averages a filmed hit away. Films that pass on frames
+ * and still reach the bar at k are over-rejected (`overRejected`): a re-plan, the safe side.
+ */
+export function veilPlanK(films, seeds = 16) {
+  const failing = films.filter((f) => f.frameRunMs >= VEIL_MS);
+  for (const f of films) if (!Array.isArray(f.seedRunsMs) || f.seedRunsMs.length !== seeds) throw new Error(`veil-calibration: ${f.take} (${f.plan}) has no ${seeds} seed runs`);
+  let k = seeds;
+  while (k > 1 && failing.some((f) => kthWorst(f.seedRunsMs, k) < VEIL_MS)) k--;
+  if (failing.some((f) => kthWorst(f.seedRunsMs, k) < VEIL_MS)) throw new Error('veil-calibration: a film failing on frames that no seed of the model reaches; a finding');
+  return { k, overRejected: films.filter((f) => f.frameRunMs < VEIL_MS && kthWorst(f.seedRunsMs, k) >= VEIL_MS).map((f) => `${f.take} (${f.plan})`) };
+}
+export function veilFaults(report) {
+  const run = veilRun(report);
+  return run.ms >= VEIL_MS ? [`${run.ms} ms from ${run.fromMs} ms (${run.by ?? 'dust and smoke'})`] : [];
+}
+
 /**
  * The lens's view of the hero over the take: { blocked, outOfFrame, samples, worst, blockedAt, perSample } where blocked
  * and outOfFrame are fractions of the samples, worst lists the first blocked moments ({ tMs, by }), blockedAt every
  * blocked time and perSample each sample's { tMs, seen (any hull point in frame), centred (the hull's centre inside
  * 70 % of the frame), clear (no blocker), distM (lens to hull centre), box (the hull's screen box), whole (the box inside
- * the frame), size (its half height), fore ({ share, kind, zone, zoneKind }: the largest thing nearer the lens than the
+ * the frame), size (its half height), share (281: the hull's outline as a share of the frame, heroShare), framed (the same for a
+ * standard hull at its pose: the lens's framing), veil/veilBy
+ * (281: the dust and smoke on its sightlines, fx-veil.mjs, and what raised the most of it), fore ({ share,
+ * kind, zone, zoneKind }: the largest thing nearer the lens than the
  * hull, as a share of the frame, and the largest inside the foreground zone, FORE_ZONE; cover/coverKind: the largest
  * share of the hull's visible screen box one standing thing nearer the lens hides; shrine/shrineKind: the same for a
  * roadside shrine however low), at (the hull's [x, z]), eye
@@ -186,13 +332,13 @@ function clipSegment(p, q, x0, y0, x1, y1) {
  * the frame's upper half, in frame widths) and wireHero (the kind of a wire passing across the hull's visible box
  * nearer the lens, else null) }.
  */
-export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTopPx = WIRE_TOP_PX } = {}) {
+export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTopPx = WIRE_TOP_PX, veil: withVeil = true } = {}) {
   const shots = absoluteShots(scene, model), dur = scene.storyboard?.durationMs ?? 0;
   const heroKeys = scene.storyboard?.actorTracks?.find((t) => t.actor === 'hero')?.keys;
   const heroActor = scene.actors.find((a) => a.name === 'hero');
   if (!shots.length || !heroActor) return { blocked: 0, outOfFrame: 0, inside: 0, samples: 0, worst: [], blockedAt: [], perSample: [] };
   const [halfLength, halfWidth, muzzleReach = halfLength + 2.4, heightM = 2.4] = hullOf(heroActor.id);
-  const cam = {}, pose = {}, hits = [], fallen = crushTimes(scene, model);
+  const cam = {}, pose = {}, hits = [], crowns = [], fallen = crushTimes(scene, model);
   // the other tanks (composition wave c3: escorts sliced by the frame's edge, or parked right behind the hero so the
   // hulls fuse), each with its track and contact rectangle
   const escorts = scene.actors.filter((a) => a.name !== 'hero').map((a) => ({
@@ -200,6 +346,8 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
   }));
   let samples = 0, blocked = 0, outOfFrame = 0, insideCount = 0, now = 0;
   const framed = framedEffects(scene);
+  // (281) the dust and smoke the take's effects raise (fx-veil.mjs), on the hull's sightlines
+  const cards = withVeil ? fxCards(scene, model) : [], alive = [], veilCards = [];
   const crushed = (r) => (fallen.get(r) ?? Infinity) <= now;
   const ignore = (r) => (r.crushable && r.max[1] - r.min[1] < LOW_COVER_M) || crushed(r);
   const worst = [], blockedAt = [], perSample = [], nearby = [], nearShrubs = [];
@@ -253,9 +401,11 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
         const w = r.canopyR ? 2 * r.canopyR : Math.min(r.max[0] - r.min[0], r.max[2] - r.min[2]);
         return w / Math.max(0.5, Math.hypot((r.min[0] + r.max[0]) / 2 - eye[0], (r.min[2] + r.max[2]) / 2 - eye[2])) >= MAJOR_SHARE * heroAngle;
       };
+      // a shrub's crown by the same measure: its width across at its distance (280, s302)
+      const majorCrown = (sh) => sh.h >= LOW_COVER_M && (2 * sh.r) / Math.max(0.5, Math.hypot(sh.x - eye[0], sh.z - eye[2])) >= MAJOR_SHARE * heroAngle;
       for (const p of points) {
         sightBlockers(model, eye, p, { ignore, out: hits });
-        const hit = hits.find(major);
+        const hit = hits.find(major) ?? shrubsOnSight(model, eye, p, { out: crowns }).find(majorCrown);
         if (hit) { blockedRays++; by ||= hit.canopyR ? 'a tree canopy' : `a ${hit.kind}`; }
       }
     }
@@ -264,6 +414,21 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
       blocked++;
       blockedAt.push(t);
       if (worst.length < 4) worst.push({ tMs: t, by });
+    }
+    let veil = 0, veilBy = null;
+    if (cards.length && cardsAt(cards, t / 1000, alive).length) {
+      for (const p of points) veil += veilOn(alive, eye, p, { fovDeg: cam.fov ?? 40 });
+      veil /= points.length;
+      if (veil >= VEIL_SHARE) {
+        // what veils it most: the source whose own cards veil the hull's centre most
+        let most = 0;
+        for (const by of new Set(alive.map((c) => c.by))) {
+          veilCards.length = 0;
+          for (const c of alive) if (c.by === by) veilCards.push(c);
+          const v = veilOn(veilCards, eye, points[0], { fovDeg: cam.fov ?? 40 });
+          if (v > most) { most = v; veilBy = by; }
+        }
+      }
     }
     // the hull's screen box (media wave m1, 2026-10-07): its bounding box's eight corners, ground to 2.6 m, in the frame's
     // normalised coordinates (-1..1 each way); whole when every corner lies inside 92 % of the frame
@@ -281,6 +446,12 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     const sx = (q) => { const d = [q[0] - cam.x, q[1] - cam.y, q[2] - cam.z], depth = d[0] * fw[0] + d[1] * fw[1] + d[2] * fw[2]; return depth > 0.5 ? (d[0] * right[0] + d[1] * right[1] + d[2] * right[2]) / depth / tx : null; };
     const noseX = sx(points[1]), tailX = sx(points[2]), facing = noseX != null && tailX != null ? +(noseX - tailX).toFixed(3) : 0;
     const whole = !!box && box[0] > -0.92 && box[2] < 0.92 && box[1] > -0.92 && box[3] < 0.92;
+    // (281) the hero's frame share: its hull box (length, width, its own height) as the lens draws it, the eight corners'
+    // outline clipped to the frame, as a share of the frame's area (heroShareFaults)
+    const share = ahead ? silhouetteShare(x, z, gy, fx, fz, halfLength, halfWidth, heightM, cam, fw, right, up, tx, ty) : 0;
+    // and the lens's framing of it: the share a standard hull (STANDARD_HULL) at the hero's pose would hold, so a small
+    // hull framed close reads as close framing, and a long one framed far as far
+    const lensFramed = ahead ? silhouetteShare(x, z, gy, fx, fz, ...STANDARD_HULL, cam, fw, right, up, tx, ty) : 0;
     const distM = Math.hypot(points[0][0] - cam.x, points[0][1] - cam.y, points[0][2] - cam.z);
     // the foreground (media wave m1, 2026-10-07: a burnt truck's cargo box filled the bottom of S04 at 2 s, clear of every
     // sightline): each record nearer the lens than the hull, its solids' corners on screen, the union clipped to the frame,
@@ -288,7 +459,7 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     // crushed by then are left out. Low cover counts here (composition wave c3, 2026-10-08: of the 41 frames both critics
     // flagged FOREGROUND, the hedgehogs, fences, benches, crates and drums under the lens scored nothing while the
     // sightlines' low-cover rule left them out; it cannot hide a hull, but it crowds the frame).
-    let foreShare = 0, foreKind = null, zoneShare = 0, zoneKind = null, clutter = 0, clutterKind = null;
+    let foreShare = 0, foreKind = null, foreDist = null, lensShare = 0, lensKind = null, zoneShare = 0, zoneKind = null, clutter = 0, clutterKind = null;
     // cover: the largest share of the hull's visible screen box (clipped to the frame) that one standing thing nearer
     // the lens hides (anything from LOW_COVER_M up); shrine: the same for the roadside shrines, whatever their height
     let cover = 0, coverKind = null, shrine = 0, shrineKind = null;
@@ -301,21 +472,36 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     for (const r of nearby) {
       if (r.treeIdx != null || r.canopyR || crushed(r)) continue;
       const nx = Math.max(r.min[0], Math.min(cam.x, r.max[0])), ny = Math.max(r.min[1], Math.min(cam.y, r.max[1])), nz = Math.max(r.min[2], Math.min(cam.z, r.max[2]));
-      if (Math.hypot(nx - cam.x, ny - cam.y, nz - cam.z) > distM - 3) continue;
-      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+      const nearM = Math.hypot(nx - cam.x, ny - cam.y, nz - cam.z);
+      if (nearM > distM - 3) continue;
+      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity, g0 = Infinity, g1 = -Infinity, h0 = Infinity, h1 = -Infinity;
       for (const o of solidsOf(r)) {
         if (o.canopy) continue;
+        // the lens graze counts the solids within LENS_GRAZE_M of the lens, together (280): a compound's one record spans
+        // a courtyard the lens may cross (s26: 40 solids over 23 x 14 m, the lens inside its box and in none of them),
+        // and a well is 39 small solids whose roof, posts and rim cross the frame as one
+        let s0 = Infinity, s1 = -Infinity, t0 = Infinity, t1 = -Infinity, behind = false, gx = [Infinity, -Infinity], gy = [Infinity, -Infinity], gz = [Infinity, -Infinity];
         for (const lx of [-o.hw, o.hw]) for (const lz of [-o.hl, o.hl]) for (const qy of [o.y0, o.y1]) {
           const qx = o.cx + o.c * lx + o.s * lz, qz = o.cz - o.s * lx + o.c * lz;
+          gx[0] = Math.min(gx[0], qx); gx[1] = Math.max(gx[1], qx); gy[0] = Math.min(gy[0], qy); gy[1] = Math.max(gy[1], qy); gz[0] = Math.min(gz[0], qz); gz[1] = Math.max(gz[1], qz);
           const d = [qx - cam.x, qy - cam.y, qz - cam.z], depth = d[0] * fw[0] + d[1] * fw[1] + d[2] * fw[2];
-          if (depth <= 0.3) continue;
+          if (depth <= 0.3) { behind = true; continue; }
           const sx = (d[0] * right[0] + d[1] * right[1] + d[2] * right[2]) / depth / tx, sy = (d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) / depth / ty;
-          a0 = Math.min(a0, sx); a1 = Math.max(a1, sx); b0 = Math.min(b0, sy); b1 = Math.max(b1, sy);
+          s0 = Math.min(s0, sx); s1 = Math.max(s1, sx); t0 = Math.min(t0, sy); t1 = Math.max(t1, sy);
         }
+        a0 = Math.min(a0, s0); a1 = Math.max(a1, s1); b0 = Math.min(b0, t0); b1 = Math.max(b1, t1);
+        const solidM = Math.hypot(Math.max(gx[0] - cam.x, 0, cam.x - gx[1]), Math.max(gy[0] - cam.y, 0, cam.y - gy[1]), Math.max(gz[0] - cam.z, 0, cam.z - gz[1]));
+        if (solidM > LENS_GRAZE_M || s1 === -Infinity) continue;
+        // a solid reaching behind the lens spans the frame's side it stands on, to the edge, as a shrub's crown does below
+        if (behind) { if (s0 > 0) s1 = 1; else if (s1 < 0) s0 = -1; t0 = Math.min(t0, -1); }
+        g0 = Math.min(g0, s0); g1 = Math.max(g1, s1); h0 = Math.min(h0, t0); h1 = Math.max(h1, t1);
       }
+      const gw = Math.min(1, g1) - Math.max(-1, g0), gh = Math.min(1, h1) - Math.max(-1, h0);
+      const grazeShare = gw > 0 && gh > 0 ? (gw * gh) / 4 : 0;
+      if (grazeShare > lensShare) { lensShare = grazeShare; lensKind = r.kind; }
       const w = Math.min(1, a1) - Math.max(-1, a0), h = Math.min(1, b1) - Math.max(-1, b0);
       const share = w > 0 && h > 0 ? (w * h) / 4 : 0;
-      if (share > foreShare) { foreShare = share; foreKind = r.kind; }
+      if (share > foreShare) { foreShare = share; foreKind = r.kind; foreDist = nearM; }
       if (share > clutter && r.kind !== 'structure' && r.max[1] - r.min[1] <= 4) { clutter = share; clutterKind = r.kind; }
       if (seenBox && seenBox[2] > seenBox[0] && seenBox[3] > seenBox[1]) {
         const ow = Math.min(a1, seenBox[2]) - Math.max(a0, seenBox[0]), oh = Math.min(b1, seenBox[3]) - Math.max(b0, seenBox[1]);
@@ -343,7 +529,8 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
       if (behind && a1 > -Infinity) { if (a0 > 0) a1 = 1; else if (a1 < 0) a0 = -1; b0 = Math.min(b0, -1); }
       const w = Math.min(1, a1) - Math.max(-1, a0), h = Math.min(1, b1) - Math.max(-1, b0);
       const share = w > 0 && h > 0 ? (w * h) / 4 : 0;
-      if (share > foreShare) { foreShare = share; foreKind = sh.kind; }
+      if (share > foreShare) { foreShare = share; foreKind = sh.kind; foreDist = Math.max(0, ring); }
+      if (ring <= LENS_GRAZE_M && share > lensShare) { lensShare = share; lensKind = sh.kind; }
       if (share > clutter) { clutter = share; clutterKind = sh.kind; }
       const zw = Math.min(0.6, a1) - Math.max(-0.6, a0), zh = Math.min(zoneTop, b1) - Math.max(-1, b0);
       const zone = zw > 0 && zh > 0 ? (zw * zh) / 4 : 0;
@@ -469,7 +656,7 @@ export function lensReport(scene, model, { stepMs = 100, aspect = 16 / 9, wireTo
     perSample.push({ tMs: t, seen: inView, centred, clear: !isBlocked && blockedRays === 0, distM: +distM.toFixed(1),
       wire: +wire.toFixed(3), wireKind, wireHero, burstCut, burstSevere, plumeCut,
       muzzle: muzzleS ? muzzleS.map((v) => +v.toFixed(3)) : null, gunRoom, sliced, stacked, overlap: +overlap.toFixed(3), turretOverlap: +turretOverlap.toFixed(3), merger, mergerKind,
-      box, whole, size: box ? +((box[3] - box[1]) / 2).toFixed(3) : 0, fore: { share: +foreShare.toFixed(3), kind: foreKind, zone: +zoneShare.toFixed(3), zoneKind, clutter: +clutter.toFixed(3), clutterKind, cover: +cover.toFixed(3), coverKind, shrine: +shrine.toFixed(3), shrineKind },
+      box, whole, size: box ? +((box[3] - box[1]) / 2).toFixed(3) : 0, share: +share.toFixed(4), framed: +lensFramed.toFixed(4), veil: +veil.toFixed(3), veilBy, fore: { share: +foreShare.toFixed(3), kind: foreKind, distM: foreDist == null ? null : +foreDist.toFixed(2), lens: +lensShare.toFixed(3), lensKind, zone: +zoneShare.toFixed(3), zoneKind, clutter: +clutter.toFixed(3), clutterKind, cover: +cover.toFixed(3), coverKind, shrine: +shrine.toFixed(3), shrineKind },
       at: [+x.toFixed(2), +z.toFixed(2)], eye: [+cam.x.toFixed(2), +cam.y.toFixed(2), +cam.z.toFixed(2)], facing,
       pitchDeg: +(Math.asin(Math.max(-1, Math.min(1, fw[1]))) * 180 / Math.PI).toFixed(1), heightM: +(cam.y - model.heightAt(cam.x, cam.z)).toFixed(1) });
   }

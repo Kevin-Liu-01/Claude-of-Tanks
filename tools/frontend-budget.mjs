@@ -472,9 +472,23 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   roster-growth-280 merge, no headroom: +527 B game/cn, +503 B entry brotli vs the pins. Cause: roster-growth's
   //   world-release/teardown entry code (+496 entry; Kevin "Merge it") and map-pictures' map-art data (+237 entry,
   //   inside the 256 B slack at its merge 6733775553). Requests unchanged; gallery, home, docs and notFound hold.
-  game: { brotliBytes: 1314954, requests: 166, entryBrotliBytes: 260322 },
-  cn: { brotliBytes: 1364675, requests: 167, entryBrotliBytes: 260322 },
-  gallery: { brotliBytes: 820580, requests: 87 },
+  // 2026-12-03 (integrator 281, ruled by Main 2026-12-02): game and cn totals re-set to the measured build at the end of
+  //   281 batch A (cf65f12b18), no headroom: +268 B each vs the pins. Per merge, game brotli (cn moves the same):
+  //   arch-37 +109, leo2rev-skirt +40, fx-light-root +260 (deploymentWarm.ts light-root cohorts), studio-wind +175
+  //   (with a +1 request, folded back by its 0186e3314a), replay-drift +109, studio-wind's fold -195, then arch-38 +
+  //   replay fix + fleet-reds -230 (checked as one set). Requests back at 166 / 167; entry 260028 (pin held); gallery,
+  //   home, docs and notFound hold.
+  // 2026-12-03 (integrator 281, ruled by Main 2026-12-03): game, cn, both entries and gallery re-set to the measured build
+  //   of the final 281 tip (d657620bf8: B, fix283, the regen), no headroom. Per merge from one build of each B merge
+  //   commit (game total / entry / gallery brotli; i280-runs/b-bundle): tank-photos, battle-growth, media-281, fx-seed
+  //   noise (each within 60 B); polish-trio +1243 / -15 / +1253 (the three new heavy-cast tanks' nationalModernization
+  //   design tables, lazy, and the heavy cast table in fleetLayouts); challenger1-front +719 / +125 / +532
+  //   (challenger1XSupplied, fleetFactory); gun-collar +176 / +124 / +48; sword-tanks +1945 / +1258 / -45 (Sword Tanks'
+  //   rules and HUD wiring in main: accepted for 281, owed to 282 as mode code that loads with its mode); fix283 and the
+  //   regen about +260 / +240 (build noise range). Requests unchanged (166 / 167 / 87); home, docs and notFound hold.
+  game: { brotliBytes: 1319561, requests: 166, entryBrotliBytes: 261775 },
+  cn: { brotliBytes: 1369473, requests: 167, entryBrotliBytes: 261775 },
+  gallery: { brotliBytes: 822310, requests: 87 },
   home: { brotliBytes: 30534, requests: 9 },
   docs: { brotliBytes: 40690, requests: 14 },
   notFound: { brotliBytes: 19929, requests: 7 },

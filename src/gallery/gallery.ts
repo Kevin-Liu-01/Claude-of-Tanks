@@ -17,8 +17,7 @@ import { hrefForLocale } from '../ui/localeRouting.ts';
 import { migrateStoredTankIds } from '../game/tankIdStorageMigration.ts';
 import { VISIBLE_TANK_IDS, getSpec } from '../vehicles/specs.ts';
 import { tankLabelRecord } from '../vehicles/tankLabels.ts';
-import { buildGalleryRecords, filterGalleryRecords, serializeGallerySpec } from './catalog.ts';
-import type { GalleryRecord, GalleryVehicleSpec } from './catalog.ts';
+import { buildGalleryRecords, filterGalleryRecords, serializeGallerySpec, type GalleryRecord, type GalleryVehicleSpec } from './catalog.ts';
 import type { HeroManifest } from '../ui/heroCard.ts';
 import type { TechnicalLabelData } from '../ui/technicalDiagramLabels.ts';
 import { compareVehicleEras, isPostwarVehicleEra, VEHICLE_ERAS } from '../vehicles/taxonomy.ts';
@@ -39,7 +38,7 @@ import { flagIconCode } from '../ui/flagCodes.ts';
 import { iconUrl, tankThumbUrl } from '../ui/icons.ts';
 import { icon, type IconId } from '../ui/icons/icon.ts';
 import { shellIconId } from '../ui/shellIcons.ts';
-import { emptyState, esc, scale20, scaleCells, segmented, statRow, tabs, wireRoving } from '../ui/components/components.ts';
+import { emptyState, scale20, scaleCells, segmented, statRow, tabs, wireRoving } from '../ui/components/components.ts';
 import { createPickerMenu, panelRoom, type PickerMenu } from '../ui/components/pickerMenu.ts';
 import { closeSurface, openSurface, type TransientSurface } from '../ui/components/surfaceStack.ts';
 import { markLoadFailed, pressFailed } from '../ui/components/loadFailure.ts';
@@ -53,6 +52,7 @@ import { bindStaticI18nAuto } from '../presentation/staticI18n.ts';
 import { createLazyChunk } from '../lazy/lazyChunk.ts';
 import { heroCardChunk } from '../ui/heroCardChunk.ts';
 import { applyGalleryCameraRange, fitGalleryDepth, galleryFitDistance, resizeGalleryCamera } from './cameraFit.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 type GalleryMode = 'appearance' | AnatomyMode | 'markup';
 const GALLERY_MODES: readonly GalleryMode[] = ['appearance', 'armor', 'modules', 'crew', 'markup'];
@@ -729,9 +729,9 @@ function renderFacets(): void {
   // fill the flags in and set the pressed state without moving anything
   $('#nationFacets').innerHTML = nationFacetsMarkup({ codes: flagCodes, nations: nationsByFlag, selected: browse.nation, translate: t, flagSrc: flagIconUrl });
   $('#classFacets').innerHTML = classFacetsMarkup(classes, browse.vehicleClass, t);
-  $('#eraFacets').innerHTML = eras.map(([key, label]) => facetButton(`data-facet="era" data-value="${esc(key)}"`, browse.era === key, label,
+  $('#eraFacets').innerHTML = eras.map(([key, label]) => facetButton(`data-facet="era" data-value="${escapeHtml(key)}"`, browse.era === key, label,
     icon(GALLERY_ERA_ICONS[key] || 'clock', { size: 14 }), 'named')).join('');
-  $('#roleFacets').innerHTML = roles.map((id) => facetButton(`data-facet="role" data-value="${esc(id)}"`, browse.role === id,
+  $('#roleFacets').innerHTML = roles.map((id) => facetButton(`data-facet="role" data-value="${escapeHtml(id)}"`, browse.role === id,
     vehicleFacetLabel(VEHICLE_BATTLE_ROLE_META[id], t), icon(ROLE_ICONS[id] || 'vehicle', { size: 14 }), 'named')).join('');
   $('#extraFacets').innerHTML = [
     facetButton('data-facet="autoloader"', browse.autoloader, t('gallery.facet.autoloader'), icon('autoloader', { size: 14 }), 'named'),
@@ -875,20 +875,20 @@ heroCardChunk.load()
 
 /** A row names a long designation by its short form (the full name on its tip) so the list keeps one row height. */
 const rowName = (record: GalleryRecord): string => record.displayName.length > 20 && record.shortName ? record.shortName : record.displayName;
-const rowTip = (record: GalleryRecord): string => rowName(record) === record.displayName ? '' : ` data-tip="${esc(record.displayName)}"`;
+const rowTip = (record: GalleryRecord): string => rowName(record) === record.displayName ? '' : ` data-tip="${escapeHtml(record.displayName)}"`;
 /** A fleet row (07-gallery .fam .it): flag, silhouette, name and the sort's value. */
 function rowMarkup(record: GalleryRecord): string {
   const selected = record.id === selectedId;
-  const dev = record.developmentOnly ? `<b class="it__dev">${esc(record.rosterTag || t('garage.card.devTag'))}</b>` : '';
+  const dev = record.developmentOnly ? `<b class="it__dev">${escapeHtml(record.rosterTag || t('garage.card.devTag'))}</b>` : '';
   // a hero card names its vehicle's class by its glyph in the top right (owner 10-26), its name the glyph's tip and label
   const classId = heroCards && record.vehicleClass ? record.vehicleClass.id : '';
   const classMeta = classId && heroCards ? (heroCards.classes.VEHICLE_CLASS_META as Readonly<Record<string, Parameters<typeof heroCards.classes.vehicleFacetLabel>[0]>>)[classId] : null;
   const classPlate = classMeta && heroCards
-    ? `<span class="it__class" role="img" aria-label="${esc(heroCards.classes.vehicleFacetLabel(classMeta, t))}" data-tip="${esc(heroCards.classes.vehicleFacetLabel(classMeta, t))}">`
+    ? `<span class="it__class" role="img" aria-label="${escapeHtml(heroCards.classes.vehicleFacetLabel(classMeta, t))}" data-tip="${escapeHtml(heroCards.classes.vehicleFacetLabel(classMeta, t))}">`
       + `${heroCards.glyphs.vehicleClassGlyphSVG(classId, 12)}</span>` : '';
-  return `<button type="button" class="it" role="option" data-id="${esc(record.id)}" aria-selected="${selected}" tabindex="-1">`
+  return `<button type="button" class="it" role="option" data-id="${escapeHtml(record.id)}" aria-selected="${selected}" tabindex="-1">`
     + `<span class="it__art">${heroCards ? heroCards.chips.heroTierChipHTML(record.id) : ''}</span>${flag(record.nation, 'sm')}${silhouette(record.id)}${classPlate}`
-    + `<span class="it__name"${rowTip(record)}>${esc(keepDesignation(rowName(record)))}${dev}</span><span class="e">${esc(rowValue(record))}</span></button>`;
+    + `<span class="it__name"${rowTip(record)}>${escapeHtml(keepDesignation(rowName(record)))}${dev}</span><span class="e">${escapeHtml(rowValue(record))}</span></button>`;
 }
 function renderRoster(): void {
   const layout = effectiveLayout();
@@ -897,8 +897,8 @@ function renderRoster(): void {
   vehicleList.removeAttribute('aria-busy');
   const groups = groupRecords(filteredRecords);
   vehicleList.innerHTML = groups.map((group) => (group.label
-    ? `<div class="fam__group" role="group" aria-label="${esc(group.label)}"><div class="gh" aria-hidden="true">${group.lead}`
-      + `<span>${esc(group.label)}</span><span class="n">${formatNumber(group.rows.length)}</span></div>`
+    ? `<div class="fam__group" role="group" aria-label="${escapeHtml(group.label)}"><div class="gh" aria-hidden="true">${group.lead}`
+      + `<span>${escapeHtml(group.label)}</span><span class="n">${formatNumber(group.rows.length)}</span></div>`
     : '<div class="fam__group">') + group.rows.map(rowMarkup).join('') + '</div>').join('');
   if (!filteredRecords.length) {
     // a typed query that matches nothing is named, so the line never blames filters the reader did not set
@@ -1061,7 +1061,7 @@ const DIAGRAM_SHORT: Readonly<Record<typeof DIAGRAMS[number][0], string>> = Obje
 let diagram: typeof DIAGRAMS[number][0] = 'armor_side';
 $<HTMLElement>('#diagramSwitch').innerHTML = DIAGRAMS.map(([view, key]) => `<button type="button" role="radio" class="cot-c-seg__opt"`
   + ` data-value="${view}" aria-checked="${view === diagram}" tabindex="${view === diagram ? 0 : -1}" data-ui-sound="select"`
-  + ` aria-label="${esc(t(key))}">${esc(t(DIAGRAM_SHORT[view]))}</button>`).join('');
+  + ` aria-label="${escapeHtml(t(key))}">${escapeHtml(t(DIAGRAM_SHORT[view]))}</button>`).join('');
 wireRoving($<HTMLElement>('#diagramSwitch'), (value) => { diagram = value as typeof diagram; renderDiagram(); });
 const diagramImage = $<HTMLImageElement>('#diagramImage');
 diagramImage.addEventListener('error', () => { diagramImage.closest('figure')!.hidden = true; });
@@ -1177,14 +1177,14 @@ function delta(stat: StatDef | null, own: number, rival: number, digits = 0): { 
   return { delta: text, better: (stat ? stat.better : 1) * diff > 0 };
 }
 function renderOverview(record: GalleryRecord): void {
-  const unit = (key: string): string => `<small>${esc(t(key))}</small>`;
+  const unit = (key: string): string => `<small>${escapeHtml(t(key))}</small>`;
   $('#dossierFacts').innerHTML = [
     ['gun', formatNumber(record.metrics.caliberMm), unit('gallery.unit.mm'), t('gallery.stat.caliber')],
     ['team', formatNumber(record.metrics.crewCount), unit('gallery.unit.crew'), t('gallery.stat.crew')],
     ['track', formatNumber(record.metrics.weightTons, { maximumFractionDigits: 1 }), unit('gallery.unit.t'), t('gallery.dossier.spec.weight')],
     ['shield', formatNumber(record.metrics.hp), unit('gallery.unit.hitPoints'), t('gallery.dossier.spec.hp')],
-  ].map(([glyph, value, suffix, label]) => `<div data-tip="${esc(label)}">${icon(glyph as IconId, { size: 16 })}`
-    + `<b class="num">${value}${suffix}</b><span class="sr-only">${esc(label)}</span></div>`).join('');
+  ].map(([glyph, value, suffix, label]) => `<div data-tip="${escapeHtml(label)}">${icon(glyph as IconId, { size: 16 })}`
+    + `<b class="num">${value}${suffix}</b><span class="sr-only">${escapeHtml(label)}</span></div>`).join('');
   const rival = rivalId ? recordById.get(rivalId) : null;
   $('#ratingGrid').innerHTML = RATINGS.map(([key, label, glyph]) => {
     const value = record.ratings[key];
@@ -1198,15 +1198,15 @@ function renderOverview(record: GalleryRecord): void {
   const spec = getSpec(record.id) as GalleryVehicleSpec;
   const plates = [...(spec.armor?.hullPlates || []), ...(spec.armor?.turretPlates || [])];
   const features: string[] = [];
-  if (plates.some((plate) => plate.kind === 'era' || plate.era)) features.push(`<li>${icon('armorFlashlight', { size: 16 })}${esc(t('gallery.legend.armor.era'))}</li>`);
-  if (plates.some((plate) => plate.kind === 'composite')) features.push(`<li>${icon('layerArmor', { size: 16 })}${esc(t('gallery.feature.composite'))}</li>`);
-  if (plates.some((plate) => plate.kind === 'spaced')) features.push(`<li>${icon('shield', { size: 16 })}${esc(t('gallery.feature.spaced'))}</li>`);
+  if (plates.some((plate) => plate.kind === 'era' || plate.era)) features.push(`<li>${icon('armorFlashlight', { size: 16 })}${escapeHtml(t('gallery.legend.armor.era'))}</li>`);
+  if (plates.some((plate) => plate.kind === 'composite')) features.push(`<li>${icon('layerArmor', { size: 16 })}${escapeHtml(t('gallery.feature.composite'))}</li>`);
+  if (plates.some((plate) => plate.kind === 'spaced')) features.push(`<li>${icon('shield', { size: 16 })}${escapeHtml(t('gallery.feature.spaced'))}</li>`);
   if (record.metrics.autoloader) {
-    features.push(`<li>${icon('autoloader', { size: 16 })}<span class="num">${formatNumber(record.metrics.magazineSize)} × ${formatNumber(record.metrics.intraClipS, { maximumFractionDigits: 1 })} ${esc(t('gallery.unit.s'))}</span></li>`);
+    features.push(`<li>${icon('autoloader', { size: 16 })}<span class="num">${formatNumber(record.metrics.magazineSize)} × ${formatNumber(record.metrics.intraClipS, { maximumFractionDigits: 1 })} ${escapeHtml(t('gallery.unit.s'))}</span></li>`);
   }
   const noteKey = tankLabelRecord(spec).noteKey;
   const note = noteKey ? t(noteKey) : '';
-  if (note && note !== noteKey) features.push(`<li class="note">${esc(note.trim())}</li>`);
+  if (note && note !== noteKey) features.push(`<li class="note">${escapeHtml(note.trim())}</li>`);
   $('#dossierFeatures').innerHTML = features.join('');
   renderVersus(record);
 }
@@ -1216,7 +1216,7 @@ function renderStats(record: GalleryRecord): void {
   // the deltas and the outlined cell are the overview's rival, named here (the switch above sets only the bars' scale)
   const ref = $('#statRef');
   ref.hidden = !rival;
-  if (rival) ref.innerHTML = `<i aria-hidden="true"></i>${esc(t('gallery.stats.versus', { name: rival.shortName || rival.displayName }))}`;
+  if (rival) ref.innerHTML = `<i aria-hidden="true"></i>${escapeHtml(t('gallery.stats.versus', { name: rival.shortName || rival.displayName }))}`;
   $('#statGroups').innerHTML = STAT_GROUPS.map(([group, label, glyph]) => {
     const rows = STATS.filter((stat) => stat.group === group).map((stat) => {
       const value = stat.value(record);
@@ -1230,7 +1230,7 @@ function renderStats(record: GalleryRecord): void {
         ...(rivalValue && rivalValue > 0 ? delta(stat, value, rivalValue, stat.digits) : {}),
       });
     }).join('');
-    return rows ? `<section class="stat-group"><h2>${icon(glyph, { size: 16 })}${esc(t(label))}</h2>${rows}</section>` : '';
+    return rows ? `<section class="stat-group"><h2>${icon(glyph, { size: 16 })}${escapeHtml(t(label))}</h2>${rows}</section>` : '';
   }).join('');
 }
 /** A shell type in the locale (脱壳弹, not APFSDS): the Garage's names, read by key so the page loads no Garage module
@@ -1249,11 +1249,11 @@ function renderAmmo(record: GalleryRecord): void {
     const name = keepDesignation(shell.name || shell.type), typeName = shellTypeName(type);
     // the round's type once: a designation that already names it ("3BK31 HEAT", "3OF82 HE-Frag") takes no subtitle
     const named = name.split(/[^A-Za-z]+/).includes(typeName);
-    return `<div class="shell">${icon(glyph, { size: 24 })}<span class="shell-id"><b>${esc(name)}</b>${named ? '' : `<small>${esc(typeName)}</small>`}</span>`
-      + `<span class="shell-nums"><span data-tip="${esc(t('gallery.stat.penetration'))}"><b class="num">${formatNumber(shell.penetrationMm)}</b>${esc(t('gallery.unit.mm'))}</span>`
-      + `<span data-tip="${esc(t('gallery.stat.damage'))}">${icon('damage', { size: 14 })}<b class="num">${formatNumber(shell.damage)}</b></span>`
-      + `<span data-tip="${esc(t('gallery.stat.velocity'))}">${icon('speed', { size: 14 })}<b class="num">${formatNumber(shell.velocityMps)}</b>${esc(t('gallery.unit.mps'))}</span></span>`
-      + `<span class="sr-only">${esc(t('gallery.stat.penetration'))}</span>`
+    return `<div class="shell">${icon(glyph, { size: 24 })}<span class="shell-id"><b>${escapeHtml(name)}</b>${named ? '' : `<small>${escapeHtml(typeName)}</small>`}</span>`
+      + `<span class="shell-nums"><span data-tip="${escapeHtml(t('gallery.stat.penetration'))}"><b class="num">${formatNumber(shell.penetrationMm)}</b>${escapeHtml(t('gallery.unit.mm'))}</span>`
+      + `<span data-tip="${escapeHtml(t('gallery.stat.damage'))}">${icon('damage', { size: 14 })}<b class="num">${formatNumber(shell.damage)}</b></span>`
+      + `<span data-tip="${escapeHtml(t('gallery.stat.velocity'))}">${icon('speed', { size: 14 })}<b class="num">${formatNumber(shell.velocityMps)}</b>${escapeHtml(t('gallery.unit.mps'))}</span></span>`
+      + `<span class="sr-only">${escapeHtml(t('gallery.stat.penetration'))}</span>`
       + `${scale20(scaleCells(shell.penetrationMm, 0, best))}</div>`;
   }).join('');
 }
@@ -1324,8 +1324,8 @@ function renderVersus(record: GalleryRecord): void {
     const otherBetter = (other - own) * better > 0;
     const digits = glyph === 'reload' ? 1 : 0;
     const value = (n: number, wins: boolean): string => `<em class="num${wins ? ' w' : ''}">${formatNumber(n, { maximumFractionDigits: digits })}`
-      + `<small>${esc(t(unitKey))}</small></em>`;
-    return `<div data-tip="${esc(t(label))}">${value(own, ownBetter)}${icon(glyph, { size: 14, label: t(label) })}${value(other, otherBetter)}</div>`;
+      + `<small>${escapeHtml(t(unitKey))}</small></em>`;
+    return `<div data-tip="${escapeHtml(t(label))}">${value(own, ownBetter)}${icon(glyph, { size: 14, label: t(label) })}${value(other, otherBetter)}</div>`;
   }).join('');
   void drawTrueScale($<HTMLCanvasElement>('#versusScale'), [
     { id: record.id, lengthM: record.dimensions.overallLengthM, tone: '--ink-1', facing: 'right' },
@@ -1361,11 +1361,11 @@ function renderDossier(record: GalleryRecord): void {
   flagImage.dataset.tip = nationName(record.nation);
   // the data voice's rules (the kit's .cot-c-rules): tier, class, role and era, a glyph and a value each
   const tags = [
-    `<span>${esc(t('gallery.tier', { tier: record.tierNumeral }))}</span>`,
-    record.vehicleClass ? `<span>${icon(CLASS_ICONS[record.vehicleClass.id] || 'vehicle', { size: 14 })}${esc(record.vehicleClass.shortLabel)}</span>` : '',
-    record.battleRole ? `<span>${icon(ROLE_ICONS[record.battleRole.id] || 'vehicle', { size: 14 })}${esc(record.battleRole.label)}</span>` : '',
-    `<span>${icon(GALLERY_ERA_ICONS[record.eraKey || ''] || 'clock', { size: 14 })}${esc(record.era)}</span>`,
-    record.developmentOnly ? `<span class="is-dev">${esc(record.rosterTag || t('garage.card.devTag'))}</span>` : '',
+    `<span>${escapeHtml(t('gallery.tier', { tier: record.tierNumeral }))}</span>`,
+    record.vehicleClass ? `<span>${icon(CLASS_ICONS[record.vehicleClass.id] || 'vehicle', { size: 14 })}${escapeHtml(record.vehicleClass.shortLabel)}</span>` : '',
+    record.battleRole ? `<span>${icon(ROLE_ICONS[record.battleRole.id] || 'vehicle', { size: 14 })}${escapeHtml(record.battleRole.label)}</span>` : '',
+    `<span>${icon(GALLERY_ERA_ICONS[record.eraKey || ''] || 'clock', { size: 14 })}${escapeHtml(record.era)}</span>`,
+    record.developmentOnly ? `<span class="is-dev">${escapeHtml(record.rosterTag || t('garage.card.devTag'))}</span>` : '',
   ];
   $('#dossierTags').innerHTML = `<span class="cot-c-rules">${tags.join('')}</span>`;
   decorateTake(record.id);
@@ -1883,6 +1883,8 @@ void document.fonts?.ready.then(() => revealRow(vehicleList.querySelector<HTMLEl
 window.__TANK_GALLERY = {
   get ready() { return !!window.__TANK_GALLERY_READY; },
   get count() { return records.length; },
+  /** The shown tank's root (probes that dress the model in place: tools' stills, e.g. Sword Tanks' blade). */
+  get visualRoot() { return visual?.root ?? null; },
   loadTank,
   setMode,
   frameView,

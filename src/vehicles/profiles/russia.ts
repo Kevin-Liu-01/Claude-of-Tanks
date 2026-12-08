@@ -177,9 +177,6 @@ type BootPoint = readonly [z: number, width: number, height: number, centerY?: n
 
 interface BootOptions {
   readonly pts: readonly BootPoint[];
-  readonly bulge?: number;
-  readonly creaseD?: number;
-  readonly clamp?: boolean;
 }
 
 interface GlacisKitOptions {
@@ -802,20 +799,16 @@ export function ruSaddle(P: RussiaGunMountPort, o: SaddleOptions): void {
 // mantlet BOOT — the accordion canvas dust cover every T-62/64/72/80/90
 // carries between the turret face and the thermal sleeve. Grammar: TAPERED
 // canvas sections following a measured polyline (slab frustums — one raked
-// surface per section, never a box stack, §B1 staircase law), dark crease
-// collars at the section joints, and a clamp collar tying the last fold
-// onto the tube. Authored INSIDE the caller's measured root envelope: the
+// surface per section, never a box stack, §B1 staircase law). Its dark crease
+// collars and end clamp are gone (gun-collar-fleet-280, Main 2026-12-01): no
+// census camera saw them on any id that builds the boot. Authored INSIDE the caller's measured root envelope: the
 // polyline's extreme faces carry the replaced prism's certified lines; the
 // taper sheds only far-end corners the root cone/tube already own, so the
 // swap is mask-near-neutral by construction (gate-in-loop verifies).
 //   o.pts   : [[z, w, h, yC], ...] gun-local section rects, root -> tube
-//   o.bulge : crease-collar proudness (default 7 mm — under every §C
-//             partial-pixel threshold)
-//   o.clamp : false to skip the end clamp ring
-// Sections are gunMount (pitch, no recoil) like every mantlet part; the
-// crease/clamp collars ride gunMountDark.
+// Sections are gunMount (pitch, no recoil) like every mantlet part.
 export function ruBoot(P: RussiaGunMountPort, o: BootOptions): void {
-  const { frustum, cylZ } = KIT;
+  const { frustum } = KIT;
   const pts = o.pts;
   for (let i = 0; i < pts.length - 1; i++) {
     const [zA, wA, hA, yAr] = pts[i], [zB, wB, hB, yBr] = pts[i + 1];
@@ -824,18 +817,6 @@ export function ruBoot(P: RussiaGunMountPort, o: BootOptions): void {
     const g = frustum(wA / 2, -(yA - hA / 2), -(yA + hA / 2),
       wB / 2, -(yB - hB / 2), -(yB + hB / 2), 0, zB - zA);
     P.addGunExtra(nonUniformXform(g, 0, 0, 0, Math.PI / 2, 0, 0), 0, 0, zA);
-    if (i > 0) {
-      // crease collar at the joint: elliptical ring a few mm proud of the
-      // local canvas skin (the accordion fold read)
-      const b = o.bulge ?? 0.007;
-      P.addGunExtraDark(nonUniformXform(cylZ(0.5, o.creaseD ?? 0.035, 14), 0, 0, 0, 0, 0, 0,
-        [wA + b * 2, hA + b * 2, 1]), 0, yA, zA);
-    }
-  }
-  if (o.clamp !== false) {
-    const [zE, wE, hE, yEr] = pts[pts.length - 1];
-    P.addGunExtraDark(nonUniformXform(cylZ(0.5, 0.04, 14), 0, 0, 0, 0, 0, 0,
-      [wE + 0.012, hE + 0.012, 1]), 0, yEr ?? 0, zE - 0.02);
   }
 }
 

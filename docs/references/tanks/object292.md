@@ -179,7 +179,7 @@
   - Cause: the cradle flange, recoil housing, clamp bands, dark lip, step and cone stood 12-52 mm above the bore (since
     the 11-05 turret round), so their undersides held the slimmer sleeve's line over the deck. The tube was on the
     axis, so the marked face's centre sat 52 mm over it and the dark rings showed a tall crescent above the tube.
-  - Fix: every round part of the assembly is built by onBore (profiles/gunBoreParts.ts), which takes only a radius
+  - Fix: every round part of the assembly is built by onBore (factoryGeometry.ts), which takes only a radius
     and a z, so it is coaxial with the tube. Each radius is the old part's underside depth (flange 0.179, housing
     0.169-0.175, bands 0.177, lip 0.172, step 0.160, cone to the 0.138 sleeve), so no underside moved and the
     published depression curve is unchanged. The guide key now sits between the clamp bands instead of under them.

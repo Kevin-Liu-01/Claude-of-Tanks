@@ -7,6 +7,8 @@ import type { MatchModePresentationState } from '../sim/matchModes.ts';
 import type { ArmorEnvelope } from '../vehicles/specHelpers.ts';
 import type { syncMissionAttachment as SyncMissionAttachment } from './missionAttachmentVisual.ts';
 import { syncGunshipVisual, hideGunshipVisual } from './gunshipVisual.ts';
+import { armSwordBlade, syncSwordBlade } from './swordBladeVisual.ts';
+import type { ArmorModel } from '../sim/armor.ts';
 import type { AerialView } from '../sim/aerialCombat.ts';
 import {
   MathUtils,
@@ -52,6 +54,8 @@ export function loadMissionAttachmentVisual(): Promise<void> {
 interface TankState {
   pos: Vector3;
   yaw: number;
+  turretYaw?: number;
+  gunPitch?: number;
   speed: number;
   grounded?: boolean;
   modeScale?: number;
@@ -418,6 +422,9 @@ export function createBattlePresentationRuntime({
     // updated this frame. Battle cleanup must not dispose that live effect.
     if (game.phase !== 'garage' || visual !== pedestalVisual) {
       syncModeVisual(entity, dtFrame, game.phase === 'battle');
+      // Sword Tanks (sword-tanks-281): the blade where the barrel was, a casemate's on its roof post at the presented lay
+      syncSwordBlade(visual.root, entity.spec.armor as unknown as ArmorModel, game.ruleset?.sword,
+        entity.team === (player()?.team ?? 'player'), presented.turretYaw ?? 0, presented.gunPitch ?? 0);
     }
     // the air spin's burn (thrust-flips-277): its plumes ride the hull's root, its fire and smoke the vehicle FX's
     const plumes = game.phase === 'battle' ? thrusterPlumes() : null;
@@ -642,6 +649,9 @@ export function createBattlePresentationRuntime({
     prepareModeEnergy(entity) {
       const tank = entity as TankEntity;
       if (tank.state && tank.visual) syncModeEnergy(tank, 0, true);
+      // Sword Tanks: the blade goes on before the staging compiles the tank's programs and prepares its far LOD, so the
+      // far stand-ins carry the blade and not the hidden barrel
+      if (tank.visual) armSwordBlade(tank.visual.root, tank.spec.armor as unknown as ArmorModel, game.ruleset?.sword);
     },
 
     captureSoloPoses() {

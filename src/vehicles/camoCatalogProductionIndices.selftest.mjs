@@ -102,8 +102,8 @@ assert.deepEqual(now.ids.slice(baseline.ids.length), ['paint_m6_linebacker', ...
   'paint_magach3', 'paint_magach6b', 'paint_magach7c', 'paint_x1_pioneiro',
   'paint_semel', 'paint_olifant_mk1b', 'paint_olifant_mk1', 'paint_olifant_mk1a', 'paint_leopard_as1', 'paint_m113a1_fsv', 'paint_m113a1_mrv',
   'paint_tunguska_m', 'paint_pantsir_s1', 'paint_object292',
-  'paint_olifant_mk1b_2', 'sig_bm_oplot_m', 'sig_bm_oplot_t'],
-  'only the M6 Linebacker paint, the release-233 Signatures, the Type 10 Kaitaku paint, the Christian II paint, the 262 Oplot paints, both Challenger 3 TD paints, the T-84U 2000 three-tone and the three PT-84 paints (262), then the release-265 Signatures and the Centurion family\'s three paints (Sho\'t Kal, Olifant Mk 2, Mk 5/1), then the Danish coats, the Challenger 1 paints, the Brazilian coats and the Danish and Bundeswehr/JGSDF M41 and CV9035 DK coats (266), then the 267 coats and the original BMPT Terminator\'s three-tone, then the 269 plain-coat pass and the South Africa and Australia lines, then the Tunguska-M\'s and the Pantsir-S1\'s coats (270), then the Object 292\'s Kubinka three-tone (272), then the Olifant Mk 1B\'s repaint (273), then the Oplot-M\'s and Oplot-T\'s Ukrainian Signatures (275), append, after GT');
+  'paint_olifant_mk1b_2', 'sig_bm_oplot_m', 'sig_bm_oplot_t', 'paint_leo1a3dk', 'paint_leo1a5dk'],
+  'only the M6 Linebacker paint, the release-233 Signatures, the Type 10 Kaitaku paint, the Christian II paint, the 262 Oplot paints, both Challenger 3 TD paints, the T-84U 2000 three-tone and the three PT-84 paints (262), then the release-265 Signatures and the Centurion family\'s three paints (Sho\'t Kal, Olifant Mk 2, Mk 5/1), then the Danish coats, the Challenger 1 paints, the Brazilian coats and the Danish and Bundeswehr/JGSDF M41 and CV9035 DK coats (266), then the 267 coats and the original BMPT Terminator\'s three-tone, then the 269 plain-coat pass and the South Africa and Australia lines, then the Tunguska-M\'s and the Pantsir-S1\'s coats (270), then the Object 292\'s Kubinka three-tone (272), then the Olifant Mk 1B\'s repaint (273), then the Oplot-M\'s and Oplot-T\'s Ukrainian Signatures (275), then the Leopard 1 DKs\' own coats (280), append, after GT');
 assert.deepEqual(now.catalog.slice(0, baseline.catalog.length), baseline.catalog, 'the garage picker lists production\'s schemes in order');
 assert.deepEqual(now.catalog.slice(baseline.catalog.length), ['paint_m6_linebacker', ...RELEASE_233_SIGNATURES, 'paint_type10_dozer', 'paint_christian2',
   'paint_bm_oplot_m', 'paint_bm_oplot_t',
@@ -116,7 +116,7 @@ assert.deepEqual(now.catalog.slice(baseline.catalog.length), ['paint_m6_lineback
   'paint_magach3', 'paint_magach6b', 'paint_magach7c', 'paint_x1_pioneiro',
   'paint_semel', 'paint_olifant_mk1b', 'paint_olifant_mk1', 'paint_olifant_mk1a', 'paint_leopard_as1', 'paint_m113a1_fsv', 'paint_m113a1_mrv',
   'paint_tunguska_m', 'paint_pantsir_s1', 'paint_object292',
-  'paint_olifant_mk1b_2', 'sig_bm_oplot_m', 'sig_bm_oplot_t']);
+  'paint_olifant_mk1b_2', 'sig_bm_oplot_m', 'sig_bm_oplot_t', 'paint_leo1a3dk', 'paint_leo1a5dk']);
 
 // Every production id, as a saved selection, paints the same scheme (label, preset recipe and the resolved visual on
 // ten reference hulls: US, Russian, German, British, Chinese, Korean, IDF, X-series and brand).
@@ -167,17 +167,14 @@ const ADDED_SINCE_PRODUCTION = ['type10_dozer', 'christian2', 'challenger3_td', 
   // release 270: the Tunguska-M and the Pantsir-S1 each in its own Russian coat (owner 2026-11-05: "tunguska and
   // pantsir need camos")
   'tunguska_m', 'pantsir_s1',
+  // release 280 (Kevin 2026-12-01: "keep todays camo as a unique camo"): the Leopard 1A3 DK's banded olive drab and the
+  // 1A5 DK's 1990s three-tone, each its own named paint by the owner's call (camoPolicy.ts OWNER_OWN_PAINT_TANK_IDS)
+  'leo1a3dk', 'leo1a5dk',
   // (release 272 put the Object 292 here in its own Kubinka three-tone; 275 repaints it, ADDED_IN_REPAINT below)
 ];
 // Release 267: the Danish Leopard 2A7 DK in its own coat under the Barracuda cover and the Centurion Mk 5/2 DK in its
 // 1980s three-tone, appended after 266's; then the Japan line's Type 90 (B) in its JGSDF two-tone;
 // then the original BMPT Terminator in its Engineering Technologies 2012 three-tone desert.
-// Release 266: the Leopard 1A3 DK's olive drab, the 1A5 DK's 1990s three-tone and the X1's grey olive drab sit within a
-// shade of a named preset, so no authored paint of their own: Denmark and Brazil have no national Factory coat, and they
-// paint their spec's coat.
-// (269: the 1A3 DK's olive drab now under black and earth bands, still within a shade of a named preset; the X1 has its
-// own paint, above)
-const ADDED_IN_SPEC_COAT = ['leo1a3dk', 'leo1a5dk'];
 // Release 266: the US M41A3 and the T49 wear the US Factory coat (the owner's 2026-10-22 rule for plain coats).
 // Release 268: the Flakpanzer Gepard 1A2 wears Germany's Factory coat with the Leopard 1A5 whose hull it rides.
 // Release 269: the Type 87 wears Japan's Factory coat with the Type 74 and the Type 90, the Lvkv 9040 Sweden's with the CV90.
@@ -189,7 +186,10 @@ const ADDED_IN_NATION_COAT = { m41a3: 'service_usa_desert', t49: 'service_usa_de
   m163_vads: 'service_usa_desert',
   // 269: the 152 mm line: the Object 195 and the T-14 152 in the T-14's Russian service digital (272: the Object 292 has
   // its own paint, above; the Molot wears the Pantsir-S1's, below)
-  object195: 'service_t90m', t14_152: 'service_t90m' };
+  object195: 'service_t90m', t14_152: 'service_t90m',
+  // polish-trio-281: the heavy cast Polish concept wears Poland's Factory coat with the Husarz and Wilk
+  t80u_irbis: 'service_pl01', t72b3m_szabla: 'service_pl01',
+  t72b3_baszta: 'service_pl01' };
 // (266: the Ukrainian CV9040C wears Ukraine's Bradley service coat, the national Factory coat for its IFVs)
 // Added since production in a donor's coat: the tank's stock is its donor's (release 262: the T-55A wears the T-62
 // obr. 1975's Soviet stock; the true T-64s wear their kept siblings' coats, the T-64BV the T-64BV1's, the T-64B1V mod.
@@ -245,12 +245,11 @@ const RETIRED_SINCE_PRODUCTION = ['type90'];
 assert.equal(resolveTankId('type90'), 'type90a', 'the STC-1 resolves to the STC-2');
 assert.equal(Object.keys(now.tanks).length, Object.keys(baseline.tanks).length - RETIRED_SINCE_PRODUCTION.length + ADDED_SINCE_PRODUCTION.length
   + Object.keys(ADDED_IN_DONOR_COAT).length + ADDED_WITH_SIGNATURE.length + Object.keys(ADDED_IN_EXISTING_COAT).length
-  + Object.keys(ADDED_WEARING_PRODUCTION_PAINT).length + ADDED_IN_SPEC_COAT.length + Object.keys(ADDED_IN_NATION_COAT).length
+  + Object.keys(ADDED_WEARING_PRODUCTION_PAINT).length + Object.keys(ADDED_IN_NATION_COAT).length
   + Object.keys(ADDED_IN_REPAINT).length,
   'the same fleet, plus the tanks added since');
 for (const id of ADDED_WITH_SIGNATURE) assert.equal(now.tanks[id]?.stock, `sig_${id}`, `${id} wears its own Signature`);
 for (const [id, coat] of Object.entries(ADDED_IN_NATION_COAT)) assert.equal(now.tanks[id]?.stock, coat, `${id} wears ${coat}`);
-for (const id of ADDED_IN_SPEC_COAT) assert.equal(now.tanks[id]?.stock, null, `${id} paints its spec's coat`);
 for (const id of ADDED_SINCE_PRODUCTION) assert.equal(now.tanks[id]?.stock, `paint_${id}`, `${id} wears its own stock paint`);
 for (const [id, donor] of Object.entries(ADDED_IN_DONOR_COAT)) assert.equal(now.tanks[id]?.stock, now.tanks[donor]?.stock, `${id} wears ${donor}'s stock`);
 for (const [id, stock] of Object.entries(ADDED_IN_EXISTING_COAT)) assert.equal(now.tanks[id]?.stock, stock, `${id} wears ${stock}`);

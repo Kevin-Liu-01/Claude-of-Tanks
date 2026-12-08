@@ -68,13 +68,15 @@ assert.deepEqual(leaked, [], 'no recorded call is taken from the runtime unwrapp
 
 // the round trip: each recorded call as main.ts makes it, recorded, through the ACTIONS section's JSON, then replayed
 const liveGame = { id: 'live' }, otherGame = { id: 'other' }, replayGame = { id: 'replay' };
-/** main.ts's call of each recorded rule (the tutorial's ports and the proving controls). */
+/** main.ts's call of each recorded rule (the tutorial's ports, the proving controls and the debug surface's clock). */
 const LIVE = {
   cueTrainingActor: (game) => [game, 'sentry3', true],
   setTrainingCheckpoint: (game) => [game, -326.15, 30.115],
   finishTrainingBattle: (game) => [game],
   resetProvingRange: (game) => [game],
   setProvingTargetsMoving: (game) => [game, true],
+  // (replay-drift-281) the debug surface's clock, a fractional limit through the JSON as it was set
+  setBattleTimeLimit: (game) => [game, 38.75],
 };
 assert.deepEqual(Object.keys(LIVE).sort(), [...RECORDED_BATTLE_RULES].sort(), 'the round trip covers every recorded call');
 const shape = (args, game) => args.map((value) => (value === game ? 'game' : value));

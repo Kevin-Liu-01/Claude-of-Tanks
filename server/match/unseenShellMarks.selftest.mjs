@@ -23,13 +23,13 @@
 //      A list once returned is never written again; churn makes a new one per change.
 // Run with: node server/match/unseenShellMarks.selftest.mjs (it runs itself again under --expose-gc for section 4)
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from '../../tools/receipt-child.mjs';
 import { fileURLToPath } from 'node:url';
 import v8 from 'node:v8';
 
 if (!globalThis.gc) {
   // section 4 weighs new-space bytes after a full GC: the receipt runs itself again with the GC exposed
-  const child = spawnSync(process.execPath, ['--expose-gc', fileURLToPath(import.meta.url)], { stdio: 'inherit', timeout: 300_000 });
+  const child = spawnBudgeted(process.execPath, ['--expose-gc', fileURLToPath(import.meta.url)], { stdio: 'inherit', budgetS: 300 });
   if (child.error) throw child.error;
   process.exit(child.status ?? 1);
 }

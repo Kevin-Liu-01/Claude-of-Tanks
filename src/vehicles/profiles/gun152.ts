@@ -55,11 +55,20 @@ export function build152Gun(P: GunPort, gun: Gun152Measures): void {
   const { len, r, baseR, sleeve, evac } = gun;
   KIT.buildGun(P, { len, r, baseR, sleeve: false, collar: true, evac, evacR: 1.48 });
   const seg = P.q ? 28 : 12;
+  // A clamp band never runs inside buildGun's muzzle reference collar (r 1.35r, 90 mm long, centred len - 0.55), which
+  // is wider: the part of a band inside it is cut away, and a band left under 10 mm is the collar's to clamp
+  // (gun-collar-fleet-280: the LP-83's last band ran 46 mm and the 2A83's 10 mm inside it).
+  const collarBack = len - 0.595, collarFront = len - 0.505;
+  const band = (zc: number): void => {
+    let lo = zc - 0.025, hi = zc + 0.025;
+    if (hi > collarBack && lo < collarFront) [lo, hi] = hi - collarFront >= collarBack - lo ? [collarFront, hi] : [lo, collarBack];
+    if (hi - lo >= 0.01) P.add('gunDark', xform(cylZ(r * 1.27, hi - lo, seg), 0, 0, (lo + hi) / 2));
+  };
   for (const [a, b] of sleeve) {
     const z0 = a * len, z1 = b * len;
     // each section a little proud of the tube, clamped at both ends by a dark band
     P.add('gun', xform(cylZ(r * 1.2, z1 - z0, seg), 0, 0, (z0 + z1) / 2));
-    P.add('gunDark', xform(cylZ(r * 1.27, 0.05, seg), 0, 0, z0 + 0.03));
-    P.add('gunDark', xform(cylZ(r * 1.27, 0.05, seg), 0, 0, z1 - 0.03));
+    band(z0 + 0.03);
+    band(z1 - 0.03);
   }
 }

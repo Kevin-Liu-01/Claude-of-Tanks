@@ -893,6 +893,10 @@
    "name": "T-72B3 Bastion-M",
    "card": "/brand/og-r2/tanks/t72b3_bastion_m-card.jpg"
   },
+  "t72b3_baszta": {
+   "name": "T-72B3 Baszta",
+   "card": null
+  },
   "t72b3_qilin": {
    "name": "T-72B3 Qilin",
    "card": "/brand/og-r2/tanks/t72b3_qilin-card.jpg"
@@ -936,6 +940,10 @@
   "t72b3m_kunlun": {
    "name": "T-72B3M Kunlun",
    "card": "/brand/og-r2/tanks/t72b3m_kunlun-card.jpg"
+  },
+  "t72b3m_szabla": {
+   "name": "T-72B3M Szabla",
+   "card": null
   },
   "t72b3m_wilk": {
    "name": "T-72B3M Wilk",
@@ -984,6 +992,10 @@
   "t80u_husarz": {
    "name": "T-80U Husarz",
    "card": "/brand/og-r2/tanks/t80u_husarz-card.jpg"
+  },
+  "t80u_irbis": {
+   "name": "T-80U Irbis",
+   "card": null
   },
   "t80u_kursk": {
    "name": "T-80U Kursk",

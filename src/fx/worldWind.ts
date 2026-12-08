@@ -1,9 +1,13 @@
 /**
  * (EF.12, MASTER 94: "three different winds") the presentation's one surface wind (m/s, world xz): the scene's published
- * surface wind (scene.userData.surfaceWind) when a map sets one, else the cloud layer's wind aloft brought down to the
- * ground (its direction, 0.4 of its speed within 1.2..4.5 m/s), else a fixed lean. The volume media drift on it and the
- * pooled smoke columns lean and drift along it (effects.ts, at their own share of its speed), so a wreck's column, a
- * burst's dust and the clouds over them all go the same way on a map.
+ * surface wind (scene.userData.surfaceWind), else the cloud layer's wind aloft brought down to the ground (its direction,
+ * 0.4 of its speed within 1.2..4.5 m/s), else a fixed lean. The volume media drift on it and the pooled smoke columns lean
+ * and drift along it (effects.ts, at their own share of its speed).
+ *
+ * (281 follow-up, Kevin's ruling: smoke follows the trees) Every map's sky publishes it: its scene wind's surface wind
+ * (engine/cloudPresets.ts skySurfaceWind, world/sceneWind.ts), the wind the trees and the grass sway on. Before, nothing
+ * published it and the media took the cloud layer's wind, veered 25° from the trees' and slower: two wind fields near the
+ * ground. The veer now stays aloft; the wind-aloft branch only serves a sky without a scene wind (the Garage, a stub).
  *
  * The smoke screens keep the simulation's own wind (sim/smokeScreen.ts SMOKE_WIND_X/Z): the screen's sight block is
  * authoritative and the same on every client, so its presentation follows the simulation, not the scene.
@@ -25,16 +29,23 @@ interface WindSceneData {
   volumetricClouds?: { currentPreset?: { windDirRad?: number; windSpeed?: number } | null } | null;
 }
 
-/** Bring worldWind up to the scene's wind (allocation-free); the fallback with no scene or no wind published. */
-export function refreshWorldWind(sceneData: WindSceneData | null | undefined): void {
+/** The surface wind a scene's data gives, into `out` (allocation-free); the fallback with no scene or no wind published.
+ *  (281) Pure, so tools/media-r5/fx-veil.mjs drifts its model of a take's media on the same rule. */
+export function surfaceWindOf<T extends { x: number; z: number }>(sceneData: WindSceneData | null | undefined, out: T): T {
   const surface = sceneData?.surfaceWind;
   const preset = sceneData?.volumetricClouds?.currentPreset;
   if (surface && Number.isFinite(surface.x) && Number.isFinite(surface.z)) {
-    worldWind.x = surface.x; worldWind.z = surface.z;
+    out.x = surface.x; out.z = surface.z;
   } else if (preset && Number.isFinite(preset.windDirRad) && Number.isFinite(preset.windSpeed)) {
     const speed = groundWindFromAloft(preset.windSpeed as number), a = preset.windDirRad as number;
-    worldWind.x = Math.cos(a) * speed; worldWind.z = Math.sin(a) * speed;
+    out.x = Math.cos(a) * speed; out.z = Math.sin(a) * speed;
   } else {
-    worldWind.x = FALLBACK_X; worldWind.z = FALLBACK_Z;
+    out.x = FALLBACK_X; out.z = FALLBACK_Z;
   }
+  return out;
+}
+
+/** Bring worldWind up to the scene's wind (allocation-free); the fallback with no scene or no wind published. */
+export function refreshWorldWind(sceneData: WindSceneData | null | undefined): void {
+  surfaceWindOf(sceneData, worldWind);
 }

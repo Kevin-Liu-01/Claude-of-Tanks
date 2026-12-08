@@ -19,13 +19,15 @@ import { Listeners } from '../transport/transport.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
 import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { signSeatToken } from '../../../server/match/seatToken.ts';
+import { waitFor, watchdog } from '../../../tools/receipt-wait.mjs';
 
-const watchdog = setTimeout(() => { console.error('matchSessionHandOff.selftest: stuck'); process.exit(1); }, 60_000);
-watchdog.unref();
+// (arch-38) the whole receipt's guard counts the time it had (tools/receipt-wait.mjs; STARVED past its wall cap)
+watchdog(60_000, () => { console.error('matchSessionHandOff.selftest: stuck'); process.exit(1); });
 const memoryGuard = setInterval(() => { if (process.memoryUsage().rss > 1.5e9) { console.error('matchSessionHandOff.selftest: RSS past 1.5 GB'); process.exit(1); } }, 200);
 memoryGuard.unref();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (predicate, label, timeoutMs = 10_000) => { const started = Date.now(); while (!predicate()) { if (Date.now() - started > timeoutMs) throw new Error(`timeout: ${label}`); await sleep(10); } };
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (predicate, label, budgetMs = 10_000) => waitFor(predicate, { label, budgetMs, pollMs: 10 });
 
 function scriptedTransport() {
   const frames = new Listeners();

@@ -22,6 +22,7 @@ import { interiorFillSurface } from './interiorFillSurface.ts';
 import { applyInteriorFills, drawnFillTriangles, interiorFillSpans, interiorFillTriangleCounts } from './interiorFills.ts';
 import { INTERIOR_FILL_GROUP_LOADERS } from './interiorFillLoaders.generated.ts';
 import { FLEET_GROUP_BY_ID } from './fleetManifest.ts';
+import { createFleetCarryRows } from '../../tools/fleet-carry.mjs';
 
 const COMPONENTS = ['hull', 'turret', 'gun'];
 
@@ -243,80 +244,93 @@ const material = new THREE.MeshBasicMaterial();
 const total = { records: 0, components: 0, boxes: 0, closed: 0, drawn: 0, surfaceDrawn: 0, rectangleRegions: 0, ms: 0 };
 let largest = { id: '', saved: 0 };
 const rigged = new Set(['leo2a6_ua', 't90sm_2013', 'm1a2_abrams']);
+// fleet-reds-281: a failing record no longer stops the records after it (nor the fleet share below); each record is a row
+// `surface <id>` and the fleet's drawn share a row `triangleShare fleet` sized by drawn / closed, judged against the named
+// carries (tools/fleet-carry.mjs, docs/geometry-gate/fleet-carry.json)
+const rows = createFleetCarryRows('interiorFillSurface', { audits: ['surface', 'triangleShare'] });
 for (const [id, record] of Object.entries(records).sort(([a], [b]) => a.localeCompare(b))) {
-  total.records++;
-  // the factory's attach path, on rigs at the origin (the mesh frame is the tank frame) and, for a few tanks, on a
-  // scaled, offset, turned rig as profiles carry them; and the geometry-only build's closed boxes
-  const builds = [['origin', false], ['closed', true]];
-  if (rigged.has(id)) builds.push(['rig', false]);
-  const meshes = {};
-  const disposables = [];
-  for (const [build, closed] of builds) {
-    const rigs = { hull: new THREE.Group(), turret: new THREE.Group(), gun: new THREE.Group() };
-    rigs.hull.add(rigs.turret); rigs.turret.add(rigs.gun);
-    if (build === 'rig') {
-      rigs.hull.scale.setScalar(1.037); rigs.turret.position.set(0.013, 1.71, -0.42); rigs.turret.rotation.y = 0.3;
-      rigs.gun.position.set(0, 0.27, 1.1); rigs.gun.rotation.x = -0.05;
+  rows.measure('surface', id);
+  try {
+    total.records++;
+    // the factory's attach path, on rigs at the origin (the mesh frame is the tank frame) and, for a few tanks, on a
+    // scaled, offset, turned rig as profiles carry them; and the geometry-only build's closed boxes
+    const builds = [['origin', false], ['closed', true]];
+    if (rigged.has(id)) builds.push(['rig', false]);
+    const meshes = {};
+    const disposables = [];
+    for (const [build, closed] of builds) {
+      const rigs = { hull: new THREE.Group(), turret: new THREE.Group(), gun: new THREE.Group() };
+      rigs.hull.add(rigs.turret); rigs.turret.add(rigs.gun);
+      if (build === 'rig') {
+        rigs.hull.scale.setScalar(1.037); rigs.turret.position.set(0.013, 1.71, -0.42); rigs.turret.rotation.y = 0.3;
+        rigs.gun.position.set(0, 0.27, 1.1); rigs.gun.rotation.x = -0.05;
+      }
+      const counts = applyInteriorFills({ specId: id, hullG: rigs.hull, turretG: rigs.turret, gunG: rigs.gun, material, disposables, record, closed });
+      for (const component of COMPONENTS) {
+        const spans = interiorFillSpans(record, component);
+        assert.equal(counts[component], spans.length / 6, `${id} ${component} ${build}: every box attached`);
+        meshes[`${component}:${build}`] = rigs[component].children.find((child) => child.name === `${component}InteriorFill`) ?? null;
+      }
     }
-    const counts = applyInteriorFills({ specId: id, hullG: rigs.hull, turretG: rigs.turret, gunG: rigs.gun, material, disposables, record, closed });
+    let saved = 0;
     for (const component of COMPONENTS) {
+      if (!record[component]) continue;
       const spans = interiorFillSpans(record, component);
-      assert.equal(counts[component], spans.length / 6, `${id} ${component} ${build}: every box attached`);
-      meshes[`${component}:${build}`] = rigs[component].children.find((child) => child.name === `${component}InteriorFill`) ?? null;
-    }
-  }
-  let saved = 0;
-  for (const component of COMPONENTS) {
-    if (!record[component]) continue;
-    const spans = interiorFillSpans(record, component);
-    const boxes = spans.length / 6;
-    assert.equal(voxels(spans).overlaps, 0, `${id} ${component}: fill boxes are disjoint`);
-    const started = performance.now();
-    const surface = interiorFillSurface(spans);
-    total.ms += performance.now() - started;
-    assert.ok(surface, `${id} ${component}: the boxes bound a lattice solid`);
-    checkSurface(spans, surface, `${id} ${component}`);
-    total.rectangleRegions += surface.rectangleRegions;
-    const useSurface = surface.faces.length < 12 * boxes;
-    const drawn = useSurface ? surface.faces.length : 12 * boxes;
-    assert.equal(drawnFillTriangles(spans), drawn, `${id} ${component}: the drawn count is the cheaper mesh`);
-    assert.equal(interiorFillTriangleCounts(record, component).drawn, drawn);
-    const reference = closedMesh(record, spans);
-    // the closed boxes, bit for bit, wherever they are drawn
-    for (const build of useSurface ? ['closed'] : ['closed', 'origin']) {
-      const mesh = meshes[`${component}:${build}`];
-      const pos = new Uint32Array(mesh.geometry.getAttribute('position').array.buffer), nor = new Uint32Array(mesh.geometry.getAttribute('normal').array.buffer);
-      const refPos = new Uint32Array(reference.positions.buffer), refNor = new Uint32Array(reference.normals.buffer);
-      assert.equal(pos.length, refPos.length, `${id} ${component} ${build}: the closed boxes' 36 vertices a box`);
-      for (let i = 0; i < pos.length; i++) if (pos[i] !== refPos[i] || nor[i] !== refNor[i]) assert.fail(`${id} ${component} ${build}: closed boxes differ from the shipped mesher at float ${i}`);
-    }
-    if (useSurface) {
-      // the surface mesh: each lattice point at origin + index * voxel, the face's normal, edges shared on the bits
-      const mesh = meshes[`${component}:origin`];
-      const pos = mesh.geometry.getAttribute('position').array, nor = mesh.geometry.getAttribute('normal').array;
-      assert.equal(pos.length, surface.corners.length, `${id} ${component}: three vertices a surface triangle`);
-      for (let i = 0; i < pos.length; i++) {
-        if (pos[i] !== Math.fround(record.o[i % 3] + surface.corners[i] * record.v)) assert.fail(`${id} ${component}: vertex ${i} is not its lattice point`);
+      const boxes = spans.length / 6;
+      assert.equal(voxels(spans).overlaps, 0, `${id} ${component}: fill boxes are disjoint`);
+      const started = performance.now();
+      const surface = interiorFillSurface(spans);
+      total.ms += performance.now() - started;
+      assert.ok(surface, `${id} ${component}: the boxes bound a lattice solid`);
+      checkSurface(spans, surface, `${id} ${component}`);
+      total.rectangleRegions += surface.rectangleRegions;
+      const useSurface = surface.faces.length < 12 * boxes;
+      const drawn = useSurface ? surface.faces.length : 12 * boxes;
+      assert.equal(drawnFillTriangles(spans), drawn, `${id} ${component}: the drawn count is the cheaper mesh`);
+      assert.equal(interiorFillTriangleCounts(record, component).drawn, drawn);
+      const reference = closedMesh(record, spans);
+      // the closed boxes, bit for bit, wherever they are drawn
+      for (const build of useSurface ? ['closed'] : ['closed', 'origin']) {
+        const mesh = meshes[`${component}:${build}`];
+        const pos = new Uint32Array(mesh.geometry.getAttribute('position').array.buffer), nor = new Uint32Array(mesh.geometry.getAttribute('normal').array.buffer);
+        const refPos = new Uint32Array(reference.positions.buffer), refNor = new Uint32Array(reference.normals.buffer);
+        assert.equal(pos.length, refPos.length, `${id} ${component} ${build}: the closed boxes' 36 vertices a box`);
+        for (let i = 0; i < pos.length; i++) if (pos[i] !== refPos[i] || nor[i] !== refNor[i]) assert.fail(`${id} ${component} ${build}: closed boxes differ from the shipped mesher at float ${i}`);
       }
-      for (let t = 0; t < surface.faces.length; t++) {
-        const axis = surface.faces[t] >> 1, sign = surface.faces[t] & 1 ? -1 : 1;
-        for (let c = 0; c < 9; c++) if (nor[9 * t + c] !== (c % 3 === axis ? sign : 0)) assert.fail(`${id} ${component}: triangle ${t} normal`);
+      if (useSurface) {
+        // the surface mesh: each lattice point at origin + index * voxel, the face's normal, edges shared on the bits
+        const mesh = meshes[`${component}:origin`];
+        const pos = mesh.geometry.getAttribute('position').array, nor = mesh.geometry.getAttribute('normal').array;
+        assert.equal(pos.length, surface.corners.length, `${id} ${component}: three vertices a surface triangle`);
+        for (let i = 0; i < pos.length; i++) {
+          if (pos[i] !== Math.fround(record.o[i % 3] + surface.corners[i] * record.v)) assert.fail(`${id} ${component}: vertex ${i} is not its lattice point`);
+        }
+        for (let t = 0; t < surface.faces.length; t++) {
+          const axis = surface.faces[t] >> 1, sign = surface.faces[t] & 1 ? -1 : 1;
+          for (let c = 0; c < 9; c++) if (nor[9 * t + c] !== (c % 3 === axis ? sign : 0)) assert.fail(`${id} ${component}: triangle ${t} normal`);
+        }
+        assert.equal(unmatchedBitEdges(pos), 0, `${id} ${component}: the float32 mesh shares every edge's endpoints`);
+        if (rigged.has(id)) assert.equal(unmatchedBitEdges(meshes[`${component}:rig`].geometry.getAttribute('position').array), 0,
+          `${id} ${component}: still shared through a scaled, offset, turned rig`);
+        total.surfaceDrawn++;
       }
-      assert.equal(unmatchedBitEdges(pos), 0, `${id} ${component}: the float32 mesh shares every edge's endpoints`);
-      if (rigged.has(id)) assert.equal(unmatchedBitEdges(meshes[`${component}:rig`].geometry.getAttribute('position').array), 0,
-        `${id} ${component}: still shared through a scaled, offset, turned rig`);
-      total.surfaceDrawn++;
+      total.components++; total.boxes += boxes; total.closed += 12 * boxes; total.drawn += drawn; saved += 12 * boxes - drawn;
     }
-    total.components++; total.boxes += boxes; total.closed += 12 * boxes; total.drawn += drawn; saved += 12 * boxes - drawn;
-  }
-  assert.equal(interiorFillTriangleCounts(record).drawn, interiorFillTriangleCounts(record).closed - saved, `${id}: record counts agree`);
-  if (saved > largest.saved) largest = { id, saved };
-  for (const resource of disposables) resource.dispose();
+    assert.equal(interiorFillTriangleCounts(record).drawn, interiorFillTriangleCounts(record).closed - saved, `${id}: record counts agree`);
+    if (saved > largest.saved) largest = { id, saved };
+    for (const resource of disposables) resource.dispose();
+  } catch (error) { rows.fail('surface', id, error); }
 }
 // the surface is live: on 2026-10-16 it removed 18.1 % of the fleet's fill triangles, conforming
-assert.ok(total.drawn <= 0.85 * total.closed, `the surface removes at least 15 % of fill triangles (${total.drawn} of ${total.closed})`);
+rows.measure('triangleShare', 'fleet');
+if (!(total.drawn <= 0.85 * total.closed)) {
+  rows.fail('triangleShare', 'fleet', Object.assign(new assert.AssertionError({
+    message: `the surface removes at least 15 % of fill triangles (${total.drawn} of ${total.closed})` }),
+  { size: +(total.drawn / total.closed).toFixed(4) }));
+}
+const { carried } = rows.judge();
 console.log(`interior-fill surface: ${total.records} records, ${total.components} components (${total.surfaceDrawn} drawn as the surface, `
   + `${total.rectangleRegions} holed regions cut into rectangles), ${total.boxes} boxes; fill triangles ${total.closed} -> ${total.drawn} `
   + `(-${total.closed - total.drawn}, ${(100 * (total.closed - total.drawn) / total.closed).toFixed(2)} %), largest cut ${largest.id} -${largest.saved}; `
   + `mesher ${total.ms.toFixed(0)} ms`);
-console.log('interiorFillSurface selftest PASS');
+console.log(`interiorFillSurface selftest PASS (${carried} carried red)`);

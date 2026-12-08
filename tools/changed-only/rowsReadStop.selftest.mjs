@@ -29,6 +29,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { holdsWithin } from '../receipt-wait.mjs';
 
 const repo = resolve(import.meta.dirname, '../..');
 const base = mkdtempSync(join(tmpdir(), 'cot-rows-read-stop-'));
@@ -39,11 +40,8 @@ const put = (rel, text) => { mkdirSync(dirname(join(base, rel)), { recursive: tr
 /** The stand-in's log: one `<pid> <ppid>` line per read it started. */
 const readsOf = (file) => (existsSync(file) ? readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((line) => line.split(' ').map(Number)) : []);
 const remember = (file) => { for (const [pid, ppid] of readsOf(file)) { started.add(pid); started.add(ppid); } };
-async function until(test, ms, step = 25) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) { if (test()) return true; await sleep(step); }
-  return test();
-}
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = async (test, ms, step = 25) => (await holdsWithin(test, ms, { pollMs: step })) || Boolean(test());
 
 // The fixture fleet: two ids, two CPU steps. src/vehicles/fleetRegistration.ts is the first module rows-child imports
 // (tools/changed-only/rows-child.mjs): with COT_ROWS_STANDIN_LOG set it logs its pid and parent and sleeps, the rows

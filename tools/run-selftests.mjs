@@ -128,6 +128,8 @@ export const SELFTEST_DECLARED_INPUTS = Object.freeze(Object.fromEntries([
   'tools/chain-lifecycle.mjs',
   // round 2 U38: the chain's GPU holds go through the one hold wrapper (chain-lifecycle runInCaptureHold) and its Vite child
   'tools/capture-hold.mjs', 'tools/vite-child.mjs',
+  // arch-38: capture-hold's ready wait judges a timeout STARVED on the starvation meter (receipt-wait's StarvedError)
+  'tools/receipt-wait.mjs', 'tools/starvation-meter.mjs', 'tools/selftest-verdict.mjs',
   'tools/selftest-inputs.mjs', 'tools/id-list.mjs', 'tools/browser-id-chunks.mjs', 'tools/browser-id-caps.mjs',
   // arch-16 (T-graph-2): the graph resolves named inputs with the one resolver, resolveInputPath
   'tools/static-import-closure.mjs',

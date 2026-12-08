@@ -20,7 +20,7 @@
  * A kinetic strike (AP, APFSDS, autocannon AP, small arms) has no flash and no fireball: a spurt of soil along the
  * ricochet line, chunks, a small dust puff, sparks on rock and metal.
  *
- * Recipes draw ONLY from the context's seeded stream (the fx rng that Studio resetSeed and frozen captures pin) and
+ * Recipes draw ONLY from the context's seeded stream (C.rand: the effect's own volume media stream, fxStreams.ts fxMediaRng) and
  * write through the context's scratch records: nothing allocates per call.
  */
 import type { MunitionClass } from '../sim/destructionEvents.ts';
@@ -53,7 +53,7 @@ interface LightJet {
 }
 
 export interface BlastContext {
-  /** the shared seeded fx stream */
+  /** the effect's own volume media stream (effects.ts mediaRand; fxStreams.ts fxMediaRng replays it) */
   rand(): number;
   groundY(x: number, z: number): number;
   media(p: VolumePuff): void;

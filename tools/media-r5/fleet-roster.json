@@ -7241,5 +7241,2141 @@
    "en": "M48A3 Patton, Steinburg",
    "zh": "M48A3 Patton，斯泰因堡"
   }
+ },
+ {
+  "n": 288,
+  "id": "leopard-as1-cliffbridge",
+  "hero": "leopard_as1",
+  "nation": "Australia",
+  "era": "cold-war",
+  "map": "cliffbridge",
+  "time": "day",
+  "anchor": [
+   138,
+   -42
+  ],
+  "heading": 9,
+  "template": 23,
+  "action": "hold",
+  "lineup": [
+   "leopard_as1",
+   "centurion5_1_aus"
+  ],
+  "foes": [
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "paint_leopard_as1",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "A Leopard AS1 holds its ground at Aegis Crossing",
+   "zh": "一辆 Leopard AS1 在神盾渡口坚守阵地"
+  },
+  "short": {
+   "en": "Leopard AS1, Aegis Crossing",
+   "zh": "Leopard AS1，神盾渡口"
+  }
+ },
+ {
+  "n": 289,
+  "id": "m113a1-fsv-cliffbridge",
+  "hero": "m113a1_fsv",
+  "nation": "Australia",
+  "era": "cold-war",
+  "map": "cliffbridge",
+  "time": "day",
+  "anchor": [
+   -312,
+   228
+  ],
+  "heading": 349,
+  "template": 23,
+  "action": "hold",
+  "lineup": [
+   "m113a1_fsv",
+   "leopard_as1"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_m113a1_fsv",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An M113A1 FSV holds its ground at Aegis Crossing",
+   "zh": "一辆 M113A1 FSV 在神盾渡口坚守阵地"
+  },
+  "short": {
+   "en": "M113A1 FSV, Aegis Crossing",
+   "zh": "M113A1 FSV，神盾渡口"
+  }
+ },
+ {
+  "n": 290,
+  "id": "m113a1-mrv-whiteout",
+  "hero": "m113a1_mrv",
+  "nation": "Australia",
+  "era": "cold-war",
+  "map": "whiteout",
+  "time": "sunset",
+  "anchor": [
+   228,
+   273
+  ],
+  "heading": 194,
+  "template": 20,
+  "action": "returnFire",
+  "lineup": [
+   "m113a1_mrv",
+   "m113a1_fsv",
+   "centurion5_1_aus"
+  ],
+  "foes": [
+   "t62mv1_x",
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_m113a1_mrv",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "An M113A1 MRV returns fire across Whiteout Station at sunset",
+   "zh": "日落时分，一辆 M113A1 MRV 在白茫站还击"
+  },
+  "short": {
+   "en": "M113A1 MRV, Whiteout Station",
+   "zh": "M113A1 MRV，白茫站"
+  }
+ },
+ {
+  "n": 291,
+  "id": "m113as4-airfield",
+  "hero": "m113as4",
+  "nation": "Australia",
+  "era": "modern",
+  "map": "airfield",
+  "time": "day",
+  "anchor": [
+   -125,
+   -262
+  ],
+  "heading": 58.8,
+  "template": 24,
+  "action": "kill",
+  "lineup": [
+   "m113as4",
+   "m1a2_sepv3_aus",
+   "redback"
+  ],
+  "foes": [
+   "t72b3m_x",
+   "t72b3_x"
+  ],
+  "paint": [
+   "paint_leopard_as1",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An M113AS4 knocks out a T-72B3M at Kestrel Airfield",
+   "zh": "一辆 M113AS4 在红隼机场击毁一辆 T-72B3M"
+  },
+  "short": {
+   "en": "M113AS4, Kestrel Airfield",
+   "zh": "M113AS4，红隼机场"
+  }
+ },
+ {
+  "n": 292,
+  "id": "m1a1-aim-sa-aus-blackglass",
+  "hero": "m1a1_aim_sa_aus",
+  "nation": "Australia",
+  "era": "modern",
+  "map": "blackglass",
+  "time": "day",
+  "anchor": [
+   -267,
+   138
+  ],
+  "heading": 344,
+  "template": 27,
+  "action": "kill",
+  "lineup": [
+   "m1a1_aim_sa_aus",
+   "m113as4"
+  ],
+  "foes": [
+   "t90m_x",
+   "t72b3m_x"
+  ],
+  "paint": [
+   "paint_leopard_as1",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An M1A1 AIM SA knocks out a T-90M at Suzhou Creek",
+   "zh": "一辆 M1A1 AIM SA 在苏州河击毁一辆 T-90M"
+  },
+  "short": {
+   "en": "M1A1 AIM SA, Suzhou Creek",
+   "zh": "M1A1 AIM SA，苏州河"
+  }
+ },
+ {
+  "n": 293,
+  "id": "m1a2-sepv3-aus-coastal",
+  "hero": "m1a2_sepv3_aus",
+  "nation": "Australia",
+  "era": "modern",
+  "map": "coastal",
+  "time": "night",
+  "anchor": [
+   273,
+   -312
+  ],
+  "heading": 11,
+  "template": 38,
+  "action": "kill",
+  "lineup": [
+   "m1a2_sepv3_aus"
+  ],
+  "foes": [
+   "t80u_x",
+   "t90m_x"
+  ],
+  "paint": [
+   "paint_leopard_as1",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An M1A2 SEPv3 (Aus) knocks out a T-80U at Saltmere Bay at night",
+   "zh": "夜间，一辆 M1A2 SEPv3 (Aus) 在盐沼湾击毁一辆 T-80U"
+  },
+  "short": {
+   "en": "M1A2 SEPv3 (Aus), Saltmere Bay",
+   "zh": "M1A2 SEPv3 (Aus)，盐沼湾"
+  }
+ },
+ {
+  "n": 294,
+  "id": "redback-reservoir",
+  "hero": "redback",
+  "nation": "Australia",
+  "era": "modern",
+  "map": "reservoir",
+  "time": "morning",
+  "anchor": [
+   3,
+   -87
+  ],
+  "heading": 191,
+  "template": 39,
+  "action": "fires",
+  "lineup": [
+   "redback",
+   "m1a1_aim_sa_aus"
+  ],
+  "foes": [
+   "t90m_x",
+   "t72b3m_x"
+  ],
+  "paint": [
+   "paint_leopard_as1",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An AS21 Redback fires across Highland Reservoir in the morning",
+   "zh": "清晨，一辆 AS21 Redback 在高地水库开火"
+  },
+  "short": {
+   "en": "AS21 Redback, Highland Reservoir",
+   "zh": "AS21 Redback，高地水库"
+  }
+ },
+ {
+  "n": 295,
+  "id": "ee-t3-osorio-polders",
+  "hero": "ee_t3_osorio",
+  "nation": "Brazil",
+  "era": "modern",
+  "map": "polders",
+  "time": "day",
+  "anchor": [
+   363,
+   138
+  ],
+  "heading": 288,
+  "template": 19,
+  "action": "fires",
+  "lineup": [
+   "ee_t3_osorio",
+   "ee_t4_osorio"
+  ],
+  "foes": [
+   "t72b3_x",
+   "t90a_x"
+  ],
+  "paint": [
+   "paint_ee_t3_osorio",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An EE-T3 Osório fires across Tidegate Polders",
+   "zh": "一辆 EE-T3 Osório 在潮闸圩田开火"
+  },
+  "short": {
+   "en": "EE-T3 Osório, Tidegate Polders",
+   "zh": "EE-T3 Osório，潮闸圩田"
+  }
+ },
+ {
+  "n": 296,
+  "id": "ee-t4-osorio-ruinspires",
+  "hero": "ee_t4_osorio",
+  "nation": "Brazil",
+  "era": "modern",
+  "map": "ruinspires",
+  "time": "day",
+  "anchor": [
+   48,
+   318
+  ],
+  "heading": 5,
+  "template": 4,
+  "action": "column",
+  "lineup": [
+   "ee_t4_osorio",
+   "ee_t3_osorio"
+  ],
+  "foes": [
+   "t72b3m_x",
+   "t72b3_x",
+   "t90a_x"
+  ],
+  "paint": [
+   "paint_ee_t4_osorio",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An EE-T4 Osório leads the column through Ruinspires",
+   "zh": "一辆 EE-T4 Osório 率领纵队穿过废墟尖塔"
+  },
+  "short": {
+   "en": "EE-T4 Osório, Ruinspires",
+   "zh": "EE-T4 Osório，废墟尖塔"
+  }
+ },
+ {
+  "n": 297,
+  "id": "osorio-p1-skybridge",
+  "hero": "osorio_p1",
+  "nation": "Brazil",
+  "era": "cold-war",
+  "map": "skybridge",
+  "time": "golden",
+  "anchor": [
+   -87,
+   -222
+  ],
+  "heading": 12,
+  "template": 23,
+  "action": "hold",
+  "lineup": [
+   "osorio_p1",
+   "osorio_p2"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_osorio_p1",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An EE-T1 Osório (105) holds its ground at Skybridge Chasm in the evening light",
+   "zh": "傍晚，一辆 EE-T1 Osório (105) 在天桥裂谷坚守阵地"
+  },
+  "short": {
+   "en": "EE-T1 Osório (105), Skybridge Chasm",
+   "zh": "EE-T1 Osório (105)，天桥裂谷"
+  }
+ },
+ {
+  "n": 298,
+  "id": "osorio-p2-copper-mesa",
+  "hero": "osorio_p2",
+  "nation": "Brazil",
+  "era": "cold-war",
+  "map": "copper_mesa",
+  "time": "golden",
+  "anchor": [
+   -353.3,
+   -292.3
+  ],
+  "heading": 170.9,
+  "template": 29,
+  "action": "kill",
+  "lineup": [
+   "osorio_p2",
+   "tamoyo3"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_osorio_p2",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An EE-T1 Osório (120) knocks out a T-72B at Copper Mesa Mine in the evening light",
+   "zh": "傍晚，一辆 EE-T1 Osório (120) 在铜台地矿场击毁一辆 T-72B"
+  },
+  "short": {
+   "en": "EE-T1 Osório (120), Copper Mesa Mine",
+   "zh": "EE-T1 Osório (120)，铜台地矿场"
+  }
+ },
+ {
+  "n": 299,
+  "id": "tamoyo1-steppe",
+  "hero": "tamoyo1",
+  "nation": "Brazil",
+  "era": "cold-war",
+  "map": "steppe",
+  "time": "day",
+  "anchor": [
+   251.5,
+   258.1
+  ],
+  "heading": 357.6,
+  "template": 26,
+  "action": "onTheMove",
+  "lineup": [
+   "tamoyo1",
+   "x1_pioneiro"
+  ],
+  "foes": [
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "paint_tamoyo1",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "An MB-3 Tamoyo 1 fires on the move at Tarkhan Steppe",
+   "zh": "一辆 MB-3 Tamoyo 1 在塔尔罕草原行进间射击"
+  },
+  "short": {
+   "en": "MB-3 Tamoyo 1, Tarkhan Steppe",
+   "zh": "MB-3 Tamoyo 1，塔尔罕草原"
+  }
+ },
+ {
+  "n": 300,
+  "id": "tamoyo3-badlands",
+  "hero": "tamoyo3",
+  "nation": "Brazil",
+  "era": "cold-war",
+  "map": "badlands",
+  "time": "golden",
+  "anchor": [
+   288.6,
+   308.7
+  ],
+  "heading": 228,
+  "template": 24,
+  "action": "kill",
+  "lineup": [
+   "tamoyo3",
+   "x1_pioneiro",
+   "x1a2_carcara"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_tamoyo3",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An MB-3 Tamoyo 3 knocks out a T-72B at Redrock Divide in the evening light",
+   "zh": "傍晚，一辆 MB-3 Tamoyo 3 在红岩分界击毁一辆 T-72B"
+  },
+  "short": {
+   "en": "MB-3 Tamoyo 3, Redrock Divide",
+   "zh": "MB-3 Tamoyo 3，红岩分界"
+  }
+ },
+ {
+  "n": 301,
+  "id": "x1-pioneiro-titan-gorge",
+  "hero": "x1_pioneiro",
+  "nation": "Brazil",
+  "era": "cold-war",
+  "map": "titan_gorge",
+  "time": "golden",
+  "anchor": [
+   363,
+   -357
+  ],
+  "heading": 282,
+  "template": 19,
+  "action": "fires",
+  "lineup": [
+   "x1_pioneiro",
+   "x1a2_carcara",
+   "osorio_p1"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_x1_pioneiro",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A CCL X1 Pioneiro fires across Titan Gorge in the evening light",
+   "zh": "傍晚，一辆 CCL X1 Pioneiro 在泰坦峡谷开火"
+  },
+  "short": {
+   "en": "CCL X1 Pioneiro, Titan Gorge",
+   "zh": "CCL X1 Pioneiro，泰坦峡谷"
+  }
+ },
+ {
+  "n": 302,
+  "id": "x1a2-carcara-mangrove",
+  "hero": "x1a2_carcara",
+  "nation": "Brazil",
+  "era": "cold-war",
+  "map": "mangrove",
+  "time": "morning",
+  "anchor": [
+   -312,
+   273
+  ],
+  "heading": 3,
+  "template": 23,
+  "action": "hold",
+  "lineup": [
+   "x1a2_carcara",
+   "tamoyo3"
+  ],
+  "foes": [
+   "t62mv1_x",
+   "t72b_1987_x"
+  ],
+  "paint": [
+   "paint_x1a2_carcara",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "A CCL X1A2 Carcará holds its ground at Mangrove Reach in the morning",
+   "zh": "清晨，一辆 CCL X1A2 Carcará在红树林水道坚守阵地"
+  },
+  "short": {
+   "en": "CCL X1A2 Carcará, Mangrove Reach",
+   "zh": "CCL X1A2 Carcará，红树林水道"
+  }
+ },
+ {
+  "n": 303,
+  "id": "pgz09-titan-gorge",
+  "hero": "pgz09",
+  "nation": "China",
+  "era": "modern",
+  "map": "titan_gorge",
+  "time": "day",
+  "anchor": [
+   -42,
+   -42
+  ],
+  "heading": 70,
+  "template": 4,
+  "action": "column",
+  "lineup": [
+   "pgz09",
+   "ztz100",
+   "t80u_yun"
+  ],
+  "foes": [
+   "m1a2_x",
+   "type10_x",
+   "k2_x"
+  ],
+  "paint": [
+   "sig_ztz100_x",
+   "service_usa_desert"
+  ],
+  "title": {
+   "en": "A PGZ-09 leads the column through Titan Gorge",
+   "zh": "一辆 PGZ-09 率领纵队穿过泰坦峡谷"
+  },
+  "short": {
+   "en": "PGZ-09, Titan Gorge",
+   "zh": "PGZ-09，泰坦峡谷"
+  }
+ },
+ {
+  "n": 304,
+  "id": "pgz95-mangrove",
+  "hero": "pgz95",
+  "nation": "China",
+  "era": "modern",
+  "map": "mangrove",
+  "time": "day",
+  "anchor": [
+   -84,
+   84
+  ],
+  "heading": 90,
+  "template": 36,
+  "action": "kill",
+  "lineup": [
+   "pgz95",
+   "type96_72m_lei"
+  ],
+  "foes": [
+   "k2_x",
+   "m1a2_x"
+  ],
+  "paint": [
+   "sig_type59",
+   "service_bmp3_rok"
+  ],
+  "title": {
+   "en": "A PGZ-95 knocks out a K2 Black Panther at Mangrove Reach",
+   "zh": "一辆 PGZ-95 在红树林水道击毁一辆 K2 Black Panther"
+  },
+  "short": {
+   "en": "PGZ-95, Mangrove Reach",
+   "zh": "PGZ-95，红树林水道"
+  }
+ },
+ {
+  "n": 305,
+  "id": "centurion5-2dk-desert",
+  "hero": "centurion5_2dk",
+  "nation": "Denmark",
+  "era": "cold-war",
+  "map": "desert",
+  "time": "day",
+  "anchor": [
+   48,
+   183
+  ],
+  "heading": 174,
+  "template": 18,
+  "action": "kill",
+  "lineup": [
+   "centurion5_2dk",
+   "leo1a3dk"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_centurion5_2dk",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Centurion Mk 5/2 DK knocks out a T-72B at Sirocco Wadi",
+   "zh": "一辆 Centurion Mk 5/2 DK 在西罗科旱谷击毁一辆 T-72B"
+  },
+  "short": {
+   "en": "Centurion Mk 5/2 DK, Sirocco Wadi",
+   "zh": "Centurion Mk 5/2 DK，西罗科旱谷"
+  }
+ },
+ {
+  "n": 306,
+  "id": "cv9035dk-caldera",
+  "hero": "cv9035dk",
+  "nation": "Denmark",
+  "era": "modern",
+  "map": "caldera",
+  "time": "day",
+  "anchor": [
+   294,
+   -210.7
+  ],
+  "heading": 352.3,
+  "template": 36,
+  "action": "kill",
+  "lineup": [
+   "cv9035dk",
+   "leo2a7dk"
+  ],
+  "foes": [
+   "t90a_x",
+   "t80u_x"
+  ],
+  "paint": [
+   "paint_cv9035dk",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A CV9035 DK knocks out a T-90A at Obsidian Caldera",
+   "zh": "一辆 CV9035 DK 在黑曜石火山口击毁一辆 T-90A"
+  },
+  "short": {
+   "en": "CV9035 DK, Obsidian Caldera",
+   "zh": "CV9035 DK，黑曜石火山口"
+  }
+ },
+ {
+  "n": 307,
+  "id": "leo1a3dk-saltwind",
+  "hero": "leo1a3dk",
+  "nation": "Denmark",
+  "era": "cold-war",
+  "map": "saltwind",
+  "time": "day",
+  "anchor": [
+   -168.2,
+   215.2
+  ],
+  "heading": 80.6,
+  "template": 29,
+  "action": "kill",
+  "lineup": [
+   "leo1a3dk",
+   "centurion5_2dk"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_leo1a3dk",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Leopard 1A3 DK knocks out a T-72B at Saltwind Narrows",
+   "zh": "一辆 Leopard 1A3 DK 在盐风海峡击毁一辆 T-72B"
+  },
+  "short": {
+   "en": "Leopard 1A3 DK, Saltwind Narrows",
+   "zh": "Leopard 1A3 DK，盐风海峡"
+  }
+ },
+ {
+  "n": 308,
+  "id": "leo1a5dk-coastal",
+  "hero": "leo1a5dk",
+  "nation": "Denmark",
+  "era": "cold-war",
+  "map": "coastal",
+  "time": "morning",
+  "anchor": [
+   48,
+   48
+  ],
+  "heading": 356,
+  "template": 5,
+  "action": "column",
+  "lineup": [
+   "leo1a5dk",
+   "centurion5_2dk"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_leo1a5dk",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Leopard 1A5 DK leads the column through Saltmere Bay in the morning",
+   "zh": "清晨，一辆 Leopard 1A5 DK 率领纵队穿过盐沼湾"
+  },
+  "short": {
+   "en": "Leopard 1A5 DK, Saltmere Bay",
+   "zh": "Leopard 1A5 DK，盐沼湾"
+  }
+ },
+ {
+  "n": 309,
+  "id": "leo1a5dk1-airfield",
+  "hero": "leo1a5dk1",
+  "nation": "Denmark",
+  "era": "cold-war",
+  "map": "airfield",
+  "time": "sunset",
+  "anchor": [
+   48,
+   -132
+  ],
+  "heading": 354,
+  "template": 38,
+  "action": "kill",
+  "lineup": [
+   "leo1a5dk1"
+  ],
+  "foes": [
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "paint_leo1a5dk1",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "A Leopard 1A5 DK-1 knocks out a T-64BV1 at Kestrel Airfield at sunset",
+   "zh": "日落时分，一辆 Leopard 1A5 DK-1 在红隼机场击毁一辆 T-64BV1"
+  },
+  "short": {
+   "en": "Leopard 1A5 DK-1, Kestrel Airfield",
+   "zh": "Leopard 1A5 DK-1，红隼机场"
+  }
+ },
+ {
+  "n": 310,
+  "id": "leo2a5dk-badlands",
+  "hero": "leo2a5dk",
+  "nation": "Denmark",
+  "era": "modern",
+  "map": "badlands",
+  "time": "day",
+  "anchor": [
+   -193.3,
+   333.3
+  ],
+  "heading": 173,
+  "template": 20,
+  "action": "returnFire",
+  "lineup": [
+   "leo2a5dk",
+   "cv9035dk",
+   "christian2"
+  ],
+  "foes": [
+   "t80u_x",
+   "t90m_x",
+   "t72b3m_x"
+  ],
+  "paint": [
+   "paint_leo2a5dk",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Leopard 2A5 DK returns fire across Redrock Divide",
+   "zh": "一辆 Leopard 2A5 DK 在红岩分界还击"
+  },
+  "short": {
+   "en": "Leopard 2A5 DK, Redrock Divide",
+   "zh": "Leopard 2A5 DK，红岩分界"
+  }
+ },
+ {
+  "n": 311,
+  "id": "leo2a7dk-cliffbridge",
+  "hero": "leo2a7dk",
+  "nation": "Denmark",
+  "era": "modern",
+  "map": "cliffbridge",
+  "time": "day",
+  "anchor": [
+   93,
+   48
+  ],
+  "heading": 184,
+  "template": 29,
+  "action": "kill",
+  "lineup": [
+   "leo2a7dk",
+   "christian2"
+  ],
+  "foes": [
+   "t80u_x",
+   "t90m_x"
+  ],
+  "paint": [
+   "paint_leo2a7dk",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Leopard 2A7 DK knocks out a T-80U at Aegis Crossing",
+   "zh": "一辆 Leopard 2A7 DK 在神盾渡口击毁一辆 T-80U"
+  },
+  "short": {
+   "en": "Leopard 2A7 DK, Aegis Crossing",
+   "zh": "Leopard 2A7 DK，神盾渡口"
+  }
+ },
+ {
+  "n": 312,
+  "id": "m41dk1-oasis",
+  "hero": "m41dk1",
+  "nation": "Denmark",
+  "era": "cold-war",
+  "map": "oasis",
+  "time": "night",
+  "anchor": [
+   322.6,
+   -252.6
+  ],
+  "heading": 172.9,
+  "template": 38,
+  "action": "kill",
+  "lineup": [
+   "m41dk1"
+  ],
+  "foes": [
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "paint_m41dk1",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "An M41 DK-1 knocks out a T-64BV1 at Sunscar Oasis at night",
+   "zh": "夜间，一辆 M41 DK-1 在日痕绿洲击毁一辆 T-64BV1"
+  },
+  "short": {
+   "en": "M41 DK-1, Sunscar Oasis",
+   "zh": "M41 DK-1，日痕绿洲"
+  }
+ },
+ {
+  "n": 313,
+  "id": "gepard-1a2-ruinspires",
+  "hero": "gepard_1a2",
+  "nation": "Germany",
+  "era": "modern",
+  "map": "ruinspires",
+  "time": "day",
+  "anchor": [
+   183,
+   -267
+  ],
+  "heading": 73,
+  "template": 5,
+  "action": "column",
+  "lineup": [
+   "gepard_1a2",
+   "puma_s1"
+  ],
+  "foes": [
+   "t90a_x",
+   "t80u_x"
+  ],
+  "paint": [
+   "service_leo2a6m",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Flakpanzer Gepard 1A2 leads the column through Ruinspires",
+   "zh": "一辆 Flakpanzer Gepard 1A2 率领纵队穿过废墟尖塔"
+  },
+  "short": {
+   "en": "Flakpanzer Gepard 1A2, Ruinspires",
+   "zh": "Flakpanzer Gepard 1A2，废墟尖塔"
+  }
+ },
+ {
+  "n": 314,
+  "id": "m41-bw-polders",
+  "hero": "m41_bw",
+  "nation": "Germany",
+  "era": "cold-war",
+  "map": "polders",
+  "time": "golden",
+  "anchor": [
+   273,
+   363
+  ],
+  "heading": 108,
+  "template": 36,
+  "action": "kill",
+  "lineup": [
+   "m41_bw",
+   "leopard2_proto"
+  ],
+  "foes": [
+   "t62mv1_x",
+   "t72b_1987_x"
+  ],
+  "paint": [
+   "paint_m41_bw",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "An M41 (Bundeswehr) knocks out a T-62MV-1 at Tidegate Polders in the evening light",
+   "zh": "傍晚，一辆 M41 (Bundeswehr) 在潮闸圩田击毁一辆 T-62MV-1"
+  },
+  "short": {
+   "en": "M41 (Bundeswehr), Tidegate Polders",
+   "zh": "M41 (Bundeswehr)，潮闸圩田"
+  }
+ },
+ {
+  "n": 315,
+  "id": "magach6b-desert",
+  "hero": "magach6b",
+  "nation": "Israel",
+  "era": "cold-war",
+  "map": "desert",
+  "time": "golden",
+  "anchor": [
+   138,
+   318
+  ],
+  "heading": 8,
+  "template": 49,
+  "action": "column",
+  "lineup": [
+   "magach6b",
+   "magach7c",
+   "merkava2b"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_magach6b",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Magach 6B leads the column through Sirocco Wadi in the evening light",
+   "zh": "傍晚，一辆 Magach 6B 率领纵队穿过西罗科旱谷"
+  },
+  "short": {
+   "en": "Magach 6B, Sirocco Wadi",
+   "zh": "Magach 6B，西罗科旱谷"
+  }
+ },
+ {
+  "n": 316,
+  "id": "magach7c-caldera",
+  "hero": "magach7c",
+  "nation": "Israel",
+  "era": "cold-war",
+  "map": "caldera",
+  "time": "day",
+  "anchor": [
+   -372.3,
+   -306.3
+  ],
+  "heading": 23.5,
+  "template": 27,
+  "action": "kill",
+  "lineup": [
+   "magach7c",
+   "merkava1b"
+  ],
+  "foes": [
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "paint_magach7c",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "A Magach 7C knocks out a T-64BV1 at Obsidian Caldera",
+   "zh": "一辆 Magach 7C 在黑曜石火山口击毁一辆 T-64BV1"
+  },
+  "short": {
+   "en": "Magach 7C, Obsidian Caldera",
+   "zh": "Magach 7C，黑曜石火山口"
+  }
+ },
+ {
+  "n": 317,
+  "id": "m41-jgsdf-skybridge",
+  "hero": "m41_jgsdf",
+  "nation": "Japan",
+  "era": "cold-war",
+  "map": "skybridge",
+  "time": "night",
+  "anchor": [
+   -267,
+   183
+  ],
+  "heading": 89,
+  "template": 18,
+  "action": "kill",
+  "lineup": [
+   "m41_jgsdf",
+   "hayate_ifv"
+  ],
+  "foes": [
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "paint_m41_jgsdf",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "An M41 (JGSDF) knocks out a T-64BV1 at Skybridge Chasm at night",
+   "zh": "夜间，一辆 M41 (JGSDF) 在天桥裂谷击毁一辆 T-64BV1"
+  },
+  "short": {
+   "en": "M41 (JGSDF), Skybridge Chasm",
+   "zh": "M41 (JGSDF)，天桥裂谷"
+  }
+ },
+ {
+  "n": 318,
+  "id": "type87-aw-skybridge",
+  "hero": "type87_aw",
+  "nation": "Japan",
+  "era": "cold-war",
+  "map": "skybridge",
+  "time": "night",
+  "anchor": [
+   183,
+   -267
+  ],
+  "heading": 163,
+  "template": 33,
+  "action": "night",
+  "lineup": [
+   "type87_aw",
+   "m41_jgsdf"
+  ],
+  "foes": [
+   "t62mv1_x",
+   "t72b_1987_x"
+  ],
+  "paint": [
+   "service_type10",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "A Type 87 Self-Propelled Anti-Aircraft Gun advances through Skybridge Chasm at night",
+   "zh": "夜间，一辆 Type 87 Self-Propelled Anti-Aircraft Gun 穿过天桥裂谷推进"
+  },
+  "short": {
+   "en": "Type 87 Self-Propelled Anti-Aircraft Gun, Skybridge Chasm",
+   "zh": "Type 87 Self-Propelled Anti-Aircraft Gun，天桥裂谷"
+  }
+ },
+ {
+  "n": 319,
+  "id": "type90b-mangrove",
+  "hero": "type90b",
+  "nation": "Japan",
+  "era": "modern",
+  "map": "mangrove",
+  "time": "golden",
+  "anchor": [
+   252,
+   344
+  ],
+  "heading": 202.5,
+  "template": 5,
+  "action": "column",
+  "lineup": [
+   "type90b",
+   "type10b"
+  ],
+  "foes": [
+   "t72b3_x",
+   "t90a_x"
+  ],
+  "paint": [
+   "paint_type90b",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Type 90 (B) leads the column through Mangrove Reach in the evening light",
+   "zh": "傍晚，一辆 Type 90 (B) 率领纵队穿过红树林水道"
+  },
+  "short": {
+   "en": "Type 90 (B), Mangrove Reach",
+   "zh": "Type 90 (B)，红树林水道"
+  }
+ },
+ {
+  "n": 320,
+  "id": "pza-loara-longleaf",
+  "hero": "pza_loara",
+  "nation": "Poland",
+  "era": "modern",
+  "map": "longleaf",
+  "time": "day",
+  "anchor": [
+   -87,
+   -42
+  ],
+  "heading": 74,
+  "template": 29,
+  "action": "kill",
+  "lineup": [
+   "pza_loara",
+   "pt91a_twardy"
+  ],
+  "foes": [
+   "t90m_x",
+   "t72b3m_x"
+  ],
+  "paint": [
+   "sig_pt91_twardy",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A PZA Loara knocks out a T-90M at Longleaf Crossing",
+   "zh": "一辆 PZA Loara 在长叶渡口击毁一辆 T-90M"
+  },
+  "short": {
+   "en": "PZA Loara, Longleaf Crossing",
+   "zh": "PZA Loara，长叶渡口"
+  }
+ },
+ {
+  "n": 321,
+  "id": "bmpt-terminator-blackglass",
+  "hero": "bmpt_terminator",
+  "nation": "Russia",
+  "era": "modern",
+  "map": "blackglass",
+  "time": "sunset",
+  "anchor": [
+   -177,
+   318
+  ],
+  "heading": 340,
+  "template": 18,
+  "action": "kill",
+  "lineup": [
+   "bmpt_terminator",
+   "object695"
+  ],
+  "foes": [
+   "challenger1_x",
+   "leo2a6_x"
+  ],
+  "paint": [
+   "paint_bmpt_terminator",
+   "paint_challenger1_x"
+  ],
+  "title": {
+   "en": "A BMPT Terminator knocks out a Challenger 1 at Suzhou Creek at sunset",
+   "zh": "日落时分，一辆 BMPT Terminator 在苏州河击毁一辆 Challenger 1"
+  },
+  "short": {
+   "en": "BMPT Terminator, Suzhou Creek",
+   "zh": "BMPT Terminator，苏州河"
+  }
+ },
+ {
+  "n": 322,
+  "id": "object195-steppe",
+  "hero": "object195",
+  "nation": "Russia",
+  "era": "next-generation",
+  "map": "steppe",
+  "time": "night",
+  "anchor": [
+   -177,
+   -312
+  ],
+  "heading": 265,
+  "template": 38,
+  "action": "kill",
+  "lineup": [
+   "object195"
+  ],
+  "foes": [
+   "m1a2_x",
+   "challenger1_x"
+  ],
+  "paint": [
+   "service_t90m",
+   "service_usa_desert"
+  ],
+  "title": {
+   "en": "An Object 195 knocks out an M1A2 Abrams at Tarkhan Steppe at night",
+   "zh": "夜间，一辆 Object 195 在塔尔罕草原击毁一辆 M1A2 Abrams"
+  },
+  "short": {
+   "en": "Object 195, Tarkhan Steppe",
+   "zh": "Object 195，塔尔罕草原"
+  }
+ },
+ {
+  "n": 323,
+  "id": "pantsir-s1-whiteout",
+  "hero": "pantsir_s1",
+  "nation": "Russia",
+  "era": "modern",
+  "map": "whiteout",
+  "time": "day",
+  "anchor": [
+   -179.9,
+   138.3
+  ],
+  "heading": 117.9,
+  "template": 5,
+  "action": "column",
+  "lineup": [
+   "pantsir_s1",
+   "bmpt_terminator"
+  ],
+  "foes": [
+   "challenger1_x",
+   "leo2a6_x"
+  ],
+  "paint": [
+   "paint_pantsir_s1",
+   "paint_challenger1_x"
+  ],
+  "title": {
+   "en": "A Pantsir-S1 (tracked) leads the column through Whiteout Station",
+   "zh": "一辆 Pantsir-S1 (tracked) 率领纵队穿过白茫站"
+  },
+  "short": {
+   "en": "Pantsir-S1 (tracked), Whiteout Station",
+   "zh": "Pantsir-S1 (tracked)，白茫站"
+  }
+ },
+ {
+  "n": 324,
+  "id": "t14-152-steppe",
+  "hero": "t14_152",
+  "nation": "Russia",
+  "era": "next-generation",
+  "map": "steppe",
+  "time": "golden",
+  "anchor": [
+   363,
+   -222
+  ],
+  "heading": 345,
+  "template": 18,
+  "action": "kill",
+  "lineup": [
+   "t14_152",
+   "t90a_vladimir_x"
+  ],
+  "foes": [
+   "m1a2_x",
+   "challenger1_x"
+  ],
+  "paint": [
+   "service_t90m",
+   "service_usa_desert"
+  ],
+  "title": {
+   "en": "A T-14 152 knocks out an M1A2 Abrams at Tarkhan Steppe in the evening light",
+   "zh": "傍晚，一辆 T-14 152 在塔尔罕草原击毁一辆 M1A2 Abrams"
+  },
+  "short": {
+   "en": "T-14 152, Tarkhan Steppe",
+   "zh": "T-14 152，塔尔罕草原"
+  }
+ },
+ {
+  "n": 325,
+  "id": "tunguska-m-whiteout",
+  "hero": "tunguska_m",
+  "nation": "Russia",
+  "era": "modern",
+  "map": "whiteout",
+  "time": "day",
+  "anchor": [
+   3,
+   3
+  ],
+  "heading": 4,
+  "template": 4,
+  "action": "column",
+  "lineup": [
+   "tunguska_m",
+   "t90a_vladimir_x",
+   "t90m_proryv"
+  ],
+  "foes": [
+   "leo2a6_x",
+   "m1a2_x",
+   "challenger1_x"
+  ],
+  "paint": [
+   "paint_tunguska_m",
+   "service_leo2a6m"
+  ],
+  "title": {
+   "en": "A 2K22M Tunguska-M leads the column through Whiteout Station",
+   "zh": "一辆 2K22M Tunguska-M 率领纵队穿过白茫站"
+  },
+  "short": {
+   "en": "2K22M Tunguska-M, Whiteout Station",
+   "zh": "2K22M Tunguska-M，白茫站"
+  }
+ },
+ {
+  "n": 326,
+  "id": "olifant-mk1-saltwind",
+  "hero": "olifant_mk1",
+  "nation": "South Africa",
+  "era": "cold-war",
+  "map": "saltwind",
+  "time": "day",
+  "anchor": [
+   40.7,
+   126.4
+  ],
+  "heading": 204.3,
+  "template": 5,
+  "action": "column",
+  "lineup": [
+   "olifant_mk1",
+   "olifant_mk1b"
+  ],
+  "foes": [
+   "t62mv1_x",
+   "t72b_1987_x"
+  ],
+  "paint": [
+   "paint_olifant_mk1",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "An Olifant Mk 1 leads the column through Saltwind Narrows",
+   "zh": "一辆 Olifant Mk 1 率领纵队穿过盐风海峡"
+  },
+  "short": {
+   "en": "Olifant Mk 1, Saltwind Narrows",
+   "zh": "Olifant Mk 1，盐风海峡"
+  }
+ },
+ {
+  "n": 327,
+  "id": "olifant-mk1a-alpine",
+  "hero": "olifant_mk1a",
+  "nation": "South Africa",
+  "era": "cold-war",
+  "map": "alpine",
+  "time": "day",
+  "anchor": [
+   183,
+   138
+  ],
+  "heading": 180,
+  "template": 21,
+  "action": "assault",
+  "lineup": [
+   "olifant_mk1a",
+   "semel",
+   "olifant_mk1b",
+   "olifant_mk1"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "paint_olifant_mk1a",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An Olifant Mk 1A leads the assault across Glacier Pass",
+   "zh": "一辆 Olifant Mk 1A 率队突击冰川关"
+  },
+  "short": {
+   "en": "Olifant Mk 1A, Glacier Pass",
+   "zh": "Olifant Mk 1A，冰川关"
+  }
+ },
+ {
+  "n": 328,
+  "id": "olifant-mk1b-copper-mesa",
+  "hero": "olifant_mk1b",
+  "nation": "South Africa",
+  "era": "cold-war",
+  "map": "copper_mesa",
+  "time": "day",
+  "anchor": [
+   228,
+   318
+  ],
+  "heading": 19,
+  "template": 24,
+  "action": "kill",
+  "lineup": [
+   "olifant_mk1b",
+   "olifant_mk1a",
+   "semel"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "paint_olifant_mk1b_2",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An Olifant Mk 1B knocks out a T-72B at Copper Mesa Mine",
+   "zh": "一辆 Olifant Mk 1B 在铜台地矿场击毁一辆 T-72B"
+  },
+  "short": {
+   "en": "Olifant Mk 1B, Copper Mesa Mine",
+   "zh": "Olifant Mk 1B，铜台地矿场"
+  }
+ },
+ {
+  "n": 329,
+  "id": "semel-cliffbridge",
+  "hero": "semel",
+  "nation": "South Africa",
+  "era": "cold-war",
+  "map": "cliffbridge",
+  "time": "sunset",
+  "anchor": [
+   -132,
+   -42
+  ],
+  "heading": 0,
+  "template": 27,
+  "action": "kill",
+  "lineup": [
+   "semel",
+   "olifant_mk1b"
+  ],
+  "foes": [
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "paint_semel",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "A Semel knocks out a T-64BV1 at Aegis Crossing at sunset",
+   "zh": "日落时分，一辆 Semel 在神盾渡口击毁一辆 T-64BV1"
+  },
+  "short": {
+   "en": "Semel, Aegis Crossing",
+   "zh": "Semel，神盾渡口"
+  }
+ },
+ {
+  "n": 330,
+  "id": "ttd-coastal",
+  "hero": "ttd",
+  "nation": "South Africa",
+  "era": "modern",
+  "map": "coastal",
+  "time": "golden",
+  "anchor": [
+   93,
+   3
+  ],
+  "heading": 349,
+  "template": 7,
+  "action": "shellfire",
+  "lineup": [
+   "ttd",
+   "olifant_mk2"
+  ],
+  "foes": [
+   "t80u_x",
+   "t90m_x"
+  ],
+  "paint": [
+   "paint_olifant_mk1b",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An Olifant TTD crosses Saltmere Bay through shellfire in the evening light",
+   "zh": "傍晚，一辆 Olifant TTD 冒着炮火穿越盐沼湾"
+  },
+  "short": {
+   "en": "Olifant TTD, Saltmere Bay",
+   "zh": "Olifant TTD，盐沼湾"
+  }
+ },
+ {
+  "n": 331,
+  "id": "k30-biho-titan-gorge",
+  "hero": "k30_biho",
+  "nation": "South Korea",
+  "era": "modern",
+  "map": "titan_gorge",
+  "time": "golden",
+  "anchor": [
+   -42,
+   48
+  ],
+  "heading": 3,
+  "template": 5,
+  "action": "column",
+  "lineup": [
+   "k30_biho",
+   "k1a1_x"
+  ],
+  "foes": [
+   "t90a_x",
+   "t80u_x"
+  ],
+  "paint": [
+   "sig_k2",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A K30 Biho leads the column through Titan Gorge in the evening light",
+   "zh": "傍晚，一辆 K30 Biho 率领纵队穿过泰坦峡谷"
+  },
+  "short": {
+   "en": "K30 Biho, Titan Gorge",
+   "zh": "K30 Biho，泰坦峡谷"
+  }
+ },
+ {
+  "n": 332,
+  "id": "lvkv9040-longleaf",
+  "hero": "lvkv9040",
+  "nation": "Sweden",
+  "era": "modern",
+  "map": "longleaf",
+  "time": "night",
+  "anchor": [
+   183,
+   48
+  ],
+  "heading": 269,
+  "template": 38,
+  "action": "kill",
+  "lineup": [
+   "lvkv9040"
+  ],
+  "foes": [
+   "t90m_x",
+   "t72b3m_x"
+  ],
+  "paint": [
+   "service_strv122",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Lvkv 9040 knocks out a T-90M at Longleaf Crossing at night",
+   "zh": "夜间，一辆 Lvkv 9040 在长叶渡口击毁一辆 T-90M"
+  },
+  "short": {
+   "en": "Lvkv 9040, Longleaf Crossing",
+   "zh": "Lvkv 9040，长叶渡口"
+  }
+ },
+ {
+  "n": 333,
+  "id": "strv103b-net-fjord",
+  "hero": "strv103b_net",
+  "nation": "Sweden",
+  "era": "cold-war",
+  "map": "fjord",
+  "time": "night",
+  "anchor": [
+   -177,
+   273
+  ],
+  "heading": 90,
+  "template": 18,
+  "action": "kill",
+  "lineup": [
+   "strv103b_net",
+   "strv103a"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "service_strv122",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Stridsvagn 103B (Netted) knocks out a T-72B at Nordhavn Fjord at night",
+   "zh": "夜间，一辆 Stridsvagn 103B (Netted) 在诺德港峡湾击毁一辆 T-72B"
+  },
+  "short": {
+   "en": "Stridsvagn 103B (Netted), Nordhavn Fjord",
+   "zh": "Stridsvagn 103B (Netted)，诺德港峡湾"
+  }
+ },
+ {
+  "n": 334,
+  "id": "strv103e-winter",
+  "hero": "strv103e",
+  "nation": "Sweden",
+  "era": "modern",
+  "map": "winter",
+  "time": "golden",
+  "anchor": [
+   231.5,
+   384.6
+  ],
+  "heading": 169.6,
+  "template": 4,
+  "action": "column",
+  "lineup": [
+   "strv103e",
+   "cv90_mk4",
+   "strv152"
+  ],
+  "foes": [
+   "t72b3_x",
+   "t90a_x",
+   "t80u_x"
+  ],
+  "paint": [
+   "service_strv122",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Stridsvagn 103E leads the column through Frosthollow in the evening light",
+   "zh": "傍晚，一辆 Stridsvagn 103E 率领纵队穿过霜谷"
+  },
+  "short": {
+   "en": "Stridsvagn 103E, Frosthollow",
+   "zh": "Stridsvagn 103E，霜谷"
+  }
+ },
+ {
+  "n": 335,
+  "id": "strv152-winter",
+  "hero": "strv152",
+  "nation": "Sweden",
+  "era": "modern",
+  "map": "winter",
+  "time": "sunset",
+  "anchor": [
+   -80,
+   -75
+  ],
+  "heading": 0,
+  "template": 36,
+  "action": "kill",
+  "lineup": [
+   "strv152",
+   "cv90"
+  ],
+  "foes": [
+   "t90m_x",
+   "t72b3m_x"
+  ],
+  "paint": [
+   "service_strv122",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Stridsvagn 152 knocks out a T-90M at Frosthollow at sunset",
+   "zh": "日落时分，一辆 Stridsvagn 152 在霜谷击毁一辆 T-90M"
+  },
+  "short": {
+   "en": "Stridsvagn 152, Frosthollow",
+   "zh": "Stridsvagn 152，霜谷"
+  }
+ },
+ {
+  "n": 336,
+  "id": "itpsv-leopard2-polders",
+  "hero": "itpsv_leopard2",
+  "nation": "UK",
+  "era": "modern",
+  "map": "polders",
+  "time": "night",
+  "anchor": [
+   363,
+   -312
+  ],
+  "heading": 1,
+  "template": 38,
+  "action": "kill",
+  "lineup": [
+   "itpsv_leopard2"
+  ],
+  "foes": [
+   "t72b3m_x",
+   "t72b3_x"
+  ],
+  "paint": [
+   "paint_cv90_mkiv",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An ItPsv Leopard 2 (Leopard 2 Marksman) knocks out a T-72B3M at Tidegate Polders at night",
+   "zh": "夜间，一辆 ItPsv Leopard 2 (Leopard 2 Marksman) 在潮闸圩田击毁一辆 T-72B3M"
+  },
+  "short": {
+   "en": "ItPsv Leopard 2 (Leopard 2 Marksman), Tidegate Polders",
+   "zh": "ItPsv Leopard 2 (Leopard 2 Marksman)，潮闸圩田"
+  }
+ },
+ {
+  "n": 337,
+  "id": "marksman-t55-saltwind",
+  "hero": "marksman_t55",
+  "nation": "UK",
+  "era": "modern",
+  "map": "saltwind",
+  "time": "sunset",
+  "anchor": [
+   -42,
+   48
+  ],
+  "heading": 352,
+  "template": 39,
+  "action": "fires",
+  "lineup": [
+   "marksman_t55",
+   "warrior_tes_h"
+  ],
+  "foes": [
+   "t90a_x",
+   "t80u_x"
+  ],
+  "paint": [
+   "paint_cv90_mkiv",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A Marksman (T-55) fires across Saltwind Narrows at sunset",
+   "zh": "日落时分，一辆 Marksman (T-55) 在盐风海峡开火"
+  },
+  "short": {
+   "en": "Marksman (T-55), Saltwind Narrows",
+   "zh": "Marksman (T-55)，盐风海峡"
+  }
+ },
+ {
+  "n": 338,
+  "id": "ua-cv9040c-frontier",
+  "hero": "ua_cv9040c",
+  "nation": "Ukraine",
+  "era": "modern",
+  "map": "frontier",
+  "time": "morning",
+  "anchor": [
+   264.5,
+   -113.8
+  ],
+  "heading": 223.2,
+  "template": 39,
+  "action": "fires",
+  "lineup": [
+   "ua_cv9040c",
+   "t84"
+  ],
+  "foes": [
+   "t90m_x",
+   "t72b3m_x"
+  ],
+  "paint": [
+   "service_ua_m2a3_bradley",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A CV9040C (Ukraine) fires across Frontier Basin in the morning",
+   "zh": "清晨，一辆 CV9040C (Ukraine) 在边疆盆地开火"
+  },
+  "short": {
+   "en": "CV9040C (Ukraine), Frontier Basin",
+   "zh": "CV9040C (Ukraine)，边疆盆地"
+  }
+ },
+ {
+  "n": 339,
+  "id": "m113a3-badlands",
+  "hero": "m113a3",
+  "nation": "USA",
+  "era": "modern",
+  "map": "badlands",
+  "time": "day",
+  "anchor": [
+   183,
+   48
+  ],
+  "heading": 278,
+  "template": 23,
+  "action": "hold",
+  "lineup": [
+   "m113a3",
+   "m1a2_abrams_tusk"
+  ],
+  "foes": [
+   "t90m_x",
+   "t72b3m_x"
+  ],
+  "paint": [
+   "merdc",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "An M113A3 holds its ground at Redrock Divide",
+   "zh": "一辆 M113A3 在红岩分界坚守阵地"
+  },
+  "short": {
+   "en": "M113A3, Redrock Divide",
+   "zh": "M113A3，红岩分界"
+  }
+ },
+ {
+  "n": 340,
+  "id": "m163-vads-copper-mesa",
+  "hero": "m163_vads",
+  "nation": "USA",
+  "era": "cold-war",
+  "map": "copper_mesa",
+  "time": "morning",
+  "anchor": [
+   -62.2,
+   139.6
+  ],
+  "heading": 25.6,
+  "template": 29,
+  "action": "kill",
+  "lineup": [
+   "m163_vads",
+   "t49"
+  ],
+  "foes": [
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "service_usa_desert",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "An M163 VADS knocks out a T-64BV1 at Copper Mesa Mine in the morning",
+   "zh": "清晨，一辆 M163 VADS 在铜台地矿场击毁一辆 T-64BV1"
+  },
+  "short": {
+   "en": "M163 VADS, Copper Mesa Mine",
+   "zh": "M163 VADS，铜台地矿场"
+  }
+ },
+ {
+  "n": 341,
+  "id": "m3a2-bradley-airfield",
+  "hero": "m3a2_bradley",
+  "nation": "USA",
+  "era": "cold-war",
+  "map": "airfield",
+  "time": "golden",
+  "anchor": [
+   -87,
+   183
+  ],
+  "heading": 79,
+  "template": 38,
+  "action": "kill",
+  "lineup": [
+   "m3a2_bradley"
+  ],
+  "foes": [
+   "t62mv1_x",
+   "t72b_1987_x"
+  ],
+  "paint": [
+   "summer",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "An M3A2 Bradley knocks out a T-62MV-1 at Kestrel Airfield in the evening light",
+   "zh": "傍晚，一辆 M3A2 Bradley 在红隼机场击毁一辆 T-62MV-1"
+  },
+  "short": {
+   "en": "M3A2 Bradley, Kestrel Airfield",
+   "zh": "M3A2 Bradley，红隼机场"
+  }
+ },
+ {
+  "n": 342,
+  "id": "m41a3-frontier",
+  "hero": "m41a3",
+  "nation": "USA",
+  "era": "cold-war",
+  "map": "frontier",
+  "time": "night",
+  "anchor": [
+   -346.2,
+   -301.9
+  ],
+  "heading": 187.1,
+  "template": 33,
+  "action": "night",
+  "lineup": [
+   "m41a3",
+   "t95"
+  ],
+  "foes": [
+   "t62mv1_x",
+   "t72b_1987_x"
+  ],
+  "paint": [
+   "service_usa_desert",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "An M41A3 Walker Bulldog advances through Frontier Basin at night",
+   "zh": "夜间，一辆 M41A3 Walker Bulldog 穿过边疆盆地推进"
+  },
+  "short": {
+   "en": "M41A3 Walker Bulldog, Frontier Basin",
+   "zh": "M41A3 Walker Bulldog，边疆盆地"
+  }
+ },
+ {
+  "n": 343,
+  "id": "t49-frontier",
+  "hero": "t49",
+  "nation": "USA",
+  "era": "cold-war",
+  "map": "frontier",
+  "time": "golden",
+  "anchor": [
+   299,
+   -36.3
+  ],
+  "heading": 22.8,
+  "template": 29,
+  "action": "kill",
+  "lineup": [
+   "t49",
+   "t95"
+  ],
+  "foes": [
+   "t64bv1",
+   "t62mv1_x"
+  ],
+  "paint": [
+   "service_usa_desert",
+   "service_soviet_coldwar"
+  ],
+  "title": {
+   "en": "A T49 knocks out a T-64BV1 at Frontier Basin in the evening light",
+   "zh": "傍晚，一辆 T49 在边疆盆地击毁一辆 T-64BV1"
+  },
+  "short": {
+   "en": "T49, Frontier Basin",
+   "zh": "T49，边疆盆地"
+  }
+ },
+ {
+  "n": 344,
+  "id": "t95-blackglass",
+  "hero": "t95",
+  "nation": "USA",
+  "era": "ww2",
+  "map": "blackglass",
+  "time": "golden",
+  "anchor": [
+   -312,
+   -222
+  ],
+  "heading": 356,
+  "template": 24,
+  "action": "kill",
+  "lineup": [
+   "t95",
+   "m3a2_bradley",
+   "m1a1ha"
+  ],
+  "foes": [
+   "t72b_1987_x",
+   "t64bv1"
+  ],
+  "paint": [
+   "service_usa_desert",
+   "service_t90m"
+  ],
+  "title": {
+   "en": "A T95 (152 mm) knocks out a T-72B at Suzhou Creek in the evening light",
+   "zh": "傍晚，一辆 T95 (152 mm) 在苏州河击毁一辆 T-72B"
+  },
+  "short": {
+   "en": "T95 (152 mm), Suzhou Creek",
+   "zh": "T95 (152 mm)，苏州河"
+  }
+ },
+ {
+  "n": 345,
+  "id": "object292-winter",
+  "hero": "object292",
+  "nation": "USSR",
+  "era": "modern",
+  "map": "winter",
+  "time": "day",
+  "anchor": [
+   -120,
+   74
+  ],
+  "heading": 306.5,
+  "template": 6,
+  "action": "artillery",
+  "lineup": [
+   "object292"
+  ],
+  "foes": [
+   "challenger1_x",
+   "leo2a6_x"
+  ],
+  "paint": [
+   "paint_ru_t80u_modern",
+   "paint_challenger1_x"
+  ],
+  "title": {
+   "en": "An Object 292 charges through artillery at Frosthollow",
+   "zh": "一辆 Object 292 冒着炮击冲过霜谷"
+  },
+  "short": {
+   "en": "Object 292, Frosthollow",
+   "zh": "Object 292，霜谷"
+  }
+ },
+ {
+  "n": 346,
+  "id": "object477-molot-caldera",
+  "hero": "object477_molot",
+  "nation": "USSR",
+  "era": "next-generation",
+  "map": "caldera",
+  "time": "day",
+  "anchor": [
+   93,
+   93
+  ],
+  "heading": 169,
+  "template": 49,
+  "action": "column",
+  "lineup": [
+   "object477_molot",
+   "object292"
+  ],
+  "foes": [
+   "m1a2_x",
+   "challenger1_x"
+  ],
+  "paint": [
+   "paint_pantsir_s1",
+   "service_usa_desert"
+  ],
+  "title": {
+   "en": "An Object 477 Molot leads the column through Obsidian Caldera",
+   "zh": "一辆 Object 477 Molot 率领纵队穿过黑曜石火山口"
+  },
+  "short": {
+   "en": "Object 477 Molot, Obsidian Caldera",
+   "zh": "Object 477 Molot，黑曜石火山口"
+  }
  }
 ]

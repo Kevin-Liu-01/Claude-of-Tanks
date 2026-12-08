@@ -6887,7 +6887,7 @@
       }
     ]
   },
-  "geometryHash": "83d5b40e",
+  "geometryHash": "c681a859",
   "metadataHash": "25fd81b4",
   "presentationAnchor": {
     "xM": 0.0022,
@@ -6913,7 +6913,7 @@
       "trackPad": 1,
       "trackPadSimplified": 1,
       "armorPaint": 18,
-      "gunmetal": 12,
+      "gunmetal": 11,
       "opticGlass": 3,
       "wood": 1,
       "unclassified": 20,

@@ -65,6 +65,9 @@ export function collectSelftestInputs(text, filename) {
       specifiers.add(value);
       imports.add(value);
       if (value === 'node:child_process' || value === 'child_process') { broad = true; spawns = true; }
+      // (arch-38) the repository's own spawning helpers are child_process too: a receipt that runs its child through
+      // receipt-child's spawnBudgeted or childBudget's budgetedSync spawns the tool it names, so the key follows that tool
+      if (/(?:^|\/)(?:receipt-child|changed-only\/childBudget)\.mjs$/.test(value)) { broad = true; spawns = true; }
       if (value === 'node:worker_threads' || value === 'worker_threads') spawns = true;
       if (/^(?:puppeteer|playwright)(?:-core)?(?:\/|$)/.test(value)) { broad = true; browser = true; }
     };

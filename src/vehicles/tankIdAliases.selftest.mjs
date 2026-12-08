@@ -186,7 +186,8 @@ for (const [file, pattern] of Object.entries({
   'profiles/abrams.ts': /station\.name = `\$\{tankSeedId\(P\.spec\.id\)\}\$\{roleName\}OpenYokeRws`/,
   'profiles/leopard.ts': /const gunName = `\$\{tankSeedId\(P\.spec\.id\)\}Flw200Gun`/,
   'profiles/leopardX.ts': /captureAuxiliaryStock\(P,`\$\{tankSeedId\(P\.spec\.id\)\}RoofMachineGun`\)/,
-  'profiles/nationalRoofWeapon.ts': /const nation=tankSeedId\(String\(P\.spec\?\.id\?\?''\)\)\.split\('_'\)\[0\]/,
+  // (polish-trio-281: profiles/nationalRoofWeapon.ts reads the machine gun from the config row's package, no longer from
+  // the id's spelling)
   'ghillieSuit.ts': /`\$\{tankSeedId\(cfg\.id\)\}_ghillie_\$\{owner\}_net`/,
   'sourceXWesternAuxArmor.ts': /`\$\{tankSeedId\(id\)\}:\$\{group\}`/,
   'sourceXOtherAuxArmor.ts': /`\$\{tankSeedId\(id\)\}_\$\{side\}_installed_course`/,

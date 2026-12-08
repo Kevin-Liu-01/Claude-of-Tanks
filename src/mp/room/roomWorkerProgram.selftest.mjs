@@ -8,7 +8,7 @@
 // installed (cloudflare/rooms/node_modules — `npm ci --prefix cloudflare/rooms`), and says so when they are not.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawnBudgeted } from '../../../tools/receipt-child.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isRelativeSpecifier, moduleImportEdges, resolveImportSpecifier } from '../../../tools/static-import-closure.mjs';
@@ -56,7 +56,7 @@ const tsc = path.join(root, 'cloudflare/rooms/node_modules/.bin/tsc');
 if (!existsSync(tsc)) {
   console.log('roomWorkerProgram.selftest: cloudflare/rooms/node_modules absent — `npm run typecheck:rooms` not run here (install with `npm ci --prefix cloudflare/rooms`); the import-graph check above passed');
 } else {
-  const run = spawnSync('npm', ['--prefix', 'cloudflare/rooms', 'run', '-s', 'typecheck'], { cwd: root, encoding: 'utf8', timeout: 240000 });
+  const run = spawnBudgeted('npm', ['--prefix', 'cloudflare/rooms', 'run', '-s', 'typecheck'], { cwd: root, encoding: 'utf8', budgetS: 240 });
   const errors = (run.stdout + run.stderr).split('\n').filter((l) => /error TS\d+/.test(l));
   assert.equal(run.status, 0, `npm run typecheck:rooms must pass (${errors.length} errors):\n${errors.slice(0, 12).join('\n')}`);
   console.log('roomWorkerProgram.selftest: npm run typecheck:rooms passes (both tsconfigs)');

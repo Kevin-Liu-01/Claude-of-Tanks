@@ -15,6 +15,7 @@ import { keycap } from './components/components.ts';
 import { t } from './i18n.ts';
 import { uiIconSVG } from './uiIcons.ts';
 import type { IconId } from './icons/icon.ts';
+import { escapeHtml } from '../htmlEscape.ts';
 
 /** What the resolver reads: the key caps' input, and whether the layout is touch. */
 export interface PromptInput extends Omit<KeyCapInput, 'getBinding' | 'getPadBinding'> {
@@ -83,14 +84,12 @@ export function promptFor(input: PromptInput, action: ActionId, device: InputDev
   return !label || label === '—' ? { kind: 'none' } : { kind: device === 'pad' ? 'pad' : 'key', label };
 }
 
-const esc = (value: string) => value.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
-
 /** The battle's keycap: the kit's (components.ts keycap) at the battle's 20 px, for the hints, the controls strip and the
  *  tutorial's cards alike. `action` marks it for a relabel in place (data-key-cap); `cjk` sets a Chinese cap in the plain
  *  face; `spoken` keeps it for a screen reader where no other words say the key. */
 export function battleKeycap(label: string, options: { readonly action?: string; readonly cjk?: boolean; readonly spoken?: boolean } = {}): string {
   let html = keycap(label).replace('class="cot-c-kbd"', `class="cot-c-kbd cot-c-kbd--battle${options.cjk ? ' cjk' : ''}"`);
-  if (options.action) html = html.replace('<kbd ', `<kbd data-key-cap="${esc(options.action)}" `);
+  if (options.action) html = html.replace('<kbd ', `<kbd data-key-cap="${escapeHtml(options.action)}" `);
   if (options.spoken) html = html.replace(' aria-hidden="true"', '');
   return html;
 }
@@ -104,7 +103,7 @@ function promptHtml(prompt: Prompt, root: Pick<Document, 'querySelector'> | null
     const svg = own ? own.outerHTML : uiIconSVG(prompt.icon, 16);
     return `<span class="cot-key-prompt cot-key-prompt--tile" aria-hidden="true">${svg}</span>`;
   }
-  return `<span class="cot-key-prompt">${battleKeycap(prompt.label)}<span class="cot-key-prompt__said">${esc(prompt.label)}</span></span>`;
+  return `<span class="cot-key-prompt">${battleKeycap(prompt.label)}<span class="cot-key-prompt__said">${escapeHtml(prompt.label)}</span></span>`;
 }
 
 /** A catalog line whose {placeholders} name actions: each filled with that action's prompt in the run of words, every
@@ -155,7 +154,7 @@ function fill(key: string, actions: Readonly<Record<string, ActionId>>, vars: Re
   const marks: Record<string, string> = {};
   const names = Object.keys(actions);
   names.forEach((name, i) => { marks[name] = `\u0000${i}\u0000`; });
-  return esc(t(key, { ...vars, ...marks })).replace(/\u0000(\d+)\u0000/g, (_, i) => draw(actions[names[Number(i)]]));
+  return escapeHtml(t(key, { ...vars, ...marks })).replace(/\u0000(\d+)\u0000/g, (_, i) => draw(actions[names[Number(i)]]));
 }
 
 /** The HUD tiles a line's actions name, for lighting them on a touch layout while the line shows. */

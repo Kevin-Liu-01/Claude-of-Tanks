@@ -21,7 +21,7 @@ import { frame } from './setups.mjs';
 import { MOTION, aimFor, leadReveal, orbitRise, overtake, swoop, weave } from './moves.mjs';
 import { propProblems, routeProblems, waterBlocks } from './route-check.mjs';
 import { worldModel } from './world-model.mjs';
-import { frameEdgeFaults, frameEdgePenalty, framingScore, lensReport } from './lens-check.mjs';
+import { frameEdgeFaults, frameEdgePenalty, framingScore, heroShareFaults, lensGrazes, lensReport, VEIL_MS, veilFaults, veilPlanK, veilSeedRuns, kthWorst } from './lens-check.mjs';
 import { blockedFraction, heroInFrameFraction } from './camera-clearance.mjs';
 import { sampleActorTrack } from '../../src/game/studioTimeline.ts';
 import { surveyPath } from './paths.mjs';
@@ -33,6 +33,24 @@ const DUR = 6600, TOWNS = new Set(['urban']);
 // frame well, when 0.9 keeps the fifty from settling on three low moves)
 const USAGE_W = Number(process.env.USAGE_W ?? 0.5);
 const OCCLUDE_MS = Number(process.env.OCCLUDE_MS ?? 300);
+/**
+ * (281) The veil's planning margin. A plan passes the take bar (lens-check.mjs veilFaults: no veil of VEIL_SHARE 0.2 for
+ * VEIL_MS 1000 ms on the model's own draw) and can still film over it, since the effects launch at random and the
+ * model's draw is never the Studio's (the game layer's blasts draw from one fx stream the whole take shares). On 281's
+ * filmed takes the veil was hit-or-miss across the model's 16 draws, and each film's frame run sat inside its own
+ * draws' spread (veil-calibration.json seedRunsMs; frames: the hull's hidden contrast every 0.1 s on the proxy):
+ *   s335 raisedPull  frames 1800 · draws at the bar 10 of 16      s335 trackLowR  frames 1000 · 5 of 16
+ *   s335 trackLowL   frames  700 · 4 of 16                        s335 d74        frames  400 · 10 of 16
+ *   s320             frames    0 · 5 of 16                        s306, s325, s330, s343  0 of 16
+ * A 16-draw mean averaged trackLowR's hit away (400 ms on a film of 1000), and no single k-th worst draw splits the
+ * films by their frames (trackLowR is caught at k <= 5, s320 passes at k >= 6). So the margin errs to the safe side
+ * (Main, 2026-12-02): a plan is rejected when its k-th worst draw reaches the bar, k the largest that rejects every film
+ * failing on frames (lens-check.mjs veilPlanK: 5 at 281). At k = 5 s320's and s335 d74's plans would be rejected though
+ * their films passed (an over-reject costs a re-plan; filmed takes are not re-judged). Each film checked on frames is a
+ * row of veil-calibration.json, so it re-derives k; a failing film no draw reaches is a finding.
+ */
+const VEIL_CALIBRATION = JSON.parse(readFileSync(new URL('./veil-calibration.json', import.meta.url), 'utf8'));
+const PLAN_VEIL_SEEDS = VEIL_CALIBRATION.seeds, { k: PLAN_VEIL_K } = veilPlanK(VEIL_CALIBRATION.films, PLAN_VEIL_SEEDS);
 // the longest span of consecutive samples passing `test`, in ms (one sample alone is 0)
 const longestRun = (samples, test) => { let best = 0, from = null; for (const q of samples) { if (test(q)) { from ??= q.tMs; best = Math.max(best, q.tMs - from); } else from = null; } return best; };
 const rad = (d) => d * Math.PI / 180;
@@ -185,10 +203,12 @@ const lowMoves = (kind) => [1, -1].flatMap((s) => [
     { tMs: 0, frame: 'travel', lookFrame: 'travel', orbit: s * 24, radius: 10.5, lift: 4.2, fov: 41.3, lookHero: [0, 2.5, 2.2] },
     { tMs: Math.round(DUR * 0.5), frame: 'travel', lookFrame: 'travel', orbit: s * 34, radius: 14, lift: 5.2, fov: 32.6, lookHero: [0, 2.5, 2.2] },
     { tMs: 'end', frame: 'travel', lookFrame: 'travel', orbit: s * 44, radius: 18, lift: 6.4, fov: 26, lookHero: [0, 2.5, 2.2] }]],
+  // (281, Kevin on the high, far camera: the hero 15-25 % of the frame all take under a lens 25-30 m out and 6-9 m up;
+  // lens-check.mjs heroShare read 8-10 % in every beat) the long-lens track runs 16-19 m out and 4-6 m up
   ...(kind === 'scene' || kind === 'battle' ? [[`teleTrack${s > 0 ? 'R' : 'L'}`, [
-    { tMs: 0, frame: 'travel', lookFrame: 'travel', orbit: s * 40, radius: 30, lift: 6, fov: 26, lookHero: [0, 2, 1.2] },
-    { tMs: Math.round(DUR * 0.5), frame: 'travel', lookFrame: 'travel', orbit: s * 58, radius: 25, lift: 7.5, fov: 27, lookHero: [0, 1.5, 1.2] },
-    { tMs: 'end', frame: 'travel', lookFrame: 'travel', orbit: s * 74, radius: 28, lift: 9, fov: 28, lookHero: [0, 1, 1.1] }]]] : []),
+    { tMs: 0, frame: 'travel', lookFrame: 'travel', orbit: s * 40, radius: 19, lift: 4.2, fov: 26, lookHero: [0, 2, 1.2] },
+    { tMs: Math.round(DUR * 0.5), frame: 'travel', lookFrame: 'travel', orbit: s * 58, radius: 16, lift: 5.2, fov: 27, lookHero: [0, 1.5, 1.2] },
+    { tMs: 'end', frame: 'travel', lookFrame: 'travel', orbit: s * 74, radius: 18, lift: 6.2, fov: 28, lookHero: [0, 1, 1.1] }]]] : []),
 ]);
 
 /** Route leads (2026-10-08: in Steinburg's narrow streets every low orbit and every lens offset along the hull's heading
@@ -372,6 +392,12 @@ for (const [n, id, kind, title, set, film, still] of TAKES) {
         const lensSeen = model ? lensReport(scene, model) : null;
         if (lensSeen && (lensSeen.blocked > 0.05 || lensSeen.outOfFrame > 0.1)) { reject(lensSeen.blocked > 0.05 ? `lens blocked by ${lensSeen.worst[0]?.by.replace(/^a /, '') ?? 'props'}` : 'hero out of frame between keys'); continue; }
         if (lensSeen?.inside > 0) { reject('lens inside a record'); continue; }
+        const graze = lensSeen ? lensGrazes(lensSeen)[0] : null;
+        if (graze) { reject(`a ${graze.kind} at the lens`); continue; }
+        // (281) the hero's frame share per beat and across the take (take-bars.mjs's bar, lens-check.mjs heroShare)
+        if (lensSeen && heroShareFaults(lensSeen).length) { reject('the hero small in the frame'); continue; }
+        // (281) no dust or smoke wall over the hero (take-bars.mjs's bar, lens-check.mjs veilFaults)
+        if (lensSeen && veilFaults(lensSeen).length) { reject('dust or smoke over the hero'); continue; }
         const blocked = Math.max(footprintBlocked, lensSeen?.blocked ?? 0);
         const fr = lensSeen ? framing(lensSeen) : { sweet: 0, bad: 1 };
         if (fr.bad > 0.5) { reject('framing: half the take outside the critics\' bar'); continue; }
@@ -389,6 +415,9 @@ for (const [n, id, kind, title, set, film, still] of TAKES) {
         // (EDGE=0 leaves the rule out: a control run, to tell the rule's cost from a re-search's own drift)
         const edge = process.env.EDGE === '0' ? [] : frameEdgeFaults(scene, lensSeen);
         if (edge.length) { reject(edge[0].key); continue; }
+        // (281) the veil's planning margin: the PLAN_VEIL_K-th worst of PLAN_VEIL_SEEDS draws short of the bar; last, since
+        // it re-runs the lens report for each draw
+        if (model && kthWorst(veilSeedRuns(scene, model, PLAN_VEIL_SEEDS, lensSeen), PLAN_VEIL_K) >= VEIL_MS) { reject('dust or smoke near the hero (the planning margin)'); continue; }
         const m = metrics(scene), range = m.far / Math.max(3, m.near), road = family.startsWith('road');
         // a FLANK take swings the hero's gun out across the frame (site50.selftest: 40° off the hull in ten takes); the
         // stabilised aim sets that angle from where the foes stand, so a route that brings it scores

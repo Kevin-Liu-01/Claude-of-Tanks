@@ -4,7 +4,8 @@
 // the pooled puffs' rims torn by noise.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { heBurst, fireball, cookOffs, debrisBurst, cineRng } from './cinematicRecipes.ts';
+import { heBurst, fireball, cookOffs, debrisBurst } from './cinematicRecipes.ts';
+import { streamRng } from './fxStreams.ts';
 import { groundBurst } from './blastRecipes.ts';
 import { makeVolumePuff } from './volumeMedia.ts';
 import { makeChunkPiece } from './debrisChunks.ts';
@@ -15,7 +16,7 @@ const cine = (snow = false) => {
   const tone = (x, z, out) => { out.light = snow ? [0.82, 0.86, 0.9] : [0.42, 0.36, 0.28]; out.dark = snow ? [0.5, 0.52, 0.55] : [0.2, 0.16, 0.12]; out.snow = snow; out.wet = false; return out; };
   const ctx = {
     sink: { puff: (pool, o) => log.push({ pool, ...structuredClone(o) }), streak: () => {}, chunk: (o) => log.push({ pool: 'chunk', ...structuredClone(o) }), jet: (o) => log.push({ pool: 'jet', ...structuredClone(o) }) },
-    world: { groundY: () => 0, tone, water: () => 0 }, env: { night: 0 }, rng: cineRng(4242), shift: 0,
+    world: { groundY: () => 0, tone, water: () => 0 }, env: { night: 0 }, rng: streamRng(4242), shift: 0,
     pulse: () => {}, addEmitter: () => {}, scorch: () => {}, shockRing: () => {},
   };
   return { ctx, log };

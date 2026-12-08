@@ -31,16 +31,15 @@ import { lineChart, type ChartSeries } from './charts.ts';
 import { fleetTanks, type FleetTank } from './fleet.ts';
 import type { RichSection } from './types.ts';
 import { designationHtml } from '../designations.ts';
+import { escapeHtml, unescapeHtml } from '../../htmlEscape.ts';
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plain = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const plain = (html: string): string => unescapeHtml(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 const pct = (share: number): string => String(Math.round(share * 100));
 /** A share as a percentage to one decimal (0.035 → 3.5). */
 const pct1 = (share: number): string => String(Math.round(share * 1000) / 10);
-const p = (key: string, values: Readonly<Record<string, string>> = {}): string => `<p>${esc(t(key, values))}</p>`;
+const p = (key: string, values: Readonly<Record<string, string>> = {}): string => `<p>${escapeHtml(t(key, values))}</p>`;
 const list = (keys: ReadonlyArray<readonly [string, Readonly<Record<string, string>>]>): string =>
-  `<ul class="dm-facts">${keys.map(([key, values]) => `<li>${esc(t(key, values))}</li>`).join('')}</ul>`;
+  `<ul class="dm-facts">${keys.map(([key, values]) => `<li>${escapeHtml(t(key, values))}</li>`).join('')}</ul>`;
 
 /** The reference tank whose shells the range chart draws (the fleet's quality exemplar). */
 const REFERENCE_TANK = 'leclerc_xlr';
@@ -112,11 +111,11 @@ const MODULE_ICONS: Readonly<Record<string, IconId>> = {
 };
 
 function moduleTable(): string {
-  const rows = MODULE_IDS.map((id) => `<tr><th scope="row"><span class="dm-cell">${icon(MODULE_ICONS[id] ?? 'damage', { size: 18 })}<span>${esc(t(`garage.module.${id}`))}</span></span></th><td class="num">${MODULE_DEFS[id].hp}</td>`
+  const rows = MODULE_IDS.map((id) => `<tr><th scope="row"><span class="dm-cell">${icon(MODULE_ICONS[id] ?? 'damage', { size: 18 })}<span>${escapeHtml(t(`garage.module.${id}`))}</span></span></th><td class="num">${MODULE_DEFS[id].hp}</td>`
     + `<td class="num">${pct(MODULE_DEFS[id].damageChance)} %</td></tr>`).join('');
-  return `<div class="dm-table" tabindex="0" role="region" aria-label="${esc(t('docs.combat.modulesAria'))}"><table><thead><tr>`
-    + `<th scope="col">${esc(t('docs.combat.col.module'))}</th><th scope="col">${esc(t('docs.combat.col.hp'))}</th>`
-    + `<th scope="col">${esc(t('docs.combat.col.chance'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="dm-table" tabindex="0" role="region" aria-label="${escapeHtml(t('docs.combat.modulesAria'))}"><table><thead><tr>`
+    + `<th scope="col">${escapeHtml(t('docs.combat.col.module'))}</th><th scope="col">${escapeHtml(t('docs.combat.col.hp'))}</th>`
+    + `<th scope="col">${escapeHtml(t('docs.combat.col.chance'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 export function combatSections(): RichSection[] {
@@ -138,12 +137,12 @@ export function combatSections(): RichSection[] {
   const overlayKey = DEFAULT_BINDINGS.hitboxOverlay;
   if (!overlayKey) throw new Error('docs: the armour overlay has no default key');
   // the armour overlay's key cap goes in after escaping: the copy names it as {key}
-  const overlay = `<p>${esc(t('docs.combat.overlay', { key: '\u0000' })).replace('\u0000', `<kbd class="cot-c-kbd">${esc(labelForCode(overlayKey))}</kbd>`)}</p>`;
+  const overlay = `<p>${escapeHtml(t('docs.combat.overlay', { key: '\u0000' })).replace('\u0000', `<kbd class="cot-c-kbd">${escapeHtml(labelForCode(overlayKey))}</kbd>`)}</p>`;
   const sections: Array<[string, string, string]> = [
     ['penetration', t('docs.combat.penetration'),
       p('docs.combat.penetrationLede', { roll }) + rangeChart(reference.shells, tank)
       + list([['docs.combat.fact.range', {}], ['docs.combat.fact.roll', { roll }], ['docs.combat.fact.heat', {}]])
-      + `<h3>${esc(t('docs.combat.overlayTitle'))}</h3>${overlay}${docsStill('combat-armor', t('docs.combat.overlayAlt'))}`],
+      + `<h3>${escapeHtml(t('docs.combat.overlayTitle'))}</h3>${overlay}${docsStill('combat-armor', t('docs.combat.overlayAlt'))}`],
     ['angling', t('docs.combat.angling'),
       p('docs.combat.anglingLede') + angleChart()
       + list([['docs.combat.fact.slope', {}], ['docs.combat.fact.apfsds', behavior('APFSDS')], ['docs.combat.fact.ap', behavior('AP')],
@@ -162,7 +161,7 @@ export function combatSections(): RichSection[] {
         ['docs.combat.fact.crew', { hit: pct(CREW_HIT_CHANCE), he: pct(CREW_HIT_CHANCE_HE) }],
         ['docs.combat.fact.optics', { view: pct(1 - OPTICS_VIEW_FACTOR) }],
         ['docs.combat.fact.radio', { range: String(SIGNAL_RANGE_M), damaged: String(SIGNAL_RANGE_M * RADIO_DAMAGED_FACTOR) }]])
-      + `<h3>${esc(t('docs.combat.killcamTitle'))}</h3>${p('docs.combat.killcam')}${docsStill('combat-killcam', t('docs.combat.killcamAlt'))}`],
+      + `<h3>${escapeHtml(t('docs.combat.killcamTitle'))}</h3>${p('docs.combat.killcam')}${docsStill('combat-killcam', t('docs.combat.killcamAlt'))}`],
     ['spotting', t('docs.combat.spotting'),
       p('docs.combat.spottingLede', { min: String(MIN_SPOT_RANGE_M), max: String(MAX_SPOT_RANGE_M) }) + spotChart()
       + list([['docs.combat.fact.close', { min: String(MIN_SPOT_RANGE_M) }], ['docs.combat.fact.linger', { linger: String(SPOT_LINGER_S) }],

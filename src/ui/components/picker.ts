@@ -11,7 +11,7 @@
 // selftest pins; the controller only wires them to the DOM.
 
 import { icon, type IconId } from '../icons/icon.ts';
-import { esc } from './escape.ts';
+import { escapeHtml } from '../../htmlEscape.ts';
 
 export interface PickerItem {
   readonly id: string;
@@ -194,7 +194,7 @@ export function gridStep(at: number, key: string, columns: number, count: number
  *  filling a 2:1 box), shown once it has decoded (pickers.css [data-ready]) so a late picture fades in rather than popping.
  *  Its source waits in data-src until the row nears the list's view (the controller's observer, rooted on the list). */
 const thumbMarkup = (item: PickerItem): string => (item.media?.poster
-  ? `<span class="cot-c-picker__thumb${item.media.tank ? ' is-tank' : ''}"><img data-src="${esc(item.media.poster)}" alt="" decoding="async"></span>` : '');
+  ? `<span class="cot-c-picker__thumb${item.media.tank ? ' is-tank' : ''}"><img data-src="${escapeHtml(item.media.poster)}" alt="" decoding="async"></span>` : '');
 /** How far beyond the list's view a row's picture loads: a fling or a jump to the end finds its rows drawn (the 261
  *  critic: the native lazy load waited for a row to show, so a row half in view had no picture). */
 const THUMB_AHEAD = '600px 0px';
@@ -202,21 +202,21 @@ const THUMB_AHEAD = '600px 0px';
 const optionMarkup = (item: PickerItem, chosen: boolean, favourite: boolean | null, layout: PickerOptions['layout'], text: PickerText): string => {
   const picture = !item.media || layout === 'list' ? ''
     : item.media.mosaic?.length
-      ? `<span class="cot-c-picker__mosaic">${item.media.mosaic.slice(0, 4).map((src) => `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`).join('')}</span>`
-      : item.media.poster ? `<img src="${esc(item.media.poster)}"`
-        + `${item.media.srcset ? ` srcset="${esc(item.media.srcset)}" sizes="${esc(item.media.sizes ?? '240px')}"` : ''} alt="" loading="lazy" decoding="async">` : '';
+      ? `<span class="cot-c-picker__mosaic">${item.media.mosaic.slice(0, 4).map((src) => `<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async">`).join('')}</span>`
+      : item.media.poster ? `<img src="${escapeHtml(item.media.poster)}"`
+        + `${item.media.srcset ? ` srcset="${escapeHtml(item.media.srcset)}" sizes="${escapeHtml(item.media.sizes ?? '240px')}"` : ''} alt="" loading="lazy" decoding="async">` : '';
   const media = picture ? `<span class="cot-c-picker__media cot-c-media cot-c-media--soft">${picture}</span>` : '';
-  const glyph = item.chip ? `<span class="cot-c-picker__glyph cot-c-picker__chip"><img src="${esc(item.chip)}" alt="" decoding="async"></span>`
-    : item.glyph ? `<span class="cot-c-picker__glyph"${item.tone ? ` data-mode-tone="${esc(item.tone)}"` : ''}>${icon(item.glyph, { size: 18 })}</span>` : '';
-  const facts = item.facts?.length ? `<span class="cot-c-picker__facts">${item.facts.slice(0, 2).map((fact) => `<span>${esc(fact)}</span>`).join('')}</span>` : '';
-  const tip = item.disabled ? ` data-tip="${esc(item.disabled)}"` : '';
+  const glyph = item.chip ? `<span class="cot-c-picker__glyph cot-c-picker__chip"><img src="${escapeHtml(item.chip)}" alt="" decoding="async"></span>`
+    : item.glyph ? `<span class="cot-c-picker__glyph"${item.tone ? ` data-mode-tone="${escapeHtml(item.tone)}"` : ''}>${icon(item.glyph, { size: 18 })}</span>` : '';
+  const facts = item.facts?.length ? `<span class="cot-c-picker__facts">${item.facts.slice(0, 2).map((fact) => `<span>${escapeHtml(fact)}</span>`).join('')}</span>` : '';
+  const tip = item.disabled ? ` data-tip="${escapeHtml(item.disabled)}"` : '';
   return `<div class="cot-c-picker__cell" role="presentation">`
-    + `<div class="cot-c-picker__opt" role="option" id="" data-id="${esc(item.id)}" aria-selected="${chosen}" tabindex="-1"`
+    + `<div class="cot-c-picker__opt" role="option" id="" data-id="${escapeHtml(item.id)}" aria-selected="${chosen}" tabindex="-1"`
     + `${item.disabled ? ' aria-disabled="true"' : ''}${tip} data-ui-sound="select">${layout === 'list' ? thumbMarkup(item) : media}`
-    + `<span class="cot-c-picker__words">${glyph}<span class="cot-c-picker__name">${esc(item.name)}</span>${facts}</span></div>`
+    + `<span class="cot-c-picker__words">${glyph}<span class="cot-c-picker__name">${escapeHtml(item.name)}</span>${facts}</span></div>`
     // a picker without a memory (a menu's short set) keeps no favourites, so it draws no star
-    + (favourite === null ? '</div>' : `<button type="button" class="cot-c-picker__fav" tabindex="-1" aria-pressed="${favourite}" aria-label="${esc(text.favourite)}"`
-    + ` data-tip="${esc(text.favourite)} (F)" data-ui-sound="toggle">${icon('star', { size: 16 })}</button></div>`);
+    + (favourite === null ? '</div>' : `<button type="button" class="cot-c-picker__fav" tabindex="-1" aria-pressed="${favourite}" aria-label="${escapeHtml(text.favourite)}"`
+    + ` data-tip="${escapeHtml(text.favourite)} (F)" data-ui-sound="toggle">${icon('star', { size: 16 })}</button></div>`);
 };
 
 /** Mount the picker into `host` (its contents are replaced). */
@@ -238,17 +238,17 @@ export function createPicker(host: HTMLElement, options: PickerOptions): PickerC
   const chips = (): string => [
     ...(options.memory ? [['favourites', options.text.favourites, 'star'], ['recent', options.text.recent, 'clock']] as const : []),
     ...(options.filters ?? []).map((filter) => [`tag:${filter.id}`, filter.label, filter.icon] as const),
-  ].map(([key, label, glyph]) => `<button type="button" class="cot-c-chip" data-chip="${esc(key)}" aria-pressed="false" data-ui-sound="toggle">`
-    + `${glyph ? icon(glyph as IconId, { size: 16 }) : ''}<span class="cot-c-chip__label">${esc(label)}</span></button>`).join('');
+  ].map(([key, label, glyph]) => `<button type="button" class="cot-c-chip" data-chip="${escapeHtml(key)}" aria-pressed="false" data-ui-sound="toggle">`
+    + `${glyph ? icon(glyph as IconId, { size: 16 }) : ''}<span class="cot-c-chip__label">${escapeHtml(label)}</span></button>`).join('');
   host.innerHTML = '<div class="cot-c-picker__bar">'
-    + `<input class="cot-c-picker__search" type="search" placeholder="${esc(options.text.search)}" aria-label="${esc(options.text.search)}"`
+    + `<input class="cot-c-picker__search" type="search" placeholder="${escapeHtml(options.text.search)}" aria-label="${escapeHtml(options.text.search)}"`
     + ` aria-controls="${uid}" autocomplete="off" spellcheck="false"><div class="cot-c-picker__filters">`
     + `<div class="cot-c-picker__chips" role="group">${chips()}</div><button type="button" class="cot-c-picker__more cot-c-btn cot-c-btn--36 cot-c-btn--icon"`
-    + ` data-picker-more aria-label="${esc(options.text.more)}" data-tip="${esc(options.text.more)}" data-ui-sound="press" hidden>`
+    + ` data-picker-more aria-label="${escapeHtml(options.text.more)}" data-tip="${escapeHtml(options.text.more)}" data-ui-sound="press" hidden>`
     + `${icon('chevronRight', { size: 16 })}</button></div></div>`
-    + `<div class="cot-c-picker__grid" id="${uid}" role="listbox" aria-label="${esc(options.label)}"></div>`
-    + `<div class="cot-c-picker__empty cot-c-empty" hidden><p>${esc(options.text.empty)}</p>`
-    + `<button type="button" class="cot-c-btn cot-c-btn--36" data-picker-clear data-ui-sound="press">${esc(options.text.clear)}</button></div>`;
+    + `<div class="cot-c-picker__grid" id="${uid}" role="listbox" aria-label="${escapeHtml(options.label)}"></div>`
+    + `<div class="cot-c-picker__empty cot-c-empty" hidden><p>${escapeHtml(options.text.empty)}</p>`
+    + `<button type="button" class="cot-c-btn cot-c-btn--36" data-picker-clear data-ui-sound="press">${escapeHtml(options.text.clear)}</button></div>`;
   const bar = host.querySelector<HTMLElement>('.cot-c-picker__bar')!;
   bar.hidden = !searchable();
   const search = host.querySelector<HTMLInputElement>('.cot-c-picker__search')!;

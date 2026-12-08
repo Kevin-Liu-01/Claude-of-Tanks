@@ -8,6 +8,8 @@
 // The plot and its x axis run to the figure's right edge, the content column's block edge (the tables' edge); the y
 // values stand right-aligned in the margin left of the y axis, each ending the same 8 drawn px from it.
 
+import { escapeHtml } from '../../htmlEscape.ts';
+
 export interface ChartSeries {
   readonly label: string;
   /** [x, y] in the axes' units */
@@ -20,7 +22,6 @@ export interface ChartSeries {
 
 interface Axis { readonly min: number; readonly max: number; readonly ticks: readonly number[]; readonly unit: string; readonly label: string }
 
-const esc = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const f = (n: number): string => String(Math.round(n * 10) / 10);
 
 /** A line chart: series over two axes, a legend under it, and an accessible name. */
@@ -53,9 +54,9 @@ export function lineChart(options: { readonly x: Axis; readonly y: Axis; readonl
     // the x title sits on the axis's right end inside the plot (the manual's charts leave that corner empty), its baseline
     // 8 px over the rule; the y unit heads the value column, right-aligned on the values' edge (GAP px left of the y axis),
     // its baseline 12 px over the top gridline, clear of the top value's figures
-    + k(W - right, H - bottom, `<text class="u" y="-8" text-anchor="end">${esc(x.label)} (${esc(x.unit)})</text>`)
-    + k(left, top, `<text class="u" x="${-GAP}" y="-12" text-anchor="end" dominant-baseline="auto">${esc(y.unit)}</text>`);
-  const legend = series.map((s) => `<li><i class="s-${s.tone}" aria-hidden="true"></i><span>${esc(s.label)}${s.end ? ` <small>${esc(s.end)}</small>` : ''}</span></li>`).join('');
-  return `<figure class="dm-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${grid}${xticks}${axes}${lines}</svg>`
+    + k(W - right, H - bottom, `<text class="u" y="-8" text-anchor="end">${escapeHtml(x.label)} (${escapeHtml(x.unit)})</text>`)
+    + k(left, top, `<text class="u" x="${-GAP}" y="-12" text-anchor="end" dominant-baseline="auto">${escapeHtml(y.unit)}</text>`);
+  const legend = series.map((s) => `<li><i class="s-${s.tone}" aria-hidden="true"></i><span>${escapeHtml(s.label)}${s.end ? ` <small>${escapeHtml(s.end)}</small>` : ''}</span></li>`).join('');
+  return `<figure class="dm-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(title)}">${grid}${xticks}${axes}${lines}</svg>`
     + `<figcaption><ul>${legend}</ul></figcaption></figure>`;
 }

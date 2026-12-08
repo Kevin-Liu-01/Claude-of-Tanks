@@ -30,7 +30,7 @@ import type { ControlSample, InputStreamOptions, PredictionControl } from './inp
 import { RemoteInterpolator } from './interpolation.ts';
 import type { EntitySample, FrameMetaSample, InterpolatorOptions, ShellSample } from './interpolation.ts';
 import { LocalPredictor } from './prediction.ts';
-import type { CorrectionPolicy, PredictionStats, PredictionWorld } from './prediction.ts';
+import type { CorrectionPolicy, PredictionAuthority, PredictionStats, PredictionWorld } from './prediction.ts';
 import { ConnectionRecovery, HOLD_RELEASE_MARGIN_MS, MIGRATION_WELCOME_ALLOWANCE_MS } from './recovery.ts';
 import type { ConnectionPhase, RecoveryOptions } from './recovery.ts';
 import { MigrationStore } from './migrationStore.ts';
@@ -318,7 +318,9 @@ export class MatchClient {
   private ownRow: EntityRow | null = null;
   private ownViewer: ViewerState | null = null;
   /** The newest own authority row since the last frame (reused: no allocation per snapshot). */
-  private readonly pendingAuthority: { tick: number; row: EntityRow; viewer: ViewerState | null } = { tick: NO_TICK, row: null as unknown as EntityRow, viewer: null };
+  /** The newest own row to reconcile, with the other rows of its frame: the disclosed hulls where the authority had them
+   *  (the prediction world meets them there, pose-continuity-280). */
+  private readonly pendingAuthority: PredictionAuthority = { tick: NO_TICK, row: null as unknown as EntityRow, viewer: null, others: null };
   private hasPendingAuthority = false;
   private ownAuthorityTick = -1;
   private ownAuthorityAtMs: number | null = null;
@@ -1046,6 +1048,7 @@ export class MatchClient {
     pending.tick = frame.tick;
     pending.row = row;
     pending.viewer = this.ownViewer;
+    pending.others = frame.entities;
     this.hasPendingAuthority = true;
   }
 

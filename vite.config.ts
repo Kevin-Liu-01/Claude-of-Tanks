@@ -527,7 +527,10 @@ export default defineConfig({
             // 2026-11-21 (endscreen-modes-275): the preview vehicles by kind (vehicles/previewVehicles.ts, 0.5 KB, a DOM-free
             // table with no imports) that the Garage's Deploy card and the battle load read at boot on the game and cn and the
             // lazy HUD's end screen reads; alone it was one more boot request on both.
-            { name: 'vehicleActions', test: /[\\/]src[\\/](?:game[\\/](?:vehicleActions|consumableLoadout|strikeViewState|couchSeats|shotCadence)|sim[\\/](?:spottingStats|equipmentRules|consumableRules|camoPaint|playerActions)|ui[\\/](?:minimapAssetUrl|battleSight|bodyFlags)|engine[\\/](?:chaseFraming|cameraLens|strikeMarks)|vehicles[\\/]previewVehicles)\.ts$/, includeDependenciesRecursively: false },
+            // 2026-12-02 (arch-37): the plates' versions (ui/minimapPlateVersions.generated.json, 0.9 KB, each plate's digest and
+            // nothing else) ride with minimapAssetUrl, which builds each plate's URL from them; alone they were one more game
+            // and cn boot request.
+            { name: 'vehicleActions', test: /[\\/]src[\\/](?:game[\\/](?:vehicleActions|consumableLoadout|strikeViewState|couchSeats|shotCadence)|sim[\\/](?:spottingStats|equipmentRules|consumableRules|camoPaint|playerActions)|ui[\\/](?:minimapAssetUrl|battleSight|bodyFlags)|engine[\\/](?:chaseFraming|cameraLens|strikeMarks)|vehicles[\\/]previewVehicles)\.ts$|[\\/]src[\\/]ui[\\/]minimapPlateVersions\.generated\.json$/, includeDependenciesRecursively: false },
             // 2026-10-05 (media Studio): three's Pass base and the light-model family (atmosphere, cloudscapes, light
             // model core, haze law, ground bounce) stay the one chunk the game, map, terrain and urban kit share. The
             // Studio's cinema passes and horizon relight import members of it; without the group those split into a
@@ -538,6 +541,10 @@ export default defineConfig({
             // the gallery and main all import it, so on its own it became one more boot request on every page. The group takes
             // exactly these four modules, none of their dependencies.
             { name: 'fleetSpecRegistry', test: /[\\/]src[\\/](?:vehicles[\\/](?:fleetSpecRegistry|tankIdAliases)|game[\\/](?:tankIdBoundaries|tankIdStorageMigration))\.ts$/, includeDependenciesRecursively: false },
+            // 2026-12-03 (studio-wind 281; Main: game requests 167 over 166): the one authored-sky builder (world/mapAuthoredSky.ts,
+            // which main and the Studio's light runtime import) rides with the scene wind, its only import, the leaf chunk main,
+            // damage and the map ambience already share; on its own it was one more boot request on the game and cn pages.
+            { name: 'sceneWind', test: /[\\/]src[\\/]world[\\/](?:sceneWind|mapAuthoredSky)\.ts$/, includeDependenciesRecursively: false },
             // 2026-10-16 (the perf lane; 226's bundle budget: game requests 131 over 128): the fleet's leaf layout data — the
             // supplied frames, skirt and hull layouts, upgrade datums and the national donor designs — are pure tables
             // (no import but other tables) that the builders, the gallery and main all reach, so each split into a chunk of
@@ -567,7 +574,7 @@ export default defineConfig({
             // the boot armour path (sourceXSovietAuxArmor) and the lazy T-80, T-55, Oplot and Object 292 builders read. It rode in
             // t80uXApron's boot chunk until the T-55 hull became its second family; alone it was one more game, cn and Gallery
             // boot request.
-            { name: 'fleetLayouts', test: /[\\/]src[\\/]vehicles[\\/](?:leopardXWedges|leopard2A4Kontakt1|leopard2a3B4Armor|leopard2A4FamilyArmor|leopard2CheekFrontDatums|t62mv1XArmor|christian2Armor|leopard2HullDatums|leopardA6UaLayout|marder2Frame|abramsUpgradeDatums|amx10pSkirtLayout|griffinViperLayout|m6LinebackerLayout|abramsSourceXDatums|aresApcXFrame|tos1aTagilLayout|escortFieldKitLayout|national(?:DonorTurrets|UkraineDesign|PolandDesign|ChinaDesign|RussiaDesign|ModernizationDesign)|redbackDatums|profiles[\\/](?:rubberSkirtSheets|xk2Frame|strv122XSuppliedFrame|leopardRevolutionPrototypeFrame|leopardImprovedHull|challenger1XSuppliedFrame|gepardFrame|gm352Layout|chineseAirDefenseLayout))\.ts$/, includeDependenciesRecursively: false },
+            { name: 'fleetLayouts', test: /[\\/]src[\\/]vehicles[\\/](?:leopardXWedges|leopard2A4Kontakt1|leopard2a3B4Armor|leopard2A4FamilyArmor|leopard2CheekFrontDatums|t62mv1XArmor|christian2Armor|leopard2HullDatums|leopardA6UaLayout|marder2Frame|abramsUpgradeDatums|amx10pSkirtLayout|griffinViperLayout|m6LinebackerLayout|abramsSourceXDatums|aresApcXFrame|tos1aTagilLayout|escortFieldKitLayout|national(?:DonorTurrets|UkraineDesign|PolandDesign|ChinaDesign|RussiaDesign|HeavyCastDesign|ModernizationDesign)|redbackDatums|profiles[\\/](?:rubberSkirtSheets|xk2Frame|strv122XSuppliedFrame|leopardRevolutionPrototypeFrame|leopardImprovedHull|challenger1XSuppliedFrame|gepardFrame|gm352Layout|chineseAirDefenseLayout))\.ts$/, includeDependenciesRecursively: false },
             // 2026-10-19 (ac130-fx-228 r2; the game's entry is over its budget): a kill's source identity (the AC-130's and
             // the drone's label and icon, ui/killSourceIdentity.ts) is read by the loading roster at boot and by the HUD,
             // killcam, battle report, final blow and debrief; on its own it became one more boot request and one more
@@ -590,7 +597,10 @@ export default defineConfig({
             // 2026-10-25 (premiere-site 250): the kit's escape helper (components/escape.ts, pure, 0.3 KB) rides here too: every
             // page that builds kit markup or a kit notice (the game, the Gallery, the Field Manual) loads this chunk at boot, so
             // the docs page's notices no longer pull the test-drive link's chunk and the fleet registry behind it.
-            { name: 'fonts', test: /[\\/]src[\\/]ui[\\/](?:fonts|styleLayers|components[\\/]escape)\.ts$/, includeDependenciesRecursively: false },
+            // 2026-12-01 (arch-29): the one HTML escaper and decoder (src/htmlEscape.ts, a leaf importing nothing, 0.1 KB)
+            // rides here too. The kit's escape helper, dom.ts, the docs, the Gallery and the game all import it; on its own it
+            // was one more boot request on 142 pages, every one of which already boots this chunk.
+            { name: 'fonts', test: /[\\/]src[\\/](?:htmlEscape|ui[\\/](?:fonts|styleLayers|components[\\/]escape))\.ts$/, includeDependenciesRecursively: false },
             // 2026-10-25 (tech-tree view 252): the kit's markup factories (src/ui/components/components.ts and its escape
             // helper) ride in the chunk the game and the Gallery share at boot with the test-drive link, where they sat
             // before. The tech tree's lazy chunk is their third importer; on their own they became one more boot request on

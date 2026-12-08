@@ -2041,7 +2041,7 @@
       }
     ]
   },
-  "geometryHash": "afd123eb",
+  "geometryHash": "d241dc50",
   "metadataHash": "6f0af3d9",
   "presentationAnchor": {
     "xM": 0.0038,
@@ -2100,15 +2100,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32050,
-      "sha256": "0bbd81c0083eeb72931178070b9ca8bba607b173ab6a9cedc26817c6a7b4d446",
+      "bytes": 32038,
+      "sha256": "418c2943b18f8b42055f0dce8bb2ffddd8c5689b3144e18eaaf86024b8c211d9",
       "thumbnail": {
         "file": "thumbs/ua_challenger2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12276,
-        "sha256": "e8cf8a8cfca15d028016a324a4db3115efac54eceef0d8c5aab6326de5fb75e7"
+        "bytes": 12282,
+        "sha256": "f713c2f42e66d513922951146f8c9e006726ea7e6382ec60b5e1190b5ca513b3"
       }
     },
     "top": {
@@ -2116,16 +2116,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 14752,
-      "sha256": "0415acf591d50de2106e198bb7df5db20ba3028620c58886c89684ac73882d64"
+      "bytes": 14732,
+      "sha256": "84fb8ab287c10e639920df95e93376d2883b56ac893a0b0cec24f4b3718420e2"
     },
     "side": {
       "file": "ua_challenger2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10336,
-      "sha256": "6e5adf6f4a4b880bcecd9ba5079663c83ab67914ca2743d92c32ff1df3b72289"
+      "bytes": 10346,
+      "sha256": "473b2ece163e1167ee1d13d438c043d84198c4b48d058a0a8a4d77b10a101bd4"
     },
     "topSilhouette": {
       "file": "ua_challenger2_top_silhouette.png",
@@ -2140,32 +2140,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4101,
-      "sha256": "22f60bcc6b08f99b9743b087571308920c961c4202e0d3f9586dc89c17af61c6"
+      "bytes": 4104,
+      "sha256": "d1265090c9cf68a0ef4c1fc21b51496a54e5e3dbf5724e079dcd63306e54796b"
     },
     "armorSide": {
       "file": "ua_challenger2_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26522,
-      "sha256": "8e658ae6e558243dfad828835f10dce6ec39837f51a3b39fe96008c486d4107c"
+      "bytes": 26496,
+      "sha256": "c25e802c3f45e65deb0e6175dcde7f0fa001dfa270a58a6002d77ec941cff39c"
     },
     "modulesSide": {
       "file": "ua_challenger2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25602,
-      "sha256": "c14c1fa88e50f13b80e5acd1791cb0a9fbfcf5b78dddb735a3011a2f7d23a076"
+      "bytes": 25580,
+      "sha256": "b457843fb6087e4552f1473be80a9cc5d386c5d2dbc191f2e3d68da792fb426c"
     },
     "crewSide": {
       "file": "ua_challenger2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22052,
-      "sha256": "ae034ab2418edc862d43735e167799e1a5f76e6ab1083f4c64a7f77041b92462"
+      "bytes": 22054,
+      "sha256": "776020e9305a2863e0848695d5d4b1fe7f60394f6a28ae8aeef2f9d3c1b70f8b"
     },
     "markings": {
       "file": "ua_challenger2_markings.png",

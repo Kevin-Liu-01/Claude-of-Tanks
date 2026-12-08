@@ -431,6 +431,7 @@ function buildRemoteStation(P: TankBuilderPort): void {
     add(slot, geometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
       const material = slot === 'detail' ? P.mats.detail : P.mats.weaponSteel ?? P.mats.dark;
       const mesh = new THREE.Mesh(geometry, material);
+      P.disposables.push(geometry);
       mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz); mesh.castShadow = mesh.receiveShadow = true;
       mesh.name = `challenger3TdRemoteM2_${slot}`;
       gun.add(mesh);
@@ -458,6 +459,7 @@ function buildRemoteStation(P: TankBuilderPort): void {
   const sight = new THREE.Group();
   const part = (g: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number): void => {
     const mesh = new THREE.Mesh(g, material); mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true;
+    P.disposables.push(g);
     mesh.name = 'challenger3TdRemoteSight'; sight.add(mesh);
   };
   part(box(0.04, 0.07, 0.06), P.mats.detail, pivot[0], pivot[1] + 0.115, pivot[2] - 0.04);

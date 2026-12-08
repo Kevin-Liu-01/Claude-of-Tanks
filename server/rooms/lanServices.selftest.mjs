@@ -17,13 +17,12 @@ import http from 'node:http';
 import { WebSocket } from 'ws';
 import { createLocalRoomService } from './localRoomService.ts';
 import { createLocalPadService } from './localPadService.ts';
+import { waitFor } from '../../tools/receipt-wait.mjs';
 
 const SEAT_SECRET = 'lan-services-seat-secret-0123456789';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (check, label, ms = 5000) => {
-  const started = Date.now();
-  while (!check()) { if (Date.now() - started > ms) assert.fail(`timed out: ${label}`); await sleep(5); }
-};
+// (arch-38) bounded by the time this receipt had, not by wall time (tools/receipt-wait.mjs)
+const until = (check, label, ms = 5000) => waitFor(check, { label, budgetMs: ms, pollMs: 5 });
 async function serve(upgrade) {
   const server = http.createServer((request, response) => { response.writeHead(404); response.end(); });
   server.on('upgrade', (request, socket, head) => { if (!upgrade(request, socket, head)) socket.destroy(); });

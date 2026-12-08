@@ -129,10 +129,16 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/host/turboSpinMigration.selftest.mjs',
     // 2026-11-24 (bot-turbo-276): bots take Turbo and the belly boost through the action step, only where the mode carries them
     'src/sim/botTurboSpin.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281): the bots' melee layer: the swing crosses the target, the lunge lined up, a hard bot's guard
+    'src/game/botSword.selftest.mjs',
     // 2026-11-27 (thrust-boosts-279): boosts as plain force vectors, five a flight: the stepped climb under its cap, a side
     // boost's drift and roll without a return, two summing, the sixth refused, the plumes drawing the force applied, the
     // ground press, Turbo's butt burn in flight, a replay round trip and page/authority parity, planted controls
     'src/sim/thrustBoosts.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281): Sword Tanks' blade: the price by the struck face at the swept speed, a still or carried
+    // blade costs nothing (world-frame control), one stroke strikes once, a corner clipped inside one tick at 90 m/s closing
+    // and two blades through each other in one tick still strike and clash (end-of-tick controls), a duel replays to the bit
+    'src/sim/swordBlades.selftest.mjs',
     // 2026-11-25 (thrust-flips-277; thrust-boosts-279): a boost a force at a point on a rigid body: r x F about the centre
     // of mass, a constant burn and nothing after it, the centre of mass ballistic in flight, a replay from mid-burn
     'src/sim/hullThrusters.selftest.mjs',
@@ -373,6 +379,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // replay-lazy-276: the battle recorder behind its lazy chunk: idle before it loads, every tap and wrapped rule bound
     // after, a battle set up after the preload recorded from its first step
     'src/game/replayRecordingAccess.selftest.mjs',
+    // replay-drift-281: the recorder stages what the step reads behind it (a ruleset past the recorded battle actions, the dev
+    // battle hold, markStaged); the recorded clock stages nothing (no world)
+    'src/game/replay/replayRecorderStaging.selftest.mjs',
     // 276 (sim-det-trig): the fields a replay's state diff leaves out are the page's presentation and no simulation
     // module reads one (both drivers' import graph; a planted read, the clock and rosterState's sampler are named)
     'src/game/replay/replayPageOnly.selftest.mjs',
@@ -381,6 +390,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // replay-receipts-279: every mode with a battlefield variant (Frontline Assault's trenches) replays on its variant,
     // headless and through the indexer Worker's job; the Worker's old flat field drifts at step 600 (MANUAL 'sims')
     'src/game/replay/replayTerrainVariant.selftest.mjs',
+    // replay-drift-281: a battle ended by a receipt's clock under a planted stall schedule: the recorded clock replays
+    // bitwise; the raw ruleset write is staged; without the clock action, or the staging, it drifts (MANUAL 'sims')
+    'src/game/replay/replayDebugClock.selftest.mjs',
     'tools/first-party-concept-policy.selftest.mjs',
     'src/vehicles/arieteModernSpecs.selftest.mjs',
     'src/vehicles/suppliedSourceArmorRegistration.selftest.mjs',
@@ -433,6 +445,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/watertightAudit.selftest.mjs',
     // 2026-10-16 (test-speed R7c): the gate's named carries (docs/geometry-gate/watertight-carry.json) and their rules
     'tools/watertight-carry.selftest.mjs',
+    // fleet-reds-281: the fleet receipts' named carries (docs/geometry-gate/fleet-carry.json): a new red row or a healed
+    // carried row fails (the fleet passes judge them; fleetPass.selftest holds the harness side)
+    'tools/fleet-carry.selftest.mjs',
     // 2026-10-16 (tank-opt HIDDEN): fills drawn as their exact, conforming boundary surface; closed boxes bit-identical
     'src/vehicles/interiorFillSurface.selftest.mjs',
     // 2026-10-16 (tank-opt HIDDEN): a wreck draws the closed boxes again (setDestroyed), the rematch the surface
@@ -642,6 +657,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/studioProduction.selftest.mjs',
     'src/game/studioProductionPersistence.selftest.mjs',
     'src/game/studioLight.selftest.mjs',
+    // 281 (the studio-wind lane): the Studio's worldWind is the battle's on every map at every Studio time (one authored-sky builder)
+    'src/game/studioWind.selftest.mjs',
     'src/ui/studioProductionPanel.selftest.mjs',
     'src/ui/studioQueue.selftest.mjs',
     // 2026-11-02 audit F9: Clear during a queue run skips no job, Export film waits for the queue, a hidden sound lane stops
@@ -661,6 +678,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/fx/cinematicFx.selftest.mjs',
     'src/fx/cinematicShotBlast.selftest.mjs',
     'src/fx/shellBurstColumn.selftest.mjs',
+    'src/fx/fxStreams.selftest.mjs', // fx-seed-281: each game-layer effect draws its own stream (keyed by the Studio effect id or its entry's ordinal): planted draws leave a burst unchanged, 1/60 and 1/24 s films lay the same blast media, fxMediaRng replays a Studio effect's draw, every runtime entry opens a scope (no stray draws)
     'src/fx/killLight.selftest.mjs',
     'src/fx/absenceGrace.selftest.mjs', // 2026-11-02 audit F10: a round missing from a frame has not ended (tracers, trails, wires, drones)
     'src/fx/fxLifecycles.selftest.mjs', // 2026-11-02 audit F10: the battle FX runtime's deferred beats, stage ledger, columns, visibility, HE dedupe, bus binding; a hull's event point on the hull where it stands (round 4 merge review r2), never measured from a hidden network hull's last sample (round 5 U16)
@@ -786,6 +804,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/abramsPlanarCheek.selftest.mjs',
     'src/vehicles/profiles/facetedSlab.selftest.mjs',
     'src/vehicles/profiles/nationalBaseShell.selftest.mjs',
+    'src/vehicles/profiles/nationalHeavyCastChevrons.selftest.mjs',
     'src/vehicles/profiles/chineseChevronEra.selftest.mjs',
   'src/vehicles/profiles/fieldEquipment.selftest.mjs',
     'src/vehicles/profiles/chineseFuelDrum.selftest.mjs',
@@ -837,6 +856,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/arieteXSuppliedRearTow.selftest.mjs',
     'src/vehicles/profiles/challenger1XSupplied.selftest.mjs',
     'src/vehicles/profiles/challenger1XSourceHood.selftest.mjs',
+    // 280: the supplied C1 front (no wall, symmetric, sealed) and its mantlet's sweep
+    'src/vehicles/profiles/challenger1SuppliedFront.selftest.mjs',
     // 264c: the TOGS barbette past LOD1 and in the turret shadow proxy (rangeSilhouette)
     'src/vehicles/profiles/challenger1XRangeSilhouette.selftest.mjs',
     'src/vehicles/profiles/strv122X.selftest.mjs',
@@ -979,6 +1000,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // vehicleMarkings and tankAssets (2026-10-02).
     'src/vehicles/fleetPassDefault.selftest.mjs',
     'src/vehicles/fleetFloorClearance.selftest.mjs',
+    // battle-growth-281: the dispose-ownership fleet audit's own controls (the audit runs in fleetPassDefault)
+    'src/vehicles/disposeOwnershipAudit.selftest.mjs',
     // release 268 (Main): a suit-painted marking is backed by its suit within the armour's 5 cm, and by nothing farther
     'src/vehicles/vehicleMarkingSuitBacking.selftest.mjs',
     // 267 (Main): every internal module sketch mostly inside its armour, with a KNOWN ratchet (fleet suite)
@@ -1023,6 +1046,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/media-r5/site50.selftest.mjs',
     'tools/media-r5/motion.selftest.mjs',
     'tools/media-r5/world-model.selftest.mjs',
+    // media-281: hull-dims.json is chain-owned (hull-dims.mjs --check): planted stale, missing and unowned rows, and every
+    // production tank's row its spec's
+    'tools/media-r5/hull-dims.selftest.mjs',
     'tools/media-r5/wire-model.selftest.mjs',
     'tools/media-r5/films/restore.selftest.mjs',
     'tools/media-r5/fleet-media.selftest.mjs',
@@ -1223,6 +1249,14 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/changed-only/deploy-objectives-step.selftest.mjs',
     // arch-26: a dependent that renders (the garage atlas) writes inside a bounded render hold; the others as CPU children
     'tools/changed-only/dependents.selftest.mjs',
+    // arch-36: the minimap plates' index tells a current plate from a stale one with no browser (the minimaps dependent)
+    'tools/minimap-plates.selftest.mjs',
+    // arch-31 (T-gen-4): a report page is held to its tool up to its generation date (report-doc.mjs), and the report pages
+    // to what their tools measure today (the manual reports suite)
+    'tools/report-doc.selftest.mjs',
+    'tools/report-docs-fresh.selftest.mjs',
+    // arch-34 (T-gen-4): the riding-parts manifest's rows are each tank's own (the regen chain's ridingParts step)
+    'tools/riding-parts-rows.selftest.mjs',
     // 279: the shader-text mask's marked regions: a splice inside one marks only the GPU steps, an edit just outside one
     // every step; the checker's refusals on fixtures; the re-key from a marker-free table
     'tools/changed-only/shader-text.selftest.mjs',
@@ -1590,6 +1624,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/presentation/notFoundSearchLoad.selftest.mjs',
     'src/presentation/seoMetadata.selftest.mjs',
     'tools/marketing-shots/og-images.selftest.mjs',
+    // arch-36: each social card's pin moves with its own inputs (title, framing, lockup) and no other card's
+    'tools/marketing-shots/og-cards-pins.selftest.mjs',
     // og-r2: a tank link shares its tank (the table, the cards, the rewrite)
     'tools/media-r5/tank-share.selftest.mjs',
     'src/ui/localeRouting.selftest.mjs',
@@ -1845,6 +1881,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/driver-boundaries.selftest.mjs',
     // arch-1: no import cycle or layer edge outside the shrink-only pin; one import reader (docs/architecture/adr/0001)
     'tools/module-boundaries.selftest.mjs',
+    // arch-29 (T-ui-1 b): one HTML escaper and decoder, in src/htmlEscape.ts; any other copy or a re-export of it fails
+    'tools/html-escape-copies.selftest.mjs',
     // arch-20 (T-tools-3): every new URL('<literal>', import.meta.url) in code names something in the tree (mp-soak spawned
     // the deleted server/match/main.ts for two months); query and hash stripped, receipts left out, a shrink-only pin
     'tools/url-targets.selftest.mjs',
@@ -1939,6 +1977,12 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/fx/collapsePieces.selftest.mjs',
     'src/fx/collapseBodies.selftest.mjs',
     'src/fx/fractureStages.selftest.mjs',
+    // ruinspires-gpu-step-279: the fracture's bodies drawn as batches (one draw a material, not one a body): adoption, the sync
+    // of every change, planted desyncs caught by the audit, a churn of fractures bounded, an empty batch disposed
+    'src/fx/fractureBatch.selftest.mjs',
+    // ruinspires-gpu-step-279: one world-position chain for shader hooks (batching, instancing, model) and the census of
+    // every hand-built world position left in src, each with its reason; planted failures caught
+    'src/engine/worldPositionGlsl.selftest.mjs',
     'tools/destruction-check.selftest.mjs', // 2026-10-12: Steinburg's buildings destroyed and judged (textured, nothing hanging, rubble at rest on the ground)
     'tools/destruction-slab-check.selftest.mjs', // 2026-10-17: the stray-slab detector's judgement (a room past the walls, a floating plate, a flattened matrix)
     'src/fx/structureMask.selftest.mjs', // 2026-10-13: nothing hangs from a falling building (straddling triangles come down with the front)
@@ -2258,6 +2302,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/host/hostFleet.selftest.mjs',
     'src/mp/presentation/battlePresentation.selftest.mjs',
     'src/mp/presentation/hitEventAdoption.selftest.mjs', // arch-27 (T-ui-1): a room's hit and kill events held to their closed sets at the client's first copy (a host-written zone reached the shot log's innerHTML); `--fleet` sweeps every tank by hand
+    'src/htmlEscape.selftest.mjs', // arch-29 (T-ui-1 b): supersedes security-audit-240's src/ui/htmlEscape.selftest; the one escaper escapes & < > " ' and nothing else (every code unit), its decoder reads it back; the census's partial copies fail
+    'src/htmlEscapeSites.selftest.mjs', // arch-29 (T-ui-1 b): a hostile value is inert at the migrated sites (the former partial copies, the shot log); the weapon's name reaches a template only escaped
     'src/mp/presentation/wreckCause.selftest.mjs', // 2026-11-02 audit F10: a late cook-off cause reaches the wreck; a respawn forgets the last life's cause
     'src/mp/presentation/settledFalls.selftest.mjs', // 2026-11-02 audit U27: a late joiner's settled props lie as they fell (wire 11 falls, withheld as their events are), a withheld one along its own heading (one prop in 64 hashes to +Z), not every one toward +Z
     'src/mp/presentation/battleRestartReset.selftest.mjs', // 2026-11-02 audit round 3 X5: a battle restart stands the old battle's settled props, structures and heaps on the seat, and the effects' stages on the bus; the restarted battle lays and draws its own; review r1: it takes the world as every battle start does (resetWorldForBattle)
@@ -2416,10 +2462,16 @@ export const SELFTEST_SUITES = Object.freeze({
     'server/match/tickCost.selftest.mjs',
     'tools/mp-soak.selftest.mjs',
     'tools/starvation-meter.selftest.mjs', // 267: the soak's starvation meter on driven clocks
+    'tools/receipt-wait.selftest.mjs', // arch-38: waits bounded by the time a receipt had (starver controls)
+    'tools/receipt-child.selftest.mjs', // arch-38: a receipt's child bounded by its tree's CPU (starver control)
+    'tools/wall-clock-census.selftest.mjs', // arch-38: the receipts judged by wall time, declared and shrinking
+    'tools/capture-hold-ready.selftest.mjs', // arch-38: a warm page's ready wait, STARVED or red, and the cap's time left
     'server/authoritativeBots.selftest.mjs',
     'server/soakRams.selftest.mjs', // 2026-11-06 round 3 B8: the bot soak's ally gate and per-ram viewer check judge a staged battle with rams (the soak's own battles had none)
     'server/botModes.selftest.mjs',
     'server/botObjectives.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281): bots play Sword Tanks to a verdict on four seeds, every tank strikes, blades outkill rams
+    'server/swordBots.selftest.mjs',
     // 2026-10-16 (test-speed R9a): the 132 pacing matches play in eight one-thread shards; battlePacing merges their
     // records and judges them (the runner admits it last; it plays any share without records from this run).
     'server/battlePacingShard1.selftest.mjs',
@@ -2576,6 +2628,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/sim/bridgeDeckNavigation.selftest.mjs',
     // 2026-10-08 (modes lane): symmetric deployments on every map — rotations, clear, spaced, seated as is.
     'src/sim/deployment.selftest.mjs',
+    // 2026-12-02 (sword-tanks-281, Main's ruling 2): Sword Tanks deploys 200 m apart on every map on the spawn receipts' ground
+    'src/sim/swordDeployment.selftest.mjs',
     'src/sim/matchModes.selftest.mjs',
     // 2026-10-03 (bots lane): the frontline attack regroups before the last sector.
     'src/sim/frontlineRegroup.selftest.mjs',
@@ -2938,6 +2992,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/environment-shot-camera.selftest.mjs',
     'tools/water-shore-camera.selftest.mjs',
     'tools/map-probe-runtime.selftest.mjs',
+    // arch-36: a tool serving the game page from its own Vite server resolves the cot-i18n slices (the minimap bake 500ed)
+    'tools/game-page-servers.selftest.mjs',
     'tools/map-metrics.selftest.mjs',
     'tools/map-layout-metrics.selftest.mjs',
     // the horizons stream (2026-10-13, HB-1a): the horizon envelope reproduces H1's ring skylines (Verdant 1.72°, Titan 12.25°, Polders 0.71°)
@@ -3459,6 +3515,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/world/concealerIndex.selftest.mjs',
     // 276 (sim-world-packed, Main's ruling B): a solo battle collides on the shards' records, rounded in-page by their packer
     'src/world/collisionRecordPacking.selftest.mjs',
+    // ruinspires-gpu-step-279: one batching variant a props structure surface, shared by the fine-detail and body batches
+    'src/world/batchVariant.selftest.mjs',
     'src/world/loosePropPhysics.selftest.mjs',
     'src/world/loosePropBodies.selftest.mjs', // 2026-10-12: the kicked clutter on the one physics engine
     'src/world/collision.selftest.mjs',
@@ -3574,8 +3632,6 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/battleHudLayout.selftest.mjs',
     // (local-fps-266) the HUD layout's queries skip the Garage, the icon sprite and the play screen, the document's order kept
     'src/ui/hudQueryScope.selftest.mjs',
-    // the security audit's receipt (item/security-audit-240)
-    'src/ui/htmlEscape.selftest.mjs',
     // 2026-10-16 (desk notices): the mouse centre notices clear the reticle, the instruments and the lanes on every census size.
     'src/ui/mouseNoticePlan.selftest.mjs',
     // r10e: a touch layout's centre notices keep off the reticle's footprint and the HUD's panels
@@ -3627,6 +3683,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/touchClimbRelease.selftest.mjs', // 2026-11-02 audit F8: leaving the battle releases a held climb
     'src/ui/mobileLayout.selftest.mjs',
     'src/ui/minimapOrientation.selftest.mjs',
+    'src/ui/minimapPlateVersion.selftest.mjs',
     'src/ui/minimapObjectives.selftest.mjs',
     // 2026-11-26 (map-icon-heading-278, Kevin: "make sure they actually face the right way, esp plane icons"): every
     // directional minimap icon's drawn nose against its heading, with its controls
@@ -3664,6 +3721,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // by projection, no clip, files matching the manifest, byte budgets); stale rows are reported for the
     // changed-only re-render
     'tools/hero-cards-check.mjs',
+    // (tank-photos-281) the hero cards and technical drawings as regen-chain dependents after icons: their check forms
+    // catch a stale row and a missing picture (controls on current ones), and their generators render only inside a hold
+    'tools/picture-dependents.selftest.mjs',
     // the multiplayer dual view: the published WebP is the one its manifest names, from one match
     'tools/marketing-shots/capture-multiplayer-dual-screen.selftest.mjs',
     // 2026-10-12 (home r2): the live-battle capture director's clock, freezes, bursts and staging helpers
@@ -3707,6 +3767,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/decorPlanWire.selftest.mjs',
     // 2026-11-02 audit R6: one worker-client pattern (a deadline from dispatch, messageerror, a fresh worker after a failure)
     'src/vehicles/workerClients.selftest.mjs',
+    // arch-35 (Main's TESTS-OWED from arch-34): the riding-parts worker prefetches every set the committed manifest names
+    'src/vehicles/ridingPartsWorkerPrefetch.selftest.mjs',
     'src/vehicles/fleetSpecRegistry.selftest.mjs',
     'src/vehicles/leopardRevolutionRegistry.selftest.mjs',
     'src/ui/spectatorSwitcher.selftest.mjs',
@@ -3784,6 +3846,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/pane-stack-layer.browser.selftest.mjs',
     // fx-first-use-261: a battle's first broken building (a scripted strike after the reveal) links no FX program
     'tools/destruction-first-use.browser.selftest.mjs',
+    // fx-light-root-281 (ruinspires-gpu-step-281: stale batches under the fx veil drew in every entry cohort): a mesh
+    // planted under the fx veil draws in no other root's warm cohort, and the fx lights still light the warm and the battle
+    'tools/fx-light-root-warm.browser.selftest.mjs',
     // 269 (the 268 drive smoke's second battle at 97%): a second solo battle in one page, started while the Leave's Garage
     // restore runs under a loaded GPU, reveals on its first frame
     'tools/second-solo-battle.browser.selftest.mjs',

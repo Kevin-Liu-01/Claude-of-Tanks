@@ -104,7 +104,10 @@ export const WIRE_VERSION = 13;
 // contact footprint). The keyframe now names its own layout as well (migrationState.ts MIGRATION_KEYFRAME_LAYOUT), which
 // refuses a keyframe of another build between peers the HELLO's build check admits (the authority's code differs
 // alone, or an unstamped build). The wire is unchanged (13). A later 279 change rides 18 unreleased.
-export const PROTOCOL_VERSION = 18; // wire 13 (u32 action bits)
+// 19 (sword-tanks-281, release 281): the Sword Tanks mode a 279 build does not know (its blades are authority rules and
+// ride the migration keyframe, layout 2), and its two events, `tank_blade` and `tank_clash`, named in EVENT_KIND_NAMES
+// instead of riding kind 255 inline. The wire is unchanged (13). A later 281 change rides 19 unreleased.
+export const PROTOCOL_VERSION = 19; // wire 13 (u32 action bits)
 
 export const TICK_HZ = 60;
 /**
@@ -381,5 +384,7 @@ export const EVENT_KIND_NAMES = Object.freeze([
   'structure_stage', 'structure_breach', 'terrain_crater',
   // turbo-spin-275 (protocol 15): Turbo's leap and the air spin, the seat's own HUD and sound
   'tank_turbo', 'tank_air_spin',
+  // sword-tanks-281 (protocol 19): a blade's strike and two blades' clash
+  'tank_blade', 'tank_clash',
 ] as const);
 export const EVENT_KIND_OTHER = 255;

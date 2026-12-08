@@ -14,19 +14,28 @@
 // brand cards carry no words and serve both. The directory is new per design round so a platform that caches a card
 // by URL (X for about 7 days) fetches the new one.
 // Preview a subset with --only=game,home,docs-models before regenerating all.
+// node tools/marketing-shots/generate-og-images.mjs --check   (arch-36) no browser: every card (and zh twin) was rendered
+// from today's inputs and is still the bytes it was rendered as. Each render records inputSha256 in OG_PINS: the card's
+// HTML (title, focus, corner, the lockup and font bytes) with its picture named by the source's recorded digest
+// (tools/media-files.mjs mediaDigest, so no staging folder is read) and frame time, and the render code. Not keyed: the
+// zh titles' system CJK face, ffmpeg and Chromium, and the master filter (recorded per row as `filtered`).
 import { launchGuardedBrowser } from '../browser-launch.mjs';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import puppeteer from 'puppeteer';
 import { filterPublishedImage, masterFilter } from '../media-r5/master-filter.mjs';
-import { mediaSource } from '../media-files.mjs';
+import { mediaDigest, mediaSource } from '../media-files.mjs';
+import { escapeHtml } from '../../src/htmlEscape.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-export const OG_DIR = 'public/brand/og-r2';
+const OG_DIR = 'public/brand/og-r2';
 const LOCKUP = join(ROOT, 'public/brand/lockup.svg');
+const FONT = join(ROOT, 'public/fonts/chakra-petch/ChakraPetch-Bold-Latin.woff2');
+/** Each render's inputs and bytes (arch-36): { cards: [{ id, locale, file, inputSha256, sha256, filtered }] }. */
+const OG_PINS = 'tools/marketing-shots/og-cards.pins.json';
 
 // [id, title (English, '' for a brand card), source, focus (object-position), corner (tl | tr)]
 export const OG_IMAGE_CARDS = [
@@ -76,13 +85,12 @@ export const ogCardPath = (id, locale = 'en') => {
   return `${OG_DIR}/${locale === 'zh' && titled ? 'zh/' : ''}${id}.jpg`;
 };
 
-const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const asDataUrl = (path, mime) => `data:${mime};base64,${readFileSync(path).toString('base64')}`;
 const MIME = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
 
 /** A source as a data URL: a still as it is, a clip's frame (`<clip>.mp4#t=<s>`) through ffmpeg. Its bytes come from
  *  public/, or for big media on Blob from the staging folder (tools/media-files.mjs mediaSource). */
-export function sourceDataUrl(source) {
+function sourceDataUrl(source) {
   const [path, at] = source.split('#t=');
   const file = mediaSource(`/${path.replace(/^public\//, '')}`);
   if (!at) return asDataUrl(file, MIME[path.split('.').pop()]);
@@ -98,10 +106,13 @@ export function sourceDataUrl(source) {
 /** The title's size and the lockup's: the numbers og-images.selftest holds the cards to. */
 export const OG_TYPE = Object.freeze({ title: 76, titleZh: 80, lockup: 60, brandLockup: 116, inset: 64, top: 58 });
 
-export function cardHtml(title, image, focus, corner, lang = 'en') {
+/** The brand bytes every card embeds; a receipt passes moved ones. */
+export const brandAssets = () => ({ lockup: readFileSync(LOCKUP), font: readFileSync(FONT) });
+
+export function cardHtml(title, image, focus, corner, lang = 'en', assets = brandAssets()) {
   const right = corner === 'tr', brand = !title, { inset, top } = OG_TYPE;
-  const lockup = asDataUrl(LOCKUP, 'image/svg+xml');
-  const font = asDataUrl(join(ROOT, 'public/fonts/chakra-petch/ChakraPetch-Bold-Latin.woff2'), 'font/woff2');
+  const lockup = `data:image/svg+xml;base64,${assets.lockup.toString('base64')}`;
+  const font = `data:font/woff2;base64,${assets.font.toString('base64')}`;
   return `<!doctype html><html><head><style>
     @font-face{font-family:'Chakra Petch';src:url(${font}) format('woff2');font-weight:650 1000;font-display:block}
     *{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#05080b}
@@ -116,8 +127,55 @@ export function cardHtml(title, image, focus, corner, lang = 'en') {
   </body></html>`;
 }
 
+/** A card's renders: [locale, words] for the English card and, when it carries words, its zh twin. */
+const rendersOf = (name, title) => [['en', title], ...(title ? [['zh', OG_ZH_LABELS[name]]] : [])];
+
+/** One render's page work: the HTML set, the face and pictures settled, the shot, the master filter. */
+async function shootCard(page, html, target, label) {
+  await page.setContent(html, { waitUntil: 'load' });
+  await page.evaluate(async () => {
+    // the titles' face: loaded outright, so a brand card still proves the face resolves
+    await document.fonts.load('700 76px "Chakra Petch"');
+    if (!document.fonts.check('700 76px "Chakra Petch"')) throw new Error('brand font failed to load');
+    await Promise.all([...document.images].map((image) => image.decode()));
+  });
+  await page.screenshot({ path: target, type: 'jpeg', quality: 86, captureBeyondViewport: false });
+  if (masterFilter()) writeFileSync(target, await filterPublishedImage(readFileSync(target), label, { type: 'image/jpeg', quality: 86 }));
+}
+
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+/** One render's input key: its HTML with the picture named by its source's recorded digest and frame, and the render code. */
+export function cardInputKey([name, title, source, focus, corner], locale, assets = brandAssets()) {
+  const [path, at] = source.split('#t=');
+  const picture = `media:${mediaDigest(`/${path.replace(/^public\//, '')}`).sha256}${at ? `#t=${at}` : ''}`;
+  const words = locale === 'zh' ? OG_ZH_LABELS[name] : title;
+  return sha256([cardHtml(words, picture, focus, corner, locale, assets), shootCard.toString(), sourceDataUrl.toString()].join('\n'));
+}
+
+const readPins = () => (existsSync(join(ROOT, OG_PINS)) ? JSON.parse(readFileSync(join(ROOT, OG_PINS), 'utf8')) : { cards: [] });
+const pinId = (row) => `${row.locale}:${row.id}`;
+
+/** Every render's staleness against its pin: [] when every card is current. */
+export function ogStale(pins = readPins(), cards = OG_IMAGE_CARDS, assets = brandAssets()) {
+  const stale = [], rows = new Map(pins.cards.map((row) => [pinId(row), row])), expected = new Set();
+  for (const card of cards) {
+    for (const [locale] of rendersOf(card[0], card[1])) {
+      const file = ogCardPath(card[0], locale), row = rows.get(`${locale}:${card[0]}`);
+      expected.add(`${locale}:${card[0]}`);
+      if (!row) { stale.push(`${file}: rendered before the pin (render it once to record it)`); continue; }
+      if (row.inputSha256 !== cardInputKey(card, locale, assets)) stale.push(`${file}: its inputs moved since it was rendered`);
+      if (!existsSync(join(ROOT, file))) stale.push(`${file} absent`);
+      else if (sha256(readFileSync(join(ROOT, file))) !== row.sha256) stale.push(`${file} is not the file its pin records`);
+    }
+  }
+  for (const id of rows.keys()) if (!expected.has(id)) stale.push(`${id}: a pin no card renders`);
+  return stale;
+}
+
 async function generateOgImages(cards = OG_IMAGE_CARDS) {
   mkdirSync(join(ROOT, OG_DIR, 'zh'), { recursive: true });
+  const { default: puppeteer } = await import('puppeteer');
+  const pins = new Map(readPins().cards.map((row) => [pinId(row), row]));
   const browser = await launchGuardedBrowser(puppeteer, {
     headless: 'new',
     // (the capture-browser rule, 2026-10-23: every capture browser runs with a 3 GB JavaScript heap)
@@ -126,32 +184,35 @@ async function generateOgImages(cards = OG_IMAGE_CARDS) {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
-    for (const [name, title, source, focus, corner] of cards) {
+    for (const card of cards) {
+      const [name, title, source, focus, corner] = card;
       const image = sourceDataUrl(source);
-      for (const [locale, words] of [['en', title], ...(title ? [['zh', OG_ZH_LABELS[name]]] : [])]) {
+      for (const [locale, words] of rendersOf(name, title)) {
         if (words === undefined) throw new Error(`${name}: no ${locale} title`);
-        await page.setContent(cardHtml(words, image, focus, corner, locale), { waitUntil: 'load' });
-        await page.evaluate(async () => {
-          // the titles' face: loaded outright, so a brand card still proves the face resolves
-          await document.fonts.load('700 76px "Chakra Petch"');
-          if (!document.fonts.check('700 76px "Chakra Petch"')) throw new Error('brand font failed to load');
-          await Promise.all([...document.images].map((image) => image.decode()));
-        });
-        const target = join(ROOT, ogCardPath(name, locale));
-        await page.screenshot({ path: target, type: 'jpeg', quality: 86, captureBeyondViewport: false });
-        if (masterFilter()) {
-          writeFileSync(target, await filterPublishedImage(readFileSync(target), `og-${locale}-${name}`, { type: 'image/jpeg', quality: 86 }));
-        }
+        const file = ogCardPath(name, locale), target = join(ROOT, file);
+        await shootCard(page, cardHtml(words, image, focus, corner, locale), target, `og-${locale}-${name}`);
+        const row = { id: name, locale, file, inputSha256: cardInputKey(card, locale), sha256: sha256(readFileSync(target)), filtered: Boolean(masterFilter()) };
+        pins.set(pinId(row), row);
         console.log(`wrote ${target}`);
       }
     }
   } finally {
     await browser.close();
   }
+  // an --only render keeps the other cards' rows; a card no longer in the table drops out
+  const live = new Set(OG_IMAGE_CARDS.flatMap(([name, title]) => rendersOf(name, title).map(([locale]) => `${locale}:${name}`)));
+  const rows = [...pins.values()].filter((row) => live.has(pinId(row))).sort((a, b) => pinId(a).localeCompare(pinId(b)));
+  writeFileSync(join(ROOT, OG_PINS), `${JSON.stringify({ cards: rows }, null, 1)}\n`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const only = process.argv.find((argument) => argument.startsWith('--only='))?.slice(7).split(',');
   if (only?.some((name) => !OG_IMAGE_CARDS.some(([id]) => id === name))) throw new Error('unknown OG card in --only');
+  if (process.argv.includes('--check')) {
+    const stale = ogStale();
+    if (stale.length) { console.error(`[og-images] stale (render in a render hold):\n  ${stale.join('\n  ')}`); process.exit(1); }
+    console.log(`[og-images] every card current with today's inputs and its pinned bytes`);
+    process.exit(0);
+  }
   await generateOgImages(only ? OG_IMAGE_CARDS.filter(([name]) => only.includes(name)) : OG_IMAGE_CARDS);
 }

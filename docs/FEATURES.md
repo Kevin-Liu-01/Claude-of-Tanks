@@ -14,7 +14,7 @@ stack, authoring tools, test rigs, and public presentation.
 
 | Area | Current implementation |
 | --- | --- |
-| Playable fleet | 313 production-visible and 313 local-development first-party procedural vehicles |
+| Playable fleet | 316 production-visible and 316 local-development first-party procedural vehicles |
 | Runtime vehicle provenance | 0 playable vehicles sourced from GLB geometry |
 | Battlefields | 33 authored and destructible maps |
 | Simulation | Fixed 60 Hz movement and combat rules |
@@ -570,7 +570,7 @@ The repository includes executable checks for the claims above:
 | Three real browsers over WebRTC through the room service | npm run test:net:v2:p2p |
 | First-party playable provenance | npm run tank:native:check |
 | Vehicle assets and fingerprints | npm run tank:assets:check |
-| Fleet geometry freeze | npm run tank:freeze:check |
+| Fleet geometry ledger | npm run tank:geometry:check |
 | Public artifact and model-file strip | npm run build |
 | Private tooling artifact | npm run build:private |
 | Cold-load behavior | npm run perf:cold |

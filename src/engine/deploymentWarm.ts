@@ -27,8 +27,14 @@ interface SavedShadowState {
   needsUpdate: boolean;
 }
 
+interface MaskState {
+  object: Object3D;
+  mask: number;
+}
+
 interface CohortRenderContext {
   contentRoots: readonly Object3D[];
+  lightRoots: ReadonlySet<Object3D>;
   warmRender: () => void;
   now: () => number;
   preUpload: boolean;
@@ -85,6 +91,50 @@ function ownsLight(root: Object3D): boolean {
 
 function sceneLightRoots(scene: Scene): Set<Object3D> {
   return new Set(scene.children.filter(ownsLight));
+}
+
+/**
+ * (fx-light-root-281) What a light root lends another root's cohort: its lights, nothing it draws. A light root stays
+ * visible so the cohort keeps the production light set (the program keys count its lights), but it may also hold
+ * drawables: the fx root holds the pooled muzzle and explosion lights beside fx-replay-veil, under which every effect
+ * lives, so each cohort render drew the whole veil (a warm's stale fracture batches: 1,186-1,830 draws a frame and a
+ * multi-GB GPU step at battle entry, ruinspires-gpu-step-281). For this one render every branch under the light root
+ * that holds no light (and not `keep`, a cohort root inside it) is hidden, and a renderable on a light's path (a mesh
+ * parenting a light) draws nothing (layers 0): only the lights and their ancestors remain, drawing nothing.
+ */
+function lendLightsOnly(lightRoot: Object3D, keep: Object3D | null, hidden: Object3D[], masks: MaskState[]): void {
+  const spine = new Set<Object3D>();
+  const mark = (object: Object3D): void => {
+    for (let node: Object3D | null = object; node && !spine.has(node); node = node.parent) {
+      spine.add(node);
+      if (node === lightRoot) return;
+    }
+  };
+  lightRoot.traverse((object) => {
+    if ((object as Object3D & { isLight?: boolean }).isLight) mark(object);
+  });
+  if (keep) {
+    let inside = false;
+    for (let node: Object3D | null = keep; node; node = node.parent) if (node === lightRoot) inside = true;
+    if (inside) mark(keep);
+  }
+  const lend = (node: Object3D): void => {
+    if (node !== keep && isRenderable(node) && node.layers.mask !== 0) {
+      masks.push({ object: node, mask: node.layers.mask });
+      node.layers.mask = 0;
+    }
+    for (const child of node.children) {
+      if (child === keep) continue;
+      if (spine.has(child)) lend(child);
+      else hideVisible(child, hidden);
+    }
+  };
+  lend(lightRoot);
+}
+
+function restoreLent(hidden: readonly Object3D[], masks: readonly MaskState[]): void {
+  for (const state of masks) state.object.layers.mask = state.mask;
+  for (const object of hidden) object.visible = true;
 }
 
 function visibleContentRoots(scene: Scene, lightRoots: ReadonlySet<Object3D>): Object3D[] {
@@ -187,8 +237,12 @@ function renderCohort(
   zeroDraws = false,
 ): number {
   const hidden: Object3D[] = [];
+  const masks: MaskState[] = [];
   for (const candidate of context.contentRoots) {
     if (candidate !== root) hideVisible(candidate, hidden);
+  }
+  for (const lightRoot of context.lightRoots) {
+    if (lightRoot !== root && lightRoot.visible !== false) lendLightsOnly(lightRoot, null, hidden, masks);
   }
   if (visibleChildren) {
     for (const child of root.children) {
@@ -201,7 +255,7 @@ function renderCohort(
   } catch {
     // The complete covered scene render remains the compatibility fallback.
   } finally {
-    for (const object of hidden) object.visible = true;
+    restoreLent(hidden, masks);
   }
   return Math.round(context.now() - startedAt);
 }
@@ -255,7 +309,9 @@ function* warmPlayerRoot(
 /**
  * First-bind one renderable cohort at a time while retaining the production
  * light set. Hiding light roots creates an unlit cache key and defeats the
- * warm; hiding only sibling content keeps the private raster inexpensive.
+ * warm; hiding only sibling content keeps the private raster inexpensive. A
+ * light root lends the cohort its lights only (lendLightsOnly): whatever else
+ * it holds (the fx root's veil) draws in no other root's cohort.
  */
 export function* createIsolatedForwardWarmBatches({
   scene,
@@ -278,11 +334,12 @@ export function* createIsolatedForwardWarmBatches({
   const size = Math.max(1, Math.floor(cohortSize));
   for (let index = 0; index < renderables.length; index += size) {
     const cohort = new Set(renderables.slice(index, index + size));
-    const hiddenRoots: Object3D[] = [];
+    const hidden: Object3D[] = [];
+    const masks: MaskState[] = [];
     for (const child of scene.children) {
-      if (child === root || child.visible === false || lightRoots.has(child)) continue;
-      child.visible = false;
-      hiddenRoots.push(child);
+      if (child === root || child.visible === false) continue;
+      if (lightRoots.has(child)) lendLightsOnly(child, root, hidden, masks);
+      else hideVisible(child, hidden);
     }
     const startedAt = now();
     root.visible = true;
@@ -290,7 +347,7 @@ export function* createIsolatedForwardWarmBatches({
       renderSelectedCohort(root, cohort, warmRender);
     } finally {
       root.visible = rootWasVisible;
-      for (const child of hiddenRoots) child.visible = true;
+      restoreLent(hidden, masks);
     }
     yield {
       label: root.name || root.type,
@@ -316,9 +373,10 @@ export function* createDeploymentForwardWarmBatches({
   now = () => performance.now(),
   preUpload = false,
 }: DeploymentForwardWarmOptions): Generator<DeploymentForwardWarmBatch> {
-  const contentRoots = visibleContentRoots(scene, sceneLightRoots(scene));
+  const lightRoots = sceneLightRoots(scene);
+  const contentRoots = visibleContentRoots(scene, lightRoots);
   const context: CohortRenderContext = {
-    contentRoots, now, preUpload,
+    contentRoots, lightRoots, now, preUpload,
     warmRender: () => renderWithoutShadowUpdates(csmLights ?? [], warmRender),
   };
 

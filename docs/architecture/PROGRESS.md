@@ -549,3 +549,455 @@ One entry per round: what was found, what changed, the checks run and what the p
   uncached: all 15 browser receipts PASS; of 1,980 Node receipts, 3 reds, none reading the change and all under
   public/media or tools/marketing-shots (og-images and media-freshness as on the base; media-library's thumbnail lock,
   which integ's 280.1 media-library commit owns).
+
+## Round 29: arch-29, one HTML escaper and decoder (T-ui-1 part b, 281, 2026-12-01)
+
+- Census, from the tool that now guards it (`tools/html-escape-copies.mjs`): 79 encoder and decoder lines in 50 files.
+  About a third were partial:
+  - three characters (replayBar, the docs fleet grid, the og images);
+  - four, with no apostrophe (11 docs chapters, the manual search, publicShell, tutorialRunner, home-premiere);
+  - attributes only (icon, garageConsumables, endScreen's medal labels, responsivePicture, tankShareMeta, localizedHtml);
+  - numeric entities (the pad, keyPrompt, the drawing labels).
+  Twelve decoders read some of them back (the chapters' plain(), the search index, localizedHtml, home-premiere's links).
+- Ruling (Main): one leaf, no re-export (dom.ts and the component kit stop exporting an escaper, every caller imports
+  the leaf), the tools whose output ships in scope, and two commits so a bisect can separate them.
+- Commit 1, the one escaper: `src/htmlEscape.ts` holds escapeHtml (`& < > " '`, nothing else; null reads '') and
+  unescapeHtml (those five back, and `&apos;`, in one pass). It is a root leaf with the rule `html-escape-is-a-leaf`.
+  The lint `tools/html-escape-copies.mjs` fails on any other encoder, decoder or re-export across the runtime and every
+  tool. Seven tools whose entity work never ships (local review pages and read-only readers) are listed with reasons,
+  as follow-up T-ui-1c. Commit 1 pinned that day's copies shrink-only.
+- Commit 2, the migration: every copy deleted and its call sites moved to the leaf (61 files), the pin emptied and
+  deleted, and the superseded `src/ui/htmlEscape.selftest.mjs` (security-audit-240) folded into the leaf's receipt. The
+  partial copies are fixed by being gone. featureVideos' `data-i18n-vars` is double-quoted and escaped rather than
+  single-quoted with only `'` replaced.
+- The weapon's name (shellName, which a host's browser writes) already reached markup only escaped or as textContent: the
+  shot info row and the end screen's final blow through escapeHtml, the killcam card as text. The site audit now holds it.
+- Receipts, pass rules written first (in each file):
+  - `src/htmlEscape.selftest.mjs`: every one of the 65,536 UTF-16 units, the hostile corpus, 4,000 seeded round trips.
+    Control: the census's four partial copies each fail.
+  - `tools/html-escape-copies.selftest.mjs`: the tree clean. Planted encoder, decoder, numeric encoder and re-export are
+    caught; a stale harness entry is caught.
+  - `src/htmlEscapeSites.selftest.mjs`: 7 sites x 4 hostile values. Each render equals the plain-token render with the
+    token replaced by the escaped value. The weapon's name is escaped at every template sink. Control: sites built on
+    the partial copies fail.
+- No player-visible change: the docs prerender and the landing regenerate, and 18 generated files change only entity
+  spelling (an apostrophe as `&#39;`) and attribute quoting. A one-off equivalence proof parses each file's text runs and
+  attribute values, decoded, against the base: all 18 read the same. Its first run caught a real change, so it bites:
+  the rename had turned the controls chapter's `{ esc: … }` placeholder key into `escapeHtml:`, leaving `{esc}` unfilled
+  in 7 locales and their search indexes. That was fixed before the commit. The sitemap's own check passes unchanged.
+- Five receipts read a moved copy and were repointed to the leaf in commit 2:
+  - garageFleetTake: the panel's dots, plus a pin that garage.ts imports the leaf;
+  - components: the attribute assertion;
+  - topics: the fleet tile name, decoded by unescapeHtml;
+  - referenceTakes: the `data-vehicle` source pattern;
+  - mediaPlayer section 11: responsivePicture and mediaPlayer may import only the leaf.
+- Results, uncached, split into Node and browser runs. Core, pre and the suites run with no outer hold (the runner
+  leases the GPU per browser receipt):
+  - Default tier: every Node receipt passes, and all 15 browser receipts pass. Two yielded to integ-280 mid-run and
+    passed on the rerun.
+  - The sims and world suites pass, and so do the browser (replay-ui-flow rerun) and ui suites.
+  - module-boundaries, size-ratchet and generated-freshness pass, and the equivalence proof reads 18 of 18 the same.
+- Reds this branch does not touch. Each reproduces with the same message on the base 3fda7bc666, or comes from inputs
+  this branch leaves alone:
+  - selftest-tiers: TEST-AUDIT.md owes `node tools/test-audit.mjs --write` (integ's);
+  - og-images: "brand: no card named brand";
+  - media-freshness: media references are off the current rounds;
+  - media-library: thumbnails await a library rebuild;
+  - the media suite's fleet-coverage: a backlog of 92 items;
+  - fleetPassHigh: circularCapOverlap;
+  - fleetPassDefault: tankAssets, workingPintleCradle leclerc_s2 (0.00 mm at 37.7°) and combatAnatomy merkava2b optics.
+- Bundle bytes after commit 2, tip against base, built back to back under one render hold:
+  - JS overall: +464 B raw, +50 B gzip.
+  - Entry (main.js): +14 B raw, −37 B gzip.
+  - Lazy, across 355 chunks: +450 B raw, +87 B gzip.
+  - dom.js −137 B, serviceRecordDialog −70 B, fonts −67 B, reference −59 B and tutorialRunner −56 B lost their copies.
+  - The leaf built as a chunk of its own, `htmlEscape.js` (140 B raw, 138 B gzip). Each of 142 pages preloaded it: one
+    more request per page (each page's HTML +79–83 B).
+- Commit 3 (Main's ruling: no request for a 0.1 KB leaf) puts the leaf in the `fonts` chunk group. That group already
+  holds the kit's escape helper, the leaf's first importer, and every one of the 142 pages boots it. It takes exactly
+  this module, the way the fleet's leaf layout tables were settled. check:bundle, tip against base:
+  - Requests are back at base on every page: game 166, cn 167, gallery 87, pad 15, docs 14, home 9, 404 7. The tip
+    dist holds no `htmlEscape` chunk.
+  - Brotli: game and cn −291 B, pad −69, gallery +49, 404 +25, home +11, docs −2. The budget check passes.
+  - Nothing player-visible.
+
+## Round 31: arch-31, generated records nothing re-ran (T-gen-4, first batch, 2026-12-01)
+
+- The class: committed records a tool wrote once, which no step, receipt or suite ever re-ran. They went stale without
+  anyone seeing. The BACKLOG's T-gen-4 top three waited on integ's whole-fleet regen (0c5c78c173), which has landed.
+- The fleet freeze retired, a cutover:
+  - `docs/FLEET-FREEZE-CURRENT.json` held 219 of 313 ids. DEVELOPMENT.md already called it unmaintained, and nothing but
+    the id codemod and a manual check read it.
+  - Its two fingerprints are held elsewhere:
+    - The chain's geometry ledger hashes each build's world and instance matrices (fleet-geometry-digest.mjs).
+    - Each asset row carries the browser build's `geometryHash`.
+  - Deleted: the ledger, `tools/fleet-freeze-snapshot.mjs`, `tools/fleet-freeze-probe.html` and
+    `npm run tank:freeze(:check)`.
+  - Removed: its id-caps row, the codemod's path and the rename table's class.
+  - DESIGN, FEATURES, INDEX and DEVELOPMENT now point at the geometry ledger. The dated history docs are left as written.
+- The two report pages, regenerated and held:
+  - `docs/HORIZON-ENVELOPE.md` (10-14) had no hinterland rows for the maps migrated since. Caldera's ring, titan_gorge's
+    skyline and others had moved.
+  - `docs/BUILDING-DETAIL.md` (10-17) differed on 134 lines.
+  - Both are regenerated by their own `--md`.
+  - `tools/report-doc.mjs` `sameReport` compares a page with today's, forgiving the "Generated by" date alone.
+    `report-doc.selftest` (default tier) holds it, with controls.
+  - The tools gained a check mode: `horizon-envelope --check=`, and `building-detail-census --check-md=`, since its
+    `--check` is already the baseline ratchet.
+  - `tools/report-docs-fresh.selftest.mjs` runs each page's own "Generated by" command as a check. It is a new manual
+    suite, `reports`, of about 11–25 min: the building census builds every battlefield in Node. `test:recommend` names
+    it when the tools' inputs move.
+- Pass rules (~/cot-lanes/arch-governance/r31/PASS-RULES.md), measured:
+  - Control: the check fails on the committed horizon page, naming line 12 (desert's eye median, 8.05 then and 7.96
+    now).
+  - The regenerated pages pass a fresh re-measure (679 s), so the tools are deterministic.
+- Results:
+  - `npm run test:lane`: 141 of 144 pass. The own red is selftest-tiers, which wants TEST-AUDIT.md regenerated for the
+    new receipts and suite; that's integ's run at merge. og-images and media-freshness are inherited, failing the same
+    way on the base.
+  - `test:heavy -- fleet --only=balance-keys` passes, and so does the world subset test:recommend named.
+  - The rename table, codemod, scans and suites receipts pass.
+- Next (arch-32): the capture recipes. Their base catalog is an empty stub, and its generator throws on the retired
+  showcase-r1 manifest. The live recipes are the production manifest's 33.
+
+## Round 32: arch-32, the capture recipes read one source (T-gen-4, 2026-12-01)
+
+- The defect: the docs page and the media archive fetched two catalogs for the Scene Studio recipes.
+  - The base catalog `public/media/capture-recipes-r1.json` had been an empty stub since the site fifty retired the
+    showcase on 10-12.
+  - Its generator `tools/marketing-shots/build-capture-recipes.mjs` threw on the missing showcase-r1 manifest.
+  - The live recipes are the production batch's (`public/media/production-r1/manifest.json`, 33 recipes over 99 media).
+- Cutover:
+  - `src/presentation/captureRecipes.ts` reads the batch's manifest alone. A missing, offline or HTML-fallback batch reads
+    as no recipes, never an error. Until now the required stub's failure rejected the load, but no source is required now.
+  - Deleted: the stub, its generator and `npm run showcase:recipes`. `showcase:publish` keeps the publisher.
+  - `retire.mjs` drops its stub branch, and media-freshness drops the stub's allowlist row. The media-281 lane was told
+    first, through Main, and confirmed no collision.
+  - SHOWCASE-LIBRARY no longer cites it. The dated history docs are left as written.
+- Pass rules (~/cot-lanes/arch-governance/r32/PASS-RULES.md), in `optionalProduction.selftest`:
+  - The catalog is exactly the batch's media and recipes, in one fetch.
+  - A planted capture-recipes-r1.json is never requested and its recipe never served.
+  - A missing batch reads as none.
+  - Control: the two-source loader fails the same judge, on the stub read and on the extra fetch.
+- Equivalence (r32/equivalence.mjs): origin/main's loader over the committed stub and this checkout's batch gives the
+  same catalog as the new one, 99 media and 33 recipes. Fetches go from 2 to 1.
+- Results:
+  - `npm run test:lane` passes 184 receipts with 0 own reds. The three reds are inherited from the base: selftest-tiers
+    (TEST-AUDIT, owed at merge), og-images and media-freshness's rounds.
+  - test:recommend's world subset and `browser --only=replay-ui-flow` pass, and so does typecheck.
+
+## Round 34: arch-34, the riding-parts manifest joins the regen chain (T-gen-4, 281, 2026-12-01)
+
+- Found: `src/vehicles/ridingPartsManifest.generated.ts`, the option sets the riding-parts worker prefetches for each tank,
+  was stale. It held 110 tanks and 111 sets; the fleet builds 178 tanks reading 141. Nothing re-ran it, and its whole-fleet
+  `--check` builds every tank twice (301 s).
+- The class fix: a regen-chain step, `ridingParts` (CPU, after the settled builds). It has a table of one row per tank,
+  a declared dynamic read (its own output under `--check`) and `--ids`, so the chain re-measures only the tanks whose
+  builds moved.
+- Revised before landing: `ridingPartsWorker.ts` is a fleet-core file (the partition names it through
+  `new Worker(new URL(...))`), and editing it would re-key every step on every id. So the manifest keeps the worker's shape,
+  an index list into one array.
+  - A scoped run (`tools/riding-parts-rows.mjs`) keeps the committed list in place, appends the sets it newly needs and
+    leaves a hole (null, which the worker already skips) where a set is no longer read. It moves only its tanks' rows.
+  - A whole run compacts the list.
+- Receipts and proofs (~/cot-lanes/arch-governance/r34):
+  - `tools/riding-parts-rows.selftest.mjs` (default tier):
+    - a scoped re-seat moves one row; control: a whole write renumbers others;
+    - a scoped run over current rows writes the whole run's text, and its rows read back;
+    - no hole after a whole run; empty and retired ids drop; every committed index names a set.
+  - R2: the whole run's text equals what the old tool wrote from the same reads, apart from the list's annotation
+    (string | null).
+  - The regenerated manifest passes `--check`, whole (319 s, so the tool is deterministic) and scoped on three tanks (16 s).
+- Results:
+  - `npm run test:lane` passed 604 of 606. The own reds:
+    - fresh.selftest reads ridingParts "never recorded" on every id and nothing else stale. That is arch-23's precedent:
+      integ's next whole-fleet regen records it, and it also shows the core key did not move.
+    - selftest-tiers wants TEST-AUDIT.md regenerated for the new receipt.
+    - media-freshness is inherited.
+  - test:recommend names fleet, tanks and world because it counts 175 tanks' manifest rows as changed. Only the browser
+    worker reads the manifest, and the changed-only keys (fresh.selftest) find no build input moved, so those suites
+    were not run.
+  - Typecheck is clean.
+- Hero cards and the technical drawings leave T-gen-4: tank-photos-281 made them chain dependents after icons
+  (d1096cf36e, `picture-dependents.selftest`).
+
+## Round 35: arch-35, the heavy generated files pinned to their inputs (T-gen-4, 281, 2026-12-02)
+
+- The class: renders and browser-made files whose inputs nothing recorded, so no check could tell an old one from a
+  current one. Main's order was digest pins first, with the minimaps a cheap dependent gated on measurement (r36) and
+  media renders left to the media lanes.
+- Pins, each a browser-free `--check` that generated-freshness holds:
+  - Brand rasters (2/n): the manifest records the digest of the SVG each raster was drawn from. `brand-marks --check`
+    rebuilds the manifest, the OG card, both favicon.ico (from the committed PNGs) and browserconfig.xml in Node.
+    - Regenerated: social-avatar-400.png was stale. Two renders agree, and 37 rasters reproduced exactly.
+    - Control: a planted digest is named.
+  - Brand motion (3/n): each scene records the digest of its page, frames and encodes.
+    - The encodes are not byte-deterministic, which is why the pin is on inputs. A second render reproduced the
+      committed mp4 and gif, so the loops stand.
+    - Control: a planted title-card edit is caught.
+  - Aircraft assets (5/n): each airframe is built in Node and held to the geometryHash its files were rendered from (all
+    five reproduce the page's), and each file to its sha256. Control: a planted hash is named.
+  - Field guide (6/n): each shot records its scene's own recipe digest. The whole-file pin read 10 of 13 scenes stale
+    after one scene's edit. The 13 shots predate the pin, so the row joins generated-freshness with the next recapture
+    (a render).
+- Also in this round:
+  - (1/n) Main's TESTS-OWED item: `ridingPartsWorkerPrefetch.selftest` drives the real worker over the committed manifest.
+    141 sets are built once, the asked-for tanks' first, and held sets are skipped (control: all but two).
+  - (4/n) The og-images red every lane inherited since 11-18 ("brand: no card named brand"): /brand shares the brand
+    set's own wordless card by design, and the receipt now holds that exception.
+- Left:
+  - The minimaps, as a dependent after the world steps (r36 pass rules G1–G3, registered). The gates need renders, held
+    until disk is back over 40 GB.
+  - og card pins: the cards' sources may sit on Blob outside a checkout, so the pin keys the card row, the source path,
+    the template, the lockup and the font.
+  - Map art and media renders go to the media lanes.
+  - The world and fleet a render stages are the deferred GPU world keys class (TESTS-OWED).
+- Results: `npm run test:lane` (base arch-34) passed 97 of 100. The own red is selftest-tiers (TEST-AUDIT, owed at
+  merge). fresh (arch-34's ridingParts never recorded) and media-freshness are inherited. og-images now passes.
+  Typecheck is clean.
+
+## Round 36: arch-36, the renders arch-35 left: minimaps, share cards, field guide (T-gen-4, 281, 2026-12-02)
+
+- The class, continued from round 35: renders and browser-made files no check could tell stale from current. Round 35
+  pinned the ones a Node check could hold; this round ran the renders the disk had held (Main's ping at 53 GB).
+- Minimaps (2/n, 3/n), on Main's gates, written before measuring (r36 PASS-RULES G1–G3):
+  - The bake had not run since 11-21: it built its own Vite server with `configFile: false`, so the cot-i18n plugin never
+    loaded, and the page 500ed on `virtual:cot-i18n-fleet` before the first plate. It now takes the page-booting tools'
+    shared options (`mapProbeServerOptions`). `game-page-servers.selftest` keeps any tool from serving the game page that
+    way again (control: the bake as it stood).
+  - G1: two bakes of one tree agree byte for byte on all 33 plates. G3: a full bake holds the render lock 261–295 s.
+  - G2: a plant inside one map's square (the Cinder Cone knoll) moves that plate alone. Three earlier plants missed the
+    plate's inputs (two sat in the map's `horizon` block, outside the square the capture frames; one in the fallback
+    palette), so G2 is judged on the fourth.
+  - The dependent: `public/minimaps/plates.json` stamps each plate with its bytes and the collision step's in-key for its
+    map. `bake-minimap-assets --check` (no browser) lists the stale plates; `--stale` bakes those maps alone and writes a
+    plate only when its bytes changed. DEPENDENTS gains `minimaps` (after collision, render hold, phase `world`), and the
+    chain runs world-phase dependents after the world steps.
+    - Receipts: `minimap-plates.selftest` (D1, D2, with controls); chain.selftest D3 (a world-phase dependent ends
+      current with the world step's output; planted: run before the world steps, it is left stale).
+  - The committed plates (10-15..10-22) differed from today's world on every map (steppe 29 % of pixels): all 33 are
+    re-baked and indexed, and `MINIMAP_RASTER_REVISION` moves to `north-up-v25-world281`.
+- Share cards (1/n): `og-cards.pins.json` keys each of the 44 renders to its HTML (title, framing, lockup, font), its
+  source's recorded digest (`mediaDigest`, so no staging folder is read) and the render code. `--check` holds every card
+  with no browser (O1, O2 with controls). The first pinned render found docs-battlefields stale since the 11-30 map
+  re-shoot (8 % of pixels); all 44 are re-rendered, since only that makes the pins true.
+- Field guide (4/n): the 13 photographs re-taken on their per-scene pins; the row joins generated-freshness.
+- arch-30b (2/n, ae50a89c7b, on its READY tip): the rows proof compares written JSON with its `generatedAt` stamps
+  masked (R18, control: a stamp under another name reads unstable), the TESTS-OWED ledger item.
+- Left:
+  - Per-plate cache versions: a partial re-bake keeps the shared raster revision, so a changed plate reaches a visitor
+    within the hour's max-age and the day's stale-while-revalidate. A per-map version (the index's sha) is a runtime
+    change, proposed to Main.
+  - The renderer, materials and textures a plate, card or photograph draws with are not keyed (GPU world keys,
+    TESTS-OWED).
+  - Pre-existing: origin/main reads centering and icons due for all 313 ids (their tool keys), before this round.
+- Independent review (6/6): no high-severity defect. Taken: a `--no-gpu` chain opened a render hold for the plates (their
+  trigger, collision, is a CPU step), so a rendering dependent is now checked and left stale there (planted: without the
+  guard the chain receipt fails); `--check --no-world` skips the world-phase checks; `--stale` bakes no map without a
+  recorded world key; the B1 control holds the pre-fix server text instead of reading a commit; the D3 control now runs the
+  page before the world steps (it reads current then, and stale after). Noted: a failed plate bake is retried only from a
+  `--check` (as the atlas is), and a toolchain move re-keys collision, so all 33 plates re-bake (about 4.5 min) to the same
+  bytes, which are not rewritten.
+- Results: `npm run test:lane` (base arch-35), 194 receipts. Own reds: selftest-scans (minimap-plates.mjs undeclared,
+  fixed in 5/n and passing) and selftest-tiers (TEST-AUDIT, owed at merge). fresh and media-freshness are inherited. The
+  warranted manual checks (`test:recommend` on arch-35: fleet, ui, browser, world, each `--only`) pass; typecheck is clean.
+
+## Round 37: arch-37, each minimap plate's URL carries its own digest (T-gen-4, 281, 2026-12-02)
+
+- The class: a cache key shared by files that change one at a time. Round 36 made the plates a dependent that re-bakes
+  only the maps whose world moved, but every plate's URL still carried one `MINIMAP_RASTER_REVISION`: a partial re-bake
+  left it alone, so a changed plate reached a visitor only after the hour's max-age and the day's stale-while-revalidate,
+  and a bump would have refetched all 33. Main ruled it a correctness bug and approved the cutover (2026-12-02).
+- The fix: `minimapAssetUrl` reads `public/minimaps/plates.json` (the bake's own index) and puts the first 12 hex of each
+  plate's sha256 in its `?v=`. `MINIMAP_RASTER_REVISION` and its changelog are deleted (git keeps the history); there is
+  nothing left to bump. A map with no row has no `?v`; an explicit version (capture fixtures) still wins. The HUD
+  editor's preview drops its hand-written `/minimaps/verdant.webp` for the same owner.
+- Receipts, pass rules written first (r37 PASS-RULES V1–V3, C1): `minimapPlateVersion.selftest` holds every map's URL
+  to its row and the 33 versions distinct (V1); on a temp copy of the plates, one changed byte moves exactly that map's URL
+  and the same bytes placed again move none (V2; control: a shared revision bumped moves all 33 and the judge rejects
+  it). Planted: the old shared revision restored in `minimapAssetUrl` fails V1. C1: the index and the modules that import
+  the URL owner are in no regen step's key, and a planted index edit leaves the chain's due set unchanged.
+- Bundle: the index first built as a chunk of its own (one more game and cn boot request, `check:bundle` red); it now rides
+  in the `vehicleActions` group with `minimapAssetUrl` (vite.config.ts), and `check:bundle` passes at 166 game requests.
+- Results: the touched receipts and the warranted manual checks (`test:recommend`: fleet, ui, world, each `--only`) pass;
+  typecheck and oxlint are clean; `npm run build` passes. The warranted browser check (`replay-ui-flow`) waits for
+  Main's release of the render holds (paused for 280.2).
+- Independent review (2/2): no defect that breaks the game today. Taken:
+  - A bake that failed partway left re-written plates under their old rows until the end-of-run index write, so their
+    URLs kept the old version. The bake now writes the index with each plate.
+  - The receipt built its URLs and its control without the product code. V1 now also holds every row to its plate's
+    bytes. V2 loads copies of the real URL module, each reading a temp index the bake's own placePlate and writePlates
+    wrote. The planted shared revision is a copy of that module with the pre-arch-37 line (it fails V1, and its bump
+    moves all 33). Planted by hand: a wrong row fails V1.
+  - V4 (new): no module under src/ writes a plate URL by hand (control: a literal and a template read as hand-written, a
+    comment does not; planted: the HUD editor's old literal fails V4). The modes chapter is listed as pending Main.
+  - Noted: the whole index (world keys too, 3.7 KB) rides in the vehicleActions boot chunk, so a re-bake also re-hashes
+    that chunk for returning players.
+- The client's copy (3/n, Main 2026-12-02): the boot chunk carried the whole index (3.7 KB, world keys too), so a world-key
+  move over the same bytes re-hashed it. `writePlates` now also writes `src/ui/minimapPlateVersions.generated.json`, each
+  registry map's 12-hex digest and nothing else (0.9 KB); `minimapAssetUrl` and the vehicleActions chunk group read that.
+  `stalePlates` reads a client version off its row, or one for a retired map, as stale. Receipts: V1 holds the file to
+  digests alone; V2 now also places every plate's own bytes under moved world keys and finds the client file's bytes
+  unchanged (planted: whole rows in the client file fail V2); D1 gains the client cases. C1 again: the file is in no
+  regen step's key. `check:bundle` on this commit waits for Main's release of the render holds.
+- The Field Manual (4/n, Main 2026-12-02; r37 PASS-RULES F1–F4):
+  - The modes chapter's plate images go through `minimapAssetUrl` (mars and verdant, in site/docs-modes.html and the six
+    locales' topicPrerender files; nothing else in them moved). V4's pending list is empty, and V5 holds every plate URL
+    the Field Manual prerenders to the owner's (control: the old unversioned markup fails).
+  - `docsPrerender` and `publicShell` now run after the world steps (phase `world`). The prerender's triggers are icons,
+    `deployObjectives` and `minimaps`. The objectives trigger was missing before: the modes chapter imports
+    `public/minimaps/objectives.json`, which that world step writes, so a map that moved its spawns left the diagrams stale
+    with nothing to rerun them.
+  - `--check --no-world` used to skip every world-phase dependent; it now skips only one whose triggers are all world-side
+    (`worldOnlyDependent`: the plates), so the Field Manual is still checked.
+  - Receipts: chain.selftest F2 (a world-phase page reading a tank page and the world page ends current; planted: in the
+    fleet phase it runs before the world page is rewritten and is left stale); dependents.selftest pins the order, the
+    triggers and F3 (control: a fixture table where a page after a world-only page is world-only and one with a fleet
+    trigger is not).
+- Independent review of 3/n and 4/n (5/n): no ordering defect. Taken:
+  - A chain that failed between a step and its pages (a world step or the plates' bake failing after icons ran) left the
+    Field Manual stale for good: the steps are stamped as they end, so the rerun ran none and triggered no page. 4/n
+    widened the window that the plates already had after collision. A chain now reads the newest earlier writing chain's
+    summary, and if that chain did not finish, its moved steps (and those it inherited) trigger this chain's pages too; their
+    checks write only what is stale. Receipt: chain.selftest's resume case (the plates' bake fails; the rerun runs no step,
+    inherits seats and collision, and both world pages end current). Planted: without the failed chain's record, the rerun
+    checks no page and both stay stale.
+  - V2's planted whole-rows writer is now in the receipt (a copy of the bake's writer as it shipped before 3/n); it had
+    been run by hand only.
+  - The phase assertion in dependents.selftest passed for any world-phase entry; it now fails a fleet-phase page that
+    follows a world-phase one (and reads a missing phase as fleet).
+- check:bundle on 3/n: PASS at 166 game requests, the game page 2,979 bytes lighter than with the whole index, and no world
+  key in the vehicleActions chunk.
+
+## Round 38: arch-38, receipts judged by the time they had, and suite slots (281, 2026-12-02)
+
+- The class (Main 2026-12-02): on the shared 18-core Mac, 8 lanes ran core, pre or heavy suites at once (load 81-90 and
+  up to 600), and receipts whose verdict hangs on a fixed number of wall seconds failed for the machine, not the
+  product (TESTS-OWED's load class). Plan approved by Main: a census of those receipts with a shrink-only ledger, one
+  shared wait over the starvation meter, conversions in batches, and (measured first) a suite-slot lock.
+- The census (1/n; r38 PASS-RULES CE1-CE4): `tools/wall-clock-census.mjs` lists every receipt where a fixed wall limit
+  decides the verdict: K1 a watchdog timer, K2 a deadline (`now() - start > limit`, or a wait bounded by a wall
+  deadline), K3 a spawned child's `timeout:`, K4 Promise.race against a rejecting timer, K5 an assert on a wall time
+  the file measures. String literals and comments are blanked first (a receipt's fixture source is not its own wait).
+  106 receipts: 90 owed, 16 browser receipts kept (a GPU child's wall limit bounds its capture hold).
+  - Precision, read by hand on 25 seeded lines: 22 real verdicts; the three false shapes (a fake timer's method, two
+    loops that only let time pass) are excluded since. It is a lower bound: widening K5 to any `*Ms < N` assert flagged
+    50 more receipts, most of them logical clocks (a battle clock, a fake clock's age), so a time measured in another
+    process (capture-lock-reentry) is not counted.
+  - `tools/wall-clock-census.json` declares each; `wall-clock-census.selftest` holds detection and ledger equal
+    (planted: a new receipt with a watchdog, a declared one gaining a form, a converted one left in the ledger).
+- The wait (1/n; W1, W2): `tools/receipt-wait.mjs` (waitFor, within, settles, watchdog) bounds a wait by the time the
+  receipt had: wall minus the starvation tools/starvation-meter.mjs measured in the span. An idle hang still spends its
+  budget and fails; past a hard cap of wall with the budget not had, the verdict is STARVED (exit 75). Its controls run
+  under `tools/receipt-starver.mjs`, which SIGSTOPs and SIGCONTs only the process group it started: the old copy-pasted
+  wait fails under it, the same fixture on receipt-wait passes, a hang still fails. (The old form's quiet run is printed,
+  not judged: at load ~130 it failed with no starver at all, which is the class.)
+- src/mp's copy-pasted wait (2/n; W3): the 16 receipts whose `until(predicate, label, timeoutMs)` threw after fixed wall
+  seconds now wrap `waitFor` with the same budget and poll (one line each), and the four whole-receipt watchdogs among
+  them use receipt-wait's `watchdog` (STARVED past its wall cap). receipt-wait also turns a StarvedError left uncaught at
+  a receipt's top level into the STARVED exit, 75 (an `uncaughtExceptionMonitor`; any other error stays red; control in its receipt).
+  - All 16 pass unchanged at load 287. Under the starver, roomClientLeave's old form passed too (it ends in about 1 s,
+    inside its 3 s deadline), so the failure does not reproduce on a receipt that fast; the generic control is
+    receipt-wait.selftest's. The per-receipt starver runs of the slower ones wait for the transcreate trial's pause.
+  - The ledger shrinks to 92 receipts (76 owed). CE2 now holds the named forms as they stood (embedded), since the
+    receipts change as they convert.
+- The gauntlet wait (3/n; Main named it: photo-mode-gauntlet's `__GAME_READY` wait, which ran out its 900 s holding the
+  render lock 10:27-10:53 at load 40-88 on 280.2's live smoke, where production reaches it in 7-8 s). It stays a kept
+  browser wait, made honest in tools/capture-hold.mjs:
+  - a ready timeout is STARVED (exit 75 through receipt-wait's monitor) when the page's main thread had under 30 s of CPU
+    in it (puppeteer's TaskDuration) while the starvation meter saw the machine withhold at least 20 % of the span;
+    a page that had its CPU, or idled on a quiet machine, stays red;
+  - a page re-warmed inside the hold waits at most the cap's time left (the lock's heldCapMs), and is not re-warmed with
+    under 30 s left, so it cannot hold the lock past the cap unseen.
+  - Receipt: capture-hold-ready.selftest (G1 the verdict; G2 fake never-ready pages: an idle one STARVED under the
+    starver, a busy one red at any load; planted: without the STARVED branch the starved idle page is red; G3 the cap
+    bound on a fake lock).
+- The rest of the copy-pasted waits (4/n; W3): ten receipts outside src/mp's first batch. roomClient, roomServiceLimit and
+  the four src/pad receipts' `until` wrap `waitFor` (same budgets and polls); resumeHoldClocks' `settleUntil` (which only
+  ends its wait, the assertions after it judging) waits on `waitFor` with its own settle step and swallows only a red;
+  hostStopRace, hostHeadroom and predictionStructureYield's whole-receipt watchdogs use `watchdog` (predictionStructureYield
+  stops its guard where it cleared the timer).
+  - All ten pass quiet (load 52-61) and under the starver (250 of every 300 ms stopped; 3-28 s). The old forms of
+    padTour, padLink and roomServiceLimit also passed under that starver (their 3-8 s deadlines are far above what they
+    need), so the failure does not reproduce on these; the generic control stays receipt-wait.selftest's.
+  - roomClient keeps one owed row: K5, its assertion that an unreachable room gives up inside the 5 s request timeout
+    rather than the 60 s reconnect window (a product latency bound, not a wait). The ledger shrinks to 83 (67 owed).
+- A receipt's child bounded by its tree's CPU (5/n; RC1-RC3, W3): `tools/receipt-child.mjs` `spawnBudgeted` is spawnSync
+  with its wall `timeout` replaced by `budgetS`, the CPU seconds the child's tree may spend (the old timeout's seconds),
+  through the changed-only chain's own runner (tools/changed-only/childBudget.mjs: stopped past its budget, or after
+  `hangS` of wall with no CPU progress), so callers keep reading { status, stdout, stderr, error }. Receipt:
+  receipt-child.selftest (RC1 the shape, a wall timeout refused; RC2 a spinner past its budget and an idle child past
+  its hang cap stopped, status 1, the verdict on stderr; RC3 a child needing 0.4 s of CPU under the starver passes on a
+  5 s budget; planted, the same child fails spawnSync's 1 s wall timeout).
+  - The 14 default-tier receipts whose spawnSync carried a wall `timeout:` now run their child through it (GC re-runs,
+    the nation-index and rekey checks, the census tools, CLI refusals): all pass quiet at load 44-57.
+  - Not converted: collisionManifestCodec and assert-graph-guard run their child with an empty PATH, where the runner's
+    `ps` fails, every sample is skipped and the child would run unbounded; they wait for childBudget to read /bin/ps.
+    The manual-suite K3 receipts (tanks, fleet, world, perf) wait for their owners' runs.
+  - The ledger shrinks to 69 (53 owed).
+- B, the suite-slot measurement (registered before measuring; ~/cot-lanes/arch-governance/r38/PASS-RULES.md): the 152-
+  receipt core subset (seed 38), four runs per arm, cache off. C: all four at once on the default 2 workers; S: three at
+  once on 6 workers (the slot formula's three slots of floor(18/3)), the fourth queued. Order C, S, C, S on 46da92138f.
+  - C1 284 s, S1 225 s (0.79); C2 248 s, S2 209 s (0.84). Arm-start load 44, 63, 53, 54 with 5-7 other suites running.
+  - Every run had the same single red (selftest-tiers: docs/TEST-AUDIT.md waits for the integrator's write) and none
+    STARVED. S passes (<= 0.9 x C in both pairs, no new red), so the slots (A) are built next. The known limit: core has
+    no browser-leasing receipt, so B says nothing about suites waiting on the GPU lock.
+- The review's fixes (6/n; an independent reviewer read 1/n-5/n):
+  - The census ledger missed receipt-child.selftest's planted wall timeout (the census lists tracked files, and it was
+    not yet tracked when checked): a kept row. Census false positives: a regex's `.exec(`, a page's `goto` timeout and
+    an unref'd abort timer are no longer read as verdicts (planted, the old detector flags all three).
+  - capture-hold read the page's CPU from puppeteer's TaskDuration, which is wall time inside tasks: a starved busy page
+    passed the 30 s floor and stayed red, the case 3/n targets. It now reads CDP's ThreadTime (puppeteer filters it out;
+    a probe showed 2.0 s after 2 s busy, 0.002 after 3 s idle). Planted, a page whose tasks take wall but little CPU is
+    STARVED now and red on the old code.
+  - receipt-wait's clock samples every 50 ms, not 5: the meter grants an idle thread at most its period per sample, so
+    an idle hang whose wake-ups ran 45 ms late was credited a tenth of its wall and ran into STARVED (planted in W1: the
+    same hang is red at 50 ms and STARVED at 5). hadSince samples first; the hard cap is at most 30 min over the budget
+    (a 600 s watchdog could hold a starved receipt 100 min); within() rejects on a falsy reason.
+  - Two catches that swallowed a StarvedError into a red (matchSessionLiveHostFailure, padLobbyResume) rethrow it.
+  - childBudget's runner reads /bin/ps: with PATH '' a bare ps failed, every sample was skipped and the child ran
+    unbounded (planted: still running at 20 s). collisionManifestCodec and assert-graph-guard convert; the ledger is 68
+    (51 owed). Every receipt on receipt-wait, the chain's own receipts and typecheck pass.
+- core and pre uncached on 6/n (7/n; Main asked before the push): pre PASS (344, 12 min). core showed three reds of
+  arch-38's own, fixed here:
+  - the cache's import inspector counted a receipt as spawning (`spawns`, a broad key) only when it imported
+    node:child_process, so the 15 receipts 5/n moved onto receipt-child stopped keying on the tools they run (a stale
+    PASS could be reused; selftest-scans saw world-residency-probe drop out of every run set). Importing receipt-child or
+    childBudget now counts as spawning (planted in selftest-cache.selftest: the old inspector fails it);
+  - chain.selftest's declared inputs gain receipt-wait, starvation-meter and selftest-verdict (capture-hold imports them);
+  - a PROGRESS line named exit 75 without STARVED (lease-exit's doc check).
+  The rest were not arch-38's: selftest-tiers (TEST-AUDIT.md waits for the integrator), changed-only/fresh (arch-31's
+  browser-id-caps row re-keyed icons and centering for all 313, and arch-34's ridingParts has no manifest rows: both
+  owed to arch, relayed by Main), media-freshness (boot-r1 stills on no current round, from main), and mp-soak STARVED.
+- The slots are held (Main 2026-12-03): 8/n and 9/n stay on branch arch-38-slots-held, not routed. A-live was a MISS,
+  and a shared lock every lane's runs pass through is a new moving part whose case (speed) was not shown, while it
+  raised peak processes and memory pressure. Both B and A-live changed workers and slotting together (6 workers a run
+  against 2), so neither isolates the slot: if the slots return, that is a new experiment, slotting the only variable.
+  arch-38 continues from 7/n; its next commits are numbered from 10/n.
+- Census precision (10/n): a fake timer's own `setTimeout(fn) {` method written inside an object literal, mid-line
+  (studioRecording), is a stand-in, not a watchdog; the method rule now matches after a comma or brace with bare-name
+  parameters, so `setTimeout(function () {` still counts (CE1 holds both; planted, the old detector flags the method).
+  Three receipts are kept with reasons: lazyChunk and battleHudAccess (a stand-in loader rejecting after 5 ms to
+  simulate a failure) and shallowWater (a busy loop that only spends a stand-in's cost). The ledger is 67 (47 owed).
+  - (11/n) 10/n's inline-method control lacked the stand-in's throw that made the old detector misread studioRecording,
+    so the old detector passed it too; it now carries one (the old detector reads it K1, the new one nothing). Run
+    against the old detector, CE1 also fails first on `setTimeout(function () { process.exit(1); }, 5000)`: the old
+    line-start method rule matched `setTimeout(function () {` and dropped a real watchdog, which the new rule keeps.
+- src and server waits (12/n; W3): ten receipts. `receipt-wait` gains `holdsWithin(predicate, budgetMs)`: the copy-pasted
+  bounded wait that only ends (`for (const end = now() + cap; !done() && now() < end;) await sleep()`) and lets the
+  assertions after it judge, true or false on the time had, STARVED past the hard cap (W1, planted: a holdsWithin that
+  swallowed StarvedError returns a quiet false and fails it). service (its settle and its connect limit, now a
+  `watchdog` stopped at open or error), localPadService, farHullDraw's two and farLod's step-and-check loops (the
+  predicate steps a frame each poll) and horizonPanorama's settle use it; lanServices, playMenuAdapter and
+  armorPaintPanels' far-build wait use `waitFor`; matchHostCore's and preparedAuthorityGround's watchdogs use
+  `watchdog`. battleEntryReveal is kept: its 1200 ms lets three of the product's own wall-time abandon ceilings pass,
+  so wall time is what it tests.
+  - All ten pass quiet (1-15 s). Under the starver the old forms of armorPaintPanels (20 of every 400 ms run) and
+    matchHostCore (10 of every 1000 ms; 163 s against its 60 s watchdog) still passed, so the failure does not
+    reproduce on these; the class's control stays receipt-wait.selftest's W2. The ledger is 57 (36 owed).
+- tools waits (13/n; W3): browser-launch's, capture-lock's and visual-census-lock's `until` wrap `waitFor` (same
+  budgets, polls and messages); rowsReadStop's `until` (the form Main first named, CE2) is `holdsWithin` and still
+  answers true or false, so its stop-in-time checks judge as before. All four pass quiet (3-48 s), with
+  run-selftests.selftest (declarations) and typecheck. visual-census-lock's old form under the starver (20 of every
+  400 ms run) stretched 3 s to 6 s and passed, so the failure does not reproduce; the class control is W2's. The
+  ledger is 53 (32 owed).

@@ -544,22 +544,22 @@ assert.equal(game.rosterTanks, undefined, 'dispose restores the solo roster fall
   assert.ok(push.z < 0);
   assert.equal(world.collide(new Vector3(20, 0, 14), 4, push), true, 'a disclosed hull pushes');
   assert.ok(Math.hypot(push.x, push.z) > 0);
-  // A rewind to an authority pose inside the presented hull (one interpolation delay old; the authority resolved that
-  // contact) seats the hull against the pose: the pose is clear, the hull stays solid one step further in, and a rewind
-  // that is clear presents it where it is again. A penetration within the wire's quantization is left as presented.
-  const depth = Math.hypot(push.x, push.z);
-  const nx = push.x / depth, nz = push.z / depth;
-  world.anchor({ pos: new Vector3(20, 0, 14), yaw: ownState.yaw });
-  assert.equal(world.collide(new Vector3(20, 0, 14), 4, push), false, 'the authority pose is clear of the seated hull');
-  assert.equal(world.collide(new Vector3(20 - nx * 0.3, 0, 14 - nz * 0.3), 4, push), true, 'the seated hull is still solid');
-  assert.ok(Math.abs(Math.hypot(push.x, push.z) - 0.3) < 0.01, `pushed back by the 0.3 m it was driven in (${Math.hypot(push.x, push.z)})`);
-  world.anchor({ pos: new Vector3(20, 0, -20), yaw: ownState.yaw });
-  assert.equal(world.collide(new Vector3(20, 0, 14), 4, push), true, 'a clear rewind presents the hull where it is');
-  assert.ok(Math.abs(Math.hypot(push.x, push.z) - depth) < 1e-9);
-  const graze = new Vector3(20 + nx * (depth - 0.02), 0, 14 + nz * (depth - 0.02));
-  world.anchor({ pos: graze, yaw: ownState.yaw });
-  assert.equal(world.collide(graze, 4, push), true, 'a 2 cm overlap at the rewind is contact, not a stale hull');
-  assert.ok(Math.abs(Math.hypot(push.x, push.z) - 0.02) < 0.005);
+  // (pose-continuity-280) A rewind meets each disclosed hull where the rows of its frame put it, not where it is presented
+  // (one interpolation delay old), and every step carries it along its own track to the stepped tick: here 6 m/s up +z,
+  // read from two of its rows, 30 ticks on (3 m). A row for a hull the frame no longer carries is forgotten.
+  const rowAt = (entityId, tick, x, z, speedMps = 0) => ({
+    ...zeroEntityRow(entityId), tick, x: quantizePosition(x), y: 0, z: quantizePosition(z), speed: Math.round(speedMps * 100), yaw: 0, hp: 1, maxHp: 1,
+  });
+  const own = rowAt(1, 100, 0, 0);
+  world.rewind({ tick: 100, row: own, viewer: null, others: [rowAt(2, 100, 20, -20, 6)] });
+  assert.equal(world.collide(new Vector3(20, 0, 14), 4, push), false, 'the presented hull is not where the authority had it');
+  assert.equal(world.collide(new Vector3(20, 0, -20), 4, push), true, 'the hull is solid where its row puts it');
+  world.rewind({ tick: 103, row: own, viewer: null, others: [rowAt(2, 103, 20, -19.7, 6)] });
+  world.beginStep(ownState, 133);
+  assert.equal(world.collide(new Vector3(20, 0, -26.7), 4, push), false, 'thirty ticks on it has left its row');
+  assert.equal(world.collide(new Vector3(20, 0, -16.7), 4, push), true, 'and is met three metres along its track');
+  world.rewind({ tick: 106, row: own, viewer: null, others: [] });
+  assert.equal(world.collide(new Vector3(20, 0, 14), 4, push), true, 'a hull the frame no longer carries is met as presented');
   p.applyFrame(frame({ entities: [sample(3, -50, -50)] }));
   assert.equal(world.collide(new Vector3(20, 0, 14), 4, push), false, 'a hidden hull never pushes (its coordinates are stale)');
   p.dispose();

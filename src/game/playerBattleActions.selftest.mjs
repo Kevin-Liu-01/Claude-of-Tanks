@@ -305,6 +305,16 @@ player.state.overturned = overturnedBefore;
   assert.deepEqual(turboEvents().at(-1).payload, { id: player.id, readyS: 3 }, 'with the cooldown it starts, for the HUD and the phone');
   input.press('turbo');
   assert.equal(turboEvents().length, heard + 1, 'a press while it cools is refused, unheard');
+  // (sword-tanks-281) in Sword Tanks the trigger is the lunge (no gun): LMB leaps as Z does; outside it, never
+  player.turboReadyS = -Infinity;
+  const rulesetBefore = game.ruleset;
+  input.press('fire');
+  assert.equal(turboEvents().length, heard + 1, 'outside Sword Tanks the trigger never leaps');
+  game.ruleset = matchRulesetFor('sword_tanks');
+  input.press('fire');
+  assert.equal(localCalls.at(-1), 'turbo', 'in Sword Tanks the trigger leaps');
+  assert.equal(turboEvents().length, heard + 2, 'and is heard');
+  game.ruleset = rulesetBefore;
   player.turboReadyS = -Infinity; player.airSpinReadyS = -Infinity;
   player.modeJumpMps = null; player.modeAirSpin = null; player.modeTurbo = null;
   player.state.grounded = groundedBefore;

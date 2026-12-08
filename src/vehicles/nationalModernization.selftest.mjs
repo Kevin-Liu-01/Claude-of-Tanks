@@ -7,7 +7,8 @@ import {auditFleetBalance} from './balanceAudit.ts';
 import {NATIONAL_MODERNIZATION_CONFIG} from './nationalModernizationConfig.ts';
 import {NATIONAL_LEGACY_CONFIG} from './nationalLegacyConfig.ts';
 import {NATIONAL_DONOR_TURRETS} from './nationalDonorTurrets.ts';
-const configs=[...NATIONAL_MODERNIZATION_CONFIG,...NATIONAL_LEGACY_CONFIG.map(c=>({...c,model:c.donor==='t72b3m_2016'?1:2}))];
+// the legacy pair (nationalLegacyConfig.ts) build their own package's kit
+const configs=[...NATIONAL_MODERNIZATION_CONFIG,...NATIONAL_LEGACY_CONFIG.map(c=>({...c,kit:c.package,model:c.donor==='t72b3m_2016'?1:2}))];
 import {NATIONAL_ROOF_LOADOUTS} from './nationalRoofConfig.ts';
 import {auxiliaryWeaponProfile} from './auxiliaryWeapons.ts';
 import {decorManifestFor} from './decorations.ts';
@@ -44,7 +45,8 @@ const skirtProbeStations={
  ua:[[-.976,0,.976],[-.697,0,.697],[-1.22,-.407,.407]],
  pl:[[-.706,.03,.766],[-1.385,-.415,.555],[-.936,-.292,.352]],
  cn:[[-1.26,-.38,.5],[-.604,.215,1.034],[-.844,.16,1.164]],
- ru:[[-1.17,-.35,.47],[-.643,.06,.763],[-1.17,-.35,.47]],
+ // polish-trio-281: the heavy cast kit's skirts (the Russian concepts' until national-realism-280 moved them to native hulls)
+ heavy:[[-1.17,-.35,.47],[-.643,.06,.763],[-1.17,-.35,.47]],
 };
 // Owner 2026-10-15 (VEH-19..VEH-22): seven concepts carry a donor fleet turret (nationalDonorTurrets.ts). Its shell,
 // mantlet, trunnion and gun are the donor's own (witnessed by the donor's receipts); here the station must sit on the
@@ -150,7 +152,7 @@ function physicalMounts(tank,c){
   // rectangle. ERA is removed above: its cassette/lid must not count toward
   // backing thickness. Every chosen station must contain substantial stock.
   if(!donor?.nativeHull)for(const side of [-1,1]){
-   for(const z of skirtProbeStations[c.package][c.model]){
+   for(const z of skirtProbeStations[c.kit][c.model]){
     ray.set(new Vector3(side*3.5,1.0,z),new Vector3(-side,0,0));
     const xs=ray.intersectObjects(skirtStock,false).map(h=>side*h.point.x).filter(x=>x>1.75);
     const thickness=xs.length?Math.max(...xs)-Math.min(...xs):0;
@@ -275,7 +277,8 @@ for(const quality of ['high','low']) {
   }finally{tank.dispose()}
  }
  assert(hullShapes.size>=3,`${quality}: three distinct retained donor hull foundations`);
- assert.equal(silhouettes.size,14,`${quality}: each concept has a distinct structural turret`);
+ // polish-trio-281: + the heavy cast concepts' own turrets (the Irbis)
+ assert.equal(silhouettes.size,17,`${quality}: each concept has a distinct structural turret`);
 }
 assert.equal(getSpec('t62mv1').gun.caliberMm,125);
 assert.equal(tankTier('bmpt_terminator2'),5); // 258: matchmaking reads the shown tier (the approved 257 capability re-tier)

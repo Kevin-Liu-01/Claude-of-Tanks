@@ -16,7 +16,8 @@
  *                                           wreck orbit; the wave milestone reaches the report
  *   juggernaut_destroyed, outbreak_complete,
  *   escort_lost, weapon_ladder_complete,
- *   drone_score_limit                       (death-flow-275 R12) the kill that decided it, replayed whoever fired it
+ *   kill_limit                              (death-flow-275 R12) the kill that decided it, replayed whoever fired it
+ *                                           (the kill races: Drone, Sword Tanks; drone_score_limit until 281)
  *   juggernaut_survived, survivors_extracted,
  *   escort_time_expired                     the mode's own clock: the time's-up pull-back under its caption
  *   assault_time                            the sortie out of time: the overview of the sector it stalled on
@@ -208,7 +209,7 @@ const KILL_VERDICT_CAPTIONS: Readonly<Record<string, string>> = Object.freeze({
   outbreak_complete: 'ending.outbreakComplete',
   escort_lost: 'ending.escortLost',
   weapon_ladder_complete: 'ending.ladderComplete',
-  drone_score_limit: 'ending.killTarget',
+  kill_limit: 'ending.killTarget',
 });
 /** The captions of the verdicts a mode's own clock decides; each takes the time's-up beat. */
 const CLOCK_VERDICT_CAPTIONS: Readonly<Record<string, string>> = Object.freeze({
@@ -287,7 +288,7 @@ export function planBattleEnding(
     case 'outbreak_complete':
     case 'escort_lost':
     case 'weapon_ladder_complete':
-    case 'drone_score_limit':
+    case 'kill_limit':
       plan = replayPlan('finalKill', true, facts.lastDestroyed ? 'wreckOrbit' : 'pullBack',
         wreckFocus(verdict, facts), { key: KILL_VERDICT_CAPTIONS[reason] });
       break;

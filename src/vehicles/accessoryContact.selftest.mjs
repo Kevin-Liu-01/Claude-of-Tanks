@@ -7,7 +7,7 @@
 //
 // The round-4 census found 64 pieces that touch nothing by that vertex measure (contact occlusion quads riding 5 cm
 // above a turret roof, a 2.4 m rack rail with nothing within 10 cm, RWS covers and remote-gun parts on standoffs that
-// were never modelled, light-cluster guards, tow cables). KNOWN_FLOATING is a ratchet: a tank may not gain a floating
+// were never modelled, light-cluster guards, tow cables). The floating count is a ratchet: a tank may not gain a floating
 // piece, and every fix lowers its entry; round 5 drives it to zero.
 //
 // Round 5 (2026-10-08, the props helper with the coordinator): the vertex measure missed contact along an edge. A piece
@@ -16,12 +16,13 @@
 // every 3 cm as well: 51 of the 64 were in contact, 13 really float. A piece in contact only because an edge crosses
 // another piece's triangle is CLIPPING (flasks standing through a closed crate lid, a tool handle through a solid clamp
 // block, a foot plate cut into a sloped plate, a pad tilted through a crowned roof): that is a defect of its own, held
-// by its own ratchet (KNOWN_CLIPPING), so a fix in geometry can't come back unseen.
+// by its own ratchet (its `clipping` rows), so a fix in geometry can't come back unseen.
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createTank } from './tankFactory.ts';
 import { installCanvasFixture } from './canvasFixture.test-support.mjs';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
+import { createFleetCarryRows } from '../../tools/fleet-carry.mjs';
 
 const TOUCH_M = 0.015;
 const CELL_M = 0.1;
@@ -33,34 +34,13 @@ const IDS = Object.freeze([
   'leclerc_s2', 'merkava4_trophy', 't72b3m_2022', 'm1a1_abrams_sa', 'leo2a4',
   'abramsx', 'cv9040c', 'bmp2', 'leo2_revolution', 'fv510_milan', 'm46_patton', 'bmp3m_dragun125', 't62mv1', 'griffin_viper',
 ]);
-// the ratchets: floating and clipping accessory pieces per tank; any other tank is held to 0. Round 4's census at
-// fcc68d78b (cell borders searched, edges sampled) found 13 and 49; round 5's stowage pass (2026-10-08) took them to 12
-// and 22: smoke brackets laid on the cheek, hung loads' wall feet under their arms, cans racks' straps clear of the
-// cans, tool and cable clamps under straps, the bucket's ears on its wall, the crate's flasks under its lid.
-// 2026-10-08, over push 3b (main's 5f8eefaa4 field upgrades): the Oplot-M's floating fender piece is gone (1 -> 0), and
-// its clipping took 4 -> 8: the three overlaps main's own roof station is built with (the muzzle sleeve over the barrel,
-// the trunnions through the cradle shroud, the ammunition-box lid seated on the box; a station is a fitting, so this
-// receipt reads it) and the second decor smoke bank, which main's screens and cage-wing legs moved forward along the
-// cheek, its bracket set into the armour like every other bank's (round 5's seat lays it flush there too).
-// 2026-10-08 (round 5, the guns helper over the lane head 5729f2d5b): the gun and weapon-station pieces are seated
-// (699f6c176, 8c6fca407, cb11de6ba): floating abramsx 8 -> 0, bmp3m_dragun125 2 -> 0; clipping abramsx 8 -> 1,
-// bmp3m_dragun125 2 -> 1, t62mv1 2 -> 0, t90m_proryv 1 -> 0, t72b3m_2022 7 -> 6 (the station's Kord replaces the 0.8 m
-// bar). What remains is decor, tow cables, racks, jerrycans, light guards and the Oplot-M's own roof station.
-// 2026-10-08, round 5's stowage batches 2a and 2b over 3b and the guns helper's head 863dd3711 (side loads clear the
-// turret, banks seated to their wall, decor kept off the guns' bodies; tow-cable eyes, lamp guards, the can strap and
-// the rack crate): floating 0, clipping 6 (23 tanks), measured on the merged tree.
-const KNOWN_FLOATING = Object.freeze({});
-// 2026-10-09 (launch RC): the field roof station's parts are seated face to face (profiles/fieldRoofWeapon.ts), which
-// clears leo2_revolution's 30 mm station (3, never ratcheted) and the Oplot-M's 12.7 mm one (3), and zero-area triangles
-// no longer turn a distance into NaN, which had held the Oplot-M's pair of banks ahead of its side screens as clipping:
-// the Oplot-M 5 -> 0
-const KNOWN_CLIPPING = Object.freeze({
-  // the bank no wall seat backs, which keeps the old fan so its sockets hold: the T-72B3M's left (+X) bank
-  t72b3m_2022: 1,
-  // 262, the PT-91 rebuilt on the T-72B3 study: one hung load's L-arm runs 5 mm through its own wall cleat, where the
-  // ledge seat meets the study's left stowage case on its inward-sloping lower wall (decorations.ts turret-side carriage)
-  pt91a_twardy: 1,
-});
+// The ratchets (fleet-reds-281: moved from this file's KNOWN_FLOATING / KNOWN_CLIPPING to the named carries,
+// docs/geometry-gate/fleet-carry.json, rows `floating <id>` and `clipping <id>`, each sized by its piece count; any other
+// tank is held to 0, a carried count that grows fails and one that falls fails until its row is lowered or deleted).
+// Round 4's census at fcc68d78b found 13 floating and 49 clipping; round 5 (2026-10-08) took them to 0 and 6; the
+// 2026-10-09 launch RC seated the field roof station face to face (leo2_revolution 3 -> 0, the Oplot-M 5 -> 0). What
+// stays carried: the T-72B3M's left (+X) smoke bank, which no wall seat backs and keeps the old fan so its sockets hold,
+// and the PT-91's hung load whose L-arm runs 5 mm through its own wall cleat (262, decorations.ts turret-side carriage).
 
 function accessoryKind(object) {
   let kind = null;
@@ -191,13 +171,17 @@ try {
   }
 } finally { restoreCanvas(); console.warn = warn; }
 if (process.env.ACCESSORY_CONTACT_PRINT) console.log(JSON.stringify({ floating: counts, clipping: clips }), '\n' + report.join('\n'));
+const rows = createFleetCarryRows('accessoryContact', { audits: ['floating', 'clipping'] });
 for (const id of IDS) {
-  assert.ok((counts[id] ?? 0) <= (KNOWN_FLOATING[id] ?? 0),
-    `${id}: ${counts[id]} accessory piece(s) touch nothing within ${TOUCH_M * 1000} mm (known ${KNOWN_FLOATING[id] ?? 0}):\n  `
-    + report.filter((entry) => entry.startsWith(`${id} floating `)).join('\n  '));
-  assert.ok((clips[id] ?? 0) <= (KNOWN_CLIPPING[id] ?? 0),
-    `${id}: ${clips[id]} accessory piece(s) touch only by crossing another piece's surface (known ${KNOWN_CLIPPING[id] ?? 0}):\n  `
-    + report.filter((entry) => entry.startsWith(`${id} clipping `)).join('\n  '));
+  for (const [audit, count, what] of [['floating', counts[id], `touch nothing within ${TOUCH_M * 1000} mm`],
+    ['clipping', clips[id], "touch only by crossing another piece's surface"]]) {
+    rows.measure(audit, id);
+    if (!count) continue;
+    rows.fail(audit, id, Object.assign(new assert.AssertionError({ message: `${id}: ${count} accessory piece(s) ${what}:\n  `
+      + report.filter((entry) => entry.startsWith(`${id} ${audit} `)).join('\n  ') }), { size: count }));
+  }
 }
+const { carried } = rows.judge();
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
-console.log(`accessoryContact: ${IDS.length} tanks, ${checked} accessory pieces, ${sum(counts)} touch nothing within ${TOUCH_M * 1000} mm (ratchet ${sum(KNOWN_FLOATING)}), ${sum(clips)} touch only by clipping (ratchet ${sum(KNOWN_CLIPPING)})`);
+console.log(`accessoryContact: ${IDS.length} tanks, ${checked} accessory pieces, ${sum(counts)} touch nothing within ${TOUCH_M * 1000} mm, `
+  + `${sum(clips)} touch only by clipping (${carried} carried rows at their counts)`);

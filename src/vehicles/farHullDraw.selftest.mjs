@@ -9,13 +9,15 @@
 // - the program: the far material's whole compile chain then the patch run over three's physical sources without a
 //   miss, the vertex stage reads the owner's frame for every model matrix, the vehicle switches become branches, the
 //   records drive the paint, roughness, metalness, normal scale, sky light and armour-paint mode;
-// - back near, the build draws what the identity build draws (farLod.selftest holds the rest of the near law).
+// - back near, the build draws what the identity build draws (farLod.selftest holds the rest of the near law);
+// - (battle-growth-281) the vehicle's dispose ends the draw as it is then: its rebuilt geometry, material and records.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { installCanvasFixture } from './canvasFixture.test-support.mjs';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 import { readFileSync } from 'node:fs';
+import { holdsWithin } from '../../tools/receipt-wait.mjs';
 
 // (279, far-hull-279-fb) The vehicle switches: every define materials.ts copies with a vehicle material
 // (VEHICLE_SHADER_SWITCHES, read from its text) is one the far program expresses from a piece's record (farHullDraw.ts
@@ -65,9 +67,9 @@ const settle = async (visual, state, dist, frames = 2) => {
   for (let i = 0; i < frames; i++) { visual.syncFromState(state, 1 / 30, dist); await new Promise((r) => setTimeout(r, 20)); }
 };
 const settleFar = async (visual, state, dist = 200) => {
-  const until = performance.now() + 30_000;
-  // (the one draw builds in a later frame than the stand-ins, each when claimFarLodBuild lets it)
-  do await settle(visual, state, dist, 1); while (!visual.root.userData.farLod?.hullDraw && performance.now() < until);
+  // (the one draw builds in a later frame than the stand-ins, each when claimFarLodBuild lets it; arch-38: bounded by the
+  // time this receipt had, tools/receipt-wait.mjs; each poll steps a frame)
+  await holdsWithin(async () => { await settle(visual, state, dist, 1); return Boolean(visual.root.userData.farLod?.hullDraw); }, 30_000, { pollMs: 0 });
   return visual.root.userData.farLod;
 };
 
@@ -85,6 +87,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   assert.ok(info, `${id}: the far LOD was built at 200 m`);
   assert.ok(info.hullDraw && !info.hullDraw.refusal, `${id}: the far hull draw was built (${JSON.stringify(info.hullDraw)})`);
   const mesh = dual.root.getObjectByName('farLodHullDraw');
+  const builtGeometry = mesh?.geometry;
   assert.ok(mesh?.visible, `${id}: the one draw shows at 200 m`);
   const shown = draws(dual, 200);
   assert.ok(shown.includes(mesh), `${id}: it draws`);
@@ -210,7 +213,18 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   };
   assert.deepEqual(draws(dual, 10).map(sign), draws(identity, 10).map(sign), `${id}: back near, the identity build's draws to the byte`);
   rows.push(`${id}: far LOD ${before.length} draws -> ${shown.length} (carried ${info.hullDraw.carried} of ${info.hullDraw.of}, live ${info.hullDraw.live}, fallbacks ${JSON.stringify(info.hullDraw.fallbacks)})`);
+  // (battle-growth-281) the vehicle ends its draw as the draw is then: a rebuild swapped the build's geometry for a new
+  // one, and the vehicle's dispose ends that one, the draw's material and its records (the vehicle listed a snapshot of
+  // the build's geometry, which the rebuild itself disposed: the swapped-in geometry had no owner, and three kept its
+  // binding state, a VAO and its attribute buffers, for the page's life). The rebuild above is the case's precondition.
+  const ended = new Set();
+  const current = mesh.geometry, ownMaterial = mesh.material, records = farHullDrawOf(mesh).textures;
+  assert.ok(farHullDrawOf(mesh).rebuilds >= 1 && current !== builtGeometry, `${id}: the draw holds a rebuilt geometry`);
+  for (const resource of [current, ownMaterial, ...records]) resource.addEventListener('dispose', () => ended.add(resource));
   identity.dispose(); dual.dispose();
+  assert.ok(ended.has(current), `${id}: the vehicle's dispose ends the geometry its far hull draw holds then (a rebuilt one)`);
+  assert.ok(ended.has(ownMaterial) && records.every((t) => ended.has(t)), `${id}: and the draw's material and records`);
+  rows.push(`${id}: dispose ends the rebuilt far hull geometry`);
 }
 // (279) a sampling-only switch was on these visuals' materials, and no piece was left over a define: the loose rule ran
 assert.ok(samplingSeen > 0, `a sampling-only switch was met (${samplingSeen} materials)`);
@@ -238,9 +252,9 @@ assert.ok(samplingSeen > 0, `a sampling-only switch was met (${samplingSeen} mat
     await new Promise((r) => setTimeout(r, 20));
   };
   const until = async (distOf, done, label) => {
-    const end = performance.now() + 30_000;
     let c;
-    do { await step(distOf); c = census(); } while (!done(c) && performance.now() < end);
+    // (arch-38) bounded by the time this receipt had (tools/receipt-wait.mjs); each poll steps the battle
+    await holdsWithin(async () => { await step(distOf); c = census(); return done(c); }, 30_000, { pollMs: 0 });
     assert.ok(done(c), `battle: ${label} (${JSON.stringify({ far: c.far, gear: c.gear, built: c.built, refused: c.refused, missing: c.missing })})`);
     return c;
   };

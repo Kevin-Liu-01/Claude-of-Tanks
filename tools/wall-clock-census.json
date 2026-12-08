@@ -1,0 +1,366 @@
+{
+ "note": "arch-38: receipts whose verdict depends on wall time (tools/wall-clock-census.mjs). owed: to convert (tools/receipt-wait.mjs, tools/changed-only/childBudget.mjs budgetedSync, or the STARVED verdict); kept: with its reason. Shrink-only: tools/wall-clock-census.selftest.mjs.",
+ "receipts": {
+  "server/dedicatedWorldCollisionMemory.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/engine/sharedInstall.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "src/engine/structureGroundOcclusionFallback.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "src/game/battleEntryReveal.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K2"
+   ],
+   "reason": "its 1200 ms lets three of the product's own wall-time abandon ceilings pass with the window blurred: wall time is what it tests"
+  },
+  "src/lazy/lazyChunk.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1"
+   ],
+   "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
+  },
+  "src/mp/room/roomClient.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K5"
+   ]
+  },
+  "src/mp/session/browserComposition.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "src/mp/session/matchSessionP2p.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K5"
+   ]
+  },
+  "src/mp/wire/matchBuild.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "src/mp/wire/wireFuzz.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K5"
+   ]
+  },
+  "src/ui/battleHudAccess.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1"
+   ],
+   "reason": "a stand-in loader rejecting after 5 ms to simulate a CSS failure, not a wall verdict"
+  },
+  "src/ui/shotSchematic.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K4"
+   ]
+  },
+  "src/vehicles/eraSurfaceDeduplication.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/eraWholeFitReuse.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/fleetLazy.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/ghilliePlacementDeterminism.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/ownedFittingGeometry.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/vehicles/workerClients.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "src/world/deltaPlasterPalette.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/world/horizonRingWorker.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/world/reservoirWaterworks.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "src/world/shallowWater.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K2"
+   ],
+   "reason": "a busy loop spending 0.4 ms as a stand-in sampler's cost, no verdict"
+  },
+  "src/world/worldBuildLazyKits.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/articulated-shadow-batch.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/black-world.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/camo-sheet-layout.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K2"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/capture-backfill.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2",
+    "K5"
+   ]
+  },
+  "tools/capture-hold-phases.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "tools/cloud-history.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/context-shader-release.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/frame-budget-probe.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "tools/garage-picker-images.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "tools/gpu-reset.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/horizon-panorama-bake.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/late-fx-matrix.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/map-probe-runtime.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/memory-capped.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3",
+    "K5"
+   ]
+  },
+  "tools/mp-p2p-decline.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2",
+    "K4"
+   ]
+  },
+  "tools/mp-p2p-early-link.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K2",
+    "K4"
+   ]
+  },
+  "tools/mp-p2p-stepdown.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K2",
+    "K4",
+    "K5"
+   ]
+  },
+  "tools/pane-stack-layer.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/receipt-child.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K3"
+   ],
+   "reason": "the planted control: a starved child must fail spawnSync's 1 s wall timeout (RC3)"
+  },
+  "tools/replay-ui-flow.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K2"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/resolved-depth-copy.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/second-solo-battle.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/selftest-process-groups.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K1",
+    "K2",
+    "K4"
+   ]
+  },
+  "tools/sniper-zoom-drawn.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K2"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/sourced-building-source.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/spare-track-outline.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/tank-id-codemod.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K3"
+   ]
+  },
+  "tools/test-commands-exit.selftest.mjs": {
+   "status": "owed",
+   "kinds": [
+    "K4"
+   ]
+  },
+  "tools/track-texture-source.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  },
+  "tools/vehicle-ground-occlusion.browser.selftest.mjs": {
+   "status": "kept",
+   "kinds": [
+    "K1",
+    "K4"
+   ],
+   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
+  }
+ }
+}

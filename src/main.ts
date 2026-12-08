@@ -83,8 +83,8 @@ import {
   reportSustainedOverload, setPresetName, setMobilePresetName,
   noteGpuRenderer, getDeviceTier, shouldReleaseInactivePhaseGpu, applyGraphicsRecovery, onPresetChange, getPreset,
 } from './engine/quality.ts';
-import { createSky, DEFAULT_SKY_PRESET } from './engine/sky.ts';
-import { deriveCloudLayerPreset } from './engine/cloudPresets.ts';
+import { createSky } from './engine/sky.ts';
+import { studioCloudIdentity } from './game/studioCloudIdentity.ts';
 import { createBattleAtmosphereAccess, loadGroundedLightModel } from './engine/battleAtmosphereAccess.ts';
 import { EXPOSURE_REFERENCE_ILLUMINANCE } from './engine/lightModelCore.ts';
 import { loadCloudscapeLayers } from './engine/cloudPresets.ts';
@@ -139,7 +139,7 @@ import { createDugHeightFieldProxy, createLiveHeightFieldProxy, releaseDugGround
 import { releaseWorldHeightField } from './ui/hudWorldRelease.ts';
 import type { WaterDisturbance } from './world/shallowWater.ts';
 import { waterContactMaskAt } from './world/waterContactMask.ts';
-import { sceneWindOf } from './world/sceneWind.ts';
+import { mapAuthoredSky } from './world/mapAuthoredSky.ts';
 import type { GroundDisturbance } from './world/groundPressure.ts';
 import { tankContactRect } from './sim/tankContactShape.ts';
 import { publishedTrackContact } from './sim/trackContact.ts';
@@ -673,9 +673,8 @@ const currentWorld = () => worldRuntime?.current ?? null;
  */
 const withWorldCloudscape = <T extends MainWorld['config']['sky'] | null>(skyConfig: T): T => {
   const config: MapCompositionConfig | undefined = currentWorld()?.config;
-  // (2026-10-05: and the battlefield's scene wind, world/sceneWind.ts)
-  return skyConfig && config && config.sky === skyConfig
-    ? { ...skyConfig, ...(config.clouds ? { cloudscape: config.clouds } : {}), ...sceneWindOf(config as { id?: string }) } as T : skyConfig;
+  // (2026-10-05: and the battlefield's scene wind, world/sceneWind.ts; 281: one builder, world/mapAuthoredSky.ts)
+  return skyConfig && config && config.sky === skyConfig ? mapAuthoredSky(config) as T : skyConfig;
 };
 const currentHud = () => battleHudRuntime?.currentHud() ?? null;
 const currentDamagePanel = () => battleHudRuntime?.currentDamagePanel() ?? null;
@@ -803,11 +802,12 @@ const devTrace = traceRequested
 // the battle recorder (docs/REPLAY.md): every solo battle's seat controls, actions and timeline marks, saved on leaving it
 const replayRecorder = replayRecording.recorder;
 // the solo runtime's calls that change a battle between two steps (a training cue, its checkpoint and end, the proving
-// ground's reset and moving targets): recorded as the battle's own actions, so its replay runs them before the same step
-const { resetProvingRange, setProvingTargetsMoving, cueTrainingActor, finishTrainingBattle, setTrainingCheckpoint } =
+// ground's reset and moving targets, the debug clock): recorded as the battle's actions, replayed before the same step
+const { resetProvingRange, setProvingTargetsMoving, setBattleTimeLimit, cueTrainingActor, finishTrainingBattle, setTrainingCheckpoint } =
   replayRecorder.wrapBattleRules({
     resetProvingRange: soloBattleRuntime.resetProvingRange,
     setProvingTargetsMoving: soloBattleRuntime.setProvingTargetsMoving,
+    setBattleTimeLimit: soloBattleRuntime.setBattleTimeLimit,
     cueTrainingActor: soloBattleRuntime.cueTrainingActor,
     finishTrainingBattle: soloBattleRuntime.finishTrainingBattle,
     setTrainingCheckpoint: soloBattleRuntime.setTrainingCheckpoint,
@@ -2166,11 +2166,10 @@ const battleAtmosphere = createBattleAtmosphereAccess(() => ({
   getRenderer: () => renderer,
   getAuthoredPreset: () => {
     const config: MapCompositionConfig | undefined = currentWorld()?.config;
-    if (!config) return {};
-    const sky = config.sky ?? {};
     // round 71: the map's authored cloudscape (its `clouds` block) rides with its sky block so the volumetric
     // layer derives per map (cloudPresets.ts); the sky block itself stays byte-identical to the Garage's copy
-    return { ...sky, ...(config.clouds ? { cloudscape: config.clouds } : {}), ...sceneWindOf(config as { id?: string }) };
+    // (2026-10-05: and the scene wind; 281: one builder with the Studio's, world/mapAuthoredSky.ts)
+    return config ? mapAuthoredSky(config) : {};
   },
   applyPreset: (preset) => {
     sky.applyPreset(preset, scene);
@@ -5111,10 +5110,7 @@ const studioAccess = createStudioAccess({
         const runtime = createStudioLightRuntime({
           scene,
           getWorld: currentWorld,
-          cloudIdentity: (authored) => {
-            const layer = deriveCloudLayerPreset({ ...DEFAULT_SKY_PRESET, ...authored } as Parameters<typeof deriveCloudLayerPreset>[0]);
-            return { offset: [layer.offset[0], layer.offset[1]], windDirRad: layer.windDirRad };
-          },
+          cloudIdentity: studioCloudIdentity, // (281) one source with the media lane's dust and smoke model
           applySky: (preset, keyDirection) => {
             sky.applyPreset(preset, scene);
             lighting.setSun(keyDirection ?? sky.sunDir, preset);
@@ -5314,6 +5310,8 @@ if (diagnosticsRequested) {
       aimState: driveTestController.aimState,
       fastForward: driveTestController.fastForward,
       slayEnemies: driveTestController.slayEnemies,
+      setBattleTimeLimit: (seconds: number) => Boolean(setBattleTimeLimit(game, seconds)),
+      markReplayStaged: replayRecorder.markStaged,
       startBattle: debugStartBattle,
       bakeMinimapForMap: async (mapId: string) => {
         const { awaitMapCaptureReadiness } = await import('./dev/mapCaptureReadiness.ts');

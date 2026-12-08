@@ -72,6 +72,8 @@ export const TABLES = Object.freeze({
   gunJunction: { kind: 'json', files: ['docs/geometry-gate/gun-junction.json'], path: ['tanks'] },
   // arch-23 (T-gen-1): the shrink-only roof-pocket ledger, one row per id bound to its fleet-ledger digests
   roofPockets: { kind: 'json', files: ['docs/geometry-gate/roof-pockets.json'], path: ['tanks'] },
+  // arch-34 (T-gen-4): the option sets each tank's build reads for the riding-parts worker's prefetch, one row a tank
+  ridingParts: { kind: 'module', files: ['src/vehicles/ridingPartsManifest.generated.ts'], exportName: 'RIDING_PARTS_BY_SPEC' },
   // 267: the sim-floor ledger the anatomy step checks each id against (tools/anatomy-floor-ledger.mjs); keyed per id
   simFloors: { kind: 'json', files: ['docs/geometry-gate/sim-floors.json'], path: ['rows'], canonical: true },
   // 267: the geometry gate's records, one per measured id beside the other steps' ledgers; each names its oracle
@@ -241,6 +243,11 @@ export const DECLARED_DYNAMIC = Object.freeze({
     note: 'reads each map\'s collision shard and the index: the collision and trench steps\' outputs, moved only by what a world step keys per map (its config, the world core, the fleet, its wreck donors); a change to the collision tool alone does not re-key a reader',
   },
   // arch-23 (T-gen-1): the roofPockets step's census, as gun-junction-census above
+  'tools/riding-parts-manifest.mjs': {
+    pin: 'bf962a40a0f75613',
+    reads: [],
+    note: 'reads its own manifest (the step\'s output) under --check, to compare; every other row it keeps is the step\'s own',
+  },
   'tools/roof-pocket-census.mjs': {
     pin: '9d874a6546bc952e',
     reads: [],
@@ -662,6 +669,15 @@ export const STEPS = Object.freeze([
     // the census copies each id's hull, turret and gun digests from that id's fleet-ledger row
     rowReads: ['geometryLedger'], outputs: ['roofPockets'],
     files: [], gb: 8, timeoutS: 1800, perIdS: 2, after: true,
+  },  {
+    // arch-34 (T-gen-4): the riding-parts manifest (src/vehicles/ridingPartsManifest.generated.ts), each tank's riding cradle
+    // and station option sets at HIGH and LOW for the worker's prefetch. It went stale with nothing re-running it (its
+    // whole-fleet --check builds every tank twice, 301 s); one row a tank (tools/riding-parts-rows.mjs), so it re-measures
+    // only the tanks whose builds moved. It measures the settled builds, as the ledger does. About 1 s a tank.
+    name: 'ridingParts', device: 'cpu', tool: 'tools/riding-parts-manifest.mjs',
+    flags: [], full: [], scoped: (list) => [ids(list)],
+    check: ['--check'], checkScoped: (list) => ['--check', ids(list)], checkFlags: [],
+    outputs: ['ridingParts'], files: [], gb: 6, timeoutS: 1800, perIdS: 1, after: true,
   },
   {
     name: 'centering', device: 'gpu', tool: 'tools/presentation-centering.mjs', entries: ['tools/icons-page.html'],
@@ -751,11 +767,34 @@ export const POST_AGGREGATES = Object.freeze([
  * chapters reference, so it follows a prerender write.
  */
 export const DEPENDENTS = Object.freeze([
-  { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons'] },
-  { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender'] },
+  // Phase 'fleet' (the default) runs after the tank steps, phase 'world' after the world steps; within a phase the chain
+  // runs this table once, in order, so a dependent follows each one it names (dependents.selftest F2;
+  // picture-dependents.selftest's planted out-of-order table).
   // (arch-26) the garage display atlas samples the exhibit tanks' readout icons, which the icons step re-renders: after it,
   // the strict check (no browser) and, when stale, the write under a render hold (it launches Chrome: dependents.mjs)
   { name: 'garageAtlas', tool: 'tools/generate-garage-display-atlas.mjs', check: ['--check', '--strict'], write: [], after: ['icons'], hold: 'render' },
+  // (tank-photos-281) the per-tank pictures keyed on the icons step's rows: the hero cards (geometry and the angle render)
+  // and the technical drawings (geometry, metadata and the technical sidecar). Each check also holds its family to the
+  // production roster. No outer `hold`: a whole-fleet write outlasts one hold's cap, so each generator warms while queued
+  // and draws inside one render hold per browser chunk, as the GPU steps chunk (tools/picture-dependents.selftest.mjs);
+  // `renders` runs the write un-niced on its wall-clock limit (changed-only/dependents.mjs), and --no-gpu leaves it stale
+  { name: 'heroCards', tool: 'tools/hero-cards-plan.mjs', check: ['--check'], write: ['--write'], after: ['icons'], renders: true, timeoutS: 6 * 3600 },
+  { name: 'drawings', tool: 'tools/drawings-plan.mjs', check: ['--check'], write: ['--write'], after: ['icons'], renders: true, timeoutS: 6 * 3600 },
+  // (tank-photos-281) the landing's blocks and the fleet records the 404 searches (src/presentation/fleetWall.json) read the
+  // tank-asset rows and hero-cards.json: a hero write left them stale (generated-freshness still holds them strictly)
+  { name: 'homePremiere', tool: 'tools/home-premiere.mjs', check: [], write: ['--write'], after: ['icons', 'heroCards'] },
+  // (arch-36) the HUD's tactical-map plates (public/minimaps/<map>.webp): a top-down render of each map's world. After the
+  // collision world step (phase 'world': once the world steps ran), the Node check compares each plate's recorded world
+  // key with the collision step's in-key for its map; when stale, the stale maps alone are baked under a render hold
+  // (about 9 s a map; two bakes agree byte for byte) and a plate is written only when its bytes changed.
+  { name: 'minimaps', tool: 'tools/bake-minimap-assets.mjs', check: ['--check'], write: ['--stale'], after: ['collision'], hold: 'render', phase: 'world' },
+  // (arch-37) the Field Manual reads world outputs too: the modes chapter draws each map's opening objectives
+  // (public/minimaps/objectives.json, the deployObjectives world step's) on its plate, whose URL carries the plate's digest
+  // (src/ui/minimapAssetUrl.ts). So it runs after the world steps and the plates: icons, deployObjectives or minimaps.
+  // (tank-photos-281) and after the pictures: the fleet chapter reads hero-cards.json, the combat chapter a drawing.
+  { name: 'docsPrerender', tool: 'tools/docs-prerender.mjs', check: [], write: ['--write'], after: ['icons', 'heroCards', 'drawings', 'deployObjectives', 'minimaps'], phase: 'world' },
+  // the public shell inlines the glyphs the prerendered chapters and the landing's blocks reference
+  { name: 'publicShell', tool: 'tools/public-shell.mjs', check: [], write: ['--write'], after: ['docsPrerender', 'homePremiere'], phase: 'world' },
 ]);
 
 /**
@@ -886,3 +925,12 @@ export const WORLD_STEPS = Object.freeze([
   },
 ]);
 export const worldStepByName = (name) => WORLD_STEPS.find((step) => step.name === name);
+/**
+ * (arch-37) Whether a dependent answers to the world steps alone: every step in its `after` is a world step or such a
+ * dependent (the minimap plates). `--no-world` checks no such page, as it checks no world step; a world-phase page with a
+ * fleet trigger too (the Field Manual: icons) is still checked. `table` is the chain's loaded table (fixtures swap it).
+ */
+export function worldOnlyDependent(dependent, table = { DEPENDENTS, WORLD_STEPS }) {
+  return dependent.after.every((name) => table.WORLD_STEPS.some((step) => step.name === name)
+    || table.DEPENDENTS.some((entry) => entry.name === name && worldOnlyDependent(entry, table)));
+}

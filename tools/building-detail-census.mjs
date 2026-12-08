@@ -14,12 +14,15 @@
 //          the share of the plan it holds).
 //
 //   node tools/building-detail-census.mjs [--json=out.json] [--kits=a,b] [--world] [--maps=a,b] [--check] [--update-baseline]
+//   node tools/building-detail-census.mjs [--world] --check-md=docs/BUILDING-DETAIL.md   exit 1 when the page differs from
+//          today's census (its generation date aside; arch-31, report-docs-fresh)
 //
 // --check compares against src/world/buildingDetail.baseline.json and fails when a kit or a map drops below its own
 // baseline (the ratchet: buildingDetail.selftest.mjs); --update-baseline rewrites it from this run.
 import { register } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { sameReport } from './report-doc.mjs';
 import { fileURLToPath } from 'node:url';
 
 register('./building-detail-census-loader.mjs', import.meta.url);
@@ -481,6 +484,11 @@ async function main() {
   console.log(`\n${builders.length} builders in ${kitRows.length} kits, ${mapRows.length} maps, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   if (arg('json')) writeFileSync(arg('json'), JSON.stringify(run, null, 1));
   if (arg('md')) writeFileSync(arg('md'), formatMarkdown(run));
+  if (arg('check-md')) {
+    const problem = sameReport(readFileSync(arg('check-md'), 'utf8'), formatMarkdown(run));
+    console.error(problem ? `building-detail: ${arg('check-md')} is stale: ${problem}; regenerate it with --md=${arg('check-md')}` : `building-detail: ${arg('check-md')} is current`);
+    if (problem) process.exitCode = 1;
+  }
   if (flag('update-baseline')) {
     writeFileSync(BASELINE_PATH, `${JSON.stringify(baselineOf(run), null, 1)}\n`);
     console.log(`baseline written: ${BASELINE_PATH}`);

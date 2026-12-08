@@ -128,6 +128,26 @@ assert.deepEqual(after, [], 'once applied, every layer lies on the drawn build')
   applyPlateFits(applied, fusedFits);
   assert.deepEqual(applied.hullPlates, fusedArmor.hullPlates, 'a held layer stays where it stands');
 }
+// leo2rev-skirt-281: a stepped part is two sheets. A skirt line drawn as a sheet at x 1.30 aft and one 8 cm out at x 1.38
+// forward (the Leopard 2 Revolution's slat lattice and solid skirt, the other way round) passed as one sheet: one plane
+// through both (RMS 2 cm, under FIT_RESIDUAL_M) stood proud of each sheet at its far end. Fitted as the two sheets, each
+// piece lies on its own sheet's outer face; a layer over one sheet stays one piece.
+{
+  const stepped = new THREE.Group();
+  const box = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial()); m.position.set(x, y, z); m.name = 'hull'; stepped.add(m); };
+  box(2, 1, 4, 0, 0.5, 0); box(0.02, 0.5, 1.5, 1.3, 0.75, -0.75); box(0.02, 0.5, 1.5, 1.38, 0.75, 0.75);
+  const steppedArmor = { turretPivot: [0, 0, 0], turretPlates: [], collisionShells: { hull: [boxCell], turret: [] },
+    hullPlates: [quad('hull_side_R', 'main', 1, 0, 1, -2, 2), quad('skirt_stepped', 'spaced', 1.47, 0.55, 0.95, -1.45, 1.45)] };
+  const [step] = plateFitReceipts(steppedArmor, visibleTriangles(stepped));
+  assert.equal(step?.action, 'fit', 'the layer over a stepped part is fitted');
+  assert.equal(step.pieces.length, 2, `a stepped part is two sheets: ${JSON.stringify(step.pieces)}`);
+  for (const piece of step.pieces) {
+    // the cut falls between two fitting-grid rows (FIT_GRID_M, 4 cm) of the step
+    const aft = piece.every((p) => p[2] <= 0.04), fore = piece.every((p) => p[2] >= -0.04), face = aft ? 1.31 : 1.39;
+    assert.ok(aft !== fore && piece.every((p) => Math.abs(p[0] - face) < 0.01), `each piece on its own sheet's face (${face}): ${JSON.stringify(piece)}`);
+  }
+  assert.equal(byName.skirt_off.pieces.length, 1, 'a layer over one sheet stays one piece');
+}
 console.log('hitbox-fit-census.selftest: the measure and crop, fit, drop or hold passed');
 
 // 3. The pinned vehicles: abramsx (the owner's report) and the worst offenders of the 2026-11-18 census: the Abrams
