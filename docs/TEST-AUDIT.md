@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2029 | 439.3 |
+| KEEP | 2030 | 439.3 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 700 | 1255.9 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2730 | 1695.5 | 285.0 |
-| After: the default tier | 2029 | 439.3 | 71.4 |
+| Before: every receipt (npm test without the tiers) | 2731 | 1695.5 | 285.0 |
+| After: the default tier | 2030 | 439.3 | 71.4 |
 
 Default tier: 25.9 % of the whole registry's CPU; 48.0 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.6 min pool, 18.6 min browser receipts.
 
@@ -852,7 +852,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 | `tools/crew-seat-fixpoint.selftest.mjs` | n/a | MANUAL (tanks) | per-tank pin (cv9040c), n/a s: seat-fixpoint-282: gen-crew-seats fits a tank from its own output until a pass reproduces its incumbent (crew- | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 
-## KEEP (2029)
+## KEEP (2030)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -2852,6 +2852,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/terrain-texture-tiers.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: texture-diet-277: the terrain's tier WebPs match their ledger and sources (tools/terrain-texture-tiers.mjs); b | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/test-audit.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: arch-6: test-audit --check fails whenever --write would change docs/TEST-AUDIT.md (planted missing, extra, rew | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/timing-gate.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: 277: heavy work outside the lock waits while a timing hold runs (prebuild, test:lane's tanks tier, tank:regen: | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/media-r5/fleet-anchors.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: 282: a fleet take's set 150 m clear on any map before a 60 m one (fleet-anchors.mjs pickSet; planted control) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/docs/featureVideos.selftest.mjs` | 0.0 | KEEP | site, manual or app contract, 0.0 s: docs-refresh-279: the index's feature videos, from the Blob manifest, loading nothing before play | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/gpuResetReport.selftest.mjs` | 0.0 | KEEP | renderer contract, 0.0 s: mobile-gpu-reset-277: one field record per graphics reset (stage, preset, tier, mode, whether it came back) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/aircraftFxPort.selftest.mjs` | 0.0 | KEEP | effects contract, 0.0 s: aircraft-hit-fire-278: an aircraft in flight is drawn a one-shot burst, never a hull's burning column left in | default tier (npm test, the release gate; lane mode by its closure) |
