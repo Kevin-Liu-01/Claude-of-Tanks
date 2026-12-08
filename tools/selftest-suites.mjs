@@ -3709,6 +3709,10 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/auxiliaryInventoryCodec.selftest.mjs',
     'src/ui/randomPreviews.selftest.mjs',
     'src/ui/touchControls.selftest.mjs',
+    // mobile-controls-283 (Kevin: "hitboxes larger than the actual buttons"): the touch hit areas' one rule and router
+    'src/ui/touchHitAreas.selftest.mjs',
+    // mobile-controls-283 ("move the buttons for stuff into better places"): the thumb zones' plan, apart and in reach
+    'src/ui/touchThumbZones.selftest.mjs',
     'src/ui/touchClimbRelease.selftest.mjs', // 2026-11-02 audit F8: leaving the battle releases a held climb
     'src/ui/mobileLayout.selftest.mjs',
     'src/ui/minimapOrientation.selftest.mjs',

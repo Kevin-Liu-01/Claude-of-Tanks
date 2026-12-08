@@ -1259,6 +1259,7 @@
   "settings.bind.holdForEsc": "长按以绑定 Esc…",
   "settings.mouse.sensitivity": "鼠标灵敏度",
   "settings.touch.swipeSensitivity": "触摸灵敏度",
+  "settings.touch.dragCamera": "滑动转动镜头",
   "settings.mouse.sniperScale": "狙击灵敏度倍率",
   "settings.mouse.aimSmoothing": "瞄准平滑",
   "settings.mouse.invertY": "反转垂直瞄准",

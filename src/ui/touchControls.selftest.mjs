@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { createMobileFireGesture, createTouchControls, nextQuickGraphicsPreset } from './touchControls.ts';
+import { createMobileFireGesture, createTouchControls, nextQuickGraphicsPreset, touchLookDelta } from './touchControls.ts';
+
+// mobile-controls-283: the one look sign. The battlefield follows the finger (a rightward, upward drag is a leftward,
+// downward mouse delta); touchDragCamera is the mouse's convention.
+assert.deepEqual(touchLookDelta(10, -4), [-10, 4]);
+assert.deepEqual(touchLookDelta(10, -4, true), [10, -4]);
 import { MOBILE_PRESET_ORDER, PRESETS } from '../engine/quality.ts';
 
 if (nextQuickGraphicsPreset('low') !== 'medium' ||
@@ -182,7 +187,8 @@ console.log('touchControls hybrid fire and toolbar tap selftest passed');
     const input = { isTouchLayout: () => true, setVirtualMove: (x, y) => moves.push([x, y]), addVirtualAim: (dx, dy) => aims.push([dx, dy]),
       tapVirtual() {}, pressVirtual() {}, releaseVirtual() {}, setVirtualFire() {}, labelFor: () => '', getBinding: () => null };
     const busHandlers = new Map();
-    const bus = { on: (name, fn) => { busHandlers.set(name, [...(busHandlers.get(name) ?? []), fn]); return () => {}; }, emit() {} };
+    const emitted = [];
+    const bus = { on: (name, fn) => { busHandlers.set(name, [...(busHandlers.get(name) ?? []), fn]); return () => {}; }, emit: (name) => emitted.push(name) };
     const controls = createTouchControls({ input, bus, isBattleActive: () => true });
     const joy = controls.root.querySelector('.joy');
     const aimLayer = appended.find((node) => node !== controls.root);
@@ -192,6 +198,17 @@ console.log('touchControls hybrid fire and toolbar tap selftest passed');
     fire(aimPad, 'pointerdown', { pointerId: 2, clientX: 400, clientY: 200 });
     fire(aimPad, 'pointermove', { pointerId: 2, clientX: 410, clientY: 200 });
     assert.equal(aims.length, 1, 'the aiming thumb aims while the driving thumb drives');
+    // mobile-controls-283: the look drag moves the battlefield with the finger (touchLookDelta): a rightward drag is a
+    // leftward mouse delta, and Settings' touchDragCamera is the mouse convention, the one sign's other value
+    assert.ok(aims[0][0] < 0 && aims[0][1] === 0, `a rightward look drag enters as a leftward delta (${aims[0]})`);
+    let dragCamera = true;
+    input.getSettings = () => ({ touchDragCamera: dragCamera });
+    fire(aimPad, 'pointermove', { pointerId: 2, clientX: 420, clientY: 190 });
+    assert.ok(aims.at(-1)[0] > 0 && aims.at(-1)[1] < 0, `with touchDragCamera the delta keeps the finger's way (${aims.at(-1)})`);
+    dragCamera = false;
+    fire(aimPad, 'pointermove', { pointerId: 2, clientX: 410, clientY: 200 });
+    assert.ok(aims.at(-1)[0] > 0 && aims.at(-1)[1] < 0, `a leftward, downward drag enters as a rightward, upward delta (${aims.at(-1)})`);
+    aims.length = 1;
     fire(joy, 'pointerup', { pointerId: 1 });
     assert.deepEqual(moves.at(-1), [0, 0], 'lifting the driving thumb stops the drive');
     fire(aimPad, 'pointermove', { pointerId: 2, clientX: 430, clientY: 210 });
@@ -212,8 +229,19 @@ console.log('touchControls hybrid fire and toolbar tap selftest passed');
     if (mobile) setMobilePresetName(other); else setPresetName(other);
     fire(globalThis.window, 'resize');
     assert.notEqual(chip.textContent, shown, `the graphics chip follows the preset changed elsewhere (${shown} -> ${chip.textContent})`);
+    // mobile-controls-283: a phone's lights live in the toolbar fold. The button shows what the HUD's tile says
+    // (hud:lights) and raises the tile's own event
+    const lights = controls.root.querySelector('.quick.lights');
+    for (const fn of busHandlers.get('hud:lights') ?? []) fn({ fitted: true, on: true });
+    assert.equal(lights.hidden, false, 'a tank with lights shows the fold\'s lights button');
+    assert.equal(lights.getAttribute('aria-pressed'), 'true', 'and it reads pressed while they are on');
+    fire(lights, 'pointerdown', { pointerId: 9 });
+    fire(lights, 'pointerup', { pointerId: 9 });
+    assert.ok(emitted.includes('ui:lightsToggle'), `a tap switches the lights (${emitted})`);
+    for (const fn of busHandlers.get('hud:lights') ?? []) fn({ fitted: false, on: false });
+    assert.equal(lights.hidden, true, 'a tank without lights hides it');
   } finally {
     for (const [key, value] of Object.entries(previous)) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; }
   }
 }
-console.log('touchControls.selftest: two-thumb release, blur release and the graphics chip refresh passed');
+console.log('touchControls.selftest: two-thumb release, blur release, the graphics chip refresh and the fold\'s lights passed');
