@@ -146,6 +146,21 @@ function start(rules: SwordRules, state: SwordMoveState, stance: SwordStance, se
   state.riposte = false;
 }
 
+/**
+ * Play a named move from now, as the authority started it (the presentation's drawn blade on a `tank_move`; never the
+ * step's own way in, which is a press): the stance it was the stance's, the chain step it was.
+ */
+export function playMove(rules: SwordRules, state: SwordMoveState, stance: number, index: number, step: number,
+  windupS: number): void {
+  const table = rules.stances[stance];
+  if (!table?.moves[index]) return;
+  state.stance = stance;
+  state.swapS = 0;
+  state.staggerS = 0;
+  start(rules, state, table, state.seq, index, step);
+  state.windupS = windupS;
+}
+
 /** End the move playing (its recovery done, or cut short by a clash, a parry or a flinch); the chain ends with it. */
 export function endMove(state: SwordMoveState): void {
   state.move = -1;

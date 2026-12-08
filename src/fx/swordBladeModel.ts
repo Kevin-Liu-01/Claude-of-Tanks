@@ -164,6 +164,9 @@ export interface FittedSwordBlade {
   setLay(yaw: number, pitch: number): void;
   /** The edge bevels' tint (the viewer's ally or enemy colour). */
   setEdgeColor(color: number): void;
+  /** The move's offsets from the lay (sword-combos-283; sim/swordBlades.ts bladeMatrix): degrees left and up about the
+   *  trunnion (the wrist), metres slid out along the blade, degrees about its axis (the flat's turn). */
+  setMove(yawDeg: number, pitchDeg: number, reachM: number, rollDeg: number): void;
   dispose(): void;
 }
 
@@ -213,7 +216,18 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
     mount = pitchG;
   }
   const blade = createSwordBlade(turretless ? 0.25 : face, options);
-  mount.add(blade);
+  // the wrist (sword-combos-283): the move's path turns the blade about the trunnion, the mount's origin, as the
+  // simulation's frame does (Ry(yaw) · Rx(−pitch) · T(0, 0, reach)); the roll turns the flat about the blade's own axis
+  const wrist = new THREE.Group();
+  wrist.name = 'sword_wrist';
+  wrist.rotation.order = 'YXZ';
+  const slide = new THREE.Group();
+  slide.name = 'sword_slide';
+  wrist.add(slide);
+  slide.add(blade);
+  mount.add(wrist);
+  extras.push(wrist);
+  const DEG = Math.PI / 180;
   return {
     blade,
     mount,
@@ -221,6 +235,12 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
       if (!yawG) return;
       yawG.rotation.y = yaw;
       mount.rotation.x = -pitch;
+    },
+    setMove(yawDeg: number, pitchDeg: number, reachM: number, rollDeg: number) {
+      wrist.rotation.y = yawDeg * DEG;
+      wrist.rotation.x = -pitchDeg * DEG;
+      slide.position.z = reachM;
+      slide.rotation.z = rollDeg * DEG;
     },
     setEdgeColor(color: number) {
       const edge = blade.userData.swordEdge as THREE.MeshStandardMaterial;
@@ -232,9 +252,8 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
     dispose() {
       if (recoilG) recoilG.visible = true;
       for (const object of hidden) object.visible = true;
-      blade.removeFromParent();
       for (const extra of extras) extra.removeFromParent();
-      for (const holder of [blade, ...extras]) holder.traverse((object) => {
+      for (const holder of extras) holder.traverse((object) => {
         const mesh = object as THREE.Mesh;
         if (!mesh.isMesh) return;
         mesh.geometry.dispose();

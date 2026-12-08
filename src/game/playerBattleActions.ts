@@ -309,8 +309,12 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
   const pressSword = (heavy: boolean): void => {
     const player = battleInputAllowed() ? livePlayer() : null;
     if (!player || !sword) return;
-    if (network.isActive()) network.queueAction(heavy ? 'swordHeavy' : 'swordLight');
-    else player.input.actionBits = (player.input.actionBits ?? 0) | (heavy ? sword.heavy : sword.light);
+    if (network.isActive()) {
+      network.queueAction(heavy ? 'swordHeavy' : 'swordLight');
+      // online the own blade swings at the press (game/swordMovePresenter.ts), the lean the throttle held: 1 light, 2 heavy
+      const throttle = player.input.throttle ?? 0;
+      bus.emit('ui:swordPress', { press: heavy ? 2 : 1, lean: throttle >= 0.5 ? 1 : throttle <= -0.5 ? -1 : 0 });
+    } else player.input.actionBits = (player.input.actionBits ?? 0) | (heavy ? sword.heavy : sword.light);
   };
   onAction('fire', () => {
     if (strikeView.open) bus.emit('ui:strikeCall', {});

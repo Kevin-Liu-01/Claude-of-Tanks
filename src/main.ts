@@ -1,3 +1,4 @@
+import { createSwordMovePresenter } from './game/swordMovePresenter.ts';
 import './ui/richTooltip.css';
 import { onField } from './sim/hullField.ts';
 import { armourTipDue, readArmourDefaultMarker, writeArmourDefaultMarker } from './game/armourOverlayDefault.ts';
@@ -2809,8 +2810,26 @@ for (const kind of ['tank:airSpin', 'tank:turbo'] as const) bus.on(kind, (payloa
   const event = payload as { id?: string; nozzle?: number } | undefined;
   if (event?.id && typeof event.nozzle === 'number' && event.nozzle) thrusterPlumes.current?.noteBoost(event.id, event.nozzle);
 });
+// (sword-combos-283) Sword Tanks' drawn moves: online, a remote tank's from its tank_move, the own tank's from the press
+const swordMoves = createSwordMovePresenter({
+  bus,
+  rules: () => game.ruleset?.sword ?? null,
+  online: onlineMatchActive,
+  ownId: () => (game.player as { id?: string } | null)?.id ?? null,
+  ownStanceSlot: () => (game.player as { input?: { shellSlot?: number } } | null)?.input?.shellSlot ?? 0,
+  ownStamina: () => {
+    const sword = game.ruleset?.sword, reload = (game.player as { combat?: { reload?: { t: number } } } | null)?.combat?.reload;
+    return sword && reload ? Math.max(0, sword.stamina.max - reload.t * sword.stamina.regenPerS) : null;
+  },
+});
+bus.on('ui:swordPress', (payload) => {
+  const p = payload as { press?: number; lean?: number } | null;
+  if (p?.press) swordMoves.pressOwn(p.press, p.lean ?? 0);
+});
+bus.on('phase:change', (payload) => { if (Reflect.get(Object(payload), 'phase') !== 'battle') swordMoves.reset(); });
 const battlePresentation = createBattlePresentationRuntime({
   game,
+  swordMoves,
   thrusterPlumes: () => thrusterPlumes.current,
   camera,
   scene,

@@ -1,3 +1,4 @@
+import type { SwordMovePresenter } from './swordMovePresenter.ts';
 import { applyJuggernautScale } from '../sim/juggernautScale.ts';
 import { onField } from '../sim/hullField.ts';
 import { lodDistanceScale } from '../engine/lodDistanceScale.ts';
@@ -186,6 +187,8 @@ interface BattlePresentationRuntimeOptions {
   getExtraViews?(): readonly PerspectiveCamera[] | null;
   /** How much sooner a hull takes its far meshes (couch mode's small panes, game/couchPanes.ts couchPaneDetail); 1 else. */
   getLodBias?(): number;
+  /** Sword Tanks' drawn moves (sword-combos-283; game/swordMovePresenter.ts): stepped each frame, a tank's pose read. */
+  swordMoves?: SwordMovePresenter | null;
 }
 
 /**
@@ -206,6 +209,7 @@ export function createBattlePresentationRuntime({
   isCinematicActive,
   getExtraViews,
   getLodBias,
+  swordMoves = null,
 }: BattlePresentationRuntimeOptions): BattlePresentationRuntime {
   // A tank outside a generous camera guard band cannot contribute a visible
   // articulated pose. Keep authoritative state and FX at their existing
@@ -423,8 +427,10 @@ export function createBattlePresentationRuntime({
     if (game.phase !== 'garage' || visual !== pedestalVisual) {
       syncModeVisual(entity, dtFrame, game.phase === 'battle');
       // Sword Tanks (sword-tanks-281): the blade where the barrel was, a casemate's on its roof post at the presented lay
+      // (sword-combos-283) and the move's path on it, the simulation's offline, the presenter's online
       syncSwordBlade(visual.root, entity.spec.armor as unknown as ArmorModel, game.ruleset?.sword,
-        entity.team === (player()?.team ?? 'player'), presented.turretYaw ?? 0, presented.gunPitch ?? 0);
+        entity.team === (player()?.team ?? 'player'), presented.turretYaw ?? 0, presented.gunPitch ?? 0,
+        game.ruleset?.sword ? swordMoves?.pose(entity as unknown as Parameters<SwordMovePresenter['pose']>[0]) : null);
     }
     // the air spin's burn (thrust-flips-277): its plumes ride the hull's root, its fire and smoke the vehicle FX's
     const plumes = game.phase === 'battle' ? thrusterPlumes() : null;
@@ -674,6 +680,8 @@ export function createBattlePresentationRuntime({
     },
 
     update(dtFrame, presentationAlpha = 1) {
+      // Sword Tanks (sword-combos-283): the moves played online advance by the frame before any blade is drawn
+      if (game.phase === 'battle' && game.ruleset?.sword) swordMoves?.frame(dtFrame ?? 0);
       const fx = getFx();
       const world = getWorld();
       const spotState = spotting();

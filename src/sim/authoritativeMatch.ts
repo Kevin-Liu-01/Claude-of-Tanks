@@ -2612,7 +2612,8 @@ export function createAuthoritativeMatch({
     for (const event of bladeEvents) {
       switch (event.kind) {
         case 'move':
-          emit('tank_move', { id: event.id, stance: event.stance, move: event.move, step: event.step, timeS: event.timeS });
+          emit('tank_move', { id: event.id, stance: event.stance, move: event.move, step: event.step, windupS: event.windupS,
+            timeS: event.timeS });
           continue;
         case 'refused':
           if (!entityById.get(event.id)?.bot) emit('tank_sword_refused', { id: event.id, reason: event.reason });

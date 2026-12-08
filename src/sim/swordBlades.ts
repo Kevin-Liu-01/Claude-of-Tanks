@@ -129,6 +129,8 @@ export interface BladeMoveEvent {
   stance: number;
   move: number;
   step: number;
+  /** Its windup this time (a chain after a landed strike, a riposte: shorter than authored). */
+  windupS: number;
   timeS: number;
 }
 export interface BladeRefusal {
@@ -392,7 +394,8 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
     const slot = hull.input?.stanceSlot ?? hull.input?.shellSlot ?? blade.moves.stance;
     stepSwordMoves(rules, blade.moves, slot, stalled, regenScale(hull, rules), dt, _step);
     if (_step.started >= 0) {
-      out.push({ kind: 'move', id: hull.id, stance: blade.moves.stance, move: _step.started, step: _step.startedStep, timeS });
+      out.push({ kind: 'move', id: hull.id, stance: blade.moves.stance, move: _step.started, step: _step.startedStep,
+        windupS: blade.moves.windupS, timeS });
     }
     if (_step.refused) out.push({ kind: 'refused', id: hull.id, reason: _step.refused });
     staminaReload(hull, rules);

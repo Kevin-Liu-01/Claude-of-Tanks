@@ -1746,7 +1746,7 @@ export function createBattlePresentation({
       // parried or a guard broken, and the own seat's press refused
       case 'tank_move':
         bus.emit('tank:move', { id: payload.id, stance: payload.stance, move: payload.move, step: payload.step,
-          timeS: payload.timeS });
+          windupS: payload.windupS, timeS: payload.timeS });
         return;
       case 'tank_parry':
         bus.emit('tank:parry', { attackerId: payload.attackerId, defenderId: payload.defenderId, broken: payload.broken,

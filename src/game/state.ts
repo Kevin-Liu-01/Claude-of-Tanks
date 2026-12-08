@@ -3147,7 +3147,8 @@ function resolveBlades(game: SoloGameState, bus: EventBus): void {
   for (const event of _bladeEvents) {
     switch (event.kind) {
       case 'move':
-        bus.emit('tank:move', { id: event.id, stance: event.stance, move: event.move, step: event.step, timeS: event.timeS });
+        bus.emit('tank:move', { id: event.id, stance: event.stance, move: event.move, step: event.step, windupS: event.windupS,
+          timeS: event.timeS });
         continue;
       case 'refused':
         if (game.tankById.get(event.id)?.isPlayer) bus.emit('tank:swordRefused', { id: event.id, reason: event.reason });
