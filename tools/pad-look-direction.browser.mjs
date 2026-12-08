@@ -59,7 +59,9 @@ try {
       const el = document.querySelector('.pad[data-frame]');
       const m = new DOMMatrix(getComputedStyle(el).transform);
       const len = Math.hypot(m.a, m.b) || 1;
-      const r = document.querySelector('.pad-aim').getBoundingClientRect();
+      // the drags centre on the reticle, which stands in the sight's free part (clear of FIRE's keys)
+      const ret = document.querySelector('.pad-reticle');
+      const r = (ret && !ret.hidden ? ret : document.querySelector('.pad-aim')).getBoundingClientRect();
       return { right: [m.a / len, m.b / len], down: [m.c / len, m.d / len], aim: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
         turn: Math.round(((Math.atan2(m.b, m.a) * 180 / Math.PI) + 360) % 360) };
     });
