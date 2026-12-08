@@ -64,6 +64,9 @@ export const EVENT_RELEASE: Readonly<Record<string, EventRelease>> = Object.free
   tank_autoflip: world('id'),
   tank_impact: world('id'),
   tank_ram: world('aId', 'bId'),
+  // Sword Tanks (281): a blade's strike on a hull, and two blades' clash, drawn where they met
+  tank_blade: world('targetId', 'attackerId'),
+  tank_clash: world('aId', 'bId'),
   mode_respawn: world('id'),
   mode_aircraft_hit: world('by'),
   mode_aircraft_down: world('by'),
