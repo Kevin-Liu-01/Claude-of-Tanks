@@ -7,7 +7,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ACTION_DEFS } from '../game/input.ts';
-import { PAD_ACTS, PAD_LAYOUTS, padActBit, padActGranted, padVisible } from './padLayout.ts';
+import { PAD_ACTS, PAD_GUN_MARGIN, PAD_GUN_SEAT, PAD_LAYOUTS, PAD_RETICLE_MIN, padActBit, padActGranted, padGunSeats, padVisible } from './padLayout.ts';
+import { ARC_GAP, shapesMeet } from '../ui/touchThumbZones.ts';
 import { PAD_COMMANDS, PAD_HOLD_ACTIONS, PAD_MODES, PAD_STRIKE_PICKS, PAD_TAP_ACTIONS, readPadCtl } from './padProtocol.ts';
 import { padActsMask } from './padDesk.ts';
 import { padGrants, padStatusOf } from './padReceiver.ts';
@@ -147,6 +148,59 @@ assert.ok(granted('tank', source(tank('m1a1'), { facts: { watchSeat: true } })).
   assert.equal(dead.m, 'tank', 'no mode given: a living tank');
   assert.equal(readPadCtl(JSON.stringify({ k: 'status', s: { ...status, m: 'tilt' } })), null, 'an unknown mode is refused');
   assert.ok(JSON.stringify({ k: 'status', s: status }).length < 480, 'a full status still fits one relay payload');
+}
+
+// (mobile-controls-283, PB4 and PC6) the sight's keys on their arc round FIRE (padGunSeats): every key of every mode's
+// FIRE keys seats, each keeps the gap from FIRE, the other keys and the sight's edge, the first stands straight over FIRE,
+// the scope, lock and look sit within a thumb's reach of FIRE's centre, the reticle clears them all, and a left-handed
+// panel is the mirror. The sights: an 844 x 390 phone's (267 x 320, FIRE 112), a 667 x 375 phone's (196 x 305, FIRE 100,
+// the narrow panel's), and a notched phone's (230 x 296).
+{
+  const SIGHTS = [['844x390', 267, 320, 112], ['667x375', 196, 305, 100], ['notched', 230, 296, 112]];
+  const counts = new Map(PAD_MODES.map((mode) => [mode, PAD_LAYOUTS[mode].fireKeys.length]));
+  assert.ok(PAD_LAYOUTS.tank.fireKeys.map((c) => c.id).slice(0, 3).join() === 'sniperToggle,autoAim,freeLook', 'the scope, the lock and the look come first');
+  assert.ok(!PAD_LAYOUTS.tank.right.some((c) => c.id === 'autoAim'), 'the lock left the right column for FIRE\'s arc');
+  for (const [name, w, h, size] of SIGHTS) {
+    for (const hand of ['right', 'left']) {
+      const x = hand === 'right' ? w - 8 - size / 2 : 8 + size / 2;
+      const trigger = { x, y: h - 8 - size / 2, r: size / 2 };
+      const anchor = { x: trigger.x, y: trigger.y, hw: trigger.r, hh: trigger.r, round: true };
+      for (const [mode, count] of counts) {
+        const where = `${name} ${hand} ${mode}`;
+        const plan = padGunSeats({ w, h, trigger, count, hand });
+        assert.equal(plan.seats.length, count, `${where}: every FIRE key seats`);
+        plan.seats.forEach((seat, i) => {
+          assert.equal(seat.hw * 2, PAD_GUN_SEAT);
+          assert.ok(seat.x - seat.hw >= PAD_GUN_MARGIN && seat.x + seat.hw <= w - PAD_GUN_MARGIN
+            && seat.y - seat.hh >= PAD_GUN_MARGIN && seat.y + seat.hh <= h - PAD_GUN_MARGIN, `${where}: key ${i} inside the sight`);
+          assert.ok(!shapesMeet(seat, anchor, ARC_GAP), `${where}: key ${i} keeps the gap from FIRE`);
+          plan.seats.slice(i + 1).forEach((other, j) => assert.ok(!shapesMeet(seat, other, ARC_GAP), `${where}: keys ${i} and ${i + j + 1} keep the gap`));
+        });
+        if (count) assert.ok(Math.abs(plan.seats[0].x - trigger.x) < 1 && plan.seats[0].y < trigger.y, `${where}: the first key stands over FIRE`);
+        if (mode === 'tank') {
+          plan.seats.slice(0, 3).forEach((seat, i) => {
+            const reach = Math.hypot(seat.x - trigger.x, seat.y - trigger.y);
+            assert.ok(reach <= 150, `${where}: ${PAD_LAYOUTS.tank.fireKeys[i].id} within 150 px of FIRE (${reach.toFixed(0)})`);
+          });
+        }
+        const r = plan.reticle;
+        const box = { x: r.x, y: r.y, hw: r.size / 2, hh: r.size / 2, round: false };
+        assert.ok(r.size === 0 || r.size >= PAD_RETICLE_MIN, `${where}: the reticle keeps ${PAD_RETICLE_MIN} px or shows none (${r.size})`);
+        assert.ok(r.x - r.size / 2 >= 0 && r.x + r.size / 2 <= w && r.y - r.size / 2 >= 0 && r.y + r.size / 2 <= h, `${where}: the reticle inside the sight`);
+        assert.ok([anchor, ...plan.seats].every((s) => !shapesMeet(box, s, 0)), `${where}: the reticle clears FIRE and its keys`);
+        if (mode === 'tank') {
+          // a tank without the zoom keys (the scope, the lock, the look): its sight keeps a full reticle
+          const three = padGunSeats({ w, h, trigger, count: 3, hand }).reticle;
+          assert.ok(three.size >= 88, `${where}: three keys leave a reticle of 88 px or more (${three.size.toFixed(0)})`);
+        }
+        if (hand === 'left') {
+          const right = padGunSeats({ w, h, trigger: { ...trigger, x: w - trigger.x }, count, hand: 'right' });
+          plan.seats.forEach((seat, i) => assert.ok(Math.abs(seat.x - (w - right.seats[i].x)) < 1e-6 && Math.abs(seat.y - right.seats[i].y) < 1e-6,
+            `${where}: key ${i} mirrors the right hand's`));
+        }
+      }
+    }
+  }
 }
 
 console.log(`padLayout: PASS — ${PAD_MODES.length} modes laid out, every key a real action, command, glyph and word; every keyboard action reachable; grants by kit, mode, couch, Watch and death`);

@@ -160,10 +160,10 @@ try {
           for (let n = el; n && n !== document.body && path.length < 4; n = n.parentElement) path.push(`${n.tagName.toLowerCase()}.${[...n.classList].join('.')}`);
           return `hit ${path.join(' < ')}`;
         }, [x, y]) + await page.evaluate(async ([px, py]) => {
-          // and what the page's router resolves there now, with the boxes it reads
-          // (a tree without the router, the base control, records the browser's target alone)
-        const m = await import('/src/ui/touchHitAreas.ts').catch(() => null);
-          if (!m) { window.__THA_LAST = `at press: target ${name(e.target)}, no router`; return; }
+          // and what the page's router resolves there now, with the boxes it reads (a tree without the router, the base
+          // control, has none to ask)
+          const m = await import('/src/ui/touchHitAreas.ts').catch(() => null);
+          if (!m) return `; no router; ${window.__THA_LAST ?? 'no press seen'}`;
           const boxes = m.touchControlBoxes(document);
           const name = (el) => (el ? `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}` : 'none');
           const near = boxes.map((b) => ({ n: name(b.key), d: Math.round(Math.hypot((b.drawn.left + b.drawn.right) / 2 - px, (b.drawn.top + b.drawn.bottom) / 2 - py)),

@@ -125,7 +125,7 @@ it is laid out in five fixed zones, the same in every mode, so a thumb learns wh
 
 | LEFT special column | Left thumb | Deck (centre) | Right thumb | RIGHT special column |
 |---|---|---|---|---|
-| survival, or the mode's holds | the stick (it floats to where the thumb lands) and its hold key | the rounds, or the call-ins | the gunner's sight to drag in, FIRE in its collar, the scope, look and zoom keys | systems, or the mode's picks |
+| survival, or the mode's holds | the stick (it floats to where the thumb lands) and its hold key | the rounds, or the call-ins | the gunner's sight to drag in, FIRE in its collar, the scope, lock, look and zoom keys on an arc round FIRE | systems, or the mode's picks |
 
 The phone's own battle HUD (mobile-hud-274) keeps the same sides: survival on the left edge, systems on the right.
 
@@ -141,10 +141,19 @@ The phone's own battle HUD (mobile-hud-274) keeps the same sides: survival on th
   aiming shouldnt be be a joystick. it should just be touchscreen like before that was better"), so 278 restores this
   drag and keeps the drive stick as it is.
 - FIRE sits in its turned collar; the ring around it fills as the gun loads, and the button lights red when it is ready.
+- The sight's keys (mobile-controls-283) sit on an arc round FIRE (`padLayout.ts` `padGunSeats`, the battle touch
+  layout's `arcSeats`): the first straight over FIRE, then toward the sight's middle and round under it, nearest first:
+  the scope, the lock, the look, the zoom. The reticle stands in the sight's free part, sized to it, and shows none on a
+  sight too small for one (a small phone with the zoom keys too). Mirrored for a left hand.
+- Every key's and FIRE's hit box is larger than its drawing, by the battle touch layout's one router
+  (`src/ui/touchHitAreas.ts`, docs/MOBILE-CONTROLS.md): 8 px each side and 56 px at least, a touch outside every face
+  going to the nearest centre. FIRE's collar is FIRE's, a touch in the gap between two column keys goes to the nearer, and
+  a touch deeper in the sight still aims.
 - The rounds are illuminated keys, the loaded one's lamp lit, its count on a drum that rolls one on when a round is
   spent. The consumables are guarded switches: the red cover lifts while the thumb is on the key.
-- The top strip: the link's lamp and round trip, the mode's name on its plate, the speed on a counter, the status line,
-  Pause and Menu.
+- The top strip: the link's lamp and round trip, the mode's name on its plate and the speed on a counter on the left;
+  Pause and Menu in the middle (mobile-controls-283: in the right corner they stood where the fire thumb reaches for the
+  right column, and a reach for the lock paused the battle); the status line on the right.
 - Menu (a native modal, two columns so it fits the short side whole): the fire hand (a left-handed mirror of all five
   zones), vibration, the portrait turn (below), the guide, the aim speed, and the game screen's own panels (the minimap's
   zoom, the shot log, the network panel).
@@ -167,11 +176,11 @@ that mode out and nothing else, so no key is dead; a swap ticks the hands once, 
 | handbrake | Brake (hold) | Brake | Climb (hold) | none | Climb (hold, left) | none | Brake |
 | reloadMagazine | Reload* (right) | none | none | none | Descend (hold, left) | none | Reload* |
 | sniperToggle | Scope (lit while in) | none: it would drop the view | none | never: it steps the zoom every frame it reads down | Boost (hold, left) | none | Scope |
-| zoomIn / zoomOut | over FIRE while scoped | over FIRE | none | over FIRE | Slower / Faster | none | over FIRE |
+| zoomIn / zoomOut | on FIRE's arc while scoped | on FIRE's arc | none | on FIRE's arc | Slower / Faster | none | on FIRE's arc |
 | freeLook | Look (hold) | none | none | none | none | none | Look |
 | shell1-3 | deck | none | none | deck (the guns) | none | none | deck |
 | consumable1-3, smoke, selfRight | left* | none | none | none | none | none | left* |
-| autoAim | right*, lit while locked | none | none | none | right (lock the camera on a tank) | none | none |
+| autoAim | on FIRE's arc*, lit while locked | none | none | none | right (lock the camera on a tank) | none | none |
 | strikeView | right* | Lower (right) | none | none | none | none | none |
 | the five call-ins | none | deck | none | none | none | none | none |
 | drone | right* (launch) | none | right: home | none | none | none | none |

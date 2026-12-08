@@ -22,7 +22,7 @@
 import { createPadLink } from './padLink.ts';
 import type { PadLink, PadLinkState, PadPhoneState } from './padLink.ts';
 import { DRIVE_STICK, aimGain, aimSpeed, frameDelta, frameInsets, frameTurnFor, stickKnob, stickValue } from './padInput.ts';
-import { PAD_LAYOUTS, padActGranted, padVisible } from './padLayout.ts';
+import { PAD_CONTROL_SELECTOR, PAD_LAYOUTS, PAD_ROUTER_STAND_DOWN, padActGranted, padGunSeats, padVisible } from './padLayout.ts';
 import type { PadControl, PadModeLayout } from './padLayout.ts';
 import { padBuzzPattern, padBuzzTicks } from './padBuzz.ts';
 import { createPadReadyBuzz, padGunState } from './padReadyBuzz.ts';
@@ -34,6 +34,7 @@ import type {
 } from './padProtocol.ts';
 import { padServiceUrl } from './padEndpoint.ts';
 import { t } from '../ui/i18n.ts';
+import { installTouchHitAreas } from '../ui/touchHitAreas.ts';
 import { icon } from '../ui/icons/icon.ts';
 import type { IconId } from '../ui/icons/icon.ts';
 import { prefersReducedMotion } from '../ui/accessibilityPreferences.ts';
@@ -103,12 +104,16 @@ const MODE_NAMES: Readonly<Record<PadMode, string>> = {
 // the gun loads; the rounds are illuminated keys with a counter drum.
 const ctl = html(`<section class="pad-ctl" hidden data-mode="idle">
   <header class="pad-top">
-    <span class="pad-link num" ${datumAttr('phone-link')} role="status" aria-live="polite"></span>
-    <span class="pad-mode"></span>
-    <span class="pad-kmh num" aria-hidden="true"></span>
+    <div class="pad-top-l">
+      <span class="pad-link num" ${datumAttr('phone-link')} role="status" aria-live="polite"></span>
+      <span class="pad-mode"></span>
+      <span class="pad-kmh num" aria-hidden="true"></span>
+    </div>
+    <div class="pad-top-keys">
+      <button class="pad-key pad-sq" type="button" data-pause aria-label="${escapeHtml(t('pad.pause'))}">${icon('pause', { size: 22 })}</button>
+      <button class="pad-key pad-sq" type="button" data-menu aria-label="${escapeHtml(t('pad.menu'))}">${icon('settings', { size: 22 })}</button>
+    </div>
     <p class="pad-msg" role="status"></p>
-    <button class="pad-key pad-sq" type="button" data-pause aria-label="${escapeHtml(t('pad.pause'))}">${icon('pause', { size: 22 })}</button>
-    <button class="pad-key pad-sq" type="button" data-menu aria-label="${escapeHtml(t('pad.menu'))}">${icon('settings', { size: 22 })}</button>
   </header>
   <div class="pad-col pad-col-l" role="group"></div>
   <div class="pad-drive">
@@ -232,7 +237,35 @@ function layoutFrame(): void {
   root.style.setProperty('--pad-pb', `${Math.max(10, bottom)}px`);
   root.style.setProperty('--pad-turn', `${frame.turn}deg`);
   if (debug) debug.frame = { turn: frame.turn, w: frame.w, h: frame.h };
+  placeGun();
   if (!tour.hidden) placeTour();
+}
+
+/** The sight's keys on their arc round FIRE and the reticle in the sight's free part (padLayout.ts padGunSeats), in the
+ *  gun zone's own px: its layout box, which the frame's turn does not change. */
+function placeGun(): void {
+  if (ctl.hidden) return;
+  const gun = trigger.parentElement as HTMLElement;
+  const w = gun.clientWidth, h = gun.clientHeight;
+  if (!w || !h) return;
+  // FIRE's collar from its own styles: a mode without FIRE hides it, and its keys still go round where it stands
+  const style = getComputedStyle(trigger);
+  const size = parseFloat(style.width) || 112;
+  const inset = parseFloat(settings.hand === 'left' ? style.left : style.right) || 8;
+  const bottom = parseFloat(style.bottom) || 8;
+  const x = settings.hand === 'left' ? inset + size / 2 : w - inset - size / 2;
+  const keys = [...fireKeys.children] as HTMLElement[];
+  const plan = padGunSeats({ w, h, trigger: { x, y: h - bottom - size / 2, r: size / 2 }, count: keys.length, hand: settings.hand });
+  keys.forEach((key, i) => {
+    const seat = plan.seats[i];
+    key.hidden = !seat;
+    if (seat) { key.style.left = `${Math.round(seat.x - seat.hw)}px`; key.style.top = `${Math.round(seat.y - seat.hh)}px`; }
+  });
+  const r = plan.reticle;
+  reticle.hidden = r.size === 0;
+  reticle.style.width = reticle.style.height = `${Math.round(r.size)}px`;
+  reticle.style.left = `${Math.round(r.x - r.size / 2)}px`;
+  reticle.style.top = `${Math.round(r.y - r.size / 2)}px`;
 }
 
 function unlockFrame(): void {
@@ -539,6 +572,9 @@ const triggerFeel = (): PadBuzz => {
   if (gun === 'ready') { shotFeltAt = performance.now(); return 'shot'; }
   return gun === 'loading' ? 'unready' : 'press';
 };
+// (mobile-controls-283) every key's and FIRE's hit box is larger than its drawing, the battle touch layout's one router:
+// a touch in a gap between keys, or on FIRE's collar, is the nearest control's; one deeper in the sight still aims
+installTouchHitAreas({ active: () => !ctl.hidden, selector: PAD_CONTROL_SELECTOR, standDown: PAD_ROUTER_STAND_DOWN });
 // FIRE is the trigger in every mode that has one (the binoculars' CALL too: the desktop's fire calls the strike)
 press(fireButton, () => hold('fire', true), () => hold('fire', false), triggerFeel);
 press($<HTMLElement>('[data-pause]'), () => link?.sendCtl({ k: 'pause' }));
@@ -593,6 +629,7 @@ function renderLayout(mode: PadMode, mask: number): void {
   fill(rightColumn, layout.right, 'col');
   fill(stickKeys, layout.stickKeys, 'thumb');
   fill(fireKeys, layout.fireKeys, 'thumb');
+  placeGun();
   if (layout.deck === 'shells') { deck.replaceChildren(...shellKeys); deck.dataset.count = '3'; }
   else fill(deck, layout.deck ?? [], 'deck');
   deck.dataset.kind = layout.deck === 'shells' ? 'shells' : 'keys';
@@ -754,8 +791,9 @@ function placeTour(): void {
   const encloses = (outer: Box, inner: Box): boolean =>
     outer.x <= inner.x && outer.y <= inner.y && outer.x + outer.w >= inner.x + inner.w && outer.y + outer.h >= inner.y + inner.h;
   const skip = $<HTMLElement>('.pad-tour-skip', tour);
-  const top = frameBox($<HTMLElement>('.pad-top'));
-  const skipBox = { x: Math.round(top.x + top.w / 2 - skip.offsetWidth / 2), y: Math.round(top.y + top.h / 2 - skip.offsetHeight / 2), w: skip.offsetWidth, h: skip.offsetHeight };
+  // Skip stands on the status line, which gives way while the guide shows (the top strip's middle is Pause and Options)
+  const top = frameBox(message);
+  const skipBox = { x: Math.round(top.x + top.w - skip.offsetWidth), y: Math.round(top.y + top.h / 2 - skip.offsetHeight / 2), w: skip.offsetWidth, h: skip.offsetHeight };
   skip.style.transform = `translate(${skipBox.x}px,${skipBox.y}px)`;
   const taken: Box[] = [skipBox];
   stops.forEach(({ stop }, i) => {

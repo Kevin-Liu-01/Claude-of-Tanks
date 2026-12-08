@@ -2,7 +2,7 @@
  * Touch hit areas larger than the drawn controls (mobile-controls-283; Kevin 2026-12-08: "do the thing where hitboxes are
  * larger than the actual buttons so theyre easier to hit"; docs/MOBILE-CONTROLS.md).
  *
- * One mechanism for every control on the battle's touch layout, never a size per button: a control's hit box is its drawn
+ * One mechanism for every control on the battle's touch layout and the phone controller (/pad), never a size per button: a control's hit box is its drawn
  * box grown by TOUCH_HIT_PAD on every side and to at least TOUCH_HIT_MIN each way, about its own centre. A touch inside a
  * drawn box is that control's (the browser's own hit test). A touch outside every drawn box but inside one or more hit
  * boxes goes to the control whose centre is nearest, so where two pads overlap each takes the half nearer its own button
@@ -52,11 +52,18 @@ export const TOUCH_CONTROL_SELECTOR = [
   '.cot-con', '.cot-shell', '.cot-vehicle-controls>button', '.cot-special',
 ].join(',');
 
+/** Where a touch on the battle's touch layout is never rerouted: a dialog, Settings, the toolbar's fold. */
+export const TOUCH_ROUTER_STAND_DOWN = '[role=dialog],.cot-settings,.cot-touch .mobile-chrome';
+
 interface RouterOptions {
-  /** Whether the battle's touch layout is live (the router stands down otherwise). */
+  /** Whether the controls are live (the router stands down otherwise). */
   active(): boolean;
   /** The document to listen on (tests pass a fake). */
   doc?: Document;
+  /** The controls (default: the battle's touch layout; the phone controller passes its own, src/pad/padLayout.ts). */
+  selector?: string;
+  /** Where a touch is never rerouted (default: the battle's dialogs and menus). */
+  standDown?: string;
 }
 
 /** A visible, hit-testable control's drawn box, or null. */
@@ -69,9 +76,9 @@ function drawnBox(el: Element): TouchRect | null {
 }
 
 /** The live controls, each with its drawn box. */
-export function touchControlBoxes(doc: Document = document): { key: HTMLElement; drawn: TouchRect }[] {
+export function touchControlBoxes(doc: Document = document, selector = TOUCH_CONTROL_SELECTOR): { key: HTMLElement; drawn: TouchRect }[] {
   const out: { key: HTMLElement; drawn: TouchRect }[] = [];
-  for (const el of doc.querySelectorAll<HTMLElement>(TOUCH_CONTROL_SELECTOR)) {
+  for (const el of doc.querySelectorAll<HTMLElement>(selector)) {
     const drawn = drawnBox(el);
     if (drawn) out.push({ key: el, drawn });
   }
@@ -79,14 +86,15 @@ export function touchControlBoxes(doc: Document = document): { key: HTMLElement;
 }
 
 /** Install the router; returns its removal. */
-export function installTouchHitAreas({ active, doc = document }: RouterOptions): () => void {
+export function installTouchHitAreas({ active, doc = document, selector = TOUCH_CONTROL_SELECTOR,
+  standDown = TOUCH_ROUTER_STAND_DOWN }: RouterOptions): () => void {
   const onDown = (e: PointerEvent): void => {
     if (!e.isTrusted || e.pointerType === 'mouse' || !active()) return;
     const target = e.target as Element | null;
     // a touch on a control's face is the control's own (the browser hit it); one on a dialog or menu is never rerouted
-    if (target?.closest?.(TOUCH_CONTROL_SELECTOR)) return;
-    if (target?.closest?.('[role=dialog],.cot-settings,.cot-touch .mobile-chrome')) return;
-    const control = resolveTouchTarget(e.clientX, e.clientY, touchControlBoxes(doc));
+    if (target?.closest?.(selector)) return;
+    if (target?.closest?.(standDown)) return;
+    const control = resolveTouchTarget(e.clientX, e.clientY, touchControlBoxes(doc, selector));
     if (!control) return;
     e.stopImmediatePropagation();
     e.preventDefault();

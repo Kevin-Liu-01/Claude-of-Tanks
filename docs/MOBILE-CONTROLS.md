@@ -1,8 +1,9 @@
 # Mobile controls
 
-How the battle's touch controls look, aim and take a thumb. Owner: `src/ui/touchControls.ts` (the touch kit),
-`src/ui/touchHitAreas.ts` (hit areas), `src/ui/touchThumbZones.ts` (the phone's thumb zones), `src/ui/battleHudLayout.ts`
-and `battleHudLayout.css` (where the HUD's tiles stand).
+How the battle's touch controls and the phone controller (`/pad`) look, aim and take a thumb. Owner:
+`src/ui/touchControls.ts` (the touch kit), `src/ui/touchHitAreas.ts` (hit areas, both surfaces),
+`src/ui/touchThumbZones.ts` (the thumb zones' planner), `src/ui/battleHudLayout.ts` and `battleHudLayout.css` (where the
+HUD's tiles stand), `src/pad/padLayout.ts` and `padPage.ts` (the phone controller's panel, docs/PHONE-CONTROLLER.md).
 Release 283, lane mobile-controls-283.
 
 Kevin, 2026-12-08: "for the mobile controllers, make it so that looking around actually follows the direction your finger
@@ -38,6 +39,10 @@ After that the control's own drag, lift and cancel handlers run as if the touch 
 the touch kit's (stick, round buttons, toolbar, climb rail) and the HUD's tiles (ammunition, consumables, the systems
 row, the special action): `TOUCH_CONTROL_SELECTOR`.
 
+The phone controller installs the same router over its own keys and FIRE (`src/pad/padLayout.ts`
+`PAD_CONTROL_SELECTOR`), standing down over its options modal and couch mode's briefing. FIRE's collar becomes FIRE's,
+and a touch in the 6 px gap between two column keys goes to the nearer.
+
 ## Layout: thumb zones
 
 A phone (`[data-cot-width='phone']` or a short landscape) seats its controls round the two places the thumbs rest: the
@@ -61,6 +66,16 @@ consumable's `--hud-seat-x/-y`, ...). Tablets keep their layout.
 `src/ui/touchThumbZones.selftest.mjs` checks these rules on four phone screens and four kits (standard, Turbo Ball, Sword
 Tanks, drone).
 
+The phone controller (docs/PHONE-CONTROLLER.md "Controls") keeps its five zones. Two things moved:
+
+- The sight's keys go on an arc round FIRE with the same planner (`padLayout.ts` `padGunSeats`): the first straight over
+  FIRE, then toward the sight's middle and round under it, nearest first: the scope, the lock, the look, the zoom. The
+  lock came from the top of the right column, the longest reach from FIRE. The reticle moves to the sight's free part.
+- Pause and Menu move from the top strip's right corner to its middle. In the corner they stood where the fire thumb
+  reaches for the right column.
+
+`src/pad/padLayout.selftest.mjs` checks the arc on three sights, both hands and every mode.
+
 ## Receipts
 
 Each takes `--port=<n>` (bind `$COT_CAPTURE_PREVIEW_PORT` under the render lock) and `--out=<dir>`. `--root=<checkout>`
@@ -72,6 +87,10 @@ serves another tree, such as a base checkout for the before frames and the contr
 - `tools/pad-look-direction.browser.mjs`: the same reading for the phone controller. A desktop page and an emulated phone
   pair through the local pad service; drags run along the frame's own axes in landscape, portrait turned a quarter, and
   portrait with Flip; it also reads invert-Y's default. `--control` must fail every direction check.
+- `tools/pad-hit-areas.browser.mjs`: the phone controller's keys and FIRE on a paired phone in a live battle, landscape
+  and portrait: hit boxes of at least 56 px, centres their own, a real touch in each ring presses its key, FIRE's collar
+  fires, a drag deep in the sight still aims. `--root=<checkout>` serves another tree; a base checkout fails the ring.
+- `tools/pad-pair.mjs`: the /pad receipts' paired phone in a solo battle (the pairing service, Connect Phone, Start).
 - `tools/look-direction-pin.mjs`: the two direction receipts' shared reading (the pinned point, the control, the checks).
 - `tools/touch-hit-areas.browser.mjs`: every visible touch control in a live battle has a hit box of at least 56 px, owns
   its centre, and hears a real touch in the ring between its drawing and its hit box. A base checkout fails it.
