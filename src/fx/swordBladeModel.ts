@@ -14,6 +14,7 @@
  */
 import * as THREE from 'three';
 import type { BladeMount } from '../sim/bladeMount.ts';
+import { createSwordTrail } from './swordTrail.ts';
 
 export interface SwordBladeOptions {
   /** From the trunnion (the gun group's origin) to the tip, m: SwordRules.lengthM. */
@@ -167,6 +168,8 @@ export interface FittedSwordBlade {
   /** The move's slide (sword-combos-283; sim/swordBlades.ts bladeMatrix): metres out along the blade and degrees about
    *  its axis (the flat's turn). The move's yaw and pitch turn the turret and the gun (the lay the caller draws). */
   setMove(reachM: number, rollDeg: number): void;
+  /** The swing's ribbon (fx/swordTrail.ts) this frame: sampled while `on`, fading over its life either way. */
+  setTrail(on: boolean, dtS: number): void;
   dispose(): void;
 }
 
@@ -215,7 +218,8 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
     extras.push(yawG);
     mount = pitchG;
   }
-  const blade = createSwordBlade(turretless ? 0.25 : face, options);
+  const bladeZ0 = turretless ? 0.25 : face;
+  const blade = createSwordBlade(bladeZ0, options);
   // the slide (sword-combos-283): a move's reach slides the blade out along its axis and its roll turns the flat; its yaw
   // and pitch are the turret's and the gun's (the drawn lay), as the simulation's frame has them
   const slide = new THREE.Group();
@@ -223,6 +227,9 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
   slide.add(blade);
   mount.add(slide);
   extras.push(slide);
+  const trail = createSwordTrail(root, blade, bladeZ0, options.lengthM);
+  trail.setColor(new THREE.Color(options.edgeColor ?? 0xd8dde2).getHex());
+  extras.push(trail.mesh);
   const DEG = Math.PI / 180;
   return {
     blade,
@@ -236,9 +243,13 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
       slide.position.z = reachM;
       slide.rotation.z = rollDeg * DEG;
     },
+    setTrail(on: boolean, dtS: number) {
+      trail.update(on, dtS);
+    },
     setEdgeColor(color: number) {
       const edge = blade.userData.swordEdge as THREE.MeshStandardMaterial;
       if (edge.color.getHex() === color) return;
+      trail.setColor(color);
       edge.color.setHex(color);
       edge.emissive.setHex(color);
       edge.emissiveIntensity = 0.35;

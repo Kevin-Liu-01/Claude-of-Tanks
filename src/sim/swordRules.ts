@@ -3,6 +3,15 @@
  * shape MatchRuleset.sword carries, apart from the law itself (swordBlades.ts, swordMoves.ts) so the rulesets, the mode
  * controller and the Rooms Worker name it without the strike's closure (the armour trace, the damage, the vehicle tables).
  */
+
+/**
+ * The curves a key eases in by (sword-combos-283; owner 2026-12-08: "make the sword combat look a lot more fluid and
+ * dynamic"): LINEAR; PULL, a windup's fast draw that slows into the cocked pose and hangs there (the tell a guard reads);
+ * SNAP, the strike's smoothstep, from rest to 1.5× its mean speed at the middle and back; SETTLE, a recovery's ease in
+ * and out, the follow-through coming back to the lay. Polynomials only: the authority and every client agree to the bit.
+ */
+export const SWORD_EASE = Object.freeze({ LINEAR: 0, PULL: 1, SNAP: 2, SETTLE: 3 });
+
 /** A key of a move's path, relative to the turret's lay: degrees left of it, degrees above the gun's lay, metres slid out
  *  along the blade, and the flat's turn about the blade (drawn only). `t` is seconds from the move's start. */
 export interface SwordKey {
@@ -11,6 +20,9 @@ export interface SwordKey {
   readonly pitch: number;
   readonly reach: number;
   readonly roll: number;
+  /** How the path eases into this key from the last (SWORD_EASE; owner 2026-12-08: "a lot more fluid and
+   *  dynamic"): absent or 0 linear. */
+  readonly ease?: number;
 }
 
 /** One authored move (sword-combos-283): a windup that cannot strike, active frames that can, a recovery. */

@@ -9,7 +9,7 @@
  * keyframe copies whole), stepped once a tick by stepSwordBlades on both drivers from the hull's presses. The path is
  * piecewise linear between its keys, so a move's active frames sweep at an even rate and its damage is predictable.
  */
-import type { SwordMove, SwordRules, SwordStance } from './swordRules.ts';
+import { SWORD_EASE, type SwordMove, type SwordRules, type SwordStance } from './swordRules.ts';
 
 /** A press: the button (1 light, 2 heavy) and the lean at the press (1 forward held, −1 back held, 0 neither). */
 export const SWORD_PRESS_LIGHT = 1;
@@ -170,14 +170,24 @@ export function endMove(state: SwordMoveState): void {
   state.buffered = 0;
 }
 
-/** The path's value at `t` seconds into the move's own timeline (keys piecewise linear). */
+/** `f` (0..1) through a key's curve (swordRules.ts SWORD_EASE). */
+export function swordEase(f: number, ease: number | undefined): number {
+  switch (ease) {
+    case SWORD_EASE.PULL: { const g = 1 - f; return 1 - g * g * g; }
+    case SWORD_EASE.SNAP: return f * f * (3 - 2 * f);
+    case SWORD_EASE.SETTLE: return f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+    default: return f;
+  }
+}
+
+/** The path's value at `t` seconds into the move's own timeline (keys joined by their curves). */
 function pathAt(move: SwordMove, t: number, out: { yaw: number; pitch: number; reach: number; roll: number }): void {
   const keys = move.keys;
   let i = 0;
   while (i < keys.length - 2 && t > keys[i + 1]!.t) i++;
   const a = keys[i]!, b = keys[Math.min(i + 1, keys.length - 1)]!;
   const span = b.t - a.t;
-  const f = span > 1e-9 ? Math.max(0, Math.min(1, (t - a.t) / span)) : 1;
+  const f = swordEase(span > 1e-9 ? Math.max(0, Math.min(1, (t - a.t) / span)) : 1, b.ease);
   out.yaw = a.yaw + (b.yaw - a.yaw) * f;
   out.pitch = a.pitch + (b.pitch - a.pitch) * f;
   out.reach = a.reach + (b.reach - a.reach) * f;
@@ -196,7 +206,8 @@ export function movePose(move: SwordMove, state: SwordMoveState, out: SwordMoveS
   let blend = 0;
   if (t < state.windupS) {
     authored = state.windupS > 1e-9 ? (t / state.windupS) * move.windupS : move.windupS;
-    blend = state.windupS > 1e-9 ? 1 - t / state.windupS : 0;
+    // the last pose hands over along the windup's own curve, so a chained move draws on without a corner
+    blend = state.windupS > 1e-9 ? 1 - swordEase(t / state.windupS, move.keys[1]?.ease) : 0;
   } else {
     authored = move.windupS + (t - state.windupS);
   }

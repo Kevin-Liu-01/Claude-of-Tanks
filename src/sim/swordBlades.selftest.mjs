@@ -101,7 +101,8 @@ function swipeInto(targetYaw, label) {
 const side = swipeInto(0, 'broadside');
 assert.equal(side.strike.zone, 'side', `a swipe into a broadside strikes its side (${side.strike.plate})`);
 assert.equal(side.strike.move, 'swipe', 'the strike names its move');
-assert.equal(side.strike.share, bladeShare(RULES, side.strike.speedMps, 'side', 1), 'the share is the law\'s at the swept speed');
+const SWIPE_POWER = RULES.stances[0].moves.find((mv) => mv.name === 'swipe').power;
+assert.equal(side.strike.share, bladeShare(RULES, side.strike.speedMps, 'side', SWIPE_POWER), 'the share is the law\'s at the swept speed');
 assert.ok(Math.abs(hpShare(side.b) - side.strike.share) < 1e-12, `the side loses that share of its hit points (${hpShare(side.b).toFixed(4)})`);
 assert.ok(side.strike.share > 0.04 && side.strike.share < 0.25, `a side swipe costs 4-25 % (${(100 * side.strike.share).toFixed(1)} %)`);
 const rear = swipeInto(-Math.PI / 2, 'rear');
@@ -185,7 +186,7 @@ function buried(moveMps, carry) {
   aimAt(a, 50, -1.85);
   aimAt(b, 7, 100);
   step([a, b], 0);
-  freeze(a, 'thrust', 0.5);
+  freeze(a, 'thrust', 0.69); // where the thrust's drive across crosses the lay: the blade on the line, level within 1.2°
   step([a, b], DT); // the thrust's pose taken: its slide out this tick may strike; that is not the pass under test
   b.combat.hp = b.combat.maxHp; a.blade.struck = {}; a.blade.rehit = {};
   const events = [];
@@ -270,7 +271,8 @@ for (const split of [0, 0.5]) {
   assert.ok(strike, `a ${chord.len.toFixed(2)} m corner chord swept at ${CLOSING_MPS} m/s in one tick by the whirl registers the strike (target carrying ${split * 100} % of the motion)`);
   assert.equal(strike.move, 'whirl');
   assert.ok(Math.abs(strike.speedMps - CLOSING_MPS) < 1, `it is priced at the closing speed (${strike.speedMps.toFixed(2)} m/s)`);
-  assert.equal(strike.share, bladeShare(RULES, strike.speedMps, strike.zone, 0.8), `at the law's price for the whirl (${strike.zone})`);
+  assert.equal(strike.share, bladeShare(RULES, strike.speedMps, strike.zone, RULES.stances[0].moves.find((mv) => mv.name === 'whirl').power),
+    `at the law's price for the whirl (${strike.zone})`);
 }
 
 // ---- blades meeting: two blades through each other inside one tick ------------------------------------------------
@@ -298,7 +300,7 @@ function plantedMeet(apartAtEndsM, freezeA, freezeB, ax = 11) {
   const events = stepSwordBlades([a, b], RULES, 1, DT, []);
   return { events, a, b, hp, stamina };
 }
-const ATTACK = ['thrust', 0];
+const ATTACK = ['thrust', 0.69]; // the thrust where its drive across crosses the lay: on the line, level within 1.2°
 {
   const apart = SWEEP / 2;
   assert.ok(apart > RULES.clashM, `control: the blades stand ${apart} m apart at either tick end, over the ${RULES.clashM} m clash distance`);

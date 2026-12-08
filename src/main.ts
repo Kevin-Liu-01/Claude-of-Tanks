@@ -1,4 +1,5 @@
 import { createSwordMovePresenter } from './game/swordMovePresenter.ts';
+import { bindSwordFx } from './game/swordFx.ts';
 import './ui/richTooltip.css';
 import { onField } from './sim/hullField.ts';
 import { armourTipDue, readArmourDefaultMarker, writeArmourDefaultMarker } from './game/armourOverlayDefault.ts';
@@ -2827,6 +2828,14 @@ bus.on('ui:swordPress', (payload) => {
   if (p?.press) swordMoves.pressOwn(p.press, p.lean ?? 0);
 });
 bus.on('phase:change', (payload) => { if (Reflect.get(Object(payload), 'phase') !== 'battle') swordMoves.reset(); });
+// (sword-combos-283) what the blades throw off where they meet: sparks at strikes, streaks at clashes and parries, a kick
+bindSwordFx({
+  bus,
+  fx: () => fxRuntimeAccess.current,
+  rig,
+  ownId: () => (game.player as { id?: string } | null)?.id ?? null,
+  tankPos: (id) => (game.tankById.get(id) as { state?: { pos?: { x: number; y: number; z: number } } } | undefined)?.state?.pos ?? null,
+});
 const battlePresentation = createBattlePresentationRuntime({
   game,
   swordMoves,

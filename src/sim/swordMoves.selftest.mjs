@@ -45,13 +45,21 @@ const near = (a, b, eps, label) => assert.ok(Math.abs(a - b) <= eps, `${label}: 
   assert.equal(windupTicks, Math.ceil(move.windupS / DT), `the windup (no strike) lasts its ${move.windupS} s`);
   assert.ok(moveActive(RULES, m), 'then the active frames');
   near(m.yaw, 60, 6, 'the windup draws the blade to the swipe\'s start');
-  // an even sweep through the active frames: the yaw step per tick is the arc over the frames
-  const before = m.yaw;
-  tick(m);
-  near(before - m.yaw, 120 / move.activeS * DT, 1e-6, 'the active frames sweep 120° at an even 400°/s');
-  run(m, move.activeS);
-  assert.ok(!moveActive(RULES, m) && nameOf(m) === 'swipe', 'past the active frames: the recovery');
+  // the snap (owner 2026-12-08: "a lot more fluid and dynamic"): the active frames start slow, peak at 1.5x their
+  // mean rate mid-arc and slow into the end; the 120° arc is still covered in the frames
+  const mean = 120 / move.activeS * DT, steps = [];
+  let last = m.yaw;
+  while (moveActive(RULES, m)) { tick(m); steps.push(last - m.yaw); last = m.yaw; }
+  assert.ok(steps[0] < 0.35 * mean, `the snap starts slow (${steps[0].toFixed(2)}° a tick vs ${mean.toFixed(2)} mean)`);
+  const peak = Math.max(...steps);
+  assert.ok(peak > 1.4 * mean && peak < 1.55 * mean, `mid-arc it peaks at 1.5x the mean (${(peak / mean).toFixed(2)}x)`);
+  assert.ok(m.yaw < -55, `the arc runs to its end (${m.yaw.toFixed(1)}°)`);
+  assert.ok(nameOf(m) === 'swipe', 'past the active frames: the recovery');
   assert.ok(!m.commit, 'the recovery frees the aim');
+  // the follow-through: the blade carries on past the arc's end before it settles back to the lay
+  let furthest = m.yaw;
+  for (let i = 0; i < Math.ceil(move.recoveryS * 0.4 / DT); i++) { tick(m); furthest = Math.min(furthest, m.yaw); }
+  assert.ok(furthest < -60 - 120 * 0.1, `the follow-through carries past −60° (${furthest.toFixed(1)}°)`);
   run(m, move.recoveryS);
   assert.equal(nameOf(m), null, 'the recovery ends the move');
   assert.equal(m.yaw, 0, 'the blade back at the lay');

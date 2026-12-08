@@ -451,7 +451,7 @@ export function createBattlePresentationRuntime({
       // (sword-combos-283) swung by the move playing, its slide and roll on the blade, the simulation's offline, the
       // presenter's online
       syncSwordBlade(visual.root, entity.spec.armor as unknown as ArmorModel, game.ruleset?.sword,
-        entity.team === (player()?.team ?? 'player'), drawn.turretYaw ?? 0, drawn.gunPitch ?? 0, move);
+        entity.team === (player()?.team ?? 'player'), drawn.turretYaw ?? 0, drawn.gunPitch ?? 0, move, dtFrame ?? 0);
     }
     // the air spin's burn (thrust-flips-277): its plumes ride the hull's root, its fire and smoke the vehicle FX's
     const plumes = game.phase === 'battle' ? thrusterPlumes() : null;

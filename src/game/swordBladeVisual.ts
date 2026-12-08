@@ -41,15 +41,37 @@ export function disarmSwordBlade(root: Object3D): void {
   fitted.delete(root);
 }
 
+/** The pose a frame draws (swordMovePresenter.ts pose: the simulation's move state offline, the presenter's online). */
+export interface DrawnSwordMove {
+  readonly reach: number;
+  readonly roll: number;
+  readonly stance?: number;
+  readonly move?: number;
+  readonly moveT?: number;
+  readonly windupS?: number;
+}
+
+/** When a move's ribbon is drawn (fx/swordTrail.ts): from late in its windup, as the blade starts through, to early in
+ *  its recovery, the follow-through; never a guard's. */
+const TRAIL_FROM_WINDUP = 0.75, TRAIL_INTO_RECOVERY = 0.45;
+
+export function swordTrailOn(sword: SwordRules | null | undefined, move: DrawnSwordMove | null | undefined): boolean {
+  if (!sword || !move || move.move === undefined || move.move < 0) return false;
+  const m = sword.stances[move.stance ?? 0]?.moves[move.move];
+  if (!m || m.guard) return false;
+  const t = move.moveT ?? 0, w = move.windupS ?? m.windupS;
+  return t >= w * TRAIL_FROM_WINDUP && t <= w + m.activeS + m.recoveryS * TRAIL_INTO_RECOVERY;
+}
+
 /** A frame: the blade armed, its edge in the viewer's colour, a roof post laid at the turret's yaw and the gun's pitch
- *  (the drawn lay, a move's swing already in it: battlePresentationRuntime swungPose), and the move's slide and roll
- *  (sword-combos-283; game/swordMovePresenter.ts), none where no move plays. */
+ *  (the drawn lay, a move's swing already in it: battlePresentationRuntime swungPose), the move's slide and roll
+ *  (sword-combos-283; game/swordMovePresenter.ts), none where no move plays, and its ribbon over `dtS`. */
 export function syncSwordBlade(root: Object3D, armor: ArmorModel | null | undefined, sword: SwordRules | null | undefined,
-  ally: boolean, turretYaw: number, gunPitch: number,
-  move?: { readonly reach: number; readonly roll: number } | null): void {
+  ally: boolean, turretYaw: number, gunPitch: number, move?: DrawnSwordMove | null, dtS = 0): void {
   const blade = armSwordBlade(root, armor, sword);
   if (!blade) return;
   blade.setEdgeColor(ally ? SWORD_EDGE_ALLY : SWORD_EDGE_ENEMY);
   blade.setLay(turretYaw, gunPitch);
   blade.setMove(move?.reach ?? 0, move?.roll ?? 0);
+  blade.setTrail(swordTrailOn(sword, move), dtS);
 }

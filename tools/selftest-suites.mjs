@@ -148,6 +148,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-12-08 (sword-combos-283): the drawn blade's move online: remote moves from tank_move, the own press drawn at
     // once and kept by the authority's answer, refusal / clash / parry / hit-stop, forgotten on death, unhooked on dispose
     'src/game/swordMovePresenter.selftest.mjs',
+    // 2026-12-08 (sword-combos-283): what a blade throws off (sparks by a strike's share, streaks at clashes and parries,
+    // the own camera's kick) and the ribbon a swing leaves (drawn from the blade's frame, faded after, never a guard's)
+    'src/game/swordFx.selftest.mjs',
     // 2026-11-25 (thrust-flips-277; thrust-boosts-279): a boost a force at a point on a rigid body: r x F about the centre
     // of mass, a constant burn and nothing after it, the centre of mass ballistic in flight, a replay from mid-burn
     'src/sim/hullThrusters.selftest.mjs',
