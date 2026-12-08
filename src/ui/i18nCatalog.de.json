@@ -1241,7 +1241,6 @@
   "settings.bind.holdForEsc": "FÜR ESC GEDRÜCKT HALTEN…",
   "settings.mouse.sensitivity": "Mausempfindlichkeit",
   "settings.touch.swipeSensitivity": "Wischempfindlichkeit",
-  "settings.touch.dragCamera": "Wischen dreht die Kamera",
   "settings.mouse.sniperScale": "Empfindlichkeitsfaktor im Scharfschützenmodus",
   "settings.mouse.aimSmoothing": "Zielglättung",
   "settings.mouse.invertY": "Vertikale Zielachse umkehren",

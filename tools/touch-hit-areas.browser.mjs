@@ -41,17 +41,19 @@ const results = [];
 let failed = 0;
 const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); if (!ok) { failed++; console.log(`FAIL ${name} ${detail}`); } };
 
-// the page's controls: drawn box, paint-order index, a stable name, and whether the browser hits it at its centre
+// the page's controls (in paint order): drawn box, an id each element keeps for the run, a stable name, and whether the
+// browser hits it at its centre. (The id is the element's own, given once: a position in the list went stale when a
+// control came or went mid-run, Turbo Ball's moves after the jump, and the tap was then read off another element.)
 const readControls = (page) => page.evaluate((selector) => {
   const rows = [];
   window.__THA ??= new WeakMap();
-  let i = 0;
+  window.__THAN ??= 0;
   for (const el of document.querySelectorAll(selector)) {
-    const idx = i++;
     if (!el.checkVisibility({ checkVisibilityCSS: true }) || getComputedStyle(el).pointerEvents === 'none') continue;
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1 || r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) continue;
-    el.dataset.thaIdx = String(idx);
+    el.dataset.thaIdx ??= String(window.__THAN++);
+    const idx = Number(el.dataset.thaIdx);
     if (!window.__THA.has(el)) {
       const log = [];
       window.__THA.set(el, log);
@@ -102,6 +104,23 @@ try {
       }
       // ring touches: skip the toolbar (its settings opens a sheet) and FIRE (a lift fires a shell into the held battle,
       // harmless, but a gesture of its own: its pad is checked by the rule above and the drag receipt)
+      // (each trusted press records, as it happens, what the page's router resolves there: a miss reports it; installed once
+      // per page before the ring touches, so it adds no step between them)
+      await page.evaluate(async () => {
+        if (window.__THA_HOOK) return;
+        window.__THA_HOOK = true;
+        // (a tree without the router, the base control, records the browser's target alone)
+        const m = await import('/src/ui/touchHitAreas.ts').catch(() => null);
+        const name = (el) => (el ? `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}` : 'none');
+        window.addEventListener('pointerdown', (e) => {
+          if (!e.isTrusted) return;
+          if (!m) { window.__THA_LAST = `at press: target ${name(e.target)}, no router`; return; }
+          const boxes = m.touchControlBoxes(document);
+          const got = m.resolveTouchTarget(e.clientX, e.clientY, boxes);
+          const box = boxes.find((b) => b.key === got)?.drawn;
+          window.__THA_LAST = `at press: target ${name(e.target)}, router ${name(got)}${box ? ` ${[box.left, box.top, box.right, box.bottom].map(Math.round)}` : ''}`;
+        }, { capture: true });
+      });
       let ringTapped = 0, ringHeard = 0;
       let touchId = 31;
       for (const c0 of controls) {
@@ -117,7 +136,12 @@ try {
           const ex = ux ? ((ux > 0 ? d.right : d.left) + (ux > 0 ? h.right : h.left)) / 2 : cx;
           const ey = uy ? ((uy > 0 ? d.bottom : d.top) + (uy > 0 ? h.bottom : h.top)) / 2 : cy;
           if (ex < 2 || ey < 2 || ex > width - 2 || ey > height - 2) continue;
-          if (nowBoxes.some((b) => ex >= b.drawn.left && ex <= b.drawn.right && ey >= b.drawn.top && ey <= b.drawn.bottom)) continue;
+          // (not in, nor within 8 px of, another control's face: the browser itself may give a touch that close to the
+          // face, 1 run in 5 at 5 px from FIRE's edge with the router seeing FIRE as the target; the router acts only on
+          // touches the browser gives the battlefield, and this checks those)
+          const NEAR = 8;
+          if (nowBoxes.some((b) => b.key !== now.idx ? ex >= b.drawn.left - NEAR && ex <= b.drawn.right + NEAR && ey >= b.drawn.top - NEAR && ey <= b.drawn.bottom + NEAR
+            : ex >= b.drawn.left && ex <= b.drawn.right && ey >= b.drawn.top && ey <= b.drawn.bottom)) continue;
           if (resolveTouchTarget(ex, ey, nowBoxes) !== now.idx) continue;
           cand.push([ex, ey]);
         }
@@ -129,7 +153,24 @@ try {
         ringTapped++;
         const got = (await heard(page, now.idx)) > before;
         if (got) ringHeard++;
-        check(`${tag} ${now.name}: a touch ${Math.round(x - cx)},${Math.round(y - cy)} px off its centre, outside its drawing, reaches it`, got);
+        // (a miss names what the browser hit there: the face that took the touch before the router)
+        const there = got ? '' : await page.evaluate(([px, py]) => {
+          const el = document.elementFromPoint(px, py);
+          const path = [];
+          for (let n = el; n && n !== document.body && path.length < 4; n = n.parentElement) path.push(`${n.tagName.toLowerCase()}.${[...n.classList].join('.')}`);
+          return `hit ${path.join(' < ')}`;
+        }, [x, y]) + await page.evaluate(async ([px, py]) => {
+          // and what the page's router resolves there now, with the boxes it reads
+          // (a tree without the router, the base control, records the browser's target alone)
+        const m = await import('/src/ui/touchHitAreas.ts').catch(() => null);
+          if (!m) { window.__THA_LAST = `at press: target ${name(e.target)}, no router`; return; }
+          const boxes = m.touchControlBoxes(document);
+          const name = (el) => (el ? `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}` : 'none');
+          const near = boxes.map((b) => ({ n: name(b.key), d: Math.round(Math.hypot((b.drawn.left + b.drawn.right) / 2 - px, (b.drawn.top + b.drawn.bottom) / 2 - py)),
+            box: [b.drawn.left, b.drawn.top, b.drawn.right, b.drawn.bottom].map(Math.round).join(',') })).sort((a, b) => a.d - b.d).slice(0, 3);
+          return `; router -> ${name(m.resolveTouchTarget(px, py, boxes))}; nearest ${JSON.stringify(near)}; ${window.__THA_LAST ?? 'no press seen'}`;
+        }, [x, y]);
+        check(`${tag} ${now.name}: a touch ${Math.round(x - cx)},${Math.round(y - cy)} px off its centre, outside its drawing, reaches it`, got, there);
         if (/scope/.test(now.name)) {
           await sleep(400);
           const scopedAfter = await page.evaluate(() => document.documentElement.hasAttribute('data-cot-scoped'));

@@ -1,10 +1,5 @@
 import assert from 'node:assert/strict';
-import { createMobileFireGesture, createTouchControls, nextQuickGraphicsPreset, touchLookDelta } from './touchControls.ts';
-
-// mobile-controls-283: the one look sign. The battlefield follows the finger (a rightward, upward drag is a leftward,
-// downward mouse delta); touchDragCamera is the mouse's convention.
-assert.deepEqual(touchLookDelta(10, -4), [-10, 4]);
-assert.deepEqual(touchLookDelta(10, -4, true), [10, -4]);
+import { createMobileFireGesture, createTouchControls, nextQuickGraphicsPreset } from './touchControls.ts';
 import { MOBILE_PRESET_ORDER, PRESETS } from '../engine/quality.ts';
 
 if (nextQuickGraphicsPreset('low') !== 'medium' ||
@@ -198,16 +193,11 @@ console.log('touchControls hybrid fire and toolbar tap selftest passed');
     fire(aimPad, 'pointerdown', { pointerId: 2, clientX: 400, clientY: 200 });
     fire(aimPad, 'pointermove', { pointerId: 2, clientX: 410, clientY: 200 });
     assert.equal(aims.length, 1, 'the aiming thumb aims while the driving thumb drives');
-    // mobile-controls-283: the look drag moves the battlefield with the finger (touchLookDelta): a rightward drag is a
-    // leftward mouse delta, and Settings' touchDragCamera is the mouse convention, the one sign's other value
-    assert.ok(aims[0][0] < 0 && aims[0][1] === 0, `a rightward look drag enters as a leftward delta (${aims[0]})`);
-    let dragCamera = true;
-    input.getSettings = () => ({ touchDragCamera: dragCamera });
-    fire(aimPad, 'pointermove', { pointerId: 2, clientX: 420, clientY: 190 });
-    assert.ok(aims.at(-1)[0] > 0 && aims.at(-1)[1] < 0, `with touchDragCamera the delta keeps the finger's way (${aims.at(-1)})`);
-    dragCamera = false;
-    fire(aimPad, 'pointermove', { pointerId: 2, clientX: 410, clientY: 200 });
-    assert.ok(aims.at(-1)[0] > 0 && aims.at(-1)[1] < 0, `a leftward, downward drag enters as a rightward, upward delta (${aims.at(-1)})`);
+    // mobile-controls-283 (Kevin 2026-12-08: a swipe right turns the view right, as a trackpad does): the look drag
+    // enters as the mouse's own delta, the finger's way
+    assert.ok(aims[0][0] > 0 && aims[0][1] === 0, `a rightward look drag enters as a rightward delta (${aims[0]})`);
+    fire(aimPad, 'pointermove', { pointerId: 2, clientX: 410, clientY: 190 });
+    assert.ok(aims.at(-1)[0] === 0 && aims.at(-1)[1] < 0, `an upward look drag enters as an upward delta (${aims.at(-1)})`);
     aims.length = 1;
     fire(joy, 'pointerup', { pointerId: 1 });
     assert.deepEqual(moves.at(-1), [0, 0], 'lifting the driving thumb stops the drive');

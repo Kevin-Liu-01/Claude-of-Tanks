@@ -344,22 +344,6 @@ interface MobileFireGesture {
   getState(): MobileFireGestureState;
 }
 
-/**
- * The touch look convention, one sign in one place (mobile-controls-283; Kevin 2026-12-08: "make it so that looking around
- * actually follows the direction your finger swipes instead of reverse"; docs/MOBILE-CONTROLS.md). On the battle's touch
- * layout the finger is on the battlefield itself, so a look drag moves the battlefield with the finger, as a map or a
- * photo sphere is dragged: a finger dragged right turns the view LEFT (the scene slides right under it), one dragged up
- * tilts it DOWN. `dragCamera` (Settings, touchDragCamera) is the other convention, a mouse's and a right stick's, which
- * World of Tanks Blitz and PUBG Mobile ship: the camera turns the finger's way and the scene slides against it.
- * The delta enters input.addVirtualAim in screen pixels, mouse convention (right and down positive, input.ts's SIGN
- * CONTRACT turns it into world yaw), so only this sign differs between the two. The aim pad and the FIRE drag both come
- * through here; the phone controller's swipe pad (src/pad, a trackpad for another screen) keeps the mouse convention.
- */
-export function touchLookDelta(dx: number, dy: number, dragCamera = false): [number, number] {
-  const sign = dragCamera ? 1 : -1;
-  return [dx * sign, dy * sign];
-}
-
 export function nextQuickGraphicsPreset(current: string, mobile = false): PresetName {
   const order: readonly PresetName[] = mobile ? MOBILE_PRESET_ORDER : PRESET_ORDER;
   const i = order.indexOf(current as PresetName);
@@ -525,11 +509,6 @@ export function createTouchControls({
   let pinchRef = -1;        // reference finger spread (px); -1 = not pinching
   const PINCH_STEP_PX = 44; // one zoom step per this much spread/close
 
-  /** Every touch look drag, the aim pad's and the FIRE thumb's, in the one convention (touchLookDelta). */
-  function look(dx: number, dy: number): void {
-    const [x, y] = touchLookDelta(dx, dy, input.getSettings?.().touchDragCamera === true);
-    input.addVirtualAim(x, y);
-  }
   function wantsTouchLayout(): boolean {
     return input.isTouchLayout();
   }
@@ -671,7 +650,7 @@ export function createTouchControls({
     if (e.pointerId !== aimPointer) return;
     const dx = e.clientX - aimX, dy = e.clientY - aimY;
     aimX = e.clientX; aimY = e.clientY;
-    look(dx * 1.18, dy * 1.18);
+    input.addVirtualAim(dx * 1.18, dy * 1.18);
   });
   const endAim = (e: PointerEvent): void => {
     aimPts.delete(e.pointerId);
@@ -699,7 +678,7 @@ export function createTouchControls({
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   };
   const fireGesture = createMobileFireGesture({
-    onAim: (dx, dy) => look(dx, dy),
+    onAim: (dx, dy) => input.addVirtualAim(dx, dy),
     onFire: () => input.tapVirtual('fire'),
     onHoldStart: () => { input.pressVirtual('fire'); renderFireGesture(); },
     onHoldEnd: () => input.releaseVirtual('fire'),
