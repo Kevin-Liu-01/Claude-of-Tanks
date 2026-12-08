@@ -22,6 +22,20 @@ right, so the battlefield slides left under the finger. Drag up and the view loo
   phone held sideways), and `src/pad/padDesk.ts` hands it to the same `input.addVirtualAim`.
 - Invert vertical aim applies on top, as it does for a mouse.
 
+### The view waits for the turret
+
+Kevin, 2026-12-08: "when i swipe right the tanks turret turns left". The view turned right, but a `/pad` flick (the
+sight's speed curve, up to 5×) swung it about 160° in an eighth of a second. The turret slews at its own rate, so it drew
+far behind the view and leaned left on screen while it caught up. A slow swipe never showed it.
+
+On the phone surfaces the view now stays within 30° of the turret (`src/engine/phoneAimLead.ts` `PHONE_LEAD_CAP_RAD`).
+`input.ts` keeps the phone's share of each look delta apart (`InputVector.vx`, from `addVirtualAim`), and
+`cameraRig.ts` holds that share at the cap. A flick past it turns the view as far as the cap, and the turret
+catches up behind it. A lead already past the cap (the hull turned under the gun) only closes. The mouse and a gamepad
+are not capped. Free look lifts the cap: the view is meant to leave the gun then. The battle's touch layout has no
+free-look control, so on touch the cap always holds. On a casemate hull the gun's travel arc stops the turret, so a phone's
+view reaches at most the arc's end plus 30°.
+
 ## Hit areas larger than the drawing
 
 One mechanism for every control, never a size per button (`src/ui/touchHitAreas.ts`):
@@ -90,6 +104,11 @@ serves another tree, such as a base checkout for the before frames and the contr
 - `tools/pad-hit-areas.browser.mjs`: the phone controller's keys and FIRE on a paired phone in a live battle, landscape
   and portrait: hit boxes of at least 56 px, centres their own, a real touch in each ring presses its key, FIRE's collar
   fires, a drag deep in the sight still aims. `--root=<checkout>` serves another tree; a base checkout fails the ring.
+- `tools/pad-turret-follow.browser.mjs`: a right flick on `/pad` and on the battle's touch aim pad (a turreted hull and a
+  casemate), read every drawn frame
+  from the camera and the gun (`rig_gun` to `rig_muzzle`). The gun never trails the view by more than the cap, its world
+  path goes right, and the view still turns right. Holding free look on `/pad` lifts the cap. Two controls must fail:
+  `--root=<base checkout>`, and `--control=uncapped` (the phone's share zeroed in the page).
 - `tools/pad-pair.mjs`: the /pad receipts' paired phone in a solo battle (the pairing service, Connect Phone, Start).
 - `tools/look-direction-pin.mjs`: the two direction receipts' shared reading (the pinned point, the control, the checks).
 - `tools/touch-hit-areas.browser.mjs`: every visible touch control in a live battle has a hit box of at least 56 px, owns

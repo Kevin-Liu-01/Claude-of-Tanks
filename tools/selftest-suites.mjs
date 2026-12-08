@@ -1411,6 +1411,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/engine/cameraViewRoundTrip.selftest.mjs',
     // cursor-aim-pan-274: cursor aim (no pointer lock) pans the chase view and the sight at the screen edge; lock and touch never
     'src/engine/cursorEdgePan.selftest.mjs',
+    // mobile-controls-283 (Kevin: "when i swipe right the tanks turret turns left"): a phone's view waits for the turret
+    'src/engine/phoneAimLead.selftest.mjs',
     // battle-camera-264: the chase framing solved from the HUD's bands (every supported layout clear of the bottom band)
     'src/engine/chaseFraming.selftest.mjs',
     // guidance-pointers-276: the recorded chase bands' stale check (a fresh capture within a few px, or --check fails)
