@@ -474,8 +474,9 @@ export interface MovementEntity {
   /** Sword Tanks (sword-tanks-281): the turret carries the blade and lays at the mode's rates, all the way round on any
    *  hull; the client's prediction carries the lay too, so its own blade turns as the authority's does. */
   modeSword?: SwordLay | null;
-  /** The blade's stall after a strike or a clash (sim/swordBlades.ts): the turret stands still while it runs. */
-  blade?: { readonly stallS: number } | null;
+  /** The blade's hit-stop after a strike (sim/swordBlades.ts): the turret stands still while it runs; and its moves'
+   *  commitment (sim/swordMoves.ts: a move from its start to its active frames' end, or a stagger), which slows the aim. */
+  blade?: { readonly stallS: number; readonly moves?: { readonly commit: boolean } | null } | null;
   /**
    * The pace (m/s) a hull that is moved for it rather than driven travels at, for its climb onto an edge (EDGE_CLIMB_*):
    * the Studio poses its actors along their tracks and steps the movement at speed 0 for their ground; without it they
@@ -1590,6 +1591,8 @@ const REAR_LATCH_RAD = 165 * DEG2RAD;
 /** Sword Tanks' lay (sim/swordBlades.ts SwordRules): the blade's traverse and elevation rates and its elevation stops. */
 export interface SwordLay {
   readonly traverseDegS: number;
+  /** The traverse while a move commits the aim (sword-combos-283: a move lands where it was aimed when pressed). */
+  readonly commitDegS: number;
   readonly pitchDegS: number;
   readonly pitchMinDeg: number;
   readonly pitchMaxDeg: number;
@@ -3139,14 +3142,16 @@ function updateConventionalGunLay(
 }
 
 /**
- * Sword Tanks (sword-tanks-281): the turret lays the blade toward the sight at the mode's one traverse rate whatever the
- * hull's own, elevation inside the blade's stops; a turretless hull's blade turns on its roof post all the way round
- * (no hydraulic lay, no casemate arc). A stalled blade (a strike or a clash, sim/swordBlades.ts) stands still. The bore
+ * Sword Tanks (sword-tanks-281; sword-combos-283): the turret aims the blade toward the sight at the mode's one traverse
+ * rate whatever the hull's own (its ring's damage slows it, as a gun's), and at the commit rate while a move is committed
+ * (sim/swordMoves.ts); elevation inside the blade's stops. The swing itself is the move's path on top of this lay, never
+ * the lay's own turning (sim/swordBlades.ts strikes only in a move's active frames). A turretless hull's blade turns on
+ * its roof post all the way round (no hydraulic lay, no casemate arc). A blade in its hit-stop stands still. The bore
  * line is solved as a gun's (solveGunLay), so the reticle and the blade agree. Exported for the blade law's receipt,
  * which lays its hulls the way the movement step does.
  */
 export function updateSwordLay(entity: Pick<MovementEntity, 'input' | 'spec' | 'state' | 'blade'>, lay: SwordLay,
-  dt: number): void {
+  dt: number, turretMult = 1): void {
   const { input, spec, state } = entity;
   const previousTurretYaw = state.turretYaw;
   state.atGunLimit = false;
@@ -3154,9 +3159,10 @@ export function updateSwordLay(entity: Pick<MovementEntity, 'input' | 'spec' | '
   state._gunLimitHoldS = 0;
   if (input.aimPoint && !input.aimLocked && !((entity.blade?.stallS ?? 0) > 0)) {
     const solution = solveGunLay(spec, state, input.aimPoint, _gunLaySolution);
-    state.turretYaw = chaseAngle(state.turretYaw, solution.turretYaw, lay.traverseDegS * DEG2RAD * dt);
+    const rate = (entity.blade?.moves?.commit ? lay.commitDegS : lay.traverseDegS) * turretMult;
+    state.turretYaw = chaseAngle(state.turretYaw, solution.turretYaw, rate * DEG2RAD * dt);
     const low = lay.pitchMinDeg * DEG2RAD, high = lay.pitchMaxDeg * DEG2RAD;
-    state.gunPitch = clamp(approach(state.gunPitch, clamp(solution.gunPitch, low, high), lay.pitchDegS * DEG2RAD * dt),
+    state.gunPitch = clamp(approach(state.gunPitch, clamp(solution.gunPitch, low, high), lay.pitchDegS * turretMult * DEG2RAD * dt),
       low, high);
   }
   state.turretYawRate = wrapAngle(state.turretYaw - previousTurretYaw) / dt;
@@ -3171,7 +3177,7 @@ function updateGunLay(
 ): void {
   const { input, spec, state } = entity;
   const previousTurretYaw = state.turretYaw;
-  if (entity.modeSword) { updateSwordLay(entity, entity.modeSword, dt); return; }
+  if (entity.modeSword) { updateSwordLay(entity, entity.modeSword, dt, debuff.turretMult); return; }
   if (input.aimPoint && !input.aimLocked) {
     const solution = solveGunLay(spec, state, input.aimPoint, _gunLaySolution);
     if (hasFixedHydraulicGun(spec)) {

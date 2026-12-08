@@ -3135,26 +3135,44 @@ function publishRamDamage(
 }
 
 /**
- * Sword Tanks (sword-tanks-281): every blade once a tick after the hulls' contacts, in roster order, the authority's place
- * and rule (sim/swordBlades.ts; authoritativeMatch.ts resolveBlades). A strike is the striker's damage and, lethal, its
- * kill; a clash deals nothing.
+ * Sword Tanks (sword-tanks-281; the moves sword-combos-283): every blade once a tick after the hulls' contacts, in roster
+ * order, the authority's place and rule (sim/swordBlades.ts; authoritativeMatch.ts resolveBlades). A move started is
+ * named; a strike is the striker's damage, its module's and, lethal, its kill; a clash and a parry deal nothing; a press
+ * refused is told to the player.
  */
 const _bladeEvents: BladeEvent[] = [];
 function resolveBlades(game: SoloGameState, bus: EventBus): void {
   _bladeEvents.length = 0;
   stepSwordBlades(game.tanks as unknown as BladeHull[], game.ruleset.sword!, game.timeS, SIM_DT, _bladeEvents);
   for (const event of _bladeEvents) {
-    if (event.kind === 'clash') {
-      bus.emit('tank:clash', { aId: event.aId, bId: event.bId, speedMps: event.speedMps, pos: [event.x, event.y, event.z] });
-      continue;
+    switch (event.kind) {
+      case 'move':
+        bus.emit('tank:move', { id: event.id, stance: event.stance, move: event.move, step: event.step, timeS: event.timeS });
+        continue;
+      case 'refused':
+        if (game.tankById.get(event.id)?.isPlayer) bus.emit('tank:swordRefused', { id: event.id, reason: event.reason });
+        continue;
+      case 'clash':
+        bus.emit('tank:clash', { aId: event.aId, bId: event.bId, speedMps: event.speedMps, pos: [event.x, event.y, event.z] });
+        continue;
+      case 'parry':
+        bus.emit('tank:parry', { attackerId: event.attackerId, defenderId: event.defenderId, broken: event.broken,
+          pos: [event.x, event.y, event.z] });
+        continue;
+      case 'strike': {
+        // a blade strikes only a live hull with its state and combat (stepSwordBlades' own gate)
+        const attacker = game.tankById.get(event.attackerId), target = game.tankById.get(event.targetId) as SoloEntity | undefined;
+        if (!attacker || !target) continue;
+        game._recentDamage?.record(target.id, attacker.id, game.timeS);
+        bus.emit('tank:blade', { attackerId: attacker.id, targetId: target.id, damage: event.damage, zone: event.zone,
+          speedMps: event.speedMps, stance: event.stance, move: event.move, step: event.step,
+          pos: [event.x, event.y, event.z], targetMaxHp: target.combat.maxHp, timeS: game.timeS });
+        if (event.module && event.moduleState) {
+          bus.emit('module:state', { id: target.id, module: event.module, state: event.moduleState, source: 'blade' });
+        }
+        if (event.killed && !target._destroyedAnnounced) announceDestroyed(game, bus, target, attacker.id, 'blade');
+      }
     }
-    // a blade strikes only a live hull with its state and combat (stepSwordBlades' own gate)
-    const attacker = game.tankById.get(event.attackerId), target = game.tankById.get(event.targetId) as SoloEntity | undefined;
-    if (!attacker || !target) continue;
-    game._recentDamage?.record(target.id, attacker.id, game.timeS);
-    bus.emit('tank:blade', { attackerId: attacker.id, targetId: target.id, damage: event.damage, zone: event.zone,
-      speedMps: event.speedMps, pos: [event.x, event.y, event.z], targetMaxHp: target.combat.maxHp, timeS: game.timeS });
-    if (event.killed && !target._destroyedAnnounced) announceDestroyed(game, bus, target, attacker.id, 'blade');
   }
 }
 

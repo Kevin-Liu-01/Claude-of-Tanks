@@ -107,7 +107,12 @@ export const WIRE_VERSION = 13;
 // 19 (sword-tanks-281, release 281): the Sword Tanks mode a 279 build does not know (its blades are authority rules and
 // ride the migration keyframe, layout 2), and its two events, `tank_blade` and `tank_clash`, named in EVENT_KIND_NAMES
 // instead of riding kind 255 inline. The wire is unchanged (13). A later 281 change rides 19 unreleased.
-export const PROTOCOL_VERSION = 19; // wire 13 (u32 action bits)
+// 20 (sword-combos-283, release 283): Sword Tanks' moves, a 281 build plays otherwise (its blade swings with the turret;
+// a 283 blade swings only in a move's path, and stamina, stances, parries and module damage are authority rules), the two
+// attack bits SWORD_LIGHT and SWORD_HEAVY (bits 20 and 21 of the u32), three named events (`tank_move`, `tank_parry`,
+// `tank_sword_refused`) and the migration keyframe's layout 3 (the blade's moves). The wire is unchanged (13). A later 283
+// change rides 20 unreleased.
+export const PROTOCOL_VERSION = 20; // wire 13 (u32 action bits)
 
 export const TICK_HZ = 60;
 /**
@@ -386,5 +391,8 @@ export const EVENT_KIND_NAMES = Object.freeze([
   'tank_turbo', 'tank_air_spin',
   // sword-tanks-281 (protocol 19): a blade's strike and two blades' clash
   'tank_blade', 'tank_clash',
+  // sword-combos-283 (protocol 20): a move started (the presentation plays its path), an attack parried or a guard broken,
+  // and the seat's press refused (stamina, a stagger, a stance's swap)
+  'tank_move', 'tank_parry', 'tank_sword_refused',
 ] as const);
 export const EVENT_KIND_OTHER = 255;

@@ -2599,28 +2599,47 @@ export function createAuthoritativeMatch({
   }
 
   /**
-   * Sword Tanks (sword-tanks-281): every blade once a tick after the hulls' contacts, in roster order, on the battle clock
-   * (its cooling deadlines ride a migration with it), the solo step's place and rule (sim/swordBlades.ts). A strike is the
-   * striker's damage and, lethal, its kill; a clash deals nothing.
+   * Sword Tanks (sword-tanks-281; the moves sword-combos-283): every blade once a tick after the hulls' contacts, in roster
+   * order, on the battle clock (its cooling deadlines ride a migration with it), the solo step's place and rule
+   * (sim/swordBlades.ts). A move started is named (the presentation plays its path from its start); a strike is the
+   * striker's damage, its module's and, lethal, its kill; a clash and a parry deal nothing; a press refused is told to its
+   * own seat (a bot's never).
    */
   const bladeEvents: BladeEvent[] = [];
   function resolveBlades(dt: number): void {
     bladeEvents.length = 0;
     stepSwordBlades(entities as unknown as BladeHull[], ruleset.sword!, battleS, dt, bladeEvents);
     for (const event of bladeEvents) {
-      if (event.kind === 'clash') {
-        emit('tank_clash', { aId: event.aId, bId: event.bId, speedMps: event.speedMps, x: event.x, y: event.y, z: event.z });
-        continue;
-      }
-      const attacker = entityById.get(event.attackerId), target = entityById.get(event.targetId);
-      if (!attacker || !target) continue;
-      attacker.damage += event.damage;
-      recentDamage.record(target.id, attacker.id, battleS);
-      emit('tank_blade', { attackerId: attacker.id, targetId: target.id, damage: event.damage, zone: event.zone,
-        speedMps: event.speedMps, x: event.x, y: event.y, z: event.z });
-      if (event.killed) {
-        attacker.kills += 1;
-        emit('tank_destroyed', { id: target.id, killerId: attacker.id, cause: 'blade' });
+      switch (event.kind) {
+        case 'move':
+          emit('tank_move', { id: event.id, stance: event.stance, move: event.move, step: event.step, timeS: event.timeS });
+          continue;
+        case 'refused':
+          if (!entityById.get(event.id)?.bot) emit('tank_sword_refused', { id: event.id, reason: event.reason });
+          continue;
+        case 'clash':
+          emit('tank_clash', { aId: event.aId, bId: event.bId, speedMps: event.speedMps, x: event.x, y: event.y, z: event.z });
+          continue;
+        case 'parry':
+          emit('tank_parry', { attackerId: event.attackerId, defenderId: event.defenderId, broken: event.broken,
+            x: event.x, y: event.y, z: event.z });
+          continue;
+        case 'strike': {
+          const attacker = entityById.get(event.attackerId), target = entityById.get(event.targetId);
+          if (!attacker || !target) continue;
+          attacker.damage += event.damage;
+          recentDamage.record(target.id, attacker.id, battleS);
+          emit('tank_blade', { attackerId: attacker.id, targetId: target.id, damage: event.damage, zone: event.zone,
+            speedMps: event.speedMps, stance: event.stance, move: event.move, step: event.step,
+            x: event.x, y: event.y, z: event.z });
+          if (event.module && event.moduleState) {
+            emit('module_state', { id: target.id, module: event.module, state: event.moduleState, source: 'blade' });
+          }
+          if (event.killed) {
+            attacker.kills += 1;
+            emit('tank_destroyed', { id: target.id, killerId: attacker.id, cause: 'blade' });
+          }
+        }
       }
     }
   }

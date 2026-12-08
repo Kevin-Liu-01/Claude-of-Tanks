@@ -1,8 +1,58 @@
 /**
- * swordRules.ts — Sword Tanks' blade law as data (sword-tanks-281): the shape MatchRuleset.sword carries, apart from the
- * law itself (swordBlades.ts) so the rulesets, the mode controller and the Rooms Worker name it without the strike's
- * closure (the armour trace, the damage, the vehicle tables).
+ * swordRules.ts — Sword Tanks' blade law as data (sword-tanks-281; the moves, stances and stamina sword-combos-283): the
+ * shape MatchRuleset.sword carries, apart from the law itself (swordBlades.ts, swordMoves.ts) so the rulesets, the mode
+ * controller and the Rooms Worker name it without the strike's closure (the armour trace, the damage, the vehicle tables).
  */
+/** A key of a move's path, relative to the turret's lay: degrees left of it, degrees above the gun's lay, metres slid out
+ *  along the blade, and the flat's turn about the blade (drawn only). `t` is seconds from the move's start. */
+export interface SwordKey {
+  readonly t: number;
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly reach: number;
+  readonly roll: number;
+}
+
+/** One authored move (sword-combos-283): a windup that cannot strike, active frames that can, a recovery. */
+export interface SwordMove {
+  /** The move's name ('swipe', 'thrust' ...): its i18n key's tail and the receipts' label. */
+  readonly name: string;
+  readonly windupS: number;
+  readonly activeS: number;
+  readonly recoveryS: number;
+  /** Stamina the move takes when it starts. */
+  readonly cost: number;
+  /** The strike law's multiplier for this move. */
+  readonly power: number;
+  /** The path, keys in time order from 0 to windup + active + recovery. */
+  readonly keys: readonly SwordKey[];
+  /** A guard: its active frames parry an enemy's attack instead of striking. */
+  readonly guard?: boolean;
+  /** An attack that breaks a guard it meets (the defender is staggered instead of the attacker). */
+  readonly breaksGuard?: boolean;
+  /** A finisher ends the chain: no press chains from it. */
+  readonly finisher?: boolean;
+}
+
+/** A stance (slot 1, 2 or 3): its chain table. A sequence is the buttons pressed so far, `L` light and `H` heavy, the
+ *  first prefixed `f` (forward held) or `b` (back held) where the table names that opener. */
+export interface SwordStance {
+  readonly name: string;
+  readonly moves: readonly SwordMove[];
+  /** Sequence -> index into `moves`. */
+  readonly table: Readonly<Record<string, number>>;
+}
+
+/** Stamina, the mode's reload (sword-combos-283). */
+export interface SwordStamina {
+  readonly max: number;
+  /** Points a second, after `delayS` without a spend. */
+  readonly regenPerS: number;
+  readonly delayS: number;
+  /** The regen's multiplier with the engine yellow and red. */
+  readonly engineYellow: number;
+  readonly engineRed: number;
+}
 /** The mode's blade (MatchRuleset.sword). */
 export interface SwordRules {
   /** From the gun's trunnion (where the barrel was) to the tip (m), the same on every hull. */
@@ -11,7 +61,7 @@ export interface SwordRules {
   readonly guardM: number;
   /** Points traced along the exposed blade, guard to tip. */
   readonly samples: number;
-  /** The blade's traverse (°/s), the same on every hull whatever its turret's own. */
+  /** The turret's traverse (°/s) where no move commits it, the same on every hull whatever its turret's own. */
   readonly traverseDegS: number;
   /** The blade's elevation rate (°/s) and its limits (°). */
   readonly pitchDegS: number;
@@ -25,20 +75,46 @@ export interface SwordRules {
   readonly maxShare: number;
   /** The struck face's factor. */
   readonly zones: Readonly<Record<BladeZone, number>>;
-  /** A struck or clashed blade stands still this long (s). */
+  /** A strike's hit-stop: the striking move's clock and the turret stand still this long (s). */
   readonly stallS: number;
-  /** One blade strikes one hull once in this long (s). */
+  /** One move strikes one hull once; a blade strikes one hull no sooner than this after its last strike (s). */
   readonly rehitS: number;
   /** Two blades closer than this (m) clash; a pair clashes once in `clashCooldownS`. */
   readonly clashM: number;
   readonly clashCooldownS: number;
-  /** A clash throws each blade back this far (°) and shoves the hulls apart at this speed (m/s), split by mass. */
-  readonly clashReboundDeg: number;
+  /** A clash shoves the hulls apart at this speed (m/s), split by mass. */
   readonly clashShoveMps: number;
   /** Share of the strike's relative speed the struck hull takes as a shove (momentum conserved with the striker). */
   readonly knockShare: number;
   /** A sample that moved further than this in a tick (a respawn, a teleport) starts the blade's sweep afresh (m). */
   readonly maxSweepM: number;
+  /** The strike law's exponent on the speed over the floor (281: 2; 283's authored paths: 1, so where the blade lands
+   *  along its length still counts and a move's damage is predictable). */
+  readonly speedExponent: number;
+  /** The turret's traverse (°/s) while a move is committed (from its start to the end of its active frames). */
+  readonly commitDegS: number;
+  /** The stances, slot 1/2/3. */
+  readonly stances: readonly SwordStance[];
+  readonly stamina: SwordStamina;
+  /** A stance change takes this long (s): no move starts during it. */
+  readonly swapS: number;
+  /** A chained move's windup after the move before it struck (share of its own). */
+  readonly landedWindup: number;
+  /** A riposte's windup (the move after a parry; share of its own). */
+  readonly riposteWindup: number;
+  /** A parried attacker (or a broken guard) cannot move or aim for this long (s). */
+  readonly staggerS: number;
+  /** Stamina a parry gives the defender back, and a clash takes from both. */
+  readonly parryRefund: number;
+  readonly clashCost: number;
+  /** A strike of this share or more cuts short a target's move still in its windup. */
+  readonly flinchShare: number;
+  /** A strike's damage to the module under it: this many times its share of the module's hit points. */
+  readonly moduleShare: number;
+  /** A fire a strike starts (an engine or a fuel tank put out of action) burns this many ticks of the fire law. */
+  readonly fireTicks: number;
+  /** The throttle at a press that reads as forward or back held. */
+  readonly leanThrottle: number;
 }
 
 export type BladeZone = 'front' | 'side' | 'rear' | 'roof';

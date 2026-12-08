@@ -1,0 +1,268 @@
+/**
+ * swordMoves.ts — Sword Tanks' moves (sword-combos-283; owner 2026-12-08: "the goal shouldnt be you swing your turret
+ * yourself, it should be clicking, aiming, do swipe and slash and heavy hit and other move combinations if you know them
+ * well enough. switching from 1 2 3 can switch move types or varieites with the reloads being stamina"). The turret only
+ * aims; a press starts an authored move, a blade path relative to the turret's lay (yaw, pitch, reach) over a windup, its
+ * active frames and a recovery. A press inside the combo window chains the stance's next move. Stamina pays for moves.
+ *
+ * Pure, DOM-free and deterministic: the state is plain numbers and strings on the blade (BladeState, which the migration
+ * keyframe copies whole), stepped once a tick by stepSwordBlades on both drivers from the hull's presses. The path is
+ * piecewise linear between its keys, so a move's active frames sweep at an even rate and its damage is predictable.
+ */
+import type { SwordMove, SwordRules, SwordStance } from './swordRules.ts';
+
+/** A press: the button (1 light, 2 heavy) and the lean at the press (1 forward held, −1 back held, 0 neither). */
+export const SWORD_PRESS_LIGHT = 1;
+export const SWORD_PRESS_HEAVY = 2;
+
+/** The move fields of a hull's blade (swordBlades.ts BladeState carries them). */
+export interface SwordMoveState {
+  /** The stance (slot 0..2) and the seconds its swap still takes. */
+  stance: number;
+  swapS: number;
+  /** The move playing (index into the stance's moves; −1 none), its seconds in, its chain sequence ('L', 'LL', 'fL' ...). */
+  move: number;
+  moveT: number;
+  seq: string;
+  /** The chain step of the move playing (0 the opener). */
+  step: number;
+  /** Counts every move started: one move strikes one hull once. */
+  serial: number;
+  /** The pose the move started from (yaw°, pitch°, reach m): its windup blends from it. */
+  fromYaw: number;
+  fromPitch: number;
+  fromReach: number;
+  /** The windup's length this move (shortened after a landed strike or a parry). */
+  windupS: number;
+  /** A press buffered in the active frames (0 none, else SWORD_PRESS_*), played at the cancel point. */
+  buffered: number;
+  /** The move playing struck a hull; the last move parried one (the riposte). */
+  landed: boolean;
+  riposte: boolean;
+  stamina: number;
+  /** Seconds before stamina regenerates again. */
+  regenDelayS: number;
+  /** Seconds the hull cannot start a move or aim (a parried attack, a broken guard). */
+  staggerS: number;
+  /** The press the hull's actions handed in this tick (0 none) and its lean. */
+  press: number;
+  pressLean: number;
+  /** The pose this tick (degrees, degrees, metres, degrees): what the hit test and the drawn blade read. */
+  yaw: number;
+  pitch: number;
+  reach: number;
+  roll: number;
+  /** The aim is committed (a move from its start to the end of its active frames, or a stagger): the movement step's lay
+   *  turns at the commit rate (sim/movement.ts updateSwordLay). */
+  commit: boolean;
+}
+
+/** What a tick of the machine did, for the driver's events. */
+export interface SwordMoveStep {
+  /** A move started this tick (its index, chain step), or −1. */
+  started: number;
+  startedStep: number;
+  /** A press refused this tick: 'stamina', 'stagger', 'swap', or null. */
+  refused: 'stamina' | 'stagger' | 'swap' | null;
+}
+
+export function createSwordMoveState(rules: SwordRules): SwordMoveState {
+  return {
+    stance: 0, swapS: 0, move: -1, moveT: 0, seq: '', step: 0, serial: 0, fromYaw: 0, fromPitch: 0, fromReach: 0,
+    windupS: 0, buffered: 0, landed: false, riposte: false, stamina: rules.stamina.max, regenDelayS: 0, staggerS: 0,
+    press: 0, pressLean: 0, yaw: 0, pitch: 0, reach: 0, roll: 0, commit: false,
+  };
+}
+
+/**
+ * Hand a hull's press to its blade (the hull's actions step, sim/hullActions.ts; here, not in the blade law, so the
+ * actions step stays off the strike's closure): 1 light, 2 heavy; the lean is the throttle at the press past the rules'
+ * lean (1 forward, −1 back). The next stepSwordBlades plays or refuses it. A hull whose blade has not stepped yet (none
+ * before the mode's first step) drops it.
+ */
+export function pressSword(hull: { blade?: { moves: SwordMoveState } | null; input?: { throttle?: number } | null },
+  rules: SwordRules, press: number): void {
+  const moves = hull.blade?.moves;
+  if (!moves) return;
+  const throttle = hull.input?.throttle ?? 0;
+  moves.press = press;
+  moves.pressLean = throttle >= rules.leanThrottle ? 1 : throttle <= -rules.leanThrottle ? -1 : 0;
+}
+
+export function stanceOf(rules: SwordRules, state: SwordMoveState): SwordStance {
+  return rules.stances[state.stance] ?? rules.stances[0]!;
+}
+
+/** The move playing, or null. */
+export function currentMove(rules: SwordRules, state: SwordMoveState): SwordMove | null {
+  return state.move >= 0 ? stanceOf(rules, state).moves[state.move] ?? null : null;
+}
+
+/** The move playing is in its active frames (it can strike, or, a guard, parry). */
+export function moveActive(rules: SwordRules, state: SwordMoveState): boolean {
+  const move = currentMove(rules, state);
+  return !!move && state.moveT >= state.windupS && state.moveT < state.windupS + move.activeS;
+}
+
+const buttonOf = (press: number): string => (press === SWORD_PRESS_HEAVY ? 'H' : 'L');
+
+/** The table's move for a sequence chained on `prefix` (or opened): the exact sequence, else the button's opener. */
+function lookup(stance: SwordStance, prefix: string, press: number, lean: number): { seq: string; index: number } | null {
+  const button = buttonOf(press);
+  if (prefix) {
+    const seq = prefix + button;
+    const index = stance.table[seq];
+    if (index !== undefined) return { seq, index };
+  } else {
+    const leaned = lean > 0 ? `f${button}` : lean < 0 ? `b${button}` : '';
+    if (leaned) {
+      const index = stance.table[leaned];
+      if (index !== undefined) return { seq: leaned, index };
+    }
+  }
+  const index = stance.table[button];
+  return index === undefined ? null : { seq: button, index };
+}
+
+/** Spend stamina (the regen waits). */
+export function spendStamina(rules: SwordRules, state: SwordMoveState, points: number): void {
+  state.stamina = Math.max(0, state.stamina - points);
+  state.regenDelayS = rules.stamina.delayS;
+}
+
+function start(rules: SwordRules, state: SwordMoveState, stance: SwordStance, seq: string, index: number, step: number): void {
+  const move = stance.moves[index]!;
+  spendStamina(rules, state, move.cost);
+  const scale = state.riposte ? rules.riposteWindup : state.landed && step > 0 ? rules.landedWindup : 1;
+  state.windupS = move.windupS * scale;
+  state.fromYaw = state.yaw; state.fromPitch = state.pitch; state.fromReach = state.reach;
+  state.move = index;
+  state.moveT = 0;
+  state.seq = seq;
+  state.step = step;
+  state.serial++;
+  state.buffered = 0;
+  state.landed = false;
+  state.riposte = false;
+}
+
+/** End the move playing (its recovery done, or cut short by a clash, a parry or a flinch); the chain ends with it. */
+export function endMove(state: SwordMoveState): void {
+  state.move = -1;
+  state.moveT = 0;
+  state.seq = '';
+  state.step = 0;
+  state.buffered = 0;
+}
+
+/** The path's value at `t` seconds into the move's own timeline (keys piecewise linear). */
+function pathAt(move: SwordMove, t: number, out: { yaw: number; pitch: number; reach: number; roll: number }): void {
+  const keys = move.keys;
+  let i = 0;
+  while (i < keys.length - 2 && t > keys[i + 1]!.t) i++;
+  const a = keys[i]!, b = keys[Math.min(i + 1, keys.length - 1)]!;
+  const span = b.t - a.t;
+  const f = span > 1e-9 ? Math.max(0, Math.min(1, (t - a.t) / span)) : 1;
+  out.yaw = a.yaw + (b.yaw - a.yaw) * f;
+  out.pitch = a.pitch + (b.pitch - a.pitch) * f;
+  out.reach = a.reach + (b.reach - a.reach) * f;
+  out.roll = a.roll + (b.roll - a.roll) * f;
+}
+
+const _pose = { yaw: 0, pitch: 0, reach: 0, roll: 0 };
+
+/**
+ * The pose at `moveT` into a move: its windup is the authored windup stretched to this move's length and blended from the
+ * pose the move started at, so a chained move picks the blade up where the last one left it.
+ */
+export function movePose(move: SwordMove, state: SwordMoveState, out: SwordMoveState): void {
+  const t = state.moveT;
+  let authored: number;
+  let blend = 0;
+  if (t < state.windupS) {
+    authored = state.windupS > 1e-9 ? (t / state.windupS) * move.windupS : move.windupS;
+    blend = state.windupS > 1e-9 ? 1 - t / state.windupS : 0;
+  } else {
+    authored = move.windupS + (t - state.windupS);
+  }
+  pathAt(move, authored, _pose);
+  if (blend > 0) {
+    // the authored path's first key is where its windup starts from: the blade comes from where it was instead
+    const k0 = move.keys[0]!;
+    _pose.yaw += (state.fromYaw - k0.yaw) * blend;
+    _pose.pitch += (state.fromPitch - k0.pitch) * blend;
+    _pose.reach += (state.fromReach - k0.reach) * blend;
+  }
+  out.yaw = _pose.yaw; out.pitch = _pose.pitch; out.reach = _pose.reach; out.roll = _pose.roll;
+}
+
+/**
+ * One tick of a hull's moves: the timers and stamina, the stance its controls ask for, the press, the move's clock and the
+ * pose. `stanceSlot` is the slot the controls ask for (raw 0..2); `stalled` holds the move's clock (a strike's hit-stop);
+ * `regenScale` is the engine's (1 sound). Returns what started or was refused.
+ */
+export function stepSwordMoves(rules: SwordRules, state: SwordMoveState, stanceSlot: number, stalled: boolean,
+  regenScale: number, dt: number, out: SwordMoveStep): SwordMoveStep {
+  out.started = -1; out.startedStep = 0; out.refused = null;
+  // timers and stamina
+  state.staggerS = Math.max(0, state.staggerS - dt);
+  state.swapS = Math.max(0, state.swapS - dt);
+  if (state.regenDelayS > 0) state.regenDelayS = Math.max(0, state.regenDelayS - dt);
+  else state.stamina = Math.min(rules.stamina.max, state.stamina + rules.stamina.regenPerS * regenScale * dt);
+  // the stance: a change waits for the move playing to end, and takes the swap
+  const slot = Math.max(0, Math.min(rules.stances.length - 1, stanceSlot | 0));
+  if (slot !== state.stance && state.move < 0) {
+    state.stance = slot;
+    state.swapS = rules.swapS;
+    state.seq = '';
+    state.landed = false;
+  }
+  const stance = stanceOf(rules, state);
+  const press = state.press, lean = state.pressLean;
+  state.press = 0; state.pressLean = 0;
+  let move = currentMove(rules, state);
+  if (press) {
+    if (move) {
+      const cancelAt = state.windupS + move.activeS;
+      // the combo window: buffered through the active frames, chained at once in the recovery; a finisher chains nothing
+      if (state.moveT >= state.windupS && !move.finisher) {
+        if (state.moveT < cancelAt) state.buffered = press;
+        else chain(press);
+      }
+    } else if (state.staggerS > 0) out.refused = 'stagger';
+    else if (state.swapS > 0) out.refused = 'swap';
+    else {
+      const next = lookup(stance, '', press, lean);
+      if (next) {
+        if (state.stamina >= stance.moves[next.index]!.cost) {
+          start(rules, state, stance, next.seq, next.index, 0);
+          out.started = next.index; out.startedStep = 0;
+        } else out.refused = 'stamina';
+      }
+    }
+  }
+  move = currentMove(rules, state);
+  if (move && !stalled) {
+    const before = state.moveT;
+    state.moveT += dt;
+    const cancelAt = state.windupS + move.activeS;
+    // the cancel point: a buffered press plays the chain's next move instead of the recovery
+    if (state.buffered && before < cancelAt && state.moveT >= cancelAt) chain(state.buffered);
+    move = currentMove(rules, state);
+    if (move && state.moveT >= state.windupS + move.activeS + move.recoveryS) { endMove(state); move = null; }
+  }
+  if (move) movePose(move, state, state);
+  else { state.yaw = 0; state.pitch = 0; state.reach = 0; state.roll = 0; }
+  state.commit = state.staggerS > 0 || (!!move && state.moveT < state.windupS + move.activeS);
+  return out;
+
+  function chain(p: number): void {
+    state.buffered = 0;
+    const next = lookup(stance, state.seq, p, 0);
+    if (!next) return;
+    if (state.stamina < stance.moves[next.index]!.cost) { out.refused = 'stamina'; return; }
+    const step = next.seq === state.seq + buttonOf(p) ? state.step + 1 : 0;
+    start(rules, state, stance, next.seq, next.index, step);
+    out.started = next.index; out.startedStep = step;
+  }
+}

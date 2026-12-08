@@ -23,6 +23,8 @@ import { pressSelfRight, requestHullAirSpin, requestHullTurbo, type TurboHull } 
 import { AIR_STRIKE_BITS, PLAYER_ACTION_BITS } from './playerActions.ts';
 import { requestTankSelfRight } from './rollover.ts';
 import { activateSpecialAction } from './specialActions.ts';
+import { pressSword, SWORD_PRESS_HEAVY, SWORD_PRESS_LIGHT, type SwordMoveState } from './swordMoves.ts';
+import type { SwordRules } from './swordRules.ts';
 
 type ActionHull = Parameters<typeof requestAuxiliary>[0] & NonNullable<Parameters<typeof activateSpecialAction>[0]> & {
   id: string;
@@ -34,6 +36,9 @@ type ActionHull = Parameters<typeof requestAuxiliary>[0] & NonNullable<Parameter
   consumables?: ConsumableState;
   modeGravityScale?: number;
   modeJumpMps?: number | null;
+  /** Sword Tanks' blade law (sword-combos-283): its presses are the blade's moves. */
+  modeSword?: SwordRules | null;
+  blade?: { moves: SwordMoveState } | null;
 } & TurboHull;
 
 type ConsumableUse = ReturnType<typeof useConsumableSlotRule>;
@@ -115,6 +120,12 @@ export function applyHullActions<Hull extends ActionHull>(entity: Hull, host: Hu
   // the air spin's own key and tiles: a dodge, never a jump (flip-boost-276: on the ground a hop into the flip or roll)
   if (bits & PLAYER_ACTION_BITS.AIR_SPIN && requestHullAirSpin(entity, timeS)) host.airSpun?.(entity);
   if (bits & PLAYER_ACTION_BITS.TURBO && requestHullTurbo(entity, timeS)) host.turboed?.(entity);
+  // Sword Tanks (sword-combos-283): an attack pressed is handed to the blade, whose step plays or refuses it (a heavy
+  // press pressed with a light one in a tick wins: the rarer, dearer intent)
+  if (entity.modeSword && bits & (PLAYER_ACTION_BITS.SWORD_LIGHT | PLAYER_ACTION_BITS.SWORD_HEAVY)) {
+    pressSword(entity, entity.modeSword,
+      bits & PLAYER_ACTION_BITS.SWORD_HEAVY ? SWORD_PRESS_HEAVY : SWORD_PRESS_LIGHT);
+  }
   for (let slot = 0; slot < CONSUMABLE_SLOTS; slot++) {
     if (!(bits & (1 << slot))) continue;
     if (!host.consumables) { host.consumable?.(entity, slot, null); continue; }

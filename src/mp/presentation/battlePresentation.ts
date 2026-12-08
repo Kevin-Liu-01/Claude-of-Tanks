@@ -1735,11 +1735,25 @@ export function createBattlePresentation({
       case 'tank_blade':
         bus.emit('tank:blade', {
           attackerId: payload.attackerId, targetId: payload.targetId, damage: payload.damage, zone: payload.zone,
-          speedMps: payload.speedMps, pos: [payload.x, payload.y, payload.z], timeS: payload.timeS ?? null,
+          speedMps: payload.speedMps, stance: payload.stance ?? null, move: payload.move ?? null, step: payload.step ?? null,
+          pos: [payload.x, payload.y, payload.z], timeS: payload.timeS ?? null,
         });
         return;
       case 'tank_clash':
         bus.emit('tank:clash', { aId: payload.aId, bId: payload.bId, speedMps: payload.speedMps, pos: [payload.x, payload.y, payload.z] });
+        return;
+      // Sword Tanks' moves (sword-combos-283): a move started (the drawn blade plays its path from its start), an attack
+      // parried or a guard broken, and the own seat's press refused
+      case 'tank_move':
+        bus.emit('tank:move', { id: payload.id, stance: payload.stance, move: payload.move, step: payload.step,
+          timeS: payload.timeS });
+        return;
+      case 'tank_parry':
+        bus.emit('tank:parry', { attackerId: payload.attackerId, defenderId: payload.defenderId, broken: payload.broken,
+          pos: [payload.x, payload.y, payload.z] });
+        return;
+      case 'tank_sword_refused':
+        if (payload.id === own?.id) bus.emit('tank:swordRefused', { id: payload.id, reason: payload.reason });
         return;
       case 'tank_impact': {
         // impact physics (2026-09-25): a crash or a hard landing the authority priced — the solo bus shape

@@ -2760,6 +2760,8 @@ playerBattleActions = createPlayerBattleActions({
   },
   // (death-flow-275 R7) hold the scuttle key to destroy the tank
   scuttle: { bit: PLAYER_ACTION_BITS.SCUTTLE, holdS: SCUTTLE_HOLD_S },
+  // (sword-combos-283) Sword Tanks' light and heavy attacks
+  sword: { light: PLAYER_ACTION_BITS.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS.SWORD_HEAVY },
   strikes: { kinds: AIR_STRIKE_KINDS, bit: (kind) => AIR_STRIKE_BITS[kind],
     blocker: (air, kind, rangeM) => strikeCallBlocker(AIR_SUPPORT_RULES, air, kind, rangeM) },
   rules: replayRecorder.wrapRules({
