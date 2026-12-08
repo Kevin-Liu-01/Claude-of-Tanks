@@ -2,6 +2,13 @@
 // Kevin B. Liu — the main gun's depression by turret yaw, measured (release 227).
 //   node tools/gun-depression-sweep.mjs --ids=<id,...> [--keep=0.026] [--tol=0.35] [--no-suit] [--barrel]
 //   node tools/gun-depression-sweep.mjs --envelope=<sweep.json,...> [--keep-published] [--tol=0.35]
+//   node tools/gun-depression-sweep.mjs --rows --ids=<id,...> [--no-suit] [--barrel] > rows.jsonl
+//   node tools/gun-depression-sweep.mjs --rows-diff=<before.jsonl>,<after.jsonl>
+// --rows (gun-collar-fleet-280, Main 2026-12-08) prints instead each id's clearance rows (gunHullRows in
+// src/vehicles/gunHullRows.test-support.mjs: every whole degree of yaw at the published stop, at level and at full
+// elevation, the clearance in mm to 1 place and the nearest hull mesh) and the worst. --rows-diff compares two such runs id
+// by id at that precision and exits 1 when a row came closer, a pose moved (the curve changed) or an id is missing: a part
+// moved on the gun or the hull passes only when no row is closer. Turret-borne guns only, like the sweep.
 // For each id, at every absolute turret yaw 0..180 degrees (both sides; the worse side counts), the lowest gun pitch at
 // which the whole gun keeps --keep metres from its hull (src/vehicles/gunHullClearance.test-support.mjs: every gun mesh,
 // the recoiling parts in battery and at 0.135 m, against every hull mesh). The pitch is scanned down from full elevation
@@ -27,8 +34,10 @@ import { betweenBuilds } from './build-loop-yield.mjs';
 const arg = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const ids = uniqueIds(arg('ids', '').split(',').filter(Boolean)), envelope = arg('envelope', '').split(',').filter(Boolean);
 const keep = Number(arg('keep', '.026')), tol = Number(arg('tol', '.35')), BARREL = process.argv.includes('--barrel');
-if (!(ids.length || envelope.length) || !(keep > 0) || !(tol > 0)) {
-  console.error('usage: node tools/gun-depression-sweep.mjs --ids=<id,...> [--keep=0.026] [--tol=0.35] | --envelope=<sweep.json,...>');
+const ROWS = process.argv.includes('--rows'), rowsDiff = arg('rows-diff', '').split(',').filter(Boolean);
+if (!(ids.length || envelope.length || rowsDiff.length === 2) || !(keep > 0) || !(tol > 0)) {
+  console.error('usage: node tools/gun-depression-sweep.mjs --ids=<id,...> [--keep=0.026] [--tol=0.35] [--rows] | --envelope=<sweep.json,...>'
+    + ' | --rows-diff=<before.jsonl>,<after.jsonl>');
   process.exit(2);
 }
 const DEG = Math.PI / 180, round2 = (x) => Math.round(x * 100) / 100;
@@ -106,11 +115,34 @@ if (envelope.length) {
   }
   console.log(JSON.stringify({ id, envelope, depressionDeg: -front, curve: fitCurve(floors, front) }));
 }
-// the probe builds tanks: loaded only when there are tanks to measure (an --envelope fit needs no fleet)
+// the probe builds tanks: loaded only when there are tanks to measure (an --envelope fit or a --rows-diff needs no fleet)
 const { gunHullProbe } = ids.length ? await import('../src/vehicles/gunHullClearance.test-support.mjs') : {};
+const { gunHullRows, gunHullRowsCloser } = ROWS || rowsDiff.length ? await import('../src/vehicles/gunHullRows.test-support.mjs') : {};
+if (rowsDiff.length === 2) {
+  const load = (file) => new Map(readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).map((r) => [r.id, r]));
+  const [A, B] = rowsDiff.map(load);
+  let failed = false;
+  for (const id of new Set([...A.keys(), ...B.keys()])) {
+    const a = A.get(id), b = B.get(id);
+    if (!a || !b) { failed = true; console.log(JSON.stringify({ id, missing: a ? rowsDiff[1] : rowsDiff[0] })); continue; }
+    const { poses, closer, changed } = gunHullRowsCloser(a.rows, b.rows);
+    failed ||= poses.length > 0 || closer.length > 0;
+    console.log(JSON.stringify({ id, rows: a.rows.length, poses: poses.length, closer: closer.length, changed: changed.length,
+      worst: [a.worst, b.worst], sample: (poses.length ? poses : closer.length ? closer : changed).slice(0, 4) }));
+  }
+  process.exitCode = failed ? 1 : 0;
+}
 for (const id of ids) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
   const t0 = Date.now(), probe = gunHullProbe(id, { suit: !process.argv.includes('--no-suit') });
+  if (ROWS) {
+    try {
+      const rows = gunHullRows(probe, probe.spec, BARREL ? 'barrel' : 'all');
+      const worst = rows.reduce((w, r) => (r[2] !== null && (w === null || r[2] < w[2]) ? r : w), null);
+      console.log(JSON.stringify({ id, worst, rows, seconds: Math.round((Date.now() - t0) / 1000) }));
+    } finally { probe.dispose(); }
+    continue;
+  }
   try {
     const floors = [], curveFloors = [], parts = {}, blockedAtElevation = [], mountConflicts = [];
     const deg = (x) => (x === Infinity ? round2(probe.elevation / DEG) : round2(x / DEG));
