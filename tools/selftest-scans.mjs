@@ -91,6 +91,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/pad/padPhoneHalf.selftest.mjs': lists('src/**/*.ts'),
   'src/mp/host/worldCollision.selftest.mjs': lists('server/world-collision-manifests/*.json'),
   'src/mp/host/worldCollisionMobileTier.selftest.mjs': lists('server/world-collision-manifests/*.json'),
+  // pose-continuity-282: every authority and actor module, for an emitted event kind with no release class
+  'src/mp/match/events.selftest.mjs': lists('src/sim/**/*.ts', 'server/match/**/*.ts'),
   'src/mp/room/roomWorkerProgram.selftest.mjs': lists('cloudflare/rooms/src/*.ts'),
   'src/mp/room/roomSizeRules.selftest.mjs': lists('cloudflare/rooms/src/*.ts'),
   // vehicle-count-278: every public surface's stated vehicle count against the roster

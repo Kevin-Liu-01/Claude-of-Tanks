@@ -4,6 +4,7 @@
     "tools/selftest-suites.mjs": "the receipt registry: every new receipt adds its line here (AGENTS.md), so a bump per lane would only conflict"
   },
   "files": {
+    "server/match/matchActor.ts": {"start":1522,"why":"pose-continuity-282: the actor refreshes a held row whose drawn pose left the entity's (heldRowDiverged), reading the true pose from lag compensation's ring and counting the refreshes in the interest stats"},
     "src/audio/audioEngine.ts": {"start":4488},
     "src/engine/cameraRig.ts": {"start":2911},
     "src/engine/deviceDiag.ts": {"start":1623},
