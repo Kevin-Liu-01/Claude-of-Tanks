@@ -1,6 +1,6 @@
 // swordBots.test-support — one whole Sword Tanks match of ten bots on the authority (sword-tanks-281), run in its own
 // process by swordBots.selftest (a bot run after another world build in the same process diverges: one clean process a
-// match). Prints one JSON line: how the match ended, the strikes, clashes and kills by cause, and which tanks never
+// match). Prints one JSON line: how the match ended, the moves, strikes, clashes, parries and kills by cause, and which tanks never
 // landed a strike, the longest any live hull stayed stranded and every ring-out's credit. Usage:
 // node server/swordBots.test-support.mjs <map> <seed> [control|nostrand]
 // `control` hides the blade from the bots' brains (the movement still lays it): the melee layer (game/botSword.ts) off.
@@ -34,7 +34,7 @@ if (control === 'control') {
   }
 }
 const inputs = new Map();
-const out = { mapId, seed, control: control ?? null, endedS: 0, result: null, reason: null, strikes: 0, clashes: 0, kills: {}, firstMeetS: null,
+const out = { mapId, seed, control: control ?? null, endedS: 0, result: null, reason: null, strikes: 0, clashes: 0, parries: 0, moves: 0, kills: {}, firstMeetS: null,
   maxStrandS: 0, strandedHull: null, maxWedgeS: 0, wedgedHull: null, ringouts: 0, ringoutMiscredits: [] };
 /** Each live hull's wedge spell measured here (no enemy within the law's wedgeClearM, not wedgeM from where it began):
  *  sampled on whole seconds, so it reads a spell longer than the mode's own looks may (the control's measure). */
@@ -53,6 +53,8 @@ for (; tick < limitTicks && !match.result; tick++) {
     const nowS = tick / 60;
     if (event.type === 'tank_blade') { out.strikes++; hitters.add(event.attackerId); blow(event.targetId, event.attackerId, nowS); }
     else if (event.type === 'tank_clash') out.clashes++;
+    else if (event.type === 'tank_parry') out.parries++;
+    else if (event.type === 'tank_move') out.moves++;
     else if (event.type === 'tank_ram') {
       if (event.damageB > 0) blow(event.bId, event.aId, nowS);
       if (event.damageA > 0) blow(event.aId, event.bId, nowS);

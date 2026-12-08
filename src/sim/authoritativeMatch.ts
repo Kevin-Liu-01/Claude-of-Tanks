@@ -2941,7 +2941,8 @@ export function createAuthoritativeMatch({
     if (eventType === 'tank_ram') return canObserveRam(viewer, event);
     // an airstrike's round bursts where its aircraft or battery put it, not where its caller stands: every viewer sees it
     if (eventType === 'shell_impact' && typeof event.strikeId === 'number') return true;
-    for (const id of [event.id, event.shooterId, event.targetId, event.killerId, event.aId, event.bId]) {
+    // (a parry names its two hulls attackerId and defenderId: sword-combos-283; without them no viewer saw one)
+    for (const id of [event.id, event.shooterId, event.targetId, event.killerId, event.aId, event.bId, event.attackerId, event.defenderId]) {
       if (id && canObserveEntity(viewer, String(id))) return true;
     }
     return eventType === 'match_ended';

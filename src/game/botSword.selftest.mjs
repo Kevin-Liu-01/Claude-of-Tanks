@@ -6,14 +6,14 @@
 //   - the skill: a hard bot plays its combo through (pressing in the active frames, chained at the cancel point), a
 //     normal bot chains two, an easy bot single-hits;
 //   - stamina: under the floor, or short of the combo's price, no opener (the drive stands off);
-//   - the guard: a hard bot guards an enemy windup laid on it, at about its chance; an easy bot never; a windup aimed
-//     elsewhere is no threat;
+//   - the guard: a hard bot guards an enemy attack about to swing at it, at about its chance; an easy bot never; a windup
+//     aimed elsewhere, or just begun, is not the moment;
 //   - the forward thrust from just outside reach, driving in; nothing while the lay is off the target;
 //   - stateless: the same hulls and clock make the same choice; the drive stands off when told to.
 // Whole matches: server/swordBots.selftest.mjs.
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { BOT_SWORD, BOT_SWORD_COMBOS, swordCombo, swordDrive, swordFight, swordStance } from './botSword.ts';
+import { BOT_SWORD, BOT_SWORD_COMBOS, hullGap, swordCombo, swordDrive, swordFight, swordStance } from './botSword.ts';
 import { SWORD_TANKS_SWORD as RULES } from '../sim/matchRuleset.ts';
 import { createSwordMoveState, pressSword, stepSwordMoves } from '../sim/swordMoves.ts';
 
@@ -96,12 +96,12 @@ function duel(skill, seconds = 6, id = 'bot-7') {
 
 // ---- the guard --------------------------------------------------------------------------------------------------------
 {
-  const guards = (skill, aimAway = false) => {
+  const guards = (skill, aimAway = false, moveT = 0.12) => {
     let n = 0;
     for (let serial = 0; serial < 200; serial++) {
       const me = hull('bot-1', 0, 0, 0), them = hull('enemy', 0, 6, Math.PI, { state: { turretYaw: aimAway ? 1.2 : 0 } });
       const m = them.blade.moves;
-      m.move = 0; m.moveT = 0.05; m.windupS = 0.16; m.serial = serial; m.stance = 0;
+      m.move = 0; m.moveT = moveT; m.windupS = 0.16; m.serial = serial; m.stance = 0; m.seq = 'L';
       const o = out();
       if (swordFight(me, them, RULES, 1, skill, BITS, o) === 'guard') {
         assert.equal(o.actionBits, BITS.heavy); assert.equal(o.throttle, -1, 'the guard is S + RMB');
@@ -114,6 +114,7 @@ function duel(skill, seconds = 6, id = 'bot-7') {
   assert.ok(hard > 200 * BOT_SWORD.guardChance * 0.75 && hard < 200 * BOT_SWORD.guardChance * 1.25, `a hard bot guards about ${BOT_SWORD.guardChance} of windups (${hard}/200)`);
   assert.equal(guards(0), 0, 'an easy bot never guards');
   assert.equal(guards(1, true), 0, 'a windup aimed elsewhere is no threat');
+  assert.equal(guards(1, false, 0.02), 0, 'a windup just begun is not yet the moment (the guard would close before the blow)');
   // the guard it presses plays: S + RMB is the stance's bH
   const me = hull('g', 0, 0, 0);
   me.input.throttle = -1; pressSword(me, RULES, 2);
@@ -124,8 +125,10 @@ function duel(skill, seconds = 6, id = 'bot-7') {
 
 // ---- the thrust from outside reach, and the lay ----------------------------------------------------------------------
 {
-  const reach = RULES.guardM + RULES.lengthM + BOT_SWORD.hullHalfM;
-  const me = hull('a', 0, 0, 0, { state: { speed: 6 } }), far = hull('b', 0, reach + 1.5, 0);
+  // the gap to the target's hull (its stern toward the bot: half a default hull length off its centre) past the reach
+  const reach = RULES.guardM + RULES.lengthM - BOT_SWORD.reachMarginM;
+  const me = hull('a', 0, 0, 0, { state: { speed: 6 } }), far = hull('b', 0, BOT_SWORD.defaultLengthM / 2 + reach + 1, 0);
+  assert.ok(Math.abs(hullGap(me, far) - (reach + 1)) < 1e-9, 'the gap is to the hull, not its centre');
   const o = out();
   assert.equal(swordFight(me, far, RULES, 1, 1, BITS, o), 'lunge', 'just outside reach, driving in: the forward thrust');
   assert.equal(o.throttle, 1);

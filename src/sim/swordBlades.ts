@@ -365,6 +365,24 @@ function solid(rules: SwordRules, blade: BladeState): 'attack' | 'guard' | null 
   return currentMove(rules, blade.moves)!.guard ? 'guard' : 'attack';
 }
 
+/** An attack meets a guard: parried (the attacker staggered, the defender's stamina part refunded and its next move a
+ *  riposte), or, a guard-breaking move, the guard broken (the defender staggered, the attack plays on). */
+function parry(rules: SwordRules, attacker: BladeHull, defender: BladeHull, x: number, y: number, z: number): BladeParry {
+  const atk = attacker.blade!.moves, def = defender.blade!.moves;
+  const broken = currentMove(rules, atk)!.breaksGuard === true;
+  if (broken) {
+    endMove(def);
+    def.staggerS = rules.staggerS;
+  } else {
+    endMove(atk);
+    atk.staggerS = rules.staggerS;
+    endMove(def);
+    def.stamina = Math.min(rules.stamina.max, def.stamina + rules.parryRefund);
+    def.riposte = true;
+  }
+  return { kind: 'parry', attackerId: attacker.id, defenderId: defender.id, broken, x, y, z };
+}
+
 /**
  * One tick of every blade: its moves (the press, the clock, the pose, the stamina), then where blades meet, then the
  * strikes, then remember this tick's sweep. `hulls` in roster order; events are appended to `out` in a fixed order (moves
@@ -457,19 +475,7 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
           out.push({ kind: 'clash', aId: a.id, bId: b.id, speedMps, x: _w.x, y: _w.y, z: _w.z });
         } else {
           const [attacker, defender] = kindA === 'attack' ? [a, b] : [b, a];
-          const atk = attacker.blade!.moves, def = defender.blade!.moves;
-          const broken = currentMove(rules, atk)!.breaksGuard === true;
-          if (broken) {
-            endMove(def);
-            def.staggerS = rules.staggerS;
-          } else {
-            endMove(atk);
-            atk.staggerS = rules.staggerS;
-            endMove(def);
-            def.stamina = Math.min(rules.stamina.max, def.stamina + rules.parryRefund);
-            def.riposte = true;
-          }
-          out.push({ kind: 'parry', attackerId: attacker.id, defenderId: defender.id, broken, x: _w.x, y: _w.y, z: _w.z });
+          out.push(parry(rules, attacker, defender, _w.x, _w.y, _w.z));
         }
         break;
       }
@@ -507,6 +513,16 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
         bestNx = flat > 1e-6 ? fx / flat : 0; bestNz = flat > 1e-6 ? fz / flat : 0;
       }
       if (!best || bestI < 0) continue;
+      // the guard's window: the target's guard up and the attacker on the side it faces parries what would strike
+      if (b.blade && solid(rules, b.blade) === 'guard') {
+        const lay = b.state.yaw + b.state.turretYaw;
+        const off = detMath.atan2(a.state.pos.x - b.state.pos.x, a.state.pos.z - b.state.pos.z) - lay;
+        if (Math.abs(detMath.atan2(detMath.sin(off), detMath.cos(off))) <= rules.guardConeDeg * Math.PI / 180) {
+          _met.add(pairKey(a.id, b.id));
+          out.push(parry(rules, a, b, best.point.x, best.point.y, best.point.z));
+          continue;
+        }
+      }
       const zone = zoneOf(best, b.state.yaw, b.state.visualPitch, b.state.visualRoll);
       const share = bladeShare(rules, bestSpeed, zone, moveA.power * bladeCondition(a));
       if (share <= 0) continue;

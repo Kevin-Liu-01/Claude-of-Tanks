@@ -1381,7 +1381,7 @@ export const SWORD_TANKS_SWORD: SwordRules = Object.freeze({
   stallS: 0.1, rehitS: 0.3, clashM: 0.3, clashCooldownS: 0.3, clashShoveMps: 3, knockShare: 0.35,
   maxSweepM: 12, commitDegS: 30, stances: SWORD_STANCES,
   stamina: Object.freeze({ max: 100, regenPerS: 25, delayS: 0.6, engineYellow: 0.6, engineRed: 0.3 }),
-  swapS: 0.5, landedWindup: 0.6, riposteWindup: 0.5, staggerS: 0.6, parryRefund: 10, clashCost: 8, flinchShare: 0.06,
+  swapS: 0.5, landedWindup: 0.6, riposteWindup: 0.5, staggerS: 0.6, parryRefund: 10, guardConeDeg: 75, clashCost: 8, flinchShare: 0.06,
   moduleShare: 3, fireTicks: 10, leanThrottle: 0.5,
 });
 

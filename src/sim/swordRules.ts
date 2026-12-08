@@ -107,6 +107,10 @@ export interface SwordRules {
   /** Stamina a parry gives the defender back, and a clash takes from both. */
   readonly parryRefund: number;
   readonly clashCost: number;
+  /** A guard up parries an attack that would strike its hull from within this of its lay (degrees, either side): the
+   *  guard is a window on the side it faces, not only a blade the attack must meet (a swipe at a hull alongside reaches
+   *  its plates before it crosses a guard held toward the attacker: 32 guards, no parry in the 283 match probe). */
+  readonly guardConeDeg: number;
   /** A strike of this share or more cuts short a target's move still in its windup. */
   readonly flinchShare: number;
   /** A strike's damage to the module under it: this many times its share of the module's hit points. */

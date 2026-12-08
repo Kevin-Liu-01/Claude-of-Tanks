@@ -61,7 +61,7 @@ const SABRE_RISING = move('rising', { windupS: 0.12, activeS: 0.24, recoveryS: 0
   from: { yaw: -50, pitch: -15, roll: 45 }, to: { yaw: 10, pitch: 35, roll: 45 } });
 const SABRE_WHIRL = move('whirl', { windupS: 0.2, activeS: 0.5, recoveryS: 0.4, cost: 34, power: 0.8,
   from: { yaw: 40, pitch: 2, roll: 90 }, to: { yaw: -320, pitch: 2, roll: 90 }, rest: { yaw: -360 }, finisher: true });
-const SABRE_GUARD = move('guard', { windupS: 0.06, activeS: 0.35, recoveryS: 0.2, cost: 10, power: 0,
+const SABRE_GUARD = move('guard', { windupS: 0.06, activeS: 0.45, recoveryS: 0.2, cost: 10, power: 0,
   from: { yaw: 0, pitch: 12, reach: -0.8, roll: 90 }, to: { yaw: 0, pitch: 12, reach: -0.8, roll: 90 }, guard: true });
 
 export const SWORD_SABRE = stance('sabre', [
@@ -82,7 +82,7 @@ const RAPIER_FLECHE_OPEN = move('fleche', { windupS: 0.14, activeS: 0.16, recove
   from: { reach: -0.5 }, to: { reach: 2.5 } });
 const RAPIER_RIPOSTE = move('riposte', { windupS: 0.1, activeS: 0.12, recoveryS: 0.22, cost: 12, power: 1.3,
   from: { pitch: 8, reach: -0.4 }, to: { pitch: 2, reach: 2 } });
-const RAPIER_GUARD = move('guard', { windupS: 0.04, activeS: 0.3, recoveryS: 0.16, cost: 8, power: 0,
+const RAPIER_GUARD = move('guard', { windupS: 0.04, activeS: 0.4, recoveryS: 0.16, cost: 8, power: 0,
   from: { pitch: 12, reach: -0.8, roll: 90 }, to: { pitch: 12, reach: -0.8, roll: 90 }, guard: true });
 
 export const SWORD_RAPIER = stance('rapier', [
@@ -103,7 +103,7 @@ const GREAT_HAMSTRING = move('hamstring', { windupS: 0.2, activeS: 0.3, recovery
   from: { yaw: 70, pitch: -15, roll: 90 }, to: { yaw: -70, pitch: -15, roll: 90 }, finisher: true });
 const GREAT_CHARGE = move('charge', { windupS: 0.25, activeS: 0.2, recoveryS: 0.45, cost: 28, power: 2,
   from: { reach: -0.6 }, to: { reach: 2.2 } });
-const GREAT_GUARD = move('guard', { windupS: 0.1, activeS: 0.4, recoveryS: 0.26, cost: 12, power: 0,
+const GREAT_GUARD = move('guard', { windupS: 0.1, activeS: 0.5, recoveryS: 0.26, cost: 12, power: 0,
   from: { pitch: 14, reach: -0.6, roll: 90 }, to: { pitch: 14, reach: -0.6, roll: 90 }, guard: true });
 
 export const SWORD_GREATSWORD = stance('greatsword', [

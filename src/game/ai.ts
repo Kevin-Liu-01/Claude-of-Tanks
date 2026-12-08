@@ -7186,7 +7186,10 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
     // Sword Tanks (sword-tanks-281): the blade's reach is a hull's length, so only the brake short of a ram holds; the
     // swerve off the line at noRamM kept the hunters 9-20 m off (the bot-match probe: 18 pair-seconds inside 9 m of 298
     // inside 20 m)
-    if (entity.modeSword && ramGap > stopM + RUSH_DRIVE.brakeGapM) return;
+    // ... and a hull creeping in (sword-combos-283) is no ram: the sword drive comes alongside its target at a walk, and
+    // the back-off reversed it out of the blade's reach every time the target stood in its lane (the match probe: hulls
+    // held 6-8 m off, throttle -0.5)
+    if (entity.modeSword && (ramGap > stopM + RUSH_DRIVE.brakeGapM || Math.abs(speed) <= BOT_SWORD.creepMps)) return;
     ramHoldOffs++;
     // a rusher held off the hull its orbit circles turns off the line the way its drive already turns (the orbit's
     // side), never against it (268, item 10): the hold-off's own side (away from the hull's offset) fought the orbit's turn

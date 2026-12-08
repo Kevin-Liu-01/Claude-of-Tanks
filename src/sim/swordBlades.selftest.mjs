@@ -104,6 +104,32 @@ assert.ok(per(rear) > per(side) * 1.2 && per(front) < per(side) * 0.8,
   assert.equal(b.combat.hp, hp, 'the target keeps its hit points');
 }
 
+// ---- the guard's window: a guard up parries what would strike the side it faces -----------------------------------
+// The broadside swipe again, B raising its guard (S + RMB) a tenth of a second after A presses: laid toward A the swipe is parried (A staggered,
+// B refunded and its next move a riposte, B unhurt); laid away from A (the control) the same swipe strikes.
+function guardedSwipe(guardFacesA) {
+  const a = hull('A', 'alpha', MBT, 0, 0, 0), b = hull('B', 'bravo', MBT, -(3.67 + 1.86), 6, 0);
+  aimAt(a, 0, 8, 0.6);
+  if (guardFacesA) aimAt(b, 0, 0); else aimAt(b, -100, 6);
+  for (let i = 0; i < 60; i++) step([a, b], i * DT);
+  press(a, SWORD_PRESS_LIGHT);
+  const events = [];
+  for (let i = 60; i < 160; i++) {
+    if (i === 66) press(b, SWORD_PRESS_HEAVY, -1); // a tenth of a second after the swipe's press: a reacting player
+    events.push(...step([a, b], i * DT));
+  }
+  return { a, b, events };
+}
+{
+  const faced = guardedSwipe(true), away = guardedSwipe(false);
+  const parry = faced.events.find((e) => e.kind === 'parry');
+  assert.ok(parry && parry.attackerId === 'A' && parry.defenderId === 'B' && !parry.broken, 'a guard laid toward the swipe parries it');
+  assert.equal(faced.events.filter((e) => e.kind === 'strike').length, 0, 'and the swipe strikes nothing');
+  assert.equal(faced.b.combat.hp, faced.b.combat.maxHp, 'B unhurt');
+  assert.ok(away.events.some((e) => e.kind === 'strike' && e.targetId === 'B'), 'control: the guard laid away, the same swipe strikes');
+  assert.equal(away.events.filter((e) => e.kind === 'parry').length, 0, 'control: no parry');
+}
+
 // ---- the turret does not swing the blade ---------------------------------------------------------------------------
 function whip(pressSwipe) {
   const a = hull('A', 'alpha', MBT, 0, 0, 0), b = hull('B', 'bravo', MBT, -5.53, 6, 0);
