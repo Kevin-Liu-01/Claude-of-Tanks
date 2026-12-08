@@ -151,6 +151,11 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-12-08 (sword-combos-283): what a blade throws off (sparks by a strike's share, streaks at clashes and parries,
     // the own camera's kick) and the ribbon a swing leaves (drawn from the blade's frame, faded after, never a guard's)
     'src/game/swordFx.selftest.mjs',
+    // 2026-12-08 (sword-combos-283): the blade stays on the gun as drawn (owner: "attached to the gun instead of floating"):
+    // on nine hulls (two casemates) through every move, the grip on the trunnion's seat and into the drawn mantlet, steel
+    // from the guard to a thrust's blade, the simulation's traced points on the drawn blade (hilt-in-slide, offset and
+    // old-face controls)
+    'src/game/swordBladeAttach.selftest.mjs',
     // 2026-11-25 (thrust-flips-277; thrust-boosts-279): a boost a force at a point on a rigid body: r x F about the centre
     // of mass, a constant burn and nothing after it, the centre of mass ballistic in flight, a replay from mid-burn
     'src/sim/hullThrusters.selftest.mjs',
