@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createCaptureLock } from '../capture-lock.mjs';
+import { createCaptureLock, renderSlotFree } from '../capture-lock.mjs';
 import { createHoldClassifier, PRIORITY_AGE_MS, yieldToNormalHolds } from './priority-yield.mjs';
 
 const T0 = 1_800_000_000_000;
@@ -96,3 +96,38 @@ function world({ holdAt, ticketsAt }) {
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 console.log('priority-yield.selftest: the payback rule (priority holds passed, normal holds pay, the free-lock exits, the service count, a stop), shared by the lab and the finals; the lab reads lock.held');
+
+// ---- (arch-38, Main 2026-12-03) a long hold in slot 0, slot 1 idle, nobody queued: the lock counts as free ------------
+// site50-finals' s277 waited 39 min behind integ's 98-minute regen while a render slot sat free. Each case stops at 10
+// minutes of its fake clock; the lane goes on with the free-lock minute, as for an empty lock.
+{
+  const longHold = (slotFree, tickets = {}) => {
+    const w = world({ holdAt: () => 'regen', ticketsAt: () => tickets });
+    return { w, run: yieldToNormalHolds({ holds: 2, ...w, readSlotFree: () => slotFree, stopped: () => w.elapsed() > 600_000 }) };
+  };
+  const open = longHold(true);
+  const went = await open.run;
+  assert.equal(went.stopped, false, 'a free slot and an empty queue: the lane goes on, not at the long hold\'s end');
+  assert.ok(open.w.elapsed() > 60_000 && open.w.elapsed() < 61_000, `after the free-lock minute (${open.w.elapsed()} ms)`);
+  // controls: the slots full, or a normal ticket waiting, and it keeps waiting
+  assert.equal((await longHold(false).run).stopped, true, 'control: no slot free, the lane waits on');
+  assert.equal((await longHold(true, { N: stamp(60_000) }).run).stopped, true, 'control: a ticket waiting, the lane waits on');
+}
+// the real lock's answer (capture-lock renderSlotFree): a free path, one render member, two (the render group's two slots), a
+// timing hold (exclusive: no slot)
+{
+  const dir = mkdtempSync(join(tmpdir(), 'cot-slot-free-'));
+  try {
+    const lockDir = join(dir, 'lock'), make = () => createCaptureLock({ lockDir, queueDir: join(dir, 'queue'), logFile: null, log: () => {} });
+    const seen = [renderSlotFree(lockDir)];
+    const a = make(), b = make();
+    await a.acquire(10_000, { lockClass: 'render' }); seen.push(renderSlotFree(lockDir));
+    await b.acquire(10_000, { lockClass: 'render' }); seen.push(renderSlotFree(lockDir));
+    a.release(); b.release();
+    const timing = make();
+    await timing.acquire(10_000, { lockClass: 'timing' }); seen.push(renderSlotFree(lockDir));
+    timing.release();
+    assert.deepEqual(seen, [true, true, false, false], 'renderSlotFree: a free path and one render member have a slot; two members, or a timing hold, none');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+console.log('priority-yield.selftest: a held lock with a render slot free and nobody queued counts as free (arch-38)');

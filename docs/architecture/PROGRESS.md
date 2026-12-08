@@ -1267,3 +1267,23 @@ Two items from the seat lane, relayed by Main. The first blocked the seat lane's
   place of the first error. It RE-KEYS the world steps on all 33 maps (frameScheduler.ts is in their key: wreckPlan,
   collision, trenches, deployObjectives), which 282's whole-fleet --all regen carries. frameScheduler,
   battleRestartReset, terrainWetLayer, worldBuildCoordinator, driver-boundaries, the other importers and typecheck pass.
+- chain.selftest's planted parts race writes whole (41/n; Main's go): core at load 108 on 2fa11e641a failed P3 on a
+  torn read. The fixture's COT_FIXTURE_PARTS_RACE mutant wrote the shared fills table with a plain write, the other
+  part's JSON.parse read it half-done and died, and the chain failed "fills failed (exit 1)" in place of the race it
+  plants. The mutant now writes the table to its own part directory and renames it into place, so the planted race is
+  the write the chain names, never a torn read. (A temp name built from process.pid added a dynamic site the input
+  analysis cannot resolve, and fills then ran every id: "ran *". The part directory is a site the fixture already has.)
+  Planted with the mechanism alone under the starver (20 of every 100 ms): a reader parsing a table rewritten 400 times
+  saw 21 torn reads in 1063 with plain writes and none in 961 with temp-and-rename
+  (~/cot-lanes/arch-governance/r38/torn-read-plant.mjs). chain.selftest passes (144 s).
+- priority-yield counts a free render slot (42/n; Main 2026-12-03): site50-finals' --keep-place yield waited 39 min for
+  nothing. priority-yield read the capture lock as free only when its directory was gone, and a render group's
+  directory stands while any member holds: integ's 98-minute regen held slot 0, slot 1 sat idle, the queue was empty.
+  A held lock with a render slot free and no ticket waiting now counts as free (capture-lock's new renderSlotFree: the
+  path free, or a render group with a slot free; an exclusive hold has none), under the free-lock minute an empty lock
+  gets. Receipt in priority-yield.selftest on its fake clock: a long slot-0 hold with a slot free and nobody queued goes
+  on after the minute; controls: the slots full, or a ticket waiting, wait on to the 10-minute stop. Planted: the old
+  rule fails it. On a real lock renderSlotFree reads a free path and one render member as a free slot, two members or a
+  timing hold as none. changed-ids is unchanged; the capture-lock receipts and typecheck pass.
+- The ratchet on 42/n (43/n): core on d9b6f75b3e found 42/n had grown capture-lock.mjs (over 1,500 lines) by 7
+  unrecorded lines. renderSlotFree folds to a doc line and a one-line function (+2), recorded as a bump with its reason.
