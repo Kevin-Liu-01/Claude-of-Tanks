@@ -146,9 +146,11 @@ function asBellyBot(L, entity) {
  * a passive opponent aside, no ammunition, `capS` seconds. `mode` 'butt' and 'belly' watch the runner's boosted landings
  * (the butt's Turbo burn, or the control's belly boost): the first one's tick, how many, how many stood overturned 1 s on,
  * and whether the goal came within LEAP_GOAL_TICKS of the first (`leap`); a belly run ends once that window has passed.
+ * `plantOverturn` is the planted control for botTurboSpin's T3' (integ's plantOverturn for the 5% judge it replaced): every
+ * boosted landing is counted overturned at touchdown instead of looked at 1 s on. It changes the count, never the run.
  */
 export function playRun(L, spec) {
-  const { mapId, goalTeam, fromM, seed = SWEEP_SEED, capS = 120, mode = 'plain' } = spec;
+  const { mapId, goalTeam, fromM, seed = SWEEP_SEED, capS = 120, mode = 'plain', plantOverturn = false } = spec;
   const world = worldFor(L, spec);
   const match = L.createAuthoritativeMatch({
     mapId, gameMode: 'turbo_ball', seed, countdownS: 0, worldCollision: world,
@@ -164,7 +166,9 @@ export function playRun(L, spec) {
     if (mode === 'belly') asBellyBot(L, bot);
     match.step({ dt: L.SIM_DT, inputs });
     if (flying && !L.tankAirborne(bot.state)) {
-      flying = false; landings++; lookAt = tick + 60;
+      flying = false; landings++;
+      if (plantOverturn) overturned++;
+      else lookAt = tick + 60;
       if (firstLanding < 0) firstLanding = tick;
     }
     if (tick === lookAt) { looked++; if (bot.state.overturned === true) overturned++; }

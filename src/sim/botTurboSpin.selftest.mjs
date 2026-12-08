@@ -36,7 +36,10 @@
 //        p < SIGN_TEST_ALPHA (a judgement for Main, not proof: about 1 in 20 neutral bot changes reds);
 //     T3' the butt-burned landings overturned at their 1 s look no more than pinned, each new one listed (a red is a
 //        judgement for Main, not proof). (The 5% clause it replaces failed at base: 2 of the 3 looks, desert->bravo from
-//        60 and 65 m, stood overturned; their own diagnosis is owed in Main's TESTS-OWED.)
+//        60 and 65 m, stood overturned; their own diagnosis is owed in Main's TESTS-OWED.) Its planted control (Main,
+//        2026-12-08; integ's plantOverturn for the 5% judge, which goes with it): butt runs played again, every landing
+//        counted overturned at touchdown through the same watcher, enough of them that their landings outnumber the pinned
+//        overturns; the judge must reject the sweep with them in.
 //     T4 the planner, the 3v3 deal and the desert 22 m blocked-spawn control as before.
 import assert from 'node:assert/strict';
 import { createAuthoritativeMatch } from './authoritativeMatch.ts';
@@ -193,8 +196,27 @@ const landings = butts.reduce((n, r) => n + r.landings, 0), looked = butts.reduc
 const sum = (counts) => Object.values(counts).reduce((n, c) => n + c, 0);
 const overturned = sum(overturnedLooks), pinnedOverturned = sum(pins.overturnedLooks);
 const newOverturns = Object.keys(overturnedLooks).filter((key) => overturnedLooks[key] > (pins.overturnedLooks[key] ?? 0));
-assert.ok(overturned <= pinnedOverturned, `T3': ${overturned} butt-burned landings overturned at their 1 s look, over the pinned `
+/** The T3' judge: the overturned looks, summed over the runs, no more than pinned. */
+const t3Holds = (counts) => sum(counts) <= pinnedOverturned;
+assert.ok(t3Holds(overturnedLooks), `T3': ${overturned} butt-burned landings overturned at their 1 s look, over the pinned `
   + `${pinnedOverturned}. A red is a judgement for Main, not proof. New overturned looks: ${newOverturns.join(', ')}`);
+// T3' planted control: butt runs that landed, in sweep order, until their landings outnumber the pinned overturns, played
+// again with every landing counted overturned at touchdown (playRun plantOverturn); the judge must reject the sweep with
+// them in place of their live counts. The plant changes the count, never the run: each lands as often as it did live.
+const plantSpecs = [];
+for (let n = 0, i = 0; n <= pinnedOverturned && i < butts.length; i++) {
+  if (butts[i].landings > 0) { plantSpecs.push(runsOf('butt')[i]); n += butts[i].landings; }
+}
+const plantedRuns = await sweep(plantSpecs.map((spec) => ({ ...spec, plantOverturn: true })));
+const plantedLooks = { ...overturnedLooks };
+for (const spec of plantSpecs) {
+  const planted = plantedRuns.get(runKey(spec)), live = run(spec, 'butt');
+  assert.ok(planted.landings === live.landings && planted.overturned === planted.landings,
+    `T3' planted ${runKeyOf(spec)}: every one of its ${live.landings} landings counted overturned (${planted.overturned} of ${planted.landings})`);
+  plantedLooks[runKeyOf(spec)] = planted.overturned;
+}
+assert.equal(t3Holds(plantedLooks), false, `T3' control: ${sum(plantedLooks)} overturned looks with ${plantSpecs.length} planted `
+  + `run(s) in, over the pinned ${pinnedOverturned}, fail the judge`);
 // T4: the planted control (Main's ruling Q2): the old placement, 22 m behind the ball from the height field alone, stands
 // desert->bravo's runner in a world solid (from 60 m, the start it was found at); every run's spot off the 22 m one is reported
 const desertSpot = run({ mapId: 'desert', goalTeam: 'bravo', fromM: 60, seed: SWEEP_SEEDS[0] }, 'butt');
@@ -212,5 +234,6 @@ console.log(`botTurboSpin: the planner presses Turbo on the ground at a chase de
   + `${leapCount(buttLeaps)} of ${butts.length} runs (pinned ${leapCount(pins.buttLeaps)} at ${pins.pinnedAt}; ${moved.losses.length} lost, `
   + `${moved.gains.length} gained, p=${moved.p.toFixed(3)}), the belly control's on ${leapCount(bellyLeaps)} (${bellyLanded} runs with a belly-`
   + `boosted landing); butt-only ${onlyButt.length} against belly-only ${onlyBelly.length} (p=${t1.toExponential(1)}); ${overturned} of ${looked} `
-  + `looked butt landings overturned 1 s on (pinned ${pinnedOverturned}${overturnedAt.length ? `: ${overturnedAt.join(', ')}` : ''}; ${landings} landings); `
+  + `looked butt landings overturned 1 s on (pinned ${pinnedOverturned}${overturnedAt.length ? `: ${overturnedAt.join(', ')}` : ''}; ${landings} landings; `
+  + `the planted control's ${sum(plantedLooks)} from ${plantSpecs.length} run(s) fails the judge); `
   + `runner spots off the 22 m one: ${spotsMoved} of ${butts.length} runs`);
