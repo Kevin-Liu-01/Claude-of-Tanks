@@ -4,6 +4,7 @@
 //
 //   node tools/touch-layout-stills.browser.mjs [--port=<n>] [--out=<dir>] [--case=phone-portrait,...] [--mode=standard,...]
 //     [--safe-area=<top,right,bottom,left>] [--root=<checkout to serve: a base tree for the before stills>]
+//     [--url=<a running server's origin, served as it is: warms a play server for Kevin; no server of its own>]
 // Writes <out>/<case>-<mode>.png and <out>/controls.json ({ case, mode, controls: [{ name, drawn, hit }] }).
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer';
@@ -17,6 +18,7 @@ const arg = (name, fallback) => process.argv.find((v) => v.startsWith(`--${name}
 const out = resolve(arg('out', '.qa-dev/touch-layout-stills'));
 const root = resolve(arg('root', process.cwd()));
 const port = Number(arg('port', process.env.COT_CAPTURE_PREVIEW_PORT || 5792));
+const url = arg('url', '').replace(/\/$/, '');
 const CASES = [
   ['phone-portrait', 390, 844, false], ['phone-landscape', 844, 390, true], ['small-landscape', 667, 375, true],
   ['tablet-landscape', 1180, 820, true], ['tablet-portrait', 820, 1180, false],
@@ -26,12 +28,13 @@ const caseFilter = arg('case', ''), modeFilter = arg('mode', '');
 const safe = arg('safe-area', '').split(',').map(Number);
 await mkdir(out, { recursive: true });
 
-const server = await createServer({
+const server = url ? null : await createServer({
   root, logLevel: 'error',
   server: { port, strictPort: true, host: '127.0.0.1' },
   optimizeDeps: { entries: ['index.html'], include: ['three'] },
 });
-await server.listen();
+await server?.listen();
+const origin = url || `http://127.0.0.1:${port}`;
 const browser = await launchGuardedBrowser(puppeteer, {
   headless: 'new', protocolTimeout: 600000,
   args: ['--use-gl=angle', '--enable-webgl', '--no-sandbox', '--disable-dev-shm-usage'],
@@ -51,7 +54,7 @@ try {
       await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: safe[0], right: safe[1], bottom: safe[2], left: safe[3] } })
         .catch((e) => console.log(`safe-area override unavailable: ${e.message}`));
     }
-    await page.goto(`http://127.0.0.1:${port}/?nosplash`, { waitUntil: 'domcontentloaded', timeout: 600000 });
+    await page.goto(`${origin}/?nosplash`, { waitUntil: 'domcontentloaded', timeout: 600000 });
     await waitForBootLoaded(page, { timeout: 600000 });
     await page.evaluate(() => window.__DEBUG.battleHold.set(true));
     for (const mode of MODES) {
@@ -83,7 +86,7 @@ try {
   }
 } finally {
   await browser.close().catch(() => {});
-  await server.close().catch(() => {});
+  await server?.close().catch(() => {});
 }
 await writeFile(`${out}/controls.json`, JSON.stringify(report, null, 2));
 console.log(`stills: ${report.length} frames in ${out}`);
