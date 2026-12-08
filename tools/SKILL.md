@@ -148,18 +148,21 @@ for playwright (`method: 'launchServer'` / `'launchPersistentContext'`), never
 `puppeteer.launch` or `chromium.launch` (`browser-launch-census.selftest`
 fails on a direct call). It adds `--js-flags=--max-old-space-size=3072` and
 `--renderer-process-limit=4`, and samples the browser's process group every
-2 s (physical footprint every ~10 s for large renderers). A renderer past
-6 GB, or the tree past 10 GB, is killed by its exact pids; a
-`[browser-guard]` line names the label, the `runWarmHold` hold, the pages and
+2 s (physical footprint every ~10 s for large renderers, and on every sample for
+the GPU process, whatever its RSS). A renderer past 6 GB, the GPU process past
+its own cap (`DEFAULT_GPU_CAP_MB`), or the rest of the tree past 10 GB is killed
+by its exact pids; a `[browser-guard]` line names the cap (the JSON record's
+`cap`: renderer, gpu or tree), the label, the `runWarmHold` hold, the pages and
 the peaks (also `/tmp/cot-browser-guard.log`); every capture lock the process
 holds is released (`releaseAllCaptureHolds`); the process exits 86. Still
 close the browser in `finally`: the guard also reaps the tree on disconnect,
 process exit and SIGALRM (a perl alarm). Caps come from the guard options or
-`COT_BROWSER_HEAP_MB`, `COT_BROWSER_RENDERER_CAP_MB`, `COT_BROWSER_TREE_CAP_MB`,
+`COT_BROWSER_HEAP_MB`, `COT_BROWSER_RENDERER_CAP_MB`, `COT_BROWSER_TREE_CAP_MB`, `COT_BROWSER_GPU_CAP_MB`,
 `COT_BROWSER_GUARD_INTERVAL_MS`, `COT_BROWSER_RENDERER_LIMIT`. The tree cap only goes down: an option or
-`COT_BROWSER_TREE_CAP_MB` above 10240 MB is clamped and logged, and the one reviewed raise is a `REVIEWED_TREE_CAPS`
-row keyed by the guard label's first word (battle-spike-census 16384; a new row is Main's or Kevin's ruling,
-tools/browser-tree-cap.selftest.mjs). `exit: false`
+`COT_BROWSER_TREE_CAP_MB` above 10240 MB is clamped and logged, and a raise is only a `REVIEWED_TREE_CAPS` row keyed
+by the guard label's first word, which is Main's or Kevin's ruling (the table is empty since guard-gpu-282 deleted
+battle-spike-census 16384; tools/browser-tree-cap.selftest.mjs). The GPU cap only goes down too: it is 1.25 x the highest GPU footprint the
+282 census saw, rounded up to the next GB (Kevin's ruling 2026-12-04; tools/browser-gpu-cap.selftest.mjs). `exit: false`
 reports and kills without ending the process (`browserGuardOf(browser)`). A
 fixture's fake launcher gets its fake browser back unwatched; a fixture that
 strips imports and runs a tool's source passes a `launchGuardedBrowser` port.

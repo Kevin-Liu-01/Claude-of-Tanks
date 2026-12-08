@@ -17,9 +17,13 @@
 //   sync, component updates or first-run work.
 // - A watchdog samples the browser's whole process tree (its process group: Chrome's helpers stay in the group of the
 //   browser process puppeteer and playwright start detached) every 2 s by RSS, and every ~10 s by physical footprint for
-//   large renderers, which counts the pages the compressor took from RSS on a Mac under pressure. A renderer past 6 GB
-//   or the tree past 10 GB trips it: the tree is killed by its exact pids, a `[browser-guard]` line on stderr names the
-//   label, the hold, the open pages and the peaks (also appended to /tmp/cot-browser-guard.log), every capture lock this
+//   large renderers, which counts the pages the compressor took from RSS on a Mac under pressure. The GPU process's
+//   physical footprint is read on every sample, whatever its RSS (guard-gpu-282: its RSS sat near 0.9 GB while its
+//   footprint held 15 GB, so a 1 GB RSS gate made the measure flip between ~6 and ~19 GB on noise). Three caps, each
+//   named by the trip it causes: a renderer past 6 GB, the GPU process past its own cap (DEFAULT_GPU_CAP_MB), or the
+//   rest of the tree (every process but the GPU process) past 10 GB trips it: the tree is killed by its exact pids, a
+//   `[browser-guard]` line on stderr names the cap, the label, the hold, the open pages and the peaks (the JSON record,
+//   with `cap`, is appended to /tmp/cot-browser-guard.log), every capture lock this
 //   process holds is released at once (tools/capture-lock.mjs releaseAllCaptureHolds: the queue moves on), and the
 //   process exits 86 so the caller fails fast instead of freezing the Mac. `exit: false` keeps the process running
 //   (browserGuardOf(browser).tripped says why; the browser's pending calls reject as disconnected).
@@ -32,7 +36,8 @@
 //   (an uncaught error included) and a perl alarm (SIGALRM, still rc 142). Nothing is killed by pattern: only pids
 //   sampled in this browser's own process group.
 // - Caps: options on the third argument, else COT_BROWSER_HEAP_MB, COT_BROWSER_RENDERER_CAP_MB, COT_BROWSER_TREE_CAP_MB,
-//   COT_BROWSER_GUARD_INTERVAL_MS and COT_BROWSER_RENDERER_LIMIT.
+//   COT_BROWSER_GPU_CAP_MB, COT_BROWSER_GUARD_INTERVAL_MS and COT_BROWSER_RENDERER_LIMIT. The tree and GPU caps only go
+//   down: an option or the environment may lower them, never raise them.
 // - (mp-one-map-274) Every page sees the first-game tutorial skipped (tools/game-readiness.mjs TUTORIAL_SKIP_SCRIPT): a fresh
 //   profile's tutorial card blocked the Garage controls the tools press. `{ tutorial: 'keep' }` on the third argument keeps it.
 // - (267) The launch is judged on the launching browser's own CPU, never a fixed wall: under machine load Chrome took past
@@ -109,14 +114,42 @@ export const DEFAULT_TREE_CAP_MB = 10240;
  * An option or COT_BROWSER_TREE_CAP_MB may only lower a launch's cap; a higher ask is clamped to the ceiling and logged.
  * (277: world-pools-278 Monsoon pages passed 15 GB trees; a cap a lane can raise is no rail.) Receipt:
  * tools/browser-tree-cap.selftest.mjs.
+ * (guard-gpu-282, Main's ruling 2026-12-08) The battle-spike-census 16384 MB row is deleted: it was raised for the GPU
+ * process's footprint, which the GPU cap now judges apart, and the census's rest of the tree peaked at 7093 MB over all
+ * 21 battles, cold and warm (blackglass 21v21; ruinspires-gpu-step-279-notes FINDINGS.md "battle-check"), under the
+ * 9216 MB bar with no trip. The table stays as the place a ruling's row goes.
  */
-export const REVIEWED_TREE_CAPS = Object.freeze({
-  'battle-spike-census': Object.freeze({ mb: 16384, reason: '2026-10-27: the 10 GB default killed a 7v7 Steinburg census at 10.09 GB with its renderer at 2.9 GB, the rest the GPU process\'s targets and textures; the renderer\'s 6 GB cap stays the runaway guard' }),
-});
+export const REVIEWED_TREE_CAPS = Object.freeze({});
 
-/** The tree cap ceiling for a guard label: its reviewed row's, else the default. */
-export function treeCapCeilingMb(label = '') {
-  return REVIEWED_TREE_CAPS[String(label ?? '').split(/\s/)[0]]?.mb ?? DEFAULT_TREE_CAP_MB;
+/**
+ * (guard-gpu-282, Kevin's ruling 2026-12-04 via Main: "two fixed caps") The GPU process's physical footprint cap. The
+ * GPU process is measured apart from the tree: its footprint is read on every sample and judged against this cap alone,
+ * and the tree cap judges the rest of the tree. Derivation (registered before the census finished): 1.25 x the highest
+ * GPU footprint across the six H1 s296 finals takes and the 15 media census films, rounded up to the next GB.
+ * GPU_CAP_DERIVATION is that table's maximum: h1-6 at 15484 MB; the 15 census films peaked at 12242 MB (s277-3) and did
+ * not raise it (ruinspires-gpu-step-279-notes FINDINGS.md "Census, complete").
+ * Frozen like the tree cap: a lane never changes it; an option or COT_BROWSER_GPU_CAP_MB may only lower it.
+ * Receipt: tools/browser-gpu-cap.selftest.mjs.
+ */
+export const GPU_CAP_DERIVATION = Object.freeze({ peakGpuFootprintMb: 15484, peakTake: 'h1-6 (s296 finals, 75d457531b)', factor: 1.25 });
+export const DEFAULT_GPU_CAP_MB = Math.ceil(GPU_CAP_DERIVATION.peakGpuFootprintMb * GPU_CAP_DERIVATION.factor / 1024) * 1024;
+
+const clampedGpuCapAsks = new Set();
+/** A launch's GPU cap: the option, then COT_BROWSER_GPU_CAP_MB, then DEFAULT_GPU_CAP_MB, never above it. */
+export function clampedGpuCapMb(guard = {}, { envCapMb = process.env.COT_BROWSER_GPU_CAP_MB, log = (line) => writeSync(2, `${line}\n`) } = {}) {
+  const asked = positive(guard.gpuCapMb, positive(envCapMb, DEFAULT_GPU_CAP_MB));
+  if (asked <= DEFAULT_GPU_CAP_MB) return asked;
+  const key = `${guard.label ?? ''}:${asked}`;
+  if (!clampedGpuCapAsks.has(key)) {
+    clampedGpuCapAsks.add(key);
+    log(`[browser-guard] ${guard.label ?? 'browser'}: GPU cap ${asked} MB asked, clamped to ${DEFAULT_GPU_CAP_MB} MB (DEFAULT_GPU_CAP_MB; a cap only goes down)`);
+  }
+  return DEFAULT_GPU_CAP_MB;
+}
+
+/** The tree cap ceiling for a guard label: its reviewed row's, else the default (`table` is for the receipt). */
+export function treeCapCeilingMb(label = '', table = REVIEWED_TREE_CAPS) {
+  return table[String(label ?? '').split(/\s/)[0]]?.mb ?? DEFAULT_TREE_CAP_MB;
 }
 
 const clampedTreeCapAsks = new Set();
@@ -139,6 +172,7 @@ export function browserGuardConfig(guard = {}) {
     heapMb: positive(guard.heapMb, positive(process.env.COT_BROWSER_HEAP_MB, 3072)),
     rendererCapMb: positive(guard.rendererCapMb, positive(process.env.COT_BROWSER_RENDERER_CAP_MB, 6144)),
     treeCapMb: clampedTreeCapMb(guard),
+    gpuCapMb: clampedGpuCapMb(guard),
     intervalMs: Math.max(100, positive(guard.intervalMs, positive(process.env.COT_BROWSER_GUARD_INTERVAL_MS, 2000))),
     rendererProcessLimit: positive(guard.rendererProcessLimit, positive(process.env.COT_BROWSER_RENDERER_LIMIT, 4)),
   };
@@ -235,8 +269,9 @@ export function processType(command = '') {
 
 /**
  * The browser's tree in a ps sample: its process group (`rootPid` leads it) and every descendant of a member. Returns
- * { pids, rendererMb, rendererPid, gpuMb, treeMb, processes }; `footprintMb` (pid -> MB) raises a process's RSS to its
- * physical footprint where that was read.
+ * { pids, rendererMb, rendererPid, gpuMb, gpuTreeMb, restMb, treeMb, processes }; `footprintMb` (pid -> MB) raises a
+ * process's RSS to its physical footprint where that was read. gpuMb is the largest GPU process, gpuTreeMb all of them
+ * (the GPU cap's measure), restMb the tree without them (the tree cap's measure).
  */
 export function measureTree(rows, rootPid, footprintMb = new Map()) {
   const members = new Map();
@@ -254,17 +289,56 @@ export function measureTree(rows, rootPid, footprintMb = new Map()) {
       stack.push(child.pid);
     }
   }
-  let treeMb = 0, rendererMb = 0, rendererPid = null, gpuMb = 0;
+  let treeMb = 0, rendererMb = 0, rendererPid = null, gpuMb = 0, gpuTreeMb = 0;
   const processes = [];
   for (const row of members.values()) {
     const type = processType(row.command);
     const mb = Math.max(row.rssKb / 1024, footprintMb.get(row.pid) ?? 0);
     treeMb += mb;
     if (type === 'renderer' && mb > rendererMb) { rendererMb = mb; rendererPid = row.pid; }
-    if (type === 'gpu-process') gpuMb = Math.max(gpuMb, mb);
+    if (type === 'gpu-process') { gpuMb = Math.max(gpuMb, mb); gpuTreeMb += mb; }
     processes.push({ pid: row.pid, type, mb, command: row.command });
   }
-  return { pids: [...members.keys()], rendererMb, rendererPid, gpuMb, treeMb, processes };
+  return { pids: [...members.keys()], rendererMb, rendererPid, gpuMb, gpuTreeMb, restMb: treeMb - gpuTreeMb, treeMb, processes };
+}
+
+/**
+ * (guard-gpu-282) One guard sample from a ps sample. `state` ({ ticks, gpu: Map, others: Map }) carries the footprints
+ * between samples; `readFootprint(pids)` returns `footprint --noCategories -f bytes` output for those pids. Every sample
+ * reads the GPU process's footprint, whatever its RSS (a failed read keeps its last one); every FOOTPRINT_EVERY-th also
+ * reads the other large processes (past FOOTPRINT_FROM_MB, or half the renderer cap). Returns { sample, verdict }.
+ */
+export async function guardSample(state, rows, rootPid, config, readFootprint) {
+  state.ticks += 1;
+  const pre = measureTree(rows, rootPid).processes;
+  const gpuPids = pre.filter((item) => item.type === 'gpu-process').map((item) => item.pid);
+  const fifth = state.ticks % FOOTPRINT_EVERY === 0;
+  const others = fifth ? pre.filter((item) => item.type !== 'browser' && item.type !== 'gpu-process'
+    && item.mb >= Math.min(FOOTPRINT_FROM_MB, config.rendererCapMb / 2)).map((item) => item.pid) : [];
+  if (fifth) state.others.clear();
+  for (const pid of [...state.gpu.keys()]) if (!gpuPids.includes(pid)) state.gpu.delete(pid);
+  const pids = [...gpuPids, ...others];
+  if (pids.length) {
+    const read = parseFootprint(await readFootprint(pids));
+    for (const pid of gpuPids) if (read.has(pid)) state.gpu.set(pid, read.get(pid));
+    for (const pid of others) if (read.has(pid)) state.others.set(pid, read.get(pid));
+  }
+  const sample = measureTree(rows, rootPid, new Map([...state.others, ...state.gpu]));
+  return { sample, verdict: guardVerdict(sample, config) };
+}
+
+/** (guard-gpu-282) Which cap a sample passes, as { cap: 'renderer' | 'gpu' | 'tree', why }, or null. */
+export function guardVerdict(sample, config) {
+  if (config.rendererCapMb > 0 && sample.rendererMb > config.rendererCapMb) {
+    return { cap: 'renderer', why: `renderer ${sample.rendererPid} at ${fmt(sample.rendererMb)} passed the ${fmt(config.rendererCapMb)} renderer cap` };
+  }
+  if (config.gpuCapMb > 0 && sample.gpuTreeMb > config.gpuCapMb) {
+    return { cap: 'gpu', why: `GPU process at ${fmt(sample.gpuTreeMb)} passed the ${fmt(config.gpuCapMb)} GPU cap` };
+  }
+  if (config.treeCapMb > 0 && sample.restMb > config.treeCapMb) {
+    return { cap: 'tree', why: `browser tree at ${fmt(sample.restMb)} without the GPU process passed the ${fmt(config.treeCapMb)} tree cap` };
+  }
+  return null;
 }
 
 /**
@@ -439,24 +513,25 @@ function readCompanions(companions = null) {
 
 /**
  * Watch the process tree of a browser already launched (rootPid leads its process group). Returns the guard record:
- * { label, rootPid, peakRendererMb, peakTreeMb, peakBreakdown (treeBreakdown of the tree-peak sample, with its companionsMb),
- *   peakCompanionsMb, tripped (null, or the trip report), stop(), finish() }.
+ * { label, rootPid, peakRendererMb, peakTreeMb, peakGpuMb and peakRestMb (the GPU and tree caps' measures), peakBreakdown
+ *   (treeBreakdown of the tree-peak sample, with its companionsMb), peakCompanionsMb, tripped (null, or the trip report), stop(), finish() }.
  */
 function watchBrowserTree(target, rootPid, guardOptions = {}) {
   const config = { ...browserGuardConfig(guardOptions), ...guardOptions.resolved };
   config.treeCapMb = Math.min(config.treeCapMb, treeCapCeilingMb(guardOptions.label)); // a resolved config cannot raise it
+  config.gpuCapMb = Math.min(config.gpuCapMb ?? DEFAULT_GPU_CAP_MB, DEFAULT_GPU_CAP_MB); // nor the GPU cap
   const label = guardOptions.label ?? (basename(process.argv[1] ?? 'node') || 'browser');
   const exit = guardOptions.exit !== false;
   const releaseScope = tripReleaseScope(guardOptions);
   const say = guardOptions.log ?? ((line) => writeSync(2, `${line}\n`));
-  const footprints = new Map();
-  let timer = null, ticks = 0, stopped = false;
+  const footprintState = { ticks: 0, gpu: new Map(), others: new Map() };
+  let timer = null, stopped = false;
   let root = sampleGroupSync(rootPid).find((row) => row.pid === rootPid);
   const whole = !root; // the browser leads no process group of its own: sample every process
   if (whole) root = sampleGroupSync(rootPid, true).find((row) => row.pid === rootPid);
   const guard = {
     label, rootPid, config, whole, prefix: root ? browserInstallPrefix(root.command) : null,
-    peakRendererMb: 0, peakTreeMb: 0, samples: 0, tripped: null, peakBreakdown: null, peakCompanionsMb: {},
+    peakRendererMb: 0, peakTreeMb: 0, peakGpuMb: 0, peakRestMb: 0, samples: 0, tripped: null, peakBreakdown: null, peakCompanionsMb: {},
     stop() {
       stopped = true;
       if (timer) clearTimeout(timer);
@@ -473,7 +548,7 @@ function watchBrowserTree(target, rootPid, guardOptions = {}) {
     },
   };
 
-  const trip = (sample, why) => {
+  const trip = (sample, { cap, why }) => {
     guard.stop();
     const pages = openPages(target);
     const killed = killTree(sample, guard);
@@ -482,9 +557,11 @@ function watchBrowserTree(target, rootPid, guardOptions = {}) {
     const released = releaseForTrip(releaseScope, `browser guard: ${why}`);
     guard.tripped = {
       at: new Date().toISOString(), label, hold, why, pid: process.pid, rootPid,
-      rendererMb: Math.round(sample.rendererMb), rendererPid: sample.rendererPid, treeMb: Math.round(sample.treeMb),
-      peakRendererMb: Math.round(guard.peakRendererMb), peakTreeMb: Math.round(guard.peakTreeMb),
-      breakdown: treeBreakdown(sample), rendererCapMb: config.rendererCapMb, treeCapMb: config.treeCapMb, pages, killed: [...killed, ...stragglers],
+      cap, rendererMb: Math.round(sample.rendererMb), rendererPid: sample.rendererPid, treeMb: Math.round(sample.treeMb),
+      gpuMb: Math.round(sample.gpuTreeMb), restMb: Math.round(sample.restMb),
+      peakRendererMb: Math.round(guard.peakRendererMb), peakTreeMb: Math.round(guard.peakTreeMb), peakGpuMb: Math.round(guard.peakGpuMb), peakRestMb: Math.round(guard.peakRestMb),
+      breakdown: treeBreakdown(sample), rendererCapMb: config.rendererCapMb, treeCapMb: config.treeCapMb, gpuCapMb: config.gpuCapMb,
+      pages, killed: [...killed, ...stragglers],
       releasedHolds: released, exitCode: exit ? BROWSER_GUARD_EXIT_CODE : null,
       command: process.argv.slice(1).join(' ').slice(0, 300),
     };
@@ -505,30 +582,15 @@ function watchBrowserTree(target, rootPid, guardOptions = {}) {
     try {
       const rows = await sampleGroup(rootPid, whole);
       if (stopped) return;
-      ticks += 1;
-      if (ticks % FOOTPRINT_EVERY === 0) {
-        const large = measureTree(rows, rootPid).processes
-          .filter((item) => item.type !== 'browser' && item.mb >= Math.min(FOOTPRINT_FROM_MB, config.rendererCapMb / 2));
-        footprints.clear();
-        if (large.length) {
-          const text = await run('/usr/bin/footprint', ['--noCategories', '-f', 'bytes', ...large.flatMap((item) => ['-p', String(item.pid)])],
-            30_000).catch(() => '');
-          for (const [pid, mb] of parseFootprint(text)) footprints.set(pid, mb);
-        }
-        if (stopped) return;
-      }
-      const sample = measureTree(rows, rootPid, footprints);
+      const { sample, verdict } = await guardSample(footprintState, rows, rootPid, config, (pids) =>
+        run('/usr/bin/footprint', ['--noCategories', '-f', 'bytes', ...pids.flatMap((pid) => ['-p', String(pid)])], 30_000).catch(() => ''));
+      if (stopped) return;
       guard.samples += 1;
       notePeakSample(guard, sample, readCompanions(guardOptions.companions));
+      guard.peakGpuMb = Math.max(guard.peakGpuMb, sample.gpuTreeMb);
+      guard.peakRestMb = Math.max(guard.peakRestMb, sample.restMb);
       if (!sample.pids.length) { guard.stop(); return; } // the browser is gone
-      if (config.rendererCapMb > 0 && sample.rendererMb > config.rendererCapMb) {
-        trip(sample, `renderer ${sample.rendererPid} at ${fmt(sample.rendererMb)} passed the ${fmt(config.rendererCapMb)} renderer cap`);
-        return;
-      }
-      if (config.treeCapMb > 0 && sample.treeMb > config.treeCapMb) {
-        trip(sample, `browser tree at ${fmt(sample.treeMb)} passed the ${fmt(config.treeCapMb)} tree cap`);
-        return;
-      }
+      if (verdict) { trip(sample, verdict); return; }
     } catch { /* a slow or failed sample: try again next tick */ }
     if (!stopped) { timer = setTimeout(tick, config.intervalMs); timer.unref(); }
   };

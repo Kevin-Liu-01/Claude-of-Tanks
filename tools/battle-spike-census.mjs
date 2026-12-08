@@ -34,7 +34,7 @@
 // before/after pair must share. The AC-130 cannot be watched (its gunship is the human's alone) and keeps the player.
 //
 // One browser at a time (--js-flags heap cap; the browser guard fails a battle whose renderer passes 6 GB or whose
-// browser tree passes its reviewed 16384 MB tree cap, and the census goes on to the next), the capture FIFO held
+// GPU process passes the GPU cap or the rest of its tree the 10 GB tree cap, and the census goes on to the next), the capture FIFO held
 // for the whole run (tools/capture-lock.mjs), the dist served by `vite preview`. Each battle writes
 // <out>/<map>-<mode>-<size>v<size>-<pass>.json (the analysis, the roster, the load), and beside it the recorder's
 // readout (.frames.json.gz) and the main thread's trace events (.trace.json.gz), so --reanalyze=<out> can re-run the
@@ -67,9 +67,9 @@ const SYNC_MARK = 'cot-spike-census-sync';
 const TRACE_CATEGORIES = Object.freeze(['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink.user_timing']);
 /** Chrome's trace buffer for a battle (KB): it holds the battle; the stream is read event by event, never whole. */
 const TRACE_BUFFER_KB = 600 * 1024;
-// (2026-10-27) The browser tree's cap for a battle is the reviewed 16384 MB row in browser-launch.mjs REVIEWED_TREE_CAPS,
-// read by this census's guard label (integ/278: no environment override here; the guard lets an option or the environment
-// only lower a cap).
+// A battle's caps are the guard's defaults (guard-gpu-282: the 16384 MB REVIEWED_TREE_CAPS row this census had is
+// deleted; the GPU process is judged against its own cap): no option and no environment override here, and the guard
+// lets either only lower a cap.
 /**
  * A scenario's whole run (a fresh browser, its cold and warm battles) at most. A browser the RSS watchdog closed left a
  * page call that never settled, and the census held the capture FIFO for 91 minutes with no browser (2026-10-25): every
