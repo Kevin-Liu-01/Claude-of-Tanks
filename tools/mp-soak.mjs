@@ -13,6 +13,8 @@
  *   node tools/mp-soak.mjs --short --plant-stall --plant-late-input --plant-late-ack   the receipt: plus the negative controls
  *   node tools/mp-soak.mjs --short --duration=10 --plant-slow-server                   the receipt's slow-server control
  *   node tools/mp-soak.mjs --short --plant-stall=1700                                  a longer planted stall (ms of CPU; 400 by default)
+ *   node --expose-gc tools/mp-soak.mjs --pose-dump=<file.jsonl>     every flagged pose step with its rows and buffer (diagnostic)
+ *   node --expose-gc tools/mp-soak.mjs --plant-gc10                  the 10 s forced gc the memory gate ran before 282 (control)
  *   node tools/mp-soak.mjs --clients=28 --duration=300 --map=monsoon --latency=60 --jitter=20 --loss=3
  *
  * (267) Starvation: the soak measures host time in a thread it shares with the machine. It measures what the machine
@@ -45,6 +47,9 @@
  * what a dropped UDP datagram would have meant for that lane.
  */
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createReadStream, createWriteStream, rmSync } from 'node:fs';
+import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { WebSocket } from 'ws';
 import {
@@ -90,8 +95,12 @@ const plantLateInput = process.argv.includes('--plant-late-input');
 const plantLateAck = process.argv.includes('--plant-late-ack');
 const plantSlowServer = process.argv.includes('--plant-slow-server');
 const plantStaleRows = process.argv.includes('--plant-stale-rows');
-// (pose-continuity-280, diagnostic) every flagged pose step, as JSON lines
+// (282, control) the memory gate's forced gc every 10 s from 30 s, as it ran before: stalls the in-process server
+const plantGc10 = process.argv.includes('--plant-gc10');
+// (pose-continuity-280, diagnostic) every flagged pose step, as JSON lines: written as it is flagged (holding them grew the
+// heap by ~1.7 GB, and its collections stalled the in-process server, 282), annotated with the judge's terms after the run
 const poseDumpPath = argValue('pose-dump', null);
+const poseDumpDetail = poseDumpPath ? createWriteStream(`${poseDumpPath}.detail`) : null;
 const secret = 'mp-soak-seat-secret-0123456789abcdef';
 const TICK_BUDGET_MS = 6;
 // (267) the planted stall: 400 ms of CPU drops the ticks beyond the loop's catch-up window (server/match/loop.ts
@@ -298,7 +307,6 @@ function createSoakClient(index, url, token, { creator = false } = {}) {
     poseSteps: createReservoir(), backwardSteps: 0, maxStep: 0, maxExcess: 0, snappedSamples: 0, snappedMoves: 0, lastSample: new Map(), lastSampleAt: 0, lastRenderTimeMs: null,
     // (267) steps with any sampler excess or a backwards step: [dependsFromMs, atMs, excess m, backwards m, wire m/tick]
     poseFlags: [],
-    poseDetail: [],
     frameStepMax: 0, frameStepsOver: 0,
     fireSeq: 0, actionSeq: 0, controls: [], clientTick: 0,
     left: false, killed: false, socket: null, timers: [],
@@ -532,7 +540,7 @@ function createSoakClient(index, url, token, { creator = false } = {}) {
         if (entity.entityId === client.entityId) continue;
         seen.add(entity.entityId);
         const last = client.lastSample.get(entity.entityId);
-        client.lastSample.set(entity.entityId, { x: entity.x, y: entity.y, z: entity.z, vx: entity.vx, vz: entity.vz });
+        client.lastSample.set(entity.entityId, { x: entity.x, y: entity.y, z: entity.z, vx: entity.vx, vz: entity.vz, snapped: Boolean(entity.snapped), renderTimeMs: sample.renderTimeMs, flags: entity.flags });
         // a snap (a teleport the wire marks as discontinuous, a resync, a row with no earlier sample in the buffer) is judged
         // like any step: the wire's own segment carries a teleport and the render clock's advance a resync; an entity that
         // appeared has no previous sample
@@ -555,9 +563,17 @@ function createSoakClient(index, url, token, { creator = false } = {}) {
         }
         if (excess > 0 || back > 0) {
           client.poseFlags.push([dependsFromMs, sampleNow, excess, back, wire.perTick * sampleScale]);
-          if (poseDumpPath) client.poseDetail.push({ client: client.index, entityId: entity.entityId, renderTimeMs: Math.round(sample.renderTimeMs),
+          // the step, the clocks, the entity's wire segments and the interpolator's buffer (its rows in full past 0.3 m excess or 0.2 m back)
+          if (poseDumpDetail) poseDumpDetail.write(`${JSON.stringify({ seq: client.poseFlags.length - 1, client: client.index, entityId: entity.entityId, renderTimeMs: Math.round(sample.renderTimeMs),
             renderAdvance: +renderAdvance.toFixed(2), extrapolatedMs: Math.round(sample.extrapolatedMs), step: +step.toFixed(3), expected: +expected.toFixed(3),
-            wirePerTick: +wire.perTick.toFixed(3), wireMinAlong: +wire.minAlong.toFixed(3), speed: +speed.toFixed(2), sampleScale: +sampleScale.toFixed(3) });
+            wirePerTick: +wire.perTick.toFixed(3), wireMinAlong: +wire.minAlong.toFixed(3), speed: +speed.toFixed(2), sampleScale: +sampleScale.toFixed(3),
+            snapped: Boolean(entity.snapped), resynced: Boolean(sample.resynced), delayMs: Math.round(client.interpolator.delay), fromRenderMs: Math.round(fromMs),
+            serverNowMs: Math.round(client.serverClock.serverNow(sampleNow)), d: [+dx.toFixed(3), +dz.toFixed(3)], v0: [+last.vx.toFixed(2), +last.vz.toFixed(2)], v1: [+entity.vx.toFixed(2), +entity.vz.toFixed(2)],
+            newestRowTick: client.rowMotion.get(entity.entityId)?.row.tick ?? null, newestRowAt: Math.round(client.rowMotion.get(entity.entityId)?.at ?? -1),
+            segs: (client.rowMotion.get(entity.entityId)?.segments ?? []).slice(-5).map((s) => [Math.round(s.fromMs), Math.round(s.toMs), s.span, +s.perTick.toFixed(3), +s.dx.toFixed(3), +s.dz.toFixed(3)]), lastSnapped: Boolean(last.snapped), lastRenderMs: Math.round(last.renderTimeMs ?? -1),
+            buf: client.interpolator.frames.map((f) => [Math.round(f.serverTimeMs), f.frame.tick, f.rows.get(entity.entityId)?.tick ?? null, f.frame.entities.length]),
+            flags: entity.flags, lastFlags: last.flags ?? null,
+            rowsFull: (entity.snapped && !sample.resynced) || excess > 0.3 || back > 0.2 ? client.interpolator.frames.map((f) => { const w = f.rows.get(entity.entityId); return w ? [w.tick, w.x, w.y, w.z, w.speed, w.verticalSpeed, w.flags, f.frame.serverTimeMs, f.frame.tick] : null; }) : undefined })}\n`);
         }
       }
       // an entity that left the viewer's interest set (hidden by spotting) reappears as a new sample, not a step
@@ -737,7 +753,7 @@ async function main() {
       // first sample: the gate reads the first and the last (taken after the run), and a forced gc on this thread stalls
       // the in-process server (282: every 10 s it dropped ticks and stamped rows past what they simulated); the samples
       // between are read without one
-      const rss = await server.memory({ collect: rssSamples.length === 0 });
+      const rss = await server.memory({ collect: plantGc10 || rssSamples.length === 0 });
       rssSamples.push(rss);
       if (diag) {
         const live = clients.filter((c) => c.welcome && !c.left && !c.killed);
@@ -879,12 +895,23 @@ async function main() {
   const unplantedFlags = survivors.flatMap((client) => client.poseFlags).filter(([from, to]) => !planted(from, to));
   const poseFlags = unplantedFlags.filter((flag) => !staleRowsFlag(flag));
   const poseFails = (flag) => flag[2] - held(flag) > 0.5 || flag[3] - held(flag) > 0.3;
-  if (poseDumpPath) {
-    const { writeFileSync } = await import('node:fs');
-    const lines = survivors.flatMap((client) => client.poseFlags.map((flag, i) => JSON.stringify({ ...client.poseDetail[i], atMs: Math.round(flag[1]),
-      planted: planted(flag[0], flag[1]), staleRows: staleRowsFlag(flag), held: +held(flag).toFixed(3), fails: poseFails(flag) })));
-    writeFileSync(poseDumpPath, lines.length ? `${lines.join('\n')}\n` : '');
-    console.log(`[mp-soak] pose dump: ${lines.length} flagged steps -> ${poseDumpPath}`);
+  if (poseDumpDetail) {
+    // the survivors' flagged steps, line by line, each annotated with its flag's judge terms
+    await new Promise((resolve) => poseDumpDetail.end(resolve));
+    const survivorIndexes = new Set(survivors.map((client) => client.index));
+    const out = createWriteStream(poseDumpPath);
+    let count = 0;
+    for await (const line of createInterface({ input: createReadStream(`${poseDumpPath}.detail`), crlfDelay: Infinity })) {
+      const { seq, ...detail } = JSON.parse(line);
+      if (!survivorIndexes.has(detail.client)) continue;
+      const flag = clients[detail.client].poseFlags[seq];
+      const annotated = JSON.stringify({ ...detail, atMs: Math.round(flag[1]), planted: planted(flag[0], flag[1]), staleRows: staleRowsFlag(flag), held: +held(flag).toFixed(3), fails: poseFails(flag) });
+      if (!out.write(`${annotated}\n`)) await once(out, 'drain');
+      count++;
+    }
+    await new Promise((resolve) => out.end(resolve));
+    rmSync(`${poseDumpPath}.detail`);
+    console.log(`[mp-soak] pose dump: ${count} flagged steps -> ${poseDumpPath}`);
   }
   const maxExcess = maxOf(poseFlags.map((flag) => flag[2] - held(flag)), 0);
   const backward = poseFlags.filter((flag) => flag[3] - held(flag) > 0.3).length;
