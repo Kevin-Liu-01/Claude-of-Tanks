@@ -1241,6 +1241,7 @@
   "settings.bind.holdForEsc": "長押しでEscを割り当て…",
   "settings.mouse.sensitivity": "マウス感度",
   "settings.touch.swipeSensitivity": "スワイプ感度",
+  "settings.touch.dragCamera": "スワイプでカメラを回す",
   "settings.mouse.sniperScale": "狙撃時の感度倍率",
   "settings.mouse.aimSmoothing": "照準のスムージング",
   "settings.mouse.invertY": "照準の上下反転",

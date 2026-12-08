@@ -4,6 +4,7 @@
 
 import { FONT_STACK, FONT_COND } from './fonts.ts';
 import { installPinchZoomGuard } from './pinchZoomGuard.ts';
+import { installTouchHitAreas } from './touchHitAreas.ts';
 import { uiIconSVG } from './uiIcons.ts';
 import { t } from './i18n.ts';
 import { ensureStyle } from './styleLayers.ts';
@@ -160,6 +161,11 @@ body.cot-touch-layout[data-cot-orientation='portrait'] .cot-touch .mobile-chrome
 .cot-touch .quick.muted{color:var(--danger);border-color:oklch(from var(--danger) l c h / .55);}
 /* (mobile-hud-274) the toolbar's fold: only a phone shows the menu button (battleHudLayout.css, the phone HUD) */
 .cot-touch .quick.menu{display:none;}
+/* (mobile-controls-283) the lights: a phone keeps them in the fold, a rare switch (battleHudLayout.css); elsewhere the
+   systems tile is their one face */
+.cot-touch .quick.lights{display:none;}
+.cot-touch .quick.lights .ql{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.cot-touch .quick.lights[aria-pressed='true']{color:var(--accent-hi);}
 /* Recompose the existing live HUD instead of duplicating ammo/state UI. */
 body.cot-touch-layout{overscroll-behavior:none;}
 body.cot-touch-layout #app canvas{touch-action:none;}
@@ -306,6 +312,7 @@ const SOUND_OFF = uiIconSVG('soundOff', 20);
 const GRAPHICS = uiIconSVG('graphics', 20);
 const SETTINGS = uiIconSVG('settings', 20);
 const MENU = uiIconSVG('menu', 20);
+const LIGHTS = uiIconSVG('lightbulb', 20);
 
 interface MobileFireGestureState {
   readonly active: boolean;
@@ -335,6 +342,22 @@ interface MobileFireGesture {
   end(id: number | null, x: number, y: number): boolean;
   cancel(id?: number | null): boolean;
   getState(): MobileFireGestureState;
+}
+
+/**
+ * The touch look convention, one sign in one place (mobile-controls-283; Kevin 2026-12-08: "make it so that looking around
+ * actually follows the direction your finger swipes instead of reverse"; docs/MOBILE-CONTROLS.md). On the battle's touch
+ * layout the finger is on the battlefield itself, so a look drag moves the battlefield with the finger, as a map or a
+ * photo sphere is dragged: a finger dragged right turns the view LEFT (the scene slides right under it), one dragged up
+ * tilts it DOWN. `dragCamera` (Settings, touchDragCamera) is the other convention, a mouse's and a right stick's, which
+ * World of Tanks Blitz and PUBG Mobile ship: the camera turns the finger's way and the scene slides against it.
+ * The delta enters input.addVirtualAim in screen pixels, mouse convention (right and down positive, input.ts's SIGN
+ * CONTRACT turns it into world yaw), so only this sign differs between the two. The aim pad and the FIRE drag both come
+ * through here; the phone controller's swipe pad (src/pad, a trackpad for another screen) keeps the mouse convention.
+ */
+export function touchLookDelta(dx: number, dy: number, dragCamera = false): [number, number] {
+  const sign = dragCamera ? 1 : -1;
+  return [dx * sign, dy * sign];
 }
 
 export function nextQuickGraphicsPreset(current: string, mobile = false): PresetName {
@@ -463,6 +486,7 @@ export function createTouchControls({
     `<button class="quick menu" type="button" aria-label="${t('touch.toolbar')}" aria-expanded="false">${MENU}</button>` +
     `<button class="quick sound" type="button" aria-label="${t('touch.mute')}">${SOUND}<span class="ql">${t('touch.sound')}</span></button>` +
     `<button class="quick graphics" type="button" aria-label="${t('touch.gfxAria')}">${GRAPHICS}<span class="ql">${t('touch.gfx')}</span></button>` +
+    `<button class="quick lights" type="button" hidden aria-pressed="false" aria-label="${t('systems.lights.help')}">${LIGHTS}<span class="ql">${t('systems.lights')}</span></button>` +
     `<button class="quick settings" type="button" aria-label="${t('touch.settingsAria')}">${SETTINGS}<span class="ql">${t('touch.settings')}</span></button></div>` +
     // One triangle glyph (U+25B2, text presentation on
     // every platform) rotated per direction — U+25C0/U+25B6 carry DEFAULT
@@ -501,6 +525,11 @@ export function createTouchControls({
   let pinchRef = -1;        // reference finger spread (px); -1 = not pinching
   const PINCH_STEP_PX = 44; // one zoom step per this much spread/close
 
+  /** Every touch look drag, the aim pad's and the FIRE thumb's, in the one convention (touchLookDelta). */
+  function look(dx: number, dy: number): void {
+    const [x, y] = touchLookDelta(dx, dy, input.getSettings?.().touchDragCamera === true);
+    input.addVirtualAim(x, y);
+  }
   function wantsTouchLayout(): boolean {
     return input.isTouchLayout();
   }
@@ -642,7 +671,7 @@ export function createTouchControls({
     if (e.pointerId !== aimPointer) return;
     const dx = e.clientX - aimX, dy = e.clientY - aimY;
     aimX = e.clientX; aimY = e.clientY;
-    input.addVirtualAim(dx * 1.18, dy * 1.18);
+    look(dx * 1.18, dy * 1.18);
   });
   const endAim = (e: PointerEvent): void => {
     aimPts.delete(e.pointerId);
@@ -670,7 +699,7 @@ export function createTouchControls({
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   };
   const fireGesture = createMobileFireGesture({
-    onAim: (dx, dy) => input.addVirtualAim(dx, dy),
+    onAim: (dx, dy) => look(dx, dy),
     onFire: () => input.tapVirtual('fire'),
     onHoldStart: () => { input.pressVirtual('fire'); renderFireGesture(); },
     onHoldEnd: () => input.releaseVirtual('fire'),
@@ -927,6 +956,15 @@ export function createTouchControls({
     menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
   };
   closeMenu = () => setMenu(false);
+  // (mobile-controls-283) the fold's lights raise the systems tile's own event; the HUD says when the tank has lights and
+  // whether they are on (hud.ts, hud:lights)
+  const lightsButton = root.querySelector<HTMLButtonElement>('.quick.lights')!;
+  bus.on('hud:lights', (payload) => {
+    const { fitted, on } = payload as { fitted: boolean; on: boolean };
+    lightsButton.hidden = !fitted;
+    lightsButton.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  tapButton(lightsButton, () => { bus.emit('ui:click', {}); bus.emit('ui:lightsToggle', {}); });
   tapButton(menuButton, () => { bus.emit('ui:click', {}); setMenu(!chrome.classList.contains('open')); });
   // (a tap in the open menu keeps it up its full time again)
   chrome.addEventListener('pointerdown', () => { if (chrome.classList.contains('open')) setMenu(true); });
@@ -934,6 +972,8 @@ export function createTouchControls({
     setMenu(false); bus.emit('ui:click', {}); onOpenSettings();
   });
 
+  // mobile-controls-283: every control's hit box is larger than its drawing, one router for the kit and the HUD's tiles
+  installTouchHitAreas({ active: () => layout && battle });
   bus.on('phase:change', (payload) => {
     const { phase } = payload as { phase?: string };
     battle = phase === 'battle'; syncLayout();

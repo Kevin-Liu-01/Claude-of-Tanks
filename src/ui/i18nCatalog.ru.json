@@ -1241,6 +1241,7 @@
   "settings.bind.holdForEsc": "УДЕРЖИВАЙТЕ ДЛЯ НАЗНАЧЕНИЯ ESC…",
   "settings.mouse.sensitivity": "Чувствительность мыши",
   "settings.touch.swipeSensitivity": "Чувствительность жестов",
+  "settings.touch.dragCamera": "Свайп поворачивает камеру",
   "settings.mouse.sniperScale": "Множитель чувствительности в снайперском режиме",
   "settings.mouse.aimSmoothing": "Сглаживание прицеливания",
   "settings.mouse.invertY": "Инверсия прицеливания по вертикали",

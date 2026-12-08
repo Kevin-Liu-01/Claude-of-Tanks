@@ -873,12 +873,15 @@ body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-
 body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .mobile-chrome .quick.menu{display:flex;order:1}
 body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .mobile-chrome:not(.open) .quick:not(.menu){display:none}
 body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .mobile-chrome.open .quick.menu{color:var(--accent-hi)}
+/* (mobile-controls-283) a rare switch folds away: a phone's lights are a button in the open toolbar (touchControls.ts),
+   not a tile in the right thumb's systems */
+body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .mobile-chrome.open .quick.lights:not([hidden]){display:flex}
+body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-vehicle-controls>button[data-control='lights']{display:none!important}
 /* (Kevin 2026-11-20: "special sections from left and right for the special abilities", one grammar with the phone
-   controller) two edge sections (battleHudLayout.ts, the edge seat). The right edge's: the systems over the ammunition,
-   thumb tiles 52 px (44 in a short landscape), a column from the rack up or a small grid growing inward, column by
-   column. The left edge's: survival, the items in a column standing on the speedometer (beside the stick's top in a
-   short landscape, under the map), the smoke and the jump over them (beside them in a short landscape). The row's
-   jump tile stands down for the touch kit's own jump button: one of each. */
+   controller) two edge sections (battleHudLayout.ts, the edge seat). The right edge's: the systems, thumb tiles 52 px
+   (44 in a short landscape), a column standing on the right thumb's cluster or a small grid growing inward, column by
+   column. Survival takes the left thumb's arc (mobile-controls-283, the thumb zones' block at the end). The row's jump
+   tile stands down for the touch kit's own jump button: one of each. */
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-systems-slot='edge'] .cot-vehicle-controls{--edge-tile:52px;--edge-gap:8px;
   display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--hud-systems-rows,1),var(--edge-tile));grid-auto-columns:var(--edge-tile);
   gap:var(--edge-gap);width:var(--hud-systems-width);max-width:none;overflow:visible;padding:0}
@@ -888,18 +891,18 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[d
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-systems-slot='edge'] .cot-vehicle-controls>button{--hud-tile-w:var(--edge-tile);--hud-tile-h:var(--edge-tile);
   height:var(--edge-tile);min-width:0;min-height:0;flex:none;margin:0}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-vehicle-controls>button[data-control='smoke']{position:fixed;
-  left:var(--hud-smoke-left);top:var(--hud-smoke-top);--hud-tile-w:var(--edge-tile);--hud-tile-h:var(--edge-tile);min-width:0;min-height:0;margin:0}
+  left:calc(var(--hud-smoke-x) - var(--edge-tile,52px) / 2);top:calc(var(--hud-smoke-y) - var(--edge-tile,52px) / 2);--hud-tile-w:var(--edge-tile);--hud-tile-h:var(--edge-tile);min-width:0;min-height:0;margin:0}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-vehicle-controls>.cot-jump{display:none}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.jump{left:var(--hud-jump-left);top:var(--hud-jump-top);right:auto;bottom:auto;
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.jump{left:calc(var(--hud-jump-x) - var(--edge-tile,52px) / 2);top:calc(var(--hud-jump-y) - var(--edge-tile,52px) / 2);right:auto;bottom:auto;
   width:var(--edge-tile,52px);height:var(--edge-tile,52px)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.jump svg{width:26px;height:26px}
-/* turbo-spin-275: Turbo and the air spin take the jump's next cells on a phone's survival edge (battleHudLayout.ts); a
-   wider touch layout's row shows their tiles, so its touch kit shows none of the three round buttons (phone-jump-274's
-   one of each, widened from the jump) */
+/* turbo-spin-275: Turbo and the air spin take the seats after the jump's, on the right thumb's arc since
+   mobile-controls-283 (battleHudLayout.ts); a wider touch layout's row shows their tiles, so its touch kit shows none of
+   the three round buttons (phone-jump-274's one of each, widened from the jump) */
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.turbo,.air-spin){right:auto;bottom:auto;
   width:var(--edge-tile,52px);height:var(--edge-tile,52px)}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.turbo{left:var(--hud-turbo-left);top:var(--hud-turbo-top)}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.air-spin{left:var(--hud-spin-left);top:var(--hud-spin-top)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.turbo{left:calc(var(--hud-turbo-x) - var(--edge-tile,52px) / 2);top:calc(var(--hud-turbo-y) - var(--edge-tile,52px) / 2)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.air-spin{left:calc(var(--hud-spin-x) - var(--edge-tile,52px) / 2);top:calc(var(--hud-spin-y) - var(--edge-tile,52px) / 2)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.turbo,.air-spin) .lb{display:none}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:not([data-cot-width='phone']):not([data-cot-height='short']) .cot-touch .round:is(.jump,.turbo,.air-spin){display:none}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.jump .lb{display:none}
@@ -931,4 +934,22 @@ body[data-cot-battle-layout].cot-touch-layout[data-cot-width='phone'][data-cot-o
    50 % and translated back by half its own width (its rules above), and the planners move it only up or down. No other
    rule sets one aside; a part the player moved in the HUD editor keeps its own place (hudCustomization.css). */
 body[data-cot-battle-layout] :is(.cot-sixth,.cot-alert,.cot-prebattle,.cot-prebattle-rules,.cot-medal-toasts):not([data-hud-positioned]){left:50%;right:auto}
+
+/* mobile-controls-283 (Kevin 2026-12-08: "make they layout a lot cleaner ... move the buttons for stuff into better places";
+   docs/MOBILE-CONTROLS.md): a phone's thumb zones, seated by battleHudLayout.ts from touchThumbZones.ts as centres. The right
+   thumb's arc round FIRE: the mode's moves (their rules above), then the ammunition, AUTO AIM and SCOPE; the left thumb's
+   arc round the stick: the items, then the smoke (above). Each seat is its centre (--hud-*-x, --hud-*-y). */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim){right:auto!important;bottom:auto!important;width:56px;height:56px;
+  left:calc(var(--hud-scope-x) - 28px);top:calc(var(--hud-scope-y) - 28px)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.autoaim{left:calc(var(--hud-autoaim-x) - 28px);top:calc(var(--hud-autoaim-y) - 28px)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim) svg{width:26px;height:26px}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shells{left:calc(var(--hud-ammo-x) - 26px)!important;top:calc(var(--hud-ammo-y) - 26px)!important;right:auto!important;bottom:auto!important}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shell{height:52px}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-cons{display:block;left:0;top:0;right:auto;bottom:auto;width:0;height:0}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-cons>.cot-con{position:fixed;width:var(--edge-tile,52px);height:var(--edge-tile,52px);
+  left:calc(var(--hud-seat-x) - var(--edge-tile,52px) / 2);top:calc(var(--hud-seat-y) - var(--edge-tile,52px) / 2)}
+/* (a portrait phone's FIRE stands 16 px higher, so SCOPE beside it clears the hull plate at the screen's foot; the
+   speedometer, read rarely, stands over the left arc rather than in it) */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-width='phone'][data-cot-orientation='portrait'] .cot-touch .fire:not(.alt){bottom:calc(max(22px,env(safe-area-inset-bottom)) + 16px)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-width='phone'][data-cot-orientation='portrait'] .cot-drive{bottom:var(--hud-drive-bottom,calc(max(16px,env(safe-area-inset-bottom)) + 150px))}
 }

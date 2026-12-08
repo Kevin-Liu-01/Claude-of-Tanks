@@ -186,6 +186,7 @@ type NumericSettingKey =
   | ChaseNumericSetting;
 type BooleanSettingKey =
   | 'invertY'
+  | 'touchDragCamera'
   | 'showPerfMeter'
   | 'hideBattleUi'
   | 'isometricView'
@@ -1210,6 +1211,8 @@ export function createSettings(opts: SettingsOptions): SettingsRuntime {
       toDisp: (v) => v * 100, fromDisp: (v) => v / 100,
     });
     onOffRow(aim, t('settings.mouse.invertY'), 'invertY');
+    // mobile-controls-283: the look drag's way, on a touch layout only (off, the default, moves the battlefield with the finger)
+    if (touchLayout) onOffRow(aim, t('settings.touch.dragCamera'), 'touchDragCamera');
     onOffRow(aim, t('settings.camera.isometric'), 'isometricView');
     const isometricNote = el('div', 'cot-set-note', aim);
     isometricNote.textContent = t('settings.camera.isometricNote');
