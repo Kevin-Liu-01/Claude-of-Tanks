@@ -450,6 +450,7 @@ export const SCHEDULING_ENV = Object.freeze({
   COT_BROWSER_HEAP_MB: 'browser-launch: each renderer\'s V8 heap cap',
   COT_BROWSER_RENDERER_CAP_MB: 'browser-launch: the guard\'s per-renderer memory limit',
   COT_BROWSER_TREE_CAP_MB: 'browser-launch: the guard\'s whole-browser memory limit',
+  COT_BROWSER_GPU_CAP_MB: 'browser-launch (guard-gpu-282): the guard\'s GPU-process memory limit',
   COT_BROWSER_GUARD_INTERVAL_MS: 'browser-launch: how often the guard samples the browser\'s memory',
   COT_BROWSER_RENDERER_LIMIT: 'browser-launch: how many renderer processes Chrome may start',
 });

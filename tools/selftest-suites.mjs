@@ -1172,9 +1172,12 @@ export const SELFTEST_SUITES = Object.freeze({
     // integ/278 (owed from 277): memory-capped.mjs caps the command's whole process tree (group + descendants); a grandchild
     // allocator under an npm-shaped parent is stopped at the cap (the 275 direct-PID tool, the reverted control, is not)
     'tools/memory-capped.selftest.mjs',
-    // integ/278 (Main 11-25 14:12): the browser guard's tree cap only goes down; REVIEWED_TREE_CAPS (battle-spike-census
-    // 16384 by its label) is the one raise
+    // integ/278 (Main 11-25 14:12): the browser guard's tree cap only goes down; a raise is a REVIEWED_TREE_CAPS row (empty
+    // since guard-gpu-282 deleted battle-spike-census 16384)
     'tools/browser-tree-cap.selftest.mjs',
+    // guard-gpu-282 (Kevin 2026-12-04): two fixed caps; the GPU process's footprint is read on every sample whatever its
+    // RSS and judged against its own cap, the rest of the tree against 10 GB; a trip names its cap
+    'tools/browser-gpu-cap.selftest.mjs',
     // capture-slot-ports-277: each render slot hands its children its own port block; two concurrent holds serve their
     // previews (tools/with-preview.mjs) inside their blocks, and one hold's teardown leaves the other's server alive
     'tools/capture-slot-ports.selftest.mjs',
