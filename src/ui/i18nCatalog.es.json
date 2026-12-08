@@ -1241,7 +1241,6 @@
   "settings.bind.holdForEsc": "MANTÉN PULSADO PARA ESC…",
   "settings.mouse.sensitivity": "Sensibilidad del ratón",
   "settings.touch.swipeSensitivity": "Sensibilidad del deslizamiento",
-  "settings.touch.dragCamera": "Deslizar gira la cámara",
   "settings.mouse.sniperScale": "Multiplicador de sensibilidad del modo francotirador",
   "settings.mouse.aimSmoothing": "Suavizado del apuntado",
   "settings.mouse.invertY": "Invertir el eje vertical de apuntado",

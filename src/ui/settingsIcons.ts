@@ -63,7 +63,6 @@ type SettingsOptionIconKey = keyof InputSettings | 'graphicsQuality' | 'battleTi
 export const SETTINGS_OPTION_ICONS = Object.freeze({
   sensitivity: { id: 'mouse' },
   invertY: { id: 'invertAim', tone: 'cyan' },
-  touchDragCamera: { id: 'invertAim', tone: 'cyan' }, // mobile-controls-283: Gameplay › Touch aim › Swipe turns the camera
   sniperSensScale: { id: 'scope', tone: 'cyan' },
   aimSmoothing: { id: 'aimSmoothing', tone: 'cyan' },
   padSensitivity: { id: 'controller' },

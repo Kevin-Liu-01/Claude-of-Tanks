@@ -9,29 +9,17 @@ Kevin, 2026-12-08: "for the mobile controllers, make it so that looking around a
 swipes instead of reverse, and make they layout a lot cleaner and do the thing where hitboxes are larger than the actual
 buttons so theyre easier to hit, and move the buttons for stuff into better places"
 
-## Looking: the battlefield follows the finger
+## Looking: a swipe turns the view its way
 
-Before 283 a touch look drag used the mouse's convention: drag right and the camera turned right, so the battlefield
-slid left, against the finger. A 140 px rightward drag moved a fixed world point 99 px left on screen (measured on
-17521871a4 by `tools/touch-look-direction.browser.mjs`).
+Kevin, 2026-12-08, asked which way he meant: swiping right turns the view right, on both surfaces, the battle's touch
+layout and the phone controller (`/pad`). That's a trackpad's and a mouse's convention: drag right and the view turns
+right, so the battlefield slides left under the finger. Drag up and the view looks up.
 
-The two conventions:
-
-- **Camera follows the finger.** A mouse, a right stick, World of Tanks Blitz, PUBG Mobile and Call of Duty Mobile all
-  work this way. The finger steers a camera you can't touch.
-- **The battlefield follows the finger.** Maps, photo spheres and Street View work this way: the finger is on the
-  picture and drags it.
-
-On the battle's touch layout the finger is on the battlefield itself, so 283 makes the battlefield follow it. Drag right
-and the scene slides right under the finger (the view turns left). Drag up and it slides up (the view tilts down). The
-turret follows the view as before.
-
-- One sign in one place: `touchLookDelta` in `src/ui/touchControls.ts`. The aim pad and the FIRE thumb's drag both
-  call it. Everything after it (smoothing, sensitivity, invert-Y, the world-yaw sign in input.ts) is unchanged.
-- Settings › Gameplay › Touch aim › **Swipe turns the camera** switches back to the mouse convention for players who
-  want it (input setting `touchDragCamera`, off by default). Invert vertical aim still applies on top of either.
-- The phone controller (`/pad`) keeps the mouse convention. It's a trackpad for another screen, and the finger isn't on
-  the picture there.
+- The battle's touch layout already worked this way, and 283 keeps it. The aim pad and the FIRE thumb's drag hand the
+  finger's own delta to `input.addVirtualAim`, the mouse's entry. There's no setting for the other way.
+- `/pad` sends the finger's delta in the controller's frame (`src/pad/padPage.ts` aimMove, through `frameDelta` for a
+  phone held sideways), and `src/pad/padDesk.ts` hands it to the same `input.addVirtualAim`.
+- Invert vertical aim applies on top, as it does for a mouse.
 
 ## Hit areas larger than the drawing
 
@@ -72,3 +60,22 @@ consumable's `--hud-seat-x/-y`, ...). Tablets keep their layout.
 
 `src/ui/touchThumbZones.selftest.mjs` checks these rules on four phone screens and four kits (standard, Turbo Ball, Sword
 Tanks, drone).
+
+## Receipts
+
+Each takes `--port=<n>` (bind `$COT_CAPTURE_PREVIEW_PORT` under the render lock) and `--out=<dir>`. `--root=<checkout>`
+serves another tree, such as a base checkout for the before frames and the controls.
+
+- `tools/touch-look-direction.browser.mjs`: real touch drags on the aim pad and FIRE in a live battle. A right drag must
+  leave a pinned world point to the left (the view turned right) and turn the turret right; an up drag must leave it
+  lower. `--control` negates `input.addVirtualAim` in the page and must fail.
+- `tools/pad-look-direction.browser.mjs`: the same reading for the phone controller. A desktop page and an emulated phone
+  pair through the local pad service; drags run along the frame's own axes in landscape, portrait turned a quarter, and
+  portrait with Flip; it also reads invert-Y's default. `--control` must fail every direction check.
+- `tools/look-direction-pin.mjs`: the two direction receipts' shared reading (the pinned point, the control, the checks).
+- `tools/touch-hit-areas.browser.mjs`: every visible touch control in a live battle has a hit box of at least 56 px, owns
+  its centre, and hears a real touch in the ring between its drawing and its hit box. A base checkout fails it.
+- `tools/touch-layout-stills.browser.mjs`: live-game stills per screen and mode, with every control's drawn box
+  (`controls.json`). Also `--safe-area=t,r,b,l` for a notch, and `--url=<origin>` to warm a running play server.
+- `tools/touch-layout-fixture.browser.mjs`: the same layout on the HUD fixture page (no WebGL), with drawn and hit boxes
+  outlined: fast iteration on placement.

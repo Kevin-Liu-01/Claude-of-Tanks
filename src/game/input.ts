@@ -156,9 +156,6 @@ interface InputVector {
 export interface InputSettings {
   sensitivity: number;
   invertY: boolean;
-  /** mobile-controls-283: a touch look drag turns the camera the finger's way, as a mouse does (on), instead of moving the
-   *  battlefield with the finger (off, the default: src/ui/touchControls.ts touchLookDelta). */
-  touchDragCamera: boolean;
   sniperSensScale: number;
   aimSmoothing: number;
   padSensitivity: number;
@@ -405,7 +402,6 @@ const PAD_BUTTON_LABELS = [
 const DEFAULT_SETTINGS: InputSettings = {
   sensitivity: 1, // 0.2x .. 3x multiplier on mouse aim
   invertY: false,
-  touchDragCamera: false,
   sniperSensScale: 1, // extra multiplier while in sniper mode (0.2x .. 3x)
   aimSmoothing: 0.5, // 0 = raw 1:1 deltas, 1 = heavy (56 ms EMA); 0.5 = classic 28 ms
   padSensitivity: 1, // 0.2x .. 3x multiplier on right-stick aim
@@ -760,7 +756,6 @@ export function createInput(opts: { lockElement?: HTMLElement | null } = {}): In
   ): void {
     if (typeof storedSettings.sensitivity === 'number') settings.sensitivity = clamp(storedSettings.sensitivity, 0.2, 3);
     if (typeof storedSettings.invertY === 'boolean') settings.invertY = storedSettings.invertY;
-    if (typeof storedSettings.touchDragCamera === 'boolean') settings.touchDragCamera = storedSettings.touchDragCamera;
     if (typeof storedSettings.sniperSensScale === 'number') settings.sniperSensScale = clamp(storedSettings.sniperSensScale, 0.2, 3);
     if (typeof storedSettings.aimSmoothing === 'number') settings.aimSmoothing = clamp(storedSettings.aimSmoothing, 0, 1);
     if (typeof storedSettings.padSensitivity === 'number') settings.padSensitivity = clamp(storedSettings.padSensitivity, 0.2, 3);
@@ -1561,7 +1556,6 @@ export function createInput(opts: { lockElement?: HTMLElement | null } = {}): In
         return clamp(Number.isFinite(n) ? n : fallback, lo, hi);
       };
       if (key === 'invertY') settings.invertY = !!value;
-      else if (key === 'touchDragCamera') settings.touchDragCamera = !!value;
       else if (key === 'showPerfMeter') settings.showPerfMeter = !!value;
       else if (key === 'hideBattleUi') settings.hideBattleUi = !!value;
       else if (key === 'isometricView') settings.isometricView = !!value;

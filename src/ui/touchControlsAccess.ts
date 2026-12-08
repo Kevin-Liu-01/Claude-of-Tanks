@@ -10,9 +10,6 @@ interface TouchControlsInput {
   pressVirtual(action: ActionId): void;
   releaseVirtual(action: ActionId): void;
   tapVirtual(action: ActionId): void;
-  /** The look drag's convention (mobile-controls-283, touchControls.ts touchLookDelta); a preview without one moves the
-   *  battlefield with the finger. */
-  getSettings?(): { readonly touchDragCamera?: boolean };
 }
 
 export interface TouchControlsRuntime {

@@ -50,13 +50,12 @@ for (const def of [...VEHICLE_ACTIONS, ...FLIGHT_ACTIONS].filter((entry) => entr
 // (notices-audit-275) the crew radio's captions join the sound tab's crew card
 // (reload-others-275) the allies' and enemies' reload strips join them
 // (settings-unify-278) Mute all joins the sound tab and the sticks' dead zone the controller card
-// (mobile-controls-283) the touch look drag's way joins the touch aim card
 assert.deepEqual(Object.keys(SETTINGS_OPTION_ICONS).sort(), [
   'aiDifficulty', 'aimSmoothing', 'alarmHeartbeat', 'armorAimOverlay', 'audioConcussion', 'battleTimes',
   'cameraDistance', 'cameraFov', 'cameraFraming', 'cameraHeight', 'cameraShoulder', 'crewCaptions', 'crewVoice',
   'foliageSeeThrough', 'graphicsQuality', 'hideBattleUi', 'invertY', 'isometricView', 'muteAll', 'padDeadzone', 'padSensitivity', 'rmbMode', 'sensitivity',
   'showAllyReload', 'showDebugHud', 'showDirectionalHitValues', 'showEnemyReload', 'showHints', 'showPerfMeter',
-  'sniperSensScale', 'touchDragCamera', 'volAmbience',
+  'sniperSensScale', 'volAmbience',
   'volCombat', 'volEngine', 'volMaster', 'volUi', 'volVoice',
   'increasedZoom', // (scope-and-names-278) Controls › Increased zoom, the sniper wheel's ×16/×25 steps
 ].sort(), 'every gameplay, sound, and graphics option has a settings icon');
