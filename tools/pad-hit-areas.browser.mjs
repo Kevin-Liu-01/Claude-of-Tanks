@@ -5,10 +5,11 @@
 //
 // In landscape and in portrait turned a quarter, every visible key and FIRE:
 //   - has a hit box of at least TOUCH_HIT_MIN px and owns its centre (the rule, and the browser's hit test);
-//   - hears a real touch in the ring just outside its face (4 px out, each side and corner), skipping points on or within
+//   - hears a real touch in the ring just outside its face (7 px out, each side and corner), skipping points on or within
 //     8 px of another control's face: the key shows pressed (is-down) while the finger is on it;
 // FIRE's collar (the ring round the button) is FIRE's; and a touch deep in the sight, clear of every hit box, still aims.
-// Pause and Options are checked for size and centre, never pressed (they would pause the battle or open a sheet).
+// Pause and Options are checked for size and centre, never pressed (they would pause the battle or open a sheet), and so
+// is the scope (its press brings the zoom keys, which lays the arc out again).
 // --root=<checkout> serves another tree: a base checkout must fail the ring (it has no router).
 //
 //   node tools/pad-hit-areas.browser.mjs [--port=<n>] [--root=<checkout>] [--out=<dir>]
@@ -32,7 +33,8 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}`);
 };
 const NEAR = 8;
-const OUT = 4;
+// 7 px out: inside the 8 px pad, past the browser's own touch adjustment (a touch 5 px off a face can land on it)
+const OUT = 7;
 const CASES = [['landscape', { width: 844, height: 390 }], ['portrait', { width: 390, height: 844 }]];
 
 let pad = null;
@@ -52,7 +54,7 @@ try {
         const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
         const hit = document.elementFromPoint(cx, cy);
         return { idx: Number(el.dataset.phaIdx), name: el.dataset.id ?? el.getAttribute('aria-label') ?? el.className,
-          skip: el.matches('[data-pause],[data-menu]'), isFire: el.classList.contains('pad-fire'), drawn: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+          skip: el.matches('[data-pause],[data-menu],[data-id="sniperToggle"]'), isFire: el.classList.contains('pad-fire'), drawn: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
           centreOwn: !!hit && (hit === el || el.contains(hit)) };
       });
     }, PAD_CONTROL_SELECTOR);
