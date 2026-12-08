@@ -110,8 +110,14 @@ try {
     }
     if (spot) {
       const before = await phone.evaluate(() => window.__COT_PAD_PHONE.aimX);
+      // along the frame's own x (a turned portrait frame draws it down or up the screen): the debug total is the x one
+      const [rx, ry] = await phone.evaluate(() => {
+        const m = new DOMMatrix(getComputedStyle(document.querySelector('.pad[data-frame]')).transform);
+        const len = Math.hypot(m.a, m.b) || 1;
+        return [m.a / len, m.b / len];
+      });
       await phone.touchscreen.touchStart(spot[0], spot[1]);
-      for (let i = 1; i <= 15; i++) { await phone.touchscreen.touchMove(spot[0] + i * 2, spot[1]); await sleep(25); }
+      for (let i = 1; i <= 15; i++) { await phone.touchscreen.touchMove(spot[0] + rx * i * 2, spot[1] + ry * i * 2); await sleep(25); }
       await phone.touchscreen.touchEnd();
       await sleep(200);
       const after = await phone.evaluate(() => window.__COT_PAD_PHONE.aimX);

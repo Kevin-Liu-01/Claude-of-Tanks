@@ -3,6 +3,8 @@ import type { ActionId, InputSettings } from './input.ts';
 interface Point2 {
   x: number;
   y: number;
+  /** consumeMouseDelta: the phone surfaces' share of x (input.ts InputVector.vx). */
+  vx?: number;
 }
 
 interface Point3 {
@@ -55,6 +57,9 @@ interface PlayerEntity {
 export interface CameraFrameInput {
   mouseDX: number;
   mouseDY: number;
+  /** mobile-controls-283: the phone surfaces' share of mouseDX (touch, the phone controller), which the camera rig keeps
+   *  within the turret lead cap (src/engine/phoneAimLead.ts); the rest is the mouse's and the gamepad's. */
+  phoneDX: number;
   wheel: number;
   rmb: boolean;
   shiftPressed: boolean;
@@ -99,12 +104,13 @@ export function createPlayerFrameInput({
     throw new TypeError('player frame input requires input, ammunition, and debug-fire ports');
   }
 
-  const mouse = { x: 0, y: 0 };
+  const mouse: Point2 = { x: 0, y: 0, vx: 0 };
   const virtualMove = { x: 0, y: 0 };
   const cursorNdc = { x: 0, y: 0 };
   const camera: CameraFrameInput = {
     mouseDX: 0,
     mouseDY: 0,
+    phoneDX: 0,
     wheel: 0,
     rmb: false,
     shiftPressed: false,
@@ -165,6 +171,7 @@ export function createPlayerFrameInput({
     const cameraLocked = sample.cameraLocked;
     camera.mouseDX = paused || cameraLocked ? 0 : mouse.x;
     camera.mouseDY = paused || cameraLocked ? 0 : mouse.y;
+    camera.phoneDX = paused || cameraLocked ? 0 : mouse.vx ?? 0;
     camera.wheel = paused || cameraLocked ? 0 : wheelStep;
   }
 

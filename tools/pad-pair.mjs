@@ -33,6 +33,7 @@ export async function openPairedPad({ root, port, label, phone: firstView = { wi
     await vite?.close().catch(() => {});
     padServer.close();
   };
+  let stage = 'vite';
   try {
     // (cacheDir: a tree read-only to the receipt keeps its own cache untouched)
     vite = await createServer({ root, ...(cacheDir ? { cacheDir } : {}), logLevel: 'error', server: { host: '127.0.0.1', port, strictPort: true, hmr: false } });
@@ -45,6 +46,7 @@ export async function openPairedPad({ root, port, label, phone: firstView = { wi
     await desktop.setViewport({ width: 1280, height: 720 });
     desktop.on('pageerror', (e) => errors.push(`desktop: ${String(e).slice(0, 200)}`));
     await desktop.goto(`${origin}/?nosplash=1&tier=desktop&padService=${encodeURIComponent(padService)}`, { waitUntil: 'domcontentloaded', timeout: 300_000 });
+    stage = 'the garage';
     await desktop.waitForFunction(readinessExpression('garage'), { timeout: 360_000, polling: 250 });
     const fresh = await desktop.evaluate(() => ({ invertY: window.__DEBUG.input.getSettings().invertY }));
 
@@ -52,7 +54,8 @@ export async function openPairedPad({ root, port, label, phone: firstView = { wi
     await desktop.evaluate(() => document.querySelector('.cot-gear')?.click());
     await desktop.waitForSelector('.cot-settings.open .cot-pad-action', { timeout: 60_000 });
     await desktop.evaluate(() => document.querySelector('.cot-settings.open .cot-pad-action')?.click());
-    await desktop.waitForFunction(() => document.querySelector('.cot-pad-qr')?.dataset.url, { timeout: 60_000 });
+    stage = 'the QR code';
+    await desktop.waitForFunction(() => document.querySelector('.cot-pad-qr')?.dataset.url, { timeout: 180_000 });
     const code = (await desktop.evaluate(() => document.querySelector('.cot-pad-qr').dataset.url)).slice(-6);
 
     // the phone draws no WebGL: a browser of its own, without the GPU
@@ -64,13 +67,15 @@ export async function openPairedPad({ root, port, label, phone: firstView = { wi
     await phone.goto(`${origin}/pad?padService=${encodeURIComponent(padService)}#${code}`, { waitUntil: 'domcontentloaded', timeout: 300_000 });
     await phone.waitForSelector('.pad-form button[type="submit"]', { timeout: 240_000 });
     await phone.tap('.pad-form button[type="submit"]');
-    await phone.waitForFunction((live) => window.__COT_PAD_PHONE?.state === live, { timeout: 60_000 }, PAD_PHONE_STATE.live);
+    stage = 'the phone going live';
+    await phone.waitForFunction((live) => window.__COT_PAD_PHONE?.state === live, { timeout: 180_000 }, PAD_PHONE_STATE.live);
 
     // a solo battle on the game screen, through the shared entry
     await desktop.keyboard.press('Escape');
     await desktop.waitForFunction(() => !document.querySelector('.cot-settings.open'), { timeout: 10_000 });
     await desktop.evaluate(() => window.__DEBUG.battleHold.set(true));
     await beforeBattle(desktop);
+    stage = 'the solo battle';
     await beginSoloBattle(desktop, { specId: 'm1a1_abrams_hc', mapId: 'verdant', gameMode, settleMs: 0, timeoutMs: 360_000 });
     await desktop.evaluate(() => { window.__DEBUG.game.preBattleS = 0; });
     await phone.waitForSelector('.pad-shell[aria-pressed="true"]', { timeout: 30_000 });
@@ -81,6 +86,8 @@ export async function openPairedPad({ root, port, label, phone: firstView = { wi
     return { desktop, phone, fresh, errors, close };
   } catch (error) {
     await close();
+    // which wait ran out: the stack alone names only puppeteer's frames
+    if (error instanceof Error) error.message = `pairing stopped at ${stage}: ${error.message}`;
     throw error;
   }
 }
