@@ -163,6 +163,12 @@ export interface RetainedMigrationState {
    * resumeStateFromRetained). Every viewer receives mode events.
    */
   respawns?: readonly (readonly [id: string, tick: number])[];
+  /**
+   * The tick of the newest Turbo Ball event of each kind that sets the ball's idle clock (`shot` and `ram` from
+   * mode_ball_hit, `reset`, `goal`): the frame's ball carries no clock, so a migrated host dates it from these
+   * (migrationState.ts replayWindow, bot-turbo-anatomy-282). Every viewer receives mode events.
+   */
+  ballHits?: readonly (readonly [kind: string, tick: number])[];
 }
 
 export interface MatchClientStats {
@@ -472,6 +478,7 @@ export class MatchClient {
       fallen: this.migration.fallen,
       destruction: this.migration.destruction,
       respawns: this.migration.respawns,
+      ballHits: this.migration.ballHits,
     };
   }
 
@@ -1071,6 +1078,10 @@ export class MatchClient {
         if (Number.isSafeInteger(index) && index >= 0) this.migration.retainFallen(index);
       } else if (event.kind === 'mode_respawn') {
         if (typeof event.payload.id === 'string') this.migration.retainRespawn(event.payload.id, message.tick);
+      } else if (event.kind === 'mode_ball_hit') {
+        if (event.payload.kind === 'shot' || event.payload.kind === 'ram') this.migration.retainBallHit(event.payload.kind, message.tick);
+      } else if (event.kind === 'mode_ball_reset' || event.kind === 'mode_goal_scored') {
+        this.migration.retainBallHit(event.kind === 'mode_ball_reset' ? 'reset' : 'goal', message.tick);
       } else if (event.kind === 'structure_stage') {
         const structureId = Number(event.payload.structureId), stage = event.payload.stage;
         if (Number.isSafeInteger(structureId) && structureId >= 0
