@@ -5538,8 +5538,8 @@
       {
         "volumeId": "M03",
         "name": "autoloader",
-        "min": [-0.2542,0.6403,0.1713],
-        "max": [0.4881,0.9001,0.8035],
+        "min": [-0.1085,0.6749,0.1812],
+        "max": [0.2548,0.8655,0.7059],
         "turretLocal": false
       },
       {
@@ -5566,8 +5566,8 @@
       {
         "volumeId": "M07",
         "name": "ammoRack",
-        "min": [-0.4147,0.4912,0.1774],
-        "max": [0.7109,1.0092,1.0113],
+        "min": [-0.2073,0.4624,-0.0014],
+        "max": [0.3258,1.038,1.0113],
         "turretLocal": false
       },
       {
@@ -5642,28 +5642,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.8815,1.9802],
-        "max": [0.2297,1.357,3.0974],
+        "min": [-0.2297,0.8694,2.0302],
+        "max": [0.2297,1.175,3.7374],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
         "min": [0.2384,-0.9175,-0.3147],
-        "max": [0.6978,-0.1498,0.3569],
+        "max": [0.6978,-0.1498,0.357],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5199,-0.9199,-0.3828],
-        "max": [-0.1402,0.4679,0.3872],
+        "min": [-0.5799,-0.8775,-0.2737],
+        "max": [-0.1902,0.4714,0.2851],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "a713cf10",
-  "metadataHash": "60984a05",
+  "metadataHash": "22742b2f",
   "presentationAnchor": {
     "xM": -0.0003,
     "zM": -0.1244
@@ -5778,16 +5778,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26392,
-      "sha256": "2d3f8ff8d50f5877f5b73236906642cf7122067b228161050e25b032989abd51"
+      "bytes": 26440,
+      "sha256": "3cf087bdb0643976a0e7963790f14fa9e3a17ff09c0e8c26488c736b5409b39f"
     },
     "crewSide": {
       "file": "t90a_burlak_proto_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23932,
-      "sha256": "57468a1052cd91f2573895678dbc7b9dd76ae7a5ca2adfdf4f26ae2e476524d7"
+      "bytes": 24090,
+      "sha256": "ec2c21dae092912fb52688e1cd7f50b3d8c6a148c3f40954369c5b8233158cec"
     },
     "markings": {
       "file": "t90a_burlak_proto_markings.png",
@@ -5801,7 +5801,7 @@
       "file": "t90a_burlak_proto_technical.json",
       "mime": "application/json",
       "bytes": 4836,
-      "sha256": "cdc2664ce1ec9948c12dabbda3074a2e3b0beebfb00305df0d7a3208b51d1a40"
+      "sha256": "5a55fda129223fa08a570bbe99a77eb8b1e5a45abb964e7fbf8c404650de72b5"
     }
   }
 }

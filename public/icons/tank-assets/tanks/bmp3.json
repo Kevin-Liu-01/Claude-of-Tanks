@@ -565,8 +565,8 @@
       {
         "volumeId": "M04",
         "name": "missileRack",
-        "min": [-0.765,0.4536,0.1217],
-        "max": [-0.2295,0.8897,0.8349],
+        "min": [-0.765,0.4536,-0.4726],
+        "max": [-0.051,0.8897,0.8349],
         "turretLocal": false
       },
       {
@@ -593,8 +593,8 @@
       {
         "volumeId": "M08",
         "name": "ammoRack",
-        "min": [-0.2455,0.3309,-0.5594],
-        "max": [0.7823,0.9525,0.9216],
+        "min": [-0.0808,0.3835,-0.1944],
+        "max": [0.7071,0.8999,0.7064],
         "turretLocal": false
       },
       {
@@ -659,21 +659,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7256,-0.8469,-0.3995],
-        "max": [-0.2662,0.4623,0.4219],
+        "min": [-0.7256,-0.8524,-0.1995],
+        "max": [-0.2662,0.4168,0.6219],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6744,-1.33,-0.7203],
-        "max": [-0.2947,0.0577,0.1224],
+        "min": [-0.5044,-0.851,-0.8553],
+        "max": [-0.1447,0.4728,-0.0376],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "e7fb5323",
-  "metadataHash": "619b4ec4",
+  "metadataHash": "866f9544",
   "presentationAnchor": {
     "xM": 0.0024,
     "zM": -0.1424
@@ -788,16 +788,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35600,
-      "sha256": "2c0eafc3bd69129eb9ecac8c51cef74cc8737a5f92af9d93bbcecba86c1bcc18"
+      "bytes": 35242,
+      "sha256": "2df5b7640d9c3ae3fcd5645e6517eb9f1b5624479cf1ee801fd1e5397721afbf"
     },
     "crewSide": {
       "file": "bmp3_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31166,
-      "sha256": "d71aaf0c180d9747e21bcddb458b75961ee0bcb4a3fee8458e7993fd07e51ac5"
+      "bytes": 31114,
+      "sha256": "bdb68f6d04871c1c89c7cf8295004e188c17c50220103dce0611de8f498975aa"
     },
     "markings": {
       "file": "bmp3_markings.png",
@@ -810,8 +810,8 @@
     "technicalLabels": {
       "file": "bmp3_technical.json",
       "mime": "application/json",
-      "bytes": 4827,
-      "sha256": "0a6b1f99a311aba5b9174163e7c52f33df0d3295209a8b96a08a5c49b3dba5f4"
+      "bytes": 4828,
+      "sha256": "10abf72c59f08a39860f7353f3bc2ca8f6b012be36e71263fdb9c3e6cf4db151"
     }
   }
 }

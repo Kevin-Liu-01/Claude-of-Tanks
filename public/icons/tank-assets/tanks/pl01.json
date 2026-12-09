@@ -520,8 +520,8 @@
       {
         "volumeId": "M04",
         "name": "engine",
-        "min": [-0.5566,0.5326,-2.6294],
-        "max": [1.1198,1.7867,-1.9451],
+        "min": [-0.5484,0.45,-2.6744],
+        "max": [1.2302,1.8693,-2.0788],
         "turretLocal": false
       },
       {
@@ -534,8 +534,8 @@
       {
         "volumeId": "M06",
         "name": "fuelTank",
-        "min": [-0.38,0.4757,-1.6569],
-        "max": [1.1804,1.2794,-0.8985],
+        "min": [-0.2478,0.5438,-1.5394],
+        "max": [1.0482,1.2113,-0.9562],
         "turretLocal": false
       },
       {
@@ -717,28 +717,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.7477,0.6814,1.6372],
-        "max": [-0.2883,1.5581,2.9786],
+        "min": [-0.7477,0.6813,1.6372],
+        "max": [-0.2883,1.558,2.9786],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.4171,-1.1819,-0.4191],
-        "max": [0.8765,-0.1327,0.4022],
+        "min": [0.2671,-0.7514,-0.425],
+        "max": [0.6668,0.4678,0.3523],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.734,-1.5048,-1.1409],
-        "max": [-0.3543,-0.15,-0.3053],
+        "min": [-0.524,-1.5049,-1.248],
+        "max": [-0.1543,-0.15,-0.4053],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "45bad462",
-  "metadataHash": "151c61d5",
+  "metadataHash": "7597d701",
   "presentationAnchor": {
     "xM": -0.0073,
     "zM": -0.1292
@@ -854,16 +854,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31708,
-      "sha256": "b2e875c5e436c4c591d93de24b8a94fb283d58054ff9f8f57f4ea960159fdb9c"
+      "bytes": 31210,
+      "sha256": "533d9ef18a176b4a9b02f87b783183da8551fca6f42b10555aecc8652ab938b9"
     },
     "crewSide": {
       "file": "pl01_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29078,
-      "sha256": "d642f3a5607ff8890c7e38d50bbbd29658f407cd54f2a290f153c74df8476f3f"
+      "bytes": 29010,
+      "sha256": "6d6792e788b5a11bc5552a181f6abd873eb53394b68c5665810d2d614151e7ba"
     },
     "markings": {
       "file": "pl01_markings.png",
@@ -876,8 +876,8 @@
     "technicalLabels": {
       "file": "pl01_technical.json",
       "mime": "application/json",
-      "bytes": 4683,
-      "sha256": "623a8c69b81e8875df61a370785b566434fc87649493d7514133567123012666"
+      "bytes": 4685,
+      "sha256": "6f2f8848dafe93c67e0e9590746246b442e3de9feb9e0cbf295df3ff96752b62"
     }
   }
 }

@@ -354,14 +354,14 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.2239,0.4552,-0.4249],
-        "max": [0.1344,1.0788,0.1414],
+        "min": [-0.642,0.7225,-0.6037],
+        "max": [0.7017,0.8116,0.6183],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "radio",
-        "min": [0.2503,0.7014,-1.3708],
+        "min": [0.2503,0.7591,-1.3708],
         "max": [0.8009,1.3647,-0.3725],
         "turretLocal": false
       },
@@ -462,35 +462,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2064,0.7107,1.2103],
-        "max": [0.253,1.1371,3.0027],
+        "min": [-0.2064,0.7106,1.2103],
+        "max": [0.253,1.137,3.0027],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5288,-0.7239,-0.5174],
-        "max": [-0.0694,-0.1439,0.1278],
+        "min": [-0.4991,-0.6908,-0.1676],
+        "max": [-0.0694,0.5809,0.2052],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.3717,-0.7887,-0.3924],
-        "max": [-0.002,0.5991,0.3976],
+        "min": [-0.3017,-0.786,-0.4514],
+        "max": [0.048,0.2536,0.1077],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.0694,-0.7197,-0.5534],
-        "max": [0.5288,-0.1597,0.0918],
+        "min": [0.0694,-0.7366,-0.297],
+        "max": [0.4491,0.6246,0.2994],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "bbfc48c7",
-  "metadataHash": "8116cb06",
+  "metadataHash": "7f627896",
   "presentationAnchor": {
     "xM": 0.004,
     "zM": -0.0595
@@ -554,16 +554,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24684,
-      "sha256": "a0b4c6f4914e0be1421af36f2c9ed4b7859ddfe975340654987483890e8eec1a"
+      "bytes": 24754,
+      "sha256": "27dae9c5ba853c635ddc928687937726f3acf5bb3bd75f32640a7f31008ad899"
     },
     "crewSide": {
       "file": "amx30b_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22410,
-      "sha256": "b1b08216210bac38b609fa694fe606fe8cb6199e3d2e39c5983f63ef7087b7c8"
+      "bytes": 22126,
+      "sha256": "bd94d9bdad7d91935b44ecf9f105ddb6aa0d222a632e7867e354a4f3da5f1481"
     },
     "angle": {
       "file": "amx30b_angle.webp",
@@ -625,8 +625,8 @@
     "technicalLabels": {
       "file": "amx30b_technical.json",
       "mime": "application/json",
-      "bytes": 4897,
-      "sha256": "11a4aca21ceb1b4ee9c8c561efe977ed3f2aa34831da70dd156cf1f0b43a10ba"
+      "bytes": 4896,
+      "sha256": "17c2b3b3e87a928a51baff3875d093809335875367528c33a3b1e89a06d817c6"
     }
   }
 }

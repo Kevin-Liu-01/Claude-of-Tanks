@@ -4853,28 +4853,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.6397,1.0528,1.6159],
-        "max": [-0.1803,1.4284,3.4184],
+        "min": [-0.5897,0.8919,1.6184],
+        "max": [-0.1303,1.4483,3.3639],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.2803,-0.4377,-0.6925],
-        "max": [0.7397,0.7601,0.0425],
+        "min": [0.2803,-0.4378,-0.6925],
+        "max": [0.7397,0.76,0.0425],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7597,-0.4164,-0.8516],
-        "max": [-0.3003,0.7073,-0.0484],
+        "min": [-0.7597,-0.4102,-0.8016],
+        "max": [-0.3003,0.7135,0.0016],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "d710ca1a",
-  "metadataHash": "242273fa",
+  "metadataHash": "fb4460bf",
   "presentationAnchor": {
     "xM": -0.0003,
     "zM": -0.4361
@@ -4998,8 +4998,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19594,
-      "sha256": "f7e3fa874de42fb563a2ad3c420e0b781d3f847f25c03a3509d4fd51dcfd9ca7"
+      "bytes": 19488,
+      "sha256": "de66062107c1e97f944d5a506c743953437eb2e4bd105aad9259e25ac9e14f2e"
     },
     "markings": {
       "file": "vt4a1_baihu_markings.png",
@@ -5012,8 +5012,8 @@
     "technicalLabels": {
       "file": "vt4a1_baihu_technical.json",
       "mime": "application/json",
-      "bytes": 5576,
-      "sha256": "e7036946d61e41d2014e67abec6aaf345212c1f88b0a4d400df065fa47b5958b"
+      "bytes": 5574,
+      "sha256": "022ec368364a956297b20851d1d2c2d44ffbd84888899d91c8acf26a3a4c37a3"
     }
   }
 }

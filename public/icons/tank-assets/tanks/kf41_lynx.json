@@ -663,15 +663,15 @@
       {
         "volumeId": "M04",
         "name": "engine",
-        "min": [-0.3932,0.5717,0.5151],
-        "max": [0.3637,1.786,1.3768],
+        "min": [-0.2944,0.6081,0.5433],
+        "max": [0.2944,1.7496,1.3782],
         "turretLocal": false
       },
       {
         "volumeId": "M05",
         "name": "transmission",
         "min": [-0.6097,0.5928,1.3668],
-        "max": [0.2231,1.6252,1.8994],
+        "max": [0.1933,1.6252,1.8994],
         "turretLocal": false
       },
       {
@@ -685,7 +685,7 @@
         "volumeId": "M07",
         "name": "ammoRack",
         "min": [-0.6344,0.4956,-0.5909],
-        "max": [0.6344,1.1019,0.5952],
+        "max": [0.6344,1.1019,0.6249],
         "turretLocal": false
       },
       {
@@ -756,13 +756,13 @@
         "volumeId": "C01",
         "name": "driver",
         "min": [0.2181,0.6365,1.17],
-        "max": [0.6775,1.759,2.1991],
+        "max": [0.6775,1.759,2.1992],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5857,0.0274,-0.128],
+        "min": [-0.5857,0.0457,-0.128],
         "max": [-0.1263,0.6474,0.4904],
         "turretLocal": true
       },
@@ -770,13 +770,13 @@
         "volumeId": "C03",
         "name": "commander",
         "min": [-0.5857,0.0279,-0.4948],
-        "max": [-0.1263,0.6479,0.1929],
+        "max": [-0.1263,0.6479,0.193],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "d49b78e7",
-  "metadataHash": "23f2d86b",
+  "metadataHash": "d6431058",
   "presentationAnchor": {
     "xM": 0.0005,
     "zM": 0.0361
@@ -839,16 +839,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25216,
-      "sha256": "c103ba09633cc0b89606a94b3da2dfc78f095f4091cbfba69a18902899f7cc06"
+      "bytes": 24952,
+      "sha256": "da1747431f3378789ce2562ee215ed708ab727c525fa7dbbfda01b6e77d736e2"
     },
     "crewSide": {
       "file": "kf41_lynx_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22588,
-      "sha256": "1551f36350544d24bb3c20408b60453b40e752348b1a583bceab7687554845d8"
+      "bytes": 22548,
+      "sha256": "ae65edcd383daa7575e97d293a9689515e83a8c26e7d2c475188068418bb2f12"
     },
     "angle": {
       "file": "kf41_lynx_angle.webp",
@@ -911,7 +911,7 @@
       "file": "kf41_lynx_technical.json",
       "mime": "application/json",
       "bytes": 4910,
-      "sha256": "f8ebd1342b7f0550e15ea4ff9aa1e9c2515ab0d866efd4028e4a736152dff0d5"
+      "sha256": "328b9ddf381fa9c2fbdf8ba18111a652dc27b4dd43f55cb8ab8cb147745004dd"
     }
   }
 }

@@ -348,7 +348,7 @@
         "volumeId": "M05",
         "name": "transmission",
         "min": [-0.774,0.6074,1.4686],
-        "max": [0.774,1.4533,2.0212],
+        "max": [0.774,1.3075,2.0212],
         "turretLocal": false
       },
       {
@@ -481,8 +481,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.6086,0.9271,1.7195],
-        "max": [-0.1492,1.3435,3.4564],
+        "min": [-0.6086,0.6807,1.5665],
+        "max": [-0.1492,1.4607,3.165],
         "turretLocal": false
       },
       {
@@ -495,14 +495,14 @@
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6972,-0.5777,-0.5708],
-        "max": [-0.2774,0.404,0.067],
+        "min": [-0.4771,-0.6077,-0.7601],
+        "max": [-0.0774,0.44,-0.141],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "b36f7f3a",
-  "metadataHash": "1db8b086",
+  "metadataHash": "af0c85d2",
   "presentationAnchor": {
     "xM": -0.0003,
     "zM": 0.2982
@@ -566,16 +566,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36218,
-      "sha256": "2fc21f0abbc2cf8a0cdfd8a762ef1f8fad49cdc4f0a63e0ab76e9a7cd23097a7"
+      "bytes": 36180,
+      "sha256": "50e2f9fb7d72c4707b5da9b9cee94c4ffec2301e26f72671fdfdf42322d03474"
     },
     "crewSide": {
       "file": "bmp3m_dragun125_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31650,
-      "sha256": "6a752ba85480fd7c91b687fdd47444e074f4399c6604055f9cc758a62d09aca3"
+      "bytes": 31882,
+      "sha256": "ab90a3cd077ea10370cad7cddf5d29555de35051bbbc7d2211466e858e0b1819"
     },
     "angle": {
       "file": "bmp3m_dragun125_angle.webp",
@@ -637,8 +637,8 @@
     "technicalLabels": {
       "file": "bmp3m_dragun125_technical.json",
       "mime": "application/json",
-      "bytes": 3428,
-      "sha256": "6038133b9646f5307c9fed86e8bb3c19a7477f38706c3670826859c314eb177c"
+      "bytes": 3427,
+      "sha256": "e427bc22bb85927561cac8d8d23a3e455864f7cfdd64a1cc45c7e087a77fad19"
     }
   }
 }

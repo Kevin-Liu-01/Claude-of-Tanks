@@ -414,7 +414,7 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.1043,0.4646,-0.5792],
+        "min": [-0.8789,0.4646,-0.5792],
         "max": [0.8788,0.8721,1.1133],
         "turretLocal": false
       },
@@ -510,35 +510,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.6691,1.0031,1.3881],
-        "max": [-0.2097,1.3086,2.9353],
+        "min": [-0.7191,0.8416,1.3487],
+        "max": [-0.2597,1.258,3.0387],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.776,-0.6563,-0.4132],
-        "max": [-0.3363,0.583,0.2113],
+        "min": [-0.7457,-0.6455,-0.4132],
+        "max": [-0.2863,0.5637,0.3641],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.486,-1.0834,-0.7323],
-        "max": [-0.0863,-0.03,0.0311],
+        "min": [-0.516,-0.588,-0.7123],
+        "max": [-0.1363,0.6149,0.0311],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.3197,-0.7205,-0.4284],
-        "max": [0.7594,0.6128,0.2135],
+        "min": [0.3197,-0.7128,-0.3797],
+        "max": [0.7791,0.5605,0.3858],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "533ef990",
-  "metadataHash": "f62e1dc9",
+  "metadataHash": "e0f4c3b6",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.001
@@ -656,16 +656,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22484,
-      "sha256": "4582a2c9e92eb46729fa8822efe40ad33475730ed6e184bf60255e5e62ed7cfa"
+      "bytes": 22574,
+      "sha256": "83e79399cdeff4a0d9798dabf46d214af8d28df4ab6b9d17d02673810673a129"
     },
     "crewSide": {
       "file": "type74_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20648,
-      "sha256": "76e9f8cfffb69da2f7e56ea04f8ff92c239b0f54b366db43e1f7457a23b3bbbb"
+      "bytes": 20558,
+      "sha256": "4c231b6457e6b5e7e13744017dd23c361a614909f92fc371c35c8a1edbd493d0"
     },
     "markings": {
       "file": "type74_markings.png",
@@ -679,7 +679,7 @@
       "file": "type74_technical.json",
       "mime": "application/json",
       "bytes": 5125,
-      "sha256": "2ad01e70c94e1e44d9988b04bd3bea3606a494e169ffb7c357d84e91ecd2edb6"
+      "sha256": "146be97763f66005a7a5c54104b0ee01ee57fae48bdf55692e962f4cc960dd1a"
     }
   }
 }

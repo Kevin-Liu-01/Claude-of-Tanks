@@ -777,28 +777,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.0106,0.8008,1.0935],
-        "max": [0.47,1.1063,2.6507],
+        "min": [0.0106,0.6816,0.9771],
+        "max": [0.47,1.098,2.664],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.0604,0.0488,-0.5707],
+        "min": [0.0604,0.0487,-0.5707],
         "max": [0.5198,1.1316,0.2507],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5198,0.0563,-0.5813],
-        "max": [-0.0604,1.1611,0.2613],
+        "min": [-0.5198,0.0562,-0.5813],
+        "max": [-0.0604,1.1611,0.2614],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "ec58531c",
-  "metadataHash": "ac0f48d5",
+  "metadataHash": "e8848488",
   "presentationAnchor": {
     "xM": -0.0007,
     "zM": -0.1374
@@ -921,8 +921,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24922,
-      "sha256": "1973eadc67fe2a0b4a77a63598920e37fc45da6c26840a6b3ffbc1cfd3adc1fe"
+      "bytes": 24740,
+      "sha256": "17df9cb6e6043762dcdad7ebc28610f5112aa91bd51100dcae9d85866b976dac"
     },
     "markings": {
       "file": "marksman_t55_markings.png",
@@ -936,7 +936,7 @@
       "file": "marksman_t55_technical.json",
       "mime": "application/json",
       "bytes": 4500,
-      "sha256": "7d6873086c67e468081939aa575f8fbb9998d269ce702477b470f9a84986e77a"
+      "sha256": "941228e41b1af413d873b1aa37c3cb982558828f3239faa54ef7a535fbf67c22"
     }
   }
 }

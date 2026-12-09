@@ -504,8 +504,8 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.761,0.5859,-0.5823],
-        "max": [0.2867,0.7135,0.9894],
+        "min": [-0.83,0.5775,-0.6859],
+        "max": [0.4743,0.8373,1.093],
         "turretLocal": false
       },
       {
@@ -612,35 +612,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1609,0.7747,1.821],
+        "min": [0.1609,0.7746,1.821],
         "max": [0.6203,1.281,3.6134],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6562,-0.564,-0.3855],
-        "max": [-0.242,0.7252,0.388],
+        "min": [-0.5859,-0.5934,-0.3299],
+        "max": [-0.1265,0.7258,0.4507],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.4824,-0.8079,-0.5916],
-        "max": [-0.1027,0.395,0.1718],
+        "min": [-0.4724,-0.6636,-0.5952],
+        "max": [-0.1027,0.6853,0.2274],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.1765,-0.6057,-0.4624],
-        "max": [0.6062,0.7376,0.3083],
+        "min": [0.1265,-0.6082,-0.5108],
+        "max": [0.5662,0.7451,0.2582],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "120a3ff1",
-  "metadataHash": "367a47f7",
+  "metadataHash": "7fc25f78",
   "presentationAnchor": {
     "xM": -0.0004,
     "zM": -0.1395
@@ -755,16 +755,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22870,
-      "sha256": "866e82aae53f8f09788397ba22384111f089d52febdfa2dbd877c82e63bc293e"
+      "bytes": 23410,
+      "sha256": "60bca2a475f0a12de29ae39aabc93d1a4ba3181e2ea214582773b7523e4d3684"
     },
     "crewSide": {
       "file": "vickers_mk1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20380,
-      "sha256": "e9a922a4b6fc537cb7a3cb44c2f4d63e3f76b69de75546c3427c611d10ed9b9b"
+      "bytes": 20454,
+      "sha256": "2a2817a63b2b6c9e88c3cc11967413c1a9153f837027571b3dfa67e45278f4e9"
     },
     "markings": {
       "file": "vickers_mk1_markings.png",
@@ -777,8 +777,8 @@
     "technicalLabels": {
       "file": "vickers_mk1_technical.json",
       "mime": "application/json",
-      "bytes": 5117,
-      "sha256": "f4758097a2cdbd600046808292f33710d98ad06aa43838ad644597758bd2ba77"
+      "bytes": 5116,
+      "sha256": "8fcb280757f588423587ec77b6acc20daf0a8e47d2b848ee0d993e5ecea4273b"
     }
   }
 }

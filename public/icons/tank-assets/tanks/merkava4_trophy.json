@@ -559,35 +559,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.4728,0.5858,0.7066],
-        "max": [0.9322,1.4938,2.3051],
+        "min": [0.2728,0.5803,0.6677],
+        "max": [0.7322,1.5203,2.1441],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7865,-0.86,-0.2329],
-        "max": [-0.3271,0.4921,0.5357],
+        "min": [-0.6865,-0.86,-0.133],
+        "max": [-0.2271,0.4921,0.6556],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7153,-1.066,-0.6266],
-        "max": [-0.3156,0.3217,0.216],
+        "min": [-0.5753,-0.68,-0.7517],
+        "max": [-0.2156,0.6138,0.056],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.4156,-1.06,-0.4047],
-        "max": [0.8553,0.7134,0.0023],
+        "min": [0.4156,0.0333,-0.4532],
+        "max": [0.875,0.8233,0.0379],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "d0816bbe",
-  "metadataHash": "a3643020",
+  "metadataHash": "a7e46b16",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0291
@@ -663,8 +663,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37900,
-      "sha256": "9f81d5521e0c5a3c074f982e7b719e32cc82981269a12bf725b6809aa59eb1be"
+      "bytes": 37598,
+      "sha256": "fc9c3faf54fa5cfb54a1b2272712634f252465377b9e1c3dd6b188027fa49185"
     },
     "angle": {
       "file": "merkava4_trophy_angle.webp",
@@ -726,8 +726,8 @@
     "technicalLabels": {
       "file": "merkava4_trophy_technical.json",
       "mime": "application/json",
-      "bytes": 5121,
-      "sha256": "432338c1200050d66738474e898fdeab2f9f3203da3e6f35bf9c3c73d535edf1"
+      "bytes": 5120,
+      "sha256": "9912672de0a3c14ab32458abf436623ae12b7e718df28ea0334f8b79b7c19331"
     }
   }
 }

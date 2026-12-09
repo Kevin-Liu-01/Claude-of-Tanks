@@ -1929,8 +1929,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2401,0.8551,1.5959],
-        "max": [0.2193,1.1607,3.1831],
+        "min": [-0.2401,0.855,1.5959],
+        "max": [0.2193,1.1606,3.1831],
         "turretLocal": false
       },
       {
@@ -1950,7 +1950,7 @@
     ]
   },
   "geometryHash": "1ed7d16f",
-  "metadataHash": "bbd4e0da",
+  "metadataHash": "89500778",
   "presentationAnchor": {
     "xM": 0.0116,
     "zM": -0.1304
@@ -2024,8 +2024,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22652,
-      "sha256": "3c486a5bcf23672f66abe8f09e0f6842e2f6ee6f471c675517239df25dabbca8"
+      "bytes": 22698,
+      "sha256": "0486a5c0e62f577d96b24b1eb42966944ee4d6e71f4b6b52ce43cd13c8dd634e"
     },
     "angle": {
       "file": "t72b3_bastion_m_angle.webp",

@@ -87270,28 +87270,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2401,0.7524,1.2795],
+        "min": [-0.2401,0.7523,1.2795],
         "max": [0.2193,1.1687,2.4764],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.2629,-0.4766,-0.2637],
-        "max": [0.7223,0.5127,0.4215],
+        "min": [0.2629,-0.4767,-0.2637],
+        "max": [0.7223,0.5126,0.4215],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6829,-0.4842,-0.4821],
-        "max": [-0.2987,0.5806,0.1332],
+        "min": [-0.6829,-0.4546,-0.4821],
+        "max": [-0.2987,0.5902,0.0931],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "e8c453b1",
-  "metadataHash": "2493fe57",
+  "metadataHash": "c3e8d2b2",
   "presentationAnchor": {
     "xM": 0.0018,
     "zM": 0.0679
@@ -87365,8 +87365,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22396,
-      "sha256": "8b9746329c026a410eb94abde2c0f3a8d40068c25714385d2d3d599a2e83f6b5"
+      "bytes": 22344,
+      "sha256": "a1388491dbe902e0d2c86be267f94f68666f2cd7acbc87dbb38754dad7444510"
     },
     "angle": {
       "file": "t72b3_zubr_ii_angle.webp",
@@ -87429,7 +87429,7 @@
       "file": "t72b3_zubr_ii_technical.json",
       "mime": "application/json",
       "bytes": 5029,
-      "sha256": "d66b91bfca18901ed8252365d2ad88774413bce5b0e7dddacf84e2ff856f6faa"
+      "sha256": "1157ed95d62cf5d6120094571ddc7d99e65cbf7a73b7f2f4fa7506b0886fd544"
     }
   }
 }

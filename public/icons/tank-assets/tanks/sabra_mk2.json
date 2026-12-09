@@ -430,14 +430,14 @@
         "volumeId": "M06",
         "name": "ammoRack",
         "min": [-0.9588,0.4975,-0.516],
-        "max": [0.2397,1.3366,0.693],
+        "max": [0.9588,1.3366,0.693],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "radio",
-        "min": [0.282,0.8484,-1.2748],
-        "max": [0.9024,1.5425,-0.4668],
+        "min": [0.282,0.9062,-1.2748],
+        "max": [0.9024,1.5425,-0.2872],
         "turretLocal": false
       },
       {
@@ -537,8 +537,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2035,0.9995,1.3343],
-        "max": [0.2559,1.5705,2.3214],
+        "min": [-0.2035,0.9994,1.3343],
+        "max": [0.2559,1.5704,2.3215],
         "turretLocal": false
       },
       {
@@ -551,21 +551,21 @@
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.9038,0.1784,-1.1801],
-        "max": [-0.4444,0.9684,-0.5085],
+        "min": [-0.5538,0.1237,-0.8156],
+        "max": [-0.0944,0.9337,0.0271],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.2567,-1.109,-0.5166],
-        "max": [0.7161,-0.0057,0.277],
+        "min": [0.1567,0.0751,-0.6214],
+        "max": [0.6161,0.9351,0.1818],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "37c6c1ab",
-  "metadataHash": "983f255b",
+  "metadataHash": "7df8c09c",
   "presentationAnchor": {
     "xM": 0.0009,
     "zM": -0.0714
@@ -630,16 +630,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33080,
-      "sha256": "3baf49af8603328ec943320503cdb96cadb071f0324e861ebc80f5fd9687a2df"
+      "bytes": 33084,
+      "sha256": "908c065413e51985a76f7195f0f0151994831104b86b38bbb5749ebd13f0dc68"
     },
     "crewSide": {
       "file": "sabra_mk2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30446,
-      "sha256": "ec19d9e1f08ba7369f7e52bea12edb1a0d9a47b0af11a94982aff4f96de48dde"
+      "bytes": 29648,
+      "sha256": "0a4c0f8e1773e48efe5bc5b4b0813e44ea1a043235bccd55561ac4ef34b5a203"
     },
     "angle": {
       "file": "sabra_mk2_angle.webp",
@@ -701,8 +701,8 @@
     "technicalLabels": {
       "file": "sabra_mk2_technical.json",
       "mime": "application/json",
-      "bytes": 5480,
-      "sha256": "a21dc42623173bea706bd07eda948fdba137683879a1a3af29d6e4d87294fbf1"
+      "bytes": 5479,
+      "sha256": "cdb60c73ee0190ac103a81cfd4fbaf012562f819565f79a7eacd186ebf0e00be"
     }
   }
 }

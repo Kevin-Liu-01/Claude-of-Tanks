@@ -1660,8 +1660,8 @@
       {
         "volumeId": "M08",
         "name": "ammoRack",
-        "min": [-0.3445,0.5326,-0.0942],
-        "max": [0.3744,1.0754,0.5271],
+        "min": [-0.3238,0.5489,-0.0756],
+        "max": [0.3238,1.0591,0.5085],
         "turretLocal": false
       },
       {
@@ -1711,7 +1711,7 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.8461,1.1958,1.0483],
+        "min": [0.8461,1.1957,1.0483],
         "max": [1.3055,1.5413,2.908],
         "turretLocal": false
       },
@@ -1725,14 +1725,14 @@
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [0.1832,0.5797,-0.6588],
-        "max": [0.6426,1.8797,0.1637],
+        "min": [0.1832,0.5796,-0.6588],
+        "max": [0.6426,1.8796,0.1638],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "50e476cd",
-  "metadataHash": "668730e3",
+  "metadataHash": "7eb3f970",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0.0326
@@ -1794,16 +1794,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40004,
-      "sha256": "663cd10778154a16ed8d18196137f25c664c4d8de293f734a2c151d6cf04abfc"
+      "bytes": 39948,
+      "sha256": "2f56b2b916c0d238ffe52abfb5fe638deadb3dc2ce66e0a4db3f44a9f224a052"
     },
     "crewSide": {
       "file": "object695_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37108,
-      "sha256": "d9cac1c3a5cfc2155cd7c9b0a6ab5b053ae3198f8a9a355532fd843d4b655a02"
+      "bytes": 37090,
+      "sha256": "71bd0c84a0628bbc39677a24a238f737ae52497e893198eff9035b55e4b3bd6b"
     },
     "angle": {
       "file": "object695_angle.webp",
@@ -1865,7 +1865,7 @@
       "file": "object695_technical.json",
       "mime": "application/json",
       "bytes": 4913,
-      "sha256": "78269f03bae6c4a1035f4fbc100e9e747e7ac8f4ebf64d12c3c360dbca60242a"
+      "sha256": "dc9453be10ae1ffd19448672074e369e8f2228fb0ba195bb4ca1ad3d58522e10"
     }
   }
 }

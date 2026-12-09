@@ -12782,14 +12782,14 @@
         "volumeId": "M07",
         "name": "ammoRack",
         "min": [-0.942,0.5735,-0.5357],
-        "max": [0.942,1.0604,0.7304],
+        "max": [0.942,1.1464,0.7304],
         "turretLocal": false
       },
       {
         "volumeId": "M08",
         "name": "radio",
         "min": [-0.8866,0.8443,-1.3148],
-        "max": [-0.2771,1.3474,-0.2922],
+        "max": [-0.2771,1.3474,-0.3506],
         "turretLocal": false
       },
       {
@@ -12853,28 +12853,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2538,0.908,1.4197],
+        "min": [-0.2538,0.9079,1.4197],
         "max": [0.2056,1.2235,3.1569],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3462,-0.5698,-0.0376],
-        "max": [0.7747,0.4379,0.4571],
+        "min": [0.1462,-0.4687,-0.174],
+        "max": [0.5747,0.493,0.3743],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7094,-0.594,-0.4416],
-        "max": [-0.2809,0.4592,0.1093],
+        "min": [-0.6094,-0.4666,-0.5449],
+        "max": [-0.1809,0.4651,0.0048],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "f6e3a740",
-  "metadataHash": "41bdf039",
+  "metadataHash": "eb136783",
   "presentationAnchor": {
     "xM": 0.0024,
     "zM": -0.0776
@@ -12988,16 +12988,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24214,
-      "sha256": "b755600a6b5f5223e4dc4c8c6ba38203ab00db511ff2d23b07e56276164fe178"
+      "bytes": 24136,
+      "sha256": "abc96a4c27d8f294e1c3673c838f07d829a4acc09f844a59d86b1d0f8b29e73f"
     },
     "crewSide": {
       "file": "t80uk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20632,
-      "sha256": "6d967342f0e19f5b18de5c23229c9d8b2ec443d6a63e90a89871718351733ebf"
+      "bytes": 21442,
+      "sha256": "3f383ad5a0f0ad524ffe4b596b2c6a5a9c8eb1b138b54d6e9d994a7363864169"
     },
     "markings": {
       "file": "t80uk_markings.png",
@@ -13010,8 +13010,8 @@
     "technicalLabels": {
       "file": "t80uk_technical.json",
       "mime": "application/json",
-      "bytes": 4875,
-      "sha256": "fe91bb1103a69118f327d4830d7e262dea5b8db5587d65f706c74fd86a58eb80"
+      "bytes": 4874,
+      "sha256": "ee8868c429e1b8949a09ca66c246dcdeb967a47d7c8ca87320364795f9650d73"
     }
   }
 }

@@ -1608,13 +1608,13 @@
         "volumeId": "M05",
         "name": "fuelTank",
         "min": [-0.9722,0.3671,-1.5846],
-        "max": [-0.3889,1.0842,-0.4966],
+        "max": [-0.3889,1.0842,-0.5554],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.1476,0.3671,-0.5608],
+        "min": [-0.8264,0.3671,-0.5608],
         "max": [0.8264,1.172,0.6499],
         "turretLocal": false
       },
@@ -1737,28 +1737,28 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7288,0.0966,-0.6842],
-        "max": [-0.2694,0.6866,0.1372],
+        "min": [-0.6633,-0.3904,-0.2115],
+        "max": [-0.2349,0.6473,0.3624],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5417,-1.23,-0.5494],
-        "max": [-0.152,-0.03,0.2932],
+        "min": [-0.7114,0.0943,-0.8494],
+        "max": [-0.252,0.6943,-0.0067],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.2349,-0.3717,-0.5104],
-        "max": [0.5791,0.692,0.1496],
+        "min": [0.1849,-0.4142,-0.5604],
+        "max": [0.5291,0.6895,0.1421],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "af9bddbc",
-  "metadataHash": "d735ebbc",
+  "metadataHash": "8668c05e",
   "presentationAnchor": {
     "xM": -0.0013,
     "zM": -0.0493
@@ -1875,16 +1875,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23594,
-      "sha256": "f08397582bb7f781a92142b6161cd008d4ed3445e8515ff15e9141f23b70d0ff"
+      "bytes": 23592,
+      "sha256": "38221633ed1388d4e3571ac1ed675ee6800e960bd3fdb286f5ddb7ae30d248de"
     },
     "crewSide": {
       "file": "amx30b2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21390,
-      "sha256": "799fbcf5f9e699edb4eb97561d0242df2aaaa11d8925c5e419457ce58b2fb4af"
+      "bytes": 21966,
+      "sha256": "2b663221c1d843c5b9004c7f329d08b1a54adf9eb327d8815385248ea925673e"
     },
     "markings": {
       "file": "amx30b2_markings.png",
@@ -1897,8 +1897,8 @@
     "technicalLabels": {
       "file": "amx30b2_technical.json",
       "mime": "application/json",
-      "bytes": 4771,
-      "sha256": "fdf8498375ce7b7a1a7a2a0ff0be00d62094e0c8e7ae7738444a1d66bd6ca290"
+      "bytes": 4772,
+      "sha256": "d26eee2435c53ad6868f75ea8eee812f2dd0d725c0ef955c2032cad108df92a2"
     }
   }
 }

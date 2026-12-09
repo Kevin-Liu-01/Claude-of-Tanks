@@ -579,7 +579,7 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-1.1605,0.29,-0.0858],
+        "min": [-1.1605,0.29,-0.5345],
         "max": [1.1605,0.7964,0.8116],
         "turretLocal": false
       },
@@ -667,35 +667,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.4944,0.8291,1.088],
+        "min": [0.4944,0.829,1.088],
         "max": [0.9538,1.4,1.968],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7016,-0.6308,-0.7174],
-        "max": [-0.2618,0.7185,0.0912],
+        "min": [-0.7212,-0.4528,-0.6674],
+        "max": [-0.2618,0.7064,0.154],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.4198,-1.1197,-0.9127],
-        "max": [-0.0401,0.1364,-0.1314],
+        "min": [-0.5495,-0.0127,-0.9488],
+        "max": [-0.0901,0.7173,-0.1305],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.2618,-0.6335,-0.6797],
-        "max": [0.7212,0.7197,0.1138],
+        "min": [0.2618,-0.6166,-0.6797],
+        "max": [0.7212,0.7267,0.1138],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "bcb0a4fe",
-  "metadataHash": "885e9edb",
+  "metadataHash": "66738d85",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0.0237
@@ -811,16 +811,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26842,
-      "sha256": "a1c128997851064c76dd596b2d3f30106b4e0bb3a16e1d9ac489c2c0460b3aa5"
+      "bytes": 26908,
+      "sha256": "0b13961691a254a3c5a2d8c08106be8433e31fc2703a575ea97759b2cb4c84fb"
     },
     "crewSide": {
       "file": "m41_bw_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25198,
-      "sha256": "1608dbfb355f799ed1a0040659d62e4c8cd60d0956b77ea24dffc24d9272b8d0"
+      "bytes": 25070,
+      "sha256": "694f88bb6d6a647febb15c09d4a431dcd0e6ac11e28a163a0175465853ca565b"
     },
     "markings": {
       "file": "m41_bw_markings.png",
@@ -833,8 +833,8 @@
     "technicalLabels": {
       "file": "m41_bw_technical.json",
       "mime": "application/json",
-      "bytes": 5230,
-      "sha256": "8623ef1f186d7b8ec4fa39f18f5724f54fc1565c71bbf3376d25b9e3b9daa620"
+      "bytes": 5233,
+      "sha256": "4f6f399d53740c9ada942c4d4b04c519765d4eea5aef213020a61dcdb8d6f903"
     }
   }
 }

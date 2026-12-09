@@ -564,7 +564,7 @@
         "volumeId": "M06",
         "name": "transmission",
         "min": [-0.7677,0.5192,1.3228],
-        "max": [0.7677,1.2274,1.8405],
+        "max": [0.7382,1.2865,1.8405],
         "turretLocal": false
       },
       {
@@ -614,28 +614,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1462,0.9074,1.2013],
-        "max": [0.6056,1.3238,2.7782],
+        "min": [0.1962,0.9093,1.2513],
+        "max": [0.6556,1.3257,2.7782],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-1.0585,0.4536,-0.3678],
+        "min": [-1.0585,0.4536,-0.3679],
         "max": [-0.5991,1.5636,0.3578],
         "turretLocal": false
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [0.5991,0.451,-0.4107],
-        "max": [1.0585,1.621,0.4007],
+        "min": [0.5991,0.4509,-0.4107],
+        "max": [1.0585,1.6209,0.4008],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "5b871176",
-  "metadataHash": "61dbdd49",
+  "metadataHash": "2caa7505",
   "presentationAnchor": {
     "xM": 0.0013,
     "zM": -0.07
@@ -751,16 +751,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35264,
-      "sha256": "a709b283611f4499c606d713a1cd1ebc6d86fa98dc21c89ec464c6e0f5ed3c97"
+      "bytes": 35162,
+      "sha256": "49526a17de45f9c9b783022af9d87f459f5971860f125c4035bd3aad91f28b26"
     },
     "crewSide": {
       "file": "bwp1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32860,
-      "sha256": "2cdbc96875193786db32579721c34c8002371f0572f0152dde504d434c73af1d"
+      "bytes": 32888,
+      "sha256": "7fba4a77967976262433bb3b5585ae650b33c003a9576cffa6349ad3297ad98b"
     },
     "markings": {
       "file": "bwp1_markings.png",
@@ -774,7 +774,7 @@
       "file": "bwp1_technical.json",
       "mime": "application/json",
       "bytes": 4523,
-      "sha256": "bad70210182fde845a1718b0129ee4a04088b870dfc90aed0d47a7e0c5549450"
+      "sha256": "558434f1f2e115fec98a06b4add8a87600db6ce0ba42eb2a796160fb61dd097c"
     }
   }
 }

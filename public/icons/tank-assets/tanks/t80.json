@@ -617,28 +617,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2543,0.9056,1.4463],
-        "max": [0.2051,1.2112,3.2635],
+        "min": [-0.2543,0.9055,1.4463],
+        "max": [0.2051,1.2111,3.2635],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3155,-0.5741,-0.0247],
-        "max": [0.744,0.4437,0.4747],
+        "min": [0.0655,-0.4665,-0.6651],
+        "max": [0.494,0.4552,-0.1172],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7265,-0.4507,-0.5405],
-        "max": [-0.298,0.4425,0.0871],
+        "min": [-0.7266,-0.4507,-0.5405],
+        "max": [-0.298,0.4424,0.0871],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "d5897268",
-  "metadataHash": "dd8f7346",
+  "metadataHash": "339ae4a3",
   "presentationAnchor": {
     "xM": -0.0005,
     "zM": -0.2341
@@ -758,8 +758,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19078,
-      "sha256": "e6f3fbb6adc3ffa25f77d38e36d5d59f350e87083f7c97dad7348659c2c9bb3f"
+      "bytes": 18914,
+      "sha256": "b1ea468d56b3e91407257b92e0fa0d2d74db40fbaef0079124131132996b8b2c"
     },
     "markings": {
       "file": "t80_markings.png",
@@ -773,7 +773,7 @@
       "file": "t80_technical.json",
       "mime": "application/json",
       "bytes": 4828,
-      "sha256": "aa7ab0cadc67ec2d728c604fb17dd2e5957c5bc25861d8770e78f61c2aa8e2d1"
+      "sha256": "f4d0857b4b4cc61cad18110e8697c8547b4b7cfe672ca5a39be633ab50616621"
     }
   }
 }

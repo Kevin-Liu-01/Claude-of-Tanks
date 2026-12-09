@@ -534,8 +534,8 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.4392,0.6256,1.4634],
-        "max": [0.987,1.094,2.4407],
+        "min": [-0.1323,0.6545,1.5203],
+        "max": [0.9178,1.0944,2.3838],
         "turretLocal": false
       },
       {
@@ -674,35 +674,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.23,0.9127,2.2543],
-        "max": [0.2294,1.4491,4.0467],
+        "min": [-0.18,0.9067,2.2543],
+        "max": [0.2794,1.4431,4.0467],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6048,-1.0228,-0.3267],
-        "max": [-0.1454,-0.1735,0.399],
+        "min": [-0.5548,-0.9918,0.0044],
+        "max": [-0.0954,-0.1962,0.7679],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5877,-0.9928,-0.7292],
-        "max": [-0.1283,-0.1928,-0.0576],
+        "min": [-0.5377,-0.9929,-0.7793],
+        "max": [-0.0783,-0.1929,-0.1076],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.1773,-0.9903,-0.2364],
+        "min": [0.1773,-0.9904,-0.2363],
         "max": [0.6367,-0.1867,0.5246],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "a7992155",
-  "metadataHash": "9e379bcd",
+  "metadataHash": "66964938",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0.0758
@@ -817,16 +817,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19874,
-      "sha256": "f9ea88cc77a749deea45aa15f531ffe8da0eed3070f229725061bddb4a907e83"
+      "bytes": 19932,
+      "sha256": "3540b02901609dedf4f9ad3dc092568cb3a373a6afbdbfa3912c10a72a833e8e"
     },
     "crewSide": {
       "file": "fv4034_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16316,
-      "sha256": "dfb2bb4a75e042e39fdefd21bc6644ac1e35c66b31bd9772b2b25a4ba9ebad92"
+      "bytes": 16756,
+      "sha256": "d6b632b4d8511e7d19951adbef5d30a985ee5082b8aa2fe1d3b52b302d42b3bb"
     },
     "markings": {
       "file": "fv4034_markings.png",
@@ -840,7 +840,7 @@
       "file": "fv4034_technical.json",
       "mime": "application/json",
       "bytes": 5028,
-      "sha256": "8e02a43a8e3c9948c95c929bdcd515dd3374d30fb93cd2bcc838d519a5cac3cf"
+      "sha256": "f4604900310219e9c2bb0b50677ab22596e7f933017b746e4cdc50db6a5924f0"
     }
   }
 }

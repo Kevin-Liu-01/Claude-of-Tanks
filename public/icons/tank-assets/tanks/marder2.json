@@ -767,7 +767,7 @@
         "volumeId": "M08",
         "name": "radio",
         "min": [-0.6048,0.0719,-1.1838],
-        "max": [-0.1008,0.4254,-0.6799],
+        "max": [-0.1008,0.4254,-0.6206],
         "turretLocal": true
       },
       {
@@ -837,21 +837,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7535,-0.7145,-0.4394],
-        "max": [-0.2941,0.6376,0.3819],
+        "min": [-0.5938,-0.7145,-0.6394],
+        "max": [-0.1441,0.6376,0.182],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5238,-0.9145,-0.7001],
-        "max": [-0.0941,0.4732,0.1426],
+        "min": [-0.6535,-0.5945,-0.2501],
+        "max": [-0.1941,0.7932,0.577],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "575bdd6c",
-  "metadataHash": "85f7e279",
+  "metadataHash": "4600fa28",
   "presentationAnchor": {
     "xM": -0.0009,
     "zM": -0.0528
@@ -916,16 +916,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33524,
-      "sha256": "44bbfaff63a6251b93e5240309a903bc14a2a76230ae896bbb675dd34ae70305"
+      "bytes": 33584,
+      "sha256": "4841c0bebce187fded609417e33b5914d426f311effa58865e8b0c8cdec126e1"
     },
     "crewSide": {
       "file": "marder2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31284,
-      "sha256": "4206f9dce71e5529f6bcff5d6289333566e3c886e0e34be7de67807e2deb31d2"
+      "bytes": 31566,
+      "sha256": "e1d9f344a3e42d5eca03980d3f1f46987afea226f8cac75f6d5e910c96bb8802"
     },
     "angle": {
       "file": "marder2_angle.webp",
@@ -988,7 +988,7 @@
       "file": "marder2_technical.json",
       "mime": "application/json",
       "bytes": 4676,
-      "sha256": "981d985d5436aa919ab6703092a19a9ca19ca542d359a52aa1b897037ec17c05"
+      "sha256": "54c58ef28f22fcc2cee113ed9b0806a7e2589cf0fbe756ba916908f4c7372eb4"
     }
   }
 }

@@ -3557,8 +3557,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2401,0.8551,1.5959],
-        "max": [0.2193,1.1607,3.1831],
+        "min": [-0.2401,0.855,1.5959],
+        "max": [0.2193,1.1606,3.1831],
         "turretLocal": false
       },
       {
@@ -3578,7 +3578,7 @@
     ]
   },
   "geometryHash": "1b271460",
-  "metadataHash": "b519ff3a",
+  "metadataHash": "4a518ad8",
   "presentationAnchor": {
     "xM": 0.0109,
     "zM": -0.1259
@@ -3701,8 +3701,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21650,
-      "sha256": "5648db57ffbf902da5fc51a049174e7b0816d95ed7eaeb90cdc5ec509b5e8077"
+      "bytes": 21660,
+      "sha256": "a5cd644e5122d0083c443e945a9dfba3cb8a13a19fe077858756b8817d7c4a63"
     },
     "markings": {
       "file": "t72m1_jaguar_markings.png",

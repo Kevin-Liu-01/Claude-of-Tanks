@@ -678,28 +678,28 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.1303,-1.3241,-0.5357],
-        "max": [0.5897,-0.01,0.2857],
+        "min": [-0.0197,0.042,-0.4608],
+        "max": [0.4397,0.952,0.2109],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.54,-1.3977,-0.6213],
-        "max": [-0.1303,-0.01,0.2213],
+        "min": [-0.4897,0.0429,-0.6583],
+        "max": [-0.0303,0.9642,0.1583],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "radioOperator",
-        "min": [0.0303,0.0423,-0.8131],
-        "max": [0.4897,0.9423,0.2385],
+        "min": [-0.0197,0.0422,-0.9631],
+        "max": [0.4397,0.9522,0.1331],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "45bb5c2a",
-  "metadataHash": "1a4511e5",
+  "metadataHash": "13dc9da1",
   "presentationAnchor": {
     "xM": 0.0043,
     "zM": -0.0257
@@ -820,8 +820,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26702,
-      "sha256": "0751d99a53a44198618b3ebd3919fde438606265edbbb87d598f4262e9edf48d"
+      "bytes": 26468,
+      "sha256": "6e61687a8972212744c6a88985c4eaa35450779100b04759d333f9f6ba3886bc"
     },
     "markings": {
       "file": "k30_biho_markings.png",
@@ -835,7 +835,7 @@
       "file": "k30_biho_technical.json",
       "mime": "application/json",
       "bytes": 4495,
-      "sha256": "b88b3dcf4bec3bcb702cd0db7bae78bcf521eb3699b874d8f0b98b79ca4482d0"
+      "sha256": "19e5aa7cae4a873d02cadbb492a1425d53c21df2531367498133b8e9f78a0d37"
     }
   }
 }

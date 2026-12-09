@@ -406,15 +406,15 @@
       {
         "volumeId": "M05",
         "name": "engine",
-        "min": [-0.5787,0.5335,0.3489],
-        "max": [0.6966,1.6266,1.2122],
+        "min": [-0.7338,0.4709,0.3205],
+        "max": [0.7338,1.6891,1.211],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "transmission",
         "min": [-0.6713,0.5734,1.1849],
-        "max": [0.2238,1.5066,1.7083],
+        "max": [0.6713,1.215,1.7083],
         "turretLocal": false
       },
       {
@@ -427,8 +427,8 @@
       {
         "volumeId": "M08",
         "name": "ammoRack",
-        "min": [-0.6984,0.4858,-0.6201],
-        "max": [0.6984,0.9317,0.4487],
+        "min": [-0.6984,0.4858,-0.5904],
+        "max": [0.6984,0.9317,0.419],
         "turretLocal": false
       },
       {
@@ -510,28 +510,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.099,0.7665,1.0721],
-        "max": [0.5584,1.4565,2.6706],
+        "min": [0.049,0.7633,1.1221],
+        "max": [0.5084,1.4433,2.7206],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5604,-0.7767,-0.2772],
-        "max": [-0.1009,0.5754,0.5014],
+        "min": [-0.5603,-0.7768,-0.3332],
+        "max": [-0.1009,0.5753,0.4441],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.3854,-0.8323,-0.6414],
-        "max": [0.0243,0.3706,0.1519],
+        "min": [-0.3254,-0.8322,-0.6751],
+        "max": [0.0743,0.5555,0.1676],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "89d75f17",
-  "metadataHash": "6b65080f",
+  "metadataHash": "e45ca2c7",
   "presentationAnchor": {
     "xM": -0.0012,
     "zM": -0.1243
@@ -596,16 +596,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 42510,
-      "sha256": "827af11c4f8a1e335301d1f9b0027446276cf0aaa38e6a7d15727feb51459b59"
+      "bytes": 41622,
+      "sha256": "92c93167d53997457249c5b56fdb1f42b63b1adf470c67e50f70143224d80090"
     },
     "crewSide": {
       "file": "k21_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38388,
-      "sha256": "dbbce0ba3156ef634da060c648f9401590ecabe622e8ef7871fb1b14e0edd8d9"
+      "bytes": 38104,
+      "sha256": "d028becc9b90ffdfaab0d3929ecc2e73f72736d1155c050a7ab9062ad9f2a8ef"
     },
     "angle": {
       "file": "k21_angle.webp",
@@ -668,7 +668,7 @@
       "file": "k21_technical.json",
       "mime": "application/json",
       "bytes": 5068,
-      "sha256": "b48b29a743bc20115dd194477ae8f20a387e6f3ce0a2a6dfdac2ae5499ba74da"
+      "sha256": "d198bfe0351d028426ff20ca2bcabe336feb947c7fcc0c834c41e65fb5643e6e"
     }
   }
 }

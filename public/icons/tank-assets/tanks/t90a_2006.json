@@ -6154,21 +6154,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3432,-0.4188,-0.3273],
-        "max": [0.7717,0.699,0.4076],
+        "min": [0.2431,-0.3958,-0.1727],
+        "max": [0.6716,0.6635,0.553],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.4925,-0.4219,-0.5323],
+        "min": [-0.4924,-0.4219,-0.5323],
         "max": [-0.0485,0.6418,0.2709],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "40597749",
-  "metadataHash": "1cc20a6b",
+  "metadataHash": "16930bd2",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.1211
@@ -6292,8 +6292,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21444,
-      "sha256": "fd3db5ada2fc182f5f22d52252c0f0012ce29c84bbcc0e0dd97989ff7db7dc8b"
+      "bytes": 20746,
+      "sha256": "62725acb3c169a10609ac0ab77280e5c951ca8c9d8b955f7b4ee2d8422505b24"
     },
     "markings": {
       "file": "t90a_2006_markings.png",
@@ -6307,7 +6307,7 @@
       "file": "t90a_2006_technical.json",
       "mime": "application/json",
       "bytes": 4415,
-      "sha256": "ddeaed52d3c59f044f8221f3142a16c6f9288acd70cd8e99d24474842e04fb65"
+      "sha256": "d36739cf1ea079d0c0073b7f93f36d9b2ff8f61446a3086f60771dad733cc28a"
     }
   }
 }

@@ -23042,14 +23042,14 @@
         "volumeId": "M07",
         "name": "ammoRack",
         "min": [-0.942,0.5735,-0.5357],
-        "max": [0.942,1.0604,0.7304],
+        "max": [0.942,1.1464,0.7304],
         "turretLocal": false
       },
       {
         "volumeId": "M08",
         "name": "radio",
         "min": [-0.8866,0.8443,-1.3148],
-        "max": [-0.2771,1.3474,-0.2922],
+        "max": [-0.2771,1.3474,-0.3506],
         "turretLocal": false
       },
       {
@@ -23109,28 +23109,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2538,0.908,1.4197],
+        "min": [-0.2538,0.9079,1.4197],
         "max": [0.2056,1.2235,3.1569],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3462,-0.5698,-0.0376],
-        "max": [0.7747,0.4379,0.4571],
+        "min": [0.1462,-0.4687,-0.174],
+        "max": [0.5747,0.493,0.3743],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7094,-0.594,-0.4416],
-        "max": [-0.2809,0.4592,0.1093],
+        "min": [-0.6094,-0.4666,-0.5449],
+        "max": [-0.1809,0.4651,0.0048],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "18d10ac8",
-  "metadataHash": "9c22d0ea",
+  "metadataHash": "83ad99c4",
   "presentationAnchor": {
     "xM": 0.0015,
     "zM": -0.1495
@@ -23196,16 +23196,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25464,
-      "sha256": "82b90b313e4423135f3dfc79929457816c5ee1883966947701509b6cf2b91367"
+      "bytes": 25756,
+      "sha256": "e5d8948b50415a51bba7fb73f507294fadc6b9dbd94a54228827c079797b1474"
     },
     "crewSide": {
       "file": "t80u_bars_m_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22756,
-      "sha256": "db6054cd78787bd41e3eedc4c21880e8b80125319a9387bf83c59392c1385b75"
+      "bytes": 22952,
+      "sha256": "897575c6daa0875c63f36a8c53471c07d952f2ddd1523aee2da8b4f20d4b1877"
     },
     "angle": {
       "file": "t80u_bars_m_angle.webp",
@@ -23266,8 +23266,8 @@
     "technicalLabels": {
       "file": "t80u_bars_m_technical.json",
       "mime": "application/json",
-      "bytes": 4765,
-      "sha256": "96e1809f56029c8718bb595e324c852b8790fc56bf9eef11d7845d64f32acaf5"
+      "bytes": 4766,
+      "sha256": "ef035a52e4037b4f86fd529a62bece77f839d1680f643435ee00d8b4f269d362"
     }
   }
 }

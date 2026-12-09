@@ -2270,8 +2270,8 @@
       {
         "volumeId": "M08",
         "name": "radio",
-        "min": [-0.9267,0.8135,-1.2545],
-        "max": [-0.2896,1.4182,-0.2266],
+        "min": [-0.9076,0.8316,-1.2237],
+        "max": [-0.3087,1.4001,-0.2574],
         "turretLocal": false
       },
       {
@@ -2327,28 +2327,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2548,0.7515,1.5325],
-        "max": [0.2046,1.3179,3.3249],
+        "min": [-0.2548,0.6489,1.5764],
+        "max": [0.2046,1.3268,3.2811],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3828,-0.722,-0.3057],
-        "max": [0.8422,0.6073,0.4629],
+        "min": [0.1828,-0.7354,-0.1057],
+        "max": [0.6422,0.5638,0.7157],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7643,-0.7744,-0.5785],
-        "max": [-0.3746,0.5885,0.2185],
+        "min": [-0.5643,-0.7822,-0.7785],
+        "max": [-0.1746,0.6006,0.0642],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "02ee4028",
-  "metadataHash": "7f849513",
+  "metadataHash": "61709698",
   "presentationAnchor": {
     "xM": 0.0014,
     "zM": 0.0747
@@ -2414,16 +2414,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24096,
-      "sha256": "392c5c87cb32e29c13994966d31b155093b2f6aa0338b14a49d1a109e216e5ed"
+      "bytes": 24114,
+      "sha256": "299c4df783d32e98b0ba2f7b10fd2d7d62059bf9e4a1b5358eaed2caede933fb"
     },
     "crewSide": {
       "file": "amx56_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19928,
-      "sha256": "8db06218f8d1f20ca1864453ce5629660c32e8c6a8a7cb54d3250d11d5533e48"
+      "bytes": 20326,
+      "sha256": "8dfbf3bbe2787e59e58bddfe77164049a00aa504b7e713ad39ad98dec6620211"
     },
     "angle": {
       "file": "amx56_angle.webp",
@@ -2485,8 +2485,8 @@
     "technicalLabels": {
       "file": "amx56_technical.json",
       "mime": "application/json",
-      "bytes": 4644,
-      "sha256": "119891f2dfc19b52f4018719f69978c5fe65e68bafeb164c5ab0d71b8956b355"
+      "bytes": 4645,
+      "sha256": "f9ac27a80745e9d0105cf6c0d2132a2f0abdfbd61a36f421fbabb92a10b1bf0c"
     }
   }
 }

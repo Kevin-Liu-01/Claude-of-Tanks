@@ -384,8 +384,8 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.8086,0.5936,-0.3496],
-        "max": [0.8086,0.9418,0.9732],
+        "min": [-0.8602,0.5825,-0.5714],
+        "max": [0.8602,0.9529,1.0154],
         "turretLocal": false
       },
       {
@@ -456,22 +456,22 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1751,0.6399,1.2649],
-        "max": [0.6345,1.5099,2.8634],
+        "min": [0.1251,0.7839,1.3118],
+        "max": [0.5845,1.4939,3.0165],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.8779,-0.5715,-0.3528],
-        "max": [-0.4185,0.7278,0.4686],
+        "min": [-1.0279,-0.5606,-0.1528],
+        "max": [-0.5685,0.6886,0.6686],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6151,-0.9269,-0.5998],
-        "max": [-0.1557,0.1031,0.2429],
+        "min": [-0.5651,-0.5764,-0.4617],
+        "max": [-0.1057,0.5972,0.1819],
         "turretLocal": true
       },
       {
@@ -484,7 +484,7 @@
     ]
   },
   "geometryHash": "92a81ad1",
-  "metadataHash": "82d7b43c",
+  "metadataHash": "f19eb879",
   "presentationAnchor": {
     "xM": 0.0004,
     "zM": -0.0061
@@ -602,16 +602,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20584,
-      "sha256": "1efbefd5a4630787c4b95fd61a3c4e444d0be11b6e99795dcabf6fe29f011059"
+      "bytes": 20856,
+      "sha256": "24e02e146863afd7272e43e2092f125a6d75057134561c327e6943b062897df9"
     },
     "crewSide": {
       "file": "amx40_proto_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18390,
-      "sha256": "ee93f022b8092bf15ce1210a01b4b407bdf12660627ef05a946d7e627d2f304b"
+      "bytes": 18674,
+      "sha256": "28a00eb37c836abbe39fcbb8ed9a4ae8d591a610b2faaa84a9ea7051a39f3335"
     },
     "markings": {
       "file": "amx40_proto_markings.png",
@@ -624,8 +624,8 @@
     "technicalLabels": {
       "file": "amx40_proto_technical.json",
       "mime": "application/json",
-      "bytes": 4146,
-      "sha256": "3d4683deca6431d443b1bc11cd91298a74b3a611af37a40896961a6bfeef3427"
+      "bytes": 4144,
+      "sha256": "5a37e4c9553bb6211304045d9601c217e40c77a86d0e2a04bb0b574ee20bacfa"
     }
   }
 }

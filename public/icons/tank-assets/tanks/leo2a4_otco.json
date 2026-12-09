@@ -3470,35 +3470,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.8047,0.877,1.46],
+        "min": [-0.8047,0.8769,1.46],
         "max": [-0.3453,1.3833,3.2255],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6067,-0.8103,0.2788],
-        "max": [-0.1473,0.3104,0.8737],
+        "min": [-0.5567,-0.7487,0.2455],
+        "max": [-0.0973,0.5431,0.9047],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.9952,-0.8074,-0.3696],
-        "max": [-0.5855,0.5803,0.3774],
+        "min": [-0.9949,-0.65,-0.2622],
+        "max": [-0.5355,0.7377,0.3775],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.5145,-0.856,0.1487],
-        "max": [0.9442,0.72,0.4878],
+        "min": [0.3645,-0.8614,0.1499],
+        "max": [0.8239,0.7686,0.5981],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "349f07a1",
-  "metadataHash": "20ae0ced",
+  "metadataHash": "de7a3acd",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.1618
@@ -3623,8 +3623,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27026,
-      "sha256": "cedc4d6eaaa93d54074e94f1af58e65ac5682ee716eddbb0358021a315f613d0"
+      "bytes": 26404,
+      "sha256": "8a664f2aef60eb613acfaa1493590db2cef8e6ca47642d1d960d92c3dc084a5c"
     },
     "markings": {
       "file": "leo2a4_otco_markings.png",
@@ -3638,7 +3638,7 @@
       "file": "leo2a4_otco_technical.json",
       "mime": "application/json",
       "bytes": 5193,
-      "sha256": "11555472f9d65f26fbb0d923196506a82768764dedb41f566b0a0e6ab71ea269"
+      "sha256": "6a60a66bcda8c7afeef5ef775cb0795a0794a8131c08cd69a67cdfcd6cd2caed"
     }
   }
 }

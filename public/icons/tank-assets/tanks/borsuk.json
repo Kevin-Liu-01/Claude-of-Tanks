@@ -1078,21 +1078,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-1.0008,0.5361,-0.4197],
-        "max": [-0.5414,1.839,0.4017],
+        "min": [-1.0008,0.536,-0.4197],
+        "max": [-0.5414,1.8389,0.4017],
         "turretLocal": false
       },
       {
         "volumeId": "C03",
         "name": "commander",
         "min": [0.4914,0.4513,-0.4303],
-        "max": [0.9508,1.839,0.4123],
+        "max": [0.9508,1.839,0.4124],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "8c152617",
-  "metadataHash": "fc49b1c7",
+  "metadataHash": "eec32aa9",
   "presentationAnchor": {
     "xM": -0.0007,
     "zM": -0.0013
@@ -1164,8 +1164,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24984,
-      "sha256": "6475f473142de82cd18f416e5a1aea1f979cdfe7074cd1623495d4a11710fbd3"
+      "bytes": 24998,
+      "sha256": "3b152e43fbd0cadbaabe09f9e341557c8420bbd838066e365d9f82adc6e4ccc6"
     },
     "angle": {
       "file": "borsuk_angle.webp",
@@ -1228,7 +1228,7 @@
       "file": "borsuk_technical.json",
       "mime": "application/json",
       "bytes": 5360,
-      "sha256": "17046971db95b5559b9a64244194debf5082f838a77c6087d2b24d89e64aad89"
+      "sha256": "a44295d498b344f3188dc40170a708c64be7d9c19513ed63e6f83663a1b6e984"
     }
   }
 }

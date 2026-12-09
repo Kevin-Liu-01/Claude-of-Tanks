@@ -883,14 +883,14 @@
       {
         "volumeId": "M05",
         "name": "engine",
-        "min": [-0.5551,0.4227,0.493],
-        "max": [0.6739,1.4564,1.2968],
+        "min": [-0.3667,0.4227,0.4956],
+        "max": [0.2478,1.4564,1.3826],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "transmission",
-        "min": [-0.2244,0.4781,1.2883],
+        "min": [-0.1945,0.4781,1.2883],
         "max": [0.6133,1.2913,1.7695],
         "turretLocal": false
       },
@@ -992,8 +992,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.6884,0.3988,0.9848],
-        "max": [-0.229,1.4788,2.2694],
+        "min": [-0.6884,0.3987,0.9848],
+        "max": [-0.229,1.4787,2.2694],
         "turretLocal": false
       },
       {
@@ -1013,7 +1013,7 @@
     ]
   },
   "geometryHash": "3b5affce",
-  "metadataHash": "23332336",
+  "metadataHash": "016eeda3",
   "presentationAnchor": {
     "xM": -0.0028,
     "zM": -0.0664
@@ -1078,16 +1078,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37526,
-      "sha256": "543fb37179057c94396a31fb19bf72af1727cb1329e1e7e97c16a491fd815a08"
+      "bytes": 38186,
+      "sha256": "b2202c9d4dac6e2156470a14e918213a117aab9860ef05eaac2bb5ac965ce6f0"
     },
     "crewSide": {
       "file": "cv90_mk4_concept_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33340,
-      "sha256": "7af360ca4eb52c528f19c73916a89f73ab79b68a76e31e130bf672f9acb98901"
+      "bytes": 33628,
+      "sha256": "1459e0f48c9871cabf702b5b02cae4c67619c3ee61775ac0bfa32029605293fd"
     },
     "angle": {
       "file": "cv90_mk4_concept_angle.webp",
@@ -1150,7 +1150,7 @@
       "file": "cv90_mk4_concept_technical.json",
       "mime": "application/json",
       "bytes": 5220,
-      "sha256": "817574ad27237d0891b547d91c5a1749a073beab52192e88144baad7598028fd"
+      "sha256": "682f022a2de3b7c391a9222b98f17761e87c606bcabe871c40f96766dd131a97"
     }
   }
 }

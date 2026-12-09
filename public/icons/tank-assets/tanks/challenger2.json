@@ -384,8 +384,8 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.4392,0.5378,1.4634],
-        "max": [0.9573,1.2111,2.1445],
+        "min": [-0.137,0.6414,1.5214],
+        "max": [0.9522,1.1367,2.4123],
         "turretLocal": false
       },
       {
@@ -616,35 +616,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.23,0.9127,2.2543],
-        "max": [0.2294,1.4491,4.0467],
+        "min": [-0.18,0.9067,2.2543],
+        "max": [0.2794,1.4431,4.0467],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6048,-1.0228,-0.3428],
-        "max": [-0.1454,-0.1735,0.3829],
+        "min": [-0.5548,-0.9918,-0.0117],
+        "max": [-0.0954,-0.1962,0.7518],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6377,-0.9928,-0.6572],
-        "max": [-0.1783,-0.1928,0.0144],
+        "min": [-0.5377,-0.9929,-0.7573],
+        "max": [-0.0783,-0.1929,-0.0856],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.1773,-0.9903,-0.2572],
-        "max": [0.6367,-0.1867,0.5038],
+        "min": [0.1773,-0.9782,-0.2038],
+        "max": [0.6367,-0.1845,0.5538],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "9d35ac4e",
-  "metadataHash": "a06d0051",
+  "metadataHash": "ec9c6ac2",
   "presentationAnchor": {
     "xM": -0.0004,
     "zM": 0.0749
@@ -758,16 +758,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19844,
-      "sha256": "03d7eb1417c872f8f41189fadff83222d9c132549660ee53bd5a5f7d1c4ad7ca"
+      "bytes": 19856,
+      "sha256": "62c68ddadd988c413d22f06048070f107c33a7362e0747de085612f4a874f737"
     },
     "crewSide": {
       "file": "challenger2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16572,
-      "sha256": "fc1ea4774a8917f4c30c0e9e6eb2c1d47e9ba9513970a02434aaf5c0eb2416e6"
+      "bytes": 16846,
+      "sha256": "d2e9c4d2215879d0b682bc356e8247ef39a6861c1b5e5d5bf8565aa053e09479"
     },
     "markings": {
       "file": "challenger2_markings.png",
@@ -780,8 +780,8 @@
     "technicalLabels": {
       "file": "challenger2_technical.json",
       "mime": "application/json",
-      "bytes": 4789,
-      "sha256": "53d3ed8c5b15b69b6a6247dcc5ce9f371bf4d4fac8d7f466eeb7b8690c5f290c"
+      "bytes": 4790,
+      "sha256": "bc92b318cc4ca9a8d8c446c851c9be5dc054b5fd82015dfede7d2edd56acf27e"
     }
   }
 }

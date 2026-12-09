@@ -14402,14 +14402,14 @@
         "volumeId": "M07",
         "name": "ammoRack",
         "min": [-0.942,0.5735,-0.5357],
-        "max": [0.942,1.0604,0.7304],
+        "max": [0.942,1.1464,0.7304],
         "turretLocal": false
       },
       {
         "volumeId": "M08",
         "name": "radio",
         "min": [-0.8866,0.8443,-1.3148],
-        "max": [-0.2771,1.3474,-0.2922],
+        "max": [-0.2771,1.3474,-0.3506],
         "turretLocal": false
       },
       {
@@ -14477,28 +14477,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2538,0.908,1.4197],
+        "min": [-0.2538,0.9079,1.4197],
         "max": [0.2056,1.2235,3.1569],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3462,-0.5698,-0.0376],
-        "max": [0.7747,0.4379,0.4571],
+        "min": [0.1462,-0.4687,-0.174],
+        "max": [0.5747,0.493,0.3743],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7094,-0.594,-0.4416],
-        "max": [-0.2809,0.4592,0.1093],
+        "min": [-0.6094,-0.4666,-0.5449],
+        "max": [-0.1809,0.4651,0.0048],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "c5e11241",
-  "metadataHash": "1313ef97",
+  "metadataHash": "fd5c9385",
   "presentationAnchor": {
     "xM": 0.0001,
     "zM": -0.0597
@@ -14564,16 +14564,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24098,
-      "sha256": "fb8c36efe950eafa73b82b0169620486f0ff354e4c0364d78ce17a19b84ec88c"
+      "bytes": 24326,
+      "sha256": "e873323706ed4079db59a9977ab63a227358718bb4e1a57a0a0d6ac7d05ccf3f"
     },
     "crewSide": {
       "file": "t72_rys_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21592,
-      "sha256": "c7160551bcfa96801296feaca006cbc62fc0c6632235259b503332ac5d5f7b40"
+      "bytes": 21722,
+      "sha256": "ec24a01cc79118d52f88029369fcf17fd8f82f09266371c223df9248057fde1b"
     },
     "angle": {
       "file": "t72_rys_angle.webp",
@@ -14635,7 +14635,7 @@
       "file": "t72_rys_technical.json",
       "mime": "application/json",
       "bytes": 4981,
-      "sha256": "0b962afd6686e84be4e5f29b75f4288efb07fe77c024c692f76c670ccd557d8d"
+      "sha256": "618f912aa7870c06fee7d6115d17ed823517ef208b560b64afea7c5fe0ae11e2"
     }
   }
 }

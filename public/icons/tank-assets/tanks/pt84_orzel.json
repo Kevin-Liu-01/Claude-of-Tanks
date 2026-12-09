@@ -7884,27 +7884,27 @@
         "volumeId": "C01",
         "name": "driver",
         "min": [-0.7664,0.7845,1.6668],
-        "max": [-0.307,1.1745,3.4138],
+        "max": [-0.307,1.1745,3.4137],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.5015,-0.6191,-0.4883],
-        "max": [0.9609,0.6502,0.333],
+        "min": [0.5015,-0.6132,-0.5384],
+        "max": [0.9609,0.646,0.283],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.8233,-0.6649,-0.8833],
-        "max": [-0.4436,0.6799,-0.0407],
+        "min": [-0.6233,-0.672,-0.9833],
+        "max": [-0.2436,0.6829,-0.1406],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "5f6d7176",
-  "metadataHash": "b5c91dd7",
+  "metadataHash": "bdf5efc0",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0.0214
@@ -8027,8 +8027,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25154,
-      "sha256": "0b6543af4f902e75d2ad39e197da8e04399a931605d8177442c642aeac9d0972"
+      "bytes": 24976,
+      "sha256": "51d4c15d7d85a402f4930b247ad5a46b5ab46ef0de83414ab9c29b05d6737f96"
     },
     "markings": {
       "file": "pt84_orzel_markings.png",
@@ -8042,7 +8042,7 @@
       "file": "pt84_orzel_technical.json",
       "mime": "application/json",
       "bytes": 5476,
-      "sha256": "cb48e701ab2d71071f7a602494fc2314e2ac70914cd35ded92db8b9974d92040"
+      "sha256": "23d4e12431e2c206bd517f664e887f8479001a6208ad02478320267e003f407c"
     }
   }
 }

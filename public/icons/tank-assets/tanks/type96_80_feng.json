@@ -12577,7 +12577,7 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2538,0.908,1.4197],
+        "min": [-0.2538,0.9079,1.4197],
         "max": [0.2056,1.2235,3.1569],
         "turretLocal": false
       },
@@ -12585,20 +12585,20 @@
         "volumeId": "C02",
         "name": "gunner",
         "min": [-0.2277,-0.5981,0.2599],
-        "max": [0.2317,0.4103,0.8631],
+        "max": [0.2317,0.4104,0.8631],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
         "min": [-0.4318,-0.8994,-0.0321],
-        "max": [0.0276,-0.0865,0.785],
+        "max": [0.0276,-0.0866,0.785],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "a3bd748b",
-  "metadataHash": "09acae37",
+  "metadataHash": "91d0ec9b",
   "presentationAnchor": {
     "xM": 0.0008,
     "zM": -0.1128
@@ -12671,8 +12671,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18164,
-      "sha256": "c98ed767ae0862ff2a0f191899ee29d49119e97efaa90407cebe934e8b485182"
+      "bytes": 18178,
+      "sha256": "d4df9b37b748de75cb37b9776fe501f137e6cb2e5fec9520a3c6de65197f4a67"
     },
     "angle": {
       "file": "type96_80_feng_angle.webp",

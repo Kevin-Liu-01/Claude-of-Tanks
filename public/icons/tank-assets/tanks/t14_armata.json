@@ -3587,28 +3587,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.3377,0.8993,2.225],
-        "max": [0.7971,1.5157,3.342],
+        "min": [0.3377,0.8712,2.3251],
+        "max": [0.7971,1.5176,3.312],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.0439,0.6556,1.9774],
+        "min": [0.0439,0.6556,1.9773],
         "max": [0.5033,1.5556,2.6651],
         "turretLocal": false
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.868,0.9988,2.225],
-        "max": [-0.4086,1.3188,3.912],
+        "min": [-0.868,1.0048,2.2751],
+        "max": [-0.4086,1.3148,3.922],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "0faadbd6",
-  "metadataHash": "56be2726",
+  "metadataHash": "3b03884e",
   "presentationAnchor": {
     "xM": -0.003,
     "zM": 0.1243
@@ -3683,8 +3683,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18394,
-      "sha256": "22562ce2b398f2e0595ec8ac4405aa465a88d3cc3484f052fcd143e34ba77704"
+      "bytes": 18372,
+      "sha256": "85735a7c6a58cf224e1c7f36454c1b35d3d21a0e09260367a814a6b403b01d6f"
     },
     "angle": {
       "file": "t14_armata_angle.webp",
@@ -3746,8 +3746,8 @@
     "technicalLabels": {
       "file": "t14_armata_technical.json",
       "mime": "application/json",
-      "bytes": 4299,
-      "sha256": "364f984c70ee57dc3fd30ea32abfcae62d90c1431c9b439bf0e3936b191aed08"
+      "bytes": 4300,
+      "sha256": "6c04ab4ca288166cacb76f3d2c4deef6d5634b39a7a8f107b0da8d67b303f53e"
     }
   }
 }

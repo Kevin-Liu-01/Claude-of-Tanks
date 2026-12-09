@@ -433,15 +433,15 @@
       {
         "volumeId": "M05",
         "name": "engine",
-        "min": [-0.9476,0.6268,0.506],
-        "max": [0.9476,1.8306,1.5711],
+        "min": [-0.8907,0.6629,0.538],
+        "max": [0.8907,1.7945,1.5391],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "transmission",
-        "min": [-0.4786,0.6583,1.5188],
-        "max": [0.7749,1.5723,2.0672],
+        "min": [-0.2199,0.6583,1.5179],
+        "max": [0.7829,1.5723,2.0389],
         "turretLocal": false
       },
       {
@@ -505,28 +505,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.8282,0.8139,1.7848],
-        "max": [-0.3688,1.9939,2.8139],
+        "min": [-0.6282,0.7661,1.7347],
+        "max": [-0.1688,1.9961,2.7639],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.4789,0.6554,-0.4039],
-        "max": [-0.0195,1.9054,0.3901],
+        "min": [-0.4789,0.6576,-0.4038],
+        "max": [-0.0195,1.9076,0.3901],
         "turretLocal": false
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [0.3189,0.7052,-0.3682],
-        "max": [0.7783,2.0203,0.4544],
+        "min": [0.2189,0.6639,-0.3782],
+        "max": [0.6783,2.0188,0.4645],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "2ff2b893",
-  "metadataHash": "12b3c0e7",
+  "metadataHash": "2b51a6c1",
   "presentationAnchor": {
     "xM": 0.0006,
     "zM": -0.0772
@@ -644,16 +644,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40876,
-      "sha256": "d3158baec18065fbc435998bfb3cef0fe5330bfc1085ad80dfe7ac6e562142aa"
+      "bytes": 40894,
+      "sha256": "6cff2518971d9b0a003e7ca204664e8e0e0abf6d53e35a03a69db4928769e10a"
     },
     "crewSide": {
       "file": "spz_puma_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39438,
-      "sha256": "5833d144a5bd8d09f5faa817463fe3385f3c04d66fbda4b75641a2a779aaaef5"
+      "bytes": 39060,
+      "sha256": "e0a5f18691905f4242b64feb2c84162cc6a1c8c6ce25574403256e769f273ec5"
     },
     "markings": {
       "file": "spz_puma_markings.png",
@@ -667,7 +667,7 @@
       "file": "spz_puma_technical.json",
       "mime": "application/json",
       "bytes": 3757,
-      "sha256": "802798692793eda4172f3fcade45c91731ef3e9d16654983d8061104debc935f"
+      "sha256": "b83ba50b15578f3c2a2cc28880953d9a0f269808d616f8073776cc5cc01b9947"
     }
   }
 }

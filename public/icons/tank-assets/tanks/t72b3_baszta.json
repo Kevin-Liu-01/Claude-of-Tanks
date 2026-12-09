@@ -9676,28 +9676,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2401,0.8551,1.5959],
-        "max": [0.2193,1.1607,3.1831],
+        "min": [-0.2401,0.855,1.5959],
+        "max": [0.2193,1.1606,3.1831],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.223,-0.3757,0.0524],
-        "max": [0.6515,0.5659,0.5163],
+        "min": [0.1076,-0.3957,0.0331],
+        "max": [0.567,0.566,0.6063],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6855,-0.4208,-0.1405],
-        "max": [-0.2261,0.547,0.4732],
+        "min": [-0.5855,-0.4204,-0.0405],
+        "max": [-0.1261,0.5773,0.5932],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "5a823ce3",
-  "metadataHash": "cf6c5139",
+  "metadataHash": "b7fa32e1",
   "presentationAnchor": {
     "xM": 0.0002,
     "zM": -0.015
@@ -9820,8 +9820,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20846,
-      "sha256": "abd34f50004e3372de41aea6b5413f8f6a2f797a236f8e1326fc86ce9e40cd87"
+      "bytes": 20482,
+      "sha256": "b661018721916abc7c46ab7a1c7c0a5c3a6ca1cd586f7e6b33ba087aeef9af9d"
     },
     "markings": {
       "file": "t72b3_baszta_markings.png",
@@ -9834,8 +9834,8 @@
     "technicalLabels": {
       "file": "t72b3_baszta_technical.json",
       "mime": "application/json",
-      "bytes": 5337,
-      "sha256": "3391dde9dc502dd767cc79da25f868b331427116101ed1847601a449e38acea4"
+      "bytes": 5336,
+      "sha256": "78d052186060e46a16b2af61cb908991c6378f065644fd09177d237bb9abcd5f"
     }
   }
 }

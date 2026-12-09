@@ -666,8 +666,8 @@
       {
         "volumeId": "M07",
         "name": "ammoRack",
-        "min": [-0.4454,0.4442,-0.0176],
-        "max": [0.0874,0.8902,0.4015],
+        "min": [-0.7645,0.4478,-0.2683],
+        "max": [0.0486,1.0052,0.682],
         "turretLocal": false
       },
       {
@@ -769,28 +769,28 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5777,-0.8058,-0.3511],
-        "max": [-0.1183,0.4798,0.3781],
+        "min": [-0.5777,-0.637,-0.2677],
+        "max": [-0.1183,0.4838,0.3771],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.328,-1.42,-0.607],
-        "max": [0.0617,-0.0323,0.2356],
+        "min": [-0.398,-0.8369,-0.5633],
+        "max": [0.0117,0.366,0.2201],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.1183,-0.8277,-0.4328],
-        "max": [0.538,0.4855,0.3608],
+        "min": [-0.0817,-1.4199,0.1278],
+        "max": [0.3777,0.1453,0.5737],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "e2a09f59",
-  "metadataHash": "260422e5",
+  "metadataHash": "3301449f",
   "presentationAnchor": {
     "xM": -0.0097,
     "zM": -0.0337
@@ -904,16 +904,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29216,
-      "sha256": "ebb9bf5ac1f12847fdf1ee02348fb24485b915d708245f425ce4afc8425c7012"
+      "bytes": 30734,
+      "sha256": "508012071c30c2d1b05cf0706c94ccb9c8fe4f55ad623180fd01386c5ad484c3"
     },
     "crewSide": {
       "file": "m113a1_mrv_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28266,
-      "sha256": "f95dc57a6ef7325cbdc8a297efd575ffcad52aa1d94e573da11c3da9cfce9d5d"
+      "bytes": 29024,
+      "sha256": "5a7b8a96997e94073f6298d6ad75747e27e564a7763656e90dda0b1451040435"
     },
     "markings": {
       "file": "m113a1_mrv_markings.png",
@@ -927,7 +927,7 @@
       "file": "m113a1_mrv_technical.json",
       "mime": "application/json",
       "bytes": 4872,
-      "sha256": "7490393bc88eb03c756354e0137fc499cca20b5642ef917d0342c9b4aa69c30c"
+      "sha256": "dca107e13acabc8e3ad66b46f14a44f7e03e0010f7a869a06bc9558cb4d5a06a"
     }
   }
 }

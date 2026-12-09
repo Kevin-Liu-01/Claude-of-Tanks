@@ -35882,7 +35882,7 @@
         "volumeId": "M07",
         "name": "radio",
         "min": [0.1673,0.1093,-0.4015],
-        "max": [0.6633,0.4978,0.1537],
+        "max": [0.6633,0.4978,0.2121],
         "turretLocal": true
       },
       {
@@ -36006,35 +36006,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.6897,1.7132],
-        "max": [0.2297,1.1161,3.0202],
+        "min": [-0.1297,0.6831,1.7633],
+        "max": [0.3297,1.3395,2.5802],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7073,-0.9,-0.1979],
-        "max": [-0.2479,0.4521,0.5907],
+        "min": [-0.5419,-0.4481,-0.1579],
+        "max": [-0.1134,0.7352,0.5835],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7821,-1.11,-0.455],
-        "max": [-0.3227,0.2593,0.3877],
+        "min": [-0.6321,-0.73,-0.3949],
+        "max": [-0.1727,0.6189,0.4277],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.3088,-1.1,0.1624],
-        "max": [0.7682,0.6734,0.5199],
+        "min": [0.2588,-1.1,0.2123],
+        "max": [0.7182,0.6735,0.5799],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "3d1cc595",
-  "metadataHash": "8d780fce",
+  "metadataHash": "24009f43",
   "presentationAnchor": {
     "xM": 0.0069,
     "zM": 0.1819
@@ -36098,16 +36098,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25662,
-      "sha256": "646bdfe72388c4eb0632b7d0690f210ffc001574550bcc66a1b9ba8c13f6263a"
+      "bytes": 25652,
+      "sha256": "435335537a5a41ee6c1797083f791534285915cb1fd7ec9d3bdd59f741c52cd8"
     },
     "crewSide": {
       "file": "ua_m1a2_abrams_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23312,
-      "sha256": "0638c677766316cb8d80ea3ca5ca5017604717718f9ea0ed591b1c257d018840"
+      "bytes": 23246,
+      "sha256": "b4e3540aa41c6985dd08986aa4f80a22171d948a6881d8191157e8f1ad24fcc2"
     },
     "angle": {
       "file": "ua_m1a2_abrams_angle.webp",
@@ -36169,8 +36169,8 @@
     "technicalLabels": {
       "file": "ua_m1a2_abrams_technical.json",
       "mime": "application/json",
-      "bytes": 4910,
-      "sha256": "0bfb8c74469299f3a9be7d6f9a5d074958caccf185c1f59507df893679b081e3"
+      "bytes": 4912,
+      "sha256": "99a66ab34f5e0716f1f39cd8e4fac98d5b02a23a1a2b8ea2c9fd4b0107c8e074"
     }
   }
 }

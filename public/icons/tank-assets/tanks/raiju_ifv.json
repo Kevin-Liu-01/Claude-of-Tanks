@@ -1174,8 +1174,8 @@
       {
         "volumeId": "M05",
         "name": "engine",
-        "min": [-0.5949,0.423,0.4302],
-        "max": [0.7436,1.6353,1.2402],
+        "min": [-0.5547,0.4594,0.4545],
+        "max": [0.7034,1.5989,1.2159],
         "turretLocal": false
       },
       {
@@ -1279,14 +1279,14 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.7334,0.4597,0.8777],
-        "max": [-0.274,1.3964,2.219],
+        "min": [-0.7334,0.4596,0.8777],
+        "max": [-0.274,1.3963,2.2191],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.3924,0.4393,-0.3628],
+        "min": [-0.3924,0.4392,-0.3628],
         "max": [0.067,1.731,0.4007],
         "turretLocal": false
       },
@@ -1294,13 +1294,13 @@
         "volumeId": "C03",
         "name": "commander",
         "min": [0.2353,0.4749,-0.3893],
-        "max": [0.6947,1.731,0.4272],
+        "max": [0.6947,1.731,0.4273],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "079514ac",
-  "metadataHash": "2aacab13",
+  "metadataHash": "4245df11",
   "presentationAnchor": {
     "xM": -0.0002,
     "zM": -0.0915
@@ -1368,16 +1368,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40210,
-      "sha256": "8b08d9810a66f6c24cf99a0c6496d66b3c4ff62f4957b852268b9bb928af7059"
+      "bytes": 39596,
+      "sha256": "41c89e76958b47e7a360cb175a15613ab72f9a2e94201c85d7511b46902c54a9"
     },
     "crewSide": {
       "file": "raiju_ifv_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34246,
-      "sha256": "2c7814e525050c8979addfcf21dd4a47be86dfb669a4b6bafdb3e390b708be8e"
+      "bytes": 34234,
+      "sha256": "1c74112638490285af81ba30da9490a53fa13c007065193302ba8481ad2a2584"
     },
     "angle": {
       "file": "raiju_ifv_angle.webp",
@@ -1440,7 +1440,7 @@
       "file": "raiju_ifv_technical.json",
       "mime": "application/json",
       "bytes": 5010,
-      "sha256": "726285b9fe944168559aed527d5e80050d5db780c18653ff7e5799374ffd7324"
+      "sha256": "d33ae8f80328cce5b3f24f68f678fab6f6bd05d5615408d8133bd6419f8dd291"
     }
   }
 }

@@ -2487,8 +2487,8 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-1.152,0.6188,-0.1157],
-        "max": [-0.6926,1.9388,0.7057],
+        "min": [-1.152,0.6187,-0.1157],
+        "max": [-0.6926,1.9387,0.7057],
         "turretLocal": false
       },
       {
@@ -2501,7 +2501,7 @@
     ]
   },
   "geometryHash": "3725ca74",
-  "metadataHash": "6ba29b75",
+  "metadataHash": "3536515b",
   "presentationAnchor": {
     "xM": -0.0011,
     "zM": 0.1061
@@ -2572,8 +2572,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25272,
-      "sha256": "c775f1be70aea2d7e1c01387109e57f2b004860976570b2fd3de5625946fb4b4"
+      "bytes": 25266,
+      "sha256": "2843bbbf83c314dd7a67cb8e49cfd232175a0441c381b58f4a0e72e8b9ffc0fb"
     },
     "angle": {
       "file": "aft10_angle.webp",

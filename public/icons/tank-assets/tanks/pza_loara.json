@@ -994,15 +994,15 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1961,0.4234,1.3712],
-        "max": [0.6555,1.7734,2.4004],
+        "min": [0.2461,0.4362,1.4212],
+        "max": [0.7055,1.7662,2.4504],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.2953,0.0428,0.4293],
-        "max": [0.7547,1.2561,1.1707],
+        "min": [0.2953,0.0427,0.4293],
+        "max": [0.7547,1.256,1.1707],
         "turretLocal": true
       },
       {
@@ -1015,7 +1015,7 @@
     ]
   },
   "geometryHash": "82a8aa55",
-  "metadataHash": "52c15d73",
+  "metadataHash": "89ce0c6c",
   "presentationAnchor": {
     "xM": 0.0017,
     "zM": 0.0184
@@ -1138,8 +1138,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27442,
-      "sha256": "e53daac26c741bb5736fe1a55a751ccf32f9276b5c98270e87899f7feb30658b"
+      "bytes": 27578,
+      "sha256": "0f1797e3693dc766b3f5ec8e6990e9d9ccb4c8e55334395e1a801a655411e093"
     },
     "markings": {
       "file": "pza_loara_markings.png",
@@ -1153,7 +1153,7 @@
       "file": "pza_loara_technical.json",
       "mime": "application/json",
       "bytes": 4584,
-      "sha256": "5de033242f7e374f096fa2682ca2e6a847faf9b14a437b980034c5e637623556"
+      "sha256": "62bced47d25300b4e9383b5fe72898e28cc3167b3af2aec26c2060e3973f0285"
     }
   }
 }

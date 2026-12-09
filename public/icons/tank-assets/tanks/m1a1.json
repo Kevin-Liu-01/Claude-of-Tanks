@@ -497,7 +497,7 @@
         "volumeId": "M07",
         "name": "radio",
         "min": [0.0978,-0.0784,-0.4493],
-        "max": [0.5865,0.336,0.0874],
+        "max": [0.5865,0.336,0.1172],
         "turretLocal": true
       },
       {
@@ -557,35 +557,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.8896,1.9666],
-        "max": [0.2297,1.2651,3.8262],
+        "min": [-0.2297,0.8895,1.9666],
+        "max": [0.2297,1.2651,3.8263],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7673,-0.83,-0.1545],
-        "max": [-0.3079,0.5221,0.6005],
+        "min": [-0.5519,-0.6492,-0.1482],
+        "max": [-0.1234,0.66,0.6732],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7918,-1.0371,-0.483],
-        "max": [-0.3324,0.3377,0.3596],
+        "min": [-0.8418,-0.84,-0.4752],
+        "max": [-0.3824,0.5477,0.3597],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.3324,-1.04,0.0521],
-        "max": [0.7918,0.6802,0.5041],
+        "min": [0.2324,-1.0357,0.1017],
+        "max": [0.6918,0.6743,0.5541],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "6e1aadfa",
-  "metadataHash": "e9f61135",
+  "metadataHash": "d3d81759",
   "presentationAnchor": {
     "xM": 0.0001,
     "zM": 0.0455
@@ -700,16 +700,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28978,
-      "sha256": "a8ef037057843265cb340105b5be01227cb3c0a927be4fbc38e054c50a9fd19f"
+      "bytes": 29074,
+      "sha256": "2d628d0c0a2fc717fcd70343a8f822c2fab440ab80c64995f78241d41f6ab726"
     },
     "crewSide": {
       "file": "m1a1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27218,
-      "sha256": "305e34a6ebb488f6b8a67a2b9969717e9409e0cfd8f5b418f84453293728b429"
+      "bytes": 27242,
+      "sha256": "e92789d1f5f82c4dcc190c103b1c859e2f21d964a3adcbe1f84aef01aba7c6fb"
     },
     "markings": {
       "file": "m1a1_markings.png",
@@ -723,7 +723,7 @@
       "file": "m1a1_technical.json",
       "mime": "application/json",
       "bytes": 4525,
-      "sha256": "bb44a2e9d597811d87e544183ed235e1b574df42deaf8a9b2c0982b124eb57a7"
+      "sha256": "19446c18d984a7721cb68b2996d910757964971c70c7291a217cd21893c2260b"
     }
   }
 }

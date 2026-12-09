@@ -521,8 +521,8 @@
       {
         "volumeId": "C01",
         "name": "gunner",
-        "min": [0.644,0.5168,1.9295],
-        "max": [1.1034,1.4368,2.6172],
+        "min": [0.694,0.5361,1.8295],
+        "max": [1.1534,1.4261,2.5173],
         "turretLocal": false
       },
       {
@@ -535,14 +535,14 @@
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-1.6034,0.6494,1.271],
-        "max": [-1.144,1.3894,2.9757],
+        "min": [-1.6034,0.6493,1.271],
+        "max": [-1.144,1.3893,2.9757],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "de5a5e8a",
-  "metadataHash": "240b796b",
+  "metadataHash": "1d03750d",
   "presentationAnchor": {
     "xM": 0.0025,
     "zM": -0.0948
@@ -662,8 +662,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20634,
-      "sha256": "efae57f9ebcd66af3c923830d421089dbcfd0b2c0d7b50cb6a1f12913302bb9d"
+      "bytes": 20642,
+      "sha256": "0f60e406139bcca02c9f1e469876be6105ee3f94e3e2f5668abb03124cf5a7c4"
     },
     "markings": {
       "file": "abramsx_markings.png",
@@ -677,7 +677,7 @@
       "file": "abramsx_technical.json",
       "mime": "application/json",
       "bytes": 4893,
-      "sha256": "921496237d1850ebb7781e0e1d344f54bb1183433da9ab81834b5f439a892fcb"
+      "sha256": "71d3165b929ee101a9db05d79d96befbdd4b4adfcccc141a50737725fec2a605"
     }
   }
 }

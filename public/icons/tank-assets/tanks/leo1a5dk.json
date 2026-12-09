@@ -678,21 +678,21 @@
         "volumeId": "M05",
         "name": "fuelTank",
         "min": [-1.0849,0.5381,-1.7082],
-        "max": [-0.4339,1.0993,-0.538],
+        "max": [-0.4339,1.0993,-0.5672],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.5494,0.5221,-0.5769],
-        "max": [0.8766,0.9631,0.369],
+        "min": [-0.9221,0.4787,-0.6071],
+        "max": [0.9221,1.1825,0.6951],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "radio",
-        "min": [0.2891,0.7578,-1.3926],
-        "max": [0.85,1.3508,-0.3926],
+        "min": [0.2891,0.7578,-1.397],
+        "max": [0.85,1.3508,-0.5359],
         "turretLocal": false
       },
       {
@@ -792,35 +792,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.3081,0.9695,1.4577],
-        "max": [0.1513,1.5251,2.7649],
+        "min": [-0.3081,0.9694,1.4577],
+        "max": [0.1513,1.525,2.7649],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7159,-0.4098,-0.4795],
-        "max": [-0.3516,0.6795,0.241],
+        "min": [-0.5456,-0.668,-0.0089],
+        "max": [-0.0862,0.5392,0.6612],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5494,-0.995,-0.6627],
-        "max": [-0.1197,0.2397,0.1503],
+        "min": [-0.5394,-0.4175,-0.6698],
+        "max": [-0.1851,0.7162,0.0427],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.3516,0.0116,-0.4713],
-        "max": [0.7801,0.7516,0.2982],
+        "min": [0.3017,0.0202,-0.5213],
+        "max": [0.7302,0.7502,0.2481],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "79c3e336",
-  "metadataHash": "816e3184",
+  "metadataHash": "c51bca22",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0.0299
@@ -934,16 +934,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24286,
-      "sha256": "be354ab594cbabcce177a9b77faa37320e48f2909194a7da49885e35b00b81a3"
+      "bytes": 24880,
+      "sha256": "520c3b7afb25e3bd8335cf3ec40feb587f26102da72e0628e85ae2f17266a10b"
     },
     "crewSide": {
       "file": "leo1a5dk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21686,
-      "sha256": "730cff6f333d56c4397316a7a465a957188234eb793ac9161b5ef38bf5c9200b"
+      "bytes": 21870,
+      "sha256": "dda0957e88837fdf116740923a9e6f152b945d61a8aac26ecbe5abfccf1149ab"
     },
     "markings": {
       "file": "leo1a5dk_markings.png",
@@ -956,8 +956,8 @@
     "technicalLabels": {
       "file": "leo1a5dk_technical.json",
       "mime": "application/json",
-      "bytes": 5544,
-      "sha256": "82da3bba8b4c5257ed5e18081f32316d3e254b1d2cd01068685d59aca866f85b"
+      "bytes": 5441,
+      "sha256": "53a7a8935bfe5733b97c3d51a55363219f27023f430e0db66c5523ff45f66751"
     }
   }
 }

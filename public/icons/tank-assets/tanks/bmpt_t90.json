@@ -10013,7 +10013,7 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.7845,1.9319],
+        "min": [-0.2297,0.7844,1.9318],
         "max": [0.2297,1.29,2.839],
         "turretLocal": false
       },
@@ -10027,28 +10027,28 @@
       {
         "volumeId": "C03",
         "name": "weaponOperatorRight",
-        "min": [-1.3101,0.8303,1.0032],
-        "max": [-0.8507,1.2803,2.8628],
+        "min": [-1.1601,0.8416,1.0532],
+        "max": [-0.7007,1.2816,2.9129],
         "turretLocal": false
       },
       {
         "volumeId": "C04",
         "name": "gunner",
-        "min": [0.201,-0.8804,-0.2041],
-        "max": [0.6604,0.4718,0.5845],
+        "min": [0.151,-0.8804,-0.1541],
+        "max": [0.6104,0.4717,0.6345],
         "turretLocal": true
       },
       {
         "volumeId": "C05",
         "name": "commander",
-        "min": [-0.674,-0.9159,-0.2728],
-        "max": [-0.2146,0.4718,0.5643],
+        "min": [-0.624,-0.916,-0.2228],
+        "max": [-0.1646,0.4717,0.6199],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "d0e0659c",
-  "metadataHash": "3e77d46b",
+  "metadataHash": "86cd1347",
   "presentationAnchor": {
     "xM": -0.0057,
     "zM": -0.1173
@@ -10170,8 +10170,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32842,
-      "sha256": "d7abe8620e8729928a960ad5546fdba4031dc1e4f01ae18600bb146ed49e72da"
+      "bytes": 32674,
+      "sha256": "d770c8a7c3fa079ba25c02c1d81582dfb0dc04335b049a2ee8696336103010f3"
     },
     "markings": {
       "file": "bmpt_t90_markings.png",
@@ -10184,8 +10184,8 @@
     "technicalLabels": {
       "file": "bmpt_t90_technical.json",
       "mime": "application/json",
-      "bytes": 5949,
-      "sha256": "a688fb2b430e5d17858db96e9effa6df647a654accb9ee929ad8b98729f8c382"
+      "bytes": 5948,
+      "sha256": "e777a96801a2a1d0f5ee3333f225c438898bf8655c6ad96346951ca59b87bcc4"
     }
   }
 }

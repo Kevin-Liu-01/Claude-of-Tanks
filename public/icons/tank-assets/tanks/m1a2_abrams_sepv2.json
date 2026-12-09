@@ -75510,35 +75510,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.6897,1.7132],
-        "max": [0.2297,1.1161,3.0202],
+        "min": [-0.1297,0.6831,1.7633],
+        "max": [0.3297,1.3395,2.5802],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7073,-0.996,-0.1979],
-        "max": [-0.2479,0.3561,0.5907],
+        "min": [-0.4073,-1.172,0.0021],
+        "max": [0.0521,0.075,0.8235],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7821,-1.1871,-0.455],
-        "max": [-0.3227,0.0774,0.3877],
+        "min": [-0.8167,-0.616,-0.3976],
+        "max": [-0.3882,0.7468,0.4377],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.3088,-1.1884,0.1252],
-        "max": [0.7682,0.5774,0.5199],
+        "min": [0.2588,-1.1884,0.1752],
+        "max": [0.7182,0.5775,0.5799],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "d7d4ee95",
-  "metadataHash": "612a77a7",
+  "metadataHash": "c10ce2f2",
   "presentationAnchor": {
     "xM": -0.0009,
     "zM": 0.1977
@@ -75609,8 +75609,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24572,
-      "sha256": "43af4539ccdce6a9d9480583f2ba0cb641355dab0eaae0c27038de9b54319ae5"
+      "bytes": 24514,
+      "sha256": "5f39f22a339149f00f2baff3f0ef2be6671e085683d5362ced79e4f8f923bf75"
     },
     "angle": {
       "file": "m1a2_abrams_sepv2_angle.webp",
@@ -75672,8 +75672,8 @@
     "technicalLabels": {
       "file": "m1a2_abrams_sepv2_technical.json",
       "mime": "application/json",
-      "bytes": 5708,
-      "sha256": "703b922b91e7eb0b37262073e8b4fa64c55a4944323259cbb9653d69c1313e58"
+      "bytes": 5711,
+      "sha256": "0112bfcc4370a2e53808f7a660998e90f095911662a624a5c0363060f52d72d2"
     }
   }
 }

@@ -534,21 +534,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.5533,-1.02,-0.5976],
-        "max": [0.993,0.3321,0.2238],
+        "min": [0.5033,-0.8375,-0.739],
+        "max": [0.893,0.5146,0.0738],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.758,-0.8401,-0.8769],
-        "max": [-0.3483,0.5476,-0.0657],
+        "min": [-0.628,-0.8332,-0.9768],
+        "max": [-0.1983,0.5545,-0.1656],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "679205a9",
-  "metadataHash": "ee35de1d",
+  "metadataHash": "69c3d344",
   "presentationAnchor": {
     "xM": -0.0075,
     "zM": -0.14
@@ -674,8 +674,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19064,
-      "sha256": "031a925759ddc02b1996d5d22a880b318a013851034e5423e0cb77b4c69ba956"
+      "bytes": 18890,
+      "sha256": "1a97b56cc626a3ac4ce86457b42f9cc9e51be7407a4a16b1d901ef3ad8363946"
     },
     "markings": {
       "file": "k2b_markings.png",
@@ -689,7 +689,7 @@
       "file": "k2b_technical.json",
       "mime": "application/json",
       "bytes": 5075,
-      "sha256": "799ab6219a4b85e2c42a75e4b3cd5a507235571198576355f2eed3718e79df49"
+      "sha256": "6cd644f5e0ab12dc7bd12cc158836abbaf7dd8081f085200d80316a37ebf36f2"
     }
   }
 }

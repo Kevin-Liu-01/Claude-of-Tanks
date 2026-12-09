@@ -27494,8 +27494,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2401,0.8551,1.5959],
-        "max": [0.2193,1.1607,3.1831],
+        "min": [-0.2401,0.855,1.5959],
+        "max": [0.2193,1.1606,3.1831],
         "turretLocal": false
       },
       {
@@ -27515,7 +27515,7 @@
     ]
   },
   "geometryHash": "12bf90cc",
-  "metadataHash": "99c279a6",
+  "metadataHash": "514812cc",
   "presentationAnchor": {
     "xM": 0.0013,
     "zM": 0.0469
@@ -27589,8 +27589,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27760,
-      "sha256": "585266faf7e297b753d940374943190d0ed592566d213032a298145a45ad7491"
+      "bytes": 27668,
+      "sha256": "b9d50d84bfe8f9d9828bf8b99f505e8f0743b7b2fb4cedc90d76cfeb7d7e5b69"
     },
     "angle": {
       "file": "t72b3_sich_angle.webp",
@@ -27653,7 +27653,7 @@
       "file": "t72b3_sich_technical.json",
       "mime": "application/json",
       "bytes": 4875,
-      "sha256": "ca3dc5a3fd71976b071a20c9bff7e55fe83735436a7b3546df0d0d240ba3009b"
+      "sha256": "08697992974eea11cf970b7e47f52c5e00e9bf94939fbf92ea7e0065e3e7bf74"
     }
   }
 }

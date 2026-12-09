@@ -1410,35 +1410,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.6875,0.9173,2.1031],
-        "max": [-0.2281,1.4473,3.8955],
+        "min": [-0.6875,0.7443,1.997],
+        "max": [-0.2281,1.4922,3.7017],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.8924,-0.7055,-0.3692],
-        "max": [-0.433,0.6466,0.4522],
+        "min": [-0.9424,-0.6432,-0.3692],
+        "max": [-0.483,0.7089,0.4294],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7608,-0.7771,-0.6993],
-        "max": [-0.3711,0.2694,0.1434],
+        "min": [-0.4708,-0.3217,-0.9211],
+        "max": [-0.1211,0.9344,-0.1697],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.433,-0.9137,-0.1427],
-        "max": [0.8924,0.7822,0.2968],
+        "min": [0.483,-0.8649,-0.1498],
+        "max": [0.9424,0.831,0.2468],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "8cc3e616",
-  "metadataHash": "7c7c681a",
+  "metadataHash": "1eb96fc0",
   "presentationAnchor": {
     "xM": 0.0007,
     "zM": 0.0919
@@ -1562,8 +1562,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22874,
-      "sha256": "53b453ef704041e9f83eb99ac7e648643cecc13a0163d279cc446df452277457"
+      "bytes": 22394,
+      "sha256": "965db06e7624618217f369cae0f1002e4aed51d0bb4d6d93e07a788ee22ebb8f"
     },
     "markings": {
       "file": "c1_ariete_proto_serie1_markings.png",
@@ -1576,8 +1576,8 @@
     "technicalLabels": {
       "file": "c1_ariete_proto_serie1_technical.json",
       "mime": "application/json",
-      "bytes": 5377,
-      "sha256": "363e18d558969ded77850e55175ab774807cfb2abb87d1bf6451e040b941621b"
+      "bytes": 5378,
+      "sha256": "2c0bc81e31ecd8e34836a6ae4b90f952211fd5ac2ec2cc8f44b5848418dd5ae0"
     }
   }
 }

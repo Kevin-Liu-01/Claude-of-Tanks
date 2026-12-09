@@ -354,14 +354,14 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.1771,0.3671,-0.5608],
-        "max": [0.8264,1.172,0.6499],
+        "min": [-0.1742,0.4139,-0.101],
+        "max": [0.7645,1.1252,0.6035],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "radio",
-        "min": [0.243,0.7616,-1.3208],
+        "min": [0.243,0.7037,-1.3208],
         "max": [0.7777,1.3696,-0.3317],
         "turretLocal": false
       },
@@ -477,28 +477,28 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6922,-0.4212,-0.2135],
-        "max": [-0.2637,0.5566,0.3414],
+        "min": [-0.6423,-0.4114,-0.1645],
+        "max": [-0.2137,0.5763,0.4205],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5798,-1.03,-0.5089],
-        "max": [-0.1801,0.3577,0.3338],
+        "min": [-0.4698,-0.8443,-0.6089],
+        "max": [-0.0801,0.5285,0.2338],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.2647,-0.3546,-0.2344],
-        "max": [0.7241,0.6271,0.2648],
+        "min": [0.1647,-0.3889,-0.4745],
+        "max": [0.6087,0.6088,0.1746],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "a2a0ce0a",
-  "metadataHash": "e31af7b5",
+  "metadataHash": "440d7d6d",
   "presentationAnchor": {
     "xM": -0.0034,
     "zM": -0.0427
@@ -616,16 +616,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24052,
-      "sha256": "1d11183016e0326e773d294e4aeba48f30720d5418e0f77c3b9a8add69443c21"
+      "bytes": 23642,
+      "sha256": "ceeed6db3a9bde84dc7e8a3ce8bdf5d47c45f7310b09241562427797dc99a741"
     },
     "crewSide": {
       "file": "amx30_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21572,
-      "sha256": "de753f502e6ae4494b5bd98f7673bfdbd0b92984fb8424ec6547432121b87f08"
+      "bytes": 21796,
+      "sha256": "032a90ca36baa17a5163201764d4e1910497442d69948f159a4855b9159d7f89"
     },
     "markings": {
       "file": "amx30_markings.png",
@@ -638,8 +638,8 @@
     "technicalLabels": {
       "file": "amx30_technical.json",
       "mime": "application/json",
-      "bytes": 4289,
-      "sha256": "1cd1d934b91b15ec96235ecd6da24d678c3b283d1d99c6d83afe37a306c9ebfc"
+      "bytes": 4287,
+      "sha256": "180cc89427b887a2c2e70067b6ce06e93dd08ede214a309f6a29af9eb216eb84"
     }
   }
 }

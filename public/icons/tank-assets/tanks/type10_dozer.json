@@ -25729,21 +25729,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.4137,-0.87,-0.5223],
-        "max": [0.8634,0.4821,0.299],
+        "min": [0.4637,-0.759,-0.3782],
+        "max": [0.9231,0.5931,0.3991],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7503,-0.87,-0.6724],
-        "max": [-0.3506,0.5177,0.1702],
+        "min": [-0.6103,-0.6626,-0.7975],
+        "max": [-0.2506,0.6712,0.0102],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "464173ac",
-  "metadataHash": "45bbcdb1",
+  "metadataHash": "6211ed74",
   "presentationAnchor": {
     "xM": 0.0017,
     "zM": 0.2549
@@ -25868,8 +25868,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24200,
-      "sha256": "bd126c54f61f98146412005e6a894a5ecb8e8f6fc96fc3eaaf7665e8e6228b7c"
+      "bytes": 24504,
+      "sha256": "bf8f0e4742dd3804ab7fac887c8fa639a28dc1401f4d31782cbed8b1bca71f64"
     },
     "markings": {
       "file": "type10_dozer_markings.png",
@@ -25882,8 +25882,8 @@
     "technicalLabels": {
       "file": "type10_dozer_technical.json",
       "mime": "application/json",
-      "bytes": 5847,
-      "sha256": "7e666524477a91e2708e138ef047fbffcc6881cd969c74a63f918422ea9c1db3"
+      "bytes": 5849,
+      "sha256": "7de373af0a511ed5458f746a512f92f3c8d4be8e8d90d9d9ce7a9d4e7c63654b"
     }
   }
 }

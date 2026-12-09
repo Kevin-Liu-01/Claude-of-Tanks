@@ -11044,7 +11044,7 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2538,0.908,1.4197],
+        "min": [-0.2538,0.9079,1.4197],
         "max": [0.2056,1.2235,3.1569],
         "turretLocal": false
       },
@@ -11052,20 +11052,20 @@
         "volumeId": "C02",
         "name": "gunner",
         "min": [-0.2277,-0.6243,0.2599],
-        "max": [0.2317,0.3841,0.8631],
+        "max": [0.2317,0.3842,0.8631],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
         "min": [-0.4318,-0.926,-0.0321],
-        "max": [0.0276,0.4469,0.785],
+        "max": [0.0276,0.4468,0.785],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "2ec9b87f",
-  "metadataHash": "15a5271e",
+  "metadataHash": "da6e9a4a",
   "presentationAnchor": {
     "xM": -0.002,
     "zM": -0.1625
@@ -11138,8 +11138,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23384,
-      "sha256": "715f0922b3ad1b20b11ea22a189c08a79a9f2f29d9785369f14901a285abacbf"
+      "bytes": 23382,
+      "sha256": "cb1aecdc23124158e0ce18ca29f9b25fa7eb215af4b30f214ad2f9cf0e1cf2a9"
     },
     "angle": {
       "file": "t80u_yun_angle.webp",
@@ -11202,7 +11202,7 @@
       "file": "t80u_yun_technical.json",
       "mime": "application/json",
       "bytes": 5120,
-      "sha256": "45b3839c3f5a183f9493d134ed5925f6040c267f7c9d8c38cf780a34ee323934"
+      "sha256": "3f86f454e116a5154513dc4bbfbb57f618dd6d0658723395e4d58d0cbccf6952"
     }
   }
 }

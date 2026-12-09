@@ -1277,8 +1277,8 @@
       {
         "volumeId": "M07",
         "name": "ammoRack",
-        "min": [-0.6366,0.4928,-0.75],
-        "max": [0.6125,0.8926,-0.254],
+        "min": [-0.6366,0.5499,-0.75],
+        "max": [0.6422,0.7784,-0.2831],
         "turretLocal": false
       },
       {
@@ -1381,35 +1381,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2269,0.8678,1.0603],
-        "max": [0.2325,1.2841,2.2372],
+        "min": [-0.2769,0.7538,1.0042],
+        "max": [0.1825,1.2338,2.7089],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.3069,-0.8656,-0.4395],
-        "max": [0.1525,0.0521,0.2321],
+        "min": [-0.3069,-0.909,-0.0665],
+        "max": [0.1525,0.0403,0.6592],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.3177,-0.8891,-0.1784],
-        "max": [0.1417,0.0419,0.632],
+        "min": [-0.5177,-0.9268,-0.5211],
+        "max": [-0.0583,0.0432,0.1667],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.0271,-0.9385,-0.366],
-        "max": [0.4865,0.0531,0.3217],
+        "min": [-0.0229,-0.9286,-0.616],
+        "max": [0.4365,0.0431,0.0623],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "ca9073f6",
-  "metadataHash": "3419489e",
+  "metadataHash": "bfefa0e5",
   "presentationAnchor": {
     "xM": -0.0003,
     "zM": -0.0984
@@ -1525,16 +1525,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30756,
-      "sha256": "5d627789996f87a9b8369968f50d13d99f80764179331b167ae2ad4446729577"
+      "bytes": 30656,
+      "sha256": "497793dc1ec85050187cef1bc85b6d573ed0a88b995ce24ecd62d5829ec158a0"
     },
     "crewSide": {
       "file": "m551_sheridan_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31310,
-      "sha256": "70526f0149561d9b6b3695d18950becb19228cca2a210f1c4b52a477de1caba5"
+      "bytes": 31452,
+      "sha256": "c882e74caae9a0b690c97f65d5dd6dda6836ff9f062a2a675910c832855028ff"
     },
     "markings": {
       "file": "m551_sheridan_markings.png",
@@ -1547,8 +1547,8 @@
     "technicalLabels": {
       "file": "m551_sheridan_technical.json",
       "mime": "application/json",
-      "bytes": 5607,
-      "sha256": "aac5c6c506504be621c5bf18840002ef7a7e2523cd237e3a0d9419beeb96be1a"
+      "bytes": 5605,
+      "sha256": "44ade3df2d62258871c8c91843895be519222f855783dc4ad4e12df9e2bedaae"
     }
   }
 }

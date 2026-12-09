@@ -1456,35 +1456,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.7832,1.1041,1.7268],
-        "max": [-0.3238,1.4297,3.5864],
+        "min": [-0.7832,0.9294,1.6104],
+        "max": [-0.3238,1.4558,3.4028],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6057,-0.8706,-0.1173],
-        "max": [-0.1463,0.4816,0.7041],
+        "min": [-0.6057,-0.726,-0.0732],
+        "max": [-0.1463,0.6261,0.7041],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6121,-0.9171,-0.694],
-        "max": [-0.2224,0.4277,0.1486],
+        "min": [-0.5821,-0.5279,-0.7191],
+        "max": [-0.2379,0.821,0.0609],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.3214,-0.92,0.1212],
-        "max": [0.7808,0.7455,0.4978],
+        "min": [0.1714,-0.9297,0.1149],
+        "max": [0.6308,0.7803,0.5473],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "00e9a724",
-  "metadataHash": "99fa00a6",
+  "metadataHash": "6f47c0d4",
   "presentationAnchor": {
     "xM": 0.0004,
     "zM": -0.0413
@@ -1557,8 +1557,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15866,
-      "sha256": "3739573d04d7326290830458b7516f3cb4a0ddad27fdc0e491c70da48fdedc4b"
+      "bytes": 15712,
+      "sha256": "9d6d32d1fbe0f29116702d17cddaaa0d7c535dd846cabfb61e6e23bd9e1e97fb"
     },
     "angle": {
       "file": "leo2a6m_angle.webp",
@@ -1620,8 +1620,8 @@
     "technicalLabels": {
       "file": "leo2a6m_technical.json",
       "mime": "application/json",
-      "bytes": 4782,
-      "sha256": "64ba3f05d5665a12cef92290ca0946040def71dac37a5b70178034d057972c25"
+      "bytes": 4781,
+      "sha256": "7fbec2971768f9e9ab74ecaba5d507dfe7665beddfe49a8875287e618900f7d3"
     }
   }
 }

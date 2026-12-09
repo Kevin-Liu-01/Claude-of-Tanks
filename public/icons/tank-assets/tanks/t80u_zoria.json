@@ -22532,14 +22532,14 @@
         "volumeId": "M07",
         "name": "ammoRack",
         "min": [-0.942,0.5735,-0.5357],
-        "max": [0.942,1.0604,0.7304],
+        "max": [0.942,1.1464,0.7304],
         "turretLocal": false
       },
       {
         "volumeId": "M08",
         "name": "radio",
         "min": [-0.8866,0.8443,-1.3148],
-        "max": [-0.2771,1.3474,-0.2922],
+        "max": [-0.2771,1.3474,-0.3506],
         "turretLocal": false
       },
       {
@@ -22603,28 +22603,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2538,0.908,1.4197],
+        "min": [-0.2538,0.9079,1.4197],
         "max": [0.2056,1.2235,3.1569],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3462,-0.5698,-0.0376],
-        "max": [0.7747,0.4379,0.4571],
+        "min": [0.1462,-0.4687,-0.174],
+        "max": [0.5747,0.493,0.3743],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7094,-0.594,-0.4416],
-        "max": [-0.2809,0.4592,0.1093],
+        "min": [-0.6094,-0.4666,-0.5449],
+        "max": [-0.1809,0.4651,0.0048],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "c569a790",
-  "metadataHash": "bb589dc3",
+  "metadataHash": "07fde059",
   "presentationAnchor": {
     "xM": 0.001,
     "zM": -0.0592
@@ -22690,16 +22690,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24992,
-      "sha256": "9970f181e0da33df3b321f6753665fe96c22ca26c762ae8e29cbd4a413d8570d"
+      "bytes": 25230,
+      "sha256": "6abfa7a590c704f09bc6f11c38902b3c07d54ef59ab421f1a6092b41910ab2f0"
     },
     "crewSide": {
       "file": "t80u_zoria_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22450,
-      "sha256": "dfdf8209eb8b2ecbfb1df47d0e5ef3ce34c8a32fcfbb4265719f1ba52f5d5b99"
+      "bytes": 22432,
+      "sha256": "2498554f0b4974f67a33a41e8e83da1362e7c6b7584eff09bdd8e2994d69e50d"
     },
     "angle": {
       "file": "t80u_zoria_angle.webp",
@@ -22761,7 +22761,7 @@
       "file": "t80u_zoria_technical.json",
       "mime": "application/json",
       "bytes": 4868,
-      "sha256": "92d5d8672a7bc47996facee92992a6d9eaf2a58091c67d2c01e2d51002e6a3c8"
+      "sha256": "f991e72990eaa1f220f4d89a5f4c41af728f36eedbd5c0fffcf0f082436b9bcb"
     }
   }
 }

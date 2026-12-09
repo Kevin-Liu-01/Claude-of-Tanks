@@ -671,35 +671,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1903,0.5503,1.1816],
-        "max": [0.6497,1.3103,2.7801],
+        "min": [0.1903,0.5502,1.1816],
+        "max": [0.6497,1.3102,2.7801],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7082,-0.5661,-0.4029],
-        "max": [-0.2488,0.786,0.4185],
+        "min": [-0.7082,-0.5662,-0.2529],
+        "max": [-0.2488,0.7859,0.5685],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7357,0.041,-1.0355],
-        "max": [-0.2763,0.781,-0.2715],
+        "min": [-0.7357,-0.0059,-0.8748],
+        "max": [-0.2763,0.7841,-0.0321],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.2488,-0.6058,-0.3621],
-        "max": [0.7082,0.7774,0.4315],
+        "min": [0.2488,-0.5784,-0.4121],
+        "max": [0.7082,0.7849,0.3814],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "6bfc45af",
-  "metadataHash": "9aeabd30",
+  "metadataHash": "8afdf2b9",
   "presentationAnchor": {
     "xM": 0.0041,
     "zM": -0.0683
@@ -822,8 +822,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22602,
-      "sha256": "5d8eea1f18fc11ff9ced1f7bff43632b4ff2c2fa1801f50153445f23b5b12b2e"
+      "bytes": 22832,
+      "sha256": "f67caeda7b4ca57095f84591f16c2c3a0c236c4ee0d819bd0f424c40131efe88"
     },
     "markings": {
       "file": "tamoyo3_markings.png",
@@ -837,7 +837,7 @@
       "file": "tamoyo3_technical.json",
       "mime": "application/json",
       "bytes": 5336,
-      "sha256": "4e210db11c469058109ef27337c747340518474d16bf09b7ea5e8a94e19594ef"
+      "sha256": "dab6e61f86874f8eb40e6319997293844f364b2514c6a94d56c313b4129cdc23"
     }
   }
 }

@@ -399,7 +399,7 @@
         "volumeId": "M08",
         "name": "radio",
         "min": [-0.72,0.0663,-1.6279],
-        "max": [-0.12,0.3155,-0.849],
+        "max": [-0.12,0.3155,-0.9389],
         "turretLocal": true
       },
       {
@@ -479,28 +479,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.6688,0.7641,1.8215],
-        "max": [-0.2094,1.1805,3.4984],
+        "min": [-0.6688,0.764,1.8215],
+        "max": [-0.2094,1.1804,3.4984],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.2923,-0.6376,-0.3226],
-        "max": [0.7517,0.5916,0.4987],
+        "min": [0.2423,-0.601,-0.3227],
+        "max": [0.7017,0.6182,0.4987],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.702,-0.7157,-0.7791],
-        "max": [-0.3223,0.5653,0.0392],
+        "min": [-0.532,-0.7157,-0.907],
+        "max": [-0.1723,0.5892,-0.1108],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "83b0d88d",
-  "metadataHash": "c1dadb27",
+  "metadataHash": "b15dc3eb",
   "presentationAnchor": {
     "xM": 0.0025,
     "zM": 0.0128
@@ -615,16 +615,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21534,
-      "sha256": "af9f81347fc9876fcb109fc4a09f7ad54f6697dc427043c0473334ec5e4613c2"
+      "bytes": 21462,
+      "sha256": "979bdafe69843a7ce842ba1ecac846c99b71914596a8ebe6df7b1b94f9b7df5d"
     },
     "crewSide": {
       "file": "object477_molot_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19308,
-      "sha256": "7dd89a485a08e642e43c06fe94cd451b633ca90d30b44986db6dd9ceefde317a"
+      "bytes": 19204,
+      "sha256": "99b418b757d565da49fcbd1f0b65f89838916144c61615ef7392573c531377e0"
     },
     "markings": {
       "file": "object477_molot_markings.png",
@@ -637,8 +637,8 @@
     "technicalLabels": {
       "file": "object477_molot_technical.json",
       "mime": "application/json",
-      "bytes": 4786,
-      "sha256": "fe26ca8c7eca658c86b11257de538bbf981d29bb00ceec8b850a21bcc16cdd59"
+      "bytes": 4787,
+      "sha256": "6a69c77aa4ca22cdc794fe3b7cb6e3fa3eb799b9028d1faed4f8f8a641e424b7"
     }
   }
 }

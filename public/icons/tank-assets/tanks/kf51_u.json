@@ -1882,21 +1882,21 @@
       {
         "volumeId": "C02",
         "name": "driver",
-        "min": [0.3298,1.0793,2.1864],
-        "max": [0.7892,1.3793,3.8911],
+        "min": [0.3298,1.0792,2.1864],
+        "max": [0.7892,1.3792,3.8911],
         "turretLocal": false
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-1.0028,0.5669,1.3409],
-        "max": [-0.5434,1.6169,2.1441],
+        "min": [-1.0028,0.5668,1.3409],
+        "max": [-0.5434,1.6168,2.1441],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "b90f01e6",
-  "metadataHash": "0ee7879f",
+  "metadataHash": "74bb07a5",
   "presentationAnchor": {
     "xM": -0.0019,
     "zM": 0.0252
@@ -2022,8 +2022,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25844,
-      "sha256": "1808d2f1c626142c747d19c91d473d01903a28dd26adcd27dadf411726a3e7dc"
+      "bytes": 25626,
+      "sha256": "988a718cf85402866073a78e9eded897f37fd30d9e1e28bdf1e59ccec68565f0"
     },
     "markings": {
       "file": "kf51_u_markings.png",
@@ -2037,7 +2037,7 @@
       "file": "kf51_u_technical.json",
       "mime": "application/json",
       "bytes": 5155,
-      "sha256": "3c17b7a65450fbeabd204018bef5c5338c4ff0d65210b1e8fbe1f0760081c53e"
+      "sha256": "03c8744e6624ad329dd0a9624d9bf42287835dad36d7380f6edb033c558c37f0"
     }
   }
 }

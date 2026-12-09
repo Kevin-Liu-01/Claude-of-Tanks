@@ -683,35 +683,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.157,0.9613,1.6858],
-        "max": [0.6164,1.3776,3.1227],
+        "min": [0.157,0.5742,1.4938],
+        "max": [0.6164,1.4642,2.9702],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6108,-0.728,-0.4468],
-        "max": [-0.2011,0.4791,0.2665],
+        "min": [-0.6105,-0.6206,-0.4174],
+        "max": [-0.1511,0.7315,0.3597],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6967,0.1374,-1.25],
-        "max": [-0.2373,0.8974,-0.6048],
+        "min": [-0.6967,0.1874,-1.6232],
+        "max": [-0.2373,0.8974,-0.9765],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.251,-0.7007,-0.3547],
-        "max": [0.6608,0.8754,0.1436],
+        "min": [0.2011,-0.7278,-0.4482],
+        "max": [0.6008,0.8483,0.0435],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "69c547a0",
-  "metadataHash": "a3c6353b",
+  "metadataHash": "bee922ab",
   "presentationAnchor": {
     "xM": -0.0001,
     "zM": -0.0132
@@ -836,8 +836,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27646,
-      "sha256": "1f286dfc5cae3b0c985579feab97eb66ac0a36da61050caac9057183414ca963"
+      "bytes": 28664,
+      "sha256": "f739038c37076851caf07f1e81f08d53d3b1c0caaca374592870a97594670a53"
     },
     "markings": {
       "file": "olifant_mk1b_markings.png",
@@ -850,8 +850,8 @@
     "technicalLabels": {
       "file": "olifant_mk1b_technical.json",
       "mime": "application/json",
-      "bytes": 5348,
-      "sha256": "2823015b30b29c602ce7160fc17cf61b2a13d197768fc6f2bf92f81c54d9be5d"
+      "bytes": 5347,
+      "sha256": "821190b1ec39dbfe9f41bb26baf6d4c4f289a7a746345b6b4d358e0d5dc3c95a"
     }
   }
 }

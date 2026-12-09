@@ -16371,28 +16371,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.8366,1.0572],
-        "max": [0.2297,1.3366,2.7619],
+        "min": [-0.2297,0.8365,1.0572],
+        "max": [0.2297,1.3365,2.7619],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7037,1.0151,-0.5776],
-        "max": [-0.2443,1.4951,1.2821],
+        "min": [-0.7037,1.015,-0.5776],
+        "max": [-0.2443,1.495,1.2821],
         "turretLocal": false
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [0.2443,0.9761,-0.544],
-        "max": [0.7037,1.5161,1.2484],
+        "min": [0.2443,0.976,-0.544],
+        "max": [0.7037,1.516,1.2484],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "d146d935",
-  "metadataHash": "33e30936",
+  "metadataHash": "b1ed9c1a",
   "presentationAnchor": {
     "xM": -0.0022,
     "zM": 0.0123
@@ -16463,8 +16463,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38942,
-      "sha256": "66c2d47d159fba7f2ec718e70bf8a5d2a9cac8721a5a710a5de9b616d555d7df"
+      "bytes": 38824,
+      "sha256": "d7b7976e55d927b5609ee7dfb894a8770d989aa8c30efb99cff5775fc5a5e885"
     },
     "angle": {
       "file": "tos1a_tagil_angle.webp",

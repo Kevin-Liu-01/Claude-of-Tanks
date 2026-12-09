@@ -662,21 +662,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6492,-0.5881,-0.3604],
-        "max": [-0.2207,0.7311,0.4239],
+        "min": [-0.6492,-0.5882,-0.3604],
+        "max": [-0.2207,0.731,0.4239],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.52,-0.6237,-0.6643],
-        "max": [-0.1303,0.764,0.1706],
+        "min": [-0.36,-0.6237,-0.7643],
+        "max": [0.0197,0.764,0.0707],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "a5272861",
-  "metadataHash": "80d17001",
+  "metadataHash": "76affc7b",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0036
@@ -798,8 +798,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29342,
-      "sha256": "5da619d54f1b1b8f608ad2cee710c4c99318f7d3c7d6f923d955f88e8ff8035b"
+      "bytes": 29318,
+      "sha256": "343f712538e4622f98355edc1f0b6bc7a299b2a81dd2022d52dc09c0b7da6904"
     },
     "markings": {
       "file": "x1a2_carcara_markings.png",
@@ -813,7 +813,7 @@
       "file": "x1a2_carcara_technical.json",
       "mime": "application/json",
       "bytes": 4795,
-      "sha256": "014bd395fee70ac03e2d6a53e8f1575cabeef0fe94bee53e7d25de8c8770c9f9"
+      "sha256": "31234ecfa02ac451e416637ecdb2a36e69a42e5f197a664deb4675e7fbdadd81"
     }
   }
 }

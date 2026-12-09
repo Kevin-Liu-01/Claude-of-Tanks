@@ -752,29 +752,29 @@
       {
         "volumeId": "M05",
         "name": "engine",
-        "min": [-0.8248,0.7181,0.4482],
-        "max": [0.3376,1.3153,1.3706],
+        "min": [-0.691,0.592,0.5239],
+        "max": [0.621,1.1129,1.2651],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "transmission",
-        "min": [-0.7142,0.4647,1.2938],
-        "max": [0.6442,1.0182,1.7895],
+        "min": [-0.5666,0.4356,1.2938],
+        "max": [0.2603,1.3386,1.7895],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "fuelTank",
-        "min": [-0.3181,0.493,-1.5003],
-        "max": [0.2481,1.0793,-0.7551],
+        "min": [-0.8248,0.581,-1.5003],
+        "max": [0.7548,1.0793,-0.7551],
         "turretLocal": false
       },
       {
         "volumeId": "M08",
         "name": "ammoRack",
-        "min": [-0.604,0.5339,-0.4416],
-        "max": [0.5929,0.7637,0.8754],
+        "min": [-0.3589,0.3744,-0.3494],
+        "max": [0.4656,0.8943,0.6044],
         "turretLocal": false
       },
       {
@@ -824,28 +824,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.2434,0.7805,0.6951],
-        "max": [0.7028,1.2769,2.4875],
+        "min": [0.2434,0.7804,0.6951],
+        "max": [0.7028,1.2768,2.4875],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6865,-0.5268,-0.1195],
-        "max": [-0.2271,0.651,0.561],
+        "min": [-0.6865,-0.5269,-0.1195],
+        "max": [-0.2271,0.6509,0.561],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6365,-0.8261,-0.5919],
-        "max": [-0.1771,-0.03,0.0533],
+        "min": [-0.6565,-0.8303,-0.2681],
+        "max": [-0.1971,-0.0303,0.5036],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "494f9dd5",
-  "metadataHash": "ef811733",
+  "metadataHash": "d2453a30",
   "presentationAnchor": {
     "xM": -0.035,
     "zM": 0.0334
@@ -958,16 +958,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32480,
-      "sha256": "2059343db8e2bf6a0dffb68d7ba482b825136b8ea49e89990f6ac46b4e2203a0"
+      "bytes": 33548,
+      "sha256": "e4c17c2bb05e4b8f8e0056a4ec7503022cc4b8b60cc1651ee5acb29279b87776"
     },
     "crewSide": {
       "file": "cv9035dk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29708,
-      "sha256": "fd02f3e16bf31bcfc436cb7abb64ee6bd4212f53c55a593014374ebdc5e74f00"
+      "bytes": 30034,
+      "sha256": "1da0c82a4de471eeb421871f1a7ebaa5cf5324d5bd1ea62c9e69b11fcf2b38f3"
     },
     "markings": {
       "file": "cv9035dk_markings.png",
@@ -980,8 +980,8 @@
     "technicalLabels": {
       "file": "cv9035dk_technical.json",
       "mime": "application/json",
-      "bytes": 4616,
-      "sha256": "a5dd450da038253124308306015ec1c7dd1158219cf439df8829d051633a0d14"
+      "bytes": 4613,
+      "sha256": "278a80b85fc85fd6ab517234d5dae9ad3c52dd26ee1f1b0e30ceb791218ee323"
     }
   }
 }

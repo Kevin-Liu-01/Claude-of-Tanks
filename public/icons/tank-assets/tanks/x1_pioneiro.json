@@ -579,8 +579,8 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.2526,0.438,-0.0889],
-        "max": [0.6378,0.863,0.6871],
+        "min": [-0.6964,0.41,-0.4327],
+        "max": [0.6964,0.891,0.7382],
         "turretLocal": false
       },
       {
@@ -675,35 +675,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.498,0.916,0.8146],
-        "max": [0.9574,1.166,2.3046],
+        "min": [0.498,0.8904,0.8146],
+        "max": [0.9574,1.4614,1.4146],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "radioOperator",
-        "min": [-0.7241,0.63,0.9221],
-        "max": [-0.2647,1.238,1.7221],
+        "min": [-0.7241,0.6226,0.9222],
+        "max": [-0.2647,1.2306,1.7322],
         "turretLocal": false
       },
       {
         "volumeId": "C03",
         "name": "gunner",
-        "min": [-0.6299,-0.6981,-0.4326],
-        "max": [-0.1705,0.5611,0.3888],
+        "min": [-0.7602,-0.6982,-0.4326],
+        "max": [-0.3205,0.401,0.276],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "commander",
-        "min": [-0.5132,-0.9371,-0.7103],
-        "max": [-0.1435,0.3777,0.1253],
+        "min": [-0.2132,-0.6976,-0.8524],
+        "max": [0.1565,0.6513,-0.0347],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "94f8bf2c",
-  "metadataHash": "88b75ea1",
+  "metadataHash": "337aa0de",
   "presentationAnchor": {
     "xM": -0.0039,
     "zM": -0.0509
@@ -817,16 +817,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27656,
-      "sha256": "b9a196a02c0159f5cd1b03e7f039d32e9ac32ccb8516cce4e91ba10547d40f83"
+      "bytes": 28398,
+      "sha256": "181c37c3bc2a8c64518e63a2a6fbbf9369460608375bbcbda791f9e7dabce455"
     },
     "crewSide": {
       "file": "x1_pioneiro_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26378,
-      "sha256": "de13801564966970f62cdf02a555f9ddc3c0032d9332db96ea5c05fc27431192"
+      "bytes": 25960,
+      "sha256": "5bc432621f255bcc48eb98a2fd13eeeea0549f2f7e0183e961ed1c152eef7cf5"
     },
     "markings": {
       "file": "x1_pioneiro_markings.png",
@@ -839,8 +839,8 @@
     "technicalLabels": {
       "file": "x1_pioneiro_technical.json",
       "mime": "application/json",
-      "bytes": 5419,
-      "sha256": "2af3726da6bc57da968bebacd5fc776b2f56da10449461b82d2730a6aeb1634a"
+      "bytes": 5418,
+      "sha256": "a60aa691ac4d0a053d944240416b4ef01735c698693dcc12cc20db8b35c8bdf4"
     }
   }
 }

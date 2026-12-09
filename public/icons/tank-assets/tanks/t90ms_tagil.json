@@ -15001,8 +15001,8 @@
       {
         "volumeId": "M07",
         "name": "ammoRack",
-        "min": [-0.3097,0.6484,-0.2643],
-        "max": [0.6047,1.0268,0.5966],
+        "min": [-0.2823,0.6598,-0.2385],
+        "max": [0.5773,1.0154,0.5708],
         "turretLocal": false
       },
       {
@@ -15057,15 +15057,15 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.8327,1.7598],
-        "max": [0.2297,1.1127,3.4669],
+        "min": [-0.2297,0.8326,1.7598],
+        "max": [0.2297,1.1126,3.467],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.2226,-0.4073,-0.1463],
-        "max": [0.682,0.6505,0.4474],
+        "min": [0.1726,-0.4117,-0.0963],
+        "max": [0.632,0.646,0.5174],
         "turretLocal": true
       },
       {
@@ -15078,7 +15078,7 @@
     ]
   },
   "geometryHash": "20232199",
-  "metadataHash": "098695e2",
+  "metadataHash": "368b41e8",
   "presentationAnchor": {
     "xM": 0.0028,
     "zM": -0.0111
@@ -15142,16 +15142,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23318,
-      "sha256": "8a03a3802050ac5ca0970a6699c28ccf185219aeeed11cf4ddc28037a3df97ca"
+      "bytes": 23298,
+      "sha256": "3fa8e040865b006dbdc1642d7d62f4c267e284ceb9cf8b8b03bfb2c89df54098"
     },
     "crewSide": {
       "file": "t90ms_tagil_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21784,
-      "sha256": "e403bb2cdd9c37c723b330996ec8f2d6b8fe7f79c76e6b9e6b5d97b3099e5ce6"
+      "bytes": 20990,
+      "sha256": "46d7726181bfe1f098567d30250dcd9622c94f12d68f5e1c33fc9a9fe461acb7"
     },
     "angle": {
       "file": "t90ms_tagil_angle.webp",
@@ -15214,7 +15214,7 @@
       "file": "t90ms_tagil_technical.json",
       "mime": "application/json",
       "bytes": 4408,
-      "sha256": "0d5afc0ada02ab0aa0f38351751837d8b2e24b61a5fcea2c77688b7478d60778"
+      "sha256": "dd8bf9a4e58b1ee56fc4199b3dda65026593853de4894f634b09e52bda175ea8"
     }
   }
 }

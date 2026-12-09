@@ -821,14 +821,14 @@
         "volumeId": "M04",
         "name": "engine",
         "min": [-0.7324,0.3712,0.4035],
-        "max": [0.7025,1.4238,1.2049],
+        "max": [0.7324,1.4238,1.2049],
         "turretLocal": false
       },
       {
         "volumeId": "M05",
         "name": "transmission",
         "min": [-0.6298,0.4534,1.1782],
-        "max": [0.6298,0.9927,1.6323],
+        "max": [0.6298,1.1425,1.6323],
         "turretLocal": false
       },
       {
@@ -841,7 +841,7 @@
       {
         "volumeId": "M07",
         "name": "ammoRack",
-        "min": [-0.6553,0.3709,-0.4317],
+        "min": [-0.6553,0.3709,-0.4911],
         "max": [0.6553,0.863,0.429],
         "turretLocal": false
       },
@@ -917,28 +917,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.0787,0.6822,0.9186],
-        "max": [0.5381,1.2522,2.6232],
+        "min": [0.1787,0.8056,1.0247],
+        "max": [0.6381,1.222,2.7416],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5986,-0.6561,-0.3539],
-        "max": [-0.1392,0.696,0.3706],
+        "min": [-0.5486,-0.5564,-0.258],
+        "max": [-0.0892,0.6959,0.4376],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.293,-0.93,-0.6382],
-        "max": [0.0867,0.4577,0.2045],
+        "min": [-0.293,-0.5601,-0.6399],
+        "max": [0.0867,0.696,0.1415],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "9e080794",
-  "metadataHash": "7d3d6053",
+  "metadataHash": "bdff690e",
   "presentationAnchor": {
     "xM": -0.0002,
     "zM": -0.0401
@@ -1004,16 +1004,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37154,
-      "sha256": "ef97c315fb8801d4b6b7491e87872c3e85085b096963859e3171753e2ca34016"
+      "bytes": 37270,
+      "sha256": "ded89761123c0f2724f99653fb509e001eda6e64288ce729bbd5db8535b4cd2b"
     },
     "crewSide": {
       "file": "cv90_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35306,
-      "sha256": "505d9df8c0ce93b41daeb858938494e86cafc3179e222e7f22650d54601255e6"
+      "bytes": 34936,
+      "sha256": "7820e23b3cba1c87a485b4779925ce364d87e243fdd8e27e2791333ba438392c"
     },
     "angle": {
       "file": "cv90_angle.webp",
@@ -1076,7 +1076,7 @@
       "file": "cv90_technical.json",
       "mime": "application/json",
       "bytes": 4907,
-      "sha256": "ebe69cff412427575c8f573ce38150e74993a8ad58bceb2bf7f8524aa32bc883"
+      "sha256": "546c268b4f1805474f3ba6363c07552deb4f952ee98ed3610bb0fc44be00976b"
     }
   }
 }

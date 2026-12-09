@@ -6392,14 +6392,14 @@
         "volumeId": "M07",
         "name": "ammoRack",
         "min": [-0.677,0.4756,-0.3133],
-        "max": [0.677,0.9057,0.9632],
+        "max": [0.677,0.9917,0.9632],
         "turretLocal": false
       },
       {
         "volumeId": "M08",
         "name": "radio",
         "min": [0.1442,0.0901,-0.7382],
-        "max": [0.8151,0.512,-0.3812],
+        "max": [0.8151,0.4557,-0.4705],
         "turretLocal": true
       },
       {
@@ -6459,28 +6459,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.8209,1.8416],
+        "min": [-0.2297,0.8208,1.8416],
         "max": [0.2297,1.1264,3.5488],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.1331,-0.584,-0.3703],
-        "max": [0.5616,0.5593,0.3711],
+        "min": [0.1331,-0.4188,-0.4671],
+        "max": [0.4974,0.589,0.1134],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5272,-0.5846,-0.3743],
-        "max": [-0.0678,0.4891,0.4289],
+        "min": [-0.5118,-0.476,-0.1903],
+        "max": [-0.0832,0.5057,0.3212],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "d793f4ed",
-  "metadataHash": "19c751b4",
+  "metadataHash": "81166460",
   "presentationAnchor": {
     "xM": 0.0001,
     "zM": -0.1226
@@ -6592,16 +6592,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23912,
-      "sha256": "6ffe3d4fe0829440657d8fe9dbcc56ad2650a00fea96918028141e2613a1b633"
+      "bytes": 24038,
+      "sha256": "481f1c424cf3a853f68a28140f55712e007ed0443576259639383ea8be922b80"
     },
     "crewSide": {
       "file": "t90a_2004_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20292,
-      "sha256": "d066b0a6692cbf68dc1805f58ebe00da1c7b202091e5cc32e9fd6883b0f53bc3"
+      "bytes": 20758,
+      "sha256": "9655468f1cb34b7e410f9b5700314ad14f36c15240f95a358f1376a571cf5e67"
     },
     "markings": {
       "file": "t90a_2004_markings.png",
@@ -6614,8 +6614,8 @@
     "technicalLabels": {
       "file": "t90a_2004_technical.json",
       "mime": "application/json",
-      "bytes": 4760,
-      "sha256": "0e6c0a2c669c753a78848093369142d5a2bc95b28eca57433c05d2ac4c1d30b6"
+      "bytes": 4759,
+      "sha256": "338e065bfcf306a150869e0a0c5af1d34bffd09cf6cac5ba6882f89292222207"
     }
   }
 }

@@ -10035,8 +10035,8 @@
       {
         "volumeId": "M08",
         "name": "radio",
-        "min": [0.1277,0.3038,-0.6794],
-        "max": [0.7662,0.6203,-0.4537],
+        "min": [0.1277,0.1599,-0.6794],
+        "max": [0.7662,0.6203,-0.2562],
         "turretLocal": true
       },
       {
@@ -10092,28 +10092,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.8851,1.7273],
+        "min": [-0.2297,0.8851,1.7272],
         "max": [0.2297,1.1451,3.4344],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.2769,-0.3897,-0.4726],
-        "max": [0.6666,0.6596,0.2026],
+        "min": [0.0769,-0.3888,-0.2226],
+        "max": [0.5363,0.6205,0.5031],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6554,-0.3888,-0.323],
-        "max": [-0.196,0.6049,0.4803],
+        "min": [-0.6054,-0.3905,-0.223],
+        "max": [-0.146,0.6132,0.4977],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "b8c81f33",
-  "metadataHash": "651deeb5",
+  "metadataHash": "c4ac95ae",
   "presentationAnchor": {
     "xM": 0.0094,
     "zM": 0.0285
@@ -10178,16 +10178,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23272,
-      "sha256": "f0cc343da8225e996e995c6b3a4061ced4fe33d13515c690054946206f23eae7"
+      "bytes": 23218,
+      "sha256": "e8244a49d1d7660ef479c3f10d78a0d19117d59ab8c0d795d4921d8307ddfa9e"
     },
     "crewSide": {
       "file": "t90_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21780,
-      "sha256": "42ee99e9a6034a1494474afdf75169682d76568cee2a05f9b2ee0710ba9a3fbd"
+      "bytes": 21328,
+      "sha256": "1843d284bde046c5839a699b462b8ad526242276836853540855292a8c9741e1"
     },
     "angle": {
       "file": "t90_angle.webp",
@@ -10249,8 +10249,8 @@
     "technicalLabels": {
       "file": "t90_technical.json",
       "mime": "application/json",
-      "bytes": 4631,
-      "sha256": "6bce0ea5ef7f8c874e1713650ed7847512225c27a74f77580c5b0b43933cb15b"
+      "bytes": 4632,
+      "sha256": "7dce1ba424a25ea41ac2354d66fa04296777dd6c8c679c55016974852a609c11"
     }
   }
 }

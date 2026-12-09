@@ -3560,8 +3560,8 @@
       {
         "volumeId": "M03",
         "name": "feedSystem",
-        "min": [-0.0684,0.1658,-0.3073],
-        "max": [0.0684,0.5,0.5526],
+        "min": [-0.0604,0.1852,-0.0897],
+        "max": [0.0604,0.4806,0.5129],
         "turretLocal": true
       },
       {
@@ -3582,14 +3582,14 @@
         "volumeId": "M06",
         "name": "transmission",
         "min": [-0.7649,0.5354,1.1156],
-        "max": [0.7649,1.3353,1.5496],
+        "max": [0.7649,1.2465,1.5496],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "fuelTank",
-        "min": [-0.0901,0.6403,-1.2899],
-        "max": [0.8016,0.7803,-0.9555],
+        "min": [-0.2034,0.6221,-1.316],
+        "max": [0.8556,1.1262,-0.87],
         "turretLocal": false
       },
       {
@@ -3650,28 +3650,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.1052,0.4618,1.4518],
-        "max": [0.3542,1.5618,2.481],
+        "min": [-0.1052,0.4617,1.4518],
+        "max": [0.3542,1.5617,2.481],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6678,-1.1697,-0.3772],
-        "max": [-0.2084,-0.2054,0.4167],
+        "min": [-0.4178,-0.8022,-0.1478],
+        "max": [0.0416,0.405,0.3427],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.3458,-1.1763,-0.6595],
-        "max": [0.1136,-0.1663,0.1437],
+        "min": [-0.4958,-1.077,-0.6792],
+        "max": [-0.0364,-0.207,0.1635],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "3975d914",
-  "metadataHash": "0a5aa040",
+  "metadataHash": "1f9e0a5a",
   "presentationAnchor": {
     "xM": 0.003,
     "zM": -0.08
@@ -3787,16 +3787,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 42970,
-      "sha256": "b723423be9fea5501588cc3096a5148b36f0f4b745a6ea27981f2a9897f39cc1"
+      "bytes": 43718,
+      "sha256": "f65f363a55da42cbf6fbfc0fd34b4cdd2fa9b5887edaf43346c85d4be6b60ae6"
     },
     "crewSide": {
       "file": "upior_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 42232,
-      "sha256": "6234a3e3086b334928c5499a8a669b7af0512f8abd0e567cf34b278b7188fb0e"
+      "bytes": 42590,
+      "sha256": "bb175828108814fafc7c4b5a7e4ae0e3aa91c3d9ebd14a45db6c1b2f06cb12d9"
     },
     "markings": {
       "file": "upior_markings.png",
@@ -3809,8 +3809,8 @@
     "technicalLabels": {
       "file": "upior_technical.json",
       "mime": "application/json",
-      "bytes": 4993,
-      "sha256": "fc74d6af6f6673c39259526a1ca86129415139934195d70217735f32a5e0ec5e"
+      "bytes": 4992,
+      "sha256": "eb67fcc99bc3b5eda731aabdd9554fe8e3a944a53571b1382870302da9dbce56"
     }
   }
 }

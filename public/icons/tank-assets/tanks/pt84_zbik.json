@@ -3976,27 +3976,27 @@
         "volumeId": "C01",
         "name": "driver",
         "min": [-0.7664,0.7845,1.6668],
-        "max": [-0.307,1.1745,3.4138],
+        "max": [-0.307,1.1745,3.4137],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.5015,-0.6805,-0.3695],
-        "max": [0.9609,0.6195,0.4519],
+        "min": [0.5015,-0.6852,-0.4195],
+        "max": [0.9609,0.614,0.4019],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.9433,-0.6507,-0.8058],
-        "max": [-0.5436,0.6893,-0.0787],
+        "min": [-0.8233,-0.665,-0.9058],
+        "max": [-0.4436,0.6799,-0.0631],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "c50e507a",
-  "metadataHash": "d46c5cee",
+  "metadataHash": "165c8e89",
   "presentationAnchor": {
     "xM": -0.0001,
     "zM": 0.2908
@@ -4119,8 +4119,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21054,
-      "sha256": "b4983996b59a315aa6b7e99662ce0b56e64949b9a13d9305af7483218732259e"
+      "bytes": 21088,
+      "sha256": "4e2c7219b3c54ec1bc19c223cf3fc253f495736070f81296ded715dcfb360447"
     },
     "markings": {
       "file": "pt84_zbik_markings.png",
@@ -4134,7 +4134,7 @@
       "file": "pt84_zbik_technical.json",
       "mime": "application/json",
       "bytes": 5449,
-      "sha256": "ee12c758686e9b3b43e41445782c14ed47b58d704a0ee6466f94c9d1da86a40c"
+      "sha256": "5bba83b13242f28d0f7936bdec5b27c43d576006c9166fb069a1b702a237caa1"
     }
   }
 }

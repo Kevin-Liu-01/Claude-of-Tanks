@@ -28990,15 +28990,15 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.9131,1.8514],
+        "min": [-0.2297,0.913,1.8513],
         "max": [0.2297,1.2186,3.6585],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3129,-0.4997,-0.2137],
-        "max": [0.7723,0.4896,0.4715],
+        "min": [0.2129,-0.512,-0.3184],
+        "max": [0.6723,0.5258,0.4166],
         "turretLocal": true
       },
       {
@@ -29011,7 +29011,7 @@
     ]
   },
   "geometryHash": "c4005e39",
-  "metadataHash": "5ae77cb4",
+  "metadataHash": "6e39a113",
   "presentationAnchor": {
     "xM": -0.0018,
     "zM": 0.1201
@@ -29085,8 +29085,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25514,
-      "sha256": "fb6e609ef69fb79cc0cd0ad5cd4a62e391ae303b85122a14385e38c57c7eff85"
+      "bytes": 25390,
+      "sha256": "cac78102d3cf40cc3b059a3d87610e82f9e7719776f90ad8109797aa5bff0992"
     },
     "angle": {
       "file": "t72b3m_hetman_angle.webp",
@@ -29149,7 +29149,7 @@
       "file": "t72b3m_hetman_technical.json",
       "mime": "application/json",
       "bytes": 4936,
-      "sha256": "6697baac3bef5c2b6b6fde2c6c5ae67d62bd781ee3ec90f3ba74962b6865adac"
+      "sha256": "b40d94738b1520f22687af37bb3ff9fd184ae0e15e0e86f9844cb83c737812c6"
     }
   }
 }

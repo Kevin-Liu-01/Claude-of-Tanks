@@ -13933,8 +13933,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2401,0.8551,1.5959],
-        "max": [0.2193,1.1607,3.1831],
+        "min": [-0.2401,0.855,1.5959],
+        "max": [0.2193,1.1606,3.1831],
         "turretLocal": false
       },
       {
@@ -13954,7 +13954,7 @@
     ]
   },
   "geometryHash": "6448a3dc",
-  "metadataHash": "5747cd8d",
+  "metadataHash": "d2e882f5",
   "presentationAnchor": {
     "xM": 0.0096,
     "zM": -0.1254
@@ -14076,8 +14076,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21210,
-      "sha256": "071fe3d6e7cac6403d188b2d70a11f4168df0796159439c161f061c33a8d18ee"
+      "bytes": 21178,
+      "sha256": "7e4e75e7d9e54f8fb0fecc1a61229ca8f883fcd4d68068924fd5aff82df58352"
     },
     "markings": {
       "file": "t64bv1_markings.png",
@@ -14091,7 +14091,7 @@
       "file": "t64bv1_technical.json",
       "mime": "application/json",
       "bytes": 4826,
-      "sha256": "77bb6d576f909fda6d6abce3dcfd4c0c08e808f1becee94550cc0a162799387c"
+      "sha256": "ed352edccf5178840f501512581a80eef8d5bfdd8dbe624c44a85c15ea060d1a"
     }
   }
 }

@@ -902,8 +902,8 @@
       {
         "volumeId": "M03",
         "name": "feedSystem",
-        "min": [-0.3206,0.7368,-0.6902],
-        "max": [0.8578,0.9232,0.0284],
+        "min": [-0.8954,0.7308,-0.6837],
+        "max": [0.8954,0.9292,0.0513],
         "turretLocal": true
       },
       {
@@ -937,8 +937,8 @@
       {
         "volumeId": "M08",
         "name": "ammoRack",
-        "min": [-0.2466,-0.5918,-0.8215],
-        "max": [0.4866,0.1445,0.0715],
+        "min": [-0.4474,-0.4777,-0.683],
+        "max": [0.4474,0.0304,-0.067],
         "turretLocal": true
       },
       {
@@ -985,27 +985,27 @@
         "volumeId": "C01",
         "name": "driver",
         "min": [0.4503,0.4879,0.4618],
-        "max": [0.9097,1.4327,1.9382],
+        "max": [0.9097,1.4326,1.9382],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.319,-0.2932,0.0825],
-        "max": [0.1404,0.7546,0.673],
+        "min": [-0.369,-1.01,0.1017],
+        "max": [0.0904,0.1108,0.7765],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5793,-0.4617,-0.6393],
-        "max": [-0.2096,0.926,-0.0893],
+        "min": [-0.669,-0.0945,-0.1689],
+        "max": [-0.2096,0.914,0.5189],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "6ed9fa61",
-  "metadataHash": "a818732e",
+  "metadataHash": "b527d956",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0024
@@ -1116,16 +1116,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38836,
-      "sha256": "68bfc60fc2cb5912ba44046ce47fb454f9a4fa229336bcae217ffb20ea1f7e08"
+      "bytes": 38580,
+      "sha256": "aa3cbca4c9e64088a9e16753b632ab7c7c856000bd3974ecb1ef339be15ff645"
     },
     "crewSide": {
       "file": "pgz95_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35134,
-      "sha256": "62a6bb4c1075bc1e8eaed3b905c5ca87a0a3374e50c28467bb3ccf72abdd9de6"
+      "bytes": 34966,
+      "sha256": "048bafa00b432eed98cb73a2122c6429af2dc2a7e8e3885de4a33cc108acf074"
     },
     "markings": {
       "file": "pgz95_markings.png",
@@ -1138,8 +1138,8 @@
     "technicalLabels": {
       "file": "pgz95_technical.json",
       "mime": "application/json",
-      "bytes": 4592,
-      "sha256": "f7b4aedde2a49f21084af060c6c4b8d29ca2cfa16c5ac09d27c54b0d9699de05"
+      "bytes": 4595,
+      "sha256": "bbcb24879fb0833c9fdb7919d63d3d720470f2b82389e826da9721acc9f04a87"
     }
   }
 }

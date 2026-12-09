@@ -2659,7 +2659,7 @@
         "volumeId": "M07",
         "name": "ammoRack",
         "min": [-0.6674,0.4283,-0.4095],
-        "max": [0.6882,0.9656,0.8373],
+        "max": [0.6882,0.9656,0.6295],
         "turretLocal": false
       },
       {
@@ -2733,28 +2733,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2193,0.8558,1.5959],
+        "min": [-0.2193,0.8557,1.5959],
         "max": [0.2401,1.1613,3.1831],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.1522,-0.3643,0.3823],
-        "max": [0.2563,0.5074,0.7931],
+        "min": [-0.1777,-0.8443,0.2944],
+        "max": [0.2817,-0.04,0.7831],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6318,-0.5019,-0.0278],
-        "max": [-0.1724,0.4197,0.5453],
+        "min": [-0.6318,-0.502,-0.0278],
+        "max": [-0.1724,0.4197,0.5454],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "9660e142",
-  "metadataHash": "08bdb4cc",
+  "metadataHash": "53931c85",
   "presentationAnchor": {
     "xM": 0.0122,
     "zM": -0.1259
@@ -2818,16 +2818,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20030,
-      "sha256": "e5af197edd363256087dfe4d76f81635817c7c9b54e5447c90270bbdfe7a48f5"
+      "bytes": 19964,
+      "sha256": "11024e22837a23ba838c4f118747a472d4bc5efb3b02ef2c0c33c24d88daadf7"
     },
     "crewSide": {
       "file": "type96_72_long_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18068,
-      "sha256": "8bdd06bfd2d8809a7f794339d3b5da74693f030996f222d43f132683ef849e99"
+      "bytes": 17878,
+      "sha256": "1b79f98a0901820379a2aaa8a52168f9e37ee04b46cc4c5a71c25647ca2313bf"
     },
     "angle": {
       "file": "type96_72_long_angle.webp",
@@ -2890,7 +2890,7 @@
       "file": "type96_72_long_technical.json",
       "mime": "application/json",
       "bytes": 4829,
-      "sha256": "630dac5994a65f30ed1f4ee24586c8a6549e8e64641d5d14c9edcd51b937a1ed"
+      "sha256": "f924e57c3f41bf56d39a5cc275c64cb9fa8715dc3d772255d1377d259a367a4b"
     }
   }
 }

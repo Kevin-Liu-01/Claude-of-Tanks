@@ -1592,7 +1592,7 @@
         "volumeId": "M07",
         "name": "radio",
         "min": [-0.8619,0.1447,-1.3683],
-        "max": [-0.2898,0.6367,-0.6048],
+        "max": [-0.2898,0.6367,-0.8397],
         "turretLocal": true
       },
       {
@@ -1642,35 +1642,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.4697,0.5117,0.6681],
-        "max": [0.9291,1.5984,2.0094],
+        "min": [0.4697,0.5116,0.668],
+        "max": [0.9291,1.5983,2.0094],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.777,-1.08,-0.2531],
-        "max": [-0.3176,0.2429,0.5355],
+        "min": [-0.477,-1.08,-0.0031],
+        "max": [-0.0176,0.2424,0.8183],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7359,-1.28,-0.5853],
-        "max": [-0.3462,-0.03,0.2574],
+        "min": [-0.7056,0.0393,-0.8353],
+        "max": [-0.2462,0.8093,0.0074],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.4032,-1.28,0.0152],
-        "max": [0.8626,0.4934,0.3899],
+        "min": [0.1532,-0.8798,-0.5265],
+        "max": [0.6126,0.8078,-0.0952],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "e62bc84f",
-  "metadataHash": "7e5c610c",
+  "metadataHash": "0606d217",
   "presentationAnchor": {
     "xM": -0.0017,
     "zM": -0.3133
@@ -1786,16 +1786,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 41332,
-      "sha256": "e28809acae430a9dcb4fc81a22b9c4aafba4af54d205a86d9561c804fe9d2da2"
+      "bytes": 41478,
+      "sha256": "b32578f8ad34efb11209de2872bcdcc654eb616050756d8c4beaeb1d4dc06787"
     },
     "crewSide": {
       "file": "merkava3_baz_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40402,
-      "sha256": "3d5a012b3875c91b6c15dbab24fdc2d7b36ff6f8b6e8f2c32effe267fb03bb55"
+      "bytes": 40330,
+      "sha256": "86b302b51ebfff351e4d2ff928443383eb42cb17c77039a7b449435fffed4a77"
     },
     "markings": {
       "file": "merkava3_baz_markings.png",
@@ -1809,7 +1809,7 @@
       "file": "merkava3_baz_technical.json",
       "mime": "application/json",
       "bytes": 4584,
-      "sha256": "2edbb60749382fa0396f0207c6d2a80a758d54b5bfb1e0fa27d901cbdff9d6fd"
+      "sha256": "b6b151651856ee586b19288d5eb2493cbbd32fb17b22087195b63654f4482be3"
     }
   }
 }

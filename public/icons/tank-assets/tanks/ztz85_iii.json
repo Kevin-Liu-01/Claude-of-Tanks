@@ -1034,14 +1034,14 @@
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.635,-0.553,-0.8248],
+        "min": [-0.635,-0.5531,-0.8249],
         "max": [-0.2453,0.6808,-0.0087],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "cbfe773b",
-  "metadataHash": "e645f6bd",
+  "metadataHash": "8007e8d3",
   "presentationAnchor": {
     "xM": 0.0002,
     "zM": -0.163
@@ -1163,8 +1163,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17302,
-      "sha256": "a04ce9cc33435f10e50d07aa4912c4bdbde63ed64ff7e8331a66b007b1c2ffae"
+      "bytes": 17330,
+      "sha256": "8d167f8f059b201091305184d2a9d416eb82915bb6c3ed7c352ecd0746d2824e"
     },
     "markings": {
       "file": "ztz85_iii_markings.png",

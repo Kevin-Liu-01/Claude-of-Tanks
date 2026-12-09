@@ -612,21 +612,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.4604,-0.9919,-0.6187],
-        "max": [0.9198,0.3602,0.2027],
+        "min": [0.3604,-0.8962,-0.6687],
+        "max": [0.8198,0.4559,0.1527],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.8702,-0.8893,-0.731],
-        "max": [-0.5005,0.4984,0.1117],
+        "min": [-0.6102,-0.8856,-0.9639],
+        "max": [-0.2505,0.5021,-0.1383],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "64008512",
-  "metadataHash": "98676572",
+  "metadataHash": "18b96798",
   "presentationAnchor": {
     "xM": -0.0067,
     "zM": -0.0995
@@ -752,8 +752,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25910,
-      "sha256": "52044e09aaebcd9d806fd0514e209ca201cac0aa41c26a09c1feb1b0e11f6a7c"
+      "bytes": 26260,
+      "sha256": "09d260dc973242b26dfdae6dd9297ab342caec782f59c977cc2ac45f8df39b58"
     },
     "markings": {
       "file": "xk2_black_panther_markings.png",
@@ -767,7 +767,7 @@
       "file": "xk2_black_panther_technical.json",
       "mime": "application/json",
       "bytes": 4593,
-      "sha256": "5b1d86a94e8fd83ee6ca92508349ec3b063c16f17c65bf7fc1fbfe7345581e5b"
+      "sha256": "28954cfc89c42baa771d3f9b493b7393f6373b8e664e07495f3088f6f4b13360"
     }
   }
 }

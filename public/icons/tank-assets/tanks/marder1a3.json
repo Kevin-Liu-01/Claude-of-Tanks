@@ -1085,7 +1085,7 @@
       {
         "volumeId": "M03",
         "name": "feedSystem",
-        "min": [-0.0446,0.5038,-0.1876],
+        "min": [-0.0446,0.5334,-0.1876],
         "max": [0.0446,0.7113,0.1018],
         "turretLocal": true
       },
@@ -1171,28 +1171,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1198,0.4961,1.3534],
-        "max": [0.5792,1.4361,2.6947],
+        "min": [0.1198,0.496,1.3534],
+        "max": [0.5792,1.436,2.6948],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5057,-0.6838,-0.3353],
-        "max": [-0.0772,0.6683,0.076],
+        "min": [-0.3212,-0.8103,-0.3385],
+        "max": [0.1382,0.1889,0.4388],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.354,-0.8666,-0.5608],
-        "max": [0.0157,0.4823,0.0881],
+        "min": [-0.4937,0.0391,-0.7769],
+        "max": [-0.0343,0.6891,0.0658],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "ad05298b",
-  "metadataHash": "3da612a4",
+  "metadataHash": "d3fd0bbf",
   "presentationAnchor": {
     "xM": 0.0003,
     "zM": -0.0143
@@ -1305,16 +1305,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38594,
-      "sha256": "2f207b05cfb77d9611046301a71d6eee162ccac759f0259c0dbc039627576e0c"
+      "bytes": 38666,
+      "sha256": "325a280a9bf3a53dc4c8fd7f2d29de524dcc6f0085ae99aed67470db6280afad"
     },
     "crewSide": {
       "file": "marder1a3_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34476,
-      "sha256": "7a2d1dc7cf66c2b1fb99e3f53c816dbd399bef432b4a758d0fa96cf1b2236ca7"
+      "bytes": 34392,
+      "sha256": "dddec59623015f44506ddba4b5cd8638f721a4ffdf7619909e48d1dd95302893"
     },
     "markings": {
       "file": "marder1a3_markings.png",
@@ -1328,7 +1328,7 @@
       "file": "marder1a3_technical.json",
       "mime": "application/json",
       "bytes": 5111,
-      "sha256": "44103578d077d51f3b1f6d55864001d0d6fe5538a0ea11d940a88caeab1d7f88"
+      "sha256": "7700f9347bc2d4bb53da327f8801b82fc5fec17c073469ac6717fc810609f7f8"
     }
   }
 }

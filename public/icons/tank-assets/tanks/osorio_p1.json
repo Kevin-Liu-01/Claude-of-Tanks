@@ -713,35 +713,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1703,0.9728,1.5769],
-        "max": [0.6297,1.2783,2.9441],
+        "min": [0.1703,0.6794,1.4544],
+        "max": [0.6297,1.2194,3.1591],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7278,-0.93,-0.3911],
-        "max": [-0.2684,0.4221,0.4303],
+        "min": [-0.7778,-0.93,-0.2411],
+        "max": [-0.3184,0.4221,0.5803],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6867,-1.13,-0.7084],
-        "max": [-0.297,0.2275,0.1343],
+        "min": [-0.8064,0.0401,-1.0462],
+        "max": [-0.347,0.7701,-0.2279],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
         "min": [0.2684,-1.13,-0.1319],
-        "max": [0.7278,0.6434,0.2675],
+        "max": [0.7278,0.6435,0.2675],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "5a2dd373",
-  "metadataHash": "1abe91cc",
+  "metadataHash": "75ac9b68",
   "presentationAnchor": {
     "xM": -0.0088,
     "zM": -0.0641
@@ -864,8 +864,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21366,
-      "sha256": "34efcd34462e15ce204a6366b7e567bd1d1cddcda4f15afc35e924d341cc80a5"
+      "bytes": 21524,
+      "sha256": "44e30ff89209b4c0e7c5c737121911b98bc6bc9f9507c2414827f0e9aa3da50e"
     },
     "markings": {
       "file": "osorio_p1_markings.png",
@@ -878,8 +878,8 @@
     "technicalLabels": {
       "file": "osorio_p1_technical.json",
       "mime": "application/json",
-      "bytes": 5441,
-      "sha256": "ffb7fbe8736b058a7951da1b2c118639533ab43ce1a1e21d4e14ea5d4c5d8f8c"
+      "bytes": 5442,
+      "sha256": "b665fa72dc61ef93fcc32a618f1cf341f3d93229a418917e394a79c63b005cc3"
     }
   }
 }

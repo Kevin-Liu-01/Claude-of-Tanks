@@ -2365,14 +2365,14 @@
         "volumeId": "M06",
         "name": "fuelTank",
         "min": [-0.7801,0.5081,-1.0276],
-        "max": [0.7801,0.7948,-0.7601],
+        "max": [0.7801,0.8235,-0.7601],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "ammoRack",
-        "min": [-0.6501,0.5081,-0.4786],
-        "max": [0.6501,0.7661,-0.1033],
+        "min": [-0.6501,0.5081,-0.7096],
+        "max": [0.6205,0.7661,-0.1321],
         "turretLocal": false
       },
       {
@@ -2503,35 +2503,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.7202,1.0161],
-        "max": [0.2297,1.2381,2.5571],
+        "min": [-0.2297,0.7201,1.016],
+        "max": [0.2297,1.238,2.557],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.3156,-0.9272,-0.2609],
-        "max": [0.1438,0.0705,0.4741],
+        "min": [-0.3156,-0.8977,-0.0563],
+        "max": [0.1438,0.0516,0.6694],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.3256,-0.6568,-0.9141],
-        "max": [0.1338,0.0332,-0.2563],
+        "min": [-0.3256,-0.74,-0.6441],
+        "max": [0.1338,0.0517,0.0011],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.185,-0.9285,-0.3154],
+        "min": [0.185,-0.9286,-0.3155],
         "max": [0.6444,0.0531,0.3723],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "cf9246bb",
-  "metadataHash": "f9bec034",
+  "metadataHash": "2597ad75",
   "presentationAnchor": {
     "xM": 0.0001,
     "zM": -0.2153
@@ -2647,16 +2647,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39482,
-      "sha256": "7f29711151a83ac734c757cf469f6478a500a225f59125f36e8e4e04133c24dd"
+      "bytes": 39410,
+      "sha256": "e868a76e5c525f8922172baf92e717821c0a5e5f8841deec0f2b9a66d5ecd932"
     },
     "crewSide": {
       "file": "m551a1_tts_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39484,
-      "sha256": "b90085fc1b405213de56cc20989321cff43c52fde79c8bcd3b94479c11e3262e"
+      "bytes": 39604,
+      "sha256": "0cd59bef04a12fec81e8cf492b210b2d0d9902aaddda5553ac95dda6438a3437"
     },
     "markings": {
       "file": "m551a1_tts_markings.png",
@@ -2669,8 +2669,8 @@
     "technicalLabels": {
       "file": "m551a1_tts_technical.json",
       "mime": "application/json",
-      "bytes": 5608,
-      "sha256": "26c0a52922210f8e4908e63ce642f744d628aaf203220a69f80a0fb2eafa1ed9"
+      "bytes": 5607,
+      "sha256": "2fcfeda3326841b188b4bf051a4f628176c45e94f3d04a3a57fbc8cb27c78b3e"
     }
   }
 }

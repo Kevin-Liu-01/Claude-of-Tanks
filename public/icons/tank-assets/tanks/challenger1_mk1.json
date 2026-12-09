@@ -579,8 +579,8 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.3869,0.664,1.0146],
-        "max": [0.5998,1.316,1.3418],
+        "min": [-0.3869,0.7825,0.5387],
+        "max": [0.6297,0.9307,1.55],
         "turretLocal": false
       },
       {
@@ -694,28 +694,28 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.8093,-0.2154,-0.3055],
-        "max": [-0.3796,0.793,0.2307],
+        "min": [-0.789,-0.2234,-0.2501],
+        "max": [-0.3296,0.7683,0.3507],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.4881,-0.5926,-0.7088],
-        "max": [-0.1084,0.7674,0.1248],
+        "min": [-0.6581,-0.5933,-0.5593],
+        "max": [-0.2584,0.7795,0.2749],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.2059,-0.6015,-0.2315],
-        "max": [0.6653,0.6885,0.5341],
+        "min": [0.1559,-0.5926,-0.1318],
+        "max": [0.6153,0.6874,0.6054],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "5e982e22",
-  "metadataHash": "53344941",
+  "metadataHash": "ed622284",
   "presentationAnchor": {
     "xM": 0.0028,
     "zM": 0.1435
@@ -830,16 +830,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21018,
-      "sha256": "cf67ff868a40ed900735eeefbce70ef36e81fcc039614ddc43a64bd5fa4918ab"
+      "bytes": 21106,
+      "sha256": "29910212f6fe7f41bf5db31fab880e947270abad0e18e0ffe69fb4e3bf68c7df"
     },
     "crewSide": {
       "file": "challenger1_mk1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18270,
-      "sha256": "25476094673f0d9b69c9e627742a1f1d233abc06c34583edf144551d66409948"
+      "bytes": 18028,
+      "sha256": "66e5b97621d4ba1cf329682e717ddcecd29365e74847989a7f87ca7a7a090723"
     },
     "markings": {
       "file": "challenger1_mk1_markings.png",
@@ -852,8 +852,8 @@
     "technicalLabels": {
       "file": "challenger1_mk1_technical.json",
       "mime": "application/json",
-      "bytes": 5512,
-      "sha256": "56fa65c1e5f70e516d3519e5118349d14f6f561cd81d7a417dd57299ba83f59f"
+      "bytes": 5513,
+      "sha256": "d2762833b33d34928ae84097e240921c916168e602524b4773ecb36feb1d066d"
     }
   }
 }

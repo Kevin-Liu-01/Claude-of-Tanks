@@ -370,15 +370,15 @@
       {
         "volumeId": "M04",
         "name": "engine",
-        "min": [-0.9201,0.4179,0.4368],
-        "max": [0.2909,1.6689,1.2174],
+        "min": [-0.9112,0.4179,0.4368],
+        "max": [0.5816,1.6689,1.2174],
         "turretLocal": false
       },
       {
         "volumeId": "M05",
         "name": "transmission",
-        "min": [-0.8246,0.5243,1.2032],
-        "max": [0.1649,1.4825,1.6671],
+        "min": [-0.7949,0.553,1.2171],
+        "max": [0.1352,1.4538,1.6532],
         "turretLocal": false
       },
       {
@@ -438,28 +438,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.174,0.4787,0.9015],
-        "max": [0.6334,1.6512,1.9307],
+        "min": [0.174,0.5044,0.9854],
+        "max": [0.6334,1.5868,2.1469],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
         "min": [-0.7043,-0.8864,-0.2245],
-        "max": [-0.2449,0.4429,0.5969],
+        "max": [-0.2449,0.4428,0.5941],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.3448,-0.5845,-0.8553],
-        "max": [0.0249,0.4965,-0.1353],
+        "min": [-0.3548,-0.6348,-0.8496],
+        "max": [0.0249,0.498,-0.3625],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "0dda6949",
-  "metadataHash": "d447ff24",
+  "metadataHash": "5742c26c",
   "presentationAnchor": {
     "xM": -0.0066,
     "zM": -0.2983
@@ -523,16 +523,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34960,
-      "sha256": "af3d28e6ce49e469959c17df7832d730755f8579b918764250cbb91ebee31e7b"
+      "bytes": 35480,
+      "sha256": "aa22a932b9c2bfe1e8eb02a5f51733f433ea8e3419233b9e54f4a1c11bb82e65"
     },
     "crewSide": {
       "file": "ajax_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30264,
-      "sha256": "446e48a25f19aaadb4618a04c4c1fbc6e61745eafc5dc79a05105b3657fe88a4"
+      "bytes": 30140,
+      "sha256": "c3b16fa37845d184319884e6d8a65baf837a391f9344a7ddcb2461a5fc2f18dd"
     },
     "angle": {
       "file": "ajax_angle.webp",
@@ -593,8 +593,8 @@
     "technicalLabels": {
       "file": "ajax_technical.json",
       "mime": "application/json",
-      "bytes": 3869,
-      "sha256": "3811625e94891e76446ec6680e9e7e3afea74ef8957d35a9e5c2519de8656e92"
+      "bytes": 3868,
+      "sha256": "ef7653fedc836cf8bd839f5bfa86ac8a3942def018c629ae83ee9950925e8145"
     }
   }
 }

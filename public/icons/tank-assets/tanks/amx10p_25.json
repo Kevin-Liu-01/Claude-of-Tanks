@@ -2520,8 +2520,8 @@
       {
         "volumeId": "M04",
         "name": "engine",
-        "min": [-0.8097,0.4,0.4219],
-        "max": [0.2399,1.701,1.2169],
+        "min": [-0.3538,0.4527,0.4511],
+        "max": [0.7737,1.1752,1.3644],
         "turretLocal": false
       },
       {
@@ -2608,28 +2608,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1112,0.5815,0.7133],
-        "max": [0.5706,1.7215,1.9378],
+        "min": [0.1112,0.6416,0.8049],
+        "max": [0.5706,1.6683,2.1463],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
         "min": [0.077,-0.6705,-0.3777],
-        "max": [0.5267,0.6588,0.3168],
+        "max": [0.5267,0.6587,0.3168],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [0.5207,0.5972,-2.2355],
-        "max": [0.9801,1.8872,-1.3929],
+        "min": [0.4707,0.5191,-2.2355],
+        "max": [0.9301,1.884,-1.3928],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "8a93b01e",
-  "metadataHash": "2c5eb943",
+  "metadataHash": "eb1d90aa",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0.0055
@@ -2696,16 +2696,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35036,
-      "sha256": "37e2d45eeda757cf7a39f712d8377c7c400638a8d700260f116909f4b46eda34"
+      "bytes": 34300,
+      "sha256": "6403f72abf0a7772a1bfae8c60a0fbfee898fc55884b3b9499b7c770af27451c"
     },
     "crewSide": {
       "file": "amx10p_25_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31686,
-      "sha256": "bdda214be4416050c1d099afc501f97f658a1d3341ec2b951c8a5e8673dd076d"
+      "bytes": 31718,
+      "sha256": "6c92fcced74d44e893a37cd7e9bd3fdb21dafcdbd18b30fdbc930d847e15702e"
     },
     "angle": {
       "file": "amx10p_25_angle.webp",
@@ -2767,8 +2767,8 @@
     "technicalLabels": {
       "file": "amx10p_25_technical.json",
       "mime": "application/json",
-      "bytes": 4902,
-      "sha256": "1963fcc47ebce27aa8d434a12ec3defcff92f9d8ab3cd087b1e70e063630198e"
+      "bytes": 4904,
+      "sha256": "609519306e8bdc9af63253b346b5a839f527af75511ba0359ef153007b122a93"
     }
   }
 }

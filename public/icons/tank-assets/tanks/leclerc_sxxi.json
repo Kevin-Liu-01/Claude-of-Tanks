@@ -624,7 +624,7 @@
         "volumeId": "M08",
         "name": "radio",
         "min": [-0.9329,0.7857,-1.2658],
-        "max": [-0.2915,1.2315,-0.2187],
+        "max": [-0.2915,1.3207,-0.3683],
         "turretLocal": false
       },
       {
@@ -708,28 +708,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.255,0.6894,1.5339],
-        "max": [0.2044,1.2994,3.2386],
+        "min": [-0.255,0.6893,1.5339],
+        "max": [0.2044,1.2993,3.2386],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3092,-0.82,-0.187],
-        "max": [0.7686,0.5321,0.5916],
+        "min": [0.0592,-0.82,0.013],
+        "max": [0.5186,0.5321,0.8116],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7376,-0.83,-0.6251],
-        "max": [-0.3479,0.5577,0.2175],
+        "min": [-0.6076,-0.6397,-0.7502],
+        "max": [-0.2479,0.6941,0.0575],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "3dffd55a",
-  "metadataHash": "81a4185b",
+  "metadataHash": "53063814",
   "presentationAnchor": {
     "xM": 0.0022,
     "zM": 0.0677
@@ -846,16 +846,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23538,
-      "sha256": "a3a2578f8527a6a13dca4d63786df7ec6db3950f1a199200175feafe763bf9d5"
+      "bytes": 23600,
+      "sha256": "d745876147834eb2a3df1f2ce36ce3a0ad4355435f6005b45efba0091ea141bf"
     },
     "crewSide": {
       "file": "leclerc_sxxi_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20510,
-      "sha256": "35f81af02bd38698d4189e47a919b23df7904f20eee61a4b81f470ede20c49f7"
+      "bytes": 20638,
+      "sha256": "93ca829156cc12553c6833288668d218514f7b5e6a53691909828d6a574cd74d"
     },
     "markings": {
       "file": "leclerc_sxxi_markings.png",
@@ -868,8 +868,8 @@
     "technicalLabels": {
       "file": "leclerc_sxxi_technical.json",
       "mime": "application/json",
-      "bytes": 4879,
-      "sha256": "5fe196fe32c53f3ab0928111d33fd4a596201ec1d298d1733a949bcbabc2ce2d"
+      "bytes": 4878,
+      "sha256": "6541743acfb01b38b8067ffe13b05d5da68446c4d81fd9e041ac84298cb0d77f"
     }
   }
 }

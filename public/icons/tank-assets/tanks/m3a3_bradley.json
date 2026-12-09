@@ -1425,7 +1425,7 @@
         "volumeId": "M06",
         "name": "transmission",
         "min": [-0.8103,0.7014,1.2754],
-        "max": [0.8103,1.7078,1.7848],
+        "max": [0.663,1.7374,1.7848],
         "turretLocal": false
       },
       {
@@ -1524,21 +1524,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5707,-0.71,-0.3487],
-        "max": [-0.1113,0.6421,0.4286],
+        "min": [-0.4552,-0.5924,-0.4473],
+        "max": [-0.0267,0.7327,0.3148],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.534,-0.91,-0.6695],
-        "max": [-0.1343,0.4777,0.1732],
+        "min": [-0.3783,-0.6195,-0.761],
+        "max": [0.0502,0.7433,0.0732],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "53004d58",
-  "metadataHash": "52d186ce",
+  "metadataHash": "5977cfe2",
   "presentationAnchor": {
     "xM": -0.0009,
     "zM": -0.0364
@@ -1654,16 +1654,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40524,
-      "sha256": "b0b28ab538757b605aa58033fda59278923aff30a83f128d0ae5dd1bc1416619"
+      "bytes": 40516,
+      "sha256": "633dc989830bff0914ff483a556a2aa94781f8ee22c610f9682d08fa5d92ac95"
     },
     "crewSide": {
       "file": "m3a3_bradley_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38732,
-      "sha256": "ab9bd4dba6793b297fc4fe41c38e876d90e460d6b43ec623307e788b1e7d8ef9"
+      "bytes": 38474,
+      "sha256": "33ac81c739d4deed29b7fbcb9daad318dc8feb269d899b94396a963c22548609"
     },
     "markings": {
       "file": "m3a3_bradley_markings.png",
@@ -1677,7 +1677,7 @@
       "file": "m3a3_bradley_technical.json",
       "mime": "application/json",
       "bytes": 5623,
-      "sha256": "066bdca4027b0d00c132baf49b044f3bdb8d4ffd42e4afab011d04fe583f31e4"
+      "sha256": "afe6991b14a679bdc8488a87e60e9eecff42f45ba0965f4e5f81f6d478d706ce"
     }
   }
 }

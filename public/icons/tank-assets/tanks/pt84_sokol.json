@@ -6868,27 +6868,27 @@
         "volumeId": "C01",
         "name": "driver",
         "min": [-0.7664,0.7845,1.6668],
-        "max": [-0.307,1.1745,3.4138],
+        "max": [-0.307,1.1745,3.4137],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
         "min": [0.5283,-0.6852,-0.4195],
-        "max": [0.9877,0.6241,0.4019],
+        "max": [0.9877,0.624,0.4019],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-1.0313,-0.6507,-0.7558],
-        "max": [-0.5719,0.6493,0.0869],
+        "min": [-0.7016,-0.665,-0.9558],
+        "max": [-0.3219,0.6799,-0.1131],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "c681a859",
-  "metadataHash": "25fd81b4",
+  "metadataHash": "659db12d",
   "presentationAnchor": {
     "xM": 0.0022,
     "zM": 0.0474
@@ -7011,8 +7011,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20858,
-      "sha256": "041d44553d0ee8dc0eab6202da60e0b641be6248dedff59ca960da31c7f2b0dd"
+      "bytes": 20954,
+      "sha256": "763c772a8a00f10b0b70696c4bc5b647936714ef7d7abf241eea8b9bb9de9bea"
     },
     "markings": {
       "file": "pt84_sokol_markings.png",
@@ -7026,7 +7026,7 @@
       "file": "pt84_sokol_technical.json",
       "mime": "application/json",
       "bytes": 5449,
-      "sha256": "ae0c78376da2bc2d9024093c4a2aedcc8e7cd8c906d1f97e6ac680ec47392e8f"
+      "sha256": "8bf695d3680de05b861674d7966a38f41e224acf094290f7f3658762a5fe361b"
     }
   }
 }

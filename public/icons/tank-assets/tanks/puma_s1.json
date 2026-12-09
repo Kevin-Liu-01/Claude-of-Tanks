@@ -778,8 +778,8 @@
       {
         "volumeId": "M05",
         "name": "engine",
-        "min": [-0.7654,0.5366,0.6129],
-        "max": [0.4391,1.3477,1.499],
+        "min": [-0.7293,0.557,0.6395],
+        "max": [0.403,1.2977,1.4724],
         "turretLocal": false
       },
       {
@@ -850,28 +850,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.6232,0.6581,1.1685],
-        "max": [-0.1638,1.6548,2.5099],
+        "min": [-0.6232,0.658,1.1685],
+        "max": [-0.1638,1.6547,2.5099],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
         "min": [-1.1265,0.5807,-0.4107],
-        "max": [-0.6671,1.92,0.4107],
+        "max": [-0.6671,1.9199,0.4107],
         "turretLocal": false
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [0.6671,0.5822,-0.4213],
-        "max": [1.1265,1.927,0.4213],
+        "min": [0.6671,0.5821,-0.4213],
+        "max": [1.1265,1.927,0.4214],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "2d64e40b",
-  "metadataHash": "0f781086",
+  "metadataHash": "ffe60f3f",
   "presentationAnchor": {
     "xM": 0.0001,
     "zM": -0.0621
@@ -935,16 +935,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34146,
-      "sha256": "be2658962a29664a963b7a58f0251216a54d54488cf944f11c55450bb84db73c"
+      "bytes": 34944,
+      "sha256": "206ee9f4e2b0d42774258caf577f430a0ac837a6c88cbed6c40e3691888df910"
     },
     "crewSide": {
       "file": "puma_s1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30020,
-      "sha256": "3c63a57fd0f466275f894bdec5c946ccd19f1fedc8767014b7886a60e72ac4f3"
+      "bytes": 30034,
+      "sha256": "dc4abb00cae0065a770d4e751f852c90f6c926ce3e02f102bfcd4fe13977745b"
     },
     "angle": {
       "file": "puma_s1_angle.webp",
@@ -1007,7 +1007,7 @@
       "file": "puma_s1_technical.json",
       "mime": "application/json",
       "bytes": 4839,
-      "sha256": "4e138ecc590cc2bfaeb15e304a81b064d3d5202435e169f74cbd4e559023d8cc"
+      "sha256": "997eda72f6963e43748d56ab1842bcb88c4e4ddd57c6206f62b3a654cfd89aca"
     }
   }
 }

@@ -4527,21 +4527,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.2557,-0.9,-0.2186],
-        "max": [0.7151,0.4521,0.55],
+        "min": [0.2057,-0.9,-0.1686],
+        "max": [0.6651,0.4521,0.61],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6255,-0.962,-0.6504],
-        "max": [-0.2458,0.4257,0.1923],
+        "min": [-0.8052,0.0027,-0.9306],
+        "max": [-0.3458,0.5827,-0.1274],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "c84bd62a",
-  "metadataHash": "64dcd921",
+  "metadataHash": "8203a271",
   "presentationAnchor": {
     "xM": -0.0025,
     "zM": 0.0027
@@ -4616,8 +4616,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23034,
-      "sha256": "59f0a09702ba4120d76ff2989f55f9b13e839f9a4e156fb077b842006246f84e"
+      "bytes": 22926,
+      "sha256": "cfd7294acd82b3fbdab8b0035945a7756df4e5531fd7847c4eefcda751cd4842"
     },
     "angle": {
       "file": "leclerc_xlr_angle.webp",
@@ -4679,7 +4679,7 @@
       "file": "leclerc_xlr_technical.json",
       "mime": "application/json",
       "bytes": 5793,
-      "sha256": "4c20debb639537ce88c2d990d04488e8cfcf6cdadd62d382031188082db414e8"
+      "sha256": "4f195b8450e505f0865e69600624f61237ff1e8fe2961e6e67559ebabeb2ec6c"
     }
   }
 }

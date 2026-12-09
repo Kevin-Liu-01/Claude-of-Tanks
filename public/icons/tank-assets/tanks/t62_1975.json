@@ -654,8 +654,8 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.6293,0.4732,-0.5726],
-        "max": [0.0899,0.8271,0.2804],
+        "min": [-0.6293,0.4437,-0.1314],
+        "max": [0.1798,0.7681,0.1627],
         "turretLocal": false
       },
       {
@@ -749,28 +749,28 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.0344,-0.9984,-0.3614],
-        "max": [0.4641,0.1074,0.3691],
+        "min": [-0.0656,-0.83,-0.2423],
+        "max": [0.3938,0.2715,0.4425],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.0696,-0.47,-0.1],
-        "max": [0.3589,0.5931,0.4709],
+        "min": [-0.0851,-1.0299,-0.5132],
+        "max": [0.2946,-0.01,0.2502],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [-0.4041,-0.9842,-0.426],
-        "max": [-0.0344,0.2481,0.333],
+        "min": [-0.5438,-1.0299,-0.1945],
+        "max": [-0.0844,0.5586,0.233],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "31d7c2c5",
-  "metadataHash": "aa1c362d",
+  "metadataHash": "7e37bb3e",
   "presentationAnchor": {
     "xM": 0.0011,
     "zM": -0.1738
@@ -887,16 +887,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21570,
-      "sha256": "7fd80e8d31491f9e26066d650416009343bdcabbcd9ff9df983378ac4111f7c4"
+      "bytes": 21452,
+      "sha256": "4cb5398b72c581a163b356d9201aa3e43fd90bc3171e9aeac9736bd37a69c516"
     },
     "crewSide": {
       "file": "t62_1975_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20404,
-      "sha256": "bf6b8503207c3b642f403e294246026beb135b4422a9f8e206316c9e33e215e5"
+      "bytes": 19670,
+      "sha256": "ac7336b0eafcc6f4452b216a89fdd776424672036d69a2bef9b9073d9a2fea51"
     },
     "markings": {
       "file": "t62_1975_markings.png",
@@ -909,8 +909,8 @@
     "technicalLabels": {
       "file": "t62_1975_technical.json",
       "mime": "application/json",
-      "bytes": 4896,
-      "sha256": "6d0cb9dfcf976b5986fd46056b3fa489330534047a7caed4d8c282132fe73bf3"
+      "bytes": 4790,
+      "sha256": "09e7f769e653137860d642a293009caac9c2e080f26067be51c6b78ad30b395b"
     }
   }
 }

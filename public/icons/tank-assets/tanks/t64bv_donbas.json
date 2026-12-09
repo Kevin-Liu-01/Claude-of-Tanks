@@ -13933,8 +13933,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2401,0.8551,1.5959],
-        "max": [0.2193,1.1607,3.1831],
+        "min": [-0.2401,0.855,1.5959],
+        "max": [0.2193,1.1606,3.1831],
         "turretLocal": false
       },
       {
@@ -13954,7 +13954,7 @@
     ]
   },
   "geometryHash": "df0935fd",
-  "metadataHash": "cf036bf5",
+  "metadataHash": "1b1c8f8d",
   "presentationAnchor": {
     "xM": 0.0083,
     "zM": -0.1335
@@ -14011,8 +14011,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25930,
-      "sha256": "e35560eed9f7308650e0091c99d788b1b50ab59e4684c635232be1aa3b7b8698"
+      "bytes": 25916,
+      "sha256": "e93eb00e9166a328a4944410a3af236d8c034a9c5c4337ee1af53fe750e666e5"
     },
     "modulesSide": {
       "file": "t64bv_donbas_modules_side.webp",

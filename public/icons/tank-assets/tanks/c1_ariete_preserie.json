@@ -487,28 +487,28 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.8798,-0.5194,-0.1712],
-        "max": [-0.4513,0.8328,0.6047],
+        "min": [-0.6298,-0.5163,0.0781],
+        "max": [-0.2012,0.8358,0.8646],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.818,0.0443,-0.7552],
-        "max": [-0.3895,0.7443,0.0806],
+        "min": [-0.8181,0.0442,-0.7551],
+        "max": [-0.3896,0.7442,0.0807],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.4513,-0.5719,-0.1599],
-        "max": [0.8798,0.8299,0.6064],
+        "min": [0.2012,-0.5705,0.09],
+        "max": [0.6298,0.8312,0.8665],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "d9bcbcb7",
-  "metadataHash": "a92d7617",
+  "metadataHash": "47f950af",
   "presentationAnchor": {
     "xM": -0.0008,
     "zM": -0.0866
@@ -632,8 +632,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23192,
-      "sha256": "815271ad262eb279247a7159e2030acc0bfa145a52c69efc0f7b24994ce4f621"
+      "bytes": 23332,
+      "sha256": "dbbab2ff5a2e243c6c3623ce1f15179d620c271552d7453c37dfd1381e0cad60"
     },
     "markings": {
       "file": "c1_ariete_preserie_markings.png",
@@ -646,8 +646,8 @@
     "technicalLabels": {
       "file": "c1_ariete_preserie_technical.json",
       "mime": "application/json",
-      "bytes": 4884,
-      "sha256": "b0720cf136acde07d185711b023d376dce84490a2133a7f69f3fa0262fc3f723"
+      "bytes": 4883,
+      "sha256": "8f7411802e613f310e65a52034ace7a68dcb0a053d252bdc15b3b7bcaa9bc00f"
     }
   }
 }

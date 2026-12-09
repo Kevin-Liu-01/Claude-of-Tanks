@@ -48692,14 +48692,14 @@
         "volumeId": "M07",
         "name": "ammoRack",
         "min": [-0.942,0.5735,-0.5357],
-        "max": [0.942,1.0604,0.7304],
+        "max": [0.942,1.1464,0.7304],
         "turretLocal": false
       },
       {
         "volumeId": "M08",
         "name": "radio",
         "min": [-0.8866,0.8443,-1.3148],
-        "max": [-0.2771,1.3474,-0.2922],
+        "max": [-0.2771,1.3474,-0.3506],
         "turretLocal": false
       },
       {
@@ -48763,28 +48763,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2538,0.908,1.4197],
+        "min": [-0.2538,0.9079,1.4197],
         "max": [0.2056,1.2235,3.1569],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.3462,-0.5698,-0.0376],
-        "max": [0.7747,0.4379,0.4571],
+        "min": [0.1462,-0.4687,-0.174],
+        "max": [0.5747,0.493,0.3743],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7094,-0.594,-0.4416],
-        "max": [-0.2809,0.4592,0.1093],
+        "min": [-0.6094,-0.4666,-0.5449],
+        "max": [-0.1809,0.4651,0.0048],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "ea63c8cf",
-  "metadataHash": "2ce9236b",
+  "metadataHash": "b3553af5",
   "presentationAnchor": {
     "xM": -0.0004,
     "zM": -0.2344
@@ -48899,16 +48899,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26030,
-      "sha256": "10dc49f9db8cf39881265b666c818682016cef8cbe1a5338ecb86789bfdd7962"
+      "bytes": 26318,
+      "sha256": "34955d0a2ae1bfbef1ffe22b49701002b34c431704fa99effc94aa9b325d8b58"
     },
     "crewSide": {
       "file": "t80u_kursk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23900,
-      "sha256": "5caad3f01a0d58b9ad6aec6d1901d7b2feccb30101bcc1f4320e8d9c30965ede"
+      "bytes": 23764,
+      "sha256": "ff82a206f9872b4f921b086a19c2357a09c51f29fc1e2c5fb672dde7a3c63105"
     },
     "markings": {
       "file": "t80u_kursk_markings.png",
@@ -48922,7 +48922,7 @@
       "file": "t80u_kursk_technical.json",
       "mime": "application/json",
       "bytes": 4807,
-      "sha256": "8d72f9e83b4ba8c319b3a50183cb9ab833b9b002942b78b37e57e2826d2a5ef3"
+      "sha256": "63cd1fc04a37a17a85da0c9a0b9fb11922c13dbe50c619214f7391f730a5661b"
     }
   }
 }

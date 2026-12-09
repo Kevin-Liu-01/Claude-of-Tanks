@@ -1107,15 +1107,15 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.7994,0.8236,1.1724],
-        "max": [1.2588,1.4536,2.7709],
+        "min": [0.7994,0.8235,1.1725],
+        "max": [1.2588,1.4535,2.771],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6117,0.5401,-0.479],
-        "max": [-0.1523,1.8922,0.3424],
+        "min": [-0.6117,0.54,-0.479],
+        "max": [-0.1523,1.8921,0.3424],
         "turretLocal": false
       },
       {
@@ -1128,7 +1128,7 @@
     ]
   },
   "geometryHash": "3a393730",
-  "metadataHash": "e7e5d727",
+  "metadataHash": "68bc1366",
   "presentationAnchor": {
     "xM": -0.001,
     "zM": 0.3273
@@ -1199,8 +1199,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 47892,
-      "sha256": "164788a0f703474a6ea46a27f52f98d048065b19d7b8ac3743678b2f7554b20f"
+      "bytes": 47894,
+      "sha256": "61f14548bcfd0c6998d52fccb8afed56484e34a73bd6538b37d2033fe3d1ca47"
     },
     "angle": {
       "file": "griffin_viper_angle.webp",
@@ -1262,7 +1262,7 @@
       "file": "griffin_viper_technical.json",
       "mime": "application/json",
       "bytes": 5696,
-      "sha256": "a53c36f43ecef7e63095fc134662627fe56c9fa75cb4473e4cab1f6114b99706"
+      "sha256": "2f51683fcb18e44102387aadc151b37a7f170544a48a0c7df73981df564d9464"
     }
   }
 }

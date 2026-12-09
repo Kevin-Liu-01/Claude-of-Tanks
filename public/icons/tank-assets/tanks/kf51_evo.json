@@ -2491,8 +2491,8 @@
       {
         "volumeId": "M07",
         "name": "ammoRack",
-        "min": [-1.0044,0.294,-3.1769],
-        "max": [1.0044,0.815,-1.2807],
+        "min": [-0.8545,0.294,-3.1769],
+        "max": [1.0044,0.815,-1.5177],
         "turretLocal": true
       },
       {
@@ -2599,28 +2599,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.2725,0.8413,1.7822],
+        "min": [0.2725,0.8412,1.7822],
         "max": [0.7319,1.3576,3.5746],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.4173,-0.97,-0.5573],
-        "max": [0.837,0.3821,0.2641],
+        "min": [0.4673,-0.3066,-0.5343],
+        "max": [0.847,0.8127,0.1662],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-1.0267,0.0016,-1.4776],
-        "max": [-0.5673,0.7816,-0.8396],
+        "min": [-0.7267,0.0168,-1.665],
+        "max": [-0.2673,0.7968,-1.0397],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "e90f6bc9",
-  "metadataHash": "50aa5456",
+  "metadataHash": "7eafd7d9",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0.032
@@ -2735,16 +2735,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25944,
-      "sha256": "8e333b08204d29635f56331571b1dc904e08431c853997517ccb7fcce4d47c38"
+      "bytes": 26036,
+      "sha256": "73e8a71be839d7595ee74a4278c36f72500f36f656a13119499358840c59fe60"
     },
     "crewSide": {
       "file": "kf51_evo_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23250,
-      "sha256": "5c9f1ec1adc1bba6ae4621225ebaf18c3acc03c2ea4eaf78faaf2e871d48a29e"
+      "bytes": 23246,
+      "sha256": "78e05029ee43445084ec3cc334d0e1fdcab2211ace9cc91ac46af196a985e692"
     },
     "markings": {
       "file": "kf51_evo_markings.png",
@@ -2757,8 +2757,8 @@
     "technicalLabels": {
       "file": "kf51_evo_technical.json",
       "mime": "application/json",
-      "bytes": 5438,
-      "sha256": "d79180b2b91567ccc96f7939709c8a46e0a9749bb3207d71d28dcc814350e852"
+      "bytes": 5437,
+      "sha256": "55a399549bbeec24b7ad38a7ae049628c8161242d669d6bf52744752ebe52a6d"
     }
   }
 }

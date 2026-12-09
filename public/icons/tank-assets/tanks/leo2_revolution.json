@@ -696,35 +696,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.8277,0.8828,1.5241],
-        "max": [-0.3683,1.2528,3.3837],
+        "min": [-0.8277,0.8827,1.524],
+        "max": [-0.3683,1.2527,3.3837],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.8587,-0.72,-0.2137],
+        "min": [-0.8587,-0.72,-0.2136],
         "max": [-0.3993,0.6321,0.4219],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7521,-0.9132,-0.592],
-        "max": [-0.3824,0.4317,0.2436],
+        "min": [-0.5421,-0.79,-0.7889],
+        "max": [-0.1824,0.5977,0.0437],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.4324,-0.9155,-0.3866],
-        "max": [0.8721,0.636,0.0793],
+        "min": [0.4824,-0.9155,-0.289],
+        "max": [0.9121,0.6461,0.1793],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "3c928b1c",
-  "metadataHash": "529a6c15",
+  "metadataHash": "ae29b36c",
   "presentationAnchor": {
     "xM": -0.0016,
     "zM": 0.0687
@@ -849,8 +849,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28334,
-      "sha256": "486cb02a833fb8bb1dabefbdfbeb4217e27288c66849ea593836559e5b42b856"
+      "bytes": 28656,
+      "sha256": "18ee0de20b0608dba5eda3571b126e24a2e60ba954c33b5170497216c5da2b5d"
     },
     "markings": {
       "file": "leo2_revolution_markings.png",
@@ -864,7 +864,7 @@
       "file": "leo2_revolution_technical.json",
       "mime": "application/json",
       "bytes": 4819,
-      "sha256": "7f1ae77350477cb6aa003bc885b6e4ab3992f50ce117d5d69db30492cc0320c3"
+      "sha256": "e2ac3f3203b2575fb6f76397079b6e790091ddb9dc14a981976c50028e210189"
     }
   }
 }

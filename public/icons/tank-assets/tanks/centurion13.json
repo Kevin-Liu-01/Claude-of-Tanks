@@ -766,35 +766,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.157,0.9613,1.6858],
-        "max": [0.6164,1.3776,3.1227],
+        "min": [0.157,0.5742,1.4938],
+        "max": [0.6164,1.4642,2.9702],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7517,0.032,-0.6647],
-        "max": [-0.2923,0.9449,0.1567],
+        "min": [-0.7517,0.0301,-0.6647],
+        "max": [-0.2923,0.9401,0.1567],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7317,0.2005,-1.3004],
-        "max": [-0.2723,0.8805,-0.6288],
+        "min": [-0.6317,0.0511,-0.9359],
+        "max": [-0.1723,0.9411,-0.0932],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.2423,-0.7487,-0.4136],
-        "max": [0.632,0.9168,0.0551],
+        "min": [0.1923,0.0365,-0.5173],
+        "max": [0.6517,0.9565,-0.0449],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "ced23c82",
-  "metadataHash": "61897a48",
+  "metadataHash": "45efdbbc",
   "presentationAnchor": {
     "xM": 0.0003,
     "zM": -0.0345
@@ -920,8 +920,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22004,
-      "sha256": "2bb18303d6842e5152cab075fde084dd21fd8c5444a23b84f88dd981f97eab0e"
+      "bytes": 21004,
+      "sha256": "4f9b241c211cdb862785c98d04b2c504fef4e632b39ef9a240f4d14667536bcd"
     },
     "markings": {
       "file": "centurion13_markings.png",
@@ -934,8 +934,8 @@
     "technicalLabels": {
       "file": "centurion13_technical.json",
       "mime": "application/json",
-      "bytes": 5476,
-      "sha256": "681856b9b83823b0a4b04b410becba060982afe33d4626237442436c7bd54d7d"
+      "bytes": 5474,
+      "sha256": "e9f380e6bed9e95bbfe0d7017b21d677d3e4d4898d2b3431d3234f529a0b61c0"
     }
   }
 }

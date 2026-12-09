@@ -5776,21 +5776,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.2498,-0.3915,-0.2119],
-        "max": [0.6938,0.5701,0.3713],
+        "min": [0.1998,-0.3942,-0.5077],
+        "max": [0.5995,0.6351,0.1575],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6634,0.1047,-0.4674],
-        "max": [-0.2349,0.5847,0.3508],
+        "min": [-0.6633,0.1047,-0.4674],
+        "max": [-0.2348,0.5847,0.3509],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "582d09b7",
-  "metadataHash": "b13d0704",
+  "metadataHash": "da781c4b",
   "presentationAnchor": {
     "xM": -0.006,
     "zM": 0.0001
@@ -5912,8 +5912,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18434,
-      "sha256": "9050d54bb347e8978905d71a7dd755d9d2bd1ac73fb73028ca988f117f13a66d"
+      "bytes": 18962,
+      "sha256": "1302705425d241c8585d355e1e93f0e890175fb3e047a787d3bf2bf22f985d64"
     },
     "markings": {
       "file": "pt91m_markings.png",
@@ -5927,7 +5927,7 @@
       "file": "pt91m_technical.json",
       "mime": "application/json",
       "bytes": 5467,
-      "sha256": "e57817a69b39e085230f171904092d36a685396ddd97b3b89ea46022a0de90f7"
+      "sha256": "6d3ddfb918119267b37e22c455b14a6b86fec6d644cb8b56fcf2002e9bf3fef7"
     }
   }
 }

@@ -308,8 +308,8 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.5355,0.5677,-0.337],
-        "max": [0.714,1.5225,1.451],
+        "min": [-0.8628,0.5677,-0.337],
+        "max": [0.9223,1.5225,1.451],
         "turretLocal": false
       },
       {
@@ -392,35 +392,35 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.5577,0.827,1.4629],
-        "max": [1.0171,1.5749,3.1675],
+        "min": [0.7577,0.8412,1.5629],
+        "max": [1.2171,1.5091,3.2676],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-1.0062,0.5056,-0.1664],
-        "max": [-0.5468,1.5349,0.6549],
+        "min": [-1.3562,0.5667,0.0503],
+        "max": [-0.8968,1.5367,0.7381],
         "turretLocal": false
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [0.6306,1.698,-1.2732],
-        "max": [1.09,3.0308,-0.5862],
+        "min": [0.6306,1.6979,-1.2732],
+        "max": [1.09,3.0307,-0.5861],
         "turretLocal": false
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [-1.0082,0.4757,0.4622],
-        "max": [-0.5488,1.5788,1.159],
+        "min": [-1.3582,0.5745,0.7167],
+        "max": [-0.8988,1.5545,1.4045],
         "turretLocal": false
       }
     ]
   },
   "geometryHash": "0a6cf1ba",
-  "metadataHash": "5b59c6a1",
+  "metadataHash": "316cc177",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0371
@@ -483,16 +483,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25388,
-      "sha256": "c76671dc5b7db6a8212157ceb07bb60ed65c1f4befba768d680735fd2aaa3c02"
+      "bytes": 25326,
+      "sha256": "7f6f70a476e6c954f7a25d66b761e86797e39c4a88381dab63eba33bca3c65e2"
     },
     "crewSide": {
       "file": "jpz_e100_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23430,
-      "sha256": "901dd330ac75ed058d359fcb1912722ab12f53cd6dd57108e216add035ef8f66"
+      "bytes": 23440,
+      "sha256": "303b11e75341849114ef50dcc01ab96b9e19c347e410e1e5a9a3c8bf6a1af400"
     },
     "angle": {
       "file": "jpz_e100_angle.webp",
@@ -554,7 +554,7 @@
       "file": "jpz_e100_technical.json",
       "mime": "application/json",
       "bytes": 3788,
-      "sha256": "126704d628df894a157b42ce8994de0bacd58cef53dd3d446695ec323bb4147b"
+      "sha256": "db82122020c99bad75b9f03ef64fe1f435005665a3d941d1a93bd969ca5325ee"
     }
   }
 }

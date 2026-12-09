@@ -820,15 +820,15 @@
       {
         "volumeId": "M04",
         "name": "engine",
-        "min": [-0.8972,0.4294,0.4484],
-        "max": [0.8972,1.5882,1.3388],
+        "min": [-0.8434,0.4642,0.4751],
+        "max": [0.8434,1.5534,1.3121],
         "turretLocal": false
       },
       {
         "volumeId": "M05",
         "name": "transmission",
-        "min": [-0.7716,0.5006,1.3091],
-        "max": [0.1484,1.3777,1.8137],
+        "min": [-0.7431,0.5269,1.3207],
+        "max": [0.1496,1.3514,1.6834],
         "turretLocal": false
       },
       {
@@ -842,7 +842,7 @@
         "volumeId": "M07",
         "name": "ammoRack",
         "min": [-0.8027,0.4288,-0.5457],
-        "max": [0.8027,0.9871,0.4955],
+        "max": [0.8027,0.9871,0.5252],
         "turretLocal": false
       },
       {
@@ -899,21 +899,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.6951,-0.5743,-0.3114],
-        "max": [-0.2357,0.7778,0.4331],
+        "min": [-0.6951,-0.5669,-0.4114],
+        "max": [-0.2357,0.7723,0.3659],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5722,-0.7029,-0.5835],
-        "max": [-0.1625,0.6848,0.2592],
+        "min": [-0.4722,-0.6209,-0.6731],
+        "max": [-0.0625,0.7668,0.1592],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "a1212010",
-  "metadataHash": "31f6ebed",
+  "metadataHash": "eaf2f07a",
   "presentationAnchor": {
     "xM": 0.0008,
     "zM": -0.0396
@@ -1028,16 +1028,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 41650,
-      "sha256": "28305ae2d13a282065b772885991c2864eeccbc0a60718a6db442476cc80faca"
+      "bytes": 41286,
+      "sha256": "4cc92a2dd5b1b68de46bb86e498af77cfc6dada6e4ad1c9ec268d12c159099b7"
     },
     "crewSide": {
       "file": "ua_cv9040c_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39358,
-      "sha256": "065454a24cce7b9f635539b423e1d8ed9a850e38a6067d4566e7d703bf5e1cc9"
+      "bytes": 39106,
+      "sha256": "28ceba93408ca04f705f34662e2219ec157a7c1e91071fb40c69edfa73c58dfc"
     },
     "markings": {
       "file": "ua_cv9040c_markings.png",
@@ -1050,8 +1050,8 @@
     "technicalLabels": {
       "file": "ua_cv9040c_technical.json",
       "mime": "application/json",
-      "bytes": 4450,
-      "sha256": "25a4920fa7b63497b52444985428d0ad1e66c4e026d785efa513fa1e5b317922"
+      "bytes": 4449,
+      "sha256": "16a706104275eab35d00b57002c4fe0dcaa41acf8bbef538e1e649bc08aede91"
     }
   }
 }

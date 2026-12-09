@@ -1121,20 +1121,20 @@
         "volumeId": "M05",
         "name": "transmission",
         "min": [-0.7084,0.5245,1.321],
-        "max": [0.7084,1.3705,1.8302],
+        "max": [0.7084,1.3122,1.8302],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "fuelTank",
         "min": [-0.8237,0.4,-1.5493],
-        "max": [0.8237,1.1375,-0.8721],
+        "max": [0.8237,1.1375,-0.7838],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "ammoRack",
-        "min": [-0.737,0.4,-0.3153],
+        "min": [-0.737,0.4,-0.5508],
         "max": [0.737,0.9625,0.5091],
         "turretLocal": false
       },
@@ -1213,28 +1213,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1171,1.0462,1.3983],
-        "max": [0.5765,1.3517,2.7854],
+        "min": [0.2171,0.9092,1.2819],
+        "max": [0.6765,1.3256,2.9088],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5821,-0.0139,-0.4886],
-        "max": [-0.1227,0.6961,0.3328],
+        "min": [-0.5821,-0.5879,-0.3097],
+        "max": [-0.1227,0.6977,0.3995],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.2184,-1.227,-0.6764],
-        "max": [0.1513,0.1607,0.1663],
+        "min": [-0.4184,-0.7574,-0.5681],
+        "max": [-0.0487,0.4987,0.2033],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "e4d2d233",
-  "metadataHash": "3396714a",
+  "metadataHash": "3b704a92",
   "presentationAnchor": {
     "xM": -0.0011,
     "zM": 0.0188
@@ -1297,16 +1297,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30348,
-      "sha256": "a104a66490b56f3e6e22ed75089a461dcc813ac90ecc269a6a6fa92e06c2384a"
+      "bytes": 31624,
+      "sha256": "67d70d3caa42afecba0b029a2ce63f64d9d594b521b3014796728d9f40440d72"
     },
     "crewSide": {
       "file": "dardo_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28446,
-      "sha256": "fa71a9d385eeae20602db80508097596e9b4d8ac77b0ca2a6a339377e50e4dfc"
+      "bytes": 28378,
+      "sha256": "b10997b35d56642f548967090210e0c384a3a90e5973a8f5f2301a05f313be79"
     },
     "angle": {
       "file": "dardo_angle.webp",
@@ -1368,8 +1368,8 @@
     "technicalLabels": {
       "file": "dardo_technical.json",
       "mime": "application/json",
-      "bytes": 4917,
-      "sha256": "25a2c0b2d044fd9350c1b437b7f553c0db152e513c6e4f862806ff096f452012"
+      "bytes": 4808,
+      "sha256": "63c456531c25dd06fbde1a1a02f4ee0ea2e7a6b8eea252b9c28be697b4ce9635"
     }
   }
 }

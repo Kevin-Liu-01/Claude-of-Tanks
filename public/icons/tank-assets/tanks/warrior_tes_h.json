@@ -525,36 +525,36 @@
       {
         "volumeId": "M04",
         "name": "missileRack",
-        "min": [-0.707,0.0616,-0.74],
-        "max": [-0.0493,0.424,0.4559],
+        "min": [-0.6447,0.1013,-0.2894],
+        "max": [-0.2013,0.3843,0.3641],
         "turretLocal": true
       },
       {
         "volumeId": "M05",
         "name": "engine",
-        "min": [-0.6324,0.8187,0.7037],
-        "max": [0.6065,1.6,1.5254],
+        "min": [-0.7166,0.9451,0.7284],
+        "max": [0.7205,1.5326,1.5007],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "transmission",
         "min": [-0.819,0.6059,1.5195],
-        "max": [0.8229,1.2297,2.0295],
+        "max": [0.8229,1.2,2.0295],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "fuelTank",
         "min": [-0.9527,0.4727,-1.3548],
-        "max": [0.9566,0.8582,-0.5882],
+        "max": [0.9566,1.2438,-0.5882],
         "turretLocal": false
       },
       {
         "volumeId": "M08",
         "name": "ammoRack",
-        "min": [-0.8522,0.4727,-0.119],
-        "max": [0.8561,1.0571,0.9424],
+        "min": [-0.801,0.4902,-0.3089],
+        "max": [0.8049,1.0396,1.1322],
         "turretLocal": false
       },
       {
@@ -604,28 +604,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1742,0.8773,1.1288],
-        "max": [0.6336,1.4853,2.5886],
+        "min": [0.1742,0.8773,1.1289],
+        "max": [0.6336,1.4853,2.5887],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5951,-1.35,-0.3394],
-        "max": [-0.1357,0.0021,0.4493],
+        "min": [-0.3451,-0.9342,-0.6394],
+        "max": [0.1143,0.4179,0.182],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.4564,-1.55,-0.5944],
-        "max": [-0.0567,-0.1623,0.2483],
+        "min": [-0.4161,-0.8666,-0.0169],
+        "max": [0.0433,0.1419,0.6231],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "7320e2b2",
-  "metadataHash": "8af1cecc",
+  "metadataHash": "a9e870fa",
   "presentationAnchor": {
     "xM": -0.0088,
     "zM": 0.1471
@@ -689,16 +689,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35234,
-      "sha256": "4c1a5f13dd0318ad5f83da22aa8e463522f6500b52ef7fc886613d77684edc82"
+      "bytes": 35700,
+      "sha256": "1e3cbbd1d10c97fa9236ad49aa07418f48d0cc6b51d40509277916df22ff86aa"
     },
     "crewSide": {
       "file": "warrior_tes_h_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33526,
-      "sha256": "ec2e988f6c51a13d1b4c01b17c3608ce377e0b669371b8a321d134855229ab06"
+      "bytes": 33124,
+      "sha256": "18373d969022e43a9d150735d47f497c75f0b30ad88e312f9f68ec5b9bf1b88b"
     },
     "angle": {
       "file": "warrior_tes_h_angle.webp",
@@ -760,8 +760,8 @@
     "technicalLabels": {
       "file": "warrior_tes_h_technical.json",
       "mime": "application/json",
-      "bytes": 5508,
-      "sha256": "13fadb257c2339914fc5d9746e48c62bd5ed0c25891ff4c6880af37749fcc13a"
+      "bytes": 5506,
+      "sha256": "faadabbf280c786b86cfea4f3ddb3278dd40376aea63e4e5dff3ea373b01089f"
     }
   }
 }

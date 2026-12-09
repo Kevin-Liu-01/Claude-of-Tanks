@@ -890,21 +890,21 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7339,-0.7,-0.3448],
-        "max": [-0.2745,0.6521,0.4325],
+        "min": [-0.6339,-0.7,-0.2448],
+        "max": [-0.1745,0.6521,0.5325],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.6414,-0.9,-0.6004],
-        "max": [-0.2517,0.4877,0.2422],
+        "min": [-0.3914,-0.7,-0.7897],
+        "max": [-0.0017,0.6877,0.0423],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "4b3d979d",
-  "metadataHash": "924c2d32",
+  "metadataHash": "7f38209d",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0002
@@ -1024,8 +1024,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34786,
-      "sha256": "cda122534cdf156f2fd70dae9326c791ccea0266de66ec5656c002234740e1b7"
+      "bytes": 35072,
+      "sha256": "8458fba4b00a548a97185a653bdab19623321347481b2e9578a3a9e2efbdf713"
     },
     "markings": {
       "file": "redback_markings.png",
@@ -1039,7 +1039,7 @@
       "file": "redback_technical.json",
       "mime": "application/json",
       "bytes": 5492,
-      "sha256": "59aa7cdde218f717ee0388d830b8a91e00db5cf4a0d856176af8bce6797cab46"
+      "sha256": "2985668a6ed742a3a8734e71d85a2bbbcf202d2cac379b05fd229ccdb753c130"
     }
   }
 }

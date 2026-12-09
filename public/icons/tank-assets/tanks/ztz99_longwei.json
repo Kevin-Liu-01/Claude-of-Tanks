@@ -1838,8 +1838,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.5238,1.7126],
-        "max": [0.2297,1.1318,3.3024],
+        "min": [-0.2297,0.5237,1.7126],
+        "max": [0.2297,1.1317,3.3024],
         "turretLocal": false
       },
       {
@@ -1852,14 +1852,14 @@
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7443,-0.6671,-0.4131],
-        "max": [-0.3003,0.7207,0.4213],
+        "min": [-0.7443,-0.667,-0.4131],
+        "max": [-0.3003,0.7207,0.4214],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "3cbece13",
-  "metadataHash": "c84b9878",
+  "metadataHash": "a66a3990",
   "presentationAnchor": {
     "xM": 0.0006,
     "zM": -0.0647
@@ -1983,8 +1983,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15828,
-      "sha256": "42f920578072fd644328d69785a854cee93cf4f7051f5f458c7c4d59ebf27e82"
+      "bytes": 15804,
+      "sha256": "cb6db0ec3ebf51e2ef6173551baf8668eb557295e8c5945b2c5153b3f83a1828"
     },
     "markings": {
       "file": "ztz99_longwei_markings.png",
@@ -1998,7 +1998,7 @@
       "file": "ztz99_longwei_technical.json",
       "mime": "application/json",
       "bytes": 5652,
-      "sha256": "db6fa1a34a6368ccdef2a558aaecbe9830db1d4266ad67855314ed6520321128"
+      "sha256": "06ec06c63f7e06e1bee7cc27c0cb0bfcbdfa0adaac82998436951921be7b7174"
     }
   }
 }

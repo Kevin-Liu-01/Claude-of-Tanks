@@ -12503,8 +12503,8 @@
       {
         "volumeId": "M08",
         "name": "radio",
-        "min": [-0.8683,0.8594,-1.2841],
-        "max": [-0.2954,1.3323,-0.3229],
+        "min": [-0.8511,0.8736,-1.2553],
+        "max": [-0.3126,1.3181,-0.3517],
         "turretLocal": false
       },
       {
@@ -12592,28 +12592,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2538,0.908,1.4197],
+        "min": [-0.2538,0.9079,1.4197],
         "max": [0.2056,1.2235,3.1569],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.2181,-1.1255,-0.2792],
-        "max": [0.6775,-0.1362,0.5422],
+        "min": [0.1681,-0.93,-0.2792],
+        "max": [0.5678,0.4221,0.2794],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.5056,-1.0949,-0.3813],
-        "max": [-0.1459,0.2928,0.3757],
+        "min": [-0.4756,-0.8341,-0.4142],
+        "max": [-0.0459,0.5536,0.3614],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "fceb21bd",
-  "metadataHash": "2fc25560",
+  "metadataHash": "d694f850",
   "presentationAnchor": {
     "xM": 0.0067,
     "zM": -0.0855
@@ -12729,15 +12729,15 @@
       "height": 512,
       "mime": "image/webp",
       "bytes": 21360,
-      "sha256": "e4338c7d3358e9b846811390de728c65ca42f61c2399b8c08758ab3fb347e1f2"
+      "sha256": "3f174574d14801c56ef058a28ff364cfd9bcccb708cfdc12c1644a9091c9addc"
     },
     "crewSide": {
       "file": "object292_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18468,
-      "sha256": "71a7d262e3209d12d402d3cdde9ec617e792d1c055c235cd0446ed0380f62be3"
+      "bytes": 18268,
+      "sha256": "6a67649fe8037761b160598912beecf285592a825c303b1d3435555c664592ef"
     },
     "markings": {
       "file": "object292_markings.png",
@@ -12751,7 +12751,7 @@
       "file": "object292_technical.json",
       "mime": "application/json",
       "bytes": 5488,
-      "sha256": "f7fb2e70779bec1e57bfb53aa032e03f7583365dfc1dd3e2b006228cecd9c45b"
+      "sha256": "8f1dca6f72061dc1b9ed4b648aadfd235eb1879f3f746d51f97dcbd3d6a86d6a"
     }
   }
 }

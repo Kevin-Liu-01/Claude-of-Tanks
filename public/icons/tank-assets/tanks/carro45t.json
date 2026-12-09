@@ -891,28 +891,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.7589,0.4573,1.107],
-        "max": [-0.2995,1.3953,2.6857],
+        "min": [-0.7589,0.4572,1.107],
+        "max": [-0.2995,1.3952,2.6857],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.4426,-0.61,-0.3031],
-        "max": [0.8711,0.7421,0.4746],
+        "min": [0.4926,-0.6,-0.2553],
+        "max": [0.9212,0.7521,0.5246],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.9088,-0.6184,-0.8465],
-        "max": [-0.4803,0.7694,-0.0116],
+        "min": [-0.9089,-0.6184,-0.8464],
+        "max": [-0.4803,0.7693,-0.0115],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "5a30079f",
-  "metadataHash": "52ede642",
+  "metadataHash": "97002e0e",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0499
@@ -1037,8 +1037,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15824,
-      "sha256": "709be3ddc1d48b520579f660506d7f35b199ad69c4faae7d6c58fcb74bdd836f"
+      "bytes": 16450,
+      "sha256": "38d9b184359d710a5f37f6504285cc9d1bac318b2940b57f4413c476b8e73f3d"
     },
     "markings": {
       "file": "carro45t_markings.png",
@@ -1052,7 +1052,7 @@
       "file": "carro45t_technical.json",
       "mime": "application/json",
       "bytes": 4706,
-      "sha256": "f4f83c25afd6208ae40ff3c58803518f815a6187c0f680d1c4315e2c49f51d30"
+      "sha256": "1eca23360cb6427e529806268f0b1f88aa787e2ae5519c17812bf17284ae9a3e"
     }
   }
 }

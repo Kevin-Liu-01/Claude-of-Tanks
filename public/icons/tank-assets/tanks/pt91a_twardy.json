@@ -6373,8 +6373,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2401,0.8551,1.5959],
-        "max": [0.2193,1.1607,3.1831],
+        "min": [-0.2401,0.855,1.5959],
+        "max": [0.2193,1.1606,3.1831],
         "turretLocal": false
       },
       {
@@ -6394,7 +6394,7 @@
     ]
   },
   "geometryHash": "81779bf4",
-  "metadataHash": "604b1979",
+  "metadataHash": "b76e48f9",
   "presentationAnchor": {
     "xM": 0.0124,
     "zM": -0.1292
@@ -6518,7 +6518,7 @@
       "height": 512,
       "mime": "image/webp",
       "bytes": 21418,
-      "sha256": "d1be3f162916978b5538f6d88391e18de5fa4beebd47e21d563e4dd541f2e207"
+      "sha256": "601a03b81a5b68607e9b3e5a6b8ed80ba11e569944aeb57e04b32ae3833d40e5"
     },
     "markings": {
       "file": "pt91a_twardy_markings.png",

@@ -1020,20 +1020,20 @@
         "volumeId": "C02",
         "name": "gunner",
         "min": [-0.7066,-0.7107,-0.4171],
-        "max": [-0.3069,0.6415,0.3616],
+        "max": [-0.3069,0.6414,0.3616],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [0.2849,-0.71,-0.4794],
-        "max": [0.6646,0.6777,0.3561],
+        "min": [0.1349,-0.71,-0.6294],
+        "max": [0.5246,0.6777,0.2061],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "c340325a",
-  "metadataHash": "f581c796",
+  "metadataHash": "f8f9ab6d",
   "presentationAnchor": {
     "xM": 0.0002,
     "zM": -0.0585
@@ -1109,8 +1109,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 53144,
-      "sha256": "8e1a334182bbcb088af3e3ae15a83aadc37ba427beb638dc4ea52e9db9cef1b7"
+      "bytes": 53560,
+      "sha256": "e87396fd9e46fce490a0c2741488d47c20e66a3eb6b498be0ce7044bf0ffdc76"
     },
     "angle": {
       "file": "m6_linebacker_angle.webp",
@@ -1173,7 +1173,7 @@
       "file": "m6_linebacker_technical.json",
       "mime": "application/json",
       "bytes": 5644,
-      "sha256": "0faf805a09bc1113b7ffd3aff9746b99224d65c0a36cfd2a4e3375d29609ca74"
+      "sha256": "2d8c7b2249470e50bedc1ec74ef94d8ed2d2935c921845f8fdc25aa1602c2235"
     }
   }
 }

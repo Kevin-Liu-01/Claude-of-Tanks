@@ -42504,8 +42504,8 @@
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [-0.6293,0.4732,-0.5726],
-        "max": [0.0899,0.8271,0.2804],
+        "min": [-0.6293,0.4437,-0.1314],
+        "max": [0.1798,0.7681,0.1627],
         "turretLocal": false
       },
       {
@@ -42599,28 +42599,28 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [0.0344,-0.9984,-0.3614],
-        "max": [0.4641,0.1074,0.3691],
+        "min": [-0.0656,-0.83,-0.2423],
+        "max": [0.3938,0.2715,0.4425],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.0696,-0.47,-0.1],
-        "max": [0.3589,0.5931,0.4709],
+        "min": [-0.0851,-1.0299,-0.5132],
+        "max": [0.2946,-0.01,0.2502],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [-0.4041,-0.9842,-0.426],
-        "max": [-0.0344,0.2481,0.333],
+        "min": [-0.5438,-1.0299,-0.1945],
+        "max": [-0.0844,0.5586,0.233],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "17d5f480",
-  "metadataHash": "567cfd88",
+  "metadataHash": "c668ec1f",
   "presentationAnchor": {
     "xM": 0.0003,
     "zM": -0.104
@@ -42680,16 +42680,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21430,
-      "sha256": "b8c240ce8bd2ca620aa7dea7fb5d2e3a401dee60fa53f87f647b822ce0ec2f57"
+      "bytes": 20818,
+      "sha256": "e0cb8da9759f322ea248a29f84545d38df83f47ea6d0d62473b8b845592f3dd6"
     },
     "modulesSide": {
       "file": "t62mv1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22886,
-      "sha256": "91176a22ff4cf12c45da68934007c774a3020999ae31d179e2ffd1cdeee76d66"
+      "bytes": 22804,
+      "sha256": "fbd14a6f560ff44d5fee8df1e92295c4dc9341832f9768a51473ab898748f7e5"
     },
     "armorSide": {
       "file": "t62mv1_armor_side.webp",
@@ -42759,8 +42759,8 @@
     "technicalLabels": {
       "file": "t62mv1_technical.json",
       "mime": "application/json",
-      "bytes": 5048,
-      "sha256": "c3c8b1c49ae0840c5242c79ab451c03de6dec9573b57ed1dd463f7ef9e6aad43"
+      "bytes": 4944,
+      "sha256": "dcaa536e87b053f7c1462998c08d60a2fedc856edaaf5f90620787dc3fac6b6d"
     }
   }
 }
