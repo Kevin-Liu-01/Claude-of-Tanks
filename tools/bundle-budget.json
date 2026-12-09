@@ -5,7 +5,7 @@
     "game": {
       "requests": 166,
       "raw": 5083385,
-      "gzip": 1569703,
+      "gzip": 1570131,
       "brotli": 1320736,
       "inlineCss": 5174,
       "entryRaw": 968535,

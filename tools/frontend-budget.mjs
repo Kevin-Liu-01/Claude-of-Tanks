@@ -486,9 +486,17 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   (challenger1XSupplied, fleetFactory); gun-collar +176 / +124 / +48; sword-tanks +1945 / +1258 / -45 (Sword Tanks'
   //   rules and HUD wiring in main: accepted for 281, owed to 282 as mode code that loads with its mode); fix283 and the
   //   regen about +260 / +240 (build noise range). Requests unchanged (166 / 167 / 87); home, docs and notFound hold.
-  game: { brotliBytes: 1319561, requests: 166, entryBrotliBytes: 261775 },
-  cn: { brotliBytes: 1369473, requests: 167, entryBrotliBytes: 261775 },
-  gallery: { brotliBytes: 822310, requests: 87 },
+  // 2026-12-09 (integrator 282, Main's re-pin ruling): game, cn and gallery re-set to the measured build of the final 282
+  //   tip (2cb73a47af), no headroom; both entries hold (tip 261673 under 261775). One build of each first-parent commit
+  //   since 4bd67259ae (game total / entry / rest / gallery brotli; i282-runs/b-bundle): base offset over the 281 pins
+  //   +154 / -22 / +176 / +209 (281's gun-collar fix and regen, live in 281). seat-search +1120 / +280 / +840 / +755
+  //   (the whole-fleet crew seat fit: fleetFactory, turretSeatPlane and the generated seat tables); gun-collar +75 /
+  //   +171 / -96 / -145; the regen -130 / -73 / -57 / 0; every other merge 0 outside the entry. The entry moves -221..+280
+  //   on commits that change no bundled source (test-audit +207, version +65): build noise. Sword-tanks' +1.26 KB entry
+  //   (owed from 281) is carried to 283. Requests unchanged (166 / 167 / 87); home, docs and notFound hold.
+  game: { brotliBytes: 1320318, requests: 166, entryBrotliBytes: 261775 },
+  cn: { brotliBytes: 1370230, requests: 167, entryBrotliBytes: 261775 },
+  gallery: { brotliBytes: 823129, requests: 87 },
   home: { brotliBytes: 30534, requests: 9 },
   docs: { brotliBytes: 40690, requests: 14 },
   notFound: { brotliBytes: 19929, requests: 7 },
