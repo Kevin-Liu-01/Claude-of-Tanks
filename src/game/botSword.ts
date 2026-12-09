@@ -190,6 +190,16 @@ export const BOT_SWORD_COMBOS: readonly (readonly string[])[] = Object.freeze([
   Object.freeze(['LLL', 'LH', 'H', 'LLH', 'L', 'L~LH', 'LfL', 'LL~H', 'lLH', 'rLH']),
 ]);
 
+/** (sword-combos-283 rule 9; owner: combos pay "if you know them well enough") The combos a bot from `finishSkill` plays:
+ *  the stance's that pay, by the duel traces (sabre, per landing: an opening swipe 420, the held beat's overhead 430 and
+ *  cross 470 and the rising cut's 0.82 against an immediate slash 220, a chop 300, a lunge 220). The slow chop, the
+ *  slash and the costly whirl and thrust finishers are left to the lower tiers, which play the whole table. */
+export const BOT_SWORD_SKILLED_COMBOS: readonly (readonly string[])[] = Object.freeze([
+  Object.freeze(['L~LH', 'LH', 'LL~H', 'lL', 'L~LH', 'LH']),
+  Object.freeze(['LLL', 'lLL', 'rLL', 'L~LL', 'LH']),
+  Object.freeze(['L~LH', 'LL~H', 'lLH', 'rLH', 'LH']),
+]);
+
 function hash(a: string, b: number, c = 0): number {
   let h = 2166136261;
   for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a.charCodeAt(i), 16777619);
@@ -199,9 +209,10 @@ function hash(a: string, b: number, c = 0): number {
 }
 
 /** The combo a bot plays from the opener numbered `serial`: one of the stance's, by the bot's id; an easy bot's is the
- *  opener alone (it single-hits), a normal bot's is cut at two presses. */
+ *  opener alone (it single-hits), a normal bot's is cut at two presses, a skilled bot's is one that pays. */
 export function swordCombo(id: string, stance: number, serial: number, skill: number): string {
-  const combos = BOT_SWORD_COMBOS[stance] ?? BOT_SWORD_COMBOS[0]!;
+  const table = skill >= BOT_SWORD.finishSkill ? BOT_SWORD_SKILLED_COMBOS : BOT_SWORD_COMBOS;
+  const combos = table[stance] ?? table[0]!;
   const tokens = swordTokens(combos[Math.floor(hash(id, serial) * combos.length)]!);
   const presses = skill >= BOT_SWORD.finishSkill ? tokens.length : skill >= BOT_SWORD.chainSkill ? 2 : 1;
   return tokens.slice(0, presses).join('');
@@ -220,12 +231,13 @@ function comboCost(rules: SwordRules, stance: number, combo: string, from: numbe
 }
 
 /** A press token's drive lean (sim/swordMoves.ts swordLean reads it back): the throttle for forward and back, the steer
- *  for a side. */
+ *  for a side, and neither for a plain press. (sword-combos-283) The press tick's steer is the token's alone: left to the
+ *  drive's, a plain press read back as a side cut (the drive steering onto the flank), so the move played was not the
+ *  combo's, its chain never matched and no bot chained in a duel. */
 function leanDrive(token: string, out: SwordFightOut): void {
   const lean = token.length > 1 && token[0] !== '~' ? token[0] : '';
   out.throttle = lean === 'f' ? 1 : lean === 'b' ? -1 : 0;
-  if (lean === 'l') out.steer = 1;
-  else if (lean === 'r') out.steer = -1;
+  out.steer = lean === 'l' ? 1 : lean === 'r' ? -1 : 0;
 }
 
 /** What the fighting layer chose this tick. */
@@ -284,6 +296,9 @@ export function swordFight(bot: SwordBotHull, target: SwordBotHull, rules: Sword
     const combo = swordCombo(bot.id, moves.stance, moves.serial - moves.step, skill);
     if (!combo.startsWith(moves.seq) || combo.length <= moves.seq.length) return 'wait';
     const next = swordTokens(combo.slice(moves.seq.length))[0]!;
+    // (sword-combos-283 rule 9) a skilled bot branches off a chain whose next press would miss: the target knocked out
+    // of reach or off the lay by the last landing (its follow-ups landed one in three, the opener's swipe two in three)
+    if (skill >= BOT_SWORD.finishSkill && (!laid || gap > reachM)) return 'wait';
     const cancel = moves.windupS + move.activeS;
     const active = moves.moveT >= moves.windupS && moves.moveT < cancel;
     const recovery = moves.moveT >= cancel;
@@ -309,9 +324,10 @@ export function swordFight(bot: SwordBotHull, target: SwordBotHull, rules: Sword
     out.actionBits |= opener.endsWith('H') ? bits.heavy : bits.light;
     return 'open';
   }
-  // just outside reach, driving in: the stance's forward thrust
+  // just outside reach, driving in: the stance's forward thrust (a skilled bot drives on into reach: the thrust pays
+  // half a swipe's landing for more stamina)
   const lunge = rules.stances[stance]!.table.fL;
-  if (lunge !== undefined && gap <= reachM + BOT_SWORD.lungeExtraM && s.speed > 2
+  if (lunge !== undefined && skill < BOT_SWORD.finishSkill && gap <= reachM + BOT_SWORD.lungeExtraM && s.speed > 2
     && moves.stamina >= rules.stances[stance]!.moves[lunge]!.cost) {
     out.actionBits |= bits.light;
     out.throttle = 1;

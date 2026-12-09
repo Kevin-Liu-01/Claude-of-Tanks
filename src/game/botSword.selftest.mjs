@@ -8,12 +8,12 @@
 //   - stamina: under the floor, or short of the combo's price, no opener (the drive stands off);
 //   - the guard: a hard bot guards an enemy attack about to swing at it, at about its chance; an easy bot never; a windup
 //     aimed elsewhere, or just begun, is not the moment;
-//   - the forward thrust from just outside reach, driving in; nothing while the lay is off the target;
+//   - the forward thrust from just outside reach, driving in, below the hard tier; nothing while the lay is off the target;
 //   - stateless: the same hulls and clock make the same choice; the drive stands off when told to.
 // Whole matches: server/swordBots.selftest.mjs.
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { BOT_SWORD, BOT_SWORD_COMBOS, hullGap, swordCombo, swordDrive, swordFight, swordStance } from './botSword.ts';
+import { BOT_SWORD, BOT_SWORD_COMBOS, BOT_SWORD_SKILLED_COMBOS, hullGap, swordCombo, swordDrive, swordFight, swordStance } from './botSword.ts';
 import { SWORD_TANKS_SWORD as RULES } from '../sim/matchRuleset.ts';
 import { createSwordMoveState, pressSword, stepSwordMoves, swordTokens } from '../sim/swordMoves.ts';
 
@@ -39,7 +39,8 @@ const out = () => ({ actionBits: 0, throttle: 0 });
 }
 
 // ---- the combos are the table's chains --------------------------------------------------------------------------------
-BOT_SWORD_COMBOS.forEach((combos, stance) => {
+[...BOT_SWORD_COMBOS, ...BOT_SWORD_SKILLED_COMBOS].forEach((combos, i) => {
+  const stance = i % BOT_SWORD_COMBOS.length;
   const table = RULES.stances[stance];
   for (const combo of combos) {
     const tokens = swordTokens(combo);
@@ -72,7 +73,9 @@ function duel(skill, seconds = 6, id = 'bot-7', targetSpec = undefined, fullStam
   return { longest, moves, distinct };
 }
 {
-  const hard = duel(1), normal = duel(0.6), easy = duel(0);
+  // (a hard bot's combos are its id's: the longest over a few bots)
+  const hard = { longest: Math.max(...['bot-1', 'bot-2', 'bot-7'].map((id) => duel(1, 6, id).longest)) };
+  const normal = duel(0.6), easy = duel(0);
   assert.ok(hard.longest >= 2, `a hard bot plays combos through (longest chain step ${hard.longest})`);
   assert.equal(normal.longest, 1, `a normal bot chains two (longest step ${normal.longest})`);
   assert.equal(easy.longest, 0, 'an easy bot single-hits');
@@ -143,8 +146,11 @@ for (const [name, spec] of [['sabre', undefined], ['rapier', { topSpeedKmh: 60 }
   const reach = RULES.guardM + RULES.lengthM - BOT_SWORD.reachMarginM;
   const me = hull('a', 0, 0, 0, { state: { speed: 6 } }), far = hull('b', 0, BOT_SWORD.defaultLengthM / 2 + reach + 1, 0);
   assert.ok(Math.abs(hullGap(me, far) - (reach + 1)) < 1e-9, 'the gap is to the hull, not its centre');
-  const o = out();
-  assert.equal(swordFight(me, far, RULES, 1, 1, BITS, o), 'lunge', 'just outside reach, driving in: the forward thrust');
+  assert.equal(swordFight(me, far, RULES, 1, 1, BITS, out()), 'wait', 'a hard bot drives on into reach (sword-combos-283 rule 9)');
+  // (a normal bot sees its opening on some tick of a second, not each)
+  let o = out(), seen = 'wait';
+  for (let t = 1; t < 2 && seen === 'wait'; t += DT) { o = out(); seen = swordFight(me, far, RULES, t, 0.6, BITS, o); }
+  assert.equal(seen, 'lunge', 'just outside reach, driving in: the forward thrust');
   assert.equal(o.throttle, 1);
   me.input.throttle = o.throttle; pressSword(me, RULES, 1);
   const step = { started: -1, startedStep: 0, refused: null };
