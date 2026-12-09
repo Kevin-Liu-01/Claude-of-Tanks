@@ -236,7 +236,24 @@ function layoutFrame(): void {
   root.style.setProperty('--pad-turn', `${frame.turn}deg`);
   if (debug) debug.frame = { turn: frame.turn, w: frame.w, h: frame.h };
   placeGun();
+  fitWords();
   if (!tour.hidden) placeTour();
+}
+
+/** The smallest a narrow cap's word is drawn to stay on one line; a longer word breaks onto a second (hyphens). */
+const WORD_FIT_FLOOR = 0.8;
+/** (mobile-controls-283) A narrow cap's word on one line, drawn smaller to fit its plate if it must (Extinguisher,
+ *  Feuerlöscher): measured, so every locale and both cap sizes take the one rule. Reads, then writes, in two passes. */
+function fitWords(): void {
+  const words = [...ctl.querySelectorAll<HTMLElement>('.pad-cap .pad-word')];
+  for (const word of words) { word.style.removeProperty('font-size'); word.dataset.fit = 'line'; }
+  const fits = words.map((word) => ({ word, size: parseFloat(getComputedStyle(word).fontSize),
+    scale: word.scrollWidth ? word.clientWidth / word.scrollWidth : 1 }));
+  for (const { word, size, scale } of fits) {
+    if (scale >= 1) continue;
+    if (scale >= WORD_FIT_FLOOR) word.style.fontSize = `${Math.floor(size * scale * 10) / 10}px`;
+    else { delete word.dataset.fit; word.style.fontSize = `${size * WORD_FIT_FLOOR}px`; }
+  }
 }
 
 /** The sight's keys on their arc round FIRE and the reticle in the sight's free part (padLayout.ts padGunSeats), in the
@@ -638,6 +655,7 @@ function renderLayout(mode: PadMode, mask: number): void {
   placeGun();
   if (layout.deck === 'shells') { deck.replaceChildren(...shellKeys); deck.dataset.count = '3'; }
   else fill(deck, layout.deck ?? [], 'deck');
+  fitWords();
   deck.dataset.kind = layout.deck === 'shells' ? 'shells' : 'keys';
   ctl.dataset.deck = layout.deck === 'shells' || (Array.isArray(layout.deck) && layout.deck.length > 0) ? 'on' : 'off';
   // the thumbs: a mode without a stick or a sight lets the finger on it go, and the zone stands down
