@@ -15,7 +15,10 @@
 // Free look (the /pad key, and the battle kit's button, held by a second finger) lifts the cap: the same flick leaves the
 // view far past the gun, the gun holds, and on release the view stays while the gun swings onto it (desktop's release).
 // Two controls must fail: --root=<base checkout> (no cap), and --control=uncapped (this tree, with input's phone share
-// zeroed in the page, so the phone's look is the mouse's again).
+// zeroed in the page, so the phone's look is the mouse's again). --control=lift-all replays the harness's old lift (CDP's
+// touchEnd, which lifts every finger) on the battle-touch free-look case alone: it must fail "the gun holds". That case's
+// preconditions (the button pressed at every frame of the hold, the held finger in every touch list the page gets while
+// the others lift) void the run when they fail.
 //
 //   node tools/pad-turret-follow.browser.mjs [--port=<n>] [--root=<checkout>] [--control=uncapped] [--only=pad|touch] [--out=<dir>]
 // Exit 0 when every check passes, 1 otherwise.
@@ -34,7 +37,7 @@ const lane = resolve(new URL('..', import.meta.url).pathname);
 const arg = (name, fallback) => process.argv.find((v) => v.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const root = resolve(arg('root', lane));
 const control = arg('control', '');
-const only = arg('only', 'pad,touch').split(',');
+const only = (control === 'lift-all' ? 'touch' : arg('only', 'pad,touch')).split(',');
 const port = Number(arg('port', process.env.COT_CAPTURE_PREVIEW_PORT || 5794));
 const out = resolve(arg('out', '.qa-dev/pad-turret-follow'));
 await mkdir(out, { recursive: true });
@@ -75,7 +78,8 @@ const startFrames = (page) => page.evaluate(() => {
       const m = muzzle.getWorldPosition(new V()), g = gun.getWorldPosition(new V());
       gunYaw = Math.atan2(m.x - g.x, m.z - g.z);
     }
-    window.__TF.push([performance.now(), Math.atan2(d.x, d.z), gunYaw]);
+    const fl = document.querySelector('.cot-touch .freelook');
+    window.__TF.push([performance.now(), Math.atan2(d.x, d.z), gunYaw, fl?.getAttribute('aria-pressed') === 'true']);
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -104,13 +108,20 @@ function readFrames(rows) {
 }
 
 /** CDP touches with every finger still down listed in each event. */
-function toucher(cdp) {
+function toucher(cdp, liftAll = false) {
   const down = new Map();
-  const send = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...down.values()] });
+  const log = [];
+  const send = (type) => { log.push({ type, ids: [...down.keys()] }); return cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...down.values()] }); };
   return {
+    log,
     async start(id, x, y) { down.set(id, { id, x, y }); await send('touchStart'); },
     async move(id, x, y) { down.set(id, { id, x, y }); await send('touchMove'); },
-    async end(id) { down.delete(id); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [...down.values()] }); },
+    // (CDP's touchEnd lifts every finger: one finger's lift among others is a touchMove without it)
+    async end(id) {
+      down.delete(id);
+      if (down.size && !liftAll) await send('touchMove');
+      else { log.push({ type: 'touchEnd', ids: [], lifted: id }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+    },
   };
 }
 
@@ -179,7 +190,8 @@ try {
       args: ['--use-gl=angle', '--enable-webgl', '--no-sandbox', '--disable-dev-shm-usage'] }, { label: 'pad-turret-follow-touch' });
     // a turreted hull, and a casemate (its gun's travel arc, the hull turns the rest): the view stays within the cap of
     // where the gun points, so on the casemate it waits for the hull too
-    for (const [specId, hull] of [['m1a1_abrams_hc', 'turret'], ['jpz_e100', 'casemate']]) {
+    const hulls = control === 'lift-all' ? [['m1a1_abrams_hc', 'turret']] : [['m1a1_abrams_hc', 'turret'], ['jpz_e100', 'casemate']];
+    for (const [specId, hull] of hulls) {
       const page = await browser.newPage();
       await page.emulate({
         viewport: { width: 844, height: 390, isMobile: true, hasTouch: true, isLandscape: true, deviceScaleFactor: 1 },
@@ -196,7 +208,7 @@ try {
       await page.evaluate(() => { window.__DEBUG.game.preBattleS = 0; });
       await page.waitForSelector('.cot-touch.on', { timeout: 120000 });
       await sleep(1500);
-      const touch = toucher(await page.createCDPSession());
+      const touch = toucher(await page.createCDPSession(), control === 'lift-all');
       const box = await page.evaluate(() => {
         const r = document.querySelector('.cot-touch-aim .aimpad').getBoundingClientRect();
         return { x: r.left, y: r.top, w: r.width, h: r.height };
@@ -227,10 +239,21 @@ try {
         });
         if (!fl) check('battle touch free look: the button is on the kit', false, 'no .freelook');
         else {
+          // every touch event the page gets, with the fingers still on the glass (the held one must stay through the others' lifts)
+          await page.evaluate(() => {
+            window.__TL = [];
+            if (window.__TL_ON) return;
+            window.__TL_ON = true;
+            for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+              window.addEventListener(type, (e) => window.__TL.push([type, performance.now(), [...e.touches].map((t) => [t.clientX, t.clientY])]), { capture: true });
+            }
+          });
           await startFrames(page);
           await sleep(150);
+          const logFrom = touch.log.length;
           await touch.start(41, fl.x, fl.y);
           await sleep(300);
+          const holdAt = await page.evaluate(() => performance.now());
           const pressed = await page.evaluate(() => document.querySelector('.cot-touch .freelook')?.getAttribute('aria-pressed'));
           for (const id of [33, 34]) {
             const steps = 6;
@@ -251,6 +274,25 @@ try {
           const end = rows.at(-1);
           const endTrail = end ? deg(wrap(end[2] - end[1])) - t0 : NaN;
           const after = readFrames(rows.filter((r) => r[0] >= liftAt));
+          // the preconditions: without them the case proves nothing, and the run is void
+          const holdRows = rows.filter((r) => r[0] >= holdAt && r[0] < liftAt);
+          const unpressed = holdRows.filter((r) => !r[3]).length;
+          // what the harness sent from the held finger's press to its own lift: every event lists it, and the flick fingers'
+          // lifts (a touchMove left holding it alone, or the old touchEnd) are among them
+          const lift41 = touch.log.findIndex((e, i) => i >= logFrom && e.lifted === 41);
+          const during = touch.log.slice(logFrom, lift41 < 0 ? undefined : lift41);
+          const sentLifts = during.filter((e) => e.lifted !== undefined || (e.type === 'touchMove' && e.ids.length === 1));
+          const sentWithout41 = during.filter((e) => !e.ids.includes(41));
+          const pageEvents = (await page.evaluate(() => window.__TL)).filter((e) => e[1] >= holdAt && e[1] < liftAt);
+          const near = (t) => Math.abs(t[0] - fl.x) < 3 && Math.abs(t[1] - fl.y) < 3;
+          const pageWithout41 = pageEvents.filter((e) => !e[2].some(near));
+          const pre1 = holdRows.length > 10 && unpressed === 0;
+          const pre2 = sentLifts.length >= 2 && sentWithout41.length === 0 && pageEvents.length > 0 && pageWithout41.length === 0;
+          check('battle touch free look (precondition): the button reads pressed at every frame of the hold', pre1,
+            `${holdRows.length - unpressed}/${holdRows.length} frames pressed`);
+          check('battle touch free look (precondition): the held finger is in every touch list while the others lift', pre2,
+            `sent ${during.length - sentWithout41.length}/${during.length} events with it (${sentLifts.length} lifts); the page ${pageEvents.length - pageWithout41.length}/${pageEvents.length} events with a touch on the button`);
+          if (!pre1 || !pre2) check('battle touch free look: VOID (a precondition failed; the checks below prove nothing)', false, control || 'lane');
           check('battle touch free look: the button shows pressed while held', pressed === 'true', `aria-pressed ${pressed}`);
           check('battle touch free look: the cap lifts (trail over 30°)', !!held && held.trailMax > CAP_DEG,
             held ? `trail max ${held.trailMax.toFixed(1)}°, view ${held.viewTurn.toFixed(1)}°` : 'no frames');
