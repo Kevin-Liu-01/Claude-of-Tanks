@@ -5,16 +5,18 @@
  * renders it, padLayout.selftest.mjs checks it.
  *
  * The zones, the same in every mode, mirrored for a left-handed player. (mobile-controls-283; Kevin 2026-12-08: "we
- * dont need this whole top row right? ... make buttons less wide, or not have the ammo in middle") no top strip: Pause
- * and Options stand in the two pads' outer top corners, the link shows only when it is bad; the deck left the middle,
- * so the two pads are wider. Two places for the deck while Kevin picks one (PadDeckPlace):
+ * dont need this whole top row right? ... make buttons less wide, or not have the ammo in middle", then from the stills:
+ * "lets do B except no brake and ammo is above the right joystick area not bottom") no top strip, no middle column and
+ * no brake: the deck is a row over the sight with Options at its outer end, Pause stands in the stick's outer top corner,
+ * the link shows only when it is bad, and the stick takes its zone's whole height (a mode's hold key, Climb, under it).
  *
- *   edge: ┌──────┬──────────────────┬──────────────────┬──────┐   row: ┌──────┬────────────────┬────────────────┬──────┐
- *         │ LEFT │ left thumb:      │ right thumb:     │ DECK │        │ LEFT │ left thumb:    │ right thumb:   │RIGHT │
- *         │ and  │ the stick and    │ the aim area,    │ (the │        │ keys │ the stick and  │ the aim area,  │ keys │
- *         │ RIGHT│ its hold key     │ FIRE             │ edge)│        │      │ its hold key   ├────────────────┤      │
- *         │ keys │                  │                  │      │        │      │                │ DECK (a row)   │      │
- *         └──────┴──────────────────┴──────────────────┴──────┘        └──────┴────────────────┴────────────────┴──────┘
+ *   ┌──────┬──────────────────┬──────────────────┬──────┐
+ *   │ LEFT │ left thumb:      │ DECK (a row)  [⚙]│RIGHT │
+ *   │ keys │ the stick,       ├──────────────────┤ keys │
+ *   │      │ Pause in its     │ right thumb:     │      │
+ *   │      │ corner           │ the aim area,    │      │
+ *   │      │                  │ FIRE and its keys│      │
+ *   └──────┴──────────────────┴──────────────────┴──────┘
  *
  * The desktop says which mode it is in and which of a mode's controls this player has (the status's `m` and `a`,
  * padProtocol.ts); the page lays out that mode's controls and nothing else, so the thumbs never meet a dead key.
@@ -134,7 +136,7 @@ export const PAD_LAYOUTS: Readonly<Record<PadMode, PadModeLayout>> = Object.free
     thumbs: { stick: 'pad.tour.stick', aim: 'pad.aimPad', fire: FIRE },
     left: SURVIVAL,
     right: SYSTEMS,
-    stickKeys: [hold('handbrake', 'handbrake', 'pad.brake')],
+    stickKeys: [],
     fireKeys: SCOPE_KEYS,
     deck: 'shells',
   },
@@ -144,7 +146,7 @@ export const PAD_LAYOUTS: Readonly<Record<PadMode, PadModeLayout>> = Object.free
     thumbs: { stick: 'pad.tour.stick', aim: 'pad.strike.aim', fire: { glyph: 'modeAirSupport', label: 'airSupport.call', hold: 'fire' } },
     left: [],
     right: [cmd('strikeClose', 'strikeClose', 'close', 'airSupport.lower', undefined, { short: 'pad.key.lower' })],
-    stickKeys: [hold('handbrake', 'handbrake', 'pad.brake')],
+    stickKeys: [],
     fireKeys: [tap('zoomIn', 'zoomIn', 'pad.zoomIn'), tap('zoomOut', 'zoomOut', 'pad.zoomOut')],
     deck: STRIKE_NAMES.map((name, n) => cmd(`strike${n + 1}`, 'strikePick', STRIKE_GLYPHS[n]!, name, n)),
   },
@@ -212,18 +214,6 @@ export const PAD_LAYOUTS: Readonly<Record<PadMode, PadModeLayout>> = Object.free
   },
 });
 
-/** (mobile-controls-283) where the deck stands: a column down the fire hand's edge, the right keys joining the left
- *  ones ('edge'), or a row under the aim area, the side columns as they were ('row'). Kevin picks one from the stills;
- *  the other goes. */
-export type PadDeckPlace = 'edge' | 'row';
-export const PAD_DECK_PLACES: readonly PadDeckPlace[] = ['edge', 'row'];
-
-/** The side columns for a deck place: on the edge the deck takes the right column's place, so its keys join the left. */
-export function padColumns(layout: PadModeLayout, place: PadDeckPlace): { left: readonly PadControl[]; right: readonly PadControl[] } {
-  const deck = layout.deck === 'shells' || (Array.isArray(layout.deck) && layout.deck.length > 0);
-  return place === 'edge' && deck ? { left: [...layout.left, ...layout.right], right: [] } : { left: layout.left, right: layout.right };
-}
-
 /** Every optional control's grant bit, in one fixed order (the desktop's `a` mask; padLayout.selftest pins it fits). */
 export const PAD_ACTS = [
   'consumable1', 'consumable2', 'consumable3', 'smoke', 'selfRight', 'autoAim', 'strikeView', 'drone', 'atgm', 'roofGun',
@@ -266,8 +256,6 @@ export interface PadGunInput {
   /** How many keys to seat. */
   readonly count: number;
   readonly hand: 'right' | 'left';
-  /** (mobile-controls-283) the Options key's hit box in the sight's outer top corner: no seat and no reticle under it. */
-  readonly corner?: ZoneRect;
 }
 
 export interface PadGunSeats {
@@ -278,28 +266,23 @@ export interface PadGunSeats {
 }
 
 export function padGunSeats(input: PadGunInput): PadGunSeats {
-  const { w, h, trigger, count, hand, corner } = input;
-  const avoid: ZoneShape[] = corner ? [{ x: (corner.left + corner.right) / 2, y: (corner.top + corner.bottom) / 2,
-    hw: (corner.right - corner.left) / 2, hh: (corner.bottom - corner.top) / 2, round: false }] : [];
+  const { w, h, trigger, count, hand } = input;
   // (mobile-controls-283) seated by their hit boxes (touchHitAreas.ts: square, the drawing plus TOUCH_HIT_PAD) on square
   // rings round FIRE's collar's square, so no two keys' hit boxes, FIRE's included, ever meet: ARC_GAP lies between every
   // two. A square ring keeps the third key in a thumb's reach where a round ring of squares would push it a ring out.
   const anchor: ZoneShape = { x: trigger.x, y: trigger.y, hw: trigger.r, hh: trigger.r, round: false };
   const bounds: ZoneRect = { left: PAD_GUN_MARGIN, top: PAD_GUN_MARGIN, right: w - PAD_GUN_MARGIN, bottom: h - PAD_GUN_MARGIN };
   // up from FIRE, then toward the sight's middle and round under it (0 = right, 90 = up)
-  const hits = squareRingSeats(anchor, PAD_GUN_SEAT + 2 * TOUCH_HIT_PAD, count, 90, hand === 'right' ? 225 : -45, avoid, bounds);
+  const hits = squareRingSeats(anchor, PAD_GUN_SEAT + 2 * TOUCH_HIT_PAD, count, 90, hand === 'right' ? 225 : -45, bounds);
   const seats = hits.map((q) => ({ x: q.x, y: q.y, hw: PAD_GUN_SEAT / 2, hh: PAD_GUN_SEAT / 2, round: true }));
   // the reticle: the bigger free part of the sight, above the cluster or beside it, toward the sight's middle
   const cluster = [anchor, ...hits].map(shapeBox).reduce((a, b) => ({
     left: Math.min(a.left, b.left), top: Math.min(a.top, b.top), right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) }));
   const top = Math.max(0, cluster.top - ARC_GAP);
-  // above the cluster: under the Options key's corner across the sight, or beside that corner from the top
-  const rooms: ZoneRect[] = [{ left: 0, top: corner ? corner.bottom + ARC_GAP : 0, right: w, bottom: top }];
-  if (corner) rooms.push(hand === 'right' ? { left: 0, top: 0, right: Math.max(0, corner.left - ARC_GAP), bottom: top }
-    : { left: Math.min(w, corner.right + ARC_GAP), top: 0, right: w, bottom: top });
-  rooms.push(hand === 'right'
+  // above the cluster across the sight, or beside the cluster toward the sight's middle
+  const rooms: ZoneRect[] = [{ left: 0, top: 0, right: w, bottom: top }, hand === 'right'
     ? { left: 0, top: 0, right: Math.max(0, cluster.left - ARC_GAP), bottom: h }
-    : { left: Math.min(w, cluster.right + ARC_GAP), top: 0, right: w, bottom: h });
+    : { left: Math.min(w, cluster.right + ARC_GAP), top: 0, right: w, bottom: h }];
   const fit = (r: ZoneRect): number => Math.min(r.right - r.left, r.bottom - r.top);
   const room = rooms.reduce((best, r) => (fit(r) > fit(best) ? r : best));
   const room_ = Math.min(PAD_RETICLE_MAX, fit(room) - 2 * PAD_GUN_MARGIN);
@@ -310,9 +293,9 @@ export function padGunSeats(input: PadGunInput): PadGunSeats {
 /** Seat `count` square seats of side `side` on square rings round a square anchor: ring k's centres stand on the square
  *  of half side anchor + ARC_GAP + side / 2 + k (side + ARC_GAP); along a ring the walk goes by the angle from `fromDeg`
  *  toward `toDeg` (the ray's meeting with the ring), and a seat goes at the first angle where it keeps ARC_GAP from the
- *  anchor, every shape to avoid and every seat already set, inside the bounds. */
+ *  anchor and every seat already set, inside the bounds. */
 function squareRingSeats(anchor: ZoneShape, side: number, count: number, fromDeg: number, toDeg: number,
-  avoid: readonly ZoneShape[], bounds: ZoneRect): ZoneShape[] {
+  bounds: ZoneRect): ZoneShape[] {
   const out: ZoneShape[] = [];
   const dir = toDeg >= fromDeg ? 1 : -1;
   const within = (q: ZoneShape): boolean => q.x - q.hw >= bounds.left && q.x + q.hw <= bounds.right && q.y - q.hh >= bounds.top && q.y + q.hh <= bounds.bottom;
@@ -324,7 +307,7 @@ function squareRingSeats(anchor: ZoneShape, side: number, count: number, fromDeg
       const d = half / Math.max(Math.abs(cos), Math.abs(sin));
       const seat: ZoneShape = { x: anchor.x + d * cos, y: anchor.y - d * sin, hw: side / 2, hh: side / 2, round: false };
       if (!within(seat)) continue;
-      if ([anchor, ...avoid, ...out].some((o) => shapesMeet(seat, o, ARC_GAP))) continue;
+      if ([anchor, ...out].some((o) => shapesMeet(seat, o, ARC_GAP))) continue;
       out.push(seat);
     }
   }

@@ -123,14 +123,13 @@ sits on a mono counter. Every control moves by transform alone and shows a press
 it is laid out in five fixed zones, the same in every mode, so a thumb learns where things are once
 (`src/pad/padLayout.ts`):
 
-| LEFT special column | Left thumb | Right thumb | RIGHT edge |
+| LEFT special column | Left thumb | Right thumb | RIGHT special column |
 |---|---|---|---|
-| survival, or the mode's holds; systems join it when the deck takes the right edge | the stick (it floats to where the thumb lands), its hold key, Pause in its top corner | the gunner's sight to drag in, FIRE in its collar, the scope, lock, look and zoom keys round FIRE, Options in its top corner | the deck (the rounds, or the call-ins), or the systems column |
+| survival, or the mode's holds | the stick (it floats to where the thumb lands) over the zone's whole height, Pause in its top corner, a mode's hold key (Climb) under it | over the sight a row: the deck (the rounds, or the call-ins) and Options at its outer end; under it the gunner's sight to drag in, FIRE in its collar, the scope, lock, look and zoom keys round FIRE | systems, or the mode's picks |
 
-Since mobile-controls-283 the deck no longer sits between the thumbs, so both pads are wider. Where it goes is on trial
-until the owner picks: `edge` (the default) stands it as a narrow column on the right edge and moves the right column's
-keys into the left one (`padLayout.ts` `padColumns`); `row` lays it along the bottom of the sight and keeps the right
-column. `cot.pad.deckTrial` in the phone's storage picks it.
+Since mobile-controls-283 the deck no longer sits between the thumbs, so both pads are wider. The owner picked its place
+from stills on 2026-12-08: "lets do B except no brake and ammo is above the right joystick area not bottom". The deck
+is a row over the sight; the tank's Brake is gone (below).
 
 The phone's own battle HUD (mobile-hud-274) keeps the same sides: survival on the left edge, systems on the right.
 
@@ -159,8 +158,14 @@ The phone's own battle HUD (mobile-hud-274) keeps the same sides: survival on th
 - No top strip (mobile-controls-283: the owner asked "we dont need this whole top row right?"). The mode's name and the
   speed are gone; the link speaks only when it is bad: a small amber chip at the top centre for a relayed, slow (a round
   trip over 150 ms), linking or lost link, and on a couch seat its number. A healthy link shows nothing. Pause stands in
-  the drive pad's top outer corner and Options in the sight's, small 44 px keys with the same enlarged hit box as every
-  other key; a drag on either pad never starts on them, and FIRE's keys seat clear of Options' hit box.
+  the drive pad's top outer corner and Options at the deck row's outer end, small 44 px keys with the same enlarged hit
+  box as every other key; a drag on the stick never starts on Pause, and nothing but FIRE and its keys stands in the
+  sight. A sight under 300 px tall (a notched phone's) takes FIRE's 100 px collar, so the reticle keeps its 88 px.
+- No Brake (mobile-controls-283; the owner: "no brake", then "Just drop it"). A tank or the binoculars stop by releasing
+  the stick (a coast) or pulling it against the motion (the full brake force, then reverse); the drive pad takes the
+  strip's height. What it costs: the handbrake's hill-hold. A stopped hull rolls back on grades past the coast's hold
+  (about 13-22° by weight class) unless the thumb keeps a little throttle on, as on the battle's touch HUD, which has no
+  brake either. Climb (the drone, Watch) keeps the strip.
 - Column and deck keys draw a narrow plate (56 px, 52 on a small phone), the glyph over a short word, centred in a cell
   whose whole box is the hit target, so the keys look smaller while the hit areas are as large as before. Each key's
   glyph wears its badge category's hue (`surface-badge`: repair, crew and fire for the consumables; firepower, recon,
@@ -187,7 +192,7 @@ that mode out and nothing else, so no key is dead; a swap ticks the hands once, 
 | drive (forward/back/left/right) | stick | stick (the crew drives on) | stick = fly | none (it flies its orbit) | stick = move the camera | none | stick |
 | aim / look | sight | sight = lay the reticle | sight = look (the drone flies where it looks) | sight = lay the guns | sight = look | none | sight |
 | fire | FIRE (held = auto) | FIRE = CALL | none (the drone is the warhead) | FIRE (held = auto) | none | none | FIRE |
-| handbrake | Brake (hold) | Brake | Climb (hold) | none | Climb (hold, left) | none | Brake |
+| handbrake | none (283: release to coast, pull back to brake) | none | Climb (hold) | none | Climb (hold, left) | none | none |
 | reloadMagazine | Reload* (right) | none | none | none | Descend (hold, left) | none | Reload* |
 | sniperToggle | Scope (lit while in) | none: it would drop the view | none | never: it steps the zoom every frame it reads down | Boost (hold, left) | none | Scope |
 | zoomIn / zoomOut | on FIRE's arc while scoped | on FIRE's arc | none | on FIRE's arc | Slower / Faster | none | on FIRE's arc |

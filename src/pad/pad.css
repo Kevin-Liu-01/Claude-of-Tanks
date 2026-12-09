@@ -1,6 +1,6 @@
 /* The phone controller's page (/pad, docs/PHONE-CONTROLLER.md "Controls"): a tank's control panel held in two hands, in
-   five zones (padLayout.ts): a special column down each edge, the stick under the left thumb, the deck of rounds in the
-   middle, the gunner's sight and the fire button under the right. Its metal, rubber, glass and lamps are the surface-pad
+   its zones (padLayout.ts): a special column down each edge, the stick under the left thumb, the gunner's sight and the
+   fire button under the right with the deck of rounds in a row over it. Its metal, rubber, glass and lamps are the surface-pad
    tokens; the controls move by transform alone (a key's travel, the stick's knob, the reload ring), and a press shows
    at once, with no transition. */
 @import url('../ui/tokens/surface-pad.css');
@@ -37,16 +37,15 @@ html,body.pad-page{margin:0;height:100%;overflow:hidden;overscroll-behavior:none
 .pad-error{min-height:1.4em;margin:0;font-size:var(--fs-13);color:var(--text-danger);}
 
 /* the panel's zones; left-handed mirrors them, so the fire hand is the left. (mobile-controls-283; Kevin 2026-12-08: "we
-   dont need this whole top row right? ... not have the ammo in middle") no top strip and no middle column: the deck
-   stands down the fire hand's edge (edge) or in a row under the sight (row), padLayout.ts PadDeckPlace. Every gap
-   between two controls is --pad-gap, past both hit pads (touchHitAreas.ts: 8 px each), so no two hit boxes meet */
+   dont need this whole top row right? ... not have the ammo in middle", then "lets do B except no brake and ammo is above
+   the right joystick area not bottom") no top strip and no middle column: the deck is a row over the sight, Options at
+   its outer end (padLayout.ts). Every gap between two controls is --pad-gap, past both hit pads (touchHitAreas.ts: 8 px
+   each), so no two hit boxes meet */
 .pad-ctl{--pad-gap:18px;--pad-cell:72px;--pad-cap:56px;position:relative;height:100%;container:pad/inline-size;display:grid;
-  grid-template-columns:auto minmax(150px,1fr) minmax(190px,1.2fr) auto;grid-template-rows:minmax(0,1fr);
-  grid-template-areas:'cl drive gun cr';gap:var(--s3) var(--pad-gap);}
-.pad-ctl[data-hand='left']{grid-template-columns:auto minmax(190px,1.2fr) minmax(150px,1fr) auto;grid-template-areas:'cr gun drive cl';}
-.pad-ctl[data-deck-place='row']{grid-template-rows:minmax(0,1fr) auto;grid-template-areas:'cl drive gun cr' 'cl drive deck cr';}
-.pad-ctl[data-deck-place='row'][data-hand='left']{grid-template-areas:'cr gun drive cl' 'cr deck drive cl';}
-.pad-ctl[data-deck-place='row'][data-deck='off']{grid-template-rows:minmax(0,1fr) 0;row-gap:0;}
+  grid-template-columns:auto minmax(150px,1fr) minmax(190px,1.2fr) auto;grid-template-rows:auto minmax(0,1fr);
+  grid-template-areas:'cl drive top cr' 'cl drive gun cr';gap:var(--s3) var(--pad-gap);}
+.pad-ctl[data-hand='left']{grid-template-columns:auto minmax(190px,1.2fr) minmax(150px,1fr) auto;
+  grid-template-areas:'cr top drive cl' 'cr gun drive cl';}
 
 /* a push-button: a cap standing on the panel, 48 px at least, that drops 2 px under the thumb */
 .pad-key{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-width:48px;min-height:48px;
@@ -73,14 +72,11 @@ html,body.pad-page{margin:0;height:100%;overflow:hidden;overscroll-behavior:none
 .pad-msg{margin:0;color:var(--ink-2);}
 .pad-msg:empty{display:none;}
 .pad-ctl[data-tour] .pad-msg{visibility:hidden;}
-/* Pause in the stick's and Options in the sight's outer top corner: small icon keys; the router gives a touch in their
-   hit box to them, never to the pad under it */
+/* Pause in the stick's outer top corner and Options at the deck row's outer end: small icon keys; the router gives a
+   touch in Pause's hit box to it, never to the stick under it */
 .pad-sq{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;}
-.pad-corner{position:absolute;z-index:1;top:var(--s2);}
-.pad-drive>.pad-corner{left:var(--s2);}
-.pad-gun>.pad-corner{right:var(--s2);}
-.pad-ctl[data-hand='left'] .pad-drive>.pad-corner{left:auto;right:var(--s2);}
-.pad-ctl[data-hand='left'] .pad-gun>.pad-corner{right:auto;left:var(--s2);}
+.pad-corner{position:absolute;z-index:1;top:var(--s2);left:var(--s2);}
+.pad-ctl[data-hand='left'] .pad-corner{left:auto;right:var(--s2);}
 
 /* the special columns down the edges: up to five keys high, a second column beside when a tank carries more */
 .pad-col{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-columns:var(--pad-cell);gap:var(--pad-gap);min-height:0;}
@@ -146,27 +142,21 @@ html,body.pad-page{margin:0;height:100%;overflow:hidden;overscroll-behavior:none
 .pad-ctl[data-stick='off'] .pad-stick{opacity:.3;pointer-events:none;}
 
 /* the deck: the rounds as illuminated keys, the loaded one's lamp lit, its rounds on a counter drum; or the call-ins.
-   (mobile-controls-283) on the edge a column of caps like the side columns; in a row a strip of wide keys under the sight */
-.pad-deck{grid-area:cr;display:flex;flex-direction:column;justify-content:center;gap:var(--pad-gap);width:var(--pad-cell);min-width:0;min-height:0;}
-.pad-ctl[data-deck='off'] .pad-deck{display:none;}
-.pad-ctl[data-deck-place='edge'][data-deck='on'] .pad-col-r{display:none;}
-.pad-deck[data-kind='keys']{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-columns:var(--pad-cell);width:auto;}
-.pad-deck-key{flex:1 1 0;max-height:88px;}
-.pad-shell{flex:1 1 0;max-height:96px;padding:0;}
-.pad-shell .pad-cap{padding:var(--s2) 2px var(--s1);}
-.pad-shell .pad-type{font-size:var(--fs-12);}
-.pad-shell .pad-count{font-size:var(--fs-14);}
-.pad-ctl[data-deck-place='row'] .pad-deck{grid-area:deck;flex-direction:row;width:auto;height:52px;}
-.pad-ctl[data-deck-place='row'] .pad-deck[data-kind='keys']{display:flex;}
-.pad-ctl[data-deck-place='row'] :is(.pad-shell,.pad-deck-key){max-height:none;}
-.pad-ctl[data-deck-place='row'] .pad-deck .pad-cap{flex-direction:row;gap:var(--s2);width:100%;max-width:160px;}
+   (mobile-controls-283) a row of wide keys over the sight, Options at its outer end; a mode without a deck keeps the
+   row for Options alone */
+.pad-top{grid-area:top;display:flex;align-items:center;gap:var(--pad-gap);min-width:0;}
+.pad-ctl[data-hand='left'] .pad-top{flex-direction:row-reverse;}
+.pad-deck{flex:1 1 0;display:flex;gap:var(--pad-gap);min-width:0;height:52px;}
+.pad-ctl[data-deck='off'] .pad-deck{visibility:hidden;}
+.pad-deck-key,.pad-shell{flex:1 1 0;min-width:0;padding:0;}
+.pad-deck .pad-cap{flex-direction:row;gap:var(--s2);width:100%;max-width:160px;}
+.pad-deck-key .pad-word{display:none;}
 /* a round in the row: its glyph beside its type over its count, so three fit a narrow sight's width */
-.pad-ctl[data-deck-place='row'] .pad-shell .pad-cap{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;
+.pad-shell .pad-cap{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;
   justify-content:center;align-items:center;column-gap:var(--s2);row-gap:0;padding:var(--s2) var(--s1) 2px;}
-.pad-ctl[data-deck-place='row'] .pad-shell .cot-i{grid-row:1/3;}
-.pad-ctl[data-deck-place='row'] .pad-shell :is(.pad-type,.pad-count){font-size:var(--fs-13);line-height:1.1;}
-.pad-ctl[data-deck-place='row'] .pad-shell .pad-count{padding:0 var(--s1);}
-.pad-ctl[data-deck-place='row'] .pad-deck-key .pad-word{display:none;}
+.pad-shell .cot-i{grid-row:1/3;}
+.pad-shell :is(.pad-type,.pad-count){font-size:var(--fs-13);line-height:1.1;}
+.pad-shell .pad-count{padding:0 var(--s1);}
 .pad-lamp{position:absolute;left:var(--s2);right:var(--s2);top:5px;height:3px;border-radius:2px;background:var(--pad-lamp-off);}
 .pad-shell[aria-pressed='true']{color:var(--accent-hi);}
 .pad-shell[aria-pressed='true'] .pad-lamp{background:var(--pad-lamp-on);box-shadow:var(--pad-lamp-glow);}
@@ -177,7 +167,10 @@ html,body.pad-page{margin:0;height:100%;overflow:hidden;overscroll-behavior:none
 
 /* the right thumb: the gunner's sight to drag in, the fire button in its turned collar (the ring around it fills as the
    gun loads), and the keys beside it */
-.pad-gun{grid-area:gun;position:relative;min-width:0;min-height:0;}
+.pad-gun{grid-area:gun;position:relative;min-width:0;min-height:0;container:gun/size;}
+/* (mobile-controls-283) a short sight (a notched phone's, under its home bar) takes the small collar, so FIRE and its
+   first key leave the reticle its 88 px (padLayout.selftest.mjs SIGHTS) */
+@container gun (max-height:300px){.pad-trigger{width:100px;height:100px;}}
 .pad-aim{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:var(--s8);border-radius:6px;
   background:var(--pad-sight);box-shadow:var(--pad-well-shadow);touch-action:none;overflow:hidden;}
 /* (mobile-controls-283) the reticle stands in the sight's free part, sized to it (padLayout.ts padGunSeats) */
@@ -250,5 +243,5 @@ html,body.pad-page{margin:0;height:100%;overflow:hidden;overscroll-behavior:none
 /* a narrow panel (a small phone) keeps every key at 48 px: the words step down, the deck drops its glyphs */
 @container pad (max-width:660px){.pad-word{font-size:var(--fs-11);}.pad-shell .cot-i{display:none;}.pad-trigger{width:100px;height:100px;}
   .pad-ctl>*{--pad-cell:64px;--pad-cap:52px;}
-  .pad-ctl[data-deck-place='row'] .pad-deck{height:48px;}}
+  .pad-deck{height:48px;}}
 }
