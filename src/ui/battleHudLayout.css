@@ -929,12 +929,6 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[d
 body[data-cot-battle-layout].cot-touch-layout [data-hint-pulse]{outline:2px solid var(--accent);outline-offset:2px}
 /* the speedometer, read rarely, a smaller dial over the stick in portrait */
 body[data-cot-battle-layout].cot-touch-layout[data-cot-width='phone'][data-cot-orientation='portrait'] .cot-drive{transform:scale(.72);transform-origin:left bottom}
-/* Every battle centre notice on the window's centre line, on both layouts (noticeCentreLine.ts; owner 2026-10-22 on live
-   240: "for example spotting or broken equipment stuff, they are nnot actually centered in screen"): each is placed at
-   50 % and translated back by half its own width (its rules above), and the planners move it only up or down. No other
-   rule sets one aside; a part the player moved in the HUD editor keeps its own place (hudCustomization.css). */
-body[data-cot-battle-layout] :is(.cot-sixth,.cot-alert,.cot-prebattle,.cot-prebattle-rules,.cot-medal-toasts):not([data-hud-positioned]){left:50%;right:auto}
-
 /* mobile-controls-283 (Kevin 2026-12-08: "make they layout a lot cleaner ... move the buttons for stuff into better places";
    docs/MOBILE-CONTROLS.md): a phone's thumb zones, seated by battleHudLayout.ts from touchThumbZones.ts as centres. The right
    thumb's arc round FIRE: the mode's moves (their rules above), then the ammunition, AUTO AIM and SCOPE; the left thumb's
@@ -953,4 +947,9 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:i
    speedometer, read rarely, stands over the left arc rather than in it) */
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-width='phone'][data-cot-orientation='portrait'] .cot-touch .fire:not(.alt){bottom:calc(max(22px,env(safe-area-inset-bottom)) + 16px)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-width='phone'][data-cot-orientation='portrait'] .cot-drive{bottom:var(--hud-drive-bottom,calc(max(16px,env(safe-area-inset-bottom)) + 150px))}
+/* Every battle centre notice on the window's centre line, on both layouts (noticeCentreLine.ts; owner 2026-10-22 on live
+   240: "for example spotting or broken equipment stuff, they are nnot actually centered in screen"): each is placed at
+   50 % and translated back by half its own width (its rules above), and the planners move it only up or down. No other
+   rule sets one aside; a part the player moved in the HUD editor keeps its own place (hudCustomization.css). */
+body[data-cot-battle-layout] :is(.cot-sixth,.cot-alert,.cot-prebattle,.cot-prebattle-rules,.cot-medal-toasts):not([data-hud-positioned]){left:50%;right:auto}
 }
