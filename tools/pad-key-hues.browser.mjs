@@ -13,6 +13,11 @@
 // the plate's colour is the median of a band beside the glyph, the glyph's and the words' the mean of their pixels in the
 // top tenth of contrast against it (the stroke's solid core, past the antialiased edge).
 // --control=ink paints every glyph ink (the hues stood down): "the colour is drawn" must fail on every key.
+// --control=unlift stands pad.css's lift down (the badge hue worn as its token): the crew and fire glyphs must fail 3:1,
+// so the receipt reads what is drawn rather than agreeing with whatever the sheet says.
+// Every cap word is read too: whole (never clipped), at 80% of its size or more (padPage.ts fitWords). The panel with
+// every grant is laid out again in the locale whose longest cap word is longest (read from the catalogs), whose word must
+// show.
 //
 //   node tools/pad-key-hues.browser.mjs [--port=<n>] [--root=<checkout>] [--out=<dir>] [--deck=edge,row] [--control=ink]
 // Exit 0 when every check passes, 1 otherwise.
@@ -22,7 +27,7 @@ import puppeteer from 'puppeteer';
 import { createServer } from 'vite';
 import { launchGuardedBrowser } from './browser-launch.mjs';
 import { PAD_PHONE_UA, padPhoneView } from './pad-pair.mjs';
-import { PAD_ACTS, padActBit } from '../src/pad/padLayout.ts';
+import { PAD_ACTS, PAD_LAYOUTS, padActBit } from '../src/pad/padLayout.ts';
 import { contrastRatio } from '../src/ui/colorVision.ts';
 
 const lane = resolve(new URL('..', import.meta.url).pathname);
@@ -35,6 +40,19 @@ if (!lift) throw new Error('pad.css: no oklch(from var(--key-hue) ...) lift foun
 const port = Number(arg('port', process.env.COT_CAPTURE_PREVIEW_PORT || 5795));
 const decks = arg('deck', 'edge,row').split(',');
 const control = arg('control', '');
+// the locale with the longest cap word (a tank's column keys as a cap names them: short, else label), from the catalogs
+const capKeys = new Set();
+const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') {
+  if (typeof v.label === 'string' && v.send) capKeys.add(v.short ?? v.label); else Object.values(v).forEach(walk); } };
+walk([PAD_LAYOUTS.tank.left, PAD_LAYOUTS.tank.right, PAD_LAYOUTS.tank.deck]); // the capped keys (the thumbs' keys wear no cap)
+const LOCALES = ['en-US', 'zh-CN', 'es', 'ja', 'de', 'pt-BR', 'ru'];
+const longestWord = async (locale) => {
+  const catalog = JSON.parse(await readFile(resolve(lane, `src/ui/i18nCatalog.${locale}.json`), 'utf8'));
+  return [...capKeys].flatMap((key) => String(catalog[key] ?? '').split(/\s+/)).reduce((a, b) => (b.length > a.length ? b : a), '');
+};
+const words = await Promise.all(LOCALES.map(async (locale) => [locale, await longestWord(locale)]));
+const [longLocale, longWord] = words.reduce((a, b) => (b[1].length > a[1].length ? b : a));
+console.log(`the longest cap word: ${longLocale} "${longWord}" (${words.map(([l, w]) => `${l} ${w.length}`).join(', ')})`);
 await mkdir(out, { recursive: true });
 
 const results = [];
@@ -42,6 +60,8 @@ const check = (name, ok, detail = '') => {
   results.push({ name, ok: !!ok, detail });
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}`);
 };
+const runs = [['en-US', null]];
+if (longLocale !== 'en-US') runs.push([longLocale, 'every-grant']);
 const VIEWS = [['landscape', { width: 844, height: 390 }], ['portrait', { width: 390, height: 844 }]];
 // a typical tank's grants, and every grant a tank can carry (every hued key shows)
 const KIT = ['consumable1', 'consumable2', 'consumable3', 'smoke', 'roofGun', 'lights', 'hitboxOverlay', 'autoAim', 'zoomIn', 'zoomOut']
@@ -63,22 +83,25 @@ await server.listen();
 const browser = await launchGuardedBrowser(puppeteer, { headless: true, timeout: 120_000, protocolTimeout: 300_000,
   args: ['--no-sandbox', '--disable-gpu'] }, { label: 'pad-key-hues' });
 try {
-  for (const deck of decks) {
+  for (const [locale, only] of runs) for (const deck of decks) {
     for (const [view, viewport] of VIEWS) {
       const page = await browser.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
       await page.emulate({ userAgent: PAD_PHONE_UA, viewport: padPhoneView(viewport) });
-      await page.evaluateOnNewDocument((place) => { localStorage.setItem('cot.pad.deckTrial', place); }, deck);
+      await page.evaluateOnNewDocument((place, lang) => { localStorage.setItem('cot.pad.deckTrial', place); localStorage.setItem('cot.locale', lang); },
+        deck, locale);
       await page.goto(`http://127.0.0.1:${port}/pad?padDebug=1`, { waitUntil: 'domcontentloaded', timeout: 300_000 });
       await page.waitForFunction(() => typeof window.__COT_PAD_PHONE?.preview === 'function', { timeout: 240_000 });
       if (control === 'ink') await page.addStyleTag({ content: '.pad .pad-key .cot-i{color:var(--ink-2)!important}' });
-      for (const [set, shells, mask] of SETS) {
-        const label = `${deck} ${view} ${set}`;
+      if (control === 'unlift') await page.addStyleTag({ content: '.pad .pad-key[data-hue] .cot-i{color:var(--key-hue)!important}' });
+      const tag = locale === 'en-US' ? '' : `-${locale}`;
+      for (const [set, shells, mask] of SETS.filter(([name]) => !only || name === only)) {
+        const label = `${deck} ${view} ${set}${tag}`;
         await page.evaluate((s) => window.__COT_PAD_PHONE.preview(s), status(shells, mask));
         await new Promise((r) => setTimeout(r, 500));
         const shot = await page.screenshot({ encoding: 'base64' });
-        await writeFile(`${out}/pad-${deck}-${view}-${set}.png`, Buffer.from(shot, 'base64'));
+        await writeFile(`${out}/pad-${deck}-${view}-${set}${tag}.png`, Buffer.from(shot, 'base64'));
         const keys = await page.evaluate(async (b64, liftRule) => {
           const img = new Image();
           img.src = `data:image/png;base64,${b64}`;
@@ -154,7 +177,21 @@ try {
             probe.remove();
             worn[name] = '#' + [...swatch.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v.toString(16).padStart(2, '0')).join('');
           }
-          return { rows, tokenHex, worn };
+          // every cap word as drawn: whole, and its size against its own unfitted size
+          const capWords = [];
+          for (const word of document.querySelectorAll('.pad-cap .pad-word')) {
+            if (!word.checkVisibility({ checkVisibilityCSS: true })) continue;
+            const size = parseFloat(getComputedStyle(word).fontSize);
+            const inline = word.style.fontSize;
+            word.style.removeProperty('font-size');
+            const base = parseFloat(getComputedStyle(word).fontSize);
+            word.style.fontSize = inline;
+            const wr = word.getBoundingClientRect(), cr = word.closest('.pad-cap').getBoundingClientRect();
+            capWords.push({ id: word.closest('[data-id]')?.dataset.id ?? '?', text: word.textContent, oneLine: word.dataset.fit === 'line',
+              size, base, whole: word.scrollWidth <= word.clientWidth + 1 && word.scrollHeight <= word.clientHeight + 1
+                && wr.left >= cr.left - 0.5 && wr.right <= cr.right + 0.5 && wr.bottom <= cr.bottom + 0.5 });
+          }
+          return { rows, tokenHex, worn, capWords };
         }, shot, lift);
         const parse = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
         const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -168,7 +205,12 @@ try {
           check(`${label} ${row.id}: the glyph holds 3:1 on its plate`, row.glyphRatio >= 3, `${row.glyphRatio.toFixed(2)} (${row.glyph} on ${row.plate})`);
           if (row.wordRatio !== null) check(`${label} ${row.id}: its words hold 4.5:1`, row.wordRatio >= 4.5, `${row.wordRatio.toFixed(2)} (${row.words} on ${row.wordPlate})`);
         }
-        await writeFile(`${out}/pad-${deck}-${view}-${set}.json`, JSON.stringify(keys, null, 2));
+        for (const word of keys.capWords) {
+          check(`${label} ${word.id}: its word "${word.text}" is whole, at 80% of its size or more`, word.whole && word.size >= 0.8 * word.base - 0.05,
+            `${word.size.toFixed(1)}/${word.base.toFixed(1)} px, ${word.oneLine ? 'one line' : 'broken'}${word.whole ? '' : ', CLIPPED'}`);
+        }
+        if (locale !== 'en-US') check(`${label}: the longest word shows`, keys.capWords.some((w) => w.text.includes(longWord)), longWord);
+        await writeFile(`${out}/pad-${deck}-${view}-${set}${tag}.json`, JSON.stringify(keys, null, 2));
       }
       if (errors.length) check(`${deck} ${view}: no page errors`, false, errors.slice(0, 3).join(' | '));
       await page.close();
@@ -182,5 +224,13 @@ try {
 }
 await writeFile(`${out}/report.json`, JSON.stringify({ root, control, results }, null, 2));
 const failed = results.filter((r) => !r.ok).length;
+// a control's verdict: what it stood down must fail wherever it is drawn
+const verdict = (what, pick) => {
+  const hits = results.filter((r) => pick(r.name));
+  const ok = hits.length > 0 && hits.every((r) => !r.ok);
+  console.log(`${ok ? 'PASS' : 'FAIL'} control ${control}: ${what} fails on every key (${hits.filter((r) => !r.ok).length}/${hits.length})`);
+};
+if (control === 'ink') verdict('the colour is drawn', (n) => n.includes(': the glyph is drawn in '));
+if (control === 'unlift') verdict('crew and fire 3:1', (n) => /consumable[23]: the glyph holds 3:1/.test(n));
 console.log(`${failed ? 'FAIL' : 'PASS'} pad-key-hues${control ? ` (control ${control})` : ''}: ${results.length - failed}/${results.length}`);
 process.exit(failed ? 1 : 0);
