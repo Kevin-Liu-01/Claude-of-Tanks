@@ -53,6 +53,17 @@ function crowd(evict) {
   assert.ok(B.stats().evictAlpha[0][1] < 0.3);
 }
 
+{ // tiers: a near body still showing outlasts a brighter one beyond 60 m (D4d; the weighting alone traded it away)
+  const B = createSkirtBudget(2);
+  lay(B, 0, 0, 30, 0, 4);       // near: at t = 2.6 about 0.5 of its peak, eroding
+  lay(B, 2.5, 0, 80, 0, 4);     // 80 m: fresh, its weight 1 x 60/80 = 0.75 above the near body's
+  const near = B.shown(0, 2.6, false);
+  assert.ok(near > 0.3 && near < 0.75, `near body ${near.toFixed(2)} of its peak`);
+  lay(B, 2.6, 0, 10);
+  assert.equal(B.evictBirth, 2.5, 'the 80 m body goes, not the near one still showing');
+  assert.equal(B.stats().evictedNearLit, 0);
+}
+
 { // a far birth takes no place from bodies that matter more than it would; a near one still evicts the least of them
   const B = createSkirtBudget(CAP);
   for (let i = 0; i < CAP; i++) lay(B, i * 0.01, 0, 10 + i);   // all near and fresh
@@ -61,6 +72,7 @@ function crowd(evict) {
   assert.ok(lay(B, 0.5, 0, 5) >= 0, 'a near birth is laid even then');
   // every body near and showing: the loss is visible, and the stats say so (D4c's near clause fails on it)
   assert.equal(B.stats().evictedNearLit, 1, `an eviction above ${SKIRT_NEAR_LIT} of its peak within 60 m is counted`);
+  assert.deepEqual(B.stats().nearLitAt, [[0.5, CAP]], 'logged with the near live count that filled the cap');
 }
 
 { // a fresh body still fading in counts as full for importance (it is about to show), and the shift moves its clock

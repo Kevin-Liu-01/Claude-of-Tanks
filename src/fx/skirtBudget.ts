@@ -3,8 +3,11 @@
  * cap. A first-come cap refused the newest birth, so a hull near the camera lost its trail to hulls that spawned first
  * (a 14v14 desert opening refused 226 births within 60 m). Here a birth at the cap evicts the live body with the lowest
  * screen importance: its opacity over its own peak (the media's fade-in and fade-out erosion), times
- * min(1, 60 m / its camera distance): oldest, most faded and farthest first. A birth within 60 m of the camera always
- * takes a place; a farther one only from a body that matters less than it would (else it is refused, a far gap).
+ * min(1, 60 m / its camera distance): oldest, most faded and farthest first. A body within 60 m of the camera still
+ * above 30 % of its own peak goes last of all (D4d: that weighting alone traded 371 such bodies for brighter mid-range
+ * ones); one is evicted only when the cap holds nothing else, and each such instant is logged with the near live
+ * count. A birth within 60 m always takes a place; a farther one only from a body that matters less than it would
+ * (else it is refused, a far gap).
  *
  * No allocation per birth: one scan of the records, O(capacity).
  */
@@ -15,6 +18,8 @@ export const SKIRT_NEAR_M = 60;
 export const SKIRT_NEAR_LIT = 0.3;
 /** How many evicted bodies' opacities the receipts keep. */
 const EVICT_LOG = 512;
+/** How many near-lit eviction instants the receipts keep. */
+const NEAR_LIT_LOG = 256;
 
 const smooth01 = (x: number): number => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
 
@@ -46,7 +51,7 @@ export interface SkirtBudget {
   reset(): void;
   stats(): {
     peak: number; refused: number; evicted: number; evictedNearLit: number; bornBy: number[]; refusedBy: number[];
-    evictedBy: number[]; evictAlpha: [number, number, number][];
+    evictedBy: number[]; evictAlpha: [number, number, number][]; nearLitAt: [number, number][];
   };
 }
 
@@ -58,6 +63,8 @@ export function createSkirtBudget(capacity: number, evict = true): SkirtBudget {
   const slot = new Int32Array(capacity).fill(-1), band = new Uint8Array(capacity);
   const liveBy = [0, 0, 0], bornBy = [0, 0, 0], refusedBy = [0, 0, 0], evictedBy = [0, 0, 0];
   const evictAlpha: [number, number, number][] = [];
+  // each eviction of a near body still showing: [fx s, near live bodies then] (it happens only when they fill the cap)
+  const nearLitAt: [number, number][] = [];
   let liveAt = NaN, liveN = 0, peak = 0, refused = 0, evicted = 0, evictedNearLit = 0;
   const out = { evictSlot: -1, evictBirth: 0 };
 
@@ -79,21 +86,31 @@ export function createSkirtBudget(capacity: number, evict = true): SkirtBudget {
     live(now);
     out.evictSlot = -1;
     const b = skirtBand(camDistM);
-    let at = -1, low = Infinity;
+    // the least important live body: near ones still showing (tier 1) after every other (tier 0)
+    let at = -1, low = Infinity, lowTier = 2, nearLive = 0;
     for (let i = 0; i < capacity; i++) {
-      if (!(death[i] > now)) { at = i; low = -1; break; }
+      if (!(death[i] > now)) { at = i; low = -1; lowTier = -1; break; }
       if (!evict) continue;
-      const w = shown(i, now, true) * reach(Math.hypot(camX - bx[i], camZ - bz[i]));
-      if (w < low) { low = w; at = i; }
+      const d = Math.hypot(camX - bx[i], camZ - bz[i]), s = shown(i, now, true);
+      if (d < SKIRT_NEAR_M) nearLive++;
+      const tier = d < SKIRT_NEAR_M && s > SKIRT_NEAR_LIT ? 1 : 0;
+      const w = s * reach(d);
+      if (tier < lowTier || (tier === lowTier && w < low)) { lowTier = tier; low = w; at = i; }
     }
-    if (low >= 0 && (!evict || at < 0 || (b > 0 && low >= reach(camDistM)))) { refused++; refusedBy[b]++; return -1; }
+    if (low >= 0 && (!evict || at < 0 || (b > 0 && (lowTier > 0 || low >= reach(camDistM))))) {
+      refused++; refusedBy[b]++; return -1;
+    }
     bornBy[b]++;
     if (low < 0) { liveN++; liveBy[b]++; return at; }
     // the evicted body: its band and opacity now (over its own peak, absolute)
     const eb = skirtBand(Math.hypot(camX - bx[at], camZ - bz[at]));
     const rel = shown(at, now, false);
     evicted++; evictedBy[eb]++;
-    if (eb === 0 && rel > SKIRT_NEAR_LIT) evictedNearLit++;
+    if (eb === 0 && rel > SKIRT_NEAR_LIT) {
+      evictedNearLit++;
+      if (nearLitAt.length >= NEAR_LIT_LOG) nearLitAt.shift();
+      nearLitAt.push([now, nearLive]);
+    }
     if (evictAlpha.length >= EVICT_LOG) evictAlpha.shift();
     evictAlpha.push([eb, rel, rel * dens[at]]);
     out.evictSlot = slot[at]; out.evictBirth = birthT[at];
@@ -122,10 +139,12 @@ export function createSkirtBudget(capacity: number, evict = true): SkirtBudget {
     reset() {
       death.fill(0); slot.fill(-1); liveAt = NaN; liveN = 0; peak = 0; refused = 0; evicted = 0; evictedNearLit = 0;
       liveBy.fill(0); bornBy.fill(0); refusedBy.fill(0); evictedBy.fill(0); evictAlpha.length = 0;
+      nearLitAt.length = 0;
     },
     stats: () => ({
       peak, refused, evicted, evictedNearLit, bornBy: [...bornBy], refusedBy: [...refusedBy], evictedBy: [...evictedBy],
       evictAlpha: evictAlpha.map((e) => [e[0], +e[1].toFixed(3), +e[2].toFixed(3)] as [number, number, number]),
+      nearLitAt: nearLitAt.map((e) => [+e[0].toFixed(2), e[1]] as [number, number]),
     }),
   };
 }
