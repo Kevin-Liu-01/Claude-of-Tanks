@@ -204,11 +204,6 @@ export function mantletFaceZ(turretG: THREE.Object3D, gunG: THREE.Object3D, reco
   return Math.min(1.6, Math.max(0.15, faces[faces.length >> 1]!));
 }
 
-function isInside(object: THREE.Object3D, ancestor: THREE.Object3D): boolean {
-  for (let o: THREE.Object3D | null = object.parent; o; o = o.parent) if (o === ancestor) return true;
-  return false;
-}
-
 export interface FittedSwordBlade {
   readonly blade: THREE.Group;
   /** The guard and grip, seated in the mount (never slid), and the mantlet face z they sit at. */

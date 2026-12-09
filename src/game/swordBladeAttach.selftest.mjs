@@ -20,6 +20,7 @@ import { bladeSamples, createBladeState } from '../sim/swordBlades.ts';
 import { movePose } from '../sim/swordMoves.ts';
 import { syncSwordBlade, armSwordBlade } from './swordBladeVisual.ts';
 import { SWORD_TANKS_SWORD as RULES } from '../sim/matchRuleset.ts';
+import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 
 const HULLS = ['m1a1_abrams_hc', 'm1a2_abrams_sepv3', 't90am', 't72b3', 't80u', 'leo2a6', 'k1a1', 'strv103b', 'jpz_e100'];
 const DEG = Math.PI / 180;
@@ -154,6 +155,7 @@ for (const id of HULLS) {
     worst = Math.max(worst, Math.abs(p.reach));
   }
   summary.push(`${id}${roofPost ? ' (roof post)' : ''}: face ${face?.toFixed(2) ?? '-'} m, guard at ${t.fitted.faceZ.toFixed(2)} m, grip back ${gripBack.toFixed(2)} m, ${POSES.length} poses to ${worst.toFixed(2)} m reach`);
+  await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
 
   if (id === 't80u' || id === 'm1a1_abrams_hc') {
     // control: the old face (1.2 m, the shadow proxy's) leaves the grip out in front of this mantlet

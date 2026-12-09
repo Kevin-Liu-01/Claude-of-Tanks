@@ -5,8 +5,6 @@ import type { RuntimeValue } from '../runtimeTypes.ts';
 import { couchSeatsActive, type EventBus } from './stateCore.ts';
 import type { BattleClientAccess } from './battleClientAccess.ts';
 import type { ActionId } from './input.ts';
-import { swordLean } from '../sim/swordMoves.ts';
-import type { SwordRules } from '../sim/swordRules.ts';
 import {
   BATTLE_CONSUMABLES_EVENT, battleConsumableGate, consumableSpecFor, loadConsumables,
 } from './consumableLoadout.ts';
@@ -123,8 +121,9 @@ interface PlayerBattleActionsOptions<TEntity extends BattleActionEntity> {
    *  (sim/matchRuleset.ts SCUTTLE_HOLD_S): a port, so the policy stays free of the sim. Absent: no scuttle. */
   scuttle?: { readonly bit: number; readonly holdS: number };
   /** Sword Tanks (sword-combos-283): the light and heavy attacks' action bits (sim/playerActions.ts SWORD_LIGHT,
-   *  SWORD_HEAVY): a port, so the policy stays free of the sim. Absent: the mode's clicks do nothing. */
-  sword?: { readonly light: number; readonly heavy: number };
+   *  SWORD_HEAVY) and the lean the drive holds (sim/swordMoves.ts swordLean over the battle's rules, the step's own
+   *  read): ports, so the policy stays free of the sim. Absent: the mode's clicks do nothing. */
+  sword?: { readonly light: number; readonly heavy: number; lean(throttle: number, steer: number): number };
   /** A simulation write the handlers make outside `rules`, for the battle's recording (game/replay/seatActions.ts). */
   recordSeatWrite?(kind: string, args: number[]): void;
 }
@@ -313,10 +312,8 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
     if (!player || !sword) return;
     if (network.isActive()) {
       network.queueAction(heavy ? 'swordHeavy' : 'swordLight');
-      // online the own blade swings at the press (game/swordMovePresenter.ts), the lean the drive held (sim/swordMoves.ts
-      // swordLean, the step's own read): 1 light, 2 heavy
-      const rules = game.ruleset?.sword as SwordRules | null | undefined;
-      const lean = rules ? swordLean(rules, player.input.throttle ?? 0, player.input.steer ?? 0) : 0;
+      // online the own blade swings at the press (game/swordMovePresenter.ts), the lean the drive held: 1 light, 2 heavy
+      const lean = sword.lean(player.input.throttle ?? 0, player.input.steer ?? 0);
       bus.emit('ui:swordPress', { press: heavy ? 2 : 1, lean });
     } else player.input.actionBits = (player.input.actionBits ?? 0) | (heavy ? sword.heavy : sword.light);
   };

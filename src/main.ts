@@ -303,6 +303,7 @@ import { soloRosterPlan } from './game/soloRosterPlan.ts';
 import { AIR_STRIKE_KINDS, AIR_SUPPORT_RULES, deathsAreFinal, matchRulesetFor, modeLaunchesDrones, SCUTTLE_HOLD_S, terrainVariantFor } from './sim/matchRuleset.ts';
 import { trainingRulesFor } from './sim/trainingGround.ts';
 import { AIR_STRIKE_BITS, PLAYER_ACTION_BITS } from './sim/playerActions.ts';
+import { swordLean } from './sim/swordMoves.ts';
 import { strikeCallBlocker } from './sim/strikeCall.ts';
 import { normalizeGameMode } from './sim/gameModeCatalog.ts';
 import { teamNationsFlags } from './sim/teamNations.ts';
@@ -2763,7 +2764,8 @@ playerBattleActions = createPlayerBattleActions({
   // (death-flow-275 R7) hold the scuttle key to destroy the tank
   scuttle: { bit: PLAYER_ACTION_BITS.SCUTTLE, holdS: SCUTTLE_HOLD_S },
   // (sword-combos-283) Sword Tanks' light and heavy attacks
-  sword: { light: PLAYER_ACTION_BITS.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS.SWORD_HEAVY },
+  sword: { light: PLAYER_ACTION_BITS.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS.SWORD_HEAVY,
+    lean: (throttle, steer) => { const rules = game.ruleset?.sword; return rules ? swordLean(rules, throttle, steer) : 0; } },
   strikes: { kinds: AIR_STRIKE_KINDS, bit: (kind) => AIR_STRIKE_BITS[kind],
     blocker: (air, kind, rangeM) => strikeCallBlocker(AIR_SUPPORT_RULES, air, kind, rangeM) },
   rules: replayRecorder.wrapRules({

@@ -64,6 +64,7 @@ import type { CollisionRecord } from '../../world/collision.ts';
 import type { ObstacleIdentity } from './authorityObstacles.ts';
 import { modeEndReport } from '../../sim/modeEndReport.ts';
 import { markFreeFallStore } from '../../fx/freeFallStores.ts';
+import { rulesetFromWire } from '../rulesetWire.ts';
 
 type RuntimeValue = {} | null | undefined;
 
@@ -188,12 +189,8 @@ export interface PresentationGameState {
  * else the mode's own table (a fixture's placeholder, a build whose table disagrees on the mode).
  */
 function rulesetFromWelcome(json: string, mode: RuntimeValue): MatchRuleset {
-  const id = normalizeGameMode(mode);
-  try {
-    const parsed = JSON.parse(json) as { mode?: unknown } | null;
-    if (parsed && typeof parsed === 'object' && parsed.mode === id) return parsed as MatchRuleset;
-  } catch { /* not a ruleset */ }
-  return matchRulesetFor(id);
+  // the mode's own tables put back (../rulesetWire.ts: the host leaves them out of the capped string)
+  return rulesetFromWire(json, mode) ?? matchRulesetFor(normalizeGameMode(mode));
 }
 
 export interface EventBus {

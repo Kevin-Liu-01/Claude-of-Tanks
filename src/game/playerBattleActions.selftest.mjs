@@ -4,6 +4,7 @@ import { createPlayerBattleActions } from './playerBattleActions.ts';
 import { createBus } from './stateCore.ts';
 import { AIR_STRIKE_KINDS, couchRulesetFor, matchRulesetFor, rulesetUnlimitedFor } from '../sim/matchRuleset.ts';
 import { AIR_STRIKE_BITS, PLAYER_ACTION_BITS } from '../sim/playerActions.ts';
+import { swordLean } from '../sim/swordMoves.ts';
 
 function createInput() {
   const handlers = new Map();
@@ -173,7 +174,8 @@ const actions = createPlayerBattleActions({
   input,
   rules,
   strikes: { kinds: AIR_STRIKE_KINDS, bit: (kind) => AIR_STRIKE_BITS[kind], blocker: () => null },
-  sword: { light: PLAYER_ACTION_BITS.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS.SWORD_HEAVY },
+  sword: { light: PLAYER_ACTION_BITS.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS.SWORD_HEAVY,
+    lean: (throttle, steer) => (game.ruleset?.sword ? swordLean(game.ruleset.sword, throttle, steer) : 0) },
   isSettingsOpen: () => settingsOpen,
   network: {
     isActive: () => networkActive,
@@ -513,8 +515,8 @@ game.ruleset = null;
   const call = main.slice(start, main.indexOf('\n});', start));
   assert.deepEqual(call.match(/\brulesetUnlimitedFor\b[^,\n]*/g), ['rulesetUnlimitedFor: battleClientAccess.rulesetUnlimitedFor'],
     'main.ts passes battleClientAccess.rulesetUnlimitedFor, and nothing else, as the actions\' unlimited read');
-  assert.match(call, /sword: \{ light: PLAYER_ACTION_BITS\.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS\.SWORD_HEAVY \}/,
-    'main.ts hands the actions Sword Tanks\' press bits (sword-combos-283)');
+  assert.match(call, /sword: \{ light: PLAYER_ACTION_BITS\.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS\.SWORD_HEAVY,\s*lean: \(throttle, steer\) => \{ const rules = game\.ruleset\?\.sword; return rules \? swordLean\(rules, throttle, steer\) : 0; \} \}/,
+    'main.ts hands the actions Sword Tanks\' press bits and the lean read (sword-combos-283)');
   assert.match(main, /const \{\s*battleClient: battleClientAccess,[^}]*\} = createCombatAimComposition\(/,
     'main.ts takes its battle client access from the combat aim composition');
   assert.match(composition, /const battleClient = createBattleClientAccess\(/);

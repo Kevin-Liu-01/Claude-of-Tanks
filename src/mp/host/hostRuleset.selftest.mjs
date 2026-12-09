@@ -7,6 +7,7 @@ import { hostRulesetFor } from './hostRuleset.ts';
 import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 import { GAME_MODE_IDS } from '../../sim/matchModes.ts';
 import { MAX_RULESET_JSON_BYTES } from '../wire/constants.ts';
+import { rulesetFromWire, rulesetToWire } from '../rulesetWire.ts';
 import { CAMPAIGN_OPERATIONS } from '../../game/campaignOperations.ts';
 import { createHostPortPair } from './hostProtocol.ts';
 import { createMatchHostCore } from './matchHostCore.ts';
@@ -105,7 +106,9 @@ const arrangement = { allies: null, enemies: null, waveSize: null, enemyNation: 
 }
 
 // ---- every table the host can name fits the WELCOME's ruleset string (gameplay-modes-228 round 3, the critic's E-R2-6:
-// the doctrine tables took the largest mode from 885 to 2099 bytes of MAX_RULESET_JSON_BYTES; the codec throws past it)
+// the doctrine tables took the largest mode from 885 to 2099 bytes of MAX_RULESET_JSON_BYTES; the codec throws past it;
+// sword-combos-283: Sword Tanks' blade table alone is four times the cap, so the string leaves a mode's own tables home,
+// mp/rulesetWire.ts)
 let widest = { bytes: 0, label: '' };
 {
   const arrangements = [null,
@@ -115,7 +118,11 @@ let widest = { bytes: 0, label: '' };
   ];
   const operations = [null, ...CAMPAIGN_OPERATIONS.map((operation) => operation.id)];
   for (const mode of GAME_MODE_IDS) for (const arrangement of arrangements) for (const operation of mode === 'frontline_assault' ? operations : [null]) {
-    const bytes = Buffer.byteLength(JSON.stringify(hostRulesetFor(mode, arrangement, operation)), 'utf8');
+    const ruleset = hostRulesetFor(mode, arrangement, operation);
+    const wire = rulesetToWire(ruleset);
+    const bytes = Buffer.byteLength(wire, 'utf8');
+    // (sword-combos-283) the string leaves the mode's own tables home and the client puts them back: nothing lost
+    assert.deepEqual(rulesetFromWire(wire, mode), JSON.parse(JSON.stringify(ruleset)), `${mode} ${JSON.stringify(arrangement)} ${operation ?? ''}: the WELCOME's ruleset comes back whole`);
     if (bytes > widest.bytes) widest = { bytes, label: `${mode} ${JSON.stringify(arrangement)} ${operation ?? ''}` };
     assert.ok(bytes <= MAX_RULESET_JSON_BYTES, `${mode} ${JSON.stringify(arrangement)} ${operation ?? ''}: ${bytes} B of the WELCOME's ${MAX_RULESET_JSON_BYTES}`);
   }

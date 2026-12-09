@@ -97,7 +97,7 @@ export interface BladeStrike {
   move: string;
   step: number;
   /** The attacker's hit streak this strike priced at (0 the first; SwordRules.streak): the raw count, never capped (it
-   *  can read 6 or more); its effects (damage, hit-stop, the look in game/swordStreakLook.ts) clamp at the cap, 5. */
+   *  can read 6 or more); its effects (damage, hit-stop, the look in fx/swordStreakLook.ts) clamp at the cap, 5. */
   streak: number;
   /** The module the strike damaged (criticals on), and its stage after, or null. */
   module: ModuleId | null;
@@ -253,7 +253,7 @@ function zoneOf(hit: ArmorPlateIntersection, hullYaw: number, hullPitch: number,
 export function bladeShare(rules: SwordRules, speedMps: number, zone: BladeZone, power = 1): number {
   if (!(speedMps > rules.floorMps) || !(power > 0)) return 0;
   const over = (speedMps - rules.floorMps) / rules.spanMps;
-  const scaled = rules.speedExponent === 1 ? over : over ** rules.speedExponent;
+  const scaled = rules.speedExponent === 1 ? over : detMath.pow(over, rules.speedExponent);
   return Math.min(rules.maxShare, rules.baseShare * scaled * rules.zones[zone] * power);
 }
 
