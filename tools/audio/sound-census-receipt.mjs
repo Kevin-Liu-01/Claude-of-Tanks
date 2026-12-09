@@ -5,11 +5,10 @@
 // hears. After each action it reads what the engine started: the voice pool's started voices (__COT_AUDIO.sfxLog) and the
 // aerial and motor rigs' loops (__COT_AUDIO.rigLog), and holds each expected recording to having started.
 //
-//   node tools/audio/sound-census-receipt.mjs [--families=a,b] [--mute=<sfx id>] [--out=DIR] [--dry]
+//   node tools/audio/sound-census-receipt.mjs [--families=a,b] [--mute=<sfx id>[,<sfx id>...]] [--out=DIR]
 //
 // --mute=<id> is the control: the page's requests for that recording's files are refused, so it never decodes and never
-// starts; the family that expects it must fail. --dry runs the same steps without the lock (a harness check, never a
-// receipt). The dev server binds the capture slot's port block (tools/capture-ports.mjs): port 0, OS-assigned, while the
+// starts; the family that expects it must fail. Every run holds the lock, a harness check included. The dev server binds the capture slot's port block (tools/capture-ports.mjs): port 0, OS-assigned, while the
 // run warms outside a hold. Writes DIR/sound-census-receipt.json; exit 0 only when every expected recording started.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -24,8 +23,9 @@ import { CONSUMABLE_CUE } from '../../src/audio/actionSounds.ts';
 
 const argv = process.argv.slice(2);
 const arg = (name, fallback = null) => argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
-const dry = argv.includes('--dry');
+// --mute=a,b,...: each listed recording refused (the control: one id a family, and every family must then fail on it)
 const mute = arg('mute');
+const muted = mute ? mute.split(',') : [];
 const out = path.resolve(arg('out', path.join(process.env.HOME, 'cot-lanes/sfx-coverage-283/evidence/s2')));
 const SEED = 283;
 const MAP = 'airfield';
@@ -74,15 +74,34 @@ const stageItemPage = (item) => {
   if (item === 'smoke_reload' && c.auxiliary) c.auxiliary.smokeCharges = 0;
   return { items: [...p.consumables.items] };
 };
-const firePage = (on) => { window.__DEBUG.game.player.input.fire = on; return true; };
+/** The gun's trigger as the frame input reads it (playerFrameInput's forceFire: input.fire itself is rewritten each frame). */
+const firePage = (on) => { window.__DEBUG.flags.forceFire = on; return true; };
+/** The bus moments a failed scene is explained by (what the press reached), logged from the warm on. */
+const WATCHED = ['tank:jump', 'tank:turbo', 'tank:thrust', 'tank:airSpin', 'ui:selfRight', 'ui:modeMoves', 'ui:aerialVision',
+  'ui:visionChanged', 'ui:atgmToggle', 'ui:shellSelect', 'ui:shellSelected', 'ui:shellSelectionChanged', 'ui:magazineReload',
+  'ui:magazineReloadStarted', 'ui:magazineReloadDenied', 'ui:actionRefused', 'ui:specialActionResult', 'shell:fired'];
+const watchPage = (names) => {
+  const log = window.__S2EV = [];
+  for (const name of names) window.__DEBUG.bus.on(name, (e) => { log.push({ e: name, p: JSON.stringify(e ?? null).slice(0, 90) }); if (log.length > 400) log.shift(); });
+};
 
 // ------------------------------------------------------------------------------------------------ the families
 const key = async (page, code, holdMs = 70) => { await page.keyboard.down(code); await sleep(holdMs); await page.keyboard.up(code); };
-const fire = async (page) => { await page.evaluate(firePage, true); await sleep(160); await page.evaluate(firePage, false); };
 const waitFor = (page, fn, timeout) => page.waitForFunction(fn, { timeout, polling: 100 }).then(() => true, () => false);
+/** One pull of the trigger once the gun is loaded (a held trigger is full-auto: 300 ms is one round, or one salvo). */
+const fire = async (page) => {
+  await waitFor(page, () => { const c = window.__DEBUG.game.player.combat; return !((c.gunReload || c.reload)?.t > 0); }, 20_000);
+  await page.evaluate(firePage, true); await sleep(300); await page.evaluate(firePage, false);
+};
 
-/** A scene: what it does, which recordings must start (each inner list: any one of them), which are owed (not asserted). */
-const scene = (name, expect, act, waitMs = 1500, pending = []) => ({ name, expect, act, waitMs, pending });
+/** A scene: what it does, which recordings must start (each inner list: any one of them), and what is staged before
+ *  its mark (`prep`: a press whose own sound is not the scene's). */
+const scene = (name, expect, act, waitMs = 1500, prep = null) => ({ name, expect, act, waitMs, prep });
+/** The cannon round chosen (the slot after the guided one), so Q has the missile to choose. */
+const cannonRoundPage = () => {
+  const p = window.__DEBUG.game.player, shells = p.spec.gun.shells;
+  return { slot: p.combat.shellSlot, guided: shells[p.combat.shellSlot]?.guided === true, cannon: shells.findIndex((s) => !s.guided) };
+};
 
 const FAMILIES = {
   equipment: { mode: 'standard', spec: 'm1a1_abrams_hc', scenes: [
@@ -100,34 +119,46 @@ const FAMILIES = {
   drum: { mode: 'standard', spec: 'leclerc_s2', scenes: [
     scene('magazine refilled after a shot (C)', [['drum_reload']], async (p) => { await fire(p); await sleep(2500); await key(p, 'KeyC'); }, 2000),
   ] },
-  missile: { mode: 'standard', spec: 'm551_sheridan', scenes: [
-    scene('guided missile chosen (Q)', [[...SHELL_SELECT, 'missile_mode']], (p) => key(p, 'KeyQ'), 1500),
-    scene('guided missile fired: its motor heard in flight', [['missile_flight_loop']], async (p) => {
-      await waitFor(p, () => !(window.__DEBUG.game.player.combat.reload > 0), 20_000);
-      await fire(p);
-    }, 2500),
+  // the TTS: a cannon round to leave (the Sheridan's one round is its missile, so Q has nothing to toggle)
+  missile: { mode: 'standard', spec: 'm551a1_tts', scenes: [
+    scene('guided missile chosen (Q)', [[...SHELL_SELECT, 'missile_mode']], (p) => key(p, 'KeyQ'), 1500, async (p) => {
+      const at = await p.evaluate(cannonRoundPage);
+      if (at.guided && at.cannon >= 0) { await key(p, `Digit${at.cannon + 1}`); await sleep(900); }
+    }),
+    scene('guided missile fired: its motor heard in flight', [['missile_flight_loop']], fire, 2500, async (p) => {
+      if (!(await p.evaluate(cannonRoundPage)).guided) { await key(p, 'KeyQ'); await sleep(900); }
+    }),
   ] },
   rocket: { mode: 'standard', spec: 'tos1a_tagil', scenes: [
     scene('salvo fired: each rocket away and its motor heard in flight', [['rocket_launch'], ['rocket_flight_loop']], fire, 3000),
   ] },
   boost: { mode: 'turbo_ball', spec: 'm1a1_abrams_hc', scenes: [
     scene('jump (F)', [['rocket_jump']], (p) => key(p, 'KeyF'), 1200),
-    scene('boosts in the air (F at the apex, A+F)', [['thruster_burn', 'thruster_puff']], async (p) => {
-      await waitFor(p, () => window.__DEBUG.game.player.state._ride.v <= 0 || window.__DEBUG.game.player.state.grounded, 8000);
+    // F in flight is a boost (sim/modeMoves.ts pressSelfRight): a fresh jump, then F while the hull is off the ground
+    scene('boost in the air (F, then F in flight)', [['thruster_burn', 'thruster_puff']], async (p) => {
+      await waitFor(p, () => window.__DEBUG.game.player.state.grounded !== false, 15_000);
+      await sleep(800);
       await key(p, 'KeyF');
-      await sleep(500);
-      await p.keyboard.down('KeyA'); await sleep(90); await key(p, 'KeyF'); await p.keyboard.up('KeyA');
+      if (!(await waitFor(p, () => window.__DEBUG.game.player.state.grounded === false, 3000))) throw new Error('the jump never left the ground');
+      await sleep(200);
+      await key(p, 'KeyF');
     }, 1500),
     scene('Turbo (Z)', [['rocket_turbo']], async (p) => {
       await waitFor(p, () => window.__DEBUG.game.player.state.grounded, 15_000);
       await sleep(800);
       await key(p, 'KeyZ');
     }, 1200),
-    scene('Turbo recharged', [['boost_ready']], async () => {}, 30_000),
+    scene('Turbo recharged', [['boost_ready']], async () => {}, 8000),
   ] },
   drone: { mode: 'drone', spec: 'm1a1_abrams_hc', scenes: [
     scene('drone launched (V)', [['drone_spinup']], (p) => key(p, 'KeyV'), 4000),
-    scene('sensor view changed (I)', [['camera_mode_switch']], (p) => key(p, 'KeyI'), 1200),
+    // the feed's view switch takes I once the drone's feed is up and its thermal view is ready (ui/aerialHud.ts)
+    scene('sensor view changed (I)', [['camera_mode_switch']], async (p) => {
+      const ready = await waitFor(p, () => { const b = document.querySelector('.cot-flight-hud .flight-view-switch');
+        return !!b && b.closest('.cot-flight-hud').hidden === false && !b.disabled; }, 20_000);
+      if (!ready) throw new Error('the feed view switch never enabled');
+      await key(p, 'KeyI');
+    }, 1200),
     scene('drone recalled (V), then docked', [['drone_recall'], ['drone_dock']], (p) => key(p, 'KeyV'), 20_000),
   ] },
   gunship: { mode: 'ac130', spec: 'm1a1_abrams_hc', scenes: [
@@ -142,7 +173,7 @@ const FAMILIES = {
 // ------------------------------------------------------------------------------------------------ the run
 const only = arg('families')?.split(',');
 const tags = Object.keys(FAMILIES).filter((tag) => !only || only.includes(tag));
-const receipt = { root, seed: SEED, map: MAP, mute, dry, families: {}, errors: {} };
+const receipt = { root, seed: SEED, map: MAP, mute, families: {}, errors: {} };
 const writeReceipt = () => writeFileSync(path.join(out, 'sound-census-receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`);
 process.on('exit', () => { try { writeReceipt(); } catch { /* the report is best effort on exit */ } });
 
@@ -171,8 +202,8 @@ async function warmFamily(tag, port) {
   }, SEED);
   if (mute) {
     await page.setRequestInterception(true);
-    const refused = new RegExp(`/audio/sfx/[^/]+/${mute}_\\d+\\.webm`);
-    page.on('request', (request) => (refused.test(request.url()) ? request.abort() : request.continue()));
+    const refused = (url) => muted.some((id) => new RegExp(`/audio/sfx/[^/]+/${id}_\\d+\\.webm`).test(url));
+    page.on('request', (request) => (refused(request.url()) ? request.abort() : request.continue()));
   }
   page.on('pageerror', (error) => errors.push(String(error?.message ?? error).slice(0, 400)));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text().slice(0, 400)); });
@@ -183,6 +214,7 @@ async function warmFamily(tag, port) {
       // every recording the family expects decoded before the hold (a muted one fails here, and never starts)
       const ids = [...new Set(spec.scenes.flatMap((s) => s.expect.flat()))];
       await p.evaluate((list) => window.__COT_AUDIO.preload(list), ids).catch(() => {});
+      await p.evaluate(watchPage, WATCHED);
     },
   });
   await rewarmPage(page);
@@ -196,13 +228,25 @@ async function runFamily(tag, page, signal) {
   await sleep(600);
   for (const s of family.scenes) {
     if (signal.aborted) break;
+    if (s.prep) await s.prep(page);
     const mark = await page.evaluate(markPage);
+    const evMark = await page.evaluate(() => window.__S2EV.length);
     let error = null;
     try { await s.act(page); } catch (e) { error = String(e?.message ?? e).slice(0, 300); }
-    await sleep(s.waitMs);
-    const started = await page.evaluate(startedPage, mark);
+    // the pool's log keeps its last 256 starts, a busy fight's few seconds: read it as the scene runs, not once at its end
+    const heard = new Set(await page.evaluate(startedPage, mark));
+    for (const until = Date.now() + s.waitMs; Date.now() < until;) {
+      await sleep(Math.min(400, Math.max(0, until - Date.now())));
+      for (const id of await page.evaluate(startedPage, mark)) heard.add(id);
+    }
+    const started = [...heard];
+    const events = await page.evaluate((n) => window.__S2EV.slice(n).filter((x) => x.e !== 'shell:fired' || x.p.includes('"isPlayer":true')), evMark);
+    // why an expected recording did not start: the pool's refusals of it, and the audio's own battle state
+    const wanted = s.expect.flat();
+    const refused = await page.evaluate((m, ids) => (window.__COT_AUDIO.sfxRefused ?? []).filter((e) => e.t >= m.t - 0.02 && ids.includes(e.n)), mark, wanted);
+    const audio = await page.evaluate(() => { const b = window.__COT_AUDIO.battleState(); return { phase: b.phase, over: b.over, voices: window.__COT_AUDIO.activeVoices(), listener: window.__COT_AUDIO.listenerState().kind }; });
     const missing = s.expect.filter((group) => !group.some((id) => started.includes(id))).map((group) => group.join('|'));
-    record.scenes.push({ name: s.name, pass: missing.length === 0 && !error, missing, started: [...new Set(started)], error });
+    record.scenes.push({ name: s.name, pass: missing.length === 0 && !error, missing, started: [...new Set(started)], error, events, refused, audio });
   }
 }
 
@@ -213,14 +257,9 @@ try {
     let warmed = null;
     const warm = async () => (warmed = await warmFamily(tag, port), { pages: [warmed.page], close: async () => { await warmed.browser.close(); } });
     const shoot = ({ signal }) => runFamily(tag, warmed.page, signal);
-    if (dry) {
-      const session = await warm();
-      try { await shoot({ signal: new AbortController().signal }); } finally { await session.close(); }
-    } else {
-      // one hold a family, released between them (Main 2026-12-08: the second render slot is shared)
-      await runWarmHold({ label: `sound-census-${tag}`, lockClass: 'render', place: `sfx-coverage-283-s2-${tag}`, maxFrozenMinutes: 20,
-        warm, shoot });
-    }
+    // one hold a family, released between them (Main 2026-12-08: the second render slot is shared)
+    await runWarmHold({ label: `sound-census-${tag}`, lockClass: 'render', place: `sfx-coverage-283-s2-${tag}`, maxFrozenMinutes: 20,
+      warm, shoot });
     writeReceipt();
   }
 } finally {
@@ -232,5 +271,13 @@ const failed = scenes.filter((s) => !s.pass);
 receipt.verdict = failed.length ? 'FAIL' : 'PASS';
 writeReceipt();
 for (const s of scenes) console.log(`${s.pass ? 'PASS' : 'FAIL'} ${s.tag.padEnd(9)} ${s.name}${s.pass ? '' : ` — missing ${s.missing.join(', ')}${s.error ? ` (${s.error})` : ''}`}`);
-console.log(`sound-census-receipt: ${scenes.length - failed.length}/${scenes.length} scenes${mute ? ` (control: ${mute} muted)` : ''} — ${receipt.verdict}${dry ? ' (dry: not a receipt)' : ''}`);
+console.log(`sound-census-receipt: ${scenes.length - failed.length}/${scenes.length} scenes${mute ? ` (control: ${mute} muted)` : ''} — ${receipt.verdict}`);
+if (muted.length) {
+  // the control holds when every family run failed on a recording it had refused
+  const caught = Object.fromEntries(tags.map((tag) => [tag, (receipt.families[tag]?.scenes ?? []).some((s) => s.missing.some((g) => g.split('|').some((id) => muted.includes(id))))]));
+  receipt.control = { muted, caught, ok: Object.values(caught).every(Boolean) };
+  writeReceipt();
+  for (const [tag, ok] of Object.entries(caught)) console.log(`control ${tag.padEnd(9)} ${ok ? 'failed on its muted recording (the receipt sees it)' : 'DID NOT FAIL on a muted recording'}`);
+  console.log(`sound-census-receipt control: ${receipt.control.ok ? 'OK' : 'BROKEN'}`);
+}
 process.exitCode = failed.length ? 1 : 0;

@@ -4,7 +4,7 @@
     "tools/selftest-suites.mjs": "the receipt registry: every new receipt adds its line here (AGENTS.md), so a bump per lane would only conflict"
   },
   "files": {
-    "src/audio/audioEngine.ts": {"start":4488,"bumps":[{"to":4510,"why":"sword-tanks-281 merge (Main 2026-12-03, the lane's READY list): Sword Tanks mode (blade and clash, strands, kill_limit, the solo and room seams)"},{"to":4632,"why":"sfx-coverage-283: boosts, motor rigs, consumables by item, shell select, drone endings, air drops, revives and refusals wired in the engine's handlers (tables in actionSounds.ts)"}]},
+    "src/audio/audioEngine.ts": {"start":4488,"bumps":[{"to":4510,"why":"sword-tanks-281 merge (Main 2026-12-03, the lane's READY list): Sword Tanks mode (blade and clash, strands, kill_limit, the solo and room seams)"},{"to":4632,"why":"sfx-coverage-283: boosts, motor rigs, consumables by item, shell select, drone endings, air drops, revives and refusals wired in the engine's handlers (tables in actionSounds.ts)"},{"to":4639,"why":"sfx-coverage-283: the drone feed's sensor switch heard while flying (it was muted with the hull), the pool's refusal log on the debug surface"}]},
     "src/engine/cameraRig.ts": {"start":2911},
     "src/engine/deviceDiag.ts": {"start":1623},
     "src/engine/lighting.ts": {"start":2049,"bumps":[{"to":2058,"why":"roster-growth-280: the near hulls and the static cache's casters end with the battle scope (deferOncePerBattle)"}]},

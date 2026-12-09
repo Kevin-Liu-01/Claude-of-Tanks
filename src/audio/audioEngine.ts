@@ -54,7 +54,7 @@ import {
 } from './destructionSounds.ts';
 import type { MunitionClass, StructureBreachEvent, StructureStageEvent } from '../sim/destructionEvents.ts';
 import type { GameModeId } from '../sim/matchModes.ts';
-import { BUDGETS, BUS_LEVELS, CONCUSSION, SNAPSHOTS, VEHICLE_LOD, type DeviceTier, type SettingsChannel } from './mixPolicy.ts';
+import { BUDGETS, BUS_LEVELS, CONCUSSION, OWN_MOVE_PRIORITY, SNAPSHOTS, VEHICLE_LOD, type DeviceTier, type SettingsChannel } from './mixPolicy.ts';
 import { createVehicleRig, fillVehicleInput, TURRET_DRIVE_SOUND, type RigFrame, type RigLod, type VehicleRig } from './vehicleRig.ts';
 import { streetGritShare } from '../world/roadPave.ts';
 import { createAerialRig, type AerialFrame, type AerialRig } from './aerialRig.ts';
@@ -4032,7 +4032,12 @@ export function createAudio({
       if (battleMode.phase === 'battle' && view?.kind === 'drone' && (view.active ? (view.recallS ?? 0) > 0 : (view.cooldownS ?? 0) > 0)) play('ui_error');
     });
     // The optics' sensor changing (the tank sight or the drone and gunship cameras).
-    on<undefined>('ui:visionChanged', () => { if (battleMode.phase === 'battle') play('camera_mode_switch', hullOptions({ gainDb: -4 })); });
+    // (sfx-coverage-283) flying the drone, its feed's own switch (play() mutes the hull's machinery under the feed); in
+    // the gunner's sight, the sight's in the hull
+    on<undefined>('ui:visionChanged', () => {
+      if (battleMode.phase !== 'battle') return;
+      play('camera_mode_switch', listenerKind === 'player-drone' ? { space: 'flat', bus: 'ui', gainDb: -4 } : hullOptions({ gainDb: -4 }));
+    });
     on<{ id?: string }>('service:medal', (e) => { if (e?.id && THINK_MEDALS.has(e.id)) requestThink(); });
     on<{ isPlayer?: boolean }>('shell:fired', (e) => {
       if (!e?.isPlayer || firstShotHeard || battleMode.phase !== 'battle') return;
@@ -4044,7 +4049,7 @@ export function createAudio({
     // hiss and clunk, and only our own
     const boostAt = (id: string | undefined, sound: string, own: PlayOptions = {}): void => {
       if (!id) return;
-      if (isOwn(id)) { play(sound, hullOptions({ bus: 'own', ...own })); return; }
+      if (isOwn(id)) { play(sound, hullOptions({ bus: 'own', priority: OWN_MOVE_PRIORITY, ...own })); return; }
       const info = tanks.get(id);
       if (info) play(sound, at(info.pos));
     };
@@ -4064,7 +4069,7 @@ export function createAudio({
       // carries its burn (the leap fires its butt nozzle: one motor, heard once)
       if (main && ctx && ctx.currentTime - (turboAt.get(e.id) ?? -1) < 0.3) return;
       const sound = main ? 'thruster_burn' : 'thruster_puff';
-      if (isOwn(e.id)) play(sound, hullOptions({ bus: 'own' }));
+      if (isOwn(e.id)) play(sound, hullOptions({ bus: 'own', priority: OWN_MOVE_PRIORITY }));
       else if (Number.isFinite(e.x) && Number.isFinite(e.y) && Number.isFinite(e.z)) play(sound, at({ x: e.x!, y: e.y!, z: e.z! }));
     });
     const righted = (e: { id?: string } | undefined) => {
@@ -4467,6 +4472,8 @@ export function createAudio({
       get voicesLoaded() { return !!radio && !!library?.voiceReady(radio.language); },
       get crewLanguage() { return radio?.language ?? null; },
       get sfxLog() { return pool?.log ?? []; },
+      /** (sfx-coverage-283) the pool's last refusals, each with its cause (budget, cooldown, undecoded, hdr, range...) */
+      get sfxRefused() { return pool?.refused ?? []; },
       /** (sfx-coverage-283) the aerial and motor rigs' loops as they started */
       get rigLog() { return rigLog; },
       /** (272) the one-shot and loop voices sounding now (the pool's budget bounds them): a fast gun's receipt */

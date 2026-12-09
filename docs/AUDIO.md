@@ -1689,6 +1689,7 @@ Headless selftests (all in `npm test`):
 | `src/audio/audioRevival.selftest.mjs` | the engine on the shipped manifests: a pole's snap, wires and landing in time, a haycart, a knocked drum (and its rate), the fuel drum, a silent cone; the rebuilt maps' beds and layers; flyovers by era and by named type; bells from the nearest tower in earshot, rare, held by the fighting until 25 s of quiet, Orthodox and campanile bells, none where none ring or in the garage |
 | `src/audio/sfxLoudness.selftest.mjs` | each measured asset's files against `tools/audio/sfx-loudness.json` by SHA-256: duration, channels, WebM/Opus container, loudness and true peak on the mastering preset |
 | `src/audio/interfaceSounds.selftest.mjs` | the control classifier (tabs, tank cards, options, toggles, back, primary, sliders, opt-outs, menus) and the delegated listeners |
+| `src/audio/soundCensus.selftest.mjs` | the sound census (`soundCensus.ts`): every event a player can hear in every mode, derived from the code (the engine's and the crew's subscriptions, every bus emit, the mode and Air Support event types, the battle facts, the round motors, the aerial rigs), has a row with recordings the manifest ships, a crew line, or the event that carries its sound; the ability rows' modes match each mode's rules; it prints the rows another lane still wires (`--strict` counts them as silent); its controls (one row dropped, one recording unknown) must fail |
 
 Browser probes use the machine-wide GPU capture lock; set
 `COT_SHOTS_LOCK_TIMEOUT_MS=10800000` on a busy machine.
@@ -1704,6 +1705,7 @@ own Vite server.
 | `node tools/audio-probe.mjs` | the full event, voice and bus matrix with recordings |
 | `node tools/audio-spatial-killcam-probe.mjs` | arcade/sniper perspective, cannon and engine distance falloff, rams, the kill-cam replay |
 | `node tools/pause-probe.mjs` | the pause duck and resume |
+| `node tools/audio/sound-census-receipt.mjs [--families=…] [--mute=<id>]` | the census played, not declared: per mode family (equipment, drum, missile, rocket, boost, drone, gunship, range) a fixed-seed battle on the airfield, the real keys, and the recordings the engine started (`__COT_AUDIO.sfxLog`, and `rigLog` for the rigs' loops); one hold a family; `--mute` refuses one recording's files and must fail its family |
 
 ## Known limits
 

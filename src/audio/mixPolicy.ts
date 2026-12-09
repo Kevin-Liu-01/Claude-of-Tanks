@@ -85,6 +85,13 @@ export const HDR = Object.freeze({
  */
 export const OWN_HIT_FOCUS = Object.freeze({ refScale: 3, maxRolloff: 0.55, minRangeM: 2600, priority: 90 });
 
+/**
+ * (sfx-coverage-283) A motor the listener's own press lights (the jump's booster, Turbo, a boost's thruster) outranks
+ * the battle's gunfire (weapons 85): a full voice budget steals another hull's shot, not the press. Ten Turbo Ball hulls
+ * shooting held all 32 desktop voices, and the player's own Turbo was refused.
+ */
+export const OWN_MOVE_PRIORITY = 88;
+
 /** Crew speech ducks the beds so it stays intelligible; gunfire barely moves. */
 // The crew is heard over the battle (2026-10-03): while a line plays the beds drop 10 dB and the world 4.
 export const VOICE_DUCK = Object.freeze({ ambienceDb: -10, worldDb: -4, attackS: 0.04, releaseS: 0.45 });
