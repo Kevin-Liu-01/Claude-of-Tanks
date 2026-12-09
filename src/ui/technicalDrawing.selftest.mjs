@@ -7,10 +7,15 @@
 //     height (whichever binds, within 3 %), centred to 2 %;
 //  4. overlay agreement: every armour, module and crew outline lies on the plate's extent (4 px slack), and the armour
 //     outlines span at least half the body's width in the side and top views (the shell covers the hull; the gun overhangs);
+//     the track plates (track_L/track_R, external), whose hit volume is the running gear's track hit hull, may run past
+//     the extent along the hull (the side and top views' x) by that hull's end margin, read from its one call site in
+//     src/vehicles/tankFactoryCore.ts, at the view's px/m (integ-282, Main's ruling on pgz09 2026-12-09: the hull stands
+//     the margin past the drawn track at both ends on every tracked id; it shows where the track is the vehicle's end);
 //  5. legibility: the numbered elements (as the viewer numbers them: numberedElements) are 64 px² or more of the 2x
 //     frame, the side view numbers some armour, and each numbered element has its label in English and Chinese;
 //  6. no text: the plate studio draws no glyphs (no fillText, strokeText, font or text geometry in tools/drawing-page.ts).
-// Negative controls: a shrunken extent, an outline off the plate and a replaced plate each fail.
+// Negative controls: a shrunken extent, an outline off the plate, a replaced plate, a track outline 1 px past its
+// allowance and another layer 5 px off the plate each fail.
 // First-party: Kevin B. Liu (NOTICE.md).
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -23,6 +28,14 @@ import { setLocale } from './i18n.ts';
 const ROOT = resolve(import.meta.dirname, '../..');
 const DIR = resolve(process.env.COT_DRAWINGS_DIR ?? join(ROOT, 'public/icons'));
 const FILL = { width: 0.88, height: 0.84 }, FILL_SLACK = 0.03, CENTRE_SLACK = 0.02, EDGE_SLACK_PX = 4;
+/** The track hit hull's margin past the band (m): the `+ m` of its one call, trackHitboxHull(pts, trackTh / 2 + m). Read
+ * from the source, not copied, so a change to the margin moves this law with it; the call gone or doubled fails here. */
+const TRACK_HULL_CALLS = [...readFileSync(join(ROOT, 'src/vehicles/tankFactoryCore.ts'), 'utf8')
+  .matchAll(/trackHitboxHull\(pts, trackTh \/ 2 \+ (\d*\.\d+)\)/g)];
+assert.equal(TRACK_HULL_CALLS.length, 1, 'the track hit hull has one call site, trackHitboxHull(pts, trackTh / 2 + margin)');
+export const TRACK_END_MARGIN_M = Number(TRACK_HULL_CALLS[0][1]);
+/** A track plate: its hit volume is the track hit hull (src/sim/armor.ts skips the authored plate where a shape stands). */
+const isTrackPlate = (element) => element.kind === 'external' && /^track_[LR]$/.test(element.plate ?? '');
 
 /** A WebP's canvas size from its header (VP8X, VP8L or VP8). */
 export function webpSize(buffer) {
@@ -44,7 +57,7 @@ const KNOWN_OFF_PLATE = new Map(Object.entries({}));
 const pathPoints = (d) => [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
 
 /** Every problem with one drawing (data parsed, plates read through `plate(name)`), as sentences. */
-export function drawingProblems(data, plate, labels = () => 'label', known = new Map()) {
+export function drawingProblems(data, plate, labels = () => 'label', known = new Map(), trackMarginM = TRACK_END_MARGIN_M) {
   const problems = [];
   for (const [view, v] of Object.entries(data.views)) {
     const [w, h] = v.size, at = `${data.id} ${view}`;
@@ -62,21 +75,24 @@ export function drawingProblems(data, plate, labels = () => 'label', known = new
     }
     if (Math.abs((bx0 + bx1) / 2 - w / 2) > CENTRE_SLACK * w || Math.abs((by0 + by1) / 2 - h / 2) > CENTRE_SLACK * h) problems.push(`${at}: off centre`);
     const [x0, y0, x1, y1] = v.plate.box;
+    // the track plates' allowance past the extent along the hull (frame px), 0 for every other outline and in the front view
+    const trackAlong = view === 'front' ? 0 : trackMarginM * v.pxPerM;
     let armorX0 = Infinity, armorX1 = -Infinity;
     for (const kind of TECHNICAL_KINDS) {
       const layer = v.layers[kind];
       if (layer.some((element, i) => i > 0 && element.area > layer[i - 1].area)) problems.push(`${at} ${kind}: not in area order (the viewer numbers the first)`);
       for (const element of layer) {
         const points = pathPoints(element.d);
-        const standOff = Math.max(...points.map(([x, y]) => Math.max(x0 - x, x - x1, y0 - y, y - y1)));
+        const along = kind === 'armor' && isTrackPlate(element) ? trackAlong : 0;
+        const standOff = Math.max(...points.map(([x, y]) => Math.max(x0 - x - along, x - x1 - along, y0 - y, y - y1)));
         const allowed = kind === 'armor' ? known.get(`${data.id} ${view} ${element.key}`) : undefined;
         if (allowed !== undefined) {
           known.delete(`${data.id} ${view} ${element.key}`);
           if (standOff > allowed) problems.push(`${at} ${kind} ${element.key}: a known misfit grew to ${standOff.toFixed(1)} px off the plate (at most ${allowed})`);
           else if (standOff <= EDGE_SLACK_PX) problems.push(`${at} ${kind} ${element.key}: fits now; take it off KNOWN_OFF_PLATE`);
         } else if (standOff > EDGE_SLACK_PX) {
-          const off = points.find(([x, y]) => Math.max(x0 - x, x - x1, y0 - y, y - y1) === standOff);
-          problems.push(`${at} ${kind} ${element.key}: outline at ${off.join(', ')} is off the plate`);
+          const off = points.find(([x, y]) => Math.max(x0 - x - along, x - x1 - along, y0 - y, y - y1) === standOff);
+          problems.push(`${at} ${kind} ${element.key}: outline at ${off.join(', ')} is off the plate${along ? ` (past its track margin, ${along.toFixed(1)} px)` : ''}`);
         }
         if (kind === 'armor') for (const [x] of pathPoints(element.d)) { armorX0 = Math.min(armorX0, x); armorX1 = Math.max(armorX1, x); }
       }
@@ -100,13 +116,18 @@ const files = existsSync(DIR) ? readdirSync(DIR).filter((name) => name.endsWith(
 const labelsIn = async (locale) => { await setLocale(locale); return (element, kind) => technicalLabelText({ ...element, anchor: [0, 0], weight: 0, color: '' }, kind).trim(); };
 const en = await labelsIn('en-US'), enLabels = new Map();
 const problems = [], drawings = [], known = new Map(KNOWN_OFF_PLATE);
+const marginChanged = [];
 for (const file of files) {
   const id = file.slice(0, -'_drawing.json'.length);
   const data = parseTechnicalDrawing(JSON.parse(readFileSync(join(DIR, file), 'utf8')), id);
   drawings.push(data);
-  problems.push(...drawingProblems(data, (name) => existsSync(join(DIR, name)) ? readFileSync(join(DIR, name)) : null, (element, kind) => {
+  const plateOf = (name) => existsSync(join(DIR, name)) ? readFileSync(join(DIR, name)) : null;
+  const found = drawingProblems(data, plateOf, (element, kind) => {
     const text = en(element, kind); enLabels.set(`${id}|${kind}|${element.key}`, text); return text;
-  }, known));
+  }, known);
+  problems.push(...found);
+  const before = drawingProblems(data, plateOf, (element, kind) => en(element, kind), new Map(KNOWN_OFF_PLATE), 0);
+  if (before.length !== found.length || before.some((p, i) => p !== found[i])) marginChanged.push(id);
 }
 // a known misfit whose drawing is published but whose outline no longer exists is stale too
 const published = new Set(drawings.map((d) => d.id));
@@ -150,4 +171,21 @@ const [control, read] = drawings[0] ? [drawings[0], (name) => readFileSync(join(
   const swapped = { ...control, views: { [view]: { ...v, plate: { ...v.plate, sha: ['0000000000000000', v.plate.sha[1]] } } } };
   assert.ok(drawingProblems(swapped, read).some((p) => /not the plate/.test(p)), 'control: a replaced plate fails');
 }
-console.log(`technicalDrawing: ${drawings.length} drawings (${DIR === resolve(join(ROOT, 'public/icons')) ? 'public/icons' : DIR}), ${drawings.reduce((n, d) => n + Object.keys(d.views).length, 0)} views: resolution, measured plates, fill, overlay agreement, legibility, no text; 3 negative controls on ${drawings[0] ? drawings[0].id : 'a synthetic drawing'} PASS`);
+{
+  // the margin law's controls, on the control drawing's side view: a track outline 1 px past its allowance and a module
+  // outline 5 px off the plate each fail; the same track outline at its allowance passes
+  const v = control.views.side, [bx0, by0, , by1] = v.plate.box, my = (by0 + by1) / 2;
+  const allow = EDGE_SLACK_PX + TRACK_END_MARGIN_M * v.pxPerM;
+  const sideWith = (kind, element) => ({ ...control, views: { side: { ...v, layers: { ...v.layers, [kind]: [element, ...v.layers[kind]] } } } });
+  const block = (x, extra) => ({ key: 'X99', tone: 'armor-external', d: `M${x} ${my - 20}L${bx0 + 60} ${my - 20}L${bx0 + 60} ${my + 20}L${x} ${my + 20}Z`,
+    at: [bx0 + 30, my], area: 1, keMm: 20, ceMm: 20, ...extra });
+  const offOf = (data) => drawingProblems(data, read).filter((p) => /X99/.test(p) && /off the plate/.test(p));
+  const track = { kind: 'external', plate: 'track_L', title: 'Track L' };
+  assert.deepEqual(offOf(sideWith('armor', block(bx0 - allow + 0.5, track))), [], 'control: a track outline inside its margin passes');
+  assert.equal(offOf(sideWith('armor', block(bx0 - allow - 1, track))).length, 1, 'control: a track outline 1 px past its margin fails');
+  assert.equal(offOf(sideWith('modules', block(bx0 - 5, { tone: 'module-engine', module: 'engine' }))).length, 1,
+    'control: a module outline 5 px off the plate fails (no margin)');
+  assert.equal(offOf(sideWith('armor', block(bx0 - 5, { kind: 'main', plate: 'hull_side_L' }))).length, 1,
+    'control: a non-track armour outline 5 px off the plate fails (no margin)');
+}
+console.log(`technicalDrawing: ${drawings.length} drawings (${DIR === resolve(join(ROOT, 'public/icons')) ? 'public/icons' : DIR}), ${drawings.reduce((n, d) => n + Object.keys(d.views).length, 0)} views: resolution, measured plates, fill, overlay agreement, legibility, no text; 6 negative controls on ${drawings[0] ? drawings[0].id : 'a synthetic drawing'}; track end margin ${TRACK_END_MARGIN_M} m (the result moved from the no-margin rule for ${marginChanged.join(', ') || 'no id'}) PASS`);
