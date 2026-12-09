@@ -196,28 +196,44 @@ export const BOT_SWORD_COMBOS: readonly (readonly string[])[] = Object.freeze([
 /** (sword-combos-283 rule 9; owner: combos pay "if you know them well enough") The combos a bot from `finishSkill` plays:
  *  the stance's that pay, by the duel traces (sabre, per landing: an opening swipe 420, the held beat's overhead 430 and
  *  cross 470, against an immediate slash 220, a chop 300, a lunge 220; the rising cut landed one press in four), with
- *  the side cuts for its variety. The slow chop, the lone slash, the rising cut and the costly whirl and thrust finishers
+ *  the side cuts for its variety, an opener in four (a draw landed 205 against a swipe's 372: at two in five they were
+ *  two openers in five and hard won 74 of 100 on the five-seed sweep). The slow chop, the lone slash, the rising cut and the costly whirl and thrust finishers
  *  are left to the lower tiers, which play the whole table. */
 export const BOT_SWORD_SKILLED_COMBOS: readonly (readonly string[])[] = Object.freeze([
-  Object.freeze(['L~LH', 'LL~H', 'lL', 'L~LH', 'rL']),
+  Object.freeze(['L~LH', 'LL~H', 'L~LH', 'lL', 'LL~H', 'L~LH', 'rL', 'LL~H']),
   Object.freeze(['LLL', 'lLL', 'rLL', 'L~LL', 'LH']),
   Object.freeze(['L~LH', 'LL~H', 'lLH', 'rLH', 'LH']),
 ]);
 
-function hash(a: string, b: number, c = 0): number {
-  let h = 2166136261;
-  for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a.charCodeAt(i), 16777619);
-  h = Math.imul(h ^ (b | 0), 16777619);
-  h = Math.imul(h ^ (c | 0), 16777619);
-  return ((h >>> 0) % 10007) / 10007;
+/** murmur3's finalizer: a 32-bit integer well mixed. */
+function fmix(n: number): number {
+  let h = n | 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** The combo a bot plays from the opener numbered `serial`: one of the stance's, by the bot's id; an easy bot's is the
+/** A bot's sword key: its id under the match seed (sword-combos-283). Every roll the fighting layer makes is the key's,
+ *  so two bots roll apart and no id rolls the same in every match: hashed with the id alone, one bot slot was luckier
+ *  in every match (the pinned sweep, seats swapped: bot-a 18 of 20); keyed on serials alone, two like bots made like
+ *  choices and the bot the sim stepped first won (10 of 10). */
+export function swordBotKey(id: string, matchSeed: number): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return fmix(h ^ fmix(matchSeed | 0));
+}
+
+/** The key's roll in [0, 1) for `n` (a serial, a tick) on the roll stream `salt`. */
+function roll(key: number, n: number, salt: number): number {
+  return fmix(key ^ Math.imul(n | 0, 0x9e3779b1) ^ Math.imul(salt, 0x5bd1e995)) / 4294967296;
+}
+
+/** The combo a bot plays from the opener numbered `serial`: one of the stance's, by its key (swordBotKey); an easy bot's is the
  *  opener alone (it single-hits), a normal bot's is cut at two presses, a skilled bot's is one that pays. */
-export function swordCombo(id: string, stance: number, serial: number, skill: number): string {
+export function swordCombo(key: number, stance: number, serial: number, skill: number): string {
   const table = skill >= BOT_SWORD.finishSkill ? BOT_SWORD_SKILLED_COMBOS : BOT_SWORD_COMBOS;
   const combos = table[stance] ?? table[0]!;
-  const tokens = swordTokens(combos[Math.floor(hash(id, serial) * combos.length)]!);
+  const tokens = swordTokens(combos[Math.floor(roll(key, serial, 1) * combos.length)]!);
   const presses = skill >= BOT_SWORD.finishSkill ? tokens.length : skill >= BOT_SWORD.chainSkill ? 2 : 1;
   return tokens.slice(0, presses).join('');
 }
@@ -264,7 +280,7 @@ export interface SwordFightOut {
  * Writes the press into `out.actionBits` (the bits given) and the lean into `out.throttle`.
  */
 export function swordFight(bot: SwordBotHull, target: SwordBotHull, rules: SwordRules, timeS: number, skill: number,
-  bits: { light: number; heavy: number }, out: SwordFightOut): SwordFightChoice {
+  bits: { light: number; heavy: number }, out: SwordFightOut, key: number): SwordFightChoice {
   const moves = bot.blade?.moves;
   const stance = swordStance(bot, target);
   out.stanceSlot = stance;
@@ -287,7 +303,7 @@ export function swordFight(bot: SwordBotHull, target: SwordBotHull, rules: Sword
     const atMe = Math.abs(wrapPi(detMath.atan2(-dx, -dz) - bladeYaw)) <= BOT_SWORD.guardConeDeg * Math.PI / 180;
     const guard = rules.stances[stance]!.moves[rules.stances[stance]!.table.bH ?? -1];
     if (their && !their.guard && atMe && guard && moves.stamina >= guard.cost
-      && hash(bot.id, theirs.serial, 7) < skill * BOT_SWORD.guardChance) {
+      && roll(key, theirs.serial, 7) < skill * BOT_SWORD.guardChance) {
       out.actionBits |= bits.heavy;
       out.throttle = -1;
       return 'guard';
@@ -297,7 +313,7 @@ export function swordFight(bot: SwordBotHull, target: SwordBotHull, rules: Sword
   if (moves.move >= 0) {
     const move = rules.stances[moves.stance]?.moves[moves.move];
     if (!move || move.finisher || moves.buffered) return 'wait';
-    const combo = swordCombo(bot.id, moves.stance, moves.serial - moves.step, skill);
+    const combo = swordCombo(key, moves.stance, moves.serial - moves.step, skill);
     if (!combo.startsWith(moves.seq) || combo.length <= moves.seq.length) return 'wait';
     const next = swordTokens(combo.slice(moves.seq.length))[0]!;
     // (sword-combos-283 rule 9) a skilled bot branches off a chain whose next press would miss: the target knocked out
@@ -317,9 +333,9 @@ export function swordFight(bot: SwordBotHull, target: SwordBotHull, rules: Sword
   if (!idle) return 'wait';
   if (moves.stamina < BOT_SWORD.regenFloor) return 'regen';
   // an easy bot is slow to see its opening: a press a tick at a chance that grows with skill
-  if (hash(bot.id, tick, 3) > BOT_SWORD.openChance + skill * (1 - BOT_SWORD.openChance)) return 'wait';
+  if (roll(key, tick, 3) > BOT_SWORD.openChance + skill * (1 - BOT_SWORD.openChance)) return 'wait';
   // the combo the chain will read back (serial − step once the opener has started: this serial + 1)
-  const combo = swordCombo(bot.id, stance, moves.serial + 1, skill);
+  const combo = swordCombo(key, stance, moves.serial + 1, skill);
   if (moves.stamina < comboCost(rules, stance, combo, 0)) return 'regen';
   if (!laid) return 'wait';
   if (gap <= reachM) {

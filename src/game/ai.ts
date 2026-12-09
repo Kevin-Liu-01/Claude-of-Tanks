@@ -26,7 +26,7 @@ import { Euler, Quaternion, Vector3 } from 'three';
 import { quaternionFromEuler } from '../sim/detRotation.ts';
 import type { BotMission } from '../sim/matchModes.ts';
 import { BOT_TURBO, createBotAbilityPlanner, type BotAbilityContext } from './botAbilities.ts';
-import { BOT_SWORD, swordAim, swordDrive, swordFight } from './botSword.ts';
+import { BOT_SWORD, swordAim, swordBotKey, swordDrive, swordFight } from './botSword.ts';
 import type { SwordMoveState } from '../sim/swordMoves.ts';
 import type { SwordRules } from '../sim/swordRules.ts';
 
@@ -560,6 +560,8 @@ interface CreateAiOptions {
   /** Sword Tanks (sword-tanks-281): the mode's blade turns all the way round on every hull, a casemate's on its roof post
    *  (sim/bladeMount.ts), so no hull lays a gun with its hull. */
   sword?: boolean;
+  /** Sword Tanks: the key of this bot's sword rolls (game/botSword.ts swordBotKey: its id under the match seed). */
+  swordKey?: number;
 }
 
 interface RoleSpec {
@@ -7233,6 +7235,7 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
   }
   /** The skill the melee layer plays at (0 easy .. 1 hard), from the tier's trigger. */
   const swordSkill = Math.max(0, Math.min(1, (tier.fireFactor - 0.55) / 0.45));
+  const swordKey = opts.swordKey ?? swordBotKey(entity.id, 0);
 
   function finishStep(input: AiInput, dt: number, timeS: number): void {
     // Sword Tanks: inside reach the drive is the melee's (onto the target's flank); the safety layers below still hold
@@ -7383,7 +7386,7 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
       input.fire = false;
       if (target && enemyAlive(target) && losClear) swordAim(target, input.aimPoint, target.state.pos.y);
       if (melee && entity.state.overturned !== true) {
-        swordFight(entity, melee, entity.modeSword, timeS, swordSkill, SWORD_PRESS_BITS, input);
+        swordFight(entity, melee, entity.modeSword, timeS, swordSkill, SWORD_PRESS_BITS, input, swordKey);
       }
     }
     controller.state = mode;

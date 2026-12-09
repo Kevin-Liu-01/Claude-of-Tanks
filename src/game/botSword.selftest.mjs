@@ -13,7 +13,7 @@
 // Whole matches: server/swordBots.selftest.mjs.
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { BOT_SWORD, BOT_SWORD_COMBOS, BOT_SWORD_SKILLED_COMBOS, hullGap, swordCombo, swordDrive, swordFight, swordStance } from './botSword.ts';
+import { BOT_SWORD, BOT_SWORD_COMBOS, BOT_SWORD_SKILLED_COMBOS, hullGap, swordBotKey, swordCombo, swordDrive, swordFight, swordStance } from './botSword.ts';
 import { SWORD_TANKS_SWORD as RULES } from '../sim/matchRuleset.ts';
 import { createSwordMoveState, pressSword, stepSwordMoves, swordTokens } from '../sim/swordMoves.ts';
 
@@ -27,6 +27,8 @@ const hull = (id, x, z, yaw, extra = {}) => ({
   input: { throttle: 0 },
 });
 const out = () => ({ actionBits: 0, throttle: 0 });
+
+const KEY = swordBotKey('bot-7', 1);
 
 // ---- the stance by target ---------------------------------------------------------------------------------------------
 {
@@ -55,7 +57,8 @@ const out = () => ({ actionBits: 0, throttle: 0 });
 
 // ---- the skill: how far a combo runs ----------------------------------------------------------------------------------
 /** A bot against a planted target 6 m ahead, laid on it, for `seconds`: the longest chain (steps) and the moves pressed. */
-function duel(skill, seconds = 6, id = 'bot-7', targetSpec = undefined, fullStamina = false) {
+function duel(skill, seconds = 6, id = 'bot-7', targetSpec = undefined, fullStamina = false, seed = 1) {
+  const key = swordBotKey(id, seed);
   const me = hull(id, 0, 0, 0), them = hull('enemy', 0, 6, Math.PI / 2, targetSpec ? { spec: targetSpec } : undefined);
   const step = { started: -1, startedStep: 0, refused: null };
   let longest = 0, moves = 0;
@@ -63,7 +66,7 @@ function duel(skill, seconds = 6, id = 'bot-7', targetSpec = undefined, fullStam
   for (let t = 0; t < seconds; t += DT) {
     const o = out();
     if (fullStamina) me.blade.moves.stamina = RULES.stamina.max;
-    swordFight(me, them, RULES, t, skill, BITS, o);
+    swordFight(me, them, RULES, t, skill, BITS, o, key);
     me.input.throttle = o.throttle;
     me.input.steer = o.steer ?? 0;
     if (o.actionBits) pressSword(me, RULES, o.actionBits & BITS.heavy ? 2 : 1);
@@ -82,9 +85,19 @@ function duel(skill, seconds = 6, id = 'bot-7', targetSpec = undefined, fullStam
   // stamina held full: how soon each sees its opening, not what it can pay for (a hard bot's whole combos drain it)
   const easyFull = duel(0, 6, 'bot-7', undefined, true), hardFull = duel(1, 6, 'bot-7', undefined, true);
   assert.ok(easyFull.moves >= 2 && easyFull.moves < hardFull.moves, `an easy bot opens, slower than a hard one (${easyFull.moves} to ${hardFull.moves})`);
-  assert.equal(swordTokens(swordCombo('x', 0, 4, 0)).length, 1);
-  assert.ok(swordCombo('x', 0, 4, 1).length >= swordCombo('x', 0, 4, 0.6).length);
-  assert.equal(swordCombo('x', 1, 9, 1), swordCombo('x', 1, 9, 1), 'the combo is the id\'s and the serial\'s');
+  assert.equal(swordTokens(swordCombo(KEY, 0, 4, 0)).length, 1);
+  const serials = Array.from({ length: 20 }, (_, s) => s);
+  assert.ok(serials.every((s) => swordTokens(swordCombo(KEY, 0, s, 0.6)).length <= 2), 'a normal bot\'s combos are cut at two');
+  assert.ok(serials.some((s) => swordTokens(swordCombo(KEY, 0, s, 1)).length >= 3), 'a hard bot\'s run whole');
+  // (sword-combos-283) the rolls are the bot's id under the match seed: the same seed and id play the same, another seed
+  // rolls apart (hashed with the id alone, one bot slot won 18 of 20 duels with the seats swapped)
+  const seq = (id, seed) => Array.from({ length: 40 }, (_, s) => swordCombo(swordBotKey(id, seed), 0, s, 1)).join(' ');
+  assert.equal(seq('bot-a', 1), seq('bot-a', 1), 'the same seed and id: the same combos');
+  assert.notEqual(seq('bot-a', 1), seq('bot-a', 2), 'another seed: other combos');
+  assert.notEqual(seq('bot-a', 1), seq('bot-b', 1), 'another id: other combos');
+  const once = duel(1, 20, 'bot-a', undefined, false, 1), again = duel(1, 20, 'bot-a', undefined, false, 1);
+  assert.deepEqual([again.longest, again.moves, [...again.distinct]], [once.longest, once.moves, [...once.distinct]],
+    'the same seed and id: the same duel');
 }
 
 // ---- the branches (owner 2026-12-08: "a larger variety of moves"): a hard bot plays at least 6 moves a stance --------
@@ -99,14 +112,14 @@ for (const [name, spec] of [['sabre', undefined], ['rapier', { topSpeedKmh: 60 }
   const me = hull('a', 0, 0, 0), them = hull('b', 0, 6, 0);
   me.blade.moves.stamina = BOT_SWORD.regenFloor - 1;
   const o = out();
-  assert.equal(swordFight(me, them, RULES, 1, 1, BITS, o), 'regen', 'under the floor: no opener');
+  assert.equal(swordFight(me, them, RULES, 1, 1, BITS, o, KEY), 'regen', 'under the floor: no opener');
   assert.equal(o.actionBits, 0);
   // over the floor but short of the whole combo: a hard bot does not open what it cannot finish
   me.blade.moves.stamina = BOT_SWORD.regenFloor + 1;
   let regen = 0;
   for (let serial = 0; serial < 20; serial++) {
     me.blade.moves.serial = serial;
-    if (swordFight(me, them, RULES, 1, 1, BITS, out()) === 'regen') regen++;
+    if (swordFight(me, them, RULES, 1, 1, BITS, out(), KEY) === 'regen') regen++;
   }
   assert.ok(regen > 0, `a combo dearer than the bar waits for it (${regen} of 20 openers)`);
 }
@@ -120,7 +133,7 @@ for (const [name, spec] of [['sabre', undefined], ['rapier', { topSpeedKmh: 60 }
       const m = them.blade.moves;
       m.move = 0; m.moveT = moveT; m.windupS = 0.16; m.serial = serial; m.stance = 0; m.seq = 'L';
       const o = out();
-      if (swordFight(me, them, RULES, 1, skill, BITS, o) === 'guard') {
+      if (swordFight(me, them, RULES, 1, skill, BITS, o, KEY) === 'guard') {
         assert.equal(o.actionBits, BITS.heavy); assert.equal(o.throttle, -1, 'the guard is S + RMB');
         n++;
       }
@@ -146,10 +159,10 @@ for (const [name, spec] of [['sabre', undefined], ['rapier', { topSpeedKmh: 60 }
   const reach = RULES.guardM + RULES.lengthM - BOT_SWORD.reachMarginM;
   const me = hull('a', 0, 0, 0, { state: { speed: 6 } }), far = hull('b', 0, BOT_SWORD.defaultLengthM / 2 + reach + 1, 0);
   assert.ok(Math.abs(hullGap(me, far) - (reach + 1)) < 1e-9, 'the gap is to the hull, not its centre');
-  assert.equal(swordFight(me, far, RULES, 1, 1, BITS, out()), 'wait', 'a hard bot drives on into reach (sword-combos-283 rule 9)');
+  assert.equal(swordFight(me, far, RULES, 1, 1, BITS, out(), KEY), 'wait', 'a hard bot drives on into reach (sword-combos-283 rule 9)');
   // (a normal bot sees its opening on some tick of a second, not each)
   let o = out(), seen = 'wait';
-  for (let t = 1; t < 2 && seen === 'wait'; t += DT) { o = out(); seen = swordFight(me, far, RULES, t, 0.6, BITS, o); }
+  for (let t = 1; t < 2 && seen === 'wait'; t += DT) { o = out(); seen = swordFight(me, far, RULES, t, 0.6, BITS, o, KEY); }
   assert.equal(seen, 'lunge', 'just outside reach, driving in: the forward thrust');
   assert.equal(o.throttle, 1);
   me.input.throttle = o.throttle; pressSword(me, RULES, 1);
@@ -157,14 +170,14 @@ for (const [name, spec] of [['sabre', undefined], ['rapier', { topSpeedKmh: 60 }
   stepSwordMoves(RULES, me.blade.moves, 0, false, 1, DT, step);
   assert.equal(me.blade.moves.seq, 'fL', 'it plays the stance\'s fL');
   const off = hull('c', 0, 0, 0, { state: { turretYaw: 1.2 } });
-  assert.equal(swordFight(off, hull('b', 0, 6, 0), RULES, 1, 1, BITS, out()), 'wait', 'the lay off the target: no press');
+  assert.equal(swordFight(off, hull('b', 0, 6, 0), RULES, 1, 1, BITS, out(), KEY), 'wait', 'the lay off the target: no press');
 }
 
 // ---- stateless, and the stand-off -------------------------------------------------------------------------------------
 {
   const a = out(), b = out();
-  swordFight(hull('bot-3', 0, 0, 0), hull('e', 0, 6, 0), RULES, 3.21, 0.6, BITS, a);
-  swordFight(hull('bot-3', 0, 0, 0), hull('e', 0, 6, 0), RULES, 3.21, 0.6, BITS, b);
+  swordFight(hull('bot-3', 0, 0, 0), hull('e', 0, 6, 0), RULES, 3.21, 0.6, BITS, a, KEY);
+  swordFight(hull('bot-3', 0, 0, 0), hull('e', 0, 6, 0), RULES, 3.21, 0.6, BITS, b, KEY);
   assert.deepEqual(a, b, 'the same hulls and clock: the same choice');
   // the target 30 m ahead facing +X: the regen stand-off's point lies further out than the flank point
   const self = hull('a', 0, 0, 0, { state: { speed: 0 } }), target = hull('b', 0, 30, Math.PI / 2);
