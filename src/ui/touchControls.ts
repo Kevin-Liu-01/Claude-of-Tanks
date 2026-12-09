@@ -116,7 +116,8 @@ html[data-cot-scoped] .cot-touch .round.scope{border-color:var(--accent);backgro
 .cot-touch .autoaim{right:206px;bottom:43px;width:58px;height:58px;color:var(--ink-1);}
 /* (free look beside the stick, for the left thumb to hold while the right one swipes the sight; a phone seats it at the
    head of the stick's arc, battleHudLayout.css) */
-.cot-touch .freelook{left:166px;right:auto;bottom:43px;width:58px;height:58px;color:var(--ink-1);}
+/* (178: the stick's hit box and its own, 8 px wider each side, keep 10 px apart; touch-hit-areas.browser.mjs) */
+.cot-touch .freelook{left:178px;right:auto;bottom:43px;width:58px;height:58px;color:var(--ink-1);}
 .cot-touch .freelook.on{color:var(--accent-hi);border-color:var(--accent);box-shadow:var(--ring-accent);}
 .cot-touch .jump{right:134px;bottom:124px;width:84px;height:84px;color:var(--accent-hi);border-color:oklch(from var(--accent-hi) l c h / .5);
   background:radial-gradient(circle at 50% 42%,oklch(from var(--accent) l c h / .22),transparent 40%),
