@@ -14,7 +14,6 @@
  *   node tools/mp-soak.mjs --short --duration=10 --plant-slow-server                   the receipt's slow-server control
  *   node tools/mp-soak.mjs --short --plant-stall=1700                                  a longer planted stall (ms of CPU; 400 by default)
  *   node --expose-gc tools/mp-soak.mjs --pose-dump=<file.jsonl>     every flagged pose step with its rows and buffer (diagnostic)
- *   node --expose-gc tools/mp-soak.mjs --plant-gc10                  the 10 s forced gc the memory gate ran before 282 (control)
  *   node tools/mp-soak.mjs --clients=28 --duration=300 --map=monsoon --latency=60 --jitter=20 --loss=3
  *
  * (267) Starvation: the soak measures host time in a thread it shares with the machine. It measures what the machine
@@ -95,10 +94,8 @@ const plantLateInput = process.argv.includes('--plant-late-input');
 const plantLateAck = process.argv.includes('--plant-late-ack');
 const plantSlowServer = process.argv.includes('--plant-slow-server');
 const plantStaleRows = process.argv.includes('--plant-stale-rows');
-// (282, control) the memory gate's forced gc every 10 s from 30 s, as it ran before: stalls the in-process server
-const plantGc10 = process.argv.includes('--plant-gc10');
 // (pose-continuity-280, diagnostic) every flagged pose step, as JSON lines: written as it is flagged (holding them grew the
-// heap by ~1.7 GB, and its collections stalled the in-process server, 282), annotated with the judge's terms after the run
+// heap by ~1.7 GB, and collecting that heap stalled the in-process server, 282), annotated with the judge's terms after the run
 const poseDumpPath = argValue('pose-dump', null);
 const poseDumpDetail = poseDumpPath ? createWriteStream(`${poseDumpPath}.detail`) : null;
 const secret = 'mp-soak-seat-secret-0123456789abcdef';
@@ -621,7 +618,7 @@ async function startInProcessServer() {
       if (actor.loop.running) await new Promise((resolve) => batchWaiters.push(resolve));
       return { stats: actor.stats(), clients: actor.clientStats() };
     },
-    async memory({ collect = true } = {}) { if (collect && typeof globalThis.gc === 'function') globalThis.gc(); return process.memoryUsage().rss; },
+    async memory() { if (typeof globalThis.gc === 'function') globalThis.gc(); return process.memoryUsage().rss; },
     async close() { await service.close(); },
   };
 }
@@ -749,11 +746,8 @@ async function main() {
       droppedFrom: lastTickSample.dropped, droppedTo: last.stats.loop.droppedTicks });
     lastTickSample = { tick: last.stats.tick, dropped: last.stats.loop.droppedTicks, at: now };
     if (elapsed >= 30 && Math.round(elapsed) % 10 === 0) {
-      // retained memory of the server: a forced collection first (the npm script runs with --expose-gc), only for the
-      // first sample: the gate reads the first and the last (taken after the run), and a forced gc on this thread stalls
-      // the in-process server (282: every 10 s it dropped ticks and stamped rows past what they simulated); the samples
-      // between are read without one
-      const rss = await server.memory({ collect: plantGc10 || rssSamples.length === 0 });
+      // retained memory of the server: a forced collection first (the npm script runs with --expose-gc)
+      const rss = await server.memory();
       rssSamples.push(rss);
       if (diag) {
         const live = clients.filter((c) => c.welcome && !c.left && !c.killed);
@@ -791,8 +785,6 @@ async function main() {
   meter.stop();
   const final = await server.inspect();
   const stats = final.stats;
-  // the memory gate's last sample, collected after the measured window and the server's final stats
-  if (rssSamples.length) rssSamples.push(await server.memory());
 
   // ------------------------------------------------------------ gates
   const welcomed = clients.filter((client) => client.welcome);
