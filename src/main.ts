@@ -6,6 +6,8 @@ import { installAirSupportBridge } from './game/airSupportBridge.ts';
 import { createVehicleGroundSampler } from './world/vehicleGroundSampler.ts';
 import './ui/battleUiVisibility.css';
 import './ui/hudCustomization.css';
+import { installGlassPlates } from './ui/glassPlates.ts';
+import './ui/tokens/surface-glass.css';
 import type { PenVerdict } from './sim/penVerdict.ts';
 import type { RuntimeValue } from './runtimeTypes.ts';
 /**
@@ -469,6 +471,7 @@ installPinchZoomGuard();
 // The player's accessibility choices (text and HUD size, colour preset, contrast, motion, shake, flash, toggles):
 // index.html seeded them on :root before first paint; from here they stay live (src/ui/accessibilityPreferences.ts).
 installAccessibility();
+installGlassPlates();
 // Apply static i18n attributes to the boot screen so the credits button,
 // gate prompt, and retry button respect the active locale from first paint.
 bindStaticI18nAuto();

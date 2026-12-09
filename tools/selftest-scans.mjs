@@ -212,6 +212,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/ui/styleLayers.selftest.mjs': lists('src/**/*.{css,ts,mts}', 'public/**/*.css', 'site/**/*.html', 'tools/fixtures/**/*.html'),
   // nothing outside the token package reads a colour ramp or redefines a legacy alias
   'src/ui/tokens/tokens.selftest.mjs': lists('src/**/*.{css,ts,html}', 'site/**/*.{css,ts,html}', 'public/*.css'),
+  // every sheet and CSS-in-TS module under src that may restyle a glass plate's fill (translucent-plates-283)
+  'src/ui/glassPlates.selftest.mjs': lists('src/**/*.{css,ts}'),
   'src/vehicles/workingPintleCradle.selftest.mjs': lists('src/**/*.ts'),
   // one row per exported kit style; no module but the registries loads a kit lazily
   'src/world/kitRegistry.selftest.mjs': lists('src/world/maps/regional/*.ts', 'src/**/*.ts'),

@@ -1674,6 +1674,11 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-10-17 (brand-ui BUI-F1): tokens.json -> tokens.css + tokens.ts in sync; SPEC 4.4 contrast and 4.5
     // colour-vision floors from the token values; the legacy names alias the tokens
     'src/ui/tokens/tokens.selftest.mjs',
+    // translucent-plates-283 (Kevin 2026-12-08: "make them like semitransparent in the backround instead of gray"): every
+    // panel over the live scene fills from the plate tokens, which one glass scope sets (glassPlates.ts); a grey literal fails
+    'src/ui/glassPlates.selftest.mjs',
+    // (Kevin 2026-12-08) every award's card in its own tones (medalArt.ts awardTones)
+    'src/ui/medalArt.selftest.mjs',
     'src/ui/tokens/modeColours.selftest.mjs',
     // item 259 (owner: "color code settings so its easier"): one CVD-checked colour per Settings category, glyphs and rules only
     'src/ui/tokens/settingsColours.selftest.mjs',

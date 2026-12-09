@@ -53,7 +53,7 @@ import { t, formatNumber } from './i18n.ts';
 import type { CampaignDebrief } from '../game/campaignDebrief.ts';
 import { finalBlowLine, type FinalBlow } from './finalBlow.ts';
 import { ACHIEVEMENTS, MEDALS, type BattleAwards } from '../game/serviceRecord.ts';
-import { achievementSVG, medalSVG } from './medalArt.ts';
+import { achievementSVG, awardTones, awardToneStyle, medalSVG } from './medalArt.ts';
 import { heroCardChunk } from './heroCardChunk.ts';
 import { endScreenModeView, endStatValue, headlineScore, outcomeKey, type EndPlayerFacts, type EndScreenModeView, type EndStatId } from './endScreenModes.ts';
 import type { ModeEndReport } from '../sim/modeEndReport.ts';
@@ -434,6 +434,10 @@ const ES_CSS = `
 .cot-es .es-awards .aw{display:flex;flex:0 0 auto;align-items:center;gap:6px;padding:3px 9px 3px var(--s1);
   background:var(--battle-chip-plate);border:1px solid var(--line-3);}
 .cot-es .es-awards .aw.icon{padding:3px var(--s1);}
+/* (Kevin 2026-12-08: "unique gradient backgrounds like the special ones already do") every award in its own tones
+   (medalArt.ts awardTones): its glow from the art's side, its metal at the far end; a signature medal keeps the accent */
+.cot-es .es-awards .aw[style]{border-color:oklch(from var(--award-glow) l c h / .45);
+  background:linear-gradient(100deg,oklch(from var(--award-glow) l c h / .26),oklch(from var(--award-metal) l c h / .08) 78%),var(--battle-chip-plate);}
 .cot-es .es-awards .aw.signature{border-color:oklch(from var(--accent) l c h / .65);background:var(--accent-wash);}
 .cot-es .es-awards .aw b{font:700 var(--battle-fs-11) ${FONT_COND};letter-spacing:.02em;text-transform:uppercase;color:var(--ink-1);white-space:nowrap;}
 .cot-es .es-awards .aw.tier b{color:var(--ink-2);}
@@ -1371,8 +1375,8 @@ export function createEndScreen(bus: EventBus, host: HTMLElement): EndScreenRunt
     strip.setAttribute('aria-label', t('endScreen.medals.aria'));
     strip.style.setProperty('--i', nextI());
     strip.innerHTML = `<div class="ak">${uiIconSVG('gold', 20)}<span>${t('endScreen.medals.heading')}</span><small>${medals.length + tiers.length}</small></div>` +
-      `<div class="al">${medals.map(medal => `<button type="button" class="aw${medal.tier==='signature'?' signature':''}" data-award-earned="true" data-medal-tip="${medal.id}" aria-label="${escapeHtml(t(`service.medal.${medal.id}.name`))}">${medalSVG(medal,60)}<b>${t(`service.medal.${medal.id}.name`)}</b></button>`).join('')}` +
-      `${tiers.map(({def,tier})=>`<button type="button" class="aw tier" data-achievement-tip="${def!.id}" data-award-tier="${tier}" aria-label="${escapeHtml(t(`service.achievement.${def!.id}.name`))}">${achievementSVG(def!,tier,60)}<b>${t(`service.achievement.${def!.id}.name`)} ${['','I','II','III'][tier]}</b></button>`).join('')}</div>`;
+      `<div class="al">${medals.map(medal => `<button type="button" class="aw${medal.tier==='signature'?' signature':''}"${medal.tier==='signature'?'':` style="${awardToneStyle(awardTones({def:medal}))}"`} data-award-earned="true" data-medal-tip="${medal.id}" aria-label="${escapeHtml(t(`service.medal.${medal.id}.name`))}">${medalSVG(medal,60)}<b>${t(`service.medal.${medal.id}.name`)}</b></button>`).join('')}` +
+      `${tiers.map(({def,tier})=>`<button type="button" class="aw tier" style="${awardToneStyle(awardTones({def:def!,tier}))}" data-achievement-tip="${def!.id}" data-award-tier="${tier}" aria-label="${escapeHtml(t(`service.achievement.${def!.id}.name`))}">${achievementSVG(def!,tier,60)}<b>${t(`service.achievement.${def!.id}.name`)} ${['','I','II','III'][tier]}</b></button>`).join('')}</div>`;
   }
 
   /**

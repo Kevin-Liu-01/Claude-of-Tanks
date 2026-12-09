@@ -148,8 +148,8 @@ assert.equal(cssBlocks.filter((b) => b.axis === null).length, 1, 'one :root bloc
 // none.
 const sheetPaths = Object.keys(first).filter((path) => path.endsWith('.css') && path !== TOKENS_CSS);
 assert.deepEqual(sheetPaths.map((path) => relative(ROOT, path)).sort(),
-  ['src/ui/tokens/surface-badge-paper.css', 'src/ui/tokens/surface-badge.css', 'src/ui/tokens/surface-deploy.css', 'src/ui/tokens/surface-diagram.css', 'src/ui/tokens/surface-docs.css', 'src/ui/tokens/surface-gallery.css', 'src/ui/tokens/surface-home.css', 'src/ui/tokens/surface-pad.css', 'src/ui/tokens/surface-print.css', 'src/ui/tokens/surface-tutorial.css'],
-  'the landing, the manual, the Gallery, the technical diagrams, the item badges (and their paper hues), Deploy and the tutorial each have their own token sheet');
+  ['src/ui/tokens/surface-badge-paper.css', 'src/ui/tokens/surface-badge.css', 'src/ui/tokens/surface-deploy.css', 'src/ui/tokens/surface-diagram.css', 'src/ui/tokens/surface-docs.css', 'src/ui/tokens/surface-gallery.css', 'src/ui/tokens/surface-glass.css', 'src/ui/tokens/surface-home.css', 'src/ui/tokens/surface-pad.css', 'src/ui/tokens/surface-print.css', 'src/ui/tokens/surface-tutorial.css'],
+  'the landing, the manual, the Gallery, the glass plates, the technical diagrams, the item badges (and their paper hues), Deploy and the tutorial each have their own token sheet');
 const sheetDecls = new Map();
 for (const path of sheetPaths) {
   const body = /^@layer reset,tokens,base,components,surfaces,utilities,overrides;\s*@layer tokens\{\s*:root\{([^}]*)\}\s*\}\s*$/
@@ -298,8 +298,64 @@ for (const name of ['out-ricochet', 'out-nopen']) floor(`${name}/page`, contrast
 assert.equal(TOKENS['focus-ink'], TOKENS['paper-50'], '--focus-ink is the neutral paper ink');
 floor('focus ring/gap', contrast(opaque('paper-50'), opaque('graphite-900')), 3);
 floor('focus ring/page', contrast(opaque('paper-50'), page), 3);
-assert.ok(rgbaOf('hud-plate')[3] >= 0.92, 'HUD plates are never below .92');
-assert.ok(rgbaOf('hud-plate-strong')[3] >= 0.96, 'strong HUD plates are .96 or more');
+// (translucent-plates-283, owner 2026-12-08: "for all the ui background stuff like these instead of gray backgrounds, make
+// them like semitransparent in the backround instead of gray. and do it for all applicable ui areas") a plate outside the
+// glass scope stays .92 / .96: only the glass (glassPlates.ts) is thinner, over its own dimmed backdrop
+assert.ok(rgbaOf('hud-plate')[3] >= 0.92, 'HUD plates outside the glass scope are never below .92');
+assert.ok(rgbaOf('hud-plate-strong')[3] >= 0.96, 'strong HUD plates outside the glass scope are .96 or more');
+{
+  // The glass (surface-glass sheet): the battlefield behind it is blurred and dimmed by hud-glass-filter's brightness()
+  // before the plate composites over it. Its alpha is Kevin's pick from the stills (2026-12-08: "i like variant ... the
+  // opacity is appropriate here"): body white holds 4.5:1 over every bright backdrop seen through it, white snow included.
+  // (Kevin 2026-12-08: "brighten the small gray and red labels on glass") the scope's own inks (glassPlates.ts) hold 4.5
+  // too: ink-2 and ink-3 lifted (hud-glass-ink-2/3), the enemy's and danger's reds at hud-glass-text-l with their chroma
+  // capped at hud-glass-text-c, under every colour-vision preset. The other tones are recorded, not floored (the look
+  // he chose; the drawn-pixel receipt, glass-plates.browser.mjs, reads the real marks)
+  const glass = (name) => tokens.find((t) => t.name === name)?.raw;
+  const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  const gam = (v) => 255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  // the CSS rule's oklch(from <red> L min(c, cap) h), computed (OKLab, Ottosson; out-of-gamut channels clip, which only
+  // darkens, so the floor errs low)
+  const lifted = (rgb, L, cap) => {
+    const [r, g, b] = rgb.map(lin);
+    const [l, m, s] = [[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]]
+      .map(([x, y, z]) => Math.cbrt(x * r + y * g + z * b));
+    const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+    const k = Math.min(1, cap / Math.hypot(A, B)), [a2, b2] = [A * k, B * k];
+    const [l3, m3, s3] = [[0.3963377774, 0.2158037573], [-0.1055613458, -0.0638541728], [-0.0894841775, -1.2914855480]].map(([x, y]) => (L + x * a2 + y * b2) ** 3);
+    return [[4.0767416621, -3.3077115913, 0.2309699292], [-1.2684380046, 2.6097574011, -0.3413193965], [-0.0041960863, -0.7034186147, 1.7076147010]]
+      .map(([x, y, z]) => gam(x * l3 + y * m3 + z * s3));
+  };
+  assert.deepEqual(lifted(opaque('ink-1'), 1, 0).map(Math.round), [255, 255, 255], 'the lift computes: lightness 1, no chroma, is white');
+  const textL = Number(glass('hud-glass-text-l')), textC = Number(glass('hud-glass-text-c'));
+  const reds = [['', base], ...Object.entries(source.preset.cvd).filter(([k]) => !meta(k))
+    .map(([p, set]) => [`${p}: `, createResolver(tokens, Object.fromEntries(Object.entries(set).filter(([k]) => !meta(k))))])]
+    .flatMap(([at, r]) => ['team-enemy', 'danger'].map((name) => [`${at}${name} lifted`, lifted(opaque(name, r), textL, textC)]));
+  const lifts = [['hud-glass-ink-2', opaque('hud-glass-ink-2')], ['hud-glass-ink-3', opaque('hud-glass-ink-3')], ...reds];
+  const dim = Number(/brightness\((0?\.\d+|1)\)/.exec(glass('hud-glass-filter'))?.[1]);
+  assert.ok(dim > 0 && dim < 1, '--hud-glass-filter dims the backdrop');
+  const seen = { ...BRIGHT, grass: hexToRgb('#9cb85a') };
+  const recorded = [];
+  for (const plate of ['hud-glass', 'hud-glass-strong']) {
+    assert.ok(rgbaOf(plate)[3] < rgbaOf(plate === 'hud-glass' ? 'hud-plate' : 'hud-plate-strong')[3], `--${plate} is thinner than its plate`);
+    for (const [bgName, bg] of Object.entries(seen)) {
+      const under = composite(rgbaOf(plate), bg.map((v) => v * dim));
+      floor(`ink-1/${plate} over dimmed ${bgName}`, contrast(opaque('ink-1'), under), 4.5);
+      for (const [name, rgb] of lifts) floor(`${name}/${plate} over dimmed ${bgName}`, contrast(rgb, under), 4.5);
+      for (const ink of ['accent-hi', ...tokens.filter((t) => t.group === 'text-tone' && !['text-enemy', 'text-danger'].includes(t.name)).map((t) => t.name)]) {
+        const c = contrast(opaque(ink), under);
+        if (c < 4.5) recorded.push(`${ink}/${plate}/${bgName} ${c.toFixed(1)}`);
+      }
+    }
+  }
+  if (recorded.length) console.log(`  glass (Kevin's pick, recorded): ${recorded.length} secondary ink/backdrop pairs under 4.5, least ${recorded.sort((a, b) => Number(a.split(' ')[1]) - Number(b.split(' ')[1]))[0]}`);
+  // the control: the same plate with no dim behind it fails white over white (the filter is load-bearing)
+  assert.ok(contrast(opaque('ink-1'), composite(rgbaOf('hud-glass'), BRIGHT.white)) < 4.5, 'undimmed, the glass fails ink-1 over white');
+  // and the unlifted reds and greys fail over snow through the glass (the lift is load-bearing)
+  const snow = composite(rgbaOf('hud-glass'), BRIGHT.white.map((v) => v * dim));
+  for (const name of ['ink-3', 'team-enemy', 'danger']) assert.ok(contrast(opaque(name), snow) < 4.5, `unlifted, --${name} fails over snow through the glass`);
+  assert.ok(contrast(lifted(opaque('team-enemy'), textL, 0.2), snow) < 4.5, 'control: the red uncapped at the same lightness fails');
+}
 // (mobile-hud-274, owner 2026-11-20: "slightly more transparent backgrounds" on a phone) the touch plates may be thinner, as
 // far as their marks stay legible over the bright battlefield: a text plate's every ink 4.5:1 over sky, sand and grass
 // (ink-1, ink-2 and the accent over white too), an icon-only control's glyphs 3:1 over sky and grass

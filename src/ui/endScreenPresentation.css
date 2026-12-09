@@ -75,6 +75,7 @@ body[data-cot-width] .cot-es.cot-es--record .es-awards .ak{font-size:var(--battl
 .cot-es--record .es-awards .ak small{margin-left:auto;color:var(--ink-3);font-size:var(--battle-fs-11)}
 body[data-cot-width] .cot-es.cot-es--record .es-awards .al{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--s3)}
 body[data-cot-width] .cot-es.cot-es--record .es-awards .aw{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s3);padding:14px var(--s2);border:0;border-radius:var(--r1);background:var(--fill-quiet);box-shadow:var(--ring-1);cursor:help;min-height:132px;font:inherit;color:var(--ink-1)}
+body[data-cot-width] .cot-es.cot-es--record .es-awards .aw[style]{background:linear-gradient(160deg,oklch(from var(--award-glow) l c h / .24),oklch(from var(--award-metal) l c h / .07) 80%),var(--fill-quiet)}
 body[data-cot-width] .cot-es.cot-es--record .es-awards .aw.signature{background:var(--accent-wash);box-shadow:var(--ring-accent)}
 body[data-cot-width] .cot-es.cot-es--record .es-awards .aw:hover{background:var(--fill-scale);box-shadow:var(--ring-accent)}
 body[data-cot-width] .cot-es.cot-es--record .es-awards .aw b{white-space:normal;font-size:var(--battle-fs-12);text-transform:none;letter-spacing:0;text-align:center;line-height:1.4}
