@@ -551,7 +551,7 @@ function captureContext(seed) {
     // the battle's media port flags a billow body born under ~1.5 m over the ground; the record packs it into the
     // fade-out start (+2), which the vertex shader unpacks
     const fxSrc = await readFile(new URL('./effects.ts', import.meta.url), 'utf8');
-    assert.match(fxSrc, /media: \(p\) => \{ p\.low = p\.medium === 'billow' && p\.y - groundY\(p\.x, p\.z\) < 1\.5; vol\.emit\(p\); \},/,
+    assert.match(fxSrc, /media: \(p\) => \{ p\.low = p\.medium === 'billow' && p\.y - groundY\(p\.x, p\.z\) < 1\.5; mediaSlot = vol\.emit\(p\); \},/,
       'low billow bodies are flagged at emit');
     assert.match(mat.vertexShader, /vFade = smoothstep\( aHT\.z - 2\.0 \* lowB, 1\.0, t \);/, 'the flag leaves the fade-out start intact');
     assert.match(mat.fragmentShader, /float sb = min\( vSoft\.z, 1\.0 \) \* \( 1\.0 - smoothstep\( 0\.05, 0\.4, vHeat \) \);/,
