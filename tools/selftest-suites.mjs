@@ -1682,6 +1682,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // 261 (owner: consumables "represented uniquely but as cool-y as eqquipment"): the item badge's category hues, one
     // token group, consumables CVD-checked against equipment, Settings, teams and ink
     'src/ui/tokens/badgeColours.selftest.mjs',
+    // mobile-controls-283 (Kevin: "use more colors"): one hue per shell family for the phone controller's rounds, CVD-checked
+    // against each other, the badges, the accent and danger, 30° of hue apart; a badge-equal hue fails the audit
+    'src/ui/tokens/shellColours.selftest.mjs',
     // 2026-10-18 (brand-ui BUI-F3): every stylesheet declares into the cascade layers, CSS-in-TS only through
     // ensureStyle(), every linked stylesheet hashed; the style-literal ratchet (counts may only fall)
     'src/ui/styleLayers.selftest.mjs',

@@ -11,10 +11,15 @@
 // Pause and Options are checked for size and centre, never pressed (they would pause the battle or open a sheet), and so
 // is the scope (its press brings the zoom keys, which lays the arc out again).
 // --root=<checkout> serves another tree: a base checkout must fail the ring (it has no router).
+// (mobile-controls-283 L1) no two controls' hit boxes overlap (every gap past both pads), and the stick's and the sight's
+// drawn areas go to report.json's areas; --areas-from=<a report.json> checks each pad is at least as large as there (the
+// base's: Kevin's two pads get no smaller). --deck=edge|row lays the deck where that trial puts it (padLayout.ts
+// PadDeckPlace), named in every label.
 //
-//   node tools/pad-hit-areas.browser.mjs [--port=<n>] [--root=<checkout>] [--mode=<game mode>] [--out=<dir>]
+//   node tools/pad-hit-areas.browser.mjs [--port=<n>] [--root=<checkout>] [--mode=<game mode>] [--deck=edge|row]
+//     [--areas-from=<report.json>] [--out=<dir>]
 // Exit 0 when every check passes, 1 otherwise.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { openPairedPad, padPhoneView } from './pad-pair.mjs';
 import { PAD_CONTROL_SELECTOR } from '../src/pad/padLayout.ts';
@@ -38,14 +43,18 @@ const OUT = 7;
 const CASES = [['landscape', { width: 844, height: 390 }], ['portrait', { width: 390, height: 844 }]];
 // --mode=<game mode>: a mode's own panel (Sword Tanks deals a wider shell deck and a narrower sight)
 const gameMode = arg('mode', 'standard');
+const deck = arg('deck', '');
+const areasFrom = arg('areas-from', '');
+const baseAreas = areasFrom ? JSON.parse(await readFile(areasFrom, 'utf8')).areas ?? {} : null;
+const areas = {};
 
 let pad = null;
 try {
   pad = await openPairedPad({ root, port, label: 'pad-hit-areas', phone: CASES[0][1], gameMode,
-    cacheDir: root === lane ? undefined : resolve(out, 'vite-cache') });
+    cacheDir: root === lane ? undefined : resolve(out, 'vite-cache'), phoneStorage: deck ? { 'cot.pad.deckTrial': deck } : {} });
   const { phone, errors } = pad;
   for (const [view, viewport] of CASES) {
-    const label = gameMode === 'standard' ? view : `${gameMode}-${view}`;
+    const label = [deck, gameMode === 'standard' ? '' : gameMode, view].filter(Boolean).join('-');
     await phone.setViewport(padPhoneView(viewport));
     await sleep(900);
     const controls = await phone.evaluate((selector) => {
@@ -63,6 +72,26 @@ try {
     }, PAD_CONTROL_SELECTOR);
     check(`${label}: controls present`, controls.length >= 10, `${controls.length}`);
     const boxes = controls.map((c) => ({ key: c.idx, drawn: c.drawn }));
+    // L1: no two hit boxes overlap (a shared edge is no overlap; half a pixel for the layout's rounding)
+    const overlaps = [];
+    controls.forEach((a, i) => controls.slice(i + 1).forEach((b) => {
+      const p = touchHitRect(a.drawn), q = touchHitRect(b.drawn);
+      const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+      if (w > 0.5 && h > 0.5) overlaps.push(`${a.name}/${b.name} ${w.toFixed(1)}x${h.toFixed(1)}`);
+    }));
+    check(`${label}: no two hit boxes overlap`, overlaps.length === 0, overlaps.slice(0, 4).join('; '));
+    // the two pads' drawn areas (their own layout boxes: a turned frame's bounding box would be the same area)
+    const padArea = await phone.evaluate(() => Object.fromEntries(['.pad-stick', '.pad-aim'].map((s) => {
+      const el = document.querySelector(s);
+      return [s.slice(5), el ? el.offsetWidth * el.offsetHeight : 0];
+    })));
+    areas[label.replace(/^(edge|row)-/, '')] = padArea;
+    if (baseAreas) {
+      const was = baseAreas[label.replace(/^(edge|row)-/, '')];
+      for (const [zone, now] of Object.entries(padArea)) {
+        check(`${label}: the ${zone} pad is no smaller than the base's`, !!was && now >= was[zone], `${now} px² (base ${was?.[zone]})`);
+      }
+    }
     for (const c of controls) {
       const h = touchHitRect(c.drawn);
       check(`${label} ${c.name}: hit box >= ${TOUCH_HIT_MIN}`, h.right - h.left >= TOUCH_HIT_MIN - 0.01 && h.bottom - h.top >= TOUCH_HIT_MIN - 0.01);
@@ -134,7 +163,7 @@ try {
 } finally {
   await pad?.close();
 }
-await writeFile(`${out}/report.json`, JSON.stringify({ root, results }, null, 2));
+await writeFile(`${out}/report.json`, JSON.stringify({ root, deck, areas, results }, null, 2));
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${failed ? 'FAIL' : 'PASS'} pad-hit-areas: ${results.length - failed}/${results.length}`);
 process.exit(failed ? 1 : 0);
