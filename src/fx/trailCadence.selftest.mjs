@@ -182,8 +182,11 @@ for (const [surface, k] of [['soil', 0.55], ['concrete', 0.7], ['sand', 1.6]]) {
     check(now.skirt.coverage >= 0.99, `${surface} ${speed} m/s at ${hz} Hz: the skirt is one continuous trail (${now.skirt.coverage.toFixed(3)})`);
     check(now.skirt.cv <= 0.5, `${surface} ${speed} m/s at ${hz} Hz: an even trail, not lumps (cv ${now.skirt.cv.toFixed(2)})`);
     check(now.exhaust.coverage >= 0.97, `${speed} m/s at ${hz} Hz: the exhaust is one streak (${now.exhaust.coverage.toFixed(3)})`);
-    // the cost: bodies alive behind one hull at speed (two skirts and one stack), within the skirt budget's share
-    check(now.skirtLive <= 80 && now.exhaustLive <= 36, `bodies per hull (${now.skirtLive} skirt, ${now.exhaustLive} exhaust)`);
+    // the cost: bodies alive behind one hull at speed. The exhaust's stack keeps its share; the skirt's count is set by
+    // dust-sheets-283's continuity law (spacing <= 0.6 x the drawn core: 186 bodies on sand at 16.7 m/s, was 56) and
+    // its cost by the shared cap's eviction (skirtBudget.selftest; a 14v14 desert opening, D4c), not by a per-hull
+    // share: the old "<= 80 skirt bodies per hull" held only at the card-width spacing that left the gaps
+    check(now.exhaustLive <= 36, `exhaust bodies per hull (${now.exhaustLive})`);
     if (surface === 'soil' && speed > 10) {
       check(was.skirt.coverage < 0.8, `deploy 208's grass skirt was broken (${was.skirt.coverage.toFixed(2)}): the receipt can see it`);
       check(was.exhaust.coverage < 0.9, `deploy 208's exhaust at speed was beads (${was.exhaust.coverage.toFixed(2)})`);
