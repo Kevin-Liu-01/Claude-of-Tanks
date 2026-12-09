@@ -615,7 +615,6 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height] .cot-kill-lane.r .
      consumables, r18) */
   body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-touch .fire:not(.alt){bottom:30px;width:58px;height:58px}
   body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-touch .fire:not(.alt) svg{width:22px;height:35px}
-  body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-shells{top:66px;bottom:auto!important}
   body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-shell{height:44px}
   /* (its 44 px wide slot steps the dart 3 px left, clear of the corner count: r7 capture, 1.7 px at 568x290) */
   body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-shell:not(.wide) canvas{transform:translateX(calc(-50% - 3px));--shell-k:.6}
@@ -626,9 +625,6 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height] .cot-kill-lane.r .
 }
 @media (max-width:340px) and (orientation:portrait){
   body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-sixth{width:180px}
-  /* (the column 7 px under the systems slot's two rows, the map's foot: at 215 the second row ran 2 px onto it, and the
-     slot fell to three rows of two over the band the notices take, the layout receipt at 320x568) */
-  body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-shells{top:228px;bottom:auto!important}
   body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-shell{height:44px}
   body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-shell:not(.wide) canvas{transform:translateX(-50%);--shell-k:.6}
   /* (the consumables 7 px under the ammunition, 7 px apart and 7 px over FIRE, the column's one rhythm from the chrome down:
@@ -876,7 +872,7 @@ body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-
 /* (mobile-controls-283) a rare switch folds away: a phone's lights are a button in the open toolbar (touchControls.ts),
    not a tile in the right thumb's systems */
 body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .mobile-chrome.open .quick.lights:not([hidden]){display:flex}
-body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-vehicle-controls>button[data-control='lights']{display:none!important}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-vehicle-controls>button[data-control='lights']{display:none}
 /* (Kevin 2026-11-20: "special sections from left and right for the special abilities", one grammar with the phone
    controller) two edge sections (battleHudLayout.ts, the edge seat). The right edge's: the systems, thumb tiles 52 px
    (44 in a short landscape), a column standing on the right thumb's cluster or a small grid growing inward, column by
@@ -933,12 +929,12 @@ body[data-cot-battle-layout].cot-touch-layout[data-cot-width='phone'][data-cot-o
    docs/MOBILE-CONTROLS.md): a phone's thumb zones, seated by battleHudLayout.ts from touchThumbZones.ts as centres. The right
    thumb's arc round FIRE: the mode's moves (their rules above), then the ammunition, AUTO AIM and SCOPE; the left thumb's
    arc round the stick: FREE LOOK, then the items, then the smoke (above). Each seat is its centre (--hud-*-x, --hud-*-y). */
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim,.freelook){right:auto!important;bottom:auto!important;width:56px;height:56px;
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim,.freelook){right:auto;bottom:auto;width:56px;height:56px;
   left:calc(var(--hud-scope-x) - 28px);top:calc(var(--hud-scope-y) - 28px)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.autoaim{left:calc(var(--hud-autoaim-x) - 28px);top:calc(var(--hud-autoaim-y) - 28px)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.freelook{left:calc(var(--hud-freelook-x) - 28px);top:calc(var(--hud-freelook-y) - 28px)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim,.freelook) svg{width:26px;height:26px}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shells{left:calc(var(--hud-ammo-x) - 26px)!important;top:calc(var(--hud-ammo-y) - 26px)!important;right:auto!important;bottom:auto!important}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shells{left:calc(var(--hud-ammo-x) - 26px);top:calc(var(--hud-ammo-y) - 26px);right:auto;bottom:auto}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shell{height:52px}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-cons{display:block;left:0;top:0;right:auto;bottom:auto;width:0;height:0}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-cons>.cot-con{position:fixed;width:var(--edge-tile,52px);height:var(--edge-tile,52px);
