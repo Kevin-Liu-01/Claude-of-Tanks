@@ -156,6 +156,11 @@ export const SELFTEST_SUITES = Object.freeze({
     // from the guard to a thrust's blade, the simulation's traced points on the drawn blade (hilt-in-slide, offset and
     // old-face controls)
     'src/game/swordBladeAttach.selftest.mjs',
+    // 2026-12-08 (sword-combos-283; Main's ruling): a ring-out's credit, forced on the authority: a blow 1 s before a
+    // stranding (a hull fallen into a pit 40 m under the striker) is the striker's ring-out; 6 s before, past the 5 s
+    // window, a scuttle nobody is credited for (window control; a stubbed credit fails the first). Replaces swordBots'
+    // "a ring-out happens on the four seeds".
+    'src/sim/swordRingoutCredit.selftest.mjs',
     // 2026-11-25 (thrust-flips-277; thrust-boosts-279): a boost a force at a point on a rigid body: r x F about the centre
     // of mass, a constant burn and nothing after it, the centre of mass ballistic in flight, a replay from mid-burn
     'src/sim/hullThrusters.selftest.mjs',

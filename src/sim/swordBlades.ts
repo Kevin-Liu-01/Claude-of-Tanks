@@ -96,7 +96,8 @@ export interface BladeStrike {
   stance: string;
   move: string;
   step: number;
-  /** The attacker's hit streak this strike priced at (0 the first; SwordRules.streak), which its look escalates by. */
+  /** The attacker's hit streak this strike priced at (0 the first; SwordRules.streak): the raw count, never capped (it
+   *  can read 6 or more); its effects (damage, hit-stop, the look in game/swordStreakLook.ts) clamp at the cap, 5. */
   streak: number;
   /** The module the strike damaged (criticals on), and its stage after, or null. */
   module: ModuleId | null;
