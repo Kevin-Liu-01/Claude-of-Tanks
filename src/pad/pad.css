@@ -38,14 +38,15 @@ html,body.pad-page{margin:0;height:100%;overflow:hidden;overscroll-behavior:none
 
 /* the panel's zones; left-handed mirrors them, so the fire hand is the left. (mobile-controls-283; Kevin 2026-12-08: "we
    dont need this whole top row right? ... not have the ammo in middle", then "lets do B except no brake and ammo is above
-   the right joystick area not bottom") no top strip and no middle column: the deck is a row over the sight, Options at
-   its outer end (padLayout.ts). Every gap between two controls is --pad-gap, past both hit pads (touchHitAreas.ts: 8 px
-   each), so no two hit boxes meet */
+   the right joystick area not bottom") no top strip and no middle column: the deck is a row over the sight (padLayout.ts).
+   Every gap between two controls is --pad-gap, past both hit pads (touchHitAreas.ts: 8 px each), so no two hit boxes
+   meet */
 .pad-ctl{--pad-gap:18px;--pad-cell:72px;--pad-cap:56px;position:relative;height:100%;container:pad/inline-size;display:grid;
   grid-template-columns:auto minmax(150px,1fr) minmax(190px,1.2fr) auto;grid-template-rows:auto minmax(0,1fr);
   grid-template-areas:'cl drive top cr' 'cl drive gun cr';gap:var(--s3) var(--pad-gap);}
 .pad-ctl[data-hand='left']{grid-template-columns:auto minmax(190px,1.2fr) minmax(150px,1fr) auto;
   grid-template-areas:'cr top drive cl' 'cr gun drive cl';}
+.pad-ctl[data-deck='off']{grid-template-rows:0 minmax(0,1fr);row-gap:0;}
 
 /* a push-button: a cap standing on the panel, 48 px at least, that drops 2 px under the thumb */
 .pad-key{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-width:48px;min-height:48px;
@@ -72,11 +73,13 @@ html,body.pad-page{margin:0;height:100%;overflow:hidden;overscroll-behavior:none
 .pad-msg{margin:0;color:var(--ink-2);}
 .pad-msg:empty{display:none;}
 .pad-ctl[data-tour] .pad-msg{visibility:hidden;}
-/* Pause in the stick's outer top corner and Options at the deck row's outer end: small icon keys; the router gives a
-   touch in Pause's hit box to it, never to the stick under it */
+/* Pause and Options in the stick's outer top corner, side by side a --pad-gap apart: small icon keys; the router gives a
+   touch in their hit boxes to them, never to the stick under them */
 .pad-sq{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;}
 .pad-corner{position:absolute;z-index:1;top:var(--s2);left:var(--s2);}
+.pad-corner+.pad-corner{left:calc(var(--s2) + 44px + var(--pad-gap));}
 .pad-ctl[data-hand='left'] .pad-corner{left:auto;right:var(--s2);}
+.pad-ctl[data-hand='left'] .pad-corner+.pad-corner{right:calc(var(--s2) + 44px + var(--pad-gap));}
 
 /* the special columns down the edges: up to five keys high, a second column beside when a tank carries more */
 .pad-col{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-columns:var(--pad-cell);gap:var(--pad-gap);min-height:0;}
@@ -142,12 +145,11 @@ html,body.pad-page{margin:0;height:100%;overflow:hidden;overscroll-behavior:none
 .pad-ctl[data-stick='off'] .pad-stick{opacity:.3;pointer-events:none;}
 
 /* the deck: the rounds as illuminated keys, the loaded one's lamp lit, its rounds on a counter drum; or the call-ins.
-   (mobile-controls-283) a row of wide keys over the sight, Options at its outer end; a mode without a deck keeps the
-   row for Options alone */
-.pad-top{grid-area:top;display:flex;align-items:center;gap:var(--pad-gap);min-width:0;}
-.pad-ctl[data-hand='left'] .pad-top{flex-direction:row-reverse;}
-.pad-deck{flex:1 1 0;display:flex;gap:var(--pad-gap);min-width:0;height:52px;}
-.pad-ctl[data-deck='off'] .pad-deck{visibility:hidden;}
+   (mobile-controls-283) a row of wide keys over the sight; a mode without a deck has no row. A row too narrow for a
+   round's glyph beside its words (a kit crowding both side columns) shows its type over its count alone */
+.pad-deck{grid-area:top;display:flex;gap:var(--pad-gap);min-width:0;height:52px;container:deck/inline-size;}
+.pad-ctl[data-deck='off'] .pad-deck{display:none;}
+@container deck (max-width:300px){.pad-shell .cot-i{display:none;}}
 .pad-deck-key,.pad-shell{flex:1 1 0;min-width:0;padding:0;}
 .pad-deck .pad-cap{flex-direction:row;gap:var(--s2);width:100%;max-width:160px;}
 .pad-deck-key .pad-word{display:none;}

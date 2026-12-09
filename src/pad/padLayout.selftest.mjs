@@ -156,9 +156,9 @@ assert.ok(granted('tank', source(tank('m1a1'), { facts: { watchSeat: true } })).
 // FIRE keys seats, each keeps the gap from FIRE, the other keys and the sight's edge, the first stands straight over FIRE,
 // the scope, lock and look sit within a thumb's reach of FIRE's centre, the reticle clears them all, and a left-handed
 // panel is the mirror. (mobile-controls-283, the redesign) the keys seat by their hit boxes, so no two keys' hit boxes or
-// FIRE's ever meet. The sights, with no top strip, no middle column and the deck's row over the sight (Options at the row's
-// end, so nothing stands in the sight but FIRE and its keys): an 844 x 390 phone's (335 x 308 under its 52 px row, FIRE
-// 112), a 667 x 375 phone's (247 x 297 under its 48 px row, FIRE 100, the narrow panel's), and a notched phone's
+// FIRE's ever meet. The sights, with no top strip, no middle column and the deck's row over the sight (Options
+// beside Pause, so the row is all rounds and nothing stands in the sight but FIRE and its keys): an 844 x 390
+// phone's (335 x 308 under its 52 px row, FIRE 112), a 667 x 375 phone's (247 x 297 under its 48 px row, FIRE 100, the narrow panel's), and a notched phone's
 // (301 x 297: its 21 px home bar; FIRE 100, pad.css's short sight).
 {
   assert.match(readFileSync(new URL('./pad.css', import.meta.url), 'utf8'), /@container gun \(max-height:300px\)\{\.pad-trigger\{width:100px;height:100px;\}\}/,
