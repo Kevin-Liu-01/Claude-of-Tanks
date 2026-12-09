@@ -15,8 +15,7 @@
 //     overturned, crew alive, while the sweep below held 0 of 8). The landing is judged on the sweep;
 //   - the Turbo Ball sweep's 8 pairs the belly lost (server/botObjectives.selftest.mjs, from 60 m, 4 seeds, 120 s) each
 //     score on some seed, at most 5% of the butt-burned landings there end overturned 1 s on, and the reverted control (the
-//     ruling-5 bot: the same press fires the belly, AIR_SPIN for TURBO in flight) scores on none of them; planted control
-//     (281): one sweep run re-run with every landing read overturned (at touchdown) reaches the same judge, which rejects it.
+//     ruling-5 bot: the same press fires the belly, AIR_SPIN for TURBO in flight) scores on none of them.
 //   - (bot-turbo-anatomy-282, Main's re-registration P1 of 2026-12-02, before measuring) the last clause is now the claim
 //     ruling 5 made: on each of the 8 pairs the butt bot scores within 2 s of its first butt-burned landing on some seed,
 //     and the belly control does not score within 2 s of its first belly-boosted landing on any seed. (The old clause, the
@@ -27,16 +26,33 @@
 //   - (bot-turbo-anatomy-282, Main's ruling Q2 of 2026-12-02) the runs start where server/turboBallRun.test-support.mjs
 //     places them, the runner's hull clear of world solids; the planted control: desert->bravo's old spot, 22 m behind the
 //     ball from the height field alone, reports a blocked spawn (its hull stood in an earthwork).
+//   - (bot-leap-drive-282, Main's registration and rulings of 2026-12-03, before measuring) the seeds above judged each pair
+//     on one or a few chaotic runs (the seed moves only the long ones: a run scoring inside about 30 s plays alike on
+//     every seed), and any bot change flipped about 10 of 330 runs. The 8 pairs are now played from five starts on two
+//     seeds (server/turboBallSweep.test-support.mjs SWEEP_FROM_M, 50-70 m, and SWEEP_SEEDS) on production anatomy, each
+//     with the butt bot and the belly control, and the claims above become:
+//     T1 the butt's leap beats the belly's: runs where only the butt scores off its leap against runs where only the
+//        belly does, by a one-sided sign test, the butt ahead at p < SIGN_TEST_ALPHA;
+//     T2 the butt's leap goals against their pins (src/sim/botTurboSpin.pins.json, this receipt's own run on its own
+//        commit, written only by --write with Main's OK): losses against gains by a one-sided sign test, red at
+//        p < SIGN_TEST_ALPHA (a judgement for Main, not proof: about 1 in 20 neutral bot changes reds);
+//     T3' the butt-burned landings overturned at their 1 s look no more than pinned, each new one listed (a red is a
+//        judgement for Main, not proof). (The 5% clause it replaces failed at base: 2 of the 3 looks, desert->bravo from
+//        60 and 65 m, stood overturned; their own diagnosis is owed in Main's TESTS-OWED.) Its planted control (Main,
+//        2026-12-08; integ's plantOverturn for the 5% judge, which goes with it): butt runs played again, every landing
+//        counted overturned at touchdown through the same watcher, enough of them that their landings outnumber the pinned
+//        overturns; the judge must reject the sweep with them in.
+//     T4 the planner, the 3v3 deal and the desert 22 m blocked-spawn control as before.
 import assert from 'node:assert/strict';
 import { createAuthoritativeMatch } from './authoritativeMatch.ts';
 import { SIM_DT, tankAirborne } from './movement.ts';
 import { matchRulesetFor } from './matchRuleset.ts';
 import { PLAYER_ACTION_BITS } from './playerActions.ts';
 import { BOOST_BURN_S, BOOST_NOZZLES } from './hullFlight.ts';
-import { createDedicatedWorldCollision } from '../../server/dedicatedWorldCollision.ts';
 import { BOT_TURBO, createBotAbilityPlanner } from '../game/botAbilities.ts';
 import { ensureAuthorityFleet } from '../vehicles/authorityFleet.ts';
-import { placeTurboBallRun, RUNNER_BEHIND_M } from '../../server/turboBallRun.test-support.mjs';
+import { RUNNER_BEHIND_M } from '../../server/turboBallRun.test-support.mjs';
+import { comparePins, pinsFor, runKey, SIGN_TEST_ALPHA, signTestP, signTestRed, sweep, SWEEP_FROM_M, SWEEP_SEEDS, sweepSpecs } from '../../server/turboBallSweep.test-support.mjs';
 
 const { TURBO, AIR_SPIN, SELF_RIGHT } = PLAYER_ACTION_BITS;
 
@@ -91,9 +107,9 @@ assert.equal(planned({ state: { _ride: { airTime: 0.2 } } }, offensive).bits & S
 
 // ---- a deal on the authority's step
 const SPEC = 'm1a1_abrams_hc';
-await ensureAuthorityFleet([SPEC]);
+await ensureAuthorityFleet(); // production anatomy (bot-leap-drive-282, Main's registration)
 /** Butt-burned hulls (`burning`, by id): on landing each is looked at 1 s on; returns [landings, overturned]. */
-function watchLandings(entityById, plantOverturn = false) {
+function watchLandings(entityById) {
   const flying = new Set(), due = new Map();
   let landings = 0, overturned = 0, looked = 0, firstLanding = -1;
   return {
@@ -101,11 +117,8 @@ function watchLandings(entityById, plantOverturn = false) {
     tick(tick) {
       for (const id of flying) {
         if (tankAirborne(entityById.get(id).state)) continue;
-        flying.delete(id); landings++;
+        flying.delete(id); due.set(id, tick + 60); landings++;
         if (firstLanding < 0) firstLanding = tick;
-        // the planted control reads the landing overturned at touchdown, so a run that scores inside the second counts it
-        if (plantOverturn) overturned++;
-        else due.set(id, tick + 60);
       }
       for (const [id, at] of due) {
         if (tick < at) continue;
@@ -155,111 +168,73 @@ assert.deepEqual(deal('standard', 15).log, [], 'a Standard deal sees neither');
 
 // ---- the Turbo Ball sweep's pairs the belly lost, and the reverted control
 // The ruling-5 bot pressed the belly at this moment: the control swaps each in-flight TURBO a bot's brain presses for
-// AIR_SPIN after it thinks (entity.aiCtl.update, sim/playerInputStage.ts applyBotInput), on the same action path.
+// AIR_SPIN after it thinks (server/turboBallSweep.test-support.mjs asBellyBot), on the same action path. A goal within
+// 2 s of the run's first boosted landing (the butt's, or the control's belly) is the leap's; a belly run ends once that
+// window has passed (only the leap is judged).
 const BELLY_LOST = [['desert', 'bravo'], ['coastal', 'bravo'], ['autumn', 'bravo'], ['railyard', 'alpha'], ['blackglass', 'alpha'],
   ['oasis', 'alpha'], ['longleaf', 'alpha'], ['longleaf', 'bravo']];
-const SEEDS = [6767, 1, 2, 3];
-function asBellyBot(entity) {
-  const ctl = entity.aiCtl;
-  if (!ctl || ctl.__belly) return;
-  const update = ctl.update.bind(ctl);
-  ctl.update = (dt, timeS) => {
-    update(dt, timeS);
-    const bits = entity.input.actionBits | 0;
-    if ((bits & TURBO) && tankAirborne(entity.state)) entity.input.actionBits = (bits & ~TURBO) | AIR_SPIN;
-  };
-  ctl.__belly = true;
+const runsOf = (mode) => sweepSpecs(BELLY_LOST.map(([mapId, goalTeam]) => ({ mapId, goalTeam })), { mode });
+const played = await sweep([...runsOf('butt'), ...runsOf('belly')]);
+const run = (spec, mode) => played.get(runKey({ ...spec, mode }));
+const runKeyOf = (spec) => runKey({ ...spec, mode: 'plain' });
+const buttLeaps = Object.fromEntries(runsOf('butt').map((spec) => [runKeyOf(spec), run(spec, 'butt').leap]));
+const bellyLeaps = Object.fromEntries(runsOf('belly').map((spec) => [runKeyOf(spec), run(spec, 'belly').leap]));
+// T1
+const onlyButt = Object.keys(buttLeaps).filter((key) => buttLeaps[key] && !bellyLeaps[key]);
+const onlyBelly = Object.keys(buttLeaps).filter((key) => bellyLeaps[key] && !buttLeaps[key]);
+const t1 = signTestP(onlyButt.length, onlyBelly.length);
+assert.ok(t1 < SIGN_TEST_ALPHA, `T1: the butt's leap scores where the belly's does not on ${onlyButt.length} runs, the belly's where the butt's `
+  + `does not on ${onlyBelly.length} (one-sided sign test p=${t1.toFixed(4)}, ${SIGN_TEST_ALPHA} wanted); belly-only: ${onlyBelly.join(', ') || 'none'}`);
+// T2
+const butts = runsOf('butt').map((spec) => run(spec, 'butt'));
+const overturnedLooks = Object.fromEntries(runsOf('butt').map((spec) => [runKeyOf(spec), run(spec, 'butt').overturned]));
+const pins = pinsFor(new URL('./botTurboSpin.pins.json', import.meta.url), { buttLeaps, overturnedLooks },
+  { receipt: 'src/sim/botTurboSpin.selftest.mjs', fromM: SWEEP_FROM_M, seeds: SWEEP_SEEDS, capS: 120, anatomy: 'production (ensureAuthorityFleet())' });
+const moved = comparePins(pins.buttLeaps, buttLeaps);
+assert.ok(moved.p >= SIGN_TEST_ALPHA, signTestRed("the butt's leap goals (T2)", moved));
+// T3'
+const landings = butts.reduce((n, r) => n + r.landings, 0), looked = butts.reduce((n, r) => n + r.looked, 0);
+const sum = (counts) => Object.values(counts).reduce((n, c) => n + c, 0);
+const overturned = sum(overturnedLooks), pinnedOverturned = sum(pins.overturnedLooks);
+const newOverturns = Object.keys(overturnedLooks).filter((key) => overturnedLooks[key] > (pins.overturnedLooks[key] ?? 0));
+/** The T3' judge: the overturned looks, summed over the runs, no more than pinned. */
+const t3Holds = (counts) => sum(counts) <= pinnedOverturned;
+assert.ok(t3Holds(overturnedLooks), `T3': ${overturned} butt-burned landings overturned at their 1 s look, over the pinned `
+  + `${pinnedOverturned}. A red is a judgement for Main, not proof. New overturned looks: ${newOverturns.join(', ')}`);
+// T3' planted control: butt runs that landed, in sweep order, until their landings outnumber the pinned overturns, played
+// again with every landing counted overturned at touchdown (playRun plantOverturn); the judge must reject the sweep with
+// them in place of their live counts. The plant changes the count, never the run: each lands as often as it did live.
+const plantSpecs = [];
+for (let n = 0, i = 0; n <= pinnedOverturned && i < butts.length; i++) {
+  if (butts[i].landings > 0) { plantSpecs.push(runsOf('butt')[i]); n += butts[i].landings; }
 }
-/** A goal within this many ticks (2 s) of the first boosted landing is the leap's (P1). The goal is read on the 15-tick
- *  snapshots, so it lands up to 15 ticks late. */
-const LEAP_GOAL_TICKS = 120;
-/**
- * One run (server/botObjectives.selftest.mjs ballRun): the ball 60 m before `goalTeam`'s goal, the runner behind it where
- * server/turboBallRun.test-support.mjs places it (22 m, or the first spot past it its hull stands clear of world solids).
- * Returns whether it scored and whether that goal was the leap's (within LEAP_GOAL_TICKS of the first butt-burned landing,
- * or of the first belly-boosted one for the control). A belly run ends once its leap's window has passed: only the leap
- * is judged.
- */
-function ballRun(mapId, goalTeam, seed, belly, landings, plantOverturn = false) {
-  const runnerTeam = goalTeam === 'bravo' ? 'alpha' : 'bravo';
-  const world = createDedicatedWorldCollision(mapId);
-  const match = createAuthoritativeMatch({
-    mapId, gameMode: 'turbo_ball', seed, countdownS: 0, worldCollision: world,
-    players: [{ id: 'runner', specId: 'm551_sheridan', team: runnerTeam, bot: true }, { id: 'opponent', specId: 't90am', team: goalTeam }],
-  });
-  match.onMatchReady();
-  for (const entity of match.entities) entity.combat.ammo.fill(0);
-  placements.set(`${mapId}->${goalTeam}`, placeTurboBallRun(match, world, goalTeam, 60));
-  const bot = match.entityById.get('runner');
-  const inputs = new Map(), watch = watchLandings(match.entityById, plantOverturn);
-  let scored = false, scoredAt = -1;
-  for (let tick = 0; tick < 120 * 60 && !scored; tick++) {
-    if (belly && watch.firstLanding >= 0 && tick > watch.firstLanding + LEAP_GOAL_TICKS) break;
-    if (belly) asBellyBot(bot);
-    match.step({ dt: SIM_DT, inputs });
-    watch.tick(tick);
-    if (tick % 15 !== 0) continue;
-    for (const ev of match.snapshot({ tick, serverTimeMs: tick * 1000 / 60 }).events) {
-      if (ev.type === 'mode_goal_scored') { scored = true; scoredAt = tick; }
-      if (ev.type === 'tank_turbo' && ev.id === 'runner' && ev.nozzle === BOOST_NOZZLES.FORWARD) watch.burned('runner');
-      if (belly && ev.type === 'tank_air_spin' && ev.id === 'runner') watch.burned('runner');
-    }
-    match.afterSnapshotBroadcast();
-  }
-  landings.n += watch.landings; landings.over += watch.overturned; landings.looked += watch.looked;
-  const leap = scored && watch.firstLanding >= 0 && scoredAt - watch.firstLanding <= LEAP_GOAL_TICKS;
-  return { scored, leap, landed: watch.firstLanding >= 0 };
+const plantedRuns = await sweep(plantSpecs.map((spec) => ({ ...spec, plantOverturn: true })));
+const plantedLooks = { ...overturnedLooks };
+for (const spec of plantSpecs) {
+  const planted = plantedRuns.get(runKey(spec)), live = run(spec, 'butt');
+  assert.ok(planted.landings === live.landings && planted.overturned === planted.landings,
+    `T3' planted ${runKeyOf(spec)}: every one of its ${live.landings} landings counted overturned (${planted.overturned} of ${planted.landings})`);
+  plantedLooks[runKeyOf(spec)] = planted.overturned;
 }
-/** The landing judge: some butt-burned landings, at most 5% of them overturned 1 s on. */
-const landingsHold = ({ n, over }) => n > 0 && over <= 0.05 * n;
-const now = [], control = [], bellyLeaps = [], placements = new Map(), scoring = [];
-const buttLandings = { n: 0, over: 0, looked: 0 }, bellyLandings = { n: 0, over: 0, looked: 0 };
-for (const [mapId, goalTeam] of BELLY_LOST) {
-  const key = `${mapId}->${goalTeam}`;
-  // the seeds in order until one scores and one scores off the leap (the same seed, where the leap scores first)
-  let seed = null, leapSeed = null;
-  for (const s of SEEDS) {
-    const run = ballRun(mapId, goalTeam, s, false, buttLandings);
-    if (run.scored && seed == null) seed = s;
-    if (run.leap && leapSeed == null) leapSeed = s;
-    if (seed != null && leapSeed != null) break;
-  }
-  if (seed != null) scoring.push([mapId, goalTeam, seed]);
-  now.push(seed == null ? `${key}: none` : `${key}: seed ${seed}${leapSeed == null ? '' : `, leap seed ${leapSeed}`}`);
-  assert.ok(seed != null, `${key} scores on one of seeds ${SEEDS.join(', ')} with the butt burn`);
-  assert.ok(leapSeed != null, `${key}: the butt's leap scores within 2 s of its landing on one of seeds ${SEEDS.join(', ')}`);
-  let bellyLanded = 0;
-  for (const s of SEEDS) {
-    const run = ballRun(mapId, goalTeam, s, true, bellyLandings);
-    if (run.landed) bellyLanded++;
-    if (run.leap) { control.push(`${key} (seed ${s})`); break; }
-  }
-  bellyLeaps.push(`${key} ${bellyLanded}/${SEEDS.length}`);
-}
-// the planted control (Main's ruling Q2): the old placement, 22 m behind the ball from the height field alone, stands
-// desert->bravo's runner in a world solid; every pair's spot off the 22 m one is reported
-const desertSpot = placements.get('desert->bravo');
+assert.equal(t3Holds(plantedLooks), false, `T3' control: ${sum(plantedLooks)} overturned looks with ${plantSpecs.length} planted `
+  + `run(s) in, over the pinned ${pinnedOverturned}, fail the judge`);
+// T4: the planted control (Main's ruling Q2): the old placement, 22 m behind the ball from the height field alone, stands
+// desert->bravo's runner in a world solid (from 60 m, the start it was found at); every run's spot off the 22 m one is reported
+const desertSpot = run({ mapId: 'desert', goalTeam: 'bravo', fromM: 60, seed: SWEEP_SEEDS[0] }, 'butt');
 assert.equal(desertSpot.blocked[0]?.behindM, RUNNER_BEHIND_M, 'desert->bravo: the old 22 m spot reports a blocked spawn');
 assert.ok(desertSpot.clear && desertSpot.behindM > RUNNER_BEHIND_M, `desert->bravo: the runner starts clear, ${desertSpot.behindM} m behind`);
-const moved = [...placements].filter(([, p]) => p.behindM !== RUNNER_BEHIND_M || !p.clear)
-  .map(([key, p]) => `${key} ${p.clear ? `${p.behindM} m` : 'no clear spot'} (${p.blocked[0].blocker})`);
-assert.ok(landingsHold(buttLandings),
-  `at most 5% of butt-burned landings overturned 1 s on: ${buttLandings.over} of ${buttLandings.n}`);
-// planted control: the first scoring run again, every landing read overturned at touchdown; the judge must reject it
-const planted = { n: 0, over: 0, looked: 0 };
-for (const [mapId, goalTeam, seed] of scoring) {
-  ballRun(mapId, goalTeam, seed, false, planted, true);
-  if (planted.n > 0) break;
-}
-assert.ok(planted.n > 0 && planted.over === planted.n, `planted: every landing counted overturned (${planted.over} of ${planted.n})`);
-assert.equal(landingsHold(planted), false, 'control: an always-overturned landing fails the judge');
-assert.deepEqual(control, [],
-  `the reverted control (the belly at the same press) scores within 2 s of its landing on none of the 8 pairs: ${control.join(', ')}`);
+const spotsMoved = butts.filter((r) => r.behindM !== RUNNER_BEHIND_M || !r.clear).length;
+const leapCount = (leaps) => Object.values(leaps).filter(Boolean).length;
+const bellyLanded = runsOf('belly').filter((spec) => run(spec, 'belly').landed).length;
+const overturnedAt = Object.keys(overturnedLooks).filter((key) => overturnedLooks[key] > 0);
 
 console.log(`botTurboSpin: the planner presses Turbo on the ground at a chase dead ahead and the butt burn once early in a real `
   + `climb with the burn ahead, never the boost and never a jump off a lifted ride; Turbo Ball seed 2, 3v3 bots, 30 s: `
   + `${turbos} turbos (${first.butts} butt burns; trace: ${first.landings} landings, ${first.overturned} overturned), no boost, two runs `
-  + `tick-identical; Standard sees neither; the belly's 8 lost pairs score again (${now.join(', ')}), ${buttLandings.over} of `
-  + `${buttLandings.n} butt-burned landings overturned 1 s on (${buttLandings.over} of the ${buttLandings.looked} that reached `
-  + `their look; planted always-overturn rejected); the reverted control (belly) scores off its leap on none (seeds with a belly-boosted landing: `
-  + `${bellyLeaps.join(', ')}); runner spots off the 22 m one: ${moved.join(', ') || 'none'}`);
+  + `tick-identical; Standard sees neither; the belly's 8 lost pairs from ${SWEEP_FROM_M.join('/')} m on seeds ${SWEEP_SEEDS.join(', ')}: the butt's leap scores on `
+  + `${leapCount(buttLeaps)} of ${butts.length} runs (pinned ${leapCount(pins.buttLeaps)} at ${pins.pinnedAt}; ${moved.losses.length} lost, `
+  + `${moved.gains.length} gained, p=${moved.p.toFixed(3)}), the belly control's on ${leapCount(bellyLeaps)} (${bellyLanded} runs with a belly-`
+  + `boosted landing); butt-only ${onlyButt.length} against belly-only ${onlyBelly.length} (p=${t1.toExponential(1)}); ${overturned} of ${looked} `
+  + `looked butt landings overturned 1 s on (pinned ${pinnedOverturned}${overturnedAt.length ? `: ${overturnedAt.join(', ')}` : ''}; ${landings} landings; `
+  + `the planted control's ${sum(plantedLooks)} from ${plantSpecs.length} run(s) fails the judge); `
+  + `runner spots off the 22 m one: ${spotsMoved} of ${butts.length} runs`);
