@@ -46,6 +46,18 @@ interface TrailCadence {
 
 export const TRAIL_MAX_BIRTHS = 6;
 
+/**
+ * (dust-sheets-283, the owner 2026-12-08: "a bunch of individual round clouds with gaps between when they spawn") the
+ * continuity law of every trail of bodies: a body falls due every TRAIL_CONTINUITY of the drawn diameter a newborn body
+ * shows (its visible core at birth, never its card or quad), so each newborn overlaps the one before it from any side,
+ * the length of the track and across it alike. EF.01 sized the skirt's spacing against its card's WIDTH, which only
+ * lines up with the track seen side-on; from behind every spacing was a gap.
+ */
+export const TRAIL_CONTINUITY = 0.6;
+export function trailSpacing(bornCoreM: number): number {
+  return TRAIL_CONTINUITY * bornCoreM;
+}
+
 export function createTrailCadence(slots = 64, matchM = 1.6, idleS = 0.4): TrailCadence {
   const sx = new Float64Array(slots), sz = new Float64Array(slots), st = new Float64Array(slots);
   const svx = new Float32Array(slots), svz = new Float32Array(slots);

@@ -114,7 +114,7 @@ export const FX_STREAM_ENTRIES = Object.freeze({
   ambient: Object.freeze({ update: 'frame', dust: 'dust', exhaust: 'exhaust', thrusterJet: 'thrusterJet' } as const),
   quiet: Object.freeze(['group', 'setReplaySuppressed', 'timeShiftNames', 'getReplaySuppressionDebug', 'getGuidedMissileDebug',
     'getGuidedRecordDebug', 'getAttachmentDebug', 'getStreamDebug', 'warmTextures', 'preloadTextures', 'warmTexturesChunked',
-    'bindBus', 'impactDecalStats', 'setLocalLights', 'clearVehicleDecals', 'prepareWorldMaterials', 'releaseWorld',
+    'bindBus', 'impactDecalStats', 'trackSkirtStats', 'setLocalLights', 'clearVehicleDecals', 'prepareWorldMaterials', 'releaseWorld',
     'warmFractureCasters', 'clearFractureCasters', 'setFrozen', 'resetSeed', 'resetClock', 'resetAll', 'setAuxiliaryClock',
     'cinematicPort', 'keyed'] as const),
 });

@@ -30,6 +30,7 @@ import {
   BLAST_RESIDUE, linearHex, PROPELLANT, SMOKE_AGED, SOOT, UNDER_SNOW_SOIL, type SurfaceKind,
 } from './surfaceLooks.ts';
 import type { StrikeLook } from './strikeLooks.ts';
+import { trailSpacing } from './trailCadence.ts';
 // (EF.12) the earth looks in the map's own ground colour
 import { surfaceLook } from './mapPalette.ts';
 
@@ -1481,30 +1482,36 @@ export function muzzleBlast(C: BlastContext, I: MuzzleInput): void {
 }
 
 // EF.01 (the owner, 2026-10-12: the dust "separated into little clouds ... instead of being continuous"): a track's skirt
-// is raised every trackSkirtSpacing() metres of its travel (trailCadence), and each body is sized against that spacing
-// so neighbours overlap from birth: born at SKIRT_BORN of its full size, wide (SKIRT_ASPECT0..+SKIRT_ASPECT_SPAN), the
-// burst flipbook's visible core ~SKIRT_CORE of the card. The ground sets how dense the dust is (k) and only a little how
-// big (k^0.25): light grass dust is a thinner veil, not a string of smaller balls.
+// is raised every trackSkirtSpacing() metres of its travel (trailCadence), born at SKIRT_BORN of its full size, wide
+// (SKIRT_ASPECT0..+SKIRT_ASPECT_SPAN), the burst flipbook's visible core ~SKIRT_CORE of the card. The ground sets how
+// dense the dust is (k) and only a little how big (k^0.25): light grass dust is a thinner veil, not a string of smaller
+// balls.
+// dust-sheets-283 (the owner, 2026-12-08: "a bunch of individual round clouds with gaps between when they spawn"): EF.01
+// spaced the bodies against the card's WIDTH (2.2-2.7 m at speed against a 1.0-1.6 m tall core), which only overlaps
+// seen side-on; from behind, the length of the track projects onto the core's height and every spacing was a gap, the
+// newest body up to 2.7 m behind the hull. The spacing is now the trails' one law (trailCadence.trailSpacing) on the
+// newborn core's height, about 3.5 times as many bodies, each a thinner veil (SKIRT_THIN) and shorter-lived
+// (SKIRT_HANG) so the trail keeps its density, its length and the fleet's skirt budget.
 const SKIRT_SIZE0 = 2.3, SKIRT_SIZE_SPAN = 1.0, SKIRT_BORN = 0.6, SKIRT_ASPECT0 = 2.4, SKIRT_ASPECT_SPAN = 0.8;
-const SKIRT_CORE = 0.7, SKIRT_OVERLAP = 1.15;
+const SKIRT_CORE = 0.7, SKIRT_THIN = 0.55, SKIRT_HANG = 1;
 function skirtScale(intensity: number, k: number, dk: number): number {
   return (0.7 + 0.6 * intensity) * Math.pow(Math.max(0.05, k), 0.25) * dk;
 }
 
-/** The even spacing (m) between one track's skirt bodies that keeps neighbours overlapping from birth (at the smallest
- *  body and the narrowest card: the visible core of a newborn body spans SKIRT_OVERLAP spacings). */
+/** The even spacing (m) between one track's skirt bodies: the trails' continuity law (trailSpacing) on the visible core
+ *  of the smallest newborn body (its height: the card's narrow side). */
 export function trackSkirtSpacing(intensity: number, k: number, dk: number): number {
-  return SKIRT_SIZE0 * skirtScale(intensity, k, dk) * SKIRT_BORN * SKIRT_ASPECT0 * SKIRT_CORE / SKIRT_OVERLAP;
+  return trailSpacing(SKIRT_SIZE0 * skirtScale(intensity, k, dk) * SKIRT_BORN * SKIRT_CORE);
 }
 
 /**
  * A moving hull's trailing dust skirt (one body; the caller spaces them by travel, trackSkirtSpacing): low, wide cards
  * of the ground's own dust left behind the track, rolling out and up a little and drifting off with the wind, scaled by
  * the speed (`intensity` 0..1) and the ground (`k`: heavy on sand, light on grass). Wet ground and snow take none (their
- * spray and powder are the battle's).
+ * spray and powder are the battle's). Returns the body's life (s): the caller retires its count of live bodies by it.
  */
 export function trackSkirt(C: BlastContext, x: number, gy: number, z: number, dx: number, dz: number, intensity: number,
-  surface: SurfaceKind, k: number, bo: number, spread = 1): void {
+  surface: SurfaceKind, k: number, bo: number, spread = 1): number {
   const L = surfaceLook(surface);
   const R = C.rand;
   const m = C.m;
@@ -1513,20 +1520,23 @@ export function trackSkirt(C: BlastContext, x: number, gy: number, z: number, dx
   const dl = Math.hypot(dx, dz) || 1;
   const fx = dx / dl, fz = dz / dl;
   const back = 0.6 + R() * 1.0;
-  place(m, x - fx * 0.4 + (R() - 0.5) * 0.6, gy + 0.35 + R() * 0.25, z - fz * 0.4 + (R() - 0.5) * 0.6, bo);
+  // born at its trail's place (the track's contact): the newest body lies within one trail spacing of the hull, so the
+  // trail starts at the track (dust-sheets-283: 0.4 m further back, plus a spacing, left a gap behind the hull)
+  place(m, x + (R() - 0.5) * 0.6, gy + 0.35 + R() * 0.25, z + (R() - 0.5) * 0.6, bo);
   // left behind: no forward speed, a slow roll back, out and up, then the wind
   move(m, -fx * back + (R() - 0.5) * 0.8, 0.25 + R() * 0.35, -fz * back + (R() - 0.5) * 0.8, 1.5, 0.06 + R() * 0.08, 1.0, 0);
   // (EF.01) a shorter hang than the sparse bodies had: the trail is laid four times as densely
-  const life = (2.8 + R() * 1.8) * (0.7 + 0.5 * intensity) * L.hang;
+  const life = (2.8 + R() * 1.8) * (0.7 + 0.5 * intensity) * L.hang * SKIRT_HANG;
   const size1 = (SKIRT_SIZE0 + R() * SKIRT_SIZE_SPAN) * skirtScale(intensity, k, dk);
   shape(m, life, size1 * SKIRT_BORN, size1, 2.0, R);
-  // neighbours overlap (1.35-3x as the bodies grow): each is a thinner veil than a lone body was
-  look(m, mix3(L.ejecta, L.dust, 0.65), L.dust, Math.min(0.42, (0.12 + 0.17 * intensity) * k), 0.15, 0.4);
+  // neighbours overlap (1.7x from birth, more as the bodies grow): each is a thin veil
+  look(m, mix3(L.ejecta, L.dust, 0.65), L.dust, Math.min(0.42, (0.12 + 0.17 * intensity) * k) * SKIRT_THIN, 0.15, 0.4);
   book(m, 'burst', R, life, 4);
   // a skirt lies wide and low
   card(m, SKIRT_ASPECT0 + R() * SKIRT_ASPECT_SPAN, R, 0.05);
   heat(m, 0, 1);
   C.media(m);
+  return life;
 }
 
 /** A low dust surge driven out along the ground from under a blast (a hull cooking off, a wall coming down). */
