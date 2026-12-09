@@ -111,6 +111,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/docs/docsPrint.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts', 'src/**/*.html', 'index.html'),
   // 261: every source, for a badge hue written outside the token files
   'src/ui/tokens/badgeColours.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts', 'src/**/*.mjs', 'src/**/*.html'),
+  // mobile-controls-283: every source, for a pad shell hue written outside the token files
+  'src/ui/tokens/shellColours.selftest.mjs': lists('src/**/*.css', 'src/**/*.ts', 'src/**/*.mjs', 'src/**/*.html'),
   // one selected state (interaction-picker-254 a311036509): every sheet and module under src/ui and src/presentation
   'src/ui/components/components.selftest.mjs': lists('src/ui/**/*.{css,ts}', 'src/presentation/**/*.{css,ts}'),
   // (notices-276) no stylesheet or module but the kit's styles a notice's art
