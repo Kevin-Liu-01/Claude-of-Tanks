@@ -7,7 +7,8 @@
 // consumables, smoke, the roof gun, lights, the armour view, the lock and the zoom) with its three rounds (APFSDS, HEAT,
 // HE); the same kit with the other three families (AP, APCR, ATGM); and every grant at once (every hued key, the panel
 // at its most crowded). For every hued key (the badge hues) and every round (its family's hue):
-//   - the glyph's drawn colour is its token's, not ink: nearer the token than ink-2 (L2's "the colour is drawn");
+//   - the glyph's drawn colour is its token's, not ink: nearer the token than ink-2 (L2's "the colour is drawn"); a badge
+//     hue is worn lifted (pad.css's oklch(from var(--key-hue) ...) rule, read from pad.css and resolved by the page);
 //   - the glyph holds 3:1 on its cap's plate beside it, and the key's words 4.5:1 (L2, L2b);
 // the plate's colour is the median of a band beside the glyph, the glyph's and the words' the mean of their pixels in the
 // top tenth of contrast against it (the stroke's solid core, past the antialiased edge).
@@ -15,7 +16,7 @@
 //
 //   node tools/pad-key-hues.browser.mjs [--port=<n>] [--root=<checkout>] [--out=<dir>] [--deck=edge,row] [--control=ink]
 // Exit 0 when every check passes, 1 otherwise.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import puppeteer from 'puppeteer';
 import { createServer } from 'vite';
@@ -28,6 +29,9 @@ const lane = resolve(new URL('..', import.meta.url).pathname);
 const arg = (name, fallback) => process.argv.find((v) => v.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const root = resolve(arg('root', lane));
 const out = resolve(arg('out', '.qa-dev/pad-key-hues'));
+// the lift a badge hue is worn with on a cap, as pad.css writes it (the receipt resolves it, never restates it)
+const lift = /oklch\(from var\(--key-hue\) ([^;]+?)\);/.exec(await readFile(resolve(lane, 'src/pad/pad.css'), 'utf8'))?.[1];
+if (!lift) throw new Error('pad.css: no oklch(from var(--key-hue) ...) lift found');
 const port = Number(arg('port', process.env.COT_CAPTURE_PREVIEW_PORT || 5795));
 const decks = arg('deck', 'edge,row').split(',');
 const control = arg('control', '');
@@ -75,7 +79,7 @@ try {
         await new Promise((r) => setTimeout(r, 500));
         const shot = await page.screenshot({ encoding: 'base64' });
         await writeFile(`${out}/pad-${deck}-${view}-${set}.png`, Buffer.from(shot, 'base64'));
-        const keys = await page.evaluate(async (b64) => {
+        const keys = await page.evaluate(async (b64, liftRule) => {
           const img = new Image();
           img.src = `data:image/png;base64,${b64}`;
           await img.decode();
@@ -137,14 +141,27 @@ try {
           for (const name of ['badge-cons-repair', 'badge-cons-crew', 'badge-cons-fire', 'badge-equip-firepower', 'badge-equip-recon',
             'badge-equip-mobility', 'badge-equip-protection', 'pad-shellhue-ap', 'pad-shellhue-apcr', 'pad-shellhue-apfsds', 'pad-shellhue-heat',
             'pad-shellhue-he', 'pad-shellhue-atgm', 'ink-2']) tokenHex[name] = css.getPropertyValue(`--${name}`).trim();
-          return { rows, tokenHex };
-        }, shot);
+          // a badge hue as a cap wears it: pad.css's lift resolved by the page's own colour engine, read back from a canvas
+          const swatch = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+          const worn = {};
+          for (const name of Object.keys(tokenHex).filter((n) => n.startsWith('badge-'))) {
+            const probe = document.createElement('i');
+            probe.style.color = `oklch(from var(--${name}) ${liftRule})`;
+            document.body.append(probe);
+            swatch.clearRect(0, 0, 1, 1);
+            swatch.fillStyle = getComputedStyle(probe).color;
+            swatch.fillRect(0, 0, 1, 1);
+            probe.remove();
+            worn[name] = '#' + [...swatch.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v.toString(16).padStart(2, '0')).join('');
+          }
+          return { rows, tokenHex, worn };
+        }, shot, lift);
         const parse = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
         const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
         check(`${label}: hued keys and rounds drawn`, keys.rows.length >= 8, String(keys.rows.length));
         for (const row of keys.rows) {
           const name = row.token ? /var\(--([^)]+)\)/.exec(row.token)?.[1] : `pad-shellhue-${row.family}`;
-          const want = keys.tokenHex[name];
+          const want = keys.worn[name] ?? keys.tokenHex[name];
           const drawn = parse(row.glyph);
           const nearer = want && /^#/.test(want) && dist(drawn, parse(want)) < dist(drawn, parse(keys.tokenHex['ink-2'] || '#e0dcd2'));
           check(`${label} ${row.id}: the glyph is drawn in ${name}`, nearer, `drawn ${row.glyph}, token ${want}`);

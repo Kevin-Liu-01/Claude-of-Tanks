@@ -93,8 +93,10 @@ html,body.pad-page{margin:0;height:100%;overflow:hidden;overscroll-behavior:none
 .pad-key:has(>.pad-cap){padding:0;background:none;box-shadow:none;}
 .pad-cap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;
   width:var(--pad-cap);height:100%;padding:var(--s1) 2px;overflow:hidden;border-radius:var(--r2);background:var(--pad-key);box-shadow:var(--pad-key-shadow);}
-/* a narrow cap's long word breaks onto its second line rather than clipping (Extin-guisher, Feuer-löscher) */
-.pad-cap .pad-word{hyphens:auto;overflow-wrap:anywhere;}
+/* a narrow cap's word stays on one line, drawn smaller to fit (padPage.ts fitWords); one too long even at the floor
+   breaks onto its second line rather than clipping (Extin-guisher, Feuer-löscher; Safari takes only the prefixed hyphens) */
+.pad-cap .pad-word{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere;}
+.pad-cap .pad-word[data-fit='line']{white-space:nowrap;}
 .pad-key.is-down:has(>.pad-cap){box-shadow:none;}
 .pad-key.is-down>.pad-cap{box-shadow:var(--pad-key-down);}
 /* (mobile-controls-283; Kevin: "use more colors") a glyph in its badge hue (a consumable's category, a system's equipment
