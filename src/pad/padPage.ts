@@ -240,20 +240,27 @@ function layoutFrame(): void {
   if (!tour.hidden) placeTour();
 }
 
-/** The smallest a narrow cap's word is drawn to stay on one line; a longer word breaks onto a second (hyphens). */
+/** The smallest a narrow cap's word is drawn to fit; a word too long even then breaks inside itself (hyphens). */
 const WORD_FIT_FLOOR = 0.8;
-/** (mobile-controls-283) A narrow cap's word on one line, drawn smaller to fit its plate if it must (Extinguisher,
- *  Feuerlöscher): measured, so every locale and both cap sizes take the one rule. Reads, then writes, in two passes. */
+/** (mobile-controls-283) A narrow cap's words drawn whole on its plate, measured, so every locale and both cap sizes
+ *  take the one rule: on one line if it fits at the floor or larger (Extinguisher), else broken at its spaces with the
+ *  widest word fitted (Automatisches Geschütz), else at the floor, broken inside its words (pad.css clamps it to three
+ *  lines). Each step reads every word, then writes. */
 function fitWords(): void {
   const words = [...ctl.querySelectorAll<HTMLElement>('.pad-cap .pad-word')];
+  const fit = (word: HTMLElement): number => (word.scrollWidth ? word.clientWidth / word.scrollWidth : 1);
   for (const word of words) { word.style.removeProperty('font-size'); word.dataset.fit = 'line'; }
-  const fits = words.map((word) => ({ word, size: parseFloat(getComputedStyle(word).fontSize),
-    scale: word.scrollWidth ? word.clientWidth / word.scrollWidth : 1 }));
-  for (const { word, size, scale } of fits) {
-    if (scale >= 1) continue;
-    if (scale >= WORD_FIT_FLOOR) word.style.fontSize = `${Math.floor(size * scale * 10) / 10}px`;
-    else { delete word.dataset.fit; word.style.fontSize = `${size * WORD_FIT_FLOOR}px`; }
-  }
+  const sizes = words.map((word) => parseFloat(getComputedStyle(word).fontSize));
+  const scales = words.map(fit);
+  const spill = words.filter((_, i) => scales[i]! < WORD_FIT_FLOOR);
+  for (const word of spill) word.dataset.fit = 'words';
+  const spaced = new Map(spill.map((word) => [word, fit(word)]));
+  words.forEach((word, i) => {
+    const scale = spaced.get(word) ?? scales[i]!;
+    if (scale >= 1) return;
+    if (scale >= WORD_FIT_FLOOR) word.style.fontSize = `${Math.floor(sizes[i]! * scale * 10) / 10}px`;
+    else { delete word.dataset.fit; word.style.fontSize = `${sizes[i]! * WORD_FIT_FLOOR}px`; }
+  });
 }
 
 /** The sight's keys on their arc round FIRE and the reticle in the sight's free part (padLayout.ts padGunSeats), in the

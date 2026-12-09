@@ -141,10 +141,15 @@ try {
             const cap = key.querySelector('.pad-cap') ?? key;
             if (!glyph || !glyph.checkVisibility({ checkVisibilityCSS: true })) continue;
             const gr = glyph.getBoundingClientRect(), cr = cap.getBoundingClientRect();
-            // the plate: a 3 px band each side of the glyph, inside the cap
-            const band = [...px({ left: Math.max(cr.left + 2, gr.left - 5), top: gr.top, right: gr.left - 2, bottom: gr.bottom }),
-              ...px({ left: gr.right + 2, top: gr.top, right: Math.min(cr.right - 2, gr.right + 5), bottom: gr.bottom })];
-            const plate = median(band);
+            // the plate: a 3 px band each side of the glyph, inside the cap; a guarded key's bands keep 11 px off every edge,
+            // clear of its red cover (the cap's ::before, 9 px along one edge, which edge depending on the frame's turn)
+            const bandsIn = (edge) => {
+              const left = { left: Math.max(cr.left + edge, gr.left - 5), top: gr.top, right: gr.left - 2, bottom: gr.bottom };
+              const right = { left: gr.right + 2, top: gr.top, right: Math.min(cr.right - edge, gr.right + 5), bottom: gr.bottom };
+              return [left, right].filter((r) => r.right - r.left >= 1).flatMap(px);
+            };
+            const guarded = bandsIn(11);
+            const plate = median(key.matches('[data-guard]') && guarded.length ? guarded : bandsIn(2));
             const ink = core(px(gr), plate);
             const token = key.style.getPropertyValue('--key-hue').trim();
             const family = key.dataset.family ?? '';
