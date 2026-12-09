@@ -32,9 +32,17 @@ On the phone surfaces the view now stays within 30° of the turret (`src/engine/
 `input.ts` keeps the phone's share of each look delta apart (`InputVector.vx`, from `addVirtualAim`), and
 `cameraRig.ts` holds that share at the cap. A flick past it turns the view as far as the cap, and the turret
 catches up behind it. A lead already past the cap (the hull turned under the gun) only closes. The mouse and a gamepad
-are not capped. Free look lifts the cap: the view is meant to leave the gun then. The battle's touch layout has no
-free-look control, so on touch the cap always holds. On a casemate hull the gun's travel arc stops the turret, so a phone's
+are not capped. Free look lifts the cap: the view is meant to leave the gun then. On a casemate hull the gun's travel arc stops the turret, so a phone's
 view reaches at most the arc's end plus 30°.
+
+### Free look on touch
+
+Kevin, 2026-12-08: "yes add a free look button for touch". The battle's touch kit has a FREE LOOK button. Holding it is
+desktop free look: the `freeLook` action through `input.pressVirtual`, so the view leaves the gun, the gun holds
+(`aimLocked`) and the lead cap is off. Accessibility's Hold / Toggle applies, as it does to the key. On release nothing
+new happens: the view stays and the gun swings onto it, as on desktop. The left thumb holds it while the right one swipes
+the sight, the way a left hand holds Alt, so it heads the stick's arc on a phone and stands beside the stick on a tablet.
+It is seated as its whole hit box, so no other control's hit box meets it. An aerial view hides it.
 
 ## Hit areas larger than the drawing
 
@@ -67,7 +75,7 @@ consumable's `--hud-seat-x/-y`, ...). Tablets keep their layout.
 - **The right thumb's arc.** From FIRE's top round, sweeping left, ring after ring, in the order the thumb wants them
   nearest: the mode's moves (rocket jump, Turbo, air spin), one seat kept for a mode's heavy move (Sword Tanks), then the
   ammunition, AUTO AIM and SCOPE. A part a mode hides leaves no hole; the ones after it close up.
-- **The left thumb's arc.** From the stick's top round toward its right: the consumables, then the smoke.
+- **The left thumb's arc.** From the stick's top round toward its right: FREE LOOK, then the consumables, then the smoke.
 - **The systems** (ATGM, reload, roof gun, drone) stand in the right edge's column on top of the right thumb's cluster.
 - **Rare switches fold away.** The lights are a button in the phone's toolbar menu, next to sound, graphics and settings,
   shown when the tank has lights. Tablets and desktops keep the lights tile.
@@ -103,16 +111,19 @@ serves another tree, such as a base checkout for the before frames and the contr
   portrait with Flip; it also reads invert-Y's default. `--control` must fail every direction check.
 - `tools/pad-hit-areas.browser.mjs`: the phone controller's keys and FIRE on a paired phone in a live battle, landscape
   and portrait: hit boxes of at least 56 px, centres their own, a real touch in each ring presses its key, FIRE's collar
-  fires, a drag deep in the sight still aims. `--root=<checkout>` serves another tree; a base checkout fails the ring.
+  fires, a drag deep in the sight still aims. `--mode=sword_tanks` checks that mode's panel (a wider shell deck, a narrower
+  sight). `--root=<checkout>` serves another tree; a base checkout fails the ring.
 - `tools/pad-turret-follow.browser.mjs`: a right flick on `/pad` and on the battle's touch aim pad (a turreted hull and a
   casemate), read every drawn frame
   from the camera and the gun (`rig_gun` to `rig_muzzle`). The gun never trails the view by more than the cap, its world
-  path goes right, and the view still turns right. Holding free look on `/pad` lifts the cap. Two controls must fail:
+  path goes right, and the view still turns right. Holding free look on `/pad` or the battle kit's button lifts the cap;
+  on the kit the gun holds while it is held, and on release the view stays while the gun swings onto it. Two controls must fail:
   `--root=<base checkout>`, and `--control=uncapped` (the phone's share zeroed in the page).
 - `tools/pad-pair.mjs`: the /pad receipts' paired phone in a solo battle (the pairing service, Connect Phone, Start).
 - `tools/look-direction-pin.mjs`: the two direction receipts' shared reading (the pinned point, the control, the checks).
 - `tools/touch-hit-areas.browser.mjs`: every visible touch control in a live battle has a hit box of at least 56 px, owns
-  its centre, and hears a real touch in the ring between its drawing and its hit box. A base checkout fails it.
+  its centre, and hears a real touch in the ring between its drawing and its hit box. FREE LOOK's hit box meets no other
+  control's. A base checkout fails it.
 - `tools/touch-layout-stills.browser.mjs`: live-game stills per screen and mode, with every control's drawn box
   (`controls.json`). Also `--safe-area=t,r,b,l` for a notch, and `--url=<origin>` to warm a running play server.
 - `tools/touch-layout-fixture.browser.mjs`: the same layout on the HUD fixture page (no WebGL), with drawn and hit boxes

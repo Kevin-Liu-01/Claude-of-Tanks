@@ -864,7 +864,7 @@ body[data-cot-battle-layout].cot-touch-layout :is(.cot-top,.cot-mode-status,.cot
    the left FIRE, a second copy of FIRE, stands down; tablets keep it */
 body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.fire.alt{display:none}
 /* the round controls speak through their icons, their names kept for assistive technology (aria-label) */
-body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.fire,.scope,.autoaim) .lb{display:none}
+body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.fire,.scope,.autoaim,.freelook) .lb{display:none}
 /* the objective is one line: where its parts would stack (or take the side seat's line each), its first part alone */
 body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-mode-status.stacked .mv .seg~:is(.seg,.sep),
 body[data-cot-battle-layout].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short'])[data-objective-seat='side'] .cot-mode-status .mv .seg~:is(.seg,.sep){display:none}
@@ -938,11 +938,12 @@ body[data-cot-battle-layout] :is(.cot-sixth,.cot-alert,.cot-prebattle,.cot-preba
 /* mobile-controls-283 (Kevin 2026-12-08: "make they layout a lot cleaner ... move the buttons for stuff into better places";
    docs/MOBILE-CONTROLS.md): a phone's thumb zones, seated by battleHudLayout.ts from touchThumbZones.ts as centres. The right
    thumb's arc round FIRE: the mode's moves (their rules above), then the ammunition, AUTO AIM and SCOPE; the left thumb's
-   arc round the stick: the items, then the smoke (above). Each seat is its centre (--hud-*-x, --hud-*-y). */
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim){right:auto!important;bottom:auto!important;width:56px;height:56px;
+   arc round the stick: FREE LOOK, then the items, then the smoke (above). Each seat is its centre (--hud-*-x, --hud-*-y). */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim,.freelook){right:auto!important;bottom:auto!important;width:56px;height:56px;
   left:calc(var(--hud-scope-x) - 28px);top:calc(var(--hud-scope-y) - 28px)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.autoaim{left:calc(var(--hud-autoaim-x) - 28px);top:calc(var(--hud-autoaim-y) - 28px)}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim) svg{width:26px;height:26px}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.freelook{left:calc(var(--hud-freelook-x) - 28px);top:calc(var(--hud-freelook-y) - 28px)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim,.freelook) svg{width:26px;height:26px}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shells{left:calc(var(--hud-ammo-x) - 26px)!important;top:calc(var(--hud-ammo-y) - 26px)!important;right:auto!important;bottom:auto!important}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shell{height:52px}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-cons{display:block;left:0;top:0;right:auto;bottom:auto;width:0;height:0}

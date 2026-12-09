@@ -6,13 +6,15 @@
  * - the right thumb rests on FIRE. Its arc, from FIRE's top round sweeping left, holds in order the mode's moves (the
  *   rocket jump, Turbo, the air spin), one seat kept for a mode's heavy move (Sword Tanks), then the ammunition (the
  *   selected round, its tray opening leftward), AUTO AIM and SCOPE.
- * - the left thumb rests on the stick. Its arc, from the stick's top round to its right, holds survival: the consumables
- *   and the smoke.
+ * - the left thumb rests on the stick. Its arc, from the stick's top round to its right, holds free look (held by this
+ *   thumb while the right one swipes the sight), then survival: the consumables and the smoke.
  * Each thumb owns its half of the screen: no seat of one cluster crosses the midline (less half a gap), so in a portrait
  * phone the two arcs climb instead of meeting in the middle.
  * The systems row (lights, drone, ATGM, the roof gun) keeps the right edge's section, standing on the right cluster's top
  * (`systemsFloor`). Pure: battleHudLayout.ts measures, this places, the CSS reads the seats as custom properties.
  */
+
+import { TOUCH_HIT_PAD } from './touchHitAreas.ts';
 
 export interface ZoneRect { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
 export interface ZonePoint { readonly x: number; readonly y: number }
@@ -102,6 +104,9 @@ export interface ThumbZoneInput {
   readonly ammo: boolean;
   readonly autoAim: boolean;
   readonly scope: boolean;
+  /** Free look's button (mobile-controls-283, Kevin 2026-12-08: "yes add a free look button for touch"): the left thumb
+   *  holds it while the right one swipes the sight, so it heads the stick's arc; omitted counts as hidden. */
+  readonly freeLook?: boolean;
   /** The mode's moves shown (jump, Turbo, air spin, in that order), and whether to keep the heavy move's seat. */
   readonly moves: number;
   readonly keepHeavySeat?: boolean;
@@ -115,6 +120,7 @@ export interface ThumbZones {
   readonly ammo: ZonePoint | null;
   readonly autoAim: ZonePoint | null;
   readonly scope: ZonePoint | null;
+  readonly freeLook: ZonePoint | null;
   /** The mode's moves' seats, in order; the heavy seat follows them when kept. */
   readonly moves: readonly ZonePoint[];
   readonly heavySeat: ZonePoint | null;
@@ -164,19 +170,27 @@ export function planThumbZones(input: ThumbZoneInput): ThumbZones {
   }
   const rightSeats = right.map((q) => q.seat);
   const seatOf = (key: RightKey) => right.find((q) => q.key === key)?.seat ?? null;
-  // the left arc: the stick's top round toward its right, survival (tiles) in its order
+  // the left arc: the stick's top round toward its right, free look first (the left thumb holds it while the right one
+  // swipes the sight, as a left hand holds Alt), then survival (tiles) in its order
+  // (seated as its whole hit box, a square a pad wider each side, so no other control's hit box meets it: Kevin's ask
+  // for hit areas larger than the buttons, kept apart where a thumb rests on one)
+  const freeLookHit = input.freeLook ? arcSeats({ anchor: stick, seat: INNER_SEAT + 2 * TOUCH_HIT_PAD, round: false, count: 1,
+    fromDeg: 100, toDeg: -10, avoid: [...avoid, ...rightSeats], bounds: leftBounds })[0] ?? null : null;
+  const freeLookSeat: ZoneShape | null = freeLookHit
+    ? { x: freeLookHit.x, y: freeLookHit.y, hw: INNER_SEAT / 2, hh: INNER_SEAT / 2, round: true } : null;
+  const leftTaken = freeLookSeat ? [freeLookSeat] : [];
   const left = arcSeats({ anchor: stick, seat: tile, round: false, count: input.survival, fromDeg: 100, toDeg: -10,
-    avoid: [...avoid, ...rightSeats], bounds: leftBounds });
+    avoid: [...avoid, ...rightSeats, ...(freeLookHit ? [freeLookHit] : [])], bounds: leftBounds });
   const pt = (s: ZoneShape | null | undefined): ZonePoint | null => (s ? { x: s.x, y: s.y } : null);
   const rightBoxes = [input.fire, ...rightSeats.map(shapeBox)];
   // the systems stand on the right cluster where it meets the right edge's column (its last 120 px)
   const edgeLeft = bounds.right - 120;
   const edgeTops = rightBoxes.filter((r) => r.right > edgeLeft).map((r) => r.top);
   return {
-    ammo: pt(seatOf('ammo')), autoAim: pt(seatOf('autoAim')), scope: pt(seatOf('scope')),
+    ammo: pt(seatOf('ammo')), autoAim: pt(seatOf('autoAim')), scope: pt(seatOf('scope')), freeLook: pt(freeLookSeat),
     moves: right.filter((q) => q.key === 'move').map((q) => pt(q.seat)!), heavySeat: pt(seatOf('heavy')),
     survival: left.map((s) => pt(s)!),
     systemsFloor: Math.min(...edgeTops) - ARC_GAP,
-    boxes: [...rightSeats, ...left].map(shapeBox),
+    boxes: [...rightSeats, ...leftTaken, ...left].map(shapeBox),
   };
 }

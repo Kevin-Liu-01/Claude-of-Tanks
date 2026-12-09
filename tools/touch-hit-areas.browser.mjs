@@ -102,6 +102,18 @@ try {
         check(`${tag} ${c.name}: its centre is its own`, c.centreOwn && resolveTouchTarget(cx, cy, boxes) === c.idx,
           `browser ${c.centreOwn}, rule ${resolveTouchTarget(cx, cy, boxes)} (want ${c.idx})`);
       }
+      // free look's button (Kevin 2026-12-08: "yes add a free look button for touch"): held by the left thumb, so its hit
+      // box stays clear of every other control's (the stick, FIRE, the arcs' seats)
+      const freeLook = controls.find((c) => c.name.includes('freelook'));
+      check(`${tag}: free look's button is on the kit`, !!freeLook, freeLook ? freeLook.name : 'none');
+      if (freeLook) {
+        const fh = touchHitRect(freeLook.drawn);
+        const met = controls.filter((c) => c !== freeLook).filter((c) => {
+          const o = touchHitRect(c.drawn);
+          return fh.left < o.right && fh.right > o.left && fh.top < o.bottom && fh.bottom > o.top;
+        });
+        check(`${tag}: free look's hit box meets no other control's`, met.length === 0, met.map((c) => c.name).join(', ') || 'clear');
+      }
       // ring touches: skip the toolbar (its settings opens a sheet) and FIRE (a lift fires a shell into the held battle,
       // harmless, but a gesture of its own: its pad is checked by the rule above and the drag receipt)
       // (each trusted press records, as it happens, what the page's router resolves there: a miss reports it; installed once

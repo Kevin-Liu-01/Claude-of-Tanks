@@ -70,7 +70,7 @@ const CSS = `
   background:radial-gradient(circle at 50% 48%,oklch(from var(--accent) l c h / .24),transparent 35%),
     radial-gradient(circle at 38% 27%,rgba(118,103,75,.88),rgba(36,31,24,.97) 48%,rgba(10,10,9,.98) 76%);}
 .cot-touch .fire svg{width:34px;height:54px;filter:drop-shadow(0 2px 3px oklch(from var(--surface-scene) l c h / .8));}
-.cot-touch .fire .lb,.cot-touch .scope .lb,.cot-touch .autoaim .lb{position:absolute;bottom:-17px;line-height:1;
+.cot-touch .fire .lb,.cot-touch .scope .lb,.cot-touch .autoaim .lb,.cot-touch .freelook .lb{position:absolute;bottom:-17px;line-height:1;
   left:50%;transform:translateX(-50%);font-family:${FONT_COND};font-size:var(--battle-fs-11);font-weight:700;
   letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 3px var(--surface-scene);}
 /* (the left FIRE is a secondary round control, AUTO AIM's and SCOPE's finish with the shell in the accent: a smaller twin
@@ -114,6 +114,10 @@ body.cot-gun-dry .cot-touch .fire{color:var(--hud-muted,#93a3af);border-color:ok
 html[data-cot-scoped] .cot-touch .round.scope{border-color:var(--accent);background:linear-gradient(var(--accent-wash),var(--accent-wash)),var(--hud-plate-strong);
   box-shadow:var(--ring-accent);color:var(--accent-hi);}
 .cot-touch .autoaim{right:206px;bottom:43px;width:58px;height:58px;color:var(--ink-1);}
+/* (free look beside the stick, for the left thumb to hold while the right one swipes the sight; a phone seats it at the
+   head of the stick's arc, battleHudLayout.css) */
+.cot-touch .freelook{left:166px;right:auto;bottom:43px;width:58px;height:58px;color:var(--ink-1);}
+.cot-touch .freelook.on{color:var(--accent-hi);border-color:var(--accent);box-shadow:var(--ring-accent);}
 .cot-touch .jump{right:134px;bottom:124px;width:84px;height:84px;color:var(--accent-hi);border-color:oklch(from var(--accent-hi) l c h / .5);
   background:radial-gradient(circle at 50% 42%,oklch(from var(--accent) l c h / .22),transparent 40%),
     radial-gradient(circle at 38% 27%,rgba(96,78,48,.9),rgba(34,28,18,.97) 48%,rgba(10,10,9,.98) 76%);}
@@ -132,7 +136,7 @@ html[data-cot-scoped] .cot-touch .round.scope{border-color:var(--accent);backgro
 .cot-touch .jump svg{width:40px;height:40px;filter:drop-shadow(0 2px 3px var(--surface-scene));}
 .cot-touch .jump .lb{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-family:${FONT_COND};font-size:var(--battle-fs-11);
   font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 3px var(--surface-scene);}
-.cot-touch .autoaim svg{width:28px;height:28px;filter:drop-shadow(0 2px 3px var(--surface-scene));}
+.cot-touch :is(.autoaim,.freelook) svg{width:28px;height:28px;filter:drop-shadow(0 2px 3px var(--surface-scene));}
 .cot-touch .autoaim.on{color:var(--accent-hi);border-color:var(--accent);
   background:radial-gradient(circle at 35% 28%,oklch(from var(--accent-lo) .47 .085 h / .92),var(--hud-plate-strong) 64%,var(--hud-plate-strong));
   box-shadow:0 0 18px oklch(from var(--accent) l c h / .42),inset 0 1px 4px oklch(from var(--accent-hi) .92 .078 h / .2);}
@@ -304,6 +308,7 @@ body.cot-touch-layout .cot-car-arrow{width:44px;}
 const SHELL = uiIconSVG('shell', 34);
 const SCOPE = uiIconSVG('scope', 34);
 const AUTO_AIM = uiIconSVG('autoAim', 30);
+const FREE_LOOK = uiIconSVG('freeLook', 30);
 const ROCKET = uiIconSVG('rocket', 30);
 const TURBO = uiIconSVG('turbo', 28);
 const AIR_SPIN = uiIconSVG('airSpin', 28);
@@ -481,6 +486,9 @@ export function createTouchControls({
     `<button class="round fire alt" type="button" aria-label="${t('touch.fireLeftAria')}">${SHELL}<span class="lb">${t('touch.fire')}</span></button>` +
     `<button class="round autoaim" type="button" aria-label="${t('touch.autoAimAria')}" aria-pressed="false">${AUTO_AIM}<span class="lb">${t('touch.autoAim')}</span></button>` +
     `<button class="round scope" type="button" aria-label="${t('touch.scopeAria')}">${SCOPE}<span class="lb">${t('touch.scope')}</span></button>` +
+    // mobile-controls-283 (Kevin 2026-12-08: "yes add a free look button for touch"): desktop's free look, held (or
+    // latched, under Accessibility's Hold / Toggle): the view leaves the gun, and the phone's lead cap is off
+    `<button class="round freelook" type="button" aria-label="${t('touch.freeLookAria')}" aria-pressed="false">${FREE_LOOK}<span class="lb">${t('touch.freeLook')}</span></button>` +
     `<button class="round fire" type="button" aria-label="${t('touch.fireAria')}">${SHELL}<span class="lb">${t('touch.fire')}</span></button>` +
     // round 30 (owner 2026-09-20): a big rocket button for the jump in rulesets that have one — the same edge
     // flips an overturned hull, which touch players had no way to do before
@@ -749,7 +757,35 @@ export function createTouchControls({
   const climb=document.createElement('button');climb.type='button';climb.className='flight-climb';climb.innerHTML=`${uiIconSVG('moveForward',21)}<span>${t('flight.climb')}</span>`;climb.setAttribute('aria-label',t('flight.climb'));root.append(climb);
   climb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();climb.setPointerCapture(e.pointerId);climbHeld=true;input.pressVirtual('handbrake');});
   climb.addEventListener('pointerup',releaseClimb);climb.addEventListener('pointercancel',releaseClimb);climb.addEventListener('lostpointercapture',releaseClimb);
-  const releaseAllTouch = (): void => { cancelFireGesture(); resetMove(); releaseClimb(); };
+  // free look: the freeLook action, pressed while the thumb stays on the button (input.ts latches it instead when the
+  // player chose Toggle; the button shows the action's own state either way)
+  const freeLookButton = root.querySelector<HTMLButtonElement>('.freelook')!;
+  let freeLookPointer: number | null = null;
+  const showFreeLook = (): void => {
+    // (getState, not isDown: isDown consumes a press's one-frame latch, which the game's own read must see)
+    const on = freeLookPointer !== null || !!input.getState?.().freeLook;
+    freeLookButton.classList.toggle('on', on);
+    freeLookButton.setAttribute('aria-pressed', on ? 'true' : 'false');
+  };
+  const releaseFreeLook = (): void => {
+    if (freeLookPointer === null) return;
+    freeLookPointer = null;
+    input.releaseVirtual('freeLook');
+    showFreeLook();
+  };
+  freeLookButton.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (freeLookPointer !== null) return;
+    freeLookPointer = e.pointerId;
+    try { freeLookButton.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+    input.pressVirtual('freeLook');
+    showFreeLook();
+    bus.emit('ui:click', {});
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+    freeLookButton.addEventListener(type, (e) => { if (e.pointerId === freeLookPointer) releaseFreeLook(); });
+  }
+  const releaseAllTouch = (): void => { cancelFireGesture(); resetMove(); releaseClimb(); releaseFreeLook(); };
   window.addEventListener('blur', releaseAllTouch);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) releaseAllTouch();
@@ -766,6 +802,8 @@ export function createTouchControls({
     e.preventDefault(); e.stopPropagation(); toggleScope();
   });
   onKeyClick(scopeButton, toggleScope);
+  // (a click with no pointer, a key's or an assistive tool's: a tap of free look, which a Toggle player's latch keeps)
+  onKeyClick(freeLookButton, () => { input.tapVirtual('freeLook'); showFreeLook(); });
   // round 30: the rocket jump / flip button — pointerdown so it fires while the other thumb steers
   const jumpButton = root.querySelector<HTMLButtonElement>('.jump')!;
   const selfRight = (): void => { bus.emit('ui:selfRight', {}); bus.emit('ui:click', {}); };

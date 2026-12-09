@@ -1963,6 +1963,8 @@
   "touch.autoAimAria": "Automatisches Zielen umschalten",
   "touch.scope": "Zielfernrohr",
   "touch.scopeAria": "Scharfschützenmodus umschalten",
+  "touch.freeLook": "Freie Sicht",
+  "touch.freeLookAria": "Umsehen, ohne das Geschütz zu drehen",
   "touch.consumable": "Verbrauchsmaterial",
   "touch.muted": "Stummgeschaltet",
   "touch.aimAria": "Zielfläche für Mobilgeräte",

@@ -12,7 +12,8 @@
 //   - the gun never trails the view by more than the cap (plus 3° for the camera's lens and parallax);
 //   - the gun's world path goes right (its yaw falls), from its first clear move;
 //   - the view still turned right, by most of the cap at least.
-// Free look (the /pad key held by a second finger) lifts the cap: the same flick leaves the view far past the gun.
+// Free look (the /pad key, and the battle kit's button, held by a second finger) lifts the cap: the same flick leaves the
+// view far past the gun, the gun holds, and on release the view stays while the gun swings onto it (desktop's release).
 // Two controls must fail: --root=<base checkout> (no cap), and --control=uncapped (this tree, with input's phone share
 // zeroed in the page, so the phone's look is the mouse's again).
 //
@@ -215,6 +216,50 @@ try {
       await sleep(3500);
       followChecks(`battle touch flick, ${hull}`, readFrames(await stopFrames(page)), CAP_DEG * 0.8);
       await page.screenshot({ path: `${out}/touch-${specId}${tag}.png` });
+      // free look's button (Kevin 2026-12-08: "yes add a free look button for touch"), held by the other thumb: the cap is
+      // off and the gun holds; on release the view stays and the gun swings onto it, as desktop free look does
+      // (playerFrameInput: free look is camera.rmb and the turret's aimLocked; nothing else changes on release)
+      if (hull === 'turret') {
+        const fl = await page.evaluate(() => {
+          const el = document.querySelector('.cot-touch.on .freelook');
+          const r = el?.checkVisibility?.() ? el.getBoundingClientRect() : null;
+          return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+        });
+        if (!fl) check('battle touch free look: the button is on the kit', false, 'no .freelook');
+        else {
+          await startFrames(page);
+          await sleep(150);
+          await touch.start(41, fl.x, fl.y);
+          await sleep(300);
+          const pressed = await page.evaluate(() => document.querySelector('.cot-touch .freelook')?.getAttribute('aria-pressed'));
+          for (const id of [33, 34]) {
+            const steps = 6;
+            await touch.start(id, from.x, from.y);
+            for (let i = 1; i <= steps; i++) { await touch.move(id, from.x + px * i / steps, from.y); await sleep(16); }
+            await touch.end(id);
+            await sleep(40);
+          }
+          await sleep(800);
+          const liftAt = await page.evaluate(() => performance.now());
+          await touch.end(41);
+          await sleep(4500);
+          const rows = (await stopFrames(page)).filter((r) => r[2] !== null);
+          const held = readFrames(rows.filter((r) => r[0] < liftAt));
+          const t0 = rows.length ? deg(wrap(rows[0][2] - rows[0][1])) : 0;
+          const atLift = rows.filter((r) => r[0] < liftAt).at(-1), soon = rows.filter((r) => r[0] >= liftAt && r[0] < liftAt + 300);
+          const viewJump = atLift && soon.length ? Math.max(...soon.map((r) => Math.abs(deg(wrap(r[1] - atLift[1]))))) : NaN;
+          const end = rows.at(-1);
+          const endTrail = end ? deg(wrap(end[2] - end[1])) - t0 : NaN;
+          const after = readFrames(rows.filter((r) => r[0] >= liftAt));
+          check('battle touch free look: the button shows pressed while held', pressed === 'true', `aria-pressed ${pressed}`);
+          check('battle touch free look: the cap lifts (trail over 30°)', !!held && held.trailMax > CAP_DEG,
+            held ? `trail max ${held.trailMax.toFixed(1)}°, view ${held.viewTurn.toFixed(1)}°` : 'no frames');
+          check('battle touch free look: the gun holds while held', !!held && Math.abs(held.path) < 3,
+            held ? `gun path ${held.path.toFixed(1)}° while held` : 'no frames');
+          check('battle touch free look: on release the view stays and the gun swings onto it', viewJump < 2 && Math.abs(endTrail) < 4 && !!after && after.path < -10,
+            `view moved ${viewJump.toFixed(1)}° in the 300 ms after release; gun path after ${after?.path.toFixed(1)}°; trail at the end ${endTrail.toFixed(1)}°`);
+        }
+      }
       if (errors.length) check(`touch, ${hull}: no page errors`, false, errors.slice(0, 3).join(' | '));
       await page.close();
     }

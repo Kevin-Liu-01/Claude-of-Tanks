@@ -3,6 +3,7 @@
 // and in reach of its thumb's rest (the registered rule C6: the right thumb's actions within 170 px of FIRE's centre).
 import assert from 'node:assert/strict';
 import { ARC_GAP, planThumbZones, shapesMeet, rectShape, roundShape } from './touchThumbZones.ts';
+import { TOUCH_HIT_PAD, touchHitRect } from './touchHitAreas.ts';
 
 const box = (left, top, right, bottom) => ({ left, top, right, bottom });
 const NO_SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -17,10 +18,11 @@ const SCREENS = [
     fire: box(707, 263, 783, 339), stick: box(59, 237, 167, 345), avoid: [box(59, 8, 151, 100)] },
 ];
 const KITS = [
-  { name: 'standard', ammo: true, autoAim: true, scope: true, moves: 0, survival: 4 },
-  { name: 'Turbo Ball', ammo: true, autoAim: true, scope: true, moves: 3, survival: 1 },
-  { name: 'Sword Tanks', ammo: false, autoAim: true, scope: true, moves: 3, keepHeavySeat: true, survival: 1 },
-  { name: 'drone', ammo: true, autoAim: false, scope: false, moves: 0, survival: 4 },
+  // (free look on every kit but the drone's: Kevin 2026-12-08, "yes add a free look button for touch"; an aerial view hides it)
+  { name: 'standard', ammo: true, autoAim: true, scope: true, freeLook: true, moves: 0, survival: 4 },
+  { name: 'Turbo Ball', ammo: true, autoAim: true, scope: true, freeLook: true, moves: 3, survival: 1 },
+  { name: 'Sword Tanks', ammo: false, autoAim: true, scope: true, freeLook: true, moves: 3, keepHeavySeat: true, survival: 1 },
+  { name: 'drone', ammo: true, autoAim: false, scope: false, freeLook: false, moves: 0, survival: 4 },
 ];
 
 for (const screen of SCREENS) {
@@ -35,7 +37,7 @@ for (const screen of SCREENS) {
     // every part shown has its seat
     assert.equal(zones.moves.length, kit.moves, `${at}: every move seated`);
     assert.equal(!!zones.heavySeat, !!kit.keepHeavySeat, `${at}: the heavy seat kept only when asked`);
-    for (const k of ['ammo', 'autoAim', 'scope']) assert.equal(!!zones[k], kit[k], `${at}: ${k} seated only when shown`);
+    for (const k of ['ammo', 'autoAim', 'scope', 'freeLook']) assert.equal(!!zones[k], kit[k], `${at}: ${k} seated only when shown`);
     assert.equal(zones.survival.length, kit.survival, `${at}: every survival tile seated`);
     // the seats keep apart from each other, from both thumbs' rests and from every instrument: their inscribed rounds keep
     // the gap (the plan's boxes lose which seats are round: a lower bound), and no seat's box overlaps an instrument's
@@ -61,6 +63,21 @@ for (const screen of SCREENS) {
       assert.ok(reach <= 170, `${at}: a right-thumb seat within 170 px of FIRE (${reach.toFixed(0)})`);
     }
     for (const p of zones.survival) assert.ok(p.x + tile / 2 <= mid, `${at}: a survival seat left of the midline (${p.x})`);
+    // free look heads the stick's arc: the left thumb's, on the stick's first ring, over it
+    if (zones.freeLook) {
+      const p = zones.freeLook, reach = Math.hypot(p.x - stick.x, p.y - stick.y);
+      assert.ok(p.x + 28 <= mid, `${at}: free look left of the midline (${p.x})`);
+      // (its ring is its hit box's: a square 8 px wider each side, standing its half diagonal out)
+      assert.ok(reach <= stick.hw + ARC_GAP + (28 + TOUCH_HIT_PAD) * Math.SQRT2 + 1, `${at}: free look on the stick's first ring (${reach.toFixed(0)})`);
+      assert.ok(p.y < stick.y - stick.hw, `${at}: free look over the stick, the thumb's first reach up (${p.y.toFixed(0)})`);
+      // its hit box meets no other control's: every seat's, FIRE's and the stick's (touchHitAreas.ts touchHitRect)
+      const hit = touchHitRect({ left: p.x - 28, top: p.y - 28, right: p.x + 28, bottom: p.y + 28 });
+      const others = [screen.fire, screen.stick, ...zones.boxes.filter((r) => Math.abs((r.left + r.right) / 2 - p.x) > 0.5 || Math.abs((r.top + r.bottom) / 2 - p.y) > 0.5)];
+      for (const o of others.map((r) => touchHitRect(r))) {
+        assert.ok(hit.right <= o.left || hit.left >= o.right || hit.bottom <= o.top || hit.top >= o.bottom,
+          `${at}: free look's hit box meets no other (${JSON.stringify(o)})`);
+      }
+    }
     // the first right seat stands over FIRE: the thumb's first reach is straight up
     if (right.length) assert.ok(right[0].y < fire.y - fire.hw && Math.abs(right[0].x - fire.x) < fire.hw, `${at}: the first seat over FIRE`);
     // the systems stand on the right cluster

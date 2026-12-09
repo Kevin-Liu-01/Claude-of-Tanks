@@ -1963,6 +1963,8 @@
   "touch.autoAimAria": "Toggle auto-aim",
   "touch.scope": "Scope",
   "touch.scopeAria": "Toggle sniper mode",
+  "touch.freeLook": "Free Look",
+  "touch.freeLookAria": "Look around without turning the gun",
   "touch.consumable": "Consumable",
   "touch.muted": "Muted",
   "touch.aimAria": "Mobile aiming surface",

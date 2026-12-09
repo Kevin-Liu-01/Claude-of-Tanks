@@ -12,7 +12,7 @@
 // is the scope (its press brings the zoom keys, which lays the arc out again).
 // --root=<checkout> serves another tree: a base checkout must fail the ring (it has no router).
 //
-//   node tools/pad-hit-areas.browser.mjs [--port=<n>] [--root=<checkout>] [--out=<dir>]
+//   node tools/pad-hit-areas.browser.mjs [--port=<n>] [--root=<checkout>] [--mode=<game mode>] [--out=<dir>]
 // Exit 0 when every check passes, 1 otherwise.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -36,13 +36,16 @@ const NEAR = 8;
 // 7 px out: inside the 8 px pad, past the browser's own touch adjustment (a touch 5 px off a face can land on it)
 const OUT = 7;
 const CASES = [['landscape', { width: 844, height: 390 }], ['portrait', { width: 390, height: 844 }]];
+// --mode=<game mode>: a mode's own panel (Sword Tanks deals a wider shell deck and a narrower sight)
+const gameMode = arg('mode', 'standard');
 
 let pad = null;
 try {
-  pad = await openPairedPad({ root, port, label: 'pad-hit-areas', phone: CASES[0][1],
+  pad = await openPairedPad({ root, port, label: 'pad-hit-areas', phone: CASES[0][1], gameMode,
     cacheDir: root === lane ? undefined : resolve(out, 'vite-cache') });
   const { phone, errors } = pad;
-  for (const [label, viewport] of CASES) {
+  for (const [view, viewport] of CASES) {
+    const label = gameMode === 'standard' ? view : `${gameMode}-${view}`;
     await phone.setViewport(padPhoneView(viewport));
     await sleep(900);
     const controls = await phone.evaluate((selector) => {
