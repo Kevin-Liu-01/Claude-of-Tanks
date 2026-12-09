@@ -13,6 +13,7 @@ import { bladeMount } from '../sim/bladeMount.ts';
 import type { SwordRules } from '../sim/swordRules.ts';
 import type { ArmorModel } from '../sim/armor.ts';
 import { fitSwordBlade, type FittedSwordBlade } from '../fx/swordBladeModel.ts';
+import { swordStreakLook } from './swordStreakLook.ts';
 
 export const SWORD_EDGE_ALLY = 0x6fe887;
 export const SWORD_EDGE_ENEMY = 0xf26a62;
@@ -49,6 +50,8 @@ export interface DrawnSwordMove {
   readonly move?: number;
   readonly moveT?: number;
   readonly windupS?: number;
+  /** The hull's hit streak (sim/swordMoves.ts SwordMoveState.streak): its ribbon runs longer and hotter with it. */
+  readonly streak?: number;
 }
 
 /** When a move's ribbon is drawn (fx/swordTrail.ts): from late in its windup, as the blade starts through, to early in
@@ -73,5 +76,7 @@ export function syncSwordBlade(root: Object3D, armor: ArmorModel | null | undefi
   blade.setEdgeColor(ally ? SWORD_EDGE_ALLY : SWORD_EDGE_ENEMY);
   blade.setLay(turretYaw, gunPitch);
   blade.setMove(move?.reach ?? 0, move?.roll ?? 0);
+  const look = swordStreakLook(move?.streak, sword?.streak.cap);
+  blade.setStreak(look.trailSpan, look.trailHeat);
   blade.setTrail(swordTrailOn(sword, move), dtS);
 }

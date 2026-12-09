@@ -2,7 +2,8 @@
  * swordFx.ts — what a Sword Tanks blade throws off where it meets something (sword-combos-283; owner 2026-12-08: "make
  * the sword combat look a lot more fluid and dynamic and super cool"). A strike throws sparks off the struck plate, more
  * and bigger the harder it lands; two blades meeting (a clash) and a guard catching an attack (a parry) throw a shower of
- * streaks; the camera kicks when the own tank lands a strike, takes one, or is in a clash or a parry.
+ * streaks; the camera kicks when the own tank lands a strike, takes one, or is in a clash or a parry. A strike's sparks and
+ * kick grow with the attacker's hit streak (game/swordStreakLook.ts), past the share's own caps.
  *
  * Presentation only, on the bus's blade events (game/state.ts offline, mp/presentation/battlePresentation.ts online), at
  * the points the simulation found; the effects are the shells' (fx/effects.ts impact: 'nonpen' sparks off steel,
@@ -10,9 +11,10 @@
  */
 import { Vector3 } from 'three';
 import type { EventBus } from './stateCore.ts';
+import { swordStreakLook } from './swordStreakLook.ts';
 
 type Point = readonly [number, number, number];
-interface BladeHit { attackerId?: string; targetId?: string; damage?: number; targetMaxHp?: number; pos?: Point }
+interface BladeHit { attackerId?: string; targetId?: string; damage?: number; targetMaxHp?: number; streak?: number; pos?: Point }
 interface BladeClash { aId?: string; bId?: string; speedMps?: number; pos?: Point }
 interface BladeParry { attackerId?: string; defenderId?: string; broken?: boolean; pos?: Point }
 
@@ -48,21 +50,23 @@ export function bindSwordFx(options: SwordFxOptions): () => void {
     if (normal.lengthSq() < 1e-6) normal.set(0, 1, 0);
     return normal.normalize();
   };
-  const kick = (amount: number) => options.rig.addTrauma(Math.min(KICK_MAX, amount));
+  const kick = (amount: number, scale = 1) => options.rig.addTrauma(Math.min(KICK_MAX, amount) * scale);
   const listeners: [string, (payload: unknown) => void][] = [
     ['tank:blade', (payload) => {
       const p = payload as BladeHit | null;
       if (!p || !at(p.pos)) return;
       const share = p.targetMaxHp && p.damage ? p.damage / p.targetMaxHp : 0;
+      const look = swordStreakLook(p.streak);
       const fx = options.fx();
       if (fx) {
         off(p.targetId);
-        fx.impact('nonpen', pos, normal, Math.min(CALIBER_MAX, CALIBER_MIN + share * CALIBER_PER_SHARE));
-        if (share >= STREAK_SHARE) fx.impact('ricochet', pos, normal, Math.min(CALIBER_MAX, CALIBER_MIN + share * CALIBER_PER_SHARE));
+        const caliber = Math.min(CALIBER_MAX, CALIBER_MIN + share * CALIBER_PER_SHARE) * look.spark;
+        fx.impact('nonpen', pos, normal, caliber);
+        if (share >= STREAK_SHARE || look.level > 0) fx.impact('ricochet', pos, normal, caliber);
       }
       const own = options.ownId();
-      if (own && p.attackerId === own) kick(KICK_LAND + share * KICK_LAND_PER_SHARE);
-      else if (own && p.targetId === own) kick(KICK_TAKEN + share * KICK_TAKEN_PER_SHARE);
+      if (own && p.attackerId === own) kick(KICK_LAND + share * KICK_LAND_PER_SHARE, look.kick);
+      else if (own && p.targetId === own) kick(KICK_TAKEN + share * KICK_TAKEN_PER_SHARE, look.kick);
     }],
     ['tank:clash', (payload) => {
       const p = payload as BladeClash | null;

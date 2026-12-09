@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { BOT_SWORD, BOT_SWORD_COMBOS, hullGap, swordCombo, swordDrive, swordFight, swordStance } from './botSword.ts';
 import { SWORD_TANKS_SWORD as RULES } from '../sim/matchRuleset.ts';
-import { createSwordMoveState, pressSword, stepSwordMoves } from '../sim/swordMoves.ts';
+import { createSwordMoveState, pressSword, stepSwordMoves, swordTokens } from '../sim/swordMoves.ts';
 
 const DT = 1 / 60;
 const BITS = { light: 1, heavy: 2 };
@@ -42,39 +42,53 @@ const out = () => ({ actionBits: 0, throttle: 0 });
 BOT_SWORD_COMBOS.forEach((combos, stance) => {
   const table = RULES.stances[stance];
   for (const combo of combos) {
-    for (let i = 1; i <= combo.length; i++) {
-      const index = table.table[combo.slice(0, i)];
-      assert.ok(index !== undefined, `${table.name} ${combo}: ${combo.slice(0, i)} is in the table`);
-      if (i < combo.length) assert.ok(!table.moves[index].finisher, `${table.name} ${combo}: only the last press may be a finisher`);
+    const tokens = swordTokens(combo);
+    for (let i = 1; i <= tokens.length; i++) {
+      const key = tokens.slice(0, i).join('');
+      const index = table.table[key];
+      assert.ok(index !== undefined, `${table.name} ${combo}: ${key} is in the table`);
+      if (i < tokens.length) assert.ok(!table.moves[index].finisher, `${table.name} ${combo}: only the last press may be a finisher`);
     }
   }
 });
 
 // ---- the skill: how far a combo runs ----------------------------------------------------------------------------------
 /** A bot against a planted target 6 m ahead, laid on it, for `seconds`: the longest chain (steps) and the moves pressed. */
-function duel(skill, seconds = 6, id = 'bot-7') {
-  const me = hull(id, 0, 0, 0), them = hull('enemy', 0, 6, Math.PI / 2);
+function duel(skill, seconds = 6, id = 'bot-7', targetSpec = undefined, fullStamina = false) {
+  const me = hull(id, 0, 0, 0), them = hull('enemy', 0, 6, Math.PI / 2, targetSpec ? { spec: targetSpec } : undefined);
   const step = { started: -1, startedStep: 0, refused: null };
   let longest = 0, moves = 0;
+  const distinct = new Set();
   for (let t = 0; t < seconds; t += DT) {
     const o = out();
+    if (fullStamina) me.blade.moves.stamina = RULES.stamina.max;
     swordFight(me, them, RULES, t, skill, BITS, o);
     me.input.throttle = o.throttle;
+    me.input.steer = o.steer ?? 0;
     if (o.actionBits) pressSword(me, RULES, o.actionBits & BITS.heavy ? 2 : 1);
     stepSwordMoves(RULES, me.blade.moves, o.stanceSlot ?? 0, false, 1, DT, step);
-    if (step.started >= 0) { moves++; longest = Math.max(longest, step.startedStep); }
+    if (step.started >= 0) { moves++; longest = Math.max(longest, step.startedStep); distinct.add(`${me.blade.moves.stance}:${step.started}`); }
   }
-  return { longest, moves };
+  return { longest, moves, distinct };
 }
 {
   const hard = duel(1), normal = duel(0.6), easy = duel(0);
   assert.ok(hard.longest >= 2, `a hard bot plays combos through (longest chain step ${hard.longest})`);
   assert.equal(normal.longest, 1, `a normal bot chains two (longest step ${normal.longest})`);
   assert.equal(easy.longest, 0, 'an easy bot single-hits');
-  assert.ok(easy.moves >= 2 && easy.moves < hard.moves, `an easy bot opens, slower than a hard one (${easy.moves} to ${hard.moves})`);
-  assert.equal(swordCombo('x', 0, 4, 0).length, 1);
+  // stamina held full: how soon each sees its opening, not what it can pay for (a hard bot's whole combos drain it)
+  const easyFull = duel(0, 6, 'bot-7', undefined, true), hardFull = duel(1, 6, 'bot-7', undefined, true);
+  assert.ok(easyFull.moves >= 2 && easyFull.moves < hardFull.moves, `an easy bot opens, slower than a hard one (${easyFull.moves} to ${hardFull.moves})`);
+  assert.equal(swordTokens(swordCombo('x', 0, 4, 0)).length, 1);
   assert.ok(swordCombo('x', 0, 4, 1).length >= swordCombo('x', 0, 4, 0.6).length);
   assert.equal(swordCombo('x', 1, 9, 1), swordCombo('x', 1, 9, 1), 'the combo is the id\'s and the serial\'s');
+}
+
+// ---- the branches (owner 2026-12-08: "a larger variety of moves"): a hard bot plays at least 6 moves a stance --------
+for (const [name, spec] of [['sabre', undefined], ['rapier', { topSpeedKmh: 60 }], ['greatsword', { weightTons: 55 }]]) {
+  const seen = new Set();
+  for (const id of ['bot-1', 'bot-2', 'bot-3', 'bot-4']) for (const key of duel(1, 40, id, spec).distinct) seen.add(key);
+  assert.ok(seen.size >= 6, `${name}: hard bots play at least 6 of its moves (${seen.size})`);
 }
 
 // ---- stamina ----------------------------------------------------------------------------------------------------------

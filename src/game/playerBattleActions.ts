@@ -5,6 +5,8 @@ import type { RuntimeValue } from '../runtimeTypes.ts';
 import { couchSeatsActive, type EventBus } from './stateCore.ts';
 import type { BattleClientAccess } from './battleClientAccess.ts';
 import type { ActionId } from './input.ts';
+import { swordLean } from '../sim/swordMoves.ts';
+import type { SwordRules } from '../sim/swordRules.ts';
 import {
   BATTLE_CONSUMABLES_EVENT, battleConsumableGate, consumableSpecFor, loadConsumables,
 } from './consumableLoadout.ts';
@@ -311,9 +313,11 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
     if (!player || !sword) return;
     if (network.isActive()) {
       network.queueAction(heavy ? 'swordHeavy' : 'swordLight');
-      // online the own blade swings at the press (game/swordMovePresenter.ts), the lean the throttle held: 1 light, 2 heavy
-      const throttle = player.input.throttle ?? 0;
-      bus.emit('ui:swordPress', { press: heavy ? 2 : 1, lean: throttle >= 0.5 ? 1 : throttle <= -0.5 ? -1 : 0 });
+      // online the own blade swings at the press (game/swordMovePresenter.ts), the lean the drive held (sim/swordMoves.ts
+      // swordLean, the step's own read): 1 light, 2 heavy
+      const rules = game.ruleset?.sword as SwordRules | null | undefined;
+      const lean = rules ? swordLean(rules, player.input.throttle ?? 0, player.input.steer ?? 0) : 0;
+      bus.emit('ui:swordPress', { press: heavy ? 2 : 1, lean });
     } else player.input.actionBits = (player.input.actionBits ?? 0) | (heavy ? sword.heavy : sword.light);
   };
   onAction('fire', () => {

@@ -4,6 +4,9 @@
 //     across, the recovery brings it home; a clash or a parry ends it; a strike holds it for the hit-stop;
 //   - the own press swings at once, before the authority answers; the authority's tank_move for that move keeps the
 //     press's clock (no restart a round trip later); a refusal soon after the press undoes it, a late one does not;
+//   - the hit streak online is the authority's: a strike sets the striker's to one past the streak it priced at (and
+//     stretches the hit-stop by it), zeroes the struck tank's; a parry zeroes the parried attacker's, a broken guard the
+//     defender's; a clash both;
 //   - a destroyed tank's move is forgotten; outside the mode or offline nothing is played; dispose unhooks the bus.
 import assert from 'node:assert/strict';
 import { createBus } from './stateCore.ts';
@@ -60,6 +63,35 @@ const remote = { id: 'r' }, own = { id: 'me' };
   assert.equal(presenter.pose(remote).yaw, 0, 'a parry ends it');
 }
 
+
+// ---- the hit streak, the authority's ----------------------------------------------------------------------------------
+{
+  const swing = (id, t) => bus.emit('tank:move', { id, stance: 0, move: 0, step: 0, windupS: SWIPE.windupS, timeS: t });
+  swing('s1', 10); swing('s2', 10);
+  frames(Math.round(SWIPE.windupS / FRAME) + 2);
+  bus.emit('tank:blade', { attackerId: 's1', targetId: 's2', streak: 2 });
+  assert.equal(presenter.pose({ id: 's1' }).streak, 3, 'a strike priced at 2 leaves its striker on 3');
+  assert.equal(presenter.pose({ id: 's2' }).streak, 0, 'and the struck tank on none');
+  // the hit-stop it stretched: held past the plain stall, sweeping on before the stretched one ends
+  const held = presenter.pose({ id: 's1' }).yaw;
+  frames(Math.ceil(RULES.stallS / FRAME) + 1);
+  assert.equal(presenter.pose({ id: 's1' }).yaw, held, 'a streak\'s strike holds longer than the plain hit-stop');
+  frames(Math.ceil(RULES.stallS * 0.4 / FRAME) + 1);
+  assert.notEqual(presenter.pose({ id: 's1' }).yaw, held, 'then sweeps on');
+  // control: an event without a streak (streak 0) holds the plain stop only
+  bus.emit('tank:blade', { attackerId: 's1', targetId: 's2' });
+  assert.equal(presenter.pose({ id: 's1' }).streak, 1, 'no streak on the event: one landing');
+  bus.emit('tank:blade', { attackerId: 's1', targetId: 's2', streak: 1 });
+  bus.emit('tank:parry', { attackerId: 's1', defenderId: 's2', broken: false });
+  assert.equal(presenter.pose({ id: 's1' }).streak, 0, 'a parry ends the attacker\'s streak');
+  bus.emit('tank:blade', { attackerId: 's2', targetId: 's1', streak: 0 });
+  bus.emit('tank:parry', { attackerId: 's1', defenderId: 's2', broken: true });
+  assert.equal(presenter.pose({ id: 's2' }).streak, 0, 'a broken guard ends the defender\'s');
+  bus.emit('tank:blade', { attackerId: 's1', targetId: 's2', streak: 0 });
+  bus.emit('tank:clash', { aId: 's1', bId: 's2' });
+  assert.equal(presenter.pose({ id: 's1' }).streak, 0, 'a clash ends both');
+  frames(120);
+}
 // ---- the own press swings at once ------------------------------------------------------------------------------------
 {
   presenter.pressOwn(1, 0);

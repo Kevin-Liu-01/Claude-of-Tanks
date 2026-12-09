@@ -36,7 +36,7 @@ import { bladeMount } from './bladeMount.ts';
 import type { ModuleId } from './moduleCatalog.ts';
 import {
   createSwordMoveState, currentMove, endMove, moveActive, spendStamina, stanceOf, stepSwordMoves,
-  type SwordMoveState, type SwordMoveStep,
+  type SwordMoveState, type SwordMoveStep, landStreak, streakScale
 } from './swordMoves.ts';
 import type { BladeZone, SwordRules } from './swordRules.ts';
 
@@ -96,6 +96,8 @@ export interface BladeStrike {
   stance: string;
   move: string;
   step: number;
+  /** The attacker's hit streak this strike priced at (0 the first; SwordRules.streak), which its look escalates by. */
+  streak: number;
   /** The module the strike damaged (criticals on), and its stage after, or null. */
   module: ModuleId | null;
   moduleState: string | null;
@@ -369,7 +371,9 @@ function parry(rules: SwordRules, attacker: BladeHull, defender: BladeHull, x: n
   if (broken) {
     endMove(def);
     def.staggerS = rules.staggerS;
+    def.streak = 0;
   } else {
+    atk.streak = 0;
     endMove(atk);
     atk.staggerS = rules.staggerS;
     endMove(def);
@@ -398,6 +402,7 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
         endMove(m);
         m.press = 0; m.stamina = rules.stamina.max; m.regenDelayS = 0; m.staggerS = 0; m.swapS = 0;
         m.yaw = 0; m.pitch = 0; m.reach = 0; m.roll = 0; m.commit = false; m.landed = false; m.riposte = false;
+        m.streak = 0; m.streakS = 0;
       }
       continue;
     }
@@ -464,6 +469,7 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
             (curA[t1]! - pa[t1]!) - (curB[t1]! - pb[t1]!), (curA[t1 + 1]! - pa[t1 + 1]!) - (curB[t1 + 1]! - pb[t1 + 1]!),
             (curA[t1 + 2]! - pa[t1 + 2]!) - (curB[t1 + 2]! - pb[t1 + 2]!)) / dt;
           for (const blade of [bladeA, bladeB]) {
+            blade.moves.streak = 0;
             endMove(blade.moves);
             spendStamina(rules, blade.moves, rules.clashCost);
             blade.stallS = rules.stallS;
@@ -520,8 +526,12 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
         }
       }
       const zone = zoneOf(best, b.state.yaw, b.state.visualPitch, b.state.visualRoll);
-      const share = bladeShare(rules, bestSpeed, zone, moveA.power * bladeCondition(a));
+      // the hit streak (SwordRules.streak): the strikes landed in a row before this one scale it, before the cap
+      const before = bladeA.moves.streakS <= rules.streak.windowS ? bladeA.moves.streak : 0;
+      const share = bladeShare(rules, bestSpeed, zone, moveA.power * bladeCondition(a) * streakScale(rules, before));
       if (share <= 0) continue;
+      const streak = landStreak(rules, bladeA.moves);
+      if (b.blade) b.blade.moves.streak = 0;
       const damage = Math.min(b.combat.hp, hullDamageTaken(b.combat, share * b.combat.maxHp));
       b.combat.hp = Math.max(0, b.combat.hp - damage);
       const killed = b.combat.hp <= 0;
@@ -530,7 +540,7 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
       const moduleState = module ? damageModule(b, module, share, rules) : null;
       bladeA.rehit[b.id] = timeS + rules.rehitS;
       bladeA.struck[b.id] = bladeA.moves.serial;
-      bladeA.stallS = rules.stallS;
+      bladeA.stallS = rules.stallS * streakScale(rules, streak, rules.streak.stallStep);
       bladeA.moves.landed = true;
       // a target still in its windup flinches: its move is cut short
       const bm = b.blade?.moves;
@@ -538,7 +548,7 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
       shove(a, b, bestNx, bestNz, rules.knockShare * bestSpeed);
       out.push({
         kind: 'strike', attackerId: a.id, targetId: b.id, damage, share, zone, plate: best.plate.name,
-        speedMps: bestSpeed, stance: stanceOf(rules, bladeA.moves).name, move: moveA.name, step: bladeA.moves.step,
+        speedMps: bestSpeed, stance: stanceOf(rules, bladeA.moves).name, move: moveA.name, step: bladeA.moves.step, streak,
         module: moduleState ? module : null, moduleState, x: best.point.x, y: best.point.y, z: best.point.z, killed,
       });
     }

@@ -5,7 +5,11 @@
 //     takes one, clashes or parries, and not for other tanks' blades; unbinding unhooks the bus;
 //   - fx/swordTrail.ts: the ribbon is drawn while a move swings, sampled from the blade's own frame (its tip at the
 //     blade's tip), and fades out after it stops; game/swordBladeVisual.ts swordTrailOn draws it from late in the windup to
-//     early in the recovery and never for a guard.
+//     early in the recovery and never for a guard;
+//   - the hit streak (registered rule 20; game/swordStreakLook.ts): one number drives the spark size, the camera kick,
+//     the ribbon's span and heat, the hit-stop (sim/swordMoves.ts streakScale) and the impact's pitch, each read off what
+//     is drawn (the impacts thrown, the kick added, the ribbon's vertices) and each strictly increasing from 0 to the cap
+//     of 5, then flat; control: with the streak held at 0, every one of them stays the same.
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createBus } from './stateCore.ts';
@@ -13,6 +17,8 @@ import { bindSwordFx } from './swordFx.ts';
 import { swordTrailOn } from './swordBladeVisual.ts';
 import { createSwordTrail } from '../fx/swordTrail.ts';
 import { SWORD_TANKS_SWORD as RULES } from '../sim/matchRuleset.ts';
+import { swordStreakLook } from './swordStreakLook.ts';
+import { streakScale } from '../sim/swordMoves.ts';
 
 // ---- the sparks and the kick -------------------------------------------------------------------------------------------
 {
@@ -105,4 +111,50 @@ import { SWORD_TANKS_SWORD as RULES } from '../sim/matchRuleset.ts';
   assert.equal(swordTrailOn(RULES, { reach: 0, roll: 0, move: -1 }), false, 'no move, no ribbon');
   assert.equal(swordTrailOn(null, { reach: 0, roll: 0, stance: 0, move: swipe, moveT: 0.2 }), false, 'outside the mode, none');
 }
-console.log('swordFx.selftest: sparks and kicks by strike, clash and parry; the ribbon drawn through a swing and faded after');
+// ---- the hit streak (rule 20) ------------------------------------------------------------------------------------------
+{
+  const cap = RULES.streak.cap;
+  /** What a strike at `streak` draws: its spark caliber, the own camera's kick, the ribbon's span and blue (the team's
+   *  green heats toward amber, losing blue), the hit-stop and the impact's pitch. */
+  const drawnAt = (streak) => {
+    const bus = createBus();
+    const impacts = [], kicks = [];
+    const unbind = bindSwordFx({
+      bus,
+      fx: () => ({ impact: (kind, pos, normal, caliberMm) => impacts.push({ kind, caliberMm }) }),
+      rig: { addTrauma: (x) => kicks.push(x) },
+      ownId: () => 'me',
+      tankPos: (id) => (id === 'foe' ? { x: 10, y: 0, z: 0 } : { x: 0, y: 0, z: 0 }),
+    });
+    bus.emit('tank:blade', { attackerId: 'me', targetId: 'foe', damage: 40, targetMaxHp: 2000, streak, pos: [8, 1.5, 0] });
+    unbind();
+    const root = new THREE.Group(), blade = new THREE.Group();
+    root.add(blade);
+    const trail = createSwordTrail(root, blade, 0.5, 5.2);
+    const look = swordStreakLook(streak, cap);
+    trail.setStreak(look.trailSpan, look.trailHeat);
+    for (let i = 0; i <= 8; i++) { blade.rotation.y = (i / 8) * Math.PI / 2; trail.update(true, 1 / 60); }
+    const pos = trail.mesh.geometry.getAttribute('position'), color = trail.mesh.geometry.getAttribute('color');
+    const span = new THREE.Vector3(pos.getX(0), pos.getY(0), pos.getZ(0)).distanceTo(new THREE.Vector3(pos.getX(1), pos.getY(1), pos.getZ(1)));
+    return {
+      spark: impacts[0].caliberMm, kick: kicks[0], span, cool: color.getZ(4 * 2),
+      stall: RULES.stallS * streakScale(RULES, streak, RULES.streak.stallStep), pitch: look.pitch,
+    };
+  };
+  const rows = Array.from({ length: cap + 3 }, (_, s) => drawnAt(s));
+  for (const key of ['spark', 'kick', 'span', 'stall', 'pitch']) {
+    for (let s = 1; s <= cap; s++) assert.ok(rows[s][key] > rows[s - 1][key] + 1e-9, `${key} grows with the streak (${s - 1} → ${s}: ${rows[s - 1][key].toFixed(4)} → ${rows[s][key].toFixed(4)})`);
+    for (let s = cap + 1; s < rows.length; s++) assert.ok(Math.abs(rows[s][key] - rows[cap][key]) < 1e-9, `${key} is flat past the cap (${s})`);
+  }
+  for (let s = 1; s <= cap; s++) assert.ok(rows[s].cool < rows[s - 1].cool - 1e-9, `the ribbon heats with the streak (${s})`);
+  assert.ok(Math.abs(rows[cap + 2].cool - rows[cap].cool) < 1e-9, 'and stops heating past the cap');
+  // control: the streak held at 0 over the same strikes draws the same thing every time
+  const still = Array.from({ length: 4 }, () => drawnAt(0));
+  for (const key of ['spark', 'kick', 'span', 'cool', 'stall', 'pitch']) {
+    assert.ok(still.every((r) => Math.abs(r[key] - still[0][key]) < 1e-9), `control: at streak 0, ${key} holds`);
+  }
+  // a missing streak (an older authority's event) draws as 0
+  assert.deepEqual(swordStreakLook(undefined), swordStreakLook(0), 'no streak on the event draws as none');
+  console.log(`swordFx.selftest streak: spark ${rows[0].spark.toFixed(0)}→${rows[cap].spark.toFixed(0)} mm, kick ${rows[0].kick.toFixed(3)}→${rows[cap].kick.toFixed(3)}, ribbon ${rows[0].span.toFixed(2)}→${rows[cap].span.toFixed(2)} m, stop ${(rows[0].stall * 1000).toFixed(0)}→${(rows[cap].stall * 1000).toFixed(0)} ms, pitch ×${rows[cap].pitch.toFixed(2)}`);
+}
+console.log('swordFx.selftest: sparks and kicks by strike, clash and parry; the ribbon drawn through a swing and faded after; the hit streak drives all of it');

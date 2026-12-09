@@ -82,7 +82,7 @@ function freeze(h, name, frac = 0, stance = 0) {
 // ---- the price ---------------------------------------------------------------------------------------------------
 // A at the origin facing +Z, its turret laid ahead and low; B ahead and to the right (−X: +yaw is the hull's left), the
 // face under test turned to A. A swipe sweeps left to right, so its active frames run into B's near face.
-function swipeInto(targetYaw, label) {
+function swipeInto(targetYaw, label, pre = null) {
   const half = { side: 1.86, end: 3.81 }; // the M1A1 HC's half width and half hull length at 1 m (traced)
   const across = Math.abs(Math.sin(targetYaw)) > 0.5 ? half.end : half.side;
   const a = hull('A', 'alpha', MBT, 0, 0, 0), b = hull('B', 'bravo', MBT, -(3.67 + across), 6, targetYaw);
@@ -90,6 +90,7 @@ function swipeInto(targetYaw, label) {
   aimAt(b, 100, 0); // B's blade laid away from A
   for (let i = 0; i < 60; i++) step([a, b], i * DT); // the lay settles; no move, no strike
   assert.equal(b.combat.hp, b.combat.maxHp, `${label}: a laid blade with no move costs nothing`);
+  pre?.(a, b);
   press(a, SWORD_PRESS_LIGHT);
   for (let i = 60; i < 160; i++) {
     const events = step([a, b], i * DT);
@@ -128,11 +129,12 @@ assert.ok(per(rear) > per(side) * 1.2 && per(front) < per(side) * 0.8,
 // ---- the guard's window: a guard up parries what would strike the side it faces -----------------------------------
 // The broadside swipe again, B raising its guard (S + RMB) a tenth of a second after A presses: laid toward A the swipe is parried (A staggered,
 // B refunded and its next move a riposte, B unhurt); laid away from A (the control) the same swipe strikes.
-function guardedSwipe(guardFacesA) {
+function guardedSwipe(guardFacesA, pre = null) {
   const a = hull('A', 'alpha', MBT, 0, 0, 0), b = hull('B', 'bravo', MBT, -(3.67 + 1.86), 6, 0);
   aimAt(a, 0, 8, 0.6);
   if (guardFacesA) aimAt(b, 0, 0); else aimAt(b, -100, 6);
   for (let i = 0; i < 60; i++) step([a, b], i * DT);
+  pre?.(a, b);
   press(a, SWORD_PRESS_LIGHT);
   const events = [];
   for (let i = 60; i < 160; i++) {
@@ -277,7 +279,7 @@ for (const split of [0, 0.5]) {
 
 // ---- blades meeting: two blades through each other inside one tick ------------------------------------------------
 // `freezeA` / `freezeB`: [move, frac, stance] each blade is held in, or null (a blade that is no move's)
-function plantedMeet(apartAtEndsM, freezeA, freezeB, ax = 11) {
+function plantedMeet(apartAtEndsM, freezeA, freezeB, ax = 11, pre = null) {
   // B at the origin facing +X, its blade laid forward along +X; A facing it (−X), far enough that neither blade reaches
   // the other's hull; A's blade moves +Z across B's at the closing speed: z from −apart to +apart in one tick
   const b = hull('B', 'bravo', MBT, 0, 0, Math.PI / 2), a = hull('A', 'alpha', MBT, ax, 0, -Math.PI / 2);
@@ -297,6 +299,7 @@ function plantedMeet(apartAtEndsM, freezeA, freezeB, ax = 11) {
   a.blade.prev = sa.map((v, i) => (i % 3 === 2 ? v - 2 * apartAtEndsM : v));
   a.blade.prevPose = [a.state.pos.x, a.state.pos.y, a.state.pos.z - 2 * apartAtEndsM, a.state.yaw, 0, 0];
   const hp = [a.combat.hp, b.combat.hp], stamina = [a.blade.moves.stamina, b.blade.moves.stamina];
+  pre?.(a, b);
   const events = stepSwordBlades([a, b], RULES, 1, DT, []);
   return { events, a, b, hp, stamina };
 }
@@ -404,3 +407,62 @@ function duel(ticks) {
   assert.ok(one.log.some((l) => l.startsWith('{"kind":"move"') && JSON.parse(l).step >= 1), 'a press in the combo window chains');
 }
 console.log(`swordBlades selftest: PASS (swipe ${side.strike.speedMps.toFixed(1)} m/s: side ${(100 * side.strike.share).toFixed(1)} %, rear ${(100 * rear.strike.share).toFixed(1)} % at ${rear.strike.speedMps.toFixed(1)}, front ${(100 * front.strike.share).toFixed(1)} % at ${front.strike.speedMps.toFixed(1)}; modules ${[side, rear, front].map((r) => r.strike.module + ':' + r.strike.moduleState).join(' ')})`);
+
+// ---- the hit streak (sword-combos-283; owner 2026-12-08: "as you land hits, successive hits look different and stack
+// damage"; pass rule 17) -------------------------------------------------------------------------------------------
+// The broadside swipe with A's streak preset: the share is the law's times 1 + step · min(streak, cap) before the cap,
+// the event names the streak it priced at, the hit-stop stretches by the same law, A's streak climbs by one and B's (hit)
+// ends. A streak older than its window prices at none (the control); a whiff, a parry, a clash and a strike taken each
+// end it; a guard's frames running out do not.
+{
+  const S = RULES.streak;
+  assert.ok(S.windowS === 1.6 && S.step === 0.08 && S.cap === 5, 'the registered streak law: 1.6 s, +8 %, cap 5');
+  const preset = (n, age = 0) => (a, b) => { a.blade.moves.streak = n; a.blade.moves.streakS = age; b.blade.moves.streak = 4; };
+  const base = swipeInto(0, 'streak 0', preset(0));
+  for (const n of [0, 1, 3, 5, 7]) {
+    const r = n === 0 ? base : swipeInto(0, `streak ${n}`, preset(n));
+    const scale = 1 + S.step * Math.min(n, S.cap);
+    assert.equal(r.strike.streak, n, `streak ${n}: the strike names the streak it priced at`);
+    assert.equal(r.strike.share, bladeShare(RULES, r.strike.speedMps, 'side', SWIPE_POWER * scale), `streak ${n}: the law's share times ${scale}`);
+    assert.ok(Math.abs(r.strike.share / base.strike.share - scale) < 1e-9, `streak ${n}: ${(r.strike.share / base.strike.share).toFixed(4)}x the first strike`);
+    assert.ok(scale <= 1.4 + 1e-12 && r.strike.share <= RULES.maxShare, `streak ${n}: at most x1.40 and the per-strike cap`);
+    assert.equal(r.a.blade.stallS, RULES.stallS * (1 + S.stallStep * Math.min(n, S.cap)), `streak ${n}: the hit-stop by the same law`);
+    assert.equal(r.a.blade.moves.streak, n + 1, `streak ${n}: one more after the landing`);
+    assert.equal(r.b.blade.moves.streak, 0, `streak ${n}: the struck hull's streak ends`);
+  }
+  // the cap binds after the multiplier: a share the law prices past maxShare stays at it
+  assert.equal(bladeShare(RULES, 400, 'rear', 2 * 1.4), RULES.maxShare, 'the per-strike cap holds over the streak');
+  // control: a streak older than the window prices at none and starts again from one
+  const stale = swipeInto(0, 'stale streak', preset(4, S.windowS - 0.05));
+  assert.equal(stale.strike.streak, 0, 'a streak past its window prices at none');
+  assert.equal(stale.strike.share, base.strike.share, 'the same share as the first strike');
+  assert.equal(stale.a.blade.moves.streak, 1, 'and counts from one');
+  // a whiff: a swipe at nothing ends the streak at its active frames' end; a guard held out does not
+  const a = hull('A', 'alpha', MBT, 0, 0, 0);
+  aimAt(a, 0, 8, 0.6);
+  for (let i = 0; i < 60; i++) step([a], i * DT);
+  a.blade.moves.streak = 3; a.blade.moves.streakS = 0;
+  press(a, SWORD_PRESS_LIGHT);
+  let t = 60;
+  const swipe = RULES.stances[0].moves[0];
+  while (a.blade.moves.moveT < swipe.windupS + swipe.activeS - DT) step([a], DT * t++);
+  assert.equal(a.blade.moves.streak, 3, 'in its active frames the streak stands');
+  step([a], DT * t++); step([a], DT * t++);
+  assert.equal(a.blade.moves.streak, 0, 'a swipe that struck nothing ends the streak (a whiff)');
+  for (let i = 0; i < 60; i++) step([a], DT * t++);
+  a.blade.moves.streak = 3; a.blade.moves.streakS = 0;
+  press(a, SWORD_PRESS_HEAVY, -1);
+  const guard = RULES.stances[0].moves[RULES.stances[0].table.bH];
+  const until = t + Math.ceil((guard.windupS + guard.activeS) / DT) + 2;
+  while (t < until) { a.blade.moves.streakS = 0; step([a], DT * t++); }
+  assert.equal(a.blade.moves.streak, 3, 'control: a guard\'s frames running out are no whiff');
+  // parried: the attacker's streak ends; a clash ends both
+  const parried = guardedSwipe(true, (x) => { x.blade.moves.streak = 3; x.blade.moves.streakS = 0; });
+  assert.ok(parried.events.some((e) => e.kind === 'parry'), 'the guarded swipe is parried');
+  assert.equal(parried.a.blade.moves.streak, 0, 'a parried attack ends its streak');
+  const away = guardedSwipe(false, (x) => { x.blade.moves.streak = 3; x.blade.moves.streakS = 0; });
+  assert.equal(away.a.blade.moves.streak, 4, 'control: unguarded, the same swipe lands and climbs');
+  const clash = plantedMeet(SWEEP / 2, ATTACK, ATTACK, 11, (x, y) => { x.blade.moves.streak = 2; y.blade.moves.streak = 3; });
+  assert.ok(clash.events.some((e) => e.kind === 'clash'), 'the planted meet clashes');
+  assert.deepEqual([clash.a.blade.moves.streak, clash.b.blade.moves.streak], [0, 0], 'a clash ends both streaks');
+}

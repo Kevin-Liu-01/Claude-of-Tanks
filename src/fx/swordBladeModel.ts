@@ -225,6 +225,8 @@ export interface FittedSwordBlade {
   setMove(reachM: number, rollDeg: number): void;
   /** The swing's ribbon (fx/swordTrail.ts) this frame: sampled while `on`, fading over its life either way. */
   setTrail(on: boolean, dtS: number): void;
+  /** The ribbon's hit-streak look: its span multiplier and heat (game/swordStreakLook.ts). */
+  setStreak(span: number, heat: number): void;
   dispose(): void;
 }
 
@@ -311,6 +313,9 @@ export function fitSwordBlade(root: THREE.Object3D, options: SwordBladeOptions &
     },
     setTrail(on: boolean, dtS: number) {
       trail.update(on, dtS);
+    },
+    setStreak(span: number, heat: number) {
+      trail.setStreak(span, heat);
     },
     setEdgeColor(color: number) {
       const edge = blade.userData.swordEdge as THREE.MeshStandardMaterial;

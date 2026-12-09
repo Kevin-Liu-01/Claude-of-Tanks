@@ -8,8 +8,7 @@
  * authority's.
  */
 import {
-  createSwordMoveState, endMove, playMove, stepSwordMoves, type SwordMoveState, type SwordMoveStep,
-} from '../sim/swordMoves.ts';
+  createSwordMoveState, endMove, playMove, stepSwordMoves, type SwordMoveState, type SwordMoveStep, streakScale } from '../sim/swordMoves.ts';
 import type { SwordRules } from '../sim/swordRules.ts';
 import type { EventBus } from './stateCore.ts';
 
@@ -71,17 +70,30 @@ export function createSwordMovePresenter(options: Options): SwordMovePresenter {
     }],
     ['tank:clash', (payload) => {
       const p = payload as { aId?: unknown; bId?: unknown } | null;
-      for (const id of [p?.aId, p?.bId]) if (typeof id === 'string') { const s = played.get(id); if (s) endMove(s); }
+      for (const id of [p?.aId, p?.bId]) if (typeof id === 'string') { const s = played.get(id); if (s) { s.streak = 0; endMove(s); } }
     }],
     ['tank:parry', (payload) => {
-      const p = payload as { attackerId?: unknown; defenderId?: unknown } | null;
+      const p = payload as { attackerId?: unknown; defenderId?: unknown; broken?: unknown } | null;
       for (const id of [p?.attackerId, p?.defenderId]) if (typeof id === 'string') { const s = played.get(id); if (s) endMove(s); }
+      // the streak the authority ends: a parried attacker's, a broken guard's
+      const ended = p?.broken === true ? p?.defenderId : p?.attackerId;
+      const s = typeof ended === 'string' ? played.get(ended) : undefined;
+      if (s) s.streak = 0;
     }],
     ['tank:blade', (payload) => {
       const rules = options.rules();
-      const id = (payload as { attackerId?: unknown } | null)?.attackerId;
+      const p = payload as { attackerId?: unknown; targetId?: unknown; streak?: unknown } | null;
+      const id = p?.attackerId;
       const s = typeof id === 'string' ? played.get(id) : undefined;
-      if (s && rules) stalls.set(id as string, rules.stallS);
+      // the hit streak is the authority's (the strike names the streak it priced at): one more after it, and the
+      // hit-stop it stretched (sim/swordBlades.ts)
+      const streak = Math.max(0, Number(p?.streak) | 0);
+      if (s && rules) {
+        stalls.set(id as string, rules.stallS * streakScale(rules, streak, rules.streak.stallStep));
+        s.streak = streak + 1; s.streakS = 0; s.landed = true;
+      }
+      const target = typeof p?.targetId === 'string' ? played.get(p.targetId) : undefined;
+      if (target) target.streak = 0;
     }],
     ['tank:swordRefused', (payload) => {
       const id = (payload as { id?: unknown } | null)?.id;

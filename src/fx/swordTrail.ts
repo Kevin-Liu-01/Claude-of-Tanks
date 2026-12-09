@@ -11,14 +11,18 @@ import * as THREE from 'three';
 /** How long a point of the ribbon lasts, s, and how many it keeps (a 60 Hz frame each). */
 const LIFE_S = 0.16;
 const POINTS = 14;
-/** Where along the blade the ribbon starts (a share of its length from the guard). */
+/** Where along the blade the ribbon starts (a share of its length from the guard); a hit streak runs it further in. */
 const INNER = 0.35;
+/** The ribbon's colour at a hit streak's full heat (game/swordStreakLook.ts SWORD_STREAK_HOT). */
+const HOT = 0xffc44d;
 
 export interface SwordTrail {
   readonly mesh: THREE.Mesh;
   /** One frame: `on` while a move swings (the presenter's window), `dtS` the frame's seconds. */
   update(on: boolean, dtS: number): void;
   setColor(color: number): void;
+  /** The hit streak's look (game/swordStreakLook.ts): the span along the blade (a multiplier) and the heat (0..1). */
+  setStreak(span: number, heat: number): void;
 }
 
 /** A trail for `blade` (its tip at `tipZ` along its +Z, its guard at `guardZ`), drawn in `root`'s frame. */
@@ -53,9 +57,9 @@ export function createSwordTrail(root: THREE.Object3D, blade: THREE.Object3D, gu
   // the ring of samples, newest first: base xyz, tip xyz (root frame) and age
   const base = new Float32Array(POINTS * 3), tip = new Float32Array(POINTS * 3), age = new Float32Array(POINTS);
   let count = 0;
-  const tint = new THREE.Color(0x6fe887);
+  const team = new THREE.Color(0x6fe887), hot = new THREE.Color(HOT), tint = new THREE.Color(0x6fe887);
   const toRoot = new THREE.Matrix4(), v = new THREE.Vector3();
-  const innerZ = guardZ + (tipZ - guardZ) * INNER;
+  let innerZ = guardZ + (tipZ - guardZ) * INNER, heat = 0;
 
   function sample(): void {
     blade.updateWorldMatrix(true, false);
@@ -86,8 +90,8 @@ export function createSwordTrail(root: THREE.Object3D, blade: THREE.Object3D, gu
         const life = 1 - age[i]! / LIFE_S;
         const head = i === 0 ? 1 : life;
         // white-hot where the blade is, the team's tint behind it, fading out
-        const hot = Math.max(0, 1 - i / 3);
-        const r = tint.r + (1 - tint.r) * hot, g = tint.g + (1 - tint.g) * hot, b = tint.b + (1 - tint.b) * hot;
+        const white = Math.max(0, 1 - i / 3);
+        const r = tint.r + (1 - tint.r) * white, g = tint.g + (1 - tint.g) * white, b = tint.b + (1 - tint.b) * white;
         const alpha = head * head;
         positions.set([base[i * 3]!, base[i * 3 + 1]!, base[i * 3 + 2]!, tip[i * 3]!, tip[i * 3 + 1]!, tip[i * 3 + 2]!], i * 6);
         // the inner edge dimmer than the tip's (the tip moves fastest)
@@ -102,6 +106,11 @@ export function createSwordTrail(root: THREE.Object3D, blade: THREE.Object3D, gu
       geometry.setDrawRange(0, (count - 1) * 6);
       mesh.visible = true;
     },
-    setColor(hex) { tint.setHex(hex); },
+    setColor(hex) { team.setHex(hex); tint.copy(team).lerp(hot, heat); },
+    setStreak(span, h) {
+      innerZ = tipZ - (tipZ - guardZ) * Math.min(1, (1 - INNER) * Math.max(1, span));
+      heat = Math.max(0, Math.min(1, h));
+      tint.copy(team).lerp(hot, heat);
+    },
   };
 }

@@ -2631,7 +2631,7 @@ export function createAuthoritativeMatch({
           attacker.damage += event.damage;
           recentDamage.record(target.id, attacker.id, battleS);
           emit('tank_blade', { attackerId: attacker.id, targetId: target.id, damage: event.damage, zone: event.zone,
-            speedMps: event.speedMps, stance: event.stance, move: event.move, step: event.step,
+            speedMps: event.speedMps, stance: event.stance, move: event.move, step: event.step, streak: event.streak,
             x: event.x, y: event.y, z: event.z });
           if (event.module && event.moduleState) {
             emit('module_state', { id: target.id, module: event.module, state: event.moduleState, source: 'blade' });

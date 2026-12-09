@@ -3166,7 +3166,7 @@ function resolveBlades(game: SoloGameState, bus: EventBus): void {
         if (!attacker || !target) continue;
         game._recentDamage?.record(target.id, attacker.id, game.timeS);
         bus.emit('tank:blade', { attackerId: attacker.id, targetId: target.id, damage: event.damage, zone: event.zone,
-          speedMps: event.speedMps, stance: event.stance, move: event.move, step: event.step,
+          speedMps: event.speedMps, stance: event.stance, move: event.move, step: event.step, streak: event.streak,
           pos: [event.x, event.y, event.z], targetMaxHp: target.combat.maxHp, timeS: game.timeS });
         if (event.module && event.moduleState) {
           bus.emit('module:state', { id: target.id, module: event.module, state: event.moduleState, source: 'blade' });

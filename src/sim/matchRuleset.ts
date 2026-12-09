@@ -1384,7 +1384,8 @@ export const SWORD_TANKS_SWORD: SwordRules = Object.freeze({
   maxSweepM: 12, commitDegS: 30, stances: SWORD_STANCES,
   stamina: Object.freeze({ max: 100, regenPerS: 25, delayS: 0.6, engineYellow: 0.6, engineRed: 0.3 }),
   swapS: 0.5, landedWindup: 0.6, riposteWindup: 0.5, staggerS: 0.6, parryRefund: 10, guardConeDeg: 75, clashCost: 8, flinchShare: 0.06,
-  moduleShare: 3, fireTicks: 10, leanThrottle: 0.5,
+  moduleShare: 3, fireTicks: 10, leanThrottle: 0.5, latePressShare: 0.35,
+  streak: Object.freeze({ windowS: 1.6, step: 0.08, cap: 5, stallStep: 0.15 }),
 });
 
 /** Turbo Ball: arcade rebounds at 0.6 g, a single 13 m/s jump lands free, walls at 1.85× speed cost less per kJ. */

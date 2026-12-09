@@ -81,9 +81,27 @@ const SABRE_WHIRL = move('whirl', { windupS: 0.2, activeS: 0.5, recoveryS: 0.4, 
 const SABRE_GUARD = move('guard', { windupS: 0.06, activeS: 0.45, recoveryS: 0.2, cost: 10, power: 0,
   from: { yaw: 0, pitch: 12, reach: -0.8, roll: 90 }, to: { yaw: 0, pitch: 12, reach: -0.8, roll: 90 }, guard: true });
 
+// the branches (owner 2026-12-08: "a larger variety of moves"): a side held on the opener draws a low cut across the
+// tracks from that side, back held a backhand as the hull backs off; forward held on the second press skewers; a held
+// beat before the second press (`~`) brings the blade over the top, before the third heavy a cross cut that ends it
+const SABRE_DRAW_L = move('draw', { windupS: 0.16, activeS: 0.32, recoveryS: 0.32, cost: 16, power: 0.61,
+  from: { yaw: -70, pitch: -10, roll: 90 }, to: { yaw: 50, pitch: -14, roll: 90 } });
+const SABRE_DRAW_R = move('draw', { windupS: 0.16, activeS: 0.32, recoveryS: 0.32, cost: 16, power: 0.61,
+  from: { yaw: 70, pitch: -10, roll: -90 }, to: { yaw: -50, pitch: -14, roll: -90 } });
+const SABRE_BACKHAND = move('backhand', { windupS: 0.14, activeS: 0.26, recoveryS: 0.32, cost: 14, power: 0.56,
+  from: { yaw: -45, pitch: -10, roll: -90 }, to: { yaw: 35, pitch: 12, roll: -90 } });
+const SABRE_OVERHEAD = move('overhead', { windupS: 0.2, activeS: 0.2, recoveryS: 0.36, cost: 20, power: 0.56,
+  from: { yaw: -30, pitch: 45, roll: 30 }, to: { yaw: 20, pitch: -16, roll: 30 } });
+const SABRE_SKEWER = move('skewer', { windupS: 0.14, activeS: 0.16, recoveryS: 0.38, cost: 20, power: 0.47,
+  from: { yaw: -20, pitch: 10, reach: -0.5 }, to: { yaw: 6, pitch: -5, reach: 2.2, roll: 90 }, finisher: true });
+const SABRE_CROSS = move('cross', { windupS: 0.22, activeS: 0.26, recoveryS: 0.44, cost: 28, power: 0.83,
+  from: { yaw: 40, pitch: 35, roll: -45 }, to: { yaw: -40, pitch: -15, roll: -45 }, finisher: true });
+
 export const SWORD_SABRE = stance('sabre', [
   ['L', SABRE_SWIPE], ['LL', SABRE_RETURN], ['LLL', SABRE_THRUST], ['fL', SABRE_LUNGE],
   ['H', SABRE_CHOP], ['LH', SABRE_RISING], ['LLH', SABRE_WHIRL], ['bH', SABRE_GUARD],
+  ['lL', SABRE_DRAW_L], ['rL', SABRE_DRAW_R], ['bL', SABRE_BACKHAND], ['L~L', SABRE_OVERHEAD], ['LfL', SABRE_SKEWER],
+  ['LL~H', SABRE_CROSS], ['L~LH', SABRE_CROSS], ['lLH', SABRE_WHIRL], ['rLH', SABRE_WHIRL],
 ]);
 
 // ── 2 Rapier ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -102,9 +120,26 @@ const RAPIER_RIPOSTE = move('riposte', { windupS: 0.1, activeS: 0.12, recoveryS:
 const RAPIER_GUARD = move('guard', { windupS: 0.04, activeS: 0.4, recoveryS: 0.16, cost: 8, power: 0,
   from: { pitch: 12, reach: -0.8, roll: 90 }, to: { pitch: 12, reach: -0.8, roll: 90 }, guard: true });
 
+// the branches: a side held cuts over from that side (a coupé), back held a disengage, a held beat a feint that lands
+// high, forward held on the second press a balestra that ends it, a held beat before the third a remise
+const RAPIER_COUPE_L = move('coupe', { windupS: 0.08, activeS: 0.14, recoveryS: 0.2, cost: 10, power: 0.44,
+  from: { yaw: -45, pitch: 20, roll: 90 }, to: { yaw: 10, pitch: -8, roll: 90 } });
+const RAPIER_COUPE_R = move('coupe', { windupS: 0.08, activeS: 0.14, recoveryS: 0.2, cost: 10, power: 0.44,
+  from: { yaw: 45, pitch: 20, roll: -90 }, to: { yaw: -10, pitch: -8, roll: -90 } });
+const RAPIER_DISENGAGE = move('disengage', { windupS: 0.06, activeS: 0.1, recoveryS: 0.18, cost: 8, power: 0.36,
+  from: { yaw: 8, pitch: 14, reach: -0.6 }, to: { yaw: -2, pitch: -2, reach: 1.4, roll: 180 } });
+const RAPIER_FEINT = move('feint', { windupS: 0.12, activeS: 0.12, recoveryS: 0.18, cost: 10, power: 0.48,
+  from: { yaw: 15, pitch: -10, reach: 0.4 }, to: { yaw: -4, pitch: 3, reach: 1.8, roll: 90 } });
+const RAPIER_BALESTRA = move('balestra', { windupS: 0.14, activeS: 0.16, recoveryS: 0.34, cost: 20, power: 0.42,
+  from: { yaw: 20, pitch: 20, reach: -0.5 }, to: { yaw: -4, pitch: -8, reach: 2.8, roll: 90 }, finisher: true });
+const RAPIER_REMISE = move('remise', { windupS: 0.1, activeS: 0.12, recoveryS: 0.2, cost: 12, power: 0.26,
+  from: { yaw: -30, pitch: 5 }, to: { yaw: 10, pitch: -6, reach: 2, roll: -90 } });
+
 export const SWORD_RAPIER = stance('rapier', [
   ['L', RAPIER_JAB], ['LL', RAPIER_JAB2], ['LLL', RAPIER_FLICK], ['LLLL', RAPIER_FLECHE], ['fL', RAPIER_FLECHE_OPEN],
   ['H', RAPIER_RIPOSTE], ['LH', RAPIER_RIPOSTE], ['LLH', RAPIER_RIPOSTE], ['bH', RAPIER_GUARD],
+  ['lL', RAPIER_COUPE_L], ['rL', RAPIER_COUPE_R], ['bL', RAPIER_DISENGAGE], ['L~L', RAPIER_FEINT], ['LfL', RAPIER_BALESTRA],
+  ['LL~L', RAPIER_REMISE], ['L~LL', RAPIER_FLECHE], ['lLL', RAPIER_FLICK], ['rLL', RAPIER_FLICK],
 ]);
 
 // ── 3 Greatsword ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -123,9 +158,27 @@ const GREAT_CHARGE = move('charge', { windupS: 0.25, activeS: 0.2, recoveryS: 0.
 const GREAT_GUARD = move('guard', { windupS: 0.1, activeS: 0.5, recoveryS: 0.26, cost: 12, power: 0,
   from: { pitch: 14, reach: -0.6, roll: 90 }, to: { pitch: 14, reach: -0.6, roll: 90 }, guard: true });
 
+// the branches: a side held wheels the blade all the way round from that side, back held a pommel blow, a held beat
+// before the second press brings it down from straight overhead (breaking a guard), forward held on the second press
+// impales, a held beat before the third heavy is the executioner's cut
+const GREAT_WHEEL_L = move('wheel', { windupS: 0.34, activeS: 0.4, recoveryS: 0.5, cost: 30, power: 0.95,
+  from: { yaw: -110, pitch: 0, roll: 90 }, to: { yaw: 70, pitch: -6, roll: 90 } });
+const GREAT_WHEEL_R = move('wheel', { windupS: 0.34, activeS: 0.4, recoveryS: 0.5, cost: 30, power: 0.95,
+  from: { yaw: 110, pitch: 0, roll: -90 }, to: { yaw: -70, pitch: -6, roll: -90 } });
+const GREAT_POMMEL = move('pommel', { windupS: 0.12, activeS: 0.14, recoveryS: 0.3, cost: 14, power: 1.03,
+  from: { yaw: 10, pitch: 10, reach: -0.8 }, to: { yaw: 0, pitch: 0, reach: 0.8 } });
+const GREAT_SUNDER = move('sunder', { windupS: 0.4, activeS: 0.26, recoveryS: 0.52, cost: 32, power: 1.17,
+  from: { yaw: -10, pitch: 60, roll: -15 }, to: { yaw: 4, pitch: -18, roll: -15 }, breaksGuard: true });
+const GREAT_IMPALE = move('impale', { windupS: 0.24, activeS: 0.2, recoveryS: 0.46, cost: 28, power: 0.36,
+  from: { yaw: 30, pitch: 24, reach: -0.6 }, to: { yaw: -8, pitch: -10, reach: 2.4, roll: 90 }, finisher: true });
+const GREAT_EXECUTIONER = move('executioner', { windupS: 0.46, activeS: 0.28, recoveryS: 0.6, cost: 38, power: 1.19,
+  from: { yaw: 0, pitch: 70 }, to: { yaw: 0, pitch: -20 }, breaksGuard: true, finisher: true });
+
 export const SWORD_GREATSWORD = stance('greatsword', [
   ['L', GREAT_CLEAVE], ['LL', GREAT_BACKSWING], ['LLL', GREAT_CRUSH], ['fL', GREAT_CHARGE],
   ['H', GREAT_CRUSH_OPEN], ['LH', GREAT_HAMSTRING], ['LLH', GREAT_CRUSH], ['bH', GREAT_GUARD],
+  ['lL', GREAT_WHEEL_L], ['rL', GREAT_WHEEL_R], ['bL', GREAT_POMMEL], ['L~L', GREAT_SUNDER], ['LfL', GREAT_IMPALE],
+  ['LL~H', GREAT_EXECUTIONER], ['L~LH', GREAT_EXECUTIONER], ['lLH', GREAT_CRUSH], ['rLH', GREAT_CRUSH],
 ]);
 
 export const SWORD_STANCES: readonly SwordStance[] = Object.freeze([SWORD_SABRE, SWORD_RAPIER, SWORD_GREATSWORD]);

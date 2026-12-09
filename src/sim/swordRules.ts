@@ -46,8 +46,10 @@ export interface SwordMove {
   readonly finisher?: boolean;
 }
 
-/** A stance (slot 1, 2 or 3): its chain table. A sequence is the buttons pressed so far, `L` light and `H` heavy, the
- *  first prefixed `f` (forward held) or `b` (back held) where the table names that opener. */
+/** A stance (slot 1, 2 or 3): its chain table. A sequence is the presses so far, each a token `[lean][~]button`: the
+ *  button `L` light or `H` heavy; the lean held at the press, `f` forward, `b` back, `l` left or `r` right; `~` a late
+ *  press (a held beat into the recovery, sword-combos-283: "a larger variety of moves"). The table names the branches it
+ *  has; a press the table has no branch for plays its plainer form (swordMoves.ts lookup). */
 export interface SwordStance {
   readonly name: string;
   readonly moves: readonly SwordMove[];
@@ -65,6 +67,14 @@ export interface SwordStamina {
   readonly engineYellow: number;
   readonly engineRed: number;
 }
+/** The hit streak's law (SwordRules.streak). */
+export interface SwordStreak {
+  readonly windowS: number;
+  readonly step: number;
+  readonly cap: number;
+  readonly stallStep: number;
+}
+
 /** The mode's blade (MatchRuleset.sword). */
 export interface SwordRules {
   /** From the gun's trunnion (where the barrel was) to the tip (m), the same on every hull. */
@@ -129,8 +139,15 @@ export interface SwordRules {
   readonly moduleShare: number;
   /** A fire a strike starts (an engine or a fuel tank put out of action) burns this many ticks of the fire law. */
   readonly fireTicks: number;
-  /** The throttle at a press that reads as forward or back held. */
+  /** The throttle at a press that reads as forward or back held, and the steer that reads as a side held. */
   readonly leanThrottle: number;
+  /** A chained press past this share of the move's recovery is a late press (`~` in a table key): a held beat. */
+  readonly latePressShare: number;
+  /** The hit streak (sword-combos-283; owner 2026-12-08: "as you land hits, successive hits look different and stack
+   *  damage"): a landing within `windowS` of the last adds one; a whiff, a parry or clash, a strike taken or the window
+   *  running out ends it. A strike's share is multiplied by 1 + `step` · min(streak, `cap`) before the per-strike cap
+   *  (maxShare), and its hit-stop by 1 + `stallStep` · the same; the presentation reads the same number. */
+  readonly streak: SwordStreak;
 }
 
 export type BladeZone = 'front' | 'side' | 'rear' | 'roof';

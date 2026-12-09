@@ -1736,7 +1736,7 @@ export function createBattlePresentation({
         bus.emit('tank:blade', {
           attackerId: payload.attackerId, targetId: payload.targetId, damage: payload.damage, zone: payload.zone,
           speedMps: payload.speedMps, stance: payload.stance ?? null, move: payload.move ?? null, step: payload.step ?? null,
-          pos: [payload.x, payload.y, payload.z], timeS: payload.timeS ?? null,
+          streak: payload.streak ?? 0, pos: [payload.x, payload.y, payload.z], timeS: payload.timeS ?? null,
         });
         return;
       case 'tank_clash':

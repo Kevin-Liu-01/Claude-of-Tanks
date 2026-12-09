@@ -10,13 +10,17 @@
 //   - a finisher chains nothing; a landed strike shortens the next windup; a riposte halves it;
 //   - stamina: a move needs its cost (the press is refused, the tick named), regen waits its delay, the engine slows it;
 //   - stances: 1/2/3 pick the table; a change waits for the move playing, takes the swap, and resets the chain;
-//   - the lean: forward held opens with the stance's thrust, back held with its guard;
+//   - the lean: forward held opens with the stance's thrust, back held with its guard, a side with its side cut;
+//   - the branches (owner 2026-12-08: "a larger variety of moves"): every table entry of every stance is reached by its
+//     own presses (lean, button, a held beat into the recovery), each stance names at least 10 entries and 8 moves, and an
+//     LMB masher (a press every 3 ticks) reaches at most 4 moves a stance;
 //   - commitment: from a move's start to its active frames' end (the movement step's slow aim), and through a stagger.
 import assert from 'node:assert/strict';
 import { SIM_DT } from './movement.ts';
 import { SWORD_TANKS_SWORD as RULES } from './matchRuleset.ts';
 import {
-  createSwordMoveState, currentMove, moveActive, pressSword, stepSwordMoves, SWORD_PRESS_HEAVY, SWORD_PRESS_LIGHT,
+  createSwordMoveState, currentMove, moveActive, pressSword, stepSwordMoves, SWORD_LEAN, SWORD_PRESS_HEAVY,
+  SWORD_PRESS_LIGHT, swordTokens,
 } from './swordMoves.ts';
 
 const DT = SIM_DT;
@@ -191,11 +195,27 @@ const near = (a, b, eps, label) => assert.ok(Math.abs(a - b) <= eps, `${label}: 
   assert.equal(nameOf(g), 'guard', 'back held with a heavy press: the guard');
   const b = fresh();
   press(b, SWORD_PRESS_LIGHT, -1); tick(b);
-  assert.equal(nameOf(b), 'swipe', 'a lean the table does not name plays the button\'s opener');
+  assert.equal(nameOf(b), 'backhand', 'back held with a light press: the backhand');
+  const l = fresh();
+  press(l, SWORD_PRESS_LIGHT, SWORD_LEAN.LEFT); tick(l);
+  assert.equal(nameOf(l), 'draw', 'a side held with a light press: the draw cut');
+  assert.equal(l.seq, 'lL');
+  const n = fresh();
+  press(n, SWORD_PRESS_HEAVY, 1); tick(n);
+  assert.equal(nameOf(n), 'chop', 'a lean the table does not name plays the button\'s opener');
+  assert.equal(n.seq, 'H');
   // pressSword reads the lean from the throttle at the press
   const hull = { blade: { moves: fresh() }, input: { throttle: 0.9 } };
   pressSword(hull, RULES, SWORD_PRESS_LIGHT);
   assert.equal(hull.blade.moves.pressLean, 1, 'throttle forward is a forward lean');
+  hull.input.steer = -0.8;
+  hull.input.throttle = 0.9;
+  pressSword(hull, RULES, SWORD_PRESS_LIGHT);
+  assert.equal(hull.blade.moves.pressLean, 1, 'the throttle reads before the steer');
+  hull.input.throttle = 0;
+  pressSword(hull, RULES, SWORD_PRESS_LIGHT);
+  assert.equal(hull.blade.moves.pressLean, SWORD_LEAN.RIGHT, 'steer right is a right lean');
+  hull.input.steer = 0;
   hull.input.throttle = -0.7;
   pressSword(hull, RULES, SWORD_PRESS_HEAVY);
   assert.equal(hull.blade.moves.pressLean, -1, 'throttle back is a back lean');
@@ -218,3 +238,75 @@ const near = (a, b, eps, label) => assert.ok(Math.abs(a - b) <= eps, `${label}: 
 }
 
 console.log('swordMoves selftest: ok');
+
+// ---- the branches: every entry reached by its presses; the masher's few ---------------------------------------------
+{
+  const LEAN = { f: SWORD_LEAN.FORWARD, b: SWORD_LEAN.BACK, l: SWORD_LEAN.LEFT, r: SWORD_LEAN.RIGHT };
+  /** Play a table key's presses: the opener from rest; each chained press buffered in the active frames, or for a held
+   *  beat (`~`) pressed in the recovery past the late share. Returns the moves it started, by name and key. */
+  const playKey = (stanceIndex, key) => {
+    const m = fresh();
+    m.stance = stanceIndex;
+    const started = [];
+    swordTokens(key).forEach((token, i) => {
+      const lean = LEAN[token.length > 1 && token[0] !== '~' ? token[0] : ''] ?? 0;
+      const button = token.endsWith('H') ? SWORD_PRESS_HEAVY : SWORD_PRESS_LIGHT;
+      if (i > 0) {
+        const move = currentMove(RULES, m);
+        assert.ok(move, `${key}: a move plays before press ${i + 1}`);
+        const cancel = m.windupS + move.activeS;
+        const at = token.includes('~') ? cancel + move.recoveryS * (RULES.latePressShare + 0.25) : m.windupS + move.activeS * 0.5;
+        let guard = 0;
+        while (m.moveT < at && guard++ < 600) tick(m);
+      }
+      press(m, button, lean);
+      tick(m);
+      // a buffered press plays at the cancel point
+      let guard = 0;
+      while (m.buffered && guard++ < 120) tick(m);
+      started.push(m.seq);
+    });
+    return { m, started };
+  };
+  RULES.stances.forEach((stance, s) => {
+    const keys = Object.keys(stance.table);
+    assert.ok(keys.length >= 10, `${stance.name}: at least 10 entries (${keys.length})`);
+    assert.ok(stance.moves.length >= 8, `${stance.name}: at least 8 moves (${stance.moves.length})`);
+    for (const key of keys) {
+      const { m } = playKey(s, key);
+      assert.equal(m.seq, key, `${stance.name} ${key}: its presses reach it (at ${m.seq})`);
+      assert.equal(m.move, stance.table[key], `${stance.name} ${key}: the move it names plays`);
+    }
+    // the masher: a light press every 3 ticks for 12 s, no lean, stamina never short
+    const m = fresh();
+    m.stance = s;
+    const seen = new Set();
+    for (let t = 0; t < Math.round(12 / DT); t++) {
+      m.stamina = RULES.stamina.max;
+      if (t % 3 === 0) press(m, SWORD_PRESS_LIGHT);
+      tick(m);
+      if (m.move >= 0) seen.add(m.move);
+    }
+    assert.ok(seen.size <= 4, `${stance.name}: an LMB masher reaches at most 4 moves (${seen.size})`);
+    assert.ok(seen.size >= 2, `${stance.name}: and chains (${seen.size})`);
+  });
+  // control: a held beat taken early (in the active frames) plays the plain chain, not the branch
+  const m = fresh();
+  press(m, SWORD_PRESS_LIGHT); tick(m);
+  while (!moveActive(RULES, m)) tick(m);
+  press(m, SWORD_PRESS_LIGHT); tick(m);
+  while (m.buffered) tick(m);
+  assert.equal(nameOf(m), 'slash', 'an early second press is the slash, not the overhead');
+  const late = fresh();
+  press(late, SWORD_PRESS_LIGHT); tick(late);
+  const swipe = currentMove(RULES, late);
+  while (late.moveT < late.windupS + swipe.activeS + swipe.recoveryS * 0.1) tick(late);
+  press(late, SWORD_PRESS_LIGHT); tick(late);
+  assert.equal(nameOf(late), 'slash', 'a press early in the recovery is the slash');
+  const beat = fresh();
+  press(beat, SWORD_PRESS_LIGHT); tick(beat);
+  while (beat.moveT < beat.windupS + swipe.activeS + swipe.recoveryS * 0.6) tick(beat);
+  press(beat, SWORD_PRESS_LIGHT); tick(beat);
+  assert.equal(nameOf(beat), 'overhead', 'a held beat into the recovery is the overhead');
+  assert.equal(beat.step, 1, 'and it is the chain\'s second step');
+}

@@ -11,7 +11,7 @@
  */
 import type { Vector3 } from 'three';
 import * as detMath from '../sim/detMath.ts';
-import type { SwordMoveState } from '../sim/swordMoves.ts';
+import { swordTokens, type SwordMoveState } from '../sim/swordMoves.ts';
 import type { SwordRules } from '../sim/swordRules.ts';
 
 export const BOT_SWORD = Object.freeze({
@@ -56,6 +56,8 @@ export const BOT_SWORD = Object.freeze({
    *  pressing in the active frames so the chain plays at the cancel point. */
   chainSkill: 0.3,
   finishSkill: 0.7,
+  /** A held beat (`~`) is pressed this share of the recovery past the rules' late share (a tick's slack). */
+  lateMarginShare: 0.1,
   /** The chance (times the skill) a bot guards an enemy windup laid on it within `guardConeDeg`; zero at easy. */
   guardChance: 0.75,
   guardConeDeg: 30,
@@ -179,11 +181,13 @@ export function swordStance(bot: SwordBotHull, target: SwordBotHull): number {
   return 0;
 }
 
-/** The combos a bot plays in each stance, a press string from the stance's table ('f' a forward lean on the opener). */
+/** The combos a bot plays in each stance, a key of the stance's table (sim/swordRules.ts SwordStance: tokens
+ *  `[lean][~]button`): the plain chains and the branches (owner 2026-12-08: "a larger variety of moves"), a side cut,
+ *  a held beat, a forward press mid-chain. */
 export const BOT_SWORD_COMBOS: readonly (readonly string[])[] = Object.freeze([
-  Object.freeze(['LLL', 'LLH', 'LH', 'H', 'LL']),
-  Object.freeze(['LLLL', 'LLH', 'LH', 'H', 'LL']),
-  Object.freeze(['LLL', 'LH', 'H', 'LLH', 'L']),
+  Object.freeze(['LLL', 'LLH', 'LH', 'H', 'LL', 'L~LH', 'LfL', 'LL~H', 'lLH', 'rLH']),
+  Object.freeze(['LLLL', 'LLH', 'LH', 'H', 'LL', 'L~LL', 'LfL', 'LL~L', 'lLL', 'rLL']),
+  Object.freeze(['LLL', 'LH', 'H', 'LLH', 'L', 'L~LH', 'LfL', 'LL~H', 'lLH', 'rLH']),
 ]);
 
 function hash(a: string, b: number, c = 0): number {
@@ -198,20 +202,30 @@ function hash(a: string, b: number, c = 0): number {
  *  opener alone (it single-hits), a normal bot's is cut at two presses. */
 export function swordCombo(id: string, stance: number, serial: number, skill: number): string {
   const combos = BOT_SWORD_COMBOS[stance] ?? BOT_SWORD_COMBOS[0]!;
-  const combo = combos[Math.floor(hash(id, serial) * combos.length)]!;
-  const presses = skill >= BOT_SWORD.finishSkill ? combo.length : skill >= BOT_SWORD.chainSkill ? 2 : 1;
-  return combo.slice(0, presses);
+  const tokens = swordTokens(combos[Math.floor(hash(id, serial) * combos.length)]!);
+  const presses = skill >= BOT_SWORD.finishSkill ? tokens.length : skill >= BOT_SWORD.chainSkill ? 2 : 1;
+  return tokens.slice(0, presses).join('');
 }
 
-/** The stamina a press string costs from its `from`th press on. */
+/** The stamina a combo costs from its `from`th press on. */
 function comboCost(rules: SwordRules, stance: number, combo: string, from: number): number {
   const table = rules.stances[stance]!;
+  const tokens = swordTokens(combo);
   let cost = 0;
-  for (let i = Math.max(1, from + 1); i <= combo.length; i++) {
-    const index = table.table[combo.slice(0, i)];
+  for (let i = Math.max(1, from + 1); i <= tokens.length; i++) {
+    const index = table.table[tokens.slice(0, i).join('')];
     if (index !== undefined) cost += table.moves[index]!.cost;
   }
   return cost;
+}
+
+/** A press token's drive lean (sim/swordMoves.ts swordLean reads it back): the throttle for forward and back, the steer
+ *  for a side. */
+function leanDrive(token: string, out: SwordFightOut): void {
+  const lean = token.length > 1 && token[0] !== '~' ? token[0] : '';
+  out.throttle = lean === 'f' ? 1 : lean === 'b' ? -1 : 0;
+  if (lean === 'l') out.steer = 1;
+  else if (lean === 'r') out.steer = -1;
 }
 
 /** What the fighting layer chose this tick. */
@@ -220,6 +234,7 @@ export type SwordFightChoice = 'guard' | 'lunge' | 'open' | 'chain' | 'regen' | 
 export interface SwordFightOut {
   actionBits: number;
   throttle: number;
+  steer?: number;
   stanceSlot?: number;
 }
 
@@ -268,22 +283,30 @@ export function swordFight(bot: SwordBotHull, target: SwordBotHull, rules: Sword
     if (!move || move.finisher || moves.buffered) return 'wait';
     const combo = swordCombo(bot.id, moves.stance, moves.serial - moves.step, skill);
     if (!combo.startsWith(moves.seq) || combo.length <= moves.seq.length) return 'wait';
-    const active = moves.moveT >= moves.windupS && moves.moveT < moves.windupS + move.activeS;
-    const recovery = moves.moveT >= moves.windupS + move.activeS;
-    if (!(skill >= BOT_SWORD.finishSkill ? active : recovery)) return 'wait';
-    out.actionBits |= combo[moves.seq.length] === 'H' ? bits.heavy : bits.light;
+    const next = swordTokens(combo.slice(moves.seq.length))[0]!;
+    const cancel = moves.windupS + move.activeS;
+    const active = moves.moveT >= moves.windupS && moves.moveT < cancel;
+    const recovery = moves.moveT >= cancel;
+    // a held beat waits into the recovery past the late share; any other press in the skill's window
+    if (next.includes('~')) {
+      if (moves.moveT < cancel + move.recoveryS * (rules.latePressShare + BOT_SWORD.lateMarginShare)) return 'wait';
+    } else if (!(skill >= BOT_SWORD.finishSkill ? active : recovery)) return 'wait';
+    leanDrive(next, out);
+    out.actionBits |= next.endsWith('H') ? bits.heavy : bits.light;
     return 'chain';
   }
   if (!idle) return 'wait';
   if (moves.stamina < BOT_SWORD.regenFloor) return 'regen';
   // an easy bot is slow to see its opening: a press a tick at a chance that grows with skill
   if (hash(bot.id, tick, 3) > BOT_SWORD.openChance + skill * (1 - BOT_SWORD.openChance)) return 'wait';
-  const combo = swordCombo(bot.id, stance, moves.serial, skill);
+  // the combo the chain will read back (serial − step once the opener has started: this serial + 1)
+  const combo = swordCombo(bot.id, stance, moves.serial + 1, skill);
   if (moves.stamina < comboCost(rules, stance, combo, 0)) return 'regen';
   if (!laid) return 'wait';
   if (gap <= reachM) {
-    out.actionBits |= combo[0] === 'H' ? bits.heavy : bits.light;
-    out.throttle = 0; // no lean: the plain opener, not the forward thrust
+    const opener = swordTokens(combo)[0]!;
+    leanDrive(opener, out); // the combo's own lean (a side cut), else none: the plain opener, not the forward thrust
+    out.actionBits |= opener.endsWith('H') ? bits.heavy : bits.light;
     return 'open';
   }
   // just outside reach, driving in: the stance's forward thrust
