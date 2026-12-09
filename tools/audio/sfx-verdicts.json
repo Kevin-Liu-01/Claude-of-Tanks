@@ -5866,68 +5866,176 @@
    }
   ]
  },
- "rocket_salvo": {
-  "class": "rocket-salvo",
+ "rocket_jump": {
+  "class": "rocket",
   "variants": [
    {
-    "source": "e753a49aac088b4546b0ee50.pcm",
-    "cutS": 6,
-    "sha256": "37fe596e4757d1378cc09c8ca1c6559ba1627a9b6715af116bbed7d4a06037e3",
-    "class": "rocket-salvo",
+    "source": "20bb0c4ef1661da8f8d90764.pcm",
+    "cutS": 1.6,
+    "sha256": "a44be0433ad96746aa91516bab31bb8bfee6c57a8ef155c1342064c389727e1b",
+    "class": "rocket",
     "pass": true,
     "single": {
      "best": "Whoosh, swoosh, swish",
-     "bestScore": 0.1805,
+     "bestScore": 0.0625,
      "against": "Gunshot, gunfire",
-     "againstScore": 0.1312,
-     "top": "Explosion"
+     "againstScore": 0.0098,
+     "top": "Thunk"
     }
    },
    {
-    "source": "de06ca55f8b609d276a94dc7.pcm",
-    "cutS": 6,
-    "sha256": "dd52eb85b7b354aea9497f0744d54cdc834db7389fdeed5e98e902c8c8ee353c",
-    "class": "rocket-salvo",
+    "source": "faf4b9243f7664ec35516ef8.pcm",
+    "cutS": 1.6,
+    "sha256": "d61df12c99b142f4f403f3658d8686c1ac2fb0902aedfde26d3fdb7158aa8de6",
+    "class": "rocket",
     "pass": true,
     "single": {
      "best": "Whoosh, swoosh, swish",
-     "bestScore": 0.166,
+     "bestScore": 0.1152,
      "against": "Gunshot, gunfire",
-     "againstScore": 0.0244,
-     "top": "Whoosh, swoosh, swish"
+     "againstScore": 0.0098,
+     "top": "Arrow"
+    }
+   },
+   {
+    "source": "0b33017a7d86f6d14c972bc1.pcm",
+    "cutS": 1.6,
+    "sha256": "725d5170d5a9e6426ade5d973a55ffbdb4f96a1bc3b302fb84ae224b8c8d7e89",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.1016,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0,
+     "top": "Music"
     }
    }
   ]
  },
- "rocket_salvo_far": {
-  "class": "rocket-salvo",
+ "rocket_launch": {
+  "class": "rocket",
   "variants": [
    {
-    "source": "47676d5546c37acb37cc1a75.pcm",
-    "cutS": 6,
-    "sha256": "664bf4d6fba74f09f1e9589a32ced94c404d2d6af00772c046683339fd552fc4",
-    "class": "rocket-salvo",
+    "source": "16f61f5aed53be1cb2fa5bcc.pcm",
+    "cutS": 2.48,
+    "sha256": "da7b1a9609885e17dc92089054709afdcb79c4d45714be3883ad4376c39e4f7c",
+    "class": "rocket",
     "pass": true,
     "single": {
      "best": "Whoosh, swoosh, swish",
-     "bestScore": 0.1903,
+     "bestScore": 0.3193,
      "against": "Gunshot, gunfire",
-     "againstScore": 0.0631,
+     "againstScore": 0.1562,
+     "top": "Whoosh, swoosh, swish"
+    }
+   },
+   {
+    "source": "5b454468706d0cd0f801af6c.pcm",
+    "cutS": 2.48,
+    "sha256": "cc0d31278e72faed60f78c515edfaf814c7c81e5f3b615e12650fcdb563bb1f0",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.1436,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0.1328,
      "top": "Explosion"
     }
    },
    {
-    "source": "9abfa4422bd239f65e2d55b8.pcm",
-    "cutS": 6,
-    "sha256": "760a7822a511edc7944885ae90bf75605bfb5a0ef569d89cd3c56e94d314da6b",
-    "class": "rocket-salvo",
+    "source": "c536e0518d05729543714eed.pcm",
+    "cutS": 2.48,
+    "sha256": "1aa4fe5f522f60438f0aec422d93290bc329c4b5c4b369a866fdfbd69376b957",
+    "class": "rocket",
     "pass": true,
     "single": {
-     "best": "Artillery fire",
-     "bestScore": 0.4029,
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.1055,
      "against": "Gunshot, gunfire",
-     "againstScore": 0.3834,
+     "againstScore": 0.0186,
+     "top": "Vehicle"
+    }
+   }
+  ]
+ },
+ "rocket_launch_far": {
+  "class": "rocket",
+  "variants": [
+   {
+    "source": "c217792637d70b817b911495.pcm",
+    "cutS": 3,
+    "sha256": "3219d6eeaf33b46c9749018c7dd8bd2be0521c8aab6b1a73048889c0c0eb94a2",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.1738,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0.1309,
      "top": "Explosion"
+    }
+   },
+   {
+    "source": "8430a270b0974950fd3fedcc.pcm",
+    "cutS": 3,
+    "sha256": "2d445cc9741b23497214927319abe0c29178252aa69355dfcefff4f0bf5d259e",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.3174,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0.0107,
+     "top": "Arrow"
+    }
+   }
+  ]
+ },
+ "rocket_turbo": {
+  "class": "rocket",
+  "variants": [
+   {
+    "source": "e240a491527c16cf29d74ac0.pcm",
+    "cutS": 2.2,
+    "sha256": "5f5848fbc85ef05275a8c200d1e19bd3326ee7d4dc575af4b675f905121637c1",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.5664,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0.1107,
+     "top": "Whoosh, swoosh, swish"
+    }
+   },
+   {
+    "source": "14d50b5a1111a5cc0075488d.pcm",
+    "cutS": 2.2,
+    "sha256": "55558c1671247d51a8fc7656066a23e94c74cd96ef831c8fc34bfeee37ea2bd2",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.2982,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0.0078,
+     "top": "Whoosh, swoosh, swish"
+    }
+   },
+   {
+    "source": "1040440aadee2eeb294447d1.pcm",
+    "cutS": 2.2,
+    "sha256": "45fa588a2ca6b1f460b14415f691563985cc7e24f997a069f4f5a886c8685a7f",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.5599,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0.0104,
+     "top": "Whoosh, swoosh, swish"
     }
    }
   ]
@@ -6022,6 +6130,53 @@
      "against": "Gunshot, gunfire",
      "againstScore": 0.1557,
      "top": "Explosion"
+    }
+   }
+  ]
+ },
+ "thruster_burn": {
+  "class": "rocket",
+  "variants": [
+   {
+    "source": "1a7c43c9b72486a14858cafe.pcm",
+    "cutS": 0.8,
+    "sha256": "47a6be1ddb8c7fda48a2fab39a4dd55d7f7fec3c981f19b710283c82635a02c3",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.7383,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0,
+     "top": "Whoosh, swoosh, swish"
+    }
+   },
+   {
+    "source": "127e61c0fa14ec34b2f415b7.pcm",
+    "cutS": 0.8,
+    "sha256": "45c0e75fe02036d8d101a76021ec6faf77e836d3876067896d38d456d1498ec6",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.8516,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0,
+     "top": "Whoosh, swoosh, swish"
+    }
+   },
+   {
+    "source": "5ce8ff946bdea7e2c1d8ea81.pcm",
+    "cutS": 0.8,
+    "sha256": "fa47ae9e195b4c0f314cbd3bfb2976fb3369367e24e1ddef7c13594cf30c13be",
+    "class": "rocket",
+    "pass": true,
+    "single": {
+     "best": "Whoosh, swoosh, swish",
+     "bestScore": 0.4141,
+     "against": "Gunshot, gunfire",
+     "againstScore": 0.0586,
+     "top": "Sound effect"
     }
    }
   ]

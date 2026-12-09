@@ -1529,8 +1529,8 @@ without it (`--lines <id>`).
   judged as that burst too. The cannon and autocannon presets are
   loudness-mastered with no transient shaping; `audio-mix-balance.mjs` no longer
   caps a near cannon's energy below 100 Hz at half or wants it 8 dB down after
-  a quarter second (a rolling boom measures within 3 dB); the TOS-1A's distant salvo has
-  its own bank (`rocket_salvo_far`, `gun_far_heavy` retired);
+  a quarter second (a rolling boom measures within 3 dB); the TOS-1A's rockets are heard one
+  by one (`rocket_launch`, `rocket_launch_far`; sfx-coverage-283 retired the salvo banks);
   `tools/audio/layered-render.mjs` renders each row as the engine layers it.
   46,330 credits, the prompt pilots on the ship path included.
 

@@ -191,8 +191,6 @@ const launchers = [
   short(sfx('missile_launch_own', 'weapons', `Sound effect: a guided missile's rocket motor roaring to life on the launcher right above you and streaking away: a fierce rushing roar and a long tearing hiss, like a jet blasting past, the whoosh fading into the distance. ${FLIGHT}`, 3.5, { inf: 0.6, variants: 2, takes: 8, proc: 'weapon-close', critic: 'rocket' })),
   short(sfx('atgm_launch', 'weapons', `Field recording of an anti-tank guided missile launched 30 metres away: the rocket motor igniting with a loud roaring rush and a long tearing hiss, the missile whooshing away and its roar fading into the distance over several seconds. ${DOCUMENTARY}`, 4, { inf: 0.6, variants: 3, takes: 12, proc: 'weapon-close', critic: 'rocket' })),
   sfx('missile_flight_loop', 'weapons', `Seamless loop of a guided missile rocket motor in flight: steady roaring hiss with a thin whistle, constant intensity. ${NO_MUSIC}.`, 4, { loop: true, variants: 1, takes: 2, proc: 'loop' }),
-  short(sfx('rocket_salvo', 'weapons', `Sound effect: a heavy multiple rocket launcher firing a salvo, heard 50 metres away: a rapid rippling sequence of rocket launches, each a deep thump of ignition and the tearing roar of its motor, overlapping whooshes screaming away overhead, then a rumbling fade. ${MOTOR}`, 6, { inf: 0.55, variants: 2, takes: 6, proc: 'weapon-close', critic: 'rocket-salvo' })),
-  short(sfx('rocket_salvo_far', 'weapons', `Sound effect: far off, about two kilometres away, a heavy multiple rocket launcher firing a salvo: a long rolling roar of rocket motors rushing across the sky one after another, rumbling and fading. ${FLIGHT}`, 6, { inf: 0.6, variants: 2, takes: 8, proc: 'weapon-far', critic: 'rocket-salvo' })),
   sfx('smoke_launcher', 'weapons', `One-shot of tank smoke grenade dischargers firing: a rapid volley of four hollow pops. ${FIELD}, ${NO_MUSIC}.`, 2, { variants: 2, takes: 3, proc: 'oneshot' }),
   sfx('smoke_burst', 'weapons', `One-shot of a smoke grenade bursting in the air: soft dull pop and a billowing hiss of smoke. ${FIELD}, ${NO_MUSIC}.`, 2.5, { variants: 2, takes: 2, proc: 'oneshot' }),
 ];
@@ -383,7 +381,6 @@ const foley = [
   sfx('hydro_susp', 'vehicle', `One-shot of a hydropneumatic tank suspension adjusting: hydraulic pump whine and a pressurised hiss. ${NO_MUSIC}.`, 2, { variants: 2, takes: 2, proc: 'foley' }),
   sfx('engine_knock_loop', 'vehicle', `Seamless loop of a damaged diesel engine knocking and misfiring: irregular clanks and sputtering. ${NO_MUSIC}.`, 4, { loop: true, variants: 1, takes: 2, proc: 'loop' }),
   sfx('engine_stall', 'vehicle', `One-shot of a big diesel engine sputtering, coughing and dying. ${NO_MUSIC}.`, 2.5, { variants: 1, takes: 2, proc: 'foley' }),
-  sfx('jump_launch', 'vehicle', `One-shot of a powerful hydraulic boost: pressurised hiss and a heavy mechanical clunk. ${NO_MUSIC}.`, 1.5, { variants: 2, takes: 4, proc: 'foley' }),
   sfx('self_right', 'vehicle', `One-shot of a heavy tank rolling back onto its tracks: metal crash, suspension bounce and rattling. ${NO_MUSIC}.`, 2.5, { variants: 3, takes: 6, proc: 'impact', punch: false }),
   sfx('turret_start', 'vehicle', `One-shot of a heavy tank turret starting to traverse: the drive motor spinning up and the gears taking up the load with a deep clunk. ${NO_MUSIC}.`, 1.2, { variants: 4, takes: 8, proc: 'foley' }),
   sfx('turret_electric_loop', 'vehicle', `Seamless loop of a heavy tank turret traversing on its electric drive: a smooth motor whine over a deep gear rumble and the turret ring rolling under load. ${NO_MUSIC}.`, 5, { loop: true, variants: 1, takes: 3, proc: 'loop' }),
@@ -1096,7 +1093,9 @@ const impactMaterials = [
 // all played `jump_launch`, a hydraulic hiss and clunk. A tank's boost is a rocket motor strapped to its hull.
 const BOOST = `heard 20 metres away outdoors, no engine, no explosion, no gunshot, ${NO_MUSIC}`;
 const rocketBoosts = [
-  short(sfx('rocket_jump', 'vehicle', `Sound effect: a solid rocket booster strapped under a heavy steel tank igniting for one short kick that throws it into the air: a hard thump of ignition, a fierce roaring rush of rocket exhaust for a second, then cut off. ${BOOST}.`, 1.6, { inf: 0.55, variants: 3, takes: 8, proc: 'weapon-close', critic: 'rocket' })),
+  // (second round, Main 2026-12-08) the first prompt's "hard thump" won: 7 of its 8 takes were a booster thud the critic did
+  // not hear as a rocket (whoosh 0.004-0.05); this one asks for the rush
+  short(sfx('rocket_jump', 'vehicle', `Sound effect: a short solid-fuel rocket booster under a heavy steel tank igniting for one kick into the air: a rushing, roaring whoosh of rocket exhaust for about a second, then cut off. ${BOOST}.`, 1.6, { inf: 0.55, variants: 3, takes: 8, proc: 'weapon-close', critic: 'rocket' })),
   short(sfx('rocket_turbo', 'vehicle', `Sound effect: a big rocket motor on the back of a heavy steel tank firing a full burn that hurls it forward: a deep thump of ignition, a long tearing roar and hiss of rocket exhaust rushing past, fading as it flies away. ${BOOST}.`, 2.2, { inf: 0.55, variants: 3, takes: 8, proc: 'weapon-close', critic: 'rocket' })),
   short(sfx('thruster_burn', 'vehicle', `Sound effect: a steering rocket thruster on a heavy steel vehicle firing one short burst: a sharp hissing roar of rocket exhaust, half a second long, that cuts off cleanly. ${BOOST}.`, 0.8, { inf: 0.55, variants: 3, takes: 8, proc: 'weapon-close', critic: 'rocket' })),
   sfx('thruster_puff', 'vehicle', `One-shot of a small cold-gas thruster on a steel vehicle giving one brief puff: a short sharp pressurised gas jet hiss with a soft pop, very short. No engine, no clunk, ${NO_MUSIC}.`, 0.5, { variants: 3, takes: 6, proc: 'foley' }),
@@ -1106,7 +1105,9 @@ const rocketBoosts = [
 // salvo recording, a whole ripple, had played once per rocket: 24 ripples overlapping).
 const rockets = [
   short(sfx('rocket_launch', 'weapons', `Sound effect: one single heavy unguided artillery rocket fired from a launcher tube 50 metres away: a deep thump of ignition and a fierce tearing roar of its motor as it screams away overhead and fades. Only one rocket. ${MOTOR}`, 2.5, { inf: 0.6, variants: 3, takes: 10, proc: 'weapon-close', critic: 'rocket' })),
-  short(sfx('rocket_launch_far', 'weapons', `Sound effect: far off, about two kilometres away, one single heavy artillery rocket launched: a distant dull thump and the long rushing roar of its motor crossing the sky and fading. Only one rocket. ${FLIGHT}`, 3, { inf: 0.6, variants: 2, takes: 8, proc: 'weapon-far', critic: 'rocket' })),
+  // (second round, Main 2026-12-08) the first prompt's "dull thump" won: 7 of its 8 takes were heard as distant gunfire
+  // (0.18-0.39 against whoosh 0.03-0.11); this one asks for the motor's rush with no report
+  short(sfx('rocket_launch_far', 'weapons', `Sound effect: far off, about two kilometres away, one heavy artillery rocket motor roaring away: a long rushing whoosh of the rocket crossing the sky and fading, no bang. Only one rocket. ${FLIGHT}`, 3, { inf: 0.6, variants: 2, takes: 8, proc: 'weapon-far', critic: 'rocket' })),
   sfx('rocket_flight_loop', 'weapons', `Seamless loop of a heavy unguided artillery rocket motor in flight close by: a harsh, rough, constant roaring rush with a deep rumble, no whistle, constant intensity. ${NO_MUSIC}.`, 4, { loop: true, variants: 1, takes: 3, proc: 'loop' }),
 ];
 

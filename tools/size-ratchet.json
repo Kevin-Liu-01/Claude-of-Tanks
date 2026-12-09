@@ -4,7 +4,7 @@
     "tools/selftest-suites.mjs": "the receipt registry: every new receipt adds its line here (AGENTS.md), so a bump per lane would only conflict"
   },
   "files": {
-    "src/audio/audioEngine.ts": {"start":4488,"bumps":[{"to":4510,"why":"sword-tanks-281 merge (Main 2026-12-03, the lane's READY list): Sword Tanks mode (blade and clash, strands, kill_limit, the solo and room seams)"}]},
+    "src/audio/audioEngine.ts": {"start":4488,"bumps":[{"to":4510,"why":"sword-tanks-281 merge (Main 2026-12-03, the lane's READY list): Sword Tanks mode (blade and clash, strands, kill_limit, the solo and room seams)"},{"to":4632,"why":"sfx-coverage-283: boosts, motor rigs, consumables by item, shell select, drone endings, air drops, revives and refusals wired in the engine's handlers (tables in actionSounds.ts)"}]},
     "src/engine/cameraRig.ts": {"start":2911},
     "src/engine/deviceDiag.ts": {"start":1623},
     "src/engine/lighting.ts": {"start":2049,"bumps":[{"to":2058,"why":"roster-growth-280: the near hulls and the static cache's casters end with the battle scope (deferOncePerBattle)"}]},
@@ -30,7 +30,7 @@
     "src/game/studio.ts": {"start":6854},
     "src/main.ts": {"start":5553,"bumps":[{"to":5554,"why":"mp-migration-drift-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":5565,"why":"life-reset-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":5570,"why":"replay-receipts-279-r2: the Frontline replay's terrain variant and the Leave-during-load quiet cancel (+5 lines, integ merge)"},{"to":5571,"why":"battle-retention-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":5573,"why":"thrust-boosts-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":5601,"why":"roster-growth-280: a released world leaves fx, the drawn ground, the wheels' records and every HUD's height field; the battle caches go at the return; replay probes made outside the setupBattle wrapper"}]},
     "src/mp/host/migrationState.ts": {"start":1708,"why":"mp-migration-drift-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)","bumps":[{"to":1713,"why":"thrust-boosts-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":1722,"why":"sword-tanks-281 merge (Main 2026-12-03, the lane's READY list): Sword Tanks mode (blade and clash, strands, kill_limit, the solo and room seams)"}]},
-    "src/mp/presentation/battlePresentation.ts": {"start":1912,"bumps":[{"to":1918,"why":"sword-tanks-281 merge (Main 2026-12-03, the lane's READY list): Sword Tanks mode (blade and clash, strands, kill_limit, the solo and room seams)"}]},
+    "src/mp/presentation/battlePresentation.ts": {"start":1912,"bumps":[{"to":1918,"why":"sword-tanks-281 merge (Main 2026-12-03, the lane's READY list): Sword Tanks mode (blade and clash, strands, kill_limit, the solo and room seams)"},{"to":1922,"why":"sfx-coverage-283: every hull's Turbo, air spin and self-right presented, not only our own"}]},
     "src/mp/session/browserComposition.selftest.mjs": {"start":1797},
     "src/mp/session/browserComposition.ts": {"start":1806},
     "src/mp/session/matchSession.ts": {"start":1520},

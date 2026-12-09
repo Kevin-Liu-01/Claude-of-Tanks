@@ -182,7 +182,6 @@ const CUE_OVERRIDES: Readonly<Record<string, Partial<CueProfile>>> = Object.free
   turret_stop: o({ bus: 'own', space: 'hull', gainDb: -8 }),
   hydro_susp: o({ maxM: 150, loudDb: 108 }),
   water_enter: o({ priority: 60, maxM: 500, loudDb: 126 }),
-  jump_launch: o({ loudDb: 120 }),
   self_right: o({ loudDb: 124 }),
   // Equipment cues ring through the radio net as well as the hull.
   extinguisher: o({ gainDb: -3 }),

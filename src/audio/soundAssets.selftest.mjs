@@ -44,8 +44,14 @@ for (const [id, rec] of Object.entries(SFX_ASSETS)) {
 // once on each integration tip, never by adding the heads' deltas. 37 MB from 2026-11-09 (russia-152 on main 3f31c66abc):
 // the three 152 mm bores' reports (2A83, 2A73, LP-83) and the carousel and bustle loaders' 152 mm reloads, +1.67 MB,
 // decoded only when a 152 mm tank is in the battle; the measured sum 37,748,765 B is 29 B over 36 MiB. Re-derived
-// on integ/271 (every 271 head with russia-152): 38,080,182 B, 36.3 MiB, so 37 MB stands.
-assert.ok(bytes < 37 * 1024 * 1024, `sound-effect payload ${(bytes / 1048576).toFixed(1)} MB within 37 MB`);
+// on integ/271 (every 271 head with russia-152): 38,080,182 B, 36.3 MiB, so 37 MB stands. 38 MB from 2026-12-08
+// (sfx-coverage-283, the owner: "make sure we have sound effects for stuff like our rockets in rocket modes, swinging
+// swords, etc"): +999,368 B over its base, by group: melee +403,869 (the 17 sword banks, new), equipment +294,970 (each
+// consumable as itself, the scuttle, the sensor switch), vehicle +119,249 (the boosts' rocket motors; jump_launch
+// retired), aerial +113,083 (the drone's recall, dock and flat battery, the supply chute), props +35,302 (the range
+// reset), mechanism +27,910 (the main gun's drum), ui +11,148 (Turbo ready, the medical cache), weapons -6,163 (one
+// rocket's launch and its flight loop; the salvo banks retired). The measured sum 39,079,550 B, 37.27 MiB.
+assert.ok(bytes < 38 * 1024 * 1024, `sound-effect payload ${(bytes / 1048576).toFixed(1)} MB within 38 MB`);
 
 // ---- every asset the engine and its rigs ask for exists.
 const engine = readFileSync(new URL('./audioEngine.ts', import.meta.url), 'utf8');

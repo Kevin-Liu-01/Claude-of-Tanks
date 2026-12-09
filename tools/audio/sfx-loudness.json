@@ -6140,29 +6140,6 @@
    }
   ]
  },
- "jump_launch": {
-  "group": "vehicle",
-  "preset": "foley",
-  "channels": 1,
-  "variants": [
-   {
-    "sha256": "eb398ac01a763c9c2b39b03715094866c91ca17f6938119d1f88af4009330d99",
-    "bytes": 11793,
-    "durS": 1.48,
-    "mMax": -14.1,
-    "integrated": -15.9,
-    "truePeak": -1
-   },
-   {
-    "sha256": "1131058c143c74dbdcf065a4657cc8e71f087d8b748042efb524da1329923449",
-    "bytes": 12237,
-    "durS": 1.48,
-    "mMax": -14,
-    "integrated": -15.6,
-    "truePeak": -3.9
-   }
-  ]
- },
  "launch_far": {
   "group": "weapons",
   "preset": "weapon-far",
@@ -7235,49 +7212,119 @@
    }
   ]
  },
- "rocket_salvo": {
+ "rocket_jump": {
+  "group": "vehicle",
+  "preset": "weapon-close",
+  "channels": 1,
+  "variants": [
+   {
+    "sha256": "a44be0433ad96746aa91516bab31bb8bfee6c57a8ef155c1342064c389727e1b",
+    "bytes": 16435,
+    "durS": 1.6,
+    "mMax": -12.1,
+    "integrated": -15.7,
+    "truePeak": -0.2
+   },
+   {
+    "sha256": "d61df12c99b142f4f403f3658d8686c1ac2fb0902aedfde26d3fdb7158aa8de6",
+    "bytes": 15233,
+    "durS": 1.54,
+    "mMax": -10.1,
+    "integrated": -12.7,
+    "truePeak": 0.2
+   },
+   {
+    "sha256": "725d5170d5a9e6426ade5d973a55ffbdb4f96a1bc3b302fb84ae224b8c8d7e89",
+    "bytes": 15699,
+    "durS": 1.6,
+    "mMax": -10.3,
+    "integrated": -15.3,
+    "truePeak": -0.3
+   }
+  ]
+ },
+ "rocket_launch": {
   "group": "weapons",
   "preset": "weapon-close",
   "channels": 1,
   "variants": [
    {
-    "sha256": "37fe596e4757d1378cc09c8ca1c6559ba1627a9b6715af116bbed7d4a06037e3",
-    "bytes": 40913,
-    "durS": 4.5,
-    "mMax": -9.1,
-    "integrated": -12.1,
-    "truePeak": -0.4
+    "sha256": "da7b1a9609885e17dc92089054709afdcb79c4d45714be3883ad4376c39e4f7c",
+    "bytes": 23652,
+    "durS": 2.48,
+    "mMax": -9.2,
+    "integrated": -11.6,
+    "truePeak": -0.1
    },
    {
-    "sha256": "dd52eb85b7b354aea9497f0744d54cdc834db7389fdeed5e98e902c8c8ee353c",
-    "bytes": 42324,
-    "durS": 4.5,
-    "mMax": -9,
-    "integrated": -11.5,
-    "truePeak": -1
+    "sha256": "cc0d31278e72faed60f78c515edfaf814c7c81e5f3b615e12650fcdb563bb1f0",
+    "bytes": 23317,
+    "durS": 2.48,
+    "mMax": -8.9,
+    "integrated": -11.2,
+    "truePeak": -1.1
+   },
+   {
+    "sha256": "1aa4fe5f522f60438f0aec422d93290bc329c4b5c4b369a866fdfbd69376b957",
+    "bytes": 24291,
+    "durS": 2.48,
+    "mMax": -8.9,
+    "integrated": -10.2,
+    "truePeak": -0.5
    }
   ]
  },
- "rocket_salvo_far": {
+ "rocket_launch_far": {
   "group": "weapons",
   "preset": "weapon-far",
   "channels": 1,
   "variants": [
    {
-    "sha256": "664bf4d6fba74f09f1e9589a32ced94c404d2d6af00772c046683339fd552fc4",
-    "bytes": 32419,
-    "durS": 5.5,
+    "sha256": "3219d6eeaf33b46c9749018c7dd8bd2be0521c8aab6b1a73048889c0c0eb94a2",
+    "bytes": 18322,
+    "durS": 3,
     "mMax": -14,
-    "integrated": -17.2,
-    "truePeak": -6.1
+    "integrated": -17.1,
+    "truePeak": -4.8
    },
    {
-    "sha256": "760a7822a511edc7944885ae90bf75605bfb5a0ef569d89cd3c56e94d314da6b",
-    "bytes": 28682,
-    "durS": 5.5,
-    "mMax": -14.1,
-    "integrated": -19.8,
-    "truePeak": -6.1
+    "sha256": "2d445cc9741b23497214927319abe0c29178252aa69355dfcefff4f0bf5d259e",
+    "bytes": 17798,
+    "durS": 3,
+    "mMax": -14,
+    "integrated": -18,
+    "truePeak": -5.6
+   }
+  ]
+ },
+ "rocket_turbo": {
+  "group": "vehicle",
+  "preset": "weapon-close",
+  "channels": 1,
+  "variants": [
+   {
+    "sha256": "5f5848fbc85ef05275a8c200d1e19bd3326ee7d4dc575af4b675f905121637c1",
+    "bytes": 19935,
+    "durS": 2.2,
+    "mMax": -9.2,
+    "integrated": -14.6,
+    "truePeak": -0.3
+   },
+   {
+    "sha256": "55558c1671247d51a8fc7656066a23e94c74cd96ef831c8fc34bfeee37ea2bd2",
+    "bytes": 19300,
+    "durS": 2.2,
+    "mMax": -9.1,
+    "integrated": -14.6,
+    "truePeak": -0.7
+   },
+   {
+    "sha256": "45fa588a2ca6b1f460b14415f691563985cc7e24f997a069f4f5a886c8685a7f",
+    "bytes": 19401,
+    "durS": 2.2,
+    "mMax": -9,
+    "integrated": -12.7,
+    "truePeak": -2.3
    }
   ]
  },
@@ -9308,6 +9355,37 @@
     "mMax": -13.4,
     "integrated": -15.9,
     "truePeak": 0.6
+   }
+  ]
+ },
+ "thruster_burn": {
+  "group": "vehicle",
+  "preset": "weapon-close",
+  "channels": 1,
+  "variants": [
+   {
+    "sha256": "47a6be1ddb8c7fda48a2fab39a4dd55d7f7fec3c981f19b710283c82635a02c3",
+    "bytes": 8047,
+    "durS": 0.8,
+    "mMax": -11.5,
+    "integrated": -14,
+    "truePeak": -0.6
+   },
+   {
+    "sha256": "45c0e75fe02036d8d101a76021ec6faf77e836d3876067896d38d456d1498ec6",
+    "bytes": 8161,
+    "durS": 0.8,
+    "mMax": -9.8,
+    "integrated": -12.9,
+    "truePeak": -0.4
+   },
+   {
+    "sha256": "fa47ae9e195b4c0f314cbd3bfb2976fb3369367e24e1ddef7c13594cf30c13be",
+    "bytes": 8035,
+    "durS": 0.8,
+    "mMax": -10.6,
+    "integrated": -14,
+    "truePeak": -0.3
    }
   ]
  },

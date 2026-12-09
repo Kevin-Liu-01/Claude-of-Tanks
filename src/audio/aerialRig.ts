@@ -51,6 +51,8 @@ interface AerialDeps {
   readonly library: AssetLibrary;
   readonly random: () => number;
   readonly reverb: boolean;
+  /** A loop's source started (the engine's started-voice record: a rig's loops play outside the voice pool). */
+  readonly started?: (asset: string) => void;
 }
 
 /** Per-frame facts the engine resolves for an aircraft. */
@@ -149,6 +151,7 @@ export function createAerialRig(deps: AerialDeps, kind: AerialKind, perspective:
       const span = points ? points[1] - points[0] : buffer.duration;
       source.start(ctx.currentTime + 0.01, (points ? points[0] : 0) + random() * Math.max(0.01, span));
       loop.source = source;
+      deps.started?.(loop.asset);
     }
     const t = ctx.currentTime;
     if (Math.abs(gain - loop.lastGain) > 0.004) { loop.gain.gain.setTargetAtTime(gain, t, 0.08); loop.lastGain = gain; }

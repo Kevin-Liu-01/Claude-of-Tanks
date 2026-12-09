@@ -1,0 +1,236 @@
+// sound-census-receipt.mjs — S2 of sfx-coverage-283: the sounds the census (src/audio/soundCensus.ts) names are PLAYED, not
+// only declared. Each mode family boots its own battle (its mode, its vehicle, the airfield, the page's Math.random seeded)
+// in its own browser while the run is queued for the render lock, then takes one short hold (tools/capture-hold.mjs
+// runWarmHold) for its scripted actions: the real keys and the presses' own bus events, never the result events the audio
+// hears. After each action it reads what the engine started: the voice pool's started voices (__COT_AUDIO.sfxLog) and the
+// aerial and motor rigs' loops (__COT_AUDIO.rigLog), and holds each expected recording to having started.
+//
+//   node tools/audio/sound-census-receipt.mjs [--families=a,b] [--mute=<sfx id>] [--out=DIR] [--dry]
+//
+// --mute=<id> is the control: the page's requests for that recording's files are refused, so it never decodes and never
+// starts; the family that expects it must fail. --dry runs the same steps without the lock (a harness check, never a
+// receipt). The dev server binds the capture slot's port block (tools/capture-ports.mjs): port 0, OS-assigned, while the
+// run warms outside a hold. Writes DIR/sound-census-receipt.json; exit 0 only when every expected recording started.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import puppeteer from 'puppeteer';
+import { createServer } from 'vite';
+import { runWarmHold, rememberWarm, rewarmPage, stubViteSocket } from '../capture-hold.mjs';
+import { previewPortCandidates } from '../capture-ports.mjs';
+import { BOOT_LOADED_EXPRESSION } from '../game-readiness.mjs';
+import { launchGuardedBrowser } from '../browser-launch.mjs';
+import { mapProbeLaunchOptions, mapProbeServerOptions, beginSoloBattle, sleep } from '../map-probe-runtime.mjs';
+import { CONSUMABLE_CUE } from '../../src/audio/actionSounds.ts';
+
+const argv = process.argv.slice(2);
+const arg = (name, fallback = null) => argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+const dry = argv.includes('--dry');
+const mute = arg('mute');
+const out = path.resolve(arg('out', path.join(process.env.HOME, 'cot-lanes/sfx-coverage-283/evidence/s2')));
+const SEED = 283;
+const MAP = 'airfield';
+mkdirSync(out, { recursive: true });
+const root = process.cwd();
+
+const SHELL_SELECT = ['ammo_select', 'autoloader_carousel', 'basket_turn', 'bustle_index', 'dual_feed_switch'];
+
+// ------------------------------------------------------------------------------------------------ page-side steps
+/** The player alone: the bots paused and parked far off, the menus shut. */
+const stagePage = () => {
+  const D = window.__DEBUG, game = D.game, me = game.player;
+  if (D.settings?.isOpen?.()) D.settings.close();
+  for (const tank of game.tanks) {
+    if (tank === me) continue;
+    tank.aiCtl?.pause?.();
+    const a = tank.state.pos;
+    if (Math.hypot(a.x - me.state.pos.x, a.z - me.state.pos.z) < 200) a.set(a.x + 450, a.y, a.z + 450);
+  }
+  void window.__COT_AUDIO?.ctx?.resume?.();
+  return { state: window.__COT_AUDIO?.ctx?.state ?? null, mode: game.ruleset?.mode ?? null, spec: me?.spec?.id ?? null };
+};
+/** The voice pool's last started voice and the audio clock, before an action. */
+const markPage = () => {
+  const A = window.__COT_AUDIO;
+  return { seq: A.sfxLog.at(-1)?.seq ?? 0, t: A.ctx.currentTime };
+};
+/** What started since a mark: pool voices by sequence, rig loops by their start time. */
+const startedPage = (mark) => {
+  const A = window.__COT_AUDIO;
+  return [...A.sfxLog.filter((e) => e.seq > mark.seq).map((e) => e.n), ...A.rigLog.filter((e) => e.t >= mark.t - 0.02).map((e) => e.n)];
+};
+/** One consumable in the first slot, ready, with something for it to do. */
+const stageItemPage = (item) => {
+  const p = window.__DEBUG.game.player, c = p.combat;
+  p.consumables.items[0] = item;
+  p.consumables.readyAt[0] = 0;
+  p.consumables.charges[0] = null;
+  if (p.consumables.until) p.consumables.until[item] = 0;
+  const hurt = (name, state) => { const m = c.modules?.[name]; if (m) { m.hp = state === 'destroyed' ? 0 : Math.max(1, Math.round(m.maxHp * 0.3)); m.state = state; } };
+  if (item === 'repair' || item === 'repair_large') hurt('engine', 'damaged');
+  if (item === 'track_links') hurt('trackL', 'destroyed');
+  if (item === 'first_aid') { const k = Object.keys(c.crew)[1]; c.crew[k] = false; }
+  if (item === 'extinguisher') c.fire.burning = true;
+  if (item === 'ammo_restock') c.ammo[0] = 0;
+  if (item === 'smoke_reload' && c.auxiliary) c.auxiliary.smokeCharges = 0;
+  return { items: [...p.consumables.items] };
+};
+const firePage = (on) => { window.__DEBUG.game.player.input.fire = on; return true; };
+
+// ------------------------------------------------------------------------------------------------ the families
+const key = async (page, code, holdMs = 70) => { await page.keyboard.down(code); await sleep(holdMs); await page.keyboard.up(code); };
+const fire = async (page) => { await page.evaluate(firePage, true); await sleep(160); await page.evaluate(firePage, false); };
+const waitFor = (page, fn, timeout) => page.waitForFunction(fn, { timeout, polling: 100 }).then(() => true, () => false);
+
+/** A scene: what it does, which recordings must start (each inner list: any one of them), which are owed (not asserted). */
+const scene = (name, expect, act, waitMs = 1500, pending = []) => ({ name, expect, act, waitMs, pending });
+
+const FAMILIES = {
+  equipment: { mode: 'standard', spec: 'm1a1_abrams_hc', scenes: [
+    scene('round picked (key 2)', [SHELL_SELECT], (p) => key(p, 'Digit2')),
+    ...Object.keys(CONSUMABLE_CUE).map((item) => scene(`consumable ${item} (key 4)`, [[CONSUMABLE_CUE[item].sound]], async (p) => {
+      await p.evaluate(stageItemPage, item);
+      await key(p, 'Digit4');
+    }, 1200)),
+    scene('scuttle held (Delete)', [['scuttle_arm']], (p) => key(p, 'Delete', 500)),
+    scene('smoke with none left (G): refused', [['ui_error']], async (p) => {
+      await p.evaluate(() => { const a = window.__DEBUG.game.player.combat.auxiliary; if (a) a.smokeCharges = 0; });
+      await key(p, 'KeyG');
+    }),
+  ] },
+  drum: { mode: 'standard', spec: 'leclerc_s2', scenes: [
+    scene('magazine refilled after a shot (C)', [['drum_reload']], async (p) => { await fire(p); await sleep(2500); await key(p, 'KeyC'); }, 2000),
+  ] },
+  missile: { mode: 'standard', spec: 'm551_sheridan', scenes: [
+    scene('guided missile chosen (Q)', [[...SHELL_SELECT, 'missile_mode']], (p) => key(p, 'KeyQ'), 1500),
+    scene('guided missile fired: its motor heard in flight', [['missile_flight_loop']], async (p) => {
+      await waitFor(p, () => !(window.__DEBUG.game.player.combat.reload > 0), 20_000);
+      await fire(p);
+    }, 2500),
+  ] },
+  rocket: { mode: 'standard', spec: 'tos1a_tagil', scenes: [
+    scene('salvo fired: each rocket away and its motor heard in flight', [['rocket_launch'], ['rocket_flight_loop']], fire, 3000),
+  ] },
+  boost: { mode: 'turbo_ball', spec: 'm1a1_abrams_hc', scenes: [
+    scene('jump (F)', [['rocket_jump']], (p) => key(p, 'KeyF'), 1200),
+    scene('boosts in the air (F at the apex, A+F)', [['thruster_burn', 'thruster_puff']], async (p) => {
+      await waitFor(p, () => window.__DEBUG.game.player.state._ride.v <= 0 || window.__DEBUG.game.player.state.grounded, 8000);
+      await key(p, 'KeyF');
+      await sleep(500);
+      await p.keyboard.down('KeyA'); await sleep(90); await key(p, 'KeyF'); await p.keyboard.up('KeyA');
+    }, 1500),
+    scene('Turbo (Z)', [['rocket_turbo']], async (p) => {
+      await waitFor(p, () => window.__DEBUG.game.player.state.grounded, 15_000);
+      await sleep(800);
+      await key(p, 'KeyZ');
+    }, 1200),
+    scene('Turbo recharged', [['boost_ready']], async () => {}, 30_000),
+  ] },
+  drone: { mode: 'drone', spec: 'm1a1_abrams_hc', scenes: [
+    scene('drone launched (V)', [['drone_spinup']], (p) => key(p, 'KeyV'), 4000),
+    scene('sensor view changed (I)', [['camera_mode_switch']], (p) => key(p, 'KeyI'), 1200),
+    scene('drone recalled (V), then docked', [['drone_recall'], ['drone_dock']], (p) => key(p, 'KeyV'), 20_000),
+  ] },
+  gunship: { mode: 'ac130', spec: 'm1a1_abrams_hc', scenes: [
+    scene('weapon picked (key 2)', [['gunship_weapon_select']], (p) => key(p, 'Digit2'), 1200),
+    scene('ammunition dropped (J): the chute, then the crate landing', [['supply_chute_open'], ['cache_drop']], (p) => key(p, 'KeyJ'), 8000),
+  ] },
+  range: { mode: 'proving_ground', spec: 'm1a1_abrams_hc', scenes: [
+    scene('range reset (R)', [['range_reset']], (p) => key(p, 'KeyR'), 2500),
+  ] },
+};
+
+// ------------------------------------------------------------------------------------------------ the run
+const only = arg('families')?.split(',');
+const tags = Object.keys(FAMILIES).filter((tag) => !only || only.includes(tag));
+const receipt = { root, seed: SEED, map: MAP, mute, dry, families: {}, errors: {} };
+const writeReceipt = () => writeFileSync(path.join(out, 'sound-census-receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`);
+process.on('exit', () => { try { writeReceipt(); } catch { /* the report is best effort on exit */ } });
+
+let server = null;
+async function startServer() {
+  const options = mapProbeServerOptions(root, path.join(root, '.qa-dev/vite-sound-census'));
+  options.server.port = previewPortCandidates()[0];
+  server = await createServer(options);
+  await server.listen();
+  return server.httpServer.address().port;
+}
+
+/** One family's battle in its own browser (one booted battle a browser). */
+async function warmFamily(tag, port) {
+  const spec = FAMILIES[tag];
+  const errors = receipt.errors[tag] = [];
+  const browser = await launchGuardedBrowser(puppeteer, { ...mapProbeLaunchOptions({ width: 1280, height: 720 }),
+    args: [...mapProbeLaunchOptions({ width: 1280, height: 720 }).args, '--autoplay-policy=no-user-gesture-required'] }, { label: 'sound-census' });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 720 });
+  await stubViteSocket(page);
+  // a fixed seed: the page's every Math.random draw (bots, maps, variants) from one stream
+  await page.evaluateOnNewDocument((seed) => {
+    let s = seed >>> 0;
+    Math.random = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }, SEED);
+  if (mute) {
+    await page.setRequestInterception(true);
+    const refused = new RegExp(`/audio/sfx/[^/]+/${mute}_\\d+\\.webm`);
+    page.on('request', (request) => (refused.test(request.url()) ? request.abort() : request.continue()));
+  }
+  page.on('pageerror', (error) => errors.push(String(error?.message ?? error).slice(0, 400)));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text().slice(0, 400)); });
+  rememberWarm(page, {
+    url: `http://127.0.0.1:${port}/?nosplash=1&tier=desktop&gfxreset=1`, ready: BOOT_LOADED_EXPRESSION,
+    after: async (p) => {
+      await beginSoloBattle(p, { specId: spec.spec, mapId: MAP, gameMode: spec.mode, settleMs: 2500, timeoutMs: 900_000 });
+      // every recording the family expects decoded before the hold (a muted one fails here, and never starts)
+      const ids = [...new Set(spec.scenes.flatMap((s) => s.expect.flat()))];
+      await p.evaluate((list) => window.__COT_AUDIO.preload(list), ids).catch(() => {});
+    },
+  });
+  await rewarmPage(page);
+  return { browser, page };
+}
+
+/** The family's scenes, inside its hold. */
+async function runFamily(tag, page, signal) {
+  const family = FAMILIES[tag];
+  const record = receipt.families[tag] = { mode: family.mode, spec: family.spec, staged: await page.evaluate(stagePage), scenes: [] };
+  await sleep(600);
+  for (const s of family.scenes) {
+    if (signal.aborted) break;
+    const mark = await page.evaluate(markPage);
+    let error = null;
+    try { await s.act(page); } catch (e) { error = String(e?.message ?? e).slice(0, 300); }
+    await sleep(s.waitMs);
+    const started = await page.evaluate(startedPage, mark);
+    const missing = s.expect.filter((group) => !group.some((id) => started.includes(id))).map((group) => group.join('|'));
+    record.scenes.push({ name: s.name, pass: missing.length === 0 && !error, missing, started: [...new Set(started)], error });
+  }
+}
+
+const port = await startServer();
+receipt.serverPort = port;
+try {
+  for (const tag of tags) {
+    let warmed = null;
+    const warm = async () => (warmed = await warmFamily(tag, port), { pages: [warmed.page], close: async () => { await warmed.browser.close(); } });
+    const shoot = ({ signal }) => runFamily(tag, warmed.page, signal);
+    if (dry) {
+      const session = await warm();
+      try { await shoot({ signal: new AbortController().signal }); } finally { await session.close(); }
+    } else {
+      // one hold a family, released between them (Main 2026-12-08: the second render slot is shared)
+      await runWarmHold({ label: `sound-census-${tag}`, lockClass: 'render', place: `sfx-coverage-283-s2-${tag}`, maxFrozenMinutes: 20,
+        warm, shoot });
+    }
+    writeReceipt();
+  }
+} finally {
+  await server?.close();
+}
+
+const scenes = Object.entries(receipt.families).flatMap(([tag, f]) => f.scenes.map((s) => ({ tag, ...s })));
+const failed = scenes.filter((s) => !s.pass);
+receipt.verdict = failed.length ? 'FAIL' : 'PASS';
+writeReceipt();
+for (const s of scenes) console.log(`${s.pass ? 'PASS' : 'FAIL'} ${s.tag.padEnd(9)} ${s.name}${s.pass ? '' : ` — missing ${s.missing.join(', ')}${s.error ? ` (${s.error})` : ''}`}`);
+console.log(`sound-census-receipt: ${scenes.length - failed.length}/${scenes.length} scenes${mute ? ` (control: ${mute} muted)` : ''} — ${receipt.verdict}${dry ? ' (dry: not a receipt)' : ''}`);
+process.exitCode = failed.length ? 1 : 0;

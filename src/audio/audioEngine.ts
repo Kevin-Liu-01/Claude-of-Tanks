@@ -2974,8 +2974,14 @@ export function createAudio({
 
   interface DroneShell { id?: number; shooterId?: string; dead?: boolean; pos?: { x: number; y: number; z: number }; vel?: { x: number; y: number; z: number }; spec?: { tracer?: string } }
 
+  // (sfx-coverage-283) the rigs' loops as they start (an aircraft's, a missile's or rocket's motor): they play outside the
+  // voice pool, so its log never names them; the receipts read both (__COT_AUDIO.rigLog)
+  const rigLog: { n: string; t: number }[] = [];
   function aerialDeps() {
-    return { mixer: mixer!, library: library!, random, reverb: budget.reverb };
+    return { mixer: mixer!, library: library!, random, reverb: budget.reverb, started: (asset: string) => {
+      rigLog.push({ n: asset, t: +(ctx?.currentTime ?? 0).toFixed(3) });
+      if (rigLog.length > 128) rigLog.shift();
+    } };
   }
 
   /** Doppler of a source at p moving at v, from the listener frame. */
@@ -4461,6 +4467,8 @@ export function createAudio({
       get voicesLoaded() { return !!radio && !!library?.voiceReady(radio.language); },
       get crewLanguage() { return radio?.language ?? null; },
       get sfxLog() { return pool?.log ?? []; },
+      /** (sfx-coverage-283) the aerial and motor rigs' loops as they started */
+      get rigLog() { return rigLog; },
       /** (272) the one-shot and loop voices sounding now (the pool's budget bounds them): a fast gun's receipt */
       activeVoices: (id?: string) => {
         if (!pool || !ctx) return 0;
