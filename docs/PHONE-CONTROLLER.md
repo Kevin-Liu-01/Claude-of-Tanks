@@ -125,7 +125,7 @@ it is laid out in five fixed zones, the same in every mode, so a thumb learns wh
 
 | LEFT special column | Left thumb | Right thumb | RIGHT special column |
 |---|---|---|---|
-| survival, or the mode's holds | the stick (it floats to where the thumb lands) over the zone's whole height, Pause in its top corner, a mode's hold key (Climb) under it | over the sight a row: the deck (the rounds, or the call-ins) and Options at its outer end; under it the gunner's sight to drag in, FIRE in its collar, the scope, lock, look and zoom keys round FIRE | systems, or the mode's picks |
+| survival, or the mode's holds | the stick (it floats to where the thumb lands) over the zone's whole height, Pause and Options in its top corner, a mode's hold key (Climb) under it | over the sight a row: the deck (the rounds, or the call-ins), folded away when the mode has none; under it the gunner's sight to drag in, FIRE in its collar, the scope, lock, look and zoom keys round FIRE | systems, or the mode's picks |
 
 Since mobile-controls-283 the deck no longer sits between the thumbs, so both pads are wider. The owner picked its place
 from stills on 2026-12-08: "lets do B except no brake and ammo is above the right joystick area not bottom". The deck
@@ -157,9 +157,9 @@ The phone's own battle HUD (mobile-hud-274) keeps the same sides: survival on th
   spent. The consumables are guarded switches: the red cover lifts while the thumb is on the key.
 - No top strip (mobile-controls-283: the owner asked "we dont need this whole top row right?"). The mode's name and the
   speed are gone; the link speaks only when it is bad: a small amber chip at the top centre for a relayed, slow (a round
-  trip over 150 ms), linking or lost link, and on a couch seat its number. A healthy link shows nothing. Pause stands in
-  the drive pad's top outer corner and Options at the deck row's outer end, small 44 px keys with the same enlarged hit
-  box as every other key; a drag on the stick never starts on Pause, and nothing but FIRE and its keys stands in the
+  trip over 150 ms), linking or lost link, and on a couch seat its number. A healthy link shows nothing. Pause and Options
+  stand side by side in the drive pad's top outer corner, small 44 px keys with the same enlarged hit
+  box as every other key; a drag on the stick never starts on either, and nothing but FIRE and its keys stands in the
   sight. A sight under 300 px tall (a notched phone's) takes FIRE's 100 px collar, so the reticle keeps its 88 px.
 - No Brake (mobile-controls-283; the owner: "no brake", then "Just drop it"). A tank or the binoculars stop by releasing
   the stick (a coast) or pulling it against the motion (the full brake force, then reverse); the drive pad takes the

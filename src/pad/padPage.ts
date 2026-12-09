@@ -100,8 +100,8 @@ const error = join.querySelector('.pad-error') as HTMLElement;
 // well and the sight are the panel's own glass; the fire button sits in its turned collar, the ring around it filling as
 // the gun loads; the rounds are illuminated keys with a counter drum.
 // (mobile-controls-283; Kevin 2026-12-08: "we dont need this whole top row right?", then "lets do B except no brake and
-// ammo is above the right joystick area not bottom") no top strip: Pause stands in the stick's outer top corner, the deck
-// is a row over the sight with Options at its outer end, the link's chip and the status line in a slot over the seam
+// ammo is above the right joystick area not bottom") no top strip: Pause and Options stand in the stick's outer top
+// corner, the deck is a row over the sight, the link's chip and the status line in a slot over the seam
 // between the pads, each shown only while it has something to say (a bad link, a couch seat, a pause, a wait).
 const ctl = html(`<section class="pad-ctl" hidden data-mode="idle">
   <div class="pad-say">
@@ -115,12 +115,10 @@ const ctl = html(`<section class="pad-ctl" hidden data-mode="idle">
       <span class="pad-well" aria-hidden="true"><span class="pad-knob"></span></span>
     </div>
     <button class="pad-key pad-sq pad-corner" type="button" data-pause aria-label="${escapeHtml(t('pad.pause'))}">${icon('pause', { size: 20 })}</button>
+    <button class="pad-key pad-sq pad-corner" type="button" data-menu aria-label="${escapeHtml(t('pad.menu'))}">${icon('settings', { size: 20 })}</button>
     <div class="pad-stick-keys" role="group"></div>
   </div>
-  <div class="pad-top">
-    <div class="pad-deck" role="group"></div>
-    <button class="pad-key pad-sq" type="button" data-menu aria-label="${escapeHtml(t('pad.menu'))}">${icon('settings', { size: 20 })}</button>
-  </div>
+  <div class="pad-deck" role="group"></div>
   <div class="pad-gun">
     <div class="pad-aim">
       <span class="pad-aim-name" aria-hidden="true"></span>

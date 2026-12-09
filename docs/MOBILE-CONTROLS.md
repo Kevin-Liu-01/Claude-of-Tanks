@@ -93,9 +93,9 @@ The phone controller (docs/PHONE-CONTROLLER.md "Controls") changed too:
 - The sight's keys go on an arc round FIRE with the same planner (`padLayout.ts` `padGunSeats`): the first straight over
   FIRE, then toward the sight's middle and round under it, nearest first: the scope, the lock, the look, the zoom. The
   lock came from the top of the right column, the longest reach from FIRE. The reticle moves to the sight's free part.
-- The top strip goes: Pause stands in the drive pad's top corner, and the link shows a chip only when it is bad. The deck
-  leaves the middle for a row over the sight with Options at its end, and the tank's Brake goes, so both pads grow
-  (drive and sight). Column and deck keys draw a narrow plate inside a full-cell hit box, and wear the badge and shell
+- The top strip goes: Pause and Options stand in the drive pad's top corner, and the link shows a chip only when it is
+  bad. The deck leaves the middle for a row over the sight that holds only the rounds, and the tank's Brake goes, so both
+  pads grow (drive and sight). Column and deck keys draw a narrow plate inside a full-cell hit box, and wear the badge and shell
   hues.
 
 `src/pad/padLayout.selftest.mjs` checks the arc on three sights, both hands and every mode, with an 88 px reticle on

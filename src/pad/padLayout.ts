@@ -7,14 +7,15 @@
  * The zones, the same in every mode, mirrored for a left-handed player. (mobile-controls-283; Kevin 2026-12-08: "we
  * dont need this whole top row right? ... make buttons less wide, or not have the ammo in middle", then from the stills:
  * "lets do B except no brake and ammo is above the right joystick area not bottom") no top strip, no middle column and
- * no brake: the deck is a row over the sight with Options at its outer end, Pause stands in the stick's outer top corner,
- * the link shows only when it is bad, and the stick takes its zone's whole height (a mode's hold key, Climb, under it).
+ * no brake: the deck is a row over the sight (it folds away when the mode has none), Pause and Options stand in the
+ * stick's outer top corner, the link shows only when it is bad, and the stick takes its zone's whole height (a mode's
+ * hold key, Climb, under it).
  *
  *   ┌──────┬──────────────────┬──────────────────┬──────┐
- *   │ LEFT │ left thumb:      │ DECK (a row)  [⚙]│RIGHT │
+ *   │ LEFT │ left thumb:      │ DECK (a row)     │RIGHT │
  *   │ keys │ the stick,       ├──────────────────┤ keys │
- *   │      │ Pause in its     │ right thumb:     │      │
- *   │      │ corner           │ the aim area,    │      │
+ *   │      │ Pause, Options   │ right thumb:     │      │
+ *   │      │ in its corner    │ the aim area,    │      │
  *   │      │                  │ FIRE and its keys│      │
  *   └──────┴──────────────────┴──────────────────┴──────┘
  *
