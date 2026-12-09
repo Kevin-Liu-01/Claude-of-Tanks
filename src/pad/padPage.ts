@@ -303,6 +303,8 @@ function unlockFrame(): void {
 screen.orientation?.addEventListener('change', layoutFrame);
 window.addEventListener('orientationchange', layoutFrame);
 window.addEventListener('resize', layoutFrame);
+// the gun zone resized by anything else (the deck coming or going, a column filling, the fold): its keys seat again
+new ResizeObserver(() => placeGun()).observe(trigger.parentElement as HTMLElement);
 
 /** A finger's movement on the viewport in the frame's own axes (the frame is laid out unturned, then turned). */
 const inFrame = (dx: number, dy: number): [number, number] => frameDelta(frame.turn, dx, dy);
@@ -659,10 +661,8 @@ function renderLayout(mode: PadMode, mask: number): void {
   fill(rightColumn, columns.right, 'col');
   fill(stickKeys, layout.stickKeys, 'thumb');
   fill(fireKeys, layout.fireKeys, 'thumb');
-  placeGun();
   if (layout.deck === 'shells') { deck.replaceChildren(...shellKeys); deck.dataset.count = '3'; }
   else fill(deck, layout.deck ?? [], 'deck');
-  fitWords();
   deck.dataset.kind = layout.deck === 'shells' ? 'shells' : 'keys';
   ctl.dataset.deck = layout.deck === 'shells' || (Array.isArray(layout.deck) && layout.deck.length > 0) ? 'on' : 'off';
   // the thumbs: a mode without a stick or a sight lets the finger on it go, and the zone stands down
@@ -684,6 +684,10 @@ function renderLayout(mode: PadMode, mask: number): void {
   fireButton.innerHTML = fire ? icon(fire.glyph as IconId, { size: 36 }) : '';
   fireButton.setAttribute('aria-label', fire ? t(fire.label) : '');
   if (debug) { debug.mode = mode; debug.keys = [...ctl.querySelectorAll<HTMLElement>('[data-id]')].map((element) => element.dataset.id!); }
+  // last, once every attribute that moves the grid is set (the deck's place takes the right column's: chk13 found
+  // the sight's keys seated in the gun zone as it was before the deck came, FIRE moved with the zone's edge)
+  placeGun();
+  fitWords();
   if (!tour.hidden) placeTour();
 }
 
