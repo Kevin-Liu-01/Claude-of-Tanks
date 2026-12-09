@@ -144,8 +144,8 @@ export interface SwordRules {
   /** A chained press past this share of the move's recovery is a late press (`~` in a table key): a held beat. */
   readonly latePressShare: number;
   /** The hit streak (sword-combos-283; owner 2026-12-08: "as you land hits, successive hits look different and stack
-   *  damage"): a landing within `windowS` of the last adds one; a whiff, a parry or clash, a strike taken or the window
-   *  running out ends it. A strike's share is multiplied by 1 + `step` · min(streak, `cap`) before the per-strike cap
+   *  damage"): a landing within `windowS` of the last adds one, and only the window running out ends it (owner
+   *  2026-12-08: "only time resets it": a whiff, a parry, a clash or a strike taken leave it standing). A strike's share is multiplied by 1 + `step` · min(streak, `cap`) before the per-strike cap
    *  (maxShare), and its hit-stop by 1 + `stallStep` · the same; the presentation reads the same number. */
   readonly streak: SwordStreak;
 }

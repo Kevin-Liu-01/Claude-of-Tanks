@@ -372,9 +372,7 @@ function parry(rules: SwordRules, attacker: BladeHull, defender: BladeHull, x: n
   if (broken) {
     endMove(def);
     def.staggerS = rules.staggerS;
-    def.streak = 0;
   } else {
-    atk.streak = 0;
     endMove(atk);
     atk.staggerS = rules.staggerS;
     endMove(def);
@@ -470,7 +468,6 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
             (curA[t1]! - pa[t1]!) - (curB[t1]! - pb[t1]!), (curA[t1 + 1]! - pa[t1 + 1]!) - (curB[t1 + 1]! - pb[t1 + 1]!),
             (curA[t1 + 2]! - pa[t1 + 2]!) - (curB[t1 + 2]! - pb[t1 + 2]!)) / dt;
           for (const blade of [bladeA, bladeB]) {
-            blade.moves.streak = 0;
             endMove(blade.moves);
             spendStamina(rules, blade.moves, rules.clashCost);
             blade.stallS = rules.stallS;
@@ -532,7 +529,6 @@ export function stepSwordBlades(hulls: readonly BladeHull[], rules: SwordRules, 
       const share = bladeShare(rules, bestSpeed, zone, moveA.power * bladeCondition(a) * streakScale(rules, before));
       if (share <= 0) continue;
       const streak = landStreak(rules, bladeA.moves);
-      if (b.blade) b.blade.moves.streak = 0;
       const damage = Math.min(b.combat.hp, hullDamageTaken(b.combat, share * b.combat.maxHp));
       b.combat.hp = Math.max(0, b.combat.hp - damage);
       const killed = b.combat.hp <= 0;

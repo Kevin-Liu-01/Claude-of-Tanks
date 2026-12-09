@@ -1372,15 +1372,18 @@ export const SWORD_TANKS_STRANDED: StrandedRules = Object.freeze({ afterS: 15, g
  * be able to turn our turret and look up and down ourselves when were not swinging"); a move swings the turret and tilts
  * the gun along its path (sim/swordStances.ts) while the aim's lay turns at 30°/s, and only a move's active frames strike
  * or clash. A strike costs
- * 0.12 · ((v − 6) / 32) · the face · the move's power of max hit points, at most 0.35: a Sabre swipe's tip (46 m/s, the
- * turret's swing) on a side 15 %, into the glacis half that, a still blade nothing. Stamina is the reload: 100 points,
- * 25 a second after 0.6 s without a spend.
+ * 0.14 · ((v − 6) / 32) · the face · the move's power of max hit points, at most 0.35: a Sabre swipe's tip (46 m/s, the
+ * turret's swing) on a side 17.5 %, into the glacis half that, a still blade nothing. Stamina is the reload: 100 points,
+ * 25 a second after 0.6 s without a spend. The struck hull takes a tenth of the strike's speed as a shove: at 281's 0.35 a
+ * lunge threw it 19 m back and a 1 v 1 was a joust (both thrown clear, 5 s a trade, a 45 s median duel), where at a tenth
+ * the pair stays in reach and chains (sword-combos-283; owner 2026-12-08 "faster: ~15-25 s", the duel sweep's median
+ * 18-20 s; base 0.12 to 0.14 with it).
  */
 export const SWORD_TANKS_SWORD: SwordRules = Object.freeze({
   lengthM: 5.2, guardM: 0.2, samples: 8, traverseDegS: 180, pitchDegS: 90, pitchMinDeg: -15, pitchMaxDeg: 20,
-  floorMps: 6, spanMps: 32, baseShare: 0.12, maxShare: 0.35, speedExponent: 1,
+  floorMps: 6, spanMps: 32, baseShare: 0.14, maxShare: 0.35, speedExponent: 1,
   zones: Object.freeze({ front: 0.5, side: 1, rear: 1.5, roof: 1.5 }),
-  stallS: 0.1, rehitS: 0.3, clashM: 0.3, clashCooldownS: 0.3, clashShoveMps: 3, knockShare: 0.35,
+  stallS: 0.1, rehitS: 0.3, clashM: 0.3, clashCooldownS: 0.3, clashShoveMps: 3, knockShare: 0.1,
   maxSweepM: 12, commitDegS: 30, stances: SWORD_STANCES,
   stamina: Object.freeze({ max: 100, regenPerS: 25, delayS: 0.6, engineYellow: 0.6, engineRed: 0.3 }),
   swapS: 0.5, landedWindup: 0.6, riposteWindup: 0.5, staggerS: 0.6, parryRefund: 10, guardConeDeg: 75, clashCost: 8, flinchShare: 0.06,

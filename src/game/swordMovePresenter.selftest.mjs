@@ -69,9 +69,10 @@ const remote = { id: 'r' }, own = { id: 'me' };
   const swing = (id, t) => bus.emit('tank:move', { id, stance: 0, move: 0, step: 0, windupS: SWIPE.windupS, timeS: t });
   swing('s1', 10); swing('s2', 10);
   frames(Math.round(SWIPE.windupS / FRAME) + 2);
+  bus.emit('tank:blade', { attackerId: 's2', targetId: 's1', streak: 0 });
   bus.emit('tank:blade', { attackerId: 's1', targetId: 's2', streak: 2 });
   assert.equal(presenter.pose({ id: 's1' }).streak, 3, 'a strike priced at 2 leaves its striker on 3');
-  assert.equal(presenter.pose({ id: 's2' }).streak, 0, 'and the struck tank on none');
+  assert.equal(presenter.pose({ id: 's2' }).streak, 1, 'and the struck tank on its own (only time ends a streak)');
   // the hit-stop it stretched: held past the plain stall, sweeping on before the stretched one ends
   const held = presenter.pose({ id: 's1' }).yaw;
   frames(Math.ceil(RULES.stallS / FRAME) + 1);
@@ -83,14 +84,15 @@ const remote = { id: 'r' }, own = { id: 'me' };
   assert.equal(presenter.pose({ id: 's1' }).streak, 1, 'no streak on the event: one landing');
   bus.emit('tank:blade', { attackerId: 's1', targetId: 's2', streak: 1 });
   bus.emit('tank:parry', { attackerId: 's1', defenderId: 's2', broken: false });
-  assert.equal(presenter.pose({ id: 's1' }).streak, 0, 'a parry ends the attacker\'s streak');
+  assert.equal(presenter.pose({ id: 's1' }).streak, 2, 'a parry leaves the attacker\'s streak');
   bus.emit('tank:blade', { attackerId: 's2', targetId: 's1', streak: 0 });
   bus.emit('tank:parry', { attackerId: 's1', defenderId: 's2', broken: true });
-  assert.equal(presenter.pose({ id: 's2' }).streak, 0, 'a broken guard ends the defender\'s');
-  bus.emit('tank:blade', { attackerId: 's1', targetId: 's2', streak: 0 });
+  assert.equal(presenter.pose({ id: 's2' }).streak, 1, 'a broken guard leaves the defender\'s');
   bus.emit('tank:clash', { aId: 's1', bId: 's2' });
-  assert.equal(presenter.pose({ id: 's1' }).streak, 0, 'a clash ends both');
-  frames(120);
+  assert.deepEqual([presenter.pose({ id: 's1' }).streak, presenter.pose({ id: 's2' }).streak], [2, 1], 'a clash leaves both');
+  frames(Math.ceil(RULES.streak.windowS / FRAME) + 2);
+  assert.deepEqual([presenter.pose({ id: 's1' }).streak, presenter.pose({ id: 's2' }).streak], [0, 0], 'the window running out ends both');
+  frames(20);
 }
 // ---- the own press swings at once ------------------------------------------------------------------------------------
 {

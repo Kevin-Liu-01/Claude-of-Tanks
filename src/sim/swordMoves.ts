@@ -308,8 +308,6 @@ export function stepSwordMoves(rules: SwordRules, state: SwordMoveState, stanceS
     const before = state.moveT;
     state.moveT += dt;
     const cancelAt = state.windupS + move.activeS;
-    // an attack's active frames over with nothing struck: a whiff ends the streak
-    if (before < cancelAt && state.moveT >= cancelAt && !move.guard && !state.landed) state.streak = 0;
     // the cancel point: a buffered press plays the chain's next move instead of the recovery
     if (state.buffered && before < cancelAt && state.moveT >= cancelAt) chain(state.buffered, state.bufferedLean, false);
     move = currentMove(rules, state);

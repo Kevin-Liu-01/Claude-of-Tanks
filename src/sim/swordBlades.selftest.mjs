@@ -137,11 +137,14 @@ function guardedSwipe(guardFacesA, pre = null) {
   pre?.(a, b);
   press(a, SWORD_PRESS_LIGHT);
   const events = [];
+  let streakAtParry = null;
   for (let i = 60; i < 160; i++) {
     if (i === 66) press(b, SWORD_PRESS_HEAVY, -1); // a tenth of a second after the swipe's press: a reacting player
-    events.push(...step([a, b], i * DT));
+    const now = step([a, b], i * DT);
+    events.push(...now);
+    if (streakAtParry === null && now.some((e) => e.kind === 'parry')) streakAtParry = a.blade.moves.streak;
   }
-  return { a, b, events };
+  return { a, b, events, streakAtParry };
 }
 {
   const faced = guardedSwipe(true), away = guardedSwipe(false);
@@ -412,12 +415,12 @@ console.log(`swordBlades selftest: PASS (swipe ${side.strike.speedMps.toFixed(1)
 // damage"; pass rule 17) -------------------------------------------------------------------------------------------
 // The broadside swipe with A's streak preset: the share is the law's times 1 + step · min(streak, cap) before the cap,
 // the event names the streak it priced at, the hit-stop stretches by the same law, A's streak climbs by one and B's (hit)
-// ends. A streak older than its window prices at none (the control); a whiff, a parry, a clash and a strike taken each
-// end it; a guard's frames running out do not.
+// stands. A streak older than its window prices at none (the control). Only the window running out ends a streak (owner
+// 2026-12-08: "only time resets it"): a whiff, a parry, a clash and a strike taken leave it standing.
 {
   const S = RULES.streak;
   assert.ok(S.windowS === 1.6 && S.step === 0.08 && S.cap === 5, 'the registered streak law: 1.6 s, +8 %, cap 5');
-  const preset = (n, age = 0) => (a, b) => { a.blade.moves.streak = n; a.blade.moves.streakS = age; b.blade.moves.streak = 4; };
+  const preset = (n, age = 0) => (a, b) => { a.blade.moves.streak = n; a.blade.moves.streakS = age; b.blade.moves.streak = 4; b.blade.moves.streakS = 0; };
   const base = swipeInto(0, 'streak 0', preset(0));
   for (const n of [0, 1, 3, 5, 7]) {
     const r = n === 0 ? base : swipeInto(0, `streak ${n}`, preset(n));
@@ -428,7 +431,7 @@ console.log(`swordBlades selftest: PASS (swipe ${side.strike.speedMps.toFixed(1)
     assert.ok(scale <= 1.4 + 1e-12 && r.strike.share <= RULES.maxShare, `streak ${n}: at most x1.40 and the per-strike cap`);
     assert.equal(r.a.blade.stallS, RULES.stallS * (1 + S.stallStep * Math.min(n, S.cap)), `streak ${n}: the hit-stop by the same law`);
     assert.equal(r.a.blade.moves.streak, n + 1, `streak ${n}: one more after the landing`);
-    assert.equal(r.b.blade.moves.streak, 0, `streak ${n}: the struck hull's streak ends`);
+    assert.equal(r.b.blade.moves.streak, 4, `streak ${n}: the struck hull's streak stands (only time ends it)`);
   }
   // the cap binds after the multiplier: a share the law prices past maxShare stays at it
   assert.equal(bladeShare(RULES, 400, 'rear', 2 * 1.4), RULES.maxShare, 'the per-strike cap holds over the streak');
@@ -437,7 +440,7 @@ console.log(`swordBlades selftest: PASS (swipe ${side.strike.speedMps.toFixed(1)
   assert.equal(stale.strike.streak, 0, 'a streak past its window prices at none');
   assert.equal(stale.strike.share, base.strike.share, 'the same share as the first strike');
   assert.equal(stale.a.blade.moves.streak, 1, 'and counts from one');
-  // a whiff: a swipe at nothing ends the streak at its active frames' end; a guard held out does not
+  // a whiff: a swipe at nothing leaves the streak; the window running out ends it
   const a = hull('A', 'alpha', MBT, 0, 0, 0);
   aimAt(a, 0, 8, 0.6);
   for (let i = 0; i < 60; i++) step([a], i * DT);
@@ -448,21 +451,24 @@ console.log(`swordBlades selftest: PASS (swipe ${side.strike.speedMps.toFixed(1)
   while (a.blade.moves.moveT < swipe.windupS + swipe.activeS - DT) step([a], DT * t++);
   assert.equal(a.blade.moves.streak, 3, 'in its active frames the streak stands');
   step([a], DT * t++); step([a], DT * t++);
-  assert.equal(a.blade.moves.streak, 0, 'a swipe that struck nothing ends the streak (a whiff)');
+  assert.equal(a.blade.moves.streak, 3, 'a swipe that struck nothing leaves the streak (a whiff ends none)');
+  while (a.blade.moves.streakS <= S.windowS) step([a], DT * t++);
+  step([a], DT * t++);
+  assert.equal(a.blade.moves.streak, 0, 'the window running out ends it');
   for (let i = 0; i < 60; i++) step([a], DT * t++);
   a.blade.moves.streak = 3; a.blade.moves.streakS = 0;
   press(a, SWORD_PRESS_HEAVY, -1);
   const guard = RULES.stances[0].moves[RULES.stances[0].table.bH];
   const until = t + Math.ceil((guard.windupS + guard.activeS) / DT) + 2;
   while (t < until) { a.blade.moves.streakS = 0; step([a], DT * t++); }
-  assert.equal(a.blade.moves.streak, 3, 'control: a guard\'s frames running out are no whiff');
-  // parried: the attacker's streak ends; a clash ends both
+  assert.equal(a.blade.moves.streak, 3, 'a guard\'s frames running out leave it too');
+  // parried: the attacker's streak stands; a clash leaves both
   const parried = guardedSwipe(true, (x) => { x.blade.moves.streak = 3; x.blade.moves.streakS = 0; });
   assert.ok(parried.events.some((e) => e.kind === 'parry'), 'the guarded swipe is parried');
-  assert.equal(parried.a.blade.moves.streak, 0, 'a parried attack ends its streak');
+  assert.equal(parried.streakAtParry, 3, 'a parried attack keeps its streak');
   const away = guardedSwipe(false, (x) => { x.blade.moves.streak = 3; x.blade.moves.streakS = 0; });
   assert.equal(away.a.blade.moves.streak, 4, 'control: unguarded, the same swipe lands and climbs');
-  const clash = plantedMeet(SWEEP / 2, ATTACK, ATTACK, 11, (x, y) => { x.blade.moves.streak = 2; y.blade.moves.streak = 3; });
+  const clash = plantedMeet(SWEEP / 2, ATTACK, ATTACK, 11, (x, y) => { x.blade.moves.streak = 2; y.blade.moves.streak = 3; x.blade.moves.streakS = y.blade.moves.streakS = 0; });
   assert.ok(clash.events.some((e) => e.kind === 'clash'), 'the planted meet clashes');
-  assert.deepEqual([clash.a.blade.moves.streak, clash.b.blade.moves.streak], [0, 0], 'a clash ends both streaks');
+  assert.deepEqual([clash.a.blade.moves.streak, clash.b.blade.moves.streak], [2, 3], 'a clash leaves both streaks');
 }
