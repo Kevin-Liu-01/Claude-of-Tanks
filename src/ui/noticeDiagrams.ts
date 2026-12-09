@@ -14,13 +14,14 @@ import { uiIconInSvg } from './uiIcons.ts';
 const hex = (value: number): string => `#${value.toString(16).padStart(6, '0')}`;
 const W = 64, H = 48;
 const frame = (body: string) => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">`
-  + `<rect width="${W}" height="${H}" rx="3" fill="#0b1116"/>${body}</svg>`;
+  + `<rect width="${W}" height="${H}" rx="3" fill="#0b1116" class="cot-art-ground"/>${body}</svg>`;
 const sightMarks = '<path d="M32 4V12M32 44V40M4 24H9M60 24H55" stroke="#f6f3ec" stroke-opacity=".35" stroke-width="1"/>';
 const plate = (points: string, fill: string) =>
   `<polygon points="${points}" fill="${fill}" fill-opacity=".9" stroke="#05080b" stroke-opacity=".55" stroke-width=".7"/>`;
-/** A HUD tile: the slot's plate and edge, a glyph on it. */
+/** A HUD tile: the slot's plate and edge, a glyph on it. (The ground and the tile carry cot-art-ground and cot-art-tile,
+ *  which the glass scope fills: translucent-plates-283, glassPlates.ts; elsewhere their own fills.) */
 const tile = (x: number, y: number, size: number, glyph: string, edge = '#f6f3ec', edgeOpacity = '.38') =>
-  `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="3" fill="#161b21" stroke="${edge}" stroke-opacity="${edgeOpacity}"/>`
+  `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="3" fill="#161b21" class="cot-art-tile" stroke="${edge}" stroke-opacity="${edgeOpacity}"/>`
   + uiIconInSvg(glyph, x + size * 0.2, y + size * 0.2, size * 0.6, '#f6f3ec');
 
 /** A tank head-on in the gunner's sight: turret and mantlet stop the round (red), glacis and lower plate take it

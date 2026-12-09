@@ -5,7 +5,7 @@ import { createElement as el, markDatum } from './dom.ts';
 import { ensureStyle } from './styleLayers.ts';
 import { FONT_COND, FONT_STACK } from './fonts.ts';
 import { t } from './i18n.ts';
-import { medalSVG } from './medalArt.ts';
+import { awardTones, awardToneStyle, medalSVG } from './medalArt.ts';
 import type { NoticeQueue } from './components/notice.ts';
 // The moment a medal is earned mid-battle (serviceRecord.ts emits
 // `service:medal`), a card drops in under the score strip, one at a time.
@@ -24,7 +24,9 @@ const CSS = `
 body.cot-battle-ui-hidden .cot-medal-toasts,body.cot-si-report .cot-medal-toasts{display:none;}
 .cot-medal-toast{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s3);
   box-sizing:border-box;min-width:min(250px,calc(100vw - 32px));max-width:min(380px,calc(100vw - 32px));padding:10px 26px;color:var(--ink-1);
-  --medal-fill:linear-gradient(100deg,var(--hud-plate-strong),var(--hud-plate-strong));--medal-edge:oklch(from var(--ink-3) .59 c h);
+  --medal-fill:linear-gradient(100deg,transparent 52%,oklch(from var(--award-metal,var(--hud-plate-strong)) l c h / .16)),
+    radial-gradient(120% 140% at 0 50%,oklch(from var(--award-glow,var(--hud-plate-strong)) l c h / .26),var(--hud-plate-strong) 62%);
+  --medal-edge:oklch(from var(--ink-3) .59 c h);
   position:relative;isolation:isolate;background:var(--medal-edge);border:0;
   clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);
   box-shadow:0 10px 28px oklch(from var(--surface-scene) l c h / .5);opacity:0;translate:0 calc(-1 * var(--motion-nudge,4px));
@@ -97,6 +99,9 @@ export function installMedalToasts(bus: ToastBus, parent: HTMLElement = document
     root.dataset.placement = 'pending';
     const card = cards.get(id)!;
     card.className = `cot-medal-toast${medal.tier === 'signature' ? ' signature' : ''}`;
+    // (Kevin 2026-12-08: "unique gradient backgrounds like the special ones already do") every medal's card is lit in its
+    // own tones (medalArt.ts awardTones); a signature medal keeps the accent's glow
+    if (medal.tier !== 'signature') card.setAttribute('style', awardToneStyle(awardTones({ def: medal })));
     card.innerHTML = `${medalSVG(medal, 44)}<div><span class="ey">${t('service.toast.medal')}</span>` +
       `<strong>${t(`service.medal.${medal.id}.name`)}</strong><small>${t(`service.medal.${medal.id}.desc`)}</small></div>`;
     root.append(card);
