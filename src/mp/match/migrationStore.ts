@@ -55,6 +55,8 @@ export class MigrationStore {
   private readonly destructionOn: Array<{ entry: DestructionLogEntry; link: number }> = [];
   /** The tick of each entity's newest `mode_respawn` this round, by authoritative id. */
   private readonly respawnOn = new Map<string, { tick: number; link: number }>();
+  /** The tick of the newest ball event of each kind this round (a hit's `shot` or `ram`, a `reset`, a `goal`). */
+  private readonly ballHitOn = new Map<string, { tick: number; link: number }>();
   private chunksReceived = 0;
   private blobsCompleted = 0;
   private rejected = 0;
@@ -137,9 +139,13 @@ export class MigrationStore {
   /** An entity's `mode_respawn` at `tick` (RetainedMigrationState.respawns): the newest per id. */
   retainRespawn(id: string, tick: number): void { this.respawnOn.set(id, { tick, link: this.link }); }
 
+  /** A Turbo Ball event that sets the ball's idle clock, at `tick` (RetainedMigrationState.ballHits): the newest per kind. */
+  retainBallHit(kind: string, tick: number): void { this.ballHitOn.set(kind, { tick, link: this.link }); }
+
   get fallen(): number[] { return [...this.fallenOn.keys()]; }
   get destruction(): DestructionLogEntry[] { return this.destructionOn.map((retained) => retained.entry); }
   get respawns(): Array<[id: string, tick: number]> { return [...this.respawnOn].map(([id, retained]) => [id, retained.tick]); }
+  get ballHits(): Array<[kind: string, tick: number]> { return [...this.ballHitOn].map(([kind, retained]) => [kind, retained.tick]); }
 
   /**
    * The current link's host plays another battle than the one retained (matchClient.ts restartBattle, round 2 U1 and
@@ -164,6 +170,7 @@ export class MigrationStore {
     for (const retained of this.destructionOn) if (retained.link >= this.link) this.destructionOn[kept++] = retained;
     this.destructionOn.length = kept;
     for (const [id, retained] of this.respawnOn) if (retained.link < this.link) this.respawnOn.delete(id);
+    for (const [kind, retained] of this.ballHitOn) if (retained.link < this.link) this.ballHitOn.delete(kind);
   }
 
   /** A new match: nothing retained applies. */
@@ -175,5 +182,6 @@ export class MigrationStore {
     this.fallenOn.clear();
     this.destructionOn.length = 0;
     this.respawnOn.clear();
+    this.ballHitOn.clear();
   }
 }

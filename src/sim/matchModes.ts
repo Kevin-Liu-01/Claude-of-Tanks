@@ -3695,7 +3695,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
         }
         takeZones(saved.zones);
         if (ball && saved.ball) Object.assign(ball, saved.ball);
-        ballActiveAtS = saved.ballActiveAtS;
+        ballActiveAtS = saved.ballActiveAtS; lastBallTouchS = saved.lastBallTouchS ?? -Infinity; // (migrationState.ts ballClocksAtFrame)
       }
       // the director's moves the view shows that the play did not make, as a keyframe's restore takes them (made: nothing
       // repaired, revived or announced again), and the line's zones (Frontline keeps them with its line). First the

@@ -161,6 +161,12 @@ export interface HostResumeState {
    */
   respawnTicks?: [id: string, tick: number][];
   /**
+   * The tick of the newest Turbo Ball event of each kind that sets the ball's idle clock this seat was told of after the
+   * keyframe (`shot`, `ram`, `reset`, `goal`; bot-turbo-anatomy-282). Present (perhaps empty) when the seat kept them:
+   * the replay then dates the clock from them where its own ball events part from them (migrationState.ts replayWindow).
+   */
+  ballHitTicks?: [kind: string, tick: number][];
+  /**
    * The window between the keyframe and the seat's newest frame, to be played again (276; migrationState.ts
    * replayWindow): present when a newer frame overlays the keyframe and the two can be stepped between. The actor is
    * built on the keyframe's clocks (resumeClocksOf), restored from the keyframe's own frame, and stepped `steps` times;

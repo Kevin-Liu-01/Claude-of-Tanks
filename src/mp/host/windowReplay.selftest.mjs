@@ -43,7 +43,11 @@
 //     drift parted by 6e-7 m/s, and its touch 31 ticks later moved the ball 2.5e-8 m/s apart; with those hulls given the
 //     old host's state the ball held to the bit (the copy control). On the base no rounded hull touched the ball in that
 //     second. The bitwise threshold is unchanged; the quantum is the protocol's, not this run's. Controls (COT_WR_CONTROL):
-//     `nocopy` fails the bitwise part, `offset` (the ball 2 quanta off at the resume) fails the quantum part.
+//     `nocopy` fails the bitwise part, `offset` (the ball 2 quanta off at the resume) fails the quantum part. The ball's
+//     idle clock (ballActiveAtS) is the old host's too (bot-turbo-anatomy-282, Main's ruling 2026-12-08): the frame's ball
+//     carries none, so the resume dates it from the ball events the seat was told of (a shell's hit, a ram, a reset, a
+//     goal; stage keeps the newest of each, as migrationStore.ts does). Control `nohits` resumes without them and fails
+//     both bitwise parts (a shell met the old host's struck ball a tick before the play's).
 // [9] (sword-tanks-281) Sword Tanks' blades: a stalled blade beside the seat across the keyframe, to the bit through the
 //     resume and the strike it makes (no window), and through a replayed window (the hulls the rows rounded given the old
 //     host's state, as [8]'s ball); the control `noblade` (the keyframe without its blades) fails every part.
@@ -116,7 +120,14 @@ function stage({ t0 = 20, window = 30, driveFrom = Infinity, driver = 'h0', mode
   sim.onMatchReady();
   let tick = 0;
   const told = [];
-  const step = () => { sim.step({ dt: 1 / 60, inputs }); tick++; for (const ev of sim.eventsForViewer('h0')) if (ev.type === 'mode_respawn') told.push([ev.id, tick]); sim.afterEventBroadcast(); };
+  // the newest ball event of each kind the seat heard (matchClient.ts receiveEvents keeps them so)
+  const ballHits = new Map();
+  const ballKind = (ev) => (ev.type === 'mode_ball_hit' ? (ev.kind === 'shot' || ev.kind === 'ram' ? ev.kind : null) : ev.type === 'mode_ball_reset' ? 'reset' : ev.type === 'mode_goal_scored' ? 'goal' : null);
+  const step = () => {
+    sim.step({ dt: 1 / 60, inputs }); tick++;
+    for (const ev of sim.eventsForViewer('h0')) { if (ev.type === 'mode_respawn') told.push([ev.id, tick]); const kind = ballKind(ev); if (kind) ballHits.set(kind, tick); }
+    sim.afterEventBroadcast();
+  };
   for (let k = 0; k < t0 * 60; k++) { if (k >= driveFrom * 60) inputs.set(driver, seatInput()); step(); }
   before(old);
   const era = createEraIndexer();
@@ -125,12 +136,13 @@ function stage({ t0 = 20, window = 30, driveFrom = Infinity, driver = 'h0', mode
   told.length = 0;
   for (let k = 1; k <= window; k++) { during(old, k); step(); }
   const latest = frameOf(old, tick, era, false, rows);
-  return { old, keyframe, latest, keyTick, tick, told: [...told], era, mode, ruleset };
+  return { old, keyframe, latest, keyTick, tick, told: [...told], ballHits: [...ballHits], era, mode, ruleset };
 }
 /** The new host as matchHostCore.ts boots it: on resumeClocksOf's clocks, the state applied, the battle on (`pending`: the
  *  events left queued for its first broadcast). */
 function resumeOf(staged, { fallen = [] } = {}) {
-  const { state } = resumeStateFromRetained(staged.keyframe, 0, staged.latest, 500, fallen, [], staged.told);
+  const ballHits = process.env.COT_WR_CONTROL === 'nohits' ? null : staged.ballHits;
+  const { state } = resumeStateFromRetained(staged.keyframe, 0, staged.latest, 500, fallen, [], staged.told, ballHits);
   const fresh = makeFor(staged.mode, staged.ruleset)({ tick: state.tick, ...resumeClocksOf(state) });
   const applied = applyResumeState(fresh, state);
   const pending = fresh.authority.pendingEventCount;

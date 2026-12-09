@@ -353,7 +353,13 @@ function revivedSinceKeyframe(actor: MatchActor, state: HostResumeState, extrasT
 interface ResumeWindow {
   readonly told: ReadonlyMap<string, number>;
   readonly frameAtS: number;
+  /** The old host's Turbo Ball clocks at the frame where the replay dated them (ballClocksAtFrame), else absent. */
+  readonly ball?: BallClocks;
 }
+/** The ball's idle clock (`ballActiveAtS`) and its last touch (`lastBallTouchS`, the touches' cooldown), on the mode clock. */
+interface BallClocks { readonly activeAtS: number; readonly touchS: number | null }
+/** The events that set them (matchModes.ts: a shell's hit, a hull's ram, the idle reset, a goal's kick-off). */
+const BALL_CLOCK_KINDS: ReadonlySet<string> = new Set(['shot', 'ram', 'reset', 'goal']);
 const NO_WINDOW: ResumeWindow = { told: new Map(), frameAtS: Number.NaN };
 function resumeWindow(state: HostResumeState, checkpoint: NewModeCheckpoint, extrasTick: number, frameGapS: number): ResumeWindow {
   const elapsedS = checkpoint.mode?.elapsedS;
@@ -526,9 +532,11 @@ export function checkpointAtNewestFrame(checkpoint: NewModeCheckpoint, modeState
     if (ball && shownBall && ['x', 'y', 'z', 'vx', 'vy', 'vz'].every((key) => finiteNumber(shownBall[key])) && (shownBall.lastTouchId === null || typeof shownBall.lastTouchId === 'string')) {
       const changedHands = shownBall.lastTouchId !== ball.lastTouchId || score.alpha !== mode.score.alpha || score.bravo !== mode.score.bravo;
       ball = { x: shownBall.x as number, y: shownBall.y as number, z: shownBall.z as number, vx: shownBall.vx as number, vy: shownBall.vy as number, vz: shownBall.vz as number, lastTouchId: shownBall.lastTouchId as string | null };
-      if (changedHands) ballActiveAtS = Math.max(ballActiveAtS, mode.elapsedS);
+      if (known.ball) ballActiveAtS = known.ball.activeAtS;
+      else if (changedHands) ballActiveAtS = Math.max(ballActiveAtS, mode.elapsedS);
     }
-    next.objectives = { ...objectives, flags: objectives.flags.map(flagAtFrame), zones: objectives.zones.map((zone) => zoneAtFrame(zone, zones)), ball, ballActiveAtS,
+    const lastBallTouchS = ball && known.ball ? known.ball.touchS : objectives.lastBallTouchS;
+    next.objectives = { ...objectives, flags: objectives.flags.map(flagAtFrame), zones: objectives.zones.map((zone) => zoneAtFrame(zone, zones)), ball, ballActiveAtS, lastBallTouchS,
       ...(objectives.caches ? { caches: { ...objectives.caches, pickups: caches(objectives.caches.pickups) } } : {}) };
   }
   const line = mode.waves?.line, shownIndex = recordOf(view.line)?.index;
@@ -760,6 +768,7 @@ export function resumeStateFromRetained(
   fallen: readonly number[],
   destructionEvents: readonly DestructionLogEntry[] = [],
   respawns: readonly (readonly [id: string, tick: number])[] = [],
+  ballHits: readonly (readonly [kind: string, tick: number])[] | null = null,
 ): { state: HostResumeState; baseTick: number; baseAtMs: number } {
   // the extras stay the keyframe's, dated by its tick and battle clock, when a newer frame moves `tick` on (applyResumeState
   // ages them by the sim time between the two battle clocks)
@@ -780,6 +789,11 @@ export function resumeStateFromRetained(
     const respawned = respawns.filter(([id, tick]) => typeof id === 'string' && Number.isInteger(tick) && tick > keyframe.tick && tick <= latest.tick)
       .map(([id, tick]): [string, number] => [id, tick]);
     if (respawned.length) state.respawnTicks = respawned;
+    // the ball events the seat was told of in the window (none told is known too: the old host's ball sat idle)
+    if (ballHits) {
+      state.ballHitTicks = ballHits.filter(([kind, tick]) => BALL_CLOCK_KINDS.has(kind) && Number.isInteger(tick) && tick > keyframe.tick && tick <= latest.tick)
+        .map(([kind, tick]): [string, number] => [kind, tick]);
+    }
     state.frame = { ...state.frame, tick: latest.tick, serverTimeMs: latest.serverTimeMs, entities: [...rows.values()].sort((a, b) => a.entityId - b.entityId), destroyed: latest.destroyed, meta: latest.meta, modeStateJson: latest.modeStateJson,
       // the destruction log only grows: the newer frame's is the longer (destruction, docs/DESTRUCTION.md §8.3)
       destruction: (latest.destruction ?? []).length >= (state.frame.destruction ?? []).length ? latest.destruction : state.frame.destruction };
@@ -1125,7 +1139,7 @@ export const MAX_REPLAY_STEPS = 600;
 
 /** A replay's state at its keyframe (HostResumeState.replay): the keyframe's own rows, clocks and tick, nothing of the window. */
 function keyframeStateOf(state: HostResumeState, replay: HostResumeReplay): HostResumeState {
-  const { replay: _replay, revivedEntityIds: _revived, respawnTicks: _told, ...rest } = state;
+  const { replay: _replay, revivedEntityIds: _revived, respawnTicks: _told, ballHitTicks: _ballHits, ...rest } = state;
   return { ...rest, frame: replay.frame, tick: state.keyframeTick ?? state.tick, battleTimeMs: replay.battleTimeMs, battleS: replay.battleS };
 }
 
@@ -1145,6 +1159,42 @@ interface WindowReplayed {
   modeFromFrame: boolean;
   /** The play reached a verdict (the frame showed none: a replay is admitted only in play). */
   verdict: boolean;
+}
+
+/** A play event that sets the ball's clocks, named as the seat keeps it (matchClient.ts receiveEvents), else null. */
+function ballClockKindOf(event: { type?: unknown; kind?: unknown }): string | null {
+  if (event.type === 'mode_ball_hit') return event.kind === 'shot' || event.kind === 'ram' ? event.kind : null;
+  if (event.type === 'mode_ball_reset') return 'reset';
+  return event.type === 'mode_goal_scored' ? 'goal' : null;
+}
+
+/**
+ * The old host's Turbo Ball clocks at the frame (bot-turbo-anatomy-282), where the seat was told of ball events in the
+ * window that the play did not make at the same steps (another hand's strike moved the old host's ball, so a shell met it
+ * a tick sooner): the frame's ball carries neither clock, and the play's own were its own hits'. From the keyframe's
+ * clocks, each told event's at its step, on the battle clock the replay ends on exactly (`clocks[k]`, after step k): a
+ * shell's hit in the shells' phase, on the mode's clock of the step before (matchModes.ts tryHitBall); a ram on its step's,
+ * raising the idle clock on the next step (stepBall); the idle reset and a goal's kick-off on their step's. All of them
+ * only move the clocks on, so the newest of each kind decides. Absent where the seat kept no ball events (an older seat:
+ * the 275 reading, changedHands) or the play made the told ones itself (its own clocks are the old host's).
+ */
+function ballClocksAtFrame(state: HostResumeState, from: number, steps: number, clocks: readonly number[], playBall: ReadonlyMap<string, number>): BallClocks | undefined {
+  const objectives = state.modeCheckpoint?.mode?.objectives;
+  if (!state.ballHitTicks || !objectives?.ball || steps < 1) return undefined;
+  const told = new Map<string, number>();
+  for (const [kind, tick] of state.ballHitTicks) {
+    if (BALL_CLOCK_KINDS.has(kind) && Number.isInteger(tick)) told.set(kind, Math.max(told.get(kind) ?? 1, Math.min(steps, Math.max(1, tick - from))));
+  }
+  if (told.size === playBall.size && [...told].every(([kind, step]) => playBall.get(kind) === step)) return undefined;
+  let touchS = objectives.lastBallTouchS ?? null;
+  // the keyframe's clocks, a touch on its last step raised by the first step's
+  const dated = [objectives.ballActiveAtS, touchS ?? -Infinity];
+  for (const [kind, step] of told) {
+    if (kind === 'shot') dated.push(clocks[step - 1]!);
+    else if (kind === 'ram') { touchS = Math.max(touchS ?? -Infinity, clocks[step]!); if (step < steps) dated.push(clocks[step]!); }
+    else dated.push(clocks[step]!);
+  }
+  return { activeAtS: Math.max(...dated), touchS };
 }
 
 /**
@@ -1192,9 +1242,18 @@ function replayWindow(actor: MatchActor, state: HostResumeState, replay: HostRes
   const newest = new Map<number, number>();
   // the hulls the play's own mode stood up (its mode_respawn: a director's arrival, a respawn), which no take below makes again
   const playRevived = new Set<string>();
+  // the battle clock before each step and after it (the mode's clock: matchModes.ts step), and the play's own ball events
+  // by kind at their newest step, to date the ball's clocks where the seat was told of other ones (ballClocksAtFrame)
+  const clocks = [sim.battleS];
+  const playBall = new Map<string, number>();
   for (let step = 1; step <= replay.steps; step++) {
     sim.step({ dt, inputs: held });
-    for (const event of sim.eventsForViewer('')) if (event.type === 'mode_respawn' && typeof event.id === 'string') playRevived.add(event.id);
+    clocks.push(sim.battleS);
+    for (const event of sim.eventsForViewer('')) {
+      if (event.type === 'mode_respawn' && typeof event.id === 'string') playRevived.add(event.id);
+      const ballKind = ballClockKindOf(event);
+      if (ballKind) playBall.set(ballKind, step);
+    }
     // every seat heard the old host's events of the window
     sim.afterEventBroadcast();
     for (const row of rowsAt.get(step) ?? []) {
@@ -1224,7 +1283,8 @@ function replayWindow(actor: MatchActor, state: HostResumeState, replay: HostRes
     for (const [id, tick] of state.respawnTicks ?? []) {
       if (typeof id === 'string' && Number.isInteger(tick)) told.set(id, checkpoint.mode.elapsedS - (replay.steps - Math.min(replay.steps, Math.max(0, tick - from))) * dt);
     }
-    const known = { told, frameAtS: checkpoint.mode.elapsedS };
+    const ballClocks = ballClocksAtFrame(state, from, replay.steps, clocks, playBall);
+    const known = { told, frameAtS: checkpoint.mode.elapsedS, ...(ballClocks ? { ball: ballClocks } : {}) };
     // the hulls the old host revived in the window that the play's own mode did not (a seat's kill let its trickle or ring
     // bring one on; the rows stood it up, or show it killed again): named as the 275 reading names the keyframe's
     // (checkpointAfterRevives), so takeView takes each arrival up as made. One the play revived itself is the play's,
