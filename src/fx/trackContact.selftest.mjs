@@ -49,8 +49,17 @@ const oldDust = `{
 // the trail kinds and the dust flipbook's drawn core, as production declares them
 const [, TRAIL_DUST, TRAIL_POWDER] = source.match(/const TRAIL_DUST = (\d+), TRAIL_POWDER = (\d+);/).map(Number);
 const DUST_SPRITE_CORE = Number(source.match(/const DUST_SPRITE_CORE = ([0-9.]+);/)[1]);
+const [, DUST_POOL_DRAG, TRAIL_FORMED] = source.match(/const DUST_POOL_DRAG = ([0-9.]+), TRAIL_FORMED = ([0-9.]+);/).map(Number);
+// a trail puff is born formed: its set-back origin assumes the dust pool's own drag
+assert.equal(Number(readFileSync(new URL('./particles.ts', import.meta.url), 'utf8')
+  .match(/puffMaterial\(dustTex, false, ([0-9.]+),/)[1]), DUST_POOL_DRAG, 'bornFormed uses the dust pool drag');
+/** Where a puff stands when it shows (its age at the trail's lay: TRAIL_FORMED of its life), particleDisplace's law. */
+function shownAt(puff) {
+  const lead = TRAIL_FORMED * puff.life, k = DUST_POOL_DRAG, s = (1 - Math.exp(-k * lead)) / k;
+  return [puff.pos[0] + puff.vel[0] * s, puff.pos[1] + puff.vel[1] * s + 0.5 * puff.grav * lead * lead, puff.pos[2] + puff.vel[2] * s];
+}
 const recipes = functions(['col3', 'drySurfaceMultiplier', 'updateDustCameraCaps', 'updateDryDustColors',
-  'emitTrackKick', 'emitDryTrackWake', 'emitUpperTrackWake', 'emitTrackPowder', 'dryBornSize', 'powderBornSize']);
+  'emitTrackKick', 'emitDryTrackWake', 'emitUpperTrackWake', 'emitTrackPowder', 'dryBornSize', 'powderBornSize', 'bornFormed']);
 function recipeFixture(surface, ground, method = body('dust'), freeze = false, water = 0, media = false) {
   const emitted = [], marks = [], owners = new Set(), skirts = [], births = [];
   const clock = { t: 0 };
@@ -83,6 +92,7 @@ function recipeFixture(surface, ground, method = body('dust'), freeze = false, w
     stampTrackPrint: (pos, dir, wet = false, type = 0) => marks.push({ wet, type }),
     emitWetTrackDust: () => marks.push('wet-route'),
     fxTrails, trailSpacing, TRAIL_MAX_BIRTHS, TRAIL_DUST, TRAIL_POWDER, DUST_SPRITE_CORE, _trailP: new THREE.Vector3(),
+    DUST_POOL_DRAG, TRAIL_FORMED,
   };
   const api = compile(`let dustSizeCap=1, dustAlphaCap=1, dustColor0=0, dustColor1=0, dustAdmit=1, trailAgeS=0;
     ${recipes}
@@ -185,7 +195,8 @@ function verifyPowder(method = body('dust')) {
     assert.equal(fixture.owners.size, 1, 'same shared scratch, no per-event options allocation');
     assert.ok(fixture.marks.every(mark => mark.type === surface && !mark.wet));
     for (const puff of fixture.emitted) {
-      assert.equal(puff.pos[1], -3.13, 'ground, not hull-center height');
+      assert.ok(Math.abs(shownAt(puff)[1] - -3.13) < 1e-6, 'shows at the ground, not hull-center height');
+      assert.ok(Math.abs(puff.birthOffset + TRAIL_FORMED * puff.life) < 0.2, 'born formed: aged past the pool\'s alpha-in');
       assert.ok(puff.life <= .74 && puff.size1 <= 1.26 && puff.alpha <= .22, 'low restrained contact puff');
       assert.ok(puff.size1 > puff.size0, 'a powder puff grows from its birth');
       assert.ok(puff.vel[1] <= 1.15 && puff.grav < 0);

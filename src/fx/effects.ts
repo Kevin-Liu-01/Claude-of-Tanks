@@ -68,7 +68,7 @@ import { createDebrisChunks, makeChunkPiece, type DebrisChunks } from './debrisC
 import {
   armorHit, blastScale, columnPuff as mediaColumnPuff, exhaustPuff, exhaustSpacing, craterEjecta, dustSurge, fragmentStrike,
   groundBurst, HULL_EARTH_MIN_KG, isExplosive, kineticStrike, killDust, killFireball, muzzleBlast as mediaMuzzleBlast, partSpray, plateBurst,
-  smolderPuff as mediaSmolderPuff, trackSkirt, trackSkirtSpacing, waterBurst,
+  smolderPuff as mediaSmolderPuff, trackSkirt, trackSkirtReach, trackSkirtSpacing, waterBurst,
   type BlastContext,
 } from './blastRecipes.ts';
 import { createTrailCadence, TRAIL_MAX_BIRTHS, trailSpacing } from './trailCadence.ts';
@@ -668,7 +668,8 @@ export interface FxRuntime {
   ): void;
   impactDecalStats(): object;
   /** (dust-sheets-283) the media tier's track skirt: live and peak bodies, the cap, the last spread, refused births */
-  trackSkirtStats(): { live: number; peak: number; budget: number; spread: number; refused: number };
+  trackSkirtStats(): { live: number; peak: number; budget: number; spread: number; refused: number;
+    bornBy: number[]; refusedBy: number[] };
   /** (EF.10) compile the local light loop in or out (the preset decides; a cost A/B flips it). True when it changed. */
   setLocalLights(on: boolean): boolean;
   clearVehicleDecals(visual: FxDecalVisual): void;
@@ -6408,6 +6409,8 @@ function* createFxSteps(
   const SKIRT_BUDGET = 240;
   const skirtDeaths = new Float64Array(SKIRT_BUDGET);
   let skirtHead = 0, skirtCount = 0, skirtSpread = 1, skirtRefused = 0, skirtPeak = 0;
+  // births and refusals by the laying track's camera distance: [within 60 m, 60-120 m, beyond]
+  const skirtBornBy = [0, 0, 0], skirtRefusedBy = [0, 0, 0];
   timeShifts.on('trackSkirts', (delta) => { for (let i = 0; i < SKIRT_BUDGET; i++) skirtDeaths[i] += delta; });
   // the trail sources: each track's contact (skirt) and each engine's stack (exhaust), matched by place
   const TRAIL_SKIRT = 0, TRAIL_EXHAUST = 1;
@@ -6428,14 +6431,19 @@ function* createFxSteps(
     while (skirtCount > 0 && skirtDeaths[skirtHead] <= now) { skirtHead = (skirtHead + 1) % SKIRT_BUDGET; skirtCount--; }
     const spread = 1 + 1.5 * Math.max(0, skirtCount / SKIRT_BUDGET - 0.6) / 0.4;
     skirtSpread = spread;
-    const spacing = trackSkirtSpacing(intensity, k, distBoost(pos.x, gy, pos.z) * spread);
+    // (D4b) the bodies grow with the camera distance (trackSkirtReach: continuity on screen) and with the crowding
+    const camD = cam ? Math.sqrt(cam.position.distanceToSquared(_camV.set(pos.x, gy, pos.z))) : 0;
+    const grow = trackSkirtReach(camD) * spread;
+    const spacing = trackSkirtSpacing(intensity, k, grow);
     const n = fxTrails.step(TRAIL_SKIRT, pos.x, pos.z, now, spacing, 0, 3);
     const births = fxTrails.births;
     const kind = surface === 2 ? 'sand' : groundType === 'hard' ? 'concrete' : 'soil';
+    const band = camD < 60 ? 0 : camD < 120 ? 1 : 2;
     for (let i = 0; i < n; i++) {
-      if (skirtCount >= SKIRT_BUDGET) { skirtRefused += n - i; break; }
+      if (skirtCount >= SKIRT_BUDGET) { skirtRefused += n - i; skirtRefusedBy[band] += n - i; break; }
+      skirtBornBy[band]++;
       const ageS = births[i * 3 + 2];
-      const life = trackSkirt(blast, births[i * 3], gy, births[i * 3 + 1], dir.x, dir.z, intensity, kind, k, -ageS, spread);
+      const life = trackSkirt(blast, births[i * 3], gy, births[i * 3 + 1], dir.x, dir.z, intensity, kind, k, -ageS, grow);
       skirtDeaths[(skirtHead + skirtCount) % SKIRT_BUDGET] = now - ageS + life;
       skirtCount++;
       if (skirtCount > skirtPeak) skirtPeak = skirtCount;
@@ -6462,6 +6470,19 @@ function* createFxSteps(
   const _trailP = new THREE.Vector3();
   function dryBornSize(intensity: number): number { return 1.1 + 0.3 * intensity; }
   function powderBornSize(intensity: number): number { return 0.45 + 0.2 * intensity; }
+  // A trail body is born formed: the dust pool fades a puff in over the first 12 % of its life (0.4-0.7 s of a wake
+  // puff: 3-5 m behind a hull at speed, a gap at the track), so a trail's puff is born TRAIL_FORMED of its life early,
+  // its origin set back by the pool's own drift over that time (particles.ts particleDisplace at the dust pool's drag),
+  // and shows at full strength at its trail's place when the trail lays it.
+  const DUST_POOL_DRAG = 1.4, TRAIL_FORMED = 0.12;
+  function bornFormed(o: typeof _puffO): void {
+    const lead = TRAIL_FORMED * o.life;
+    const s = (1 - Math.exp(-DUST_POOL_DRAG * lead)) / DUST_POOL_DRAG;
+    o.pos[0] -= o.vel[0] * s;
+    o.pos[1] -= o.vel[1] * s + 0.5 * o.grav * lead * lead;
+    o.pos[2] -= o.vel[2] * s;
+    o.birthOffset = -(trailAgeS + lead);
+  }
 
   let dustSizeCap = 1;
   let dustAlphaCap = 1;
@@ -6525,7 +6546,7 @@ function* createFxSteps(
     }
     _puffO.alpha = (0.28 + 0.28 * intensity) * kickRate * dustAdmit * dustAlphaCap;
     _puffO.grav = -1.2;
-    _puffO.birthOffset = -trailAgeS;
+    bornFormed(_puffO);
     particles.emit('dust', _puffO);
     // the debris chunks keep their old rate (a kick's coin toss times its own)
     if (groundType === 'hard' || rng() >= kickRate * 0.55) return;
@@ -6584,7 +6605,7 @@ function* createFxSteps(
       : 0.26 + 0.36 * intensity;
     _puffO.alpha = Math.min(maxAlpha, baseAlpha * alphaVariation * 1.18) * dustAdmit * dustAlphaCap;
     _puffO.grav = -0.10;
-    _puffO.birthOffset = -trailAgeS;
+    bornFormed(_puffO);
     particles.emit('dust', _puffO);
   }
 
@@ -6638,7 +6659,7 @@ function* createFxSteps(
     col3(snow ? 0xb2c1cd : 0xa28f6d, _puffO.col1);
     _puffO.alpha = (0.1 + intensity * 0.12) * dustAlphaCap;
     _puffO.grav = snow ? -0.65 : -1.8;
-    _puffO.birthOffset = -trailAgeS;
+    bornFormed(_puffO);
     particles.emit('dust', _puffO);
   }
 
@@ -6663,7 +6684,7 @@ function* createFxSteps(
     col3(0x8a876f, _puffO.col1);
     _puffO.alpha = Math.min(0.56, 0.34 + 0.34 * intensity) * dustAdmit * dustAlphaCap;
     _puffO.grav = -0.06;
-    _puffO.birthOffset = -trailAgeS;
+    bornFormed(_puffO);
     particles.emit('dust', _puffO);
   }
 
@@ -8299,7 +8320,8 @@ function* createFxSteps(
     /** (dust-sheets-283) the media tier's track skirt: bodies alive now and at most since the last reset, the cap, the
      *  crowding spread of the last body laid, and the births the cap refused (each a gap in a trail) */
     trackSkirtStats() {
-      return { live: skirtCount, peak: skirtPeak, budget: SKIRT_BUDGET, spread: skirtSpread, refused: skirtRefused };
+      return { live: skirtCount, peak: skirtPeak, budget: SKIRT_BUDGET, spread: skirtSpread, refused: skirtRefused,
+        bornBy: [...skirtBornBy], refusedBy: [...skirtRefusedBy] };
     },
     setLocalLights(on: boolean) { return setLocalLightsCompiled(on); },
 
@@ -8833,6 +8855,7 @@ function* createFxSteps(
       strikeDust.clear();
       landingGround.clear();
       skirtHead = 0; skirtCount = 0; skirtSpread = 1; skirtRefused = 0; skirtPeak = 0;
+      skirtBornBy.fill(0); skirtRefusedBy.fill(0);
       fxTrails.reset();
       lastBlast.structureId = -1;
       lastGroundBlast.craterId = -1;

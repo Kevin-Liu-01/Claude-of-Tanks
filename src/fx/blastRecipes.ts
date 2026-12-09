@@ -1498,8 +1498,20 @@ function skirtScale(intensity: number, k: number, dk: number): number {
   return (0.7 + 0.6 * intensity) * Math.pow(Math.max(0.05, k), 0.25) * dk;
 }
 
+// (dust-sheets-283, D4b) continuity is a property of the screen: past SKIRT_SCREEN_NEAR_M from the camera a newborn body
+// keeps the drawn size it has there (it grows with the distance), so a far hull's trail stays as continuous on screen
+// while it lays fewer, larger bodies, and the skirt budget goes to the trails near the camera. The 14v14 desert opening
+// (every hull on the move at once) refused 316 births of the trails within 60 m of the camera while the bodies kept
+// their size to 90 m.
+const SKIRT_SCREEN_NEAR_M = 50;
+/** A skirt body's growth with its distance from the camera (m): 1 near, the distance over SKIRT_SCREEN_NEAR_M beyond. */
+export function trackSkirtReach(camDistM: number): number {
+  return Math.max(1, camDistM / SKIRT_SCREEN_NEAR_M);
+}
+
 /** The even spacing (m) between one track's skirt bodies: the trails' continuity law (trailSpacing) on the visible core
- *  of the smallest newborn body (its height: the card's narrow side). */
+ *  of the smallest newborn body (its height: the card's narrow side). `dk`: the bodies' growth (trackSkirtReach times the
+ *  caller's crowding spread), the same factor trackSkirt sizes them by. */
 export function trackSkirtSpacing(intensity: number, k: number, dk: number): number {
   return trailSpacing(SKIRT_SIZE0 * skirtScale(intensity, k, dk) * SKIRT_BORN * SKIRT_CORE);
 }
@@ -1511,12 +1523,13 @@ export function trackSkirtSpacing(intensity: number, k: number, dk: number): num
  * spray and powder are the battle's). Returns the body's life (s): the caller retires its count of live bodies by it.
  */
 export function trackSkirt(C: BlastContext, x: number, gy: number, z: number, dx: number, dz: number, intensity: number,
-  surface: SurfaceKind, k: number, bo: number, spread = 1): number {
+  surface: SurfaceKind, k: number, bo: number, grow = 1): number {
   const L = surfaceLook(surface);
   const R = C.rand;
   const m = C.m;
-  // `spread`: the caller's crowding factor (bigger bodies at a wider spacing, trackSkirtSpacing's same factor)
-  const dk = C.distBoost(x, gy, z) * spread;
+  // `grow`: the caller's size factor, trackSkirtSpacing's same (trackSkirtReach with the camera distance, times its
+  // crowding spread: bigger bodies at a wider spacing)
+  const dk = grow;
   const dl = Math.hypot(dx, dz) || 1;
   const fx = dx / dl, fz = dz / dl;
   const back = 0.6 + R() * 1.0;
