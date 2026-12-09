@@ -88,15 +88,18 @@ consumable's `--hud-seat-x/-y`, ...). Tablets keep their layout.
 `src/ui/touchThumbZones.selftest.mjs` checks these rules on four phone screens and four kits (standard, Turbo Ball, Sword
 Tanks, drone).
 
-The phone controller (docs/PHONE-CONTROLLER.md "Controls") keeps its five zones. Two things moved:
+The phone controller (docs/PHONE-CONTROLLER.md "Controls") changed too:
 
 - The sight's keys go on an arc round FIRE with the same planner (`padLayout.ts` `padGunSeats`): the first straight over
   FIRE, then toward the sight's middle and round under it, nearest first: the scope, the lock, the look, the zoom. The
   lock came from the top of the right column, the longest reach from FIRE. The reticle moves to the sight's free part.
-- Pause and Menu move from the top strip's right corner to its middle. In the corner they stood where the fire thumb
-  reaches for the right column.
+- The top strip goes: Pause stands in the drive pad's top corner and Options in the sight's, and the link shows a chip
+  only when it is bad. The deck leaves the middle for the right edge or the sight's bottom (on trial), so both pads
+  widen. Column and deck keys draw a narrow plate inside a full-cell hit box, and wear the badge and shell hues.
 
-`src/pad/padLayout.selftest.mjs` checks the arc on three sights, both hands and every mode.
+`src/pad/padLayout.selftest.mjs` checks the arc on three sights, both hands, every mode and both deck places, with
+FIRE's keys clear of Options' hit box; `src/ui/tokens/shellColours.selftest.mjs` checks the shell hues against the badge,
+accent and danger hues in every colour-vision view.
 
 ## Receipts
 
@@ -112,7 +115,10 @@ serves another tree, such as a base checkout for the before frames and the contr
 - `tools/pad-hit-areas.browser.mjs`: the phone controller's keys and FIRE on a paired phone in a live battle, landscape
   and portrait: hit boxes of at least 56 px, centres their own, a real touch in each ring presses its key, FIRE's collar
   fires, a drag deep in the sight still aims. `--mode=sword_tanks` checks that mode's panel (a wider shell deck, a narrower
-  sight). `--root=<checkout>` serves another tree; a base checkout fails the ring.
+  sight). `--root=<checkout>` serves another tree; a base checkout fails the ring. No two hit boxes overlap.
+  `--deck=edge|row` picks the deck's place; `--areas-from=<report>` fails a pad smaller than in an earlier run's report.
+- `tools/pad-key-hues.browser.mjs`: `/pad` stills in each colour-vision view and deck place, read from drawn pixels:
+  each key's glyph is drawn in its own hue, at 3:1 on its plate, and its word at 4.5:1. `--control=ink` must fail.
 - `tools/pad-turret-follow.browser.mjs`: a right flick on `/pad` and on the battle's touch aim pad (a turreted hull and a
   casemate), read every drawn frame
   from the camera and the gun (`rig_gun` to `rig_muzzle`). The gun never trails the view by more than the cap, its world
