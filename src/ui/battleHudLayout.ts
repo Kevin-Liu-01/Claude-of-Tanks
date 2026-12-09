@@ -1181,7 +1181,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
     // "observe" share)
     if (scanParts) {
       scanParts = false;
-      observe('.cot-vehicle-status,.cot-net,.cot-aim-warning,.cot-sixth,.cot-alert,.cot-ear,.cot-minimap,.cot-dp,.cot-drive,.cot-vehicle-controls,.cot-spec,.cot-top,.cot-pips,.cot-mode-status,.cot-prebattle,.cot-prebattle-rules,.cot-touch .mobile-chrome,.cot-shells,.cot-touch .autoaim,.cot-touch .joy,.cot-touch .fire.alt');
+      observe('.cot-vehicle-status,.cot-net,.cot-aim-warning,.cot-sixth,.cot-alert,.cot-ear,.cot-minimap,.cot-dp,.cot-drive,.cot-vehicle-controls,.cot-spec,.cot-top,.cot-pips,.cot-mode-status,.cot-prebattle,.cot-prebattle-rules,.cot-touch .mobile-chrome,.cot-shells,.cot-touch .autoaim,.cot-touch .freelook,.cot-touch .joy,.cot-touch .fire.alt');
       observe('.cot-si-toasthost,.cot-room-chat,.cot-kill-lane,.cot-medal-toasts,.cot-si-cardhost,.cot-si-log', true);
       // The multiplayer v2 network strip (src/ui/multiplayerStatus.ts) lives outside the HUD root; it
       // asks for a relayout when it mounts, and the lanes seat it in the corner row (networkCornerRight).
@@ -1556,8 +1556,8 @@ export function installBattleHudLayout(root: HTMLElement): void {
       // mobile-controls-283 (Kevin 2026-12-08: "make they layout a lot cleaner ... move the buttons for stuff into better
       // places"): the phone's thumb zones (touchThumbZones.ts). The right thumb's arc round FIRE seats the mode's moves
       // first (the jump, Turbo, the air spin: 275 had them on the left edge, under the driving thumb), a seat kept for a
-      // heavy move, then the ammunition, AUTO AIM and SCOPE; the left thumb's arc round the stick seats survival (the
-      // items, then the smoke). The systems stand on the right cluster (the floor below).
+      // heavy move, then the ammunition, AUTO AIM and SCOPE; the left thumb's arc round the stick seats FREE LOOK, then
+      // survival (the items, then the smoke). The systems stand on the right cluster (the floor below).
       const fireBox = read('.cot-touch.on .fire:not(.alt)'), stickBox = read('.cot-touch.on .joy');
       const shownNode = (selector: string) => !!hudQuery<HTMLElement>(selector)?.checkVisibility?.({ checkVisibilityCSS: true });
       const itemNodes = [...(hudQuery<HTMLElement>('.cot-cons')?.children ?? [])].filter((node) => (node as HTMLElement).checkVisibility?.()) as HTMLElement[];
@@ -1572,6 +1572,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
         const zones = planThumbZones({
           width, height, safe: inset, fire: box(fireBox) ?? fallbackFire, stick: box(stickBox) ?? fallbackStick, tile,
           ammo: !!ammo && shownNode('.cot-shell.sel'), autoAim: shownNode('.cot-touch.on .autoaim'), scope: shownNode('.cot-touch.on .scope'),
+          freeLook: shownNode('.cot-touch.on .freelook'),
           moves: moveNodes.length, keepHeavySeat: hudQuery<HTMLElement>('.cot-mode-status')?.dataset.mode === 'sword_tanks',
           survival: itemNodes.length + (smokeShown ? 1 : 0), avoid,
         });
@@ -1580,17 +1581,18 @@ export function installBattleHudLayout(root: HTMLElement): void {
           setBodyVar(`--hud-${name}-x`, c ? `${Math.round(c.x)}px` : '');
           setBodyVar(`--hud-${name}-y`, c ? `${Math.round(c.y)}px` : '');
         };
-        at('ammo', zones.ammo); at('autoaim', zones.autoAim); at('scope', zones.scope); at('heavy', zones.heavySeat);
+        at('ammo', zones.ammo); at('autoaim', zones.autoAim); at('scope', zones.scope); at('freelook', zones.freeLook); at('heavy', zones.heavySeat);
         const moveSeat = (name: string) => zones.moves[moveNodes.indexOf(name as typeof moveNodes[number])];
         at('jump', moveSeat('jump')); at('turbo', moveSeat('turbo')); at('spin', moveSeat('air-spin'));
         itemNodes.forEach((node, i) => { setStyle(node, '--hud-seat-x', zones.survival[i] ? `${Math.round(zones.survival[i].x)}px` : '');
           setStyle(node, '--hud-seat-y', zones.survival[i] ? `${Math.round(zones.survival[i].y)}px` : ''); });
         at('smoke', smokeShown ? zones.survival[itemNodes.length] : null);
-        const leftSeats = zones.survival.map((c) => c.y - tile / 2);
+        const leftSeats = [...zones.survival.map((c) => c.y - tile / 2), ...(zones.freeLook ? [zones.freeLook.y - 28] : [])];
         survivalTop = short ? height : Math.min(height, ...leftSeats);
         // (a portrait phone's speedometer stands over the left arc)
         setBodyVar('--hud-drive-bottom', short || survivalTop >= height ? '' : `${Math.round(height - survivalTop + 8)}px`);
-        if (short) leftInset = Math.ceil(Math.max(stickBox?.right ?? 0, ...zones.survival.map((c) => c.x + tile / 2)) + 8);
+        if (short) leftInset = Math.ceil(Math.max(stickBox?.right ?? 0, ...zones.survival.map((c) => c.x + tile / 2),
+          zones.freeLook ? zones.freeLook.x + 28 : 0) + 8);
       }
       let shown = 0;
       for (const node of systemsElement.children) {
@@ -2334,7 +2336,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
       }
       let fits = bannerTop + bounds.height <= height - 8;
       for (const selector of ['.cot-vehicle-controls', '.cot-shells', '.cot-dp', '.cot-minimap',
-        '.cot-touch.on .joy', '.cot-touch.on .autoaim', '.cot-touch.on .scope', '.cot-touch.on .fire', '.cot-cons']) {
+        '.cot-touch.on .joy', '.cot-touch.on .autoaim', '.cot-touch.on .scope', '.cot-touch.on .freelook', '.cot-touch.on .fire', '.cot-cons']) {
         const box = read(selector);
         if (box && crosses(box) && bannerTop < box.bottom + 8 && bannerTop + bounds.height > box.top - 8) fits = false;
       }

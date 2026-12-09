@@ -1963,6 +1963,8 @@
   "touch.autoAimAria": "Activar/desactivar apuntado automático",
   "touch.scope": "Mira",
   "touch.scopeAria": "Activar/desactivar modo francotirador",
+  "touch.freeLook": "Vista libre",
+  "touch.freeLookAria": "Mirar alrededor sin girar el cañón",
   "touch.consumable": "Consumible",
   "touch.muted": "Silenciado",
   "touch.aimAria": "Zona táctil de apuntado",

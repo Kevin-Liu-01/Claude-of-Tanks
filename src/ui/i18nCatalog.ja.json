@@ -1963,6 +1963,8 @@
   "touch.autoAimAria": "自動照準を切り替え",
   "touch.scope": "スコープ",
   "touch.scopeAria": "狙撃モードを切り替え",
+  "touch.freeLook": "フリールック",
+  "touch.freeLookAria": "砲を回さずに見回す",
   "touch.consumable": "消耗品",
   "touch.muted": "消音中",
   "touch.aimAria": "モバイル用照準操作エリア",

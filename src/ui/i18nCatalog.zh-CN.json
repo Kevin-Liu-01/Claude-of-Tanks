@@ -2054,6 +2054,8 @@
   "touch.autoAimAria": "切换自动瞄准",
   "touch.scope": "狙击镜",
   "touch.scopeAria": "切换狙击模式",
+  "touch.freeLook": "自由视角",
+  "touch.freeLookAria": "环顾四周而不转动火炮",
   "touch.consumable": "消耗品",
   "touch.muted": "已静音",
   "touch.aimAria": "移动端瞄准区",
