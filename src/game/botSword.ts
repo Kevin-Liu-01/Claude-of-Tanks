@@ -155,9 +155,12 @@ export function swordDrive(bot: SwordBotHull, target: SwordBotHull, out: { throt
   const dx = px - s.pos.x, dz = pz - s.pos.z, dist = detMath.hypot(dx, dz);
   const error = wrapPi(detMath.atan2(dx, dz) - s.yaw);
   out.steer = Math.max(-1, Math.min(1, error * 2.5));
-  // run in, then slow to a pace the hull can turn at (a joust at 20 m/s passes in half a second and swings wide)
-  const pace = Math.max(BOT_SWORD.closePaceMps, Math.min(BOT_SWORD.runPaceMps, dist * BOT_SWORD.paceGain))
-    * (Math.abs(error) > 1.2 ? 0.6 : 1);
+  // run in, then slow to a pace the hull can turn at (a joust at 20 m/s passes in half a second and swings wide); turned
+  // away, a pivot until it faces the point (sword-combos-283: at 0.6 of the run pace a pair parted by a pass held 17 m/s
+  // at full lock, arced 140 m apart and met again only to pass, 80 s on the pinned sweep's start 0 seed 2; at the close
+  // pace the pair circled 30 m apart, each a quarter turn off the other's stern)
+  const pace = Math.abs(error) > 1.2 ? BOT_SWORD.alongsidePaceMps
+    : Math.max(BOT_SWORD.closePaceMps, Math.min(BOT_SWORD.runPaceMps, dist * BOT_SWORD.paceGain));
   out.throttle = s.speed > pace + 2 ? 0 : 1;
   out.brake = s.speed > pace + 5;
 }
@@ -192,10 +195,11 @@ export const BOT_SWORD_COMBOS: readonly (readonly string[])[] = Object.freeze([
 
 /** (sword-combos-283 rule 9; owner: combos pay "if you know them well enough") The combos a bot from `finishSkill` plays:
  *  the stance's that pay, by the duel traces (sabre, per landing: an opening swipe 420, the held beat's overhead 430 and
- *  cross 470 and the rising cut's 0.82 against an immediate slash 220, a chop 300, a lunge 220). The slow chop, the
- *  slash and the costly whirl and thrust finishers are left to the lower tiers, which play the whole table. */
+ *  cross 470, against an immediate slash 220, a chop 300, a lunge 220; the rising cut landed one press in four), with
+ *  the side cuts for its variety. The slow chop, the lone slash, the rising cut and the costly whirl and thrust finishers
+ *  are left to the lower tiers, which play the whole table. */
 export const BOT_SWORD_SKILLED_COMBOS: readonly (readonly string[])[] = Object.freeze([
-  Object.freeze(['L~LH', 'LH', 'LL~H', 'lL', 'L~LH', 'LH']),
+  Object.freeze(['L~LH', 'LL~H', 'lL', 'L~LH', 'rL']),
   Object.freeze(['LLL', 'lLL', 'rLL', 'L~LL', 'LH']),
   Object.freeze(['L~LH', 'LL~H', 'lLH', 'rLH', 'LH']),
 ]);
