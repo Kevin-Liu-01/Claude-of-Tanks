@@ -72,6 +72,7 @@ import {
   type BlastContext,
 } from './blastRecipes.ts';
 import { createTrailCadence, TRAIL_MAX_BIRTHS, trailSpacing } from './trailCadence.ts';
+import { createSkirtBudget, skirtBand } from './skirtBudget.ts';
 import { craterWobblePhases, type TerrainDeformation } from '../sim/terrainDeformation.ts';
 import { mapCratersOn } from '../world/mapCraters.ts';
 import { registerGroundKeyLight } from '../engine/groundKeyLights.ts';
@@ -6411,42 +6412,11 @@ function* createFxSteps(
   // dust-sheets-283: the count retires each body at its own death (its recipe's life), not a fixed 6 s window, and
   // trackSkirtStats() reports the live count, the spread and any birth the cap refused (a refused birth is a gap).
   const SKIRT_BUDGET = 240;
-  // dust-sheets-283 (D4c): every live body's record, so the cap can choose who loses. At the cap a birth evicts the body
-  // with the lowest screen importance (its opacity over its own peak, times min(1, 60 m / its camera distance): oldest,
-  // most faded and farthest first) instead of being refused, so a hull near the camera never loses its trail to hulls
-  // that spawned first. A birth within 60 m always takes a place; a farther one only from a body that matters less.
-  const SKIRT_NEAR_M = 60;
-  const skDeath = new Float64Array(SKIRT_BUDGET), skBirth = new Float64Array(SKIRT_BUDGET);
-  const skLife = new Float32Array(SKIRT_BUDGET), skFadeIn = new Float32Array(SKIRT_BUDGET);
-  const skFadeOut = new Float32Array(SKIRT_BUDGET), skDens = new Float32Array(SKIRT_BUDGET);
-  const skX = new Float32Array(SKIRT_BUDGET), skZ = new Float32Array(SKIRT_BUDGET);
-  const skSlot = new Int32Array(SKIRT_BUDGET).fill(-1), skBand = new Uint8Array(SKIRT_BUDGET);
-  let skirtSpread = 1, skirtRefused = 0, skirtPeak = 0, skirtEvicted = 0, skirtLiveAt = NaN, skirtLiveN = 0;
-  // births, refusals and evictions by camera distance [within 60 m, 60-120 m, beyond] (an eviction's band is the evicted
-  // body's at its eviction); evictions within 60 m of a body still above 30 % of its own peak opacity are counted apart
-  const skirtBornBy = [0, 0, 0], skirtRefusedBy = [0, 0, 0], skirtEvictedBy = [0, 0, 0], skirtLiveBy = [0, 0, 0];
-  let skirtEvictedNearLit = 0;
-  // the evicted bodies' opacity at eviction, by band: over their own peak and absolute (receipts; the last 512 each)
-  const skirtEvictAlpha: [number, number, number][] = [];
-  timeShifts.on('trackSkirts', (delta) => {
-    for (let i = 0; i < SKIRT_BUDGET; i++) { skDeath[i] += delta; skBirth[i] += delta; }
-    skirtLiveAt = NaN;
-  });
-  const smooth01 = (x: number): number => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
-  /** a body's opacity over its own peak at `now` (the media's fade-in over its first seconds, the fade-out's erosion) */
-  function skirtShown(i: number, now: number, young: boolean): number {
-    const age = now - skBirth[i], t = age / Math.max(1e-3, skLife[i]);
-    const fin = young && age < skFadeIn[i] ? 1 : smooth01(age / Math.max(1e-3, skFadeIn[i]));
-    return fin * (1 - smooth01((t - skFadeOut[i]) / Math.max(1e-3, 1 - skFadeOut[i])));
-  }
-  function skirtLiveCount(now: number): number {
-    if (now === skirtLiveAt) return skirtLiveN;
-    let n = 0;
-    skirtLiveBy.fill(0);
-    for (let i = 0; i < SKIRT_BUDGET; i++) if (skDeath[i] > now) { n++; skirtLiveBy[skBand[i]]++; }
-    skirtLiveAt = now; skirtLiveN = n;
-    return n;
-  }
+  // dust-sheets-283 (D4c): at the cap a birth evicts the body that matters least on screen (skirtBudget.ts), so a hull
+  // near the camera never loses its trail to hulls that spawned first; the evicted body's media puff ends at once
+  const skirts = createSkirtBudget(SKIRT_BUDGET);
+  let skirtSpread = 1;
+  timeShifts.on('trackSkirts', (delta) => skirts.shift(delta));
   // the trail sources: each track's contact (skirt) and each engine's stack (exhaust), matched by place
   const TRAIL_SKIRT = 0, TRAIL_EXHAUST = 1;
   // an engine's billow bursts (exhaust): the rate while one lasts, a rise of the load that starts one, how long it lasts
@@ -6462,8 +6432,7 @@ function* createFxSteps(
     const cam = engineCtx && engineCtx.camera;
     if (cam && cam.position.distanceToSquared(_camV.set(pos.x, gy, pos.z)) > 260 * 260) return;
     const now = particles.getTime();
-    const live = skirtLiveCount(now);
-    const spread = 1 + 1.5 * Math.max(0, live / SKIRT_BUDGET - 0.6) / 0.4;
+    const spread = 1 + 1.5 * Math.max(0, skirts.live(now) / SKIRT_BUDGET - 0.6) / 0.4;
     skirtSpread = spread;
     // (D4b) the bodies grow with the camera distance (trackSkirtReach: continuity on screen) and with the crowding
     const camD = cam ? Math.sqrt(cam.position.distanceToSquared(_camV.set(pos.x, gy, pos.z))) : 0;
@@ -6472,37 +6441,16 @@ function* createFxSteps(
     const n = fxTrails.step(TRAIL_SKIRT, pos.x, pos.z, now, spacing, 0, 3);
     const births = fxTrails.births;
     const kind = surface === 2 ? 'sand' : groundType === 'hard' ? 'concrete' : 'soil';
-    const band = camD < SKIRT_NEAR_M ? 0 : camD < 2 * SKIRT_NEAR_M ? 1 : 2;
-    const reachOf = (d: number): number => Math.min(1, SKIRT_NEAR_M / Math.max(1, d));
-    for (let b = 0; b < n; b++) {
-      // a free place, else the live body that matters least on screen now
-      let at = -1, low = Infinity;
-      for (let i = 0; i < SKIRT_BUDGET; i++) {
-        if (!(skDeath[i] > now)) { at = i; break; }
-        const d = cam ? Math.hypot(cam.position.x - skX[i], cam.position.z - skZ[i]) : 0;
-        const w = skirtShown(i, now, true) * reachOf(d);
-        if (w < low) { low = w; at = i; }
-      }
-      if (skDeath[at] > now) {
-        if (band > 0 && low >= reachOf(camD)) { skirtRefused += n - b; skirtRefusedBy[band] += n - b; break; }
-        const d = cam ? Math.hypot(cam.position.x - skX[at], cam.position.z - skZ[at]) : 0;
-        const eb = d < SKIRT_NEAR_M ? 0 : d < 2 * SKIRT_NEAR_M ? 1 : 2;
-        const rel = skirtShown(at, now, false);
-        skirtEvicted++; skirtEvictedBy[eb]++;
-        if (eb === 0 && rel > 0.3) skirtEvictedNearLit++;
-        if (skirtEvictAlpha.length >= 512) skirtEvictAlpha.shift();
-        skirtEvictAlpha.push([eb, rel, rel * skDens[at]]);
-        if (vol && skSlot[at] >= 0) vol.retire(skSlot[at], skBirth[at]);
-      } else skirtLiveN++;
-      skirtBornBy[band]++;
-      const ageS = births[b * 3 + 2];
+    const camX = cam ? cam.position.x : pos.x, camZ = cam ? cam.position.z : pos.z;
+    for (let i = 0; i < n; i++) {
+      const at = skirts.admit(now, camX, camZ, camD);
+      if (at < 0) continue;
+      if (vol && skirts.evictSlot >= 0) vol.retire(skirts.evictSlot, skirts.evictBirth);
+      const ageS = births[i * 3 + 2];
       mediaSlot = -1;
-      const life = trackSkirt(blast, births[b * 3], gy, births[b * 3 + 1], dir.x, dir.z, intensity, kind, k, -ageS, grow);
+      const life = trackSkirt(blast, births[i * 3], gy, births[i * 3 + 1], dir.x, dir.z, intensity, kind, k, -ageS, grow);
       const m = blast.m;
-      skBirth[at] = now + m.birthOffset; skDeath[at] = skBirth[at] + life; skLife[at] = life;
-      skFadeIn[at] = m.fadeIn; skFadeOut[at] = m.fadeOut; skDens[at] = m.density;
-      skX[at] = m.x; skZ[at] = m.z; skSlot[at] = mediaSlot; skBand[at] = band;
-      if (skirtLiveN > skirtPeak) skirtPeak = skirtLiveN;
+      skirts.fill(at, now + m.birthOffset, life, m.fadeIn, m.fadeOut, m.density, m.x, m.z, mediaSlot, skirtBand(camD));
     }
   }
 
@@ -8378,11 +8326,8 @@ function* createFxSteps(
      *  evicted for newer ones, by camera distance band */
     trackSkirtStats() {
       const now = particles.getTime();
-      const live = skirtLiveCount(now);
-      return { now, live, peak: skirtPeak, budget: SKIRT_BUDGET, spread: skirtSpread, refused: skirtRefused,
-        evicted: skirtEvicted, evictedNearLit: skirtEvictedNearLit, bornBy: [...skirtBornBy],
-        refusedBy: [...skirtRefusedBy], evictedBy: [...skirtEvictedBy], liveBy: [...skirtLiveBy],
-        evictAlpha: skirtEvictAlpha.map((e) => [e[0], +e[1].toFixed(3), +e[2].toFixed(3)] as [number, number, number]) };
+      return { now, live: skirts.live(now), budget: SKIRT_BUDGET, spread: skirtSpread, liveBy: [...skirts.liveBy],
+        ...skirts.stats() };
     },
     setLocalLights(on: boolean) { return setLocalLightsCompiled(on); },
 
@@ -8915,9 +8860,7 @@ function* createFxSteps(
       stageLedger.reset();
       strikeDust.clear();
       landingGround.clear();
-      skDeath.fill(0); skSlot.fill(-1); skirtLiveAt = NaN; skirtLiveN = 0;
-      skirtSpread = 1; skirtRefused = 0; skirtPeak = 0; skirtEvicted = 0; skirtEvictedNearLit = 0;
-      skirtBornBy.fill(0); skirtRefusedBy.fill(0); skirtEvictedBy.fill(0); skirtLiveBy.fill(0); skirtEvictAlpha.length = 0;
+      skirts.reset(); skirtSpread = 1;
       fxTrails.reset();
       lastBlast.structureId = -1;
       lastGroundBlast.craterId = -1;
