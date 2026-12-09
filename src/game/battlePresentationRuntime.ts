@@ -189,6 +189,8 @@ interface BattlePresentationRuntimeOptions {
   getLodBias?(): number;
   /** Sword Tanks' drawn moves (sword-combos-283; game/swordMovePresenter.ts): stepped each frame, a tank's pose read. */
   swordMoves?: SwordMovePresenter | null;
+  /** (sword-combos-283) The hit streak's flare (fx/swordStreakFlare.ts): advanced by the frame, still while paused. */
+  swordFlare?: { update(dtS: number): void } | null;
 }
 
 /** Degrees to radians (a Sword Tanks move's pose is in degrees). */
@@ -213,6 +215,7 @@ export function createBattlePresentationRuntime({
   getExtraViews,
   getLodBias,
   swordMoves = null,
+  swordFlare = null,
 }: BattlePresentationRuntimeOptions): BattlePresentationRuntime {
   // A tank outside a generous camera guard band cannot contribute a visible
   // articulated pose. Keep authoritative state and FX at their existing
@@ -703,6 +706,7 @@ export function createBattlePresentationRuntime({
     update(dtFrame, presentationAlpha = 1) {
       // Sword Tanks (sword-combos-283): the moves played online advance by the frame before any blade is drawn
       if (game.phase === 'battle' && game.ruleset?.sword) swordMoves?.frame(dtFrame ?? 0);
+      swordFlare?.update(dtFrame ?? 0);
       const fx = getFx();
       const world = getWorld();
       const spotState = spotting();

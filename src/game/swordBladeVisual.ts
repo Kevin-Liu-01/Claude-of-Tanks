@@ -13,7 +13,7 @@ import { bladeMount } from '../sim/bladeMount.ts';
 import type { SwordRules } from '../sim/swordRules.ts';
 import type { ArmorModel } from '../sim/armor.ts';
 import { fitSwordBlade, type FittedSwordBlade } from '../fx/swordBladeModel.ts';
-import { swordStreakLook } from './swordStreakLook.ts';
+import { swordStreakLook } from '../fx/swordStreakLook.ts';
 
 export const SWORD_EDGE_ALLY = 0x6fe887;
 export const SWORD_EDGE_ENEMY = 0xf26a62;
@@ -52,6 +52,15 @@ export interface DrawnSwordMove {
   readonly windupS?: number;
   /** The hull's hit streak (sim/swordMoves.ts SwordMoveState.streak): its ribbon runs longer and hotter with it. */
   readonly streak?: number;
+  /** This move's strike has landed (the streak has already counted it). */
+  readonly landed?: boolean;
+}
+
+/** The streak a swing's ribbon wears: the one its strike prices at (the event's), so a swing that has landed keeps it
+ *  through its follow-through rather than taking the next level the landing counts; the next swing wears that. */
+export function swordRibbonStreak(move: DrawnSwordMove | null | undefined): number {
+  const streak = Math.max(0, Math.floor(Number(move?.streak) || 0));
+  return move?.landed ? Math.max(0, streak - 1) : streak;
 }
 
 /** When a move's ribbon is drawn (fx/swordTrail.ts): from late in its windup, as the blade starts through, to early in
@@ -76,7 +85,7 @@ export function syncSwordBlade(root: Object3D, armor: ArmorModel | null | undefi
   blade.setEdgeColor(ally ? SWORD_EDGE_ALLY : SWORD_EDGE_ENEMY);
   blade.setLay(turretYaw, gunPitch);
   blade.setMove(move?.reach ?? 0, move?.roll ?? 0);
-  const look = swordStreakLook(move?.streak, sword?.streak.cap);
-  blade.setStreak(look.trailSpan, look.trailHeat);
+  const look = swordStreakLook(swordRibbonStreak(move), sword?.streak.cap);
+  blade.setStreak(look.trailSpan, look.color, look.trailLevel);
   blade.setTrail(swordTrailOn(sword, move), dtS);
 }

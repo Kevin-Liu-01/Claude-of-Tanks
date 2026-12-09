@@ -3,7 +3,9 @@
  * the sword combat look a lot more fluid and dynamic and super cool"). A strike throws sparks off the struck plate, more
  * and bigger the harder it lands; two blades meeting (a clash) and a guard catching an attack (a parry) throw a shower of
  * streaks; the camera kicks when the own tank lands a strike, takes one, or is in a clash or a parry. A strike's sparks and
- * kick grow with the attacker's hit streak (game/swordStreakLook.ts), past the share's own caps.
+ * kick grow with the attacker's hit streak (fx/swordStreakLook.ts SWORD_STREAK_RAMP), past the share's own caps: from
+ * the first strike in a row its sparks take the ramp's colour (fx/effects.ts bladeSparks), and at the cap a flare goes
+ * off at the point (fx/swordStreakFlare.ts).
  *
  * Presentation only, on the bus's blade events (game/state.ts offline, mp/presentation/battlePresentation.ts online), at
  * the points the simulation found; the effects are the shells' (fx/effects.ts impact: 'nonpen' sparks off steel,
@@ -11,7 +13,7 @@
  */
 import { Vector3 } from 'three';
 import type { EventBus } from './stateCore.ts';
-import { swordStreakLook } from './swordStreakLook.ts';
+import { swordStreakLook } from '../fx/swordStreakLook.ts';
 
 type Point = readonly [number, number, number];
 interface BladeHit { attackerId?: string; targetId?: string; damage?: number; targetMaxHp?: number; streak?: number; pos?: Point }
@@ -20,7 +22,12 @@ interface BladeParry { attackerId?: string; defenderId?: string; broken?: boolea
 
 export interface SwordFxOptions {
   bus: Pick<EventBus, 'on' | 'off'>;
-  fx(): { impact(kind: string, pos: Vector3, normal: Vector3, caliberMm: number, material?: string): void } | null;
+  fx(): {
+    impact(kind: string, pos: Vector3, normal: Vector3, caliberMm: number, material?: string): void;
+    bladeSparks(pos: Vector3, normal: Vector3, caliberMm: number, colorHex: number, count: number): void;
+  } | null;
+  /** The streak's flare (fx/swordStreakFlare.ts), or null. */
+  flare?(): { show(pos: Vector3, colorHex: number): void } | null;
   rig: { addTrauma(amount: number): void };
   ownId(): string | null;
   /** A tank's position (the struck plate's normal is taken from it), or null. */
@@ -61,9 +68,11 @@ export function bindSwordFx(options: SwordFxOptions): () => void {
       if (fx) {
         off(p.targetId);
         const caliber = Math.min(CALIBER_MAX, CALIBER_MIN + share * CALIBER_PER_SHARE) * look.spark;
-        fx.impact('nonpen', pos, normal, caliber);
+        if (look.color === null) fx.impact('nonpen', pos, normal, caliber);
+        else fx.bladeSparks(pos, normal, caliber, look.color, look.sparkCount);
         if (share >= STREAK_SHARE || look.level > 0) fx.impact('ricochet', pos, normal, caliber);
       }
+      if (look.flare !== null) options.flare?.()?.show(pos, look.flare);
       const own = options.ownId();
       if (own && p.attackerId === own) kick(KICK_LAND + share * KICK_LAND_PER_SHARE, look.kick);
       else if (own && p.targetId === own) kick(KICK_TAKEN + share * KICK_TAKEN_PER_SHARE, look.kick);

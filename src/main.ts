@@ -1,5 +1,6 @@
 import { createSwordMovePresenter } from './game/swordMovePresenter.ts';
 import { bindSwordFx } from './game/swordFx.ts';
+import { createSwordStreakFlare } from './fx/swordStreakFlare.ts';
 import './ui/richTooltip.css';
 import { onField } from './sim/hullField.ts';
 import { armourTipDue, readArmourDefaultMarker, writeArmourDefaultMarker } from './game/armourOverlayDefault.ts';
@@ -2830,10 +2831,14 @@ bus.on('ui:swordPress', (payload) => {
   if (p?.press) swordMoves.pressOwn(p.press, p.lean ?? 0);
 });
 bus.on('phase:change', (payload) => { if (Reflect.get(Object(payload), 'phase') !== 'battle') swordMoves.reset(); });
-// (sword-combos-283) what the blades throw off where they meet: sparks at strikes, streaks at clashes and parries, a kick
+// (sword-combos-283) what the blades throw off where they meet: sparks at strikes, streaks at clashes and parries, a
+// camera kick, and the hit streak's flare at its cap (fx/swordStreakFlare.ts, in the scene, aged on the battle
+// presentation's frame)
+const swordFlare = createSwordStreakFlare(scene);
 bindSwordFx({
   bus,
   fx: () => fxRuntimeAccess.current,
+  flare: () => swordFlare,
   rig,
   ownId: () => (game.player as { id?: string } | null)?.id ?? null,
   tankPos: (id) => (game.tankById.get(id) as { state?: { pos?: { x: number; y: number; z: number } } } | undefined)?.state?.pos ?? null,
@@ -2841,6 +2846,7 @@ bindSwordFx({
 const battlePresentation = createBattlePresentationRuntime({
   game,
   swordMoves,
+  swordFlare,
   thrusterPlumes: () => thrusterPlumes.current,
   camera,
   scene,

@@ -660,6 +660,9 @@ export interface FxRuntime {
     closingMps?: number,
   ): void;
   impact(kind: string, pos: THREE.Vector3, normal: THREE.Vector3, caliberMm: number, material?: string): void;
+  /** (sword-combos-283) A Sword Tanks blade's strike on steel: a 'nonpen' spark fan in `colorHex` (fx/swordStreakLook.ts:
+   *  the hit streak's colour), `count` times the fan's sparks, sized by `caliberMm` as an impact's. */
+  bladeSparks(pos: THREE.Vector3, normal: THREE.Vector3, caliberMm: number, colorHex: number, count: number): void;
   armorScar(
     visual: FxVisual,
     pos: THREE.Vector3,
@@ -8020,6 +8023,16 @@ function* createFxSteps(
      * @param {THREE.Vector3} normal outward surface normal
      * @param {number} caliberMm shell caliber
      */
+    bladeSparks(pos, normal, caliberMm, colorHex, count) {
+      const dk = distBoost(pos.x, pos.y, pos.z);
+      const s = calScale(caliberMm) * dk;
+      // the 'nonpen' fan (below) in the streak's colour, and a tight hot core fan the same colour
+      // a thicker grain as the count climbs, so the shower's area grows with it rather than only filling in
+      const w = Math.min(2.4, 0.7 + 0.3 * count);
+      sparkFan(pos, normal, Math.round(22 * count), 20 * s, 0.9, colorHex, 0.55, 0.025 * dk * w, 0.022);
+      sparkFan(pos, normal, Math.round(10 * count), 28 * s, 0.45, colorHex, 0.4, 0.03 * dk * w, 0.026);
+    },
+
     impact(
       kind: string,
       pos: THREE.Vector3,
