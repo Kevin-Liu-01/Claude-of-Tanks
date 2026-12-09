@@ -111,7 +111,8 @@ export const WIRE_VERSION = 13;
 // a 283 blade swings only in a move's path, and stamina, stances, parries and module damage are authority rules), the two
 // attack bits SWORD_LIGHT and SWORD_HEAVY (bits 20 and 21 of the u32), three named events (`tank_move`, `tank_parry`,
 // `tank_sword_refused`) and the migration keyframe's layout 3 (the blade's moves). The wire is unchanged (13). A later 283
-// change rides 20 unreleased.
+// change rides 20 unreleased: so does the WELCOME's ruleset leaving out its mode's own sword table (mp/rulesetWire.ts),
+// which a 281 build would read as no blade at all; that build is turned away at this handshake.
 export const PROTOCOL_VERSION = 20; // wire 13 (u32 action bits)
 
 export const TICK_HZ = 60;
