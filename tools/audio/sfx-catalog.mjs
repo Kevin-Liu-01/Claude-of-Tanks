@@ -1087,12 +1087,88 @@ const impactMaterials = [
   sfx('hull_patter_water', 'edge', `One-shot of a heavy shower of water spray falling back onto a steel tank hull after a shell landed in the water close by: a rushing downpour drumming on steel. ${NO_MUSIC}.`, 2, { variants: 2, takes: 5, proc: 'foley' }),
 ];
 
+// ------------------------------------------------------------- sfx-coverage-283 ---
+// Every action a player hears has its own sound (the owner, 2026-12-08: "make sure we have sound effects for stuff like
+// our rockets in rocket modes, swinging swords, etc made using our elevenlabs generation pipeline. check all modes and
+// possibilities"). The census (src/audio/soundCensus.ts) found each of these silent or borrowing another thing's sound.
+
+// The rocket-boost modes (Turbo Ball, Gravity, Sword Tanks): the jump, the Turbo leap and the air spin's thrusters had
+// all played `jump_launch`, a hydraulic hiss and clunk. A tank's boost is a rocket motor strapped to its hull.
+const BOOST = `heard 20 metres away outdoors, no engine, no explosion, no gunshot, ${NO_MUSIC}`;
+const rocketBoosts = [
+  short(sfx('rocket_jump', 'vehicle', `Sound effect: a solid rocket booster strapped under a heavy steel tank igniting for one short kick that throws it into the air: a hard thump of ignition, a fierce roaring rush of rocket exhaust for a second, then cut off. ${BOOST}.`, 1.6, { inf: 0.55, variants: 3, takes: 8, proc: 'weapon-close', critic: 'rocket' })),
+  short(sfx('rocket_turbo', 'vehicle', `Sound effect: a big rocket motor on the back of a heavy steel tank firing a full burn that hurls it forward: a deep thump of ignition, a long tearing roar and hiss of rocket exhaust rushing past, fading as it flies away. ${BOOST}.`, 2.2, { inf: 0.55, variants: 3, takes: 8, proc: 'weapon-close', critic: 'rocket' })),
+  short(sfx('thruster_burn', 'vehicle', `Sound effect: a steering rocket thruster on a heavy steel vehicle firing one short burst: a sharp hissing roar of rocket exhaust, half a second long, that cuts off cleanly. ${BOOST}.`, 0.8, { inf: 0.55, variants: 3, takes: 8, proc: 'weapon-close', critic: 'rocket' })),
+  sfx('thruster_puff', 'vehicle', `One-shot of a small cold-gas thruster on a steel vehicle giving one brief puff: a short sharp pressurised gas jet hiss with a soft pop, very short. No engine, no clunk, ${NO_MUSIC}.`, 0.5, { variants: 3, takes: 6, proc: 'foley' }),
+];
+
+// Unguided rockets (the TOS-1A): each rocket is its own launch, so a ripple is heard as the rockets leave one by one (the
+// salvo recording, a whole ripple, had played once per rocket: 24 ripples overlapping).
+const rockets = [
+  short(sfx('rocket_launch', 'weapons', `Sound effect: one single heavy unguided artillery rocket fired from a launcher tube 50 metres away: a deep thump of ignition and a fierce tearing roar of its motor as it screams away overhead and fades. Only one rocket. ${MOTOR}`, 2.5, { inf: 0.6, variants: 3, takes: 10, proc: 'weapon-close', critic: 'rocket' })),
+  short(sfx('rocket_launch_far', 'weapons', `Sound effect: far off, about two kilometres away, one single heavy artillery rocket launched: a distant dull thump and the long rushing roar of its motor crossing the sky and fading. Only one rocket. ${FLIGHT}`, 3, { inf: 0.6, variants: 2, takes: 8, proc: 'weapon-far', critic: 'rocket' })),
+  sfx('rocket_flight_loop', 'weapons', `Seamless loop of a heavy unguided artillery rocket motor in flight close by: a harsh, rough, constant roaring rush with a deep rumble, no whistle, constant intensity. ${NO_MUSIC}.`, 4, { loop: true, variants: 1, takes: 3, proc: 'loop' }),
+];
+
+// Sword Tanks: a tank's sword is a steel blade metres long on the gun, swung by the turret. Each family of moves is heard
+// by its weight (the rapier's light cuts, the sabre's, the greatsword's), a thrust by its own, and the blade meeting
+// armour, a blade or a guard as steel. Never a shell's sound (the blade had played the shell penetration bank).
+const BLADE = `a huge steel sword blade several metres long, heard close by outdoors. No engine, no gunshot, no explosion, no voices, ${NO_MUSIC}`;
+const swords = [
+  sfx('sword_swing_light', 'melee', `One-shot of a fast light cut through the air by ${BLADE}: one quick thin whooshing swish with a high steel whistle, short.`, 0.6, { variants: 3, takes: 6, proc: 'foley' }),
+  sfx('sword_swing_medium', 'melee', `One-shot of a full sweeping cut through the air by ${BLADE}: one strong whooshing swing with a ringing steel edge, rising and falling.`, 0.8, { variants: 3, takes: 6, proc: 'foley' }),
+  sfx('sword_swing_heavy', 'melee', `One-shot of a slow, massive sweeping cleave through the air by ${BLADE}: one deep heavy whoom of air pushed aside by a great weight of steel, low and powerful.`, 1.1, { variants: 3, takes: 6, proc: 'foley' }),
+  sfx('sword_thrust_light', 'melee', `One-shot of a quick straight jab forward by ${BLADE}: one short sharp zip of the point through the air and a tight steel slide.`, 0.5, { variants: 3, takes: 6, proc: 'foley' }),
+  sfx('sword_thrust_heavy', 'melee', `One-shot of a powerful lunge straight forward by ${BLADE}: a sharp steel slide as the blade drives out and one fast piercing rush of air.`, 0.8, { variants: 3, takes: 6, proc: 'foley' }),
+  sfx('sword_chop', 'melee', `One-shot of a heavy overhead chop brought straight down by ${BLADE}: a rising wind-up and a fast deep downward whoosh, heavy and committed.`, 1, { variants: 3, takes: 6, proc: 'foley' }),
+  sfx('sword_whirl', 'melee', `One-shot of ${BLADE} spun round in one full circle: a deep rotating whooshing that sweeps past twice, doppler round and round, then stops.`, 1.2, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('sword_guard_raise', 'melee', `One-shot of ${BLADE} snapped up into a guard: a short steel slide and a firm metal set, the blade humming.`, 0.7, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('sword_parry', 'melee', `Sound effect: ${BLADE} parrying another huge blade: a loud bright steel-on-steel clang with a scraping slide and a long ringing shimmer of the steel.`, 1.2, { variants: 3, takes: 6, proc: 'impact', punch: false }),
+  sfx('sword_guard_break', 'melee', `Sound effect: a guard smashed aside by a crushing blow of ${BLADE}: a violent heavy steel clang, a grinding scrape and a jarring metal shudder.`, 1.5, { variants: 2, takes: 4, proc: 'impact', punch: false }),
+  sfx('sword_strike_light', 'melee', `Sound effect: the edge of ${BLADE} slicing into the steel armour plate of a tank: a sharp biting clang and a short scraping cut along the plate.`, 0.9, { variants: 3, takes: 6, proc: 'impact', punch: false }),
+  sfx('sword_strike_heavy', 'melee', `Sound effect: ${BLADE} hacking hard into the thick armour of a tank: a heavy crunching steel chop, a deep clang of the hull and grinding metal.`, 1.4, { variants: 3, takes: 6, proc: 'impact', punch: false }),
+  sfx('sword_streak', 'melee', `One-shot of a bright metallic shing of ${BLADE} ringing after a clean hit: a clear high steel ring that shimmers and fades, no impact.`, 1, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('sword_refused', 'melee', `One-shot of a turret's heavy blade drive straining and stalling, too tired to swing: a servo motor whining up and dying, a dull clunk of the blade sagging. No whoosh, ${NO_MUSIC}.`, 0.9, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('sword_stance_swap', 'melee', `One-shot of ${BLADE} re-gripped on its mount: a steel slide, a heavy ratchet and a locking clack.`, 0.8, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('sword_clash', 'melee', `Sound effect: two huge steel blades several metres long glancing off each other in passing: a hard ringing clang and a fast grinding scrape of edge along edge. No engine, ${NO_MUSIC}.`, 1.2, { variants: 3, takes: 6, proc: 'impact', punch: false }),
+  sfx('sword_draw', 'melee', `One-shot of ${BLADE} sliding out of its housing along a gun barrel: a long smooth steel scrape that rings as it locks out.`, 1, { variants: 2, takes: 4, proc: 'foley' }),
+];
+
+// Equipment by item (the engine had chosen by slot: ammunition restocked in slot 3 discharged the fire suppression).
+const CREW = `close-miked inside and around a tank, ${NO_MUSIC}`;
+const items = [
+  sfx('track_links_fit', 'equipment', `One-shot of a tank crew refitting a broken track: heavy steel track links dragged, a track pin hammered home with a sledgehammer, a final clank. ${CREW}.`, 2.2, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('rations_open', 'equipment', `One-shot of a tank crew breaking out field rations: a ration tin opened, foil packets torn, a canteen cap unscrewed. ${CREW}.`, 1.8, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('fire_suppression_arm', 'equipment', `One-shot of a tank's automatic fire suppression system being armed: a heavy relay clack, a pressure valve opening with a short hiss and a steady electronic tick. No discharge, ${CREW}.`, 1.5, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('governor_override', 'equipment', `One-shot of a tank's engine governor being overridden: a throttle linkage clack, then the diesel engine surging up to a strained high rev and holding there. ${NO_MUSIC}.`, 2, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('ammo_restock', 'equipment', `One-shot of a tank crew restocking ammunition: heavy brass shells handed in and slid one after another into steel racks, each seating with a dull clunk, a rack strap pulled tight. ${CREW}.`, 2.2, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('smoke_reload', 'equipment', `One-shot of a tank crewman reloading the smoke grenade dischargers on the turret: metal grenade canisters slid into short launch tubes, each seating with a hollow clunk, a cover snapped shut. ${CREW}.`, 1.8, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('foliage_camo', 'equipment', `One-shot of a tank crew throwing leafy branches and brush over a steel hull for camouflage: rustling leaves, snapping twigs, branches scraping on steel. ${NO_MUSIC}.`, 2, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('aps_charge', 'equipment', `One-shot of a tank's active protection system powering up: relays clacking, a radar unit spinning up with a low rising electronic hum, a ready click. No beeps, ${CREW}.`, 1.6, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('ir_jammer', 'equipment', `One-shot of an infrared jammer on a tank switched on: a switch thrown, a lamp unit spinning up with a whirring motor and a soft steady pulsing buzz. No beeps, ${CREW}.`, 1.6, { variants: 2, takes: 4, proc: 'foley' }),
+];
+
+// The other actions the census found silent or borrowed.
+const actions = [
+  sfx('drone_recall', 'aerial', `Sound effect: a small quadcopter drone's four electric motors pitching up as it turns and climbs away to fly home, a rising buzzing whine moving off. ${NO_MUSIC}.`, 1.2, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('drone_dock', 'aerial', `One-shot of a small quadcopter drone landing on a steel rack on a tank: its buzzing motors winding down to a stop, a light plastic tap and a latch clicking shut. ${NO_MUSIC}.`, 1.8, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('drone_battery_dead', 'aerial', `Sound effect: a small quadcopter drone's battery dying in flight: its buzzing electric motors stuttering, sputtering and whining down to silence. No explosion, ${NO_MUSIC}.`, 1.6, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('scuttle_arm', 'equipment', `One-shot of a demolition charge being armed inside a tank: a safety pin pulled with a metal ping, a firing device twisted with a heavy click, a fuse starting to fizz. ${CREW}.`, 1.6, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('boost_ready', 'ui', `One-shot ${UI}: a rocket booster's igniter charging up and arming, a short rising electric whine ending in a solid clack.`, 0.6, { variants: 1, takes: 4, proc: 'ui' }),
+  sfx('range_reset', 'props', `One-shot of a firing range's steel pop-up targets resetting: pneumatic cylinders hissing, heavy steel target plates swinging back up one after another with clanks. ${FIELD}, ${NO_MUSIC}.`, 2.2, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('supply_chute_open', 'aerial', `One-shot of a supply crate dropped from an aircraft overhead: its parachute snapping open with a loud fabric crack and the canopy rustling as it fills with air. ${FIELD}, ${NO_MUSIC}.`, 1.6, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('pickup_medical', 'ui', `One-shot ${UI}: a heavy steel medical kit case snapped open, a dull latch and bandage packets rustling.`, 1.2, { variants: 1, takes: 4, proc: 'ui' }),
+  sfx('camera_mode_switch', 'equipment', `One-shot of a military targeting camera switching between daylight and thermal view: a solid relay click and a short soft rising whine of a cooled sensor. No beeps, ${NO_MUSIC}.`, 0.6, { variants: 2, takes: 4, proc: 'foley' }),
+  sfx('drum_reload', 'mechanism', `One-shot of a tank's revolving drum autoloader being refilled: heavy shells slid into a steel drum one after another, the drum indexing round with a ratchet, a heavy lock, ${TURRET}. ${NO_MUSIC}.`, 1.8, { variants: 2, takes: 4, proc: 'foley' }),
+];
+
 export const SFX_CATALOG = Object.freeze([
   ...weapons, ...autocannons, ...machineGuns, ...launchers, ...mechanisms, ...flybys,
   ...impacts, ...destruction, ...props, ...collisions, ...foley, ...engines, ...tracks,
   ...equipment, ...ambience, ...spots, ...edgeCases, ...radio, ...ui, ...aerial, ...stingers,
   ...structures, ...breakables, ...hullEvents, ...missileLaunches, ...bulletStrikes, ...netting, ...impactMaterials,
   ...runningGear, ...hullStrikes, ...worldBreaks, ...modeSounds, ...nightSpots, ...airSupport,
+  ...rocketBoosts, ...rockets, ...swords, ...items, ...actions,
 ]);
 
 /** Generated seconds (credits ≈ 10 per second on the sound-effects model). */

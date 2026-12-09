@@ -23,7 +23,7 @@ import {
 import type { AssetLibrary } from './assetLibrary.ts';
 import type { Mixer } from './mixer.ts';
 
-type AerialKind = 'drone' | 'gunship' | 'strike_recon' | 'strike_attack' | 'strike_fast';
+type AerialKind = 'drone' | 'gunship' | 'strike_recon' | 'strike_attack' | 'strike_fast' | 'missile' | 'rocket';
 type AerialPerspective = 'world' | 'own';
 
 /**
@@ -39,6 +39,11 @@ const AERIAL_SOUND = Object.freeze({
   strike_recon: Object.freeze({ loop: 'air_jet_recon_loop', ownLoop: 'air_jet_recon_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 160, rolloff: 0.9, maxM: 5000, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
   strike_attack: Object.freeze({ loop: 'air_jet_attack_loop', ownLoop: 'air_jet_attack_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 110, rolloff: 0.9, maxM: 5000, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
   strike_fast: Object.freeze({ loop: 'air_jet_fast_loop', ownLoop: 'air_jet_fast_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 160, rolloff: 0.9, maxM: 5000, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
+  // A missile's or a heavy rocket's motor in flight (sfx-coverage-283: until then a missile was heard only in its launch's
+  // tail, a near miss and its landing; `missile_flight_loop` shipped and was never played). Placed along the round's own
+  // path each frame, so its pass is the Doppler of its flight; a rocket's rougher motor carries further.
+  missile: Object.freeze({ loop: 'missile_flight_loop', ownLoop: 'missile_flight_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 22, rolloff: 0.9, maxM: 900, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
+  rocket: Object.freeze({ loop: 'rocket_flight_loop', ownLoop: 'rocket_flight_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 30, rolloff: 0.85, maxM: 1200, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
 });
 
 interface AerialDeps {

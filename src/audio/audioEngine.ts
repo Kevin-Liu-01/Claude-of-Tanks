@@ -47,6 +47,7 @@ import {
   AIR_EVENT_TYPES, AIR_STRIKE_SOUND, FLAG_CUE, MODE_EVENT_TYPES, STRIKE_OWNED_REPORTS, airSupportAssets, hordeWaveSiren, modeOpener,
   type AirEventType, type ModeEventType,
 } from './modeSounds.ts';
+import { AIR_DROP_FALL_S, CONSUMABLE_SOUNDS, consumableCue, magazineReloadAsset } from './actionSounds.ts';
 import {
   DESTRUCTION_SOUND_IDS, STRUCTURE_FAR, blastSoundCaliberMm, munitionExplodes, munitionFromType, sectionFallSounds, structureHitAsset,
   structureSoundOf, structureStageSounds, type RubbleShareLike, type StructureSound, type StructureSoundMaterial,
@@ -71,6 +72,7 @@ import {
   LAUNCH_ASSET, ROAR, SUSTAIN_BODY, WEAPON_ROWS, brakeGainDb, eventMount, loaderFor, missileLaunchFor, mountForRound, readyRackDoor, reloadAssets,
   resolveReloadCuePlan, resolveWeaponReport, stationMount, stationRows, weaponMounts, roarVoicing, sustainedCrackS,
   type ReloadCue, type ReloadCuePlan, type RoarVoicing, type WeaponMount, type WeaponRow,
+  roundMotor, shellMotor, type RoundMotor,
 } from './weaponAudio.ts';
 import { isCrewVoiceSetting, normalizeCrewVoiceSetting, resolveCrewLanguage, type CrewVoiceSetting } from './crewVoice.ts';
 import {
@@ -436,9 +438,11 @@ const PLAYER_HULL = [
   // (weaponChangeover) loads by hand whatever hull it changes
   'gun_recoil_mech', 'turret_start', 'ac_feed', 'latch_ready', 'breech_open', 'shell_ram', 'breech_close', 'missile_tube_load',
   'magazine_swap', 'repair_kit', 'first_aid', 'extinguisher',
+  // sfx-coverage-283: every item's own sound, the drum's refill, the scuttle charge, the camera's sensor
+  ...CONSUMABLE_SOUNDS, 'drum_reload', 'scuttle_arm', 'camera_mode_switch',
   'ammo_select', 'missile_mode', 'dry_fire', 'gun_limit', 'traverse_grind_loop', 'rollover', 'overturned_groan',
   'engine_flood', 'bubbles_loop', 'hull_debris_patter', 'scope_in', 'scope_out', 'lock_on', 'lock_off',
-  'missile_warning', 'roof_gun_servo', 'tinnitus', 'hydro_susp', 'jump_launch', 'self_right', 'hatch', 'switch_toggle',
+  'missile_warning', 'roof_gun_servo', 'tinnitus', 'hydro_susp', 'self_right', 'hatch', 'switch_toggle',
   'hull_thud_sub', 'alarm_fire_loop', 'alarm_ammo', 'heartbeat_loop', 'lights_on', 'zoom_step',
   'turret_start_hydraulic', 'turret_stop_hydraulic',
 ];
@@ -467,6 +471,8 @@ const AERIAL_SET = [
   'gunship_orbit_loop', 'gunship_cabin_loop', 'gunship_cabin_rattle_loop', 'gunship_flyover',
   'gunship_30mm_own', 'gunship_howitzer_own', 'gunship_missile_own', 'gunship_30mm_far', 'gunship_howitzer_far',
   'gunship_casing_drop', 'gunship_round_load', 'gunship_weapon_select', 'drone_shot_down',
+  // sfx-coverage-283: a drone's recall, landing and flat battery; an AC-130 drop's chute
+  'drone_recall', 'drone_dock', 'drone_battery_dead', 'supply_chute_open',
 ];
 
 const MODE_SET = [
@@ -478,6 +484,10 @@ const MODE_SET = [
   'mode_horde_siren', 'mode_horde_all_clear', 'mode_frontline_barrage', 'mode_juggernaut', 'mode_infected_outbreak',
   'mode_turbo_horn', 'mode_gungame_armory', 'cache_drop',
   'mode_horde_swarm', 'mode_counter_attack',
+  // sfx-coverage-283: the rocket-boost modes' motors and their recharge, the range's reset, a medical cache, every round's
+  // motor in flight
+  'rocket_jump', 'rocket_turbo', 'thruster_burn', 'thruster_puff', 'boost_ready', 'range_reset', 'pickup_medical',
+  'missile_flight_loop', 'rocket_flight_loop',
 ];
 
 /**
@@ -1469,7 +1479,7 @@ export function createAudio({
    * Supersonic flybys and the near-miss crack: closest approach of the shell's
    * ray to the listener, timed by its muzzle velocity.
    */
-  function shellFlyby(event: ShellFiredEvent): void {
+  function shellFlyby(event: ShellFiredEvent, motor: RoundMotor): void {
     if (!listenerValid || !ctx) return;
     const mp = event.muzzlePos;
     const d = event.dir;
@@ -1483,13 +1493,15 @@ export function createAudio({
     const cz = mp[2] + d[2] * along;
     const miss = Math.hypot(cx - frame.x, cy - frame.y, cz - frame.z);
     const small = event.caliberMm < 40;
-    const launcher = /launch/.test(String(event.weaponSound || ''));
+    // a missile or a rocket goes by on its motor, by its weapon's row (sfx-coverage-283: never by its profile's name)
+    const launcher = motor != null;
     const velocity = event.velocityMps && event.velocityMps > 0 ? event.velocityMps : launcher ? 280 : 900;
     // (impact-materials-269) the sound of the pass by calibre and speed: a bullet's snap, an autocannon round's crack, a
     // sabot's tearing crack, a supersonic full-bore round's crack and rush, a subsonic shell's whoosh
     const asset = nearMissAsset(event.caliberMm, velocity, launcher);
     const reach = NEAR_MISS_REACH_M[asset];
-    if (launcher && miss < 30 && !sameTeam(event.shooterId, playerId) && playerId && tanks.get(playerId)?.alive !== false) {
+    // the approach warning is the guided missile's (an unguided rocket never tracks us)
+    if (motor === 'missile' && miss < 30 && !sameTeam(event.shooterId, playerId) && playerId && tanks.get(playerId)?.alive !== false) {
       play('missile_warning', { delayS: 0 });
       caption('missileWarning', mp[0], mp[1], mp[2]);
       say('missile_incoming', { delayS: 0.05 });
@@ -1511,24 +1523,25 @@ export function createAudio({
     if (event.thinned && !event.feedbackPredicted) burstKeepAlive(`${event.shooterId ?? ''}|${event.weaponSound || event.caliberMm}`);
     if (!event.feedbackPredicted && !event.thinned && !strikeOwned) fireWeapon(event.muzzlePos, shotOf, event.weaponSound, ownShot, event.muzzleIndex, false, event.shooterId ?? null, event.shellName ?? null, event.dir,
       event.shooterId ?? '', event.weaponSound || event.caliberMm, Number(event.timeS));
-    if (!ownShot) shellFlyby(event);
+    const motor = roundMotor(shotOf.row);
+    if (!ownShot) shellFlyby(event, motor);
     if (!ownShot && event.caliberMm >= 20 && !sameTeam(event.shooterId, playerId) && listenerValid) {
       const [gx, gy, gz] = event.muzzlePos;
       if (distanceTo(gx, gy, gz) < 350) caption('gunfire', gx, gy, gz);
     }
     if (event.isPlayer && !event.thinned) {
-      if (/launch/.test(String(event.weaponSound || ''))) say('missile_away', { delayS: 0.1 });
+      if (motor === 'missile') say('missile_away', { delayS: 0.1 });
       else say('firing', { prob: 0.1, delayS: 0.08 });
     }
     const [mx, my, mz] = event.muzzlePos;
-    if (ownShot && event.shellId != null && event.caliberMm >= 60 && !/launch/.test(String(event.weaponSound || ''))) {
+    if (ownShot && event.shellId != null && event.caliberMm >= 60 && motor == null) {
       if (ownRounds.size >= 12) ownRounds.delete(ownRounds.keys().next().value as number);
       ownRounds.set(event.shellId, { x: mx, y: my, z: mz, dx: event.dir[0], dy: event.dir[1], dz: event.dir[2] });
     }
     const dist = ownShot || !listenerValid ? 0 : distanceTo(mx, my, mz);
     logSound('shell:fired', {
       id: event.shellId, own: ownShot, scoped: listenerScoped, caliberMm: event.caliberMm,
-      report: shotOf.key,
+      report: shotOf.key, motor,
       dist: +dist.toFixed(1), gain: +dbToGain(distanceAttenuationDb(dist, 12, 1)).toFixed(4),
     });
   }
@@ -2361,7 +2374,13 @@ export function createAudio({
       case 'pickup_spawned': {
         // A cache arrives (Horde repair and ammunition, Gravity boosts): heard where it lands.
         const at = modeEventAt(payload);
-        if (at) play('cache_drop', { ...at, delayS: 0.15 });
+        // (sfx-coverage-283) an AC-130's drop: its chute snaps open where it leaves the aircraft, and it lands where and when it
+        // reaches the ground (the landing had played at release, at the aircraft's height)
+        if (at && payload.airDrop === true) {
+          play('supply_chute_open', { ...at, delayS: 0.4 });
+          const groundY = Number(payload.groundY);
+          play('cache_drop', { ...at, y: Number.isFinite(groundY) ? groundY : at.y, delayS: AIR_DROP_FALL_S });
+        } else if (at) play('cache_drop', { ...at, delayS: 0.15 });
         // Our AC-130's own drop: the crew calls it away.
         if (payload.airDrop === true && byMe) say(payload.kind === 'heal' ? 'supply_repair' : 'supply_ammo', { delayS: 0.2 });
         break;
@@ -2382,7 +2401,8 @@ export function createAudio({
         play('mode_turbo_horn', { gainDb: -8 });
         break;
       case 'pickup_collected':
-        if (byMe) { play('ui_pickup'); say('pickup_collected', { delayS: 0.2 }); }
+        // (sfx-coverage-283) a medical cache sounds as one, an ammunition crate as its own
+        if (byMe) { play(payload.kind === 'heal' ? 'pickup_medical' : 'ui_pickup'); say('pickup_collected', { delayS: 0.2 }); }
         break;
       case 'destruction_scored':
         if (team === ours) play('ui_score');
@@ -2391,6 +2411,9 @@ export function createAudio({
         // a respawn re-arms that hull's death (one this seat never saw alive again included) and starts its new life
         // with whole modules, as the presentation mends them at this edge (battlePresentation reviveAtRespawn): the new
         // life's first break of a module the last life broke sounds its track_break, crew call and radio damage
+        // a hull revived while still alive (a Turbo Ball kick-off, the range reset): no death to come back from, neither
+        // its death event nor a frame that showed it destroyed
+        const revivedAlive = typeof payload.id === 'string' && !deathLatch.has(payload.id) && tanks.get(payload.id)?.alive !== false;
         if (typeof payload.id === 'string') {
           deathLatch.delete(payload.id);
           forgetModuleStates(payload.id);
@@ -2410,8 +2433,11 @@ export function createAudio({
           const info = tanks.get(playerId);
           if (info) info.alive = true;
           startOwnLife();
-          play('ui_respawn');
-          say('respawn', { delayS: 0.5 });
+          // (sfx-coverage-283) a kick-off lines up on the foghorn, the range's targets come back up; only a hull that died
+          // respawns (the revive's bolt and engine, and the crew's call)
+          if (revivedAlive && (mode === 'turbo_ball' || mode === 'sword_tanks')) play('mode_turbo_horn', { gainDb: -6 });
+          else if (revivedAlive && (mode === 'proving_ground' || mode === 'training')) play('range_reset');
+          else { play('ui_respawn'); say('respawn', { delayS: 0.5 }); }
         }
         break;
       case 'infected': {
@@ -2933,6 +2959,8 @@ export function createAudio({
   // Drones heard from outside (by shell id), gunships heard from the ground (by
   // entity id), and the listener's own aircraft: its drone's feed or the cabin.
   const droneRigs = new Map<number, AerialRig>();
+  // (sfx-coverage-283) every missile's and rocket's motor while it flies, by shell id
+  const motorRigs = new Map<number, AerialRig>();
   const gunshipRigs = new Map<string, AerialRig>();
   let ownAerial: AerialRig | null = null;
   let ownDroneFlying = false;
@@ -3000,6 +3028,9 @@ export function createAudio({
         rig = createAerialRig(aerialDeps(), 'drone', 'world');
         droneRigs.set(shell.id, rig);
         logSound('aerial:start', { id: shell.id, kind: 'drone' });
+        // (sfx-coverage-283) another crew's drone lifting off its hull spins up there, as our own does
+        const carrier = shell.shooterId ? tanks.get(shell.shooterId) : null;
+        if (carrier && Math.hypot(p.x - carrier.pos.x, p.z - carrier.pos.z) < 8) play('drone_spinup', { x: p.x, y: p.y, z: p.z });
       }
       seenAerial.add(shell.id);
       const v = shell.vel;
@@ -3017,6 +3048,31 @@ export function createAudio({
     }
     for (const [id, rig] of droneRigs) if (!seenAerial.has(id)) { rig.kill(0.25); droneRigs.delete(id); droneWarned.delete(id); }
 
+    // (sfx-coverage-283) a missile's or a rocket's motor heard along its flight, its pass the Doppler of its path; it
+    // stops where the round lands (the shell leaves the list), never before
+    for (let i = 0; i < shells.length; i++) {
+      const shell = shells[i] as DroneShell & { spec?: { guided?: boolean; launcherTubes?: number; flight?: string } };
+      if (!shell || shell.dead || shell.id == null || !shell.pos) continue;
+      const motor = shellMotor(shell.spec);
+      if (!motor) continue;
+      const p = shell.pos;
+      toListenerFrame(frame, p.x, p.y, p.z, aerialFrame.rel);
+      let rig = motorRigs.get(shell.id);
+      if (!rig) {
+        if (aerialFrame.rel.distance > (motor === 'rocket' ? 1200 : 900)) continue;
+        rig = createAerialRig(aerialDeps(), motor, 'world');
+        motorRigs.set(shell.id, rig);
+        logSound('motor:start', { id: shell.id, kind: motor });
+      }
+      seenAerial.add(`m${shell.id}`);
+      const v = shell.vel;
+      aerialFrame.doppler = v ? radialDoppler(p, v.x, v.y, v.z, aerialFrame.rel.distance) : 1;
+      aerialFrame.speedK = 1;
+      aerialFrame.strain = 0;
+      rig.update(aerialFrame);
+    }
+    for (const [id, rig] of motorRigs) if (!seenAerial.has(`m${id}`)) { rig.kill(0.08); motorRigs.delete(id); }
+
     // Our own aircraft: the gunship's cabin, or the drone's feed while it flies.
     const view = me?.aerial;
     const flying = view?.kind === 'drone' && !!view.active && !me?.combat?.destroyed;
@@ -3031,11 +3087,19 @@ export function createAudio({
       ownDroneLast.rangeM = 0;
       logSound('aerial:launch', { id: me?.id });
     } else if (!flying && ownDroneFlying) {
-      play('drone_link_lost', { space: 'flat', bus: 'own', lowpassHz: 5000 });
+      // (sfx-coverage-283) each ending by its cause: a recall turns for home and lands on our dock, a flat battery
+      // sputters out, and only a loss of the link (its range, or the warhead going off) is the feed's static
+      const returnS = Number(view?.returnS) || 0;
+      const recalled = returnS > 0 && !me?.combat?.destroyed;
+      const flat = !recalled && ownDroneLast.batteryS <= 0.75;
+      const spent = flat || (!recalled && ownDroneLast.rangeM >= DRONE.rangeM * 0.96);
+      if (recalled) {
+        play('drone_recall', { space: 'flat', bus: 'own', lowpassHz: 9000, gainDb: -3 });
+        play('drone_dock', hullOptions({ delayS: returnS }));
+      } else play(flat ? 'drone_battery_dead' : 'drone_link_lost', { space: 'flat', bus: 'own', lowpassHz: flat ? 9000 : 5000 });
       // Lost to its battery or past the link's range (a hit is the gunner's call, a recall is ours, a dead tank says nothing).
-      const spent = ownDroneLast.batteryS <= 0.75 || ownDroneLast.rangeM >= DRONE.rangeM * 0.96;
       if (spent && me && !me.combat?.destroyed) say('drone_lost', { delayS: 0.35 });
-      logSound('aerial:feed-lost', { id: me?.id, spent });
+      logSound('aerial:feed-lost', { id: me?.id, spent, recalled, flat });
     }
     ownDroneFlying = flying;
     const wantKind = flying ? 'drone' : cabin ? 'gunship' : null;
@@ -3079,6 +3143,8 @@ export function createAudio({
   function stopAerial(): void {
     for (const rig of droneRigs.values()) rig.kill(0.3);
     for (const rig of gunshipRigs.values()) rig.kill(0.3);
+    for (const rig of motorRigs.values()) rig.kill(0.1);
+    motorRigs.clear();
     droneRigs.clear();
     gunshipRigs.clear();
     ownAerial?.kill(0.3);
@@ -3884,19 +3950,37 @@ export function createAudio({
       }
       say('sixth_sense', { delayS: 3.0 });
     });
-    on<{ slot?: number }>('ui:consumableUsed', (e) => {
+    // (sfx-coverage-283) each item sounds as itself, whichever slot it rides in (the slot had decided: ammunition restocked
+    // from the third slot discharged the fire suppression and called "Extinguishing!")
+    on<{ slot?: number; item?: string }>('ui:consumableUsed', (e) => {
       if (!e || battleMode.phase !== 'battle' || battleMode.over) return;
-      if (e.slot === 0) { play('repair_kit', hullOptions()); say('repairs', { delayS: 1.4 }); }
-      else if (e.slot === 1) { play('first_aid', hullOptions()); say('crew_recovered', { delayS: 1.2 }); }
-      else if (e.slot === 2) { play('extinguisher', hullOptions()); say('extinguishing', { delayS: 0.05 }); }
+      const cue = consumableCue(e.item);
+      if (!cue) return;
+      play(cue.sound, hullOptions());
+      if (cue.line) say(cue.line.id, { delayS: cue.line.delayS });
     });
     on<undefined>('ui:consumableDenied', () => play('ui_error'));
     on<undefined>('ui:click', uiClick);
     on<{ slot?: number }>('ui:shellSelectionChanged', (e) => onShellSelect(e?.slot));
+    // (sfx-coverage-283) a round or an AC-130 weapon picked and accepted (keys, tiles, the gunship's buttons): the
+    // loader's work and its call; it had reached the engine only on the missile toggle or a rack run dry
+    on<{ slot?: number }>('ui:shellSelected', (e) => onShellSelect(e?.slot));
     // A feature the sim accepted sounds and is called; one it refused is refused (never the sound of a reload that
     // is not happening: 'ui:magazineReload' is only the key).
-    on<undefined>('ui:magazineReloadStarted', () => { play('magazine_swap', hullOptions()); say('reloading', { delayS: 0.15 }); });
+    // (sfx-coverage-283) a box into an autocannon's feed, else the main gun's drum or magazine refilled
+    on<undefined>('ui:magazineReloadStarted', () => { play(magazineReloadSound(), hullOptions()); say('reloading', { delayS: 0.15 }); });
     on<undefined>('ui:magazineReloadDenied', () => play('ui_error'));
+    // (sfx-coverage-283) a Turbo, boost, jump or self-right the rules refused, and a smoke or supply press with none ready
+    on<undefined>('ui:actionRefused', () => { if (battleMode.phase === 'battle') play('ui_error'); });
+    // holding the scuttle key: the demolition charge armed under the crew
+    on<undefined>('ui:scuttleHold', () => { if (battleMode.phase === 'battle' && !battleMode.over) play('scuttle_arm', hullOptions()); });
+    // Turbo recharged: its igniter armed again (the moment it can fire, not every repaint)
+    let turboWasReady = true;
+    on<{ turboReady?: boolean }>('ui:modeMoves', (e) => {
+      const ready = e?.turboReady !== false;
+      if (ready && !turboWasReady && battleMode.phase === 'battle' && !battleMode.over) play('boost_ready', { gainDb: -4 });
+      turboWasReady = ready;
+    });
     on<undefined>('ui:specialActionDenied', () => play('ui_error'));
     on<{ reason?: string }>('ui:ammoSelectionDenied', (e) => {
       play('ui_error');
@@ -3942,25 +4026,40 @@ export function createAudio({
       if (battleMode.phase === 'battle' && view?.kind === 'drone' && (view.active ? (view.recallS ?? 0) > 0 : (view.cooldownS ?? 0) > 0)) play('ui_error');
     });
     // The optics' sensor changing (the tank sight or the drone and gunship cameras).
-    on<undefined>('ui:visionChanged', () => { if (battleMode.phase === 'battle') play('zoom_step', hullOptions({ gainDb: -6 })); });
+    on<undefined>('ui:visionChanged', () => { if (battleMode.phase === 'battle') play('camera_mode_switch', hullOptions({ gainDb: -4 })); });
     on<{ id?: string }>('service:medal', (e) => { if (e?.id && THINK_MEDALS.has(e.id)) requestThink(); });
     on<{ isPlayer?: boolean }>('shell:fired', (e) => {
       if (!e?.isPlayer || firstShotHeard || battleMode.phase !== 'battle') return;
       firstShotHeard = true;
       if (thinkRandom() < THINK_FIRST_SHOT_P) requestThink();
     });
-    on<{ id?: string }>('tank:jump', (e) => { if (isOwn(e?.id)) play('jump_launch', hullOptions({ bus: 'own' })); });
-    // turbo-spin-275: Turbo's leap is the jump's rocket fired along the hull
-    on<{ id?: string }>('tank:turbo', (e) => { if (isOwn(e?.id)) play('jump_launch', hullOptions({ bus: 'own', gainDb: -3 })); });
+    // (sfx-coverage-283) the rocket-boost modes' motors: the jump's booster kick, Turbo's full burn along the hull, each
+    // heard from every hull that fires it (our own on the hull, another's where it is); they had all played one hydraulic
+    // hiss and clunk, and only our own
+    const boostAt = (id: string | undefined, sound: string, own: PlayOptions = {}): void => {
+      if (!id) return;
+      if (isOwn(id)) { play(sound, hullOptions({ bus: 'own', ...own })); return; }
+      const info = tanks.get(id);
+      if (info) play(sound, at(info.pos));
+    };
+    on<{ id?: string }>('tank:jump', (e) => boostAt(e?.id, 'rocket_jump'));
+    const turboAt = new Map<string, number>();
+    on<{ id?: string }>('tank:turbo', (e) => {
+      if (e?.id) turboAt.set(e.id, ctx?.currentTime ?? 0);
+      boostAt(e?.id, 'rocket_turbo');
+    });
     // thrust-flips-277: each burn of the air spin's thrusters is heard where it fires (fx/hullThrusterPlumes.ts reports its
     // ignition): the main burn is the jump's rocket cut short and a little higher, the counter-burn and a ground dodge's
     // lift a brief, higher puff of it; a hull's own on the hull, another's where it is
     on<{ id?: string; phase?: string; x?: number; y?: number; z?: number }>('tank:thrust', (e) => {
       if (!e?.id) return;
       const main = e.phase === 'main';
-      const shape: PlayOptions = { gainDb: main ? -4 : -11, rate: main ? 1.12 : 1.45, maxDurS: main ? 0.5 : 0.22 };
-      if (isOwn(e.id)) play('jump_launch', hullOptions({ bus: 'own', ...shape }));
-      else if (Number.isFinite(e.x) && Number.isFinite(e.y) && Number.isFinite(e.z)) play('jump_launch', { ...at({ x: e.x!, y: e.y!, z: e.z! }), ...shape });
+      // (sfx-coverage-283) a main burn is a steering rocket's burst, a lift a cold-gas puff; Turbo's own ignition already
+      // carries its burn (the leap fires its butt nozzle: one motor, heard once)
+      if (main && ctx && ctx.currentTime - (turboAt.get(e.id) ?? -1) < 0.3) return;
+      const sound = main ? 'thruster_burn' : 'thruster_puff';
+      if (isOwn(e.id)) play(sound, hullOptions({ bus: 'own' }));
+      else if (Number.isFinite(e.x) && Number.isFinite(e.y) && Number.isFinite(e.z)) play(sound, at({ x: e.x!, y: e.y!, z: e.z! }));
     });
     const righted = (e: { id?: string } | undefined) => {
       const id = e?.id ?? null;
@@ -4067,8 +4166,22 @@ export function createAudio({
   let lastPlayerYaw: number | null = null;
   let latestPlayer: AudioEntity | null = null;
 
+  /** The recording of our magazine reload, by the gun the selected round feeds (actionSounds.ts magazineReloadAsset). */
+  function magazineReloadSound(): string {
+    const me = playerId ? tanks.get(playerId) : null;
+    const slot = Number(latestPlayer?.combat?.shellSlot ?? 0);
+    const shell = latestPlayer?.spec?.gun?.shells?.[slot];
+    const m = me?.mounts.length ? mountForRound(me.mounts, shell?.name ?? null) ?? me.mounts[0] ?? null : null;
+    return magazineReloadAsset(m?.row);
+  }
+
+  let lastSelect = { slot: -1, at: -1 };
   function onShellSelect(slot: number | undefined): void {
     if (slot == null || battleMode.phase !== 'battle') return;
+    // one pick is heard once (the missile toggle both picks and reports the change)
+    const now = ctx?.currentTime ?? 0;
+    if (slot === lastSelect.slot && now - lastSelect.at < 0.2) return;
+    lastSelect = { slot, at: now };
     const shells = latestPlayer?.spec?.gun?.shells;
     const shell = shells?.[slot];
     // The selection as the mount's loader makes it: an autoloader turning to the round, a dual feed switching belts.
@@ -4396,6 +4509,7 @@ export function createAudio({
       })).sort((a, b) => a.dist - b.dist),
       aerialState: () => ({
         drones: [...droneRigs.entries()].map(([id, rig]) => ({ id, gain: +rig.lastGain.toFixed(4), rate: +rig.lastRate.toFixed(3) })),
+        motors: [...motorRigs.entries()].map(([id, rig]) => ({ id, kind: rig.kind, gain: +rig.lastGain.toFixed(4), rate: +rig.lastRate.toFixed(3) })),
         gunships: [...gunshipRigs.entries()].map(([id, rig]) => ({ id, gain: +rig.lastGain.toFixed(4), rate: +rig.lastRate.toFixed(3) })),
         own: ownAerial ? { kind: ownAerial.kind, gain: +ownAerial.lastGain.toFixed(4) } : null,
       }),

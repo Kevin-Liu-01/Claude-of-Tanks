@@ -360,8 +360,9 @@ export function createAuxiliaryPresentation(parent: THREE.Group, ports: Ports) {
     if(station.recoiling)station.recoiling.position.copy(station.restRecoiling);
     station.shots=0;station.recoil=0;
   }
-  /** One station's yaw, pitch and recoil, and on a new shot its flash, report and ejected case. */
-  function animateStation(entity:AuxiliaryVisualEntity,actor:StationActor,yaw:number,pitch:number,shots:number,visible:boolean,dt:number){
+  /** One station's yaw, pitch and recoil, and on a new shot its flash, report and ejected case. A shot from a station not
+   *  drawn (off screen, culled) is still heard (sfx-coverage-283: its report had waited on the drawing), from its mount. */
+  function animateStation(entity:AuxiliaryVisualEntity,actor:StationActor,yaw:number,pitch:number,shots:number,visible:boolean,dt:number,audible=visible){
     if(!actor.gun)return;
     actor.gun.quaternion.copy(actor.rest).multiply(turn.setFromAxisAngle(yAxis,yaw));
     actor.recoil=Math.max(0,actor.recoil-dt*4);
@@ -376,13 +377,15 @@ export function createAuxiliaryPresentation(parent: THREE.Group, ports: Ports) {
       direction.set(0,0,1).applyQuaternion((actor.weapon??actor.gun).getWorldQuaternion(q));
       ports.flash(position,direction,actor.caliberMm,entity.id);ports.report(entity.id,position,actor.caliberMm);
       position.addScaledVector(direction,-Math.max(.3,actor.muzzle.z-.2));eject(position,direction);actor.recoil=1;
+    }else if(audible&&shots!==actor.shots){
+      actor.gun.getWorldPosition(position);ports.report(entity.id,position,actor.caliberMm);
     }
   }
-  function animateRoofWeapon(entity:AuxiliaryVisualEntity,actor:Actor,state:AuxiliaryState,visible:boolean,dt:number){
-    animateStation(entity,actor,state.gunYaw,state.gunPitch,state.shots,visible,dt);
+  function animateRoofWeapon(entity:AuxiliaryVisualEntity,actor:Actor,state:AuxiliaryState,visible:boolean,dt:number,audible=visible){
+    animateStation(entity,actor,state.gunYaw,state.gunPitch,state.shots,visible,dt,audible);
     for(let i=0;i<actor.stations.length;i++){
       const station=actor.stations[i]!,s=state.stations?.[i];
-      animateStation(entity,station,s?.gunYaw??0,s?.gunPitch??0,s?.shots??station.shots,visible,dt);
+      animateStation(entity,station,s?.gunYaw??0,s?.gunPitch??0,s?.shots??station.shots,visible,dt,audible);
       station.shots=s?.shots??station.shots;
     }
   }
@@ -396,7 +399,9 @@ export function createAuxiliaryPresentation(parent: THREE.Group, ports: Ports) {
       return;
     }
     const visible=(ports.visible?.(entity)??true)&&entity.networkVisible!==false&&root.visible&&!!root.parent&&!entity.combat?.destroyed;
-    animateRoofWeapon(entity,actor,state,visible,dt);
+    // heard whether drawn or not (sfx-coverage-283), but never from a wreck or a hull the network no longer sends
+    const audible=entity.networkVisible!==false&&!entity.combat?.destroyed;
+    animateRoofWeapon(entity,actor,state,visible,dt,audible);
     actor.shots=state.shots;
     if(visible&&state.smoke&&state.smoke.born!==actor.smokeBorn){
       // the media screen draws its own launch puffs (its schedule); the phone tier keeps these

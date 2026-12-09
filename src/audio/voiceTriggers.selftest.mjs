@@ -246,7 +246,9 @@ assert.ok(!asked('miss', +ctx.currentTime.toFixed(3) - 4), 'a round the APS stop
 moment('era_us', () => theirHit({ kind: 'era', damage: 0, targetHpAfter: 1000, eraActivations: [{ plate: 'era_front_1' }] }), { quiet: 12 });
 moment('enemy_era', () => ourHit({ kind: 'era', damage: 0, targetHpAfter: 1000, eraActivations: [{ plate: 'era_front_1' }] }), { quiet: 10 });
 moment('firing', () => bus.emit('shell:fired', { shellId: 7201, shooterId: 'me', isPlayer: true, muzzlePos: [0, 2, 3], dir: [0, 0, 1], caliberMm: 125, shellType: 'APFSDS' }), { heard: false, quiet: 14 });
-moment('missile_away', () => bus.emit('shell:fired', { shellId: 7301, shooterId: 'me', isPlayer: true, muzzlePos: [0, 2, 3], dir: [0, 0, 1], caliberMm: 125, shellType: 'HEAT', weaponSound: 'atgm_launch' }));
+moment('missile_away', () => bus.emit('shell:fired', { shellId: 7301, shooterId: 'me', isPlayer: true, muzzlePos: [0, 2, 3], dir: [0, 0, 1], caliberMm: 135, shellType: 'HEAT', weaponSound: 'konkurs-launch' }));
+// (sfx-coverage-283) a guided round's launch, by a launcher profile the trims know: the call follows the round's motor (an
+// unguided rocket's salvo is no missile away), not any profile name containing "launch"
 
 // Loading and ammunition.
 moment('reloading', () => bus.emit('ui:magazineReloadStarted', {}), { quiet: 12 });
@@ -294,9 +296,11 @@ moment('roof_gun_on', () => { me.combat.auxiliary = { ...me.combat.auxiliary, gu
   assert.ok(names.includes('lights_on') && names.includes('switch_toggle'), `the lights clunk on and click off, the gun station switches off (${names})`);
 }
 moment('suspension_set', () => bus.emit('ui:specialActionResult', { kind: 'hydropneumatic', active: true }));
-moment('repairs', () => bus.emit('ui:consumableUsed', { slot: 0 }));
-moment('crew_recovered', () => bus.emit('ui:consumableUsed', { slot: 1 }));
-moment('extinguishing', () => bus.emit('ui:consumableUsed', { slot: 2 }));
+// (sfx-coverage-283) the item decides, whichever slot it rides in (the game and the host name it: wire 10): an
+// extinguisher in the first slot is still the extinguisher
+moment('repairs', () => bus.emit('ui:consumableUsed', { slot: 1, item: 'repair' }));
+moment('crew_recovered', () => bus.emit('ui:consumableUsed', { slot: 2, item: 'first_aid' }));
+moment('extinguishing', () => bus.emit('ui:consumableUsed', { slot: 0, item: 'extinguisher' }));
 for (const [module, id] of [['trackL', 'track_repaired'], ['gun', 'gun_repaired'], ['engine', 'engine_repaired']]) {
   bus.emit('module:state', { id: 'me', module, state: 'red', source: 'hit' });
   moment(id, () => bus.emit('module:state', { id: 'me', module, state: 'yellow', repaired: true }));
@@ -373,7 +377,7 @@ moment('low_hp', () => theirHit({ damage: 400, targetHpAfter: 200 }), { quiet: 1
 moment('hit_by_friendly', () => hitOn('me', 'a1', { pos: [0, 1.5, 2] }), { quiet: 12 });
 moment('rammed', () => bus.emit('tank:ram', { aId: 'f1', bId: 'me', pos: [0, 1, 4], closingMps: 6, dmgA: 40, dmgB: 40 }), { quiet: 10 });
 moment('friendly_ram', () => bus.emit('tank:ram', { aId: 'me', bId: 'a1', pos: [0, 1, 4], closingMps: 4, dmgA: 10, dmgB: 10 }), { heard: false, quiet: 14 });
-moment('missile_incoming', () => bus.emit('shell:fired', { shellId: 7401, shooterId: 'f1', muzzlePos: [0, 2, 200], dir: [0, 0, -1], caliberMm: 130, shellType: 'HEAT', weaponSound: 'atgm_launch', velocityMps: 300 }));
+moment('missile_incoming', () => bus.emit('shell:fired', { shellId: 7401, shooterId: 'f1', muzzlePos: [0, 2, 200], dir: [0, 0, -1], caliberMm: 135, shellType: 'HEAT', weaponSound: 'konkurs-launch', velocityMps: 300 }));
 {
   const since = +ctx.currentTime.toFixed(3);
   for (let i = 0; i < 30 && !asked('near_miss', since); i++) {
