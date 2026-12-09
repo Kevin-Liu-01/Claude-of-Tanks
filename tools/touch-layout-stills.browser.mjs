@@ -5,6 +5,7 @@
 //   node tools/touch-layout-stills.browser.mjs [--port=<n>] [--out=<dir>] [--case=phone-portrait,...] [--mode=standard,...]
 //     [--safe-area=<top,right,bottom,left>] [--root=<checkout to serve: a base tree for the before stills>]
 //     [--url=<a running server's origin, served as it is: warms a play server for Kevin; no server of its own>]
+//     [--menu-open: also tap the phone toolbar's menu open and write <case>-<mode>-menu.png (where the fold's keys sit)]
 // Writes <out>/<case>-<mode>.png and <out>/controls.json ({ case, mode, controls: [{ name, drawn, hit }] }).
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer';
@@ -26,6 +27,7 @@ const CASES = [
 const MODES = ['standard', 'turbo_ball', 'drone', 'sword_tanks'];
 const caseFilter = arg('case', ''), modeFilter = arg('mode', '');
 const safe = arg('safe-area', '').split(',').map(Number);
+const menuOpen = process.argv.includes('--menu-open');
 await mkdir(out, { recursive: true });
 
 const server = url ? null : await createServer({
@@ -81,6 +83,16 @@ try {
       report.push({ case: name, mode, width, height, controls });
       await page.screenshot({ path: `${out}/${name}-${mode}.png` });
       console.log(`${name}/${mode}: ${controls.length} controls`);
+      const menu = menuOpen ? await page.$('.cot-touch.on .quick.menu') : null;
+      if (menu && await menu.isVisible()) {
+        await menu.tap();
+        await sleep(400);
+        await page.screenshot({ path: `${out}/${name}-${mode}-menu.png` });
+        console.log(`${name}/${mode}: menu open, keys ${await page.$$eval('.cot-touch .mobile-chrome.open .quick', (els) =>
+          els.filter((el) => el.checkVisibility?.({ checkVisibilityCSS: true })).map((el) => el.className.replace('quick ', '')).join(' '))}`);
+        await menu.tap();
+        await sleep(300);
+      }
     }
     await page.close();
   }
