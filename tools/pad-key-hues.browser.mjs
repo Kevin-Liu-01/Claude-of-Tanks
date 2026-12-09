@@ -3,7 +3,7 @@
 // should use more colors"; docs/MOBILE-CONTROLS.md, src/pad/padLayout.ts PadControl.hue, tokens.json surface-pad pad-shellhue-*).
 //
 // The panel is laid out from a status with no desktop (padPage.ts debug.preview), in landscape and in portrait turned a
-// quarter, for each deck place (padLayout.ts PadDeckPlace), three times: a tank's kit as a typical tank carries it (its
+// quarter, three times: a tank's kit as a typical tank carries it (its
 // consumables, smoke, the roof gun, lights, the armour view, the lock and the zoom) with its three rounds (APFSDS, HEAT,
 // HE); the same kit with the other three families (AP, APCR, ATGM); and every grant at once (every hued key, the panel
 // at its most crowded). For every hued key (the badge hues) and every round (its family's hue):
@@ -19,7 +19,7 @@
 // every grant is laid out again in the locale whose longest cap word is longest (read from the catalogs), whose word must
 // show.
 //
-//   node tools/pad-key-hues.browser.mjs [--port=<n>] [--root=<checkout>] [--out=<dir>] [--deck=edge,row] [--control=ink]
+//   node tools/pad-key-hues.browser.mjs [--port=<n>] [--root=<checkout>] [--out=<dir>] [--control=ink|unlift]
 // Exit 0 when every check passes, 1 otherwise.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -38,7 +38,6 @@ const out = resolve(arg('out', '.qa-dev/pad-key-hues'));
 const lift = /oklch\(from var\(--key-hue\) ([^;]+?)\);/.exec(await readFile(resolve(lane, 'src/pad/pad.css'), 'utf8'))?.[1];
 if (!lift) throw new Error('pad.css: no oklch(from var(--key-hue) ...) lift found');
 const port = Number(arg('port', process.env.COT_CAPTURE_PREVIEW_PORT || 5795));
-const decks = arg('deck', 'edge,row').split(',');
 const control = arg('control', '');
 // the locale with the longest cap word (a tank's column keys as a cap names them: short, else label), from the catalogs
 const capKeys = new Set();
@@ -83,25 +82,24 @@ await server.listen();
 const browser = await launchGuardedBrowser(puppeteer, { headless: true, timeout: 120_000, protocolTimeout: 300_000,
   args: ['--no-sandbox', '--disable-gpu'] }, { label: 'pad-key-hues' });
 try {
-  for (const [locale, only] of runs) for (const deck of decks) {
+  for (const [locale, only] of runs) {
     for (const [view, viewport] of VIEWS) {
       const page = await browser.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
       await page.emulate({ userAgent: PAD_PHONE_UA, viewport: padPhoneView(viewport) });
-      await page.evaluateOnNewDocument((place, lang) => { localStorage.setItem('cot.pad.deckTrial', place); localStorage.setItem('cot.locale', lang); },
-        deck, locale);
+      await page.evaluateOnNewDocument((lang) => { localStorage.setItem('cot.locale', lang); }, locale);
       await page.goto(`http://127.0.0.1:${port}/pad?padDebug=1`, { waitUntil: 'domcontentloaded', timeout: 300_000 });
       await page.waitForFunction(() => typeof window.__COT_PAD_PHONE?.preview === 'function', { timeout: 240_000 });
       if (control === 'ink') await page.addStyleTag({ content: '.pad .pad-key .cot-i{color:var(--ink-2)!important}' });
       if (control === 'unlift') await page.addStyleTag({ content: '.pad .pad-key[data-hue] .cot-i{color:var(--key-hue)!important}' });
       const tag = locale === 'en-US' ? '' : `-${locale}`;
       for (const [set, shells, mask] of SETS.filter(([name]) => !only || name === only)) {
-        const label = `${deck} ${view} ${set}${tag}`;
+        const label = `${view} ${set}${tag}`;
         await page.evaluate((s) => window.__COT_PAD_PHONE.preview(s), status(shells, mask));
         await new Promise((r) => setTimeout(r, 500));
         const shot = await page.screenshot({ encoding: 'base64' });
-        await writeFile(`${out}/pad-${deck}-${view}-${set}${tag}.png`, Buffer.from(shot, 'base64'));
+        await writeFile(`${out}/pad-${view}-${set}${tag}.png`, Buffer.from(shot, 'base64'));
         const keys = await page.evaluate(async (b64, liftRule) => {
           const img = new Image();
           img.src = `data:image/png;base64,${b64}`;
@@ -215,9 +213,9 @@ try {
             `${word.size.toFixed(1)}/${word.base.toFixed(1)} px, ${word.oneLine ? 'one line' : 'broken'}${word.whole ? '' : ', CLIPPED'}`);
         }
         if (locale !== 'en-US') check(`${label}: the longest word shows`, keys.capWords.some((w) => w.text.includes(longWord)), longWord);
-        await writeFile(`${out}/pad-${deck}-${view}-${set}${tag}.json`, JSON.stringify(keys, null, 2));
+        await writeFile(`${out}/pad-${view}-${set}${tag}.json`, JSON.stringify(keys, null, 2));
       }
-      if (errors.length) check(`${deck} ${view}: no page errors`, false, errors.slice(0, 3).join(' | '));
+      if (errors.length) check(`${view}: no page errors`, false, errors.slice(0, 3).join(' | '));
       await page.close();
     }
   }

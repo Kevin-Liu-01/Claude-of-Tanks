@@ -13,10 +13,9 @@
 // --root=<checkout> serves another tree: a base checkout must fail the ring (it has no router).
 // (mobile-controls-283 L1) no two controls' hit boxes overlap (every gap past both pads), and the stick's and the sight's
 // drawn areas go to report.json's areas; --areas-from=<a report.json> checks each pad is at least as large as there (the
-// base's: Kevin's two pads get no smaller). --deck=edge|row lays the deck where that trial puts it (padLayout.ts
-// PadDeckPlace), named in every label.
+// base's: Kevin's two pads get no smaller).
 //
-//   node tools/pad-hit-areas.browser.mjs [--port=<n>] [--root=<checkout>] [--mode=<game mode>] [--deck=edge|row]
+//   node tools/pad-hit-areas.browser.mjs [--port=<n>] [--root=<checkout>] [--mode=<game mode>]
 //     [--areas-from=<report.json>] [--out=<dir>]
 // Exit 0 when every check passes, 1 otherwise.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -43,7 +42,6 @@ const OUT = 7;
 const CASES = [['landscape', { width: 844, height: 390 }], ['portrait', { width: 390, height: 844 }]];
 // --mode=<game mode>: a mode's own panel (Sword Tanks deals a wider shell deck and a narrower sight)
 const gameMode = arg('mode', 'standard');
-const deck = arg('deck', '');
 const areasFrom = arg('areas-from', '');
 const baseAreas = areasFrom ? JSON.parse(await readFile(areasFrom, 'utf8')).areas ?? {} : null;
 const areas = {};
@@ -51,10 +49,10 @@ const areas = {};
 let pad = null;
 try {
   pad = await openPairedPad({ root, port, label: 'pad-hit-areas', phone: CASES[0][1], gameMode,
-    cacheDir: root === lane ? undefined : resolve(out, 'vite-cache'), phoneStorage: deck ? { 'cot.pad.deckTrial': deck } : {} });
+    cacheDir: root === lane ? undefined : resolve(out, 'vite-cache') });
   const { phone, errors } = pad;
   for (const [view, viewport] of CASES) {
-    const label = [deck, gameMode === 'standard' ? '' : gameMode, view].filter(Boolean).join('-');
+    const label = [gameMode === 'standard' ? '' : gameMode, view].filter(Boolean).join('-');
     await phone.setViewport(padPhoneView(viewport));
     await sleep(900);
     const controls = await phone.evaluate((selector) => {
@@ -163,7 +161,7 @@ try {
 } finally {
   await pad?.close();
 }
-await writeFile(`${out}/report.json`, JSON.stringify({ root, deck, areas, results }, null, 2));
+await writeFile(`${out}/report.json`, JSON.stringify({ root, areas, results }, null, 2));
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${failed ? 'FAIL' : 'PASS'} pad-hit-areas: ${results.length - failed}/${results.length}`);
 process.exit(failed ? 1 : 0);

@@ -19,7 +19,7 @@ export const PAD_PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS
 export const padPhoneView = ({ width, height }) => ({ width, height, deviceScaleFactor: 3, isMobile: true, hasTouch: true, isLandscape: width > height });
 
 export async function openPairedPad({ root, port, label, phone: firstView = { width: 844, height: 390 }, beforeBattle = async () => {},
-  gameMode = 'standard', cacheDir, phoneStorage = {} }) {
+  gameMode = 'standard', cacheDir }) {
   const errors = [];
   const padServer = http.createServer();
   const pads = createLocalPadService();
@@ -64,10 +64,6 @@ export async function openPairedPad({ root, port, label, phone: firstView = { wi
     const phone = await phoneBrowser.newPage();
     phone.on('pageerror', (e) => errors.push(`phone: ${String(e).slice(0, 200)}`));
     await phone.emulate({ userAgent: PAD_PHONE_UA, viewport: padPhoneView(firstView) });
-    // the phone's own settings before it loads (mobile-controls-283: the deck place on trial, cot.pad.deckTrial)
-    if (Object.keys(phoneStorage).length) {
-      await phone.evaluateOnNewDocument((items) => { for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v); }, phoneStorage);
-    }
     await phone.goto(`${origin}/pad?padService=${encodeURIComponent(padService)}#${code}`, { waitUntil: 'domcontentloaded', timeout: 300_000 });
     await phone.waitForSelector('.pad-form button[type="submit"]', { timeout: 240_000 });
     await phone.tap('.pad-form button[type="submit"]');
