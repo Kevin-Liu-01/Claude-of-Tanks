@@ -2,7 +2,7 @@
 // the places battleHudLayout.ts measures; the plan must keep every seat apart, on its thumb's half, inside the safe area
 // and in reach of its thumb's rest (the registered rule C6: the right thumb's actions within 170 px of FIRE's centre).
 import assert from 'node:assert/strict';
-import { arcSeats, planThumbZones, sightStrip } from './touchThumbZones.ts';
+import { arcSeats, planThumbZones, sightStrip, traySeats } from './touchThumbZones.ts';
 import { ARC_GAP, rectShape, roundShape, shapesMeet, TOUCH_HIT_PAD, touchHitRect } from './touchHitAreas.ts';
 
 const box = (left, top, right, bottom) => ({ left, top, right, bottom });
@@ -106,7 +106,7 @@ const WINDOWS = {
     expect: { speedometer: false, map: false, tray: true } },
   '390x844': { width: 390, height: 844, tile: 52, fire: box(288, 724, 370, 806), stick: box(14, 702, 132, 820), speedometer: box(14, 600, 92, 678),
     map: { box: box(12, 108, 104, 200), label: null }, avoid: [box(137, 796, 254, 836), box(324, 74, 390, 122), box(88, 0, 302, 36), box(112, 36, 278, 66)],
-    expect: { speedometer: false, map: false, tray: false } },
+    expect: { speedometer: true, map: false, tray: false } },
   '568x320': { width: 568, height: 320, tile: 44, fire: box(478, 214, 554, 290), stick: box(12, 188, 120, 296), speedometer: box(126, 229, 199, 302),
     map: { box: box(12, 8, 118, 114), label: box(12, 118, 118, 141) }, avoid: [box(216, 272, 352, 312), box(502, 0, 568, 48), box(177, 0, 391, 48)],
     expect: { speedometer: false, map: true, tray: true } },
@@ -120,8 +120,11 @@ const planAt = (w, extra = {}) => planThumbZones({ ...STANDARD, ...w, safe: NO_S
 // (the plan's boxes hold the tray's tile)
 const seatBoxes = (z) => z.boxes;
 const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+// (every control the kit shows has a seat, and none stands at the screen's corner: a full-width strip once left SCOPE
+// and AUTO AIM no seat at 568x320, read as [0,0])
+const unseated = (z) => ['ammo', 'autoAim', 'scope', 'freeLook'].filter((k) => !z[k] || (z[k].x <= 0 && z[k].y <= 0));
 const keepsKit = (z, w, at) => {
-  assert.ok(z.freeLook, `${at}: free look seated`);
+  assert.deepEqual(unseated(z), [], `${at}: every control seated`);
   assert.ok(z.survival.length >= 1, `${at}: the first consumable seated`);
   assert.equal(z.survival.length + z.trayOpen.length, STANDARD.survival, `${at}: every tile seated or in the tray`);
   const strip = sightStrip(w.width, w.height / 2, ringR(w.width, w.height));
@@ -130,7 +133,12 @@ const keepsKit = (z, w, at) => {
     assert.ok(r.left >= 0 && r.top >= 0 && r.right <= w.width && r.bottom <= w.height, `${at}: a seat on the screen`);
   }
   // (their inscribed rounds, as above: the boxes lose which seats are round)
-  const all = seatBoxes(z).map((r) => ({ ...rectShape(r), round: true }));
+  // the open tray stays out of the strip too
+  for (const p of z.trayOpen) {
+    assert.ok(!meets(box(p.x - w.tile / 2, p.y - w.tile / 2, p.x + w.tile / 2, p.y + w.tile / 2), strip), `${at}: the open tray clear of the strip`);
+  }
+  const all = [...seatBoxes(z), ...z.trayOpen.map((p) => box(p.x - w.tile / 2, p.y - w.tile / 2, p.x + w.tile / 2, p.y + w.tile / 2))]
+    .map((r) => ({ ...rectShape(r), round: true }));
   all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(!shapesMeet(a, b, ARC_GAP - 0.5), `${at}: seats apart`)));
 };
 for (const [name, w] of Object.entries(WINDOWS)) {
@@ -140,6 +148,15 @@ for (const [name, w] of Object.entries(WINDOWS)) {
   assert.equal(z.mapSide !== null, w.expect.map, `${name}: the map ${w.expect.map ? 'yields' : 'keeps its size'}`);
   if (w.expect.map) assert.ok(z.mapSide < w.map.box.bottom - w.map.box.top, `${name}: the map yields`);
   assert.equal(!!z.tray, w.expect.tray, `${name}: ${w.expect.tray ? 'a tray' : 'no tray'}`);
+}
+// 844x390 keeps head's plan to the thousandth (10b059981b, its avoid list with the speedometer): the strip and the yields
+// change nothing a window had room for
+{
+  const z = planAt(WINDOWS['844x390']), r = (p) => p && [+p.x.toFixed(3), +p.y.toFixed(3)];
+  assert.deepEqual({ ammo: r(z.ammo), autoAim: r(z.autoAim), scope: r(z.scope), freeLook: r(z.freeLook), survival: z.survival.map(r),
+    systemsFloor: +z.systemsFloor.toFixed(3) }, { ammo: [807.211, 235.733], autoAim: [740.168, 266.417], scope: [716.289, 328.624],
+    freeLook: [46.046, 198.834], survival: [[114.987, 230.473], [114.546, 171.011], [169.582, 204.737], [206.12, 261]], systemsFloor: 197.733 },
+  '844x390: head\'s plan');
 }
 for (const [name, bar] of Object.entries(BARS)) {
   for (const r of seatBoxes(planAt(WINDOWS[name]))) assert.ok(!meets(r, bar), `${name}: the near ally's bar seat clear`);
@@ -155,9 +172,9 @@ const landscape = (H) => ({ width: 568, height: H, tile: 44, fire: box(478, H - 
   avoid: [box(216, H - 48, 352, H - 8), box(502, 0, 568, 48), box(177, 0, 391, 48)] });
 const THRESHOLDS = [
   // [what, family, the least height it keeps at, what it reads]
-  ['the speedometer keeps its place', portrait, 857, (z) => z.speedometer],
-  ['no tray', portrait, 778, (z) => !z.tray],
-  ['the map keeps its size', landscape, 446, (z) => z.mapSide === null],
+  ['the speedometer keeps its place', portrait, 837, (z) => z.speedometer],
+  ['no tray', portrait, 758, (z) => !z.tray],
+  ['the map keeps its size', landscape, 426, (z) => z.mapSide === null],
 ];
 for (const [what, family, from, holds] of THRESHOLDS) {
   for (const H of [from - 1, from]) {
@@ -176,10 +193,30 @@ keepsKit(planAt(landscape(256)), landscape(256), '568x256');
   const w = WINDOWS['375x667'];
   const z = planThumbZones({ ...STANDARD, ...w, safe: NO_SAFE });
   assert.ok(seatBoxes(z).some((r) => meets(r, BARS['375x667'])), 'control: without the strip a seat takes the 375x667 bar seat');
-  // (i): a speedometer that never leaves leaves 568x320 no seat for free look or the first consumable
+  // (i): a speedometer that never leaves folds a kit its leaving holds whole (390x800: no tray with it gone, a tray
+  // with it kept)
+  const mid = portrait(800), gone = planAt(mid), kept = planAt({ ...mid, speedometer: null, avoid: [...mid.avoid, mid.speedometer] });
+  assert.ok(!gone.speedometer && !gone.tray, '390x800: the speedometer leaves and every tile seats');
+  assert.ok(kept.tray, 'control: with the speedometer kept 390x800 folds its tiles into a tray');
   const s = WINDOWS['568x320'];
-  const pinned = planAt({ ...s, speedometer: null, avoid: [...s.avoid, s.speedometer] });
-  assert.ok(!pinned.freeLook || !pinned.survival.length, 'control: with the speedometer kept 568x320 loses free look or the first consumable');
+  // every control seated: a strip a bar past the ring toward FIRE too leaves 568x290's SCOPE and FREE LOOK no seat
+  const short = landscape(290), strip290 = sightStrip(short.width, short.height / 2, ringR(short.width, short.height));
+  assert.deepEqual(unseated(planAt(short)), [], '568x290: every control seated');
+  const wide = { ...strip290, right: short.width / 2 + (short.width / 2 - strip290.left) };
+  assert.ok(unseated(planAt(short, { sight: wide })).length, 'control: with the strip as wide toward FIRE 568x290 leaves a control unseated');
+  // the open tray: a row beside its tile, clear of the controls but not of the strip, stands in it
+  const entered = [];
+  for (const [name, tw] of Object.entries({ ...WINDOWS, '568x256': landscape(256) })) {
+    const tz = planAt(tw);
+    if (!tz.tray) continue;
+    const st = sightStrip(tw.width, tw.height / 2, ringR(tw.width, tw.height));
+    const half = tw.tile / 2, from = { x: tz.tray.x, y: tz.tray.y, hw: half, hh: half, round: false };
+    const others = [roundShape(tw.fire), roundShape(tw.stick), ...tz.boxes.map(rectShape).filter((o) => Math.hypot(o.x - from.x, o.y - from.y) > 1)];
+    const open = traySeats(from, tz.trayOpen.length, tw.tile, others, box(8, 8, tw.width - 8, tw.height - 8));
+    if (open.some((p) => meets(box(p.x - half, p.y - half, p.x + half, p.y + half), st))) entered.push(name);
+  }
+  // (568x320's row beside its tile already stands under the strip; 375x667's and 568x256's rise into it)
+  assert.deepEqual(entered, ['375x667', '568x256'], 'control: without the strip the open tray enters it at 375x667 and 568x256');
   // (ii): without the tray 375x667's tiles overflow: the arc outside the strip holds fewer than the kit's four
   const p = WINDOWS['375x667'], pz = planAt(p);
   const strip = sightStrip(p.width, p.height / 2, ringR(p.width, p.height));
@@ -191,4 +228,4 @@ keepsKit(planAt(landscape(256)), landscape(256), '568x256');
   assert.ok(arc.length < STANDARD.survival, `control: without the tray 375x667 seats ${arc.length} of ${STANDARD.survival} tiles`);
 }
 
-console.log('touchThumbZones.selftest: seats apart, on their halves, in the safe area and in reach (4 screens x 4 kits); the sight\'s strip clear and the yields in order at 4 windows, 3 thresholds and 568x256, with 3 controls passed');
+console.log('touchThumbZones.selftest: seats apart, on their halves, in the safe area and in reach (4 screens x 4 kits); the sight\'s strip and the open tray clear, every control seated and the yields in order at 4 windows, 568x290, 568x256 and 3 thresholds, 844x390 as head, with 6 controls passed');

@@ -617,6 +617,8 @@ export function installBattleHudLayout(root: HTMLElement): void {
    *  its own size for the window and step `key`, read while no yield caps it, and the side the plan gave it last pass,
    *  which the next pass's `--hud-map-max` applies (null: no yield). */
   let thumbMap: { key: string; box: { left: number; top: number; right: number; bottom: number }; side: number | null } | null = null;
+  /** Where the systems stood when the thumb zones last planned the open tray round them. */
+  let thumbSystemsKey = '';
   /** The window and map step a yield belongs to: another one reads the map at its own size again. */
   const mapYieldKey = (width: number, height: number) => `${width}x${height}|${hudQuery<HTMLElement>('.cot-minimap')?.dataset.zoom ?? ''}`;
   /** The yield's cap on the map's width (`--hud-map-max`), its grid labels' rows over it as the other caps take them. */
@@ -1598,9 +1600,16 @@ export function installBattleHudLayout(root: HTMLElement): void {
         // sight's strip at 390x844, and the near ally's hull bar had no seat.
         const driveNode = hudQuery<HTMLElement>('.cot-drive');
         const driveBox = driveNode?.getClientRects().length ? box(driveNode.getBoundingClientRect()) : null;
+        // (the systems as they stand, the smoke aside: it is a survival tile here. They stand later in the pass, off the
+        // right cluster alone: where they moved since, one more pass reads them where they stand)
+        const systemsNow = [...systemsElement.children].filter((node) => node !== smoke && (node as HTMLElement).checkVisibility?.())
+          .map((node) => box(node.getBoundingClientRect())!);
+        const systemsKey = systemsNow.map((r) => `${Math.round(r.left)},${Math.round(r.top)}`).join(' ');
+        if (systemsKey !== thumbSystemsKey) { thumbSystemsKey = systemsKey; planInputs = true; schedule(); }
         const zones = planThumbZones({
           sight: sightStrip(width, height / 2 - battleSightShift(), Math.min(width, height) * SIGHT_RING_SHARE),
           speedometer: driveBox, map: mapOwn ? { box: mapOwn, label: sideObjective } : null,
+          systems: systemsNow,
           width, height, safe: inset, fire: box(fireBox) ?? fallbackFire, stick: box(stickBox) ?? fallbackStick, tile,
           ammo: !!ammo && shownNode('.cot-shell.sel'), autoAim: shownNode('.cot-touch.on .autoaim'), scope: shownNode('.cot-touch.on .scope'),
           freeLook: shownNode('.cot-touch.on .freelook'),
