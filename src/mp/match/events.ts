@@ -67,6 +67,9 @@ export const EVENT_RELEASE: Readonly<Record<string, EventRelease>> = Object.free
   // Sword Tanks (281): a blade's strike on a hull, and two blades' clash, drawn where they met
   tank_blade: world('targetId', 'attackerId'),
   tank_clash: world('aId', 'bId'),
+  // (283) a move started, drawn as the blade's path from its start; a parry or a broken guard, where the two blades met
+  tank_move: world('id'),
+  tank_parry: world('defenderId', 'attackerId'),
   mode_respawn: world('id'),
   mode_aircraft_hit: world('by'),
   mode_aircraft_down: world('by'),
@@ -83,7 +86,7 @@ export const EVENT_RELEASE: Readonly<Record<string, EventRelease>> = Object.free
   // the seat's own HUD (battlePresentation.ts LOCAL_PLAYER_EVENT_KINDS)
   consumable_used: OWN, consumable_denied: OWN, magazine_reload: OWN, magazine_reload_denied: OWN, special_action: OWN,
   special_action_denied: OWN, ammo_empty: OWN, ammo_selection_denied: OWN, ammo_depleted: OWN, tank_self_right: OWN,
-  tank_turbo: OWN, tank_air_spin: OWN,
+  tank_turbo: OWN, tank_air_spin: OWN, tank_sword_refused: OWN,
   // nothing drawn on the world
   chat: GLOBAL, roster: GLOBAL, admin: GLOBAL, match_countdown: GLOBAL, match_started: GLOBAL, match_ended: GLOBAL, seat_bot: GLOBAL,
   mode_completed: GLOBAL, mode_counter_attack: GLOBAL, mode_destruction_scored: GLOBAL, mode_flag_captured: GLOBAL,
