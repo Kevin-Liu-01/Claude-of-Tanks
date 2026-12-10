@@ -57,3 +57,51 @@ export function magazineReloadAsset(row: WeaponRow | null | undefined): string {
  * this long after.
  */
 export const AIR_DROP_FALL_S = 6;
+
+/**
+ * Sword Tanks: what each move sounds like through the air (sword-combos-283 + sfx-coverage-283, wired at the 283 merge,
+ * Main's ruling 2026-12-10). A move is named by its stance's table (sim/swordStances.ts) and sounds by its kind: a swing
+ * cuts the air by the stance's weight (Rapier light, Sabre medium, Greatsword heavy), a thrust by its weight (the
+ * Greatsword's heavy, the others' light), a chop or a whirl its own, a guard its raise. swordSounds.selftest.mjs fails on
+ * a move of any stance with no kind here.
+ */
+export type SwordMoveKind = 'swing' | 'thrust' | 'chop' | 'whirl' | 'guard';
+export const SWORD_MOVE_KIND: Readonly<Record<string, SwordMoveKind>> = Object.freeze({
+  swipe: 'swing', slash: 'swing', draw: 'swing', backhand: 'swing', rising: 'swing', cross: 'swing', flick: 'swing',
+  coupe: 'swing', disengage: 'swing', feint: 'swing', cleave: 'swing', backswing: 'swing', hamstring: 'swing',
+  thrust: 'thrust', lunge: 'thrust', skewer: 'thrust', jab: 'thrust', fleche: 'thrust', riposte: 'thrust',
+  balestra: 'thrust', remise: 'thrust', impale: 'thrust', charge: 'thrust',
+  chop: 'chop', overhead: 'chop', crush: 'chop', sunder: 'chop', executioner: 'chop', pommel: 'chop',
+  whirl: 'whirl', wheel: 'whirl',
+  guard: 'guard',
+});
+
+/** A stance's weight by its name (the ruleset's slots: sabre, rapier, greatsword). */
+const STANCE_WEIGHT: Readonly<Record<string, 'light' | 'medium' | 'heavy'>> = Object.freeze({ rapier: 'light', sabre: 'medium', greatsword: 'heavy' });
+
+/** The recording a move starts, or null for a stance or move this build does not know (an older or newer peer's). */
+export function swordMoveSound(stanceName: string | undefined, moveName: string | undefined): string | null {
+  const kind = moveName ? SWORD_MOVE_KIND[moveName] : undefined;
+  const weight = stanceName ? STANCE_WEIGHT[stanceName] : undefined;
+  if (!kind || !weight) return null;
+  switch (kind) {
+    case 'swing': return weight === 'heavy' ? 'sword_swing_heavy' : weight === 'medium' ? 'sword_swing_medium' : 'sword_swing_light';
+    case 'thrust': return weight === 'heavy' ? 'sword_thrust_heavy' : 'sword_thrust_light';
+    case 'chop': return 'sword_chop';
+    case 'whirl': return 'sword_whirl';
+    case 'guard': return 'sword_guard_raise';
+  }
+}
+
+/** The other Sword Tanks recordings, by the moment that plays them (audioEngine.ts). */
+export const SWORD_SOUND = Object.freeze({
+  strikeLight: 'sword_strike_light', strikeHeavy: 'sword_strike_heavy', streak: 'sword_streak', clash: 'sword_clash',
+  parry: 'sword_parry', guardBreak: 'sword_guard_break', refused: 'sword_refused', stanceSwap: 'sword_stance_swap',
+  draw: 'sword_draw',
+});
+
+/** Every Sword Tanks recording (the battle's warm set in a mode with a blade: audioEngine.ts warmBattle). */
+export const SWORD_SOUNDS: readonly string[] = Object.freeze([
+  'sword_swing_light', 'sword_swing_medium', 'sword_swing_heavy', 'sword_thrust_light', 'sword_thrust_heavy', 'sword_chop',
+  'sword_whirl', 'sword_guard_raise', ...Object.values(SWORD_SOUND),
+].sort());

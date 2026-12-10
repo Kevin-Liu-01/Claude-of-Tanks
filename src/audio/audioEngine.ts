@@ -48,7 +48,7 @@ import {
   AIR_EVENT_TYPES, AIR_STRIKE_SOUND, FLAG_CUE, MODE_EVENT_TYPES, STRIKE_OWNED_REPORTS, airSupportAssets, hordeWaveSiren, modeOpener,
   type AirEventType, type ModeEventType,
 } from './modeSounds.ts';
-import { AIR_DROP_FALL_S, CONSUMABLE_SOUNDS, consumableCue, magazineReloadAsset } from './actionSounds.ts';
+import { AIR_DROP_FALL_S, CONSUMABLE_SOUNDS, consumableCue, magazineReloadAsset, SWORD_SOUND, SWORD_SOUNDS, swordMoveSound } from './actionSounds.ts';
 import {
   DESTRUCTION_SOUND_IDS, STRUCTURE_FAR, blastSoundCaliberMm, munitionExplodes, munitionFromType, sectionFallSounds, structureHitAsset,
   structureSoundOf, structureStageSounds, type RubbleShareLike, type StructureSound, type StructureSoundMaterial,
@@ -371,6 +371,12 @@ interface TankImpactEvent { id?: string; pos: Vec3; speedMps: number; cause?: st
 /** Sword Tanks (sword-tanks-281): a blade's strike (its speed against the struck plate) and two blades' clash. */
 interface TankBladeEvent { attackerId?: string; targetId?: string; damage?: number; speedMps?: number; streak?: number; pos: Vec3 }
 interface TankClashEvent { aId?: string; bId?: string; speedMps?: number; pos: Vec3 }
+/** Sword Tanks (sword-combos-283): a move started (its stance and move by the ruleset's tables), a parry, a refused press,
+ *  our own stance key. */
+interface TankMoveEvent { id?: string; stance?: number; move?: number; step?: number; windupS?: number }
+interface TankParryEvent { attackerId?: string; defenderId?: string; broken?: boolean; pos?: Vec3 }
+interface SwordRefusedEvent { id?: string; reason?: string }
+interface StanceSelectEvent { slot?: number }
 interface TankRamEvent { aId?: string; bId?: string; aIsPlayer?: boolean; bIsPlayer?: boolean; pos: Vec3; closingMps?: number; dmgA?: number; dmgB?: number }
 /** `loose`: a loose prop (a drum, a bucket) knocked about rather than destroyed (props.ts kickLooseRecord). */
 interface PropEvent { id?: string; kind?: string; pos: Vec3; h?: number; cause?: string; speedMps?: number; loose?: boolean; nearMiss?: number }
@@ -678,6 +684,10 @@ export function createAudio({
   // One death a life (2026-11-02 audit F11): a hull whose death was heard, until it is seen destroyed and then alive
   // again (a respawn), or a mode announces its respawn. The value is whether it has been seen destroyed since.
   const deathLatch = new Map<string, boolean>();
+  /** Sword Tanks (283 wiring): the hulls whose blade this battle has heard drawn, each hull's last stance, and our own. */
+  const swordDrawn = new Set<string>();
+  const swordStance = new Map<string, number>();
+  let ownStance: number | null = null;
   const rigs = new Map<string, VehicleRig>();
   const moduleStates = new Map<string, string>();
   const wrecks: { until: number; loops: Rig[]; nextCreak: number; x: number; y: number; z: number }[] = [];
@@ -2166,17 +2176,64 @@ export function createAudio({
     if (!event?.pos) return;
     const k = clamp((Number(event.speedMps) || 0) / 30, 0, 1);
     // a hit streak rings higher (fx/swordStreakLook.ts: the one number its sparks, kick and ribbon read)
-    const rate = swordStreakLook(event.streak).pitch;
-    play(k > 0.55 ? 'pen_heavy' : 'hit_metal', { ...at(event.pos), gainDb: -10 + 10 * k, rate });
+    const look = swordStreakLook(event.streak);
+    const rate = look.pitch;
+    // (283 wiring) the blade's own steel on the plate, by weight; at the streak's top (its flare) the finisher rings over it
+    play(k > 0.55 ? SWORD_SOUND.strikeHeavy : SWORD_SOUND.strikeLight, { ...at(event.pos), gainDb: -10 + 10 * k, rate });
+    if (look.flare != null) play(SWORD_SOUND.streak, { ...at(event.pos), gainDb: -6 });
     if (isOwn(event.targetId)) play('nonpen_interior', hullOptions({ bus: 'ownCombat', gainDb: -8 + 6 * k }));
     logSound('tank:blade', { attackerId: event.attackerId, targetId: event.targetId, speedMps: event.speedMps, rate });
   }
   function onTankClash(event: TankClashEvent): void {
     if (!event?.pos) return;
     const k = clamp((Number(event.speedMps) || 0) / 30, 0, 1);
-    play('ricochet_heavy', { ...at(event.pos), gainDb: -6 + 6 * k });
-    play('hit_metal', { ...at(event.pos), gainDb: -12 + 6 * k });
+    play(SWORD_SOUND.clash, { ...at(event.pos), gainDb: -6 + 6 * k });
     logSound('tank:clash', { aId: event.aId, bId: event.bId, speedMps: event.speedMps });
+  }
+
+  /**
+   * Sword Tanks (283 wiring, Main's ruling 2026-12-10): a move cuts the air as its snap starts (after its windup), by its
+   * kind and its stance's weight (actionSounds.ts swordMoveSound). A hull's first move in a battle draws the blade first.
+   * Another hull's stance change is heard ahead of its next move, the first one in the new stance (no event carries the
+   * change itself, so it can sound up to the swap's length late); our own is heard at the key (onStanceSelect).
+   */
+  function onTankMove(event: TankMoveEvent): void {
+    const id = event?.id;
+    if (id == null) return;
+    const info = tanks.get(id);
+    if (!info) return;
+    const stances = matchRulesetFor(getGameMode?.() as GameModeId)?.sword?.stances;
+    const stanceIndex = Number(event.stance) || 0;
+    const stance = stances?.[stanceIndex];
+    const where = at(info.pos);
+    if (!swordDrawn.has(id)) { swordDrawn.add(id); play(SWORD_SOUND.draw, { ...where, gainDb: -10 }); }
+    const last = swordStance.get(id);
+    swordStance.set(id, stanceIndex);
+    if (!isOwn(id) && last != null && last !== stanceIndex) play(SWORD_SOUND.stanceSwap, { ...where, gainDb: -12 });
+    if (isOwn(id)) ownStance = stanceIndex;
+    const sound = swordMoveSound(stance?.name, stance?.moves[Number(event.move) || 0]?.name);
+    if (sound) play(sound, { ...where, gainDb: -8, delayS: Math.max(0, Number(event.windupS) || 0) });
+    logSound('tank:move', { id, stance: stance?.name, move: event.move, sound });
+  }
+  function onTankParry(event: TankParryEvent): void {
+    const pos = event?.pos ?? (event?.defenderId != null ? tanks.get(event.defenderId)?.pos : undefined);
+    if (!pos) return;
+    play(event.broken ? SWORD_SOUND.guardBreak : SWORD_SOUND.parry, { ...at(pos), gainDb: -6 });
+    logSound('tank:parry', { attackerId: event.attackerId, defenderId: event.defenderId, broken: !!event.broken });
+  }
+  /** A press the blade refused (stamina, a stagger): only our own is told (game/state.ts). */
+  function onSwordRefused(event: SwordRefusedEvent): void {
+    if (!isOwn(event?.id) && event?.id !== playerId) return;
+    play(SWORD_SOUND.refused, { bus: 'ui', gainDb: -10 });
+    logSound('tank:swordRefused', { id: event.id, reason: event.reason });
+  }
+  /** Our own stance key: the swap is heard as it is pressed, only when it changes the stance. */
+  function onStanceSelect(event: StanceSelectEvent): void {
+    const slot = Number(event?.slot);
+    if (!Number.isInteger(slot) || slot === (ownStance ?? 0)) return;
+    ownStance = slot;
+    play(SWORD_SOUND.stanceSwap, hullOptions({ bus: 'own', gainDb: -10 }));
+    logSound('ui:stanceSelect', { slot });
   }
 
   // ---------------------------------------------------------- module state ---
@@ -3547,6 +3604,9 @@ export function createAudio({
    */
   function resetBattlePlay(): void {
     deathLatch.clear();
+    swordDrawn.clear();
+    swordStance.clear();
+    ownStance = null;
     moduleStates.clear();
     ownRounds.clear();
     droneWarned.clear();
@@ -3876,6 +3936,10 @@ export function createAudio({
     on<TankRamEvent>('tank:ram', (e) => onTankRam(e));
     on<TankBladeEvent>('tank:blade', onTankBlade);
     on<TankClashEvent>('tank:clash', onTankClash);
+    on<TankMoveEvent>('tank:move', onTankMove);
+    on<TankParryEvent>('tank:parry', onTankParry);
+    on<SwordRefusedEvent>('tank:swordRefused', onSwordRefused);
+    on<StanceSelectEvent>('ui:stanceSelect', onStanceSelect);
     on<PropEvent>('prop:crushed', (e) => onProp(e, false));
     // destruction-fx lane: a building crossing a stage (DESTRUCTION.md §11); a settled stage is laid down silently
     on<StructureStageEvent>('structure:stage', (e) => {
@@ -4438,6 +4502,8 @@ export function createAudio({
     // Air Support's call-ins: their aircraft, bursts, whistles, blasts and the warning (the first can be called within the
     // battle's first minute, never at its first frame)
     if (modeCallsAirSupport(mode)) for (const id of airSupportAssets()) ids.add(id);
+    // Sword Tanks (283 wiring): the blade's moves, strikes, parries and draw, decoded before the first swing
+    if (matchRulesetFor(mode as GameModeId)?.sword) for (const id of SWORD_SOUNDS) ids.add(id);
     // The mode's opener plays at rollout, decoded by then (presence); the aircraft modes fly from their first second.
     if (modeLaunchesDrones(mode) || mode === 'ac130') aerialWarmed = true;
     // The battle set stays decoded for the whole battle (rigs and scenes pin their own loops): a new warm replaces the

@@ -2236,6 +2236,10 @@ export const SELFTEST_SUITES = Object.freeze({
     // sfx-coverage-283: the sound census, every event a player can hear in every mode, derived from the code, has its
     // recordings (soundCensus.ts); prints the rows another lane wires (--strict counts them silent)
     'src/audio/soundCensus.selftest.mjs',
+    // 283 merge (Main's ruling 2026-12-10): Sword Tanks' moves wired to their recordings: every move of every stance sounds,
+    // the 17 census recordings reachable and warmed, and on the engine the draw, swings, remote and own swaps, strikes,
+    // finisher, clash, parry, guard break and refused press
+    'src/audio/swordSounds.selftest.mjs',
     // 2026-11-04 (world-sfx-269, crew-lines' finding 11): a settings channel at 0 sends nothing to the reverb
     'src/audio/reverbSends.selftest.mjs',
     'src/audio/assetLibrary.selftest.mjs',

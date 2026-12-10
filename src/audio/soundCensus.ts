@@ -42,7 +42,7 @@ export interface CensusRow {
 
 const ROCKET_MODES = ['turbo_ball', 'mars', 'sword_tanks'] as const;
 const CONSUMABLE_MODES = ['standard', 'capture_the_flag', 'zone_control', 'endless_horde', 'frontline_assault', 'mars', 'juggernaut',
-  'infected', 'gun_game', 'drone', 'air_support', 'combined_arms', 'proving_ground', 'training'] as const;
+  'infected', 'gun_game', 'drone', 'air_support', 'combined_arms', 'proving_ground', 'training', 'sword_tanks'] as const;
 const RESPAWN_MODES = ['capture_the_flag', 'zone_control', 'turbo_ball', 'mars', 'juggernaut', 'infected', 'gun_game', 'drone',
   'air_support', 'combined_arms', 'sword_tanks', 'proving_ground', 'training'] as const;
 
@@ -91,15 +91,17 @@ export const SOUND_CENSUS: readonly CensusRow[] = Object.freeze([
   { events: ['ui:turbo'], heardAs: 'tank:turbo', ability: 'turbo', modes: ROCKET_MODES },
   { events: ['ui:modeMoves'], ids: ['boost_ready'], ability: 'turbo', modes: ROCKET_MODES, note: 'Turbo recharged: its igniter armed again' },
 
-  // ---------------------------------------------------------------- Sword Tanks (wired by sword-combos-283)
-  { events: ['tank:blade'], ids: ['sword_strike_light', 'sword_strike_heavy', 'sword_streak'], current: ['pen_heavy', 'hit_metal', 'nonpen_interior'],
-    pending: 'sword-combos-283', ability: 'sword', modes: ['sword_tanks'], note: 'a blade landing on a hull, by weight; the combo streak\'s finisher' },
-  { events: ['tank:clash'], ids: ['sword_clash'], current: ['ricochet_heavy', 'hit_metal'], pending: 'sword-combos-283', ability: 'sword', modes: ['sword_tanks'] },
+  // ---------------------------------------------------------------- Sword Tanks (wired at the 283 merge, Main 2026-12-10)
+  { events: ['tank:blade'], ids: ['sword_strike_light', 'sword_strike_heavy', 'sword_streak'],
+    ability: 'sword', modes: ['sword_tanks'], note: 'a blade landing on a hull, by weight; the combo streak\'s finisher' },
+  { events: ['tank:clash'], ids: ['sword_clash'], ability: 'sword', modes: ['sword_tanks'] },
   { events: ['tank:move'], ids: ['sword_swing_light', 'sword_swing_medium', 'sword_swing_heavy', 'sword_thrust_light', 'sword_thrust_heavy',
-    'sword_chop', 'sword_whirl', 'sword_stance_swap', 'sword_draw'], current: [], pending: 'sword-combos-283', ability: 'sword', modes: ['sword_tanks'],
-  note: 'each stance\'s moves through the air (sabre, rapier, greatsword), the stance changed, the blade drawn' },
-  { events: ['tank:parry'], ids: ['sword_guard_raise', 'sword_parry', 'sword_guard_break'], current: [], pending: 'sword-combos-283', ability: 'sword', modes: ['sword_tanks'] },
-  { events: ['tank:swordRefused'], ids: ['sword_refused'], current: [], pending: 'sword-combos-283', ability: 'sword', modes: ['sword_tanks'] },
+    'sword_chop', 'sword_whirl', 'sword_stance_swap', 'sword_draw'], ability: 'sword', modes: ['sword_tanks'],
+  note: 'each stance\'s moves through the air (sabre, rapier, greatsword; actionSounds.ts swordMoveSound), another hull\'s stance changed (heard ahead of its next move), the blade drawn (a hull\'s first move in a battle)' },
+  { events: ['ui:stanceSelect'], ids: ['sword_stance_swap'], ability: 'sword', modes: ['sword_tanks'], note: 'our own stance key, heard as it is pressed when it changes the stance' },
+  { events: ['ui:swordPress'], heardAs: 'tank:move', ability: 'sword', modes: ['sword_tanks'] },
+  { events: ['tank:parry'], ids: ['sword_guard_raise', 'sword_parry', 'sword_guard_break'], ability: 'sword', modes: ['sword_tanks'] },
+  { events: ['tank:swordRefused'], ids: ['sword_refused'], ability: 'sword', modes: ['sword_tanks'] },
 
   // ---------------------------------------------------------------- aerial: Drone, Combined Arms, AC-130, Air Support
   { events: ['aerial:drone'], ids: ['drone_spinup', 'drone_recall', 'drone_dock', 'drone_battery_dead', 'drone_link_lost'], ability: 'drone', modes: ['drone', 'combined_arms'],
