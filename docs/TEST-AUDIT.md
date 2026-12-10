@@ -15,17 +15,17 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2032 | 439.3 |
+| KEEP | 2033 | 440.2 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 700 | 1256.7 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2733 | 1696.3 | 285.1 |
-| After: the default tier | 2032 | 439.3 | 71.4 |
+| Before: every receipt (npm test without the tiers) | 2734 | 1697.2 | 285.2 |
+| After: the default tier | 2033 | 440.2 | 71.5 |
 
-Default tier: 25.9 % of the whole registry's CPU; 48.0 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.6 min pool, 18.6 min browser receipts.
+Default tier: 25.9 % of the whole registry's CPU; 48.1 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.7 min pool, 18.6 min browser receipts.
 
 ## Manual suites
 
@@ -852,7 +852,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (2032)
+## KEEP (2033)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -916,6 +916,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/game/openingRouteRollout.selftest.mjs` | 56 | KEEP | game flow, 56 s: round 8 Y1 s2-02: the first live step plans every route still pending (a slow warm drives as the eager battle) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/spottingKitParity.selftest.mjs` | 55 | KEEP | simulation rule, 55 s: 2026-11-06 round 4 F8 (audit M6 spotting parity): the solo spotting reads the gated kit (combat.equip), as the | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/probe-unit-stop.selftest.mjs` | 55 | KEEP | tool contract, 55 s: 2026-11-02 audit A5 (round 3): a cap stop mid-unit leaves the unit for the next run (exit 3) in each acquirePr | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/gun-depression-sweep-rows.selftest.mjs` | 54 | KEEP | tool contract, 54 s: gun-collar-fleet-280 (Main 2026-12-08): the clearance-rows bar (gun-depression-sweep --rows / --rows-diff) rep | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/droneDownedSolo.selftest.mjs` | 54 | KEEP | effects contract, 54 s: round 8 Y6 s4-02 (fix-up r1): the solo step's drone:down reaches the FX runtime keyed to its shell: no flight | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/flagCarrierReveal.selftest.mjs` | 52 | KEEP | simulation rule, 52 s: Main's ruling on audit finding 53 (2026-11-09): the flag carrier is a named reveal | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/botEvents.selftest.mjs` | 51 | KEEP | simulation rule, 51 s: 2026-11-02 audit M6: shots, hits and blocked shots reach the bots through one delivery on both drivers | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2779,6 +2780,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/fx/fractureBatch.selftest.mjs` | 0.1 | KEEP | effects contract, 0.1 s: ruinspires-gpu-step-279: the fracture's bodies drawn as batches (one draw a material, not one a body): adoptio | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/hullThrusterPlumesLazy.selftest.mjs` | 0.1 | KEEP | effects contract, 0.1 s: integ/278 (owed from 277): the thruster plumes are a battle-phase chunk, never statically imported (out of the | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/millimetreWeld.selftest.mjs` | 0.1 | KEEP | effects contract, 0.1 s: perf-240: the destruction welds' integer keys weld as their string keys did | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/fx/skirtBudget.selftest.mjs` | 0.1 | KEEP | effects contract, 0.1 s: dust-sheets-283 D4c: the skirt cap evicts the faded and the far, never refuses a birth near the camera | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/airCrashWreck.selftest.mjs` | 0.1 | KEEP | game flow, 0.1 s: 2026-11-24 (air-crash-he-276b): a wreck rests on the drawn ground hulls stand on, its lowest point on the dug | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/armorSkin.selftest.mjs` | 0.1 | KEEP | game flow, 0.1 s: 243: the armour skin (the cells' outer surface the flashlight and the Gallery heat map draw) is closed and exa | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/battleLoadEstimate.selftest.mjs` | 0.1 | KEEP | game flow, 0.1 s: The Deploy button's load estimate (battleLoadEstimate.ts). Copyright © 2026 Kevin B. Liu. | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2854,7 +2856,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/terrain-texture-tiers.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: texture-diet-277: the terrain's tier WebPs match their ledger and sources (tools/terrain-texture-tiers.mjs); b | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/test-audit.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: arch-6: test-audit --check fails whenever --write would change docs/TEST-AUDIT.md (planted missing, extra, rew | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/timing-gate.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: 277: heavy work outside the lock waits while a timing hold runs (prebuild, test:lane's tanks tier, tank:regen: | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/fx/skirtBudget.selftest.mjs` | 0.1 | KEEP | effects contract, 0.1 s: dust-sheets-283 D4c: the skirt cap evicts the faded and the far, never refuses a birth near the camera | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/docs/featureVideos.selftest.mjs` | 0.0 | KEEP | site, manual or app contract, 0.0 s: docs-refresh-279: the index's feature videos, from the Blob manifest, loading nothing before play | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/gpuResetReport.selftest.mjs` | 0.0 | KEEP | renderer contract, 0.0 s: mobile-gpu-reset-277: one field record per graphics reset (stage, preset, tier, mode, whether it came back) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/aircraftFxPort.selftest.mjs` | 0.0 | KEEP | effects contract, 0.0 s: aircraft-hit-fire-278: an aircraft in flight is drawn a one-shot burst, never a hull's burning column left in | default tier (npm test, the release gate; lane mode by its closure) |
