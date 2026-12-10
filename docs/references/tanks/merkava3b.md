@@ -15,6 +15,7 @@ front engine, 6 road wheels, FRONT sprocket, 120 mm MG251.
   https://www.primeportal.net/tanks/gil_moshe/merkava_3d_baz/
 
 ## Local GLB oracle (public/models/tanks/community/recovered/merkava3b.glb)
+The print was deleted 2026-12-09; the file exists nowhere. The measurements below are its record.
 Width-normalized to 3.72. Whole z −4.14..+4.14; same sculpt family as the 3D
 oracle with a slightly narrower turret:
 - Hull: nose +3.32 (toe y ≈ 1.0), tail −4.05; deck 1.63–1.72; lower glacis to

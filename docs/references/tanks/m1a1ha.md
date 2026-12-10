@@ -18,8 +18,8 @@ stats and tier are unchanged. Matrix and sources: [abrams-m60-distinct-233](../.
 
 ## Retired comparison source
 The former shared Tejas comparison adaptation was deleted and is no longer a
-MODEL_SOURCE or tooling oracle. A recovered `m1a1ha.glb` remains quarantined
-and is not wired as a playable source.
+MODEL_SOURCE or tooling oracle. The quarantined recovered `m1a1ha.glb` was
+deleted on 2026-12-09 and exists nowhere.
 
 ## Notes / mismatches
 - Same oracle-vs-history conflict as m1a1 (CROWS mass present on the oracle).

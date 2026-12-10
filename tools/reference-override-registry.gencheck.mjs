@@ -82,11 +82,11 @@ assert.deepEqual(uncertifiedGrafts({ t90m: { glb: { path: '/models/community-can
 assert.ok(SOURCE_WORLD_FRAMES.t72b_1987 && table.t72b_1987.glb.path === '/models/community-candidates/t72b_1987_x_source.glb');
 
 // negative controls: the 266 collision, rebuilt
-const collided = [...sources, ['the page (again)', { t72b_1987: { glb: { path: '/models/tanks/community/recovered/t72b_1987.glb' } } }]];
+const collided = [...sources, ['the page (again)', { t72b_1987: { glb: { path: '/models/not-a-certified-source.glb' } } }]];
 assert.deepEqual(duplicateRegistrations(collided).filter((d) => d.startsWith('t72b_1987:')),
   ['t72b_1987: SECOND_WAVE_X_REFERENCE_OVERRIDES and the page (again)']);
 assert.deepEqual(uncertifiedPaths(Object.assign({}, table, collided.at(-1)[1]), { t72b_1987: SOURCE_WORLD_FRAMES.t72b_1987 }),
-  ['t72b_1987: /models/tanks/community/recovered/t72b_1987.glb']);
+  ['t72b_1987: /models/not-a-certified-source.glb']);
 assert.deepEqual(uncertifiedPaths({}, { t80u: SOURCE_WORLD_FRAMES.t80u }), ['t80u: not registered']);
 
 // the page fails closed on an error it does not catch (a loader's refusal), so the gate reads a named error at once

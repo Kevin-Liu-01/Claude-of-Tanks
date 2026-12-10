@@ -33,7 +33,7 @@ drive, enlarged commander periscope fit, heavy front skirt modules.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/leo2a5.glb` (recovered pack).
+Path: `public/models/tanks/community/recovered/leo2a5.glb` (recovered pack; deleted 2026-12-09; the file exists nowhere).
 DEGENERATE RIG NOTE: the print's `Turret` node holds only roof fittings + the
 gun; most of the turret SHELL is fused into the hull node (side hull mask tops
 at 2.5-3.0 through the turret zone, upper mask is a sparse roof strip). The

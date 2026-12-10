@@ -537,7 +537,8 @@ deleted after judging along with the rest of
 Historical modified versions of on-disk CC-BY 4.0 base models ("variant"
 sourcing route, docs/tank-generation/history/modern-roster.md Part 0). Each file is an offline
 Blender re-export of the base with the modifications listed below — recorded
-here per CC-BY 4.0 §3(a)(1)(B). The files are comparison candidates only;
+here per CC-BY 4.0 §3(a)(1)(B). The files were comparison candidates only and
+were deleted on 2026-12-09 (they exist nowhere); the rows stay as the credit record;
 playable combat data is registered by `src/vehicles/combatVariantSpecs.ts` and
 all three live visuals are first-party procedural builds.
 

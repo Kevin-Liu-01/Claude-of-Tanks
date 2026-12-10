@@ -34,7 +34,7 @@ bow appliqué, roof RWS station, retains the 120 mm L/44.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/leo2_revolution.glb`
+Path: `public/models/tanks/community/recovered/leo2_revolution.glb` (deleted 2026-12-09; the file exists nowhere)
 (recovered, yawOffset π). Width-normalized probe (ground = 0 after +0.06
 shift):
 

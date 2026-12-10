@@ -7,7 +7,7 @@ Wikipedia M1 Abrams (https://en.wikipedia.org/wiki/M1_Abrams),
 armyrecognition M1A2 (https://www.armyrecognition.com/military-products/army/main-battle-tanks/main-battle-tanks/m1a2-abrams-main-battle-tank).
 
 ## Local GLB oracle
-`/models/tanks/community/recovered/m1a2_sepv2.glb` (m_bergman pack), yaw 180,
+`/models/tanks/community/recovered/m1a2_sepv2.glb` (m_bergman pack; deleted 2026-12-09; the file exists nowhere), yaw 180,
 turret `^Turret$` + follower list, gun `^misc_b$`.
 Scoring frame (ground 0):
 - hull: z −3.32…3.32 (6.64 — short), deck 1.26 (z 3.2) → 1.40…1.47 (mid),

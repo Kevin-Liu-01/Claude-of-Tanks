@@ -13,12 +13,7 @@ export const VEHICLE_COMPARISON_SOURCES = Object.freeze({
     stripBakedTextures: true,
   }),
   // jpz_e100, sturmtiger and t95 records retired 2026-09-23 (owner: "no hidden tanks"); their comparison rows left with them.
-  m1a1_abrams_sa: Object.freeze({
-    path: '/models/tanks/community/variants/m1a2_tusk_dannzjs_variant.glb',
-    turretNode: 'TurretPivot',
-    gunNode: 'GunPivot',
-    paintUntextured: true,
-  }),
+  // m1a1_abrams_sa's record (variants/m1a2_tusk_dannzjs_variant.glb) left with its file on 2026-12-09.
   type59: Object.freeze({
     path: '/models/tanks/community/type69_lasttriarius.glb',
     turretNode: '^Turret$',
