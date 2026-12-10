@@ -440,14 +440,14 @@ source-X requirements from historical reference-repair recipes and scoped as-is
 publication exceptions; a published model is not necessarily qualified.
 
 Read current program state and the relevant family profile, inspect standard
-side/top views, run the tank-generation comparison tools by hand (`npm run gen:checks`),
+side/top views, run the tank-generation checks by hand (`npm run gen:checks`),
 then fleet/family/assets checks.
-For a new tank or a ground-up rebuild backed by an owner-supplied reference,
-use the exemplar quality bar: at least 92/100 overall and 92/100 in every
-registered silhouette view, plus source/spec dimensions within three percent.
+No check scores a build against an outside model (the model files and the
+comparison tools were removed on 2026-12-09); `npm run tank:release:check` and an
+independent review on every view are the bar ([quality gates](../../docs/tank-generation/quality-gates.md)).
 Inspect front, quarter, side, rear, and top relationships for the primary hull,
-turret, gun, fenders, skirts, and running gear; an attachment census or a score
-in the 80s is not evidence of high fidelity. Treat AbramsX, Challenger 2, and
+turret, gun, fenders, skirts, and running gear; an attachment census is not
+evidence of high fidelity. Treat AbramsX, Challenger 2, and
 Leclerc as the minimum visual-complexity and geometric-coherence exemplars.
 Fused reference topology may disable dishonest component masks, but it never
 waives whole-silhouette, track-profile, attachment, or multi-view inspection.

@@ -51,22 +51,19 @@ owner corrections, successes, rejected methods, and scope changes.
 
 - The current owner's explicit target/scope instructions govern the requested
   work. Repository runtime, ownership and safety constraints still apply.
-- [BUILD-STANDARD](../BUILD-STANDARD.md) owns the general craft and measurement laws.
-  Both retain historical August methods and thresholds. For **new reference-backed
-  builds**, apply the newer **92-point** exemplar requirement from
-  [vehicle instructions](../../src/vehicles/SKILL.md) and the
-  [second-wave contract](history/source-x-second-wave.md), not the legacy 90 floor.
-- The newer supplied-file workflow freezes a **source-only rigid transform plus
-  at most one declared uniform unit/size scale**. Old per-axis oracle warps,
-  percentile-driven source reshaping, mask-only furniture, or score-counterweight
-  recipes are not the starting procedure for new X models. Report contradictory
-  requirements instead of modifying the reference to make the candidate pass.
-- An owner can explicitly choose supplied-file proportions over real-vehicle
-  proportions. That changes the documented visual target, not reality, the
-  raw gate score, or the need to report a published-dimension conflict.
-- Source files are private comparison/authoring inputs. Permission to study a
-  supplied file is not permission to redistribute its meshes or textures.
-  Runtime playables remain first-party procedural geometry.
+- [BUILD-STANDARD](../BUILD-STANDARD.md) owns the general craft and measurement laws
+  and keeps their August history. Its §A and [quality gates](quality-gates.md) say
+  what holds a build now: the release check's stages against the build itself, its
+  records and the game's rules, plus an independent visual review.
+- No outside 3D model is in the repository, and no check scores a build against
+  one (owner, 2026-11-12; the model files and the tools that measured against them
+  were removed on 2026-12-09). The 90 and 92 comparison floors, oracle warps and
+  source registrations in older pages are history, not a current bar.
+- An owner can explicitly choose a target configuration or proportions. That
+  changes the documented visual target, not reality or the need to report a
+  published-dimension conflict.
+- Runtime playables are first-party procedural geometry. Permission to study a
+  supplied file was never permission to redistribute its meshes or textures.
 - A dated publication exception preserves its failed statuses. It never becomes
   a quality pass or a standing waiver for another tank.
 

@@ -51,8 +51,7 @@ export function tankReleaseSteps(ids, gate, node = process.execPath, {lane = fal
     // Sealed hull (2026-09-13): no view may look into the tank through a culled
     // or missing face; each id is held to docs/geometry-gate/sealed.json.
     cpu('tank-sealed-check',selected,'--ledger=docs/geometry-gate/sealed.json',...(gate?['--gate']:[])),
-    // Outside 3D models never score a release (owner, 2026-11-12): the silhouette comparison against a registered model is a
-    // tank-generation tool a lane runs by hand (npm run gen:fidelity), never a step here.
+    // Outside 3D models never score a release (owner, 2026-11-12; the comparison tools left with the model files 2026-12-09).
     // Per id since 266: the fleet-wide form is the manual `fleet` suite's command (see above).
     cpu('gen-combat-anatomy','--check',selected),
     // 2026-10-29 (the owner's voxel blocks): no committed interior fill stands outside its current body (a skin moved

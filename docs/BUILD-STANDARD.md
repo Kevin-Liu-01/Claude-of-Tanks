@@ -1,34 +1,34 @@
 # TANK BUILD STANDARD — the one checklist (owner-ratified laws, 2026-08-03)
 
-For the current source-backed X workflow, start with the
+For the current workflow, start with the
 [tank-generation handbook](tank-generation/README.md). It supplies intake,
 construction, prompts, current tool coverage and handoff instructions. This
-living rulebook retains August history: newer source-X contracts use the
-**92-point exemplar floor**, source-only rigid/uniform registration, and explicit
-source-versus-real-vehicle target decisions. Do not replay older nonuniform
-oracle fitting, score-counterweight or mask-exclusion shortcuts for new source
-studies. Missing historical tools are not available proof. See the handbook's
+living rulebook keeps its August history. Every tank is a procedural build: no
+outside 3D model is in the repository, and nothing scores a build against one
+(owner, 2026-11-12; the model files and the tools that measured against them
+were removed on 2026-12-09). A recipe that needs a removed tool is history, not
+available proof. See the handbook's
 [chronology](tank-generation/README.md#authority-and-chronology) and
 [quality gates](tank-generation/quality-gates.md) before applying an old recipe.
 
-### Supplied-fleet target decision, 2026-09-18
+### Supplied-fleet decisions, 2026-09-18
 
-For the thirteen IDs in
-`supplied-afv-configurations.json`,
-the owner approved correctly assembled supplied models, their actual weapon
-configurations, and genuine openings. The hash-pinned configuration record
-therefore supersedes the historical mandatory roof-MG rule for these IDs only.
-Count visible, nondegenerate weapon stock; an empty marker does not qualify.
-Other vehicles retain their existing equipment requirements.
+The owner approved the supplied vehicles' actual weapon configurations and
+genuine openings. Two rules remain from that decision, both checked by
+`tools/tank-standard-check.mjs`:
 
-Warrior standoff gaps and AFT-10 rear ventilation slots can qualify as
-intentional air only after complete-source and native rays agree at every
-reported opening and the registered finite stock/air witnesses pass. Retain
-the raw scan and require zero unexpected holes. A bounding region alone is
-not an exemption, and missing source stock must be reconstructed. The decision
-does not lower the 92-point floor or change comparison cameras/registration.
-Source export assembly repairs require replayable, independently reviewed
-source-only evidence; preserve the originals and failed original receipts.
+- **Roof weapons (stage B3).** A photo or concept id sets its own count. A
+  vehicle with a pinned roof-weapon count (`src/vehicles/roofWeaponPolicy.ts`)
+  shows exactly that many; one whose real counterpart carries no roof weapon
+  shows none; every other vehicle keeps the mandatory roof MG
+  (`tools/source-equipment-policy.mjs` roofEquipmentVerdict). Count visible,
+  nondegenerate weapon stock; an empty marker does not qualify.
+- **Openings (stage B2).** The approved exterior openings (the Warrior standoff
+  gaps, the AFT-10 rear ventilation slots, the Arietes' rear coupler and the
+  Barak's rear bay) are listed per id, by cell or bound, in
+  `tools/approved-openings.mjs`. Contiguity shows holes only inside them, and
+  unexpected holes stay zero. A bounding region alone is not an exemption:
+  missing stock is rebuilt.
 
 Every tank ships when it meets ALL of this. Builders self-check every round;
 critics carry these as standing checks; the orchestrator lands nothing that
@@ -44,41 +44,38 @@ bank stays the raw record). Builders and critics re-read this file at
 round start — briefs cite section numbers, and a brief that predates a law
 never excuses missing it.
 
-## A. Geometry (the measured comparison)
-> **Retired (owner, 2026-11-12; tools deleted 2026-12-09).** Outside 3D models were comparison bases while a lane built
-> or fixed a tank, never a test. Everything in §A and §E that scores a build against a registered model (the geometry
-> comparison, the silhouette fidelity page, the oracle pins and per-id gate records) left the repository with the
-> source model files on 2026-12-09; §A and §E are the history of that bar. No release gate,
-> receipt, selftest or `test:heavy` suite runs it, and `tank:release:check` decides without it: its stage A is a
-> concept or photo proof (any other id reads N/A), and its clip, contiguity, decor, sealed, ledger and census steps
-> check the build against itself and the game's rules. Where this file says "gate", "ships" or "graduates", read
-> "the lane's own bar while building".
+## A. Geometry (what a build is held to)
 
-- `node tools/geometry-gate.mjs --ids=<id>` (deleted 2026-12-09) — every component ≥90
-  (hullCurves, wholeCurves, turretCurves, stations, dims, floaters). Min is
-  the headline. Dims sovereign to PUBLISHED dims (1% grace then −8/pct).
-  Certified oracle-defect caps are the only exemption, never covering dims.
-- Author from the gate's ABSOLUTE world columns (historically dumped by the
-  retired `vertex-workorder.mjs`; gate-JSON `at` values are camera-frame —
-  never author from them).
-- Registration counterweight: dims anchors symmetric about the ref's own
-  12%-band mid, at the ref's own band heights.
-- heightM p95 budget: ≤4 side columns above published height, aligned with
-  the ref's own spikes.
-- PROGRAM-FRAME CHIRALITY LAW (adjudicated 2026-08-07, two independent
-  critics converged — ww2-resit + type74 verdicts): the program frame
-  "+x = right" is CANON for authoring, even though glTF/three.js
-  (+z forward, right-handed) makes physical vehicle-right = −x. Every
-  ratified digest, side registration, and verdict crop is built on the
-  program frame; a fleet x-flip would invalidate all of them for a
-  sub-glance cosmetic. Consequences: (1) author handed kit per the
-  program frame, uniformly; (2) a spec-true direct-drop print may read
-  MIRRORED next to the proc in head-on pairs — bank a "mirrored in
-  program frame" note in that oracle's packet (pt91m-class), it is NOT
-  a build defect and costs no acid points; (3) critics judge handed
-  kit for PRESENCE + CONNECTION, not side, unless the owner orders a
-  specific side. Owner may override with a fleet x-flip order
-  (schedule as its own wave; re-derive digests + re-crop verdicts).
+No step measures a build against an outside model. A build is held to its
+own records and the game's rules, per id, by `npm run tank:release:check --
+--ids=<id>` (`tools/tank-release-plan.mjs` lists the steps):
+
+- `tools/tank-standard-check.mjs`: stage A (a concept id proves its design
+  record, a photo id its photo packet; any other id is N/A, never a failure),
+  B4 track containment (`track-clip-audit --exact`), B2 contiguity on the
+  hull-anchored 6 cm lattice (`tools/contig-grid.mjs`, with the known gaps in
+  `docs/geometry-gate/contig-hidden.json`) and B3 decoration census.
+- `tank-sealed-check`: no view looks into the tank (`docs/geometry-gate/sealed.json`).
+- `fleet-geometry-ledger --check`: each tank's HIGH and LOW geometry digest
+  equals its row in `docs/references/fleet-geometry-ledger.json`.
+- Ledger censuses, each re-measured and equal to its row: gun junctions,
+  spare-track placement, hitbox fit and whip rods; interior-fill exposure and
+  mission attachment seats.
+- Probes: module visual alignment and hits, vehicle material registration,
+  muzzle bore, turret and barrel circularity, track duplicates and
+  presentation centering; `tank-assets-check` for the generated assets.
+- `gen-combat-anatomy --check` and the id's `tanks` receipts
+  (`npm run test:heavy -- tanks --ids=<id>`); in integrator mode, `npm test`
+  and the private build.
+
+PROGRAM-FRAME CHIRALITY LAW (adjudicated 2026-08-07): the program frame
+"+x = right" is CANON for authoring, even though glTF/three.js (+z forward,
+right-handed) makes physical vehicle-right = −x. Side registrations and
+verdict crops are built on it, so a fleet x-flip would invalidate them for a
+sub-glance cosmetic. Author handed kit per the program frame, uniformly;
+critics judge handed kit for PRESENCE + CONNECTION, not side, unless the
+owner orders a specific side. The owner may order a fleet x-flip (scheduled
+as its own wave, with re-cropped verdicts).
 
 ## B. Silhouette identity (owner laws — all six are gate-blocking)
 1. FRONT SLOPES: follow the reference's slopes — no flat fronts where the
@@ -283,82 +280,33 @@ never excuses missing it.
   row in that view.
 
 ## D. Measurement discipline (claims law)
-- Done-gates measure on the OFFICIAL rigs only: gate runs +
-  `tools/tmp-tank-critic.mjs --id=<id>` pairs. Bespoke harnesses are
-  diagnosis-only. Custom crops never count as verdict evidence.
-- ANGLES / EXACT GEOMETRY / ROUNDNESS (owner directive 2026-08-03):
-  `node tools/visual-evaluator.mjs --id=<id>` (deleted 2026-12-09) is part of the official rig
-  set — critics run it EVERY visual round (same 14 critic views, camoSeed
-  4242, <10 s). Any claim about edge angles/slopes (glacis-rake class),
-  rounded structures (radii, arc spans, domes reading polygonal — lathe
-  facet counts), or silhouette profile deltas CITES ITS NUMBERS: segment
-  Δangle with its printed ± noise band, arc radius/span/fit-residual and
-  facet read, per-column top/bottom deltas in world meters. Eyeball reads
-  of these classes no longer count as evidence. Round evidence lives at
-  shots/visual-eval-<id>/ (report.json + annotated overlay per view).
-  - RIG PARITY IS GATING: a `RIG MISMATCH` verdict (yaw-proxy > 10° —
-    skew flip or principal-axis break; driver exits 2) ABORTS scoring.
-    Fix registration first, never score a mismatched pair (the pt91m
-    yaw-180 class would have been caught before round 1).
-  - Calibration (re-derive with `--selftest`): angle σ ≈ 24/len_px°
-    (~0.1° on ≥1 m edges); sub-0.25 m segments carry corner bias (±4°
-    floor) — a Δ below the printed noise band is NO-FINDING. Radii honest
-    to ~3%; facet count ±1; `reads polygonal` requires both >1.2° tangent
-    steps AND overlay-visible sagitta.
-  - Coordinates in findings are PROC-frame world (comparison itself is
-    self-registered per-model rig; the printed ref↔proc world offset is
-    registration data, not a defect).
+- Done-gates measure on the OFFICIAL rigs only: the release check's steps
+  (§A). Bespoke harnesses are diagnosis-only. Custom crops never count as
+  verdict evidence.
+- ANGLES / EXACT GEOMETRY / ROUNDNESS (owner directive 2026-08-03): any
+  claim about edge angles or slopes (glacis-rake class), rounded structures
+  (radii, arc spans, domes reading polygonal), or profile deltas CITES
+  MEASURED NUMBERS (segment Δangle with its noise band, arc radius/span and
+  facet count, deltas in world meters), with the coordinates in the build's
+  own frame. Eyeball reads of these classes do not count as evidence.
 - Sky/air claims: MASK-METHOD (bg |px−0x151b20| maxch ≤13 + rect) PLUS
   the BLUE-SIGNATURE term (revolution-r7 critic find): a sky pixel must
   also read B−R ≥ +8 — warm near-black track-shadow (e.g. 24,22,19)
   passes the maxch window alone and inflates hole counts 5-15×. Tone
   claims: ITU-601 luma rects WITH coordinates. Banked numbers re-derive
   from current renders before re-use.
-- REF-RENDER OUTRANKS ROW ANALYSIS; ref-silhouette permit; perspective-
-  volume verified in hero views.
-- PROBE-FRAME LAW (c1_ariete_preserie render-scale find, 6bf35b8): the fidelity
-  harness scales BOTH roots so visible-box width = spec widthM — every
-  external probe/raycast must apply that factor (or decode via a
-  gate-identical in-page instrument) or it reads authored coords ~1%
-  off the mask and "finds" phantom columns (the c1_ariete_preserie ±1.72 class =
-  its own skirt at scaled x; the bradley procTop divergence = the same
-  family). The widest authored |x| sets the factor — grid boundaries
-  are shared-box-relative.
-- HERO-VOID BORDER-CLIP (r12 law, now in the tool): the evaluator
-  reports open border-cut chains under `borderClips`, never as holes —
-  critics stop ordering geometry at them.
 
-## E. Oracle repairs (orchestrator lane ONLY — warp law v2)
-- Fresh `.bak` from committed HEAD bytes per batch (equal-tris/fewer-verts
-  census mismatch = STALE-BAK signature — refresh, never patch expects
-  down). Legacy recipes demote to history when the baseline advances.
-- Never flat-assign `REPAIRS[id]` over an existing entry.
-- Every batch verifies IN THE GATE against a stable proc build before
-  commit; documented retune debts are the only acceptable regressions.
-- Builders/critics REPORT normalize plans + literals; they never run
-  repairs or touch GLBs.
-- VLO-BAKE POLLUTION (leo2_revolution §B5-r16): recovered prints'
-  `*_vlo` whole-vehicle LOD shells ride the HULL node and bake at-rest
-  articulated content into every hull/whole mask (128 polluted side
-  columns measured on revolution — the proc then mirrors the bake and
-  the turret "fuses"). Audit any print carrying `_vlo`-suffixed nodes
-  before trusting its hull rows (t64bv1 / t72* / t90_1992* class candidates).
-  When a proc build mirrored the bake, the LOD-delete repair is a COUPLED
-  graduate-change: repair alone gates 0 — both halves land in ONE commit.
-- REQUEST-INTERCEPTION SIM: verify candidate oracle repairs against the
-  UNMODIFIED official gate math via puppeteer request interception
-  (`req.respond()` serving candidate GLB bytes at the reference URL) —
-  full-fidelity coupled-state verification with zero shared-file edits.
-  Prove rig parity to the decimal (committed bytes × HEAD tree) before
-  trusting any simulated number.
+## E. Oracle repairs (removed 2026-12-09)
+Removed with the model files. Packets and comments that cite §E, its warp,
+excision and re-source lanes, or its oracle-provenance addendum, describe
+that history; none of it is a current step.
 
 ## F. Round protocol (uniform for every family agent)
 1. One agent per profile file (single-owner). NEVER commit. Env:
    `export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"`; own vite
    74xx-77xx; FIFO lock respected.
    FIFO HARD RULES (fleet-proven 2026-08-05): the official browser tools
-   (track-clip, turret-parent, standard-check, visual-evaluator,
-   tank-critic) SELF-TICKET the FIFO — NEVER wrap them in an external
+   (track-clip, turret-parent, standard-check) SELF-TICKET the FIFO — NEVER wrap them in an external
    lock hold (wrapping deadlocks the fleet; two independent jams proven).
    Tickets are 15-digit zero-padded — any other width corrupts the FIFO
    sort and queue-jumps. Under heavy contention official runs can die at
@@ -369,7 +317,7 @@ never excuses missing it.
    `node tools/tmp-hashgeo.mjs --ids=<graduates>` before reporting;
    shared-helper edits are opt-in params with byte-identical defaults.
    Do-not-gate list: m60a1, m60a3, kv2.
-3. Every round ends with: gate line ×2, regenerate that tank's nine asset
+3. Every round ends with: regenerate that tank's nine asset
    outputs from the clean landing candidate
    (`npm run tank:assets -- --ids=<id>`), then the unified release check
    (`npm run tank:release:check -- --ids=<id>`; it reads no outside model). The release check requires
@@ -384,11 +332,11 @@ never excuses missing it.
    with official-rig measurements, honest residuals, worst remaining
    columns, graduate hash proof, law discoveries for the bank.
 
-## G. Definition of DONE (unchanged, dual gate)
-Geometry ≥90 every component + independent critic ≥9.0 EVERY view (same
-vehicle, same tier) + turntable eyeball + graduation (the retired geometry gate's
-§10; that file was deleted 2026-12-09) in the same commit. Any geometry edit invalidates a prior critic
-verdict.
+## G. Definition of DONE
+`npm run tank:release:check -- --ids=<id> --gate` passes in integrator mode
+(§A), an independent critic rates ≥9.0 on EVERY view of the same vehicle and
+tier, and the turntable eyeball passes, all in the same commit. Any geometry
+edit invalidates a prior critic verdict.
 
 ## H. RIG STANDARD (owner directive 2026-08-03: standard + family rigs)
 Tanks are built as RIGS, not bespoke mesh piles. Three layers:
@@ -698,20 +646,6 @@ abrams with the extra armoring and ERA and urban survival kit").
   rx/ry-only helpers cannot reach vertical faces — check the composed
   frame. AA-SLIVER OWNERSHIP: a millimeter face kiss can own a column —
   re-own such lines with honest geometry, not deletion.
-
-## §E addendum — ORACLE PROVENANCE (2026-08-06, base-21 wave)
-Embedded `asset.extras` license/author is a STARTING point, never proof.
-Before an oracle instruments a gate, check the LIVE source page:
-description text (e.g. "from War Thunder"), tags (warthunder,
-world-of-tanks, createdwithai), and the uploader's history. Three of one
-eight-file wave failed: one confirmed game rip (deleted from the repo —
-THE ONE ABSOLUTE RULE), one from an adjudicated rip-posting account
-(quarantined to the gitignored candidates area pending owner
-adjudication — held, not destroyed, absent per-asset evidence), one
-AI-generated (kept but never registered: measurement-unusable). A
-refused oracle NEVER writes a ledger row — a registration that cannot
-load times out at 150 s and taxes every later fleet run, and the row it
-would leave is a FALSE-0.
 
 ## §B2 CLARIFICATION — HOLES, NOT CHANNELS (owner ruling 2026-08-06, with
 ## screenshot; reverts gear r8/r8b)
