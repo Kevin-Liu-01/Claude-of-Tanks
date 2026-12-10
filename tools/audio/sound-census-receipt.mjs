@@ -20,6 +20,7 @@ import { BOOT_LOADED_EXPRESSION } from '../game-readiness.mjs';
 import { launchGuardedBrowser } from '../browser-launch.mjs';
 import { mapProbeLaunchOptions, mapProbeServerOptions, beginSoloBattle, sleep } from '../map-probe-runtime.mjs';
 import { CONSUMABLE_CUE } from '../../src/audio/actionSounds.ts';
+import { PLAYER_ACTION_BITS } from '../../src/sim/playerActions.ts';
 
 const argv = process.argv.slice(2);
 const arg = (name, fallback = null) => argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
@@ -87,7 +88,7 @@ const watchPage = (names) => {
 
 // ------------------------------------------------------------------------------------------------ the families
 const key = async (page, code, holdMs = 70) => { await page.keyboard.down(code); await sleep(holdMs); await page.keyboard.up(code); };
-const waitFor = (page, fn, timeout) => page.waitForFunction(fn, { timeout, polling: 100 }).then(() => true, () => false);
+const waitFor = (page, fn, timeout, arg) => page.waitForFunction(fn, { timeout, polling: 100 }, arg).then(() => true, () => false);
 /** One pull of the trigger once the gun is loaded (a held trigger is full-auto: 300 ms is one round, or one salvo). */
 const fire = async (page) => {
   await waitFor(page, () => { const c = window.__DEBUG.game.player.combat; return !((c.gunReload || c.reload)?.t > 0); }, 20_000);
@@ -101,6 +102,24 @@ const scene = (name, expect, act, waitMs = 1500, prep = null) => ({ name, expect
 const cannonRoundPage = () => {
   const p = window.__DEBUG.game.player, shells = p.spec.gun.shells;
   return { slot: p.combat.shellSlot, guided: shells[p.combat.shellSlot]?.guided === true, cannon: shells.findIndex((s) => !s.guided) };
+};
+
+/** A blade's press offline, as playerBattleActions' pressSword sets it (LMB light, RMB heavy: the seat's action bit). */
+const swordPressPage = (bit) => { const p = window.__DEBUG.game.player; p.input.actionBits = (p.input.actionBits ?? 0) | bit; return true; };
+const swordPress = async (page, heavy, leanKey = null) => {
+  if (leanKey) { await page.keyboard.down(leanKey); await sleep(150); }
+  await page.evaluate(swordPressPage, heavy ? PLAYER_ACTION_BITS.SWORD_HEAVY : PLAYER_ACTION_BITS.SWORD_LIGHT);
+  await sleep(400);
+  if (leanKey) await page.keyboard.up(leanKey);
+};
+/** The blade settled between scenes: past its recovery and the combo window, so the next press opens a new combo. */
+const swordRest = () => sleep(1800);
+// a stance key is taken only between moves, then the swap runs swapS: press once the blade holds the stance, swap done
+const swordStanceReady = async (page, slot) => {
+  const ok = await waitFor(page, (want) => { const m = window.__DEBUG.game.player?.blade?.moves;
+    return !!m && m.stance === want && m.swapS <= 0 && m.move < 0; }, 4000, slot);
+  if (!ok) throw new Error(`blade never held stance ${slot}: ${await page.evaluate(() => JSON.stringify(
+    (({ stance, swapS, move }) => ({ stance, swapS, move }))(window.__DEBUG.game.player?.blade?.moves ?? {})))}`);
 };
 
 const FAMILIES = {
@@ -165,6 +184,15 @@ const FAMILIES = {
     scene('weapon picked (key 2)', [['gunship_weapon_select']], (p) => key(p, 'Digit2'), 1200),
     scene('ammunition dropped (J): the chute, then the crate landing', [['supply_chute_open'], ['cache_drop']], (p) => key(p, 'KeyJ'), 8000),
   ] },
+  // 283 merge (Main's ruling P3): the blade's moves by stance and lean, our own stance key heard at the press
+  sword: { mode: 'sword_tanks', spec: 'm1a1_abrams_hc', scenes: [
+    scene('Sabre light (LMB): the blade drawn, a medium swing', [['sword_draw'], ['sword_swing_medium']], (p) => swordPress(p, false), 1500),
+    scene('Sabre forward + light: a lunge, a light thrust', [['sword_thrust_light']], (p) => swordPress(p, false, 'KeyW'), 1500, swordRest),
+    scene('Sabre back + heavy: the guard raised', [['sword_guard_raise']], (p) => swordPress(p, true, 'KeyS'), 1500, swordRest),
+    scene('stance key 3 (Greatsword): our swap heard at the key', [['sword_stance_swap']], (p) => key(p, 'Digit3'), 1200, swordRest),
+    scene('Greatsword light: a heavy swing', [['sword_swing_heavy']], (p) => swordPress(p, false), 1800, swordRest),
+    scene('Rapier light: a light thrust', [['sword_thrust_light']], (p) => swordPress(p, false), 1500, async (p) => { await swordRest(); await key(p, 'Digit2'); await swordStanceReady(p, 1); }),
+  ] },
   range: { mode: 'proving_ground', spec: 'm1a1_abrams_hc', scenes: [
     scene('range reset (R)', [['range_reset']], (p) => key(p, 'KeyR'), 2500),
   ] },
@@ -228,11 +256,11 @@ async function runFamily(tag, page, signal) {
   await sleep(600);
   for (const s of family.scenes) {
     if (signal.aborted) break;
-    if (s.prep) await s.prep(page);
+    let error = null;
+    if (s.prep) try { await s.prep(page); } catch (e) { error = `prep: ${String(e?.message ?? e).slice(0, 300)}`; }
     const mark = await page.evaluate(markPage);
     const evMark = await page.evaluate(() => window.__S2EV.length);
-    let error = null;
-    try { await s.act(page); } catch (e) { error = String(e?.message ?? e).slice(0, 300); }
+    if (!error) try { await s.act(page); } catch (e) { error = String(e?.message ?? e).slice(0, 300); }
     // the pool's log keeps its last 256 starts, a busy fight's few seconds: read it as the scene runs, not once at its end
     const heard = new Set(await page.evaluate(startedPage, mark));
     for (const until = Date.now() + s.waitMs; Date.now() < until;) {
