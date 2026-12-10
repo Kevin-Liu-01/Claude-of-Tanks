@@ -9,7 +9,7 @@
 //                  drop the redacted VITE_*="[SENSITIVE]" lines the pull writes; vercel build --prod;
 //                  restore the lockfile the build's install rewrites; carry the deployed releases' hashed
 //                  /assets files forward from the local release cache (below); node
-//                  tools/vercel-output-immutable.mjs and its --check. The pulled .vercel/.env*.local files
+//                  tools/vercel-output-immutable.mjs (the cache families as hit-phase routes) and its --check. The pulled .vercel/.env*.local files
 //                  are deleted in a finally block. A build records nothing in the cache: it writes its own
 //                  file list to .vercel/cot-release.json beside the output (never uploaded).
 //   deploy <sha>   refuse a version not past the last docs/DEPLOYS.md row; check the build's own file list, vercel deploy --prebuilt --prod --archive=tgz from that
@@ -21,8 +21,10 @@
 //   record <sha>   record a release deployed straight with the Vercel CLI: the served stamp must name <sha>
 //                  (--no-verify skips the check), then the build's own files go into the cache.
 //   verify <sha>   the served application-version stamp names <sha> (retried while the alias moves);
-//                  --sweep also requires every chunk the served index names to answer 200 and a
-//                  missing chunk to stay uncacheable (the 2026-09-25 rule).
+//                  --sweep also requires every chunk the served index names to answer 200, a
+//                  missing chunk to stay uncacheable (the 2026-09-25 rule), and one HEAD per cache family to
+//                  answer its header: a hashed chunk immutable, an audio file and a media manifest their TTLs,
+//                  a made-up hashed name 404 without a long one (hit-routes-283).
 //   rollback       promote the production deployment before the one serving the live stamp, or
 //                  --to=<deployment url|id>. `vercel promote` also turns production-domain
 //                  auto-assignment back on, which a plain `vercel rollback` leaves off.
@@ -63,7 +65,8 @@ import { constants as fsConstants, copyFileSync, existsSync, mkdirSync, readdirS
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listHashedAssets } from './vercel-output-immutable.mjs';
+import { IMMUTABLE_CACHE_CONTROL, MANIFEST_CACHE_CONTROL, RUNTIME_CACHE_CONTROL, cacheControlFor, listHashedAssets }
+  from './vercel-output-immutable.mjs';
 import { claimOwnedLock, reapDeadLock, releaseOwnedLock } from './capture-lock.mjs';
 import { releaseFromPackageVersion } from './appVersion.ts';
 
@@ -272,6 +275,22 @@ export function chunkPaths(html) {
 /** A cache policy that would keep a missing chunk's 404 at the edge. */
 export function cacheControlIsLong(value) {
   return /immutable|max-age=[1-9]\d{3,}/.test(String(value ?? ''));
+}
+
+/** A hashed /assets name no build emits: the immutable family's pattern matches it, so only the hit phase keeps it default. */
+export const MISSING_HASHED_CHUNK = '/assets/x-AAAAAAAA.js';
+
+/**
+ * The files verify --sweep HEADs for the runtime and manifest families: the first audio file and the first JSON manifest
+ * under media/ that public/ holds at `commit` (every one ships; the hashed chunk comes from the served index).
+ */
+export function sweepSamples(root, commit) {
+  const paths = gitText(root, 'ls-tree', '-r', '-z', '--name-only', commit, '--', 'public/audio', 'public/media')
+    .split('\0').filter(Boolean).map((path) => path.slice('public'.length)).sort();
+  const first = (dir, cacheControl) => paths.find((path) => path.startsWith(`/${dir}/`) && cacheControlFor(path) === cacheControl);
+  const samples = { audio: first('audio', RUNTIME_CACHE_CONTROL), manifest: first('media', MANIFEST_CACHE_CONTROL) };
+  if (!samples.audio || !samples.manifest) throw new Error(`public/ at ${commit.slice(0, 12)} has no ${samples.audio ? 'JSON manifest under media/' : 'audio file'} to sweep`);
+  return samples;
 }
 
 /** The wrangler deploy arguments that name the commit on the Worker version. */
@@ -622,7 +641,7 @@ async function build(options, { root, runner }) {
     if (runner.dryRun || existsSync(join(dir, 'tools', 'vercel-output-immutable.mjs'))) {
       await runner.run(['node', 'tools/vercel-output-immutable.mjs'], { cwd: dir });
       await runner.run(['node', 'tools/vercel-output-immutable.mjs', '--check'], { cwd: dir });
-    } else runner.note(`tools/vercel-output-immutable.mjs is not in ${commit.slice(0, 12)}: no per-file immutable routes`);
+    } else runner.note(`tools/vercel-output-immutable.mjs is not in ${commit.slice(0, 12)}: no cache routes`);
   } finally {
     deletePulledEnvFiles(dir, runner);
   }
@@ -688,12 +707,16 @@ async function fetchText(fetchImpl, url) {
   return response.text();
 }
 
-export async function verify(options, { root, runner, fetchImpl = fetch, sleep = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
+export async function verify(options, { root, runner, fetchImpl = fetch, sleep = (ms) => new Promise((done) => setTimeout(done, ms)), samples = null }) {
   const commit = /^[0-9a-f]{40}$/.test(options.sha) ? options.sha : resolveCommit(root, options.sha);
   const site = `${options.site}/`;
   if (runner.dryRun) {
     runner.note(`GET ${site} until its application-version stamp names ${commit.slice(0, 9)} (${options.attempts} x ${options.intervalMs / 1000} s)`);
-    if (options.sweep) runner.note('GET every /assets chunk the served index names (200 each); HEAD a missing chunk (must stay uncacheable)');
+    if (options.sweep) {
+      runner.note('GET every /assets chunk the served index names (200 each); HEAD a missing chunk (must stay uncacheable)');
+      runner.note(`HEAD one file per cache family: a hashed chunk the index names (${IMMUTABLE_CACHE_CONTROL}), the first audio file and the first media `
+        + `manifest in public/ at ${commit.slice(0, 9)} (${RUNTIME_CACHE_CONTROL}; ${MANIFEST_CACHE_CONTROL}), ${MISSING_HASHED_CHUNK} (404, no long Cache-Control)`);
+    }
     return true;
   }
   let stamp = null, html = '';
@@ -716,6 +739,25 @@ export async function verify(options, { root, runner, fetchImpl = fetch, sleep =
     const cacheControl = missing.headers.get('cache-control');
     if (cacheControlIsLong(cacheControl)) throw new Error(`a missing /assets path is cacheable (${cacheControl}); the edge would keep the 404`);
     runner.note(`chunk sweep: ${chunkPaths(html).length} chunks answer 200; a missing chunk is ${cacheControl ?? 'uncached'}`);
+    // (hit-routes-283) the cache families live in Vercel's hit phase: an existing file of each answers its header, and a
+    // name of the immutable family's shape that does not exist answers 404 with Vercel's default (it never reaches the phase)
+    const chunk = chunkPaths(html).find((path) => cacheControlFor(path) === IMMUTABLE_CACHE_CONTROL);
+    if (!chunk) throw new Error('the served index names no hashed /assets chunk to sweep');
+    const { audio, manifest } = samples ?? sweepSamples(root, commit);
+    const families = [[chunk, 200, IMMUTABLE_CACHE_CONTROL], [audio, 200, RUNTIME_CACHE_CONTROL], [manifest, 200, MANIFEST_CACHE_CONTROL],
+      [MISSING_HASHED_CHUNK, 404, null]];
+    const wrong = [];
+    const answers = [];
+    for (const [path, status, expected] of families) {
+      const response = await fetchImpl(`${options.site}${path}`, { method: 'HEAD' });
+      const answer = response.headers.get('cache-control');
+      answers.push(`${path} ${response.status} ${answer ?? 'uncached'}`);
+      if (response.status !== status || (expected ? answer !== expected : cacheControlIsLong(answer))) {
+        wrong.push(`${path} answered ${response.status} ${answer ?? 'without Cache-Control'}, not ${status} ${expected ?? 'without a long Cache-Control'}`);
+      }
+    }
+    if (wrong.length) throw new Error(`cache families: ${wrong.join('; ')}`);
+    runner.note(`cache families: ${answers.join('; ')}`);
   }
   return true;
 }
