@@ -4,6 +4,7 @@ import ts from 'typescript-compiler-api';
 import * as THREE from 'three';
 import { mulberry32 } from './particles.ts';
 import { waterContactMaskAt } from '../world/waterContactMask.ts';
+import { createTrailCadence, TRAIL_CONTINUITY, TRAIL_MAX_BIRTHS, trailSpacing } from './trailCadence.ts';
 
 const source = readFileSync(new URL('./effects.ts', import.meta.url), 'utf8');
 const tree = ts.createSourceFile('effects.ts', source, ts.ScriptTarget.Latest, true);
@@ -25,9 +26,8 @@ function compile(code, bindings) {
   return new Function(...Object.keys(bindings), js)(...Object.values(bindings));
 }
 
-// Literal predecessor public dispatch only. Actual production recipe helpers
-// run on BOTH sides; this protects earth admission, helper order and RNG tail
-// without depending on an unpublished Git revision or freezing an entire file.
+// The predecessor dispatch (before dust-sheets-283): one body set per call, behind dust()'s coin toss. It is this
+// receipt's control: the continuity law below rejects it.
 const oldDust = `{
   if (intensity <= 0.02) return;
   const waterMask = heightField?.getWaterMaskAt?.(pos.x, pos.z) ?? 0;
@@ -46,18 +46,39 @@ const oldDust = `{
   if (groundType !== 'hard' && intensity > 0.28) emitUpperTrackWake(pos, dir, intensity, gy);
 }`;
 
+// the trail kinds and the dust flipbook's drawn core, as production declares them
+const [, TRAIL_DUST, TRAIL_POWDER] = source.match(/const TRAIL_DUST = (\d+), TRAIL_POWDER = (\d+);/).map(Number);
+const DUST_SPRITE_CORE = Number(source.match(/const DUST_SPRITE_CORE = ([0-9.]+);/)[1]);
+const [, DUST_POOL_DRAG, TRAIL_FORMED] = source.match(/const DUST_POOL_DRAG = ([0-9.]+), TRAIL_FORMED = ([0-9.]+);/).map(Number);
+// a trail puff is born formed: its set-back origin assumes the dust pool's own drag
+assert.equal(Number(readFileSync(new URL('./particles.ts', import.meta.url), 'utf8')
+  .match(/puffMaterial\(dustTex, false, ([0-9.]+),/)[1]), DUST_POOL_DRAG, 'bornFormed uses the dust pool drag');
+/** Where a puff stands when it shows (its age at the trail's lay: TRAIL_FORMED of its life), particleDisplace's law. */
+function shownAt(puff) {
+  const lead = TRAIL_FORMED * puff.life, k = DUST_POOL_DRAG, s = (1 - Math.exp(-k * lead)) / k;
+  return [puff.pos[0] + puff.vel[0] * s, puff.pos[1] + puff.vel[1] * s + 0.5 * puff.grav * lead * lead, puff.pos[2] + puff.vel[2] * s];
+}
 const recipes = functions(['col3', 'drySurfaceMultiplier', 'updateDustCameraCaps', 'updateDryDustColors',
-  'emitTrackKick', 'emitDryTrackWake', 'emitUpperTrackWake', 'emitTrackPowder']);
+  'emitTrackKick', 'emitDryTrackWake', 'emitUpperTrackWake', 'emitTrackPowder', 'dryBornSize', 'powderBornSize', 'bornFormed']);
 function recipeFixture(surface, ground, method = body('dust'), freeze = false, water = 0, media = false) {
-  const emitted = [], marks = [], owners = new Set(), skirts = [];
+  const emitted = [], marks = [], owners = new Set(), skirts = [], births = [];
+  const clock = { t: 0 };
+  const trails = createTrailCadence(32);
+  // the fixture's trails record every birth they hand out (kind, place), for the spacing law
+  const fxTrails = {
+    get births() { return trails.births; },
+    step(kind, x, z, now, spacing, restS, cap) {
+      const n = trails.step(kind, x, z, now, spacing, restS, cap);
+      if (n > 0) births.push({ kind, places: Array.from({ length: n }, (_, i) => trails.births[i * 3 + 1]), at: emitted.length });
+      return n;
+    },
+  };
   const context = {
     // destruction-fx: the media tier's track skirt (null blast: the battle's sprite path, as before)
     blast: media ? {} : null, mediaTrackSkirt: (p, d, intensity, g, s) => skirts.push({ intensity, ground: g, surface: s }),
     THREE, waterContactMaskAt, rng: mulberry32(7919), frozen: freeze, groundY: () => -3.25,
-    // The current dust method requires contact with the actual water surface.
-    // The fixture's contact sits ON the
-    // ground it declares (pos.y = groundY) with a zero sheet depth, so the predecessor and the current method see
-    // the same geometry; the parity it protects is dispatch, helper order and the RNG tail, not the deck rule.
+    // The current dust method requires contact with the actual water surface. The fixture's contact sits ON the
+    // ground it declares (pos.y = groundY) with a zero sheet depth.
     heightField: { getGroundType: () => ground, getWaterMaskAt: () => water, getTrackSurfaceAt: () => surface,
       getWaterDepthAt: () => 0, getHeightAt: () => -3.25 },
     engineCtx: { camera: null }, _camV: new THREE.Vector3(), _c0: new THREE.Color(),
@@ -66,37 +87,118 @@ function recipeFixture(surface, ground, method = body('dust'), freeze = false, w
     mapTintHex: (hex) => hex,
     _puffO: { pos: [0, 0, 0], vel: [0, 0, 0], col0: [0, 0, 0], col1: [0, 0, 0] },
     _debO: { pos: [0, 0, 0], vel: [0, 0, 0], axis: [0, 0, 0] },
-    particles: { emit: (pool, options) => { owners.add(options); emitted.push({ pool, ...structuredClone(options) }); } },
+    particles: { getTime: () => clock.t,
+      emit: (pool, options) => { owners.add(options); emitted.push({ pool, ...structuredClone(options) }); } },
     stampTrackPrint: (pos, dir, wet = false, type = 0) => marks.push({ wet, type }),
     emitWetTrackDust: () => marks.push('wet-route'),
+    fxTrails, trailSpacing, TRAIL_MAX_BIRTHS, TRAIL_DUST, TRAIL_POWDER, DUST_SPRITE_CORE, _trailP: new THREE.Vector3(),
+    DUST_POOL_DRAG, TRAIL_FORMED,
   };
-  const api = compile(`let dustSizeCap=1, dustAlphaCap=1, dustColor0=0, dustColor1=0;
+  const api = compile(`let dustSizeCap=1, dustAlphaCap=1, dustColor0=0, dustColor1=0, dustAdmit=1, trailAgeS=0;
     ${recipes}
     function dust(pos,dir,intensity) ${method}
     return {dust, tail:()=>rng()};`, context);
-  return { ...api, emitted, marks, owners, skirts };
+  return { ...api, emitted, marks, owners, skirts, births, clock };
 }
 const pos = new THREE.Vector3(12, 4, -8), dir = new THREE.Vector3(.6, 0, .8);
-for (const ground of ['hard', 'medium', 'soft']) for (const frozen of [false, true]) {
-  const current = recipeFixture(0, ground, body('dust'), frozen);
-  const old = recipeFixture(0, ground, oldDust, frozen);
-  for (const intensity of [.01, .06, .2, .7, 1]) for (let i = 0; i < 24; i++) {
-    current.dust(pos, dir, intensity); old.dust(pos, dir, intensity);
+
+/**
+ * One track driven along +z at `speed` (m/s), its dust() called on the battle runtime's cadence (one call every
+ * lerp(0.70, 0.45, intensity) m of travel), 60 frames/s. Returns the fixture after `metres`.
+ */
+function driveTrack(fixture, { speed, intensity, metres = 40 }) {
+  const call = 0.70 + (0.45 - 0.70) * intensity;
+  const p = new THREE.Vector3(4, -3.25, 0), forward = new THREE.Vector3(0, 0, 1);
+  let acc = 0;
+  while (p.z < metres) {
+    fixture.clock.t += 1 / 60; p.z += speed / 60;
+    acc = Math.min(call * 2, acc + speed / 60);
+    if (acc < call) continue;
+    acc -= call;
+    const at = fixture.emitted.length;
+    fixture.dust(p, forward, intensity);
+    (fixture.calls ??= []).push({ z: p.z, at });
   }
-  assert.deepEqual(current.emitted, old.emitted, 'ordinary recipe output and ordering');
-  assert.deepEqual(current.marks, old.marks, 'ordinary marks');
-  assert.equal(current.tail(), old.tail(), 'ordinary RNG tail');
+  return fixture;
 }
+
+/**
+ * dust-sheets-283 (the owner, 2026-12-08: "a bunch of individual round clouds with gaps between when they spawn"): the
+ * continuity law on the pooled track dust. Every body set is laid on its track's trail, the trail's births lie no
+ * further apart than TRAIL_CONTINUITY of the drawn born diameter of every body laid there (DUST_SPRITE_CORE of its
+ * size0), and no call is dropped (no coin toss): the births cover the whole drive.
+ */
+function verifyContinuity(method, surface, ground, intensity, label) {
+  const fixture = driveTrack(recipeFixture(surface, ground, method), { speed: 18 * intensity, intensity });
+  const dustPuffs = fixture.emitted.filter((e) => e.pool === 'dust');
+  assert.ok(dustPuffs.length > 0, `${label}: dust laid`);
+  // where each puff was laid: a step's bodies are laid in birth order, the same set at each birth (a dispatch with no
+  // trail, the predecessor, lays its set at the call; a call that laid nothing is no place)
+  const places = [];
+  if (!fixture.births.length) {
+    fixture.calls.forEach((c, k) => {
+      const laid = fixture.emitted.slice(c.at, fixture.calls[k + 1]?.at ?? fixture.emitted.length).filter((e) => e.pool === 'dust');
+      if (laid.length) places.push({ z: c.z, laid });
+    });
+  }
+  fixture.births.forEach((step, k) => {
+    const end = fixture.births[k + 1]?.at ?? fixture.emitted.length;
+    // (a kick's debris chunk is the debris pool's, on its own draw: the dust bodies are the set)
+    const laid = fixture.emitted.slice(step.at, end).filter((e) => e.pool === 'dust');
+    const per = laid.length / step.places.length;
+    assert.ok(Number.isInteger(per) && per > 0, `${label}: every birth lays its bodies`);
+    step.places.forEach((z, i) => places.push({ z, laid: laid.slice(i * per, (i + 1) * per) }));
+  });
+  let worst = 0;
+  for (let i = 1; i < places.length; i++) {
+    const gap = places[i].z - places[i - 1].z;
+    for (const puff of places[i - 1].laid) {
+      const core = DUST_SPRITE_CORE * puff.size0;
+      worst = Math.max(worst, gap / core);
+      assert.ok(gap <= TRAIL_CONTINUITY * core + 1e-3, `${label}: birth ${i} lies ${gap.toFixed(4)} m on (core ${core.toFixed(4)} m, law ${(TRAIL_CONTINUITY * core).toFixed(4)})`);
+    }
+  }
+  // no dropped call: the trail runs from the first call to within one spacing of the last
+  const span = places.at(-1).z - places[0].z;
+  assert.ok(span >= 40 - 6 - 1.5, `${label}: the trail covers the drive (${span.toFixed(1)} m)`);
+  return worst;
+}
+for (const [surface, ground] of [[0, 'hard'], [0, 'medium'], [0, 'soft'], [2, 'medium'], [2, 'soft'], [3, 'medium']]) {
+  for (const intensity of [0.1, 0.4, 0.8, 1]) {
+    verifyContinuity(body('dust'), surface, ground, intensity, `surface ${surface} ${ground} at ${intensity}`);
+  }
+}
+// the control: the predecessor's coin toss and its per-call bodies fail the law
+assert.throws(() => verifyContinuity(oldDust, 0, 'medium', 0.4, 'predecessor'), assert.AssertionError,
+  'the coin-tossed predecessor breaks the trail');
+
+// the coin tosses' rates live on as alpha: a kick with every body (its old one-in-two rate its alpha), the dispatch's
+// admission on every pooled body, and the paved street's grit share kept
+{
+  const lo = driveTrack(recipeFixture(0, 'medium'), { speed: 3.6, intensity: 0.2 });
+  const kicks = lo.emitted.filter((e) => e.pool === 'dust' && e.grav === -1.2);
+  const wakes = lo.emitted.filter((e) => e.pool === 'dust' && e.grav === -0.10);
+  assert.equal(kicks.length, wakes.length, 'a kick with every wake body');
+  const admit = Math.min(1, 0.2 * 0.85 * 1.9);
+  for (const k of kicks) assert.ok(Math.abs(k.alpha - (0.28 + 0.28 * 0.2) * 0.45 * admit) < 1e-6, 'kick alpha = its rate x the admission');
+  const hi = driveTrack(recipeFixture(0, 'medium'), { speed: 14.4, intensity: 0.8 });
+  const hk = hi.emitted.filter((e) => e.pool === 'dust' && e.grav === -1.2);
+  for (const k of hk) assert.ok(Math.abs(k.alpha - (0.28 + 0.28 * 0.8) * 0.45) < 1e-6, 'a full admission at speed');
+}
+
 function verifyPowder(method = body('dust')) {
   for (const surface of [2, 3]) {
     const fixture = recipeFixture(surface, 'medium', method);
-    for (let i = 0; i < 96; i++) fixture.dust(pos, dir, 1);
-    assert.equal(fixture.emitted.length, 96, 'one admitted puff, no extra pool emission');
+    for (let i = 0; i < 96; i++) { fixture.clock.t += 1 / 30; fixture.dust(new THREE.Vector3(pos.x, pos.y, pos.z + i * 0.5), dir, 1); }
+    assert.ok(fixture.emitted.length > 96, 'the contact powder is a trail, a puff every trail spacing');
+    assert.ok(fixture.emitted.every((e) => e.pool === 'dust'), 'no extra pool emission');
     assert.equal(fixture.owners.size, 1, 'same shared scratch, no per-event options allocation');
     assert.ok(fixture.marks.every(mark => mark.type === surface && !mark.wet));
     for (const puff of fixture.emitted) {
-      assert.equal(puff.pool, 'dust'); assert.equal(puff.pos[1], -3.13, 'ground, not hull-center height');
+      assert.ok(Math.abs(shownAt(puff)[1] - -3.13) < 1e-6, 'shows at the ground, not hull-center height');
+      assert.ok(Math.abs(puff.birthOffset + TRAIL_FORMED * puff.life) < 0.2, 'born formed: aged past the pool\'s alpha-in');
       assert.ok(puff.life <= .74 && puff.size1 <= 1.26 && puff.alpha <= .22, 'low restrained contact puff');
+      assert.ok(puff.size1 > puff.size0, 'a powder puff grows from its birth');
       assert.ok(puff.vel[1] <= 1.15 && puff.grav < 0);
       assert.deepEqual(puff.col0, new THREE.Color(surface === 3 ? 0xdde4e8 : 0xc7b38d).toArray(),
         'snow powder and sand grains retain distinct actual linear palettes');
@@ -111,25 +213,21 @@ function verifyPowder(method = body('dust')) {
   }
 }
 verifyPowder();
-assert.throws(() => verifyPowder(oldDust), assert.AssertionError, 'old large earth wake is rejected');
 
 // destruction-fx (wave 265's weathering critics): on the media tier a moving hull on sand trails its media skirt over
 // the contact powder; wet ground and snow keep their spray and powder, and take no skirt.
 // EF.01 (the owner, 2026-10-12: the dust "used to look more uniform ... continuous. like how it was before"): on dry
-// earth the media tier draws the predecessor's continuous wake to the last draw (deploy 208's skirt there, 07512bb07,
-// had replaced it with separate clouds)
+// earth the media tier draws the continuous wake, no skirt (deploy 208's skirt there, 07512bb07, had replaced it with
+// separate clouds)
 {
   for (const ground of ['hard', 'medium']) {
-    const earth = recipeFixture(0, ground, body('dust'), false, 0, true);
-    const before = recipeFixture(0, ground, oldDust, false, 0, true);
-    for (const intensity of [.2, .7, 1]) for (let i = 0; i < 24; i++) { earth.dust(pos, dir, intensity); before.dust(pos, dir, intensity); }
+    const earth = driveTrack(recipeFixture(0, ground, body('dust'), false, 0, true), { speed: 12, intensity: 0.7 });
     assert.equal(earth.skirts.length, 0, `${ground} earth: no media skirt`);
-    assert.deepEqual(earth.emitted, before.emitted, `${ground} earth on the media tier: the predecessor's wake, puff for puff`);
-    assert.equal(earth.tail(), before.tail(), `${ground} earth on the media tier: the predecessor's RNG tail`);
+    assert.ok(earth.emitted.length > 0, `${ground} earth on the media tier: the sprite wake`);
   }
   const sand = recipeFixture(2, 'medium', body('dust'), false, 0, true);
-  for (let i = 0; i < 24; i++) sand.dust(pos, dir, 1);
-  assert.ok(sand.skirts.length > 0 && sand.emitted.length > 0, 'sand: the skirt and the contact powder');
+  for (let i = 0; i < 24; i++) { sand.clock.t += 1 / 30; sand.dust(new THREE.Vector3(pos.x, pos.y, pos.z + i * 0.5), dir, 1); }
+  assert.ok(sand.skirts.length === 24 && sand.emitted.length > 0, 'sand: the skirt (every call) and the contact powder');
   for (const [surface, ground] of [[3, 'medium'], [0, 'soft']]) {
     const none = recipeFixture(surface, ground, body('dust'), false, 0, true);
     for (let i = 0; i < 24; i++) none.dust(pos, dir, 1);
@@ -210,4 +308,4 @@ const rejectAllocation = node => {
   ts.forEachChild(node, rejectAllocation);
 };
 rejectAllocation(powderNode);
-console.log('trackContact.selftest: actual dry dispatch/recipes, ordinary RNG, low powder, ring cap and water isolation pass');
+console.log('trackContact.selftest: actual dry dispatch/recipes on the continuity law (no coin toss, births within 0.6 of the drawn core; the predecessor rejected), low powder, ring cap and water isolation pass');

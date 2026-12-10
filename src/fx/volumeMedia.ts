@@ -704,7 +704,11 @@ export interface VolumeMedia {
   /** Start (or join) the atlas load; resolves true when both sheets are on their textures. */
   warm(): Promise<boolean>;
   readonly ready: boolean;
-  emit(p: VolumePuff): void;
+  /** Returns the slot the puff took (for retire). */
+  emit(p: VolumePuff): number;
+  /** (dust-sheets-283) End the puff in `slot` now if it is still the one born at `birth` (fx s): the pool may have given
+   *  the slot to another since. True when it ended one. */
+  retire(slot: number, birth: number): boolean;
   /** Per render frame: light, wind, the depth sort and the upload (no work while nothing is alive). */
   update(camera: THREE.Camera | null | undefined): void;
   shiftTime(delta: number): void;
@@ -916,7 +920,7 @@ export function createVolumeMedia(o: VolumeMediaOptions): VolumeMedia {
     cursor = (best + 1) % capacity;
     return best;
   }
-  function emit(p: VolumePuff): void {
+  function emit(p: VolumePuff): number {
     const now = o_now();
     const i = takeSlot(now);
     const o = i * STRIDE;
@@ -930,6 +934,14 @@ export function createVolumeMedia(o: VolumeMediaOptions): VolumeMedia {
     rec[o + 24] = bandOf(p); rec[o + 25] = (p.mirror ? -1 : 1) * Math.min(4, Math.max(0.25, p.aspect > 0 ? p.aspect : 1)); rec[o + 26] = p.playSeconds; rec[o + 27] = p.startFrame;
     rec[o + 28] = p.heat; rec[o + 29] = p.cool; rec[o + 30] = Math.min(0.999, p.fadeOut) + (p.low ? 2 : 0); rec[o + 31] = p.spin;
     if (birth + p.life > liveUntil) liveUntil = birth + p.life;
+    return i;
+  }
+  function retire(slot: number, birth: number): boolean {
+    if (!(slot >= 0 && slot < capacity)) return false;
+    const o = slot * STRIDE;
+    if (!(rec[o + 7] > 0) || Math.abs(rec[o + 3] - birth) > 2e-3) return false;
+    rec[o + 7] = 0;
+    return true;
   }
 
   // --- per frame
@@ -1106,6 +1118,7 @@ export function createVolumeMedia(o: VolumeMediaOptions): VolumeMedia {
     warm,
     get ready() { return ready; },
     emit,
+    retire,
     update,
     shiftTime,
     reset,

@@ -87,7 +87,7 @@ import { createLiveHeightFieldProxy } from './liveHeightFieldProxy.ts';
   const at = (s) => dust.indexOf(s);
   assert.ok(at("const pave = groundType === 'hard' ? heightField?.getRoadPaveAt?.(pos.x, pos.z) ?? 0 : 0;") > 0, 'dust() reads the paved share on hard ground only');
   assert.ok(at('if (pave > 0 && rng() < streetGritShare(pave)) {') > at('const pave'), 'an unpaved road draws no extra random number');
-  assert.ok(at('emitStreetGrit(pos, dir, intensity, gy);') < at('emitTrackKick(pos, dir, intensity, groundType, gy);'), 'the grit replaces the kick and the wake');
+  assert.ok(at('emitStreetGrit(pos, dir, intensity, gy);') < at('emitTrackKick(_trailP, dir, intensity, groundType, gy);'), 'the grit replaces the kick and the wake');
   // the grit itself: low, small, short, faint, settling
   const grit = fx.slice(fx.indexOf('  function emitStreetGrit('), fx.indexOf('  /** One low contact puff replaces the large earth wake'));
   const num = (re) => { const m = grit.match(re); assert.ok(m, String(re)); return m.slice(1).map(Number); };

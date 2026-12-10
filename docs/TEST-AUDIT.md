@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2031 | 439.3 |
+| KEEP | 2032 | 439.3 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 700 | 1256.7 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2732 | 1696.3 | 285.1 |
-| After: the default tier | 2031 | 439.3 | 71.4 |
+| Before: every receipt (npm test without the tiers) | 2733 | 1696.3 | 285.1 |
+| After: the default tier | 2032 | 439.3 | 71.4 |
 
 Default tier: 25.9 % of the whole registry's CPU; 48.0 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.6 min pool, 18.6 min browser receipts.
 
@@ -351,11 +351,11 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/eraCassetteSeatAnatomy.selftest.mjs` | 48 | MANUAL (tanks) | per-tank pin (challenger2e, ua_challenger2, challenger3, leo2a4_v, ...), 48 s: 279 (era-seat): the generated combat anatomy on the fleet's eraCluster ids, after the drawn-armour seat (eraCa | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/remoteGunFleet.selftest.mjs` | 48 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 48 s | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/vehicles/cnGunMantlet.selftest.mjs` | 47 | MANUAL (tanks) | per-tank pin (type59, t55a, ztz99_longwei, ztz85_iii), 47 s: 2026-10-28 (release 262 CN, the Type 59 / T-55A and Longwei rebuilds): each gun stays inside its mantlet at ev | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
-| `tools/crew-seat-fixpoint.selftest.mjs` | 46 | MANUAL (tanks) | per-tank pin (cv9040c), 46 s: seat-fixpoint-282: gen-crew-seats fits a tank from its own output until a pass reproduces its incumbent (crew- | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/abramsSourceXShoulderClosure.selftest.mjs` | 46 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 46 s | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/vehicles/profiles/bmptTerminator.selftest.mjs` | 46 | MANUAL (tanks) | per-tank pin (bmpt_terminator), 46 s: 267 (lane bmpt-family-267): the Ob'yekt 199 "Ramka" BMPT Terminator's native fixture (frame, tubes, crew, heig | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/fleetEraFinish.selftest.mjs` | 46 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 46 s | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/world/maps/regional/skyline.selftest.mjs` | 46 | MANUAL (world) | world: world-wide map builds, 46 s: 2026-10-05: the tall- and big-building kit, every builder and damage state sound | test:heavy -- world; test:recommend flags it when its inputs change |
+| `tools/crew-seat-fixpoint.selftest.mjs` | 46 | MANUAL (tanks) | per-tank pin (cv9040c), 46 s: seat-fixpoint-282: gen-crew-seats fits a tank from its own output until a pass reproduces its incumbent (crew- | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/pl01GunHousing.selftest.mjs` | 45 | MANUAL (tanks) | per-tank pin (pl01, pl01_105), 45 s: release 261: both PL-01 gun fits stay in their turret-face housings and clear their hulls at every pitch | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/world/terrainStreaming.selftest.mjs` | 45 | MANUAL (world) | world: world-wide map builds, 45 s | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/world/villageWear.selftest.mjs` | 45 | MANUAL (world) | world: world-wide map builds, 45 s | test:heavy -- world; test:recommend flags it when its inputs change |
@@ -852,7 +852,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (2031)
+## KEEP (2032)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -2854,6 +2854,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/terrain-texture-tiers.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: texture-diet-277: the terrain's tier WebPs match their ledger and sources (tools/terrain-texture-tiers.mjs); b | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/test-audit.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: arch-6: test-audit --check fails whenever --write would change docs/TEST-AUDIT.md (planted missing, extra, rew | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/timing-gate.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: 277: heavy work outside the lock waits while a timing hold runs (prebuild, test:lane's tanks tier, tank:regen: | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/fx/skirtBudget.selftest.mjs` | 0.1 | KEEP | effects contract, 0.1 s: dust-sheets-283 D4c: the skirt cap evicts the faded and the far, never refuses a birth near the camera | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/docs/featureVideos.selftest.mjs` | 0.0 | KEEP | site, manual or app contract, 0.0 s: docs-refresh-279: the index's feature videos, from the Blob manifest, loading nothing before play | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/gpuResetReport.selftest.mjs` | 0.0 | KEEP | renderer contract, 0.0 s: mobile-gpu-reset-277: one field record per graphics reset (stage, preset, tier, mode, whether it came back) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/aircraftFxPort.selftest.mjs` | 0.0 | KEEP | effects contract, 0.0 s: aircraft-hit-fire-278: an aircraft in flight is drawn a one-shot burst, never a hull's burning column left in | default tier (npm test, the release gate; lane mode by its closure) |

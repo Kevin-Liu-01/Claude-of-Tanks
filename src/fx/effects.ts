@@ -68,10 +68,11 @@ import { createDebrisChunks, makeChunkPiece, type DebrisChunks } from './debrisC
 import {
   armorHit, blastScale, columnPuff as mediaColumnPuff, exhaustPuff, exhaustSpacing, craterEjecta, dustSurge, fragmentStrike,
   groundBurst, HULL_EARTH_MIN_KG, isExplosive, kineticStrike, killDust, killFireball, muzzleBlast as mediaMuzzleBlast, partSpray, plateBurst,
-  smolderPuff as mediaSmolderPuff, trackSkirt, trackSkirtSpacing, waterBurst,
+  smolderPuff as mediaSmolderPuff, trackSkirt, trackSkirtReach, trackSkirtSpacing, waterBurst,
   type BlastContext,
 } from './blastRecipes.ts';
-import { createTrailCadence } from './trailCadence.ts';
+import { createTrailCadence, TRAIL_MAX_BIRTHS, trailSpacing } from './trailCadence.ts';
+import { createSkirtBudget, skirtBand } from './skirtBudget.ts';
 import { craterWobblePhases, type TerrainDeformation } from '../sim/terrainDeformation.ts';
 import { mapCratersOn } from '../world/mapCraters.ts';
 import { registerGroundKeyLight } from '../engine/groundKeyLights.ts';
@@ -667,6 +668,11 @@ export interface FxRuntime {
     caliberMm: number,
   ): void;
   impactDecalStats(): object;
+  /** (dust-sheets-283) the media tier's track skirt: live and peak bodies, the cap, the last spread, refused and evicted
+   *  births, by camera distance band, and the evicted bodies' opacity at eviction ([band, over own peak, absolute]) */
+  trackSkirtStats(): { now: number; live: number; peak: number; budget: number; spread: number; refused: number;
+    evicted: number; evictedNearLit: number; bornBy: number[]; refusedBy: number[]; evictedBy: number[]; liveBy: number[];
+    evictAlpha: [number, number, number][] };
   /** (EF.10) compile the local light loop in or out (the preset decides; a cost A/B flips it). True when it changed. */
   setLocalLights(on: boolean): boolean;
   clearVehicleDecals(visual: FxDecalVisual): void;
@@ -2715,12 +2721,14 @@ function* createFxSteps(
     crowdNext = (crowdNext + 1) % CROWD_SLOTS;
     return Math.min(1, Math.max(0, (n - 1) / 6));
   }
+  // (dust-sheets-283) the volume media slot the last blast.media() emit took: the track skirt keeps it to evict that body
+  let mediaSlot = -1;
   const blast: BlastContext | null = vol && chunks ? {
     crowd: (x: number, z: number) => burstCrowd(x, z),
     rand: mediaRand,
     groundY: (x: number, z: number) => groundY(x, z),
     // a billow body born low over the ground softens its silhouette further (volumeMedia's `low`)
-    media: (p) => { p.low = p.medium === 'billow' && p.y - groundY(p.x, p.z) < 1.5; vol.emit(p); },
+    media: (p) => { p.low = p.medium === 'billow' && p.y - groundY(p.x, p.z) < 1.5; mediaSlot = vol.emit(p); },
     chunk: (p) => chunks.emit(p),
     flash: (o) => particles.emit('flash', o),
     fire: (o) => particles.emit('fire', o),
@@ -6401,16 +6409,20 @@ function* createFxSteps(
   // body on a coin toss per dust() call (one per ~2-6 m of a track, Poisson-spaced); each track now lays one every
   // trackSkirtSpacing() metres of its own travel (trailCadence: even at any frame rate), sized so neighbours overlap.
   // Past 60 % of the budget the bodies grow and space out together (fewer, wider, still touching) before the cap.
+  // dust-sheets-283: the count retires each body at its own death (its recipe's life), not a fixed 6 s window, and
+  // trackSkirtStats() reports the live count, the spread and any birth the cap refused (a refused birth is a gap).
   const SKIRT_BUDGET = 240;
-  const skirtBirths = new Float64Array(SKIRT_BUDGET);
-  let skirtHead = 0, skirtCount = 0;
-  timeShifts.on('trackSkirts', (delta) => { for (let i = 0; i < SKIRT_BUDGET; i++) skirtBirths[i] += delta; });
+  // dust-sheets-283 (D4c): at the cap a birth evicts the body that matters least on screen (skirtBudget.ts), so a hull
+  // near the camera never loses its trail to hulls that spawned first; the evicted body's media puff ends at once
+  const skirts = createSkirtBudget(SKIRT_BUDGET);
+  let skirtSpread = 1;
+  timeShifts.on('trackSkirts', (delta) => skirts.shift(delta));
   // the trail sources: each track's contact (skirt) and each engine's stack (exhaust), matched by place
   const TRAIL_SKIRT = 0, TRAIL_EXHAUST = 1;
   // an engine's billow bursts (exhaust): the rate while one lasts, a rise of the load that starts one, how long it lasts
   // and the rest before the next can start
   const EXHAUST_BURST_RATE = 9, EXHAUST_THROTTLE_UP = 0.3, EXHAUST_BURST_S = 0.7, EXHAUST_BURST_REST_S = 1.5;
-  const fxTrails = timeShifts.add('trailCadence', createTrailCadence(96));
+  const fxTrails = timeShifts.add('trailCadence', createTrailCadence(192));
   // the exhaust's lane of each source's two values is its burst's end (fx s; the skirt leaves its lanes unread)
   timeShifts.on('exhaustBursts', (delta) => { const aux = fxTrails.aux; for (let i = 1; i < aux.length; i += 2) aux[i] += delta; });
   function mediaTrackSkirt(pos: THREE.Vector3, dir: THREE.Vector3, intensity: number, groundType: string,
@@ -6420,17 +6432,25 @@ function* createFxSteps(
     const cam = engineCtx && engineCtx.camera;
     if (cam && cam.position.distanceToSquared(_camV.set(pos.x, gy, pos.z)) > 260 * 260) return;
     const now = particles.getTime();
-    while (skirtCount > 0 && now - skirtBirths[skirtHead] > 6) { skirtHead = (skirtHead + 1) % SKIRT_BUDGET; skirtCount--; }
-    const spread = 1 + 1.5 * Math.max(0, skirtCount / SKIRT_BUDGET - 0.6) / 0.4;
-    const spacing = trackSkirtSpacing(intensity, k, distBoost(pos.x, gy, pos.z) * spread);
+    const spread = 1 + 1.5 * Math.max(0, skirts.live(now) / SKIRT_BUDGET - 0.6) / 0.4;
+    skirtSpread = spread;
+    // (D4b) the bodies grow with the camera distance (trackSkirtReach: continuity on screen) and with the crowding
+    const camD = cam ? Math.sqrt(cam.position.distanceToSquared(_camV.set(pos.x, gy, pos.z))) : 0;
+    const grow = trackSkirtReach(camD) * spread;
+    const spacing = trackSkirtSpacing(intensity, k, grow);
     const n = fxTrails.step(TRAIL_SKIRT, pos.x, pos.z, now, spacing, 0, 3);
     const births = fxTrails.births;
     const kind = surface === 2 ? 'sand' : groundType === 'hard' ? 'concrete' : 'soil';
-    for (let i = 0; i < n && skirtCount < SKIRT_BUDGET; i++) {
+    const camX = cam ? cam.position.x : pos.x, camZ = cam ? cam.position.z : pos.z;
+    for (let i = 0; i < n; i++) {
+      const at = skirts.admit(now, camX, camZ, camD);
+      if (at < 0) continue;
+      if (vol && skirts.evictSlot >= 0) vol.retire(skirts.evictSlot, skirts.evictBirth);
       const ageS = births[i * 3 + 2];
-      skirtBirths[(skirtHead + skirtCount) % SKIRT_BUDGET] = now - ageS;
-      skirtCount++;
-      trackSkirt(blast, births[i * 3], gy, births[i * 3 + 1], dir.x, dir.z, intensity, kind, k, -ageS, spread);
+      mediaSlot = -1;
+      const life = trackSkirt(blast, births[i * 3], gy, births[i * 3 + 1], dir.x, dir.z, intensity, kind, k, -ageS, grow);
+      const m = blast.m;
+      skirts.fill(at, now + m.birthOffset, life, m.fadeIn, m.fadeOut, m.density, m.x, m.z, mediaSlot, skirtBand(camD));
     }
   }
 
@@ -6438,6 +6458,34 @@ function* createFxSteps(
     if (groundType === 'hard') return 1.5;
     if (groundType === 'soft') return 1.2;
     return 1.9;
+  }
+
+  // dust-sheets-283 (the owner, 2026-12-08: "a bunch of individual round clouds with gaps between when they spawn"): the
+  // pooled track dust is laid like the skirt, by each track's own travel through trailCadence, one body every
+  // trailSpacing() of its drawn born diameter (the dust flipbook draws ~DUST_SPRITE_CORE of its quad: r90 0.64-0.71
+  // over its 16 frames). Two coin tosses used to drop whole calls (dust()'s admission, up to 60 % at low speed on soft
+  // sand, and the kick's one in two): their rates are alpha now (dustAdmit, the kick's kickRate), never a skip. The earth
+  // family (kick, wake, upper wake) is born at one size (dryBornSize) so the trail lays about one body per call, as
+  // before; the contact powder at powderBornSize.
+  const TRAIL_DUST = 2, TRAIL_POWDER = 3;
+  const DUST_SPRITE_CORE = 0.65;
+  let dustAdmit = 1;
+  let trailAgeS = 0;
+  const _trailP = new THREE.Vector3();
+  function dryBornSize(intensity: number): number { return 1.1 + 0.3 * intensity; }
+  function powderBornSize(intensity: number): number { return 0.45 + 0.2 * intensity; }
+  // A trail body is born formed: the dust pool fades a puff in over the first 12 % of its life (0.4-0.7 s of a wake
+  // puff: 3-5 m behind a hull at speed, a gap at the track), so a trail's puff is born TRAIL_FORMED of its life early,
+  // its origin set back by the pool's own drift over that time (particles.ts particleDisplace at the dust pool's drag),
+  // and shows at full strength at its trail's place when the trail lays it.
+  const DUST_POOL_DRAG = 1.4, TRAIL_FORMED = 0.12;
+  function bornFormed(o: typeof _puffO): void {
+    const lead = TRAIL_FORMED * o.life;
+    const s = (1 - Math.exp(-DUST_POOL_DRAG * lead)) / DUST_POOL_DRAG;
+    o.pos[0] -= o.vel[0] * s;
+    o.pos[1] -= o.vel[1] * s + 0.5 * o.grav * lead * lead;
+    o.pos[2] -= o.vel[2] * s;
+    o.birthOffset = -(trailAgeS + lead);
   }
 
   let dustSizeCap = 1;
@@ -6479,8 +6527,9 @@ function* createFxSteps(
     groundType: string,
     gy: number,
   ): void {
+    // dust-sheets-283: a kick with every body of the trail (its coin toss left one in two calls without one); the old
+    // rate is its alpha now, and it is born at the dry family's size (dryBornSize) so it overlaps its neighbours
     const kickRate = groundType === 'hard' ? 0.5 : 0.45;
-    if (rng() >= kickRate) return;
     _puffO.pos[0] = pos.x + (rng() - 0.5) * 0.5;
     _puffO.pos[1] = Math.max(pos.y, gy) + (groundType === 'hard' ? 0.35 : 0.7);
     _puffO.pos[2] = pos.z + (rng() - 0.5) * 0.5;
@@ -6488,7 +6537,7 @@ function* createFxSteps(
     _puffO.vel[1] = 1.6 + rng() * 1.6 * intensity;
     _puffO.vel[2] = -dir.z * (3.5 + rng() * 3) + (rng() - 0.5) * 1.2;
     _puffO.life = 0.8 + rng() * 0.5;
-    _puffO.size0 = 0.35;
+    _puffO.size0 = dryBornSize(intensity) * dustSizeCap;
     _puffO.size1 = 1.3 + intensity * 1.1;
     _puffO.rot = rng() * Math.PI * 2;
     _puffO.rotVel = (rng() - 0.5) * 3;
@@ -6499,11 +6548,12 @@ function* createFxSteps(
       col3(0x57513f, _puffO.col0);
       col3(0x655e4c, _puffO.col1);
     }
-    _puffO.alpha = (0.28 + 0.28 * intensity) * dustAlphaCap;
+    _puffO.alpha = (0.28 + 0.28 * intensity) * kickRate * dustAdmit * dustAlphaCap;
     _puffO.grav = -1.2;
-    _puffO.birthOffset = 0;
+    bornFormed(_puffO);
     particles.emit('dust', _puffO);
-    if (groundType === 'hard' || rng() >= 0.55) return;
+    // the debris chunks keep their old rate (a kick's coin toss times its own)
+    if (groundType === 'hard' || rng() >= kickRate * 0.55) return;
     _debO.pos[0] = pos.x;
     _debO.pos[1] = Math.max(pos.y, gy) + 0.5;
     _debO.pos[2] = pos.z;
@@ -6519,7 +6569,7 @@ function* createFxSteps(
     _debO.groundY = gy;
     _debO.hot = false;
     _debO.seed = rng();
-    _debO.birthOffset = 0;
+    _debO.birthOffset = -trailAgeS;
     particles.emit('debris', _debO);
   }
 
@@ -6543,7 +6593,7 @@ function* createFxSteps(
     _puffO.vel[2] = dir.z * inheritedSpeed - dir.z * (1.5 + rng() * 1.8)
       + (rng() - 0.5) * 1.3 + COLUMN_WIND_Z * 0.55;
     _puffO.life = 3.0 + rng() * 2.6;
-    _puffO.size0 = (0.4 + intensity * 0.7) * sizeVariation;
+    _puffO.size0 = dryBornSize(intensity) * dustSizeCap;
     _puffO.size1 = Math.min(
       5.2,
       (2.4 + intensity * 3.4 + rng() * 1.2)
@@ -6557,9 +6607,9 @@ function* createFxSteps(
     const baseAlpha = groundType === 'hard'
       ? 0.14 + 0.32 * intensity
       : 0.26 + 0.36 * intensity;
-    _puffO.alpha = Math.min(maxAlpha, baseAlpha * alphaVariation * 1.18) * dustAlphaCap;
+    _puffO.alpha = Math.min(maxAlpha, baseAlpha * alphaVariation * 1.18) * dustAdmit * dustAlphaCap;
     _puffO.grav = -0.10;
-    _puffO.birthOffset = 0;
+    bornFormed(_puffO);
     particles.emit('dust', _puffO);
   }
 
@@ -6583,7 +6633,7 @@ function* createFxSteps(
     _puffO.rotVel = (rng() - 0.5) * 1.2;
     col3(dustColor0, _puffO.col0);
     col3(dustColor1, _puffO.col1);
-    _puffO.alpha = (0.07 + intensity * 0.09) * dustAlphaCap;
+    _puffO.alpha = (0.07 + intensity * 0.09) * dustAdmit * dustAlphaCap;
     _puffO.grav = -1.4;
     _puffO.birthOffset = 0;
     particles.emit('dust', _puffO);
@@ -6605,15 +6655,15 @@ function* createFxSteps(
     _puffO.vel[1] = 0.25 + intensity * 0.7 + rng() * 0.2;
     _puffO.vel[2] = -dir.z * (0.8 + intensity * 1.4) + (rng() - 0.5) * 0.8;
     _puffO.life = snow ? 0.46 + rng() * 0.28 : 0.28 + rng() * 0.25;
-    _puffO.size0 = (0.12 + intensity * 0.1) * dustSizeCap;
-    _puffO.size1 = (snow ? 0.68 + intensity * 0.58 : 0.42 + intensity * 0.44) * dustSizeCap;
+    _puffO.size0 = powderBornSize(intensity) * dustSizeCap;
+    _puffO.size1 = Math.max(snow ? 0.68 + intensity * 0.58 : 0.42 + intensity * 0.44, 1.5 * powderBornSize(intensity)) * dustSizeCap;
     _puffO.rot = rng() * Math.PI * 2;
     _puffO.rotVel = (rng() - 0.5) * 1.2;
     col3(snow ? 0xdde4e8 : 0xc7b38d, _puffO.col0);
     col3(snow ? 0xb2c1cd : 0xa28f6d, _puffO.col1);
     _puffO.alpha = (0.1 + intensity * 0.12) * dustAlphaCap;
     _puffO.grav = snow ? -0.65 : -1.8;
-    _puffO.birthOffset = 0;
+    bornFormed(_puffO);
     particles.emit('dust', _puffO);
   }
 
@@ -6630,15 +6680,15 @@ function* createFxSteps(
     _puffO.vel[1] = 1.5 + rng() * 1.2 * intensity;
     _puffO.vel[2] = dir.z * intensity * 1.6 + (rng() - 0.5) + COLUMN_WIND_Z * 0.6;
     _puffO.life = 2.6 + rng() * 1.6;
-    _puffO.size0 = 0.8 + intensity * 0.5;
+    _puffO.size0 = dryBornSize(intensity) * dustSizeCap;
     _puffO.size1 = Math.min(5.6, 3.0 + intensity * 2.6 + rng() * 1.2) * dustSizeCap;
     _puffO.rot = rng() * Math.PI * 2;
     _puffO.rotVel = (rng() - 0.5) * 2.0;
     col3(0xa8a189, _puffO.col0);
     col3(0x8a876f, _puffO.col1);
-    _puffO.alpha = Math.min(0.56, 0.34 + 0.34 * intensity) * dustAlphaCap;
+    _puffO.alpha = Math.min(0.56, 0.34 + 0.34 * intensity) * dustAdmit * dustAlphaCap;
     _puffO.grav = -0.06;
-    _puffO.birthOffset = 0;
+    bornFormed(_puffO);
     particles.emit('dust', _puffO);
   }
 
@@ -8271,6 +8321,14 @@ function* createFxSteps(
 
     /** @returns {object} live impact-decal counters (probes/perf gates) */
     impactDecalStats() { return impactDecals.stats(); },
+    /** (dust-sheets-283) the media tier's track skirt: bodies alive now and at most since the last reset, the cap, the
+     *  crowding spread of the last body laid, the births the cap refused (each a gap in a trail) and the bodies it
+     *  evicted for newer ones, by camera distance band */
+    trackSkirtStats() {
+      const now = particles.getTime();
+      return { now, live: skirts.live(now), budget: SKIRT_BUDGET, spread: skirtSpread, liveBy: [...skirts.liveBy],
+        ...skirts.stats() };
+    },
     setLocalLights(on: boolean) { return setLocalLightsCompiled(on); },
 
     /**
@@ -8338,9 +8396,11 @@ function* createFxSteps(
       if (intensity > 0.08 && !frozen && !heightField?.trackMarksActive?.()) stampTrackPrint(pos, dir, false, surface);
       const groundType = heightField?.getGroundType?.(pos.x, pos.z) ?? 'medium';
       const surfaceMultiplier = drySurfaceMultiplier(groundType);
-      if (rng() > intensity * 0.85 * surfaceMultiplier) return;
+      // dust-sheets-283: no coin toss: the admission it drew is the pooled bodies' alpha
+      dustAdmit = Math.min(1, intensity * 0.85 * surfaceMultiplier);
       const gy = groundY(pos.x, pos.z);
       updateDustCameraCaps(pos);
+      const now = particles.getTime();
       // (the engine lane's s92 note, 2026-10-15: "orange glow puffs either side of the lead tank") a sett, concrete or
       // stone street has no loose earth: its tracks throw a low grit haze, never the earth wake's climbing tan billows,
       // which stood as glowing columns at every hull's rear corners on Steinburg's Hauptstrasse. An unpaved road keeps
@@ -8348,6 +8408,8 @@ function* createFxSteps(
       const pave = groundType === 'hard' ? heightField?.getRoadPaveAt?.(pos.x, pos.z) ?? 0 : 0;
       if (pave > 0 && rng() < streetGritShare(pave)) {
         if (!frozen) emitStreetGrit(pos, dir, intensity, gy);
+        // the earth trail moves on with its track (lays nothing here), so the grit keeps its share of the street
+        fxTrails.step(TRAIL_DUST, pos.x, pos.z, now, trailSpacing(DUST_SPRITE_CORE * dryBornSize(intensity) * dustSizeCap), 0, 0);
         return;
       }
       // destruction-fx (wave 265's weathering critics: no dust behind moving tanks at battle distance): on the media tier
@@ -8358,19 +8420,34 @@ function* createFxSteps(
       const skirt = !!blast && surface === 2;
       if (skirt && !frozen) mediaTrackSkirt(pos, dir, intensity, groundType, surface, gy);
       if (surface !== 0) {
-        if (!frozen) emitTrackPowder(pos, dir, intensity, gy, surface);
+        if (frozen) return;
+        const n = fxTrails.step(TRAIL_POWDER, pos.x, pos.z, now,
+          trailSpacing(DUST_SPRITE_CORE * powderBornSize(intensity) * dustSizeCap), 0, TRAIL_MAX_BIRTHS);
+        const births = fxTrails.births;
+        for (let b = 0; b < n; b++) {
+          _trailP.set(births[b * 3], pos.y, births[b * 3 + 1]); trailAgeS = births[b * 3 + 2];
+          emitTrackPowder(_trailP, dir, intensity, gy, surface);
+        }
+        trailAgeS = 0;
         return;
       }
       updateDryDustColors(groundType);
-      const sizeVariation = 0.6 + rng() * 0.8;
-      const alphaVariation = 0.55 + rng() * 0.65;
-      emitTrackKick(pos, dir, intensity, groundType, gy);
-      emitDryTrackWake(
-        pos, dir, intensity, groundType, gy, surfaceMultiplier, sizeVariation, alphaVariation,
-      );
-      if (groundType !== 'hard' && intensity > 0.28) {
-        emitUpperTrackWake(pos, dir, intensity, gy);
+      const n = fxTrails.step(TRAIL_DUST, pos.x, pos.z, now,
+        trailSpacing(DUST_SPRITE_CORE * dryBornSize(intensity) * dustSizeCap), 0, TRAIL_MAX_BIRTHS);
+      const births = fxTrails.births;
+      for (let b = 0; b < n; b++) {
+        _trailP.set(births[b * 3], pos.y, births[b * 3 + 1]); trailAgeS = births[b * 3 + 2];
+        const sizeVariation = 0.6 + rng() * 0.8;
+        const alphaVariation = 0.55 + rng() * 0.65;
+        emitTrackKick(_trailP, dir, intensity, groundType, gy);
+        emitDryTrackWake(
+          _trailP, dir, intensity, groundType, gy, surfaceMultiplier, sizeVariation, alphaVariation,
+        );
+        if (groundType !== 'hard' && intensity > 0.28) {
+          emitUpperTrackWake(_trailP, dir, intensity, gy);
+        }
       }
+      trailAgeS = 0;
     },
 
     /**
@@ -8783,7 +8860,7 @@ function* createFxSteps(
       stageLedger.reset();
       strikeDust.clear();
       landingGround.clear();
-      skirtHead = 0; skirtCount = 0;
+      skirts.reset(); skirtSpread = 1;
       fxTrails.reset();
       lastBlast.structureId = -1;
       lastGroundBlast.craterId = -1;

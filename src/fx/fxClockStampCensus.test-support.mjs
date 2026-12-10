@@ -257,6 +257,8 @@ export async function runFxClockStampCensus({ houses }) {
     if (f === 121) airborne.add(droneStruck);
     frames(1, f > 120 ? shells : []);
   }
+  // (dust-sheets-283) the probes' track-skirt reader: its clock read is returned to the caller and stamps nothing
+  assert.ok(Number.isFinite(fx.trackSkirtStats().now), 'trackSkirtStats reads the fx clock');
   // (round 4 F7) the machine gun's round strikes the ground the frame after its last (its record still live): its tracer's
   // strike spray (projectileTracers strike: the sparks' t0; a record missing past its grace draws no strike)
   // (272) by its shooter, so its strike passes the fast guns' ground cadence (effects.ts strikeCadence, whose stamps the

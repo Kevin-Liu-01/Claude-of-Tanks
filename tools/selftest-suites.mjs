@@ -1910,6 +1910,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/fx/effectAttachments.selftest.mjs',
     'src/fx/trackContact.selftest.mjs',
     'src/fx/trailCadence.selftest.mjs',
+    // dust-sheets-283 D4c: the skirt cap evicts the faded and the far, never refuses a birth near the camera
+    'src/fx/skirtBudget.selftest.mjs',
     'src/fx/exhaustTrail.selftest.mjs',
     'src/world/trackSurface.selftest.mjs',
     'src/world/roadPave.selftest.mjs',
