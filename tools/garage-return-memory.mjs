@@ -358,6 +358,54 @@ export function installGlCensus(options = {}) {
       proto[`delete${name}`] = function (o, ...args) { if (o) live[key].delete(o); return remove.call(this, o, ...args); };
     }
   }
+  // (gpu-steps-280) texture and renderbuffer bytes: each allocation call attributed to the bound object, with the
+  // battle (window.__BR279_BATTLE) whose span made it; __GL_CENSUS().bytes lists live MB by kind and battle and the largest
+  const info = new WeakMap(); // texture/renderbuffer -> { bytes, w, h, d, fmt, battle, kind }
+  const bound = new WeakMap(); // context -> { unit, units: Map<unit, Map<target, tex>>, rb }
+  const B = (gl) => { let b = bound.get(gl); if (!b) { b = { unit: 0, units: new Map(), rb: null }; bound.set(gl, b); } return b; };
+  const bpp = (gl, f, type) => {
+    const m = { [gl.RGBA8]: 4, [gl.SRGB8_ALPHA8]: 4, [gl.RGB8]: 4, [gl.RGBA16F]: 8, [gl.RGBA32F]: 16, [gl.RGB16F]: 8, [gl.RGB32F]: 16,
+      [gl.R8]: 1, [gl.RG8]: 2, [gl.R16F]: 2, [gl.RG16F]: 4, [gl.R32F]: 4, [gl.RG32F]: 8, [gl.R11F_G11F_B10F]: 4, [gl.RGB10_A2]: 4,
+      [gl.DEPTH_COMPONENT16]: 2, [gl.DEPTH_COMPONENT24]: 4, [gl.DEPTH_COMPONENT32F]: 4, [gl.DEPTH24_STENCIL8]: 4, [gl.DEPTH32F_STENCIL8]: 8,
+      [gl.R8UI]: 1, [gl.RGBA8UI]: 4, [gl.R16UI]: 2, [gl.R32UI]: 4, [gl.LUMINANCE]: 1, [gl.ALPHA]: 1, [gl.RGBA]: type === gl.FLOAT ? 16 : type === gl.HALF_FLOAT ? 8 : 4, [gl.RGB]: type === gl.FLOAT ? 16 : 4 };
+    return m[f] ?? 4;
+  };
+  const put = (o, kind, bytes, w, h, d, fmt, add) => { if (!o) return; const cur = info.get(o);
+    const battle = window.__BR279_BATTLE ?? 0;
+    if (add && cur) cur.bytes += bytes; else info.set(o, { bytes, w, h, d, fmt, battle: cur?.battle ?? battle, kind }); };
+  for (const proto of [globalThis.WebGL2RenderingContext?.prototype, globalThis.WebGLRenderingContext?.prototype]) {
+    if (!proto) continue;
+    const wrap = (name, fn) => { const orig = proto[name]; if (typeof orig !== 'function') return; proto[name] = function (...a) { try { fn.call(this, ...a); } catch { /* census only */ } return orig.apply(this, a); }; };
+    wrap('activeTexture', function (u) { B(this).unit = u; });
+    wrap('bindTexture', function (t, tex) { const b = B(this); let m = b.units.get(b.unit); if (!m) b.units.set(b.unit, m = new Map()); m.set(t, tex); });
+    wrap('bindRenderbuffer', function (t, rb) { B(this).rb = rb; });
+    const cur = (gl, target) => { const b = B(gl); const t = (target >= gl.TEXTURE_CUBE_MAP_POSITIVE_X && target <= gl.TEXTURE_CUBE_MAP_NEGATIVE_Z) ? gl.TEXTURE_CUBE_MAP : target; return b.units.get(b.unit)?.get(t); };
+    wrap('texStorage2D', function (target, levels, f, w, h) { const per = w * h * bpp(this, f) * (target === this.TEXTURE_CUBE_MAP ? 6 : 1); put(cur(this, target), 'texture', Math.round(per * (levels > 1 ? 4 / 3 : 1)), w, h, 1, f, false); });
+    wrap('texStorage3D', function (target, levels, f, w, h, d) { put(cur(this, target), 'texture', Math.round(w * h * d * bpp(this, f) * (levels > 1 ? 4 / 3 : 1)), w, h, d, f, false); });
+    wrap('texImage2D', function (target, level, f, ...rest) {
+      const isDims = typeof rest[0] === 'number' && typeof rest[1] === 'number' && rest.length >= 5; // (w, h, border, format, type, ...)
+      const w = isDims ? rest[0] : (rest[2]?.width ?? rest[2]?.videoWidth ?? rest[2]?.codedWidth ?? 0), h = isDims ? rest[1] : (rest[2]?.height ?? rest[2]?.videoHeight ?? rest[2]?.codedHeight ?? 0);
+      const type = isDims ? rest[4] : rest[1];
+      const face = target >= this.TEXTURE_CUBE_MAP_POSITIVE_X && target <= this.TEXTURE_CUBE_MAP_NEGATIVE_Z;
+      // level 0 of a 2D texture (or the first cube face) sets the size; mips and the other five faces add to it
+      put(cur(this, target), 'texture', w * h * bpp(this, f, type), w, h, 1, f, level > 0 || (face && target !== this.TEXTURE_CUBE_MAP_POSITIVE_X));
+    });
+    wrap('texImage3D', function (target, level, f, w, h, d, border, format, type) { put(cur(this, target), 'texture', w * h * d * bpp(this, f, type), w, h, d, f, level > 0); });
+    wrap('compressedTexImage2D', function (target, level, f, w, h, border, data) { put(cur(this, target), 'texture', data?.byteLength ?? w * h, w, h, 1, f, level > 0); });
+    wrap('renderbufferStorage', function (t, f, w, h) { put(B(this).rb, 'renderbuffer', w * h * bpp(this, f), w, h, 1, f, false); });
+    wrap('renderbufferStorageMultisample', function (t, samples, f, w, h) { put(B(this).rb, 'renderbuffer', w * h * bpp(this, f) * Math.max(1, samples), w, h, samples, f, false); });
+  }
+  const bytesCensus = () => {
+    const byBattle = {}, rows = [];
+    let total = 0;
+    for (const key of ['texture', 'renderbuffer']) for (const o of live[key]) {
+      const i = info.get(o); if (!i) continue;
+      total += i.bytes; const k = `${key}:b${i.battle}`; byBattle[k] = (byBattle[k] ?? 0) + i.bytes; rows.push(i);
+    }
+    const mb = (x) => Math.round(x / 1048576 * 10) / 10;
+    return { totalMb: mb(total), byBattle: Object.fromEntries(Object.entries(byBattle).map(([k, v]) => [k, mb(v)])),
+      top: rows.sort((a, b) => b.bytes - a.bytes).slice(0, 14).map((i) => `${mb(i.bytes)}MB ${i.kind} ${i.w}x${i.h}${i.d > 1 ? 'x' + i.d : ''} f${i.fmt} b${i.battle}`) };
+  };
   // canvases: every one made through document.createElement or new OffscreenCanvas, held weakly; alive ones with their
   // pixel area (a 2D or GL backing is width x height x 4 bytes, wherever the browser keeps it)
   const canvases = [];
@@ -417,7 +465,7 @@ export function installGlCensus(options = {}) {
     for (const [key, n] of rows) { const state = key.split('|')[0]; byState[state] = (byState[state] ?? 0) + n; }
     return { byState, top: [...rows].sort((a, b) => b[1] - a[1]).slice(0, 40) };
   };
-  window.__GL_CENSUS = () => ({ live: Object.fromEntries(Object.entries(live).map(([k, s]) => [k, s.size])), created: { ...created }, canvas: canvasCensus(),
+  window.__GL_CENSUS = () => ({ live: Object.fromEntries(Object.entries(live).map(([k, s]) => [k, s.size])), created: { ...created }, canvas: canvasCensus(), bytes: (() => { try { return bytesCensus(); } catch (e) { return String(e); } })(),
     ...(options.shaders ? { shaders: shaderCensus() } : {}) });
 }
 
