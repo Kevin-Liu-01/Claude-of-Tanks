@@ -19,7 +19,7 @@ The 1,054-path snapshot contains 134 `src` paths, 55 `tools` paths, 109 document
 
 The PNG inventory includes the explicitly required **660 technical diagrams for 220 keyed vehicles**. Nontechnical changed PNGs and WebP portraits are limited to the thirteen supplied fleet IDs. No malformed PNG signature was found. The only changed public paths outside icons are the LLM documentation files and `site.webmanifest`. The all-fleet technical refresh therefore has a documented generation purpose; this review does not approve arbitrary unrelated asset edits.
 
-Source replay is confined to `tools/source-assembly-replay.mjs`: original, recipe, selectors and output are hash-bound; rigid whole-node moves preserve binary chunks; component operations preserve nonselected expanded attributes; the registered output must be ignored and an existing different output is rejected. It is not imported by playable code. Packed runtime fills are admitted only by the literal box-span grammar in `tools/native-interior-fill-policy.mjs`; other opaque payloads still fail provenance checks.
+Source replay is confined to `tools/source-assembly-replay.mjs` (deleted 2026-12-09): original, recipe, selectors and output are hash-bound; rigid whole-node moves preserve binary chunks; component operations preserve nonselected expanded attributes; the registered output must be ignored and an existing different output is rejected. It is not imported by playable code. Packed runtime fills are admitted only by the literal box-span grammar in `tools/native-interior-fill-policy.mjs`; other opaque payloads still fail provenance checks.
 
 ## Gate and shared-change review
 

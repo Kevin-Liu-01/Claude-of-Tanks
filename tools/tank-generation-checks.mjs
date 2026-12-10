@@ -1,12 +1,10 @@
 #!/usr/bin/env node
-// npm run gen:checks [-- <name>...] — the tank-generation checks: the comparison tools' own checks (the geometry
-// comparison, the silhouette fidelity page, the comparison-model pins and registry, source openings and assemblies).
-// Owner, 2026-11-12: outside 3D models are comparison bases while a lane builds or fixes a tank, never a test. These
-// checks are therefore not receipts: npm test, test:heavy, test:lane, tank:release:check and the release gate never run
-// them, and a lane runs them by hand while it uses a comparison tool. Several need a local comparison model and stop
-// with the missing path when it is absent.
+// npm run gen:checks [-- <name>...] — the tank-generation checks a lane runs by hand while it builds: the body-height
+// parts, the opening ray collector and the profile probes (points first measured on a comparison model, now constants).
+// None reads a model (the comparison tools and their checks retired 2026-12-09 with the source model files). They are not
+// receipts: npm test, test:heavy, test:lane, tank:release:check and the release gate never run them.
 //   npm run gen:checks                       every tools/*.gencheck.mjs and src/vehicles/profiles/*.gencheck.mjs, one at a time
-//   npm run gen:checks -- gate-repin oracle-width-audit   only these
+//   npm run gen:checks -- body-height-parts source-opening-rays   only these
 import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';

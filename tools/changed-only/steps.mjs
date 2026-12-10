@@ -9,7 +9,6 @@
 
 import { browserIdChunks } from '../browser-id-chunks.mjs';
 import { ICONS_PAGE_PUBLIC } from '../icons-page-public.mjs';
-import { GATE_PAGE_PUBLIC } from '../gate-page-public.mjs';
 import { ICONS_PAGE_CATALOG_KEYS } from '../page-catalog-keys.mjs';
 
 /**
@@ -76,8 +75,6 @@ export const TABLES = Object.freeze({
   ridingParts: { kind: 'module', files: ['src/vehicles/ridingPartsManifest.generated.ts'], exportName: 'RIDING_PARTS_BY_SPEC' },
   // 267: the sim-floor ledger the anatomy step checks each id against (tools/anatomy-floor-ledger.mjs); keyed per id
   simFloors: { kind: 'json', files: ['docs/geometry-gate/sim-floors.json'], path: ['rows'], canonical: true },
-  // 267: the geometry gate's records, one per measured id beside the other steps' ledgers; each names its oracle
-  geometryGate: { kind: 'jsonRow', files: ['docs/geometry-gate/*.json'], idsOnly: true, inputField: 'oracle' },
 });
 
 /** Index and loader maps that import every shard of a table. Their bytes depend only on which shards exist, so they
@@ -109,11 +106,6 @@ export const DECLARED_DYNAMIC = Object.freeze({
     pin: 'be5322b0ec07460b',
     reads: [],
     note: 'reads its own five generated files (the --ids merge and --check; 275: whether the decor table exists before a scoped run; host-fleet-bytes-278: a scoped run imports the compact inventory back through its decoder)',
-  },
-  'tools/barak-rear-bay-fill-policy.mjs': {
-    pin: '4fd2707a1d932bbd',
-    reads: [],
-    note: 'reads BARAK_SOURCE_CONFIGURATION.source.path, the literal public/models/community-candidates/merkava4_barak_x_source.glb in tools/barak-source-openings.mjs, which the fills key already holds as a named input (and checks its sha256)',
   },
   'tools/moving-clearance-air.mjs': {
     pin: '8bfcaa7c14405742',
@@ -322,38 +314,13 @@ export const DECLARED_DYNAMIC = Object.freeze({
     scheduleOnly: ['tools/browser-id-caps.mjs'],
     note: 'loads tools/browser-launch.mjs (keyed: its launch flags reach the renders) when a chunk launches; the caps only place browser boundaries',
   },
-  // 267: the gate step (tools/geometry-gate.mjs). Its oracles are per-id inputs: each record names its oracle's path and
-  // sha256 (TABLES geometryGate `inputField`), so the step keys that file per id, and its server serves only the selected
-  // ids' registered oracles beside GATE_PAGE_PUBLIC.
-  'tools/geometry-gate.mjs': {
-    // 267 re-pin (reviewed): the new sites hash the selected ids' oracles against tools/oracle-pins.mjs (a static
-    // import, keyed with the tool), remove the records of ids outside the roster (its own outputs, docs/geometry-gate)
-    // and write --registry's file only when asked (the chain never passes it)
-    pin: 'f19648a47bd64da9',
-    reads: [],
-    // public/: the oracles' presence and bytes for the ids it measures (keyed per id by the geometryGate.oracle rows) and
-    // the files its server serves (the step's reads); docs/geometry-gate: its own records, raw-source comparisons and
-    // ledger (the step's outputs), never another step's ledger in that directory
-    covered: ['public', 'docs/geometry-gate'],
-    note: 'hashes the selected ids\' oracles under public/; reads, merges and prunes its own ledger and records',
-  },
-  'tools/reference-glb-loader.ts': {
-    pin: 'a01ac8eed52735e6',
-    reads: [],
-    note: 'a page module: fetches the id\'s registered oracle (cfg.path), keyed per id by its record (geometryGate.oracle), and a graft\'s source (cfg.graft.path), whose bytes the page refuses unless they hash to its certificate in source-world-registration.mjs (a keyed tool input)',
-  },
-  'tools/source-world-registration.mjs': {
-    pin: '02080ee9df202934',
-    reads: [],
-    note: 'a page module: hashLocalOracle fetches the id\'s own oracle to check its certified sha256, keyed per id by its record',
-  },
   'tools/isolated-capture-browser.mjs': {
     pin: 'e3b0c44298fc1c14',
     reads: [],
     // 2026-11-04 (sm-fix tools-chains, audit S4): the capture hold it takes (withCaptureHold: refresh, signals, the
     // release after the browser) only schedules; its own prepare starts this server, so the hold's Vite child never runs
     scheduleOnly: ['tools/capture-hold.mjs'],
-    note: 'starts the Vite server and guarded browser the gate measures in and removes its own temporary Vite cache: process state and a scratch directory, never a file the step keys',
+    note: 'starts the Vite server and guarded browser a GPU tool measures in and removes its own temporary Vite cache: process state and a scratch directory, never a file the step keys',
   },
   // 266: the GPU tools' server guard. It stats a requested path only to tell a public file from a module, and refuses
   // (403) a public file outside its page's list; every file it serves lies under the step's declared reads.
@@ -518,23 +485,6 @@ export const BALANCE = Object.freeze({
 const ids = (list) => `--ids=${list.join(',')}`;
 /** The public files the icons page loads in the GPU steps: the directories its tools' server serves (266). */
 const ICONS_PAGE_READS = ICONS_PAGE_PUBLIC.map((dir) => `public/${dir}/**`);
-/** The public files the gate's page loads beside its ids' oracles (267, tools/gate-page-public.mjs). */
-const GATE_PAGE_READS = [...GATE_PAGE_PUBLIC.dirs.map((dir) => `public/${dir}/**`),
-  ...GATE_PAGE_PUBLIC.files.map((file) => `public${file}`)];
-
-/**
- * (268) The gate's --skipped reasons (tools/geometry-gate.mjs, its pin errors in tools/geometry-gate-policy.mjs) as
- * stamps (tools/changed-only/fingerprint.mjs stampKey): an absent or unpinned oracle is keyed on that file, any other
- * page error on the id's whole input key. A reason it does not know names no stamp, so its id stays due.
- */
-export function gateStamp(reason) {
-  const local = (path) => (path.startsWith('/') ? [`public${path}`] : []);
-  const absent = /^oracle absent here \((\S+)\)$/.exec(reason);
-  if (absent) return { code: 'oracle-absent', files: local(absent[1]) };
-  const unpinned = /^page error, previous row kept: oracle (\S+) (?:is [0-9a-f]{64}, not the pinned [0-9a-f]{64}|has no pinned sha256)\b/.exec(reason);
-  if (unpinned) return { code: 'oracle-unpinned', files: local(unpinned[1]) };
-  return /^page error, previous row kept: \S/.test(reason) ? { code: 'page-error', files: [] } : null;
-}
 
 /**
  * A GPU step runs each chunk in one browser, and its renderer grows with every id the chunk holds (genIcons renders them
@@ -712,28 +662,6 @@ export const STEPS = Object.freeze([
     reads: ICONS_PAGE_READS,
     catalogKeys: ICONS_PAGE_CATALOG_KEYS,
   },
-  {
-    // 267: the geometry gate. Each registered id measured against its comparison oracle (tools/geometry-gate.mjs, the
-    // page tools/procedural-fidelity.html), so a gate-tool change re-measures every id once and an id whose build and
-    // oracle are unchanged keeps its record. The page reads the specs' dims and variantOf (the spec rest row), never a
-    // combat field.
-    name: 'gate', device: 'gpu', tool: 'tools/geometry-gate.mjs', entries: ['tools/procedural-fidelity.html'],
-    // --absent=skip: an id whose oracle is not in this checkout keeps its record and is reported, never thrown on
-    flags: ['--repin', '--absent=skip'], full: [], scoped: (list) => [ids(list)],
-    check: null, checkScoped: null,
-    outputs: ['geometryGate'],
-    // the ledger is written whole beside the records; k1a1 and the owner-kit ids keep a raw-source comparison each
-    files: ['docs/geometry-gate/ledger.json'], writes: ['docs/geometry-gate/*.raw-source.json'],
-    gb: 6, timeoutS: 1200, perIdS: 25, chunkS: 1100,
-    // the public files the page loads beside the oracles (each oracle is keyed per id by its record)
-    reads: GATE_PAGE_READS,
-    // the tool names the requested ids it did not measure here (tools/tank-regen-changed.mjs); each reason gateStamp
-    // names is stamped (268: current until its oracle or inputs move), any other stays due
-    skipped: '--skipped', stamp: gateStamp,
-    // 274: the owner rule keeps the gate off (no outside models), so the chain runs it only when --steps names it, and a
-    // chain of every other step is full (it re-stamps the shared lines; 272 and 273 stamped them by hand). Not keyed.
-    optIn: 'owner rule: the oracle gate measures against outside models; run it by name (--steps=gate)',
-  },
 ]);
 
 export const CPU_FIXPOINT_STEPS = Object.freeze(STEPS.filter((step) => step.device === 'cpu' && !step.after).map((step) => step.name));
@@ -798,18 +726,17 @@ export const DEPENDENTS = Object.freeze([
 ]);
 
 /**
- * (274) The steps a chain runs: those --steps names, else every step but the opt-in ones (`optIn`: the gate), less the
- * GPU steps under --no-gpu and the world steps under --no-world. `partial`: a step the chain owes was left out, so it
- * writes only the lines of the steps it ran (tools/changed-only/fingerprint.mjs refreshComponents); leaving out an opt-in
- * step is not partial.
+ * (274) The steps a chain runs: those --steps names, else every step, less the GPU steps under --no-gpu and the world
+ * steps under --no-world. `partial`: a step was left out, so the chain writes only the lines of the steps it ran
+ * (tools/changed-only/fingerprint.mjs refreshComponents). (2026-12-09: the opt-in gate step left with the model files.)
  */
 export function chainSelection(steps, worldSteps, { only = null, noGpu = false, noWorld = false } = {}) {
   const worldNames = new Set(worldSteps.map((step) => step.name));
-  const named = (step) => (only ? only.includes(step.name) : !step.optIn);
+  const named = (step) => (only ? only.includes(step.name) : true);
   const runs = (step) => named(step) && !(noGpu && step.device === 'gpu') && !(noWorld && worldNames.has(step.name));
   const all = [...steps, ...worldSteps];
   return { selected: (name) => { const step = all.find((entry) => entry.name === name); return !!step && named(step); },
-    partial: all.some((step) => !step.optIn && !runs(step)) };
+    partial: all.some((step) => !runs(step)) };
 }
 
 /** Fields of a step that decide what it writes. Scheduling fields (gb, timeouts, chunking, report paths) are not keyed. */

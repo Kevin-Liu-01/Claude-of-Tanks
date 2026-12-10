@@ -42,7 +42,6 @@ const DELEGATES = Object.freeze({
   'tools/base-shell-surface-audit.mjs': /baseShellAuditScope\(ALL_TANK_IDS,opt\('ids',''\)/,
   'tools/first-party-concept-check.mjs': /validateSelectedIds\(ids,ALL_TANK_IDS\)/,
   'tools/photo-reference-check.mjs': /validateSelectedIds\(ids,ALL_TANK_IDS\)/,
-  'tools/procedural-fidelity.mjs': /if\(requested\)validateSelectedIds\(requested,/,
   'tools/tank-standard-check.mjs': /new Set\(ids\)\.size!==ids\.length\) throw new Error\('Expected unique tank IDs'\)/,
 });
 // A named carry, not a hole: circular-cap-audit is a module the two whole-fleet passes (fleetPassHigh, fleetPassLow,

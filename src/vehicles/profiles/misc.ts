@@ -264,7 +264,7 @@ function trunnionRoll(
 // OPPOSITE orientation: all six faces come out INWARD and the solid is
 // backface-culled in every FrontSide render — game, critic pairs,
 // standard-check truth renders — while staying fully visible to the gate's
-// DoubleSide maskMaterial (procedural-fidelity.html:315). That split is
+// DoubleSide maskMaterial (the retired fidelity page). That split is
 // exactly how the class survives to 82-85 gate scores (§C addendum:
 // MISSING-SIDE). Measured on this file 2026-08-06 (tools/
 // tmp-misc-leftprobe.mjs): c1_ariete_preserie 12/22 slabs reversed (LEFT wedge-cheek

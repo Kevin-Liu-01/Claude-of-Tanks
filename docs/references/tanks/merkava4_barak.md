@@ -110,7 +110,7 @@ Earlier values and pending checks below belong to the historical implementation.
   palette and Trophy-baseline gameplay with improved handling. These implement
   the owner's fleet addition and rebalance request; they are not exact values
   supplied by the owner.
-- Conversion: `tools/source-x-oracle.mjs --prepare` on the raw hash-pinned GLB;
+- Conversion: `tools/source-x-oracle.mjs --prepare` (deleted 2026-12-09) on the raw hash-pinned GLB;
   the bake preserves source world triangles and creates a private geometry-only
   comparison oracle.
 - Canonical oracle: ignored
@@ -126,8 +126,8 @@ Earlier values and pending checks below belong to the historical implementation.
 - Rejected/omitted source component: `Object_13`, the only detached artifact,
   spanning source `y=-1.1811..0.0042` below the vehicle centre. All 33 physically
   assembled exterior material groups remain.
-- Registration entry: `tools/west-x-reference-overrides.ts` plus the canonical
-  hash/pivot certificate in `tools/source-world-registration.mjs`; no invented
+- Registration entry: `tools/west-x-reference-overrides.ts` (deleted 2026-12-09) plus the canonical
+  hash/pivot certificate in `tools/source-world-registration.mjs` (deleted 2026-12-09); no invented
   component masks.
 - Quality bar: `fleet`, requiring 92 aggregate and every valid registered whole
   view/track component; the independent native critic remains separately required.
@@ -180,7 +180,7 @@ Earlier values and pending checks below belong to the historical implementation.
 | --- | --- | --- | --- | --- |
 | Source/conversion/frame integrity | PASS | Raw `81cc2cf…99aa5`; oracle `0549b504…8f4d` | `node tools/source-world-registration.selftest.mjs` | Proper `[+x,+y,+z]`, scale `0.989867`; detached `Object_13` excluded; fused ownership only. |
 | Every registered silhouette / raw aggregate | PENDING REGEN | Current worktree | Root-owned integrated `tank-standard-check --gate` | Nine-view evaluator 93.78 aggregate / 92.04 minimum; broader receipt awaits regeneration. |
-| Geometry components / dimension score / 3% check | PASS LOCALLY; INTEGRATED REGEN QUEUED | Current worktree | `node tools/geometry-gate.mjs --ids=merkava4_trophy,merkava4_barak,namer_ifv --check` | Source-only fixed ruler: 92.3 whole, 98 dimensions, 100 floaters. |
+| Geometry components / dimension score / 3% check | PASS LOCALLY; INTEGRATED REGEN QUEUED | Current worktree | `node tools/geometry-gate.mjs --ids=merkava4_trophy,merkava4_barak,namer_ifv --check` (deleted 2026-12-09) | Source-only fixed ruler: 92.3 whole, 98 dimensions, 100 floaters. |
 | Independent 14-view critic / actual Gallery | NOT RUN ON FINAL | Current worktree | Final canonical-14 and live Gallery review | Nine-view evaluator results are not represented as an independent 14-view critic. |
 | Winding, closure and intentional negative space | PRE-CLOSURE PASS; REFRESH QUEUED | Current worktree | Integrated winding and continuity capture | Earlier 0-deficit result predates the final roof-weapon seating. |
 | Physical seats and yaw/pitch/recoil ownership | PRE-CLOSURE PASS; REFRESH QUEUED | Current worktree | Integrated turret-parent audit | Earlier stranded/abutting/dangling result was 0/0/0. |

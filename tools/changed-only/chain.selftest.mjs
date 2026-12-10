@@ -74,10 +74,9 @@ put(B, 'src/vehicles/fleetFactory.ts', "import './fleetRegistration.ts';\nconst 
 // Generators: each rebuilds the listed ids (all without --ids), keeps every other row, writes rows in roster order, and
 // with --check compares instead of writing. controls ignores the fills its build reads, so the chain's second pass
 // re-runs it for the ids whose fills moved and gets the same rows: the fixpoint the real chain relies on.
-// seats also takes the chain's --skipped report (267): b1 is measured against its oracle (public/models/b1.glb, as the
-// geometry gate's ids), and while that file is absent it keeps its row and is reported in the gate's own words, which the
-// fixture step stamps with the gate's own steps.mjs gateStamp (268). COT_FIXTURE_SKIP_NO_REASON is the mutant: the skip
-// is reported without a reason.
+// seats also takes the chain's --skipped report (267): b1 reads a git-ignored per-id input (public/models/b1.glb), and
+// while that file is absent it keeps its row and is reported with its reason, which the fixture step stamps
+// (fixtureStamp, 268). COT_FIXTURE_SKIP_NO_REASON is the mutant: the skip is reported without a reason.
 // fills also runs as parts (268, tools/changed-only/parts.mjs): a part (--out-dir) writes its ids' rows into its dir
 // alone, and the merge (--merge-from) takes them in place of building those ids; the run that writes the table appends
 // the ids it wrote to --report (the chain gives that flag to the merge alone). COT_FIXTURE_PARTS_RACE is the mutant:
@@ -192,7 +191,7 @@ put(B, 'tools/gen-atlas.mjs', [
 // The fixture step table (tools/changed-only/table.mjs), kept outside every closure the resolver walks.
 const tableModule = join(base, 'table.mjs');
 writeFileSync(tableModule, [
-  `import { gateStamp } from ${JSON.stringify(join(repo, 'tools/changed-only/steps.mjs'))};`,
+  "const fixtureStamp = (reason) => { const absent = /^oracle absent here \\((\\S+)\\)$/.exec(reason); return absent ? { code: 'oracle-absent', files: [`public${absent[1]}`] } : null; };",
   'export const TABLES = {',
   "  controls: { kind: 'module', files: ['src/vehicles/controls.generated.ts'], exportName: 'CONTROLS' },",
   "  fills: { kind: 'module', files: ['src/vehicles/fills.generated.ts'], exportName: 'FILLS' },",
@@ -221,7 +220,7 @@ writeFileSync(tableModule, [
   "  check: ['--check'], checkScoped: (list) => ['--check', ids(list)], outputs: [name], files: [], gb: 0.1, timeoutS: 120, perIdS: 1 });",
   // Listed out of dependency order on purpose: the chain must follow CPU_FIXPOINT_STEPS, not alphabetical order.
   "export const STEPS = [step('controls'), { ...step('fills'), parts: (dir) => [`--out-dir=${dir}`], report: '--report' },",
-  "  { ...step('seats'), skipped: '--skipped', stamp: gateStamp, rowReads: ['floors'] }];",
+  "  { ...step('seats'), skipped: '--skipped', stamp: fixtureStamp, rowReads: ['floors'] }];",
   "const DOCS = [{ name: 'docs', tool: 'tools/gen-docs.mjs', check: [], write: ['--write'], after: ['seats'] }];",
   // (arch-36) a world-phase dependent. Planted control, COT_FIXTURE_PLATES_EARLY=1: the same page in the fleet phase, after
   // seats, so it runs before the world steps
@@ -726,7 +725,7 @@ assert.deepEqual([laneAfter.final.seats.mode, laneAfter.final.seats.reasons['*']
 
 // 14 (arch-21, T-tools-6). The preflight on a git work tree (every fixture above is none, so nothing there is git-ignored):
 // a planned step's git-ignored input that is absent refuses the chain before any step starts (exit 2, nothing run, the
-// summary and the log name it), --check as well; with it present the chain runs, the file listed as unpinned, and a step
+// summary and the log name it), --check as well; with it present the chain runs, the file listed as present, and a step
 // that runs without its own missing file (seats stamps an absent oracle) has that miss reported, never failed or dropped.
 const IGN = join(base, 'IGN');
 cpSync(B, IGN, { recursive: true });
@@ -753,9 +752,9 @@ put(IGN, 'public/models/fills-source.bin', 'source\n');
 const preflighted = await chain(IGN, '--no-world');
 assert.ok(ranIds(preflighted, 'fills').length > 0, 'with the file present the chain runs (fills\' tool moved)');
 const upfront = preflighted.preflight[0];
-assert.deepEqual([upfront.workTree, upfront.problems, upfront.unpinned, upfront.tolerated],
+assert.deepEqual([upfront.workTree, upfront.problems, upfront.present, upfront.tolerated],
   [true, [], ['public/models/fills-source.bin'], [{ path: 'public/models/seats-extra.bin', kind: 'absent' }]],
-  'the unpinned file is listed, and the tolerant step\'s miss is reported, not failed');
+  'the present file is listed, and the tolerant step\'s miss is reported, not failed');
 assert.ok(boot.preflight.every((entry) => entry.workTree === false && !entry.problems.length), 'a fixture that is no work tree checks nothing');
 // A step due only after another ran is checked before it starts: the file's presence is no key, so with it gone the tree
 // reads current; a controls edit runs controls (no ignored input, the up-front check passes), which moves the rows fills

@@ -1,6 +1,5 @@
 import {assertHollowMuzzle} from '../../../tools/physical-muzzle.test-support.mjs';
 import assert from 'node:assert/strict';import * as THREE from 'three';
-import {readFileSync} from 'node:fs';
 import {censusEquipment,roofEquipmentVerdict} from '../../../tools/source-equipment-policy.mjs';
 import {createTank} from '../tankFactory.ts';import {getSpec} from '../specs.ts';
 import {measureTurretBarrelCircularity} from '../turretBarrelCircularity.ts';
@@ -25,14 +24,12 @@ const SOURCES={
 // without starting a renderer. Passing this source-construction test must not
 // turn the genuinely unarmed historical T90 carrier into a production pass.
 // The owner's added complete NSVT is tested separately from that source stock.
-const {configurations}=JSON.parse(readFileSync(new URL('../../../docs/references/batches/supplied-afv-configurations.json',import.meta.url),'utf8'));
 for(const id of Object.keys(SOURCES)) {
-  assert.equal(configurations[id],undefined,`${id}: historical AW family has no approved roof-equipment exception`);
-  assert.equal(roofEquipmentVerdict(id,{mg:0,invalidWeaponMarkers:0},configurations[id]).passed,false,`${id}: MG0 remains rejected`);
-  assert.equal(roofEquipmentVerdict(id,{mg:1,invalidWeaponMarkers:0},configurations[id]).passed,true,`${id}: physical MG satisfies unchanged >=1 rule`);
-  assert.equal(roofEquipmentVerdict(id,{mg:1,invalidWeaponMarkers:1},configurations[id]).passed,false,`${id}: real MG cannot hide another nonphysical marker`);
+  assert.equal(roofEquipmentVerdict(id,{mg:0,invalidWeaponMarkers:0}).passed,false,`${id}: MG0 remains rejected`);
+  assert.equal(roofEquipmentVerdict(id,{mg:1,invalidWeaponMarkers:0}).passed,true,`${id}: physical MG satisfies unchanged >=1 rule`);
+  assert.equal(roofEquipmentVerdict(id,{mg:1,invalidWeaponMarkers:1}).passed,false,`${id}: real MG cannot hide another nonphysical marker`);
 }
-const standardWeaponPass=({census},id='t90')=>roofEquipmentVerdict(id,census,configurations[id]).passed;
+const standardWeaponPass=({census},id='t90')=>roofEquipmentVerdict(id,census).passed;
 // Exercise the live physical census as well as the verdict, rather than
 // extracting a stale implementation string from the browser entrypoint.
 {

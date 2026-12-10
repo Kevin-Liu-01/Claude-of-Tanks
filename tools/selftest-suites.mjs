@@ -931,7 +931,6 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/merkavaModernOptics.selftest.mjs',
     'src/vehicles/profiles/namerSourceAssembly.selftest.mjs',
     'src/vehicles/profiles/namerWheelStock.selftest.mjs',
-    'src/vehicles/profiles/merkavaBarakSourceStock.selftest.mjs',
     'src/vehicles/profiles/merkavaBarakRearEquipment.selftest.mjs',
     'src/vehicles/profiles/merkavaBarakClosedDoor.selftest.mjs',
     'src/vehicles/profiles/merkavaAttachmentSeats.selftest.mjs',

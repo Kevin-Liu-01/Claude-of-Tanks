@@ -27,9 +27,9 @@ geometry is independently authored from scalar measurements; no supplied
 vertices, indices, textures or loaders enter the playable model.
 
 The fixed source frame and provenance are recorded in
-[`challenger1_x.json`](../../history/research/second-wave-registrations/challenger1_x.json)
+`challenger1_x.json`
 and the detailed
-[`registration proposal`](../../history/research/second-wave-registrations/challenger1_x.proposal.json).
+`registration proposal`.
 All twelve original owners remain in the canonical oracle. Their material
 batches mix unrelated fittings, so this reference is honestly whole-only;
 partial named material groups are not presented as complete component scores.
@@ -113,7 +113,7 @@ outer return and receiving rails. The lower cheek, gun/turret rigs and every
 pre-existing authored primitive remain unchanged. A concealed 3 mm root
 continuation supplies attachment without filling the open interior.
 
-The [scalar packet](challenger1_x.positive-hood-source.json) records independent
+The scalar packet records independent
 top/bottom surfaces, real air, cap and outer-return witnesses. The central
 sheet matches its measured planes at floating-point tolerance; the original
 lofted return remains an approximation within 5.2 mm at held-out points, and

@@ -70,7 +70,7 @@ tail on brackets, raised RWS station with glass optic, sealed mantlet at
 
 ## GATE-V9 CERTIFIED ORACLE RIG DEFECT — gun fused into the hull node (2026-07-31)
 
-Gate evidence (docs/geometry-gate/leo2_revolution.json, 2026-07-31 runs):
+Gate evidence (docs/geometry-gate/leo2_revolution.json (deleted 2026-12-09), 2026-07-31 runs):
 the print's **gun tube is part of the hull node** (not `rig_turret`):
 
 - ref plan_hull columns at x ≈ 0 extend to z ≈ +4.5 (the tube; a clean hull

@@ -48,7 +48,7 @@ at HIGH), the tank-generation rule of sparse measured landmarks rather than samp
   dimension rulers) to within about a point, so a fit can be iterated without the shared capture queue.
 
 - The M48A5 shape follows the owner's supplied model; it replaces the ATModeler print as the comparison oracle
-  (`tools/procedural-fidelity.html`, `tools/visual-evaluator-page.html`, `tools/vehicleComparisonSources.mjs`).
+  (`tools/procedural-fidelity.html` (deleted 2026-12-09), `tools/visual-evaluator-page.html` (deleted 2026-12-09), `tools/vehicleComparisonSources.mjs` (deleted 2026-12-09)).
 - The M48A5's gun follows the owner's model (the owner, 2026-10-27, "match its geometry!"): bore axis 1.921 m, pivot at the
   source-world certificate's station z 1.7616. The 258 fix's 2.10 m trunnion answered the old 1.80 m deck; the model's
   deck is 1.47-1.53 at the driver and 1.51 under the turret, and the low shield clears it at -9 deg.

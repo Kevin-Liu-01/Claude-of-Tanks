@@ -20,7 +20,7 @@ casting relief, latch fields and source-warped fixtures remain simplified.
 This is likeness to the owner-selected supplied file, not historical accuracy.
 Exact local receipts are retained as
 `.qa-dev/reports/chieftain5_x-source-closures-{fidelity,geometry}.json`;
-the [scalar packet](chieftain5_x.supplied-build-scalars.json) records the
+the scalar packet records the
 source measurements, original failure and remaining limits.
 
 Historical status, 2026-09-06 23:19 UTC: the first independent supplied-file runtime draft
@@ -28,7 +28,7 @@ is wired and passes actual-ID high/low construction, focused source scalar,
 optical/launcher air, wheel dish and articulation checks. It is **not qualified**:
 the strict band sampler retains an inner-wall overlap rejection, and complete
 source fidelity, geometry and shaded review had not yet run. The new
-[scalar packet](chieftain5_x.supplied-build-scalars.json) records the approved
+scalar packet records the approved
 uniform frame, retained eleven source owners, measured datums and explicit
 construction inferences. Old photo scores and acceptance are not inherited.
 The historical profile survives only as `chieftain5XPhotoDraft.ts`, registered

@@ -210,7 +210,7 @@ side-hull BODY span (12% rule) −4.54..+2.81..2.86. Gate side reg dAlong
 whose 0.5-pitch FRACTION smears every sharp column (r3 law). Fix = author
 the whole build in the REF frame (global z −0.35 + per-feature re-lay), NOT
 chase published absolutes: dims are translation-invariant.
-Registration mechanics (from tools/procedural-fidelity.html source):
+Registration mechanics (from tools/procedural-fidelity.html (deleted 2026-12-09) source):
 dAlong = refBodyMid − procBodyMid over side-hull cols with band >12% of
 hull rough; ONLY-REF fires when a ref col maps >0.02 outside proc FULL
 span (tight!); ONLY-PROC margin 0.75·pitch. Turret rows trim each model to

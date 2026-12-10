@@ -10,7 +10,7 @@ no source geometry, textures, buffers or rig are shipped.
   `487ad57122e2f8e3425df7b706e752dac7d3cd1983b44b876deefc755d97bf9c`.
 - The complete first vehicle is Object_4 through Object_70; the second complete
   cosmetic vehicle is not part of this measurement. Selection and rigid metre
-  transform are in `docs/history/research/second-wave-registrations/amx30_x.json`.
+  transform are in `docs/history/research/second-wave-registrations/amx30_x.json` (deleted 2026-12-09).
 - Canonical local oracle SHA-256:
   `55f4ec8837caa90c4ad976fdfd974bd9761497b27d963e3af84f040b9126bae5`.
 - Physical turret pivot `[0,1.584,.285]`, inferred internal trunnion
@@ -86,7 +86,7 @@ forward plane remains unchanged. An explicitly inferred 8 mm concealed lap
 gives positive receiving contact without lifting the main roof or filling the
 space underneath. Millimetre-scale outer-edge wander remains simplified.
 
-The [scalar packet](amx30_x.aft-return-source.json) records the immutable source
+The scalar packet records the immutable source
 hash, independent witnesses and the limited construction inference. New
 high/low tests pass source surfaces, normals, air, attachment and the exact
 pre-edit non-target primitive hashes. Existing AMX mechanics/optic/bore tests,

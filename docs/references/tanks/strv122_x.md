@@ -30,7 +30,7 @@ The canonical source was prepared from all18 fused chunks using only the
 source's full-width3.78m ruler, real outer-tread ground, and the off-axis body
 envelope's longitudinal midpoint. The latter is a dimensional ruler, not a
 comparison mask: no source triangles or chunks are omitted. Recipe:
-`docs/history/research/second-wave-registrations/strv122_x.json`.
+`docs/history/research/second-wave-registrations/strv122_x.json` (deleted 2026-12-09).
 
 Axes are `[-z,y,x]`, uniform scale9.585067904817178, translation
 `[-.0028520023215322108,2.6852698781195588,.7801323273360417]`.

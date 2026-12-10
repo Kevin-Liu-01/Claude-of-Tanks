@@ -536,8 +536,7 @@ If current documents disagree:
 - [SYSTEMS.md](SYSTEMS.md) owns detailed runtime subsystem behavior;
 - [MULTIPLAYER-V2.md](MULTIPLAYER-V2.md) owns networking;
 - [PERFORMANCE.md](PERFORMANCE.md) owns performance policy;
-- [BUILD-STANDARD.md](BUILD-STANDARD.md) and
-  [GEOMETRY-GATE.md](GEOMETRY-GATE.md) own vehicle-authoring acceptance;
+- [BUILD-STANDARD.md](BUILD-STANDARD.md) owns vehicle-authoring acceptance;
 - executable code and tests define shipped behavior.
 
 Use [INDEX.md](INDEX.md) as the complete documentation router.

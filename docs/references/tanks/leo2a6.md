@@ -506,7 +506,7 @@ exact element. Grey slabs still placeholder. r4 = 5 mechanical items.
 All 5 mechanical r3 work-order items addressed in
 `src/vehicles/profiles/leopard.ts` (buildLeo2A6 only — zero shared-path
 edits this round). Gate after round: **min 91.0 PASS, gatePassed:true
-verified in docs/geometry-gate/leo2a6.json across 2 consecutive runs**
+verified in docs/geometry-gate/leo2a6.json (deleted 2026-12-09) across 2 consecutive runs**
 (hull 91.2 / whole 91.0 / turret 91.2 / stations 93.4 / dims 91.0 /
 floaters 100 — hull +0.1 over the r3 entry). Siblings score-identical:
 leo2a5 69.2 / kf51 63.6 / leo2_revolution 45.0. Full `npm test` passes

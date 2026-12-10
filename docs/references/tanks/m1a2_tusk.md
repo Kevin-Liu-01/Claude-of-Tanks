@@ -70,7 +70,7 @@ The gate's dims anchor (published 7.93/9.77/3.66/2.44) cannot be met by the
 oracle collapses by construction (~52 at full scale vs 85.4 at 0.727) — this
 is the certified oracle-defect cap (modelLoader height-clamp normalization,
 see the scale quirk section above); dims + published proportions win per
-docs/GEOMETRY-GATE.md. The 0.727 table remains reproducible via
+docs/GEOMETRY-GATE.md (deleted 2026-12-09). The 0.727 table remains reproducible via
 `oracleScale: 0.727` in ABRAMS_PROFILES.m1a2_tusk if the oracle is ever
 re-normalized.
 

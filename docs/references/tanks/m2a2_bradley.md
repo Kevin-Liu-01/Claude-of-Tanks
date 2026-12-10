@@ -42,7 +42,7 @@ TOW pod folding on the turret LEFT, ODS appliqué armor package.
 `docs/references/photos/m2a2-bradley-20261106.json` (fixture `src/vehicles/profiles/m3a2Bradley.selftest.mjs`;
 numerical 3D comparison unverified). Since the 269 swap it carries the classic turret rebuilt as an ODS turret, and no
 registered or owner-supplied model shows that turret. The 42manako print described below is the model of the source
-turret, which `m3a2_bradley` carries, so it is registered to `m3a2_bradley` (`tools/procedural-fidelity.html`); the
+turret, which `m3a2_bradley` carries, so it is registered to `m3a2_bradley` (`tools/procedural-fidelity.html` (deleted 2026-12-09)); the
 sections below record its history as this id's oracle. See "270 — the comparison registration follows the swap" at
 the end.
 
@@ -914,7 +914,7 @@ tris, turret_lod 5,672 with the gun and TOW fused, treads_lod 744, bagsbagsba 1,
 same 42manako print as the repo gate oracle `m2_bradley_ifv` (sha256 0d3f779a…), whose
 copy is the batch-38 non-uniform warp (z ×1.087, y ×0.903 against the raw); the raw file is the target.
 
-Registration (`tools/source-x-oracle.mjs --prepare`, recipe id `m2a2_bradley_x`): axes x,y,z (det +1, bow +Z, up +Y),
+Registration (`tools/source-x-oracle.mjs --prepare` (deleted 2026-12-09), recipe id `m2a2_bradley_x`): axes x,y,z (det +1, bow +Z, up +Y),
 one uniform scale 2.673 (hull length 2.4504 raw → 6.55 m published), translation 0 (tread bottom at y 0; hull centred
 within 1 cm). Prepared export: the `m2a2_bradley_x_source` model (ignored, never staged).
 Handedness: the source carries the TOW launcher and the driver on +X, the vehicle's left in this repo's frame, the
@@ -979,8 +979,8 @@ Main, 2026-11-06: "The comparison registration follows the owner's swap. m3a2_br
 photo-class route with a cited packet. Never score a build against a turret it no longer carries."
 
 - `m3a2_bradley` takes the 42manako registration unchanged (the `m2_bradley_ifv` model, sha256
-  0d3f779a…, pinned in `tools/oracle-pins.mjs`; `turretNode ^turret_lod$`, autoPivot, no yaw), in
-  `tools/procedural-fidelity.html` and `tools/visual-evaluator-page.html`. The prepared uniform export
+  0d3f779a…, pinned in `tools/oracle-pins.mjs` (deleted 2026-12-09); `turretNode ^turret_lod$`, autoPivot, no yaw), in
+  `tools/procedural-fidelity.html` (deleted 2026-12-09) and `tools/visual-evaluator-page.html` (deleted 2026-12-09). The prepared uniform export
   the `m2a2_bradley_x_source` model (268, above) was never registered: the gate measured the batch-38 copy, and still does.
 - `m2a2_bradley` is unregistered. Searched for a model of its turret: the registered oracles
   (`public/models/community-candidates/`: the `m2a3_bradley_ua_42manako` model and the `m3a3_bradley_sipriv` model, both A3

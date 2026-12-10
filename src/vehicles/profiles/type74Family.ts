@@ -352,7 +352,7 @@ function addPrototypeHullKit(P: TankBuilderPort): void {
   // degrees round to -1.1 astern (japan.ts STB1_GUN_PITCH_BY_YAW_DEG, re-swept). Higher, the level gun would meet
   // them astern.
   // The whole pair (shelf, gussets, saddles, drums, straps) is one owner-kit group (Main 266: set aside from the owner's
-  // model's comparison, which has no drums; tools/owner-kit-targets.mjs)
+  // model's comparison, which has no drums)
   const rz = -3.41, rake = 0.41 / (STERN_FOOT_Y - BELLY);
   ownerKitGroup(P, 'hull', 'stb1KitSternDrums', () => addSternShelfFuelDrums(P,
     { plateZ: rz, footY: STERN_FOOT_Y, rake, shelfY: 0.90, halfWidth: 0.97, standoff: 0.11, seat: 0.235, gussets: [-0.80, 0, 0.80] }));

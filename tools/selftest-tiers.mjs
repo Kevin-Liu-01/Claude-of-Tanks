@@ -513,7 +513,6 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/merkavaAttachmentSeats.selftest.mjs',
     'src/vehicles/profiles/merkavaBarakClosedDoor.selftest.mjs',
     'src/vehicles/profiles/merkavaBarakRearEquipment.selftest.mjs',
-    'src/vehicles/profiles/merkavaBarakSourceStock.selftest.mjs',
     'src/vehicles/profiles/merkavaModernGeometry.selftest.mjs',
     'src/vehicles/profiles/merkavaModernOptics.selftest.mjs',
     'src/vehicles/profiles/merkavaXReturnRollers.selftest.mjs',

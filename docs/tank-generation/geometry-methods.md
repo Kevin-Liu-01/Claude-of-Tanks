@@ -2,8 +2,7 @@
 
 Use this page while authoring one scoped model or repair. It supplies construction
 recipes, not another gate definition or a claim that the linked tanks all passed.
-Read [workflow](workflow.md), [BUILD-STANDARD](../BUILD-STANDARD.md) and
-[GEOMETRY-GATE](../GEOMETRY-GATE.md); use [tool map](tool-map.md) for commands.
+Read [workflow](workflow.md) and [BUILD-STANDARD](../BUILD-STANDARD.md); use [tool map](tool-map.md) for commands.
 
 The [September source-freeze contract](history/source-x-second-wave.md)
 takes precedence over archived fitting shortcuts in older documents/comments.
@@ -35,7 +34,7 @@ Keep complete-source comparisons when a component cannot be separated honestly.
 Do not delete awkward attached parts to improve a component score. An isolated
 part study is diagnostic; full-source first hits remain the reference for air.
 
-The [registration certificate](../../tools/source-world-registration.mjs) verifies
+The registration certificate verifies
 canonical bytes and frame anchors. [Classic Leclerc's frame](../../src/vehicles/profiles/leclercClassicXFrame.ts)
 shows separate structural/instrument heights, asymmetric axle positions, and an
 explicitly inferred gun-pitch location. Convert canonical points into their owner

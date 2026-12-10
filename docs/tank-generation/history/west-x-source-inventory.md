@@ -143,13 +143,13 @@ Canonical coordinate operations:
 - Mk4: the rigid, whole-island pose/scale procedure documented above.
 
 Reproduce the ignored local oracles with
-`node tools/west-x-source-oracle.mjs <mk4|mk3d|k2|kf51> <unpacked-input>`.
+`node tools/west-x-source-oracle.mjs <mk4|mk3d|k2|kf51> <unpacked-input>` (deleted 2026-12-09).
 Accepted inputs are the nested FBX/OBJ or supplied K2 GLB, not an archive.
 The tool writes the position-only neutral study and full connected-island
 inventory to a new external temporary directory, and refuses to write the
 canonical GLB unless Git confirms the comparison-candidate ignore rule.
 
-`tools/west-x-reference-overrides.ts` registers the unchanged 92-point
+`tools/west-x-reference-overrides.ts` (deleted 2026-12-09) registers the unchanged 92-point
 exemplar quality bar. K2/Mk3D/Mk4 have honest whole-vehicle comparisons
 because their source ownership cannot support disjoint component masks.
 KF51 retains authored Body, Turret, Gun, MG, Wheels and Treads semantics.

@@ -65,8 +65,8 @@ commander right); the carousel under the turret.
 Main approved option (a) on 2026-10-28 for the release after 263: the rebuild is qualified on the photographic route,
 not by numerical comparison with its registered print. The print (the `ztz85iii_manako` model, below) is a fused,
 low-confidence conversion about 9% too tall; the 248-262 build scored 87.4/90 against it and this faithful build
-78.6/90. Its row is retired from `tools/procedural-fidelity.html` (the geometry gate refuses a photo id that keeps
-one); `docs/geometry-gate/ztz85_iii.json` stays as history.
+78.6/90. Its row is retired from `tools/procedural-fidelity.html` (deleted 2026-12-09) (the geometry gate refuses a photo id that keeps
+one); `docs/geometry-gate/ztz85_iii.json` (deleted 2026-12-09) stays as history.
 
 The packet is [`docs/references/photos/ztz85-iii-20261028.json`](../photos/ztz85-iii-20261028.json), with the
 TAFV-85, WP-80/88 and WT-85III sources above. Its complete envelope is the published 3.372 m width, the published
@@ -116,7 +116,7 @@ side + rear slat baskets, cupola-right W-85 (compact z-footprint), ISFCS-212
 sight box, 2x4 smoke banks, staged radio mast + swept whip, 125 mm with
 mid-tube evacuator and §B3.1 muzzle bore, '85-III' flank decals.
 
-### Gate history (tools/geometry-gate.mjs; whole|dims|floaters)
+### Gate history (tools/geometry-gate.mjs (deleted 2026-12-09); whole|dims|floaters)
 - BASELINE (donor clone vs new print): min 0 — whole 15.3, dims 0, floaters 0
   (shots/china-wave/ztz85_iii-gate-baseline.json)
 - first ground-up: whole 83.7, dims 0 (donor silhouette rows), floaters 100

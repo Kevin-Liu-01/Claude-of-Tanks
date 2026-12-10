@@ -37,7 +37,7 @@ wheel layout, and the MBT-70's hydropneumatic articulation.
 ## Baseline — retained failure
 
 On the unchanged starting revision, the maintained command
-`node tools/procedural-fidelity.mjs --ids=mbt70 --check --board --neutral-board`
+`node tools/procedural-fidelity.mjs --ids=mbt70 --check --board --neutral-board` (deleted 2026-12-09)
 completed native rendering but exited **1**. Report timestamp:
 `2026-09-09T12:15:30.559Z`.
 

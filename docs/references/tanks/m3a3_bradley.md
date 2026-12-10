@@ -388,7 +388,7 @@ geometry gap. The 08-17 note above ("the rigged print does NOT assemble ... a di
 print (sha256 a5a3a985…, the owner's `low_poly_m3a3_bradley` model) loads assembled, turret `bone11_169` (73 meshes) and gun
 `bone28_163` in place. Three loose subtrees lie on the ground beside the hull, two spare TOW rounds and a launch tube
 (`bone52_278`, `bone63_296`, `bone61_298`, raw x 2.13..3.68 against the hull's −1.84..1.22). The loader registers every
-uncertified print on the spec's published width over the WHOLE file (`tools/reference-glb-loader.ts`
+uncertified print on the spec's published width over the WHOLE file (`tools/reference-glb-loader.ts` (deleted 2026-12-09)
 `normalizeReferenceWidth`): 3.61 / 5.525 raw = ×0.653 where the vehicle alone gives ×1.179, so the gate compares the build
 with a Bradley 3.91 m long and 1.75 m tall (its own record's `referenceDimensions` / `referenceBodyExtent`, run
 2026-11-06 at 2c1c5f8198 + this lane's registry commit). Every curve is 0; fidelity 48.6 (H40 T38 G100 R63). The base
@@ -404,12 +404,12 @@ LRAS3-pattern head, the camera pods, the bustle box), with the 25 mm line about 
 
 Main ruled the same day: "Register and pin the cleaned sipriv print (sha 0f92442e) through the oracle-repair route: a
 BUILD-STANDARD section E excision ... Leave the shared loader as it is." Registered: the `m3a3_bradley_sipriv_excised` model
-(sha256 0f92442e…, pinned in `tools/oracle-pins.mjs`; built byte-idempotently by `tools/oracle-excision.mjs` from the
-recipe `docs/references/oracle-excisions/m3a3_bradley_sipriv_excised.json`, its provenance row: the pristine source's
+(sha256 0f92442e…, pinned in `tools/oracle-pins.mjs` (deleted 2026-12-09); built byte-idempotently by `tools/oracle-excision.mjs` (deleted 2026-12-09) from the
+recipe `docs/references/oracle-excisions/m3a3_bradley_sipriv_excised.json` (deleted 2026-12-09), its provenance row: the pristine source's
 hash, the three removed nodes and why). Same turret and gun nodes and yaw. Scores against it (2026-11-06):
 procedural-fidelity 88.4 (H91 T77 G100 R84); geometry gate 0/90 — hull 55.3, whole 25.0, turret 11.9 (side 51.8, plan
 11.9), stations 47.1, dims 0, floaters 100. Dims is the build against the spec's silhouette rows, not the print: the 269
-turret stands 3.41 m to its body top against `silhouetteHeightM` 3.05 (11.8 % over). `tools/oracle-width-audit.mjs` is
+turret stands 3.41 m to its body top against `silhouetteHeightM` 3.05 (11.8 % over). `tools/oracle-width-audit.mjs` (deleted 2026-12-09) is
 the class detector (whole-file width against the body's, read-only); the pristine print reads 80.4 % wider than its body.
 
 270, the same day: the gate's turret rows and the dims row.

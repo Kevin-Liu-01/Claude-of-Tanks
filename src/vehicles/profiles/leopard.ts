@@ -1661,7 +1661,7 @@ function* leoHullV3Steps(P: TankBuilderPort, H: LeopardHullV3Config): TankProfil
         // the solid inside-out — every face backface-culled from outside, so
         // the LEFT wing was invisible in shaded renders (see-through to the
         // wrap, with its bottom face flip-lit). Masks use a DoubleSide override
-        // (procedural-fidelity.html maskMaterial), so gate scores never saw the
+        // (the retired fidelity page's maskMaterial), so gate scores never saw the
         // difference — this is a shaded-render-only repair. Reversing each
         // corner ring restores outward winding on the mirrored side.
         const ord = (r: FourPointRing): FourPointRing => (

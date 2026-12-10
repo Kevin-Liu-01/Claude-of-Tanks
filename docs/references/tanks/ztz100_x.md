@@ -28,11 +28,11 @@ based off of the type 100 at all. it needs to be completely separate following c
 
 ## Procedure (the source-study pipeline)
 
-1. **Quarantine + recipe.** `node tools/source-x-oracle.mjs --prepare=<glb> --recipe=<json>` baked the reviewed
+1. **Quarantine + recipe.** `node tools/source-x-oracle.mjs --prepare=<glb> --recipe=<json>` (deleted 2026-12-09) baked the reviewed
    recipe (axes x,y,z — the glTF node matrices already give +Y up with the gun toward +z; uniform 0.92; translation
    (0, 0.00644, −0.12098)) into the ignored oracle `ztz100_x_source`
-   (SHA-256 `7eeb9852…758f1`, certified in `tools/source-world-registration.mjs`, comparison entry in
-   `tools/second-wave-x-reference-overrides.ts`, ruler id in `tools/source-dimension-frame.mjs`). 0.92 puts the
+   (SHA-256 `7eeb9852…758f1`, certified in `tools/source-world-registration.mjs` (deleted 2026-12-09), comparison entry in
+   `tools/second-wave-x-reference-overrides.ts` (deleted 2026-12-09), ruler id in `tools/source-dimension-frame.mjs` (deleted 2026-12-09)). 0.92 puts the
    skirt planes at 3.70 m; the translation seats the lowest track vertex on y = 0 and centres the structural hull
    (stern plate … nose) on z = 0. The oracle never enters the runtime (`tank:native:check`).
 2. **Metrology.** `.qa-dev/ztz100-source-study.mjs` (welded-vertex islands, 1 cm axis-aligned first-hit depth maps,
@@ -50,7 +50,7 @@ based off of the type 100 at all. it needs to be completely separate following c
    the 105 mm gun with its multi-baffle brake. The module imports only the shared kit, loft and lighting helpers;
    the receipt (`ztz100X.selftest.mjs`) pins that independence, the datums against the record, the part census,
    the running-gear receipt and the gun anchor.
-4. **Gate.** `node tools/procedural-fidelity.mjs --ids=ztz100_x --check --board` rasterises the oracle and the build
+4. **Gate.** `node tools/procedural-fidelity.mjs --ids=ztz100_x --check --board` (deleted 2026-12-09) rasterises the oracle and the build
    from nine cameras. Eight authoring passes, each read off `.qa-dev/ztz100-mask-diff.mjs` (true-axis XOR masks
    of the build against the oracle), took the aggregate from 90.9 to 93.4 with eight of nine views over the
    exemplar 92: whips → stub antennas, the stern reach to z −4.08, the raked lower stern and the stern tub taper,

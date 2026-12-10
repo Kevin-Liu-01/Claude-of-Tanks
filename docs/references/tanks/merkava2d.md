@@ -19,7 +19,7 @@ packet (scope, comparison contract, owner decisions, evidence matrix, round log)
 | OBJ | SHA-256 `5686170353cee2f34bbe88406e17e39048040e1088060ab777857ed22a46a010`, 27,924,880 bytes, 219 groups, 259,381 triangles |
 | Bounds (m) | -1.992, -0.020, -4.033 .. 1.992, 5.197, 4.723 (antennas included) |
 | Frame | identity: metres, +Y up, +Z the bow, +X the vehicle's left, ground y 0 |
-| Canonical oracle | the `merkava2d_supplied_x_source` model (ignored), SHA-256 `c76f1d522eb81314004c714c6fe98bcae19a06dd83f5ebaf5f3a54d76260c725`; `tools/source-world-registration.mjs` (fused) |
+| Canonical oracle | the `merkava2d_supplied_x_source` model (ignored), SHA-256 `c76f1d522eb81314004c714c6fe98bcae19a06dd83f5ebaf5f3a54d76260c725`; `tools/source-world-registration.mjs` (deleted 2026-12-09) (fused) |
 | Licence | none recorded in the archive; owner-supplied, reference-only, never redistributed or loaded |
 
 ## Sources
@@ -39,7 +39,7 @@ packet (scope, comparison contract, owner decisions, evidence matrix, round log)
 | LAT | Yad La-Shiryon (Latrun) placards, read from Commons photos |
 | KM | Kitmaker "Merkava variants reference": https://forums.kitmaker.net/t/merkava-variants-reference/35527 |
 | BP-1..4 | Wikimedia Commons 3-views (the-blueprints.com, CC BY-SA 4.0, uploaded by Dr Dan Saranga): File:Merkava Mk I blueprint.jpg, File:Idf merkava mk ii-63717.jpg, File:Merkava Mk III blueprint.jpg, File:Merkava Mk IV blueprint.jpg |
-| X-3D / X-4 | The repo's measured Merkava 3D X and Mk 4 X source studies: docs/references/tanks/merkava3d_x.source-measurements.json, merkava4_x.source-measurements.json |
+| X-3D / X-4 | The repo's measured Merkava 3D X and Mk 4 X source studies: docs/references/tanks/merkava3d_x.source-measurements.json (deleted 2026-12-09), merkava4_x.source-measurements.json |
 
 ### Photographs (Wikimedia Commons; local copies in `~/cot-lanes/merkava-family-262/refs/merkava2d/`, not redistributed)
 

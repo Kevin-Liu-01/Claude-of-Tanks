@@ -249,6 +249,6 @@ provenance and local-only restrictions stated above apply.
 Reproduce this inventory from the worktree root with
 `node .qa-dev/second-wave-soviet-inventory.mjs` (all nine) or an inventory key
 argument such as `t62mv1`. It writes only scalar JSON below ignored `.qa-dev/`.
-The maintained `tools/source-world-registration-local.mjs` and
-`tools/source-slab-study.mjs` are later verification examples, but their current
+The maintained `tools/source-world-registration-local.mjs` (deleted 2026-12-09) and
+`tools/source-slab-study.mjs` (deleted 2026-12-09) are later verification examples, but their current
 ID/certificate registrations do **not** include this new wave yet.

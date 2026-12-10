@@ -11,7 +11,7 @@
 //   reads it) marks centering and icons; the wreck plan tool marks its maps. Under KEYS_273 (273's keys) both replays
 //   mark what they marked then.
 // Also: the re-key (fingerprint.mjs rekeyManifest) carries current keys over and leaves stale ones due, and the chain's
-// selection (steps.mjs chainSelection) runs the gate only by name and counts a chain without it as full. Reads the rows
+// selection (steps.mjs chainSelection) counts a chain of every step as full and one that leaves a step out as partial. Reads the rows
 // once (about a minute of CPU); builds nothing. First-party tooling: Kevin B. Liu.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -133,13 +133,12 @@ assert.equal(worldTool('wreckPlan'), base.now.world.comps['world:tool:wreckPlan'
 assert.equal(worldTool('collision'), base.then.world.comps['world:tool:collision'], 'a step left with a due map keeps them (its reasons stay true)');
 assert.notEqual(base.then.world.comps['world:tool:collision'], base.now.world.comps['world:tool:collision'], '(control: the line differs)');
 
-// ---- the chain's selection: the gate (opt-in) runs only by name; a chain without it is full
+// ---- the chain's selection: the plain chain runs every step and is full; leaving one out is partial
 const pick = (options) => { const { selected, partial } = chainSelection(STEPS, WORLD_STEPS, options); return [[...TANK_STEPS, ...WORLD].filter(selected), partial]; };
-const owed = [...TANK_STEPS, ...WORLD].filter((name) => name !== 'gate');
-assert.deepEqual(pick({}), [owed, false], 'the plain chain runs every step but the gate, and is full');
-assert.deepEqual(pick({ only: owed }), [owed, false], '--steps naming every step but the gate is full (272 and 273 stamped by hand)');
-assert.deepEqual(pick({ only: ['gate'] })[0], ['gate'], 'the gate runs by name');
-assert.equal(pick({ only: ['gate'] })[1], true, 'alone it is partial');
+const owed = [...TANK_STEPS, ...WORLD];
+assert.deepEqual(pick({}), [owed, false], 'the plain chain runs every step, and is full');
+assert.deepEqual(pick({ only: owed }), [owed, false], '--steps naming every step is full');
+assert.deepEqual(pick({ only: ['icons'] }), [['icons'], true], 'one step by name runs alone, and is partial');
 assert.equal(pick({ noGpu: true })[1], true, '--no-gpu is partial');
 assert.equal(pick({ noWorld: true })[1], true, '--no-world is partial');
 assert.equal(pick({ only: owed.filter((name) => name !== 'icons') })[1], true, 'leaving out an owed step is partial');

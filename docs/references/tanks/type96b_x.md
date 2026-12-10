@@ -42,7 +42,7 @@ Owned files are `src/vehicles/profiles/type96bX.ts`, the primitive-only `eastern
 - Frozen transform: axes `[x,y,z]`, right-handed, uniform scale `1`, translation `[0,0.0042,0]` metres. +Z bow and +Y up verified in source front/side/top views before candidate construction.
 - Source body ground uses actual lower track stock. Any detached source objects below track ground remain present in the raw and canonical oracle; they do not cause the playable hull to float. This is a source-defect disclosure, not a gate waiver.
 - Frame datums (world metres): yaw center `[0,1.6,-0.15]`; weapon pivot `[0,1.8602,1.6]`; leading launch/muzzle plane Z `6.52211`. These are measured/inferred from source ring, gun or launcher and neutral views; no source articulation hierarchy exists.
-- Oracle recipe/report: ignored `.qa-dev/tank-run/eastern-source/type96b_x-recipe.json` and `type96b_x-registration.json`, prepared with `node tools/source-x-oracle.mjs` under the capture queue.
+- Oracle recipe/report: ignored `.qa-dev/tank-run/eastern-source/type96b_x-recipe.json` and `type96b_x-registration.json`, prepared with `node tools/source-x-oracle.mjs` (deleted 2026-12-09) under the capture queue.
 - Source study tool: Blender 5.2.0 LTS, neutral material, 1050×750 orthographic front/side/rear/top/front-quarter/rear-quarter. These six diagnostics are not the official fourteen-view certification.
 - Official comparison contract: `qualityBar: exemplar`, seed 4242, matched native source/world framing, aggregate ≥92 and every registered silhouette ≥92, every applicable geometry component ≥92, dimensions within 3%, independent critic ≥9/10 per required view.
 - Published real-world dimensions have not been verified; supplied source proportions are the visual target. Do not present source measurements as independently verified manufacturer data.
@@ -93,7 +93,7 @@ A low tracked hull and six small dished wheels support a broad wedge-front turre
 
 ### First native comparison — 2026-09-17
 
-Frozen raw/canonical reference unchanged. Capture-queued command: `node tools/procedural-fidelity.mjs --ids=aft10_x,bmp3m_dragun125_x,k21_x,type96b_x --check --board --neutral-board`; exit 1. Preserved report: `.qa-dev/tank-run/eastern-source/fidelity-round1.json`.
+Frozen raw/canonical reference unchanged. Capture-queued command: `node tools/procedural-fidelity.mjs --ids=aft10_x,bmp3m_dragun125_x,k21_x,type96b_x --check --board --neutral-board` (deleted 2026-12-09); exit 1. Preserved report: `.qa-dev/tank-run/eastern-source/fidelity-round1.json`.
 
 Aggregate 93.39; minimum whole view 91.43; strict result **FAIL**. Whole-source registration passed with no candidate normalization. Individual failures: whole.left 91.63/92; whole.right 91.43/92.
 

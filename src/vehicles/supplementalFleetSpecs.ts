@@ -140,7 +140,7 @@ const SPECS: FleetTankSpec[] = [
     // (docs/references/tanks/type59.md §262). Stats stay the Type 59's; dims are the published
     // 6.04 m hull, 9.00 m gun forward, 3.27 m width and 2.40 m height without the AA gun ([CZ-T54A], [GS-59spec]).
     // silhouette* rows are the build's own measured envelope (the rear drums and the gun as drawn). The registered
-    // measurement oracle is the owner's T-55A model (procedural-fidelity.html; the LastTriarius Type 69 print retired).
+    // measurement oracle is the owner's T-55A model (the LastTriarius Type 69 print retired).
     { hp: 1650, enginePowerHp: 520, weightTons: 36, topSpeedKmh: 50,
       // the D-10T's own -5/+18 (262, Main: the donor T-62's -9/+20 was never sourced for these)
       gunElevationDeg: 18, gunDepressionDeg: 5,

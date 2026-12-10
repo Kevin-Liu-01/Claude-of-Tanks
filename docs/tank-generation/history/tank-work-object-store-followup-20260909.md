@@ -256,7 +256,7 @@ existing driver; it did not start another test or alter those source files.
   are now included in local commit `c9ee8029d`. Three different, newer
   footprint-support files are uncommitted, as detailed above.
   The K2/T-14 tree retains its uncommitted
-  `tools/procedural-fidelity.mjs`; Type 10 has only a modified gate-ledger
+  `tools/procedural-fidelity.mjs` (deleted 2026-12-09); Type 10 has only a modified gate-ledger
   timestamp. Its loading test and product-count corrections are now committed.
 - Old BWP-1 naming/decal work, T-44 geometry, T-90 donor cleanup,
   source-envelope/ground-up experiments, and mixed BMPT/M3A3/Upior drafts are

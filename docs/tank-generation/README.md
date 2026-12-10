@@ -51,8 +51,7 @@ owner corrections, successes, rejected methods, and scope changes.
 
 - The current owner's explicit target/scope instructions govern the requested
   work. Repository runtime, ownership and safety constraints still apply.
-- [BUILD-STANDARD](../BUILD-STANDARD.md) and [GEOMETRY-GATE](../GEOMETRY-GATE.md)
-  own the general craft and measurement laws; the latter specifies gate math.
+- [BUILD-STANDARD](../BUILD-STANDARD.md) owns the general craft and measurement laws.
   Both retain historical August methods and thresholds. For **new reference-backed
   builds**, apply the newer **92-point** exemplar requirement from
   [vehicle instructions](../../src/vehicles/SKILL.md) and the
@@ -76,7 +75,7 @@ owner corrections, successes, rejected methods, and scope changes.
 | Surface | Durable owner |
 | --- | --- |
 | Reusable procedure, prompts, troubleshooting, handoff templates | This directory |
-| Build-wide craft laws / measurement definition | `docs/BUILD-STANDARD.md` / `docs/GEOMETRY-GATE.md` |
+| Build-wide craft laws / measurement definition | `docs/BUILD-STANDARD.md` |
 | Per-tank source identity, datums, decisions, run results | `docs/references/tanks/<id>.md` |
 | Batch scope, variant mapping, integration and explicit exceptions | `docs/history/research/<batch>.md` |
 | First-party authored runtime geometry / tests | `src/vehicles/` and the exact family/profile owner |

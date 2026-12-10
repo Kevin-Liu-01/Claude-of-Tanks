@@ -27,20 +27,20 @@ in [bm_oplot_t.md](bm_oplot_t.md).
   variant deltas in [bm_oplot_t.md](bm_oplot_t.md)); historical preservation of `t84` / `t84bm_oplot_m` (geometry
   untouched, names and tiers only; the T-84U's ammunition per Main's ruling).
 - Owned files: `src/vehicles/profiles/oplotBM.ts`, `src/vehicles/oplotFlankLayout.ts` (the OPLOT_BM_* block), the Oplot rows of
-  `src/vehicles/ukraine.ts`, `tools/oplot-bm-x-reference-overrides.ts` and its selftest, `src/vehicles/oplotBMGun.selftest.mjs`,
+  `src/vehicles/ukraine.ts`, `tools/oplot-bm-x-reference-overrides.ts` (deleted 2026-12-09) and its selftest, `src/vehicles/oplotBMGun.selftest.mjs`,
   this packet; registry rows for the two ids. Integrator: Main (release 262).
 - Raw source: the `ukrainian_t-84bm_oplot-m` model, SHA-256
   `761c8698003c6729f5fe6ed719eafa437be95b13694734375084977ae75a3d8f`, 5,318,120 B, binary glTF, 13 meshes / 18,992
   triangles, named nodes (HULL, HULL ARMOR, HULL POKLOP, SKIRT, KOLLO, GUS, TUR, TUR ARMOR, TUR POKLOP, `default076`
   turret interior, three loose MG meshes); no animation, skins, duplicate vehicle or LOD. Owner-supplied comparison drop,
   CC BY-NC 4.0 (docs/ATTRIBUTION.md); reference-only.
-- Registration (frozen before optimization): `node tools/source-x-oracle.mjs --prepare=<raw> --recipe=.qa-dev/oplot262/bm_oplot_m_x.recipe.json`
+- Registration (frozen before optimization): `node tools/source-x-oracle.mjs --prepare=<raw> --recipe=.qa-dev/oplot262/bm_oplot_m_x.recipe.json` (deleted 2026-12-09)
   with axes `[-x, y, -z]` (bow to +Z, determinant +1), uniform scale **4.10**, translation `[-0.0226, -0.1476, 0.8098]`
   (track span centred, ground y 0, hull z span centred: source datums only). The scale is the one uniform value that
   keeps the published hull (7.075 m), width over the tracks (3.40 m) and turret roof (2.215-2.285 m) each within 3%.
   Canonical oracle `bm_oplot_m_x_source` (ignored), SHA-256
   `d2adad43bba88a867f743aeeacf969587e7be0c2bbcaeee0259218f3145ab22a`, bounds 4.30 x 3.86 x 10.02 m, nothing omitted.
-  Certificate `tools/source-world-registration.mjs` `bm_oplot_m` (fused: the 125 mm gun is part of TUR, so no honest
+  Certificate `tools/source-world-registration.mjs` (deleted 2026-12-09) `bm_oplot_m` (fused: the 125 mm gun is part of TUR, so no honest
   moving gun owner; whole-vehicle comparison at rest), override `qualityBar: 'exemplar'` (92 per view and component).
 - Published-figure conflicts (recorded, not resolved by distortion): the print's skirts flare to 4.30 m overall width
   (published 3.775 m); its hull at 4.10 is 6.92 m (-2.2%); with the gun 10.02 m (published 9.72, +3.1%); road wheels
@@ -53,8 +53,8 @@ in [bm_oplot_t.md](bm_oplot_t.md).
 | Gate | Status | Command / artifact | Result |
 | --- | --- | --- | --- |
 | Source/conversion/frame integrity | PASS | source-x-oracle --inspect/--prepare; `tools/oplot-bm-x-reference.selftest.mjs` | hashes pinned, no omissions; ring and trunnion on the certificate datums (r8) |
-| Registered silhouettes (92 every view) | PASS r12 | `procedural-fidelity.mjs --ids=bm_oplot_m --check --board --neutral-board` | r12, the owner's kit set aside (`tools/owner-kit-targets.mjs`, digests authenticated against `bm_oplot_m-owner-kit-receipt.json`): 94.8 overall; front 93.3, front-left 95.4, left 94.4, rear-left 94.1, rear 93.0, rear-right 94.9, right 92.8, front-right 93.9, top 95.1. Raw full vehicle with the kit (sidecar, informational): 93.2, lowest view 91.3. r8 was 92.1 with five views under 92 |
-| Geometry gate (92 every component, 3% dims) | PASS r12 | `geometry-gate.mjs --ids=bm_oplot_m --check` | r12, the kit set aside: min 92.8 (whole curves 92.8, dims 94.6, floaters 100); packet `docs/geometry-gate/bm_oplot_m.json` with its raw full-vehicle sidecar (informational). Hull length is compared with the oracle's own P95 body extent, 6.825 m (`silhouetteHullLengthM`; the stepped stern's thin overhang falls under the band rule; measured the same on two runs), the build reads 6.939 (+1.7%). r8 was whole 89.3, dims 0 |
+| Registered silhouettes (92 every view) | PASS r12 | `procedural-fidelity.mjs --ids=bm_oplot_m --check --board --neutral-board` | r12, the owner's kit set aside (`tools/owner-kit-targets.mjs` (deleted 2026-12-09), digests authenticated against `bm_oplot_m-owner-kit-receipt.json`): 94.8 overall; front 93.3, front-left 95.4, left 94.4, rear-left 94.1, rear 93.0, rear-right 94.9, right 92.8, front-right 93.9, top 95.1. Raw full vehicle with the kit (sidecar, informational): 93.2, lowest view 91.3. r8 was 92.1 with five views under 92 |
+| Geometry gate (92 every component, 3% dims) | PASS r12 | `geometry-gate.mjs --ids=bm_oplot_m --check` | r12, the kit set aside: min 92.8 (whole curves 92.8, dims 94.6, floaters 100); packet `docs/geometry-gate/bm_oplot_m.json` (deleted 2026-12-09) with its raw full-vehicle sidecar (informational). Hull length is compared with the oracle's own P95 body extent, 6.825 m (`silhouetteHullLengthM`; the stepped stern's thin overhang falls under the band rule; measured the same on two runs), the build reads 6.939 (+1.7%). r8 was whole 89.3, dims 0 |
 | Independent critic | PASS (2 rounds) | blind subagents on z-buffered renders vs the owner's references | round 1: FAIL distinctness -> kits reworked; round 2: both recognisable, distinctness PASS; the defects they named fixed or answered (roof "hole" and fender "pits" were a painter's-sort artefact of the lane renderer) |
 | Turret parenting / track clip | turret-parent explained; track clip PASS | turret-parent-audit; `track-clip-audit --exact --strict` | turret-parent: one "stranded" hullHatch per id = the driver's hatch under the cheek ERA overhang, 6 cm clear. Track clip: front 0 / rear 0, strict sweep 0/0, shoes 0 on all three family ids after the bow fender ledges were lifted clear of the band over the idler (the first strict run read 150 front / 206 sweep voxels: the ledge underside 12 cm inside the band) |
 | Gun clearance over -5..+14 | PASS | gun-depression-sweep r9 -> `gunPitchByYawDeg`; `oplotBMGun.selftest.mjs` | worst 2.7 cm (Oplot-T over its APU), full -5 to 142 / 134 deg of yaw |

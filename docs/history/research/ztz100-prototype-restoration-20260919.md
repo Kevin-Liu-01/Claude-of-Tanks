@@ -31,7 +31,7 @@ The immutable comparison GLB must be exported from the clean historical checkout
 
 ## Immutable historical oracle and release integration
 
-The clean independent snapshot `/private/tmp/cot-ztz100-historical-31d08` is pinned to the full historical commit above. The existing `tools/export-first-party-preservation.mjs` exported original ID `ztz100_x`, then a second run added `--candidate-id=ztz100_prototype`. That existing assertion passed: **436 visible mesh instances and all world/articulation-owned triangles match the full historical build at 1 µm precision**. Both exports produce identical GLB bytes. Three.js is 0.185.1 in both lockfiles.
+The clean independent snapshot `/private/tmp/cot-ztz100-historical-31d08` is pinned to the full historical commit above. The existing `tools/export-first-party-preservation.mjs` (deleted 2026-12-09) exported original ID `ztz100_x`, then a second run added `--candidate-id=ztz100_prototype`. That existing assertion passed: **436 visible mesh instances and all world/articulation-owned triangles match the full historical build at 1 µm precision**. Both exports produce identical GLB bytes. Three.js is 0.185.1 in both lockfiles.
 
 - Geometry SHA-256: `50d6b799d51ab196f9991dba5ba390daae3849fc2de72205f027583cd1dd0f7a`.
 - GLB SHA-256: `ffbc0a0709328f693597054cfe048fcc0d7e289f720d9c777ffaf585722e86b6`.
@@ -40,7 +40,7 @@ The clean independent snapshot `/private/tmp/cot-ztz100-historical-31d08` is pin
 
 The export uses the original tool's HIGH, `camoSeed:4242`, `proceduralOnly:true`, `materialMode:'geometry-only'` contract. Neither historical nor current candidate import preloads the lazy generated fills. Thus the stronger historical-engine triangle parity is still **unfilled geometry-only parity**, not final loaded-fill or painted-marking certification. New generated fills and solved markings require their ordinary runtime checks; the historical oracle must not be regenerated from the candidate to conceal differences.
 
-`tools/preservation-oracle.ts` pins the exact original commit, original ID, GLB hash and triangle hash for the new ID only. `tools/procedural-fidelity.html` registers the immutable GLB with its preserved gun/turret rig names. The existing 99-point historical-preservation floor applies. The service `ztz100_x` keeps its existing source registration and 92-point source requirement unchanged; cross-ID, cross-baseline, changed-field and changed-byte controls pass in `tools/preservation-oracle.selftest.mjs`.
+`tools/preservation-oracle.ts` (deleted 2026-12-09) pins the exact original commit, original ID, GLB hash and triangle hash for the new ID only. `tools/procedural-fidelity.html` (deleted 2026-12-09) registers the immutable GLB with its preserved gun/turret rig names. The existing 99-point historical-preservation floor applies. The service `ztz100_x` keeps its existing source registration and 92-point source requirement unchanged; cross-ID, cross-baseline, changed-field and changed-byte controls pass in `tools/preservation-oracle.selftest.mjs`.
 
 The initial missing-insignia preflight was resolved by moving the anchor onto the retained turret's left stock. Both insignia and designation pass all nine visibility samples in HIGH and LOW, with 26 cm marks and 6 mm surface lift. The diagnostic keeps distinct mark meshes with `deferStaticBatch:true`; normal runtime batching remains unchanged. The failed experiments and final receipt are preserved in `.qa-dev/tank-run/ztz100-prototype-marking/`.
 

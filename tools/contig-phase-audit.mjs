@@ -125,7 +125,7 @@ function markdown(rows, meta) {
   L.push(`- ids main reported clean that have gaps: **${mainClean.length}**${mainClean.length ? ` — ${mainClean.map((r) => r.id).join(', ')}` : ''}`);
   L.push(`- ids main reported holes for that the anchored lattice finds clean at every phase: ${legacyOnly.length}${legacyOnly.length ? ` — ${legacyOnly.map((r) => `${r.id} (${r.legacy.holeCells})`).join(', ')}` : ''}`);
   L.push(`- registered approved-opening ids (Ariete, Barak, AFT-10, Warrior TES(H)) are listed with their raw counts; ` +
-    'their primary holes are classified by tools/source-openings-policy.mjs, not here.', '');
+    'their primary holes are classified by tools/approved-openings.mjs, not here.', '');
   L.push('## Hidden gaps (missed by main\'s raster) — the vehicle lanes\' list', '');
   if (!hiddenGaps.length) L.push('None.', '');
   else {

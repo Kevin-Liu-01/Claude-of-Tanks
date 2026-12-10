@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **96.73008733234222**, minimum whole view **96.43852716111473**, and raw
-geometry minimum **93.00741397308094**: [exact fidelity](leo2a5_x.fidelity.json),
+geometry minimum **93.00741397308094**: exact fidelity,
 [exact geometry](../../geometry-gate/leo2a5_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero. Mandatory anatomy/assets, 510 selftest files, typecheck and private/public builds passed in the composed
@@ -238,7 +238,7 @@ subsequently passed. The dated final result closes this rejection through
 physical correction and fresh evidence, not a historical-score waiver.
 
 The bounded correction is recorded in
-[`leo2a5_x.final-details.json`](leo2a5_x.final-details.json). Two shallow
+`leo2a5_x.final-details.json`. Two shallow
 rounded hull service covers retain their source rake and actual deck support.
 The basket changes only its longitudinal floor/band/wall contour: center
 Z .66115932 and half-depth .97573431, with X radius and Y levels unchanged.

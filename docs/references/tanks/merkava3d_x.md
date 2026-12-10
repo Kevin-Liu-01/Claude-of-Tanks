@@ -72,7 +72,7 @@ The release figures below are historical and do not qualify that new fit.
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **95.10945180615614**, minimum whole view **93.35137028450046**, and raw
-geometry minimum **93.35137028450046**: [exact fidelity](merkava3d_x.fidelity.json),
+geometry minimum **93.35137028450046**: exact fidelity,
 [exact geometry](../../geometry-gate/merkava3d_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero.

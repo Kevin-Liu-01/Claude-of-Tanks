@@ -8,7 +8,7 @@
 // (m3a2BradleySpecs.ts). This receipt is the classic turret's (on the M2A2) and, since 270 (Main 2026-11-06: "The
 // comparison registration follows the owner's swap"), the M2A2's photo packet fixture
 // (docs/references/photos/m2a2-bradley-20261106.json); the M3A2 is measured against the source turret's model
-// (tools/procedural-fidelity.html) and keeps no packet.
+// (the retired fidelity page) and keeps no packet.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';

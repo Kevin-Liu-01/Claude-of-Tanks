@@ -161,7 +161,7 @@ PATHOLOGY (measured, for the orchestrator/next agent):
   but its y-profile (deck 1.48, roof 2.31) vs our published-dims build
   differs by a near-uniform band it cannot register away (the gate has no
   y-scale registration; the legacy lab normalizes). Verify by dumping the
-  gate's own side_hull ref curve (docs/geometry-gate/type90.json worst cols
+  gate's own side_hull ref curve (docs/geometry-gate/type90.json (deleted 2026-12-09) worst cols
   decode with y = val + centerY) BEFORE building anything; if the ref side
   curve is uniformly ~+0.1-0.2 over ours, this is a certified-cap class
   (dims sovereign) or an oracle y-warp retune, NOT a build order.

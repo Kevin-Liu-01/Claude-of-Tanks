@@ -1537,7 +1537,7 @@ function bar(P: CastPort, slot: string, a: readonly number[], b: readonly number
 // collar's 1.633 m top; the 105 mm's trunnion at the model's 1.921 m bore axis (the 258 fix's 2.10 m was for the old
 // 1.80 m deck: the model's driver's deck is 1.47-1.53 and its turret deck 1.51, so the low mantlet clears at -9 deg).
 const M48_RING = { y: 1.633, z: 0.58 };
-// The gun pivots where the source-world certificate puts it (tools/source-world-registration.mjs): the model's gun node
+// The gun pivots where the source-world certificate put it: the model's gun node
 // station on its bore axis. Its fittings are authored from the bore's station 1.514 (GUN_Z0) and moved onto the pivot.
 const M48_TRUNNION = { y: 1.921, z: 1.7616 };
 const GUN_Z0 = 1.514 - M48_TRUNNION.z;
@@ -2854,7 +2854,7 @@ function* m60TurretSteps(P: CastPort, mark: M60TurretMark): TankProfileBuild {
       // the A3's lived-in rack (the owner, 2026-10-30: "more decorations like wheels and bags ..."): three packs along
       // it under a bedroll, and a spare road wheel tipped up on each of its rear corners (the rest of its load:
       // decorations.ts)
-      // (Main 266: one owner-kit group, set aside from the source comparison: tools/owner-kit-targets.mjs)
+      // (Main 266: one owner-kit group, set aside from the source comparison)
       m60OwnerKitGroup(P, 'm60a3KitRackLoad', () => {
         KIT.stowage(P, 'turretCloth', mulberry(617), [
           [0.52, L.y(yf + 0.16), L.z(-1.94), 0.52, 0.30, 0.20], [0, L.y(yf + 0.14), L.z(-1.94), 0.46, 0.26, 0.20],
@@ -3138,7 +3138,7 @@ function* m60TurretSteps(P: CastPort, mark: M60TurretMark): TankProfileBuild {
   yield 'm60Gun';
 }
 
-/** Owner-directed kit set aside from the registered source comparison (tools/owner-kit-targets.mjs, the Oplot's
+/** Owner-directed kit set aside from the registered source comparison (as the Oplot's
  * mechanism): everything `build` adds to the turret's buckets is drawn in one named group under rig_turret, so the
  * fidelity page can authenticate it and set it aside by name. */
 const M60_KIT_BUCKETS = Object.freeze(['turret', 'turretDetail', 'turretDark', 'turretGlass', 'turretCloth']);

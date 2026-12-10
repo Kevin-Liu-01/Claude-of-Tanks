@@ -5,9 +5,8 @@
 // `tank:regen:changed -- --check --all` re-runs every generator's own --check and covers it, and any resolver miss.
 // A missing or unreadable manifest fails (Main 2026-10-29, 265: a guard that passes vacuously is no guard); the
 // negative controls below prove, on the same state, that a generator edited after the bootstrap, an input row moved
-// for one id and an output row edited by hand are each caught. (268) An id a step could not run here (the gate's absent
-// or unpinned oracles, its page errors) reads current through the chain's stamp, keyed on what would make it runnable;
-// a stamp without a reason, or over an output edited since, is caught.
+// for one id and an output row edited by hand are each caught. (268) An id a step could not run here reads current
+// through the chain's stamp, keyed on what would make it runnable (its fixtures: resolver.selftest, chain.selftest).
 // First-party tooling: Kevin B. Liu.
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
@@ -28,9 +27,8 @@ if (actual.toolchain !== manifest.toolchain) {
   console.log(`changed-only fresh.selftest: note: this toolchain differs from the manifest's (${toolchainChange(manifest, actual.toolchainParts)}); judged on the manifest's`);
 }
 assert.deepEqual(state.errors, [], 'every per-id table reads');
-// (274) the steps a plain chain owes: an opt-in step (the gate, off under the owner rule) is judged only by its stamp
-// controls below, so its stale rows (main's since the rule) no longer turn this red
-const OWED = STEPS.filter((entry) => !entry.optIn).map((entry) => entry.name);
+// the steps a plain chain owes: every step
+const OWED = STEPS.map((entry) => entry.name);
 const result = resolveChanged(state, manifest, { steps: OWED });
 const stale = Object.entries(result).filter(([, entry]) => entry.mode !== 'none');
 const lines = stale.map(([name, entry]) => {
@@ -78,35 +76,8 @@ assert.deepEqual([staleRow.mode, staleRow.ids, staleRow.reasons[other]], ['ids',
 const reformatted = resolveChanged(view({ fileHash: staleFile(rowFile) }), manifest)[assets];
 assert.deepEqual([reformatted.mode, reformatted.reasons['*']], ['full', [`output file edited: ${rowFile}`]],
   `${assets}: ${rowFile} edited without its row is named`);
-// (6) 268: an id a step could not run here reads current through its stamp (fingerprint.mjs stampProblem), never by a
-// missing row: one gate id unrecorded is due, stamped with a reason it is current, and the same stamp without its reason,
-// or over an output edited since, is due.
-// (274.0) The control builds its own gate state: under the owner rule the committed gate rows stay as main left them (the
-// gate is optIn, judged above by its stamps alone), so after a re-key or a roster move the committed manifest reads the
-// whole gate due and "one row deleted" was vacuous. A scratch manifest records the gate current for this state (its
-// roster, every id's keys, its output files), then deletes the probe's row, so the control always exercises "no row".
-const gateStep = STEPS.find((entry) => entry.stamp).name, probe = state.ids[0];
-const gateOf = (m, at = state) => resolveChanged(at, m, { steps: [gateStep] })[gateStep];
-const gateCurrent = structuredClone(manifest);
-(gateCurrent.rosters ??= {})[gateStep] = state.roster;
-gateCurrent.keys[gateStep] = Object.fromEntries(state.ids.map((each) => [each, { in: state.inKey(gateStep, each), out: state.outKey(gateStep, each) }]));
-gateCurrent.files[gateStep] = Object.fromEntries([...new Set([...Object.keys(manifest.files[gateStep] ?? {}), ...state.steps[gateStep].outputFiles])]
-  .map((file) => [file, state.fileHash(file)]));
-(gateCurrent.stamps ??= {})[gateStep] = {};
-assert.equal(gateOf(gateCurrent).mode, 'none', `${gateStep}: the control's fixture records the gate current for this state`);
-const unrecorded = structuredClone(gateCurrent);
-delete unrecorded.keys[gateStep][probe];
-assert.deepEqual([gateOf(unrecorded).ids, gateOf(unrecorded).reasons[probe]], [[probe], ['no row']], `${gateStep}: an unrecorded ${probe} is due`);
-const stamped = (reason) => { const m = structuredClone(unrecorded);
-  (m.stamps[gateStep] ??= {})[probe] = { key: state.stampKey(gateStep, probe, []), out: state.outKey(gateStep, probe), code: 'page-error', files: [], reason };
-  return m; };
-assert.deepEqual([gateOf(stamped('page error, previous row kept: probe')).mode, gateOf(stamped('page error, previous row kept: probe')).stamped?.[probe]],
-  ['none', 'page-error: page error, previous row kept: probe'], `${gateStep}: stamped with its reason, ${probe} reads current`);
-assert.ok(gateOf(stamped('')).reasons[probe]?.includes('stamp without a reason'), `${gateStep}: a stamp without a reason stays red`);
-assert.ok(gateOf(stamped('page error, previous row kept: probe'), view({ outKey: (name, tankId) => `${state.outKey(name, tankId)}${tankId === probe ? '~hand' : ''}` }))
-  .reasons[probe]?.includes('output edited outside chain since the stamp'), `${gateStep}: a stamp never hides a hand edit`);
 const notRunHere = Object.values(result).flatMap((entry) => Object.values(entry.stamped ?? {}));
 const byCode = Object.entries(Object.groupBy(notRunHere, (why) => why.split(':')[0])).map(([code, list]) => `${code} ${list.length}`).join(', ');
 console.log(`changed-only fresh.selftest: PASS (${OWED.length} steps x ${state.ids.length} ids current for ${MANIFEST_PATH}`
   + `${notRunHere.length ? `, ${notRunHere.length} stamped not runnable here (${byCode})` : ''}; negative controls: an edited ${step} `
-  + `generator, a moved input, a hand-edited output, a stale ${rowFile} and an unreasoned or hand-edited stamp caught)`);
+  + `generator, a moved input, a hand-edited output and a stale ${rowFile} caught)`);

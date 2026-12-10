@@ -202,9 +202,8 @@ An unresolved source target does not explain every failure on that vehicle.
 Inspect the complete geometry receipt, including articulated floater regions;
 trace each failed region to its actual stock and source receiving surface.
 The source comparison is a build reference, not a release step (owner,
-2026-11-12): `tank-standard-check` and `tank:release:check` never run it. Run
-`node tools/geometry-gate.mjs --ids=<id> --check` and the fidelity page by hand
-while building; record a failed comparison in the packet, and repair
+2026-11-12): `tank-standard-check` and `tank:release:check` never run it, and its
+tools retired on 2026-12-09 with the source model files. Record a failed comparison in the packet, and repair
 independently supported omissions before asking the owner to adjudicate a
 target conflict.
 Do not stretch a hull, invent a bracket or fill a real vent to improve a score.

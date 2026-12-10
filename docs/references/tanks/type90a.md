@@ -9,9 +9,9 @@ docs/references/tanks/type90.md — this file carries only the A-mark delta.
 ## Registration status — FALSE-0 class (documented)
 type90a has NO registered oracle and NO geometry-gate row: there is no
 `docs/references/vertex/type90a.json`, no `type90a` entry in
-`tools/procedural-fidelity.html`'s `LOCAL_REFERENCE_OVERRIDES`, no
+`tools/procedural-fidelity.html` (deleted 2026-12-09)'s `LOCAL_REFERENCE_OVERRIDES`, no
 the `MODEL_SOURCE.type90a` model, therefore no `type90a` in `window.__REFERENCE_IDS`
-and no row in `docs/geometry-gate/ledger.json` (118 rows, verified after each
+and no row in `docs/geometry-gate/ledger.json` (deleted 2026-12-09) (118 rows, verified after each
 gate run this round). Per §E law a row cannot be written without a registered
 reference — the absence is the correct state, not a defect. Evidence class is
 procedural frames + probe numerics + the donor's gate row + freeze hashes.

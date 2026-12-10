@@ -328,12 +328,10 @@ and cache return. Repeat against production after a manual deployment and inspec
 its screenshots. A pushed commit, gallery render or null-context factory build
 does not prove that the player's Garage is running the correction; retain the
 served version with the result. See `docs/DEPLOYS.md` for deployment ownership.
-Outside 3D models are tank-generation comparison bases only (owner, 2026-11-12). The source
-comparison (`geometry-gate.mjs`), the silhouette page (`procedural-fidelity.html`) and their
-checks (`*.gencheck.mjs`, `npm run gen:checks`) are build references a lane runs by hand; no
-receipt, `test:heavy` suite, `tank-standard-check` stage or `tank:release:check` step reads a
-model. A lane building against one holds the exemplar bar there (every whole silhouette view and
-the aggregate at 92) without a favorable average.
+Outside 3D models were tank-generation comparison bases only (owner, 2026-11-12); the source
+comparison and silhouette tools retired on 2026-12-09 with the model files. The remaining
+generation checks (`*.gencheck.mjs`, `npm run gen:checks`) read the build alone; no receipt,
+`test:heavy` suite, `tank-standard-check` stage or `tank:release:check` step reads a model.
 The §B2 contiguity scan reads `contig-grid.mjs`: a 6 cm lattice fixed in the
 vehicle frame and re-binned at all nine sub-cell phases, so an add-on that only
 moves the AABB cannot hide or reveal a gap. Never frame a scan from the AABB;

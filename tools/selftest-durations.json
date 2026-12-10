@@ -996,7 +996,6 @@
     "src/vehicles/profiles/merkavaAttachmentSeats.selftest.mjs": 28000,
     "src/vehicles/profiles/merkavaBarakClosedDoor.selftest.mjs": 9000,
     "src/vehicles/profiles/merkavaBarakRearEquipment.selftest.mjs": 22000,
-    "src/vehicles/profiles/merkavaBarakSourceStock.selftest.mjs": 12000,
     "src/vehicles/profiles/merkavaEraFinish.selftest.mjs": 25000,
     "src/vehicles/profiles/merkavaGunCradle.selftest.mjs": 17000,
     "src/vehicles/profiles/merkavaModernGeometry.selftest.mjs": 33000,

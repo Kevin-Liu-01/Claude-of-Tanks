@@ -15,8 +15,6 @@
 //   the chain refuses unless --ids, --all or --check says what to run (266: either way every id resolves as changed, so
 //   the default run used to plan the whole fleet silently); --ids then records no rows (268). A node_modules that is not
 //   the lock's install refuses every run but --dry-run (268).
-//   The gate (steps.mjs `optIn`, the owner rule: no outside models) runs only when --steps names it; a chain of every other
-//   step is full and re-stamps the table's shared lines (274).
 //   options: --steps=controls,fills  --no-gpu  --no-world  --jobs=4 (parallel parts of fills, seats, spare track, anatomy, gun lines)  --max-passes=3  --root=<tree>
 //            --table=<module> (a fixture step table: tools/changed-only/chain.selftest.mjs)
 //   npm run tank:regen:changed -- --steps=wreckPlan,collision,trenches    # the world steps alone (maps whose keys moved)
@@ -37,11 +35,10 @@
 // after; a step's own input rows as the run recorded them, stampedInKeys), so the chain resumes after a crash. The final resolve must report 0 changed for every step; otherwise the chain fails and names the ids.
 //
 // Preflight (arch-21, T-tools-6; tools/changed-only/preflight.mjs): before anything runs, every git-ignored file the graph
-// names as an input of a step this chain plans (--check: every selected step) is in the checkout and matches its pin in
-// tools/oracle-pins.mjs, or the chain refuses in seconds (exit 2) naming the path, both hashes and the canonical store's
-// copy; a step that becomes due later is checked the same way before it starts, and a --dry-run reports what a run would
-// refuse and goes on. A step that runs without the file (the
-// gate's --absent=skip) has its miss reported, not failed; an unpinned file need only exist, and is listed.
+// names as an input of a step this chain plans (--check: every selected step) is in the checkout, or the chain refuses in
+// seconds (exit 2) naming the path and the steps that need it; a step that becomes due later is checked the same way
+// before it starts, and a --dry-run reports what a run would refuse and goes on. A step that runs without the file
+// (steps.mjs `stamp`) has its miss reported, not failed; a present file is listed.
 //
 // Resource rules: every CPU child runs `nice -n 10 node --max-old-space-size=4096` after `headroom can-start --gb N`,
 // with a limit that stops only that child and its own children; GPU children are not niced and run inside the capture
@@ -145,9 +142,8 @@ function inheritedTriggers() {
 // read before anything can refuse, so a chain that ran nothing still carries an earlier chain's triggers on
 if (!CHECK) summary.inheritedTriggers = inheritedTriggers();
 for (const name of ONLY ?? []) if (!stepByName(name)) throw new Error(`unknown step ${name}`);
-/** (268) A chain that leaves some step out (--steps, --no-gpu, --no-world): it writes only the lines of the steps it ran.
- *  (274) An opt-in step (the gate) runs only when --steps names it, and leaving it out is no partial chain: the plain chain
- *  re-stamps the shared lines (steps.mjs chainSelection). */
+/** (268) A chain that leaves some step out (--steps, --no-gpu, --no-world): it writes only the lines of the steps it ran
+ *  (steps.mjs chainSelection). */
 const { selected, partial: PARTIAL } = chainSelection(STEPS, WORLD_STEPS, { only: ONLY, noGpu: NO_GPU, noWorld: NO_WORLD });
 // Flags that make a tool read a file the step key cannot see (a git revision, a hints file) are refused.
 for (const step of [...STEPS, ...WORLD_STEPS]) if (step.flags.some((flag) => /^--(?:uniform-from|hints)\b/.test(flag))) {
@@ -239,7 +235,7 @@ const HANG_S = 1800;
 
 const timeoutFor = (step, count) => Math.round(step.timeoutS + step.perIdS * count);
 
-/** Ids a step's tool reported it could not run in this checkout (steps.mjs `skipped`: the gate's absent inputs), by
+/** Ids a step's tool reported it could not run in this checkout (steps.mjs `skipped`: its absent inputs), by
  *  step: never recorded as run. Stamped with their reason when the step names it (268: current until what would make
  *  them runnable moves), else left due for a checkout that can run them; this chain does not try them again. */
 const notRunHere = {};
@@ -354,12 +350,12 @@ const fresh = async () => {
   return state;
 };
 
-/** (arch-21) What an earlier preflight of this chain settled (path -> outcome): a later step's check hashes nothing twice. */
+/** (arch-21) What an earlier preflight of this chain settled (path -> outcome): a later step's check looks at nothing twice. */
 const preflightSeen = new Map();
 
 /**
  * (arch-21, T-tools-6) Check the git-ignored inputs of `plan` ([{ definition, ids }], ids null for the whole roster or
- * every map). A missing or unpinned-bytes input of a step that cannot run without it throws, before that step starts:
+ * every map). A missing input of a step that cannot run without it throws, before that step starts:
  * `refusal` (the up-front check, which ran nothing) exits 2. A dry run opens no input: it reports what a run would refuse.
  * git runs through the chain's child groups (a stop reaches it; the chain starts no synchronous child).
  */
@@ -368,13 +364,13 @@ async function preflight(state, plan, { refusal = false } = {}) {
   const unseen = [...inputs.keys()].some((path) => !preflightSeen.has(path));
   const result = checkInputs({ root, inputs, workTree, seen: preflightSeen });
   if (unseen || refusal) for (const line of preflightReport(result, root)) log(`[regen] ${line}`);
-  (summary.preflight ??= []).push({ steps: plan.map(({ definition }) => definition.name), workTree, hashed: result.hashed,
-    verified: result.verified.map((line) => line.path), unpinned: result.unpinned.map((line) => line.path),
+  (summary.preflight ??= []).push({ steps: plan.map(({ definition }) => definition.name), workTree,
+    present: result.present.map((line) => line.path),
     tolerated: result.tolerated.map(({ path, kind }) => ({ path, kind })), problems: result.problems.map(({ path, kind }) => ({ path, kind })) });
   if (result.problems.length && DRY) { log('[regen] preflight: a run would refuse here (the lines above); a dry run goes on'); return; }
   if (result.problems.length) {
-    throw Object.assign(new Error(`preflight: ${result.problems.length} git-ignored input(s) absent or not their pinned bytes: `
-      + `${result.problems.map((miss) => miss.path).join(', ')} (the lines above say where each one is)`), { refusal });
+    throw Object.assign(new Error(`preflight: ${result.problems.length} git-ignored input(s) absent: `
+      + `${result.problems.map((miss) => miss.path).join(', ')} (the lines above name the steps that need each)`), { refusal });
   }
 }
 
@@ -478,7 +474,7 @@ async function step(name, { forceFull = false, restrict = false } = {}) {
   const afterView = viewOf(definition, after);
   if (!afterView) throw new Error(`${name}: the world rows no longer read after the run (${after.errors.join('; ')})`);
   const skipped = run.skipped ?? {};
-  // (268) each one the step can name (steps.mjs `stamp`: an absent or unpinned input, a page error) is stamped with its
+  // (268) each one the step can name (steps.mjs `stamp`: an absent input, a page error) is stamped with its
   // reason, so it reads current until what would make it runnable moves; one it cannot name stays due
   const stamps = {}, unnamed = [];
   for (const [id, why] of Object.entries(skipped)) {

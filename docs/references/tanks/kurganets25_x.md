@@ -23,7 +23,7 @@ hashes and costs must not be substituted for the final integrated results.
 The owner approved the correctly assembled source target. Original raw and
 canonical files and their failing receipts remain retained; the deterministic
 assembly recipe and independent review are recorded in
-[the source assembly record](../source-assemblies/README.md).
+the source assembly record.
 This supersedes the earlier pending-target statements below, not their evidence.
 The active comparison source is the `kurganets25_x_assembled_20260918` model, SHA-256
 `417ea9738b986a591ba049e25ef86fe2dd0f240048d3630d8f23551c17b7d793`.

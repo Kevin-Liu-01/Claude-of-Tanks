@@ -16,7 +16,7 @@ the `ares_apc_x_source` model. Its canonical SHA-256 is
 × 7.2120 m long, grounded at y = 0. The source graph does not establish honest complete moving-owner masks, so
 QA uses whole-source fixed comparison and never fabricates articulation.
 
-The scalar record [ares_apc_x.source-measurements.json](ares_apc_x.source-measurements.json) contains the canonical
+The scalar record ares_apc_x.source-measurements.json contains the canonical
 envelope, roof/floor profiles, running-gear stations, ramp, side armor and RWS anchors. It contains no source
 vertices, indices, textures, materials, or topology.
 

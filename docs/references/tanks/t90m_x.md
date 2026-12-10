@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **97.56429956277442**, minimum whole view **97.51675310915113**, and raw
-geometry minimum **93.14513510569317**: [exact fidelity](t90m_x.fidelity.json),
+geometry minimum **93.14513510569317**: exact fidelity,
 [exact geometry](../../geometry-gate/t90m_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero. Mandatory anatomy/assets, 510 selftest files, typecheck and private/public builds passed in the composed
@@ -22,12 +22,12 @@ the new clipped/stepped original housing preserves the source's real forward
 and crescent air. Held-out high/low source rays and the fresh neutral board
 confirm the repair; the exact-visible MG uses the original authored receiver
 and barrel surfaces rather than a marker-only census waiver.
-The [full fidelity receipt](t90m_x.fidelity.json) preserves the exact tool row.
-The [engine-deck scalar receipt](t90m_x.engine-deck.json) pins the separate
+The full fidelity receipt preserves the exact tool row.
+The engine-deck scalar receipt pins the separate
 sloped lids, spine, grille vanes and actual source ray witnesses.
 
 Latest CPU refinement (after eighth proof): the independent
-[hull-end scalar receipt](t90m_x.hull-ends.json) pins the new source-shaped
+hull-end scalar receipt pins the new source-shaped
 fenders, inner hanging plates, rear drums, inclined supports and cross-drum
 pipe. The corresponding authored helper is `t90MXHullEnds.ts`.
 The source's aft turret roof is broad and nearly level: at X 0.90/Z −0.80,

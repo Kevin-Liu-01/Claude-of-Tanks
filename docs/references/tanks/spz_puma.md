@@ -25,8 +25,8 @@ additive, HELPER-EXPANDED mirrors of each other):
 - tools/vertex-extract.mjs REG row (`turretNode '^turret$'`, autoPivot,
   `yawOffset -Math.PI/2` — raw nose +X, leclerc convention; extract flip
   false) + extract committed at docs/references/vertex/spz_puma.json.
-- tools/procedural-fidelity.html LOCAL_REFERENCE_OVERRIDES.
-- tools/visual-evaluator-page.html CRITIC_REFERENCE_OVERRIDES.
+- tools/procedural-fidelity.html (deleted 2026-12-09) LOCAL_REFERENCE_OVERRIDES.
+- tools/visual-evaluator-page.html (deleted 2026-12-09) CRITIC_REFERENCE_OVERRIDES.
 - tools/tmp-tank-critic.html CRITIC_REFERENCE_OVERRIDES.
 The print carries a REAL articulated split (turret node + gun_rot with
 shooter00/01 Spike tubes) but registers FUSED under turretNode like the

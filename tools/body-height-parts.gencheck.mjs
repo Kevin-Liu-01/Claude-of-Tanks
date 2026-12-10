@@ -186,7 +186,7 @@ assert.ok(Math.abs(heightIntervalPct(2.2, 2.1, 2.3) - 4.3478260870) < 1e-6, 'a r
   assert.deepEqual([fused.hidden.size, fused.cutBuildSpans], [0, false], 'an oracle naming nothing: whole against whole');
 }
 
-// --- a fused oracle names its roof gun by registered boxes (tools/fused-roof-gun-boxes.mjs) ------------------------------
+// --- a fused oracle names its roof gun by registered boxes ------------------------------
 {
   // one mesh: a 2 m body block and a roof gun over it (a fused source), under a moved root (the boxes are root-frame)
   const block = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).toNonIndexed().translate(x, y, z).getAttribute('position').array;

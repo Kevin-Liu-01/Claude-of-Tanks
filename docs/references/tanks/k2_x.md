@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **95.25005966274296**, minimum whole view **92.97291811746518**, and raw
-geometry minimum **92.97291811746518**: [exact fidelity](k2_x.fidelity.json),
+geometry minimum **92.97291811746518**: exact fidelity,
 [exact geometry](../../geometry-gate/k2_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero.

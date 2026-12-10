@@ -25,7 +25,7 @@ identifies its AAF tank as inspired by Leopard 2. Existing project provenance
 already places recovered Revolution files in local-only quarantine. Do not
 redistribute the archive or generated oracle, and do not treat the local
 comparison registration as license clearance. Commercial-game extracted
-assets remain prohibited by `docs/GEOMETRY-GATE.md`.
+assets remain prohibited by `docs/GEOMETRY-GATE.md` (deleted 2026-12-09).
 
 The archived the `leo2_revolution` model backup uses the same source lineage and exact
 source width, but its altered turret has large missing side walls and a
@@ -132,8 +132,8 @@ blender --background --factory-startup --python tools/revolution-source-study.py
   --output-json /absolute/path/to/source-measurements.json \
   --render-dir /absolute/path/to/source-renders
 
-node tools/procedural-fidelity.mjs --ids=leo2_revolution --shots=1 --board --check
-node tools/geometry-gate.mjs --ids=leo2_revolution --check
+node tools/procedural-fidelity.mjs (deleted 2026-12-09) --ids=leo2_revolution --shots=1 --board --check
+node tools/geometry-gate.mjs (deleted 2026-12-09) --ids=leo2_revolution --check
 ```
 
 The dedicated source-study renderer converts the measured Y-up frame into
@@ -205,7 +205,7 @@ checks; the 92-point and zero-intersection thresholds are unchanged.
 
 The rendered comparison board is regenerated locally at
 `shots/procedural-fidelity/boards/leo2_revolution.png`. Geometry receipts are
-tracked in `docs/geometry-gate/leo2_revolution.json`. The private source mesh
+tracked in `docs/geometry-gate/leo2_revolution.json` (deleted 2026-12-09). The private source mesh
 and generated comparison GLB remain outside release artifacts.
 
 Final end-to-end verification completed successfully with
@@ -242,14 +242,14 @@ Repeat the CPU export from a **separate clean detached worktree** at that
 commit, with the same installed dependency tree available there:
 
 ```sh
-node tools/export-first-party-preservation.mjs \
+node tools/export-first-party-preservation.mjs (deleted 2026-12-09) \
   --snapshot=/absolute/path/to/clean-historical-worktree \
   --commit=da5e0cf0af4e4ddf7a29ec78d7e1c120ce12755b \
   --id=leo2_revolution --candidate-id=leo2_revolution_proto \
   --output=the `leo2_revolution_proto_preservation` model
 node tools/preservation-oracle.selftest.mjs
-node tools/geometry-gate.mjs --ids=leo2_revolution_proto --check
-node tools/procedural-fidelity.mjs --ids=leo2_revolution_proto --check
+node tools/geometry-gate.mjs (deleted 2026-12-09) --ids=leo2_revolution_proto --check
+node tools/procedural-fidelity.mjs (deleted 2026-12-09) --ids=leo2_revolution_proto --check
 ```
 
 The export replaces materials with neutral comparison material and expands

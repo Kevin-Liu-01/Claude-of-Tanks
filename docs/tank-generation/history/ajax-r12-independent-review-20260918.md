@@ -31,6 +31,6 @@ Frozen profile/source/fill/shared identity:
 - `src/vehicles/materials.ts`: `3c99871d3048189394eb272aabdb68b1c6e8b7bd7022f59fa4791c57a234817b`
 - `src/vehicles/appearanceAudit.ts`: `d16d224a4b17d8a2ef0c24e92049202fd25237cfdcb983b803bfd6f9335a7746`
 - `src/vehicles/interiorFillLoaders.generated.ts`: `58436d6d5c7676fbeb228ab7a18173931d1d49a8dcc985e953a3b1bb054d7fa2`
-- `tools/visual-evaluator-page.html`: `aa41ddf191f422d26b21de8e8b295172f6038ee727e735d74ad07a00531ee705`
-- `tools/source-world-registration.mjs`: `440f97ae577c3b97d47cffc4ecf643dad988279890c566a0fcab612700fc3843`
+- `tools/visual-evaluator-page.html` (deleted 2026-12-09): `aa41ddf191f422d26b21de8e8b295172f6038ee727e735d74ad07a00531ee705`
+- `tools/source-world-registration.mjs` (deleted 2026-12-09): `440f97ae577c3b97d47cffc4ecf643dad988279890c566a0fcab612700fc3843`
 - the `ajax_x_source` model: `506a31e984730c4ab6a398a4f1305a2fe6220960699842d8ed62ec0b4a2658f0`

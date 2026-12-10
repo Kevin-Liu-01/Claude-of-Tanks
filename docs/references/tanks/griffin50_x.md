@@ -23,7 +23,7 @@ hashes and costs must not be substituted for the final integrated results.
 The owner approved the correctly assembled source target. Original raw and
 canonical files and failed comparisons remain retained; deterministic source-only
 assembly and independent review are recorded in
-[the source assembly record](../source-assemblies/README.md).
+the source assembly record.
 This supersedes the earlier pending-target statements below, not their evidence.
 The active source is the `griffin50_x_assembled_20260918` model, SHA-256
 `1aef6401c01b5d9a6adfc65838c94d350f4aa39afa039709241c426371ca2003`.
@@ -104,7 +104,7 @@ This is an independent source-backed X build. Preserve every existing vehicle, e
 - Canonical local oracle: the `griffin50_x_source` model.
 - Canonical SHA-256: `62f6e270698d7b218184ada575289da3cc1b362da4d96a8314d6e1277d618d34`.
 - Registration: identity signed axes [X,Y,Z], right handed, uniform scale 1, translation [0,0.029,0] m. Longitudinal and lateral source datums are unchanged. The source gun points +Z.
-- Preparation: `node tools/source-x-oracle.mjs --prepare=the `griffin_50mm_armored_warfare` model --recipe=.qa-dev/tank-run/british-us-source/griffin50_x-recipe.json --report=.qa-dev/tank-run/british-us-source/griffin50_x-registration.json`, through the capture queue.
+- Preparation: `node tools/source-x-oracle.mjs --prepare=the ` (deleted 2026-12-09)griffin_50mm_armored_warfare` model --recipe=.qa-dev/tank-run/british-us-source/griffin50_x-recipe.json --report=.qa-dev/tank-run/british-us-source/griffin50_x-registration.json`, through the capture queue.
 - Ground: chosen from the native track contact floor, independently of candidate geometry. Every source mesh is retained, including underbody defects.
 - Authored turret yaw center: [0, 2.07, -0.36] m; gun pivot: [0, 2.6, 0.74] m; muzzle Z = 3.67194 m. These are source-study construction datums, not recovered source rig bones.
 - Source ownership: generic mesh names and unrigged exports; no honest independent hull/turret/gun masks have yet been established. Use whole-source comparison.
@@ -166,7 +166,7 @@ The source's real slat/recess air must stay open. Main armor remains continuous 
 
 ### Registered fidelity round 1
 
-Official tool: `node tools/procedural-fidelity.mjs --ids=fv510_milan_x,griffin50_x,ajax_x --check --board --neutral-board`, through the existing capture queue. Exit 1; 0/3 pass. Evidence retained at `.qa-dev/tank-run/british-us-source/fidelity-round1.json` and `griffin50_x-round1.png`. Registration passed with no normalization or source omissions.
+Official tool: `node tools/procedural-fidelity.mjs --ids=fv510_milan_x,griffin50_x,ajax_x --check --board --neutral-board` (deleted 2026-12-09), through the existing capture queue. Exit 1; 0/3 pass. Evidence retained at `.qa-dev/tank-run/british-us-source/fidelity-round1.json` and `griffin50_x-round1.png`. Registration passed with no normalization or source omissions.
 
 | View | Score |
 | --- | ---: |

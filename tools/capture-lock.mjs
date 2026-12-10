@@ -120,7 +120,7 @@ function ticketLiveness(queueDir, name, { staleMs, silentMs, ignoreAge = false }
 //   render) stay exclusive: nothing else holds while one runs, and one at the head waits for running renders to end;
 // - `render` holds (deterministic stills: genIcons, genHeroCards, genDrawings, the anatomy render sets, gauntlet
 //   captures, owner sheets) share the lock, RENDER_SLOTS at once, each browser under launchGuardedBrowser's caps.
-//   tank-standard-check's stage holds are renders too (2026-10-29): the geometry gate, the concept and photo checks,
+//   tank-standard-check's stage holds are renders too (2026-10-29): the concept and photo checks,
 //   the track-clip audit and its own census/contiguity render measure silhouettes, voxels and rasters, never frame time
 //   (standard-check-page's `ms` is informational), so a lane's gate no longer waits for an empty lock.
 // FIFO between the classes: a render takes a slot only when every ready ticket ahead of it is a render and a slot is
@@ -157,7 +157,7 @@ function resolvePriority(option = null, env = process.env.COT_CAPTURE_PRIORITY) 
   return value;
 }
 const TIMING_SCRIPTS = /perf|census|timing|sortie/i;
-const RENDER_SCRIPTS = /genIcons|genHeroCards|genDrawings|anatomy-render|gauntlet|sheet|tank-standard-check|geometry-gate|track-clip-audit|first-party-concept-check|photo-reference-check/i;
+const RENDER_SCRIPTS = /genIcons|genHeroCards|genDrawings|anatomy-render|gauntlet|sheet|tank-standard-check|track-clip-audit|first-party-concept-check|photo-reference-check/i;
 
 /**
  * The lock class a command line implies: { lockClass, from }. Only its script names count (a path after its last

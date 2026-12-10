@@ -26,7 +26,7 @@ replaces the former cannon HE channel. There is no separate roof machine gun.
 
 That historical comparison target combined the original source hull with nine complete
 corrected source turret owners, through the independently replayable
-[source recipe](../source-assemblies/20260919/object695_x.json). Neither source
+source recipe. Neither source
 GLB enters the playable runtime. The earlier measurement JSON and account below
 remain historical records; their 30 mm turret and old gun datum are superseded.
 
@@ -51,12 +51,12 @@ generation procedures".
 
 ## Procedure (the source-study pipeline)
 
-1. **Quarantine + recipe.** `node tools/source-x-oracle.mjs --prepare=<glb> --recipe=<json>` baked the reviewed recipe
+1. **Quarantine + recipe.** `node tools/source-x-oracle.mjs --prepare=<glb> --recipe=<json>` (deleted 2026-12-09) baked the reviewed recipe
    (axes x,y,z — the glTF node matrices already give +Y up with the module behind centre, so +z is forward; uniform
    0.965; translation (0.0052, 0.0135, 0); `omitIslandsBelowY −0.05` and `omitIslandsInside` x ±1.15 / y < 0.58 /
    z ±0.5) into the ignored oracle `object695_x_source` (SHA-256
-   `012dfef5…c9b3`, certified in `tools/source-world-registration.mjs`, comparison entry in
-   `tools/second-wave-x-reference-overrides.ts`, ruler id in `tools/source-dimension-frame.mjs`). 0.965 puts the 7.46 m
+   `012dfef5…c9b3`, certified in `tools/source-world-registration.mjs` (deleted 2026-12-09), comparison entry in
+   `tools/second-wave-x-reference-overrides.ts` (deleted 2026-12-09), ruler id in `tools/source-dimension-frame.mjs` (deleted 2026-12-09)). 0.965 puts the 7.46 m
    structural hull at the published 7.2 m; the translation seats the lowest track vertex on y = 0 and centres the hull
    on x = 0. The file parks a detached rear-ramp leaf and its fittings under the hull centre (0.9 m under the track
    sole, its upper part between the tracks); the recipe drops those detached islands whole (100 islands, 3 134
@@ -65,7 +65,7 @@ generation procedures".
 2. **Metrology.** `.qa-dev/ztz100-source-study.mjs … --scale=0.965 --omit-below=-0.05` (welded-vertex islands, 1 cm
    depth maps, roof/flank/front/rear profile tables), `.qa-dev/kurganets-heightmap.mjs` (numeric 0.1 m top, side,
    front and rear elevation grids of the canonical oracle) and `.qa-dev/ztz100-shaded.mjs` (normal-shaded orthographic
-   elevations) produced the scalars in `docs/references/tanks/object695_x.source-measurements.json` — no mesh
+   elevations) produced the scalars in `docs/references/tanks/object695_x.source-measurements.json` (deleted 2026-12-09) — no mesh
    payload.
 3. **Independent build.** `src/vehicles/profiles/object695X.ts` transcribes those scalars into
    `OBJECT695_X_DATUMS` and lays original primitives on the measured planes: one twelve-point hull loft (belly 0.62,
@@ -84,7 +84,7 @@ generation procedures".
    (top 3.49) and three whip masts (tallest 4.03). The module imports only the shared kit, loft and lighting helpers;
    the receipt (`object695X.selftest.mjs`) pins that independence, the datums against the record, the part census,
    the running-gear receipt, the gun anchor and that the belt out-damages every other selectable IFV per minute.
-4. **Gate.** `node tools/procedural-fidelity.mjs --ids=object695_x --check --board` rasterises the oracle and the
+4. **Gate.** `node tools/procedural-fidelity.mjs --ids=object695_x --check --board` (deleted 2026-12-09) rasterises the oracle and the
    build from nine cameras. The first authoring pass scored 93.7 aggregate (top 98.9, rear-right 95.2, the two side
    views 91.3 / 90.9); the mask diff (`.qa-dev/x-mask-diff.mjs object695_x`) located the belly remnant of the parked
    ramp leaf in the oracle (dropped by the recipe box), the missing mudguards, the stern furniture standing proud of the

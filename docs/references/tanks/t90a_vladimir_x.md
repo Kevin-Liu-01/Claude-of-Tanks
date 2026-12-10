@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **96.74454320698266**, minimum whole view **94.40786589683208**, and raw
-geometry minimum **94.40786589683208**: [exact fidelity](t90a_vladimir_x.fidelity.json),
+geometry minimum **94.40786589683208**: exact fidelity,
 [exact geometry](../../geometry-gate/t90a_vladimir_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero.
@@ -18,7 +18,7 @@ are implemented. An earlier scoped 2026-09-06 proof recorded fidelity 96.38 and
 primary geometry 93.9; every valid source view is ≥92. Official band, shoe
 and full-sweep intersections are zero, body-contiguity holes zero, and actual
 visible MG census one. The source-specific folded rear guards are physically
-seated and pass high/low source rays. The [exact final receipt](t90a_vladimir_x.fidelity.json)
+seated and pass high/low source rays. The exact final receipt
 retains the honest fused-source mask ownership. Fleet-wide release integration
 and generated receipts subsequently passed, including the forward-guard repair.
 
@@ -147,7 +147,7 @@ The 2026-09-06 07:23 UTC neutral comparison exposed a genuine remaining
 medium-scale defect: the native forward mudguards were flat ramps, while
 the source has a shallow upper cover, crowned nose and folded side returns.
 Independent source rays confirmed up to 162 mm of missing crown height.
-The V-only [front-guard correction packet](t90a_vladimir_x.front-guards.json)
+The V-only front-guard correction packet
 records the fixed source frame, held-out measurements, closed fabrication,
 small concealed joint inference and exact replacement-only preservation.
 The new high/low tests verify actual crown normals, source air and positive

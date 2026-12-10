@@ -12,9 +12,9 @@ All nine modules pass the existing analyzer:194 functions,0 violations,0 explici
 | src/vehicles/shadowCasterWork.ts | 14 | 20 | 31.06 |
 | src/vehicles/suppliedSourceFleetSpecs.ts | 11 | 20 | 22.23 |
 | tools/native-interior-fill-policy.mjs | 17 | 14 | 39.19 |
-| tools/source-assembly-replay.mjs | 12 | 16 | 42.5 |
+| tools/source-assembly-replay.mjs (deleted 2026-12-09) | 12 | 16 | 42.5 |
 | tools/source-equipment-policy.mjs | 17 | 12 | 33.27 |
-| tools/source-openings-policy.mjs | 21 | 15 | 24.57 |
+| tools/source-openings-policy.mjs (deleted 2026-12-09) | 21 | 15 | 24.57 |
 | tools/tank-selection-probe.mjs | 15 | 15 | 24.29 |
 | tools/track-band-separation.mjs | 15 | 15 | 26.21 |
 

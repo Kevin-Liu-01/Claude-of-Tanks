@@ -43,7 +43,7 @@ BMP-1 coverage).
 ## Gate wiring
 bmp2 rides its procedural modern3.ts builder in-game. For gate coverage
 register the Bergman print through the fidelity harness override map
-(LOCAL_REFERENCE_OVERRIDES, tools/procedural-fidelity.html) — the same
+(LOCAL_REFERENCE_OVERRIDES, tools/procedural-fidelity.html (deleted 2026-12-09)) — the same
 mechanism graduates use — NOT by re-enabling the quarantined
 MODEL_SOURCE entry.
 

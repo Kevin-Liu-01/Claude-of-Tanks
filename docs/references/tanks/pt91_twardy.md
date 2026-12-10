@@ -52,7 +52,7 @@ The PT-91 keeps the T-72M1 hull, so a bow 0.45 m past the idler is the print's, 
 the study's envelope (front fender 3.518 to rear fender -3.360) is 6.878 m against the published 6.86-6.95 (which
 grow with front add-ons), and the print's is 6.99 at the scale that gives its published 3.59 m width; the study's
 6.356 is its structural tub, nose to rear transom (t72b3_x.source-measurements.json). The gate runs before the
-retirement: docs/geometry-gate/pt91a_twardy.json, 0/90; with the B3 whips and the Drawa mast off, whole 11.9, turret
+retirement: docs/geometry-gate/pt91a_twardy.json (deleted 2026-12-09), 0/90; with the B3 whips and the Drawa mast off, whole 11.9, turret
 0, stations 10.4.
 
 ## Oracle history (the retired pre-262 build)

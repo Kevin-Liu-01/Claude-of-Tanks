@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **97.37276953943785**, minimum whole view **96.12523917559459**, and raw
-geometry minimum **92.32764166415646**: [exact fidelity](t90a_x.fidelity.json),
+geometry minimum **92.32764166415646**: exact fidelity,
 [exact geometry](../../geometry-gate/t90a_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero. Mandatory anatomy/assets, 510 selftest files, typecheck and private/public builds passed in the composed
@@ -11,13 +11,13 @@ batch. The checkpoints below are historical; source-use restrictions and
 acknowledged physical simplifications remain unchanged.
 
 The final release's corrected visible-muzzle mask exposed a real gun failure
-(91.6386, below the unchanged 92 floor). The [source gun receipt](t90a_x.gun-source.json)
+(91.6386, below the unchanged 92 floor). The source gun receipt
 records the A-only repair: measured two-stage taper, proper evacuator, four
 separate five-millimetre jacket seams, and removal of a false near-muzzle MRS
 box. The core, donor, comparison frames and masks remain unchanged; fresh
 release evidence supersedes the earlier scoped scores below.
 
-The independently checked [RWS bracket scalar receipt](t90a_x.rws-bracket.json)
+The independently checked RWS bracket scalar receipt
 pins the inclined fork arms, beveled pivot blocks, real open fork and adjusting
 boss. At X 0.42/0.43 the actual boss reaches Y 2.72169 m. The old paired
 vertical boxes omitted that elevated inboard shoulder; neither the mast nor
@@ -27,7 +27,7 @@ The new first-party `buildT90AX` is authored independently in `t90X.ts`.
 An earlier scoped proof on 2026-09-06 recorded fidelity 96.48 with every valid
 component/view ≥92 and primary geometry 92.3. Official band/shoe/full-sweep
 intersections and body-contiguity holes are all zero; the actual visible MG
-census is one. The [exact final receipt](t90a_x.fidelity.json) is preserved.
+census is one. The exact final receipt is preserved.
 The source-sized paired rear neck/hinge/guard repair closes the former eight
 body gaps without closing the real underside air. Final fleet-wide generated
 receipts and release integration subsequently passed, including the later gun repair.
@@ -52,7 +52,7 @@ published January 5, 2026. The uploader explicitly identifies the model as
 ripped from **Combat Mission: Black Sea**. Its displayed CC-BY-NC label
 does not override that confirmed commercial-game origin.
 
-The archive is normally ineligible under `docs/GEOMETRY-GATE.md`'s
+The archive is normally ineligible under `docs/GEOMETRY-GATE.md` (deleted 2026-12-09)'s
 commercial-game extraction prohibition. Inventory identified 142 mesh nodes
 and 127 non-mesh markers, with game-style fire/exhaust/crew hardpoints. Those
 observations establish the confirmed source provenance.

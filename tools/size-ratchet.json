@@ -113,8 +113,6 @@
     "tools/mp-p2p-e2e.mjs": {"start":1659},
     "tools/perfprobe.mjs": {"start":1514,"bumps":[{"to":1516,"why":"k2-mantlet-light-280: --night (the K2 searchlight's night frame cost, Main item 11b)"}]},
     "tools/physics-torture.mjs": {"start":1691,"bumps":[{"to":1692,"why":"thrust-boosts-279-r2 merge (integ/279, per 279-MERGE-NOTES ratchet rule)"},{"to":1697,"why":"pose-continuity-280: the replay rewinds the prediction world with the other hulls' authority rows (the anchor seam's cutover)"}]},
-    "tools/procedural-fidelity.html": {"start":2293},
-    "tools/spare-track-placement-check.mjs": {"start":2023},
-    "tools/visual-evaluator-page.html": {"start":1668}
+    "tools/spare-track-placement-check.mjs": {"start":2023}
   }
 }

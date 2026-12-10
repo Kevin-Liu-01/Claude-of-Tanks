@@ -370,7 +370,7 @@ at X.5/Z−1.5 the hatch crown is Y2.388812, rising to Y2.424079 at Z−1.3.
 Both hatch roots overlap the permanent roof by about 2 mm. The real open
 space below the raised aft casting is retained.
 
-[The scalar receipt](chieftain_mk10_x.cast-cupola-source.json) records exact
+The scalar receipt records exact
 source identity, measurements and uncertainty. The new actual-ID high/low
 test adds held-out floor, bearing, rear-body side, hatch support, dome and
 MG witnesses through yaw, including real air where the old tall cap stood.
@@ -410,7 +410,7 @@ The connecting native web is a closed construction between measured cap
 faces; detailed hidden forged-lever fillets and upper linkage relief remain
 acknowledged approximations, not imported source topology.
 
-[The wheel/suspension scalar receipt](chieftain_mk10_x.wheel-source.json)
+The wheel/suspension scalar receipt
 records the source measurements and limits. High/low actual-ID tests verify
 held-out bowl surfaces, real inter-wheel air, cap faces, both-side spinning,
 paired anchor positions and exact reset. The complete Mk10 track/end/roller
@@ -436,7 +436,7 @@ its texture. The concealed lower shoulder closure overlaps the existing
 closed carrier, and the thin cover undersides are first-party construction
 closures; these are documented inferences, not sampled source topology.
 The rear-most pre-existing deck fittings and small latch/fillet relief are
-not claimed exact. [The scalar packet](chieftain_mk10_x.deck-carriage-source.json)
+not claimed exact. The scalar packet
 records the measured planes, ownership and limits.
 
 The gun audit found real omitted geometry in `gun_barrel_44`: a 36.49 mm
@@ -474,7 +474,7 @@ These are permanent turret-owned equipment, not expendable armor or gun
 followers. The external casting, main gun, yaw/pitch datums and running gear
 are unchanged.
 
-[The basket scalar packet](chieftain_mk10_x.basket-source.json) records exact
+The basket scalar packet records exact
 source rays and construction limits. In particular, a concealed 22.62 mm
 seat connection is inferred with positive overlap, tray crown differences
 of approximately 3.2 mm and small linkage fillets remain simplified. High/low
@@ -510,7 +510,7 @@ Its physical axis remains unchanged. At the bow, four source-located lamp
 stocks replace the two misplaced draft lamps. Bent diamond-section guards
 and the separate central braces leave genuine approach windows open.
 
-[The scalar packet](chieftain_mk10_x.closure-fittings-source.json) records
+The scalar packet records
 the source owners, fixed witnesses and limitations. In particular, the
 channel feet use a concealed 0.5 mm seating allowance, the rear cap has a
 roughly 2.3 mm lateral connection between separate source islands, and the
@@ -551,7 +551,7 @@ those planes remains an original parametric approximation, not copied source
 contours. Small latch relief, secondary roof facets and concealed receiving
 laps remain explicitly simplified.
 
-[The fender/channel scalar packet](chieftain_mk10_x.fender-channel-source.json)
+The fender/channel scalar packet
 records those measurements, limits and high/low air, stock and contact tests.
 All eight Mk10 focused tests pass, including unchanged complete track/end/roller
 buffers. Typecheck and the two-helper quality audit pass. The unchanged strict
@@ -590,7 +590,7 @@ than a filled pedestal. Only that narrow foot's concealed root continues
 approximately 15 mm into permanent stock. Cover-wall thickness, small laps,
 secondary chamfers, seals and end relief remain construction simplifications.
 
-[The service-frame scalar packet](chieftain_mk10_x.service-frame-source.json)
+The service-frame scalar packet
 records source owners, independent surface/air witnesses, limits and exact
 add-only preservation. The new high/low test and all eight existing Mk10
 tests pass; every old physical draw vertex remains unchanged after subtracting

@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **97.2673499027235**, minimum whole view **96.51064798186457**, and raw
-geometry minimum **92.44447466576615**: [exact fidelity](t90sm_x.fidelity.json),
+geometry minimum **92.44447466576615**: exact fidelity,
 [exact geometry](../../geometry-gate/t90sm_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero. Mandatory anatomy/assets, 510 selftest files, typecheck and private/public builds passed in the composed
@@ -33,7 +33,7 @@ the narrower raised side casing. These are now distinct first-party closed
 surfaces with high/low actual-mesh tests. The source's genuine rear tow-eye
 air and continuous curved cable are separately checked; subsequent full proof
 and final certification passed. Native wheel, suspension and end-casting
-datums are recorded in [the scalar gear packet](t90sm_x.running-gear.json).
+datums are recorded in the scalar gear packet.
 
 After the eighth proof, independent source review identified a 110 mm aft
 error in the commander hatch, a full-height RWS box occupying 244 mm of
@@ -198,15 +198,15 @@ shaded/ray review also found a wrong upper/lower bow-ERA slope and closed
 smoke mouths. These are physical repairs, not changed source targets.
 
 The bounded scalar packets and actual-mesh tests are
-[hull tub and fender shoulders](t90sm_x.hull-tub.json),
-[engine deck](t90sm_x.engine-deck.source-measurements.json),
-[tow cable and hollow eyes](t90sm_x.tow-cable.json),
-[front armor and lower lip](t90sm_x.front-era.source-measurements.json), and
-[partial RWS rim and housing](t90sm_x.rws-base.json).
+hull tub and fender shoulders,
+engine deck,
+tow cable and hollow eyes,
+front armor and lower lip, and
+partial RWS rim and housing.
 The launcher packet separately records its [twelve conical blind bores](t90sm_x.smoke-source.json),
-[folded shelf and canted case](t90sm_x.launcher-shelf.json),
-[left mounts](t90sm_x.left-smoke-mounts.json) and
-[right cast carrier](t90sm_x.right-launcher-bracket.source-measurements.json).
+folded shelf and canted case,
+left mounts and
+right cast carrier.
 The RWS repair retains the actual weapon receiver/barrel transforms and the
 real optical recess. The front repair leaves the already-correct core hull
 untouched and replaces only the separate source armor cover and rib.
@@ -220,7 +220,7 @@ The thirteenth raw fidelity row was recorded with its source-report hash;
 the linked final receipt now contains the later composed-release capture. Independent neutral-board review accepts the repaired
 major forms, smoke/support/case assembly, RWS rim and corner, rear tow eyes
 and cage air; it identified only bounded sleeve and glacis hardware to finish.
-The [six partial upper sleeve saddles](t90sm_x.gun-saddles.json) retain actual
+The six partial upper sleeve saddles retain actual
 source roof planes and recoil ownership. Their outer legs seat inside the
 smoother native jacket; the fourth central crown is buried by about 0.6 mm,
 explicitly documented rather than artificially inflated. Genuine 5.26 mm-wide

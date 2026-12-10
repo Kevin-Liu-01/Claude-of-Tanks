@@ -15,7 +15,7 @@
 // through-gap of width g only when a 4 cm sample span fell inside it: every gap >= 10 cm, gaps of 4-10 cm by luck of
 // alignment. Across the nine phases the sample spans start every 2 cm, so every enclosed gap at least 6 cm wide in
 // both plan directions is found wherever it sits. The primary phase (0,0) stays the raster the approved-opening
-// classifier reads (tools/source-openings-policy.mjs); a hole cell at another phase that lies more than one cell from
+// classifier reads (tools/approved-openings.mjs); a hole cell at another phase that lies more than one cell from
 // every primary hole cell is a PHASE-ONLY hole and fails the gate like any unexpected hole.
 
 export const CONTIG_CELL_M = 0.06;

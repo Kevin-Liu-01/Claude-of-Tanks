@@ -1,5 +1,5 @@
 // Owner-directed kit as one rigid group (266): the parts `build` adds stand in a group named `name` directly under the
-// hull's or the turret's rig, tagged ownerKit, so tools/owner-kit-targets.mjs can set exactly that group aside from a
+// hull's or the turret's rig, tagged ownerKit, so a source comparison could set exactly that group aside from a
 // registered source comparison (Main's ruling per vehicle; the rest of the vehicle clears its own bar). The same split
 // as the Oplot-M's kit (oplotBM.ts keeps its own copy: its source is hash-pinned). First-party: Kevin B. Liu (NOTICE.md).
 import * as THREE from 'three';

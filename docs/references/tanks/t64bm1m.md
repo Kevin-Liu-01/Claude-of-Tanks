@@ -58,13 +58,13 @@ Template: [run packet](../../tank-generation/templates/run-packet.md). Route: "N
 - Raw SHA-256 `c62063d8507a993c4af59cba25cac4cc4995572a859e98c9fc21423fe4c80dfe`, binary glTF, 4,679,284 bytes.
 - Credit: "T-64BM1M" by 42manako (Sketchfab), CC-BY-NC-4.0. Measurement oracle only: nothing from it ships
   (docs/ATTRIBUTION.md; NOTICE.md). Every playable part is first-party (Kevin B. Liu, `src/authorship.ts`).
-- Inventory (`tools/source-x-oracle.mjs --inspect`): 139 meshes, 16,203 triangles, metres, +X bow, +Y up, +Z the
+- Inventory (`tools/source-x-oracle.mjs --inspect` (deleted 2026-12-09)): 139 meshes, 16,203 triangles, metres, +X bow, +Y up, +Z the
   vehicle's right; named owners (hull001 > turret001 > mount001 > weapon001), so turret/gun ownership is genuine.
 - Source limitations: a game-mod kitbash (the turret rear cage is `slat3002_t-90am-turret`); duplicate meshes
   (`object02`/`object02001`, `wheel17..22`/`wheel17001..22001`, `suporte`/`suporte001`); two stray two-triangle planes
   float 5.7 m up (`gear1-optione002/003`); three return rollers a side; low poly throughout.
 - Frame: game = (-zs, ys + 0.0095, xs) (rotY -90 deg, det +1), uniform scale 1. Fidelity registration:
-  `tools/procedural-fidelity.html` legacy width-normalised GLB entry (turret001 / mount001, root-level horseshoe,
+  `tools/procedural-fidelity.html` (deleted 2026-12-09) legacy width-normalised GLB entry (turret001 / mount001, root-level horseshoe,
   searchlight, smoke, rack and stores as turret followers).
 
 ### Published dimensions versus the print versus the build

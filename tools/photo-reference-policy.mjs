@@ -44,7 +44,7 @@ const PHOTO_REFERENCE_PACKETS=Object.freeze({
   'docs/references/photos/kf51-u-20261101.json':Object.freeze(['kf51_u']),
   // 270 (Main 2026-11-06, following the owner's 269 swap): the M2A2 Bradley, the shared Bradley hull under the classic
   // turret rebuilt as an ODS turret in 269, which no registered model shows, so the id proves its packet. The M3A2 (the
-  // source turret since 269) is measured against that turret's model, the 42manako print (procedural-fidelity.html), and
+  // source turret since 269) is measured against that turret's model, the 42manako print, and
   // its 268 packet is retired.
   'docs/references/photos/m2a2-bradley-20261106.json':Object.freeze(['m2a2_bradley']),
   // 269 (Main 2026-11-02, the South Africa line): the Semel and the Olifant Mk 1, Mk 1A and Mk 1B on the Centurion family,

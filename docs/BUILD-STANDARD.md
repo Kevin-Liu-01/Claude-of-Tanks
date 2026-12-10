@@ -14,7 +14,7 @@ studies. Missing historical tools are not available proof. See the handbook's
 ### Supplied-fleet target decision, 2026-09-18
 
 For the thirteen IDs in
-[`supplied-afv-configurations.json`](references/batches/supplied-afv-configurations.json),
+`supplied-afv-configurations.json`,
 the owner approved correctly assembled supplied models, their actual weapon
 configurations, and genuine openings. The hash-pinned configuration record
 therefore supersedes the historical mandatory roof-MG rule for these IDs only.
@@ -33,8 +33,7 @@ source-only evidence; preserve the originals and failed original receipts.
 Every tank ships when it meets ALL of this. Builders self-check every round;
 critics carry these as standing checks; the orchestrator lands nothing that
 regresses them. This file supersedes scattered per-packet law restatements —
-packets cite it. If this file and GEOMETRY-GATE.md disagree, GEOMETRY-GATE.md
-wins and this file needs a patch.
+packets cite it.
 
 LIVING RULEBOOK (owner directive 2026-08-04: "consistently be editing our
 generating rules and procedures as were going through this"): this file is
@@ -46,16 +45,16 @@ round start — briefs cite section numbers, and a brief that predates a law
 never excuses missing it.
 
 ## A. Geometry (the measured comparison)
-> **Generation-only (owner, 2026-11-12).** Outside 3D models are comparison bases while a lane builds or fixes a
-> tank, never a test. Everything in §A and §E that scores a build against a registered model (the geometry comparison,
-> the silhouette fidelity page, the oracle pins and records in `docs/geometry-gate/<id>.json`) is a build reference
-> a lane reads by hand (`npm run gen:checks`, `npm run gen:repin`, `npm run gen:fidelity`). No release gate,
+> **Retired (owner, 2026-11-12; tools deleted 2026-12-09).** Outside 3D models were comparison bases while a lane built
+> or fixed a tank, never a test. Everything in §A and §E that scores a build against a registered model (the geometry
+> comparison, the silhouette fidelity page, the oracle pins and per-id gate records) left the repository with the
+> source model files on 2026-12-09; §A and §E are the history of that bar. No release gate,
 > receipt, selftest or `test:heavy` suite runs it, and `tank:release:check` decides without it: its stage A is a
 > concept or photo proof (any other id reads N/A), and its clip, contiguity, decor, sealed, ledger and census steps
 > check the build against itself and the game's rules. Where this file says "gate", "ships" or "graduates", read
 > "the lane's own bar while building".
 
-- `node tools/geometry-gate.mjs --ids=<id>` — every component ≥90
+- `node tools/geometry-gate.mjs --ids=<id>` (deleted 2026-12-09) — every component ≥90
   (hullCurves, wholeCurves, turretCurves, stations, dims, floaters). Min is
   the headline. Dims sovereign to PUBLISHED dims (1% grace then −8/pct).
   Certified oracle-defect caps are the only exemption, never covering dims.
@@ -288,7 +287,7 @@ never excuses missing it.
   `tools/tmp-tank-critic.mjs --id=<id>` pairs. Bespoke harnesses are
   diagnosis-only. Custom crops never count as verdict evidence.
 - ANGLES / EXACT GEOMETRY / ROUNDNESS (owner directive 2026-08-03):
-  `node tools/visual-evaluator.mjs --id=<id>` is part of the official rig
+  `node tools/visual-evaluator.mjs --id=<id>` (deleted 2026-12-09) is part of the official rig
   set — critics run it EVERY visual round (same 14 critic views, camoSeed
   4242, <10 s). Any claim about edge angles/slopes (glacis-rake class),
   rounded structures (radii, arc spans, domes reading polygonal — lathe
@@ -387,8 +386,8 @@ never excuses missing it.
 
 ## G. Definition of DONE (unchanged, dual gate)
 Geometry ≥90 every component + independent critic ≥9.0 EVERY view (same
-vehicle, same tier) + turntable eyeball + graduation per GEOMETRY-GATE.md
-§10 in the same commit. Any geometry edit invalidates a prior critic
+vehicle, same tier) + turntable eyeball + graduation (the retired geometry gate's
+§10; that file was deleted 2026-12-09) in the same commit. Any geometry edit invalidates a prior critic
 verdict.
 
 ## H. RIG STANDARD (owner directive 2026-08-03: standard + family rigs)

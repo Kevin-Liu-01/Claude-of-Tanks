@@ -185,7 +185,7 @@ assert.deepEqual(first.resources, { cache:null, server:null, browser:null });
   assert.deepEqual(timedOut.resources, { cache:null, server:null, browser:null }, 'a wait that times out closes what it warmed');
 }
 
-for (const name of ['geometry-gate', 'track-clip-audit', 'tank-standard-check',
+for (const name of ['track-clip-audit', 'tank-standard-check',
   'module-visual-align-probe', 'track-duplicate-audit']) {
   const source = readFileSync(new URL(`./${name}.mjs`, import.meta.url), 'utf8');
   assert.match(source, /import \{ withIsolatedCaptureBrowser \} from '\.\/isolated-capture-browser\.mjs'/,

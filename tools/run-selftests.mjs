@@ -133,7 +133,7 @@ export const SELFTEST_DECLARED_INPUTS = Object.freeze(Object.fromEntries([
   'tools/selftest-inputs.mjs', 'tools/id-list.mjs', 'tools/browser-id-chunks.mjs', 'tools/browser-id-caps.mjs',
   // arch-16 (T-graph-2): the graph resolves named inputs with the one resolver, resolveInputPath
   'tools/static-import-closure.mjs',
-  'tools/browser-launch.mjs', 'tools/icons-page-public.mjs', 'tools/served-public.mjs', 'tools/gate-page-public.mjs',
+  'tools/browser-launch.mjs', 'tools/icons-page-public.mjs', 'tools/served-public.mjs',
   'tools/page-catalog-keys.mjs', 'tools/game-readiness.mjs',
   // 274: game-readiness writes the finished tutorial record its skip script seeds (TUTORIAL_FINISHED_RECORD)
   'src/ui/tutorial/tutorialRecord.ts',
@@ -141,8 +141,6 @@ export const SELFTEST_DECLARED_INPUTS = Object.freeze(Object.fromEntries([
   'tools/durable-paths.mjs',
   // 279: catalog-keys.selftest holds the string catalogs by name to the locale table (SUPPORTED_LOCALES)
   'src/ui/localePrefix.ts',
-  // arch-21 (T-tools-6): the chain's preflight reads the oracle pins (and the Barak source's, through its owner)
-  'tools/oracle-pins.mjs', 'tools/barak-source-openings.mjs', 'tools/contig-grid.mjs',
   // arch-22 (T-tools-7): the capture lock asks its backfill policy
   'tools/capture-backfill.mjs'])])));
 

@@ -125,7 +125,7 @@ leopard1 family.
 **At that time there was no usable oracle.** The leo1a4 photogrammetry scan was adjudicated
 RE-RIG-CLASS (fused 1.1M-vert blob, accessor-outlier crush — see the
 scan section below): it is NOT registered in any harness map and MUST
-NOT be. There is no docs/geometry-gate/leo1a5.json and no ledger row.
+NOT be. There is no docs/geometry-gate/leo1a5.json (deleted 2026-12-09) and no ledger row.
 **FALSE-0 LAW: never run the geometry gate against this id.** The bar
 is the VISUAL photo class + published dims + the §B battery + §B8.1
 proportion gates + 14-view self-shots (tools/tmp-ww2-photoclass),
@@ -333,7 +333,7 @@ final,final-yaw90}/.
 - Registration RESOLVES: `LEOPARD_PROFILES.leo1a5` → PROFILED_BUILDERS →
   BUILDERS override (tankFactory). Spec row modern2.ts dims 7.09/9.54/
   3.37/2.62 loads.
-- Gate print: NONE exists (no docs/geometry-gate/leo1a5.json, no ledger
+- Gate print: NONE exists (no docs/geometry-gate/leo1a5.json (deleted 2026-12-09), no ledger
   row) — the CORRECT state per this packet's FALSE-0 law; not a broken
   row; no gate was run against this id. The visual photoclass rig ×1 was
   the round baseline instead.

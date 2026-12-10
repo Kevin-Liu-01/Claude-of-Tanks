@@ -1,12 +1,11 @@
 import {isPhotoReference,photoEquipmentVerdict} from './photo-reference-policy.mjs';
 import {firstPartyConcept,conceptEquipmentVerdict} from './first-party-concept-policy.mjs';
-import {canonicalConfigurationPath} from './source-configuration-path.mjs';
 import { Matrix4, Vector3 } from 'three';
 import { carriesNoRoofWeapon, pinnedRoofWeaponCount } from '../src/vehicles/roofWeaponPolicy.ts';
 
-/** Source configuration decisions apply only to their hash-verified input.
- * Unregistered fleet vehicles retain the existing >=1 roof-MG requirement, except those whose real counterpart carries
- * no roof weapon (roofWeaponPolicy.ts), which must show none. */
+/** A photo reference or first-party concept sets its own roof-weapon count. Every other vehicle keeps the >=1 roof-MG
+ * requirement, except those whose real counterpart carries no roof weapon (roofWeaponPolicy.ts), which must show none,
+ * and those with a pinned count, held to it exactly. */
 export function roofEquipmentVerdict(id, census, configuration, sourceReceipt = null) {
   if (!census || !Number.isInteger(census.mg) || census.mg < 0
       || !Number.isInteger(census.invalidWeaponMarkers) || census.invalidWeaponMarkers !== 0) {
@@ -22,24 +21,14 @@ export function roofEquipmentVerdict(id, census, configuration, sourceReceipt = 
   // 2026-10-16 (226 gate): a listed vehicle's coaxial gun drawn as a fitting on the main gun's rig (the Puma's MG4) is
   // not a roof weapon: the listed vehicles are held to no ROOF gun (census.roofMg leaves gun-owned fittings out).
   // Owner 2026-11-12: the gate passes no configuration. A vehicle with a pinned count (roofWeaponPolicy.ts) is held to it
-  // exactly; the source-configuration branch below is the tank-generation tools' own (it hashes an outside model).
-  const pinned = configuration ? null : pinnedRoofWeaponCount(id);
+  // exactly. Source-model configurations retired 2026-12-09 with the model files: one passed here cannot set a count.
+  if (configuration) return { passed: false, reason: 'Source-model configurations are retired' };
+  const pinned = pinnedRoofWeaponCount(id);
   if (pinned !== null) return { passed: census.mg === pinned, required: pinned, observed: census.mg };
-  if (!configuration) return carriesNoRoofWeapon(id)
+  return carriesNoRoofWeapon(id)
     ? { passed: (census.roofMg ?? census.mg) === 0, required: '0 (no roof weapon on the real vehicle)',
       observed: census.roofMg ?? census.mg }
     : { passed: census.mg >= 1, required: '>=1', observed: census.mg };
-  const required = configuration.roofMachineGuns;
-  if (configuration.id !== id || sourceReceipt?.id !== id
-      || configuration.source?.path !== canonicalConfigurationPath(id)
-      || !/^[a-f0-9]{64}$/.test(configuration.source?.sha256 ?? '')
-      || sourceReceipt?.verified !== true
-      || sourceReceipt?.path !== configuration.source?.path
-      || sourceReceipt?.sha256 !== configuration.source?.sha256
-      || !Number.isInteger(required) || required < 0) {
-    return { passed: false, reason: 'Source configuration is unavailable or changed' };
-  }
-  return { passed: census.mg === required, required, observed: census.mg };
 }
 
 /** A group label is insufficient: a counted roof fitting must contain real

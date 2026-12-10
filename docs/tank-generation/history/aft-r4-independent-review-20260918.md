@@ -54,7 +54,7 @@ All fourteen original PNG SHA-256 values were recomputed and match `hashes.json`
 | `src/vehicles/profiles/aft10X.ts` | `be4fe83245d0139e36e8ff5abd43c3f53172a51f13e945f8bd8a2a502abaf901` |
 | `src/vehicles/tankFactoryCore.ts` | `22598a957e95b159fe56e9a3f9e7ec5bf4d609534b8bd120b1f0610ebbc183e3` |
 | `src/vehicles/appearanceAudit.ts` | `d16d224a4b17d8a2ef0c24e92049202fd25237cfdcb983b803bfd6f9335a7746` |
-| `tools/visual-evaluator-page.html` | `fdafc503fd38c1c437dcaf1470fbd403d0275d2ba7a2761da707cdc60c10030e` |
+| `tools/visual-evaluator-page.html` (deleted 2026-12-09) | `fdafc503fd38c1c437dcaf1470fbd403d0275d2ba7a2761da707cdc60c10030e` |
 | Original `report.json` | `07b89dc916126e42318e722ca62ecd004be4fb4d9f91a7e56d026b8b5e8dfaef` |
 
 | Actually viewed original | SHA-256 |

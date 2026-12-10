@@ -151,7 +151,7 @@ recorded track ramps start at the old contact pins; the owner-directed
 wrap deviates from them by design. The release check ran on the eight passing ids; its fidelity
 step put kf51_x's `component.turret.right` at 91.8 (92.8 at 88f235a41, 97.6 overall either way —
 the wrap shifts the right-view registration), recorded as a fleet bar in
-`tools/west-x-reference-overrides.ts` per the owner-directed-change rule.
+`tools/west-x-reference-overrides.ts` (deleted 2026-12-09) per the owner-directed-change rule.
 
 ### Mobile and boot (outside QA at 390×844)
 

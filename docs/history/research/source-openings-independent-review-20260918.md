@@ -4,7 +4,7 @@ Scope: read-only review of the integrated policy, source/native ray collector, f
 
 ## P1 — invisible faces become valid stock
 
-`tools/source-opening-check.mjs:24–30` replaces a mesh’s materials with one visible FrontSide material whenever they are not all colorWrite:false. It does not preserve material.visible=false, transparent opacity0, or individual colorWrite:false groups. The resulting ray can certify an invisible ledge/web as finite supporting stock.
+`tools/source-opening-check.mjs:24–30` (deleted 2026-12-09) replaces a mesh’s materials with one visible FrontSide material whenever they are not all colorWrite:false. It does not preserve material.visible=false, transparent opacity0, or individual colorWrite:false groups. The resulting ray can certify an invisible ledge/web as finite supporting stock.
 
 I extracted the exact current setup/cast function text unchanged and applied it to four small closed-box fixtures. The ordinary visible control hits as expected; **all three invisible cases also hit** at `[0,0.05000000074505806,0]`: hidden material, zero-opacity transparent material, and the invisible top group of a mixed-material box. Receipt: `.qa-dev/tank-run/approved-policy/independent-opening-visibility-repro.json`.
 
@@ -12,7 +12,7 @@ Preserve original per-face material eligibility during FrontSide probing, or con
 
 ## P2 — malformed physical guard receipts can pass the pure verdict
 
-`tools/source-openings-policy.mjs:32–39` validates exact guard keys, uniqueness, source/native owner order and passed booleans, but does not validate the actual point or compare it with the corresponding witness. The committed positive selftest deliberately has no points. A receipt with missing/null/NaN/wrong-depth stock points can therefore retain passed:true and be accepted.
+`tools/source-openings-policy.mjs:32–39` (deleted 2026-12-09) validates exact guard keys, uniqueness, source/native owner order and passed booleans, but does not validate the actual point or compare it with the corresponding witness. The committed positive selftest deliberately has no points. A receipt with missing/null/NaN/wrong-depth stock points can therefore retain passed:true and be accepted.
 
 The current live collector computes passed flags from its rays in the same invocation, so this is a pure-API/receipt weakness rather than a demonstrated current standard CLI false pass. Derive acceptance from the keyed witness plus finite point/mesh fields; air should have an explicitly absent hit and stock should have the actual finite first hit within the recipe tolerance. Add malformed and wrong-depth negatives. Keep exact keys and both owners.
 

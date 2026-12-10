@@ -50,7 +50,7 @@ This is an independent source-backed X build. Preserve every existing vehicle, e
 - Canonical local oracle: the `fv510_milan_x_source` model.
 - Canonical SHA-256: `e568badc436980b9f2b718db9786120fcc7527b7fe6465c3efa66889fa208c04`.
 - Registration: identity signed axes [X,Y,Z], right handed, uniform scale 1, translation [0,0.005,0] m. Longitudinal and lateral source datums are unchanged. The source gun points +Z.
-- Preparation: `node tools/source-x-oracle.mjs --prepare=the `fv510_warrior_milan_war_thunder` model --recipe=.qa-dev/tank-run/british-us-source/fv510_milan_x-recipe.json --report=.qa-dev/tank-run/british-us-source/fv510_milan_x-registration.json`, through the capture queue.
+- Preparation: `node tools/source-x-oracle.mjs --prepare=the ` (deleted 2026-12-09)fv510_warrior_milan_war_thunder` model --recipe=.qa-dev/tank-run/british-us-source/fv510_milan_x-recipe.json --report=.qa-dev/tank-run/british-us-source/fv510_milan_x-registration.json`, through the capture queue.
 - Ground: chosen from the native track contact floor, independently of candidate geometry. Every source mesh is retained, including underbody defects.
 - Authored turret yaw center: [0.175, 1.965, -0.42] m; gun pivot: [0.114, 2.23, 0.7] m; muzzle Z = 3.0793 m. These are source-study construction datums, not recovered source rig bones.
 - Source ownership: generic mesh names and unrigged exports; no honest independent hull/turret/gun masks have yet been established. Use whole-source comparison.
@@ -113,7 +113,7 @@ The source's real slat/recess air must stay open. Main armor remains continuous 
 
 ### Registered fidelity round 1
 
-Official tool: `node tools/procedural-fidelity.mjs --ids=fv510_milan_x,griffin50_x,ajax_x --check --board --neutral-board`, through the existing capture queue. Exit 1; 0/3 pass. Evidence retained at `.qa-dev/tank-run/british-us-source/fidelity-round1.json` and `fv510_milan_x-round1.png`. Registration passed with no normalization or source omissions.
+Official tool: `node tools/procedural-fidelity.mjs --ids=fv510_milan_x,griffin50_x,ajax_x --check --board --neutral-board` (deleted 2026-12-09), through the existing capture queue. Exit 1; 0/3 pass. Evidence retained at `.qa-dev/tank-run/british-us-source/fidelity-round1.json` and `fv510_milan_x-round1.png`. Registration passed with no normalization or source omissions.
 
 | View | Score |
 | --- | ---: |

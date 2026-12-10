@@ -18,7 +18,7 @@ Method (false-0 law respected — probe first, gate only renderers):
    antenna-robust body extents (gate's 12%-thickness column rule) on side-view
    masks of BOTH models, vs published dims.
 4. Gate baseline: ALL 13 probe-rendered, so all 13 batched into one
-   `node tools/geometry-gate.mjs --ids=...` run (ledger + per-id jsons
+   `node tools/geometry-gate.mjs --ids=...` (deleted 2026-12-09) run (ledger + per-id jsons
    refreshed against today's tree).
 
 RESULT HEADLINE: every reference loads, swaps, rig-splits and articulates

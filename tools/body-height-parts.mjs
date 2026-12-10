@@ -23,7 +23,7 @@
 // own roofFittingNodes pattern, so a gun-less oracle compares like for like. A node named ammo* (War Thunder's ammo_NN,
 // a print's ammo_5, a source's ammo2 or ammobelt) goes with a roof gun the oracle names when it touches it (AMMO_TOUCH_M),
 // as the build's ammunition rides in its gun's fitting; a box or rack anywhere else, or beside the coaxial mg_twin, stays
-// body. A fused source names its roof gun by registered boxes in its certified frame (tools/fused-roof-gun-boxes.mjs):
+// body. A fused source names its roof gun by registered boxes in its certified frame:
 // the triangles with all three corners in them leave its body; whips it fuses into a mesh it names by antenna boxes, and
 // those leave every height, as the build's antenna spans do. An oracle comparison drops a kind of roof
 // fitting (antennas, roof weapons) only where the oracle names that kind (pairedRoofFittings): a source that fuses its
@@ -33,7 +33,7 @@
 // whole, a merged bucket's span by its stowageRanges) or the source names them (ORACLE_STOWAGE_NODES) or boxes them
 // (FUSED_STOWAGE_BOXES: per source, named nodes and boxes within named nodes); the score's ruler stays the whole source
 // (stowageParts).
-// Imported by tools/procedural-fidelity.html (the browser gate) and tools/body-height-parts.selftest.mjs.
+// Imported by tools/icons-page.html, tools/whip-rods.mjs and the profiles' body-height receipts.
 import { Box3, Matrix4, Vector3 } from 'three';
 
 /** Fitting types that are roof fittings; the antenna ones never count toward any height. A commander's sight tower over

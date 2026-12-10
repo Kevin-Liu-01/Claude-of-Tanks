@@ -175,12 +175,12 @@ VERDICT unchanged from r6: this print corroborates STRUCTURE (post-repair)
 but its +16%/+27% stature makes every curve row a certified-cap row; do not
 chase curves into the build (published dims sovereign).
 
-**r7 update (edge-on prism law, docs/GEOMETRY-GATE.md):** loftHull now subdivides at <=0.36 m and full-length fender/shelf/skirt-lip prisms are authored segmented, so station slices see real cross-section faces. State: hullCurves 51.4 / wholeCurves 0 / turretCurves 0 / stations 8.6 / dims 100 / floaters 100. (hullCurves recovered to 51.4, stations 8.6 — the barrel/plate cover cap (side cover ~18%) still bounds hull ~70 and whole/turret ~0-30; mesh surgery ask stands.)
+**r7 update (edge-on prism law, docs/GEOMETRY-GATE.md (deleted 2026-12-09)):** loftHull now subdivides at <=0.36 m and full-length fender/shelf/skirt-lip prisms are authored segmented, so station slices see real cross-section faces. State: hullCurves 51.4 / wholeCurves 0 / turretCurves 0 / stations 8.6 / dims 100 / floaters 100. (hullCurves recovered to 51.4, stations 8.6 — the barrel/plate cover cap (side cover ~18%) still bounds hull ~70 and whole/turret ~0-30; mesh surgery ask stands.)
 
 
 ## BATCH-12 VERTEX NORMALIZATION + VERTEX ROUND (2026-08-01, owner ruling b522c34)
 
-Direct vertex analysis is now sanctioned (docs/GEOMETRY-GATE.md "Reference-model
+Direct vertex analysis is now sanctioned (docs/GEOMETRY-GATE.md (deleted 2026-12-09) "Reference-model
 usage"). Toolchain: tools/vertex-extract.mjs (gate-frame vertex measurement:
 loader registration + safeScale + flip replicated; triangle-raster silhouettes,
 14 gate stations, landmarks, dims replica, orientation + interpenetration

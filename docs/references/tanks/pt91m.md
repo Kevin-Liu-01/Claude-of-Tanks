@@ -198,12 +198,12 @@ Repair queue ask: re-parent baked barrels to gun nodes and strip the
 shadow plates from the t-series TurretMesh/hull meshes (mesh-level surgery
 beyond the rigid-transform queue); t72bu is unusable as an oracle until then.
 
-**r7 update (edge-on prism law, docs/GEOMETRY-GATE.md):** loftHull now subdivides at <=0.36 m and full-length fender/shelf/skirt-lip prisms are authored segmented, so station slices see real cross-section faces. State: hullCurves 44.3 / wholeCurves 23.8 / turretCurves 24.6 / stations 15.7 / dims 95.5 / floaters 100.
+**r7 update (edge-on prism law, docs/GEOMETRY-GATE.md (deleted 2026-12-09)):** loftHull now subdivides at <=0.36 m and full-length fender/shelf/skirt-lip prisms are authored segmented, so station slices see real cross-section faces. State: hullCurves 44.3 / wholeCurves 23.8 / turretCurves 24.6 / stations 15.7 / dims 95.5 / floaters 100.
 
 
 ## BATCH-12 VERTEX NORMALIZATION + VERTEX ROUND (2026-08-01, owner ruling b522c34)
 
-Direct vertex analysis is now sanctioned (docs/GEOMETRY-GATE.md "Reference-model
+Direct vertex analysis is now sanctioned (docs/GEOMETRY-GATE.md (deleted 2026-12-09) "Reference-model
 usage"). Toolchain: tools/vertex-extract.mjs (gate-frame vertex measurement:
 loader registration + safeScale + flip replicated; triangle-raster silhouettes,
 14 gate stations, landmarks, dims replica, orientation + interpenetration

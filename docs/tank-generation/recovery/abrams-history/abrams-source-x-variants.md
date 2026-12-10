@@ -61,18 +61,18 @@ claim its geometry follows this supplied source.
 - `tools/leopard-source-study.py` and the Revolution wrapper provide offline
   scalar/section studies and matched orthographic views. Reuse the measurement
   machinery, **not** Revolution's historical nonuniform/piecewise source fit.
-- `tools/reference-glb-loader.ts` supports complete node/follower ownership and
+- `tools/reference-glb-loader.ts` (deleted 2026-12-09) supports complete node/follower ownership and
   explicit source-world `pivot`/`gunPivot`. Its optional `sourceWorldSha256`
   registration now verifies the canonical GLB bytes before loading and bypasses
   pathological centering and width normalization for that verified metre frame.
   The unpinned legacy path still normalizes; a page-only certificate is not a
   substitute for this loader-side hash check.
-- `tools/source-world-registration.mjs` provides hash/identity-root/pivot checks;
+- `tools/source-world-registration.mjs` (deleted 2026-12-09) provides hash/identity-root/pivot checks;
   `tools/reference-gun-pivot.selftest.mjs` demonstrates unchanged neutral source
   vertices while correcting a zero-origin gun node's pitch axis.
 - `tools/section-slab-bounds.mjs` supplies actual triangle/slab intersections;
-  `tools/source-slab-study.mjs` is an existing CPU diagnostic usage example.
-- `tools/procedural-fidelity.mjs`/`.html` and `tools/geometry-gate.mjs` provide
+  `tools/source-slab-study.mjs` (deleted 2026-12-09) is an existing CPU diagnostic usage example.
+- `tools/procedural-fidelity.mjs` (deleted 2026-12-09)/`.html` and `tools/geometry-gate.mjs` (deleted 2026-12-09) provide
   matched whole/component views and curve diagnostics. Enable semantic component
   checks only where the complete source owners are defensible. Do not carve
   selected triangles out of a fused turret/mantlet to manufacture a gun score.

@@ -129,7 +129,7 @@ clamp + pintle/prow/rear-face fixes recovered hullLengthM/heightM),
 hull/whole 0-9 (capped, registration-polluted), floaters 100.
 
 ## 2026-08-01 addendum — edge-on prism law applied (orchestrator broadcast)
-Per the fleet mechanism in docs/GEOMETRY-GATE.md (russia r7c): long thin
+Per the fleet mechanism in docs/GEOMETRY-GATE.md (deleted 2026-12-09) (russia r7c): long thin
 axis-aligned prisms present only end caps to the clipped station cameras.
 Applied here: skirt panels carry two interior flush ribs per panel (shared
 abramsHull, whole family), and every longitudinal strip is segmented into

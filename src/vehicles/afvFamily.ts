@@ -339,7 +339,7 @@ const AFV_FAMILY_SPECS: Record<string, FleetTankSpec> = {
     // buildBradley base (silhouette* rows are that base's honest-measured
     // values; re-trued against the hybrid build at gate time).
     // 2026-11-06 (270, Main: "The spec describes what we build"): silhouetteHeightM 3.05 -> 3.41, the drawn height as the
-    // gate's dims row measures it (procedural-fidelity.html heightM: body top 3.4098 to roof-fittings top 3.4177 at the
+    // gate's dims row measured it (the retired fidelity page's heightM: body top 3.4098 to roof-fittings top 3.4177 at the
     // gate's width fit). The 269 A3 turret and the owner's order of 2026-11-05 ("make the m3a3 special by having a munch of
     // extra optics tech and a launcher aonn its other sdie and a bunch of extra boxes") raised it: the LRAS3-pattern
     // sensor head over the gunner's hatch, the camera pods and the rear-corner posts stand over the 3.05 m roof line.

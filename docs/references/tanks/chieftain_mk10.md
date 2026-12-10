@@ -11,7 +11,7 @@ big raised front idler.
 
 ## ORACLE STATE (2026-08-07, base-21 scaffold round)
 **NO reference oracle.** MODEL_SOURCE has no glb row, there is no
-docs/geometry-gate/chieftain_mk10.json and no ledger row.
+docs/geometry-gate/chieftain_mk10.json (deleted 2026-12-09) and no ledger row.
 **FALSE-0 LAW: never run the geometry gate against this id** — a broken
 registration would write a false-0 ledger row and tax every fleet run.
 The bar is the VISUAL photo class + published dims + the §B battery +
