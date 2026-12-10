@@ -119,7 +119,7 @@ for (const route of PUBLIC_ROUTE_RECORDS.filter((record) => record.id === 'docs'
       if (!node || typeof node !== 'object') return;
       for (const [key, value] of Object.entries(node)) {
         if ((key === 'name' || key === 'headline') && typeof value === 'string' && !/[一-鿿]/.test(value)
-          && !['Claude of Tanks', 'Kevin B. Liu'].includes(value)) english.push(`${key} "${value}"`);
+          && !['Claude of Tanks', 'Kevin B. Liu', 'Kevin Liu'].includes(value)) english.push(`${key} "${value}"`);
         else visit(value);
       }
     };
@@ -138,7 +138,7 @@ for (const route of PUBLIC_ROUTE_RECORDS.filter((record) => record.id === 'home'
       if (!node || typeof node !== 'object') return;
       for (const [key, value] of Object.entries(node)) {
         if (key === 'name' && typeof value === 'string' && !/[一-鿿]/.test(value)
-          && !['Claude of Tanks', 'Kevin B. Liu'].includes(value)) english.push(`name "${value}"`);
+          && !['Claude of Tanks', 'Kevin B. Liu', 'Kevin Liu'].includes(value)) english.push(`name "${value}"`);
         else visit(value);
       }
     };
