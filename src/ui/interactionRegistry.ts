@@ -239,7 +239,6 @@ export const INTERACTION_EXEMPT: readonly InteractionExempt[] = Object.freeze([
   { owner: 'src/pad/padPage.ts', mark: 'bespoke:dataset.lit', reason: "the phone controller's scope and lock keys (pad-controls-274) light their own state as the desktop reports it (the scope in, a target held): two toggles read back, not a set" },
   { owner: 'src/pad/padPage.ts', mark: 'bespoke:slot===next.slot', reason: "the phone controller's ammunition keys press the shell actions (the keyboard's 1 to 3); the mark is the desktop's current slot read back: a readout, the choice is the game's" },
   { owner: 'src/ui/endScreen.ts', mark: 'bespoke:dataset.reportView', reason: "the report's Personal and Teams tabs: navigation, not a choice" },
-  { owner: 'src/ui/touchControls.ts', mark: 'bespoke:freeLookPointer===null||!!input.getState', reason: "the touch kit's free look button (mobile-controls-283) shows the freeLook action's own held or latched state: a toggle, not a set" },
   { owner: 'src/ui/hud.ts', mark: "bespoke:action==='roofGun'", reason: "the systems row's roof gun and lights show their own on state: toggles, not a set" },
   { owner: 'src/gallery/damageWorkbench.ts', mark: "bespoke:action==='hitboxes'", reason: 'the Hitboxes and Probe tools show their own on state: toggles, not a set' },
   { owner: STUDIO, mark: 'bespoke:light.override?.sunElevationDeg', reason: "the sun elevation's Auto chip shows whether the map's own elevation holds: a toggle" },

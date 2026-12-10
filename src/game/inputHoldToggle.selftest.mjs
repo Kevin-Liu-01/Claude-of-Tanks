@@ -156,7 +156,7 @@ try {
   const NOT_HOLDS = {
     'src/ui/components/hoverTip.ts': 'the kit\'s hover tip: a touch hold shows a control\'s name and ends its own press, never an action',
     'src/ui/hud.ts': 'Tab rosters (a HOLD_ACTIONS member) and the roster lists keeping keys from the game while focused',
-    'src/ui/touchControls.ts': 'drive stick and aim pad (analog drags), the fire button (drag-to-aim, then the input layer\'s fire), the climb button (the handbrake action), the free-look button (the freeLook hold action, pressVirtual: its toggle lives in the input layer), tap buttons',
+    'src/ui/touchControls.ts': 'drive stick and aim pad (analog drags), the fire button (drag-to-aim, then the input layer\'s fire), the climb button (the handbrake action), tap buttons',
     'src/ui/settings.ts': 'rebind capture: a tap cancels and holding Esc binds Escape itself (a capture gesture, not an action)',
     'src/ui/hudEditor.ts': 'dragging a HUD element',
     'src/ui/garage.ts': 'dragging the roster strip',

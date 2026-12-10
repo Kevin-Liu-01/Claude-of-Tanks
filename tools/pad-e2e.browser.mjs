@@ -223,15 +223,6 @@ try {
     await phone.$$eval('.pad-shell:not([hidden])', (buttons) => buttons.map((b) => `${b.getAttribute('aria-label')}${b.getAttribute('aria-pressed') === 'true' ? ' (current)' : ''}`).join('; ')));
   await phone.waitForFunction(() => !!document.querySelector('[data-id="autoAim"]'), { timeout: 5000 }).catch(() => {});
   check('the sight\'s lock key is on the phone in a solo battle', await phone.evaluate(() => !!document.querySelector('[data-id="autoAim"]')));
-  // (mobile-controls-283 L3; Kevin: "we dont need this whole top row right?") a healthy direct link shows no chip: the
-  // chip shows only on a relayed, slow (over 150 ms round trip), re-linking or lost link
-  const healthy = await phone.evaluate(() => {
-    const chip = document.querySelector('.pad-link');
-    return { shown: !!chip?.checkVisibility({ checkVisibilityCSS: true }), text: chip?.textContent ?? '', rtt: window.__COT_PAD_PHONE.rttMs };
-  });
-  const slowNow = healthy.rtt !== null && healthy.rtt > 150;
-  check('a healthy direct link shows no chip (a slow one shows its own)', slowNow ? healthy.shown : !healthy.shown,
-    `chip ${healthy.shown ? `"${healthy.text}"` : 'absent'}, round trip ${healthy.rtt === null ? 'not yet measured' : `${Math.round(healthy.rtt)} ms`}`);
   report.step = 'guide';
   // the first battle names the controls over the live panel, and the thumbs work through it
   await phone.bringToFront();
@@ -669,12 +660,6 @@ try {
     check('the relay carries the stick', relaySteer < -0.5, `steer ${relaySteer.toFixed(3)}`);
   }
   await phone.screenshot({ path: resolve(outDir, 'phone-live-relay.png') });
-  // (L3) the relay is a degraded link: its chip shows, its dot amber
-  const relayChip = await phone.evaluate(() => {
-    const chip = document.querySelector('.pad-link');
-    return { shown: !!chip?.checkVisibility({ checkVisibilityCSS: true }), tone: chip?.dataset.tone ?? '', text: chip?.textContent ?? '' };
-  });
-  check('a relayed link shows its chip, amber', relayChip.shown && relayChip.tone === 'warn', `"${relayChip.text}" tone ${relayChip.tone || 'none'}`);
 
   report.step = 'desktop reload';
   // a reload of the desktop tab mid-pairing: the tab kept its resume token, so the game's boot resumes the same pairing
@@ -683,12 +668,6 @@ try {
   await desktop.reload({ waitUntil: 'domcontentloaded', timeout: 240_000 });
   await phone.waitForFunction((away) => window.__COT_PAD_PHONE?.state === away, { timeout: 30_000 }, PAD_PHONE_STATE.away).catch(() => {});
   const phoneSawAway = await phone.evaluate(() => document.querySelector('.pad-link')?.textContent ?? '');
-  // (L3) the forced drop: the desktop gone, the phone shows the chip
-  const awayChip = await phone.evaluate(() => {
-    const chip = document.querySelector('.pad-link');
-    return { shown: !!chip?.checkVisibility({ checkVisibilityCSS: true }), tone: chip?.dataset.tone ?? '' };
-  });
-  check('a dropped link shows its chip, amber', awayChip.shown && awayChip.tone === 'warn', `"${phoneSawAway}" tone ${awayChip.tone || 'none'}`);
   await desktop.waitForFunction((live) => window.__COT_PAD?.state === live, { timeout: 240_000, polling: 500 }, PAD_LINK_STATE.live).catch(() => {});
   await phone.waitForFunction((live) => window.__COT_PAD_PHONE?.state === live, { timeout: 30_000 }, PAD_PHONE_STATE.live).catch(() => {});
   const resumed = { desktop: await desktop.evaluate(() => window.__COT_PAD?.state ?? 'none'), phone: await phone.evaluate(() => window.__COT_PAD_PHONE?.state) };

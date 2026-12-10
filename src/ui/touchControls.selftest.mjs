@@ -179,13 +179,10 @@ console.log('touchControls hybrid fire and toolbar tap selftest passed');
   try {
     const aims = [];
     const moves = [];
-    const held = new Set();
     const input = { isTouchLayout: () => true, setVirtualMove: (x, y) => moves.push([x, y]), addVirtualAim: (dx, dy) => aims.push([dx, dy]),
-      tapVirtual() {}, pressVirtual: (a) => held.add(a), releaseVirtual: (a) => held.delete(a), getState: () => ({ freeLook: held.has('freeLook') }),
-      setVirtualFire() {}, labelFor: () => '', getBinding: () => null };
+      tapVirtual() {}, pressVirtual() {}, releaseVirtual() {}, setVirtualFire() {}, labelFor: () => '', getBinding: () => null };
     const busHandlers = new Map();
-    const emitted = [];
-    const bus = { on: (name, fn) => { busHandlers.set(name, [...(busHandlers.get(name) ?? []), fn]); return () => {}; }, emit: (name) => emitted.push(name) };
+    const bus = { on: (name, fn) => { busHandlers.set(name, [...(busHandlers.get(name) ?? []), fn]); return () => {}; }, emit() {} };
     const controls = createTouchControls({ input, bus, isBattleActive: () => true });
     const joy = controls.root.querySelector('.joy');
     const aimLayer = appended.find((node) => node !== controls.root);
@@ -195,12 +192,6 @@ console.log('touchControls hybrid fire and toolbar tap selftest passed');
     fire(aimPad, 'pointerdown', { pointerId: 2, clientX: 400, clientY: 200 });
     fire(aimPad, 'pointermove', { pointerId: 2, clientX: 410, clientY: 200 });
     assert.equal(aims.length, 1, 'the aiming thumb aims while the driving thumb drives');
-    // mobile-controls-283 (Kevin 2026-12-08: a swipe right turns the view right, as a trackpad does): the look drag
-    // enters as the mouse's own delta, the finger's way
-    assert.ok(aims[0][0] > 0 && aims[0][1] === 0, `a rightward look drag enters as a rightward delta (${aims[0]})`);
-    fire(aimPad, 'pointermove', { pointerId: 2, clientX: 410, clientY: 190 });
-    assert.ok(aims.at(-1)[0] === 0 && aims.at(-1)[1] < 0, `an upward look drag enters as an upward delta (${aims.at(-1)})`);
-    aims.length = 1;
     fire(joy, 'pointerup', { pointerId: 1 });
     assert.deepEqual(moves.at(-1), [0, 0], 'lifting the driving thumb stops the drive');
     fire(aimPad, 'pointermove', { pointerId: 2, clientX: 430, clientY: 210 });
@@ -221,32 +212,8 @@ console.log('touchControls hybrid fire and toolbar tap selftest passed');
     if (mobile) setMobilePresetName(other); else setPresetName(other);
     fire(globalThis.window, 'resize');
     assert.notEqual(chip.textContent, shown, `the graphics chip follows the preset changed elsewhere (${shown} -> ${chip.textContent})`);
-    // mobile-controls-283: a phone's lights live in the toolbar fold. The button shows what the HUD's tile says
-    // (hud:lights) and raises the tile's own event
-    const lights = controls.root.querySelector('.quick.lights');
-    for (const fn of busHandlers.get('hud:lights') ?? []) fn({ fitted: true, on: true });
-    assert.equal(lights.hidden, false, 'a tank with lights shows the fold\'s lights button');
-    assert.equal(lights.getAttribute('aria-pressed'), 'true', 'and it reads pressed while they are on');
-    fire(lights, 'pointerdown', { pointerId: 9 });
-    fire(lights, 'pointerup', { pointerId: 9 });
-    assert.ok(emitted.includes('ui:lightsToggle'), `a tap switches the lights (${emitted})`);
-    for (const fn of busHandlers.get('hud:lights') ?? []) fn({ fitted: false, on: false });
-    assert.equal(lights.hidden, true, 'a tank without lights hides it');
-    // mobile-controls-283 (Kevin 2026-12-08: "yes add a free look button for touch"): the button holds the freeLook
-    // action while its finger stays down, shows it pressed, and lets go on the lift or a blur
-    const freeLook = controls.root.querySelector('.freelook');
-    assert.ok(freeLook, 'the kit has a free look button');
-    fire(freeLook, 'pointerdown', { pointerId: 11 });
-    assert.ok(held.has('freeLook') && freeLook.getAttribute('aria-pressed') === 'true', 'a press holds free look and shows it');
-    fire(freeLook, 'pointerup', { pointerId: 12 });
-    assert.ok(held.has('freeLook'), 'another finger\'s lift does not let it go');
-    fire(freeLook, 'pointerup', { pointerId: 11 });
-    assert.ok(!held.has('freeLook') && freeLook.getAttribute('aria-pressed') === 'false', 'its own lift lets go');
-    fire(freeLook, 'pointerdown', { pointerId: 13 });
-    fire(globalThis.window, 'blur');
-    assert.ok(!held.has('freeLook'), 'a blur lets go of free look');
   } finally {
     for (const [key, value] of Object.entries(previous)) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; }
   }
 }
-console.log('touchControls.selftest: two-thumb release, blur release, the graphics chip refresh, the fold\'s lights and free look\'s hold passed');
+console.log('touchControls.selftest: two-thumb release, blur release and the graphics chip refresh passed');

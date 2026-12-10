@@ -123,13 +123,9 @@ sits on a mono counter. Every control moves by transform alone and shows a press
 it is laid out in five fixed zones, the same in every mode, so a thumb learns where things are once
 (`src/pad/padLayout.ts`):
 
-| LEFT special column | Left thumb | Right thumb | RIGHT special column |
-|---|---|---|---|
-| survival, or the mode's holds | the stick (it floats to where the thumb lands) over the zone's whole height, Pause and Options in its top corner, a mode's hold key (Climb) under it | over the sight a row: the deck (the rounds, or the call-ins), folded away when the mode has none; under it the gunner's sight to drag in, FIRE in its collar, the scope, lock, look and zoom keys round FIRE | systems, or the mode's picks |
-
-Since mobile-controls-283 the deck no longer sits between the thumbs, so both pads are wider. The owner picked its place
-from stills on 2026-12-08: "lets do B except no brake and ammo is above the right joystick area not bottom". The deck
-is a row over the sight; the tank's Brake is gone (below).
+| LEFT special column | Left thumb | Deck (centre) | Right thumb | RIGHT special column |
+|---|---|---|---|---|
+| survival, or the mode's holds | the stick (it floats to where the thumb lands) and its hold key | the rounds, or the call-ins | the gunner's sight to drag in, FIRE in its collar, the scope, look and zoom keys | systems, or the mode's picks |
 
 The phone's own battle HUD (mobile-hud-274) keeps the same sides: survival on the left edge, systems on the right.
 
@@ -145,34 +141,10 @@ The phone's own battle HUD (mobile-hud-274) keeps the same sides: survival on th
   aiming shouldnt be be a joystick. it should just be touchscreen like before that was better"), so 278 restores this
   drag and keeps the drive stick as it is.
 - FIRE sits in its turned collar; the ring around it fills as the gun loads, and the button lights red when it is ready.
-- The sight's keys (mobile-controls-283) sit on an arc round FIRE (`padLayout.ts` `padGunSeats`, the battle touch
-  layout's `arcSeats`): the first straight over FIRE, then toward the sight's middle and round under it, nearest first:
-  the scope, the lock, the look, the zoom. The reticle stands in the sight's free part, sized to it, and shows none on a
-  sight too small for one (a small phone with the zoom keys too). Mirrored for a left hand.
-- Every key's and FIRE's hit box is larger than its drawing, by the battle touch layout's one router
-  (`src/ui/touchHitAreas.ts`, docs/MOBILE-CONTROLS.md): 8 px each side and 56 px at least, a touch outside every face
-  going to the nearest centre. FIRE's collar is FIRE's, a touch in the gap between two column keys goes to the nearer, and
-  a touch deeper in the sight still aims.
 - The rounds are illuminated keys, the loaded one's lamp lit, its count on a drum that rolls one on when a round is
   spent. The consumables are guarded switches: the red cover lifts while the thumb is on the key.
-- No top strip (mobile-controls-283: the owner asked "we dont need this whole top row right?"). The mode's name and the
-  speed are gone; the link speaks only when it is bad: a small amber chip at the top centre for a relayed, slow (a round
-  trip over 150 ms), linking or lost link, and on a couch seat its number. A healthy link shows nothing. Pause and Options
-  stand side by side in the drive pad's top outer corner, small 44 px keys with the same enlarged hit
-  box as every other key; a drag on the stick never starts on either, and nothing but FIRE and its keys stands in the
-  sight. A sight under 300 px tall (a notched phone's) takes FIRE's 100 px collar, so the reticle keeps its 88 px.
-- No Brake (mobile-controls-283; the owner: "no brake", then "Just drop it"). A tank or the binoculars stop by releasing
-  the stick (a coast) or pulling it against the motion (the full brake force, then reverse); the drive pad takes the
-  strip's height. What it costs: the handbrake's hill-hold. A stopped hull rolls back on grades past the coast's hold
-  (about 13-22° by weight class) unless the thumb keeps a little throttle on, as on the battle's touch HUD, which has no
-  brake either. Climb (the drone, Watch) keeps the strip.
-- Column and deck keys draw a narrow plate (56 px, 52 on a small phone), the glyph over a short word, centred in a cell
-  whose whole box is the hit target, so the keys look smaller while the hit areas are as large as before. Each key's
-  glyph wears its badge category's hue (`surface-badge`: repair, crew and fire for the consumables; firepower, recon,
-  mobility and protection for the systems), lifted to hold 3:1 on the plate; each shell type wears its own hue
-  (`pad-shellhue-*` in the `surface-pad` tokens), at least 24° of hue and 8 ΔE from the others and from every badge,
-  accent and danger hue, in each colour-vision view. The loaded round keeps its amber bar; red stays FIRE's and the
-  guards'.
+- The top strip: the link's lamp and round trip, the mode's name on its plate, the speed on a counter, the status line,
+  Pause and Menu.
 - Menu (a native modal, two columns so it fits the short side whole): the fire hand (a left-handed mirror of all five
   zones), vibration, the portrait turn (below), the guide, the aim speed, and the game screen's own panels (the minimap's
   zoom, the shot log, the network panel).
@@ -192,14 +164,14 @@ that mode out and nothing else, so no key is dead; a swap ticks the hands once, 
 | drive (forward/back/left/right) | stick | stick (the crew drives on) | stick = fly | none (it flies its orbit) | stick = move the camera | none | stick |
 | aim / look | sight | sight = lay the reticle | sight = look (the drone flies where it looks) | sight = lay the guns | sight = look | none | sight |
 | fire | FIRE (held = auto) | FIRE = CALL | none (the drone is the warhead) | FIRE (held = auto) | none | none | FIRE |
-| handbrake | none (283: release to coast, pull back to brake) | none | Climb (hold) | none | Climb (hold, left) | none | none |
+| handbrake | Brake (hold) | Brake | Climb (hold) | none | Climb (hold, left) | none | Brake |
 | reloadMagazine | Reload* (right) | none | none | none | Descend (hold, left) | none | Reload* |
 | sniperToggle | Scope (lit while in) | none: it would drop the view | none | never: it steps the zoom every frame it reads down | Boost (hold, left) | none | Scope |
-| zoomIn / zoomOut | on FIRE's arc while scoped | on FIRE's arc | none | on FIRE's arc | Slower / Faster | none | on FIRE's arc |
+| zoomIn / zoomOut | over FIRE while scoped | over FIRE | none | over FIRE | Slower / Faster | none | over FIRE |
 | freeLook | Look (hold) | none | none | none | none | none | Look |
 | shell1-3 | deck | none | none | deck (the guns) | none | none | deck |
 | consumable1-3, smoke, selfRight | left* | none | none | none | none | none | left* |
-| autoAim | on FIRE's arc*, lit while locked | none | none | none | right (lock the camera on a tank) | none | none |
+| autoAim | right*, lit while locked | none | none | none | right (lock the camera on a tank) | none | none |
 | strikeView | right* | Lower (right) | none | none | none | none | none |
 | the five call-ins | none | deck | none | none | none | none | none |
 | drone | right* (launch) | none | right: home | none | none | none | none |
@@ -258,7 +230,7 @@ Owner 2026-11-03: "a tutorial should show up on first phone pairing mode that u 
 shows it again once; an idle panel, as in Settings, has nothing to name, so it waits for the first battle) shows a ring on each zone and its name beside it over the live panel: the stick, drag to aim and flick to
 turn, tap to fire and drag to aim, the deck, and the two special columns. A ghost thumb strokes the stick and the
 sight. The thumbs work through it (no pointer events but Skip's); Skip, or ten seconds with the time
-running out under Skip, ends it; Options shows it again. Skip stands in the link chip's place at the top centre while the guide shows. The marks are placed in the frame's own layout, so they turn
+running out under Skip, ends it; Options shows it again. Skip stands on the top strip, where the status line gives way to it while the guide shows. The marks are placed in the frame's own layout, so they turn
 with it, and each name takes the first side with room, clear of the other controls and names.
 
 The game screen shows the same guide at the same time (owner 2026-11-03: "the tutorial should open on game screen and
@@ -367,8 +339,7 @@ a battle, while paused and while its tab is hidden (the pause button still works
   itself after ten seconds (timed where each screen saw it go), Options shows it again on both, and Skip on either side ends it on both), the lock key, a shot felt once (the trigger's kick, the battle's cue for it adding none), a drag
   on the sight turning the drawn view by the drag's distance (a 120 px drag twice a 60 px one, the phone's aim total the
   drag at 1x) and a finger held still after it turning nothing (an aim stick fails both), a thumb near the drive square's
-  far corner bringing the stick's well under it, a thumb on fire dragging to aim while the gun loads, the loaded buzz,
-  and the link chip: none on a healthy direct link, amber on a relayed one and on a dropped one.
+  far corner bringing the stick's well under it, a thumb on fire dragging to aim while the gun loads, and the loaded buzz.
 - `src/pad/padCues.selftest.mjs`: which events are whose cues, the cue on the wire, every buzz's pattern and ticks.
 - iOS Simulator for the pad page (266, the tilt build): two-finger presses against a Node desktop that logs every input
   (`desk.mjs` in that lane's evidence folder), zoom, backgrounding and the desktop vanishing; a real phone on the preview

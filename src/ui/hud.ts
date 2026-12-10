@@ -3189,7 +3189,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   reloadButton.dataset.tip=t(vehicleAction('reload').help);reloadButton.setAttribute('aria-label',t(vehicleAction('reload').label));
   const reloadLabel=requireElement<HTMLElement>(reloadButton,'.sl'),reloadKey=requireElement<HTMLElement>(reloadButton,'.sk');
   bindControl(reloadButton, () => { if (!reloadButton.hidden && !reloadButton.disabled) bus.emit('ui:magazineReload', {}); });
-  let defaultLightsOn=false, lightsSaid='';
+  let defaultLightsOn=false;
   bus.on('auxiliary:defaultLights',payload=>{defaultLightsOn=!!(payload as {on:boolean}).on;});
   const auxiliaryButtons = (['smoke','lights','roofGun'] as const).map(action=>{
     const button=el('button','cot-auxiliary',controlsRow);button.type='button';button.hidden=true;
@@ -3310,8 +3310,6 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
       const active=action==='roofGun'?roof!=='off':action==='lights'?(state?.lights===1 || (state?.lights!==0 && defaultLightsOn)):false;
       button.classList.toggle('active',active);
       if(action!=='smoke')setAttr(button,'aria-pressed',String(active));
-      // (mobile-controls-283) a phone's toolbar fold carries the lights (touchControls.ts): it hears what this tile shows
-      if(action==='lights'){const said=`${!button.hidden}:${active}`;if(said!==lightsSaid){lightsSaid=said;bus.emit('hud:lights',{fitted:!button.hidden,on:active});}}
       if(roof){button.classList.toggle('silenced',roof==='silenced');const tip=roof==='silenced'?silencedHelp:help;setData(button,'tip',tip);setAttr(button,'aria-label',tip);}
       setDisabled(button,!canControl||(!!roof&&!roofGunTogglable(state?.gunOn,roofModule))||(action==='smoke'&&(cooldown>0||state?.smokeCharges===0)));
       const smokeWait=action==='smoke'&&state?.smokeCharges!==0&&cooldown>0;

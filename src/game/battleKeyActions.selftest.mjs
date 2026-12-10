@@ -93,7 +93,7 @@ assert.match(hud, /bus\.emit\('ui:jumpAvailable', \{ on: isJumpMode\(ruleset\), 
 assert.doesNotMatch(hud, /bus\.emit\('ui:jumpAvailable', \{ on: false \}\)/, 'never hidden in every ruleset (a phone had no jump)');
 const layoutCss = read('../ui/battleHudLayout.css');
 assert.match(layoutCss, /\.cot-touch-layout:is\(\[data-cot-width='phone'\],\[data-cot-height='short'\]\) \.cot-vehicle-controls>\.cot-jump\{display:none\}/, 'a phone\'s row stands its jump tiles down');
-assert.match(layoutCss, /\.cot-touch-layout:is\(\[data-cot-width='phone'\],\[data-cot-height='short'\]\) \.cot-touch \.round\.jump\{left:calc\(var\(--hud-jump-x\)/, 'and seats the round jump in the right thumb\'s arc (mobile-controls-283)');
+assert.match(layoutCss, /\.cot-touch-layout:is\(\[data-cot-width='phone'\],\[data-cot-height='short'\]\) \.cot-touch \.round\.jump\{left:var\(--hud-jump-left\)/, 'and seats the round jump on its survival edge');
 assert.match(layoutCss, /\.cot-touch-layout:not\(\[data-cot-width='phone'\]\):not\(\[data-cot-height='short'\]\) \.cot-touch \.round:is\(\.jump,\.turbo,\.air-spin\)\{display:none\}/, 'elsewhere the round buttons stand down for the row\'s tiles: one of each');
 const touch = read('../ui/touchControls.ts');
 assert.match(touch, /<button class="round jump" type="button" aria-label="\$\{t\('touch\.jumpAria'\)\}" hidden>\$\{ROCKET\}/, 'a hidden rocket button waits in the touch layer');

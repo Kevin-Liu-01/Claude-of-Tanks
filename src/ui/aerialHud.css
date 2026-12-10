@@ -74,7 +74,6 @@ body.cot-touch-layout[data-hud-dock] .cot-vehicle-controls>button.cot-auxiliary.
  .cot-drone-control[data-phase=returning] .si svg{animation:none}
 }
 html[data-flight=drone] .cot-touch .fire,html[data-flight=drone] .cot-touch .scope,html[data-flight=drone] .cot-touch .autoaim,
-html:is([data-flight=drone],[data-flight=gunship]) .cot-touch .freelook,
 html[data-flight=gunship] .cot-touch .joy,html[data-flight=gunship] .cot-touch .autoaim,html[data-flight=gunship] .cot-touch .fire.alt,
 html[data-flight=drone] .cot-touch .jump,html[data-flight=gunship] .cot-touch .jump{display:none!important}
 html[data-flight=gunship] .cot-touch-aim .aimpad{width:100%}

@@ -151,9 +151,6 @@ export interface PadSnapshot {
 interface InputVector {
   x: number;
   y: number;
-  /** consumeMouseDelta only: the phone surfaces' share of `x` (touch and the phone controller, addVirtualAim), which
-   *  the camera rig keeps within the turret lead cap (src/engine/phoneAimLead.ts). */
-  vx?: number;
 }
 
 export interface InputSettings {
@@ -856,9 +853,6 @@ export function createInput(opts: { lockElement?: HTMLElement | null } = {}): In
   let rawDY = 0;
   let smDX = 0;
   let smDY = 0;
-  // the phone surfaces' share of rawDX, smoothed the same way (mobile-controls-283, the turret lead cap)
-  let vRawDX = 0;
-  let vSmDX = 0;
   let firePressMs = -Infinity; // last legitimate fire press edge (see FIRE_PRESS_BUFFER_MS)
   let fireHoldLegit = false;   // current fire hold began as a legitimate press (full-auto gate)
 
@@ -1243,7 +1237,7 @@ export function createInput(opts: { lockElement?: HTMLElement | null } = {}): In
     firePressMs = -Infinity;
     lastCanvasFirePressMs = -Infinity;
     fireHoldLegit = false;
-    rawDX = 0; rawDY = 0; smDX = 0; smDY = 0; vRawDX = 0; vSmDX = 0;
+    rawDX = 0; rawDY = 0; smDX = 0; smDY = 0;
     forgetCursor();
   };
   const onContextMenu = (event: MouseEvent) => event.preventDefault();
@@ -1499,7 +1493,6 @@ export function createInput(opts: { lockElement?: HTMLElement | null } = {}): In
     addVirtualAim(dx, dy) {
       if (!enabled) return;
       rawDX += Number(dx) || 0;
-      vRawDX += Number(dx) || 0;
       rawDY += Number(dy) || 0;
       virtualLastActiveMs = nowMillis();
     },
@@ -1643,15 +1636,12 @@ export function createInput(opts: { lockElement?: HTMLElement | null } = {}): In
         // raw mode: pass deltas through 1:1, keep the EMA state drained
         smDX = rawDX;
         smDY = rawDY;
-        vSmDX = vRawDX;
       } else {
         const k = dt > 0 ? 1 - Math.exp(-dt / tau) : 1;
         smDX += (rawDX - smDX) * k;
         smDY += (rawDY - smDY) * k;
-        vSmDX += (vRawDX - vSmDX) * k;
       }
-      rawDX = 0; rawDY = 0; vRawDX = 0;
-      if (Math.abs(vSmDX) < 0.005) vSmDX = 0;
+      rawDX = 0; rawDY = 0;
       if (Math.abs(smDX) < 0.005) smDX = 0;
       if (Math.abs(smDY) < 0.005) smDY = 0;
       const sniperScale = sniper ? settings.sniperSensScale : 1;
@@ -1662,8 +1652,6 @@ export function createInput(opts: { lockElement?: HTMLElement | null } = {}): In
       // right must swing the gun right.
       out.x = -smDX * s;
       out.y = smDY * s * inv;
-      // the phone's share of x (the rest, x - vx, is the mouse's): the camera rig caps only this share
-      out.vx = -vSmDX * s;
       if (enabled && (padAim.x !== 0 || padAim.y !== 0)) {
         const ps = PAD_AIM_RATE * dt * settings.padSensitivity * sniperScale;
         out.x -= padAim.x * ps;
@@ -1687,7 +1675,7 @@ export function createInput(opts: { lockElement?: HTMLElement | null } = {}): In
         padHeld.clear();
         virtualHeld.clear();
         virtualMove.x = 0; virtualMove.y = 0; virtualMoveActive = false;
-        rawDX = 0; rawDY = 0; smDX = 0; smDY = 0; vRawDX = 0; vSmDX = 0;
+        rawDX = 0; rawDY = 0; smDX = 0; smDY = 0;
         forgetCursor(); // a cursor that worked a menu is not where the player aims
       }
     },

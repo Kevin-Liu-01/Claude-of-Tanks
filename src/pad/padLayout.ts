@@ -4,27 +4,20 @@
  * abilities, so you can play all special modes from couch/mobile controller mode"). Pure and Node-runnable: the page
  * renders it, padLayout.selftest.mjs checks it.
  *
- * The zones, the same in every mode, mirrored for a left-handed player. (mobile-controls-283; Kevin 2026-12-08: "we
- * dont need this whole top row right? ... make buttons less wide, or not have the ammo in middle", then from the stills:
- * "lets do B except no brake and ammo is above the right joystick area not bottom") no top strip, no middle column and
- * no brake: the deck is a row over the sight (it folds away when the mode has none), Pause and Options stand in the
- * stick's outer top corner, the link shows only when it is bad, and the stick takes its zone's whole height (a mode's
- * hold key, Climb, under it).
+ * Five zones, the same in every mode, mirrored for a left-handed player:
  *
- *   ┌──────┬──────────────────┬──────────────────┬──────┐
- *   │ LEFT │ left thumb:      │ DECK (a row)     │RIGHT │
- *   │ keys │ the stick,       ├──────────────────┤ keys │
- *   │      │ Pause, Options   │ right thumb:     │      │
- *   │      │ in its corner    │ the aim area,    │      │
- *   │      │                  │ FIRE and its keys│      │
- *   └──────┴──────────────────┴──────────────────┴──────┘
+ *   ┌────────┬──────────────────┬──────────┬──────────────────┬────────┐
+ *   │ LEFT   │ left thumb:      │  deck:   │ right thumb:     │ RIGHT  │
+ *   │ special│ the stick (drive,│  the     │ the aim area     │ special│
+ *   │ column │ fly, move) and   │  rounds  │ (drag, hold past │ column │
+ *   │        │ its hold key     │  or the  │ the ring to keep │        │
+ *   │        │ (brake, climb)   │  call-ins│ turning), FIRE   │        │
+ *   └────────┴──────────────────┴──────────┴──────────────────┴────────┘
  *
  * The desktop says which mode it is in and which of a mode's controls this player has (the status's `m` and `a`,
  * padProtocol.ts); the page lays out that mode's controls and nothing else, so the thumbs never meet a dead key.
  */
 import type { PadCommand, PadHoldAction, PadMode, PadTapAction } from './padProtocol.ts';
-import { ARC_GAP, shapeBox, shapesMeet, type ZoneRect, type ZoneShape } from '../ui/touchThumbZones.ts';
-import { TOUCH_HIT_PAD } from '../ui/touchHitAreas.ts';
 
 /** What a control sends: a tap (an input action pressed once), a hold (pressed while a finger is on it), or a command
  *  the input actions have no id for (Watch's tank picks, a call-in past the third). */
@@ -46,15 +39,7 @@ export interface PadControl {
   optional?: boolean;
   /** Lit while the desktop's status says so. */
   lit?: 'sniper' | 'lock';
-  /** (mobile-controls-283; Kevin 2026-12-08: "use more colors") the glyph's hue: the item badge's category token
-   *  (src/ui/tokens/surface-badge.css), a consumable's its category's, a system's its equipment category's. */
-  hue?: PadHue;
 }
-
-/** The badge hues a key's glyph may wear (tokens.json component.surface-badge). */
-export type PadHue =
-  | 'badge-cons-repair' | 'badge-cons-crew' | 'badge-cons-fire'
-  | 'badge-equip-firepower' | 'badge-equip-recon' | 'badge-equip-mobility' | 'badge-equip-protection';
 
 /** What the two thumbs and FIRE mean in a mode (their names, for the guide and assistive tech). */
 export interface PadThumbs {
@@ -92,34 +77,33 @@ const FIRE = { glyph: 'fireGun', label: 'pad.fire', hold: 'fire' } as const;
 
 // the tank's controls, shared by the tank and the seat Watch hands over
 const SURVIVAL: PadControl[] = [
-  tap('consumable1', 'repair', 'action.consumable1', { optional: true, short: 'pad.key.repair', hue: 'badge-cons-repair' }),
-  tap('consumable2', 'medkit', 'action.consumable2', { optional: true, short: 'pad.key.medkit', hue: 'badge-cons-crew' }),
-  tap('consumable3', 'extinguisher', 'action.consumable3', { optional: true, short: 'pad.key.extinguisher', hue: 'badge-cons-fire' }),
-  tap('smoke', 'smoke', 'systems.smoke', { optional: true, hue: 'badge-equip-protection' }),
-  tap('selfRight', 'rocket', 'hud.jump', { optional: true, hue: 'badge-equip-mobility' }),
+  tap('consumable1', 'repair', 'action.consumable1', { optional: true, short: 'pad.key.repair' }),
+  tap('consumable2', 'medkit', 'action.consumable2', { optional: true, short: 'pad.key.medkit' }),
+  tap('consumable3', 'extinguisher', 'action.consumable3', { optional: true, short: 'pad.key.extinguisher' }),
+  tap('smoke', 'smoke', 'systems.smoke', { optional: true }),
+  tap('selfRight', 'rocket', 'hud.jump', { optional: true }),
   // turbo-spin-275 (Turbo Ball and Gravity): Turbo, and the air spin, greyed while the desktop says they are unavailable
-  tap('turbo', 'turbo', 'hud.turbo', { optional: true, hue: 'badge-equip-mobility' }),
-  tap('airSpin', 'airSpin', 'hud.airSpin', { optional: true, hue: 'badge-equip-mobility' }),
+  tap('turbo', 'turbo', 'hud.turbo', { optional: true }),
+  tap('airSpin', 'airSpin', 'hud.airSpin', { optional: true }),
 ];
 const SYSTEMS: PadControl[] = [
-  tap('strikeView', 'modeAirSupport', 'airSupport.view', { optional: true, short: 'pad.key.support', hue: 'badge-equip-firepower' }),
-  tap('drone', 'modeDrone', 'systems.drone', { optional: true, hue: 'badge-equip-recon' }),
-  tap('atgm', 'missileRack', 'systems.atgm', { optional: true, hue: 'badge-equip-firepower' }),
-  tap('roofGun', 'roofGun', 'systems.roofGun', { optional: true, hue: 'badge-equip-firepower' }),
-  tap('specialAction', 'track', 'vehicleActions.suspension', { optional: true, hue: 'badge-equip-mobility' }),
-  tap('reloadMagazine', 'autoloader', 'vehicleActions.reload', { optional: true, hue: 'badge-equip-firepower' }),
-  tap('lights', 'lightbulb', 'systems.lights', { optional: true, hue: 'badge-equip-recon' }),
-  tap('hitboxOverlay', 'toolHitbox', 'action.hitboxOverlay', { optional: true, short: 'pad.key.armor', hue: 'badge-equip-protection' }),
+  tap('autoAim', 'autoAim', 'pad.lock', { optional: true, lit: 'lock' }),
+  tap('strikeView', 'modeAirSupport', 'airSupport.view', { optional: true, short: 'pad.key.support' }),
+  tap('drone', 'modeDrone', 'systems.drone', { optional: true }),
+  tap('atgm', 'missileRack', 'systems.atgm', { optional: true }),
+  tap('roofGun', 'roofGun', 'systems.roofGun', { optional: true }),
+  tap('specialAction', 'track', 'vehicleActions.suspension', { optional: true }),
+  tap('reloadMagazine', 'autoloader', 'vehicleActions.reload', { optional: true }),
+  tap('lights', 'lightbulb', 'systems.lights', { optional: true }),
+  tap('hitboxOverlay', 'toolHitbox', 'action.hitboxOverlay', { optional: true, short: 'pad.key.armor' }),
   tap('rangeReset', 'undo', 'action.rangeReset', { optional: true, short: 'pad.key.reset' }),
   tap('rangeMoving', 'shuffle', 'action.rangeMoving', { optional: true, short: 'pad.key.moving' }),
   cmd('watchSeat', 'watchSeat', 'player', 'pad.watch.leave', undefined, { optional: true }),
 ];
-// (mobile-controls-283) the sight's keys sit on an arc round FIRE (padGunSeats), nearest first: the scope, the lock (it
-// was the right column's top key, the longest reach from FIRE), the free look, then the zoom
 const SCOPE_KEYS: PadControl[] = [
   tap('sniperToggle', 'scope', 'pad.scope', { lit: 'sniper' }),
-  tap('autoAim', 'autoAim', 'pad.lock', { optional: true, lit: 'lock' }),
   hold('freeLook', 'freeLook', 'pad.look'),
+  // (the keys fill from the trigger's side, so zoom in comes first to read − + across)
   tap('zoomIn', 'zoomIn', 'pad.zoomIn', { optional: true }),
   tap('zoomOut', 'zoomOut', 'pad.zoomOut', { optional: true }),
 ];
@@ -137,7 +121,7 @@ export const PAD_LAYOUTS: Readonly<Record<PadMode, PadModeLayout>> = Object.free
     thumbs: { stick: 'pad.tour.stick', aim: 'pad.aimPad', fire: FIRE },
     left: SURVIVAL,
     right: SYSTEMS,
-    stickKeys: [],
+    stickKeys: [hold('handbrake', 'handbrake', 'pad.brake')],
     fireKeys: SCOPE_KEYS,
     deck: 'shells',
   },
@@ -147,7 +131,7 @@ export const PAD_LAYOUTS: Readonly<Record<PadMode, PadModeLayout>> = Object.free
     thumbs: { stick: 'pad.tour.stick', aim: 'pad.strike.aim', fire: { glyph: 'modeAirSupport', label: 'airSupport.call', hold: 'fire' } },
     left: [],
     right: [cmd('strikeClose', 'strikeClose', 'close', 'airSupport.lower', undefined, { short: 'pad.key.lower' })],
-    stickKeys: [],
+    stickKeys: [hold('handbrake', 'handbrake', 'pad.brake')],
     fireKeys: [tap('zoomIn', 'zoomIn', 'pad.zoomIn'), tap('zoomOut', 'zoomOut', 'pad.zoomOut')],
     deck: STRIKE_NAMES.map((name, n) => cmd(`strike${n + 1}`, 'strikePick', STRIKE_GLYPHS[n]!, name, n)),
   },
@@ -233,89 +217,3 @@ export const padActGranted = (mask: number, id: string): boolean => (mask & padA
 export function padVisible(controls: readonly PadControl[], mask: number): PadControl[] {
   return controls.filter((control) => !control.optional || padActGranted(mask, control.id));
 }
-
-// ---- the sight's keys round FIRE (mobile-controls-283) ------------------------------------------------------------
-// Kevin 2026-12-08: "move the buttons for stuff into better places". The keys over FIRE stood in a two-up stack on the
-// reticle; they now sit on an arc round FIRE with the battle's own planner (src/ui/touchThumbZones.ts arcSeats): the
-// first seat straight over FIRE, then sweeping toward the sight's middle and on round below it, a ring further out when
-// one is full. The reticle moves to the sight's largest free part, sized to fit it, or shows none where none fits. Mirrored for a left-handed player.
-
-/** A FIRE key's diameter (pad.css .pad-fire-keys .pad-thumb-key) and the margin every seat keeps inside the sight. */
-export const PAD_GUN_SEAT = 52;
-export const PAD_GUN_MARGIN = 6;
-/** The reticle's drawn size at most and at least (pad.css .pad-reticle): a sight with less room than the least (a small
- *  phone's, with the zoom keys too) shows none rather than one under the keys; the game screen shows the aim itself. */
-export const PAD_RETICLE_MAX = 120;
-export const PAD_RETICLE_MIN = 48;
-
-export interface PadGunInput {
-  /** The sight's box (the gun zone), in its own px. */
-  readonly w: number;
-  readonly h: number;
-  /** FIRE's collar: its centre and radius in the same px. */
-  readonly trigger: { readonly x: number; readonly y: number; readonly r: number };
-  /** How many keys to seat. */
-  readonly count: number;
-  readonly hand: 'right' | 'left';
-}
-
-export interface PadGunSeats {
-  /** Each key's circle, in order. */
-  readonly seats: ZoneShape[];
-  /** The reticle's centre and size (0: no room for one, so none shows). */
-  readonly reticle: { readonly x: number; readonly y: number; readonly size: number };
-}
-
-export function padGunSeats(input: PadGunInput): PadGunSeats {
-  const { w, h, trigger, count, hand } = input;
-  // (mobile-controls-283) seated by their hit boxes (touchHitAreas.ts: square, the drawing plus TOUCH_HIT_PAD) on square
-  // rings round FIRE's collar's square, so no two keys' hit boxes, FIRE's included, ever meet: ARC_GAP lies between every
-  // two. A square ring keeps the third key in a thumb's reach where a round ring of squares would push it a ring out.
-  const anchor: ZoneShape = { x: trigger.x, y: trigger.y, hw: trigger.r, hh: trigger.r, round: false };
-  const bounds: ZoneRect = { left: PAD_GUN_MARGIN, top: PAD_GUN_MARGIN, right: w - PAD_GUN_MARGIN, bottom: h - PAD_GUN_MARGIN };
-  // up from FIRE, then toward the sight's middle and round under it (0 = right, 90 = up)
-  const hits = squareRingSeats(anchor, PAD_GUN_SEAT + 2 * TOUCH_HIT_PAD, count, 90, hand === 'right' ? 225 : -45, bounds);
-  const seats = hits.map((q) => ({ x: q.x, y: q.y, hw: PAD_GUN_SEAT / 2, hh: PAD_GUN_SEAT / 2, round: true }));
-  // the reticle: the bigger free part of the sight, above the cluster or beside it, toward the sight's middle
-  const cluster = [anchor, ...hits].map(shapeBox).reduce((a, b) => ({
-    left: Math.min(a.left, b.left), top: Math.min(a.top, b.top), right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) }));
-  const top = Math.max(0, cluster.top - ARC_GAP);
-  // above the cluster across the sight, or beside the cluster toward the sight's middle
-  const rooms: ZoneRect[] = [{ left: 0, top: 0, right: w, bottom: top }, hand === 'right'
-    ? { left: 0, top: 0, right: Math.max(0, cluster.left - ARC_GAP), bottom: h }
-    : { left: Math.min(w, cluster.right + ARC_GAP), top: 0, right: w, bottom: h }];
-  const fit = (r: ZoneRect): number => Math.min(r.right - r.left, r.bottom - r.top);
-  const room = rooms.reduce((best, r) => (fit(r) > fit(best) ? r : best));
-  const room_ = Math.min(PAD_RETICLE_MAX, fit(room) - 2 * PAD_GUN_MARGIN);
-  const size = room_ >= PAD_RETICLE_MIN ? room_ : 0;
-  return { seats, reticle: { x: (room.left + room.right) / 2, y: (room.top + room.bottom) / 2, size } };
-}
-
-/** Seat `count` square seats of side `side` on square rings round a square anchor: ring k's centres stand on the square
- *  of half side anchor + ARC_GAP + side / 2 + k (side + ARC_GAP); along a ring the walk goes by the angle from `fromDeg`
- *  toward `toDeg` (the ray's meeting with the ring), and a seat goes at the first angle where it keeps ARC_GAP from the
- *  anchor and every seat already set, inside the bounds. */
-function squareRingSeats(anchor: ZoneShape, side: number, count: number, fromDeg: number, toDeg: number,
-  bounds: ZoneRect): ZoneShape[] {
-  const out: ZoneShape[] = [];
-  const dir = toDeg >= fromDeg ? 1 : -1;
-  const within = (q: ZoneShape): boolean => q.x - q.hw >= bounds.left && q.x + q.hw <= bounds.right && q.y - q.hh >= bounds.top && q.y + q.hh <= bounds.bottom;
-  for (let ring = 0; ring < 6 && out.length < count; ring++) {
-    const half = anchor.hw + ARC_GAP + side / 2 + ring * (side + ARC_GAP);
-    for (let deg = fromDeg; out.length < count && (deg - toDeg) * dir <= 1e-9; deg += dir) {
-      const rad = (deg * Math.PI) / 180;
-      const cos = Math.cos(rad), sin = Math.sin(rad);
-      const d = half / Math.max(Math.abs(cos), Math.abs(sin));
-      const seat: ZoneShape = { x: anchor.x + d * cos, y: anchor.y - d * sin, hw: side / 2, hh: side / 2, round: false };
-      if (!within(seat)) continue;
-      if ([anchor, ...out].some((o) => shapesMeet(seat, o, ARC_GAP))) continue;
-      out.push(seat);
-    }
-  }
-  return out;
-}
-
-/** The phone controller's controls for the hit-area router (src/ui/touchHitAreas.ts): every key and FIRE on the panel. */
-export const PAD_CONTROL_SELECTOR = '.pad-ctl:not([hidden]) .pad-key, .pad-ctl:not([hidden]) .pad-fire';
-/** Where a touch is never rerouted: the options (a modal), couch mode's briefing over the panel. */
-export const PAD_ROUTER_STAND_DOWN = 'dialog, .pad-brief';

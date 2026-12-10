@@ -744,17 +744,6 @@ try {
           }
         }
         if(pageCount>1)await page.locator('.cot-systems-more').click();
-        // (mobile-controls-283) a phone folds the lights into the toolbar's menu: they are reached there, after the row
-        const lightsFolded=touch&&expectedActions.includes('lights')&&await page.evaluate(()=>
-          document.body.matches(".cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short'])"));
-        if(lightsFolded){
-          await page.locator('.cot-touch .quick.menu').click();
-          const lights=page.locator('.cot-touch .quick.lights');
-          if(await lights.isVisible()){await lights.click();pressed++;}
-          else errors.push(`${name}: the folded lights are not in the open menu`);
-          await page.locator('.cot-touch .quick.menu').click();
-          expectedActions.push(...expectedActions.splice(expectedActions.indexOf('lights'),1));
-        }
         if(pressed!==expectedActions.length)errors.push(`${name}: expected all ${expectedActions.length} vehicle controls (${pressed} reached)`);
         const events=await page.evaluate(()=>window.__controlEvents);
         // Mars is a jump mode: the jump leads the row (vehicleControlOrder.ts), then the loadout in the table's order.
