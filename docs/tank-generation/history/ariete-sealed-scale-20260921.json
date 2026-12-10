@@ -22,7 +22,6 @@
   },
   "source": {
     "canonical": {
-      "path": "public/models/community-candidates/ariete_c1_x_source.glb",
       "sha256": "1112ea55fab10920e78063a4aec4a6b5e5695751f176bfabc3b72a605bbf0c68"
     },
     "registration": {

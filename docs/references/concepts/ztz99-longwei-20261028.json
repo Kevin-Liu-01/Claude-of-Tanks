@@ -12,7 +12,6 @@
   "sourceScore": null,
   "dimensionToleranceFraction": 0.03,
   "historicalReference": {
-    "path": "public/models/community-candidates/type_99a2_armored_warfare.glb",
     "purpose": "ZTZ-99A2 silhouette and proportion guidance; the release 262 hull and arrowhead turret follow the published ZTZ-99/99A sources of docs/references/tanks/ztz99_longwei.md, not this game-asset print.",
     "previousReceipt": "docs/geometry-gate/ztz99_longwei.json",
     "previousGeoMin": 88.1,

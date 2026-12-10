@@ -95,7 +95,7 @@ unbranded paint designs.
 | X logo | [X brand toolkit](https://about.x.com/en/who-we-are/brand-toolkit) | Exact `logo.svg` path in `src/vehicles/brandCamoMarks.ts`; original vector and SHA-256 in [brand-asset provenance](references/brand-assets/README.md). The saved camo ID remains `xai` for compatibility. |
 | Gemini sparkle v002 | [Google-hosted Gemini SVG](https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg) | Exact vector path and published gradient in `src/vehicles/brandCamoMarks.ts` / `brandCamoPainter.ts`; source bytes and SHA-256 in [brand-asset provenance](references/brand-assets/README.md). |
 
-## Vehicles (public/models/tanks/) — comparison/reference assets
+## Vehicles — comparison/reference assets
 
 All playable tank geometry is authored procedurally in this repository. The
 files listed below are retained only as isolated comparison inputs and license
@@ -388,7 +388,7 @@ tanks). Sketchfab was NOT downloaded from (account-gated by policy);
 strong CC-BY candidates recorded in the scouting report for the user.
 
 Verdict: **procedural stays the winner for M4A3E8 Sherman, T-34-85 and
-IS-2**. No files kept in `public/models/candidates/` from this pass.
+IS-2**. No files kept from this pass.
 
 ### Evaluation record — modern MBT scouting pass (2026-07-27, M1A2/T-90M/Leopard 2A7)
 
@@ -439,7 +439,7 @@ CC-BY candidates recorded in the scouting report wishlist instead.
 Verdict: **sourced wins for M1A2 Abrams (pending integration); procedural
 stays the winner for T-90M and Leopard 2A7.**
 
-## Community vehicles (public/models/tanks/community/) — 17 playable sourced tanks
+## Community vehicles — 17 playable sourced tanks
 
 Community-crawl winners (2026-07-27), integrated as PLAYABLE vehicles: garage
 carousel and stats card (each carries the author credit line — CC-BY
@@ -492,7 +492,7 @@ bone-rigged turrets, auto-derived yaw/pitch pivots, untextured-asset camo
 painting). Icons under `public/icons/<spec id>_*.png` are DERIVATIVE RENDERS
 of the models above (the CC-BY rows' attribution covers them).
 
-Losing crawl candidates (all other `public/models/community-candidates/`
+Losing crawl candidates (all other candidate
 downloads) were deleted after judging; the two duplicate Stridsvagn 103
 downloads were consolidated into the wesiora re-export above.
 
@@ -511,7 +511,7 @@ single-mesh print models ship as fixed-gun TD-class vehicles.
 | KV-2 (`kv2`) | KV-2 heavy tank 1940 | Comrade1280 (https://sketchfab.com/comrade1280) | https://sketchfab.com/3d-models/kv-2-heavy-tank-1940-ba8b84d78c0a42038cf2eaa4210ef296 (via GitHub mirror Tsukimi125/Kaiser-Ray-Tracer, full bundle with original license.txt) | CC-BY 4.0 | the `kv2-full-comrade1280` model (583k→150k tris, textures capped 2K/1K; named hull/turret/tracks/wheels nodes — turret yaw articulates) History: the measurement oracle of the procedural `kv2` until release 261; since release 262 the KV-2 follows historical references (docs/references/tanks/kv2.md) and its spec carries no credit for this print, which remains a local comparison file only. |
 
 Wave-2 losing candidates (all other wave-2
-`public/models/community-candidates/` downloads) were deleted after judging.
+candidate downloads) were deleted after judging.
 Notable near-miss: a CC-BY T28 by AtomicArdvark (thingiverse thing:3223947)
 ships as an unassembled print plate and was dropped in favor of the T95.
 
@@ -530,9 +530,9 @@ license verification per model in
 
 Wave-3 losing candidates (`is2-aarontmg`, `is6-wotturret-lawrenceft`) were
 deleted after judging along with the rest of
-`public/models/community-candidates/`.
+the candidate downloads.
 
-## Variant vehicles (public/models/tanks/community/variants/) — CC-BY 4.0 derivatives
+## Variant vehicles — CC-BY 4.0 derivatives
 
 Historical modified versions of on-disk CC-BY 4.0 base models ("variant"
 sourcing route, docs/tank-generation/history/modern-roster.md Part 0). Each file is an offline
@@ -577,8 +577,7 @@ and the quarantine table) — the STB-1 rejection above stands unchanged.
 ## User drops (integrated 2026-07-28) — 3 winners from user-supplied Sketchfab downloads
 
 Source archives were hand-delivered by the user (batch `user-drops`,
-normalized GLBs + judging renders retained under
-`public/models/community-candidates/user-drops/<slug>/`). Textures
+normalized GLBs + judging renders retained locally). Textures
 recompressed to WebP at <=2k for the shipped copies.
 
 | Vehicle (spec id) | Author | Source | License | Shipped file | Role |
@@ -589,7 +588,7 @@ recompressed to WebP at <=2k for the shipped copies.
 
 Other `user-drops` candidates (`m1a2-abrams`, `bergman-pack`) were not part
 of this integration round — the m1a2-abrams CC-BY-NC-ND candidate is tabled
-in the quarantine section below; the rest stay in `community-candidates/`
+in the quarantine section below; the rest stayed local
 pending their own integration decisions.
 
 REMOVED (critique round 3, content_breadth audit): the `abrams-x` candidate
@@ -604,7 +603,7 @@ re-supplies the original download with provenance verified at download time.
 ### User drops wave 2 (batch `user-drops-recovered`, evaluated 2026-07-28) — comparison references
 
 Source archives are the user's own downloads recovered after a permissions
-issue (`public/models/community-candidates/user-drops-recovered/`). Provenance
+issue. Provenance
 and license records live in `docs/licenses/user-drops-recovered/`. These files
 are authoring comparisons only. None is registered by the playable runtime;
 the live fleet uses repository-authored procedural geometry.
@@ -674,7 +673,7 @@ license/author record.
 |---|---|---|---|
 | Tejas V. M1A2 | `m1a2_tejas` | https://sketchfab.com/3d-models/m1a2-abrams-c85846177bfc4018b6a8f3b40754655c — CC BY-NC-ND 4.0. Historical comparison source only; the normalized adaptation and derivative icons were deleted and are no longer registered. The CC-BY dannzjs M1A2 remains the flagship. | Retired; no local model or derivative icon files retained. |
 | Mortavex AbramsX | `abramsx` | Owner-supplied archive; https://sketchfab.com/Mortavex identifies the author, but the recovered file did not retain a redistribution-clearing license record. | the `abramsx-mortavex` model, `public/icons/abramsx_*.png` |
-| Direct recovered archives | `challenger1_mk2`, `chieftain3`, `fv510`, `leo2_revolution`, `leo2a4_v`, `leo2_improved`, `m1a1ha`, `m1a1_abrams_aim`, `m60a1`, `pt91m`, `merkava1b`, `merkava2b`, `merkava2d`, `merkava3b`, `merkava3c`, `merkava3_baz`, `merkava4b`, `t62_1975`, `t64bv1`, `t72b_1987`, `t72b3m_2022`, `t72bu_1989`, `t90sm_2013`, `type90_kyumaru`, `t90a_2006` | Owner-supplied source archives under `public/models/community-candidates/user-drops-recovered/`. Original download URLs/licenses were not preserved sufficiently for redistribution clearance; local-only quarantine. | the recovered `<id>` models (deleted 2026-12-09); derivative icons `public/icons/<id>_*.png` |
+| Direct recovered archives | `challenger1_mk2`, `chieftain3`, `fv510`, `leo2_revolution`, `leo2a4_v`, `leo2_improved`, `m1a1ha`, `m1a1_abrams_aim`, `m60a1`, `pt91m`, `merkava1b`, `merkava2b`, `merkava2d`, `merkava3b`, `merkava3c`, `merkava3_baz`, `merkava4b`, `t62_1975`, `t64bv1`, `t72b_1987`, `t72b3m_2022`, `t72bu_1989`, `t90sm_2013`, `type90_kyumaru`, `t90a_2006` | Owner-supplied source archives, kept locally. Original download URLs/licenses were not preserved sufficiently for redistribution clearance; local-only quarantine. | the recovered `<id>` models (deleted 2026-12-09); derivative icons `public/icons/<id>_*.png` |
 | m_bergman part 1 second pass | `is3_bergman`, `isu152`, `isu122s`, `centurion3`, `centurion5_2`, `comet`, `challenger_cruiser`, `charioteer`, `leopard2_proto`, `m1a1_aim`, `m46_patton`, `m47_patton`, `m26_pershing`, `m45_patton`, `m60a3` | https://www.thingiverse.com/thing:4718232 — CC BY-NC-SA, original Solidworks/Parasolid print masters. Local-only NC-SA quarantine. | the `{bergman_is3,isu152,isu122s,centurion3,centurion5_2,comet,challenger_cruiser,charioteer,leopard2_proto,m1a1_aim,m46_patton,m47_patton,m26_pershing,m45_patton}` model; `m60a3` reuses recovered `m60a1` model; matching icons |
 
 Technical rejection record: the pack file labelled `M60A3 complex` is an M60
@@ -686,7 +685,7 @@ therefore uses the recovered M60A1 visual as the nearest honest family model.
 
 Twelve cold-war/gen-2 MBT-generation vehicles from the scout-gen2 candidate
 round. Reference packets: `docs/references/tanks/scout-gen2-*.md`; per-folder
-provenance records: `public/models/tanks/candidates-gen2/*/PROVENANCE.md`
+provenance records were kept beside the downloads
 (anonymous downloads, no accounts; per-candidate game-rip checks recorded
 there). STLs were baked to comparison GLBs by `tools/build_gen2_tanks.sh` /
 `build_gen2_tanks.py`; gameplay specs are redistribution-safe code
@@ -851,9 +850,9 @@ fails the build if any registered playable still references a stripped path.
 | TANK T-55A (owner-supplied comparison drop, 2026-10-27) | Alex.Ka. | https://sketchfab.com/3d-models/tank-t-55a-b3b39c71e9fa40348b9e7ea3e624ddb1 | CC BY-NC-ND 4.0 | gitignored local oracle `t55a_x_source` (prepared by `tools/source-x-oracle.mjs` (deleted 2026-12-09): the vehicle meshes only, one uniform scale 1.15; canonical SHA-256 `b1f618c9982b08df3e1584903108367713696e17c72ea3f6ab589d2ad90385de`); source receipt in `docs/references/tanks/t55a.md` | **LOCAL-ONLY measurement reference.** The playable `t55a` and the `type59` built on the same construction are first-party procedural code (`src/vehicles/profiles/t54Family.ts`); no source mesh, texture, material, rig, converted vertex data or derivative payload enters runtime or public output. ND: never redistribute the file or an adaptation of it. Raw drop SHA-256: `9144915fd923e0769b1a57d411cd6bec571d23bc519eb7dadcfe2fa01a43554b`. |
 | T-64BM1M (owner-supplied comparison drop, 2026-10-27, release 262) | 42manako | https://sketchfab.com/42manako (owner-supplied download, "T-64BM1M") | CC BY-NC 4.0 | gitignored local oracle `t64bm1m_42manako`; source receipt in `docs/references/tanks/t64bm1m.md` | **LOCAL-ONLY measurement and visual reference.** The playable T-64BM1M (`t64bm1m`) and the T-64 base the T-64BV1 and T-64BV mod. 2017 are rebuilt on (`profiles/t64Foundation.ts`) are first-party procedural constructions; no source mesh, texture, material, rig, converted vertex data, or derivative payload enters runtime or public output. Raw drop SHA-256: `c62063d8507a993c4af59cba25cac4cc4995572a859e98c9fc21423fe4c80dfe`. |
 | 1:100 Modern Tanks and Vehicles pack — 5 evaluated vehicles (`leo2a2`, `bmp2`, `bmp1`, `m1128`, `m1296`) | m_bergman (Thingiverse) | https://www.thingiverse.com/thing:4718232 (user-supplied download; original Solidworks-drawn wargame print masters — author's own custom license note ONLY narrows "commercial" to selling the prints, the CC-BY-NC-SA grant itself stands) | CC-BY-NC-SA | the `{leo2a4_bergman,bmp2_bergman,bmp1_bergman,m1128_mgs_bergman,m1296_dragoon_bergman}` model, `public/icons/{leo2a2,bmp2,bmp1,m1128,m1296}_*.png` (derivative renders) | Local comparison inputs only. No model source or combat row from this pack is registered at runtime; the public build strips the quarantined files and derivative icons. |
-| 1:100 Modern Tanks and Vehicles pack, part 1 (user drop, batch bergman 2026-07-28) | m_bergman (Thingiverse) | https://www.thingiverse.com/thing:4718232 (user-supplied download; LICENSE.txt + README.txt in archive) | CC BY-NC-SA (Thingiverse license marker in archive) | 12 converted candidate GLBs + renders in `public/models/community-candidates/user-drops-recovered/bergman-p1/{glb,renders}/` (leo2a2, leo2a4_v, leo2a4, m1a1_aim, bmp1, bmp2, m1128_mgs, m1296_dragoon, lav25, cougar_6x6, btr70, brdm2 — the `*_bergman` model) | Original Solidworks-drawn wargame print minis (author ships Parasolid `.x_t` sources alongside every STL — not a game rip). Untextured single-material CAD; hull + yaw-articulated `Turret` pivot authored at ring center, gun fused (virtual pitch). NC-SA: candidates for this private build only — delete all GLBs/renders (and any icons if integrated) before public distribution or commercialization. |
+| 1:100 Modern Tanks and Vehicles pack, part 1 (user drop, batch bergman 2026-07-28) | m_bergman (Thingiverse) | https://www.thingiverse.com/thing:4718232 (user-supplied download; LICENSE.txt + README.txt in archive) | CC BY-NC-SA (Thingiverse license marker in archive) | 12 converted candidate GLBs + renders, kept locally (leo2a2, leo2a4_v, leo2a4, m1a1_aim, bmp1, bmp2, m1128_mgs, m1296_dragoon, lav25, cougar_6x6, btr70, brdm2 — the `*_bergman` model) | Original Solidworks-drawn wargame print minis (author ships Parasolid `.x_t` sources alongside every STL — not a game rip). Untextured single-material CAD; hull + yaw-articulated `Turret` pivot authored at ring center, gun fused (virtual pitch). NC-SA: candidates for this private build only — delete all GLBs/renders (and any icons if integrated) before public distribution or commercialization. |
 | Recovered fleet waves 5–7 (42 local-only model sets) | Tejas V.; Mortavex; m_bergman; authors not preserved in the remaining direct archives | See “User drops waves 5–7” above | CC BY-NC-ND / CC BY-NC-SA / unverified; all treated as local-only | Retained Mortavex/recovered quarantine trees and their matching five-view icon sets; the retired Tejas adaptation and its icons were deleted. | Model trees and derivative icons are removed by `tools/strip-nc-assets.mjs`; public gameplay rows use distributable procedural family visuals/icons. |
-| Scout-gen2 wave 8 NC set (user drops wave 8, integrated 2026-08-01 as specs `t54`, `t80`, `t80b`, `t80bv`, `t84`) | m_bergman (Marco Bergman); LastTriarius (t84 remix of ThudOne thing:4885197 + m_bergman parts) | https://www.thingiverse.com/thing:4718232; https://www.thingiverse.com/thing:6178654 | CC BY-NC-SA 4.0; the t84's CC BY label is governed by its NC-SA remix parents (effective CC BY-NC-SA — see the wave-8 license-chain note) | the `{t54,t80,t80b,t80bv,t84}` model, `public/icons/{t54,t80,t80b,t80bv,t84}_*.png` (derivative renders), raw candidate STLs + source zips in `public/models/tanks/candidates-gen2/` | Offline comparison inputs only. Runtime specs in `src/vehicles/supplementalFleetSpecs.ts` use first-party procedural geometry; `tools/strip-nc-assets.mjs` removes the recovered files, derivative icons, and candidate tree from public artifacts. |
+| Scout-gen2 wave 8 NC set (user drops wave 8, integrated 2026-08-01 as specs `t54`, `t80`, `t80b`, `t80bv`, `t84`) | m_bergman (Marco Bergman); LastTriarius (t84 remix of ThudOne thing:4885197 + m_bergman parts) | https://www.thingiverse.com/thing:4718232; https://www.thingiverse.com/thing:6178654 | CC BY-NC-SA 4.0; the t84's CC BY label is governed by its NC-SA remix parents (effective CC BY-NC-SA — see the wave-8 license-chain note) | the `{t54,t80,t80b,t80bv,t84}` model, `public/icons/{t54,t80,t80b,t80bv,t84}_*.png` (derivative renders), raw candidate STLs + source zips, kept locally | Offline comparison inputs only. Runtime specs in `src/vehicles/supplementalFleetSpecs.ts` use first-party procedural geometry; `tools/strip-nc-assets.mjs` removes the recovered files, derivative icons, and candidate tree from public artifacts. |
 
 ## FV510 Warrior oracle drop (2026-08-06, owner-downloaded)
 - the `fv510_warrior` model — "FV510 Warrior" by
@@ -894,7 +893,7 @@ fails the build if any registered playable still references a stripped path.
   OBJ merge, textured atlas, no ripper-tool markers). The owner
   adjudicated the hold ("build the type 10 and challenger 2 as a
   priority using the real glbs") — un-quarantined from
-  community-candidates and registered in the four harness maps. The owner's
+  the local candidates and registered in the four harness maps. The owner's
   2026-08-10 `type-10-main-battle-tank.zip` is the same source export: nested
   OBJ SHA-256
   `c95211bba65d883700671373816c182c749f1973b638c42d21a562f244d686c5`;
@@ -940,7 +939,7 @@ check. Owner ruling on scope: the clean ones are measurement/influence reference
   strictly as an ignored visual/measurement oracle. No source mesh, texture,
   armature, animation, material or derivative payload byte is committed or
   redistributed; the shipped playable remains original procedural geometry.
-- community-candidates/type10-source/ — the TYPE-10 source OBJ behind
+- the TYPE-10 source OBJ behind
   the registered community GLB (owner-supplied 2026-08-07; source
   material, not an instrument).
 
@@ -979,7 +978,7 @@ build from photos alone), say so and the files are pulled.
 Textures on the re-bakes are partial (geometry is the instrument).
 
 ## §5.248 batch B — "Claude of Tanks Models" folder, 15 drops (owner drop 2026-08-15/16; onboarded 2026-08-17)
-Fifteen GLBs from ~/Downloads/"Claude of Tanks Models"/, all Sketchfab exports
+Fifteen GLBs from the owner's "Claude of Tanks Models" folder, all Sketchfab exports
 with embedded asset.extras. PROVENANCE LAW applied: embedded tags are a
 starting point, never proof; live source pages NOT yet checked (deferred to
 the orchestrator/owner lane — no browser in the onboarding round). No title
@@ -988,8 +987,7 @@ but several carry extraction/conversion fingerprints noted below. Owner
 ruling standing: ALL FIFTEEN are **LOCAL-ONLY QUARANTINE, never ship** —
 measurement/influence references for our own ground-up §K builds (§5.248);
 every playable stays procedural. ASK-OWNER standing: type_89-strict deletion
-available on request for any file. Parked under the gitignored
-public/models/community-candidates/ with author-suffixed names; copies are
+available on request for any file. Parked locally (git-ignored) with author-suffixed names; copies are
 byte-identical (SHA-256 verified) to the Downloads originals.
 
 By 42manako (https://sketchfab.com/42manako — same uploader as the quarantined
@@ -1033,7 +1031,7 @@ Other authors:
 scratchpad; files are gitignored local instruments.)
 
 ## §5.248 batch A — thirteen Downloads-root drops (owner-supplied 2026-08-17)
-All thirteen parked in the gitignored public/models/community-candidates/
+All thirteen parked locally (git-ignored)
 — LOCAL-ONLY QUARANTINE by default, never ship; playables stay procedural.
 Full 13-row provenance table + SHA-256 receipts in the batch-A onboarding
 report (session scratchpad). Highlights: bmp3_rok_42manako (CC-BY-NC, NC
@@ -1059,8 +1057,8 @@ adjudication STANDS; the registered leo2a2 instrument remains the
 owner-authoritative repaired repartition).
 
 ## §5.317 owner drops (2026-08-17)
-- the `t95_world_of_tanks` model (sha256 14c576b58d4eac19…, 10.6MB) — GAME-TITLED upload (World of Tanks) = EXTRACTION-SUSPECT class: LOCAL-ONLY reference in community-candidates/ (gitignored), never ship, owner-sanctioned measurement/visual use for the §5.317 t95 redesign (new row oracle candidate pending §E/censor verdicts).
-- the `strv_103b` model (sha256 e0b0997377b43edf…, 10.6MB) — CENSUS VERDICT (lane J, 2026-08-17): CLEAN CC-BY-4.0 COMMUNITY MODEL. Provenance is embedded in the GLB `asset.extras`: title "Strv 103B", author "BFJFFK (https://sketchfab.com/chilecaliente)", license "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", source https://sketchfab.com/3d-models/strv-103b-c05d9f47d8d640588f7f08d04491fa8d, generator Sketchfab-12.74.0 (OBJ-origin conversion: root node "Strv_103B.obj.cleaner.materialmerger.gles"). No game-rip fingerprints (5 anonymous Object_N meshes, UUID material names, no engine/extraction tags). LOCAL-ONLY reference in community-candidates/ (gitignored) for the new strv103a id + the strv103b family; attribution recorded here per CC-BY. Census: 5 meshes / 73,539 verts / 54,002 tris, ~1:1 meters, nose +Z; full receipts in docs/references/tanks/strv103a.md.
+- the `t95_world_of_tanks` model (sha256 14c576b58d4eac19…, 10.6MB) — GAME-TITLED upload (World of Tanks) = EXTRACTION-SUSPECT class: LOCAL-ONLY reference (git-ignored), never ship, owner-sanctioned measurement/visual use for the §5.317 t95 redesign (new row oracle candidate pending §E/censor verdicts).
+- the `strv_103b` model (sha256 e0b0997377b43edf…, 10.6MB) — CENSUS VERDICT (lane J, 2026-08-17): CLEAN CC-BY-4.0 COMMUNITY MODEL. Provenance is embedded in the GLB `asset.extras`: title "Strv 103B", author "BFJFFK (https://sketchfab.com/chilecaliente)", license "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)", source https://sketchfab.com/3d-models/strv-103b-c05d9f47d8d640588f7f08d04491fa8d, generator Sketchfab-12.74.0 (OBJ-origin conversion: root node "Strv_103B.obj.cleaner.materialmerger.gles"). No game-rip fingerprints (5 anonymous Object_N meshes, UUID material names, no engine/extraction tags). LOCAL-ONLY reference (git-ignored) for the new strv103a id + the strv103b family; attribution recorded here per CC-BY. Census: 5 meshes / 73,539 verts / 54,002 tris, ~1:1 meters, nose +Z; full receipts in docs/references/tanks/strv103a.md.
 
 ## Leopard 1 owner oracle (2026-08-18)
 

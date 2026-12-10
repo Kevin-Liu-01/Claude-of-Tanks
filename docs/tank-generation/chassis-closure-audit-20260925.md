@@ -149,8 +149,8 @@ t14 / k2 / modern2 / modern3 / afv (including `bradleyHullClosure`,
 
 `tank:release:check --gate` cannot be run for any of the 22 in a current tree:
 of the ids with a `docs/geometry-gate` row, `merkava1b`, `merkava3c`,
-`merkava3d` and `m46_patton` register community-recovered oracles whose GLBs
-exist only as `.glb.bak` archives (the gate reports "registered fleet comparison
+`merkava3d` and `m46_patton` register community-recovered oracles whose model files
+exist only as `.bak` archives (the gate reports "registered fleet comparison
 oracle unavailable"), `k2` has no comparison registration any more, and the
 remaining rows were below the 90 floor before this round (t64bv1 89.5, t14
 59.9, amx30 83.8, amx30b2 82.8, marder1a3 82.4, m2a2_bradley 53.4, merkava2b

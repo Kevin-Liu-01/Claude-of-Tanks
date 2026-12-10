@@ -79,8 +79,8 @@ and much slower background dressing frames in both runs.
 The required composed release command was run and failed. No comparison floor,
 source registry, sealed-body threshold or track gate was relaxed.
 
-- `abramsx`'s registered comparison file
-  `/models/tanks/community/abramsx-mortavex.glb` is unavailable. Its historical
+- `abramsx`'s registered comparison file (the Mortavex model) is
+  unavailable. Its historical
   90.4 result does not qualify the new model. The current ledger records failed
   oracle availability, not a measured fidelity score for this candidate.
 - `m1a2_sepv3_x` and `m1a3` have no local GLB comparison in the current fidelity

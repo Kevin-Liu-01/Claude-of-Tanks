@@ -11,7 +11,6 @@
   "sourceScore": null,
   "dimensionToleranceFraction": 0.03,
   "historicalReference": {
-    "path": "public/models/community-candidates/t-14_armara_uralvagon_factory.glb",
     "purpose": "Historical shape guidance; the requested development vehicle is not a replica of this production Armata model.",
     "previousReceipt": "docs/geometry-gate/t14.json",
     "previousGeoMin": 59.9,

@@ -15,11 +15,11 @@ The original upgrades are owner-approved fictional designs with independently au
 
 ## Frozen intake
 
-Local inputs are under `/Users/kevinliu/Downloads/Claude of Tanks Models/`:
+The supplied inputs (files removed 2026-12-09):
 
-- `spz_puma.glb`, SHA-256 `d6fb2ecb257513ea7bc9e3f5d2ecb32b0a6cbcd5013f6cb7029aa16b206a0f43`; source forward +X, Y up. Uniform length registration 7.6 / 146.06089456243296, proper Y rotation −90°. Model includes MELLS. S1-specific optical/radio changes require corroborating photos.
-- `type_89_ifv_war_thunder.glb`, SHA-256 `14b1e191d166b621c0c271c35da2a7cd4a55212e63490ac6e1d42fc672d425aa`; source metres, +Z forward, Y up; ground correction +0.019990000873804783 m.
-- `cv90_mk.iv_armored_warfare.glb`, SHA-256 `d310fed791778e966ca70454df5e02614fdef95fe1768920fd140e369baeec0c`; preserve the existing source-only registration in [CV90 Mk IV X](../tanks/cv90_mkiv_x.md).
+- SPz Puma model, SHA-256 `d6fb2ecb257513ea7bc9e3f5d2ecb32b0a6cbcd5013f6cb7029aa16b206a0f43`; source forward +X, Y up. Uniform length registration 7.6 / 146.06089456243296, proper Y rotation −90°. Model includes MELLS. S1-specific optical/radio changes require corroborating photos.
+- Type 89 IFV model, SHA-256 `14b1e191d166b621c0c271c35da2a7cd4a55212e63490ac6e1d42fc672d425aa`; source metres, +Z forward, Y up; ground correction +0.019990000873804783 m.
+- CV90 Mk IV model, SHA-256 `d310fed791778e966ca70454df5e02614fdef95fe1768920fd140e369baeec0c`; preserve the existing source-only registration in [CV90 Mk IV X](../tanks/cv90_mkiv_x.md).
 
 The existing first-party Mk IV X reconstruction is unchanged. No reference is fitted to the original upgraded models. The approved original draft is backed up in `.qa-dev/ifv-identity/superseded-concept-r1.patch` (historical filename).
 
