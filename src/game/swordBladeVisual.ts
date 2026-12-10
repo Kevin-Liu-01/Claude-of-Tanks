@@ -13,6 +13,7 @@ import { bladeMount } from '../sim/bladeMount.ts';
 import type { SwordRules } from '../sim/swordRules.ts';
 import type { ArmorModel } from '../sim/armor.ts';
 import { fitSwordBlade, type FittedSwordBlade } from '../fx/swordBladeModel.ts';
+import { swordStreakLook } from '../fx/swordStreakLook.ts';
 
 export const SWORD_EDGE_ALLY = 0x6fe887;
 export const SWORD_EDGE_ENEMY = 0xf26a62;
@@ -41,11 +42,50 @@ export function disarmSwordBlade(root: Object3D): void {
   fitted.delete(root);
 }
 
-/** A frame: the blade armed, its edge in the viewer's colour, a roof post laid at the turret's yaw and the gun's pitch. */
+/** The pose a frame draws (swordMovePresenter.ts pose: the simulation's move state offline, the presenter's online). */
+export interface DrawnSwordMove {
+  readonly reach: number;
+  readonly roll: number;
+  readonly stance?: number;
+  readonly move?: number;
+  readonly moveT?: number;
+  readonly windupS?: number;
+  /** The hull's hit streak (sim/swordMoves.ts SwordMoveState.streak): its ribbon runs longer and hotter with it. */
+  readonly streak?: number;
+  /** This move's strike has landed (the streak has already counted it). */
+  readonly landed?: boolean;
+}
+
+/** The streak a swing's ribbon wears: the one its strike prices at (the event's), so a swing that has landed keeps it
+ *  through its follow-through rather than taking the next level the landing counts; the next swing wears that. */
+export function swordRibbonStreak(move: DrawnSwordMove | null | undefined): number {
+  const streak = Math.max(0, Math.floor(Number(move?.streak) || 0));
+  return move?.landed ? Math.max(0, streak - 1) : streak;
+}
+
+/** When a move's ribbon is drawn (fx/swordTrail.ts): from late in its windup, as the blade starts through, to early in
+ *  its recovery, the follow-through; never a guard's. */
+const TRAIL_FROM_WINDUP = 0.75, TRAIL_INTO_RECOVERY = 0.45;
+
+export function swordTrailOn(sword: SwordRules | null | undefined, move: DrawnSwordMove | null | undefined): boolean {
+  if (!sword || !move || move.move === undefined || move.move < 0) return false;
+  const m = sword.stances[move.stance ?? 0]?.moves[move.move];
+  if (!m || m.guard) return false;
+  const t = move.moveT ?? 0, w = move.windupS ?? m.windupS;
+  return t >= w * TRAIL_FROM_WINDUP && t <= w + m.activeS + m.recoveryS * TRAIL_INTO_RECOVERY;
+}
+
+/** A frame: the blade armed, its edge in the viewer's colour, a roof post laid at the turret's yaw and the gun's pitch
+ *  (the drawn lay, a move's swing already in it: battlePresentationRuntime swungPose), the move's slide and roll
+ *  (sword-combos-283; game/swordMovePresenter.ts), none where no move plays, and its ribbon over `dtS`. */
 export function syncSwordBlade(root: Object3D, armor: ArmorModel | null | undefined, sword: SwordRules | null | undefined,
-  ally: boolean, turretYaw: number, gunPitch: number): void {
+  ally: boolean, turretYaw: number, gunPitch: number, move?: DrawnSwordMove | null, dtS = 0): void {
   const blade = armSwordBlade(root, armor, sword);
   if (!blade) return;
   blade.setEdgeColor(ally ? SWORD_EDGE_ALLY : SWORD_EDGE_ENEMY);
   blade.setLay(turretYaw, gunPitch);
+  blade.setMove(move?.reach ?? 0, move?.roll ?? 0);
+  const look = swordStreakLook(swordRibbonStreak(move), sword?.streak.cap);
+  blade.setStreak(look.trailSpan, look.color, look.trailLevel);
+  blade.setTrail(swordTrailOn(sword, move), dtS);
 }

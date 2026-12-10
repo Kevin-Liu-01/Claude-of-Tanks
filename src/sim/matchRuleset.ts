@@ -15,6 +15,7 @@ import { PLAYABLE_HALF_EXTENT_M } from '../world/battlefieldBounds.ts';
 import { EQUIPMENT_BY_ID, type EquipmentCategoryId } from './equipmentRules.ts';
 import type { ConsumableGateContext, ConsumableId, ConsumableTiming } from './consumableRules.ts';
 import type { SwordRules } from './swordRules.ts';
+import { SWORD_STANCES } from './swordStances.ts';
 import type { StrandLaw } from './strandTracker.ts';
 
 /** A mode's refused equipment (MatchRuleset.equipmentBan). */
@@ -1364,19 +1365,31 @@ export const SWORD_TANKS_STRANDED: StrandedRules = Object.freeze({ afterS: 15, g
   wedgeClearM: 15, ringoutS: 5 });
 
 /**
- * Sword Tanks' blade (sword-tanks-281; owner 2026-12-02, the design approved as written): 5.2 m out from the gun's
- * trunnion on every hull (it replaces the barrel; about 6.5-7 m from the turret ring on an MBT), traced at 8 points from
- * 0.2 m out. One traverse for every hull, 180°/s:
- * the fleet's own runs 0-84°/s (median 40°/s, a 5 m/s tip), at 180°/s the tip moves at 20 m/s. A strike costs
- * 0.20 · ((v − 6) / 14)² of max hit points on a side (front 0.5, rear and roof 1.5), at most 0.6: a full-rate swing to the
- * side 20 %, to the rear 30 %, into the glacis 10 %, a still blade nothing, a boosted lunge-stab (35 m/s and over) the cap.
+ * Sword Tanks' blade (sword-tanks-281; owner 2026-12-02, the design approved as written; the moves sword-combos-283,
+ * owner 2026-12-08: "the goal shouldnt be you swing your turret yourself, it should be clicking, aiming, do swipe and
+ * slash and heavy hit"): 5.2 m out from the gun's trunnion on every hull (it replaces the barrel), traced at 8 points from
+ * 0.2 m out. Between moves the turret and gun are the aim's, as fast as 281's (180°/s, the gun 90°/s; owner: "we should
+ * be able to turn our turret and look up and down ourselves when were not swinging"); a move swings the turret and tilts
+ * the gun along its path (sim/swordStances.ts) while the aim's lay turns at 30°/s, and only a move's active frames strike
+ * or clash. A strike costs
+ * 0.12 · ((v − 6) / 32) · the face · the move's power of max hit points, at most 0.35: a Sabre swipe's tip (46 m/s, the
+ * turret's swing) on a side 15 %, into the glacis half that, a still blade nothing. Stamina is the reload: 100 points,
+ * 25 a second after 0.6 s without a spend. The struck hull takes a tenth of the strike's speed as a shove: at 281's 0.35 a
+ * lunge threw it 19 m back and a 1 v 1 was a joust (both thrown clear, 5 s a trade, a 45 s median duel), where at a tenth
+ * the pair stays in reach and chains (sword-combos-283; owner 2026-12-08 "faster: ~15-25 s"). The base is 0.12 with
+ * the hard tier's paying combos (botSword.ts BOT_SWORD_SKILLED_COMBOS): the duel sweep's medians 17 and 21 s, where 0.14
+ * killed in 10 and 12.
  */
 export const SWORD_TANKS_SWORD: SwordRules = Object.freeze({
   lengthM: 5.2, guardM: 0.2, samples: 8, traverseDegS: 180, pitchDegS: 90, pitchMinDeg: -15, pitchMaxDeg: 20,
-  floorMps: 6, spanMps: 14, baseShare: 0.2, maxShare: 0.6,
+  floorMps: 6, spanMps: 32, baseShare: 0.12, maxShare: 0.35, speedExponent: 1,
   zones: Object.freeze({ front: 0.5, side: 1, rear: 1.5, roof: 1.5 }),
-  stallS: 0.25, rehitS: 0.4, clashM: 0.3, clashCooldownS: 0.3, clashReboundDeg: 12, clashShoveMps: 3, knockShare: 0.35,
-  maxSweepM: 12,
+  stallS: 0.1, rehitS: 0.3, clashM: 0.3, clashCooldownS: 0.3, clashShoveMps: 3, knockShare: 0.1,
+  maxSweepM: 12, commitDegS: 30, stances: SWORD_STANCES,
+  stamina: Object.freeze({ max: 100, regenPerS: 25, delayS: 0.6, engineYellow: 0.6, engineRed: 0.3 }),
+  swapS: 0.5, landedWindup: 0.6, riposteWindup: 0.5, staggerS: 0.6, parryRefund: 10, guardConeDeg: 75, clashCost: 8, flinchShare: 0.06,
+  moduleShare: 3, fireTicks: 10, leanThrottle: 0.5, latePressShare: 0.35,
+  streak: Object.freeze({ windowS: 1.6, step: 0.08, cap: 5, stallStep: 0.15 }),
 });
 
 /** Turbo Ball: arcade rebounds at 0.6 g, a single 13 m/s jump lands free, walls at 1.85× speed cost less per kJ. */
@@ -2035,12 +2048,14 @@ const BASE_RULESETS: Readonly<Record<GameModeId, MatchRuleset>> = Object.freeze(
     gunGame: Object.freeze({ killsPerWeapon: 2 }) }),
   drone: Object.freeze({ ...STANDARD, mode: 'drone', scoresKills: true, ...DRONE_LAUNCH_PART, respawnS: 6, timeLimitS: 600, scoreTarget: 20 }),
   // Sword Tanks (sword-tanks-281; owner 2026-12-02: "tanks have swords and fight like dynamic sword tanks ... borrow turbo
-  // ball boosts"): blades only (the blade replaces the barrel; no gun, rounds, equipment or consumables), Turbo Ball's
-  // physics, jump, Turbo and boosts at 1.5× speed (melee needs reach time), five a side, kills to 20 on a seven-minute
-  // clock, 4 s respawns; modules never break, as in Turbo Ball. The blade's law: SWORD_TANKS_SWORD, sim/swordBlades.ts.
+  // ball boosts"): blades only (the blade replaces the barrel; no gun or rounds), Turbo Ball's physics, jump, Turbo and
+  // boosts at 1.5× speed (melee needs reach time), five a side, kills to 20 on a seven-minute clock, 4 s respawns. The
+  // blade's law: SWORD_TANKS_SWORD, sim/swordBlades.ts. (sword-combos-283, owner 2026-12-08: "we can still have module
+  // damage and equipment for fixing and so on") Criticals are on, so strikes, crashes and falls break modules, and the
+  // consumables (repair kit, first aid, extinguisher) are back; passive equipment stays off (its items are a gun's).
   sword_tanks: Object.freeze({
     ...STANDARD, mode: 'sword_tanks', scoresKills: true, scoreTarget: 20, gravityScale: 0.6, physics: SWORD_PHYSICS,
-    speedMultiplier: 1.5, ammo: 'unlimited', equipmentSlots: 0, consumables: false, criticalDamage: false,
+    speedMultiplier: 1.5, ammo: 'unlimited', equipmentSlots: 0, consumables: true, criticalDamage: true,
     jumpMps: TURBO_BALL_JUMP_MPS, turbo: TURBO_BALL_TURBO, airSpin: TURBO_BALL_AIR_SPIN, respawnS: 4, timeLimitS: 420,
     destruction: DESTRUCTION_OFF, allies: 4, enemies: 5, sword: SWORD_TANKS_SWORD, deploymentGapM: 200, stranded: SWORD_TANKS_STRANDED,
     bots: Object.freeze({ alpha: SWORD_DOCTRINE, bravo: SWORD_DOCTRINE }),

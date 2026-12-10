@@ -1916,7 +1916,7 @@
   "playMenu.matchMode.turbo_ball.desc": "Blitzschnelle bewaffnete Panzer schieben oder schießen den Ball ins gegnerische Tor.",
   "playMenu.matchMode.sword_tanks.label": "Schwertpanzer",
   "playMenu.matchMode.sword_tanks.short": "Schwert",
-  "playMenu.matchMode.sword_tanks.desc": "Panzer kämpfen mit Klingen: Reiß den Turm herum, um zu schlagen, klicke für einen Ausfall und triff Flanken und Heck. Das erste Team mit {target} Abschüssen gewinnt.",
+  "playMenu.matchMode.sword_tanks.desc": "Panzer kämpfen mit Klingen: Zielen, klicken zum Hieb, Rechtsklick zum Hacken, Kombos verketten und mit 1, 2, 3 die Haltung wechseln. Jede Bewegung kostet Ausdauer. Das erste Team mit {target} Abschüssen gewinnt.",
   "playMenu.matchMode.endless_horde.label": "Endless Horde",
   "playMenu.matchMode.endless_horde.short": "Horde",
   "playMenu.matchMode.endless_horde.desc": "Überlebe immer größere Wellen leicht zerstörbarer Gegner und jage schwebenden Reparaturvorräten nach.",

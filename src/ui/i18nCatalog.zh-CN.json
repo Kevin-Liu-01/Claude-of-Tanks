@@ -2007,7 +2007,7 @@
   "playMenu.matchMode.turbo_ball.desc": "武装的高速战车把球推入或射入对方球门。",
   "playMenu.matchMode.sword_tanks.label": "剑战坦克",
   "playMenu.matchMode.sword_tanks.short": "剑战",
-  "playMenu.matchMode.sword_tanks.desc": "坦克以剑交战：甩动炮塔劈砍，点击突刺，攻击侧面和尾部。率先取得 {target} 次击杀的队伍获胜。",
+  "playMenu.matchMode.sword_tanks.desc": "坦克以剑交战：瞄准后点击挥砍，右键重击，串联连招，按 1、2、3 切换架势。每个招式消耗体力。率先取得 {target} 次击杀的队伍获胜。",
   "playMenu.matchMode.endless_horde.label": "无尽潮涌",
   "playMenu.matchMode.endless_horde.short": "潮涌",
   "playMenu.matchMode.endless_horde.desc": "在越来越大的脆弱敌潮中生存，并寻找漂浮的维修补给。",

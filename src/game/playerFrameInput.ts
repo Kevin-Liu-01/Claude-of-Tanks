@@ -75,6 +75,8 @@ export interface PlayerFrameSample {
   cameraLocked: boolean;
   rigMode: string;
   player: PlayerEntity | null;
+  /** Sword Tanks (sword-combos-283): RMB is the heavy attack, so it neither holds the aim nor looks about. */
+  swordMode?: boolean;
 }
 
 interface PlayerFrameInputOptions {
@@ -184,7 +186,9 @@ export function createPlayerFrameInput({
 
   function updateAimActions(sample: PlayerFrameSample, cursorAim: boolean): void {
     const rmbMode = input.getSettings().rmbMode || 'hold';
-    const rmbHeld = input.isDown('freeCamera');
+    // Sword Tanks: RMB is the heavy attack (playerBattleActions.ts), so its hold, look and toggle are off; free look
+    // stays on its own keys
+    const rmbHeld = !sample.swordMode && input.isDown('freeCamera');
     const freeLookHeld = input.isDown('freeLook');
     const sniperToggleHeld = input.isDown('sniperToggle');
     const aimAvailable = battleAimIsAvailable(sample);

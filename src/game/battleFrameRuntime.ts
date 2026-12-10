@@ -165,6 +165,7 @@ export function createBattleFrameRuntime({
     cameraLocked: false,
     rigMode: 'ARCADE',
     player: null,
+    swordMode: false,
   };
 
   const resetCountdownEdges = (): void => {
@@ -224,6 +225,7 @@ export function createBattleFrameRuntime({
     inputSample.inBattle = inBattle;
     inputSample.paused = paused;
     inputSample.killcamActive = killcamActive;
+    inputSample.swordMode = !!game.ruleset?.sword;
     inputSample.cameraLocked = cameraLocked;
     inputSample.rigMode = getRigMode();
     inputSample.player = (couchSeatsActive(game) ? null : game.player) as PlayerFrameSample['player'];

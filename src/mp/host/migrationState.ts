@@ -121,7 +121,8 @@ export interface MigrationKeyframe {
  * the checkpoint carry.
  */
 // 2 (sword-tanks-281): the extras' blade (MigrationEntityExtras.blade), Sword Tanks' blade state.
-export const MIGRATION_KEYFRAME_LAYOUT = 2;
+// 3 (sword-combos-283): the blade's moves, stance and stamina (BladeState.moves) and the moves struck with (struck).
+export const MIGRATION_KEYFRAME_LAYOUT = 3;
 
 export function encodeMigrationKeyframe(keyframe: MigrationKeyframe): Uint8Array {
   const packet = encodeMessage(buildSnapshotPacket(keyframe.frame, null));
@@ -1085,8 +1086,9 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
       // Sword Tanks' blade (sword-tanks-281): whole where the play goes on from the keyframe; across a gap its last sweep
       // was another pose's, so it lays on as it was and sweeps afresh from its next step
       if (lifeGoesOn && extras.blade) {
-        entity.blade = structuredClone(extras.blade);
-        if (gapS > 0 || tailS > 0) entity.blade.ready = false;
+        const blade = structuredClone(extras.blade);
+        if (gapS > 0 || tailS > 0) blade.ready = false;
+        entity.blade = blade;
       }
       // the hull exact (276; restoreHull): from its own row rounded, the old host's hull to the bit (a boost mid-burn, the
       // spin and drift it gave and the boosts spent among it); from a newer row, its drive (the turn rate, the slew, the

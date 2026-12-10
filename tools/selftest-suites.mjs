@@ -129,16 +129,38 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/mp/host/turboSpinMigration.selftest.mjs',
     // 2026-11-24 (bot-turbo-276): bots take Turbo and the belly boost through the action step, only where the mode carries them
     'src/sim/botTurboSpin.selftest.mjs',
-    // 2026-12-02 (sword-tanks-281): the bots' melee layer: the swing crosses the target, the lunge lined up, a hard bot's guard
+    // 2026-12-02 (sword-tanks-281; the moves sword-combos-283): the bots' melee layer: stance by target, the table's combos
+    // run by skill, stamina held, the guard timed to the enemy's swing, the thrust from outside reach, the alongside drive
     'src/game/botSword.selftest.mjs',
     // 2026-11-27 (thrust-boosts-279): boosts as plain force vectors, five a flight: the stepped climb under its cap, a side
     // boost's drift and roll without a return, two summing, the sixth refused, the plumes drawing the force applied, the
     // ground press, Turbo's butt burn in flight, a replay round trip and page/authority parity, planted controls
     'src/sim/thrustBoosts.selftest.mjs',
-    // 2026-12-02 (sword-tanks-281): Sword Tanks' blade: the price by the struck face at the swept speed, a still or carried
-    // blade costs nothing (world-frame control), one stroke strikes once, a corner clipped inside one tick at 90 m/s closing
-    // and two blades through each other in one tick still strike and clash (end-of-tick controls), a duel replays to the bit
+    // 2026-12-02 (sword-tanks-281; the moves sword-combos-283): Sword Tanks' blade: a pressed swipe priced by the struck face
+    // at the swept speed, one move strikes once with its hit-stop, a turret whipped with no move strikes nothing (pressed
+    // control), a still or carried blade costs nothing (world-frame control), the whirl through a corner inside one tick at
+    // 90 m/s closing, clash / parry / broken guard (end-of-tick controls), the guard's parry window (guard-away control),
+    // modules (criticals-off control), a duel to the bit
     'src/sim/swordBlades.selftest.mjs',
+    // 2026-12-08 (sword-combos-283): Sword Tanks' moves: the opener and its path, the combo window (buffer, chain, finisher),
+    // landed and riposte windups, stamina's cost, delay and engine, stances and their swap, the lean, stagger, hit-stop
+    'src/sim/swordMoves.selftest.mjs',
+    // 2026-12-08 (sword-combos-283): the drawn blade's move online: remote moves from tank_move, the own press drawn at
+    // once and kept by the authority's answer, refusal / clash / parry / hit-stop, forgotten on death, unhooked on dispose
+    'src/game/swordMovePresenter.selftest.mjs',
+    // 2026-12-08 (sword-combos-283): what a blade throws off (sparks by a strike's share, streaks at clashes and parries,
+    // the own camera's kick) and the ribbon a swing leaves (drawn from the blade's frame, faded after, never a guard's)
+    'src/game/swordFx.selftest.mjs',
+    // 2026-12-08 (sword-combos-283): the blade stays on the gun as drawn (owner: "attached to the gun instead of floating"):
+    // on nine hulls (two casemates) through every move, the grip on the trunnion's seat and into the drawn mantlet, steel
+    // from the guard to a thrust's blade, the simulation's traced points on the drawn blade (hilt-in-slide, offset and
+    // old-face controls)
+    'src/game/swordBladeAttach.selftest.mjs',
+    // 2026-12-08 (sword-combos-283; Main's ruling): a ring-out's credit, forced on the authority: a blow 1 s before a
+    // stranding (a hull fallen into a pit 40 m under the striker) is the striker's ring-out; 6 s before, past the 5 s
+    // window, a scuttle nobody is credited for (window control; a stubbed credit fails the first). Replaces swordBots'
+    // "a ring-out happens on the four seeds".
+    'src/sim/swordRingoutCredit.selftest.mjs',
     // 2026-11-25 (thrust-flips-277; thrust-boosts-279): a boost a force at a point on a rigid body: r x F about the centre
     // of mass, a constant burn and nothing after it, the centre of mass ballistic in flight, a replay from mid-burn
     'src/sim/hullThrusters.selftest.mjs',

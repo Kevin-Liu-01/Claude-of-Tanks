@@ -14,6 +14,7 @@ import type { BotRoutePoint } from '../sim/botRoutePlanner.ts';
 import { rulesetBotDifficulty, rulesetBotDoctrine } from '../sim/matchRuleset.ts';
 import type { MatchRuleset } from '../sim/matchRuleset.ts';
 import { createAI, mulberry32, roleOf } from './ai.ts';
+import { swordBotKey } from './botSword.ts';
 
 type AiOptions = Parameters<typeof createAI>[1];
 type AiDeps = AiOptions['deps'];
@@ -69,6 +70,7 @@ export function createBotController(entity: BotEntity, index: number, difficulty
     // the side's doctrine, read live: an Infected convert plays the infected's table from its first tick
     doctrine: () => rulesetBotDoctrine(match.ruleset(), entity.team),
     sword: !!match.ruleset()?.sword,
+    swordKey: swordBotKey(entity.id, match.seed),
     rng: mulberry32(seeds.controller),
     deps: {
       heightField: match.heightField,

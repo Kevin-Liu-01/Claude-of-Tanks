@@ -32,6 +32,10 @@ export const PLAYER_ACTION_BITS = Object.freeze({
   // pad tile and touch button; F's SELF_RIGHT spins too while the hull is in flight)
   TURBO: 1 << 18,
   AIR_SPIN: 1 << 19,
+  // sword-combos-283 (Sword Tanks): a light and a heavy attack, presses the blade's moves play (sim/swordMoves.ts); the
+  // lean at the press (the throttle) picks the thrust and the guard
+  SWORD_LIGHT: 1 << 20,
+  SWORD_HEAVY: 1 << 21,
 } as const);
 
 /**

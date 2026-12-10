@@ -1,3 +1,4 @@
+import type { SwordMovePresenter } from './swordMovePresenter.ts';
 import { applyJuggernautScale } from '../sim/juggernautScale.ts';
 import { onField } from '../sim/hullField.ts';
 import { lodDistanceScale } from '../engine/lodDistanceScale.ts';
@@ -186,7 +187,14 @@ interface BattlePresentationRuntimeOptions {
   getExtraViews?(): readonly PerspectiveCamera[] | null;
   /** How much sooner a hull takes its far meshes (couch mode's small panes, game/couchPanes.ts couchPaneDetail); 1 else. */
   getLodBias?(): number;
+  /** Sword Tanks' drawn moves (sword-combos-283; game/swordMovePresenter.ts): stepped each frame, a tank's pose read. */
+  swordMoves?: SwordMovePresenter | null;
+  /** (sword-combos-283) The hit streak's flare (fx/swordStreakFlare.ts): advanced by the frame, still while paused. */
+  swordFlare?: { update(dtS: number): void } | null;
 }
+
+/** Degrees to radians (a Sword Tanks move's pose is in degrees). */
+const SWORD_DEG = Math.PI / 180;
 
 /**
  * Owns allocation-free rendered tank presentation for solo and network play.
@@ -206,6 +214,8 @@ export function createBattlePresentationRuntime({
   isCinematicActive,
   getExtraViews,
   getLodBias,
+  swordMoves = null,
+  swordFlare = null,
 }: BattlePresentationRuntimeOptions): BattlePresentationRuntime {
   // A tank outside a generous camera guard band cannot contribute a visible
   // articulated pose. Keep authoritative state and FX at their existing
@@ -369,6 +379,21 @@ export function createBattlePresentationRuntime({
     return energized;
   };
 
+  /** Sword Tanks (sword-combos-283; owner 2026-12-08: "swings should turn turret for me when i click ... swinging my
+   *  turret and gun angle"): a move's yaw and pitch drawn on the turret and the gun, over the presented lay (the aim's).
+   *  A view of the presented pose with its own two angles (the pose itself, a solo buffer or the live state, is never
+   *  written), one per pose object; sim/swordBlades.ts bladeMatrix strikes from the same frame. */
+  const swungPoses = new WeakMap<PresentedTankState, PresentedTankState>();
+  const swungPose = (presented: PresentedTankState, move: { readonly yaw: number; readonly pitch: number } | null)
+    : PresentedTankState => {
+    if (!move || (move.yaw === 0 && move.pitch === 0)) return presented;
+    let swung = swungPoses.get(presented);
+    if (!swung) { swung = Object.create(presented) as PresentedTankState; swungPoses.set(presented, swung); }
+    swung.turretYaw = (presented.turretYaw ?? 0) + move.yaw * SWORD_DEG;
+    swung.gunPitch = (presented.gunPitch ?? 0) + move.pitch * SWORD_DEG;
+    return swung;
+  };
+
   const syncTankVisual = (
     entity: TankEntity,
     presented: PresentedTankState,
@@ -376,6 +401,9 @@ export function createBattlePresentationRuntime({
     pedestalVisual: object | null,
   ): number => {
     const state = entity.state as TankState;
+    const move = game.ruleset?.sword && game.phase !== 'garage'
+      ? swordMoves?.pose(entity as unknown as Parameters<SwordMovePresenter['pose']>[0]) ?? null : null;
+    const drawn = swungPose(presented, move);
     const visual = entity.visual as TankVisual;
     const viewDistanceM = nearestViewDistance(presented.pos);
     const detailVisible = isDetailVisible(entity, presented);
@@ -414,7 +442,7 @@ export function createBattlePresentationRuntime({
         state,
         presentationDt,
         detailVisible ? viewDistanceM * lodDistanceScale(camera) * (getLodBias?.() ?? 1) : viewDistanceM,
-        presented,
+        drawn,
         detailVisible,
       );
     }
@@ -423,8 +451,10 @@ export function createBattlePresentationRuntime({
     if (game.phase !== 'garage' || visual !== pedestalVisual) {
       syncModeVisual(entity, dtFrame, game.phase === 'battle');
       // Sword Tanks (sword-tanks-281): the blade where the barrel was, a casemate's on its roof post at the presented lay
+      // (sword-combos-283) swung by the move playing, its slide and roll on the blade, the simulation's offline, the
+      // presenter's online
       syncSwordBlade(visual.root, entity.spec.armor as unknown as ArmorModel, game.ruleset?.sword,
-        entity.team === (player()?.team ?? 'player'), presented.turretYaw ?? 0, presented.gunPitch ?? 0);
+        entity.team === (player()?.team ?? 'player'), drawn.turretYaw ?? 0, drawn.gunPitch ?? 0, move, dtFrame ?? 0);
     }
     // the air spin's burn (thrust-flips-277): its plumes ride the hull's root, its fire and smoke the vehicle FX's
     const plumes = game.phase === 'battle' ? thrusterPlumes() : null;
@@ -674,6 +704,9 @@ export function createBattlePresentationRuntime({
     },
 
     update(dtFrame, presentationAlpha = 1) {
+      // Sword Tanks (sword-combos-283): the moves played online advance by the frame before any blade is drawn
+      if (game.phase === 'battle' && game.ruleset?.sword) swordMoves?.frame(dtFrame ?? 0);
+      swordFlare?.update(dtFrame ?? 0);
       const fx = getFx();
       const world = getWorld();
       const spotState = spotting();

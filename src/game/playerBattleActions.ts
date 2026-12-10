@@ -101,7 +101,7 @@ interface ActionInput {
 interface NetworkActionPort {
   isActive(): boolean;
   queueConsumable(slot: number): void;
-  queueAction(action: 'reloadMagazine' | 'specialAction' | 'selfRight' | 'turbo' | 'airSpin' | 'smoke' | 'lights' | 'roofGun' | 'lightsOff' | 'drone' | 'supplyAmmo' | 'supplyHeal' | 'strikeRecon' | 'strikeArtillery' | 'strikeStrafe' | 'strikeBomb' | 'strikeMissile' | 'strikeGunship' | 'scuttle'): void;
+  queueAction(action: 'reloadMagazine' | 'specialAction' | 'selfRight' | 'turbo' | 'airSpin' | 'smoke' | 'lights' | 'roofGun' | 'lightsOff' | 'drone' | 'supplyAmmo' | 'supplyHeal' | 'strikeRecon' | 'strikeArtillery' | 'strikeStrafe' | 'strikeBomb' | 'strikeMissile' | 'strikeGunship' | 'scuttle' | 'swordLight' | 'swordHeavy'): void;
 }
 
 interface PlayerBattleActionsOptions<TEntity extends BattleActionEntity> {
@@ -120,6 +120,10 @@ interface PlayerBattleActionsOptions<TEntity extends BattleActionEntity> {
   /** (death-flow-275 R7) The scuttle: its action bit (sim/playerActions.ts SCUTTLE) and how long its key is held
    *  (sim/matchRuleset.ts SCUTTLE_HOLD_S): a port, so the policy stays free of the sim. Absent: no scuttle. */
   scuttle?: { readonly bit: number; readonly holdS: number };
+  /** Sword Tanks (sword-combos-283): the light and heavy attacks' action bits (sim/playerActions.ts SWORD_LIGHT,
+   *  SWORD_HEAVY) and the lean the drive holds (sim/swordMoves.ts swordLean over the battle's rules, the step's own
+   *  read): ports, so the policy stays free of the sim. Absent: the mode's clicks do nothing. */
+  sword?: { readonly light: number; readonly heavy: number; lean(throttle: number, steer: number): number };
   /** A simulation write the handlers make outside `rules`, for the battle's recording (game/replay/seatActions.ts). */
   recordSeatWrite?(kind: string, args: number[]): void;
 }
@@ -161,6 +165,7 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
   strikes,
   isSettingsOpen,
   scuttle = undefined,
+  sword = undefined,
   recordSeatWrite,
 }: PlayerBattleActionsOptions<TEntity>): PlayerBattleActions {
   if (!game || !bus || !input || !rules || !network || !strikes
@@ -299,12 +304,27 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
     bus.emit('ui:aircraftDowned', { kind: down.kind });
   });
   onAction('strikeView', () => bus.emit('ui:strikeViewToggle', {}));
-  // Sword Tanks (sword-tanks-281): no gun, so the trigger is the lunge, Turbo's leap (Z's)
+  // Sword Tanks (sword-combos-283): no gun, so LMB is the light attack and RMB the heavy (a move the blade plays,
+  // sim/swordMoves.ts; the throttle held at the press picks the thrust or the guard). The press is the step's action bit,
+  // as the scuttle's: queued on the wire online, on the seat's controls offline (which a recording keeps).
+  const pressSword = (heavy: boolean): void => {
+    const player = battleInputAllowed() ? livePlayer() : null;
+    if (!player || !sword) return;
+    if (network.isActive()) {
+      network.queueAction(heavy ? 'swordHeavy' : 'swordLight');
+      // online the own blade swings at the press (game/swordMovePresenter.ts), the lean the drive held: 1 light, 2 heavy
+      const lean = sword.lean(player.input.throttle ?? 0, player.input.steer ?? 0);
+      bus.emit('ui:swordPress', { press: heavy ? 2 : 1, lean });
+    } else player.input.actionBits = (player.input.actionBits ?? 0) | (heavy ? sword.heavy : sword.light);
+  };
   onAction('fire', () => {
     if (strikeView.open) bus.emit('ui:strikeCall', {});
-    else if (game.ruleset?.sword && battleInputAllowed()) bus.emit('ui:turbo', {});
+    else if (game.ruleset?.sword) pressSword(false);
   });
-  onAction('freeCamera', () => { if (strikeView.open) setStrikeView(false); });
+  onAction('freeCamera', () => {
+    if (strikeView.open) setStrikeView(false);
+    else if (game.ruleset?.sword) pressSword(true);
+  });
   onAction('settingsMenu', () => { if (strikeView.open) setStrikeView(false); });
   listen('ui:strikeViewClose', () => setStrikeView(false));
 
@@ -313,6 +333,15 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
       if (!battleInputAllowed()) return;
       // in the strike view the number keys pick the call-in, never a round
       if (strikeView.open) { bus.emit('ui:strikePick', { kind: strikes.kinds[slot] }); return; }
+      // Sword Tanks (sword-combos-283): 1/2/3 are the stances, whatever rounds the hull carries: the raw slot on the seat's
+      // controls, which the blade's step reads (the shells' rack would clamp a two-round hull off the Greatsword)
+      if (game.ruleset?.sword) {
+        const player = livePlayer();
+        if (player) player.input.shellSlot = slot;
+        bus.emit('ui:stanceSelect', { slot });
+        bus.emit('ui:click', {});
+        return;
+      }
       bus.emit('ui:shellSelect', { slot });
       bus.emit('ui:click', {});
     });

@@ -39,6 +39,8 @@ interface PlayerInputEntity {
     aimLocked: boolean;
     actionBits: number;
     shellSlot: number;
+    /** Sword Tanks' stance the seat asks for (sword-combos-283): the raw slot, which the shells' rack never clamps. */
+    stanceSlot?: number;
     aimPoint: MutableVector3Like;
   };
   aerial?: Vector3Like & { active: boolean };
@@ -77,6 +79,7 @@ export function applyPlayerInput(
   entity.input.fireIntentSeq = Number.isSafeInteger(input.fireIntentSeq) ? input.fireIntentSeq : null;
   entity.input.aimLocked = !!input.aimLocked;
   entity.input.actionBits = input.actionBits | 0;
+  entity.input.stanceSlot = Math.max(0, Math.min(2, input.shellSlot | 0));
   const shellSlot = rackSlot(entity, input.shellSlot);
   // The refusal latch (_deniedShellSlot: none, or the empty slot whose refusal was said) is a request's, not the hull's
   // (round 8 Y1 s2-10): a request of the slot held or a slot taken ends it, so a seat that turns back to its round and

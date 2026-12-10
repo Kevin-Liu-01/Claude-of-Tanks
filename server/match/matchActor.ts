@@ -21,6 +21,7 @@ import type {
   AuthoritativeEntity, AuthoritativeMatch, AuthoritativePlayerInput, AuthoritativePlayerRecord, AuthoritativeWorldCollision,
 } from '../../src/sim/authoritativeMatch.ts';
 import { endingHoldExpired, matchRulesetFor, terrainVariantFor, type MatchRuleset } from '../../src/sim/matchRuleset.ts';
+import { rulesetToWire } from '../../src/mp/rulesetWire.ts';
 import { normalizeGameMode, type GameModeId } from '../../src/sim/matchModes.ts';
 import { SIM_DT } from '../../src/sim/movement.ts';
 import { applyAuthorityRow } from '../../src/mp/match/authorityRow.ts';
@@ -657,7 +658,8 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
   const dueRows: Array<EntityRow | null> = new Array(MAX_ENTITIES + 1).fill(null);
   // each event's wire payload, encoded once however many viewers receive it (eventPayload.ts)
   const eventPayloadOf = createEventPayloadCache();
-  const rulesetJson = JSON.stringify(ruleset);
+  // the mode's own tables stay home (src/mp/rulesetWire.ts: the WELCOME's string is capped)
+  const rulesetJson = rulesetToWire(ruleset);
 
   // ---- clients
   const clients = new Map<ActorClient, true>();

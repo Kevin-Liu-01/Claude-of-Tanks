@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { createPlayerBattleActions } from './playerBattleActions.ts';
 import { createBus } from './stateCore.ts';
 import { AIR_STRIKE_KINDS, couchRulesetFor, matchRulesetFor, rulesetUnlimitedFor } from '../sim/matchRuleset.ts';
-import { AIR_STRIKE_BITS } from '../sim/playerActions.ts';
+import { AIR_STRIKE_BITS, PLAYER_ACTION_BITS } from '../sim/playerActions.ts';
+import { swordLean } from '../sim/swordMoves.ts';
 
 function createInput() {
   const handlers = new Map();
@@ -173,6 +174,8 @@ const actions = createPlayerBattleActions({
   input,
   rules,
   strikes: { kinds: AIR_STRIKE_KINDS, bit: (kind) => AIR_STRIKE_BITS[kind], blocker: () => null },
+  sword: { light: PLAYER_ACTION_BITS.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS.SWORD_HEAVY,
+    lean: (throttle, steer) => (game.ruleset?.sword ? swordLean(game.ruleset.sword, throttle, steer) : 0) },
   isSettingsOpen: () => settingsOpen,
   network: {
     isActive: () => networkActive,
@@ -305,15 +308,42 @@ player.state.overturned = overturnedBefore;
   assert.deepEqual(turboEvents().at(-1).payload, { id: player.id, readyS: 3 }, 'with the cooldown it starts, for the HUD and the phone');
   input.press('turbo');
   assert.equal(turboEvents().length, heard + 1, 'a press while it cools is refused, unheard');
-  // (sword-tanks-281) in Sword Tanks the trigger is the lunge (no gun): LMB leaps as Z does; outside it, never
+  // (sword-combos-283) in Sword Tanks LMB is the light attack and RMB the heavy, a move's action bit on the seat's
+  // controls (offline; the step plays it), never the leap (281's lunge) and never free look; outside the mode, neither
   player.turboReadyS = -Infinity;
   const rulesetBefore = game.ruleset;
-  input.press('fire');
-  assert.equal(turboEvents().length, heard + 1, 'outside Sword Tanks the trigger never leaps');
+  const SWORD_BITS = PLAYER_ACTION_BITS.SWORD_LIGHT | PLAYER_ACTION_BITS.SWORD_HEAVY;
+  player.input.actionBits = 0;
+  input.press('fire'); input.press('freeCamera');
+  assert.equal(player.input.actionBits & SWORD_BITS, 0, 'outside Sword Tanks no click presses a move');
   game.ruleset = matchRulesetFor('sword_tanks');
   input.press('fire');
-  assert.equal(localCalls.at(-1), 'turbo', 'in Sword Tanks the trigger leaps');
-  assert.equal(turboEvents().length, heard + 2, 'and is heard');
+  assert.equal(player.input.actionBits & SWORD_BITS, PLAYER_ACTION_BITS.SWORD_LIGHT, 'in Sword Tanks LMB is the light attack');
+  assert.equal(turboEvents().length, heard + 1, 'and never leaps');
+  player.input.actionBits = 0;
+  input.press('freeCamera');
+  assert.equal(player.input.actionBits & SWORD_BITS, PLAYER_ACTION_BITS.SWORD_HEAVY, 'RMB is the heavy attack');
+  player.input.actionBits = 0;
+  // 1/2/3 are the stances: the raw slot on the seat's controls whatever rounds the hull carries, heard for the tray
+  const stances = () => events.filter(({ event }) => event === 'ui:stanceSelect').map(({ payload }) => payload.slot);
+  const shellSelects = events.filter(({ event }) => event === 'ui:shellSelect').length;
+  input.press('shell3');
+  assert.equal(player.input.shellSlot, 2, '3 asks for the third stance');
+  assert.deepEqual(stances().at(-1), 2, 'heard as a stance');
+  assert.equal(events.filter(({ event }) => event === 'ui:shellSelect').length, shellSelects, 'never as a round');
+  input.press('shell1');
+  assert.equal(player.input.shellSlot, 0);
+  // online the press is queued for the authority and the own blade swings at once, with the lean the drive holds
+  networkActive = true;
+  const queued = networkCalls.length;
+  player.input.throttle = -1;
+  input.press('freeCamera');
+  assert.deepEqual(networkCalls.slice(queued), ['swordHeavy'], 'online the heavy press is queued');
+  assert.deepEqual(events.filter(({ event }) => event === 'ui:swordPress').at(-1).payload, { press: 2, lean: -1 },
+    'and the own swing is drawn at the press, leaning back (the guard)');
+  assert.equal(player.input.actionBits & SWORD_BITS, 0, 'online the seat\'s bits stay the authority\'s');
+  networkActive = false;
+  networkCalls.length = queued;
   game.ruleset = rulesetBefore;
   player.turboReadyS = -Infinity; player.airSpinReadyS = -Infinity;
   player.modeJumpMps = null; player.modeAirSpin = null; player.modeTurbo = null;
@@ -485,6 +515,8 @@ game.ruleset = null;
   const call = main.slice(start, main.indexOf('\n});', start));
   assert.deepEqual(call.match(/\brulesetUnlimitedFor\b[^,\n]*/g), ['rulesetUnlimitedFor: battleClientAccess.rulesetUnlimitedFor'],
     'main.ts passes battleClientAccess.rulesetUnlimitedFor, and nothing else, as the actions\' unlimited read');
+  assert.match(call, /sword: \{ light: PLAYER_ACTION_BITS\.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS\.SWORD_HEAVY,\s*lean: \(throttle, steer\) => \{ const rules = game\.ruleset\?\.sword; return rules \? swordLean\(rules, throttle, steer\) : 0; \} \}/,
+    'main.ts hands the actions Sword Tanks\' press bits and the lean read (sword-combos-283)');
   assert.match(main, /const \{\s*battleClient: battleClientAccess,[^}]*\} = createCombatAimComposition\(/,
     'main.ts takes its battle client access from the combat aim composition');
   assert.match(composition, /const battleClient = createBattleClientAccess\(/);

@@ -110,7 +110,7 @@ export type FxAmbientStream = (typeof FX_AMBIENT_STREAMS)[number];
 export const FX_STREAM_ENTRIES = Object.freeze({
   effects: Object.freeze(['warmOpeningEffects', 'warmProjectilePresentation', 'muzzleFlash', 'vehicleCollision', 'impact',
     'armorScar', 'destruction', 'airframeBurst', 'loosePropHit', 'warmStructures', 'propCrush', 'propBreak',
-    'composeFiringMoment', 'composeExplosionMoment'] as const),
+    'composeFiringMoment', 'composeExplosionMoment', 'bladeSparks'] as const),
   ambient: Object.freeze({ update: 'frame', dust: 'dust', exhaust: 'exhaust', thrusterJet: 'thrusterJet' } as const),
   quiet: Object.freeze(['group', 'setReplaySuppressed', 'timeShiftNames', 'getReplaySuppressionDebug', 'getGuidedMissileDebug',
     'getGuidedRecordDebug', 'getAttachmentDebug', 'getStreamDebug', 'warmTextures', 'preloadTextures', 'warmTexturesChunked',

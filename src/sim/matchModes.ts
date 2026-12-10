@@ -2483,8 +2483,8 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
    * sim/strandTracker.ts) is scuttled by the driver (the `strand` hook), a ring-out credited where a blow put it there.
    * Its reach is 0 while a live enemy stands within the rule's `dropM` of its height, else none: a hull knocked down a
    * gorge under the fight is cut off however near it stands. A bot with no enemy within `wedgeClearM` has reach 0 only
-   * once it has also moved `wedgeM` from where its spell began (hullStrandAt): a bot wedged alone is stranded too.
-   * Looked at once a second, in roster order, after the deaths and respawns.
+   * once it has also moved `wedgeM` from where its spell began (hullStrandAt): a bot wedged alone is stranded too. A hull
+   * with no live enemy has no spell (its track goes). Looked at once a second, in roster order, after the deaths and respawns.
    */
   const strandLaw = ruleset.stranded ?? null;
   const hullStrand = createStrandTracker();
@@ -2504,7 +2504,9 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
         if (q.y - p.y <= strandLaw.dropM) level = true;
         if (detMath.hypot(q.x - p.x, q.y - p.y, q.z - p.z) <= strandLaw.wedgeClearM) pressed = true;
       }
-      if (!enemies) continue;
+      // no live enemy (the other side wiped, its respawns due): nothing to be cut off from, so no spell; one starts
+      // afresh when they are back (a spell held open through the wipe outlived the law's wait: sword-combos-283)
+      if (!enemies) { hullStrand.forget(entity.id); hullStrandAt.delete(entity.id); continue; }
       const at = hullStrandAt.get(entity.id);
       const moved = !entity.bot || pressed || !at || detMath.hypot(p.x - at[0], p.z - at[1]) >= strandLaw.wedgeM;
       const progress = level && moved;

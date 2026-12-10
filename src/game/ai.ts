@@ -26,8 +26,10 @@ import { Euler, Quaternion, Vector3 } from 'three';
 import { quaternionFromEuler } from '../sim/detRotation.ts';
 import type { BotMission } from '../sim/matchModes.ts';
 import { BOT_TURBO, createBotAbilityPlanner, type BotAbilityContext } from './botAbilities.ts';
-import { BOT_SWORD, swordAim, swordDrive, swordLungeDue } from './botSword.ts';
-import { turboReadyIn } from '../sim/modeMoves.ts';
+import { BOT_SWORD, swordAim, swordBotKey, swordDrive, swordFight } from './botSword.ts';
+import type { SwordMoveState } from '../sim/swordMoves.ts';
+import type { SwordRules } from '../sim/swordRules.ts';
+
 import { tankAirborne } from '../sim/hullFlight.ts';
 import { computeDispersionRadM, IMPACT_SOURCE_COLLIDER } from '../sim/movement.ts';
 import { createBotTerrainSafety } from '../sim/botTerrainSafety.ts';
@@ -83,6 +85,8 @@ type AiRole = 'scout' | 'sniper' | 'brawler' | 'flanker';
 type AiMode = 'patrol' | 'engage' | 'seekCover' | 'flank';
 /** Who wrote a controller's waypoints (audit M7; see claimWaypoints). */
 type RouteOwner = 'none' | 'patrol' | 'route' | 'destination' | 'sector' | 'search' | 'level';
+/** Sword Tanks' presses, the bits a player's clicks set (sword-combos-283). */
+const SWORD_PRESS_BITS = Object.freeze({ light: PLAYER_ACTION_BITS.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS.SWORD_HEAVY });
 const ROUTE_OWNERS: readonly unknown[] = ['none', 'patrol', 'route', 'destination', 'sector', 'search', 'level'];
 /**
  * A bot's way as a migrated host's brain takes it up (gaps 274, G3; migrationState.ts captureEntityExtras and
@@ -180,6 +184,8 @@ interface AiInput extends MovementInput {
   aimPoint: Vector3;
   shellSlot: number;
   actionBits: number;
+  /** Sword Tanks: the stance asked for (0..2; sim/swordBlades.ts reads it before the shell slot, which the rack clamps). */
+  stanceSlot?: number;
 }
 
 interface AiGunSpec extends MovementGunSpec {
@@ -288,8 +294,10 @@ interface AiEntity {
   modeTurbo?: TurboRules | null;
   modeAirSpin?: AirSpinRules | null;
   turboReadyS?: number;
-  /** Sword Tanks' blade (sword-tanks-281), stamped by the mode: the bot closes, lunges and swings (game/botSword.ts). */
-  modeSword?: { readonly lengthM: number } | null;
+  /** Sword Tanks' blade (sword-tanks-281), stamped by the mode: the bot closes and presses moves (game/botSword.ts;
+   *  sword-combos-283), reading its blade's move state and its target's. */
+  modeSword?: SwordRules | null;
+  blade?: { moves: SwordMoveState } | null;
   spec: AiSpec;
   state: TankState;
   combat?: CombatState;
@@ -552,6 +560,8 @@ interface CreateAiOptions {
   /** Sword Tanks (sword-tanks-281): the mode's blade turns all the way round on every hull, a casemate's on its roof post
    *  (sim/bladeMount.ts), so no hull lays a gun with its hull. */
   sword?: boolean;
+  /** Sword Tanks: the key of this bot's sword rolls (game/botSword.ts swordBotKey: its id under the match seed). */
+  swordKey?: number;
 }
 
 interface RoleSpec {
@@ -7178,7 +7188,10 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
     // Sword Tanks (sword-tanks-281): the blade's reach is a hull's length, so only the brake short of a ram holds; the
     // swerve off the line at noRamM kept the hunters 9-20 m off (the bot-match probe: 18 pair-seconds inside 9 m of 298
     // inside 20 m)
-    if (entity.modeSword && ramGap > stopM + RUSH_DRIVE.brakeGapM) return;
+    // ... and a hull creeping in (sword-combos-283) is no ram: the sword drive comes alongside its target at a walk, and
+    // the back-off reversed it out of the blade's reach every time the target stood in its lane (the match probe: hulls
+    // held 6-8 m off, throttle -0.5)
+    if (entity.modeSword && (ramGap > stopM + RUSH_DRIVE.brakeGapM || Math.abs(speed) <= BOT_SWORD.creepMps)) return;
     ramHoldOffs++;
     // a rusher held off the hull its orbit circles turns off the line the way its drive already turns (the orbit's
     // side), never against it (268, item 10): the hold-off's own side (away from the hull's offset) fought the orbit's turn
@@ -7222,11 +7235,15 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
   }
   /** The skill the melee layer plays at (0 easy .. 1 hard), from the tier's trigger. */
   const swordSkill = Math.max(0, Math.min(1, (tier.fireFactor - 0.55) / 0.45));
+  const swordKey = opts.swordKey ?? swordBotKey(entity.id, 0);
 
   function finishStep(input: AiInput, dt: number, timeS: number): void {
     // Sword Tanks: inside reach the drive is the melee's (onto the target's flank); the safety layers below still hold
     const melee = swordTarget();
-    if (melee && entity.state.overturned !== true) swordDrive(entity, melee, input);
+    // ... standing off to regain stamina while the bar is under the floor and no move plays
+    const moves = entity.blade?.moves;
+    const regen = !!moves && moves.move < 0 && moves.stamina < BOT_SWORD.regenFloor;
+    if (melee && entity.state.overturned !== true) swordDrive(entity, melee, input, regen ? BOT_SWORD.regenStandoffM : BOT_SWORD.flankM);
     avoidAllies(input, dt, timeS);
     if (liquidSafe && entity.state.grounded) {
       const st = entity.state;
@@ -7357,10 +7374,6 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
     const abilityBits = abilities.update(entity, timeS, abilityContext);
     if (abilityContext.offensive && (abilityBits & PLAYER_ACTION_BITS.SELF_RIGHT)) offensiveJumps++;
     input.actionBits |= abilityBits;
-    // Sword Tanks: Turbo is the lunge, lined up on the target at lunge range
-    if (melee && entity.state.grounded && turboReadyIn(entity, hullNowS) <= 0 && swordLungeDue(entity, melee)) {
-      input.actionBits |= PLAYER_ACTION_BITS.TURBO;
-    }
     if (entity.state.overturned === true) {
       // round 60 pacing: on its roof the drive only resets the rollover settle (see chooseAiSupportActionBits)
       input.throttle = 0;
@@ -7368,10 +7381,13 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
       input.brake = false;
     }
     aimAndFire(input, dt, timeS);
-    // Sword Tanks: no gun; the blade is laid to swing through the target, or to guard
+    // Sword Tanks: no gun; the blade is laid on the target and the moves are pressed (game/botSword.ts swordFight)
     if (entity.modeSword) {
       input.fire = false;
-      if (target && enemyAlive(target) && losClear) swordAim(entity, target, timeS, swordSkill, input.aimPoint, target.state.pos.y);
+      if (target && enemyAlive(target) && losClear) swordAim(target, input.aimPoint, target.state.pos.y);
+      if (melee && entity.state.overturned !== true) {
+        swordFight(entity, melee, entity.modeSword, timeS, swordSkill, SWORD_PRESS_BITS, input, swordKey);
+      }
     }
     controller.state = mode;
   }

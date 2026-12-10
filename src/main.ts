@@ -1,3 +1,6 @@
+import { createSwordMovePresenter } from './game/swordMovePresenter.ts';
+import { bindSwordFx } from './game/swordFx.ts';
+import { createSwordStreakFlare } from './fx/swordStreakFlare.ts';
 import './ui/richTooltip.css';
 import { onField } from './sim/hullField.ts';
 import { armourTipDue, readArmourDefaultMarker, writeArmourDefaultMarker } from './game/armourOverlayDefault.ts';
@@ -301,6 +304,7 @@ import { soloRosterPlan } from './game/soloRosterPlan.ts';
 import { AIR_STRIKE_KINDS, AIR_SUPPORT_RULES, deathsAreFinal, matchRulesetFor, modeLaunchesDrones, SCUTTLE_HOLD_S, terrainVariantFor } from './sim/matchRuleset.ts';
 import { trainingRulesFor } from './sim/trainingGround.ts';
 import { AIR_STRIKE_BITS, PLAYER_ACTION_BITS } from './sim/playerActions.ts';
+import { swordLean } from './sim/swordMoves.ts';
 import { strikeCallBlocker } from './sim/strikeCall.ts';
 import { normalizeGameMode } from './sim/gameModeCatalog.ts';
 import { teamNationsFlags } from './sim/teamNations.ts';
@@ -2760,6 +2764,9 @@ playerBattleActions = createPlayerBattleActions({
   },
   // (death-flow-275 R7) hold the scuttle key to destroy the tank
   scuttle: { bit: PLAYER_ACTION_BITS.SCUTTLE, holdS: SCUTTLE_HOLD_S },
+  // (sword-combos-283) Sword Tanks' light and heavy attacks
+  sword: { light: PLAYER_ACTION_BITS.SWORD_LIGHT, heavy: PLAYER_ACTION_BITS.SWORD_HEAVY,
+    lean: (throttle, steer) => { const rules = game.ruleset?.sword; return rules ? swordLean(rules, throttle, steer) : 0; } },
   strikes: { kinds: AIR_STRIKE_KINDS, bit: (kind) => AIR_STRIKE_BITS[kind],
     blocker: (air, kind, rangeM) => strikeCallBlocker(AIR_SUPPORT_RULES, air, kind, rangeM) },
   rules: replayRecorder.wrapRules({
@@ -2807,8 +2814,39 @@ for (const kind of ['tank:airSpin', 'tank:turbo'] as const) bus.on(kind, (payloa
   const event = payload as { id?: string; nozzle?: number } | undefined;
   if (event?.id && typeof event.nozzle === 'number' && event.nozzle) thrusterPlumes.current?.noteBoost(event.id, event.nozzle);
 });
+// (sword-combos-283) Sword Tanks' drawn moves: online, a remote tank's from its tank_move, the own tank's from the press
+const swordMoves = createSwordMovePresenter({
+  bus,
+  rules: () => game.ruleset?.sword ?? null,
+  online: onlineMatchActive,
+  ownId: () => (game.player as { id?: string } | null)?.id ?? null,
+  ownStanceSlot: () => (game.player as { input?: { shellSlot?: number } } | null)?.input?.shellSlot ?? 0,
+  ownStamina: () => {
+    const sword = game.ruleset?.sword, reload = (game.player as { combat?: { reload?: { t: number } } } | null)?.combat?.reload;
+    return sword && reload ? Math.max(0, sword.stamina.max - reload.t * sword.stamina.regenPerS) : null;
+  },
+});
+bus.on('ui:swordPress', (payload) => {
+  const p = payload as { press?: number; lean?: number } | null;
+  if (p?.press) swordMoves.pressOwn(p.press, p.lean ?? 0);
+});
+bus.on('phase:change', (payload) => { if (Reflect.get(Object(payload), 'phase') !== 'battle') swordMoves.reset(); });
+// (sword-combos-283) what the blades throw off where they meet: sparks at strikes, streaks at clashes and parries, a
+// camera kick, and the hit streak's flare at its cap (fx/swordStreakFlare.ts, in the scene, aged on the battle
+// presentation's frame)
+const swordFlare = createSwordStreakFlare(scene);
+bindSwordFx({
+  bus,
+  fx: () => fxRuntimeAccess.current,
+  flare: () => swordFlare,
+  rig,
+  ownId: () => (game.player as { id?: string } | null)?.id ?? null,
+  tankPos: (id) => (game.tankById.get(id) as { state?: { pos?: { x: number; y: number; z: number } } } | undefined)?.state?.pos ?? null,
+});
 const battlePresentation = createBattlePresentationRuntime({
   game,
+  swordMoves,
+  swordFlare,
   thrusterPlumes: () => thrusterPlumes.current,
   camera,
   scene,

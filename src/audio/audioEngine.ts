@@ -28,6 +28,7 @@ import type { VisibilityHull } from '../game/playerVisibility.ts';
 import type { AudioListenerPose } from './listenerPoseRuntime.ts';
 import { getLocale } from '../ui/i18n.ts';
 import { isEraActivation } from '../game/eraActivation.ts';
+import { swordStreakLook } from '../fx/swordStreakLook.ts';
 import {
   atmosphereForMap, clamp, dbToGain, dopplerRatio, gainToDb, mulberry32, rampBetween,
   toListenerFrame, distanceAttenuationDb, panFromRelative, propagationDelayS,
@@ -368,7 +369,7 @@ interface TankImpactEvent { id?: string; pos: Vec3; speedMps: number; cause?: st
   /** the building struck, when the solo step knows it (`struck` 'structure'): it sounds of its walls */
   struckStructureId?: number | null }
 /** Sword Tanks (sword-tanks-281): a blade's strike (its speed against the struck plate) and two blades' clash. */
-interface TankBladeEvent { attackerId?: string; targetId?: string; damage?: number; speedMps?: number; pos: Vec3 }
+interface TankBladeEvent { attackerId?: string; targetId?: string; damage?: number; speedMps?: number; streak?: number; pos: Vec3 }
 interface TankClashEvent { aId?: string; bId?: string; speedMps?: number; pos: Vec3 }
 interface TankRamEvent { aId?: string; bId?: string; aIsPlayer?: boolean; bIsPlayer?: boolean; pos: Vec3; closingMps?: number; dmgA?: number; dmgB?: number }
 /** `loose`: a loose prop (a drum, a bucket) knocked about rather than destroyed (props.ts kickLooseRecord). */
@@ -2164,9 +2165,11 @@ export function createAudio({
   function onTankBlade(event: TankBladeEvent): void {
     if (!event?.pos) return;
     const k = clamp((Number(event.speedMps) || 0) / 30, 0, 1);
-    play(k > 0.55 ? 'pen_heavy' : 'hit_metal', { ...at(event.pos), gainDb: -10 + 10 * k });
+    // a hit streak rings higher (fx/swordStreakLook.ts: the one number its sparks, kick and ribbon read)
+    const rate = swordStreakLook(event.streak).pitch;
+    play(k > 0.55 ? 'pen_heavy' : 'hit_metal', { ...at(event.pos), gainDb: -10 + 10 * k, rate });
     if (isOwn(event.targetId)) play('nonpen_interior', hullOptions({ bus: 'ownCombat', gainDb: -8 + 6 * k }));
-    logSound('tank:blade', { attackerId: event.attackerId, targetId: event.targetId, speedMps: event.speedMps });
+    logSound('tank:blade', { attackerId: event.attackerId, targetId: event.targetId, speedMps: event.speedMps, rate });
   }
   function onTankClash(event: TankClashEvent): void {
     if (!event?.pos) return;

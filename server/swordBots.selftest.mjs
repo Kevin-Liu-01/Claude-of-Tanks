@@ -11,10 +11,15 @@
 //
 // The stranded rule (Main's rulings 1-3, registered before measuring): no hull stays stranded past MatchRuleset.stranded's
 // wait and a look (measured here on the law's terms, apart from the mode's tracker), every ring-out credits the hull's last
-// striker (blade or ram), a ring-out happens on the four seeds, and its control (the same Cliffbridge match without the
-// rule) strands a hull past the wait.
+// striker (blade or ram), and its control (the same Cliffbridge match without the rule) strands a hull past the wait.
+// That a ring-out's credit is read at all is forced, not hoped for, by src/sim/swordRingoutCredit.selftest.mjs (a scripted
+// blow and stranding, with its window control). Until 283 this receipt asserted a ring-out on its four seeds: a lottery
+// (12 seeds each: 4 ring-outs at 3d8cc0b34b, 8 at dbff40ac3e, all on Cliffbridge, 0 on these four at dbff40ac3e), retired
+// by Main's ruling on 2026-12-08.
 // Measured when written (2026-12-02): strikes 48-74, clashes 58-153, blade kills 9-14 to ram kills 2-4, every tank a
 // striker on all four; the control 1 strike to 48. Before the layer (the gun's engagement) the bots stood 100-200 m off.
+// sword-combos-283: the bots press moves (game/botSword.ts swordFight) and every seed must show a parry, which a viewer
+// receives (the control strips the layer: no press, so no strike at all).
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -46,11 +51,14 @@ for (const r of results) {
   // ring-out is the last striker's
   assert.ok(r.maxStrandS <= law.afterS + 1, `${tag}: no hull stays stranded past ${law.afterS + 1} s (${r.maxStrandS} s, ${r.strandedHull})`);
   assert.deepEqual(r.ringoutMiscredits, [], `${tag}: every ring-out credits the last striker`);
+  // (sword-combos-283) the bots play moves, and a guard parries: seen by a viewer (the viewer filter once dropped every
+  // tank_parry: it names its hulls attackerId and defenderId)
+  assert.ok(r.moves > r.strikes, `${tag}: the strikes are moves' (${r.moves} moves, ${r.strikes} strikes)`);
+  assert.ok(r.parries > 0, `${tag}: a guard parries, and a viewer sees it (${r.parries})`);
   const blade = r.kills.blade ?? 0, ram = r.kills.ram ?? 0;
   assert.ok(blade > ram, `${tag}: the blade wins the fight, not the ram (${blade} blade kills, ${ram} ram kills)`);
-  console.log(`swordBots: ${tag} ${r.result} by ${r.reason} at ${r.endedS} s; met at ${r.firstMeetS} s; stranded at most ${r.maxStrandS} s; ${r.ringouts} ring-outs; ${r.strikes} strikes, ${r.clashes} clashes, kills ${JSON.stringify(r.kills)}`);
+  console.log(`swordBots: ${tag} ${r.result} by ${r.reason} at ${r.endedS} s; met at ${r.firstMeetS} s; stranded at most ${r.maxStrandS} s; ${r.ringouts} ring-outs; ${r.moves} moves, ${r.strikes} strikes, ${r.clashes} clashes, ${r.parries} parries, kills ${JSON.stringify(r.kills)}`);
 }
-assert.ok(results.reduce((sum, r) => sum + r.ringouts, 0) > 0, 'a ring-out happens on the four seeds (the credit is read, not vacuous)');
 // the stranded rule's control: without it the same Cliffbridge match strands a hull past the rule's wait
 // (a drop the runner's own law reads; a wedge its own whole-second sampling reads, longer than the mode's looks may)
 const controlS = Math.max(unstranded.maxStrandS, unstranded.maxWedgeS);
