@@ -5,8 +5,8 @@
     "game": {
       "requests": 166,
       "raw": 5083385,
-      "gzip": 1570131,
-      "brotli": 1320736,
+      "gzip": 1570657,
+      "brotli": 1320768,
       "inlineCss": 5174,
       "entryRaw": 968535,
       "entryBrotli": 267955
@@ -42,17 +42,17 @@
     "cn": {
       "requests": 167,
       "raw": 5265520,
-      "gzip": 1632590,
+      "gzip": 1633038,
       "brotli": 1371056,
       "inlineCss": 5534,
       "entryRaw": 968535,
       "entryBrotli": 267955
     },
     "pad": {
-      "requests": 15,
-      "raw": 121036,
-      "gzip": 43642,
-      "brotli": 38673,
+      "requests": 16,
+      "raw": 125586,
+      "gzip": 45753,
+      "brotli": 40634,
       "inlineCss": 877
     }
   }
