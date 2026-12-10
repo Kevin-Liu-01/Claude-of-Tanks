@@ -126,7 +126,7 @@ function hullCassettes(P:TankBuilderPort,nativeEra=true,containers=true,open:rea
 }
 
 // 267 (Main: "Relikt glacis in distinct rows of containers with seams and a stepped face"). The source raft
-// (t72b3m_x_source.glb, Object_6, 1 cm height field against the glacis plane y 1.517 - .389 (z - 1.94)): the upper glacis
+// (1 cm height field against the glacis plane y 1.517 - .389 (z - 1.94)): the upper glacis
 // from the driver's plate to z 2.33 lies in the plane; from there forward the reactive raft stands proud of it (+15..22
 // mm) to its bolted front edge at z 3.30-3.34, its access plates another 15 mm up (z 2.68-2.84 at |x| .08-.32 and
 // .49-.77, z 3.07-3.25 at |x| .19-.48), crossed at z 2.89-2.92 by the splash board standing 0.13 m square to the plate

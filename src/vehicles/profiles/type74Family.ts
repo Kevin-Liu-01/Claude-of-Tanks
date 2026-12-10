@@ -1,6 +1,6 @@
 // 262 (owner, 2026-10-27, handing over an STB-1 model: "both the type 74 and stb should be based from this"): the Type 74
 // family's one hull, running gear and cast turret, measured on that model, and each tank's own kit on them. The model is
-// an authoring oracle only (public/models/community-candidates/stb_1_owner_20261027.glb, gitignored; docs/ATTRIBUTION.md):
+// an authoring oracle only (docs/ATTRIBUTION.md):
 // no vertex, index or texture of it is used, only the stations measured by rays and recorded in
 // docs/references/tanks/stb1.md "Owner model". Its frame maps to ours by x and y 0.972 (the tracks' 3.27 to the
 // published 3.18; Main's 262 ruling keeps the model's own proportions, so its 2.36 m crown stands at 2.31 m, where the

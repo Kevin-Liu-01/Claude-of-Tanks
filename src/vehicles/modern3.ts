@@ -95,8 +95,7 @@ const scaledGeometryTransform = KIT.xform as (
 // ================================ K2 Black Panther ==========================
 // §5.38 PRINT REBUILD (2026-08-08, owner priority: "fully model a custom xk2_black_panther
 // black panther based on this model"): re-lofted to the measured lines of
-// public/models/community-candidates/k2_black_panther_armored_warfare.glb
-// (LOCAL-ONLY quarantine; receipt docs/references/vertex/k2.json). Frame map:
+// the Armored Warfare K2 Black Panther model (receipt docs/references/vertex/k2.json). Frame map:
 // raw meters ×0.968 (the loader's width-bound safeScale) with z −0.128 =
 // build world. Print truth adopted: LONG WIDE turret (shell z −3.0..+2.32,
 // walls ±1.50, cheek side-modules ±1.61), broad low arrowhead nose (apex
@@ -1472,7 +1471,7 @@ function* buildBradleySteps(P: Modern3BuilderPort): TankProfileBuild {
 }
 
 // ================= 268: the Bradley family base, measured from the owner's supplied model =================
-// Source: the owner's m2_bradley_ifv.glb (sha256 523dd567…; docs/references/tanks/m2a2_bradley.md), registered with one
+// Source: the owner's M2 Bradley model (docs/references/tanks/m2a2_bradley.md), registered with one
 // uniform scale 2.673 (hull length 6.55 m), bow +Z, up +Y, the TOW and the driver on +X (the vehicle's left). Every datum
 // below is that registered source's: hull −3.285..3.265, deck crown 2.06 over ±0.85, the roof falling outboard at
 // 0.70 m per metre to a 1.60 gutter behind the upper side plates, whose tops stand at 1.93 (±1.51..1.57); the upper

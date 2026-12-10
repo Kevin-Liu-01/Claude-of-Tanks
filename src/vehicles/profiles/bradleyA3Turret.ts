@@ -1,10 +1,10 @@
 // Kevin B. Liu — the M3A3 Bradley CFV's A3 turret (round 269; owner 2026-11-05: "redesign the m3a3 bradley turret").
 //
 // The A3 kept the A2 turret's structure, so its shell, M242, stowed TOW launcher, right-wall stowage bin, smoke banks and
-// commander's station are the family's own parts (modern3.ts, measured from the owner's m2_bradley_ifv.glb): roof 0.77 m
+// commander's station are the family's own parts (modern3.ts, measured from the owner's M2 Bradley model): roof 0.77 m
 // over the ring, the gun line 0.305 m under it. Both A3 sources agree with that shell: the owner's
-// low_poly_m3a3_bradley.glb (registered by its 6.55 m hull, front -Z, x mirrored) stands its roof 0.69-0.76 m over the
-// deck, the Ukrainian M2A3 (ukrainian_m2a3_bradley.glb, the same registration) 0.70 m, its gun 0.31 m under the roof
+// low-poly M3A3 model (registered by its 6.55 m hull, front -Z, x mirrored) stands its roof 0.69-0.76 m over the
+// deck, the Ukrainian M2A3 model (the same registration) 0.70 m, its gun 0.31 m under the roof
 // (the 268 build's turret, squashed to 0.59 m, read low beside them). What the A3 adds is measured from those two models
 // and checked against the photographs (docs/references/tanks/m3a3_bradley.md, round 269):
 // - the IBAS gunner's sight head on the A2 ISU's station at the roof's left front (low-poly: 0.35..0.91 x 0.08..0.57

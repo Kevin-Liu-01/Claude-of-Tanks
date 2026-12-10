@@ -1193,8 +1193,7 @@ export function widthAnchor(P: RussiaGeometryPort, halfW: number, y: number, z: 
 // sight towers to 3.15 (pano left -0.65, RWS right +0.25); Relikt cheeks.
 // Tube axis 1.912, MRS bulge r.118 at world 5.17..5.29, muzzle 6.732.
 // ---- T-90 (base, 1992 obr.) — §5.38 owner priority wave --------------------
-// Print: public/models/community-candidates/t90_kojf.glb (LOCAL-ONLY
-// quarantine, semantic OBJ re-bake; vertex REG + all three harness maps,
+// Print: the kojf T-90 model (semantic OBJ re-bake; vertex REG + all three harness maps,
 // commit 7b45f13). Probe receipts (tools/tmp-t90fam-probe.mjs — node AABBs
 // + z-hists, raw meters ~1:1: skirt width 3.81 vs pub 3.78): hull body
 // -3.48..+3.38 (6.86 = pub), deck plateau 1.545 over z -2.55..+0.95, glacis
@@ -1221,8 +1220,7 @@ export function widthAnchor(P: RussiaGeometryPort, halfW: number, y: number, z: 
 // fleet's cast grammar. SPIN §5.31: pivot at the casting plan-chord center
 // (chord -1.18..+1.21 authored -> center ~0 = turretG z 0).
 // ---- T-90MS Tagil (export demonstrator) — §5.38 owner priority wave --------
-// Print: public/models/community-candidates/t90ms_kojf.glb (LOCAL-ONLY
-// quarantine, semantic OBJ re-bake; vertex REG + harness maps, 7b45f13).
+// Print: the kojf T-90MS model (semantic OBJ re-bake; vertex REG + harness maps, 7b45f13).
 // Probe receipts (tmp-t90fam-probe, raw ~1:1; authored frame = print
 // +0.09 z, body ±3.43, ground y=0 — hull family byte-shared with the t90_1992
 // print, same gear/tread nodes): turret prism body world -1.6..+1.05
@@ -1247,8 +1245,7 @@ export function widthAnchor(P: RussiaGeometryPort, halfW: number, y: number, z: 
 // (spec), hull perimeter cage, taller skirt ERA, bustle-side module rows.
 // SPIN §5.31: pivot at the prism plan-chord center (turretG z -0.19).
 // ---- T-90A Burlak (experimental bustle-autoloader turret) — §5.38 ----------
-// Print: public/models/community-candidates/t-90a_burlak_armored_warfare.glb
-// (LOCAL-ONLY quarantine, flat Object_N; vertex REG + harness maps,
+// Print: the Armored Warfare T-90A Burlak model (flat Object_N; vertex REG + harness maps,
 // 7b45f13). Probe receipts (tmp-t90fam-probe; authored frame = print
 // +0.05 z, body ±3.43 — the hull/tread/suspension nodes are BYTE-IDENTICAL
 // to the t90_1992 print's: one T-90 hull family): turret shell Object_2 world

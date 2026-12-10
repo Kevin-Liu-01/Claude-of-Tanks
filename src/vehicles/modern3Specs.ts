@@ -228,8 +228,7 @@ const MODERN3_SPECS = {
   // Abrams". ROKA's KM256-gunned K1 upgrade: Abrams-like low flat turret
   // with angled cheek fronts, Korean cupola + gunner-sight doghouse,
   // 6 roadwheels on the hybrid (torsion-bar + hydropneumatic) stance,
-  // full skirts. Print: public/models/community-candidates/k1a1_kojf.glb
-  // (semantic re-bake, LOCAL-ONLY quarantine — measurement/influence only).
+  // full skirts. Measured from the kojf K1A1 model (measurement/influence only).
   k1e1: {
     id: 'k1e1', name: 'K1E1', nation: 'South Korea', era: 'modern', role: 'mbt',
     hp: 2200,

@@ -211,8 +211,8 @@ function roofFittings(P:TankBuilderPort):void{
   commanderSearchlight(P);
 }
 /** 267 (Main's fused-box gate: "t72bu's 0.15 x 0.12 m block at the cupola's right (to 2.52 m; the build has nothing above
- * 2.29)"): the commander's OU-3GA2M infrared searchlight on the cupola's front-right rim. Source (t72bu_x_source.glb
- * mesh_324, islands 1611 and 1669): two coaxial octagonal drums, x -0.375..-0.226, y 2.349..2.518, z 0.229..0.397 (centre
+ * 2.29)"): the commander's OU-3GA2M infrared searchlight on the cupola's front-right rim. Source: two coaxial octagonal
+ * drums, x -0.375..-0.226, y 2.349..2.518, z 0.229..0.397 (centre
  * y 2.434, z 0.313), held from its inner side by a 45 mm upright (island 1478, x -0.449..-0.404, from the roof to 2.418).
  * Here a round lamp to that envelope looking forward: its housing r .080 on the axis (x -0.300, y 2.434), a domed rear
  * cap from z .232, the bezel r .086 to its mouth at z .397, the dark lens 8 mm inside the mouth; a cranked arm 24 mm
@@ -246,7 +246,7 @@ function machineGun(P:TankBuilderPort):void{
   // commander's NSVT is the fleet's true-scale NSVT in a working station (libraryRoofMg.ts), its pintle over the cupola
   // race's front rim (2.2445) ahead of the hatch blocks, in place of the traced box mount, uprights and rods.
   // 267 (coordinator: "raise the commander's gun mount ... by the amount that matches the source gun line"): the source's
-  // NSVT barrel runs at y 2.6895 (t72bu_x_source.glb mesh_324 islands 1230/1242, x -0.607); the library gun's bore lies
+  // NSVT barrel runs at y 2.6895 (x -0.607); the library gun's bore lies
   // .3022 over its station, which stood at 2.2395 (bore 2.5417). Matched exactly (a .148 rise) the shield's lower edge at
   // the heavy MG's full 10.3 degrees of depression passed 21.7 mm over the searchlight (top 2.520) at yaw 86, so the pintle
   // stands NSVT_RISE higher on a turned riser (bore 2.6967, 7 mm over the source's): 25 mm or more from the searchlight,

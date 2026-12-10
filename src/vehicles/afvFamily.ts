@@ -302,11 +302,9 @@ const AFV_FAMILY_SPECS: Record<string, FleetTankSpec> = {
     // ORDER: "revert our m3a3 bradley CFV except add the extra equipment we
     // added and detailing and armor" — the pre-§5.286 buildBradley base
     // returns and the wave's equipment suite (TOW twin-box, ISU, CIV drum,
-    // bustle, glacis appliqué, coax) re-seats on it. Print
-    // m3a3_bradley_sipriv.glb is a rigged lowpoly (bind-pose vertex reads
-    // are scattered — the browser gate poses it correctly). 269 (owner: "redesign the m3a3 bradley turret"): that print,
-    // the owner's low_poly_m3a3_bradley.glb, loads assembled under three's GLTFLoader in Node (its loose parts are the
-    // TOW rounds and a launch tube modelled beside the hull); the A3 turret is measured from it and the Ukrainian M2A3
+    // bustle, glacis appliqué, coax) re-seats on it. 269 (owner: "redesign the m3a3 bradley turret"): the A3 turret is
+    // measured from the owner's low-poly M3A3 model (its loose parts were the TOW rounds and a launch tube modelled
+    // beside the hull) and the Ukrainian M2A3
     // (profiles/bradleyA3Turret.ts).
     id: 'm3a3_bradley', name: 'M3A3 Bradley CFV', nation: 'USA', era: 'modern', role: 'ifv',
     // Tier X reconnaissance support: materially lower durability than the

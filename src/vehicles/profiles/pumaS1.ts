@@ -1,7 +1,7 @@
 // SPz Wotan: the game's own modernised Puma (Schützenpanzer Puma S1 family), an independent first-party procedural build.
 //
 // 267 (ifv-modern-267, the owner: "completely upgrade and modernize"): rebuilt from the measured Puma S1 (the source
-// oracle spz_puma_s1_x_source.glb for dimensions only, and the photographs in the lane's research packet). Authoring
+// model for dimensions only, and the photographs in the lane's research packet). Authoring
 // frame metres, +Z forward, +X the vehicle's left, ground y = 0; applyAdvancedIfvScale bakes the whole build to 90 %.
 // Measured stations: hull 7.60 m with the tall flat troop roof (1.95 m), the shallow 14-degree upper glacis from z 1.40
 // to the nose bumper and the 28-degree lower glacis, the raked rear ramp; six 0.72 m road wheels per side at the S1's

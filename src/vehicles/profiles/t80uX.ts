@@ -213,8 +213,8 @@ function roofEquipment(P:TankBuilderPort):void {
 }
 
 /** 267 (Main's fused-box gate: "t80u's cupola-front sight block (to 2.40, 2.465 with the declared raise; the build's body
- * stops at 2.314)"): the commander's sight head standing in the cupola's front. Source (t80u_x_source.glb mesh_324, island
- * 1543, source frame): x -0.7111..-0.5333, a neck z 0.0556..0.0823 from the roof (2.1554) to 2.3109 under a head z
+ * stops at 2.314)"): the commander's sight head standing in the cupola's front. Source (source
+ * frame): x -0.7111..-0.5333, a neck z 0.0556..0.0823 from the roof (2.1554) to 2.3109 under a head z
  * 0.0556..0.1266 to 2.3999. Here, in the same frame (the casting and its kit ride T80U_X_RING_RAISE_M higher): the neck
  * rising from the cupola race's top (foot 8 mm into it, inside its .328 radius) 15.5 cm wide, its back raked, under the
  * head at the source's width, depth and top with its upper edges chamfered, the dark window on its face 2 mm proud and an
@@ -245,8 +245,8 @@ export function machineGun(P:TankBuilderPort,cls:'nsvt'|'m2'='nsvt',stationName=
   // where the traced post stood ahead of the cupola, in place of the post, boxes and rods.
   // 267 (coordinator: raise the mount the minimum that clears the commander's sight head by 25 mm at every yaw): the
   // pintle stood at 2.16 in this frame, 60 mm over the roof under it (2.095; the 264 seat read the post's top, not the
-  // roof), with the gun's bore at 2.4572 against the source NSVT's 2.4315 (t80u_x_source.glb mesh_324 island 1110,
-  // x -0.955). On the sight head (top 2.3999) its shield's lower edge at the heavy MG's full 10.3 degrees of depression
+  // roof), with the gun's bore at 2.4572 against the source NSVT's 2.4315 (x -0.955).
+  // On the sight head (top 2.3999) its shield's lower edge at the heavy MG's full 10.3 degrees of depression
   // came within 25 mm over yaws 64-176; raised 0.116 it kept 24.0 mm, 0.118 26.0, so the pintle stands NSVT_RISE = 0.12
   // higher (27.9 mm at yaw 138, bore 2.5772: 14.6 cm over the source's) on a turned riser that also closes the old gap.
   // (274: the T-80U Kursk's field M2 stands on the same pintle and riser, profiles/t80uKursk.ts)

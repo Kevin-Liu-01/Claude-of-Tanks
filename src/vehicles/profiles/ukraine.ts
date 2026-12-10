@@ -10,7 +10,7 @@ import type { SnapGroupOptions, TankBuilderPort } from '../tankFactoryCore.ts';
 // Every build below is a first-party procedural §K construction measured from
 // its OWN registered print (docs/references/vertex/<id>.json extracts +
 // tools/tmp-ua-digest.mjs mappings) with PUBLISHED dims sovereign:
-//   t64bv_donbas       <- t64bv_donbass_manako.glb  (CC-BY-NC kitbash, local-only)
+//   t64bv_donbas       <- manako's T-64BV Donbass (CC-BY-NC kitbash)
 //   (ua_t80bv and t80u_kursk, release 274, are the T-80 marks' build and the T-80U X build in their Ukrainian field
 //   fits: profiles/t80Marks.ts and profiles/t80uKursk.ts)
 //   (t84bm_oplot_m, the T-84U Oplot, is built by profiles/oplotBM.ts as the Oplot-M/T family's 2000 stage, release 262)

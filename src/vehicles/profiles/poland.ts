@@ -115,7 +115,7 @@ function segmentedStrip(
 
 // ===========================================================================
 // PL-01 — the faceted stealth demonstrator (OBRUM/BAE concept).
-// Print: pl01_501st.glb (semantic, untextured, hull 6.95 native EXACT;
+// Print: the 501st PL-01 model (semantic, untextured, hull 6.95 native EXACT;
 // authored-look — trusted for identity + facet grammar). Followers row
 // completed this round (sight mast / EO heads / RWS shields / gun thermal
 // cover were stranded in the hull mask).
