@@ -16,7 +16,7 @@ MODEL_SOURCE procedural → garage CUSTOM tab. Owner order 2026-08-06:
 "use the bradley on puma and this type 89 ifv" — bradley recipe base.
 
 ## ORACLE STATE — NONE (REFUSED; **FALSE-0 LAW: never gate this id**)
-The dropped `type_89_ifv_war_thunder.glb` was a commercial-game
+The dropped `type_89_ifv_war_thunder` model was a commercial-game
 extraction (embedded "Type 89 IFV (War Thunder)") — REFUSED under THE
 ONE ABSOLUTE RULE and DELETED at the provenance triage (28bf608); the
 Sketchfab CC-BY tag cannot license Gaijin's model. This build is PHOTO

@@ -41,7 +41,7 @@ builder `buildM3A3` in src/vehicles/profiles/afvFamily.ts. m2a2_bradley
 resident hash byte-held (a41410ac).
 
 ## ORACLE STATE — `m3a3_bradley` (INSTRUMENT DEFECT — rest pose scattered)
-`public/models/community-candidates/m3a3_bradley_sipriv.glb` (LOCAL-ONLY
+the `m3a3_bradley_sipriv` model (LOCAL-ONLY
 quarantine). **The rigged print does NOT assemble under static GLTF
 load**: its rest pose is a disassembled parts kit (browser gate reads the
 ref as a 3.37 x 1.59 clump — receipts: gate refExt rows + the run-1
@@ -293,7 +293,7 @@ duplicate course `1/1 PASS`; exact strict clipping `0/0 + 0/0` for M3A3
 and the M2A2 guard. Combat anatomy is regenerated from the final geometry.
 The absolute source-comparison row remains the packet's existing lawful
 zero: its registered comparison GLB was removed from the runtime repository,
-so forcing a fresh geometry gate returns the Vite HTML fallback to GLTFLoader
+so forcing a fresh geometry gate returns the Vite HTML fallback to the model loader
 and cannot produce a valid source score. That missing-oracle condition is
 not treated as a procedural-geometry regression.
 
@@ -337,7 +337,7 @@ the A2 source agree on a taller turret, so the A3 now stands on the family's mea
 
 Registration: each source scaled by its 6.55 m hull, front −Z and x mirrored into the game frame (+Z forward, +X the
 vehicle's left), its turret-local frame taken about the shared ring (x −0.14, z −0.40). The low-poly print loads assembled
-under three's GLTFLoader in Node; its loose parts are spare TOW rounds and a launch tube modelled beside the hull. The
+under three's the model loader in Node; its loose parts are spare TOW rounds and a launch tube modelled beside the hull. The
 photographs in the research packet place the CIV on the right rear (behind the commander's hatch: rear three-quarter,
 right side) and the IBAS with its two doors open at the left front (front-left three-quarter). The BRAT tiles hold the
 spec's gameplay turret ERA zones (kept since §5.286); the 2004 Iraq head-on photograph shows boxes seated on the cheek
@@ -385,7 +385,7 @@ every turret vertex beyond 0.95 m of the ring axis, 360 yaws).
 
 Main, 2026-11-06: "m3a3 fidelity 48.6: read what it's measured against." Verdict: a **broken registration**, not a
 geometry gap. The 08-17 note above ("the rigged print does NOT assemble ... a disassembled parts kit") misread it: the
-print (sha256 a5a3a985…, the owner's `low_poly_m3a3_bradley.glb`) loads assembled, turret `bone11_169` (73 meshes) and gun
+print (sha256 a5a3a985…, the owner's `low_poly_m3a3_bradley` model) loads assembled, turret `bone11_169` (73 meshes) and gun
 `bone28_163` in place. Three loose subtrees lie on the ground beside the hull, two spare TOW rounds and a launch tube
 (`bone52_278`, `bone63_296`, `bone61_298`, raw x 2.13..3.68 against the hull's −1.84..1.22). The loader registers every
 uncertified print on the spec's published width over the WHOLE file (`tools/reference-glb-loader.ts`
@@ -403,7 +403,7 @@ print, and the turret carries the owner's 2026-11-05 additions the print does no
 LRAS3-pattern head, the camera pods, the bustle box), with the 25 mm line about 0.15 m higher than the print's.
 
 Main ruled the same day: "Register and pin the cleaned sipriv print (sha 0f92442e) through the oracle-repair route: a
-BUILD-STANDARD section E excision ... Leave the shared loader as it is." Registered: `m3a3_bradley_sipriv_excised.glb`
+BUILD-STANDARD section E excision ... Leave the shared loader as it is." Registered: the `m3a3_bradley_sipriv_excised` model
 (sha256 0f92442e…, pinned in `tools/oracle-pins.mjs`; built byte-idempotently by `tools/oracle-excision.mjs` from the
 recipe `docs/references/oracle-excisions/m3a3_bradley_sipriv_excised.json`, its provenance row: the pristine source's
 hash, the three removed nodes and why). Same turret and gun nodes and yaw. Scores against it (2026-11-06):

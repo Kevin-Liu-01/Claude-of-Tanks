@@ -15,7 +15,7 @@ Provenance: Original artist work — Maya-authored FBX (FBX SDK 2020.1), Documen
   Artist-named nodes (KF51_Body_Msh, KF51_Turret_Msh, Gun_Msh, MG_Msh). No game-engine
   node schemes, no game texture ids. (No game ships a rippable KF51 matching this mesh;
   vehicle unveiled 2022, model published 2023.)
-Contents: kf51-panther-woodland.glb — normalized GLB. Geometry re-baked through three.js
+Contents: the `kf51-panther-woodland` model — normalized GLB. Geometry re-baked through three.js
   FBXLoader (the FBX uses Maya rotate-pivot transforms that Blender/assimp mishandle);
   authored display pose neutralized by fixed-point pivot solve (turret was slewed -45 deg,
   gun elevated 5 deg). 63,016 tris. 4 PBR materials rebuilt from the shipped textures,

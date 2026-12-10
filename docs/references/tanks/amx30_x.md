@@ -6,7 +6,7 @@ no source geometry, textures, buffers or rig are shipped.
 
 ## Frozen source registration
 
-- Original: `amx_30_b.glb`, SHA-256
+- Original: the `amx_30_b` model, SHA-256
   `487ad57122e2f8e3425df7b706e752dac7d3cd1983b44b876deefc755d97bf9c`.
 - The complete first vehicle is Object_4 through Object_70; the second complete
   cosmetic vehicle is not part of this measurement. Selection and rigid metre

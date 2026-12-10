@@ -14,7 +14,7 @@ on the family's measured hull, running gear, welded turret and KBA-3, at its 200
 Combat data kept (tier VI, period 3BM42/3BK29/3OF26, hp 2800, reload 6.3): the family's installed frame at this row's
 period protection (glacis 538/616, cheeks 616/672, mantlet 392/448), Kontakt-5 sectors (glacis 0.24/500, turret and
 forward skirts 0.20/400); gunPitchByYawDeg measured on the build (the Oplot-M's curve); dims are the build's extents
-(7.11 / 10.28 / 4.38 / 2.91 m). The retired builder `buildUAOplotM` and its print registration (`oplot_m_manako.glb`, an
+(7.11 / 10.28 / 4.38 / 2.91 m). The retired builder `buildUAOplotM` and its print registration (the `oplot_m_manako` model, an
 Oplot-M print that `bm_oplot_m` now certifies) are gone: the T-84U is a declared derivative of that certified base, as
 the Oplot-T is. Receipts retargeted: eraSeating (ERA clusters per plate, finish), fieldEquipment (no field weapon);
 oplotFenderBridge retired with the builder whose bridge it tested.
@@ -38,7 +38,7 @@ build call remains; the t84 graduate is untouched (hash 54b9debb held through
 the round).
 
 ## Print / instrument
-- `public/models/community-candidates/oplot_m_manako.glb` — CC-BY-NC-4.0
+- the `oplot_m_manako` model — CC-BY-NC-4.0
   (never-ship, LOCAL-ONLY measurement/visual oracle; ATTRIBUTION §5.248).
 - ORIENTATION FIX (this round, all three maps + vertex REG): muzzle toward
   raw -Z with a FUSED gun (no gunNode for the page auto-flip) →
@@ -121,7 +121,7 @@ y_map   (gate m): [[0,0],[1.40,1.40],[1.95,2.285],[3.38,2.80]]
 fwd_map (m from tail): [[0,0],[5.825,7.08],[8.463,9.72]]
 ```
 Candidate bytes + SIM report: scratchpad ua-round/warp-candidates/
-(ua_t84_oplot_m-warped.glb, -sim-report.json). Repo GLB untouched.
+(the `ua_t84_oplot_m-warped` model, -sim-report.json). Repo GLB untouched.
 
 ## Evidence
 - shots/ukraine-wave/pairs/ua_t84_oplot_m-{raw,warped}-*.png (side/front/

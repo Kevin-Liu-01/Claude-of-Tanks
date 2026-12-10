@@ -41,16 +41,16 @@ This is an independent source-backed X build. Preserve every existing vehicle, e
 
 ## Source and comparison contract
 
-- Raw input: `/Users/kevinliu/Downloads/fv510_warrior_milan_war_thunder.glb`.
+- Raw input: the `fv510_warrior_milan_war_thunder` model.
 - SHA-256: `5bb512734139e4beaeaa3775bdc68913431a555a2d1d46f395a47a8fa0a5ea45`.
 - Format / size / mesh count / triangles: GLB / 28291364 bytes / 35 / 74330.
 - Provenance: owner-supplied comparison file; the filename identifies a commercial-game study. Original author/license are unverified; redistribution rights are not asserted. Source binaries, source textures and copied mesh topology are excluded from runtime and publication.
 - Target: the supplied model and its visible equipment configuration. No real-vehicle dimension certification is claimed.
 - Inventory: `.qa-dev/tank-run/british-us-source/fv510_milan_x-inventory.json`; connected-component bound study: `.qa-dev/tank-run/british-us-source/fv510_milan_x-components.json`.
-- Canonical local oracle: `public/models/community-candidates/fv510_milan_x_source.glb`.
+- Canonical local oracle: the `fv510_milan_x_source` model.
 - Canonical SHA-256: `e568badc436980b9f2b718db9786120fcc7527b7fe6465c3efa66889fa208c04`.
 - Registration: identity signed axes [X,Y,Z], right handed, uniform scale 1, translation [0,0.005,0] m. Longitudinal and lateral source datums are unchanged. The source gun points +Z.
-- Preparation: `node tools/source-x-oracle.mjs --prepare=/Users/kevinliu/Downloads/fv510_warrior_milan_war_thunder.glb --recipe=.qa-dev/tank-run/british-us-source/fv510_milan_x-recipe.json --report=.qa-dev/tank-run/british-us-source/fv510_milan_x-registration.json`, through the capture queue.
+- Preparation: `node tools/source-x-oracle.mjs --prepare=the `fv510_warrior_milan_war_thunder` model --recipe=.qa-dev/tank-run/british-us-source/fv510_milan_x-recipe.json --report=.qa-dev/tank-run/british-us-source/fv510_milan_x-registration.json`, through the capture queue.
 - Ground: chosen from the native track contact floor, independently of candidate geometry. Every source mesh is retained, including underbody defects.
 - Authored turret yaw center: [0.175, 1.965, -0.42] m; gun pivot: [0.114, 2.23, 0.7] m; muzzle Z = 3.0793 m. These are source-study construction datums, not recovered source rig bones.
 - Source ownership: generic mesh names and unrigged exports; no honest independent hull/turret/gun masks have yet been established. Use whole-source comparison.

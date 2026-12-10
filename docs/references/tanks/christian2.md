@@ -40,7 +40,7 @@ Template: `docs/tank-generation/templates/run-packet.md`. Lane `item/christian2-
 
 ## Source and comparison contract
 
-- Actual raw path: `~/cot-lanes/new-tank-refs-262/christian_ii_mbt.glb` (outside the repository; never staged).
+- Actual raw path: the `christian_ii_mbt` model (outside the repository; never staged).
 - Raw SHA-256: `8e41ce95e6c280dde5b3e19e9bb82e2b54f37cfc22548e5aac8d9ea45924be0e`, glTF 2.0 binary, 31,374,984 bytes,
   30 meshes, 179,916 triangles, 21 materials, 54 textures.
 - Credits / provenance: "Christian II MBT" by Jeyhun1985 (https://sketchfab.com/Jeyhun1985), Sketchfab page

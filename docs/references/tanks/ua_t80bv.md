@@ -7,7 +7,7 @@ Ground-up §K rebuild replacing the donor-clone composition
 held through the round).
 
 ## Print / instrument
-- `public/models/community-candidates/t80bv_ua_manako.glb` — WT-fingerprint
+- the `t80bv_ua_manako` model — WT-fingerprint
   EXTRACTION-SUSPECT (`_vlo`/Tr1/bashnya scheme; ATTRIBUTION), LOCAL-ONLY.
 - ORIENTATION FIX (this round): muzzle toward raw -Z with the gun FUSED in
   the `bashnya` subtree (nothing for the page auto-flip to read; the bo4ki

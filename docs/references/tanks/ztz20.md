@@ -49,7 +49,7 @@ Template: [docs/tank-generation/templates/run-packet.md](../../tank-generation/t
 
 ## Source and comparison contract
 
-- Actual raw path: `~/cot-lanes/new-tank-refs-262/odztz-20_test-3.glb` (the same file the 2026-09-17 ZTZ-100 study
+- Actual raw path: the `odztz-20_test-3` model (the same file the 2026-09-17 ZTZ-100 study
   used from `Downloads/`).
 - Raw SHA-256 / format / size: `387d86557d36ab649825d55a7059f8a82deed8099063df4c7731fe495b35da5d`, glTF binary,
   23,209,352 bytes.

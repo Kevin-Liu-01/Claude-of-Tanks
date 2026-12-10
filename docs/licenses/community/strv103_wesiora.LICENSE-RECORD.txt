@@ -8,7 +8,7 @@ Bundled License.txt inside stridsvagn103_0.7z (quoted verbatim):
    Copyrights Lukasz Wesiora.
    l.Wesiora@gmail.com"
 Attribution required: credit "Lukasz Wesiora (canisferus)".
-Files: stridsvagn103_wesiora.glb — re-export of stridsvagn103.blend with
+Files: the `stridsvagn103_wesiora` model — re-export of stridsvagn103.blend with
 materials rebuilt as Principled BSDF (Body_d/Details_d diffuse, _n normal,
 inverted _g gloss -> roughness), textures downscaled 4096->2048, JPEG q80.
 (The 2012 blend used pre-nodes materials; a naive GLB export ships no textures.)

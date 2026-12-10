@@ -1,7 +1,7 @@
 # leo2a4m — Leopard 2A4M (2A4M CAN class) — oracle packet
 
 ## Source
-`public/models/community-candidates/leo2a4m_arrafi.glb` — Arrafi
+the `leo2a4m_arrafi` model — Arrafi
 (nazidefenseforceofficial), EXTRACTION-SUSPECT ×2 per docs/ATTRIBUTION.md
 (rip-poster account + WT-lineage `chassis_vlo`). LOCAL-ONLY quarantine,
 measurement/visual reference only, never ship. 4 prim-instances,

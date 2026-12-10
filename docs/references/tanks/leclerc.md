@@ -41,7 +41,7 @@ L/52, HL-70 gunner sight in roof, HL-15 panoramic, GALIX, no AZUR urban kit.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/char_leclerc_andertan.glb` (CC-BY 4.0).
+Source model: the `char_leclerc_andertan` model (CC-BY 4.0).
 Width-normalized to 3.60: overall 9.80, height 3.07 (over masts). Gun axis
 reads ≈ 1.93 m, roof plateau ≈ 2.35–2.40 m (slightly under the published
 2.53 — small cap), pano/sight heads to ≈ 2.83 m, masts to ≈ 3.19 m; turret
@@ -97,7 +97,7 @@ far-edge guard).
 
 Extract (`docs/references/vertex/leclerc.json`, REG appended with the lab
 registration; the extract's raw-name matcher needed `^Cylinder\.?086$` —
-GLTFLoader sanitizes the dot, the offline parser sees the raw name):
+the model loader sanitizes the dot, the offline parser sees the raw name):
 bodyH +9.1% / bodyLen -0.6% / hullMask +3.4% / overall -0.8% / width 0%.
 The +9.1% p95 height is a 7-COLUMN furniture band only (pano head 2.76 at
 world -1.65, TWO mast/whip spike columns at x ±1.0 z -0.93 topping 3.06,
@@ -843,7 +843,7 @@ Variants sweep-verified (leclerc_xlr, amx56): closures inherited, no new
 structural voids.
 
 GATE STATE: NOT RE-GATED — the oracle GLB is .bak-only
-(public/models/tanks/char_leclerc_andertan.glb.bak; procedural-fidelity
+(the `char_leclerc_andertan` model backup; procedural-fidelity
 REF_SOURCES still points at the live path), the §5.265 graduate hazard class.
 Evidence per the §5.329 order: §5.254 changed-view pairs at the owner's two
 markup cameras + bow-close + belly-up + rear-wheel + rear-low at

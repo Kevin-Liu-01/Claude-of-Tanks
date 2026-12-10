@@ -11,7 +11,7 @@ waived. This revision is local, not committed or published.
 
 ## Local reference and provenance
 
-Primary owner-supplied input: `chieftain_mk.10__high-quality_model.glb`,
+Primary owner-supplied input: the `chieftain_mk.10__high-quality_model` model,
 8,797,308 bytes, SHA-256
 `f8c1888e345742a5f9f65e877e51b55028d708e5cb42ab4392b5fbc21d1db2de`.
 [Source page](https://sketchfab.com/3d-models/chieftain-mk10-high-quality-model-5558373e3f6a413aae04c0789b4174a9),

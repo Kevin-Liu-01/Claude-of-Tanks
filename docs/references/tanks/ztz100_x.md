@@ -21,7 +21,7 @@ hashes and costs must not be substituted for the final integrated results.
 
 
 **Exact vehicle modeled:** the PLA's next-generation main battle tank as the owner supplied it — the Sketchfab
-model "[OD]ZTZ-20 Test-3" by EXcaliburK117 (CC-BY-4.0), `Downloads/odztz-20_test-3.glb`, 50 unnamed material
+model "[OD]ZTZ-20 Test-3" by EXcaliburK117 (CC-BY-4.0), the `odztz-20_test-3` model, 50 unnamed material
 meshes, 464 332 triangles, raw SHA-256 `387d8655…5da5d`. Owner: "add a new ztz100 tank … for the ztz100 use the glb
 model and our best most up to date tank generation procedures based off of models"; "the ztz 100 should NOT be
 based off of the type 100 at all. it needs to be completely separate following completely inspired generation".
@@ -30,7 +30,7 @@ based off of the type 100 at all. it needs to be completely separate following c
 
 1. **Quarantine + recipe.** `node tools/source-x-oracle.mjs --prepare=<glb> --recipe=<json>` baked the reviewed
    recipe (axes x,y,z — the glTF node matrices already give +Y up with the gun toward +z; uniform 0.92; translation
-   (0, 0.00644, −0.12098)) into the ignored oracle `public/models/community-candidates/ztz100_x_source.glb`
+   (0, 0.00644, −0.12098)) into the ignored oracle `ztz100_x_source`
    (SHA-256 `7eeb9852…758f1`, certified in `tools/source-world-registration.mjs`, comparison entry in
    `tools/second-wave-x-reference-overrides.ts`, ruler id in `tools/source-dimension-frame.mjs`). 0.92 puts the
    skirt planes at 3.70 m; the translation seats the lowest track vertex on y = 0 and centres the structural hull

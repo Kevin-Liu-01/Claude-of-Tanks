@@ -1,6 +1,6 @@
 # Kurganets deck drum and optical housing — source calipers, 2026-09-18
 
-Read-only authoring study by `/root/afv_europe`; no runtime profile, oracle, camera or gate changed. The inspected reference images were the source panels of `postfill-root-r8/official14/kurganets25_x/close-roof.png` and `top.png`. Canonical source `public/models/community-candidates/kurganets25_x_source.glb` SHA-256 remains `a2b4074765a9f1765c35e3838bd775cfcc2657cb6bb6e7530dc71930f95630d0`. All coordinates below are canonical world metres, +Z forward. Existing source-only translation is `[.0054349899291992,.0139,0]`; do not apply it twice.
+Read-only authoring study by `/root/afv_europe`; no runtime profile, oracle, camera or gate changed. The inspected reference images were the source panels of `postfill-root-r8/official14/kurganets25_x/close-roof.png` and `top.png`. Canonical source `kurganets25_x_source` SHA-256 remains `a2b4074765a9f1765c35e3838bd775cfcc2657cb6bb6e7530dc71930f95630d0`. All coordinates below are canonical world metres, +Z forward. Existing source-only translation is `[.0054349899291992,.0139,0]`; do not apply it twice.
 
 The private evidence directory `.qa-dev/tank-run/europe-source/kurg-calipers-r8/` contains `measure.mjs/json/log`, `sections.mjs/json/log` and `stock.mjs/json`. Source meshes are read only to recover sparse scalar dimensions and complete-scene FrontSide ray intersections. No extracted vertices, topology or dense outline is proposed for runtime.
 

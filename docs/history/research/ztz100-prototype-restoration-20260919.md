@@ -36,7 +36,7 @@ The clean independent snapshot `/private/tmp/cot-ztz100-historical-31d08` is pin
 - Geometry SHA-256: `50d6b799d51ab196f9991dba5ba390daae3849fc2de72205f027583cd1dd0f7a`.
 - GLB SHA-256: `ffbc0a0709328f693597054cfe048fcc0d7e289f720d9c777ffaf585722e86b6`.
 - Export receipt: [ztz100-prototype-preservation-export-20260919.json](ztz100-prototype-preservation-export-20260919.json).
-- Comparison input: ignored `public/models/community-candidates/ztz100_prototype_preservation.glb`; it is not a playable model or a tracked runtime binary.
+- Comparison input: ignored `ztz100_prototype_preservation` model; it is not a playable model or a tracked runtime binary.
 
 The export uses the original tool's HIGH, `camoSeed:4242`, `proceduralOnly:true`, `materialMode:'geometry-only'` contract. Neither historical nor current candidate import preloads the lazy generated fills. Thus the stronger historical-engine triangle parity is still **unfilled geometry-only parity**, not final loaded-fill or painted-marking certification. New generated fills and solved markings require their ordinary runtime checks; the historical oracle must not be regenerated from the candidate to conceal differences.
 

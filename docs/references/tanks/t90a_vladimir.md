@@ -35,7 +35,7 @@ mast group at the turret rear-left and heavy bustle/rear-deck stowage.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/t90a_vladimir.glb` (deleted 2026-12-09; the file exists nowhere)
+Source model: the `t90a_vladimir` model (deleted 2026-12-09; the file exists nowhere)
 Width-normalized (3.78 m) probe measurements:
 - whole 3.78 × 3.81 × 10.41; hull z −5.21…+2.63 (7.83), glacis nose ≈ 1.25,
   deck ≈ 1.5–1.6, rear stowage 1.93–1.97 (z −4.7…−5.0).

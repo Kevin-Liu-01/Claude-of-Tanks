@@ -31,13 +31,13 @@ Owned files are `src/vehicles/profiles/type96bX.ts`, the primitive-only `eastern
 
 ## Source and comparison contract
 
-- Raw path: `/Users/kevinliu/Downloads/type_96b_armored_warfare.glb`.
+- Raw path: the `type_96b_armored_warfare` model.
 - Raw format: GLB; 24,345,668 bytes.
 - Raw SHA-256: `4abe3113a6919c78d56f9dfb8f8841bd22cc40a33283925c768bbcd3ee5fc8f0`.
 - Input is owner-supplied; its filename identifies an Armored Warfare reference. Embedded Sketchfab-style hierarchy is provenance evidence only, not redistribution permission. Exact original author/license/source page are **unknown**. Study authorization does not authorize shipping this geometry or textures.
 - Source contains 22 generic, material-based mesh groups. Ownership is not a reliable hull/turret/gun hierarchy, so whole-source fidelity is authoritative and component masks must remain disabled. No components are omitted.
 - Source raw XYZ bounds: min `[-1.7227,-0.0042,-3.4824]`, max `[1.7227,5.264353,6.52211]`.
-- Canonical input: ignored `public/models/community-candidates/type96b_x_source.glb`.
+- Canonical input: ignored `type96b_x_source` model.
 - Canonical SHA-256: `ac66370796b83d2d63755390ffdbcaa503d9dbc15726630205c4e44a2765b1ed`.
 - Frozen transform: axes `[x,y,z]`, right-handed, uniform scale `1`, translation `[0,0.0042,0]` metres. +Z bow and +Y up verified in source front/side/top views before candidate construction.
 - Source body ground uses actual lower track stock. Any detached source objects below track ground remain present in the raw and canonical oracle; they do not cause the playable hull to float. This is a source-defect disclosure, not a gate waiver.

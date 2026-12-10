@@ -36,7 +36,7 @@ measurement/comparison only**, overriding the default hold on reference use,
 not granting redistribution. This authorization does not extend to shipping
 source meshes/textures/materials or a runtime source loader. No such content
 is copied into the playable builder. The comparison GLB is ignored at
-`public/models/community-candidates/leo2a5_x_source.glb`.
+the `leo2a5_x_source` model.
 
 ## Measured source frame and corrections
 

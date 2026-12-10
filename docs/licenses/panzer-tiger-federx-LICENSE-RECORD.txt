@@ -6,7 +6,7 @@ Author note on page: "it's a tank. i rigged the turret and cannon, i'm just usin
 reference as a placeholder texture but it's good enough for what i needed."
 Files kept:
   panzer tiger/panzer.blend  (original, as distributed in panzer_tiger.zip)
-  panzer_tiger_notex.glb     (Blender 5.2 GLB export, materials/textures stripped)
+  the `panzer_tiger_notex` model     (Blender 5.2 GLB export, materials/textures stripped)
 Removed deliberately: reference.jpg + the textured GLB export. The placeholder
 texture was a scanned third-party color-profile illustration (Tiger 243,
 s.Pz.Abt. 503) NOT covered by Federx's CC-BY grant. Any use of this model must

@@ -20,7 +20,7 @@ boxes and a net. The Mk 1 and Mk 2 are described in [challenger1_mk1.md](challen
 ## Current supplied-file draft — 2026-09-06
 
 The owner explicitly superseded the earlier handbook/photo target with
-`challenger_1_main_battle_tank.glb` likeness. This is a visual-reference choice,
+the `challenger_1_main_battle_tank` model likeness. This is a visual-reference choice,
 not a claim that its proportions or export errors are historically accurate.
 The complete original source remains offline and comparison-only. Runtime
 geometry is independently authored from scalar measurements; no supplied
@@ -152,7 +152,7 @@ claimed against the supplied AI mesh.
 
 ## Reference scope
 
-The supplied `challenger_1_main_battle_tank.glb`, SHA-256
+The supplied `challenger_1_main_battle_tank` model, SHA-256
 `27b81eab3162ec03a0b96311462586dab02332d6ed45121aa59b9ed1223b9ab7`,
 is an unreliable AI reference, previously rejected as a dimensional instrument.
 It contributes no runtime vertex arrays, topology, texture, dimensions or

@@ -27,7 +27,7 @@ extraction-suspect account and `chassis_vlo` lineage, not a proven license to
 redistribute upstream content. The existing owner-authorized local-only
 measurement/influence exception applies; no source buffers, textures or
 materials ship. The ignored oracle is
-`public/models/community-candidates/leo2a6m_x_source.glb`.
+the `leo2a6m_x_source` model.
 
 ## Measurements made before building
 

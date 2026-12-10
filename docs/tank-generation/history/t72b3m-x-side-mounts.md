@@ -2,7 +2,7 @@
 
 This bounded correction changes only permanent `hullDetail` construction in
 `t72b3mX.ts`/`t72b3mXSideMounts.ts`. The unchanged complete source is
-`t72b3m_x_source.glb`, SHA-256
+the `t72b3m_x_source` model, SHA-256
 `1df241160448443c6cde0e13be959720acdf7b5ce3e21185ed82b0b308c744e2`.
 No source owner, triangle, camera, classifier, threshold, or rig datum changed.
 

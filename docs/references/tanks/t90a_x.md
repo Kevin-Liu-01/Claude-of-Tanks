@@ -103,7 +103,7 @@ calls the preserved T-90A builder. The single animated native belt carries
 all shoes; no second source or static shoe course is added.
 
 `tools/t90x-source-oracle.py` checks the raw model hash and recreates only an
-ignored `public/models/community-candidates/t90a_x_source.glb` and local
+ignored `t90a_x_source` model and local
 JSON receipt. `t90XGeometry.selftest.mjs` inspects actual end-cap triangles,
 roof rays, bore vertices, wheel instances and rigid yaw articulation. The
 comparison remains `qualityBar: exemplar` with every valid view/component

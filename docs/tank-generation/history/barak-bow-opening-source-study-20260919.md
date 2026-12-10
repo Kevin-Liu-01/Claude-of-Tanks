@@ -5,7 +5,7 @@ actual loaded HIGH native geometry probe in an isolated checkout. It does not
 qualify the current opening policy or replace the independent visual review.
 
 The canonical source is
-`public/models/community-candidates/merkava4_barak_x_source.glb`, SHA-256
+the `merkava4_barak_x_source` model, SHA-256
 `0549b50430cd8df0ebf9d095b617e64e8c6274747bea1dd99e4dec0e987b8f4d`.
 Its raw supplied source SHA-256 is
 `81cc2cf027af4475c5890089067dd9b1f77d9fbd306939e24f973ad68e099aa5`, as recorded

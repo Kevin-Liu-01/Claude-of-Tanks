@@ -5,7 +5,7 @@ No existing AMX-40 builder is used. Combat rules alone are inherited.
 
 ## Comparison boundary
 
-Owner-supplied `amx-40_armored_warfare.glb` SHA-256
+Owner-supplied `amx-40_armored_warfare` model SHA-256
 `2a510ae66a2355bc9766f043c7f42ae51164181ac9a6ed40d45c63993789d50e`.
 Private normalized comparison SHA-256
 `2b67a377fbd39d6a80e4d9511a2b890ec4abd19db37c41b1e7a6142d5c990079`.

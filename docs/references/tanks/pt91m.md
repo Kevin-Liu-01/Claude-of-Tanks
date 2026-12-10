@@ -124,7 +124,7 @@ bricks) and NOT the Polish base PT-91 Twardy.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/pt91m.glb` (misc_a turret /
+Source model: the `pt91m` model (misc_a turret /
 misc_b gun, gun authored −z; the fidelity tool flips it before scoring).
 Width-normalized (3.59 m) probe, flipped to +z-forward convention:
 - whole 3.59 × 3.82 × 10.42; hull ±3.83 (7.67), glacis nose ≈ 1.35, deck

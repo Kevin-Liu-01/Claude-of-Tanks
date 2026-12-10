@@ -26,7 +26,7 @@ author Muhamad Mirza Arrafi / nazidefenseforceofficial, uploader-claimed CC BY
 lineage. This is owner-authorized local-only measurement/influence, not
 redistributable upstream content. The GLB, textures and sampled topology do not
 ship or load in the playable model. Ignored oracle:
-`public/models/community-candidates/leo2a4m_x_source.glb`.
+the `leo2a4m_x_source` model.
 
 ## Source-first dimensions and shape
 

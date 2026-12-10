@@ -53,8 +53,8 @@ Template: [run packet](../../tank-generation/templates/run-packet.md). Route: "N
 
 ## Source and comparison contract
 
-- Raw path: `~/cot-lanes/new-tank-refs-262/t-64bm1m.glb`; local registered copy (gitignored)
-  `public/models/community-candidates/t64bm1m_42manako.glb` (md5 8e883e6ee23779c4fe02065dee077ea0).
+- Raw path: the `t-64bm1m` model; local registered copy (gitignored)
+  the `t64bm1m_42manako` model (md5 8e883e6ee23779c4fe02065dee077ea0).
 - Raw SHA-256 `c62063d8507a993c4af59cba25cac4cc4995572a859e98c9fc21423fe4c80dfe`, binary glTF, 4,679,284 bytes.
 - Credit: "T-64BM1M" by 42manako (Sketchfab), CC-BY-NC-4.0. Measurement oracle only: nothing from it ships
   (docs/ATTRIBUTION.md; NOTICE.md). Every playable part is first-party (Kevin B. Liu, `src/authorship.ts`).

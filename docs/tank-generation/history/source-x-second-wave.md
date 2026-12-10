@@ -44,8 +44,8 @@ Combat metadata may be cloned; playable geometry may not be delegated to an
 existing tank builder or loaded from these source files.
 
 The owner explicitly requested two separately named Leclerc versions after
-reviewing the shared-author relationship. `char_leclerc.glb` is **Char Leclerc X**
-(`leclerc_x`); `leclerc_tank.glb` is the independently studied **Leclerc X**
+reviewing the shared-author relationship. the `char_leclerc` model is **Char Leclerc X**
+(`leclerc_x`); the `leclerc_tank` model is the independently studied **Leclerc X**
 (`leclerc_classic_x`). These are source-study names, not invented historical
 variants. The two exports have materially different geometry/hierarchy and
 are not interchangeable coordinate sources. This gives 23 separately registered

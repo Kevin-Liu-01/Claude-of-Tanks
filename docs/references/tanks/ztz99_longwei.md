@@ -26,7 +26,7 @@ cage and dozer blade. Kept: the six measured wheel stations and the gameplay dat
 | Photo G | commons: `ZTZ-99A_MBT_20170716.jpg` (Tyg728, CC BY-SA 4.0) | left side from the front: skirts with scalloped lower edge and access holes, bins, bustle, evacuator past mid-barrel |
 | Photo H | commons: `Type_99_MBT_front_right.jpg` (Max Smith, PD) | base 99: welded turret sides, QJC-88, skirts |
 | Photo I | commons: `Type_99_MBT_rear.jpg` (Max Smith, PD) | bustle basket, rear plate |
-| Oracle (retired 2026-10-28) | `public/models/community-candidates/type_99a2_armored_warfare.glb` (local-only; guidance only since the concept registration) | turret 3.45 m over modules, 4.08 m long (Object_31); hull 7.76 m, 3.70 m over skirts |
+| Oracle (retired 2026-10-28) | the `type_99a2_armored_warfare` model (local-only; guidance only since the concept registration) | turret 3.45 m over modules, 4.08 m long (Object_31); hull 7.76 m, 3.70 m over skirts |
 
 Photogrammetry (Photo F, 46 mm-equivalent, fender span 3.5 m): turret width over the side bins 3.1-3.3 m after the depth
 correction; turret length with the arrowhead and basket ≈4.0-4.4 m (Photo G, low confidence); evacuator front collar

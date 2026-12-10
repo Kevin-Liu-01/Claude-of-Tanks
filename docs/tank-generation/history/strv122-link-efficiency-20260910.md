@@ -31,7 +31,7 @@ full style pass, or release qualification passed.
 
 The first source attempt rejected the raw download's hash and timed out; it
 was not a model score. Located the existing normalized comparison in
-`cot-source-x-second-wave-20260906/public/models/community-candidates/strv122_x_source.glb`
+the `strv122_x_source` model
 and independently verified SHA-256
 `d1ac97d98dd477d52850aaed8ae98184f9a3fd9b7ef20c5aadcf6c34d8e6d582`,
 matching the unchanged certificate. The local QA symlink now points there.

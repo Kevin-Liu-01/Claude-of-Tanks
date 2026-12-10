@@ -46,7 +46,7 @@ cage + bustle-side module rows + taller skirt ERA the t90sm build lacks).
 
 ## Local reference print (LOCAL-ONLY quarantine — measurement/influence only)
 
-Path: `public/models/community-candidates/t90ms_kojf.glb` (KojfDiscord AW
+Source model: the `t90ms_kojf` model (KojfDiscord AW
 series, §5.38; semantic OBJ re-bake; ATTRIBUTION series entry; registered
 at 7b45f13). Probe: `tools/tmp-t90fam-probe.mjs`. Key reads (raw ≈1:1 m;
 authored = +0.09 z; hull family byte-shared with the t90 print — same

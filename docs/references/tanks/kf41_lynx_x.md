@@ -28,14 +28,14 @@ Independent X addition. Original fleet profiles and IDs are unchanged. Owned pro
 
 ## Source and comparison contract
 
-- Local source: `/Users/kevinliu/Downloads/kf41_lynx_prototype_armored_warfare.glb`.
+- Local source: the `kf41_lynx_prototype_armored_warfare` model.
 - Raw SHA-256: `ff6b3b4555c703fad655b961c137befcdd6e204e3c0c46c20dccf8dc59813324`; 28,918,796 bytes; GLB.
 - Credits: owner-supplied game-derived comparison. GLB embedded metadata names KojfDiscord / Sketchfab and a CC-BY-4.0 string; this is embedded provenance evidence, not independently verified redistribution permission. Runtime model is independently authored first-party geometry. Source files remain local only.
 - Source bounds (native metres, min→max): `[-1.801669955253601, -0.004199999850244136, -3.9219000339508057]` → `[1.801669955253601, 6.430379867553711, 4.731490135192872]`.
 - Source has 23 mesh nodes; supplied GLBs have no animation/skin rigs. Generic/mixed source mesh boundaries do not establish independently articulated component truth. Whole-source comparison retains every mesh.
 - Target: supplied source's complete configuration and proportions. No prior batch target exception is inherited.
 - Preparation: `node tools/source-x-oracle.mjs --prepare=<raw path> --recipe=.qa-dev/tank-run/europe-source/kf41_lynx_x-recipe.json --report=.qa-dev/tank-run/europe-source/kf41-oracle.json`. Tools at worktree baseline; Node v24.13.0. OBJ→GLB preparation directly reads unchanged source vertices in the declared rigid frame; no geometry conversion is used in the playable.
-- Oracle: `public/models/community-candidates/kf41_lynx_x_source.glb`; SHA-256 `999a4238c86319612a94b5b1204b477304c46b4e8ea9899097f4a9a7a3377b9f`.
+- Oracle: the `kf41_lynx_x_source` model; SHA-256 `999a4238c86319612a94b5b1204b477304c46b4e8ea9899097f4a9a7a3377b9f`.
 - Registration: proper identity axis map `x,y,z`, uniform scale1, translation `[0, 0.004199999850244136, 0]`. Source ground minimum alone defines Y translation. No lateral/longitudinal recentering or nonuniform scale.
 - Ground is complete source minimumY. Two tall antenna whips, 6.43458m full height; structural equipment top 3.4808m. Turret yaw [0,2.29,-0.15]; inferred gun trunnion [-0.01164,2.60336,0.70].
 - Omitted source components: **none**. Inferred turret/gun pivots are implementation assumptions, to be checked under articulation.

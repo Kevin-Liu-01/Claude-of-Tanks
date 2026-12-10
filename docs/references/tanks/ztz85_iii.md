@@ -63,7 +63,7 @@ commander right); the carousel under the turret.
 
 ### Qualification by photographs (265)
 Main approved option (a) on 2026-10-28 for the release after 263: the rebuild is qualified on the photographic route,
-not by numerical comparison with its registered print. The print (`ztz85iii_manako.glb`, below) is a fused,
+not by numerical comparison with its registered print. The print (the `ztz85iii_manako` model, below) is a fused,
 low-confidence conversion about 9% too tall; the 248-262 build scored 87.4/90 against it and this faithful build
 78.6/90. Its row is retired from `tools/procedural-fidelity.html` (the geometry gate refuses a photo id that keeps
 one); `docs/geometry-gate/ztz85_iii.json` stays as history.
@@ -84,7 +84,7 @@ first-party §K build. Spec true-up per the round brief (overall 9.82 -> 10.28,
 Janes bracket).
 
 ### Instruments
-- Print: public/models/community-candidates/ztz85iii_manako.glb — FUSED
+- Print: the `ztz85iii_manako` model — FUSED
   CC-BY-NC conversion, WHOLE-VIEW ONLY, hull LOW-CONF (ATTRIBUTION §5.248
   batch B). Orientation resolved this round: length on raw X, nose +X ->
   yawOffset -PI/2 (registered in tools/vertex-extract.mjs + the fidelity map).

@@ -10,7 +10,7 @@ playable geometry is independently authored by Kevin B. Liu.
 | --- | --- | --- | --- |
 | `merkava4_x` | `merkava-mk4.zip` | arlassar original artist model; live API describes the artist's first tank model, CC-BY 4.0. Nested Maya FBX and hand-named texture set match the existing verified record. | Accepted for local comparison only. |
 | `merkava3d_x` | `merkava-mk3d.zip` | Jeyhun1985 upload explicitly describes “Merkava Mk.3D from War Thunder”; publication 2026-04-09 matches the nested archive timestamp and characteristic texture names. | Confirmed extraction; owner explicitly authorized local-only measurement/comparison for this supplied batch on 2026-09-05. No source payload ships. |
-| `k2_x` | `k2_black_panther_armored_warfare.glb` | KojfDiscord, embedded CC-BY 4.0, title names Armored Warfare. Live API still has empty description and tags, so provenance remains inconclusive; no new confirmed-extraction evidence. | Existing owner adjudication in ATTRIBUTION.md permits local-only measurement/influence; never ship. |
+| `k2_x` | the `k2_black_panther_armored_warfare` model | KojfDiscord, embedded CC-BY 4.0, title names Armored Warfare. Live API still has empty description and tags, so provenance remains inconclusive; no new confirmed-extraction evidence. | Existing owner adjudication in ATTRIBUTION.md permits local-only measurement/influence; never ship. |
 | `kf51_x` | `kf51-panther-woodland.zip` | GRIP420 / David Falke original Maya model, CC-BY 4.0, exact 63,016-triangle match to existing verified source record. | Accepted for local comparison only. |
 
 Primary source pages:
@@ -26,7 +26,7 @@ SHA-256 of the unchanged owner deliveries:
 | --- | --- |
 | `merkava-mk4.zip` | `2ca6d0ef5c096e5975b629dd8e429c88333f63390ab153da293215a10846b7b4` |
 | `merkava-mk3d.zip` | `2e19b525ccd108cb9b3cdc73cc152188992532cb0ac95b43fbd3b06062dcdbd3` |
-| `k2_black_panther_armored_warfare.glb` | `3e514bedb40be0fde6787dad6513f625ba077cd0c1da04d29defe94e9c156140` |
+| the `k2_black_panther_armored_warfare` model | `3e514bedb40be0fde6787dad6513f625ba077cd0c1da04d29defe94e9c156140` |
 | `kf51-panther-woodland.zip` | `4ea24378f03f67b03ae68a86dd51dfece356e551fe71b96842bdb8adfb69bcec` |
 
 API metadata was rechecked on 2026-09-05. Embedded license labels alone are
@@ -87,7 +87,7 @@ geometry is added to the repository.
 ## Canonical datums and runtime reconstruction
 
 All canonical oracles are ignored local files under
-`public/models/community-candidates/<candidate>_source.glb`. The runtime
+`public/models/community-candidates/<candidate>the `_source` model. The runtime
 profiles import only primitive construction helpers and native running gear;
 there is no source loader, buffer, mesh, texture or inherited family builder.
 

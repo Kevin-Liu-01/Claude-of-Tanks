@@ -28,7 +28,7 @@ neutralizes those mesh transforms, rotates the world Y −90°, subtracts
 `(0,.1375615597,4.5264759064)` and uniformly scales by
 `7.70/77.9067192078`. Declaring turret and gun origins does not move world
 vertices. The ignored result is
-`public/models/community-candidates/kf51_x_source.glb`.
+the `kf51_x_source` model.
 
 The final width is 3.5603123 m, hull length 7.700 m, overall 10.74975 m.
 The structural roof crest is 2.5603 m; source P95 body height is 3.093 m;

@@ -5,7 +5,7 @@ geometry, shaded-review or release qualification is claimed by this packet.
 
 ## Reference and provenance
 
-Primary owner-supplied input: `leopard_2_a6.glb`, 78,687,888 bytes,
+Primary owner-supplied input: the `leopard_2_a6` model, 78,687,888 bytes,
 SHA-256 `b98d81990ecf8a65e8d7f81158226f1bd55fe71d6e923c4f896151d7ee237477`.
 [buh's source page](https://sketchfab.com/3d-models/leopard-2-a6-7cb23d5322df4b409a880de635826067)
 claims CC BY 4.0. The inspected metadata/page did not establish AI generation or

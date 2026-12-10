@@ -25,7 +25,7 @@ canonical files and their failing receipts remain retained; the deterministic
 assembly recipe and independent review are recorded in
 [the source assembly record](../source-assemblies/README.md).
 This supersedes the earlier pending-target statements below, not their evidence.
-The active comparison source is `kurganets25_x_assembled_20260918.glb`, SHA-256
+The active comparison source is the `kurganets25_x_assembled_20260918` model, SHA-256
 `417ea9738b986a591ba049e25ef86fe2dd0f240048d3630d8f23551c17b7d793`.
 Axes, scale, pivot, source camera, and the 92 floor are unchanged.
 
@@ -61,7 +61,7 @@ reports are retained under `.qa-dev/tank-run/assembled-shape-repair/`, especiall
 
 Status: draft, unqualified, unpublished. See [batch record](../batches/supplied-afv-20260917.md).
 
-Raw `/Users/kevinliu/Downloads/kurganets-25_armored_warfare.glb`, SHA-256
+Raw the `kurganets-25_armored_warfare` model, SHA-256
 `0af5ccde32d66d5f56cbf7b543e000f64fa28e18cc0eb560d92ed7b05e7f7fd2`,
 47,627,960 bytes. Owner-supplied reference only; author/license not verified.
 All 39 generic source mesh nodes retained. XYZ world coordinates, metres,

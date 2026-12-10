@@ -37,4 +37,4 @@ Frozen profile/source/fill/shared identity:
 - `src/vehicles/interiorFillLoaders.generated.ts`: `58436d6d5c7676fbeb228ab7a18173931d1d49a8dcc985e953a3b1bb054d7fa2`
 - `tools/visual-evaluator-page.html`: `aa41ddf191f422d26b21de8e8b295172f6038ee727e735d74ad07a00531ee705`
 - `tools/source-world-registration.mjs`: `440f97ae577c3b97d47cffc4ecf643dad988279890c566a0fcab612700fc3843`
-- `public/models/community-candidates/griffin50_x_source.glb`: `62f6e270698d7b218184ada575289da3cc1b362da4d96a8314d6e1277d618d34`
+- the `griffin50_x_source` model: `62f6e270698d7b218184ada575289da3cc1b362da4d96a8314d6e1277d618d34`

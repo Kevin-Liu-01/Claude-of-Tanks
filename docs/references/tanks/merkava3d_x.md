@@ -98,7 +98,7 @@ of this supplied batch: “use those files, it's actually okay because we
 don't use those files in actual game at all.” This does not establish
 redistribution rights and is not a general change to project policy.
 No upstream mesh, buffer, texture or rig ships. The sole oracle remains
-ignored at `public/models/community-candidates/merkava3d_x_source.glb`.
+ignored at the `merkava3d_x_source` model.
 
 ## Measurements and physical identity
 

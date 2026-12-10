@@ -39,7 +39,7 @@ heavy sculpted front skirt modules, 2×4 Wegmann 76 mm smoke mortars per side.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/leo2a6_buh.glb` ("Leopard 2 A6" by buh, CC-BY 4.0).
+Source model: the `leo2a6_buh` model ("Leopard 2 A6" by buh, CC-BY 4.0).
 Proud articulated turret + real L/55. Width-normalized probe (ground +0.08 in
 probe frame; numbers below shifted to ground = 0):
 
@@ -1124,7 +1124,7 @@ Fittings census mg0+0d unchanged (packet-justified hand-authored MG3,
 
 ## 2026-08-11 OWNER-SOURCE UPPER REBUILD — GRADUATED
 
-Owner input `/Users/kevinliu/Downloads/leopard_2_a6.glb`, SHA-256
+Owner input the `leopard_2_a6` model, SHA-256
 `b98d81990ecf8a65e8d7f81158226f1bd55fe71d6e923c4f896151d7ee237477`,
 is the attributed buh CC-BY-4.0 source. `tools/leopard2a6-source-bake.py`
 deterministically bakes its semantic hull/turret/gun meshes into

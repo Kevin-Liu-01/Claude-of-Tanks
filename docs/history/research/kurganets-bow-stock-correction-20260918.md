@@ -2,7 +2,7 @@
 
 The independent final review held the frontal views at 8.7/10. The source's broad folded plate, lower return and side ends were missing from the native smooth wedge. This correction changes the forward receiving hull, those measured attachments and the two incorrectly placed front flaps. Rear stock, turret, gun ownership, suspension and all actual wheel/track buffers remain unchanged. Final rendered acceptance is still a separate independent review.
 
-The approved assembled comparison remains `kurganets25_x_assembled_20260918.glb`, SHA256 `417ea9738b986a591ba049e25ef86fe2dd0f240048d3630d8f23551c17b7d793`. No registration, camera, threshold or source geometry changed. Source FrontSide and DoubleSide first hits agree: the visible relief is physical stock, not a reversed face or painted hole.
+The approved assembled comparison remains the `kurganets25_x_assembled_20260918` model, SHA256 `417ea9738b986a591ba049e25ef86fe2dd0f240048d3630d8f23551c17b7d793`. No registration, camera, threshold or source geometry changed. Source FrontSide and DoubleSide first hits agree: the visible relief is physical stock, not a reversed face or painted hole.
 
 ## Source observations and construction
 

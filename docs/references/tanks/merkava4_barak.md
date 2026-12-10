@@ -81,7 +81,7 @@ Earlier values and pending checks below belong to the historical implementation.
 
 ## Source and comparison contract
 
-- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks Models/merkava_mk.4m_barak_armored_warfare.glb`.
+- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks the `merkava_mk.4m_barak_armored_warfare` model.
 - Raw SHA-256 / format / size:
   `81cc2cf027af4475c5890089067dd9b1f77d9fbd306939e24f973ad68e099aa5` /
   GLB / 19,413,236 bytes.
@@ -114,7 +114,7 @@ Earlier values and pending checks below belong to the historical implementation.
   the bake preserves source world triangles and creates a private geometry-only
   comparison oracle.
 - Canonical oracle: ignored
-  `public/models/community-candidates/merkava4_barak_x_source.glb`, SHA-256
+  the `merkava4_barak_x_source` model, SHA-256
   `0549b50430cd8df0ebf9d095b617e64e8c6274747bea1dd99e4dec0e987b8f4d`.
 - Registration: proper axes `[+x,+y,+z]`, uniform scale `0.989867`, translation
   `[-0.0005,+0.000594,+0.2097]` metres; ground is zero and the major hull shell

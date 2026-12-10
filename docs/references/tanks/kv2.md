@@ -133,7 +133,7 @@ return rollers, long flat fenders.
 - Game spec `specs.ts kv2.dims`: hull 6.95, overall 6.95, w 3.32, h 3.25.
 
 ## GLB oracle
-`/models/tanks/community/kv2-full-comrade1280.glb` (Comrade1280, CC-BY 4.0).
+the `kv2-full-comrade1280` model (Comrade1280, CC-BY 4.0).
 Gun fused into the turret mesh; hull-centered-ish by the loader (tiny gun
 overhang), turret yaw articulates.
 
@@ -477,7 +477,7 @@ rows staged or chased.
 
 SOURCES VERIFIED FIRST (per §5.247 first-step law): the candidateGlb
 registration (`specs.ts` kv2 row, `/models/tanks/community/
-kv2-full-comrade1280.glb`) RESOLVES and LOADS — the working tree carried
+the `kv2-full-comrade1280` model) RESOLVES and LOADS — the working tree carried
 NO live GLB (the main tree's community models are .bak-only right now;
 kv2 had no .bak at all), so the print bytes were restored from the
 committed-build `dist/` copy, md5-verified `8ed9da91023bd5cede54a8f3c0d69834`

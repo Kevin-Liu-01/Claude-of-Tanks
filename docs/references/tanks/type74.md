@@ -45,7 +45,7 @@ standard ride height, IR/white-light searchlight left of the mantlet.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/type74-nullops.glb` (Sketchfab Standard —
+Source model: the `type74-nullops` model (Sketchfab Standard —
 PERSONAL-USE QUARANTINE; oracle only, registered for the lab through
 LOCAL_REFERENCE_OVERRIDES exactly like ariete; never a shipped source).
 Skinned armature (Tower_9 yaw bone, Gun_7 pitch bone, wheels as bones);
@@ -396,7 +396,7 @@ step + shorter grouser horns at the next open round.
 
 ## RETIRED OWNER-SOURCE REBUILD (2026-08-11)
 
-The owner-supplied `/Users/kevinliu/Downloads/type_74.glb` receipt is
+The owner-supplied `type_74` model receipt is
 SHA-256 `8cd9eb1a915a4bcba402ba86032a6111cdd8c7e1f5cc1698a5fe50bdbd7c726e`.
 It is an ignored local visual/measurement oracle only. No source mesh,
 texture, material, armature, animation or derived payload byte enters the

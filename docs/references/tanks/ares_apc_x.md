@@ -2,7 +2,7 @@
 
 **Exact configuration:** the owner's supplied Ares APC reference, carrying an L111A1 12.7 mm remote weapon
 station, four roof hatches, four smoke banks (16 tubes), modular side armor, seven road-wheel pairs and the rear
-troop ramp. The source is `ares_apc.glb` by 42manako, CC-BY-NC-4.0, raw SHA-256
+troop ramp. The source is the `ares_apc` model by 42manako, CC-BY-NC-4.0, raw SHA-256
 `6898ae8fd7a65f3b5012657635bcca5ac6c8a82a14ebdb1b8ed2ffbc5015983e`. It is an offline comparison oracle only.
 
 ## Assembly and measurements
@@ -11,7 +11,7 @@ The raw Sketchfab graph is already one coherent vehicle assembly: 63 mesh nodes,
 skins, camera, or detached duplicate vehicle. The complete source was retained for study; nothing was silently
 omitted. `source-x-oracle` baked the reviewed right-handed mapping `[-z, y, x]`, scale 1, translation
 `[0.00945018, 0.00130025, 0.00259995]` into the ignored local oracle
-`public/models/community-candidates/ares_apc_x_source.glb`. Its canonical SHA-256 is
+the `ares_apc_x_source` model. Its canonical SHA-256 is
 `f43fce5b07bcd04f6089aa23338ed3c4114ff75866eec0ce98e1800171891ff1`; bounds are 3.9099 m wide × 3.2387 m high
 × 7.2120 m long, grounded at y = 0. The source graph does not establish honest complete moving-owner masks, so
 QA uses whole-source fixed comparison and never fabricates articulation.

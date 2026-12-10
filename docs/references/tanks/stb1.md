@@ -75,7 +75,7 @@ clear from the photographs.
 
 Owner, 2026-10-27, handing over an STB-1 model: "both the type 74 and stb should be based from this". The model is
 "STB_1" by reverie outbreak ([Sketchfab](https://sketchfab.com/3d-models/stb-1-b0f59399010542ae90a2aa9bd5b21e53),
-CC-BY-NC-4.0), kept as an authoring oracle only at `public/models/community-candidates/stb_1_owner_20261027.glb`
+CC-BY-NC-4.0), kept as an authoring oracle only at the `stb_1_owner_20261027` model
 (gitignored, md5 `464b7e95e6def5a6ea042fbeafbdddec`; `docs/ATTRIBUTION.md`). No vertex, index or texture of it is used:
 its stations were measured by rays (inside-out for the turret, outside-in for the hull in the hull's own frame, its
 4.9 degree skew to the traversed turret undone) and rebuilt from primitives in `src/vehicles/profiles/type74Family.ts`.

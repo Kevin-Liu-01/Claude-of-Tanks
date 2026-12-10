@@ -18,7 +18,7 @@ loads and its number B-31. The sections below record the 268 build.
 
 Main, 2026-11-06: "The comparison registration follows the owner's swap. m3a2_bradley takes the source turret's model".
 The M3A2 is measured against the 42manako M2 Bradley print the source turret was measured from
-(`/models/tanks/community/m2_bradley_ifv.glb`, pinned 0d3f779a…; `tools/procedural-fidelity.html`, turret node
+(the `m2_bradley_ifv` model, pinned 0d3f779a…; `tools/procedural-fidelity.html`, turret node
 `^turret_lod$`, autoPivot, the registration the M2A2 used), not a photo packet: its 268/269 packet
 (`docs/references/photos/m3a2-bradley-20261102.json`) is retired, and the M2A2 (now the classic turret) proves its own
 packet. Scores on 2026-11-06: procedural-fidelity 89.4 (H92 T78 G100 R88); geometry gate 34.1/90 (hull 45.3, whole 34.1,

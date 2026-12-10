@@ -35,14 +35,14 @@ Independent X addition. Original fleet profiles and IDs are unchanged. Owned pro
 
 ## Source and comparison contract
 
-- Local source: `/Users/kevinliu/Downloads/sabra_mk.2_armored_warfare.glb`.
+- Local source: the `sabra_mk.2_armored_warfare` model.
 - Raw SHA-256: `4c6f13e1a94e9ab4d136d6b6229f0425ed9245f127c6d93811a2bf00f9cab968`; 25,623,696 bytes; GLB.
 - Credits: owner-supplied game-derived comparison. GLB embedded metadata names KojfDiscord / Sketchfab and a CC-BY-4.0 string; this is embedded provenance evidence, not independently verified redistribution permission. Runtime model is independently authored first-party geometry. Source files remain local only.
 - Source bounds (native metres, min→max): `[-1.8739999532699585, 0.0027000000700347286, -3.5409998893737793]` → `[1.8739999532699585, 5.073780059814453, 5.4968900680542]`.
 - Source has 22 mesh nodes; supplied GLBs have no animation/skin rigs. Generic/mixed source mesh boundaries do not establish independently articulated component truth. Whole-source comparison retains every mesh.
 - Target: supplied source's complete configuration and proportions. No prior batch target exception is inherited.
 - Preparation: `node tools/source-x-oracle.mjs --prepare=<raw path> --recipe=.qa-dev/tank-run/europe-source/sabra_mk2_x-recipe.json --report=.qa-dev/tank-run/europe-source/sabra-oracle.json`. Tools at worktree baseline; Node v24.13.0. OBJ→GLB preparation directly reads unchanged source vertices in the declared rigid frame; no geometry conversion is used in the playable.
-- Oracle: `public/models/community-candidates/sabra_mk2_x_source.glb`; SHA-256 `5ea261fb70f728d3547159a6a6cf1519af2403e05e57c02d87d394ec9f573a2b`.
+- Oracle: the `sabra_mk2_x_source` model; SHA-256 `5ea261fb70f728d3547159a6a6cf1519af2403e05e57c02d87d394ec9f573a2b`.
 - Registration: proper identity axis map `x,y,z`, uniform scale1, translation `[0, -0.0027000000700347286, 0]`. Source ground minimum alone defines Y translation. No lateral/longitudinal recentering or nonuniform scale.
 - Ground is complete source minimumY. Turret yaw[0,1.57,0.05]; inferred gun trunnion[0,2.014,1.20], muzzleZ5.49689. Full source antenna peak5.07108m.
 - Omitted source components: **none**. Inferred turret/gun pivots are implementation assumptions, to be checked under articulation.

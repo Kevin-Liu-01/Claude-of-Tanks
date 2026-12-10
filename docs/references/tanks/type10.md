@@ -5,7 +5,7 @@ Build: buildType10 (modern3). Family guidance (owner 2026-08-06):
 type10 takes inspiration from type90 recipes.
 
 ## ORACLE HOLD (2026-08-06 base-21 wave — provenance, §E ORACLE PROVENANCE law)
-The dropped `type-10_main_battle_tank.glb` ("TYPE-10 Main Battle Tank"
+The dropped `type-10_main_battle_tank` model ("TYPE-10 Main Battle Tank"
 by Muhamad Mirza Arrafi / sketchfab.com/nazidefenseforceofficial,
 CC-BY-4.0 embedded) is ON HOLD and was NOT registered anywhere:
 
@@ -276,7 +276,7 @@ plain type 10 to the model before"**. Delivered uncommitted-unstaged.
   018aa586a912690ae6546502e1e8b6f5): **min 68.7** (hull 77.3 / whole 68.7 /
   stations 85.4 / dims 100 / floaters 100) — vs the wave's 69.3; the old
   floater island does NOT reproduce (floaters 100 measured, truth over
-  expectation). The type-10_main_battle_tank_repaired.glb oracle (restored
+  expectation). The `type-10_main_battle_tank_repaired` model oracle (restored
   §5.281) stays registered; rows are tool-written only.
 - Guards unmoved: type90 43179448 / type74 ca287df4 / type89 3c89045d.
 - §5.254 pairs (captured at their respective trees; before = clean worktree
@@ -313,7 +313,7 @@ profiles/japan.ts addType10BPackage, re-seated at scale).
   fitArmorToDims) refits to byte-invariant results — the owner-corrected
   type90 hit frame cannot move. Armor frame scaled in the SAME edit (§D
   coupling law); protection mm values kept (gameplay truth).
-- The registered oracle (type-10_main_battle_tank_repaired.glb, md5
+- The registered oracle (the `type-10_main_battle_tank_repaired` model, md5
   c3df50a6) now reads ~9.1% SMALL against the build BY DECREE — adjudicated
   FALSE-class divergence, never chase the print back. Honest gate cost:
   68.7 -> **67.2 ×2 bit-identical** (hull 77.1 / whole 67.2 / stations 73.1

@@ -51,7 +51,7 @@ release remain pending. No raw-92 score is claimed against AI media.
 
 ## Historical primary-photo reference scope
 
-The supplied `chieftain_mk-5_main_battle_tank.glb`, SHA-256
+The supplied `chieftain_mk-5_main_battle_tank` model, SHA-256
 `a7cb7c9ab877635d204f96f359e84f2da8b59298bf09f2eeaeeecd4205725169`,
 is an unreliable AI model. In the primary-photo phase it was supplementary
 material, not a metric oracle. The later owner decision changes the chosen

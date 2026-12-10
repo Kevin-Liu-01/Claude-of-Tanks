@@ -28,14 +28,14 @@ Independent X addition. Original fleet profiles and IDs are unchanged. Owned pro
 
 ## Source and comparison contract
 
-- Local source: `/Users/kevinliu/Downloads/cv90_mk.iv_armored_warfare.glb`.
+- Local source: the `cv90_mk.iv_armored_warfare` model.
 - Raw SHA-256: `d310fed791778e966ca70454df5e02614fdef95fe1768920fd140e369baeec0c`; 28,858,216 bytes; GLB.
 - Credits: owner-supplied game-derived comparison. GLB embedded metadata names KojfDiscord / Sketchfab and a CC-BY-4.0 string; this is embedded provenance evidence, not independently verified redistribution permission. Runtime model is independently authored first-party geometry. Source files remain local only.
 - Source bounds (native metres, min→max): `[-1.6327999830245972, -0.0031999999191619413, -3.226599931716919]` → `[1.6719000339508057, 3.8495900630950928, 3.605809926986695]`.
 - Source has 27 mesh nodes; supplied GLBs have no animation/skin rigs. Generic/mixed source mesh boundaries do not establish independently articulated component truth. Whole-source comparison retains every mesh.
 - Target: supplied source's complete configuration and proportions. No prior batch target exception is inherited.
 - Preparation: `node tools/source-x-oracle.mjs --prepare=<raw path> --recipe=.qa-dev/tank-run/europe-source/cv90_mkiv_x-recipe.json --report=.qa-dev/tank-run/europe-source/cv90-oracle.json`. Tools at worktree baseline; Node v24.13.0. OBJ→GLB preparation directly reads unchanged source vertices in the declared rigid frame; no geometry conversion is used in the playable.
-- Oracle: `public/models/community-candidates/cv90_mkiv_x_source.glb`; SHA-256 `29160cf92e8e2221cf8b441626f871104dafde6b3ef5a80d3ec91d1fe3c8649a`.
+- Oracle: the `cv90_mkiv_x_source` model; SHA-256 `29160cf92e8e2221cf8b441626f871104dafde6b3ef5a80d3ec91d1fe3c8649a`.
 - Registration: proper identity axis map `x,y,z`, uniform scale1, translation `[0, 0.0031999999191619413, 0]`. Source ground minimum alone defines Y translation. No lateral/longitudinal recentering or nonuniform scale.
 - Ground is complete source minimumY. Asymmetric source gun x=0.172 and side gear preserved. Turret yaw[-0.035,1.55,-0.60]; inferred gun trunnion[0.172,1.844,0.70].
 - Omitted source components: **none**. Inferred turret/gun pivots are implementation assumptions, to be checked under articulation.

@@ -17,7 +17,7 @@
 | VK46 | https://www.valka.cz/topic/view/658 |
 | TMB | https://tankmuseum.org/article/the-patton-family/ |
 | Photos | Commons: `M46_Patton_-_Tancrémont_-_left_view.jpg`, `..._right_view.jpg`, `..._rear_view.jpg` (CC BY-SA 4.0, Brigade Piron); `M46_Patton_front-left_2017_Bovington.jpg` (CC BY-SA 4.0, Morio); `M46_Patton_–_Kubinka_Tank_Museum_(26177368769).jpg` (CC BY-SA 2.0, Alan Wilson) |
-| Oracle | `/models/tanks/community/recovered/m46_patton.glb` (Bergman, local-only; the turret proportions agree with the photographs) |
+| Oracle | the `m46_patton` model (Bergman, local-only; the turret proportions agree with the photographs) |
 
 | Item | Release 260 build | Source | Release 262 build |
 |---|---|---|---|
@@ -116,7 +116,7 @@ rear drive sprocket.
 - Photos: [Wikimedia Commons: M46 Patton](https://commons.wikimedia.org/wiki/Category:M46_Patton).
 
 ## GLB oracle (width-normalized to 3.51 m; +z forward, y from ground)
-`/models/tanks/community/recovered/m46_patton.glb` (Bergman pack, local-only).
+the `m46_patton` model (Bergman pack, local-only).
 
 - Hull: z −3.43 … +2.66 (6.09 m), base roof y ≈ 1.61–1.67 with the rear deck
   reading 1.69–1.78 from −0.9 rearward (mufflers/engine furniture), tail

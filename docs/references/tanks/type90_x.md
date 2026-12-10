@@ -16,10 +16,10 @@ prints 9.76×3.34×2.34 m. The root-approved first draft retains the nominal
 9.80 m overall, 3.40 m width and 2.30 m structural roof; those two primary
 publications are not falsely presented as identical exact measurements.
 
-Owner-supplied `type_90_kyu-maru_japan.glb` SHA-256:
+Owner-supplied `type_90_kyu-maru_japan` model SHA-256:
 `d47c9446d82e511922c92244c375afca7701b9202ff11d601197e3a898adeaac`.
 Ignored root-authored canonical oracle
-`public/models/community-candidates/type90_x_source.glb` SHA-256:
+the `type90_x_source` model SHA-256:
 `b049dc04744e4bc918dbdd41d59f54d2d05a502084c58b913d777e5c2af92170`.
 Raw forward is +X; canonical axes are [-Z,Y,X], uniform scale
 0.1083596770099818 and translation [0.00000172794,0.00000197300,0.15699306157].

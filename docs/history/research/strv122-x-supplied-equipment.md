@@ -1,6 +1,6 @@
 # Stridsvagn 122 X — bounded supplied-equipment reconstruction
 
-This is a shape study of the owner-selected `stridsvagn_122.glb`, not a claim
+This is a shape study of the owner-selected the `stridsvagn_122` model, not a claim
 about the historical vehicle's fittings. Its canonical SHA-256 remains
 `d1ac97d98dd477d52850aaed8ae98184f9a3fd9b7ef20c5aadcf6c34d8e6d582`.
 All 18 fused source chunks remain intact. The source's material boundaries

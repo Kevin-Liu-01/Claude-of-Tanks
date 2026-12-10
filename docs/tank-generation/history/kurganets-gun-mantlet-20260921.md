@@ -12,7 +12,7 @@ hull and running gear retain their existing configuration.
 ## Reference and authoring
 
 The immutable approved assembled source remains
-`kurganets25_x_assembled_20260918.glb`, SHA-256
+the `kurganets25_x_assembled_20260918` model, SHA-256
 `417ea9738b986a591ba049e25ef86fe2dd0f240048d3630d8f23551c17b7d793`.
 No source registration, comparison camera, target, or score floor was changed.
 The private source is an authoring/comparison input; runtime geometry consists

@@ -38,7 +38,7 @@ louvres ON the glacis, flotation-screen rim around the hull top.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/strv103_wesiora.glb` (fixedMount,
+Source model: the `strv103_wesiora` model (fixedMount,
 CC-BY). Width-normalized to 3.63 m: 9.17 m long × 2.82 m tall — height is
 the two whip antennas over a ~2.1 m hull; gun projects ~2 m past the nose.
 Oracle shows the louvred glacis, cupola, fender rib line and exposed wheel
@@ -96,7 +96,7 @@ stature cap (published heightM 2.14 pins the build at 2.18) still costs
 - §B3.1 bore inside the L74 muzzle collar on the fixed glacis gun (hullG parent, z 5.40); §C.1 1 reversed re-oriented (dozer blade slab); F-vs-D 27->0; gate HELD x2 EXACT 37.1; hash not frozen; mantlet mass verified per MANTLETS-MANDATORY (db9168c). Mechanism: kit.js muzzleBore shadow-named furniture + orientedSlab guard (3fca39b / 1017339); end-on+quarter crops shots/muzzle-sweep/{before,after}/.
 
 ## §5.248 GROUND-UP REBUILD (sweden lane, 2026-08-17) — NEW ORACLE, NEW BUILD
-The batch-B print `strv103b_lamonekeli.glb` ("strv 103b" by lamonekeli,
+The batch-B print `strv103b_lamonekeli` ("strv 103b" by lamonekeli,
 CC-BY-4.0, LOCAL-ONLY quarantine) became THE gate reference; the committed
 wesiora candidateGlb stays in specs as a second reference. The old
 casemate.ts donor-clone registration (`buildStrv103 + oracle package`) is

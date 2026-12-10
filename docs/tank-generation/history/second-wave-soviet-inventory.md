@@ -32,11 +32,11 @@ it does not establish authorship, license validity, or redistribution rights.
 | `t62mv1_x` | `t-62mv-1-ussr/source/t-62mv-1.zip` | `a4dc7cc82a6a8088c06ddc538d5311f7e63f41a7604b9fbff1040cbab69a143f` |
 | `t72b_1987_x` | `t-72b-obr-1987-ussr/source/t-72b_obr-1987.zip` | `de96f935e8920bc8e6f712c105a2c0b0508cc30fe6ca66df9880fdbc5ffba593` |
 | `t72b3_x` | `t-72b3.zip` | `19b196bdc9825dc721dd20191e5e98146ab5c32202c50c213b079a6c523d2d8e` |
-| `t72b3m_x` | `t-72b3m_obr._2022.glb` | `6ee260f31911b1c60feab24999dfa30467cc1b5c8c5ff6ecf787ddd590e9f350` |
+| `t72b3m_x` | the `t-72b3m_obr._2022` model | `6ee260f31911b1c60feab24999dfa30467cc1b5c8c5ff6ecf787ddd590e9f350` |
 | `t72bu_x` | `t-72bu-ussr/source/t-72bu.zip` | `11c0f63b8434c9f44c1a04194ab29a3a7e1ee2e3f02693157c6a0da7ce48cc21` |
 | `t80u_x` | `t-80u-ussr/source/t-80u.zip` | `037e55a1a78909cfc0d37861b262deea4fcca8ae27060947770bd3e7d5a7788f` |
 | `t90_x` | `t-90-armored-warfare/source/T-90.zip` | `379bda4e056be4e2d152123f6b62085f2f2c8ed94382799755a024aeabadc44c` |
-| `t90a_burlak_x` | `t-90a_burlak_armored_warfare.glb` | `812000466f783234effb41b54d32925bf071a3bf117c2b0780a26d6a40bd8f90` |
+| `t90a_burlak_x` | the `t-90a_burlak_armored_warfare` model | `812000466f783234effb41b54d32925bf071a3bf117c2b0780a26d6a40bd8f90` |
 | `t90ms_x` | `t-90ms-tagil-armored-warfare/source/T-90MS_Tagil.zip` | `a13b3bb56d3f62edc564b85233a34ed54f7799adfb63d7101013a5aefca32530` |
 
 The four small USSR archives each contain one FBX and two PNG atlases. T-72B3

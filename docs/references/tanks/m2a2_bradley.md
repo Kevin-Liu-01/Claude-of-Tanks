@@ -49,7 +49,7 @@ the end.
 ## Oracle status
 ORACLE LANDED (2026-08-04): owner-downloaded 42manako "M2 Bradley IFV"
 (CC-BY-4.0 embedded; ATTRIBUTION.md "AFV oracle drop") at
-`public/models/tanks/community/m2_bradley_ifv.glb`, wired in
+the `m2_bradley_ifv` model, wired in
 LOCAL_REFERENCE_OVERRIDES (turret_lod split, autoPivot). Batch-38
 normalize applied (print was +10.7% tall / -8% short): verify height 0%
 / hullMask 0% / overall 0%; width -1.3% is the untouched anchor axis —
@@ -853,7 +853,7 @@ buildM2A2Bradley, m3a3/ua call it inside their wrappers):
 - **THE m2a2 GATE HANG (diagnosed, not a gate defect at HEAD)**: the
   pre-rebase run sat silent >=150 s. Mechanism REPRODUCED in a bare
   worktree: any page-side failure (there: the gitignored reference GLB
-  missing → vite serves the SPA HTML fallback → GLTFLoader unhandled
+  missing → vite serves the SPA HTML fallback → the model loader unhandled
   SyntaxError) leaves `__FIDELITY_READY` unset, and geometry-gate.mjs
   polls ONLY that flag — so it waits its FULL 150 s default timeout in
   silence, then logs `Waiting failed: 150000ms exceeded` and writes an
@@ -908,15 +908,15 @@ See docs/references/tanks/ua_m2a3_bradley.md.
 ## 268 — owner-supplied model as the target; the Bradley shell rebuilt in place (2026-11-02)
 
 Owner (2026-11-02, 17:20): "the m1a1s and bradleys look odd. here are the actual models, runn our tank generation
-procedures on them." Source: `~/Downloads/Claude of Tanks Models/m2_bradley_ifv.glb` (private, comparison only), sha256
+procedures on them." Source: `~/Downloads/Claude of Tanks the `m2_bradley_ifv` model (private, comparison only), sha256
 `523dd567a3717f735f479bb841b600de320f6a4731fe65e19287ce67ee8bbaf7`, 6,261,496 bytes, seven meshes (body_lod0 11,830
 tris, turret_lod 5,672 with the gun and TOW fused, treads_lod 744, bagsbagsba 1,883, three small pieces). It is the
-same 42manako print as the repo gate oracle `public/models/tanks/community/m2_bradley_ifv.glb` (sha256 0d3f779a…), whose
+same 42manako print as the repo gate oracle `m2_bradley_ifv` (sha256 0d3f779a…), whose
 copy is the batch-38 non-uniform warp (z ×1.087, y ×0.903 against the raw); the raw file is the target.
 
 Registration (`tools/source-x-oracle.mjs --prepare`, recipe id `m2a2_bradley_x`): axes x,y,z (det +1, bow +Z, up +Y),
 one uniform scale 2.673 (hull length 2.4504 raw → 6.55 m published), translation 0 (tread bottom at y 0; hull centred
-within 1 cm). Prepared export: `public/models/community-candidates/m2a2_bradley_x_source.glb` (ignored, never staged).
+within 1 cm). Prepared export: the `m2a2_bradley_x_source` model (ignored, never staged).
 Handedness: the source carries the TOW launcher and the driver on +X, the vehicle's left in this repo's frame, the
 engine and its exhaust on −X, as real Bradleys do; the family (all four ids) now does too (it had them mirrored).
 
@@ -978,14 +978,14 @@ Main, 2026-11-06: "The comparison registration follows the owner's swap. m3a2_br
 ... m2a2_bradley, now the classic turret, gets a classic-turret reference: a registered model if one exists, otherwise the
 photo-class route with a cited packet. Never score a build against a turret it no longer carries."
 
-- `m3a2_bradley` takes the 42manako registration unchanged (`/models/tanks/community/m2_bradley_ifv.glb`, sha256
+- `m3a2_bradley` takes the 42manako registration unchanged (the `m2_bradley_ifv` model, sha256
   0d3f779a…, pinned in `tools/oracle-pins.mjs`; `turretNode ^turret_lod$`, autoPivot, no yaw), in
   `tools/procedural-fidelity.html` and `tools/visual-evaluator-page.html`. The prepared uniform export
-  `m2a2_bradley_x_source.glb` (268, above) was never registered: the gate measured the batch-38 copy, and still does.
+  the `m2a2_bradley_x_source` model (268, above) was never registered: the gate measured the batch-38 copy, and still does.
 - `m2a2_bradley` is unregistered. Searched for a model of its turret: the registered oracles
-  (`public/models/community-candidates/`: `m2a3_bradley_ua_42manako.glb` and `m3a3_bradley_sipriv.glb`, both A3
-  turrets), the owner's folder (`m2_bradley_ifv.glb`, the source turret; `low_poly_m3a3_bradley.glb` and
-  `ukrainian_m2a3_bradley.glb`, A3s) and the research packets: none shows the classic/ODS turret. It takes the
+  (`public/models/community-candidates/`: the `m2a3_bradley_ua_42manako` model and the `m3a3_bradley_sipriv` model, both A3
+  turrets), the owner's folder (the `m2_bradley_ifv` model, the source turret; the `low_poly_m3a3_bradley` model and
+  the `ukrainian_m2a3_bradley` model, A3s) and the research packets: none shows the classic/ODS turret. It takes the
   photo-class route, as `m3a2_bradley` did in 268 and the true T-64s and the Type 10 TK-X do: packet
   `docs/references/photos/m2a2-bradley-20261106.json` (`tools/photo-reference-policy.mjs`), its photographs the M2A2 ODS
   research packet's (`~/cot-lanes/abrams-bradley-268-evidence/research/m2a2_bradley/`, sources.md: Commons

@@ -15,7 +15,7 @@ All 12 original before/after source images were inspected: rear, rear-quarter an
 
 Private reproducible evidence is under `.qa-dev/tank-run/source-assembly-eastern/`:
 
-- `bmp3m_dragun125_x-assembled-r1.glb` and `k21_x-assembled-r1.glb`, with matching `.manifest.json` and `*-recipe-r1.json` files.
+- the `bmp3m_dragun125_x-assembled-r1` model and the `k21_x-assembled-r1` model, with matching `.manifest.json` and `*-recipe-r1.json` files.
 - `source-receiver-fit.json`, `components.json`, `planes.json`, `contours.json`, and the source contour diagram `contours.png` record the original measurements and exact correspondence selectors.
 - `assembled-native-validation.json` records source-only geometry preservation and all 18 rear ray results. The word “native” in this private filename refers to loaded source geometry, not the game's procedural models.
 - `review/<id>/{before,after}/{rear,rear-quarter,door-close}.png` contains every original. `render-views.json` fixes matching cameras; `review-identity.json` hashes all images, targets, manifests, measurements and relevant private helpers.

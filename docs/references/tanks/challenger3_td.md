@@ -43,7 +43,7 @@
 
 ## Source and comparison contract
 
-- Raw path: `~/cot-lanes/new-tank-refs-262/challenger_3_td_mbt.glb` (outside the repository; never staged).
+- Raw path: the `challenger_3_td_mbt` model (outside the repository; never staged).
 - Raw SHA-256: `3a4b3fbbe52aad3e4d6f4d7d8b2ad0ba8952fc3498cf82cd05e960be60659f98`, glTF 2.0 binary, 24,684,964 bytes.
 - Credits: "Challenger 3 TD MBT" by Jeyhun1985 (https://sketchfab.com/Jeyhun1985),
   https://sketchfab.com/3d-models/challenger-3-td-mbt-4deed3c5fafc4b7cbecc8fd51a4c7142, CC-BY-4.0 (the embedded asset
@@ -55,7 +55,7 @@
   carries the basket interior. Fused-ownership limits apply to any component gate.
 - Approved target: the supplied model (the TD in its trials fit, no APS, no roof weapon), cross-checked against the
   real-vehicle sources below.
-- Conversion: none; the GLB is read directly (three r-GLTFLoader with textures stripped).
+- Conversion: none; the GLB is read directly (three r-the model loader with textures stripped).
 - Frame (source-only): the Sketchfab root matrix (Z-up to Y-up) gives +Z forward (muzzle at +6.905), +Y up, +X the
   hull's left (commander's sight and cupola at -x, the vehicle's right, as in every photograph). Translation
   `[0, +0.007, +0.195]` (track underside to 0; the fender span 3.848 / -4.237 centred). One declared uniform scale,

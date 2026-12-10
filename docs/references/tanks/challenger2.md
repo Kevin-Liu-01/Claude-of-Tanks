@@ -121,9 +121,9 @@ the boot collar sits slightly deep in the slot shadow at close-front.
 
 ## ORACLE ONBOARDED (2026-08-06 base-21 wave — closes the §E re-source line above)
 "Challenger II" by buh (the leo2a6 author), CC-BY-4.0 verified live —
-`community/challenger_ii.glb` (80 MB). Registered in all THREE harness
+the `challenger_ii` model (80 MB). Registered in all THREE harness
 maps + the vertex-extract REG (turretNode `^challendger[ _]2_0$` — raw
-name has a space, GLTFLoader sanitizes to `challendger_2_0`; regex takes
+name has a space, the model loader sanitizes to `challendger_2_0`; regex takes
 both; autoPivot; NO gun node — tube is fused in the turret mesh, loader
 normalizes the FULL box to overallLengthM). Extract:
 docs/references/vertex/challenger2.json.

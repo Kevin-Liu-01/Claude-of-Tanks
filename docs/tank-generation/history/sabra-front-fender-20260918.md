@@ -4,7 +4,7 @@ The final mudguard test found a real detached front flap, not a reference-pose c
 
 ## Authenticated inputs
 
-- Canonical source: `public/models/community-candidates/sabra_mk2_x_source.glb`, SHA-256 `5ea261fb70f728d3547159a6a6cf1519af2403e05e57c02d87d394ec9f573a2b`.
+- Canonical source: the `sabra_mk2_x_source` model, SHA-256 `5ea261fb70f728d3547159a6a6cf1519af2403e05e57c02d87d394ec9f573a2b`.
 - Previous profile: `5a012503e14803574ea9b3dce3224e917cafbc4e9a0c144fcabae18f0aca6d32`.
 - Repaired `src/vehicles/profiles/sabraMk2SourceX.ts`: `0313cd94507489f4be68f3bbb92df6a420f7a9968453b7659bead62840e325fc`.
 - Focused `src/vehicles/profiles/sabraFrontFender.selftest.mjs`: `5a757da5f6be429a56371983cb8fcb34f3dea9a34fcf39192082952580762f5b`.

@@ -19,9 +19,9 @@ physical dimensions are source width 3.38929737 m and structural roof
 real-world accuracy, and the original production Type 10 is untouched.
 No supplied mesh is a playable model.
 
-Local source: `type-10_main_battle_tank.glb`, SHA-256
+Local source: the `type-10_main_battle_tank` model, SHA-256
 `2cc5748e4357722fc1c21bf7759ec21c29f84b2cfaf1203b5bee995f4cfeca67`.
-Root's ignored canonical oracle is `public/models/community-candidates/type10_x_source.glb`,
+Root's ignored canonical oracle is the `type10_x_source` model,
 SHA-256 `fb6c2aa30119ac45b49fdfb7393a13760109ce4c9cc3f6244e579eb4944879fe`.
 Its only transform is uniform scale 1.1366241623942464 and translation
 [-0.00034883486105, 1.24758034095187, 0.25532557439914], +Y up/+Z forward.

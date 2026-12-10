@@ -27,7 +27,7 @@ redistribute the archive or generated oracle, and do not treat the local
 comparison registration as license clearance. Commercial-game extracted
 assets remain prohibited by `docs/GEOMETRY-GATE.md`.
 
-The archived `leo2_revolution.glb.bak` uses the same source lineage and exact
+The archived the `leo2_revolution` model backup uses the same source lineage and exact
 source width, but its altered turret has large missing side walls and a
 floating roof. It is unsuitable as the new visual authority. The owner OBJ
 has closed side walls. Preserve the original bytes; do not reapply the old
@@ -124,7 +124,7 @@ Run with an extracted owner OBJ outside the repository:
 blender --background --factory-startup --python tools/revolution-source-oracle.py -- \
   --model /absolute/path/to/Leopard.obj \
   --output-json /absolute/path/to/hull-centered-measurements.json \
-  --output-glb public/models/community-candidates/leopard_revolution_owner_2026.glb
+  --output-glb `leopard_revolution_owner_2026`
 
 blender --background --factory-startup --python tools/revolution-source-study.py -- \
   --model /absolute/path/to/Leopard.obj --id revolution-source \
@@ -246,7 +246,7 @@ node tools/export-first-party-preservation.mjs \
   --snapshot=/absolute/path/to/clean-historical-worktree \
   --commit=da5e0cf0af4e4ddf7a29ec78d7e1c120ce12755b \
   --id=leo2_revolution --candidate-id=leo2_revolution_proto \
-  --output=public/models/community-candidates/leo2_revolution_proto_preservation.glb
+  --output=the `leo2_revolution_proto_preservation` model
 node tools/preservation-oracle.selftest.mjs
 node tools/geometry-gate.mjs --ids=leo2_revolution_proto --check
 node tools/procedural-fidelity.mjs --ids=leo2_revolution_proto --check

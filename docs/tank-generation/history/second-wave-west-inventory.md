@@ -23,26 +23,26 @@ semantic component separation.
 
 | Supplied filename | Bytes | Mesh primitives | POSITION vertices | Triangles |
 |---|---:|---:|---:|---:|
-| `c1_ariete_main_battle_tank.glb` | 6,489,708 | 11 | 64,196 | 56,495 |
-| `challenger_1_main_battle_tank.glb` | 6,263,904 | 12 | 54,494 | 47,064 |
-| `char_leclerc.glb` | 8,216,704 | 31 | 195,377 | 114,444 |
-| `chieftain_mk-5_main_battle_tank.glb` | 6,531,532 | 11 | 59,680 | 55,147 |
-| `chieftain_mk.10__high-quality_model.glb` | 8,797,308 | 130 | 209,740 | 162,472 |
-| `leopard_2_a6.glb` | 78,687,888 | 32 | 110,801 | 119,831 |
-| `leclerc_tank.glb` | 7,913,132 | 473 | 190,989 | 110,533 |
-| `stridsvagn_122.glb` | 121,853,804 | 18 | 1,144,687 | 1,966,747 |
+| the `c1_ariete_main_battle_tank` model | 6,489,708 | 11 | 64,196 | 56,495 |
+| the `challenger_1_main_battle_tank` model | 6,263,904 | 12 | 54,494 | 47,064 |
+| the `char_leclerc` model | 8,216,704 | 31 | 195,377 | 114,444 |
+| the `chieftain_mk-5_main_battle_tank` model | 6,531,532 | 11 | 59,680 | 55,147 |
+| the `chieftain_mk.10__high-quality_model` model | 8,797,308 | 130 | 209,740 | 162,472 |
+| the `leopard_2_a6` model | 78,687,888 | 32 | 110,801 | 119,831 |
+| the `leclerc_tank` model | 7,913,132 | 473 | 190,989 | 110,533 |
+| the `stridsvagn_122` model | 121,853,804 | 18 | 1,144,687 | 1,966,747 |
 
 SHA-256 receipts:
 
 ```text
-02043219575d2ac02c9846666efca20c8087727808e4c51245a28588242e26b4  c1_ariete_main_battle_tank.glb
-27b81eab3162ec03a0b96311462586dab02332d6ed45121aa59b9ed1223b9ab7  challenger_1_main_battle_tank.glb
-84385d79783b4e2977567f2e136e3f7170a8b806bf67be705107205b04a1c689  char_leclerc.glb
-a7cb7c9ab877635d204f96f359e84f2da8b59298bf09f2eeaeeecd4205725169  chieftain_mk-5_main_battle_tank.glb
-f8c1888e345742a5f9f65e877e51b55028d708e5cb42ab4392b5fbc21d1db2de  chieftain_mk.10__high-quality_model.glb
-b98d81990ecf8a65e8d7f81158226f1bd55fe71d6e923c4f896151d7ee237477  leopard_2_a6.glb
-5af3259ad6273c967e3a81b7f785a177478f87e8690376e696f827f133549707  leclerc_tank.glb
-c9419be9f25791df72eb2cb55efc65f6241ccf196e20dce0b1d6168bfedf8f4e  stridsvagn_122.glb
+02043219575d2ac02c9846666efca20c8087727808e4c51245a28588242e26b4  the `c1_ariete_main_battle_tank` model
+27b81eab3162ec03a0b96311462586dab02332d6ed45121aa59b9ed1223b9ab7  the `challenger_1_main_battle_tank` model
+84385d79783b4e2977567f2e136e3f7170a8b806bf67be705107205b04a1c689  the `char_leclerc` model
+a7cb7c9ab877635d204f96f359e84f2da8b59298bf09f2eeaeeecd4205725169  the `chieftain_mk-5_main_battle_tank` model
+f8c1888e345742a5f9f65e877e51b55028d708e5cb42ab4392b5fbc21d1db2de  the `chieftain_mk.10__high-quality_model` model
+b98d81990ecf8a65e8d7f81158226f1bd55fe71d6e923c4f896151d7ee237477  the `leopard_2_a6` model
+5af3259ad6273c967e3a81b7f785a177478f87e8690376e696f827f133549707  the `leclerc_tank` model
+c9419be9f25791df72eb2cb55efc65f6241ccf196e20dce0b1d6168bfedf8f4e  the `stridsvagn_122` model
 ```
 
 ## Exported world frame
@@ -172,9 +172,9 @@ Detailed canonical anchors await CPU triangle/ring measurements and root approva
 Existing read-only connected-island probe (no GPU; stdout only):
 
 ```sh
-node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks Models/char_leclerc.glb' --min-tris 250 --weld 0.000001
-node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks Models/leopard_2_a6.glb' --min-tris 250 --weld 0.000001
-node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks Models/chieftain_mk.10__high-quality_model.glb' --min-tris 250 --weld 0.000001
+node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks the `char_leclerc` model' --min-tris 250 --weld 0.000001
+node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks the `leopard_2_a6` model' --min-tris 250 --weld 0.000001
+node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks the `chieftain_mk.10__high-quality_model` model' --min-tris 250 --weld 0.000001
 ```
 
 Follow with source-only transverse/longitudinal triangle cuts at the structural

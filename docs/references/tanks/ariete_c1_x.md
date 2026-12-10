@@ -165,7 +165,7 @@ mechanical checks are not substitutes for visual review or the final release.
 
 ## Evidence and provenance
 
-The owner's `c1_ariete_main_battle_tank.glb` has SHA-256
+The owner's `c1_ariete_main_battle_tank` model has SHA-256
 `02043219575d2ac02c9846666efca20c8087727808e4c51245a28588242e26b4`.
 Its [source page](https://sketchfab.com/3d-models/c1-ariete-main-battle-tank-97db7617df55431590c09b9cd37e42ff)
 is AI-labelled. In the historical draft it was supplementary visual material

@@ -102,7 +102,7 @@ The four selected dimension warnings concern `m1a2_x`, `m1a2_tusk_x`,
 `m1a2_sepv2_x` and `m1a2_sepv3_x`. They were not suppressed or converted into
 source-accuracy passes. The six derived variants still have no independent
 local GLB registration. SEP v2 has a registered reference, but
-`public/models/community-candidates/m1a2_sepv2_dc_source.glb` was absent from
+the `m1a2_sepv2_dc_source` model was absent from
 this publication worktree during the run. Its 22,848,792-byte preserved file
 still exists at the same relative path in `cot-abrams-source-x-20260907`;
 this availability failure is not evidence that its source was lost. No

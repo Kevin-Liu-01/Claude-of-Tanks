@@ -31,13 +31,13 @@ Owned files are `src/vehicles/profiles/bmp3mDragun125X.ts`, the primitive-only `
 
 ## Source and comparison contract
 
-- Raw path: `/Users/kevinliu/Downloads/bmp-3m_dragun_125_armored_warfare.glb`.
+- Raw path: the `bmp-3m_dragun_125_armored_warfare` model.
 - Raw format: GLB; 25,627,744 bytes.
 - Raw SHA-256: `1c5d3241266a698550f281e715b0b96d9b1360fef07aa8ccb1cd70044fc0aae3`.
 - Input is owner-supplied; its filename identifies an Armored Warfare reference. Embedded Sketchfab-style hierarchy is provenance evidence only, not redistribution permission. Exact original author/license/source page are **unknown**. Study authorization does not authorize shipping this geometry or textures.
 - Source contains 24 generic, material-based mesh groups. Ownership is not a reliable hull/turret/gun hierarchy, so whole-source fidelity is authoritative and component masks must remain disabled. No components are omitted.
 - Source raw XYZ bounds: min `[-2.022486,-0.4357,-3.916]`, max `[2.027226,4.31671,5.1257]`.
-- Canonical input: ignored `public/models/community-candidates/bmp3m_dragun125_x_source.glb`.
+- Canonical input: ignored `bmp3m_dragun125_x_source` model.
 - Canonical SHA-256: `4fd69d170bf494b8a795bf5d6618e94db10c7cdb562b9f37210bc613f402af16`.
 - Frozen transform: axes `[x,y,z]`, right-handed, uniform scale `1`, translation `[-0.00237,0,0]` metres. +Z bow and +Y up verified in source front/side/top views before candidate construction.
 - Source body ground uses actual lower track stock. Any detached source objects below track ground remain present in the raw and canonical oracle; they do not cause the playable hull to float. This is a source-defect disclosure, not a gate waiver.

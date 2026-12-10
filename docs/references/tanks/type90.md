@@ -43,7 +43,7 @@
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/type90.glb` (LOCAL-ONLY).
+Source model: the `type90` model (LOCAL-ONLY).
 KNOWN NORMALIZATION DEFECT: width-normalized to 3.43 the oracle reads ~20%
 TALL — deck ≈ 2.17, roof ≈ 2.90, raked antenna to ≈ 4.4 (its modeled width
 under-covers the real 3.43, so the lab's width normalization over-scales
@@ -86,7 +86,7 @@ plain kit-native fits.
 
 Ledger 0 is HONEST (reference renders; stations row bottomed, not false-0:
 gate rows carry real ref values). Extract REG appended (recovered/
-type90.glb, ^Turret$ autoPivot yaw -PI/2). Measured stylization: bodyH
+the `type90` model, ^Turret$ autoPivot yaw -PI/2). Measured stylization: bodyH
 +59.3% (roof band 2.8-2.9 = +21%, 13 cols, under a REAR MAST CLUSTER to
 4.42 at z -3.24..-2.56 that holds p95 at 3.73), decks 1.553/1.733 print
 +9..+21% tall, hullMask +2.7%, overall -4.9% (short tube), width -0.8%.
@@ -572,7 +572,7 @@ RULING (PROGRAM-STATE §5.28, ratified; §B7 owner-taste/photo class): the
 print is REF-WRONG on turret height — its post-warp roof PLATE reads 1.90
 (the France top-map's hatch domes 2.05-2.08 / sight ridge 2.23-2.26 /
 basket frame 2.31 are FURNITURE). Root cause measured this round on the
-PRE-WARP bytes (type90.glb.bak, direct vertex parse): the artist's own
+PRE-WARP bytes (the `type90` model backup, direct vertex parse): the artist's own
 model carries deck 15.65 / roof-plate 22.0 / ridge 27.5 / tube-mid 18.43
 (glb units) — a turret face only 0.29 of total height (real 0.389) — and
 the batch-27 two-knee warp ("roof 2.90 -> 2.31") mapped the FURNITURE

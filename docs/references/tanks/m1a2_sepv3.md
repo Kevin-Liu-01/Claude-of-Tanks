@@ -37,7 +37,7 @@ and sepv3 based on the current abrams platforms."
   row wants a rename (owner call; specs.ts is outside this lane's files).
 
 ## Measurement/influence source (owner-supplied local asset)
-`public/models/tanks/m1a2_sepv3_dannzjs.glb` — probed OFFLINE this round
+the `m1a2_sepv3_dannzjs` model — probed OFFLINE this round
 (scratchpad tmp-sepv3-glbprobe): AABB 4.844 × 3.29 × 13.024 raw,
 29 meshes / 327k verts, TurretPivot/GunPivot articulation. Normalized to
 width 3.66 its proportions read hull ~8.7 m (real 7.93, +10%), height

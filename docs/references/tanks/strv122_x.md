@@ -18,7 +18,7 @@ Neither the historical checks nor the current focused checks are a release pass.
 
 ## Source scope and independent anchors
 
-The owner's `stridsvagn_122.glb`, SHA-256
+The owner's `stridsvagn_122` model, SHA-256
 `c9419be9f25791df72eb2cb55efc65f6241ccf196e20dce0b1d6168bfedf8f4e`,
 is an AI-generated fused reference. Its mesh chunks are not trustworthy
 component ownership. It is now the owner-selected local-only shape target;

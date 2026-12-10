@@ -7,7 +7,7 @@ Wikipedia M1 Abrams (https://en.wikipedia.org/wiki/M1_Abrams),
 armyrecognition M1A2 (https://www.armyrecognition.com/military-products/army/main-battle-tanks/main-battle-tanks/m1a2-abrams-main-battle-tank).
 
 ## Local GLB oracle
-`/models/tanks/community/recovered/m1a2_sepv2.glb` (m_bergman pack; deleted 2026-12-09; the file exists nowhere), yaw 180,
+the `m1a2_sepv2` model (m_bergman pack; deleted 2026-12-09; the file exists nowhere), yaw 180,
 turret `^Turret$` + follower list, gun `^misc_b$`.
 Scoring frame (ground 0):
 - hull: z −3.32…3.32 (6.64 — short), deck 1.26 (z 3.2) → 1.40…1.47 (mid),
@@ -149,7 +149,7 @@ shots/abrams-b1/after-m1a2_sepv2/.
 
 ### Why the derivation is 1:1 (probe evidence, this round)
 - The oracle is THE SAME GLB the graduated m1a2 gates against
-  (recovered/m1a2_sepv2.glb, batch-21 warped to published dims). The old
+  (the `m1a2_sepv2` model, batch-21 warped to published dims). The old
   "17% short print" cert is OBSOLETE — fresh refcurves show the warped print
   at published scale: muzzle z 5.79, floating 0.149 track line with the
   single 0.011 ground dip at z 1.5-1.6, 2.431/2.404 works band, 2.459 rear

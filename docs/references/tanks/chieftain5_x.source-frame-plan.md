@@ -8,7 +8,7 @@ hull/whole geometry failures are a separate queued task.
 
 ## File and provenance
 
-Source: `/Users/kevinliu/Downloads/Claude of Tanks Models/chieftain_mk-5_main_battle_tank.glb`.
+Source: `/Users/kevinliu/Downloads/Claude of Tanks the `chieftain_mk-5_main_battle_tank` model.
 The unchanged 6,531,532-byte GLB has SHA-256
 `a7cb7c9ab877635d204f96f359e84f2da8b59298bf09f2eeaeeecd4205725169`.
 It declares glTF 2.0, generator `Sketchfab-16.59.0`, author Muhamad Mirza
@@ -127,7 +127,7 @@ are **not certified by this metadata-only note**.
 After the parent releases the quiet window:
 
 ```sh
-node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks Models/chieftain_mk-5_main_battle_tank.glb' --min-tris 80 --weld 0.000001
+node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks the `chieftain_mk-5_main_battle_tank` model' --min-tris 80 --weld 0.000001
 ```
 
 Use the existing ignored `.qa-dev/second-wave-west/source-study.mjs` loader for

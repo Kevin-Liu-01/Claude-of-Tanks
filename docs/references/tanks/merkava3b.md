@@ -14,7 +14,7 @@ front engine, 6 road wheels, FRONT sprocket, 120 mm MG251.
 - Reference links: https://commons.wikimedia.org/wiki/Category:Merkava_Mark_III ,
   https://www.primeportal.net/tanks/gil_moshe/merkava_3d_baz/
 
-## Local GLB oracle (public/models/tanks/community/recovered/merkava3b.glb)
+## Local GLB oracle (the `merkava3b` model)
 The print was deleted 2026-12-09; the file exists nowhere. The measurements below are its record.
 Width-normalized to 3.72. Whole z −4.14..+4.14; same sculpt family as the 3D
 oracle with a slightly narrower turret:

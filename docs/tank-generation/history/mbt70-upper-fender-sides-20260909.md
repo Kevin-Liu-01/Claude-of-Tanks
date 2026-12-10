@@ -27,7 +27,7 @@ wheel layout, and the MBT-70's hydropneumatic articulation.
 - Own isolated branch: `codex/mbt70-upper-fenders-20260909`.
 - The existing model is an owner-directed M1A1 bare-hull composition; this
   request does not authorize changing that donor, turret or running gear.
-- Source comparison remains the unchanged local-only `mbt70_usa.glb`;
+- Source comparison remains the unchanged local-only the `mbt70_usa` model;
   SHA-256 `2fe61a6bd2a44b58453fa4c8cfd07a6be07497a2fd5f0faece329652c4dd1c05`.
   No source mesh or texture enters runtime or the publication set.
 - Dependency lock SHA-256:

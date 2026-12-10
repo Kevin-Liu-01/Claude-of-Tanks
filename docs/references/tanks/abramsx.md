@@ -8,7 +8,7 @@ National Interest (https://nationalinterest.org/blog/buzz/introducing-abramsx-am
 Warrior Maven (https://warriormaven.com/news/land/-abramsx-ai-enabled-fuel-efficient-unmanned-turret-silent-attack).
 
 ## Local GLB oracle
-`/models/tanks/community/abramsx-mortavex.glb` (owner-supplied, local-only).
+the `abramsx-mortavex` model (owner-supplied, local-only).
 Its `Turret` pivot carries no meshes — the shell is static in the hull mask;
 only the `stvol` barrel articulates. Scoring frame (ground 0):
 - hull: z −3.96…3.96, deck 1.44…1.53 (z 3.5…1.7), track band bottom −0.07
@@ -509,7 +509,7 @@ Evidence: shots/abramsx-fix-r1/{garage-final, close-final2, pairs-final}
 ### DIMS-DATUM EXTENSION WORK ORDER (order 5 second half — ORCHESTRATOR
 ### LANE, §D dims-datum class, filed like the whip normalize plan)
 The REAL AbramsX roofline runs ABOVE the batch-20-compressed print: the
-un-warped look reference (abrams_x_low_poly.glb, offline probe) reads the
+un-warped look reference (the `abrams_x_low_poly` model, offline probe) reads the
 RWS pod at 2.57..3.47 and whips to 4.13, while published heightM 2.44
 stays sovereign and the registered print is compressed to ~2.30+ knee.
 Candidates, in order: (1) re-run the batch-20 compress with the
@@ -564,12 +564,12 @@ hub/ring dressing. Verified on relaunch: gate x2 IDENTICAL 62.8 |
 62.8/70/77/81.1/100/100 (vs the 49.4 hold bar), family hashes all
 byte-guarded, npm test green.
 
-### NEW REFERENCE DROP (owner, mid-round): abrams_x_low_poly.glb
-public/models/community-candidates/abrams_x_low_poly.glb (53 MB, same
+### NEW REFERENCE DROP (owner, mid-round): the `abrams_x_low_poly` model
+the `abrams_x_low_poly` model (53 MB, same
 author Mortavex, Sketchfab Standard = LOCAL-ONLY quarantine; NOT
 registered — orchestrator lane; the gate still measures the registered
-abramsx-mortavex.glb). Probed OFFLINE (tools/tmp-abramsx-newref.{html,
-mjs} — direct GLTFLoader, width-normalized to the committed 3.66):
+the `abramsx-mortavex` model). Probed OFFLINE (tools/tmp-abramsx-newref.{html,
+mjs} — direct the model loader, width-normalized to the committed 3.66):
 - UN-WARPED shape truth: whips to 4.13, RWS pod 2.57..3.47 — the
   pre-batch-20 proportions (the registered print is compressed above
   2.30; heightM 2.44 stays sovereign so these stay LOOK reference only);
@@ -652,8 +652,8 @@ garage-after-r2, close-r2} + the audit logs in the session scratchpad.
 The historical dressed family shell was replaced by a component- and
 station-measured AbramsX build using the Leclerc method. Both local prints
 were read as geometry instruments: the registered
-`abramsx-mortavex.glb` supplies the certified frame and the independent
-unwarped `abrams_x_low_poly.glb` supplies the same 1,233-component shape
+the `abramsx-mortavex` model supplies the certified frame and the independent
+unwarped the `abrams_x_low_poly` model supplies the same 1,233-component shape
 inventory at its original proportions. The P95 envelope is now the mandatory
 XM914/RWS crest: `heightM` 3.47, while the two whip spikes remain excluded.
 

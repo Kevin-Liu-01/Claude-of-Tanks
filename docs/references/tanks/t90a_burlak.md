@@ -45,7 +45,7 @@ removed as unreachable source in September 2026.
 
 ## Local reference print (LOCAL-ONLY quarantine — measurement/influence only)
 
-Path: `public/models/community-candidates/t-90a_burlak_armored_warfare.glb`
+Source model: the `t-90a_burlak_armored_warfare` model
 (KojfDiscord AW series, §5.38; flat Object_N; ATTRIBUTION series entry;
 registered at 7b45f13). Probe: `tools/tmp-t90fam-probe.mjs`. Key reads
 (raw ≈1:1 m; authored = +0.05 z; **hull/tread/suspension nodes are

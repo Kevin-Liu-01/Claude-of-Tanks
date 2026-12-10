@@ -11,7 +11,7 @@ on the M48A1 hull and no track-tension wheel. Earlier history of this id (the AT
 - Updated: 2026-10-27 (lane `item/patton-family-262`, worktree `~/cot-lanes/patton-family-262`, base `b93941ce9d`).
 - Owner request: "also should update/redesign the m47, m46, and m48 pattons"; for the batch, "update/redesign ...
   turrets and hullls as well based on proper historical referrences so they will no longer look so chungus". Mid-run,
-  2026-10-27: "use this patton for the m48" with `~/Downloads/m48a5_patton.glb`.
+  2026-10-27: "use this patton for the m48" with the `m48a5_patton` model.
 - Later the same day: "just redesign the m48 off of the model. add all the equipment, completely update hull and
   shapinngm, etc, reseat equipment annd attachments and add new ones", "match its geometry!", "def smooth it out too.
   match geometry better", "fix therr matnlet and the drum should be oone of its wheels", "make sure to use our proper
@@ -26,14 +26,14 @@ on the M48A1 hull and no track-tension wheel. Earlier history of this id (the AT
 
 | Key | Source | Use |
 |---|---|---|
-| OWNER | `~/Downloads/m48a5_patton.glb`, ater.studio, "M48A5 Patton", https://sketchfab.com/3d-models/m48a5-patton-54472c743ee3489994b0d638c14789f4, Sketchfab Standard licence, sha256 `a7c370976e97612da398735573f810984c48ff57df125c05208971064089c7fc`, 13,253,388 bytes | The owner's chosen shape reference. Separate hull, turret, gun, track and running-gear nodes; metres, ground at y 0, faces -z (registered with `yawOffset: Math.PI`). Local comparison oracle `public/models/tanks/community/m48a5_patton_ater.glb` (gitignored, never shipped) |
+| OWNER | the `m48a5_patton` model, ater.studio, "M48A5 Patton", https://sketchfab.com/3d-models/m48a5-patton-54472c743ee3489994b0d638c14789f4, Sketchfab Standard licence, sha256 `a7c370976e97612da398735573f810984c48ff57df125c05208971064089c7fc`, 13,253,388 bytes | The owner's chosen shape reference. Separate hull, turret, gun, track and running-gear nodes; metres, ground at y 0, faces -z (registered with `yawOffset: Math.PI`). Local comparison oracle `m48a5_patton_ater` (gitignored, never shipped) |
 | WP48 | https://en.wikipedia.org/wiki/M48_Patton (Hunnicutt 1984 p.438; 2015 p.242) | dimensions, gun limits, conversion history |
 | AFV48 | https://afvdatabase.com/usa/m48patton.html | per-variant table: hull length with fenders, track, rollers, idlers |
 | WP68 | https://en.wikipedia.org/wiki/M68_tank_gun | M68 tube, eccentric evacuator |
 | TMB | https://tankmuseum.org/article/the-patton-family/ | identification (rounded hull front, evacuator halfway down the barrel) |
 | Photos | Wikimedia Commons: `Product_Improved_M48A5.jpg` (TACOM 1976, right profile, PD), `M48A5.png` (Anniston 1975, PD), `Family_Day_1981_-_Children_Examining_a_M48_Patton.jpg` (PD), `M48A5_Forsvarsmuseet_01.jpg` (CC BY-SA 4.0, Bene Riobo) | configuration checks |
 
-The ATModeler print (`m48a5_atmodeler.glb`) is retired as the comparison oracle: it has seven road wheels, a 12.6°
+The ATModeler print (the `m48a5_atmodeler` model) is retired as the comparison oracle: it has seven road wheels, a 12.6°
 pitched tube and a primitive dome (its gate packet read 59.6). Full research notes:
 `~/cot-lanes/patton-262-evidence/references-research.md`.
 
@@ -41,13 +41,13 @@ pitched tube and a primitive dome (its gate packet read 59.6). Full research not
 
 - Mode: supplied-model target (`docs/tank-generation/README.md`, "New tank from this GLB"), existing id `m48a5_patton`
   kept; the owner chose the model's proportions.
-- Raw: `~/Downloads/m48a5_patton.glb`, glTF binary, 13,253,388 bytes, sha256 `a7c37097…89c7fc` (full hash in Sources);
+- Raw: the `m48a5_patton` model, glTF binary, 13,253,388 bytes, sha256 `a7c37097…89c7fc` (full hash in Sources);
   separate nodes `track_L`/`track_R`, `exportChassL1`/`R1` (running gear), `Hull_5`, `Turret_01_4`, `gun_01_Shape_6`;
   no LODs, no duplicate vehicles. Its stowed "drum" on the bustle's right rear is a spare road wheel (owner,
   2026-10-27).
 - Oracle (source-world certified, `docs/tank-generation/tool-map.md` §2 and §4): `node tools/source-x-oracle.mjs
   --prepare=<raw> --recipe=.qa-dev/tank-run-m48a5/source-recipe.json` with the recipe `{id: m48a5_patton_x, axes: [-x, y,
-  -z], scale: 1, translation: [0, 0, 0]}` bakes `public/models/community-candidates/m48a5_patton_x_source.glb` (gitignored,
+  -z], scale: 1, translation: [0, 0, 0]}` bakes the `m48a5_patton_x_source` model (gitignored,
   never shipped), sha256 `b54aff317407b292bd4d352a3d60ea0531a36bfbc3c21c698a9ba12ebb495285`, bounds x -1.886..1.835,
   y 0..3.727, z -3.377..5.827, no meshes omitted. Certificate in `tools/source-world-registration.mjs` (turret
   [-0.001963, 1.638327, 0.577502] = the Turret_01_4 node; gun [0, 1.9215, 1.761582] = the gun_01_Shape_6 node's station on

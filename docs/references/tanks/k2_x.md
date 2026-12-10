@@ -19,14 +19,14 @@ mesh, buffer, texture, rig or donor builder is imported at runtime.
 
 ## Provenance and comparison boundary
 
-The owner supplied `k2_black_panther_armored_warfare.glb`, SHA-256
+The owner supplied `k2_black_panther_armored_warfare` model, SHA-256
 `3e514bedb40be0fde6787dad6513f625ba077cd0c1da04d29defe94e9c156140`.
 Embedded metadata names KojfDiscord and CC-BY 4.0; the
 [source title](https://sketchfab.com/3d-models/k2-black-panther-armored-warfare-af7a16423faa4530953fa801caace65a)
 names Armored Warfare. Its live description and tags remain empty, so
 provenance is inconclusive rather than independently verified original.
 The existing owner adjudication permits local-only measurement/influence.
-The ignored oracle is `public/models/community-candidates/k2_x_source.glb`.
+The ignored oracle is the `k2_x_source` model.
 
 ## Measurements and distinct physical features
 

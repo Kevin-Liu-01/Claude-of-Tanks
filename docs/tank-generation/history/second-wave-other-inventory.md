@@ -15,11 +15,11 @@ no contained instructions, executables or scripts were run.
 | Input | Bytes | SHA-256 | Embedded or existing-record attribution |
 | --- | ---: | --- | --- |
 | `k1a1-armored-warfare.zip` | 14,750,875 | `d2e8eeb7d828b2cff23ee78d54657ebf97935f430151741f4dab8a23cbb6a96d` | KojfDiscord AW series; existing owner local-only measurement ruling in `docs/ATTRIBUTION.md` |
-| `type-10_main_battle_tank.glb` | 10,994,616 | `2cc5748e4357722fc1c21bf7759ec21c29f84b2cfaf1203b5bee995f4cfeca67` | Muhamad Mirza Arrafi / nazidefenseforceofficial, CC-BY-4.0 claimed; exact previously owner-cleared input |
-| `type_90_kyu-maru_japan.glb` | 3,105,188 | `d47c9446d82e511922c92244c375afca7701b9202ff11d601197e3a898adeaac` | 42manako, CC-BY-NC-4.0; local-only, as recorded in `japanese-armored-family.md` |
-| `amx_30_b.glb` | 28,446,172 | `487ad57122e2f8e3425df7b706e752dac7d3cd1983b44b876deefc755d97bf9c` | heska075, CC-BY-4.0 claimed; semantic `Skin_F72_AMX_30_*`/batch names are an extraction/conversion flag, not independent clearance |
-| `amx-40_armored_warfare.glb` | 31,242,564 | `2a510ae66a2355bc9766f043c7f42ae51164181ac9a6ed40d45c63993789d50e` | KojfDiscord, CC-BY-4.0 claimed; existing provenance-inconclusive AW-series local-only ruling |
-| `jagdpanzer_e_100_world_of_tanks.glb` | 3,856,540 | `3e0e68362353175d4d7100c33802b95b60e305ae7ae3b8bb204a79b174fe7a40` | JUSTGAME, CC-BY-4.0 claimed; explicitly titled “Jagdpanzer E 100 (World of Tanks)” |
+| the `type-10_main_battle_tank` model | 10,994,616 | `2cc5748e4357722fc1c21bf7759ec21c29f84b2cfaf1203b5bee995f4cfeca67` | Muhamad Mirza Arrafi / nazidefenseforceofficial, CC-BY-4.0 claimed; exact previously owner-cleared input |
+| the `type_90_kyu-maru_japan` model | 3,105,188 | `d47c9446d82e511922c92244c375afca7701b9202ff11d601197e3a898adeaac` | 42manako, CC-BY-NC-4.0; local-only, as recorded in `japanese-armored-family.md` |
+| the `amx_30_b` model | 28,446,172 | `487ad57122e2f8e3425df7b706e752dac7d3cd1983b44b876deefc755d97bf9c` | heska075, CC-BY-4.0 claimed; semantic `Skin_F72_AMX_30_*`/batch names are an extraction/conversion flag, not independent clearance |
+| the `amx-40_armored_warfare` model | 31,242,564 | `2a510ae66a2355bc9766f043c7f42ae51164181ac9a6ed40d45c63993789d50e` | KojfDiscord, CC-BY-4.0 claimed; existing provenance-inconclusive AW-series local-only ruling |
+| the `jagdpanzer_e_100_world_of_tanks` model | 3,856,540 | `3e0e68362353175d4d7100c33802b95b60e305ae7ae3b8bb204a79b174fe7a40` | JUSTGAME, CC-BY-4.0 claimed; explicitly titled “Jagdpanzer E 100 (World of Tanks)” |
 
 Embedded source URLs: [Type 10](https://sketchfab.com/3d-models/type-10-main-battle-tank-7d14267918e7441b92ccc9f77869cb37),
 [Type 90](https://sketchfab.com/3d-models/type-90-kyu-maru-japan-0b0e862581234f05a5d0ac2883577e33),
@@ -142,7 +142,7 @@ Type 90's older recovered source should be assessed as an additional input,
 not silently substituted for the supplied file.
 
 An explicit ignored-file search found the old Type 90 pre-warp backup in the
-shared checkout (`public/models/tanks/community/recovered/type90.glb.bak`,
+shared checkout (the `type90` model backup,
 SHA-256 `15ab01b7921736fb5441290281bedfeb71638c62d987df54de4bafca0d2252b0`).
 CPU world bounds are90.439548 ×42.986439 ×33.387080, effectively the same
 proportions as the supplied file. It is a prior segmentation/conversion, not an
@@ -192,7 +192,7 @@ Raw scalar-only island reports are outside Git in
 Reproduce one report with:
 
 ```sh
-node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks Models/type_90_kyu-maru_japan.glb' --min-tris 1 --weld 0.000001 --json /private/tmp/type90-source-islands.json
+node tools/glb-island-probe.mjs '/Users/kevinliu/Downloads/Claude of Tanks the `type_90_kyu-maru_japan` model' --min-tris 1 --weld 0.000001 --json /private/tmp/type90-source-islands.json
 ```
 
 Next: isolate original source assembly **only for local measurement**, measure

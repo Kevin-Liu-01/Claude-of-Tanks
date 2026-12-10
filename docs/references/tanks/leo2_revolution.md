@@ -34,7 +34,7 @@ bow appliqué, roof RWS station, retains the 120 mm L/44.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/leo2_revolution.glb` (deleted 2026-12-09; the file exists nowhere)
+Source model: the `leo2_revolution` model (deleted 2026-12-09; the file exists nowhere)
 (recovered, yawOffset π). Width-normalized probe (ground = 0 after +0.06
 shift):
 
@@ -290,7 +290,7 @@ recipe format to mirror; gate-in-loop law v2 applies).
   pct 1.44-1.59, dims 96.5) with the 3-col p95 budget spent (whip col
   4.03 + two 2.853 blades), so 7 side + ~10 front columns stay
   uncovered — turret-side floors at ~87.
-- GLB FRAME (raw, from the committed leo2_revolution.glb; width 4.4225
+- GLB FRAME (raw, from the committed `leo2_revolution` model; width 4.4225
   raw -> norm scale 0.9045, ground raw -1.108; norm = (raw+1.108)*
   0.9045, raw = norm/0.9045 - 1.108):
   - band: norm 2.807..2.862 = raw y 1.9955..2.0563 over raw z +0.35..
@@ -313,7 +313,7 @@ recipe format to mirror; gate-in-loop law v2 applies).
 - EXPECTED RETUNE DEBT (documented per law v2): proc blades/whips above
   the flattened band read as proc-only tops until the leopard r6
   retune; ~10-17 columns, same class as a5's post-batch-29 whole 64.7.
-- FRESH-BAK LAW: refresh leo2_revolution.glb.bak from HEAD bytes; the
+- FRESH-BAK LAW: refresh the `leo2_revolution` model backup from HEAD bytes; the
   existing batch-6 bore-line carve stays in the active chain ONLY if
   the replay census matches the committed bytes (else re-baseline like
   batch-29 did; guard census from the guard's own numbers). Never
@@ -1271,7 +1271,7 @@ EVIDENCE RIG (diagnosis lane; no shared file, no committed byte touched):
   ref node census + side/plan mask column traces, ref loaded through the
   SAME modelLoader swap the gate uses; --glb= loads a repaired copy.
 - tools/tmp-leo-defuse-mkglb.mjs — builds shots/leo-defuse/
-  leo2_revolution.novlo.glb (chassis_vlo mesh ref removed).
+  the `leo2_revolution.novlo` model (chassis_vlo mesh ref removed).
 - tools/tmp-leo-defuse-gate.mjs — the UNMODIFIED procedural-fidelity.html
   math with the ref GLB swapped via puppeteer request interception: the
   simulated coupled gate. Rig parity proven: committed bytes x staged-HEAD
@@ -1287,7 +1287,7 @@ COUPLING PROOF (the m1a2 §B5-r2 mid-state class, on the official math):
   MUST move in one landing. shots/leo-defuse/gate-sim-midstate.json.
 
 ORACLE-REPAIR PLAN (orchestrator lane — §E: builders report, never run):
-- leo2_revolution.glb: remove the `chassis_vlo` node's MESH reference
+- the `leo2_revolution` model: remove the `chassis_vlo` node's MESH reference
   (node keeps its transform; tools/tmp-leo-defuse-mkglb.mjs is the exact
   literal — my sims ran those bytes). REPAIRS['leo2_revolution'] EXISTS
   (batch-37 band-flatten): EXTEND the chain, never flat-assign; fresh .bak
@@ -1962,7 +1962,7 @@ GunMesh 1 prim 286t; gun_tube_vlo mesh-less. A re-run replays from .bak
 expect censuses refuse on any drifted input.
 
 PRE-FLIGHT (proven in scratch this round, shots/leo-wingex/):
-1. Chain replay batch-37+41 from leo2_revolution.glb.bak -> BYTE-EQUAL to
+1. Chain replay batch-37+41 from the `leo2_revolution` model backup -> BYTE-EQUAL to
    committed bytes (2499440 B, md5 2d8b74b8...). No STALE-BAK.
 2. Full dress rehearsal .bak + 37 + 41 + 43 -> 2527660 B, md5
    c0ffb352bd5fcf283bed0efdc29752b3 — byte-equal to the sim-verified

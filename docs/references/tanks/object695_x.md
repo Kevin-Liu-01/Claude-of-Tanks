@@ -44,7 +44,7 @@ actual versions") — the Codex-built `kurganets25_x` carries the Kurganets-25 n
 Warfare export and stay separate tanks.
 
 **Exact vehicle modeled:** Russia's next-generation tracked infantry fighting vehicle as the owner supplied it — the
-Armored Warfare "Kurganets-25" export, `Downloads/kurganets-25_armored_warfare.glb`, 39 unnamed material meshes,
+Armored Warfare "Kurganets-25" export, the `kurganets-25_armored_warfare` model, 39 unnamed material meshes,
 255 561 triangles, raw SHA-256 `0af5ccde…f7fd2`. Owner: "make a completely new kurganets 25 tier X russian IFV now
 with a machine gun like machine gun thats very powerful. make it look extremely good following our best tank
 generation procedures".
@@ -54,7 +54,7 @@ generation procedures".
 1. **Quarantine + recipe.** `node tools/source-x-oracle.mjs --prepare=<glb> --recipe=<json>` baked the reviewed recipe
    (axes x,y,z — the glTF node matrices already give +Y up with the module behind centre, so +z is forward; uniform
    0.965; translation (0.0052, 0.0135, 0); `omitIslandsBelowY −0.05` and `omitIslandsInside` x ±1.15 / y < 0.58 /
-   z ±0.5) into the ignored oracle `public/models/community-candidates/object695_x_source.glb` (SHA-256
+   z ±0.5) into the ignored oracle `object695_x_source` (SHA-256
    `012dfef5…c9b3`, certified in `tools/source-world-registration.mjs`, comparison entry in
    `tools/second-wave-x-reference-overrides.ts`, ruler id in `tools/source-dimension-frame.mjs`). 0.965 puts the 7.46 m
    structural hull at the published 7.2 m; the translation seats the lowest track vertex on y = 0 and centres the hull

@@ -32,13 +32,13 @@ Owned files are `src/vehicles/profiles/aft10X.ts`, the primitive-only `easternSo
 
 ## Source and comparison contract
 
-- Raw path: `/Users/kevinliu/Downloads/aft-10_armored_warfare.glb`.
+- Raw path: the `aft-10_armored_warfare` model.
 - Raw format: GLB; 26,711,332 bytes.
 - Raw SHA-256: `45fdbb3efdc173cfc09a6293673534afc83f86ba20a1cd7ebc05f688ac85d1f0`.
 - Input is owner-supplied; its filename identifies an Armored Warfare reference. Embedded Sketchfab-style hierarchy is provenance evidence only, not redistribution permission. Exact original author/license/source page are **unknown**. Study authorization does not authorize shipping this geometry or textures.
 - Source contains 20 generic, material-based mesh groups. Ownership is not a reliable hull/turret/gun hierarchy, so whole-source fidelity is authoritative and component masks must remain disabled. No components are omitted.
 - Source raw XYZ bounds: min `[-1.6553,-0.0102,-3.6582]`, max `[1.6475,5.26059,3.9512]`.
-- Canonical input: ignored `public/models/community-candidates/aft10_x_source.glb`.
+- Canonical input: ignored `aft10_x_source` model.
 - Canonical SHA-256: `95212acdcac7ef46744dde58888f675fa65284dfd4b008b2f7fda717b4e18d79`.
 - Frozen transform: axes `[x,y,z]`, right-handed, uniform scale `1`, translation `[0.0039,0.0102,0]` metres. +Z bow and +Y up verified in source front/side/top views before candidate construction.
 - Source body ground uses actual lower track stock. Any detached source objects below track ground remain present in the raw and canonical oracle; they do not cause the playable hull to float. This is a source-defect disclosure, not a gate waiver.

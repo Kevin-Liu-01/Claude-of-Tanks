@@ -20,7 +20,7 @@ packet (scope, comparison contract, owner decisions, evidence matrix, round log)
 | OBJ | SHA-256 `66f04acfa274dc672eb8c9a0e4fba1ec0dfce273d88c82f9b5d75649dcf6b7c2`, 28,003,572 bytes, 196 groups, 275,372 triangles |
 | Bounds (m) | -1.999, -0.032, -4.167 .. 1.999, 4.828, 5.053 (antennas included) |
 | Frame | identity: metres, +Y up, +Z the bow, +X the vehicle's left, ground y 0 |
-| Canonical oracle | `public/models/community-candidates/merkava4b_supplied_x_source.glb` (ignored), SHA-256 `b3d01d76b9bec5e7e5ca28effb6824e15170b6dd72bb6c8f61e0eda195f6fd3e`; `tools/source-world-registration.mjs` (fused) |
+| Canonical oracle | the `merkava4b_supplied_x_source` model (ignored), SHA-256 `b3d01d76b9bec5e7e5ca28effb6824e15170b6dd72bb6c8f61e0eda195f6fd3e`; `tools/source-world-registration.mjs` (fused) |
 | Licence | none recorded in the archive; owner-supplied, reference-only, never redistributed or loaded |
 
 ## Sources

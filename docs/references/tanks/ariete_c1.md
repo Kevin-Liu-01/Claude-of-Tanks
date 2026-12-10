@@ -7,7 +7,7 @@ TURMS sight arrangement, 120 mm/44 with the Italian thermal-sleeve profile,
 seven roadwheels, the C1 skirt/fender line.
 
 ## Sources
-- `public/models/community-candidates/ariete_c1_arrafi.glb` — "C1 Ariete
+- the `ariete_c1_arrafi` model — "C1 Ariete
   Main Battle Tank" by M. M. Arrafi (CC-BY-4.0; account is an adjudicated
   rip-poster — measurement/influence instrument only, LOCAL-ONLY quarantine).
   Semantic materials: Hull/Turret/Cannon/SideSkirts/Applique/Glass/Gear.
@@ -44,7 +44,7 @@ length-coupled curve rows carry a structural residual (translation-only
 registration cannot absorb an axis scale; measured pairing offset ~0.74).
 
 **§E WARP ASK (banked for the orchestrator lane):** uniform z ×1.08803 about
-the hull-mask center on ariete_c1_arrafi.glb (warp law v2, append-only
+the hull-mask center on the `ariete_c1_arrafi` model (warp law v2, append-only
 recipe, pristine .bak, byte-idempotent — the sanctioned "rescale a stylized
 print axis-wise to published dims" class). This build IS the post-warp-correct
 geometry; after the warp lands, re-laddering recovers the curve rows without

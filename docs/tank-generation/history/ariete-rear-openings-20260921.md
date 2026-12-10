@@ -8,7 +8,7 @@ source corroborates only the rear stock that C2 retains. Roof census authority
 is unchanged and separate from the opening receipt.
 
 The prescribed 1.12-scale canonical C1 source is
-`public/models/community-candidates/ariete_c1_x_source.glb`, SHA-256
+the `ariete_c1_x_source` model, SHA-256
 `1112ea55fab10920e78063a4aec4a6b5e5695751f176bfabc3b72a605bbf0c68`.
 The original source SHA-256 is
 `02043219575d2ac02c9846666efca20c8087727808e4c51245a28588242e26b4`.

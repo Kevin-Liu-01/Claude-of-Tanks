@@ -12,7 +12,7 @@ priority. `leclerc_x` is the separate **Char Leclerc X** reconstruction.
 
 ## Reference and provenance
 
-Local comparison-only input: `leclerc_tank.glb`, SHA-256
+Local comparison-only input: the `leclerc_tank` model, SHA-256
 `5af3259ad6273c967e3a81b7f785a177478f87e8690376e696f827f133549707`.
 The [older June-2024 model](https://sketchfab.com/3d-models/leclerc-tank-732a16cdf688490698ba4231921ece03)
 is credited to andertan and declares CC BY 4.0. The same author's later
@@ -27,7 +27,7 @@ textures, or source rig are copied into the runtime. Kevin B. Liu remains the
 first-party procedural author under the project authorship record.
 
 Root-produced canonical comparison file:
-`public/models/community-candidates/leclerc_classic_x_source.glb`, SHA-256
+the `leclerc_classic_x_source` model, SHA-256
 `e1a3fa18589075da9fbe0bd19fb504ca1e3d579eae52b926c1d73a43e432e4f0`.
 The complete quarter/rear/side/front and detail-top source stills in ignored
 `.qa-dev/reports/leclerc_classic_x-source-*.png` were inspected before the

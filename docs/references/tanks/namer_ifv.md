@@ -68,7 +68,7 @@ Earlier values and pending checks below belong to the historical implementation.
 
 ## Source and comparison contract
 
-- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks Models/namer_ifv.glb`.
+- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks the `namer_ifv` model.
 - Raw SHA-256 / format / size:
   `5b0680e74233959eb939b9ba9866c019b41a31466ab0490fd42627d9f4e118b1` /
   GLB / 7,048,964 bytes.
@@ -104,7 +104,7 @@ Earlier values and pending checks below belong to the historical implementation.
 - Conversion: `tools/source-x-oracle.mjs --prepare` on the raw hash-pinned GLB;
   the bake preserves every source mesh and creates a private geometry-only oracle.
 - Canonical oracle: ignored
-  `public/models/community-candidates/namer_ifv_x_source.glb`, SHA-256
+  the `namer_ifv_x_source` model, SHA-256
   `72afdec001c1013a7a847a176adf12f0d00d1863f29874797448fdb66d174870`.
 - Registration: proper axes `[-z,+y,+x]`, uniform scale `0.949231`, translation
   `[0,-0.006455,+0.8343]` metres; ground is zero and the measured hull

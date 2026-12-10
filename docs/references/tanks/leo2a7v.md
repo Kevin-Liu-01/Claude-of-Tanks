@@ -33,7 +33,7 @@ protection, APU/cooling housings on the rear hull, sensor masts.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/leo2a7v.glb` (deleted 2026-12-09; the file exists nowhere; desirefx print;
+Source model: the `leo2a7v` model (deleted 2026-12-09; the file exists nowhere; desirefx print;
 turret node `desirefx_me_003` = complete upper fighting compartment).
 ORACLE PROPORTION NOTE: the print normalizes tall — deck at 2.6-2.9 on a 4.0
 width (real deck/width ratio would give ~1.9); everything below matches the
@@ -128,7 +128,7 @@ full rulebook, dims-sovereign anchors preserved, gate x2 at close to
 prove dims/floaters hold.
 
 ### §E RE-SOURCE REQUEST (orchestrator lane; literals)
-Request: replace `public/models/tanks/community/recovered/leo2a7v.glb`
+Request: replace the `leo2a7v` model
 (desirefx print) with any correctly-proportioned CC/community 2A7V (or
 2A7) print. Acceptance literals, measured in the width-normalized gate
 frame (width = 4.00):

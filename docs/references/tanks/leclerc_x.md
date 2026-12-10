@@ -10,11 +10,11 @@ not a claim of visually exact reconstruction or full release approval.
 
 ## Local references and provenance
 
-Primary: owner-supplied `char_leclerc.glb`, SHA-256
+Primary: owner-supplied `char_leclerc` model, SHA-256
 `84385d79783b4e2977567f2e136e3f7170a8b806bf67be705107205b04a1c689`.
 [andertan's September 2024 Char Leclerc](https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03)
 describes itself as a retextured version of the author's old Leclerc.
-Supplementary: `leclerc_tank.glb`, SHA-256
+Supplementary: the `leclerc_tank` model, SHA-256
 `5af3259ad6273c967e3a81b7f785a177478f87e8690376e696f827f133549707`,
 [same author's June 2024 model](https://sketchfab.com/3d-models/leclerc-tank-732a16cdf688490698ba4231921ece03).
 These establish one lineage, not separate evidenced S1/S2/XLR configurations.

@@ -7,7 +7,7 @@ derivative renders if a build ever lands (strip-nc precedent).
 
 ## Asset (2026-08-06 base-21 wave)
 "Challenger 3" by 42manako (verified catalog author), 6.9 MB —
-`community/challenger_3.glb`. ORIGINAL authored FBX with a full
+the `challenger_3` model. ORIGINAL authored FBX with a full
 semantic hierarchy: `hull` (skirts, bowobjects, guard, frontlights,
 toolbox, fireexting, fueltank2, back-lens, wheels x16, track/track2) +
 `turret` (smoke a-j pods, `trophy` = Trophy APS panels both cheeks,
@@ -120,7 +120,7 @@ until pinned on the rear plate.
 ### docs/ATTRIBUTION.md — NC quarantine wording)
 > **Challenger 3** by 42manako — sketchfab, **CC-BY-NC-4.0** (verified
 > live 2026-08-06, base-21 wave). LOCAL-ONLY QUARANTINE class (NC): the
-> GLB (`public/models/tanks/community/challenger_3.glb`, 6.9 MB) is a
+> GLB (the `challenger_3` model, 6.9 MB) is a
 > measurement/influence oracle for the procedural `challenger_3` build
 > and NEVER ships as a runtime asset; MODEL_SOURCE stays procedural; no
 > derivative renders/icons of the print itself distribute (strip-nc

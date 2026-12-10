@@ -36,7 +36,7 @@ Conventions (match `tank-roster.md` + `src/vehicles/specs.ts`):
 ### What exists on disk (2026-07-28 inventory)
 
 **Shipped** (`public/models/tanks/`, `src/vehicles/specs.ts`):
-- `m1a2` M1A2 Abrams SEPv3 — sourced GLB (`m1a2_sepv3_dannzjs.glb`, CC-BY 4.0, dannzjs)
+- `m1a2` M1A2 Abrams SEPv3 — sourced GLB (the `m1a2_sepv3_dannzjs` model, CC-BY 4.0, dannzjs)
 - `t90m` T-90M Proryv — procedural (post-round-5 rebuild, meets visual bar)
 - `leo2a7` Leopard 2A7 — procedural (post-round-5 rebuild, meets visual bar)
 - `strv103` Stridsvagn 103 — sourced GLB (CC-BY 3.0, Lukasz Wesiora), community TD
@@ -75,10 +75,10 @@ ripped channels (see ATTRIBUTION.md evaluation records), so they are procedural 
 
 | # | Vehicle | Nation | Era | Route | Base / file | Priority |
 |---|---------|--------|-------|-------|-------------|----------|
-| 1 | M1A2 Abrams SEPv3 | USA | Modern | sourced-ready (SHIPPED) | m1a2_sepv3_dannzjs.glb | 1 |
+| 1 | M1A2 Abrams SEPv3 | USA | Modern | sourced-ready (SHIPPED) | the `m1a2_sepv3_dannzjs` model | 1 |
 | 2 | T-90M Proryv | Russia | Modern | procedural (SHIPPED) | tankFactory | 1 |
 | 3 | Leopard 2A7 | Germany | Modern | procedural (SHIPPED) | tankFactory | 1 |
-| 4 | Stridsvagn 103 | Sweden | Cold War | sourced-ready (SHIPPED) | strv103_wesiora.glb | 1 |
+| 4 | Stridsvagn 103 | Sweden | Cold War | sourced-ready (SHIPPED) | the `strv103_wesiora` model | 1 |
 | 5 | M1A1 Abrams | USA | Cold War | variant | dannzjs M1A2 SEPv3 (strip SEP kit) | 2 |
 | 6 | M60A3 Patton | USA | Cold War | sourced-ready | m60a3-toshueyi | 2 |
 | 7 | T-90A | Russia | Modern | variant | alexxx_xarchenko T-90 (re-material) | 2 |

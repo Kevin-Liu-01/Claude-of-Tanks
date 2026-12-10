@@ -60,7 +60,7 @@ appliqué. This rebuild keeps the cast core and models the appliqué, which is w
 
 ## Current source authority (2026-08-18)
 
-The owner-supplied `tank_leopard_1.glb` is now the articulated geometric and
+The owner-supplied `tank_leopard_1` model is now the articulated geometric and
 visual oracle for the Leopard 1 base vehicle. It supersedes the old
 `NO usable oracle` / `FALSE-0` ruling below. The playable model remains
 first-party procedural geometry; the ignored GLB is loaded only by authoring
@@ -415,7 +415,7 @@ hero-rr 8.6 / hero-toptilt 8.7 / close-front 8.7 / close-roof 8.6.
 
 ## LEOPARD 1A4 PHOTOGRAMMETRY SCAN (2026-08-06 base-21 wave — report-only)
 "Leopard 1A4 [photogrammetry scan]" by pervonharke, CC-BY-4.0 verified —
-`community/leopard_1a4_photogrammetry_scan.glb` (56 MB, 1,085,034 verts
+the `leopard_1a4_photogrammetry_scan` model (56 MB, 1,085,034 verts
 / 583,305 tris, 17 mesh chunks named `Stereo textured mesh`, unlit
 photogrammetry texture). The 1A4 shares the 1A5's hull/turret lineage
 (welded turret family) — banked as leo1a5 build INFLUENCE. Extract
@@ -427,7 +427,7 @@ NOT in any harness map).
 - The accessor min/max corner box spans ~2.5x the visible tank along
   the length axis (raw bbox 586 x 321 x 1000 units) — photogrammetry
   OUTLIER POINTS far from the vehicle inflate it. Loader-parity
-  normalization (which trusts accessor boxes, GLTFLoader semantics)
+  normalization (which trusts accessor boxes, the model loader semantics)
   therefore CRUSHES the visible tank to ~39% scale: every mask dim
   reads -57..-62% (overall 3.74 vs the 9.54 target it was scaled to).
   The same crush would hit the runtime loader and every harness — DO

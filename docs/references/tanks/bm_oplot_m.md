@@ -29,7 +29,7 @@ in [bm_oplot_t.md](bm_oplot_t.md).
 - Owned files: `src/vehicles/profiles/oplotBM.ts`, `src/vehicles/oplotFlankLayout.ts` (the OPLOT_BM_* block), the Oplot rows of
   `src/vehicles/ukraine.ts`, `tools/oplot-bm-x-reference-overrides.ts` and its selftest, `src/vehicles/oplotBMGun.selftest.mjs`,
   this packet; registry rows for the two ids. Integrator: Main (release 262).
-- Raw source: `~/cot-lanes/oplot-ref/ukrainian_t-84bm_oplot-m.glb`, SHA-256
+- Raw source: the `ukrainian_t-84bm_oplot-m` model, SHA-256
   `761c8698003c6729f5fe6ed719eafa437be95b13694734375084977ae75a3d8f`, 5,318,120 B, binary glTF, 13 meshes / 18,992
   triangles, named nodes (HULL, HULL ARMOR, HULL POKLOP, SKIRT, KOLLO, GUS, TUR, TUR ARMOR, TUR POKLOP, `default076`
   turret interior, three loose MG meshes); no animation, skins, duplicate vehicle or LOD. Owner-supplied comparison drop,
@@ -38,7 +38,7 @@ in [bm_oplot_t.md](bm_oplot_t.md).
   with axes `[-x, y, -z]` (bow to +Z, determinant +1), uniform scale **4.10**, translation `[-0.0226, -0.1476, 0.8098]`
   (track span centred, ground y 0, hull z span centred: source datums only). The scale is the one uniform value that
   keeps the published hull (7.075 m), width over the tracks (3.40 m) and turret roof (2.215-2.285 m) each within 3%.
-  Canonical oracle `public/models/community-candidates/bm_oplot_m_x_source.glb` (ignored), SHA-256
+  Canonical oracle `bm_oplot_m_x_source` (ignored), SHA-256
   `d2adad43bba88a867f743aeeacf969587e7be0c2bbcaeee0259218f3145ab22a`, bounds 4.30 x 3.86 x 10.02 m, nothing omitted.
   Certificate `tools/source-world-registration.mjs` `bm_oplot_m` (fused: the 125 mm gun is part of TUR, so no honest
   moving gun owner; whole-vehicle comparison at rest), override `qualityBar: 'exemplar'` (92 per view and component).
@@ -65,7 +65,7 @@ in [bm_oplot_t.md](bm_oplot_t.md).
 ## Sources
 
 - Oracle (private, never shipped): "Ukrainian T-84BM Oplot-M" by 42manako (Sketchfab), CC-BY-NC-4.0, SHA-256 prefix
-  `761c8698003c6729`, `~/cot-lanes/oplot-ref/ukrainian_t-84bm_oplot-m.glb` (gitignored lane folder). Nodes: HULL,
+  `761c8698003c6729`, the `ukrainian_t-84bm_oplot-m` model (gitignored lane folder). Nodes: HULL,
   HULL ARMOR (bow ERA), HULL POKLOP (driver's hatch), SKIRT, KOLLO (wheels), GUS (tracks), TUR, TUR ARMOR, TUR POKLOP,
   `default076` (turret interior), mg. Front is source -Z. No vertex, index, texture or topology of it ships.
 - Owner references (kept outside the repository): a green Oplot-M (2026-10-27) and a desert Oplot-T.

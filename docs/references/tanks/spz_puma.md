@@ -16,7 +16,7 @@ provenance-intent classifier). Owner order 2026-08-06: "make the spz puma
 as well" + "use the bradley on puma" — bradley recipe base.
 
 ## ORACLE STATE — REGISTERED (bradley flow, 2026-08-06)
-`public/models/tanks/community/spz_puma.glb` — "SPz Puma" by 42manako,
+the `spz_puma` model — "SPz Puma" by 42manako,
 CC-BY-4.0 (ATTRIBUTION.md "SPz Puma oracle drop"; §E provenance note:
 embedded-extras license + the uploader's history vetted by the triage
 lane the same day — 42manako's t-72b3m was registered by that lane after
@@ -363,9 +363,9 @@ tmp-hashgeo.
 
 ## §5.248 IFV-WAVE REFRESH (2026-08-17) — restored-print re-baseline
 The §5.249 disk-restore round returned the print to
-public/models/tanks/community/spz_puma.glb (bytes = the same-source
+the `spz_puma` model (bytes = the same-source
 re-drop, md5 41bf64fe62ed8aa211f9437411b7a4d3 — verified against
-community-candidates/spz_puma_42manako.glb this round).
+the `spz_puma_42manako` model this round).
 
 HONEST RE-BASELINE vs the restored print (gate, live tree):
   min 0 | hull 39.3 whole 12.3 turret 0 stations 7.1 dims 100 floaters 0
@@ -389,7 +389,7 @@ the ×2 section of the round report.
 The FILED normalize plan LANDED (repair_oracles.py batch 64): z ×1.0418
 about the mask mid (raw -0.030), y ×1.0444 about ground, x untouched —
 on the gate's committed-path oracle public/models/tanks/community/
-spz_puma.glb (the community-candidates/spz_puma_42manako.glb copy stays
+the `spz_puma` model (the `spz_puma_42manako` model copy stays
 the untouched provenance archive; the two now intentionally differ).
 Receipts: .bak = pristine d6fb2ecb… (== the packet's md5-verified
 re-drop bytes), output 9714eacc… byte-idempotent ×2; landed bytes == sim

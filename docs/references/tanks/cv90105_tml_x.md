@@ -60,7 +60,7 @@ Independent X addition. Original fleet profiles and IDs are unchanged. Owned pro
 - Source has 43 mesh nodes; supplied GLBs have no animation/skin rigs. Generic/mixed source mesh boundaries do not establish independently articulated component truth. Whole-source comparison retains every mesh.
 - Target: supplied source's complete configuration and proportions. No prior batch target exception is inherited.
 - Preparation: `node tools/source-x-oracle.mjs --prepare=<raw path> --recipe=.qa-dev/tank-run/europe-source/cv90105_tml_x-recipe.json --report=.qa-dev/tank-run/europe-source/cv90105-oracle.json`. Tools at worktree baseline; Node v24.13.0. OBJ→GLB preparation directly reads unchanged source vertices in the declared rigid frame; no geometry conversion is used in the playable.
-- Oracle: `public/models/community-candidates/cv90105_tml_x_source.glb`; SHA-256 `6e5770019f47d2c3de157e4eee77257e0f7ad1680b18b0655a1197362070efcc`.
+- Oracle: the `cv90105_tml_x_source` model; SHA-256 `6e5770019f47d2c3de157e4eee77257e0f7ad1680b18b0655a1197362070efcc`.
 - Registration: proper identity axis map `x,y,z`, uniform scale1, translation `[0, 0.0012000000569969416, 0]`. Source ground minimum alone defines Y translation. No lateral/longitudinal recentering or nonuniform scale.
 - Ground is complete source minimumY. Turret yaw[0.016,1.595,-0.62]; inferred gun trunnion[0.016,1.878,0.70], muzzleZ4.77999. Full source includes antenna peak4.64523m.
 - Omitted source components: **none**. Inferred turret/gun pivots are implementation assumptions, to be checked under articulation.

@@ -76,13 +76,13 @@ tables live in each mark's packet: [Mk 1B](../../references/tanks/merkava1b.md),
   ownership flattened (turret armour, hatches and stowage are separate groups but carry no parent); the WT track is a
   thin strip. Nothing omitted at registration.
 - Approved target: the supplied models (owner, 2026-10-27). The earlier oracles for these ids
-  (`public/models/tanks/community/recovered/merkava{1b,2b,2d,3c,3d,4b}.glb`) are decimated prints of the same game
+  (the `merkava{1b,2b,2d,3c,3d,4b}` model) are decimated prints of the same game
   assets: the 2B, 2D and 4B prints match the supplied bounds within 2 cm; the 1B, 3C and 3D prints carry guns 0.45 m,
   0.78 m and 0.75 m longer than the supplied models and no antennas. Their registration is superseded (new oracle
   revision; earlier ledger rows stay in git history).
 - Conversion: `node tools/source-x-oracle.mjs --prepare=<obj> --recipe=<recipe> --report=<report>`, recipe
   `{"axes": ["x","y","z"], "scale": 1, "translation": [0,0,0]}`, raw hash pinned; writes
-  `public/models/community-candidates/<id>_supplied_x_source.glb` (ignored, never staged). Canonical hashes per mark;
+  `public/models/community-candidates/<id>the `_supplied_x_source` model (ignored, never staged). Canonical hashes per mark;
   registered in `tools/source-world-registration.mjs` (fused) and routed in `tools/procedural-fidelity.html` and
   `tools/visual-evaluator-page.html` with `qualityBar: 'exemplar'`, `fixedMount`, no component masks.
 - Frame: identity. The sources are metres, +Y up, +Z the bow, ground at y 0 (track grousers to -0.02/-0.03), hull

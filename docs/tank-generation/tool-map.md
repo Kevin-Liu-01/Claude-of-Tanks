@@ -42,8 +42,8 @@ the reference packet. Source hashes are not proof of redistribution rights.
 The general local inspector is [source-x-oracle.mjs](../../tools/source-x-oracle.mjs):
 
 ```sh
-node tools/source-x-oracle.mjs --inspect=/absolute/path/model.glb --report=.qa-dev/tank-run/source-inventory.json
-node tools/source-x-oracle.mjs --prepare=/absolute/path/model.glb --recipe=.qa-dev/tank-run/source-recipe.json --report=.qa-dev/tank-run/source-registration.json
+node tools/source-x-oracle.mjs --inspect=the `model` model --report=.qa-dev/tank-run/source-inventory.json
+node tools/source-x-oracle.mjs --prepare=the `model` model --recipe=.qa-dev/tank-run/source-recipe.json --report=.qa-dev/tank-run/source-registration.json
 ```
 
 These accept unpacked GLB, FBX, or OBJ, not ZIP or an arbitrary folder. The
@@ -67,7 +67,7 @@ translation is in canonical metres. Choose all values from the source, before
 judging the candidate. Optional `includeRoots` needs `selectionReason`.
 `exactDuplicateMeshes` additionally proves every omitted world triangle exists
 in retained geometry; it is not a generic clutter-removal switch. Preparation
-writes only ignored `public/models/community-candidates/<id>_source.glb` and
+writes only ignored `public/models/community-candidates/<id>the `_source` model and
 verifies the raw hash. Never stage that export as a playable asset.
 
 Specialist recipes exist, but carry historical assumptions (the Blender source

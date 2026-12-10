@@ -16,7 +16,7 @@
 | AFV47 | https://afvdatabase.com/usa/m47patton.html |
 | TE-T42 | https://tanks-encyclopedia.com/coldwar/US/90mm-gun-tank-T42/ |
 | Photos | Commons: `Latrun_220917_M47_Patton_01.jpg` (CC BY-SA 4.0, Oren Rozen); `Brussels_military_museum_210422_Patton.jpg` (CC BY-SA 4.0, Oren Rozen); `M47_Patton_in_the_Musée_des_Blindés.jpg` (CC0); `M47_Patton_Fort_Meade.jpg` (CC0) |
-| Oracle | `/models/tanks/community/recovered/m47_patton.glb` (Bergman, local-only, turret re-seated) |
+| Oracle | the `m47_patton` model (Bergman, local-only, turret re-seated) |
 
 | Item | Release 260 build | Source | Release 262 build |
 |---|---|---|---|
@@ -109,7 +109,7 @@ brake and small bore evacuator.
   front idler, track tension idler; big fender mufflers like the M46.
 
 ## GLB oracle (width-normalized to 3.51 m; +z forward, y from ground)
-`/models/tanks/community/recovered/m47_patton.glb` (Bergman pack, local-only).
+the `m47_patton` model (Bergman pack, local-only).
 
 - Hull: z −3.37 … +2.85 (6.22 m), roof 1.62–1.66 mid, rear deck 1.71–1.79
   (mufflers/furniture) from −0.7 rearward, tail (−3.37, 1.53); glacis knee

@@ -78,7 +78,7 @@ Earlier rounded scores and local checkpoints below are historical.
 
 ## Source and comparison contract
 
-- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks Models/merkava_mark_iv.glb`.
+- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks the `merkava_mark_iv` model.
 - Raw SHA-256 / format / size:
   `645a9df8bb4dc6a31b94be61b4d2f04a72c0cc9f5c2852e607a878e5f3adc25a` /
   GLB / 6,459,324 bytes.
@@ -110,7 +110,7 @@ Earlier rounded scores and local checkpoints below are historical.
   the bake preserves every source mesh and strips only materials/non-position
   attributes for a private, geometry-only comparison oracle.
 - Canonical oracle: ignored
-  `public/models/community-candidates/merkava4_trophy_x_source.glb`, SHA-256
+  the `merkava4_trophy_x_source` model, SHA-256
   `a155cb6fb3ed46ef77e01f11fbd1d6cc8f5b8e747d09494f98f93579e396f684`.
 - Registration: proper handedness-preserving axes `[-z,+y,+x]`, uniform scale
   `1.015337`, translation `[-0.0003,-0.006904,+0.6423]` metres; ground is zero

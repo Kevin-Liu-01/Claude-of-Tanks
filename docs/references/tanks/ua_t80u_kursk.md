@@ -7,7 +7,7 @@ Ground-up §K rebuild replacing the donor-clone composition
 held through the round).
 
 ## Print / instrument — THE DIORAMA FIX
-- `public/models/community-candidates/t80u_kursk_manako.glb` — viewer-rip
+- the `t80u_kursk_manako` model — viewer-rip
   re-upload STRONG SUSPECT (ATTRIBUTION), LOCAL-ONLY, whole-view oracle
   (fused 3-mesh, fixedMount).
 - INSTRUMENT REPAIR (this round): the print is parked in a diorama —

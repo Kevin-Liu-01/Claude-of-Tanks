@@ -30,7 +30,7 @@ prove a commercial-game extraction. No source geometry, texture, material,
 vertex array, or loader is included in the runtime builder.
 
 The owner-authorized oracle is gitignored at
-`public/models/community-candidates/leo2a7v_x_source.glb`; it is not a shipping
+the `leo2a7v_x_source` model; it is not a shipping
 asset. The committed `.source-measurements.json` beside this file contains only
 numeric bounds and ray measurements, not topology.
 

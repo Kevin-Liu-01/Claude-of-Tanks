@@ -31,7 +31,7 @@ K-5 T-72B with Shtora "eyes"; NOT the later T-90A (`t90a`, ESSA fit).
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/t72bu.glb`
+Source model: the `t72bu` model
 Width-normalized (3.78 m) probe:
 - whole 3.78 × 3.58 × 10.89. IMPORTANT: the barrel is parented to the HULL
   node (turretNode '^Turret$' matched only the dome) — ref hull mask spans

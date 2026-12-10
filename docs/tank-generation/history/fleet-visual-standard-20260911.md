@@ -117,7 +117,7 @@ stowage on modern hulls, and open or thin machine-gun and mast stock.
 
 `tank:release:check --gate` needs the registered comparison oracles on disk:
 the 61 community candidates under the shared checkout's
-`public/models/community-candidates/` plus the 30 X-fleet `*_x_source.glb`
+`public/models/community-candidates/` plus the 30 X-fleet the `*_x_source` model
 files, which live only in the `cot-fleet-bodywork-final-integration-20260908`
 worktree. Neither set is tracked (`.gitignore`), so a fresh worktree must link
 both into `public/models/community-candidates/` (per-file symlinks) before the

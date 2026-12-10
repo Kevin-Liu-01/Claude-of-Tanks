@@ -39,7 +39,7 @@ oracle is the export MS demonstrator fit).
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/t90sm.glb` (deleted 2026-12-09; the file exists nowhere; misc_a turret /
+Source model: the `t90sm` model (deleted 2026-12-09; the file exists nowhere; misc_a turret /
 misc_b gun).
 Width-normalized (3.78 m) probe:
 - whole 3.78 × 3.15 × 10.55; hull ±3.82 (7.63), deck 1.5–1.6, glacis nose

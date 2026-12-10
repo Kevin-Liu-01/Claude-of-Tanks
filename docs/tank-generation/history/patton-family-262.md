@@ -2,7 +2,7 @@
 
 Owner, 2026-10-27: "also should update/redesign the m47, m46, and m48 pattons"; for the batch, "update/redesign ...
 turrets and hullls as well based on proper historical referrences so they will no longer look so chungus". Mid-run:
-"use this patton for the m48" (`~/Downloads/m48a5_patton.glb`). Lane `item/patton-family-262` from `b93941ce9d`
+"use this patton for the m48" (the `m48a5_patton` model). Lane `item/patton-family-262` from `b93941ce9d`
 (release 260); the KV-2 was another lane's share.
 
 ## Scope
@@ -53,7 +53,7 @@ at HIGH), the tank-generation rule of sparse measured landmarks rather than samp
   source-world certificate's station z 1.7616. The 258 fix's 2.10 m trunnion answered the old 1.80 m deck; the model's
   deck is 1.47-1.53 at the driver and 1.51 under the turret, and the low shield clears it at -9 deg.
 - The M48A5's comparison oracle is source-world certified (`source-x-oracle --prepare`, rigid -x/y/-z, scale 1;
-  `m48a5_patton_x_source.glb`, exemplar 92): the legacy registration rescaled the model to the published width (2.4 %).
+  the `m48a5_patton_x_source` model, exemplar 92): the legacy registration rescaled the model to the published width (2.4 %).
 - The model's stowed "drum" on the bustle is a spare road wheel (the owner, 2026-10-27); it is drawn by the running
   gear's own nation construction.
 - M47 depression: −10° (TM 9-2350-200-12, 1958, and Hunnicutt) over TM 9-718A's 1952 −5°.
