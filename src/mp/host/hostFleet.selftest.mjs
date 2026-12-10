@@ -112,7 +112,13 @@ const sourceBytes = closure.reduce((sum, file) => sum + statSync(resolve(root, f
 // 2026-11-27 Main ruling: 8,899,901 -> 9,022,582 B (+122.7 KB), 97.6% mp-migration-drift-279 (PROTOCOL 18 migration
 // state + carried sim fields), fleet-debt +2.3 KB, life-reset +0.7 KB; closure unchanged at 524 files; bound = measure
 // + 2% (9.20 MB).
-assert.ok(sourceBytes < 9.20e6, `the host Worker's static source stays spec-sized (${(sourceBytes / 1e6).toFixed(2)} MB)`);
+// 2026-12-10 Main ruling (integ/283, sword-combos-283 merged at add05186d1): 9,155,827 B (532 files) at the sfx merge
+// 6b0686e5a6 -> 9,230,507 B (536 files), +74,680 B, all Sword Tanks: the files added are src/sim/swordMoves.ts (15.8 KB),
+// src/sim/swordStances.ts (15.7 KB), src/sim/swordRules.ts (8.4 KB) and src/mp/rulesetWire.ts (2.2 KB); grown are
+// src/game/botSword.ts +14.1 KB, src/sim/swordBlades.ts +10.7 KB, matchRuleset +1.6 KB, authoritativeMatch +1.3 KB,
+// ai +1.2 KB, wire/constants +1.0 KB and the sim's movement, hullActions, matchModes and playerActions (+2.1 KB); no
+// builder, kit or calibration literal entered (the assertions above hold): the same rule, plus 2 % (9.42 MB).
+assert.ok(sourceBytes < 9.42e6, `the host Worker's static source stays spec-sized (${(sourceBytes / 1e6).toFixed(2)} MB)`);
 
 // Behaviour, in this fresh process: nothing loaded until the roster asks.
 const { createMatchActor } = await import('../../../server/match/matchActor.ts');
