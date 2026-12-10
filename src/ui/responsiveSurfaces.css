@@ -570,6 +570,8 @@ body[data-cot-width='compact'] .cot-touch .scope,
 body[data-cot-width='phone'] .cot-touch .scope{right:112px;width:54px;height:54px}
 body[data-cot-width='compact'] .cot-touch .autoaim,
 body[data-cot-width='phone'] .cot-touch .autoaim{right:172px;width:54px;height:54px}
+body[data-cot-width='compact'] .cot-touch .freelook,
+body[data-cot-width='phone'] .cot-touch .freelook{width:54px;height:54px}
 body[data-cot-width='compact'] .cot-touch .fire.alt,
 body[data-cot-width='phone'] .cot-touch .fire.alt{left:137px;bottom:136px;width:56px;height:56px}
 body.cot-touch-layout[data-cot-width='compact'] .cot-cons,
@@ -611,7 +613,6 @@ body.cot-touch-layout[data-cot-width-density='narrow'][data-cot-orientation='por
 }
 
 body.cot-touch-layout[data-cot-height='short'] .cot-cons{flex-direction:row;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 110px)}
-body.cot-touch-layout[data-cot-height='short'] .cot-shells{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 168px)}
 body.cot-touch-layout[data-cot-height='short'] .cot-special{right:174px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 110px)}
 
 body[data-cot-height='short'][data-cot-orientation='landscape'] .cot-touch .joy{
@@ -663,9 +664,7 @@ body.cot-touch-layout[data-cot-height='short'][data-cot-orientation='landscape']
 body.cot-touch-layout[data-cot-height='short'][data-cot-orientation='landscape'] .cot-net{
   top:calc(max(8px,env(safe-area-inset-top)) + 50px);left:auto;right:max(10px,env(safe-area-inset-right));
 }
-body.cot-touch-layout[data-cot-height='short'][data-cot-orientation='landscape'] .cot-shells{
-  right:max(14px,env(safe-area-inset-right));bottom:calc(max(28px,env(safe-area-inset-bottom)) + 274px);gap:var(--s1);width:52px;height:48px;
-}
+body.cot-touch-layout[data-cot-height='short'][data-cot-orientation='landscape'] .cot-shells{gap:var(--s1);width:52px;height:48px;}
 /* (52 px wide as the portrait rail's, so a six-letter code clears both borders in zh too, gauntlet r4) */
 body.cot-touch-layout[data-cot-height='short'][data-cot-orientation='landscape'] .cot-shell{width:52px;height:48px}
 /* a 48 px tall slot draws its shell smaller, so the tip stays clear of the top edge (critic r4b) and 3 px from the corner
@@ -713,7 +712,6 @@ body.cot-touch-layout[data-cot-height-density='tight'] .cot-minimap{width:calc(9
    stylesheet. These tight-height positions are deliberate cascade endpoints. (The items' one stands down where the phone
    HUD seats them in its left edge section, battleHudLayout.css: a portrait phone, a short landscape.) */
 body.cot-touch-layout[data-cot-height-density='tight']:not([data-cot-width='phone'],[data-cot-height='short']) .cot-cons{flex-direction:row;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 94px)!important}
-body.cot-touch-layout[data-cot-height-density='tight'] .cot-shells{bottom:calc(max(26px,env(safe-area-inset-bottom)) + 150px)!important}
 body.cot-touch-layout[data-cot-height-density='tight'] .cot-special{right:160px;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 94px)!important}
 
 /* The portrait scope action shares the auto-aim row. Leaving it on the fire

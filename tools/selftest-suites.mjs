@@ -1411,6 +1411,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/engine/cameraViewRoundTrip.selftest.mjs',
     // cursor-aim-pan-274: cursor aim (no pointer lock) pans the chase view and the sight at the screen edge; lock and touch never
     'src/engine/cursorEdgePan.selftest.mjs',
+    // mobile-controls-283 (Kevin: "when i swipe right the tanks turret turns left"): a phone's view waits for the turret
+    'src/engine/phoneAimLead.selftest.mjs',
     // battle-camera-264: the chase framing solved from the HUD's bands (every supported layout clear of the bottom band)
     'src/engine/chaseFraming.selftest.mjs',
     // guidance-pointers-276: the recorded chase bands' stale check (a fresh capture within a few px, or --check fails)
@@ -1695,6 +1697,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // 261 (owner: consumables "represented uniquely but as cool-y as eqquipment"): the item badge's category hues, one
     // token group, consumables CVD-checked against equipment, Settings, teams and ink
     'src/ui/tokens/badgeColours.selftest.mjs',
+    // mobile-controls-283 (Kevin: "use more colors"): one hue per shell family for the phone controller's rounds, CVD-checked
+    // against each other, the badges, the accent and danger, 30° of hue apart; a badge-equal hue fails the audit
+    'src/ui/tokens/shellColours.selftest.mjs',
     // 2026-10-18 (brand-ui BUI-F3): every stylesheet declares into the cascade layers, CSS-in-TS only through
     // ensureStyle(), every linked stylesheet hashed; the style-literal ratchet (counts may only fall)
     'src/ui/styleLayers.selftest.mjs',
@@ -3709,6 +3714,10 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/auxiliaryInventoryCodec.selftest.mjs',
     'src/ui/randomPreviews.selftest.mjs',
     'src/ui/touchControls.selftest.mjs',
+    // mobile-controls-283 (Kevin: "hitboxes larger than the actual buttons"): the touch hit areas' one rule and router
+    'src/ui/touchHitAreas.selftest.mjs',
+    // mobile-controls-283 ("move the buttons for stuff into better places"): the thumb zones' plan, apart and in reach
+    'src/ui/touchThumbZones.selftest.mjs',
     'src/ui/touchClimbRelease.selftest.mjs', // 2026-11-02 audit F8: leaving the battle releases a held climb
     'src/ui/mobileLayout.selftest.mjs',
     'src/ui/minimapOrientation.selftest.mjs',

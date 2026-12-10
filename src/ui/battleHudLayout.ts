@@ -12,6 +12,8 @@ import { planTouchNotices, TOUCH_COMPACT_ALERT, TOUCH_COMPACT_NOTICE, TOUCH_NOTI
 import { cardNaturalSize, conditionLane, CONDITION_LANE_H, eventSeat, EVENT_SEAT, heldCardSize, planGuidance, planTouchGuidance, type GuidanceBox, type GuidanceInput, type GuidancePlan, type GuidanceSize } from './guidancePlan.ts';
 import { VIEW_CONTROL_PARTS, VIEW_CONTROL_SELECTOR } from './hudViewControls.ts';
 import { planStrikeSeats, type SeatBox, type StrikeSeats } from './strikeSeats.ts';
+import { planThumbZones, type ThumbZones } from './touchThumbZones.ts';
+import { setStyle } from './domWrite.ts';
 
 /** A resize whose sizes arrive closer than this is still in progress. */
 const RESIZE_SETTLE_MS = 150;
@@ -287,6 +289,23 @@ const PORTRAIT_SIGHT_ROOM_H = 720;
  *  520 px tall): its systems take the right edge's section and its survival controls the left's (mobile-hud-274). */
 const phoneHud = (touch: boolean) => touch
   && (document.body.dataset.cotWidth === 'phone' || document.body.dataset.cotHeight === 'short');
+/** The safe area's insets in CSS px, read off one hidden probe padded by env(safe-area-inset-*) (mobile-controls-283). */
+let safeProbe: HTMLElement | null = null;
+function safeInsets(): { top: number; right: number; bottom: number; left: number } {
+  // (no probe without a page that can draw one: the layout's stand-in documents read no insets)
+  if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function'
+    || typeof getComputedStyle !== 'function') return { top: 0, right: 0, bottom: 0, left: 0 };
+  if (!safeProbe || !safeProbe.isConnected) {
+    safeProbe = document.createElement('div');
+    safeProbe.setAttribute('aria-hidden', 'true');
+    safeProbe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;'
+      + 'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.append(safeProbe);
+  }
+  const style = getComputedStyle(safeProbe);
+  return { top: parseFloat(style.paddingTop) || 0, right: parseFloat(style.paddingRight) || 0,
+    bottom: parseFloat(style.paddingBottom) || 0, left: parseFloat(style.paddingLeft) || 0 };
+}
 /** The edge sections' tiles: a thumb's target in portrait, the 44 px floor in a short landscape's height. */
 const EDGE_TILE = 52, EDGE_TILE_SHORT = 44, EDGE_GAP = 8, EDGE_GAP_SHORT = 5;
 /** The edge section's most rows in portrait (it stands no higher up the edge), and its most columns: a short landscape's
@@ -1162,7 +1181,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
     // "observe" share)
     if (scanParts) {
       scanParts = false;
-      observe('.cot-vehicle-status,.cot-net,.cot-aim-warning,.cot-sixth,.cot-alert,.cot-ear,.cot-minimap,.cot-dp,.cot-drive,.cot-vehicle-controls,.cot-spec,.cot-top,.cot-pips,.cot-mode-status,.cot-prebattle,.cot-prebattle-rules,.cot-touch .mobile-chrome,.cot-shells,.cot-touch .autoaim,.cot-touch .joy,.cot-touch .fire.alt');
+      observe('.cot-vehicle-status,.cot-net,.cot-aim-warning,.cot-sixth,.cot-alert,.cot-ear,.cot-minimap,.cot-dp,.cot-drive,.cot-vehicle-controls,.cot-spec,.cot-top,.cot-pips,.cot-mode-status,.cot-prebattle,.cot-prebattle-rules,.cot-touch .mobile-chrome,.cot-shells,.cot-touch .autoaim,.cot-touch .freelook,.cot-touch .joy,.cot-touch .fire.alt');
       observe('.cot-si-toasthost,.cot-room-chat,.cot-kill-lane,.cot-medal-toasts,.cot-si-cardhost,.cot-si-log', true);
       // The multiplayer v2 network strip (src/ui/multiplayerStatus.ts) lives outside the HUD root; it
       // asks for a relayout when it mounts, and the lanes seat it in the corner row (networkCornerRight).
@@ -1525,66 +1544,55 @@ export function installBattleHudLayout(root: HTMLElement): void {
     // jump, placed here off the items' box (--hud-smoke-*, --hud-jump-*).
     let edgeFits = 0;
     let survivalTop = height;
+    let thumbZones: ThumbZones | null = null;
     // (a short landscape's sections fill each edge from the top band to the stick and the rack: the side lanes stand
     // beside them, inset by their widths, rather than ending over them with no row; portrait's end over them)
     let leftInset = 0, rightInset = 0;
     if (phoneHud(touch) && systemsElement) {
       const short = width > height;
       const tile = short ? EDGE_TILE_SHORT : EDGE_TILE, gap = short ? EDGE_GAP_SHORT : EDGE_GAP;
-      const items = read('.cot-cons');
       const smoke = [...systemsElement.children].find((node) => (node as HTMLElement).dataset?.control === 'smoke') as HTMLElement | undefined;
       const smokeShown = !!smoke && smoke.checkVisibility();
-      // (the survival controls by the items. A short landscape's column fills the height between the map and the stick,
-      // the smoke and the jump beside it. A portrait phone's items stand two abreast on the speedometer, the smoke in the
-      // cell the last item leaves (over them where the items fill their rows), the jump in the next: one column four tall
-      // reached the middle of the screen and took the one seat a hull bar had beside the target plate, markers at
-      // 390x844 (hud-self-measure, 274b))
-      if (items) {
-        let smokeLeft: number, smokeTop: number, jumpLeft: number, jumpTop: number;
-        // turbo-spin-275: Turbo and the air spin take the jump's next cells (up the short landscape's column; the
-        // portrait grid's next free cells over the items)
-        let turboLeft: number, turboTop: number, spinLeft: number, spinTop: number;
-        if (short) {
-          // (Turbo and the air spin in a second column beside the jump's: stacked up the one column, the air spin stood
-          // under the map at 844x390, the turbo-spin-275 clip)
-          smokeLeft = jumpLeft = items.right + gap;
-          turboLeft = spinLeft = jumpLeft + tile + gap;
-          smokeTop = items.bottom - tile;
-          jumpTop = smokeShown ? smokeTop - gap - tile : smokeTop;
-          turboTop = jumpTop;
-          spinTop = smokeShown ? smokeTop : jumpTop - gap - tile;
-        } else {
-          const itemsNode = hudQuery<HTMLElement>('.cot-cons');
-          let itemCount = 0;
-          for (const node of itemsNode?.children ?? []) if ((node as HTMLElement).checkVisibility?.()) itemCount++;
-          const over = items.top - gap - tile, second = items.left + tile + gap;
-          // (the free cells in order: beside the last item where its row has room, then over the items, left to right)
-          const over2 = over - gap - tile;
-          const cells: [number, number][] = itemCount % 2
-            ? [[second, items.bottom - tile], [items.left, over], [second, over], [items.left, over2]]
-            : [[items.left, over], [second, over], [items.left, over2], [second, over2]];
-          [smokeLeft, smokeTop] = cells[0];
-          const first = smokeShown ? 1 : 0;
-          [jumpLeft, jumpTop] = cells[first];
-          [turboLeft, turboTop] = cells[first + 1];
-          [spinLeft, spinTop] = cells[first + 2];
-        }
-        setBodyVar('--hud-smoke-left', `${Math.round(smokeLeft)}px`);
-        setBodyVar('--hud-smoke-top', `${Math.round(smokeTop)}px`);
-        setBodyVar('--hud-jump-left', `${Math.round(jumpLeft)}px`);
-        setBodyVar('--hud-jump-top', `${Math.round(jumpTop)}px`);
-        setBodyVar('--hud-turbo-left', `${Math.round(turboLeft)}px`);
-        setBodyVar('--hud-turbo-top', `${Math.round(turboTop)}px`);
-        setBodyVar('--hud-spin-left', `${Math.round(spinLeft)}px`);
-        setBodyVar('--hud-spin-top', `${Math.round(spinTop)}px`);
-        const jump = read('.cot-touch.on .jump');
-        const turbo = read('.cot-touch.on .turbo'), spin = read('.cot-touch.on .air-spin');
-        survivalTop = Math.min(items.top, smokeShown ? smokeTop : height, jump ? jumpTop : height, turbo ? turboTop : height,
-          spin ? spinTop : height);
-        if (short) {
-          leftInset = Math.ceil((turbo || spin ? turboLeft + tile : smokeShown || jump ? smokeLeft + tile : items.right) + 8);
-          survivalTop = height;
-        }
+      // mobile-controls-283 (Kevin 2026-12-08: "make they layout a lot cleaner ... move the buttons for stuff into better
+      // places"): the phone's thumb zones (touchThumbZones.ts). The right thumb's arc round FIRE seats the mode's moves
+      // first (the jump, Turbo, the air spin: 275 had them on the left edge, under the driving thumb), a seat kept for a
+      // heavy move, then the ammunition, AUTO AIM and SCOPE; the left thumb's arc round the stick seats FREE LOOK, then
+      // survival (the items, then the smoke). The systems stand on the right cluster (the floor below).
+      const fireBox = read('.cot-touch.on .fire:not(.alt)'), stickBox = read('.cot-touch.on .joy');
+      const shownNode = (selector: string) => !!hudQuery<HTMLElement>(selector)?.checkVisibility?.({ checkVisibilityCSS: true });
+      const itemNodes = [...(hudQuery<HTMLElement>('.cot-cons')?.children ?? [])].filter((node) => (node as HTMLElement).checkVisibility?.()) as HTMLElement[];
+      const moveNodes = (['jump', 'turbo', 'air-spin'] as const).filter((name) => shownNode(`.cot-touch.on .round.${name}`));
+      if (fireBox || stickBox) {
+        const inset = safeInsets();
+        const fallbackFire = { left: width - 116, top: height - 118, right: width - 20, bottom: height - 22 };
+        const fallbackStick = { left: 14, top: height - 162, right: 152, bottom: height - 24 };
+        const box = (r: DOMRect | null | undefined) => r && { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+        const avoid = [read('.cot-minimap'), read('.cot-dp'), short ? read('.cot-drive') : null, touchChrome, read('.cot-top')]
+          .map(box).filter((r): r is NonNullable<typeof r> => !!r);
+        const zones = planThumbZones({
+          width, height, safe: inset, fire: box(fireBox) ?? fallbackFire, stick: box(stickBox) ?? fallbackStick, tile,
+          ammo: !!ammo && shownNode('.cot-shell.sel'), autoAim: shownNode('.cot-touch.on .autoaim'), scope: shownNode('.cot-touch.on .scope'),
+          freeLook: shownNode('.cot-touch.on .freelook'),
+          moves: moveNodes.length, keepHeavySeat: hudQuery<HTMLElement>('.cot-mode-status')?.dataset.mode === 'sword_tanks',
+          survival: itemNodes.length + (smokeShown ? 1 : 0), avoid,
+        });
+        thumbZones = zones;
+        const at = (name: string, c: { x: number; y: number } | null | undefined) => {
+          setBodyVar(`--hud-${name}-x`, c ? `${Math.round(c.x)}px` : '');
+          setBodyVar(`--hud-${name}-y`, c ? `${Math.round(c.y)}px` : '');
+        };
+        at('ammo', zones.ammo); at('autoaim', zones.autoAim); at('scope', zones.scope); at('freelook', zones.freeLook); at('heavy', zones.heavySeat);
+        const moveSeat = (name: string) => zones.moves[moveNodes.indexOf(name as typeof moveNodes[number])];
+        at('jump', moveSeat('jump')); at('turbo', moveSeat('turbo')); at('spin', moveSeat('air-spin'));
+        itemNodes.forEach((node, i) => { setStyle(node, '--hud-seat-x', zones.survival[i] ? `${Math.round(zones.survival[i].x)}px` : '');
+          setStyle(node, '--hud-seat-y', zones.survival[i] ? `${Math.round(zones.survival[i].y)}px` : ''); });
+        at('smoke', smokeShown ? zones.survival[itemNodes.length] : null);
+        const leftSeats = [...zones.survival.map((c) => c.y - tile / 2), ...(zones.freeLook ? [zones.freeLook.y - 28] : [])];
+        survivalTop = short ? height : Math.min(height, ...leftSeats);
+        // (a portrait phone's speedometer stands over the left arc)
+        setBodyVar('--hud-drive-bottom', short || survivalTop >= height ? '' : `${Math.round(height - survivalTop + 8)}px`);
+        if (short) leftInset = Math.ceil(Math.max(stickBox?.right ?? 0, ...zones.survival.map((c) => c.x + tile / 2),
+          zones.freeLook ? zones.freeLook.x + 28 : 0) + 8);
       }
       let shown = 0;
       for (const node of systemsElement.children) {
@@ -1596,7 +1604,8 @@ export function installBattleHudLayout(root: HTMLElement): void {
         if (off) button.setAttribute('data-off', '');
       }
       if (shown) {
-        const floor = (ammo ? ammo.top : (read('.cot-touch.on .fire')?.top ?? height)) - 8;
+        // (mobile-controls-283) the systems stand on the right thumb's cluster where it meets the edge
+        const floor = thumbZones ? thumbZones.systemsFloor : (ammo ? ammo.top : (read('.cot-touch.on .fire')?.top ?? height)) - 8;
         const dock = read('.cot-strike-dock');
         const ceiling = Math.max(touchChrome?.bottom ?? 0, top) + 8 + (dock ? tile + gap : 0);
         const fitsRows = Math.max(1, Math.min(short ? Infinity : EDGE_ROWS_MAX, Math.floor((floor - ceiling + gap) / (tile + gap))));
@@ -1607,7 +1616,9 @@ export function installBattleHudLayout(root: HTMLElement): void {
         systemsHeight = rows * tile + (rows - 1) * gap;
         systemsTop = floor - systemsHeight;
         systemsWidth = dockWidth = columns * tile + (columns - 1) * gap;
-        systemsLeft = (ammo ? ammo.right : width - 14) - systemsWidth;
+        // (one right margin on every phone, 14 px as a rackless screen's was, and clear of a notch's inset: the rack, whose
+        // right edge the column kept, now takes its seat on the right thumb's arc)
+        systemsLeft = width - Math.max(14, safeInsets().right + 8) - systemsWidth;
         setBodyVar('--hud-systems-rows', String(rows));
         if (short) rightInset = Math.ceil(width - systemsLeft + 8);
       }
@@ -2325,7 +2336,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
       }
       let fits = bannerTop + bounds.height <= height - 8;
       for (const selector of ['.cot-vehicle-controls', '.cot-shells', '.cot-dp', '.cot-minimap',
-        '.cot-touch.on .joy', '.cot-touch.on .autoaim', '.cot-touch.on .scope', '.cot-touch.on .fire', '.cot-cons']) {
+        '.cot-touch.on .joy', '.cot-touch.on .autoaim', '.cot-touch.on .scope', '.cot-touch.on .freelook', '.cot-touch.on .fire', '.cot-cons']) {
         const box = read(selector);
         if (box && crosses(box) && bannerTop < box.bottom + 8 && bannerTop + bounds.height > box.top - 8) fits = false;
       }
