@@ -84,9 +84,32 @@ consumable's `--hud-seat-x/-y`, ...). Tablets keep their layout.
 - Each thumb owns its half of the screen: no right-thumb seat crosses the midline and no left-thumb seat does. In a
   portrait phone the arcs climb instead of meeting in the middle.
 - The right thumb's actions stay within 170 px of FIRE's centre.
+- **The sight's strip stays clear.** No seat stands in the strip round the sight (`sightStrip`): from 100 px over the
+  sight to 50 px under it, toward the stick as far as the sight's ring and one hull bar past it, toward FIRE as far as the
+  target plate's column. No seat climbs higher on the screen either. The target plate and the hull bars over the tanks
+  near the sight draw there, and a bar with no clear seat hides: at 375x667 the left arc took the near ally's bar seat.
+- **What yields, in order**, where the left kit does not fit outside the strip, each only by the planner's own fit test:
+  1. The speedometer leaves (390x844, 375x667, 568x320).
+  2. The map shrinks, only as far as the kit needs (568x320: 106 px to 47 px), and the objective under it rises with it.
+  3. The consumables after the first fold into a tray: one tile with a plus that opens them in a row out from it, toward
+     the screen's middle, then up, then down. It works like the toolbar's fold (it opens on a tap, closes on a second tap,
+     after a pick or after 5 seconds). The tray's tile is the left arc's last seat, or the right arc's next seat where the
+     left arc holds none (568x320).
+
+  FREE LOOK and the first consumable never fold. Where FREE LOOK's hit box fits nowhere, it keeps its seat alone (568x256).
 
 `src/ui/touchThumbZones.selftest.mjs` checks these rules on four phone screens and four kits (standard, Turbo Ball, Sword
-Tanks, drone).
+Tanks, drone). It checks the strip and the yields at 375x667, 390x844, 568x320, 844x390 and 568x256, and one height each
+side of each yield's threshold:
+
+| Yield | Window family | Kept from |
+| --- | --- | --- |
+| The speedometer | 390 px wide portrait | 857 px tall |
+| The tray | 390 px wide portrait | 778 px tall (no tray) |
+| The map | 568 px wide landscape | 446 px tall |
+
+Its controls: without the strip, a tile takes the 375x667 bar seat. With the speedometer kept, 568x320 loses free look or
+the first consumable. Without the tray, the arc at 375x667 holds fewer than four tiles.
 
 The phone controller (docs/PHONE-CONTROLLER.md "Controls") changed too:
 

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { ACTION_DEFS } from '../game/input.ts';
 import { PAD_ACTS, PAD_GUN_MARGIN, PAD_GUN_SEAT, PAD_LAYOUTS, PAD_RETICLE_MIN, padActBit, padActGranted, padGunSeats, padVisible } from './padLayout.ts';
 import { touchHitRect } from '../ui/touchHitAreas.ts';
-import { ARC_GAP, shapesMeet } from '../ui/touchThumbZones.ts';
+import { ARC_GAP, shapesMeet } from '../ui/touchHitAreas.ts';
 import { PAD_COMMANDS, PAD_HOLD_ACTIONS, PAD_MODES, PAD_STRIKE_PICKS, PAD_TAP_ACTIONS, readPadCtl } from './padProtocol.ts';
 import { padActsMask } from './padDesk.ts';
 import { padGrants, padStatusOf } from './padReceiver.ts';

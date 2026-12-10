@@ -892,6 +892,15 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:i
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.jump{left:calc(var(--hud-jump-x) - var(--edge-tile,52px) / 2);top:calc(var(--hud-jump-y) - var(--edge-tile,52px) / 2);right:auto;bottom:auto;
   width:var(--edge-tile,52px);height:var(--edge-tile,52px)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.jump svg{width:26px;height:26px}
+/* mobile-hpbars-284 (Main's ruling 2026-12-10): where a phone's left kit fits only over the speedometer, the speedometer
+   leaves; where it still does not fit, the tiles after the first fold into a tray whose tile takes the arc's last seat
+   (battleHudLayout.ts, touchThumbZones.ts). The tray opens and folds as the toolbar does (touchControls.ts), and its tiles
+   show at their open seats only while it is open. */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short'])[data-cot-speedometer-off] .cot-drive{visibility:hidden}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .quick.tray:not([hidden]){display:flex;position:absolute;left:calc(var(--hud-fold-x) - var(--edge-tile,52px) / 2);
+  top:calc(var(--hud-fold-y) - var(--edge-tile,52px) / 2);width:var(--edge-tile,52px);height:var(--edge-tile,52px)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .quick.tray[aria-expanded='true']{color:var(--accent-hi)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']):not(.cot-tray-open) :is(.cot-con,.cot-vehicle-controls>button)[data-tray]{visibility:hidden}
 /* turbo-spin-275: Turbo and the air spin take the seats after the jump's, on the right thumb's arc since
    mobile-controls-283 (battleHudLayout.ts); a wider touch layout's row shows their tiles, so its touch kit shows none of
    the three round buttons (phone-jump-274's one of each, widened from the jump) */
@@ -942,7 +951,6 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:i
 /* (a portrait phone's FIRE stands 16 px higher, so SCOPE beside it clears the hull plate at the screen's foot; the
    speedometer, read rarely, stands over the left arc rather than in it) */
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-width='phone'][data-cot-orientation='portrait'] .cot-touch .fire:not(.alt){bottom:calc(max(22px,env(safe-area-inset-bottom)) + 16px)}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-width='phone'][data-cot-orientation='portrait'] .cot-drive{bottom:var(--hud-drive-bottom,calc(max(16px,env(safe-area-inset-bottom)) + 150px))}
 /* Every battle centre notice on the window's centre line, on both layouts (noticeCentreLine.ts; owner 2026-10-22 on live
    240: "for example spotting or broken equipment stuff, they are nnot actually centered in screen"): each is placed at
    50 % and translated back by half its own width (its rules above), and the planners move it only up or down. No other

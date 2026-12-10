@@ -12,7 +12,7 @@ import { planTouchNotices, TOUCH_COMPACT_ALERT, TOUCH_COMPACT_NOTICE, TOUCH_NOTI
 import { cardNaturalSize, conditionLane, CONDITION_LANE_H, eventSeat, EVENT_SEAT, heldCardSize, planGuidance, planTouchGuidance, type GuidanceBox, type GuidanceInput, type GuidancePlan, type GuidanceSize } from './guidancePlan.ts';
 import { VIEW_CONTROL_PARTS, VIEW_CONTROL_SELECTOR } from './hudViewControls.ts';
 import { planStrikeSeats, type SeatBox, type StrikeSeats } from './strikeSeats.ts';
-import { planThumbZones, type ThumbZones } from './touchThumbZones.ts';
+import { planThumbZones, sightStrip, type ThumbZones } from './touchThumbZones.ts';
 import { setStyle } from './domWrite.ts';
 
 /** A resize whose sizes arrive closer than this is still in progress. */
@@ -613,6 +613,18 @@ export function installBattleHudLayout(root: HTMLElement): void {
       touch ? read('.cot-touch.on .fire.alt')?.top ?? (height <= 340 ? height - 206 : height) : height,
       read('.cot-drive')?.top ?? height) - 8;
   }
+  /** (mobile-hpbars-284) A phone's map where the left thumb's kit yields it (touchThumbZones.ts `mapSide`): its box at
+   *  its own size for the window and step `key`, read while no yield caps it, and the side the plan gave it last pass,
+   *  which the next pass's `--hud-map-max` applies (null: no yield). */
+  let thumbMap: { key: string; box: { left: number; top: number; right: number; bottom: number }; side: number | null } | null = null;
+  /** The window and map step a yield belongs to: another one reads the map at its own size again. */
+  const mapYieldKey = (width: number, height: number) => `${width}x${height}|${hudQuery<HTMLElement>('.cot-minimap')?.dataset.zoom ?? ''}`;
+  /** The yield's cap on the map's width (`--hud-map-max`), its grid labels' rows over it as the other caps take them. */
+  const thumbMapCap = (width: number, height: number) => {
+    if (!thumbMap || thumbMap.side === null || thumbMap.key !== mapYieldKey(width, height)) return Infinity;
+    const own = thumbMap.box;
+    return thumbMap.side - Math.max(0, own.bottom - own.top - (own.right - own.left));
+  };
   /** The objective's place this pass (`--hud-objective-*`): centred under the score, or its side seat. */
   let objectivePlace = { left: 0, top: 0, width: 0 };
   /** The window and mode the objective last left the side seat for: it stays under the score there, so a count that
@@ -1406,7 +1418,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
     const mapCap = liftMap
       ? Math.min(sightStop, systemsTop - 8 - scoreBottom - 8 - (mapNow ? Math.max(0, mapNow.height - mapNow.width) : 0))
       : Math.min(!touch && rackRight > width / 2 ? width - 16 - rackRight - 12 : Infinity, sightStop,
-        mapRoom - (mapNow ? Math.max(0, mapNow.height - mapNow.width) : 0), consCap);
+        mapRoom - (mapNow ? Math.max(0, mapNow.height - mapNow.width) : 0), consCap, thumbMapCap(width, height));
     setBodyVar('--hud-map-max', mapCap < Infinity ? `${Math.floor(mapCap)}px` : '');
     // (as many tiles as the rack has slots: each tile stands over its slot, as wide, the separator's gap with it, so the
     // row's dividers are the rack's, gauntlet r4; otherwise the tiles share the rack's width evenly)
@@ -1545,6 +1557,9 @@ export function installBattleHudLayout(root: HTMLElement): void {
     let edgeFits = 0;
     let survivalTop = height;
     let thumbZones: ThumbZones | null = null;
+    // (mobile-hpbars-284) whether the speedometer leaves and the tray's tile shows: a phone's thumb zones decide, every
+    // other layout clears them
+    let gaugeOff = false, trayShown = false;
     // (a short landscape's sections fill each edge from the top band to the stick and the rack: the side lanes stand
     // beside them, inset by their widths, rather than ending over them with no row; portrait's end over them)
     let leftInset = 0, rightInset = 0;
@@ -1567,9 +1582,25 @@ export function installBattleHudLayout(root: HTMLElement): void {
         const fallbackFire = { left: width - 116, top: height - 118, right: width - 20, bottom: height - 22 };
         const fallbackStick = { left: 14, top: height - 162, right: 152, bottom: height - 24 };
         const box = (r: DOMRect | null | undefined) => r && { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-        const avoid = [read('.cot-minimap'), read('.cot-dp'), short ? read('.cot-drive') : null, touchChrome, read('.cot-top')]
+        // (the map yields after the speedometer, only as far as the kit needs, its side seat's objective rising with it:
+        // its own size is the planner's, read while no yield caps it)
+        const mapBox = box(read('.cot-minimap')), mapKey = mapYieldKey(width, height);
+        const mapOwn = thumbMap && thumbMap.key === mapKey && thumbMap.side !== null ? thumbMap.box : mapBox;
+        // (the objective under it read where it would stand under the map at its own size, the plan raising it with the
+        // yield: it stands under the map as this pass seated it, before the pass wrote the map's cap)
+        const sideAt = objectiveSeat === 'side' ? box(read('.cot-mode-status')) : null, drop = mapOwn && map ? mapOwn.bottom - map.bottom : 0;
+        const sideObjective = sideAt && { ...sideAt, top: sideAt.top + drop, bottom: sideAt.bottom + drop };
+        const avoid = [read('.cot-dp'), touchChrome, read('.cot-top'), ...(sideObjective ? [] : [read('.cot-mode-status')])]
           .map(box).filter((r): r is NonNullable<typeof r> => !!r);
+        // (mobile-hpbars-284) the speedometer keeps its own place, the arc going round it, while the kit fits; where it
+        // does not, the speedometer is the first to yield and leaves (the planner's fit test). Its box is read laid out,
+        // hidden or not, so the test never reads its own answer. Lifted over a portrait phone's arc it had stood in the
+        // sight's strip at 390x844, and the near ally's hull bar had no seat.
+        const driveNode = hudQuery<HTMLElement>('.cot-drive');
+        const driveBox = driveNode?.getClientRects().length ? box(driveNode.getBoundingClientRect()) : null;
         const zones = planThumbZones({
+          sight: sightStrip(width, height / 2 - battleSightShift(), Math.min(width, height) * SIGHT_RING_SHARE),
+          speedometer: driveBox, map: mapOwn ? { box: mapOwn, label: sideObjective } : null,
           width, height, safe: inset, fire: box(fireBox) ?? fallbackFire, stick: box(stickBox) ?? fallbackStick, tile,
           ammo: !!ammo && shownNode('.cot-shell.sel'), autoAim: shownNode('.cot-touch.on .autoaim'), scope: shownNode('.cot-touch.on .scope'),
           freeLook: shownNode('.cot-touch.on .freelook'),
@@ -1584,14 +1615,24 @@ export function installBattleHudLayout(root: HTMLElement): void {
         at('ammo', zones.ammo); at('autoaim', zones.autoAim); at('scope', zones.scope); at('freelook', zones.freeLook); at('heavy', zones.heavySeat);
         const moveSeat = (name: string) => zones.moves[moveNodes.indexOf(name as typeof moveNodes[number])];
         at('jump', moveSeat('jump')); at('turbo', moveSeat('turbo')); at('spin', moveSeat('air-spin'));
-        itemNodes.forEach((node, i) => { setStyle(node, '--hud-seat-x', zones.survival[i] ? `${Math.round(zones.survival[i].x)}px` : '');
-          setStyle(node, '--hud-seat-y', zones.survival[i] ? `${Math.round(zones.survival[i].y)}px` : ''); });
-        at('smoke', smokeShown ? zones.survival[itemNodes.length] : null);
-        const leftSeats = [...zones.survival.map((c) => c.y - tile / 2), ...(zones.freeLook ? [zones.freeLook.y - 28] : [])];
+        // (the tiles past the arc's seats fold into the tray: each takes its open seat, and shows while the tray is open)
+        const seatOf = (i: number) => zones.survival[i] ?? zones.trayOpen[i - zones.survival.length] ?? null;
+        const survivalNodes = smokeShown && smoke ? [...itemNodes, smoke] : itemNodes;
+        survivalNodes.forEach((node, i) => { if (node.hasAttribute('data-tray') !== i >= zones.survival.length) node.toggleAttribute('data-tray', i >= zones.survival.length); });
+        itemNodes.forEach((node, i) => { const c = seatOf(i); setStyle(node, '--hud-seat-x', c ? `${Math.round(c.x)}px` : '');
+          setStyle(node, '--hud-seat-y', c ? `${Math.round(c.y)}px` : ''); });
+        at('smoke', smokeShown ? seatOf(itemNodes.length) : null);
+        at('fold', zones.tray);
+        trayShown = !!zones.tray;
+        gaugeOff = !!driveBox && !zones.speedometer;
+        const mapYieldSide = mapOwn ? zones.mapSide : null;
+        // (a new side caps the map from the next pass, whose plan reads the map and its objective where they then stand)
+        if ((thumbMap?.side ?? null) !== mapYieldSide) { planInputs = true; schedule(); }
+        thumbMap = mapOwn ? { key: mapKey, box: mapOwn, side: mapYieldSide } : null;
+        const leftSeats = [...zones.survival.map((c) => c.y - tile / 2), ...(zones.tray ? [zones.tray.y - tile / 2] : []),
+          ...(zones.freeLook ? [zones.freeLook.y - 28] : [])];
         survivalTop = short ? height : Math.min(height, ...leftSeats);
-        // (a portrait phone's speedometer stands over the left arc)
-        setBodyVar('--hud-drive-bottom', short || survivalTop >= height ? '' : `${Math.round(height - survivalTop + 8)}px`);
-        if (short) leftInset = Math.ceil(Math.max(stickBox?.right ?? 0, ...zones.survival.map((c) => c.x + tile / 2),
+        if (short) leftInset = Math.ceil(Math.max(stickBox?.right ?? 0, ...[...zones.survival, ...(zones.tray ? [zones.tray] : [])].map((c) => c.x + tile / 2),
           zones.freeLook ? zones.freeLook.x + 28 : 0) + 8);
       }
       let shown = 0;
@@ -1625,6 +1666,13 @@ export function installBattleHudLayout(root: HTMLElement): void {
     }
     setBodyVar('--hud-left-inset', leftInset ? `${leftInset}px` : '');
     setBodyVar('--hud-right-inset', rightInset ? `${rightInset}px` : '');
+    // (mobile-hpbars-284) the speedometer leaves where a phone's left kit fits only over it, and the tray's tile shows where
+    // the kit still does not fit (battleHudLayout.css); off a phone neither, and no tile stays folded
+    if (document.body.hasAttribute('data-cot-speedometer-off') !== gaugeOff) document.body.toggleAttribute('data-cot-speedometer-off', gaugeOff);
+    const trayButton = hudQuery<HTMLButtonElement>('.cot-touch .quick.tray');
+    if (trayButton && trayButton.hidden === trayShown) trayButton.hidden = !trayShown;
+    if (!thumbZones) for (const node of hudQueryAll('[data-tray]')) node.removeAttribute('data-tray');
+    if (!thumbZones && thumbMap) { thumbMap = null; planInputs = true; schedule(); }
     // ... and the event lane's one seat under it (guidancePlan.ts eventSeat), clear of the battle sight's ring at full bloom,
     // raised or not, and the fixed instruments: the detection plans round it; a view's furniture (the scope's circle and
     // readouts, the binoculars' readout and call-ins, a flight's console) yields to it

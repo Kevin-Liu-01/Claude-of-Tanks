@@ -23,8 +23,7 @@
  * padProtocol.ts); the page lays out that mode's controls and nothing else, so the thumbs never meet a dead key.
  */
 import type { PadCommand, PadHoldAction, PadMode, PadTapAction } from './padProtocol.ts';
-import { ARC_GAP, shapeBox, shapesMeet, type ZoneRect, type ZoneShape } from '../ui/touchThumbZones.ts';
-import { TOUCH_HIT_PAD } from '../ui/touchHitAreas.ts';
+import { ARC_GAP, shapeBox, shapesMeet, TOUCH_HIT_PAD, type TouchRect, type ZoneShape } from '../ui/touchHitAreas.ts';
 
 /** What a control sends: a tap (an input action pressed once), a hold (pressed while a finger is on it), or a command
  *  the input actions have no id for (Watch's tank picks, a call-in past the third). */
@@ -272,7 +271,7 @@ export function padGunSeats(input: PadGunInput): PadGunSeats {
   // rings round FIRE's collar's square, so no two keys' hit boxes, FIRE's included, ever meet: ARC_GAP lies between every
   // two. A square ring keeps the third key in a thumb's reach where a round ring of squares would push it a ring out.
   const anchor: ZoneShape = { x: trigger.x, y: trigger.y, hw: trigger.r, hh: trigger.r, round: false };
-  const bounds: ZoneRect = { left: PAD_GUN_MARGIN, top: PAD_GUN_MARGIN, right: w - PAD_GUN_MARGIN, bottom: h - PAD_GUN_MARGIN };
+  const bounds: TouchRect = { left: PAD_GUN_MARGIN, top: PAD_GUN_MARGIN, right: w - PAD_GUN_MARGIN, bottom: h - PAD_GUN_MARGIN };
   // up from FIRE, then toward the sight's middle and round under it (0 = right, 90 = up)
   const hits = squareRingSeats(anchor, PAD_GUN_SEAT + 2 * TOUCH_HIT_PAD, count, 90, hand === 'right' ? 225 : -45, bounds);
   const seats = hits.map((q) => ({ x: q.x, y: q.y, hw: PAD_GUN_SEAT / 2, hh: PAD_GUN_SEAT / 2, round: true }));
@@ -281,10 +280,10 @@ export function padGunSeats(input: PadGunInput): PadGunSeats {
     left: Math.min(a.left, b.left), top: Math.min(a.top, b.top), right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) }));
   const top = Math.max(0, cluster.top - ARC_GAP);
   // above the cluster across the sight, or beside the cluster toward the sight's middle
-  const rooms: ZoneRect[] = [{ left: 0, top: 0, right: w, bottom: top }, hand === 'right'
+  const rooms: TouchRect[] = [{ left: 0, top: 0, right: w, bottom: top }, hand === 'right'
     ? { left: 0, top: 0, right: Math.max(0, cluster.left - ARC_GAP), bottom: h }
     : { left: Math.min(w, cluster.right + ARC_GAP), top: 0, right: w, bottom: h }];
-  const fit = (r: ZoneRect): number => Math.min(r.right - r.left, r.bottom - r.top);
+  const fit = (r: TouchRect): number => Math.min(r.right - r.left, r.bottom - r.top);
   const room = rooms.reduce((best, r) => (fit(r) > fit(best) ? r : best));
   const room_ = Math.min(PAD_RETICLE_MAX, fit(room) - 2 * PAD_GUN_MARGIN);
   const size = room_ >= PAD_RETICLE_MIN ? room_ : 0;
@@ -296,7 +295,7 @@ export function padGunSeats(input: PadGunInput): PadGunSeats {
  *  toward `toDeg` (the ray's meeting with the ring), and a seat goes at the first angle where it keeps ARC_GAP from the
  *  anchor and every seat already set, inside the bounds. */
 function squareRingSeats(anchor: ZoneShape, side: number, count: number, fromDeg: number, toDeg: number,
-  bounds: ZoneRect): ZoneShape[] {
+  bounds: TouchRect): ZoneShape[] {
   const out: ZoneShape[] = [];
   const dir = toDeg >= fromDeg ? 1 : -1;
   const within = (q: ZoneShape): boolean => q.x - q.hw >= bounds.left && q.x + q.hw <= bounds.right && q.y - q.hh >= bounds.top && q.y + q.hh <= bounds.bottom;

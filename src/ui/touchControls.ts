@@ -166,6 +166,8 @@ body.cot-touch-layout[data-cot-orientation='portrait'] .cot-touch .mobile-chrome
 .cot-touch .quick.muted{color:var(--danger);border-color:oklch(from var(--danger) l c h / .55);}
 /* (mobile-hud-274) the toolbar's fold: only a phone shows the menu button (battleHudLayout.css, the phone HUD) */
 .cot-touch .quick.menu{display:none;}
+/* (mobile-hpbars-284) the tray's tile: only a phone's left arc seats it (battleHudLayout.css) */
+.cot-touch .quick.tray{display:none;}
 /* (mobile-controls-283) the lights: a phone keeps them in the fold, a rare switch (battleHudLayout.css); elsewhere the
    systems tile is their one face */
 .cot-touch .quick.lights{display:none;}
@@ -318,6 +320,7 @@ const SOUND_OFF = uiIconSVG('soundOff', 20);
 const GRAPHICS = uiIconSVG('graphics', 20);
 const SETTINGS = uiIconSVG('settings', 20);
 const MENU = uiIconSVG('menu', 20);
+const TRAY = uiIconSVG('plus', 20);
 const LIGHTS = uiIconSVG('lightbulb', 20);
 
 interface MobileFireGestureState {
@@ -491,6 +494,9 @@ export function createTouchControls({
     // latched, under Accessibility's Hold / Toggle): the view leaves the gun, and the phone's lead cap is off
     `<button class="round freelook" type="button" aria-label="${t('touch.freeLookAria')}" aria-pressed="false">${FREE_LOOK}<span class="lb">${t('touch.freeLook')}</span></button>` +
     `<button class="round fire" type="button" aria-label="${t('touch.fireAria')}">${SHELL}<span class="lb">${t('touch.fire')}</span></button>` +
+    // (mobile-hpbars-284) a small phone's tray: the left arc's last seat where the survival tiles do not all fit outside
+    // the sight's strip (touchThumbZones.ts); a tap opens the rest beside it, as the toolbar's fold does
+    `<button class="quick tray" type="button" hidden aria-label="${t('touch.trayAria')}" aria-expanded="false">${TRAY}</button>` +
     // round 30 (owner 2026-09-20): a big rocket button for the jump in rulesets that have one — the same edge
     // flips an overturned hull, which touch players had no way to do before
     `<button class="round jump" type="button" aria-label="${t('touch.jumpAria')}" hidden>${ROCKET}<span class="lb">${t('touch.jump')}</span></button>` +
@@ -964,16 +970,26 @@ export function createTouchControls({
   // MENU_OPEN_MS untouched. The corner plate grows leftward and keeps its foot, so opening it moves nothing below it.
   const chrome = root.querySelector<HTMLElement>('.mobile-chrome')!;
   const menuButton = root.querySelector<HTMLButtonElement>('.quick.menu')!;
-  const MENU_OPEN_MS = 5000;
-  let menuTimer: ReturnType<typeof setTimeout> | null = null;
-  const setMenu = (open: boolean): void => {
-    if (menuTimer) { clearTimeout(menuTimer); menuTimer = null; }
-    if (open) menuTimer = setTimeout(() => setMenu(false), MENU_OPEN_MS);
-    if (chrome.classList.contains('open') === open) return;
-    chrome.classList.toggle('open', open);
-    menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+  // (one fold for the toolbar and the tray, mobile-hpbars-284: open on a tap, closed by a second tap or after
+  // FOLD_OPEN_MS untouched; a touch inside keeps it up its full time again)
+  const FOLD_OPEN_MS = 5000;
+  const fold = (button: HTMLButtonElement, show: (open: boolean) => void) => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let shown = false;
+    const set = (open: boolean): void => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (open) timer = setTimeout(() => set(false), FOLD_OPEN_MS);
+      if (shown === open) return;
+      shown = open;
+      show(open);
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    tapButton(button, () => { bus.emit('ui:click', {}); set(!shown); });
+    return { set, get open() { return shown; } };
   };
-  closeMenu = () => setMenu(false);
+  const menu = fold(menuButton, (open) => chrome.classList.toggle('open', open));
+  const setMenu = menu.set;
+  closeMenu = () => { setMenu(false); tray.set(false); };
   // (mobile-controls-283) the fold's lights raise the systems tile's own event; the HUD says when the tank has lights and
   // whether they are on (hud.ts, hud:lights)
   const lightsButton = root.querySelector<HTMLButtonElement>('.quick.lights')!;
@@ -983,9 +999,17 @@ export function createTouchControls({
     lightsButton.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   tapButton(lightsButton, () => { bus.emit('ui:click', {}); bus.emit('ui:lightsToggle', {}); });
-  tapButton(menuButton, () => { bus.emit('ui:click', {}); setMenu(!chrome.classList.contains('open')); });
-  // (a tap in the open menu keeps it up its full time again)
-  chrome.addEventListener('pointerdown', () => { if (chrome.classList.contains('open')) setMenu(true); });
+  chrome.addEventListener('pointerdown', () => { if (menu.open) setMenu(true); });
+  // the tray (mobile-hpbars-284): its tiles are the HUD's, marked [data-tray] by the layout (battleHudLayout.ts); a touch
+  // on one keeps the tray up, and a tile used folds it
+  const tray = fold(root.querySelector<HTMLButtonElement>('.quick.tray')!, (open) => document.body.classList.toggle('cot-tray-open', open));
+  document.addEventListener('pointerdown', (event) => {
+    if (tray.open && (event.target as Element | null)?.closest?.('[data-tray]')) tray.set(true);
+  }, { capture: true, passive: true });
+  // (in capture: the tiles stop their own pointerup; the fold goes after the tile has acted)
+  document.addEventListener('pointerup', (event) => {
+    if (tray.open && (event.target as Element | null)?.closest?.('[data-tray]')) setTimeout(() => tray.set(false), 0);
+  }, { capture: true, passive: true });
   tapButton(root.querySelector<HTMLButtonElement>('.quick.settings')!, () => {
     setMenu(false); bus.emit('ui:click', {}); onOpenSettings();
   });

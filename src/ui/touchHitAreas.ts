@@ -22,6 +22,29 @@ export const TOUCH_HIT_MIN = 56;
 /** What every hit box adds around its drawing, on each side, in CSS px (a 96 px FIRE reaches 112 px). */
 export const TOUCH_HIT_PAD = 8;
 
+/** The gap between two seats of one arc, and between a ring and the next, in CSS px: the battle's thumb zones
+ *  (touchThumbZones.ts) and the phone controller's gun keys (padLayout.ts padGunSeats). The shapes below are theirs too,
+ *  here so the controller's page loads them without the thumb-zone planner (mobile-hpbars-284: one request and its bytes). */
+export const ARC_GAP = 10;
+/** A placed shape: a round control (a circle of radius `hw`) or a box (half-extents `hw` by `hh`), centred at x, y. */
+export interface ZoneShape { readonly x: number; readonly y: number; readonly hw: number; readonly hh: number; readonly round: boolean }
+
+export const rectShape = (r: TouchRect): ZoneShape => ({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2,
+  hw: (r.right - r.left) / 2, hh: (r.bottom - r.top) / 2, round: false });
+export const roundShape = (r: TouchRect): ZoneShape => ({ ...rectShape(r), round: true });
+export const shapeBox = (s: ZoneShape): TouchRect => ({ left: s.x - s.hw, top: s.y - s.hh, right: s.x + s.hw, bottom: s.y + s.hh });
+
+/** Whether two shapes come closer than `gap`. */
+export function shapesMeet(a: ZoneShape, b: ZoneShape, gap: number): boolean {
+  const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y);
+  if (a.round && b.round) return Math.hypot(dx, dy) < a.hw + b.hw + gap;
+  if (!a.round && !b.round) return dx < a.hw + b.hw + gap && dy < a.hh + b.hh + gap;
+  const [c, box] = a.round ? [a, b] : [b, a];
+  // the circle's centre against the box grown by the gap
+  const ex = Math.max(0, Math.abs(c.x - box.x) - box.hw), ey = Math.max(0, Math.abs(c.y - box.y) - box.hh);
+  return Math.hypot(ex, ey) < c.hw + gap;
+}
+
 /** A drawn box's hit box: grown by `pad` each side and to at least `min` each way, about the drawn box's centre. */
 export function touchHitRect(drawn: TouchRect, min = TOUCH_HIT_MIN, pad = TOUCH_HIT_PAD): TouchRect {
   const cx = (drawn.left + drawn.right) / 2, cy = (drawn.top + drawn.bottom) / 2;
