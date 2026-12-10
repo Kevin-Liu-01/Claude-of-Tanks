@@ -1218,6 +1218,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'tools/battle-memory-probe.selftest.mjs', // battle-spikes-253: the memory receipt's growth across battles and its judge
     // battle-retention-279: the Garage-return probe's rules (slope, repeat roster, ruin fire) and its gate: a heap-snapshot run is diagnostic, never judged
     'tools/garage-return-memory.selftest.mjs',
+    // weak-gl-census-284: the probe's GL census holds GL objects weakly (dropped ones release at GC, bytes included); a strong
+    // shaderInfo Map and strong live Sets, each one substitution of the census's source, must fail
+    'tools/gl-census-weak.selftest.mjs',
     'tools/phone-entry-gpu.selftest.mjs', // mobile-gpu-reset-277: the phone entry probe's GPU allocation tracker
     'tools/heap-retainers.selftest.mjs', // battle-spikes-253: a leaked object's strong retainer paths from a streamed heap snapshot
     // webcontent-diet-278: no accessor in src is a closure made at its definition (V8 keeps it in a shared descriptor array:
