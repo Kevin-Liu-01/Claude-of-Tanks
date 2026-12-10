@@ -342,10 +342,22 @@ export function installBattleDraws() {
   window.__BATTLE_DRAWS_TIMELINE = (battle) => timeline.filter((x) => battle == null || x.battle === battle);
 }
 
-/** In-page, before boot: count the live WebGL objects by kind (create adds, delete removes; a lost context's are gone). */
+/** In-page, before boot: count the live WebGL objects by kind (create adds, delete removes; a lost context's are gone).
+ *  The census holds each object weakly (battle-growth-281): Chrome deletes a WebGL object the page no longer references at
+ *  GC, as delete*() does, so a strong hold here pinned every object the game releases by GC for the page's life (in the
+ *  renderer's webgl estimate and the GPU process). `released` counts the objects collected without a delete*() call. */
 export function installGlCensus(options = {}) {
-  const live = { texture: new Set(), buffer: new Set(), framebuffer: new Set(), renderbuffer: new Set(), program: new Set(),
-    shader: new Set(), vertexArray: new Set(), query: new Set() };
+  const released = {};
+  const gone = new FinalizationRegistry((key) => { released[key] = (released[key] ?? 0) + 1; });
+  class WeakLive {
+    constructor(key) { this.key = key; this.refs = new Set(); this.byObject = new WeakMap(); }
+    add(o) { const ref = new WeakRef(o); this.refs.add(ref); this.byObject.set(o, ref); gone.register(o, this.key, ref); }
+    delete(o) { const ref = this.byObject.get(o); if (!ref) return; this.refs.delete(ref); this.byObject.delete(o); gone.unregister(ref); }
+    get size() { let n = 0; for (const o of this) n++; return n; }
+    *[Symbol.iterator]() { for (const ref of this.refs) { const o = ref.deref(); if (o) yield o; else this.refs.delete(ref); } }
+  }
+  const live = Object.fromEntries(['texture', 'buffer', 'framebuffer', 'renderbuffer', 'program', 'shader', 'vertexArray', 'query']
+    .map((key) => [key, new WeakLive(key)]));
   const created = Object.fromEntries(Object.keys(live).map((k) => [k, 0]));
   const kinds = [['Texture', 'texture'], ['Buffer', 'buffer'], ['Framebuffer', 'framebuffer'], ['Renderbuffer', 'renderbuffer'],
     ['Program', 'program'], ['Shader', 'shader'], ['VertexArray', 'vertexArray'], ['Query', 'query']];
@@ -432,7 +444,7 @@ export function installGlCensus(options = {}) {
     return { alive, big, mb: Math.round(megapixels * 4 * 10) / 10 };
   };
   // (--shader-census) a shader's name and its programs; a deleted program's shaders that nobody deleted stay live
-  const shaderInfo = new Map();
+  const shaderInfo = new WeakMap();
   const deletedPrograms = new WeakSet();
   if (options.shaders) {
     for (const proto of [globalThis.WebGL2RenderingContext?.prototype, globalThis.WebGLRenderingContext?.prototype]) {
@@ -465,7 +477,7 @@ export function installGlCensus(options = {}) {
     for (const [key, n] of rows) { const state = key.split('|')[0]; byState[state] = (byState[state] ?? 0) + n; }
     return { byState, top: [...rows].sort((a, b) => b[1] - a[1]).slice(0, 40) };
   };
-  window.__GL_CENSUS = () => ({ live: Object.fromEntries(Object.entries(live).map(([k, s]) => [k, s.size])), created: { ...created }, canvas: canvasCensus(), bytes: (() => { try { return bytesCensus(); } catch (e) { return String(e); } })(),
+  window.__GL_CENSUS = () => ({ live: Object.fromEntries(Object.entries(live).map(([k, s]) => [k, s.size])), created: { ...created }, released: { ...released }, canvas: canvasCensus(), bytes: (() => { try { return bytesCensus(); } catch (e) { return String(e); } })(),
     ...(options.shaders ? { shaders: shaderCensus() } : {}) });
 }
 
