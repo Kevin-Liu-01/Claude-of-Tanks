@@ -27,6 +27,81 @@ export const HEAVY_EVENT_KINDS: ReadonlySet<string> = new Set([
   'structure_stage', 'structure_breach', 'terrain_crater',
 ]);
 
+/**
+ * (pose-continuity-282 part 3) When each reliable event is presented. A WORLD event is drawn on the remote world, which
+ * is shown at the render time: it is released when the render time reaches its tick, not when the interpolator's newer
+ * frame does (up to a snapshot interval earlier: a far hull's kill blast landed 0.75 m ahead of the hull it killed). A
+ * WORLD event whose subject or cause names the own player (`fields`: the payload's player ids) is that player's own
+ * feedback (the hull drawn at the predicted present, its own hits and kills) and keeps the newer frame's tick, as OWN
+ * (the seat's HUD) and GLOBAL (chat, roster, score, flow) events do. Every kind the authority emits has a class here
+ * (events.selftest's static check). The rule: an event releases on the clock of whatever consumes it. A STATE event
+ * changes the world the own hull's prediction collides with (a fall, a structure's stage or breach, a crater): the
+ * prediction runs at the present, so it keeps the newer frame's tick (events.selftest: every kind the prediction meets
+ * is STATE). Known limits: a fall or a stage a remote hull caused may start up to an interval before that hull is drawn
+ * arriving; a strike round names no player on the wire and follows the render time; the own player's blast on a remote
+ * hull keeps the newer frame's tick, so it may land up to an interval ahead of that hull.
+ */
+export type EventReleaseClass = 'world' | 'state' | 'own' | 'global';
+export interface EventRelease {
+  readonly class: EventReleaseClass;
+  /** A WORLD event's payload fields naming a player as its subject or cause. */
+  readonly fields?: readonly string[];
+}
+const world = (...fields: string[]): EventRelease => Object.freeze({ class: 'world', fields: Object.freeze(fields) });
+const OWN: EventRelease = Object.freeze({ class: 'own' });
+const STATE: EventRelease = Object.freeze({ class: 'state' });
+const GLOBAL: EventRelease = Object.freeze({ class: 'global' });
+export const EVENT_RELEASE: Readonly<Record<string, EventRelease>> = Object.freeze({
+  shell_fired: world('shooterId'),
+  shell_hit: world('targetId', 'shooterId', 'attackerId'),
+  shell_impact: world('shooterId'),
+  aps_intercept: world('id', 'shooterId'),
+  drone_down: world('id', 'killerId'),
+  tank_destroyed: world('id', 'killerId'),
+  module_state: world('id', 'killerId'),
+  tank_fire: world('id'),
+  tank_spotted: world('id', 'spotterId'),
+  tank_autoflip: world('id'),
+  tank_impact: world('id'),
+  tank_ram: world('aId', 'bId'),
+  // Sword Tanks (281): a blade's strike on a hull, and two blades' clash, drawn where they met
+  tank_blade: world('targetId', 'attackerId'),
+  tank_clash: world('aId', 'bId'),
+  mode_respawn: world('id'),
+  mode_aircraft_hit: world('by'),
+  mode_aircraft_down: world('by'),
+  // the world's own state (a prop's fall, a structure's stage or breach, a crater): the own hull's prediction meets it at the
+  // predicted present (predictionWorld.ts through the destruction mirror), so it keeps the newer frame's tick; it stands
+  // still, so no hull is drawn behind it (a building the own ram brings down held the drawn hull 1.6 m back on the render
+  // clock: predictionStructureYield.selftest)
+  world_prop_destroyed: STATE,
+  structure_stage: STATE,
+  structure_breach: STATE,
+  terrain_crater: STATE,
+  // no player id on the wire
+  mode_strike_round: world(),
+  // the seat's own HUD (battlePresentation.ts LOCAL_PLAYER_EVENT_KINDS)
+  consumable_used: OWN, consumable_denied: OWN, magazine_reload: OWN, magazine_reload_denied: OWN, special_action: OWN,
+  special_action_denied: OWN, ammo_empty: OWN, ammo_selection_denied: OWN, ammo_depleted: OWN, tank_self_right: OWN,
+  tank_turbo: OWN, tank_air_spin: OWN,
+  // nothing drawn on the world
+  chat: GLOBAL, roster: GLOBAL, admin: GLOBAL, match_countdown: GLOBAL, match_started: GLOBAL, match_ended: GLOBAL, seat_bot: GLOBAL,
+  mode_completed: GLOBAL, mode_counter_attack: GLOBAL, mode_destruction_scored: GLOBAL, mode_flag_captured: GLOBAL,
+  mode_flag_dropped: GLOBAL, mode_flag_returned: GLOBAL, mode_flag_taken: GLOBAL, mode_goal_scored: GLOBAL,
+  mode_horde_recycled: GLOBAL, mode_horde_retired: GLOBAL, mode_infected: GLOBAL, mode_line_advanced: GLOBAL,
+  mode_line_reinforced: GLOBAL, mode_pickup_collected: GLOBAL, mode_pickup_spawned: GLOBAL, mode_recon_pass: GLOBAL,
+  mode_strike_called: GLOBAL, mode_strike_denied: GLOBAL, mode_wave_cleared: GLOBAL, mode_wave_started: GLOBAL,
+  mode_weapon_advanced: GLOBAL, mode_zone_captured: GLOBAL, mode_zone_contested: GLOBAL, mode_ball_hit: GLOBAL, mode_ball_reset: GLOBAL,
+});
+
+/** Whether `event` waits for the render time to reach its tick: a WORLD event naming no `ownPlayerId` as its subject or cause. */
+export function releasesOnRenderTick(event: WireEvent, ownPlayerId: string | null): boolean {
+  const release = EVENT_RELEASE[event.kind];
+  if (!release || release.class !== 'world') return false;
+  if (ownPlayerId) for (const field of release.fields ?? []) if (event.payload[field] != null && String(event.payload[field]) === ownPlayerId) return false;
+  return true;
+}
+
 interface QueuedEvent {
   tick: number;
   event: WireEvent;
@@ -56,6 +131,9 @@ export class ReliableEventQueue {
   private pendingHead = 0;
   private staged: QueuedEvent[] = [];
   private stagedHead = 0;
+  /** WORLD events the newer frame has reached and the render time has not (releasesOnRenderTick), in tick order. */
+  private held: QueuedEvent[] = [];
+  private heldHead = 0;
   private emitted = 0;
   private peakPending = 0;
   /**
@@ -84,7 +162,7 @@ export class ReliableEventQueue {
     this.maxLateTicks = maxLateTicks;
   }
 
-  get size(): number { return this.pending.length - this.pendingHead + this.staged.length - this.stagedHead; }
+  get size(): number { return this.pending.length - this.pendingHead + this.staged.length - this.stagedHead + this.held.length - this.heldHead; }
 
   /** Append a message's events (the socket already ordered them). Throws when the backlog is absurd. */
   push(message: EventMessage): void {
@@ -137,9 +215,14 @@ export class ReliableEventQueue {
    * for at most `maxLateTicks` past their tick, then the rest of what is due
    * is released together.
    */
-  flush(throughTick: number, out: WireEvent[]): number {
+  flush(throughTick: number, out: WireEvent[], renderTick = throughTick, ownPlayerId: string | null = null): number {
+    // a WORLD event waits for the render time (EVENT_RELEASE): the held ones it has reached first, in their order
+    while (this.heldHead < this.held.length && this.held[this.heldHead]!.tick <= renderTick) this.staged.push(this.held[this.heldHead++]!);
+    if (this.heldHead === this.held.length) { this.held.length = 0; this.heldHead = 0; }
     while (this.pendingHead < this.pending.length && this.pending[this.pendingHead]!.tick <= throughTick) {
-      this.staged.push(this.pending[this.pendingHead++]!);
+      const queued = this.pending[this.pendingHead++]!;
+      if (queued.tick > renderTick && releasesOnRenderTick(queued.event, ownPlayerId)) this.held.push(queued);
+      else this.staged.push(queued);
     }
     if (this.pendingHead > 256 && this.pendingHead * 2 > this.pending.length) {
       this.pending = this.pending.slice(this.pendingHead);
@@ -179,6 +262,9 @@ export class ReliableEventQueue {
     for (let index = this.stagedHead; index < this.staged.length; index++) {
       if (this.staged[index]!.event.kind === kind) return true;
     }
+    for (let index = this.heldHead; index < this.held.length; index++) {
+      if (this.held[index]!.event.kind === kind) return true;
+    }
     return false;
   }
 
@@ -187,6 +273,8 @@ export class ReliableEventQueue {
     this.pendingHead = 0;
     this.staged.length = 0;
     this.stagedHead = 0;
+    this.held.length = 0;
+    this.heldHead = 0;
     this.pendingObstacles.clear();
     this.pendingStructures.clear();
     this.pendingCraters.clear();
@@ -195,7 +283,7 @@ export class ReliableEventQueue {
   stats(): ReliableEventQueueStats {
     return {
       pending: this.pending.length - this.pendingHead,
-      staged: this.staged.length - this.stagedHead,
+      staged: this.staged.length - this.stagedHead + this.held.length - this.heldHead,
       emitted: this.emitted,
       peakPending: this.peakPending,
     };

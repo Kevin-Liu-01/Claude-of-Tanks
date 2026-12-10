@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
-import { ENTITY_FLAGS, PHASE, quantizeAngle, zeroEntityRow } from '../wire/index.ts';
+import { ENTITY_FLAGS, MESSAGE_TYPE, PHASE, quantizeAngle, quantizePosition, quantizeVelocity, zeroEntityRow } from '../wire/index.ts';
 import { RemoteInterpolator, hermite, monotoneHermite } from './interpolation.ts';
+import { ReliableEventQueue } from './events.ts';
+import { DRAWN_POINTS, createViewerInterest, drawHorizonTicks, drawnPoints, heldRowDiverged, recordRow, refreshDue } from '../../../server/match/interestTiers.ts';
+import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { TANK_SPECS } from '../../vehicles/specs.ts';
 
 const INTERVAL = 1000 / 30;
 
@@ -172,9 +176,13 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
   assert.ok(Math.abs(Math.abs(hull.yaw) - Math.PI) < 0.06, `yaw crosses ±π on the short arc: ${hull.yaw}`);
   assert.ok(Math.abs(Math.abs(hull.turretYaw) - Math.PI) < 0.06, 'turret yaw too');
   assert.equal(hull.snapped, false);
-  const later = interp.sample(3 * INTERVAL + INTERVAL / 2);
-  const jumped = later.entities.find((entity) => entity.entityId === 2);
-  assert.equal(jumped.snapped, true, 'a 78 m jump is a teleport, not a blend');
+  // (pose-continuity-282 part 3) a teleport is shown at its own row's time: halfway between the last row before it and
+  // the row that carries it, the hull is still the one before (continued), never the jump early
+  const before = interp.sample(3 * INTERVAL + INTERVAL / 2).entities.find((entity) => entity.entityId === 2);
+  assert.equal(before.snapped, false, 'before the teleport row\'s time the hull is still the one before it');
+  assert.equal(before.x, 1.5, 'and where it was (a still hull continued), not 78 m on');
+  const jumped = interp.sample(4 * INTERVAL).entities.find((entity) => entity.entityId === 2);
+  assert.equal(jumped.snapped, true, 'at its own row\'s time a 78 m jump is a teleport, not a blend');
   assert.equal(jumped.x, 80);
   const gone = interp.sample(4 * INTERVAL + INTERVAL / 2);
   assert.equal(gone.entities.some((entity) => entity.entityId === 2), false, 'a hidden entity leaves the sample');
@@ -331,6 +339,205 @@ assert.equal(monotoneHermite(3, 5, 3, -5, 0.4, 1), 3, 'a flat segment stays flat
   const entering = continuedYaw((n) => (n === 3 ? 0 : ENTITY_FLAGS.TUMBLING));
   assert.ok(Math.abs(entering) < 1e-3, `a hull that just left the tumble is not continued from its tumbling row (${entering.toFixed(4)} rad)`);
   console.log('mp interpolation: the rigid phase, a plain tumble (TUMBLING alone) included, keeps no angular continuation');
+}
+
+// (pose-continuity-282) A far hull that stops dead, turns, stops its turret, or tips over a crest between two of its rows,
+// as a viewer draws it: the host picks each snapshot's row by the far tier's cadence (every third snapshot at 20 Hz, 9
+// ticks) and refreshes a held row when what this interpolator continues from it, at the latest point this viewer can draw
+// it (its one-way delay, less the render delay it reports), has moved a drawn point of the hull (the box's corners, the
+// turret ring, the muzzle) more than 0.25 m from its true pose (interestTiers.ts heldRowDiverged); the frames reach the
+// interpolator 60 ms later and it is sampled every 60 Hz frame. Over every phase of the change between two rows and every
+// far phase: the worst one-frame correction of a drawn point beyond the hull's own motion. The control holds the rows to
+// the cadence (no divergence refresh): each change is drawn past it and pulled back in a frame.
+{
+  await ensureAuthorityFleet(['m1a1_abrams_hc']);
+  const spec = TANK_SPECS.m1a1_abrams_hc;
+  const TICK = 1000 / 60, ID = 5, V = 13, T0 = 450;
+  const pointsOf = (pose) => { const out = new Float64Array(DRAWN_POINTS * 3); drawnPoints(spec, { roll: 0, ...pose }, out); return out; };
+  function drawFar(truth, { divergence, phase, owdMs = 60 }) {
+    // the host's decision as matchActor makes it: the viewer's one-way delay (measured) and the render delay its client
+    // reports (this interpolator's own), the hull's true pose from its history (lag compensation's ring)
+    const interp = new RemoteInterpolator({ snapshotIntervalMs: 50 });
+    const interest = createViewerInterest();
+    const truePoseAt = (entityId, tick, out) => { const t = truth(tick); Object.assign(out, { roll: 0, gunPitch: 0, ...t }); return true; };
+    const arrivals = [];
+    let last = null, worst = 0;
+    for (let k = 0; k <= 900; k++) {
+      if (k >= 3 && k % 3 === 0) {
+        const tick = k, t = truth(tick);
+        const current = { ...zeroEntityRow(ID), tick, x: quantizePosition(t.x), y: quantizePosition(t.y), z: quantizePosition(t.z), speed: quantizeVelocity(t.speed),
+          verticalSpeed: quantizeVelocity(t.vy), yaw: quantizeAngle(t.yaw), pitch: quantizeAngle(t.pitch), turretYaw: quantizeAngle(t.turretYaw), hp: 1, maxHp: 1 };
+        const index = tick / 3 + phase;
+        const held = interest.rows[ID];
+        const horizon = drawHorizonTicks(3, owdMs, Math.round(interp.delay));
+        const fresh = !held || refreshDue(index, ID, 3) || (divergence && heldRowDiverged(interest, ID, current, tick, horizon, spec, truePoseAt) >= 0);
+        const row = fresh ? current : held;
+        recordRow(interest, ID, 2, index, row, fresh);
+        arrivals.push({ at: tick * TICK + owdMs, frame: frame(tick, [fresh ? row : { ...row, held: true }]) });
+      }
+      const now = k * TICK;
+      while (arrivals.length && arrivals[0].at <= now) { const { frame: f } = arrivals.shift(); interp.push(f, f.serverTimeMs, now, false); }
+      const sample = interp.sample(now);
+      const e = sample?.entities.find((entity) => entity.entityId === ID);
+      if (!e) continue;
+      const drawn = pointsOf({ x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch, roll: e.roll, turretYaw: e.turretYaw, gunPitch: e.gunPitch });
+      const true_ = pointsOf({ gunPitch: 0, ...truth(sample.renderTimeMs / TICK) });
+      if (last) {
+        for (let o = 0; o < DRAWN_POINTS * 3; o += 3) {
+          const correction = Math.hypot(drawn[o] - last.drawn[o] - (true_[o] - last.true_[o]), drawn[o + 1] - last.drawn[o + 1] - (true_[o + 1] - last.true_[o + 1]),
+            drawn[o + 2] - last.drawn[o + 2] - (true_[o + 2] - last.true_[o + 2]));
+          worst = Math.max(worst, correction);
+        }
+      }
+      last = { drawn, true_ };
+    }
+    return worst;
+  }
+  const worstOf = (make, divergence) => {
+    let worst = 0;
+    for (let k = 1; k <= 9; k++) for (const phase of [0, 1, 2]) worst = Math.max(worst, drawFar(make(T0 + k), { divergence, phase }));
+    return worst;
+  };
+  // forward is +sin(yaw), +cos(yaw): the hull drives +z at 13 m/s on flat ground unless the case says otherwise
+  const flat = { y: 0, vy: 0, pitch: 0 };
+  const stop = (at) => (tick) => ({ ...flat, x: 0, z: V * Math.min(tick, at) / 60, speed: tick < at ? V : 0, yaw: 0, turretYaw: 0 });
+  const turn = (at, rate = Math.PI / 2) => (tick) => {
+    if (tick <= at) return { ...flat, x: 0, z: V * tick / 60, speed: V, yaw: 0, turretYaw: 0 };
+    const yaw = rate * (tick - at) / 60, radius = V / rate;
+    return { ...flat, x: radius * (1 - Math.cos(yaw)), z: V * at / 60 + radius * Math.sin(yaw), speed: V, yaw, turretYaw: 0 };
+  };
+  const turretStop = (at, rate = Math.PI / 3) => (tick) => ({ ...flat, x: 0, z: 0, speed: 0, yaw: 0, turretYaw: rate * Math.min(tick, at) / 60 });
+  // a smooth ridge 1.5 m high and 12 m across (flanks to 21 degrees: the pitch turns some 13 degrees between two far rows)
+  // whose crest the hull reaches at tick `at`
+  const crest = (at, height = 1.5, half = 6) => (tick) => {
+    const z = V * tick / 60, dz = z - V * at / 60, inside = Math.abs(dz) < half;
+    const y = inside ? height * (1 + Math.cos(Math.PI * dz / half)) / 2 : 0;
+    const slope = inside ? -height * Math.PI / (2 * half) * Math.sin(Math.PI * dz / half) : 0;
+    return { x: 0, y, z, speed: V, vy: V * slope, pitch: Math.atan(slope), yaw: 0, turretYaw: 0 };
+  };
+  // (pose-continuity-282, Kevin's trade 2026-12-02) pins of the accepted (iv): each case within its measured value +10 %
+  // (stop 0.262, hull turn 0.346, turret 0.286, crest 0.518 m; the soak's 0.3 m bound is passed by the turn and the
+  // crest, by decision), and the control held to the cadence a metre or more past where the hull went
+  const lines = [];
+  for (const [name, make, pin, controlFloor] of [['stop', stop, 0.29, 1.0], ['hull turn', turn, 0.38, 1.0], ['turret stop', turretStop, 0.32, null], ['pitch over a crest', crest, 0.57, 1.0]]) {
+    const fixed = worstOf(make, true), control = worstOf(make, false);
+    assert.ok(fixed <= pin, `a far hull's ${name} between rows, refreshed on divergence: no drawn point corrected past ${pin} m in a frame (${fixed.toFixed(3)} m)`);
+    if (controlFloor !== null) assert.ok(control >= controlFloor, `control: held to the cadence, the ${name} is drawn ${controlFloor} m or more past and pulled back (${control.toFixed(3)} m)`);
+    else assert.ok(control > pin, `control: held to the cadence, the ${name} is drawn past ${pin} m (${control.toFixed(3)} m)`);
+    lines.push(`${name} ${fixed.toFixed(3)} m (held to the cadence ${control.toFixed(3)} m)`);
+  }
+  console.log(`mp interpolation: a far hull between its rows, refreshed on its drawn error, worst one-frame correction of a drawn point: ${lines.join(', ')}`);
+}
+
+// (pose-continuity-282 part 3) Deaths and wrecks between a far hull's rows (a fresh row every 9 ticks, held between;
+// frames every 3 ticks reaching the interpolator 60 ms late, sampled every 60 Hz frame). (a) A hull killed between its
+// rows is never shown as its wreck before the wreck's row's time, and no frame steps a drawn point more than 0.5 m past
+// the hull's own motion (the full soak's excess bound): shown when the render time entered the pair, it jumped up to a
+// row early to its wreck. (b) A wreck sliding between its rows (15 m/s, slowing) steps no more: frozen past its newest
+// row, it stood still and jumped a row's distance at each. (d) The kill's own effects are released on the render clock
+// (matchClient: the reliable queue flushed through each sample's tick) at the authority's death position: within 0.5 m
+// of where the hull is drawn; released on receipt they would land ahead of it. (e) A wreck at rest whose rows carry a
+// stale speed does not creep: continued along what its rows show, under 5 cm over a row's interval. (h) A wreck whose rows
+// carry no speed while it slides (pushed or settling) steps no more than (b): frozen by a cap at its row's speed, it
+// stood still and jumped. (g, reported) The own
+// player's kill keeps the newer frame's tick (the own feedback unlagged), so its blast may land up to an interval ahead.
+{
+  await ensureAuthorityFleet(['m1a1_abrams_hc']);
+  const spec = TANK_SPECS.m1a1_abrams_hc;
+  const TICK = 1000 / 60, ID = 5, ROW_EVERY = 9, OWD = 60, END = 900;
+  const pointsOf = (pose) => { const out = new Float64Array(DRAWN_POINTS * 3); drawnPoints(spec, { x: 0, y: 0, yaw: 0, pitch: 0, roll: 0, turretYaw: 0, gunPitch: 0, ...pose }, out); return out; };
+  /** `truth(tick)` -> { z, speed, destroyed }; the hull drives +z. `event`: the tick and position of a kill event. */
+  function drawStream(truth, { phase = 0, event = null, minDelay = 2, creepFromTick = 0 } = {}) {
+    const interp = new RemoteInterpolator({ snapshotIntervalMs: 50, minDelayIntervals: minDelay });
+    const queue = new ReliableEventQueue();
+    const arrivals = [];
+    let held = null;
+    for (let tick = 3; tick <= END; tick += 3) {
+      const rowTick = tick - ((tick + phase) % ROW_EVERY);
+      if (!held || held.tick !== rowTick) {
+        const t = truth(rowTick);
+        held = { ...zeroEntityRow(ID), tick: rowTick, z: quantizePosition(t.z), speed: quantizeVelocity(t.speed), hp: t.destroyed ? 0 : 1, maxHp: 1, flags: t.destroyed ? ENTITY_FLAGS.DESTROYED : 0 };
+      }
+      const f = frame(tick, [{ ...held, held: held.tick !== tick }]);
+      const eventHere = event && event.tick > tick - 3 && event.tick <= tick;
+      arrivals.push({ at: tick * TICK + OWD, frame: f, event: eventHere ? event : null });
+    }
+    const out = { worstStep: 0, earlyWreck: 0, creep: 0, fxGap: null, fxGapOnReceipt: null };
+    let last = null, firstWreckRowTime = null, received = null;
+    for (const { frame: f } of arrivals) { const row = f.entities[0]; if (row.flags & ENTITY_FLAGS.DESTROYED) { firstWreckRowTime = row.tick * TICK; break; } }
+    for (let k = 0; k <= END + 12; k++) {
+      const now = k * TICK;
+      while (arrivals.length && arrivals[0].at <= now) {
+        const { frame: f, event: e } = arrivals.shift();
+        interp.push(f, f.serverTimeMs, now, false);
+        if (e) { queue.push({ type: MESSAGE_TYPE.EVENT, tick: e.tick, events: [{ kind: 'tank_destroyed', payload: { id: 'x', killerId: e.killerId ?? 'other', z: e.z } }] }); received = e; }
+      }
+      const sample = interp.sample(now);
+      const entity = sample?.entities.find((entry) => entry.entityId === ID);
+      if (!entity) continue;
+      if (received && out.fxGapOnReceipt === null) out.fxGapOnReceipt = Math.abs(entity.z - received.z);
+      const released = [];
+      // as matchClient flushes: the newer frame's tick, the render time's own tick, the own player
+      queue.flush(sample.tick, released, Math.floor(sample.renderTick + 1e-6), 'me');
+      if (released.length && out.fxGap === null) out.fxGap = Math.abs(entity.z - released[0].payload.z);
+      if ((entity.flags & ENTITY_FLAGS.DESTROYED) && firstWreckRowTime !== null) out.earlyWreck = Math.max(out.earlyWreck, firstWreckRowTime - sample.renderTimeMs);
+      const tr = truth(sample.renderTimeMs / TICK);
+      const drawn = pointsOf({ z: entity.z }), true_ = pointsOf({ z: tr.z });
+      if (last) for (let o = 0; o < DRAWN_POINTS * 3; o += 3) {
+        out.worstStep = Math.max(out.worstStep, Math.hypot(drawn[o] - last.drawn[o] - (true_[o] - last.true_[o]), drawn[o + 1] - last.drawn[o + 1] - (true_[o + 1] - last.true_[o + 1]),
+          drawn[o + 2] - last.drawn[o + 2] - (true_[o + 2] - last.true_[o + 2])));
+      }
+      if (sample.renderTimeMs >= creepFromTick * TICK) out.creep = Math.max(out.creep, Math.abs(entity.z - tr.z));
+      last = { drawn, true_ };
+    }
+    return out;
+  }
+  const V = 15, DECEL = 20, D0 = 450;
+  // alive at 15 m/s until `at`, then a wreck sliding on at 20 m/s^2 of braking
+  const killed = (at) => (tick) => {
+    if (tick < at) return { z: V * tick / 60, speed: V, destroyed: false };
+    const s = Math.min((tick - at) / 60, V / DECEL);
+    return { z: V * at / 60 + V * s - DECEL * s * s / 2, speed: Math.max(0, V - DECEL * s), destroyed: true };
+  };
+  let a = { worstStep: 0, earlyWreck: -Infinity }, b = { worstStep: 0 }, d = 0, dReceipt = 0, g = 0;
+  for (let k = 1; k < ROW_EVERY; k++) for (const phase of [0, 4, 7]) {
+    const at = D0 + k;
+    const run = drawStream(killed(at), { phase });
+    a.worstStep = Math.max(a.worstStep, run.worstStep); a.earlyWreck = Math.max(a.earlyWreck, run.earlyWreck);
+    // (d) at the full soak's typical render delay (four intervals): what a viewer drawing 200 ms behind sees
+    const fx = drawStream(killed(at), { phase, minDelay: 4, event: { tick: at, z: killed(at)(at).z } });
+    d = Math.max(d, fx.fxGap); dReceipt = Math.max(dReceipt, fx.fxGapOnReceipt);
+    // (g) the own player's kill: its cause the own player, it keeps the newer frame's tick (the kill confirm unlagged)
+    g = Math.max(g, drawStream(killed(at), { phase, minDelay: 4, event: { tick: at, z: killed(at)(at).z, killerId: 'me' } }).fxGap);
+  }
+  // (b): a wreck already sliding (killed 200 ticks before rest), over every phase of its rows
+  for (const phase of [0, 2, 4, 6, 8]) b.worstStep = Math.max(b.worstStep, drawStream((tick) => { const t = killed(D0)(tick); return t; }, { phase }).worstStep);
+  // (h, part 4): a wreck sliding between its rows whose rows carry no speed (pushed or settling), over every phase
+  const h = { worstStep: 0 };
+  for (const phase of [0, 2, 4, 6, 8]) h.worstStep = Math.max(h.worstStep, drawStream((tick) => { const t = killed(D0)(tick); return { ...t, speed: t.destroyed ? 0 : t.speed }; }, { phase }).worstStep);
+  // (e): a wreck at rest whose rows still carry 3 m/s (a stale speed)
+  let e = 0;
+  for (const phase of [0, 3, 6]) e = Math.max(e, drawStream((tick) => ({ z: 20, speed: 3, destroyed: true }), { phase }).creep);
+  assert.ok(a.earlyWreck <= 0, `(a) a hull killed between its rows is never shown as its wreck before the wreck's row (${a.earlyWreck.toFixed(0)} ms early)`);
+  assert.ok(a.worstStep <= 0.5, `(a) nor drawn stepping past 0.5 m beyond its motion (${a.worstStep.toFixed(3)} m)`);
+  assert.ok(b.worstStep <= 0.5, `(b) a wreck sliding between its rows steps no more than 0.5 m past its motion (${b.worstStep.toFixed(3)} m)`);
+  assert.ok(d <= 0.5, `(d) the kill's effects land within 0.5 m of the hull as drawn (${d.toFixed(3)} m)`);
+  assert.ok(dReceipt > 0.5, `(d) control: released on receipt they would land ${dReceipt.toFixed(3)} m from it`);
+  assert.ok(e <= 0.05, `(e) a wreck at rest with a stale speed does not creep (${e.toFixed(3)} m)`);
+  // (i, part 4): a wreck at rest whose previous row is across a teleport (a respawn far off, then its death there): no
+  // speed on its rows, and the secant across the jump is no motion; measured once its wreck row is drawn
+  let iCreep = 0;
+  for (const phase of [0, 3, 6]) {
+    const jumped = (tick) => (tick < D0 ? { z: 0, speed: 0, destroyed: false } : { z: 100, speed: 0, destroyed: true });
+    // from the first wreck row's own time: the one whose previous row is across the jump
+    let firstWreck = D0; while ((firstWreck + phase) % ROW_EVERY !== 0) firstWreck++;
+    iCreep = Math.max(iCreep, drawStream(jumped, { phase, creepFromTick: firstWreck + 1 }).creep);
+  }
+  assert.ok(iCreep <= 0.05, `(i) a wreck whose previous row is across a teleport does not creep along that jump (${iCreep.toFixed(3)} m)`);
+  assert.ok(h.worstStep <= 0.5, `(h) a wreck sliding while its rows carry no speed steps no more than 0.5 m past its motion (${h.worstStep.toFixed(3)} m)`);
+  console.log(`mp interpolation: deaths between far rows: (a) the wreck at its row's time, worst step ${a.worstStep.toFixed(3)} m; (b) a sliding wreck ${b.worstStep.toFixed(3)} m; `
+    + `(d) the kill's effects ${d.toFixed(3)} m from the drawn hull (on receipt ${dReceipt.toFixed(3)} m); (e) a resting wreck creeps ${e.toFixed(3)} m; `
+    + `(g, reported) the own player's kill blast ${g.toFixed(3)} m from the hull it killed (a known limit: the own feedback unlagged); (h) a wreck sliding on rows with no speed ${h.worstStep.toFixed(3)} m; (i) a wreck across a teleport creeps ${iCreep.toFixed(3)} m`);
 }
 
 console.log('mp interpolation: v·dt steps at two intervals of delay, jitter/loss adaptation bounded at four, one-interval extrapolation cap, shortest-arc angles, teleports snap, hidden entities leave, monotone ground / ballistic air, shells + meta pass');

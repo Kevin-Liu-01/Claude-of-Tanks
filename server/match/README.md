@@ -142,10 +142,17 @@ no dropped snapshot or backpressure close, server tick p95 2.75 ms (p50 1.05),
 server RSS flat at 549 MB after forced GC, 14 departures without a stall, the
 killed creator's match running on, tick rate p05 59.7 Hz, 14.6 KB/s down and
 2.3 KB/s up per client, 588 rewound shots removing a 1.73 m mean reticle
-mismatch. The pose-continuity gate reads the soak process's own catch-ups on a
-loaded host (sampler excess 1.66 m from 403 underruns) beside the simulation's
-own 1.1 m/tick ram pushes; read it on a quiet host. The short in-process run
-(`--short`, the core receipt) passes every gate with 0.000 m sampler excess.
+mismatch. The short in-process run (`--short`, the core receipt) passes every
+gate with 0.000 m sampler excess.
+
+Until pose-continuity-280 the pose gate judged a copy of the sampler inside the
+soak, not the client's `RemoteInterpolator`. The copy read the rows the interest
+tiers hold over several snapshots as fresh poses and stepped its render clock by
+whole snapshot intervals. Its 1.66–2.7 m "sampler excess" and its "1.1 m/tick"
+of wire motion were the copy's: nine ticks of a held row's motion read as one
+frame's step. Load was not the cause; the same seed gave the same excess at load1
+33 and 12. The soak now presents through the shipping interpolator and measures
+each entity's wire motion between its own row ticks.
 
 ## Environment
 

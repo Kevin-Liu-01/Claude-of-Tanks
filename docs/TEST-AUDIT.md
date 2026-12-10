@@ -17,12 +17,12 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 |---|---:|---:|
 | KEEP | 2031 | 439.3 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 700 | 1255.9 |
+| MANUAL | 700 | 1256.7 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2732 | 1695.5 | 285.0 |
+| Before: every receipt (npm test without the tiers) | 2732 | 1696.3 | 285.1 |
 | After: the default tier | 2031 | 439.3 | 71.4 |
 
 Default tier: 25.9 % of the whole registry's CPU; 48.0 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.6 min pool, 18.6 min browser receipts.
@@ -37,7 +37,7 @@ Default tier: 25.9 % of the whole registry's CPU; 48.0 % of the 916 CPU-min the 
 | `sims` | 16 | 6.2 | drone, missile, escort and counter-drone scenario runs |
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
 | `fleet` | 66 | 290.1 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-crew-seats.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
-| `tanks` | 428 | 344.3 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
+| `tanks` | 428 | 345.1 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
 | `world` | 142 | 409.5 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
 | `ui` | 10 | 16.0 | heavy interface paint and layout sweeps |
 | `browser` | 5 | 26.9 | strenuous real-battle browser receipts (a GPU and the capture lock each) |
@@ -351,6 +351,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/eraCassetteSeatAnatomy.selftest.mjs` | 48 | MANUAL (tanks) | per-tank pin (challenger2e, ua_challenger2, challenger3, leo2a4_v, ...), 48 s: 279 (era-seat): the generated combat anatomy on the fleet's eraCluster ids, after the drawn-armour seat (eraCa | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/remoteGunFleet.selftest.mjs` | 48 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 48 s | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/vehicles/cnGunMantlet.selftest.mjs` | 47 | MANUAL (tanks) | per-tank pin (type59, t55a, ztz99_longwei, ztz85_iii), 47 s: 2026-10-28 (release 262 CN, the Type 59 / T-55A and Longwei rebuilds): each gun stays inside its mantlet at ev | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
+| `tools/crew-seat-fixpoint.selftest.mjs` | 46 | MANUAL (tanks) | per-tank pin (cv9040c), 46 s: seat-fixpoint-282: gen-crew-seats fits a tank from its own output until a pass reproduces its incumbent (crew- | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/abramsSourceXShoulderClosure.selftest.mjs` | 46 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 46 s | test:heavy -- fleet; test:recommend flags it when its inputs change |
 | `src/vehicles/profiles/bmptTerminator.selftest.mjs` | 46 | MANUAL (tanks) | per-tank pin (bmpt_terminator), 46 s: 267 (lane bmpt-family-267): the Ob'yekt 199 "Ramka" BMPT Terminator's native fixture (frame, tubes, crew, heig | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/fleetEraFinish.selftest.mjs` | 46 | MANUAL (fleet) | fleet: fleet-wide vehicle sweeps, 46 s | test:heavy -- fleet; test:recommend flags it when its inputs change |
@@ -850,7 +851,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/fx/fxClockStampCensusFull.selftest.mjs` | 1.4 | MANUAL (fx) | fx: the fx-clock stamp census whole, 1.4 s: 2026-11-02 audit U12 (round 5): the census whole, with the two houses' destruction the default receipt leaves | test:heavy -- fx; test:recommend flags it when its inputs change |
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
-| `tools/crew-seat-fixpoint.selftest.mjs` | n/a | MANUAL (tanks) | per-tank pin (cv9040c), n/a s: seat-fixpoint-282: gen-crew-seats fits a tank from its own output until a pass reproduces its incumbent (crew- | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 
 ## KEEP (2031)
 

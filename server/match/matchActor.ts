@@ -24,6 +24,8 @@ import { endingHoldExpired, matchRulesetFor, terrainVariantFor, type MatchRulese
 import { normalizeGameMode, type GameModeId } from '../../src/sim/matchModes.ts';
 import { SIM_DT } from '../../src/sim/movement.ts';
 import { applyAuthorityRow } from '../../src/mp/match/authorityRow.ts';
+import type { EntitySample } from '../../src/mp/match/rowPose.ts';
+import { createTankArmorPose } from '../../src/sim/poseHistory.ts';
 import { createDedicatedWorldCollision } from '../dedicatedWorldCollision.ts';
 import type { WorldKernelModule } from '../../src/world/wasmWorldKernels.ts';
 import {
@@ -43,7 +45,7 @@ import { MATCH_BUILD, compareMatchBuilds, matchBuildRefusalCode, matchBuildRefus
 import { captureEntityRow, captureMeta, captureViewerState, createEraIndexer } from './entityRows.ts';
 import {
   HOST_UPLINK_TARGET_BPS, INTEREST_ENGAGED_TICKS, INTEREST_NEAR_MISS_M, MAX_DEFERRED_STALENESS, beginSnapshot, createViewerInterest,
-  deferRow, engageEntity, mustRefreshRow, needsFreshRow, recordRow, rowStaleness, snapshotRowBudgetBytes, viewerTierFor,
+  deferRow, drawHorizonTicks, engageEntity, heldRowDiverged, mustRefreshRow, needsFreshRow, recordRow, rowStaleness, snapshotRowBudgetBytes, viewerTierFor,
 } from './interestTiers.ts';
 import type { InterestTier, ViewerInterest } from './interestTiers.ts';
 import { createSeatInputBuffer, type SeatInputBuffer } from './inputBuffer.ts';
@@ -189,6 +191,11 @@ export interface MatchActorOptions {
    */
   uplinkTargetBps?: number;
   /**
+   * (pose-continuity-282) Whether a held row whose drawn pose left the entity's is refreshed ahead of its cadence and
+   * the budget (interestTiers.ts heldRowDiverged; default true). false is the receipts' reverted room.
+   */
+  refreshDiverged?: boolean;
+  /**
    * How a viewer frame reads the authority: 'observe' (default; observeForViewer and snapshotMeta, mp-scale-251) or
    * 'snapshot' (the full viewer snapshot, its per-entity capture unused). The frames are the same bytes; receipts and
    * the scaling bench compare the two.
@@ -226,6 +233,10 @@ export interface InterestStats {
   population: [number, number, number];
   /** Due rows the snapshot budget held back a snapshot, cumulative (interestTiers.ts). */
   deferred: number;
+  /** Held rows refreshed before their cadence because the drawn pose left the entity's, cumulative (heldRowDiverged). */
+  diverged: number;
+  /** Those rows by the drawn point that moved most: hull corner, turret ring, muzzle (interestTiers.ts DRAWN_POINT_KINDS). */
+  divergedBy: [number, number, number];
 }
 
 export interface ActorClientStats {
@@ -505,6 +516,7 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
     roomId, mapId, seed, seats, bots = [], battleLimitS, world = 'dedicated', worldKernels = null,
     log = silentLogger, onVerdict, onStop, now = () => performance.now(), schedule, autoStart = true,
     endedLingerTicks, resume = null, build = MATCH_BUILD, profile, uplinkTargetBps = HOST_UPLINK_TARGET_BPS, frameView = 'observe',
+    refreshDiverged = true,
   } = options;
   if (!/^[a-zA-Z0-9_-]{1,48}$/.test(roomId)) throw new TypeError('roomId must be a safe id');
   if (resume && (!Number.isInteger(resume.tick) || resume.tick < 0 || !(resume.battleTimeMs >= 0) || !Number.isFinite(resume.battleTimeMs)
@@ -966,6 +978,16 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
     }
   }
 
+  /** (pose-continuity-282) An entity's true pose at a past tick from lag compensation's pose ring (no second history). */
+  const ringPose = createTankArmorPose();
+  function truePoseAt(entityId: number, tick: number, out: EntitySample): boolean {
+    if (!lagComp.history.rewind(entityId - 1, tick, ringPose)) return false;
+    out.x = ringPose.pos.x; out.y = ringPose.pos.y; out.z = ringPose.pos.z;
+    out.yaw = ringPose.yaw; out.pitch = ringPose.pitch; out.roll = ringPose.roll;
+    out.turretYaw = ringPose.turretYaw; out.gunPitch = ringPose.gunPitch;
+    return true;
+  }
+
   function rowFor(entity: AuthoritativeEntity, entityId: number, tick: number): EntityRow {
     if (rowCacheTick !== tick) { rowCache.clear(); rowCacheTick = tick; }
     let row = rowCache.get(entityId);
@@ -1060,6 +1082,8 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
     // the rows that must be fresh go first and spend the budget; the due mid and far rows queue for what is left
     let budget = blobBytes > 0 && rowBudgetBytes !== Infinity ? snapshotRowBudgetBytes(clients.size, snapshotHz, uplinkTargetBps, blobBytes) : rowBudgetBytes;
     let queued = 0;
+    // (pose-continuity-282) the latest point this viewer can draw a held row before the next refresh lands (interestTiers.ts)
+    const drawHorizon = drawHorizonTicks(snapshotEveryTicks, client.latency.owdMs, client.latency.interpDelayMs);
     for (const entity of viewEntities) {
       const entityId = entityIdOf.get(entity.id);
       if (entityId == null || entityByWireId.get(entityId) !== entity) continue;
@@ -1070,7 +1094,13 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
         const dz = entity.state.pos.z - vz;
         tier = viewerTierFor(interest, entityId, tick, dx * dx + dy * dy + dz * dz);
       }
-      if (!needsFreshRow(interest, entityId, tier, snapshotIndex)) {
+      const due = needsFreshRow(interest, entityId, tier, snapshotIndex);
+      // (pose-continuity-282) a held row whose drawn continuation has left the entity's pose is refreshed now, ahead of
+      // the budget (interestTiers.ts heldRowDiverged; the row capture is once per tick, shared by every viewer)
+      const crossed = refreshDiverged && tier > 0 && interest.rows[entityId] !== null
+        ? heldRowDiverged(interest, entityId, rowFor(entity, entityId, tick), tick, drawHorizon, entity.spec, truePoseAt) : -1;
+      const diverged = crossed >= 0;
+      if (!due && !diverged) {
         const held = interest.rows[entityId]!;
         recordRow(interest, entityId, tier, snapshotIndex, held, false);
         entities.push(held);
@@ -1078,8 +1108,9 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
       }
       const captured = rowFor(entity, entityId, tick);
       const staleness = budget === Infinity ? 0 : rowStaleness(interest, entityId, tier, snapshotIndex);
-      if (budget === Infinity || staleness >= MAX_DEFERRED_STALENESS || mustRefreshRow(interest, entityId, snapshotIndex, tick, entity === viewer)) {
+      if (budget === Infinity || staleness >= MAX_DEFERRED_STALENESS || diverged || mustRefreshRow(interest, entityId, snapshotIndex, tick, entity === viewer)) {
         if (budget !== Infinity) budget -= estimateEntityRowBytes(captured, interest.rows[entityId]);
+        if (diverged && !due) { interest.divergedRows++; interest.divergedBy[crossed]!++; }
         recordRow(interest, entityId, tier, snapshotIndex, captured, true);
         entities.push(captured);
         continue;
@@ -1406,13 +1437,13 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
       input: { refused: client.input.stats.farAhead, dry: client.input.stats.dry, longestDry: client.input.stats.longestDry },
       interest: {
         published: [...client.interest.published], held: client.interest.held, population: [...client.interest.population],
-        deferred: client.interest.deferredRows,
+        deferred: client.interest.deferredRows, diverged: client.interest.divergedRows, divergedBy: [...client.interest.divergedBy],
       },
     }));
   }
 
   function interestTotals(): InterestStats {
-    const totals: InterestStats = { published: [0, 0, 0], held: 0, population: [0, 0, 0], deferred: 0 };
+    const totals: InterestStats = { published: [0, 0, 0], held: 0, population: [0, 0, 0], deferred: 0, diverged: 0, divergedBy: [0, 0, 0] };
     for (const client of clients.keys()) {
       const interest = client.interest;
       for (let tier = 0; tier < 3; tier++) {
@@ -1421,6 +1452,8 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
       }
       totals.held += interest.held;
       totals.deferred += interest.deferredRows;
+      totals.diverged += interest.divergedRows;
+      for (let kind = 0; kind < 3; kind++) totals.divergedBy[kind] += interest.divergedBy[kind]!;
     }
     return totals;
   }

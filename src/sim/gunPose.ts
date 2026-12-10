@@ -42,6 +42,11 @@ const _unit = new Vector3(1, 1, 1);
 const _mouth: CannonMouth = { x: 0, y: 0 };
 const finite = (value: unknown, fallback: number): number => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
 
+/** The turret's pivot on the hull, the ring it turns on: the armour's, else 0.7 of the hull's height above its origin. */
+export function turretPivotOf(spec: GunPoseEntity['spec']): Triple | readonly number[] {
+  return spec.armor?.turretPivot || [0, spec.dims.heightM * 0.7, 0];
+}
+
 /**
  * The round's origin and bore (module scratch: copy before the next call). `cannonMuzzle` (round 8 Y1 s5-01) is the
  * gun's own mouth the round leaves (launcherPolicy.ts nextCannonMuzzle; -1 for a single bore): the origin moves to that
@@ -52,7 +57,7 @@ export function gunWorldPose(entity: GunPoseEntity, shellSpec?: DamageShellSpec,
   cannonMuzzle = -1): { muzzle: Vector3; direction: Vector3 } {
   const state = entity.state;
   const armor = entity.spec.armor || {};
-  const turretPivot = armor.turretPivot || [0, entity.spec.dims.heightM * 0.7, 0];
+  const turretPivot = turretPivotOf(entity.spec);
   const gunPivot = armor.gunPivot || [0, entity.spec.dims.heightM * 0.15, 0];
   const barrelM = Math.max(0.5, finite(armor.gunBarrel && armor.gunBarrel.lengthM, 3));
 

@@ -6,15 +6,19 @@
 // entity set is exactly the authority's visibility set for the viewer: a hidden enemy is never sent at any tier), a far
 // ally's shell landing beside the viewer putting it on the near tier for four seconds, and the actor's counters.
 import assert from 'node:assert/strict';
-import { CONTROL_FLAGS, MESSAGE_TYPE, NO_TICK, PROTOCOL_VERSION, TICK_HZ } from '../../src/mp/wire/constants.ts';
+import { CONTROL_FLAGS, ENTITY_FLAGS, MESSAGE_TYPE, NO_TICK, PROTOCOL_VERSION, TICK_HZ } from '../../src/mp/wire/constants.ts';
 import { applySnapshotPacket, decodeMessage, encodeMessage } from '../../src/mp/wire/codec.ts';
 import { quantizeAimDistance, quantizeAimPitch, quantizeAngle } from '../../src/mp/wire/quantize.ts';
 import { createLoopbackLink } from './link.ts';
 import { createMatchActor } from './matchActor.ts';
 import {
-  INTEREST_CADENCE, INTEREST_ENGAGED_TICKS, INTEREST_MID_M, INTEREST_NEAR_M, createViewerInterest, engageEntity, interestTierFor, needsFreshRow,
-  recordRow, refreshDue, viewerTierFor,
+  DIVERGENCE_DRAWN_M, DRAWN_POINT_KINDS, INTEREST_CADENCE, INTEREST_ENGAGED_TICKS, INTEREST_MID_M, INTEREST_NEAR_M, createViewerInterest,
+  drawHorizonTicks, engageEntity, heldRowDiverged, interestTierFor, needsFreshRow, recordRow, refreshDue, viewerTierFor,
 } from './interestTiers.ts';
+import { RemoteInterpolator } from '../../src/mp/match/interpolation.ts';
+import { quantizePosition, quantizeVelocity } from '../../src/mp/wire/quantize.ts';
+import { zeroEntityRow } from '../../src/mp/wire/index.ts';
+import { TANK_SPECS } from '../../src/vehicles/specs.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
 import { auxiliaryState } from '../../src/sim/auxiliarySystems.ts';
 
@@ -66,6 +70,51 @@ for (let index = 0; index < 30; index++) assert.equal(refreshDue(index, 7, 1), t
   assert.equal(interest.engagedUntil[0], 0, 'ids outside the roster are ignored');
 }
 console.log('interestTiers.selftest: radii, the phased cadences, fresh-row rules and engagement verified');
+
+// (pose-continuity-282) divergence: a held row is refreshed once what the client continues from it, at one snapshot
+// interval past the server's tick, has moved a drawn point of the hull (its box's corners, the turret ring, the muzzle)
+// more than 0.25 m from what it would continue from the row captured now
+{
+  assert.equal(DIVERGENCE_DRAWN_M, 0.25, 'the drawn-error threshold is the registered 0.25 m');
+  const spec = TANK_SPECS.m1a1_abrams_hc;
+  const ID = 7, V = 13, DEG = Math.PI / 180;
+  const row = (tick, { z = V * tick / 60, speed = V, yaw = 0, turretYaw = 0, pitch = 0, gunPitch = 0 } = {}) => ({ ...zeroEntityRow(ID), tick, z: quantizePosition(z),
+    speed: quantizeVelocity(speed), yaw: quantizeAngle(yaw), turretYaw: quantizeAngle(turretYaw), pitch: quantizeAngle(pitch), gunPitch: quantizeAngle(gunPitch), hp: 1, maxHp: 1 });
+  const holding = (previous, held) => { const interest = createViewerInterest(); recordRow(interest, ID, 2, 0, previous, true); recordRow(interest, ID, 2, 3, held, true); return interest; };
+  const kind = (crossed) => (crossed < 0 ? 'none' : DRAWN_POINT_KINDS[crossed]);
+  const interest = holding(row(91), row(100));
+  assert.equal(interest.previousRows[ID].tick, 91, 'the viewer keeps the row before the one it holds');
+  assert.equal(heldRowDiverged(interest, ID, row(103), 103, 3, spec), -1, 'a hull moving as its row says never diverges');
+  assert.equal(heldRowDiverged(interest, ID, row(106), 106, 3, spec), -1, 'nor further from its row');
+  assert.notEqual(heldRowDiverged(interest, ID, row(103, { z: V * 101 / 60, speed: 0 }), 103, 3, spec), -1, 'stopped dead a tick after its row: diverged');
+  assert.equal(heldRowDiverged(interest, ID, row(103, { z: V * 103 / 60 - 0.1 }), 103, 3, spec), -1, 'a tenth of a metre behind, still moving: within');
+  // angles count by how far they move what is drawn: a turn continued to the horizon swings the hull's far corners and its muzzle
+  assert.equal(kind(heldRowDiverged(interest, ID, row(103, { yaw: 4 * DEG }), 103, 3, spec)), 'muzzle', 'the hull turned 4 degrees (8 at the horizon): its muzzle swung furthest');
+  assert.equal(heldRowDiverged(interest, ID, row(103, { yaw: 0.5 * DEG }), 103, 3, spec), -1, 'half a degree (one at the horizon): within');
+  assert.equal(kind(heldRowDiverged(interest, ID, row(103, { turretYaw: 4 * DEG }), 103, 3, spec)), 'muzzle', 'the turret turned 4 degrees: the muzzle');
+  assert.equal(kind(heldRowDiverged(interest, ID, row(103, { gunPitch: 4 * DEG }), 103, 3, spec)), 'muzzle', 'the gun pitched 4 degrees: by the barrel\'s length');
+  assert.notEqual(heldRowDiverged(interest, ID, row(103, { pitch: 4 * DEG }), 103, 3, spec), -1, 'the hull pitched 4 degrees: by its length and its gun');
+  // the turret slewing at 60 deg/s (6 degrees a 6-tick interval, which the client continues for one interval) that stops dead
+  const slewing = holding(row(94, { speed: 0, z: 0 }), row(100, { speed: 0, z: 0, turretYaw: 6 * DEG }));
+  assert.equal(heldRowDiverged(slewing, ID, row(103, { speed: 0, z: 0, turretYaw: 9 * DEG }), 103, 3, spec), -1, 'a turret slewing as its rows say: no refresh');
+  assert.equal(kind(heldRowDiverged(slewing, ID, row(103, { speed: 0, z: 0, turretYaw: 6 * DEG }), 103, 3, spec)), 'muzzle', 'the slew stopped dead: diverged at the muzzle');
+  // (part 3) a wreck slides on along what its rows show (continueRowPose): sliding as they say, no refresh; stopped dead, one
+  const wreck = (tick, fields) => ({ ...row(tick, fields), hp: 0, flags: ENTITY_FLAGS.DESTROYED });
+  const sliding = holding(wreck(91), wreck(100));
+  assert.equal(heldRowDiverged(sliding, ID, wreck(103), 103, 3, spec), -1, 'a wreck sliding as its rows say: no refresh');
+  assert.notEqual(heldRowDiverged(sliding, ID, wreck(103, { z: V * 101 / 60, speed: 0 }), 103, 3, spec), -1, 'a sliding wreck stopped dead: refreshed like a hull');
+  assert.equal(heldRowDiverged(createViewerInterest(), ID, row(103), 103, 3, spec), -1, 'a viewer holding no row has nothing to diverge (it is sent fresh)');
+  // the draw horizon (iv): a snapshot interval, the viewer's one-way delay, less its reported render delay held to the
+  // interpolator's own range (2-4 intervals: 100-200 ms at 20 Hz), never past one extrapolation interval beyond the next frame
+  assert.ok(Math.abs(drawHorizonTicks(3, 60, 100) - (3 + (60 - 100) * 60 / 1000)) < 1e-9, 'an honest client at 100 ms');
+  assert.equal(drawHorizonTicks(3, 60, 0), drawHorizonTicks(3, 60, 100), 'reporting no delay counts as the shortest the interpolator draws at');
+  assert.equal(drawHorizonTicks(3, 60, 255), drawHorizonTicks(3, 60, 200), 'reporting more than any counts as the longest');
+  assert.ok(drawHorizonTicks(3, 60, 200) < drawHorizonTicks(3, 60, 100), 'a longer delay draws earlier: the shortest delay is the most a delay can ask for');
+  assert.equal(drawHorizonTicks(3, 10_000, 100), 6, 'however long the one-way delay, never past one extrapolation interval beyond the next frame');
+  assert.equal(drawHorizonTicks(3, Number.NaN, Number.NaN), drawHorizonTicks(3, 0, 100), 'garbage reads as nothing');
+  console.log('interestTiers.selftest: divergence is the drawn error at one interval past the tick (box corners, turret ring, muzzle; 0.25 m); a hull moving as its rows say never diverges');
+}
+
 
 // ------------------------------------------------------------ the actor: hulls at known distances from the viewer
 const TICK_MS = 1000 / 60;
@@ -173,8 +222,15 @@ const distinctTickGaps = (frames, entityId) => {
   }
   const midGaps = distinctTickGaps(frames, ids.p5);
   const farGaps = distinctTickGaps(frames, ids.p6);
-  assert.ok(midGaps.length >= 25 && midGaps.every((gap) => gap === 4), `the middle ally's samples are two snapshots apart (${[...new Set(midGaps)].join(',')})`);
-  assert.ok(farGaps.length >= 15 && farGaps.every((gap) => gap === 6), `the far ally's samples are three snapshots apart (${[...new Set(farGaps)].join(',')})`);
+  // (pose-continuity-282) never later than the tier's cadence; sooner only where the drawn pose left the hull's (its turret
+  // slewing to the aim, its pitch over the ground): an early refresh and the phased one after it, each counted as diverged
+  const p1Diverged = actor.clientStats().find((entry) => entry.playerId === 'p1').interest.diverged;
+  for (const [name, gaps, cadenceTicks] of [['middle', midGaps, 4], ['far', farGaps, 6]]) {
+    assert.ok(gaps.length >= (cadenceTicks === 4 ? 25 : 15) && gaps.every((gap) => gap <= cadenceTicks),
+      `the ${name} ally's samples are never more than its cadence (${cadenceTicks} ticks) apart (${[...new Set(gaps)].join(',')})`);
+    const early = gaps.filter((gap) => gap < cadenceTicks).length;
+    assert.ok(early <= 2 * p1Diverged, `the ${name} ally's early samples (${early}) are diverged refreshes (${p1Diverged} for p1) and the phased one after each`);
+  }
   const enemyFar = frames.filter((frame) => rowOf(frame, ids.p4)).length;
   console.log(`interestTiers.selftest: p1 sees own/near ally/near enemy every snapshot, the middle ally every second, the far ally every third; the far enemy at 420 m was visible in ${enemyFar} of ${frames.length} frames (the oracle's set every time)`);
   // the spectator has no hull to measure from: every moving entity fresh in every frame; the braking far enemy's row is
@@ -250,4 +306,82 @@ const distinctTickGaps = (frames, entityId) => {
 }
 actor.stop();
 await flush();
+
+// ------------------------------------------------------------ (pose-continuity-282) a far hull stopped dead between its rows, as drawn
+// The real actor, a battle in play (an enemy far off: one team alone ends the match, and an ended match records no
+// poses for the divergence check to read): p1 at the origin, its ally 400 m off driving +z at full throttle. Every viewer
+// acknowledges its snapshots 120 ms late, so the host measures the 60 ms one-way delay p1's client is fed at. One tick
+// after one of the ally's far rows it stops dead (planted: speed 0 and the position held). The host refreshes the ally's
+// row for p1 as diverged and p1's interpolator, fed the decoded frames 60 ms late and sampled every frame, never steps the
+// ally back past 0.3 m (reverted: about a metre). Beside p1, two clients that lie about their render delay, reporting
+// none (0 ms) and more than any (255 ms): neither earns more diverged rows than p1, an honest client at the shortest
+// delay the interpolator draws at (100 ms), the most a delay can ask for.
+{
+  let stopNowMs = 50_000;
+  const stopSeats = [
+    { seat: 0, playerId: 'v1', name: 'Viewer', team: 'alpha', specId: 'm1a1_abrams_hc', spawn: { x: 0, z: 0, yaw: 0 } },
+    { seat: 1, playerId: 'f1', name: 'Far', team: 'alpha', specId: 'm1a1_abrams_hc', spawn: { x: 400, z: 0, yaw: 0 } },
+    { seat: 2, playerId: 'l0', name: 'LiesLow', team: 'alpha', specId: 'm1a1_abrams_hc', spawn: { x: 0, z: 8, yaw: 0 } },
+    { seat: 3, playerId: 'l9', name: 'LiesHigh', team: 'alpha', specId: 'm1a1_abrams_hc', spawn: { x: 0, z: -8, yaw: 0 } },
+    { seat: 4, playerId: 'e1', name: 'Enemy', team: 'bravo', specId: 't90am', spawn: { x: -450, z: 450, yaw: 0 } },
+  ];
+  const stopActor = createMatchActor({ roomId: 'room-stop', mapId: 'verdant', seed: 78, countdownS: 0, world: 'terrain', now: () => stopNowMs, schedule, seats: stopSeats });
+  const v1 = createHeadlessClient(stopActor, 0, 'v1', 'alpha');
+  const f1 = createHeadlessClient(stopActor, 1, 'f1', 'alpha');
+  const l0 = createHeadlessClient(stopActor, 2, 'l0', 'alpha');
+  const l9 = createHeadlessClient(stopActor, 3, 'l9', 'alpha');
+  const e1 = createHeadlessClient(stopActor, 4, 'e1', 'bravo');
+  const farId = stopActor.wireIdOf('f1');
+  const farEntity = stopActor.authority.entityById.get('f1');
+  const snapshotTicks = 60 / stopActor.stats().snapshotHz;
+  // the newest snapshot a client received at least 7 ticks (about 120 ms) ago: what it acknowledges now
+  const lateAck = (client) => { for (let i = client.frames.length - 1; i >= 0; i--) if (client.frames[i].tick <= stopActor.tick - 7) return client.frames[i].tick; return NO_TICK; };
+  let stopAt = null;
+  let stopPos = null;
+  for (let n = 0; n < 480; n++) {
+    stopNowMs += TICK_MS;
+    const tick = stopActor.tick + 1;
+    const stopped = stopAt !== null && tick > stopAt;
+    for (const [client, delay] of [[v1, 100], [l0, 0], [l9, 255], [e1, 100]]) {
+      client.send({ type: MESSAGE_TYPE.INPUT, clientTick: tick + 2, snapshotAckTick: lateAck(client), interpDelayMs: delay, controls: [control({ flags: CONTROL_FLAGS.BRAKE })] });
+    }
+    f1.send({ type: MESSAGE_TYPE.INPUT, clientTick: tick + 2, snapshotAckTick: lateAck(f1), interpDelayMs: 100,
+      controls: [control(stopped ? { flags: CONTROL_FLAGS.BRAKE } : { throttle: 127 })] });
+    stopActor.advance(stopNowMs);
+    if (stopAt === null && stopActor.tick >= 360 && farEntity.state.speed > 8) {
+      const last = rowOf(v1.frames.at(-1) ?? { entities: [] }, farId);
+      // one tick after a far row of the ally's reached p1
+      if (last && last.tick === stopActor.tick - 1 && stopActor.tick % snapshotTicks === 1) { stopAt = stopActor.tick; stopPos = farEntity.state.pos.clone(); }
+    }
+    if (stopAt !== null && stopActor.tick >= stopAt) { farEntity.state.speed = 0; farEntity.state.pos.copy(stopPos); }
+    await flush();
+  }
+  assert.equal(stopActor.stats().phase, 'playing', 'the battle is still in play');
+  assert.ok(stopAt !== null, 'the ally stopped dead one tick after one of its far rows');
+  const v1Stats = stopActor.clientStats().find((entry) => entry.playerId === 'v1');
+  assert.ok(Math.abs(v1Stats.rttMs - 120) <= 20, `the host measures p1's 120 ms round trip (${v1Stats.rttMs.toFixed(0)} ms)`);
+  // p1's client: the frames 60 ms late, sampled every 60 Hz frame of the server's clock
+  const interp = new RemoteInterpolator({ snapshotIntervalMs: snapshotTicks * TICK_MS });
+  const arrivals = v1.frames.map((frame) => ({ at: frame.serverTimeMs + 60, frame }));
+  let previous = null, back = 0;
+  const startMs = arrivals[0].frame.serverTimeMs;
+  for (let at = startMs; at <= arrivals.at(-1).at; at += TICK_MS) {
+    while (arrivals.length && arrivals[0].at <= at) { const { frame } = arrivals.shift(); interp.push(frame, frame.serverTimeMs, at, false); }
+    const entity = interp.sample(at)?.entities.find((entry) => entry.entityId === farId);
+    if (!entity) continue;
+    if (previous && previous.speed > 0.5) back = Math.max(back, -((entity.x - previous.x) * previous.vx + (entity.z - previous.z) * previous.vz) / previous.speed);
+    previous = { x: entity.x, z: entity.z, vx: entity.vx, vz: entity.vz, speed: Math.hypot(entity.vx, entity.vz) };
+  }
+  assert.ok(back <= 0.3, `p1 never draws the stopped ally stepping back past 0.3 m (${back.toFixed(3)} m)`);
+  const diverged = (playerId) => stopActor.clientStats().find((entry) => entry.playerId === playerId).interest.diverged;
+  assert.ok(diverged('v1') >= 1, `the host refreshed a diverged row for p1 (${diverged('v1')})`);
+  // the lying delays: held to the interpolator's range, they earn no more than the honest shortest delay
+  assert.ok(diverged('l0') <= diverged('v1'), `a client reporting no render delay earns no more diverged rows than an honest one at 100 ms (${diverged('l0')} vs ${diverged('v1')})`);
+  assert.ok(diverged('l9') <= diverged('v1'), `nor one reporting 255 ms (${diverged('l9')} vs ${diverged('v1')})`);
+  const counts = ['v1', 'l0', 'l9'].map(diverged);
+  stopActor.stop();
+  await flush();
+  console.log(`interestTiers.selftest: the far ally stopped dead at tick ${stopAt} was drawn stepping back at most ${back.toFixed(3)} m (${counts[0]} diverged rows for p1); `
+    + `lying delays 0 and 255 ms earned ${counts[1]} and ${counts[2]}`);
+}
 console.log('interestTiers.selftest: tiers, cadences, the spotting invariant, spectators, engagement and counters verified on the real actor');

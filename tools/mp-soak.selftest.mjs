@@ -35,6 +35,26 @@ const starvedVerdict = (what, output) => {
 assert.match(readFileSync(script, 'utf8'), /^import \{ MAX_LEAD_TICKS \} from '\.\.\/server\/match\/inputBuffer\.ts';$/m,
   'mp-soak reads the server\'s input-ring horizon');
 
+// (pose-continuity-280) the pose gate judges what ships: the soak presents remote entities through the client's own
+// interpolator, fed and sampled as matchClient.ts does, and keeps no sampler of its own (its copy read held rows as fresh
+// poses and stepped its render clock by whole intervals: the 2.7 m the full soak reported was the copy's). The check is
+// shown to fail on the copy's two marks planted back into the source.
+function presentsWithShippingSampler(source) {
+  const missing = [];
+  if (!/^import \{ RemoteInterpolator \} from '\.\.\/src\/mp\/match\/interpolation\.ts';$/m.test(source)) missing.push('imports the shipping RemoteInterpolator');
+  if (!/client\.interpolator\.sample\(client\.serverClock\.serverNow\(/.test(source)) missing.push('samples it at the server time');
+  if (!/target\.interpolator\.push\(/.test(source)) missing.push('feeds it every new frame');
+  if (/\brenderTick\b/.test(source)) missing.push('keeps no render clock of its own (renderTick)');
+  if (/\(next\.x - row\.x\) \* t/.test(source)) missing.push('blends no frame pair of its own');
+  return missing;
+}
+const soakSource = readFileSync(script, 'utf8');
+assert.deepEqual(presentsWithShippingSampler(soakSource), [], 'mp-soak presents through the shipping interpolator');
+assert.ok(presentsWithShippingSampler(soakSource.replace("import { RemoteInterpolator } from '../src/mp/match/interpolation.ts';\n", '')).length,
+  'control: the check fails without the shipping import');
+assert.ok(presentsWithShippingSampler(`${soakSource}\nconst renderTick = serverTickNow() - 2 * intervalTicks;\n`).length, 'control: the check fails on a render clock of its own');
+assert.ok(presentsWithShippingSampler(`${soakSource}\nconst x = dequantizePosition(row.x + (next.x - row.x) * t);\n`).length, 'control: the check fails on a frame-pair blend of its own');
+
 const main = await soak(['--plant-stall', '--plant-late-input', '--plant-late-ack']);
 assert.doesNotMatch(main.output, /\[mp-soak\] FAILED/, 'no soak gate failed');
 assert.match(main.output, /welcomed\+spawned\s+PASS/);
