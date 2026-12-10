@@ -6,7 +6,7 @@
 // or with any file outside its family's header. History: per-file routes ahead of the filesystem handle 2026-09-25 to 281.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
@@ -18,9 +18,11 @@ const DEFAULT_CACHE_CONTROL = 'public, max-age=0, must-revalidate';
 const root = mkdtempSync(join(tmpdir(), 'cot-vercel-output-'));
 const output = join(root, 'output');
 const staticDir = join(output, 'static');
+const written = new Set();
 const write = (file, bytes = 'bytes') => {
   mkdirSync(dirname(join(staticDir, file)), { recursive: true });
   writeFileSync(join(staticDir, file), bytes);
+  written.add(`/${file}`);
 };
 const hashed = ['main-BH4OBsnX.js', 'index-abc12345.css', 'tankThumbs-w0SiTs32.js', 'nested/part-Zz9_-Ab1.js', 'type90X-k2BRO2jE.js'];
 for (const file of [...hashed, 'readme.txt', 'plate.png', 'main-short.js', 'index-abcdefghi.css']) write(`assets/${file}`, '/* bytes */');
@@ -33,8 +35,8 @@ for (const file of ['index.html', 'home.html', '404.html', 'maps/verdant-a1b2c3d
   'fonts/ABCMonumentGrotesk-Bold.woff2', 'fonts/inter/Inter.woff2', 'fonts/inter/OFL.txt', 'audio/shot.ogg', 'audio/voice/ru/ack_01.WEBM',
   'minimaps/verdant.webp', 'media/hero.mp4', 'brand/og-image.png', 'media/site50-r14/archive.json', 'media/site50-r14/stills/s01.webp',
   'icons/hero/hero-cards.json', 'field-guide/manifest.json', 'brand/notes.txt']) write(file);
-const staticPaths = () => readdirSync(staticDir, { recursive: true }).map(String)
-  .filter((path) => statSync(join(staticDir, path)).isFile()).map((path) => `/${path.split('\\').join('/')}`).sort();
+/** The output's files as URL paths: the fixture's own list (the CLI's --check walks the directory itself). */
+const staticPaths = () => [...written].sort();
 
 /** The route table `vercel build` (CLI 58) writes for this project, shortened: the vercel.json redirects and headers, the
  * filesystem phase with its check rewrites and the /api 404, then the error and miss phases. */
