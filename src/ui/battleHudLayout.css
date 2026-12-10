@@ -897,8 +897,9 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:i
    (battleHudLayout.ts, touchThumbZones.ts). The tray opens and folds as the toolbar does (touchControls.ts), and its tiles
    show at their open seats only while it is open. */
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short'])[data-cot-speedometer-off] .cot-drive{visibility:hidden}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .quick.tray:not([hidden]){display:flex;position:absolute;left:calc(var(--hud-fold-x) - var(--edge-tile,52px) / 2);
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .quick.tray{position:absolute;left:calc(var(--hud-fold-x) - var(--edge-tile,52px) / 2);
   top:calc(var(--hud-fold-y) - var(--edge-tile,52px) / 2);width:var(--edge-tile,52px);height:var(--edge-tile,52px)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .quick.tray:not([hidden]){display:flex}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .quick.tray[aria-expanded='true']{color:var(--accent-hi)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']):not(.cot-tray-open) :is(.cot-con,.cot-vehicle-controls>button)[data-tray]{visibility:hidden}
 /* turbo-spin-275: Turbo and the air spin take the seats after the jump's, on the right thumb's arc since

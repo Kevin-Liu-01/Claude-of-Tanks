@@ -508,14 +508,16 @@ try {
       return element(rect, {children, childElementCount: children.length}); };
     const nodes = Object.fromEntries(Object.entries(rects).map(([selector, rect]) => [selector, element(rect)]));
     const tiles = Array.from({ length: controls }, () => ({ classList: { contains: () => false }, checkVisibility: () => true,
-      hasAttribute: () => false, removeAttribute() {}, setAttribute() {}, dataset: {}, style: { getPropertyValue: () => '', setProperty() {} } }));
+      hasAttribute: () => false, removeAttribute() {}, setAttribute() {}, toggleAttribute() {}, dataset: {},
+      getBoundingClientRect: () => box(0, 0, 0, 0), style: { getPropertyValue: () => '', setProperty() {} } }));
     if (smoke && tiles.length) tiles[0].dataset = { control: 'smoke' };
     nodes['.cot-vehicle-controls'] = element(rects['.cot-vehicle-controls'], {scrollWidth: rowWidth - 2, children: tiles,
       childElementCount: tiles.length});
     if (rects['.cot-cons']) {
       // (mobile-controls-283: each item takes its seat on the left thumb's arc as inline custom properties)
       const cells = Array.from({ length: items }, () => { const props = new Map();
-        return { checkVisibility: () => true, style: { getPropertyValue: (k) => props.get(k) ?? '', setProperty: (k, v) => props.set(k, v) } }; });
+        return { checkVisibility: () => true, hasAttribute: () => false, toggleAttribute() {}, removeAttribute() {},
+          style: { getPropertyValue: (k) => props.get(k) ?? '', setProperty: (k, v) => props.set(k, v) } }; });
       nodes['.cot-cons'] = element(rects['.cot-cons'], { children: cells, childElementCount: cells.length });
     }
     const kills = {'.cot-kill-lane.l': lane(box(0,84,0,171)), '.cot-kill-lane.r': lane(box(0,84,219,390))};
@@ -610,7 +612,12 @@ try {
     assert.ok(smoked.px('smoke-x') + 26 <= 195 && smoked.px('smoke-y') + 26 <= 702,
       `390x844 phone: the smoke on the left thumb's arc, over the stick (${smoked.px('smoke-x')}, ${smoked.px('smoke-y')})`);
     assert.ok(Number.isNaN(smoked.px('jump-x')), '390x844 phone: a kit with no jump seats none');
-    assert.ok(smoked.px('drive-bottom') >= 844 - smoked.px('smoke-y') + 26, '390x844 phone: the speedometer stands over the left arc');
+    // (mobile-hpbars-284: the speedometer keeps its own place and the arc goes round it, or it leaves; never lifted over
+    // the arc into the sight's strip, where it took the near ally's hull bar seat)
+    assert.ok(Number.isNaN(smoked.px('drive-bottom')), '390x844 phone: the speedometer is never lifted');
+    const sx = smoked.px('smoke-x'), sy = smoked.px('smoke-y');
+    assert.ok(sx - 26 >= 92 || sx + 26 <= 14 || sy - 26 >= 678 || sy + 26 <= 600,
+      `390x844 phone: the smoke clear of the speedometer at its own place (${sx}, ${sy})`);
     // an 844x390 landscape phone: the systems, 44 px tiles, stand on FIRE under the menu: four rows fit, so the four left
     // when the smoke takes its left seat stand one column, never paged; the side lanes stand beside the sections, inset by
     // their widths

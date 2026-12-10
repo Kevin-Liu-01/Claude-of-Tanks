@@ -617,6 +617,8 @@ export function installBattleHudLayout(root: HTMLElement): void {
    *  its own size for the window and step `key`, read while no yield caps it, and the side the plan gave it last pass,
    *  which the next pass's `--hud-map-max` applies (null: no yield). */
   let thumbMap: { key: string; box: { left: number; top: number; right: number; bottom: number }; side: number | null } | null = null;
+  /** Whether a survival tile stands folded in the tray (data-tray), for a layout without the thumb zones to unfold. */
+  let trayFolded = false;
   /** Where the systems stood when the thumb zones last planned the open tray round them. */
   let thumbSystemsKey = '';
   /** The window and map step a yield belongs to: another one reads the map at its own size again. */
@@ -1628,6 +1630,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
         const seatOf = (i: number) => zones.survival[i] ?? zones.trayOpen[i - zones.survival.length] ?? null;
         const survivalNodes = smokeShown && smoke ? [...itemNodes, smoke] : itemNodes;
         survivalNodes.forEach((node, i) => { if (node.hasAttribute('data-tray') !== i >= zones.survival.length) node.toggleAttribute('data-tray', i >= zones.survival.length); });
+        trayFolded = survivalNodes.length > zones.survival.length;
         itemNodes.forEach((node, i) => { const c = seatOf(i); setStyle(node, '--hud-seat-x', c ? `${Math.round(c.x)}px` : '');
           setStyle(node, '--hud-seat-y', c ? `${Math.round(c.y)}px` : ''); });
         at('smoke', smokeShown ? seatOf(itemNodes.length) : null);
@@ -1680,7 +1683,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
     if (document.body.hasAttribute('data-cot-speedometer-off') !== gaugeOff) document.body.toggleAttribute('data-cot-speedometer-off', gaugeOff);
     const trayButton = hudQuery<HTMLButtonElement>('.cot-touch .quick.tray');
     if (trayButton && trayButton.hidden === trayShown) trayButton.hidden = !trayShown;
-    if (!thumbZones) for (const node of hudQueryAll('[data-tray]')) node.removeAttribute('data-tray');
+    if (!thumbZones && trayFolded) { for (const node of hudQueryAll('[data-tray]')) node.removeAttribute('data-tray'); trayFolded = false; }
     if (!thumbZones && thumbMap) { thumbMap = null; planInputs = true; schedule(); }
     // ... and the event lane's one seat under it (guidancePlan.ts eventSeat), clear of the battle sight's ring at full bloom,
     // raised or not, and the fixed instruments: the detection plans round it; a view's furniture (the scope's circle and
