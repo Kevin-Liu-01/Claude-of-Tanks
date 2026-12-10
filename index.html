@@ -50,9 +50,9 @@
     "@graph": [
       {
         "@type": "Person",
-        "@id": "https://cot.kevinliu.studio/#creator",
-        "name": "Kevin B. Liu",
-        "url": "https://github.com/Kevin-Liu-01"
+        "@id": "https://www.kevinliu.studio/#kevin",
+        "name": "Kevin Liu", "alternateName": "Kevin B. Liu",
+        "url": "https://www.kevinliu.studio", "sameAs": ["https://github.com/Kevin-Liu-01", "https://x.com/kevskgs", "https://www.linkedin.com/in/kevin-liu-princeton"]
       },
       {
         "@type": "WebSite",
@@ -61,7 +61,7 @@
         "url": "https://cot.kevinliu.studio/",
         "description": "Official website, playable browser game, Tank Gallery, Scene Studio, and technical documentation for Claude of Tanks.",
         "inLanguage": "en-US",
-        "publisher": { "@id": "https://cot.kevinliu.studio/#creator" }
+        "publisher": { "@id": "https://www.kevinliu.studio/#kevin" }, "author": { "@id": "https://www.kevinliu.studio/#kevin" }, "creator": { "@id": "https://www.kevinliu.studio/#kevin" }
       },
       {
         "@type": "VideoGame",
@@ -69,8 +69,8 @@
         "name": "Claude of Tanks",
         "url": "https://cot.kevinliu.studio/",
         "mainEntityOfPage": { "@id": "https://cot.kevinliu.studio/#website" },
-        "creator": { "@id": "https://cot.kevinliu.studio/#creator" },
-        "copyrightHolder": { "@id": "https://cot.kevinliu.studio/#creator" },
+        "creator": { "@id": "https://www.kevinliu.studio/#kevin" },
+        "copyrightHolder": { "@id": "https://www.kevinliu.studio/#kevin" },
         "image": "https://cot.kevinliu.studio/brand/og-r2/game.jpg",
         "description": "{{COT_PRODUCT_DESCRIPTION}}",
         "genre": ["Vehicular combat", "Simulation", "Action"],
@@ -471,7 +471,7 @@
     .cot-credits-copy{min-width:0;padding:32px;text-align:left}
     /* the close button's corner: the title and any copy line beside it wrap short of it; lines below run to the edge */
     .cot-credits-copy::before{content:"";float:right;width:44px;height:44px;margin-left:var(--s3)}
-    .cot-credits h2{margin:0 0 var(--s5);font:700 38px/1.06 var(--font-ui);letter-spacing:var(--track-title);text-box:trim-both cap alphabetic}
+    .cot-credits h2{margin:0 0 var(--s5);font:700 38px/1.06 var(--font-ui);letter-spacing:var(--track-title);text-box:trim-both cap alphabetic} .cot-credits h2 a{color:inherit;text-decoration:none} .cot-credits h2 a:hover{text-decoration:underline;text-underline-offset:.12em}
     .cot-credits p{margin:0 0 var(--s4);color:var(--ink-2);font:400 max(14px,var(--fs-14))/1.75 var(--font-body);text-wrap:wrap}
     /* zh: a line breaks between any two characters, never before closing or after opening punctuation */
     .cot-credits p:lang(zh-CN){line-break:strict;text-spacing-trim:trim-both}
@@ -1282,7 +1282,7 @@
         <img class="cot-credits-portrait" src="/brand/kevin-liu.jpg" width="460" height="460" alt="Kevin B. Liu" data-i18n-alt="credits.portraitAlt" loading="lazy" decoding="async" />
       </figure>
       <div class="cot-credits-copy">
-        <h2 id="cot-credits-title">Kevin B. Liu</h2>
+        <h2 id="cot-credits-title"><a href="https://www.kevinliu.studio">Kevin B. Liu</a></h2>
         <p data-i18n="credits.body1">I designed and built Claude of Tanks as an experiment in how far one person can take an original browser game with persistent agent collaboration. Claude and Codex were development tools, not co-authors.</p>
         <p data-i18n="credits.body2">The vehicles, simulation, combat systems, interface, performance work, testing, documentation, and production pipeline were built end to end in a sustained workflow of many Claude and Codex agents. Every selectable tank is original procedural model work by Kevin B. Liu.</p>
         <div class="cot-credits-actions">
