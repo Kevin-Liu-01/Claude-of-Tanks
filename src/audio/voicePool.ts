@@ -94,6 +94,8 @@ export interface VoicePool {
   prune(now: number): void;
   readonly active: readonly ActiveVoice[];
   readonly log: readonly SfxLogEntry[];
+  /** (sfx-coverage-283) the last asks the pool turned down and why: a receipt names a silent moment's cause */
+  readonly refused: readonly { n: string; why: string; t: number }[];
   readonly culled: number;
 }
 
@@ -102,8 +104,15 @@ export function createVoicePool({ mixer, library, random, budget, reverb }: Voic
   const voices: ActiveVoice[] = [];
   const lastStart = new Map<string, number>();
   const log: SfxLogEntry[] = [];
+  const refused: { n: string; why: string; t: number }[] = [];
   let seq = 0;
   let culled = 0;
+  const refuse = (id: string, why: string, cull = true): null => {
+    if (cull) culled++;
+    refused.push({ n: id, why, t: +ctx.currentTime.toFixed(3) });
+    if (refused.length > 128) refused.shift();
+    return null;
+  };
   const frame: ListenerFrame = { x: 0, y: 0, z: 0, fx: 0, fz: 1 };
   const rel: RelativePosition = { right: 0, up: 0, ahead: 0, distance: 0 };
   let atmosphere: AtmosphereProfile = ATMOSPHERES.earth;
@@ -154,7 +163,7 @@ export function createVoicePool({ mixer, library, random, budget, reverb }: Voic
 
   function play(id: string, options: PlayOptions = {}): ActiveVoice | null {
     const record = library.record(id);
-    if (!record && !options.buffer) return null;
+    if (!record && !options.buffer) return refuse(id, 'unknown', false);
     const cue = cueProfile(id, record?.g ?? 'impacts');
     const base = options.focus
       ? { ...cue, refM: cue.refM * OWN_HIT_FOCUS.refScale, rolloff: Math.min(cue.rolloff, OWN_HIT_FOCUS.maxRolloff), maxM: Math.max(cue.maxM, OWN_HIT_FOCUS.minRangeM), priority: Math.max(cue.priority, OWN_HIT_FOCUS.priority) }
@@ -164,9 +173,9 @@ export function createVoicePool({ mixer, library, random, budget, reverb }: Voic
     const priority = options.priority ?? base.priority;
     const now = ctx.currentTime;
     const previous = lastStart.get(id);
-    if (!options.toggle && previous != null && now - previous < base.cooldownS) return null;
+    if (!options.toggle && previous != null && now - previous < base.cooldownS) return refuse(id, 'cooldown', false);
     const buffer = options.buffer ?? library.pick(id, random);
-    if (!buffer) return null;
+    if (!buffer) return refuse(id, 'undecoded', false);
 
     let levelDb = base.gainDb + (options.gainDb ?? 0);
     let delay = Math.max(0, options.delayS ?? 0);
@@ -176,10 +185,10 @@ export function createVoicePool({ mixer, library, random, budget, reverb }: Voic
     let send = options.send ?? base.send;
     if (space === 'world' && options.x != null && options.z != null) {
       // A non-finite emitter (a NaN pose upstream) would carry NaN into the AudioParams below, which throw.
-      if (!Number.isFinite(options.x) || !Number.isFinite(options.z) || (options.y != null && !Number.isFinite(options.y))) { culled++; return null; }
+      if (!Number.isFinite(options.x) || !Number.isFinite(options.z) || (options.y != null && !Number.isFinite(options.y))) return refuse(id, 'pose');
       toListenerFrame(frame, options.x, options.y ?? frame.y, options.z, rel);
       distance = rel.distance;
-      if (distance > base.maxM) { culled++; return null; }
+      if (distance > base.maxM) return refuse(id, 'range');
       const attenuation = distanceAttenuationDb(distance, base.refM, base.rolloff) + atmosphere.transmissionDb;
       levelDb += attenuation;
       const occluded = occlusion ? occlusion(options.x, options.y ?? frame.y, options.z) : 0;
@@ -187,13 +196,13 @@ export function createVoicePool({ mixer, library, random, budget, reverb }: Voic
         levelDb -= 9 * occluded;
         cutoff = Math.min(cutoff, 20000 * Math.pow(0.06, occluded));
       }
-      if (levelDb < -72) { culled++; return null; }
+      if (levelDb < -72) return refuse(id, 'quiet');
       const loud = (options.loudDb ?? base.loudDb) + (options.gainDb ?? 0) + attenuation - 9 * occluded;
       const hdrBus = WORLD_BUSES.has(bus) || bus === 'own' || bus === 'ownCombat';
       if (hdrBus) {
         // The HDR window trims what falls well below the loudest recent event; the loudest plays in full.
         const trim = mixer.admit(loud, priority, options.drivesWindow ?? true);
-        if (trim == null) { culled++; return null; }
+        if (trim == null) return refuse(id, 'hdr');
         levelDb += trim;
       }
       if (options.propagate !== false) delay += propagationDelayS(distance, atmosphere);
@@ -207,8 +216,8 @@ export function createVoicePool({ mixer, library, random, budget, reverb }: Voic
     const [lo, hi] = base.pitch;
     const rate = (options.rate ?? 1) * (lo + (hi - lo) * random());
     // AudioParam setters throw on NaN/Infinity: drop the cue rather than the frame.
-    if (!Number.isFinite(levelDb) || !Number.isFinite(delay) || !Number.isFinite(cutoff) || !Number.isFinite(pan) || !Number.isFinite(send) || !Number.isFinite(rate) || rate <= 0) { culled++; return null; }
-    if (!makeRoom(id, base, priority, now)) { culled++; return null; }
+    if (!Number.isFinite(levelDb) || !Number.isFinite(delay) || !Number.isFinite(cutoff) || !Number.isFinite(pan) || !Number.isFinite(send) || !Number.isFinite(rate) || rate <= 0) return refuse(id, 'nan');
+    if (!makeRoom(id, base, priority, now)) return refuse(id, 'budget');
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -314,6 +323,7 @@ export function createVoicePool({ mixer, library, random, budget, reverb }: Voic
     prune,
     get active() { return voices; },
     get log() { return log; },
+    get refused() { return refused; },
     get culled() { return culled; },
   };
 }

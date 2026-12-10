@@ -471,6 +471,9 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
     // result instead of the raw 1/2/3 request so two-shell vehicles cannot
     // publish an impossible slot that the ammo guard will hold at zero.
     player.input.shellSlot = player.combat.shellSlot;
+    // (sfx-coverage-283) the pick the rules accepted, for its sound: the loader's work and its call (the audio had heard only
+    // the missile toggle and a rack run dry; the HUD and the tutorial keep their own events)
+    if (player.combat.shellSlot !== current) bus.emit('ui:shellSelected', { slot: player.combat.shellSlot });
   });
 
   listen('ui:magazineReload', () => {
@@ -542,6 +545,12 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
       if (!player) return;
       // one control seat (above): the drone's press takes the seat from the binoculars, which come down first
       if (action === 'drone' && strikeView.open) setStrikeView(false);
+      // (sfx-coverage-283) smoke with no salvo ready is refused, not a click into nothing
+      const aux = player.combat.auxiliary as { smokeCharges?: number; smokeReadyAt?: number } | null | undefined;
+      if (action === 'smoke' && aux && ((aux.smokeCharges ?? 1) <= 0 || (aux.smokeReadyAt ?? 0) > game.timeS)) {
+        bus.emit('ui:actionRefused', { action });
+        return;
+      }
       if (network.isActive()) network.queueAction(action);
       else {
         let pending=player.input.auxiliaryBits||0;
@@ -563,7 +572,8 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
     // the action step's own rule (sim/modeMoves.ts pressSelfRight): in a mode with the air spin a hull in flight flips or
     // rolls (turbo-spin-275); else the self-right, and where the ruleset allows it the jump (owner 2026-09-16, Turbo Ball)
     const did = rules.pressSelfRight(player as unknown as Parameters<ActionRules['pressSelfRight']>[0], game.timeS);
-    if (!did) return;
+    // (sfx-coverage-283) a press the rules refused is heard as refused, never as nothing
+    if (!did) { bus.emit('ui:actionRefused', { action: 'selfRight' }); return; }
     if (did === 'spin') bus.emit('tank:airSpin', { id: player.id, readyS: player.modeAirSpin?.cooldownS ?? 0 });
     else bus.emit(did === 'jump' ? 'tank:jump' : 'tank:selfRight', { id: player.id });
     bus.emit('ui:click', {});
@@ -572,14 +582,14 @@ export function createPlayerBattleActions<TEntity extends BattleActionEntity>({
     const player = battleInputAllowed() ? livePlayer() : null;
     if (!player?.modeTurbo || !player.state) return;
     if (network.isActive()) { network.queueAction('turbo'); return; }
-    if (!rules.requestHullTurbo(player as unknown as Parameters<ActionRules['requestHullTurbo']>[0], game.timeS)) return;
+    if (!rules.requestHullTurbo(player as unknown as Parameters<ActionRules['requestHullTurbo']>[0], game.timeS)) { bus.emit('ui:actionRefused', { action: 'turbo' }); return; }
     bus.emit('tank:turbo', { id: player.id, readyS: player.modeTurbo.cooldownS });
   });
   listen('ui:airSpin', () => {
     const player = battleInputAllowed() ? livePlayer() : null;
     if (!player?.modeAirSpin || !player.state) return;
     if (network.isActive()) { network.queueAction('airSpin'); return; }
-    if (!rules.requestHullAirSpin(player as unknown as Parameters<ActionRules['requestHullAirSpin']>[0], game.timeS)) return;
+    if (!rules.requestHullAirSpin(player as unknown as Parameters<ActionRules['requestHullAirSpin']>[0], game.timeS)) { bus.emit('ui:actionRefused', { action: 'airSpin' }); return; }
     bus.emit('tank:airSpin', { id: player.id, readyS: player.modeAirSpin.cooldownS });
   });
 

@@ -39,6 +39,8 @@ const audioBindings = {
   ownRounds: new Map(),
   // the mount a shot is heard as (gun-reports-269: by the shooter's spec and the round it names)
   shotMount: () => ({ key: '120/combustible' }),
+  // (sfx-coverage-283) what flies from the mount (a shell, a missile or a rocket): its flyby, and the crew's call on firing
+  roundMotor: () => 'shell',
   // The route log's range and level fields.
   listenerValid: true,
   distanceTo: () => 120,

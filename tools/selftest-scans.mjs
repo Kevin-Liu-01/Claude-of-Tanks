@@ -69,6 +69,8 @@ export const SELFTEST_SCANS = Object.freeze({
   // 2026-11-02 audit R6 (loaders-workers): the lazy-chunk ratchet walks every source module and every site page
   'src/lazy/lazyChunkSites.selftest.mjs': lists('src/**/*.ts', 'site/*.html'),
   'src/audio/audioEngine.selftest.mjs': lists('src/mp/**/*.{ts,mjs}', 'src/sim/**/*.{ts,mjs}', 'server/**/*.{ts,mjs}'),
+  // sfx-coverage-283: the sound census derives its events from every tracked module's bus emits
+  'src/audio/soundCensus.selftest.mjs': tracked('src/**/*.ts'),
   'src/audio/soundAssets.selftest.mjs': lists('src/audio/*.ts'),
   'src/audio/voiceTriggers.selftest.mjs': lists('src/audio/*.ts'),
   'src/engine/shadowCascadeFade.selftest.mjs': lists('src/**/*.ts'),

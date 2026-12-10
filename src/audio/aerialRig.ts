@@ -23,7 +23,7 @@ import {
 import type { AssetLibrary } from './assetLibrary.ts';
 import type { Mixer } from './mixer.ts';
 
-type AerialKind = 'drone' | 'gunship' | 'strike_recon' | 'strike_attack' | 'strike_fast';
+type AerialKind = 'drone' | 'gunship' | 'strike_recon' | 'strike_attack' | 'strike_fast' | 'missile' | 'rocket';
 type AerialPerspective = 'world' | 'own';
 
 /**
@@ -39,6 +39,11 @@ const AERIAL_SOUND = Object.freeze({
   strike_recon: Object.freeze({ loop: 'air_jet_recon_loop', ownLoop: 'air_jet_recon_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 160, rolloff: 0.9, maxM: 5000, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
   strike_attack: Object.freeze({ loop: 'air_jet_attack_loop', ownLoop: 'air_jet_attack_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 110, rolloff: 0.9, maxM: 5000, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
   strike_fast: Object.freeze({ loop: 'air_jet_fast_loop', ownLoop: 'air_jet_fast_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 160, rolloff: 0.9, maxM: 5000, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
+  // A missile's or a heavy rocket's motor in flight (sfx-coverage-283: until then a missile was heard only in its launch's
+  // tail, a near miss and its landing; `missile_flight_loop` shipped and was never played). Placed along the round's own
+  // path each frame, so its pass is the Doppler of its flight; a rocket's rougher motor carries further.
+  missile: Object.freeze({ loop: 'missile_flight_loop', ownLoop: 'missile_flight_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 22, rolloff: 0.9, maxM: 900, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
+  rocket: Object.freeze({ loop: 'rocket_flight_loop', ownLoop: 'rocket_flight_loop', hoverLoop: null, windLoop: null, rattleLoop: null, refM: 30, rolloff: 0.85, maxM: 1200, ownLevelDb: 0, ownCutoffHz: 20000, rate: [1, 1] as const }),
 });
 
 interface AerialDeps {
@@ -46,6 +51,8 @@ interface AerialDeps {
   readonly library: AssetLibrary;
   readonly random: () => number;
   readonly reverb: boolean;
+  /** A loop's source started (the engine's started-voice record: a rig's loops play outside the voice pool). */
+  readonly started?: (asset: string) => void;
 }
 
 /** Per-frame facts the engine resolves for an aircraft. */
@@ -144,6 +151,7 @@ export function createAerialRig(deps: AerialDeps, kind: AerialKind, perspective:
       const span = points ? points[1] - points[0] : buffer.duration;
       source.start(ctx.currentTime + 0.01, (points ? points[0] : 0) + random() * Math.max(0.01, span));
       loop.source = source;
+      deps.started?.(loop.asset);
     }
     const t = ctx.currentTime;
     if (Math.abs(gain - loop.lastGain) > 0.004) { loop.gain.gain.setTargetAtTime(gain, t, 0.08); loop.lastGain = gain; }

@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2033 | 440.2 |
+| KEEP | 2034 | 440.2 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 700 | 1256.7 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2734 | 1697.2 | 285.2 |
-| After: the default tier | 2033 | 440.2 | 71.5 |
+| Before: every receipt (npm test without the tiers) | 2735 | 1697.2 | 285.2 |
+| After: the default tier | 2034 | 440.2 | 71.5 |
 
 Default tier: 25.9 % of the whole registry's CPU; 48.1 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.7 min pool, 18.6 min browser receipts.
 
@@ -852,7 +852,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (2033)
+## KEEP (2034)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -916,8 +916,8 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/game/openingRouteRollout.selftest.mjs` | 56 | KEEP | game flow, 56 s: round 8 Y1 s2-02: the first live step plans every route still pending (a slow warm drives as the eager battle) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/spottingKitParity.selftest.mjs` | 55 | KEEP | simulation rule, 55 s: 2026-11-06 round 4 F8 (audit M6 spotting parity): the solo spotting reads the gated kit (combat.equip), as the | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/probe-unit-stop.selftest.mjs` | 55 | KEEP | tool contract, 55 s: 2026-11-02 audit A5 (round 3): a cap stop mid-unit leaves the unit for the next run (exit 3) in each acquirePr | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/gun-depression-sweep-rows.selftest.mjs` | 54 | KEEP | tool contract, 54 s: gun-collar-fleet-280 (Main 2026-12-08): the clearance-rows bar (gun-depression-sweep --rows / --rows-diff) rep | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/droneDownedSolo.selftest.mjs` | 54 | KEEP | effects contract, 54 s: round 8 Y6 s4-02 (fix-up r1): the solo step's drone:down reaches the FX runtime keyed to its shell: no flight | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/gun-depression-sweep-rows.selftest.mjs` | 54 | KEEP | tool contract, 54 s: gun-collar-fleet-280 (Main 2026-12-08): the clearance-rows bar (gun-depression-sweep --rows / --rows-diff) rep | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/flagCarrierReveal.selftest.mjs` | 52 | KEEP | simulation rule, 52 s: Main's ruling on audit finding 53 (2026-11-09): the flag carrier is a named reveal | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/sim/botEvents.selftest.mjs` | 51 | KEEP | simulation rule, 51 s: 2026-11-02 audit M6: shots, hits and blocked shots reach the bots through one delivery on both drivers | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/vehicles/tier.selftest.mjs` | 51 | KEEP | the owner's tier rulings over the fleet (tier table) | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2629,6 +2629,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/picture-dependents.selftest.mjs` | 0.5 | KEEP | tool contract, 0.5 s: (tank-photos-281) the hero cards and technical drawings as regen-chain dependents after icons: their check for | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/shot-pairs.selftest.mjs` | 0.5 | KEEP | tool contract, 0.5 s: gaps 274 (S3/S4): the pair shot tools (building-style, built-env, ground-surface) hold through withCaptureHold | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/viteGameEntryMeta.selftest.mjs` | 0.5 | KEEP | tool contract, 0.5 s: viteGameEntryMeta.selftest.mjs — the public pages name the game's entry chunk for the Play button's hover pref | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/audio/soundCensus.selftest.mjs` | 0.5 | KEEP | audio contract, 0.5 s: sfx-coverage-283: the sound census, every event a player can hear in every mode, derived from the code, has it | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/couchOpener.selftest.mjs` | 0.4 | KEEP | site, manual or app contract, 0.4 s: round 8 Y4 s3-03: the couch lobby opens only over the Garage that asked (its ticket), once; a failed chunk is | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/chaseFraming.selftest.mjs` | 0.4 | KEEP | renderer contract, 0.4 s: battle-camera-264: the chase framing solved from the HUD's bands (every supported layout clear of the bottom b | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/postWarmFirstFrame.selftest.mjs` | 0.4 | KEEP | renderer contract, 0.4 s: postWarmFirstFrame.selftest.mjs — the post chain's first-frame warm (engine/postLazyPasses.ts, 2026-10-19, bla | default tier (npm test, the release gate; lane mode by its closure) |

@@ -81,10 +81,14 @@ export const MODE_EVENT_SOUND: Readonly<Record<ModeEventType, ModeEventSound>> =
   ball_hit: sounds('ball_strike'),
   // an untouched ball back on the kick-off spot: the kick-off's foghorn again
   ball_reset: sounds('mode_turbo_horn'),
-  pickup_collected: sounds('ui_pickup'),
-  pickup_spawned: sounds('cache_drop'),
+  // an ammunition cache taken on the case being shouldered, a medical one on its kit (sfx-coverage-283)
+  pickup_collected: sounds('ui_pickup', 'pickup_medical'),
+  // an air drop's chute opening where it is released, then the crate landing where it comes down; a ground cache lands at once
+  pickup_spawned: sounds('supply_chute_open', 'cache_drop'),
   destruction_scored: sounds('ui_score'),
-  respawn: sounds('ui_respawn'),
+  // a life after death on the respawn's chime; a Turbo Ball or Sword Tanks kick-off (every hull reset, alive) on the
+  // foghorn, low; a range or tutorial reset on the range's own (sfx-coverage-283)
+  respawn: sounds('ui_respawn', 'mode_turbo_horn', 'range_reset'),
   // our crew turned (the sting and the radio breaking up), an ally turned (the net breaking up), one more of ours on
   // the infected side (the outbreak, low)
   infected: sounds('sting_infected', 'radio_interference', 'mode_infected_outbreak'),

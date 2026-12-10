@@ -18,8 +18,11 @@ import { PAD_CUE_EVENTS, padCueOf } from '../pad/padCues.ts';
 
 // ---- 1. the page's listeners of the two events a teammate ram raises ---------------------------------------------------
 const srcRoot = new URL('../', import.meta.url);
+// audio/soundCensus.ts (sfx-coverage-283) names every event the page raises, with the sound each is heard as: a table,
+// no listener (its selftest holds it to the engine's), so it is not counted against these either
+const CENSUS = 'audio/soundCensus.ts';
 const files = readdirSync(srcRoot, { recursive: true }).map(String)
-  .filter((file) => file.endsWith('.ts') && !/\.selftest\.|\.test-support\./.test(file));
+  .filter((file) => file.endsWith('.ts') && !/\.selftest\.|\.test-support\./.test(file) && file !== CENSUS);
 const listenersOf = (name) => files.filter((file) => readFileSync(new URL(file, srcRoot), 'utf8').split('\n').some((line) => {
   const text = line.trim();
   return text.includes(`'${name}'`) && !text.startsWith('//') && !text.startsWith('*') && !new RegExp(`emit\\(\\s*'${name}'`).test(text);

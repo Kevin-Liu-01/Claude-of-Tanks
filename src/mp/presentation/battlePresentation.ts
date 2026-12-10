@@ -295,9 +295,12 @@ const shotDirection = new Vector3();
 const VERDICT_RESULTS: Readonly<Record<number, string>> = Object.freeze({ [VERDICT.ALPHA]: 'alpha', [VERDICT.BRAVO]: 'bravo', [VERDICT.DRAW]: 'draw' });
 const LOCAL_PLAYER_EVENT_KINDS: ReadonlySet<string> = new Set([
   'consumable_used', 'consumable_denied', 'magazine_reload', 'magazine_reload_denied', 'special_action',
-  'special_action_denied', 'ammo_empty', 'ammo_selection_denied', 'ammo_depleted', 'tank_self_right',
-  'tank_turbo', 'tank_air_spin',
+  'special_action_denied', 'ammo_empty', 'ammo_selection_denied', 'ammo_depleted',
 ]);
+/** A hull's moves every seat hears and sees (sfx-coverage-283: another crew's Turbo, boost and self-right had reached only
+ *  its own seat; the rocket-boost modes' rockets were silent on every other screen). Each listener that is the seat's own
+ *  (the Turbo tile's cooldown, the crew's call) reads the id. */
+const HULL_MOVE_EVENT_KINDS: ReadonlySet<string> = new Set(['tank_self_right', 'tank_turbo', 'tank_air_spin']);
 
 function hashString(value: string): number {
   let hash = 2166136261;
@@ -1771,7 +1774,8 @@ export function createBattlePresentation({
       default:
         if (LOCAL_PLAYER_EVENT_KINDS.has(kind)) {
           if (own && payload.id === own.id) emitLocalPlayerEvent(kind, payload);
-        } else if (kind.startsWith('mode_')) bus.emit(kind.replace(/^mode_/, 'mode:'), { type: kind, ...payload });
+        } else if (HULL_MOVE_EVENT_KINDS.has(kind)) emitLocalPlayerEvent(kind, payload);
+        else if (kind.startsWith('mode_')) bus.emit(kind.replace(/^mode_/, 'mode:'), { type: kind, ...payload });
     }
   }
 

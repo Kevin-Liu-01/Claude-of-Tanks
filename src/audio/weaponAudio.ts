@@ -255,7 +255,9 @@ export const WEAPON_ROWS: { readonly [K in WeaponKey]: WeaponRow } = Object.free
   }),
   '220/rocket': R({
     key: '220/rocket', family: 'launcher', ordnance: '220 mm rockets (TOS-1A)', boreMm: 220, build: 'rocket', rifling: 'none', barrel: 'launcher tubes',
-    brake: 'none', weight: 'superheavy', close: 'rocket_salvo', own: null, interior: null, far: 'rocket_salvo_far',
+    // each rocket its own launch (sfx-coverage-283): the ripple is the rockets leaving one by one, 0.25 s apart (the whole
+    // salvo's recording had played once per rocket, 24 ripples overlapping)
+    brake: 'none', weight: 'superheavy', close: 'rocket_launch', own: null, interior: null, far: 'rocket_launch_far',
     loudDb: 145, closeFadeM: [80, 360], farFadeM: [100, 460], tailRate: 0.9, tailGain: 0.85, actionDelayS: 0.05, loader: 'rocket_rack', spent: null,
   }),
   // A guided round's close report is its launch family's (LAUNCH_ASSET: tube, soft eject, rail or the gun itself).
@@ -275,7 +277,9 @@ export const WEAPON_ROWS: { readonly [K in WeaponKey]: WeaponRow } = Object.free
   }),
   'ac130-105/unitary_brass': R({
     key: 'ac130-105/unitary_brass', family: 'cannon', ordnance: '105 mm M102 howitzer (AC-130)', boreMm: 105, build: 'unitary_brass',
-    rifling: 'rifled', barrel: 'short (L/32)', brake: 'none', weight: 'medium', close: 'gun_152h_close', own: 'gunship_howitzer_own', interior: null,
+    // its close report is never in earshot (the orbit is 240 m up, the close fade ends at 200 m): its own distant bank, never
+    // the KV-2's 152 mm howitzer (sfx-coverage-283)
+    rifling: 'rifled', barrel: 'short (L/32)', brake: 'none', weight: 'medium', close: 'gunship_howitzer_far', own: 'gunship_howitzer_own', interior: null,
     far: 'gunship_howitzer_far', loudDb: 150, closeFadeM: [60, 200], farFadeM: [80, 240], tailRate: 0.85, tailGain: 0.9, actionDelayS: 0.2,
     loader: 'gunship', spent: 'gunship_casing_drop',
   }),
@@ -289,6 +293,25 @@ export const WEAPON_ROWS: { readonly [K in WeaponKey]: WeaponRow } = Object.free
 
 // Every key the fleet fires has a row: a census key this table lacks fails here at typecheck.
 export const FLEET_ROWS: { readonly [K in FleetWeaponKey]: WeaponRow } = WEAPON_ROWS;
+
+/**
+ * What drives a round after it leaves (sfx-coverage-283): a guided missile's motor, an unguided rocket's, or nothing (a
+ * shell). Read from the weapon's row, never from its sound profile's name: a profile name had decided it (/launch/), so the
+ * AC-130's and the Maverick's missiles and the Gun Game's passed as shells and the TOS-1A's rockets as guided missiles.
+ */
+export type RoundMotor = 'missile' | 'rocket' | null;
+export function roundMotor(row: WeaponRow | null | undefined): RoundMotor {
+  if (!row) return null;
+  return row.build === 'missile' ? 'missile' : row.build === 'rocket' ? 'rocket' : null;
+}
+
+/** The motor of a round in flight from its own spec (a live shell carries no row): guided is a missile, an unguided round
+ *  from launcher tubes a rocket (the sim's own reading, sim/munitionBlast.ts); a drone or a dropped store has none. */
+export function shellMotor(spec: { guided?: unknown; launcherTubes?: unknown; tracer?: unknown; flight?: unknown } | null | undefined): RoundMotor {
+  if (!spec || spec.tracer === 'DRONE' || spec.flight === 'free_fall') return null;
+  if (spec.guided === true) return 'missile';
+  return Number(spec.launcherTubes) > 0 ? 'rocket' : null;
+}
 
 // -------------------------------------------------------------- the key ---
 

@@ -67,6 +67,9 @@ export const GROUP_PROFILES: Readonly<Record<string, CueProfile>> = Object.freez
   stingers: seed({ bus: 'music', space: 'flat', priority: 92, maxInstances: 1, cooldownS: 0.5, refM: 1, rolloff: 0, maxM: 1e9, absorb: 0, send: 0, loudDb: 100, gainDb: -5, pitch: [1, 1] }),
   // Drone and AC-130 aircraft: their engine loops run in aerialRig; these place the one-shots.
   aerial: seed({ bus: 'vehicles', space: 'world', priority: 65, maxInstances: 3, cooldownS: 0.3, refM: 6, rolloff: 1, maxM: 500, absorb: 1, send: 0.12, loudDb: 118, gainDb: -3 }),
+  // Sword Tanks' blades (sfx-coverage-283): a swing is heard across a duel, a strike or a clang of steel a little further,
+  // far less than a gun; a fast exchange of cuts never fills the voice budget.
+  melee: seed({ bus: 'impacts', space: 'world', priority: 76, maxInstances: 6, cooldownS: 0.04, refM: 12, rolloff: 0.9, maxM: 450, absorb: 1, send: 0.14, loudDb: 128, gainDb: -2, pitch: [0.96, 1.04] }),
 });
 
 const o = (value: Partial<ProfileSeed>): Partial<CueProfile> => Object.freeze(value);
@@ -93,8 +96,9 @@ const CUE_OVERRIDES: Readonly<Record<string, Partial<CueProfile>>> = Object.free
   // A6 (2026-10-13): the 125 mm crack carries a little further (refM 35 → 56: +2.2 dB at 150 m, the same inside 56 m,
   // faded out by 400 m by the class's close fade), with its distant thunder joining earlier (weaponAudio gun_125).
   gun_125_close: o({ refM: 56 }),
-  // The rocket salvo's distant ripple (every gun's distant bank is placed by its row: WEAPON_BANK_CUES).
-  rocket_salvo_far: o({ refM: 100, rolloff: 0.62, maxM: 3000, absorb: 0.4, send: 0.3, loudDb: 148 }),
+  // A heavy rocket's distant launch (every gun's distant bank is placed by its row: WEAPON_BANK_CUES; sfx-coverage-283: one
+  // rocket's launch in place of the whole salvo's, which had played once per rocket).
+  rocket_launch_far: o({ refM: 100, rolloff: 0.62, maxM: 3000, absorb: 0.4, send: 0.3, loudDb: 146 }),
   mg_rifle_close: o({ maxInstances: 8, refM: 14, rolloff: 0.7, maxM: 500, loudDb: 120, gainDb: -2, pitch: [0.95, 1.05] }),
   mg_heavy_close: o({ maxInstances: 8, refM: 16, rolloff: 0.68, maxM: 700, loudDb: 126, gainDb: -1, pitch: [0.95, 1.05] }),
   tail_open: o({ refM: 60, rolloff: 0.7, maxM: 2500, absorb: 0.4, send: 0.1, gainDb: -4 }),
@@ -102,7 +106,15 @@ const CUE_OVERRIDES: Readonly<Record<string, Partial<CueProfile>>> = Object.free
   tail_urban: o({ refM: 60, rolloff: 0.7, maxM: 2500, absorb: 0.4, send: 0.1, gainDb: -3 }),
   tail_mountain: o({ refM: 70, rolloff: 0.65, maxM: 3000, absorb: 0.35, send: 0.1, gainDb: -3 }),
   missile_flight_loop: o({ priority: 70, maxM: 900, loudDb: 128 }),
-  rocket_salvo: o({ loudDb: 150, maxM: 3000 }),
+  // a heavy rocket's motor in flight (sfx-coverage-283), rougher and louder than a missile's
+  rocket_flight_loop: o({ priority: 70, maxM: 1200, loudDb: 134 }),
+  rocket_launch: o({ loudDb: 148, maxM: 3000 }),
+  // The rocket-boost modes' motors (sfx-coverage-283): a hull's boost is heard across the arena like a gun's report, a
+  // thruster burn nearer, a cold-gas puff only close by.
+  rocket_jump: o({ bus: 'weapons', priority: 74, maxInstances: 6, cooldownS: 0.05, refM: 18, rolloff: 0.8, maxM: 900, loudDb: 132, gainDb: -2 }),
+  rocket_turbo: o({ bus: 'weapons', priority: 74, maxInstances: 6, cooldownS: 0.05, refM: 18, rolloff: 0.8, maxM: 900, loudDb: 134, gainDb: -2 }),
+  thruster_burn: o({ bus: 'weapons', priority: 66, maxInstances: 8, cooldownS: 0.03, refM: 12, rolloff: 0.9, maxM: 500, loudDb: 124, gainDb: -4 }),
+  thruster_puff: o({ priority: 50, maxInstances: 8, cooldownS: 0.03, refM: 6, maxM: 160, loudDb: 112, gainDb: -6 }),
   smoke_launcher: o({ priority: 60, refM: 8, maxM: 400, loudDb: 120, gainDb: -2 }),
   smoke_burst: o({ priority: 40, refM: 8, maxM: 300, loudDb: 112, gainDb: -4 }),
   // Interior and hull-attached impacts: the receiving end of a hit.
@@ -170,7 +182,6 @@ const CUE_OVERRIDES: Readonly<Record<string, Partial<CueProfile>>> = Object.free
   turret_stop: o({ bus: 'own', space: 'hull', gainDb: -8 }),
   hydro_susp: o({ maxM: 150, loudDb: 108 }),
   water_enter: o({ priority: 60, maxM: 500, loudDb: 126 }),
-  jump_launch: o({ loudDb: 120 }),
   self_right: o({ loudDb: 124 }),
   // Equipment cues ring through the radio net as well as the hull.
   extinguisher: o({ gainDb: -3 }),
