@@ -494,8 +494,15 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   +171 / -96 / -145; the regen -130 / -73 / -57 / 0; every other merge 0 outside the entry. The entry moves -221..+280
   //   on commits that change no bundled source (test-audit +207, version +65): build noise. Sword-tanks' +1.26 KB entry
   //   (owed from 281) is carried to 283. Requests unchanged (166 / 167 / 87); home, docs and notFound hold.
-  game: { brotliBytes: 1320318, requests: 166, entryBrotliBytes: 261775 },
-  cn: { brotliBytes: 1370230, requests: 167, entryBrotliBytes: 261775 },
+  // 2026-12-10 (integrator 283, Main's re-pin ruling): game and cn re-set to the highest of the three 283 builds that hold
+  //   the sword (4df53d17f5, add05186d1, c354edfcf6), no headroom; gallery, home, docs and notFound hold. Per merge (one
+  //   build each; requests / gzip / brotli / entry brotli): sfx-coverage, against the 282 pins, 166 / +77 / -73 / -175 (build
+  //   noise); sword-combos +1 / +8176 / +7233 / +3381 on game (cn +1 / +8195 / +7211 / +3381): its rules, stances and
+  //   moves load with main, and the +1 request is the new swordStreakLook chunk (src/fx/swordStreakLook.ts, imported by
+  //   game/swordFx.ts and game/swordBladeVisual.ts); the sword wiring 0 / -2 / -42 / -42 (noise); hit-routes tools only.
+  //   This closes the Sword Tanks +1.26 KB entry carried from 282.
+  game: { brotliBytes: 1327478, requests: 167, entryBrotliBytes: 264981 },
+  cn: { brotliBytes: 1377368, requests: 168, entryBrotliBytes: 264981 },
   gallery: { brotliBytes: 823129, requests: 87 },
   home: { brotliBytes: 30534, requests: 9 },
   docs: { brotliBytes: 40690, requests: 14 },
