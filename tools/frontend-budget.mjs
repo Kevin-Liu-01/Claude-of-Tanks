@@ -500,7 +500,9 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   noise); sword-combos +1 / +8176 / +7233 / +3381 on game (cn +1 / +8195 / +7211 / +3381): its rules, stances and
   //   moves load with main, and the +1 request is the new swordStreakLook chunk (src/fx/swordStreakLook.ts, imported by
   //   game/swordFx.ts and game/swordBladeVisual.ts); the sword wiring 0 / -2 / -42 / -42 (noise); hit-routes tools only.
-  //   This closes the Sword Tanks +1.26 KB entry carried from 282.
+  //   This closes the Sword Tanks +1.26 KB entry carried from 282. tools/bundle-budget.json's game and cn gzip pins are the
+  //   max of the 4 builds of that source + 32 B: measured spread game 1578382-1578387, cn 1640748-1640753 (5 B); +32 B =
+  //   build noise slack, gzip only (Main's ruling after a rebuild of unchanged source came in 2 B over the max).
   game: { brotliBytes: 1327478, requests: 167, entryBrotliBytes: 264981 },
   cn: { brotliBytes: 1377368, requests: 168, entryBrotliBytes: 264981 },
   gallery: { brotliBytes: 823129, requests: 87 },
