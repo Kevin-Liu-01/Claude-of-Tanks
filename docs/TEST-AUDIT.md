@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2040 | 440.3 |
+| KEEP | 2040 | 440.4 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 700 | 1256.7 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2741 | 1697.3 | 285.2 |
-| After: the default tier | 2040 | 440.3 | 71.5 |
+| Before: every receipt (npm test without the tiers) | 2741 | 1697.4 | 285.2 |
+| After: the default tier | 2040 | 440.4 | 71.5 |
 
 Default tier: 25.9 % of the whole registry's CPU; 48.1 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.7 min pool, 18.6 min browser receipts.
 
@@ -1483,6 +1483,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/presentation/mediaPlayer.selftest.mjs` | 3.7 | KEEP | site, manual or app contract, 3.7 s: brand-ui BUI-F7: the site's one playback policy and still helper, and the media receipts (fallbacks, rounds, o | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/garageLateStructures.selftest.mjs` | 3.7 | KEEP | interface contract, 3.7 s: garage-env-276 (the cold first visit): a page's pack presents on its structures' footprints, its buildings fad | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/gun-collar-axis-census.selftest.mjs` | 3.7 | KEEP | tool contract, 3.7 s: object292-gun-center-280 (Kevin 2026-11-30): the Object 292's gun assembly coaxial with its bore, its dark lip | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/audio/swordSounds.selftest.mjs` | 3.7 | KEEP | audio contract, 3.7 s: 283 merge (Main's ruling 2026-12-10): Sword Tanks' moves wired to their recordings: every move of every stance | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/airSupportNotices.selftest.mjs` | 3.6 | KEEP | interface contract, 3.6 s: air-support-275: INCOMING a threat-rung condition, refusals and shoot-downs answered events; a couch pane's HU | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/session/matchSessionEntry.selftest.mjs` | 3.5 | KEEP | multiplayer wire, session or host, 3.5 s: 2026-11-02 audit M2: a leave cancels a loading entry; a re-sent match_start joins it | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/couchRuntime.selftest.mjs` | 3.4 | KEEP | site, manual or app contract, 3.4 s: round 8 Y4 s3-02/s3-09: the couch view by its own reason in every couch battle; Start closes the join window f | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2525,7 +2526,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/track-clip-result.selftest.mjs` | 1.0 | KEEP | tool contract, 1.0 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/track-course-intervals.selftest.mjs` | 1.0 | KEEP | tool contract, 1.0 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/vercel-config.selftest.mjs` | 1.0 | KEEP | tool contract, 1.0 s | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/vercel-output-immutable.selftest.mjs` | 1.0 | KEEP | tool contract, 1.0 s: The per-file immutable routes: only files that exist in the build output ever carry the year-long header, a mi | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/vercel-output-immutable.selftest.mjs` | 1.0 | KEEP | tool contract, 1.0 s: The cache families as routes of Vercel's hit phase (hit-routes-283, 2026-12-09): only files that exist in the | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/vercel-routes.selftest.mjs` | 1.0 | KEEP | tool contract, 1.0 s: The production route table (INFRA-P20, 2026-10-01). vercel.json carried 34 literal rewrites — every docs topic | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/water-shore-camera.selftest.mjs` | 1.0 | KEEP | tool contract, 1.0 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/watertight-carry.selftest.mjs` | 1.0 | KEEP | tool contract, 1.0 s: 2026-10-16 (test-speed R7c): the gate's named carries (docs/geometry-gate/watertight-carry.json) and their rul | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2862,7 +2863,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/terrain-texture-tiers.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: texture-diet-277: the terrain's tier WebPs match their ledger and sources (tools/terrain-texture-tiers.mjs); b | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/test-audit.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: arch-6: test-audit --check fails whenever --write would change docs/TEST-AUDIT.md (planted missing, extra, rew | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/timing-gate.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: 277: heavy work outside the lock waits while a timing hold runs (prebuild, test:lane's tanks tier, tank:regen: | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/audio/swordSounds.selftest.mjs` | n/a | KEEP | audio contract, n/a s: 283 merge (Main's ruling 2026-12-10): Sword Tanks' moves wired to their recordings: every move of every stance | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/docs/featureVideos.selftest.mjs` | 0.0 | KEEP | site, manual or app contract, 0.0 s: docs-refresh-279: the index's feature videos, from the Blob manifest, loading nothing before play | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/gpuResetReport.selftest.mjs` | 0.0 | KEEP | renderer contract, 0.0 s: mobile-gpu-reset-277: one field record per graphics reset (stage, preset, tier, mode, whether it came back) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/aircraftFxPort.selftest.mjs` | 0.0 | KEEP | effects contract, 0.0 s: aircraft-hit-fire-278: an aircraft in flight is drawn a one-shot burst, never a hull's burning column left in | default tier (npm test, the release gate; lane mode by its closure) |
