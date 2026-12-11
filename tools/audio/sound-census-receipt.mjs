@@ -5,11 +5,16 @@
 // hears. After each action it reads what the engine started: the voice pool's started voices (__COT_AUDIO.sfxLog) and the
 // aerial and motor rigs' loops (__COT_AUDIO.rigLog), and holds each expected recording to having started.
 //
-//   node tools/audio/sound-census-receipt.mjs [--families=a,b] [--mute=<sfx id>[,<sfx id>...]] [--out=DIR]
+//   node tools/audio/sound-census-receipt.mjs [--families=a,b] [--mute=<sfx id>[,<sfx id>...]] [--drop-press=<n>] [--out=DIR]
 //
 // --mute=<id> is the control: the page's requests for that recording's files are refused, so it never decodes and never
 // starts; the family that expects it must fail. Every run holds the lock, a harness check included. The dev server binds the capture slot's port block (tools/capture-ports.mjs): port 0, OS-assigned, while the
 // run warms outside a hold. Writes DIR/sound-census-receipt.json; exit 0 only when every expected recording started.
+// (283, Main's ruling on P3) a sword press scene whose sound is missing is judged by the blade's state at the press: a move
+// started, a refusal, or no move, no refusal and no press-time blocker (a DROPPED PRESS) FAIL; a blocker the sword code
+// itself defines (a respawn or a reset stance, staggerS, stallS, swapS, a move playing) is VOID and plays again from a
+// fresh prep, twice at most. Still VOID: INCONCLUSIVE, exit 75, never a pass. --drop-press=<n> is that rule's control: the
+// sword family's nth scene's press is swallowed before the seat sees it, and the scene must FAIL as a dropped press.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer';
@@ -96,21 +101,84 @@ const fire = async (page) => {
 };
 
 /** A scene: what it does, which recordings must start (each inner list: any one of them), and what is staged before
- *  its mark (`prep`: a press whose own sound is not the scene's). */
-const scene = (name, expect, act, waitMs = 1500, prep = null) => ({ name, expect, act, waitMs, prep });
+ *  its mark (`prep`: a press whose own sound is not the scene's). `sword` ({ stance, from }) marks a blade press: the
+ *  stance it must be pressed in and the stance the scene starts from (its VOID-rerun rule below). */
+const scene = (name, expect, act, waitMs = 1500, prep = null, sword = null) => ({ name, expect, act, waitMs, prep, sword });
 /** The cannon round chosen (the slot after the guided one), so Q has the missile to choose. */
 const cannonRoundPage = () => {
   const p = window.__DEBUG.game.player, shells = p.spec.gun.shells;
   return { slot: p.combat.shellSlot, guided: shells[p.combat.shellSlot]?.guided === true, cannon: shells.findIndex((s) => !s.guided) };
 };
 
-/** A blade's press offline, as playerBattleActions' pressSword sets it (LMB light, RMB heavy: the seat's action bit). */
-const swordPressPage = (bit) => { const p = window.__DEBUG.game.player; p.input.actionBits = (p.input.actionBits ?? 0) | bit; return true; };
+// (283, Main's ruling on P3) a blade press reads the state the sword code itself refuses or swallows a press in, at the
+// press: a press that starts no move, meets no refusal and no such state is a DROPPED PRESS and fails. Sounds the
+// battle made around it (a hit, a ram) are logged as context, never a cause.
+/** The player's blade as the sword code reads it, and the player's deaths, moves and refusals counted from the hold on. */
+const swordStatePage = () => {
+  const p = window.__DEBUG.game.player, b = p?.blade, m = b?.moves, S = window.__S2SW;
+  const r = (v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v ?? null);
+  return { alive: !!p && !p.combat?.destroyed, life: S?.life ?? null, slot: p?.input?.stanceSlot ?? p?.input?.shellSlot ?? null,
+    stance: r(m?.stance), move: r(m?.move), moveT: r(m?.moveT), staggerS: r(m?.staggerS), swapS: r(m?.swapS), stallS: r(b?.stallS),
+    serial: r(m?.serial), stamina: r(m?.stamina), moves: S?.moves.length ?? null, refused: S?.refused.length ?? null };
+};
+/** The sword family's own watch, once its hold starts: the player's deaths (its respawn serial), moves and refusals. */
+const swordWatchPage = () => {
+  const D = window.__DEBUG, S = window.__S2SW = { life: 0, moves: [], refused: [] };
+  D.bus.on('tank:destroyed', (e) => { if (e?.id === D.game.player?.id) S.life++; });
+  D.bus.on('tank:move', (e) => { if (e?.id === D.game.player?.id) S.moves.push({ stance: e.stance, move: e.move }); });
+  D.bus.on('tank:swordRefused', (e) => { if (e?.id === D.game.player?.id) S.refused.push(e.reason ?? null); });
+  return true;
+};
+/** A blade's press offline, as playerBattleActions' pressSword sets it (LMB light, RMB heavy: the seat's action bit),
+ *  with the blade's state read in the same page turn, just before. `drop` is the dropped-press control: the press is
+ *  read and swallowed before it reaches the seat. */
+const swordPressPage = ([bit, drop]) => {
+  const state = window.__S2STATE(), p = window.__DEBUG.game.player;
+  if (!drop) p.input.actionBits = (p.input.actionBits ?? 0) | bit;
+  return state;
+};
+// --drop-press=<n>: the control; the sword family's nth scene (1-based) has its press swallowed, and must FAIL as dropped
+const dropPress = Number(arg('drop-press', 0)) | 0;
+let dropThisPress = false;
 const swordPress = async (page, heavy, leanKey = null) => {
   if (leanKey) { await page.keyboard.down(leanKey); await sleep(150); }
-  await page.evaluate(swordPressPage, heavy ? PLAYER_ACTION_BITS.SWORD_HEAVY : PLAYER_ACTION_BITS.SWORD_LIGHT);
+  const press = await page.evaluate(swordPressPage, [heavy ? PLAYER_ACTION_BITS.SWORD_HEAVY : PLAYER_ACTION_BITS.SWORD_LIGHT, dropThisPress]);
   await sleep(400);
   if (leanKey) await page.keyboard.up(leanKey);
+  return { press };
+};
+/** The press-time states the sword code itself holds a press back in (sim/swordMoves.ts stepSwordMoves, swordBlades.ts). */
+const swordBlockers = (want, start, at) => {
+  const out = [];
+  if (!at.alive) out.push('destroyed');
+  if (at.life !== start.life) out.push(`respawned (deaths ${start.life} -> ${at.life})`);
+  if (at.stance !== want) out.push(`stance reset (${at.stance}, pressed for ${want})`);
+  if (at.staggerS > 0) out.push(`staggerS ${at.staggerS}`);
+  if (at.stallS > 0) out.push(`stallS ${at.stallS}`);
+  if (at.swapS > 0) out.push(`swapS ${at.swapS}`);
+  if (at.move !== -1) out.push(`move ${at.move} playing (moveT ${at.moveT})`);
+  return out;
+};
+/** A blade press scene's verdict once its sound is missing: FAIL (a move started, a refusal, or a dropped press), or VOID
+ *  for a press-time blocker. A prep that never reached the press is judged by the scene's start and the state it ended in. */
+const swordVerdict = (s, start, press, end, rerun) => {
+  const moved = end.serial !== (press ?? start).serial || end.moves > start.moves;
+  const refusals = end.refused - start.refused;
+  if (moved) return { verdict: 'FAIL', cause: 'a move started; its sound is missing' };
+  const blockers = press ? swordBlockers(s.sword.stance, start, press)
+    : [...(end.life !== start.life || !end.alive ? [`respawned or destroyed during the prep (deaths ${start.life} -> ${end.life})`] : []),
+      ...(!rerun && start.stance !== s.sword.from ? [`stance reset before the scene (${start.stance}, the scene starts from ${s.sword.from})`] : [])];
+  if (blockers.length) return { verdict: 'VOID', cause: blockers.join('; ') };
+  if (refusals > 0) return { verdict: 'FAIL', cause: `refused (${refusals}) with no press-time blocker` };
+  return { verdict: 'FAIL', cause: press ? 'DROPPED PRESS: no move, no refusal, no press-time blocker' : 'the prep failed with no blocker' };
+};
+const CONTEXT_SOUND = /^(hit_|nonpen_|pen_|ram_|ricochet|crash|impact)/;
+/** A VOID scene's rerun: a fresh prep that brings back the stance it presses in, the blade idle. */
+const swordRerunPrep = (want) => async (p) => {
+  await swordRest();
+  const st = await p.evaluate(() => window.__S2STATE());
+  if (st.stance !== want || st.slot !== want) await key(p, `Digit${want + 1}`);
+  await swordStanceReady(p, want);
 };
 /** The blade settled between scenes: past its recovery and the combo window, so the next press opens a new combo. */
 const swordRest = () => sleep(1800);
@@ -186,12 +254,12 @@ const FAMILIES = {
   ] },
   // 283 merge (Main's ruling P3): the blade's moves by stance and lean, our own stance key heard at the press
   sword: { mode: 'sword_tanks', spec: 'm1a1_abrams_hc', scenes: [
-    scene('Sabre light (LMB): the blade drawn, a medium swing', [['sword_draw'], ['sword_swing_medium']], (p) => swordPress(p, false), 1500),
-    scene('Sabre forward + light: a lunge, a light thrust', [['sword_thrust_light']], (p) => swordPress(p, false, 'KeyW'), 1500, swordRest),
-    scene('Sabre back + heavy: the guard raised', [['sword_guard_raise']], (p) => swordPress(p, true, 'KeyS'), 1500, swordRest),
+    scene('Sabre light (LMB): the blade drawn, a medium swing', [['sword_draw'], ['sword_swing_medium']], (p) => swordPress(p, false), 1500, null, { stance: 0, from: 0 }),
+    scene('Sabre forward + light: a lunge, a light thrust', [['sword_thrust_light']], (p) => swordPress(p, false, 'KeyW'), 1500, swordRest, { stance: 0, from: 0 }),
+    scene('Sabre back + heavy: the guard raised', [['sword_guard_raise']], (p) => swordPress(p, true, 'KeyS'), 1500, swordRest, { stance: 0, from: 0 }),
     scene('stance key 3 (Greatsword): our swap heard at the key', [['sword_stance_swap']], (p) => key(p, 'Digit3'), 1200, swordRest),
-    scene('Greatsword light: a heavy swing', [['sword_swing_heavy']], (p) => swordPress(p, false), 1800, swordRest),
-    scene('Rapier light: a light thrust', [['sword_thrust_light']], (p) => swordPress(p, false), 1500, async (p) => { await swordRest(); await key(p, 'Digit2'); await swordStanceReady(p, 1); }),
+    scene('Greatsword light: a heavy swing', [['sword_swing_heavy']], (p) => swordPress(p, false), 1800, swordRest, { stance: 2, from: 2 }),
+    scene('Rapier light: a light thrust', [['sword_thrust_light']], (p) => swordPress(p, false), 1500, async (p) => { await swordRest(); await key(p, 'Digit2'); await swordStanceReady(p, 1); }, { stance: 1, from: 2 }),
   ] },
   range: { mode: 'proving_ground', spec: 'm1a1_abrams_hc', scenes: [
     scene('range reset (R)', [['range_reset']], (p) => key(p, 'KeyR'), 2500),
@@ -253,29 +321,58 @@ async function warmFamily(tag, port) {
 async function runFamily(tag, page, signal) {
   const family = FAMILIES[tag];
   const record = receipt.families[tag] = { mode: family.mode, spec: family.spec, staged: await page.evaluate(stagePage), scenes: [] };
-  await sleep(600);
-  for (const s of family.scenes) {
-    if (signal.aborted) break;
-    let error = null;
-    if (s.prep) try { await s.prep(page); } catch (e) { error = `prep: ${String(e?.message ?? e).slice(0, 300)}`; }
-    const mark = await page.evaluate(markPage);
-    const evMark = await page.evaluate(() => window.__S2EV.length);
-    if (!error) try { await s.act(page); } catch (e) { error = String(e?.message ?? e).slice(0, 300); }
-    // the pool's log keeps its last 256 starts, a busy fight's few seconds: read it as the scene runs, not once at its end
-    const heard = new Set(await page.evaluate(startedPage, mark));
-    for (const until = Date.now() + s.waitMs; Date.now() < until;) {
-      await sleep(Math.min(400, Math.max(0, until - Date.now())));
-      for (const id of await page.evaluate(startedPage, mark)) heard.add(id);
-    }
-    const started = [...heard];
-    const events = await page.evaluate((n) => window.__S2EV.slice(n).filter((x) => x.e !== 'shell:fired' || x.p.includes('"isPlayer":true')), evMark);
-    // why an expected recording did not start: the pool's refusals of it, and the audio's own battle state
-    const wanted = s.expect.flat();
-    const refused = await page.evaluate((m, ids) => (window.__COT_AUDIO.sfxRefused ?? []).filter((e) => e.t >= m.t - 0.02 && ids.includes(e.n)), mark, wanted);
-    const audio = await page.evaluate(() => { const b = window.__COT_AUDIO.battleState(); return { phase: b.phase, over: b.over, voices: window.__COT_AUDIO.activeVoices(), listener: window.__COT_AUDIO.listenerState().kind }; });
-    const missing = s.expect.filter((group) => !group.some((id) => started.includes(id))).map((group) => group.join('|'));
-    record.scenes.push({ name: s.name, pass: missing.length === 0 && !error, missing, started: [...new Set(started)], error, events, refused, audio });
+  if (family.scenes.some((s) => s.sword)) {
+    await page.evaluate(`window.__S2STATE = ${swordStatePage.toString()}`);
+    await page.evaluate(swordWatchPage);
   }
+  await sleep(600);
+  for (const [index, s] of family.scenes.entries()) {
+    // a blade press scene is played again from a fresh prep when VOID, twice at most (Main's ruling: still VOID = INCONCLUSIVE)
+    const attempts = [];
+    for (let attempt = 0; attempt <= (s.sword ? 2 : 0); attempt++) {
+      if (signal.aborted) break;
+      const sc = await playScene(page, s, attempt === 0 ? s.prep : swordRerunPrep(s.sword.stance), s.sword && dropPress === index + 1, attempt > 0);
+      attempts.push(sc);
+      if (sc.verdict !== 'VOID') break;
+    }
+    if (!attempts.length) break;
+    const last = attempts.at(-1);
+    record.scenes.push({ ...last, attempts: attempts.length > 1 ? attempts.map(({ verdict, cause, missing, context }) => ({ verdict, cause, missing, context })) : undefined });
+  }
+}
+
+/** One play of a scene: its prep, its mark, its act, and what started over its wait. */
+async function playScene(page, s, prep, drop, rerun) {
+  let error = null, acted = null;
+  const start = s.sword ? await page.evaluate(() => window.__S2STATE()) : null;
+  dropThisPress = drop;
+  if (prep) try { await prep(page); } catch (e) { error = `prep: ${String(e?.message ?? e).slice(0, 300)}`; }
+  const mark = await page.evaluate(markPage);
+  const evMark = await page.evaluate(() => window.__S2EV.length);
+  if (!error) try { acted = await s.act(page); } catch (e) { error = String(e?.message ?? e).slice(0, 300); }
+  dropThisPress = false;
+  // the pool's log keeps its last 256 starts, a busy fight's few seconds: read it as the scene runs, not once at its end
+  const heard = new Set(await page.evaluate(startedPage, mark));
+  for (const until = Date.now() + s.waitMs; Date.now() < until;) {
+    await sleep(Math.min(400, Math.max(0, until - Date.now())));
+    for (const id of await page.evaluate(startedPage, mark)) heard.add(id);
+  }
+  const started = [...heard];
+  const events = await page.evaluate((n) => window.__S2EV.slice(n).filter((x) => x.e !== 'shell:fired' || x.p.includes('"isPlayer":true')), evMark);
+  // why an expected recording did not start: the pool's refusals of it, and the audio's own battle state
+  const wanted = s.expect.flat();
+  const refused = await page.evaluate((m, ids) => (window.__COT_AUDIO.sfxRefused ?? []).filter((e) => e.t >= m.t - 0.02 && ids.includes(e.n)), mark, wanted);
+  const audio = await page.evaluate(() => { const b = window.__COT_AUDIO.battleState(); return { phase: b.phase, over: b.over, voices: window.__COT_AUDIO.activeVoices(), listener: window.__COT_AUDIO.listenerState().kind }; });
+  const missing = s.expect.filter((group) => !group.some((id) => started.includes(id))).map((group) => group.join('|'));
+  const pass = missing.length === 0 && !error;
+  const sc = { name: s.name, pass, verdict: pass ? 'PASS' : 'FAIL', cause: null, missing, started: [...new Set(started)], error, events, refused, audio };
+  if (s.sword) {
+    const end = await page.evaluate(() => window.__S2STATE());
+    const press = acted?.press ?? null;
+    Object.assign(sc, { blade: { start, press, end }, context: sc.started.filter((id) => CONTEXT_SOUND.test(id)), dropped: drop || undefined });
+    if (!pass) Object.assign(sc, swordVerdict(s, start, press, end, rerun));
+  }
+  return sc;
 }
 
 const port = await startServer();
@@ -295,11 +392,27 @@ try {
 }
 
 const scenes = Object.entries(receipt.families).flatMap(([tag, f]) => f.scenes.map((s) => ({ tag, ...s })));
-const failed = scenes.filter((s) => !s.pass);
-receipt.verdict = failed.length ? 'FAIL' : 'PASS';
+const failed = scenes.filter((s) => s.verdict === 'FAIL');
+const voided = scenes.filter((s) => s.verdict === 'VOID');
+// a VOID scene is unrun, never a pass: still VOID after its reruns, the receipt is INCONCLUSIVE (exit 75)
+receipt.verdict = failed.length ? 'FAIL' : voided.length ? 'INCONCLUSIVE' : 'PASS';
 writeReceipt();
-for (const s of scenes) console.log(`${s.pass ? 'PASS' : 'FAIL'} ${s.tag.padEnd(9)} ${s.name}${s.pass ? '' : ` — missing ${s.missing.join(', ')}${s.error ? ` (${s.error})` : ''}`}`);
-console.log(`sound-census-receipt: ${scenes.length - failed.length}/${scenes.length} scenes${mute ? ` (control: ${mute} muted)` : ''} — ${receipt.verdict}`);
+for (const s of scenes) {
+  const tries = s.attempts ? ` [${s.attempts.map((a) => a.verdict).join(' -> ')}]` : '';
+  const why = s.cause ? `; ${s.verdict === 'VOID' ? 'void' : 'cause'}: ${s.cause}` : '';
+  const ctx = s.context?.length ? `; context: ${s.context.join(', ')}` : '';
+  console.log(`${s.verdict.padEnd(4)} ${s.tag.padEnd(9)} ${s.name}${s.pass ? tries : ` — missing ${s.missing.join(', ')}${s.error ? ` (${s.error})` : ''}${why}${ctx}${tries}`}`);
+}
+const passed = scenes.filter((s) => s.verdict === 'PASS').length;
+console.log(`sound-census-receipt: ${passed}/${scenes.length} scenes${voided.length ? `, ${voided.length} VOID` : ''}${mute ? ` (control: ${mute} muted)` : ''}${dropPress ? ` (control: sword scene ${dropPress}'s press dropped)` : ''} — ${receipt.verdict}`);
+if (dropPress) {
+  // the dropped-press control holds when that scene FAILS as a dropped press: never VOID, never a pass
+  const s = receipt.families.sword?.scenes[dropPress - 1];
+  const ok = s?.verdict === 'FAIL' && /^DROPPED PRESS/.test(s.cause ?? '');
+  receipt.dropControl = { scene: s?.name ?? null, verdict: s?.verdict ?? null, cause: s?.cause ?? null, ok };
+  writeReceipt();
+  console.log(`sound-census-receipt dropped-press control: ${ok ? 'OK (FAIL as a dropped press)' : `BROKEN (${s?.verdict ?? 'no scene'}: ${s?.cause ?? ''})`}`);
+}
 if (muted.length) {
   // the control holds when every family run failed on a recording it had refused
   const caught = Object.fromEntries(tags.map((tag) => [tag, (receipt.families[tag]?.scenes ?? []).some((s) => s.missing.some((g) => g.split('|').some((id) => muted.includes(id))))]));
@@ -308,4 +421,4 @@ if (muted.length) {
   for (const [tag, ok] of Object.entries(caught)) console.log(`control ${tag.padEnd(9)} ${ok ? 'failed on its muted recording (the receipt sees it)' : 'DID NOT FAIL on a muted recording'}`);
   console.log(`sound-census-receipt control: ${receipt.control.ok ? 'OK' : 'BROKEN'}`);
 }
-process.exitCode = failed.length ? 1 : 0;
+process.exitCode = failed.length ? 1 : voided.length ? 75 : 0;
