@@ -123,8 +123,8 @@ const swordStatePage = () => {
 };
 /** The sword family's own watch, once its hold starts: the player's deaths (its respawn serial), moves and refusals. */
 const swordWatchPage = () => {
-  const D = window.__DEBUG, S = window.__S2SW = { life: 0, moves: [], refused: [] };
-  D.bus.on('tank:destroyed', (e) => { if (e?.id === D.game.player?.id) S.life++; });
+  const D = window.__DEBUG, S = window.__S2SW = { life: 0, deaths: [], moves: [], refused: [] };
+  D.bus.on('tank:destroyed', (e) => { if (e?.id === D.game.player?.id) { S.life++; S.deaths.push({ killerId: e.killerId ?? null, cause: e.cause ?? null, t: Math.round(D.game.timeS * 100) / 100 }); } });
   D.bus.on('tank:move', (e) => { if (e?.id === D.game.player?.id) S.moves.push({ stance: e.stance, move: e.move }); });
   D.bus.on('tank:swordRefused', (e) => { if (e?.id === D.game.player?.id) S.refused.push(e.reason ?? null); });
   return true;
@@ -151,6 +151,7 @@ const swordPress = async (page, heavy, leanKey = null) => {
 const swordBlockers = (want, start, at) => {
   const out = [];
   if (!at.alive) out.push('destroyed');
+  if (!start.alive) out.push('dead at the scene start; its respawn resets the stance');
   if (at.life !== start.life) out.push(`respawned (deaths ${start.life} -> ${at.life})`);
   if (at.stance !== want) out.push(`stance reset (${at.stance}, pressed for ${want})`);
   if (at.staggerS > 0) out.push(`staggerS ${at.staggerS}`);
@@ -166,7 +167,8 @@ const swordVerdict = (s, start, press, end, rerun) => {
   const refusals = end.refused - start.refused;
   if (moved) return { verdict: 'FAIL', cause: 'a move started; its sound is missing' };
   const blockers = press ? swordBlockers(s.sword.stance, start, press)
-    : [...(end.life !== start.life || !end.alive ? [`respawned or destroyed during the prep (deaths ${start.life} -> ${end.life})`] : []),
+    : [...(!start.alive ? ['dead at the scene start; its respawn resets the stance'] : []),
+      ...(end.life !== start.life || !end.alive || end.alive !== start.alive ? [`respawned or destroyed during the prep (alive ${start.alive} -> ${end.alive}, deaths ${start.life} -> ${end.life})`] : []),
       ...(!rerun && start.stance !== s.sword.from ? [`stance reset before the scene (${start.stance}, the scene starts from ${s.sword.from})`] : [])];
   if (blockers.length) return { verdict: 'VOID', cause: blockers.join('; ') };
   if (refusals > 0) return { verdict: 'FAIL', cause: `refused (${refusals}) with no press-time blocker` };
@@ -339,6 +341,8 @@ async function runFamily(tag, page, signal) {
     const last = attempts.at(-1);
     record.scenes.push({ ...last, attempts: attempts.length > 1 ? attempts.map(({ verdict, cause, missing, context }) => ({ verdict, cause, missing, context })) : undefined });
   }
+  // the player's deaths in the family (who and what killed it): a VOID's context, never its verdict
+  if (family.scenes.some((s) => s.sword)) record.deaths = await page.evaluate(() => window.__S2SW?.deaths ?? null);
 }
 
 /** One play of a scene: its prep, its mark, its act, and what started over its wait. */
