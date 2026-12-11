@@ -4,8 +4,10 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { ASSET_CARRY_DEFAULTS, cacheControlIsLong, carryForwardReleaseAssets, chunkPaths, createRunner, defaultAssetCacheDir,
-  deployMetadata, displayCommand, githubSlug, parseReleaseArgs, parseVersionStamp, previousProductionDeployment, recordReleaseAssets,
-  RELEASE_DEFAULTS, RELEASE_MANIFEST, runRelease, stampNames, stripRedactedPublicEnv, verify, VERCEL_CLI_MAJOR, workerDeployArgs } from './release.mjs';
+  deployMetadata, displayCommand, githubSlug, MISSING_HASHED_CHUNK, parseReleaseArgs, parseVersionStamp, previousProductionDeployment,
+  recordReleaseAssets, RELEASE_DEFAULTS, RELEASE_MANIFEST, runRelease, stampNames, stripRedactedPublicEnv, sweepSamples, verify,
+  VERCEL_CLI_MAJOR, workerDeployArgs } from './release.mjs';
+import { IMMUTABLE_CACHE_CONTROL, MANIFEST_CACHE_CONTROL, RUNTIME_CACHE_CONTROL, cacheControlFor } from './vercel-output-immutable.mjs';
 import { REPO_ROOT } from './selftest-cache.mjs';
 
 // Infra P14/P17, hygiene H2d (2026-10-01): tools/release.mjs is the versioned production release.
@@ -220,18 +222,28 @@ import { REPO_ROOT } from './selftest-cache.mjs';
   assert.equal(VERCEL_CLI_MAJOR, 58);
 }
 
-// verify on a fake site: retries while the alias moves, sweeps chunks, refuses a cacheable missing chunk
+// verify on a fake site: retries while the alias moves, sweeps chunks, refuses a cacheable missing chunk; (hit-routes-283)
+// one HEAD per cache family must answer its header, and a made-up name of the immutable family's shape 404 without one
 {
   const commit = '1234567890abcdef1234567890abcdef12345678';
   const notes = [];
   const runner = { dryRun: false, note: (text) => notes.push(text) };
-  const pageFor = (revision) => `<meta name="application-version" content="v1.0.0+g${revision}"><script src="/assets/main-a.js"></script><link href="/assets/b.css">`;
-  const site = (stamps, { chunkStatus = 200, missingCache = 'public, max-age=0, must-revalidate' } = {}) => {
+  const pageFor = (revision) => `<meta name="application-version" content="v1.0.0+g${revision}"><script src="/assets/main-hc1qihnq.js"></script><link href="/assets/b.css">`;
+  const samples = { audio: '/audio/sfx/aerial/air_jet_attack_loop_0.webm', manifest: '/media/battle-end-r1/manifest.json' };
+  const DEFAULT = 'public, max-age=0, must-revalidate';
+  const site = (stamps, { chunkStatus = 200, missingCache = DEFAULT, answers = {} } = {}) => {
+    const heads = { '/assets/main-hc1qihnq.js': [200, IMMUTABLE_CACHE_CONTROL], [samples.audio]: [200, RUNTIME_CACHE_CONTROL],
+      [samples.manifest]: [200, MANIFEST_CACHE_CONTROL], [MISSING_HASHED_CHUNK]: [404, DEFAULT], ...answers };
     const calls = [];
     const fetchImpl = async (url, init = {}) => {
       calls.push(`${init.method ?? 'GET'} ${url}`);
       if (url.endsWith('/')) { const revision = stamps.length > 1 ? stamps.shift() : stamps[0]; return { ok: true, status: 200, text: async () => pageFor(revision) }; }
       if (url.includes('DOESNOTEXIST')) return { ok: false, status: 404, headers: { get: () => missingCache } };
+      const path = new URL(url).pathname;
+      if (init.method === 'HEAD' && heads[path]) {
+        const [status, cache] = heads[path];
+        return { ok: status === 200, status, headers: { get: (name) => (name.toLowerCase() === 'cache-control' ? cache : null) } };
+      }
       return { ok: chunkStatus === 200, status: chunkStatus, headers: { get: () => null } };
     };
     return { fetchImpl, calls };
@@ -239,16 +251,38 @@ import { REPO_ROOT } from './selftest-cache.mjs';
   const options = { sha: commit, site: 'https://example.invalid', attempts: 3, intervalMs: 1, sweep: true };
   const sleeps = [];
   const live = site(['0000000aa', '123456789']);
-  assert.equal(await verify(options, { root: REPO_ROOT, runner, fetchImpl: live.fetchImpl, sleep: async (ms) => sleeps.push(ms) }), true);
+  assert.equal(await verify(options, { root: REPO_ROOT, runner, fetchImpl: live.fetchImpl, sleep: async (ms) => sleeps.push(ms), samples }), true);
   assert.deepEqual(sleeps, [1], 'one retry while the alias still served the old stamp');
-  assert.deepEqual(live.calls, ['GET https://example.invalid/', 'GET https://example.invalid/', 'GET https://example.invalid/assets/main-a.js',
-    'GET https://example.invalid/assets/b.css', 'HEAD https://example.invalid/assets/main-DOESNOTEXIST1.js']);
-  await assert.rejects(verify(options, { root: REPO_ROOT, runner, fetchImpl: site(['0000000aa']).fetchImpl, sleep: async () => {} }),
-    /serves v1\.0\.0\+g0000000aa, not 123456789/, 'a deploy that never went live fails with the served stamp');
-  await assert.rejects(verify(options, { root: REPO_ROOT, runner, fetchImpl: site(['123456789'], { chunkStatus: 404 }).fetchImpl, sleep: async () => {} }),
-    /do not answer 200: \/assets\/main-a\.js:404 \/assets\/b\.css:404/);
-  await assert.rejects(verify(options, { root: REPO_ROOT, runner, fetchImpl: site(['123456789'], { missingCache: 'public, max-age=31536000, immutable' }).fetchImpl, sleep: async () => {} }),
-    /missing \/assets path is cacheable/);
+  assert.deepEqual(live.calls, ['GET https://example.invalid/', 'GET https://example.invalid/', 'GET https://example.invalid/assets/main-hc1qihnq.js',
+    'GET https://example.invalid/assets/b.css', 'HEAD https://example.invalid/assets/main-DOESNOTEXIST1.js',
+    'HEAD https://example.invalid/assets/main-hc1qihnq.js', `HEAD https://example.invalid${samples.audio}`, `HEAD https://example.invalid${samples.manifest}`,
+    'HEAD https://example.invalid/assets/x-AAAAAAAA.js'], 'the chunk sweep, then one HEAD per cache family and the made-up hashed name');
+  assert.match(notes.at(-1), /^cache families: \/assets\/main-hc1qihnq\.js 200 public, max-age=31536000, immutable; .* \/assets\/x-AAAAAAAA\.js 404 public, max-age=0, must-revalidate$/);
+  const rejects = (fake, pattern, why) => assert.rejects(verify(options, { root: REPO_ROOT, runner, fetchImpl: fake.fetchImpl, sleep: async () => {}, samples }), pattern, why);
+  await rejects(site(['0000000aa']), /serves v1\.0\.0\+g0000000aa, not 123456789/, 'a deploy that never went live fails with the served stamp');
+  await rejects(site(['123456789'], { chunkStatus: 404 }), /do not answer 200: \/assets\/main-hc1qihnq\.js:404 \/assets\/b\.css:404/);
+  await rejects(site(['123456789'], { missingCache: IMMUTABLE_CACHE_CONTROL }), /missing \/assets path is cacheable/);
+  await rejects(site(['123456789'], { answers: { [MISSING_HASHED_CHUNK]: [404, IMMUTABLE_CACHE_CONTROL] } }),
+    /cache families: \/assets\/x-AAAAAAAA\.js answered 404 public, max-age=31536000, immutable, not 404 without a long Cache-Control/,
+    'a miss of the immutable family\'s shape that answers immutable is deploy 89\'s trap');
+  await rejects(site(['123456789'], { answers: { [MISSING_HASHED_CHUNK]: [200, DEFAULT] } }), /x-AAAAAAAA\.js answered 200 .*, not 404/);
+  await rejects(site(['123456789'], { answers: { [samples.audio]: [200, DEFAULT] } }),
+    /cache families: \/audio\/sfx\/aerial\/air_jet_attack_loop_0\.webm answered 200 public, max-age=0, must-revalidate, not 200 public, max-age=3600, stale-while-revalidate=86400/,
+    'an audio file without its hour is a missing hit route');
+  await rejects(site(['123456789'], { answers: { [samples.manifest]: [200, RUNTIME_CACHE_CONTROL] } }), /manifest\.json answered 200 public, max-age=3600.*, not 200 public, max-age=60, stale-while-revalidate=3600/);
+  await rejects(site(['123456789'], { answers: { '/assets/main-hc1qihnq.js': [200, DEFAULT] } }), /main-hc1qihnq\.js answered 200 public, max-age=0, must-revalidate, not 200 public, max-age=31536000, immutable/);
+  const unhashed = { fetchImpl: async (url, init) => (url.endsWith('/') ? { ok: true, status: 200, text: async () => '<meta name="application-version" content="v1.0.0+g123456789"><script src="/assets/main-a.js"></script>' }
+    : site(['123456789']).fetchImpl(url, init)) };
+  await rejects(unhashed, /the served index names no hashed \/assets chunk to sweep/);
+  // The samples come from public/ at the commit: the first audio file and the first JSON manifest under media/.
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  const real = sweepSamples(REPO_ROOT, head);
+  assert.match(real.audio, /^\/audio\//);
+  assert.match(real.manifest, /^\/media\/.+\.json$/);
+  assert.equal(cacheControlFor(real.audio), RUNTIME_CACHE_CONTROL);
+  assert.equal(cacheControlFor(real.manifest), MANIFEST_CACHE_CONTROL);
+  assert.equal(cacheControlFor(MISSING_HASHED_CHUNK), IMMUTABLE_CACHE_CONTROL, 'the made-up name has the immutable shape: only the hit phase keeps it default');
+  assert.equal(execFileSync('git', ['cat-file', '-t', `${head}:public${real.audio}`], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(), 'blob');
   const offline = [];
   assert.equal(await verify(options, { root: REPO_ROOT, runner: createRunner({ dryRun: true, log: (text) => offline.push(text) }),
     fetchImpl: async () => assert.fail('a dry run fetches nothing') }), true);
@@ -329,7 +363,7 @@ import { REPO_ROOT } from './selftest-cache.mjs';
   }
   assert.match(workers.stdout, new RegExp(`npx wrangler deploy --tag ${head.slice(0, 12)} --message '${head.slice(0, 12)} `));
   assert.match(workers.stdout, /\$ npm run typecheck[\s\S]*\$ npm test[\s\S]*wrangler deploy/, 'each Worker is typechecked and tested before its deploy');
-  assert.match(run('verify', 'HEAD', '--sweep').stdout, /every \/assets chunk the served index names/);
+  assert.match(run('verify', 'HEAD', '--sweep').stdout, /every \/assets chunk the served index names[\s\S]*HEAD one file per cache family/);
   assert.match(run('clean', 'HEAD').stdout, /git worktree remove --force/);
   const misuse = spawnSync(process.execPath, ['tools/release.mjs', 'deploy'], { cwd: REPO_ROOT, encoding: 'utf8' });
   assert.equal(misuse.status, 2); assert.match(misuse.stderr, /deploy needs the commit to release/);
