@@ -173,6 +173,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'national-realism-280 (Kevin 2026-11-30; Main cleared the geometry, Kevin ruled "Leave it" on the duels): on its base vehicle, invented ERA removed [armor, build, anatomy]',
   })])),
+  // bulat-fit-284 (Main 2026-12-14): the B3M hull's slices are cut at its glacis plate's edges (gen-combat-anatomy.mjs
+  // HULL_LATERAL_CUTS, as Hetman II), so no convex cell bridges the fender sponsons in front of the plate (hitbox-fit
+  // census 8 -> 0 bridges): its hull collision cells move, and the armour's collisionShells with them
+  t72b3m_bulat_m: Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'national-realism-280 (Kevin 2026-11-30; Main cleared the geometry, Kevin ruled "Leave it" on the duels): on its base vehicle, invented ERA removed [armor, build, anatomy]; bulat-fit-284 (Main 2026-12-14): hull slices cut at the glacis plate edges, no cell bridges the fender sponsons [armor, anatomy]',
+  }),
   // k2-mantlet-light-280 (owner 2026-11-30, "connect these to the turret and fill them in properly, they are supposed to
   // be part of the light"; "Make it a lamp"; r2 "the k2 boxes should be one connected box"): the K2 / K2B light box over
   // the mantlet is one closed body on the gun riding the turret's concentric seat (profiles/gunSeat.ts), its window a

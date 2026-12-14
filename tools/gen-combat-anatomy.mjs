@@ -417,6 +417,11 @@ const HULL_LATERAL_CUTS = Object.freeze({
   strv152: STRV103_TUB_CUTS,
   leo1a2a1: [-1.27, 1.27],
   t72b3m_hetman_ii: [-1.125, -.995, .995, 1.125],
+  // 284 (hitbox-fit census, bulat-fit-284): national-realism-280 put the Bulat-M on the T-72B3M's own hull, whose glacis
+  // plate ends where Hetman II's does (measured on the build: |x| 1.125-1.13 back to z 3.0, 1.005-1.01 round the nose at
+  // z 3.3, the fender sponsons 0.44 m above it and 0.4 m past its nose), and its one cell a slice bridged them 0.35-0.46 m
+  // in front of the plate.
+  t72b3m_bulat_m: [-1.125, -.995, .995, 1.125],
   t72b3_zubr: [-1.104, 1.104],
   t72b3_zubr_ii: [-1.104, 1.104],
 });
