@@ -341,7 +341,7 @@ function addMells(P: TankBuilderPort): void {
 // mantlet and the coax coming out of it and the trunnion boss bolted to its outer face. Its floor is the turret's
 // (no roof over air: tools/roof-pocket-census.mjs).
 const GUN_PIVOT = Object.freeze({ x: -0.065, y: 0.52, z: 0.55 });
-function gunHousingRing(top: number, xr = -0.44, floor = T.floor): SectionPoint[] {
+function gunHousingRing(top: number, xr = -0.44, floor: number = T.floor): SectionPoint[] {
   const xl = 0.00;                                                        // inside the body
   return [[xr + 0.04, floor], [xl, floor], [xl, top], [xr + 0.10, top], [xr, top - 0.10], [xr, floor + 0.08]];
 }
