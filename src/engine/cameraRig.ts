@@ -19,6 +19,7 @@ import type { RuntimeValue } from '../runtimeTypes.ts';
  *  - trauma-based rotational shake (graphics-aaa.md §11), ×0.3 in sniper;
  *  - deterministic screenshot hooks: setExternalPose / snapArcade / snapSniper.
  */
+import { phoneYawStep } from './phoneAimLead.ts';
 import { strikeView } from '../game/strikeViewState.ts';
 import * as THREE from 'three';
 import { ImprovedNoise } from 'three/examples/jsm/math/ImprovedNoise.js';
@@ -197,6 +198,8 @@ export interface CameraRigDeps {
 interface CameraInputFrame {
   mouseDX: number;
   mouseDY: number;
+  /** The phone surfaces' share of mouseDX, kept within the turret lead cap (phoneAimLead.ts) unless free look is held. */
+  phoneDX?: number;
   wheel: number;
   rmb: boolean;
   shiftPressed: boolean;
@@ -1159,7 +1162,14 @@ export function createCameraRig(
   ): void {
     const sensitivity = rig.mode === 'SNIPER' ? BASE_SENS / rig.zoom : BASE_SENS;
     if (camInput.mouseDX !== 0 || camInput.mouseDY !== 0) aimTouched = true;
-    aimYaw += camInput.mouseDX * sensitivity;
+    // mobile-controls-283: a phone's share may lead the turret by the cap at most (free look, rmb, lifts it); the mouse's
+    // and the gamepad's turn the view freely
+    const phoneDX = camInput.phoneDX ?? 0;
+    aimYaw += (camInput.mouseDX - phoneDX) * sensitivity;
+    if (phoneDX !== 0) {
+      const step = phoneDX * sensitivity;
+      aimYaw += camInput.rmb ? step : phoneYawStep(aimYaw, player.state.yaw + player.state.turretYaw, step);
+    }
     aimPitch = THREE.MathUtils.clamp(
       aimPitch - camInput.mouseDY * sensitivity, PITCH_MIN, PITCH_MAX,
     );

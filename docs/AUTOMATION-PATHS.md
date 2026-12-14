@@ -173,9 +173,12 @@ loop's battle stepping (the lifecycle then reads 'loading').
 - `tools/audio-spatial-killcam-probe.mjs`
 - `tools/ifv-recoil-probe.mjs`
 - `tools/mobile-dynamic-aim-probe.mjs`
+- `tools/pad-pair.mjs`
+- `tools/pad-turret-follow.browser.mjs`
 - `tools/reticle-shot-parity-probe.mjs`
 - `tools/sfx-smoke.mjs`
 - `tools/suspension-strip-probe.mjs`
+- `tools/touch-look-direction.browser.mjs`
 - `tools/track-system-audit.mjs`
 <!-- /census -->
 

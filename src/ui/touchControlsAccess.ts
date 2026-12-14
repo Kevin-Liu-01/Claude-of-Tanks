@@ -10,6 +10,9 @@ interface TouchControlsInput {
   pressVirtual(action: ActionId): void;
   releaseVirtual(action: ActionId): void;
   tapVirtual(action: ActionId): void;
+  /** Every action's level now (free look's button shows the action's own state, held or latched; the HUD editor's
+   *  preview, with no input behind it, has none). */
+  getState?(): Readonly<Record<ActionId, boolean>>;
 }
 
 export interface TouchControlsRuntime {

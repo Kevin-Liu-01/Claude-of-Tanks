@@ -22,7 +22,7 @@
 import { createPadLink } from './padLink.ts';
 import type { PadLink, PadLinkState, PadPhoneState } from './padLink.ts';
 import { DRIVE_STICK, aimGain, aimSpeed, frameDelta, frameInsets, frameTurnFor, stickKnob, stickValue } from './padInput.ts';
-import { PAD_LAYOUTS, padActGranted, padVisible } from './padLayout.ts';
+import { PAD_CONTROL_SELECTOR, PAD_LAYOUTS, PAD_ROUTER_STAND_DOWN, padActGranted, padGunSeats, padVisible } from './padLayout.ts';
 import type { PadControl, PadModeLayout } from './padLayout.ts';
 import { padBuzzPattern, padBuzzTicks } from './padBuzz.ts';
 import { createPadReadyBuzz, padGunState } from './padReadyBuzz.ts';
@@ -34,6 +34,7 @@ import type {
 } from './padProtocol.ts';
 import { padServiceUrl } from './padEndpoint.ts';
 import { t } from '../ui/i18n.ts';
+import { installTouchHitAreas } from '../ui/touchHitAreas.ts';
 import { icon } from '../ui/icons/icon.ts';
 import type { IconId } from '../ui/icons/icon.ts';
 import { prefersReducedMotion } from '../ui/accessibilityPreferences.ts';
@@ -47,6 +48,8 @@ const RESUME_KEY = 'cot.pad.resume';
 const TOUR_KEY = 'cot.pad.tour.v2';
 const TOUR_MS = PAD_TOUR_MS;
 const HEARTBEAT_MS = 100;
+/** (mobile-controls-283) a direct link slower than this round trip shows its chip: a thumb feels 150 ms. */
+const PAD_SLOW_MS = 150;
 /** A thumb that lands on the fire button aims once it has moved this far (a press's wobble never nudges the gun). */
 const FIRE_AIM_DEADZONE_PX = 10;
 
@@ -93,29 +96,26 @@ const submitLabel = join.querySelector('.pad-go') as HTMLElement;
 const hint = join.querySelector('.pad-hint') as HTMLElement;
 const error = join.querySelector('.pad-error') as HTMLElement;
 
-/** Each mode's name on the top strip. */
-const MODE_NAMES: Readonly<Record<PadMode, string>> = {
-  idle: 'pad.mode.idle', tank: 'pad.mode.tank', strike: 'pad.mode.strike', drone: 'pad.mode.drone', gunship: 'pad.mode.gunship',
-  watch: 'pad.mode.watch', dead: 'pad.mode.dead',
-};
 // The panel. The zones stay put in every mode; their keys are padLayout.ts's for the mode (renderLayout). The stick's
 // well and the sight are the panel's own glass; the fire button sits in its turned collar, the ring around it filling as
 // the gun loads; the rounds are illuminated keys with a counter drum.
+// (mobile-controls-283; Kevin 2026-12-08: "we dont need this whole top row right?", then "lets do B except no brake and
+// ammo is above the right joystick area not bottom") no top strip: Pause and Options stand in the stick's outer top
+// corner, the deck is a row over the sight, the link's chip and the status line in a slot over the seam
+// between the pads, each shown only while it has something to say (a bad link, a couch seat, a pause, a wait).
 const ctl = html(`<section class="pad-ctl" hidden data-mode="idle">
-  <header class="pad-top">
-    <span class="pad-link num" ${datumAttr('phone-link')} role="status" aria-live="polite"></span>
-    <span class="pad-mode"></span>
-    <span class="pad-kmh num" aria-hidden="true"></span>
+  <div class="pad-say">
+    <span class="pad-link num" ${datumAttr('phone-link')} role="status" aria-live="polite" hidden></span>
     <p class="pad-msg" role="status"></p>
-    <button class="pad-key pad-sq" type="button" data-pause aria-label="${escapeHtml(t('pad.pause'))}">${icon('pause', { size: 22 })}</button>
-    <button class="pad-key pad-sq" type="button" data-menu aria-label="${escapeHtml(t('pad.menu'))}">${icon('settings', { size: 22 })}</button>
-  </header>
+  </div>
   <div class="pad-col pad-col-l" role="group"></div>
   <div class="pad-drive">
     <div class="pad-stick" role="application">
       <span class="pad-stick-name" aria-hidden="true"></span>
       <span class="pad-well" aria-hidden="true"><span class="pad-knob"></span></span>
     </div>
+    <button class="pad-key pad-sq pad-corner" type="button" data-pause aria-label="${escapeHtml(t('pad.pause'))}">${icon('pause', { size: 20 })}</button>
+    <button class="pad-key pad-sq pad-corner" type="button" data-menu aria-label="${escapeHtml(t('pad.menu'))}">${icon('settings', { size: 20 })}</button>
     <div class="pad-stick-keys" role="group"></div>
   </div>
   <div class="pad-deck" role="group"></div>
@@ -172,8 +172,6 @@ root.append(join, ctl, end, probe);
 
 const $ = <T extends Element>(selector: string, host: ParentNode = ctl): T => host.querySelector(selector) as T;
 const linkChip = $<HTMLElement>('.pad-link');
-const modeName = $<HTMLElement>('.pad-mode');
-const kmhReadout = $<HTMLElement>('.pad-kmh');
 const message = $<HTMLElement>('.pad-msg');
 const leftColumn = $<HTMLElement>('.pad-col-l');
 const rightColumn = $<HTMLElement>('.pad-col-r');
@@ -232,7 +230,59 @@ function layoutFrame(): void {
   root.style.setProperty('--pad-pb', `${Math.max(10, bottom)}px`);
   root.style.setProperty('--pad-turn', `${frame.turn}deg`);
   if (debug) debug.frame = { turn: frame.turn, w: frame.w, h: frame.h };
+  placeGun();
+  fitWords();
   if (!tour.hidden) placeTour();
+}
+
+/** The smallest a narrow cap's word is drawn to fit; a word too long even then breaks inside itself (hyphens). */
+const WORD_FIT_FLOOR = 0.8;
+/** (mobile-controls-283) A narrow cap's words drawn whole on its plate, measured, so every locale and both cap sizes
+ *  take the one rule: on one line if it fits at the floor or larger (Extinguisher), else broken at its spaces with the
+ *  widest word fitted (Automatisches Geschütz), else at the floor, broken inside its words (pad.css clamps it to three
+ *  lines). Each step reads every word, then writes. */
+function fitWords(): void {
+  const words = [...ctl.querySelectorAll<HTMLElement>('.pad-cap .pad-word')];
+  const fit = (word: HTMLElement): number => (word.scrollWidth ? word.clientWidth / word.scrollWidth : 1);
+  for (const word of words) { word.style.removeProperty('font-size'); word.dataset.fit = 'line'; }
+  const sizes = words.map((word) => parseFloat(getComputedStyle(word).fontSize));
+  const scales = words.map(fit);
+  const spill = words.filter((_, i) => scales[i]! < WORD_FIT_FLOOR);
+  for (const word of spill) word.dataset.fit = 'words';
+  const spaced = new Map(spill.map((word) => [word, fit(word)]));
+  words.forEach((word, i) => {
+    const scale = spaced.get(word) ?? scales[i]!;
+    if (scale >= 1) return;
+    if (scale >= WORD_FIT_FLOOR) word.style.fontSize = `${Math.floor(sizes[i]! * scale * 10) / 10}px`;
+    else { delete word.dataset.fit; word.style.fontSize = `${sizes[i]! * WORD_FIT_FLOOR}px`; }
+  });
+}
+
+/** The sight's keys on their arc round FIRE and the reticle in the sight's free part (padLayout.ts padGunSeats), in the
+ *  gun zone's own px: its layout box, which the frame's turn does not change. */
+function placeGun(): void {
+  if (ctl.hidden) return;
+  const gun = trigger.parentElement as HTMLElement;
+  const w = gun.clientWidth, h = gun.clientHeight;
+  if (!w || !h) return;
+  // FIRE's collar from its own styles: a mode without FIRE hides it, and its keys still go round where it stands
+  const style = getComputedStyle(trigger);
+  const size = parseFloat(style.width) || 112;
+  const inset = parseFloat(settings.hand === 'left' ? style.left : style.right) || 8;
+  const bottom = parseFloat(style.bottom) || 8;
+  const x = settings.hand === 'left' ? inset + size / 2 : w - inset - size / 2;
+  const keys = [...fireKeys.children] as HTMLElement[];
+  const plan = padGunSeats({ w, h, trigger: { x, y: h - bottom - size / 2, r: size / 2 }, count: keys.length, hand: settings.hand });
+  keys.forEach((key, i) => {
+    const seat = plan.seats[i];
+    key.hidden = !seat;
+    if (seat) { key.style.left = `${Math.round(seat.x - seat.hw)}px`; key.style.top = `${Math.round(seat.y - seat.hh)}px`; }
+  });
+  const r = plan.reticle;
+  reticle.hidden = r.size === 0;
+  reticle.style.width = reticle.style.height = `${Math.round(r.size)}px`;
+  reticle.style.left = `${Math.round(r.x - r.size / 2)}px`;
+  reticle.style.top = `${Math.round(r.y - r.size / 2)}px`;
 }
 
 function unlockFrame(): void {
@@ -244,6 +294,8 @@ function unlockFrame(): void {
 screen.orientation?.addEventListener('change', layoutFrame);
 window.addEventListener('orientationchange', layoutFrame);
 window.addEventListener('resize', layoutFrame);
+// the gun zone resized by anything else (the deck coming or going, a column filling, the fold): its keys seat again
+new ResizeObserver(() => placeGun()).observe(trigger.parentElement as HTMLElement);
 
 /** A finger's movement on the viewport in the frame's own axes (the frame is laid out unturned, then turned). */
 const inFrame = (dx: number, dy: number): [number, number] => frameDelta(frame.turn, dx, dy);
@@ -539,6 +591,9 @@ const triggerFeel = (): PadBuzz => {
   if (gun === 'ready') { shotFeltAt = performance.now(); return 'shot'; }
   return gun === 'loading' ? 'unready' : 'press';
 };
+// (mobile-controls-283) every key's and FIRE's hit box is larger than its drawing, the battle touch layout's one router:
+// a touch in a gap between keys, or on FIRE's collar, is the nearest control's; one deeper in the sight still aims
+installTouchHitAreas({ active: () => !ctl.hidden, selector: PAD_CONTROL_SELECTOR, standDown: PAD_ROUTER_STAND_DOWN });
 // FIRE is the trigger in every mode that has one (the binoculars' CALL too: the desktop's fire calls the strike)
 press(fireButton, () => hold('fire', true), () => hold('fire', false), triggerFeel);
 press($<HTMLElement>('[data-pause]'), () => link?.sendCtl({ k: 'pause' }));
@@ -558,8 +613,12 @@ function keyFor(control: PadControl, kind: 'col' | 'deck' | 'thumb'): HTMLButton
   // the consumables are guarded switches: the red cover lifts while the thumb is on it
   if (/^consumable\d$/.test(control.id)) button.dataset.guard = '';
   button.setAttribute('aria-label', t(control.label));
-  button.innerHTML = `${control.lit ? '<i class="pad-lamp" aria-hidden="true"></i>' : ''}${icon(control.glyph as IconId, { size: kind === 'thumb' ? 22 : 24 })}`
+  // (mobile-controls-283) the glyph wears its badge hue; a column's or the deck's key draws a narrower cap inside its
+  // cell, so the drawing shrinks and the touch target (the cell, touchHitAreas.ts) does not
+  if (control.hue) { button.dataset.hue = ''; button.style.setProperty('--key-hue', `var(--${control.hue})`); }
+  const face = `${control.lit ? '<i class="pad-lamp" aria-hidden="true"></i>' : ''}${icon(control.glyph as IconId, { size: kind === 'thumb' ? 22 : 24 })}`
     + `<span class="pad-word">${escapeHtml(t(control.short ?? control.label))}</span>`;
+  button.innerHTML = kind === 'thumb' ? face : `<span class="pad-cap">${face}</span>`;
   return button;
 }
 
@@ -576,7 +635,6 @@ function renderLayout(mode: PadMode, mask: number): void {
   for (const dispose of keyDisposers.splice(0)) dispose();
   drawn = { key, mode, layout, mask };
   ctl.dataset.mode = mode;
-  modeName.textContent = t(MODE_NAMES[mode]);
   const fill = (host: HTMLElement, controls: readonly PadControl[], kind: 'col' | 'deck' | 'thumb'): void => {
     host.replaceChildren();
     for (const control of padVisible(controls, mask)) {
@@ -596,6 +654,7 @@ function renderLayout(mode: PadMode, mask: number): void {
   if (layout.deck === 'shells') { deck.replaceChildren(...shellKeys); deck.dataset.count = '3'; }
   else fill(deck, layout.deck ?? [], 'deck');
   deck.dataset.kind = layout.deck === 'shells' ? 'shells' : 'keys';
+  ctl.dataset.deck = layout.deck === 'shells' || (Array.isArray(layout.deck) && layout.deck.length > 0) ? 'on' : 'off';
   // the thumbs: a mode without a stick or a sight lets the finger on it go, and the zone stands down
   const { stick, aim, fire } = layout.thumbs;
   ctl.dataset.stick = stick ? 'on' : 'off';
@@ -603,7 +662,7 @@ function renderLayout(mode: PadMode, mask: number): void {
   ctl.dataset.fire = fire ? 'on' : 'off';
   if (!stick && stickPointer !== null) { stickPointer = null; centreStick(); }
   if (!aim && aimPointer !== null) { aimPointer = null; leanReticle(0, 0); }
-  // every hold the new layout does not show lets go (FIRE's, the brake's, Watch's climb)
+  // every hold the new layout does not show lets go (FIRE's, the climb's)
   const shown = new Set<string>([...ctl.querySelectorAll<HTMLElement>('[data-holds]')].map((element) => element.dataset.id!));
   for (const action of PAD_HOLD_ACTIONS) {
     if (action === 'fire' ? !fire : !shown.has(action)) hold(action, false);
@@ -615,6 +674,10 @@ function renderLayout(mode: PadMode, mask: number): void {
   fireButton.innerHTML = fire ? icon(fire.glyph as IconId, { size: 36 }) : '';
   fireButton.setAttribute('aria-label', fire ? t(fire.label) : '');
   if (debug) { debug.mode = mode; debug.keys = [...ctl.querySelectorAll<HTMLElement>('[data-id]')].map((element) => element.dataset.id!); }
+  // last, once every attribute that moves the grid is set (the deck's place takes the right column's: chk13 found
+  // the sight's keys seated in the gun zone as it was before the deck came, FIRE moved with the zone's edge)
+  placeGun();
+  fitWords();
   if (!tour.hidden) placeTour();
 }
 
@@ -729,7 +792,7 @@ const shown = (element: HTMLElement): boolean => element.offsetWidth > 0 && !ele
 let tourLayout: PadTourLayout | null = null;
 
 /** Lay the marks on their zones and each name on the first side with room (inside the frame, clear of every other zone
- *  in the guide and of the names already placed), and Skip over the top strip's message. */
+ *  in the guide and of the names already placed), and Skip in the status slot. */
 function placeTour(): void {
   for (const old of tour.querySelectorAll('.pad-tour-mark,.pad-tour-tip')) old.remove();
   const width = ctl.clientWidth;
@@ -754,8 +817,10 @@ function placeTour(): void {
   const encloses = (outer: Box, inner: Box): boolean =>
     outer.x <= inner.x && outer.y <= inner.y && outer.x + outer.w >= inner.x + inner.w && outer.y + outer.h >= inner.y + inner.h;
   const skip = $<HTMLElement>('.pad-tour-skip', tour);
-  const top = frameBox($<HTMLElement>('.pad-top'));
-  const skipBox = { x: Math.round(top.x + top.w / 2 - skip.offsetWidth / 2), y: Math.round(top.y + top.h / 2 - skip.offsetHeight / 2), w: skip.offsetWidth, h: skip.offsetHeight };
+  // Skip stands in the status slot over the seam between the pads, which gives way while the guide shows (mobile-controls-283:
+  // the panel has no top strip; Pause and Options are in the pads' outer top corners)
+  const say = frameBox($<HTMLElement>('.pad-say'));
+  const skipBox = { x: Math.round(say.x + say.w / 2 - skip.offsetWidth / 2), y: Math.round(say.y), w: skip.offsetWidth, h: skip.offsetHeight };
   skip.style.transform = `translate(${skipBox.x}px,${skipBox.y}px)`;
   const taken: Box[] = [skipBox];
   stops.forEach(({ stop }, i) => {
@@ -889,7 +954,10 @@ function paintStatus(next: PadStatus): void {
     if (!shell) return;
     const code = shell.type;
     const count = shell.unlimited ? '∞' : String(shell.count);
-    const markup = `<i class="pad-lamp" aria-hidden="true"></i>${icon(shell.icon as IconId, { size: 22 })}<span class="pad-type">${escapeHtml(code)}</span><b class="pad-count num">${escapeHtml(count)}</b>`;
+    const markup = `<span class="pad-cap"><i class="pad-lamp" aria-hidden="true"></i>${icon(shell.icon as IconId, { size: 22 })}<span class="pad-type">${escapeHtml(code)}</span><b class="pad-count num">${escapeHtml(count)}</b></span>`;
+    // (mobile-controls-283) the round's glyph in its family's hue (tokens.json surface-pad pad-shellhue-*: AP, APCR, APFSDS, HEAT, HE, ATGM)
+    const family = /^shell(Ap|Apcr|Apfsds|Heat|He|Atgm)$/.exec(shell.icon)?.[1]?.toLowerCase();
+    if (family) button.dataset.family = family; else delete button.dataset.family;
     if (button.dataset.markup !== markup) {
       const rolled = button.dataset.count !== undefined && button.dataset.count !== count;
       button.innerHTML = markup;
@@ -922,10 +990,6 @@ function paintStatus(next: PadStatus): void {
     key.toggleAttribute('data-unavailable', off);
     if (off) key.setAttribute('aria-disabled', 'true'); else key.removeAttribute('aria-disabled');
   }
-  // the speed, on the top strip's counter while a hull drives
-  const kmh = mode === 'tank' || mode === 'strike' ? String(Math.abs(next.kmh ?? 0)) : '';
-  const words = kmh ? `${kmh} ${t('pad.kmh')}` : '';
-  if (kmhReadout.textContent !== words) kmhReadout.textContent = words;
   ctl.dataset.state = padGunState(next);
   message.textContent = !next.battle ? t(drawn.layout.note ?? 'pad.waitingBattle') : next.paused ? t('pad.paused') : '';
   const key = `${next.reloadS > 0 ? Math.round(next.reloadTotalS * 10) : 0}|${Math.round((next.reloadTotalS - next.reloadS) * 2)}`;
@@ -939,16 +1003,23 @@ if (debug) debug.preview = (status) => { show('controller'); layoutFrame(); pain
 function paintLink(state: PadLinkState): void {
   let words = '';
   let tone = '';
+  // (mobile-controls-283) a healthy direct link says nothing (the game screen shows the speed and the mode); a relayed,
+  // slow, re-linking or lost one shows its dot and its words
+  const slow = rttMs !== null && rttMs > PAD_SLOW_MS;
   if (state.kind === 'live') {
-    words = `${state.path === 'relay' ? t('pad.state.relay') : t('pad.state.live')}${rttMs !== null ? ` · ${t('pad.ms', { ms: Math.round(rttMs) })}` : ''}`;
-    tone = state.path === 'relay' ? 'warn' : 'ok';
+    if (state.path === 'relay' || slow) {
+      words = `${state.path === 'relay' ? t('pad.state.relay') : t('pad.state.live')}${rttMs !== null ? ` · ${t('pad.ms', { ms: Math.round(rttMs) })}` : ''}`;
+      tone = 'warn';
+    }
   } else if (state.kind === 'linking') { words = t('pad.state.linking'); tone = 'warn'; }
   else if (state.kind === 'away') { words = t('pad.state.away'); tone = 'warn'; }
-  else words = t('pad.state.connecting');
+  else { words = t('pad.state.connecting'); tone = 'warn'; }
   // this phone's seat in a couch lobby (docs/COUCH-MODE.md), named before the link's state: the link's own, so a new
-  // pairing never shows the last one's
+  // pairing never shows the last one's; a couch phone keeps its seat on show
   const seat = link?.seat ?? 0;
-  linkChip.textContent = seat ? `${t('pad.seat', { n: seat })} · ${words}` : words;
+  const said = seat ? (words ? `${t('pad.seat', { n: seat })} · ${words}` : t('pad.seat', { n: seat })) : words;
+  linkChip.textContent = said;
+  linkChip.hidden = !said;
   if (tone) linkChip.dataset.tone = tone; else delete linkChip.dataset.tone;
 }
 
