@@ -145,7 +145,7 @@ structural results, not “perfect mesh equivalence.”
 What made this a reusable build example:
 
 - Archive inventory identified an intact OBJ and rejected a damaged historical
-  `.glb.bak` whose turret had missing walls. A similarly named file was not
+  model backup whose turret had missing walls. A similarly named file was not
   accepted as an interchangeable authority.
 - Independent source islands, longitudinal sections and rig/equipment datums
   drove the new shell, rather than decoration on the old model.

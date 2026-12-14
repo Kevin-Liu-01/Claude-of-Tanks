@@ -5880,7 +5880,7 @@ function* buildAbramsX(P: AbramsBuilderPort): TankProfileBuild {
   // (rim rings r 0.22 — a 0.295 ring's forward arc caught the rising
   // band ramps at wheels 1/7: track-clip front 95 / rear 10; at radial
   // 0.234 the ring's z-extreme sits y 0.45-0.53 vs the ramp's <=0.28)
-  // AXDED-R2 (new-ref look order, owner drop abrams_x_low_poly.glb): the
+  // AXDED-R2 (new-ref look order, the owner's low-poly Abrams X model): the
   // new print's wheels read via a FAT light sidewall ring near the tire
   // edge + bolt circle + bright hub — the old thin 0.22 ring under-read.
   // Ring radii per station: mid wheels (2-6, away from the ramp sweeps)

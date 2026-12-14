@@ -42,7 +42,7 @@ node tools/decoration-eval.mjs --catalog-only
 
 ### Exclusion proof (2026-07-31)
 
-- `node tools/geometry-gate.mjs --ids=is3,tiger2` run twice — decoration seam
+- `node tools/geometry-gate.mjs --ids=is3,tiger2` (deleted 2026-12-09) run twice — decoration seam
   ACTIVE vs seam neutralized — produced **byte-identical** per-id reports
   (`docs/geometry-gate/{is3,tiger2}.json`), re-confirmed after the final kit
   iteration. `npm test` green throughout.

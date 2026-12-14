@@ -106,7 +106,7 @@ overall 8.798 = −2.2% short-tube, width 3.269 = 0%, body-top 2.546 = −1.7%).
 consistent: its body length lands ON the Type 59 row.
 
 ## Print oracle
-`/models/tanks/community/type69_lasttriarius.glb` (LastTriarius "Type 69
+the `type69_lasttriarius` model (LastTriarius "Type 69
 2.0", thing:6192142, **CC BY 4.0** — ATTRIBUTION.md; shipped in every
 build). Registered in MODEL_SOURCE (userdrops7.js) as `type59` until this
 round's flip; at the flip the id renders buildType59 everywhere, the print

@@ -158,7 +158,7 @@ license to copy or rebuild the melted source topology.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/leopard2_proto.glb` (m_bergman
+Source model: the `leopard2_proto` model (m_bergman
 print). ORACLE DEFECT — sunken turret: the print is a tall Leopard 2 hull tub
 with the turret shell melted to deck level (side hump only 2.21-2.24 over
 z −1.4..−0.3) and the gun printed as a bar lying at DECK height (axis ~1.33,

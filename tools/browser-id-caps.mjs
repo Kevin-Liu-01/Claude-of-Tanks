@@ -46,10 +46,6 @@ export const BROWSER_ID_CAPS = Object.freeze({
   'track-duplicate-audit': 60,
   // whole fleet, 4 chunks of 59: 0.86 / 1.67 GB (two icon trees compared, no tank built)
   'fleet-visual-compare': 60,
-  // every id with a reference, 5 chunks of 29: 2.47 / 3.46 GB
-  'procedural-fidelity': 30,
-  // its default list, 2 chunks of 17: 2.52 / 3.64 GB
-  'geometry-gate': 30,
   // whole fleet static, 8 chunks of 30: 3.80 / 4.74 GB; --battle on the 60 heaviest ids, 2 chunks of 30: 3.89 / 5.69 GB
   'track-system-audit': 30,
   // whole fleet, 8 chunks of 30: 1.96 / 3.23 GB

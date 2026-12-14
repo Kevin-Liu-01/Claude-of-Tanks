@@ -6,8 +6,8 @@ and marks every other document as **history**. History stays where it is, so
 existing links and citations keep resolving; nothing here has been moved.
 
 If two current documents disagree, SYSTEMS.md owns runtime architecture,
-MULTIPLAYER-V2.md owns network behavior, and BUILD-STANDARD.md plus
-GEOMETRY-GATE.md own vehicle-authoring acceptance.
+MULTIPLAYER-V2.md owns network behavior, and BUILD-STANDARD.md owns
+vehicle-authoring acceptance.
 
 See [repository layout and documentation ownership](REPOSITORY-LAYOUT.md) for source locations, history and generated references.
 
@@ -93,7 +93,6 @@ Update these when behavior changes. Paths are relative to `docs/`.
 | Document | Scope |
 | --- | --- |
 | [BUILD-STANDARD.md](BUILD-STANDARD.md) | Vehicle construction, silhouette, topology, fittings, tracks, parenting, review and landing law |
-| [GEOMETRY-GATE.md](GEOMETRY-GATE.md) | Measured geometry acceptance, scoring, caps and anti-gaming rules |
 | [TANK-ASSET-PIPELINE.md](TANK-ASSET-PIPELINE.md) | Generated portraits, silhouettes, armor/module diagrams, manifests, fingerprints and release gates |
 | [DECORATIONS.md](DECORATIONS.md) | Vehicle fitting and decoration system |
 | [VEHICLE-ROSTER.md](VEHICLE-ROSTER.md) | Generated complete saved fleet, production/development status, stable IDs, tiers and visibility reasons |

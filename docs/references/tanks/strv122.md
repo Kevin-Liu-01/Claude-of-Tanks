@@ -8,7 +8,7 @@ Leo2a5 grammar kinship is legitimate; the geometry is a FRESH §K build in
 is retired; leopard.js stays byte-held).
 
 ## Instrument — WEAK (visual influence only)
-`public/models/community-candidates/strv122_vavtrudner.glb` — "Stridsvagn
+the `strv122_vavtrudner` model — "Stridsvagn
 122" by Vavtrudner, CC-BY-4.0, 122 MB, **TRIPO AI-GENERATED**
 (tripo_node/tripo_material fingerprint; ATTRIBUTION batch B). Owner order:
 anchor all metrics to published dims, never to its proportions. LOCAL-ONLY

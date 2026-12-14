@@ -10,5 +10,5 @@ credits.txt inside the archive (quoted verbatim):
    CC-BY 4.0"
 Attribution chain: credit BOTH Mophs and MNDV.ecb (Eric Buisson).
 Files: Recon_Tank.zip (original), src/Recon_Tank/* (.blend, .fbx, PBR PNGs: BaseColor/
-Normal/Metallic/Roughness/Emissive/Height), recon_tank.glb (Blender GLB export, textures
+Normal/Metallic/Roughness/Emissive/Height), the `recon_tank` model (Blender GLB export, textures
 embedded). Rigged: Root > Chasis > Turret > Barrel bones + wheels; 4 animations.

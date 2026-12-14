@@ -7,7 +7,7 @@ not a complete-suite or vehicle release certificate.
 
 ## The two real historical stages
 
-The [service-frame source receipt](../../references/tanks/chieftain_mk10_x.service-frame-source.json)
+The service-frame source receipt
 was captured at 2026-09-07T00:40:45Z. It certifies subtracting that new helper
 from the then-current complete model, preserving 317,904 HIGH / 291,504 LOW
 draw vertices at 10 micrometre position quantization. Those original counts
@@ -15,7 +15,7 @@ and SHA-256 values remain unchanged, both in that receipt and explicitly in
 the test's `PRE_FOUNDATION_HISTORY` table.
 
 The owner subsequently requested the Mk5-derived Mk10 foundation. Its
-[independent validation](../../references/tanks/chieftain_mk10_x.mk5-foundation-validation.json)
+independent validation
 records a pre-edit capture at 05:17:43.500Z: all 668 non-foundation emissions
 and complete unaffected native meshes remain pinned, while the hull/casting,
 horns, permanent Stillbrew classification and two marking seats may change.

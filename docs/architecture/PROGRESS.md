@@ -268,7 +268,7 @@ One entry per round: what was found, what changed, the checks run and what the p
 ## Round 21: arch-21, the regen chain checks its git-ignored inputs before it runs (T-tools-6, 2026-11-30)
 
 - Found (Main): integ's whole-fleet regen ran 16 minutes, then died in fills-part2 on ENOENT
-  `public/models/community-candidates/merkava4_barak_x_source.glb`; the arch lane, leo2a7 and roster-growth hit the same
+  the `merkava4_barak_x_source` model; the arch lane, leo2a7 and roster-growth hit the same
   miss that week. The graph keys a public/models file by its path alone, so a key reads the same without the file, and
   nothing opened it before the step did. The Barak sha also had two owners (`barak-source-openings.mjs` and
   `oracle-pins.mjs`).

@@ -90,7 +90,7 @@ production Revolution beside the prototype. These are local review artifacts.
   `.qa-dev/revolution-proto/garage-final/`.
 - BLOCKED: composed `tank:release:check -- --ids=leo2_revolution_proto --gate`
   exits 1. Standard geometry and fidelity cannot load the registered historical
-  `/models/community-candidates/leo2_revolution_proto_preservation.glb`.
+  the `leo2_revolution_proto_preservation` model.
   The sealed stage passes. The old 99-point preservation contract also targets
   the explicitly replaced turret, so supplying that file alone would not
   establish acceptance of this new concept. No source score is claimed.

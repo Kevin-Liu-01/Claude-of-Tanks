@@ -5,7 +5,7 @@
 Owner, 2026-10-27: "also should update/redesign the m47, m46, and m48 pattons and kv 2" and, for the same batch,
 "update/redesign ... turrets and hullls as well based on proper historical referrences so they will no longer look so
 chungus". This round replaces the print-fitted hull and turret (the Comrade1280 Sketchfab print was the measurement
-oracle from July to October; `tools/procedural-fidelity.html` never gates kv2) with new geometry laid out from published
+oracle from July to October; `tools/procedural-fidelity.html` (deleted 2026-12-09) never gates kv2) with new geometry laid out from published
 dimensions, a 1941 German recognition sheet, a five-view scale drawing and museum photographs. Everything below this
 block is the print-era chronology, kept for its mechanism notes; its numbers no longer describe the build.
 
@@ -89,7 +89,7 @@ Copies of the Commons images and the measured crops are kept outside the reposit
   ALIGNED, offset 0 mm, angle 0, axial 0, radius −12 mm, no combat-rig row). Gameplay stats unchanged. The
   Comrade1280 print credit (`spec.community`) is retired (Main ruling 262): no geometry follows the print; it stays
   below in this packet's history, in docs/ATTRIBUTION.md's community wave 2 table and as the local comparison record
-  in tools/vehicleComparisonSources.mjs.
+  in tools/vehicleComparisonSources.mjs (deleted 2026-12-09).
 
 ### Critic round (two blind critics against S3-S5) and what changed
 
@@ -133,7 +133,7 @@ return rollers, long flat fenders.
 - Game spec `specs.ts kv2.dims`: hull 6.95, overall 6.95, w 3.32, h 3.25.
 
 ## GLB oracle
-`/models/tanks/community/kv2-full-comrade1280.glb` (Comrade1280, CC-BY 4.0).
+the `kv2-full-comrade1280` model (Comrade1280, CC-BY 4.0).
 Gun fused into the turret mesh; hull-centered-ish by the loader (tiny gun
 overhang), turret yaw articulates.
 
@@ -477,12 +477,12 @@ rows staged or chased.
 
 SOURCES VERIFIED FIRST (per §5.247 first-step law): the candidateGlb
 registration (`specs.ts` kv2 row, `/models/tanks/community/
-kv2-full-comrade1280.glb`) RESOLVES and LOADS — the working tree carried
+the `kv2-full-comrade1280` model) RESOLVES and LOADS — the working tree carried
 NO live GLB (the main tree's community models are .bak-only right now;
 kv2 had no .bak at all), so the print bytes were restored from the
 committed-build `dist/` copy, md5-verified `8ed9da91023bd5cede54a8f3c0d69834`
 byte-identical across dist/ + two mq-r* worktree copies. Loads clean
-via tools/reference-glb-loader.ts (9 meshes, width-normalized box
+via tools/reference-glb-loader.ts (deleted 2026-12-09) (9 meshes, width-normalized box
 x ±1.66 / y 0..3.287 / z ±3.5972). NOTE for the critic:
 tmp-tank-critic.html has NO kv2 override row (MODEL_SOURCE kv2 is
 'procedural' since dual-gate graduation) — pair rigs need the page-local

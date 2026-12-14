@@ -19,7 +19,7 @@ src/vehicles/afvFamily.ts; builder `buildMarder1A3` in
 src/vehicles/profiles/afvFamily.ts.
 
 ## ORACLE STATE — `marder1a3` (FUSED / SUSPECT — PHOTOS GOVERN)
-`public/models/community-candidates/marder1a3_arrafi.glb` (rip-poster
+the `marder1a3_arrafi` model (rip-poster
 account history — suspect; LOCAL-ONLY quarantine). **FUSED PRINT**: the
 registered turret node Object_6 is only the cupola + stern whips
 (x -0.87..0.52); the actual turret mass is baked into the hull objects
@@ -160,7 +160,7 @@ gone. Receipt: `marder1a3.selftest.mjs`.
 - **Published dimensions (govern dims)**: 6.88 m hull, 3.38 m over the appliqué, 3.02 m to the sight crown. No licensed
   side or top drawing was available, so the published figures stand in for one.
 - **Proportion print (rough stations only)**: the owner's local GLB, sha256 edb6e865…8aeb, the same bytes as
-  `marder1a3_arrafi.glb` above (FUSED/SUSPECT). No license record. It was used only for belly, roof, glacis, wheel and
+  the `marder1a3_arrafi` model above (FUSED/SUSPECT). No license record. It was used only for belly, roof, glacis, wheel and
   turret-ring stations scaled to the published hull. It is not shipped, read by a test, or named on any public surface.
 
 ### Photo-class gap table (detail → source)

@@ -18,7 +18,7 @@ leo2a4, m1a1_aim, bmp1, bmp2, brdm2, btr70, cougar_6x6, lav25, m1128_mgs,
 m1296_dragoon.
 Winners shipped (quarantine): leo2a2 (replaces procedural Leopard 2A4), bmp2
 (replaces procedural BMP-2), bmp1 / m1128_mgs / m1296_dragoon (new playables)
--> public/models/tanks/community/quarantine/*_bergman.glb.
+-> the `*_bergman` model.
 Losers deleted with the source archives: leo2a4_v/leo2a6/m1a1_aim (redundant
 with better shipped models), brdm2/btr70/cougar_6x6/lav25 (below the playable
 bar — AI-filler quality on judging renders).

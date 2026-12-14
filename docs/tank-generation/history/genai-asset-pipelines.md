@@ -13,7 +13,7 @@ Companion tools shipped with this doc (both runnable today):
 - `tools/glb-island-probe.mjs` — no-browser GLB parser that answers the
   rigging question for ANY candidate: welds verts, union-finds connected
   components, reports islands with tank-part heuristics (TURRET?/GUN?).
-  Validated against `t80u_javanilga.glb` (finds its turret + gun islands) and
+  Validated against the `t80u_javanilga` model (finds its turret + gun islands) and
   a real Meshy output (correctly reports "single fused island").
 
 ---

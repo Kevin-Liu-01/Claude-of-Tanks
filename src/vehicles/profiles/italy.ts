@@ -3,10 +3,10 @@
 // All geometry in this module is first-party procedural, authored §K-style
 // (measure -> loft to measured lines -> close with real geometry -> prove in
 // pixels) from the two LOCAL-ONLY §5.248 batch-B prints:
-//   ariete_c1_arrafi.glb  (CC-BY-4.0 M. M. Arrafi; semantic material split
+//   Ariete C1 by M. M. Arrafi (CC-BY-4.0; semantic material split
 //     Hull/Turret/Cannon/SideSkirts/Applique/Glass/Gear) — governs c1_ariete_proto_serie1
 //     and serves as the c2_ariete_proto influence print.
-//   carro45t_hlebov.glb   (CC-BY-4.0 D. Hlebov; paper vehicle — the print IS
+//   Carro 45t by D. Hlebov (CC-BY-4.0; paper vehicle — the print IS
 //     the primary source; orientation heuristic misfire adjudicated: gun end
 //     carries the glacis+casemate, sprocket at the stern).
 // Measured via tools/vertex-extract.mjs + the gate's own traced curves

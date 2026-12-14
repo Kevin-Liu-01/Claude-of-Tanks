@@ -3,7 +3,7 @@
 //
 // Measured from a private comparison oracle (42manako's "Ukrainian T-84BM Oplot-M", CC-BY-NC-4.0, sha256
 // 761c8698003c6729..., ~/cot-lanes/oplot-ref; nothing of it ships) and the owner's two reference images, registered
-// source-only (tools/source-x-oracle.mjs: [-x, y, -z], one uniform scale 4.10, which keeps the published hull, track
+// source-only ([-x, y, -z], one uniform scale 4.10, which keeps the published hull, track
 // width and roof within 3%). Every main form is lofted through cross-sections measured from the print (owner
 // 2026-10-27: "match the geometry a lot better"): the hull body, the thick fender ledges, the flared armoured skirt
 // boxes and their rolled noses, the turret body narrowing to its arrowhead, the stepped Duplet stacks and the bustle.
@@ -1138,7 +1138,7 @@ const T_STATIONS = Object.freeze({
 
 /** The Ukrainian Oplot-M's wartime kit: two stations, a lower Duplet course on the skirts, LED bars, olive drums. */
 /** The owner's kit pieces of the Oplot-M that the print does not carry (Main's 262 ruling: exempt from the source
- * comparison, tools/owner-kit-targets.mjs): everything `build` adds to the owner's buckets is drawn in its own named
+ * comparison): everything `build` adds to the owner's buckets is drawn in its own named
  * group under that rig (the factory's station routing, stage 'yaw' on a fixed group), so the fidelity page can
  * authenticate and set it aside by name. */
 const KIT_BUCKETS = Object.freeze({

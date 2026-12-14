@@ -14,7 +14,7 @@ applicable [procedure](SKILL.md) or grants publication on its own.
 > record provenance, freeze a source-only coordinate frame, and measure its
 > hull, turret, gun, running gear and negative spaces before authoring.
 > Create first-party procedural geometry, not a runtime source-file loader or
-> an unrequested donor silhouette. Use the 92-point exemplar gates, independent
+> an unrequested donor silhouette. Pass `npm run tank:release:check`, independent
 > 14-view review, correct physical attachments, both LODs and complete anatomy/
 > release integration. Show the actual Gallery result and retain honest failures.
 > Do not commit or push unless separately requested.

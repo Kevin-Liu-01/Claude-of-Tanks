@@ -22,7 +22,7 @@ The canonical hashes below were re-read from the existing files. All coordinates
 | `bmp3m_dragun125_x` | `4fd69d170bf494b8a795bf5d6618e94db10c7cdb562b9f37210bc613f402af16` | `[-.00237,0,0]` |
 | `k21_x` | `ea6a537c8dcbaa5a617e37dc429aaed5364f99ebfc06f9a1811b980e53af55d8` | `[-.000015,-.0138,0]` |
 
-All retain XYZ axes and uniform scale 1. Files are `public/models/community-candidates/<id>_source.glb`; raw hashes and registration receipts remain in the linked per-ID packets.
+All retain XYZ axes and uniform scale 1. Files are `public/models/community-candidates/<id>the `_source` model; raw hashes and registration receipts remain in the linked per-ID packets.
 
 | ID / source-only evidence | Proven selector and observation | Proposed operation; what is still unavailable |
 |---|---|---|

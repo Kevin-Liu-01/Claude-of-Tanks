@@ -18,7 +18,7 @@ Read [README](README.md), [workflow](workflow.md), [quality gates](quality-gates
 the current [fleet style/performance priority](fleet-style-performance-priority.md),
 the root [agent index](../../AGENTS.md), and [vehicle skill](../../src/vehicles/SKILL.md).
 Read the full applicable [build standard](../BUILD-STANDARD.md) and
-[geometry gate](../GEOMETRY-GATE.md), respecting the chronology note in README.
+geometry gate, respecting the chronology note in README.
 Load [geometry methods](geometry-methods.md) for construction and the
 [tool map](tool-map.md) before commands. Existing per-tank and batch packets
 override guesses about what was already built, not current gate failures.

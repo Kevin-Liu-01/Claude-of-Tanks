@@ -264,7 +264,7 @@ function trunnionRoll(
 // OPPOSITE orientation: all six faces come out INWARD and the solid is
 // backface-culled in every FrontSide render — game, critic pairs,
 // standard-check truth renders — while staying fully visible to the gate's
-// DoubleSide maskMaterial (procedural-fidelity.html:315). That split is
+// DoubleSide maskMaterial (the retired fidelity page). That split is
 // exactly how the class survives to 82-85 gate scores (§C addendum:
 // MISSING-SIDE). Measured on this file 2026-08-06 (tools/
 // tmp-misc-leftprobe.mjs): c1_ariete_preserie 12/22 slabs reversed (LEFT wedge-cheek
@@ -2255,7 +2255,7 @@ function buildLeclerc(...args: Parameters<typeof buildLeclercSteps>): void {
 withBuildSteps(buildLeclerc, buildLeclercSteps);
 
 // Leclerc XLR — first-party procedural family delta.  The owner-supplied
-// `leclerc_tank.glb` remains an external dimensional/visual oracle: the
+// Leclerc model was a dimensional/visual oracle only: the
 // playable below is assembled only from repository primitives and fittings.
 // The accepted S2 hull/running gear/turret stay intact; every new protection
 // module has a broad parent return and stays clear of the single live course.
@@ -2392,7 +2392,7 @@ function buildLeclercXLR(P: MiscBuilderPort): void {
 }
 
 // AMX 56 — heavier Leclerc-family demonstrator requested from the
-// `char_leclerc.glb` oracle.  The ERA field is visually explicit and is
+// char_leclerc model.  The ERA field is visually explicit and is
 // mirrored by armor faces in modern2.ts; its new gun plant remains a single
 // pitchable gun-owned package.
 function buildAMX56(P: MiscBuilderPort): void {
@@ -2782,7 +2782,7 @@ function buildType90Turret(P: MiscBuilderPort): void {
   const { box, cylX, cylY, liftEye, openRackGrid, periscope, sph, torus } = KIT;
   const slab = orientedSlab;
   // ---- turret: §B7 REAL-PROPORTION BAND (owner ruling §5.28, 2026-08-07) ----
-  // The print (recovered/type90.glb) is REF-WRONG on turret height: its
+  // The recovered Type 90 print was REF-WRONG on turret height: its
   // post-warp roof PLATE reads 1.90 (hatch domes 2.05-2.08, sight ridge
   // 2.23-2.26, basket frame 2.31 are furniture — France-round top-map;
   // the pre-warp .bak vertex probe agrees: the batch-27 two-knee warp mapped
@@ -2976,7 +2976,7 @@ function buildType90Turret(P: MiscBuilderPort): void {
     P.turretG.add(smoke);
     liftEye(P, 'turretDetail', s * 1.16, 0.80, 0.75, s * 0.4);                 // roof-edge lifting eyes on the wall-top shoulder (crown ~2.30 <= grace)
   }
-  // SOURCE-CLARITY ARMOR PASS (owner type_90_kyu-maru_japan.glb): the
+  // SOURCE-CLARITY ARMOR PASS (the owner's Type 90 model): the
   // welded shell is clean, but its cheek and roof breaks must remain
   // readable at normal garage distance. These broad shallow courses overlap
   // the existing shell, so every face has a visible load path at all yaws.

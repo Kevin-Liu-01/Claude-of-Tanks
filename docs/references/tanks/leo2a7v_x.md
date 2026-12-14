@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **94.17033123100498**, minimum whole view **92.0503132458764**, and raw
-geometry minimum **92.0503132458764**: [exact fidelity](leo2a7v_x.fidelity.json),
+geometry minimum **92.0503132458764**: exact fidelity,
 [exact geometry](../../geometry-gate/leo2a7v_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero.
@@ -30,7 +30,7 @@ prove a commercial-game extraction. No source geometry, texture, material,
 vertex array, or loader is included in the runtime builder.
 
 The owner-authorized oracle is gitignored at
-`public/models/community-candidates/leo2a7v_x_source.glb`; it is not a shipping
+the `leo2a7v_x_source` model; it is not a shipping
 asset. The committed `.source-measurements.json` beside this file contains only
 numeric bounds and ray measurements, not topology.
 

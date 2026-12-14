@@ -81,9 +81,8 @@ generator spelling. `tank:release:check` fails before commit/push when:
 - the existing geometry/track/contiguity/fittings standard fails;
 - `npm test` or the private production build fails (integrator mode only).
 
-`--gate` is forwarded to the standard, sealed and per-id ledger checks. The geometry gate
-and fidelity page are tank-generation tools a lane runs by hand (`npm run gen:checks`,
-`npm run gen:fidelity`, `npm run gen:repin`); no gate or receipt reads an outside model.
+`--gate` is forwarded to the standard, sealed and per-id ledger checks. No gate or receipt
+reads an outside model (the geometry gate and fidelity page retired 2026-12-09).
 `--lane` (a tank lane before READY) runs the same steps without the embedded
 `npm test` and private build: the integrator mode runs both, and the release
 gate runs every receipt and `npm run build` (the same vite build) once per

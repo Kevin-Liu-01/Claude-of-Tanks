@@ -26,7 +26,7 @@ MODEL_SOURCE procedural. leclerc/amx30/amx30b2 stay in profiles/misc.ts
 (family migration = separate owner-approvable move).
 
 ## ORACLE STATE — REGISTERED (LOCAL-ONLY QUARANTINE)
-`public/models/community-candidates/amx-40_armored_warfare.glb` —
+the `amx-40_armored_warfare` model —
 "AMX-40 (Armored Warfare)" by KojfDiscord. PROVENANCE INCONCLUSIVE
 (title names the commercial game; embedded CC-BY-4.0 tag alone is not
 proof — ATTRIBUTION.md "KojfDiscord series" entry, §E provenance law):

@@ -2,7 +2,7 @@
 // just wrong", after "also the matnelt of k21 needs to be more prominent").
 //
 // The old turret lofted five stations into a low rounded dome. This one is the real K21 turret as the source study
-// (k21_x_source.glb, the 267 measuring oracle: Object_22 shell, Object_16 gun mount, Object_8 sights, Object_23 smoke)
+// (the 267 measuring oracle's shell, gun mount, sights and smoke dischargers)
 // and the ROK Army photographs show it: a tall slab-sided box with a flat roof, a vertical rear wall under a short roof
 // bevel, and a pointed front: a narrow central panel raked back 41 degrees, cut by a deep gun slot that runs on back
 // through the roof, and two flat cheeks swept back 47 degrees in plan from it to the side walls. Every armour plate is a

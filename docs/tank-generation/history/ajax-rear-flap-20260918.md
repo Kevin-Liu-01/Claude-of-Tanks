@@ -4,7 +4,7 @@ The prior rear-flap failure was real and already present in the old HIGH/LOW cen
 
 ## Inputs and bounded correction
 
-Canonical source: `public/models/community-candidates/ajax_x_source.glb`, SHA-256 `506a31e984730c4ab6a398a4f1305a2fe6220960699842d8ed62ec0b4a2658f0`. Source registration and all gate thresholds remain unchanged. Actual `rear.png` and `hero-rearright.png` originals under `.qa-dev/tank-run/final-shadow-review/official14/ajax_x/` were inspected before reconstruction.
+Canonical source: the `ajax_x_source` model, SHA-256 `506a31e984730c4ab6a398a4f1305a2fe6220960699842d8ed62ec0b4a2658f0`. Source registration and all gate thresholds remain unchanged. Actual `rear.png` and `hero-rearright.png` originals under `.qa-dev/tank-run/final-shadow-review/official14/ajax_x/` were inspected before reconstruction.
 
 Independent component analysis identifies the source flap as a 62-vertex connected component of Object_10, with scalar bounds x[0.9927,1.5654], y[0.8433,1.3614], z[−3.5508,−3.2871]. Whole-source and isolated-component rays distinguish its shaped sheet, inward fold, upper receiving fold, neighboring module and tracks. At x1.32 the exposed source sheet is y0.972607 at z−3.50, y1.145992 at −3.40, and y1.327874 at −3.30. The raised terminal fold reaches y1.3614 around z−3.29 across approximately x1.114–1.34.
 

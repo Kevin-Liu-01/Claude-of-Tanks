@@ -43,7 +43,7 @@
 
 ## Source and comparison contract
 
-- Raw path: `~/cot-lanes/new-tank-refs-262/challenger_3_td_mbt.glb` (outside the repository; never staged).
+- Raw path: the `challenger_3_td_mbt` model (outside the repository; never staged).
 - Raw SHA-256: `3a4b3fbbe52aad3e4d6f4d7d8b2ad0ba8952fc3498cf82cd05e960be60659f98`, glTF 2.0 binary, 24,684,964 bytes.
 - Credits: "Challenger 3 TD MBT" by Jeyhun1985 (https://sketchfab.com/Jeyhun1985),
   https://sketchfab.com/3d-models/challenger-3-td-mbt-4deed3c5fafc4b7cbecc8fd51a4c7142, CC-BY-4.0 (the embedded asset
@@ -55,7 +55,7 @@
   carries the basket interior. Fused-ownership limits apply to any component gate.
 - Approved target: the supplied model (the TD in its trials fit, no APS, no roof weapon), cross-checked against the
   real-vehicle sources below.
-- Conversion: none; the GLB is read directly (three r-GLTFLoader with textures stripped).
+- Conversion: none; the GLB is read directly (three r-the model loader with textures stripped).
 - Frame (source-only): the Sketchfab root matrix (Z-up to Y-up) gives +Z forward (muzzle at +6.905), +Y up, +X the
   hull's left (commander's sight and cupola at -x, the vehicle's right, as in every photograph). Translation
   `[0, +0.007, +0.195]` (track underside to 0; the fender span 3.848 / -4.237 centred). One declared uniform scale,
@@ -180,9 +180,9 @@ Use PASS / FAIL / NOT RUN / BLOCKED / NOT APPLICABLE (reason).
   holds them (the TD 24.91 mm with its suit at yaw 33, the field fit 26.31 mm).
 - r9 (geometry gate, exemplar floor 92): the first run scored 0 (dims) with the raw GLB registered: its width
   normalization keyed the reference to the spec's 3.84 m, and the oracle's widest points are two skirt hooks a side, so
-  the reference was drawn 5.5 % small. Registered properly: `tools/source-x-oracle.mjs --prepare` (recipe
+  the reference was drawn 5.5 % small. Registered properly: `tools/source-x-oracle.mjs --prepare` (deleted 2026-12-09) (recipe
   `challenger3_td_x`: axes x y z, scale 1.10, translation (0, 0, 0.2145)) wrote the canonical comparison file, and its
-  source-world certificate (`tools/source-world-registration.mjs`: ring (0, 1.98, 0.7106), trunnion (0, 2.2341, 1.9195))
+  source-world certificate (`tools/source-world-registration.mjs` (deleted 2026-12-09): ring (0, 1.98, 0.7106), trunnion (0, 2.2341, 1.9195))
   pins the frame with no normalization. The turret and gun material groups (24, 25, 20) carry the turret basket and
   breech internals inside the ring down to 1.05 m, so the registry routes them by island (`componentSubsets` at 1.892,
   internals out of every mask) on the all-turret roof furniture (26) and the muzzle device (6). Geometry matched to the
@@ -211,7 +211,7 @@ Use PASS / FAIL / NOT RUN / BLOCKED / NOT APPLICABLE (reason).
   residuals for Main's ruling.
 - r11 (Main's ruling, 2026-10-28): the owner approved both ids at tier VIII. Main ruled a documented exemption for "the
   fleet's forged suspension arms (the oracle has none) and the fleet track shoe (the oracle draws a thicker band with a
-  centre rib)", the muzzle reference box staying out. Track shoe: `tools/oracle-blind-parts.mjs` names both belts (the
+  centre rib)", the muzzle reference box staying out. Track shoe: `tools/oracle-blind-parts.mjs` (deleted 2026-12-09) names both belts (the
   build's `gearTrackBandL`/`R`, `gearTrackPads` and its simplified level; the oracle's `Object_5`/`Object_8`, |x|
   1.20-1.85 to 1.47 m) with the ruling's words and the r10 measurements, and `procedural-fidelity.html` draws the right
   view again without them on both sides for the track profile alone (every other mask keeps them; a missing or

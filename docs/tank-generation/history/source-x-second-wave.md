@@ -44,8 +44,8 @@ Combat metadata may be cloned; playable geometry may not be delegated to an
 existing tank builder or loaded from these source files.
 
 The owner explicitly requested two separately named Leclerc versions after
-reviewing the shared-author relationship. `char_leclerc.glb` is **Char Leclerc X**
-(`leclerc_x`); `leclerc_tank.glb` is the independently studied **Leclerc X**
+reviewing the shared-author relationship. the `char_leclerc` model is **Char Leclerc X**
+(`leclerc_x`); the `leclerc_tank` model is the independently studied **Leclerc X**
 (`leclerc_classic_x`). These are source-study names, not invented historical
 variants. The two exports have materially different geometry/hierarchy and
 are not interchangeable coordinate sources. This gives 23 separately registered
@@ -339,7 +339,7 @@ exception substitutes for actual sight geometry.
 
 ## Evidence tools
 
-`node tools/source-x-oracle.mjs --inspect=<local-file> --report=<ignored-json>`
+`node tools/source-x-oracle.mjs --inspect=<local-file> --report=<ignored-json>` (deleted 2026-12-09)
 produces source hierarchy, metadata and scalar world bounds without publishing
 the asset. `--prepare=<local-file> --recipe=<json>` additionally applies a
 hash-pinned rigid/uniform registration into an ignored comparison-only GLB.
@@ -356,7 +356,7 @@ compared filtered native silhouette width with full physical source width:
 Burlak was incorrectly labelled6.88% narrow although its actual physical width
 was0.99% wider than the source.
 
-`tools/source-dimension-frame.mjs` fixes the ruler independently of the candidate
+`tools/source-dimension-frame.mjs` (deleted 2026-12-09) fixes the ruler independently of the candidate
 and applies the same mask definitions to both models. Three additional full3D
 envelope checks prevent clipped or filtered geometry, including thin antenna
 tips, from hiding excess or missing dimensions. No92-point floor,3% dimension

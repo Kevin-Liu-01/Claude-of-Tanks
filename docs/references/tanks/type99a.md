@@ -302,7 +302,7 @@ cluster + hatches vs shroud).
 
 ## Source-fidelity re-freeze (2026-08-11 — current authority)
 
-The owner-supplied `type_99a2_armored_warfare.glb` is SHA-256
+The owner-supplied `type_99a2_armored_warfare` model is SHA-256
 `35024b8262ae065153da0f704f1c42a66b4a8e239a46a525af76ee12c405043f`.
 Its game title and unproven redistribution provenance place it in the
 commercial-game quarantine: local visual measurement only, never a runtime
@@ -459,7 +459,7 @@ and t14 (unmanned shroud) separable at a glance.
 ## r2 PRINT-LOFT REBUILD + RE-ACTIVATION (2026-08-08, §5.38 owner priority
 ## wave — "fully model a custom type99a based on this model")
 The Type 99A2 print (public/models/community-candidates/
-type_99a2_armored_warfare.glb, LOCAL-ONLY, md5 bbb31bfe66b734e8e75f8a1d7e945a14
+the `type_99a2_armored_warfare` model, LOCAL-ONLY, md5 bbb31bfe66b734e8e75f8a1d7e945a14
 pristine post-§5.49) VOIDS the 2026-08-06 delist: type99a RE-LISTED in
 MODERN2_IDS. The r1 build above was authored BLIND; this round re-lofted
 every station to vertex-measured print lines. The id GATES now — the r1

@@ -301,7 +301,7 @@ function remoteWeapon(P:TankBuilderPort):void{
     pivot:[-.582-YAW[0],2.86869-YAW[1],-1.52451-YAW[2]],
     muzzle:[-.582-YAW[0],2.91609-YAW[1],-.71541-YAW[2]]});
   // 267 (the accessory-contact receipt: the sight window "touches nothing within 15 mm", 2.3 cm inside the drum): the
-  // source station (t90ms_x_source.glb, rays round its yaw axis) is a 434 mm drum to y 2.423 under a 388 mm head to
+  // source station (rays round its yaw axis) is a 434 mm drum to y 2.423 under a 388 mm head to
   // 2.662 whose front carries a pocket 210 mm wide, its floor 124 mm ahead of the axis, under a lip at 156 mm, the dark
   // sight window standing in it. The build ran the drum to the head's top, which buried the window 63 mm deep. The
   // drum stops at the head, the head and lip carry the pocket, and the window stands on its floor (5 mm into it) with

@@ -12,9 +12,8 @@
 //   - a template string in the app's own source (src/) that starts at a whole top-level directory (`/docs/${topic}`) is a
 //     route, not a read: page code cannot list a directory, and localeRouting.ts's docs topics put every byte of docs/
 //     (the ledgers other steps write there included) into the GPU steps' keys (265).
-// Rows name a file under public/models/ (gitignored whole: source and comparison GLBs) by its path alone, never its bytes
-// or presence, so a key the committed manifest holds reads the same in a checkout without it; a tool that reads one
-// verifies it against a sha256 pinned in a tracked file (tools/barak-source-openings.mjs).
+// Rows name a file under public/models/ (gitignored whole: machine-local authoring inputs) by its path alone, never its
+// bytes or presence, so a key the committed manifest holds reads the same in a checkout without it.
 // Everything the parser flags as computed (opaque import, whole environment, unresolved template import) or broad
 // (child processes, directory reads, servers, browsers) is reported, and the resolver fails that step closed unless
 // the step table (steps.mjs) declares the file's dynamic reads and pins its dynamic call sites.

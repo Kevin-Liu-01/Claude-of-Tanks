@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **97.5414677515717**, minimum whole view **97.00196875371914**, and raw
-geometry minimum **93.63909005678107**: [exact fidelity](kf51_x.fidelity.json),
+geometry minimum **93.63909005678107**: exact fidelity,
 [exact geometry](../../geometry-gate/kf51_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero. Mandatory anatomy/assets, 510 selftest files, typecheck and private/public builds passed in the composed
@@ -28,7 +28,7 @@ neutralizes those mesh transforms, rotates the world Y −90°, subtracts
 `(0,.1375615597,4.5264759064)` and uniformly scales by
 `7.70/77.9067192078`. Declaring turret and gun origins does not move world
 vertices. The ignored result is
-`public/models/community-candidates/kf51_x_source.glb`.
+the `kf51_x_source` model.
 
 The final width is 3.5603123 m, hull length 7.700 m, overall 10.74975 m.
 The structural roof crest is 2.5603 m; source P95 body height is 3.093 m;

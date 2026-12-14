@@ -74,10 +74,9 @@ put(B, 'src/vehicles/fleetFactory.ts', "import './fleetRegistration.ts';\nconst 
 // Generators: each rebuilds the listed ids (all without --ids), keeps every other row, writes rows in roster order, and
 // with --check compares instead of writing. controls ignores the fills its build reads, so the chain's second pass
 // re-runs it for the ids whose fills moved and gets the same rows: the fixpoint the real chain relies on.
-// seats also takes the chain's --skipped report (267): b1 is measured against its oracle (public/models/b1.glb, as the
-// geometry gate's ids), and while that file is absent it keeps its row and is reported in the gate's own words, which the
-// fixture step stamps with the gate's own steps.mjs gateStamp (268). COT_FIXTURE_SKIP_NO_REASON is the mutant: the skip
-// is reported without a reason.
+// seats also takes the chain's --skipped report (267): b1 reads a git-ignored per-id input (public/models/b1.bin), and
+// while that file is absent it keeps its row and is reported with its reason, which the fixture step stamps
+// (fixtureStamp, 268). COT_FIXTURE_SKIP_NO_REASON is the mutant: the skip is reported without a reason.
 // fills also runs as parts (268, tools/changed-only/parts.mjs): a part (--out-dir) writes its ids' rows into its dir
 // alone, and the merge (--merge-from) takes them in place of building those ids; the run that writes the table appends
 // the ids it wrote to --report (the chain gives that flag to the merge alone). COT_FIXTURE_PARTS_RACE is the mutant:
@@ -93,7 +92,7 @@ const generator = (table, exportName, formula, { skips = false, parts = false } 
   `const text = readFileSync('src/vehicles/${table}.generated.ts', 'utf8');`,
   'const previous = JSON.parse(text.slice(head.length, -2));',
   'const rows = {};',
-  ...(skips ? ["const ORACLES = { b1: '/models/b1.glb' };", 'const skipped = {};'] : []),
+  ...(skips ? ["const ORACLES = { b1: '/models/b1.bin' };", 'const skipped = {};'] : []),
   ...(parts ? ["const partDir = args.find((arg) => arg.startsWith('--out-dir='))?.slice(10);",
     "const merged = Object.assign({}, ...(args.find((arg) => arg.startsWith('--merge-from='))?.slice(13).split(',') ?? [])",
     "  .map((dir) => JSON.parse(readFileSync(`${dir}/rows.json`, 'utf8'))));"] : []),
@@ -123,7 +122,7 @@ const fillsTool = generator('fills', 'FILLS', '{ fill: tank.base * 2 + tank.guns
 put(B, 'tools/gen-fills.mjs', fillsTool);
 const seatsTool = generator('seats', 'SEATS', '{ seat: tank.fill + tank.guns + 1 }', { skips: true });
 put(B, 'tools/gen-seats.mjs', seatsTool);
-put(B, 'public/models/b1.glb', 'oracle b1\n');
+put(B, 'public/models/b1.bin', 'oracle b1\n');
 for (const [table, exportName] of [['controls', 'CONTROLS'], ['fills', 'FILLS'], ['seats', 'SEATS']]) {
   put(B, `src/vehicles/${table}.generated.ts`, `export const ${exportName} = {};\n`);
 }
@@ -194,7 +193,7 @@ put(B, 'tools/gen-atlas.mjs', [
 // The fixture step table (tools/changed-only/table.mjs), kept outside every closure the resolver walks.
 const tableModule = join(base, 'table.mjs');
 writeFileSync(tableModule, [
-  `import { gateStamp } from ${JSON.stringify(join(repo, 'tools/changed-only/steps.mjs'))};`,
+  "const fixtureStamp = (reason) => { const absent = /^oracle absent here \\((\\S+)\\)$/.exec(reason); return absent ? { code: 'oracle-absent', files: [`public${absent[1]}`] } : null; };",
   'export const TABLES = {',
   "  controls: { kind: 'module', files: ['src/vehicles/controls.generated.ts'], exportName: 'CONTROLS' },",
   "  fills: { kind: 'module', files: ['src/vehicles/fills.generated.ts'], exportName: 'FILLS' },",
@@ -223,7 +222,7 @@ writeFileSync(tableModule, [
   "  check: ['--check'], checkScoped: (list) => ['--check', ids(list)], outputs: [name], files: [], gb: 0.1, timeoutS: 120, perIdS: 1 });",
   // Listed out of dependency order on purpose: the chain must follow CPU_FIXPOINT_STEPS, not alphabetical order.
   "export const STEPS = [step('controls'), { ...step('fills'), parts: (dir) => [`--out-dir=${dir}`], report: '--report' },",
-  "  { ...step('seats'), skipped: '--skipped', stamp: gateStamp, rowReads: ['floors'] }];",
+  "  { ...step('seats'), skipped: '--skipped', stamp: fixtureStamp, rowReads: ['floors'] }];",
   "const DOCS = [{ name: 'docs', tool: 'tools/gen-docs.mjs', check: [], write: ['--write'], after: ['seats'] }];",
   // (arch-36) a world-phase dependent. Planted control, COT_FIXTURE_PLATES_EARLY=1: the same page in the fleet phase, after
   // seats, so it runs before the world steps
@@ -412,16 +411,16 @@ assert.deepEqual(snapshot(C), snapshot(F), 'the repair restores the full regen b
 // leaves that one due without failing or re-trying it, and names it in the final resolve; once the tree can run it, the
 // next chain runs it alone. (268) Its output was edited by hand, which only a run can repair: the stamp the chain takes
 // holds the output its last run left, so the id still reads due.
-const oracle = read(C, 'public/models/b1.glb');
+const oracle = read(C, 'public/models/b1.bin');
 put(C, 'src/vehicles/seats.generated.ts', seats.replace(/"b1":\{"seat":\d+\}/, '"b1":{"seat":-1}').replace(/"a2":\{"seat":\d+\}/, '"a2":{"seat":-2}'));
-rmSync(join(C, 'public/models/b1.glb'));
+rmSync(join(C, 'public/models/b1.bin'));
 const blocked = await chain(C);
 assert.equal(blocked.ok, true, 'an id the tool cannot run here does not fail the chain');
 assert.deepEqual(ranIds(blocked, 'seats'), ['a2', 'b1'], 'seats ran once on both edited ids: the skipped one is not retried');
 assert.deepEqual([blocked.final.seats.mode, Object.keys(blocked.final.seats.notRunHere ?? {}), blocked.final.seats.stamped],
   ['none', ['b1'], undefined], 'the final resolve names the id left due, with its reason: its stamp does not hold over the hand edit');
 assert.match(read(C, 'src/vehicles/seats.generated.ts'), /"b1":\{"seat":-1\}/, 'its row is untouched');
-put(C, 'public/models/b1.glb', oracle);
+put(C, 'public/models/b1.bin', oracle);
 const unblocked = await chain(C);
 assert.deepEqual(ranIds(unblocked, 'seats'), ['b1'], 'the id left due runs alone once the tree can run it (a2 was recorded)');
 assert.deepEqual(snapshot(C), snapshot(F), 'and the tree returns to the full regen bytes');
@@ -432,7 +431,7 @@ assert.deepEqual(snapshot(C), snapshot(F), 'and the tree returns to the full reg
 // and stays due.
 const floorsBefore = read(C, 'docs/floors.json');
 put(C, 'docs/floors.json', floorsBefore.replace('"b1":{"f":3,', '"b1":{"f":3.5,'));
-rmSync(join(C, 'public/models/b1.glb'));
+rmSync(join(C, 'public/models/b1.bin'));
 const M = join(base, 'M');
 cpSync(C, M, { recursive: true });
 const unnamed = await chainWith({ COT_FIXTURE_SKIP_NO_REASON: '1' }, M);
@@ -442,15 +441,15 @@ const unnamedResolve = await chainWith({ COT_FIXTURE_SKIP_NO_REASON: '1' }, M, '
 assert.deepEqual([unnamedResolve.final.seats.mode, unnamedResolve.final.seats.ids], ['ids', ['b1']], 'mutant: and stays red');
 const stamping = await chain(C);
 assert.deepEqual([ranIds(stamping, 'seats'), stamping.final.seats.mode, stamping.final.seats.notRunHere, stamping.final.seats.stamped],
-  [['b1'], 'none', undefined, { b1: 'oracle-absent: oracle absent here (/models/b1.glb)' }], 'the absent oracle is stamped with its reason');
+  [['b1'], 'none', undefined, { b1: 'oracle-absent: oracle absent here (/models/b1.bin)' }], 'the absent oracle is stamped with its reason');
 assert.deepEqual(stamping.changedIds, [], 'an id the tool did not run is no regenerated id (the release check names none)');
-assert.match(read(C, 'release/fingerprints.tsv'), /^stamp\tseats\tb1\t[0-9a-f]{16}\t[0-9a-f]{16}\toracle-absent\tpublic\/models\/b1\.glb\toracle absent here \(\/models\/b1\.glb\)$/m);
+assert.match(read(C, 'release/fingerprints.tsv'), /^stamp\tseats\tb1\t[0-9a-f]{16}\t[0-9a-f]{16}\toracle-absent\tpublic\/models\/b1\.bin\toracle absent here \(\/models\/b1\.bin\)$/m);
 const stampedQuiet = snapshot(C);
 assert.deepEqual((await chain(C)).runs, [], 'a fixture id with a missing oracle reads current: the next chain runs nothing');
 assert.deepEqual(snapshot(C), stampedQuiet, 'and rewrites nothing');
-put(C, 'public/models/b1.glb', oracle);
+put(C, 'public/models/b1.bin', oracle);
 const dropped = await chain(C, '--dry-run');
-assert.deepEqual([dropped.final.seats.ids, dropped.final.seats.reasons.b1?.includes('stamp\'s inputs moved (public/models/b1.glb)')], [['b1'], true],
+assert.deepEqual([dropped.final.seats.ids, dropped.final.seats.reasons.b1?.includes('stamp\'s inputs moved (public/models/b1.bin)')], [['b1'], true],
   'dropping the oracle in makes it due, named by the stamp');
 const measured = await chain(C);
 assert.deepEqual([ranIds(measured, 'seats'), /^stamp\t/m.test(read(C, 'release/fingerprints.tsv'))], [['b1'], false], 'the chain runs it alone and clears the stamp');
@@ -728,7 +727,7 @@ assert.deepEqual([laneAfter.final.seats.mode, laneAfter.final.seats.reasons['*']
 
 // 14 (arch-21, T-tools-6). The preflight on a git work tree (every fixture above is none, so nothing there is git-ignored):
 // a planned step's git-ignored input that is absent refuses the chain before any step starts (exit 2, nothing run, the
-// summary and the log name it), --check as well; with it present the chain runs, the file listed as unpinned, and a step
+// summary and the log name it), --check as well; with it present the chain runs, the file listed as present, and a step
 // that runs without its own missing file (seats stamps an absent oracle) has that miss reported, never failed or dropped.
 const IGN = join(base, 'IGN');
 cpSync(B, IGN, { recursive: true });
@@ -755,9 +754,9 @@ put(IGN, 'public/models/fills-source.bin', 'source\n');
 const preflighted = await chain(IGN, '--no-world');
 assert.ok(ranIds(preflighted, 'fills').length > 0, 'with the file present the chain runs (fills\' tool moved)');
 const upfront = preflighted.preflight[0];
-assert.deepEqual([upfront.workTree, upfront.problems, upfront.unpinned, upfront.tolerated],
+assert.deepEqual([upfront.workTree, upfront.problems, upfront.present, upfront.tolerated],
   [true, [], ['public/models/fills-source.bin'], [{ path: 'public/models/seats-extra.bin', kind: 'absent' }]],
-  'the unpinned file is listed, and the tolerant step\'s miss is reported, not failed');
+  'the present file is listed, and the tolerant step\'s miss is reported, not failed');
 assert.ok(boot.preflight.every((entry) => entry.workTree === false && !entry.problems.length), 'a fixture that is no work tree checks nothing');
 // A step due only after another ran is checked before it starts: the file's presence is no key, so with it gone the tree
 // reads current; a controls edit runs controls (no ignored input, the up-front check passes), which moves the rows fills

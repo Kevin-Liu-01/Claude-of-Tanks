@@ -72,7 +72,7 @@ The release figures below are historical and do not qualify that new fit.
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **95.10945180615614**, minimum whole view **93.35137028450046**, and raw
-geometry minimum **93.35137028450046**: [exact fidelity](merkava3d_x.fidelity.json),
+geometry minimum **93.35137028450046**: exact fidelity,
 [exact geometry](../../geometry-gate/merkava3d_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero.
@@ -98,7 +98,7 @@ of this supplied batch: “use those files, it's actually okay because we
 don't use those files in actual game at all.” This does not establish
 redistribution rights and is not a general change to project policy.
 No upstream mesh, buffer, texture or rig ships. The sole oracle remains
-ignored at `public/models/community-candidates/merkava3d_x_source.glb`.
+ignored at the `merkava3d_x_source` model.
 
 ## Measurements and physical identity
 

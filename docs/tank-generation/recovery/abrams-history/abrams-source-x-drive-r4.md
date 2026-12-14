@@ -8,7 +8,7 @@ Receipt: `.qa-dev/reports/abrams-drive-final-Mrty0P/receipt.json`, SHA-256 `7dae
 
 ## Source and authored correction
 
-The input is the supplied SEP v2 OBJ, SHA-256 `85c33cee1ec041cbc3b5453841a6a006c8f1f866365a7a16c078bad3d630bd29`. The canonical GLB remains `public/models/community-candidates/m1a2_sepv2_dc_source.glb`, SHA-256 `7fc3216da131d26e6389c4d40818f70ba03603c99812c5ae42c2f8b798910d16`. Its transform is unchanged: `[-rawX, rawY + .203945, .357965 - rawZ]`, uniform scale 1. Source owner 118 has canonical drive-axis Y/Z `[.863479, -3.14623]`.
+The input is the supplied SEP v2 OBJ, SHA-256 `85c33cee1ec041cbc3b5453841a6a006c8f1f866365a7a16c078bad3d630bd29`. The canonical GLB remains the `m1a2_sepv2_dc_source` model, SHA-256 `7fc3216da131d26e6389c4d40818f70ba03603c99812c5ae42c2f8b798910d16`. Its transform is unchanged: `[-rawX, rawY + .203945, .357965 - rawZ]`, uniform scale 1. Source owner 118 has canonical drive-axis Y/Z `[.863479, -3.14623]`.
 
 `profiles/abramsSourceXDrive.ts` independently authors the asymmetric axial stock: the deep outer cone, four real through-openings with closed walls, eleven-fold scalloped carrier and raised step, distinct inner plate/cone, small four-lobed hub cover and sixteen hex bolts. Sparse measured scalar planes, radii and low-order polar fits define these primitives; no source vertices, indices, topology or source loading enter runtime. Both LODs retain the same stock and genuine apertures.
 

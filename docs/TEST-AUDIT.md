@@ -17,12 +17,12 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 |---|---:|---:|
 | KEEP | 2040 | 440.4 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 700 | 1256.7 |
+| MANUAL | 699 | 1256.5 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2741 | 1697.4 | 285.2 |
+| Before: every receipt (npm test without the tiers) | 2740 | 1697.2 | 285.2 |
 | After: the default tier | 2040 | 440.4 | 71.5 |
 
 Default tier: 25.9 % of the whole registry's CPU; 48.1 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.7 min pool, 18.6 min browser receipts.
@@ -37,7 +37,7 @@ Default tier: 25.9 % of the whole registry's CPU; 48.1 % of the 916 CPU-min the 
 | `sims` | 16 | 6.2 | drone, missile, escort and counter-drone scenario runs |
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
 | `fleet` | 66 | 290.1 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-crew-seats.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
-| `tanks` | 428 | 345.1 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
+| `tanks` | 427 | 344.9 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
 | `world` | 142 | 409.5 | world-wide map builds: scenery, structure collision, buildings, the wreck bake, the collision shards, civic areas, horizons and map content |
 | `ui` | 10 | 16.0 | heavy interface paint and layout sweeps |
 | `browser` | 5 | 26.9 | strenuous real-battle browser receipts (a GPU and the capture lock each) |
@@ -147,7 +147,7 @@ Sim determinism and driver boundaries, the authority rules, armour/ballistics/da
 
 None. Folding receipts saves only process starts (about a second each) and would need a per-assertion coverage review; the CPU is in the receipts that build tanks and maps, which moved to manual suites instead.
 
-## MANUAL (700)
+## MANUAL (699)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -746,7 +746,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/leopardA5XDetails.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (leo2a5), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/leopardRevolutionTurretCenter.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (leo2_revolution_proto), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/m60FamilyAttachments.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (m60a1, m60a3), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
-| `src/vehicles/profiles/merkavaBarakSourceStock.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (merkava4_barak), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/strv122XSurfaceAssembly.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (strv122), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/t72b3XMachineGunBody.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (t64bv1), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/t72CamoCoverage.selftest.mjs` | 12 | MANUAL (tanks) | per-tank pin (t72b3m_2022, bmpt_terminator2), 12 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
@@ -1478,12 +1477,12 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/engine/muzzleNearField.selftest.mjs` | 3.8 | KEEP | renderer contract, 3.8 s: 271: a gun's muzzle light reaches its own gun through a near field | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/turboRevive.selftest.mjs` | 3.8 | KEEP | game flow, 3.8 s: (Kevin 2026-11-26: Turbo starts READY on revive) a hull that dies mid-cooldown comes back with Turbo ready on | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/battleReportGateHud.selftest.mjs` | 3.8 | KEEP | interface contract, 3.8 s: 2026-11-02 audit F4: shotInfo's report gate through the real HUD (replay, stale decision) | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/audio/swordSounds.selftest.mjs` | 3.7 | KEEP | audio contract, 3.7 s: 283 merge (Main's ruling 2026-12-10): Sword Tanks' moves wired to their recordings: every move of every stance | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/turretRingGrind.selftest.mjs` | 3.7 | KEEP | audio contract, 3.7 s: 273: a damaged turret ring's grind is one held loop, faded at its edges | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/shadowLatchOwners.selftest.mjs` | 3.7 | KEEP | renderer contract, 3.7 s: 2026-11-02 audit R4: an abandoned Garage restore never re-freezes the cascades; the enclosure apart from the f | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/presentation/mediaPlayer.selftest.mjs` | 3.7 | KEEP | site, manual or app contract, 3.7 s: brand-ui BUI-F7: the site's one playback policy and still helper, and the media receipts (fallbacks, rounds, o | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/garageLateStructures.selftest.mjs` | 3.7 | KEEP | interface contract, 3.7 s: garage-env-276 (the cold first visit): a page's pack presents on its structures' footprints, its buildings fad | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/gun-collar-axis-census.selftest.mjs` | 3.7 | KEEP | tool contract, 3.7 s: object292-gun-center-280 (Kevin 2026-11-30): the Object 292's gun assembly coaxial with its bore, its dark lip | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/audio/swordSounds.selftest.mjs` | 3.7 | KEEP | audio contract, 3.7 s: 283 merge (Main's ruling 2026-12-10): Sword Tanks' moves wired to their recordings: every move of every stance | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/airSupportNotices.selftest.mjs` | 3.6 | KEEP | interface contract, 3.6 s: air-support-275: INCOMING a threat-rung condition, refusals and shoot-downs answered events; a couch pane's HU | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/mp/session/matchSessionEntry.selftest.mjs` | 3.5 | KEEP | multiplayer wire, session or host, 3.5 s: 2026-11-02 audit M2: a leave cancels a loading entry; a re-sent match_start joins it | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/couchRuntime.selftest.mjs` | 3.4 | KEEP | site, manual or app contract, 3.4 s: round 8 Y4 s3-02/s3-09: the couch view by its own reason in every couch battle; Start closes the join window f | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2897,41 +2896,12 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/viteBattleChunkPrefetch.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: entry-cpu-278: the game document lists the solo battle's chunks for the Garage's idle preload | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/viteOptimizerReload.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: roster-errors-279: a dependency re-bundle mid-session (a second three) is reported; each checkout's own optimi | default tier (npm test, the release gate; lane mode by its closure) |
 
-## Tank-generation checks (40, not receipts)
+## Tank-generation checks (11, not receipts)
 
 The owner, 2026-11-12: outside 3D models "are only used for building tanks as comparison bases in tank generation", and nothing tests against them. The comparison tooling's own checks (the geometry comparison and its policy, the silhouette fidelity page, the comparison-model pins and registry, source openings, assemblies and frames) left the receipt registry that day, renamed `*.gencheck.mjs`: npm test, `test:heavy`, `test:lane`, tank:release:check and the release gate never run them, and a lane runs them by hand with `npm run gen:checks` while it uses a comparison tool. The standard check's openings and roof-weapon stages now read the build alone (`tools/approved-openings.selftest.mjs`, `src/vehicles/roofWeaponPolicy.selftest.mjs`).
 
-- `tools/ares-apc-x-reference.gencheck.mjs`
-- `tools/ariete-source-openings.gencheck.mjs`
 - `tools/body-height-parts.gencheck.mjs`
-- `tools/fidelity-component-floor.gencheck.mjs`
-- `tools/fidelity-visibility.gencheck.mjs`
-- `tools/fused-roof-gun-boxes.gencheck.mjs`
-- `tools/gate-oracle-pins.gencheck.mjs`
-- `tools/gate-repin.gencheck.mjs`
-- `tools/gate-stowage.gencheck.mjs`
-- `tools/geometry-gate-policy.gencheck.mjs`
-- `tools/object695-epokha-reference.gencheck.mjs`
-- `tools/oplot-bm-x-reference.gencheck.mjs`
-- `tools/oracle-blind-parts.gencheck.mjs`
-- `tools/oracle-width-audit.gencheck.mjs`
-- `tools/owner-kit-targets.gencheck.mjs`
-- `tools/photo-registry-separation.gencheck.mjs`
-- `tools/preservation-oracle.gencheck.mjs`
-- `tools/procedural-fidelity-lifecycle.gencheck.mjs`
-- `tools/reference-gun-pivot.gencheck.mjs`
-- `tools/reference-override-registry.gencheck.mjs`
-- `tools/reference-supplement.gencheck.mjs`
-- `tools/second-wave-x-reference.gencheck.mjs`
-- `tools/source-assembly-replay.gencheck.mjs`
-- `tools/source-comparison-cameras.gencheck.mjs`
-- `tools/source-configuration-record.gencheck.mjs`
-- `tools/source-dimension-frame.browser.gencheck.mjs`
-- `tools/source-dimension-frame.gencheck.mjs`
 - `tools/source-opening-rays.gencheck.mjs`
-- `tools/source-openings-policy.gencheck.mjs`
-- `tools/source-world-registration.gencheck.mjs`
-- `tools/source-x-oracle.gencheck.mjs`
 - `src/vehicles/profiles/t90AXSmoke.gencheck.mjs`
 - `src/vehicles/profiles/t90AwXAAContainers.gencheck.mjs`
 - `src/vehicles/profiles/t90AwXApsHousings.gencheck.mjs`

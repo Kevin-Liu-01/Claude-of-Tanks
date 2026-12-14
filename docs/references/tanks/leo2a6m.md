@@ -1,7 +1,7 @@
 # leo2a6m — Leopard 2A6M (mine-protection package, ISAF bar-armor fit) — oracle packet
 
 ## Source
-`public/models/community-candidates/leo2a6m_arrafi.glb` — Arrafi
+the `leo2a6m_arrafi` model — Arrafi
 (nazidefenseforceofficial), EXTRACTION-SUSPECT ×2 per docs/ATTRIBUTION.md
 (adjudicated rip-poster account + WT-lineage `chassis_vlo` scheme).
 LOCAL-ONLY quarantine, measurement/visual reference only, never ship.

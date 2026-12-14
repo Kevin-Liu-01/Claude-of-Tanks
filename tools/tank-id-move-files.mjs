@@ -4,11 +4,10 @@
 //   node tools/tank-id-move-files.mjs --apply --schema=3     (or --dry-run; --table=<rename-table.json> replaces the map)
 //
 // Renames, for every old id of the schema's map, the icon views
-// public/icons/<id>_<view>.<ext>, the thumbnail public/icons/thumbs/<id>_angle.webp
-// and the geometry gate record docs/geometry-gate/<id>.json. The bytes do not
+// public/icons/<id>_<view>.<ext> and the thumbnail public/icons/thumbs/<id>_angle.webp. The bytes do not
 // change, so the manifest's hashes stay valid; `genIcons --metadata-only` then
-// re-keys the manifest rows (public/icons/tank-assets/). Source studies, references and source
-// models keep their schema-1 names (tools read them through tankSeedId).
+// re-keys the manifest rows (public/icons/tank-assets/). Source studies and references keep their schema-1 names (tools
+// read them through tankSeedId).
 //
 // The map has swaps (one vehicle's new id is an id another gave up), so every
 // file first moves to a temporary name and then to its new one, and the tool
@@ -41,11 +40,10 @@ if (table) {
   for (const [from, to] of Object.entries(TANK_ID_RENAMES[schema - 2])) pairs.set(from, to);
 }
 
-const FOLDERS = ['public/icons', 'docs/geometry-gate'];
+const FOLDERS = ['public/icons'];
 const VIEWS = ['angle.webp', 'side.webp', 'top.webp', 'side_silhouette.png', 'top_silhouette.png', 'markings.png',
   'armor_side.webp', 'modules_side.webp', 'crew_side.webp', 'technical.json'];
-const namesFor = (id) => [...VIEWS.map((view) => `public/icons/${id}_${view}`), `public/icons/thumbs/${id}_angle.webp`,
-  `docs/geometry-gate/${id}.json`];
+const namesFor = (id) => [...VIEWS.map((view) => `public/icons/${id}_${view}`), `public/icons/thumbs/${id}_angle.webp`];
 
 try {
   const found = git(['log', '-1', '--format=%H', '-E', `--grep=^Tank-Id-Schema: ${schema}$`, 'HEAD']).trim();

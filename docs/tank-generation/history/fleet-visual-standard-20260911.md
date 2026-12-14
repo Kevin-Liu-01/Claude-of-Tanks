@@ -117,7 +117,7 @@ stowage on modern hulls, and open or thin machine-gun and mast stock.
 
 `tank:release:check --gate` needs the registered comparison oracles on disk:
 the 61 community candidates under the shared checkout's
-`public/models/community-candidates/` plus the 30 X-fleet `*_x_source.glb`
+`public/models/community-candidates/` plus the 30 X-fleet the `*_x_source` model
 files, which live only in the `cot-fleet-bodywork-final-integration-20260908`
 worktree. Neither set is tracked (`.gitignore`), so a fresh worktree must link
 both into `public/models/community-candidates/` (per-file symlinks) before the
@@ -240,7 +240,7 @@ accept KF51 X as it stands, and deploy manually (the GitHub workflow is gone).
   91.0 on hull curves against its thin-tracked source (93.1 before), the
   T-90A 91.4 and the T-90MS 91.9; the owner's thick-track direction wins, so
   `t90m_x`, `t90a_x` and `t90ms_x` are qualified at the fleet bar (90) in
-  `tools/t90-x-reference-overrides.ts` with the decision recorded there.
+  `tools/t90-x-reference-overrides.ts` (deleted 2026-12-09) with the decision recorded there.
   Every other Russian X class clears its exemplar bar with the standard.
 - **Standard check after the batch** (20 touched classes, fresh oracles):
   geometry gate 20/20 (worst isu122s 90.7/90); every class now censuses

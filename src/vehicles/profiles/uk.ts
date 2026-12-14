@@ -1270,7 +1270,7 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort): TankProfileBuild {
 
     // ================= TURRET: two-man welded steel box, forward of center.
     // uk round 2026-08-07 ("look more like its actual tank"): the community
-    // fv510_warrior.glb (local vertex probe — the id stays UNREGISTERED,
+    // FV510 Warrior model (local vertex probe — the id stays UNREGISTERED,
     // FALSE-0 law) reads its above-deck mass centered x ≈ -0.10 with the
     // turret band at z +0.3..+0.9 — ring re-seated -0.20 -> -0.10 (the r2
     // owner-photo LEFT-of-center read stands, milder), z +0.55 confirmed.

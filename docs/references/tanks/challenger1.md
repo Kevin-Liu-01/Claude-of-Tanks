@@ -702,7 +702,7 @@ shots/uk-noair/{before,after}/challenger1--y0-side-l-T*.
 
 Local comparison package `challenger-1-mk3.zip` is 25,380,501 bytes, SHA-256
 `eab836f4e2d4b0631f121e8f9fcb876519656ccbb3413616128a723731ef99fe`.
-The local recovered oracle `challenger1.glb` is 5,882,980 bytes, SHA-256
+The local recovered oracle `challenger1` is 5,882,980 bytes, SHA-256
 `aab22967e5d66d7c122fdb8d7fe83dcc9f43c506d1454af58e30749f91134d27`.
 Both are local-only visual/measurement references; no source byte ships. The
 playable builder uses only our profile primitives and native track library.

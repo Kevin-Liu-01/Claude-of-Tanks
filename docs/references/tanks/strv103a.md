@@ -9,7 +9,7 @@ fence, plain 1960s Swedish olive.
 ## Owner order (§5.317 lane J, verbatim)
 
 > **"add a new strv 103A"** — NEW fleet id `strv103a` (Sweden), using the
-> owner drop `public/models/community-candidates/strv_103b.glb` (sha256
+> owner drop `strv_103b` (sha256
 > e0b09973…, local-only reference; provenance TBD — census it) as the
 > family's visual+measurement reference.
 
@@ -23,7 +23,7 @@ glance while both read unmistakably as S-Tanks.
 
 ## Reference drop census + provenance (2026-08-17)
 
-`public/models/community-candidates/strv_103b.glb`, sha256
+the `strv_103b` model, sha256
 `e0b0997377b43edf2e9a8123baa5f26b5ee3d28fc9ae0208c13826893870be80`,
 10,604,076 bytes, LOCAL-ONLY (gitignored).
 
@@ -51,9 +51,9 @@ Real-vertex census (world frame, raw ≈ meters, **nose +Z**):
 
 ## Registration (all four maps, 2026-08-17)
 
-`tools/vertex-extract.mjs` + `tools/procedural-fidelity.html` +
-`tools/visual-evaluator-page.html` + `tools/tmp-tank-critic.html`:
-`strv103a: { path strv_103b.glb, fixedMount:true, scaleToOverall:true, NO
+`tools/vertex-extract.mjs` + `tools/procedural-fidelity.html` (deleted 2026-12-09) +
+`tools/visual-evaluator-page.html` (deleted 2026-12-09) + `tools/tmp-tank-critic.html`:
+`strv103a: { path the `strv_103b` model, fixedMount:true, scaleToOverall:true, NO
 yawOffset (nose already +Z — jpz_e100 class), pubDims hull 7.04 / overall
 8.99 / width 3.60 / height 2.14 }`.
 
@@ -149,7 +149,7 @@ published 2.14 p95-sovereign — resident-class cap).
 ## Gate + verification receipts (2026-08-17)
 
 - Geometry gate ×2 IDENTICAL: **min 88.6 | whole 88.6 / dims 100 /
-  floaters 100** (docs/geometry-gate/strv103a.json; fused fixedMount ref —
+  floaters 100** (docs/geometry-gate/strv103a.json (deleted 2026-12-09); fused fixedMount ref —
   hull/turret/stations N/A, whole = worst registered standard view).
   dims: heightM 2.16 (0.74%), hullLengthM 7.04 (0.03%), overallLengthM
   9.00 (0.08%), widthM 3.60 (0.08%).

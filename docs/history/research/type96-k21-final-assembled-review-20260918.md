@@ -6,7 +6,7 @@ The reviewer did not author either vehicle’s source geometry or materials, but
 
 **Scoped source-shape, material and attachment preservation remains 9.0/10 in each inspected image.** No new detached mounting stock, buried receiving piece or closed real-air opening was observed. Small hardware, wheel-face relief and some cover edges remain coarser than the supplied source. Camouflage contrast alone is not treated as missing geometry.
 
-**Rendered cast-shadow coverage is not assessed here.** The unchanged official evaluator creates its renderer and directional light without enabling shadow maps or `sun.castShadow` (`tools/visual-evaluator-page.html`, renderer/light setup). These images cannot prove broad-shadow seating, self-shadowing or absence of convex-proxy bridging. Actual shadow-render proof remains a separate task; native bounds and triangle budgets do not substitute for it.
+**Rendered cast-shadow coverage is not assessed here.** The unchanged official evaluator creates its renderer and directional light without enabling shadow maps or `sun.castShadow` (`tools/visual-evaluator-page.html` (deleted 2026-12-09), renderer/light setup). These images cannot prove broad-shadow seating, self-shadowing or absence of convex-proxy bridging. Actual shadow-render proof remains a separate task; native bounds and triangle budgets do not substitute for it.
 
 **Neither vehicle gains a complete release qualification through this review.** The absent-source roof-MG policy questions remain unresolved. K21’s lowered/detached raw export part is still visibly different from the seated native rear/body, particularly front, rear and side views; no raw-source target decision or exception has been supplied. The scoped scores do not erase that failure.
 

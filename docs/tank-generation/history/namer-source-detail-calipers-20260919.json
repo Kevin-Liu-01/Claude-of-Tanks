@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "vehicle": "namer_ifv",
   "source": {
-    "path": "public/models/community-candidates/namer_ifv_x_source.glb",
     "sha256": "72afdec001c1013a7a847a176adf12f0d00d1863f29874797448fdb66d174870"
   },
   "units": "metres",

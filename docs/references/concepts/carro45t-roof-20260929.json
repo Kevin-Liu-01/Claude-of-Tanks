@@ -10,7 +10,6 @@
   "sourceScore": null,
   "dimensionToleranceFraction": 0.03,
   "historicalReference": {
-    "path": "public/models/community-candidates/carro45t_hlebov.glb",
     "purpose": "Historical silhouette guidance for the retained chassis; the owner-authorized continuous turret is no longer an exact copy of this paper model.",
     "previousReceipt": "docs/geometry-gate/carro45t.json",
     "previousGeoMin": 82.9,

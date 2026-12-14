@@ -38,7 +38,7 @@ their visible lower-guide difference supports investigation, not a new score.
 
 ### What the track metric actually measures
 
-[procedural-fidelity.html](../../tools/procedural-fidelity.html) renders the
+[procedural-fidelity.html](../../tools/procedural-fidelity.html (deleted 2026-12-09)) renders the
 right hull silhouette at 384², with direction `[1,.05,0]`. `lowerBand()` retains
 the bottom 39% of the union of the two hull-mask vertical extents. It does **not**
 compare all track owners or the entire upper return run. `compare()` applies its

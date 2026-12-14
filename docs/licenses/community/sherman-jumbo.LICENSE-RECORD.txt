@@ -10,4 +10,4 @@ Provenance: clean CC-BY chain (Thingiverse original -> declared remix on Printab
 Files used: jumbo_sherman_hull_v4.stl, jmbo_sherman_turret.stl, jmbo_sherman_tracks.stl (split L/R)
 Downloaded: 2026-07-28 via Printables getDownloadLink (no account required)
 Processing: print-plate parts re-assembled (turret seated on ring, tracks stood up + mirrored),
-  scale-normalized to 6.3 m, hull/turret/tracks_l/tracks_r exported as named nodes sherman-jumbo.glb.
+  scale-normalized to 6.3 m, hull/turret/tracks_l/tracks_r exported as named nodes the `sherman-jumbo` model.

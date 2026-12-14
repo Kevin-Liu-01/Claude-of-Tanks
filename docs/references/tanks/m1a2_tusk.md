@@ -70,7 +70,7 @@ The gate's dims anchor (published 7.93/9.77/3.66/2.44) cannot be met by the
 oracle collapses by construction (~52 at full scale vs 85.4 at 0.727) — this
 is the certified oracle-defect cap (modelLoader height-clamp normalization,
 see the scale quirk section above); dims + published proportions win per
-docs/GEOMETRY-GATE.md. The 0.727 table remains reproducible via
+docs/GEOMETRY-GATE.md (deleted 2026-12-09). The 0.727 table remains reproducible via
 `oracleScale: 0.727` in ABRAMS_PROFILES.m1a2_tusk if the oracle is ever
 re-normalized.
 
@@ -104,7 +104,7 @@ A cap never excuses dims — dims holds >= 90.
 Chimera cert STANDS against current files: in the lab, userdrops4 still
 overrides MODEL_SOURCE.m1a2_tusk to the height-clamped tejas GLB and
 modelLoader adds the real-meter runtime TUSK kit (the preprocessed
-m1a2_tusk_dannzjs_variant.glb retained by the comparison registry was shadowed by that
+the `m1a2_tusk_dannzjs_variant` model, then retained by the comparison registry and deleted on 2026-12-09, was shadowed by that
 later unconditional override — pointing the lab id at the variant bake is a
 loader/userdrops-side ask, out of profile scope). Fresh run:
 hull/whole/turret/stations 0 (structurally capped), dims 97, floaters 100 —

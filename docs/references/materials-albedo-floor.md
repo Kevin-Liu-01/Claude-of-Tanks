@@ -380,7 +380,7 @@ side — the ≤1500 number stays retired; no bakeDirt constant reaches it.
   vertex colors never reach a mask pixel.
 - leo2a5 gate ×2 (worktree, committed leopard + ship constants):
   `leo2a5 min 90.8 | 90.8/91.1/91.5/94.3/100/100 PASS` run1 == run2, and
-  the rewritten docs/geometry-gate/leo2a5.json is BYTE-EXACT vs the
+  the rewritten docs/geometry-gate/leo2a5.json (deleted 2026-12-09) is BYTE-EXACT vs the
   committed record (empty git diff) — the full gate pipeline reproduces
   the committed output under the new dirt constants. leo2a5
   standard-check: clip 0/0 ✓ contig 0 ✓ decor mg0+4d — the r8-packet

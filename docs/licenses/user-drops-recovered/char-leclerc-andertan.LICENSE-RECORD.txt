@@ -8,7 +8,7 @@ old Leclerc model". Blender-authored (glTF Blender I/O v3.6.28 generator, Blende
 material/node names: 'tank body', 'turret', 'Cylinder.086', 'Nato black',
 'Leclerc camo'). No game-engine node schemes, no game texture ids. Triangle
 count 120,227 matches the Sketchfab listing (120.2k).
-Contents: char-leclerc.glb — normalized GLB (Blender import/re-export of the
+Contents: the `char-leclerc` model — normalized GLB (Blender import/re-export of the
 source GLB; 120,227 tris, textures kept: 1024x1024 PNG paint + 800x1137 JPEG
 color/normal — no downscale needed). Articulation: separate 'turret' node
 (yaw) with child gun mesh 'Cylinder.086' (elevation); authored animations

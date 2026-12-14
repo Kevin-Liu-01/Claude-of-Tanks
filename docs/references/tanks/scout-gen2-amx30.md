@@ -95,7 +95,7 @@ NEXT: independent photo-parity critic (§B8 bar) + §E re-bake lane.
 
 ## §E RE-BAKE EXECUTED (2026-08-08, orchestrator lane — §5.14 escalation)
 Manifest fix applied (tools/build_gen2_tanks.py: both hull entries
-RZ(-90) -> RZ(90)); amx30b_ahab.glb + amx30b2_ahab.glb re-baked
+RZ(-90) -> RZ(90)); the `amx30b_ahab` model + the `amx30b2_ahab` model re-baked
 (FORCE=1, blender 4.x; new md5 e28d68d5 / 4d1fc81d; .baks refreshed to
 the fixed pristine bytes — batch-22 stays disabled/obsolete: the source
 is cured). Vertex receipts regenerated: orientation

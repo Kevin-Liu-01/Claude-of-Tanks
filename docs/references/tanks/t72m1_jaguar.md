@@ -1,7 +1,7 @@
 # t72m1_jaguar — T-72M1 Jaguar (Polish modernization) — oracle packet
 
 ## Source
-`public/models/community-candidates/t72m1_jaguar_manako.glb` — FUSED
+the `t72m1_jaguar_manako` model — FUSED
 two-mesh conversion (CC-BY-NC, manako), whole-view instrument only
 (componentMasks:false). LOCAL-ONLY quarantine (§5.248 batch B; provenance
 in docs/ATTRIBUTION.md). Owner identity brief: "Polish modernized T-72M1

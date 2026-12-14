@@ -18,7 +18,7 @@ This is a separate full-scene review, not acceptance inferred from the author's 
 - Fourteen-view report: `shots/visual-eval-m1a2_sepv2_x/report.json`.
 - Capture generated **2026-09-07T11:34:12.453Z**; report SHA-256 `5e4d5f1f0ce6491e15ccd8a38e03984f8aca0807a84ce63f11e161905d2873ae`.
 - Quality `high`, camouflage seed `4242`, registration `canonical-source-world`.
-- Canonical GLB actual bytes verified: `public/models/community-candidates/m1a2_sepv2_dc_source.glb`, SHA-256 `7fc3216da131d26e6389c4d40818f70ba03603c99812c5ae42c2f8b798910d16`.
+- Canonical GLB actual bytes verified: the `m1a2_sepv2_dc_source` model, SHA-256 `7fc3216da131d26e6389c4d40818f70ba03603c99812c5ae42c2f8b798910d16`.
 - Authenticated OBJ SHA-256 from the source preparation receipt: `85c33cee1ec041cbc3b5453841a6a006c8f1f866365a7a16c078bad3d630bd29`.
 - Approved source transform remains `[-rawX, rawY + 0.203945, 0.357965 - rawZ]`, uniform scale 1. No candidate-derived source fit is authorized or inferred.
 - R2 images remain separately retained at `.qa-dev/reports/abrams-visual-r2-20260907T103911`; earlier review documents remain historical.

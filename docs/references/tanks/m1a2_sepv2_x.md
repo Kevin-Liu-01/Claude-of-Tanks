@@ -9,7 +9,7 @@ It does not waive source shape, track mechanics, visual, anatomy or performance
 checks. Other Abrams variants keep their existing comparison contracts.
 
 The direct supplied canonical model remains
-`m1a2_sepv2_dc_source.glb`, SHA-256
+the `m1a2_sepv2_dc_source` model, SHA-256
 `7fc3216da131d26e6389c4d40818f70ba03603c99812c5ae42c2f8b798910d16`.
 The complete unchanged source stays private. The selected frame is the existing
 hash-verified, identity-metre source frame with independently measured rig

@@ -35,7 +35,7 @@ mast group at the turret rear-left and heavy bustle/rear-deck stowage.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/recovered/t90a_vladimir.glb`
+Source model: the `t90a_vladimir` model (deleted 2026-12-09; the file exists nowhere)
 Width-normalized (3.78 m) probe measurements:
 - whole 3.78 × 3.81 × 10.41; hull z −5.21…+2.63 (7.83), glacis nose ≈ 1.25,
   deck ≈ 1.5–1.6, rear stowage 1.93–1.97 (z −4.7…−5.0).
@@ -153,12 +153,12 @@ CERTIFIED STATURE CAPS (per-column, r7 worldtrace, side_whole):
   unmatchable tail slice.
 A cap never excuses dims: dims 100, floaters 100 across all five poses.
 
-**r7 update (edge-on prism law, docs/GEOMETRY-GATE.md):** loftHull now subdivides at <=0.36 m and full-length fender/shelf/skirt-lip prisms are authored segmented, so station slices see real cross-section faces. State: hullCurves 33.3 / wholeCurves 11.1 / turretCurves 9.3 / stations 0 / dims 100 / floaters 100.
+**r7 update (edge-on prism law, docs/GEOMETRY-GATE.md (deleted 2026-12-09)):** loftHull now subdivides at <=0.36 m and full-length fender/shelf/skirt-lip prisms are authored segmented, so station slices see real cross-section faces. State: hullCurves 33.3 / wholeCurves 11.1 / turretCurves 9.3 / stations 0 / dims 100 / floaters 100.
 
 
 ## BATCH-12 VERTEX NORMALIZATION + VERTEX ROUND (2026-08-01, owner ruling b522c34)
 
-Direct vertex analysis is now sanctioned (docs/GEOMETRY-GATE.md "Reference-model
+Direct vertex analysis is now sanctioned (docs/GEOMETRY-GATE.md (deleted 2026-12-09) "Reference-model
 usage"). Toolchain: tools/vertex-extract.mjs (gate-frame vertex measurement:
 loader registration + safeScale + flip replicated; triangle-raster silhouettes,
 14 gate stations, landmarks, dims replica, orientation + interpenetration

@@ -325,20 +325,20 @@ put('src/vehicles/kit.ts', 'export const KIT = { wheel: 0.4 };\n');
   add('src/ui/routes.ts', "export const route = (topic) => [`/docs/${topic}`, 'docs.html'];\n");
   add('docs.html', '<!doctype html>\n');
   add('docs/ledger.json', '{}\n');
-  add('tools/source.mjs', "export const SOURCE = 'public/models/x_source.glb';\nexport const page = (topic) => `/docs/${topic}`;\n");
+  add('tools/source.mjs', "export const SOURCE = 'public/models/x_source.bin';\nexport const page = (topic) => `/docs/${topic}`;\n");
   const mentions = (file) => [...createGraph({ root: tree, cacheDir: mkdtempSync(join(tmpdir(), 'cot-changed-only-cache-')) })
     .edges(join(tree, file)).mention].map((target) => target.slice(tree.length + 1)).sort();
   assert.deepEqual(mentions('src/ui/routes.ts'), ['docs.html'], 'an app route names its page, not the docs directory');
-  assert.deepEqual(mentions('tools/source.mjs'), ['docs', 'public/models/x_source.glb'], 'a tool that names a directory keeps it');
+  assert.deepEqual(mentions('tools/source.mjs'), ['docs', 'public/models/x_source.bin'], 'a tool that names a directory keeps it');
   const rows = () => {
     const graph = createGraph({ root: tree, cacheDir: mkdtempSync(join(tmpdir(), 'cot-changed-only-cache-')) });
     return graph.rowsOf(graph.edges(join(tree, 'tools/source.mjs')).mention).filter((row) => !row.startsWith('dir:docs:'));
   };
   const absent = rows();
-  assert.deepEqual(absent, ['local:public/models/x_source.glb'], 'a public/models file is keyed by its path');
-  add('public/models/x_source.glb', 'glb-1');
+  assert.deepEqual(absent, ['local:public/models/x_source.bin'], 'a public/models file is keyed by its path');
+  add('public/models/x_source.bin', 'glb-1');
   assert.deepEqual(rows(), absent, 'present, the same row');
-  add('public/models/x_source.glb', 'glb-2');
+  add('public/models/x_source.bin', 'glb-2');
   assert.deepEqual(rows(), absent, 'other bytes, the same row');
 }
 
@@ -442,13 +442,13 @@ put('src/vehicles/anchors.generated.ts', anchors);
   const { tableFileList } = await import('./globs.mjs');
   const { renameSync } = await import('node:fs');
   put('tools/gen-gate.mjs', "import { createTank } from '../src/vehicles/tankFactory.ts';\nexport default createTank;\n");
-  put('public/models/a1.glb', 'oracle a1 v1');
-  put('public/models/a2.glb', 'oracle a2 v1');
+  put('public/models/a1.bin', 'oracle a1 v1');
+  put('public/models/a2.bin', 'oracle a2 v1');
   const sha = (text) => createHash('sha256').update(text).digest('hex');
   const gateCfg = { ...config, tables: { ...config.tables, records: { kind: 'jsonRow', files: ['docs/gate/*.json'], idsOnly: true, inputField: 'oracle' } } };
   const gateSteps = () => [...baseSteps(), { name: 'gate', device: 'gpu', tool: 'tools/gen-gate.mjs', flags: [], full: [],
     scoped: (ids) => [`--ids=${ids}`], outputs: ['records'], files: [], skipped: '--skipped' }];
-  const named = (a1 = sha('oracle a1 v1')) => ({ records: { a1: { path: '/models/a1.glb', sha256: a1 }, a2: { path: '/models/a2.glb', sha256: sha('oracle a2 v1') } } });
+  const named = (a1 = sha('oracle a1 v1')) => ({ records: { a1: { path: '/models/a1.bin', sha256: a1 }, a2: { path: '/models/a2.bin', sha256: sha('oracle a2 v1') } } });
   // b1's spec chain names a1: a1's oracle still keys only a1
   const gateRows = (a1) => rowsData({ rows: { ...rowsData().rows, records: { a1: 'g1', a2: 'g2' } }, named: named(a1),
     chains: { a1: ['a1'], a2: ['a2'], b1: ['a1', 'b1'] } });
@@ -458,55 +458,55 @@ put('src/vehicles/anchors.generated.ts', anchors);
     'the gate keys its records\' oracles, present here');
   const gm = bootstrap(g0);
   assert.deepEqual(changed(resolveChanged(gate(), gm)), { sizes: 'none:', other: 'none:', gate: 'none:' }, 'unchanged oracles mark nothing');
-  put('public/models/a1.glb', 'oracle a1 v2');
+  put('public/models/a1.bin', 'oracle a1 v2');
   result = resolveChanged(gate(), gm);
   assert.deepEqual(changed(result), { sizes: 'none:', other: 'none:', gate: 'ids:a1' }, 'different bytes at a1\'s oracle mark a1 alone (not b1, whose chain names a1)');
   assert.ok(result.gate.reasons.a1.includes('row records.oracle[a1]'), result.gate.reasons.a1.join());
-  put('public/models/a1.glb', 'oracle a1 v1');
-  renameSync(join(root, 'public/models/a1.glb'), join(root, 'public/models/a1.away'));
+  put('public/models/a1.bin', 'oracle a1 v1');
+  renameSync(join(root, 'public/models/a1.bin'), join(root, 'public/models/a1.away'));
   const absent = gate();
   assert.deepEqual(changed(resolveChanged(absent, gm)), { sizes: 'none:', other: 'none:', gate: 'none:' },
     'an oracle absent here keys a1 from its recorded sha256: no move, no flip-flop between checkouts');
-  assert.equal(absent.inputAbsent('gate', 'a1'), 'oracle absent here (public/models/a1.glb)');
+  assert.equal(absent.inputAbsent('gate', 'a1'), 'oracle absent here (public/models/a1.bin)');
   result = resolveChanged(gate(sha('oracle a1 v3')), gm);
   assert.deepEqual(changed(result), { sizes: 'none:', other: 'none:', gate: 'ids:a1' }, 'a record measured elsewhere against new bytes marks a1');
-  assert.ok(result.gate.reasons.a1.some((why) => /oracle absent here \(public\/models\/a1\.glb\): run it where the file is present/.test(why)),
+  assert.ok(result.gate.reasons.a1.some((why) => /oracle absent here \(public\/models\/a1\.bin\): run it where the file is present/.test(why)),
     'the reasons say the id can only be cleared where its oracle is');
-  renameSync(join(root, 'public/models/a1.away'), join(root, 'public/models/a1.glb'));
+  renameSync(join(root, 'public/models/a1.away'), join(root, 'public/models/a1.bin'));
   // a tool-reported skip is not recorded: the id stays due, the others are recorded
-  put('public/models/a1.glb', 'oracle a1 v2');
+  put('public/models/a1.bin', 'oracle a1 v2');
   const moved = gate();
   const skipManifest = bootstrap(g0);
-  put('public/models/a2.glb', 'oracle a2 v2');
+  put('public/models/a2.bin', 'oracle a2 v2');
   const both = gate();
   const inKeys = Object.fromEntries(['a1', 'a2'].map((id) => [id, both.inKey('gate', id)]));
   recordStep(skipManifest, 'gate', ['a1', 'a2'], inKeys, both, { skip: new Set(['a1']) });
   assert.deepEqual(changed(resolveChanged(both, skipManifest)).gate, 'ids:a1', 'the skipped id stays due; the measured one is recorded');
   assert.ok(moved.inKey('gate', 'a1') !== g0.inKey('gate', 'a1'));
-  put('public/models/a1.glb', 'oracle a1 v1');
-  put('public/models/a2.glb', 'oracle a2 v1');
+  put('public/models/a1.bin', 'oracle a1 v1');
+  put('public/models/a2.bin', 'oracle a2 v1');
   // a graft source beside the oracle (267: t90a_burlak_proto's turret, the Burlak X source seated on the T-90A X hull) is
   // its id's input too: its bytes moving mark that id alone, its absence keys it from the recorded sha256 and is named,
   // and an id without one keys as before
-  put('public/models/g2.glb', 'graft g2 v1');
+  put('public/models/g2.bin', 'graft g2 v1');
   const grafted = (g2 = sha('graft g2 v1')) => ({ records: { ...named().records,
-    a2: { ...named().records.a2, graft: { path: '/models/g2.glb', sha256: g2 } } } });
+    a2: { ...named().records.a2, graft: { path: '/models/g2.bin', sha256: g2 } } } });
   const graftGate = (g2) => state({ steps: gateSteps(), cfg: gateCfg, rows: rowsData({ rows: { ...rowsData().rows,
     records: { a1: 'g1', a2: 'g2' } }, named: grafted(g2), chains: { a1: ['a1'], a2: ['a2'], b1: ['a1', 'b1'] } }) });
   const k0 = graftGate();
   assert.equal(k0.inKey('gate', 'a1'), g0.inKey('gate', 'a1'), 'an id without a graft keys as before');
   assert.notEqual(k0.inKey('gate', 'a2'), g0.inKey('gate', 'a2'), 'a graft joins its id\'s key');
   const km = bootstrap(k0);
-  put('public/models/g2.glb', 'graft g2 v2');
+  put('public/models/g2.bin', 'graft g2 v2');
   result = resolveChanged(graftGate(), km);
   assert.deepEqual(changed(result), { sizes: 'none:', other: 'none:', gate: 'ids:a2' }, 'different bytes at a2\'s graft mark a2 alone');
-  put('public/models/g2.glb', 'graft g2 v1');
-  renameSync(join(root, 'public/models/g2.glb'), join(root, 'public/models/g2.away'));
+  put('public/models/g2.bin', 'graft g2 v1');
+  renameSync(join(root, 'public/models/g2.bin'), join(root, 'public/models/g2.away'));
   const graftAbsent = graftGate();
   assert.deepEqual(changed(resolveChanged(graftAbsent, km)), { sizes: 'none:', other: 'none:', gate: 'none:' },
     'a graft absent here keys a2 from its recorded sha256');
-  assert.equal(graftAbsent.inputAbsent('gate', 'a2'), 'oracle graft absent here (public/models/g2.glb)');
-  renameSync(join(root, 'public/models/g2.away'), join(root, 'public/models/g2.glb'));
+  assert.equal(graftAbsent.inputAbsent('gate', 'a2'), 'oracle graft absent here (public/models/g2.bin)');
+  renameSync(join(root, 'public/models/g2.away'), join(root, 'public/models/g2.bin'));
   // a run that writes the rows its own key reads converges in one pass (stampedInKeys): a1's record gains its oracle and
   // a2's its graft, and the stamp takes them as recorded; a file changed after the measurement still marks its id.
   // Control: stamped as they stood before the run, both ids are due again (267's bootstrap gated 118 ids twice).
@@ -520,22 +520,22 @@ put('src/vehicles/anchors.generated.ts', anchors);
   const converged = stampRun(stampedInKeys(beforeRun, afterRun, 'gate', preKeys));
   assert.deepEqual(changed(resolveChanged(afterRun, converged)), { sizes: 'none:', other: 'none:', gate: 'none:' },
     'stamped as recorded, the run that wrote its oracle and graft leaves nothing due');
-  put('public/models/a1.glb', 'oracle a1 v2');
+  put('public/models/a1.bin', 'oracle a1 v2');
   assert.deepEqual(changed(resolveChanged(runGate(grafted(), { a1: 'g1', a2: 'g2+' }), converged)).gate, 'ids:a1',
     'a file changed after the run measured it marks its id');
-  put('public/models/a1.glb', 'oracle a1 v1');
+  put('public/models/a1.bin', 'oracle a1 v1');
   assert.equal(stampedInKeys(beforeRun, afterRun, 'sizes', preKeys), preKeys, 'a step without own input rows stamps its pre-run keys');
   // 268: a stamp (recordStep `stamps`) makes an id the tool could not run here current while what would make it runnable
   // holds. b1 has never been recorded (no row), as the gate's ids whose oracles no checkout holds.
   const g1 = gate(), stampManifest = bootstrap(g1);
   delete stampManifest.keys.gate.b1;
   assert.deepEqual(changed(resolveChanged(g1, stampManifest)).gate, 'ids:b1', 'an id never recorded is due ("no row")');
-  const absentStamp = { code: 'oracle-absent', reason: 'oracle absent here (/models/b1.glb)', files: ['public/models/b1.glb'] };
+  const absentStamp = { code: 'oracle-absent', reason: 'oracle absent here (/models/b1.bin)', files: ['public/models/b1.bin'] };
   const stampB1 = (manifest, stamp, at = g1) => recordStep(manifest, 'gate', ['b1'], { b1: at.inKey('gate', 'b1') }, at,
     { skip: new Set(['b1']), stamps: { b1: stamp } });
   stampB1(stampManifest, absentStamp);
   result = resolveChanged(g1, stampManifest);
-  assert.deepEqual([changed(result).gate, result.gate.stamped], ['none:', { b1: 'oracle-absent: oracle absent here (/models/b1.glb)' }],
+  assert.deepEqual([changed(result).gate, result.gate.stamped], ['none:', { b1: 'oracle-absent: oracle absent here (/models/b1.bin)' }],
     'a missing oracle, stamped with its reason, reads current');
   const text = serializeManifest(stampManifest);
   assert.equal(serializeManifest(parseManifest(text)), text, 'the stamp line round-trips');
@@ -543,13 +543,13 @@ put('src/vehicles/anchors.generated.ts', anchors);
   put('src/vehicles/profiles/beta.ts', 'export const BETA = { b1: 5 };\n');
   assert.equal(changed(resolveChanged(gate(), stampManifest)).gate, 'none:', 'its build moving cannot make it runnable: still current');
   put('src/vehicles/profiles/beta.ts', beta);
-  put('public/models/b1.glb', 'oracle b1 v1');
+  put('public/models/b1.bin', 'oracle b1 v1');
   result = resolveChanged(gate(), stampManifest);
-  assert.deepEqual([changed(result).gate, result.gate.reasons.b1], ['ids:b1', ['no row', 'stamp\'s inputs moved (public/models/b1.glb)']],
+  assert.deepEqual([changed(result).gate, result.gate.reasons.b1], ['ids:b1', ['no row', 'stamp\'s inputs moved (public/models/b1.bin)']],
     'dropping the oracle in makes it due');
-  renameSync(join(root, 'public/models/b1.glb'), join(root, 'public/models/b1.away'));
+  renameSync(join(root, 'public/models/b1.bin'), join(root, 'public/models/b1.away'));
   assert.equal(changed(resolveChanged(gate(), stampManifest)).gate, 'none:', 'and taking it away again makes it current');
-  const reasonless = parseManifest(text.replace('\toracle absent here (/models/b1.glb)', '\t'));
+  const reasonless = parseManifest(text.replace('\toracle absent here (/models/b1.bin)', '\t'));
   assert.equal(reasonless.stamps.gate.b1.reason, '', 'mutant: the stamp line keeps its code and loses its reason');
   result = resolveChanged(g1, reasonless);
   assert.deepEqual([changed(result).gate, result.gate.reasons.b1], ['ids:b1', ['no row', 'stamp without a reason']],

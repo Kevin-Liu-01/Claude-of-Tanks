@@ -60,7 +60,7 @@ Combattimento 45 t") — the WoT-style paper vehicle. NO real vehicle exists;
 is the dims anchor (LOW-CONF law).
 
 ## Sources
-- `public/models/community-candidates/carro45t_hlebov.glb` — "Carro 45t" by
+- the `carro45t_hlebov` model — "Carro 45t" by
   Dmitry Hlebov (CC-BY-4.0, Blender/OBJ hand-model; LOCAL-ONLY quarantine,
   never ships). Registered: turret `Object_58` (fused antennas), gun
   `Object_4` + follower `Object_6` (mantlet), meters scale.

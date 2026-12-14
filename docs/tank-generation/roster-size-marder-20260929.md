@@ -27,7 +27,7 @@ canonical owner rigs remain unit scale. Both eager and lazy registration paths
 apply the same policy idempotently. Existing derivatives do not inherit their
 donor's new size a second time.
 
-The comparison GLBs remain byte-identical. `tools/owner-size-targets.ts` pins
+The comparison GLBs remain byte-identical. `tools/owner-size-targets.ts` (deleted 2026-12-09) pins
 independent fixed factors for the approved comparison assemblies. Original
 source registrations remain available separately. Photo and concept records
 preserve the former dimensions alongside the owner's new factor. Comparison

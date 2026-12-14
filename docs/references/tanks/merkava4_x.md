@@ -6,7 +6,7 @@ The release figures below are historical and do not qualify that new fit.
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **94.0478197190329**, minimum whole view **92.67653035592014**, and raw
-geometry minimum **92.67653035592014**: [exact fidelity](merkava4_x.fidelity.json),
+geometry minimum **92.67653035592014**: exact fidelity,
 [exact geometry](../../geometry-gate/merkava4_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero.
@@ -40,7 +40,7 @@ about 1.5% wider than the approximately 3.72 m
 [AUSA comparison](https://www.ausa.org/sites/default/files/publications/LWP_109_Role_of_the_Tank_in_Modern_Warfare.pdf).
 That residual equipment-envelope difference is recorded, not erased.
 The ignored canonical oracle is
-`public/models/community-candidates/merkava4_x_source.glb`.
+the `merkava4_x_source` model.
 
 ## Measured geometry and datums
 

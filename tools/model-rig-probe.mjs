@@ -40,7 +40,6 @@ async function openGame(browser) {
   page.on('console', (m) => {
     const msg = m.text();
     if (m.type() === 'error' && !msg.includes('favicon')) browserErrors.push(msg);
-    if (msg.includes('glb swap failed')) browserErrors.push(msg);
   });
   await page.goto(`http://localhost:${server.config.server.port}/?nosplash`, {
     waitUntil: 'domcontentloaded', timeout: 90000,
@@ -63,17 +62,9 @@ async function probeChunk(browser, rows) {
       const v = window.__DEBUG.pedestalVisual;
       return !!v && v.specId === id && v.root.visible;
     }, { timeout: VEHICLE_SWITCH_TIMEOUT_MS }, row.id);
-    if (row.source === 'glb') {
-      await page.waitForFunction((id) => {
-        const v = window.__DEBUG.pedestalVisual;
-        if (!v || v.specId !== id) return false;
-        let swapped = false;
-        v.root.traverse((o) => { if (o.userData?.__glbSwapped) swapped = true; });
-        return swapped;
-      }, { polling: 60, timeout: 18000 }, row.id);
-    } else await sleep(30);
+    await sleep(30);
 
-    const result = await page.evaluate(({ source, cfg, turretless, gunElevationDeg, gunDepressionDeg }) => {
+    const result = await page.evaluate(({ turretless, gunElevationDeg, gunDepressionDeg }) => {
       const visual = window.__DEBUG.pedestalVisual;
       const root = visual.root;
       const hull = root.getObjectByName('rig_hull');
@@ -81,24 +72,12 @@ async function probeChunk(browser, rows) {
       const gun = root.getObjectByName('rig_gun');
       const recoil = root.getObjectByName('rig_recoil');
       const muzzle = root.getObjectByName('rig_muzzle');
-      let swapped = false;
-      root.traverse((o) => { if (o.userData?.__glbSwapped) swapped = true; });
-      if (!hull || !turret || !gun || !recoil || !muzzle) return { rig: false, swapped };
+      if (!hull || !turret || !gun || !recoil || !muzzle) return { rig: false };
 
       const isBelow = (node, ancestor) => {
         for (let p = node; p; p = p.parent) if (p === ancestor) return true;
         return false;
       };
-      const findRegex = (sourceText, preferredAncestor = null) => {
-        if (!sourceText) return null;
-        const re = new RegExp(sourceText, 'i');
-        const hits = [];
-        root.traverse((o) => { if (re.test(o.name || '')) hits.push(o); });
-        return (preferredAncestor && hits.find((o) => isBelow(o, preferredAncestor))) || hits[0] || null;
-      };
-      const sourceTurret = source === 'glb' && !cfg.fixedMount
-        ? findRegex(cfg.turretNode || 'turret') : null;
-      const sourceGun = source === 'glb' && cfg.gunNode ? findRegex(cfg.gunNode, recoil) : null;
       const gunMount = root.getObjectByName('gunMount');
 
       const renderCensus = () => {
@@ -126,11 +105,9 @@ async function probeChunk(browser, rows) {
       const matrixChanged = (a, b) => !!a && !!b
         && a.some((value, index) => Math.abs(value - b[index]) > 1e-6);
       const articulationReceipt = ({
-        swapped, d0, d1, down, level, up, proceduralTurretMesh,
-        proceduralGunMesh, sourceTurret, sourceGun,
+        d0, d1, down, level, up, proceduralTurretMesh, proceduralGunMesh,
       }) => ({
         rig: true,
-        swapped,
         directionChanged: d0.angleTo(d1) > 0.30,
         yawApplied: Math.abs(Math.atan2(
           Math.sin(Math.atan2(d1.x, d1.z) - Math.atan2(d0.x, d0.z)),
@@ -144,13 +121,8 @@ async function probeChunk(browser, rows) {
         pitchResourcesStable: down.census === level.census && level.census === up.census,
         directions: [d0.toArray().map((value) => Number(value.toFixed(3))),
           d1.toArray().map((value) => Number(value.toFixed(3)))],
-        sourceTurretSeated: !sourceTurret || isBelow(sourceTurret, turret),
-        sourceGunSeated: !sourceGun || isBelow(sourceGun, recoil),
-        sourceTurretName: sourceTurret?.name || null,
-        sourceGunName: sourceGun?.name || null,
         proceduralTurretMesh,
         proceduralGunMesh,
-        fixedContract: !cfg?.fixedMount || turretless,
       });
 
       const ty = turret.rotation.y;
@@ -185,33 +157,26 @@ async function probeChunk(browser, rows) {
         }
       });
       return articulationReceipt({
-        swapped, d0, d1, down, level, up, proceduralTurretMesh,
-        proceduralGunMesh, sourceTurret, sourceGun,
+        d0, d1, down, level, up, proceduralTurretMesh, proceduralGunMesh,
       });
     }, row);
 
     check(`${row.id}: rig present`, result.rig === true);
-    check(`${row.id}: selected source`, result.swapped === (row.source === 'glb'), `${row.source}`);
     check(`${row.id}: aim articulation`, row.turretless
       || (result.directionChanged && result.yawApplied && result.pitchApplied),
     row.turretless ? 'hull-aimed fixed mount'
       : result.directions ? `${result.directions[0].join(',')} -> ${result.directions[1].join(',')}` : 'missing rig');
-    check(`${row.id}: turret hierarchy`, result.sourceTurretSeated !== false, result.sourceTurretName || 'procedural/fixed');
-    check(`${row.id}: cannon hierarchy`, result.sourceGunSeated !== false, result.sourceGunName || 'procedural/fused');
-    if (row.source === 'procedural') {
-      check(`${row.id}: procedural turret visible`, result.proceduralTurretMesh === true);
-      check(`${row.id}: procedural cannon visible`, row.turretless || result.proceduralGunMesh === true,
-        row.turretless ? 'merged fixed cannon/hull visual' : 'recoil-owned barrel mesh');
-      check(`${row.id}: legal pitch range`, result.legalPitchApplied === true,
-        row.turretless ? 'hull-aimed fixed mount' : `-${row.gunDepressionDeg}°..+${row.gunElevationDeg}°`);
-      check(`${row.id}: moving housing ownership`, result.gunMountSeated === true,
-        row.turretless ? 'hull-aimed fixed mount' : 'gunMount below rig_gun');
-      check(`${row.id}: moving housing articulation`, result.gunMountMoved === true,
-        row.turretless ? 'hull-aimed fixed mount' : 'depression/level/elevation');
-      check(`${row.id}: pitch resource stability`, result.pitchResourcesStable === true,
-        'mesh/triangle/geometry census unchanged');
-    }
-    check(`${row.id}: fixed-mount contract`, result.fixedContract !== false);
+    check(`${row.id}: procedural turret visible`, result.proceduralTurretMesh === true);
+    check(`${row.id}: procedural cannon visible`, row.turretless || result.proceduralGunMesh === true,
+      row.turretless ? 'merged fixed cannon/hull visual' : 'recoil-owned barrel mesh');
+    check(`${row.id}: legal pitch range`, result.legalPitchApplied === true,
+      row.turretless ? 'hull-aimed fixed mount' : `-${row.gunDepressionDeg}°..+${row.gunElevationDeg}°`);
+    check(`${row.id}: moving housing ownership`, result.gunMountSeated === true,
+      row.turretless ? 'hull-aimed fixed mount' : 'gunMount below rig_gun');
+    check(`${row.id}: moving housing articulation`, result.gunMountMoved === true,
+      row.turretless ? 'hull-aimed fixed mount' : 'depression/level/elevation');
+    check(`${row.id}: pitch resource stability`, result.pitchResourcesStable === true,
+      'mesh/triangle/geometry census unchanged');
     check(`${row.id}: no load errors`, browserErrors.length === errorStart,
       browserErrors.slice(errorStart).join(' | '));
   }
@@ -224,14 +189,12 @@ try {
   let manifest;
   try {
     manifest = await (await openGame(listing)).evaluate(async () => {
-      const { ALL_TANK_IDS, TANK_SPECS, MODEL_SOURCE } = await import('/src/vehicles/specs.ts');
+      const { ALL_TANK_IDS, TANK_SPECS } = await import('/src/vehicles/specs.ts');
       return ALL_TANK_IDS.map((id) => ({
         id,
         turretless: TANK_SPECS[id].armor?.turretless === true,
         gunElevationDeg: TANK_SPECS[id].gunElevationDeg,
         gunDepressionDeg: TANK_SPECS[id].gunDepressionDeg,
-        source: MODEL_SOURCE[id]?.source || 'procedural',
-        cfg: MODEL_SOURCE[id]?.glb || null,
       }));
     });
   } finally {

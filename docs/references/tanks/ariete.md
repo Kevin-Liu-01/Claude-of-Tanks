@@ -41,7 +41,7 @@ no PSO/AMV appliqué package.
 
 ## Local GLB oracle notes
 
-Path: `public/models/tanks/community/ariete-dustymojito.glb` (LOCAL-ONLY
+Source model: the `ariete-dustymojito` model (LOCAL-ONLY
 quarantine; registered for the lab through LOCAL_REFERENCE_OVERRIDES).
 Width-normalized to 3.60: overall length reads 9.07, hull ≈ 7.0, height 2.79
 (over pano/antennas). The asset is proportionally STUBBIER than the published
@@ -806,7 +806,7 @@ shots/misc-ladders/{before,after}/ariete*.png.
 
 ## RETIRED NATIVE-PROCEDURAL REBUILD (2026-08-11)
 
-A local comparison file, `/Users/kevinliu/Downloads/c1_ariete_italian_mbt.glb`, is
+A local comparison file, the `c1_ariete_italian_mbt` model, is
 (112,070,992 bytes; SHA-256
 `738505b3099016c938daa85f8eb82806cd6af19a2aa3e15b26810bc6c163607e`).
 Its DustyMojito/Sketchfab Standard provenance makes it a local visual and

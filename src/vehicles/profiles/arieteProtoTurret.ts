@@ -2,7 +2,7 @@
 // completeely new turrets"): c1_ariete_proto_serie1 (the C1 prototype) and c2_ariete_proto (the C2 / AMV prototype), both
 // built by profiles/italy.ts buildArieteMkSteps. First-party procedural geometry authored from the lane's photographs
 // (~/cot-lanes/italy-korea-bmp-267-evidence/research/<id>/photos and research/c1_ariete_preserie/raw) and measured
-// against the registered series-C1 print's turret shell (ariete-dustymojito.glb: sliced, never shipped or copied). Every
+// against the series-C1 source model's turret shell (sliced, never shipped or copied). Every
 // coordinate below is the turret rig's frame before the family's x1.10 (italy.ts): x left, y up from the ring seat, z
 // forward, the ring's axis at x = z = 0, the gun's trunnion at (0, 0.35, 1.05).
 //

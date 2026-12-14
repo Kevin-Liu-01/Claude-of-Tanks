@@ -9,7 +9,7 @@ Scout stub: docs/references/tanks/scout-gen2-vickers_mk1.md (dims sources).
   Sources: tanks-encyclopedia.com/coldwar-british-vickers-mbt-mk-1/,
   militaryfactory.com/armor/detail.php?armor_id=788 (per scout stub).
 
-## Oracle (JackTheTinkerer print, CC BY — vickers_mk1_jack.glb)
+## Oracle (JackTheTinkerer print, CC BY — the `vickers_mk1_jack` model)
 Extract: docs/references/vertex/vickers_mk1.json (triage 0a39d55 "near-clean").
 - AS-LOADED the width guard's safeScale (0.9458, length-keyed loader) shrinks
   the chunky print: hull mask 7.145 (−9.8% vs published), overall 9.247

@@ -365,7 +365,7 @@ tmp-t84-siblingprobe.py + tmp-t84-batch40-dryrun.py):
 BATCH-40 RECIPE (batch-29 format; law v2). RE-BASELINE per the batch-29
 fbc4f14 pattern: fresh .bak from committed HEAD bytes (be7eb4f embodies
 batch-35's z-warp; archive the pristine bak as
-t84.glb.bak.pre-batch40-history) — batch-35 demotes to history and this
+the `t84` model backup.pre-batch40-history) — batch-35 demotes to history and this
 recipe is the compound seat ALONE on the new baseline, in the post-35
 frame. Census of the committed bytes probe-verified (2, 98284, 259887).
 

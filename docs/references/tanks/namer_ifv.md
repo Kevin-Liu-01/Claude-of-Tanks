@@ -68,7 +68,7 @@ Earlier values and pending checks below belong to the historical implementation.
 
 ## Source and comparison contract
 
-- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks Models/namer_ifv.glb`.
+- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks the `namer_ifv` model.
 - Raw SHA-256 / format / size:
   `5b0680e74233959eb939b9ba9866c019b41a31466ab0490fd42627d9f4e118b1` /
   GLB / 7,048,964 bytes.
@@ -101,10 +101,10 @@ Earlier values and pending checks below belong to the historical implementation.
   palette, 30 mm autocannon and no playable ATGM channel. The owner authorized
   adding the supplied vehicle and rebalancing the Israeli fleet; these exact
   balance values were implementation choices, not a quoted owner decision.
-- Conversion: `tools/source-x-oracle.mjs --prepare` on the raw hash-pinned GLB;
+- Conversion: `tools/source-x-oracle.mjs --prepare` (deleted 2026-12-09) on the raw hash-pinned GLB;
   the bake preserves every source mesh and creates a private geometry-only oracle.
 - Canonical oracle: ignored
-  `public/models/community-candidates/namer_ifv_x_source.glb`, SHA-256
+  the `namer_ifv_x_source` model, SHA-256
   `72afdec001c1013a7a847a176adf12f0d00d1863f29874797448fdb66d174870`.
 - Registration: proper axes `[-z,+y,+x]`, uniform scale `0.949231`, translation
   `[0,-0.006455,+0.8343]` metres; ground is zero and the measured hull
@@ -116,8 +116,8 @@ Earlier values and pending checks below belong to the historical implementation.
   an intake lead only; independent node/geometry ownership **NOT RUN**.
 - Rejected/omitted source components: none. An ATGM is absent from the authored
   gameplay configuration by explicit balance decision, not removed from the oracle.
-- Registration entry: `tools/west-x-reference-overrides.ts` plus the canonical
-  hash/pivot certificate in `tools/source-world-registration.mjs`.
+- Registration entry: `tools/west-x-reference-overrides.ts` (deleted 2026-12-09) plus the canonical
+  hash/pivot certificate in `tools/source-world-registration.mjs` (deleted 2026-12-09).
 - Quality bar: `fleet`, requiring 92 aggregate and every valid registered whole
   view/track component; the independent native critic remains separately required.
 - Hash-pinned source measurements: 7.319995 m primary hull skin and full
@@ -169,7 +169,7 @@ Earlier values and pending checks below belong to the historical implementation.
 | --- | --- | --- | --- | --- |
 | Source/conversion/frame integrity | PASS | Raw `5b0680e7…118b1`; oracle `72afdec0…4870` | `node tools/source-world-registration.selftest.mjs` | Proper `[-z,+y,+x]`, scale `0.949231`; fused whole-source evidence. |
 | Every registered silhouette / raw aggregate | PENDING REGEN | Current worktree | Root-owned integrated `tank-standard-check --gate` | Nine-view evaluator 94.62 aggregate / 93.56 minimum; broader receipt awaits regeneration. |
-| Geometry components / dimension score / 3% check | PASS LOCALLY; INTEGRATED REGEN QUEUED | Current worktree | `node tools/geometry-gate.mjs --ids=merkava4_trophy,merkava4_barak,namer_ifv --check` | Source-only fixed ruler: 93.6 whole, 98.5 dimensions, 100 floaters. |
+| Geometry components / dimension score / 3% check | PASS LOCALLY; INTEGRATED REGEN QUEUED | Current worktree | `node tools/geometry-gate.mjs --ids=merkava4_trophy,merkava4_barak,namer_ifv --check` (deleted 2026-12-09) | Source-only fixed ruler: 93.6 whole, 98.5 dimensions, 100 floaters. |
 | Independent 14-view critic / actual Gallery | NOT RUN ON FINAL | Current worktree | Final canonical-14 and live Gallery review | Nine-view evaluator results are not represented as an independent 14-view critic. |
 | Winding, closure and intentional negative space | PRE-CLOSURE PASS; REFRESH QUEUED | Current worktree | Integrated winding and continuity capture | Earlier 2-pixel (0.00%) result predates final generated closure. |
 | Physical seats and yaw/pitch/recoil ownership | PRE-CLOSURE PASS; REFRESH QUEUED | Current worktree | Integrated turret-parent audit | Earlier stranded/abutting/dangling result was 0/0/0. |

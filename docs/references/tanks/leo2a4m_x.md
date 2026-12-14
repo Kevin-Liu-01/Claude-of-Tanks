@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **95.33029438076386**, minimum whole view **93.01881346427744**, and raw
-geometry minimum **93.01881346427744**: [exact fidelity](leo2a4m_x.fidelity.json),
+geometry minimum **93.01881346427744**: exact fidelity,
 [exact geometry](../../geometry-gate/leo2a4m_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero.
@@ -26,7 +26,7 @@ author Muhamad Mirza Arrafi / nazidefenseforceofficial, uploader-claimed CC BY
 lineage. This is owner-authorized local-only measurement/influence, not
 redistributable upstream content. The GLB, textures and sampled topology do not
 ship or load in the playable model. Ignored oracle:
-`public/models/community-candidates/leo2a4m_x_source.glb`.
+the `leo2a4m_x_source` model.
 
 ## Source-first dimensions and shape
 

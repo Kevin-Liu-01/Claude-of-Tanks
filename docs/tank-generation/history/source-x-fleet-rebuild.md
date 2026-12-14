@@ -82,10 +82,10 @@ canonical reference GLBs already present in
 sources. Keep their JSON output under ignored `.qa-dev/reports/`; never turn the
 reported source hit cells into playable mesh buffers.
 
-- `node tools/source-world-registration-local.mjs` checks the registered source
+- `node tools/source-world-registration-local.mjs` (deleted 2026-12-09) checks the registered source
   hashes and the reference/procedural hull, turret and gun world frames. It emits
   one JSON record per registered certificate and exits nonzero on a mismatch.
-- `node tools/source-slab-study.mjs` compares fourteen longitudinal physical slabs
+- `node tools/source-slab-study.mjs` (deleted 2026-12-09) compares fourteen longitudinal physical slabs
   of the KF51 X source and procedural model. This diagnostic is intentionally
   fixed to `kf51_x`, accepts no tank selector, and prints paired scalar bounds;
   it does not assign a fidelity pass.
@@ -190,7 +190,7 @@ and is independently tested. Antennas are not shortened to force this statistic.
 
 The A5, T-90A/M/SM and KF51 canonical oracles have independently measured
 ground-zero, hull-centered metre frames and actual turret/trunnion datums.
-`tools/source-world-registration.mjs` pins their local oracle hashes and those
+`tools/source-world-registration.mjs` (deleted 2026-12-09) pins their local oracle hashes and those
 source datums. A missing/mismatched hash, shifted/rotated/scaled root or misplaced
 articulation anchor fails closed. These comparisons retain the physical source
 frame: no candidate width scaling, outline-midpoint translation or mean-height

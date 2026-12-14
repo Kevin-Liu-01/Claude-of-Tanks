@@ -144,7 +144,7 @@ also passed at that checkpoint. These are not the results of the current
 `docs/geometry-gate/k1a1_x.json`; earlier development results remain preserved.
 
 Raw armed-versus-unarmed diagnostic, now retained at
-`docs/geometry-gate/k1a1_x.raw-source.json`, fails at raw
+`docs/geometry-gate/k1a1_x.raw-source.json` (deleted 2026-12-09), fails at raw
 minimum78.03745318352055 (hull96.0256288109756, turret80.4228811782873,
 whole85.10929572248108, stations93.48154552617346,
 dimensions78.03745318352055, floaters100). Its fixed-ruler height is

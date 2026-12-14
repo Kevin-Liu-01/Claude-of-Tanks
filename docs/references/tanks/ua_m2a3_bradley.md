@@ -10,7 +10,7 @@ course, rear turret stowage wing + rack, roof MG, UA number decal.
 
 ## Gate enrollment — DECIDED: NOT ENROLLED (§5.354/§5.355)
 **Measurement-only clone convention.** ua_m2a3_bradley has NO oracle
-row in tools/procedural-fidelity.html and NO
+row in tools/procedural-fidelity.html (deleted 2026-12-09) and NO
 docs/references/vertex/ua_m2a3_bradley.json — and by decision it stays
 that way: there is no independent print for the UA package, and
 enrolling the clone against the DONOR's 42manako print would

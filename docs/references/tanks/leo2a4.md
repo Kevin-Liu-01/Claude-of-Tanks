@@ -143,7 +143,7 @@ separable at a glance.
    the sprocket bay (16 cells at ±1.25 on the first cut).
 
 ## ORACLE REFUSED (2026-08-06 base-21 wave — the §E re-source line stays OPEN)
-The wave's dropped `leopard_2a4_otco.glb` ("Leopard 2A4 OTCO" by
+The wave's dropped `leopard_2a4_otco` model ("Leopard 2A4 OTCO" by
 Jeyhun1985, embedded CC-BY-4.0) was REFUSED and DELETED (28bf608):
 - Live Sketchfab description reads verbatim "Leopard 2A4 OTCO from War
   Thunder." with tag `warthunder`; internal root node

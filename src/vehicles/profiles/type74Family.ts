@@ -1,6 +1,6 @@
 // 262 (owner, 2026-10-27, handing over an STB-1 model: "both the type 74 and stb should be based from this"): the Type 74
 // family's one hull, running gear and cast turret, measured on that model, and each tank's own kit on them. The model is
-// an authoring oracle only (public/models/community-candidates/stb_1_owner_20261027.glb, gitignored; docs/ATTRIBUTION.md):
+// an authoring oracle only (docs/ATTRIBUTION.md):
 // no vertex, index or texture of it is used, only the stations measured by rays and recorded in
 // docs/references/tanks/stb1.md "Owner model". Its frame maps to ours by x and y 0.972 (the tracks' 3.27 to the
 // published 3.18; Main's 262 ruling keeps the model's own proportions, so its 2.36 m crown stands at 2.31 m, where the
@@ -352,7 +352,7 @@ function addPrototypeHullKit(P: TankBuilderPort): void {
   // degrees round to -1.1 astern (japan.ts STB1_GUN_PITCH_BY_YAW_DEG, re-swept). Higher, the level gun would meet
   // them astern.
   // The whole pair (shelf, gussets, saddles, drums, straps) is one owner-kit group (Main 266: set aside from the owner's
-  // model's comparison, which has no drums; tools/owner-kit-targets.mjs)
+  // model's comparison, which has no drums)
   const rz = -3.41, rake = 0.41 / (STERN_FOOT_Y - BELLY);
   ownerKitGroup(P, 'hull', 'stb1KitSternDrums', () => addSternShelfFuelDrums(P,
     { plateZ: rz, footY: STERN_FOOT_Y, rake, shelfY: 0.90, halfWidth: 0.97, standoff: 0.11, seat: 0.235, gussets: [-0.80, 0, 0.80] }));

@@ -78,7 +78,7 @@ Earlier rounded scores and local checkpoints below are historical.
 
 ## Source and comparison contract
 
-- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks Models/merkava_mark_iv.glb`.
+- Actual raw path: `/Users/kevinliu/Downloads/Claude of Tanks the `merkava_mark_iv` model.
 - Raw SHA-256 / format / size:
   `645a9df8bb4dc6a31b94be61b4d2f04a72c0cc9f5c2852e607a878e5f3adc25a` /
   GLB / 6,459,324 bytes.
@@ -106,11 +106,11 @@ Earlier rounded scores and local checkpoints below are historical.
   palette and the protected-MBT balance envelope. These implement the owner's
   fleet addition and rebalance request; the exact values were not supplied
   by the owner.
-- Conversion: `tools/source-x-oracle.mjs --prepare` on the raw hash-pinned GLB;
+- Conversion: `tools/source-x-oracle.mjs --prepare` (deleted 2026-12-09) on the raw hash-pinned GLB;
   the bake preserves every source mesh and strips only materials/non-position
   attributes for a private, geometry-only comparison oracle.
 - Canonical oracle: ignored
-  `public/models/community-candidates/merkava4_trophy_x_source.glb`, SHA-256
+  the `merkava4_trophy_x_source` model, SHA-256
   `a155cb6fb3ed46ef77e01f11fbd1d6cc8f5b8e747d09494f98f93579e396f684`.
 - Registration: proper handedness-preserving axes `[-z,+y,+x]`, uniform scale
   `1.015337`, translation `[-0.0003,-0.006904,+0.6423]` metres; ground is zero
@@ -121,8 +121,8 @@ Earlier rounded scores and local checkpoints below are historical.
 - Selected components and independent ownership proof: semantic hierarchy is
   a useful intake lead only; independent node/geometry ownership **NOT RUN**.
 - Rejected/omitted source components and exact reason: none.
-- Registration entry: `tools/west-x-reference-overrides.ts` plus the canonical
-  hash/pivot certificate in `tools/source-world-registration.mjs`; fused whole
+- Registration entry: `tools/west-x-reference-overrides.ts` (deleted 2026-12-09) plus the canonical
+  hash/pivot certificate in `tools/source-world-registration.mjs` (deleted 2026-12-09); fused whole
   views and honest track masks only.
 - Quality bar: `fleet`, requiring 92 aggregate and every valid registered whole
   view/track component; the independent native critic remains separately required.
@@ -174,7 +174,7 @@ Earlier rounded scores and local checkpoints below are historical.
 | --- | --- | --- | --- | --- |
 | Source/conversion/frame integrity | PASS | Raw `645a9df8…dc25a`; oracle `a155cb6f…f684` | `node tools/source-world-registration.selftest.mjs` | Proper `[-z,+y,+x]`, scale `1.015337`; fused ownership only. |
 | Every registered silhouette / raw aggregate | PENDING REGEN | Current worktree | Root-owned integrated `tank-standard-check --gate` | Nine-view evaluator 93.38 aggregate / 92.10 minimum; broader receipt awaits regeneration. |
-| Geometry components / dimension score / 3% check | PASS LOCALLY; INTEGRATED REGEN QUEUED | Current worktree | `node tools/geometry-gate.mjs --ids=merkava4_trophy,merkava4_barak,namer_ifv --check` | Source-only fixed ruler: 92.0 whole, 100 dimensions, 100 floaters. |
+| Geometry components / dimension score / 3% check | PASS LOCALLY; INTEGRATED REGEN QUEUED | Current worktree | `node tools/geometry-gate.mjs --ids=merkava4_trophy,merkava4_barak,namer_ifv --check` (deleted 2026-12-09) | Source-only fixed ruler: 92.0 whole, 100 dimensions, 100 floaters. |
 | Independent 14-view critic / actual Gallery | NOT RUN ON FINAL | Current worktree | Final canonical-14 and live Gallery review | Nine-view evaluator results are not represented as an independent 14-view critic. |
 | Winding, closure and intentional negative space | PRE-CLOSURE PASS; REFRESH QUEUED | Current worktree | Integrated winding and continuity capture | Earlier 0-deficit result predates final end-equipment/aerial closure. |
 | Physical seats and yaw/pitch/recoil ownership | PRE-CLOSURE PASS; REFRESH QUEUED | Current worktree | Integrated turret-parent audit | Earlier stranded/abutting/dangling result was 0/0/0. |

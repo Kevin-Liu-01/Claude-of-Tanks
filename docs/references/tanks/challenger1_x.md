@@ -20,16 +20,16 @@ boxes and a net. The Mk 1 and Mk 2 are described in [challenger1_mk1.md](challen
 ## Current supplied-file draft — 2026-09-06
 
 The owner explicitly superseded the earlier handbook/photo target with
-`challenger_1_main_battle_tank.glb` likeness. This is a visual-reference choice,
+the `challenger_1_main_battle_tank` model likeness. This is a visual-reference choice,
 not a claim that its proportions or export errors are historically accurate.
 The complete original source remains offline and comparison-only. Runtime
 geometry is independently authored from scalar measurements; no supplied
 vertices, indices, textures or loaders enter the playable model.
 
 The fixed source frame and provenance are recorded in
-[`challenger1_x.json`](../../history/research/second-wave-registrations/challenger1_x.json)
+`challenger1_x.json`
 and the detailed
-[`registration proposal`](../../history/research/second-wave-registrations/challenger1_x.proposal.json).
+`registration proposal`.
 All twelve original owners remain in the canonical oracle. Their material
 batches mix unrelated fittings, so this reference is honestly whole-only;
 partial named material groups are not presented as complete component scores.
@@ -113,7 +113,7 @@ outer return and receiving rails. The lower cheek, gun/turret rigs and every
 pre-existing authored primitive remain unchanged. A concealed 3 mm root
 continuation supplies attachment without filling the open interior.
 
-The [scalar packet](challenger1_x.positive-hood-source.json) records independent
+The scalar packet records independent
 top/bottom surfaces, real air, cap and outer-return witnesses. The central
 sheet matches its measured planes at floating-point tolerance; the original
 lofted return remains an approximation within 5.2 mm at held-out points, and
@@ -152,7 +152,7 @@ claimed against the supplied AI mesh.
 
 ## Reference scope
 
-The supplied `challenger_1_main_battle_tank.glb`, SHA-256
+The supplied `challenger_1_main_battle_tank` model, SHA-256
 `27b81eab3162ec03a0b96311462586dab02332d6ed45121aa59b9ed1223b9ab7`,
 is an unreliable AI reference, previously rejected as a dimensional instrument.
 It contributes no runtime vertex arrays, topology, texture, dimensions or

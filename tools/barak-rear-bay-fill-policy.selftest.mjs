@@ -1,17 +1,10 @@
 import assert from'node:assert/strict';
 import * as T from'three';
-import {BARAK_SOURCE_CONFIGURATION} from'./barak-source-openings.mjs';
-import {barakBayIntersectsCell,verifyBarakBayIdentity,verifyBarakBayNativeStock,createBarakBayFillPolicy}from'./barak-rear-bay-fill-policy.mjs';
+import {barakBayIntersectsCell,verifyBarakBayNativeStock,createBarakBayFillPolicy}from'./barak-rear-bay-fill-policy.mjs';
 import {createTank} from'../src/vehicles/tankFactory.ts';
 import {ensureInteriorFills} from'../src/vehicles/interiorFills.ts';
 import { betweenBuilds } from './build-loop-yield.mjs';
 
-verifyBarakBayIdentity(BARAK_SOURCE_CONFIGURATION,BARAK_SOURCE_CONFIGURATION.source.sha256);
-assert.throws(()=>verifyBarakBayIdentity(BARAK_SOURCE_CONFIGURATION,'0'.repeat(64)),/canonical source changed/);
-for(const key of['axes','translation','scale']){
- const config=structuredClone(BARAK_SOURCE_CONFIGURATION);config.registration[key]=key==='scale'?1:[0,0,0];
- assert.throws(()=>verifyBarakBayIdentity(config,config.source.sha256),/configuration\/registration changed/);
-}
 for(const id of['merkava4','merkava4_trophy','namer_ifv','constructor','__proto__'])assert.equal(createBarakBayFillPolicy(id,null),null);
 const cell=(x,y,z,size=.01)=>barakBayIntersectsCell([x,y,z],[x+size,y+size,z+size]);
 for(const p of[[0,.9,-2.54],[0,.9,-2],[.5,.9,-1],[0,1.3,-1.3]])assert.ok(cell(...p),'source-backed finite bay air behind the closed leaf');

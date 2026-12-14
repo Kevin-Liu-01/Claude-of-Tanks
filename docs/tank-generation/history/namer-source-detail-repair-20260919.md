@@ -2,7 +2,7 @@
 
 The independently reviewed source remains unchanged. This correction addresses the four concrete HOLD findings from the 14-view review: the paired round bodies beneath their raised cover, the open rear access lane, the continuous glacis and local driver fittings, and the differentiated turret roof equipment. It does not change the gameplay weapon configuration or infer a named missile from export node labels.
 
-Source: `public/models/community-candidates/namer_ifv_x_source.glb`, SHA256 `72afdec001c1013a7a847a176adf12f0d00d1863f29874797448fdb66d174870`. Canonical axes, scale, translation and source-only cameras are retained. The runtime is authored from sparse scalar planes, sections and primitive dimensions; it does not decode or load the source mesh.
+Source: the `namer_ifv_x_source` model, SHA256 `72afdec001c1013a7a847a176adf12f0d00d1863f29874797448fdb66d174870`. Canonical axes, scale, translation and source-only cameras are retained. The runtime is authored from sparse scalar planes, sections and primitive dimensions; it does not decode or load the source mesh.
 
 ## Measured reconstruction
 

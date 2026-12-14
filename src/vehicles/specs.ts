@@ -512,8 +512,8 @@ export const MODEL_SOURCE: ModelSourceRegistry = {
   t90m_proryv: { source: 'procedural' },
 };
 
-// Browser runtime sources are procedural-only. Offline comparison articulation
-// metadata lives under tools/ and native-playables-audit rejects regressions.
+// Browser runtime sources are procedural-only; native-playables-audit rejects
+// regressions.
 
 /**
  * Fit a (deep-copied) donor armor model to a recipient's published dims

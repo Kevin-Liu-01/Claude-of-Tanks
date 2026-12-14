@@ -1,12 +1,9 @@
 // Authoring only: retain the measured rear room behind the owner's closed
-// door (2026-09-20). No native/source triangle is removed from any audit.
+// door (2026-09-20). No native triangle is removed from any audit. The bay is
+// held by the build's own structural first hits (verifyBarakBayNativeStock).
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
-import {BARAK_SOURCE_CONFIGURATION} from './barak-source-openings.mjs';
 import {sourceOpeningRayProbe} from './source-opening-rays.mjs';
 
-const CONFIG=JSON.stringify(BARAK_SOURCE_CONFIGURATION);
 const BARAK_BAY_STOCK_WITNESSES=Object.freeze([
   ...[-.15,0,.15].flatMap(x=>[
     {key:`closed-door_${x}`,origin:[x,.9,-4.3],direction:[0,0,1],axis:2,value:-2.633583,far:4},
@@ -22,10 +19,6 @@ const BARAK_BAY_STOCK_WITNESSES=Object.freeze([
   {key:'right-wall',origin:[0,.9,-2],direction:[1,0,0],axis:0,value:.900477,far:1.2},
 ]);
 
-export function verifyBarakBayIdentity(configuration,sourceSha256){
-  assert.equal(JSON.stringify(configuration),CONFIG,'Barak bay source configuration/registration changed');
-  assert.equal(sourceSha256,BARAK_SOURCE_CONFIGURATION.source.sha256,'Barak bay canonical source changed');
-}
 export function verifyBarakBayNativeStock(root){
   const probe=sourceOpeningRayProbe(root);
   try{return BARAK_BAY_STOCK_WITNESSES.map(w=>{
@@ -54,10 +47,8 @@ export function barakBayIntersectsCell(min,max){
   return overlaps(min[1],max[1],.513444,ceiling(Math.max(min[2],-2.475583)));
 }
 
-export function createBarakBayFillPolicy(id,root,{configuration=BARAK_SOURCE_CONFIGURATION,sourceBytes}={}){
+export function createBarakBayFillPolicy(id,root){
   if(id!=='merkava4_barak')return null;
-  const bytes=sourceBytes??readFileSync(BARAK_SOURCE_CONFIGURATION.source.path);
-  verifyBarakBayIdentity(configuration,createHash('sha256').update(bytes).digest('hex'));
   const structuralWitnesses=verifyBarakBayNativeStock(root),cells=new Map();
   return {
     protects(grid,x,y,z){
@@ -65,7 +56,7 @@ export function createBarakBayFillPolicy(id,root,{configuration=BARAK_SOURCE_CON
       if(!barakBayIntersectsCell(min,max))return false;
       cells.set(`${x},${y},${z}`,{index:[x,y,z],min,max});return true;
     },
-    receipt(){return {id,source:BARAK_SOURCE_CONFIGURATION,structuralWitnesses,
+    receipt(){return {id,structuralWitnesses,
       rule:'Only voxel cells intersecting the remaining rounded entrance behind the owner-selected closed leaf or finite source bay air; complete source/native stock remains in all audits.',
       cells:[...cells.values()]};},
   };

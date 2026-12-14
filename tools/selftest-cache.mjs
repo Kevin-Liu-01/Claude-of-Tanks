@@ -243,7 +243,7 @@ export function createSelftestCache({ root = REPO_ROOT, cacheDir, env = process.
   // The files whose flags (browser, Git, computed imports) and environment reads count for a receipt: the modules its
   // import graph executes, never a file it only names or lists. Another receipt's walk may have parsed a named file, so
   // counting it made liveness and keys depend on lookup order (2026-10-20: tools/contig-hidden-gaps.selftest.mjs went
-  // live after any receipt that imports tools/source-x-oracle.mjs, which a research receipt JSON only names). A tool a
+  // live after any receipt that imported a since-retired source tool, which a research receipt JSON only names). A tool a
   // receipt spawns keeps the fallback key and does not make it live (wreckBakePlanDrift, ~500 s, would run every time
   // for its tool's git revision stamp).
   const executedOf = file => { closureOf(file); return executedSets.get(file); };

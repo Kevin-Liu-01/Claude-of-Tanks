@@ -398,8 +398,8 @@ const SPECS: FleetTankSpec[] = [
   // m1a1_abrams_fep (§5.07 owner order 2026-08-07): M1A2 SEPv3 — redesignated
   // M1A2C in Sept 2018; first shown AUSA Oct 2015. PURE PROCEDURAL variant
   // on the m1a1_abrams_hc family rig (ABRAMS_PROFILES m1a1_abrams_fep) — NO recovered GLB
-  // ships or registers for this id (the local m1a2_sepv3_dannzjs.glb is a
-  // measurement-influence source only: its print is the adjudicated
+  // ships or registers for this id (the dannzjs M1A2 SEPv3 model was a
+  // measurement-influence source only: it is the adjudicated
   // mislabeled-Leopard/odd-dims asset, see docs/references/tanks/m1a2.md;
   // footprint stays 7.93/9.77/3.66; §5.73-1 now derives height from the
   // mandatory-kit P95 envelope (3.18 below). community: null — original

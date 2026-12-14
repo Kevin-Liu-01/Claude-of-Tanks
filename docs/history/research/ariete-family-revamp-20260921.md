@@ -24,7 +24,7 @@ roster, followed by the definitive C1. These names do not rewrite saved IDs.
 ## Frozen source and design contracts
 
 The original C1 supplied source remains
-`/Users/kevinliu/Downloads/Claude of Tanks Models/c1_ariete_main_battle_tank.glb`, SHA-256
+`/Users/kevinliu/Downloads/Claude of Tanks the `c1_ariete_main_battle_tank` model, SHA-256
 `02043219575d2ac02c9846666efca20c8087727808e4c51245a28588242e26b4`.
 The original source registration and `ARIETE_SUPPLIED_X_DATUMS` remain intact.
 The new dated registration multiplies the original scale and translation by

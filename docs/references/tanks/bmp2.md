@@ -32,18 +32,18 @@ roof-mounted 9M113 Konkurs ATGM.
   of the western layout — the ramp rises at both ends regardless).
 
 ## Local oracle
-`public/models/tanks/community/bmp2_bergman.glb` — m_bergman pack
+the `bmp2_bergman` model — m_bergman pack
 (QUARANTINE class: gate/measure LOCAL-ONLY, never ship as visuals; the
 in-game MODEL_SOURCE registration stays delisted). PROBE BEFORE FIRST
 GATE (false-0 law): repair_oracles inspect + vertex-extract — the
 Bergman pattons all carried print-bed packing defects (parked turrets);
-assume nothing until measured. bmp1_bergman.glb also local (future
+assume nothing until measured. the `bmp1_bergman` model also local (future
 BMP-1 coverage).
 
 ## Gate wiring
 bmp2 rides its procedural modern3.ts builder in-game. For gate coverage
 register the Bergman print through the fidelity harness override map
-(LOCAL_REFERENCE_OVERRIDES, tools/procedural-fidelity.html) — the same
+(LOCAL_REFERENCE_OVERRIDES, tools/procedural-fidelity.html (deleted 2026-12-09)) — the same
 mechanism graduates use — NOT by re-enabling the quarantined
 MODEL_SOURCE entry.
 

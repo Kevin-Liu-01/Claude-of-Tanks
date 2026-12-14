@@ -59,9 +59,9 @@ Scores are source fit / substantive detail / static seats. The minimum must be9 
 
 - `bmp3m_dragun125_x` captured 2026-09-18T19:59:42.340Z; manifest `.qa-dev/tank-run/final-approved-targets-review/official14/bmp3m_dragun125_x/identity.json`, SHA256 `332d8e758bb26b551af41544522817998aff3c0a8ff7bd42cabf477622534115`.
   - Profile `src/vehicles/profiles/bmp3mDragun125X.ts`: `6979ae0e0ef819f2f76dcb6d3da93d1917b4f76737755dde6cde8804df1edce4`.
-  - Approved source `public/models/community-candidates/bmp3m_dragun125_x_assembled_20260918.glb`: `d79a8383dd79d8dfefc98ae47b9b12d6c60bac55df3eb1671266fef6029fc8e8`.
+  - Approved source `bmp3m_dragun125_x_assembled_20260918`: `d79a8383dd79d8dfefc98ae47b9b12d6c60bac55df3eb1671266fef6029fc8e8`.
 - `griffin50_x` captured 2026-09-18T20:00:31.819Z; manifest `.qa-dev/tank-run/final-approved-targets-review/official14/griffin50_x/identity.json`, SHA256 `6edc04013bf65fe7a7ede30608986b2175187ab82170ae3bc0dca87e35ad5ad3`.
   - Profile `src/vehicles/profiles/griffin50X.ts`: `524b3bd1caa66e3070ccfb98ebfce4a6b2791a54b1139c3c2a5484748e96ec7d`.
-  - Approved source `public/models/community-candidates/griffin50_x_assembled_20260918.glb`: `1aef6401c01b5d9a6adfc65838c94d350f4aa39afa039709241c426371ca2003`.
+  - Approved source `griffin50_x_assembled_20260918`: `1aef6401c01b5d9a6adfc65838c94d350f4aa39afa039709241c426371ca2003`.
 
 This is a static exterior review, not full release certification. LOW motion, track clearance, dynamic articulation, performance, anatomy and composed release remain their separate exact-identity gates. Machine-readable scores and all image hashes: `.qa-dev/tank-run/final-approved-targets-review/bmp-griffin-independent-review.json`. Prior raw-source failures and earlier partial reviews remain historical evidence.

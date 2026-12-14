@@ -54,6 +54,6 @@ The existing gate still requires sealed status and limits regressions above this
 - Complete local proof: `.qa-dev/ariete-integration/sealed/replay-r1/summary.json`, with six result JSONs and diagnostic PNGs beside it; exact hash is recorded in the durable receipt.
 - Native triangle dumps: `.qa-dev/ariete-integration/sealed/{baseline,current}-tris.json`; exact input/file hashes and before/after source inventories are retained.
 - Original failed release: `.qa-dev/ariete-family/release-r1.log`; hash retained in the durable receipt.
-- Resize provenance: `docs/history/research/second-wave-registrations/ariete_c1_x-enlarged-20260921.json` and its registration receipt. Canonical source SHA256 remains `1112ea55fab10920e78063a4aec4a6b5e5695751f176bfabc3b72a605bbf0c68`.
+- Resize provenance: `docs/history/research/second-wave-registrations/ariete_c1_x-enlarged-20260921.json` (deleted 2026-12-09) and its registration receipt. Canonical source SHA256 remains `1112ea55fab10920e78063a4aec4a6b5e5695751f176bfabc3b72a605bbf0c68`.
 
 Independent review: `.qa-dev/ariete-reference-review/sealed-scale-independent-review.json`, SHA256 `a18e294c51bc852f5019d4e8bd393a2d22037e5162dbcef85c355782a4728c34`. It authenticated 2,917 archived source/tool/package/ledger files against the baseline commit and recomputed the pixel-set comparison. Final release status is recorded in the family work packet.

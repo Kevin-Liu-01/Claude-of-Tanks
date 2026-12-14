@@ -27,20 +27,18 @@ for (const id of ['leo2a6m', 'leo2a6m_x']) {
   write(`public/icons/${id}_armor_side.webp`, `armor of ${id}`);
   write(`public/icons/thumbs/${id}_angle.webp`, `thumb of ${id}`);
 }
-write('docs/geometry-gate/leo2a6m_x.json', 'gate of leo2a6m_x');
 write('public/icons/other_angle.webp', 'another vehicle');
 git('add', '-A'); git('commit', '-q', '-m', 'base');
 write('public/icons/untracked_note.txt', 'not ours');
 
 let r = run('--dry-run');
 assert.equal(r.status, 0, r.stderr);
-assert.match(r.stdout, /7 files to move .* 3 land on a name another file gave up/);
+assert.match(r.stdout, /6 files to move .* 3 land on a name another file gave up/);
 r = run('--apply');
 assert.equal(r.status, 0, r.stderr);
 assert.equal(read('public/icons/leo2a4_otco_angle.webp'), 'angle of leo2a6m', 'the giver moves to its new id');
 assert.equal(read('public/icons/leo2a6m_angle.webp'), 'angle of leo2a6m_x', 'the taker lands on the freed name');
 assert.equal(read('public/icons/thumbs/leo2a6m_angle.webp'), 'thumb of leo2a6m_x');
-assert.equal(read('docs/geometry-gate/leo2a6m.json'), 'gate of leo2a6m_x');
 assert.ok(!existsSync(join(repo, 'public/icons/leo2a6m_x_angle.webp')), 'nothing is left under a retired id');
 assert.equal(read('public/icons/other_angle.webp'), 'another vehicle', 'other files stay');
 const staged = git('diff', '--cached', '--name-only').split('\n').filter(Boolean);

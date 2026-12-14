@@ -31,18 +31,18 @@ Owned files are `src/vehicles/profiles/bmp3mDragun125X.ts`, the primitive-only `
 
 ## Source and comparison contract
 
-- Raw path: `/Users/kevinliu/Downloads/bmp-3m_dragun_125_armored_warfare.glb`.
+- Raw path: the `bmp-3m_dragun_125_armored_warfare` model.
 - Raw format: GLB; 25,627,744 bytes.
 - Raw SHA-256: `1c5d3241266a698550f281e715b0b96d9b1360fef07aa8ccb1cd70044fc0aae3`.
 - Input is owner-supplied; its filename identifies an Armored Warfare reference. Embedded Sketchfab-style hierarchy is provenance evidence only, not redistribution permission. Exact original author/license/source page are **unknown**. Study authorization does not authorize shipping this geometry or textures.
 - Source contains 24 generic, material-based mesh groups. Ownership is not a reliable hull/turret/gun hierarchy, so whole-source fidelity is authoritative and component masks must remain disabled. No components are omitted.
 - Source raw XYZ bounds: min `[-2.022486,-0.4357,-3.916]`, max `[2.027226,4.31671,5.1257]`.
-- Canonical input: ignored `public/models/community-candidates/bmp3m_dragun125_x_source.glb`.
+- Canonical input: ignored `bmp3m_dragun125_x_source` model.
 - Canonical SHA-256: `4fd69d170bf494b8a795bf5d6618e94db10c7cdb562b9f37210bc613f402af16`.
 - Frozen transform: axes `[x,y,z]`, right-handed, uniform scale `1`, translation `[-0.00237,0,0]` metres. +Z bow and +Y up verified in source front/side/top views before candidate construction.
 - Source body ground uses actual lower track stock. Any detached source objects below track ground remain present in the raw and canonical oracle; they do not cause the playable hull to float. This is a source-defect disclosure, not a gate waiver.
 - Frame datums (world metres): yaw center `[0,2,-1.2]`; weapon pivot `[0,2.2585,0.43]`; leading launch/muzzle plane Z `5.1257`. These are measured/inferred from source ring, gun or launcher and neutral views; no source articulation hierarchy exists.
-- Oracle recipe/report: ignored `.qa-dev/tank-run/eastern-source/bmp3m_dragun125_x-recipe.json` and `bmp3m_dragun125_x-registration.json`, prepared with `node tools/source-x-oracle.mjs` under the capture queue.
+- Oracle recipe/report: ignored `.qa-dev/tank-run/eastern-source/bmp3m_dragun125_x-recipe.json` and `bmp3m_dragun125_x-registration.json`, prepared with `node tools/source-x-oracle.mjs` (deleted 2026-12-09) under the capture queue.
 - Source study tool: Blender 5.2.0 LTS, neutral material, 1050×750 orthographic front/side/rear/top/front-quarter/rear-quarter. These six diagnostics are not the official fourteen-view certification.
 - Official comparison contract: `qualityBar: exemplar`, seed 4242, matched native source/world framing, aggregate ≥92 and every registered silhouette ≥92, every applicable geometry component ≥92, dimensions within 3%, independent critic ≥9/10 per required view.
 - Published real-world dimensions have not been verified; supplied source proportions are the visual target. Do not present source measurements as independently verified manufacturer data.
@@ -93,7 +93,7 @@ A wide low amphibious hull has solid forward skirt modules and a rear open slat 
 
 ### First native comparison — 2026-09-17
 
-Frozen raw/canonical reference unchanged. Capture-queued command: `node tools/procedural-fidelity.mjs --ids=aft10_x,bmp3m_dragun125_x,k21_x,type96b_x --check --board --neutral-board`; exit 1. Preserved report: `.qa-dev/tank-run/eastern-source/fidelity-round1.json`.
+Frozen raw/canonical reference unchanged. Capture-queued command: `node tools/procedural-fidelity.mjs --ids=aft10_x,bmp3m_dragun125_x,k21_x,type96b_x --check --board --neutral-board` (deleted 2026-12-09); exit 1. Preserved report: `.qa-dev/tank-run/eastern-source/fidelity-round1.json`.
 
 Aggregate 89.16; minimum whole view 85.34; strict result **FAIL**. Whole-source registration passed with no candidate normalization. Individual failures: aggregate 89.16/92; whole.front 85.54/92; whole.frontLeft 88.47/92; whole.left 89.62/92; whole.rearLeft 90.08/92; whole.rear 85.34/92; whole.rearRight 90.14/92; whole.right 89.42/92; whole.frontRight 86.92/92; component.overall 88.84/92; component.tracks 90.59/92.
 

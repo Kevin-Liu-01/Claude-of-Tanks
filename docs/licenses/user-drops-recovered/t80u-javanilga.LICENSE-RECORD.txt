@@ -16,7 +16,7 @@ WT/Wargame texture ids, no hash *_dds textures, no desirefx watermark.
 Face count 28,617 is unique among Sketchfab T-80U uploads (known WT rips
 are 263k/304k; Armored Warfare rip 236k; 42manako rips 6.7k/19.9k) — no
 rip face-count collision.
-Contents: t80u-javanilga.glb — normalized GLB (Blender 3.x import/re-export
+Contents: the `t80u-javanilga` model — normalized GLB (Blender 3.x import/re-export
 of the source GLB; 28,141 tris; textures kept: 1024x1024 + 512x512 PNG —
 no downscale needed). Articulation: separate turret mesh node
 (Object09_24, 9.6k tris, sits z 1.5-2.7) + separate gun barrel node

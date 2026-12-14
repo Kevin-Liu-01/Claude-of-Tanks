@@ -444,7 +444,7 @@ function addT90AutomatedCommanderStation(P: T90BuilderPort, {
 
 // ---- T-90A Burlak prototype turret (lane t90-family-267, S5; Main's ruling 2026-11-01) ----
 // The Burlak prototype rides the source-X T-90A hull and running gear; its turret is built to the Burlak X source's
-// (t90a_burlak_x_source.glb, the Armored Warfare model the production t90a_burlak follows), true size, from that source's
+// (the Armored Warfare model the production t90a_burlak follows), true size, from that source's
 // measured stations (docs/references/tanks/t90a_burlak_x.source-measurements.json). Its ring datum seats on the T-90A
 // X ring, so the source's turret-local stations are this turret's local frame (metres over the ring plane, forward +z).
 // What the Burlak is in the BTVT drawings and the prototype's photographs: a tall slab-sided welded turret, an arrow

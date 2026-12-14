@@ -731,8 +731,8 @@ release gate (`tools/selftest-tiers.selftest.mjs` holds the workflows to that).
 
 `npm run tank:release:check -- --ids=<ids> [--gate]` runs two stages (`tools/tank-release-plan.mjs`):
 the load-sensitive browser scoring (standard, sealed) one step at a time, then the
-other probes four at a time. The silhouette comparison is a tank-generation tool a lane runs by hand
-(`npm run gen:checks`, `npm run gen:fidelity`, `npm run gen:repin`); no gate or receipt reads an outside model. It has two modes (2026-10-16, test-speed R8e):
+other probes four at a time. No gate or receipt reads an outside model (the source comparison tools retired
+2026-12-09). It has two modes (2026-10-16, test-speed R8e):
 
 | Mode | Command | Runs | Who runs it |
 |---|---|---|---|
@@ -890,7 +890,7 @@ graph guard. Every receipt process, and every process it starts, records the che
 Liveness (browser, Git, computed imports) and the environment a key records come from the modules a receipt's imports
 execute, never from a file it only names, lists or spawns. They used to count once any other receipt's walk had parsed
 the file, so liveness depended on lookup order. In registry order six receipts were live only through a file they name:
-four reach `tools/source-x-oracle.mjs` through a research receipt JSON, and two read tool sources as text. They are now
+four reach `tools/source-x-oracle.mjs` (deleted 2026-12-09) through a research receipt JSON, and two read tool sources as text. They are now
 keyed. No receipt became live. A spawned tool's git or browser use still does not make its spawner live:
 `src/world/wreckBakePlanDrift.selftest.mjs` (about 500 s) spawns a tool that stamps a git revision.
 
@@ -1284,14 +1284,12 @@ toolchain (268: one run on another Node re-keyed every id). A `node_modules` tha
 (an installed version other than the lock's, a package one of them lacks) refuses every run but `--dry-run`: `npm ci`.
 
 **The preflight (arch-21).** Before anything runs, every git-ignored file the graph names as an input of a step the chain
-plans (`--check`: every selected step with a check form) must be in the checkout and match its pin in
-`tools/oracle-pins.mjs`, or the chain refuses in seconds (exit 2) naming the path, both hashes and the `cp` from the
-canonical store (`~/cot-integ/gitignored-public-models`, a copy of `public/models`; `COT_GITIGNORED_STORE` overrides).
-A step that becomes due later in the chain is checked the same way before it starts; a `--dry-run` reports what a run
-would refuse and goes on. A step that runs without the file
-(the gate, `--absent=skip`) has its miss reported, not failed; an unpinned file need only exist and is listed; the Barak
-source fills reads is needed only when `merkava4_barak` runs (`tools/changed-only/preflight.mjs` ID_SCOPED). Before this,
-integ's whole-fleet regen died 16 minutes in on that missing GLB.
+plans (`--check`: every selected step with a check form) must be in the checkout, or the chain refuses in seconds (exit 2)
+naming the path and the steps that need it. A step that becomes due later in the chain is checked the same way before it
+starts; a `--dry-run` reports what a run would refuse and goes on. A step that runs without the file (steps.mjs `stamp`)
+has its miss reported, not failed; a present file is listed. Before this, integ's whole-fleet regen died 16 minutes in on
+a missing git-ignored input. (2026-12-09: the model pins, their canonical store and the Barak source the fills step read
+went with the source models; no step reads one.)
 
 **The toolchain (268)** is the schema, Node (`process.version`), the platform and `package-lock.json`: what changes a
 tool's output. An install's bookkeeping (`node_modules/.package-lock.json` differs between in-sync installs of one lock
@@ -1404,18 +1402,13 @@ by hand, and never take one side of it whole as the merge result.
   reads a gitignored file's presence: it says the id cannot run here, so a checkout holding the reference finds it due and
   clears it.
 - The GPU steps key only the public files their page loads (266, 267): `tools/icons-page-public.mjs` and
-  `tools/gate-page-public.mjs` list them (measured with an HTTP request trace), and the tools' Vite server
+  `tools/gate-page-public.mjs` (deleted 2026-12-09) list them (measured with an HTTP request trace), and the tools' Vite server
   (`tools/served-public.mjs`) answers any other public file 403, which fails the run. Keying all of `public/` re-ran
   centering and icons on every id for a vehicle count in `public/llms.txt`.
 - The keys read only what every checkout holds. A file under the gitignored `public/models/` is keyed by its path, not
-  its bytes or presence; a tool that reads one checks it against a sha256 pinned in a tracked file. The gate's references
-  (267) are keyed per id by the `oracle: { path, sha256 }` each record names (`TABLES` `inputField`), with the
-  `graft: { path, sha256 }` beside it where a certificate seats a second source in the first (t90a_burlak_proto): the file's bytes
-  where it is here, else the recorded sha256, so a checkout without it keys the id as the checkout that measured it
-  did, and different bytes at the path re-run that id alone. Because the gate writes the row its own key reads, a run
-  stamps that row as it recorded it (`stampedInKeys`: the recorded sha256s), not as it stood before the run. The
-  pre-run stamp left every id whose record gained or moved its reference due a second time; 267's bootstrap gated 118 ids
-  twice. A ledger a step only checks each id against
+  its bytes or presence. A table may key a per-id input its rows name (`TABLES` `inputField`: the file's bytes where it is
+  here, else the recorded sha256); a step that writes the row its own key reads stamps that row as it recorded it
+  (`stampedInKeys`). (2026-12-09: the gate step, the one user of both, retired with the source models.) A ledger a step only checks each id against
   (`docs/geometry-gate/sim-floors.json` for anatomy) is a `canonical` table read per id (`rowReads`): each row hashed
   as canonical JSON and its frame (the tolerance) keyed whole, canonically, so re-serializing it in another row or key
   order moves no key, one row moves its id alone and the tolerance moves every id (267: the 266 Brazil merge reordered

@@ -9,7 +9,7 @@ round's edit set). This build is the UA VARIANT — distinct print, distinct
 identity, decoupled spec dims.
 
 ## Print / instrument
-- `public/models/community-candidates/t64bv_donbass_manako.glb` —
+- the `t64bv_donbass_manako` model —
   CC-BY-NC-4.0 modder kitbash (never-ship, LOCAL-ONLY; ATTRIBUTION).
 - FOLLOWER CENSUS CLOSED (was OPEN in the §5.248 REG): the 106 `_dz_` ERA
   meshes split by AABB — 55 turret-carried K-1 (cheek/roof fans, cy ≥ 1.33

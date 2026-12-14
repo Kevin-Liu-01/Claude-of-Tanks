@@ -18,14 +18,14 @@ lane). The ROK-liveried donor-clone `bmp3_rok` remains a separate playable.
 NATION: Russia (§5.249 ASK-OWNER default; the print's ROK livery noted).
 
 ## ORACLE STATE — REGISTERED `bmp3`
-`public/models/community-candidates/bmp3_rok_42manako.glb` (CC-BY-NC,
+the `bmp3_rok_42manako` model (CC-BY-NC,
 LOCAL-ONLY quarantine, never ships; ATTRIBUTION §5.248 batch A). Fully
 semantic print: hull-3/hull.001/hull-2 shells, turret.001, weapon2.001
 (100 mm), weapon.001 (30 mm), interior buckets, per-wheel nodes.
 
 ### Instrument findings (this round, receipts in the gate JSONs)
 1. **Node-name sanitization (fixed in all three maps + vertex REG):**
-   GLTFLoader strips dots from node names (`turret.001` loads as
+   the model loader strips dots from node names (`turret.001` loads as
    `turret001`), so the onboarding row's dotted regexes never matched
    in-browser — the gate silently ran the fused-reference path (run-1
    report shape: components {whole, dims, floaters} only). Fixed with

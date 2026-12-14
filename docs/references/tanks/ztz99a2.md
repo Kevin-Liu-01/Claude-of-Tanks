@@ -7,7 +7,7 @@ true-up per the round brief: the inherited AW-datum row (7.76/11.66/3.82/
 3.24) -> the published band with §5.73-1 heightM.
 
 ## Instruments
-- Print: public/models/community-candidates/ztz99a2_manako.glb —
+- Print: the `ztz99a2_manako` model —
   SketchUp-authored, inches, fused-by-material, WHOLE-VIEW ONLY (ATTRIBUTION
   §5.248 batch B). Orientation resolved this round: length on raw X, nose +X
   -> yawOffset -PI/2 (inches confirmed: width 140.14 units * 0.0254 = 3.56 m,

@@ -29,16 +29,16 @@ This is an independent source-backed X build. Preserve every existing vehicle, e
 
 ## Source and comparison contract
 
-- Raw input: `/Users/kevinliu/Downloads/ajax_armored_warfare.glb`.
+- Raw input: the `ajax_armored_warfare` model.
 - SHA-256: `5b2759b557a9d02af059dcf0e03eb6b41bdc6e7ecb62da17c4a8f224e48581f1`.
 - Format / size / mesh count / triangles: GLB / 33995256 bytes / 27 / 183371.
 - Provenance: owner-supplied comparison file; the filename identifies a commercial-game study. Original author/license are unverified; redistribution rights are not asserted. Source binaries, source textures and copied mesh topology are excluded from runtime and publication.
 - Target: the supplied model and its visible equipment configuration. No real-vehicle dimension certification is claimed.
 - Inventory: `.qa-dev/tank-run/british-us-source/ajax_x-inventory.json`; connected-component bound study: `.qa-dev/tank-run/british-us-source/ajax_x-components.json`.
-- Canonical local oracle: `public/models/community-candidates/ajax_x_source.glb`.
+- Canonical local oracle: the `ajax_x_source` model.
 - Canonical SHA-256: `506a31e984730c4ab6a398a4f1305a2fe6220960699842d8ed62ec0b4a2658f0`.
 - Registration: identity signed axes [X,Y,Z], right handed, uniform scale 1, translation [0,0.001,0] m. Longitudinal and lateral source datums are unchanged. The source gun points +Z.
-- Preparation: `node tools/source-x-oracle.mjs --prepare=/Users/kevinliu/Downloads/ajax_armored_warfare.glb --recipe=.qa-dev/tank-run/british-us-source/ajax_x-recipe.json --report=.qa-dev/tank-run/british-us-source/ajax_x-registration.json`, through the capture queue.
+- Preparation: `node tools/source-x-oracle.mjs --prepare=the ` (deleted 2026-12-09)ajax_armored_warfare` model --recipe=.qa-dev/tank-run/british-us-source/ajax_x-recipe.json --report=.qa-dev/tank-run/british-us-source/ajax_x-registration.json`, through the capture queue.
 - Ground: chosen from the native track contact floor, independently of candidate geometry. Every source mesh is retained, including underbody defects.
 - Authored turret yaw center: [-0.05, 2.1, -1.05] m; gun pivot: [0, 2.506, 0.67] m; muzzle Z = 3.099 m. These are source-study construction datums, not recovered source rig bones.
 - Source ownership: generic mesh names and unrigged exports; no honest independent hull/turret/gun masks have yet been established. Use whole-source comparison.
@@ -93,7 +93,7 @@ This matrix records the pre-integration state. Passes below are historical until
 
 ### Registered fidelity round 1
 
-Official tool: `node tools/procedural-fidelity.mjs --ids=fv510_milan_x,griffin50_x,ajax_x --check --board --neutral-board`, through the existing capture queue. Exit 1; 0/3 pass. Evidence retained at `.qa-dev/tank-run/british-us-source/fidelity-round1.json` and `ajax_x-round1.png`. Registration passed with no normalization or source omissions.
+Official tool: `node tools/procedural-fidelity.mjs --ids=fv510_milan_x,griffin50_x,ajax_x --check --board --neutral-board` (deleted 2026-12-09), through the existing capture queue. Exit 1; 0/3 pass. Evidence retained at `.qa-dev/tank-run/british-us-source/fidelity-round1.json` and `ajax_x-round1.png`. Registration passed with no normalization or source omissions.
 
 | View | Score |
 | --- | ---: |

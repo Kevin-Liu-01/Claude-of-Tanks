@@ -2,7 +2,7 @@
 
 The large forward roof unit occupies an actual opening across the source turret's shallow upper surface and steep right shoulder. It is not a simple object resting on an uninterrupted broad roof. A blanket roof lowering is incorrect: the smaller adjacent unit's receiving surface needs to rise relative to the current authored roof.
 
-This investigation does not edit or author BMP runtime geometry. Source is the approved assembled GLB `public/models/community-candidates/bmp3m_dragun125_x_assembled_20260918.glb`, SHA256 `d79a8383dd79d8dfefc98ae47b9b12d6c60bac55df3eb1671266fef6029fc8e8`. Its turret stock is unchanged by the rear-door assembly operation. Two source-only jobs ran through the shared FIFO; the isolated outputs remain in `.qa-dev/tank-run/dragun-roof-receiver/`.
+This investigation does not edit or author BMP runtime geometry. Source is the approved assembled GLB `bmp3m_dragun125_x_assembled_20260918`, SHA256 `d79a8383dd79d8dfefc98ae47b9b12d6c60bac55df3eb1671266fef6029fc8e8`. Its turret stock is unchanged by the rear-door assembly operation. Two source-only jobs ran through the shared FIFO; the isolated outputs remain in `.qa-dev/tank-run/dragun-roof-receiver/`.
 
 ## Primary roof and actual aperture
 

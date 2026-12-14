@@ -60,7 +60,7 @@ Template: `docs/tank-generation/templates/run-packet.md`. Lane `item/leo2a4-fami
 
 ## Sources (per id)
 
-- The turret: our Leopard 2A6 X (`docs/references/tanks/leo2a6_x.md`: the owner-supplied `leopard_2_a6.glb`, SHA-256
+- The turret: our Leopard 2A6 X (`docs/references/tanks/leo2a6_x.md`: the owner-supplied `leopard_2_a6` model, SHA-256
   b98d8199…7477), its measured shell sections, hatch rings and smoke rows kept in its own z frame; registration on the
   release hull by Björn Huber's Leopard 2A4 side drawing (Wikimedia Commons `Leopard2A4.jpg`, CC BY-SA 3.0) scaled by the
   road-wheel pitch (165.2 px = 0.825 m): loader's hatch over the ring, front-block seam 0.51 m behind the faces, faces
@@ -130,7 +130,7 @@ Template: `docs/tank-generation/templates/run-packet.md`. Lane `item/leo2a4-fami
     (docs/references/photos/leopard-*-20261029.json, item/photo-packets-265's format: the as-built envelope in the
     fields, the published figures in envelopeBasis) and the blind critic PASSes; the native fixture is
     `profiles/leopard2A4Family.selftest.mjs`. Their PHOTO_REFERENCE_PACKETS rows land after item/photo-packets-265.
-  - leo2a4m_can stays registered (leo2a4m_arrafi.glb): dims 41.7 (height p95 2.79 against the spec's 2.62, length 9.69
+  - leo2a4m_can stays registered (the `leo2a4m_arrafi` model): dims 41.7 (height p95 2.79 against the spec's 2.62, length 9.69
     in the oracle's frame against 9.96), whole 84.9. A fresh main run with the same oracle (2026-10-29) reads main's own
     CAN at min 0: dims 0 (height 2.50, hull 7.06, overall 9.27), whole 79.2; the stored 86.1 record was stale. The spec's
     9.96 m is the DND's published 2A4M CAN length; its 2.62 m is the old build's p95 recipe line (leo2a4m.md), and the

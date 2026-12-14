@@ -10,7 +10,7 @@ The full focused AW test passed in `focused.log`. That combined run then failed 
 
 ## Warrior: asymmetric restored source flange
 
-The old symmetric ±2.05 m caster reference predates restored left flange stock. Source `fv510_milan_x_source.glb` SHA-256 `e568badc436980b9f2b718db9786120fcc7527b7fe6465c3efa66889fa208c04` has 38 actual Object_27 upper-flange vertices at X=-2.1026399136, Y=1.7628200054 in the measured sections. This is the flange datum, not a claim that it is the entire source's outermost corrugation point. Current authored right armor remains +2.10; mirroring the left value to the right would be incorrect.
+The old symmetric ±2.05 m caster reference predates restored left flange stock. Source the `fv510_milan_x_source` model SHA-256 `e568badc436980b9f2b718db9786120fcc7527b7fe6465c3efa66889fa208c04` has 38 actual Object_27 upper-flange vertices at X=-2.1026399136, Y=1.7628200054 in the measured sections. This is the flange datum, not a claim that it is the entire source's outermost corrugation point. Current authored right armor remains +2.10; mirroring the left value to the right would be incorrect.
 
 Actual loaded HIGH/LOW armor and caster calipers in `warrior-witness.json` confirm caster minX=-2.0526399612 and maxX=+2.0499997139. The test changes only the left expected extent to -2.05264 and adds exact 50 mm inset/real-armor/asymmetry checks (2 µm numeric error bound). The original 0.5 mm extent tolerance remains unchanged. The initial overly broad source-vertex selection failed and remains in `warrior-witness.log`; corrected exact section selection passed in `warrior-witness-r2.log`.
 

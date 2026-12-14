@@ -3,11 +3,11 @@
 > Historical document. This describes the vehicle-generation program that
 > produced and certified the fleet. For the current game runtime, use
 > [SYSTEMS.md](SYSTEMS.md). For current vehicle acceptance law, use
-> [BUILD-STANDARD.md](BUILD-STANDARD.md) and [GEOMETRY-GATE.md](GEOMETRY-GATE.md).
+> [BUILD-STANDARD.md](BUILD-STANDARD.md).
 
 (2026-08-06, owner order: "make skills for everything and design.md and other .mds and
 organize our codebase better." This document explains HOW the machine is built; the law
-lives in docs/BUILD-STANDARD.md + docs/GEOMETRY-GATE.md and outranks this file wherever
+lives in docs/BUILD-STANDARD.md and outranks this file wherever
 they overlap. Navigation: docs/INDEX.md. History-as-narrative: docs/LESSONS.md.)
 
 The program has four interlocking systems:
@@ -109,8 +109,8 @@ module cycle on synchronous top-level rigs. Self-test:
 
 ### 1.5 Comparison path
 Playable vehicles are first-party procedural builds. Comparison during tank
-generation is done by tools a lane runs by hand (`npm run gen:checks`,
-`npm run gen:fidelity`, `npm run gen:repin`); production registration, Garage
+generation was done by tools a lane ran by hand (retired 2026-12-09 with the
+source model files); production registration, Garage
 presentation, battles, thumbnails, and multiplayer all use the first-party
 procedural builders, and no gate or receipt reads an outside model.
 
@@ -127,13 +127,11 @@ tools through runWarmHold, wrapped commands through capture-command.mjs
 runCapturedCommand): the ticket, its refresh, the 20-min cap and its yield, signals and
 the release. Every render tool holds that way except the few direct acquirers
 tools/capture-hold-census.selftest.mjs lists, each with its reason. The acquire timeout
-is the caller's (e.g. visual-evaluator.mjs:24, 30 min) or the wrapper's default
+is the caller's or the wrapper's default
 (withCaptureHold 45 min, runWarmHold 4 h). Official rigs SELF-TICKET — never wrap them (§F.1).
 
 | Instrument | What it measures |
 |---|---|
-| tools/geometry-gate.mjs (:1-12) + tools/procedural-fidelity.html?geo=1 | The tank-generation silhouette comparison a lane runs by hand (`npm run gen:checks`). Reference and build go through the identical 1024-px ortho-mask → column-polyline pipeline; components hullCurves/wholeCurves/turretCurves/stations/dims/floaters, min is the headline; curve score = 100 − 12·mean% − 0.6·p95% − 1.5·cover% (fidelity page ~:1007); hull-anchored translation-only registration; writes docs/geometry-gate/<id>.json + tool-written ledger.json (merge, never shrink — gate.mjs:68) |
-| tools/visual-evaluator.mjs (:1-15) + visual-evaluator-page.html | §D numbers for angle/roundness claims: edge Δangles with noise bands, arc fits + facet reads, per-column deltas; RIG MISMATCH (yaw-proxy >10°) exits 2 and ABORTS scoring; --selftest calibrates; graduates need the committed CRITIC_REFERENCE_OVERRIDES mirror |
 | tools/tmp-tank-critic.mjs + tmp-tank-critic.html | The official 14 shaded ref/proc pairs (front..close-roof) at camoSeed 4242 → shots/critic-<id>/; `--final` additionally writes 14 yaw0 + 14 yaw90 procedural frames with a shared union camera frame; the critic's raw evidence; graduates measure via its CRITIC_REFERENCE_OVERRIDES map |
 | tools/track-clip-audit.mjs (:1-18) | §B4 voxel interpenetration at bow/stern wrap zones — bandVox AND shoeVox per zone (--exact = true interpenetration; shoe = player-visible bar); dressingSkipped conformance exclusions; shots/track-clip*.json, blind spots ranked |
 | tools/turret-parent-audit.mjs (:1-8) | §B5 stranded (hull-parented furniture in the casting envelope) / dangling (turret-parented below the ring) / abutting (review tier); AABB-coarse — adjudicate vs source + renders |
@@ -183,7 +181,6 @@ GRADUATION (dual gate + turntable → §10 in ONE commit → hash-frozen registr
 State lives in three places, by design re-entrant after any transcript loss:
 - **packets** docs/references/tanks/<id>.md — the tank's single source of truth (rounds,
   caps, freezes, banked orders);
-- **ledger** docs/geometry-gate/ledger.json — tool-written scores of record;
 - **registry** docs/VEHICLE-ROSTER.md plus docs/references/fleet-geometry-ledger.json —
   generated fleet state and deterministic geometry fingerprints (the regen chain's ledger step).
 
@@ -197,16 +194,15 @@ tools; scratchpad snapshots instead of stashes; the orchestrator is the only com
 
 Comparison bases are tank-generation tooling, not part of the game. How a lane
 registers, services, repairs and retires one is documented under
-[docs/tank-generation/](tank-generation/README.md). The comparison tools are ones a
-lane runs by hand (`npm run gen:checks`, `npm run gen:fidelity`, `npm run gen:repin`);
-no gate or receipt reads an outside model. At graduation the runtime registration
+[docs/tank-generation/](tank-generation/README.md). The comparison tools retired
+on 2026-12-09 with the source model files; no gate or receipt reads an outside model. At graduation the runtime registration
 is dropped and freeze verification moves to the geometry hash.
 
 ---
 
 ## 5. Where the numbers can lie (design-level caveats)
 
-Each of these is law in BUILD-STANDARD/GEOMETRY-GATE; listed here because they are
+Each of these is law in BUILD-STANDARD; listed here because they are
 consequences of the architecture above:
 - masks are DoubleSide but the game renders FrontSide → reversed-winding slabs are
   gate-invisible and render-invisible-from-outside (§C missing-side; winding guards).

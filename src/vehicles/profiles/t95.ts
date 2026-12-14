@@ -12,7 +12,7 @@
  * cupola rear right with the .50 cal on its ring. The gun is fictional: the US Navy 6"/47 Mark 16's 152.4 mm bore, 7.17 m
  * tube and separate brass-cased rounds fitted in the T40-pattern ball (docs/references/tanks/t95.md).
  *
- * Datums: the registered print (t95_doomturtle_haphazard.glb) at its one uniform registration scale, 4.37 / 4.2797 (the
+ * Datums: the doomturtle_haphazard T95 print at its one uniform registration scale, 4.37 / 4.2797 (the
  * published 4.37 m over the outer units, History of War), which puts its hull at the 7.62 m of the March 1945 Ordnance
  * table, checked against the published 2.84 m over the .50 cal and the 0.48 m clearance. Four tracks 0.50 m wide on
  * 1.205 m and 1.79 m centres, eight 0.52 m dual road wheels a unit on four HVSS bogies (0.82 m inside a bogie, 1.45 m

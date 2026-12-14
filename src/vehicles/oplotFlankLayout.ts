@@ -8,11 +8,11 @@
 // Oplot's layout, so the pair adds no chunk of its own to the game page.
 
 /** The build authors every station at 4.0 times the print and bakes this one uniform factor at the end
- * (resizeAuthoredVehicle): the registered comparison scale 4.10 (tools/source-world-registration.mjs bm_oplot_m). */
+ * (resizeAuthoredVehicle): the comparison scale 4.10 (bm_oplot_m's former source registration). */
 export const OPLOT_BM_SCALE = 1.025;
 
 /** Authoring-frame datums: the ring (hull frame), the trunnion (turret frame) and the print's 4.92 m barrel. The ring
- * and trunnion are the registered source datums (tools/source-world-registration.mjs bm_oplot_m: turret
+ * and trunnion are the source datums (bm_oplot_m's former source registration: turret
  * [-0.012, 1.4965, 0.185], gun [-0.012, 1.808, 1.518], the print's ring 12 mm right of its hull centre) divided by
  * OPLOT_BM_SCALE, so the installed pivots land on them. */
 export const OPLOT_BM_AUTHORING = Object.freeze({

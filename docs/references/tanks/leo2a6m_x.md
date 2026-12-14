@@ -3,7 +3,7 @@
 Status: **release-qualified — 2026-09-06T10:49:59.926Z**.
 The final **2026-09-06T10:06:54.116Z** capture records raw fidelity
 **94.8537886312249**, minimum whole view **93.44405802875751**, and raw
-geometry minimum **93.44405802875751**: [exact fidelity](leo2a6m_x.fidelity.json),
+geometry minimum **93.44405802875751**: exact fidelity,
 [exact geometry](../../geometry-gate/leo2a6m_x.json).
 All registered valid 92-point floors pass; strict band/shoe/full-sweep
 intersections and continuity holes are zero.
@@ -27,7 +27,7 @@ extraction-suspect account and `chassis_vlo` lineage, not a proven license to
 redistribute upstream content. The existing owner-authorized local-only
 measurement/influence exception applies; no source buffers, textures or
 materials ship. The ignored oracle is
-`public/models/community-candidates/leo2a6m_x_source.glb`.
+the `leo2a6m_x_source` model.
 
 ## Measurements made before building
 

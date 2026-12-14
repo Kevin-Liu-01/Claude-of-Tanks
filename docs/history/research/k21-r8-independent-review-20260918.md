@@ -32,5 +32,5 @@ Relevant frozen identity:
 - `src/vehicles/materials.ts`: `3c99871d3048189394eb272aabdb68b1c6e8b7bd7022f59fa4791c57a234817b`
 - `src/vehicles/tankFactoryCore.ts`: `1e9fb081c1c8b86e8200606de7c3350ed8f5280cffc1d4466b885abbe11b82ff`
 - `src/vehicles/appearanceAudit.ts`: `d16d224a4b17d8a2ef0c24e92049202fd25237cfdcb983b803bfd6f9335a7746`
-- `tools/visual-evaluator-page.html`: `aa41ddf191f422d26b21de8e8b295172f6038ee727e735d74ad07a00531ee705`
+- `tools/visual-evaluator-page.html` (deleted 2026-12-09): `aa41ddf191f422d26b21de8e8b295172f6038ee727e735d74ad07a00531ee705`
 - `src/vehicles/interiorFillGroups/k21X.generated.ts`: `4119cdcaeb8b440a4330a2717bb13c741e28259975e8b71e9c5b64ce73e11f69`

@@ -3,7 +3,7 @@
 // turret crew moved up, so `bmp2` and `bwp1` (Polish licence BMP-1) draw the same lofts with their own deck, port and
 // fender stations.
 //
-// Frame: the BMP-2 lines are the registered m_bergman print (public/models/tanks/community/bmp2_bergman.glb) in the
+// Frame: the BMP-2 lines are the m_bergman BMP-2 model's, in the
 // fidelity gate's frame (x/y x0.9431, z x1.0009; mid features +0.076 forward, the bmp2 registration law), +x = the
 // vehicle's LEFT (forward +z, up +y). Measured print sections (gate frame):
 //   fender bin  outer +-1.556, y 0.88..1.23, full length, rounded rear end, lifted front end;

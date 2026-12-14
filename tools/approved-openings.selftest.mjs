@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {approvedOpeningsVerdict,hasApprovedOpening} from './approved-openings.mjs';
 import {ARIETE_OPENING_RASTERS} from './ariete-source-openings.mjs';
 import {BARAK_OPENING_CELLS} from './barak-source-openings.mjs';
-import {AFT_SOURCE_SLOTS} from './source-opening-witnesses.mjs';
+import {AFT_SOURCE_SLOTS} from './approved-openings.mjs';
 import {latticeCellScan,CONTIG_CELL_M} from './contig-grid.mjs';
 
 const cellOf=(x,z)=>[Math.floor(x/CONTIG_CELL_M),Math.floor(z/CONTIG_CELL_M)];

@@ -3,11 +3,15 @@
 // contiguity holes only inside that opening: the AFT-10's launcher slots and the Warrior TES(H)'s side bays (bounded
 // regions), the Barak's bow bay and the Arietes' rear coupler (exact pinned hull-frame lattice cells, at HIGH and, for
 // the Arietes, LOW). Every other vehicle keeps zero holes. The pinned cells and regions are the build's own approved
-// openings (tools/ariete-source-openings.mjs, tools/barak-source-openings.mjs, tools/source-openings-policy.mjs); the
-// tank-generation tools compare them with a source model separately (tools/source-opening-check.mjs), never here.
-import {isArieteOpeningTarget,validArieteOpeningRaster} from './ariete-source-openings.mjs';
-import {validBarakOpeningRaster} from './barak-source-openings.mjs';
-import {approvedOpeningRegion} from './source-openings-policy.mjs';
+// openings (tools/ariete-source-openings.mjs, tools/barak-source-openings.mjs and the regions below); no tool compares
+// them with a source model (the source comparisons retired 2026-12-09).
+import {isArieteOpeningTarget,validArieteOpeningRaster,arieteOpeningCell} from './ariete-source-openings.mjs';
+import {validBarakOpeningRaster,barakOpeningCell} from './barak-source-openings.mjs';
+
+// The AFT-10's sixteen launcher slots: slot edges from docs/history/research/sabra-fitting-aft-continuity-20260918.md.
+const columns=[[-.46435,.18450],[-.14815,.18490],[.15475,.18490],[.47110,.18480]];
+const rows=[[-3.55565,.04490],[-3.43750,.04300],[-3.31935,.04490],[-3.20215,.04490]];
+export const AFT_SOURCE_SLOTS=Object.freeze(columns.flatMap(([x,width])=>rows.map(([z,length])=>Object.freeze({x,z,width,length}))));
 
 const REGION_IDS = Object.freeze(['aft10','warrior_tes_h','merkava4_barak']);
 
@@ -45,4 +49,14 @@ export function approvedOpeningsVerdict({id, scan, lowScan = null}) {
   }
   return {passed:failures.length===0,rawHoleCells:raw,intentionalCells,unexpectedCells,
     ...(failures.length ? {failures,reason:'Holes outside the approved opening'} : {})};
+}
+
+/** True where an approved opening may show a raw contiguity hole at (x, z). */
+export function approvedOpeningRegion(id,x,z,quality='high'){
+  if(isArieteOpeningTarget(id))return arieteOpeningCell(id,x,z,quality);
+  if(id==='merkava4_barak')return barakOpeningCell(x,z);
+  if(id==='aft10')return AFT_SOURCE_SLOTS.some(slot=>Math.abs(x-slot.x)<slot.width/2 && Math.abs(z-slot.z)<slot.length/2);
+  if(id==='warrior_tes_h')return Math.abs(x)>1.55 && Math.abs(x)<1.91
+    && z> -2.766 && z<(x<0?2.14:2.666);
+  return false;
 }
