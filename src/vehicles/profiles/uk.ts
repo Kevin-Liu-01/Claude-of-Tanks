@@ -900,7 +900,7 @@ const fvSeg = (a: number, b: number, step = 0.45): number[] => {
   return out;
 };
 
-function* fv510PhotoBuildSteps(P: UKBuilderPort): TankProfileBuild {
+function* fv510PhotoBuildSteps(P: UKBuilderPort, kit: { readonly granby?: boolean } = {}): TankProfileBuild {
   const num = P.spec.visual.number || '';
   const upperHullScaleY = 0.765;
   // ---- lower body (inter-track ±0.93 — clear of the 0.945 track channel,
@@ -943,73 +943,41 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort): TankProfileBuild {
     // ---- stern: lower plate rakes up to the 0.80 door sill ----
     loftBand(P, 'hull', 0.90, 0.02, [[-2.30, 1.335], [-2.90, 1.335]], fvSternY,
       -2.30, -2.90, [-2.7]);
-    // ---- segmented WRAP side armour.  Six deep, chamfered applique modules
-    // fill the Warrior flank behind the open rib screen.  The earlier recovery
-    // used shallow rectangular cards; from the normal garage angle the rails
-    // swallowed them and the vehicle still read as if its side skirts were
-    // missing.  These are real closed armour volumes with inset backs, bevelled
-    // edges and raised chevron stiffeners.  They remain hull-owned, stop above
-    // the native linked-shoe corridor and never replace the complete sponson.
+    // ---- plain hull sides (warrior-redesign-284, Kevin 12-13: "redesign the ... old warrior ifvs").  The 1987-95
+    // Warrior's aluminium hull stands out over its tracks as one flat vertical wall from the track guard to the roof
+    // edge (MOD 45157699, the Bovington side profile, the Op Granby photographs).  The former build hung 2007+
+    // WRAP-2-style chevron modules and an open four-row rib cage on a narrow ±1.15 sponson; that kit never served on
+    // this vehicle.  One wide band on the deck line makes the wall (face ±1.47, a 15 mm tumblehome to the roof edge);
+    // its underside is the track guard, 4 cm over the top run (the band bottom 1.44 is 1.10 m after the 0.765 section
+    // correction; the top run crests 1.06), and forward of the glacis break it meets the 1.335 fender shelves. ----
+    loftBand(P, 'hull', 1.47, 0.015, FV_DECK, (z) => (z > 2.30 ? 1.335 : 1.44), 3.02, -2.90,
+      fvSeg(3.02, -2.90, 0.41));
     for (const s of [-1, 1]) {
-      for (let k = 0; k < 6; k++) {
-        const z = 2.30 - 0.41 - k * 0.82;
-        P.add('hull', sslab(s,
-          [1.438, 0.75, z + 0.39], [1.438, 1.91, z + 0.39],
-          [1.438, 1.91, z - 0.39], [1.438, 0.75, z - 0.39],
-          [1.497, 0.80, z + 0.35], [1.497, 1.84, z + 0.35],
-          [1.497, 1.84, z - 0.35], [1.497, 0.80, z - 0.35]));
-        // A dark recessed perimeter separates the six modules at normal scale.
-        for (const by of [0.815, 1.825]) {
-          P.add('hullDark', box(0.012, 0.026, 0.66), s * 1.504, by, z);
+      if (!kit.granby) {
+        // Narrow skirt band under the guard: it hides the top run and return rollers and leaves all six road wheels
+        // open, as photographed.  Segmented panels on the committed ±1.515 plane (the width anchor), a dark seam at
+        // every joint, a rub strip along the guard edge.
+        const skirtZ = [2.36, -2.62];
+        const n = Math.ceil((skirtZ[0] - skirtZ[1]) / 0.46);
+        const d = (skirtZ[0] - skirtZ[1]) / n;
+        for (let k = 0; k < n; k++) {
+          const zc = skirtZ[0] - d * (k + 0.5);
+          P.add('hull', box(0.045, 0.20, d - 0.014), s * 1.4925, 1.355, zc);
+          P.add('hullDark', box(0.012, 0.19, 0.014), s * 1.509, 1.355, zc - d / 2);
+          P.add('hullDetail', box(0.06, 0.035, d - 0.004), s * 1.485, 1.47, zc);
         }
-        for (const bz of [z - 0.365, z + 0.365]) {
-          P.add('hullDark', box(0.012, 0.96, 0.024), s * 1.504, 1.32, bz);
+        P.add('hullDark', box(0.012, 0.19, 0.014), s * 1.509, 1.355, skirtZ[0]);
+        // Two stowage lockers on each upper rear flank: flush doors with a dark perimeter, a hinge strip along the top
+        // and two handles; they stay inside the committed width.
+        for (const zc of [-0.98, -1.98]) {
+          P.add('hullDetail', box(0.012, 0.36, 0.86), s * 1.476, 1.78, zc);
+          P.add('hullDark', box(0.014, 0.022, 0.88), s * 1.477, 1.97, zc);
+          P.add('hullDark', box(0.014, 0.022, 0.88), s * 1.477, 1.59, zc);
+          for (const ze of [zc - 0.44, zc + 0.44]) P.add('hullDark', box(0.014, 0.40, 0.022), s * 1.477, 1.78, ze);
+          P.add('hullDetail', box(0.022, 0.035, 0.80), s * 1.486, 1.94, zc);
+          for (const zh of [zc - 0.25, zc + 0.25]) P.add('hullDetail', box(0.030, 0.045, 0.10), s * 1.497, 1.67, zh);
         }
-        // Paired diagonal armour ribs form the deep saw-tooth/chevron cadence
-        // visible on the protected Warrior side package.  Each rib is planted
-        // on the closed panel face; nothing is carried by the outer rail cage.
-        P.add('hullDetail', box(0.030, 0.100, 0.68), s * 1.516, 1.47, z + 0.22,
-          -0.46, 0, 0);
-        P.add('hullDetail', box(0.030, 0.100, 0.68), s * 1.516, 1.47, z - 0.22,
-          0.46, 0, 0);
-        P.add('hullDetail', box(0.032, 0.14, 0.10), s * 1.517, 1.32, z);
-        // Two broad transverse shoes carry each module back to the sponson.
-        // They close the otherwise empty 0.29 m stand-off and remain well
-        // above/inboard of the moving native course.
-        P.add('hullDetail', box(0.30, 0.075, 0.14), s * 1.292, 1.76, z + 0.22);
-        P.add('hullDetail', box(0.30, 0.075, 0.14), s * 1.292, 1.42, z - 0.22);
       }
-      // Armoured lower drops bridge the module seams and produce the toothed
-      // lower edge without intruding into a wheel face or linked shoe.
-      for (const zw of [1.80, 0.90, 0.0, -0.90, -1.80]) {
-        P.add('hull', sslab(s,
-          [1.445, 0.66, zw + 0.11], [1.497, 0.66, zw + 0.11],
-          [1.497, 0.66, zw - 0.11], [1.445, 0.66, zw - 0.11],
-          [1.445, 0.88, zw + 0.24], [1.497, 0.88, zw + 0.24],
-          [1.497, 0.88, zw - 0.24], [1.445, 0.88, zw - 0.24]));
-      }
-      // §B2 FENDER-SHELF CLOSURE (IFV see-through sweep §5.326): the 0.29 m
-      // module stand-off (sponson wall 1.15 -> module backs 1.438) was open
-      // from above between the transverse shoes — the top/tilt views read
-      // ~280px ground-through slots per inter-shoe bay, both flanks (4157px
-      // y0-top total). The real WRAP package sits on a continuous fender
-      // shelf. One shelf plate per module span closes the corridor: inner
-      // edge sunk 1 cm into the sponson band, outer edge buried in the module
-      // bodies (1.438..1.497), top 1.83 under the deck line and the module
-      // top edge; segmented at 0.41 m (station-slice law), z -2.62..2.30 —
-      // the glacis corner facet (to 2.28) and rear shoulder bridge own the
-      // corridor ends. Wheel daylight below the 0.75 module bottoms is
-      // untouched (§B9).
-      for (let k = 0; k < 12; k++) {
-        const z0 = 2.30 - k * 0.41;
-        P.add('hull', sslab(s,
-          [1.14, 1.76, z0], [1.50, 1.76, z0],
-          [1.50, 1.76, z0 - 0.41], [1.14, 1.76, z0 - 0.41],
-          [1.14, 1.83, z0], [1.50, 1.83, z0],
-          [1.50, 1.83, z0 - 0.41], [1.14, 1.83, z0 - 0.41]));
-      }
-      P.add('hullDark', box(0.014, 0.035, 0.46), s * 1.499, 1.325, 2.06);
-      P.add('hullDark', box(0.014, 0.035, 0.46), s * 1.499, 1.325, -2.38);
       // front mudguard steps over the sprocket wrap (crest ~1.04)
       P.add('hull', box(0.048, 0.46, 0.36), s * 1.485, 1.11, 2.49);
       P.add('hull', box(0.048, 0.36, 0.32), s * 1.485, 1.16, 2.82);
@@ -1026,27 +994,9 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort): TankProfileBuild {
   };
   fv510PhotoBuildHullStage1();
   yield 'fv510PhotoBuildHullStage1';
-  // ---- WRAP appliqué strakes: the Warrior's ribbed flanks. Faces at the
-  // committed ±1.515 width plane (THE §D anchor), segmented ≤0.46 so every
-  // station slice catches end caps; rows never crest the deck line ----
+  // ---- (warrior-redesign-284) the four WRAP strake rows and their station ties are gone with the rib cage they
+  // carried: the period hull side is the plain wall above. ----
   const fv510PhotoBuildHullStage2 = (): void => {
-    for (const s of [-1, 1]) {
-      for (const [ry, z0, z1] of [
-        [0.84, -2.45, 2.26], [1.00, -2.45, 2.26],
-        [1.16, -2.45, 2.26], [1.32, -2.55, 2.26],
-      ]) {
-        const n = Math.ceil((z1 - z0) / 0.46);
-        const d = (z1 - z0) / n;
-        for (let k = 0; k < n; k++) {
-          P.add('hullDetail', box(0.045, 0.055, d - 0.012), s * 1.4925, ry, z0 + d * (k + 0.5));
-        }
-      }
-      // Dense station ties make the exterior WRAP screen a supported cage
-      // over the closed armour modules, rather than a few disconnected rails.
-      for (const zs of [-2.42, -1.64, -0.82, 0, 0.82, 1.64, 2.25]) {
-        P.add('hullDetail', box(0.04, 0.64, 0.05), s * 1.493, 1.16, zs);
-      }
-    }
     // ---- bow furniture (photo-parity r2 gap #5/#8: the owner's exercise
     // Warrior carries NO bow slat cage — cage deleted, §B7 photo governs;
     // the LOW bow now reads: convoy plate on the lower bow rake, guarded
@@ -1187,17 +1137,16 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort): TankProfileBuild {
   };
   fv510PhotoBuildHullStage3();
   yield 'fv510PhotoBuildHullStage3';
-  // tow cable re-draped (photo-parity r2 gap #6: the colinear r1 route read
-  // as a straight pipe — x/y weave gives the rope read)
+  // tow cable (warrior-redesign-284): stowed along the right front flank on the plain wall, under the roof edge.
+  // The deck it used to lie on now runs out to the wall, where the RARDEN at full depression swept 9.5 mm over it.
+  // Its rope (r 0.02) rests on the wall face (±1.47) between the radiator strip and the glacis break, clear of the
+  // side number and the stowage lockers aft.
   const tc = FITTINGS.towCable({
     mats: P.mats, seed: 9,
-    // (release 240, the owner: "make sure all tank turrets are clear of hulls": the run starts 0.2 m aft, its eye out of
-    // the sweep of the turret's side, 1.768 and 1.62 m off the ring's axis, which grazed it)
-    pts: [[1.30, 2.075, -0.62], [1.22, 2.062, -1.05], [1.30, 2.068, -1.55], [1.23, 2.060, -2.05]],
+    pts: [[1.491, 1.86, 2.02], [1.492, 1.79, 1.52], [1.491, 1.85, 1.02], [1.492, 1.80, 0.50]],
   });
   const fv510PhotoBuildAssemblyStage1 = (): void => {
-    // 2026-10-19 (owner float sweep): the coiled run lay 68 mm outboard of the roof edge; it is seated on the hull
-    P.snapGroup('fv510-tow-cable', () => P.hullG.add(tc), { reachM: 0.09 });
+    P.hullG.add(tc);
   };
   fv510PhotoBuildAssemblyStage1();
   yield 'fv510PhotoBuildAssemblyStage1';
@@ -1208,18 +1157,7 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort): TankProfileBuild {
   // conversion. The reference vehicle's defining silhouette is the hull,
   // open rib course and rear door; small field loads belong in a cosmetic
   // preset, not in the base playable geometry.
-  // The reference vehicle's roof whips sit inside the compact Warrior
-  // combat-height envelope.  The former 1.15 m procedural whip made the
-  // vehicle read almost a metre too tall in every whole-vehicle measure.
-  // Keep the authored fitting and its hull-owned collar, but use the
-  // stowed/short field cadence visible on the reference vehicle.
-  const hw = FITTINGS.antennaWhip({ mats: P.mats, h: 1.46, r: 0.010, rake: 0.0, seed: 4 });
-  const fv510PhotoBuildAssemblyStage2 = (): void => {
-    hw.position.set(-1.26, 2.05, -2.83);
-    P.hullG.add(hw);
-  };
-  fv510PhotoBuildAssemblyStage2();
-  yield 'fv510PhotoBuildAssemblyStage2';
+  // (warrior-redesign-284) no hull whip: the period vehicle's two antennas stand on the turret rear (below).
   const stl = FITTINGS.spareTrackLinks({ mats: P.mats, seed: 6, rotation: [0.539, 0, 0] });
   // Authored before the final 0.765 vertical / 1.10 presentation scaling;
   // this pre-transform seat becomes a 41 mm carrier embed on the glacis.
@@ -1265,8 +1203,9 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort): TankProfileBuild {
       padHex: 0x333429, chainHex: 0x2b2c24, gearFloor: true,
     });
     // side numbers on the band wall above the strakes (inside ±1.515)
-    P.decal('hull', 'number', num, 0.30, [1.462, 1.80, -1.60], Math.PI / 2);
-    P.decal('hull', 'number', num, 0.30, [-1.462, 1.80, -1.60], -Math.PI / 2);
+    // (warrior-redesign-284) on the plain wall's face (±1.47 now), ahead of the stowage lockers
+    P.decal('hull', 'number', num, 0.30, [1.478, 1.80, -0.25], Math.PI / 2);
+    P.decal('hull', 'number', num, 0.30, [-1.478, 1.80, -0.25], -Math.PI / 2);
 
     // ================= TURRET: two-man welded steel box, forward of center.
     // uk round 2026-08-07 ("look more like its actual tank"): the community
@@ -1405,22 +1344,8 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort): TankProfileBuild {
   };
   fv510PhotoBuildTurretStage1();
   yield 'fv510PhotoBuildTurretStage1';
-  // ---- whip antennas on pots at the bustle corners (2 thin columns of the
-  // p95 budget, aligned with the print's own mast spikes) ----
-  const wa1 = FITTINGS.antennaWhip({ mats: P.mats, h: 0.70, r: 0.011, rake: 0.05, seed: 2 });
-  const fv510PhotoBuildAssemblyStage4 = (): void => {
-    wa1.position.set(-0.60, 0.462, -0.50);
-    P.turretG.add(wa1);
-  };
-  fv510PhotoBuildAssemblyStage4();
-  yield 'fv510PhotoBuildAssemblyStage4';
-  const wa2 = FITTINGS.antennaWhip({ mats: P.mats, h: 0.55, r: 0.011, rake: -0.04, seed: 3 });
-  const fv510PhotoBuildAssemblyStage5 = (): void => {
-    wa2.position.set(0.56, 0.462, -0.54);
-    P.turretG.add(wa2);
-  };
-  fv510PhotoBuildAssemblyStage5();
-  yield 'fv510PhotoBuildAssemblyStage5';
+  // ---- whip antennas: (warrior-redesign-284) two, on pots at the turret's rear corners, as photographed; the
+  // forward pair and the hull whip are gone ----
   const waRear = FITTINGS.antennaWhip({ mats: P.mats, h: 0.65, r: 0.009, rake: 0.02, seed: 12 });
   const fv510PhotoBuildAssemblyStage6 = (): void => {
     waRear.position.set(-0.51, 0.462, -1.737);   // 2026-10-19 (owner float sweep): its pot stood 85 mm outboard of the narrowing bustle
@@ -1524,13 +1449,18 @@ function fv510PhotoBuild(...args: Parameters<typeof fv510PhotoBuildSteps>): void
   drainTankBuild(fv510PhotoBuildSteps(...args));
 }
 
-// FV510 Warrior MILAN — tier-IX protected support conversion.  The complete
-// photo-class Warrior remains the structural base, including its WRAP skirts,
-// rib cages, rear door, native six-station suspension and RARDEN installation.
-// This pass is strictly additive: applique, missile equipment, observation
-// kit and a denser roof/glacis service grammar all land on existing armor.
+// FV510 Warrior MILAN — the Op Granby (1991) fit (warrior-redesign-284, Kevin 12-13: "redesign the ... old warrior
+// ifvs"). The period base Warrior with the Gulf War kit: passive applique panels bolted to a frame on the hull sides
+// (eight flat panels a side, the front one following the glacis line), the bolted front-deck package, slim turret
+// cheek and side plates, and a MILAN firing post pintle-mounted on the right of the turret roof (Army Recognition: the
+// MILAN conversion was developed for Desert Storm, "pintle mounted on the right side of the turret roof", spare rounds
+// racked inside). The former build's lamp pods, IR lamp, deck pads, tool rods and roof sight head were a fictional
+// conversion and are gone. The spec's added glacis, hull side, skirt, cheek and turret side armour stays drawn here.
+// Coordinates below are in the base build's frame after its 0.765 upper-hull section correction (hull y) and its turret
+// offset, before the 1.10 vehicle scale.
+const FV_GRANBY_Y = 0.765;
 function fv510MilanBuild(P: UKBuilderPort): void {
-  fv510PhotoBuild(P);
+  fv510PhotoBuild(P, { granby: true });
   const num = P.spec.visual.number || 'M9';
 
   // ---- layered upper-glacis package.  Every closed tile overlaps the long
@@ -1553,55 +1483,42 @@ function fv510MilanBuild(P: UKBuilderPort): void {
     P.add('hull', sslab(s,
       [0.88, 1.20, 2.83], [1.43, 1.20, 2.83], [1.45, 1.35, 2.30], [0.88, 1.35, 2.30],
       [0.88, 1.29, 2.78], [1.40, 1.29, 2.78], [1.42, 1.45, 2.30], [0.88, 1.45, 2.30]));
-    // Additional modular side armor is seated directly on the existing WRAP
-    // panels, not substituted for them.  The shallow course keeps the full
-    // zig-zag armor and outer rib cage readable underneath.
-    // 2026-10-21 (the turret's lower seat, fv510PhotoBuild): the course's top edge comes down 4 cm (to 1.59) so the
-    // turret's rear corners, sweeping 2.0 m from its pivot, clear it.
-    for (let k = 0; k < 6; k++) {
-      const z = 1.95 - k * 0.77;
-      P.add('hull', box(0.036, 0.28, 0.61), s * 1.515, 1.45, z);
-      P.add('hullDark', box(0.010, 0.026, 0.47), s * 1.536, 1.58, z);
-      P.add('hullDetail', box(0.045, 0.050, 0.16), s * 1.535, 1.32, z);
-    }
   }
 
-  // ---- glacis service equipment: a protected central IR lamp, paired large
-  // white-light pods and their brush guards, plus tools/cable runs.  These are
-  // semantic equipment rather than armor and therefore use addEquipment.
-  // 2026-10-21 (the turret's lower seat, fv510PhotoBuild): the turret's rear corners sweep 2.0 m from its pivot, and
-  // the lamp's front stood 2.05 m out, 26 mm into their sweep even before; it moves 8 cm up the glacis (to 1.97 m)
-  // and is dropped onto the plate. Release 240 (the owner: "make sure all tank turrets are clear of hulls"): its top
-  // stood 1.88-1.92 m inside that sweep (the turret's rear underside 1.795, after the 1.1 vehicle scale); it goes 0.42 m
-  // down the glacis, wholly past 2.05 m, its top under the turret's 1.88 detail line.
-  P.snapGroup('fv510-milan-ir-lamp', () => {
-    P.addEquipment('hull', box(0.30, 0.18, 0.25), 0.48, 1.52, 2.52, -0.35, 0, 0);
-    P.addEquipment('hullDark', cylZ(0.090, 0.12, 16), 0.48, 1.55, 2.65, -0.18, 0, 0);
-    P.addEquipment('hullGlass', cylZ(0.068, 0.014, 16), 0.48, 1.56, 2.717, -0.18, 0, 0);
-  }, { reachM: 0.10, mode: 'down' });
+  // ---- Granby side applique: eight flat panels a side on the ±1.47 wall, outer face 1.505 with bolt heads to the
+  // committed 1.515 width plane. They hang from the roof edge to just under the track's top run (the photographed
+  // kit covers the run and the return rollers; all six road wheels stay open), a dark joint between neighbours and a
+  // frame rail along the roof edge where the wall's tumblehome leaves a step.
+  const sideTop = 2.02 * FV_GRANBY_Y, sideBot = 0.97;
+  const bolt = (s: number, y: number, z: number): void => P.add('hullDetail', cylX(0.015, 0.012, 6), s * 1.509, y, z);
   for (const s of [-1, 1]) {
-    // 2026-10-19 (owner float sweep): the lamp and its guard stood 23 mm over the bow shoulder; they drop onto it
-    P.snapGroup('fv510-milan-lamp', () => {
-      const lamp = FITTINGS.lightCluster({ nightKind: 'headlight',
-        mats: P.mats, pods: 1, spacing: 0.16, r: 0.090, rake: -0.44,
-        seed: 31 + s,
-      });
-      lamp.position.set(s * 1.08, 1.49, 2.72);
-      lamp.scale.setScalar(1.08);
-      P.hullG.add(lamp);
-      P.addEquipment('hullDark', box(0.025, 0.24, 0.23), s * 1.20, 1.49, 2.72);
-      P.addEquipment('hullDark', box(0.025, 0.24, 0.23), s * 0.96, 1.49, 2.72);
-      P.addEquipment('hullDark', box(0.27, 0.025, 0.23), s * 1.08, 1.61, 2.72);
-    }, { reachM: 0.05, mode: 'down' });
-  }
-  // (release 240: the two tool rods 2.5 cm lower, under the turret's side, 1.771 after the 1.1 vehicle scale, as it turns)
-  P.addEquipment('hullDetail', box(0.055, 0.055, 1.15), -0.44, 1.555, 2.05, 0, 0.08, 0);
-  P.addEquipment('hullDetail', box(0.055, 0.055, 0.88), 0.13, 1.575, 2.04, 0, -0.12, 0);
-  for (const x of [-0.72, -0.45, -0.18]) {
-    // 2026-10-19 (owner float sweep): two of the three pads stood 24 mm over the deck; each drops onto it
-    // 2026-10-21 (the turret's lower seat): 15 mm thick, not 35: the turret's sides sweep over them
-    P.snapGroup('fv510-milan-deck-pad', () => P.addEquipment('hullDark', box(0.20, 0.015, 0.28), x, 1.58, 1.52, 0, -0.10, 0),
-      { reachM: 0.05, mode: 'down' });
+    const z0 = 2.30, z1 = -2.86, n = 7, pitch = (z0 - z1) / n;
+    for (let k = 0; k < n; k++) {
+      const zc = z0 - pitch * (k + 0.5), len = pitch - 0.016, h = sideTop - sideBot, yc = (sideTop + sideBot) / 2;
+      P.add('hull', box(0.035, h, len), s * 1.4875, yc, zc);
+      P.add('hullDark', box(0.012, h - 0.01, 0.014), s * 1.478, yc, zc - pitch / 2);
+      // a raised joint batten over each seam: the photographed kit reads as a row of framed panels
+      P.add('hullDetail', box(0.010, h, 0.05), s * 1.510, yc, zc - pitch / 2);
+      P.add('hullDetail', box(0.05, 0.028, len), s * 1.475, sideTop + 0.004, zc);
+      P.add('hullDetail', box(0.010, 0.04, len), s * 1.510, sideBot + 0.02, zc);
+      for (let j = 0; j < 5; j++) {
+        const zb = zc - len / 2 + 0.06 + j * (len - 0.12) / 4;
+        bolt(s, sideTop - 0.035, zb);
+        bolt(s, sideBot + 0.035, zb);
+      }
+      for (const ze of [zc - len / 2 + 0.035, zc + len / 2 - 0.035]) {
+        for (const yb of [yc - h * 0.2, yc + h * 0.2]) bolt(s, yb, ze);
+      }
+    }
+    P.add('hullDetail', box(0.010, sideTop - sideBot, 0.05), s * 1.510, (sideTop + sideBot) / 2, z0);
+    // The front panel follows the glacis line down to the bow, its foot over the sprocket mudguards.
+    const yAt = (z: number): number => lineAt(FV_DECK, z) * FV_GRANBY_Y - 0.02;
+    const fz0 = 2.92, fz1 = 2.31, fBot = 1.04;
+    P.add('hull', sslab(s,
+      [1.47, fBot, fz0], [1.505, fBot, fz0], [1.505, fBot, fz1], [1.47, fBot, fz1],
+      [1.47, yAt(fz0), fz0], [1.505, yAt(fz0), fz0], [1.505, yAt(fz1), fz1], [1.47, yAt(fz1), fz1]));
+    for (let j = 0; j < 4; j++) bolt(s, fBot + 0.035, fz0 - 0.06 - j * (fz0 - fz1 - 0.12) / 3);
+    for (const ze of [fz0 - 0.035, fz1 + 0.035]) bolt(s, (fBot + yAt(ze)) / 2, ze);
   }
 
   // ---- turret cheek/bustle applique.  The armor overlaps the welded crew
@@ -1619,19 +1536,22 @@ function fv510MilanBuild(P: UKBuilderPort): void {
   P.add('turret', box(1.20, 0.34, 0.30), 0, 0.24, -1.58);
   P.add('turretDetail', box(1.08, 0.035, 0.34), 0, 0.43, -1.57);
 
-  // ---- MILAN launcher: a forward-facing closed tube, armored collar,
-  // elevation cradle and sight channel on the turret-right roof.  The cradle
-  // penetrates the roof shoe and the tube overlaps the cradle at both ends.
+  // ---- MILAN firing post: the plinth on the roof's right, a pintle, the post head, the sight unit beside the
+  // canister (its window forward, its eyepiece aft for the commander) and the capped canister. The plinth is the
+  // group's foot, so the seat (and the tube's drawn mouth, fleetLauncherMuzzles.ts) is the one the former cradle had.
   weaponAssembly(P, () => {
     // 2026-10-19 (owner float sweep): the launcher's roof shoe stood 29 mm over the roof; the assembly is seated on it
     P.snapGroup('fv510-milan-launcher', () => {
       P.addEquipment('turret', box(0.36, 0.16, 0.48), 0.56, 0.63, -0.08, 0, -0.06, 0);
-      P.addEquipment('turretDark', cylX(0.075, 0.40, 12), 0.56, 0.70, -0.03);
-      P.addEquipment('turret', box(0.12, 0.30, 0.14), 0.56, 0.79, -0.03, 0.10, 0, 0);
+      P.addEquipment('turretDetail', cylY(0.05, 0.06, 0.16, 12), 0.56, 0.78, -0.03);
+      P.addEquipment('turret', box(0.20, 0.08, 0.28), 0.56, 0.84, -0.03);
+      P.addEquipment('turret', box(0.15, 0.20, 0.32), 0.37, 0.90, -0.07);
+      P.addEquipment('turretDark', box(0.11, 0.08, 0.012), 0.37, 0.93, 0.091);
+      P.addEquipment('turretGlass', box(0.09, 0.06, 0.012), 0.37, 0.93, 0.096);
+      P.addEquipment('turretDark', cylZ(0.035, 0.10, 10), 0.37, 0.92, -0.28);
       P.addEquipment('turretDark', cylZ(0.112, 1.12, 18, 0.124), 0.56, 0.92, 0.36, -0.04, 0, 0);
       P.addEquipment('turretDetail', cylZ(0.126, 0.17, 18), 0.56, 0.92, -0.13, -0.04, 0, 0);
       P.addEquipment('turretDark', cylZ(0.086, 0.025, 18), 0.56, 0.92, 0.927, -0.04, 0, 0);
-      P.addEquipment('turretGlass', box(0.14, 0.10, 0.018), 0.37, 0.89, 0.01, -0.02, 0, 0);
     }, { reachM: 0.06 });
     // Two spare missile tubes remain tied to the bustle by broad saddles.
     for (const [x, y] of [[-0.33, 0.55], [0.02, 0.59]]) {
@@ -1639,32 +1559,9 @@ function fv510MilanBuild(P: UKBuilderPort): void {
       P.addEquipment('turretDark', cylZ(0.074, 0.72, 14, 0.082), x, y, -1.20);
       P.addEquipment('turretDetail', cylZ(0.083, 0.035, 14), x, y, -0.83);
     }
-
   });
-  // ---- populated roof: armored rectangular hatch, panoramic head, paired
-  // periscope hoods and compact stowage/radio boxes.
-  // 2026-10-19 (owner float sweep): the hatch, the panoramic head and the two hoods stood 40-87 mm over the falling
-  // roof (authored for a higher plate); each is seated on it
-  P.snapGroup('fv510-milan-hatch', () => {
-    P.addEquipment('turret', box(0.46, 0.045, 0.42), -0.29, 0.61, -0.49, 0, 0.08, 0);
-    P.addEquipment('turretDark', box(0.38, 0.018, 0.035), -0.29, 0.642, -0.30, 0, 0.08, 0);
-  }, { reachM: 0.08, mode: 'down' });
-  P.snapGroup('fv510-milan-panoramic-head', () => {
-    P.addEquipment('turret', cylY(0.14, 0.16, 0.16, 14), -0.55, 0.68, -0.10);
-    P.addEquipment('turret', box(0.26, 0.18, 0.24), -0.55, 0.83, -0.10);
-    P.addEquipment('turretGlass', box(0.17, 0.07, 0.016), -0.55, 0.85, 0.026);
-  }, { reachM: 0.12 });
-  for (const x of [-0.20, 0.08]) P.snapGroup('fv510-milan-periscope-hood', () => {
-    P.addEquipment('turret', box(0.19, 0.07, 0.15), x, 0.63, 0.06, -0.12, 0, 0);
-    P.addEquipment('turretGlass', box(0.13, 0.035, 0.014), x, 0.65, 0.142, -0.12, 0, 0);
-  }, { reachM: 0.12 });
-  P.addEquipment('turret', box(0.30, 0.20, 0.28), 0.54, 0.62, -0.80);
-  P.addEquipment('turretDetail', box(0.27, 0.030, 0.30), 0.54, 0.735, -0.80);
-  // VH.14 (coordinator ruling 2026-10-14): no roof machine gun on the real Warrior (roofWeaponPolicy.ts) — the shielded
-  // second GPMG and its shield cheeks are gone.
+  // VH.14 (coordinator ruling 2026-10-14): no roof machine gun on the real Warrior (roofWeaponPolicy.ts).
 
-  // Dense but supported designation grammar.  The custom fleet marking uses
-  // a different hull-side anchor; these builder decals identify the upgrade.
   P.decal('turret', 'number', num, 0.20, [0.92, 0.30, -0.48], Math.PI / 2);
   P.decal('turret', 'number', num, 0.20, [-0.92, 0.30, -0.48], -Math.PI / 2);
 }
