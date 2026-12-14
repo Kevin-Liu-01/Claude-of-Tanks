@@ -13,23 +13,82 @@
 // Esc returns to the paused Settings; Resume is pressed at once and the battle runs; on a desktop, Resume 300 ms after a
 // fresh Esc on a locked battle (inside Chrome's 1250 ms relock refusal) keeps Settings closed for 2 s, sampled every
 // 100 ms, with the battle running and the pointer locked within 1.3 s of the Resume. That Esc is the browser's
-// (tools/chrome-esc-model.mjs): headless Chrome hands the key to the page and refuses no relock. --url=<origin> runs against a build already
-// served (the reverted control: b6c100411f, where P does nothing in Settings and the refused relock reopens it).
-// --root=<checkout> serves that checkout's dev server instead of this one (the reverted control, the receipt unchanged).
+// (tools/chrome-esc-model.mjs): headless Chrome hands the key to the page and refuses no relock.
+// Where the pages come from (photo-gauntlet-284): by default a dev server of this checkout; --root=<checkout> serves that
+// checkout's instead (the reverted control: b6c100411f, where P does nothing in Settings and the refused relock reopens
+// it). --url=<origin> runs against a build already served (a vite preview of a dist, or production for the release's live
+// smoke): no server is started, and every page must have loaded that origin, at the warm and at the end, or the run
+// FAILs ("--url given but unused"; 282's and 283's live smokes ran on checkout source: the flag was never read). An
+// unknown option is a usage error (exit 2). Every wait on animation frames is bounded (FRAME_WAIT_MS) and a miss FAILs
+// with what the page was producing (framesReport): the 283 diagnosis's pages hung 900 s on one.
 import { browserEsc, chromeEscTimes, installChromeEscModel } from './chrome-esc-model.mjs';
 import puppeteer from 'puppeteer';
 import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { launchGuardedBrowser } from './browser-launch.mjs';
 import { runWarmHold, startViteChild, warmPage } from './capture-hold.mjs';
 import { datumProblems } from './datum-census.mjs';
 
-const arg = (name, fallback) => process.argv.find((v) => v.startsWith(`--${name}=`))?.split('=').slice(1).join('=') || fallback;
-const out = resolve(arg('out', 'outputs/photo-mode-gauntlet').replace(/^~/, process.env.HOME));
-const only = arg('only', '').split(',').filter(Boolean);
-const TANK = arg('tank', 'm1a1_abrams_hc');
-const MAP = arg('map', '') || null;
-const ROOT = resolve(arg('root', process.cwd()).replace(/^~/, process.env.HOME));
+const USAGE = 'usage: node tools/photo-mode-gauntlet.browser.mjs [--out=<dir>] [--only=desktop-en,desktop-zh,touch-en,touch-zh] '
+  + '[--tank=<id>] [--map=<id>] [--root=<checkout> | --url=<origin of a served build>]';
+const PAGE_IDS = ['desktop-en', 'desktop-zh', 'touch-en', 'touch-zh'];
+const home = (value) => value.replace(/^~/, process.env.HOME);
+/** The command line: { out, only, tank, map, root, url }; throws a usage error (`usage: true`) for an unknown or malformed
+ *  option, an unknown page id, or --url with --root. `url` is an origin (scheme and host, no path), or null. */
+export function parseGauntletArgs(argv, { cwd = process.cwd() } = {}) {
+  const fail = (why) => { throw Object.assign(new Error(`photo-mode-gauntlet: ${why}\n${USAGE}`), { usage: true }); };
+  const options = { out: resolve(cwd, 'outputs/photo-mode-gauntlet'), only: [], tank: 'm1a1_abrams_hc', map: null, root: null, url: null };
+  for (const arg of argv) {
+    const [flag, ...parts] = arg.split('=');
+    const value = parts.join('=');
+    if (flag === '--out' && value) options.out = resolve(cwd, home(value));
+    else if (flag === '--only' && value) options.only = value.split(',').filter(Boolean);
+    else if (flag === '--tank' && value) options.tank = value;
+    else if (flag === '--map' && value) options.map = value;
+    else if (flag === '--root' && value) options.root = resolve(cwd, home(value));
+    else if (flag === '--url') {
+      let origin = null;
+      try { const parsed = new URL(value); if (/^https?:$/.test(parsed.protocol) && parsed.pathname.replace(/\/+$/, '') === '' && !parsed.search) origin = parsed.origin; } catch { origin = null; }
+      if (!origin) fail(`--url takes an http(s) origin with no path, not ${JSON.stringify(value)}`);
+      options.url = origin;
+    } else fail(`unknown or malformed option ${arg}`);
+  }
+  const unknown = options.only.filter((id) => !PAGE_IDS.includes(id));
+  if (unknown.length) fail(`--only names no page ${unknown.join(', ')} (pages: ${PAGE_IDS.join(', ')})`);
+  if (options.url && options.root) fail('give at most one of --root=<checkout> and --url=<origin>');
+  return options;
+}
+
+/**
+ * Why the pages did not come from where the run says ([] when they did). `url` is --url's origin or null; `origins` the
+ * origin each page had loaded, by page id, read at a stage (`at`); `serverStarted` whether this run started a dev
+ * server. With --url, no server may have started and every page must be on its origin: a page on any other origin (a
+ * dev server's) is the flag given and unused.
+ */
+export function servedProblems({ url, origins, serverStarted, at }) {
+  if (!url) return [];
+  const problems = [];
+  if (serverStarted) problems.push(`--url given but unused: a dev server was started (${at})`);
+  const entries = Object.entries(origins);
+  if (!entries.length) problems.push(`--url given but unused: no page loaded ${url} (${at})`);
+  for (const [id, origin] of entries) {
+    if (origin !== url) problems.push(`--url given but unused: ${id} loaded ${origin ?? 'nothing'}, not ${url} (${at})`);
+  }
+  return problems;
+}
+export const originOf = (page) => { try { return new URL(page.url()).origin; } catch { return null; } };
+/**
+ * Where the pages load: --url's origin with no server started, else a dev server of --root (this checkout by default) on
+ * the capture slot's preview port block. Resolves { origin, server } (server null with --url). `start` is startViteChild.
+ */
+export async function servePages({ url, root }, { start = startViteChild } = {}) {
+  if (url) return { origin: url, server: null };
+  const server = await start({ root: root ?? process.cwd(), mode: 'dev' });
+  return { origin: server.url, server };
+}
+/** This run's options (parseGauntletArgs), set by main. */
+let OPTIONS = null;
 
 const DESKTOP = [[2560, 1440], [1920, 1080], [1440, 900], [1280, 800], [1024, 600], [900, 700]];
 const TOUCH = [[390, 844], [844, 390]];
@@ -38,12 +97,91 @@ const PAGES = [
   { id: 'desktop-zh', locale: 'zh-CN', touch: false, sizes: DESKTOP },
   { id: 'touch-en', locale: 'en-US', touch: true, sizes: TOUCH },
   { id: 'touch-zh', locale: 'zh-CN', touch: true, sizes: TOUCH },
-].filter((page) => !only.length || only.includes(page.id));
+];
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-const frames = (page, n = 6) => page.evaluate((count) => new Promise((done) => {
-  let left = count; const step = () => (--left <= 0 ? done() : requestAnimationFrame(step)); requestAnimationFrame(step);
-}), n);
+
+/** A wait on animation frames FAILs when no frame comes for FRAME_STALL_MS (the 283 diagnosis: none in 900 s), or when
+ *  the frames asked for take longer than FRAME_WAIT_MS in all. A starved page that still draws is slow, not stalled: with
+ *  Chrome's whole tree on background QoS a battle drew about one frame in 3 s (photo-gauntlet-284 probe). */
+export const FRAME_STALL_MS = 30_000;
+export const FRAME_WAIT_MS = 180_000;
+/** In the page, from evaluateOnNewDocument: the page lifecycle's edges (freeze, resume, visibility, focus, context loss),
+ *  the last 40 with their times, for framesReport. No frame callback: it reads what happened, it draws nothing. */
+export const LIFECYCLE_LOG_SCRIPT = `(() => {
+  const log = window.__cotLifecycle = [];
+  const note = (what) => { log.push(what + '@' + Math.round(performance.now())); if (log.length > 40) log.shift(); };
+  for (const name of ['freeze', 'resume', 'visibilitychange']) document.addEventListener(name, () => note(name === 'visibilitychange' ? document.visibilityState : name), true);
+  for (const name of ['focus', 'blur', 'pagehide', 'pageshow']) window.addEventListener(name, () => note(name), true);
+  document.addEventListener('webglcontextlost', () => note('webglcontextlost'), true);
+  document.addEventListener('webglcontextrestored', () => note('webglcontextrestored'), true);
+})();`;
+
+/**
+ * What the page was producing when a frame wait ran out: in a window of `windowMs`, the animation-frame callbacks and the
+ * timer ticks it ran, its visibility and focus, the game's own frame and clock (when it has one) and its lifecycle edges;
+ * `answered: false` when the page did not answer within `windowMs` + 10 s (its main thread busy or frozen).
+ */
+export async function framesReport(page, { windowMs = 2_000 } = {}) {
+  const probe = page.evaluate((ms) => new Promise((done) => {
+    const D = window.__DEBUG;
+    const game = () => ({ frame: D?.renderer?.info?.render?.frame ?? null, timeS: D?.game?.timeS ?? null });
+    const at0 = game();
+    let raf = 0, ticks = 0, over = false;
+    const onFrame = () => { if (over) return; raf += 1; requestAnimationFrame(onFrame); };
+    requestAnimationFrame(onFrame);
+    const tick = setInterval(() => { ticks += 1; }, 50);
+    setTimeout(() => {
+      over = true;
+      clearInterval(tick);
+      done({ answered: true, windowMs: ms, rafCallbacks: raf, timerTicks: ticks, visibilityState: document.visibilityState,
+        hasFocus: document.hasFocus(), wasDiscarded: document.wasDiscarded ?? null, game0: at0, game1: game(),
+        lifecycle: (window.__cotLifecycle ?? []).slice(-12) });
+    }, ms);
+  }), windowMs);
+  const timer = sleep(windowMs + 10_000).then(() => ({ answered: false, windowMs }));
+  try { return await Promise.race([probe, timer]); } catch (error) { return { answered: false, error: String(error?.message ?? error).split('\n')[0] }; } finally { probe.catch(() => {}); }
+}
+
+/**
+ * Wait for `n` animation frames: no gap between frames (or before the first) longer than `stallMs`, and `timeoutMs` in
+ * all. `sample: 'camera'` reads the debug camera's position at each
+ * frame and returns them (the reduced-motion track); no code is compiled in the page (a production CSP refuses it). A miss rejects with a FrameWaitError whose
+ * message carries framesReport: a page that draws nothing is a FAIL with its cause named, never a 900 s protocol timeout.
+ */
+export class FrameWaitError extends Error {}
+export async function frames(page, n = 6, { timeoutMs = FRAME_WAIT_MS, stallMs = FRAME_STALL_MS, sample = null, label = 'frames' } = {}) {
+  const started = Date.now();
+  const wait = page.evaluate((count, ms, stallAfterMs, sampleWhat) => new Promise((done) => {
+    const read = sampleWhat === 'camera'
+      ? () => { const p = window.__DEBUG.camera.position; return [p.x, p.y, p.z]; } : null;
+    const values = [];
+    let got = 0, settled = false, lastFrameAt = performance.now();
+    const t0 = lastFrameAt;
+    let check = null;
+    const finish = (ok, why) => { if (!settled) { settled = true; clearInterval(check); done({ ok, got, values, why }); } };
+    const step = () => {
+      if (settled) return;
+      got += 1;
+      lastFrameAt = performance.now();
+      if (read) values.push(read());
+      if (got >= count) finish(true); else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    check = setInterval(() => {
+      const now = performance.now();
+      if (now - lastFrameAt > stallAfterMs) finish(false, `no frame for ${Math.round(now - lastFrameAt)} ms`);
+      else if (now - t0 > ms) finish(false, `past the ${ms} ms bound`);
+    }, 250);
+  }), n, timeoutMs, stallMs, sample);
+  const outer = sleep(timeoutMs + 10_000).then(() => ({ ok: false, got: null, values: [], unanswered: true }));
+  const result = await Promise.race([wait, outer]);
+  wait.catch(() => {});
+  if (result.ok) return result.values;
+  const report = await framesReport(page);
+  throw new FrameWaitError(`${label}: ${result.unanswered ? 'the page did not answer' : `${result.got} of ${n} animation frames, ${result.why}`} in ${Date.now() - started} ms `
+    + `(stall bound ${stallMs} ms, ${timeoutMs} ms in all); the page was producing ${JSON.stringify(report)}`);
+}
 
 /** In the page: the open photo mode's measures. */
 function measureOpen({ touch }) {
@@ -101,7 +239,7 @@ function measureOpen({ touch }) {
 }
 
 async function shot(page, dir, name) {
-  await frames(page, 4);
+  await frames(page, 4, { label: `before the shot ${name}` });
   const path = resolve(dir, `${name}.png`);
   await page.screenshot({ path });
   return path;
@@ -189,7 +327,7 @@ async function warmBattle(browser, url, spec) {
       } else {
         await p.evaluate(async (tank, map) => {
           await window.__DEBUG.startBattle(tank, map);
-        }, TANK, MAP);
+        }, OPTIONS.tank, OPTIONS.map);
       }
       await p.waitForFunction(() => window.__DEBUG.game.phase === 'battle' && !document.querySelector('.cot-bl.on'),
         { timeout: 900_000, polling: 1000 });
@@ -201,15 +339,15 @@ async function warmBattle(browser, url, spec) {
 }
 
 async function shootPage(page, spec, { signal, checkpoint }) {
-  const report = { id: spec.id, sizes: [], problems: [] };
-  const dir = resolve(out, spec.id);
+  const report = { id: spec.id, origin: originOf(page), sizes: [], problems: [] };
+  const dir = resolve(OPTIONS.out, spec.id);
   await mkdir(dir, { recursive: true });
   for (const [width, height] of spec.sizes) {
     if (signal.aborted) break;
     const size = `${width}x${height}`;
     await page.setViewport({ width, height, deviceScaleFactor: 1, isMobile: spec.touch, hasTouch: spec.touch });
     await sleep(800);
-    await frames(page, 10);
+    await frames(page, 10, { label: `${spec.id} ${size}: the first frames at the size` });
     const entry = { size, states: {} };
     const tutorialCard = () => page.evaluate(() => !!document.querySelector('.cot-tut-card')
       ?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }));
@@ -537,12 +675,7 @@ async function saveStill(page, dir) {
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await sleep(300);
   await clickIn(page, '.cot-photo-views [data-value="side"]');
-  const track = await page.evaluate(() => new Promise((done) => {
-    const cam = window.__DEBUG.camera;
-    const at = [];
-    const step = () => { at.push([cam.position.x, cam.position.y, cam.position.z]); if (at.length < 12) requestAnimationFrame(step); else done(at); };
-    requestAnimationFrame(step);
-  }));
+  const track = await frames(page, 12, { sample: 'camera', label: 'the reduced-motion camera track' });
   const gap = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   result.reducedMotion = { movedAfterFirstFramesM: gap(track[2], track[11]) };
   await page.emulateMediaFeatures([]);
@@ -607,74 +740,102 @@ async function garagePhoto(page, spec, dir) {
   return { offerAnsweredNotNow: offer, shots, settled: shots.every((entry) => entry.settled) };
 }
 
-await mkdir(out, { recursive: true });
-const result = await runWarmHold({
-  label: 'photo-mode-271-gauntlet',
-  // one battle per run (four warmed together passed the browser guard's 10 GB tree cap): --only=<page>
-  place: `photo-mode-271-gauntlet-${only.join('+') || 'all'}`,
-  lockClass: 'render',
-  warm: async () => {
-    const server = await startViteChild({ root: ROOT, mode: 'dev', port: 5600 + (process.pid % 300) });
-    const browser = await launchGuardedBrowser(puppeteer, {
-      headless: 'new',
-      // a warm page waits in the background for the lock; Chrome's throttled timers there starved every interval poll
-      // (r14: desktop-zh's visible Photo button timed out, touch-zh's re-warm ran past the hold cap), as couch-e2e found
-      args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-dev-shm-usage',
-        '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
-      protocolTimeout: 900_000,
-      timeout: 180_000,
-    }, { label: 'photo-mode-271-gauntlet' });
-    const pages = [];
-    const bySpec = new Map();
-    try {
-      for (const spec of PAGES) {
-        // a context per page, its locale and an easy battle set before the first document
-        const context = await browser.createBrowserContext();
-        const page = await warmBattle({ newPage: async () => {
-          const fresh = await context.newPage();
-          // the first-game tutorial (272.1): desktop-en leaves its battle chapter due, so photo mode is judged beside a
-          // live card (it must step aside while photo mode shows, and come back); every other page has played it
-          // (settings-unify-278 fix-back) the journey's v:2 record (274, tutorialRecord.ts RECORD_VERSION). The 272 shape
-          // (garage, battle, tips; no v) reads as a returning player's: its offer opened over the Garage, and 274's
-          // journey runs no card in a plain battle. desktop-en is a player who pressed the offer's Start (what
-          // answerTutorialOffer writes): the training chapter is due, and its battle is the training one (warmBattle)
-          const tutorial = spec.id === 'desktop-en' ? { v: 2, offer: 'start', garage: 'done' }
-            : { v: 2, garage: 'skipped', training: 'skipped', debrief: 'skipped', tour: 'skipped', offer: 'later' };
-          await fresh.evaluateOnNewDocument((locale, record) => {
-            try {
-              localStorage.setItem('cot.locale', locale);
-              localStorage.setItem('cot.settings.v1', JSON.stringify({ aiDifficulty: 'easy' }));
-              localStorage.setItem('cot.tutorial.v1', JSON.stringify(record));
-            } catch { /* private */ }
-          }, spec.locale, tutorial);
-          return fresh;
-        } }, server.url, spec);
-        pages.push(page);
-        bySpec.set(spec.id, page);
-        console.log(`[photo-mode-gauntlet] warm ${spec.id}`);
+async function main(argv) {
+  OPTIONS = parseGauntletArgs(argv);
+  const pagesRun = PAGES.filter((page) => !OPTIONS.only.length || OPTIONS.only.includes(page.id));
+  const { out, url } = OPTIONS;
+  await mkdir(out, { recursive: true });
+  let serverStarted = false;
+  const servedAtWarm = [];
+  const result = await runWarmHold({
+    label: 'photo-mode-271-gauntlet',
+    // one battle per run (four warmed together passed the browser guard's 10 GB tree cap): --only=<page>
+    place: `photo-mode-271-gauntlet-${OPTIONS.only.join('+') || 'all'}`,
+    lockClass: 'render',
+    warm: async () => {
+      // --url: the build already served is the subject, so no server starts (servedProblems holds the run to it); else a
+      // dev server of --root (this checkout by default) on the capture slot's preview port block
+      const { origin, server } = await servePages(OPTIONS);
+      if (server) serverStarted = true;
+      const browser = await launchGuardedBrowser(puppeteer, {
+        headless: 'new',
+        // a warm page waits in the background for the lock; Chrome's throttled timers there starved every interval poll
+        // (r14: desktop-zh's visible Photo button timed out, touch-zh's re-warm ran past the hold cap), as couch-e2e found
+        args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-dev-shm-usage',
+          '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
+        protocolTimeout: 900_000,
+        timeout: 180_000,
+      }, { label: 'photo-mode-271-gauntlet' });
+      const pages = [];
+      const bySpec = new Map();
+      try {
+        for (const spec of pagesRun) {
+          // a context per page, its locale and an easy battle set before the first document
+          const context = await browser.createBrowserContext();
+          const page = await warmBattle({ newPage: async () => {
+            const fresh = await context.newPage();
+            // the first-game tutorial (272.1): desktop-en leaves its battle chapter due, so photo mode is judged beside a
+            // live card (it must step aside while photo mode shows, and come back); every other page has played it
+            // (settings-unify-278 fix-back) the journey's v:2 record (274, tutorialRecord.ts RECORD_VERSION). The 272 shape
+            // (garage, battle, tips; no v) reads as a returning player's: its offer opened over the Garage, and 274's
+            // journey runs no card in a plain battle. desktop-en is a player who pressed the offer's Start (what
+            // answerTutorialOffer writes): the training chapter is due, and its battle is the training one (warmBattle)
+            const tutorial = spec.id === 'desktop-en' ? { v: 2, offer: 'start', garage: 'done' }
+              : { v: 2, garage: 'skipped', training: 'skipped', debrief: 'skipped', tour: 'skipped', offer: 'later' };
+            await fresh.evaluateOnNewDocument((locale, record) => {
+              try {
+                localStorage.setItem('cot.locale', locale);
+                localStorage.setItem('cot.settings.v1', JSON.stringify({ aiDifficulty: 'easy' }));
+                localStorage.setItem('cot.tutorial.v1', JSON.stringify(record));
+              } catch { /* private */ }
+            }, spec.locale, tutorial);
+            await fresh.evaluateOnNewDocument(LIFECYCLE_LOG_SCRIPT);
+            return fresh;
+          } }, origin, spec);
+          pages.push(page);
+          bySpec.set(spec.id, page);
+          servedAtWarm.push([spec.id, originOf(page)]);
+          console.log(`[photo-mode-gauntlet] warm ${spec.id} on ${originOf(page)}`);
+        }
+      } catch (error) {
+        await browser.close();
+        await server?.close();
+        throw error;
       }
-    } catch (error) {
-      await browser.close();
-      await server.close();
-      throw error;
-    }
-    return { pages, bySpec, close: async () => { await browser.close(); await server.close(); } };
-  },
-  shoot: async ({ bySpec, signal, checkpoint }) => {
-    const reports = [];
-    for (const spec of PAGES) {
-      if (signal.aborted) break;
-      const page = bySpec.get(spec.id);
-      await page.bringToFront();
-      reports.push(await shootPage(page, spec, { signal, checkpoint }));
-      await writeFile(resolve(out, `report-${spec.id}.json`), JSON.stringify(reports, null, 2));
-    }
-    return reports;
-  },
-});
-const problems = (result ?? []).flatMap((report) => report.problems);
-// a hold torn down before the shoot returns no pages and no problems: that run proved nothing (r14 touch-zh exited 0)
-const missing = PAGES.filter((spec) => !(result ?? []).some((report) => report.id === spec.id)).map((spec) => spec.id);
-if (missing.length) problems.push(`never shot: ${missing.join(', ')}`);
-console.log(JSON.stringify({ out, pages: (result ?? []).map((r) => r.id), save: result?.find((r) => r.save)?.save, problems }, null, 2));
-process.exit(problems.length ? 1 : 0);
+      return { pages, bySpec, close: async () => { await browser.close(); await server?.close(); } };
+    },
+    shoot: async ({ bySpec, signal, checkpoint }) => {
+      const reports = [];
+      for (const spec of pagesRun) {
+        if (signal.aborted) break;
+        const page = bySpec.get(spec.id);
+        await page.bringToFront();
+        // a page that stops (a bounded frame wait's miss, a step's own timeout) is that page's FAIL, written with its cause
+        const report = await shootPage(page, spec, { signal, checkpoint }).catch((error) => ({ id: spec.id, origin: originOf(page),
+          problems: [`${spec.id}: the shoot stopped: ${String(error?.message ?? error)}`] }));
+        report.originAtEnd = originOf(page);
+        reports.push(report);
+        await writeFile(resolve(out, `report-${spec.id}.json`), JSON.stringify(reports, null, 2));
+      }
+      return reports;
+    },
+  });
+  const problems = (result ?? []).flatMap((report) => report.problems);
+  // a hold torn down before the shoot returns no pages and no problems: that run proved nothing (r14 touch-zh exited 0)
+  const missing = pagesRun.filter((spec) => !(result ?? []).some((report) => report.id === spec.id)).map((spec) => spec.id);
+  if (missing.length) problems.push(`never shot: ${missing.join(', ')}`);
+  // where the pages came from: with --url, that origin at the warm and at the end, and no server of this run's own
+  problems.push(...servedProblems({ url, serverStarted, at: 'the warm', origins: Object.fromEntries(servedAtWarm) }));
+  problems.push(...servedProblems({ url, serverStarted: false, at: 'the end',
+    origins: Object.fromEntries((result ?? []).map((report) => [report.id, report.originAtEnd ?? null])) }));
+  const served = url ? { kind: 'url', origin: url } : { kind: 'dev', root: OPTIONS.root ?? process.cwd(), origin: servedAtWarm[0]?.[1] ?? null };
+  console.log(JSON.stringify({ out, served, pages: (result ?? []).map((r) => r.id), save: result?.find((r) => r.save)?.save, problems }, null, 2));
+  return problems.length ? 1 : 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).then((code) => process.exit(code), (error) => {
+    console.error(error?.usage ? error.message : `photo-mode-gauntlet: error: ${error?.stack ?? error}`);
+    process.exit(2);
+  });
+}
