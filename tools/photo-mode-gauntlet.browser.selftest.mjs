@@ -104,8 +104,9 @@ try {
   assert.ok(error instanceof FrameWaitError, `a never-thawed page fails the wait (${error})`);
   assert.match(error.message, /never thawed: the page did not answer/);
   assert.match(error.message, /"answered":false/);
-  // the bound, the 10 s answer margin and framesReport's own window and margin (2 s + 10 s): nowhere near 900 s
-  assert.ok(tookMs < BOUND_MS + 10_000 + 12_000 + 5_000, `caught in ${tookMs} ms`);
+  // which bound fired is the verdict (its time is printed, not judged: tools/wall-clock-census.mjs): the wait's own
+  // answer bound, not the 900 s protocol timeout the 283 diagnosis hit (a hang here is the runner's red)
+  assert.match(error.message, /\(stall bound 3000 ms, 3000 ms in all\)/);
   console.log(`ok a never-thawed page is caught in ${tookMs} ms (bound ${BOUND_MS} ms): ${error.message.slice(0, 160)}`);
 
   // 2c. control: thawed but never shown again (lifecycle active only): the timers run, nothing draws; caught and read
@@ -123,7 +124,6 @@ try {
   assert.equal(report.visibilityState, 'hidden');
   assert.ok(report.timerTicks > 0, 'its timers ran: thawed, not frozen');
   assert.ok(report.lifecycle.some((edge) => edge.startsWith('resume@')), 'the resume is in its lifecycle log');
-  assert.ok(tookMs < BOUND_MS + 2_000 + 5_000, `caught in ${tookMs} ms`);
   console.log(`ok a thawed-but-hidden page is caught in ${tookMs} ms with its production: ${JSON.stringify(report)}`);
   console.log('photo-mode-gauntlet.browser.selftest: ok');
 } finally {
