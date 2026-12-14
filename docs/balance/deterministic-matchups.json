@@ -5052,15 +5052,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 3,
-      "bWins": 3,
-      "draws": 6,
+      "aWins": 5,
+      "bWins": 5,
+      "draws": 2,
       "aScore": 0.5,
-      "averageDurationS": 23.48,
-      "averageAEndHp": 53,
-      "averageBEndHp": 53,
-      "averageADamage": 2397,
-      "averageBDamage": 2397
+      "averageDurationS": 22.57,
+      "averageAEndHp": 261.17,
+      "averageBEndHp": 261.17,
+      "averageADamage": 2188.83,
+      "averageBDamage": 2188.83
     },
     {
       "id": "moving-mirror-control",
@@ -5080,22 +5080,22 @@
         601
       ],
       "duels": 12,
-      "aWins": 3,
-      "bWins": 3,
-      "draws": 6,
+      "aWins": 4,
+      "bWins": 4,
+      "draws": 4,
       "aScore": 0.5,
-      "averageDurationS": 22.53,
-      "averageAEndHp": 165.08,
-      "averageBEndHp": 165.08,
-      "averageADamage": 2284.92,
-      "averageBDamage": 2284.92
+      "averageDurationS": 25.23,
+      "averageAEndHp": 103.42,
+      "averageBEndHp": 103.42,
+      "averageADamage": 2346.58,
+      "averageBDamage": 2346.58
     },
     {
       "id": "tier9-rifled-peers",
       "purpose": "Tier VIII protected MBT peers",
       "band": [
-        0.2,
-        0.8
+        0.167,
+        0.167
       ],
       "aId": "challenger1_mk2",
       "bId": "leo2a4m_can",
@@ -5108,15 +5108,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 6,
-      "bWins": 3,
-      "draws": 3,
-      "aScore": 0.625,
-      "averageDurationS": 67.04,
-      "averageAEndHp": 1119.58,
-      "averageBEndHp": 285.67,
-      "averageADamage": 2214.33,
-      "averageBDamage": 1230.42
+      "aWins": 2,
+      "bWins": 10,
+      "draws": 0,
+      "aScore": 0.167,
+      "averageDurationS": 27.45,
+      "averageAEndHp": 164.83,
+      "averageBEndHp": 826.17,
+      "averageADamage": 1673.83,
+      "averageBDamage": 2185.17
     },
     {
       "id": "nextgen-challengers",
@@ -5141,48 +5141,20 @@
       "draws": 0,
       "aScore": 1,
       "averageDurationS": 21.77,
-      "averageAEndHp": 1472.17,
+      "averageAEndHp": 533.58,
       "averageBEndHp": 0,
       "averageADamage": 2450,
-      "averageBDamage": 1177.83
+      "averageBDamage": 2116.42
     },
     {
       "id": "nextgen-abrams-peer",
       "purpose": "next-generation US peer ceiling",
       "band": [
-        0.667,
-        0.667
-      ],
-      "aId": "m1a3",
-      "bId": "abramsx",
-      "seeds": [
-        101,
-        211,
-        307,
-        401,
-        503,
-        601
-      ],
-      "duels": 12,
-      "aWins": 8,
-      "bWins": 4,
-      "draws": 0,
-      "aScore": 0.667,
-      "averageDurationS": 31.54,
-      "averageAEndHp": 457.33,
-      "averageBEndHp": 284.42,
-      "averageADamage": 2465.58,
-      "averageBDamage": 2292.67
-    },
-    {
-      "id": "t90-export-step",
-      "purpose": "Tier VII T-90 against a K2 prototype peer",
-      "band": [
         0.167,
         0.167
       ],
-      "aId": "t90_1992",
-      "bId": "k2b",
+      "aId": "m1a3",
+      "bId": "abramsx",
       "seeds": [
         101,
         211,
@@ -5196,11 +5168,39 @@
       "bWins": 10,
       "draws": 0,
       "aScore": 0.167,
-      "averageDurationS": 22.08,
-      "averageAEndHp": 35.83,
-      "averageBEndHp": 573.58,
-      "averageADamage": 2026.42,
-      "averageBDamage": 2514.17
+      "averageDurationS": 25.25,
+      "averageAEndHp": 31,
+      "averageBEndHp": 945.75,
+      "averageADamage": 1804.25,
+      "averageBDamage": 2719
+    },
+    {
+      "id": "t90-export-step",
+      "purpose": "Tier VII T-90 against a K2 prototype peer",
+      "band": [
+        0.667,
+        0.667
+      ],
+      "aId": "t90_1992",
+      "bId": "k2b",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 8,
+      "bWins": 4,
+      "draws": 0,
+      "aScore": 0.667,
+      "averageDurationS": 28.62,
+      "averageAEndHp": 680.92,
+      "averageBEndHp": 103,
+      "averageADamage": 2497,
+      "averageBDamage": 1869.08
     },
     {
       "id": "chieftain-tier8",
@@ -5220,22 +5220,22 @@
         601
       ],
       "duels": 12,
-      "aWins": 4,
-      "bWins": 8,
+      "aWins": 8,
+      "bWins": 4,
       "draws": 0,
-      "aScore": 0.333,
-      "averageDurationS": 38.21,
-      "averageAEndHp": 322.5,
-      "averageBEndHp": 541.5,
-      "averageADamage": 1458.5,
-      "averageBDamage": 1677.5
+      "aScore": 0.667,
+      "averageDurationS": 23.08,
+      "averageAEndHp": 383.75,
+      "averageBEndHp": 67.25,
+      "averageADamage": 1932.75,
+      "averageBDamage": 1616.25
     },
     {
       "id": "k2-tier9-peer",
       "purpose": "Tier VI modern MBT peers",
       "band": [
-        0.2,
-        0.8
+        0.917,
+        0.917
       ],
       "aId": "xk2_black_panther",
       "bId": "type96_80_feng",
@@ -5248,15 +5248,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 7,
-      "bWins": 5,
+      "aWins": 11,
+      "bWins": 1,
       "draws": 0,
-      "aScore": 0.583,
-      "averageDurationS": 28.31,
-      "averageAEndHp": 601.33,
-      "averageBEndHp": 137,
-      "averageADamage": 2263,
-      "averageBDamage": 2098.67
+      "aScore": 0.917,
+      "averageDurationS": 27.52,
+      "averageAEndHp": 821.75,
+      "averageBEndHp": 14.33,
+      "averageADamage": 2385.67,
+      "averageBDamage": 1878.25
     },
     {
       "id": "k2-tier9-mobile-peer",
@@ -5276,53 +5276,25 @@
         601
       ],
       "duels": 12,
-      "aWins": 4,
-      "bWins": 8,
+      "aWins": 7,
+      "bWins": 5,
       "draws": 0,
-      "aScore": 0.333,
-      "averageDurationS": 31.01,
-      "averageAEndHp": 170.67,
-      "averageBEndHp": 450.58,
-      "averageADamage": 1849.42,
-      "averageBDamage": 2529.33
+      "aScore": 0.583,
+      "averageDurationS": 28.84,
+      "averageAEndHp": 480,
+      "averageBEndHp": 373.5,
+      "averageADamage": 1926.5,
+      "averageBDamage": 2220
     },
     {
       "id": "k2b-cross-tier",
       "purpose": "Tier VII K2B against a modern MBT peer",
       "band": [
-        0.2,
-        0.8
-      ],
-      "aId": "k2b",
-      "bId": "t80u_yun",
-      "seeds": [
-        101,
-        211,
-        307,
-        401,
-        503,
-        601
-      ],
-      "duels": 12,
-      "aWins": 8,
-      "bWins": 4,
-      "draws": 0,
-      "aScore": 0.667,
-      "averageDurationS": 21.02,
-      "averageAEndHp": 606.58,
-      "averageBEndHp": 45.75,
-      "averageADamage": 2354.25,
-      "averageBDamage": 1993.42
-    },
-    {
-      "id": "proryv-tier10-peer",
-      "purpose": "Tier X modern MBT peers",
-      "band": [
         0.917,
         0.917
       ],
-      "aId": "t90m_proryv",
-      "bId": "t90m",
+      "aId": "k2b",
+      "bId": "t80u_yun",
       "seeds": [
         101,
         211,
@@ -5336,18 +5308,46 @@
       "bWins": 1,
       "draws": 0,
       "aScore": 0.917,
-      "averageDurationS": 41,
-      "averageAEndHp": 1248,
-      "averageBEndHp": 91.25,
-      "averageADamage": 2608.75,
-      "averageBDamage": 1652
+      "averageDurationS": 21.11,
+      "averageAEndHp": 704.08,
+      "averageBEndHp": 18.17,
+      "averageADamage": 2381.83,
+      "averageBDamage": 1895.92
+    },
+    {
+      "id": "proryv-tier10-peer",
+      "purpose": "Tier X modern MBT peers",
+      "band": [
+        0.75,
+        0.75
+      ],
+      "aId": "t90m_proryv",
+      "bId": "t90m",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 9,
+      "bWins": 3,
+      "draws": 0,
+      "aScore": 0.75,
+      "averageDurationS": 39.69,
+      "averageAEndHp": 806.58,
+      "averageBEndHp": 84.5,
+      "averageADamage": 2615.5,
+      "averageBDamage": 2093.42
     },
     {
       "id": "olifant-tier3-peer",
       "purpose": "Tier III Olifant Mk 2 against the Centurion Mk 5/2 it was cloned from",
       "band": [
-        0.667,
-        0.667
+        1,
+        1
       ],
       "aId": "olifant_mk2",
       "bId": "centurion5_2",
@@ -5360,53 +5360,25 @@
         601
       ],
       "duels": 12,
-      "aWins": 8,
-      "bWins": 4,
+      "aWins": 12,
+      "bWins": 0,
       "draws": 0,
-      "aScore": 0.667,
-      "averageDurationS": 25.78,
-      "averageAEndHp": 188,
-      "averageBEndHp": 84.17,
-      "averageADamage": 1815.83,
-      "averageBDamage": 1862
+      "aScore": 1,
+      "averageDurationS": 77.78,
+      "averageAEndHp": 1102,
+      "averageBEndHp": 0,
+      "averageADamage": 1900,
+      "averageBDamage": 948
     },
     {
       "id": "merkava-tier7-peer",
       "purpose": "Tier VII Cold War MBT ceiling",
       "band": [
-        0.2,
-        0.8
-      ],
-      "aId": "merkava1b",
-      "bId": "t62_1975",
-      "seeds": [
-        101,
-        211,
-        307,
-        401,
-        503,
-        601
-      ],
-      "duels": 12,
-      "aWins": 4,
-      "bWins": 8,
-      "draws": 0,
-      "aScore": 0.333,
-      "averageDurationS": 21.27,
-      "averageAEndHp": 167.58,
-      "averageBEndHp": 358.75,
-      "averageADamage": 1491.25,
-      "averageBDamage": 1432.42
-    },
-    {
-      "id": "puma-tier8-peer",
-      "purpose": "Tier IV Puma against a Tier III IFV (no Tier IV IFV duels inside the band)",
-      "band": [
         0,
         0
       ],
-      "aId": "spz_puma",
-      "bId": "bmp3_rok",
+      "aId": "merkava1b",
+      "bId": "t62_1975",
       "seeds": [
         101,
         211,
@@ -5420,11 +5392,39 @@
       "bWins": 12,
       "draws": 0,
       "aScore": 0,
-      "averageDurationS": 21.91,
+      "averageDurationS": 17.93,
       "averageAEndHp": 0,
-      "averageBEndHp": 878.17,
-      "averageADamage": 821.83,
-      "averageBDamage": 2000
+      "averageBEndHp": 287.83,
+      "averageADamage": 1562.17,
+      "averageBDamage": 1600
+    },
+    {
+      "id": "puma-tier8-peer",
+      "purpose": "Tier IV Puma against a Tier III IFV (no Tier IV IFV duels inside the band)",
+      "band": [
+        1,
+        1
+      ],
+      "aId": "spz_puma",
+      "bId": "bmp3_rok",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 12,
+      "bWins": 0,
+      "draws": 0,
+      "aScore": 1,
+      "averageDurationS": 10.75,
+      "averageAEndHp": 914.25,
+      "averageBEndHp": 0,
+      "averageADamage": 1700,
+      "averageBDamage": 1085.75
     },
     {
       "id": "puma-s1-tier10-peer",
@@ -5636,15 +5636,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 4,
-      "bWins": 8,
+      "aWins": 6,
+      "bWins": 6,
       "draws": 0,
-      "aScore": 0.333,
-      "averageDurationS": 31.77,
-      "averageAEndHp": 209.17,
-      "averageBEndHp": 620.67,
-      "averageADamage": 2029.33,
-      "averageBDamage": 2515.83
+      "aScore": 0.5,
+      "averageDurationS": 41.85,
+      "averageAEndHp": 584.25,
+      "averageBEndHp": 193.92,
+      "averageADamage": 2456.08,
+      "averageBDamage": 2140.75
     },
     {
       "id": "leopard-tier9-peer",
@@ -5668,11 +5668,11 @@
       "bWins": 1,
       "draws": 0,
       "aScore": 0.917,
-      "averageDurationS": 27.65,
-      "averageAEndHp": 1581.5,
-      "averageBEndHp": 61.83,
-      "averageADamage": 2238.17,
-      "averageBDamage": 918.5
+      "averageDurationS": 24.39,
+      "averageAEndHp": 1202.75,
+      "averageBEndHp": 35.83,
+      "averageADamage": 2264.17,
+      "averageBDamage": 1297.25
     },
     {
       "id": "ifv-nextgen-peer",
@@ -5696,11 +5696,11 @@
       "bWins": 0,
       "draws": 0,
       "aScore": 1,
-      "averageDurationS": 7.06,
-      "averageAEndHp": 2256,
+      "averageDurationS": 6.72,
+      "averageAEndHp": 1927.17,
       "averageBEndHp": 0,
       "averageADamage": 2825,
-      "averageBDamage": 444
+      "averageBDamage": 772.83
     },
     {
       "id": "m60-guided-peer",
@@ -5724,7 +5724,7 @@
       "bWins": 12,
       "draws": 0,
       "aScore": 0,
-      "averageDurationS": 24.61,
+      "averageDurationS": 24.6,
       "averageAEndHp": 0,
       "averageBEndHp": 2250,
       "averageADamage": 0,
