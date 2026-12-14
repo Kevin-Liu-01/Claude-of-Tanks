@@ -253,6 +253,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'gun-collar-fleet-280 (Main 2026-12-02): the gun cover runs round under its clamp band [build]',
   }),
+  // puma-redesign-284 (Kevin 2026-12-13: "redesign the spa puma german tank"): a new builder (profiles/spzPuma.ts) on the
+  // unchanged spec; the plates seat on the new drawn hull and turret, so the armour fingerprint moves with them.
+  // kf41_lynx, griffin50mm and kurganets25 read only its spec and hold (digest receipt in the lane's READY).
+  spz_puma: Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'puma-redesign-284 (Kevin 2026-12-13): the redesigned Puma, level C hull and a shaped turret, spec unchanged [armor, build, anatomy]',
+  }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
