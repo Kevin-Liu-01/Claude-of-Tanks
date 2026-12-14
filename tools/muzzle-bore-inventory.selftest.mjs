@@ -5,7 +5,7 @@ import { betweenBuilds } from './build-loop-yield.mjs';
 
 // Representative formerly capped tubes, shaped brakes and low-detail mouths.
 // Their outer source geometry remains covered by separate profile regressions.
-const CONVERTED = ['k2b', 'k1e1', 'type10_tk_x', 'spz_puma', 'chieftain_mk10',
+const CONVERTED = ['k2b', 'k1e1', 'type10_tk_x', 'chieftain_mk10',
   'c1_ariete', 'c2_ariete', 'ares_apc', 'leo2a6', 'amx30b', 'jpz_e100', 'amx40',
   't72b3m_2016', 'challenger1_mk3', 't72bu', 'chieftain5', 't90', 't90a_burlak', 't90ms_tagil', 'm60a2'];
 for (const id of CONVERTED) {
@@ -33,6 +33,16 @@ assert.ok(physical.seatPass, 'authored physical receipts pass the seat policy un
 assert.equal(physical.fallback.rim + physical.fallback.throat, 0, 'no barrel-paint fallback rim or throat duplicates the physical mouth');
 assert.equal(physical.fallback.total, physical.fallback.disc, 'the physical mouth has no generated overlay');
 assert.equal(physical.fallback.disc, 0, 'the real recessed floor needs no second dark overlay');
+
+// The redesigned SPz Puma (puma-redesign-284) authors its own open bore (openTube), no longer a carved former cap.
+for (const quality of ['high', 'low']) {
+  await betweenBuilds();
+  const puma = inventoryOne('spz_puma', quality);
+  assert.equal(puma.method, 'physical-declared', `spz_puma ${quality}: the redesign declares its physical bore`);
+  assert.ok(puma.seatPass && puma.recess.inwardWallTris >= 12 && puma.recess.deepestM >= .15,
+    `spz_puma ${quality}: a real recess with inward walls passes the seat policy`);
+  assert.equal(puma.fallback.total, 0, `spz_puma ${quality}: no flat mask or overlaid ring`);
+}
 
 // Formerly capped tubes are carved; sealed launch canisters are not cannons.
 assert.equal(inventoryOne('m1a1_abrams_hc', 'high').method, 'physical-carved');
