@@ -14627,15 +14627,15 @@
       {
         "volumeId": "M05",
         "name": "transmission",
-        "min": [-0.9039,0.7591,-3.1831],
+        "min": [-0.9039,0.8174,-3.1535],
         "max": [0.9039,1.3421,-2.6203],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "fuelTank",
-        "min": [-1.2823,0.5361,-1.6051],
-        "max": [-0.6306,1.0994,-0.1154],
+        "min": [-1.227,0.5838,-1.4789],
+        "max": [-0.6859,1.0517,-0.2416],
         "turretLocal": false
       },
       {
@@ -14705,8 +14705,8 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.2297,0.913,1.8513],
-        "max": [0.2297,1.2186,3.6585],
+        "min": [-0.2143,0.8584,1.3513],
+        "max": [0.2143,1.394,2.1885],
         "turretLocal": false
       },
       {
@@ -14726,7 +14726,7 @@
     ]
   },
   "geometryHash": "ea937c9d",
-  "metadataHash": "4c08c17e",
+  "metadataHash": "266e553d",
   "presentationAnchor": {
     "xM": -0.0025,
     "zM": 0.0092
@@ -14785,24 +14785,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26616,
-      "sha256": "41659b670eaead7723da05df627507d794ede974a44c0ef0e5ad04ef857038e8"
+      "bytes": 27630,
+      "sha256": "5a0b26c6aff688a0bffc08b290cc9baf35448663c736a764936a1e22e549a4fa"
     },
     "modulesSide": {
       "file": "t72b3m_bulat_m_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23980,
-      "sha256": "cdda03326013f5d28b1ff1df3ffc5019378ac980c7bae76b43cdfb46ca853cca"
+      "bytes": 24562,
+      "sha256": "b9a709876a04252c590e71435da2be72579dddc16e968df228409544567829b9"
     },
     "crewSide": {
       "file": "t72b3m_bulat_m_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21768,
-      "sha256": "61f33844bf28072eb281ce2be145e61c1e4592201552b91532f84e8bf9ecc927"
+      "bytes": 21882,
+      "sha256": "75f730d05632da36b50810986aeff74abf00a303fa1b74a62b5f832251347d1b"
     },
     "angle": {
       "file": "t72b3m_bulat_m_angle.webp",
@@ -14863,8 +14863,8 @@
     "technicalLabels": {
       "file": "t72b3m_bulat_m_technical.json",
       "mime": "application/json",
-      "bytes": 4623,
-      "sha256": "c9aa82ce4a1a3e2e95229b0438de2c4765a6283c6110d7db4dab9397feebc0df"
+      "bytes": 4625,
+      "sha256": "2b52d8fdb413006e1f49af9bbc976abc42740f4970ad983804a880e8bf6aba28"
     }
   }
 }
