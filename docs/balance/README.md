@@ -4,7 +4,11 @@
 the same fixed-step authoritative combat path as a live battle. Each seed is
 run from both ends of a flat, obstacle-free range so team order and terrain do
 not decide the result. Gun laying, dispersion, shell flight, armor, modules,
-fire, ammunition, reloads, and destruction remain active.
+fire, ammunition, reloads, and destruction remain active. Each gun lays on the
+target's centre of mass (`rangeAimHeight`) through the movement step's own laying,
+as a player's or a bot's input lays it. Until 285 the range held every gun at its
+rest pitch, so rounds struck near the shooter's trunnion height
+(`src/vehicles/balanceRangeLay.selftest.mjs` holds the lay and its control).
 
 - `npm run balance:simulate` prints the current receipt.
 - `npm run balance:update` deliberately records an approved tuning pass.

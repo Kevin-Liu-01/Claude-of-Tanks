@@ -77,6 +77,9 @@ const FLAT_RANGE_WORLD: AuthoritativeWorldCollision = {
   getConcealment: () => [],
 };
 
+/** An event the authority emits (its interface is module-private), as eventsForViewer hands it out. */
+type RangeEvent = ReturnType<ReturnType<typeof createAuthoritativeMatch>['eventsForViewer']>[number];
+
 interface BalanceDuelOptions {
   aId: string;
   bId: string;
@@ -91,6 +94,13 @@ interface BalanceDuelOptions {
   advanceToM?: number;
   /** 2026-10-26 (the consumable catalog): each tank carries its bots' loadout and uses it through the bots' chooser. */
   consumables?: boolean;
+  /**
+   * range-aim-285: hold both guns at their lay (the range before 285, which fired every round at rest pitch). The
+   * strike-height receipt's control; the balance range lays its guns.
+   */
+  holdGun?: boolean;
+  /** Each shell_hit as the authority emits it, with its shooter and target hulls (null when it struck no hull). */
+  onShellHit?: (hit: RangeEvent, shooter: AuthoritativeEntity | null, target: AuthoritativeEntity | null) => void;
 }
 
 interface BalanceDuelReceipt {
@@ -141,8 +151,9 @@ function round(value: number, digits = 2): number {
   return Math.round(value * scale) / scale;
 }
 
-function targetHeight(entity: AuthoritativeEntity): number {
-  const pivotY = Number(entity.spec.armor?.turretPivot?.[1]);
+/** The height (m above the hull origin) the range aims at on a target: about its centre of mass, below the turret ring. */
+export function rangeAimHeight(spec: { armor?: { turretPivot?: readonly number[] | null } | null }): number {
+  const pivotY = Number(spec.armor?.turretPivot?.[1]);
   return Math.max(0.8, Math.min(1.45, Number.isFinite(pivotY) ? pivotY * 0.72 : 1.25));
 }
 
@@ -151,6 +162,7 @@ function fireInput(
   target: AuthoritativeEntity,
   shellSlot: number,
   advanceToM: number | undefined,
+  holdGun: boolean,
 ): AuthoritativePlayerInput {
   const separationM = Math.hypot(
     target.state.pos.x - shooter.state.pos.x,
@@ -162,12 +174,16 @@ function fireInput(
     steer: 0,
     brake: !advancing,
     fire: true,
-    aimLocked: true,
+    // range-aim-285: the gun lays on the aim point below through the movement step's own laying (turret, hydraulic
+    // suspension, a casemate's hull), as a player's or a bot's does. Until 285 this held the lay (aimLocked: true, from
+    // the range's first commit eb6649b69e with no stated reason), so every round left at rest pitch and struck near the
+    // shooter's trunnion height.
+    aimLocked: holdGun,
     shellSlot,
     actionBits: 0,
     ...encodeAimIntent(shooter.state.pos, {
       x: target.state.pos.x,
-      y: target.state.pos.y + targetHeight(target),
+      y: target.state.pos.y + rangeAimHeight(target.spec),
       z: target.state.pos.z,
     }),
   };
@@ -206,6 +222,8 @@ export function runBalanceDuel({
   bShellSlot = 0,
   advanceToM,
   consumables = false,
+  holdGun = false,
+  onShellHit,
 }: BalanceDuelOptions): BalanceDuelReceipt {
   const alphaId = swapSides ? bId : aId;
   const bravoId = swapSides ? aId : bId;
@@ -247,10 +265,19 @@ export function runBalanceDuel({
     match.step({
       dt: SIM_DT,
       inputs: new Map([
-        ['range-alpha', withSupport(fireInput(alpha, bravo, alphaSlot, advanceToM), alpha, match.timeS, consumables)],
-        ['range-bravo', withSupport(fireInput(bravo, alpha, bravoSlot, advanceToM), bravo, match.timeS, consumables)],
+        ['range-alpha', withSupport(fireInput(alpha, bravo, alphaSlot, advanceToM, holdGun), alpha, match.timeS, consumables)],
+        ['range-bravo', withSupport(fireInput(bravo, alpha, bravoSlot, advanceToM, holdGun), bravo, match.timeS, consumables)],
       ]),
     });
+    // the observer drains the event list a server would broadcast (no step reads it), so a watched duel is the duel
+    if (onShellHit) {
+      for (const event of match.eventsForViewer('range-alpha')) {
+        if (event.type !== 'shell_hit') continue;
+        onShellHit(event, match.entityById.get(String(event.shooterId)) ?? null,
+          event.targetId == null ? null : match.entityById.get(String(event.targetId)) ?? null);
+      }
+      match.afterEventBroadcast();
+    }
   }
 
   const a = swapSides ? bravo : alpha;

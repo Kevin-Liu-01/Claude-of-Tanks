@@ -1785,6 +1785,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/equipmentPrimitives.selftest.mjs',
     'src/vehicles/fleetBalance.selftest.mjs',
     'src/vehicles/balanceMatchups.selftest.mjs',
+    // range-aim-285 (Main 2026-12-14): the balance range lays its guns; struck heights sit on the aim point, a held gun's do not
+    'src/vehicles/balanceRangeLay.selftest.mjs',
     // inherited-reds-276 (Main 2026-11-23): the S-tanks' front zoned by height, the beak's underside the wedge's
     'src/vehicles/sTankWedgeZoning.selftest.mjs',
     'src/vehicles/fleetOrder.selftest.mjs',
