@@ -107,7 +107,7 @@ for (const [id, row] of Object.entries(IDS)) {
           const r = Math.hypot(v.x, v.y);
           if (v.z > L - 0.23 && v.z < L - 0.17 && Math.abs(r - 0.064) < 0.002) brakeRing++;
           if (v.z > L - 0.17 && v.z < L - 0.05 && r > 0.055 && Math.abs(v.x) > 0.031) portLeak++;
-          if (v.z > 0.9 && v.z < L - 0.3 && Math.abs(r - 0.069) < 0.001) bandZ.push(v.z);
+          if (v.z > 0.78 && v.z < L - 0.3 && Math.abs(r - 0.069) < 0.001) bandZ.push(v.z);
         }
         bandZ.sort((a, b) => a - b);
         const bands = bandZ.filter((z, i) => i === 0 || z - bandZ[i - 1] > 0.1).length;
