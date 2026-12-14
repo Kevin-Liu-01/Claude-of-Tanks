@@ -12,13 +12,13 @@
 // ledge, the front raked down along the glacis, the skirt's hem at mid-wheel (the lower wheels and the track show) and
 // its flared outer face the 3.9 m width. Six evenly pitched road wheels, the sprocket at the front, the return run
 // covered.
-// Turret: the "double-asymmetrical" unmanned turret: a low wide slab-sided body standing LEFT of the ring with the
+// Turret: the "double-asymmetrical" unmanned turret: a low wide faceted body standing LEFT of the ring with the
 // MK30-2/ABM on its right edge (the barrel near the hull centreline) and the MG4 right of the gun; the gunner's
 // armoured sight front left, the commander's PERI head on the roof, the twin Spike-LR (MELLS) box on the left flank
 // (it elevates with the gun), four-tube smoke groups on the rear corners, MUSS sensors on the roof corners.
 import { weaponAssembly } from './weaponStock.ts';
 import * as THREE from 'three';
-import { KIT, FITTINGS } from './kit.ts';
+import { KIT, FITTINGS, orientedSlab } from './kit.ts';
 import { sectionSolid, type SectionPoint } from './sectionSolid.ts';
 import { openTube } from './europeSourcePrimitives.ts';
 import { mount } from './fittingMount.ts';
@@ -32,6 +32,8 @@ const { box, cylX, cylY, cylZ, xform } = KIT;
 export const SPZ_PUMA_HULL = Object.freeze({
   bowZ: 3.72, faceZ: 3.78, sternZ: -3.62, belly: 0.48, tubHalfW: 1.00,
   sideX: 1.66, sponsonY: 1.40, roofY: 2.10, roofEdgeX: 1.56,
+  // the body's roof stops at 2.02 (the combat hull roof, docs/geometry-gate/sim-floors.json); the deck plate over it
+  coreRoofY: 2.02,
   glacisTopZ: 1.20, glacisSlope: 0.278, noseY: 1.40,
   // level C armour: the flank panel x 1.66..1.88 from the 1.42 ledge to 2.04; the skirt x 1.70..1.915 (1.94 at its hem)
   panelOutX: 1.88, ledgeY: 1.42, panelTopY: 2.04,
@@ -62,7 +64,7 @@ const PUMA_GEAR = Object.freeze({
 
 // ------------------------------------------------------------------------------------------------- hull
 function hullRing(z: number, belly: number): SectionPoint[] {
-  const roof = Math.min(H.roofY, glacisY(z));
+  const roof = Math.min(H.coreRoofY, glacisY(z));
   const spon = Math.min(Math.max(sponsonY(z), belly + 0.03), roof - 0.06);
   const edge = Math.max(spon + 0.02, roof - 0.07);
   const half: SectionPoint[] = [[H.tubHalfW, belly], [H.tubHalfW, spon], [H.sideX, spon], [H.sideX, edge],
@@ -86,6 +88,14 @@ function addHullCore(P: TankBuilderPort): void {
     st(3.30, 0.99),
     st(H.bowZ, 1.25),
   ], { sideQuadDiagonal: 'convex' }));
+  // the deck plate over the body's roof, its front edge running down the glacis to the 2.02 roof line (a thin slab:
+  // the combat hull roof stays the body's, as the old build's crown plates left it)
+  const zFlush = H.glacisTopZ + (H.roofY - H.coreRoofY) / H.glacisSlope;
+  P.add('hull', orientedSlab(
+    [-H.roofEdgeX, H.coreRoofY - 0.01, H.sternZ], [H.roofEdgeX, H.coreRoofY - 0.01, H.sternZ],
+    [H.roofEdgeX, H.coreRoofY - 0.01, zFlush], [-H.roofEdgeX, H.coreRoofY - 0.01, zFlush],
+    [-H.roofEdgeX + 0.05, H.roofY, H.sternZ], [H.roofEdgeX - 0.05, H.roofY, H.sternZ],
+    [H.roofEdgeX - 0.05, H.roofY, H.glacisTopZ], [-H.roofEdgeX + 0.05, H.roofY, H.glacisTopZ]));
   // the nose plate under the glacis lip between the tracks, with its two towing eyes
   P.add('hull', box(2.00, 0.18, 0.06), 0, 1.31, H.faceZ - 0.03);
   for (const side of [-1, 1]) {
@@ -121,7 +131,8 @@ function addLevelCArmour(P: TankBuilderPort): void {
   const SKIRTS: ReadonlyArray<readonly [number, number]> = [[-3.50, -1.82], [-1.80, -0.12], [-0.10, 1.58], [1.60, 3.42]];
   const skirtHem = (z: number) => (z > 2.72 ? H.hemY + (z - 2.72) / 0.70 * (H.ledgeY - 0.08 - H.hemY) : H.hemY);
   for (const side of [-1, 1]) {
-    const add = (g: THREE.BufferGeometry) => P.addExternalArmor('hull', side < 0 ? mirrorX(g) : g);
+    // structural 'hull' stock, as the old modules were: the combat hull box keeps its 3.9 m width
+    const add = (g: THREE.BufferGeometry) => P.add('hull', side < 0 ? mirrorX(g) : g);
     for (const [z0, z1] of PANELS) {
       const zs = [z0, ...[1.42, 2.30, 3.00].filter((z) => z > z0 + 0.05 && z < z1 - 0.05), z1];
       add(flankPlate(zs.map((z) => [z, H.ledgeY, panelTop(z)] as const), H.sideX - 0.02, H.panelOutX, H.panelOutX - 0.02));
@@ -215,54 +226,84 @@ function addStern(P: TankBuilderPort): void {
 
 // ------------------------------------------------------------------------------------------------ turret
 // Turret-local frame: the ring plane at the spec's turret pivot (x 0.15, y 2.03, z -1.374 in the hull), +Z forward.
-// The body stands left (+X) of the ring: x -0.56..0.96, the gun at x -0.065 on its right half.
-const T = Object.freeze({ cx: 0.20, hwFloor: 0.74, hwKnee: 0.76, hwRoof: 0.70, floor: 0.08, knee: 0.36, roof: 0.92 });
+// The body stands left (+X) of the ring, the gun at x -0.065 on its right. Plan: chamfered rear corners, full width
+// x -0.56..0.96 over the ring, the left cheek running forward to a nose at z 0.92 and the right front cut back into the
+// notch the cradle sits in. Section: an undercut lower band, the side's knee at 0.32, a tumblehome face up to the
+// shoulder and a bevelled roof edge; the roof (0.78, a low turret) is flat back from z 0.20 and the front plate rakes
+// down to the nose.
+const T = Object.freeze({
+  cx: 0.20, right: -0.56, left: 0.96, floor: 0.08, knee: 0.32, roof: 0.78,
+  roofBreakZ: 0.20, noseZ: 0.92, noseRoof: 0.40, undercut: 0.07, tumble: 0.03, bevel: 0.11, bevelH: 0.14,
+});
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * Math.min(1, Math.max(0, t));
+/** The body's right (-X) edge at the knee: full back of z -0.10, cut back into the gun notch toward the nose. */
+const turretRight = (z: number): number => (z <= 0.40 ? lerp(T.right, -0.20, (z + 0.10) / 0.50) : lerp(-0.20, 0.16, (z - 0.40) / 0.52));
+/** The body's left (+X) edge at the knee: full back of z 0.30, the cheek narrowing to the nose. */
+const turretLeft = (z: number): number => lerp(T.left, 0.66, (z - 0.30) / 0.62);
+const turretRoof = (z: number): number => lerp(T.roof, T.noseRoof, (z - T.roofBreakZ) / (T.noseZ - T.roofBreakZ));
 
-function turretRing(floor: number, knee: number, roof: number, scale = 1): SectionPoint[] {
-  const f = T.hwFloor * scale, k = T.hwKnee * scale, r = T.hwRoof * scale;
-  return [[T.cx - f, floor], [T.cx + f, floor], [T.cx + k, knee], [T.cx + r, roof], [T.cx - r, roof], [T.cx - k, knee]];
+function turretRing(z: number, floor: number = T.floor, roofDrop = 0, inset = 0): SectionPoint[] {
+  const xr = turretRight(z) + inset, xl = turretLeft(z) - inset;
+  const roof = turretRoof(z) - roofDrop, shoulder = roof - T.bevelH;
+  const knee = Math.min(T.knee, shoulder - 0.06);
+  const fl = Math.min(Math.max(floor, lerp(T.floor, 0.16, (z - 0.50) / 0.42)), knee - 0.05);
+  return [[xr + T.undercut, fl], [xl - T.undercut, fl], [xl, knee], [xl - T.tumble, shoulder], [xl - T.tumble - T.bevel, roof],
+    [xr + T.tumble + T.bevel, roof], [xr + T.tumble, shoulder], [xr, knee]];
+}
+
+/** A level C add-on module stood off the flank (a shadow gap at its inner edge), following the tumblehome. */
+function flankModule(P: TankBuilderPort, side: 1 | -1, z0: number, z1: number): void {
+  const e = side > 0 ? turretLeft(z0) : turretRight(z0);
+  const x = (d: number): number => e + side * d;
+  const inB: SectionPoint = [x(0.025), 0.14], outB: SectionPoint = [x(0.085), 0.16];
+  const outT: SectionPoint = [x(0.055), 0.56], inT: SectionPoint = [x(-0.005), 0.56];
+  const ring = side > 0 ? [inB, outB, outT, inT] : [outB, inB, inT, outT];
+  P.add('turret', sectionSolid([{ z: z0, ring }, { z: z1, ring }]));
+  if (P.q !== false) for (let z = z0 + 0.10; z < z1 - 0.05; z += 0.22) {
+    P.add('turretDetail', cylX(0.020, 0.016, 6), x(0.060), 0.50, z);
+    P.add('turretDetail', cylX(0.020, 0.016, 6), x(0.081), 0.22, z);
+  }
 }
 
 function addTurretBody(P: TankBuilderPort): void {
   P.turretG.userData.turretSeatKeepR = 0.74;
   P.add('turret', cylY(0.58, 0.64, 0.16, 22), 0, 0.04, 0);                               // ring collar on the deck
   P.add('turret', sectionSolid([
-    { z: -1.24, ring: turretRing(0.30, 0.44, 0.90, 0.97) },     // rear face, slightly raked
-    { z: -0.94, ring: turretRing(0.24, 0.40, T.roof) },          // the bustle floor clears the deck behind the ring
-    { z: -0.90, ring: turretRing(T.floor, T.knee, T.roof) },
-    { z: 0.36, ring: turretRing(T.floor, T.knee, T.roof) },      // the roof's front edge
-    { z: 0.68, ring: turretRing(T.floor, 0.20, 0.30, 0.98) },   // the raked front's lower lip
+    { z: -1.26, ring: turretRing(-1.26, 0.30, 0.03, 0.06) },   // rear face, its corners chamfered
+    { z: -1.12, ring: turretRing(-1.12, 0.26) },                 // the bustle's undercut floor
+    { z: -0.96, ring: turretRing(-0.96, 0.24) },
+    { z: -0.90, ring: turretRing(-0.90) },                       // the body over the ring
+    ...[-0.10, 0.20, 0.30, 0.40, 0.56, 0.74, 0.92].map((z) => ({ z, ring: turretRing(z) })),
   ], { sideQuadDiagonal: 'convex' }));
-  P.turretG.userData.spzPumaTurretReceipt = Object.freeze({ revision: 'spz-puma-284-r1', ...T });
-  // level C add-on plates bolted to the right flank and the left flank behind the launcher
-  P.add('turret', box(0.06, 0.44, 1.30), T.cx - T.hwKnee - 0.03, 0.54, -0.30);
-  P.add('turret', box(0.06, 0.44, 0.62), T.cx + T.hwKnee + 0.03, 0.54, -0.86);
-  if (P.q !== false) for (let i = 0; i < 6; i++) {
-    P.add('turretDetail', cylX(0.020, 0.016, 6), T.cx - T.hwKnee - 0.065, 0.70, -0.88 + i * 0.23);
-    if (i < 3) P.add('turretDetail', cylX(0.020, 0.016, 6), T.cx + T.hwKnee + 0.065, 0.70, -1.08 + i * 0.22);
-  }
+  P.turretG.userData.spzPumaTurretReceipt = Object.freeze({ revision: 'spz-puma-284-r2', ...T });
+  // level C add-on modules: the right flank and the left flank behind the launcher
+  flankModule(P, -1, -0.86, -0.16);
+  flankModule(P, 1, -0.86, -0.36);
+  // the bustle stowage box on the rear face and its lid line
+  P.add('turretDetail', box(1.04, 0.28, 0.14), T.cx, 0.52, -1.33);
+  P.add('turretDark', box(1.00, 0.012, 0.15), T.cx, 0.63, -1.33);
   // roof: the access panel seams, a grab rail along the right edge
   P.add('turretDark', box(0.60, 0.012, 0.50), 0.36, T.roof + 0.004, -0.62);
-  P.add('turretDetail', box(0.025, 0.025, 0.86), -0.40, T.roof + 0.02, -0.42);
+  P.add('turretDetail', box(0.025, 0.025, 0.60), -0.32, T.roof + 0.02, -0.56);
 }
 
 function addSensors(P: TankBuilderPort): void {
   // the gunner's armoured sight (WAO) front left on the roof, its window facing forward
   P.addEquipment('turret', sectionSolid([
-    { z: -0.14, ring: [[0.44, T.roof - 0.02], [0.82, T.roof - 0.02], [0.82, T.roof + 0.28], [0.44, T.roof + 0.28]] },
-    { z: 0.20, ring: [[0.44, T.roof - 0.02], [0.82, T.roof - 0.02], [0.82, T.roof + 0.28], [0.44, T.roof + 0.28]] },
-    { z: 0.30, ring: [[0.45, T.roof - 0.02], [0.81, T.roof - 0.02], [0.81, T.roof + 0.20], [0.45, T.roof + 0.20]] },
+    { z: -0.24, ring: [[0.44, T.roof - 0.02], [0.82, T.roof - 0.02], [0.82, T.roof + 0.28], [0.44, T.roof + 0.28]] },
+    { z: 0.10, ring: [[0.44, T.roof - 0.02], [0.82, T.roof - 0.02], [0.82, T.roof + 0.28], [0.44, T.roof + 0.28]] },
+    { z: 0.20, ring: [[0.45, T.roof - 0.02], [0.81, T.roof - 0.02], [0.81, T.roof + 0.20], [0.45, T.roof + 0.20]] },
   ]));
-  P.addEquipment('turretDark', box(0.28, 0.13, 0.02), 0.63, T.roof + 0.10, 0.305);
-  P.addEquipment('turretGlass', box(0.22, 0.08, 0.012), 0.63, T.roof + 0.10, 0.318);
+  P.addEquipment('turretDark', box(0.28, 0.13, 0.02), 0.63, T.roof + 0.10, 0.205);
+  P.addEquipment('turretGlass', box(0.22, 0.08, 0.012), 0.63, T.roof + 0.10, 0.218);
   // the commander's PERI: a short armoured drum and the head (top 3.60 m, the spec's height datum)
-  P.addEquipment('turret', cylY(0.17, 0.19, 0.27, 18), 0.10, T.roof + 0.125, -0.38);
+  P.addEquipment('turret', cylY(0.17, 0.19, 0.40, 18), 0.10, T.roof + 0.19, -0.38);
   P.addEquipment('turret', box(0.34, 0.40, 0.36), 0.10, 1.37, -0.38);
   P.addEquipment('turretDark', box(0.26, 0.14, 0.02), 0.10, 1.40, -0.195);
   P.addEquipment('turretGlass', box(0.21, 0.09, 0.012), 0.10, 1.40, -0.183);
   P.addEquipment('turretDetail', box(0.36, 0.03, 0.12), 0.10, 1.545, -0.25);              // window hood
-  // MUSS: laser/IR warning heads on the four roof corners and the jammer on the rear roof
-  for (const [mx, mz] of [[-0.44, 0.28], [0.84, 0.28], [-0.44, -1.08], [0.84, -1.08]] as const) {
+  // MUSS: laser/IR warning heads on the roof (two forward, two on the rear corners) and the jammer on the rear roof
+  for (const [mx, mz] of [[-0.30, -0.08], [0.30, 0.14], [-0.34, -1.02], [0.74, -1.02]] as const) {
     P.add('turretDetail', cylY(0.05, 0.055, 0.09, 10), mx, T.roof + 0.035, mz);
     P.add('turretDark', cylY(0.044, 0.044, 0.02, 10), mx, T.roof + 0.09, mz);
   }
@@ -270,10 +311,10 @@ function addSensors(P: TankBuilderPort): void {
   P.addEquipment('turretDark', cylY(0.085, 0.085, 0.05, 12), 0.50, T.roof + 0.15, -0.98);
   // four-tube smoke groups on the rear corners, firing out and forward
   for (const side of [-1, 1]) {
-    const x = side < 0 ? T.cx - T.hwKnee - 0.04 : T.cx + T.hwKnee + 0.04;
-    P.add('turretDetail', box(0.08, 0.20, 0.30), x, 0.66, -1.02);
+    const x = side < 0 ? turretRight(-1.02) - 0.04 : turretLeft(-1.02) + 0.04;
+    P.add('turretDetail', box(0.08, 0.20, 0.30), x, 0.52, -1.02);
     mount(P, 'turret', FITTINGS.smokeBank({ mats: P.mats, count: 4, r: 0.036, len: 0.22, pitch: -0.40,
-      splay: side * 1.15, spacing: 0.085, seed: 5330 + side }), x + side * 0.06, 0.76, -1.02);
+      splay: side * 1.15, spacing: 0.085, seed: 5330 + side }), x + side * 0.06, 0.62, -1.02);
   }
   // radio whips on the bustle roof
   for (const [x, h, seed] of [[-0.18, 0.45, 5341], [0.62, 0.40, 5342]] as const) {
@@ -295,20 +336,46 @@ function addMells(P: TankBuilderPort): void {
   });
 }
 
+// The gun mount (turret frame): the MK30-2 sits in an armoured housing growing out of the body's right front, its
+// trunnion drum on the elevation axis (turret x -0.065, y 0.52, z 0.55) showing through the housing's front face, the
+// mantlet and the coax coming out of it and the trunnion boss bolted to its outer face.
+const GUN_PIVOT = Object.freeze({ x: -0.065, y: 0.52, z: 0.55 });
+function gunHousingRing(top: number, xr = -0.44, floor = 0.22): SectionPoint[] {
+  const xl = 0.00;                                                        // inside the body
+  return [[xr + 0.04, floor], [xl, floor], [xl, top], [xr + 0.10, top], [xr, top - 0.10], [xr, floor + 0.08]];
+}
+function addGunMount(P: TankBuilderPort): void {
+  const { y, z } = GUN_PIVOT;
+  P.add('turret', sectionSolid([
+    { z: 0.00, ring: gunHousingRing(0.74) },
+    { z: 0.60, ring: gunHousingRing(0.69) },
+    { z: 0.68, ring: gunHousingRing(0.66, -0.42, 0.24) },                 // the front face's bevelled edge
+  ], { sideQuadDiagonal: 'convex' }));
+  P.add('turretDark', box(0.30, 0.36, 0.01), GUN_PIVOT.x - 0.02, y, 0.684);         // the elevation slot behind the mantlet
+  P.add('turretDetail', cylX(0.10, 0.05, 16), -0.455, y, z);                          // trunnion boss
+  P.add('turretDark', cylX(0.05, 0.054, 12), -0.455, y, z);
+  if (P.q !== false) for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    P.add('turretDetail', cylX(0.016, 0.014, 6), -0.44, y + Math.sin(a) * 0.14, z + Math.cos(a) * 0.14);
+  }
+}
+
 function addGun(P: TankBuilderPort): void {
-  // gun frame: the cradle and mantlet block in the turret's right front, the MK30-2 tube, the ABM programming coil
-  P.addGunExtra(box(0.26, 0.28, 0.46), 0, -0.01, 0.02);                        // cradle
-  P.addGunExtra(box(0.40, 0.34, 0.07), -0.04, -0.02, 0.22);                    // mantlet shield over the slot
+  // gun frame (origin on the trunnion axis): the drum turning in the mount, the mantlet block joining it to the cast
+  // collar, the recoil sleeve, the MK30-2 tube, the ABM programming coil and brake
+  P.addGunExtra(cylX(0.15, 0.40, 22), -0.02, 0, 0);                            // trunnion drum, its left half in the body
+  P.addGunExtra(box(0.26, 0.24, 0.16), -0.02, 0, 0.17);                        // mantlet block, drum to collar
   P.addGunExtra(cylZ(0.085, 0.26, 16), 0, 0, 0.38);                            // cast collar
   P.addGunExtra(cylZ(0.052, 0.62, 14, 0.06), 0, 0, 0.82);                      // recoil sleeve
   P.add('gun', cylZ(0.031, 1.74, 20), 0, 0, 2.00);                             // tube 1.13..2.87
   openTube(P, 0.050, 2.86, 3.29, 0.017, { shadowedBore: true });              // the ABM coil and brake, the muzzle
   if (P.q !== false) for (const z of [3.06, 3.18]) P.add('gunDark', xform(KIT.torus(0.051, 0.006, 6, 16), 0, 0, 0, Math.PI / 2, 0, 0), 0, 0, z);
-  // the coaxial MG4 on the gun's right, through its own port in the shield
+  // the coaxial MG4 on the gun's right: its armoured housing on the drum's right end, firing through its own port
+  P.addGunExtra(box(0.11, 0.13, 0.40), -0.20, -0.06, 0.18);
   const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', scale: 0.55, tone: 'dark', elev: 0.0, ammo: false, seed: 21 });
-  mg.position.set(-0.24, -0.30, -0.10);
+  mg.position.set(-0.20, -0.28, -0.04);
   P.gunG.add(mg);
-  P.add('gunDark', cylZ(0.024, 0.03, 10), -0.24, -0.08, 0.265);
+  P.add('gunDark', cylZ(0.024, 0.03, 10), -0.20, -0.06, 0.395);
 }
 
 /** The SPz Puma (Kevin's order 2026-12-13). */
@@ -326,7 +393,8 @@ export function buildSpzPuma(P: TankBuilderPort): void {
   addTurretBody(P);
   addSensors(P);
   addMells(P);
+  addGunMount(P);
   addGun(P);
   P.topY = 1.52;
-  P.additionalShadowSources = { hull: ['hullExternalArmor', 'hullHatch'] };
+  P.additionalShadowSources = { hull: ['hullHatch'] };
 }

@@ -34,7 +34,6 @@ import { jerrycanParts } from '../accessoryKits.ts';
 import { buildTerminatorT90Station } from './bmptT90Station.ts';
 
 type Vec3Tuple = [number, number, number];
-type VehicleAssemblyOwner = 'hull' | 'turret';
 type EraPut = (...transform: number[]) => void;
 
 interface SideArmorOptions {
