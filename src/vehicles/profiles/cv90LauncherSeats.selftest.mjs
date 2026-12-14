@@ -8,7 +8,7 @@
 //   face), and no mouth may lie inside the armour (the Mk IV arrays'
 //   mouths sat up to 18 cm inside its lower shell, the -X array's shown only as dark discs in the shoulder roof).
 // Canisters are the drawn launch sockets (smokeSocketsFor) with the radius and length of the tube wall drawn round each
-// socket's axis. Negative controls on the Mk IV: its cradle face set back on the nose plane, and its +X array sunk 150 mm
+// socket's axis. Negative controls on the Mk IV: its cradle face moved onto the nose plane, and its +X array sunk 150 mm
 // down its bores (its mouths under its seat, as the -X mouths were under the shoulder roof), both caught.
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -150,16 +150,22 @@ for (const id of (process.env.CV90_SEATS_IDS ?? IDS.join(',')).split(',')) for (
     .map((row) => `mouth ${fmt(row.c.mouth)}${row.buried ? ' BURIED' : ''}: ${row.visible.length} visible crossings from ${(Math.min(...row.visible.map((v) => v.s), Infinity) * 1000).toFixed(0)} mm behind the mouth`);
   const msg = [...shown.map((s) => `COPLANAR ${s}`), ...cut.map((s) => `CUT ${s}`)];
   if (msg.length) { failures.push(`${at}:\n  ${msg.join('\n  ')}`); if (process.env.CV90_SEATS_VERBOSE) console.log(`  ${msg.join('\n  ')}`); }
+  // CV90_SEATS_VERBOSE also prints where each cut canister's crossings are (turret frame, mm behind the mouth)
+  if (process.env.CV90_SEATS_VERBOSE) for (const row of rows) if (row.visible.length) console.log(`    ${fmt(row.c.mouth)} len ${(row.c.len * 1000).toFixed(0)}: `
+    + row.visible.map((v) => `${(v.s * 1000).toFixed(0)}@${fmt(v.at)}`).join(' '));
   console.log(`${at}: ${rows.length} canisters (r ${[...new Set(rows.map((r) => (r.c.r * 1000).toFixed(0)))].join('/')} mm), `
     + `${cut.length} cut by the turret, gun/turret coplanar ${zf.length ? shown.join('; ') : 'none'}${msg.length ? ' FAIL' : ' PASS'}`);
 
-  // negative controls on the Mk IV's own build: the cradle face back on the nose plane, the +X array moved into armour
+  // negative controls on the Mk IV's own build: the cradle face on the nose plane, the +X array moved into armour
   if (id === 'cv90_mk4' && quality === 'high') {
+    // the cradle moved so its front face stands on the turret's nose plane (the turret shell's foremost face)
     const cradle = census.gun.find((p) => p.bucket === 'gunMount');
-    const back = { ...cradle, tri: Float64Array.from(cradle.tri), box: cradle.box.clone().translate(new THREE.Vector3(0, 0, -.03)), gun: true };
-    for (let i = 2; i < back.tri.length; i += 3) back.tri[i] -= .03;
+    const nose = Math.max(...census.turret.filter((p) => p.bucket === 'turret').map((p) => p.box.max.z)), dz = nose - cradle.box.max.z;
+    assert.ok(dz < 1e-6 && dz > -.05, `negative control: the cradle's front face ${(-dz * 1000).toFixed(0)} mm proud of the nose`);
+    const back = { ...cradle, tri: Float64Array.from(cradle.tri), box: cradle.box.clone().translate(new THREE.Vector3(0, 0, dz)), gun: true };
+    for (let i = 2; i < back.tri.length; i += 3) back.tri[i] += dz;
     const z = zFightCensus([...census.turret, back], { involve: (p) => p === back, minArea: MAX_COPLANAR_M2 }).reduce((s, q) => s + q.visible, 0);
-    assert.ok(z > .04, `negative control: the cradle face set back on the nose plane shows ${(z * 1e4).toFixed(1)} cm2 on the nose cap`);
+    assert.ok(z > .04, `negative control: the cradle face on the nose plane shows ${(z * 1e4).toFixed(1)} cm2 on the nose cap`);
     const sunk = census.sockets.filter((c) => c.mouth[0] > 0).map((c) => ({ ...c, mouth: c.mouth.map((v, k) => v - c.axis[k] * .15) }));
     const moved = judge({ ...census, sockets: sunk }).rows.filter((row) => row.visible.length || row.buried).length;
     assert.equal(moved, sunk.length, `negative control: the +X array sunk 150 mm has ${moved}/${sunk.length} canisters cut`);

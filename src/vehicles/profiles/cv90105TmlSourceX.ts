@@ -114,8 +114,9 @@ function buildTmlTurretArmor(P: TankBuilderPort, py: number, pz: number): void {
   P.add('turret',armorLoft(TML_TURRET_ROWS,py,pz));
   for(const side of [-1,1]) {
     // Front-corner smoke dischargers: two stacked pairs on each cut corner, as in the photographs.
-    for(const [y,inset] of [[1.90,.05],[2.02,.05]] as const)
-      P.snapGroup(`tml-front-smoke-${side}-${y}`,()=>smokeBank(P,side,tmlSlab(.50,y).x+inset,y-.08,.50,2),{reachM:.04});
+    for(const [y,inset] of [[1.90,.05],[2.02,.075]] as const)
+      P.snapGroup(`tml-front-smoke-${side}-${y}`,()=>smokeBank(P,side,tmlSlab(.50,y).x+inset,y-.08,.50,2,
+        {yaw:side*Math.atan((tmlSlab(.66,y-.08).x-tmlSlab(.34,y-.08).x)/.32),length:.18}),{reachM:.04});
     P.snapGroup(`tml-rear-smoke-${side}`,()=>smokeBank(P,side,.94,2.23,-2.02,3),{reachM:.04}); // 2026-10-19 (owner float sweep): the left bank stood 29 mm off
     // Stowage boxes and their straps lie on the leaning side slab.
     for(const z of [-1.57,-1.03,-.48]) {

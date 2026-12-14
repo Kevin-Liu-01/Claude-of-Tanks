@@ -119,21 +119,29 @@ export function opticFrame(P: TankBuilderPort, x: number, y: number, z: number,
 }
 
 export function smokeBank(P: TankBuilderPort, side: number, x: number, y: number,
-  z: number, count: number): void {
-  turretEquipment(P, 'turretDetail', KIT.box(.14, .16, count * .12 + .08), side * x, y, z);
+  z: number, count: number, { yaw = 0, length = .24 }: { yaw?: number; length?: number } = {}): void {
+  // `yaw` (2026-12-14, cv90-clipping-284) turns the bracket and its row of cups about the bracket's centre, for a bank
+  // that stands on a cut corner rather than on a face parallel to the hull axis; the cups keep their aim. `length` is
+  // each cup's, for a bank whose cups would run their backs into a leaning wall. The defaults are the authored bank,
+  // placed exactly as before.
+  const place = (dx: number, dz: number): [number, number] => yaw === 0 ? [side * (x + dx), z + dz]
+    : [side * x + side * dx * Math.cos(yaw) + dz * Math.sin(yaw), z - side * dx * Math.sin(yaw) + dz * Math.cos(yaw)];
+  const [bx, bz] = place(0, 0);
+  turretEquipment(P, 'turretDetail', KIT.box(.14, .16, count * .12 + .08), bx, y, bz, 0, yaw, 0);
   // 2026-10-11 (fleet-weapons lane, round 4; waves 345-392's critics on the Sabra: the banks are "plain pale cream
   // cylinders with no dark bores, rails or mounts ... like rows of chalk sticks"): each discharger is a painted cup with a
   // 30 mm recessed mouth and its dark grenade face a millimetre off the recess floor, the cups seated in a dark cradle
   // rail on the bracket's top; the face was a disc floating a centimetre off the tube's axis.
-  turretEquipment(P, 'turretDark', KIT.box(.10, .012, count * .12 + .06), side * (x + .02), y + .086, z);
-  const n = P.q ? 14 : 8, length = .24, recess = .03;
+  const [rx, rz] = place(.02, 0);
+  turretEquipment(P, 'turretDark', KIT.box(.10, .012, count * .12 + .06), rx, y + .086, rz, 0, yaw, 0);
+  const n = P.q ? 14 : 8, recess = .03;
   const aim = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-.6, side * .55, 0, 'XYZ'));
   for (let i = 0; i < count; i++) {
-    const cz = z + (i - (count - 1) / 2) * .12;
+    const [cx, cz] = place(.04, (i - (count - 1) / 2) * .12);
     const cup = markSmokeTube(blindCup(.05, .039, length, recess, n)).applyMatrix4(aim);
-    turretEquipment(P, 'turretDetail', cup, side * (x + .04), y + .08, cz);
+    turretEquipment(P, 'turretDetail', cup, cx, y + .08, cz);
     const face = KIT.cylZ(.038, .004, n).translate(0, 0, length / 2 - recess + .003).applyMatrix4(aim);
-    turretEquipment(P, 'turretDark', face, side * (x + .04), y + .08, cz);
+    turretEquipment(P, 'turretDark', face, cx, y + .08, cz);
   }
 }
 

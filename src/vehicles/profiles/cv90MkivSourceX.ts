@@ -236,8 +236,9 @@ const CV90_MKIV_SMOKE_SEAT_INSET_M=.004;
  *  arrays stand: their measured mouths sat up to 18 cm inside it (the -X array's under the shoulder roof, shown only as
  *  dark discs in it), and every tube's skin was cut by the shell, the +X mouths themselves at the top row. Moving the
  *  arrays out instead took at least 11 cm (+X) and 28 cm (-X) in any direction, and the -X move swept past the raised
- *  troop roof. Each corner keeps the shell behind a plane 4 mm over its plate's back face and inboard of a wall clear of
- *  the gun cradle; the seat face carries the plate and the tubes stand out of it. Each cut face is capped (clipStock). */
+ *  troop roof. Under each plate (the -X corner's two, stepped) the shell keeps behind a plane 4 mm over the plate's back
+ *  face and inboard of a wall clear of the gun cradle; the seat face carries the plate and the tubes stand out of it,
+ *  each ending 5 mm inside its plate. Each cut face is capped (clipStock). */
 function cv90MkivSeatedShell(px: number, py: number, pz: number): THREE.BufferGeometry[] {
   let pieces=[armorLoft(CV90_MKIV_TURRET_STATIONS,py,pz)];
   for(const plate of CV90_MKIV_SMOKE_ARRAYS) {
