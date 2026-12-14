@@ -2,7 +2,7 @@
 // Round 31/32 (owner 2026-09-20/21): every distinct authored paint in the fleet as a reusable catalog entry, named for
 // its nation and pattern (never a vehicle); recipes that already exist as a named Signature / Service / national preset
 // are not repeated, and scale / patch / cell knobs never split one paint into two.
-// 70 entries over 154 vehicles.
+// 72 entries over 156 vehicles.
 
 export const AUTHORED_PAINT_IDS = Object.freeze([
   'paint_amx40',
@@ -66,6 +66,8 @@ export const AUTHORED_PAINT_IDS = Object.freeze([
   'paint_t90ms',
   'paint_tamoyo1',
   'paint_tamoyo3',
+  'paint_ttd_120',
+  'paint_ttd_140',
   'paint_tunguska_m',
   'paint_type10',
   'paint_type10_dozer',
@@ -154,6 +156,8 @@ export const AUTHORED_PAINT_ENTRIES: readonly AuthoredPaintEntry[] = Object.free
   {id: 'paint_t90ms',lead: 't90ms_2011',sourceTankIds: ['t90ms_2011','t90ms_tagil'],nation: 'USSR/Russia',label: 'Russian Plain Brown',tags: ['ru','woodland','geometric','signature'],visual: {scheme: 'solid',base: '#6a6047',weather: '#75694e',patches: []}},
   {id: 'paint_tamoyo1',lead: 'tamoyo1',sourceTankIds: ['tamoyo1'],nation: 'Brazil',label: 'Brazilian Three-Tone Woodland',tags: ['woodland','organic','signature'],visual: {scheme: 'nato',base: '#454d31',weather: '#515a3c',patches: ['#70502e','#634528'],camoScale: 0.42,patchK: 1.7}},
   {id: 'paint_tamoyo3',lead: 'tamoyo3',sourceTankIds: ['tamoyo3'],nation: 'Brazil',label: 'Brazilian Blotch Woodland IV',tags: ['woodland','organic','signature'],visual: {scheme: 'blotch',base: '#3b4231',weather: '#444b36',patches: ['#6a4a2c'],camoScale: 0.48,patchK: 2.2}},
+  {id: 'paint_ttd_120',lead: 'ttd_120',sourceTankIds: ['ttd_120'],nation: 'South Africa',label: 'SANDF Woodland Desert II',tags: ['desert','organic','signature'],visual: {scheme: 'woodland',base: '#a6916a',weather: '#b29f78',patches: ['#56613e','#74553a','#2d2b25'],camoScale: 0.62,patchK: 1.4}},
+  {id: 'paint_ttd_140',lead: 'ttd_140',sourceTankIds: ['ttd_140'],nation: 'South Africa',label: 'SANDF Disruptive Desert II',tags: ['desert','organic','signature'],visual: {scheme: 'merdc',base: '#a89366',weather: '#b49f74',patches: ['#6a5838','#cdb88e','#55603d'],camoScale: 0.62,patchK: 1.25}},
   {id: 'paint_tunguska_m',lead: 'tunguska_m',sourceTankIds: ['tunguska_m'],nation: 'Russia',label: 'Russian Three-Tone Woodland',tags: ['ru','woodland','organic','signature'],visual: {scheme: 'nato',base: '#5a5d3b',weather: '#6b6d4a',patches: ['#a59e7f','#2f3329'],camoScale: 0.9,patchK: 1.2}},
   {id: 'paint_type10',lead: 'type10_tk_x',sourceTankIds: ['type10_tk_x'],nation: 'Japan',label: 'JGSDF Bands Urban',tags: ['jp','urban','stripes','signature'],visual: {scheme: 'stripes',base: '#8c8f87',weather: '#999b92',patches: ['#a8987a','#6d7866'],camoScale: 0.55}},
   {id: 'paint_type10_dozer',lead: 'type10_dozer',sourceTankIds: ['type10_dozer'],nation: 'Japan',label: 'JGSDF Bands Woodland II',tags: ['jp','woodland','stripes','signature'],visual: {scheme: 'stripes',base: '#383c2b',weather: '#444838',patches: ['#4a3a29','#262b1f'],camoScale: 0.5}},

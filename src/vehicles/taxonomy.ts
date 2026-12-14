@@ -75,6 +75,8 @@ const ERA_VEHICLE_IDS: Readonly<Record<VehicleEra, readonly string[]>> = Object.
     'olifant_mk2',
     // release 269: the TTD (1992)
     'ttd',
+    // south-africa-modern-285: the TTD's production standard with the 120 mm GT6 and its 140 mm step (paper, 1990s)
+    'ttd_120', 'ttd_140',
     // release 269: the Australian M113AS4 (2007), the AS21 Redback (2027) and the Abrams (the M1A1 AIM SA 2007, the M1A2
     // SEPv3 2024)
     'm113as4', 'redback', 'm1a1_aim_sa_aus', 'm1a2_sepv3_aus',
