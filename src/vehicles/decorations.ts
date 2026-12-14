@@ -59,6 +59,8 @@ import { resolveTankId, tankSeedId } from './tankIdAliases.ts';
 import {NATIONAL_MODERNIZATION_IDS} from './nationalModernizationConfig.ts';
 import { MISSION_DOCK_SEATS } from '../sim/missionDockSeats.generated.ts';
 import { DOCK_KEEP_OUT_CLEAR, LIVED_IN_RACKS, M1A1_BUSTLE_RACK, missionDockKeepOutBoxes, TEJAS_BUSTLE_RACK } from './stowageRacks.ts';
+import { packStowage, STOWAGE_ITEMS, STOWAGE_KIT_IDS, stowageKitStyleFor, type StowageKitStyle } from './stowagePacker.ts';
+import { buildStowageKitItem } from './stowageKit.ts';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { DecorReservedBox } from './profiles/fieldChest.ts';
@@ -203,6 +205,11 @@ interface DecorKitArgs {
   links?: number;
   _W?: number;
   set?: string[];
+  /** stowkit (286): the kit's national style, the packed width and height, and the placement's own seed. */
+  style?: string;
+  wide?: number;
+  tall?: number;
+  seed?: number;
   /**
    * The fabric family of a soft load (round 5, 2026-10-08): the n-th soft load a tank dresses takes the n-th family of
    * the tank's rotation (fabricFamilyRgb), so its kit alternates light and dark goods instead of one olive.
@@ -310,6 +317,14 @@ interface DecorSlotArgs {
   x0?: number; x1?: number; z0?: number; z1?: number; edge?: number;
   /** railHang: the pack hangs behind the rails, in the trough, instead of outside them. */
   inside?: boolean;
+  /** stowAt (286): the station's yaw as given, no transit turn (a packed basket's load, spaced by its packer). */
+  exact?: boolean;
+  /**
+   * stowAt (286): the height the packer seated this load at, frame-local (its floor, or the top of what it packed under
+   * it, handles and lids included). An exact load sits there: the probes would also find the tank's own bustle wall and
+   * rails over the basket's edges, which the packer's load stands clear of.
+   */
+  packedY?: number;
 }
 
 interface DecorManifestRow {
@@ -2458,6 +2473,14 @@ export const DECOR_KITS: Record<string, DecorKitBuilder> = {
     return parts;
   },
 
+  // -- a national stowage item (lane stowage-kits-286): one placement of stowagePacker's load, at the size it packed
+  stowkit({ rng, v = 'nato-jerrycan', style = 'nato', len, wide, tall, seed = 1, nation = '', detail = 1, fabric }) {
+    const parts: DecorPartList = [];
+    buildStowageKitItem(accessoryPainter(parts, rng, detail, nation, fabric), String(v), style as StowageKitStyle,
+      equipmentPaletteForNation(nation), { len, wide, tall, seed });
+    return parts;
+  },
+
   // -- a webbing cargo net (release 269), flat on y = 0 here: the netOver slot lays it over the load it holds ------------
   cargonet({ rng, w = 1.2, len = 0.4, detail = 1, nation = '' }) {
     const parts: DecorPartList = [];
@@ -2517,6 +2540,9 @@ export const DECOR_KIT_INFO = {
   crewkit: { label: 'Crew load (ammunition cans, MRE cases, water, rolls)', eras: ['cold-war', 'modern'], variants: [
     { v: 'ammo-can-stack' }, { v: 'mre-stack' }, { v: 'water-case' }, { v: 'mat-roll' }, { v: 'sleep-system' }, { v: 'assault-pack' }] },
   cargonet: { label: 'Cargo net', eras: ['cold-war', 'modern'], variants: [{ w: 1.2, len: 0.4 }] },
+  stowkit: { label: 'National basket stowage (cans, crates, bags, rolls)', eras: ['cold-war', 'modern'], variants: [
+    { v: 'nato-jerrycan', style: 'german' }, { v: 'wood-ammo-crate', style: 'soviet' }, { v: 'm2a1-can', style: 'us' },
+    { v: 'bergen', style: 'uk' }, { v: 'tarp-roll', style: 'nato' }] },
 };
 
 /** A cargo net's node grid over w x len (release 269): a 12 cm mesh, at least three nodes a side. */
@@ -3572,6 +3598,22 @@ const LIVED_IN_ROWS: Readonly<Record<string, () => DecorManifestRow[]>> = Object
   ...bradleyTurretLoad(LIVED_IN_RACKS.m6_linebacker![0]!, [['mat-roll', 0.0], ['sleep-system', 0.5]], false)],
 });
 
+/**
+ * A basket's national load (lane stowage-kits-286, Kevin 2026-12-14: "make national versions for all of these rear basket
+ * primitives"): each of the vehicle's racks (stowageRacks.ts LIVED_IN_RACKS) packed by stowagePacker with its nation's
+ * kit, one lived-in row per item at the station the packer chose, seated in packing order (the floor first, then the bags
+ * on it, then the roll) so each rests on what is under it. The packer's seed is the vehicle's own, so the load is the
+ * same on every build, and it draws nothing from the manifest's stream.
+ */
+function stowageKitRows(spec: FleetTankSpec): DecorManifestRow[] {
+  const style = stowageKitStyleFor(spec.nation || '');
+  return (LIVED_IN_RACKS[spec.id] ?? []).flatMap((rack, i) =>
+    packStowage(rack, style, fnv1a(`${spec.id}:stowage-kit:${i}`)).map((p) => lived('stowkit',
+      { v: p.item, style, len: p.len, wide: p.wide, tall: p.tall, seed: p.seed },
+      ['stowAt', { turret: rack.frame === 'turret', floor: rack.floor, stack: p.layer > 0, exact: true, packedY: p.y, yaw: p.yaw,
+        at: [[p.x, p.z]] }])));
+}
+
 /** Resolve the manifest rows for one spec: its rows (baseDecorManifest), then its lived-in rows (release 269). */
 export function decorManifestFor(spec: FleetTankSpec, rng: Rng): DecorManifestRow[] {
   const base = baseDecorManifest(spec, rng);
@@ -3580,7 +3622,9 @@ export function decorManifestFor(spec: FleetTankSpec, rng: Rng): DecorManifestRo
   // 274 (owner 2026-11-20, "a more unique turret"): the Type 90 (B)'s flank carries its spare shoes and its rack its tarp
   // roll (profiles/type90B.ts), so its twin's turret-side tarp roll, which ran through the shoes, is not drawn
   const own = spec.id === 'type90b' ? base.filter((row) => !(row.kit === 'tarp' && row.slot[0] === 'turretSide')) : base;
-  return livedIn ? [...own, ...livedIn()] : own;
+  // 286 pilot: a kit vehicle's basket load is its national kit
+  const kit = STOWAGE_KIT_IDS.has(spec.id) ? stowageKitRows(spec) : [];
+  return [...own, ...(livedIn ? livedIn() : []), ...kit];
 }
 
 function baseDecorManifest(spec: FleetTankSpec, rng: Rng): DecorManifestRow[] {
@@ -4707,12 +4751,14 @@ const SAGGING_CARGO: ReadonlySet<string> = new Set(['long-duffel', 'large-rucksa
 const LOAD_KITS: ReadonlySet<string> = new Set(['jerry', 'rations', 'packs', 'tarp', 'camonet', 'bin', 'drums', 'wheel',
   'bucket', 'sandbags', 'log']);
 function isLoadPiece(pieceName: string): boolean {
-  return pieceName.startsWith('cargo:') || pieceName.startsWith('crewkit:') || LOAD_KITS.has(pieceName);
+  return pieceName.startsWith('cargo:') || pieceName.startsWith('crewkit:') || pieceName.startsWith('stowkit:') || LOAD_KITS.has(pieceName);
 }
 function sagsOnSupport(pieceName: string): boolean {
   if (pieceName.startsWith('cargo:')) return SAGGING_CARGO.has(pieceName.slice(6));
   // release 269: the crew's load names a crew-kit piece or a fleet cargo variant
   if (pieceName.startsWith('crewkit:')) return SAGGING_CARGO.has(pieceName.slice(8)) || CREW_KIT_SOFT.has(pieceName.slice(8));
+  // 286: a basket's bags and rolls settle onto the load under them; its cans, crates and cases stand
+  if (pieceName.startsWith('stowkit:')) return STOWAGE_ITEMS[pieceName.slice(8)]?.hard === false;
   return SAGGING_KITS.has(pieceName);
 }
 function supportedSeat(
@@ -5490,7 +5536,7 @@ function clonePartList(parts: DecorPartList): DecorPartList {
  */
 const DETAIL_KITS = new Set(['smoke', 'bin', 'tarp', 'camonet', 'log', 'packs', 'cargo', 'basket', 'tools', 'drums',
   'jerry', 'sandbags', 'rations', 'foliage', 'cupola', 'hatch', 'light', 'sight', 'exhaust', 'travelLock', 'aamg',
-  'crewkit', 'cargonet']);
+  'crewkit', 'cargonet', 'stowkit']);
 /** Working equipment among the decor kits: its draws stay resident at every range (combatVisibility.ts). */
 const FUNCTIONAL_KITS = new Set(['smoke']);
 /** How far under a load's foot a field suit's roof cloth still counts as lying on the plate the load stands on. */
@@ -7290,21 +7336,28 @@ function* decorationSteps(
         const soft = sagsOnSupport(name);
         const stations = args.at ?? [[args.x ?? 0, args.z ?? 0] as const];
         for (const [sx, sz] of stations) {
-          const yaw = (args.yaw ?? 0) + transitYaw(slotRng) * 0.5;
+          const yaw = (args.yaw ?? 0) + (args.exact ? 0 : transitYaw(slotRng) * 0.5);
           const rot = E(0, yaw, 0);
           const e = placedBox(parts, V(0, 0, 0), rot);
           const cx = sx + (e.min.x + e.max.x) / 2, cz = sz + (e.min.z + e.max.z) / 2;
           const hx = Math.max(0.03, (e.max.x - e.min.x) * 0.42), hz = Math.max(0.03, (e.max.z - e.min.z) * 0.42);
           const ys: number[] = [];
           for (const fx of [-1, 0, 1]) for (const fz of [-1, 0, 1]) ys.push(supportAt(frame, cx + fx * hx, cz + fz * hz, args));
-          if (ys.some((y) => !Number.isFinite(y))) continue;
-          const top = Math.max(...ys);
+          // (a packed load's height is its packer's: a probe past the tank's edge does not turn it away)
+          const packed = args.exact && args.packedY !== undefined;
+          if (!packed && ys.some((y) => !Number.isFinite(y))) continue;
+          const top = Math.max(...ys.filter((y) => Number.isFinite(y)), packed ? args.packedY! : -Infinity);
           const sorted = [...ys].sort((p, q) => p - q);
           // (in a rack the profile's own fill is uneven: two bearing points, the rack and the net hold the rest)
-          if (!soft && ys.filter((y) => y >= top - 0.02).length < (args.floor !== undefined ? 2 : 3)) continue;
+          if (!packed && !soft && ys.filter((y) => y >= top - 0.02).length < (args.floor !== undefined ? 2 : 3)) continue;
           // a soft load settles toward its middle support, at most SOFT_SAG_M under its highest
-          const seatY = soft ? top - Math.min(SOFT_SAG_M, top - sorted[4]) * 0.6 : top;
           const foot = new THREE.Box3(new THREE.Vector3(sx + e.min.x, -Infinity, sz + e.min.z), new THREE.Vector3(sx + e.max.x, Infinity, sz + e.max.z));
+          // (a packed basket's load lies on what its packer stacked it on, handles and lids included: the highest decor
+          // under its foot within 6 cm over the surface the probes found, and a bag no sag past it)
+          const packedOn = args.exact && args.stack
+            ? Math.max(top, ...ledger.filter((b) => b.intersectsBox(foot) && b.max.y <= top + 0.06).map((b) => b.max.y)) : top;
+          const seatY = packed ? args.packedY!
+            : soft && !args.exact ? top - Math.min(SOFT_SAG_M, top - sorted[4]) * 0.6 : packedOn;
           const under = args.stack ? ledger.filter((b) => b.max.y <= seatY + 0.03 && b.intersectsBox(foot)) : [];
           for (const b of under) ledger.splice(ledger.indexOf(b), 1);
           // (a soft load sagging onto uneven support has no flat foot: its contact pad would sink into the high points)
@@ -8015,11 +8068,13 @@ function* decorationSteps(
         if (row.kit === 'wheel') values.r = wheelR;
         if (row.kit === 'drums') values._W = W;
         // round 4 follow-up: a can rack is the nation's own (canRackStyleFor); round 5: a bin wears the nation's paint
-        if (row.kit === 'jerry' || row.kit === 'bin' || row.kit === 'crewkit' || row.kit === 'cargonet') values.nation = spec.nation || '';
+        if (row.kit === 'jerry' || row.kit === 'bin' || row.kit === 'crewkit' || row.kit === 'cargonet' || row.kit === 'stowkit') {
+          values.nation = spec.nation || '';
+        }
         // The mobile tier builds only the coarse forms; other tiers build both levels
         // from identically seeded streams (builders draw before branching on detail).
         const variant = String(values.v ?? '');
-        const pieceName = row.kit === 'cargo' || row.kit === 'crewkit' ? `${row.kit}:${variant}` : row.kit;
+        const pieceName = row.kit === 'cargo' || row.kit === 'crewkit' || row.kit === 'stowkit' ? `${row.kit}:${variant}` : row.kit;
         // round 5: the n-th soft load of the tank takes the n-th fabric of its rotation (fabricFamily), so its kit
         // alternates light and dark goods; the counter steps once per built row, the same at every tier
         if (sagsOnSupport(pieceName)) values.fabric = fabricBase + fabricCount++;
@@ -8059,7 +8114,8 @@ function* decorationSteps(
       try {
         const before = summary.skipped.length;
         const pieceName = row.kit === 'cargo'
-          ? `cargo:${String(row.v?.v || 'field-kit')}` : row.kit === 'crewkit' ? `crewkit:${String(row.v?.v || 'mre-stack')}` : row.kit;
+          ? `cargo:${String(row.v?.v || 'field-kit')}` : row.kit === 'crewkit' ? `crewkit:${String(row.v?.v || 'mre-stack')}`
+          : row.kit === 'stowkit' ? `stowkit:${String(row.v?.v || 'nato-jerrycan')}` : row.kit;
         const ok = slotFn === SLOTS.fleetCargo
           ? yield* fleetCargoSteps(row.slot[1] || {}, parts, pieceName)
           : slotFn(row.slot[1] || {}, parts, pieceName);

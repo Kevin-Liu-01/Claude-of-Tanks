@@ -392,7 +392,7 @@ function canPair(P: AccessoryPainter, a: RGB, b: RGB, scale: number, cradle: boo
  * webbing straps at its cinches. Returns the seat lift and the body's top height (both in the piece frame). `roll`
  * turns the bag about its own long axis first (round 4: a bag's seam and straps need not face straight up).
  */
-function bag(P: AccessoryPainter, spec: FabricSpec, at: readonly [number, number, number], yaw = 0, tone = 0.75,
+export function bag(P: AccessoryPainter, spec: FabricSpec, at: readonly [number, number, number], yaw = 0, tone = 0.75,
   rgb?: RGB, strapTone = 0.55, roll = 0): { lift: number; top: number } {
   const s: FabricSpec = { ...spec, detail: P.detail };
   const body = place(fabricBody(s), 0, 0, 0, 0, Math.PI / 2, roll);
@@ -861,7 +861,7 @@ export const CREW_KIT_VARIANTS = Object.freeze(['ammo-can-stack', 'mre-stack', '
 export const CREW_KIT_SOFT: ReadonlySet<string> = new Set(['mat-roll', 'sleep-system', 'assault-pack']);
 
 /** A painter that seats what it paints turned `ry` about Y and moved to (x, y, z); a cinch station turns with it. */
-function seatedPainter(P: AccessoryPainter, x: number, y: number, z: number, ry = 0, rx = 0): AccessoryPainter {
+export function seatedPainter(P: AccessoryPainter, x: number, y: number, z: number, ry = 0, rx = 0): AccessoryPainter {
   const put = (g: THREE.BufferGeometry): THREE.BufferGeometry => place(g, x, y, z, rx, ry, 0);
   const c = Math.cos(ry), s = Math.sin(ry);
   return {
@@ -889,7 +889,7 @@ function seatedPainter(P: AccessoryPainter, x: number, y: number, z: number, ry 
  * M2A1 (.50) is 305 x 155 x 188 mm, the M19A1 (7.62 mm) 280 x 95 x 178 mm. Lighter than hardCase: a stack of three costs
  * about 500 triangles near.
  */
-function ammoCan(P: AccessoryPainter, len: number, d: number, h: number, rgb: RGB): void {
+export function ammoCan(P: AccessoryPainter, len: number, d: number, h: number, rgb: RGB): void {
   const bodyH = h * 0.82, lidH = h - bodyH;
   P.paint(place(moldedBox(len, bodyH, d, 0.008, 1, 0.004), 0, bodyH / 2, 0), rgb, 0.3);
   P.paint(place(moldedBox(len * 1.012, lidH, d * 1.03, 0.008, 1, 0.005), 0, bodyH + lidH / 2, 0), scaleRgb(rgb, 1.07), 0.22);
@@ -903,7 +903,7 @@ function ammoCan(P: AccessoryPainter, len: number, d: number, h: number, rgb: RG
  * One fibreboard MRE case (12 meals; 410 x 250 x 255 mm, release 269's brief) standing on y = 0, long side along X: soft
  * corners, a taped seam over the top, two polypropylene bands round it and the black stencil panel on a long face.
  */
-function mreCase(P: AccessoryPainter, tone: number): void {
+export function mreCase(P: AccessoryPainter, tone: number): void {
   const w = 0.41, h = 0.25, d = 0.255;
   const board: RGB = [0.47 * tone, 0.37 * tone, 0.235 * tone];
   P.paint(place(moldedBox(w, h, d, 0.006, 1, 0.004), 0, h / 2, 0), board, 0.3);

@@ -113,7 +113,8 @@ for (const id of LIVED_IN_IDS) {
   ok(base(m2) === base(m3), 'the M3A2 carries the M2A2 rows before its lived-in load');
   ok(JSON.stringify(m2.filter((row) => row.livedIn)) !== JSON.stringify(m3.filter((row) => row.livedIn)), 'and its own lived-in load');
 }
-for (const id of ['leo2a4', 'challenger2', 't90am', 'ua_m1a1', 'abramsx']) {
+// (286: the stowage-kit pilot's vehicles carry their basket's kit as lived-in rows, stowageKitDrawn.selftest.mjs)
+for (const id of ['leo2a6', 'challenger2', 't90am', 'ua_m1a1', 'abramsx']) {
   ok(!decorManifestFor(getSpec(id), counting()).some((row) => row.livedIn), `${id}: no lived-in rows`);
 }
 

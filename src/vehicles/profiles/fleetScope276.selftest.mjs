@@ -253,6 +253,15 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'gun-collar-fleet-280 (Main 2026-12-02): the gun cover runs round under its clamp band [build]',
   }),
+  // stowage-kits-286 (Kevin 2026-12-14, "national versions for all of these rear basket primitives"; Main's pilot go
+  // 2026-12-14): the pilot's baskets carry the national kit (decor), so the builder's own basket loads are deleted and the
+  // frames kept. Kinds measured by this receipt on a tree regenerated with tank:regen:changed --ids of the pilot: build
+  // only (no armour or anatomy row moves). leo2a4's build move stays under its gun-collar-fleet-280 build row above;
+  // m1a2_abrams has no builder change.
+  chieftain_mk9: Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'stowage-kits-286 (Main 2026-12-14): the bustle basket\'s tarp rolls and ammo can give way to the national kit [build]',
+  }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

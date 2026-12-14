@@ -1766,6 +1766,10 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/decorLivedIn.selftest.mjs',
     // 270 (Main 2026-11-06: "the dock is a mission add-on, so it finds clear deck"): no mission seat over a stowage rack
     'src/vehicles/stowageRackSeats.selftest.mjs',
+    // 286 (lane stowage-kits-286): the national stowage kit and its seeded packer fill any basket inside its frame
+    'src/vehicles/stowagePacker.selftest.mjs',
+    // 286: built with its decor, each kit vehicle's basket load seated and drawn inside its basket, its builder's old load gone
+    'src/vehicles/stowageKitDrawn.selftest.mjs',
     'src/vehicles/decorationsStaging.selftest.mjs',
     'src/vehicles/decorDockKeepOut.selftest.mjs',
     // 2026-10-30 (the owner: "for tanks like griffin, dont allow decorations to be on the missile pods"): every launcher id

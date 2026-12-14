@@ -19,6 +19,7 @@ import { sectionSolid, type SolidSection } from './sectionSolid.ts';
 import { chamferedCase, clothRoll, grabRail, liftingEye, loftRings, periscopeHead, rollStraps, sightBox, tubeThrough } from './chieftainMarksX.ts';
 import { reserveDecorVolume } from './fieldChest.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
+import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
 
 type Point = readonly [number, number, number];
 type LauncherSeat = readonly [x: number, y: number, z: number, yaw: number];
@@ -283,7 +284,9 @@ function bustleBasket(P: TankBuilderPort, add: Add, pivot: Point): void {
   const bars = [-.70, -.42, -.14, .14, .42, .66];
   for (const x of bars) add('turretOpenLattice', box(.026, .012, front - rear + .005), x, low - .006, (front + rear) / 2 + .0025);
   for (const x of [bars[0], bars[bars.length - 1]]) add('turretDetail', box(.050, .060, .050), x, low - .040, front - .012);
-  if (!P.mats) return;
+  // 286 (the stowage-kits pilot): on a kit vehicle the basket stands empty and the decor packs it with the national kit
+  // (stowageRacks.ts LIVED_IN_RACKS.chieftain_mk9 is this basket's envelope)
+  if (!P.mats || STOWAGE_KIT_IDS.has(P.spec.id)) return;
   KIT.tarpRoll(P, 'turretCloth', -.32 - pivot[0], low + .095 - .004 - pivot[1], -2.40 - pivot[2], .48, .095, true);
   KIT.tarpRoll(P, 'turretCloth', .45 - pivot[0], low + .085 - .004 - pivot[1], -2.40 - pivot[2], .40, .085, true);
   KIT.ammoCan(P, 'turretDark', .14 - pivot[0], low + .10 - .004 - pivot[1], -2.40 - pivot[2], 0);

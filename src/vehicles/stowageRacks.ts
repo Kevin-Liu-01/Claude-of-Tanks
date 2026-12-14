@@ -26,6 +26,8 @@ export interface StowageRack {
   readonly z1: number;
   readonly floor: number;
   readonly edge: number;
+  /** What the rack already holds and keeps (a case, a can row that stops shells): its kit load packs round it. */
+  readonly keepOut?: ReadonlyArray<{ readonly x0: number; readonly x1: number; readonly z0: number; readonly z1: number; readonly top: number }>;
 }
 
 /** How high a full rack's load stands over its rails (m): the M1A1 rack's crew load stands 10-35 cm over them
@@ -60,6 +62,18 @@ export const LIVED_IN_RACKS: Readonly<Record<string, readonly StowageRack[]>> = 
   ua_m2a3_bradley: [rack(-0.4, 0.62, -1.6, -1.28, 0.46, 0.6)],
   // the crew's bags across the turret's rear
   m6_linebacker: [rack(-0.3, 0.74, -1.76, -1.6, 0.5, 0.6)],
+  // 286 (stowage-kits pilot): the Leopard 2A4's bustle rack (profiles/leopard2A4Kit.ts bustleRack: x +-1.05, from the
+  // bustle's rear face z -2.64 back 0.42 m, its grid floor at 0.33, its top rail at 0.66), packed with the German kit
+  leo2a4: [rack(-1.05, 1.05, -3.06, -2.64, 0.33, 0.66)],
+  // the M1A2's four-course U basket (profiles/abramsSourceXRack.ts, its floor frame's inner faces x -1.527..1.388, from the
+  // bustle's rear face z -2.664 back to -3.162, floor 0.412, top course 0.776; source frame less the rig's 0, 1.513,
+  // 0.393), packed round the aft case (abramsSourceXAftCase.ts, to 1.026) and the mast foot on its front rail
+  m1a2_abrams: [Object.freeze({ ...rack(-1.527, 1.388, -3.162, -2.664, 0.412, 0.776), keepOut: Object.freeze([
+    Object.freeze({ x0: 0.128, x1: 0.954, z0: -3.116, z1: -2.664, top: 1.036 }),
+    Object.freeze({ x0: -0.09, x1: 0.09, z0: -2.79, z1: -2.664, top: 1.5 })]) })],
+  // the Chieftain Mk 9's bustle rail basket (profiles/chieftainMk9X.ts bustleBasket: x -0.75..0.70, z -2.085..-2.56, its
+  // rails 1.905 and 2.27, less the rig's 0, 1.513, 0.595)
+  chieftain_mk9: [rack(-0.75, 0.70, -3.155, -2.68, 0.392, 0.757)],
 });
 
 /** The racks a built tank's builders published: every KIT.fittings.stowageRack root, measured in its frame (the turret's
