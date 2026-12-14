@@ -236,21 +236,26 @@ const CV90_MKIV_SMOKE_SEAT_INSET_M=.004;
  *  arrays stand: their measured mouths sat up to 18 cm inside it (the -X array's under the shoulder roof, shown only as
  *  dark discs in it), and every tube's skin was cut by the shell, the +X mouths themselves at the top row. Moving the
  *  arrays out instead took at least 11 cm (+X) and 28 cm (-X) in any direction, and the -X move swept past the raised
- *  troop roof. Under each plate (the -X corner's two, stepped) the shell keeps behind a plane 4 mm over the plate's back
- *  face and inboard of a wall clear of the gun cradle; the seat face carries the plate and the tubes stand out of it,
- *  each ending 5 mm inside its plate. Each cut face is capped (clipStock). */
+ *  troop roof. Under each plate (the -X corner's two, stepped) the shell keeps behind a plane 4 mm over the plate's
+ *  back face, inboard of a wall clear of the gun cradle and above the plate's upper edge; the seat face carries the
+ *  plate and the tubes stand out of it, each ending 5 mm inside its plate. Each cut face is capped (clipStock). */
 function cv90MkivSeatedShell(px: number, py: number, pz: number): THREE.BufferGeometry[] {
   let pieces=[armorLoft(CV90_MKIV_TURRET_STATIONS,py,pz)];
   for(const plate of CV90_MKIV_SMOKE_ARRAYS) {
     const n=cv90MkivPlateNormal(plate);
     const seat=n.dot(new THREE.Vector3(plate.at[0]-px,plate.at[1]-py,plate.at[2]-pz))-plate.size[2]/2+CV90_MKIV_SMOKE_SEAT_INSET_M;
+    const up=new THREE.Vector3(0,1,0).applyEuler(new THREE.Euler(...plate.rot));
+    const top=up.dot(new THREE.Vector3(plate.at[0]-px,plate.at[1]-py,plate.at[2]-pz))+plate.size[1]/2;
     const inner=plate.innerX-px,next: THREE.BufferGeometry[]=[];
     for(const piece of pieces) {
       const behind=clipStock(piece,{n:[-n.x,-n.y,-n.z],c:-seat});
       const ahead=clipStock(piece,{n:[n.x,n.y,n.z],c:seat});
       const inboard=ahead&&clipStock(ahead,{n:[-plate.side,0,0],c:-plate.side*inner});
-      ahead?.dispose();piece.dispose();
-      for(const g of [behind,inboard])if(g)next.push(g);
+      const outboard=ahead&&clipStock(ahead,{n:[plate.side,0,0],c:plate.side*inner});
+      // the seat ends at the plate's upper edge: the wall above it carries the side plates (cv90TurretSeating)
+      const above=outboard&&clipStock(outboard,{n:[up.x,up.y,up.z],c:top});
+      ahead?.dispose();outboard?.dispose();piece.dispose();
+      for(const g of [behind,inboard,above])if(g)next.push(g);
     }
     pieces=next;
   }
