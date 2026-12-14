@@ -103,18 +103,6 @@ Oxlint alone. See docs/DEVELOPMENT.md "Fast checks".
 | `tools/marketing-shots/` | [`tools/marketing-shots/SKILL.md`](tools/marketing-shots/SKILL.md) | Generate deterministic branded marketing screenshots from staged game states. |
 <!-- agent-docs:auto:dirmap end -->
 
-## Repo graph sidecar (Graphify)
-<!-- agent-docs:auto:repo-graph start -->
-- Use Graphify for repo topology, path/explain/affected questions, PR risk, and unfamiliar codebase orientation.
-- Use `rg` for exact strings; use Kevin-Wiki `qmd` for people, tools, decisions, and compiled wiki knowledge.
-- Use `agent-browser` for browser/UI work; use Playwright only for committed regression tests.
-- Runtime memories (Hermes/Hindsight/Honcho) are not project truth until written back to AGENTS.md, SKILL.md, or the wiki.
-- Status: `cd ~/Documents/GitHub/kevin-wiki && npm run graphify:sidecar -- status --run outputs/graphify/claude-of-tanks`
-- Build from this repo: `PROJECT_ROOT="$(pwd)" && cd ~/Documents/GitHub/kevin-wiki && npm run graphify:sidecar -- build "$PROJECT_ROOT" --run outputs/graphify/claude-of-tanks --no-viz`
-- Query after build: `cd ~/Documents/GitHub/kevin-wiki && npm run graphify:sidecar -- query "what should I inspect first?" --run outputs/graphify/claude-of-tanks`
-- Never run Graphify installers/hooks or commit generated `graphify-out/` artifacts.
-<!-- agent-docs:auto:repo-graph end -->
-
 ## Environment variables (names only)
 <!-- agent-docs:auto:env start -->
 - `VITE_COT_DEV_FLEET_KEY`
@@ -213,10 +201,8 @@ The `agent-docs:auto` blocks come from the Agent-Docs kit in the owner's
 Kevin-Wiki checkout, which is outside this repo and optional: with one,
 `KEVIN_WIKI_ROOT=<checkout> npm run agent-docs -- scaffold .` refreshes them
 and `-- doctor --json` checks them; without it the command exits 2 and can be
-skipped. The Graphify commands in the generated block above name
-`~/Documents/GitHub/kevin-wiki`, which need not exist: set `KEVIN_WIKI_ROOT` to the
-checkout and run them from `$KEVIN_WIKI_ROOT` instead (the block's "Package scripts
-detected" count also lags `package.json` until the next scaffold). Edit prose only below
+skipped. The commands block's "Package scripts detected" count lags `package.json`
+until the next scaffold. Edit prose only below
 `agent-docs:fill` markers; generated auto blocks are owned by the scaffold
 command.
 
