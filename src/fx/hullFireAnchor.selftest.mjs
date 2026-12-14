@@ -72,7 +72,7 @@ function killCentred(key, what, L) {
 }
 const ids = [...ALL_TANK_IDS];
 // (polish-trio-281: 313 and the T-80U Irbis, T-72B3M Szabla and T-72B3 Baszta)
-assert.equal(ids.length, 316, `the fleet's ${ids.length} ids (the brief's 313, and the Irbis, Szabla and Baszta)`);
+assert.equal(ids.length, 317, `the fleet's ${ids.length} ids (the brief's 313, the Irbis, Szabla and Baszta, and the Redback CT40)`);
 const _w = new THREE.Vector3(), _c = new THREE.Vector3(), _e = new THREE.Vector3(), _l = new THREE.Vector3();
 for (const [n, id] of ids.entries()) {
   const spec = finalizeCombatAnatomy(getSpec(id)), cal = COMBAT_ANATOMY_CALIBRATIONS[id];
