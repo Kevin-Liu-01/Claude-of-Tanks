@@ -294,7 +294,7 @@ function rardenGun(P: TankBuilderPort): void {
   P.add('gunMountDark', cylZ(.018, .05, 10), -.25, -.05, .635);
   P.add('gunMountDark', box(.05, .03, .06), -.25, -.13, -.04);
   // the recoiling sleeve with two bands, the taper collar, and the stepped tube
-  P.add('gun', cylZ(.088, .28, seg), 0, 0, .41);
+  P.add('gun', cylZ(.088, .36, seg), 0, 0, .37); // from inside the bearing (0.19), where the cradle receives it
   for (const z of [.32, .50]) P.add('gunDark', cylZ(.091, .015, seg), 0, 0, z);
   P.add('gun', cylZ(.068, .07, seg, .088), 0, 0, .585);
   P.add('gun', cylZ(.062, .36, seg, .066), 0, 0, .80);

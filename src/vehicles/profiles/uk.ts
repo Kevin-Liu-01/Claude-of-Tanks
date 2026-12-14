@@ -1256,7 +1256,9 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort, kit: { readonly granby?: boolea
     // shared, so the gun's root sleeve ran into the right cheek casting instead
     // of entering the slot between them.
     const slotX = P.gunG.position.x;
-    P.add('turretDark', box(0.40, 0.34, 0.025), slotX, 0.30, 0.505, -0.651, 0, 0);
+    // (warrior-redesign-284) the slot plate stands flush with the lintel (65 mm, was 25): the lintel's 40 mm overhang
+    // between the cheeks was a 72 cm2 roof pocket once the narrower hull wall left it outside the turret's swept clearance
+    P.add('turretDark', box(0.40, 0.34, 0.065), slotX, 0.30, 0.505, -0.651, 0, 0);
     // uk round 2026-08-07 (owner identity list): the RARDEN's DISTINCTIVE
     // MANTLET CHEEKS — the paired angular castings flanking the mount slot
     // on the real Warrior face, riding ON the raked plane (§B1.1: detail on
@@ -1377,33 +1379,56 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort, kit: { readonly granby?: boolea
     // only — cast root sleeve, stepped bare tube, PERFORATED flash hider with
     // dark ring vents, slotted tip; NO evacuator, NO thermal sleeve; the
     // muzzle never clears the +3.17 nose, so overhang masks stay empty) =====
-    // (warrior-redesign-284, Kevin 12-14: "make actual gun assemblies") the mounted gun ahead of the slot: the cradle
-    // housing with its lid, trunnion bosses and caps, the round front bearing with its bolts, then the recoiling sleeve
-    // with two bands and a taper collar down to the tube. It stays above and beside the bore axis: the turret's lower
-    // cradle block runs under the gun, and the housing reaches only 6 cm behind the trunnion, so it clears the raked
-    // face at full depression and elevation. (It replaces the single 0.30 m cast collar.)
+    // (warrior-redesign-284, Kevin 12-14: "make actual gun assemblies", then "make the other warrior gun assemblies much
+    // better too just like the tesh") the mounted gun ahead of the slot, built as the TES(H)'s (fv510MilanX.ts rardenGun)
+    // at this gun's scale: a bolted shield plate, the cradle housing with its lid, hinge and lifting eyes, trunnion bosses
+    // and caps, a bolted front bearing with its seal ring, then the recoiling sleeve with two bands and a taper collar down
+    // to the tube; the coaxial chain gun rides the mantlet on its left (receiver, bracket, jacket, barrel, flash hider,
+    // ejection chute) and elevates with the gun. Everything stays above the turret's lower cradle block (top 6 cm under
+    // the bore), and the shield plate stands 0.13 m ahead of the trunnion, so it clears the raked face and its cheek
+    // castings at full depression and elevation. (It replaces the single 0.30 m cast collar and the face's coax stub.)
     {
       const casting = (hw: number, lo: number, hi: number, c: number): [number, number][] => [
         [-hw + c, lo], [hw - c, lo], [hw, lo + c], [hw, hi - c], [hw - c, hi], [-hw + c, hi], [-hw, hi - c], [-hw, lo + c]];
       const mount = (g: THREE.BufferGeometry, x: number, y: number, z: number): void => P.addGunExtra(KIT.xform(g, x, y, z));
+      const bolt = (x: number, y: number, z: number): void => mount(cylZ(0.011, 0.012, 6), x, y, z);
+      // shield plate, a bolt ring round its edge
       P.addGunExtra(sectionSolid([
-        { z: -0.06, ring: casting(0.12, -0.06, 0.12, 0.025) },
-        { z: 0.08, ring: casting(0.12, -0.06, 0.12, 0.025) },
-        { z: 0.12, ring: casting(0.105, -0.05, 0.09, 0.02) },
+        { z: -0.13, ring: casting(0.20, -0.06, 0.20, 0.04) }, { z: -0.09, ring: casting(0.20, -0.06, 0.20, 0.04) }]));
+      for (const x of [-0.165, -0.055, 0.055, 0.165]) bolt(x, 0.175, -0.084);
+      for (const x of [-0.165, 0.165]) for (const y of [-0.035, 0.07]) bolt(x, y, -0.084);
+      // cradle housing, its top raked down to the nose; lid, hinge, lifting eyes
+      P.addGunExtra(sectionSolid([
+        { z: -0.09, ring: casting(0.15, -0.06, 0.15, 0.035) },
+        { z: 0.10, ring: casting(0.15, -0.06, 0.15, 0.035) },
+        { z: 0.14, ring: casting(0.13, -0.05, 0.11, 0.03) },
       ]));
-      mount(box(0.17, 0.015, 0.11), 0, 0.1275, 0.01);
-      P.add('gunMountDark', box(0.17, 0.008, 0.014), 0, 0.131, -0.045);
+      mount(box(0.21, 0.018, 0.15), 0, 0.159, 0.0);
+      P.add('gunMountDark', box(0.21, 0.010, 0.018), 0, 0.163, -0.075);
+      for (const x of [-0.075, 0.075]) mount(box(0.018, 0.035, 0.04), x, 0.185, 0.035);
+      // trunnion bosses and caps
       for (const s of [-1, 1]) {
-        mount(cylX(0.05, 0.05, 12), s * 0.145, 0.03, 0);
-        mount(cylX(0.036, 0.015, 12), s * 0.178, 0.03, 0);
-        P.add('gunMountDark', cylX(0.016, 0.005, 10), s * 0.186, 0.03, 0);
+        mount(cylX(0.055, 0.05, 14), s * 0.175, 0.03, 0);
+        mount(cylX(0.04, 0.016, 14), s * 0.208, 0.03, 0);
+        P.add('gunMountDark', cylX(0.017, 0.005, 10), s * 0.217, 0.03, 0);
+        for (const [dy, dz] of [[0.026, 0], [-0.026, 0], [0, 0.026], [0, -0.026]]) mount(cylX(0.007, 0.007, 6), s * 0.217, 0.03 + dy, dz);
       }
-      mount(cylZ(0.085, 0.07, 14), 0, 0, 0.155);
-      for (const [x, y] of [[-0.06, 0.06], [0.06, 0.06], [-0.075, 0], [0.075, 0]]) mount(cylZ(0.011, 0.012, 6), x, y, 0.195);
-      P.add('gunMountDark', cylZ(0.071, 0.012, 14), 0, 0, 0.196);
-      P.add('gun', cylZ(0.068, 0.20, 14), 0, 0, 0.29);
-      for (const z of [0.23, 0.35]) P.add('gunDark', cylZ(0.071, 0.012, 14), 0, 0, z);
-      P.add('gun', cylZ(0.048, 0.08, 14, 0.068), 0, 0, 0.43);
+      // front bearing, bolted, with its seal ring round the sleeve
+      P.addGunExtra(sectionSolid([
+        { z: 0.14, ring: casting(0.10, -0.08, 0.10, 0.025) }, { z: 0.22, ring: casting(0.10, -0.08, 0.10, 0.025) }]));
+      for (const x of [-0.07, 0.07]) for (const y of [-0.055, 0.07]) bolt(x, y, 0.226);
+      P.add('gunMountDark', cylZ(0.074, 0.012, 14), 0, 0, 0.227);
+      // coaxial chain gun on the mantlet's left
+      mount(box(0.08, 0.10, 0.24), -0.215, 0.0, -0.01);
+      mount(box(0.05, 0.05, 0.12), -0.165, 0.0, -0.01);
+      P.add('gunMountDark', cylZ(0.020, 0.12, 10), -0.215, 0.0, 0.17);
+      P.add('gunMountDark', cylZ(0.010, 0.26, 8), -0.215, 0.0, 0.36);
+      P.add('gunMountDark', cylZ(0.015, 0.04, 8), -0.215, 0.0, 0.51);
+      P.add('gunMountDark', box(0.025, 0.04, 0.05), -0.262, -0.01, -0.03);
+      // the recoiling sleeve with two bands, and the taper collar down to the tube
+      P.add('gun', cylZ(0.068, 0.20, 14), 0, 0, 0.32);
+      for (const z of [0.27, 0.38]) P.add('gunDark', cylZ(0.071, 0.012, 14), 0, 0, z);
+      P.add('gun', cylZ(0.048, 0.08, 14, 0.068), 0, 0, 0.46);
     }
     // 227 gun-gaps (owner 2026-10-17, "fix any of these" with the C2 gun gap): the turret buckets are offset 0.25 m
     // aft below (the measured turret station) while the gun group stays at z 0.55, so the raked face sits 0.27 m behind
@@ -1437,14 +1462,7 @@ function* fv510PhotoBuildSteps(P: UKBuilderPort, kit: { readonly granby?: boolea
     P.add('gun', cylZ(0.037, 0.05, 12), 0, 0, 1.84);            // hider nose 1.815..1.865
     P.add('gunDark', cylZ(0.0375, 0.006, 12), 0, 0, 1.858);     // slot read behind the tip
     P.add('gun', cylZ(0.030, 0.012, 12), 0, 0, 1.866);          // tip collar 1.860..1.872 (bore face)
-    // coax 7.62 chain gun port left of the main gun (dark ring + stub), at the
-    // left cheek casting's outer edge, 0.32 m from the RARDEN as authored
-    const coaxX = P.gunG.position.x - 0.32;
-    P.add('turretDark', cylZ(0.032, 0.02, 10), coaxX, 0.30, 0.52);
-    // (warrior-redesign-284) the chain gun itself, not a stub: barrel jacket, barrel and flash hider out of the port
-    P.add('turretDark', cylZ(0.022, 0.10, 10), coaxX, 0.30, 0.58);
-    P.add('turretDark', cylZ(0.011, 0.20, 8), coaxX, 0.30, 0.73);
-    P.add('turretDark', cylZ(0.016, 0.04, 8), coaxX, 0.30, 0.85);
+    // (warrior-redesign-284) the coaxial chain gun rides the mantlet now (above); its port stub on the face is gone
     // Match the measured 1.68 m Warrior roof without individually nudging a
     // hundred authored plates. This affine correction touches our primitives
     // only; no source vertices enter the runtime builder.

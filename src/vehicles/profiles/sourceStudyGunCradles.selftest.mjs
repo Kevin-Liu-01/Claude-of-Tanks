@@ -14,8 +14,12 @@ import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 const cases = [
   { id:'kurganets25', origin:[0,.3,-.12], direction:[0,-1,0], planeAxis:1, plane:.1594, seatZ:.12,
     dark:{origin:[1.1,.022,-.70],direction:[-1,0,0]} },
-  { id:'warrior_tes_h', origin:[.18,.10,.6], direction:[0,0,-1], planeAxis:2,
-    plane:.04+(.26+Math.sin(-.09)*.10)/Math.cos(-.09), seatZ:.20 },
+  // Re-pinned 2026-12-14 (warrior-redesign-284, Kevin: "for the warrior tesh it needs an actual gun assembly instead of a
+  // literal cube"): the 460 x 390 x 520 mm source block gave way to the mounted RARDEN (fv510MilanX.ts rardenGun). The
+  // witness is the bolted front bearing's face at .27; the recoiling sleeve starts inside that bearing (.19), so the
+  // receiving section is .22; the coaxial gun's flash hider (gunMountDark, face .66) is the TES(H)'s dark mount stock.
+  { id:'warrior_tes_h', origin:[.10,.05,.6], direction:[0,0,-1], planeAxis:2, plane:.27, seatZ:.22,
+    dark:{origin:[-.25,-.05,.9],direction:[0,0,-1]} },
   // Re-pinned 2026-11-11 (272): c6b60311c2 (2026-10-07, "repair IFV/MBT surfaces") replaced the source Object_17
   // trunnion boot (front plane .0895) with the armored rocking mask and its barrel gland (cylZ .166 x .125 at .2025);
   // the same ray now meets the gland's front face at .2025 + .0625 = .265.
