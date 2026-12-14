@@ -338,9 +338,10 @@ function addMells(P: TankBuilderPort): void {
 
 // The gun mount (turret frame): the MK30-2 sits in an armoured housing growing out of the body's right front, its
 // trunnion drum on the elevation axis (turret x -0.065, y 0.52, z 0.55) showing through the housing's front face, the
-// mantlet and the coax coming out of it and the trunnion boss bolted to its outer face.
+// mantlet and the coax coming out of it and the trunnion boss bolted to its outer face. Its floor is the turret's
+// (no roof over air: tools/roof-pocket-census.mjs).
 const GUN_PIVOT = Object.freeze({ x: -0.065, y: 0.52, z: 0.55 });
-function gunHousingRing(top: number, xr = -0.44, floor = 0.22): SectionPoint[] {
+function gunHousingRing(top: number, xr = -0.44, floor = T.floor): SectionPoint[] {
   const xl = 0.00;                                                        // inside the body
   return [[xr + 0.04, floor], [xl, floor], [xl, top], [xr + 0.10, top], [xr, top - 0.10], [xr, floor + 0.08]];
 }
@@ -349,7 +350,7 @@ function addGunMount(P: TankBuilderPort): void {
   P.add('turret', sectionSolid([
     { z: 0.00, ring: gunHousingRing(0.74) },
     { z: 0.60, ring: gunHousingRing(0.69) },
-    { z: 0.68, ring: gunHousingRing(0.66, -0.42, 0.24) },                 // the front face's bevelled edge
+    { z: 0.68, ring: gunHousingRing(0.66, -0.42, 0.10) },                 // the front face's bevelled edge
   ], { sideQuadDiagonal: 'convex' }));
   P.add('turretDark', box(0.30, 0.36, 0.01), GUN_PIVOT.x - 0.02, y, 0.684);         // the elevation slot behind the mantlet
   P.add('turretDetail', cylX(0.10, 0.05, 16), -0.455, y, z);                          // trunnion boss
