@@ -27,6 +27,9 @@ as the listed 5.5 km option is an open question for Kevin, not fitted).
 | ARC | https://www.armyrecognition.com/news/army-news/2026/lockheed-martin-uk-and-south-korea-unveil-as21-redback-40-mm-ifv-with-counter-drone-capability (17 September 2026) |
 | CTA | https://www.cta-international.com/ammunition (APFSDS-T over 1,500 m/s; GPR-PD-T and GPR-AB-T at 1,000 m/s; the airburst from 60 to 2,500 m) |
 | ATN | https://www.army-technology.com/news/uk-disclosure-reveals-ajax-lacks-anti-drone-ammunition/ (5 September 2025: the UK bought APFSDS-T, GPR-PD-T and TP-T for Ajax, no airburst) |
+| DES | https://des.mod.uk/british-armys-ajax-programme-fires-ahead (27 March 2025: the CT40's thermal sleeve rides the weapon barrel support and stays still while the barrel recoils inside it; the weapon system is the cannon and sleeve, gun mount, ammunition handling system, CTAS controller and gun aiming system) |
+| WIK | https://en.wikipedia.org/wiki/40CT_cannon (a 2,800 mm barrel, 3,428 mm overall, 340 kg; recoil-operated with a rotating breech) |
+| NDI | https://ndia.dtic.mil/wp-content/uploads/2011/gunmissile/Wednesday11725_Leslie.pdf (2011: a 70-calibre barrel with a muzzle brake) |
 | REF | Kevin's reference sheet (above): the larger, taller turret; a larger next-generation remote weapon station; an enhanced counter-UAS sensor and effector suite; more equipment; the same hull, track, suspension and side armour |
 
 ### Known and assumed
@@ -58,7 +61,7 @@ model is unchanged).
 |---|---|---|---|
 | 1 | the same hull, track, suspension and side armour (REF) | the AS21 hull | `buildRedbackHullSteps`, shared: the Redback's build digest unchanged (high `c835b6689a319cf8`, low `28183038fe300e0e`) |
 | 2 | a larger, taller turret, 2.4 m wide, 1.0 m to the sight hood (CAL, REF) | the T2000, 2.14 m over the walls, roof 0.70 m and the left block 0.90 m | a boxy WCSP-style turret: 2.4 m over the walls, roof 0.86 m, the PASEO hood at 1.0 m; cheeks raked to a blunt nose either side of the mantlet; add-on armour boxes on the walls; a bustle |
-| 3 | the CT40 (JAN) | the Mk44S in its vented housing | the CT40 on the centre line in a deep mantlet block, the L94A1's port on its left, the barrel's jacket and the muzzle sensor ring; muzzle at hull z 3.77 |
+| 3 | the CT40 (JAN) | the Mk44S in its vented housing | the CT40 on the centre line (DES, WIK, NDI; Kevin 2026-12-14: "a proper much more detailed gun assembly"): the deep mantlet block under a bolted face plate with an armoured gun-port ring and two lifting eyes; the static barrel support collar, its bolt ring and barrel-lock lugs; the rubber boot; a three-segment thermal sleeve under four clamp bands (bolt block and hinge each), its seam and end cap; the bare tube to an open-sided muzzle brake with its baffle; the L94A1 in an armoured sleeve on the gun's left with its slotted jacket. Muzzle at hull z 3.77. The rotating-chamber breech is inside the turret and not drawn |
 | 4 | the PASEO panoramic sight (CAL) | the commander's sight on the right half | the PASEO dome on the right, forward of the commander's hatch; the gunner's armoured sight head on the left |
 | 5 | a larger next-generation RWS (REF) | the EOS R400 on the left block | a larger station on the roof's centre: base, cradle and 12.7 mm, sight head and tracker dome, ammunition box |
 | 6 | an enhanced counter-UAS sensor and effector suite (REF) | none of its own | four radar panels on the quarters, the jammer array on its mast, the loitering-munition pack |

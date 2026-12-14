@@ -217,27 +217,85 @@ function* buildRedbackUk40Steps(P: TankBuilderPort): TankProfileBuild {
   yield 'buildRedbackUk40Kit';
 
   // ---------------------------------------------------------------- the CT40 --
-  // the cased telescoped 40 mm on the centre line: the deep mantlet block over the cradle, the coaxial L94A1's port on
-  // its left, the barrel's thick jacket out to the muzzle reference sensor ring; the muzzle at hull z 3.77 (inside the
-  // 3.95 m nose, as the Australian 30 mm's)
+  // the cased telescoped 40 mm on the centre line (40CT: a 2.8 m, 70-calibre barrel ending in a muzzle brake; the
+  // thermal sleeve rides the static weapon barrel support while the barrel recoils inside it, MoD DE&S 2025-03-27):
+  // the deep mantlet block over the cradle under a bolted face plate, the barrel support collar and its rubber boot,
+  // the three-segment thermal sleeve under clamp bands, the bare tube's last span to the open-sided brake; the coaxial
+  // L94A1 in its armoured sleeve on the gun's left. The muzzle at hull z 3.77 (inside the 3.95 m nose, as the 30 mm's)
   P.gunG.position.set(U.trunnion[0], U.trunnion[1], U.trunnion[2]);
+  const L = U.barrelM, rs = P.q ? 10 : 6;
+  // the mantlet: the faceted block, a bolted face plate on its front (leaning forward 6 deg as the block's face does),
+  // the cheek plates' edge strips, two lifting eyes on its crown
   P.addGunExtra(facets(mirrored([
     [0.34, -0.26, 0.08], [0.34, 0.22, 0.08], [0.30, 0.28, 0.08],
     [0.34, -0.22, 0.62], [0.34, 0.16, 0.66], [0.28, 0.22, 0.66], [0.24, -0.26, 0.56],
   ])));
-  for (const s of [-1, 1] as const) P.addGunExtraDark(box(0.012, 0.30, 0.012), s * 0.345, -0.03, 0.40);
-  P.addGunExtraDark(cylZ(0.026, 0.06, 10), 0.22, -0.12, 0.66);
-  P.addGunExtraDark(box(0.16, 0.10, 0.04), 0.22, -0.12, 0.62);
-  buildGun(P, { len: U.barrelM, r: 0.046, evac: null, baseR: 0.085, collar: false, tubeInset: 0.30 });
-  P.add('gun', cylZ(0.080, 0.10, seg), 0, 0, 0.72);
-  P.add('gun', cylZ(0.062, 0.90, seg, 0.056), 0, 0, 1.20);
-  P.add('gun', cylZ(0.060, 0.12, seg), 0, 0, U.barrelM - 0.10);
-  P.add('gunDark', torus(0.058, 0.010, seg, 6), 0, 0, U.barrelM - 0.17);
-  muzzleBore(P, { z: U.barrelM + 0.004, r: 0.052 });
+  P.addGunExtra(xform(box(0.60, 0.33, 0.035), 0, 0, 0, 0.105, 0, 0), 0, -0.025, 0.660);
+  for (const bx of [-0.27, -0.09, 0.09, 0.27]) for (const by of [-0.165, 0.115]) {
+    P.addGunExtraDark(cylZ(0.011, 0.016, 6), bx, by, 0.672 + by * 0.105);
+  }
+  for (const by of [-0.08, 0.02]) for (const s of [-1, 1] as const) {
+    P.addGunExtraDark(cylZ(0.011, 0.016, 6), s * 0.27, by, 0.672 + by * 0.105);
+  }
+  for (const s of [-1, 1] as const) {
+    P.addGunExtraDark(box(0.012, 0.30, 0.012), s * 0.345, -0.03, 0.40);
+    P.addGunExtraDark(box(0.012, 0.012, 0.50), s * 0.345, 0.17, 0.36);
+    P.addGunExtra(xform(torus(0.026, 0.008, 8, 4), 0, 0, 0, 0, Math.PI / 2, 0), s * 0.20, 0.25, 0.42);
+  }
+  // the coaxial L94A1: an armoured sleeve proud of the face plate, its slotted barrel jacket, the barrel's tip
+  P.addGunExtra(box(0.11, 0.095, 0.12), 0.20, -0.12, 0.70);
+  P.addGunExtraDark(box(0.08, 0.065, 0.006), 0.20, -0.12, 0.763);
+  P.addGunExtraDark(cylZ(0.021, 0.16, 10), 0.20, -0.12, 0.84);
+  for (const z of [0.79, 0.84, 0.89]) P.addGunExtra(cylZ(0.024, 0.012, 10), 0.20, -0.12, z);
+  P.addGunExtraDark(cylZ(0.009, 0.06, 8), 0.20, -0.12, 0.945);
+  // the tube (buildGun's barrel, the anatomy's gun), then the parts dressing it
+  buildGun(P, { len: L, r: 0.046, evac: null, baseR: 0.085, collar: false, tubeInset: 0.30 });
+  // the static weapon barrel support out of the mantlet: a collar under a ring of twelve bolt heads, the barrel lock's
+  // four lugs, and the rubber boot's three folds between it and the sleeve
+  P.addGunExtra(cylZ(0.118, 0.05, seg, 0.128), 0, 0, 0.685);
+  P.addGunExtraDark(torus(0.100, 0.008, seg, rs), 0, 0, 0.711);
+  P.add('gun', cylZ(0.090, 0.12, seg), 0, 0, 0.73);
+  P.add('gun', cylZ(0.078, 0.04, seg, 0.090), 0, 0, 0.81);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    P.add('gunDark', cylZ(0.008, 0.012, 6), Math.cos(a) * 0.074, Math.sin(a) * 0.074, 0.796);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = Math.PI / 4 + (i / 4) * Math.PI * 2;
+    P.add('gun', box(0.030, 0.022, 0.05), Math.cos(a) * 0.088, Math.sin(a) * 0.088, 0.70, 0, 0, a);
+  }
+  for (const [z, r] of [[0.845, 0.070], [0.872, 0.066], [0.899, 0.070]] as const) {
+    P.add('gunDark', torus(r - 0.010, 0.012, seg, rs), 0, 0, z);
+  }
+  // the thermal sleeve: three segments from the boot to 0.34 m short of the muzzle, a hair narrower each, a clamp band
+  // at every joint (its bolt block on the right), the sleeve seam along the top
+  const sleeve0 = 0.92, sleeve1 = L - 0.34, segL = (sleeve1 - sleeve0) / 3;
+  for (let i = 0; i < 3; i++) {
+    const r0 = 0.064 - i * 0.003, z0 = sleeve0 + i * segL;
+    P.add('gun', cylZ(r0 - 0.002, segL - 0.012, seg, r0), 0, 0, z0 + segL / 2);
+  }
+  for (let i = 0; i <= 3; i++) {
+    const z = sleeve0 + i * segL, r = 0.069;
+    P.add('gun', cylZ(r, 0.034, seg), 0, 0, z);
+    P.add('gunDark', box(0.022, 0.030, 0.026), -r - 0.008, 0, z);
+    P.add('gunDark', cylZ(0.008, 0.030, 6), r + 0.004, 0, z);
+  }
+  P.add('gun', cylZ(0.052, 0.03, seg, 0.062), 0, 0, sleeve1 + 0.015);
+  P.add('gunDark', box(0.010, 0.006, sleeve1 - sleeve0), 0, 0.063, (sleeve0 + sleeve1) / 2);
+  // the open-sided brake: rear and front rings joined by top and bottom bridges, the tube showing through the side
+  // ports, a baffle between; its front face flush with the muzzle so the bore reads as before
+  P.add('gun', cylZ(0.050, 0.10, seg), 0, 0, L - 0.28);
+  P.add('gun', cylZ(0.064, 0.055, seg), 0, 0, L - 0.200);
+  P.add('gun', cylZ(0.062, 0.045, seg), 0, 0, L - 0.0225);
+  P.add('gunDark', cylZ(0.058, 0.012, seg), 0, 0, L - 0.108);
+  for (const s of [-1, 1] as const) P.add('gun', box(0.060, 0.022, 0.15), 0, s * 0.052, L - 0.110);
+  P.add('gunDark', cylZ(0.040, 0.13, seg), 0, 0, L - 0.110);
+  muzzleBore(P, { z: L + 0.004, r: 0.052 });
   P.muzzleZ = U.barrelM;
-  P.turretG.userData.redbackUk40TurretReceipt = Object.freeze({ revision: 'redback-uk-285-r1', roadWheels: R.roadWheelCount,
+  P.turretG.userData.redbackUk40TurretReceipt = Object.freeze({ revision: 'redback-uk-285-r2', roadWheels: R.roadWheelCount,
     gun: 'CT40', sight: 'PASEO', remoteStation: true, radarPanels: 4, jammer: true, loiteringMunitionPack: true,
-    hardKill: true, smokeBanks: 2 });
+    hardKill: true, smokeBanks: 2, gunAssembly: Object.freeze({ thermalSleeveSegments: 3, clampBands: 4,
+      muzzleBrake: 'open-side', coax: 'L94A1' }) });
   P.topY = R.roofY;
 }
 

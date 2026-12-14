@@ -95,6 +95,26 @@ for (const [id, row] of Object.entries(IDS)) {
         assert.deepEqual([receipt.gun, receipt.sight, receipt.remoteStation, receipt.radarPanels, receipt.jammer],
           ['CT40', 'PASEO', true, 4, true], `${id} ${quality}: its turret's kit`);
         assert.equal(turret.userData.redbackTurretReceipt, undefined, `${id} ${quality}: not the T2000`);
+        // the CT40 as drawn (Kevin 2026-12-14, "a proper much more detailed gun assembly"), read off the recoiling gun's
+        // painted vertices in the gun frame: the brake's rings at 64 mm, its side ports open (nothing painted wider
+        // than the tube there but the top and bottom bridges), four clamp bands down the thermal sleeve
+        const gunMesh = turret.getObjectByName('rig_recoil')?.getObjectByName('gun');
+        assert.ok(gunMesh?.geometry, `${id} ${quality}: a painted recoiling gun`);
+        const L = getSpec(id).armor.gunBarrel.lengthM, v = new THREE.Vector3(), pos = gunMesh.geometry.attributes.position;
+        let brakeRing = 0, portLeak = 0; const bandZ = [];
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(gunMesh.matrix);
+          const r = Math.hypot(v.x, v.y);
+          if (v.z > L - 0.23 && v.z < L - 0.17 && Math.abs(r - 0.064) < 0.002) brakeRing++;
+          if (v.z > L - 0.17 && v.z < L - 0.05 && r > 0.055 && Math.abs(v.x) > 0.031) portLeak++;
+          if (v.z > 0.9 && v.z < L - 0.3 && Math.abs(r - 0.069) < 0.001) bandZ.push(v.z);
+        }
+        bandZ.sort((a, b) => a - b);
+        const bands = bandZ.filter((z, i) => i === 0 || z - bandZ[i - 1] > 0.1).length;
+        assert.ok(brakeRing > 0, `${id} ${quality}: the muzzle brake's rear ring is drawn`);
+        assert.equal(portLeak, 0, `${id} ${quality}: the brake's side ports read open`);
+        assert.equal(bands, 4, `${id} ${quality}: four clamp bands down the sleeve`);
+        assert.equal(receipt.gunAssembly?.muzzleBrake, 'open-side', `${id} ${quality}: its gun assembly receipt`);
       }
       const box = new THREE.Box3().setFromObject(tank.root);
       if (row.muzzle !== null) within(box.max.z, row.muzzle, `${id} ${quality}: the muzzle station`, 0.01);
