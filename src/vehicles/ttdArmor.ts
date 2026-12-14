@@ -33,13 +33,14 @@ export const TTD_HULL = Object.freeze({
   ledgeY: 1.40, skirtInX: 1.72, skirtOutX: 1.81, skirtLowY: 0.77,
   /** The skirts' panel joints (four panels a side) and the front panel's hem rising to the nose. */
   skirtJointZs: Object.freeze([1.70, -0.15, -2.00] as const), skirtHemRiseZ: 3.25,
-  /** Seven dual road wheels at 0.83 m pitch, the raised front idler, the rear sprocket, four return rollers. */
+  /** Seven dual road wheels at 0.83 m pitch, the raised front idler, the raised rear sprocket (Kevin 2026-12-14: raise
+   * both; their tops held under the sponson floor, the return rollers lifted with them), four return rollers. */
   wheelZs: Object.freeze([2.58, 1.75, 0.92, 0.09, -0.74, -1.57, -2.40] as const),
   wheelR: 0.35, wheelY: 0.425, wheelW: 0.40,
   trackXc: 1.36, trackW: 0.635,
-  idler: Object.freeze({ z: 3.42, y: 0.80, r: 0.27 }),
-  sprocket: Object.freeze({ z: -3.28, y: 0.72, r: 0.31 }),
-  rollers: Object.freeze([2.16, 0.50, -1.16, -2.82] as const), rollerY: 0.93, rollerR: 0.10,
+  idler: Object.freeze({ z: 3.42, y: 0.85, r: 0.21 }),
+  sprocket: Object.freeze({ z: -3.28, y: 0.80, r: 0.26 }),
+  rollers: Object.freeze([2.16, 0.50, -1.16, -2.82] as const), rollerY: 0.96, rollerR: 0.10,
   /** The turret ring's centre on the deck. */
   ring: Object.freeze([0, 1.78, 0.45] as const),
 });

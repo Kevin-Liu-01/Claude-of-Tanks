@@ -252,6 +252,12 @@ const MOVED_ON_PURPOSE = Object.freeze({
   ztz85_iii: Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'gun-collar-fleet-280 (Main 2026-12-02): the gun cover runs round under its clamp band [build]',
+  }),  // south-africa-modern-285 (Main's ruling 2026-12-14): Kevin had the TTD's sprocket and idler raised (TTD_HULL, shared by
+  // ttd_120 and ttd_140; "new way is good"). Its build moves in the running gear only; the drawn track's ends rise, so its
+  // measured track cells follow and seatPlatesOnTrack moves the fingerprint of the plates seated on them.
+  ttd: Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: "south-africa-modern-285: track cells and track plates follow the raised drawn track (Kevin, 'new way is good'); authored armor record identical; no hull, turret or module cell moves [armor, build, anatomy]",
   }),
   // tier-pass-285: the TTD's lower front record (protection only; no plate moves, its build and anatomy hold)
   ttd: Object.freeze({
@@ -309,9 +315,10 @@ if (process.argv.includes('--write')) {
   assert.deepEqual(outOfScope(baseline, planted), ['type96_80_feng (armor)'], 'control: a 1 mm change to one Feng plate is caught');
   const target = { ...rows, ztz99a2: { armor: 'moved', build: 'moved', anatomy: 'moved' } };
   assert.deepEqual(outOfScope(baseline, target), [], 'control: the target ids may move');
-  // the Olifant Mk 2 may move; its TTD sibling, which shared its old turret builder, may not
-  const ttd = { ...rows, ttd: { ...rows.ttd, build: 'moved' } };
-  assert.deepEqual(outOfScope(baseline, ttd), ['ttd (build)'], 'control: the TTD moving is caught');
+  // the Olifant Mk 2 may move; its Mk 1A sibling's armour may not (its slab-mirror-279 row names build and anatomy only).
+  // The TTD was this control until south-africa-modern-285 moved it on purpose (its row above).
+  const mk1a = { ...rows, olifant_mk1a: { ...rows.olifant_mk1a, armor: 'moved' } };
+  assert.deepEqual(outOfScope(baseline, mk1a), ['olifant_mk1a (armor)'], 'control: the Olifant Mk 1A armour moving is caught');
   // a { kinds: ['build'] } row: the T-90A's build may move, its armour may not
   const t90aBuild = { ...rows, t90a: { ...rows.t90a, build: 'moved' } };
   assert.deepEqual(outOfScope(baseline, t90aBuild), [], 'control: the T-90A build-only row lets its build move');
