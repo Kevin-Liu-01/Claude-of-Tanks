@@ -70,10 +70,11 @@ const SEAMS = [3.30, 2.64, 1.98, 1.32, 0.66, 0.0, -0.66, -1.32, -1.98, -2.64, -3
 const skirtFoot = (z: number): number => z <= R.skirtFootFrontZ ? R.skirtLowY
   : R.skirtLowY + (z - R.skirtFootFrontZ) / (R.skirtTopFrontZ - R.skirtFootFrontZ) * (R.ledgeY - R.skirtLowY);
 
-function* buildRedbackSteps(P: TankBuilderPort): TankProfileBuild {
-  const { box, cylX, cylY, cylZ, torus, xform, buildRunningGear, buildGun, headlight, liftEye, periscope } = KIT;
+/** The AS21's hull, running gear and hull fittings, shared by the Australian Redback and the UK offer's CT40 Redback
+ *  (profiles/redbackUk40.ts): the hull is one build, only the turret differs (Hanwha / Lockheed Martin UK, DVD 2026). */
+export function* buildRedbackHullSteps(P: TankBuilderPort): TankProfileBuild {
+  const { box, cylX, cylY, cylZ, torus, xform, buildRunningGear, headlight, liftEye } = KIT;
   const seg = P.q ? 20 : 12;
-  const T = R.turret;
   // ---------------------------------------------------------------- hull --
   // the upper hull over the tracks: the sponsons' floor to the roof and the glacis, the upper front plate at the nose,
   // the rear plate astern (a chamfer along the roof's edges)
@@ -232,6 +233,13 @@ function* buildRedbackSteps(P: TankBuilderPort): TankProfileBuild {
     P.addEquipment('hull', antennaPart(cylY(0.010, 0.014, 2.4, 6)), s * 1.40, R.roofY + 1.28, -3.50, 0, 0, s * 0.03);
   }
   yield 'buildRedbackHullFittings';
+}
+
+function* buildRedbackSteps(P: TankBuilderPort): TankProfileBuild {
+  const { box, cylY, cylZ, torus, xform, buildGun, liftEye, periscope } = KIT;
+  const seg = P.q ? 20 : 12;
+  const T = R.turret;
+  yield* buildRedbackHullSteps(P);
 
   // ---------------------------------------------------------------- turret (the T2000) --
   P.turretG.position.set(R.ring[0], R.ring[1], R.ring[2]);

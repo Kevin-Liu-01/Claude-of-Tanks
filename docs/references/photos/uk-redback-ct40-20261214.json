@@ -1,0 +1,29 @@
+{
+ "schemaVersion": 1,
+ "tankIdSchema": 3,
+ "comparisonPurpose": "photographic-reference",
+ "numerical3DComparison": "unverified",
+ "dimensionToleranceFraction": 0.03,
+ "targets": {
+  "redback_uk_40": {
+   "name": "AS21 Redback CT40",
+   "authority": "Kevin's request of 2026-12-14 (\"make an as21 variants that goes to a uk as well\") with his reference sheet ref-redback-30mm-vs-40mm-infographic.png (~/cot-launch-state/notes/redback-uk-285): Hanwha Aerospace and Lockheed Martin UK's NATO-oriented AS21 shown at DVD 2026, the same hull, track, suspension and side armour as the Australian Redback under the Lockheed Martin UK turret from the cancelled Warrior CSP with the CTA International 40 mm CT40. Built on the Redback's hull (profiles/redback.ts buildRedbackHullSteps) with its own turret (profiles/redbackUk40.ts). The remote station and the counter-UAS sensors and effectors follow the reference sheet; the press names neither. No registered 3D comparison exists. Numerical 3D comparison remains unverified.",
+   "sources": [
+    "https://www.janes.com/defence-intelligence-insights/defence-news/land/dvd-2026-lockheed-martin-integrates-wcsp-derived-turret-onto-redback-ifv",
+    "https://www.calibredefence.co.uk/lockheed-and-hanwha-unveil-new-redback-ifv-with-turret-based-on-wcsp/",
+    "https://defence-industry.eu/hanwha-aerospace-lockheed-martin-uk-configure-redback-ifv-with-40mm-turret-and-counter-drone-capability-for-nato-markets/",
+    "https://www.armyrecognition.com/news/army-news/2026/lockheed-martin-uk-and-south-korea-unveil-as21-redback-40-mm-ifv-with-counter-drone-capability"
+   ],
+   "widthM": 3.641,
+   "overallLengthM": 8.365,
+   "tallestM": 5.2,
+   "envelopeBasis": "The Redback's as-built hull envelope (aus-redback-20261102.json: 8.37 m over the rear step frames and lamp guards, 3.64 m over the appliqué ledges); the turret is 2.4 m over its walls (Calibre) and stays inside the hull's width, the CT40's muzzle at hull z 3.77 inside the nose. The tallest point is the bustle's whips; the remote station's tracker dome 3.56 m, the turret roof 2.86 m and the PASEO hood 3.00 m (Calibre: 1.0 m to the sight hood).",
+   "caliberMm": 40,
+   "launcherTubes": 0,
+   "roofMachineGuns": 0,
+   "crew": 3,
+   "unmannedTurret": false,
+   "test": "src/vehicles/profiles/australia.selftest.mjs"
+  }
+ }
+}

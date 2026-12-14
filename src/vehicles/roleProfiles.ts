@@ -217,6 +217,8 @@ export const VEHICLE_ROLE_PROFILES: Readonly<Record<string, VehicleRoleProfile>>
   // release 269: the Australian M113s (scouts and fire support; the AS4 a carrier)
   // (the IFV's armoured support as vehicleFacets.ts files it)
   redback: { doctrine: 'armored-support', viewM: 470, still: 0.240, moving: 0.190 },
+  // 285: the UK offer's CT40 Redback on the same hull, its taller turret a little easier to see
+  redback_uk_40: { doctrine: 'armored-support', viewM: 470, still: 0.250, moving: 0.200 },
   // (a flanker as the Danish 1A3 DK it builds on: vehicleFacets.ts names it one)
   leopard_as1: { doctrine: 'flanker', viewM: 425, still: 0.200, moving: 0.140 },
   m1a1_aim_sa_aus: { doctrine: 'flexible', viewM: 405, still: 0.175, moving: 0.115 },

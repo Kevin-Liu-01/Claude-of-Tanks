@@ -293,5 +293,7 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // polish-trio-281 (owner 2026-12-01): the T-80U Irbis at VIII in Poland's special lane 2 (was acc6a9e1e148949c), then
 // the T-72B3M Szabla in lane 3 (was 2e6cabdef7bd66e1), building the T-72B3 Baszta as the Bulat-M built the Bastion-M
 // (was 360042f75c748176).
-assert.equal(digest, '2b268bf2987a4427', `tree content changed: re-pin to ${digest} if deliberate`);
+// redback-uk-285 (Kevin 2026-12-14): the AS21 Redback CT40 at VI on the UK's Warrior and Ajax line, off the Ajax (was
+// 2b268bf2987a4427).
+assert.equal(digest, 'cbd55032798df271', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

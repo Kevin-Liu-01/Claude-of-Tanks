@@ -59,6 +59,9 @@ const PHOTO_REFERENCE_PACKETS=Object.freeze({
   'docs/references/photos/aus-leopard-as1-20261102.json':Object.freeze(['leopard_as1']),
   'docs/references/photos/aus-abrams-20261102.json':Object.freeze(['m1a1_aim_sa_aus','m1a2_sepv3_aus']),
   'docs/references/photos/aus-redback-20261102.json':Object.freeze(['redback']),
+  // 285 (Kevin 2026-12-14): the UK offer's AS21 Redback CT40 on the Redback's hull, proved by the DVD 2026 reports and
+  // Kevin's reference sheet with no 3D model to follow
+  'docs/references/photos/uk-redback-ct40-20261214.json':Object.freeze(['redback_uk_40']),
   // 269 (DECISIONS 2026-11-04, the Russian 152 mm line): the Object 292 on the T-80BV's build, the Molot and the Object 195
   // on their own hulls, the T-14 152 on the T-14's, none with a 3D model to follow
   'docs/references/photos/russia-152-20261104.json':Object.freeze(['object292','object477_molot','object195','t14_152']),

@@ -89,7 +89,8 @@ export const NATIVE_FAMILY_ORDER = Object.freeze({
     'redback', 'm113a3']),
   // 270: the T95 superheavy tank destroyer
   t95: Object.freeze(['t95']),
-  suppliedBritish: Object.freeze(['fv510', 'fv510_milan', 'warrior_tes_h', 'ajax', 'ares_apc']),
+  // 285: + the UK offer's AS21 Redback CT40 (2026), in its own nation's order as the Ukrainian CV9040C is in Ukraine's
+  suppliedBritish: Object.freeze(['fv510', 'fv510_milan', 'warrior_tes_h', 'ajax', 'ares_apc', 'redback_uk_40']),
   suppliedRussian: Object.freeze(['bmp3', 'bmp3m_dragun125', 'kurganets25', 'tos1a_tagil']),
   // 268: the twin-cannon air defence, each pair in service order
   russianAirDefense: Object.freeze(['tunguska_m', 'pantsir_s1']),

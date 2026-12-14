@@ -38,7 +38,9 @@ export const FLEET_GROUP_IDS = Object.freeze({
   // 269: the South African line's own builds (its Centurions are in the uk group)
   southAfrica: Object.freeze(['ttd']),
   // 269: the Australian line's own builds
-  australia: Object.freeze(['m113a1_fsv', 'm113a1_mrv', 'm113as4', 'leopard_as1', 'redback', 'm1a1_aim_sa_aus', 'm1a2_sepv3_aus', 'm113a3']),
+  australia: Object.freeze(['m113a1_fsv', 'm113a1_mrv', 'm113as4', 'leopard_as1', 'redback', 'm1a1_aim_sa_aus', 'm1a2_sepv3_aus', 'm113a3',
+    // 285: the UK offer's Redback CT40 in its donor's builder chunk, as the Ukrainian CV9040C is in cv9040CSourceX
+    'redback_uk_40']),
   m41: Object.freeze(['m41a3', 'm41_bw', 'm41_jgsdf', 'm41dk1', 't49']),
   t95: Object.freeze(['t95']),
   amx40X: Object.freeze(['amx40']),

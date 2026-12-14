@@ -458,6 +458,7 @@ const LABEL_OVERRIDES: Readonly<Record<string, TankLabelOverride>> = Object.free
   ttd: { displayName: 'Olifant TTD', shortName: 'TTD', searchAliases: ['TTD', 'Tank Technology Demonstrator', 'Project Loggim', 'Loggim', 'South African MBT prototype'] },
   olifant_mk2: { displayName: 'Olifant Mk 2', searchAliases: ['Olifant', 'Olifant Mk2', 'Olifant Mk.2', 'South African Centurion', 'SANDF'] },
   redback: { displayName: 'AS21 Redback', shortName: 'Redback', searchAliases: ['Redback', 'AS21', 'Hanwha Redback', 'LAND 400 IFV', 'K21 Redback'] },
+  redback_uk_40: { displayName: 'AS21 Redback CT40', shortName: 'Redback CT40', searchAliases: ['Redback 40 mm', 'Redback UK', 'AS21 CT40', 'Hanwha Lockheed Martin Redback', 'WCSP turret Redback', 'Redback 40'] },
   m1a1_aim_sa_aus: { displayName: 'M1A1 AIM SA', shortName: 'M1A1 SA', searchAliases: ['Australian Abrams', 'M1A1 AIM SA', 'M1A1 SA', 'Abrams Australia'] },
   m1a2_sepv3_aus: { displayName: 'M1A2 SEPv3 (Aus)', shortName: 'M1A2 SEPv3', searchAliases: ['Australian M1A2', 'M1A2C Australia', 'Abrams SEPv3 Australia', 'LAND 907'] },
   leopard_as1: { displayName: 'Leopard AS1', searchAliases: ['Leopard 1 AS1', 'Australian Leopard', 'Leopard AS-1', 'RAAC Leopard'] },

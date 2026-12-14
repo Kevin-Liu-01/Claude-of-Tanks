@@ -36,3 +36,18 @@ export const REDBACK = Object.freeze({
   turret: Object.freeze({ roofY: 0.70, blockTopY: 0.90, floorY: 0.10, rightX: -1.02, leftX: 1.12, slotR: -0.22,
     slotL: 0.30, noseZ: 1.45, rearZ: -1.58 }),
 });
+
+/** The UK offer's turret (release 285; Kevin 2026-12-14: "make an as21 variants that goes to a uk as well"): the Lockheed
+ *  Martin UK turret from the cancelled Warrior CSP on the same AS21 hull, shown with Hanwha at DVD 2026 (Millbrook, 16-17
+ *  September 2026; Janes and Calibre Defence, 18 September 2026): two-man, 5,000 kg at STANAG 5, 2.4 m wide without
+ *  mission systems, 1.0 m to the sight hood, -10/+45 degrees, the CTA International 40 mm CT40 with 70 ready rounds and the
+ *  L94A1 coaxial chain gun, the Safran PASEO panoramic sight. The remote station and the counter-UAS sensors and effectors
+ *  follow Kevin's reference sheet (ref-redback-30mm-vs-40mm-infographic.png); the press names neither. Turret metres from
+ *  the same ring (REDBACK.ring): the walls, the roof and the sight hood, the cheeks' nose, the rear face and the bustle's
+ *  back; the trunnion in the turret's frame and the CT40 from the trunnion to the muzzle. */
+export const REDBACK_UK40 = Object.freeze({
+  turret: Object.freeze({ halfWidthM: 1.20, floorY: 0.10, roofY: 0.86, hoodY: 1.00, cheekY: 0.46, noseZ: 1.45, noseHalfX: 0.45,
+    cheekZ: 0.62, rearZ: -1.62, bustleZ: -1.98 }),
+  trunnion: Object.freeze([0, 0.50, 1.12] as const),
+  barrelM: 2.95,
+});

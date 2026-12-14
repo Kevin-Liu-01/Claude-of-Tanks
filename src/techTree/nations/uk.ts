@@ -63,6 +63,10 @@ export const UK_TREE: NationTree = Object.freeze({
     node({ id: 'fv510_milan', tier: 3, line: 'warrior', lane: 1, parents: ['fv510'], slot: 'line' }),
     node({ id: 'warrior_tes_h', tier: 5, line: 'warrior', lane: 0, parents: ['fv510_milan'], slot: 'line' }),
     node({ id: 'ajax', tier: 5, line: 'warrior', lane: 1, parents: ['warrior_tes_h'], slot: 'line' }),
+    // release 285 (Kevin 2026-12-14): the Hanwha / Lockheed Martin UK AS21 Redback CT40, the ex-WCSP turret and the Ajax's
+    // CT40 on the Australian Redback's hull, off the Ajax at VI beside the Australian Redback. Same-tier duels at 120 m
+    // (strength vs the tier's MBTs): V 0.000, VI 0.083, VII 0.057, so VI; the Redback reads 0.000 / 0.113 / 0.140
+    node({ id: 'redback_uk_40', tier: 6, line: 'warrior', lane: 1, parents: ['ajax'], slot: 'line' }),
     // Marksman (269): the Marconi Marksman turret, trialled on the Chieftain and fielded by Finland on two hulls, the
     // ItPsv 90 (T-55) at V and the ItPsv Leopard 2 at VI after it, off the Chieftain Mk 10 on lane 5 (lane 4 carries the
     // Mk 10's run to the FV4030/5; the FV4030/6 drops to lane 5 at VII, after the ItPsv Leopard 2)

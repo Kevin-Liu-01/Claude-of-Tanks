@@ -174,7 +174,8 @@ assert.deepEqual(auditFleetBalance(PRODUCTION_TANK_IDS, TANK_SPECS, tankTier)
 // (3a8e9cb27f) and the TTD (aab7d35149), South Africa; the Australia tree's Leopard AS1, M113A1 FSV and MRV, M113AS4,
 // M1A1 AIM SA and M1A2 SEPv3 (AUS) and Redback (8e4e6e41ca, merged f53b1b154c); the M113A3 (7d21ca3e4b, merged
 // 9860fc070b); less the Type 90 (B) Kyumaru's row, retired with the STC-1 (166533e7bc, Release 274).
-assert.equal(Object.keys(FLEET_BALANCE_REVISION).length, 142,
+// 142 -> 143 (285): the UK offer's AS21 Redback CT40 (redback-uk-285).
+assert.equal(Object.keys(FLEET_BALANCE_REVISION).length, 143,
   'the fleet-wide pass keeps a reviewable per-vehicle revision ledger');
 for (const id of Object.keys(FLEET_BALANCE_REVISION)) {
   assert.ok(TANK_SPECS[id], `${id}: balance revision references a saved vehicle`);

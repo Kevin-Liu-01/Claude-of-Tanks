@@ -5,7 +5,8 @@
 // the Australia tree at Main's tier on its published gun and crew (and the US Army's M113A3 on the same M113 build, the
 // owner's 2026-11-03 request, in the US tree's special lane), its own kit as a player reads it at range (Main's
 // condition: the Abrams' tells real, not a paint swap; the owner's heavy field nets on both Abrams, their guns netted to
-// the muzzle), and its as-built envelope inside its photo packet (docs/references/photos/aus-*-20261102.json, 3 %).
+// the muzzle), and its as-built envelope inside its photo packet (docs/references/photos/aus-*-20261102.json, 3 %). 285:
+// the UK offer's AS21 Redback CT40 on the Redback's hull (profiles/redbackUk40.ts), the UK's, in its own packet.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import * as THREE from 'three';
@@ -35,6 +36,8 @@ const IDS = {
   'redback': { tier: 6, role: 'ifv', caliber: 30, packet: 'aus-redback-20261102.json', muzzle: null },
   // 269 (the owner, 2026-11-03): the US Army's M113A3 on the same M113 build, in the US tree's special lane
   'm113a3': { tier: 2, role: 'ifv', caliber: 12.7, packet: 'usa-m113a3-20261103.json', muzzle: null, nation: 'USA', tree: 'usa' },
+  // 285 (Kevin 2026-12-14): the UK offer's AS21 Redback CT40 on the Redback's hull, in the UK tree's Warrior and Ajax line
+  'redback_uk_40': { tier: 6, role: 'ifv', caliber: 40, packet: 'uk-redback-ct40-20261214.json', muzzle: null, nation: 'UK', tree: 'uk' },
 };
 await ensureInteriorFills(Object.keys(IDS));
 const within = (actual, expected, label, fraction = 0.03) =>
@@ -85,6 +88,14 @@ for (const [id, row] of Object.entries(IDS)) {
         }
       }
       if (id === 'redback') assert.equal(turret?.userData.redbackTurretReceipt?.roadWheels, 7, `${id} ${quality}: seven road wheels`);
+      if (id === 'redback_uk_40') {
+        // the Redback's hull under the ex-WCSP turret: the CT40, the PASEO, the remote station and the counter-UAS kit
+        const receipt = turret?.userData.redbackUk40TurretReceipt;
+        assert.equal(receipt?.roadWheels, 7, `${id} ${quality}: the Redback's seven road wheels`);
+        assert.deepEqual([receipt.gun, receipt.sight, receipt.remoteStation, receipt.radarPanels, receipt.jammer],
+          ['CT40', 'PASEO', true, 4, true], `${id} ${quality}: its turret's kit`);
+        assert.equal(turret.userData.redbackTurretReceipt, undefined, `${id} ${quality}: not the T2000`);
+      }
       const box = new THREE.Box3().setFromObject(tank.root);
       if (row.muzzle !== null) within(box.max.z, row.muzzle, `${id} ${quality}: the muzzle station`, 0.01);
       within(box.max.x - box.min.x, target.widthM, `${id} ${quality}: the packet's width`);

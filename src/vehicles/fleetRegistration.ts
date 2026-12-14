@@ -77,6 +77,8 @@ import './centurionAusSpecs.ts';
 import './australiaSpecs.ts';
 // 269: the US Army's M113A3 on the Australian line's M113 build (usaM113Specs.ts)
 import './usaM113Specs.ts';
+// 285: the UK offer's AS21 Redback CT40 on the Australian Redback's build (redbackUkSpecs.ts)
+import './redbackUkSpecs.ts';
 import './leopard2a3B4Specs.ts';
 import { applyLeopard2A4FamilyEnvelopes } from './leopard2A4FamilySpecs.ts';
 import './denmarkSpecs.ts';
