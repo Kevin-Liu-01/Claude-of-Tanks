@@ -620,7 +620,7 @@ function buildCv90MkivTurret(P: CvBuilderPort): void {
     mount(P, 'turret', FITTINGS.smokeBank({
       mats: P.mats, count: 4, r: 0.040, len: 0.22, spacing: 0.075,
       splay: side * 0.15, pitch: -0.35, seed: 930 + side,
-    }), side * 0.58, 0.50, 1.33, [0, 0, 0]);
+    }), side * 0.58, 0.50 + 0.414 * 0.07, 1.33 + 0.910 * 0.07, [0, 0, 0]);
     // Iron Fist-class twin launchers on the rear corners of the roof, trained outward
     P.add('turret', cylY(0.13, 0.15, 0.08, 14), side * 0.78, 0.89, -1.04);
     P.addEquipment('turret', box(0.20, 0.16, 0.22), side * 0.78, 1.01, -1.04);
