@@ -7,7 +7,7 @@ import { preserveSourceStudyGunMountAppearance } from './sourceStudyGunMount.ts'
 // Source meshes remain local comparison inputs; no source vertices are used.
 import { BoxGeometry, Mesh, Shape, Path, ExtrudeGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { KIT } from './kit.ts';
+import { KIT, muzzleBore } from './kit.ts';
 import { sectionSolid, type SolidSection } from './sectionSolid.ts';
 import { buildFleetTrackShoe } from './abramsSourceXTrackShoe.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
@@ -246,11 +246,68 @@ function turret(P: TankBuilderPort): void {
   turretPeriscopes(P, add);
   milanLauncherAndAntenna(P, add);
   turretRearStowage(P, add);
-  P.addGunExtra(KIT.xform(box(.46,.39,.52),0,0,.04,-.09));
-  P.add('gun',cylZ(.044,2.3793,P.q?28:16),0,0,1.18965);
-  P.add('gun',cylZ(.069,.78,P.q?28:16),0,0,.55);
-  P.add('gunDark',cylZ(.047,.08,P.q?28:16),0,0,2.3393);
-  P.muzzleZ=2.3793;
+  rardenGun(P);
+}
+
+/** The 30 mm L21 RARDEN and its mounting (warrior-redesign-284, Kevin 12-14: "for the warrior tesh it needs an actual gun
+ * assembly instead of a literal cube", then "make actual gun assemblies"). Built up as the mounted gun is: a bolted shield
+ * plate against the turret face, the cradle housing with its lid, trunnion bosses and caps, a bolted front bearing, the
+ * recoiling sleeve stepping down through a taper collar to the tube, the perforated flash hider with four dark vent rings,
+ * a slotted tip collar and an open bore; the coaxial chain gun beside it on the mantlet (receiver, bracket, jacket, barrel,
+ * flash hider, ejection chute), elevating with the gun. The muzzle stays at 2.3793. Gun frame: +Z along the bore from the
+ * trunnion, which stands 0.21 m ahead of the turret face. */
+function rardenGun(P: TankBuilderPort): void {
+  const seg = P.q ? 28 : 16;
+  const casting = (hw: number, lo: number, hi: number, c: number): [number, number][] => [
+    [-hw + c, lo], [hw - c, lo], [hw, lo + c], [hw, hi - c], [hw - c, hi], [-hw + c, hi], [-hw, hi - c], [-hw, lo + c]];
+  const mount = (g: ReturnType<typeof box>, x: number, y: number, z: number) => P.addGunExtra(KIT.xform(g, x, y, z));
+  const bolt = (x: number, y: number, z: number) => mount(cylZ(.014, .014, 8), x, y, z);
+  // shield plate on the turret face, a bolt ring round its edge
+  P.addGunExtra(sectionSolid([{ z: -.22, ring: casting(.29, -.21, .20, .05) }, { z: -.15, ring: casting(.29, -.21, .20, .05) }]));
+  for (const x of [-.24, -.08, .08, .24]) for (const y of [-.175, .165]) bolt(x, y, -.143);
+  for (const y of [-.06, .05]) for (const x of [-.255, .255]) bolt(x, y, -.143);
+  // cradle housing, its top raked down to the nose
+  P.addGunExtra(sectionSolid([
+    { z: -.15, ring: casting(.175, -.16, .16, .04) },
+    { z: .10, ring: casting(.175, -.16, .16, .04) },
+    { z: .17, ring: casting(.155, -.14, .11, .035) },
+  ]));
+  mount(box(.25, .022, .20), 0, .171, -.03);
+  P.add('gunMountDark', box(.25, .012, .022), 0, .176, -.135);
+  for (const x of [-.09, .09]) mount(box(.022, .04, .05), x, .2, .03);
+  // trunnion bosses and caps
+  for (const s of [-1, 1]) {
+    mount(cylX(.07, .07, seg), s * .21, 0, -.03);
+    mount(cylX(.05, .02, seg), s * .255, 0, -.03);
+    P.add('gunMountDark', cylX(.022, .006, 12), s * .266, 0, -.03);
+    for (const [y, z] of [[.032, 0], [-.032, 0], [0, .032], [0, -.032]]) mount(cylX(.009, .008, 6), s * .266, y, -.03 + z);
+  }
+  // front bearing, bolted, with its dark seal ring round the sleeve
+  P.addGunExtra(sectionSolid([{ z: .17, ring: casting(.12, -.12, .12, .03) }, { z: .27, ring: casting(.12, -.12, .12, .03) }]));
+  for (const x of [-.085, .085]) for (const y of [-.085, .085]) bolt(x, y, .277);
+  P.add('gunMountDark', cylZ(.098, .015, seg), 0, 0, .278);
+  // coaxial chain gun on the mantlet's left: receiver, bracket to the housing, jacket, barrel, flash hider, chute
+  mount(box(.11, .13, .30), -.25, -.05, 0);
+  mount(box(.08, .06, .14), -.195, -.05, 0);
+  P.add('gunMountDark', cylZ(.024, .16, 12), -.25, -.05, .23);
+  P.add('gunMountDark', cylZ(.012, .30, 10), -.25, -.05, .46);
+  P.add('gunMountDark', cylZ(.018, .05, 10), -.25, -.05, .635);
+  P.add('gunMountDark', box(.05, .03, .06), -.25, -.13, -.04);
+  // the recoiling sleeve with two bands, the taper collar, and the stepped tube
+  P.add('gun', cylZ(.088, .28, seg), 0, 0, .41);
+  for (const z of [.32, .50]) P.add('gunDark', cylZ(.091, .015, seg), 0, 0, z);
+  P.add('gun', cylZ(.068, .07, seg, .088), 0, 0, .585);
+  P.add('gun', cylZ(.062, .36, seg, .066), 0, 0, .80);
+  P.add('gun', cylZ(.052, .60, seg, .056), 0, 0, 1.28);
+  P.add('gun', cylZ(.045, .43, seg), 0, 0, 1.795);
+  // perforated flash hider 1.98..2.33: four dark vent rings, a steel nose and the slot and tip collar on the bore
+  P.add('gun', cylZ(.061, .35, seg), 0, 0, 2.155);
+  for (const z of [2.035, 2.12, 2.205, 2.29]) P.add('gunDark', cylZ(.0625, .024, seg), 0, 0, z);
+  P.add('gun', cylZ(.048, .04, seg), 0, 0, 2.345);
+  P.add('gunDark', cylZ(.0485, .008, seg), 0, 0, 2.363);
+  P.add('gun', cylZ(.039, .0123, seg), 0, 0, 2.37315);
+  P.muzzleZ = 2.3793;
+  muzzleBore(P, { z: 2.3793, r: .039 });
 }
 
 function rearCornerCages(P: TankBuilderPort, bar: CageBar): void {
