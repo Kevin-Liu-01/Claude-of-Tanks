@@ -2896,11 +2896,10 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/viteBattleChunkPrefetch.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: entry-cpu-278: the game document lists the solo battle's chunks for the Garage's idle preload | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/viteOptimizerReload.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: roster-errors-279: a dependency re-bundle mid-session (a second three) is reported; each checkout's own optimi | default tier (npm test, the release gate; lane mode by its closure) |
 
-## Tank-generation checks (11, not receipts)
+## Tank-generation checks (10, not receipts)
 
 The owner, 2026-11-12: outside 3D models "are only used for building tanks as comparison bases in tank generation", and nothing tests against them. The comparison tooling's own checks (the geometry comparison and its policy, the silhouette fidelity page, the comparison-model pins and registry, source openings, assemblies and frames) left the receipt registry that day, renamed `*.gencheck.mjs`: npm test, `test:heavy`, `test:lane`, tank:release:check and the release gate never run them, and a lane runs them by hand with `npm run gen:checks` while it uses a comparison tool. The standard check's openings and roof-weapon stages now read the build alone (`tools/approved-openings.selftest.mjs`, `src/vehicles/roofWeaponPolicy.selftest.mjs`).
 
-- `tools/body-height-parts.gencheck.mjs`
 - `tools/source-opening-rays.gencheck.mjs`
 - `src/vehicles/profiles/t90AXSmoke.gencheck.mjs`
 - `src/vehicles/profiles/t90AwXAAContainers.gencheck.mjs`

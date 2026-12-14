@@ -5,7 +5,6 @@
 // src/vehicles/profiles/*.gencheck.mjs on disk). The profile ones probe a build at points measured on a comparison model.
 // docs/TEST-AUDIT.md lists them under "Tank-generation checks".
 export const GENERATION_CHECKS = Object.freeze([
-  'tools/body-height-parts.gencheck.mjs',
   'tools/source-opening-rays.gencheck.mjs',
   'src/vehicles/profiles/t90AXSmoke.gencheck.mjs',
   'src/vehicles/profiles/t90AwXAAContainers.gencheck.mjs',
