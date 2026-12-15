@@ -44,7 +44,7 @@ for (const [id, row] of Object.entries(MARKS)) {
   const node = nodeForVehicle(id);
   assert.equal(node?.tree.id, 'south_africa', `${id}: drawn in the South Africa tree`);
   assert.equal(node.node.line, row.line, `${id}: on the Loggim line`);
-  assert.deepEqual([...node.node.parents], [row.parent], `${id}: researched from ${row.parent}`);
+  assert.equal(node.node.parents.join(), row.parent, `${id}: researched from ${row.parent} alone`);
   assert.equal(displayTier(id), node.node.tier, `${id}: the shown tier is its column`);
   const muzzle = ttdMarkDatums(row.mark).muzzleHullZ;
   for (const quality of ['high', 'low']) {

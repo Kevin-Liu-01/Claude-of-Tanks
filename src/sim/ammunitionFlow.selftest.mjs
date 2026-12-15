@@ -296,6 +296,8 @@ const laterChannelCounts = {
   m163_vads: 2,
   // 274 (strv103-x): the Strv 103E and Strv 152 concepts and the 103B's netted twin, three rounds each
   strv103e: 3, strv152: 3, strv103b_net: 3,
+  // south-africa-modern-285: the TTD 120's and TTD 140's three rounds each (APFSDS-T, HEAT-MP-T, HE-T)
+  ttd_120: 3, ttd_140: 3,
 };
 const southAfrica269Channels = ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'ttd'].reduce((n, id) => n + laterChannelCounts[id], 0);
 const australia269Channels = ['m113a1_fsv', 'm113a1_mrv', 'm113as4', 'leopard_as1', 'm1a1_aim_sa_aus', 'm1a2_sepv3_aus', 'redback', 'm113a3']

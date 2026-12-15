@@ -197,7 +197,7 @@ ttd_140.armor = ttdArmor({ ...TTD_PROTECTION, turret_cheek: [940, 820, 1150], ma
 Object.assign(ttd_140, { hp: 2600, weightTons: 62 });
 Object.assign(ttd_140.dims, { hullLengthM: 7.78, overallLengthM: 10.08, widthM: 3.66, heightM: 2.80 });
 // the GT6 at 140 mm (assumed L/46): the autoloader's steady 7.6 s, a slower lay
-ttd_140.gun = { ...ttd_140.gun, caliberMm: 140, reloadS: 7.6, baseAccuracy: 0.27, aimTimeS: 2.0,
+ttd_140.gun = { ...ttd_140.gun, caliberMm: 140, reloadS: 7.6, baseAccuracy: 0.27, aimTimeS: 2.0, soundProfile: 'gt6-140',
   shells: [
     { name: '140 mm APFSDS-T', type: 'APFSDS', caliberMm: 140, pen100Mm: 1000, pen1000Mm: 930, pen2000Mm: 860, dmg: 640, velocityMps: 1700, moduleDmg: 150, tracer: 'APFSDS' },
     { name: '140 mm HEAT-MP-T', type: 'HEAT', caliberMm: 140, pen100Mm: 600, pen1000Mm: 600, dmg: 600, velocityMps: 1100, moduleDmg: 160, tracer: 'HEAT' },

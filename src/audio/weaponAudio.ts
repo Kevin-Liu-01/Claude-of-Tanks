@@ -204,7 +204,7 @@ export const WEAPON_ROWS: { readonly [K in WeaponKey]: WeaponRow } = Object.free
     loudDb: 148, closeFadeM: [150, 400], farFadeM: [20, 450], tailRate: 0.88, tailGain: 0.86, actionDelayS: 0.16, spent: 'case_eject_stub',
   }),
   '130/combustible': cannon('130/combustible', 130, 'combustible', 'gun_130', {
-    ordnance: 'Rh-130 L/51 (KF51 Panther family), the EE-T4\'s 130 mm', rifling: 'smoothbore', barrel: 'long (L/51)', brake: 'none', weight: 'heavy',
+    ordnance: 'Rh-130 L/51 (KF51 Panther family), the EE-T4\'s 130 mm, the TTD 140\'s GT6 at 140 mm (gt6-140)', rifling: 'smoothbore', barrel: 'long (L/51)', brake: 'none', weight: 'heavy',
     loudDb: 150, closeFadeM: [155, 420], farFadeM: [110, 480], tailRate: 0.85, tailGain: 0.92, actionDelayS: 0.18, spent: 'case_eject_stub',
   }),
   '152/separate_case': cannon('152/separate_case', 152, 'separate_case', 'gun_152h', {
@@ -345,6 +345,8 @@ const REPORT_TRIMS: Readonly<Record<string, WeaponReportTrim>> = Object.freeze({
   'bmp3-100mm': { rate: 1, gainDb: 0, key: '100lp/unitary_brass' },
   // the T95's long 152 mm (the 6"/47 Mark 16), not the KV-2's short howitzer that the bore alone resolves to
   't95-152': { rate: 1, gainDb: 0, key: '152n/separate_case' },
+  // south-africa-modern-285: the TTD 140's GT6 at 140 mm (paper), the 130 mm's combustible-case report, deeper and louder
+  'gt6-140': { rate: 0.94, gainDb: 1, key: '130/combustible' },
   'tow-launch': { rate: 0.96, gainDb: 0, launcher: true },
   'konkurs-launch': { rate: 0.92, gainDb: 0.5, launcher: true },
   'spike-launch': { rate: 1.06, gainDb: -0.5, launcher: true },
