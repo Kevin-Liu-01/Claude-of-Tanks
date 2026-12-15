@@ -11,7 +11,8 @@ import {
   ammoCan, bag, bedroll, buildNetRoll, buildTarpRoll, duffel, jerrycan, mreCase, rucksack, seatedPainter,
   type AccessoryPainter, type EquipmentColours, type RGB,
 } from './accessoryKits.ts';
-import { block, hash01, moldedBox, place, roundBar, sweptTube, type FabricSpec } from './accessoryPrimitives.ts';
+import * as THREE from 'three';
+import { block, fabricBody, hash01, moldedBox, place, roundBar, sweptTube, type FabricSpec } from './accessoryPrimitives.ts';
 import { STOWAGE_ITEMS, type StowageKitStyle } from './stowagePacker.ts';
 
 const near = (P: AccessoryPainter): boolean => P.detail === 1;
@@ -43,6 +44,12 @@ const KIT_COLOURS: Readonly<Record<StowageKitStyle, Partial<KitColours>>> = Obje
   israeli: { fabric: [1.4, 1.3, 1.05] },
   // China: pale unpainted pine crates with red stencils, green chests
   chinese: { crate: [0.56, 0.46, 0.3], crateBand: [0.24, 0.24, 0.22], stencil: [0.5, 0.12, 0.08], steelBox: [0.24, 0.29, 0.2] },
+  // South Africa: nutria brown fabric, steel and stencil-free board
+  'south-african': { fabric: [1.3, 1.0, 0.72], steelBox: [0.36, 0.3, 0.21], can: [0.36, 0.3, 0.21], stencil: [0.12, 0.11, 0.09] },
+  // Australia: greener disruptive-pattern fabric, buff ration board with black stencils
+  australian: { fabric: [0.92, 1.04, 0.82], board: [0.53, 0.45, 0.31], stencil: [0.1, 0.1, 0.08] },
+  // Brazil: verde-oliva fabric and steel, pale yellow stencils
+  brazilian: { fabric: [0.86, 0.96, 0.74], steelBox: [0.22, 0.26, 0.17], stencil: [0.78, 0.72, 0.36] },
   nato: {},
 });
 
@@ -91,7 +98,7 @@ function sovietCanister(P: AccessoryPainter, c: KitColours): void {
     P.paint(place(block(0.05, 0.026, 0.05), 0, h + 0.013, 0), shade(c.can, 0.82), 0.3);                             // filler neck
     P.steel(sweptTube([[-0.14, h - 0.004, 0], [-0.12, h + 0.05, 0], [0.12, h + 0.05, 0], [0.14, h - 0.004, 0]], 0.009, 4, 6), 0.45);
   } else {
-    P.paint(place(block(0.26, 0.04, 0.03), 0, h + 0.02, 0), shade(c.can, 0.9), 0.3);
+    P.paint(place(block(0.26, 0.06, 0.03), 0, h + 0.03, 0), shade(c.can, 0.9), 0.3);                               // the handle, solid
   }
 }
 
@@ -214,6 +221,40 @@ function trackLinks(P: AccessoryPainter): void {
   if (near(P)) P.strap(place(block(0.03, t + 0.034, pitch * 2 + 0.01), w * 0.18, (t + 0.03) / 2, 0), 0.5);
 }
 
+/**
+ * A tow cable coiled flat (the crew's spare, off its hull clips): three turns of wire rope and the two eyes laid over
+ * them, a wire tie across.
+ */
+function cableCoil(P: AccessoryPainter): void {
+  const r = 0.012, R = 0.2;
+  if (!near(P)) { P.steel(place(new THREE.TorusGeometry(R + r * 1.6, r * 2.4, 4, 12).toNonIndexed(), 0, r * 2.4, 0, Math.PI / 2), 0.36); return; }
+  for (const [k, dr] of [[0, 0], [1, r * 1.9], [2, r * 3.8]] as const)
+    P.steel(place(new THREE.TorusGeometry(R + dr - r * 1.9, r, 5, 20).toNonIndexed(), 0, r * (k === 1 ? 2.6 : 1), 0, Math.PI / 2), 0.36 + 0.03 * k);
+  // the two thimbled eyes lying across the turns
+  for (const s of [-1, 1]) {
+    P.steel(place(new THREE.TorusGeometry(0.035, 0.009, 4, 10).toNonIndexed(), s * (R + 0.02), r * 3.2, s * 0.05, Math.PI / 2), 0.5);
+    P.steel(roundBar([s * (R - 0.04), r * 2.4, s * 0.05], [s * (R + 0.0), r * 3.2, s * 0.05], 0.014, 6), 0.46);
+  }
+  P.steel(roundBar([-0.02, r * 3.6, -R - r * 2], [-0.02, r * 3.6, -R + r * 4], 0.004, 4), 0.6);
+}
+
+/**
+ * The pioneer tools strapped in a bundle: a short-handled shovel and a pick, their handles side by side, the blade and
+ * the pick head at opposite ends, two straps round the handles.
+ */
+function pioneerBundle(P: AccessoryPainter): void {
+  const len = 0.95, h = 0.03;
+  P.trim(roundBar([-len / 2 + 0.24, h, -0.035], [len / 2 - 0.02, h, -0.035], 0.02, near(P) ? 8 : 5), 0.62);      // shovel handle
+  P.trim(roundBar([-len / 2 + 0.02, h, 0.035], [len / 2 - 0.12, h, 0.035], 0.022, near(P) ? 8 : 5), 0.58);       // pick helve
+  P.steel(place(moldedBox(0.24, 0.012, 0.16, 0.004, near(P) ? 1 : 0, 0.002), -len / 2 + 0.12, 0.008, 0), 0.42);   // the blade
+  P.steel(place(block(0.06, 0.05, 0.05), len / 2 - 0.1, h, 0.035), 0.38);                                             // pick eye
+  if (near(P)) {
+    for (const z of [-0.045, 0.085]) P.steel(roundBar([len / 2 - 0.1, h + 0.01, 0.035], [len / 2 - 0.1, h - 0.008, z], 0.012, 5), 0.4);
+    P.steel(place(block(0.04, 0.02, 0.02), len / 2 - 0.03, h, -0.035), 0.4);                                         // D-grip
+    for (const x of [-0.12, 0.2]) P.strap(place(block(0.03, 0.065, 0.12), x, h, 0), 0.5);
+  }
+}
+
 // ---- crew bags ----
 
 /** The Soviet veshmeshok: a drawstring sack lying down, its neck gathered at one end, its shoulder strap looped over it. */
@@ -226,6 +267,16 @@ function veshmeshok(P: AccessoryPainter, len: number, wide: number, tall: number
   // the shoulder strap from the neck back over the sack to its base
   P.strap(sweptTube([[len * 0.36, top * 0.7, 0], [len * 0.1, top + 0.012, wide * 0.18], [-len * 0.3, top * 0.92, wide * 0.22],
     [-len * 0.46, top * 0.35, wide * 0.1]], 0.008, 4, 8), 0.5);
+}
+
+/** A sandbag, filled and tied: a burlap pillow flattened under its own weight, its tied neck folded under one end. */
+function sandbag(P: AccessoryPainter, len: number, wide: number, tall: number, seed: number): void {
+  const n = (k: number): number => hash01(seed, 0x5a6, k);
+  const spec: FabricSpec = { len, hw: wide / 2, hh: tall / 2, exponent: 3.2, endScale: 0.62 + 0.1 * n(0), endLength: 0.12,
+    flatten: 0.55 + 0.1 * n(1), wrinkle: 0.05, seg: 8, stations: 4, seed };
+  const s: FabricSpec = { ...spec, detail: P.detail };
+  P.burlap(place(fabricBody(s), 0, tall / 2, 0, 0, Math.PI / 2, (n(2) - 0.5) * 0.1), 0.7 + 0.1 * n(3));
+  if (near(P)) P.burlap(place(block(0.05, tall * 0.4, wide * 0.5), len / 2 - 0.01, tall * 0.25, 0), 0.6);
 }
 
 /** The UK bergen lying on its back: a rucksack with its two big side pouches, in olive. */
@@ -243,6 +294,47 @@ export function buildStowageKitItem(P: AccessoryPainter, item: string, style: St
   if (!def) throw new Error(`stowageKit: unknown item ${item}`);
   const c = kitColours(style, palette);
   const len = size.len ?? def.len, wide = size.wide ?? def.wide, tall = size.tall ?? def.tall, seed = size.seed ?? 1;
+  if (def.hard) return drawItem(P, item, c, len, wide, tall, seed);
+  // a soft item is drawn to the height it was packed at: the packer stacks the next load on its top, and a bag's own
+  // build settles lower by its seed (a rucksack 0.7-0.95 of its size), which left a roll on a bergen 5 cm over it
+  // (Chieftain, 286 round 3)
+  const held: Array<[keyof AccessoryPainter, THREE.BufferGeometry, unknown[]]> = [];
+  const hold = Object.create(P) as AccessoryPainter;
+  for (const m of PAINT_METHODS) {
+    (hold as unknown as Record<string, unknown>)[m] = (geometry: THREE.BufferGeometry, ...rest: unknown[]) => { held.push([m, geometry, rest]); };
+  }
+  drawItem(hold, item, c, len, wide, tall, seed);
+  let drawnTop = 0;
+  for (const [, g] of held) { g.computeBoundingBox(); drawnTop = Math.max(drawnTop, g.boundingBox!.max.y); }
+  const k = drawnTop > 0.01 ? (tall + def.reach[2]) / drawnTop : 1;
+  for (const [m, g, rest] of held) {
+    if (k !== 1) liftTo(g, k);
+    (P[m] as (geometry: THREE.BufferGeometry, ...args: unknown[]) => void)(g, ...rest);
+  }
+}
+
+/** Every painting call an AccessoryPainter takes (each takes its geometry first). */
+const PAINT_METHODS = ['paint', 'cloth', 'strap', 'cinch', 'burlap', 'steel', 'wood', 'trim', 'rubber', 'kit', 'lens', 'net',
+  'leaves'] as const satisfies ReadonlyArray<keyof AccessoryPainter>;
+
+/** Stretch what stands over the support (y > 0) by `k` in height, its normals with it; what hangs under it stays. */
+function liftTo(g: THREE.BufferGeometry, k: number): void {
+  const pos = g.getAttribute('position'), nor = g.getAttribute('normal');
+  for (let i = 0; i < pos.count; i++) {
+    if (pos.getY(i) <= 0) continue;
+    pos.setY(i, pos.getY(i) * k);
+    if (nor) {
+      const x = nor.getX(i), y = nor.getY(i) / k, z = nor.getZ(i), n = Math.hypot(x, y, z) || 1;
+      nor.setXYZ(i, x / n, y / n, z / n);
+    }
+  }
+  pos.needsUpdate = true;
+  if (nor) nor.needsUpdate = true;
+  g.computeBoundingBox();
+}
+
+function drawItem(P: AccessoryPainter, item: string, c: KitColours, len: number, wide: number,
+  tall: number, seed: number): void {
   switch (item) {
   case 'nato-jerrycan': return natoJerrycan(P, c);
   case 'soviet-canister': return sovietCanister(P, c);
@@ -258,6 +350,9 @@ export function buildStowageKitItem(P: AccessoryPainter, item: string, style: St
   case 'ration-box-uk': return ukRationBox(P, c);
   case 'epa-carton': return epaCarton(P, c);
   case 'track-links': return trackLinks(P);
+  case 'cable-coil': return cableCoil(P);
+  case 'pioneer-bundle': return pioneerBundle(P);
+  case 'sandbag': return sandbag(P, len, wide, tall, seed);
   case 'duffel': case 'seesack':
     return duffel(P, len, Math.min(wide, tall) / 2, [0, 0, 0], 0, 0.66, seed, item === 'seesack' ? shade(c.fabric, 0.9) : undefined);
   case 'alice-ruck': return rucksack(P, wide, len, tall, [0, 0, 0], 0, 0.62, seed);
@@ -269,4 +364,3 @@ export function buildStowageKitItem(P: AccessoryPainter, item: string, style: St
   default: throw new Error(`stowageKit: no builder for ${item}`);
   }
 }
-

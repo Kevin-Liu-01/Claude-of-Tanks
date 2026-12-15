@@ -336,3 +336,42 @@ export function* snapFittingsSeatedSteps(
   }
   return receipts;
 }
+
+/**
+ * Turn every stowage rack fitting (KIT.fittings.stowageRack) so its cage faces out (lane stowage-kits-286; Kevin 12-14 on
+ * the TTD's basket: "the actual basket is facing the wrong way, like the caged part is facing the tank so all the stuff
+ * in there could theoretically esily fall out"). The fitting hangs from its plate by its mount face at local -Z and
+ * stands its fence (posts, rails, mesh) at +Z; a builder that hung it at a turret's rear without turning it put the fence
+ * against the turret (26 racks on 24 ids, and the TTD's in its own lane). Here, once the profile is built and before the fittings
+ * are seated, a rack whose +Z points toward its frame's vertical axis (the turret rig's, for a rack the turret carries;
+ * the hull rig's otherwise) across its long side is turned half round about its own centre: the same footprint, its
+ * mount face on the plate and its fence outboard. Returns how many it turned.
+ */
+export function faceStowageRacksOutward(hullG: THREE.Object3D, turretG: THREE.Object3D): number {
+  let turned = 0;
+  const racks = new Set<THREE.Object3D>();
+  for (const rig of [hullG, turretG]) rig.traverse((o) => { if (o.userData?.fitting === 'stowageRack' && o.userData.rackEnvelope) racks.add(o); });
+  const inFrame = new THREE.Matrix4(), local = new THREE.Matrix4(), half = new THREE.Matrix4().makeRotationY(Math.PI), centre = new THREE.Vector3(), along = new THREE.Vector3(), fence = new THREE.Vector3();
+  for (const rack of racks) {
+    // the rack's matrix in its frame: its own and its parents' up to the turret rig (or the hull rig)
+    let frame: THREE.Object3D = hullG;
+    for (let p: THREE.Object3D | null = rack; p; p = p.parent) if (p === turretG) { frame = turretG; break; }
+    inFrame.identity();
+    for (let p: THREE.Object3D | null = rack; p && p !== frame; p = p.parent) {
+      inFrame.premultiply(p.matrixAutoUpdate ? local.compose(p.position, p.quaternion, p.scale) : p.matrix);
+    }
+    centre.setFromMatrixPosition(inFrame);
+    along.set(1, 0, 0).transformDirection(inFrame);
+    fence.set(0, 0, 1).transformDirection(inFrame);
+    // out from the frame's axis across the rack's long side: aft or forward for a rack lying along X, outboard for one
+    // along Z
+    const outward = Math.abs(along.x) >= Math.abs(along.z)
+      ? new THREE.Vector3(0, 0, Math.sign(centre.z) || -1) : new THREE.Vector3(Math.sign(centre.x) || 1, 0, 0);
+    if (fence.dot(outward) >= 0) continue;
+    rack.rotateY(Math.PI);
+    if (rack.matrixAutoUpdate) rack.updateMatrix();
+    else rack.matrix.multiply(half);
+    turned++;
+  }
+  return turned;
+}

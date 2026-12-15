@@ -17,16 +17,40 @@
 //    (2026-11-06: "Move all three older seats; no exception list"); tools/gen-mission-attachment-seats.mjs reads the
 //    same racks whenever it seats a dock.
 // 4. Negative control: the seat release 269's regeneration chose for the M2A2 is caught over its bustle rack.
+// 5. Kevin 12-14 (lane stowage-kits-286): "it should carry cargo under drone dock". A seat may stand over a rack when the
+//    rack's kit packs under that seat's keep-out (the rack's ceiling, stowageRacks.ts zubrDockCeiling): a dock on the
+//    Zubr's landing passes over its rack, every kit item there stays out of the dock's certified volume, and the built
+//    turret's landing is the one the ceiling is cut from. Controls: the dock lowered 5 cm into the load, the rack without
+//    its ceiling, and a kit item lifted 10 cm into the volume each FAIL.
+// 6. Kevin 12-14: every built rack's cage wall faces out from its frame's axis (see section 6 below).
+// 7. Main 12-14: the nation -> stowage kit map names every roster nation and no other (see section 7 below).
 import assert from 'node:assert/strict';
 import { installCanvasFixture } from './canvasFixture.test-support.mjs';
 import './fleetRegistration.ts';
 import { createTank } from './tankFactory.ts';
-import { getSpec } from './specs.ts';
+import { getSpec, TANK_SPECS } from './specs.ts';
 import { decorManifestFor, dockKeepOut } from './decorations.ts';
-import { LIVED_IN_RACKS, missionDockKeepOutBoxes, publishedStowageRacks, seatRackOverlaps } from './stowageRacks.ts';
+import * as THREE from 'three';
+import { LIVED_IN_RACKS, ZUBR_DOCK_LANDING, missionDockKeepOutBoxes, publishedStowageRacks, seatRackOverlaps,
+  zubrDockLandingSeat } from './stowageRacks.ts';
+import { STOWAGE_KIT_IDS, STOWAGE_KIT_NATION_STYLES, packStowage, placementHalfExtents, placementTop, stowageKitStyleFor } from './stowagePacker.ts';
+import { fittingRacks, frameVertices, rackFrame, rackWallSide } from './rackWall.test-support.mjs';
+import { DRONE_DOCK_CRADLE } from '../sim/missionAttachment.ts';
 import { MISSION_ATTACHMENT_SEATS } from '../sim/missionAttachmentSeats.generated.ts';
 import { MISSION_DOCK_SEATS } from '../sim/missionDockSeats.generated.ts';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
+
+
+// 7. Main 12-14: the nation -> kit map covers every roster nation (no vehicle borrows a kit by fallback)
+{
+  const roster = new Set(Object.values(TANK_SPECS).map((spec) => spec.nation));
+  const unmapped = [...roster].filter((nation) => !STOWAGE_KIT_NATION_STYLES[nation]);
+  assert.deepEqual(unmapped, [], `roster nations with no stowage kit style: ${unmapped.join(', ')}`);
+  for (const nation of roster) stowageKitStyleFor(nation);
+  const stale = Object.keys(STOWAGE_KIT_NATION_STYLES).filter((nation) => !roster.has(nation));
+  assert.deepEqual(stale, [], `stowage kit styles for nations not on the roster: ${stale.join(', ')}`);
+  console.log(`stowageRackSeats: ${roster.size} roster nations each load a mapped kit`);
+}
 
 const warn = console.warn;
 console.warn = () => {};
@@ -86,6 +110,11 @@ try {
       const published = publishedStowageRacks(tank.root), lived = LIVED_IN_RACKS[id] ?? [];
       const overlaps = seatRackOverlaps(seat, [...lived, ...published]);
       ok(!overlaps.length, `${id}: its ${seat.frame} seat keeps off ${published.length} published and ${lived.length} lived-in racks${overlaps.length ? ': ' + describe(overlaps) : ''}`);
+      if (id === 't72b3_zubr') {
+        let landing = null;
+        tank.root.traverse((o) => { if (o.userData.polishDockLanding) landing = o.userData.polishDockLanding; });
+        ok(landing && landing.every((v, i) => near(v, ZUBR_DOCK_LANDING[i])), `t72b3_zubr: the built landing ${landing} is ZUBR_DOCK_LANDING`);
+      }
       built.push(`${id} (${published.length} published)`);
     } finally {
       tank.dispose();
@@ -105,5 +134,115 @@ try {
     `negative control: the 269 regeneration's M2A2 seat is over its bustle rack (${describe(overlaps)})`);
 }
 
+// 5. the Zubr's dock over its rack, its kit under the dock (Kevin 12-14)
+let underDock = 0;
+{
+  const seat = zubrDockLandingSeat(), rack = LIVED_IN_RACKS.t72b3_zubr[0];
+  ok(['width', 'depth', 'footX', 'footZ'].every((k) => seat[k] === DRONE_DOCK_CRADLE[k]), 'the landing seat carries the fleet cradle');
+  ok(rack.ceiling?.length > 0, 't72b3_zubr: its rack has the dock ceiling');
+  const over = seatRackOverlaps(seat, [rack]);
+  ok(!over.length, `t72b3_zubr: a dock on its landing stands over the rack its kit packs under${over.length ? ': ' + describe(over) : ''}`);
+  ok(seatRackOverlaps({ ...seat, y: seat.y - 0.05 }, [rack]).length === 1, 'control: the dock lowered 5 cm into the load is caught');
+  ok(seatRackOverlaps(seat, [{ ...rack, ceiling: undefined }]).length === 1, 'control: without its ceiling the rack is under the dock (the 270 rule)');
+  const boxes = missionDockKeepOutBoxes(seat);
+  const rows = decorManifestFor(getSpec('t72b3_zubr'), () => 0.5).filter((row) => row.kit === 'stowkit');
+  const items = rows.map((row) => {
+    const { at, packedY, yaw } = row.slot[1], [x, z] = at[0];
+    const [hx, hz] = placementHalfExtents({ item: row.v.v, len: row.v.len, wide: row.v.wide, yaw });
+    return { item: row.v.v, box: new THREE.Box3(new THREE.Vector3(x - hx, packedY, z - hz),
+      new THREE.Vector3(x + hx, placementTop({ item: row.v.v, y: packedY, tall: row.v.tall }), z + hz)) };
+  });
+  const enters = (box) => boxes.some((b) => {
+    const meet = b.clone().intersect(box);
+    return !meet.isEmpty() && Math.min(meet.max.x - meet.min.x, meet.max.y - meet.min.y, meet.max.z - meet.min.z) > 0.001;
+  });
+  const placedBox = (p) => {
+    const [hx, hz] = placementHalfExtents(p);
+    return new THREE.Box3(new THREE.Vector3(p.x - hx, p.y, p.z - hz), new THREE.Vector3(p.x + hx, placementTop(p), p.z + hz));
+  };
+  const underBoxes = (box) => boxes.filter((b) => b.min.x < box.max.x && b.max.x > box.min.x && b.min.z < box.max.z && b.max.z > box.min.z);
+  ok(items.length >= 3, `t72b3_zubr: its rack carries a kit (${items.length} items)`);
+  for (const { item, box } of items) ok(!enters(box), `t72b3_zubr: its ${item} stays out of the dock's volume`);
+  const under = items.filter(({ box }) => underBoxes(box).length);
+  underDock = under.length;
+  ok(under.length > 0, 't72b3_zubr: cargo stands under the dock');
+  // over eight seeds: with the ceiling no packed item enters the dock's volume; without it the check catches one
+  const style = stowageKitStyleFor(getSpec('t72b3_zubr').nation || '');
+  let freeEntries = 0;
+  for (let seed = 1; seed <= 8; seed++) {
+    for (const p of packStowage(rack, style, seed)) ok(!enters(placedBox(p)), `t72b3_zubr seed ${seed}: its ${p.item} stays under the dock`);
+    freeEntries += packStowage({ ...rack, ceiling: undefined }, style, seed).filter((p) => enters(placedBox(p))).length;
+  }
+  ok(freeEntries > 0, `control: packed without its ceiling, the rack puts ${freeEntries} items into the dock's volume over 8 seeds`);
+  // and an item under the dock raised 1 cm into the lowest box over it is caught
+  ok(under.every(({ box }) => {
+    const lowest = Math.min(...underBoxes(box).map((b) => b.min.y));
+    return enters(box.clone().translate(new THREE.Vector3(0, lowest - box.max.y + 0.01, 0)));
+  }), 'control: a kit item under the dock raised 1 cm into its volume is caught');
+}
+
+// 6. Kevin 12-14 on the TTD's basket: "the actual basket is facing the wrong way, like the caged part is facing the tank
+//    so all the stuff in there could theoretically esily fall out". Built, every rack's cage wall (its drawn upper cage,
+//    rackWall.test-support.mjs) is the face farther from its frame's vertical axis: the kit vehicles' baskets
+//    (LIVED_IN_RACKS, drawn by their own builders) and every KIT.fittings.stowageRack on ids hung at a turret's rear, a
+//    turret's flanks and a hull's rear (the fitting's builders hung 27 racks fence-in; tankFactoryCore turns them,
+//    fittingSnap.ts faceStowageRacksOutward). Controls: each fitting rack turned back half round, and the Zubr's basket
+//    read mirrored across its depth, FAIL.
+const WALL_FITTING_IDS = Object.freeze(['centurion5_2', 'centurion5_1_aus', 'strv103b', 'vt4a1', 'shot_kal']);
+const walls = [];
+{
+  const restore = installCanvasFixture();
+  const frameMesh = (o) => o.userData?.__decor !== true && !/^(turret|hull)$|cloth|shadow|net|leaves|ghillie/i.test(o.name || '');
+  const read = (id, kind, points, rack) => {
+    const w = rackWallSide(points, rack);
+    walls.push(`${id} ${kind} ${w.axis} wall ${w.counts[w.wall] ?? 0}:${w.counts[1 - w.wall] ?? 0}`);
+    return w;
+  };
+  try {
+    for (const id of [...STOWAGE_KIT_IDS, ...WALL_FITTING_IDS]) {
+      await betweenBuilds();
+      const tank = createTank(id, null, { proceduralOnly: true, quality: 'high', camoSeed: 4000 });
+      try {
+        let fittings = 0;
+        for (const [i, r] of (LIVED_IN_RACKS[id] ?? []).entries()) {
+          if (!STOWAGE_KIT_IDS.has(id) || (r.place ?? 'basket') !== 'basket') continue;
+          const { owner, inverse } = rackFrame(tank.root, r.frame);
+          const points = frameVertices(owner, inverse, frameMesh);
+          const w = read(id, `basket#${i}`, points, r);
+          ok(w.ok, `${id}: its basket's cage wall faces out (${JSON.stringify(w)})`);
+          if (id === 't72b3_zubr') {
+            // control: the same basket read mirrored across its depth
+            const mid = (r.z0 + r.z1) / 2;
+            ok(!rackWallSide(points.map(([x, y, z]) => [x, y, 2 * mid - z]), r).ok, 'control: the Zubr basket mirrored, its wall toward the turret, is caught');
+          }
+        }
+        for (const { frame, points, rack } of fittingRacks(tank.root)) {
+          const w = read(id, `fitting ${frame}`, points, rack);
+          ok(w.ok, `${id}: its ${frame} rack fitting's cage wall faces out (${JSON.stringify(w)})`);
+          fittings++;
+        }
+        if (WALL_FITTING_IDS.includes(id)) {
+          ok(fittings > 0, `${id}: carries a rack fitting`);
+          // control: each fitting turned back half round (as its builder hung it) reads fence-in
+          tank.root.traverse((f) => {
+            if (f.userData?.fitting !== 'stowageRack' || !f.userData.rackEnvelope) return;
+            f.rotateY(Math.PI);
+            if (f.matrixAutoUpdate) f.updateMatrix();
+            else f.matrix.multiply(new THREE.Matrix4().makeRotationY(Math.PI));
+          });
+          ok(fittingRacks(tank.root).every(({ points, rack }) => !rackWallSide(points, rack).ok), `control: ${id}'s racks turned back fence-in are caught`);
+        }
+      } finally {
+        tank.dispose();
+      }
+    }
+    ok(walls.some((w) => / x wall/.test(w)) && walls.some((w) => /fitting hull/.test(w)), 'the wall rule reads a flank rack and a hull rack');
+  } finally {
+    restore?.();
+  }
+}
+
+console.log(`stowageRackSeats: cage walls out: ${walls.join('; ')}`);
+console.log(`stowageRackSeats: ${underDock} Zubr kit items under its dock; `);
 console.log(`stowageRackSeats: ${Object.keys(MISSION_ATTACHMENT_SEATS).length} seats keep off the lived-in racks (${rackRows} rack rows on them); ` +
   `built ${built.join(', ')} (${checks} checks)`);

@@ -30,6 +30,8 @@ import {markVehicleNightLens} from '../vehicleNightLighting.ts';
 import {NATIONAL_ROOF_LOADOUTS} from '../nationalRoofConfig.ts';
 import {POLISH_PROTECTION_LAYOUTS} from '../nationalPolandProtectionConfig.ts';
 import type {NationalModernizationConfig} from '../nationalModernizationConfig.ts';
+import {STOWAGE_KIT_IDS} from '../stowagePacker.ts';
+import {basketFrame} from '../stowageFrame.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
 import type { TankProfileBuild } from '../tankBuildCooperation.ts';
 const {box, cylY, cylX, torus} = KIT;
@@ -168,6 +170,16 @@ function rearRack(P: TankBuilderPort, casting: Stock, r: RackPlan): void {
       P.addEquipment('turretDetail', beamBetween([x, railY, r.rise[1]], [x, railY, r.rear - .02], .022, seg(P, 8, 5)));
     } else P.addEquipment('turretDetail', beamBetween([x, railY, point.z + .06], [x, railY, r.rear - .02], .022, seg(P, 8, 5)));
   }
+  // 286 (Kevin 2026-12-14, "make the actual shells of the basket better"): a kit vehicle's rack, on the same rails from the
+  // casting, is a welded Soviet-pattern basket (angle frame, round-rod verticals, a rod floor) the national kit packs
+  if (STOWAGE_KIT_IDS.has(P.spec.id)) {
+    basketFrame({x0: -r.half, x1: r.half, face: r.front, back: r.rear, floor: r.floor + .034, top: r.top, style: 'rod', midRails: 1,
+      armDrop: 0, detail: P.q === false ? 0 : 1}, (part, g) => {
+      if (part === 'frame' || part === 'panel') lattice(P, g, part === 'frame' ? 'rear-frame' : 'rear-slat');
+      else P.addEquipment('turretDetail', g);
+    });
+    return;
+  }
   const bars = r.slatSides ? [r.front, (2 * r.front + r.rear) / 3, (r.front + 2 * r.rear) / 3, r.rear] : [r.front, (r.front + r.rear) / 2, r.rear];
   for (const z of bars) P.addEquipment('turretDetail', box(r.half * 2 + .03, .024, .03), 0, r.floor + .022, z);
   const mid = (r.floor + r.top) / 2, length = r.front - r.rear;
@@ -190,6 +202,8 @@ function rearRack(P: TankBuilderPort, casting: Stock, r: RackPlan): void {
 
 function zubrRackLoad(P: TankBuilderPort): void {
   const r = ZUBR.rack, z = (r.front + r.rear) / 2, deck = r.floor + .034;
+  // 286: a kit vehicle's rack has its own rod floor, and its load is the national kit, packed under the dock (Kevin 12-14)
+  if (!STOWAGE_KIT_IDS.has(P.spec.id)) {
   P.addEquipment('turretDetail', box(r.half * 2 - .06, .016, r.front - r.rear - .05), 0, deck - .008, z);
   // The camouflage roll, strapped across the rack.
   P.addEquipment('turretCloth', cylX(.105, .80, seg(P, 18, 10)), .30, deck + .105, z);
@@ -199,6 +213,7 @@ function zubrRackLoad(P: TankBuilderPort): void {
   P.addEquipment('turretDetail', box(.334, .018, .234), -.50, deck + .199, z + .02);
   for (const dx of [-.10, .10]) P.addEquipment('turretDark', box(.034, .048, .016), -.50 + dx, deck + .14, z + .138);
   strappedPack(P, 'turret', [-.12, deck + .07, z], [.26, .14, .24]);
+  }
   // Tools clamped outside the rack's left side rail; the whips on its rear corners.
   const tx = r.half + .040;
   P.addEquipment('turretDark', beamBetween([tx, r.top, r.front - .02], [tx, r.top, r.rear + .03], .013, seg(P, 10, 6)));

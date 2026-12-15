@@ -3608,7 +3608,7 @@ const LIVED_IN_ROWS: Readonly<Record<string, () => DecorManifestRow[]>> = Object
 function stowageKitRows(spec: FleetTankSpec): DecorManifestRow[] {
   const style = stowageKitStyleFor(spec.nation || '');
   return (LIVED_IN_RACKS[spec.id] ?? []).flatMap((rack, i) =>
-    packStowage(rack, style, fnv1a(`${spec.id}:stowage-kit:${i}`)).map((p) => lived('stowkit',
+    packStowage(rack, style, fnv1a(`${spec.id}:stowage-kit:${i}`), { rolls: (rack.place ?? 'basket') === 'basket' }).map((p) => lived('stowkit',
       { v: p.item, style, len: p.len, wide: p.wide, tall: p.tall, seed: p.seed },
       ['stowAt', { turret: rack.frame === 'turret', floor: rack.floor, stack: p.layer > 0, exact: true, packedY: p.y, yaw: p.yaw,
         at: [[p.x, p.z]] }])));
@@ -3622,9 +3622,12 @@ export function decorManifestFor(spec: FleetTankSpec, rng: Rng): DecorManifestRo
   // 274 (owner 2026-11-20, "a more unique turret"): the Type 90 (B)'s flank carries its spare shoes and its rack its tarp
   // roll (profiles/type90B.ts), so its twin's turret-side tarp roll, which ran through the shoes, is not drawn
   const own = spec.id === 'type90b' ? base.filter((row) => !(row.kit === 'tarp' && row.slot[0] === 'turretSide')) : base;
-  // 286 pilot: a kit vehicle's basket load is its national kit
+  // 286 pilot: a kit vehicle's basket load is its national kit, and where its rear deck is a kit spot, the deck's load too
+  // (the generic rear-deck rows give way to it, and the fleet cargo takes its other routes)
+  const kitDeck = STOWAGE_KIT_IDS.has(spec.id) && (LIVED_IN_RACKS[spec.id] ?? []).some((r) => r.place === 'deck');
   const kit = STOWAGE_KIT_IDS.has(spec.id) ? stowageKitRows(spec) : [];
-  return [...own, ...(livedIn ? livedIn() : []), ...kit];
+  const deckFree = kitDeck ? own.filter((row) => row.slot[0] !== 'rearDeck').map((row) => m1a1CargoRoutes(row, ['rearDeck'])) : own;
+  return [...deckFree, ...(livedIn ? livedIn() : []), ...kit];
 }
 
 function baseDecorManifest(spec: FleetTankSpec, rng: Rng): DecorManifestRow[] {
@@ -7352,6 +7355,10 @@ function* decorationSteps(
           if (!packed && !soft && ys.filter((y) => y >= top - 0.02).length < (args.floor !== undefined ? 2 : 3)) continue;
           // a soft load settles toward its middle support, at most SOFT_SAG_M under its highest
           const foot = new THREE.Box3(new THREE.Vector3(sx + e.min.x, -Infinity, sz + e.min.z), new THREE.Vector3(sx + e.max.x, Infinity, sz + e.max.z));
+          // (a packed load stacked on another rests on it: when what it was packed on was turned away, neither the decor nor
+          // the tank under its foot holds it within 3 cm, and it is not drawn floating)
+          if (packed && args.stack && !ys.some((y) => Math.abs(y - args.packedY!) <= 0.03)
+            && !ledger.some((b) => b.intersectsBox(foot) && Math.abs(b.max.y - args.packedY!) <= 0.03)) continue;
           // (a packed basket's load lies on what its packer stacked it on, handles and lids included: the highest decor
           // under its foot within 6 cm over the surface the probes found, and a bag no sag past it)
           const packedOn = args.exact && args.stack

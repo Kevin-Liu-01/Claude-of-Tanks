@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { KIT } from './kit.ts';
 import { lineAt } from './leopard2Hull.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
+import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
+import { basketFrame } from '../stowageFrame.ts';
 import { LEOPARD2_HULL } from '../leopard2HullDatums.ts';
 import { EARLY_LEOPARD2_FORE_SKIRT_DROP_M } from '../leopard2a3B4Armor.ts';
 import { LEO2A4_TURRET } from '../leopard2A4FamilyArmor.ts';
@@ -166,6 +168,13 @@ export function sternRackFloor(P: TankBuilderPort): { floorY: number; zc: number
 export function bustleRack(P: TankBuilderPort, o: { halfW: number; depth: number; low: number; top: number; rails: number; bars: number }): { floorY: number; backZ: number } {
   const { box } = KIT;
   const z = T.rearZ, back = z - o.depth;
+  // 286 (Kevin 2026-12-14, "make the actual shells of the basket better"): a kit vehicle's rack is a real basket, the
+  // German pattern (an angle frame, flat-bar slats, a slatted floor, arms into the bustle), in the rack's own buckets
+  if (STOWAGE_KIT_IDS.has(P.spec.id)) {
+    basketFrame({ x0: -o.halfW, x1: o.halfW, face: z, back, floor: o.low + 0.03, top: o.top, style: 'slat', midRails: o.rails - 2,
+      armDrop: 0.12, detail: P.q === false ? 0 : 1 }, (part, g) => P.addEquipment(part === 'panel' || part === 'floor' ? 'turretDark' : 'turretDetail', g, 0, 0, 0));
+    return { floorY: o.low + 0.03, backZ: back };
+  }
   for (let k = 0; k < o.rails; k++) {
     const y = o.low + (o.top - o.low) * (o.rails === 1 ? 0 : k / (o.rails - 1));
     P.addEquipment('turretDetail', box(o.halfW * 2, 0.03, 0.03), 0, y, back);

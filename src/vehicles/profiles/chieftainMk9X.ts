@@ -20,6 +20,7 @@ import { chamferedCase, clothRoll, grabRail, liftingEye, loftRings, periscopeHea
 import { reserveDecorVolume } from './fieldChest.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
+import { basketFrame } from '../stowageFrame.ts';
 
 type Point = readonly [number, number, number];
 type LauncherSeat = readonly [x: number, y: number, z: number, yaw: number];
@@ -269,6 +270,13 @@ function wallRods(add: Add): void {
 function bustleBasket(P: TankBuilderPort, add: Add, pivot: Point): void {
   const x0 = -.75, x1 = .70, front = -2.085, rear = -2.56, low = 1.905, high = 2.27, side = -2.30;
   const bend = .06;
+  // 286 (Kevin 2026-12-14, "make the actual shells of the basket better"): a kit vehicle's basket is a real one, the UK
+  // pattern (square hollow section, wire mesh panels and floor, arms into the bustle), in the basket's own buckets
+  if (STOWAGE_KIT_IDS.has(P.spec.id)) {
+    basketFrame({ x0, x1, face: front, back: rear, floor: low, top: high, style: 'box', midRails: 1, armDrop: 0.1,
+      detail: P.q === false ? 0 : 1 }, (part, g) => add(part === 'mount' ? 'turretDetail' : 'turretOpenLattice', g, 0, 0, 0));
+    return;
+  }
   for (const y of [low, high]) {
     add('turretOpenLattice', tubeThrough([[x0, y, front], [x0, y, rear + bend], [x0 + bend * .3, y, rear + bend * .3],
       [x0 + bend, y, rear], [x1 - bend, y, rear], [x1 - bend * .3, y, rear + bend * .3], [x1, y, rear + bend], [x1, y, front]],

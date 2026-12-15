@@ -61,6 +61,7 @@ try {
     const tank = createTank(id, null, { camoSeed: 4242, quality: 'high', decor: true, staticPreview: true });
     try {
       const summary = tank.root.userData.__decorSummary;
+      rows.push(`${id}: decor ${summary.tris} tris ${summary.drawCalls} draws`);
       const seated = summary.pieces.filter((piece) => String(piece.kit).startsWith('stowkit:')).length;
       const turned = summary.skipped.filter(([kit]) => String(kit).startsWith('stowkit'));
       ok(seated === kitRows.length && !turned.length, `${id}: every kit row seated (${seated}/${kitRows.length}; turned away ${JSON.stringify(turned)})`);
@@ -69,13 +70,14 @@ try {
         const out = strays(decor, r);
         ok(!out.length, `${id}: the kit load is drawn inside its basket (${out.length} vertices out, first ${JSON.stringify(out[0])})`);
         const held = decor.filter((p) => inside(p, r, 0)).length;
-        ok(held >= 200 * kitRows.length / 2, `${id}: the basket's load is drawn (${held} vertices inside)`);
+        const own = kitRows.filter((row) => row.slot[1].turret === (r.frame === 'turret') && overFootprint([row.slot[1].at[0][0], 0, row.slot[1].at[0][1]], r, 0)).length;
+        ok(own > 0 && held >= 200 * own / 2, `${id}: the ${r.place ?? 'basket'}'s load is drawn (${own} rows, ${held} vertices inside)`);
         const cloth = frameVertices(tank.root, r.frame, (o) => !isDecor(o) && /cloth/i.test(o.name))
           .filter((p) => inside(p, shrink({ ...r, floor: r.floor + 0.03 }, 0.03), 0));
         ok(!cloth.length, `${id}: none of the builder's old load in the basket (${cloth.length} cloth vertices)`);
         // control: a basket 10 cm smaller does not hold the same drawn load
         ok(strays(decor, shrink(r, 0.1)).length > 0, `${id}: control: the load leaves a basket 10 cm smaller`);
-        rows.push(`${id} ${r.frame} rack: ${seated} items, ${held} vertices inside, decor ${summary.tris} tris ${summary.drawCalls} draws`);
+        rows.push(`${id} ${r.frame} ${r.place ?? 'basket'} x ${r.x0}..${r.x1}: ${own} items, ${held} vertices inside`);
       }
     } finally {
       tank.dispose();

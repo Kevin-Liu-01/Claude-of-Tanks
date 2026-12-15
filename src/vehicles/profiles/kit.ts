@@ -22,6 +22,7 @@ import {
   barkLog, block, fabricBody, fabricStrap, latheY, moldedBox, place, rolledEndSpiral, sweptTube, type FabricSpec,
 } from '../accessoryPrimitives.ts';
 import { jerrycanParts, whipAntennaParts } from '../accessoryKits.ts';
+import { basketFrame, type BasketFrameStyle } from '../stowageFrame.ts';
 import { markVehicleNightLens, prepareVehicleNightLensParts, registerVehicleNightLensMesh, type VehicleLampKind } from '../vehicleNightLighting.ts';
 import type { RuntimeValue } from '../../runtimeTypes.ts';
 import { paintAmmoVertexColours, prepareWeaponFinishGeometry, weaponFinishFor } from '../weaponFinish.ts';
@@ -290,6 +291,15 @@ interface FittingOptions {
   posts?: number;
   mesh?: boolean;
   fill?: number;
+  /**
+   * 286 (Kevin 2026-12-14, "make the actual shells of the basket better particularly like the ttd"): the stowage rack's
+   * frame drawn as a real basket (stowageFrame.ts basketFrame: rails with radiused corners, corner and intermediate posts,
+   * panels on the three outer faces, a floor on cross members, mounting arms with gussets and bolt pads into the plate,
+   * tie-down loops), in the old frame's slots. A staging flag (Main 2026-12-14): the fleet rollout cuts over, deleting the
+   * old frame and this flag, so one frame remains; `frameStyle` picks the national pattern.
+   */
+  frame?: 'v3';
+  frameStyle?: BasketFrameStyle;
   pts?: readonly Vec3Tuple[];
   r?: number;
   eyes?: boolean;
@@ -3306,6 +3316,17 @@ interface StowageRackFrameReceipt {
   readonly nPosts: number;
 }
 
+/** The v3 frame (FittingOptions.frame): stowageFrame.ts's basket on the rack's envelope, its mount face at -d/2 and its
+ *  outer face at +d/2, its floor's top at the old grid's, its top rail at the old top rail's height; the mounting pads in
+ *  the old feet's slot, everything else in the frame's. */
+function addStowageBasketFrame(parts: FittingParts, opts: FittingOptions, w: number, d: number, h: number,
+  rails: number): StowageRackFrameReceipt {
+  const r = basketFrame({ x0: -w / 2, x1: w / 2, face: -d / 2, back: d / 2, floor: 0.024, top: h * 0.95,
+    style: opts.frameStyle ?? 'tube', midRails: Math.max(1, rails - 1), armDrop: Math.min(0.12, h * 0.4) },
+  (part, g) => parts.add(part === 'mount' ? 'hull' : 'dark', g));
+  return { floorCross: Math.max(2, Math.round(w / 0.35)) - 1, floorStrings: 0, nPosts: r.posts };
+}
+
 function addStowageRackFrame(
   parts: FittingParts,
   opts: FittingOptions,
@@ -3570,7 +3591,9 @@ function fittingStowageRack(opts: FittingOptions = {}): THREE.Group {
   const parts = fitParts();
   // round 4: bar stock capped at 2.4 cm (was 3.2 cm square, "thick square bar like a roof rack")
   const rod = Math.max(0.016, Math.min(0.024, Math.min(w, d, h) * 0.07));
-  const {floorCross,floorStrings,nPosts}=addStowageRackFrame(parts,opts,w,d,h,rails,rod);
+  const {floorCross,floorStrings,nPosts}=opts.frame === 'v3'
+    ? addStowageBasketFrame(parts,opts,w,d,h,rails)
+    : addStowageRackFrame(parts,opts,w,d,h,rails,rod);
   const softBundleCount=addStowageRackFill(parts,opts,w,d,h,rng,rod,
     rails === 1 ? [h * 0.95] : rails === 2 ? [h * 0.95,h * 0.45] : [h * 0.95,h * 0.70,h * 0.45]);
   const fitting = fitAssemble('stowageRack', parts, opts);
