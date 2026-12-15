@@ -185,7 +185,7 @@ export const NATION_INDEX: readonly (readonly [string, CountryId | null, string 
   ["pl01","poland","next-generation",10],
   ["borsuk","poland","modern",5],
   ["pl01_105","poland","next-generation",10],
-  ["k2b","south_korea","modern",7],
+  ["k2b","south_korea","modern",8],
   ["bmp3_rok","south_korea","modern",3],
   ["ua_m2a3_bradley","ukraine","modern",4],
   ["bmpt_terminator2","russia","modern",5],

@@ -189,7 +189,8 @@ export function applyFleetBalancePass(registry: TankSpecRegistry): void {
   {
     const tank = spec(registry, 'k2b');
     Object.assign(tank, { hp: 2600, enginePowerHp: 1100 });
-    tank.gun.reloadS = 5.2;
+    // tier-pass-285 (Kevin 12-14, "Up to VIII, slower reload"): VIII with a 6.4 s cycle (5.2 until 285)
+    tank.gun.reloadS = 6.4;
     primary(registry, 'k2b', { pen100: 890, pen1000: 815, pen2000: 740 });
     armor(registry, 'k2b', 1.25);
   }
@@ -680,6 +681,10 @@ export function applySameTierFairness(registry: TankSpecRegistry): void {
   // the Challenger 1 Mk 1, Mk 2 and Mk 3 share the Mk 3's turret, whose sloped gun-face cells read the 624 mm slot and
   // the 682 mm cheeks at ~1,020 mm effective (0.87-0.88, 8-9 of 34 in band); x0.7 brings the three to 0.55 (16 of 34)
   for (const id of ['challenger1_mk1', 'challenger1_mk2', 'challenger1_mk3']) turretFront(registry, id, 0.7);
+  // tier-pass-285 (Kevin 12-14, "Buff stats, stay VIII"): on the laid range the Mk 2 read .32/.24/.23 at VII/VIII/IX
+  // (2350 hp, 6.7 s); 2500 hp and the VIII median 6.2 s cycle
+  spec(registry, 'challenger1_mk2').hp = 2500;
+  cannonReload(registry, 'challenger1_mk2', 6.2);
 
   // Tier X (263): the release-262 tanks sat under the band. The Oplot-M and Oplot-T's Soviet-pattern gun face read
   // 400 mm against X gun faces of ~1,000-1,100 mm (0.17); they take the X round (880 mm) and a x2 mantlet. The ZTZ-20's

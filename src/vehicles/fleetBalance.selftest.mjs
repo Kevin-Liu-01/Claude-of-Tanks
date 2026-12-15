@@ -201,12 +201,13 @@ assert.deepEqual({
     challenger1Primary.pen2000Mm,
   ],
 }, {
-  hp: 2350,
+  // tier-pass-285 (Kevin 12-14, "Buff stats, stay VIII"): 2350 hp and a 6.7 s cycle until 285
+  hp: 2500,
   speed: 56,
   reverse: 20,
   hullTraverse: 32,
   turretTraverse: 32.3,
-  reload: 6.7,
+  reload: 6.2,
   accuracy: 0.263,
   aim: 1.76,
   alpha: 520,

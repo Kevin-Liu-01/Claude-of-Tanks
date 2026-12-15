@@ -26,7 +26,8 @@ export const SOUTH_KOREA_TREE: NationTree = Object.freeze({
       id: 'k2_black_panther', tier: 10, line: 'k1', lane: 0, parents: ['k1a1', 'xk2_black_panther'], slot: 'line',
     }),
     // K2 prototypes
-    node({ id: 'k2b', tier: 7, line: 'k2', lane: 1, parents: ['xk2_black_panther'], slot: 'line' }),
+    // tier-pass-285 (Kevin 12-14, "Up to VIII, slower reload"): on the laid range the K2B read .88/.68/.72 at VI/VII/VIII
+    node({ id: 'k2b', tier: 8, line: 'k2', lane: 1, parents: ['xk2_black_panther'], slot: 'line' }),
     node({ id: 'xk2_black_panther', tier: 6, line: 'k2', lane: 2, parents: ['k1e1'], slot: 'line' }),
     // BMP-3 and K21
     node({ id: 'bmp3_rok', tier: 3, line: 'k21', lane: 1, parents: [], slot: 'line' }),

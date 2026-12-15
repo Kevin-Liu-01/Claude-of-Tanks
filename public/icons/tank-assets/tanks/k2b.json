@@ -21,8 +21,8 @@
   "nation": "South Korea",
   "countryCode": "kr",
   "era": "modern",
-  "tier": 7,
-  "tierNumeral": "VII",
+  "tier": 8,
+  "tierNumeral": "VIII",
   "dimensionsM": {
     "hullLength": 7,
     "overallLength": 9.2,
@@ -548,7 +548,7 @@
     ]
   },
   "geometryHash": "679205a9",
-  "metadataHash": "69c3d344",
+  "metadataHash": "3c2333d0",
   "presentationAnchor": {
     "xM": -0.0075,
     "zM": -0.14

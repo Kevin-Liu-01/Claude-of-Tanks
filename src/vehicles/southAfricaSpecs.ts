@@ -119,10 +119,12 @@ olifant_mk1b.visual = {
 // multi-layer armour, 750 mm effective over the glacis, at the tier IV footing; the CS60N and GS60 stabilised sights with
 // thermal and hunter-killer control. Its record is the 269 build's, unchanged: the Mk 2's (the South African 105 mm
 // donor) with the TTD's figures, the gun's 32 deg/s elevation and the ground resistances it carried from the 2A4 kept,
-// each plate's protection carried by name onto the surface that now carries it.
+// each plate's protection carried by name onto the surface that now carries it. tier-pass-285 (Kevin 12-14, "Fix the
+// record"): the lower front carries the glacis's 450/650 mm; its 140/180 left the 600 mm plate under the glacis, which
+// the laid range strikes, at an APC's front.
 const ttd = southAfrican('ttd', 'olifant_mk2', 'Olifant TTD', 'modern');
 ttd.armor = ttdArmor({
-  upper_glacis: [45, 450, 650], lower_front: [600, 140, 180], hull_side: [40, 70, 90], skirt_heavy: [110, 160, 450],
+  upper_glacis: [45, 450, 650], lower_front: [600, 450, 650], hull_side: [40, 70, 90], skirt_heavy: [110, 160, 450],
   skirt_rear: [10, 45, 45], track: [25, 25, 25], hull_rear: [40, 45, 45], hull_roof: [40, 40, 40],
   turret_cheek: [700, 520, 740], mantlet: [350, 400, 560], turret_side: [320, 210, 300], turret_rear: [80, 45, 45],
   turret_roof: [45, 40, 40], turret_sight_recess: [250, 300, 350], turret_wedge: [90, 220, 750],
