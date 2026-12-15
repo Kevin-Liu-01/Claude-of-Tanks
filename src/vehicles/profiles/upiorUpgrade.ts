@@ -20,9 +20,14 @@ import type {NationalRoofLoadout} from '../nationalRoofConfig.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
 const {box,cylX,cylY,cylZ}=KIT;
 type Ring=[number,number][];
-/** Spike cell mouth in turret space: the launcher registry (fleetLauncherMuzzles) fires from here. */
+/** Spike cell mouths in turret space: the launcher registry (fleetLauncherMuzzles) fires from here. 286 (Kevin 12-14,
+ *  IFV balance decision 3: "8 Spikes + 2700 hp + twin cell"): a second cell stacks .22 under the first, the Redback's
+ *  twin pitch; under, not over, so the box keeps the turret roof's line and the remote station's sightline (the box's
+ *  floor clears the hull's highest roof part by 3.4 cm through a full traverse). */
 export const UPIOR_LAUNCH_MOUTH=[1.27,.40,.83] as const;
+export const UPIOR_LAUNCH_MOUTH_LOW=[1.27,.18,.83] as const;
 const [LX,LY]=UPIOR_LAUNCH_MOUTH;
+const LY2=UPIOR_LAUNCH_MOUTH_LOW[1];
 /** 284 (Kevin 12-14: "add a remote turret on top"): a WKM-B 12.7 mm armoured remote station on the roof's left rear,
  *  the Polish heavy machine gun the Zubr II carries (nationalRoofConfig.ts), on the shared roof-weapon stock. */
 const UPIOR_RWS:NationalRoofLoadout=Object.freeze({name:'Upior remote WKM-B 12.7 mm station',caliber:12.7,mount:'casemate',
@@ -107,21 +112,25 @@ export function buildUpiorUpgrade(P:TankBuilderPort):void {
   muzzleBore(P,{len:2.40,r:.035});
   // Coaxial port in the +x cheek front face, beside the channel.
   P.addEquipment('turretDark',cylZ(.022,.06,10),.30,.30,.96);
-  // Single installed Spike cell in an armoured box on two arms off the left (+x) shell. The mouth is the launcher
-  // registry's; the housing/supports are missile-rack module stock.
+  // Twin installed Spike cells (286) in an armoured box on two arms off the left (+x) shell. The mouths are the
+  // launcher registry's; the housing/supports are missile-rack module stock.
   weaponAssembly(P,()=>{
     for(const z of [-.18,.46])P.addEquipment('turretDetail',box(.28,.10,.14),1.06,LY-.08,z);
-    // Four housing walls surround a recessed bore; no cap crosses the mouth.
-    for(const x of [LX-.102,LX+.102])P.addEquipment('turretDetail',box(.018,.24,1.15),x,LY,.255);
-    for(const y of [LY-.111,LY+.111])P.addEquipment('turretDetail',box(.186,.018,1.15),LX,y,.255);
+    // Four housing walls and a mid wall between the cells surround the recessed bores; no cap crosses a mouth.
+    const top=LY+.111,floor=LY2-.111,mid=(top+floor)/2,tall=top-floor+.018;
+    for(const x of [LX-.102,LX+.102])P.addEquipment('turretDetail',box(.018,tall,1.15),x,mid,.255);
+    for(const y of [top,(LY+LY2)/2,floor])P.addEquipment('turretDetail',box(.186,.018,1.15),LX,y,.255);
     // 2026-10-21 (owner: launch tubes "like the object 695, and tagil"): a perforated front plate 2 cm inside the
-    // walls and a rear plate close the housing; the Spike cell is a rim collar 2 cm proud of the walls with a dark
+    // walls and a rear plate close the housing; each Spike cell is a rim collar 2 cm proud of the walls with a dark
     // liner and sealed terminal 45 cm deep.
-    P.addEquipment('turretDetail',perforatedPlate(.196,.214,.02,[[0,0]],.082,P.q?24:12),LX,LY,.81);
-    P.addEquipment('turretDetail',box(.196,.214,.02),LX,LY,-.30);
-    const cell=launchCellParts({bore:.073,wall:.018,proud:.04,behind:.02,depth:.45,segments:[24,12]},P.q,LX,LY,.81);
-    P.addEquipment('turretDetail',cell.rim);
-    P.addEquipment('turretDark',cell.bore);
+    const plateH=tall-.026;
+    P.addEquipment('turretDetail',perforatedPlate(.196,plateH,.02,[[0,LY-mid],[0,LY2-mid]],.082,P.q?24:12),LX,mid,.81);
+    P.addEquipment('turretDetail',box(.196,plateH,.02),LX,mid,-.30);
+    for(const y of [LY,LY2]){
+      const cell=launchCellParts({bore:.073,wall:.018,proud:.04,behind:.02,depth:.45,segments:[24,12]},P.q,LX,y,.81);
+      P.addEquipment('turretDetail',cell.rim);
+      P.addEquipment('turretDark',cell.bore);
+    }
   });
   // Searchlight on the shell front wall above the gun channel.
   P.addEquipment('turretDetail',box(.26,.08,.10),0,.54,.21);

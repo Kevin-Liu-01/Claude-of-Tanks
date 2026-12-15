@@ -4744,11 +4744,11 @@
     },
     {
       "id": "upior",
-      "revision": "lift the hull and round over the next-generation IFV floors",
+      "revision": "lift the hull and round over the next-generation IFV floors; 286: 8 Spikes on a twin cell and 2,700 hp (Kevin, IFV balance decision 3)",
       "tier": 10,
       "era": "next-generation",
       "role": "ifv",
-      "hp": 1820,
+      "hp": 2700,
       "powerWeight": 26.67,
       "speedKmh": [
         75,
@@ -4780,7 +4780,7 @@
           "damage": 550,
           "penetrationMm": 800,
           "reloadS": 2.6,
-          "count": 4,
+          "count": 8,
           "velocityMps": 117
         }
       ]

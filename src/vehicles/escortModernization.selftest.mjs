@@ -60,6 +60,8 @@ for(const quality of ['high','low'])for(const [id,c] of Object.entries(ESCORT_FI
    assert(Math.abs(turret.position.y-1.94*f)<1e-5,'raised turret ring');
    // 284 (upior-hull-284, Kevin 12-14): the Spike box rides two arms off the redesigned turret's left shell
    const mouth=spec.gun.launcherMuzzles[0];assert.deepEqual([mouth.x,mouth.y,mouth.z],[1.27*f,.40*f,.83*f]);
+   // 286 (Kevin 12-14: Upior 8 Spikes + 2700 hp + twin cell): the second cell .22 under the first
+   const low=spec.gun.launcherMuzzles[1];assert.deepEqual([low.x,low.y,low.z],[1.27*f,.18*f,.83*f]);
    const stock=[];turret.traverse(o=>{if(o.isMesh&&!/Fill|Proxy|Shadow|gun/i.test(o.name)){
     const m=new Mesh(o.geometry,mat);m.updateMatrixWorld(true);stock.push(m);
    }});

@@ -502,7 +502,8 @@ export function applyShownTierFloors(registry: TankSpecRegistry): void {
   spec(registry, 'merkava2b').enginePowerHp = 1060;
   const t80bv = spec(registry, 't80bv');
   t80bv.gun.aimTimeS = Math.round(t80bv.gun.aimTimeS * 0.93 * 100) / 100;
-  spec(registry, 'upior').hp = 1820;
+  // 286 (Kevin 12-14: Upior 8 Spikes + 2700 hp + twin cell (IFV balance decision 3)): 1820 -> 2700, the other tier X IFVs' median
+  spec(registry, 'upior').hp = 2700;
   primary(registry, 'upior', { pen100: 158, pen1000: 143, pen2000: 128 });
 }
 

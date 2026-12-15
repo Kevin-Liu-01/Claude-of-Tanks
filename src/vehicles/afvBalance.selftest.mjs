@@ -40,7 +40,7 @@ const EXPECTED = Object.freeze({
   // where the M242 had it (~20,800 a minute against 20,400)
   m6_linebacker:      { hp: 2400, speed: 60, reverse: 22, traverse: 47, damage: 9.2, pen: [125, 108, 90], reload: 2, cycle: 1 / 60, magazine: 200, rotary: true, sound: 'gau-12', missile: [340, 'tow-launch'] },
   bmp3:               { hp: 1450, speed: 70, reverse: 20, traverse: 50.9, damage: 55, pen: [112, 102, 92], reload: 0.34, sound: '2a72', missile: [500, 'arkan-launch'] },
-  upior:              { hp: 1820, speed: 75, reverse: 30, traverse: 55.1, damage: 58, pen: [158, 143, 128], reload: 0.30, sound: '2a72', missile: [550, 'spike-launch'] },
+  upior:              { hp: 2700, speed: 75, reverse: 30, traverse: 55.1, damage: 58, pen: [158, 143, 128], reload: 0.30, sound: '2a72', missile: [550, 'spike-launch'] },
   bmpt_t90:           { hp: 2950, speed: 60, reverse: 18, traverse: 30.1, damage: 50, pen: [122, 110, 98], reload: 0.28, sound: 'twin-2a42', missile: [500, 'ataka-launch'] },
   // 267: the original Terminator between the BMPT-72 and the BMPT T-90
   bmpt_terminator:    { hp: 2820, speed: 60, reverse: 18, traverse: 31, damage: 51, pen: [123, 111, 99], reload: 0.29, sound: 'twin-2a42', missile: [520, 'ataka-launch'] },

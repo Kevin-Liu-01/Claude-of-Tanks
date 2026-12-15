@@ -65,7 +65,8 @@ const mounts: Readonly<Record<string, readonly LauncherMuzzle[]>> = {
   // shell's centre plane (modern3.ts BRADLEY_TOW_MIRROR_X, -0.07): its mouths at x -0.14 - 1.105
   m3a3_bradley: [...bradley, turret(-1.245, .68, .60), turret(-1.245, .38, .60)],
   // 284: the Spike box rides two arms off the redesigned turret's left (+x) shell (profiles/upiorUpgrade.ts UPIOR_LAUNCH_MOUTH)
-  upior: [turret(1.27, .40, .83)],
+  // 286 (Kevin 12-14: Upior 8 Spikes + 2700 hp + twin cell): the twin box's second cell .22 under the first
+  upior: [turret(1.27, .40, .83), turret(1.27, .18, .83)],
   // 267: the frangible discs on the two armoured Ataka boxes' front covers (profiles/bmptT90Station.ts), 2 x 2 a box
   bmpt_t90: [-1, 1].flatMap(s => [.85, 1.05].flatMap(x => [.77, .93].map(y => turret(s * x, y, 1.695)))),
   // 267: the original Terminator's open Ataka tubes ride the cradle's arms (profiles/bmptTerminatorStation.ts RAMKA_ATAKA): the
