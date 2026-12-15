@@ -39,7 +39,7 @@ const BASELINE = fileURLToPath(new URL('./fleetScope276.baseline.json', import.m
 const TARGETS = Object.freeze(['ztz99a2', 'ztz99a', 'vt4a1']);
 // Other 276 lanes that move an id on purpose, each with its owner ruling; every id not named here stays pinned.
 const MOVED_ON_PURPOSE = Object.freeze({
-  olifant_mk2: "Kevin OK'd Olifant Mk 2 on the Loggim turret for 276 (11-24 18:40); ttd and olifant_mk1b held byte-identical",
+  olifant_mk2: "Kevin OK'd Olifant Mk 2 on the Loggim turret for 276 (11-24 18:40); ttd and olifant_mk1b held byte-identical; olifant-redesign-285 (Kevin 2026-12-14): running gear, chamfered front, side bevels, stowage (ttd held)",
   pza_loara: 'tank-reds-276 (Main 11-24): the dark disc 2 mm proud of each brake face removed; the bore mouth is the brake face, barrel 3.302 -> 3.3',
   // hull-plates-fit-277 (Main, fire-center-277): the legacy track pair that ran past the drawn hull is seated on the measured
   // track prisms (combatAnatomy.ts seatPlatesOnTrack; tools/plate-overhang-census.mjs). Armour only: build and anatomy held.
@@ -258,6 +258,17 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor']),
     why: 'tier-pass-285 (Kevin 2026-12-14 via Main: "Fix the record"): lower_front 140/180 -> 450/650 mm KE/CE [armor]',
   }),
+  // olifant-redesign-285 (Kevin 2026-12-14: "update all the olifants to have proper wheel positioning and proper turret
+  // shapes which are actually more angular ... a lot more equipment and tank decorations and camo netting"): the Mk 1 and
+  // Mk 1A on Horstmann pairs and on the angular turret, the torsion-bar marks' stations under the skirts' joints and their
+  // scalloped skirt modules, the Mk 1B's faceted package turret, the Mk 2's chamfered front and side bevels, the stowage.
+  // Kinds measured on the regenerated lane tree. The Semel, the TTD and the other Centurions hold (their builds measured
+  // byte-identical to 87a56ad799). The Olifant Mk 1B Optimum, the Skokiaan and the Olifant Mk 1A (cast turret) (Kevin:
+  // "make the old mk1 and 1a into other tanks to keep the models") are new ids with their own baseline rows.
+  ...Object.fromEntries(['olifant_mk1', 'olifant_mk1a', 'olifant_mk1b'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'olifant-redesign-285 (Kevin 2026-12-14): running gear, angular turret, stowage [armor, build, anatomy]',
+  })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

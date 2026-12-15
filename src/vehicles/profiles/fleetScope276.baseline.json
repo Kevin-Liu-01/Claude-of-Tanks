@@ -876,15 +876,30 @@
    "build": "7d8e7f0494f275ec",
    "anatomy": "6d96b2d05897a59b"
   },
+  "skokiaan": {
+   "armor": "b0c8705ade1f2eb0",
+   "build": "938ecae1844097ac",
+   "anatomy": "b3f40509567b5430"
+  },
   "olifant_mk1a": {
    "armor": "8f349473a5423c21",
    "build": "ad50f0cef8782513",
    "anatomy": "26848f82e486b8cc"
   },
+  "olifant_mk1a_cast": {
+   "armor": "9853a038cebd6708",
+   "build": "6f3d86aa1f9951a1",
+   "anatomy": "4c45ff8d37aa3902"
+  },
   "olifant_mk1b": {
    "armor": "7a3919751b061d20",
    "build": "13232613bf0e9725",
    "anatomy": "ddae7c3ea653c142"
+  },
+  "olifant_mk1b_optimum": {
+   "armor": "ddc33675e52b229f",
+   "build": "6fb6f2af7e422024",
+   "anatomy": "a390d8045cb89f99"
   },
   "olifant_mk2": {
    "armor": "20bada1426aec79f",

@@ -49,7 +49,8 @@ const PHOTO_REFERENCE_PACKETS=Object.freeze({
   'docs/references/photos/m2a2-bradley-20261106.json':Object.freeze(['m2a2_bradley']),
   // 269 (Main 2026-11-02, the South Africa line): the Semel and the Olifant Mk 1, Mk 1A and Mk 1B on the Centurion family,
   // and Project Loggim's TTD, each proved by its photographs and published dimensions with no 3D model to follow
-  'docs/references/photos/olifant-centurions-20261102.json':Object.freeze(['semel','olifant_mk1','olifant_mk1a','olifant_mk1b']),
+  // 285 (Main 2026-12-14): the Olifant Mk 1B Optimum, measured from photographs and an unregistered print it does not ship
+  'docs/references/photos/olifant-centurions-20261102.json':Object.freeze(['semel','olifant_mk1','skokiaan','olifant_mk1a','olifant_mk1a_cast','olifant_mk1b','olifant_mk1b_optimum']),
   'docs/references/photos/olifant-ttd-20261102.json':Object.freeze(['ttd']),
   // 269 (Main 2026-11-02, the Australia line): the M113A1 FSV and MRV and the M113AS4 on the lane's M113 builder, the
   // Leopard AS1 on the Danish welded 1A3, both Abrams on the fleet's M1A1 and SEPv3 study and the AS21 Redback, each proved

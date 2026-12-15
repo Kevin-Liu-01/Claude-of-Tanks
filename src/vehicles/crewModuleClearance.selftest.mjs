@@ -53,7 +53,11 @@ const KNOWN = Object.freeze({
   'm1a2_sepv3_aus/gunner/gun': Object.freeze({ gap: 0.0189, born: 'born: seat-search-279' }),
   'm60a3/commander/gun': Object.freeze({ gap: 0.0171, born: 'born: seat-search-279' }),
   'magach6b/loader/gun': Object.freeze({ gap: 0.0184, born: 'born: seat-search-279' }),
-  'olifant_mk1b/gunner/gun': Object.freeze({ gap: 0.0188, born: 'born: seat-search-279' }),
+  // olifant-redesign-285 (Kevin 2026-12-14): the Mk 2's chamfered front and bevels refit its seats; its gunner 18.5 mm off
+  // the gun (a preference miss), while the Mk 1B's gunner (0.0188 at seat-search-279) now clears 2 cm. A lane-born
+  // exception for Main: the fit from the committed seats lands here, and the fresh fit that clears (20.6 mm) moves the
+  // whole crew (driver 12-14 cm, gunner 5-11 cm, loader 5 cm), shifting the Mk 2's armour and anatomy past its measured duels
+  'olifant_mk2/gunner/gun': Object.freeze({ gap: 0.0185, born: 'born: olifant-redesign-285' }),
   'sabra_mk2/commander/gun': Object.freeze({ gap: 0.019, born: 'born: seat-search-279' }),
   'stb1/commander/gun': Object.freeze({ gap: 0.0152, born: 'born: seat-search-279' }),
   'stb1/loader/optics': Object.freeze({ gap: 0.019, born: 'inherited: 281 (c038692b89)' }),

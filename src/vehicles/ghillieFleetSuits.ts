@@ -1410,4 +1410,40 @@ export const FLEET_GHILLIE_SUITS: Readonly<Record<string, GhillieConfig>> = Obje
     },
     gun: gunNet({ x0: -0.55, x1: 0.55, z0: 0.05, z1: 0.45, y: 0.40 }, { z0: 0.55, z1: 4.40, y: 0.11 }, 61),
   },
+  // ---- Release 285 (Kevin, 2026-12-14: "make the old mk1 and 1a into other tanks to keep the models"): the Skokiaan
+  // and the Mk 1A (cast turret) keep the round cast builds' nets as the Mk 1 and Mk 1A wore them before their faceted turret.
+  skokiaan: {
+    id: 'skokiaan', seed: 2693, style: 'leafy', ...SA_HEAVY, ...SA_BUSH_GREEN,
+    fieldClearanceM: 0.03, maxHalfWidth: 1.75, hemFloorM: 1.0,
+    clothClearsGunStops: true,
+    turret: {
+      top: [laid({ x0: -1.30, x1: 1.30, z0: -1.30, z1: 0.92, nx: 34, nz: 30, y: 0.96, garnishRiseM: 0.18, garnishDensity: 1.4,
+        seed: 11 })],
+      side: flanks(-1.30, 0.70, 0.82, 0.44, 1.40, 17),
+    },
+    hull: {
+      top: [
+        laid({ x0: -1.45, x1: 1.45, z0: 1.55, z1: 2.70, nx: 30, nz: 14, y: 1.70, garnishRiseM: 0.14, seed: 31 }),
+        laid({ x0: -1.45, x1: 1.45, z0: -3.65, z1: -1.05, nx: 30, nz: 30, y: 1.90, garnishRiseM: 0.16, garnishDensity: 1.3, seed: 37 }),
+      ],
+    },
+  },
+  olifant_mk1a_cast: {
+    id: 'olifant_mk1a_cast', seed: 2694, style: 'leafy', ...SA_HEAVY, ...SA_DRY_STRAW,
+    fieldClearanceM: 0.03, maxHalfWidth: 1.75, hemFloorM: 1.0,
+    clothClearsGunStops: true,
+    turret: {
+      top: [laid({ x0: -1.30, x1: 1.30, z0: -2.30, z1: 0.95, nx: 34, nz: 44, y: 0.94, garnishRiseM: 0.18, garnishDensity: 1.5,
+        seed: 11 })],
+      side: flanks(-2.20, 0.60, 0.84, 0.46, 1.40, 17),
+      face: [face({ z: -2.28, x0: -0.90, x1: 0.90, y0: 0.40, y1: 0.90, nx: 18, ny: 6, seed: 23 })],
+    },
+    hull: {
+      top: [
+        laid({ x0: -1.45, x1: 1.45, z0: 1.55, z1: 2.70, nx: 30, nz: 14, y: 1.70, garnishRiseM: 0.14, seed: 31 }),
+        laid({ x0: -1.45, x1: 1.45, z0: -3.65, z1: -1.05, nx: 30, nz: 30, y: 1.90, garnishRiseM: 0.16, garnishDensity: 1.3, seed: 37 }),
+      ],
+    },
+    gun: gunNet({ x0: -0.55, x1: 0.55, z0: 0.05, z1: 0.45, y: 0.40 }, { z0: 0.55, z1: 4.40, y: 0.11 }, 61),
+  },
 });

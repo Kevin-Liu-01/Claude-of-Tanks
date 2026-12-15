@@ -701,9 +701,17 @@
    "name": "Olifant Mk 1A",
    "card": "/brand/og-r2/tanks/olifant_mk1a-card.jpg"
   },
+  "olifant_mk1a_cast": {
+   "name": "Olifant Mk 1A (cast turret)",
+   "card": null
+  },
   "olifant_mk1b": {
    "name": "Olifant Mk 1B",
    "card": "/brand/og-r2/tanks/olifant_mk1b-card.jpg"
+  },
+  "olifant_mk1b_optimum": {
+   "name": "Olifant Mk 1B Optimum",
+   "card": null
   },
   "olifant_mk2": {
    "name": "Olifant Mk 2",
@@ -788,6 +796,10 @@
   "shot_kal": {
    "name": "Sho't Kal",
    "card": "/brand/og-r2/tanks/shot_kal-card.jpg"
+  },
+  "skokiaan": {
+   "name": "Skokiaan",
+   "card": null
   },
   "spz_puma": {
    "name": "Schützenpanzer Puma",

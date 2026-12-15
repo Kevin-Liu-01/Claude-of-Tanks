@@ -173,12 +173,6 @@
     "note": "2 overlapping cap groups; unsupported meshes 0",
     "size": 2
    },
-   "circularCapOverlap olifant_mk1": {
-    "birth": "500ab5ca94",
-    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "4 overlapping cap groups; unsupported meshes 0",
-    "size": 4
-   },
    "circularCapOverlap pantsir_s1": {
     "birth": "cb5f45e532",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
@@ -300,12 +294,6 @@
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
     "note": "2 overlapping cap groups; unsupported meshes 0",
     "size": 2
-   },
-   "circularCapOverlap olifant_mk1": {
-    "birth": "500ab5ca94",
-    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "4 overlapping cap groups; unsupported meshes 0",
-    "size": 4
    },
    "circularCapOverlap t90_1992": {
     "birth": "72564233bc",

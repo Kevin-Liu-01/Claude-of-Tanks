@@ -57,6 +57,12 @@ const AUTHORED_DOCKS=[
  {id:'t72b3m_bulat_m',chosen:{frame:'turret',x:.70,y:1.475,z:-1.75}},
  {id:'t72b3_bastion_m',chosen:{frame:'turret',x:.582,y:1.375,z:-1.22,payloadOffset:[.36,0]}},
  {id:'t80u_zoria',chosen:{frame:'turret',x:1.30,y:1.113,z:-.18}},
+ // olifant-redesign-285 (Kevin 2026-12-14: "make the old mk1 and 1a into other tanks to keep the models"): the Skokiaan
+ // and the Mk 1A (cast turret) are the round cast builds the Olifant Mk 1 and Mk 1A carried, so they take the roof seat
+ // the grid found there (269), on the casting's crown right of the loader's hatch; as new ids they have no record to
+ // seed the search, which otherwise spends its budget on the netted roof.
+ {id:'skokiaan',chosen:{frame:'turret',x:.84,y:1.01,z:-.0908}},
+ {id:'olifant_mk1a_cast',chosen:{frame:'turret',x:.84,y:1.01,z:-.0908}},
 ];
 const hintsPath=value('--hints',''),fileHints=hintsPath?JSON.parse(fs.readFileSync(hintsPath)):[];
 const hintRows=[...AUTHORED_DOCKS.filter(dock=>!fileHints.some(row=>row.id===dock.id)),...fileHints];
@@ -91,7 +97,17 @@ function seatSeeds(id){
  const rows=[records[id],dockRows[id]].filter(Boolean);
  return rows.filter((row,i)=>rows.findIndex(other=>seatKey(other)===seatKey(row))===i);
 }
+// olifant-redesign-285: a netted id seated for the first time (no dock row yet) has no hole in its net for the dock
+// (ghillieSuit.ts suitDockBoxes reads MISSION_DOCK_SEATS), so its net's leaves stand on every roof candidate. Its authored
+// seat opens that hole before the build, as the seat's own generated row does on every later run; every check still
+// runs on the seat, and the run's tables are written from what it seats.
+function openNewIdNetHole(id){
+ if(MISSION_DOCK_SEATS[id]||!hints[id])return;
+ const h=hints[id];
+ MISSION_DOCK_SEATS[id]={...DRONE_DOCK_CRADLE,...h,supportY:[h.y-.045,h.y-.045,h.y-.045,h.y-.045]};
+}
 function ensureCase(cases,id,quality,seed){
+ openNewIdNetHole(id);
  const key=quality+':'+seed;
  if(!cases.has(key)){
   const tank=createTank(id,null,{proceduralOnly:true,geometryReceipt:true,quality,camoSeed:seed});tank.root.updateMatrixWorld(true);

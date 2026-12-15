@@ -23,6 +23,9 @@ export interface LoggimTurretDatums {
   readonly innerBlockX: number; readonly slotHalfWidthM: number; readonly slotBackZ: number;
   /** The plan's corner cuts at the face and the bustle. */
   readonly frontCornerM: number; readonly rearCornerM: number;
+  /** The sides' top course bevelled in to the roof (in, down); unset, the 3 cm edge chamfer (the TTD's). The Olifant
+   * Mk 2's broad bevel (release 285). */
+  readonly sideBevelM?: readonly [number, number];
   /** The bustle: the floor rising behind the ring and again to the rear; the rear plate leans back to the roof. */
   readonly bustleStepZ: readonly [number, number]; readonly bustleFloorY: number; readonly bustleRearRiseZ: number;
   readonly rearFloorY: number; readonly rearRoofZ: number; readonly rearFootZ: number;
@@ -78,22 +81,28 @@ export function buildLoggimTurretBody(P: TankBuilderPort, T: LoggimTurretDatums)
     if (z < T.rearFootZ + T.rearCornerM) return hw - (T.rearFootZ + T.rearCornerM - z);
     return hw;
   };
+  const [bevelIn, bevelDown] = T.sideBevelM ?? [0.03, 0.03];
   const bodySection = (z: number, floor = floorY(T, z), top = topY(T, z), w = halfW(z)): SolidSection => {
-    const c = 0.03;
-    return { z, ring: [[-w, floor], [w, floor], [w, top - c], [w - c, top], [-(w - c), top], [-w, top - c]] };
+    // a broad bevel stays inside a thin section (the rear plate's top course); the TTD's chamfer is drawn as it was
+    const bd = T.sideBevelM ? Math.min(bevelDown, (top - floor) * 0.4) : bevelDown, bi = T.sideBevelM ? Math.min(bevelIn, w * 0.3) : bevelIn;
+    return { z, ring: [[-w, floor], [w, floor], [w, top - bd], [w - bi, top], [-(w - bi), top], [-w, top - bd]] };
   };
+  // a corner cut starting behind the slot's back takes its own station (the Mk 2's; the TTD's starts ahead of it)
+  const cornerZ = fz - T.frontCornerM;
   // the body from the leaning rear plate to the slot's back: the bustle's floor rising over the engine deck
   P.add('turret', sectionSolid([
     bodySection(T.rearRoofZ, T.roofY - 0.04, T.roofY, hw - T.rearCornerM - 0.07),
     bodySection(T.rearFootZ),
-    ...[T.rearFootZ + T.rearCornerM, T.bustleRearRiseZ, T.bustleStepZ[1], T.bustleStepZ[0], 0, T.slotBackZ].map((z) => bodySection(z)),
+    ...[T.rearFootZ + T.rearCornerM, T.bustleRearRiseZ, T.bustleStepZ[1], T.bustleStepZ[0], 0,
+      ...(cornerZ > 0 && cornerZ < T.slotBackZ ? [cornerZ] : []), T.slotBackZ].map((z) => bodySection(z)),
   ]));
   // the front's blocks either side of the mantlet's slot: upright faces under the roof's broad chamfer
-  const cheekZs = [T.slotBackZ, fz - T.chamferBackM, fz - T.frontCornerM, fz];
+  const cheekZs = [...new Set([T.slotBackZ, fz - T.chamferBackM, fz - T.frontCornerM, fz])].filter((z) => z >= T.slotBackZ).sort((a, b) => a - b);
+  const [cheekIn, cheekDown] = T.sideBevelM ?? [0.02, 0.02];
   for (const s of [-1, 1] as const) {
     P.add('turret', sectionSolid(cheekZs.map((z) => {
-      const w = halfW(z), top = topY(T, z);
-      return { z, ring: sided(s, [[slotHw, T.floorY], [w, T.floorY], [w, top - 0.02], [w - 0.02, top], [slotHw, top]]) };
+      const w = halfW(z), top = topY(T, z), bi = Math.min(cheekIn, (w - slotHw) * 0.3);
+      return { z, ring: sided(s, [[slotHw, T.floorY], [w, T.floorY], [w, top - cheekDown], [w - bi, top], [slotHw, top]]) };
     })));
     // the seams between the outer cheeks and the inner blocks, down the face and over the chamfer
     const ch = Math.atan2(T.chamferDownM, T.chamferBackM), cz = fz - T.chamferBackM / 2, cy = T.roofY - T.chamferDownM / 2;
@@ -108,7 +117,7 @@ export function buildLoggimTurretBody(P: TankBuilderPort, T: LoggimTurretDatums)
     }
     // the outer cheek's bolted panel corners
     for (const [bx, by] of [[0.66, 0.12], [0.66, 0.52], [1.18, 0.12], [1.18, 0.52]] as const) {
-      P.add('turretDark', cylZ(0.020, 0.014, 8), s * bx, by + lift, fz + 0.006);
+      P.add('turretDark', cylZ(0.020, 0.014, 8), s * Math.min(bx, halfW(fz) - 0.10), by + lift, fz + 0.006);
     }
     // the front block's joint down the side (the elevation), the side's panel seam over the ring's rear and the bustle's
     // stowage box (the elevation's "T0" box): flush on the side, its lid seam and latches, the tank's number on it

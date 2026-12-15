@@ -75,6 +75,23 @@ olifant_mk1a.gun = {
 };
 olifant_mk1a.visual = { ...olifant_mk1a.visual, ...drySeasonDisruptive('21A') };
 
+// ---------------------------------------------------------------------- Skokiaan and Olifant Mk 1A (cast turret) --
+// release 285 (Kevin, 2026-12-14: "make the old mk1 and 1a into other tanks to keep the models"; his names): the Mk 1's
+// and Mk 1A's round cast-turret builds (profiles/centurionFamily.ts, the marks 'skokiaan' and 'olifant_mk1a_cast') kept
+// as tanks of their own when the Mk 1 and Mk 1A took the faceted turret. Each fights as the mark it was drawn as, its
+// coat and number its own: the Skokiaan's name is the SADF's first Centurion conversion programme (1972), whose
+// powerpack the Semel took into service.
+const skokiaan = southAfrican('skokiaan', 'strv81', 'Skokiaan', 'cold-war');
+Object.assign(skokiaan.dims, { ...olifant_mk1.dims });
+Object.assign(skokiaan, { hp: olifant_mk1.hp, weightTons: 56, enginePowerHp: 750, topSpeedKmh: 45, reverseSpeedKmh: 14 });
+skokiaan.gun = { ...olifant_mk1.gun };
+skokiaan.visual = { ...skokiaan.visual, ...bushThreeTone('24') };
+const olifant_mk1a_cast = southAfrican('olifant_mk1a_cast', 'centurion5_2', 'Olifant Mk 1A (cast turret)', 'cold-war');
+Object.assign(olifant_mk1a_cast.dims, { ...olifant_mk1a.dims });
+Object.assign(olifant_mk1a_cast, { hp: olifant_mk1a.hp, weightTons: 56, enginePowerHp: 750, topSpeedKmh: 45, reverseSpeedKmh: 14 });
+olifant_mk1a_cast.gun = { ...olifant_mk1a.gun, shells: olifant_mk1a.gun.shells.map((shell) => ({ ...shell })) };
+olifant_mk1a_cast.visual = { ...olifant_mk1a_cast.visual, ...drySeasonDisruptive('23A') };
+
 // ------------------------------------------------------------------------------------------------ Olifant Mk 1B --
 // 1991, 44 built by OMC (TE): the torsion-bar hull lengthened for the bigger engine compartment, a double floor, the
 // armoured skirts; passive composite packs on the glacis and spaced add-on armour on the turret's front, sides and roof;
@@ -109,6 +126,40 @@ olifant_mk1b.visual = {
   ...olifant_mk1b.visual,
   scheme: 'nato', base: '#a8957c', weather: '#b3a28a', patches: ['#5a5f4d', '#584c3f'],
   marking: 'number', number: '31B', camoScale: 0.5, patchK: 1.2,
+};
+
+// -------------------------------------------------------------------------------------------- Olifant Mk 1B Optimum --
+// Release 285 (Kevin, 2026-12-14: "add the olifant mk 1b optimum ... the optimum has leopard 2a5 like front"): LIW's
+// late-1990s upgrade prototype of the Mk 1B, one built and kept at the SA Armour Museum (docs/references/tanks/
+// olifant_mk1b_optimum.md): the 950 hp V-12, the 105 mm GT-8 and a spaced wedge package on the turret's front over the
+// Mk 1B's hull. No armour figure is published: the wedge package sits between the Mk 1B's spaced add-on armour and the
+// TTD's multi-layer cheeks; the GT-8 fires the Mk 2's rounds under the Mk 2's fire control level. 60 t with the package,
+// the Mk 1B's 58 km/h.
+const olifant_mk1b_optimum = southAfrican('olifant_mk1b_optimum', 'olifant_mk2', 'Olifant Mk 1B Optimum', 'modern');
+Object.assign(olifant_mk1b_optimum, { hp: 2050, weightTons: 60, enginePowerHp: 950, topSpeedKmh: 58, reverseSpeedKmh: 18 });
+// the Centurion's bustle radio, 0.16 of the Centurion turret's length forward: the anatomy maps the sketch over the drawn
+// turret, which the Optimum's open bustle basket stretches back to -3.15 m, and in place 34 % of the sketch lay behind
+// the armoured bustle (module-outside-share, olifant-redesign-285; 0.16 leaves 26.5 %, the Mk 1B's 29.6 %)
+const OPTIMUM_RADIO_FORWARD = 0.16;
+olifant_mk1b_optimum.armor.modules = olifant_mk1b_optimum.armor.modules.map((box) => (box.module === 'radio' && centurionRadio
+  ? { ...structuredClone(centurionRadio),
+    min: [centurionRadio.min[0], centurionRadio.min[1], centurionRadio.min[2] + OPTIMUM_RADIO_FORWARD],
+    max: [centurionRadio.max[0], centurionRadio.max[1], centurionRadio.max[2] + OPTIMUM_RADIO_FORWARD] }
+  : box));
+for (const plate of olifant_mk1b_optimum.armor.turretPlates) {
+  if (plate.name === 'turret_cheek_R' || plate.name === 'turret_cheek_L') Object.assign(plate, { keMm: 540, ceMm: 820 });
+  if (plate.name === 'mantlet') Object.assign(plate, { keMm: 430, ceMm: 600 });
+}
+olifant_mk1b_optimum.gun = {
+  ...olifant_mk1b_optimum.gun, reloadS: 7.0, baseAccuracy: 0.25, aimTimeS: 1.8,
+  shells: registries.tankSpecs.olifant_mk2.gun.shells.map((shell) => ({ ...shell })),
+};
+// The SANDF's three colours of 1994 as the museum's prototype wears them: MRG Stone under large soft blotches of Buffalo
+// Green and Military Dark Earth (the paint paint_olifant_mk1b_optimum), told from the Mk 1B's interlocking bands
+olifant_mk1b_optimum.visual = {
+  ...olifant_mk1b_optimum.visual,
+  scheme: 'blotch', base: '#b09c7e', weather: '#bba98c', patches: ['#566048', '#62513e'],
+  marking: 'number', number: '30', camoScale: 0.62, patchK: 1.6,
 };
 
 // ------------------------------------------------------------------------------------------------- Olifant TTD --
@@ -158,14 +209,30 @@ const SEMEL_MK1_GUN_PITCH: NonNullable<typeof semel.gunPitchByYawDeg> = [[0, -9.
   [150, -1], [151, -0.4], [152, -0.2], [153, -0.2], [154, 0.5], [155, 0.9], [159, 0.9], [162, 0.7], [164, 0.2],
   [177, 0.2], [180, 0]];
 semel.gunPitchByYawDeg = SEMEL_MK1_GUN_PITCH;
-olifant_mk1.gunPitchByYawDeg = SEMEL_MK1_GUN_PITCH;
-olifant_mk1a.gunPitchByYawDeg = [[0, -10], [1, -9.2], [2, -8.5], [3, -8.3], [11, -7.9], [19, -7.7], [20, -7.2],
+// (release 285) the faceted Mk 1 and Mk 1A, measured on their builds (tools/gun-depression-sweep.mjs): the Mk 1B's mantlet
+// at its height in the package's slot gives the full -10 degrees to the rear quarters, and astern the gun clears the
+// netted AVDS deck by a degree or two more than the cast turret's lower trunnion did
+olifant_mk1.gunPitchByYawDeg = [[0, -10], [5, -10], [8, -9.9], [11, -9.9], [12, -10], [134, -10], [136, -9], [143, -7.1],
+  [146, -4.8], [147, -4.2], [150, -3], [154, -2], [157, -2.1], [160, -1.7], [164, -1.7], [169, -2.4], [173, -1.6],
+  [175, -1.6], [178, -1.9], [180, -2.4]];
+const OLIFANT_MK1A_CAST_GUN_PITCH: NonNullable<typeof semel.gunPitchByYawDeg> = [[0, -10], [1, -9.2], [2, -8.5], [3, -8.3], [11, -7.9], [19, -7.7], [20, -7.2],
   [22, -6.9], [32, -6.4], [34, -6.4], [37, -6.9], [39, -7.4], [41, -8.4], [43, -8.2], [45, -8.2], [50, -9.7],
   [51, -9.5], [55, -9.5], [59, -10], [123, -10], [130, -8.7], [133, -8.7], [135, -7.5], [141, -5.5], [142, -5.2],
   [144, -4.9], [146, -2.7], [147, -2.2], [149, -1.6], [150, -0.5], [151, 0.1], [152, 0.4], [154, 0.6], [160, 0.5],
   [163, -0.1], [177, -0.2], [180, -0.3]];
+olifant_mk1a.gunPitchByYawDeg = [[0, -10], [134, -10], [136, -8.7], [137, -8.3], [138, -8], [139, -7], [140, -6.4],
+  [142, -6.1], [143, -5.4], [144, -4.8], [148, -3.9], [149, -3.1], [150, -2.7], [151, -2.7], [152, -2], [155, -1.6],
+  [157, -1.6], [162, -2.3], [164, -1.6], [166, -1.5], [167, -1.5], [169, -2.1], [173, -1.4], [175, -1.4], [178, -2.1],
+  [179, -2.1], [180, -2.4]];
+// (release 285) the round cast builds keep the curves measured on them
+skokiaan.gunPitchByYawDeg = SEMEL_MK1_GUN_PITCH;
+olifant_mk1a_cast.gunPitchByYawDeg = OLIFANT_MK1A_CAST_GUN_PITCH;
 olifant_mk1b.gunPitchByYawDeg = [[0, -10], [24, -10], [28, -8.7], [30, -8.4], [32, -8.4], [38, -9.9], [39, -10],
   [135, -10], [137, -9.5], [140, -9.1], [141, -8.3], [149, -8.1], [156, -6], [179, -6], [180, -6.1]];
+// (release 285) measured on the Optimum's own build (tools/gun-depression-sweep.mjs): the Mk 1B's hull under the longer
+// bustle, its own floor over the rear plate's kit at 180 deg
+olifant_mk1b_optimum.gunPitchByYawDeg = [[0, -10], [24, -10], [28, -8.7], [30, -8.4], [32, -8.4], [40, -10], [139, -10],
+  [148, -8.4], [154, -6.5], [156, -6], [180, -6]];
 // the TTD on its own hull (tools/gun-depression-sweep.mjs, ttd-275): the full -10 degrees over the front arc, a degree
 // less over the corner boxes and the side louvres, held near level over the raised engine deck astern
 ttd.gunPitchByYawDeg = [[0, -10], [27, -10], [30, -9.2], [32, -9.1], [33, -9.1], [34, -9.4], [35, -10], [48, -10],
@@ -173,5 +240,5 @@ ttd.gunPitchByYawDeg = [[0, -10], [27, -10], [30, -9.2], [32, -9.1], [33, -9.1],
   [125, -9.3], [141, -8.8], [142, -8.1], [143, -6], [144, -4.5], [145, -3.8], [148, -3.3], [152, -3.3], [153, -2],
   [154, -1.7], [158, -1.2], [159, -0.8], [165, -0.8], [169, -1.5], [180, -1.5]];
 
-registerFleetSpecs(registries, ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'ttd'],
-  { semel, olifant_mk1, olifant_mk1a, olifant_mk1b, ttd });
+registerFleetSpecs(registries, ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'olifant_mk1b_optimum', 'ttd', 'skokiaan', 'olifant_mk1a_cast'],
+  { semel, olifant_mk1, olifant_mk1a, olifant_mk1b, olifant_mk1b_optimum, ttd, skokiaan, olifant_mk1a_cast });

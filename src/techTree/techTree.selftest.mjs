@@ -301,5 +301,8 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // the T-72B3M Szabla in lane 3 (was 2e6cabdef7bd66e1), building the T-72B3 Baszta as the Bulat-M built the Bastion-M
 // (was 360042f75c748176).
 // tier-pass-285 (Kevin 12-14, "Up to VIII, slower reload"): the K2B's node at VIII (was 2b268bf2987a4427).
-assert.equal(digest, '57cfc5fa671234c7', `tree content changed: re-pin to ${digest} if deliberate`);
+// olifant-redesign-285 (Kevin 2026-12-14: "add the olifant mk 1b optimum"): the Olifant Mk 1B Optimum at III in the
+// South Africa line, lane 0 off the Mk 1B; then ("make the old mk1 and 1a into other tanks to keep the models") the
+// Skokiaan a twin build on the Mk 1 beside the Semel and the Mk 1A (cast turret) one on the Mk 1A (was 57cfc5fa671234c7).
+assert.equal(digest, '68f69a674933d2e4', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

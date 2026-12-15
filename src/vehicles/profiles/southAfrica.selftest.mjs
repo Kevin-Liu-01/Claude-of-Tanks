@@ -19,8 +19,11 @@ const CENT = 'olifant-centurions-20261102.json';
 const IDS = {
   semel: { tier: 2, caliber: 84, packet: CENT, receipt: 'olifantMarkReceipt', muzzle: 6.07 },
   olifant_mk1: { tier: 2, caliber: 84, packet: CENT, receipt: 'olifantMarkReceipt', muzzle: 6.07 },
+  skokiaan: { tier: 2, caliber: 84, packet: CENT, receipt: 'olifantMarkReceipt', muzzle: 6.07 },
   olifant_mk1a: { tier: 2, caliber: 105, packet: CENT, receipt: 'olifantMarkReceipt', muzzle: 5.84 },
+  olifant_mk1a_cast: { tier: 2, caliber: 105, packet: CENT, receipt: 'olifantMarkReceipt', muzzle: 5.84 },
   olifant_mk1b: { tier: 3, caliber: 105, packet: CENT, receipt: 'olifantMarkReceipt', muzzle: 5.84 },
+  olifant_mk1b_optimum: { tier: 3, caliber: 105, packet: CENT, receipt: 'olifantMarkReceipt', muzzle: 5.85 },
   ttd: { tier: 3, caliber: 105, packet: 'olifant-ttd-20261102.json', receipt: 'ttdTurretReceipt', muzzle: TTD_DATUMS.muzzleHullZ },
 };
 await ensureInteriorFills(Object.keys(IDS));
@@ -83,7 +86,22 @@ for (const id of ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b']) {
   marks.push(receipt(id, 'olifantMarkReceipt'));
 }
 const [semel, mk1, mk1a, mk1b] = marks;
-assert.deepEqual([semel.gun, mk1.gun, mk1a.gun, mk1b.gun], ['20pdrB', '20pdrB', 'l7', 'l7'], 'the 20-pdr Semel and Mk 1, the 105 mm Mk 1A and Mk 1B');
+const optimum = receipt('olifant_mk1b_optimum', 'olifantMarkReceipt');
+assert.deepEqual([semel.gun, mk1.gun, mk1a.gun, mk1b.gun, optimum.gun], ['20pdrB', '20pdrB', 'l7', 'l7', 'gt8'],
+  'the 20-pdr Semel and Mk 1, the 105 mm Mk 1A and Mk 1B, the Optimum\'s GT-8');
+assert.deepEqual([optimum.suspension, optimum.skirts, optimum.dischargers, optimum.bustle, optimum.searchlight],
+  ['torsion', 'armoured', 8, 'basket', false], 'the Optimum on the Mk 1B\'s hull: its side dischargers, its bustle basket');
+assert.deepEqual([semel, mk1, mk1a, mk1b, optimum].map((r) => r.turretPackage), ['cast', 'faceted', 'faceted', 'faceted', 'wedge'],
+  'the Semel\'s cast turret, the faceted Mk 1, Mk 1A and Mk 1B, the Optimum\'s wedge');
+// (release 285, Kevin 2026-12-14: "make the old mk1 and 1a into other tanks to keep the models") the Skokiaan and the
+// Mk 1A (cast turret) keep the cast builds on the faceted marks' hulls, guns and kit
+const skokiaan = receipt('skokiaan', 'olifantMarkReceipt'), mk1aCast = receipt('olifant_mk1a_cast', 'olifantMarkReceipt');
+for (const [twin, of, name] of [[skokiaan, mk1, 'the Skokiaan'], [mk1aCast, mk1a, 'the Mk 1A (cast turret)']]) {
+  assert.equal(twin.turretPackage, 'cast', `${name}: the cast turret`);
+  for (const key of ['gun', 'suspension', 'skirts', 'deck', 'dischargers', 'bustle', 'bushBar', 'wheelZs']) {
+    assert.deepEqual(twin[key], of[key], `${name}: the ${key} of the mark it was`);
+  }
+}
 assert.deepEqual([semel.skirts, mk1.skirts, mk1a.skirts, mk1b.skirts], ['plates', 'off', 'off', 'armoured'],
   'the Semel on the Mk 5\'s side plates, the Mk 1 and Mk 1A skirtless in the bush, the Mk 1B\'s armoured skirts');
 assert.deepEqual([semel.dischargers, mk1.dischargers, mk1a.dischargers, mk1b.dischargers], [12, 8, 8, 8],
@@ -94,6 +112,76 @@ assert.deepEqual([mk1a.bushBar, mk1b.searchlight, mk1b.sightPost, mk1b.suspensio
 assert.deepEqual([semel, mk1, mk1a, mk1b].map((r) => r.raisedRearBanks), [false, false, false, true],
   'the Mk 1B\'s rear banks raised on brackets at the roof edge (DSCF4691; the Mk 2 keeps its 262 banks)');
 assert.equal(receipt('olifant_mk2', 'olifantMarkReceipt').mark, undefined, 'the Mk 2 keeps its own 262 build (its sight post)');
+
+// (release 285, Kevin 2026-12-14: "proper wheel positioning and proper turret shapes which are actually more angular ...
+// the optimum has leopard 2a5 like front ... a lot more equipment and tank decorations and camo netting") read from
+// what is drawn: the road-wheel tyres' stations, the turret armour's front in the ring's frame, the stowage drawn
+const drawn = (id) => {
+  const tank = createTank(id, null, { proceduralOnly: true, geometryReceipt: true, quality: 'high', camoSeed: 4242 });
+  try {
+    tank.root.updateMatrixWorld(true);
+    const tires = tank.root.getObjectByName('gearRoadWheelTires');
+    const m = new THREE.Matrix4(), p = new THREE.Vector3(), zs = [];
+    for (let i = 0; i < tires.count; i++) {
+      tires.getMatrixAt(i, m); m.premultiply(tires.matrixWorld); p.setFromMatrixPosition(m);
+      if (p.x > 0) zs.push(p.z);
+    }
+    zs.sort((a, b) => b - a);
+    const turret = tank.root.getObjectByName('rig_turret');
+    const inv = new THREE.Matrix4().copy(turret.matrixWorld).invert(), v = new THREE.Vector3(), points = [];
+    turret.traverse((o) => {
+      if (!o.isMesh || o.name !== 'turret') return;
+      const pos = o.geometry.attributes.position, mw = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+      for (let i = 0; i < pos.count; i++) points.push(v.fromBufferAttribute(pos, i).applyMatrix4(mw).toArray());
+    });
+    const reach = Math.max(...points.map((q) => q[2]));
+    // the nose's own top: the last 0.10 m (the slot's infill keeps stations under the chamfer line further back)
+    const noseTop = Math.max(...points.filter((q) => q[2] > reach - 0.10).map((q) => q[1]));
+    let stowage = 0;
+    tank.root.traverse((o) => {
+      if (!o.isMesh || !(o.name.includes('Equipment') || o.name.includes('Cloth') || o.name.startsWith('fitting_'))) return;
+      const g = o.geometry;
+      stowage += ((g.index ? g.index.count : g.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1);
+    });
+    return { zs, pitches: zs.slice(1).map((z, i) => zs[i] - z), reach, noseTop, stowage };
+  } finally {
+    tank.dispose?.();
+  }
+};
+const look = {};
+for (const id of ['olifant_mk1', 'olifant_mk1a', 'skokiaan', 'olifant_mk1a_cast', 'olifant_mk1b', 'olifant_mk2', 'olifant_mk1b_optimum']) {
+  await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
+  look[id] = drawn(id);
+}
+for (const id of ['olifant_mk1', 'olifant_mk1a', 'skokiaan', 'olifant_mk1a_cast']) {
+  // Horstmann bogies: each pair 0.81 m apart, 0.99 m between bogies (the base drew 0.84 and 0.92: three evenly spaced pairs)
+  const pt = look[id].pitches;
+  assert.ok(pt.every((d, i) => Math.abs(d - (i % 2 ? 0.99 : 0.81)) < 0.01), `${id}: the Horstmann pairs 0.81 m, bogies 0.99 m (${pt.map((d) => d.toFixed(2))})`);
+}
+for (const id of ['olifant_mk1b', 'olifant_mk2', 'olifant_mk1b_optimum']) {
+  const { zs, pitches } = look[id];
+  assert.ok(pitches.every((d) => Math.abs(d - 0.90) < 0.005), `${id}: six torsion-bar stations 0.90 m apart`);
+  assert.ok(Math.abs(zs[0] - 2.21) < 0.01 && Math.abs(zs[5] + 2.29) < 0.01,
+    `${id}: the stations from 2.21 to -2.29 m, under the skirts' joints (the base drew 2.30 to -2.20)`);
+}
+assert.deepEqual(optimum.wheelZs, [2.21, 1.31, 0.41, -0.49, -1.39, -2.29], 'the Optimum\'s receipt names the drawn stations');
+// the turret fronts: the Mk 1B's faceted front chamfered down from the roof, the Mk 2's chamfer, the Optimum's wedge
+// reaching 0.78 m ahead of its flat front and falling to its nose (the base's fronts rose square to the roof's 0.93 m)
+assert.ok(Math.abs(look.olifant_mk1b.reach - 1.42) < 0.01 && look.olifant_mk1b.noseTop < 0.72,
+  `the Mk 1B's front chamfered down from the roof (its top ${look.olifant_mk1b.noseTop.toFixed(2)} m)`);
+// the faceted Mk 1 and Mk 1A: the angular front to 1.30 m, chamfered under the 0.965 m roof (the cast twins' round nose at 1.10 m)
+for (const id of ['olifant_mk1', 'olifant_mk1a']) {
+  assert.ok(Math.abs(look[id].reach - 1.30) < 0.01 && look[id].noseTop < 0.80, `${id}: the faceted front (reach ${look[id].reach.toFixed(2)} m, top ${look[id].noseTop.toFixed(2)} m)`);
+}
+for (const id of ['skokiaan', 'olifant_mk1a_cast']) assert.ok(Math.abs(look[id].reach - 1.10) < 0.01, `${id}: the cast nose`);
+assert.ok(look.olifant_mk2.noseTop < 0.80, `the Mk 2's front chamfered (its top ${look.olifant_mk2.noseTop.toFixed(2)} m)`);
+assert.ok(Math.abs(look.olifant_mk1b_optimum.reach - optimum.wedgeNoseZ) < 0.01 && optimum.wedgeNoseZ > 2.0,
+  `the Optimum's wedge reaches its nose (${look.olifant_mk1b_optimum.reach.toFixed(2)} m in the ring's frame)`);
+assert.ok(look.olifant_mk1b_optimum.noseTop < 0.70, 'the Optimum\'s wedge falls to its nose');
+// the stowage drawn, in triangles of equipment, cloth and fittings (the base: 3572, 2984, 6200, 1328)
+for (const [id, floor] of [['olifant_mk1', 6000], ['olifant_mk1a', 5000], ['skokiaan', 6000], ['olifant_mk1a_cast', 5000], ['olifant_mk1b', 9000], ['olifant_mk2', 7000], ['olifant_mk1b_optimum', 9000]]) {
+  assert.ok(look[id].stowage >= floor, `${id}: its stowage drawn (${look[id].stowage} triangles, floor ${floor})`);
+}
 const ttd = receipt('ttd', 'ttdTurretReceipt');
 assert.deepEqual([ttd.base, ttd.frontBlocks, ttd.dischargers, ttd.sheetedDischargers, ttd.sunkenCupola], ['ttd', 5, 8, true, true],
   'the TTD on its own slab turret: the five-block front, its two banks of four behind their sheets, the sunken cupola');
@@ -102,6 +190,8 @@ assert.deepEqual([ttd.base, ttd.frontBlocks, ttd.dischargers, ttd.sheetedDischar
 const sa = TECH_TREES.find((entry) => entry.id === 'south_africa');
 assert.equal(rootOf(sa).id, 'olifant_mk1', 'the South Africa tree opens on the Olifant Mk 1');
 assert.equal(nodeForVehicle('semel').node.id, 'olifant_mk1', 'the Semel is the Mk 1\'s twin build');
+assert.equal(nodeForVehicle('skokiaan').node.id, 'olifant_mk1', 'the Skokiaan is the Mk 1\'s twin build');
+assert.equal(nodeForVehicle('olifant_mk1a_cast').node.id, 'olifant_mk1a', 'the Mk 1A (cast turret) is the Mk 1A\'s twin build');
 assert.equal(nodeForVehicle('olifant_mk2').tree.id, 'south_africa', 'the Olifant Mk 2 moved to the South Africa tree');
 assert.equal(nodeForVehicle('ttd').node.slot, 'special', 'the TTD is the South African special');
 assert.ok(!TECH_TREES.find((entry) => entry.id === 'uk').nations.includes('South Africa'), 'the UK tree no longer draws South Africa');
