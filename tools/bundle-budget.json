@@ -52,7 +52,7 @@
       "requests": 16,
       "raw": 125586,
       "gzip": 45753,
-      "brotli": 40634,
+      "brotli": 40636,
       "inlineCss": 877
     }
   }

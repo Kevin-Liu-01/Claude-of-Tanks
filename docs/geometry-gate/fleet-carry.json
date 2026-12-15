@@ -1260,12 +1260,6 @@
     "note": "its radio-turret sketch is 59.3% outside its armour (the limit 30%: move the sketch inside)",
     "size": 0.593
    },
-   "radio-turret spz_puma": {
-    "birth": "a8a28bad35",
-    "class": "an internal module sketch at or past 30% outside its armour that landed while the receipt was red and inherited",
-    "note": "its radio-turret sketch is 34.6% outside its armour (the limit 30%: move the sketch inside)",
-    "size": 0.346
-   },
    "radio-turret t64b1v_2022": {
     "birth": "49a0343cf6",
     "class": "an internal module sketch at or past 30% outside its armour, enrolled in the receipt's KNOWN list when it was written (267: fix the sketch, then remove its entry)",

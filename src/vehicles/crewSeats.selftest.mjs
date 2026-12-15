@@ -51,10 +51,13 @@ import { crewArmour, crewFallbackLadders, crewPostureLadders, crewShell, shapeSu
 // The same fifteen trimmed stations, all at modules+crew, postures held; six leave a larger share outside:
 // t72b3_qilin gunner 0.079 -> 0.118, type96_72_long gunner 0.081 -> 0.118, ua_m2a3_bradley gunner 0.07 -> 0.078 and
 // commander 0.075 -> 0.078, k2_black_panther commander 0.005 -> 0.007, olifant_mk2 commander 0.008 -> 0.011.
+// 284 (integ, Main ruling A 2026-12-15): the Bulat-M glacis fix 476eb7de2a seats t72b3m_bulat_m's driver trimmed, 0.001
+// outside (as t72b3m_hetman_ii's driver); the fifteen others hold.
 const TRIMMED = Object.freeze({
   'm46_patton/driver': 0.018,
   'leclerc_xlr/driver': 0.013,
   't72b3m_hetman_ii/driver': 0.001,
+  't72b3m_bulat_m/driver': 0.001,
   'type96_72_long/gunner': 0.118,
   'k2_black_panther/commander': 0.007,
   'kf51_evo/commander': 0.025,
