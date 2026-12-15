@@ -5371,6 +5371,62 @@
       "averageBDamage": 1862
     },
     {
+      "id": "ttd120-tier6-peer",
+      "purpose": "Tier VI TTD 120 (120 mm GT6) against the C1 Ariete",
+      "band": [
+        0.167,
+        0.167
+      ],
+      "aId": "ttd_120",
+      "bId": "c1_ariete",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 2,
+      "bWins": 10,
+      "draws": 0,
+      "aScore": 0.167,
+      "averageDurationS": 23.26,
+      "averageAEndHp": 28.33,
+      "averageBEndHp": 656.17,
+      "averageADamage": 1643.83,
+      "averageBDamage": 2271.67
+    },
+    {
+      "id": "ttd140-tier8-peer",
+      "purpose": "Tier VIII TTD 140 (140 mm GT6, autoloader) against the Challenger 1 Mk 2",
+      "band": [
+        0.2,
+        0.8
+      ],
+      "aId": "ttd_140",
+      "bId": "challenger1_mk2",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 6,
+      "bWins": 6,
+      "draws": 0,
+      "aScore": 0.5,
+      "averageDurationS": 22.44,
+      "averageAEndHp": 310.92,
+      "averageBEndHp": 238.42,
+      "averageADamage": 2261.58,
+      "averageBDamage": 2289.08
+    },
+    {
       "id": "merkava-tier7-peer",
       "purpose": "Tier VII Cold War MBT ceiling",
       "band": [

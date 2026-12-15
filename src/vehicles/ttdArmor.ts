@@ -33,13 +33,14 @@ export const TTD_HULL = Object.freeze({
   ledgeY: 1.40, skirtInX: 1.72, skirtOutX: 1.81, skirtLowY: 0.77,
   /** The skirts' panel joints (four panels a side) and the front panel's hem rising to the nose. */
   skirtJointZs: Object.freeze([1.70, -0.15, -2.00] as const), skirtHemRiseZ: 3.25,
-  /** Seven dual road wheels at 0.83 m pitch, the raised front idler, the rear sprocket, four return rollers. */
+  /** Seven dual road wheels at 0.83 m pitch, the raised front idler, the raised rear sprocket (Kevin 2026-12-14: raise
+   * both; their tops held under the sponson floor, the return rollers lifted with them), four return rollers. */
   wheelZs: Object.freeze([2.58, 1.75, 0.92, 0.09, -0.74, -1.57, -2.40] as const),
   wheelR: 0.35, wheelY: 0.425, wheelW: 0.40,
   trackXc: 1.36, trackW: 0.635,
-  idler: Object.freeze({ z: 3.42, y: 0.80, r: 0.27 }),
-  sprocket: Object.freeze({ z: -3.28, y: 0.72, r: 0.31 }),
-  rollers: Object.freeze([2.16, 0.50, -1.16, -2.82] as const), rollerY: 0.93, rollerR: 0.10,
+  idler: Object.freeze({ z: 3.42, y: 0.85, r: 0.21 }),
+  sprocket: Object.freeze({ z: -3.28, y: 0.80, r: 0.26 }),
+  rollers: Object.freeze([2.16, 0.50, -1.16, -2.82] as const), rollerY: 0.96, rollerR: 0.10,
   /** The turret ring's centre on the deck. */
   ring: Object.freeze([0, 1.78, 0.45] as const),
 });
@@ -80,6 +81,47 @@ export const TTD_TURRET = Object.freeze({
 /** The muzzle's station ahead of the hull's middle with the gun level. */
 export const TTD_MUZZLE_HULL_Z = TTD_HULL.ring[2] + TTD_TURRET.trunnion[2] + TTD_TURRET.barrelM;
 
+/**
+ * The TTD's marks (south-africa-modern-285; Kevin's pick, 2026-12-14, "TTD 120 + TTD 140"): '105' the demonstrator as
+ * built (every datum above, unchanged); '120' Project Loggim's production standard on the same hull and turret with LIW's
+ * 120 mm GT6 smoothbore (the SA Armour Museum: "the 120 mm GT6 for production"); '140' the GT6's planned modular step to
+ * 140 mm, a paper tank whose bustle autoloader, three-man crew and add-on armour modules are assumed
+ * (docs/references/tanks/ttd_140.md).
+ */
+export type TtdMark = '105' | '120' | '140';
+export const TTD_MARKS: readonly TtdMark[] = Object.freeze(['105', '120', '140']);
+
+/** A mark's turret: the demonstrator's datums, the gun's tube, and (the 140) the autoloader bustle 0.55 m longer. */
+type TtdTurretDatums = Omit<typeof TTD_TURRET, 'barrelM' | 'barrelRadiusM' | 'rearRoofZ' | 'rearFootZ' | 'bustleRearRiseZ'> & {
+  readonly barrelM: number; readonly barrelRadiusM: number;
+  readonly rearRoofZ: number; readonly rearFootZ: number; readonly bustleRearRiseZ: number;
+};
+/** The 140's bustle lengthening for its autoloader magazine (assumed: every 140 mm design of the era carried one). */
+export const TTD_140_BUSTLE_EXTENSION_M = 0.55;
+/** The 140's add-on modules stand this far proud of the cheeks' faces (assumed). */
+export const TTD_140_CHEEK_MODULE_M = 0.24;
+const TTD_MARK_TURRETS: Readonly<Record<TtdMark, TtdTurretDatums>> = Object.freeze({
+  '105': TTD_TURRET,
+  // the GT6 at 120 mm: a 50-calibre tube (assumed; no source gives its length), 6.0 m, the muzzle 4.70 m ahead of the
+  // trunnion (the GT3's 5.36 m tube ends 4.02 m ahead of it)
+  '120': Object.freeze({ ...TTD_TURRET, barrelM: 4.70, barrelRadiusM: 0.126 }),
+  // the GT6 at 140 mm: a 46-calibre tube (assumed), 6.44 m, the muzzle 5.00 m ahead of the trunnion; the bustle 0.55 m
+  // longer over the engine deck
+  '140': Object.freeze({
+    ...TTD_TURRET, barrelM: 5.00, barrelRadiusM: 0.150,
+    rearRoofZ: TTD_TURRET.rearRoofZ - TTD_140_BUSTLE_EXTENSION_M, rearFootZ: TTD_TURRET.rearFootZ - TTD_140_BUSTLE_EXTENSION_M,
+    bustleRearRiseZ: TTD_TURRET.bustleRearRiseZ - TTD_140_BUSTLE_EXTENSION_M,
+  }),
+});
+/** A mark's turret datums ('105': TTD_TURRET itself). */
+export function ttdTurretFor(mark: TtdMark): TtdTurretDatums {
+  const turret = TTD_MARK_TURRETS[mark];
+  if (!turret) throw new Error(`ttd: unknown mark '${mark}'`);
+  return turret;
+}
+/** A mark's muzzle station ahead of the hull's middle with the gun level. */
+export const ttdMuzzleHullZ = (mark: TtdMark): number => TTD_HULL.ring[2] + ttdTurretFor(mark).trunnion[2] + ttdTurretFor(mark).barrelM;
+
 /** The protection record (mm) of each named plate: [physical, KE, CE]. The names are the record's (the 269 build's), so
  * every value carries over onto the TTD's own surfaces. */
 type TtdProtection = Readonly<Record<
@@ -87,9 +129,11 @@ type TtdProtection = Readonly<Record<
   'turret_cheek' | 'mantlet' | 'turret_side' | 'turret_rear' | 'turret_roof' | 'turret_sight_recess' | 'turret_wedge',
   readonly [number, number, number]>>;
 
-/** The TTD's armour on its drawn construction: each plate on the part a shot meets (a plate's _R is the +X side). */
-export function ttdArmor(A: TtdProtection): ArmorEnvelope {
-  const H = TTD_HULL, T = TTD_TURRET;
+/** The TTD's armour on its drawn construction: each plate on the part a shot meets (a plate's _R is the +X side). A mark
+ * other than the demonstrator's '105' carries its own gun tube; the '140' its cheeks' faces on its add-on modules, its
+ * rear plate on the longer bustle, the autoloader's magazine in it and no loader. */
+export function ttdArmor(A: TtdProtection, mark: TtdMark = '105'): ArmorEnvelope {
+  const H = TTD_HULL, T = ttdTurretFor(mark), autoloader = mark === '140';
   const at = (n: keyof TtdProtection, kind?: 'spaced' | 'external') => ({ keMm: A[n][1], ceMm: A[n][2], ...(kind ? { kind } : {}) });
   const tw = H.tubHalfWidthM, joint = H.skirtJointZs[0], so = H.skirtOutX + 0.005, sternLedgeZ = -3.75;
   const [nz, ny] = H.deck[6], [fz0, fy0] = H.deck[5], trackOut = H.trackXc + H.trackW / 2;
@@ -119,9 +163,10 @@ export function ttdArmor(A: TtdProtection): ArmorEnvelope {
   // the roof, the GS60's window
   const top = T.roofY - T.chamferDownM, fz = T.faceZ, hw = T.halfWidthM, g = T.trunnion, slot = T.slotHalfWidthM;
   const outer = hw - T.frontCornerM, side = fz - T.frontCornerM, rearSide = T.rearFootZ + T.rearCornerM;
+  const cz = autoloader ? fz + TTD_140_CHEEK_MODULE_M : fz;
   const turretPlates: ArmorPlate[] = [
-    plate('turret_cheek_R', A.turret_cheek[0], [slot, T.floorY, fz], [outer, T.floorY, fz], [slot, top, fz], at('turret_cheek')),
-    plate('turret_cheek_L', A.turret_cheek[0], [-outer, T.floorY, fz], [-slot, T.floorY, fz], [-outer, top, fz], at('turret_cheek')),
+    plate('turret_cheek_R', A.turret_cheek[0], [slot, T.floorY, cz], [outer, T.floorY, cz], [slot, top, cz], at('turret_cheek')),
+    plate('turret_cheek_L', A.turret_cheek[0], [-outer, T.floorY, cz], [-slot, T.floorY, cz], [-outer, top, cz], at('turret_cheek')),
     // (the mantlet's face, 7 cm behind the cheeks', moves with the gun)
     plate('mantlet', A.mantlet[0], [-slot, g[1] - 0.33, fz - 0.07], [slot, g[1] - 0.33, fz - 0.07], [-slot, g[1] + 0.29, fz - 0.07],
       { ...at('mantlet'), gunFollow: true }),
@@ -136,7 +181,7 @@ export function ttdArmor(A: TtdProtection): ArmorEnvelope {
   ];
   const ring = H.ring;
   return {
-    boundingRadiusM: Math.hypot(TTD_MUZZLE_HULL_Z, 2.0) + 0.25,
+    boundingRadiusM: Math.hypot(ttdMuzzleHullZ(mark), 2.0) + 0.25,
     turretPivot: [ring[0], ring[1], ring[2]],
     gunPivot: [g[0], g[1], g[2]],
     gunBarrel: { lengthM: T.barrelM, radiusM: T.barrelRadiusM * 1.10 },
@@ -153,6 +198,8 @@ export function ttdArmor(A: TtdProtection): ArmorEnvelope {
       // the GS60 gunner's sight and the CS60N commander's head on the right of the roof
       mbox('optics', [-0.90, 0.40, 0.20], [-0.30, 1.00, 0.80], true),
       mbox('gun', [-0.20, g[1] - 0.22, -0.90], [0.20, g[1] + 0.26, fz - 0.07], true),
+      // the 140's autoloader magazine across the lengthened bustle, behind its blow-off panels (assumed)
+      ...(autoloader ? [mbox('ammoRack', [-1.00, T.bustleFloorY + 0.03, T.rearFootZ + 0.10], [1.00, 0.68, -2.45], true)] : []),
       mbox('trackL', [-(H.trackXc + H.trackW / 2), 0, -3.50], [-(H.trackXc - H.trackW / 2), 1.10, 3.60]),
       mbox('trackR', [H.trackXc - H.trackW / 2, 0, -3.50], [H.trackXc + H.trackW / 2, 1.10, 3.60]),
     ],
@@ -162,7 +209,7 @@ export function ttdArmor(A: TtdProtection): ArmorEnvelope {
       cbox('driver', [-0.75, 0.60, 2.10], [-0.05, 1.65, 3.00]),
       cbox('gunner', [-0.95, 0.05, 0.30], [-0.30, 0.70, 1.05], true),
       cbox('commander', [-1.00, 0.10, -0.95], [-0.25, 0.86, 0.10], true),
-      cbox('loader', [0.25, 0.05, -0.85], [1.00, 0.82, 0.30], true),
+      ...(autoloader ? [] : [cbox('loader', [0.25, 0.05, -0.85], [1.00, 0.82, 0.30], true)]),
     ],
   };
 }

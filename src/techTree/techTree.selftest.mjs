@@ -301,5 +301,7 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // the T-72B3M Szabla in lane 3 (was 2e6cabdef7bd66e1), building the T-72B3 Baszta as the Bulat-M built the Bastion-M
 // (was 360042f75c748176).
 // tier-pass-285 (Kevin 12-14, "Up to VIII, slower reload"): the K2B's node at VIII (was 2b268bf2987a4427).
-assert.equal(digest, '57cfc5fa671234c7', `tree content changed: re-pin to ${digest} if deliberate`);
+// south-africa-modern-285 (Kevin's pick 2026-12-14, "TTD 120 + TTD 140"): South Africa's Loggim line, the TTD 120 at VI from
+// the Olifant Mk 2 and the TTD 140 at VIII from it (was 57cfc5fa671234c7).
+assert.equal(digest, '0a3556506eea3c9e', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

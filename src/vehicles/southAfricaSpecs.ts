@@ -12,6 +12,7 @@ import './additionalFleetSpecs.ts';
 import { ALL_TANK_IDS, MODEL_SOURCE, TANK_SPECS } from './specs.ts';
 import { bindFleetRegistries, cloneFleetVariant, registerFleetSpecs, stripSilhouetteDimensions } from './fleetSpecRegistry.ts';
 import { ttdArmor } from './ttdArmor.ts';
+import { TTD_120_GUN_PITCH, TTD_140_GUN_PITCH } from './ttdMarkGunPitch.ts';
 
 const registries = bindFleetRegistries(TANK_SPECS, MODEL_SOURCE, ALL_TANK_IDS);
 
@@ -122,13 +123,15 @@ olifant_mk1b.visual = {
 // each plate's protection carried by name onto the surface that now carries it. tier-pass-285 (Kevin 12-14, "Fix the
 // record"): the lower front carries the glacis's 450/650 mm; its 140/180 left the 600 mm plate under the glacis, which
 // the laid range strikes, at an APC's front.
-const ttd = southAfrican('ttd', 'olifant_mk2', 'Olifant TTD', 'modern');
-ttd.armor = ttdArmor({
+// The TTD's record, one copy: the ttd, ttd_120 and ttd_140 read it (the 140 spreads its own cheek, mantlet and sides over it).
+const TTD_PROTECTION = {
   upper_glacis: [45, 450, 650], lower_front: [600, 450, 650], hull_side: [40, 70, 90], skirt_heavy: [110, 160, 450],
   skirt_rear: [10, 45, 45], track: [25, 25, 25], hull_rear: [40, 45, 45], hull_roof: [40, 40, 40],
   turret_cheek: [700, 520, 740], mantlet: [350, 400, 560], turret_side: [320, 210, 300], turret_rear: [80, 45, 45],
   turret_roof: [45, 40, 40], turret_sight_recess: [250, 300, 350], turret_wedge: [90, 220, 750],
-});
+} as const;
+const ttd = southAfrican('ttd', 'olifant_mk2', 'Olifant TTD', 'modern');
+ttd.armor = ttdArmor(TTD_PROTECTION);
 Object.assign(ttd, { hp: 2200, weightTons: 58.3, enginePowerHp: 1234, topSpeedKmh: 71, reverseSpeedKmh: 30,
   hullTraverseDegS: 32, turretTraverseDegS: 36, gunPitchDegS: 32, gunElevationDeg: 20, gunDepressionDeg: 10,
   terrainResistance: { hard: 0.7, medium: 0.8, soft: 1.5 } });
@@ -146,6 +149,66 @@ ttd.visual = {
   ...ttd.visual,
   scheme: 'blotch', base: '#a7936b', weather: '#b3a07a', patches: ['#5d6a43', '#3e4a35'],
   marking: 'number', number: '01', camoScale: 0.72, patchK: 2.0,
+};
+
+// ------------------------------------------------------------------------------------- TTD 120 and TTD 140 --
+// south-africa-modern-285 (Kevin's pick, 2026-12-14: "TTD 120 + TTD 140"; docs/references/tanks/ttd_120.md, ttd_140.md).
+// Both on the TTD's own construction (profiles/ttd.ts marks '120' and '140') with the TTD's record: 1,234 hp, 71 km/h,
+// its traverse, elevation rate and ground resistances. The 120 is Project Loggim's production standard: the demonstrator's
+// armour (SAAM: 750 mm effective over the glacis) with LIW's 120 mm GT6 (SAAM: "the 120 mm GT6 for production"); the gun's
+// length, the weight and the rounds are assumed at the fleet's 120 mm footing for its tier. The 140 is paper: the GT6's
+// planned modular step to 140 mm (Wikipedia, Loggim); its autoloader, three-man crew, add-on modules, weight and rounds
+// are assumed, the rounds at a 140 mm premium over the tier's 120 mm guns.
+const ttdMark = (id: 'ttd_120' | 'ttd_140', name: string) => {
+  const spec = southAfrican(id, 'olifant_mk2', name, 'modern');
+  Object.assign(spec, { hullTraverseDegS: 32, turretTraverseDegS: 36, gunPitchDegS: 32, gunElevationDeg: 20, gunDepressionDeg: 10,
+    terrainResistance: { hard: 0.7, medium: 0.8, soft: 1.5 }, enginePowerHp: 1234, topSpeedKmh: 71, reverseSpeedKmh: 30 });
+  return spec;
+};
+
+const ttd_120 = ttdMark('ttd_120', 'Olifant TTD 120');
+ttd_120.armor = ttdArmor(TTD_PROTECTION, '120');
+// 59.5 t (assumed: the demonstrator's 58.3 t and the heavier gun, mount and rounds)
+Object.assign(ttd_120, { hp: 2300, weightTons: 59.5 });
+// 9.78 m over the gun (the muzzle 4.70 m ahead of the trunnion), 2.80 m to the CS60N head
+Object.assign(ttd_120.dims, { hullLengthM: 7.78, overallLengthM: 9.78, widthM: 3.62, heightM: 2.80 });
+// the GT6 at 120 mm (assumed L/50) and its rounds (assumed: the fleet's 120 mm footing at V-VI); a manual loader
+ttd_120.gun = { ...ttd_120.gun, caliberMm: 120, reloadS: 6.2, baseAccuracy: 0.25, aimTimeS: 1.7,
+  shells: [
+    { name: '120 mm APFSDS-T', type: 'APFSDS', caliberMm: 120, pen100Mm: 760, pen1000Mm: 691, pen2000Mm: 622, dmg: 520, velocityMps: 1650, moduleDmg: 125, tracer: 'APFSDS' },
+    { name: '120 mm HEAT-MP-T', type: 'HEAT', caliberMm: 120, pen100Mm: 480, pen1000Mm: 480, dmg: 470, velocityMps: 1140, moduleDmg: 130, tracer: 'HEAT' },
+    { name: '120 mm HE-T', type: 'HE', caliberMm: 120, pen100Mm: 70, pen1000Mm: 70, dmg: 560, velocityMps: 900, moduleDmg: 140, tracer: 'HE' },
+  ] };
+ttd_120.gunPitchByYawDeg = TTD_120_GUN_PITCH;
+// the SANDF's bush pattern of the late 1990s over the 1994 sand: olive, a red-brown and a near-black in broad hard-edged
+// patches (a coat of its own: the Mk 2's sand, olive and brown alone are paint_olifant_mk2), number 31 on the bins
+ttd_120.visual = {
+  ...ttd_120.visual,
+  scheme: 'woodland', base: '#a6916a', weather: '#b29f78', patches: ['#56613e', '#74553a', '#2d2b25'],
+  marking: 'number', number: '31', camoScale: 0.62, patchK: 1.4,
+};
+
+const ttd_140 = ttdMark('ttd_140', 'Olifant TTD 140');
+// the add-on modules over the cheeks (their faces 0.24 m proud), the mantlet and the turret's sides, the thicker front
+// skirt panels (all assumed); the hull's own glacis and every other plate the TTD's
+ttd_140.armor = ttdArmor({ ...TTD_PROTECTION, turret_cheek: [940, 820, 1150], mantlet: [420, 470, 640], turret_side: [400, 300, 420],
+  skirt_heavy: [180, 220, 600], turret_wedge: [90, 260, 800] }, '140');
+// 62 t (assumed) on the real 1,234 hp: three crew, the autoloader bustle and its magazine
+Object.assign(ttd_140, { hp: 2600, weightTons: 62 });
+Object.assign(ttd_140.dims, { hullLengthM: 7.78, overallLengthM: 10.08, widthM: 3.66, heightM: 2.80 });
+// the GT6 at 140 mm (assumed L/46): the autoloader's steady 7.6 s, a slower lay
+ttd_140.gun = { ...ttd_140.gun, caliberMm: 140, reloadS: 7.6, baseAccuracy: 0.27, aimTimeS: 2.0, soundProfile: 'gt6-140',
+  shells: [
+    { name: '140 mm APFSDS-T', type: 'APFSDS', caliberMm: 140, pen100Mm: 1000, pen1000Mm: 930, pen2000Mm: 860, dmg: 640, velocityMps: 1700, moduleDmg: 150, tracer: 'APFSDS' },
+    { name: '140 mm HEAT-MP-T', type: 'HEAT', caliberMm: 140, pen100Mm: 600, pen1000Mm: 600, dmg: 600, velocityMps: 1100, moduleDmg: 160, tracer: 'HEAT' },
+    { name: '140 mm HE-T', type: 'HE', caliberMm: 140, pen100Mm: 90, pen1000Mm: 90, dmg: 700, velocityMps: 880, moduleDmg: 170, tracer: 'HE' },
+  ] };
+ttd_140.gunPitchByYawDeg = TTD_140_GUN_PITCH;
+// a dry-season disruptive over the SANDF sand: straw, dark earth and olive in broad soft patches, number 41
+ttd_140.visual = {
+  ...ttd_140.visual,
+  scheme: 'merdc', base: '#a89366', weather: '#b49f74', patches: ['#6a5838', '#cdb88e', '#55603d'],
+  marking: 'number', number: '41', camoScale: 0.62, patchK: 1.25,
 };
 
 // The marks' measured gun depression by yaw (tools/gun-depression-sweep.mjs --no-suit, 2026-11-02): the Semel and the Mk 1
@@ -175,3 +238,4 @@ ttd.gunPitchByYawDeg = [[0, -10], [27, -10], [30, -9.2], [32, -9.1], [33, -9.1],
 
 registerFleetSpecs(registries, ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'ttd'],
   { semel, olifant_mk1, olifant_mk1a, olifant_mk1b, ttd });
+registerFleetSpecs(registries, ['ttd_120', 'ttd_140'], { ttd_120, ttd_140 });

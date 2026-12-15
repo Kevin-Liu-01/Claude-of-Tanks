@@ -19,6 +19,7 @@ export const SOUTH_AFRICA_TREE: NationTree = Object.freeze({
   name: 'South Africa',
   lines: Object.freeze([
     { id: 'olifant', name: 'Centurion and Olifant' },
+    { id: 'loggim', name: 'Loggim' },
     { id: 'special', name: 'Special' },
   ].map((line) => Object.freeze(line))),
   nodes: Object.freeze([
@@ -29,6 +30,11 @@ export const SOUTH_AFRICA_TREE: NationTree = Object.freeze({
     node({ id: 'olifant_mk1a', tier: 2, line: 'olifant', lane: 1, parents: ['olifant_mk1'], slot: 'line' }),
     node({ id: 'olifant_mk1b', tier: 3, line: 'olifant', lane: 1, parents: ['olifant_mk1a'], slot: 'line' }),
     node({ id: 'olifant_mk2', tier: 3, line: 'olifant', lane: 2, parents: ['olifant_mk1b'], slot: 'line' }),
+    // Loggim (south-africa-modern-285; Kevin's pick 2026-12-14, "TTD 120 + TTD 140 + Mk 2 GT-9"): the TTD's production
+    // standard with the 120 mm GT6 and its planned 140 mm step, both paper, on the 120 mm line from the Mk 2. Tiers from
+    // their same-tier duels (balanceScenarios.ts ttd120-tier6-peer 0.25, ttd140-tier8-peer 0.5)
+    node({ id: 'ttd_120', tier: 6, line: 'loggim', lane: 0, parents: ['olifant_mk2'], slot: 'line' }),
+    node({ id: 'ttd_140', tier: 8, line: 'loggim', lane: 0, parents: ['ttd_120'], slot: 'line' }),
     // the TTD (one prototype, 1992; at the SA Armour Museum) on its own construction (ttd-275), the South African special
     // at III, where its same-tier duels hold (0.44; 0.08 at IV: its 105 mm against the 120 mm guns)
     node({ id: 'ttd', tier: 3, line: 'special', lane: 0, parents: [], slot: 'special' }),

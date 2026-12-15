@@ -14,9 +14,12 @@
 import { KIT, orientedSlab } from './kit.ts';
 import { sectionSolid, type SectionPoint } from './sectionSolid.ts';
 import { TTD_GUN_FIT, buildLoggimMantletAndGun, buildLoggimTurretBody, buildLoggimTurretFittings } from './loggimTurret.ts';
+import { GT6_120_FIT, GT6_140_FIT, buildLoggimLargeBoreGun } from './loggimLargeBore.ts';
+import { buildTtdHullKit, buildTtdTurretKit } from './ttdKit.ts';
 import { steppedBuilder, type TankProfileBuild } from '../tankBuildCooperation.ts';
-import { TTD_HULL as H, TTD_TURRET as T, TTD_MUZZLE_HULL_Z, ttdLineY } from '../ttdArmor.ts';
+import { TTD_HULL as H, TTD_MUZZLE_HULL_Z, ttdLineY, ttdTurretFor, ttdMuzzleHullZ, type TtdMark } from '../ttdArmor.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
+import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
 
 const deckY = (z: number): number => ttdLineY(H.deck, z);
 const bellyY = (z: number): number => ttdLineY(H.belly, z);
@@ -37,8 +40,9 @@ const sideLean = (z: number): number => Math.atan2(H.sponsonLedgeX - H.sponsonDe
 /** A contour (counter-clockwise seen from ahead) for the +X side; the -X side mirrors and reverses it. */
 const sided = (s: 1 | -1, pts: SectionPoint[]): SectionPoint[] => (s > 0 ? pts : pts.map(([x, y]) => [-x, y] as SectionPoint).reverse());
 
-function* buildTtdSteps(P: TankBuilderPort): TankProfileBuild {
+function* buildTtdSteps(P: TankBuilderPort, mark: TtdMark = '105'): TankProfileBuild {
   const { box, cylX, cylY, torus, xform, buildRunningGear, headlight, liftEye } = KIT;
+  const T = ttdTurretFor(mark);
   const slab = orientedSlab;
 
   // ---------------------------------------------------------------- hull --
@@ -168,7 +172,8 @@ function* buildTtdSteps(P: TankBuilderPort): TankProfileBuild {
   }
   // the trials number on the nose plate (the parade photograph: "TTD 001 M")
   const plateTilt = -(Math.PI / 2 - NOSE_SLOPE);
-  P.decal('hull', 'stencil', 'TTD 001 M', 0.17, [0, noseMid - 0.04, noseMidZ - rec + 0.012 + 0.03], 0, plateTilt);
+  // (the production marks carry no trials number)
+  if (mark === '105') P.decal('hull', 'stencil', 'TTD 001 M', 0.17, [0, noseMid - 0.04, noseMidZ - rec + 0.012 + 0.03], 0, plateTilt);
   // the driver's hatch right of the gun just ahead of the turret, his three episcopes in their raised block ahead of it
   // (the head-on and three-quarter photographs); low enough for the turret's swept front to pass over (deck + 6 cm)
   const dx = -0.36, dz = 2.30, glacis = Math.atan2(deckY(2.02) - deckY(3.55), 3.55 - 2.02);
@@ -193,6 +198,11 @@ function* buildTtdSteps(P: TankBuilderPort): TankProfileBuild {
   // the ramp up to the engine deck: its seam
   P.add('hullDark', box(3.10, 0.010, 0.012), 0, deckY(-1.80) + 0.004, -1.80);
   yield 'buildTtdHullFittings';
+  // the production marks' field kit (profiles/ttdKit.ts); the demonstrator carries none
+  if (mark !== '105') {
+    buildTtdHullKit(P, mark);
+    yield 'buildTtdHullKit';
+  }
 
   // ---------------------------------------------------------------- turret --
   // the Loggim turret (profiles/loggimTurret.ts, shared with the Olifant Mk 2)
@@ -203,24 +213,51 @@ function* buildTtdSteps(P: TankBuilderPort): TankProfileBuild {
   // ---------------------------------------------------------------- turret fittings --
   buildLoggimTurretFittings(P, T, 'ttdLoaderMag', 27500);
   yield 'buildTtdTurretFittings';
+  if (mark !== '105') {
+    buildTtdTurretKit(P, T, mark);
+    yield 'buildTtdTurretKit';
+  }
 
   // ---------------------------------------------------------------- mantlet and gun --
-  // the muzzle 4.02 m ahead of the trunnion
-  const len = buildLoggimMantletAndGun(P, T, TTD_GUN_FIT), hw = T.halfWidthM, fz = T.faceZ;
-  P.gunG.userData.ttdGunReceipt = Object.freeze({ caliberMm: 105, calibres: 51, muzzleZ: len, fumeExtractor: true, sleeve: true,
-    muzzleReference: true });
-  P.turretG.userData.ttdTurretReceipt = Object.freeze({
-    revision: 'ttd-275-own', base: 'ttd', roofY: T.roofY, halfWidthM: hw, faceZ: fz, bustleRearZ: T.rearRoofZ,
-    frontBlocks: 5, dischargers: 8, sheetedDischargers: true, sunkenCupola: true, loaderMG: 'mag', trialsNumber: 'TTD 001 M',
-  });
+  const hw = T.halfWidthM, fz = T.faceZ;
+  if (mark === '105') {
+    // the muzzle 4.02 m ahead of the trunnion
+    const len = buildLoggimMantletAndGun(P, T, TTD_GUN_FIT);
+    P.gunG.userData.ttdGunReceipt = Object.freeze({ caliberMm: 105, calibres: 51, muzzleZ: len, fumeExtractor: true, sleeve: true,
+      muzzleReference: true });
+    P.turretG.userData.ttdTurretReceipt = Object.freeze({
+      revision: 'ttd-275-own', base: 'ttd', roofY: T.roofY, halfWidthM: hw, faceZ: fz, bustleRearZ: T.rearRoofZ,
+      frontBlocks: 5, dischargers: 8, sheetedDischargers: true, sunkenCupola: true, loaderMG: 'mag', trialsNumber: 'TTD 001 M',
+    });
+  } else {
+    // the GT6 smoothbore (profiles/loggimLargeBore.ts): the 120's muzzle 4.70 m ahead of the trunnion, the 140's 5.00 m
+    const fit = mark === '120' ? GT6_120_FIT : GT6_140_FIT;
+    const len = buildLoggimLargeBoreGun(P, T, fit);
+    P.gunG.userData.ttdGunReceipt = Object.freeze({ caliberMm: fit.caliberMm, calibres: mark === '120' ? 50 : 46, muzzleZ: len,
+      boreEvacuator: true, sleeve: true, muzzleReference: true });
+    P.turretG.userData.ttdTurretReceipt = Object.freeze({
+      revision: 'south-africa-modern-285', base: 'ttd', mark, roofY: T.roofY, halfWidthM: hw, faceZ: fz, bustleRearZ: T.rearRoofZ,
+      frontBlocks: 5, dischargers: 8, sheetedDischargers: true, sunkenCupola: true, loaderMG: 'mag', commanderMG: 'mag',
+      bustleBasket: true, rolledNet: true, autoloader: mark === '140', cheekModules: mark === '140', trialsNumber: null,
+    });
+  }
   P.mats.glass.color.setHex(0x3a463f);
+  // the production marks' field nets (ghillieFleetSuits.ts), laid on the finished armour
+  if (mark !== '105') addVehicleGhillieSuit(P);
   P.topY = H.ring[1];
   yield 'buildTtdGun';
 }
 
 /** The TTD on its own construction: hull, gear, skirts and fittings, the turret and its kit, the mantlet and the GT3. */
 export const buildTtd = steppedBuilder((P: TankBuilderPort) => buildTtdSteps(P));
+/** The production TTD with the 120 mm GT6 (south-africa-modern-285), its field kit and nets. */
+export const buildTtd120 = steppedBuilder((P: TankBuilderPort) => buildTtdSteps(P, '120'));
+/** The TTD 140 (paper): the GT6 at 140 mm, the autoloader bustle, the add-on modules, its field kit and nets. */
+export const buildTtd140 = steppedBuilder((P: TankBuilderPort) => buildTtdSteps(P, '140'));
 
 /** The TTD's datums for its fixture (profiles/southAfrica.selftest.mjs): its own hull, the road wheels, the muzzle's station
  * ahead of the hull's middle with the gun level. */
-export const TTD_DATUMS = Object.freeze({ hull: H, turret: T, roadWheelZs: H.wheelZs, muzzleHullZ: TTD_MUZZLE_HULL_Z });
+export const TTD_DATUMS = Object.freeze({ hull: H, turret: ttdTurretFor('105'), roadWheelZs: H.wheelZs, muzzleHullZ: TTD_MUZZLE_HULL_Z });
+/** A production mark's datums: its turret and muzzle station. */
+export const ttdMarkDatums = (mark: Exclude<TtdMark, '105'>) => Object.freeze({ hull: H, turret: ttdTurretFor(mark),
+  roadWheelZs: H.wheelZs, muzzleHullZ: ttdMuzzleHullZ(mark) });

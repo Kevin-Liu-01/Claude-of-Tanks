@@ -210,6 +210,9 @@ export const VEHICLE_ROLE_PROFILES: Readonly<Record<string, VehicleRoleProfile>>
   olifant_mk1b: { doctrine: 'flexible', viewM: 440, still: 0.203, moving: 0.139 },
   // the TTD: the stabilised CS60N and GS60 with thermal, the 1,234 hp at 58 t
   ttd: { doctrine: 'flexible', viewM: 455, still: 0.208, moving: 0.150 },
+  // south-africa-modern-285: the production TTD on the same optics; the 140's netted bulk and its long gun easier to spot
+  ttd_120: { doctrine: 'flexible', viewM: 455, still: 0.206, moving: 0.148 },
+  ttd_140: { doctrine: 'assault', viewM: 460, still: 0.212, moving: 0.152 },
   // the AVRE: a close-assault engineer tank; its blade and demolition gun make it the easiest Centurion to spot
   centurion5_avre: { doctrine: 'assault', viewM: 380, still: 0.210, moving: 0.150 },
   // the Australian Mk 5/1: the Mk 3's flexible 20-pdr tank, its night sights and baskets

@@ -102,8 +102,9 @@ assert.deepEqual(now.ids.slice(baseline.ids.length), ['paint_m6_linebacker', ...
   'paint_magach3', 'paint_magach6b', 'paint_magach7c', 'paint_x1_pioneiro',
   'paint_semel', 'paint_olifant_mk1b', 'paint_olifant_mk1', 'paint_olifant_mk1a', 'paint_leopard_as1', 'paint_m113a1_fsv', 'paint_m113a1_mrv',
   'paint_tunguska_m', 'paint_pantsir_s1', 'paint_object292',
-  'paint_olifant_mk1b_2', 'sig_bm_oplot_m', 'sig_bm_oplot_t', 'paint_leo1a3dk', 'paint_leo1a5dk'],
-  'only the M6 Linebacker paint, the release-233 Signatures, the Type 10 Kaitaku paint, the Christian II paint, the 262 Oplot paints, both Challenger 3 TD paints, the T-84U 2000 three-tone and the three PT-84 paints (262), then the release-265 Signatures and the Centurion family\'s three paints (Sho\'t Kal, Olifant Mk 2, Mk 5/1), then the Danish coats, the Challenger 1 paints, the Brazilian coats and the Danish and Bundeswehr/JGSDF M41 and CV9035 DK coats (266), then the 267 coats and the original BMPT Terminator\'s three-tone, then the 269 plain-coat pass and the South Africa and Australia lines, then the Tunguska-M\'s and the Pantsir-S1\'s coats (270), then the Object 292\'s Kubinka three-tone (272), then the Olifant Mk 1B\'s repaint (273), then the Oplot-M\'s and Oplot-T\'s Ukrainian Signatures (275), then the Leopard 1 DKs\' own coats (280), append, after GT');
+  'paint_olifant_mk1b_2', 'sig_bm_oplot_m', 'sig_bm_oplot_t', 'paint_leo1a3dk', 'paint_leo1a5dk',
+  'paint_ttd_120', 'paint_ttd_140'],
+  'only the M6 Linebacker paint, the release-233 Signatures, the Type 10 Kaitaku paint, the Christian II paint, the 262 Oplot paints, both Challenger 3 TD paints, the T-84U 2000 three-tone and the three PT-84 paints (262), then the release-265 Signatures and the Centurion family\'s three paints (Sho\'t Kal, Olifant Mk 2, Mk 5/1), then the Danish coats, the Challenger 1 paints, the Brazilian coats and the Danish and Bundeswehr/JGSDF M41 and CV9035 DK coats (266), then the 267 coats and the original BMPT Terminator\'s three-tone, then the 269 plain-coat pass and the South Africa and Australia lines, then the Tunguska-M\'s and the Pantsir-S1\'s coats (270), then the Object 292\'s Kubinka three-tone (272), then the Olifant Mk 1B\'s repaint (273), then the Oplot-M\'s and Oplot-T\'s Ukrainian Signatures (275), then the Leopard 1 DKs\' own coats (280), then the TTD 120\'s and TTD 140\'s coats (285), append, after GT');
 assert.deepEqual(now.catalog.slice(0, baseline.catalog.length), baseline.catalog, 'the garage picker lists production\'s schemes in order');
 assert.deepEqual(now.catalog.slice(baseline.catalog.length), ['paint_m6_linebacker', ...RELEASE_233_SIGNATURES, 'paint_type10_dozer', 'paint_christian2',
   'paint_bm_oplot_m', 'paint_bm_oplot_t',
@@ -116,7 +117,8 @@ assert.deepEqual(now.catalog.slice(baseline.catalog.length), ['paint_m6_lineback
   'paint_magach3', 'paint_magach6b', 'paint_magach7c', 'paint_x1_pioneiro',
   'paint_semel', 'paint_olifant_mk1b', 'paint_olifant_mk1', 'paint_olifant_mk1a', 'paint_leopard_as1', 'paint_m113a1_fsv', 'paint_m113a1_mrv',
   'paint_tunguska_m', 'paint_pantsir_s1', 'paint_object292',
-  'paint_olifant_mk1b_2', 'sig_bm_oplot_m', 'sig_bm_oplot_t', 'paint_leo1a3dk', 'paint_leo1a5dk']);
+  'paint_olifant_mk1b_2', 'sig_bm_oplot_m', 'sig_bm_oplot_t', 'paint_leo1a3dk', 'paint_leo1a5dk',
+  'paint_ttd_120', 'paint_ttd_140']);
 
 // Every production id, as a saved selection, paints the same scheme (label, preset recipe and the resolved visual on
 // ten reference hulls: US, Russian, German, British, Chinese, Korean, IDF, X-series and brand).
@@ -170,6 +172,8 @@ const ADDED_SINCE_PRODUCTION = ['type10_dozer', 'christian2', 'challenger3_td', 
   // release 280 (Kevin 2026-12-01: "keep todays camo as a unique camo"): the Leopard 1A3 DK's banded olive drab and the
   // 1A5 DK's 1990s three-tone, each its own named paint by the owner's call (camoPolicy.ts OWNER_OWN_PAINT_TANK_IDS)
   'leo1a3dk', 'leo1a5dk',
+  // release 285 (south-africa-modern-285): the TTD 120's late-1990s bush pattern and the TTD 140's dry-season disruptive
+  'ttd_120', 'ttd_140',
   // (release 272 put the Object 292 here in its own Kubinka three-tone; 275 repaints it, ADDED_IN_REPAINT below)
 ];
 // Release 267: the Danish Leopard 2A7 DK in its own coat under the Barracuda cover and the Centurion Mk 5/2 DK in its

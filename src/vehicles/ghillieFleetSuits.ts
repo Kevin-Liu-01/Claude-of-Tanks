@@ -1410,4 +1410,40 @@ export const FLEET_GHILLIE_SUITS: Readonly<Record<string, GhillieConfig>> = Obje
     },
     gun: gunNet({ x0: -0.55, x1: 0.55, z0: 0.05, z1: 0.45, y: 0.40 }, { z0: 0.55, z1: 4.40, y: 0.11 }, 61),
   },
+  // ---- south-africa-modern-285 (Kevin, 2026-12-14: "a lot more equipment and tank decorations and camo netting"): the
+  // production TTDs (profiles/ttdKit.ts), on the Loggim turret (ring frame: roof 0.75 m, face 1.57, rear plate -2.90; the
+  // 140's -3.45) and the TTD hull (ledge 1.40 m, skirts' faces 1.81). Neither nets the decks: the bustle passes 3-10 cm
+  // over the engine deck and the turret's floor 2 cm over the flat deck.
+  // TTD 120: the bush-green net over the turret roof from the bustle to the chamfer, drapes down the turret's sides ahead
+  // of the bins, two drapes a side over the skirts' middle panels; the gun bare.
+  ttd_120: {
+    id: 'ttd_120', seed: 2851, style: 'leafy', ...SA_HEAVY, ...SA_BUSH_GREEN,
+    fieldClearanceM: 0.03, maxHalfWidth: 1.86, hemFloorM: 0.95,
+    clothClearsGunStops: true,
+    turret: {
+      top: [laid({ x0: -1.32, x1: 1.32, z0: -2.85, z1: 1.38, nx: 34, nz: 52, y: 0.75, garnishRiseM: 0.16, garnishDensity: 1.4,
+        seed: 11 })],
+      side: flanks(-1.45, 0.95, 0.72, 0.42, 1.40, 17),
+    },
+    hull: {
+      side: [...flanks(-1.95, -0.25, 1.38, 0.46, 1.84, 41), ...flanks(-0.05, 1.60, 1.38, 0.42, 1.84, 47)],
+    },
+  },
+  // TTD 140: the dry-straw net heavy over the whole roof to the autoloader bustle's back, drapes down the turret's sides
+  // behind the cheek modules and over the bins, four drapes a side over the skirts, and the 140 mm netted from the
+  // mantlet to short of the muzzle over its bore evacuator.
+  ttd_140: {
+    id: 'ttd_140', seed: 2852, style: 'leafy', ...SA_HEAVY, ...SA_DRY_STRAW,
+    fieldClearanceM: 0.03, maxHalfWidth: 1.88, hemFloorM: 0.95,
+    clothClearsGunStops: true,
+    turret: {
+      top: [laid({ x0: -1.32, x1: 1.32, z0: -3.40, z1: 1.38, nx: 34, nz: 58, y: 0.75, garnishRiseM: 0.18, garnishDensity: 1.6,
+        seed: 11 })],
+      side: flanks(-3.25, 0.40, 0.72, 0.48, 1.40, 17),
+    },
+    hull: {
+      side: skirts(-3.30, 1.62, 1.38, 0.50, 1.84, 41),
+    },
+    gun: gunNet({ x0: -0.16, x1: 0.16, z0: 0.12, z1: 0.44, y: 0.36 }, { z0: 0.62, z1: 4.40, y: 0.19 }, 63),
+  },
 });

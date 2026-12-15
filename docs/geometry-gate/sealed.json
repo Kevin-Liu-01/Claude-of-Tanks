@@ -6481,6 +6481,36 @@
     1.3,
     5.7
    ]
+  },
+  "ttd_120": {
+   "sealed": true,
+   "openPx": 0,
+   "openViews": 0,
+   "insideOutPx": 127,
+   "seeThroughPx": 0,
+   "netSeeThroughPx": 829,
+   "tris": 115890,
+   "frame": [
+    0,
+    2.3,
+    0.95,
+    6.2
+   ]
+  },
+  "ttd_140": {
+   "sealed": true,
+   "openPx": 0,
+   "openViews": 0,
+   "insideOutPx": 138,
+   "seeThroughPx": 0,
+   "netSeeThroughPx": 3561,
+   "tris": 121747,
+   "frame": [
+    0,
+    2.3,
+    1.1,
+    6.3
+   ]
   }
  }
 }

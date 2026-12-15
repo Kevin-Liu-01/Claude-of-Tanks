@@ -456,6 +456,9 @@ const LABEL_OVERRIDES: Readonly<Record<string, TankLabelOverride>> = Object.free
   olifant_mk1a: { displayName: 'Olifant Mk 1A', searchAliases: ['Olifant', 'Olifant Mk1A', 'Olifant Mk.1A', 'Olifant GT3', 'SADF'] },
   olifant_mk1b: { displayName: 'Olifant Mk 1B', searchAliases: ['Olifant', 'Olifant Mk1B', 'Olifant Mk.1B', 'Olifant GT3B', 'SADF'] },
   ttd: { displayName: 'Olifant TTD', shortName: 'TTD', searchAliases: ['TTD', 'Tank Technology Demonstrator', 'Project Loggim', 'Loggim', 'South African MBT prototype'] },
+  // south-africa-modern-285: the TTD's production standard (120 mm GT6) and its 140 mm step, both paper
+  ttd_120: { displayName: 'Olifant TTD 120', shortName: 'TTD 120', searchAliases: ['TTD 120', 'TTD', 'GT6', 'GT-6', 'Project Loggim', 'Loggim', 'South African 120 mm tank'] },
+  ttd_140: { displayName: 'Olifant TTD 140', shortName: 'TTD 140', searchAliases: ['TTD 140', 'TTD', 'GT6 140', 'GT-6 140 mm', 'Project Loggim', 'Loggim', 'South African 140 mm tank'] },
   olifant_mk2: { displayName: 'Olifant Mk 2', searchAliases: ['Olifant', 'Olifant Mk2', 'Olifant Mk.2', 'South African Centurion', 'SANDF'] },
   redback: { displayName: 'AS21 Redback', shortName: 'Redback', searchAliases: ['Redback', 'AS21', 'Hanwha Redback', 'LAND 400 IFV', 'K21 Redback'] },
   m1a1_aim_sa_aus: { displayName: 'M1A1 AIM SA', shortName: 'M1A1 SA', searchAliases: ['Australian Abrams', 'M1A1 AIM SA', 'M1A1 SA', 'Abrams Australia'] },

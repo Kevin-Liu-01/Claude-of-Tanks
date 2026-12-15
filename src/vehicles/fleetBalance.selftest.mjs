@@ -135,6 +135,9 @@ const OWNER_ACCEPTED_OUTLIERS = [
   { id: 'm113a1_fsv', group: 'cold-war/1/light', metric: 'penetration', direction: 'low', ratio: 0.511 },
   { id: 'm113a1_mrv', group: 'cold-war/1/light', metric: 'penetration', direction: 'low', ratio: 0.511 },
   { id: 'redback', group: 'modern/6/ifv', metric: 'dpm', direction: 'high', ratio: 1.573 },
+  // Kevin 12-14 via Main: keep stats (TTD 120). Fire control 2.395 vs modern/6/mbt median 1.469 = 1.63x (ceiling 1.55;
+  // next C1 Ariete 1.49x); a tune would move the reviewed Ariete pin.
+  { id: 'ttd_120', group: 'modern/6/mbt', metric: 'fireControl', direction: 'high', ratio: 1.631 },
 ];
 const ownerAccepted = (o) => OWNER_ACCEPTED_OUTLIERS.some((a) => a.id === o.id && a.group === o.group && a.metric === o.metric
   && a.direction === o.direction && (o.direction === 'high' ? o.ratio <= a.ratio : o.ratio >= a.ratio));

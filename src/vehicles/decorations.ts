@@ -3717,6 +3717,8 @@ function baseDecorManifest(spec: FleetTankSpec, rng: Rng): DecorManifestRow[] {
     { kit: 'tarp', p: 1, v: { v: 'fat', len: 1.0 }, slot: ['rearDeck', { corner: -1 }] },
   ];
   if (spec.id === 'ttd') return [];
+  // (south-africa-modern-285) the production TTDs carry their own authored field kit and nets (profiles/ttdKit.ts)
+  if (spec.id === 'ttd_120' || spec.id === 'ttd_140') return [];
   // (release 266: the Magachs on the M60A1's castings, the same way)
   if (['magach6b', 'magach7c'].includes(spec.id)) return [];
   // (267, the Japan line's photo critics) the TK-X on its trials as TRDI's photographs show the prototypes, a clean roof,
