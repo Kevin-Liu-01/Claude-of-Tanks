@@ -19,7 +19,9 @@ import { getSpec } from '../src/vehicles/specs.ts';
 const HARNESS = fileURLToPath(new URL('./mode-aggression-harness.mjs', import.meta.url));
 const TARGETS = fileURLToPath(new URL('./mode-aggression-targets.json', import.meta.url));
 // (268, item 10; Main, 2026-11-02, DECISIONS) the Horde sweep's 24 deals are pinned as dealt at 02cac3264a, where the paired
-// ratchet's vector was recorded: a fleet addition re-deals nothing, so the paired differences compare the same battles
+// ratchet's vector was recorded: a fleet addition re-deals nothing, so the paired differences compare the same battles.
+// (285; Main, 2026-12-15: fix the class) every other battle of the receipt is pinned too, as dealt at ca619babf7: the
+// Infected, Frontline, flag and ball sweeps and the planted stands' standard seed 1. Every new vehicle had re-dealt them.
 const PINNED_ROSTERS = fileURLToPath(new URL('./mode-aggression-rosters.json', import.meta.url));
 
 // --------------------------------------------------------------------------------------------- the targets file ---
@@ -85,10 +87,10 @@ try {
 // ------------------------------------------------------------------------------------- two short seeded battles ---
 // Each battle pins the seat's tank to the one its seed drew from the 236-vehicle fleet (265: the Leopard 1A2A1 joining
 // the pool re-dealt seed 1's seat from the M60A2 to the M48A5 Patton, and the sortie read 3/6); the seed still deals the
-// roster, the map and every draw after the seat, so a fleet addition no longer moves these receipts.
+// roster, the map and every draw after the seat. (285) The roster is pinned as well (PINNED_ROSTERS, every mode), so a fleet
+// addition no longer moves these receipts.
 const run = (mode, capS, seed, player) => new Promise((resolve, reject) => {
-  const pin = mode === 'endless_horde' ? [`--pinRoster=${PINNED_ROSTERS}`] : [];
-  const child = spawn(process.execPath, ['--max-old-space-size=4096', HARNESS, 'run', `--mode=${mode}`, `--seed=${seed}`, `--capS=${capS}`, `--player=${player}`, ...pin], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['--max-old-space-size=4096', HARNESS, 'run', `--mode=${mode}`, `--seed=${seed}`, `--capS=${capS}`, `--player=${player}`, `--pinRoster=${PINNED_ROSTERS}`], { stdio: ['ignore', 'pipe', 'pipe'] });
   let out = '', err = '';
   child.stdout.on('data', (d) => { out += d; });
   child.stderr.on('data', (d) => { err = (err + d).slice(-4000); });
@@ -159,7 +161,7 @@ assert.equal(reversal.medium, Number(pinned[1]), `the pin is the Chieftain Mk 3'
 assert.ok(reversal.soft < T_REV_TICKS && reversal.hard < T_REV_TICKS, `T_REV (${T_REV_TICKS} ticks) covers it on every ground (${JSON.stringify(reversal)})`);
 const plantRun = (standS) => new Promise((resolve, reject) => {
   const child = spawn(process.execPath, ['--max-old-space-size=4096', HARNESS, 'run', '--mode=standard', '--seed=1', '--capS=120', '--player=m60a2',
-    `--plantStand=${standS}`, '--plantFromS=30'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    `--plantStand=${standS}`, '--plantFromS=30', `--pinRoster=${PINNED_ROSTERS}`], { stdio: ['ignore', 'ignore', 'pipe'] });
   let err = '';
   child.stderr.on('data', (d) => { err += d; });
   child.on('close', (code) => {
@@ -209,13 +211,20 @@ function pairedOutcome(headKills) {
 // the pin fails closed: a deal whose pinned vehicle the fleet no longer has ends the run by that name (Main's control)
 {
   const pins = JSON.parse(readFileSync(PINNED_ROSTERS, 'utf8'));
-  assert.equal(Object.keys(pins.deals).length, 24, 'every deal of the Horde sweep is pinned');
+  // every battle the receipt runs is pinned, for its seat, and the file pins nothing else
+  const ran = [...SWEEPS, { mode: 'standard', player: 'm60a2', seeds: [1] }];
+  assert.deepEqual(Object.keys(pins.sweeps).sort(), ran.map((sweep) => sweep.mode).sort(), 'one pinned sweep a mode the receipt runs');
+  for (const sweep of ran) {
+    const pinned = pins.sweeps[sweep.mode];
+    assert.deepEqual(Object.keys(pinned.deals).map(Number).sort((a, b) => a - b), sweep.seeds, `every ${sweep.mode} deal is pinned`);
+    for (const seed of sweep.seeds) assert.equal(pinned.deals[seed].tanks[0], sweep.player, `${sweep.mode}.${seed} is dealt for ${sweep.player}`);
+  }
   const dir = mkdtempSync(join(tmpdir(), 'mode-aggression-pin-'));
   try {
     const gone = 'no_such_tank_268';
-    const deal = pins.deals['1'];
+    const horde = pins.sweeps.endless_horde, deal = horde.deals['1'];
     const file = join(dir, 'rosters.json');
-    writeFileSync(file, JSON.stringify({ ...pins, deals: { 1: { ...deal, tanks: [...deal.tanks.slice(0, -1), gone] } } }));
+    writeFileSync(file, JSON.stringify({ sweeps: { endless_horde: { ...horde, deals: { 1: { ...deal, tanks: [...deal.tanks.slice(0, -1), gone] } } } } }));
     const missing = spawnSync(process.execPath, ['--max-old-space-size=4096', HARNESS, 'run', '--mode=endless_horde', '--seed=1', '--capS=1',
       '--player=m60a2', `--pinRoster=${file}`], { encoding: 'utf8' });
     assert.notEqual(missing.status, 0, 'a pinned vehicle the fleet does not have fails the run');
