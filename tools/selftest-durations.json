@@ -743,6 +743,7 @@
     "src/vehicles/auxiliaryInventoryCodec.selftest.mjs": 1000,
     "src/vehicles/balanceMatchups.selftest.mjs": 39000,
     "src/vehicles/balancePeerWeighting.selftest.mjs": 1000,
+    "src/vehicles/balanceRangeLay.selftest.mjs": 14000,
     "src/vehicles/battleDetailLod.selftest.mjs": 15000,
     "src/vehicles/battleEraReceipt.selftest.mjs": 108000,
     "src/vehicles/battleGeometrySharing.selftest.mjs": 17000,

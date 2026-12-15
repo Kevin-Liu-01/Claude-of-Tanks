@@ -300,6 +300,11 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build']),
     why: 'warrior-redesign-284: the mounted RARDEN replaces the block gun [build]; hull-plates-fit-277: its track pair seated on the drawn track [armor]',
   }),
+  // tier-pass-285: the TTD's lower front record (protection only; no plate moves, its build and anatomy hold)
+  ttd: Object.freeze({
+    kinds: Object.freeze(['armor']),
+    why: 'tier-pass-285 (Kevin 2026-12-14 via Main: "Fix the record"): lower_front 140/180 -> 450/650 mm KE/CE [armor]',
+  }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

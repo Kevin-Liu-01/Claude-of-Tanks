@@ -64,10 +64,17 @@ assert.equal(nodeForVehicle('t90a')?.node.id, 't90a_2004', 'a twin build resolve
 assert.deepEqual(['leo2a5', 'leo2a6', 'leo2a6m', 'm1a2_abrams', 'm1a2_abrams_sepv2', 'm1a2_abrams_tusk'].map(displayTier),
   [9, 9, 9, 9, 9, 9], "the owner's Tier IX anchors");
 assert.deepEqual(['type10', 'type10_dozer', 'type10_tk_x', 'type10b'].map(displayTier), [10, 10, 9, 9], "the owner's Type 10 tiers");
-// the owner's Korean order (2026-10-25): the K1A1 above the K1E1 and the K2B, the XK2 above the K21, the K2 above the K2B
-for (const [above, below] of [['k1a1', 'k1e1'], ['k1a1', 'k2b'], ['xk2_black_panther', 'k21'], ['k2_black_panther', 'k2b']]) {
-  assert.ok(displayTier(above) > displayTier(below), `${above} shows above ${below}`);
-}
+// the owner's Korean order (2026-10-25): the K1A1 above the K1E1 and the K2B, the XK2 above the K21, the K2 above the K2B.
+// tier-pass-285 (Kevin 12-14: "same tier is fine"): the K2B went up to VIII beside the K1A1, so that one pair reads "not
+// below"; the other three stay strict. The control puts the K2B at IX, which the relaxed check must still refuse.
+const koreanOrderFailures = (tierOf) => [
+  ...[['k1a1', 'k1e1'], ['xk2_black_panther', 'k21'], ['k2_black_panther', 'k2b']]
+    .filter(([above, below]) => !(tierOf(above) > tierOf(below))).map(([above, below]) => `${above} shows above ${below}`),
+  ...(tierOf('k1a1') >= tierOf('k2b') ? [] : ['k1a1 shows no lower than k2b']),
+];
+assert.deepEqual(koreanOrderFailures(displayTier), [], "the owner's Korean order");
+assert.deepEqual(koreanOrderFailures((id) => (id === 'k2b' ? 9 : displayTier(id))), ['k1a1 shows no lower than k2b'],
+  'control: a K2B at IX, above the K1A1, fails the relaxed pair');
 // the T-72 and T-80 lineages' 251 rank, the era breaking ties
 const ERA = { ww2: 0, 'cold-war': 1, modern: 2, 'next-generation': 3 };
 // (258: matchmaking now reads the shown tier, so the 251 tiers these lineages compare are kept here)
@@ -293,5 +300,6 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // polish-trio-281 (owner 2026-12-01): the T-80U Irbis at VIII in Poland's special lane 2 (was acc6a9e1e148949c), then
 // the T-72B3M Szabla in lane 3 (was 2e6cabdef7bd66e1), building the T-72B3 Baszta as the Bulat-M built the Bastion-M
 // (was 360042f75c748176).
-assert.equal(digest, '2b268bf2987a4427', `tree content changed: re-pin to ${digest} if deliberate`);
+// tier-pass-285 (Kevin 12-14, "Up to VIII, slower reload"): the K2B's node at VIII (was 2b268bf2987a4427).
+assert.equal(digest, '57cfc5fa671234c7', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

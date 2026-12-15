@@ -189,7 +189,7 @@ To inspect every playable saved model locally, copy `.env.example` to `.env.loca
 | 179 | PROD | `pl01` | PL-01 | Poland | X | Next Generation | Production |
 | 180 | PROD | `borsuk` | Borsuk | Poland | V | Modern | Production |
 | 181 | PROD | `pl01_105` | PL-01 (105) | Poland | X | Next Generation | Production |
-| 182 | PROD | `k2b` | K2B | South Korea | VII | Modern | Production |
+| 182 | PROD | `k2b` | K2B | South Korea | VIII | Modern | Production |
 | 183 | PROD | `bmp3_rok` | BMP-3 (ROK) | South Korea | III | Modern | Production |
 | 184 | PROD | `ua_m2a3_bradley` | M2A3 Bradley (Ukraine) | Ukraine | IV | Modern | Production |
 | 185 | PROD | `bmpt_terminator2` | BMPT Terminator 2 | Russia | V | Modern | Production |

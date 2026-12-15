@@ -78,8 +78,8 @@
         "hitboxId": "H02",
         "name": "lower_front",
         "physicalMm": 600,
-        "keMm": 140,
-        "ceMm": 180,
+        "keMm": 450,
+        "ceMm": 650,
         "kind": "main",
         "turretLocal": false,
         "verts": [
@@ -801,7 +801,7 @@
     ]
   },
   "geometryHash": "9f9faa4b",
-  "metadataHash": "2b7d577e",
+  "metadataHash": "8d49de68",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0
