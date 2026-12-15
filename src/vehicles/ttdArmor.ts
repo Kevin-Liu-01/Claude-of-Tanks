@@ -98,6 +98,8 @@ type TtdTurretDatums = Omit<typeof TTD_TURRET, 'barrelM' | 'barrelRadiusM' | 're
 };
 /** The 140's bustle lengthening for its autoloader magazine (assumed: every 140 mm design of the era carried one). */
 export const TTD_140_BUSTLE_EXTENSION_M = 0.55;
+/** The 120's and 140's bustle radio sits this much higher than the demonstrator's, clear of the bustle floor. */
+export const TTD_LATE_RADIO_RAISE_M = 0.10;
 /** The 140's add-on modules stand this far proud of the cheeks' faces (assumed). */
 export const TTD_140_CHEEK_MODULE_M = 0.24;
 const TTD_MARK_TURRETS: Readonly<Record<TtdMark, TtdTurretDatums>> = Object.freeze({
@@ -134,6 +136,7 @@ type TtdProtection = Readonly<Record<
  * rear plate on the longer bustle, the autoloader's magazine in it and no loader. */
 export function ttdArmor(A: TtdProtection, mark: TtdMark = '105'): ArmorEnvelope {
   const H = TTD_HULL, T = ttdTurretFor(mark), autoloader = mark === '140';
+  const radioRaise = mark === '105' ? 0 : TTD_LATE_RADIO_RAISE_M;
   const at = (n: keyof TtdProtection, kind?: 'spaced' | 'external') => ({ keMm: A[n][1], ceMm: A[n][2], ...(kind ? { kind } : {}) });
   const tw = H.tubHalfWidthM, joint = H.skirtJointZs[0], so = H.skirtOutX + 0.005, sternLedgeZ = -3.75;
   const [nz, ny] = H.deck[6], [fz0, fy0] = H.deck[5], trackOut = H.trackXc + H.trackW / 2;
@@ -194,7 +197,10 @@ export function ttdArmor(A: TtdProtection, mark: TtdMark = '105'): ArmorEnvelope
       mbox('fuelTank', [-0.95, 0.55, -1.95], [0.95, 1.55, -1.45]),
       mbox('ammoRack', [0.15, 0.55, 1.60], [1.00, 1.55, 3.05]),
       mbox('turretRing', [-1.05, ring[1] - 0.18, ring[2] - 1.05], [1.05, ring[1] + 0.02, ring[2] + 1.05]),
-      mbox('radio', [0.30, 0.10, -2.40], [1.10, 0.60, -1.60], true),
+      // (the 120 and 140 carry it 0.10 higher: on the demonstrator's 0.10 its floor sits under the bustle floor's 0.16-0.25
+      // and 34-35 % of it fell outside the armour, module-outside-share; 0.10 up leaves 13.8 % / 14.3 %, the volume kept.
+      // Forward does not help: 0.30 forward still leaves 31.7 %. The demonstrator's 34.4 % is its carried row.)
+      mbox('radio', [0.30, 0.10 + radioRaise, -2.40], [1.10, 0.60 + radioRaise, -1.60], true),
       // the GS60 gunner's sight and the CS60N commander's head on the right of the roof
       mbox('optics', [-0.90, 0.40, 0.20], [-0.30, 1.00, 0.80], true),
       mbox('gun', [-0.20, g[1] - 0.22, -0.90], [0.20, g[1] + 0.26, fz - 0.07], true),
