@@ -5374,8 +5374,8 @@
       "id": "ttd120-tier6-peer",
       "purpose": "Tier VI TTD 120 (120 mm GT6) against the C1 Ariete",
       "band": [
-        0.2,
-        0.8
+        0.167,
+        0.167
       ],
       "aId": "ttd_120",
       "bId": "c1_ariete",
@@ -5388,15 +5388,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 3,
-      "bWins": 9,
+      "aWins": 2,
+      "bWins": 10,
       "draws": 0,
-      "aScore": 0.25,
-      "averageDurationS": 23.86,
-      "averageAEndHp": 32.75,
-      "averageBEndHp": 757.25,
-      "averageADamage": 1542.75,
-      "averageBDamage": 2267.25
+      "aScore": 0.167,
+      "averageDurationS": 23.26,
+      "averageAEndHp": 28.33,
+      "averageBEndHp": 656.17,
+      "averageADamage": 1643.83,
+      "averageBDamage": 2271.67
     },
     {
       "id": "ttd140-tier8-peer",
@@ -5420,11 +5420,11 @@
       "bWins": 6,
       "draws": 0,
       "aScore": 0.5,
-      "averageDurationS": 40.1,
-      "averageAEndHp": 283.67,
-      "averageBEndHp": 435.58,
-      "averageADamage": 1914.42,
-      "averageBDamage": 2316.33
+      "averageDurationS": 22.44,
+      "averageAEndHp": 310.92,
+      "averageBEndHp": 238.42,
+      "averageADamage": 2261.58,
+      "averageBDamage": 2289.08
     },
     {
       "id": "merkava-tier7-peer",
