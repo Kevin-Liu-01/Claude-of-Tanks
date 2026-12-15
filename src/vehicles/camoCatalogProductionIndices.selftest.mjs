@@ -189,7 +189,9 @@ const ADDED_IN_NATION_COAT = { m41a3: 'service_usa_desert', t49: 'service_usa_de
   object195: 'service_t90m', t14_152: 'service_t90m',
   // polish-trio-281: the heavy cast Polish concept wears Poland's Factory coat with the Husarz and Wilk
   t80u_irbis: 'service_pl01', t72b3m_szabla: 'service_pl01',
-  t72b3_baszta: 'service_pl01' };
+  t72b3_baszta: 'service_pl01',
+  // redback-uk-285: the AS21 Redback CT40 wears the UK Factory coat with the Challenger 3 (no new paint)
+  redback_uk_40: 'service_challenger_3' };
 // (266: the Ukrainian CV9040C wears Ukraine's Bradley service coat, the national Factory coat for its IFVs)
 // Added since production in a donor's coat: the tank's stock is its donor's (release 262: the T-55A wears the T-62
 // obr. 1975's Soviet stock; the true T-64s wear their kept siblings' coats, the T-64BV the T-64BV1's, the T-64B1V mod.
