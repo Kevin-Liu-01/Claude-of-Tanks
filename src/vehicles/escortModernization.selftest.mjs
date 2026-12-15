@@ -56,8 +56,10 @@ for(const quality of ['high','low'])for(const [id,c] of Object.entries(ESCORT_FI
   }
   if(id==='upior'){
    const turret=t.root.getObjectByName('rig_turret'),gun=t.root.getObjectByName('rig_gun');
-   assert(Math.abs(turret.position.y-1.64*f)<1e-5,'raised turret ring');
-   const mouth=spec.gun.launcherMuzzles[0];assert.deepEqual([mouth.x,mouth.y,mouth.z],[1.10*f,.37*f,.83*f]);
+   // 284 (Kevin 12-14: the running gear made 0.30 m taller) the ring rides at 1.94 (was 1.64)
+   assert(Math.abs(turret.position.y-1.94*f)<1e-5,'raised turret ring');
+   // 284 (upior-hull-284, Kevin 12-14): the Spike box rides two arms off the redesigned turret's left shell
+   const mouth=spec.gun.launcherMuzzles[0];assert.deepEqual([mouth.x,mouth.y,mouth.z],[1.27*f,.40*f,.83*f]);
    const stock=[];turret.traverse(o=>{if(o.isMesh&&!/Fill|Proxy|Shadow|gun/i.test(o.name)){
     const m=new Mesh(o.geometry,mat);m.updateMatrixWorld(true);stock.push(m);
    }});
@@ -71,8 +73,9 @@ for(const quality of ['high','low'])for(const [id,c] of Object.entries(ESCORT_FI
     const expected=turret.localToWorld(new Vector3(mouth.x,mouth.y,mouth.z));
     assert(t.gunMuzzleWorld(new Vector3(),0,true).distanceTo(expected)<1e-5,'missile launches from its independently owned side pod');
    }
+   // 284: the redesigned hull's running gear (profiles/upiorHull.ts): six 0.31 m wheels, front sprocket
    const gear=t.root.getObjectByName('rig_hull').userData.runningGearReceipts.at(-1);
-   assert.equal(gear.wheelZs.length,6);assert.equal(gear.wheelR,.285);assert.equal(gear.trackW,.44);
+   assert.equal(gear.wheelZs.length,6);assert.equal(gear.wheelR,.31);assert.equal(gear.trackW,.44);
   }
  }finally{t.dispose();}
 }

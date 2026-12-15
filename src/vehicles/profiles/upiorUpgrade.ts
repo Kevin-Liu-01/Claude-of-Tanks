@@ -1,40 +1,102 @@
-// Original Polish IFV modernization: raised angular turret, supported Spike
-// pod, roof optics and connected armor carriers. Hull ancestry is retained.
+// Upior turret (284, Kevin 12-14: "redesign the upior turret too"). A low faceted two-man turret in the same
+// PL-01 plate language as the 284 hull: one welded shell from a stowage bustle to the ring front, two wedge
+// cheeks in plan that flank the open gun channel, a diamond side section (lower plates rake out, upper plates
+// rake in), a gunner sight in the right (-x) cheek roof, a commander panoramic sight beside his hatch, a remote
+// 12.7 mm station on the roof (Kevin 12-14: "add a remote turret on top"), and the single Spike cell in an armoured box
+// carried off the left (+x) shell on two arms. The gun, cradle, ring,
+// pivots and the channel the cradle sweeps through (cheek faces x 0.275, shell front z 0.17) are as before.
 import {KIT,muzzleBore} from './kit.ts';
 import { antennaPart } from './antennaPart.ts';
 import {sectionSolid} from './sectionSolid.ts';
 import {weaponAssembly} from './weaponStock.ts';
-import {supportedSensor,strappedPack,attachedCage} from './modernizationFittings.ts';
+import {strappedPack,attachedCage} from './modernizationFittings.ts';
 import {addEscortFieldKit} from './escortFieldKit.ts';
 import {ESCORT_FIELD_KITS} from '../escortFieldKitLayout.ts';
 import {launchCellParts,perforatedPlate} from './missileCanisterStock.ts';
 import {markVehicleNightLens} from '../vehicleNightLighting.ts';
 import {markSmokeTube} from '../vehicleAuxiliaryGeometry.ts';
+import {nationalRoofWeapon} from './nationalRoofWeapon.ts';
+import type {NationalRoofLoadout} from '../nationalRoofConfig.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
 const {box,cylX,cylY,cylZ}=KIT;
-export const UPIOR_LAUNCH_MOUTH=[1.10,.37,.83] as const;
+type Ring=[number,number][];
+/** Spike cell mouth in turret space: the launcher registry (fleetLauncherMuzzles) fires from here. */
+export const UPIOR_LAUNCH_MOUTH=[1.27,.40,.83] as const;
+const [LX,LY]=UPIOR_LAUNCH_MOUTH;
+/** 284 (Kevin 12-14: "add a remote turret on top"): a WKM-B 12.7 mm armoured remote station on the roof's left rear,
+ *  the Polish heavy machine gun the Zubr II carries (nationalRoofConfig.ts), on the shared roof-weapon stock. */
+const UPIOR_RWS:NationalRoofLoadout=Object.freeze({name:'Upior remote WKM-B 12.7 mm station',caliber:12.7,mount:'casemate',
+  feedSide:-1,axisHeight:.50,muzzleZ:1.10,eyes:'monocle-right',eyeRadius:.15,roof:'split-panels',roofZ:-.04,lamp:'square'});
+/** The station's bearing seat (turret frame). The roof falls from 0.567 to 0.552 m across the station's footprint
+ *  toward the bustle; the seat sits 1 cm under its low edge so the ring guard stands in the roof all round
+ *  (tank-sealed-check). */
+export const UPIOR_RWS_SEAT=[.42,.545,-.80] as const;
+/** Shell: bottom half-width, waist half-width at y .30, roof half-width, roof height. */
+function shellRing(bottom:number,waist:number,roof:number,top:number,floor=-.01):Ring {
+  return [[-bottom,floor],[bottom,floor],[waist,.30],[roof,top],[-roof,top],[-waist,.30]];
+}
+/** One cheek, x from the channel face out; mirrored for side -1. */
+function cheekRing(side:number,outer:number,top:number):Ring {
+  const r:Ring=[[.275,.01],[outer-.08,.01],[outer,.27],[outer-.20,top],[.275,top]];
+  return side<0?r.map(([x,y])=>[-x,y] as [number,number]).reverse():r;
+}
 export function buildUpiorUpgrade(P:TankBuilderPort):void {
-  P.turretG.position.set(-.10,1.64,-.74);P.gunG.position.set(0,.35,.76);
-  P.add('turret',cylY(.72,.79,.12,32),0,-.045,-.10);
-  // Rear welded cell ends behind the pitch sweep; two separately closed
-  // cheeks flank the moving cradle rather than occupying its channel.
+  // the ring rides 0.30 m over its first height with the taller running gear (Kevin 12-14; afvFamily.ts turretPivot)
+  P.turretG.position.set(-.10,1.94,-.74);P.gunG.position.set(0,.35,.76);
+  P.add('turret',cylY(.74,.80,.10,32),0,-.045,-.10);
+  // Shell: the bustle overhangs the ring rear, raised clear of the hull roof furniture as it traverses.
   P.add('turret',sectionSolid([
-    {z:-1.04,ring:[[-.79,.03],[.79,.03],[.89,.32],[.72,.59],[-.72,.59],[-.89,.32]]},
-    {z:.17,ring:[[-.95,-.01],[.95,-.01],[1.02,.30],[.80,.62],[-.80,.62],[-1.02,.30]]},
+    {z:-1.52,ring:shellRing(.58,.66,.50,.46,.12)},
+    {z:-1.36,ring:shellRing(.80,.92,.74,.55,.06)},
+    {z:.17,ring:shellRing(.96,1.08,.84,.58)},
   ]));
+  // Bustle seam and the shell's rear bolt strip.
+  P.addEquipment('turretDetail',box(1.18,.03,.03),0,.30,-1.45);
   for(const side of [-1,1]){
-    const ring=(outer:number,top:number):[number,number][]=>{
-      const r:[number,number][]=[[.275,.02],[outer,.02],[outer,.32],[outer-.16,top],[.275,top]];
-      return side<0?r.map(([x,y])=>[-x,y] as [number,number]).reverse():r;
-    };
-    P.add('turret',sectionSolid([{z:.15,ring:ring(1.02,.62)},{z:.88,ring:ring(.65,.44)}]));
-    P.addEquipment('turretDetail',box(.21,.16,.25),side*.61,.49,.29);
-    P.addModuleVisual('optics','turretGlass',box(.15,.07,.014),side*.61,.50,.422);
-    // three smoke dischargers a cheek, marked as launchers (271, Main: the salvo is the drawn mouths, no decor pair)
-    for(let i=0;i<3;i++)P.addEquipment('turretDark',markSmokeTube(cylZ(.04,.16,12)),side*(.74+i*.09),.27,.31,-.40,side*.36,0);
-    P.addEquipment('turretDetail',cylY(.055,.065,.11,12),side*.62,.64,-.80);
-    P.addEquipment('turretDark',antennaPart(cylY(.009,.009,.67,8)),side*.62,1.00,-.80);
+    // Wedge cheeks: full width at the shell front, raked in plan and in elevation to a narrow nose.
+    P.add('turret',sectionSolid([
+      {z:.15,ring:cheekRing(side,1.08,.58)},
+      {z:.60,ring:cheekRing(side,.94,.52)},
+      {z:.97,ring:cheekRing(side,.50,.38)},
+    ]));
+    // Cheek-face appliqué break line and the add-on plate bolts.
+    P.addEquipment('turretDetail',box(.03,.03,.46),side*1.03,.27,.40,0,-side*.30,0);
+    for(const z of [.24,.44,.64])P.addEquipment('turretDark',cylX(.016,.012,8),side*(1.075-(z-.15)*.29),.19,z);
+    // three smoke dischargers a side on the shell flank, marked as launchers (271, Main: the salvo is the drawn mouths)
+    P.addEquipment('turretDetail',box(.10,.12,.36),side*.96,.46,-.18,0,side*.10,0);
+    for(let i=0;i<3;i++)P.addEquipment('turretDark',markSmokeTube(cylZ(.04,.16,12)),side*.97,.47,-.06-i*.11,-.38,side*.42,0);
+    // Bustle-corner antennas, short enough that the remote station's barrel passes over them.
+    P.addEquipment('turretDetail',cylY(.05,.06,.08,12),side*.50,.53,-1.30);
+    P.addEquipment('turretDark',antennaPart(cylY(.009,.009,.40,8)),side*.50,.77,-1.30);
+    // Roof grab rails along the shell edge.
+    P.addEquipment('turretDetail',box(.025,.025,.62),side*.78,.62,-.78);
+    for(const z of [-1.05,-.51])P.addEquipment('turretDetail',box(.025,.06,.025),side*.78,.59,z);
   }
+  // Roof hatches over the fitted seats (crewSeatGroups): the gunner forward right (-x) under his sight, the commander
+  // behind him near the centreline with a ring of five vision blocks (angle 0 = straight ahead) on the hatch's front arc.
+  const hatch=(x:number,z:number,r:number)=>{
+    P.addEquipment('turretDetail',cylY(r,r+.01,.04,24),x,.60,z);
+    P.addEquipment('turretDark',box(.12,.02,.05),x,.63,z-r+.04);
+  };
+  hatch(-.55,-.22,.24);
+  hatch(-.20,-.90,.27);
+  for(const a of [-1.4,-.7,0,.7,1.4])
+    P.addModuleVisual('optics','turretGlass',box(.10,.04,.012),-.20+Math.sin(a)*.33,.60,-.90+Math.cos(a)*.33,0,a,0);
+  // Gunner sight: an armoured box let into the right (-x) cheek roof ahead of the gunner, glass to the front.
+  P.addEquipment('turretDetail',box(.24,.15,.30),-.62,.60,.22);
+  P.addModuleVisual('optics','turretGlass',box(.17,.08,.014),-.62,.61,.378);
+  P.addEquipment('turretDetail',box(.26,.02,.04),-.62,.685,.40);
+  // Commander panoramic sight beside his hatch on the right (-x): low pedestal, rotating head, two glass faces.
+  const [CX,CZ]=[-.60,-.66];
+  P.addEquipment('turretDetail',cylY(.12,.15,.20,16),CX,.68,CZ);
+  P.addEquipment('turretDetail',box(.30,.20,.26),CX,.88,CZ);
+  P.addModuleVisual('optics','turretGlass',box(.20,.09,.012),CX,.89,CZ+.136);
+  P.addEquipment('turretDetail',box(.32,.025,.28),CX,.995,CZ);
+  for(const dx of [-.11,.11])P.addEquipment('turretDark',cylX(.018,.015,8),CX+dx,.89,CZ+.136);
+  // Meteorological mast at the rear centre of the roof.
+  P.addEquipment('turretDetail',cylY(.035,.04,.26,10),0,.71,-1.18);
+  P.addEquipment('turretDark',box(.06,.06,.06),0,.86,-1.18);
+  // Gun: cradle and mantlet unchanged so the pitch sweep keeps its channel.
   P.add('gunMount',cylX(.205,.54,28),0,0,-.06);
   P.add('gunMount',sectionSolid([
     {z:-.46,ring:[[-.25,-.10],[.25,-.10],[.25,.18],[-.25,.18]]},
@@ -43,32 +105,38 @@ export function buildUpiorUpgrade(P:TankBuilderPort):void {
   ]));
   KIT.buildGun(P,{len:2.40,r:.035,sleeve:false,collar:true,baseR:.085});
   muzzleBore(P,{len:2.40,r:.035});
-  supportedSensor(P,[-.44,.83,-.42],.59);
-  // Single installed tube, with the firing mouth shared with the launcher
-  // registry. The housing/supports are missile-rack module stock.
+  // Coaxial port in the +x cheek front face, beside the channel.
+  P.addEquipment('turretDark',cylZ(.022,.06,10),.30,.30,.96);
+  // Single installed Spike cell in an armoured box on two arms off the left (+x) shell. The mouth is the launcher
+  // registry's; the housing/supports are missile-rack module stock.
   weaponAssembly(P,()=>{
-    P.addEquipment('turretDetail',box(.27,.14,.53),.98,.27,-.04);
+    for(const z of [-.18,.46])P.addEquipment('turretDetail',box(.28,.10,.14),1.06,LY-.08,z);
     // Four housing walls surround a recessed bore; no cap crosses the mouth.
-    for(const x of [.998,1.202])P.addEquipment('turretDetail',box(.018,.24,1.15),x,.37,.255);
-    for(const y of [.259,.481])P.addEquipment('turretDetail',box(.186,.018,1.15),1.10,y,.255);
+    for(const x of [LX-.102,LX+.102])P.addEquipment('turretDetail',box(.018,.24,1.15),x,LY,.255);
+    for(const y of [LY-.111,LY+.111])P.addEquipment('turretDetail',box(.186,.018,1.15),LX,y,.255);
     // 2026-10-21 (owner: launch tubes "like the object 695, and tagil"): a perforated front plate 2 cm inside the
     // walls and a rear plate close the housing; the Spike cell is a rim collar 2 cm proud of the walls with a dark
-    // liner and sealed terminal 45 cm deep, replacing the bare blind tube.
-    P.addEquipment('turretDetail',perforatedPlate(.196,.214,.02,[[0,0]],.082,P.q?24:12),1.10,.37,.81);
-    P.addEquipment('turretDetail',box(.196,.214,.02),1.10,.37,-.30);
-    const cell=launchCellParts({bore:.073,wall:.018,proud:.04,behind:.02,depth:.45,segments:[24,12]},P.q,1.10,.37,.81);
+    // liner and sealed terminal 45 cm deep.
+    P.addEquipment('turretDetail',perforatedPlate(.196,.214,.02,[[0,0]],.082,P.q?24:12),LX,LY,.81);
+    P.addEquipment('turretDetail',box(.196,.214,.02),LX,LY,-.30);
+    const cell=launchCellParts({bore:.073,wall:.018,proud:.04,behind:.02,depth:.45,segments:[24,12]},P.q,LX,LY,.81);
     P.addEquipment('turretDetail',cell.rim);
     P.addEquipment('turretDark',cell.bore);
   });
-  P.addEquipment('turretDetail',cylY(.11,.14,.13,16),.33,.675,-.51);
-  P.addEquipment('turretDark',box(.12,.13,.36),.33,.79,-.42);
-  P.addEquipment('turretDark',cylZ(.018,.54,12),.33,.80,.02);
-  P.addEquipment('turretFittingPaint',box(.14,.17,.20),.46,.78,-.45);
-  P.addEquipment('turretDetail',box(.28,.08,.13),0,.58,.18);
-  P.addEquipment('turretGlass',markVehicleNightLens(box(.22,.04,.015),'headlight'),0,.59,.253);
-  attachedCage(P,'turret',[0,.27,-1.25],1.59,.35,.24);
-  strappedPack(P,'turret',[.30,.74,-.82],[.33,.20,.30]);
+  // Searchlight on the shell front wall above the gun channel.
+  P.addEquipment('turretDetail',box(.26,.08,.10),0,.54,.21);
+  P.addEquipment('turretGlass',markVehicleNightLens(box(.20,.04,.015),'headlight'),0,.545,.265);
+  // Remote weapon station on the roof's left rear.
+  nationalRoofWeapon(P,UPIOR_RWS_SEAT,null,UPIOR_RWS);
+  // The casemate's ring guard (nationalRoofWeapon.ts casemateBearing) is a lathe open on its inner face; on this low roof a
+  // chase camera sees its back faces through the 1 cm gap to the bearing (tank-sealed-check). A fixed 32-sided disc closes
+  // that well without touching the shared stock: its rim (r .276, past the guard's inner edge at .27 at any yaw, inside its
+  // outer wall at .30) lies in the guard's hollow, and its top stands 2 mm under the guard's top so the two never z-fight.
+  {const [x,b,z]=UPIOR_RWS_SEAT;P.addEquipment('turretDetail',cylY(.276,.276,.078,32),x,b+.025,z);}
+  // Bustle stowage basket and a strapped pack on the bustle roof.
+  attachedCage(P,'turret',[0,.32,-1.76],1.20,.30,.22);
+  strappedPack(P,'turret',[.30,.62,-1.30],[.28,.14,.24]);
   addEscortFieldKit(P,ESCORT_FIELD_KITS.upior);
   P.topY=1.35;
-  P.turretG.userData.upiorModernization={revision:'angular-escort-20261002',raisedPivotM:1.64};
+  P.turretG.userData.upiorModernization={revision:'faceted-two-man-284',raisedPivotM:1.94};
 }

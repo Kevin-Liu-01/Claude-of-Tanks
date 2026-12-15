@@ -1,5 +1,6 @@
 import { buildBradleyA3Turret, placeBradleyA3CheekEra, placeBradleyA3SideEra } from './bradleyA3Turret.ts';
 import {buildUpiorUpgrade} from './upiorUpgrade.ts';
+import { buildUpiorHull } from './upiorHull.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { buildT72B3MXHull } from './t72b3mX.ts';
 import { T72B3M_X_SOURCE_DATUMS } from '../t72b3mXArmor.ts';
@@ -12,8 +13,7 @@ import { buildBmpt72Station, addBmpt72HullKit } from './bmpt72Station.ts';
 // armor, turret, gun plant and supported equipment in project primitives.
 
 import * as THREE from 'three';
-import { markVehicleNightLens } from '../vehicleNightLighting.ts';
-import { KIT, FITTINGS, orientedSlab, convexSlab, muzzleTipDot } from './kit.ts';
+import { KIT, FITTINGS, orientedSlab, muzzleTipDot } from './kit.ts';
 import {
   BRADLEY_GLACIS,
   BRADLEY_HULL,
@@ -766,163 +766,12 @@ function buildBMP3Hull(P: AfvBuilderPort): void {
   P.topY = 1.00;
 }
 
-// ================================ Upiór (ground-up) ==========================
-// §5.248 NEW ID — FICTIONAL Polish concept: THE PRINT IS THE DESIGN
-// (upior_killcapturedestroy, docs/references/vertex/upior.json). Dims are
-// PRINT-PROPORTIONAL at the banked 3.00 width anchor (§5.249 default) — the
-// extract frame IS the authoring frame (no mapping). Identity: compact
-// faceted stealth hull (crowned roof chamfers, wedge bow converging to a
-// mid-height nose edge, cut plan corners), full-width skirt flanks over
-// narrow-gauge tracks, BMP-2-class faceted turret rear-of-mid with a thin
-// 30 mm, and the tall LEFT sensor tower behind the ring (crown 2.55).
+// ================================ Upiór ======================================
+// An invented Polish next-generation IFV. 284 (Kevin 12-13, "redesign the upior hull"): the hull is upiorHull.ts, a
+// Borsuk layout with PL-01 faceting; the turret, its ring station and the escort kit stay in upiorUpgrade.ts. The
+// print-era hull (docs/references/tanks/upior.md) is retired.
 function buildUpior(P: AfvBuilderPort): void {
-  const { box, cylX, cylY, frustum, slab, xform, torus,
-    buildRunningGear, periscope, stowage } = KIT;
-  const { rng } = P;
-  // OWNER FLIP ORDER (2026-08-17, "the upior ifv's hull is backwards"): the
-  // §5.269 "native-frame rebuild" was itself the mirrored read — pixel
-  // receipts shots/upior-flip/before/: the PRINT's +z end is the SHACKLED
-  // CONVERGING PROW WEDGE (D-shackles on the mid-height bow beam, headlight
-  // pods, raked glacis) and its -z end is the twin-door/coiled-cable stern;
-  // the §5.269 build had those end SHELLS swapped (flat plated face at +z,
-  // wedge wearing the doors at -z) and read backwards in the garage. All
-  // hull shell stations below are the TRUE lines (+z = wedge bow), the
-  // content law (§5.279/§5.286) furniture rides its lawful end, and the
-  // turret re-seats rear-of-mid at z -0.74 (print ring station).
-  // ---- faceted hull core: deck crown 1.60 falling to 1.43 at the flanks --
-  P.add('hull', box(1.44, 0.54, 4.10), 0, 0.55, -0.05);                        // tub y 0.28..0.82 (SS-B4: track
-                                                                                //   pins sweep in to x 0.735)
-  P.add('hull', box(1.48, 0.62, 3.85), 0, 1.12, -0.25);                        // sponson center y 0.81..1.43
-  for (const sx of [-1, 1]) {
-    P.add('hull', box(0.56, 0.50, 3.42), sx * 1.02, 1.18, -0.10);              // outboard sponsons y 0.93..1.43
-                                                                                //   (ends clear of both wraps)
-  }                                                                            //   (§B4: the 0.85 shoe top run)
-  P.add('hull', orientedSlab(                                                   // crowned roof facet LEFT
-    [-1.30, 1.43, 1.42], [0.0, 1.43, 1.70], [0.0, 1.43, -2.35], [-1.30, 1.43, -2.20],
-    [-0.30, 1.60, 1.55], [0.0, 1.60, 1.62], [0.0, 1.60, -2.30], [-0.30, 1.60, -2.28]));
-  P.add('hull', orientedSlab(                                                   // crowned roof facet RIGHT
-    [0.0, 1.43, 1.70], [1.30, 1.43, 1.42], [1.30, 1.43, -2.20], [0.0, 1.43, -2.35],
-    [0.0, 1.60, 1.62], [0.30, 1.60, 1.55], [0.30, 1.60, -2.28], [0.0, 1.60, -2.30]));
-  // ---- SHACKLED PROW-WEDGE BOW (+z): glacis + lower rise converge on the
-  // mid-height nose beam (the print's own thin nose edge) ------------------
-  P.add('hull', frustum(0.92, 2.53, 2.46, 1.32, 1.75, 1.65, 0.90, 1.43));      // raked glacis up to the deck edge
-  P.add('hull', frustum(0.70, 1.90, 1.80, 0.72, 2.51, 2.44, 0.10, 0.90));      // lower rise (§B4: between the
-                                                                                //   tracks; the idler wrap lanes)
-  P.add('hull', slab(                                                           // mid-height NOSE BEAM (thin like
-    [-0.70, 0.72, 2.555], [0.70, 0.72, 2.555], [0.70, 0.72, 2.38], [-0.70, 0.72, 2.38], // the print tip — anchors
-    [-0.70, 0.92, 2.555], [0.70, 0.92, 2.555], [0.70, 1.02, 2.38], [-0.70, 1.02, 2.38])); // the body read; x +-0.70
-                                                                                //   clears the wrap lanes (SS-B4)
-  for (const s of [-1, 1]) {
-    P.add('hull', convexSlab(                                                   // bow corner facets (sealed check 2026-09-13: twisted rings → convex hull)
-      [s * 1.46, 0.45, 1.85], [s * 1.155, 0.45, 2.42], [s * 1.155, 0.45, 2.22], [s * 1.46, 0.45, 2.06],
-      [s * 1.46, 1.43, 1.85], [s * 1.155, 1.40, 2.34], [s * 1.155, 1.40, 2.18], [s * 1.46, 1.43, 2.04]));
-    P.add('hullDark', box(0.10, 0.16, 0.05), s * 0.62, 0.82, 2.545);           // tow shackle plates ON the beam
-    P.add('hullDetail', xform(torus(0.055, 0.018, 10), 0, 0, 0, Math.PI / 2, 0, 0), s * 0.62, 0.80, 2.585);
-    P.add('hullDetail', box(0.16, 0.06, 0.05), s * 0.98, 1.345, 1.845, -0.98, 0, 0); // headlight pods sunk ON the
-    P.add('hullGlass', markVehicleNightLens(box(0.12, 0.035, 0.02), 'headlight'), s * 0.98, 1.375, 1.865, -0.98, 0, 0); //   glacis corners (§B2: the
-                                                                                //   proud seat left a 122px sky
-                                                                                //   wedge under each pod)
-  }
-  for (let r = 0; r < 4; r++) {                                                // glacis appliqué rivet rows,
-    P.add('hullDetail', box(1.66, 0.022, 0.022),                               //   pitched onto the raked face
-      0, 1.01 + r * 0.12, 2.355 - r * 0.18, -0.98, 0, 0);
-  }
-  // ---- TALL PLATED STERN (-z): the twin-door/cable/waterjet face ----------
-  P.add('hull', box(2.00, 0.61, 0.12), 0, 1.205, -2.49);                       // stern plate y 0.90..1.51
-  P.add('hull', box(1.44, 0.45, 0.12), 0, 0.675, -2.49);                       // stern plate lower, BETWEEN the
-  P.add('hull', frustum(0.70, -2.42, -2.52, 0.72, -2.10, -2.20, 0.25, 0.45));  //   tracks + underside rise (§B4:
-                                                                                //   the sprocket wrap lanes)
-  for (const s of [-1, 1]) {
-    P.add('hull', convexSlab(                                                   // stern corner facets (sealed check 2026-09-13: twisted rings → convex hull)
-      [s * 1.155, 0.45, -2.42], [s * 1.46, 0.45, -1.85], [s * 1.46, 0.45, -2.06], [s * 1.155, 0.45, -2.22],
-      [s * 1.155, 1.47, -2.48], [s * 1.46, 1.43, -1.85], [s * 1.46, 1.43, -2.04], [s * 1.155, 1.47, -2.26]));
-    // twin door leaves ON the stern plates (§5.269 relief law, flat seat)
-    P.add('hullDark', box(0.40, 0.66, 0.035), s * 0.44, 1.06, -2.565);
-    P.add('hullDetail', box(0.035, 0.60, 0.03), s * 0.055, 1.06, -2.567);      // center jamb pair
-    P.add('hullDetail', box(0.05, 0.09, 0.045), s * 0.60, 1.02, -2.568);       // hinge blocks
-    P.add('hullDark', box(0.12, 0.07, 0.04), s * 0.66, 0.56, -2.56);           // taillight boxes low
-    P.add('hull', nonUniformXform(cylX(0.09, 0.26, 12), 0, 0, 0, 0, 0, 0, [1, 0.6, 1]), s * 0.50, 0.30, -2.44); // waterjet covers
-    P.add('hullDark', cylX(0.065, 0.045, 12), s * 0.50, 0.30, -2.485);
-  }
-  P.add('hull', orientedSlab(                                                   // stern top chamfer roof->plate
-    [-0.98, 1.43, -2.35], [0.98, 1.43, -2.35], [0.98, 1.47, -2.52], [-0.98, 1.47, -2.52],
-    [-0.90, 1.47, -2.36], [0.90, 1.47, -2.36], [0.90, 1.51, -2.49], [-0.90, 1.51, -2.49]));
-  {
-    const cable = FITTINGS.towCable({
-      mats: P.mats, eyes: true, seed: 6,
-      pts: [[-0.55, 1.18, -2.575], [0.02, 0.92, -2.60], [0.58, 1.16, -2.575]],
-    });
-    P.hullG.add(cable);                                                        // coiled cable on the stern face
-  }
-  P.add('hullDetail', box(0.10, 0.05, 0.05), 0.34, 1.36, -2.575);              // door handle at the top edge
-  // ---- deck furniture (print-true): driver at the BOW, engine hatch
-  // FORWARD-RIGHT (front-engine IFV — the stern doors own the rear) --------
-  P.add('hull', cylY(0.22, 0.22, 0.028, 16), -0.55, 1.60, 1.05);               // driver hatch
-  P.add('hullDark', torus(0.22, 0.010, 16), -0.55, 1.618, 1.05);
-  for (let k = 0; k < 2; k++) periscope(P, 'hullDetail', -0.66 + k * 0.22, 1.60, 1.32, (k - 0.5) * -0.16);
-  P.addEquipment('hull', box(0.42, 0.045, 0.40), 0.10, 1.60, 1.28);            // co-driver sight box
-  P.add('hullGlass', box(0.30, 0.02, 0.02), 0.10, 1.617, 1.475);
-  P.add('hull', box(0.62, 0.055, 0.60), 0.62, 1.60, 0.90);                     // engine intake riser (bow-right,
-  P.add('hullDark', box(0.54, 0.015, 0.52), 0.62, 1.632, 0.90);                //   the print's rounded hatch)
-  for (let k = 0; k < 3; k++) P.add('hullDetail', box(0.48, 0.022, 0.05), 0.62, 1.64, 0.75 + k * 0.15);
-  P.add('hull', box(1.35, 0.05, 0.72), 0, 1.575, -1.98);                       // rear deck riser over the doors
-  P.add('hull', box(1.35, 0.10, 0.40), 0, 1.50, -2.14);                        // riser plinth into the crown taper
-                                                                                //   (§B2: the riser flanks floated
-                                                                                //   5cm over the falling crown —
-                                                                                //   2x122px top-view slots)
-  P.add('hullDark', box(0.56, 0.014, 0.56), 0.30, 1.607, -1.98);               // rear hatch seam
-  // (§5.269 adjudicated NEGATIVE, receipts shots/ifv-fix1/
-  // upior_refhull_side.png: the print's remaining tall hull-mask content is
-  // TWO FLOATING BOX FRAGMENTS at the pedestal flank plus a sub-pixel bow
-  // whip — matching floating junk costs floaters/stations far more than
-  // the 2-3 curve columns it buys. The fragments stay the print's own
-  // documented defect; the §B3 antenna minimum rides the turret whips.)
-  // ---- flanks: SHALLOW sponson skirts, wheels EXPOSED (§B9) ----------------
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 13; i++) {
-      P.add('hull', box(0.075, 0.54, 0.34), s * 1.4625, 1.14, 2.02 - i * 0.355,
-        0, 0, s * 0.008);                                                      // skirt bins y 0.87..1.41 (§C
-    }                                                                          //   sub-slab-pitch end caps)
-    P.add('hullRubber', box(0.07, 0.22, 0.36), s * 1.38, 0.76, 2.24);          // bow flaps
-    P.add('hullRubber', box(0.07, 0.24, 0.28), s * 1.38, 0.74, -2.24);         // stern flaps
-    P.add('hullDetail', box(0.05, 0.05, 3.90), s * 1.36, 1.475, -0.20);        // skirt top rail
-  }
-  // 2026-10-19 (owner float sweep): the deck bag hung 71 mm above the sloping roof facet; it now drops onto it.
-  P.snapGroup('upior-deck-bag', () => stowage(P, 'hullCloth', rng, [[0.85, 1.63, -1.60, 0.20, 0.08, 0.60]]),
-    { mode: 'down', reachM: 0.10 });
-  // §B2 sweep handoff upior(a) (corridor-annulus law, re-applied post-flip):
-  // the full-length open sponson corridors between sponson outer face
-  // (+-1.30) and skirt inner face (+-1.425) read ground-through from above
-  // (y0-top 7818px pre-flip). TOP annulus plates close the corridor from
-  // the sponson edge to 3.5cm short of the skirt face, contiguous 0.48m
-  // segments (§C station-slice law), tucked under the 1.45 rail bottom;
-  // wheel daylight below the skirt hem stays (§B9).
-  for (const s of [-1, 1]) {
-    for (let k = 0; k < 10; k++) {
-      P.add('hull', box(0.115, 0.03, 0.46), s * 1.3575, 1.44, -2.07 + k * 0.46);
-    }
-    P.add('hull', box(0.115, 0.03, 0.14), s * 1.3575, 1.44, 2.37);             // flap-zone end stubs (the corner
-    P.add('hull', box(0.115, 0.03, 0.14), s * 1.3575, 1.44, -2.37);            //   nubs beyond the +-2.30 run)
-  }
-  {
-    const links = FITTINGS.spareTrackLinks({ mats: P.mats, links: 3, width: 0.28, pitch: 0.13, seed: 11 });
-    links.position.set(0.62, 1.4435, 1.8030);
-    links.rotation.x = 0.597;
-    P.hullG.add(links);
-  }
-  P.decal('hull', 'number', 'W-01', 0.22, [-1.482, 0.95, 0.65], -Math.PI / 2);
-  P.decal('hull', 'emblem', null, 0.26, [1.482, 0.95, 0.30], Math.PI / 2);
-  // ---- running gear (print-true): 6 wheels r 0.235, raised FRONT idler +
-  // REAR drive sprocket (§5.248 identity); wraps at the print's thin band --
-  buildRunningGear(P, {
-    style: 'rubber', wheelR: 0.285, wheelW: 0.22, wheelY: 0.33, xc: 1.06, dishR: 0.82,
-    wheelZs: [1.577, 0.978, 0.345, -0.435, -1.032, -1.628],
-    sprocket: { z: -2.10, y: 0.50, r: 0.21 }, idler: { z: 2.20, y: 0.58, r: 0.21 },
-    rollers: [[1.28, 0.78], [0.0, 0.78], [-1.30, 0.78]].map(([z, y]) => ({ z, y, r: 0.07 })),
-    trackW: 0.44, topY: 0.83, botY: 0.045, arms: true, paintedEnds: true,
-    contactZF: 1.577, contactZR: -1.628,
-  });
-  P.topY = 0.92;
+  buildUpiorHull(P);
   buildUpiorUpgrade(P);
 }
 

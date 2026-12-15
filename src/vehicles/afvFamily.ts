@@ -427,8 +427,8 @@ const AFV_FAMILY_SPECS: Record<string, FleetTankSpec> = {
   },
 
   upior: {
-    // Owner's original Polish concept, rebuilt in October with a raised
-    // angular IFV turret, fitted side cassettes and open cage screens.
+    // Owner's original Polish concept: the October raised angular IFV turret, fitted side cassettes and open cage
+    // screens, on the 284 Borsuk-layout faceted hull.
     id: 'upior', name: 'Upiór IFV', nation: 'Poland', era: 'modern', role: 'ifv',
     hp: 1700,
     enginePowerHp: 800, weightTons: 30.0, topSpeedKmh: 75, reverseSpeedKmh: 30,
@@ -447,18 +447,21 @@ const AFV_FAMILY_SPECS: Record<string, FleetTankSpec> = {
         shell('3UOF8 HE-I', 'HE', 30, 8, 8, 52, 960, { reloadS: 0.30, count: 300 }),
       ],
     },
-    // The rear ring station retains the established forward hull orientation.
-    dims: { hullLengthM: 5.15, overallLengthM: 5.30, widthM: 3.69, heightM: 2.98 },
+    // 284 (upior-hull-284): the redesigned 6.3 m hull (profiles/upiorHull.ts). Width is the side cages' span; height
+    // is the turret's sensor crown, 0.30 m higher with the taller running gear (Kevin 12-14). The ring stays at z -0.74.
+    dims: { hullLengthM: 6.30, overallLengthM: 6.34, widthM: 3.47, heightM: 3.28 },
     armor: ifvArmor({
-      // Print envelope (width-anchored frame IS the authoring frame): deck
-      // crown 1.60, skirts to ±1.50, BMP-2-class turret ring 1.47 at
-      // [x -0.10, z -0.74], roof 1.91, tower crown 2.55.
-      hl: 2.555, hw: 1.50, inW: 0.85, floor: 0.28, trkTop: 0.83, roofY: 1.58,
-      turretPivot: [-0.10, 1.64, -0.74], gunPivot: [0, 0.35, 0.76],
+      // Drawn envelope: nose 3.15 / stern -3.15, sponson faces +-1.30 (the field-kit cassettes outboard of them carry
+      // their own plates), tub +-0.72, belly 0.72, track top 1.25, roof 1.90 (all 0.30 m over the first drawing: the
+      // running gear was made taller, Kevin 12-14); turret ring [x -0.10, z -0.74].
+      hl: 3.15, hw: 1.30, inW: 0.72, floor: 0.72, trkTop: 1.25, roofY: 1.90,
+      turretPivot: [-0.10, 1.94, -0.74], gunPivot: [0, 0.35, 0.76],
       barrelLenM: 2.40, barrelRadM: 0.035,
       glacis: [40, 90, 140], lower: [35, 60, 90], side: [30, 55, 90],
-      skirt: [25, 45, 120], rear: 25, roof: 15,
-      tw: 1.02, tFrontZ: 0.88, tRearZ: -1.04, tH: 0.62,
+      rear: 25, roof: 15,
+      // 284 turret (profiles/upiorUpgrade.ts): shell waist 1.08, cheek noses 0.97, bustle -1.52, roof 0.58
+      // (tw 1.02 -> 1.06, tFrontZ 0.88 -> 0.95, tRearZ -1.04 -> -1.50, tH 0.62 -> 0.58)
+      tw: 1.06, tFrontZ: 0.95, tRearZ: -1.50, tH: 0.58,
       cheek: [45, 80, 120], tSide: [30, 50, 80], tRear: 25, tRoof: 15,
       mantlet: [50, 90, 130],
     }),

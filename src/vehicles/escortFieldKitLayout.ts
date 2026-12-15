@@ -2,12 +2,16 @@
 // Open cage bars deliberately do not acquire an invisible armor sheet.
 import {PL01_GLACIS_FOLD,PL01_GLACIS_NOSE} from './pl01HullLine.ts';
 export type EscortFieldKit = {inner:number;outer:number;rear:number;front:number;top:number;hem:number;panels:number;
-  glacis?:readonly [rearZ:number,rearY:number,frontZ:number,frontY:number];cageNoseSetback?:number};
+  glacis?:readonly [rearZ:number,rearY:number,frontZ:number,frontY:number];cageNoseSetback?:number;
+  /** false: no folded rear screen (a hull whose stern is a ramp); absent keeps it. */
+  rearScreen?:false};
 export const ESCORT_FIELD_KITS = {
   pl01_105:{inner:1.87,outer:2.08,rear:-3.28,front:3.18,top:1.96,hem:1.11,panels:7,
     // the hull's own upper glacis (fold to nose), so the kit's top cut can never drift from the deck the skirts follow
     glacis:[...PL01_GLACIS_FOLD,...PL01_GLACIS_NOSE],cageNoseSetback:.65},
-  upior:{inner:1.45,outer:1.64,rear:-2.26,front:2.25,top:1.43,hem:.88,panels:6},
+  // 284 (upior-hull-284): fitted to the redesigned sides (sponson face 1.30, upiorHull.ts), 0.30 m higher with the taller
+  // running gear (Kevin 12-14); the ramp stern takes no rear screen
+  upior:{inner:1.31,outer:1.53,rear:-2.98,front:2.45,top:1.54,hem:1.04,panels:7,rearScreen:false},
 } satisfies Record<string,EscortFieldKit>;
 export function escortKitTop(c:EscortFieldKit,z:number):number {
   if(!c.glacis)return c.top;

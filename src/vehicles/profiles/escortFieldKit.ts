@@ -44,12 +44,14 @@ export function addEscortFieldKit(P:Port,c:EscortFieldKit):void {
     }
   }
   // Folded rear screen with load-bearing stays to the two side carriers.
-  const rear=c.rear-.22,width=c.outer*2;
-  for(let i=0;i<=8;i++)P.addEquipment('hullOpenLattice',box(width,.023,.027),0,.48+i*(c.hem-.35)/8,rear);
-  for(let i=0;i<=12;i++){
-    const x=-c.outer+i*width/12;
-    P.addEquipment('hullOpenLattice',box(.025,c.hem-.30,.028),x,(c.hem+.66)/2,rear);
+  if(c.rearScreen!==false){
+    const rear=c.rear-.22,width=c.outer*2;
+    for(let i=0;i<=8;i++)P.addEquipment('hullOpenLattice',box(width,.023,.027),0,.48+i*(c.hem-.35)/8,rear);
+    for(let i=0;i<=12;i++){
+      const x=-c.outer+i*width/12;
+      P.addEquipment('hullOpenLattice',box(.025,c.hem-.30,.028),x,(c.hem+.66)/2,rear);
+    }
+    for(const side of [-1,1])P.addEquipment('hullDetail',box(.07,.06,.30),side*(c.outer-.06),c.hem+.10,c.rear-.10);
   }
-  for(const side of [-1,1])P.addEquipment('hullDetail',box(.07,.06,.30),side*(c.outer-.06),c.hem+.10,c.rear-.10);
   P.hullG.userData.escortArmorKit={...c,openCages:true};
 }
