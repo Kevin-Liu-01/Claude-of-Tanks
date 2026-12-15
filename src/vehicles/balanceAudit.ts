@@ -59,6 +59,7 @@ export const FLEET_BALANCE_REVISION = Object.freeze({
   m1a1_aim_sa_aus: '269: the M1A1 AIM SA: the M1A1 with export armour, a quicker fire control and the tungsten KEW-A2, 61.3 t on 1,500 hp',
   m1a2_sepv3_aus: '269: the Australian M1A2 SEPv3: the SEPv3 without ARAT or Trophy, its KEW-A2 tungsten round, 66 t on 1,500 hp',
   redback: '269: the AS21 Redback: the Puma S1\'s footing (30 mm, Spike LR2, Iron Fist hard-kill) on 42 t and 1,000 hp',
+  redback_uk_40: '285: the AS21 Redback CT40: the Redback\'s hull, hard-kill fit and mobility under the ex-WCSP turret with the Ajax\'s CT40 (cannon-only), 42 t on 1,000 hp',
   // 2026-10-26 (258): matchmaking reads the shown tier; these sat just under a shown-tier peer floor (applyShownTierFloors)
   bmpt_terminator2: 'lift the 30 mm round over the shown-tier IFV penetration floor',
   marder1a3: 'lift the 20 mm round over the shown-tier IFV penetration floor',

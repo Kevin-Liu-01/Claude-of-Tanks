@@ -92,6 +92,8 @@ const EXPECTED = Object.freeze({
   // the AS21 Redback's 30 mm and Spike LR2 (australiaSpecs.ts)
   m113as4:             { hp: 1300, speed: 65, reverse: 14, traverse: 61.6, damage: 24, pen: [80, 70, 55], reload: 0.14, sound: 'heavy-machine-gun', missile: [450, 'tow-launch'] },
   redback:             { hp: 2700, speed: 65, reverse: 30, traverse: 47, damage: 95, pen: [245, 224, 202], reload: 0.28, sound: 'mk30-2', missile: [680, 'spike-launch'] },
+  // 285: the UK offer's AS21 Redback CT40: the Redback's hull and mobility, the Ajax's CT40, cannon-only (redbackUkSpecs.ts)
+  redback_uk_40:       { hp: 2700, speed: 65, reverse: 30, traverse: 47, damage: 115, pen: [210, 192, 174], reload: 0.44, sound: 'bofors-40', missile: null },
   m113a3:              { hp: 1500, speed: 66, reverse: 14, traverse: 61.6, damage: 24, pen: [80, 70, 55], reload: 0.14, sound: 'heavy-machine-gun', missile: null },
   // 269: the M163 VADS (m163Specs.ts): its 20 mm Vulcan at the gun's 1,000 rounds a minute (cycle 0.06 s) in the burst
   // limiter's 60-round bursts, the headline reload the burst limiter's 4.0 s reset (a magazine's: fleetBalance.selftest)
@@ -101,7 +103,7 @@ const EXPECTED = Object.freeze({
 });
 
 const ifvIds = ALL_TANK_IDS.filter((id) => TANK_SPECS[id]?.role === 'ifv');
-assert.equal(ifvIds.length, 60, 'complete selectable IFV fleet'); // Includes independent Marder 2 and M6; SPz Wotan remains selectable; 265: the CV9035 DK; 266: the Ukrainian CV9040C; 267: the BMPT Terminator; 268: the five twin-cannon air-defence vehicles and the M3A2; 269: the second air-defence round's six, then (the m113-hull-269 merge) the M113AS4, the Redback and the US M113A3, then the M163 VADS.
+assert.equal(ifvIds.length, 61, 'complete selectable IFV fleet'); // Includes independent Marder 2 and M6; SPz Wotan remains selectable; 265: the CV9035 DK; 266: the Ukrainian CV9040C; 267: the BMPT Terminator; 268: the five twin-cannon air-defence vehicles and the M3A2; 269: the second air-defence round's six, then (the m113-hull-269 merge) the M113AS4, the Redback and the US M113A3, then the M163 VADS; 285: the AS21 Redback CT40.
 assert.deepEqual([...ifvIds].sort(), Object.keys(EXPECTED).sort(),
   'the explicit stat table covers exactly the selectable IFVs');
 

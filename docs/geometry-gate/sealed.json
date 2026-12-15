@@ -6511,6 +6511,21 @@
     1.1,
     6.3
    ]
+  },
+  "redback_uk_40": {
+   "sealed": true,
+   "openPx": 0,
+   "openViews": 0,
+   "insideOutPx": 314,
+   "seeThroughPx": 0,
+   "netSeeThroughPx": 0,
+   "tris": 88850,
+   "frame": [
+    0,
+    2.6,
+    -0.1,
+    5.4
+   ]
   }
  }
 }

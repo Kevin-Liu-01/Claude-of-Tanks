@@ -303,5 +303,8 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // tier-pass-285 (Kevin 12-14, "Up to VIII, slower reload"): the K2B's node at VIII (was 2b268bf2987a4427).
 // south-africa-modern-285 (Kevin's pick 2026-12-14, "TTD 120 + TTD 140"): South Africa's Loggim line, the TTD 120 at VI from
 // the Olifant Mk 2 and the TTD 140 at VIII from it (was 57cfc5fa671234c7).
-assert.equal(digest, '0a3556506eea3c9e', `tree content changed: re-pin to ${digest} if deliberate`);
+// redback-uk-285 (Kevin 2026-12-14): the AS21 Redback CT40 at VI on the UK's Warrior and Ajax line, off the Ajax (was
+// 2b268bf2987a4427).
+// 284 integ: the TTD 120/140 and the Redback CT40 together (was 0a3556506eea3c9e with the TTD pair only).
+assert.equal(digest, '4f8bceb79c6dca82', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

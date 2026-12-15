@@ -92,8 +92,15 @@ function addressCopies(source, file) {
   visit(parseModule(source, file));
   return found;
 }
+// A runtime module the census reads: hand-written source, never a test or a generated table. Generated tables are packed
+// data (redback-uk-285: the AS21 Redback CT40's smoke set quantised a discharger to 8792 in
+// auxiliaryInventory.generated.ts), so any integer can turn up in them by chance and none of them can hold a host test.
+function censusFile(file) {
+  return /\.(?:[cm]?[jt]s)$/.test(file) && !/\.(?:selftest|test-support|test|fixture|generated)\.|\/test\/|\.d\.ts$/.test(file)
+    && file !== LEAF;
+}
 const scanned = execFileSync('git', ['ls-files', 'src', 'server', 'api', 'cloudflare'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n')
-  .filter((file) => /\.(?:[cm]?[jt]s)$/.test(file) && !/\.(?:selftest|test-support|test|fixture)\.|\/test\/|\.d\.ts$/.test(file) && file !== LEAF);
+  .filter((file) => censusFile(file));
 const copies = scanned.flatMap((file) => addressCopies(readFileSync(resolve(root, file), 'utf8'), file));
 assert.deepEqual(copies, [], 'the LAN port and the local-host test come from src/roomsAddress.ts');
 assert.deepEqual(addressCopies(readFileSync(resolve(root, LEAF), 'utf8'), LEAF), [`${LEAF}#${LAN_ROOMS_PORT}`, `${LEAF}#isLocalNetworkHost`]);
@@ -101,6 +108,8 @@ assert.deepEqual(addressCopies(readFileSync(resolve(root, LEAF), 'utf8'), LEAF),
 assert.deepEqual(addressCopies('const LAN_PAD_PORT = 8792;\n', 'src/pad/planted.ts'), ['src/pad/planted.ts#8792']);
 assert.deepEqual(addressCopies('function isLocalNetworkHost(h: string) { return h === "localhost"; }\n', 'src/pad/planted.ts'), ['src/pad/planted.ts#isLocalNetworkHost']);
 assert.deepEqual(addressCopies('export const anchor = { centerYM: 1.8792 };\n', 'src/vehicles/planted.ts'), []);
+assert.equal(censusFile('src/vehicles/auxiliaryInventory.generated.ts'), false, 'a generated table is data, not a census module');
+assert.equal(censusFile('src/pad/planted.ts'), true, 'a hand-written module is still read');
 
 console.log(`roomsAddress.selftest: configured / official / LAN / preview room hosts for the menu and the pad; misconfigured values `
   + `unset at run time and refused by the build; ?roomsPort= and ?padService= on local-network hosts only; ${scanned.length} runtime `

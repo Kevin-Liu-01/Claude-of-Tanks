@@ -35,8 +35,12 @@ if (process.argv[2] === '--late-realm') {
   const source = readFileSync(new URL('fleetRegistration.ts', VEHICLES), 'utf8');
   const modules = [...source.matchAll(/^import (?:[^'"]*? from )?'\.\/([\w.]+\.ts)';/gm)].map((match) => match[1]);
   assert.ok(modules.includes('australiaSpecs.ts') && modules.includes('ifvReplicaSpecs.ts'), 'the registration names both packs');
+  // the Australian pack waits, and so does every pack that imports it (redback-uk-285: redbackUkSpecs.ts clones the
+  // Redback, so evaluating it early would evaluate the Australian pack with it)
+  const deferred = new Set(['australiaSpecs.ts', ...modules.filter((name) =>
+    readFileSync(new URL(name, VEHICLES), 'utf8').includes("'./australiaSpecs.ts'"))]);
   const { TANK_SPECS } = await import(at('specs.ts'));
-  for (const name of modules) if (name !== 'australiaSpecs.ts') await import(at(name));
+  for (const name of modules) if (!deferred.has(name)) await import(at(name));
   assert.equal(TANK_SPECS.redback, undefined, 'the Australian pack has not evaluated yet');
   const registered = structuredClone(TANK_SPECS.puma_s1.gun);
   const { applyFleetBalancePass } = await import(at('fleetBalancePass.ts'));
@@ -45,6 +49,7 @@ if (process.argv[2] === '--late-realm') {
   ifv.synchronizeIfvReplicaCombatMetadata();
   const synced = structuredClone(TANK_SPECS.puma_s1.gun);
   await import(at('australiaSpecs.ts'));
+  for (const name of deferred) await import(at(name));
   process.stdout.write(JSON.stringify({ registered, synced, redback: TANK_SPECS.redback.gun,
     snapshot: ifv.PUMA_S1_REGISTRATION_GUN ?? null }));
   process.exit(0);

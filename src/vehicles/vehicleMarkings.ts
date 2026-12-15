@@ -336,6 +336,8 @@ export const VEHICLE_MARKING_ANCHORS: Readonly<Record<string, VehicleMarkingAnch
   // release 269: the AS1's kangaroo on the right (its left cheek carries the SABCA laser's drum)
   leopard_as1: anchor('turret', 'right', 0.50, 0.40, 0.20, -1),
   redback: anchor('hull', 'right', 0.62, 0.55, 0.30, -1),
+  // 285: the UK offer's CT40 Redback on the same hull, the same field on its right side
+  redback_uk_40: anchor('hull', 'right', 0.62, 0.55, 0.30, -1),
   // the M113s (2026-11-03: the release check found no seat on their small turrets): the FSV's on the bare left hull side
   // above the track; the MRV's buoyancy pods and the AS4's appliqué hold their hull sides, so theirs go on the turret's
   // left flank (the TOW launcher is on the right)

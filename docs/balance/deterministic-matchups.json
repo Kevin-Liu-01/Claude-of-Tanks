@@ -3313,6 +3313,40 @@
       ]
     },
     {
+      "id": "redback_uk_40",
+      "revision": "285: the AS21 Redback CT40: the Redback's hull, hard-kill fit and mobility under the ex-WCSP turret with the Ajax's CT40 (cannon-only), 42 t on 1,000 hp",
+      "tier": 6,
+      "era": "modern",
+      "role": "ifv",
+      "hp": 2700,
+      "powerWeight": 23.81,
+      "speedKmh": [
+        65,
+        30
+      ],
+      "traverseDegS": [
+        47,
+        72.1
+      ],
+      "primary": {
+        "damage": 115,
+        "penetrationMm": [
+          210,
+          192,
+          174
+        ],
+        "reloadS": 0.44,
+        "sustainedDpm": 15681.82,
+        "accuracy": 0.258,
+        "aimTimeS": 1.02
+      },
+      "armorCeilingsMm": {
+        "hullKe": 285,
+        "turretKe": 285
+      },
+      "guidedWeapons": []
+    },
+    {
       "id": "semel",
       "revision": "269: the Semel: the Strv 81's Mk 5 hull, armour and 20-pdr Type B under the 810 hp Continental petrol engine",
       "tier": 2,

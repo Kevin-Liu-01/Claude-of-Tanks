@@ -726,7 +726,8 @@ const IDS_BY_LAYOUT = Object.freeze({
   amx10p: ['amx10p'],
   amx10pDragar: ['amx10p_25'],
   // (269: the Redback's two-man T2000 turret, beside its LAND 400 rival the KF41)
-  ifvFrontTwoMan: ['marder2', 'dardo', 'lrmv_lynx', 'cv9040c', 'ua_cv9040c', 'type89', 'ajax', 'kf41_lynx', 'bmp2', 'hayate_ifv', 'fv510', 'fv510_milan', 'marder1a3', 'cv90', 'redback'],
+  ifvFrontTwoMan: ['marder2', 'dardo', 'lrmv_lynx', 'cv9040c', 'ua_cv9040c', 'type89', 'ajax', 'kf41_lynx', 'bmp2', 'hayate_ifv', 'fv510', 'fv510_milan', 'marder1a3', 'cv90', 'redback',
+    'redback_uk_40'],
   namerIfv: ['namer_ifv'],
   m113OneManTurret: ['m113as4', 'm113a3'],
   aresRemoteApc: ['ares_apc'],
