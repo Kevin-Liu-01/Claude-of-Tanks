@@ -304,5 +304,7 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // olifant-redesign-285 (Kevin 2026-12-14: "add the olifant mk 1b optimum"): the Olifant Mk 1B Optimum at III in the
 // South Africa line, lane 0 off the Mk 1B; then ("make the old mk1 and 1a into other tanks to keep the models") the
 // Skokiaan a twin build on the Mk 1 beside the Semel and the Mk 1A (cast turret) one on the Mk 1A (was 57cfc5fa671234c7).
-assert.equal(digest, '68f69a674933d2e4', `tree content changed: re-pin to ${digest} if deliberate`);
+// south-africa-gt9-285 (Kevin's pick 2026-12-14, "Mk 2 GT-9"): the Olifant Mk 2 GT-9 at IV on the Olifant line, lane 2
+// off the Mk 2 (was 68f69a674933d2e4). The 284 integ's GT-9 merge moves the TTD 120's parent to it and re-pins.
+assert.equal(digest, '8a7aa2a0fb7dfa61', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);
