@@ -437,6 +437,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/vehicles/profiles/sourceStudyAttachmentSeats.selftest.mjs',
     'src/vehicles/profiles/warriorRearFenderSeating.selftest.mjs',
     'src/vehicles/profiles/warriorSideLedgeStock.selftest.mjs',
+    'src/vehicles/profiles/warriorShellSymmetry.selftest.mjs',
     'src/vehicles/profiles/dragunAssembledHull.selftest.mjs',
     'src/vehicles/profiles/kurganetsRoofFittings.selftest.mjs',
     'src/vehicles/profiles/griffinAssembledHull.selftest.mjs',

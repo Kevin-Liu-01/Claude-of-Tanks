@@ -785,3 +785,24 @@ for (const spec of SPECS) {
   tankSpecs[spec.id] ||= spec;
   if (!ALL_TANK_IDS.includes(spec.id)) ALL_TANK_IDS.push(spec.id);
 }
+
+/** The Warrior's belly in the authored armour frame: 0.574 m in the combat frame, 1 cm over its 0.564 m plate. */
+const WARRIOR_BELLY_AUTHORED_Y = 0.585;
+
+/**
+ * warrior-fix-284 (the 284 integ's moduleOutsideShare red): the fuel tank and the ammunition rack the FV510 and its
+ * MILAN inherit from the Bradley row stand on its 0.45 authored floor, under the Warrior's belly (level across the tub
+ * under the hull's lateral cuts, tools/gen-combat-anatomy.mjs HULL_LATERAL_CUTS). Each sketch is lifted whole onto the
+ * belly, its volume and station kept (new arrays: a derived box may share the old ones). It runs after every
+ * registration-time copy of these rows (fleetRegistration.ts), so the TES(H) and the Ares keep their fitted stations.
+ */
+export function applyWarriorBellyModules(specs: Record<string, FleetTankSpec>): void {
+  for (const id of ['fv510', 'fv510_milan']) {
+    for (const box of specs[id]?.armor.modules ?? []) {
+      if (box.turretLocal || (box.module !== 'fuelTank' && box.module !== 'ammoRack')) continue;
+      const lift = WARRIOR_BELLY_AUTHORED_Y - box.min[1];
+      box.min = [box.min[0], box.min[1] + lift, box.min[2]];
+      box.max = [box.max[0], box.max[1] + lift, box.max[2]];
+    }
+  }
+}

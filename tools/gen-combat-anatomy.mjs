@@ -419,6 +419,13 @@ const HULL_LATERAL_CUTS = Object.freeze({
   t72b3m_hetman_ii: [-1.125, -.995, .995, 1.125],
   t72b3_zubr: [-1.104, 1.104],
   t72b3_zubr_ii: [-1.104, 1.104],
+  // warrior-fix-284 (the 284 integ's moduleOutsideShare red): the redesigned Warriors are the same T in section, a tub
+  // ±0.95 m on a 0.564 m belly under a corrugated band out to ±1.65 m whose underside stands at 1.21 m (the MILAN's
+  // Granby panels at 0.88 m). A slice's one support-hull cell kept only the left belly corner (the corners tie straight
+  // down and lose both down-diagonals to the band's), so the floor leaned from 0.57 m at x -0.9 to 1.02 m at +0.9.
+  // Cut 1 cm outside the tub walls (profiles/warriorShellSymmetry.selftest.mjs).
+  fv510: [-0.96, 0.96],
+  fv510_milan: [-0.96, 0.96],
 });
 
 // Release 262, the turret-front round (2026-10-28; Main: "the apertures are weak-spot cut-outs in the right plates (ask

@@ -79,6 +79,7 @@ import './australiaSpecs.ts';
 import './usaM113Specs.ts';
 import './leopard2a3B4Specs.ts';
 import { applyLeopard2A4FamilyEnvelopes } from './leopard2A4FamilySpecs.ts';
+import { applyWarriorBellyModules } from './additionalFleetSpecs.ts';
 import './denmarkSpecs.ts';
 import './m60VariantSpecs.ts';
 import './brazilSpecs.ts';
@@ -127,6 +128,9 @@ synchronizeNationalModernizationMetadata();
 synchronizeLongweiFamilyMetadata();
 // 264: the 2A4-era Leopards' plates move onto the release's construction after every registration-time copy of them
 applyLeopard2A4FamilyEnvelopes(TANK_SPECS);
+// warrior-fix-284: the FV510 and its MILAN stand their fuel and ammunition on the Warrior's belly, after the TES(H) and the
+// Ares have copied their frames
+applyWarriorBellyModules(TANK_SPECS);
 // 269: the second air-defence round's hulls take their base vehicles' final frames (the T-72B3 frame the renewal gives the
 // PT-91 Twardy, the 2A4 envelopes), once every pass that rewrites those frames has run
 synchronizeType87Frame();
