@@ -51,6 +51,7 @@ export const FLEET_BALANCE_REVISION = Object.freeze({
   olifant_mk1a_cast: '285: the Olifant Mk 1A (cast turret): the Mk 1A\'s round cast build kept as its own tank, fighting as the Mk 1A',
   olifant_mk1b: '269: the Olifant Mk 1B: the Mk 2 without its thermal fire control, 900 hp, its turret cheeks and rounds a step under the Mk 2\'s',
   olifant_mk1b_optimum: '285: the Olifant Mk 1B Optimum: the Mk 1B hull on 950 hp, 60 t, the GT-8 with the Mk 2\'s rounds and fire control, its wedge-front cheeks between the Mk 1B\'s and the TTD\'s',
+  olifant_optimum_2: '285: the Olifant Optimum 2: the owner\'s tier X what-if on the Optimum, 64 t on 1,200 hp, a 120 mm with the Strv 122\'s DM53 rounds, swept wedge cheeks at the tier X footing, slat cages and composite modules on the sides',
   ttd: '269: the TTD: 58.3 t on 1,234 hp, the GT3 105 mm with the Mk 2\'s rounds, spaced armour at the IV footing over a 750 mm glacis',
   centurion5_1_aus: '262: the new Australian Mk 5/1: the Strv 81\'s Mk 5 hull, armour, 20-pdr Type B and Meteor as they stand',
   centurion5_avre: '262: the new Mk 5 AVRE: the Mk 5/2 hull and Meteor with the 165 mm demolition gun, measured in its own cohort',

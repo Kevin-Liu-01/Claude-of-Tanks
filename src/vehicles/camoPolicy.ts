@@ -181,7 +181,9 @@ const AUTHORED_PAINT_IDS_AFTER_275 = Object.freeze(['paint_leo1a3dk', 'paint_leo
 /** Release 285 (Kevin, 2026-12-14: the Olifant Mk 1B Optimum): the prototype's SANDF three colours in large soft blotches,
  * MRG Stone under Buffalo Green and Military Dark Earth (southAfricaSpecs.ts), told from the Mk 1B's interlocking bands
  * and the TTD's sand and greens. Appended after every saved catalog index. */
-const AUTHORED_PAINT_IDS_AFTER_284 = Object.freeze(['paint_olifant_mk1b_optimum'] as const);
+const AUTHORED_PAINT_IDS_AFTER_284 = Object.freeze(['paint_olifant_mk1b_optimum',
+  // (Kevin, 2026-12-15) the Optimum 2's hard-edged blotches, Buffalo Green and a black-brown over MRG Stone
+  'paint_olifant_optimum_2'] as const);
 /** The owner's own-paint calls: tanks whose coat sits within a shade of a named preset but which the owner keeps as a
  * paint of their own (Kevin 2026-12-01 on the Leopard 1A3 DK and 1A5 DK: "keep todays camo as a unique camo").
  * gen-authored-paint-catalog gives each its own entry; factoryCamo.selftest lets these, and only these, shade a preset. */
@@ -1039,6 +1041,8 @@ const DEFAULT_CAMO_PATTERN_BY_TANK_ID: Readonly<Record<string, CamoPatternId>> =
   olifant_mk1b: 'paint_olifant_mk1b_2',
   // release 285: the Mk 1B Optimum in its own blotched three colours
   olifant_mk1b_optimum: 'paint_olifant_mk1b_optimum',
+  // (Kevin, 2026-12-15) the Optimum 2 in its own darker blotches
+  olifant_optimum_2: 'paint_olifant_optimum_2',
   ttd: 'paint_olifant_mk1b',
   // release 270: the second air-defence round in existing coats (no new paint; saved catalog indices hold): both Marksmen
   // in Finland's three-tone's closest coat, the CV90 Mk IV's Swedish splinter woodland (paint_cv90_mkiv: green, black and a

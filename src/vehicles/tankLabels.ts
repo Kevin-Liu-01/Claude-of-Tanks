@@ -459,6 +459,7 @@ const LABEL_OVERRIDES: Readonly<Record<string, TankLabelOverride>> = Object.free
   olifant_mk1a_cast: { displayName: 'Olifant Mk 1A (cast turret)', shortName: 'Olifant Mk 1A (cast)', searchAliases: ['Olifant', 'Olifant Mk1A cast', 'Olifant Mk 1A cast turret', 'Olifant GT3', 'SADF'] },
   olifant_mk1b: { displayName: 'Olifant Mk 1B', searchAliases: ['Olifant', 'Olifant Mk1B', 'Olifant Mk.1B', 'Olifant GT3B', 'SADF'] },
   olifant_mk1b_optimum: { displayName: 'Olifant Mk 1B Optimum', searchAliases: ['Olifant', 'Optimum', 'Olifant Optimum', 'Olifant Mk1B Optimum', 'Olifant GT-8', 'SANDF'] },
+  olifant_optimum_2: { displayName: 'Olifant Optimum 2', searchAliases: ['Olifant', 'Optimum 2', 'Olifant Optimum II', 'Olifant 120', 'SANDF'] },
   ttd: { displayName: 'Olifant TTD', shortName: 'TTD', searchAliases: ['TTD', 'Tank Technology Demonstrator', 'Project Loggim', 'Loggim', 'South African MBT prototype'] },
   olifant_mk2: { displayName: 'Olifant Mk 2', searchAliases: ['Olifant', 'Olifant Mk2', 'Olifant Mk.2', 'South African Centurion', 'SANDF'] },
   redback: { displayName: 'AS21 Redback', shortName: 'Redback', searchAliases: ['Redback', 'AS21', 'Hanwha Redback', 'LAND 400 IFV', 'K21 Redback'] },

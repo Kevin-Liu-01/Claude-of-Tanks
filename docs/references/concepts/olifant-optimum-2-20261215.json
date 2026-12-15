@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "ownerDecision": {
+    "date": "2026-12-15",
+    "request": "keep the one that we have and then make a tier X version of the optimum wiht a proper wedge that meets at a > instead of a flat with a ton more modern equipment and cages and armors around it",
+    "scope": "One original South African game concept, the Olifant Optimum 2 (the owner's pick of name), after the Olifant Mk 1B Optimum in the South Africa tree at tier X (profiles/centurionFamily.ts, mark olifant_optimum_2). LIW built one Optimum and no successor; the Optimum 2 is a what-if of the package carried on to a 120 mm gun and a 2010s protection and sensor suite. The wedge's shape is the owner's: \"IT SHOULD BE LIKE THE OPTIMUMS FRONT WEDGE JUST MEETING AT A LINE INSTEAD OF A RECTANGLE\" (look approved on the v3 sheet: \"Looks good\")."
+  },
+  "comparisonPurpose": "owner-authored-concept",
+  "comparisonApplicable": false,
+  "sourceScore": null,
+  "dimensionToleranceFraction": 0.03,
+  "designs": {
+    "olifant_optimum_2": {
+      "id": "olifant_optimum_2",
+      "test": "src/vehicles/profiles/southAfrica.selftest.mjs",
+      "ring": [
+        0,
+        1.7,
+        0.47
+      ],
+      "gunLocal": [
+        0,
+        0.555,
+        0.63
+      ],
+      "barrelLengthM": 5.25,
+      "barrelRadiusM": 0.104,
+      "pitchDeg": [
+        -10,
+        20
+      ],
+      "mainCaliberMm": 120,
+      "weaponSystem": "conventional-cannon",
+      "roofMachineGuns": 1,
+      "hullLengthM": 7.63,
+      "hullWidthM": 3.43,
+      "widthM": 3.91,
+      "overallLengthM": 10.446,
+      "tallestM": 5.197,
+      "specDimensions": {
+        "hullLengthM": 7.63,
+        "overallLengthM": 9.62,
+        "widthM": 3.43,
+        "heightM": 2.63
+      },
+      "silhouette": "South African game concept (Kevin, 2026-12-15), the tier X successor to the Olifant Mk 1B Optimum on the same Mk 1B hull, torsion-bar running gear and Optimum turret body: the Optimum's spaced wedges in plan, each a metre long, its top falling and underside rising to a horizontal knife edge level with the bore (a '>' from the side where the Optimum ends in a flat), the mantlet's wedge closing to the gun's bellows; a 120 mm smoothbore with thermal sleeve, fume extractor and muzzle reference unit; bolted composite modules on the turret and hull sides and six glacis tiles; slat cages on the hull sides, turret sides, bustle and hull rear; a remote 12.7 mm station, a raised commander's sight, a sensor mast, active-protection launchers and radar panels, four laser-warning heads, two banks of six dischargers, a jammer and three whips; SANDF blotch desert paint"
+    }
+  }
+}

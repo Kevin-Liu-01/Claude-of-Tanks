@@ -81,7 +81,7 @@ export const NATIVE_FAMILY_ORDER = Object.freeze({
   brazil: Object.freeze(['x1_pioneiro', 'x1a2_carcara', 'tamoyo1', 'tamoyo3', 'osorio_p1', 'osorio_p2', 'ee_t3_osorio',
     'ee_t4_osorio']),
   // 269: the South African Army line
-  southAfrica: Object.freeze(['semel', 'skokiaan', 'olifant_mk1', 'olifant_mk1a_cast', 'olifant_mk1a', 'olifant_mk1b', 'olifant_mk1b_optimum', 'olifant_mk2', 'ttd']),
+  southAfrica: Object.freeze(['semel', 'skokiaan', 'olifant_mk1', 'olifant_mk1a_cast', 'olifant_mk1a', 'olifant_mk1b', 'olifant_mk1b_optimum', 'olifant_mk2', 'olifant_optimum_2', 'ttd']),
   // 265: the M41 Walker Bulldog family
   m41: Object.freeze(['m41a3', 'm41_bw', 'm41_jgsdf', 'm41dk1', 't49']),
   // 269: the Australian Army line

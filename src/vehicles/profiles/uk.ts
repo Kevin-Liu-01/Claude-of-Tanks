@@ -1999,6 +1999,7 @@ export const UK_PROFILES = {
   olifant_mk1b: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_mk1b')) },
   // release 285: LIW's Mk 1B Optimum prototype, its wedge package on the Mk 1B's hull
   olifant_mk1b_optimum: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_mk1b_optimum')) },
+  olifant_optimum_2: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_optimum_2')) },
   // release 285 (Kevin, 2026-12-14: "make the old mk1 and 1a into other tanks to keep the models"): the Mk 1's and
   // Mk 1A's round cast builds as the Skokiaan and the Mk 1A (cast turret)
   skokiaan: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'skokiaan')) },

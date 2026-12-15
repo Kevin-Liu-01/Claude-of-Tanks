@@ -20,6 +20,7 @@ import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
 import { TTD_TURRET } from '../ttdArmor.ts';
 import { buildLoggimMantletAndGun, buildLoggimTurretBody, buildLoggimTurretFittings, type LoggimGunFit, type LoggimTurretDatums } from './loggimTurret.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
+import { OPTIMUM_2_SKIRT_MODULE, OPTIMUM_2_TURRET_MODULE, optimum2AddOnBoxes } from './olifantOptimum2Armor.ts';
 import type { TankProfileBuild } from '../tankBuildCooperation.ts';
 
 const { box, cylX, cylY, cylZ, torus, xform } = KIT;
@@ -32,14 +33,15 @@ const slab = orientedSlab;
  * (2026-10-28) the Australian Mk 5/1 of the Vietnam war; and (release 269, the South African tree) the Semel, the Olifant
  * Mk 1, Mk 1A and Mk 1B. */
 export type CenturionMark = 'mk3' | 'mk5_2' | 'strv81' | 'shot_kal' | 'mk13' | 'strv105' | 'olifant_mk2' | 'avre' | 'mk5_1_aus'
-  | 'semel' | 'olifant_mk1' | 'olifant_mk1a' | 'olifant_mk1b' | 'olifant_mk1b_optimum' | 'skokiaan' | 'olifant_mk1a_cast';
+  | 'semel' | 'olifant_mk1' | 'olifant_mk1a' | 'olifant_mk1b' | 'olifant_mk1b_optimum' | 'skokiaan' | 'olifant_mk1a_cast'
+  | 'olifant_optimum_2';
 
 interface MarkDesign {
   /** Gun length ahead of the trunnion (muzzle face). */
   readonly gunLen: number;
   /** The 20-pdr Type A (plain tube, muzzle counterweight), the Type B (concentric fume extractor), the L7, or the AVRE's
-   * 165 mm L9A1 demolition gun. */
-  readonly gun: '20pdrA' | '20pdrB' | 'l7' | '165' | 'gt8';
+   * 165 mm L9A1 demolition gun; the Optimum 2's 120 mm smoothbore. */
+  readonly gun: '20pdrA' | '20pdrB' | 'l7' | '165' | 'gt8' | '120';
   /** The Mk 5 pattern: the cupola machine-gun mount, no 2-inch bomb thrower, the glacis bin. */
   readonly mk5: boolean;
   readonly swedish: boolean;
@@ -65,8 +67,12 @@ interface MarkDesign {
    * box, the bush bar) and the Mk 1B of 1991 (the Mk 2's torsion-bar hull and armoured turret, the searchlight over the
    * gun, the cans racked on the bustle, no stabilised sight) and the Mk 1B Optimum of the late 1990s (release 285: LIW's
    * one prototype on the Mk 1B, the 950 hp V-12, the 105 mm GT-8 and a spaced wedge package on the turret's front;
-   * docs/references/tanks/olifant_mk1b_optimum.md). Absent on every other mark. */
-  readonly sa?: 'semel' | 'mk1' | 'mk1a' | 'mk1b' | 'optimum';
+   * docs/references/tanks/olifant_mk1b_optimum.md), and the Optimum 2 (Kevin, 2026-12-15: "a tier X version of the
+   * optimum wiht a proper wedge that meets at a > instead of a flat with a ton more modern equipment and cages and armors
+   * around it"; docs/references/concepts/olifant-optimum-2-20261215.json): an owner-authored what-if on the Optimum, its
+   * wedges swept back to a point at the gun, the 120 mm, add-on armour, slat cages and a modern roof. Absent on every other
+   * mark. */
+  readonly sa?: 'semel' | 'mk1' | 'mk1a' | 'mk1b' | 'optimum' | 'optimum2';
   /** The Olifant Mk 2's turret: the TTD's Loggim turret (profiles/loggimTurret.ts; Kevin, 2026-11-24), in place of the
    * box of modular armour the Mk 1B keeps. Absent on every other mark. */
   readonly turret?: 'loggim';
@@ -81,6 +87,8 @@ interface MarkDesign {
 const isMk52 = (m: MarkDesign): boolean => m.kit === 'none' && m.mk5 && !m.swedish && !m.idf && !m.late && !m.sa;
 /** The South African marks on the AVDS/AVI-1790 deck (the Semel, the Olifant Mk 1 and Mk 1A). */
 const saAvds = (m: MarkDesign): boolean => m.sa === 'semel' || m.sa === 'mk1' || m.sa === 'mk1a';
+/** The Optimum and the Optimum 2: the wedge-fronted package, its stowage and roof layout. */
+const isOptimum = (m: MarkDesign): boolean => m.sa === 'optimum' || m.sa === 'optimum2';
 /** The Olifant Mk 1 and Mk 1A ran with their skirts off, the Horstmann bogies bare (the Angola and De Brug photographs). */
 const saSkirtless = (m: MarkDesign): boolean => m.sa === 'mk1' || m.sa === 'mk1a';
 
@@ -102,6 +110,7 @@ const MARKS: Readonly<Record<CenturionMark, MarkDesign>> = Object.freeze({
   olifant_mk1a_cast: { gunLen: 4.74, gun: 'l7', mk5: true, swedish: false, idf: false, late: false, kit: 'none', cover: true, shortNose: false, sa: 'mk1a' },
   olifant_mk1b: { gunLen: 4.74, gun: 'l7', mk5: true, swedish: false, idf: false, late: false, kit: 'olifant', cover: false, shortNose: false, sa: 'mk1b' },
   olifant_mk1b_optimum: { gunLen: 4.74, gun: 'gt8', mk5: true, swedish: false, idf: false, late: false, kit: 'olifant', cover: false, shortNose: false, sa: 'optimum' },
+  olifant_optimum_2: { gunLen: 5.25, gun: '120', mk5: true, swedish: false, idf: false, late: false, kit: 'olifant', cover: false, shortNose: false, sa: 'optimum2' },
 });
 
 // ---- hull datums (metres, hull frame) ----
@@ -1315,6 +1324,9 @@ interface OlifantPackage {
   /** The Optimum's spaced wedges ahead of the flat front: from the front (z0) to the nose, the top falling to topY and the
    * underside rising to botY; full width to cornerZ, then the corners cut to cornerHw at the nose. */
   readonly wedge?: { readonly nose: number; readonly topY: number; readonly botY: number; readonly cornerZ: number; readonly cornerHw: number };
+  /** The Optimum 2's knife-edge wedges: topY and botY meet at one height at the nose, a horizontal line where the
+   * Optimum's end in a flat face, and the mantlet closes round the gun's bellows between them. */
+  readonly edge?: true;
   /** The slot's closing face's radius about the trunnion (buildOlifantSlotFace); the Mk 1B's 0.72 m when absent. */
   readonly slotFaceR?: number;
 }
@@ -1331,6 +1343,18 @@ const OLIFANT_OPTIMUM_PACKAGE: OlifantPackage = Object.freeze({
   wedge: Object.freeze({ nose: 2.08, topY: 0.68, botY: 0.40, cornerZ: 1.70, cornerHw: 1.00 }),
 });
 
+/** The Optimum 2's package (Kevin, 2026-12-15: "a proper wedge that meets at a > instead of a flat"; on the swept and
+ * full-height drafts, "IT SHOULD BE LIKE THE OPTIMUMS FRONT WEDGE JUST MEETING AT A LINE INSTEAD OF A RECTANGLE"): the
+ * Optimum's body and its wedges in plan (full width, the corners cut back to 1.00 m over the last 0.40 m), a metre long
+ * from the front plate (z 1.30) to the nose (z 2.30), the top falling 0.37 m and the underside rising 0.35 m until they
+ * meet in a horizontal edge level with the bore: from the side each wedge is a '>', its nose a line where the Optimum's
+ * is a 0.28 m flat. Ring frame. */
+const OLIFANT_OPTIMUM2_PACKAGE: OlifantPackage = Object.freeze({
+  ...OLIFANT_OPTIMUM_PACKAGE,
+  wedge: Object.freeze({ nose: 2.30, topY: 0.56, botY: 0.55, cornerZ: 1.90, cornerHw: 1.00 }),
+  edge: true,
+});
+
 /** (release 285) the Olifant Mk 1's and Mk 1A's faceted turret: the cast turret's length (its bustle's back at -1.50, the
  * nose 1.30 m ahead of the ring's centre, 0.12 m past the casting's for the Mk 1B's boxed mantlet), its roof at the
  * casting's crown (the cupola, hatches and sights of buildRoof stand on it), the sides flat at 1.24 m with the bins
@@ -1344,7 +1368,7 @@ const OLIFANT_MK1_PACKAGE: OlifantPackage = Object.freeze({
 const OLIFANT_MK1_BIN_OUT = 1.44;
 
 const olifantPackageOf = (m: MarkDesign): OlifantPackage =>
-  (m.sa === 'optimum' ? OLIFANT_OPTIMUM_PACKAGE : m.faceted ? OLIFANT_MK1_PACKAGE : OLIFANT_MK1B_PACKAGE);
+  (m.sa === 'optimum2' ? OLIFANT_OPTIMUM2_PACKAGE : m.sa === 'optimum' ? OLIFANT_OPTIMUM_PACKAGE : m.faceted ? OLIFANT_MK1_PACKAGE : OLIFANT_MK1B_PACKAGE);
 
 /** The roof at z: flat, then the sloped front plate down to the nose. */
 function olifantTop(T: OlifantPackage, z: number): number {
@@ -1443,19 +1467,20 @@ function buildOlifantWedges(P: TankBuilderPort, T: OlifantPackage): void {
   const top = (z: number): number => T.roof + (W.topY - T.roof) * (z - z0) / (W.nose - z0);
   const bot = (z: number): number => T.bottom + (W.botY - T.bottom) * (z - z0) / (W.nose - z0);
   const half = (z: number): number => (z <= W.cornerZ ? T.hw : T.hw + (W.cornerHw - T.hw) * (z - W.cornerZ) / (W.nose - W.cornerZ));
+  const zs = [...new Set([z0, W.cornerZ, W.nose])].sort((a, b) => a - b);
   for (const s of [-1, 1]) {
-    P.add('turret', sectionSolid([z0, W.cornerZ, W.nose].map((z) => {
-      const w = half(z), t = top(z), b = bot(z), bi = Math.min(0.06, (w - T.slotHw) * 0.2);
-      return { z, ring: sided(s, [[T.slotHw, b], [w, b], [w, t - 0.04], [w - bi, t], [T.slotHw, t]]) };
+    P.add('turret', sectionSolid(zs.map((z) => {
+      // the top's outer chamfer, no deeper than half the section (the Optimum 2's edge closes to 1 cm at the nose)
+      const w = half(z), t = top(z), b = bot(z), bi = Math.min(0.06, (w - T.slotHw) * 0.2), ch = Math.min(0.04, (t - b) / 2);
+      return { z, ring: sided(s, [[T.slotHw, b], [w, b], [w, t - ch], [w - bi, t], [T.slotHw, t]]) };
     })));
     // the stand-off gap under the wedge's root, the seam where its two plates meet over the corner, and its bolts
     P.add('turretDark', box(T.hw - T.slotHw - 0.08, 0.02, 0.10), s * (T.hw + T.slotHw) / 2, T.bottom + 0.012, z0 + 0.05);
     const pitch = Math.atan2(T.roof - W.topY, W.nose - z0);
     for (const f of [0.30, 0.72]) {
       const z = z0 + (W.nose - z0) * f;
-      for (const bx of [T.slotHw + 0.18, (T.slotHw + half(z)) / 2, half(z) - 0.16]) {
-        P.add('turretDark', xform(cylY(0.022, 0.022, 0.02, 8), 0, 0, 0, pitch, 0, 0), s * bx, top(z) + 0.004, z);
-      }
+      const xs = [T.slotHw + 0.18, (T.slotHw + half(z)) / 2, half(z) - 0.16].filter((bx, i, all) => bx < half(z) - 0.07 && (i === 0 || bx - all[i - 1]! > 0.10));
+      for (const bx of xs) P.add('turretDark', xform(cylY(0.022, 0.022, 0.02, 8), 0, 0, 0, pitch, 0, 0), s * bx, top(z) + 0.004, z);
     }
     P.add('turretDark', xform(box(0.012, 0.008, 0.012 + Math.hypot(W.nose - W.cornerZ, top(W.cornerZ) - W.topY)), 0, 0, 0, pitch, 0, 0),
       s * (T.hw - 0.02), (top(W.cornerZ) + W.topY) / 2 + 0.004, (W.cornerZ + W.nose) / 2);
@@ -1734,7 +1759,7 @@ function buildOlifantMk1bDischargers(P: TankBuilderPort, T: OlifantPackage): voi
  * strapped over the bustle's load, a spare-link course on the left cheek's flank, and the third whip. Equipment and
  * cloth only: nothing here is the package's armour. Ring frame. */
 function buildOlifantTurretStowage(P: TankBuilderPort, T: OlifantPackage, m: MarkDesign): void {
-  const opt = m.sa === 'optimum';
+  const opt = isOptimum(m);
   const sideLo = T.bottom + T.underUp, sideHi = T.roof - T.bevelDown;
   // the side bins along the rear modules (the Optimum's run the bustle's length, the 2A5's way)
   const [bz0, bz1] = opt ? [-2.92, -1.25] : [-2.58, -1.74];
@@ -1747,7 +1772,8 @@ function buildOlifantTurretStowage(P: TankBuilderPort, T: OlifantPackage, m: Mar
   }
   // a spare-link course hung on the left cheek's flank ahead of the port (the loader's side, +X)
   const links = FITTINGS.spareTrackLinks({ mats: P.mats, links: 3, width: 0.40, pitch: 0.165, seed: opt ? 2856 : 2857, rotation: [0, 0, -Math.PI / 2] });
-  links.position.set(T.hw + 0.02, (sideHi + sideLo) / 2, opt ? -0.30 : 0.20);
+  // (the Optimum 2's on its side module's face)
+  links.position.set(T.hw + (m.sa === 'optimum2' ? 0.14 : 0.02), (sideHi + sideLo) / 2, opt ? -0.30 : 0.20);
   P.turretG.add(links);
 }
 
@@ -1829,15 +1855,180 @@ function buildOptimumRoof(P: TankBuilderPort, T: OlifantPackage): void {
 function buildOptimumMantlet(P: TankBuilderPort, T: OlifantPackage, gy: number, gz: number): void {
   const W = T.wedge!, hw = T.slotHw - 0.02;
   const z0 = T.cheekZ + 0.18 - gz, z1 = T.noseZ - gz, z2 = W.nose - gz;
-  const ring = (top: number, bot: number): SectionPoint[] => [[-hw, bot], [hw, bot], [hw, top - 0.03], [hw - 0.03, top], [-(hw - 0.03), top], [-hw, top - 0.03]];
+  // (the Optimum 2's edge) the face closes to 0.19 m round the bore every way, just over the bellows, while the turret's
+  // wedges close to their line either side of it
+  const noseHw = T.edge ? 0.19 : hw;
+  const ring = (top: number, bot: number, w = hw): SectionPoint[] => [[-w, bot], [w, bot], [w, top - 0.03], [w - 0.03, top], [-(w - 0.03), top], [-w, top - 0.03]];
   P.add('gunMount', sectionSolid([
     { z: z0, ring: ring(T.roof - gy, T.bottom - gy + 0.02) },
     { z: z1, ring: ring(T.roof - gy, T.bottom - gy + 0.02) },
-    { z: z2, ring: ring(W.topY - gy + 0.02, W.botY - gy - 0.02) },
+    { z: z2, ring: T.edge ? ring(0.19, -0.19, noseHw) : ring(W.topY - gy + 0.02, W.botY - gy - 0.02, noseHw) },
   ]));
-  P.add('gunMountDark', box(2 * hw + 0.01, 0.012, 0.012), 0, (T.roof - gy + W.topY - gy) / 2, (z1 + z2) / 2);
-  P.add('gunMountDark', cylZ(0.022, 0.03, 8), 0.17, -0.05, z2 + 0.012);
+  P.add('gunMountDark', box(hw + noseHw + 0.01, 0.012, 0.012), 0, (T.roof - gy + W.topY - gy) / 2, (z1 + z2) / 2);
+  P.add('gunMountDark', cylZ(0.022, 0.03, 8), T.edge ? 0.15 : 0.17, T.edge ? -0.12 : -0.05, z2 + 0.012);
   for (let i = 0; i < 5; i++) P.add('gunMountCloth', cylZ(i % 2 ? 0.150 : 0.168, 0.055, 18), 0, 0, z2 + 0.028 + i * 0.055);
+}
+
+/** A slat cage (the stand-off bar armour of the 2000s), the fleet's open-lattice convention (profiles/oplotBM.ts
+ * skirtSlats and bustleSlatCage): equipment, never armour. Posts and top and bottom rails in the detail bucket, flat
+ * bars 0.085 m apart between them in the open-lattice bucket, each post on two brackets back to the face behind it
+ * (`back` metres in along the run's inward normal), from (x0, z0) to (x1, z1) in plan and y0 to y1. `cap` lays a plate
+ * from the face to the top rail, so the plan view shows no open ground between the face and the cage. */
+function buildSlatCage(P: TankBuilderPort, owner: 'hull' | 'turret', a: readonly [number, number], b: readonly [number, number],
+  y0: number, y1: number, back: number, postEvery = 0.45, cap = false): void {
+  const [x0, z0] = a, [x1, z1] = b, len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
+  // the inward normal: toward the vehicle's centre line, the run's inner side
+  let nx = (z1 - z0) / len, nz = -(x1 - x0) / len;
+  const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+  if (mx * nx + mz * nz > 0) { nx = -nx; nz = -nz; }
+  const frame = owner === 'hull' ? 'hullDetail' : 'turretDetail';
+  const lattice = owner === 'hull' ? 'hullOpenLatticeDark' : 'turretOpenLatticeDark';
+  const at = (f: number): [number, number] => [x0 + (x1 - x0) * f, z0 + (z1 - z0) * f];
+  for (const y of [y0, y1]) P.addEquipment(frame, box(0.030, 0.040, len), mx, y, mz, 0, yaw, 0);
+  const n = Math.max(2, Math.floor((y1 - y0) / 0.085));
+  for (let k = 1; k < n; k++) P.addEquipment(lattice, box(0.010, 0.055, len - 0.02), mx - nx * 0.02, y0 + (y1 - y0) * (k / n), mz - nz * 0.02, 0, yaw, 0);
+  const posts = Math.max(2, Math.round(len / postEvery) + 1);
+  for (let k = 0; k < posts; k++) {
+    const [px, pz] = at(k / (posts - 1));
+    P.addEquipment(frame, box(0.035, y1 - y0 + 0.04, 0.035), px, (y0 + y1) / 2, pz, 0, yaw, 0);
+    for (const y of [y0 + 0.06, y1 - 0.06]) P.addEquipment(frame, box(0.025, 0.025, back), px + nx * back / 2, y, pz + nz * back / 2, 0, yaw + Math.PI / 2, 0);
+  }
+  if (cap) P.addEquipment(frame, box(back + 0.03, 0.02, len), mx + nx * back / 2, y1 + 0.03, mz + nz * back / 2, 0, yaw, 0);
+}
+
+/** A bolted add-on armour module on a vertical side face at x = ±face: external armour (it stops rounds; the hitbox
+ * report counts it), a slab `t` deep from z0 to z1 and y0 to y1, its top edge bevelled in, seams every `seamEvery`
+ * metres and a bolt at each seam's ends. */
+function buildSideModules(P: TankBuilderPort, owner: 'hull' | 'turret', side: number, face: number, z0: number, z1: number,
+  y0: number, y1: number, t: number, seamEvery: number): void {
+  const dark = owner === 'hull' ? 'hullDark' : 'turretDark';
+  const x = side * (face + t / 2), xo = side * (face + t + 0.006);
+  P.addExternalArmor(owner, box(t, y1 - y0, z1 - z0), x, (y0 + y1) / 2, (z0 + z1) / 2);
+  P.addExternalArmor(owner, xform(box(t * 0.7, 0.05, z1 - z0), 0, 0, 0, 0, 0, side * 0.6), side * (face + t * 0.4), y1 + 0.012, (z0 + z1) / 2);
+  const seams = Math.max(1, Math.round((z1 - z0) / seamEvery));
+  for (let k = 1; k < seams; k++) P.add(dark, box(0.012, y1 - y0 - 0.04, 0.014), xo, (y0 + y1) / 2, z0 + (z1 - z0) * (k / seams));
+  for (let k = 0; k <= seams; k++) {
+    const z = Math.min(z1 - 0.06, Math.max(z0 + 0.06, z0 + (z1 - z0) * (k / seams)));
+    for (const y of [y0 + 0.07, y1 - 0.07]) P.add(dark, cylX(0.024, 0.02, 8), xo, y, z);
+  }
+}
+
+/** The Optimum 2's turret armour (Kevin, 2026-12-15: "cages and armors around it"): bolted composite modules 0.12 m deep
+ * over the sides between the wedges' roots and the side bins, and a slat cage round the bustle: down each side outboard
+ * of the bins and across the back behind the basket. Ring frame. */
+function buildOptimum2TurretArmour(P: TankBuilderPort, T: OlifantPackage): void {
+  // the modules' box is olifantOptimum2Armor.ts's, which the spec lays as the spaced layer a round meets
+  const M = OPTIMUM_2_TURRET_MODULE;
+  for (const s of [-1, 1]) buildSideModules(P, 'turret', s, M.face, M.z0, M.z1, M.y0, M.y1, M.t, 0.62);
+  const cx = T.hw + 0.20 + 0.16, rear = T.rearZ - 0.62, y0 = 0.30, y1 = 0.84;
+  for (const s of [-1, 1]) buildSlatCage(P, 'turret', [s * cx, -1.20], [s * cx, rear], y0, y1, 0.14);
+  buildSlatCage(P, 'turret', [cx, rear], [-cx, rear], y0, y1, 0.06, 0.50);
+}
+
+/** The Optimum 2's roof: the Optimum's layout under the 2010s kit. The commander's panoramic sight raised on a taller
+ * post ahead of his cupola, the gunner's doghouse over the wedge, a remote 12.7 mm station ahead of the loader's hatch in
+ * place of his MAG, the active protection system (two launchers on turntables on the side modules' rear and four radar
+ * panels, a pair facing forward off the wedges' roots and a pair aft at the bustle's corners), four laser-warning heads,
+ * a mast with the 360-degree camera head and the wind sensor, a jammer's whip cluster and the radios' three whips, and two
+ * banks of six dischargers on the sides' rear modules. Ring frame. */
+function buildOptimum2Roof(P: TankBuilderPort, T: OlifantPackage): void {
+  const roof = T.roof;
+  const cx = -0.55, cz = -0.85;
+  P.addCupola('turret', cylY(0.36, 0.38, 0.10, 32), cx, roof + 0.05, cz);
+  KIT.cupola(P, 'turret', cx, roof + 0.10, cz, 0.30, 0.12, 8);
+  mount(P, 'turret', FITTINGS.roofSight({ mats: P.mats, colH: 0.42, head: [0.42, 0.24, 0.40], window: [0.32, 0.11], seed: 2891 }),
+    -0.92, roof, -0.18);
+  // the gunner's doghouse with its window forward under a hood, and the smaller box outboard
+  P.addEquipment('turret', box(0.44, 0.30, 0.54), -0.58, roof + 0.15, 0.88);
+  P.add('turretGlass', box(0.32, 0.14, 0.012), -0.58, roof + 0.17, 1.156);
+  P.add('turretDark', box(0.46, 0.025, 0.16), -0.58, roof + 0.31, 1.09);
+  P.addEquipment('turret', box(0.20, 0.18, 0.32), -0.95, roof + 0.09, 0.80);
+  // the loader's hatch and periscope, his remote station ahead of it
+  P.addHatch('turret', cylY(0.30, 0.31, 0.045, 24), 0.55, roof + 0.015, -0.65);
+  P.add('turretDark', torus(0.28, 0.010, 24, 4), 0.55, roof + 0.04, -0.65);
+  KIT.periscope(P, 'turretDetail', 0.30, roof + 0.04, -0.30, 0);
+  const rws = FITTINGS.americanRws({ mats: P.mats, scale: 0.80, seed: 2892 });
+  rws.name = 'olifantOptimum2RemoteStation';
+  rws.position.set(0.62, roof, -0.05);
+  P.turretG.add(rws);
+  // the active protection system: launchers on turntables, radar panels at the corners
+  for (const s of [-1, 1]) {
+    const lx = s * (T.hw + 0.06), ly = roof + 0.02, lz = -1.05;
+    P.add('turretDark', cylY(0.17, 0.19, 0.06, 18), lx, ly + 0.03, lz);
+    P.addEquipment('turret', box(0.30, 0.26, 0.42), lx, ly + 0.19, lz + 0.02);
+    P.add('turretDark', box(0.31, 0.03, 0.30), lx, ly + 0.335, lz + 0.04);
+    for (const k of [-1, 1]) P.add('turretDark', cylZ(0.035, 0.02, 10), lx + k * 0.07, ly + 0.17, lz + 0.235);
+    for (const [pz, py, yaw] of [[T.noseZ - 0.05, roof + 0.16, s * 0.70], [T.rearZ + 0.20, roof + 0.16, s * (Math.PI - 0.70)]] as const) {
+      const px = s * (T.hw - 0.12);
+      P.add('turretDark', box(0.08, 0.10, 0.08), px, roof + 0.04, pz);
+      P.addEquipment('turret', box(0.38, 0.26, 0.06), px, py, pz, -0.10, yaw, 0);
+      P.add('turretDark', box(0.32, 0.20, 0.012), px + Math.sin(yaw) * 0.036, py, pz + Math.cos(yaw) * 0.036, -0.10, yaw, 0);
+    }
+  }
+  // the laser-warning heads on the four corners of the roof
+  for (const [lx, lz] of [[1.05, 0.95], [-1.05, 0.62], [1.02, -2.85], [-1.02, -2.85]] as const) {
+    P.add('turretDetail', cylY(0.05, 0.05, 0.10, 12), lx, roof + 0.05, lz);
+    P.add('turretGlass', cylY(0.030, 0.055, 0.04, 12), lx, roof + 0.12, lz);
+  }
+  // the sensor mast: its post, the camera ring head and the wind sensor's arm on top
+  P.add('turretDetail', cylY(0.035, 0.045, 0.52, 10), 0.10, roof + 0.26, -2.20);
+  P.addEquipment('turret', cylY(0.10, 0.10, 0.12, 16), 0.10, roof + 0.58, -2.20);
+  for (let k = 0; k < 6; k++) {
+    const a = k * Math.PI / 3;
+    P.add('turretGlass', box(0.05, 0.05, 0.012), 0.10 + Math.sin(a) * 0.10, roof + 0.58, -2.20 + Math.cos(a) * 0.10, 0, a, 0);
+  }
+  P.add('turretDetail', box(0.18, 0.03, 0.03), 0.10, roof + 0.66, -2.20);
+  P.add('turret', cylY(0.10, 0.13, 0.06, 16), -0.20, roof + 0.02, -1.60);
+  for (const [lx, lz] of [[1.08, 0.60], [-1.08, 0.40], [1.05, -2.70], [-1.05, -2.70]] as const) KIT.liftEye(P, 'turretDetail', lx, roof, lz, 0);
+  // two banks of six dischargers on each side's rear module, raised forward and splayed out
+  for (const s of [-1, 1]) {
+    const y = roof - T.bevelDown + 0.02, z0 = -1.25, yaw = s * 0.40;
+    P.add('turretDetail', box(0.16, 0.05, 0.92), s * (T.hw + 0.05), y - 0.02, z0 - 0.32);
+    for (let k = 0; k < 6; k++) {
+      P.add('turretDetail', markSmokeTube(cylZ(0.040, 0.24, 12)), s * (T.hw + 0.06), y + 0.10, z0 - 0.68 + k * 0.135, -0.70, yaw, 0);
+    }
+  }
+  // the jammer's cluster of short thick whips and the radios' three whips over the bustle
+  P.add('turretDetail', cylY(0.09, 0.10, 0.08, 14), -0.70, roof + 0.04, -2.45);
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2 + 0.4;
+    P.add('turretDetail', cylY(0.016, 0.022, 0.55, 8), -0.70 + Math.sin(a) * 0.05, roof + 0.36, -2.45 + Math.cos(a) * 0.05);
+  }
+  [[1.02, -2.85, 2.3], [0.70, -2.85, 2.0], [-1.02, -2.20, 2.4]].forEach(([ax, az, h], i) => {
+    P.add('turretDetail', cylY(0.04, 0.05, 0.07, 10), ax, roof + 0.02, az);
+    mount(P, 'turret', FITTINGS.antennaWhip({ mats: P.mats, h, r: 0.011, rake: 0.05, seed: 2895 + i }), ax, roof + 0.05, az);
+  });
+}
+
+/** The Optimum 2's hull kit: a second composite pack and a dozen bolted reactive tiles over the upper glacis outboard
+ * of the Mk 1B's appliqué, bolted modules over the skirts' front three modules, slat cages over the rear four and across
+ * the rear plate, the driver's thermal camera on the glacis and a rear camera on the rear plate. Hull frame. */
+function buildOptimum2HullKit(P: TankBuilderPort): void {
+  const S = OLIFANT_SKIRT;
+  const pitch = Math.atan2(GLACIS_TOP_Y - NOSE_Y, NOSE_Z - GLACIS_TOP_Z), nY = Math.cos(pitch), nZ = Math.sin(pitch);
+  const onGlacis = (t: number): [number, number] => [NOSE_Z - t * (NOSE_Z - GLACIS_TOP_Z), NOSE_Y + t * (GLACIS_TOP_Y - NOSE_Y)];
+  // the glacis tiles: two columns of three each side outboard of the appliqué (olifantOptimum2Armor.ts, the spec's
+  // spaced layer), a bolt head on each
+  for (const tile of optimum2AddOnBoxes().filter((b) => b.name.startsWith('glacis_tile_'))) {
+    const [x, y, z] = tile.centre, lift = tile.size[1] / 2 + 0.005;
+    P.addExternalArmor('hull', xform(box(...tile.size), 0, 0, 0, tile.pitch, 0, 0), x, y, z);
+    P.add('hullDark', cylY(0.022, 0.022, 0.02, 8), x, y + nY * lift, z + nZ * lift, tile.pitch, 0, 0);
+  }
+  // the driver's thermal camera in its box on the glacis's top, ahead of his periscopes
+  const [cz, cy] = onGlacis(0.86);
+  P.addEquipment('hull', xform(box(0.20, 0.14, 0.18), 0, 0, 0, pitch * 0.4, 0, 0), -0.92, cy + 0.08, cz);
+  P.add('hullGlass', box(0.12, 0.07, 0.012), -0.92, cy + 0.08, cz + 0.096);
+  // the skirts: modules over the front three, slat cages over the rear four
+  for (const s of [-1, 1]) {
+    const K = OPTIMUM_2_SKIRT_MODULE;
+    buildSideModules(P, 'hull', s, K.face, K.z0, K.z1, K.y0, K.y1, K.t, 0.90);
+    buildSlatCage(P, 'hull', [s * (S.outer + 0.24), S.joints[4] - 0.02], [s * (S.outer + 0.24), S.z0 + 0.10], S.bot + 0.10, S.top - 0.04, 0.24, 0.45, true);
+  }
+  // the rear plate's cage, clear of the tow hooks, and the rear camera on the plate's top edge (at 1.80 m it stood in
+  // the gun's path over the rear: 4.3 degrees of depression at 180 against the hull's 6)
+  buildSlatCage(P, 'hull', [-1.45, REAR_Z - 0.34], [1.45, REAR_Z - 0.34], 0.98, 1.66, 0.32, 0.48, true);
+  P.addEquipment('hull', box(0.14, 0.10, 0.10), 0, 1.66, REAR_Z - 0.02);
+  P.add('hullGlass', box(0.08, 0.05, 0.012), 0, 1.66, REAR_Z - 0.076);
 }
 
 /** The torsion-bar Olifants' hull stowage (release 285): a tow cable in each rear guard's trough between the engine deck
@@ -2138,6 +2329,15 @@ function buildMainGun(P: TankBuilderPort, m: MarkDesign): number {
     P.add('gun', box(0.06, 0.06, 0.12), 0, 0.115, len - 0.12);
     P.add('gunDark', cylZ(0.02, 0.012, 8), 0, 0.115, len - 0.055);
     muzzleBore(P, { len, r: 0.074 });
+  } else if (m.gun === '120') {
+    // the Optimum 2's 120 mm smoothbore: a thicker tube in a thermal sleeve the full length, the fume extractor 40 % out,
+    // three sleeve bands and the muzzle reference unit on top at the muzzle
+    KIT.buildGun(P, { len, r: 0.085, evac: 0.40, evacR: 1.50, baseR: 0.17, collar: false, sleeve: true });
+    const seg = P.q ? 24 : 12;
+    for (const z of [len * 0.22, len * 0.62, len * 0.84]) P.add('gunDark', cylZ(0.112, 0.022, seg), 0, 0, z);
+    P.add('gun', box(0.07, 0.07, 0.14), 0, 0.128, len - 0.13);
+    P.add('gunDark', cylZ(0.022, 0.012, 8), 0, 0.128, len - 0.06);
+    muzzleBore(P, { len, r: 0.085 });
   } else if (m.gun === '165') {
     // 165 mm L9A1 demolition gun: a short, fat piece - a thin root out of the mantlet's boss, the bore evacuator's fat
     // drum, a short chase and the lipped muzzle collar (the Duxford AVRE's profile scaled to its 3.0 m height:
@@ -2205,6 +2405,8 @@ export function* centurionFamilySteps(P: TankBuilderPort, mark: CenturionMark): 
   // (release 285) the Olifants' own stowage
   if (m.kit === 'olifant') buildOlifantHullStowage(P);
   else if (saSkirtless(m)) buildOlifantMk1HullStowage(P);
+  // (the Optimum 2's armour and cages over the hull)
+  if (m.sa === 'optimum2') buildOptimum2HullKit(P);
   yield 'centurionHullFittings';
   P.turretG.position.set(0, RING.y, RING.z);
   P.gunG.position.set(0, trunnionY(m), TRUNNION.z);
@@ -2236,12 +2438,15 @@ export function* centurionFamilySteps(P: TankBuilderPort, mark: CenturionMark): 
     buildOlifantMk1bBustleRack(P, OLIFANT_MK1B_PACKAGE);
     buildOlifantMk1bDischargers(P, OLIFANT_MK1B_PACKAGE);
   }
-  if (m.sa === 'optimum') buildOptimumBustleBasket(P, OLIFANT_OPTIMUM_PACKAGE);
+  if (isOptimum(m)) buildOptimumBustleBasket(P, olifantPackageOf(m));
+  if (m.sa === 'optimum2') buildOptimum2TurretArmour(P, OLIFANT_OPTIMUM2_PACKAGE);
   if (m.kit === 'olifant' && m.turret !== 'loggim') buildOlifantTurretStowage(P, olifantPackageOf(m), m);
   yield 'centurionTurretCasting';
   if (m.turret === 'loggim') {
     buildLoggimTurretFittings(P, OLIFANT_MK2_TURRET, 'olifantMk2LoaderMag', 27600);
     buildOlifantMk2TurretKit(P);
+  } else if (m.sa === 'optimum2') {
+    buildOptimum2Roof(P, OLIFANT_OPTIMUM2_PACKAGE);
   } else if (m.sa === 'optimum') {
     buildOptimumRoof(P, OLIFANT_OPTIMUM_PACKAGE);
   } else if (m.kit === 'olifant') {
@@ -2263,7 +2468,7 @@ export function* centurionFamilySteps(P: TankBuilderPort, mark: CenturionMark): 
     buildLoggimMantletAndGun(P, OLIFANT_MK2_TURRET, LOGGIM_GUN_FITS[mark] ?? OLIFANT_MK2_GUN_FIT);
     buildOlifantLoggimMantletFace(P, OLIFANT_MK2_TURRET);
   } else {
-    if (m.sa === 'optimum') buildOptimumMantlet(P, OLIFANT_OPTIMUM_PACKAGE, trunnionY(m), TRUNNION.z);
+    if (isOptimum(m)) buildOptimumMantlet(P, olifantPackageOf(m), trunnionY(m), TRUNNION.z);
     else if (m.kit === 'olifant') buildOlifantMantlet(P);
     else if (m.faceted) buildOlifantMantlet(P, false);
     else buildMantlet(P, m);
@@ -2280,7 +2485,9 @@ export function* centurionFamilySteps(P: TankBuilderPort, mark: CenturionMark): 
     P.decal('hull', 'chevron', 'V', 0.55, [-SKIRT.outer - 0.004, 1.10, -0.30], -Math.PI / 2);
   } else if (m.kit === 'olifant' && m.turret !== 'loggim') {
     // (the Loggim turret carries its number on its side boxes)
-    P.decal('turret', 'number', P.spec.visual.number || '', 0.22, [-(olifantPackageOf(m).hw + 0.004), 0.52, m.sa === 'optimum' ? -0.70 : -1.30], -Math.PI / 2);
+    // (the Optimum 2's on its left side module's face)
+    const [tx, tz] = m.sa === 'optimum2' ? [0.128, -0.40] : [0.004, m.sa === 'optimum' ? -0.70 : -1.30];
+    P.decal('turret', 'number', P.spec.visual.number || '', 0.22, [-(olifantPackageOf(m).hw + tx), 0.52, tz], -Math.PI / 2);
   } else if (m.kit !== 'avre' && m.kit !== 'aus') {
     // (the AVRE's cassettes cover the bins' faces: its numbers are the hull's; the Australian number rides on the basket)
     // (the faceted Mk 1's and Mk 1A's on their flat left bin)
@@ -2291,7 +2498,8 @@ export function* centurionFamilySteps(P: TankBuilderPort, mark: CenturionMark): 
   // (the Australian tank's skirts are off: its number rides on the turret basket; the skirtless Olifants' on the
   // turret's side bin)
   if (m.kit !== 'aus' && !saSkirtless(m)) {
-    const [nx, ny, nz] = m.kit === 'olifant' ? [OLIFANT_SKIRT.outer + 0.004, 1.22, 1.31] : [1.68, 1.08, 1.40];
+    // (the Optimum 2's on its front skirt module's face)
+    const [nx, ny, nz] = m.kit === 'olifant' ? [OLIFANT_SKIRT.outer + (m.sa === 'optimum2' ? 0.108 : 0.004), 1.22, 1.31] : [1.68, 1.08, 1.40];
     P.decal('hull', 'number', P.spec.visual.number || '', 0.30, [nx, ny, nz], Math.PI / 2);
     P.decal('hull', 'number', P.spec.visual.number || '', 0.30, [-nx, ny, nz], -Math.PI / 2);
   }
@@ -2300,13 +2508,13 @@ export function* centurionFamilySteps(P: TankBuilderPort, mark: CenturionMark): 
     P.turretG.userData.olifantMarkReceipt = Object.freeze({
       mark, gun: m.gun, suspension: m.kit === 'olifant' ? 'torsion' : 'horstmann',
       skirts: m.kit === 'olifant' ? 'armoured' : saSkirtless(m) ? 'off' : 'plates', deck: saAvds(m) ? 'avds' : 'olifant',
-      dischargers: m.sa === 'semel' ? 12 : 8,
-      bustle: m.sa === 'mk1' ? 'net-rack' : m.sa === 'mk1a' ? 'box' : m.sa === 'mk1b' ? 'can-rack' : m.sa === 'optimum' ? 'basket' : 'bin',
+      dischargers: m.sa === 'semel' || m.sa === 'optimum2' ? 12 : 8,
+      bustle: m.sa === 'mk1' ? 'net-rack' : m.sa === 'mk1a' ? 'box' : m.sa === 'mk1b' ? 'can-rack' : m.sa === 'optimum' ? 'basket' : m.sa === 'optimum2' ? 'caged-basket' : 'bin',
       searchlight: m.sa === 'mk1b', sightPost: false, bushBar: m.sa === 'mk1a', raisedRearBanks: m.sa === 'mk1b',
       // (release 285) the road-wheel stations a side, the turret's package, the wedge's nose
       wheelZs: m.kit === 'olifant' ? OLIFANT_TORSION_ZS : saSkirtless(m) ? OLIFANT_HORSTMANN_ZS : WHEEL_ZS,
-      turretPackage: m.kit === 'olifant' ? (m.sa === 'optimum' ? 'wedge' : 'faceted') : m.faceted ? 'faceted' : 'cast',
-      wedgeNoseZ: m.sa === 'optimum' ? OLIFANT_OPTIMUM_PACKAGE.wedge!.nose : null,
+      turretPackage: m.kit === 'olifant' ? (m.sa === 'optimum2' ? 'edge' : m.sa === 'optimum' ? 'wedge' : 'faceted') : m.faceted ? 'faceted' : 'cast',
+      wedgeNoseZ: isOptimum(m) ? olifantPackageOf(m).wedge!.nose : null,
     });
     // the Olifant Mk 1's and Mk 1A's field nets (ghillieFleetSuits.ts; the owner, 2026-11-03)
     if (m.sa === 'mk1' || m.sa === 'mk1a') addVehicleGhillieSuit(P);

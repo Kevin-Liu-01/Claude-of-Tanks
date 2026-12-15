@@ -3718,7 +3718,7 @@ function baseDecorManifest(spec: FleetTankSpec, rng: Rng): DecorManifestRow[] {
     { kit: 'tarp', p: 1, v: { v: 'fat', len: 1.0 }, slot: ['rearDeck', { corner: -1 }] },
   ];
   // (release 285, Kevin: "camo netting") the torsion-bar Olifants' garnished net laid over the deck between the loads
-  if (spec.id === 'olifant_mk1b' || spec.id === 'olifant_mk1b_optimum') return [
+  if (spec.id === 'olifant_mk1b' || spec.id === 'olifant_mk1b_optimum' || spec.id === 'olifant_optimum_2') return [
     { kit: 'jerry', p: 1, v: { n: 2 }, slot: ['rearDeck', { corner: 1 }] },
     { kit: 'tarp', p: 1, v: { v: 'fat', len: 1.0 }, slot: ['rearDeck', { corner: -1 }] },
     { kit: 'camonet', p: 1, v: { v: 'drape', len: 1.1, w: 0.9 }, slot: ['rearDeck', { center: true }] },

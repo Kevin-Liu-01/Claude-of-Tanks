@@ -34,6 +34,8 @@ export const SOUTH_AFRICA_TREE: NationTree = Object.freeze({
     node({ id: 'olifant_mk2', tier: 3, line: 'olifant', lane: 2, parents: ['olifant_mk1b'], slot: 'line' }),
     // release 285: LIW's Mk 1B Optimum (one prototype, late 1990s), the Mk 1B's other upgrade path at III beside the Mk 2
     node({ id: 'olifant_mk1b_optimum', tier: 3, line: 'olifant', lane: 0, parents: ['olifant_mk1b'], slot: 'line' }),
+    // (Kevin, 2026-12-15: "a tier X version of the optimum") the Optimum 2, the owner's what-if after the prototype, at X
+    node({ id: 'olifant_optimum_2', tier: 10, line: 'olifant', lane: 0, parents: ['olifant_mk1b_optimum'], slot: 'line' }),
     // the TTD (one prototype, 1992; at the SA Armour Museum) on its own construction (ttd-275), the South African special
     // at III, where its same-tier duels hold (0.44; 0.08 at IV: its 105 mm against the 120 mm guns)
     node({ id: 'ttd', tier: 3, line: 'special', lane: 0, parents: [], slot: 'special' }),
