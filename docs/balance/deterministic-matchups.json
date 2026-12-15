@@ -5168,11 +5168,11 @@
       "bWins": 10,
       "draws": 0,
       "aScore": 0.167,
-      "averageDurationS": 26.24,
-      "averageAEndHp": 30.83,
-      "averageBEndHp": 851.08,
-      "averageADamage": 1898.92,
-      "averageBDamage": 2719.17
+      "averageDurationS": 25.49,
+      "averageAEndHp": 152.92,
+      "averageBEndHp": 346.75,
+      "averageADamage": 2403.25,
+      "averageBDamage": 2597.08
     },
     {
       "id": "t90-export-step",
@@ -5416,15 +5416,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 12,
-      "bWins": 0,
+      "aWins": 11,
+      "bWins": 1,
       "draws": 0,
-      "aScore": 1,
-      "averageDurationS": 11.05,
-      "averageAEndHp": 947.5,
-      "averageBEndHp": 0,
-      "averageADamage": 1700,
-      "averageBDamage": 1052.5
+      "aScore": 0.917,
+      "averageDurationS": 5.17,
+      "averageAEndHp": 505.58,
+      "averageBEndHp": 12.42,
+      "averageADamage": 1687.58,
+      "averageBDamage": 1494.42
     },
     {
       "id": "puma-s1-tier10-peer",
@@ -5484,10 +5484,10 @@
       "bWins": 84,
       "draws": 0,
       "aScore": 0,
-      "averageDurationS": 14.57,
+      "averageDurationS": 14.5,
       "averageAEndHp": 0,
-      "averageBEndHp": 2950,
-      "averageADamage": 0,
+      "averageBEndHp": 2945.64,
+      "averageADamage": 4.36,
       "averageBDamage": 2750
     },
     {
@@ -5614,8 +5614,8 @@
       "aScore": 0,
       "averageDurationS": 14.65,
       "averageAEndHp": 0,
-      "averageBEndHp": 2950,
-      "averageADamage": 0,
+      "averageBEndHp": 2919.88,
+      "averageADamage": 30.12,
       "averageBDamage": 2750
     },
     {
@@ -5696,11 +5696,11 @@
       "bWins": 0,
       "draws": 0,
       "aScore": 1,
-      "averageDurationS": 6.72,
-      "averageAEndHp": 2035.83,
+      "averageDurationS": 7.4,
+      "averageAEndHp": 2280,
       "averageBEndHp": 0,
       "averageADamage": 2825,
-      "averageBDamage": 664.17
+      "averageBDamage": 420
     },
     {
       "id": "m60-guided-peer",
@@ -5726,8 +5726,8 @@
       "aScore": 0,
       "averageDurationS": 24.6,
       "averageAEndHp": 0,
-      "averageBEndHp": 2250,
-      "averageADamage": 0,
+      "averageBEndHp": 2022.67,
+      "averageADamage": 227.33,
       "averageBDamage": 2250
     }
   ]
