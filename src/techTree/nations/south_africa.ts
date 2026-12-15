@@ -32,6 +32,9 @@ export const SOUTH_AFRICA_TREE: NationTree = Object.freeze({
     node({ id: 'olifant_mk1a', tier: 2, line: 'olifant', lane: 1, parents: ['olifant_mk1'], slot: 'line', builds: ['olifant_mk1a_cast'] }),
     node({ id: 'olifant_mk1b', tier: 3, line: 'olifant', lane: 1, parents: ['olifant_mk1a'], slot: 'line' }),
     node({ id: 'olifant_mk2', tier: 3, line: 'olifant', lane: 2, parents: ['olifant_mk1b'], slot: 'line' }),
+    // south-africa-gt9-285 (Kevin's pick 2026-12-14, "Mk 2 GT-9"): the Mk 2 with LIW's 120 mm GT-9, the gun its turret was
+    // laid out to take, a documented option never fitted; at IV, where its same-tier duels hold (balanceScenarios.ts)
+    node({ id: 'olifant_mk2_gt9', tier: 4, line: 'olifant', lane: 2, parents: ['olifant_mk2'], slot: 'line' }),
     // release 285: LIW's Mk 1B Optimum (one prototype, late 1990s), the Mk 1B's other upgrade path at III beside the Mk 2
     node({ id: 'olifant_mk1b_optimum', tier: 3, line: 'olifant', lane: 0, parents: ['olifant_mk1b'], slot: 'line' }),
     // the TTD (one prototype, 1992; at the SA Armour Museum) on its own construction (ttd-275), the South African special

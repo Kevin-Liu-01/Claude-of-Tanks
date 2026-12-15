@@ -460,6 +460,7 @@ const LABEL_OVERRIDES: Readonly<Record<string, TankLabelOverride>> = Object.free
   olifant_mk1b: { displayName: 'Olifant Mk 1B', searchAliases: ['Olifant', 'Olifant Mk1B', 'Olifant Mk.1B', 'Olifant GT3B', 'SADF'] },
   olifant_mk1b_optimum: { displayName: 'Olifant Mk 1B Optimum', searchAliases: ['Olifant', 'Optimum', 'Olifant Optimum', 'Olifant Mk1B Optimum', 'Olifant GT-8', 'SANDF'] },
   ttd: { displayName: 'Olifant TTD', shortName: 'TTD', searchAliases: ['TTD', 'Tank Technology Demonstrator', 'Project Loggim', 'Loggim', 'South African MBT prototype'] },
+  olifant_mk2_gt9: { displayName: 'Olifant Mk 2 GT-9', shortName: 'Olifant GT-9', searchAliases: ['Olifant', 'GT-9', 'GT9', 'Olifant Mk 2 GT9', 'Olifant 120', 'South African 120 mm', 'SANDF'] },
   olifant_mk2: { displayName: 'Olifant Mk 2', searchAliases: ['Olifant', 'Olifant Mk2', 'Olifant Mk.2', 'South African Centurion', 'SANDF'] },
   redback: { displayName: 'AS21 Redback', shortName: 'Redback', searchAliases: ['Redback', 'AS21', 'Hanwha Redback', 'LAND 400 IFV', 'K21 Redback'] },
   m1a1_aim_sa_aus: { displayName: 'M1A1 AIM SA', shortName: 'M1A1 SA', searchAliases: ['Australian Abrams', 'M1A1 AIM SA', 'M1A1 SA', 'Abrams Australia'] },

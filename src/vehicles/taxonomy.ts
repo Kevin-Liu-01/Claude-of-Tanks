@@ -79,6 +79,8 @@ const ERA_VEHICLE_IDS: Readonly<Record<VehicleEra, readonly string[]>> = Object.
     'ttd',
     // release 285: the Olifant Mk 1B Optimum prototype (late 1990s), modern by its year as the Leopard 2A5 and the TTD
     'olifant_mk1b_optimum',
+    // south-africa-gt9-285: the Olifant Mk 2 GT-9, the 2007 Mk 2 with the 120 mm gun tested by 1999
+    'olifant_mk2_gt9',
     // release 269: the Australian M113AS4 (2007), the AS21 Redback (2027) and the Abrams (the M1A1 AIM SA 2007, the M1A2
     // SEPv3 2024)
     'm113as4', 'redback', 'm1a1_aim_sa_aus', 'm1a2_sepv3_aus',

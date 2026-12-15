@@ -188,7 +188,7 @@ const CLASS_VEHICLE_IDS: Readonly<Record<VehicleClass, readonly string[]>> = Obj
     'm1a2_abrams_sepv2', 'm1a2_abrams_sepv3', 'm1a2_abrams_tusk', 'm1a2_sepv3_aus', 'm1a3', 'm48_super', 'm48a2ga2', 'm48a3_patton',
     'm48a5_patton', 'm60a1', 'm60a2', 'm60a3', 'magach3', 'magach6b', 'magach7c', 'mbt70', 'merkava1b', 'merkava2b',
     'merkava2d', 'merkava3_baz', 'merkava3c', 'merkava3d', 'merkava4', 'merkava4_barak', 'merkava4_trophy',
-    'merkava4b', 'object148_proto', 'object195', 'object292', 'object477_molot', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1a_cast', 'olifant_mk1b', 'olifant_mk1b_optimum', 'olifant_mk2',
+    'merkava4b', 'object148_proto', 'object195', 'object292', 'object477_molot', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1a_cast', 'olifant_mk1b', 'olifant_mk1b_optimum', 'olifant_mk2', 'olifant_mk2_gt9',
     'osorio_p1', 'osorio_p2', 'pt64_tur', 'pt84_orzel', 'pt84_sokol', 'pt84_zbik', 'pt91a_twardy', 'pt91m', 'sabra_mk2', 'skokiaan', 'stb1', 'strv121',
     'strv122', 't14_152', 't14_armata', 't62_1975',
     't62mv1', 't64b1v_2022', 't64bm1m', 't64bv', 't64bv1', 't64bv_donbas', 't72_rys', 't72b3', 't72b3_bastion_m',
@@ -264,7 +264,7 @@ const ROLE_VEHICLE_IDS: Readonly<Record<VehicleBattleRole, readonly string[]>> =
     'leo2a6_ua', 'leo2a6m', 'leo2a7dk', 'leo2a7v', 'm1a1', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'm1a1_abrams_hc',
     'm1a1_abrams_sa', 'm1a1_aim_sa_aus', 'm1a1ha', 'm1a2_abrams', 'm1a2_abrams_sepv2', 'm1a2_abrams_sepv3', 'm1a2_abrams_tusk', 'm1a2_sepv3_aus', 'm1a3',
     'm46_patton', 'm47_patton', 'm48_super', 'm48a2ga2', 'm48a3_patton', 'm48a5_patton', 'm60a1', 'm60a2', 'm60a3',
-    'magach3', 'magach6b', 'magach7c', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1a_cast', 'olifant_mk1b', 'olifant_mk1b_optimum', 'olifant_mk2', 'sabra_mk2', 'semel', 'shot_kal', 'skokiaan', 'strv105', 'tamoyo1', 'tamoyo3',
+    'magach3', 'magach6b', 'magach7c', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1a_cast', 'olifant_mk1b', 'olifant_mk1b_optimum', 'olifant_mk2', 'olifant_mk2_gt9', 'sabra_mk2', 'semel', 'shot_kal', 'skokiaan', 'strv105', 'tamoyo1', 'tamoyo3',
     'ttd', 'ua_m1a1', 'ua_m1a2_abrams',
   ]),
   flanker: Object.freeze([
@@ -350,7 +350,7 @@ const STATUS_VEHICLE_IDS: Readonly<Record<VehicleDesignStatus, readonly string[]
   // station and reactive armour, tendered from 2024 and not fielded), so it is notional too.
   concept: Object.freeze([
     'carro45t', 'challenger3_td_rws', 'christian2', 'cv90_mk4_concept', 'ee_t3_osorio', 'ee_t4_osorio',
-    'griffin_viper', 'jpz_e100', 'leo2a4m', 'm1a3', 'object695', 'pl01', 'pl01_105', 'pt64_tur', 'pt84_orzel',
+    'griffin_viper', 'jpz_e100', 'leo2a4m', 'm1a3', 'object695', 'olifant_mk2_gt9', 'pl01', 'pl01_105', 'pt64_tur', 'pt84_orzel',
     'pt84_sokol', 'pt84_zbik', 'raiju_ifv', 'strv103e', 'strv152', 't14_152', 't49', 't72_rys', 't72b3_bastion_m', 't72b3_baszta', 't72b3_qilin', 't72b3_sich',
     't72b3_zhuque', 't72b3_zubr', 't72b3_zubr_ii', 't72b3m_bulat_m', 't72b3m_hetman', 't72b3m_hetman_ii',
     't72b3m_kunlun', 't72b3m_szabla', 't72b3m_wilk', 't72b3m_xuanwu', 't80u_bars_m', 't80u_husarz', 't80u_irbis', 't80u_yun', 't80u_zoria',

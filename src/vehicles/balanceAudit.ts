@@ -44,6 +44,7 @@ export const FLEET_BALANCE_REVISION = Object.freeze({
   centurion13: '262: the new Mk 13 shares the Mk 5/2 package (hull, armour factor, round, cadence, engine)',
   strv105: '262: the new Strv 105 shares the Mk 5/2 package (hull, armour factor, round, cadence) with its diesel\'s power and its FFV cassettes',
   olifant_mk2: '262: the new Olifant Mk 2 package: the 1,040 hp diesel, the composite turret and glacis, a stabilised fire control and the GT-3B\'s APFSDS',
+  olifant_mk2_gt9: 'south-africa-gt9-285: the Olifant Mk 2 GT-9: the Mk 2\'s record with LIW\'s 120 mm GT-9, 61 t, its rounds at the tier IV 120 mm footing',
   semel: '269: the Semel: the Strv 81\'s Mk 5 hull, armour and 20-pdr Type B under the 810 hp Continental petrol engine',
   olifant_mk1: '269: the Olifant Mk 1: the 20-pdr Mk 5 with the 750 hp AVDS diesel, 56 t, and the laser fire control',
   olifant_mk1a: '269: the Olifant Mk 1A: the Mk 5/2\'s 105 mm hull with the 750 hp AVDS, 56 t, the stabilised GT3 and its APFSDS a step under the Mk 2\'s',

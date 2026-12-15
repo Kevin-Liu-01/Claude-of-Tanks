@@ -203,6 +203,8 @@ export const VEHICLE_ROLE_PROFILES: Readonly<Record<string, VehicleRoleProfile>>
   strv105: { doctrine: 'flexible', viewM: 430, still: 0.198, moving: 0.138 },
   // the Olifant Mk 2: a stabilised commander's thermal sight high on its post; the tall box turret shows
   olifant_mk2: { doctrine: 'flexible', viewM: 450, still: 0.205, moving: 0.140 },
+  // south-africa-gt9-285: the Mk 2's sights and doctrine; the longer tube shows a little more
+  olifant_mk2_gt9: { doctrine: 'flexible', viewM: 450, still: 0.207, moving: 0.142 },
   // release 269: the South African Centurions, the Mk 2's doctrine at their marks' optics
   semel: { doctrine: 'flexible', viewM: 405, still: 0.200, moving: 0.138 },
   olifant_mk1: { doctrine: 'flexible', viewM: 415, still: 0.200, moving: 0.138 },

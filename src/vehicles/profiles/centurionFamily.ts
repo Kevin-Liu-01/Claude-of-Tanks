@@ -19,6 +19,7 @@ import { addMissionAttachmentReceiver } from '../missionAttachmentReceiver.ts';
 import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
 import { TTD_TURRET } from '../ttdArmor.ts';
 import { buildLoggimMantletAndGun, buildLoggimTurretBody, buildLoggimTurretFittings, type LoggimGunFit, type LoggimTurretDatums } from './loggimTurret.ts';
+import { buildLoggimLargeBoreGun, type LoggimLargeBoreFit } from './loggimLargeBore.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import type { TankProfileBuild } from '../tankBuildCooperation.ts';
 
@@ -32,14 +33,15 @@ const slab = orientedSlab;
  * (2026-10-28) the Australian Mk 5/1 of the Vietnam war; and (release 269, the South African tree) the Semel, the Olifant
  * Mk 1, Mk 1A and Mk 1B. */
 export type CenturionMark = 'mk3' | 'mk5_2' | 'strv81' | 'shot_kal' | 'mk13' | 'strv105' | 'olifant_mk2' | 'avre' | 'mk5_1_aus'
-  | 'semel' | 'olifant_mk1' | 'olifant_mk1a' | 'olifant_mk1b' | 'olifant_mk1b_optimum' | 'skokiaan' | 'olifant_mk1a_cast';
+  | 'semel' | 'olifant_mk1' | 'olifant_mk1a' | 'olifant_mk1b' | 'olifant_mk1b_optimum' | 'skokiaan' | 'olifant_mk1a_cast'
+  | 'olifant_mk2_gt9';
 
 interface MarkDesign {
   /** Gun length ahead of the trunnion (muzzle face). */
   readonly gunLen: number;
   /** The 20-pdr Type A (plain tube, muzzle counterweight), the Type B (concentric fume extractor), the L7, or the AVRE's
-   * 165 mm L9A1 demolition gun. */
-  readonly gun: '20pdrA' | '20pdrB' | 'l7' | '165' | 'gt8';
+   * 165 mm L9A1 demolition gun; (south-africa-gt9-285) LIW's 120 mm GT-9 smoothbore on the Mk 2's Loggim turret. */
+  readonly gun: '20pdrA' | '20pdrB' | 'l7' | '165' | 'gt8' | 'gt9';
   /** The Mk 5 pattern: the cupola machine-gun mount, no 2-inch bomb thrower, the glacis bin. */
   readonly mk5: boolean;
   readonly swedish: boolean;
@@ -102,6 +104,8 @@ const MARKS: Readonly<Record<CenturionMark, MarkDesign>> = Object.freeze({
   olifant_mk1a_cast: { gunLen: 4.74, gun: 'l7', mk5: true, swedish: false, idf: false, late: false, kit: 'none', cover: true, shortNose: false, sa: 'mk1a' },
   olifant_mk1b: { gunLen: 4.74, gun: 'l7', mk5: true, swedish: false, idf: false, late: false, kit: 'olifant', cover: false, shortNose: false, sa: 'mk1b' },
   olifant_mk1b_optimum: { gunLen: 4.74, gun: 'gt8', mk5: true, swedish: false, idf: false, late: false, kit: 'olifant', cover: false, shortNose: false, sa: 'optimum' },
+  // (south-africa-gt9-285) the Mk 2 with LIW's 120 mm GT-9: the Mk 2's build, its own tube (OLIFANT_GT9_TURRET)
+  olifant_mk2_gt9: { gunLen: 5.40, gun: 'gt9', mk5: true, swedish: false, idf: false, late: false, kit: 'olifant', cover: false, shortNose: false, turret: 'loggim' },
 });
 
 // ---- hull datums (metres, hull frame) ----
@@ -164,6 +168,16 @@ const OLIFANT_MK2_TURRET: LoggimTurretDatums = Object.freeze({
 const OLIFANT_MK2_GUN_FIT: LoggimGunFit = Object.freeze({ rootBandZ: 1.40, extractorZ: Object.freeze([1.80, 2.49] as const), bandZs: Object.freeze([3.17, 3.77]) });
 // (release 285) each Loggim-turret mark's gun fit on the shared turret: a later mark on this turret adds its own row
 const LOGGIM_GUN_FITS: Readonly<Partial<Record<CenturionMark, LoggimGunFit>>> = Object.freeze({ olifant_mk2: OLIFANT_MK2_GUN_FIT });
+/** (south-africa-gt9-285; Kevin's pick 2026-12-14, "Mk 2 GT-9") LIW's GT-9: a 120 mm smoothbore of 52 calibres (6.24 m)
+ * with a bore evacuator and a thermal sleeve, three prototypes by 1999 and none in service (Army Guide; the Mk 2's turret
+ * was laid out for a 105 mm or a 120 mm gun, Military Factory; docs/references/tanks/olifant_mk2_gt9.md). On the Mk 2's
+ * trunnion its muzzle stands 5.40 m ahead, 0.66 m past the GT3's; the mantlet stays the Mk 2's (scale 1), the
+ * large-bore tube from profiles/loggimLargeBore.ts. Ring frame. */
+const OLIFANT_GT9_TURRET: LoggimTurretDatums = Object.freeze({ ...OLIFANT_MK2_TURRET, barrelM: 5.40 });
+const OLIFANT_GT9_FIT: LoggimLargeBoreFit = Object.freeze({
+  caliberMm: 120, mantletScale: 1, collarR: 0.19, sleeveRootR: 0.124, sleeveR: 0.104,
+  evacuatorZ: Object.freeze([2.05, 2.80] as const), evacuatorR: 0.148, bandZs: Object.freeze([1.30, 3.50, 4.35]), muzzleR: 0.096,
+});
 
 const lerpTable = (table: readonly (readonly [number, number])[], z: number): number => {
   if (z <= table[0][0]) return table[0][1];
@@ -1931,6 +1945,20 @@ function buildOlifantMk2TurretKit(P: TankBuilderPort): void {
   for (const [dz, len] of [[-0.10, 1.30], [0.13, 1.00]] as const) KIT.tarpRoll(P, 'turretCloth', -0.10, y0 + 0.55, z + dz, len, 0.12, true, 14);
 }
 
+/** The GT-9 mark's own turret kit (south-africa-gt9-285; assumed, no fitted example is known): the 120 mm rounds'
+ * packing tubes, two in a strapped rack on the roof's right aft (the left carries the Loggim turret's long tube), and a
+ * boresight case on the bustle's right wall. Ring frame. */
+function buildOlifantGt9TurretKit(P: TankBuilderPort): void {
+  const T = OLIFANT_MK2_TURRET, roof = T.roofY, seg = P.q ? 16 : 10;
+  for (const x of [-0.86, -1.04]) P.add('turretDetail', cylZ(0.075, 0.90, seg), x, roof + 0.105, -1.86);
+  for (const z of [-1.52, -2.20]) {
+    P.add('turretDark', box(0.36, 0.05, 0.06), -0.95, roof + 0.025, z);
+    P.add('turretDark', box(0.38, 0.012, 0.04), -0.95, roof + 0.185, z);
+  }
+  P.addEquipment('turret', box(0.06, 0.26, 0.46), -(T.halfWidthM + 0.03), T.bustleFloorY + 0.32, -2.05);
+  P.add('turretDark', box(0.012, 0.22, 0.02), -(T.halfWidthM + 0.062), T.bustleFloorY + 0.32, -1.88);
+}
+
 /** Discharger No. 1 Mk 1: one six-tube block (two rows of three) at each front corner of the casting, facing forward and
  * a little outward (the head-on references), its guard bar round the muzzles. Owner 2026-10-27 ("add smoke canisters at
  * front"): the Sho't Kal carries them too. */
@@ -2242,6 +2270,7 @@ export function* centurionFamilySteps(P: TankBuilderPort, mark: CenturionMark): 
   if (m.turret === 'loggim') {
     buildLoggimTurretFittings(P, OLIFANT_MK2_TURRET, 'olifantMk2LoaderMag', 27600);
     buildOlifantMk2TurretKit(P);
+    if (m.gun === 'gt9') buildOlifantGt9TurretKit(P);
   } else if (m.sa === 'optimum') {
     buildOptimumRoof(P, OLIFANT_OPTIMUM_PACKAGE);
   } else if (m.kit === 'olifant') {
@@ -2259,7 +2288,12 @@ export function* centurionFamilySteps(P: TankBuilderPort, mark: CenturionMark): 
     else buildSmokeDischargers(P, m.shortNose ? 0.88 : 1.00, 0.56, undefined, castingOf(m));
   }
   yield 'centurionTurretFittings';
-  if (m.turret === 'loggim') {
+  if (m.turret === 'loggim' && m.gun === 'gt9') {
+    const len = buildLoggimLargeBoreGun(P, OLIFANT_GT9_TURRET, OLIFANT_GT9_FIT);
+    buildOlifantLoggimMantletFace(P, OLIFANT_GT9_TURRET);
+    P.gunG.userData.olifantGt9Receipt = Object.freeze({ caliberMm: OLIFANT_GT9_FIT.caliberMm, calibres: 52, muzzleZ: len,
+      boreEvacuator: true, sleeve: true, muzzleReference: true });
+  } else if (m.turret === 'loggim') {
     buildLoggimMantletAndGun(P, OLIFANT_MK2_TURRET, LOGGIM_GUN_FITS[mark] ?? OLIFANT_MK2_GUN_FIT);
     buildOlifantLoggimMantletFace(P, OLIFANT_MK2_TURRET);
   } else {
