@@ -11,7 +11,9 @@ import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 // Bounds distinguish a real cradle from an invented stub or renamed barrel.
 const cases = [
   ['kf41_lynx', [-.3465,-.27766,-.16], [.289,.43164,3.57]],
-  ['cv90_mk4', [-.29,-.24,-.14], [.29,.26,.42]],
+  // 2026-12-14 (cv90-clipping-284): the Mk IV cradle's face stands 30 mm proud of the turret's nose, off its face
+  // (buildCv90MkivGunCradle), so its front reaches .45, not .42.
+  ['cv90_mk4', [-.29,-.24,-.14], [.29,.26,.45]],
   // 2026-11-21 (cv90105-mantlet-275, the owner's new TML-105 turret): the cradle carries the full-width cast mantlet
   // across the turret front (centred on the turret, the gun 16 mm right of it), the source sight hood and the receiver
   // on the mantlet's face, the boot and the collar.

@@ -159,6 +159,8 @@ export const SOUND_CENSUS: readonly CensusRow[] = Object.freeze([
   // ---------------------------------------------------------------- the interface
   { events: ['ui:click'], ids: ['ui_click'] },
   { events: ['ui:armorOverlayState'], ids: ['ui_toggle'] },
+  { events: ['ui:lightsToggle'], ids: ['lights_on', 'switch_toggle'],
+    note: 'the lights key or the phone\'s lights button: heard as the hull\'s lights settle on (lights_on) or off (switch_toggle), from the auxiliary state (toggleSettle)' },
   { events: ['ui:minimapZoom'], ids: ['ui_tab'] },
   { events: ['ui:autoAimState'], ids: ['lock_on', 'lock_off'], voice: ['target_locked', 'target_lost'] },
   { events: ['ui:autoAimToggle'], heardAs: 'ui:autoAimState' },
@@ -170,7 +172,7 @@ export const SOUND_CENSUS: readonly CensusRow[] = Object.freeze([
   { events: ['ui:scuttleEnd'], heardAs: 'tank:destroyed', note: 'the scuttle goes off as the hull\'s death; a key let go early only takes the notice down' },
   { events: ['ui:strikePick', 'ui:strikeView', 'ui:strikeViewClose', 'ui:strikeViewToggle'], why: 'the strike map opening and its tile picked: the tile\'s press is ui:click' },
   { events: ['ui:volumes', 'ui:difficulty', 'ui:debugHud', 'ui:perfMeter', 'ui:directionalHitValues', 'ui:reloadIndicators', 'ui:shotLog',
-    'ui:jumpAvailable', 'ui:playerEngaged', 'ui:consumableReset', 'auxiliary:defaultLights'],
+    'ui:jumpAvailable', 'ui:playerEngaged', 'ui:consumableReset', 'auxiliary:defaultLights', 'hud:lights'],
   why: 'a setting or a HUD state: a panel\'s control is heard as ui:click where one is pressed' },
   { events: ['ui:openSettings', 'ui:battleAgain', 'ui:battleStart', 'ui:campaignNext', 'ui:replayDownload', 'ui:replayImport', 'ui:replayTutorial',
     'ui:replayWatch', 'ui:roomOpen', 'ui:roomReady', 'ui:roomStart', 'network:roomState', 'watch:change', 'service:battleAwards'],
