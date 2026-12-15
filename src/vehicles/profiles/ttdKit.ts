@@ -74,10 +74,12 @@ function buildTtd140SkirtModules(P: TankBuilderPort): void {
 export function buildTtdTurretKit(P: TankBuilderPort, T: LoggimTurretDatums & { readonly rearRoofZ: number }, mark: Exclude<TtdMark, '105'>): void {
   const { box, cylX, cylZ } = KIT;
   const hw = T.halfWidthM, roof = T.roofY;
-  // the open basket on the bustle's back, filled, its top rail over the roof's edge
+  // the open basket on the bustle's back, filled, its top rail over the roof's edge. The fitting hangs from its mount
+  // face at local -Z with its fence at +Z: turned half round, the mount face meets the rear plate and the fence faces
+  // out (Kevin 12-14: "the caged part is facing the tank"); the footprint is symmetric, so it does not move
   const d = 0.56, w = 2.20;
   mount(P, 'turret', FITTINGS.stowageRack({ mats: P.mats, w, d, h: 0.58, fill: 0.75, rails: 3, seed: mark === '140' ? 2861 : 2860 }),
-    0, 0.27, T.rearRoofZ - d / 2 - 0.04);
+    0, 0.27, T.rearRoofZ - d / 2 - 0.04, [0, Math.PI, 0]);
   for (const s of [-1, 1] as const) {
     // the basket's brackets to the rear plate
     P.add('turretDark', box(0.05, 0.05, 0.16), s * 0.80, 0.30, T.rearRoofZ - 0.02);

@@ -456,10 +456,11 @@ const LAYOUTS = Object.freeze({
     ['commander', 'turret', 'rearRight'], ['loader', 'turret', 'frontLeft'],
   ), systems: systems({ ammoRack: { placement: 'split', form: 'hullAndBustleRacks' } }) },
   // south-africa-modern-285: the TTD 140 (paper): the TTD's driver, gunner and commander; no loader, the bustle's
-  // autoloader and its magazine behind blow-off panels (assumed, docs/references/tanks/ttd_140.md)
+  // autoloader and its magazine behind blow-off panels, the TTD's hull magazine left of the driver kept as its reserve
+  // (assumed, docs/references/tanks/ttd_140.md): mixed, as the Molot's, so the hull magazine is not moved into the bustle
   ttd140: { confidence: 'platform-inferred', sources: ['tanksEncyclopediaTtd'], crew: crew(
     ['driver', 'hull', 'frontRight'], ['gunner', 'turret', 'frontRight'], ['commander', 'turret', 'rearRight'],
-  ), systems: systems({ ammoRack: { placement: 'turret', form: 'bustleMagazine' }, autoloader: { placement: 'turret', form: 'bustleConveyor' } }) },
+  ), systems: systems({ ammoRack: { placement: 'mixed', form: 'bustleMagazine' }, autoloader: { placement: 'turret', form: 'bustleConveyor' } }) },
   leopard: { confidence: 'documented', sources: ['bundeswehrLeopard', 'bundeswehrLeopardVersions'], crew: crew(
     ['driver', 'hull', 'frontRight'], ['gunner', 'turret', 'frontRight'],
     ['commander', 'turret', 'rearRight'], ['loader', 'turret', 'frontLeft'],
