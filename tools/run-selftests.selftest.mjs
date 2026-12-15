@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { SELFTEST_SUITES } from './selftest-suites.mjs';
 import { defaultTierFiles } from './selftest-tiers.mjs';
 import { SELFTEST_STARVED_EXIT } from './selftest-verdict.mjs';
 import { runSelftestFile, runSelftestSuite, selftestAdmissionSets, selftestMemoryGate, SELFTEST_DECLARED_INPUTS, selftestCpuLease, SELFTEST_EXCLUSIVE_CPU_FILES, SELFTEST_FIXTURE_KEYED_FILES, SELFTEST_GRAPH_GUARD, SELFTEST_OBSERVER, SELFTEST_ROSTER_GUARD, selftestChildEnv, selftestFailFast, selftestCommand, selftestPlan,
-  selftestCacheEnv, selftestRunDirectory, SELFTEST_LAST_FILES, SELFTEST_OWNED_LEASE_FILES, SELFTEST_FRESH_FILES } from './run-selftests.mjs';
+  selftestCacheEnv, selftestRunDirectory, claimCompileCache, compileCacheRoot, COMPILE_CACHE_CAP_KB, COMPILE_CACHE_CHECKOUT_KB, SELFTEST_LAST_FILES, SELFTEST_OWNED_LEASE_FILES, SELFTEST_FRESH_FILES } from './run-selftests.mjs';
 import { createSelftestCache } from './selftest-cache.mjs';
 import { installRefusal } from './changed-only/fingerprint.mjs';
 import { collectSelftestInputs } from './selftest-inputs.mjs';
@@ -554,6 +554,58 @@ const originalEnv = { EXAMPLE: 'preserved' }, cachedEnv = selftestChildEnv(origi
 assert.equal(cachedEnv.EXAMPLE, 'preserved');
 assert.equal(originalEnv.NODE_COMPILE_CACHE, undefined, 'never mutate parent environment');
 assert.match(cachedEnv.NODE_COMPILE_CACHE, /cot-selftest-compile-/);
+// 2026-12-15: each checkout's compile cache is its own leased directory; a run never loses the one it leases, and the
+// cache drops older generations, gone checkouts and, least recently run first, what passes the cap (claimCompileCache)
+{
+  const root = mkdtempSync(join(tmpdir(), 'cot-compile-claim-'));
+  try {
+    const checkouts = ['a', 'b', 'c'].map((name) => join(root, 'checkouts', name));
+    for (const checkout of checkouts) mkdirSync(checkout, { recursive: true });
+    const sizes = new Map(), live = new Set([101, 102, 103, 104]);
+    let clock = 0;
+    const claim = (pid, checkout = checkouts[0]) => claimCompileCache({ root, checkout, pid, capKb: 250, checkoutKb: 100,
+      alive: (holder) => live.has(holder), now: () => ++clock, sizeKb: (dir) => sizes.get(dir) ?? 0 });
+    const first = claim(101);
+    assert.deepEqual([first.generation, first.rotated, first.removed], [0, false, []]);
+    assert.match(first.dir, /[0-9a-f]{12}-0$/);
+    assert.equal(readFileSync(join(root, 'leases', '101'), 'utf8'), first.dir.slice(root.length + 1), 'the lease names its directory');
+    assert.equal(readFileSync(join(first.dir, 'checkout'), 'utf8').split('\n')[0], checkouts[0], 'and the directory its checkout');
+    assert.equal(claim(102).dir, first.dir, 'runs of one checkout share its directory');
+    assert.notEqual(claim(103, checkouts[1]).dir, first.dir, 'another checkout gets its own');
+    sizes.set(first.dir, 101);
+    const next = claim(104);
+    assert.deepEqual([next.generation, next.rotated, next.removed], [1, true, []], 'past its share, a checkout starts the next');
+    assert.ok(existsSync(first.dir), 'a directory a live runner leases is never removed');
+    first.release(); live.delete(102);
+    assert.deepEqual(claim(105).removed, [first.dir.slice(root.length + 1)], 'once no live runner leases it, it goes');
+    assert.equal(existsSync(join(root, 'leases', '102')), false, 'and so does a dead runner\'s lease');
+    // least recently run first, past the cap; a gone checkout whatever the size
+    live.clear();
+    const [b, c] = [claim(201, checkouts[1]), claim(202, checkouts[2])];
+    sizes.set(b.dir, 95); sizes.set(c.dir, 95); sizes.set(next.dir, 70);
+    mkdirSync(join(root, 'v24.0.0-arm64-legacy'));
+    assert.deepEqual(claim(203, checkouts[2]).removed, [next.dir.slice(root.length + 1)],
+      'past the cap, the least recently run checkout goes first (a, last run before b and c)');
+    rmSync(checkouts[1], { recursive: true });
+    assert.deepEqual(claim(204, checkouts[2]).removed, [b.dir.slice(root.length + 1)], 'a gone checkout\'s directory goes');
+    assert.ok(existsSync(c.dir) && existsSync(join(root, 'v24.0.0-arm64-legacy')), 'only claimed directories are removed');
+    // a real du and a real Node child: the child caches into the leased directory
+    const padded = claimCompileCache({ root, checkout: checkouts[0] });
+    writeFileSync(join(padded.dir, 'padding'), Buffer.alloc(2 << 20));
+    padded.release();
+    const real = claimCompileCache({ root, checkout: checkouts[0], checkoutKb: 1024 });
+    assert.deepEqual([real.rotated, real.removed], [true, [padded.dir.slice(root.length + 1)]], 'du measures the directory');
+    const env = { ...process.env, NODE_COMPILE_CACHE: real.dir };
+    delete env.NODE_DISABLE_COMPILE_CACHE;
+    writeFileSync(join(root, 'compiled.mjs'), 'export const value = 1;\n');
+    assert.equal(spawnSync(process.execPath, [join(root, 'compiled.mjs')], { env }).status, 0);
+    assert.ok(readdirSync(real.dir, { recursive: true }).some((name) => name.includes(sep)), 'the child cached into it');
+    real.release();
+    assert.equal(selftestCacheEnv({ NODE_COMPILE_CACHE: join(compileCacheRoot(), 'abcdef012345-7') }).NODE_COMPILE_CACHE, compileCacheRoot(),
+      'the claimed directory keys no proof');
+    assert.ok(COMPILE_CACHE_CHECKOUT_KB * 2 < COMPILE_CACHE_CAP_KB);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
 
 // Test-speed R9a (2026-10-16): the run's directory for records a judge merges (COT_SELFTEST_RUN_DIR) is fresh for each
 // invocation unless the caller exported one, which it keeps; a judge is registered after the receipts it merges (the
