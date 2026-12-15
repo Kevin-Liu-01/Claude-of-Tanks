@@ -1021,6 +1021,7 @@
     "src/vehicles/profiles/pt91mPendekarFidelity.selftest.mjs": 444000,
     "src/vehicles/profiles/pumaS1.selftest.mjs": 34000,
     "src/vehicles/profiles/roundedTrackContact.selftest.mjs": 29000,
+    "src/vehicles/profiles/russiaIfv.selftest.mjs": 30000,
     "src/vehicles/profiles/sabraFrontFender.selftest.mjs": 30000,
     "src/vehicles/profiles/sectionSolid.selftest.mjs": 1000,
     "src/vehicles/profiles/sheridan.selftest.mjs": 31000,

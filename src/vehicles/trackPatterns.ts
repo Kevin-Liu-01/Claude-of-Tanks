@@ -145,7 +145,8 @@ const FAMILY_RULES: ReadonlyArray<readonly [RegExp, TrackPatternId]> = Object.fr
   [/(?:type90|type10|type89)(?:b?$|_)/, 'japanese-modular'],
   [/(?:merkava)/, 'merkava-heavy'],
   // 269: the PZA Loara runs its PT-91 hull's track
-  [/(?:t62|t64|t72|t80|t84|t90|pt91|type59|ztz85|type99|ztz99|vt4|t14|ua_t|loara)/, 'soviet-single-pin'],
+  // 285: the T-15 runs the Armata's track (its wheel and shoe, profiles/t15X.ts)
+  [/(?:t62|t64|t72|t80|t84|t90|pt91|type59|ztz85|type99|ztz99|vt4|t14|t15_armata|ua_t|loara)/, 'soviet-single-pin'],
 ]);
 
 /** Resolve one stable shoe construction for a vehicle's complete track train. */

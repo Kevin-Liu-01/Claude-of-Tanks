@@ -83,6 +83,7 @@ export const INTERIOR_FILL_GROUP_LOADERS: Readonly<Record<string, () => Promise<
   "strv122X": () => import('./interiorFillGroups/strv122X.generated.ts'),
   "sweden": () => import('./interiorFillGroups/sweden.generated.ts'),
   "t14X": () => import('./interiorFillGroups/t14X.generated.ts'),
+  "t15X": () => import('./interiorFillGroups/t15X.generated.ts'),
   "t62mv1X": () => import('./interiorFillGroups/t62mv1X.generated.ts'),
   "t72": () => import('./interiorFillGroups/t72.generated.ts'),
   "t72Rys": () => import('./interiorFillGroups/t72Rys.generated.ts'),

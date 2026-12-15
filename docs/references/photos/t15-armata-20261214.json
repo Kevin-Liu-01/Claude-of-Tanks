@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "tankIdSchema": 3,
+  "comparisonPurpose": "photographic-reference",
+  "numerical3DComparison": "unverified",
+  "dimensionToleranceFraction": 0.03,
+  "targets": {
+    "t15_armata": {
+      "name": "T-15 Armata",
+      "authority": "Release 285 (owner 2026-12-14, \"redesign the kurganets 25 and add the t15 armata\"; then \"the t15 looks so goofy rn make sure to use our actual correct generation procedures\"; \"give t15 a better gun and turret\"; \"make the turret side wider and have a better design\"). Uralvagonzavod's heavy IFV on the Armata platform (Object 149): the hull in its 2015 configuration (the May 2015 Victory Day rehearsal and parade vehicles and the Alabino trials vehicles: front engine, three crew in a row ahead of the module and the troops behind it, the rear ramp, Afghanit APS), carrying the 57 mm Kinzhal unmanned module as shown at Army-2018 (57 mm gun, coaxial PKTM, one twin 9M120 Ataka launcher on the gun's left). No 3D model of the T-15 exists locally: the hull is built from the rehearsal side photograph (near-orthographic, scaled by the Armata road wheels' 0.82 m pitch and checked by overlaying the build's orthographic outline on it) and the parade quarter photographs; the running gear is the fleet's eastern IFV track with the Armata's seven road wheel stations and the sprocket at the front; the Kinzhal module is authored to the Army-2018 photographs' proportions on the T-15's ring (kinzhalDatums.ts). An independent critic graded the hull against the 2015 photographs in rounds (docs/references/tanks/t15_armata.md).",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:4mayrehearsal_03.jpg",
+        "https://commons.wikimedia.org/wiki/File:4mayrehearsal_02.jpg",
+        "https://commons.wikimedia.org/wiki/File:9may2015Moscow-09.jpg",
+        "https://commons.wikimedia.org/wiki/File:T-15_in_Alabino_frontview.jpg",
+        "https://commons.wikimedia.org/wiki/File:T-15_in_Alabino_sideview.jpg",
+        "https://commons.wikimedia.org/w/index.php?search=%D0%A2%D0%91%D0%9C%D0%9F+%D0%A2-15+Army-2018&title=Special:MediaSearch&type=image",
+        "https://ru.wikipedia.org/wiki/Т-15_(БМП)"
+      ],
+      "widthM": 3.8,
+      "overallLengthM": 9.726,
+      "tallestM": 4.639,
+      "envelopeBasis": "The as-built envelope (Box3 at both qualities): 3.80 m over the front side flaps (published about 3.75-3.80 m), 9.73 m from the stern ramp's fittings (z -4.91) to the nose (z 4.82) on the 9.60 m hull (published about 9.5-9.65 m; the 57 mm muzzle stays inside the hull's length, at z 2.02), 4.64 m to the module's tallest radio whip; the Kinzhal's box roof at 3.46 m and the commander's sight at about 3.76 m (published about 3.4-3.5 m over the module's roof). The module's box is 2.48 m over its flank armour.",
+      "caliberMm": 57,
+      "launcherTubes": 2,
+      "roofMachineGuns": 0,
+      "crew": 3,
+      "unmannedTurret": true,
+      "test": "src/vehicles/profiles/russiaIfv.selftest.mjs"
+    }
+  }
+}

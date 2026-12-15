@@ -83,6 +83,7 @@ export const CREW_SEAT_GROUP_LOADERS: Readonly<Record<string, () => Promise<Crew
   "strv122X": () => import('./crewSeatGroups/strv122X.generated.ts'),
   "sweden": () => import('./crewSeatGroups/sweden.generated.ts'),
   "t14X": () => import('./crewSeatGroups/t14X.generated.ts'),
+  "t15X": () => import('./crewSeatGroups/t15X.generated.ts'),
   "t62mv1X": () => import('./crewSeatGroups/t62mv1X.generated.ts'),
   "t72": () => import('./crewSeatGroups/t72.generated.ts'),
   "t72Rys": () => import('./crewSeatGroups/t72Rys.generated.ts'),

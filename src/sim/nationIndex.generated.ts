@@ -320,4 +320,5 @@ export const NATION_INDEX: readonly (readonly [string, CountryId | null, string 
   ["k30_biho","south_korea","modern",5],
   ["pza_loara","poland","modern",6],
   ["m163_vads","usa","cold-war",4],
+  ["t15_armata","russia","next-generation",10],
 ];

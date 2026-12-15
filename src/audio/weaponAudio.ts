@@ -340,7 +340,8 @@ const REPORT_TRIMS: Readonly<Record<string, WeaponReportTrim>> = Object.freeze({
   'rarden-l21a1': { rate: 0.94, gainDb: 0.5 },
   'kde-35': { rate: 1.05, gainDb: 0 },
   'bofors-40': { rate: 0.96, gainDb: 0.5 },
-  'xm913-50': { rate: 1, gainDb: 0.5 },
+  // 285: the T-15's 57 mm (Kinzhal) borrows the XM913's report (Main's ruling): its key names the 50 mm row
+  'xm913-50': { rate: 1, gainDb: 0.5, key: '50/belt' },
   // BMP-3's 2A70 is a low-pressure 100 mm gun-launcher: its own softer, shorter report.
   'bmp3-100mm': { rate: 1, gainDb: 0, key: '100lp/unitary_brass' },
   // the T95's long 152 mm (the 6"/47 Mark 16), not the KV-2's short howitzer that the bore alone resolves to

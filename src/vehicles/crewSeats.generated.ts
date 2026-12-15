@@ -78,6 +78,7 @@ import { CREW_SEATS as SEATS_SOVIETHEAVY } from './crewSeatGroups/sovietHeavy.ge
 import { CREW_SEATS as SEATS_STRV122X } from './crewSeatGroups/strv122X.generated.ts';
 import { CREW_SEATS as SEATS_SWEDEN } from './crewSeatGroups/sweden.generated.ts';
 import { CREW_SEATS as SEATS_T14X } from './crewSeatGroups/t14X.generated.ts';
+import { CREW_SEATS as SEATS_T15X } from './crewSeatGroups/t15X.generated.ts';
 import { CREW_SEATS as SEATS_T62MV1X } from './crewSeatGroups/t62mv1X.generated.ts';
 import { CREW_SEATS as SEATS_T72 } from './crewSeatGroups/t72.generated.ts';
 import { CREW_SEATS as SEATS_T72RYS } from './crewSeatGroups/t72Rys.generated.ts';
@@ -181,6 +182,7 @@ export const CREW_SEATS: Readonly<Record<string, CrewSeatRow>> = Object.freeze(O
   SEATS_STRV122X,
   SEATS_SWEDEN,
   SEATS_T14X,
+  SEATS_T15X,
   SEATS_T62MV1X,
   SEATS_T72,
   SEATS_T72RYS,

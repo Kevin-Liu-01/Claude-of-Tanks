@@ -301,5 +301,7 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // the T-72B3M Szabla in lane 3 (was 2e6cabdef7bd66e1), building the T-72B3 Baszta as the Bulat-M built the Bastion-M
 // (was 360042f75c748176).
 // tier-pass-285 (Kevin 12-14, "Up to VIII, slower reload"): the K2B's node at VIII (was 2b268bf2987a4427).
-assert.equal(digest, '57cfc5fa671234c7', `tree content changed: re-pin to ${digest} if deliberate`);
+// russia-ifv-285 (Kevin 2026-12-14: "redesign the kurganets 25 and add the t15 armata"): the T-15 Armata at X off the
+// Kurganets-25 in the bmp line's lane 12, the line named "BMP, Kurganets and T-15" (was 57cfc5fa671234c7).
+assert.equal(digest, 'e50a35e4a18a71bc', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

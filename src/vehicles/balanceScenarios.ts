@@ -63,6 +63,11 @@ export const BALANCE_SCENARIOS: readonly BalanceScenario[] = Object.freeze([
     ruling: 'owner 2026-11-23 (Kevin, via Main): "update the target ranges, keep the stats"; reviewed band 0.2-0.8 until 17d796abac (forward turret faces read the plate they lie over), then f57a29696b (merge of sim-det-trig-b, the measured combat rig) with the 276 regen 038697d93d: 1 -> 0.917 (Main 2026-11-24); then tier-pass-285 (the range lays for its round\'s drop, Kevin 2026-12-14 via Main: "Add shell drop now"): 0.917 -> 1; the score 1 is pinned, so any move is reviewed again' },
   { id: 'ifv-nextgen-peer', aId: 'raiju_ifv', bId: 'cv90_mk4_concept', purpose: 'Tier X Raijū anti-armor weapons against a Tier VII IFV (no Tier X IFV duels inside the band)', aShellSlot: 1, minAScore: 1, maxAScore: 1,
     ruling: 'owner 2026-11-23 (Kevin, via Main): "update the target ranges, keep the stats"; reviewed band 0.2-0.8 until 9f47c96b7d (267 changed-only regen for the CV90s, Raiju and Wotan); the score 1 is pinned, so any move is reviewed again' },
+  // russia-ifv-285: the T-15 Armata (Tier X heavy IFV) on its Kornet slot against the Tier X Type 100 IFV. The range lays
+  // every gun level (aimLocked), so a cannon line from the T-15's 2.96 m trunnion clears lower roofs; the guided slot is
+  // the channel this range can judge for it (cannon rows on the lane's sheet)
+  { id: 't15-tier10-ifv-peer', aId: 't15_armata', bId: 'type100', aShellSlot: 1, purpose: 'Tier X T-15 Armata guided weapons against a Tier X IFV', minAScore: 0.5, maxAScore: 0.5,
+    ruling: '0.50 = all draws at 90 s on slot 1 (Ataka) on the drop-laid range (tier-pass-285; 24 seeds: 48/48 draws, ~1 hit in 2 duels); slot 0 reads 0.865 vs type100 there (35 wins, 13 draws, 0 losses); provisional until Kevin rules on IFV judging' },
   { id: 'm60-guided-peer', aId: 'm60a2', bId: 't90a_2004', purpose: 'Tier II guided weapon cycle against Tier IX armor (a deliberate cross-tier check)', aShellSlot: 1, minAScore: 0, maxAScore: 0,
     ruling: 'owner 2026-11-23 (Kevin, via Main): "update the target ranges, keep the stats"; reviewed band 0.2-0.8 until 4f02741997 (the M60 gun-rig rows re-measured at true size); the score 0 is pinned, so any move is reviewed again' },
 ]);

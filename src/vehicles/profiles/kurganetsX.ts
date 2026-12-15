@@ -2,8 +2,10 @@ import { preserveSourceStudyGunMountAppearance } from './sourceStudyGunMount.ts'
 // Independent procedural study of the owner's Kurganets-25
 // sources. No source geometry, topology, material, texture or loader is used.
 import * as THREE from 'three';
-import { KIT } from './kit.ts';
+import { KIT, FITTINGS } from './kit.ts';
+import { mount } from './fittingMount.ts';
 import { sectionSolid, type SolidSection } from './sectionSolid.ts';
+import { mirrorX } from '../runningGearPrimitives.ts';
 import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import type { RunningGearConfig, TankBuilderPort } from '../tankFactoryCore.ts';
 import { buildEpokhaTurret } from './epokhaTurret.ts';
@@ -329,6 +331,20 @@ function addKurganetsHull(P: TankBuilderPort): void {
         const bays = [-2.82, -1.70, -.58, .54, 1.66, 2.76];
         for (const z of bays) {
             const top = z < .3 ? 2.045 : 2.045 - (z - .3) * .075;
+            if (z > 2.5) {
+                // russia-ifv-285 (Kevin 12-14: "clean it up and improve it to match the model"): the front module is
+                // the AW model's wedge, not a box: full to z 2.80, then its lower front raked up to the bow's height and
+                // its outer face drawn in toward the nose, its top running on to z 3.62 beside the bow stock
+                const topAt = (zz: number) => 2.045 - (zz - .3) * .075;
+                // (its inner top edge runs in onto the bow's shoulder, half-width 1.61 to 1.56, so no slot opens between them
+                // in plan; its inner foot stays at 1.7175, clear of the track)
+                const ring = (zz: number, bottom: number, out: number, inner = 1.7175): SolidSection => ({ z: zz, ring: [
+                    [1.7175, bottom], [out, bottom], [out, topAt(zz)], [inner, topAt(zz)]] });
+                const wedge = sectionSolid([ring(z - .55, .741, 2.0645), ring(2.80, .741, 2.0645, 1.70),
+                    ring(3.30, 1.29, 1.96, 1.59), ring(3.62, 1.62, 1.84, 1.54)]);
+                P.addExternalArmor('hull', side < 0 ? mirrorX(wedge) : wedge);
+                continue;
+            }
             P.addExternalArmor('hull', box(.347, top - .741, 1.10), side * 1.891, (top + .741) / 2, z);
             // Object_40 and its panel overlays share a flush outer face at
             // |X| 2.0645 m; there are no protruding fasteners at these stations.
@@ -347,6 +363,10 @@ function addKurganetsHull(P: TankBuilderPort): void {
             P.addEquipment('hullDetail', box(.34, .035, .48), side * .96, deckY, z);
         }
     }
+    // russia-ifv-285 (the AW model's deck): the tow cable lying along the left deck edge from the bow to the module, on the
+    // roof's measured fall (2.20 m at z -0.25, 1.929 at 2.35, 1.847 at 3.00)
+    mount(P, 'hull', FITTINGS.towCable({ mats: P.mats, r: .02, seed: 6250,
+        pts: [[1.40, 1.885, 2.90], [1.42, 2.011, 1.80], [1.40, 2.136, .60]] }), 0, 0, 0);
     addKurganetsStern(P);
     addKurganetsDeckFittings(P);
 }

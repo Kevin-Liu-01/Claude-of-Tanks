@@ -108,7 +108,7 @@ export const WHEEL_DONORS: Readonly<Record<WheelDonorId, NationWheelDonor>> = Ob
     note: 'In this fleet the T-90 and T-90M wheels are one construction (the T-90M X source-pressed face); the older T-series hulls draw it through the standard.' }),
   t90am: Object.freeze({ donor: 't90am', self: ['t90a', 't90a_vladimir', 't90m', 't90sm'], pattern: 'pressed-six', construction: 't90-pressed-source-face',
     note: 'Fleet pressed six-rib disc under the T-90 X source-pressed face: six-hole plate, rim ring, hub and bolt heads (t90X.ts).' }),
-  object148_proto: Object.freeze({ donor: 'object148_proto', self: ['object148_proto', 't14_armata', 't14_152'], pattern: 'armored-hub-six', construction: 't14-armoured-hub',
+  object148_proto: Object.freeze({ donor: 'object148_proto', self: ['object148_proto', 't14_armata', 't14_152', 't15_armata'], pattern: 'armored-hub-six', construction: 't14-armoured-hub',
     note: 'Fleet armoured-hub six-fastener disc (t14X.ts draws the generic stock); no other Russian next-generation MBT hull exists.' }),
   // 262 (owner 2026-10-27, via Main: the true T-64s get "the T-64's distinctive small road wheels, six a side, with
   // their internal shock absorption, and the thin track"): the T-64 family draws its own construction natively.

@@ -31,7 +31,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | `30/belt` | 2A42, 2A72, Mk 30-2, L21A1 Rarden, the 30 mm remote cannons | rifled | long | multi_baffle | belt | autocannon | `ac_30_close` / `ac_30_own` / `ac_30_interior` / `ac_30_far` | 39 |
 | `35/belt` | Oerlikon KDE 35 (CV9035, Lynx KF41, Type 89, the ZTZ-100 prototype) | rifled | long | multi_baffle | belt | autocannon | `ac_35_close` / `ac_35_own` / `ac_35_interior` / `ac_35_far` | 12 |
 | `40/belt` | Bofors 40/70 (CV9040, Ajax, K21) | rifled | long | multi_baffle | belt | autocannon | `ac_40_close` / `ac_40_own` / `ac_40_interior` / `ac_40_far` | 6 |
-| `50/belt` | XM913, Rh 503 (CV90 Mk IV, Griffin, Marder 2) | rifled | long | multi_baffle | belt | autocannon | `ac_50_close` / `ac_50_own` / `ac_50_interior` / `ac_50_far` | 4 |
+| `50/belt` | XM913, Rh 503 (CV90 Mk IV, Griffin, Marder 2) | rifled | long | multi_baffle | belt | autocannon | `ac_50_close` / `ac_50_own` / `ac_50_interior` / `ac_50_far` | 5 |
 | `7.62/belt` | PKT, M240, MG3, FN MAG, L37/L94, Ksp 58, UKM-2000 (roof, loader and remote stations) | rifled | long | flash_hider | belt | autocannon | `mg_rifle_close` / `mg_rifle_own` / `mg_rifle_interior` / `mg_rifle_far` | 138 |
 | `76/unitary_brass` | 76 mm M32 (the M41 Walker Bulldog family) | rifled | long (L/60) | deflector | unitary_brass | manual | `gun_76_close` / `gun_76_own` / `gun_76_interior` / `gun_76_far` | 6 |
 | `84/unitary_brass` | OQF 20-pounder (Centurion 3, Strv 81) | rifled | long (L/66.7) | none | unitary_brass | manual | `gun_84_close` / `gun_84_own` / `gun_84_interior` / `gun_84_far` | 5 |
@@ -39,7 +39,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | `ac130-105/unitary_brass` | 105 mm M102 howitzer (AC-130) | rifled | short (L/32) | none | unitary_brass | gunship | `gunship_howitzer_far` / `gunship_howitzer_own` / `—` / `gunship_howitzer_far` | 1 |
 | `ac130-30/belt` | GAU-23/A 30 mm (AC-130) | rifled | long | multi_baffle | belt | autocannon | `ac_30_close` / `gunship_30mm_own` / `—` / `gunship_30mm_far` | 1 |
 | `ac130-missile/missile` | guided missiles off the AC-130's wing pylons | none | rail | none | missile | pylon | `launch_rail` / `gunship_missile_own` / `—` / `launch_far` | 1 |
-| `guided/missile` | every guided round (TOW, Konkurs, Spike, MILAN, Jyu-MAT, Kornet, Ataka, Arkan, Shillelagh, HJ-10, MRM, Viper) | none | tube, canister, rail or the gun | none | missile | launcher | `launch_tube` / `missile_launch_own` / `—` / `launch_far` | 46 |
+| `guided/missile` | every guided round (TOW, Konkurs, Spike, MILAN, Jyu-MAT, Kornet, Ataka, Arkan, Shillelagh, HJ-10, MRM, Viper) | none | tube, canister, rail or the gun | none | missile | launcher | `launch_tube` / `missile_launch_own` / `—` / `launch_far` | 47 |
 
 ## By vehicle
 
@@ -256,6 +256,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | Stridsvagn 81 (`strv81`) | 84 mm | `84/unitary_brass`: L23A1 APFSDS, L31A7 HESH, L34 WP Smoke | manual | no | 7.62 mm `7.62/belt` |
 | T-14 152 (`t14_152`) | 152 mm | `152-2a83/two_piece`: 2A83 APFSDS, 2A83 HEAT-FS, 2A83 HE-FRAG | carousel_unmanned | no | 12.7 mm `12.7/belt` |
 | T-14 Armata (`t14_armata`) | 125 mm | `125/two_piece`: Vacuum-1 APFSDS, 3VBK27 HEAT, Telnik HE-Frag | carousel_unmanned | no | 7.62 mm `7.62/belt` |
+| T-15 Armata (`t15_armata`) | 57 mm | `guided/missile`: 9M120-1 Ataka-T<br>`50/belt`: 57 mm APFSDS-T, 57 mm HE-FRAG-T | manual | no | — |
 | T49 (`t49`) | 152 mm | `guided/missile` (through the gun): MGM-51C Shillelagh ATGM | manual | no | 12.7 mm `12.7/belt`, 7.62 mm `7.62/belt` |
 | T-55A (`t55a`) | 100 mm | `100/unitary_brass`: 3BM8 APDS, 3BK5M HEAT, 3OF10 HE | manual | no | — |
 | T-62 obr. 1975 (`t62_1975`) | 105 mm | `105/unitary_brass`: DM63 (105) APFSDS, DM512 HEAT, DM21 HE | manual | no | 12.7 mm `12.7/belt` |

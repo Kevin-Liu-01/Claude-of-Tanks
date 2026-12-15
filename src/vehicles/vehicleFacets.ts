@@ -221,8 +221,8 @@ const CLASS_VEHICLE_IDS: Readonly<Record<VehicleClass, readonly string[]>> = Obj
     'ajax', 'amx10p', 'amx10p_25', 'bmp2', 'bmp3', 'bmp3_rok', 'borsuk', 'bwp1', 'cv90', 'cv9035dk', 'cv9040c',
     'cv90_mk4', 'cv90_mk4_concept', 'dardo', 'fv510', 'fv510_milan', 'griffin50mm', 'hayate_ifv', 'k21',
     'kf41_lynx', 'kurganets25', 'lrmv_lynx', 'm2a2_bradley', 'm3a2_bradley', 'm3a3_bradley', 'marder1a3', 'marder2',
-    'namer_ifv', 'puma_s1', 'raiju_ifv', 'redback', 'spz_puma', 'spz_wotan', 'type100', 'type89', 'ua_cv9040c',
-    'ua_m2a3_bradley', 'upior', 'warrior_tes_h',
+    'namer_ifv', 'puma_s1', 'raiju_ifv', 'redback', 'spz_puma', 'spz_wotan', 't15_armata', 'type100', 'type89',
+    'ua_cv9040c', 'ua_m2a3_bradley', 'upior', 'warrior_tes_h',
   ]),
   apc: Object.freeze([
     'ares_apc', 'm113a3', 'm113as4',
@@ -295,8 +295,8 @@ const ROLE_VEHICLE_IDS: Readonly<Record<VehicleBattleRole, readonly string[]>> =
     'bmp2', 'bmp3', 'bmp3_rok', 'bmpt_t90', 'bmpt_terminator', 'bmpt_terminator2', 'bwp1', 'cv90', 'cv9035dk',
     'cv9040c', 'cv90_mk4', 'cv90_mk4_concept', 'dardo', 'fv510', 'fv510_milan', 'griffin50mm', 'griffin_viper',
     'hayate_ifv', 'kf41_lynx', 'kurganets25', 'm113a1_fsv', 'm2a2_bradley', 'marder1a3', 'marder2', 'namer_ifv',
-    'object695', 'puma_s1', 'raiju_ifv', 'redback', 'spz_puma', 'spz_wotan', 'tos1a_tagil', 'type100', 'type89',
-    'ua_cv9040c', 'ua_m2a3_bradley', 'upior', 'warrior_tes_h',
+    'object695', 'puma_s1', 'raiju_ifv', 'redback', 'spz_puma', 'spz_wotan', 't15_armata', 'tos1a_tagil', 'type100',
+    'type89', 'ua_cv9040c', 'ua_m2a3_bradley', 'upior', 'warrior_tes_h',
   ]),
 });
 
@@ -339,7 +339,7 @@ const STATUS_VEHICLE_IDS: Readonly<Record<VehicleDesignStatus, readonly string[]
     'cv90105_tml', 'fv4034', 'griffin50mm', 'k2b', 'kf51_evo', 'kf51_panther', 'kf51_u', 'kurganets25',
     'leo2_revolution_proto', 'leopard2_proto', 'm48_super', 'marder2', 'mbt70', 'object148_proto', 'object195',
     'object292', 'object477_molot', 'osorio_p1', 'osorio_p2', 'pantsir_s1', 'pza_loara', 'stb1', 'strv105',
-    't14_armata', 't84', 't90a_burlak', 't90a_burlak_proto', 'tamoyo1', 'tamoyo3', 'ttd', 'type10_tk_x',
+    't14_armata', 't15_armata', 't84', 't90a_burlak', 't90a_burlak_proto', 'tamoyo1', 'tamoyo3', 'ttd', 'type10_tk_x',
     'type90a', 'udes03', 'xk2_black_panther', 'ztz100', 'ztz100_prototype', 'ztz20_prototype',
     'ztz85_iii',
   ]),

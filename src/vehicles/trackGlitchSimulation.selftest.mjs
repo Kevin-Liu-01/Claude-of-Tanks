@@ -12,7 +12,7 @@ import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 // exactly as the battle runtime does; in hull space no road wheel's tire may pass through the band's upper face
 // (cut) and no wheel in steady contact may float far above it (daylight — judged when the wheel's travel has settled,
 // since the gear cadence lets the band trail a fast-moving wheel for a frame), while the suspension must actually travel.
-const HIGH_LOW_IDS = ['xk2_black_panther', 'k2b', 'kurganets25', 'ztz100', 'warrior_tes_h', 'aft10',
+const HIGH_LOW_IDS = ['xk2_black_panther', 'k2b', 'kurganets25', 't15_armata', 'ztz100', 'warrior_tes_h', 'aft10',
   'bmp3m_dragun125', 'griffin50mm', 'kf41_lynx', 'k21', 'cv90_mk4',
   'ajax', 'sabra_mk2', 'cv90105_tml', 'type96b', 'merkava4_barak'];
 const IDS = ['t90am', 'm1a1_abrams_hc', 'leo2a4', 'kv2', 'mbt70', 'cv90_mk4_concept', 'kf51_panther', 't72b3m_2016', 'type100', ...HIGH_LOW_IDS];

@@ -264,6 +264,8 @@ export const VEHICLE_ROLE_PROFILES: Readonly<Record<string, VehicleRoleProfile>>
   bmp3: { doctrine: 'support', viewM: 430, still: 0.281, moving: 0.221 },
   bmp3m_dragun125: { doctrine: 'scout', viewM: 455, still: 0.352, moving: 0.352 },
   kurganets25: { doctrine: 'support', viewM: 445, still: 0.257, moving: 0.197 },
+  // 285: a heavier, larger hull than the Kurganets-25 under the same module: the same optics, less concealment
+  t15_armata: { doctrine: 'support', viewM: 440, still: 0.220, moving: 0.165 },
   tos1a_tagil: { doctrine: 'siege', viewM: 345, still: 0.111, moving: 0.061 },
   upior: { doctrine: 'support', viewM: 465, still: 0.270, moving: 0.210 },
   bmpt_t90: { doctrine: 'armored-support', viewM: 415, still: 0.172, moving: 0.112 },

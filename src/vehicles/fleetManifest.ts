@@ -66,6 +66,8 @@ export const FLEET_GROUP_IDS = Object.freeze({
   // release 269: the Russian 152 mm line (profiles/russia152.ts)
   russia152: Object.freeze(['object292', 'object477_molot', 'object195', 't14_152']),
   kurganetsX: Object.freeze(['kurganets25']),
+  // 285: the T-15 Armata on its Kinzhal 57 mm module (profiles/t15X.ts, profiles/kinzhal.ts)
+  t15X: Object.freeze(['t15_armata']),
   fv510MilanX: Object.freeze(['warrior_tes_h']),
   griffin50X: Object.freeze(['griffin50mm']),
   ajaxX: Object.freeze(['ajax']),

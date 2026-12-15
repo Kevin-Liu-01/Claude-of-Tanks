@@ -537,6 +537,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/pt91mPendekarFidelity.selftest.mjs',
     'src/vehicles/profiles/pumaS1.selftest.mjs',
     'src/vehicles/profiles/roundedTrackContact.selftest.mjs',
+    'src/vehicles/profiles/russiaIfv.selftest.mjs',
     'src/vehicles/profiles/sabraFrontFender.selftest.mjs',
     'src/vehicles/profiles/sheridan.selftest.mjs',
     'src/vehicles/profiles/sheridanTtsAttachmentSeats.selftest.mjs',

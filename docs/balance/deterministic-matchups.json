@@ -5703,6 +5703,34 @@
       "averageBDamage": 664.17
     },
     {
+      "id": "t15-tier10-ifv-peer",
+      "purpose": "Tier X T-15 Armata guided weapons against a Tier X IFV",
+      "band": [
+        0.5,
+        0.5
+      ],
+      "aId": "t15_armata",
+      "bId": "type100",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 0,
+      "bWins": 0,
+      "draws": 12,
+      "aScore": 0.5,
+      "averageDurationS": 90.02,
+      "averageAEndHp": 2539,
+      "averageBEndHp": 2438.67,
+      "averageADamage": 261.33,
+      "averageBDamage": 553.33
+    },
+    {
       "id": "m60-guided-peer",
       "purpose": "Tier II guided weapon cycle against Tier IX armor (a deliberate cross-tier check)",
       "band": [

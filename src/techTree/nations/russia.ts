@@ -20,7 +20,8 @@ export const RUSSIA_TREE: NationTree = Object.freeze({
     { id: 't90', name: 'T-90' },
     { id: 't90_side', name: 'T-90 variants' },
     { id: 't90_late', name: 'T-90MS, Burlak and Object 695' },
-    { id: 'bmp', name: 'BMP and Kurganets' },
+    // 285 (Main's ruling): the line takes the T-15 Armata after the Kurganets-25
+    { id: 'bmp', name: 'BMP, Kurganets and T-15' },
     { id: 'support', name: 'TOS and BMPT' },
     { id: 'air_defence', name: 'Tunguska and Pantsir' },
     // release 269 (owner 2026-11-04): the 152 mm line
@@ -71,11 +72,13 @@ export const RUSSIA_TREE: NationTree = Object.freeze({
       builds: ['t90a_burlak_proto'],
     }),
     node({ id: 'object695', tier: 10, line: 't90_late', lane: 1, parents: ['t90a_burlak'], slot: 'line' }),
-    // BMP and Kurganets
+    // BMP, Kurganets and T-15
     node({ id: 'bmp2', tier: 1, line: 'bmp', lane: 10, parents: ['t62_1975'], slot: 'line' }),
     node({ id: 'bmp3', tier: 2, line: 'bmp', lane: 10, parents: ['bmp2'], slot: 'line' }),
     node({ id: 'bmp3m_dragun125', tier: 10, line: 'bmp', lane: 10, parents: ['bmp3'], slot: 'line' }),
     node({ id: 'kurganets25', tier: 10, line: 'bmp', lane: 11, parents: ['bmp3m_dragun125'], slot: 'line' }),
+    // 285: the heavy IFV after the medium one, on the same tier as Dragun to Kurganets
+    node({ id: 't15_armata', tier: 10, line: 'bmp', lane: 12, parents: ['kurganets25'], slot: 'line' }),
     // TOS and BMPT
     node({ id: 'tos1a_tagil', tier: 5, line: 'support', lane: 11, parents: ['bmp3'], slot: 'line' }),
     node({ id: 'bmpt_terminator2', tier: 5, line: 'support', lane: 12, parents: ['tos1a_tagil'], slot: 'line' }),

@@ -220,7 +220,7 @@ const nationalShowcaseCases = [
   },
   {
     nation: 'Russia', filler: 't90m_proryv',
-    expected: ['t90m', 't90sm', 't90ms_tagil', 't90a_burlak', 't14_armata', 't80u_bars_m', 't72b3m_bulat_m', 't72b3_bastion_m', 'kurganets25', 'bmp3m_dragun125', 't90a_vladimir', 't90a', 'object695', 'tos1a_tagil', 'object148_proto', 't90ms_2011'],
+    expected: ['t90m', 't90sm', 't90ms_tagil', 't90a_burlak', 't14_armata', 't80u_bars_m', 't72b3m_bulat_m', 't72b3_bastion_m', 'kurganets25', 't15_armata', 'bmp3m_dragun125', 't90a_vladimir', 't90a', 'object695', 'tos1a_tagil', 'object148_proto', 't90ms_2011'],
   },
   {
     nation: 'USSR/Russia', filler: 't90a_burlak_proto',

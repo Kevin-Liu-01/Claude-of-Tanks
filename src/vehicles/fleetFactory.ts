@@ -173,6 +173,7 @@ const GROUP_LOADERS = Object.freeze({
   russia152: () => import('./profiles/russia152.ts').then((mod) => registerProfiles(mod.RUSSIA_152_PROFILES)),
   kurganetsX: () => import('./profiles/kurganetsX.ts')
     .then((mod) => registerProfiles(mod.KURGANETS_X_PROFILES)),
+  t15X: () => import('./profiles/t15X.ts').then((mod) => registerProfiles(mod.T15_X_PROFILES)),
   fv510MilanX: () => import('./profiles/fv510MilanX.ts').then(mod => registerProfiles({ warrior_tes_h: { build: mod.buildFv510MilanX } })),
   griffin50X: () => import('./profiles/griffin50X.ts').then(mod => registerProfiles({ griffin50mm: { build: mod.buildGriffin50X } })),
   ajaxX: () => import('./profiles/ajaxX.ts').then(mod => registerProfiles({ ajax: { build: mod.buildAjaxX } })),
