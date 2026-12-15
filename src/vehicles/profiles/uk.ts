@@ -17,6 +17,7 @@ import { weaponAssembly } from './weaponStock.ts';
 import * as THREE from 'three';
 import { KIT, FITTINGS, muzzleBore, orientedSlab } from './kit.ts';
 import { sectionSolid } from './sectionSolid.ts';
+import { reserveDecorVolume } from './fieldChest.ts';
 import { cloneRehookedVehicleMaterial, rehookVehicleMaterial } from '../materials.ts';
 import type { VehicleProfileRecord } from '../profileBuilderAdapter.ts';
 import { drainTankBuild, steppedBuilder, type TankProfileBuild } from '../tankBuildCooperation.ts';
@@ -183,6 +184,12 @@ function applyCompleteVehicleScale(
   }
   P.turretG.position.multiplyScalar(vehicleScale);
   P.gunG.position.multiplyScalar(vehicleScale);
+  // Reserved decor volumes (fieldChest.ts reserveDecorVolume) take the installed size, as in vehicleSize.ts.
+  for (const group of [P.hullG, P.turretG]) {
+    for (const box of (group.userData.decorReservedBoxes ?? []) as number[][][]) {
+      box[0] = box[0].map((v) => v * vehicleScale); box[1] = box[1].map((v) => v * vehicleScale);
+    }
+  }
 
   // Contact metadata is consumed outside the render hierarchy, so it must be
   // transformed into the same vehicle frame explicitly.
@@ -1613,6 +1620,13 @@ function fv510MilanBuild(P: UKBuilderPort): void {
     }
   });
   // VH.14 (coordinator ruling 2026-10-14): no roof machine gun on the real Warrior (roofWeaponPolicy.ts).
+  // The removed roof stock (hatch slab, panoramic head, periscope hoods, radio box) keeps its volume reserved
+  // (fieldChest.ts reserveDecorVolume), so the decor stands where it stood. Freed, the hatch's corner drew a lashed
+  // case against the spare rounds' front caps, its coarse lashing inside their launcher keep-out (launcherDecorKeepOut).
+  reserveDecorVolume(P.turretG, [-0.54, 0.42, -0.72], [-0.04, 0.66, -0.26]);
+  reserveDecorVolume(P.turretG, [-0.69, 0.42, -0.24], [-0.41, 0.92, 0.04]);
+  reserveDecorVolume(P.turretG, [-0.30, 0.42, -0.02], [0.18, 0.68, 0.15]);
+  reserveDecorVolume(P.turretG, [0.39, 0.42, -0.94], [0.69, 0.75, -0.66]);
 
   P.decal('turret', 'number', num, 0.20, [0.92, 0.30, -0.48], Math.PI / 2);
   P.decal('turret', 'number', num, 0.20, [-0.92, 0.30, -0.48], -Math.PI / 2);
