@@ -400,3 +400,27 @@ the OWNER-CERTIFIED §B8 seat departure (min unchanged at that override).
 The post-warp re-anchor ("re-anchor from a fresh extract before any
 column chase", residual-1) now applies — extract regenerated on the
 warped bytes this batch.
+
+## 284 REDESIGN (Kevin 2026-12-13: "redesign the spa puma german tank"; lane puma-redesign-284)
+New builder `src/vehicles/profiles/spzPuma.ts` (`buildSpzPuma`); the 42manako-print build (`modern3.ts buildPuma`,
+`afvFamily.ts addPumaOraclePackage`) is deleted. The spec row (stats, armour envelope, dims, ring and gun pivots,
+crew boxes) is unchanged. Only `spz_puma` is redrawn: `puma_s1` has its own profile, and `kf41_lynx`, `griffin50mm`
+and `kurganets25` take only this id's spec as a structure frame.
+
+References: de/en Wikipedia "Schützenpanzer Puma", the Bundeswehr's equipment page, army-technology, the Diehl 2014
+MELLS release (via armyrecognition), tank-afv. Production vehicle, protection level C, 2015-2020 fit (no ERA, no cage).
+
+What the old build got wrong, and the fix:
+- Flat box hull, its full-height side modules ending in a vertical front: now one long shallow upper glacis
+  (15.6 deg from the roof break at z 1.20), with the flank armour's front raked down along it to the nose.
+- Turret symmetric about the gun: the body now stands left (+X) of the ring (x -0.56..0.96 turret-local), with the
+  MK30-2 on its right half near the hull centreline and the MG4 right of the gun ("double-asymmetrical").
+- PERI on a 0.8 m chimney mast: now a short armoured drum and the head on the roof (top 3.60 m, the height datum).
+- Smoke banks on the front corners: now 2 x 4 tubes on the turret rear corners.
+- Level C skirts stopping above the wheels, as eleven small boxes: now per side one deep upper flank panel
+  (x 1.66..1.88) over a ledge and four bolted skirt plates, hem at 0.58 m (about the upper quarter of each wheel
+  hidden), the flared outer face the 3.9 m width (the bow-corner pods that used to carry it are gone).
+- Cluttered rear deck (rack, jerry cans, bergen, tow cable): now the big troop roof hatch with its railing, rear
+  cameras and the ramp with its door and window.
+- Grille on the glacis right half and the driver's hatch front left, as before; spare links on the glacis removed.
+Running gear stations unchanged. Cost 82 -> 71 meshes, 40.8k -> 27.5k triangles (HIGH).

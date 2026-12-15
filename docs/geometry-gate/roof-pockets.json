@@ -210,7 +210,7 @@
   "sabra_mk2": {"turretRaisedCm2":0,"turretBaseCm2":1880,"hullCm2":0,"pockets":4,"geometry":{"hull":"c9a5a3154db25057","turret":"3604ed2d590d8f43","gun":"1ed4c507882a338a"}},
   "semel": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"3c4ab785baa85b01","turret":"d987cdd17b7bbdee","gun":"d7b86eb2a044109e"}},
   "shot_kal": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"377ce29bdb3d5efb","turret":"73223886f6819e3c","gun":"5a75deba097fcaa9"}},
-  "spz_puma": {"turretRaisedCm2":864,"turretBaseCm2":1224,"hullCm2":7152,"pockets":12,"geometry":{"hull":"34ce6ac55f0b6807","turret":"33e3d7d52bea4dd5","gun":"de2a10962cee378f"}},
+  "spz_puma": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"47346d05d009966f","turret":"cb1423f933370baf","gun":"f3056dd4e4096aee"}},
   "spz_wotan": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"a6902675191b3186","turret":"cd74cd9cb06cdcf3","gun":"3803479be5baae35"}},
   "stb1": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"8774c057c03b6499","turret":"764c1392cdf7913f","gun":"32b6f1c7c93ee088"}},
   "strv103a": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":1904,"pockets":2,"geometry":{"hull":"e2a7bddafe1949a9","turret":"e3b0c44298fc1c14","gun":"e3b0c44298fc1c14"}},

@@ -43,9 +43,6 @@ export const SPARE_TRACK_SEAT_PLAN: Readonly<Record<string, Readonly<Record<stri
     "merkava3d-basket-links@turret(-0.45,0.48,-2.78)": 1,
     "merkava3d-basket-links@turret(0.35,0.49,-2.70)": 1,
   },
-  "spz_puma": {
-    "fitting@hull(-0.72,1.79,2.30)": [-1.11831, 1.77062, 2.77705, 0.22242, -0.00052, 0.01438, 0.97484, 1],
-  },
   "strv105": {
     "strip@hull(-0.86,1.26,-3.76)": 45,
     "strip@hull(0.86,1.26,-3.76)": 46,

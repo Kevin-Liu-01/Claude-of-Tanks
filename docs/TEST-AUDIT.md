@@ -22,7 +22,7 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2746 | 1697.5 | 285.3 |
+| Before: every receipt (npm test without the tiers) | 2746 | 1697.4 | 285.3 |
 | After: the default tier | 2045 | 440.4 | 71.5 |
 
 Default tier: 25.9 % of the whole registry's CPU; 48.1 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 52.7 min pool, 18.6 min browser receipts.
@@ -620,7 +620,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/kurganetsBowStock.selftest.mjs` | 18 | MANUAL (tanks) | per-tank pin (kurganets25), 18 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/leclercXPortRoof.selftest.mjs` | 18 | MANUAL (tanks) | per-tank pin (leclerc_xlr), 18 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/mbt70Rh202.selftest.mjs` | 18 | MANUAL (tanks) | per-tank pin (mbt70), 18 s: MBT-70 roof weapon (owner markup 2026-10-14 on its M2-derived machine-gun body; coordinator ruling: the KPz 70 | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
-| `src/vehicles/profiles/modern3PrimaryStock.selftest.mjs` | 18 | MANUAL (tanks) | per-tank pin (xk2_black_panther, k2b, spz_puma), 18 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
+| `src/vehicles/profiles/modern3PrimaryStock.selftest.mjs` | 18 | MANUAL (tanks) | per-tank pin (xk2_black_panther, k2b), 18 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/t64RunningGearTurretCenter.selftest.mjs` | 18 | MANUAL (tanks) | per-tank pin (t72b3, t64bv1, t64bv_donbas), 18 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/t72JaguarRedesign.selftest.mjs` | 18 | MANUAL (tanks) | per-tank pin (t72m1_jaguar, t72b3, pl01), 18 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/t72MaterialLifetime.selftest.mjs` | 18 | MANUAL (tanks) | per-tank pin (t72b3m_2022), 18 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |

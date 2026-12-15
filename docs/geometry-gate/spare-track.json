@@ -2726,33 +2726,8 @@
    "hostSweep": []
   },
   "spz_puma": {
-   "inputHash": "445fe6a71b795a80",
-   "runs": [
-    {
-     "index": 0,
-     "site": "fitting:spareTrackLinks@buildPuma@modern3.ts",
-     "source": "fitting",
-     "frame": "hull",
-     "registered": false,
-     "classes": [],
-     "primary": "OK",
-     "why": {},
-     "notes": [
-      "carried on its rack"
-     ],
-     "measures": {
-      "support": 0.113,
-      "gap": 0.887,
-      "air": 0,
-      "hidden": 0,
-      "sunkMaxM": 0.013,
-      "sweepM": 0,
-      "traverseM": null,
-      "exposure": 1,
-      "host": "hull<buildPuma@modern3.ts:2241>"
-     }
-    }
-   ],
+   "inputHash": "2bf3d726d5826622",
+   "runs": [],
    "uncovered": [],
    "hostSweep": []
   },

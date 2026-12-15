@@ -87,12 +87,14 @@ for(const quality of ['high','low'])for(const id of ['xk2_black_panther','k2b'])
 }
 oldChin.dispose();
 
-for(const quality of ['high','low'])for(const id of ['spz_puma','k2b']) {
+// spz_puma left this loop in 284 (puma-redesign-284, Kevin 2026-12-13): its new builder (profiles/spzPuma.ts) has no bow
+// shoulder stock; the old ordering regression above keeps the corner datums as a KIT.slab fixture.
+for(const quality of ['high','low'])for(const id of ['k2b']) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
   const parts=[];
   const tank=createTank(id,null,{proceduralOnly:true,quality,geometryReceipt:true,batchStatic:false,camoSeed:4242,
     partCensus(bucket,g,source) {
-      if(source==='add'&&['puma-bow-shoulder','k2-turret-shell'].includes(g.userData.primaryStockRole))
+      if(source==='add'&&g.userData.primaryStockRole==='k2-turret-shell')
         parts.push(shellPart(g,{bucket,role:g.userData.primaryStockRole}));
     }});
   try {
@@ -117,14 +119,9 @@ for(const quality of ['high','low'])for(const id of ['spz_puma','k2b']) {
         return Math.abs(v-piece.volume)<1e-6&&Math.abs(both-v)<1e-6;}),`k2b/${quality}: every piece drawn is the hold's piece`);
       parts.splice(0,parts.length,...parts.filter(p=>!pieces.includes(p)),station);
     }
-    assert.equal(parts.length,id==='spz_puma'?2:12,`${id}/${quality}: all repaired native primary stock was built`);
+    assert.equal(parts.length,12,`${id}/${quality}: all repaired native primary stock was built`);
     for(const part of parts)assertClosedConvex(part,`${id}/${quality}/${part.role}`);
-    if(id==='spz_puma') {
-      assert.ok(mirroredSurfaceError(parts[0],parts[1]).maxM<1e-6,`${quality}: bow shoulder surfaces physically mirror`);
-      const right=parts.find(p=>p.bounds.min.x>0);
-      assert.deepEqual(right.vertices.map(p=>p.map(v=>Math.round(v*1e5)).join(',')).sort(),
-        pumaCorners.map(p=>p.map(v=>Math.round(v*1e5)).join(',')).sort(),`${quality}: all eight bow/fender outline datums retained`);
-    } else {
+    {
       for(const part of parts)assert.ok(mirroredSurfaceError(part,part).maxM<1e-6,`${id}/${quality}: entire station reflects with the same physical surface`);
       const front=parts.find(p=>Math.abs(p.bounds.max.z-2.45)<1e-5);
       assert.ok(front,`${id}: preserved front station`);
@@ -133,4 +130,4 @@ for(const quality of ['high','low'])for(const id of ['spz_puma','k2b']) {
     }
   }finally{tank.dispose();}
 }
-console.log('Modern3 native Puma bow, K2 chin and K2B shell: positive convex stock, manifold closure, mirrored surfaces and retained outlines pass HIGH/LOW');
+console.log('Modern3 old Puma bow slab ordering, K2 chin and K2B shell: positive convex stock, manifold closure, mirrored surfaces and retained outlines pass HIGH/LOW');

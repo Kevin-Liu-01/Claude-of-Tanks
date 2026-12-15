@@ -18,7 +18,6 @@ import {
   BRADLEY_GLACIS,
   BRADLEY_HULL,
   buildBradley,
-  buildPuma,
   bradleyFlankDressing,
 } from '../modern3.ts';
 import { BMP_HULL_OPTIONS, buildBmpBoatHull } from './bmpBoatHull.ts';
@@ -35,7 +34,6 @@ import { jerrycanParts } from '../accessoryKits.ts';
 import { buildTerminatorT90Station } from './bmptT90Station.ts';
 
 type Vec3Tuple = [number, number, number];
-type VehicleAssemblyOwner = 'hull' | 'turret';
 type EraPut = (...transform: number[]) => void;
 
 interface SideArmorOptions {
@@ -64,26 +62,6 @@ const nonUniformXform = KIT.xform as (
   scale: number | readonly number[],
 ) => THREE.BufferGeometry;
 
-function armorTile(
-  P: AfvBuilderPort,
-  owner: VehicleAssemblyOwner,
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  h: number,
-  d: number,
-  rotation: Vec3Tuple | null = null,
-  cap = true,
-): void {
-  const r = rotation || [0, 0, 0];
-  const body = owner === 'hull' ? 'hull' : 'turret';
-  const dark = owner === 'hull' ? 'hullDark' : 'turretDark';
-  P.add(body, KIT.box(w, h, d), x, y, z, r[0], r[1], r[2]);
-  if (cap) P.add(dark, KIT.box(w * 0.72, 0.016, Math.max(0.025, d * 0.08)),
-    x, y + h * 0.50 + 0.010, z + d * 0.22, r[0], r[1], r[2]);
-}
-
 function clearUpperStructure(P: AfvBuilderPort): void {
   P.clear('turret', 'turretDark', 'turretDetail', 'turretGlass', 'turretCloth',
     'turretExternalArmor', 'turretCupola', 'turretHatch', 'gun', 'gunDark', 'gunMount', 'gunMountDark');
@@ -98,18 +76,6 @@ function clearUpperStructure(P: AfvBuilderPort): void {
     if (!child.name.startsWith('rig_barrel_')) P.recoilG.remove(child);
   }
   delete P.turretG.userData.bradleyA2TurretClosureReceipt;
-}
-
-function radioPair(P: AfvBuilderPort, y: number, z: number, seed: number, spread = 0.92): void {
-  for (const side of [-1, 1]) {
-    P.add('turretDetail', KIT.cylY(0.032, 0.042, 0.060, 10), side * spread, y, z);
-    mount(P, 'turret', FITTINGS.antennaWhip({
-      mats: P.mats, h: side < 0 ? 0.72 : 0.60, r: 0.011,
-      rake: -side * 0.04, seed: seed + (side > 0 ? 1 : 0),
-    // Sink the fitting's own pot into the broad authored shoe so the whip
-    // remains one connected supported component in every yaw mask.
-    }), side * spread, y + 0.005, z);
-  }
 }
 
 function sideArmorCourse(P: AfvBuilderPort, o: SideArmorOptions = {}): void {
@@ -926,45 +892,6 @@ function buildUpior(P: AfvBuilderPort): void {
   buildUpiorUpgrade(P);
 }
 
-function addPumaOraclePackage(P: AfvBuilderPort): void {
-  // Level-C reactive side modules and the high RCT30 observation cadence.
-  sideArmorCourse(P, { x: 1.82, y: 1.52, h: 0.66, d: 0.70, count: 8,
-    front: 2.55, step: 0.77, rz: 0.010 });
-  for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
-    armorTile(P, 'hull', side * (0.28 + i * 0.32), 1.72, 2.52 - i * 0.10,
-      0.29, 0.11, 0.33, [-0.27, 0, 0], false);
-  }
-  // §5.248 spz_puma refresh rung 1 (restored-print re-baseline): the r-wave
-  // package seated these two fittings on AIR — the MG pot floated 0.18 over
-  // the raked wedge roof and the whip pair stood 0.3 m BEHIND the bustle
-  // rear face (the gate's floater scan flagged the whip island at every
-  // pose once the §5.249 print restore re-framed the render). Both re-seat
-  // on real surfaces: MG pot buried into the roof at its own z, whips onto
-  // the bustle roof plate (§B5 physical-seat law). 2026-10-14 (VH.14): the Puma carries its 30 mm, the coaxial MG4 and
-  // MELLS and no roof machine gun (roofWeaponPolicy.ts), so the roof MG3 pot is gone.
-  radioPair(P, 0.79, -1.20, 3710, 0.55);
-  // 2026-10-19 (owner float sweep): the sight stand hung 106-180 mm over the raked roof (106 mm to the MUSS head
-  // beside it) and its window 19 mm off the drum; the window now sits on the drum and the whole stand drops onto
-  // the roof, clear of that head.
-  P.snapGroup('puma-roof-sight', () => {
-    P.add('turret', KIT.box(0.28, 0.07, 0.28), 0.42, 0.90, -0.18);
-    P.add('turretDetail', KIT.cylY(0.12, 0.14, 0.32, 14), 0.42, 1.09, -0.18);
-    P.add('turretGlass', KIT.box(0.18, 0.12, 0.024), 0.42, 1.11, -0.042);
-  }, { mode: 'down', reachM: 0.22 });
-  P.topY = Math.max(P.topY || 0, 1.52);
-}
-
-function buildPumaOracle(P: AfvBuilderPort): void {
-  buildPuma(P);
-  // The native hull whip was authored exactly tangent to the deck. Bury its
-  // collar into the supporting shoe so mask-based attachment audits see the
-  // same continuous load path that is visible in the rendered vehicle.
-  for (const child of P.hullG.children) {
-    if (child.name === 'fitting_antennaWhip') child.position.y -= 0.04;
-  }
-  addPumaOraclePackage(P);
-}
-
 // =============================== BMPT T-90 ==================================
 // §5.363 OWNER ORDER (verbatim): "add a bmp terminator 2 where it has an even
 // crazier beefier two autocannon turret with even more equipment and
@@ -1019,6 +946,7 @@ function buildBMPTT90(P: AfvBuilderPort): void {
 }
 
 import { buildBMPTTerminator } from './bmptTerminator.ts';
+import { buildSpzPuma } from './spzPuma.ts';
 export const AFV_FAMILY_PROFILES = {
   bmp3_rok: { build: buildBMP3ROK },
   ua_m2a3_bradley: { build: buildUAM2A3 },
@@ -1026,7 +954,8 @@ export const AFV_FAMILY_PROFILES = {
   bwp1: { build: buildBWP1Variant },
   marder1a3: { build: buildMarder1A3 },
   m3a3_bradley: { build: buildM3A3 },
-  spz_puma: { build: buildPumaOracle },
+  // 284 (Kevin 2026-12-13: "redesign the spa puma"): profiles/spzPuma.ts
+  spz_puma: { build: buildSpzPuma },
   // §5.248 ground-up wave (print-measured, no donor geometry)
   bmp3: { build: buildBMP3 },
   upior: { build: buildUpior },
