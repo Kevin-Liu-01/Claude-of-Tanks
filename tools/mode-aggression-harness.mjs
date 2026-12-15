@@ -23,7 +23,8 @@
 // Commands
 //   node tools/mode-aggression-harness.mjs run --mode=frontline_assault --seed=3 [--engine=solo|authority] [--map=ID]
 //        [--capS=N] [--arrangement='{json}'] [--difficulty=normal] [--player=specId]          one JSON line on stdout
-//        [--pinRoster=FILE] (solo: the seed's deal as FILE pins it, tools/mode-aggression-rosters.json)
+//        [--pinRoster=FILE] (solo: the mode's deal for the seed as FILE pins it, tools/mode-aggression-rosters.json)
+//        [--dealOut=FILE] (solo: writes the deal the battle fielded, in the pin's record)
 //   node tools/mode-aggression-harness.mjs batch --modes=standard,frontline_assault,endless_horde,capture_the_flag,turbo_ball
 //        --seeds=1-8 --jobs=6 --out=DIR [--engine=solo] [--wallS=3600] [run options]       one capped child per run,
 //                                                                                       DIR/runs/<mode>.<seed>.json
@@ -640,14 +641,14 @@ const STAND_MIN_S = Number(arg('standMinS', STAND_MIN_TICKS * SIM_DT));
 // first, ends it 'unproven' with a PLANT line naming why. Refused with --standMinS=0.
 const PLANT_STAND_S = Number(arg('plantStand', 0));
 const PLANT_FROM_S = Number(arg('plantFromS', 20));
-// --pinRoster=FILE (268, item 10; Main: the receipt's Horde deals are pinned): the battle fields FILE's deal for its seed
-// as it was dealt where the paired ratchet was recorded (the participants in order, the allied seats, the nations
+// --pinRoster=FILE (268, item 10: the receipt's Horde deals; 285, Main: every mode's): the battle fields FILE's deal for
+// its mode and seed as it was dealt where that sweep was pinned (the participants in order, the allied seats, the nations
 // record), so a fleet addition re-deals nothing. Fails closed: a seed without a deal, or a pinned id the fleet no longer
 // has, ends the run by name before the world loads; a battle that fields anything else ends it after the setup.
 const pinFile = arg('pinRoster', null);
 const pinnedRoster = pinFile ? (() => {
   const pins = JSON.parse(readFileSync(pinFile, 'utf8'));
-  const deal = pins.mode === mode ? pins.deals?.[seed] : null;
+  const deal = pins.sweeps?.[mode]?.deals?.[seed] ?? null;
   if (!deal) throw new Error(`pinned roster ${pinFile}: no ${mode} deal for seed ${seed}`);
   for (const id of deal.tanks) {
     let known = false;
@@ -656,6 +657,10 @@ const pinnedRoster = pinFile ? (() => {
   }
   return deal;
 })() : null;
+// --dealOut=FILE (285): writes the deal this battle fielded, in the record --pinRoster reads, so a sweep is pinned from
+// the deals the tree actually dealt (tools/mode-aggression-rosters.json)
+const dealOut = arg('dealOut', null);
+if (dealOut && engine !== 'solo') throw new Error('--dealOut needs the solo engine');
 const plant = createPlant({ standS: PLANT_STAND_S, fromS: PLANT_FROM_S, minS: STAND_MIN_S });
 // --teamSurvival (Endless Horde only): every alpha seat reads as human while the mode controller steps, so the overrun
 // comes when the whole team is down instead of when the harness-driven player seat dies (a measurement shim, as the
@@ -674,6 +679,10 @@ let recorderErrors = 0;
 let adapter;
 if (engine === 'solo') {
   const { game, playerSpecId } = setupSolo({ mode, seed, mapId, arrangement, world, deferOpeningRoutes: false, pin: pinnedRoster });
+  if (dealOut) {
+    const allies = game.tanks.slice(1).filter((entity) => normTeam(entity.team) === 'alpha').map((entity) => entity.id);
+    writeFileSync(dealOut, `${JSON.stringify({ mapId: game.mapId, tanks: game.tanks.map((entity) => entity.specId), allies, teamNations: game.teamNations ?? null })}\n`);
+  }
   const bus = createBus((name, payload) => {
     try {
       if (name === 'shell:fired') recorded.push({ kind: 'fired', shooterId: payload.shooterId });
