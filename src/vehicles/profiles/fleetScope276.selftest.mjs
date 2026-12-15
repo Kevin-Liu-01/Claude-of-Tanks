@@ -252,17 +252,14 @@ const MOVED_ON_PURPOSE = Object.freeze({
   ztz85_iii: Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'gun-collar-fleet-280 (Main 2026-12-02): the gun cover runs round under its clamp band [build]',
-  }),  // south-africa-modern-285 (Main's ruling 2026-12-14): Kevin had the TTD's sprocket and idler raised (TTD_HULL, shared by
+  }),
+  // south-africa-modern-285 (Main's ruling 2026-12-14): Kevin had the TTD's sprocket and idler raised (TTD_HULL, shared by
   // ttd_120 and ttd_140; "new way is good"). Its build moves in the running gear only; the drawn track's ends rise, so its
-  // measured track cells follow and seatPlatesOnTrack moves the fingerprint of the plates seated on them.
+  // measured track cells follow and seatPlatesOnTrack moves the fingerprint of the plates seated on them. tier-pass-285:
+  // the TTD's lower front record (protection only; no plate moves).
   ttd: Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
-    why: "south-africa-modern-285: track cells and track plates follow the raised drawn track (Kevin, 'new way is good'); authored armor record identical; no hull, turret or module cell moves [armor, build, anatomy]",
-  }),
-  // tier-pass-285: the TTD's lower front record (protection only; no plate moves, its build and anatomy hold)
-  ttd: Object.freeze({
-    kinds: Object.freeze(['armor']),
-    why: 'tier-pass-285 (Kevin 2026-12-14 via Main: "Fix the record"): lower_front 140/180 -> 450/650 mm KE/CE [armor]',
+    why: "south-africa-modern-285: track cells and track plates follow the raised drawn track (Kevin, 'new way is good'), no hull, turret or module cell moves; tier-pass-285 (Kevin 2026-12-14 via Main: \"Fix the record\"): lower_front 140/180 -> 450/650 mm KE/CE [armor, build, anatomy]",
   }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);

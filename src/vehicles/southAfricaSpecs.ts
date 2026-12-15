@@ -123,13 +123,15 @@ olifant_mk1b.visual = {
 // each plate's protection carried by name onto the surface that now carries it. tier-pass-285 (Kevin 12-14, "Fix the
 // record"): the lower front carries the glacis's 450/650 mm; its 140/180 left the 600 mm plate under the glacis, which
 // the laid range strikes, at an APC's front.
-const ttd = southAfrican('ttd', 'olifant_mk2', 'Olifant TTD', 'modern');
-ttd.armor = ttdArmor({
+// The TTD's record, one copy: the ttd, ttd_120 and ttd_140 read it (the 140 spreads its own cheek, mantlet and sides over it).
+const TTD_PROTECTION = {
   upper_glacis: [45, 450, 650], lower_front: [600, 450, 650], hull_side: [40, 70, 90], skirt_heavy: [110, 160, 450],
   skirt_rear: [10, 45, 45], track: [25, 25, 25], hull_rear: [40, 45, 45], hull_roof: [40, 40, 40],
   turret_cheek: [700, 520, 740], mantlet: [350, 400, 560], turret_side: [320, 210, 300], turret_rear: [80, 45, 45],
   turret_roof: [45, 40, 40], turret_sight_recess: [250, 300, 350], turret_wedge: [90, 220, 750],
-});
+} as const;
+const ttd = southAfrican('ttd', 'olifant_mk2', 'Olifant TTD', 'modern');
+ttd.armor = ttdArmor(TTD_PROTECTION);
 Object.assign(ttd, { hp: 2200, weightTons: 58.3, enginePowerHp: 1234, topSpeedKmh: 71, reverseSpeedKmh: 30,
   hullTraverseDegS: 32, turretTraverseDegS: 36, gunPitchDegS: 32, gunElevationDeg: 20, gunDepressionDeg: 10,
   terrainResistance: { hard: 0.7, medium: 0.8, soft: 1.5 } });
@@ -157,12 +159,6 @@ ttd.visual = {
 // length, the weight and the rounds are assumed at the fleet's 120 mm footing for its tier. The 140 is paper: the GT6's
 // planned modular step to 140 mm (Wikipedia, Loggim); its autoloader, three-man crew, add-on modules, weight and rounds
 // are assumed, the rounds at a 140 mm premium over the tier's 120 mm guns.
-const TTD_PROTECTION = {
-  upper_glacis: [45, 450, 650], lower_front: [600, 140, 180], hull_side: [40, 70, 90], skirt_heavy: [110, 160, 450],
-  skirt_rear: [10, 45, 45], track: [25, 25, 25], hull_rear: [40, 45, 45], hull_roof: [40, 40, 40],
-  turret_cheek: [700, 520, 740], mantlet: [350, 400, 560], turret_side: [320, 210, 300], turret_rear: [80, 45, 45],
-  turret_roof: [45, 40, 40], turret_sight_recess: [250, 300, 350], turret_wedge: [90, 220, 750],
-} as const;
 const ttdMark = (id: 'ttd_120' | 'ttd_140', name: string) => {
   const spec = southAfrican(id, 'olifant_mk2', name, 'modern');
   Object.assign(spec, { hullTraverseDegS: 32, turretTraverseDegS: 36, gunPitchDegS: 32, gunElevationDeg: 20, gunDepressionDeg: 10,
