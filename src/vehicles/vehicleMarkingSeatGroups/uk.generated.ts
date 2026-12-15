@@ -12,10 +12,10 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
       {
         "kind": "insignia",
         "parent": "hull",
-        "size": 0.24,
+        "size": 0.2112,
         "pos": [
-          1.6527,
-          1.3650477,
+          1.656,
+          1.5431428,
           -0.6372299
         ],
         "quaternion": [
@@ -85,9 +85,9 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "parent": "hull",
         "size": 0.22,
         "pos": [
-          -1.6527,
-          1.340416,
-          -0.7046599
+          -1.6615001,
+          1.1623209,
+          -0.3675099
         ],
         "quaternion": [
           0,
@@ -100,7 +100,7 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "visibilitySamples": 9,
         "visibilityClearSamples": 9,
         "visibilityRatio": 1,
-        "maximumSurfaceErrorM": 0
+        "maximumSurfaceErrorM": 0.0055001
       },
       {
         "kind": "designation",

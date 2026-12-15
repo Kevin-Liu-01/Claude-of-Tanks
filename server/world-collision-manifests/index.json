@@ -146,7 +146,7 @@
     },
     "polders": {
       "bytes": 1503047,
-      "sha256": "f484b2d9d239fa4a28f0252983ab2cb77109f3b6dd8594bd20c76c9035ab2aeb",
+      "sha256": "967a48ba605e52f02d6ab14b6506650541a3f5af68ac601c01a0b065841e1e83",
       "obstacles": 4253,
       "colliders": 4926,
       "concealers": 3393
@@ -380,7 +380,7 @@
       },
       "polders": {
         "bytes": 1658120,
-        "sha256": "ce25b02eb3512fc5fce83ff9eb4469e9256274dac63e51c4c3cb5f4fd904d63b",
+        "sha256": "87a1843a6584e401f341c7b31dafb1bb185206c33b2485a67274dff80a7cc194",
         "obstacles": 4554,
         "colliders": 5135,
         "concealers": 3562

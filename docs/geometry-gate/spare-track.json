@@ -891,7 +891,7 @@
    "hostSweep": []
   },
   "fv510": {
-   "inputHash": "0e74e94a0c5862dd",
+   "inputHash": "a161533beb32cc11",
    "runs": [
     {
      "index": 0,
@@ -902,19 +902,17 @@
      "classes": [],
      "primary": "OK",
      "why": {},
-     "notes": [
-      "carried on its rack"
-     ],
+     "notes": [],
      "measures": {
-      "support": 0.193,
-      "gap": 0.807,
-      "air": 0,
+      "support": 0.935,
+      "gap": 0.033,
+      "air": 0.033,
       "hidden": 0,
-      "sunkMaxM": 0.021,
+      "sunkMaxM": 0,
       "sweepM": 0,
       "traverseM": null,
-      "exposure": 0.978,
-      "host": "hull<loftBand@profiles/uk.ts:356>"
+      "exposure": 0.956,
+      "host": "hull<loftBand@profiles/uk.ts:364>"
      }
     }
    ],
@@ -922,7 +920,7 @@
    "hostSweep": []
   },
   "fv510_milan": {
-   "inputHash": "8b9caafb37a489b6",
+   "inputHash": "7cb17918d6a163f9",
    "runs": [
     {
      "index": 0,
@@ -937,15 +935,15 @@
       "carried on its rack"
      ],
      "measures": {
-      "support": 0.209,
-      "gap": 0.791,
+      "support": 0.201,
+      "gap": 0.799,
       "air": 0,
       "hidden": 0,
       "sunkMaxM": 0.021,
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.956,
-      "host": "hull<fv510MilanBuild@profiles/uk.ts:1546>"
+      "host": "hull<fv510MilanBuild@profiles/uk.ts:1537>"
      }
     }
    ],
@@ -4491,7 +4489,7 @@
    "hostSweep": []
   },
   "warrior_tes_h": {
-   "inputHash": "ecbfa44b2d037d57",
+   "inputHash": "a96a59e24c55f7e8",
    "runs": [],
    "uncovered": [],
    "hostSweep": []

@@ -624,7 +624,7 @@
       }
     ]
   },
-  "geometryHash": "7320e2b2",
+  "geometryHash": "e5e6e204",
   "metadataHash": "a9e870fa",
   "presentationAnchor": {
     "xM": -0.0088,
@@ -652,9 +652,9 @@
       "armorPaint": 8,
       "opticGlass": 2,
       "hullRubber": 1,
-      "gunmetal": 7,
+      "gunmetal": 9,
       "unclassified": 19,
-      "gearShadow": 1
+      "gearShadow": 2
     }
   },
   "muzzleBore": {
@@ -681,39 +681,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36528,
-      "sha256": "7b27fb167d1677b7fd1a942567c831761dcb2a397af862d4b11db5739eae402c"
+      "bytes": 36834,
+      "sha256": "713551a0ca4f3683f089e67fb14f6db3cc6d80c3ca46c0756d55934b0c4a8865"
     },
     "modulesSide": {
       "file": "warrior_tes_h_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35700,
-      "sha256": "1e3cbbd1d10c97fa9236ad49aa07418f48d0cc6b51d40509277916df22ff86aa"
+      "bytes": 36152,
+      "sha256": "c7fccab5ab5086a6316655f62ea70d59c248879b32a76753bddfa66204730782"
     },
     "crewSide": {
       "file": "warrior_tes_h_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33124,
-      "sha256": "18373d969022e43a9d150735d47f497c75f0b30ad88e312f9f68ec5b9bf1b88b"
+      "bytes": 33346,
+      "sha256": "cd491d37286086e9c9dc4620404f4f16bf7db979bffcdfa460a2ba2e822139e7"
     },
     "angle": {
       "file": "warrior_tes_h_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28274,
-      "sha256": "c6bceae955bb506576dea130ea031e748d76d120a849ce06e1f23cd954e910e9",
+      "bytes": 28416,
+      "sha256": "06001c4ffeda9b2f69a168179758b0fa2ad284137327b246e6f60cea98dcfc39",
       "thumbnail": {
         "file": "thumbs/warrior_tes_h_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10860,
-        "sha256": "29490bd77f53fabfbc3445f53795a6b47978ab4159adbb36a4cc51725c854ed9",
+        "bytes": 10800,
+        "sha256": "4b0b0d166ae9a927fe1be049d77984e0b0d54a4eceed2d1e3658811dc3e7e13f",
         "frame": [28,107,225,248]
       }
     },
@@ -722,16 +722,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21384,
-      "sha256": "aa432504e7a74fc706b530daaf74eb6db5e7980cd0129c37746b60099be05840"
+      "bytes": 21564,
+      "sha256": "3ea2763e26cccac3c9de780bf3af271179084af2e7f5254de1d41e1b142a7dff"
     },
     "side": {
       "file": "warrior_tes_h_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13680,
-      "sha256": "d46307bbfb67d257099c82be13abe303ec7e94bac4f6712f84e70d201762d733"
+      "bytes": 13790,
+      "sha256": "a943f26e22e121938ef02f1647b1c0675dd6e8d8d1dca201f700d385500df217"
     },
     "topSilhouette": {
       "file": "warrior_tes_h_top_silhouette.png",
@@ -746,8 +746,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5648,
-      "sha256": "eecb37788fcfd93ad3b25969431d523b23a5ec7064047714ed43cf319294d0bf"
+      "bytes": 5771,
+      "sha256": "57311602b7dd48b49a22dc4e036da47937b6f3e8e80477a36ebee11ec13f2ba5"
     },
     "markings": {
       "file": "warrior_tes_h_markings.png",

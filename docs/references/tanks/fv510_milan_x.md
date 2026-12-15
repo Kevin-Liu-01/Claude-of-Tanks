@@ -318,3 +318,15 @@ Focused fixture `src/vehicles/profiles/warriorRearFenderSeating.selftest.mjs` pa
 Profile freeze: `68b554e888ce2dd291ea1ee922fe81da13207afbb46db473759bd50da64eab3b`; focused fixture: `1e849132a36bc50d7d895fc4ccc97fc9218b951b622fb5c0ce07628871797fd8`. Authenticated original profile is retained privately with SHA256 `1c7d129a1fd8651e421cffad8d49ab76bb25b02f8da053a86a326cb6566b6d20`. Native replay confirms unchanged raw attributes, transforms and materials outside the two changed merged hull/rubber buckets, except two HIGH derived marking transforms that the existing seat solver reseats after the hull changes; those marking attributes/materials stay exact. LOW has no other visible changes. New official marking seats, actual fills, assets and final visual/gate receipts must follow this freeze. Earlier images are historical; raw-source detached-part and stand-off-gap conflicts remain unwaived.
 
 Private source calipers, before/after full-scene rays, focused test log and explicit per-marking differences are under `.qa-dev/tank-run/warrior-mudguard-seat/`; `freeze.json` records the exact source/profile/core/material identities. No gate threshold, oracle, source omission or camera was changed.
+
+## RARDEN gun assembly, warrior-redesign-284 (2026-12-14)
+Kevin (12-14): "for the warrior tesh it needs an actual gun assembly instead of a literal cube", then "make actual gun
+assemblies". The block mantlet (0.46 x 0.39 x 0.52 m) and plain pipe with a dark end cap are replaced by a mounted L21
+RARDEN in `rardenGun` (`profiles/fv510MilanX.ts`): a bolted shield plate against the turret face, the cradle housing with
+lid and lifting eyes, trunnion bosses and caps, a bolted front bearing and seal ring, the recoiling sleeve (from inside
+the bearing) with two bands and a taper collar, a stepped tube, a perforated flash hider (1.98..2.33) with four dark vent
+rings, a slotted tip collar and an open bore (`muzzleBore`); the coaxial chain gun rides the mantlet on the gun's left
+(receiver, bracket, jacket, barrel, flash hider, ejection chute) and elevates with it. The gun pivot, the muzzle (Z 2.3793
+in the gun frame, 3.0793 m in the vehicle), the spec and the hull, turret and running gear (digests identical to base) did
+not move. `sourceStudyGunCradles.selftest.mjs` re-pins its TES(H) witness to the bearing face (0.27), the receiving
+section to 0.22 and the coax flash hider as dark mount stock.

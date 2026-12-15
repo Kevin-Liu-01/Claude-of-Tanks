@@ -285,6 +285,21 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'puma-redesign-284 (Kevin 2026-12-13): the redesigned Puma, level C hull and a shaped turret, spec unchanged [armor, build, anatomy]',
   }),
+  // warrior-redesign-284 (Kevin 12-13 "redesign the ... old warrior ifvs"; 12-14 "the warriors have really cool
+  // sideskirts and texture layers that our warrior tesh has ... however for the warrior tesh it needs an actual gun
+  // assembly instead of a literal cube", "make actual gun assemblies"): the FV510 and MILAN hang a corrugated armour band
+  // over a narrower hull wall (slat cage / Granby panels under it), so their hull plates, build and anatomy move; the
+  // TES(H) moves only its gun group (hull, turret and running-gear digests held). These rows replace the ids' earlier rows
+  // and keep the kinds those named (slab-mirror-279 [build, anatomy]; hull-plates-fit-277 [armor]). Kinds measured by this
+  // receipt on the lane's regenerated tree.
+  ...Object.fromEntries(['fv510', 'fv510_milan'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'warrior-redesign-284: corrugated side band on a narrower hull wall, slat cage / Granby panels, mounted RARDEN [armor, build, anatomy]; slab-mirror-279 [build, anatomy]',
+  })])),
+  warrior_tes_h: Object.freeze({
+    kinds: Object.freeze(['armor', 'build']),
+    why: 'warrior-redesign-284: the mounted RARDEN replaces the block gun [build]; hull-plates-fit-277: its track pair seated on the drawn track [armor]',
+  }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
