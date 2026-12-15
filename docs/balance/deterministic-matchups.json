@@ -5402,8 +5402,8 @@
       "id": "puma-tier8-peer",
       "purpose": "Tier IV Puma against a Tier III IFV (no Tier IV IFV duels inside the band)",
       "band": [
-        1,
-        1
+        0.917,
+        0.917
       ],
       "aId": "spz_puma",
       "bId": "bmp3_rok",

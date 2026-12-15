@@ -1,10 +1,10 @@
 // ifv-balance-286 (Kevin 12-14, "Yes, fire like bots"): the shell-slot probe's rules moved out of the controller into
-// pure exports (ai.ts penGateRatio, probeCandidateScore, heSurfaceBurst, probeReadsSlot, probeStopsOnSlotZero,
+// pure exports (botProbeRules.ts penGateRatio, probeCandidateScore, heSurfaceBurst, probeReadsSlot, probeStopsOnSlotZero,
 // chooseProbedShellSlot) that the controller and the balance range both call. Bots' behaviour must not change: a frozen
 // copy of the inline code they replaced (as at ca619babf7) is the oracle, and every probe pass of a fixed set (a grid of
 // edges plus seeded draws) must choose the same slot, gate and HE fallback through the exports as through the oracle.
-// Main 12-14 (R1): the probe's zones went the same way (ai.ts probeZoneSet, probeLateralAxis, probeZonePoint,
-// probeZoneRay; the balance range reads the normal set). A frozen copy of the inline zone code must give the same zones,
+// Main 12-14 (R1): the probe's zones went the same way (ai.ts probeZoneSet; botProbeRules.ts probeLateralAxis,
+// probeZonePoint, probeZoneRay; the balance range reads the normal set). A frozen copy of the inline zone code must give the same zones,
 // points, sight lines and distances, bit for bit, over a grid of hulls and poses; a zone moved 0.01 must be caught.
 // The probe passes' control is the oracle with one constant perturbed (the per-slot step 0.08 -> 0.09, the HE worth 80 -> 79): the
 // same comparison must catch each.
@@ -21,14 +21,14 @@ import {
   probeStopsOnSlotZero,
   probeZonePoint,
   probeZoneRay,
-  probeZoneSet,
-} from './ai.ts';
+} from '../sim/botProbeRules.ts';
+import { probeZoneSet } from './ai.ts';
 import { isHeClass } from '../sim/damage.ts';
 import * as detMath from '../sim/detMath.ts';
 import '../vehicles/fleetFactory.ts';
 import { TANK_SPECS } from '../vehicles/specs.ts';
 
-// ---- the oracle: the inline code as it stood before the extraction (constants copied from ai.ts) ----
+// ---- the oracle: the inline code as it stood before the extraction (constants copied from ai.ts, now in botProbeRules.ts) ----
 function oracle({ slotStep = 0.08, heWorthHp = 80 } = {}) {
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const penGate = (distance) => {

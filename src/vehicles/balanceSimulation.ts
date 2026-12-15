@@ -12,8 +12,8 @@ import {
   type AuthoritativeWorldCollision,
 } from '../sim/authoritativeMatch.ts';
 import type { HeightField } from '../world/terrain.ts';
+import { chooseAiSupportActionBits, probeZoneSet } from '../game/ai.ts';
 import {
-  chooseAiSupportActionBits,
   chooseProbedShellSlot,
   EYE_FRAC,
   findHeShellSlot,
@@ -25,8 +25,7 @@ import {
   probeStopsOnSlotZero,
   probeZonePoint,
   probeZoneRay,
-  probeZoneSet,
-} from '../game/ai.ts';
+} from '../sim/botProbeRules.ts';
 import { queryAimArmor, tankPoseFromState } from '../sim/armor.ts';
 import * as detMath from '../sim/detMath.ts';
 import { estimatePenRatio, isHeClass } from '../sim/damage.ts';

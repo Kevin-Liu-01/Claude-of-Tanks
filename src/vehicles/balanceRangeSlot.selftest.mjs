@@ -1,6 +1,6 @@
 // ifv-balance-286 (Kevin 12-14, "Yes, fire like bots"): the balance range fires the slot a bot's probe would
-// (balanceSimulation.ts rangeShellSlot, built on ai.ts's own probe rules; aiProbeSlot.selftest.mjs holds those to the
-// bots' inline code). Until 286 it fired slot 0 whatever it was, so an IFV met an MBT with its 35 mm cannon and never its
+// (balanceSimulation.ts rangeShellSlot, built on the bots' own probe rules in sim/botProbeRules.ts; aiProbeSlot.selftest.mjs
+// holds those to the bots' inline code). Until 286 it fired slot 0 whatever it was, so an IFV met an MBT with its 35 mm cannon and never its
 // missile. On fixed pairs and seeds: the Raiju fires its missile at the PL-01's front, where its cannon cannot get
 // through, and mostly its cannon at a thin M113 FSV. The control fixes the Raiju's slot at 0 (the range
 // before 286, which stays reachable through aShellSlot): it must never fire the missile.
@@ -36,7 +36,7 @@ const onMbt = raijuHitsBySlot(MBT);
 assert.ok(onMbt.bySlot[MISSILE] >= 3, `the range fires the Raiju's missile at the PL-01's front: ${JSON.stringify(onMbt.bySlot)}`);
 
 const onThin = raijuHitsBySlot(THIN);
-// a bot fires a ready missile while its cannon reloads, and its cannon while the missile reloads (ai.ts probeReadsSlot),
+// a bot fires a ready missile while its cannon reloads, and its cannon while the missile reloads (sim/botProbeRules.ts probeReadsSlot),
 // so both targets draw both rounds in a duel; the cannon carries the duel on the thin one
 assert.ok(onThin.bySlot[0] >= 2 * onThin.bySlot[MISSILE],
   `the range fires the Raiju's cannon first at a thin M113: ${JSON.stringify(onThin.bySlot)}`);
