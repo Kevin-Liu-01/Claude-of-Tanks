@@ -312,7 +312,7 @@
   "ua_m2a3_bradley": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"cebb2806018c2f5b","turret":"849827d174452fe9","gun":"bded89041b58e41a"}},
   "ua_t80bv": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"afe65932742580de","turret":"72458254b84478b2","gun":"c6b086a823fbffcb"}},
   "udes03": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":224,"pockets":2,"geometry":{"hull":"55e665866f70410f","turret":"e3b0c44298fc1c14","gun":"e3b0c44298fc1c14"}},
-  "upior": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":180,"pockets":1,"geometry":{"hull":"ce478e16050973f7","turret":"0c3bc954bd6a2ae1","gun":"51286d215d5e7922"}},
+  "upior": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"31874b8230e34aac","turret":"4b0b901f55b9238e","gun":"5d4ff2cb7052c7ce"}},
   "vickers_mk1": {"turretRaisedCm2":0,"turretBaseCm2":1196,"hullCm2":2288,"pockets":3,"geometry":{"hull":"e542d6b30e42face","turret":"77ae4bd85d9b01cf","gun":"a5267ae9d605d9bf"},"real":{"reason":"true stowage recess: the turret rear bins overhang the engine deck","ruled":"Main 2026-11-26 (turret-foot-seat-279)","still":"docs/qa/roof-pocket-real-279/vickers_mk1.jpg"}},
   "vt4a1": {"turretRaisedCm2":512,"turretBaseCm2":4216,"hullCm2":744,"pockets":13,"geometry":{"hull":"32b50c91fcfa9045","turret":"149ff8cb8951fe00","gun":"69447aa46440a991"}},
   "vt4a1_baihu": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":744,"pockets":2,"geometry":{"hull":"a6f6ae6833fc7e36","turret":"33638f38226e4a26","gun":"9c622e0b1e84b3b0"}},

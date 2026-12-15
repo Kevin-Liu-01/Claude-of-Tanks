@@ -570,15 +570,15 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "parent": "hull",
         "size": 0.22,
         "pos": [
-          1.1414462,
-          1.6281402,
+          1.3687088,
+          1.8049923,
           0.45199
         ],
         "quaternion": [
-          -0.456181,
-          0.5402767,
-          0.456181,
-          0.5402767
+          -0.209327,
+          0.6754126,
+          0.209327,
+          0.6754126
         ],
         "surfaceMesh": "hull",
         "anchorProfile": "upior",
@@ -592,15 +592,15 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "parent": "hull",
         "size": 0.22,
         "pos": [
-          1.1414462,
-          1.6281402,
-          -1.34497
+          1.3687088,
+          1.8049923,
+          -1.6970378
         ],
         "quaternion": [
-          -0.456181,
-          0.5402767,
-          0.456181,
-          0.5402767
+          -0.209327,
+          0.6754126,
+          0.209327,
+          0.6754126
         ],
         "surfaceMesh": "hull",
         "anchorProfile": "upior",

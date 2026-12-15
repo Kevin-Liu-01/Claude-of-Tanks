@@ -490,6 +490,7 @@ export const STATION_KEYS: Readonly<Record<string, readonly FleetWeaponKey[]>> =
   ua_m1a2_abrams: ['12.7/belt', '7.62/belt'],
   ua_t80bv: ['12.7/belt'],
   udes03: ['7.62/belt'],
+  upior: ['12.7/belt'],
   vickers_mk1: ['7.62/belt'],
   vt4a1: ['12.7/belt'],
   vt4a1_baihu: ['12.7/belt'],

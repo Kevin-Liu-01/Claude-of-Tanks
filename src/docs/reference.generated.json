@@ -4049,7 +4049,7 @@
       "view": 465,
       "smoke": 6,
       "lights": true,
-      "roofGun": false,
+      "roofGun": true,
       "missile": true,
       "suspension": false
     },

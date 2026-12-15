@@ -12,7 +12,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | `100/unitary_brass` | 100 mm D-10T2S (T-55A) and the Type 59's 100 mm | rifled | long (L/53.5) | none | unitary_brass | manual | `gun_100_close` / `gun_100_own` / `gun_100_interior` / `gun_100_far` | 2 |
 | `100lp/unitary_brass` | 100 mm 2A70 low-pressure gun-launcher (BMP-3) | rifled | short, low pressure | none | unitary_brass | ifv_autoloader | `gun_100lp_close` / `gun_100lp_own` / `gun_100lp_interior` / `gun_100lp_far` | 2 |
 | `105/unitary_brass` | L7/M68 family, CN-105-F1, kan m/59 and the Strv 103's L/62, Type 74, the ZTZ-20/100 105 mm | rifled | long (L/51–L/62) | none | unitary_brass | manual | `gun_105_close` / `gun_105_own` / `gun_105_interior` / `gun_105_far` | 43 |
-| `12.7/belt` | M2HB, NSVT, Kord, DShK, QJC-88, WKM-B, K6 (roof and remote stations); the Ares APC's L111A1 | rifled | long | flash_hider | belt | autocannon | `mg_heavy_close` / `mg_heavy_own` / `mg_heavy_interior` / `mg_heavy_far` | 148 |
+| `12.7/belt` | M2HB, NSVT, Kord, DShK, QJC-88, WKM-B, K6 (roof and remote stations); the Ares APC's L111A1 | rifled | long | flash_hider | belt | autocannon | `mg_heavy_close` / `mg_heavy_own` / `mg_heavy_interior` / `mg_heavy_far` | 149 |
 | `120/combustible` | Rh-120 L/44 and L/55, M256, CN120-26, Type 90/10, K2 CN08, OTO 120/44, MG251/253, the Osório's 120 mm | smoothbore | long (L/44–L/55) | none | combustible | manual | `gun_120_close` / `gun_120_own` / `gun_120_interior` / `gun_120_far` | 86 |
 | `120/separate_bag` | L11 and L30 rifled (Chieftain, Challenger 1 and 2) | rifled | long (L/55) | none | separate_bag | manual | `gun_120r_close` / `gun_120r_own` / `gun_120r_interior` / `gun_120r_far` | 13 |
 | `125/two_piece` | 2A46M family and 2A82 (T-64, T-72, T-80, T-84, T-90, T-14, PT-91, Type 96/99, VT4) | smoothbore | long (L/48–L/56) | none | two_piece | manual | `gun_125_close` / `gun_125_own` / `gun_125_interior` / `gun_125_far` | 76 |
@@ -344,7 +344,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | M2A3 Bradley (Ukraine) (`ua_m2a3_bradley`) | 25 mm | `guided/missile`: BGM-71E TOW-2A<br>`25/belt`: M919 APFSDS-T, M792 HEI-T | manual | no | — |
 | T-80BV (Ukraine) (`ua_t80bv`) | 125 mm | `125/two_piece`: 3BM46 Svinets, 3BK29M HEAT, 3OF26 HE-Frag | basket_mz | no | 12.7 mm `12.7/belt` |
 | UDES 03 (`udes03`) | 105 mm | `105/unitary_brass`: 10,5 cm kan m/59 APDS, 10,5 cm kan m/59 HEAT, 10,5 cm kan m/59 HE | fixed_ram | no | 7.62 mm `7.62/belt` |
-| Upiór IFV (`upior`) | 30 mm | `guided/missile`: Spike-LR<br>`30/belt`: 3UBR11 APFSDS-T, 3UOF8 HE-I | manual | no | — |
+| Upiór IFV (`upior`) | 30 mm | `guided/missile`: Spike-LR<br>`30/belt`: 3UBR11 APFSDS-T, 3UOF8 HE-I | manual | no | 12.7 mm `12.7/belt` |
 | Vickers MBT Mk 1 (`vickers_mk1`) | 105 mm | `105/unitary_brass`: L23A1 APFSDS, L31A7 HESH, L34 WP Smoke | manual | no | 7.62 mm `7.62/belt` |
 | VT-4A1 (`vt4a1`) | 125 mm | `125/two_piece`: BTA4 APFSDS, BK-125 HEAT-MP, DTB-125 HE | bustle | no | 12.7 mm `12.7/belt` |
 | VT-4A1 Baihu (`vt4a1_baihu`) | 125 mm | `125/two_piece`: BTA4 APFSDS, BK-125 HEAT-MP, DTB-125 HE | carousel_az | no | 12.7 mm `12.7/belt` |

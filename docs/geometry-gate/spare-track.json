@@ -149,7 +149,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.922,
-      "host": "hull<buildHullBody@france.ts:223>"
+      "host": "hull<buildHullBody@france.ts:222>"
      }
     },
     {
@@ -171,7 +171,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.59,
-      "host": "hull<buildSkirts@france.ts:330>"
+      "host": "hull<buildSkirts@france.ts:329>"
      }
     }
    ],
@@ -230,7 +230,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.932,
-      "host": "hull<buildBMP3Hull@profiles/afvFamily.ts:553>"
+      "host": "hull<buildBMP3Hull@profiles/afvFamily.ts:519>"
      }
     }
    ],
@@ -259,7 +259,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.932,
-      "host": "hull<buildBMP3Hull@profiles/afvFamily.ts:553>"
+      "host": "hull<buildBMP3Hull@profiles/afvFamily.ts:519>"
      }
     }
    ],
@@ -994,7 +994,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.956,
-      "host": "hull<buildType89Hull@modern3.ts:2694>"
+      "host": "hull<buildType89Hull@modern3.ts:2243>"
      }
     }
    ],
@@ -1111,7 +1111,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.933,
-      "host": "hull<buildK1A1Hull@modern3.ts:1254>"
+      "host": "hull<buildK1A1Hull@modern3.ts:1253>"
      }
     }
    ],
@@ -1954,7 +1954,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.966,
-      "host": "hull<addBradleyBowKit@modern3.ts:2014>"
+      "host": "hull<addBradleyBowKit@modern3.ts:2013>"
      }
     }
    ],
@@ -1983,7 +1983,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.966,
-      "host": "hull<addBradleyBowKit@modern3.ts:2014>"
+      "host": "hull<addBradleyBowKit@modern3.ts:2013>"
      }
     }
    ],
@@ -2014,7 +2014,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.978,
-      "host": "hull<addBradleyBowKit@modern3.ts:2014>"
+      "host": "hull<addBradleyBowKit@modern3.ts:2013>"
      }
     },
     {
@@ -2036,7 +2036,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.865,
-      "host": "hull<addBradleyHullCore@modern3.ts:1528>"
+      "host": "hull<addBradleyHullCore@modern3.ts:1527>"
      }
     }
    ],
@@ -2155,7 +2155,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.966,
-      "host": "hull<addBradleyBowKit@modern3.ts:2014>"
+      "host": "hull<addBradleyBowKit@modern3.ts:2013>"
      }
     }
    ],
@@ -4358,7 +4358,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.944,
-      "host": "hull<addUkrainianBradleyPackage@profiles/afvFamily.ts:193>"
+      "host": "hull<addUkrainianBradleyPackage@profiles/afvFamily.ts:159>"
      }
     },
     {
@@ -4380,7 +4380,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.843,
-      "host": "hull<addBradleyHullCore@modern3.ts:1528>"
+      "host": "hull<addBradleyHullCore@modern3.ts:1527>"
      }
     },
     {
@@ -4402,7 +4402,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.865,
-      "host": "hull<addBradleyHullCore@modern3.ts:1528>"
+      "host": "hull<addBradleyHullCore@modern3.ts:1527>"
      }
     },
     {
@@ -4424,7 +4424,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.944,
-      "host": "hull<addUkrainianBradleyPackage@profiles/afvFamily.ts:193>"
+      "host": "hull<addUkrainianBradleyPackage@profiles/afvFamily.ts:159>"
      }
     }
    ],
@@ -4444,11 +4444,11 @@
    "hostSweep": []
   },
   "upior": {
-   "inputHash": "076abfeeebc88524",
+   "inputHash": "036ebc3db8db0837",
    "runs": [
     {
      "index": 0,
-     "site": "fitting:spareTrackLinks@buildUpior@profiles/afvFamily.ts",
+     "site": "fitting:spareTrackLinks@buildUpiorHull@profiles/upiorHull.ts",
      "source": "fitting",
      "frame": "hull",
      "registered": false,
@@ -4457,15 +4457,15 @@
      "why": {},
      "notes": [],
      "measures": {
-      "support": 0.633,
-      "gap": 0.367,
+      "support": 1,
+      "gap": 0,
       "air": 0,
-      "hidden": 0,
-      "sunkMaxM": 0,
+      "hidden": 0.011,
+      "sunkMaxM": 0.024,
       "sweepM": 0,
       "traverseM": null,
-      "exposure": 1,
-      "host": "hull<Proxy.add<-buildUpior@profiles/afvFamily.ts:808>"
+      "exposure": 0.674,
+      "host": "hull<Proxy.add<-buildUpiorHull@profiles/upiorHull.ts:41>"
      }
     }
    ],

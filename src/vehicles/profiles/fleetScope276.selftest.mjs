@@ -96,10 +96,18 @@ const MOVED_ON_PURPOSE = Object.freeze({
     'gepard_1a2', 'k1e1', 'k2b', 'kf51_panther', 'leclerc_s2', 'leclerc_sxxi', 'leo1a3dk', 'leo1a5', 'leo1a5dk', 'leo1a5dk1',
     'leopard_as1', 'm1a1', 'm1a1_abrams_aim', 'm1a1_abrams_fep', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a1_aim_sa_aus', 'm1a1ha',
     'olifant_mk1', 'olifant_mk1a', 'semel', 'shot_kal', 'strv103a', 'strv103b', 'strv103b_net', 'strv103e', 't14_152',
-    't14_armata', 'ua_m1a1', 'udes03', 'upior'].map((id) => [id, Object.freeze({
+    't14_armata', 'ua_m1a1', 'udes03'].map((id) => [id, Object.freeze({
     kinds: Object.freeze(['build', 'anatomy']),
     why: 'slab-mirror-279 (Main ruling 2026-11-27, slab-mirror-279 ledger approved): the settled slab split [build, anatomy]',
   })])),
+  // upior-hull-284 (Kevin 12-13 "redesign the upior hull", 12-14 "redesign the upior turret too"; Main's rulings): a new
+  // 6.3 m Borsuk-layout hull (profiles/upiorHull.ts) and a faceted turret (profiles/upiorUpgrade.ts) with refitted hull and
+  // turret plates (afvFamily.ts ifvArmor). It also carried the slab-mirror-279 build/anatomy move. pl01_105 shares the
+  // escort field kit builder and stays byte-identical (the rear-screen flag defaults to drawn).
+  upior: Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'upior-hull-284 (Kevin 12-13 and 12-14): redesigned hull and turret with refitted plates [armor, build, anatomy]',
+  }),
   // fleet-reds-281 (Main's ruling 2026-12-02 on the Leclercs' roof guns): the S2's roof 7.62 stands on the riser its own
   // swing allows (stationSweptFloor.ts), so leclerc_s2's build moves; the slab-mirror-279 row above already names that
   // kind, so it needs no row of its own (armour and anatomy measured unmoved by it). The S1's RWS body keeps a pocket
