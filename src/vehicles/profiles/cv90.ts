@@ -617,10 +617,13 @@ function buildCv90MkivTurret(P: CvBuilderPort): void {
       [side * 0.43, 0.18, 1.318], [side * 0.60, 0.18, 1.318], [side * 0.43, 0.82, 1.027], [side * 0.80, 0.82, 1.027],
       [side * 0.43, 0.221, 1.409], [side * 0.58, 0.221, 1.409], [side * 0.43, 0.861, 1.118], [side * 0.78, 0.861, 1.118],
     ));
+    // 284 (the owner 12-14: "the smoke canisters glitching into turret too. do for all variations"): the bank stands
+    // 70 mm out along the module's face normal (0, 0.414, 0.910); at the module's centre its tubes' backs ran through the
+    // 100 mm slab and their skins showed cut by its face. Its base keeps in the slab.
     mount(P, 'turret', FITTINGS.smokeBank({
       mats: P.mats, count: 4, r: 0.040, len: 0.22, spacing: 0.075,
       splay: side * 0.15, pitch: -0.35, seed: 930 + side,
-    }), side * 0.58, 0.50, 1.33, [0, 0, 0]);
+    }), side * 0.58, 0.50 + 0.414 * 0.07, 1.33 + 0.910 * 0.07, [0, 0, 0]);
     // Iron Fist-class twin launchers on the rear corners of the roof, trained outward
     P.add('turret', cylY(0.13, 0.15, 0.08, 14), side * 0.78, 0.89, -1.04);
     P.addEquipment('turret', box(0.20, 0.16, 0.22), side * 0.78, 1.01, -1.04);

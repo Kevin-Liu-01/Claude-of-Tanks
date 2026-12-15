@@ -945,7 +945,7 @@
       }
     ]
   },
-  "geometryHash": "eb81da7a",
+  "geometryHash": "19a4e9ed",
   "metadataHash": "ab611895",
   "presentationAnchor": {
     "xM": -0.0349,
@@ -1002,39 +1002,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35162,
-      "sha256": "a137ccd2578f05ed8bfdfb230c80233be55ca777c0668846c05f990500c24ff9"
+      "bytes": 36560,
+      "sha256": "c584d7d36e1d6a3d76e0f5f89c9511a372abb7ea308b199e4c707259b235577b"
     },
     "modulesSide": {
       "file": "cv90_mk4_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36086,
-      "sha256": "0d657be69c5081d85a329525b4a687baa1142fe7bd2140283122fbf0c94b9ae8"
+      "bytes": 36044,
+      "sha256": "d0527cc6d0dba527e40a71166ab7444e74cb2b5df1a9c2e3f1e7ff7688da92f0"
     },
     "crewSide": {
       "file": "cv90_mk4_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32594,
-      "sha256": "5a43b1b7fd9b9534d68f629246c6deefb518c347f8e0841ede3c8b7b8882f1a4"
+      "bytes": 32654,
+      "sha256": "d9cabc09d6485f47d3c75806bfb629833dcf866fb70ce89e501050d91e183bd9"
     },
     "angle": {
       "file": "cv90_mk4_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27736,
-      "sha256": "dcb05d8b361a02d85e0debf6ccadda6adfdb591080d2b1c16ea2c4c09bde9c5f",
+      "bytes": 27918,
+      "sha256": "3aba0fb9d78ab8abd6a4bb6ea1598b24bd54bfd08735022d2dc289ecb68200f3",
       "thumbnail": {
         "file": "thumbs/cv90_mk4_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11452,
-        "sha256": "b501a582cb7c1126d5010cd33ba7b9a3302f05a627f2d9105fda2e43c17aa20a",
+        "bytes": 11596,
+        "sha256": "30fe5af9cbb0fafdf1e871c3ffe07ddb1a9dec621992d678aa3a0afafe6d2fde",
         "frame": [25,107,225,249]
       }
     },
@@ -1043,16 +1043,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18320,
-      "sha256": "d173df6d03d4835f8b66950289da73ea2bc8ad16a6b91e043af1976ab547a8a8"
+      "bytes": 18296,
+      "sha256": "ff17a38edc050fe9d4eb6124872cdd413008d1b647629a1e92a1ca64a06afc57"
     },
     "side": {
       "file": "cv90_mk4_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14658,
-      "sha256": "f2544920d83652adb3b463dd7c404ec4392ed00e22cc2774c8c2ed7e9cb011ff"
+      "bytes": 14628,
+      "sha256": "bd904f8346768b65c0076cd6a651b990e4b921b3c0956a369cfa10a00f3a37b0"
     },
     "topSilhouette": {
       "file": "cv90_mk4_top_silhouette.png",
@@ -1067,8 +1067,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5225,
-      "sha256": "11ff7cced9b2e4b87941900a06393ebe017a21e36f840d4bb1d49e32714fcfcf"
+      "bytes": 5229,
+      "sha256": "0d65cbddc4d62d3c849ef6fd24677d7de34a44ce4b728da52710805230a2d7f9"
     },
     "markings": {
       "file": "cv90_mk4_markings.png",
@@ -1082,7 +1082,7 @@
       "file": "cv90_mk4_technical.json",
       "mime": "application/json",
       "bytes": 5571,
-      "sha256": "1ca6a230e32c35949bca89bf6acf732579eb029d50e07f833817f9d62a195d9d"
+      "sha256": "c8c02fc4b3761d370ccea23e0708d527b11b0c4c8f3e530d5f5df4f9fc14cbbb"
     }
   }
 }

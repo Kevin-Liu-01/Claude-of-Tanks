@@ -7,15 +7,16 @@ import { preserveSourceStudyGunMountAppearance } from './sourceStudyGunMount.ts'
 import { KIT } from './kit.ts';
 import { buildFleetTrackShoe } from './abramsSourceXTrackShoe.ts';
 import { sectionSolid } from './sectionSolid.ts';
+import { clipStock } from './castGunSeat.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { armorLoft, turretEquipment, openTube, optic, antenna, deckGrille, sideWall, chassisLoft } from './europeSourcePrimitives.ts';
 const {box,cylY,cylZ,cylX}=KIT;
 
-/** The asymmetric six-tube cheek arrays use source-measured mouth centers. */
-function smokeMouth(P: TankBuilderPort, x: number, y: number, z: number): void {
+/** One cheek smoke tube at its source-measured mouth centre, `length` long down its bore (to 5 mm inside its plate). */
+function smokeMouth(P: TankBuilderPort, x: number, y: number, z: number, length: number): void {
   const angle=-.77,dy=Math.sin(.77),dz=Math.cos(.77),n=P.q?16:8;
-  const shell=new THREE.CylinderGeometry(.043,.043,.19,n,1,true).rotateX(Math.PI/2);
-  turretEquipment(P,'turretDetail',shell,x,y-dy*.095,z-dz*.095,angle);
+  const shell=new THREE.CylinderGeometry(.043,.043,length,n,1,true).rotateX(Math.PI/2);
+  turretEquipment(P,'turretDetail',shell,x,y-dy*length/2,z-dz*length/2,angle);
   const wall=new THREE.CylinderGeometry(.031,.031,.060,n,1,true).rotateX(Math.PI/2);
   const index=wall.index!;
   for(let i=0;i<index.count;i+=3){const a=index.getX(i+1);index.setX(i+1,index.getX(i+2));index.setX(i+2,a);}
@@ -206,8 +207,63 @@ function cv90MkivUpperWallPlate(P: TankBuilderPort, side: number, z0: number, z1
   })),0,0,0);
 }
 
+/** The asymmetric cheek smoke arrays (world metres): each base plate (size, centre, rotation), the inboard wall (world
+ *  x) of the seat cut for it in the lower shell, and the source-measured mouth centres of the tubes it carries. The tubes
+ *  fire along the plates' normal, 0.77 rad up from the bow. +X is three across in two rows on the source plate, its rows
+ *  85 and 96 mm proud of it. -X is two columns of three, the outer column's mouths 138 mm deeper down the bore than the
+ *  inner's: the source's one plate, yawed 0.30 rad across them, left the inner tubes 97-109 mm proud and the outer 9-21
+ *  mm, so each column has its own plate 85 mm under its mouths, stepped (284). */
+const CV90_MKIV_SMOKE_ARRAYS: readonly { readonly side: number, readonly size: readonly [number, number, number],
+  readonly at: readonly [number, number, number], readonly rot: readonly [number, number, number], readonly innerX: number,
+  readonly mouths: readonly (readonly [number, number, number])[] }[] = [
+  {side:1,size:[.52,.34,.035],at:[.655,1.86,1.00],rot:[-.77,0,0],innerX:.38,mouths:[
+    [.5437,1.9680,1.0378],[.6976,1.9680,1.0379],[.8516,1.9680,1.0379],
+    [.4586,1.8879,1.1317],[.6126,1.8879,1.1317],[.7664,1.8879,1.1317],
+  ]},
+  {side:-1,size:[.145,.38,.035],at:[-.8286,1.7965,.8945],rot:[-.77,0,0],innerX:-.74,mouths:[
+    [-.8447,1.9656,.8768],[-.8291,1.8633,.9725],[-.8125,1.7719,1.0613],
+  ]},
+  {side:-1,size:[.145,.385,.035],at:[-.9775,1.7815,.7166],rot:[-.77,0,0],innerX:-.903,mouths:[
+    [-.9939,1.9524,.6971],[-.9797,1.8491,.7938],[-.9612,1.7553,.8852],
+  ]},
+];
+const cv90MkivPlateNormal=(plate: typeof CV90_MKIV_SMOKE_ARRAYS[number])=>new THREE.Vector3(0,0,1).applyEuler(new THREE.Euler(...plate.rot));
+/** How far the seat face stands above each plate's back face: the plate's back lies 4 mm in the armour, never on it. */
+const CV90_MKIV_SMOKE_SEAT_INSET_M=.004;
+
+/** The lower turret shell with a seat cut into each front corner for its cheek smoke array (284, the owner 12-14: "the
+ *  smoke canisters glitching into turret"). The station loft is symmetric and full to the front corners, where the source
+ *  arrays stand: their measured mouths sat up to 18 cm inside it (the -X array's under the shoulder roof, shown only as
+ *  dark discs in it), and every tube's skin was cut by the shell, the +X mouths themselves at the top row. Moving the
+ *  arrays out instead took at least 11 cm (+X) and 28 cm (-X) in any direction, and the -X move swept past the raised
+ *  troop roof. Under each plate (the -X corner's two, stepped) the shell keeps behind a plane 4 mm over the plate's
+ *  back face, inboard of a wall clear of the gun cradle and above the plate's upper edge; the seat face carries the
+ *  plate and the tubes stand out of it, each ending 5 mm inside its plate. Each cut face is capped (clipStock). */
+function cv90MkivSeatedShell(px: number, py: number, pz: number): THREE.BufferGeometry[] {
+  let pieces=[armorLoft(CV90_MKIV_TURRET_STATIONS,py,pz)];
+  for(const plate of CV90_MKIV_SMOKE_ARRAYS) {
+    const n=cv90MkivPlateNormal(plate);
+    const seat=n.dot(new THREE.Vector3(plate.at[0]-px,plate.at[1]-py,plate.at[2]-pz))-plate.size[2]/2+CV90_MKIV_SMOKE_SEAT_INSET_M;
+    const up=new THREE.Vector3(0,1,0).applyEuler(new THREE.Euler(...plate.rot));
+    const top=up.dot(new THREE.Vector3(plate.at[0]-px,plate.at[1]-py,plate.at[2]-pz))+plate.size[1]/2;
+    const inner=plate.innerX-px,next: THREE.BufferGeometry[]=[];
+    for(const piece of pieces) {
+      const behind=clipStock(piece,{n:[-n.x,-n.y,-n.z],c:-seat});
+      const ahead=clipStock(piece,{n:[n.x,n.y,n.z],c:seat});
+      const inboard=ahead&&clipStock(ahead,{n:[-plate.side,0,0],c:-plate.side*inner});
+      const outboard=ahead&&clipStock(ahead,{n:[plate.side,0,0],c:plate.side*inner});
+      // the seat ends at the plate's upper edge: the wall above it carries the side plates (cv90TurretSeating)
+      const above=outboard&&clipStock(outboard,{n:[up.x,up.y,up.z],c:top});
+      ahead?.dispose();outboard?.dispose();piece.dispose();
+      for(const g of [behind,inboard,above])if(g)next.push(g);
+    }
+    pieces=next;
+  }
+  return pieces;
+}
+
 function buildCv90TurretArmor(P: TankBuilderPort, py: number, pz: number): void {
-  P.add('turret',armorLoft(CV90_MKIV_TURRET_STATIONS,py,pz));
+  for(const piece of cv90MkivSeatedShell(P.turretG.position.x,py,pz))P.add('turret',piece);
   // Compact sloped crew citadel rises from the much wider lower turret shoulders.
   P.add('turret',armorLoft([
     [-1.12,.65,.72,.61,2.07,2.15,2.30],[-.33,.65,.74,.58,2.07,2.17,2.34],
@@ -220,15 +276,13 @@ function buildCv90TurretArmor(P: TankBuilderPort, py: number, pz: number): void 
   // now lie on the in-leaning upper wall in the turret frame, from the ridge up 0.34 m (0.9 of the wall where it is
   // shorter), following the loft through each station they span.
   for(const side of [-1,1])for(const z of [-1.05,-.38,.24])cv90MkivUpperWallPlate(P,side,z-.29,z+.29,.34,py,pz);
-  // Source arrays differ by side: +X is three across in two rows, −X is two across in three rows.
-  turretEquipment(P,'turretDetail',box(.52,.34,.035),.655,1.86,1.00,-.77);
-  turretEquipment(P,'turretDetail',box(.34,.39,.035),-.91,1.795,.83,-.77,-.30);
-  for(const [x,y,z] of [
-    [.5437,1.9680,1.0378],[.6976,1.9680,1.0379],[.8516,1.9680,1.0379],
-    [.4586,1.8879,1.1317],[.6126,1.8879,1.1317],[.7664,1.8879,1.1317],
-    [-.8447,1.9656,.8768],[-.8291,1.8633,.9725],[-.8125,1.7719,1.0613],
-    [-.9939,1.9524,.6971],[-.9797,1.8491,.7938],[-.9612,1.7553,.8852],
-  ])smokeMouth(P,x,y,z);
+  // Each cheek array: its plate on its seat, the tubes standing out of it, each ending 5 mm inside the plate (they ran
+  // 0.19 m down their bores whatever stood over them, out through the corner under the seat).
+  for(const plate of CV90_MKIV_SMOKE_ARRAYS) {
+    turretEquipment(P,'turretDetail',box(...plate.size),...plate.at,...plate.rot);
+    const n=cv90MkivPlateNormal(plate),centre=new THREE.Vector3(...plate.at);
+    for(const [x,y,z] of plate.mouths)smokeMouth(P,x,y,z,n.dot(new THREE.Vector3(x,y,z).sub(centre))+plate.size[2]/2-.005);
+  }
 }
 
 function buildCv90CrewHatch(P: TankBuilderPort, px: number, py: number, pz: number): void {
@@ -324,11 +378,19 @@ function buildCv90MissileCanisters(P: TankBuilderPort): void {
   optic(P,-.282,2.407,.25,.488,.245,.377);
 }
 
-function buildCv90Cannon(P: TankBuilderPort): void {
+/** The pitching gun cradle both cannons ride in (gun frame). Its face stands 30 mm proud of the turret's nose (284, the
+ *  owner 12-14: "the overlapping textures of gun assembly and turret"): it ended at z .42, on the nose station's plane
+ *  (world z 1.12 with the trunnion at .70), so at rest 572 cm2 of the barrel-paint face lay on the armour-paint nose cap
+ *  and flickered between them. */
+function buildCv90MkivGunCradle(P: TankBuilderPort): void {
   P.add('gunMount',sectionSolid([
     {z:-.14,ring:[[-.26,-.24],[.26,-.24],[.29,.14],[.20,.26],[-.20,.26],[-.29,.14]]},
-    {z:.42,ring:[[-.13,-.13],[.13,-.13],[.15,.10],[.10,.15],[-.10,.15],[-.15,.10]]},
+    {z:.45,ring:[[-.13,-.13],[.13,-.13],[.15,.10],[.10,.15],[-.10,.15],[-.15,.10]]},
   ]));
+}
+
+function buildCv90Cannon(P: TankBuilderPort): void {
+  buildCv90MkivGunCradle(P);
   // The actual barrel ends inside a flared brake. Side-axis rays through its
   // mid-chamber hit no source stock; a full-length tube would fill that air.
   openTube(P,.0442,.30,2.54251,.0288);
@@ -373,10 +435,7 @@ function addCv9035DkNose(P: TankBuilderPort): void {
  *  of ports round the drum, a slimmer collar ahead of it and the open mouth, 60% of the drum, dark to its backstop (the
  *  c2 critics: rings on a closed drum), the muzzle just short of the bow. */
 function buildCv9035DkCannon(P: TankBuilderPort): void {
-  P.add('gunMount',sectionSolid([
-    {z:-.14,ring:[[-.26,-.24],[.26,-.24],[.29,.14],[.20,.26],[-.20,.26],[-.29,.14]]},
-    {z:.42,ring:[[-.13,-.13],[.13,-.13],[.15,.10],[.10,.15],[-.10,.15],[-.15,.10]]},
-  ]));
+  buildCv90MkivGunCradle(P);
   const n=P.q?28:14,barrel=.050,brakeR=.098,collarR=.082,collarL=.06,brakeL=.47,mouth=2.42,z0=mouth-brakeL,drumEnd=mouth-collarL;
   // open shells (a capped cylinder would close the bore), the drum's back and shoulder closed by annuli
   const shell=(r: number,len: number)=>new THREE.CylinderGeometry(r,r,len,n,1,true).rotateX(Math.PI/2);

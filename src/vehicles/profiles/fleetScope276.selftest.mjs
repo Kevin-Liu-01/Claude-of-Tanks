@@ -260,6 +260,16 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'gun-collar-fleet-280 (Main 2026-12-02): the gun cover runs round under its clamp band [build]',
   }),
+  // cv90-clipping-284 (the owner 12-14 on the CV9035 DK, "do for all variations"; cv90LauncherSeats.selftest.mjs): the
+  // Mk IV gun cradle's face stands 30 mm proud of the turret nose and the cheek smoke arrays stand on seats cut into the
+  // lower shell. Kinds measured by this receipt: build on the lane's source; armour and anatomy too once
+  // tank:regen:changed --ids=cv9035dk,cv90_mk4 rewrites their anatomy and fill groups (the seated shell is their skin).
+  // cv90_mk4_concept (its cheek banks out of the modules) and cv90105_tml (its front banks turned to the cut corner)
+  // move their build under the rows above (prose; gun-collar-fleet-280); the regen moves no other kind of theirs.
+  ...Object.fromEntries(['cv9035dk', 'cv90_mk4'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'cv90-clipping-284 (the owner 12-14): the gun cradle off the turret nose; the cheek smoke arrays seated in the shell [armor, build, anatomy]',
+  })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
