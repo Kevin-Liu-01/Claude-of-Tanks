@@ -5234,8 +5234,8 @@
       "id": "k2-tier9-peer",
       "purpose": "Tier VI modern MBT peers",
       "band": [
-        0.75,
-        0.75
+        0.2,
+        0.8
       ],
       "aId": "xk2_black_panther",
       "bId": "type96_80_feng",
