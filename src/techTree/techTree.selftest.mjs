@@ -64,12 +64,17 @@ assert.equal(nodeForVehicle('t90a')?.node.id, 't90a_2004', 'a twin build resolve
 assert.deepEqual(['leo2a5', 'leo2a6', 'leo2a6m', 'm1a2_abrams', 'm1a2_abrams_sepv2', 'm1a2_abrams_tusk'].map(displayTier),
   [9, 9, 9, 9, 9, 9], "the owner's Tier IX anchors");
 assert.deepEqual(['type10', 'type10_dozer', 'type10_tk_x', 'type10b'].map(displayTier), [10, 10, 9, 9], "the owner's Type 10 tiers");
-// the owner's Korean order (2026-10-25): the K1A1 above the K1E1 and the K2B, the XK2 above the K21, the K2 above the K2B
-// tier-pass-285 (Kevin 12-14, "Up to VIII, slower reload"): the K2B joins the K1A1 at VIII, so the K1A1 is not below it
-for (const [above, below] of [['k1a1', 'k1e1'], ['xk2_black_panther', 'k21'], ['k2_black_panther', 'k2b']]) {
-  assert.ok(displayTier(above) > displayTier(below), `${above} shows above ${below}`);
-}
-assert.ok(displayTier('k1a1') >= displayTier('k2b'), 'k1a1 shows no lower than k2b');
+// the owner's Korean order (2026-10-25): the K1A1 above the K1E1 and the K2B, the XK2 above the K21, the K2 above the K2B.
+// tier-pass-285 (Kevin 12-14: "same tier is fine"): the K2B went up to VIII beside the K1A1, so that one pair reads "not
+// below"; the other three stay strict. The control puts the K2B at IX, which the relaxed check must still refuse.
+const koreanOrderFailures = (tierOf) => [
+  ...[['k1a1', 'k1e1'], ['xk2_black_panther', 'k21'], ['k2_black_panther', 'k2b']]
+    .filter(([above, below]) => !(tierOf(above) > tierOf(below))).map(([above, below]) => `${above} shows above ${below}`),
+  ...(tierOf('k1a1') >= tierOf('k2b') ? [] : ['k1a1 shows no lower than k2b']),
+];
+assert.deepEqual(koreanOrderFailures(displayTier), [], "the owner's Korean order");
+assert.deepEqual(koreanOrderFailures((id) => (id === 'k2b' ? 9 : displayTier(id))), ['k1a1 shows no lower than k2b'],
+  'control: a K2B at IX, above the K1A1, fails the relaxed pair');
 // the T-72 and T-80 lineages' 251 rank, the era breaking ties
 const ERA = { ww2: 0, 'cold-war': 1, modern: 2, 'next-generation': 3 };
 // (258: matchmaking now reads the shown tier, so the 251 tiers these lineages compare are kept here)
