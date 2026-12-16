@@ -441,7 +441,8 @@ const AFV_FAMILY_SPECS: Record<string, FleetTankSpec> = {
       shells: [
         shell('3UBR11 APFSDS-T', 'APFSDS', 30, 146, 132, 58, 1120, { pen2000Mm: 118, reloadS: 0.30, count: 220 }),
         shell('Spike-LR', 'HEAT', 152, 800, 800, 550, 117,
-          { reloadS: 2.6, count: 4, guided: true, soundProfile: 'spike-launch', launcherTubes: 1 }),
+          // 286 (Kevin 12-14: Upior 8 Spikes + 2700 hp + twin cell): two cells, 8 rounds (the Redback's count)
+          { reloadS: 2.6, count: 8, guided: true, soundProfile: 'spike-launch', launcherTubes: 2 }),
         shell('3UOF8 HE-I', 'HE', 30, 8, 8, 52, 960, { reloadS: 0.30, count: 300 }),
       ],
     },

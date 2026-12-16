@@ -65,7 +65,7 @@ export const FLEET_BALANCE_REVISION = Object.freeze({
   marder1a3: 'lift the 20 mm round over the shown-tier IFV penetration floor',
   merkava2b: 'lift the engine over the shown-tier MBT mobility floor; 265: a x0.5 hull front, its sloped glacis read 1,055-1,850 mm at III',
   t80bv: 'lift the fire control over the shown-tier MBT floor; 259: a slower cycle and less hull for same-tier fairness at IV',
-  upior: 'lift the hull and round over the next-generation IFV floors',
+  upior: 'lift the hull and round over the next-generation IFV floors; 286: 8 Spikes on a twin cell and 2,700 hp (Kevin, IFV balance decision 3)',
   // 2026-10-26 (259): same-tier fairness at the shown tiers IV and VII (fleetBalancePass applySameTierFairness)
   c1_ariete_preserie: 'take the Chieftain round, a quicker cycle and hull for same-tier fairness at IV',
   leo2a3: 'slow the cycle for same-tier fairness at IV; 260: a balance trim of the turret front (x0.9): no sourced period round defeats the basic package\'s turret front; 263: the 260 trim undone and 2,400 HP, IV\'s weakest on the fixed gun face',

@@ -106,7 +106,7 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // escort field kit builder and stays byte-identical (the rear-screen flag defaults to drawn).
   upior: Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
-    why: 'upior-hull-284 (Kevin 12-13 and 12-14): redesigned hull and turret with refitted plates [armor, build, anatomy]',
+    why: 'upior-hull-284 (Kevin 12-13 and 12-14): redesigned hull and turret with refitted plates [armor, build, anatomy]; upior-u2-286 (Kevin 12-14, IFV balance decision 3): a twin Spike cell on the launcher box and its second mouth [build, anatomy; armor unchanged]',
   }),
   // fleet-reds-281 (Main's ruling 2026-12-02 on the Leclercs' roof guns): the S2's roof 7.62 stands on the riser its own
   // swing allows (stationSweptFloor.ts), so leclerc_s2's build moves; the slab-mirror-279 row above already names that
