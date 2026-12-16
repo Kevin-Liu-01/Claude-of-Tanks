@@ -224,7 +224,7 @@
   "strv81": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"c9c86ba52178780f","turret":"5c127d47f9a06e19","gun":"faffb419f916f801"}},
   "t14_152": {"turretRaisedCm2":6020,"turretBaseCm2":0,"hullCm2":0,"pockets":14,"geometry":{"hull":"388119f7ef94d722","turret":"b1d993c4d770304e","gun":"39503952cdbd793a"}},
   "t14_armata": {"turretRaisedCm2":8632,"turretBaseCm2":0,"hullCm2":0,"pockets":12,"geometry":{"hull":"ee16758e59f8b60d","turret":"6bb18a1192ddd7cf","gun":"2756650cff8effc8"}},
-  "t15_armata": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"c5469b545e23ac36","turret":"6f35d6c7446c29fa","gun":"5e2315c8a3318018"}},
+  "t15_armata": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"fcae6283f2d0a001","turret":"6f35d6c7446c29fa","gun":"5e2315c8a3318018"}},
   "t49": {"turretRaisedCm2":0,"turretBaseCm2":4788,"hullCm2":2640,"pockets":3,"geometry":{"hull":"7f0770d253525a1c","turret":"e49c35bd14de2c79","gun":"c4f42beefa0eabef"}},
   "t55a": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"93526ec91e750874","turret":"634592a2f1dcde01","gun":"7e73e1c649ac1c7d"}},
   "t62_1975": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"569a40bb4751bb82","turret":"2dfdb27247cfa5bc","gun":"3a51df22badaf19e"}},

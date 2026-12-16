@@ -1047,7 +1047,7 @@
       }
     ]
   },
-  "geometryHash": "8880298d",
+  "geometryHash": "eb2a4e19",
   "metadataHash": "2a782492",
   "presentationAnchor": {
     "xM": 0.001,
@@ -1105,15 +1105,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30128,
-      "sha256": "c88bfddb42247937cd01b53049c4f2150d4197e68ab37e942a2c436ab85bb428",
+      "bytes": 30094,
+      "sha256": "3c103a8320b8ae9a938d8508e5710affb54ffd1dfd5329f0d174d2ddc3c42618",
       "thumbnail": {
         "file": "thumbs/t15_armata_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12142,
-        "sha256": "e837fea32de9d152f6f7d76c0da13b3ba03196bd766849da97b8678e38fb9833",
+        "bytes": 12128,
+        "sha256": "870ba61de403f1dd8216c89debefde9537d063be6c986eee3cf5cd4e8752c2f0",
         "frame": [21,83,225,249]
       }
     },
@@ -1122,16 +1122,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19660,
-      "sha256": "ba71d8110b95ffdf8123e4d4b8b2b9bf3d0fbb78ca06870923c41b1c7000d69c"
+      "bytes": 19532,
+      "sha256": "2b3251a6c096ac6102f4ec0dc6a8587bf0490ba524db38032b5be679b2b8b464"
     },
     "side": {
       "file": "t15_armata_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 16952,
-      "sha256": "b940d5b52b672cc23d9d6e776a0142d2f159a927c264472d9dd62b25841d2ca2"
+      "bytes": 17022,
+      "sha256": "384cec1e138268e8ce0967f7f50f8160227c28849a28bfd31e52c91d545553c8"
     },
     "topSilhouette": {
       "file": "t15_armata_top_silhouette.png",
@@ -1146,32 +1146,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5290,
-      "sha256": "38166d188a684cea6212bc58b6a39ce038535b0afb5ac5ec06d7899b5a521507"
+      "bytes": 5323,
+      "sha256": "094e90d02d21aca5422c8a26a3481509c48bb612dd407949fb24e0ddd8da3d22"
     },
     "armorSide": {
       "file": "t15_armata_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 44418,
-      "sha256": "b4efe26c763b60275339dcd57a1331cb59e2b0df7ac0640757265b9214e72a35"
+      "bytes": 44406,
+      "sha256": "e1570407c455cffdcae9668db6cf5ea2e7e35391aaa17e542bbfcea20335bd76"
     },
     "modulesSide": {
       "file": "t15_armata_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37866,
-      "sha256": "f3bcdd1fe3f11a2082a7e1fde6ae890a98125b02c84ef65d9395a30b7799b291"
+      "bytes": 37886,
+      "sha256": "562a6f13ab85cb6c857ead1b6a3ef046cbf6ee1feadc66923ceb0aaa210c691d"
     },
     "crewSide": {
       "file": "t15_armata_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34124,
-      "sha256": "6d31dedc7128412a224bb6dee257977cfc3d033a3a42da6da65697bdf2f0b603"
+      "bytes": 34238,
+      "sha256": "190e76d4c94a9e3e13f23f7d822a83c4b6986d63c9ee7f7a5c59c52304bf7765"
     },
     "markings": {
       "file": "t15_armata_markings.png",

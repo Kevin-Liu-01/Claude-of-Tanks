@@ -285,9 +285,11 @@ function addAfghanit(P: TankBuilderPort): void {
       { count: 3, rowZ: 0.365, r: 0.075, len: 0.30, elev: 0 });
     afghanitHardKillBank(P, 'hull', side * 1.74, flapTopAt(1.905) - 0.08, 1.905, side * 0.21,
       { count: 2, rowZ: 0.57, r: 0.075, len: 0.30, elev: 0 });
-    // soft-kill launchers: on the engine deck's front corners and the roof's rear corners
+    // soft-kill launchers: on the engine deck's front corners and the roof's rear corners (the rear pair at z -4.05, clear
+    // of the turret's foot by the turret-deck gate's 0.30 m prop margin and the ring-zone guard: at -3.70 they stood 0.16 m
+    // over the bustle's foot 0.27 m out, fleetPassDefault turretDeck, 285; -4.00 is the first clear step of a 5 cm sweep)
     afghanitSoftKill(P, 'hull', side * 1.24, roofY(3.60), 3.60, side * 0.40);
-    afghanitSoftKill(P, 'hull', side * 1.30, H.roofY, -3.70, side * (Math.PI - 0.40));
+    afghanitSoftKill(P, 'hull', side * 1.30, H.roofY, -4.05, side * (Math.PI - 0.40));
   }
 }
 

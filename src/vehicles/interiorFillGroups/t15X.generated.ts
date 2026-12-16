@@ -4,5 +4,5 @@
 import type { InteriorFillRecord } from '../interiorFills.ts';
 
 export const INTERIOR_FILLS: Readonly<Record<string, InteriorFillRecord>> = Object.freeze({
-  "t15_armata": { v: 0.025, o: [-1.962, 0.375, -4.985756], t: [0, 2.46, -2.38], g: [0, 3.01, -2.08], hull: "HABNAC8AHABNAC8AgABNAC8AgABNAC8AHQBNADYAHQBNADYAGQBNANEAGQBNANEAgwBNANEAgwBNANEA", turret: "dwBPADMAdwBPADMAJgBPADQAJgBPADQAdgBPADQAdgBPADQAJQBPADUAJQBPADUAdwBPADUAdwBPADUANABSADgANABUADgAcwBgAG4AdgBgAHIAdgBnAG4AdgBnAHIAcgBnAHcAcgBnAHcAcgBnAHkAcgBnAJ0AcgBrAHkAcgBrAJ0AcgBnAJ8AcgBnAJ8AcgBnAKEAcgBnAKwAcgBrAKEAcgBrAKwA" },
+  "t15_armata": { v: 0.025, o: [-1.962, 0.375, -4.985756], t: [0, 2.46, -2.38], g: [0, 3.01, -2.08], hull: "HABNACEAHABNACEAgABNACEAgABNACEAGQBNANEAGQBNANEAgwBNANEAgwBNANEA", turret: "cwBgAG4AdgBgAHIAdgBnAG4AdgBnAHIAcgBnAHcAcgBnAHcAcgBnAHkAcgBnAJ0AcgBrAHkAcgBrAJ0AcgBnAJ8AcgBnAJ8AcgBnAKEAcgBnAKwAcgBrAKEAcgBrAKwA" },
 });
