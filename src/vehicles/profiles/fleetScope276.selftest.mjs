@@ -370,10 +370,14 @@ if (process.argv.includes('--write')) {
   assert.deepEqual(outOfScope(baseline, planted), ['type96_80_feng (armor)'], 'control: a 1 mm change to one Feng plate is caught');
   const target = { ...rows, ztz99a2: { armor: 'moved', build: 'moved', anatomy: 'moved' } };
   assert.deepEqual(outOfScope(baseline, target), [], 'control: the target ids may move');
-  // the Olifant Mk 2 may move; its Mk 1A sibling's armour may not (its slab-mirror-279 row names build and anatomy only).
-  // The TTD was this control until south-africa-modern-285 moved it on purpose (its row above).
-  const mk1a = { ...rows, olifant_mk1a: { ...rows.olifant_mk1a, armor: 'moved' } };
-  assert.deepEqual(outOfScope(baseline, mk1a), ['olifant_mk1a (armor)'], 'control: the Olifant Mk 1A armour moving is caught');
+  // a row whose kinds leave armour out lets the others move, not the armour. The control picks its own id: the first, in
+  // fleet order, with such a row. A named id broke whenever a lane moved it on purpose: the TTD (south-africa-modern-285),
+  // then the Olifant Mk 1A (olifant-redesign-285), each in its row above (284 integ, Main 2026-12-15).
+  const buildOnly = Object.keys(rows).find((id) => !TARGETS.includes(id) && baseline[id]
+    && typeof MOVED_ON_PURPOSE[id] === 'object' && !MOVED_ON_PURPOSE[id].kinds.includes('armor'));
+  assert.ok(buildOnly, 'control: some id has a moved-on-purpose row without armour');
+  const armorMoved = { ...rows, [buildOnly]: { ...rows[buildOnly], armor: 'moved' } };
+  assert.deepEqual(outOfScope(baseline, armorMoved), [`${buildOnly} (armor)`], `control: ${buildOnly}'s armour moving is caught (its row names ${MOVED_ON_PURPOSE[buildOnly].kinds.join(', ')})`);
   // a { kinds: ['build'] } row: the T-90A's build may move, its armour may not
   const t90aBuild = { ...rows, t90a: { ...rows.t90a, build: 'moved' } };
   assert.deepEqual(outOfScope(baseline, t90aBuild), [], 'control: the T-90A build-only row lets its build move');
