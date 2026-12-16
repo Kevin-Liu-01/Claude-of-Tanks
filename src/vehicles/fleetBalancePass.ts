@@ -685,6 +685,10 @@ export function applySameTierFairness(registry: TankSpecRegistry): void {
   // (2350 hp, 6.7 s); 2500 hp and the VIII median 6.2 s cycle
   spec(registry, 'challenger1_mk2').hp = 2500;
   cannonReload(registry, 'challenger1_mk2', 6.2);
+  // 284 integ (Kevin 12-15, "Mk 3 gets the same buff"): the Mk 3 takes its donor Mk 2's tier-pass buff, so its gun stays
+  // the Mk 2's payload (sourceXSecondWave.selftest.mjs compares a registered donor in full); tier stays VIII
+  spec(registry, 'challenger1_mk3').hp = 2500;
+  cannonReload(registry, 'challenger1_mk3', 6.2);
 
   // Tier X (263): the release-262 tanks sat under the band. The Oplot-M and Oplot-T's Soviet-pattern gun face read
   // 400 mm against X gun faces of ~1,000-1,100 mm (0.17); they take the X round (880 mm) and a x2 mantlet. The ZTZ-20's

@@ -131,7 +131,7 @@ comp	world:donors:wreckPlan:urban	538cde0788356959
 comp	world:donors:wreckPlan:verdant	1ccb069dfde9be29
 comp	world:donors:wreckPlan:whiteout	76d031101646b6e8
 comp	world:donors:wreckPlan:winter	6bae0cd6692fc6f9
-comp	world:fleet	84b90ae5c154c8c7
+comp	world:fleet	9c1374b6e9d45663
 comp	world:map:collision:airfield	c4e100198c444960
 comp	world:map:collision:alpine	adc802870cbd164f
 comp	world:map:collision:autumn	5bd02378be919b9e
@@ -1158,7 +1158,7 @@ key	anatomy	centurion5_2dk	a73e713987084183	fc72c6ce8190b21a
 key	anatomy	centurion5_avre	9e269f3cb0d9d5b9	21f1e252193995d2
 key	anatomy	challenger1_mk1	1d72328c411aa343	cc3fcacc219dfddd
 key	anatomy	challenger1_mk2	bc16813b0ba90ed1	cc3fcacc219dfddd
-key	anatomy	challenger1_mk3	93c055884b9b1327	1a62d65b1ee8a34a
+key	anatomy	challenger1_mk3	89ee5a581881909a	1a62d65b1ee8a34a
 key	anatomy	challenger2	5526a86f3d328a56	bb6c536e2ee1dc19
 key	anatomy	challenger2e	3dc8c294f99f227c	97404660f667cebf
 key	anatomy	challenger3	8b903750a00407b7	5870f39b0d105a5a
@@ -1477,7 +1477,7 @@ key	centering	centurion5_2dk	8dffa8ae1323f8a4	778707d3a7802797
 key	centering	centurion5_avre	f3981593e55cf522	e36b62538f97e222
 key	centering	challenger1_mk1	fcc8c41521fdfde3	5da4f198e317efba
 key	centering	challenger1_mk2	0eb7b69638897225	6338ad15d7ec3b43
-key	centering	challenger1_mk3	1f33f4fbf4c3d1c7	3218273098544187
+key	centering	challenger1_mk3	c5fa6dae2ba0ecd6	3218273098544187
 key	centering	challenger2	ebf007f67313e9ef	73ce593c28150db2
 key	centering	challenger2e	2a45be7cc6888123	32eced77b67eb7c4
 key	centering	challenger3	c1d551e2da68b760	832dad54748365a3
@@ -2148,7 +2148,7 @@ key	crewSeats	centurion5_2dk	1c90630cae886dd8	576b0d55848462bc
 key	crewSeats	centurion5_avre	1830b3817055c263	cd84256dd745b918
 key	crewSeats	challenger1_mk1	ea154e989c9fe75b	89e110f9b1638aec
 key	crewSeats	challenger1_mk2	4aa2013943154f76	89e110f9b1638aec
-key	crewSeats	challenger1_mk3	28c972c3f4ea6032	89e110f9b1638aec
+key	crewSeats	challenger1_mk3	be3acaaf4acc2d13	89e110f9b1638aec
 key	crewSeats	challenger2	3bfe053108042eec	81ca9593ee062d56
 key	crewSeats	challenger2e	aad4ae820c6834c0	f7ef1ecd913cfa31
 key	crewSeats	challenger3	a0d886453fa2380e	6c6acbaed768c32f
@@ -3138,7 +3138,7 @@ key	icons	centurion5_2dk	fd4e5fc9494fb35d	78607180a825c73c
 key	icons	centurion5_avre	52c6bf3e243b8db7	990fc07bff780cc6
 key	icons	challenger1_mk1	09204482b438ac2c	7726b5c92b50efd7
 key	icons	challenger1_mk2	92ef69ae35f69204	3f8300518f16bdc9
-key	icons	challenger1_mk3	fbdbec6288ccef5d	cdbf920c203e90a5
+key	icons	challenger1_mk3	3619d2e6a1d534d7	cdbf920c203e90a5
 key	icons	challenger2	069d30dc7bacae94	96974d05c6b6145e
 key	icons	challenger2e	342b4fb75ae3cf2e	0d566041e6d6afd3
 key	icons	challenger3	5fb7f29fbba96895	6ae9cd15ee5ce496
@@ -4733,7 +4733,7 @@ key	seats	centurion5_2dk	9e686fffba37a3cd	66e729b05484f3a2
 key	seats	centurion5_avre	80b7dfc30273cc80	88593618cad08457
 key	seats	challenger1_mk1	e32b906a0a5ff5a2	91ddf1d2ce5ccead
 key	seats	challenger1_mk2	22718cd1e75ed8e2	72f97b87a829a493
-key	seats	challenger1_mk3	30993940df96bd9c	ba3b4603008c9395
+key	seats	challenger1_mk3	95f3d7a9ed524a2a	ba3b4603008c9395
 key	seats	challenger2	982569f150ebe1f0	c65dc888f0991a02
 key	seats	challenger2e	bf438a8718e54bb2	660b1e6e7280905c
 key	seats	challenger3	7867308d6bf400bb	774ab3ba7613f347
@@ -11009,7 +11009,7 @@ row	specCombat	centurion5_2dk	026a3ccc092e0c34
 row	specCombat	centurion5_avre	825c7e2a00d837b7
 row	specCombat	challenger1_mk1	574852620f0628af
 row	specCombat	challenger1_mk2	7dd52b7495bcb976
-row	specCombat	challenger1_mk3	166f3a284c719616
+row	specCombat	challenger1_mk3	0e81f51b4052bc7e
 row	specCombat	challenger2	523525e79a90df3b
 row	specCombat	challenger2e	cada7e41f9ade4c5
 row	specCombat	challenger3	0908d135105c37f0

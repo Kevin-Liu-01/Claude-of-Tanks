@@ -703,7 +703,7 @@
       "tier": 8,
       "era": "cold-war",
       "role": "mbt",
-      "hp": 2350,
+      "hp": 2500,
       "powerWeight": 19.35,
       "speedKmh": [
         56,
@@ -720,8 +720,8 @@
           689,
           620
         ],
-        "reloadS": 6.7,
-        "sustainedDpm": 4656.72,
+        "reloadS": 6.2,
+        "sustainedDpm": 5032.26,
         "accuracy": 0.263,
         "aimTimeS": 1.76
       },
