@@ -2633,6 +2633,12 @@
    "uncovered": [],
    "hostSweep": []
   },
+  "redback_uk_40": {
+   "inputHash": "f18f717b0252e23e",
+   "runs": [],
+   "uncovered": [],
+   "hostSweep": []
+  },
   "sabra_mk2": {
    "inputHash": "0d6106ed46649beb",
    "runs": [],
@@ -3598,8 +3604,110 @@
    "hostSweep": []
   },
   "ttd": {
-   "inputHash": "f7d270d6ab396d55",
+   "inputHash": "87478123ba5292cf",
    "runs": [],
+   "uncovered": [],
+   "hostSweep": []
+  },
+  "ttd_120": {
+   "inputHash": "c384610b889225ca",
+   "runs": [
+    {
+     "index": 0,
+     "site": "fitting:spareTrackLinks@buildTtdHullKit@profiles/ttdKit.ts~4084dbc6",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 0.932,
+      "gap": 0.068,
+      "air": 0,
+      "hidden": 0,
+      "sunkMaxM": 0,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 1,
+      "host": "hull<buildTtdSteps@profiles/ttd.ts:57>"
+     }
+    },
+    {
+     "index": 1,
+     "site": "fitting:spareTrackLinks@buildTtdHullKit@profiles/ttdKit.ts~34afb98d",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 0.991,
+      "gap": 0.009,
+      "air": 0,
+      "hidden": 0,
+      "sunkMaxM": 0.031,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.82,
+      "host": "hull<buildTtdSteps@profiles/ttd.ts:79>"
+     }
+    }
+   ],
+   "uncovered": [],
+   "hostSweep": []
+  },
+  "ttd_140": {
+   "inputHash": "c4d3db068d53a9e2",
+   "runs": [
+    {
+     "index": 0,
+     "site": "fitting:spareTrackLinks@buildTtdHullKit@profiles/ttdKit.ts~4084dbc6",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 0.832,
+      "gap": 0.168,
+      "air": 0,
+      "hidden": 0,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.978,
+      "host": "hull<buildTtdSteps@profiles/ttd.ts:57>"
+     }
+    },
+    {
+     "index": 1,
+     "site": "fitting:spareTrackLinks@buildTtdHullKit@profiles/ttdKit.ts~34afb98d",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 0.991,
+      "gap": 0.009,
+      "air": 0,
+      "hidden": 0,
+      "sunkMaxM": 0.031,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.82,
+      "host": "hull<buildTtdSteps@profiles/ttd.ts:79>"
+     }
+    }
+   ],
    "uncovered": [],
    "hostSweep": []
   },

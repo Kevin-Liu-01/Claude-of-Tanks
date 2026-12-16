@@ -51,6 +51,12 @@ export const SPARE_TRACK_SEAT_PLAN: Readonly<Record<string, Readonly<Record<stri
     "strip@hull(-0.86,1.26,-3.76)": 45,
     "strip@hull(0.86,1.26,-3.76)": 46,
   },
+  "ttd_120": {
+    "fitting@hull(0.78,1.67,3.00)": 2,
+  },
+  "ttd_140": {
+    "fitting@hull(0.78,1.67,3.00)": [0.68, 1.64097, 3.19831, 0.06495, 0, 0, 0.99789, 1],
+  },
   "ua_m1a1": {
     "fitting@turret(0.30,0.31,-2.83)": [0.104, 0.7955, -2.08, 0, 0.70711, 0, 0.70711, 1],
   },

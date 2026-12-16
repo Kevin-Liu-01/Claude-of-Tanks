@@ -736,15 +736,15 @@
       {
         "volumeId": "M09",
         "name": "trackL",
-        "min": [-1.6775,0.043,-3.62],
-        "max": [-1.0425,1.0999,3.7193],
+        "min": [-1.6775,0.043,-3.5695],
+        "max": [-1.0425,1.09,3.658],
         "turretLocal": false
       },
       {
         "volumeId": "M10",
         "name": "trackR",
-        "min": [1.0425,0.043,-3.62],
-        "max": [1.6775,1.0999,3.7193],
+        "min": [1.0425,0.043,-3.5695],
+        "max": [1.6775,1.09,3.658],
         "turretLocal": false
       },
       {
@@ -800,8 +800,8 @@
       }
     ]
   },
-  "geometryHash": "9f9faa4b",
-  "metadataHash": "8d49de68",
+  "geometryHash": "0f129614",
+  "metadataHash": "96347c28",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0
@@ -858,16 +858,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28666,
-      "sha256": "2f879e37a01149e26cd805316dda1267d4262419ef2279b9fcc15ee59ff164da",
+      "bytes": 28556,
+      "sha256": "4b57add1d2b2c353702879b3a36bfa227fda1ca7c230929782d65a35442a1cd3",
       "thumbnail": {
         "file": "thumbs/ttd_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11940,
-        "sha256": "fa42c2731de6a0df3d490d90f4aec09f1dea5cff1be2a99c2d2c84142ee25a37",
-        "frame": [25,115,225,249]
+        "bytes": 12008,
+        "sha256": "8810f3d8a78add2f10213b3b2335ea58ec66ecbd98c3b39a6fa736454529a1ef",
+        "frame": [24,115,225,250]
       }
     },
     "top": {
@@ -883,8 +883,8 @@
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15438,
-      "sha256": "31cf786f65fcd1935c1c511f9efc8d7acf41828ba510bc08c809981bb7049557"
+      "bytes": 15328,
+      "sha256": "4d2b4a966edc361b58cdd7173a6eb48dfd8766ee77283ca131b073257be70b47"
     },
     "topSilhouette": {
       "file": "ttd_top_silhouette.png",
@@ -899,32 +899,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4819,
-      "sha256": "2099414dd35f6c0bf4abf354718176a4c6e7937dc54fdbd682c4b27e271cde74"
+      "bytes": 4799,
+      "sha256": "e8841069c1bf0d64bf37a875f68a041e269c887cfd8a98e4deadb2ff6a49b539"
     },
     "armorSide": {
       "file": "ttd_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30106,
-      "sha256": "1161cbef0eae28559788abb2ecf0b50e15705e267d4963a35db75fdb72b4418d"
+      "bytes": 28808,
+      "sha256": "2d500d68d61ec97fdc90ecb7095dc4c2dca83f4d56def605df69cefde20c5e42"
     },
     "modulesSide": {
       "file": "ttd_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31644,
-      "sha256": "471d1737f577b003bebf01d858974e126ad4588b4e044954cf3779e87e8cabd3"
+      "bytes": 31210,
+      "sha256": "e80600dc2e6f8eb76cb22395300b473859cfc93a74f9780f7d4462e060425f2c"
     },
     "crewSide": {
       "file": "ttd_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29062,
-      "sha256": "4cd7125db75bd34c793f5c893d706ee822fc2fe0c65cfa104b20578b427e537c"
+      "bytes": 28800,
+      "sha256": "3a0780f1c3e2024d4e073fb8728c7bf2004881a1377462560cb78302d2e70a81"
     },
     "markings": {
       "file": "ttd_markings.png",
@@ -938,7 +938,7 @@
       "file": "ttd_technical.json",
       "mime": "application/json",
       "bytes": 5279,
-      "sha256": "cbc9d9f453974c55b8d420569a18c65c4f4849ee7d624aa6491453bc99631726"
+      "sha256": "493d20287cb4e8a1a52c4ed4ff20b6c2acf2ec09e2a18265298ca75578b119d3"
     }
   }
 }

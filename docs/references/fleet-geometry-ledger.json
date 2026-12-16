@@ -789,6 +789,10 @@
    "high": {"meshes":50,"vertices":209773,"triangles":75252,"digest":"5dab60905a804f7d","groups":{"hull":"75bc2185d1cce9de","turret":"01ad3c03c7ec8843","gun":"1e484bec864e4de9","runningGear":"163ab3af590e3469","other":"e3b0c44298fc1c14"}},
    "low": {"meshes":49,"vertices":129525,"triangles":45892,"digest":"8d3dae15ff44f787","groups":{"hull":"1db94c3f0a1cf74c","turret":"e908556a84352b13","gun":"cb3a8e300fd10895","runningGear":"66265e9af8b050c7","other":"e3b0c44298fc1c14"}}
   },
+  "redback_uk_40": {
+   "high": {"meshes":59,"vertices":248107,"triangles":88030,"digest":"ef3185be04835ae5","groups":{"hull":"a25f96fa9e043372","turret":"cab19d9e37e8443d","gun":"a6dd9569e447abd0","runningGear":"1f7bcfab79bdd70a","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":58,"vertices":160323,"triangles":56158,"digest":"b1f2d7b0114223dd","groups":{"hull":"aacdeaf24615f792","turret":"71ef524e4d386883","gun":"682c6dc4672b079a","runningGear":"0c57528ae0724a89","other":"e3b0c44298fc1c14"}}
+  },
   "sabra_mk2": {
    "high": {"meshes":46,"vertices":211800,"triangles":71286,"digest":"b0af84517183d317","groups":{"hull":"c9a5a3154db25057","turret":"3604ed2d590d8f43","gun":"1ed4c507882a338a","runningGear":"730ca1220e0b8ec2","other":"e3b0c44298fc1c14"}},
    "low": {"meshes":45,"vertices":146142,"triangles":49272,"digest":"a71523a946896ac1","groups":{"hull":"a1dfc13d34062194","turret":"7d498729e28886f6","gun":"3e7571b31f590400","runningGear":"b947208fffeb1445","other":"e3b0c44298fc1c14"}}
@@ -1110,8 +1114,16 @@
    "low": {"meshes":39,"vertices":195882,"triangles":66300,"digest":"2ecf8bf0eb82e4c8","groups":{"hull":"8f78a08c3b870bce","turret":"8640021464042b92","gun":"98a7571449fd5cac","runningGear":"2e3da1b68d2a2523","other":"e3b0c44298fc1c14"}}
   },
   "ttd": {
-   "high": {"meshes":54,"vertices":290401,"triangles":97770,"digest":"c992fdaf27013c94","groups":{"hull":"0c674700b0e16c70","turret":"6b94e8c90c5ac778","gun":"8300a0aee63bd37e","runningGear":"b3d7a143e12c84e4","other":"e3b0c44298fc1c14"}},
-   "low": {"meshes":52,"vertices":229441,"triangles":77322,"digest":"79d532f519eb9a10","groups":{"hull":"86587d1481a6559e","turret":"19211537300f3261","gun":"91d9e950fee93ad1","runningGear":"9efdf61d3c044bbe","other":"e3b0c44298fc1c14"}}
+   "high": {"meshes":54,"vertices":288985,"triangles":97298,"digest":"ce8d792117822ebb","groups":{"hull":"0c674700b0e16c70","turret":"6b94e8c90c5ac778","gun":"8300a0aee63bd37e","runningGear":"dbf0b5a213d413c0","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":52,"vertices":228025,"triangles":76850,"digest":"b9f89a7cb06a6bd6","groups":{"hull":"86587d1481a6559e","turret":"19211537300f3261","gun":"91d9e950fee93ad1","runningGear":"fa70dcc2d3d59ad3","other":"e3b0c44298fc1c14"}}
+  },
+  "ttd_120": {
+   "high": {"meshes":83,"vertices":345219,"triangles":116042,"digest":"feb0cdbbfd55ea68","groups":{"hull":"5c95c38f36a9d5ca","turret":"2ab9ef42ac22b880","gun":"6ab0fcd2c19c3833","runningGear":"b035e8cea6147cf0","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":81,"vertices":281811,"triangles":94778,"digest":"fbcba798c54adc8b","groups":{"hull":"1194a5c74e571256","turret":"f48e87268554376f","gun":"9ba11a36926f4d87","runningGear":"1c3c4064c257c723","other":"e3b0c44298fc1c14"}}
+  },
+  "ttd_140": {
+   "high": {"meshes":88,"vertices":362682,"triangles":121863,"digest":"7b7779259f8f5580","groups":{"hull":"2ba3e76d1dacd813","turret":"c1e6bb0b0f6e71d8","gun":"fb8af4bc1a712d1b","runningGear":"43c6a07968087791","other":"e3b0c44298fc1c14"}},
+   "low": {"meshes":86,"vertices":296910,"triangles":99811,"digest":"3d4c72af1555b01c","groups":{"hull":"367101ddfa9215c7","turret":"57ddae9a884db6a0","gun":"7ce474e918446dbb","runningGear":"6f530c998fe72e43","other":"e3b0c44298fc1c14"}}
   },
   "tunguska_m": {
    "high": {"meshes":49,"vertices":256314,"triangles":90080,"digest":"9beaa40369fd9a27","groups":{"hull":"59bb92b761f6ef27","turret":"06c6220880228288","gun":"5c3d98a5f7943628","runningGear":"38389c89d13faba2","other":"e3b0c44298fc1c14"}},
