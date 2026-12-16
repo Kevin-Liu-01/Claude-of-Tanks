@@ -911,16 +911,16 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26362,
-      "sha256": "5d8a23aaf658f9388b80ce7009beb8f43785cbd47a03eda81750ecd24aa7a707"
+      "bytes": 26324,
+      "sha256": "4f61472aa895dc7373b75bc184626b88733788df6d6c2d5f62da238b807ae71e"
     },
     "modulesSide": {
       "file": "centurion5_2dk_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25070,
-      "sha256": "104a95d95569f841a5af0325f01106e24d3f5803117037c168378ea938c65fa7"
+      "bytes": 25108,
+      "sha256": "b6f8e51a549817f19762064977e1c6ac70a442b0b04e2e87df244da069802fc5"
     },
     "crewSide": {
       "file": "centurion5_2dk_crew_side.webp",
@@ -942,7 +942,7 @@
       "file": "centurion5_2dk_technical.json",
       "mime": "application/json",
       "bytes": 5472,
-      "sha256": "37e87ba2c1ddf19e69ab7d5451506af21be2bbc320c4bf947e2d258b2090be95"
+      "sha256": "61cb0eef6b9d76b61cf6b7e87c599e2c31966ebebb0dde334f24782c553edade"
     }
   }
 }
