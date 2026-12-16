@@ -14,6 +14,7 @@ import {sectionSolid,type SectionPoint} from './sectionSolid.ts';
 import {antennaPart} from './antennaPart.ts';
 import {addShtoraEyes} from './shtora.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
+import {STOWAGE_KIT_IDS} from '../stowagePacker.ts';
 type Point=readonly[number,number,number];
 const {box,cylX,cylZ}=KIT;
 const cylY=(r:number,h:number,n=16,r2?:number)=>KIT.cylY(r,r2??r,h,n);
@@ -421,7 +422,8 @@ export function addT80UKCommandFit(P:TankBuilderPort):void{
     for(const h of lwr)laserWarningHead(P,h.x,h.z,h.corners);
     windSensorMast(P,wind.x,wind.z,wind.slope);
     for(const w of whips)antennaMount(P,w.x,w.z,w.s,w.ring,w.fitting);
-    canvasRoll(P);
+    // 286: a kit vehicle's rear basket takes its national kit (stowageRacks.ts LIVED_IN_RACKS) in place of the roll
+    if(!STOWAGE_KIT_IDS.has(P.spec.id))canvasRoll(P);
     auxiliaryPowerUnit(P,hull.meshes);
     shtoraBodies(P);
     [-1,1].forEach((s,i)=>shtoraEmitter(P,s,emitterSeats[i]));

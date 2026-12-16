@@ -200,7 +200,12 @@ for(const quality of ['high','low']) {
  for(const c of configs){
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
   assert.equal(ALL_TANK_IDS.filter(id=>id===c.id).length,1);
-  const spec=getSpec(c.id);assert.deepEqual(decorManifestFor(spec,()=>.5),[],`${c.id}: authored equipment has no unsupported generic overlay`);assert(!/concept/i.test(spec.name),`${c.id}: the owner dropped the concept tag from the national names (2026-10-21); the status facet keeps the class`);assert.equal(spec.nation,c.nation);
+  const spec=getSpec(c.id);
+  // 286 (stowage-kits; Main 2026-12-15): a kit vehicle's basket carries its national kit, seeded by the vehicle and drawn
+  // from no stream (decorations.ts stowageKitRows); nothing generic overlays the authored build
+  assert.deepEqual(decorManifestFor(spec,()=>.5).filter(row=>row.kit!=='stowkit'),[],`${c.id}: authored equipment has no unsupported generic overlay`);
+  assert.deepEqual(decorManifestFor(spec,()=>.13),decorManifestFor(spec,()=>.87),`${c.id}: its basket kit is the same on every draw`);
+  assert(!/concept/i.test(spec.name),`${c.id}: the owner dropped the concept tag from the national names (2026-10-21); the status facet keeps the class`);assert.equal(spec.nation,c.nation);
   assert.equal(spec.gun.caliberMm,125);assert.ok(tankTier(c.id)>=tankTier(c.id.startsWith('t80u')?'t80u':'t72b3'),`${c.id}: not under its base (258)`);
   for(const side of ['L','R'])assert(spec.armor.hullPlates.some(p=>p.name===`skirt_era_${side}`&&p.era),`${c.id}: visible skirt ERA has a damage sector`);
   const modules=spec.armor.modules.map(m=>m.module);assert.equal(new Set(modules).size,modules.length);

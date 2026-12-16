@@ -281,6 +281,7 @@ function restHash(visual) {
 // reuse are compared with each vehicle's own intact rest captured in this run.
 // 264 (the 2A4-family rebuild): the 2A4's ammunition can rides its bustle rack (leopard2A4Kit.ts), its lid's top at
 // (0.92, 0.554, -2.83) in the turret's frame; the other two keep the old contact, where they carry no lid.
+// 286 (stowage-kits; Kevin via Main 12-15, "Keep the old can"): the 2A4's kit packs round the can, kept at the same contact.
 for (const id of ['leo2a4', 't90am', 'm1a1_abrams_hc']) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
   const visual = createTank(id, null, { proceduralOnly: true, geometryReceipt: true });

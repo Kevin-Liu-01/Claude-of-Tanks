@@ -8,6 +8,7 @@
 // construction's own now (the inventory's carry-over table, docs/references/tanks/leo2a4-family.md, records each row).
 import { KIT } from './kit.ts';
 import { withSpareTrackRun } from '../spareTrackSeat.ts';
+import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import type { Leopard2A4FamilyId } from '../leopard2A4FamilyArmor.ts';
 import { HULL_SURFACES as HS, TURRET_SURFACES as TS, bustleRack, crosswindMast, deckFrame, deckY, foldedWhip, sternRackFloor } from './leopard2A4KitParts.ts';
@@ -114,14 +115,22 @@ function turretKit(P: TankBuilderPort, ctx: Leopard2A4KitContext): void {
     P.addEquipment('turretDetail', torus(0.04, 0.008, 10), x, TS.roofY + 0.008, z);
     P.addEquipment('turretDark', cylY(0.022, 0.022, 0.006, 8), x, TS.roofY + 0.003, z);
   }
-  // the bustle rack and its load: two bundles, the cans, the ammunition box, the tarp across the top, the bin
+  // the bustle rack and its load: two bundles, the cans, the ammunition box, the tarp across the top, the bin. 286 (the
+  // stowage-kits pilot): on a kit vehicle the rack stands empty and the decor packs it with the national kit
+  // (stowageRacks.ts LIVED_IN_RACKS.leo2a4 is this rack's envelope)
   const rack = bustleRack(P, { halfW: 1.05, depth: 0.42, low: 0.30, top: 0.66, rails: 3, bars: 9 });
-  const zc = (TS.rearZ + rack.backZ) / 2;
-  KIT.stowage(P, 'turretCloth', P.rng, [[-0.55, rack.floorY + 0.17, zc, 0.62, 0.34, 0.34], [0.10, rack.floorY + 0.15, zc, 0.52, 0.30, 0.32]]);
-  KIT.jerryCan(P, 'turretCloth', 0.62, rack.floorY + 0.17, zc, 0.12);
-  KIT.ammoCan(P, 'turretDark', 0.92, rack.floorY + 0.10, zc + 0.02, -0.1);
-  KIT.tarpRoll(P, 'turretCloth', 0, 0.80, TS.rearZ - 0.12, 0.62, 0.082, true, P.q ? 12 : 8);
-  P.addEquipment('turretCloth', box(0.62, 0.20, 0.10), -0.05, rack.floorY + 0.10, rack.backZ + 0.07);
+  if (!STOWAGE_KIT_IDS.has(P.spec.id)) {
+    const zc = (TS.rearZ + rack.backZ) / 2;
+    KIT.stowage(P, 'turretCloth', P.rng, [[-0.55, rack.floorY + 0.17, zc, 0.62, 0.34, 0.34], [0.10, rack.floorY + 0.15, zc, 0.52, 0.30, 0.32]]);
+    KIT.jerryCan(P, 'turretCloth', 0.62, rack.floorY + 0.17, zc, 0.12);
+    KIT.ammoCan(P, 'turretDark', 0.92, rack.floorY + 0.10, zc + 0.02, -0.1);
+    KIT.tarpRoll(P, 'turretCloth', 0, 0.80, TS.rearZ - 0.12, 0.62, 0.082, true, P.q ? 12 : 8);
+    P.addEquipment('turretCloth', box(0.62, 0.20, 0.10), -0.05, rack.floorY + 0.10, rack.backZ + 0.07);
+  } else {
+    // 286 (Kevin via Main 12-15, "Keep the old can"): the kit packs round the authored ammunition can, kept at its seat so
+    // its lid still folds to a hit (equipmentDamage.ts; stowageRacks.ts LIVED_IN_RACKS.leo2a4 keeps its footprint out)
+    KIT.ammoCan(P, 'turretDark', 0.92, rack.floorY + 0.10, (TS.rearZ + rack.backZ) / 2 + 0.02, -0.1);
+  }
   // the crosses on the walls, ahead of the smoke rows
   for (const sx of [-1, 1]) {
     const x = (sx < 0 ? TS.wallRight : TS.wallLeft) + 0.002;

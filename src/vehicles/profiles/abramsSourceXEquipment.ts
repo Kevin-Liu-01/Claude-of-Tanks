@@ -25,6 +25,8 @@ import { sourceLoaderFeed } from './abramsSourceXLoaderFeed.ts';
 import { abramsCommanderLid, abramsCommanderCap } from './abramsSourceXHatches.ts';
 import { abramsAratBracket } from './abramsSourceXAratBrackets.ts';
 import { compactRoundMember } from '../compactRoundMember.ts';
+import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
+import { basketFrame } from '../stowageFrame.ts';
 
 interface AbramsSourceXEquipmentOptions {
   a1: boolean;
@@ -849,14 +851,24 @@ function bustleRackStowage(C: EquipmentContext): void {
 function* rearEquipmentCooperativeSteps(C: EquipmentContext, fullLoadout: boolean, cooperative = false): TankProfileBuild {
   // Four source U-shaped courses, posts and sparse floor rails. There is no
   // opaque basket-sized slab and no membrane closing the spaces between bars.
-  for (const [i, y] of [1.910915, 2.029575, 2.159575, 2.28926].entries()) {
-    basketRail(C, `BasketCourse${i}`, y, -2.7842, -1.5498, 1.4209, -2.2714);   // 2026-10-19 (owner float sweep): front ends into the bustle
+  // 286 (Kevin 2026-12-14, "make the actual shells of the basket better"): a kit vehicle's basket is the M1 pattern
+  // drawn whole (bent tube, welded mesh on its faces and floor, posts, arms and tie loops) in the courses' bucket; the
+  // receiving ribs that carry it from the bustle stay
+  const kitBasket = STOWAGE_KIT_IDS.has(C.P.spec.id);
+  if (kitBasket) {
+    let n = 0;
+    basketFrame({ x0: -1.565, x1: 1.436, face: -2.2717, back: -2.80, floor: 1.925, top: 2.289, style: 'tube', midRails: 2,
+      armDrop: 0.1, detail: C.P.q === false ? 0 : 1 }, (part, g) => emit(C, `KitBasket_${part}${n++}`, g));
+  } else {
+    for (const [i, y] of [1.910915, 2.029575, 2.159575, 2.28926].entries()) {
+      basketRail(C, `BasketCourse${i}`, y, -2.7842, -1.5498, 1.4209, -2.2714);   // 2026-10-19 (owner float sweep): front ends into the bustle
+    }
   }
   yield* tankProfileCheckpoint(cooperative, "rearEquipment:for (const [i, y] of [1.910915, 2.029575, 2.159575, 2.28926].entries()) {");
   const lowerStrip = sourceMainRackStrip();
-  emit(C, lowerStrip.name, lowerStrip.geometry);
+  if (!kitBasket) emit(C, lowerStrip.name, lowerStrip.geometry);
   yield* tankProfileCheckpoint(cooperative, "rearEquipment:emit(C, lowerStrip.name, lowerStrip.geometry);");
-  for (const part of sourceMainRackSupports()) emit(C, part.name, part.geometry);
+  for (const part of sourceMainRackSupports()) if (!kitBasket || part.name.startsWith('SourceRackMainReceiving')) emit(C, part.name, part.geometry);
   yield* tankProfileCheckpoint(cooperative, "rearEquipment:for (const part of sourceMainRackSupports()) emit(C, part.name, part.geometry);");
   for (const s of [-1, 1]) {
     const x = s < 0 ? -1.562 : 1.430;

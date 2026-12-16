@@ -26,6 +26,7 @@ import { sectionSolid } from './profiles/sectionSolid.ts';
 import { seatedAdd, seatedStock, type GunSeat, type GunSeatPlace } from './profiles/gunSeat.ts';
 import { markVehicleNightLens } from './vehicleNightLighting.ts';
 import { buildBradleyClassicTurret } from './profiles/bradleyClassicTurret.ts';
+import { STOWAGE_KIT_IDS } from './stowagePacker.ts';
 
 type Vec3Tuple = [number, number, number];
 type GeometryScale = number | readonly [number, number, number];
@@ -1830,12 +1831,15 @@ function addBradleyTurretKit(P: Modern3BuilderPort): void {
   addBradleySmokeBanks(P);
   // bustle rack on the rear wall, open aft, with bags; the whips
   // (source: the rack 1.0 m wide centred over the hull, 0.24..0.74 over the ring, to world z -1.85)
+  // 286 (Main 12-15, the Bradleys' ruling (i)): a kit vehicle's rack carries its national kit, not its own load and bags
+  // (the bags' two draws are still taken, so every later draw of the build stays where it was)
+  const kit = STOWAGE_KIT_IDS.has(P.spec.id);
   const rack = FITTINGS.stowageRack({
-    mats: P.mats, w: 1.00, d: 0.38, h: 0.42, rails: 3, fill: 0.55, seed: 11, rotation: [0, Math.PI, 0],
+    mats: P.mats, w: 1.00, d: 0.38, h: 0.42, rails: 3, fill: kit ? 0 : 0.55, seed: 11, rotation: [0, Math.PI, 0],
   });
   rack.position.set(0.14, 0.28, T.rearZ - 0.20);
   P.turretG.add(rack);
-  stowage(P, 'turretCloth', P.rng, [[0.14, 0.50, T.rearZ - 0.20, 0.80, 0.30, 0.30]]);
+  if (kit) { P.rng(); P.rng(); } else stowage(P, 'turretCloth', P.rng, [[0.14, 0.50, T.rearZ - 0.20, 0.80, 0.30, 0.30]]);
   for (const [x, y, z, seed] of [[-0.62, T.roofY, -1.02, 5], [0.50, T.roofY, -1.02, 8]] as const) {
     const whip = FITTINGS.antennaWhip({ mats: P.mats, h: 0.62, rake: 0.04, seed });
     whip.position.set(x, y, z);

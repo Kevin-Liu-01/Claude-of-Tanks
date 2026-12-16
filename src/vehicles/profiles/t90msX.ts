@@ -4,6 +4,7 @@ import { markSmokeTube } from '../vehicleAuxiliaryGeometry.ts';
 // Independent T-90MS Tagil X source-scalar construction. No existing vehicle
 // builder, source mesh, texture, vertex table, or source rig is used at runtime.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {markVehicleNightLens} from '../vehicleNightLighting.ts';
 import {KIT} from './kit.ts';
 import {sectionSolid} from './sectionSolid.ts';
@@ -241,6 +242,11 @@ function bustle(P:TankBuilderPort):void{
   for(const[x,z]of [[-.987,-2.390],[1.071,-1.79],[.970,-2.33]])top(P,'turretDetail',box(.009,.301,.011),x,1.981,z);
   for(const side of [-1,1])top(P,'turretDetail',beamBetween([side*.62,1.70,-2.30],[side*.83,1.83,-2.908],.011),0,0,0);
   top(P,'turretDetail',box(.2466,.2692,.5273),.73315,1.90299,-2.07526);
+  // 286 (Main 12-14): the basket had no floor, so nothing could stand in it. Its floor: seven 30 x 5 mm flat bars across
+  // the rear bay at the posts' foot (1.823), from the rear wall's bars to the bustle's back plate, on two 20 mm bearers.
+  const floor=[...[0,1,2,3,4,5,6].map((i)=>box(1.70,.005,.03).translate(0,1.8255,-2.879+i*.0527)),
+    ...[-.6,.6].map((x)=>box(.02,.02,.346).translate(x,1.813,-2.721))];
+  top(P,'turretDetail',mergeGeometries(floor,false),.003,0,0);
 }
 function roofEquipment(P:TankBuilderPort):void{
   P.addCupola('turret',cylY(.4162,.0854,32),-.6981-YAW[0],2.15749-YAW[1],-.28881-YAW[2]);

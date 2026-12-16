@@ -19,6 +19,7 @@ import { KIT, FITTINGS, convexSlab } from './kit.ts';
 import { weaponAssembly } from './weaponStock.ts';
 import { launchCellParts, perforatedPlate } from './missileCanisterStock.ts';
 import { sectionSolid } from './sectionSolid.ts';
+import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
 import { CLASSIC_GUN_PIVOT, CLASSIC_MUZZLE_Z, CLASSIC_TOW_CELLS, CLASSIC_TOW_MOUTHS } from '../bradleyClassicTurretLayout.ts';
 
 /** 7cc204ab32's deck under the ring, in the turret frame: the 1.905 roof plate over the 1.895 ring plane. */
@@ -221,8 +222,9 @@ function addClassicTow(P: TankBuilderPort): void {
  *  smoke dischargers on the cheeks' outer corners (§6.5). */
 function addClassicStowage(P: TankBuilderPort): void {
   const B = BODY;
+  // 286 (Main 12-15, the Bradleys' ruling (i)): a kit vehicle's basket carries its national kit, not the rack's own load
   const rack = FITTINGS.stowageRack({
-    mats: P.mats, w: 1.24, d: 0.36, h: 0.30, rails: 2, fill: 0.45, seed: 11,
+    mats: P.mats, w: 1.24, d: 0.36, h: 0.30, rails: 2, fill: STOWAGE_KIT_IDS.has(P.spec.id) ? 0 : 0.45, seed: 11,
     rotation: [0, Math.PI, 0],                                                    // open face aft
   });
   rack.position.set(-0.05, 0.30, B.rearZ - 0.17);

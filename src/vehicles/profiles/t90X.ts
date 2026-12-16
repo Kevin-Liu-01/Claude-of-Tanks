@@ -24,6 +24,7 @@ import { addPintleBarrel, addPintleFeed, addPintleReceiver, createPintleLayout, 
 import { moldedBox, roundBar } from '../accessoryPrimitives.ts';
 import { addT90SMRearBasket } from './t90SMXRearBasket.ts';
 import { stowagePart } from './stowagePart.ts';
+import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
 import { addT90ARearGuard } from './t90AXRearGuard.ts';
 import { addT90AXFenderClosures, addT90AXFrontGuard } from './t90AXFenderClosures.ts';
 import { addT90SMEngineDeck, smEngineDeckSupportRoof } from './t90SMXEngineDeck.ts';
@@ -1324,6 +1325,13 @@ function mTurretBasket(P:TankBuilderPort):void {
   }
   for(const [x,z,top]of path)onTurret(P,M,'turretDetail',stowagePart(box(.016,.333,.0306)),x,top-.1665,z);
   for(const x of [-.60,.60])onTurret(P,M,'turretDetail',stowagePart(box(.046,.029,.253)),x,1.581,-2.674);
+  // 286 (stowage-kits; the Tagil's floor, Main 12-14): on a kit vehicle the basket had only its two feet, so its kit stood
+  // on one foot over open air (the Proryv's cans 3 mm into it, accessoryContact). Its floor: six 30 x 5 mm flat bars
+  // across the bay (stowageRacks.ts LIVED_IN_RACKS.t90m, x -0.767..0.778, z -2.68..-2.354 in the turret's frame) on the
+  // feet and two 20 mm bearers inboard of them, the bars' tops the rack's floor
+  if(!STOWAGE_KIT_IDS.has(P.spec.id))return;
+  for(const x of [-.42,.42])onTurret(P,M,'turretDetail',stowagePart(box(.02,.02,.34)),x,1.5855,-2.630);
+  for(let i=0;i<6;i++)onTurret(P,M,'turretDetail',stowagePart(box(1.50,.005,.03)),.0235,1.598,-2.769+i*.0594);
 }
 
 function mForwardFoldedSupports(P:TankBuilderPort):void {

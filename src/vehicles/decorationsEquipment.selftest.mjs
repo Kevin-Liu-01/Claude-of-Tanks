@@ -15,6 +15,8 @@ import {
   surfaceMountEuler,
 } from './decorations.ts';
 import { ALL_TANK_IDS, getSpec } from './specs.ts';
+import { LIVED_IN_RACKS } from './stowageRacks.ts';
+import { STOWAGE_KIT_IDS } from './stowagePacker.ts';
 
 assert.ok(FLEET_EQUIPMENT_VARIANTS.length >= 20,
   `fleet cargo vocabulary has ${FLEET_EQUIPMENT_VARIANTS.length} variants; expected at least 20`);
@@ -253,13 +255,23 @@ for (const id of ALL_TANK_IDS) {
   `${id}: equipment owns its required placement route network`);
   assert.ok(cargo.every((row) => row.v?.nation === getSpec(id).nation),
     `${id}: field equipment inherits the vehicle nation palette`);
-  const preferred = cargo.map((row) => row.slot[1].routes[0]);
-  assert.deepEqual([...new Set(preferred.map((route) => route[0]))].sort(),
-    ['hullRearRack', 'turretRear'].sort(),
-    `${id}: preferred equipment stays on the bustle and hull rear rack`);
+  // 286 (stowage-kits; decorations.ts decorManifestFor): a kit vehicle's basket is its national kit's, so the cargo's
+  // turret-rear and rear-roof routes give way to it, and where its rear deck is a kit spot, the deck routes too
+  const kitRacks = STOWAGE_KIT_IDS.has(id) ? LIVED_IN_RACKS[id] ?? [] : [];
+  const gone = new Set([
+    ...(kitRacks.some((r) => r.frame === 'turret' && (r.place ?? 'basket') === 'basket') ? ['turretRear', 'turretRoof'] : []),
+    ...(kitRacks.some((r) => r.place === 'deck') ? ['rearDeck'] : [])]);
+  const preferred = [...new Set(cargo.map((row) => row.slot[1].routes[0][0]))];
+  if (gone.size) {
+    assert.ok(preferred.includes('hullRearRack') && preferred.every((station) => !gone.has(station)),
+      `${id}: preferred equipment stays on the hull rear rack, off the kit's basket and deck (${preferred})`);
+  } else {
+    assert.deepEqual(preferred.sort(), ['hullRearRack', 'turretRear'].sort(),
+      `${id}: preferred equipment stays on the bustle and hull rear rack`);
+  }
   const routeStations = new Set(cargo.flatMap((row) => row.slot[1].routes.map((route) => route[0])));
   assert.deepEqual([...routeStations].sort(),
-    ['fender', 'hullRearRack', 'rearDeck', 'turretRear', 'turretRoof', 'turretSide'].sort(),
+    ['fender', 'hullRearRack', 'rearDeck', 'turretRear', 'turretRoof', 'turretSide'].filter((station) => !gone.has(station)).sort(),
     `${id}: fallback network covers aft equipment stations only`);
   assert.ok(cargo.every((row) => row.slot[1].routes.every(([station, args]) =>
     station !== 'turretRoof' || args.rear === true)),

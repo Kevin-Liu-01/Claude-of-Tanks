@@ -19,6 +19,7 @@ import {stowagePart} from './stowagePart.ts';
 import {T90_X_DATUMS} from './t90X.ts';
 import {fabricRollParts} from '../accessoryPrimitives.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
+import {STOWAGE_KIT_IDS} from '../stowagePacker.ts';
 
 type Point=readonly[number,number,number];
 type XY=readonly[number,number];
@@ -602,7 +603,9 @@ function opvtPipe(P:TankBuilderPort,S:Stock):void {
   const x=.43,z0=-2.30,z1=-1.64,r=.056,zc=(z0+z1)/2,roof=Math.max(S.top(x,z0+.08,'bustle roof'),S.top(x,z1-.08,'bustle roof'));
   const y=roof+.018+r;
   put(P,'turretDetail',cylZ(r,z1-z0,16),x,y,zc);
-  for(const z of [z0+.012,z1-.012])put(P,'turretDark',cylZ(r+.008,.024,16),x,y,z);                      // flanged ends
+  // flanged ends, 2 mm proud of the pipe's (286: a cap in the pipe's end plane drew two discs in one plane, seen once the
+  // kit took the sun tarp off the cage's rail)
+  for(const z of [z0+.010,z1-.010])put(P,'turretDark',cylZ(r+.008,.024,16),x,y,z);
   for(const z of [z0+.16,z1-.16]) {
     put(P,'turretPaintedDetail',box(.15,.034,.06),x,roof+.012,z);                                       // saddles
     put(P,'turretDark',cylZ(r+.005,.028,16),x,y,z);                                                     // strap bands
@@ -631,10 +634,12 @@ export function addT90MarkSM2013Turret(P:TankBuilderPort):void {
     carrierCaps(P,S);cheekModules(P,S);crownPlate(P,S);shoulderSkins(P,S);shoulderBins(P,S);
     bustleCage(P,S);
     cageSystemsBox(P,S);
-    waterCans(P,S);
+    // 286: a kit vehicle's cage takes its national kit (stowageRacks.ts LIVED_IN_RACKS) in place of the cans and the tarp
+    const kit=STOWAGE_KIT_IDS.has(P.spec.id);
+    if(!kit)waterCans(P,S);
     roofBin(P,S);
     backupSight(P,S);
     opvtPipe(P,S);
-    sunTarp(P,S);
+    if(!kit)sunTarp(P,S);
   } finally {S.dispose();}
 }

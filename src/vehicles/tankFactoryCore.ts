@@ -164,7 +164,7 @@ import { createWeaponFinishMaterials, linkWeaponFinish, mainBarrelIsWeaponSteel,
 import { ditherPaintTone, relaxFlatFans } from './surfaceFinish.ts';
 import { seatAuthoredSpareTracks } from './spareTrackSeatPass.ts';
 import { hangAuthoredMudguards, runningGearTest, type MudguardHangRequest } from './mudguardHangers.ts';
-import { snapFittingsSeatedSteps, type SnapGroupRequest, type SnapReceipt } from './fittingSnap.ts';
+import { faceStowageRacksOutward, snapFittingsSeatedSteps, type SnapGroupRequest, type SnapReceipt } from './fittingSnap.ts';
 
 /** Options for P.snapGroup (fittingSnap.ts). */
 export interface SnapGroupOptions {
@@ -9442,6 +9442,8 @@ function* buildTankCoreSteps(
   }
   // Owner 2026-10-19 ("check for any floating tank parts on hull and turret, as well as floating tank decorations and
   // props"): each fitting authored in P.snapGroup is seated on its rig group's other stock (fittingSnap.ts).
+  // 286 (Kevin 12-14): every stowage rack fitting faces its cage out from its frame's axis before it is seated
+  root.userData.stowageRacksTurned = faceStowageRacksOutward(hullG, turretG);
   // Fittings that ask to stand on their rig (userData.seatOnRig: an antenna whip on its base pot, bolt-on dressing) are
   // seated too when mounted straight on the rig group (a whip only when upright).
   const upright = new THREE.Vector3();
