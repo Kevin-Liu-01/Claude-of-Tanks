@@ -4283,17 +4283,17 @@
       }
     ]
   },
-  "geometryHash": "8269a09a",
+  "geometryHash": "48874c02",
   "metadataHash": "2eb26875",
   "presentationAnchor": {
-    "xM": 0.0008,
-    "zM": -0.1612
+    "xM": -0.0059,
+    "zM": -0.1624
   },
-  "presentationHash": "90cb1842",
+  "presentationHash": "1f6c69f2",
   "presentationProjection": {
     "centerYM": 1.6537,
-    "topHalfM": 8.0818,
-    "sideHalfM": 4.0409
+    "topHalfM": 8.0831,
+    "sideHalfM": 4.0415
   },
   "appearance": {
     "version": 1,
@@ -4314,8 +4314,7 @@
       "hullRubber": 1,
       "unclassified": 18,
       "gearShadow": 1,
-      "fittingPaint": 2,
-      "canvasPale": 1
+      "fittingPaint": 2
     }
   },
   "muzzleBore": {
@@ -4342,15 +4341,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29538,
-      "sha256": "2ffbbc238e5f58fd84b59269014c1d87e5a1df77014e4be9dfeeb227d5f641d1",
+      "bytes": 29484,
+      "sha256": "e023d65084f888317ee6ca40484c6b70d59668a4948410d1cd5973c9d39c5777",
       "thumbnail": {
         "file": "thumbs/t90sm_2013_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11418,
-        "sha256": "5b8bfddcc9b96100c87f289ec2ff9724545ece40977dfa8c2f18e3fe5278e5ad"
+        "bytes": 11322,
+        "sha256": "a3e4a83eddd1ccf108d5def0febecbbc827ca1055ac08b23e52cbdb07c39bb3d"
       }
     },
     "top": {
@@ -4358,56 +4357,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12760,
-      "sha256": "6652164f840f9ceaf18098d9d67ce9cb2b66ad571500066216c71163f050a29e"
+      "bytes": 13382,
+      "sha256": "2a58727349055d61123c5d6d1e385e7912e052933acb4d39c786109bef7aefc8"
     },
     "side": {
       "file": "t90sm_2013_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11274,
-      "sha256": "1772affd813294f0fc89568320a62237939263e7d8b0598f8c722b7a55587fa8"
+      "bytes": 11288,
+      "sha256": "fa5e527f4c4ec59c7e3d2fa2e24cbea997f791c5884365040c0eac93c483bf1d"
     },
     "topSilhouette": {
       "file": "t90sm_2013_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1286,
-      "sha256": "3e6bd66244ee2dbba3b4a37d1413affc6d5ec7186053c9996682450d835e0c42"
+      "bytes": 1386,
+      "sha256": "6e6ada60df4e2b077d186561f81569ccfa1ab5060729fdf67b818bffbe9f43ad"
     },
     "sideSilhouette": {
       "file": "t90sm_2013_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4152,
-      "sha256": "bd5aee5db22a7a6e0fbfd29541b7fb3986bf1c4dda8ef906abc98d8385a4ed5e"
+      "bytes": 4202,
+      "sha256": "b981358deaff0f196b28271d9ed7020c6492ec1f9354b7d93a5fc89d76c31ffd"
     },
     "armorSide": {
       "file": "t90sm_2013_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27220,
-      "sha256": "83280cb3b1f42a9ae1030993442ceadf9c4e4e79ba10d35cd401bf59b7ae312e"
+      "bytes": 27318,
+      "sha256": "db524e9905aac2dcfc292d48ec9a8bde13b4f65067b5ee614051457277eed30a"
     },
     "modulesSide": {
       "file": "t90sm_2013_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23966,
-      "sha256": "0d264c2d1c0f7db46c21c095b9885c0a073b21dc0ad157a03c693e4496f5c900"
+      "bytes": 24024,
+      "sha256": "efc826afdfd9cf2345c4a051ae7276db2512e595b95676093235e2e9989dc879"
     },
     "crewSide": {
       "file": "t90sm_2013_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22542,
-      "sha256": "518f25d84ac79e427d5d619f4bb373bf0f8f2c9eef7526ba58107b6bbc2b1f73"
+      "bytes": 22518,
+      "sha256": "311768d12068a536ff1894103204ccb289474511eaafbdce6e3f40760af633f6"
     },
     "markings": {
       "file": "t90sm_2013_markings.png",
@@ -4420,8 +4419,8 @@
     "technicalLabels": {
       "file": "t90sm_2013_technical.json",
       "mime": "application/json",
-      "bytes": 4941,
-      "sha256": "8da17ab5aab36fab8f77b2c4917375bc905956bf32a3dd256ebd0d2caff92aa3"
+      "bytes": 4939,
+      "sha256": "774e5761fffc42b9d5d886a8c4695eda96b2ae2d0f1bfbe738a30fe2c6545c3d"
     }
   }
 }

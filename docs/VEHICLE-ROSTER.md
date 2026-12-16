@@ -2,7 +2,7 @@
 
 > Generated from `TANK_SPECS` by `npm run tank:roster`. Do not maintain a second hand-written roster.
 
-Claude of Tanks currently retains **322 saved vehicle records**: **322 production-visible**, **0 local development models**, and **0 non-playable reference placeholders**. Production carousels, matchmaking, the Tank Gallery, and Scene Studio use the production projection.
+Claude of Tanks currently retains **325 saved vehicle records**: **325 production-visible**, **0 local development models**, and **0 non-playable reference placeholders**. Production carousels, matchmaking, the Tank Gallery, and Scene Studio use the production projection.
 
 To inspect every playable saved model locally, copy `.env.example` to `.env.local` and run the Vite development server. The `VITE_COT_DEV_FLEET_KEY` switch is accepted only when Vite reports `DEV=true`; it is ignored by production builds. Development-only entries display a blue `DEV` tag in vehicle pickers. `REF` records remain report-only because they are generic community placeholders, not first-party playable models.
 
@@ -271,65 +271,68 @@ To inspect every playable saved model locally, copy `.env.example` to `.env.loca
 | 261 | PROD | `olifant_mk1b` | Olifant Mk 1B | South Africa | III | Cold War | Production |
 | 262 | PROD | `olifant_mk1b_optimum` | Olifant Mk 1B Optimum | South Africa | III | Modern | Production |
 | 263 | PROD | `olifant_mk2` | Olifant Mk 2 | South Africa | III | Modern | Production |
-| 264 | PROD | `ttd` | Olifant TTD | South Africa | III | Modern | Production |
-| 265 | PROD | `ttd_120` | Olifant TTD 120 | South Africa | VI | Modern | Production |
-| 266 | PROD | `ttd_140` | Olifant TTD 140 | South Africa | VIII | Modern | Production |
-| 267 | PROD | `centurion5_avre` | Centurion Mk 5 AVRE | UK | II | Cold War | Production |
-| 268 | PROD | `centurion5_1_aus` | Centurion Mk 5/1 (Aust) | Australia | II | Cold War | Production |
-| 269 | PROD | `m41a3` | M41A3 Walker Bulldog | USA | I | Cold War | Production |
-| 270 | PROD | `m41_bw` | M41 (Bundeswehr) | Germany | I | Cold War | Production |
-| 271 | PROD | `m41_jgsdf` | M41 (JGSDF) | Japan | I | Cold War | Production |
-| 272 | PROD | `m41dk1` | M41 DK-1 | Denmark | II | Cold War | Production |
-| 273 | PROD | `t49` | T49 | USA | II | Cold War | Production |
-| 274 | PROD | `puma_s1` | Puma S1 | Germany | VI | Modern | Production |
-| 275 | PROD | `type89` | Type 89 | Japan | VI | Modern | Production |
-| 276 | PROD | `m113a1_fsv` | M113A1 FSV | Australia | I | Cold War | Production |
-| 277 | PROD | `m113a1_mrv` | M113A1 MRV | Australia | I | Cold War | Production |
-| 278 | PROD | `leopard_as1` | Leopard AS1 | Australia | I | Cold War | Production |
-| 279 | PROD | `m113as4` | M113AS4 | Australia | III | Modern | Production |
-| 280 | PROD | `m1a1_aim_sa_aus` | M1A1 AIM SA | Australia | VIII | Modern | Production |
-| 281 | PROD | `m1a2_sepv3_aus` | M1A2 SEPv3 (Aus) | Australia | IX | Modern | Production |
-| 282 | PROD | `redback` | AS21 Redback | Australia | VI | Modern | Production |
-| 283 | PROD | `m113a3` | M113A3 | USA | II | Modern | Production |
-| 284 | PROD | `x1_pioneiro` | CCL X1 Pioneiro | Brazil | I | Cold War | Production |
-| 285 | PROD | `x1a2_carcara` | CCL X1A2 Carcará | Brazil | I | Cold War | Production |
-| 286 | PROD | `tamoyo1` | MB-3 Tamoyo 1 | Brazil | II | Cold War | Production |
-| 287 | PROD | `tamoyo3` | MB-3 Tamoyo 3 | Brazil | III | Cold War | Production |
-| 288 | PROD | `osorio_p1` | EE-T1 Osório (105) | Brazil | III | Cold War | Production |
-| 289 | PROD | `osorio_p2` | EE-T1 Osório (120) | Brazil | IV | Cold War | Production |
-| 290 | PROD | `ee_t3_osorio` | EE-T3 Osório | Brazil | IX | Modern | Production |
-| 291 | PROD | `ee_t4_osorio` | EE-T4 Osório | Brazil | X | Modern | Production |
-| 292 | PROD | `t95` | T95 (152 mm) | USA | II | World War II | Production |
-| 293 | PROD | `griffin_viper` | Griffin Viper | USA | III | Modern | Production |
-| 294 | PROD | `amx10p` | AMX-10P | France | III | Cold War | Production |
-| 295 | PROD | `amx10p_25` | AMX-10P 25 | France | IV | Cold War | Production |
-| 296 | PROD | `marder2` | Marder 2 | Germany | V | Modern | Production |
-| 297 | PROD | `m6_linebacker` | M6 Linebacker | USA | V | Modern | Production |
-| 298 | PROD | `m3a2_bradley` | M3A2 Bradley | USA | II | Cold War | Production |
-| 299 | PROD | `t80u_zoria` | T-80U Zoria | Ukraine | VII | Modern | Production |
-| 300 | PROD | `t72b3m_hetman` | T-72B3M Hetman | Ukraine | VII | Modern | Production |
-| 301 | PROD | `t72b3m_hetman_ii` | T-72B3M Hetman II | Ukraine | VII | Modern | Production |
-| 302 | PROD | `t72b3_sich` | T-72B3 Sich | Ukraine | VII | Modern | Production |
-| 303 | PROD | `t80u_yun` | T-80U Yun | China | VII | Modern | Production |
-| 304 | PROD | `t72b3m_kunlun` | T-72B3M Kunlun | China | VII | Modern | Production |
-| 305 | PROD | `t72b3_qilin` | T-72B3 Qilin | China | VII | Modern | Production |
-| 306 | PROD | `t72b3m_xuanwu` | T-72B3M Xuanwu | China | VII | Modern | Production |
-| 307 | PROD | `t72b3_zhuque` | T-72B3 Zhuque | China | VII | Modern | Production |
-| 308 | PROD | `t80u_bars_m` | T-80U Bars-M | Russia | VIII | Modern | Production |
-| 309 | PROD | `t72b3m_bulat_m` | T-72B3M Bulat-M | Russia | VIII | Modern | Production |
-| 310 | PROD | `t72b3_bastion_m` | T-72B3 Bastion-M | Russia | VIII | Modern | Production |
-| 311 | PROD | `tunguska_m` | 2K22M Tunguska-M | Russia | V | Modern | Production |
-| 312 | PROD | `pantsir_s1` | Pantsir-S1 (tracked) | Russia | VI | Modern | Production |
-| 313 | PROD | `gepard_1a2` | Flakpanzer Gepard 1A2 | Germany | V | Modern | Production |
-| 314 | PROD | `pgz95` | PGZ-95 | China | V | Modern | Production |
-| 315 | PROD | `pgz09` | PGZ-09 | China | VI | Modern | Production |
-| 316 | PROD | `type87_aw` | Type 87 Self-Propelled Anti-Aircraft Gun | Japan | V | Cold War | Production |
-| 317 | PROD | `marksman_t55` | Marksman (T-55) | UK | V | Modern | Production |
-| 318 | PROD | `itpsv_leopard2` | ItPsv Leopard 2 (Leopard 2 Marksman) | UK | VI | Modern | Production |
-| 319 | PROD | `lvkv9040` | Lvkv 9040 | Sweden | V | Modern | Production |
-| 320 | PROD | `k30_biho` | K30 Biho | South Korea | V | Modern | Production |
-| 321 | PROD | `pza_loara` | PZA Loara | Poland | VI | Modern | Production |
-| 322 | PROD | `m163_vads` | M163 VADS | USA | IV | Cold War | Production |
+| 264 | PROD | `olifant_mk2_gt9` | Olifant Mk 2 GT-9 | South Africa | IV | Modern | Production |
+| 265 | PROD | `olifant_optimum_2` | Olifant Optimum 2 | South Africa | X | Modern | Production |
+| 266 | PROD | `ttd` | Olifant TTD | South Africa | III | Modern | Production |
+| 267 | PROD | `ttd_120` | Olifant TTD 120 | South Africa | VI | Modern | Production |
+| 268 | PROD | `ttd_140` | Olifant TTD 140 | South Africa | VIII | Modern | Production |
+| 269 | PROD | `centurion5_avre` | Centurion Mk 5 AVRE | UK | II | Cold War | Production |
+| 270 | PROD | `centurion5_1_aus` | Centurion Mk 5/1 (Aust) | Australia | II | Cold War | Production |
+| 271 | PROD | `m41a3` | M41A3 Walker Bulldog | USA | I | Cold War | Production |
+| 272 | PROD | `m41_bw` | M41 (Bundeswehr) | Germany | I | Cold War | Production |
+| 273 | PROD | `m41_jgsdf` | M41 (JGSDF) | Japan | I | Cold War | Production |
+| 274 | PROD | `m41dk1` | M41 DK-1 | Denmark | II | Cold War | Production |
+| 275 | PROD | `t49` | T49 | USA | II | Cold War | Production |
+| 276 | PROD | `puma_s1` | Puma S1 | Germany | VI | Modern | Production |
+| 277 | PROD | `type89` | Type 89 | Japan | VI | Modern | Production |
+| 278 | PROD | `m113a1_fsv` | M113A1 FSV | Australia | I | Cold War | Production |
+| 279 | PROD | `m113a1_mrv` | M113A1 MRV | Australia | I | Cold War | Production |
+| 280 | PROD | `leopard_as1` | Leopard AS1 | Australia | I | Cold War | Production |
+| 281 | PROD | `m113as4` | M113AS4 | Australia | III | Modern | Production |
+| 282 | PROD | `m1a1_aim_sa_aus` | M1A1 AIM SA | Australia | VIII | Modern | Production |
+| 283 | PROD | `m1a2_sepv3_aus` | M1A2 SEPv3 (Aus) | Australia | IX | Modern | Production |
+| 284 | PROD | `redback` | AS21 Redback | Australia | VI | Modern | Production |
+| 285 | PROD | `m113a3` | M113A3 | USA | II | Modern | Production |
+| 286 | PROD | `x1_pioneiro` | CCL X1 Pioneiro | Brazil | I | Cold War | Production |
+| 287 | PROD | `x1a2_carcara` | CCL X1A2 Carcará | Brazil | I | Cold War | Production |
+| 288 | PROD | `tamoyo1` | MB-3 Tamoyo 1 | Brazil | II | Cold War | Production |
+| 289 | PROD | `tamoyo3` | MB-3 Tamoyo 3 | Brazil | III | Cold War | Production |
+| 290 | PROD | `osorio_p1` | EE-T1 Osório (105) | Brazil | III | Cold War | Production |
+| 291 | PROD | `osorio_p2` | EE-T1 Osório (120) | Brazil | IV | Cold War | Production |
+| 292 | PROD | `ee_t3_osorio` | EE-T3 Osório | Brazil | IX | Modern | Production |
+| 293 | PROD | `ee_t4_osorio` | EE-T4 Osório | Brazil | X | Modern | Production |
+| 294 | PROD | `t95` | T95 (152 mm) | USA | II | World War II | Production |
+| 295 | PROD | `griffin_viper` | Griffin Viper | USA | III | Modern | Production |
+| 296 | PROD | `amx10p` | AMX-10P | France | III | Cold War | Production |
+| 297 | PROD | `amx10p_25` | AMX-10P 25 | France | IV | Cold War | Production |
+| 298 | PROD | `marder2` | Marder 2 | Germany | V | Modern | Production |
+| 299 | PROD | `m6_linebacker` | M6 Linebacker | USA | V | Modern | Production |
+| 300 | PROD | `m3a2_bradley` | M3A2 Bradley | USA | II | Cold War | Production |
+| 301 | PROD | `t80u_zoria` | T-80U Zoria | Ukraine | VII | Modern | Production |
+| 302 | PROD | `t72b3m_hetman` | T-72B3M Hetman | Ukraine | VII | Modern | Production |
+| 303 | PROD | `t72b3m_hetman_ii` | T-72B3M Hetman II | Ukraine | VII | Modern | Production |
+| 304 | PROD | `t72b3_sich` | T-72B3 Sich | Ukraine | VII | Modern | Production |
+| 305 | PROD | `t80u_yun` | T-80U Yun | China | VII | Modern | Production |
+| 306 | PROD | `t72b3m_kunlun` | T-72B3M Kunlun | China | VII | Modern | Production |
+| 307 | PROD | `t72b3_qilin` | T-72B3 Qilin | China | VII | Modern | Production |
+| 308 | PROD | `t72b3m_xuanwu` | T-72B3M Xuanwu | China | VII | Modern | Production |
+| 309 | PROD | `t72b3_zhuque` | T-72B3 Zhuque | China | VII | Modern | Production |
+| 310 | PROD | `t80u_bars_m` | T-80U Bars-M | Russia | VIII | Modern | Production |
+| 311 | PROD | `t72b3m_bulat_m` | T-72B3M Bulat-M | Russia | VIII | Modern | Production |
+| 312 | PROD | `t72b3_bastion_m` | T-72B3 Bastion-M | Russia | VIII | Modern | Production |
+| 313 | PROD | `tunguska_m` | 2K22M Tunguska-M | Russia | V | Modern | Production |
+| 314 | PROD | `pantsir_s1` | Pantsir-S1 (tracked) | Russia | VI | Modern | Production |
+| 315 | PROD | `gepard_1a2` | Flakpanzer Gepard 1A2 | Germany | V | Modern | Production |
+| 316 | PROD | `pgz95` | PGZ-95 | China | V | Modern | Production |
+| 317 | PROD | `pgz09` | PGZ-09 | China | VI | Modern | Production |
+| 318 | PROD | `type87_aw` | Type 87 Self-Propelled Anti-Aircraft Gun | Japan | V | Cold War | Production |
+| 319 | PROD | `marksman_t55` | Marksman (T-55) | UK | V | Modern | Production |
+| 320 | PROD | `itpsv_leopard2` | ItPsv Leopard 2 (Leopard 2 Marksman) | UK | VI | Modern | Production |
+| 321 | PROD | `lvkv9040` | Lvkv 9040 | Sweden | V | Modern | Production |
+| 322 | PROD | `k30_biho` | K30 Biho | South Korea | V | Modern | Production |
+| 323 | PROD | `pza_loara` | PZA Loara | Poland | VI | Modern | Production |
+| 324 | PROD | `m163_vads` | M163 VADS | USA | IV | Cold War | Production |
+| 325 | PROD | `t15_armata` | T-15 Armata | Russia | X | Next Generation | Production |
 
 ## Policy ownership
 

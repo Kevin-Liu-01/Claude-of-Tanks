@@ -1537,16 +1537,16 @@
       }
     ]
   },
-  "geometryHash": "53004d58",
+  "geometryHash": "b1e9bf47",
   "metadataHash": "5977cfe2",
   "presentationAnchor": {
     "xM": -0.0009,
-    "zM": -0.0364
+    "zM": -0.0362
   },
-  "presentationHash": "63d51c95",
+  "presentationHash": "5fc60bbf",
   "presentationProjection": {
     "centerYM": 2.2959,
-    "topHalfM": 3.9712,
+    "topHalfM": 3.9696,
     "sideHalfM": 2.4566
   },
   "appearance": {
@@ -1597,15 +1597,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36154,
-      "sha256": "74768371d7cdc23c7d7d2e123da1a24bac2c4f2f03143f63c6679be5ef9ef134",
+      "bytes": 36820,
+      "sha256": "29f8518e6cc416790c63e1567072afe22f3617e880dd746e511c96e471e96b89",
       "thumbnail": {
         "file": "thumbs/m3a3_bradley_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 14142,
-        "sha256": "0fd4a1c674d7e40a9d061bc8fa7bb5fcbc8e6e2ff76c11b596b988abb8533f8b",
+        "bytes": 14280,
+        "sha256": "afddb64a1052d946a20f7b6fa2b2f27911e2ce994224074f2b27efc99456cc51",
         "frame": [25,63,227,250]
       }
     },
@@ -1614,56 +1614,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24802,
-      "sha256": "7c5728251b58a7b9bf8b9a47618f2369a835574a5f2830977b6a241577e25060"
+      "bytes": 24692,
+      "sha256": "d10b70c61fe02932a60cd0ff1991923676d466126e31803fef2e70111edeae77"
     },
     "side": {
       "file": "m3a3_bradley_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 17490,
-      "sha256": "32fab0e15f76b339bd3b7c1934759819e363eeabfe757aa217195a0d0ae65281"
+      "bytes": 18904,
+      "sha256": "ebe86b6dd93a4c5a6bbbf9d0ce5bdd5c9806f14d7ace147a8dcdfdc55633247e"
     },
     "topSilhouette": {
       "file": "m3a3_bradley_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1731,
-      "sha256": "4f23e06a36cb780781e879ab036aaf5d2e8a572bef22a49259002da9c0be3890"
+      "bytes": 1699,
+      "sha256": "70069d7c3944a807a576a0cf7e18f83b4574a34d38d69899bd1d608264145298"
     },
     "sideSilhouette": {
       "file": "m3a3_bradley_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5222,
-      "sha256": "be623cb495709520a2e494305718b7c29b2704106b46f546287abd7a987223ab"
+      "bytes": 5217,
+      "sha256": "12a705bc16529b2df7c18afdc780cde5ba93126b1f5b5edde703b96ba97e37af"
     },
     "armorSide": {
       "file": "m3a3_bradley_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37016,
-      "sha256": "61dc18549f1eda984ead6b9d93c79db2ebad281937cac5e92c862c5c8a19ae7c"
+      "bytes": 36098,
+      "sha256": "9d93f7e26b4342ed2296d788a7f29d18182c6199f199e9aaf9df06fc3fce7a75"
     },
     "modulesSide": {
       "file": "m3a3_bradley_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40516,
-      "sha256": "633dc989830bff0914ff483a556a2aa94781f8ee22c610f9682d08fa5d92ac95"
+      "bytes": 40282,
+      "sha256": "80fbabcffd93914416dd583bf3de830e5cfcca807ca0e4900668fd0001660db9"
     },
     "crewSide": {
       "file": "m3a3_bradley_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38474,
-      "sha256": "33ac81c739d4deed29b7fbcb9daad318dc8feb269d899b94396a963c22548609"
+      "bytes": 38262,
+      "sha256": "a421016ea712d7c214a6153705cc18a537a6c2706b440351856086b0ef1bca1c"
     },
     "markings": {
       "file": "m3a3_bradley_markings.png",
@@ -1676,8 +1676,8 @@
     "technicalLabels": {
       "file": "m3a3_bradley_technical.json",
       "mime": "application/json",
-      "bytes": 5623,
-      "sha256": "afe6991b14a679bdc8488a87e60e9eecff42f45ba0965f4e5f81f6d478d706ce"
+      "bytes": 5626,
+      "sha256": "278c2eabad0e42e6ae3601a65b50271fa0658da6fc81ac9ec2f700dacc8e3338"
     }
   }
 }

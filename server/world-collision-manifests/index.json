@@ -40,8 +40,8 @@
       "concealers": 3675
     },
     "autumn": {
-      "bytes": 1987489,
-      "sha256": "fcf56f1bce5fd9b8f6f587695be3686bce6f4bf3a67f8ef47eaffb35a85b22f5",
+      "bytes": 1987475,
+      "sha256": "4e9d69b5d8ffa6b29474081fa130361699622c69b3aa57ce35bc1064b2f3c56b",
       "obstacles": 6372,
       "colliders": 6947,
       "concealers": 5964
@@ -54,8 +54,8 @@
       "concealers": 1210
     },
     "railyard": {
-      "bytes": 1855191,
-      "sha256": "c6bd0cea1a4b99f90fcedb3d6cf7d0426d00ec45240099c22b7210466d596502",
+      "bytes": 1855202,
+      "sha256": "55fe9338ba65a0daefe3126a847293d4f9103ba7536910a2d46f00e485ccc572",
       "obstacles": 3453,
       "colliders": 4179,
       "concealers": 1902
@@ -75,15 +75,15 @@
       "concealers": 6854
     },
     "delta": {
-      "bytes": 1797961,
-      "sha256": "7320aa9d5139c2aa30ffab27fb9dbef26958d75d0d06738fe3be3e30ffc80d5e",
+      "bytes": 1797957,
+      "sha256": "786fbf1dacc2a9b9d76516532d0a3de572bc9c3726ba500d782a627a24275f51",
       "obstacles": 8820,
       "colliders": 8805,
       "concealers": 10067
     },
     "badlands": {
       "bytes": 2030865,
-      "sha256": "a06eae12b426b0be7d57baef04c4e5534c3d132cf00281fa91f0dbe4a3198bbb",
+      "sha256": "8499a591ba04aa5a5d65c43b0f67561a460868e90a49f470edd614819873135b",
       "obstacles": 2313,
       "colliders": 2342,
       "concealers": 219
@@ -288,8 +288,8 @@
         "concealers": 1210
       },
       "railyard": {
-        "bytes": 1920410,
-        "sha256": "be18cafbb078760dd577d82e14c6de554fa72e80c6cd2f7e13723cfa4a1f461f",
+        "bytes": 1920421,
+        "sha256": "0a7eaf544a9c68c9ee38ed26e1ef8422f5e48032b410722b6a21092fc805d87b",
         "obstacles": 3580,
         "colliders": 4226,
         "concealers": 1902
@@ -317,7 +317,7 @@
       },
       "badlands": {
         "bytes": 2249796,
-        "sha256": "a7d72886094d5ae0d55160c2d16cf77d57f2e1bc514c2b456f8ba8030b5f1b85",
+        "sha256": "38d84f43f7d8dac11ca15c711be68fda529863f4913ee8f3442ffb181ea6bbfb",
         "obstacles": 2441,
         "colliders": 2378,
         "concealers": 219
@@ -414,8 +414,8 @@
         "concealers": 0
       },
       "orchard": {
-        "bytes": 1391434,
-        "sha256": "02c69374971fc0e8df63384b4f331205b5a76e35486dac5e68a4bb72cb83f22a",
+        "bytes": 1391431,
+        "sha256": "94b65c2451149be9914cc468a8823e475c901f8bbab5ed299bab673eb7ce348c",
         "obstacles": 4604,
         "colliders": 4651,
         "concealers": 4705

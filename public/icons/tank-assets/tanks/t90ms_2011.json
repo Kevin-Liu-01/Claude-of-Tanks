@@ -10526,7 +10526,7 @@
       }
     ]
   },
-  "geometryHash": "5da2a683",
+  "geometryHash": "9621972a",
   "metadataHash": "67194a26",
   "presentationAnchor": {
     "xM": 0.0055,
@@ -10608,8 +10608,8 @@
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11666,
-      "sha256": "0139b74e761467a5cb2527333423329397095bd125ff4b54861802d775aa8b3b"
+      "bytes": 11660,
+      "sha256": "2e402e6df0b2c43e1cac85e5bd206938371b60312068d0389d4a4026d213a468"
     },
     "topSilhouette": {
       "file": "t90ms_2011_top_silhouette.png",
@@ -10624,32 +10624,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4258,
-      "sha256": "d8b360143e96cf5ba6e308b5e5e893f3b734f30cf3ccd669df9879c147895b4f"
+      "bytes": 4255,
+      "sha256": "05b30b7c7faed4f92be91a48bf229f8881dbf2b25f4052c3c1784ff557b4c209"
     },
     "armorSide": {
       "file": "t90ms_2011_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28608,
-      "sha256": "d65f6a640291018fdc0c84f17a503c9862dc870b7b0194d1d4df3e076a3db8e4"
+      "bytes": 28634,
+      "sha256": "19487670832b1095e98d2d71e123fccdeafee3e992fc174cb86bb3fa003e87a9"
     },
     "modulesSide": {
       "file": "t90ms_2011_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23768,
-      "sha256": "8f125a8d2506200f0092a12d9ff018498d0ab3e3362e20838bbf8760dd628dd0"
+      "bytes": 23806,
+      "sha256": "d75ab9a89de0ef85030462f778cbb1ba5c2fc5946c3e5b747e4014fde998109e"
     },
     "crewSide": {
       "file": "t90ms_2011_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23468,
-      "sha256": "c3aebac7d2fe8ce3afddb36f5b48acff4200f2a7be8c208964befc698f79c0f4"
+      "bytes": 23454,
+      "sha256": "3c430ff6704ad4173239616366e6a6da1eb7209823ff9fedf3a96e6d00e882f8"
     },
     "markings": {
       "file": "t90ms_2011_markings.png",

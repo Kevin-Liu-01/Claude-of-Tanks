@@ -955,7 +955,7 @@
       }
     ]
   },
-  "geometryHash": "c3dc9c13",
+  "geometryHash": "cde48840",
   "metadataHash": "1ba7d817",
   "presentationAnchor": {
     "xM": -0.0011,
@@ -1015,15 +1015,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29546,
-      "sha256": "a95a00d988ce4405d83bd5fb48949583c7a0eadbc4c9da0eae44031f999bd62f",
+      "bytes": 29502,
+      "sha256": "a6cd5cf0593f9dc288293a891adabbf73547213ba861ec2b120b2cf48354ae7b",
       "thumbnail": {
         "file": "thumbs/spz_wotan_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11132,
-        "sha256": "82671421bb30bd2bacae9f43697f04a2b773708b7c65c37575c2276e91b979f5",
+        "bytes": 11124,
+        "sha256": "d660aec59ef32856e92ea4b6c7e1ed1468dbef70581ab35f57499ba3a174bf94",
         "frame": [26,106,230,250]
       }
     },
@@ -1032,16 +1032,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32056,
-      "sha256": "f366f088facb8b71b230fa00c36f889aedd2a4b861b0656b85ec197971af9448"
+      "bytes": 32028,
+      "sha256": "cf04d5e4060043f4d3a4daac65d1f404d417e0f5af066eb0d07c76773a67b6f3"
     },
     "side": {
       "file": "spz_wotan_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 22150,
-      "sha256": "e59e4da4eca7b3285905bd290f58bec10174fa1297c29225ac2b64e6d75438c7"
+      "bytes": 22140,
+      "sha256": "cf46d1ca8cd749de26031954f144b78088afa274fbc73a238742dc9d16cb4915"
     },
     "topSilhouette": {
       "file": "spz_wotan_top_silhouette.png",
@@ -1056,32 +1056,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 6019,
-      "sha256": "c3e57831e4051405e0b7b81d16331544ee1693bfb72c0f7f483345b07633ab53"
+      "bytes": 6030,
+      "sha256": "5d9a9cf4faa12efd79ef24fd4b2c2e0f49d0a25b83ec74d94057e703d06403fd"
     },
     "armorSide": {
       "file": "spz_wotan_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 54024,
-      "sha256": "617524d437cab11a63b817c56f4f5ededb4fbbc734e76cd65ba92216e61947d1"
+      "bytes": 54032,
+      "sha256": "e97920b7b6d744af61efeded54c39e8853981f4b33579db5835aba2652443648"
     },
     "modulesSide": {
       "file": "spz_wotan_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 55550,
-      "sha256": "83e43d93acd1a224c50fb51d29d842726a1d697243f9110090952ed6beceef6f"
+      "bytes": 55558,
+      "sha256": "e565196d2ca20dc8e9973a179d84c127472c51e18549383da27730a5ec69af85"
     },
     "crewSide": {
       "file": "spz_wotan_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 52134,
-      "sha256": "b91b4faf8de7723bab54dfe144e5919c9aa6437158c970d1a2ff4c00487634c2"
+      "bytes": 51436,
+      "sha256": "227b58794456cf02a3b384d0c4f02d4875097bcc2ce499f50a9b627fae10f612"
     },
     "markings": {
       "file": "spz_wotan_markings.png",

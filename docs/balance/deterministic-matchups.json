@@ -3159,6 +3159,40 @@
       "guidedWeapons": []
     },
     {
+      "id": "olifant_optimum_2",
+      "revision": "285: the Olifant Optimum 2: the owner's tier X what-if on the Optimum, 64 t on 1,200 hp, a 120 mm with the Strv 122's DM53 rounds, swept wedge cheeks at the tier X footing, slat cages and composite modules on the sides",
+      "tier": 10,
+      "era": "modern",
+      "role": "mbt",
+      "hp": 2650,
+      "powerWeight": 18.75,
+      "speedKmh": [
+        62,
+        22
+      ],
+      "traverseDegS": [
+        36.7,
+        40.8
+      ],
+      "primary": {
+        "damage": 530,
+        "penetrationMm": [
+          855,
+          778,
+          700
+        ],
+        "reloadS": 6.2,
+        "sustainedDpm": 5129.03,
+        "accuracy": 0.28,
+        "aimTimeS": 1.62
+      },
+      "armorCeilingsMm": {
+        "hullKe": 480,
+        "turretKe": 720
+      },
+      "guidedWeapons": []
+    },
+    {
       "id": "pl01",
       "revision": "price the three-round low-profile autoloader for Tier X sustained combat",
       "tier": 10,
@@ -5338,11 +5372,11 @@
       "bWins": 10,
       "draws": 0,
       "aScore": 0.167,
-      "averageDurationS": 26.24,
-      "averageAEndHp": 30.83,
-      "averageBEndHp": 851.08,
-      "averageADamage": 1898.92,
-      "averageBDamage": 2719.17
+      "averageDurationS": 25.49,
+      "averageAEndHp": 152.92,
+      "averageBEndHp": 346.75,
+      "averageADamage": 2403.25,
+      "averageBDamage": 2597.08
     },
     {
       "id": "t90-export-step",
@@ -5740,8 +5774,8 @@
       "id": "puma-tier8-peer",
       "purpose": "Tier IV Puma against a Tier III IFV (no Tier IV IFV duels inside the band)",
       "band": [
-        1,
-        1
+        0.917,
+        0.917
       ],
       "aId": "spz_puma",
       "bId": "bmp3_rok",
@@ -5758,11 +5792,11 @@
       "bWins": 0,
       "draws": 0,
       "aScore": 1,
-      "averageDurationS": 11.05,
-      "averageAEndHp": 1764.5,
+      "averageDurationS": 4.84,
+      "averageAEndHp": 952.75,
       "averageBEndHp": 0,
       "averageADamage": 1700,
-      "averageBDamage": 235.5
+      "averageBDamage": 1047.25
     },
     {
       "id": "puma-s1-tier10-peer",
@@ -5822,10 +5856,10 @@
       "bWins": 84,
       "draws": 0,
       "aScore": 0,
-      "averageDurationS": 14.57,
+      "averageDurationS": 14.5,
       "averageAEndHp": 0,
-      "averageBEndHp": 2950,
-      "averageADamage": 0,
+      "averageBEndHp": 2945.64,
+      "averageADamage": 4.36,
       "averageBDamage": 2750
     },
     {
@@ -5952,8 +5986,8 @@
       "aScore": 0,
       "averageDurationS": 14.65,
       "averageAEndHp": 0,
-      "averageBEndHp": 2950,
-      "averageADamage": 0,
+      "averageBEndHp": 2919.88,
+      "averageADamage": 30.12,
       "averageBDamage": 2750
     },
     {
@@ -6034,11 +6068,11 @@
       "bWins": 0,
       "draws": 0,
       "aScore": 1,
-      "averageDurationS": 6.72,
-      "averageAEndHp": 2035.83,
+      "averageDurationS": 7.4,
+      "averageAEndHp": 2280,
       "averageBEndHp": 0,
       "averageADamage": 2825,
-      "averageBDamage": 664.17
+      "averageBDamage": 420
     },
     {
       "id": "t15-tier10-ifv-peer",
@@ -6058,15 +6092,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 0,
+      "aWins": 10,
       "bWins": 0,
-      "draws": 12,
-      "aScore": 0.5,
-      "averageDurationS": 90.02,
-      "averageAEndHp": 2539,
-      "averageBEndHp": 2438.67,
-      "averageADamage": 261.33,
-      "averageBDamage": 553.33
+      "draws": 2,
+      "aScore": 0.917,
+      "averageDurationS": 71.81,
+      "averageAEndHp": 2578.08,
+      "averageBEndHp": 90.58,
+      "averageADamage": 2609.42,
+      "averageBDamage": 527.17
     },
     {
       "id": "m60-guided-peer",
@@ -6092,8 +6126,8 @@
       "aScore": 0,
       "averageDurationS": 24.6,
       "averageAEndHp": 0,
-      "averageBEndHp": 2250,
-      "averageADamage": 0,
+      "averageBEndHp": 2022.67,
+      "averageADamage": 227.33,
       "averageBDamage": 2250
     }
   ]

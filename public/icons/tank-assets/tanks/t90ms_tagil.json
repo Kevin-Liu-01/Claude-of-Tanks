@@ -15077,17 +15077,17 @@
       }
     ]
   },
-  "geometryHash": "20232199",
+  "geometryHash": "eff1ab53",
   "metadataHash": "368b41e8",
   "presentationAnchor": {
     "xM": 0.0028,
-    "zM": -0.0111
+    "zM": -0.0301
   },
-  "presentationHash": "f6921787",
+  "presentationHash": "e098dfce",
   "presentationProjection": {
     "centerYM": 2.3734,
-    "topHalfM": 6.7475,
-    "sideHalfM": 3.3737
+    "topHalfM": 6.7678,
+    "sideHalfM": 3.3839
   },
   "appearance": {
     "version": 1,
@@ -15134,40 +15134,40 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29234,
-      "sha256": "a13668a2a7b0a0b045457576cffc343fecdfc7410dadc87069e9a2993aaff61c"
+      "bytes": 29122,
+      "sha256": "081fc95deea01defff5e60c7df4ea6d60441d41559d8ec04a06f1346ab401a0a"
     },
     "modulesSide": {
       "file": "t90ms_tagil_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23298,
-      "sha256": "3fa8e040865b006dbdc1642d7d62f4c267e284ceb9cf8b8b03bfb2c89df54098"
+      "bytes": 22942,
+      "sha256": "33d79dfa34ec99b031f2da5e0d24e4ba73edc888a1f012f21b434dc00c4468bf"
     },
     "crewSide": {
       "file": "t90ms_tagil_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20990,
-      "sha256": "46d7726181bfe1f098567d30250dcd9622c94f12d68f5e1c33fc9a9fe461acb7"
+      "bytes": 20666,
+      "sha256": "efd1f5a97b89c3bdf1e86e36f7d7d349c847d5b2ee37e210aece8217b73fdcf1"
     },
     "angle": {
       "file": "t90ms_tagil_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29562,
-      "sha256": "539fef308e8e0ca648b68bb3cd2fbca05575662400834556d8a0b248891c7cbb",
+      "bytes": 30156,
+      "sha256": "8a9e821d617895c8ddd38fc79b9392204de7f37e4132a5bebd875085a09aa824",
       "thumbnail": {
         "file": "thumbs/t90ms_tagil_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11608,
-        "sha256": "c628ef7033c45c6a380993d68c22f77171401a48a52ac496b9c43e3496387ed8",
-        "frame": [23,103,228,250]
+        "bytes": 11778,
+        "sha256": "4c0b0d1e491f23827db5e0ce8f6e5076051a5df378eb3323297e022476cef827",
+        "frame": [22,103,228,250]
       }
     },
     "top": {
@@ -15175,32 +15175,32 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11694,
-      "sha256": "8f84f33d99820b35ce5e0857ab8b67ccb44a3e097c09e4af3bea37b31b8360da"
+      "bytes": 11412,
+      "sha256": "6795cfd161406702f1fe5b8f8324d990e06b424894ae2400d1b475bee07c383c"
     },
     "side": {
       "file": "t90ms_tagil_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10748,
-      "sha256": "b3c75a1480447c01357519f1a5b2b3614e439638087f02c677d650f039691b2e"
+      "bytes": 10504,
+      "sha256": "e474fc3fe573ca2792a045c3df0e86581f81c38dad9d598b1b08c13a431a7931"
     },
     "topSilhouette": {
       "file": "t90ms_tagil_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1224,
-      "sha256": "c0ddc7f13ff5b4a576756e6197d747557364e3658f53d3ab2a3db44afc8d0a09"
+      "bytes": 1228,
+      "sha256": "f657d316ad2cae03c0edb648037f1d62e7cd8f9a5000c153c06ab366e0b66f67"
     },
     "sideSilhouette": {
       "file": "t90ms_tagil_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4257,
-      "sha256": "58798ef8b83fedf3b242684a47757dc2ff5ab95877822f3fbc2ee6cdae5c5dcb"
+      "bytes": 4227,
+      "sha256": "18bcda996f8e47a08419a490eed09bdc449ac1e7b35f1f3f5b278c39478bb6c5"
     },
     "markings": {
       "file": "t90ms_tagil_markings.png",
@@ -15213,8 +15213,8 @@
     "technicalLabels": {
       "file": "t90ms_tagil_technical.json",
       "mime": "application/json",
-      "bytes": 4408,
-      "sha256": "dd8bf9a4e58b1ee56fc4199b3dda65026593853de4894f634b09e52bda175ea8"
+      "bytes": 4419,
+      "sha256": "78a5fe2f4ed79f9a64a0567c3763901b95d0dbb10096e29b22d40c4b80ef03b4"
     }
   }
 }

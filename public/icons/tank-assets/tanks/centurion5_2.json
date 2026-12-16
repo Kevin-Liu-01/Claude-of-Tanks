@@ -797,7 +797,7 @@
       }
     ]
   },
-  "geometryHash": "158b7f6b",
+  "geometryHash": "193773a0",
   "metadataHash": "8492d8a4",
   "presentationAnchor": {
     "xM": -0.0001,
@@ -859,15 +859,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23060,
-      "sha256": "f18b2f62893cba710739da927b693b5865420567ac7feea19cf2e89285986c22",
+      "bytes": 23418,
+      "sha256": "fa2ca2ae119db1972a3e8adc4e774fcd7128ea69bcfc21058bb0fd7fca40917e",
       "thumbnail": {
         "file": "thumbs/centurion5_2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9462,
-        "sha256": "16a81882944608069371efdefdbbd757a049389d0feefedaf16cc663a8be40b8"
+        "bytes": 9486,
+        "sha256": "d08a21228bbbfc5b7f17c516d90e7402e3ceeeb2f8a552389cb0d7ab5dd3ce47"
       }
     },
     "top": {
@@ -875,16 +875,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10242,
-      "sha256": "c4772bae0e128cbd47ec4c04b90bca3c1c483e6405253dbdf6871e21f32870b3"
+      "bytes": 10368,
+      "sha256": "c77ae8adf96f77522e185ea791d117df554f2f9402e347800259df55f6a00905"
     },
     "side": {
       "file": "centurion5_2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9452,
-      "sha256": "b1fd72adfac36aac96eaecffb759bad4f21d8887a717666ed542729858d78e75"
+      "bytes": 10848,
+      "sha256": "2b14bb33e4989f031ef99c41e5cd4bb193bdee8f2408799842599acf0081b70e"
     },
     "topSilhouette": {
       "file": "centurion5_2_top_silhouette.png",
@@ -899,32 +899,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4847,
-      "sha256": "a0508e6e5e970f719d779e79f613735729fa7c4c05c74ce7545ece5aecfefd75"
+      "bytes": 4834,
+      "sha256": "3e4d5efa6cc6358216ae2b6c0fe8a6137b6324c2ee51e924fb1aa669e46ca27e"
     },
     "armorSide": {
       "file": "centurion5_2_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25922,
-      "sha256": "915b44f20cea8ea7315c070363345b0e088774821ff34738789ab91eb416a4d2"
+      "bytes": 25898,
+      "sha256": "fee6d0b0083536a6061123e1f190080fab074329d788b8e7ca63af83a63c1f08"
     },
     "modulesSide": {
       "file": "centurion5_2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24922,
-      "sha256": "9f27c89e8d39b92ed01625fbd5c6af446d878238a672c9a87defa7be82d6fe89"
+      "bytes": 24948,
+      "sha256": "3425f80590d8f6a2d4b5bb879c19d5aee4fda4fd5a9e3a01f45a81db89341f75"
     },
     "crewSide": {
       "file": "centurion5_2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21318,
-      "sha256": "53ec8a71ab8c15416b27bbf1fada758adb978379412bacedd9faa808a19f6cfa"
+      "bytes": 21256,
+      "sha256": "3045a2538e0b251ccf0dd8a1848198f9b3ba1c631015d663d2e8d9eed19bc5ef"
     },
     "markings": {
       "file": "centurion5_2_markings.png",

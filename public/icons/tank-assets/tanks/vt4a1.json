@@ -1680,17 +1680,17 @@
       }
     ]
   },
-  "geometryHash": "3896968b",
+  "geometryHash": "6378351c",
   "metadataHash": "80741eef",
   "presentationAnchor": {
-    "xM": 0.0001,
-    "zM": -0.4288
+    "xM": -0.0001,
+    "zM": -0.4257
   },
-  "presentationHash": "dc6068ff",
+  "presentationHash": "c5f7594a",
   "presentationProjection": {
     "centerYM": 1.8103,
-    "topHalfM": 8.0719,
-    "sideHalfM": 4.0359
+    "topHalfM": 8.0685,
+    "sideHalfM": 4.0343
   },
   "appearance": {
     "version": 1,
@@ -1740,16 +1740,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25334,
-      "sha256": "d1a9d941fd6c8f45d035d5f165a6df5ae7d9b66f4df769f7f73cd9c765350bbe",
+      "bytes": 25702,
+      "sha256": "a828c7fde9ff3ac00e2b4c9b4c142187401e56702032f904eb345b736bed866e",
       "thumbnail": {
         "file": "thumbs/vt4a1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10310,
-        "sha256": "eef3917a3c0fd1a445d60825d98e794ddaf5d281bada382126e672766baad37e",
-        "frame": [18,122,223,249]
+        "bytes": 10386,
+        "sha256": "5fa971641d1159fe4e82fc81680ebde2e8df4652e341b4b8b59a59dfce6888b7",
+        "frame": [17,122,223,249]
       }
     },
     "top": {
@@ -1757,56 +1757,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10188,
-      "sha256": "14d9e624016bc59e80e46bbd6d1744e131b5ef483325525eab2385987b019fd6"
+      "bytes": 10332,
+      "sha256": "84915877341fafba799b83be63058c88b76cf6a545e02d1a19b5aabbfd49f77f"
     },
     "side": {
       "file": "vt4a1_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8858,
-      "sha256": "d4201f529a93928e3e7d87e6c74d6ef79d894db25c5a4b0aa931cd2e1dbe08a0"
+      "bytes": 8706,
+      "sha256": "3875202ff67e2b844ad3dd3bd30dc8344deef35e7073aecca45a7255f96c36af"
     },
     "topSilhouette": {
       "file": "vt4a1_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1190,
-      "sha256": "ba84ff8893d11791060423ae01597181af9073676e2dd9112e30aa9a40ac436f"
+      "bytes": 1197,
+      "sha256": "c4df0ef17d665592a41b89d62b440301c027830b06016b8ce5c7e79b0e7f1f71"
     },
     "sideSilhouette": {
       "file": "vt4a1_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 3968,
-      "sha256": "73057d0ec9bc0d7a53e94fcb81a12ed41819d81cebad3c417ca978b454df02c2"
+      "bytes": 3895,
+      "sha256": "3d2df8dd322f718b0e4a044d182b3970da766f98add0cacc5832d260139275d0"
     },
     "armorSide": {
       "file": "vt4a1_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21592,
-      "sha256": "4eccc91fca61f31d8166655cc1c414081ce6d0676d873a3bf71ffff49fbbc812"
+      "bytes": 21458,
+      "sha256": "f9e1fd15d7088965264fb16bdd0fdb66363f11895123bb7690354b8245e96c4a"
     },
     "modulesSide": {
       "file": "vt4a1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20128,
-      "sha256": "ffdf6f113b54772397f3c3303e2684b64ec9b7c3931736c4f21c95f02c077065"
+      "bytes": 20216,
+      "sha256": "7d12b0861efe0a40c49ef36d8a7482d0446632e828ef175f986deae0d9ae9e79"
     },
     "crewSide": {
       "file": "vt4a1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18476,
-      "sha256": "445ba5d212e2ebdf01b41357fe630b91aa36f273ba70406d65115266ecddcd81"
+      "bytes": 18580,
+      "sha256": "32f747c5ea09f05c234291027bcfc0e7c1f0f1096f252f5800f4acc9ae638188"
     },
     "markings": {
       "file": "vt4a1_markings.png",
@@ -1819,8 +1819,8 @@
     "technicalLabels": {
       "file": "vt4a1_technical.json",
       "mime": "application/json",
-      "bytes": 5166,
-      "sha256": "0447a843c39d940437c547d39f118832cfda2646c1ad2a72e5fa1f344d86d716"
+      "bytes": 5167,
+      "sha256": "e2943983c37346a302d6ce2ebd111ffd90f36dcd5f97962952b2cdcf55c80bc8"
     }
   }
 }

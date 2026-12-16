@@ -4873,17 +4873,17 @@
       }
     ]
   },
-  "geometryHash": "d710ca1a",
+  "geometryHash": "ea395d42",
   "metadataHash": "fb4460bf",
   "presentationAnchor": {
-    "xM": -0.0003,
-    "zM": -0.4361
+    "xM": -0.0004,
+    "zM": -0.4359
   },
-  "presentationHash": "e8d6362a",
+  "presentationHash": "2c07ca7e",
   "presentationProjection": {
     "centerYM": 1.8792,
-    "topHalfM": 8.6083,
-    "sideHalfM": 4.3041
+    "topHalfM": 8.608,
+    "sideHalfM": 4.304
   },
   "appearance": {
     "version": 1,
@@ -4933,15 +4933,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27456,
-      "sha256": "482409fdc50c4f8d82e671c2e1a8283921db31e69c23f2ea6abc16dabd0a9d81",
+      "bytes": 27510,
+      "sha256": "11dbd64c02df6732f4f127f6f7e19ec547fec8185f56ed3fd28ba6e90931501c",
       "thumbnail": {
         "file": "thumbs/vt4a1_baihu_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11126,
-        "sha256": "fa75e65d7511385943f15102e58d7897317acc02c9f30f54be56608ea6848519",
+        "bytes": 11144,
+        "sha256": "6785a731dc6550d9b8e01c38fd709a117afaea80139fae8ecd7609f77c8a3160",
         "frame": [11,122,223,248]
       }
     },
@@ -4950,24 +4950,24 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10234,
-      "sha256": "f6148f1313ff32914316f2ead42974ceb719d64f459c5bd110787e8c45f24b63"
+      "bytes": 10184,
+      "sha256": "484c362422a872ba150a0caf965dc0003cbe782e7791ca8076fe3aa553b5895b"
     },
     "side": {
       "file": "vt4a1_baihu_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9962,
-      "sha256": "e2722ca44355dac3809de7b7eed8bbd10eb3e1a097c3f94408daf4eb679b7861"
+      "bytes": 10002,
+      "sha256": "369ffcf725a2e14895ee9203c2e61186100ae16314ec1a46658548a7dc0bfe67"
     },
     "topSilhouette": {
       "file": "vt4a1_baihu_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1116,
-      "sha256": "96b30fd8afcc1f3fb0a8eb74d84c13727280c1c44edb2ad07cbc60260cba86d8"
+      "bytes": 1120,
+      "sha256": "c1be0f1cfd1eac4f91a1d60a44473f9e88ee93570289661e2d5c9f1776b18664"
     },
     "sideSilhouette": {
       "file": "vt4a1_baihu_side_silhouette.png",
@@ -4975,31 +4975,31 @@
       "height": 128,
       "mime": "image/png",
       "bytes": 4005,
-      "sha256": "167a5b88a5680b6be21e980a6c573833b001bc07643e699f1664b9be6984f21d"
+      "sha256": "295f46560073ae2c5f74c508d60d68b609835320faf3e586adac9271d38f7031"
     },
     "armorSide": {
       "file": "vt4a1_baihu_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22318,
-      "sha256": "a179ca1ebbf88feab0f56d294bab8530496d035d6f2f76c9ae841ac7c172df33"
+      "bytes": 22320,
+      "sha256": "e3ef70a76489810de67ee02f4ac3aaf3e73fcdd2745f4bb5c61c6cf47c7388c3"
     },
     "modulesSide": {
       "file": "vt4a1_baihu_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21458,
-      "sha256": "32d999da1b7d2d3a80964499d8a52595cc1e1da86d8a02a18fd209672731393b"
+      "bytes": 21478,
+      "sha256": "0c3af80cfdfcb38f09303d62021c914d6bf3609b7ad8ccd52ef6c430090ba67d"
     },
     "crewSide": {
       "file": "vt4a1_baihu_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19488,
-      "sha256": "de66062107c1e97f944d5a506c743953437eb2e4bd105aad9259e25ac9e14f2e"
+      "bytes": 19446,
+      "sha256": "048cb4c7d31bf1590d291a5d3d9c9fe1661ca97b581661b625d595d92de3878b"
     },
     "markings": {
       "file": "vt4a1_baihu_markings.png",
@@ -5012,8 +5012,8 @@
     "technicalLabels": {
       "file": "vt4a1_baihu_technical.json",
       "mime": "application/json",
-      "bytes": 5574,
-      "sha256": "022ec368364a956297b20851d1d2c2d44ffbd84888899d91c8acf26a3a4c37a3"
+      "bytes": 5573,
+      "sha256": "91ebbea4f36dc9526bc7f3b13251e0ea87226282344ca53d737c7b0248107ef3"
     }
   }
 }

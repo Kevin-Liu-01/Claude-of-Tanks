@@ -793,7 +793,7 @@
       }
     ]
   },
-  "geometryHash": "9ec6a4e5",
+  "geometryHash": "b5832550",
   "metadataHash": "2d7403b0",
   "presentationAnchor": {
     "xM": 0.0001,
@@ -855,15 +855,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28658,
-      "sha256": "d5768d67221ef90fc9b067f6da6b46443e93c2376849964e69343d5ab7cb3b2b",
+      "bytes": 28650,
+      "sha256": "0d8e7f6d2c2e191343e5a926a7e4854001e0268741ec8ea3eddc59d56db76653",
       "thumbnail": {
         "file": "thumbs/skokiaan_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11380,
-        "sha256": "c19db6ce2805ba7191dea24e0778248c12008c4bbaa22f693d89df7505e2c312",
+        "bytes": 11382,
+        "sha256": "d16ebb37f5986c13c646b8fac62b4d4851e1678df1a0a936d12957b6cd20c291",
         "frame": [24,115,225,250]
       }
     },
@@ -872,16 +872,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15758,
-      "sha256": "0151d134f0da24d196f6bd4c7bc7f5ab9720c739b098cf918fb1ade305ffcb28"
+      "bytes": 15786,
+      "sha256": "0f3d7bfdd8ae3c01ee88d4fe19bfeb63340e4ff6d1b849d2c9189fa77937d3c9"
     },
     "side": {
       "file": "skokiaan_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12838,
-      "sha256": "dd7e3f88c4486368c6cadc601d3ea4081760862619afe9ed623068f0717538cf"
+      "bytes": 12836,
+      "sha256": "00aa017d999dec5c262cc366d581b36e7f690107ee8e2884e30db5272af3d222"
     },
     "topSilhouette": {
       "file": "skokiaan_top_silhouette.png",
@@ -896,32 +896,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4440,
-      "sha256": "032ae668ee31acb69f13df358596b5f6f4067717e42f9556dc898fbe8e2fcc4d"
+      "bytes": 4449,
+      "sha256": "698dd3cd890b53a905217c130a2a9f3def6e31be3468f591deb7c5f7ba5372ef"
     },
     "armorSide": {
       "file": "skokiaan_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30782,
-      "sha256": "b14cefb4cdb01c8dbe882dabcd3a5025af90e596a238f032175f0b67a469ff00"
+      "bytes": 30746,
+      "sha256": "e39dd615e3be6e05b56b76acecbc7c6bbabb7b59d62e673051f1c1a96805b719"
     },
     "modulesSide": {
       "file": "skokiaan_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29344,
-      "sha256": "cc0f36d9140bc4f0c5b9f2e4f25142e116396138c452ab32d310360048203ca6"
+      "bytes": 29388,
+      "sha256": "b8b0ed7eaefa3fe06c67e00a974cabaae7096d7a6cc291de1a04f4236ec9d183"
     },
     "crewSide": {
       "file": "skokiaan_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27704,
-      "sha256": "15356b3a20fb7c15fc0a6ca2206dd8ad31580ac2c1feafb38053fa621a054ff0"
+      "bytes": 27710,
+      "sha256": "8306f9862187d23344e99abc1a17aff571134febbf137d41a4811ff277753825"
     },
     "markings": {
       "file": "skokiaan_markings.png",

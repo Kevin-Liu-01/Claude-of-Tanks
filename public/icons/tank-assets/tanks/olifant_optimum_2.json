@@ -1,0 +1,1978 @@
+{
+  "id": "olifant_optimum_2",
+  "name": "Olifant Optimum 2",
+  "label": {
+    "id": "olifant_optimum_2",
+    "displayName": "Olifant Optimum 2",
+    "shortName": "Olifant Optimum 2",
+    "searchAliases": ["Olifant Optimum 2","olifant_optimum_2","Olifant","Optimum 2","Olifant Optimum II","Olifant 120","SANDF"],
+    "noteKey": null
+  },
+  "markings": {
+    "schemaVersion": 1,
+    "countryCode": "za",
+    "countryLabel": "South Africa",
+    "filterLabel": "ZA",
+    "insignia": "za-castle",
+    "tacticalNumber": "40",
+    "designation": "SA-40",
+    "markingCode": "ZA:za-castle:40"
+  },
+  "nation": "South Africa",
+  "countryCode": "za",
+  "era": "modern",
+  "tier": 10,
+  "tierNumeral": "X",
+  "dimensionsM": {
+    "hullLength": 7.63,
+    "overallLength": 9.62,
+    "width": 3.43,
+    "height": 2.63
+  },
+  "gun": {
+    "caliberMm": 120,
+    "shells": [
+      {
+        "name": "DM53 APFSDS",
+        "type": "APFSDS",
+        "pen100Mm": 855,
+        "pen1000Mm": 778,
+        "pen2000Mm": 700
+      },
+      {
+        "name": "DM12A2 HEAT-MP",
+        "type": "HEAT",
+        "pen100Mm": 600,
+        "pen1000Mm": 600,
+        "pen2000Mm": null
+      },
+      {
+        "name": "DM11 HE-ABM",
+        "type": "HE",
+        "pen100Mm": 40,
+        "pen1000Mm": 40,
+        "pen2000Mm": null
+      }
+    ]
+  },
+  "armor": {
+    "schemaVersion": 3,
+    "turretPivot": [0,1.7,0.47],
+    "plates": [
+      {
+        "hitboxId": "H01",
+        "name": "upper_glacis",
+        "physicalMm": 120,
+        "keMm": 480,
+        "ceMm": 760,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-1.38,0.8948,3.62],
+          [1.38,0.8948,3.62],
+          [1.38,1.72,1.2845],
+          [-1.38,1.72,1.2845]
+        ]
+      },
+      {
+        "hitboxId": "H02",
+        "name": "lower_front",
+        "physicalMm": 95,
+        "keMm": 160,
+        "ceMm": 200,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-1.35,0.3447,3.0269],
+          [1.35,0.3447,3.0269],
+          [1.35,0.8948,3.62],
+          [-1.35,0.8948,3.62]
+        ]
+      },
+      {
+        "hitboxId": "H03",
+        "name": "hull_side_upper_R",
+        "physicalMm": 38,
+        "keMm": 90,
+        "ceMm": 160,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [1.5,1.0722,1.8406],
+          [1.5,1.0722,-3.72],
+          [1.5,1.72,-3.72],
+          [1.5,1.72,1.8406]
+        ]
+      },
+      {
+        "hitboxId": "H04",
+        "name": "hull_side_upper_L",
+        "physicalMm": 38,
+        "keMm": 90,
+        "ceMm": 160,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-1.5,1.0722,-3.72],
+          [-1.5,1.0722,1.8406],
+          [-1.5,1.72,1.8406],
+          [-1.5,1.72,-3.72]
+        ]
+      },
+      {
+        "hitboxId": "H05",
+        "name": "hull_side_lower_R",
+        "physicalMm": 38,
+        "keMm": 90,
+        "ceMm": 160,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [0.9667,0.3447,3.3234],
+          [0.9667,0.3447,-3.5346],
+          [0.9667,1.0722,-3.5346],
+          [0.9667,1.0722,3.3234]
+        ]
+      },
+      {
+        "hitboxId": "H06",
+        "name": "hull_side_lower_L",
+        "physicalMm": 38,
+        "keMm": 90,
+        "ceMm": 160,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-0.9667,0.3447,-3.5346],
+          [-0.9667,0.3447,3.3234],
+          [-0.9667,1.0722,3.3234],
+          [-0.9667,1.0722,-3.5346]
+        ]
+      },
+      {
+        "hitboxId": "H07",
+        "name": "track_R",
+        "physicalMm": 20,
+        "keMm": 20,
+        "ceMm": 20,
+        "kind": "external",
+        "turretLocal": false,
+        "verts": [
+          [1.4296,0.1217,3.78],
+          [1.4296,0.1217,-3.78],
+          [1.4296,1.0848,-3.78],
+          [1.4296,1.0848,3.78]
+        ]
+      },
+      {
+        "hitboxId": "H08",
+        "name": "track_L",
+        "physicalMm": 20,
+        "keMm": 20,
+        "ceMm": 20,
+        "kind": "external",
+        "turretLocal": false,
+        "verts": [
+          [-1.4296,0.1217,-3.78],
+          [-1.4296,0.1217,3.78],
+          [-1.4296,1.0848,3.78],
+          [-1.4296,1.0848,-3.78]
+        ]
+      },
+      {
+        "hitboxId": "H09",
+        "name": "hull_rear",
+        "physicalMm": 25,
+        "keMm": 45,
+        "ceMm": 250,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [1.425,0.3447,-3.72],
+          [-1.425,0.3447,-3.72],
+          [-1.425,1.72,-3.72],
+          [1.425,1.72,-3.72]
+        ]
+      },
+      {
+        "hitboxId": "H10",
+        "name": "hull_roof",
+        "physicalMm": 20,
+        "keMm": 20,
+        "ceMm": 20,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-1.425,1.72,1.2845],
+          [1.425,1.72,1.2845],
+          [1.425,1.72,-3.72],
+          [-1.425,1.72,-3.72]
+        ]
+      },
+      {
+        "hitboxId": "H11",
+        "name": "skirt_module_R_0",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.69,1.72,-0.02],
+          [1.79,1.72,-0.02],
+          [1.79,0.86,-0.02],
+          [1.69,0.86,-0.02]
+        ]
+      },
+      {
+        "hitboxId": "H12",
+        "name": "skirt_module_R_1",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.69,0.86,2.91],
+          [1.79,0.86,2.91],
+          [1.79,1.72,2.91],
+          [1.69,1.72,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H13",
+        "name": "skirt_module_R_2",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.69,0.86,-0.02],
+          [1.79,0.86,-0.02],
+          [1.79,0.86,2.91],
+          [1.69,0.86,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H14",
+        "name": "skirt_module_R_3",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.79,0.86,-0.02],
+          [1.79,1.72,-0.02],
+          [1.79,1.72,2.91],
+          [1.79,0.86,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H15",
+        "name": "skirt_module_R_4",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.79,1.72,-0.02],
+          [1.69,1.72,-0.02],
+          [1.69,1.72,2.91],
+          [1.79,1.72,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H16",
+        "name": "skirt_module_R_5",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.69,1.72,-0.02],
+          [1.69,0.86,-0.02],
+          [1.69,0.86,2.91],
+          [1.69,1.72,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H17",
+        "name": "glacis_tile_R00_0",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.3201,3.3773],
+          [0.97,1.3201,3.3773],
+          [0.97,1.2516,3.3359],
+          [0.69,1.2516,3.3359]
+        ]
+      },
+      {
+        "hitboxId": "H18",
+        "name": "glacis_tile_R00_1",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.1172,3.5585],
+          [0.97,1.1172,3.5585],
+          [0.97,1.1856,3.5998],
+          [0.69,1.1856,3.5998]
+        ]
+      },
+      {
+        "hitboxId": "H19",
+        "name": "glacis_tile_R00_2",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.2516,3.3359],
+          [0.97,1.2516,3.3359],
+          [0.97,1.1172,3.5585],
+          [0.69,1.1172,3.5585]
+        ]
+      },
+      {
+        "hitboxId": "H20",
+        "name": "glacis_tile_R00_3",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.97,1.2516,3.3359],
+          [0.97,1.3201,3.3773],
+          [0.97,1.1856,3.5998],
+          [0.97,1.1172,3.5585]
+        ]
+      },
+      {
+        "hitboxId": "H21",
+        "name": "glacis_tile_R00_4",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.97,1.3201,3.3773],
+          [0.69,1.3201,3.3773],
+          [0.69,1.1856,3.5998],
+          [0.97,1.1856,3.5998]
+        ]
+      },
+      {
+        "hitboxId": "H22",
+        "name": "glacis_tile_R00_5",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.3201,3.3773],
+          [0.69,1.2516,3.3359],
+          [0.69,1.1172,3.5585],
+          [0.69,1.1856,3.5998]
+        ]
+      },
+      {
+        "hitboxId": "H23",
+        "name": "glacis_tile_R10_0",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.4825,3.1085],
+          [0.97,1.4825,3.1085],
+          [0.97,1.414,3.0671],
+          [0.69,1.414,3.0671]
+        ]
+      },
+      {
+        "hitboxId": "H24",
+        "name": "glacis_tile_R10_1",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.2796,3.2897],
+          [0.97,1.2796,3.2897],
+          [0.97,1.348,3.331],
+          [0.69,1.348,3.331]
+        ]
+      },
+      {
+        "hitboxId": "H25",
+        "name": "glacis_tile_R10_2",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.414,3.0671],
+          [0.97,1.414,3.0671],
+          [0.97,1.2796,3.2897],
+          [0.69,1.2796,3.2897]
+        ]
+      },
+      {
+        "hitboxId": "H26",
+        "name": "glacis_tile_R10_3",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.97,1.414,3.0671],
+          [0.97,1.4825,3.1085],
+          [0.97,1.348,3.331],
+          [0.97,1.2796,3.2897]
+        ]
+      },
+      {
+        "hitboxId": "H27",
+        "name": "glacis_tile_R10_4",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.97,1.4825,3.1085],
+          [0.69,1.4825,3.1085],
+          [0.69,1.348,3.331],
+          [0.97,1.348,3.331]
+        ]
+      },
+      {
+        "hitboxId": "H28",
+        "name": "glacis_tile_R10_5",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.4825,3.1085],
+          [0.69,1.414,3.0671],
+          [0.69,1.2796,3.2897],
+          [0.69,1.348,3.331]
+        ]
+      },
+      {
+        "hitboxId": "H29",
+        "name": "glacis_tile_R20_0",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.6449,2.8397],
+          [0.97,1.6449,2.8397],
+          [0.97,1.5764,2.7983],
+          [0.69,1.5764,2.7983]
+        ]
+      },
+      {
+        "hitboxId": "H30",
+        "name": "glacis_tile_R20_1",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.442,3.0209],
+          [0.97,1.442,3.0209],
+          [0.97,1.5104,3.0622],
+          [0.69,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H31",
+        "name": "glacis_tile_R20_2",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.5764,2.7983],
+          [0.97,1.5764,2.7983],
+          [0.97,1.442,3.0209],
+          [0.69,1.442,3.0209]
+        ]
+      },
+      {
+        "hitboxId": "H32",
+        "name": "glacis_tile_R20_3",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.97,1.5764,2.7983],
+          [0.97,1.6449,2.8397],
+          [0.97,1.5104,3.0622],
+          [0.97,1.442,3.0209]
+        ]
+      },
+      {
+        "hitboxId": "H33",
+        "name": "glacis_tile_R20_4",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.97,1.6449,2.8397],
+          [0.69,1.6449,2.8397],
+          [0.69,1.5104,3.0622],
+          [0.97,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H34",
+        "name": "glacis_tile_R20_5",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [0.69,1.6449,2.8397],
+          [0.69,1.5764,2.7983],
+          [0.69,1.442,3.0209],
+          [0.69,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H35",
+        "name": "glacis_tile_R21_0",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.04,1.6449,2.8397],
+          [1.32,1.6449,2.8397],
+          [1.32,1.5764,2.7983],
+          [1.04,1.5764,2.7983]
+        ]
+      },
+      {
+        "hitboxId": "H36",
+        "name": "glacis_tile_R21_1",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.04,1.442,3.0209],
+          [1.32,1.442,3.0209],
+          [1.32,1.5104,3.0622],
+          [1.04,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H37",
+        "name": "glacis_tile_R21_2",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.04,1.5764,2.7983],
+          [1.32,1.5764,2.7983],
+          [1.32,1.442,3.0209],
+          [1.04,1.442,3.0209]
+        ]
+      },
+      {
+        "hitboxId": "H38",
+        "name": "glacis_tile_R21_3",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.32,1.5764,2.7983],
+          [1.32,1.6449,2.8397],
+          [1.32,1.5104,3.0622],
+          [1.32,1.442,3.0209]
+        ]
+      },
+      {
+        "hitboxId": "H39",
+        "name": "glacis_tile_R21_4",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.32,1.6449,2.8397],
+          [1.04,1.6449,2.8397],
+          [1.04,1.5104,3.0622],
+          [1.32,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H40",
+        "name": "glacis_tile_R21_5",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [1.04,1.6449,2.8397],
+          [1.04,1.5764,2.7983],
+          [1.04,1.442,3.0209],
+          [1.04,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H41",
+        "name": "skirt_module_L_0",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.79,1.72,-0.02],
+          [-1.69,1.72,-0.02],
+          [-1.69,0.86,-0.02],
+          [-1.79,0.86,-0.02]
+        ]
+      },
+      {
+        "hitboxId": "H42",
+        "name": "skirt_module_L_1",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.79,0.86,2.91],
+          [-1.69,0.86,2.91],
+          [-1.69,1.72,2.91],
+          [-1.79,1.72,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H43",
+        "name": "skirt_module_L_2",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.79,0.86,-0.02],
+          [-1.69,0.86,-0.02],
+          [-1.69,0.86,2.91],
+          [-1.79,0.86,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H44",
+        "name": "skirt_module_L_3",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.69,0.86,-0.02],
+          [-1.69,1.72,-0.02],
+          [-1.69,1.72,2.91],
+          [-1.69,0.86,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H45",
+        "name": "skirt_module_L_4",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.69,1.72,-0.02],
+          [-1.79,1.72,-0.02],
+          [-1.79,1.72,2.91],
+          [-1.69,1.72,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H46",
+        "name": "skirt_module_L_5",
+        "physicalMm": 100,
+        "keMm": 20,
+        "ceMm": 260,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.79,1.72,-0.02],
+          [-1.79,0.86,-0.02],
+          [-1.79,0.86,2.91],
+          [-1.79,1.72,2.91]
+        ]
+      },
+      {
+        "hitboxId": "H47",
+        "name": "glacis_tile_L00_0",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.3201,3.3773],
+          [-0.69,1.3201,3.3773],
+          [-0.69,1.2516,3.3359],
+          [-0.97,1.2516,3.3359]
+        ]
+      },
+      {
+        "hitboxId": "H48",
+        "name": "glacis_tile_L00_1",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.1172,3.5585],
+          [-0.69,1.1172,3.5585],
+          [-0.69,1.1856,3.5998],
+          [-0.97,1.1856,3.5998]
+        ]
+      },
+      {
+        "hitboxId": "H49",
+        "name": "glacis_tile_L00_2",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.2516,3.3359],
+          [-0.69,1.2516,3.3359],
+          [-0.69,1.1172,3.5585],
+          [-0.97,1.1172,3.5585]
+        ]
+      },
+      {
+        "hitboxId": "H50",
+        "name": "glacis_tile_L00_3",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.69,1.2516,3.3359],
+          [-0.69,1.3201,3.3773],
+          [-0.69,1.1856,3.5998],
+          [-0.69,1.1172,3.5585]
+        ]
+      },
+      {
+        "hitboxId": "H51",
+        "name": "glacis_tile_L00_4",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.69,1.3201,3.3773],
+          [-0.97,1.3201,3.3773],
+          [-0.97,1.1856,3.5998],
+          [-0.69,1.1856,3.5998]
+        ]
+      },
+      {
+        "hitboxId": "H52",
+        "name": "glacis_tile_L00_5",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.3201,3.3773],
+          [-0.97,1.2516,3.3359],
+          [-0.97,1.1172,3.5585],
+          [-0.97,1.1856,3.5998]
+        ]
+      },
+      {
+        "hitboxId": "H53",
+        "name": "glacis_tile_L10_0",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.4825,3.1085],
+          [-0.69,1.4825,3.1085],
+          [-0.69,1.414,3.0671],
+          [-0.97,1.414,3.0671]
+        ]
+      },
+      {
+        "hitboxId": "H54",
+        "name": "glacis_tile_L10_1",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.2796,3.2897],
+          [-0.69,1.2796,3.2897],
+          [-0.69,1.348,3.331],
+          [-0.97,1.348,3.331]
+        ]
+      },
+      {
+        "hitboxId": "H55",
+        "name": "glacis_tile_L10_2",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.414,3.0671],
+          [-0.69,1.414,3.0671],
+          [-0.69,1.2796,3.2897],
+          [-0.97,1.2796,3.2897]
+        ]
+      },
+      {
+        "hitboxId": "H56",
+        "name": "glacis_tile_L10_3",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.69,1.414,3.0671],
+          [-0.69,1.4825,3.1085],
+          [-0.69,1.348,3.331],
+          [-0.69,1.2796,3.2897]
+        ]
+      },
+      {
+        "hitboxId": "H57",
+        "name": "glacis_tile_L10_4",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.69,1.4825,3.1085],
+          [-0.97,1.4825,3.1085],
+          [-0.97,1.348,3.331],
+          [-0.69,1.348,3.331]
+        ]
+      },
+      {
+        "hitboxId": "H58",
+        "name": "glacis_tile_L10_5",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.4825,3.1085],
+          [-0.97,1.414,3.0671],
+          [-0.97,1.2796,3.2897],
+          [-0.97,1.348,3.331]
+        ]
+      },
+      {
+        "hitboxId": "H59",
+        "name": "glacis_tile_L20_0",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.6449,2.8397],
+          [-0.69,1.6449,2.8397],
+          [-0.69,1.5764,2.7983],
+          [-0.97,1.5764,2.7983]
+        ]
+      },
+      {
+        "hitboxId": "H60",
+        "name": "glacis_tile_L20_1",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.442,3.0209],
+          [-0.69,1.442,3.0209],
+          [-0.69,1.5104,3.0622],
+          [-0.97,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H61",
+        "name": "glacis_tile_L20_2",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.5764,2.7983],
+          [-0.69,1.5764,2.7983],
+          [-0.69,1.442,3.0209],
+          [-0.97,1.442,3.0209]
+        ]
+      },
+      {
+        "hitboxId": "H62",
+        "name": "glacis_tile_L20_3",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.69,1.5764,2.7983],
+          [-0.69,1.6449,2.8397],
+          [-0.69,1.5104,3.0622],
+          [-0.69,1.442,3.0209]
+        ]
+      },
+      {
+        "hitboxId": "H63",
+        "name": "glacis_tile_L20_4",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.69,1.6449,2.8397],
+          [-0.97,1.6449,2.8397],
+          [-0.97,1.5104,3.0622],
+          [-0.69,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H64",
+        "name": "glacis_tile_L20_5",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-0.97,1.6449,2.8397],
+          [-0.97,1.5764,2.7983],
+          [-0.97,1.442,3.0209],
+          [-0.97,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H65",
+        "name": "glacis_tile_L21_0",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.32,1.6449,2.8397],
+          [-1.04,1.6449,2.8397],
+          [-1.04,1.5764,2.7983],
+          [-1.32,1.5764,2.7983]
+        ]
+      },
+      {
+        "hitboxId": "H66",
+        "name": "glacis_tile_L21_1",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.32,1.442,3.0209],
+          [-1.04,1.442,3.0209],
+          [-1.04,1.5104,3.0622],
+          [-1.32,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H67",
+        "name": "glacis_tile_L21_2",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.32,1.5764,2.7983],
+          [-1.04,1.5764,2.7983],
+          [-1.04,1.442,3.0209],
+          [-1.32,1.442,3.0209]
+        ]
+      },
+      {
+        "hitboxId": "H68",
+        "name": "glacis_tile_L21_3",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.04,1.5764,2.7983],
+          [-1.04,1.6449,2.8397],
+          [-1.04,1.5104,3.0622],
+          [-1.04,1.442,3.0209]
+        ]
+      },
+      {
+        "hitboxId": "H69",
+        "name": "glacis_tile_L21_4",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.04,1.6449,2.8397],
+          [-1.32,1.6449,2.8397],
+          [-1.32,1.5104,3.0622],
+          [-1.04,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H70",
+        "name": "glacis_tile_L21_5",
+        "physicalMm": 80,
+        "keMm": 40,
+        "ceMm": 120,
+        "kind": "spaced",
+        "turretLocal": false,
+        "verts": [
+          [-1.32,1.6449,2.8397],
+          [-1.32,1.5764,2.7983],
+          [-1.32,1.442,3.0209],
+          [-1.32,1.5104,3.0622]
+        ]
+      },
+      {
+        "hitboxId": "H71",
+        "name": "hull_hatch_01_front",
+        "physicalMm": 20,
+        "keMm": 20,
+        "ceMm": 20,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-0.77,1.695,2.61],
+          [-0.15,1.695,2.61],
+          [-0.15,1.745,2.61],
+          [-0.77,1.745,2.61]
+        ]
+      },
+      {
+        "hitboxId": "H72",
+        "name": "hull_hatch_01_rear",
+        "physicalMm": 20,
+        "keMm": 20,
+        "ceMm": 20,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-0.15,1.695,1.99],
+          [-0.77,1.695,1.99],
+          [-0.77,1.745,1.99],
+          [-0.15,1.745,1.99]
+        ]
+      },
+      {
+        "hitboxId": "H73",
+        "name": "hull_hatch_01_right",
+        "physicalMm": 20,
+        "keMm": 20,
+        "ceMm": 20,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-0.15,1.695,2.61],
+          [-0.15,1.695,1.99],
+          [-0.15,1.745,1.99],
+          [-0.15,1.745,2.61]
+        ]
+      },
+      {
+        "hitboxId": "H74",
+        "name": "hull_hatch_01_left",
+        "physicalMm": 20,
+        "keMm": 20,
+        "ceMm": 20,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-0.77,1.695,1.99],
+          [-0.77,1.695,2.61],
+          [-0.77,1.745,2.61],
+          [-0.77,1.745,1.99]
+        ]
+      },
+      {
+        "hitboxId": "H75",
+        "name": "hull_hatch_01_top",
+        "physicalMm": 20,
+        "keMm": 20,
+        "ceMm": 20,
+        "kind": "main",
+        "turretLocal": false,
+        "verts": [
+          [-0.77,1.745,2.61],
+          [-0.15,1.745,2.61],
+          [-0.15,1.745,1.99],
+          [-0.77,1.745,1.99]
+        ]
+      },
+      {
+        "hitboxId": "T01",
+        "name": "turret_cheek_R",
+        "physicalMm": 300,
+        "keMm": 720,
+        "ceMm": 1000,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [0.2128,0.03,2.1857],
+          [1.33,0.03,0.745],
+          [1.33,0.9166,0.5941],
+          [0.2128,0.9166,2.0347]
+        ]
+      },
+      {
+        "hitboxId": "T02",
+        "name": "turret_cheek_L",
+        "physicalMm": 300,
+        "keMm": 720,
+        "ceMm": 1000,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [-1.33,0.03,0.745],
+          [-0.2128,0.03,2.1857],
+          [-0.2128,0.9166,2.0347],
+          [-1.33,0.9166,0.5941]
+        ]
+      },
+      {
+        "hitboxId": "T03",
+        "name": "mantlet",
+        "physicalMm": 250,
+        "keMm": 480,
+        "ceMm": 700,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [-0.3739,0.1106,2.3],
+          [0.3739,0.1106,2.3],
+          [0.3739,0.7554,2.2428],
+          [-0.3739,0.7554,2.2428]
+        ]
+      },
+      {
+        "hitboxId": "T04",
+        "name": "turret_side_R",
+        "physicalMm": 95,
+        "keMm": 200,
+        "ceMm": 320,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [1.33,0.03,0.7851],
+          [1.33,0.03,-3.15],
+          [1.33,0.9166,-3.15],
+          [1.33,0.9166,0.7851]
+        ]
+      },
+      {
+        "hitboxId": "T05",
+        "name": "turret_side_L",
+        "physicalMm": 95,
+        "keMm": 200,
+        "ceMm": 320,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [-1.33,0.03,-3.15],
+          [-1.33,0.03,0.7851],
+          [-1.33,0.9166,0.7851],
+          [-1.33,0.9166,-3.15]
+        ]
+      },
+      {
+        "hitboxId": "T06",
+        "name": "turret_rear",
+        "physicalMm": 45,
+        "keMm": 60,
+        "ceMm": 260,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [1.2635,0.03,-3.15],
+          [-1.2635,0.03,-3.15],
+          [-1.2635,0.9166,-3.15],
+          [1.2635,0.9166,-3.15]
+        ]
+      },
+      {
+        "hitboxId": "T07",
+        "name": "turret_roof",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [-1.33,0.93,0.7851],
+          [1.33,0.93,0.7851],
+          [1.33,0.93,-3.15],
+          [-1.33,0.93,-3.15]
+        ]
+      },
+      {
+        "hitboxId": "T08",
+        "name": "turret_module_R_0",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.33,0.84,-1.18],
+          [1.45,0.84,-1.18],
+          [1.45,0.32,-1.18],
+          [1.33,0.32,-1.18]
+        ]
+      },
+      {
+        "hitboxId": "T09",
+        "name": "turret_module_R_1",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.33,0.32,1.28],
+          [1.45,0.32,1.28],
+          [1.45,0.84,1.28],
+          [1.33,0.84,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T10",
+        "name": "turret_module_R_2",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.33,0.32,-1.18],
+          [1.45,0.32,-1.18],
+          [1.45,0.32,1.28],
+          [1.33,0.32,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T11",
+        "name": "turret_module_R_3",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.45,0.32,-1.18],
+          [1.45,0.84,-1.18],
+          [1.45,0.84,1.28],
+          [1.45,0.32,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T12",
+        "name": "turret_module_R_4",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.45,0.84,-1.18],
+          [1.33,0.84,-1.18],
+          [1.33,0.84,1.28],
+          [1.45,0.84,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T13",
+        "name": "turret_module_R_5",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [1.33,0.84,-1.18],
+          [1.33,0.32,-1.18],
+          [1.33,0.32,1.28],
+          [1.33,0.84,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T14",
+        "name": "turret_module_L_0",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.45,0.84,-1.18],
+          [-1.33,0.84,-1.18],
+          [-1.33,0.32,-1.18],
+          [-1.45,0.32,-1.18]
+        ]
+      },
+      {
+        "hitboxId": "T15",
+        "name": "turret_module_L_1",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.45,0.32,1.28],
+          [-1.33,0.32,1.28],
+          [-1.33,0.84,1.28],
+          [-1.45,0.84,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T16",
+        "name": "turret_module_L_2",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.45,0.32,-1.18],
+          [-1.33,0.32,-1.18],
+          [-1.33,0.32,1.28],
+          [-1.45,0.32,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T17",
+        "name": "turret_module_L_3",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.33,0.32,-1.18],
+          [-1.33,0.84,-1.18],
+          [-1.33,0.84,1.28],
+          [-1.33,0.32,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T18",
+        "name": "turret_module_L_4",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.33,0.84,-1.18],
+          [-1.45,0.84,-1.18],
+          [-1.45,0.84,1.28],
+          [-1.33,0.84,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T19",
+        "name": "turret_module_L_5",
+        "physicalMm": 120,
+        "keMm": 100,
+        "ceMm": 240,
+        "kind": "spaced",
+        "turretLocal": true,
+        "verts": [
+          [-1.45,0.84,-1.18],
+          [-1.45,0.32,-1.18],
+          [-1.45,0.32,1.28],
+          [-1.45,0.84,1.28]
+        ]
+      },
+      {
+        "hitboxId": "T20",
+        "name": "turret_cupola_01_front",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [-0.93,0.93,-0.47],
+          [-0.17,0.93,-0.47],
+          [-0.17,1.1925,-0.47],
+          [-0.93,1.1925,-0.47]
+        ]
+      },
+      {
+        "hitboxId": "T21",
+        "name": "turret_cupola_01_rear",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [-0.17,0.93,-1.23],
+          [-0.93,0.93,-1.23],
+          [-0.93,1.1925,-1.23],
+          [-0.17,1.1925,-1.23]
+        ]
+      },
+      {
+        "hitboxId": "T22",
+        "name": "turret_cupola_01_right",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [-0.17,0.93,-0.47],
+          [-0.17,0.93,-1.23],
+          [-0.17,1.1925,-1.23],
+          [-0.17,1.1925,-0.47]
+        ]
+      },
+      {
+        "hitboxId": "T23",
+        "name": "turret_cupola_01_left",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [-0.93,0.93,-1.23],
+          [-0.93,0.93,-0.47],
+          [-0.93,1.1925,-0.47],
+          [-0.93,1.1925,-1.23]
+        ]
+      },
+      {
+        "hitboxId": "T24",
+        "name": "turret_cupola_01_top",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [-0.93,1.1925,-0.47],
+          [-0.17,1.1925,-0.47],
+          [-0.17,1.1925,-1.23],
+          [-0.93,1.1925,-1.23]
+        ]
+      },
+      {
+        "hitboxId": "T25",
+        "name": "turret_hatch_02_front",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [0.24,0.9225,-0.34],
+          [0.86,0.9225,-0.34],
+          [0.86,0.9675,-0.34],
+          [0.24,0.9675,-0.34]
+        ]
+      },
+      {
+        "hitboxId": "T26",
+        "name": "turret_hatch_02_rear",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [0.86,0.9225,-0.96],
+          [0.24,0.9225,-0.96],
+          [0.24,0.9675,-0.96],
+          [0.86,0.9675,-0.96]
+        ]
+      },
+      {
+        "hitboxId": "T27",
+        "name": "turret_hatch_02_right",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [0.86,0.9225,-0.34],
+          [0.86,0.9225,-0.96],
+          [0.86,0.9675,-0.96],
+          [0.86,0.9675,-0.34]
+        ]
+      },
+      {
+        "hitboxId": "T28",
+        "name": "turret_hatch_02_left",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [0.24,0.9225,-0.96],
+          [0.24,0.9225,-0.34],
+          [0.24,0.9675,-0.34],
+          [0.24,0.9675,-0.96]
+        ]
+      },
+      {
+        "hitboxId": "T29",
+        "name": "turret_hatch_02_top",
+        "physicalMm": 25,
+        "keMm": 25,
+        "ceMm": 25,
+        "kind": "main",
+        "turretLocal": true,
+        "verts": [
+          [0.24,0.9675,-0.34],
+          [0.86,0.9675,-0.34],
+          [0.86,0.9675,-0.96],
+          [0.24,0.9675,-0.96]
+        ]
+      }
+    ],
+    "modules": [
+      {
+        "volumeId": "M01",
+        "name": "gun",
+        "min": [-0.2493,0.1375,-1.5779],
+        "max": [0.2493,0.7822,2.1857],
+        "turretLocal": true
+      },
+      {
+        "volumeId": "M02",
+        "name": "turretRing",
+        "min": [-0.7437,1.6003,-0.3582],
+        "max": [0.7437,1.7997,1.2982],
+        "turretLocal": false
+      },
+      {
+        "volumeId": "M03",
+        "name": "engine",
+        "min": [-0.9183,0.5209,-2.8495],
+        "max": [0.9183,1.5486,-1.8665],
+        "turretLocal": false
+      },
+      {
+        "volumeId": "M04",
+        "name": "transmission",
+        "min": [-0.7898,0.5031,-3.4012],
+        "max": [0.7898,1.34,-2.834],
+        "turretLocal": false
+      },
+      {
+        "volumeId": "M05",
+        "name": "fuelTank",
+        "min": [-0.9183,0.5236,-1.7923],
+        "max": [0.9183,1.12,-0.9397],
+        "turretLocal": false
+      },
+      {
+        "volumeId": "M06",
+        "name": "ammoRack",
+        "min": [-0.8217,0.5172,-0.6802],
+        "max": [0.8217,0.9486,1.0251],
+        "turretLocal": false
+      },
+      {
+        "volumeId": "M07",
+        "name": "radio",
+        "min": [0.133,0.2327,-2.4608],
+        "max": [0.798,0.5971,-1.4318],
+        "turretLocal": true
+      },
+      {
+        "volumeId": "M08",
+        "name": "optics",
+        "min": [-1.105,0.928,-2.905],
+        "max": [1.105,1.535,1.162],
+        "parts": [
+          {
+            "min": [-1.075,1.03,-2.905],
+            "max": [-0.965,1.07,-2.795]
+          },
+          {
+            "min": [0.965,1.03,-2.905],
+            "max": [1.075,1.07,-2.795]
+          },
+          {
+            "min": [0.075,1.485,-2.306],
+            "max": [0.125,1.535,-2.294]
+          },
+          {
+            "min": [-0.0043,1.485,-2.2747],
+            "max": [0.0311,1.535,-2.2253]
+          },
+          {
+            "min": [0.1689,1.485,-2.2747],
+            "max": [0.2043,1.535,-2.2253]
+          },
+          {
+            "min": [-0.0043,1.485,-2.1747],
+            "max": [0.0311,1.535,-2.1253]
+          },
+          {
+            "min": [0.1689,1.485,-2.1747],
+            "max": [0.2043,1.535,-2.1253]
+          },
+          {
+            "min": [0.075,1.485,-2.106],
+            "max": [0.125,1.535,-2.094]
+          },
+          {
+            "min": [-0.575,1.172,-1.116],
+            "max": [-0.525,1.198,-1.064]
+          },
+          {
+            "min": [-0.7558,1.172,-1.0558],
+            "max": [-0.6836,1.198,-0.9836]
+          },
+          {
+            "min": [-0.4164,1.172,-1.0558],
+            "max": [-0.3442,1.198,-0.9836]
+          },
+          {
+            "min": [-0.816,1.172,-0.875],
+            "max": [-0.764,1.198,-0.825]
+          },
+          {
+            "min": [-0.336,1.172,-0.875],
+            "max": [-0.284,1.198,-0.825]
+          },
+          {
+            "min": [-0.7558,1.172,-0.7164],
+            "max": [-0.6836,1.198,-0.6442]
+          },
+          {
+            "min": [-0.4164,1.172,-0.7164],
+            "max": [-0.3442,1.198,-0.6442]
+          },
+          {
+            "min": [-0.575,1.172,-0.636],
+            "max": [-0.525,1.198,-0.584]
+          },
+          {
+            "min": [0.23,0.928,-0.351],
+            "max": [0.37,0.998,-0.249]
+          },
+          {
+            "min": [-1.105,1.03,0.565],
+            "max": [-0.995,1.07,0.675]
+          },
+          {
+            "min": [0.995,1.03,0.895],
+            "max": [1.105,1.07,1.005]
+          },
+          {
+            "min": [-0.74,1.03,1.15],
+            "max": [-0.42,1.17,1.162]
+          }
+        ],
+        "turretLocal": true
+      },
+      {
+        "volumeId": "M09",
+        "name": "trackL",
+        "min": [-1.605,0.043,-3.5193],
+        "max": [-0.995,1.338,3.6294],
+        "turretLocal": false
+      },
+      {
+        "volumeId": "M10",
+        "name": "trackR",
+        "min": [0.995,0.043,-3.5193],
+        "max": [1.605,1.338,3.6294],
+        "turretLocal": false
+      },
+      {
+        "volumeId": "M11",
+        "name": "roofGun",
+        "min": [-0.37,-0.288,-0.152],
+        "max": [0.242,0.1832,0.9784],
+        "parts": [
+          {
+            "min": [-0.0691,-0.0665,-0.032],
+            "max": [0.0691,0.024,0.096]
+          },
+          {
+            "min": [-0.2152,-0.0667,-0.152],
+            "max": [0.242,0.1832,0.9784]
+          },
+          {
+            "min": [-0.37,-0.288,-0.144],
+            "max": [0.234,0.166,0.128]
+          },
+          {
+            "min": [-0.2,-0.0376,0.0144],
+            "max": [0.202,0.132,0.1884]
+          }
+        ],
+        "turretLocal": false
+      }
+    ],
+    "crew": [
+      {
+        "volumeId": "C01",
+        "name": "driver",
+        "min": [0.157,0.812,1.5297],
+        "max": [0.6164,1.3299,3.2007],
+        "turretLocal": false
+      },
+      {
+        "volumeId": "C02",
+        "name": "gunner",
+        "min": [-0.6583,0.0533,-0.8881],
+        "max": [-0.1989,0.8833,-0.0667],
+        "turretLocal": true
+      },
+      {
+        "volumeId": "C03",
+        "name": "commander",
+        "min": [-0.8415,0.1348,-1.5433],
+        "max": [-0.3821,0.9048,-0.8555],
+        "turretLocal": true
+      },
+      {
+        "volumeId": "C04",
+        "name": "loader",
+        "min": [0.1989,0.0372,-0.4094],
+        "max": [0.6583,0.8972,0.0588],
+        "turretLocal": true
+      }
+    ]
+  },
+  "geometryHash": "c0c8ec09",
+  "metadataHash": "01a08cc3",
+  "presentationAnchor": {
+    "xM": 0,
+    "zM": -0.2125
+  },
+  "presentationHash": "0f49e7e6",
+  "presentationProjection": {
+    "centerYM": 2.5987,
+    "topHalfM": 7.034,
+    "sideHalfM": 3.517
+  },
+  "appearance": {
+    "version": 1,
+    "issues": [],
+    "roles": {
+      "wheelTire": 2,
+      "wheelDish": 6,
+      "wheelInset": 1,
+      "suspensionLink": 1,
+      "suspensionJoint": 1,
+      "trackHardware": 4,
+      "trackBand": 2,
+      "trackPad": 1,
+      "trackPadSimplified": 1,
+      "gunmetal": 21,
+      "fittingPaint": 12,
+      "trackSteel": 3,
+      "armorPaint": 19,
+      "hullRubber": 1,
+      "opticGlass": 4,
+      "wood": 2,
+      "unclassified": 5,
+      "gearShadow": 2,
+      "canvas": 3,
+      "machineGun": 4
+    }
+  },
+  "muzzleBore": {
+    "tagged": 1,
+    "rims": 0,
+    "physicalRims": 1,
+    "physicalFloors": 1,
+    "discs": 0,
+    "authored": 0,
+    "fallback": 1
+  },
+  "vehicleMarkings": {
+    "total": 2,
+    "insignia": 1,
+    "designation": 1,
+    "verifiedInsignia": 1,
+    "verifiedDesignation": 1,
+    "minimumVisibilityRatio": 0.6666667,
+    "codes": ["ZA:za-castle:40"]
+  },
+  "assets": {
+    "angle": {
+      "file": "olifant_optimum_2_angle.webp",
+      "width": 512,
+      "height": 512,
+      "mime": "image/webp",
+      "bytes": 35610,
+      "sha256": "84a2d4ebfbd95fd721f4ca488d7ca12896df47de51fe5f63620c1de711916434",
+      "thumbnail": {
+        "file": "thumbs/olifant_optimum_2_angle.webp",
+        "width": 256,
+        "height": 256,
+        "mime": "image/webp",
+        "bytes": 13862,
+        "sha256": "c8fa446eda8233255db8cba7f65e5cd2545deb16d2edc6ad47e2dfa98e9a6c0e",
+        "frame": [22,106,227,250]
+      }
+    },
+    "top": {
+      "file": "olifant_optimum_2_top.webp",
+      "width": 512,
+      "height": 512,
+      "mime": "image/webp",
+      "bytes": 13238,
+      "sha256": "333d1ee82b1c54cbad9a378141d75fc578ea62ca2ae6e07f632e72ebd0d2d051"
+    },
+    "side": {
+      "file": "olifant_optimum_2_side.webp",
+      "width": 512,
+      "height": 256,
+      "mime": "image/webp",
+      "bytes": 13990,
+      "sha256": "b450a4db4c46a99b866cc0c348ef6e2849412a54ec09c710e54c2201e18b443a"
+    },
+    "topSilhouette": {
+      "file": "olifant_optimum_2_top_silhouette.png",
+      "width": 128,
+      "height": 128,
+      "mime": "image/png",
+      "bytes": 1197,
+      "sha256": "453bdf973e75766654011eda3d7df105e66964a4e4f4d35836d568fef13cb9fa"
+    },
+    "sideSilhouette": {
+      "file": "olifant_optimum_2_side_silhouette.png",
+      "width": 256,
+      "height": 128,
+      "mime": "image/png",
+      "bytes": 4574,
+      "sha256": "f55e32f0ec50f0a43249cf1ab7705dfc9777aa966c3a13a3444dcb5431ab91b7"
+    },
+    "armorSide": {
+      "file": "olifant_optimum_2_armor_side.webp",
+      "width": 1024,
+      "height": 512,
+      "mime": "image/webp",
+      "bytes": 31672,
+      "sha256": "99b2203225984ee76bdf16afecf27a5097888bdf34932e8ff7f0e6e2f286b2d9"
+    },
+    "modulesSide": {
+      "file": "olifant_optimum_2_modules_side.webp",
+      "width": 1024,
+      "height": 512,
+      "mime": "image/webp",
+      "bytes": 30218,
+      "sha256": "18ac5784a19aad795ee6b68783070f8f40da0aa7d8a1cf50fc508c7c812c94dd"
+    },
+    "crewSide": {
+      "file": "olifant_optimum_2_crew_side.webp",
+      "width": 1024,
+      "height": 512,
+      "mime": "image/webp",
+      "bytes": 27612,
+      "sha256": "f98cf8b0d8fdd42b537e1ca0f3386b62f004eab5221040a61c15fd25a47b7229"
+    },
+    "markings": {
+      "file": "olifant_optimum_2_markings.png",
+      "width": 256,
+      "height": 128,
+      "mime": "image/png",
+      "bytes": 33322,
+      "sha256": "b71564f49c6e1b64a060127b1e791feb9ca37cc020f75b393e2ee507489ea7fe"
+    },
+    "technicalLabels": {
+      "file": "olifant_optimum_2_technical.json",
+      "mime": "application/json",
+      "bytes": 5624,
+      "sha256": "ffe7321a035db6a7cce9b74344fcaa37f5e0009dac2f68cf5841ac40841eef0c"
+    }
+  }
+}

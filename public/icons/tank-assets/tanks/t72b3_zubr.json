@@ -27360,7 +27360,7 @@
       }
     ]
   },
-  "geometryHash": "24afd141",
+  "geometryHash": "94d25257",
   "metadataHash": "78446b94",
   "presentationAnchor": {
     "xM": -0.0034,
@@ -27389,8 +27389,8 @@
       "hullRubber": 1,
       "opticGlass": 3,
       "gunmetal": 8,
-      "canvas": 5,
-      "unclassified": 5,
+      "canvas": 4,
+      "unclassified": 11,
       "gearShadow": 1,
       "fittingPaint": 2
     }
@@ -27419,40 +27419,40 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30070,
-      "sha256": "b2ae949ad986f7b4d32a495210c7447703c6f598515af50fda0417df66e66ff8"
+      "bytes": 30208,
+      "sha256": "791e922af58c5f7cca9280d85a3062926be4ff0f21a8483232fd47b9fa869ccb"
     },
     "modulesSide": {
       "file": "t72b3_zubr_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24762,
-      "sha256": "31ef3c84385b4c97ae94b493d1b2c41297e8ec1065797d686d6e62028d36d5db"
+      "bytes": 24738,
+      "sha256": "8c2e743bc13e070852607c19576c626a47fffa10ee40f191414e15e4259d2f23"
     },
     "crewSide": {
       "file": "t72b3_zubr_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21434,
-      "sha256": "11581fef0e1d7fbbc1cc5be55e55c1767c4a3e44a41b4ddecbd94b91bb6849b2"
+      "bytes": 21406,
+      "sha256": "6d0df72c4f63b6d3dc690239a9f95edd67f65da2d043804490d7078b852a19f1"
     },
     "angle": {
       "file": "t72b3_zubr_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26970,
-      "sha256": "88958580a744fad95ebc3ceae392d2b9295d2f8b73e3bedb3104ba7d64225ffe",
+      "bytes": 27068,
+      "sha256": "49b5cf0484e64207ec78ebad63edcb505f0d4747e9234865479b11fa30d66642",
       "thumbnail": {
         "file": "thumbs/t72b3_zubr_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10510,
-        "sha256": "e0f9dc215c16d128d28cf8d248cd3bb9ed2e095d003a4663d262d62262e5a51d",
-        "frame": [24,120,228,249]
+        "bytes": 10514,
+        "sha256": "b95a2116699cb597d4726dab91d007714d8aea61cd75c9c8de0665095a9859e1",
+        "frame": [24,120,229,249]
       }
     },
     "top": {
@@ -27460,16 +27460,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16036,
-      "sha256": "3c86dd68aac3bb7e6157262a7a655e22c6825eb9d668fb538be59c721e195c3a"
+      "bytes": 15958,
+      "sha256": "6bc258bf161208a35479b040384f27ef28fd3abcaeca2826032673831c478735"
     },
     "side": {
       "file": "t72b3_zubr_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9572,
-      "sha256": "d8a0ccc916cc4cae69494aebf2d49ac3057624e2eea069ebb2d378158608c4fd"
+      "bytes": 9636,
+      "sha256": "fd874f512e20f293e1cb2883e00fe286b7e9a3839865c2bfd3f27c1782ea8c90"
     },
     "topSilhouette": {
       "file": "t72b3_zubr_top_silhouette.png",
@@ -27484,8 +27484,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4076,
-      "sha256": "651580152304abea4c5c6038f8c8c2f81c1ea45713aec6e154929c2ef410610b"
+      "bytes": 4094,
+      "sha256": "8e089443954cccb847af691e7b2fe4ac5b725a437d0faad92209cd181953c543"
     },
     "markings": {
       "file": "t72b3_zubr_markings.png",

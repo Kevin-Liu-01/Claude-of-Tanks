@@ -465,17 +465,17 @@
       }
     ]
   },
-  "geometryHash": "5888bd67",
+  "geometryHash": "fc292d7d",
   "metadataHash": "f3e3502e",
   "presentationAnchor": {
-    "xM": 0.008,
-    "zM": 0.1468
+    "xM": 0.0049,
+    "zM": 0.1459
   },
-  "presentationHash": "26a11248",
+  "presentationHash": "cb98faa3",
   "presentationProjection": {
     "centerYM": 2.1245,
-    "topHalfM": 7.4328,
-    "sideHalfM": 3.7164
+    "topHalfM": 7.4338,
+    "sideHalfM": 3.7169
   },
   "appearance": {
     "version": 1,
@@ -493,7 +493,7 @@
       "armorPaint": 10,
       "gunmetal": 7,
       "opticGlass": 2,
-      "unclassified": 17,
+      "unclassified": 15,
       "gearShadow": 1,
       "canvas": 2,
       "fittingPaint": 2
@@ -523,15 +523,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22826,
-      "sha256": "15432e1c96c5abc6aff31c89e2b3b4b373ef5443fcda588eeaafad21d7c9fff0",
+      "bytes": 22778,
+      "sha256": "138f49c5dbbd252cfe71034ab60447e451a6e163274ca6f099e222ab901b4e5d",
       "thumbnail": {
         "file": "thumbs/chieftain_mk9_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9602,
-        "sha256": "c221c5a0fb0f3002bb438c9797035a17dc73047f037c448626436dc88059637f",
+        "bytes": 9626,
+        "sha256": "a7989d3768b2c227c8846d0c9f4c3e11eacb1dc6fd1601a8a49bbf6eab35ef87",
         "frame": [16,104,225,249]
       }
     },
@@ -540,56 +540,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 8726,
-      "sha256": "c63128f93c7d6054247893eab0480fedb761261997f7b0d0408365a65d044e7f"
+      "bytes": 8704,
+      "sha256": "ad47d7933b7338db05f5983a7d67200b37a30748208690c0040039c5585c117a"
     },
     "side": {
       "file": "chieftain_mk9_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9032,
-      "sha256": "1168240c5d24be575cbd407773f3e858386b23cc6ff13d8bc3f964298cf9e816"
+      "bytes": 8920,
+      "sha256": "c85ca07af8e52ccf77fd282b8a1dc6a11352df5bbab449a345dc6ef002a36167"
     },
     "topSilhouette": {
       "file": "chieftain_mk9_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1270,
-      "sha256": "798301952da8829c9bd59257d90a551ea2fa534c710f1108badfd53726ed9303"
+      "bytes": 1278,
+      "sha256": "6af991f6432f20d9ff5474f1ffb1f63797e8c0a0f0f5c6180d4d1354b6d56142"
     },
     "sideSilhouette": {
       "file": "chieftain_mk9_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4259,
-      "sha256": "57030ab9a46c532316de170c9d6b00af15f91b9c36eeafdfa3705f525e47c9e0"
+      "bytes": 4258,
+      "sha256": "2f2877f7ab6ffa818838c20db9af3709f064eb5bc18de61c32aa06203d5ba964"
     },
     "armorSide": {
       "file": "chieftain_mk9_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22060,
-      "sha256": "0e43ccf5d04d95dab4a849d72bdb279dcaa2e70ff426a87dbe09d645de9d8e63"
+      "bytes": 21908,
+      "sha256": "a410e438c155907474533238e0ced7e8e58233504193723c913a20078d184b83"
     },
     "modulesSide": {
       "file": "chieftain_mk9_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19718,
-      "sha256": "f33819e70f49acb73dc2eae9515f23e8aeaa3355fbc90f96350d7450f2e617e1"
+      "bytes": 19544,
+      "sha256": "c755eae5b2cc804d4bb6a04b1c5448b7f7000eb0afabce7a854fb5f6d391b5ac"
     },
     "crewSide": {
       "file": "chieftain_mk9_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17890,
-      "sha256": "743108a0dc04bac2165e9c39331cd012ec4eeeeee09a12516dbc6eb148c22f46"
+      "bytes": 17866,
+      "sha256": "e50fab71d445058b0b9930cb7039c939a52ca749ef57917b20c4f55a842daeb5"
     },
     "markings": {
       "file": "chieftain_mk9_markings.png",
@@ -602,8 +602,8 @@
     "technicalLabels": {
       "file": "chieftain_mk9_technical.json",
       "mime": "application/json",
-      "bytes": 4348,
-      "sha256": "4ed06e9e491e1f697b903813ee91a510fcf64b96b9c760bfedbb0de0dcbaa2a5"
+      "bytes": 4349,
+      "sha256": "a848a3ac0f939640505532ab9a0ffb34ba16d9c9541b5961e80e59176140fa1b"
     }
   }
 }

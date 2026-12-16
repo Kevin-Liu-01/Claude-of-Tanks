@@ -800,17 +800,17 @@
       }
     ]
   },
-  "geometryHash": "fb5a2042",
+  "geometryHash": "e279275d",
   "metadataHash": "9fc8bd43",
   "presentationAnchor": {
     "xM": 0,
-    "zM": -0.1438
+    "zM": -0.1442
   },
-  "presentationHash": "c060a36c",
+  "presentationHash": "e051a1bf",
   "presentationProjection": {
     "centerYM": 2.1215,
-    "topHalfM": 6.4681,
-    "sideHalfM": 3.234
+    "topHalfM": 6.4685,
+    "sideHalfM": 3.2342
   },
   "appearance": {
     "version": 1,
@@ -829,11 +829,10 @@
       "hullRubber": 1,
       "opticGlass": 2,
       "trackSteel": 1,
-      "unclassified": 15,
+      "unclassified": 19,
       "gearShadow": 2,
       "machineGun": 3,
-      "fittingPaint": 3,
-      "canvas": 1
+      "fittingPaint": 2
     }
   },
   "muzzleBore": {
@@ -860,15 +859,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25980,
-      "sha256": "39de5e3a52e71fc8a89a69e54e9f1c5adcd3926c97b2b34248b60125ecdfe344",
+      "bytes": 26156,
+      "sha256": "4dade5a2371b6fe925a5f132309a960a22578aae4ccc6f75f82857b838dc5b19",
       "thumbnail": {
         "file": "thumbs/leo2a4_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10536,
-        "sha256": "3a4349d85faa2ded0949d259a98edaf1a1a8148b3223fb13e04b426a50939ba8"
+        "bytes": 10690,
+        "sha256": "8d04a9789f26637fa302e60f5f739f9540ad8f3c0fe07e3c352fbd1548a5705f"
       }
     },
     "top": {
@@ -876,56 +875,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12216,
-      "sha256": "b5eff54c61fc241db5ab81513c331182226d6a53c8e897ef1261c719349c9713"
+      "bytes": 12182,
+      "sha256": "3e7bc07e1019be3f66476f2795a5269e3ba92b3fc007e849df0667c4f61e6277"
     },
     "side": {
       "file": "leo2a4_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11584,
-      "sha256": "d8d272fdb52ab89303608d46645187d64b1e1a2a54ae0c8516cea7d5800205ff"
+      "bytes": 11806,
+      "sha256": "2bf8c6383b7066ac398a049669a5402a04c8046c7295c673a46aafce17b232b1"
     },
     "topSilhouette": {
       "file": "leo2a4_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1175,
-      "sha256": "af867d0ac477053457f61ce1e754451025f61dcac4b114e18105ee4ee956efcd"
+      "bytes": 1177,
+      "sha256": "8165fa76b31f43d170ff31c2ffee4b594a621e94b20ffe2449465af3c887f4f5"
     },
     "sideSilhouette": {
       "file": "leo2a4_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4867,
-      "sha256": "dde849a134fc41250d34aa67ee7a8c8e79ad4aac6eab76eb082526d2928b6817"
+      "bytes": 4822,
+      "sha256": "a97505baf77ed30197b3945ef42177c25bdb53609d514c0e9e77b5096da59905"
     },
     "armorSide": {
       "file": "leo2a4_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24906,
-      "sha256": "9569a6a2f64ab61413bf685cb96186f340b5db78aa4225a6dac32f95e88cb7a5"
+      "bytes": 24626,
+      "sha256": "4cfa5ed87117236bd129e6d7ece82531c1448e7f73093c97f1508a4d8b94e988"
     },
     "modulesSide": {
       "file": "leo2a4_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26556,
-      "sha256": "90a35b849edb838737cbaa42b1a19cd8dc5075adae432e7e45f2f3bb818be0c6"
+      "bytes": 26526,
+      "sha256": "c7e1c29c235054862c98ea989fbefa61134931b22808cbe6af19bb30e269a8ac"
     },
     "crewSide": {
       "file": "leo2a4_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24342,
-      "sha256": "0fc397c3b65a384ad883e8a79b64e33ad6e8fad8bb11af3b66a531931a6dfa10"
+      "bytes": 24198,
+      "sha256": "1a7bbe970a7ab6e8694901b8194cee144ded9df3814eade0f95bb4f61e801226"
     },
     "markings": {
       "file": "leo2a4_markings.png",
@@ -938,8 +937,8 @@
     "technicalLabels": {
       "file": "leo2a4_technical.json",
       "mime": "application/json",
-      "bytes": 4896,
-      "sha256": "0a0f4744b2352b6bc2bc3fcfa9ff634c7ccf498ba5e6274cc9f57221c7cc16a1"
+      "bytes": 4895,
+      "sha256": "aca9a858873c73cd957a133c24548013b807c94c816568fd5fe7d48f08823813"
     }
   }
 }

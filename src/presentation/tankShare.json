@@ -717,6 +717,10 @@
    "name": "Olifant Mk 2",
    "card": "/brand/og-r2/tanks/olifant_mk2-card.jpg"
   },
+  "olifant_mk2_gt9": {
+   "name": "Olifant Mk 2 GT-9",
+   "card": null
+  },
   "olifant_optimum_2": {
    "name": "Olifant Optimum 2",
    "card": null

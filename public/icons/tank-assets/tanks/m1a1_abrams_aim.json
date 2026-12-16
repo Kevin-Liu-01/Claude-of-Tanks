@@ -1586,7 +1586,7 @@
       }
     ]
   },
-  "geometryHash": "4680754e",
+  "geometryHash": "6659c398",
   "metadataHash": "028403c4",
   "presentationAnchor": {
     "xM": 0.0005,
@@ -1647,15 +1647,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30736,
-      "sha256": "5236cc4c254b73d53cfe0cf53c79eccd5c9c7e94e9565296f73be716edce8d52",
+      "bytes": 30716,
+      "sha256": "9019161b0fc5a7aed5d75bf6c05bec55a9a6d6a420e1cbdf0684bf7e630b07b0",
       "thumbnail": {
         "file": "thumbs/m1a1_abrams_aim_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12332,
-        "sha256": "550b93a74f2308d779b58772d134a61ac7596f2ce5a2288419550831895426e9"
+        "bytes": 12264,
+        "sha256": "b189e595a7c4397251db4dd6e5d45abeb456b9be511eed9bafcc35f5a7a9327f"
       }
     },
     "top": {
@@ -1663,16 +1663,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17296,
-      "sha256": "62b341402397d4cc52c680f22ab101574a38329b79cf7d26681bd20afaf941c0"
+      "bytes": 17298,
+      "sha256": "0e91260130fa48aee22377611223e211342621ec2c609a641a7b0e5f49c08e75"
     },
     "side": {
       "file": "m1a1_abrams_aim_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15130,
-      "sha256": "45f71bc33b0f48c723c07f6a2c1b5dfbe291119481064c0c9678e396926ecaf4"
+      "bytes": 15138,
+      "sha256": "b4aa4602894abba9d352d2e05e41ea294d3885318421653cd7788f0c040622b2"
     },
     "topSilhouette": {
       "file": "m1a1_abrams_aim_top_silhouette.png",
@@ -1687,32 +1687,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4607,
-      "sha256": "2a9387b636ce1f04cddf81afbf08965b8cdad6864c5af7dd7ba422de241acf07"
+      "bytes": 4619,
+      "sha256": "a74a66d3377e224e52440e11e1e77dd92a2967e708ba935ad25d451a7edb8815"
     },
     "armorSide": {
       "file": "m1a1_abrams_aim_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30946,
-      "sha256": "2daa486478c0f433de62ad4b03b12f8d69eca39045d260a6e2b9c1c74d868d72"
+      "bytes": 30982,
+      "sha256": "adde02369a8a1b88a171d0c423e19e54c1e471ada6aa7081bc54ab0931994f61"
     },
     "modulesSide": {
       "file": "m1a1_abrams_aim_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31558,
-      "sha256": "afbc3eec11fc2ab337894fd218c273b4cdc4060c02c25fc412894bb4978a2eae"
+      "bytes": 31594,
+      "sha256": "1bfaac6fd62161b8f467deda4329288534ce20d1b108419c6e915f10b2904ea3"
     },
     "crewSide": {
       "file": "m1a1_abrams_aim_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29702,
-      "sha256": "88bd5f86977b6defbf73a928e4bf1aafdad79a4f44b0d613cbd62f2692a460ea"
+      "bytes": 29694,
+      "sha256": "e03dd04fe309a6c36dc43cf88d2d62600ee171a66410ec7df269e2fb99b25e97"
     },
     "markings": {
       "file": "m1a1_abrams_aim_markings.png",

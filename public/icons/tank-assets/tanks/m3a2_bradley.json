@@ -570,16 +570,16 @@
       }
     ]
   },
-  "geometryHash": "298cdabd",
+  "geometryHash": "909b28b6",
   "metadataHash": "f90c9c17",
   "presentationAnchor": {
-    "xM": -0.0056,
-    "zM": -0.0158
+    "xM": -0.0048,
+    "zM": -0.0135
   },
-  "presentationHash": "b1579be2",
+  "presentationHash": "e91469c2",
   "presentationProjection": {
     "centerYM": 2.0659,
-    "topHalfM": 3.99,
+    "topHalfM": 3.9943,
     "sideHalfM": 2.2105
   },
   "appearance": {
@@ -600,11 +600,10 @@
       "armorPaint": 7,
       "gunmetal": 13,
       "opticGlass": 2,
-      "canvas": 3,
+      "canvas": 1,
       "hullRubber": 1,
       "unclassified": 21,
-      "gearShadow": 1,
-      "wood": 1
+      "gearShadow": 1
     }
   },
   "muzzleBore": {
@@ -631,16 +630,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26748,
-      "sha256": "753cbd3268025631970f01f94f74387d9158d7661d6b559f3e7d525dfb8d3aff",
+      "bytes": 26724,
+      "sha256": "8d23761913f729ae09b5a80dfea8924f7cbe89a3b059f1d5efab8115bb27a102",
       "thumbnail": {
         "file": "thumbs/m3a2_bradley_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10740,
-        "sha256": "2f83532aae7b553cef1c8a2ef6fe4a12ada0dbc1bcd376ba96ccf0ebbed55dd7",
-        "frame": [24,79,225,250]
+        "bytes": 10850,
+        "sha256": "992da2fbf649f571f50c24490e5aa92ff31fd048a721cef1ade9f34af61c3226",
+        "frame": [25,80,226,250]
       }
     },
     "top": {
@@ -648,56 +647,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18192,
-      "sha256": "613b20b7756ded3fc7cc9191a92df3d31a1f456926214342330f6d2fc7a27dc2"
+      "bytes": 18338,
+      "sha256": "528b1008d52b1b3e39e57cd0aaa9f874e656a19cb76f60c1c3ecbc00751a297d"
     },
     "side": {
       "file": "m3a2_bradley_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 16332,
-      "sha256": "161039628bd0b77ebb0662b74936511e5b90dbad28bfe8a6944f0ad1cd2640d4"
+      "bytes": 16690,
+      "sha256": "61bc5d79305c79b12f050d9cb34c4f378679ead4ed2e8b2159dbf064391ef762"
     },
     "topSilhouette": {
       "file": "m3a2_bradley_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1800,
-      "sha256": "b173c2622a5bef8bf37b05580412002d77a1d63d8cf19981a98c80b1b3ae329d"
+      "bytes": 1819,
+      "sha256": "06ffe1a3bd3689dcb370b80259772d73805b95404459e2c0af886ed4da806850"
     },
     "sideSilhouette": {
       "file": "m3a2_bradley_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5528,
-      "sha256": "13f357775d17555732b4aca1b3dea115b3d3831cf40fa613a6fa25f2ceae4a84"
+      "bytes": 5565,
+      "sha256": "8aaf7aa26de18def57afaa67bde9c333fd4d8707a964bcecbe390b6b4b8eee2b"
     },
     "armorSide": {
       "file": "m3a2_bradley_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35422,
-      "sha256": "f4e3b43d58bffb8791da23d93c9113486aa8f809e8098cf5f012fb52de45f88e"
+      "bytes": 35650,
+      "sha256": "d848d6f2259b144ac4b3b79b5bb1bc8299d60e6a2561ffc7de532ed7af1277fb"
     },
     "modulesSide": {
       "file": "m3a2_bradley_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37408,
-      "sha256": "2e58ffee7a0dd73b2aa3ccdc8cb99f5e6d823b241771ecdd5839ba054a4546f0"
+      "bytes": 37558,
+      "sha256": "ea31b660e6f6b6d14f3d083d96b4603730961a8f3701485cb6d9bb35cfd23a9d"
     },
     "crewSide": {
       "file": "m3a2_bradley_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33752,
-      "sha256": "532adba8605933726a7e886088ca5a34df031b283c288395dfefc81adefe7a07"
+      "bytes": 33794,
+      "sha256": "89a80fc1ef613ce882bc5e04b047330e9da0db770180c2cc8f5b70fc34937d53"
     },
     "markings": {
       "file": "m3a2_bradley_markings.png",
@@ -711,7 +710,7 @@
       "file": "m3a2_bradley_technical.json",
       "mime": "application/json",
       "bytes": 5213,
-      "sha256": "7a3c90a93b6eeedf40a29ab2a62df30147aa92aadc427053406720ed91df94c8"
+      "sha256": "6737ba4ddea8f088e7cb19bf761abe94fce92ec09daa4b8520565466b1d0ee55"
     }
   }
 }

@@ -831,16 +831,16 @@
       }
     ]
   },
-  "geometryHash": "6fc4e2f1",
+  "geometryHash": "2ad4ea02",
   "metadataHash": "5d050346",
   "presentationAnchor": {
-    "xM": 0.0018,
-    "zM": -0.0329
+    "xM": -0.0006,
+    "zM": -0.0368
   },
-  "presentationHash": "5b600853",
+  "presentationHash": "3a597e0c",
   "presentationProjection": {
     "centerYM": 2.5934,
-    "topHalfM": 4.6682,
+    "topHalfM": 4.664,
     "sideHalfM": 2.7888
   },
   "appearance": {
@@ -889,15 +889,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28050,
-      "sha256": "22691a4b8fae6942d747485cb3a8a3f4398cbf9a6ed28b91318a39f4cc29bbd9",
+      "bytes": 27778,
+      "sha256": "01b61bc2065f99aefa085b38f3930f2ff8ab9780d0d0373a7b602586a265d6b9",
       "thumbnail": {
         "file": "thumbs/redback_uk_40_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11782,
-        "sha256": "800ef2a55ae49e4c4c7dc36daa5dbe9271db63e9374af42a222c5ce798882ce5",
+        "bytes": 11700,
+        "sha256": "5c1f460629b98715cfab6b29299296ce7665e25e5ceed4160cd4ed89fe889bca",
         "frame": [25,91,227,250]
       }
     },
@@ -906,56 +906,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16246,
-      "sha256": "5d206e06e13da1f47e63ee256f0d64719bb6b3db89537dee754b5d2bb6678517"
+      "bytes": 16568,
+      "sha256": "3cd87924d3777e4248354277d1adfeb0c4b7e5ef606bda65e6398c9feb9bf9a9"
     },
     "side": {
       "file": "redback_uk_40_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13240,
-      "sha256": "e157b93aa341406a439ee99ecb7a6709d247028003467eb169935b1b62bbc596"
+      "bytes": 13066,
+      "sha256": "700bed8e0c2e6bf4d6966e596c0c598226c18fbd6264b544a4bcb5c1b449624b"
     },
     "topSilhouette": {
       "file": "redback_uk_40_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1241,
-      "sha256": "e29024c621d48165ecd2203ec26f647b61d749d611781c9f21085c52d2986251"
+      "bytes": 1322,
+      "sha256": "0160f64952e9fb4409c575e9dc6669e7589860c7666ed3f870a2437ea4fd8ed7"
     },
     "sideSilhouette": {
       "file": "redback_uk_40_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5128,
-      "sha256": "d53548b50574e7208c5f3696dbb0c500431a2f73871faef6b49b138334200a6e"
+      "bytes": 5132,
+      "sha256": "bef0bd3aa10460bbbf4d24e7eadec71fee8d3a50eb7eeec2e5718c27b7085f11"
     },
     "armorSide": {
       "file": "redback_uk_40_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31438,
-      "sha256": "733106ed17422819eed6d4cd6697a07aacceccb92ebe16d5424b52f581ae17c3"
+      "bytes": 30616,
+      "sha256": "0df49440824040716d127ccd1c239f9ffa7b7def159666e55129d742fb0a69cd"
     },
     "modulesSide": {
       "file": "redback_uk_40_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32208,
-      "sha256": "dc3ea1fea48e8e62c676b1ed8aeac2b1feaeb7a5c0e3623df87fb3fd950d3642"
+      "bytes": 32114,
+      "sha256": "39a55cbb745854384aba04fc71b110e5e9b4f9e24f9f0c8572bc5b2a729bf517"
     },
     "crewSide": {
       "file": "redback_uk_40_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26524,
-      "sha256": "31fb7628ee98dd328650f17e8844fc41018ec68d93df32b351ae8d4bace6f123"
+      "bytes": 26242,
+      "sha256": "f7d5edf3fe569b1379f04195cc26a080463bf5c2043d0bffc30ea5a33686fdec"
     },
     "markings": {
       "file": "redback_uk_40_markings.png",
@@ -968,8 +968,8 @@
     "technicalLabels": {
       "file": "redback_uk_40_technical.json",
       "mime": "application/json",
-      "bytes": 5045,
-      "sha256": "26fff7119b7deee721ce16cd8b6a578acb3e0245cf9809a0871ddda0cfc2c043"
+      "bytes": 5041,
+      "sha256": "dee65d776085b7a29f271ccb10ec0b5768e6e8747a9155d895e899908081f770"
     }
   }
 }

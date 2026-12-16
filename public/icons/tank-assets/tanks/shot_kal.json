@@ -789,7 +789,7 @@
       }
     ]
   },
-  "geometryHash": "9db54ff7",
+  "geometryHash": "c1302619",
   "metadataHash": "22f0dd30",
   "presentationAnchor": {
     "xM": 0,
@@ -851,16 +851,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30410,
-      "sha256": "4514dedb2a420481344a6a905f5f27900b7a2f2de9f282704ff232d23d2c66d9",
+      "bytes": 29888,
+      "sha256": "79835bf69f6e0ce4dc3c03f475312d76b26aa0d8b9e7a3ccb1a675c6d6d6f3bc",
       "thumbnail": {
         "file": "thumbs/shot_kal_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11970,
-        "sha256": "6870ae69b14dc29e6138b0696caf211e84715749a0e3c349a8750246acdd30ce",
-        "frame": [24,111,226,250]
+        "bytes": 12244,
+        "sha256": "19aeb647e3519451cfe2a299fea22174000343207138f64e49c8b71303dd2482",
+        "frame": [24,109,225,250]
       }
     },
     "top": {
@@ -868,16 +868,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13156,
-      "sha256": "55113b06ce0ffafecf7eee529f2a4d73924171e2832fa65fe1ed0fd25cbf930d"
+      "bytes": 13082,
+      "sha256": "ce9559fb8eb5243350e0183a265612513412d1f0c44937a708c4880a1959bb28"
     },
     "side": {
       "file": "shot_kal_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13948,
-      "sha256": "dbbda8b0774ab2e28afe76b3240c36705270a88c3b1de1c1013ddc2d01221995"
+      "bytes": 14100,
+      "sha256": "93f58408ac574bd1418a7be435c078a7a25bcb72343ddfa66879fac22532338b"
     },
     "topSilhouette": {
       "file": "shot_kal_top_silhouette.png",
@@ -892,32 +892,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4869,
-      "sha256": "850d60e8f79fd6ea6b3622f4236017ebcaac6cc2bfac6a46f842b6aeb825c587"
+      "bytes": 4876,
+      "sha256": "b8c80b355417f31c68c41253c111278a3bd0752807e96d26038d0fc3ef72e631"
     },
     "armorSide": {
       "file": "shot_kal_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29842,
-      "sha256": "b43a3f10b043fa978d1f799a13bc465260e9924d2637a5e0a681480f0c6f80b6"
+      "bytes": 29952,
+      "sha256": "bb0ed4a639b3f54bed7ee89e841e02acbe64b5a56db93d60086c61ef33341cf1"
     },
     "modulesSide": {
       "file": "shot_kal_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28806,
-      "sha256": "65029fb9149ffb5ad3eeefc92b06a0965be4c7da07aed4ca52d6e365a50fdb62"
+      "bytes": 28936,
+      "sha256": "d258f36eba1f241f0d50d8b865a9569a32ed25802582dbfcdd5a1ff689e46cab"
     },
     "crewSide": {
       "file": "shot_kal_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28338,
-      "sha256": "aa4392e35cfee61edf3fb88e3323b5082efdf48e9f637279325dfb89b2a3234d"
+      "bytes": 28538,
+      "sha256": "b0eea2bc047b772546abe91d2a1650369103dd3625095899b6878a2c03b43f42"
     },
     "markings": {
       "file": "shot_kal_markings.png",

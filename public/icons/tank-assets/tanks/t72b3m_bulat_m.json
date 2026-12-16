@@ -14725,7 +14725,7 @@
       }
     ]
   },
-  "geometryHash": "ea937c9d",
+  "geometryHash": "cab9b812",
   "metadataHash": "266e553d",
   "presentationAnchor": {
     "xM": -0.0025,
@@ -14754,11 +14754,10 @@
       "hullRubber": 1,
       "gunmetal": 8,
       "wood": 2,
-      "fittingPaint": 2,
-      "canvas": 1,
-      "unclassified": 5,
+      "unclassified": 9,
       "gearShadow": 1,
-      "opticGlass": 1
+      "opticGlass": 1,
+      "fittingPaint": 1
     }
   },
   "muzzleBore": {
@@ -14785,24 +14784,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27630,
-      "sha256": "5a0b26c6aff688a0bffc08b290cc9baf35448663c736a764936a1e22e549a4fa"
+      "bytes": 28292,
+      "sha256": "8870728b37ba8d87dd192e4bf4f54e71d26c2269ba1c6eaf25eaabf59a0c8b0f"
     },
     "modulesSide": {
       "file": "t72b3m_bulat_m_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24562,
-      "sha256": "b9a709876a04252c590e71435da2be72579dddc16e968df228409544567829b9"
+      "bytes": 24596,
+      "sha256": "5414de89fa86ca82f34b16fb998b38f938fe417a4844760eb7cfc4c1df92318b"
     },
     "crewSide": {
       "file": "t72b3m_bulat_m_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21882,
-      "sha256": "75f730d05632da36b50810986aeff74abf00a303fa1b74a62b5f832251347d1b"
+      "bytes": 21960,
+      "sha256": "86ce1855a50b80359c116e0c9832ef8a4432f3c734d7d542e095c8818d413c80"
     },
     "angle": {
       "file": "t72b3m_bulat_m_angle.webp",
@@ -14825,16 +14824,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12476,
-      "sha256": "c36a900cc3d9208398d65f4ebe95b47469a854cba223ab89415ab7a745ac6c41"
+      "bytes": 12470,
+      "sha256": "08143d8d12ee49781adc94aee906b9b521fe650b75b12260667b9d1d9962debf"
     },
     "side": {
       "file": "t72b3m_bulat_m_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10862,
-      "sha256": "a0e7c4b60d2251583aa3fa00921f52c2638c251c69519f057d2fa7e247a84e57"
+      "bytes": 11048,
+      "sha256": "780656b5c9bde371070c62366e9ad0880081339ba8d8e6050a70f13b003ee948"
     },
     "topSilhouette": {
       "file": "t72b3m_bulat_m_top_silhouette.png",
@@ -14849,8 +14848,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4547,
-      "sha256": "4fcf1280d79688de0d6e627ccf1d603679184cca1e17ae320b2cc1feadf65cfe"
+      "bytes": 4596,
+      "sha256": "dcaf75b633ed601363bff11ea8517f96584558408d53557ec9d721235011d544"
     },
     "markings": {
       "file": "t72b3m_bulat_m_markings.png",

@@ -5597,13 +5597,13 @@
       }
     ]
   },
-  "geometryHash": "88415e19",
+  "geometryHash": "4a5274b5",
   "metadataHash": "935a9883",
   "presentationAnchor": {
-    "xM": 0.0004,
+    "xM": 0.0003,
     "zM": -0.4368
   },
-  "presentationHash": "8105d897",
+  "presentationHash": "138d8f2e",
   "presentationProjection": {
     "centerYM": 1.8792,
     "topHalfM": 8.609,
@@ -5656,15 +5656,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26298,
-      "sha256": "412e2b66b9a467511dd42e3532daa826fb6a290b034dcb131cfb3ae91c344f3f",
+      "bytes": 26396,
+      "sha256": "aa5c12b8bfe17cdc08e7aefe383da73dc7c7a72013b3a7b562f2113d2e45c8ce",
       "thumbnail": {
         "file": "thumbs/ztz99a2_qinglong_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10766,
-        "sha256": "74790ea4fd4f1b3df73c4d952b3c55bb13196d3dd33fc88e1d2249ea9df522d3",
+        "bytes": 10754,
+        "sha256": "ad9c403b62bd592b97958389e8b82f2ce86c2154fe2dc0325fbf49c18b2a9ca2",
         "frame": [11,118,223,248]
       }
     },
@@ -5673,56 +5673,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10304,
-      "sha256": "31bd023fd1d9bfe90018d7682df1727f03c307c42cd2073170e62c72df9e07af"
+      "bytes": 10120,
+      "sha256": "66208aed984da50e4a734a2689dbda88eaedb3ea18b75ee375028d4abe0110c5"
     },
     "side": {
       "file": "ztz99a2_qinglong_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8496,
-      "sha256": "d18f67835bca4ab159c3850d6743c787cfdf70df867a4633c487cd0a2c6a167d"
+      "bytes": 8510,
+      "sha256": "ea201c715176e17eee67ae5bad6b30196d7d2239d85cf969c0f416743015b31d"
     },
     "topSilhouette": {
       "file": "ztz99a2_qinglong_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1123,
-      "sha256": "82548b4b44e978a99408bc85792f10278f8590193f745e8a6e4a22c3f5c97020"
+      "bytes": 1129,
+      "sha256": "a967b92f1722fd9b52a323290efe5c7458224dbc54d439d3b4beabe1f701a2a7"
     },
     "sideSilhouette": {
       "file": "ztz99a2_qinglong_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 3868,
-      "sha256": "1505926cee38f6b3aa017ee876387ca1fbe686762b7ebc2b0c869dac8d435d72"
+      "bytes": 3883,
+      "sha256": "67e16f4b02bcffb38f60b1ddf6a966afa3622eb38a05d4b7aad8f143c7986529"
     },
     "armorSide": {
       "file": "ztz99a2_qinglong_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21678,
-      "sha256": "cfc3631cafa05631d1e4b19e763a11fce1f2e4839e6b5308014236937a64185c"
+      "bytes": 21628,
+      "sha256": "0af9c964e8732c9edc6e9e63c718daffdc07f26068dee48726c4eed4a8d12305"
     },
     "modulesSide": {
       "file": "ztz99a2_qinglong_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20192,
-      "sha256": "a534b30156e08ff7722caa2d8838d7c3d05ad6274caeace2668b6e7b665f5855"
+      "bytes": 20164,
+      "sha256": "c180ebf78cd169d6194ae7986cc6f0a505b680f6eae6ef34616f979a40f3abad"
     },
     "crewSide": {
       "file": "ztz99a2_qinglong_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16758,
-      "sha256": "11dea80b4704c1b115a6c3deb7633d053c62d8b69d160ab24a79e31933fc1e29"
+      "bytes": 16736,
+      "sha256": "5a1a2c09f0d112ecc520d94fe6e484000cab96cab655991703dff93ec0d55c27"
     },
     "markings": {
       "file": "ztz99a2_qinglong_markings.png",

@@ -12021,17 +12021,17 @@
       }
     ]
   },
-  "geometryHash": "c903c3ff",
+  "geometryHash": "c9758ef4",
   "metadataHash": "dbd40ce4",
   "presentationAnchor": {
-    "xM": -0.0031,
-    "zM": -0.0327
+    "xM": -0.003,
+    "zM": -0.0336
   },
-  "presentationHash": "37e8bfdd",
+  "presentationHash": "14e72066",
   "presentationProjection": {
     "centerYM": 1.8743,
-    "topHalfM": 4.3404,
-    "sideHalfM": 2.1702
+    "topHalfM": 4.3407,
+    "sideHalfM": 2.1703
   },
   "appearance": {
     "version": 1,
@@ -12081,40 +12081,40 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32942,
-      "sha256": "eaaa081381b0ff892a91871f4ba3d8de8aadc5345b4a6706b46aaa6a24c5f1aa"
+      "bytes": 33646,
+      "sha256": "2526608f32951f2b5833f955a4833f6ded64c6af3282ff757c55750abc24d834"
     },
     "modulesSide": {
       "file": "bmpt_terminator2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37942,
-      "sha256": "5ff15ff8fd5567b7f910d3e3e79e0cde86c9a04d9e359697ba21969e701ba03c"
+      "bytes": 37938,
+      "sha256": "9cd41cc59da4d9aaec7db0f12512542ab1d1f82da51ece1083415121b47089ca"
     },
     "armorSide": {
       "file": "bmpt_terminator2_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 42752,
-      "sha256": "f859b11cb2dbed8b2a984645b9ccfc347a20b70cb98759b2197687fbd5b67862"
+      "bytes": 43062,
+      "sha256": "5d6f058fb2851c7e81152cc11d77ff053041f823cb342768e7c695026550d914"
     },
     "angle": {
       "file": "bmpt_terminator2_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28916,
-      "sha256": "cbe725b2328b3cee78886423843f0a0d758678f99cd72012ea430ccc8bee866b",
+      "bytes": 29136,
+      "sha256": "69b24cde9a77e1f16f0b5d0f83a9321b82d16f97ce91ce870e0a3b498a210e6f",
       "thumbnail": {
         "file": "thumbs/bmpt_terminator2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11354,
-        "sha256": "497b7dfa087bec53c7c680e4cb447fa2b9939a358a4f848e0739035c2ec41670",
-        "frame": [25,115,229,249]
+        "bytes": 11334,
+        "sha256": "9790570f0616f8178a718905ea4a44f2790a615a4be7d195cff3b42daf3c7660",
+        "frame": [25,114,229,249]
       }
     },
     "top": {
@@ -12122,24 +12122,24 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22600,
-      "sha256": "ea1b9a5f881dbe0b5247110e2db96b7dfa27b961fd54da489ce96e2c9329d788"
+      "bytes": 22508,
+      "sha256": "2542a1e0b167ea1b4067d9957c7886a32379d0da67320d619d0e6a0a9d52b886"
     },
     "sideSilhouette": {
       "file": "bmpt_terminator2_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 6014,
-      "sha256": "a56b26792536c29d031db472fdc68bd9be64ebcb11112f11e86875aad3874bfa"
+      "bytes": 6105,
+      "sha256": "6b98e98809217a81bee483ff83f038a1773b19e85483edb1efa73bfe13508683"
     },
     "topSilhouette": {
       "file": "bmpt_terminator2_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1725,
-      "sha256": "57a8f53b2d8854ab611c2c4292419ee7e5ceda7edb1d75947ec58e81810831ea"
+      "bytes": 1758,
+      "sha256": "7cfa5d87fce59da581b9de67baaa244bec3f644bbc875ca2a6f6cbeb81837eca"
     },
     "markings": {
       "file": "bmpt_terminator2_markings.png",
@@ -12154,14 +12154,14 @@
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 17010,
-      "sha256": "00efdbc004f3da5bf8b13634f0504a26ac3e31a25ecdb0491065d414030b2818"
+      "bytes": 14942,
+      "sha256": "85e93e23a626403d46b0ea5aa0e303907983e07716f62784991ce1cc0ac06950"
     },
     "technicalLabels": {
       "file": "bmpt_terminator2_technical.json",
       "mime": "application/json",
-      "bytes": 5739,
-      "sha256": "d25424349f1160729d72a1f79f0be68f2c63c9436b0a7a585e8785e7d2a19d8d"
+      "bytes": 5736,
+      "sha256": "8267c80b7aa6594403bb81a6949f016bfa840b396f68f697374bac978cfabd7d"
     }
   }
 }

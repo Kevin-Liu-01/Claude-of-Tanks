@@ -12873,17 +12873,17 @@
       }
     ]
   },
-  "geometryHash": "f6e3a740",
+  "geometryHash": "607c73aa",
   "metadataHash": "eb136783",
   "presentationAnchor": {
     "xM": 0.0024,
-    "zM": -0.0776
+    "zM": -0.0621
   },
-  "presentationHash": "c5df2658",
+  "presentationHash": "7a8be7fd",
   "presentationProjection": {
     "centerYM": 2.7014,
-    "topHalfM": 6.506,
-    "sideHalfM": 3.253
+    "topHalfM": 6.4894,
+    "sideHalfM": 3.2447
   },
   "appearance": {
     "version": 1,
@@ -12901,10 +12901,9 @@
       "armorPaint": 13,
       "hullRubber": 1,
       "gunmetal": 7,
-      "unclassified": 18,
+      "unclassified": 17,
       "gearShadow": 1,
-      "machineGun": 4,
-      "canvas": 1
+      "machineGun": 4
     }
   },
   "muzzleBore": {
@@ -12931,16 +12930,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27740,
-      "sha256": "31e8c90c9b62e3408ce85adfb96ea469fc4a78c6261e7cf02ca2755a9bcbbecb",
+      "bytes": 28478,
+      "sha256": "aedfa89ba6ea3c34ec5c9372e49027a395981bed0abcb873630128e296e7eb1a",
       "thumbnail": {
         "file": "thumbs/t80uk_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11274,
-        "sha256": "54012e7838b2ea3d53cfd3d317774d43e06b84acc1079bbfda965faf60a44650",
-        "frame": [21,85,225,247]
+        "bytes": 11414,
+        "sha256": "9d9daa45fd0911cb0105ec9f0ffc3257c9cac845522b44dc719e704b4ad60816",
+        "frame": [21,85,226,247]
       }
     },
     "top": {
@@ -12948,56 +12947,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9992,
-      "sha256": "8a222d09170bcf4c2684c2188abc2a8891263df4e0f63fd0ffc3b7b3d71f6e91"
+      "bytes": 10060,
+      "sha256": "d8192ad427f494bdd5367ea1bf1fa58ab85c267c2c46fd84949d93ae063dbea7"
     },
     "side": {
       "file": "t80uk_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10992,
-      "sha256": "b3c1a541ba122949a11ae3ad0063454c16f85972c725c1e9a18c07dc2d954e8f"
+      "bytes": 10936,
+      "sha256": "0253534ecae912aba8ca658dc1c41beadfef4dba5a6080db3795b6bf9836c836"
     },
     "topSilhouette": {
       "file": "t80uk_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1424,
-      "sha256": "cb41ab4bc6d9e6c8ae323d131fb840d4c5ad0a39fee786bd76faa29c959afa0a"
+      "bytes": 1412,
+      "sha256": "36f44856c564fb8835357a13e6083249a2a02c7ab3551d2f393a6d1fedc004f1"
     },
     "sideSilhouette": {
       "file": "t80uk_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4864,
-      "sha256": "8cf7ffe0dcc35da7e5fb1c7e28b401a885014f4c61f034f4e2b27c7304d2cd7e"
+      "bytes": 4780,
+      "sha256": "786e28ee9a7058c7abe17ecb7301885b7bf3a6d38bd16a393a1e0450ae2720a5"
     },
     "armorSide": {
       "file": "t80uk_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30260,
-      "sha256": "daaef6e0d75b1fca0923bceb59cf89888d14a190b05a797e2c5a399ff4d1d333"
+      "bytes": 30132,
+      "sha256": "e8da86602ea7edc5a924bb3478945e7b3d4e2ce2187b9be8e97bdfeaba5a8cba"
     },
     "modulesSide": {
       "file": "t80uk_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24136,
-      "sha256": "abc96a4c27d8f294e1c3673c838f07d829a4acc09f844a59d86b1d0f8b29e73f"
+      "bytes": 24378,
+      "sha256": "b187c97fdbeb1505971bcb57c006ef94ef97ec6da423968c58e9232288ac28b3"
     },
     "crewSide": {
       "file": "t80uk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21442,
-      "sha256": "3f383ad5a0f0ad524ffe4b596b2c6a5a9c8eb1b138b54d6e9d994a7363864169"
+      "bytes": 21390,
+      "sha256": "b0cea150375ad61d8318b454e7b02d6b656ebc328817a466051ccaa8fb68b37f"
     },
     "markings": {
       "file": "t80uk_markings.png",
@@ -13010,8 +13009,8 @@
     "technicalLabels": {
       "file": "t80uk_technical.json",
       "mime": "application/json",
-      "bytes": 4874,
-      "sha256": "ee8868c429e1b8949a09ca66c246dcdeb967a47d7c8ca87320364795f9650d73"
+      "bytes": 4879,
+      "sha256": "57f8704a427ed049860c58a153f58ae0c5446e6f9f7f054f83aa55541ff039d9"
     }
   }
 }

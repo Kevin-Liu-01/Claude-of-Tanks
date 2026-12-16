@@ -2,7 +2,7 @@
 // Round 31/32 (owner 2026-09-20/21): every distinct authored paint in the fleet as a reusable catalog entry, named for
 // its nation and pattern (never a vehicle); recipes that already exist as a named Signature / Service / national preset
 // are not repeated, and scale / patch / cell knobs never split one paint into two.
-// 73 entries over 159 vehicles.
+// 75 entries over 161 vehicles.
 
 export const AUTHORED_PAINT_IDS = Object.freeze([
   'paint_amx40',
@@ -52,6 +52,8 @@ export const AUTHORED_PAINT_IDS = Object.freeze([
   'paint_olifant_mk1b_2',
   'paint_olifant_mk1b_optimum',
   'paint_olifant_mk2',
+  'paint_olifant_mk2_gt9',
+  'paint_olifant_optimum_2',
   'paint_osorio_p1',
   'paint_osorio_p2',
   'paint_pantsir_s1',
@@ -143,6 +145,8 @@ export const AUTHORED_PAINT_ENTRIES: readonly AuthoredPaintEntry[] = Object.free
   {id: 'paint_olifant_mk1b_2',lead: 'olifant_mk1b',sourceTankIds: ['olifant_mk1b'],nation: 'South Africa',label: 'SANDF Three-Tone Desert',tags: ['desert','organic','signature'],visual: {scheme: 'nato',base: '#a8957c',weather: '#b3a28a',patches: ['#5a5f4d','#584c3f'],camoScale: 0.5,patchK: 1.2}},
   {id: 'paint_olifant_mk1b_optimum',lead: 'olifant_mk1b_optimum',sourceTankIds: ['olifant_mk1b_optimum'],nation: 'South Africa',label: 'SANDF Blotch Winter',tags: ['winter','organic','signature'],visual: {scheme: 'blotch',base: '#b09c7e',weather: '#bba98c',patches: ['#566048','#62513e'],camoScale: 0.62,patchK: 1.6}},
   {id: 'paint_olifant_mk2',lead: 'olifant_mk2',sourceTankIds: ['olifant_mk2'],nation: 'South Africa',label: 'SANDF Woodland Desert',tags: ['desert','organic','signature'],visual: {scheme: 'woodland',base: '#a08e66',weather: '#ad9c76',patches: ['#5c6644','#7a6142'],camoScale: 0.6}},
+  {id: 'paint_olifant_mk2_gt9',lead: 'olifant_mk2_gt9',sourceTankIds: ['olifant_mk2_gt9'],nation: 'South Africa',label: 'SANDF Woodland Winter',tags: ['winter','organic','signature'],visual: {scheme: 'woodland',base: '#b4a585',weather: '#bfb194',patches: ['#58603f','#6e5a40'],camoScale: 0.78}},
+  {id: 'paint_olifant_optimum_2',lead: 'olifant_optimum_2',sourceTankIds: ['olifant_optimum_2'],nation: 'South Africa',label: 'SANDF Blotch Desert II',tags: ['desert','organic','signature'],visual: {scheme: 'blotch',base: '#a3916f',weather: '#b09f80',patches: ['#4c5a3e','#3a3229'],camoScale: 0.55,patchK: 2.2}},
   {id: 'paint_osorio_p1',lead: 'osorio_p1',sourceTankIds: ['osorio_p1'],nation: 'Brazil',label: 'Brazilian Blotch Woodland II',tags: ['woodland','organic','signature'],visual: {scheme: 'blotch',base: '#6a5644',weather: '#72634c',patches: ['#3c3f33'],camoScale: 0.48,patchK: 2}},
   {id: 'paint_osorio_p2',lead: 'osorio_p2',sourceTankIds: ['osorio_p2'],nation: 'Brazil',label: 'Brazilian Blotch Woodland III',tags: ['woodland','organic','signature'],visual: {scheme: 'blotch',base: '#5e4232',weather: '#664a35',patches: ['#323a2c'],camoScale: 0.48,patchK: 2.2}},
   {id: 'paint_pantsir_s1',lead: 'pantsir_s1',sourceTankIds: ['pantsir_s1'],nation: 'Russia',label: 'Russian Blotch Woodland',tags: ['ru','woodland','organic','signature'],visual: {scheme: 'blotch',base: '#4b5a36',weather: '#5c6844',patches: ['#8c7a55','#24271f'],camoScale: 0.7,patchK: 1.3}},

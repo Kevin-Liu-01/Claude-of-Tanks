@@ -706,7 +706,7 @@
       }
     ]
   },
-  "geometryHash": "89de682f",
+  "geometryHash": "1be49f26",
   "metadataHash": "8d95fd0d",
   "presentationAnchor": {
     "xM": 0,
@@ -768,15 +768,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30732,
-      "sha256": "6ec7136fc8e2f4cff23fc7a15d3e24b319f448ff0a0e068ebe1c7aec83562c7c",
+      "bytes": 30820,
+      "sha256": "a87d7ad41c5a001dc686915f3489bbd8e4cf1bfe7a7aafe39b27a479bfb7f519",
       "thumbnail": {
         "file": "thumbs/olifant_mk1b_optimum_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12862,
-        "sha256": "52f56da1c2e787712bf390f3f56b8b9ade6e9f6af8f456df779eb1dd1e8a5e25",
+        "bytes": 12870,
+        "sha256": "dab47a8260badafffdf7e058d2dd8ec67655906aa538afed854ef41e4297aceb",
         "frame": [24,104,226,250]
       }
     },
@@ -785,16 +785,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12364,
-      "sha256": "f65bd6fe54c6f85def2cff85e5c49d399c16613f169aa6a30b67e755c89424ad"
+      "bytes": 11888,
+      "sha256": "5556c495fbbb2d21c04b36d4e386822517b8321b89b3936126ec98c50781d50a"
     },
     "side": {
       "file": "olifant_mk1b_optimum_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14350,
-      "sha256": "7dfffa1053153083c960c51fb954ac35b878eb83a88c9e8d3a32c09fa24f6d4f"
+      "bytes": 14292,
+      "sha256": "0b9f254585d5c744a29c36ae7cdd544d4a9077276608b239dca69134a515991e"
     },
     "topSilhouette": {
       "file": "olifant_mk1b_optimum_top_silhouette.png",
@@ -809,32 +809,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4927,
-      "sha256": "dc6c0f650e76e538ad5bb4420f290335ffe17ae8d6272877e7267c7cb1df8976"
+      "bytes": 4916,
+      "sha256": "94b59bba26cc6470c7c0cb9ba0d0d89b47e7bc1c6bb2dd583da4a8ca5b652b5b"
     },
     "armorSide": {
       "file": "olifant_mk1b_optimum_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32124,
-      "sha256": "effb9541ffeff1d4475a2c649e09ec97d02b4a0ea922101afcce307e78bca8e8"
+      "bytes": 32172,
+      "sha256": "fdf779f2c0658bf444a5c60f45a5389dce999b54a680dce68fd21910895cf952"
     },
     "modulesSide": {
       "file": "olifant_mk1b_optimum_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29566,
-      "sha256": "f80a0cfa11e3d0ea5f15d07ddc7ad203c0aae64b05ba92231563100c424be209"
+      "bytes": 29576,
+      "sha256": "7ed986400a40f254a060405cbc19dc040d41c049211b06f65e25ac852464b85c"
     },
     "crewSide": {
       "file": "olifant_mk1b_optimum_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27306,
-      "sha256": "15b14dced47fe2292671417955a53e287613e01d326a6ad286e036864014e897"
+      "bytes": 27332,
+      "sha256": "76071f572b6cd0910a8da4e3ba85d5a686028257c64e7dfd90ef5c61187ba459"
     },
     "markings": {
       "file": "olifant_mk1b_optimum_markings.png",
