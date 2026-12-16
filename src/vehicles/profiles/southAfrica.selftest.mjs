@@ -182,6 +182,34 @@ assert.ok(look.olifant_mk1b_optimum.noseTop < 0.70, 'the Optimum\'s wedge falls 
 for (const [id, floor] of [['olifant_mk1', 6000], ['olifant_mk1a', 5000], ['skokiaan', 6000], ['olifant_mk1a_cast', 5000], ['olifant_mk1b', 9000], ['olifant_mk2', 7000], ['olifant_mk1b_optimum', 9000]]) {
   assert.ok(look[id].stowage >= floor, `${id}: its stowage drawn (${look[id].stowage} triangles, floor ${floor})`);
 }
+// (south-africa-gt9-285; Kevin's pick 2026-12-14, "Mk 2 GT-9") the Mk 2 with LIW's 120 mm GT-9 (L/52), read from what is
+// drawn at both qualities: the GT-9's receipt on the gun, its muzzle 0.66 m past the Mk 2's, the Mk 2 without one
+{
+  const gt9 = getSpec('olifant_mk2_gt9');
+  assert.deepEqual([gt9.nation, gt9.role, gt9.gun.caliberMm, displayTier('olifant_mk2_gt9')], ['South Africa', 'mbt', 120, 4],
+    'the GT-9: South Africa\'s 120 mm MBT at IV');
+  assert.deepEqual(nodeForVehicle('olifant_mk2_gt9').node.parents, ['olifant_mk2'], 'the GT-9 follows the Mk 2');
+  for (const quality of ['high', 'low']) {
+    const front = {}, gunReceipt = {};
+    for (const id of ['olifant_mk2', 'olifant_mk2_gt9']) {
+      await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
+      const tank = createTank(id, null, { proceduralOnly: true, geometryReceipt: true, quality, camoSeed: 4242 });
+      try {
+        tank.root.updateMatrixWorld(true);
+        front[id] = new THREE.Box3().setFromObject(tank.root).max.z;
+        tank.root.traverse((o) => { if (!gunReceipt[id] && o.userData?.olifantGt9Receipt) gunReceipt[id] = o.userData.olifantGt9Receipt; });
+      } finally {
+        tank.dispose?.();
+      }
+    }
+    assert.equal(gunReceipt.olifant_mk2, undefined, `the Mk 2 ${quality}: its own GT-3B`);
+    const r = gunReceipt.olifant_mk2_gt9;
+    assert.deepEqual([r?.caliberMm, r?.calibres, r?.muzzleZ, r?.boreEvacuator, r?.sleeve], [120, 52, 5.40, true, true],
+      `the GT-9 ${quality}: 120 mm, 52 calibres, the muzzle 5.40 m ahead of the trunnion, evacuator and sleeve`);
+    assert.ok(Math.abs(front.olifant_mk2_gt9 - front.olifant_mk2 - 0.66) < 0.01,
+      `the GT-9 ${quality}: its muzzle drawn 0.66 m past the Mk 2's (${(front.olifant_mk2_gt9 - front.olifant_mk2).toFixed(3)} m)`);
+  }
+}
 const ttd = receipt('ttd', 'ttdTurretReceipt');
 assert.deepEqual([ttd.base, ttd.frontBlocks, ttd.dischargers, ttd.sheetedDischargers, ttd.sunkenCupola], ['ttd', 5, 8, true, true],
   'the TTD on its own slab turret: the five-block front, its two banks of four behind their sheets, the sunken cupola');

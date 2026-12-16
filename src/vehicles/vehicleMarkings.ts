@@ -452,6 +452,7 @@ export const VEHICLE_MARKING_ANCHORS: Readonly<Record<string, VehicleMarkingAnch
   centurion13: anchor('turret', 'right', 0.42, 0.49, 0.25, -1),
   strv105: anchor('turret', 'right', 0.42, 0.49, 0.25, -1),
   olifant_mk2: anchor('turret', 'right', 0.42, 0.55, 0.25, -1),
+  olifant_mk2_gt9: anchor('turret', 'right', 0.42, 0.55, 0.25, -1),
   // release 269: the South African Centurions (the skirtless Mk 1 and Mk 1A carry the castle on the turret's side bin)
   semel: anchor('turret', 'right', 0.42, 0.49, 0.25, -1),
   olifant_mk1: anchor('turret', 'right', 0.42, 0.49, 0.25, -1),

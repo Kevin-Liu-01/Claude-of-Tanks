@@ -1952,6 +1952,8 @@ export const UK_PROFILES = {
   centurion13: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'mk13')) },
   // release 262: the South African Olifant Mk 2 and the Royal Engineers' Mk 5 AVRE on the rebuilt family
   olifant_mk2: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_mk2')) },
+  // south-africa-gt9-285: the Mk 2 with LIW's 120 mm GT-9
+  olifant_mk2_gt9: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_mk2_gt9')) },
   centurion5_avre: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'avre')) },
   // the Australian Mk 5/1 of Vietnam (2026-10-28)
   centurion5_1_aus: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'mk5_1_aus')) },

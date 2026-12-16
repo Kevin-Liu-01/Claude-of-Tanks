@@ -58,6 +58,11 @@ export const BALANCE_SCENARIOS: readonly BalanceScenario[] = Object.freeze([
   // olifant-redesign-285 (Kevin 2026-12-14: "add the olifant mk 1b optimum"): the Optimum against its Tier III siblings
   { id: 'olifant-optimum-tier3-peer', aId: 'olifant_mk1b_optimum', bId: 'olifant_mk2', purpose: 'Tier III Olifant Mk 1B Optimum against the Olifant Mk 2, the Mk 1B\'s other upgrade', minAScore: 0.2, maxAScore: 0.8 },
   { id: 'olifant-optimum-centurion-peer', aId: 'olifant_mk1b_optimum', bId: 'centurion5_2', purpose: 'Tier III Olifant Mk 1B Optimum against the Centurion Mk 5/2 its line grew from', minAScore: 0.2, maxAScore: 0.8 },
+  // south-africa-gt9-285 (Kevin's pick 2026-12-14, "Mk 2 GT-9"): the Mk 2 with the 120 mm GT-9 at IV on the laid range.
+  // Six seeds against nine IV MBTs average 0.67 (the Chieftain Mk 10, K1E1 and PT-91M 0.583, the T-72M1 Jaguar 0.417, the
+  // Osorio P2 0.333; the Leopard 2A3 and FV4034 12-0); at V the PT-91A 0.417. Stats kept, the tier its duels hold.
+  { id: 'olifant-gt9-tier4-peer', aId: 'olifant_mk2_gt9', bId: 'chieftain_mk10', purpose: 'Tier IV Olifant Mk 2 GT-9 against the Chieftain Mk 10, the 120 mm IV peer', minAScore: 0.2, maxAScore: 0.8 },
+  { id: 'olifant-gt9-tier5-reach', aId: 'olifant_mk2_gt9', bId: 'pt91a_twardy', purpose: 'Tier IV Olifant Mk 2 GT-9 against the PT-91A Twardy a tier above', minAScore: 0.2, maxAScore: 0.8 },
   { id: 'merkava-tier7-peer', aId: 'merkava1b', bId: 't62_1975', purpose: 'Tier I Cold War MBT peers (the id is from the 251 tiers)', minAScore: 0, maxAScore: 0,
     ruling: 'reviewed band 0.2-0.8 until range-aim-285 (2589c7736a, the balance range lays its guns: rounds strike the aim point, not the trunnion height of the gun): 0.333 -> 0, outside the band (Kevin 2026-12-14 via Main: "Fix it, re-pin, then a tier pass": a ruled exception, owed: 285 tier pass); the 285 tier pass kept it (Main 12-14: no change: six-seed tail; 24 seeds read .25); the score 0 is pinned, so any move is reviewed again' },
   { id: 'puma-tier8-peer', aId: 'spz_puma', bId: 'bmp3_rok', purpose: 'Tier IV Puma against a Tier III IFV (no Tier IV IFV duels inside the band)', minAScore: 0.917, maxAScore: 0.917,

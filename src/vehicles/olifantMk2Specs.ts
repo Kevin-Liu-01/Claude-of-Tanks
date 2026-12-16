@@ -60,3 +60,33 @@ spec.visual = {
 };
 
 registerFleetSpecs(registries, ['olifant_mk2'], { olifant_mk2: spec });
+
+// The Olifant Mk 2 GT-9 (south-africa-gt9-285; Kevin's pick 2026-12-14, "TTD 120 + TTD 140 + Mk 2 GT-9"): the Mk 2 with
+// LIW's 120 mm GT-9 smoothbore, the gun its turret was laid out to take (Military Factory: a 105 mm or a 120 mm). A
+// documented option, not a fielded tank: the GT-9 had three prototypes by 1999 and no production application (Army
+// Guide); a forum account of a trial on a Mk 2 is unconfirmed (docs/references/tanks/olifant_mk2_gt9.md). The Mk 2's
+// record (its armour, the 1,040 hp diesel, the stabilised fire control) with the GT-9: 61 t [assumed: the heavier gun
+// and rounds], the 120 mm rounds at the tier IV footing [assumed: no GT-9 ammunition is published], a manual loader's
+// 7.2 s, aim a step slower for the longer tube. Built as the family's 'olifant_mk2_gt9' mark.
+const gt9 = cloneFleetVariant(registries.tankSpecs, 'olifant_mk2_gt9', 'olifant_mk2', { name: 'Olifant Mk 2 GT-9', nation: 'South Africa', era: 'modern' });
+for (const key of ['balancePeerOf', 'publicVisualFallback', 'label', 'roster', 'variantOf', 'gunPitchByYawDeg'] as const) delete gt9[key];
+// 10.28 m over the gun: the muzzle 0.66 m past the Mk 2's
+Object.assign(gt9.dims, { overallLengthM: 10.28 });
+Object.assign(gt9, { hp: 2150, weightTons: 61 });
+gt9.gun = {
+  ...gt9.gun, caliberMm: 120, reloadS: 7.2, baseAccuracy: 0.25, aimTimeS: 1.85,
+  shells: [
+    { name: '120 mm APFSDS-T', type: 'APFSDS', caliberMm: 120, pen100Mm: 700, pen1000Mm: 640, pen2000Mm: 580, dmg: 500, velocityMps: 1660, moduleDmg: 120, tracer: 'APFSDS' },
+    { name: '120 mm HEAT-MP-T', type: 'HEAT', caliberMm: 120, pen100Mm: 480, pen1000Mm: 480, dmg: 470, velocityMps: 1140, moduleDmg: 130, tracer: 'HEAT' },
+    { name: '120 mm HE-T', type: 'HE', caliberMm: 120, pen100Mm: 70, pen1000Mm: 70, dmg: 560, velocityMps: 900, moduleDmg: 140, tracer: 'HE' },
+  ],
+};
+// the SANDF's three colours in the Mk 2's woodland painter, the trials tank told apart by a pale stone base under broad
+// green and earth patches (the paint paint_olifant_mk2_gt9)
+gt9.visual = {
+  ...gt9.visual,
+  scheme: 'woodland', base: '#b4a585', weather: '#bfb194', patches: ['#58603f', '#6e5a40'],
+  marking: 'number', number: '29', camoScale: 0.78,
+};
+
+registerFleetSpecs(registries, ['olifant_mk2_gt9'], { olifant_mk2_gt9: gt9 });

@@ -186,6 +186,10 @@ const AUTHORED_PAINT_IDS_SA_MODERN_285 = Object.freeze(['paint_ttd_120', 'paint_
  * MRG Stone under Buffalo Green and Military Dark Earth (southAfricaSpecs.ts), told from the Mk 1B's interlocking bands
  * and the TTD's sand and greens. Appended after every saved catalog index. */
 const AUTHORED_PAINT_IDS_AFTER_284 = Object.freeze(['paint_olifant_mk1b_optimum'] as const);
+/** Release 285 (south-africa-gt9-285; Kevin 2026-12-14, "Mk 2 GT-9"): the Olifant Mk 2 GT-9's SANDF woodland on a pale
+ * stone base (olifantMk2Specs.ts), its tank's stock. Named apart from the 284 block and the TTD marks' block
+ * (south-africa-modern-285), so Main orders the three at merge and no saved catalog index moves. */
+const AUTHORED_PAINT_IDS_SA_GT9_285 = Object.freeze(['paint_olifant_mk2_gt9'] as const);
 /** The owner's own-paint calls: tanks whose coat sits within a shade of a named preset but which the owner keeps as a
  * paint of their own (Kevin 2026-12-01 on the Leopard 1A3 DK and 1A5 DK: "keep todays camo as a unique camo").
  * gen-authored-paint-catalog gives each its own entry; factoryCamo.selftest lets these, and only these, shade a preset. */
@@ -197,7 +201,7 @@ type AuthoredPaintIdAfterGt = typeof AUTHORED_PAINT_IDS_AFTER_GT[number] | typeo
   | typeof AUTHORED_PAINT_IDS_AFTER_269[number] | typeof AUTHORED_PAINT_IDS_AFTER_271[number]
   | typeof AUTHORED_PAINT_IDS_AFTER_272[number] | typeof AUTHORED_PAINT_IDS_AFTER_275[number]
   | typeof AUTHORED_PAINT_IDS_SA_MODERN_285[number]
-  | typeof AUTHORED_PAINT_IDS_AFTER_284[number];
+  | typeof AUTHORED_PAINT_IDS_AFTER_284[number] | typeof AUTHORED_PAINT_IDS_SA_GT9_285[number];
 const isAuthoredPaintIdAfterGt = (id: string): id is AuthoredPaintIdAfterGt =>
   (AUTHORED_PAINT_IDS_AFTER_GT as readonly string[]).includes(id)
   || (AUTHORED_PAINT_IDS_AFTER_233 as readonly string[]).includes(id)
@@ -212,7 +216,8 @@ const isAuthoredPaintIdAfterGt = (id: string): id is AuthoredPaintIdAfterGt =>
   || (AUTHORED_PAINT_IDS_AFTER_272 as readonly string[]).includes(id)
   || (AUTHORED_PAINT_IDS_AFTER_275 as readonly string[]).includes(id)
   || (AUTHORED_PAINT_IDS_SA_MODERN_285 as readonly string[]).includes(id)
-  || (AUTHORED_PAINT_IDS_AFTER_284 as readonly string[]).includes(id);
+  || (AUTHORED_PAINT_IDS_AFTER_284 as readonly string[]).includes(id)
+  || (AUTHORED_PAINT_IDS_SA_GT9_285 as readonly string[]).includes(id);
 /**
  * Release 233 (owner 2026-10-21: the M1A1 HA, AIM, FEP, HC and SA are "kinda samey", and the M60A1 and M60A3 likewise):
  * the marks with a patterned service paint wear it as their Signature. Appended after every earlier id, so no serialized
@@ -273,6 +278,7 @@ export const CAMO_PATTERN_IDS = Object.freeze([
   ...AUTHORED_PAINT_IDS_AFTER_275,
   ...AUTHORED_PAINT_IDS_SA_MODERN_285,
   ...AUTHORED_PAINT_IDS_AFTER_284,
+  ...AUTHORED_PAINT_IDS_SA_GT9_285,
 ] as const);
 
 export type CamoPatternId = typeof CAMO_PATTERN_IDS[number];
@@ -1046,6 +1052,8 @@ const DEFAULT_CAMO_PATTERN_BY_TANK_ID: Readonly<Record<string, CamoPatternId>> =
   olifant_mk1b: 'paint_olifant_mk1b_2',
   // release 285: the Mk 1B Optimum in its own blotched three colours
   olifant_mk1b_optimum: 'paint_olifant_mk1b_optimum',
+  // south-africa-gt9-285: the Mk 2 GT-9 in its own woodland on stone
+  olifant_mk2_gt9: 'paint_olifant_mk2_gt9',
   ttd: 'paint_olifant_mk1b',
   // south-africa-modern-285: the production TTDs each in a paint of their own: the 120 in the SANDF's 1994 three-colour
   // (sand, olive, red-brown in hard-edged patches), the 140 in a dry-season disruptive (straw, dark earth, olive)

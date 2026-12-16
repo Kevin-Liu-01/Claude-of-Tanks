@@ -58,6 +58,9 @@ const KNOWN = Object.freeze({
   // exception for Main: the fit from the committed seats lands here, and the fresh fit that clears (20.6 mm) moves the
   // whole crew (driver 12-14 cm, gunner 5-11 cm, loader 5 cm), shifting the Mk 2's armour and anatomy past its measured duels
   'olifant_mk2/gunner/gun': Object.freeze({ gap: 0.0185, born: 'born: olifant-redesign-285' }),
+  // south-africa-gt9-285 (Kevin 2026-12-15, "Looks good"): the GT-9 is the Mk 2 with the 120 mm gun on the same mount; its
+  // seats and gun hit box are the Mk 2's, so its gunner sits the Mk 2's 18.5 mm (0.01853) off the gun
+  'olifant_mk2_gt9/gunner/gun': Object.freeze({ gap: 0.0185, born: 'born: south-africa-gt9-285' }),
   'sabra_mk2/commander/gun': Object.freeze({ gap: 0.019, born: 'born: seat-search-279' }),
   'stb1/commander/gun': Object.freeze({ gap: 0.0152, born: 'born: seat-search-279' }),
   'stb1/loader/optics': Object.freeze({ gap: 0.019, born: 'inherited: 281 (c038692b89)' }),

@@ -55,6 +55,8 @@ import { crewArmour, crewFallbackLadders, crewPostureLadders, crewShell, shapeSu
 // outside (as t72b3m_hetman_ii's driver); the fifteen others hold.
 // 285 (olifant-redesign-285, Kevin 2026-12-14: the Olifant turrets redrawn): the regenerated seats of the two trimmed
 // Olifant stations, postures held: olifant_mk1b commander 0.019 -> 0.011, olifant_mk2 commander 0.011 -> 0.027.
+// south-africa-gt9-285 (Kevin 2026-12-15, "Looks good"): the GT-9 is the Mk 2 with the 120 mm gun, its seats the Mk 2's:
+// olifant_mk2_gt9 commander 0.027, the Mk 2's own.
 const TRIMMED = Object.freeze({
   'm46_patton/driver': 0.018,
   'leclerc_xlr/driver': 0.013,
@@ -68,6 +70,7 @@ const TRIMMED = Object.freeze({
   't72b3_qilin/gunner': 0.118,
   'olifant_mk1b/commander': 0.011,
   'olifant_mk2/commander': 0.027,
+  'olifant_mk2_gt9/commander': 0.027,
   'ua_m2a3_bradley/commander': 0.078,
   'ua_m2a3_bradley/gunner': 0.078,
   'x1_pioneiro/driver': 0.011,

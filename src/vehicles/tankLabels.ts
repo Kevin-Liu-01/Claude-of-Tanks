@@ -467,6 +467,7 @@ const LABEL_OVERRIDES: Readonly<Record<string, TankLabelOverride>> = Object.free
   // south-africa-modern-285: the TTD's production standard (120 mm GT6) and its 140 mm step, both paper
   ttd_120: { displayName: 'Olifant TTD 120', shortName: 'TTD 120', searchAliases: ['TTD 120', 'TTD', 'GT6', 'GT-6', 'Project Loggim', 'Loggim', 'South African 120 mm tank'] },
   ttd_140: { displayName: 'Olifant TTD 140', shortName: 'TTD 140', searchAliases: ['TTD 140', 'TTD', 'GT6 140', 'GT-6 140 mm', 'Project Loggim', 'Loggim', 'South African 140 mm tank'] },
+  olifant_mk2_gt9: { displayName: 'Olifant Mk 2 GT-9', shortName: 'Olifant GT-9', searchAliases: ['Olifant', 'GT-9', 'GT9', 'Olifant Mk 2 GT9', 'Olifant 120', 'South African 120 mm', 'SANDF'] },
   olifant_mk2: { displayName: 'Olifant Mk 2', searchAliases: ['Olifant', 'Olifant Mk2', 'Olifant Mk.2', 'South African Centurion', 'SANDF'] },
   redback: { displayName: 'AS21 Redback', shortName: 'Redback', searchAliases: ['Redback', 'AS21', 'Hanwha Redback', 'LAND 400 IFV', 'K21 Redback'] },
   redback_uk_40: { displayName: 'AS21 Redback CT40', shortName: 'Redback CT40', searchAliases: ['Redback 40 mm', 'Redback UK', 'AS21 CT40', 'Hanwha Lockheed Martin Redback', 'WCSP turret Redback', 'Redback 40'] },

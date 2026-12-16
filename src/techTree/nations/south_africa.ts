@@ -33,10 +33,14 @@ export const SOUTH_AFRICA_TREE: NationTree = Object.freeze({
     node({ id: 'olifant_mk1a', tier: 2, line: 'olifant', lane: 1, parents: ['olifant_mk1'], slot: 'line', builds: ['olifant_mk1a_cast'] }),
     node({ id: 'olifant_mk1b', tier: 3, line: 'olifant', lane: 1, parents: ['olifant_mk1a'], slot: 'line' }),
     node({ id: 'olifant_mk2', tier: 3, line: 'olifant', lane: 2, parents: ['olifant_mk1b'], slot: 'line' }),
+    // south-africa-gt9-285 (Kevin's pick 2026-12-14, "Mk 2 GT-9"): the Mk 2 with LIW's 120 mm GT-9, the gun its turret was
+    // laid out to take, a documented option never fitted; at IV, where its same-tier duels hold (0.67 over nine IV MBTs,
+    // the Chieftain Mk 10 0.583; 0.417 at V: balanceScenarios.ts olifant-gt9-*)
+    node({ id: 'olifant_mk2_gt9', tier: 4, line: 'olifant', lane: 2, parents: ['olifant_mk2'], slot: 'line' }),
     // Loggim (south-africa-modern-285; Kevin's pick 2026-12-14, "TTD 120 + TTD 140 + Mk 2 GT-9"): the TTD's production
-    // standard with the 120 mm GT6 and its planned 140 mm step, both paper, on the 120 mm line from the Mk 2. Tiers from
+    // standard with the 120 mm GT6 and its planned 140 mm step, both paper, on the 120 mm line from the Mk 2 GT-9 (284 integ, Main's B2 reparent). Tiers from
     // their same-tier duels (balanceScenarios.ts ttd120-tier6-peer 0.25, ttd140-tier8-peer 0.5)
-    node({ id: 'ttd_120', tier: 6, line: 'loggim', lane: 0, parents: ['olifant_mk2'], slot: 'line' }),
+    node({ id: 'ttd_120', tier: 6, line: 'loggim', lane: 0, parents: ['olifant_mk2_gt9'], slot: 'line' }),
     node({ id: 'ttd_140', tier: 8, line: 'loggim', lane: 0, parents: ['ttd_120'], slot: 'line' }),
     // release 285: LIW's Mk 1B Optimum (one prototype, late 1990s), the Mk 1B's other upgrade path at III beside the Mk 2
     node({ id: 'olifant_mk1b_optimum', tier: 3, line: 'olifant', lane: 0, parents: ['olifant_mk1b'], slot: 'line' }),

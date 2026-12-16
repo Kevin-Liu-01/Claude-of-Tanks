@@ -27,7 +27,7 @@ const TIERS: Readonly<Record<string, TreeTier>> = Object.freeze({
   m48a5_patton: 1, m551_sheridan: 2,
   m551a1_tts: 4, m60a1: 1, m60a2: 2, m60a3: 1, m6_linebacker: 5, magach3: 1, magach6b: 1, magach7c: 2, marder1a3: 2, marder2: 5, marksman_t55: 5, mbt70: 3, merkava1b: 1,
   merkava2b: 3, merkava2d: 3, merkava3_baz: 8, merkava3c: 8, merkava3d: 8, merkava4: 9, merkava4_barak: 9,
-  merkava4_trophy: 9, merkava4b: 9, namer_ifv: 4, object148_proto: 10, object695: 10, olifant_mk2: 3, pantsir_s1: 6,
+  merkava4_trophy: 9, merkava4b: 9, namer_ifv: 4, object148_proto: 10, object695: 10, olifant_mk2: 3, olifant_mk2_gt9: 4, pantsir_s1: 6,
   pgz09: 6, pgz95: 5, pl01: 10,
   pl01_105: 10, pt64_tur: 4, pt84_orzel: 10, pt84_sokol: 9, pt84_zbik: 10, pt91a_twardy: 5, pt91m: 4, puma_s1: 6, pza_loara: 6,
   raiju_ifv: 10, sabra_mk2: 2, shot_kal: 3, spz_puma: 4, spz_wotan: 6, stb1: 1, strv103a: 2, strv103b: 2, strv103b_net: 2, strv103e: 10, strv152: 10, strv105: 3,

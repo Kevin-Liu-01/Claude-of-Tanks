@@ -313,5 +313,9 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // Kurganets-25 in the bmp line's lane 12, the line named "BMP, Kurganets and T-15" (was 57cfc5fa671234c7).
 // 284 integ: the T-15 Armata with the TTD 120/140, the Redback CT40 and the three Olifant ids (was 33a2505e535b8ca1; e50a35e4a18a71bc
 // the lane's alone).
-assert.equal(digest, '155658f357cfaa09', `tree content changed: re-pin to ${digest} if deliberate`);
+// south-africa-gt9-285 (Kevin's pick 2026-12-14, "Mk 2 GT-9"): the Olifant Mk 2 GT-9 at IV on the Olifant line, lane 2
+// off the Mk 2 (was 68f69a674933d2e4). The 284 integ's GT-9 merge moves the TTD 120's parent to it and re-pins.
+// 284 integ: with the T-15, the TTD 120/140, the Redback CT40 and the three Olifant ids, and the TTD 120 off the Mk 2 GT-9 (Main's
+// B2 reparent; was 155658f357cfaa09; 8a7aa2a0fb7dfa61 the lane's alone).
+assert.equal(digest, '67969f4ea78036c7', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

@@ -3125,6 +3125,40 @@
       "guidedWeapons": []
     },
     {
+      "id": "olifant_mk2_gt9",
+      "revision": "south-africa-gt9-285: the Olifant Mk 2 GT-9: the Mk 2's record with LIW's 120 mm GT-9, 61 t, its rounds at the tier IV 120 mm footing",
+      "tier": 4,
+      "era": "modern",
+      "role": "mbt",
+      "hp": 2150,
+      "powerWeight": 17.05,
+      "speedKmh": [
+        58,
+        20
+      ],
+      "traverseDegS": [
+        28.6,
+        26.5
+      ],
+      "primary": {
+        "damage": 500,
+        "penetrationMm": [
+          700,
+          640,
+          580
+        ],
+        "reloadS": 7.2,
+        "sustainedDpm": 4166.67,
+        "accuracy": 0.25,
+        "aimTimeS": 1.81
+      },
+      "armorCeilingsMm": {
+        "hullKe": 400,
+        "turretKe": 520
+      },
+      "guidedWeapons": []
+    },
+    {
       "id": "pl01",
       "revision": "price the three-round low-profile autoloader for Tier X sustained combat",
       "tier": 10,
@@ -5617,6 +5651,62 @@
       "averageBEndHp": 207,
       "averageADamage": 1693,
       "averageBDamage": 916.83
+    },
+    {
+      "id": "olifant-gt9-tier4-peer",
+      "purpose": "Tier IV Olifant Mk 2 GT-9 against the Chieftain Mk 10, the 120 mm IV peer",
+      "band": [
+        0.2,
+        0.8
+      ],
+      "aId": "olifant_mk2_gt9",
+      "bId": "chieftain_mk10",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 7,
+      "bWins": 5,
+      "draws": 0,
+      "aScore": 0.583,
+      "averageDurationS": 29.93,
+      "averageAEndHp": 582.42,
+      "averageBEndHp": 312.25,
+      "averageADamage": 1687.75,
+      "averageBDamage": 1567.58
+    },
+    {
+      "id": "olifant-gt9-tier5-reach",
+      "purpose": "Tier IV Olifant Mk 2 GT-9 against the PT-91A Twardy a tier above",
+      "band": [
+        0.2,
+        0.8
+      ],
+      "aId": "olifant_mk2_gt9",
+      "bId": "pt91a_twardy",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 5,
+      "bWins": 7,
+      "draws": 0,
+      "aScore": 0.417,
+      "averageDurationS": 30.34,
+      "averageAEndHp": 450.83,
+      "averageBEndHp": 585.58,
+      "averageADamage": 1664.42,
+      "averageBDamage": 1699.17
     },
     {
       "id": "merkava-tier7-peer",
