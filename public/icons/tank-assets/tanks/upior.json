@@ -80,28 +80,19 @@
         "module": "missileRack",
         "turretLocal": true,
         "gunFollow": false,
-        "min": [1.2749,0.308,-0.352],
+        "min": [1.2749,0.066,-0.352],
         "max": [1.2947,0.572,0.913],
         "physicalMm": 10,
-        "surfaceFingerprint": "a11eab93"
+        "surfaceFingerprint": "dbcc7e99"
       },
       {
         "module": "missileRack",
         "turretLocal": true,
         "gunFollow": false,
-        "min": [1.4993,0.308,-0.352],
+        "min": [1.4993,0.066,-0.352],
         "max": [1.5191,0.572,0.913],
         "physicalMm": 10,
-        "surfaceFingerprint": "17c0aecd"
-      },
-      {
-        "module": "missileRack",
-        "turretLocal": true,
-        "gunFollow": false,
-        "min": [1.2947,0.308,-0.352],
-        "max": [1.4993,0.3278,0.913],
-        "physicalMm": 10,
-        "surfaceFingerprint": "62fa5c7f"
+        "surfaceFingerprint": "543548d3"
       },
       {
         "module": "missileRack",
@@ -110,25 +101,43 @@
         "min": [1.2947,0.5522,-0.352],
         "max": [1.4993,0.572,0.913],
         "physicalMm": 10,
-        "surfaceFingerprint": "9c1e4aa1"
+        "surfaceFingerprint": "a471918f"
       },
       {
         "module": "missileRack",
         "turretLocal": true,
         "gunFollow": false,
-        "min": [1.2892,0.3223,0.869],
+        "min": [1.2947,0.3091,-0.352],
+        "max": [1.4993,0.3289,0.913],
+        "physicalMm": 10,
+        "surfaceFingerprint": "88df0103"
+      },
+      {
+        "module": "missileRack",
+        "turretLocal": true,
+        "gunFollow": false,
+        "min": [1.2947,0.066,-0.352],
+        "max": [1.4993,0.0858,0.913],
+        "physicalMm": 10,
+        "surfaceFingerprint": "cb8f25e1"
+      },
+      {
+        "module": "missileRack",
+        "turretLocal": true,
+        "gunFollow": false,
+        "min": [1.2892,0.0803,0.869],
         "max": [1.5048,0.5577,0.891],
         "physicalMm": 10,
-        "surfaceFingerprint": "d7b63dff"
+        "surfaceFingerprint": "7e10fdbf"
       },
       {
         "module": "missileRack",
         "turretLocal": true,
         "gunFollow": false,
-        "min": [1.2892,0.3223,-0.341],
+        "min": [1.2892,0.0803,-0.341],
         "max": [1.5048,0.5577,-0.319],
         "physicalMm": 10,
-        "surfaceFingerprint": "4ad2fc8f"
+        "surfaceFingerprint": "c5ff4e31"
       },
       {
         "module": "missileRack",
@@ -137,7 +146,16 @@
         "min": [1.2969,0.3399,0.396],
         "max": [1.4971,0.5401,0.935],
         "physicalMm": 10,
-        "surfaceFingerprint": "0ddcf56a"
+        "surfaceFingerprint": "5539e3b6"
+      },
+      {
+        "module": "missileRack",
+        "turretLocal": true,
+        "gunFollow": false,
+        "min": [1.2969,0.0979,0.396],
+        "max": [1.4971,0.2981,0.935],
+        "physicalMm": 10,
+        "surfaceFingerprint": "38b6f60a"
       },
       {
         "module": "missileRack",
@@ -146,7 +164,16 @@
         "min": [1.3167,0.3597,0.396],
         "max": [1.4773,0.5203,0.935],
         "physicalMm": 10,
-        "surfaceFingerprint": "70309847"
+        "surfaceFingerprint": "2395b6e7"
+      },
+      {
+        "module": "missileRack",
+        "turretLocal": true,
+        "gunFollow": false,
+        "min": [1.3167,0.1177,0.396],
+        "max": [1.4773,0.2783,0.935],
+        "physicalMm": 10,
+        "surfaceFingerprint": "feb991e5"
       }
     ],
     "turretPivot": [-0.11,2.134,-0.814],
@@ -4108,8 +4135,8 @@
       }
     ]
   },
-  "geometryHash": "32d453cd",
-  "metadataHash": "b6a0c0d8",
+  "geometryHash": "642f7fbd",
+  "metadataHash": "f7393e1a",
   "presentationAnchor": {
     "xM": -0.0005,
     "zM": -0.1416
@@ -4168,15 +4195,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32484,
-      "sha256": "7d86a085c273a07f65097014495d3e6ecf23af3334432589f605ab4e049b0980",
+      "bytes": 32464,
+      "sha256": "4716333da6f3bc36518a62a9ef3002203aa14bdaecb98f658f940b8a76a2e34e",
       "thumbnail": {
         "file": "thumbs/upior_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12622,
-        "sha256": "499e54fb01ca6f01ee4eed18368233d9f8713c1ac90cab25b8dbf985825ddd3b",
+        "bytes": 12606,
+        "sha256": "eca5d9379529c6d17d0a8841ae1c9a6adf4d9afcb6fc4980b042e8f7337df6d5",
         "frame": [26,93,227,250]
       }
     },
@@ -4247,8 +4274,8 @@
     "technicalLabels": {
       "file": "upior_technical.json",
       "mime": "application/json",
-      "bytes": 4955,
-      "sha256": "06721e8b9791ee228003af376bcdad13df83e81ce61009d4ce6c3a7b7318db62"
+      "bytes": 5084,
+      "sha256": "2cebf59935366b5d157c9ec96be39968320f28fff7d54abd5cedf38ffe032a11"
     }
   }
 }

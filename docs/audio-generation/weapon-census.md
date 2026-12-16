@@ -11,7 +11,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 |---|---|---|---|---|---|---|---|---|
 | `100/unitary_brass` | 100 mm D-10T2S (T-55A) and the Type 59's 100 mm | rifled | long (L/53.5) | none | unitary_brass | manual | `gun_100_close` / `gun_100_own` / `gun_100_interior` / `gun_100_far` | 2 |
 | `100lp/unitary_brass` | 100 mm 2A70 low-pressure gun-launcher (BMP-3) | rifled | short, low pressure | none | unitary_brass | ifv_autoloader | `gun_100lp_close` / `gun_100lp_own` / `gun_100lp_interior` / `gun_100lp_far` | 2 |
-| `105/unitary_brass` | L7/M68 family, CN-105-F1, kan m/59 and the Strv 103's L/62, Type 74, the ZTZ-20/100 105 mm | rifled | long (L/51–L/62) | none | unitary_brass | manual | `gun_105_close` / `gun_105_own` / `gun_105_interior` / `gun_105_far` | 43 |
+| `105/unitary_brass` | L7/M68 family, CN-105-F1, kan m/59 and the Strv 103's L/62, Type 74, the ZTZ-20/100 105 mm | rifled | long (L/51–L/62) | none | unitary_brass | manual | `gun_105_close` / `gun_105_own` / `gun_105_interior` / `gun_105_far` | 45 |
 | `12.7/belt` | M2HB, NSVT, Kord, DShK, QJC-88, WKM-B, K6 (roof and remote stations); the Ares APC's L111A1 | rifled | long | flash_hider | belt | autocannon | `mg_heavy_close` / `mg_heavy_own` / `mg_heavy_interior` / `mg_heavy_far` | 149 |
 | `120/combustible` | Rh-120 L/44 and L/55, M256, CN120-26, Type 90/10, K2 CN08, OTO 120/44, MG251/253, the Osório's 120 mm | smoothbore | long (L/44–L/55) | none | combustible | manual | `gun_120_close` / `gun_120_own` / `gun_120_interior` / `gun_120_far` | 87 |
 | `120/separate_bag` | L11 and L30 rifled (Chieftain, Challenger 1 and 2) | rifled | long (L/55) | none | separate_bag | manual | `gun_120r_close` / `gun_120r_own` / `gun_120r_interior` / `gun_120r_far` | 13 |
@@ -32,7 +32,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | `35/belt` | Oerlikon KDE 35 (CV9035, Lynx KF41, Type 89, the ZTZ-100 prototype) | rifled | long | multi_baffle | belt | autocannon | `ac_35_close` / `ac_35_own` / `ac_35_interior` / `ac_35_far` | 12 |
 | `40/belt` | Bofors 40/70 (CV9040, Ajax, K21) | rifled | long | multi_baffle | belt | autocannon | `ac_40_close` / `ac_40_own` / `ac_40_interior` / `ac_40_far` | 7 |
 | `50/belt` | XM913, Rh 503 (CV90 Mk IV, Griffin, Marder 2) | rifled | long | multi_baffle | belt | autocannon | `ac_50_close` / `ac_50_own` / `ac_50_interior` / `ac_50_far` | 4 |
-| `7.62/belt` | PKT, M240, MG3, FN MAG, L37/L94, Ksp 58, UKM-2000 (roof, loader and remote stations) | rifled | long | flash_hider | belt | autocannon | `mg_rifle_close` / `mg_rifle_own` / `mg_rifle_interior` / `mg_rifle_far` | 142 |
+| `7.62/belt` | PKT, M240, MG3, FN MAG, L37/L94, Ksp 58, UKM-2000 (roof, loader and remote stations) | rifled | long | flash_hider | belt | autocannon | `mg_rifle_close` / `mg_rifle_own` / `mg_rifle_interior` / `mg_rifle_far` | 145 |
 | `76/unitary_brass` | 76 mm M32 (the M41 Walker Bulldog family) | rifled | long (L/60) | deflector | unitary_brass | manual | `gun_76_close` / `gun_76_own` / `gun_76_interior` / `gun_76_far` | 6 |
 | `84/unitary_brass` | OQF 20-pounder (Centurion 3, Strv 81) | rifled | long (L/66.7) | none | unitary_brass | manual | `gun_84_close` / `gun_84_own` / `gun_84_interior` / `gun_84_far` | 6 |
 | `90/unitary_brass` | 90 mm M3A1 and M41 (M46 to M48A3), the Brazilian 90 mm (X1, X1A2, Tamoyo 1) | rifled | long (L/48–L/50) | deflector | unitary_brass | manual | `gun_90_close` / `gun_90_own` / `gun_90_interior` / `gun_90_far` | 6 |

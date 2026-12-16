@@ -477,14 +477,14 @@
       {
         "volumeId": "M04",
         "name": "missileRack",
-        "min": [-0.7378,0.6384,-0.3021],
-        "max": [-0.139,0.8885,0.89],
+        "min": [-0.588,0.5788,-0.3714],
+        "max": [0.588,0.9781,0.1386],
         "turretLocal": false
       },
       {
         "volumeId": "M05",
         "name": "engine",
-        "min": [-0.9162,0.6926,0.8467],
+        "min": [-0.9162,0.5727,0.9056],
         "max": [0.9162,1.5618,1.4951],
         "turretLocal": false
       },
@@ -492,21 +492,21 @@
         "volumeId": "M06",
         "name": "transmission",
         "min": [-0.788,0.5716,1.4408],
-        "max": [0.788,1.3623,1.9619],
+        "max": [0.788,1.2744,1.9619],
         "turretLocal": false
       },
       {
         "volumeId": "M07",
         "name": "fuelTank",
-        "min": [-0.9162,0.7185,-1.4961],
-        "max": [0.9162,1.1324,-0.7128],
+        "min": [-0.9162,0.5788,-1.4961],
+        "max": [0.9162,1.2884,-0.7128],
         "turretLocal": false
       },
       {
         "volumeId": "M08",
         "name": "ammoRack",
-        "min": [-0.156,0.6709,-0.4487],
-        "max": [0.0963,0.9517,0.357],
+        "min": [-0.9012,0.5788,0.4994],
+        "max": [0.9012,1.0964,0.7617],
         "turretLocal": false
       },
       {
@@ -576,28 +576,28 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [0.1561,0.7969,1.5201],
-        "max": [0.6155,1.6448,2.6711],
+        "min": [0.1561,0.5794,1.5342],
+        "max": [0.6155,1.5941,3.0106],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.5236,-0.9724,-0.3989],
-        "max": [-0.0642,0.3797,0.4225],
+        "min": [-0.4939,-1.0184,-0.3203],
+        "max": [-0.1142,0.3337,0.3197],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.2494,-1.0644,-0.6743],
-        "max": [0.1603,-0.2344,0.0891],
+        "min": [-0.2594,-1.16,-0.6692],
+        "max": [0.1603,-0.2087,0.0548],
         "turretLocal": true
       }
     ]
   },
   "geometryHash": "14c854a9",
-  "metadataHash": "0789908c",
+  "metadataHash": "4c90c500",
   "presentationAnchor": {
     "xM": -0.0027,
     "zM": 0.0482
@@ -703,24 +703,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39630,
-      "sha256": "729ac7def76141c079d97fe6957bfbcc219486b740121adfca064346ea4adba1"
+      "bytes": 44190,
+      "sha256": "576108db8818db549ced6b1a0c4dff791c122bf3165c52a29c0760d4fde0512d"
     },
     "modulesSide": {
       "file": "fv510_milan_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38546,
-      "sha256": "23e8c80a9e6aaa295aa38d38714c5b903dc6493c2a1b98f15625db848a075546"
+      "bytes": 37506,
+      "sha256": "c0c3ddc7cd7d256f5f40e5defeccd1e9532b9ac85b3d5ad73fc34b391a6dcea5"
     },
     "crewSide": {
       "file": "fv510_milan_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34148,
-      "sha256": "65fc7815746922cfc5657f13faf025ccfbe17ec170ee8cef7f479b8033871f33"
+      "bytes": 33910,
+      "sha256": "36233407380ed49b1503ba641037c53b79fe876815718a1b70cf14328b223115"
     },
     "markings": {
       "file": "fv510_milan_markings.png",
@@ -734,7 +734,7 @@
       "file": "fv510_milan_technical.json",
       "mime": "application/json",
       "bytes": 5595,
-      "sha256": "01f880e28f1b4bd4497b4e61166d0656e60ce4da0c5b83f8085e347374ab024a"
+      "sha256": "c7dcde07ed6b8c49b83e19d6adbd9e69cd57951085b443fe520d9b94415f77d2"
     }
   }
 }

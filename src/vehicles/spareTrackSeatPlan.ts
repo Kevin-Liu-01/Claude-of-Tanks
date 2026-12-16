@@ -43,6 +43,17 @@ export const SPARE_TRACK_SEAT_PLAN: Readonly<Record<string, Readonly<Record<stri
     "merkava3d-basket-links@turret(-0.45,0.48,-2.78)": 1,
     "merkava3d-basket-links@turret(0.35,0.49,-2.70)": 1,
   },
+  "olifant_mk1a": {
+    "fitting@hull(-0.27,0.83,3.41)": [-0.47, 0.61942, 3.19344, 0.92819, 0, 0, 0.37211, 1],
+    "fitting@hull(0.27,0.83,3.41)": [0.47, 0.61942, 3.19344, 0.92819, 0, 0, 0.37211, 1],
+  },
+  "olifant_mk1a_cast": {
+    "fitting@hull(-0.27,0.83,3.41)": [-0.47, 0.61942, 3.19344, 0.92819, 0, 0, 0.37211, 1],
+    "fitting@hull(0.27,0.83,3.41)": [0.47, 0.61942, 3.19344, 0.92819, 0, 0, 0.37211, 1],
+  },
+  "olifant_mk1b_optimum": {
+    "fitting@turret(1.35,0.57,-0.30)": 45,
+  },
   "strv105": {
     "strip@hull(-0.86,1.26,-3.76)": 45,
     "strip@hull(0.86,1.26,-3.76)": 46,

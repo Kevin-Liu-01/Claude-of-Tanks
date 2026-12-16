@@ -821,7 +821,7 @@
       }
     ]
   },
-  "geometryHash": "36278e9e",
+  "geometryHash": "9d9756e5",
   "metadataHash": "bb9cb320",
   "presentationAnchor": {
     "xM": -0.0004,
@@ -879,15 +879,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25920,
-      "sha256": "4b48a38c680dea8501cc1a91e032b7a5978fb67636aa2d3235328329631d7522",
+      "bytes": 25910,
+      "sha256": "4373fe61dffe251a1aabc8b4be3d0fb290a758bf7a7d028bcf8f16c42728f912",
       "thumbnail": {
         "file": "thumbs/spz_puma_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10660,
-        "sha256": "96fef4738c46353ba96ee28195aabd4a04172eac7274a32021759cc2c3957daf",
+        "bytes": 10662,
+        "sha256": "44663ef10aceea5d207f08dba27af2abe37b53de7d5886236e106d42e3b28b01",
         "frame": [24,95,225,250]
       }
     },
@@ -896,8 +896,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18436,
-      "sha256": "fc8e68800a5093e6a9679345015d358cc26804035e845adae102d6471113c9b8"
+      "bytes": 18414,
+      "sha256": "69c9a5d0203615b4677b1f6680710e68f4e8475022a4db32487a878867bd78ab"
     },
     "side": {
       "file": "spz_puma_side.webp",
@@ -905,7 +905,7 @@
       "height": 256,
       "mime": "image/webp",
       "bytes": 16208,
-      "sha256": "d66c0b41e272c662d0490da153902effa74e354e26632ae988acb1c79af5063e"
+      "sha256": "4b9aa209ee018f2e2dee685fd8518f2e0088aaba7a5d06d1d385071b2d904d3d"
     },
     "topSilhouette": {
       "file": "spz_puma_top_silhouette.png",
@@ -920,32 +920,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5517,
-      "sha256": "112fe3f5e5674f46952c8a2bf3f7c38f528d7e1ae41f8706f449d89156917e27"
+      "bytes": 5518,
+      "sha256": "64bc7860af15ad25589b6119e9fc48db433adc1c630c218fd02c6c46b17adf0e"
     },
     "armorSide": {
       "file": "spz_puma_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32738,
-      "sha256": "61c253cc87727ed12d6e9a3739450f1794a8ead648f5436723898354f5491ee9"
+      "bytes": 32898,
+      "sha256": "756abf5b6466325d7eee0872093409aedd0a6ab8d5717626b7bdf85a466c85c0"
     },
     "modulesSide": {
       "file": "spz_puma_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36944,
-      "sha256": "609e68f88d000ae23a499d200e4604a12250f9fd36df14f99148552dfa3c1b70"
+      "bytes": 36994,
+      "sha256": "7b3889b16e2c62f3869da3283070c4ebe3a8f9a4c5d27dc2bf3386300fe57c04"
     },
     "crewSide": {
       "file": "spz_puma_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32230,
-      "sha256": "8fa585e7885a05dba1b1b78499259f7effc8d557e1ff2332edcd7b7f3d0a014f"
+      "bytes": 32224,
+      "sha256": "d2d81fd2125c074fda1ace22429e966b23807a9e710edc255527da563bead5a2"
     },
     "markings": {
       "file": "spz_puma_markings.png",
@@ -959,7 +959,7 @@
       "file": "spz_puma_technical.json",
       "mime": "application/json",
       "bytes": 4678,
-      "sha256": "ec49f8cd84aa39821489690b06e8f565cafeffe1da84bd13b261dd88dd4a910a"
+      "sha256": "6c53a9b0f38ec3f50cf042cd34839122cac3f5c85329aae80a129cd6798098cf"
     }
   }
 }

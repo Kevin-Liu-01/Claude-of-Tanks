@@ -5563,6 +5563,62 @@
       "averageBDamage": 2289.08
     },
     {
+      "id": "olifant-optimum-tier3-peer",
+      "purpose": "Tier III Olifant Mk 1B Optimum against the Olifant Mk 2, the Mk 1B's other upgrade",
+      "band": [
+        0.2,
+        0.8
+      ],
+      "aId": "olifant_mk1b_optimum",
+      "bId": "olifant_mk2",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 0,
+      "bWins": 0,
+      "draws": 12,
+      "aScore": 0.5,
+      "averageDurationS": 90.02,
+      "averageAEndHp": 1486.25,
+      "averageBEndHp": 1493.25,
+      "averageADamage": 556.75,
+      "averageBDamage": 563.75
+    },
+    {
+      "id": "olifant-optimum-centurion-peer",
+      "purpose": "Tier III Olifant Mk 1B Optimum against the Centurion Mk 5/2 its line grew from",
+      "band": [
+        0.2,
+        0.8
+      ],
+      "aId": "olifant_mk1b_optimum",
+      "bId": "centurion5_2",
+      "seeds": [
+        101,
+        211,
+        307,
+        401,
+        503,
+        601
+      ],
+      "duels": 12,
+      "aWins": 4,
+      "bWins": 0,
+      "draws": 8,
+      "aScore": 0.667,
+      "averageDurationS": 84.72,
+      "averageAEndHp": 1133.17,
+      "averageBEndHp": 207,
+      "averageADamage": 1693,
+      "averageBDamage": 916.83
+    },
+    {
       "id": "merkava-tier7-peer",
       "purpose": "Tier I Cold War MBT peers (the id is from the 251 tiers)",
       "band": [

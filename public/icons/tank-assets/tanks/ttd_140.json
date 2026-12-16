@@ -690,8 +690,8 @@
       {
         "volumeId": "M09",
         "name": "radio",
-        "min": [0.3,0.1728,-2.4479],
-        "max": [1.1,0.4373,-1.6844],
+        "min": [0.3,0.1669,-2.4479],
+        "max": [1.1,0.5196,-1.6844],
         "turretLocal": true
       },
       {
@@ -808,7 +808,7 @@
     ]
   },
   "geometryHash": "1ec470e1",
-  "metadataHash": "a180c9d8",
+  "metadataHash": "59977612",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0392
@@ -926,8 +926,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36522,
-      "sha256": "193c6c1d6a66deac17a1ecfa27d41d8e75150c6e98d0564730ad643c31515c5a"
+      "bytes": 37150,
+      "sha256": "33bb6e9211f42dd10194b2cfb2ad868269737f9c172d860c2ab53d8164586bba"
     },
     "crewSide": {
       "file": "ttd_140_crew_side.webp",
@@ -948,8 +948,8 @@
     "technicalLabels": {
       "file": "ttd_140_technical.json",
       "mime": "application/json",
-      "bytes": 5425,
-      "sha256": "e8e4f9d557ba119c65c8cc605f184882d61f6d5c08ac87e628c347fd0f5bbd95"
+      "bytes": 5423,
+      "sha256": "52f716dec37e35de1603e966462204d4bc36ba30f589ddc6ebbb98853380402c"
     }
   }
 }

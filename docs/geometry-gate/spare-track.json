@@ -573,7 +573,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.967,
-      "host": "hullExternalArmor<buildGlacisAndNose@profiles/centurionFamily.ts:355>"
+      "host": "hullExternalArmor<buildGlacisAndNose@profiles/centurionFamily.ts:384>"
      }
     }
    ],
@@ -604,7 +604,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.652,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     },
     {
@@ -628,7 +628,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.652,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     }
    ],
@@ -665,7 +665,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.618,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     }
    ],
@@ -696,7 +696,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.618,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     }
    ],
@@ -2435,7 +2435,7 @@
    "hostSweep": []
   },
   "olifant_mk1": {
-   "inputHash": "ef432ac3abf2c304",
+   "inputHash": "19d7ad3b61dcde48",
    "runs": [
     {
      "index": 0,
@@ -2458,7 +2458,55 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.618,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 1,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0,
+      "air": 0.019,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 2,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0,
+      "air": 0.019,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     }
    ],
@@ -2466,7 +2514,7 @@
    "hostSweep": []
   },
   "olifant_mk1a": {
-   "inputHash": "7957afe4700bf72f",
+   "inputHash": "661a4c680b74143e",
    "runs": [
     {
      "index": 0,
@@ -2489,7 +2537,126 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.618,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 1,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 0.781,
+      "gap": 0.219,
+      "air": 0,
+      "hidden": 0,
+      "sunkMaxM": 0.029,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.955,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 2,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 0.781,
+      "gap": 0.219,
+      "air": 0,
+      "hidden": 0,
+      "sunkMaxM": 0.029,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.955,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    }
+   ],
+   "uncovered": [],
+   "hostSweep": []
+  },
+  "olifant_mk1a_cast": {
+   "inputHash": "8894479f81c5fb75",
+   "runs": [
+    {
+     "index": 0,
+     "site": "fitting:spareTrackLinks@links@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 1,
+      "gap": 0,
+      "air": 0,
+      "hidden": 0.003,
+      "sunkMaxM": 0.03,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.618,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 1,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 0.781,
+      "gap": 0.219,
+      "air": 0,
+      "hidden": 0,
+      "sunkMaxM": 0.029,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.955,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 2,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 0.781,
+      "gap": 0.219,
+      "air": 0,
+      "hidden": 0,
+      "sunkMaxM": 0.029,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.955,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     }
    ],
@@ -2497,14 +2664,211 @@
    "hostSweep": []
   },
   "olifant_mk1b": {
-   "inputHash": "38b2f653a9e304ce",
-   "runs": [],
+   "inputHash": "f188ba9a66f4f82c",
+   "runs": [
+    {
+     "index": 0,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0.019,
+      "air": 0,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 1,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0.019,
+      "air": 0,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 2,
+     "site": "fitting:spareTrackLinks@buildOlifantTurretStowage@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "turret",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 1,
+      "gap": 0,
+      "air": 0,
+      "hidden": 0.003,
+      "sunkMaxM": 0.021,
+      "sweepM": 0,
+      "traverseM": 0,
+      "exposure": 0.744,
+      "host": "turret<buildOlifantTurret@profiles/centurionFamily.ts:1380>"
+     }
+    }
+   ],
+   "uncovered": [],
+   "hostSweep": []
+  },
+  "olifant_mk1b_optimum": {
+   "inputHash": "e4743ee182215cb0",
+   "runs": [
+    {
+     "index": 0,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0.019,
+      "air": 0,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 1,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0.019,
+      "air": 0,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 2,
+     "site": "fitting:spareTrackLinks@buildOlifantTurretStowage@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "turret",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [],
+     "measures": {
+      "support": 0.928,
+      "gap": 0.072,
+      "air": 0,
+      "hidden": 0,
+      "sunkMaxM": 0.003,
+      "sweepM": 0,
+      "traverseM": 0,
+      "exposure": 0.944,
+      "host": "turret<buildOlifantTurret@profiles/centurionFamily.ts:1380>"
+     }
+    }
+   ],
    "uncovered": [],
    "hostSweep": []
   },
   "olifant_mk2": {
-   "inputHash": "19c7f81400cde1ea",
-   "runs": [],
+   "inputHash": "91d9c6b8bad8f549",
+   "runs": [
+    {
+     "index": 0,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0.019,
+      "air": 0,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 1,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0.019,
+      "air": 0,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    }
+   ],
    "uncovered": [],
    "hostSweep": []
   },
@@ -2669,7 +3033,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.618,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     }
    ],
@@ -2700,7 +3064,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.618,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     },
     {
@@ -2722,7 +3086,86 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.889,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    }
+   ],
+   "uncovered": [],
+   "hostSweep": []
+  },
+  "skokiaan": {
+   "inputHash": "5407876a7d29aebc",
+   "runs": [
+    {
+     "index": 0,
+     "site": "fitting:spareTrackLinks@links@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 1,
+      "gap": 0,
+      "air": 0,
+      "hidden": 0.003,
+      "sunkMaxM": 0.03,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.618,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 1,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0,
+      "air": 0.019,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
+     }
+    },
+    {
+     "index": 2,
+     "site": "fitting:spareTrackLinks@buildNoseLinks@profiles/centurionFamily.ts",
+     "source": "fitting",
+     "frame": "hull",
+     "registered": false,
+     "classes": [],
+     "primary": "OK",
+     "why": {},
+     "notes": [
+      "clips <= 5 cm cosmetic"
+     ],
+     "measures": {
+      "support": 0.981,
+      "gap": 0,
+      "air": 0.019,
+      "hidden": 0.002,
+      "sunkMaxM": 0.027,
+      "sweepM": 0,
+      "traverseM": null,
+      "exposure": 0.689,
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     }
    ],
@@ -2730,7 +3173,7 @@
    "hostSweep": []
   },
   "spz_puma": {
-   "inputHash": "2bf3d726d5826622",
+   "inputHash": "11d73c88f3f6f65b",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -2906,7 +3349,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.908,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     },
     {
@@ -2928,7 +3371,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.908,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     }
    ],
@@ -3000,7 +3443,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.652,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     },
     {
@@ -3024,7 +3467,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.652,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     },
     {
@@ -3046,7 +3489,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.908,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     },
     {
@@ -3068,7 +3511,7 @@
       "sweepM": 0,
       "traverseM": null,
       "exposure": 0.908,
-      "host": "hull<buildHullBody@profiles/centurionFamily.ts:179>"
+      "host": "hull<buildHullBody@profiles/centurionFamily.ts:208>"
      }
     }
    ],
@@ -4550,7 +4993,7 @@
    "hostSweep": []
   },
   "upior": {
-   "inputHash": "036ebc3db8db0837",
+   "inputHash": "c44da0dcde701bfa",
    "runs": [
     {
      "index": 0,

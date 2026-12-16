@@ -574,7 +574,7 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
       }
     ]
   },
-  "olifant_mk1": {
+  "skokiaan": {
     "schemaVersion": 1,
     "seats": [
       {
@@ -582,22 +582,22 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "parent": "turret",
         "size": 0.25,
         "pos": [
-          1.0009487,
-          0.8800995,
-          -0.3968162
+          1.1456049,
+          0.20765,
+          -0.2682339
         ],
         "quaternion": [
-          -0.2354569,
-          0.692272,
-          0.2196544,
-          0.6458107
+          0,
+          0.7546484,
+          0,
+          0.6561294
         ],
         "surfaceMesh": "turret",
-        "anchorProfile": "olifant_mk1",
+        "anchorProfile": "skokiaan",
         "visibilitySamples": 9,
         "visibilityClearSamples": 9,
         "visibilityRatio": 1,
-        "maximumSurfaceErrorM": 0.0026274
+        "maximumSurfaceErrorM": 0
       },
       {
         "kind": "designation",
@@ -615,7 +615,105 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
           0.5800385
         ],
         "surfaceMesh": "turret",
+        "anchorProfile": "skokiaan",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0
+      }
+    ]
+  },
+  "olifant_mk1": {
+    "schemaVersion": 1,
+    "seats": [
+      {
+        "kind": "insignia",
+        "parent": "turret",
+        "size": 0.25,
+        "pos": [
+          1.1932329,
+          0.8841822,
+          -0.3968162
+        ],
+        "quaternion": [
+          -0.2584601,
+          0.6581781,
+          0.2584601,
+          0.6581781
+        ],
+        "surfaceMesh": "turret",
         "anchorProfile": "olifant_mk1",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0
+      },
+      {
+        "kind": "designation",
+        "parent": "turret",
+        "size": 0.2,
+        "pos": [
+          1.246,
+          0.3435,
+          -0.6821627
+        ],
+        "quaternion": [
+          0,
+          0.7071068,
+          0,
+          0.7071068
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "olifant_mk1",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 7,
+        "visibilityRatio": 0.7777778,
+        "maximumSurfaceErrorM": 0.2
+      }
+    ]
+  },
+  "olifant_mk1a_cast": {
+    "schemaVersion": 1,
+    "seats": [
+      {
+        "kind": "insignia",
+        "parent": "turret",
+        "size": 0.25,
+        "pos": [
+          1.1456049,
+          0.20765,
+          -0.2682339
+        ],
+        "quaternion": [
+          0,
+          0.7546484,
+          0,
+          0.6561294
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "olifant_mk1a_cast",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0
+      },
+      {
+        "kind": "designation",
+        "parent": "turret",
+        "size": 0.25,
+        "pos": [
+          1.0606007,
+          0.20765,
+          -0.6821627
+        ],
+        "quaternion": [
+          0,
+          0.8145891,
+          0,
+          0.5800385
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "olifant_mk1a_cast",
         "visibilitySamples": 9,
         "visibilityClearSamples": 9,
         "visibilityRatio": 1,
@@ -631,37 +729,15 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "parent": "turret",
         "size": 0.25,
         "pos": [
-          1.0009487,
-          0.8800995,
+          1.1932329,
+          0.8841822,
           -0.3968162
         ],
         "quaternion": [
-          -0.2354569,
-          0.692272,
-          0.2196544,
-          0.6458107
-        ],
-        "surfaceMesh": "turret",
-        "anchorProfile": "olifant_mk1a",
-        "visibilitySamples": 9,
-        "visibilityClearSamples": 9,
-        "visibilityRatio": 1,
-        "maximumSurfaceErrorM": 0.0026274
-      },
-      {
-        "kind": "designation",
-        "parent": "turret",
-        "size": 0.25,
-        "pos": [
-          1.0606007,
-          0.20765,
-          -0.6821627
-        ],
-        "quaternion": [
-          0,
-          0.8145891,
-          0,
-          0.5800385
+          -0.2584601,
+          0.6581781,
+          0.2584601,
+          0.6581781
         ],
         "surfaceMesh": "turret",
         "anchorProfile": "olifant_mk1a",
@@ -669,6 +745,28 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "visibilityClearSamples": 9,
         "visibilityRatio": 1,
         "maximumSurfaceErrorM": 0
+      },
+      {
+        "kind": "designation",
+        "parent": "turret",
+        "size": 0.2,
+        "pos": [
+          1.246,
+          0.3435,
+          -0.6821627
+        ],
+        "quaternion": [
+          0,
+          0.7071068,
+          0,
+          0.7071068
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "olifant_mk1a",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 7,
+        "visibilityRatio": 0.7777778,
+        "maximumSurfaceErrorM": 0.2
       }
     ]
   },
@@ -681,8 +779,8 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "size": 0.3,
         "pos": [
           1.6960001,
-          1.14,
-          0.92
+          1.22,
+          1.31
         ],
         "quaternion": [
           0,
@@ -703,8 +801,8 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "size": 0.3,
         "pos": [
           -1.6960001,
-          1.14,
-          0.92
+          1.22,
+          1.31
         ],
         "quaternion": [
           0,
@@ -724,8 +822,8 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "parent": "turret",
         "size": 0.22,
         "pos": [
-          -1.456,
-          0.55,
+          -1.376,
+          0.52,
           -1.3
         ],
         "quaternion": [
@@ -746,7 +844,7 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "parent": "turret",
         "size": 0.25,
         "pos": [
-          1.456,
+          1.376,
           0.5965,
           -1.0508
         ],
@@ -765,7 +863,7 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
       }
     ]
   },
-  "olifant_mk2": {
+  "olifant_mk1b_optimum": {
     "schemaVersion": 1,
     "seats": [
       {
@@ -774,8 +872,8 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "size": 0.3,
         "pos": [
           1.6960001,
-          1.14,
-          0.92
+          1.22,
+          1.31
         ],
         "quaternion": [
           0,
@@ -796,8 +894,101 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "size": 0.3,
         "pos": [
           -1.6960001,
-          1.14,
-          0.92
+          1.22,
+          1.31
+        ],
+        "quaternion": [
+          0,
+          -0.7071068,
+          0,
+          0.7071068
+        ],
+        "surfaceMesh": "hullTrackGuardL",
+        "anchorProfile": "authored-surface-seat",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0
+      },
+      {
+        "kind": "designation",
+        "parent": "turret",
+        "size": 0.22,
+        "pos": [
+          -1.336,
+          0.52,
+          -0.7
+        ],
+        "quaternion": [
+          0,
+          -0.7071068,
+          0,
+          0.7071068
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "authored-surface-seat",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0
+      },
+      {
+        "kind": "insignia",
+        "parent": "turret",
+        "size": 0.25,
+        "pos": [
+          1.336,
+          0.5525,
+          -0.9534001
+        ],
+        "quaternion": [
+          0,
+          0.7071068,
+          0,
+          0.7071068
+        ],
+        "surfaceMesh": "turret",
+        "anchorProfile": "olifant_mk1b_optimum",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0
+      }
+    ]
+  },
+  "olifant_mk2": {
+    "schemaVersion": 1,
+    "seats": [
+      {
+        "kind": "designation",
+        "parent": "hull",
+        "size": 0.3,
+        "pos": [
+          1.6960001,
+          1.22,
+          1.31
+        ],
+        "quaternion": [
+          0,
+          0.7071068,
+          0,
+          0.7071068
+        ],
+        "surfaceMesh": "hullTrackGuardR",
+        "anchorProfile": "authored-surface-seat",
+        "visibilitySamples": 9,
+        "visibilityClearSamples": 9,
+        "visibilityRatio": 1,
+        "maximumSurfaceErrorM": 0
+      },
+      {
+        "kind": "designation",
+        "parent": "hull",
+        "size": 0.3,
+        "pos": [
+          -1.6960001,
+          1.22,
+          1.31
         ],
         "quaternion": [
           0,

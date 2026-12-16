@@ -60,7 +60,7 @@
     "src/ui/studioPanel.ts": {"start":3204},
     "src/vehicles/accessoryKits.ts": {"start":1781},
     "src/vehicles/combatAnatomy.ts": {"start":2170},
-    "src/vehicles/decorations.ts": {"start":8341,"bumps":[{"to":8342,"why":"battle-growth-281: the vehicle lists the geometries its parts draw (dispose ownership; owners in the dispose list)"},{"to":8349,"why":"olifant-redesign-285 (Kevin 2026-12-14): the Olifant stowage and camo-net decorations for the redesign and its three new ids"}]},
+    "src/vehicles/decorations.ts": {"start":8341,"bumps":[{"to":8342,"why":"battle-growth-281: the vehicle lists the geometries its parts draw (dispose ownership; owners in the dispose list)"},{"to":8349,"why":"olifant-redesign-285 (Kevin 2026-12-14): the Olifant stowage and camo-net decorations for the redesign and its three new ids"},{"to":8351,"why":"284 integ: south-africa-modern-285 (merge 4) adds the SA modern decorations (+2 lines); Main ruling 12-15, bump in the batch-2 regen commit"}]},
     "src/vehicles/ghillieSuit.ts": {"start":6503,"bumps":[{"to":6507,"why":"battle-growth-281: the vehicle lists the geometries its parts draw (dispose ownership; owners in the dispose list)"}]},
     "src/vehicles/machineGunGeometry.ts": {"start":1614},
     "src/vehicles/materialPainter.ts": {"start":3587},

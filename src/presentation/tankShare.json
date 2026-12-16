@@ -785,6 +785,10 @@
    "name": "AS21 Redback",
    "card": "/brand/og-r2/tanks/redback-card.jpg"
   },
+  "redback_uk_40": {
+   "name": "AS21 Redback CT40",
+   "card": null
+  },
   "sabra_mk2": {
    "name": "Sabra Mk 2",
    "card": "/brand/og-r2/tanks/sabra_mk2-card.jpg"
@@ -1112,6 +1116,14 @@
   "ttd": {
    "name": "Olifant TTD",
    "card": "/brand/og-r2/tanks/ttd-card.jpg"
+  },
+  "ttd_120": {
+   "name": "Olifant TTD 120",
+   "card": null
+  },
+  "ttd_140": {
+   "name": "Olifant TTD 140",
+   "card": null
   },
   "tunguska_m": {
    "name": "2K22M Tunguska-M",

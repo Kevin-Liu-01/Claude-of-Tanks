@@ -2665,7 +2665,7 @@ rode one footprint. One read was left: the belly line a hull hands the structure
 a stone is judged floor or wall. The authority and the client's prediction passed the root. The support field measures the
 hull's underside from that line with the spec's footprint (`structureSupport.ts` `hullSupportPose`), as every driver's
 obstacle solver does from the root. The solo step instead passed the root plus the drawn model's lowest surface, a line under the
-root its own obstacle solver reads. For 305 of the 322 tanks the published surface is 0 (the drawn value is float noise: −7e-18 on
+root its own obstacle solver reads. For 314 of the 322 tanks the published surface is 0 (the drawn value is float noise: −7e-18 on
 the four measured). The eight whose tracks reach under their root (the Type 10s 4.25 cm, the Challenger 1s 1.59 cm, the Leopard 2 Revolution 1.4 cm) met steps in a
 band of that depth that their solo support field read as no floor and their obstacle solver as no wall, so they drove
 through steps the authority climbed. Every driver and the Studio now pass the root (the authority and prediction did not
