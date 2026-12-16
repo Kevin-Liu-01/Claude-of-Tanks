@@ -301,7 +301,7 @@
   "tos1a_tagil": {"status":"launcher","kind":"none","mouths":0,"geometry":{"turret":"913720cffbcf6771","gun":"b5839e5601ba36f4"}},
   "ttd": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"6b94e8c90c5ac778","gun":"8300a0aee63bd37e"}},
   "ttd_120": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"2ab9ef42ac22b880","gun":"6ab0fcd2c19c3833"}},
-  "ttd_140": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"c1e6bb0b0f6e71d8","gun":"fb8af4bc1a712d1b"}},
+  "ttd_140": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"960afeaf03528bd3","gun":"fb8af4bc1a712d1b"}},
   "tunguska_m": {"status":"closed","kind":"turret","mouths":2,"geometry":{"turret":"06c6220880228288","gun":"5c3d98a5f7943628"}},
   "type10": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"7e9d7c419b10f06a","gun":"0c3bfbe43b8a5117"}},
   "type100": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"fb81dee73b7d397c","gun":"e7a5140839336b4c"}},

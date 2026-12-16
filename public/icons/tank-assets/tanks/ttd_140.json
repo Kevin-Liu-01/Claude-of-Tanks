@@ -648,8 +648,8 @@
       {
         "volumeId": "M03",
         "name": "autoloader",
-        "min": [-0.72,0.2247,-3.1769],
-        "max": [0.72,0.4183,-2.6065],
+        "min": [-1,0.1863,-3.2878],
+        "max": [1,0.5031,-2.4956],
         "turretLocal": true
       },
       {
@@ -682,20 +682,13 @@
       },
       {
         "volumeId": "M08",
-        "name": "ammoRack",
-        "min": [-1,0.1863,-3.2878],
-        "max": [1,0.5031,-2.4956],
-        "turretLocal": true
-      },
-      {
-        "volumeId": "M09",
         "name": "radio",
         "min": [0.3,0.1669,-2.4479],
         "max": [1.1,0.5196,-1.6844],
         "turretLocal": true
       },
       {
-        "volumeId": "M10",
+        "volumeId": "M09",
         "name": "optics",
         "min": [-1.04,0.745,-1.0011],
         "max": [0.97,1.015,0.782],
@@ -748,21 +741,21 @@
         "turretLocal": true
       },
       {
-        "volumeId": "M11",
+        "volumeId": "M10",
         "name": "trackL",
         "min": [-1.6775,0.043,-3.5695],
         "max": [-1.0425,1.09,3.658],
         "turretLocal": false
       },
       {
-        "volumeId": "M12",
+        "volumeId": "M11",
         "name": "trackR",
         "min": [1.0425,0.043,-3.5695],
         "max": [1.6775,1.09,3.658],
         "turretLocal": false
       },
       {
-        "volumeId": "M13",
+        "volumeId": "M12",
         "name": "roofGun",
         "min": [-0.083,-0.0914,-0.266],
         "max": [0.1126,0.0728,0.6409],
@@ -807,8 +800,8 @@
       }
     ]
   },
-  "geometryHash": "1ec470e1",
-  "metadataHash": "59977612",
+  "geometryHash": "222649b5",
+  "metadataHash": "922c01f0",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0392
@@ -869,15 +862,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33858,
-      "sha256": "b33e86ffb8d5674774c69a8af2f0cc778712053e1874af67be49e52ab95b9712",
+      "bytes": 33852,
+      "sha256": "b20f2c1033471ffd17793ea0baaae4a328cad312a0d18b078151e967f52601f4",
       "thumbnail": {
         "file": "thumbs/ttd_140_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
         "bytes": 12784,
-        "sha256": "b1076db743d25d553925bcff1fa8c2f3ed9ca16d0ee32bb1523d019d5e987563",
+        "sha256": "0ad469ed63ba3c83a3675a15f68497fe38c7bdbe795f318bf52969621904d33d",
         "frame": [22,107,225,250]
       }
     },
@@ -886,16 +879,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18692,
-      "sha256": "a51e0e315694715ab39cfe47b8eb87c3d628eb629a6fb6ba30a178c492750153"
+      "bytes": 18684,
+      "sha256": "d48ed692a1e4cc7a5faa43f87d7573f3fbc8c20305c9d00c2c2ae509738d23b7"
     },
     "side": {
       "file": "ttd_140_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 16454,
-      "sha256": "f7a7ce148d4c93bef4b714ae1fe7b260ef072448aa331da6363f127efc3145cd"
+      "bytes": 16498,
+      "sha256": "8fd502d38fe9ec0fd901429e551b42d02c55e699b644c48d7a3b0b6e965c0d7c"
     },
     "topSilhouette": {
       "file": "ttd_140_top_silhouette.png",
@@ -910,32 +903,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5012,
-      "sha256": "0b2f0525c377d360e5a7344af59d23ea61cd42a3f61b7caf7f3bdd396dafc054"
+      "bytes": 5020,
+      "sha256": "15fd695ab98156bdda40eb2bcf7e37d361abeb5eb4abb56e0e3ba17b18f2ad14"
     },
     "armorSide": {
       "file": "ttd_140_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36760,
-      "sha256": "8263146c2728433a2e3232182acc48a3aa112f25b3e742f232f31d056323db99"
+      "bytes": 36822,
+      "sha256": "8223040955d8e72a5263328292074d7dd1242dc895c8102815847606abc4f9b2"
     },
     "modulesSide": {
       "file": "ttd_140_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37150,
-      "sha256": "33bb6e9211f42dd10194b2cfb2ad868269737f9c172d860c2ab53d8164586bba"
+      "bytes": 37246,
+      "sha256": "e438909201cc9fe628f0854d66d7924e27e8b914497d54485430ed431180e916"
     },
     "crewSide": {
       "file": "ttd_140_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36026,
-      "sha256": "775f8824d7adfa7f3efbb7f86ff71d31f83023f32d159f28a73203fca3810fbc"
+      "bytes": 35958,
+      "sha256": "5c016c00fd6e1e3dab8b527b410e8a5879cf55c0c3cde4d13eeb92f2e8145ded"
     },
     "markings": {
       "file": "ttd_140_markings.png",
@@ -948,8 +941,8 @@
     "technicalLabels": {
       "file": "ttd_140_technical.json",
       "mime": "application/json",
-      "bytes": 5423,
-      "sha256": "52f716dec37e35de1603e966462204d4bc36ba30f589ddc6ebbb98853380402c"
+      "bytes": 5310,
+      "sha256": "f81dc36b6b460823baef31a321816d4780a54f4195c6dc1bed4166f0e3d98023"
     }
   }
 }
