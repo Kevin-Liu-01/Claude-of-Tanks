@@ -640,6 +640,7 @@ export const MANUAL_SUITES = Object.freeze({
     'src/vehicles/profiles/vickersGlacisSeating.selftest.mjs',
     'src/vehicles/profiles/warriorRearFenderSeating.selftest.mjs',
     'src/vehicles/profiles/warriorSideLedgeStock.selftest.mjs',
+    'src/vehicles/profiles/warriorShellSymmetry.selftest.mjs',
     'src/vehicles/profiles/weldedShellSurfaces.selftest.mjs',
     'src/vehicles/profiles/westXEraBinding.selftest.mjs',
     'src/vehicles/profiles/westXGeometry.selftest.mjs',
