@@ -39,7 +39,7 @@ const BASELINE = fileURLToPath(new URL('./fleetScope276.baseline.json', import.m
 const TARGETS = Object.freeze(['ztz99a2', 'ztz99a', 'vt4a1']);
 // Other 276 lanes that move an id on purpose, each with its owner ruling; every id not named here stays pinned.
 const MOVED_ON_PURPOSE = Object.freeze({
-  olifant_mk2: "Kevin OK'd Olifant Mk 2 on the Loggim turret for 276 (11-24 18:40); ttd and olifant_mk1b held byte-identical; olifant-redesign-285 (Kevin 2026-12-14): running gear, chamfered front, side bevels, stowage (ttd held)",
+  olifant_mk2: "Kevin OK'd Olifant Mk 2 on the Loggim turret for 276 (11-24 18:40); ttd and olifant_mk1b held byte-identical; olifant-redesign-285 (Kevin 2026-12-14): running gear, chamfered front, side bevels, stowage (ttd held); stowage-kits-286 rack turn, the turret-rear stowage rack faces the tank (Kevin 2026-12-16, the rack-turn sheet: \"Ship as shown\")",
   pza_loara: 'tank-reds-276 (Main 11-24): the dark disc 2 mm proud of each brake face removed; the bore mouth is the brake face, barrel 3.302 -> 3.3',
   // hull-plates-fit-277 (Main, fire-center-277): the legacy track pair that ran past the drawn hull is seated on the measured
   // track prisms (combatAnatomy.ts seatPlatesOnTrack; tools/plate-overhang-census.mjs). Armour only: build and anatomy held.
@@ -395,11 +395,16 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // 284 integ (Main 2026-12-16): Kevin's 12-14 rack turn ("the caged part is facing the tank", stowage-kits-286
   // faceStowageRacksOutward in fittingSnap.ts) reaches every turret-rear stowageRack fleet-wide; these three ids came
   // after the lane's base, so its census missed them. Their turret group alone moves at 40e778b39b, same meshes and tris.
-  // Kinds measured by this receipt on the batch-3 tree (2fd7e3ca57).
-  ...Object.fromEntries([['olifant_mk1b_optimum', ['build', 'anatomy']], ['redback_uk_40', ['build', 'anatomy']], ['skokiaan', ['build']]]
-    .map(([id, kinds]) => [id, Object.freeze({
+  // Kinds measured by this receipt on the batch-3 tree (2fd7e3ca57). Kevin 2026-12-16 saw the rack-turn sheet
+  // (stowage-kits-286-m40-rack-turn.jpg): "Ship as shown"; on redback_uk_40's stern, case + drum became one soft bag:
+  // "Keep the soft bag".
+  ...Object.fromEntries([
+    ['olifant_mk1b_optimum', ['build', 'anatomy'], ''],
+    ['redback_uk_40', ['build', 'anatomy'], '; the stern case + drum drawn as one soft bag (Kevin 2026-12-16: "Keep the soft bag")'],
+    ['skokiaan', ['build'], ''],
+  ].map(([id, kinds, extra]) => [id, Object.freeze({
       kinds: Object.freeze(kinds),
-      why: `stowage-kits-286 rack turn (Kevin 2026-12-14; Main 2026-12-16, 284 batch 3): the turret-rear stowage rack faces the tank [${kinds.join(', ')}]`,
+      why: `stowage-kits-286 rack turn (Kevin 2026-12-14; Main 2026-12-16, 284 batch 3): the turret-rear stowage rack faces the tank (Kevin 2026-12-16, the rack-turn sheet: "Ship as shown")${extra} [${kinds.join(', ')}]`,
     })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
