@@ -185,10 +185,13 @@ function* buildTtdSteps(P: TankBuilderPort, mark: TtdMark = '105'): TankProfileB
   // the raised engine deck: two grille fields over the radiators, the access plate between them, the cooling grille
   // across its rear edge (flat: the bustle passes 3-10 cm over it), the stowage rails astern of the bustle's sweep
   const ey = H.deck[1][1];
+  // (the 140's bustle, 0.55 m longer, brings its rear corners beside the rails: at 7 cm they stood 2.5 cm over its
+  // foot there, bearings 156 and 205, turretDeckAudit (b); 4 cm on the 140 keeps them under it)
+  const railH = mark === '140' ? 0.04 : 0.07;
   for (const s of [-1, 1] as const) {
     P.add('hullDark', box(0.82, 0.008, 1.10), s * 0.64, ey + 0.004, -2.75);
     for (let k = 0; k < 8; k++) P.add('hullDetail', box(0.82, 0.012, 0.035), s * 0.64, ey + 0.010, -2.27 - k * 0.135);
-    P.add('hullDetail', box(0.04, 0.07, 0.95), s * 1.50, ey + 0.035, -3.25);
+    P.add('hullDetail', box(0.04, railH, 0.95), s * 1.50, ey + railH / 2, -3.25);
     P.add('hullDetail', box(0.30, 0.10, 0.20), s * 1.30, ey + 0.05, -3.62);
   }
   P.add('hullDetail', box(0.34, 0.016, 1.30), 0, ey + 0.008, -2.80);

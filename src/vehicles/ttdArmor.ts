@@ -204,8 +204,11 @@ export function ttdArmor(A: TtdProtection, mark: TtdMark = '105'): ArmorEnvelope
       // the GS60 gunner's sight and the CS60N commander's head on the right of the roof
       mbox('optics', [-0.90, 0.40, 0.20], [-0.30, 1.00, 0.80], true),
       mbox('gun', [-0.20, g[1] - 0.22, -0.90], [0.20, g[1] + 0.26, fz - 0.07], true),
-      // the 140's autoloader magazine across the lengthened bustle, behind its blow-off panels (assumed)
-      ...(autoloader ? [mbox('ammoRack', [-1.00, T.bustleFloorY + 0.03, T.rearFootZ + 0.10], [1.00, 0.68, -2.45], true)] : []),
+      // the 140's autoloader magazine across the lengthened bustle, behind its blow-off panels (assumed): its own
+      // volume, the autoloader, so the hull magazine is the one ammoRack (combatAnatomy, one damage volume per module:
+      // a second ammoRack here made 13 volumes of 12 names; the layout's turret autoloader is then this box, not one
+      // the finalizer shrinks out of it; abramsConceptSpecs.ts draws its turret autoloader the same way)
+      ...(autoloader ? [mbox('autoloader',[-1.00, T.bustleFloorY + 0.03, T.rearFootZ + 0.10], [1.00, 0.68, -2.45], true)] : []),
       mbox('trackL', [-(H.trackXc + H.trackW / 2), 0, -3.50], [-(H.trackXc - H.trackW / 2), 1.10, 3.60]),
       mbox('trackR', [H.trackXc - H.trackW / 2, 0, -3.50], [H.trackXc + H.trackW / 2, 1.10, 3.60]),
     ],

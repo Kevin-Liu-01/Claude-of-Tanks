@@ -16,7 +16,7 @@ import { TTD_140_BUSTLE_EXTENSION_M, TTD_140_CHEEK_MODULE_M, ttdTurretFor } from
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 
 const MARKS = {
-  ttd_120: { mark: '120', caliber: 120, calibres: 50, crew: 4, line: 'loggim', parent: 'olifant_mk2', mg: 'ttd120CommanderMag' },
+  ttd_120: { mark: '120', caliber: 120, calibres: 50, crew: 4, line: 'loggim', parent: 'olifant_mk2_gt9', mg: 'ttd120CommanderMag' },
   ttd_140: { mark: '140', caliber: 140, calibres: 46, crew: 3, line: 'loggim', parent: 'ttd_120', mg: 'ttd140CommanderMag' },
 };
 await ensureInteriorFills([...Object.keys(MARKS), 'ttd']);
@@ -79,11 +79,17 @@ for (const [id, row] of Object.entries(MARKS)) {
   const base = getSpec('ttd').armor.turretPlates.find((p) => p.name === 'turret_cheek_R');
   assert.ok(cheek.keMm > base.keMm, 'the 140\'s cheek modules raise the cheeks\' protection');
   // the magazine as the module seat fit places it (crewSeatGroups): in the turret, reaching into the 0.55 m the 140's
-  // bustle runs past the 105's; the TTD and the 120 keep their rounds in the hull beside the driver
-  const bustleRack = (id) => getSpec(id).armor.modules.some((m) => m.module === 'ammoRack' && m.turretLocal
+  // bustle runs past the 105's, as its autoloader (the hull magazine beside the driver its one ammoRack); the TTD and
+  // the 120 keep their rounds in the hull and no autoloader
+  const bustleRack = (id) => getSpec(id).armor.modules.some((m) => m.module === 'autoloader' && m.turretLocal
     && m.min[2] < ttdTurretFor('105').rearFootZ);
+  const ammoRacks = (id) => getSpec(id).armor.modules.filter((m) => m.module === 'ammoRack');
   assert.ok(bustleRack('ttd_140'), 'the 140\'s autoloader magazine in its bustle');
   assert.ok(!bustleRack('ttd') && !bustleRack('ttd_120'), 'the TTD and the 120 keep no rounds in the bustle (control)');
+  for (const id of ['ttd', 'ttd_120', 'ttd_140']) {
+    assert.equal(ammoRacks(id).length, 1, `${id}: one ammoRack, the hull magazine`);
+    assert.ok(!ammoRacks(id)[0].turretLocal, `${id}: its ammoRack in the hull`);
+  }
   assert.ok(TTD_140_CHEEK_MODULE_M > 0.2);
 }
 
