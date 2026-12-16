@@ -80,6 +80,20 @@ import type {
 } from '../sim/movement.ts';
 
 import * as detMath from '../sim/detMath.ts';
+import {
+  chooseProbedShellSlot,
+  EYE_FRAC,
+  findHeShellSlot,
+  heSurfaceBurst,
+  PROBE_INTERVAL_S,
+  PROBE_SETS,
+  probeCandidateScore,
+  probeLateralAxis,
+  probeReadsSlot,
+  probeStopsOnSlotZero,
+  probeZonePoint,
+  probeZoneRay,
+} from '../sim/botProbeRules.ts';
 export type AiDifficulty = 'easy' | 'normal' | 'hard';
 type AiRole = 'scout' | 'sniper' | 'brawler' | 'flanker';
 type AiMode = 'patrol' | 'engage' | 'seekCover' | 'flank';
@@ -657,17 +671,6 @@ const DEPLOYMENT_TUNING: Record<AiRole, { untilS: number; engageM: number }> = {
 };
 
 /**
- * Aim-zone probe candidates as [heightFraction, lateralFraction] of the target's
- * height/width. Easy aims center mass; hard probes lower glacis, turret, and
- * side offsets via queryAimArmor and picks the best estimatePenRatio.
- */
-const PROBE_SETS = [
-  [[0.48, 0]],
-  [[0.48, 0], [0.28, 0]],
-  [[0.48, 0], [0.28, 0], [0.72, 0], [0.5, 0.28], [0.5, -0.28], [0.32, 0.28], [0.32, -0.28]],
-];
-
-/**
  * BATTLE-AI r7 — platform-role doctrine ("good ideas of their tank").
  * Tactical behavior is derived from the bot's OWN mechanical role, never
  * from its public era category or an external assignment:
@@ -794,7 +797,6 @@ const ALLY_PARKED_MPS = 0.5;
 const TRAFFIC_DETOUR_WIDE_EXTRA_M = Object.freeze([4, 9]);
 
 const LOS_INTERVAL_S    = 0.14;   // target-acquisition / LOS cadence
-const PROBE_INTERVAL_S  = 0.55;   // weak-spot + shell-slot probe cadence
 const COVER_INTERVAL_S  = 6.0;    // hull-down re-search cadence
 const OBSTACLE_REFRESH_S = 5.0;   // static AABB cache refresh
 const TARGET_MEMORY_S   = 5.0;    // chase last-seen position this long after LOS loss
@@ -856,7 +858,6 @@ const LEG_DEAD_TURN_RAD = 0.35;
 const LEG_DEAD_CHECK_S = 4;        // a relocation leg is judged this long after it began (a back-up at its end)
 const DEAD_LEG_AWAY_S = 20;        // how long the travel a dead leg tried is kept out of the next legs…
 const DEAD_LEG_AWAY_COS = 0.5;     // …within 60 degrees of its bearing (no back-up at all for that long)
-const EYE_FRAC          = 0.85;   // eye/turret-top height as fraction of heightM
 const ARRIVE_DIST_M     = 6.0;
 // how far off its way a hull handed back (Watch mode's Leave) may lie and still be on it: the radius the route's own
 // end test gives the last waypoint (routeUsedUp; round 3 A2), on the ground plan; hullReaches is the height test
@@ -957,12 +958,6 @@ const SEARCH_CHECK_S = 2;                  // cadence of the leg lifecycle check
 // A displaced leg (another owner's route took its waypoints: claimWaypoints) waits for that route at most this long from
 // the displacement: the search's longest leg (round 2, U16)
 const SEARCH_DISPLACED_MAX_S = SEARCH_LEG_MAX_S;
-const PEN_GATE_RATIO_NEAR = 1.0;           // the gate ratio at point-blank range: the historical 0.9 answered the
-const PEN_GATE_RATIO_FAR = 1.15;           // penetration roll, not the lay — even at 76 m the tier's 0.47 m error
-const PEN_GATE_NEAR_M = 80;                // lands a round priced on a 0.9-1.0 lower-front strip on the glacis
-const PEN_GATE_FAR_M = 320;                // beside it (Polders seed 2: eleven of thirteen HEAT rounds non-pens)
-const HE_SPLASH_WORTH_HP = 80;             // an HE fallback round must be worth this much surface burst
-const HE_ARMOR_ABSORB_PER_MM = 1.1;        // damage.ts HE_ARMOR_ABSORB (the surface-burst law)
 const CONSERVE_HIT_CHANCE_FULL = 0.35;     // hold fire under this expected hit chance with a full rack…
 const CONSERVE_HIT_CHANCE_EMPTY = 0.6;     // …and under this one with the last rounds
 const CONSERVE_CLOSE_MARGIN = 0.1;         // close until the chance clears the threshold by this much
@@ -1092,6 +1087,8 @@ const CHASE_REPICK_DIST_M = 60;
 // Module-scope scratch vectors (no per-frame allocation, §1.3).
 const _vA = new Vector3();
 const _vB = new Vector3();
+const _vProbeZone = new Vector3();
+const _probeLateral = { x: 0, z: 1 };
 const _vC = new Vector3();
 const _vD = new Vector3();
 const _vE = new Vector3();
@@ -1302,12 +1299,9 @@ function isCasemate(spec: AiSpec): boolean {
   return !!spec.armor?.turretless || (spec.gunArcDeg != null && spec.gunArcDeg <= 30);
 }
 
-function findHeShellSlot(spec: AiSpec): number {
-  for (let slot = 0; slot < spec.gun.shells.length; slot++) {
-    const shell = spec.gun.shells[slot];
-    if (shell && isHeClass(shell.type)) return slot;
-  }
-  return spec.gun.shells.length - 1;
+/** The probe zones a bot of this difficulty reads (ifv-balance-286: the balance range reads the default, normal). */
+export function probeZoneSet(difficulty: AiDifficulty | undefined): readonly (readonly [number, number])[] {
+  return PROBE_SETS[selectDifficultyTier(difficulty).probeLevel];
 }
 
 function selectAllies(deps: AiDependencies): (() => AiEntity[]) | null {
@@ -2370,19 +2364,13 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
     index: number,
   ): boolean {
     if (!target) return false;
-    const targetPosition = target.state.pos;
-    const targetHeight = target.spec.dims.heightM;
-    const targetWidth = target.spec.dims.widthM;
-    const source = entity.state.pos;
-    const candidateX = targetPosition.x + lateralX * lateralFraction * targetWidth;
-    const candidateY = targetPosition.y + heightFraction * targetHeight;
-    const candidateZ = targetPosition.z + lateralZ * lateralFraction * targetWidth;
-    if (!probeCandidateVisible(index, candidateX, candidateY, candidateZ)) return false;
-    _vA.set(source.x, source.y + selfEyeM, source.z);
-    _vB.set(candidateX - source.x, candidateY - _vA.y, candidateZ - source.z);
-    const distance = _vB.length();
+    _probeLateral.x = lateralX;
+    _probeLateral.z = lateralZ;
+    const candidate = probeZonePoint(_vProbeZone, target.state.pos, target.spec.dims, _probeLateral, heightFraction,
+      lateralFraction);
+    if (!probeCandidateVisible(index, candidate.x, candidate.y, candidate.z)) return false;
+    const distance = probeZoneRay(_vA, _vB, entity.state.pos, selfEyeM, candidate);
     if (distance < 1e-3) return true;
-    _vB.multiplyScalar(1 / distance);
     const info = queryAimArmor(_vA, _vB, distance + 10, pose, armor);
     if (!info) return true;
     const ratio = estimatePenRatio(shell, distance, info);
@@ -2391,22 +2379,14 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
       // applyHeSurfaceBurst: half the roll minus the armour stack's absorption). Urban seed 2's bots put ten HE
       // rounds into turret cheeks and mantlets for nothing; a round that bursts for less than
       // HE_SPLASH_WORTH_HP is kept for a side, a roof or a track.
-      let stackMm = 0;
-      const layers = info.layers;
-      if (layers.length) {
-        for (let i = 0; i < layers.length; i++) stackMm += layers[i].plate.physicalMm || 0;
-      } else {
-        stackMm = info.plate.physicalMm || 0;
-      }
-      const burst = 0.5 * (shell.dmg || 0) - HE_ARMOR_ABSORB_PER_MM * stackMm;
+      const burst = heSurfaceBurst(shell, info);
       if (burst > heBurstBest) {
         heBurstBest = burst;
         heBurstHFrac = heightFraction; // the fallback round is laid on THIS zone, not on centre mass (Alpine
         heBurstLatFrac = lateralFraction; // seed 0: eleven HE rounds into a turret cheek the lower plate had priced)
       }
     }
-    const score = Math.min(ratio, 1.6) - slot * 0.08 -
-      Math.abs(lateralFraction) * 0.02;
+    const score = probeCandidateScore(ratio, slot, lateralFraction);
     if (score <= probeResult.score) return true;
     probeResult.score = score;
     probeResult.ratio = ratio;
@@ -2437,22 +2417,13 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
     }
   }
 
-  /**
-   * Round 62 pacing: the ratio a zone needs for the gate to open grows with range. At point-blank the shell
-   * lands where the probe looked; at 300 m the tier's persistent error (σ ≈ 6 mrad on the normal tier: 1.8 m)
-   * lands it on the plate beside the probed one, and a 0.9-1.0 zone there is a coin toss the rack cannot afford
-   * (Saltwind seed 0: ratio 0.86-0.90 on the M1A2's lower front, every round a non-pen).
-   */
-  function penGateRatio(distance: number): number {
-    const t = clamp((distance - PEN_GATE_NEAR_M) / (PEN_GATE_FAR_M - PEN_GATE_NEAR_M), 0, 1);
-    return PEN_GATE_RATIO_NEAR + (PEN_GATE_RATIO_FAR - PEN_GATE_RATIO_NEAR) * t;
-  }
-
   function applyProbeResult(distance: number): void {
-    if (probeResult.ratio >= penGateRatio(distance)) {
+    const choice = chooseProbedShellSlot(spec.gun.shells, heSlot, probeResult, heBurstBest, distance,
+      slotHasAmmo, firstAvailableSlot);
+    if (choice.gateOpen) {
       aimHFrac = probeResult.heightFraction;
       aimLatFrac = probeResult.lateralFraction;
-      chosenSlot = probeResult.slot;
+      chosenSlot = choice.slot;
       cachedPenRatio = probeResult.ratio;
       penGateOk = true;
       probeMiss = false;
@@ -2460,13 +2431,8 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
       return;
     }
     aimLatFrac = 0;
-    // The HE fallback is a REAL HE round that would burst for something on the zone the probe saw; a magazine
-    // without one (findHeShellSlot answers the last slot) or a burst the armour would absorb keeps the gate shut
-    // and lets the closed-gate flank and the press change the geometry instead.
-    heWorth = heSlot >= 0 && isHeClass(spec.gun.shells[heSlot]?.type ?? '') && slotHasAmmo(heSlot)
-      && heBurstBest >= HE_SPLASH_WORTH_HP;
-    chosenSlot = heWorth ? heSlot : (probeResult.score > -Infinity ? probeResult.slot : firstAvailableSlot());
-    if (!slotHasAmmo(chosenSlot)) chosenSlot = firstAvailableSlot();
+    heWorth = choice.heWorth;
+    chosenSlot = choice.slot;
     penGateOk = false;
     if (probeResult.score > -Infinity) {
       aimHFrac = heWorth ? heBurstHFrac : 0.5;
@@ -2496,13 +2462,9 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
       applyFixtureProbe();
       return;
     }
-    const source = entity.state.pos;
-    const targetPosition = target.state.pos;
-    let lateralX = targetPosition.z - source.z;
-    let lateralZ = -(targetPosition.x - source.x);
-    const lateralLength = detMath.hypot(lateralX, lateralZ) || 1;
-    lateralX /= lateralLength;
-    lateralZ /= lateralLength;
+    const lateral = probeLateralAxis(entity.state.pos, target.state.pos, _probeLateral);
+    const lateralX = lateral.x;
+    const lateralZ = lateral.z;
     const pose = tankPoseFromState(target.state);
     resetProbeResult();
     probeVisible.fill(0);
@@ -2516,9 +2478,9 @@ export function createAI(entity: AiEntity, opts: CreateAiOptions): AiController 
     }
     for (let slot = 0; slot < spec.gun.shells.length; slot++) {
       const shell = spec.gun.shells[slot];
-      if (!shell || !slotHasAmmo(slot) || (readyWeapon && slotReloadS(slot) > 1e-3)) continue;
+      if (!shell || !probeReadsSlot(slotHasAmmo(slot), slotReloadS(slot), readyWeapon)) continue;
       evaluateProbeSlot(slot, shell, pose, armor, lateralX, lateralZ);
-      if (probeResult.ratio >= Math.max(1.05, penGateRatio(distance)) && probeResult.slot === 0) break;
+      if (probeStopsOnSlotZero(probeResult.ratio, probeResult.slot, distance)) break;
     }
     applyProbeResult(distance);
   }

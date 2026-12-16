@@ -1801,6 +1801,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // range-aim-285 (Main 2026-12-14): the balance range lays its guns; struck heights sit on the aim point, a held gun's do not.
     // tier-pass-285 (Kevin 12-14): it lays for drop; a slow round strikes the aim point, a plain lay's drops 0.4 m+
     'src/vehicles/balanceRangeLay.selftest.mjs',
+    // ifv-balance-286 (Kevin 12-14, "Yes, fire like bots"): the range fires the slot a bot's probe would; slot 0 fixed is the control
+    'src/vehicles/balanceRangeSlot.selftest.mjs',
     // inherited-reds-276 (Main 2026-11-23): the S-tanks' front zoned by height, the beak's underside the wedge's
     'src/vehicles/sTankWedgeZoning.selftest.mjs',
     'src/vehicles/fleetOrder.selftest.mjs',
@@ -2755,6 +2757,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/sim/botGunLane.selftest.mjs',
     'src/game/ai.selftest.mjs',
     'src/game/ai.targeting.selftest.mjs',
+    // ifv-balance-286: the shell-slot probe's extracted rules choose what the inline code chose; perturbed constants are caught
+    'src/game/aiProbeSlot.selftest.mjs',
     // (landmark-lanes-278) a target behind cover gives way to a spotted one in the gun's line after HIDDEN_RETARGET_S
     'src/game/ai.hiddenRetarget.selftest.mjs',
     'src/game/ai.stalls.selftest.mjs',
