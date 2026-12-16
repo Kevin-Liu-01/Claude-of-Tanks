@@ -138,6 +138,9 @@ const OWNER_ACCEPTED_OUTLIERS = [
   // Kevin 12-14 via Main: keep stats (TTD 120). Fire control 2.395 vs modern/6/mbt median 1.469 = 1.63x (ceiling 1.55;
   // next C1 Ariete 1.49x); a tune would move the reviewed Ariete pin.
   { id: 'ttd_120', group: 'modern/6/mbt', metric: 'fireControl', direction: 'high', ratio: 1.631 },
+  // Kevin 12-15 via Main (284 integ): "Accept as is" (T-72B 1987). Fire control 1.121 vs modern/3/mbt median 2.273 =
+  // 0.493x, under the floor since the 284 batch-2 regen (c7eee52a34); stats unchanged.
+  { id: 't72b_1987', group: 'modern/3/mbt', metric: 'fireControl', direction: 'low', ratio: 0.493 },
 ];
 const ownerAccepted = (o) => OWNER_ACCEPTED_OUTLIERS.some((a) => a.id === o.id && a.group === o.group && a.metric === o.metric
   && a.direction === o.direction && (o.direction === 'high' ? o.ratio <= a.ratio : o.ratio >= a.ratio));
@@ -178,7 +181,10 @@ assert.deepEqual(auditFleetBalance(PRODUCTION_TANK_IDS, TANK_SPECS, tankTier)
 // M1A1 AIM SA and M1A2 SEPv3 (AUS) and Redback (8e4e6e41ca, merged f53b1b154c); the M113A3 (7d21ca3e4b, merged
 // 9860fc070b); less the Type 90 (B) Kyumaru's row, retired with the STC-1 (166533e7bc, Release 274).
 // 142 -> 143 (285): the UK offer's AS21 Redback CT40 (redback-uk-285).
-assert.equal(Object.keys(FLEET_BALANCE_REVISION).length, 143,
+// 143 -> 148 (284 integ; hidden behind the t72b_1987 outlier red since batch 2): the Skokiaan, the Olifant Mk 1A (cast)
+// and the Mk 1B Optimum (olifant-redesign-285), the Olifant Mk 2 GT-9 (south-africa-gt9-285) and the Optimum 2
+// (olifant-optimum2-tierx); no row left.
+assert.equal(Object.keys(FLEET_BALANCE_REVISION).length, 148,
   'the fleet-wide pass keeps a reviewable per-vehicle revision ledger');
 for (const id of Object.keys(FLEET_BALANCE_REVISION)) {
   assert.ok(TANK_SPECS[id], `${id}: balance revision references a saved vehicle`);

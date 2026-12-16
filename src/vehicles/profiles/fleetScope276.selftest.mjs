@@ -392,6 +392,15 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'olifant-redesign-285 (Kevin 2026-12-14): running gear, angular turret, stowage [armor, build, anatomy]; gun-collar-fleet-280: gun collars on the bore [build]; stowage-kits-286 (Main 2026-12-15): turretRing.sweepDy resampled on the new turret reach (17 bands, +-1..3 mm) [anatomy]',
   }),
+  // 284 integ (Main 2026-12-16): Kevin's 12-14 rack turn ("the caged part is facing the tank", stowage-kits-286
+  // faceStowageRacksOutward in fittingSnap.ts) reaches every turret-rear stowageRack fleet-wide; these three ids came
+  // after the lane's base, so its census missed them. Their turret group alone moves at 40e778b39b, same meshes and tris.
+  // Kinds measured by this receipt on the batch-3 tree (2fd7e3ca57).
+  ...Object.fromEntries([['olifant_mk1b_optimum', ['build', 'anatomy']], ['redback_uk_40', ['build', 'anatomy']], ['skokiaan', ['build']]]
+    .map(([id, kinds]) => [id, Object.freeze({
+      kinds: Object.freeze(kinds),
+      why: `stowage-kits-286 rack turn (Kevin 2026-12-14; Main 2026-12-16, 284 batch 3): the turret-rear stowage rack faces the tank [${kinds.join(', ')}]`,
+    })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
