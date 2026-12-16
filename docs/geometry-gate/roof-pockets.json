@@ -244,7 +244,7 @@
   "t72b3_zubr_ii": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":0,"pockets":0,"geometry":{"hull":"926433b218c00ceb","turret":"364e686d7d76c9df","gun":"f0edf7017d742870"}},
   "t72b3m_2016": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":4232,"pockets":3,"geometry":{"hull":"c7f25ee425beacff","turret":"621204eb47b5827d","gun":"4654bc2c8d486934"}},
   "t72b3m_2022": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":3156,"pockets":2,"geometry":{"hull":"9018921d514c7721","turret":"eedbb8baa2a210f8","gun":"f3e3bc974c6cea3b"}},
-  "t72b3m_bulat_m": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":3012,"pockets":5,"geometry":{"hull":"ffd6f40458eb20fa","turret":"9efaaaffe7a6edd9","gun":"0d447d3be2103e79"}},
+  "t72b3m_bulat_m": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":3132,"pockets":5,"geometry":{"hull":"ffd6f40458eb20fa","turret":"9efaaaffe7a6edd9","gun":"0d447d3be2103e79"}},
   "t72b3m_hetman": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":1952,"pockets":2,"geometry":{"hull":"c2b8b59e7e09fa98","turret":"57bdc398b79263a9","gun":"900efaa6dec20de2"}},
   "t72b3m_hetman_ii": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":4248,"pockets":3,"geometry":{"hull":"79f551c33a5abdbd","turret":"30120071335a32da","gun":"d3ab2b8977d09ada"}},
   "t72b3m_kunlun": {"turretRaisedCm2":0,"turretBaseCm2":0,"hullCm2":3856,"pockets":4,"geometry":{"hull":"b6a9ab07cb0b9729","turret":"a871bd4f82d28b8a","gun":"d0cdae2a404c2b60"}},
