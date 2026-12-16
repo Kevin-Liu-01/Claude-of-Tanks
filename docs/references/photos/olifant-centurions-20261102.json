@@ -45,9 +45,50 @@
       "unmannedTurret": false,
       "test": "src/vehicles/profiles/southAfrica.selftest.mjs"
     },
+    "skokiaan": {
+      "name": "Skokiaan",
+      "authority": "Main ruled the South Africa line on 2026-11-02 (DECISIONS) on the owner's request the same day (\"lets make a new session to flesh out south african and australian tank trees\"): the Olifant Mk 1 of 1978 (153 Mk 3s converted 1979-84: the AVDS-1790-2A diesel, the 20-pdr kept) at tier II, the root of the South Africa tree, a photo-class first-party build on the Centurion family; no registered 3D comparison exists. Numerical 3D comparison remains unverified. Kevin asked on 2026-12-14 to \"make the old mk1 and 1a into other tanks to keep the models\" when the Olifant Mk 1 and Mk 1A took the angular turret, and chose the round cast builds for this id; it is a twin build on the same tree node.",
+      "sources": [
+        "https://tanks-encyclopedia.com/coldwar/south_africa/olifant_mk.i",
+        "https://forum.warthunder.com/t/216405",
+        "https://forum-en-cdn.warthunder.com/original/3X/f/0/f086afda94733d52e706b18f8756f266862d5f86.jpeg",
+        "https://en.wikipedia.org/wiki/Olifant_(tank)"
+      ],
+      "widthM": 3.352,
+      "overallLengthM": 9.912,
+      "tallestM": 4.896,
+      "envelopeBasis": "The family's hull with the skirts off over the Horstmann bogies (3.28 m over the guards; TE's 7.56 x 3.39 x 2.94 m is over the skirts), the 20-pdr Type B, the AVDS deck, two banks of four 81 mm dischargers on the side bins and the net rack on the bustle, as the 1980 photographs show; the envelope holds the cupola MAG and the whips.",
+      "caliberMm": 84,
+      "launcherTubes": 0,
+      "roofMachineGuns": 1,
+      "crew": 4,
+      "unmannedTurret": false,
+      "test": "src/vehicles/profiles/southAfrica.selftest.mjs"
+    },
     "olifant_mk1a": {
       "name": "Olifant Mk 1A",
       "authority": "Main ruled the South Africa line on 2026-11-02 (DECISIONS) on the owner's request the same day (\"lets make a new session to flesh out south african and australian tank trees\"): the Olifant Mk 1A of 1985 (the stabilised GT3 105 mm, the Eloptro sight and laser rangefinder) at tier III, a photo-class first-party build on the Centurion family; no registered 3D comparison exists. Numerical 3D comparison remains unverified.",
+      "sources": [
+        "https://tanks-encyclopedia.com/coldwar/south_africa/olifant_mk.i",
+        "https://www.saarmourmuseum.com/olifantmk1a",
+        "https://tanks-encyclopedia.com/wp-content/uploads/2017/10/DSCF3909-1.jpg",
+        "https://tanks-encyclopedia.com/wp-content/uploads/2017/11/Tank-1.jpg",
+        "https://en.wikipedia.org/wiki/Olifant_(tank)"
+      ],
+      "widthM": 3.352,
+      "overallLengthM": 9.683,
+      "tallestM": 4.896,
+      "envelopeBasis": "The Mk 1's skirtless hull and AVDS deck with the GT3 (L7 pattern) 2.07 m past the front guards, the long box on the bustle, the net rack on its back and the bush bar ahead of the nose, as the De Brug and live-firing photographs show; the envelope holds the cupola MAG and the whips.",
+      "caliberMm": 105,
+      "launcherTubes": 0,
+      "roofMachineGuns": 1,
+      "crew": 4,
+      "unmannedTurret": false,
+      "test": "src/vehicles/profiles/southAfrica.selftest.mjs"
+    },
+    "olifant_mk1a_cast": {
+      "name": "Olifant Mk 1A (cast turret)",
+      "authority": "Main ruled the South Africa line on 2026-11-02 (DECISIONS) on the owner's request the same day (\"lets make a new session to flesh out south african and australian tank trees\"): the Olifant Mk 1A of 1985 (the stabilised GT3 105 mm, the Eloptro sight and laser rangefinder) at tier III, a photo-class first-party build on the Centurion family; no registered 3D comparison exists. Numerical 3D comparison remains unverified. Kevin asked on 2026-12-14 to \"make the old mk1 and 1a into other tanks to keep the models\" when the Olifant Mk 1 and Mk 1A took the angular turret, and chose the round cast builds for this id; it is a twin build on the same tree node.",
       "sources": [
         "https://tanks-encyclopedia.com/coldwar/south_africa/olifant_mk.i",
         "https://www.saarmourmuseum.com/olifantmk1a",
@@ -80,6 +121,24 @@
       "overallLengthM": 9.683,
       "tallestM": 5.197,
       "envelopeBasis": "The Olifant Mk 2's hull (the family's 7.557 m with the armoured skirts, 3.43 m over their bolt heads) and its armoured turret without the Mk 2's stabilised sight post, with the searchlight box over the gun and the can rack across the bustle's back, as the Tempe museum tank's left, front and rear photographs show; the envelope holds the loader's 7.62 mm and the whips.",
+      "caliberMm": 105,
+      "launcherTubes": 0,
+      "roofMachineGuns": 1,
+      "crew": 4,
+      "unmannedTurret": false,
+      "test": "src/vehicles/profiles/southAfrica.selftest.mjs"
+    },
+    "olifant_mk1b_optimum": {
+      "name": "Olifant Mk 1B Optimum",
+      "authority": "Kevin asked on 2026-12-14 for the Olifant Mk 1B Optimum (\"add the olifant mk 1b optimum ... the optimum has leopard 2a5 like front\"), Main's 285 lane: LIW's late-1990s upgrade prototype of the Mk 1B (one built), a photo-class first-party build on the Centurion family. Its proportions were measured from 42manako's CC-BY-NC-4.0 Sketchfab print (docs/references/tanks/olifant_mk1b_optimum.md), which is not registered or shipped; no registered 3D comparison exists. Numerical 3D comparison remains unverified.",
+      "sources": [
+        "https://sketchfab.com/3d-models/olifant-mk1b-optimum-south-africa-d37e3969d14449dca3a534aaed9d91f5",
+        "https://tanks-encyclopedia.com/coldwar/south_africa/olifant-mk1b-main-battle-tank/"
+      ],
+      "widthM": 3.428,
+      "overallLengthM": 9.792,
+      "tallestM": 5.197,
+      "envelopeBasis": "The Mk 1B's hull and armoured skirts (3.43 m over their bolt heads) under the Optimum's longer package turret: the print's six road wheels 0.91 m apart, the turret 2.62 m wide and about 5.7 m long with the spaced wedge on its front and the bustle basket overhanging the deck, the GT-8 in its sleeve to 5.85 m ahead of the ring's station, the bustle 3.94 m behind; the envelope holds the loader's 7.62 mm and the three whips.",
       "caliberMm": 105,
       "launcherTubes": 0,
       "roofMachineGuns": 1,

@@ -2923,6 +2923,7 @@ const TANK_MANIFESTS: Record<string, DecorManifestBuilder> = {
   olifant_mk2: () => [
     { kit: 'jerry', p: 1, v: { n: 2 }, slot: ['rearDeck', { corner: 1 }] },
     { kit: 'tarp', p: 1, v: { v: 'fat', len: 1.0 }, slot: ['rearDeck', { corner: -1 }] },
+    { kit: 'camonet', p: 1, v: { v: 'drape', len: 1.1, w: 0.9 }, slot: ['rearDeck', { center: true }] },
   ],
   // the AVRE's rear basket is authored (profiles/centurionFamily.ts): deck stowage only
   centurion5_avre: () => [
@@ -3711,10 +3712,16 @@ function baseDecorManifest(spec: FleetTankSpec, rng: Rng): DecorManifestRow[] {
   // net roll over the Mk 1A's box (read as the Mk 1's rack): they carry the Mk 2's deck load only. The TTD, one
   // demonstrator, carries none (the field load's bank on its turret wall read as the 2A4's Wegmann launchers).
   // The netted Mk 1 and Mk 1A (2026-11-03) carry none: roof and deck loads under a field net draw it into a hoop.
-  if (spec.id === 'olifant_mk1' || spec.id === 'olifant_mk1a') return [];
-  if (['semel', 'olifant_mk1b'].includes(spec.id)) return [
+  if (['olifant_mk1', 'olifant_mk1a', 'skokiaan', 'olifant_mk1a_cast'].includes(spec.id)) return [];
+  if (spec.id === 'semel') return [
     { kit: 'jerry', p: 1, v: { n: 2 }, slot: ['rearDeck', { corner: 1 }] },
     { kit: 'tarp', p: 1, v: { v: 'fat', len: 1.0 }, slot: ['rearDeck', { corner: -1 }] },
+  ];
+  // (release 285, Kevin: "camo netting") the torsion-bar Olifants' garnished net laid over the deck between the loads
+  if (spec.id === 'olifant_mk1b' || spec.id === 'olifant_mk1b_optimum') return [
+    { kit: 'jerry', p: 1, v: { n: 2 }, slot: ['rearDeck', { corner: 1 }] },
+    { kit: 'tarp', p: 1, v: { v: 'fat', len: 1.0 }, slot: ['rearDeck', { corner: -1 }] },
+    { kit: 'camonet', p: 1, v: { v: 'drape', len: 1.1, w: 0.9 }, slot: ['rearDeck', { center: true }] },
   ];
   if (spec.id === 'ttd') return [];
   // (south-africa-modern-285) the production TTDs carry their own authored field kit and nets (profiles/ttdKit.ts)

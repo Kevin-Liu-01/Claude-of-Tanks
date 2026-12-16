@@ -207,7 +207,12 @@ export const VEHICLE_ROLE_PROFILES: Readonly<Record<string, VehicleRoleProfile>>
   semel: { doctrine: 'flexible', viewM: 405, still: 0.200, moving: 0.138 },
   olifant_mk1: { doctrine: 'flexible', viewM: 415, still: 0.200, moving: 0.138 },
   olifant_mk1a: { doctrine: 'flexible', viewM: 430, still: 0.202, moving: 0.139 },
+  // release 285: the round cast builds kept, each as its mark
+  skokiaan: { doctrine: 'flexible', viewM: 415, still: 0.200, moving: 0.138 },
+  olifant_mk1a_cast: { doctrine: 'flexible', viewM: 430, still: 0.202, moving: 0.139 },
   olifant_mk1b: { doctrine: 'flexible', viewM: 440, still: 0.203, moving: 0.139 },
+  // release 285: the Optimum, the Mk 2's fire control level on the Mk 1B's hull
+  olifant_mk1b_optimum: { doctrine: 'flexible', viewM: 450, still: 0.204, moving: 0.140 },
   // the TTD: the stabilised CS60N and GS60 with thermal, the 1,234 hp at 58 t
   ttd: { doctrine: 'flexible', viewM: 455, still: 0.208, moving: 0.150 },
   // south-africa-modern-285: the production TTD on the same optics; the 140's netted bulk and its long gun easier to spot

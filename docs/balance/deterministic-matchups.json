@@ -2989,6 +2989,40 @@
       "guidedWeapons": []
     },
     {
+      "id": "olifant_mk1a_cast",
+      "revision": "285: the Olifant Mk 1A (cast turret): the Mk 1A's round cast build kept as its own tank, fighting as the Mk 1A",
+      "tier": 2,
+      "era": "cold-war",
+      "role": "mbt",
+      "hp": 1950,
+      "powerWeight": 13.39,
+      "speedKmh": [
+        45,
+        14
+      ],
+      "traverseDegS": [
+        28.6,
+        26.5
+      ],
+      "primary": {
+        "damage": 420,
+        "penetrationMm": [
+          500,
+          468,
+          436
+        ],
+        "reloadS": 6.9,
+        "sustainedDpm": 3652.17,
+        "accuracy": 0.28,
+        "aimTimeS": 1.91
+      },
+      "armorCeilingsMm": {
+        "hullKe": 300,
+        "turretKe": 380
+      },
+      "guidedWeapons": []
+    },
+    {
       "id": "olifant_mk1b",
       "revision": "269: the Olifant Mk 1B: the Mk 2 without its thermal fire control, 900 hp, its turret cheeks and rounds a step under the Mk 2's",
       "tier": 3,
@@ -3019,6 +3053,40 @@
       "armorCeilingsMm": {
         "hullKe": 400,
         "turretKe": 480
+      },
+      "guidedWeapons": []
+    },
+    {
+      "id": "olifant_mk1b_optimum",
+      "revision": "285: the Olifant Mk 1B Optimum: the Mk 1B hull on 950 hp, 60 t, the GT-8 with the Mk 2's rounds and fire control, its wedge-front cheeks between the Mk 1B's and the TTD's",
+      "tier": 3,
+      "era": "modern",
+      "role": "mbt",
+      "hp": 2050,
+      "powerWeight": 15.83,
+      "speedKmh": [
+        58,
+        18
+      ],
+      "traverseDegS": [
+        28.6,
+        26.5
+      ],
+      "primary": {
+        "damage": 420,
+        "penetrationMm": [
+          520,
+          490,
+          460
+        ],
+        "reloadS": 7,
+        "sustainedDpm": 3600,
+        "accuracy": 0.25,
+        "aimTimeS": 1.76
+      },
+      "armorCeilingsMm": {
+        "hullKe": 400,
+        "turretKe": 540
       },
       "guidedWeapons": []
     },
@@ -3411,6 +3479,40 @@
       "armorCeilingsMm": {
         "hullKe": 336,
         "turretKe": 426
+      },
+      "guidedWeapons": []
+    },
+    {
+      "id": "skokiaan",
+      "revision": "285: the Skokiaan: the Olifant Mk 1's round cast build kept as its own tank, fighting as the Mk 1",
+      "tier": 2,
+      "era": "cold-war",
+      "role": "mbt",
+      "hp": 1500,
+      "powerWeight": 13.39,
+      "speedKmh": [
+        45,
+        14
+      ],
+      "traverseDegS": [
+        28.6,
+        24.5
+      ],
+      "primary": {
+        "damage": 480,
+        "penetrationMm": [
+          488,
+          444,
+          400
+        ],
+        "reloadS": 7.1,
+        "sustainedDpm": 4056.34,
+        "accuracy": 0.285,
+        "aimTimeS": 2.11
+      },
+      "armorCeilingsMm": {
+        "hullKe": 315,
+        "turretKe": 399
       },
       "guidedWeapons": []
     },

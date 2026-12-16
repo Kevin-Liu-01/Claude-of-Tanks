@@ -108,6 +108,7 @@ candidate/reference paths.
 
 > **Identity correction (2026-08-03):** the dannzjs asset above is a mislabeled **Leopard 2A5**, not an Abrams (owner-identified from parity renders). Authorship and CC-BY-4.0 license stand as recorded; the file remains on disk but no tank registers it — `m1a1_abrams_hc` now measures against the recovered SEPv2 drop (local-only quarantine, not this table's concern).
 | Leopard 2 A6 comparison print | buh | https://sketchfab.com/buh-late (user-supplied download, batch user-drops 2026-07-28; refreshed owner GLB 2026-08-11) | CC-BY 4.0 | the `leo2a6_buh` model — critic/reference use only. The retired source-geometry module and bake script were deleted; the playable uses `buildLeo2A6` in `src/vehicles/profiles/leopard.ts`. |
+| Olifant MK1B Optimum (South Africa) | 42manako | https://sketchfab.com/3d-models/olifant-mk1b-optimum-south-africa-d37e3969d14449dca3a534aaed9d91f5 (supplied by Kevin, 2026-12-14) | CC-BY-NC-4.0 — "This work is based on \"Olifant MK1B Optimum (South Africa)\" by 42manako, licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)" | none in the repository: measured as a reference only (proportions, wheel stations, the wedge's angles) for the procedural `olifant_mk1b_optimum` build; see `docs/references/tanks/olifant_mk1b_optimum.md`. The model, its meshes and textures are never committed or shipped. |
 
 Integration verdict (harness renders `tank_closeup_modern`, `garage`,
 `player_view`, `combat_firing`, icons): the sourced model decisively beats the

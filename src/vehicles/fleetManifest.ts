@@ -92,7 +92,7 @@ export const FLEET_GROUP_IDS = Object.freeze({
   ]),
   uk: Object.freeze([
     'vickers_mk1', 'centurion3', 'centurion5_2', 'shot_kal', 'centurion13', 'olifant_mk2', 'centurion5_avre', 'centurion5_1_aus',
-    'semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b',
+    'semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'olifant_mk1b_optimum', 'skokiaan', 'olifant_mk1a_cast',
     'fv510', 'fv510_milan',
   ]),
   challenger: Object.freeze([

@@ -1960,6 +1960,12 @@ export const UK_PROFILES = {
   olifant_mk1: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_mk1')) },
   olifant_mk1a: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_mk1a')) },
   olifant_mk1b: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_mk1b')) },
+  // release 285: LIW's Mk 1B Optimum prototype, its wedge package on the Mk 1B's hull
+  olifant_mk1b_optimum: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_mk1b_optimum')) },
+  // release 285 (Kevin, 2026-12-14: "make the old mk1 and 1a into other tanks to keep the models"): the Mk 1's and
+  // Mk 1A's round cast builds as the Skokiaan and the Mk 1A (cast turret)
+  skokiaan: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'skokiaan')) },
+  olifant_mk1a_cast: { build: steppedBuilder((P: TankBuilderPort) => centurionUkSteps(P, 'olifant_mk1a_cast')) },
   // FV510 Warrior — photo-class full build (owner order 2026-08-06 "made
   // actual"): published dims 6.34 x 3.03 x 2.80 authored as world coords in
   // fv510Build; the recovered oracle is certified -10.9% short (curve rows

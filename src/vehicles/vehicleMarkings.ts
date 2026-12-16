@@ -455,7 +455,11 @@ export const VEHICLE_MARKING_ANCHORS: Readonly<Record<string, VehicleMarkingAnch
   semel: anchor('turret', 'right', 0.42, 0.49, 0.25, -1),
   olifant_mk1: anchor('turret', 'right', 0.42, 0.49, 0.25, -1),
   olifant_mk1a: anchor('turret', 'right', 0.42, 0.49, 0.25, -1),
+  // release 285: the round cast builds kept
+  skokiaan: anchor('turret', 'right', 0.42, 0.49, 0.25, -1),
+  olifant_mk1a_cast: anchor('turret', 'right', 0.42, 0.49, 0.25, -1),
   olifant_mk1b: anchor('turret', 'right', 0.42, 0.55, 0.25, -1),
+  olifant_mk1b_optimum: anchor('turret', 'right', 0.42, 0.55, 0.25, -1),
   ttd: anchor('turret', 'right', 0.30, 0.62, 0.22, -1),
   ttd_120: anchor('turret', 'right', 0.30, 0.62, 0.22, -1),
   ttd_140: anchor('turret', 'right', 0.30, 0.62, 0.22, -1),

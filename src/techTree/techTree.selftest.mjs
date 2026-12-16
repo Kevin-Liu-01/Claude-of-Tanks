@@ -306,5 +306,8 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // redback-uk-285 (Kevin 2026-12-14): the AS21 Redback CT40 at VI on the UK's Warrior and Ajax line, off the Ajax (was
 // 2b268bf2987a4427).
 // 284 integ: the TTD 120/140 and the Redback CT40 together (was 0a3556506eea3c9e with the TTD pair only).
-assert.equal(digest, '4f8bceb79c6dca82', `tree content changed: re-pin to ${digest} if deliberate`);
+// olifant-redesign-285 (Kevin 2026-12-14): the Olifant Mk 1B Optimum at III off the Mk 1B, the Skokiaan on the Mk 1 and the
+// Mk 1A (cast turret) on the Mk 1A (lane pin 68f69a674933d2e4 alone). 284 integ: with the TTD 120/140 and the Redback CT40
+// (was 4f8bceb79c6dca82).
+assert.equal(digest, '33a2505e535b8ca1', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

@@ -49,6 +49,11 @@ const TIERS: Readonly<Record<string, TreeTier>> = Object.freeze({
   x1_pioneiro: 1, x1a2_carcara: 1,
   // 269: the South Africa tree
   semel: 2, olifant_mk1: 2, olifant_mk1a: 2, olifant_mk1b: 3, ttd: 3, ttd_120: 6, ttd_140: 8,
+  semel: 2, olifant_mk1: 2, olifant_mk1a: 2, olifant_mk1b: 3, ttd: 3,
+  // 285: the Mk 1B Optimum
+  olifant_mk1b_optimum: 3,
+  // 285: the Mk 1's and Mk 1A's round cast builds, at their marks' tier
+  skokiaan: 2, olifant_mk1a_cast: 2,
   // 269: the Australia tree
   leopard_as1: 1, m113a1_fsv: 1, m113a1_mrv: 1, m113a3: 2, m113as4: 3, m1a1_aim_sa_aus: 8, m1a2_sepv3_aus: 9, redback: 6,
   redback_uk_40: 6,

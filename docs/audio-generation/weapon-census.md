@@ -34,7 +34,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | `50/belt` | XM913, Rh 503 (CV90 Mk IV, Griffin, Marder 2) | rifled | long | multi_baffle | belt | autocannon | `ac_50_close` / `ac_50_own` / `ac_50_interior` / `ac_50_far` | 4 |
 | `7.62/belt` | PKT, M240, MG3, FN MAG, L37/L94, Ksp 58, UKM-2000 (roof, loader and remote stations) | rifled | long | flash_hider | belt | autocannon | `mg_rifle_close` / `mg_rifle_own` / `mg_rifle_interior` / `mg_rifle_far` | 142 |
 | `76/unitary_brass` | 76 mm M32 (the M41 Walker Bulldog family) | rifled | long (L/60) | deflector | unitary_brass | manual | `gun_76_close` / `gun_76_own` / `gun_76_interior` / `gun_76_far` | 6 |
-| `84/unitary_brass` | OQF 20-pounder (Centurion 3, Strv 81) | rifled | long (L/66.7) | none | unitary_brass | manual | `gun_84_close` / `gun_84_own` / `gun_84_interior` / `gun_84_far` | 5 |
+| `84/unitary_brass` | OQF 20-pounder (Centurion 3, Strv 81) | rifled | long (L/66.7) | none | unitary_brass | manual | `gun_84_close` / `gun_84_own` / `gun_84_interior` / `gun_84_far` | 6 |
 | `90/unitary_brass` | 90 mm M3A1 and M41 (M46 to M48A3), the Brazilian 90 mm (X1, X1A2, Tamoyo 1) | rifled | long (L/48–L/50) | deflector | unitary_brass | manual | `gun_90_close` / `gun_90_own` / `gun_90_interior` / `gun_90_far` | 6 |
 | `ac130-105/unitary_brass` | 105 mm M102 howitzer (AC-130) | rifled | short (L/32) | none | unitary_brass | gunship | `gunship_howitzer_far` / `gunship_howitzer_own` / `—` / `gunship_howitzer_far` | 1 |
 | `ac130-30/belt` | GAU-23/A 30 mm (AC-130) | rifled | long | multi_baffle | belt | autocannon | `ac_30_close` / `gunship_30mm_own` / `—` / `gunship_30mm_far` | 1 |
@@ -220,7 +220,9 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | Object 695 (`object695`) | 30 mm | `guided/missile`: 9M-695 Tandem, 9M-695 Blast<br>`30/belt`: 30 mm APFSDS-T | manual | no | — |
 | Olifant Mk 1 (`olifant_mk1`) | 84 mm | `84/unitary_brass`: L23A1 APFSDS, L31A7 HESH, L34 WP Smoke | manual | no | 7.62 mm `7.62/belt` |
 | Olifant Mk 1A (`olifant_mk1a`) | 105 mm | `105/unitary_brass`: GT3 APFSDS, L31A7 HESH, L34 WP Smoke | manual | no | 7.62 mm `7.62/belt` |
+| Olifant Mk 1A (cast turret) (`olifant_mk1a_cast`) | 105 mm | `105/unitary_brass`: GT3 APFSDS, L31A7 HESH, L34 WP Smoke | manual | no | 7.62 mm `7.62/belt` |
 | Olifant Mk 1B (`olifant_mk1b`) | 105 mm | `105/unitary_brass`: M1060 APFSDS, M9203 HEAT, M1063 HE | manual | no | 7.62 mm `7.62/belt` |
+| Olifant Mk 1B Optimum (`olifant_mk1b_optimum`) | 105 mm | `105/unitary_brass`: M1060 APFSDS, M9203 HEAT, M1063 HE | manual | no | 7.62 mm `7.62/belt` |
 | Olifant Mk 2 (`olifant_mk2`) | 105 mm | `105/unitary_brass`: M1060 APFSDS, M9203 HEAT, M1063 HE | manual | no | 7.62 mm `7.62/belt` |
 | EE-T1 Osório (105) (`osorio_p1`) | 105 mm | `105/unitary_brass`: M833 APFSDS, M456 HEAT, L35 HESH | manual | yes | 12.7 mm `12.7/belt` |
 | EE-T1 Osório (120) (`osorio_p2`) | 120 mm | `120/combustible`: OFL 120 F1 APFSDS, OECC 120 F1 HEAT, OE 120 F1 HE | manual | yes | 12.7 mm `12.7/belt` |
@@ -243,6 +245,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | Sabra Mk 2 (`sabra_mk2`) | 120 mm | `120/combustible`: M322 APFSDS, M325 HEAT-MP, M339 HE-MP | manual | no | 12.7 mm `12.7/belt` |
 | Semel (`semel`) | 84 mm | `84/unitary_brass`: L23A1 APFSDS, L31A7 HESH, L34 WP Smoke | manual | no | 7.62 mm `7.62/belt` |
 | Sho't Kal (`shot_kal`) | 105 mm | `105/unitary_brass`: L23A1 APFSDS, L31A7 HESH, L34 WP Smoke | manual | no | 12.7 mm `12.7/belt`, 7.62 mm `7.62/belt` |
+| Skokiaan (`skokiaan`) | 84 mm | `84/unitary_brass`: L23A1 APFSDS, L31A7 HESH, L34 WP Smoke | manual | no | 7.62 mm `7.62/belt` |
 | Schützenpanzer Puma (`spz_puma`) | 30 mm | `guided/missile`: Spike LR<br>`30/belt`: MK30 APFSDS-T, KETF ABM | manual | no | — |
 | SPz Wotan (`spz_wotan`) | 30 mm | `guided/missile`: Spike LR2 MELLS<br>`30/belt`: MK30 APFSDS-T S1, KETF ABM S1 | manual | no | — |
 | STB-1 (`stb1`) | 105 mm | `105/unitary_brass`: Type 93 APFSDS, Type 91 HEAT-MP, M393 HEP | manual | no | 12.7 mm `12.7/belt` |

@@ -300,6 +300,9 @@ const laterChannelCounts = {
   ttd_120: 3, ttd_140: 3,
   // 285 (redback-uk-285): the AS21 Redback CT40's three CT40 rounds (APFSDS-T, GPR-PD-T, GPR-AB-T), cannon-only
   redback_uk_40: 3,
+  // 285 (olifant-redesign-285): the Olifant Mk 1B Optimum's three GT-8 rounds, and the Skokiaan and Olifant Mk 1A (cast
+  // turret), the Mk 1's and Mk 1A's round-turret twins, three rounds each as their marks
+  olifant_mk1b_optimum: 3, skokiaan: 3, olifant_mk1a_cast: 3,
 };
 const southAfrica269Channels = ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'ttd'].reduce((n, id) => n + laterChannelCounts[id], 0);
 const australia269Channels = ['m113a1_fsv', 'm113a1_mrv', 'm113as4', 'leopard_as1', 'm1a1_aim_sa_aus', 'm1a2_sepv3_aus', 'redback', 'm113a3']
@@ -384,6 +387,7 @@ assert.deepEqual(arieteC2Rounds.map(round => [round.name, round.type, round.cali
 // records (the Strv 103E, Strv 152 and the 103B's netted twin) are later channels, counted beside the census.
 // south-africa-modern-285: the TTD 120's and TTD 140's three each are later channels the same way.
 // 285 (redback-uk-285): the AS21 Redback CT40's three likewise.
+// 285: olifant-redesign-285's three new records (the Olifant Mk 1B Optimum, the Skokiaan, the Mk 1A (cast turret)) likewise.
 assert.equal(authoredShellChannels - laterChannelCounts.c2_ariete - laterChannelCounts.griffin_viper - ifvBatchChannels - frenchIfvChannels - laterChannelCounts.marder2 - fleetRenewalChannels - nationalChannels - laterChannelCounts.m6_linebacker - laterChannelCounts.type10_dozer - laterChannelCounts.t55a - laterChannelCounts.ztz20 - laterChannelCounts.ztz20_prototype - release263Channels
   - LONGWEI_FAMILY.reduce((n, m) => n + laterChannelCounts[m.id], 0) - pattonM48Channels - centurionFamilyChannels
   - laterChannelCounts.leo1a2a1 - laterChannelCounts.leo2a3_b4 - pt84Channels - release265Channels
@@ -394,7 +398,8 @@ assert.equal(authoredShellChannels - laterChannelCounts.c2_ariete - laterChannel
   - ['object292', 'object477_molot', 'object195', 't14_152'].reduce((n, id) => n + laterChannelCounts[id], 0)
   - ['strv103e', 'strv152', 'strv103b_net'].reduce((n, id) => n + laterChannelCounts[id], 0)
   - ['ttd_120', 'ttd_140'].reduce((n, id) => n + laterChannelCounts[id], 0)
-  - laterChannelCounts.redback_uk_40, 557,
+  - laterChannelCounts.redback_uk_40
+  - ['olifant_mk1b_optimum', 'skokiaan', 'olifant_mk1a_cast'].reduce((n, id) => n + laterChannelCounts[id], 0), 557,
   'all 557 pre-C2 authored channels remain covered separately from its three new channels');
 assert.ok(multiChannelLoadouts > 100,
   `the playable multi-channel fleet is covered (${multiChannelLoadouts})`);
