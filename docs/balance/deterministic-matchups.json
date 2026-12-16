@@ -5774,8 +5774,8 @@
       "id": "puma-tier8-peer",
       "purpose": "Tier IV Puma against a Tier III IFV (no Tier IV IFV duels inside the band)",
       "band": [
-        0.917,
-        0.917
+        1,
+        1
       ],
       "aId": "spz_puma",
       "bId": "bmp3_rok",
@@ -6078,8 +6078,8 @@
       "id": "t15-tier10-ifv-peer",
       "purpose": "Tier X T-15 Armata guided weapons against a Tier X IFV",
       "band": [
-        0.5,
-        0.5
+        0.917,
+        0.917
       ],
       "aId": "t15_armata",
       "bId": "type100",
