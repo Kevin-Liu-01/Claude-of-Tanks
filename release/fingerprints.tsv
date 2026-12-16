@@ -1,136 +1,136 @@
 #schema 1
-comp	world:donors:collision:airfield	ed390356b0de275d
-comp	world:donors:collision:alpine	1cf7af058da5f5f6
-comp	world:donors:collision:autumn	d7634c9b918597de
+comp	world:donors:collision:airfield	d0716dc8c0a42f88
+comp	world:donors:collision:alpine	d73f57c80ce8a139
+comp	world:donors:collision:autumn	c8df68757d531a64
 comp	world:donors:collision:badlands	d54a9063c67942ff
-comp	world:donors:collision:blackglass	9aa12d492eac53ea
-comp	world:donors:collision:caldera	7cb3baf305f7fa95
+comp	world:donors:collision:blackglass	1ce036225219d5db
+comp	world:donors:collision:caldera	97de51de2bd2dd86
 comp	world:donors:collision:cliffbridge	7add553b74d0b8f9
-comp	world:donors:collision:coastal	462075c9d6df5051
+comp	world:donors:collision:coastal	ad07ab24a167cd9b
 comp	world:donors:collision:copper_mesa	e2db32715a1ed2f0
 comp	world:donors:collision:delta	17080907cf7b6038
 comp	world:donors:collision:desert	389ebbfb38c84271
 comp	world:donors:collision:fjord	2a3665a91fd0e6a3
-comp	world:donors:collision:foundry	605e7802640c7ac4
-comp	world:donors:collision:frontier	f717cbffb67846a4
-comp	world:donors:collision:longleaf	222e0a22d22f9dfb
+comp	world:donors:collision:foundry	226b8c215bf1f29b
+comp	world:donors:collision:frontier	66cdf362669d1a73
+comp	world:donors:collision:longleaf	6e996bbc7c4e8de2
 comp	world:donors:collision:mangrove	52b07dc5de87481b
 comp	world:donors:collision:mars	c9cf6224566c920c
-comp	world:donors:collision:monsoon	06a1f818d79ed43e
+comp	world:donors:collision:monsoon	f91153e8f7eb849a
 comp	world:donors:collision:moon	e3b0c44298fc1c14
 comp	world:donors:collision:oasis	1eb99a6cd4d2da51
 comp	world:donors:collision:orchard	7797c02d77188e41
-comp	world:donors:collision:polders	7a12e141706ed6d5
-comp	world:donors:collision:railyard	6a64e6438936a84b
-comp	world:donors:collision:reservoir	6f0d3e9314e6f979
-comp	world:donors:collision:ruinspires	60e11e89b14b6856
-comp	world:donors:collision:saltwind	60e11e89b14b6856
+comp	world:donors:collision:polders	2eadc478fcf343a9
+comp	world:donors:collision:railyard	931de52057d54626
+comp	world:donors:collision:reservoir	4b65e44611e4b4d6
+comp	world:donors:collision:ruinspires	0751c4fd487a79d0
+comp	world:donors:collision:saltwind	0751c4fd487a79d0
 comp	world:donors:collision:skybridge	24168ed83e6e85f6
 comp	world:donors:collision:steppe	2b6393af3c09496b
 comp	world:donors:collision:titan_gorge	ab960c4619768da1
-comp	world:donors:collision:urban	b16990c7849163b2
+comp	world:donors:collision:urban	18bed81aae6eba6c
 comp	world:donors:collision:verdant	b74642c898a46871
 comp	world:donors:collision:whiteout	1e4a9c68d819cf03
-comp	world:donors:collision:winter	2252860467323c8a
-comp	world:donors:deployObjectives:airfield	ed390356b0de275d
-comp	world:donors:deployObjectives:alpine	1cf7af058da5f5f6
-comp	world:donors:deployObjectives:autumn	d7634c9b918597de
+comp	world:donors:collision:winter	a98e6c357630bebf
+comp	world:donors:deployObjectives:airfield	d0716dc8c0a42f88
+comp	world:donors:deployObjectives:alpine	d73f57c80ce8a139
+comp	world:donors:deployObjectives:autumn	c8df68757d531a64
 comp	world:donors:deployObjectives:badlands	d54a9063c67942ff
-comp	world:donors:deployObjectives:blackglass	9aa12d492eac53ea
-comp	world:donors:deployObjectives:caldera	7cb3baf305f7fa95
+comp	world:donors:deployObjectives:blackglass	1ce036225219d5db
+comp	world:donors:deployObjectives:caldera	97de51de2bd2dd86
 comp	world:donors:deployObjectives:cliffbridge	7add553b74d0b8f9
-comp	world:donors:deployObjectives:coastal	462075c9d6df5051
+comp	world:donors:deployObjectives:coastal	ad07ab24a167cd9b
 comp	world:donors:deployObjectives:copper_mesa	e2db32715a1ed2f0
 comp	world:donors:deployObjectives:delta	17080907cf7b6038
 comp	world:donors:deployObjectives:desert	389ebbfb38c84271
 comp	world:donors:deployObjectives:fjord	2a3665a91fd0e6a3
-comp	world:donors:deployObjectives:foundry	605e7802640c7ac4
-comp	world:donors:deployObjectives:frontier	f717cbffb67846a4
-comp	world:donors:deployObjectives:longleaf	222e0a22d22f9dfb
+comp	world:donors:deployObjectives:foundry	226b8c215bf1f29b
+comp	world:donors:deployObjectives:frontier	66cdf362669d1a73
+comp	world:donors:deployObjectives:longleaf	6e996bbc7c4e8de2
 comp	world:donors:deployObjectives:mangrove	52b07dc5de87481b
 comp	world:donors:deployObjectives:mars	c9cf6224566c920c
-comp	world:donors:deployObjectives:monsoon	06a1f818d79ed43e
+comp	world:donors:deployObjectives:monsoon	f91153e8f7eb849a
 comp	world:donors:deployObjectives:moon	e3b0c44298fc1c14
 comp	world:donors:deployObjectives:oasis	1eb99a6cd4d2da51
 comp	world:donors:deployObjectives:orchard	7797c02d77188e41
-comp	world:donors:deployObjectives:polders	7a12e141706ed6d5
-comp	world:donors:deployObjectives:railyard	6a64e6438936a84b
-comp	world:donors:deployObjectives:reservoir	6f0d3e9314e6f979
-comp	world:donors:deployObjectives:ruinspires	60e11e89b14b6856
-comp	world:donors:deployObjectives:saltwind	60e11e89b14b6856
+comp	world:donors:deployObjectives:polders	2eadc478fcf343a9
+comp	world:donors:deployObjectives:railyard	931de52057d54626
+comp	world:donors:deployObjectives:reservoir	4b65e44611e4b4d6
+comp	world:donors:deployObjectives:ruinspires	0751c4fd487a79d0
+comp	world:donors:deployObjectives:saltwind	0751c4fd487a79d0
 comp	world:donors:deployObjectives:skybridge	24168ed83e6e85f6
 comp	world:donors:deployObjectives:steppe	2b6393af3c09496b
 comp	world:donors:deployObjectives:titan_gorge	ab960c4619768da1
-comp	world:donors:deployObjectives:urban	b16990c7849163b2
+comp	world:donors:deployObjectives:urban	18bed81aae6eba6c
 comp	world:donors:deployObjectives:verdant	b74642c898a46871
 comp	world:donors:deployObjectives:whiteout	1e4a9c68d819cf03
-comp	world:donors:deployObjectives:winter	2252860467323c8a
-comp	world:donors:trenches:airfield	ed390356b0de275d
-comp	world:donors:trenches:alpine	1cf7af058da5f5f6
-comp	world:donors:trenches:autumn	d7634c9b918597de
+comp	world:donors:deployObjectives:winter	a98e6c357630bebf
+comp	world:donors:trenches:airfield	d0716dc8c0a42f88
+comp	world:donors:trenches:alpine	d73f57c80ce8a139
+comp	world:donors:trenches:autumn	c8df68757d531a64
 comp	world:donors:trenches:badlands	d54a9063c67942ff
-comp	world:donors:trenches:blackglass	9aa12d492eac53ea
-comp	world:donors:trenches:caldera	7cb3baf305f7fa95
+comp	world:donors:trenches:blackglass	1ce036225219d5db
+comp	world:donors:trenches:caldera	97de51de2bd2dd86
 comp	world:donors:trenches:cliffbridge	7add553b74d0b8f9
-comp	world:donors:trenches:coastal	462075c9d6df5051
+comp	world:donors:trenches:coastal	ad07ab24a167cd9b
 comp	world:donors:trenches:copper_mesa	e2db32715a1ed2f0
 comp	world:donors:trenches:delta	17080907cf7b6038
 comp	world:donors:trenches:desert	389ebbfb38c84271
 comp	world:donors:trenches:fjord	2a3665a91fd0e6a3
-comp	world:donors:trenches:foundry	605e7802640c7ac4
-comp	world:donors:trenches:frontier	f717cbffb67846a4
-comp	world:donors:trenches:longleaf	222e0a22d22f9dfb
+comp	world:donors:trenches:foundry	226b8c215bf1f29b
+comp	world:donors:trenches:frontier	66cdf362669d1a73
+comp	world:donors:trenches:longleaf	6e996bbc7c4e8de2
 comp	world:donors:trenches:mangrove	52b07dc5de87481b
 comp	world:donors:trenches:mars	c9cf6224566c920c
-comp	world:donors:trenches:monsoon	06a1f818d79ed43e
+comp	world:donors:trenches:monsoon	f91153e8f7eb849a
 comp	world:donors:trenches:moon	e3b0c44298fc1c14
 comp	world:donors:trenches:oasis	1eb99a6cd4d2da51
 comp	world:donors:trenches:orchard	7797c02d77188e41
-comp	world:donors:trenches:polders	7a12e141706ed6d5
-comp	world:donors:trenches:railyard	6a64e6438936a84b
-comp	world:donors:trenches:reservoir	6f0d3e9314e6f979
-comp	world:donors:trenches:ruinspires	60e11e89b14b6856
-comp	world:donors:trenches:saltwind	60e11e89b14b6856
+comp	world:donors:trenches:polders	2eadc478fcf343a9
+comp	world:donors:trenches:railyard	931de52057d54626
+comp	world:donors:trenches:reservoir	4b65e44611e4b4d6
+comp	world:donors:trenches:ruinspires	0751c4fd487a79d0
+comp	world:donors:trenches:saltwind	0751c4fd487a79d0
 comp	world:donors:trenches:skybridge	24168ed83e6e85f6
 comp	world:donors:trenches:steppe	2b6393af3c09496b
 comp	world:donors:trenches:titan_gorge	ab960c4619768da1
-comp	world:donors:trenches:urban	b16990c7849163b2
+comp	world:donors:trenches:urban	18bed81aae6eba6c
 comp	world:donors:trenches:verdant	b74642c898a46871
 comp	world:donors:trenches:whiteout	1e4a9c68d819cf03
-comp	world:donors:trenches:winter	2252860467323c8a
-comp	world:donors:wreckPlan:airfield	ed390356b0de275d
-comp	world:donors:wreckPlan:alpine	1cf7af058da5f5f6
-comp	world:donors:wreckPlan:autumn	d7634c9b918597de
+comp	world:donors:trenches:winter	a98e6c357630bebf
+comp	world:donors:wreckPlan:airfield	d0716dc8c0a42f88
+comp	world:donors:wreckPlan:alpine	d73f57c80ce8a139
+comp	world:donors:wreckPlan:autumn	c8df68757d531a64
 comp	world:donors:wreckPlan:badlands	d54a9063c67942ff
-comp	world:donors:wreckPlan:blackglass	9aa12d492eac53ea
-comp	world:donors:wreckPlan:caldera	7cb3baf305f7fa95
+comp	world:donors:wreckPlan:blackglass	1ce036225219d5db
+comp	world:donors:wreckPlan:caldera	97de51de2bd2dd86
 comp	world:donors:wreckPlan:cliffbridge	7add553b74d0b8f9
-comp	world:donors:wreckPlan:coastal	462075c9d6df5051
+comp	world:donors:wreckPlan:coastal	ad07ab24a167cd9b
 comp	world:donors:wreckPlan:copper_mesa	e2db32715a1ed2f0
 comp	world:donors:wreckPlan:delta	17080907cf7b6038
 comp	world:donors:wreckPlan:desert	389ebbfb38c84271
 comp	world:donors:wreckPlan:fjord	2a3665a91fd0e6a3
-comp	world:donors:wreckPlan:foundry	605e7802640c7ac4
-comp	world:donors:wreckPlan:frontier	f717cbffb67846a4
-comp	world:donors:wreckPlan:longleaf	222e0a22d22f9dfb
+comp	world:donors:wreckPlan:foundry	226b8c215bf1f29b
+comp	world:donors:wreckPlan:frontier	66cdf362669d1a73
+comp	world:donors:wreckPlan:longleaf	6e996bbc7c4e8de2
 comp	world:donors:wreckPlan:mangrove	52b07dc5de87481b
 comp	world:donors:wreckPlan:mars	c9cf6224566c920c
-comp	world:donors:wreckPlan:monsoon	06a1f818d79ed43e
+comp	world:donors:wreckPlan:monsoon	f91153e8f7eb849a
 comp	world:donors:wreckPlan:moon	e3b0c44298fc1c14
 comp	world:donors:wreckPlan:oasis	1eb99a6cd4d2da51
 comp	world:donors:wreckPlan:orchard	7797c02d77188e41
-comp	world:donors:wreckPlan:polders	7a12e141706ed6d5
-comp	world:donors:wreckPlan:railyard	6a64e6438936a84b
-comp	world:donors:wreckPlan:reservoir	6f0d3e9314e6f979
-comp	world:donors:wreckPlan:ruinspires	60e11e89b14b6856
-comp	world:donors:wreckPlan:saltwind	60e11e89b14b6856
+comp	world:donors:wreckPlan:polders	2eadc478fcf343a9
+comp	world:donors:wreckPlan:railyard	931de52057d54626
+comp	world:donors:wreckPlan:reservoir	4b65e44611e4b4d6
+comp	world:donors:wreckPlan:ruinspires	0751c4fd487a79d0
+comp	world:donors:wreckPlan:saltwind	0751c4fd487a79d0
 comp	world:donors:wreckPlan:skybridge	24168ed83e6e85f6
 comp	world:donors:wreckPlan:steppe	2b6393af3c09496b
 comp	world:donors:wreckPlan:titan_gorge	ab960c4619768da1
-comp	world:donors:wreckPlan:urban	b16990c7849163b2
+comp	world:donors:wreckPlan:urban	18bed81aae6eba6c
 comp	world:donors:wreckPlan:verdant	b74642c898a46871
 comp	world:donors:wreckPlan:whiteout	1e4a9c68d819cf03
-comp	world:donors:wreckPlan:winter	2252860467323c8a
+comp	world:donors:wreckPlan:winter	a98e6c357630bebf
 comp	world:fleet	4479becbcf29a570
 comp	world:map:collision:airfield	c4e100198c444960
 comp	world:map:collision:alpine	adc802870cbd164f
@@ -273,14 +273,14 @@ file	anatomy	src/vehicles/combatAnatomyCalibrations.ts	b406136800fc6e53
 file	anatomy	src/vehicles/combatAnatomyGroups/abrams.generated.ts	0cbb40972fdecb40
 file	anatomy	src/vehicles/combatAnatomyGroups/abramsSourceX.generated.ts	d91f3d6405fcf260
 file	anatomy	src/vehicles/combatAnatomyGroups/aft10X.generated.ts	393fefe8d2caa215
-file	anatomy	src/vehicles/combatAnatomyGroups/afv.generated.ts	464846450ca112cb
+file	anatomy	src/vehicles/combatAnatomyGroups/afv.generated.ts	1c7c0212b4a45e88
 file	anatomy	src/vehicles/combatAnatomyGroups/ajaxX.generated.ts	de8032285bf557da
 file	anatomy	src/vehicles/combatAnatomyGroups/amx10p.generated.ts	708cd8054f057643
 file	anatomy	src/vehicles/combatAnatomyGroups/amx30X.generated.ts	72e630f7e0bbf33e
 file	anatomy	src/vehicles/combatAnatomyGroups/amx40X.generated.ts	6f63c5ca2f6bde87
 file	anatomy	src/vehicles/combatAnatomyGroups/aresApcX.generated.ts	9f30d1501ffa5472
 file	anatomy	src/vehicles/combatAnatomyGroups/arieteX.generated.ts	b1fedeb356e30051
-file	anatomy	src/vehicles/combatAnatomyGroups/australia.generated.ts	6ab1de8863c2fe2f
+file	anatomy	src/vehicles/combatAnatomyGroups/australia.generated.ts	931506047eb55a7c
 file	anatomy	src/vehicles/combatAnatomyGroups/bmp3mDragun125X.generated.ts	540ed766be71e4d9
 file	anatomy	src/vehicles/combatAnatomyGroups/borsuk.generated.ts	c7715878c07b7e2b
 file	anatomy	src/vehicles/combatAnatomyGroups/brazil.generated.ts	81bc9fd1a8c3aaa2
@@ -294,7 +294,7 @@ file	anatomy	src/vehicles/combatAnatomyGroups/cv90105TmlSourceX.generated.ts	e8a
 file	anatomy	src/vehicles/combatAnatomyGroups/cv9040CSourceX.generated.ts	b34627c29f4f8f06
 file	anatomy	src/vehicles/combatAnatomyGroups/cv90MkivSourceX.generated.ts	4d2afe51a45289ac
 file	anatomy	src/vehicles/combatAnatomyGroups/dardo.generated.ts	1a42f2af6499ddd4
-file	anatomy	src/vehicles/combatAnatomyGroups/denmark.generated.ts	dad5d4eee2c564b3
+file	anatomy	src/vehicles/combatAnatomyGroups/denmark.generated.ts	13c42377cb7ce7e0
 file	anatomy	src/vehicles/combatAnatomyGroups/franceCore.generated.ts	264076496da377a3
 file	anatomy	src/vehicles/combatAnatomyGroups/fv510MilanX.generated.ts	43221d46dbe3736e
 file	anatomy	src/vehicles/combatAnatomyGroups/gepard.generated.ts	7e055e3cdd7da220
@@ -383,7 +383,7 @@ file	controls	src/vehicles/inertDrawnWeapons.generated.ts	38b586123e4eb814
 file	crewSeats	src/vehicles/crewSeatGroups/abrams.generated.ts	9ddfc6f1e27f8f6a
 file	crewSeats	src/vehicles/crewSeatGroups/abramsSourceX.generated.ts	d13bdfd427845ab2
 file	crewSeats	src/vehicles/crewSeatGroups/aft10X.generated.ts	d21882ffefaf8e8a
-file	crewSeats	src/vehicles/crewSeatGroups/afv.generated.ts	d1e810330100895f
+file	crewSeats	src/vehicles/crewSeatGroups/afv.generated.ts	d7eb3d0958c50456
 file	crewSeats	src/vehicles/crewSeatGroups/ajaxX.generated.ts	7420c35457971ab4
 file	crewSeats	src/vehicles/crewSeatGroups/amx10p.generated.ts	a6eb4fb44b46561a
 file	crewSeats	src/vehicles/crewSeatGroups/amx30X.generated.ts	8d08b12e0f1d400b
@@ -489,7 +489,7 @@ file	fills	docs/geometry-gate/moving-clearance-air.json	6a10a067f51d826d
 file	fills	src/vehicles/interiorFillGroups/abrams.generated.ts	0e220cf9c2a241d6
 file	fills	src/vehicles/interiorFillGroups/abramsSourceX.generated.ts	28b45f23bc97d26e
 file	fills	src/vehicles/interiorFillGroups/aft10X.generated.ts	212b84f330e23005
-file	fills	src/vehicles/interiorFillGroups/afv.generated.ts	3cbe5e99a77dee42
+file	fills	src/vehicles/interiorFillGroups/afv.generated.ts	b0f75b0ceaa1add9
 file	fills	src/vehicles/interiorFillGroups/ajaxX.generated.ts	fe45b87a79dc8952
 file	fills	src/vehicles/interiorFillGroups/amx10p.generated.ts	5df0284c8601166a
 file	fills	src/vehicles/interiorFillGroups/amx30X.generated.ts	5a06e1c0a2026e2a
@@ -589,7 +589,7 @@ file	fills	src/vehicles/interiorFillGroups/uk.generated.ts	6c6da3eadd793dda
 file	fills	src/vehicles/interiorFillGroups/ukraine.generated.ts	669e21e8c886327b
 file	fills	src/vehicles/interiorFillGroups/xk2.generated.ts	da25da277e24a90e
 file	fills	src/vehicles/interiorFillLoaders.generated.ts	544879f1d8fada8d
-file	gunLines	docs/geometry-gate/gun-junction.json	58e4cf3072db0b58
+file	gunLines	docs/geometry-gate/gun-junction.json	3f6e77a67b88f5d8
 file	icons	public/icons/tank-assets/index.json	46881c9fd0046165
 file	icons	public/icons/tank-assets/tanks/abramsx.json	574bfdd67f9fecd8
 file	icons	public/icons/tank-assets/tanks/aft10.json	c6a6739cb2609530
@@ -794,7 +794,7 @@ file	icons	public/icons/tank-assets/tanks/sabra_mk2.json	0a7a782cedf0c59b
 file	icons	public/icons/tank-assets/tanks/semel.json	b17ae26b9b39135e
 file	icons	public/icons/tank-assets/tanks/shot_kal.json	0f7d2f19731b3ad9
 file	icons	public/icons/tank-assets/tanks/skokiaan.json	f4e7196954d62c73
-file	icons	public/icons/tank-assets/tanks/spz_puma.json	d8c7b1d21a1bd5b3
+file	icons	public/icons/tank-assets/tanks/spz_puma.json	0b0e41f57256f734
 file	icons	public/icons/tank-assets/tanks/spz_wotan.json	d2bab4f6784dbf4e
 file	icons	public/icons/tank-assets/tanks/stb1.json	5c6e1c636e5659a9
 file	icons	public/icons/tank-assets/tanks/strv103a.json	0abe5cc2d539e495
@@ -916,7 +916,7 @@ file	icons	public/icons/tank-assets/tanks/ztz99_longwei.json	a9fa8f27b6489ea0
 file	icons	public/icons/tank-assets/tanks/ztz99a.json	6a55fa6f02fae47a
 file	icons	public/icons/tank-assets/tanks/ztz99a2.json	7f0a1e6a4be92128
 file	icons	public/icons/tank-assets/tanks/ztz99a2_qinglong.json	4e79f9e1b2c909e7
-file	ledger	docs/references/fleet-geometry-ledger.json	80b9fcb9884dd0fa
+file	ledger	docs/references/fleet-geometry-ledger.json	2868f688cd408869
 file	marking	src/vehicles/vehicleMarkingSeatGroups/abrams.generated.ts	dd70ca786b3760bd
 file	marking	src/vehicles/vehicleMarkingSeatGroups/abramsSourceX.generated.ts	c034474e2257995a
 file	marking	src/vehicles/vehicleMarkingSeatGroups/aft10X.generated.ts	8af5ac48678898bc
@@ -1022,10 +1022,10 @@ file	marking	src/vehicles/vehicleMarkingSeatGroups/xk2.generated.ts	7fb0d925d0c8
 file	marking	src/vehicles/vehicleMarkingSeatLoaders.generated.ts	19a45d8f2ab81b5b
 file	marking	src/vehicles/vehicleMarkingSeats.generated.ts	a0ea75b2db4a1da6
 file	ridingParts	src/vehicles/ridingPartsManifest.generated.ts	50bfe63149c0efc0
-file	roofPockets	docs/geometry-gate/roof-pockets.json	6f7963110da4eb34
-file	seats	src/sim/missionAttachmentSeats.generated.ts	20775d33fb354b71
+file	roofPockets	docs/geometry-gate/roof-pockets.json	18ac99f9e0f8fba2
+file	seats	src/sim/missionAttachmentSeats.generated.ts	b7b3bab26718c341
 file	seats	src/sim/missionDockSeats.generated.ts	debb8e5142fd595e
-file	spareTrack	docs/geometry-gate/spare-track.json	892d5cff8f7e2270
+file	spareTrack	docs/geometry-gate/spare-track.json	cfc72cef5e42b21c
 file	spareTrack	src/vehicles/spareTrackSeatPlan.ts	c8bf432058206479
 file	trenches	server/world-collision-manifests/index.json	e99d9787f5614b85
 file	wreckPlan	src/world/maps/wreckBakeFacts/index.ts	missing
@@ -1033,7 +1033,7 @@ file	wreckPlan	src/world/maps/wreckBakePlan.ts	57e3f04eec042e38
 group	abrams	0cc940e593ad3d67
 group	abramsSourceX	e9443aa703394da3
 group	aft10X	36310104c4e959f7
-group	afv	5672f0e3af9058cb
+group	afv	5b3cbdcaaa375a71
 group	ajaxX	6131c87709c109bc
 group	amx10p	a48d74f86d836f73
 group	amx30X	a28fccd0d5c7166e
@@ -1335,7 +1335,7 @@ key	anatomy	sabra_mk2	4626ce46aebfed70	f9d9f6f67b4a4c63
 key	anatomy	semel	1591bc723fe4dd03	0fb317147cacfced
 key	anatomy	shot_kal	4ac723d8845ebe8a	4be10f3e8884ff1a
 key	anatomy	skokiaan	8494027648e1279d	8dee3da3a254ee8f
-key	anatomy	spz_puma	234163c395df9bdb	1001fc2eb6923bb3
+key	anatomy	spz_puma	d68584e1771f10a5	c99dd0af9f088899
 key	anatomy	spz_wotan	7a790095aec97ced	9c97b9cae9f78389
 key	anatomy	stb1	531d5a29b760b366	ddb54d966e38c234
 key	anatomy	strv103a	ed5036f49aa370b2	c0e084b69c4e88d9
@@ -1660,7 +1660,7 @@ key	centering	sabra_mk2	2a94095f0b007b57	6a86eaea54394b77
 key	centering	semel	bdef6b4294f496e8	5f2ba29cd7cd080d
 key	centering	shot_kal	890e284bab0416c7	7084b8ee3c6ed3f1
 key	centering	skokiaan	809336586d2c3a64	6dc935f760786b45
-key	centering	spz_puma	7fbf9469d42abdd5	1bb229266f9b4519
+key	centering	spz_puma	bc2f33bd55fa39e9	1bb229266f9b4519
 key	centering	spz_wotan	7625a99b355a11c3	84f36b24fb140a09
 key	centering	stb1	f64e8d4a52fe20a9	46a522462b4a4c51
 key	centering	strv103a	365d3b4a455ecd2d	9db8932cbcef2528
@@ -1783,8 +1783,8 @@ key	centering	ztz99a	2a1e9538d23fe7d6	2219e7783684c7c6
 key	centering	ztz99a2	f416839d899976ce	40cc1b30e1cabe9d
 key	centering	ztz99a2_qinglong	ba7d9b4f31379a06	688fed60e82616fd
 key	collision	airfield	01f18fc2fa16c76e	0c7a8f76873d1575
-key	collision	alpine	eccf67f249ed313c	b9af18b2b5322ae3
-key	collision	autumn	70a231c44b92727e	2f46587bd23d2bbf
+key	collision	alpine	6ad8683375a067e2	77120c9363791c39
+key	collision	autumn	99de74641bcbde67	3bb5206228ec9898
 key	collision	badlands	8aafc3c59826250a	b6604e0ee5666a7c
 key	collision	blackglass	86f9507b46e0c301	b539c648556383bb
 key	collision	caldera	f41d6fd37d3e0947	fe0aed713950689b
@@ -1803,7 +1803,7 @@ key	collision	monsoon	18ac52a7aeaf6784	7f4ee8c2eedf041b
 key	collision	moon	b34f600ccae0d838	b66b962d4b06f1f4
 key	collision	oasis	e46d214ecaa88622	dd078777ba59a214
 key	collision	orchard	481c04278610d405	76fa4bdec2770439
-key	collision	polders	ce957a8f9223a579	9143f7675ef7bf3d
+key	collision	polders	69783fcceaf28579	bf828782aec792e0
 key	collision	railyard	9bf12cb68aa40f9e	88eb64142878d40c
 key	collision	reservoir	97905d8fb6bc7984	7389966b78e1d3cd
 key	collision	ruinspires	99b0d4a359340074	90b36440a10dffce
@@ -2018,7 +2018,7 @@ key	controls	sabra_mk2	d534ce681cae0801	af519daac89edcd0
 key	controls	semel	acab91de1fdaa56d	7a138a8ac670d4fd
 key	controls	shot_kal	abb5f23444bf747c	95d97c972d1d78a3
 key	controls	skokiaan	b401aeab9ec5c0e9	a5fdaf4a64cc1f92
-key	controls	spz_puma	89dee529f6040623	c0a629fb3511d620
+key	controls	spz_puma	b73517e00cdf1926	c0a629fb3511d620
 key	controls	spz_wotan	46e46882142b3ccd	47dcb3fdb26d3c12
 key	controls	stb1	da93c8fc69a52960	a3653f2a52638d81
 key	controls	strv103a	0422fd604faa609a	da377e0e9daddb86
@@ -2343,7 +2343,7 @@ key	crewSeats	sabra_mk2	ff900461ced0a125	027ea28ee688ae5d
 key	crewSeats	semel	6e8b42de4fb8b92b	576b0d55848462bc
 key	crewSeats	shot_kal	7b9d510bea98c7ab	576b0d55848462bc
 key	crewSeats	skokiaan	58eb8efbf2f0289a	6ab7a651cefc6ab8
-key	crewSeats	spz_puma	aea4a98cdeb443ea	459b3c2e89292d2b
+key	crewSeats	spz_puma	6bbc4154f14ca71c	84b02a3fcfb576fb
 key	crewSeats	spz_wotan	b5facb0b5bbf9a92	e5c26a781a477f57
 key	crewSeats	stb1	1d71e6437e603348	f6b34f0fb2e81dde
 key	crewSeats	strv103a	dbf12b168a462d47	313d4959a01173f0
@@ -2466,8 +2466,8 @@ key	crewSeats	ztz99a	c7452cfc94684567	b60c8602fee81f83
 key	crewSeats	ztz99a2	a84801186221f09d	913ca84eaf5f94ac
 key	crewSeats	ztz99a2_qinglong	f687228682e57c21	c02719d48dcee952
 key	deployObjectives	airfield	da20362f3ac2348e	89748a034d701105
-key	deployObjectives	alpine	303e49f6ae83c75d	3a13c699c7aeb10e
-key	deployObjectives	autumn	2820852cb8a2504b	4a2cfdc9fd894c2c
+key	deployObjectives	alpine	80739a0f9697a4f4	3a13c699c7aeb10e
+key	deployObjectives	autumn	1e7417fb67c0bbd5	4a2cfdc9fd894c2c
 key	deployObjectives	badlands	9eb1a7bcfe035411	fc10c7e1bf994eb6
 key	deployObjectives	blackglass	25fb720564cfe3b2	05713c3cd4d16686
 key	deployObjectives	caldera	680d19169050c55c	3254662e50e6f46e
@@ -2486,7 +2486,7 @@ key	deployObjectives	monsoon	483d20eda0b72774	68d9c4c246736d45
 key	deployObjectives	moon	6528bb41a09780d9	eb0057d0d2234295
 key	deployObjectives	oasis	6a5dcc35952c01ea	dbc268d0942d5235
 key	deployObjectives	orchard	4a4db52ef192b098	69aff614097dd7d0
-key	deployObjectives	polders	f36d94da49ef7ee0	f97601763224d0d0
+key	deployObjectives	polders	a4d7139084bc2a20	f97601763224d0d0
 key	deployObjectives	railyard	95a5ae5a89399286	0df0683d36c914d9
 key	deployObjectives	reservoir	5807c0e1568c3038	2ca767aa1cb1a5e6
 key	deployObjectives	ruinspires	bdb574d30f318c74	ac4c628e33d73bd6
@@ -2701,7 +2701,7 @@ key	fills	sabra_mk2	322410e3495566fc	fcc987f928a2d8a0
 key	fills	semel	36391635a16d64bd	5b027bcbdfb1ccfd
 key	fills	shot_kal	61de7fa7ac6b903d	7970cc06e3b3e1ea
 key	fills	skokiaan	daf01a33bb6d9e4b	eb72ff2bba5909fe
-key	fills	spz_puma	8a6096367f6a93fa	3a0ded47b6e0762f
+key	fills	spz_puma	b7f79fb11ebe7bcc	e244a6cf0ae5978e
 key	fills	spz_wotan	14f5a51ed85563a2	5938655d7045cd3d
 key	fills	stb1	83a90d5b44dec886	2ba4c683667e3def
 key	fills	strv103a	fd73e759dce554d9	164d4b6861be7023
@@ -3026,7 +3026,7 @@ key	gunLines	sabra_mk2	25580818319c3393	4602d1e6af7091b1
 key	gunLines	semel	c53d068c158baed6	a00412593cfe3902
 key	gunLines	shot_kal	1e5a8f4760fa4c9b	5584fc2ce29e58ef
 key	gunLines	skokiaan	013cf0bed1963bed	1cb0f6e68b526757
-key	gunLines	spz_puma	387dda07d3e14212	b2b15cefd2559d35
+key	gunLines	spz_puma	197e9749372c6300	4dad9dd54bbffebb
 key	gunLines	spz_wotan	cb81c9424b9214ab	def5ea623a16ecc4
 key	gunLines	stb1	a6186488b2c1f7aa	a125aaad750a8a20
 key	gunLines	strv103a	fd0811652718bd2b	9eed0c15b94d44c6
@@ -3351,7 +3351,7 @@ key	icons	sabra_mk2	98fed52d874d6152	055e3c8c8447a81b
 key	icons	semel	0a6b87d427e63ba3	858e486167819add
 key	icons	shot_kal	657c5d03b314dc56	ccc407f607d2db18
 key	icons	skokiaan	1eaa5c12bce15521	e07272575ca4864b
-key	icons	spz_puma	40c3f370bb4ad6df	77f3fb2b8cd34f92
+key	icons	spz_puma	1957aef446abf1cb	d116e3075c7712e7
 key	icons	spz_wotan	5d71003a85f042a0	3adadb1f40ff2ad5
 key	icons	stb1	b651d1735bcef1b4	2f76269779c06403
 key	icons	strv103a	7ed6476948026d26	7366b2a56416e3f4
@@ -3676,7 +3676,7 @@ key	ledger	sabra_mk2	068a3a2ca4dc0794	4d1634f3a15b0407
 key	ledger	semel	3b821ff82b259fbf	6647bbecd525b8d3
 key	ledger	shot_kal	257b84579d122c66	ea87f74952d8517b
 key	ledger	skokiaan	1924726048d49377	cdd30809dc248be3
-key	ledger	spz_puma	730ce4c8ff419fed	8de93ebe18a3d7d6
+key	ledger	spz_puma	0c631b327d441eeb	8b72766d677a0130
 key	ledger	spz_wotan	b260501f245120ae	2dad57ffbd13af63
 key	ledger	stb1	d72e9c0e1605cb56	a72536bb51d0bc93
 key	ledger	strv103a	a2c58e99e31c300b	47926b94570066d9
@@ -4001,7 +4001,7 @@ key	marking	sabra_mk2	d89f6c3a8d593ccb	e25d95c2ee5586e4
 key	marking	semel	77bea2515d9c384b	a71e0ee0b95c0e4d
 key	marking	shot_kal	01082ca0f89745a3	2d3ba34a4e797f25
 key	marking	skokiaan	3c32b58f6c48600a	47f0dc97cfcdfa77
-key	marking	spz_puma	61fcdbea2fda0794	2730cd8d884a9cd7
+key	marking	spz_puma	bfb41fdea5c82db5	2730cd8d884a9cd7
 key	marking	spz_wotan	425694d9311d4c44	9e7d210deeeef64f
 key	marking	stb1	2e67febc232608ab	41f0f0535b5bce5f
 key	marking	strv103a	b1bec1b4b81f13b6	8ad71db2e33b9996
@@ -4326,7 +4326,7 @@ key	ridingParts	sabra_mk2	c61e96fbb9c39343	27bb0b3d16a055ed
 key	ridingParts	semel	fb7b352f08e07b43	781f91672158cb2b
 key	ridingParts	shot_kal	28365c331baedd26	843cb4b0ea3cc609
 key	ridingParts	skokiaan	a4d9fd3e248ebd09	781f91672158cb2b
-key	ridingParts	spz_puma	9498cd59d5f0691b	a0a3cbd38955181d
+key	ridingParts	spz_puma	07d488ee0750a86e	a0a3cbd38955181d
 key	ridingParts	spz_wotan	98ac38e6aea5b76e	a0a3cbd38955181d
 key	ridingParts	stb1	a347e8970c58dba6	2230a01cc4e3681a
 key	ridingParts	strv103a	4bc424bc5a1c01ab	389b2863a317297f
@@ -4651,7 +4651,7 @@ key	roofPockets	sabra_mk2	01f3f8a9a26900d9	d2b08927de9e763a
 key	roofPockets	semel	0ffa6497e0adbba1	1da1bcf2f422327f
 key	roofPockets	shot_kal	d8579d23b08abb4b	d1d9afd8cdfbc4cc
 key	roofPockets	skokiaan	52f359ebfa317087	ae3e151b4923714d
-key	roofPockets	spz_puma	fb0c1d142f86ee85	69b874793751b485
+key	roofPockets	spz_puma	441055b4f661f283	825c86d8011dfb63
 key	roofPockets	spz_wotan	6adbd3fbe4bb5ae8	4b3b754a8e6843a0
 key	roofPockets	stb1	3a787053f2e38bfc	7168b4c807ec3b84
 key	roofPockets	strv103a	ab774356b4738373	e72de527f9136947
@@ -4976,7 +4976,7 @@ key	seats	sabra_mk2	45708a834ac553b5	b89d8bea03d9b121
 key	seats	semel	f81d0f610b393afa	625a27ae752bcb62
 key	seats	shot_kal	1d3585a327ca2474	5437bda162584fbf
 key	seats	skokiaan	5a0561a6ed6c8d4e	da1df09c22270949
-key	seats	spz_puma	fd40b7750384ec8e	078b8e5a07589539
+key	seats	spz_puma	b89fa90383bc155a	756733a5e0505192
 key	seats	spz_wotan	be4d8807377e2e87	950b5260e4112fe0
 key	seats	stb1	6ca482f0e1afa517	0aa3f7693e0b1b44
 key	seats	strv103a	7f0114500f939008	7b9644418e046097
@@ -5301,7 +5301,7 @@ key	spareTrack	sabra_mk2	6343b6a06a8e5b34	368f393ebdafbb4b
 key	spareTrack	semel	16a9361cbc1f27cb	04ed4e625cdb5f58
 key	spareTrack	shot_kal	f773574903905604	b79f49f0d848148b
 key	spareTrack	skokiaan	ad34d1a9fc2d4ac5	296025224d25c08f
-key	spareTrack	spz_puma	3729c73f7b8f9d5c	ebbc2bb22fc51aa5
+key	spareTrack	spz_puma	12b033d69a1ac8b5	356bb531420aa233
 key	spareTrack	spz_wotan	8021283ad7206ef2	37685553d4c31410
 key	spareTrack	stb1	fb5420aaf0e46ec1	5cc63563465bd093
 key	spareTrack	strv103a	02079a95599fe57f	9a3e9cd03879f856
@@ -5424,8 +5424,8 @@ key	spareTrack	ztz99a	4be72f6e2395e559	a5f1beec9062b44a
 key	spareTrack	ztz99a2	16ca6277f0dce8f1	25334ef7bdaaf144
 key	spareTrack	ztz99a2_qinglong	7574c8e4b72b597e	4657032daefef025
 key	trenches	airfield	cc0a1b5f4f8004f5	533c989b6637b690
-key	trenches	alpine	99bfce75a6d0e355	391845e904df724a
-key	trenches	autumn	9be8d80869f7eeca	9c9853c4e6cdb8b1
+key	trenches	alpine	f3b69fe9826ecb02	6c456a4e8f90b7a3
+key	trenches	autumn	da1c87d3a904897f	687bb4b48198dded
 key	trenches	badlands	6d1b668e36e5e6a6	9f02e8428f80d9bb
 key	trenches	blackglass	cd1afaac066d8011	ecb4fdb9e922a0ae
 key	trenches	caldera	af0649526d44cad1	5961e7ee0870ac5f
@@ -5444,7 +5444,7 @@ key	trenches	monsoon	15467759af748a1c	eb2bfb9adece3031
 key	trenches	moon	f4e7523b4cc52371	c0a3d95b41b50656
 key	trenches	oasis	49f2634c6a255f75	807cbc1b26e9becc
 key	trenches	orchard	d863bcda8dbea27e	4aa1d6bbd32404a0
-key	trenches	polders	a7395a1676380b56	7c087f1f377d04ea
+key	trenches	polders	0ac3cde1d6f18710	91043960315acdfa
 key	trenches	railyard	9b67d13676640903	7d97f6ff79c150ca
 key	trenches	reservoir	818bcfdf789948a9	54beef4e25b1a0fa
 key	trenches	ruinspires	18bd69a689d8410c	d703829a4fd4a826
@@ -5457,8 +5457,8 @@ key	trenches	verdant	efffcd2f58539ede	aa3055abf9b0262a
 key	trenches	whiteout	68e6503cf5f60aec	485ed3319f2e4dda
 key	trenches	winter	759a726fc44f7359	9c2e7bb984ece737
 key	wreckPlan	airfield	ac6cc499c53ec11e	899ff45063b4544c
-key	wreckPlan	alpine	608967839d1fd60e	17d7ac50d0551188
-key	wreckPlan	autumn	1cb5dbaf4f1a9191	67aaf5b9f0214389
+key	wreckPlan	alpine	f25b5ee4778ed2a7	17d7ac50d0551188
+key	wreckPlan	autumn	237dd04d2522f14b	67aaf5b9f0214389
 key	wreckPlan	badlands	3a527345ebe15d69	6bcc0ce50de25ac4
 key	wreckPlan	blackglass	18c805634e147d58	db65887cd1d3d0e2
 key	wreckPlan	caldera	f68ea6bee93c11fb	0b7a7ca2b0171a8d
@@ -5477,7 +5477,7 @@ key	wreckPlan	monsoon	29082af2c217cf4a	445133d941297455
 key	wreckPlan	moon	fffa4591e09a105b	19f700552e567e8f
 key	wreckPlan	oasis	b045b4c8bf4b1430	cea263596dabdc0a
 key	wreckPlan	orchard	9f46803eaa52cc26	4289b0100d2b581a
-key	wreckPlan	polders	3cd4152cc8fda0d2	4137c19c8a6504fa
+key	wreckPlan	polders	46978d64897378d3	4137c19c8a6504fa
 key	wreckPlan	railyard	db6fa9393f73acb2	1187ceca337bfb18
 key	wreckPlan	reservoir	8cfbcd5877edae33	84648362fb4dfba4
 key	wreckPlan	ruinspires	ca1a3cf5ddc98586	ebacf1d2e6c6f845
@@ -6121,7 +6121,7 @@ row	combatAnatomy	centurion13	3107441b95ef1a94
 row	combatAnatomy	centurion3	8d4b8d25cd362ac8
 row	combatAnatomy	centurion5_1_aus	475c2245ba4413f2
 row	combatAnatomy	centurion5_2	b4e32acd76ea1e5c
-row	combatAnatomy	centurion5_2dk	bee16c0ca2e575bf
+row	combatAnatomy	centurion5_2dk	32bfcf37dd320327
 row	combatAnatomy	centurion5_avre	49b8a0b4d7a77bff
 row	combatAnatomy	challenger1_mk1	762f91638d8a8ad3
 row	combatAnatomy	challenger1_mk2	762f91638d8a8ad3
@@ -6198,7 +6198,7 @@ row	combatAnatomy	leo2a6m	239bfefcdd5dee36
 row	combatAnatomy	leo2a7dk	dcd5c8fb4b63b364
 row	combatAnatomy	leo2a7v	7d2a8343b907282e
 row	combatAnatomy	leopard2_proto	46838cd982cf0a2c
-row	combatAnatomy	leopard_as1	b84c496cd46d572c
+row	combatAnatomy	leopard_as1	a371319f6e48f6d6
 row	combatAnatomy	lrmv_lynx	3c36ff90bc90d0d8
 row	combatAnatomy	lvkv9040	3c36ddd71bf97fee
 row	combatAnatomy	m113a1_fsv	f20efd96aa288d9b
@@ -6291,7 +6291,7 @@ row	combatAnatomy	sabra_mk2	36838495c738f80a
 row	combatAnatomy	semel	85f90f147a920a69
 row	combatAnatomy	shot_kal	ef77807d42f40e97
 row	combatAnatomy	skokiaan	1d5c9865a481e204
-row	combatAnatomy	spz_puma	0bf6983d2ef1f13a
+row	combatAnatomy	spz_puma	fafad16815ad57a1
 row	combatAnatomy	spz_wotan	27cc0663a7c0b066
 row	combatAnatomy	stb1	717d3e187df243e5
 row	combatAnatomy	strv103a	868e544b40857c8b
@@ -6446,7 +6446,7 @@ row	combatAnatomy!omit=eraPlates,plateFits	centurion13	a65dbcf85028978d
 row	combatAnatomy!omit=eraPlates,plateFits	centurion3	a5a4417e96a3b295
 row	combatAnatomy!omit=eraPlates,plateFits	centurion5_1_aus	a81c17fcdf793218
 row	combatAnatomy!omit=eraPlates,plateFits	centurion5_2	963300a386885521
-row	combatAnatomy!omit=eraPlates,plateFits	centurion5_2dk	693d96b8dcdeae9a
+row	combatAnatomy!omit=eraPlates,plateFits	centurion5_2dk	a89489ae23878733
 row	combatAnatomy!omit=eraPlates,plateFits	centurion5_avre	b66207311d527ac1
 row	combatAnatomy!omit=eraPlates,plateFits	challenger1_mk1	1871d75f03d25db6
 row	combatAnatomy!omit=eraPlates,plateFits	challenger1_mk2	1871d75f03d25db6
@@ -6523,7 +6523,7 @@ row	combatAnatomy!omit=eraPlates,plateFits	leo2a6m	c90178973760ed35
 row	combatAnatomy!omit=eraPlates,plateFits	leo2a7dk	a4b4245b1c4bcf80
 row	combatAnatomy!omit=eraPlates,plateFits	leo2a7v	59f75c727d5d513b
 row	combatAnatomy!omit=eraPlates,plateFits	leopard2_proto	adfa7ab122c035af
-row	combatAnatomy!omit=eraPlates,plateFits	leopard_as1	989c4cf99fe9c765
+row	combatAnatomy!omit=eraPlates,plateFits	leopard_as1	271c0816742f2c3a
 row	combatAnatomy!omit=eraPlates,plateFits	lrmv_lynx	1c87e843f0d1d7ba
 row	combatAnatomy!omit=eraPlates,plateFits	lvkv9040	29afc7b3828eb13e
 row	combatAnatomy!omit=eraPlates,plateFits	m113a1_fsv	c5e97cced8970bb5
@@ -6616,7 +6616,7 @@ row	combatAnatomy!omit=eraPlates,plateFits	sabra_mk2	921f08790e27319a
 row	combatAnatomy!omit=eraPlates,plateFits	semel	c37949f941576814
 row	combatAnatomy!omit=eraPlates,plateFits	shot_kal	ed90b1b603a527e0
 row	combatAnatomy!omit=eraPlates,plateFits	skokiaan	00e70e11b1540ac7
-row	combatAnatomy!omit=eraPlates,plateFits	spz_puma	1d7a8b66d91eb56b
+row	combatAnatomy!omit=eraPlates,plateFits	spz_puma	92f5dcfbcb92c24d
 row	combatAnatomy!omit=eraPlates,plateFits	spz_wotan	6ef9ba5622659ac3
 row	combatAnatomy!omit=eraPlates,plateFits	stb1	2455e1ed1fd37b19
 row	combatAnatomy!omit=eraPlates,plateFits	strv103a	91c4f59d8849f63f
@@ -6941,7 +6941,7 @@ row	crewSeats	sabra_mk2	1682e1f1500876e4
 row	crewSeats	semel	afc886d5c136ab76
 row	crewSeats	shot_kal	afc886d5c136ab76
 row	crewSeats	skokiaan	12fa7e5510580074
-row	crewSeats	spz_puma	97b4a5f406fbf5d2
+row	crewSeats	spz_puma	cbdd2a0c93d9228d
 row	crewSeats	spz_wotan	31c65ee24b8e62af
 row	crewSeats	stb1	b5bf83018bf0a196
 row	crewSeats	strv103a	9660391c531b2ca8
@@ -7591,7 +7591,7 @@ row	geometryLedger	sabra_mk2	dbb3857f9b5481c7
 row	geometryLedger	semel	41acc856761e788d
 row	geometryLedger	shot_kal	53399f85b4cad49e
 row	geometryLedger	skokiaan	11de2a31f81e4572
-row	geometryLedger	spz_puma	02f48496c786ad4b
+row	geometryLedger	spz_puma	9460d9f8eb0b18c0
 row	geometryLedger	spz_wotan	ab46b8504b65df4b
 row	geometryLedger	stb1	5cac22f41cd7070d
 row	geometryLedger	strv103a	8ca5f86e2d027092
@@ -7916,7 +7916,7 @@ row	gunJunction	sabra_mk2	6c5aa80d38b5dcb2
 row	gunJunction	semel	420a79602140d756
 row	gunJunction	shot_kal	695930c5bd5cee5d
 row	gunJunction	skokiaan	a3ee4407e0060880
-row	gunJunction	spz_puma	511ed4696f6f674f
+row	gunJunction	spz_puma	49daca54cfd9eed2
 row	gunJunction	spz_wotan	afd37e5e99101921
 row	gunJunction	stb1	a22add25c5336c05
 row	gunJunction	strv103a	c70371f94331deec
@@ -8241,7 +8241,7 @@ row	interiorFills	sabra_mk2	bbfd4a4a7e15cb29
 row	interiorFills	semel	3720f3ee9afe0009
 row	interiorFills	shot_kal	31eee1571586bc0d
 row	interiorFills	skokiaan	80ea0f2395b7251e
-row	interiorFills	spz_puma	4a84a0d75c8741a8
+row	interiorFills	spz_puma	50e6f2655c5dedb8
 row	interiorFills	spz_wotan	cd58b86ff2641ab4
 row	interiorFills	stb1	d452c541987f53ea
 row	interiorFills	strv103a	103446828355f7ae
@@ -8890,7 +8890,7 @@ row	missionAttachmentSeats	sabra_mk2	c4c1cbf03c4d031a
 row	missionAttachmentSeats	semel	ea13da9326f4e884
 row	missionAttachmentSeats	shot_kal	cfe5bb12bed05479
 row	missionAttachmentSeats	skokiaan	cee23f9ba50fd23a
-row	missionAttachmentSeats	spz_puma	b94fbb450a03f89d
+row	missionAttachmentSeats	spz_puma	a348a0ca9b84c1bc
 row	missionAttachmentSeats	spz_wotan	0b4911dd2fe1ffdc
 row	missionAttachmentSeats	stb1	cf470057ae80ed35
 row	missionAttachmentSeats	strv103a	6bbca782abcb18a6
@@ -10377,7 +10377,7 @@ row	roofPockets	sabra_mk2	d342554de96f855b
 row	roofPockets	semel	1770eabb3ebdb633
 row	roofPockets	shot_kal	e54c4ec60f3adb0c
 row	roofPockets	skokiaan	d4337c9f61f02fca
-row	roofPockets	spz_puma	53fbe50731df491a
+row	roofPockets	spz_puma	e4556308a35a9492
 row	roofPockets	spz_wotan	be3516099ce0aedc
 row	roofPockets	stb1	2e3df79651eba1ed
 row	roofPockets	strv103a	9487d592091bf8eb
@@ -10702,7 +10702,7 @@ row	simFloors	sabra_mk2	e4a37051be2ce011
 row	simFloors	semel	0e9fb7992187eae8
 row	simFloors	shot_kal	83c9850ff14e85b8
 row	simFloors	skokiaan	5d42e5dbb8ad1daa
-row	simFloors	spz_puma	913f96dbaa64eddb
+row	simFloors	spz_puma	06ae113dafc0e248
 row	simFloors	spz_wotan	a6174f07a2ec780c
 row	simFloors	stb1	a6936efc7900c81b
 row	simFloors	strv103a	ac3205a0907e5673
@@ -11027,7 +11027,7 @@ row	spareTrackLedger	sabra_mk2	0be2363e1c4eb519
 row	spareTrackLedger	semel	9fd5645764cec4cd
 row	spareTrackLedger	shot_kal	995383c2d28f851c
 row	spareTrackLedger	skokiaan	c98450a744937b03
-row	spareTrackLedger	spz_puma	008268acfad5cf6d
+row	spareTrackLedger	spz_puma	0fbaffe0426580a7
 row	spareTrackLedger	spz_wotan	d9910aa4f01f2549
 row	spareTrackLedger	stb1	f4828d8fb8f7ee9f
 row	spareTrackLedger	strv103a	20d9abfe6a200ee7
@@ -12023,7 +12023,7 @@ row	tankAssets	sabra_mk2	9270ea6337c6eaa1
 row	tankAssets	semel	4249fb1cb99b2218
 row	tankAssets	shot_kal	3dcd823fc354b87e
 row	tankAssets	skokiaan	e81a93d21408941c
-row	tankAssets	spz_puma	234d9ebce1775164
+row	tankAssets	spz_puma	26c06ae1de353b40
 row	tankAssets	spz_wotan	8bc6f68a17fae4b0
 row	tankAssets	stb1	93fe066657442569
 row	tankAssets	strv103a	51f2e9c5ddab6020
@@ -12154,7 +12154,7 @@ tool	gunLines	b121018be52888ac
 tool	icons	a3cab4adb61e7338
 tool	ledger	1d3e0f50c8156506
 tool	marking	8014bdc2ea1229ea
-tool	ridingParts	f7f66cdc87efd0d7
+tool	ridingParts	ac36a90911acce84
 tool	roofPockets	e4d23fcfbf15a45a
 tool	seats	9c96f3f9b1d9bae2
 tool	spareTrack	9db06139bf56a819

@@ -221,7 +221,7 @@
   "semel": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"d987cdd17b7bbdee","gun":"d7b86eb2a044109e"}},
   "shot_kal": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"b3e0f1c97fe71dae","gun":"5a75deba097fcaa9"}},
   "skokiaan": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"1c8a76066d7427c8","gun":"3d24aceee8875e70"}},
-  "spz_puma": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"124e80a2df4e8d6a","gun":"f3056dd4e4096aee"}},
+  "spz_puma": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"0f3ac618e1cb8be4","gun":"f3056dd4e4096aee"}},
   "spz_wotan": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"5b6e8cd6c02b65c5","gun":"3803479be5baae35"}},
   "stb1": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"764c1392cdf7913f","gun":"32b6f1c7c93ee088"}},
   "strv103a": {"status":"closed","kind":"hull-fixed","mouths":1,"geometry":{"hull":"eea885b57795f3de","turret":"e3b0c44298fc1c14","gun":"e3b0c44298fc1c14"}},
