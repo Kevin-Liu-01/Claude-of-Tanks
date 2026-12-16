@@ -49,7 +49,6 @@ const TIERS: Readonly<Record<string, TreeTier>> = Object.freeze({
   x1_pioneiro: 1, x1a2_carcara: 1,
   // 269: the South Africa tree
   semel: 2, olifant_mk1: 2, olifant_mk1a: 2, olifant_mk1b: 3, ttd: 3, ttd_120: 6, ttd_140: 8,
-  semel: 2, olifant_mk1: 2, olifant_mk1a: 2, olifant_mk1b: 3, ttd: 3,
   // 285: the Mk 1B Optimum
   olifant_mk1b_optimum: 3,
   // 285 (Kevin, 2026-12-15): the Optimum 2, the owner's tier X what-if
