@@ -267,9 +267,10 @@ function flankModule(P: TankBuilderPort, side: 1 | -1, z0: number, z1: number): 
 
 function addTurretBody(P: TankBuilderPort): void {
   P.turretG.userData.turretSeatKeepR = 0.74;
-  // the ring collar on the deck, a straight drum inside the race's rim (.59): it runs on down into the hull there, where
-  // the seat collar walls it in; a flare past the rim dipped 11 cm under the deck (fleetPassDefault turretDeck, integ 284)
-  P.add('turret', cylY(0.575, 0.575, 0.16, 22), 0, 0.04, 0);
+  // the ring collar, a straight drum standing 1.5 cm over the deck (2.10, turret y .07) up into the body. It is the turret's
+  // foot: the ring receipt measures footR from it and puts the race's rim 2 cm inside (turretRingWell.ts
+  // measureTurretRing), so no part of it may run down into the hull; the seat collar walls the slit (integ 284, turretDeck)
+  P.add('turret', cylY(0.575, 0.575, 0.035, 22), 0, 0.1025, 0);
   P.add('turret', sectionSolid([
     { z: -1.26, ring: turretRing(-1.26, 0.30, 0.03, 0.06) },   // rear face, its corners chamfered
     { z: -1.12, ring: turretRing(-1.12, 0.26) },                 // the bustle's undercut floor
