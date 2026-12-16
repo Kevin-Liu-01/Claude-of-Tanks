@@ -23,7 +23,13 @@ try {
     assert.ok(isTankBuilderReady(id));
     assert.ok(combatAnatomyCalibration(id), `${id}: own archived anatomy available through typed loader`);
     assert.ok(vehicleMarkingSeats(id), `${id}: own marking seats available through typed loader`);
-    for (const value of [.13,.5,.87]) assert.deepEqual(decorManifestFor(getSpec(id), () => value), [], 'authored equipment has no random cargo overlay');
+    // 286 (stowage-kits; Main 2026-12-15): a kit vehicle's basket carries its national kit (decorations.ts stowageKitRows),
+    // seeded by the vehicle and drawn from no stream, so it is the same on every draw; nothing else overlays the build
+    const kitOf = (value) => decorManifestFor(getSpec(id), () => value);
+    for (const value of [.13,.5,.87]) {
+      assert.deepEqual(kitOf(value).filter((row) => row.kit !== 'stowkit'), [], 'authored equipment has no random cargo overlay');
+      assert.deepEqual(kitOf(value), kitOf(.5), `${id}: its basket kit is the same on every draw`);
+    }
     const tank = createTank(id, null, { quality, proceduralOnly:true, geometryReceipt:true, batchStatic:true, camoSeed:4242 });
     try {
       const hull = tank.root.getObjectByName('rig_hull');

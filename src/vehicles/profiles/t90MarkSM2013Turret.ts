@@ -603,7 +603,9 @@ function opvtPipe(P:TankBuilderPort,S:Stock):void {
   const x=.43,z0=-2.30,z1=-1.64,r=.056,zc=(z0+z1)/2,roof=Math.max(S.top(x,z0+.08,'bustle roof'),S.top(x,z1-.08,'bustle roof'));
   const y=roof+.018+r;
   put(P,'turretDetail',cylZ(r,z1-z0,16),x,y,zc);
-  for(const z of [z0+.012,z1-.012])put(P,'turretDark',cylZ(r+.008,.024,16),x,y,z);                      // flanged ends
+  // flanged ends, 2 mm proud of the pipe's (286: a cap in the pipe's end plane drew two discs in one plane, seen once the
+  // kit took the sun tarp off the cage's rail)
+  for(const z of [z0+.010,z1-.010])put(P,'turretDark',cylZ(r+.008,.024,16),x,y,z);
   for(const z of [z0+.16,z1-.16]) {
     put(P,'turretPaintedDetail',box(.15,.034,.06),x,roof+.012,z);                                       // saddles
     put(P,'turretDark',cylZ(r+.005,.028,16),x,y,z);                                                     // strap bands

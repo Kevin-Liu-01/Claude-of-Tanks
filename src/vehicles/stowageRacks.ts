@@ -155,11 +155,12 @@ export const LIVED_IN_RACKS: Readonly<Record<string, readonly StowageRack[]>> = 
   t90sm_2013: [holding(rack(-1.415, 1.392, -3.5, -2.776, 0.229, 0.771), [{ x0: -1.045, x1: 1.035, z0: -3.45, z1: -2.776, top: 0.742, bare: true },
     T90SM_ANTENNA])],
   // the T-90M's turret basket (t90X.ts mTurretBasket) round the bustle's box (buildT90MX, measured down-ray off the built
-  // parts: x -0.30..0.18, its top 0.623), under the backup sight's arm and the drone dock
-  t90m: [holding(rack(-0.767, 0.778, -2.68, -2.354, 0.259, 0.582), [{ x0: -0.32, x1: 0.21, z0: -2.51, z1: -2.354, top: 0.623 }],
+  // parts: x -0.30..0.18, its top 0.623), under the backup sight's arm and the drone dock; its floor the kit floor's flat
+  // bars (t90X.ts mTurretBasket, 286), their tops measured down off the build at 0.2638 (the feet's 0.2588 before)
+  t90m: [holding(rack(-0.767, 0.778, -2.68, -2.354, 0.264, 0.582), [{ x0: -0.32, x1: 0.21, z0: -2.51, z1: -2.354, top: 0.623 }],
     [{ x0: 0.191, x1: 0.617, z0: -2.414, z1: -2.354, y: 0.66 }, ...dockCeiling(T90M_DOCK_SEAT)])],
-  // the Proryv's own (x1.05), inside its cope cage
-  t90m_proryv: [holding(rack(-0.805, 0.817, -2.802, -2.472, 0.272, 0.611), [{ x0: -0.32, x1: 0.21, z0: -2.63, z1: -2.472, top: 0.653 }],
+  // the Proryv's own (x1.05), inside its cope cage; its floor the same bars, their tops at 0.2770 (the feet's 0.2717)
+  t90m_proryv: [holding(rack(-0.805, 0.817, -2.802, -2.472, 0.277, 0.611), [{ x0: -0.32, x1: 0.21, z0: -2.63, z1: -2.472, top: 0.653 }],
     [{ x0: 0.2, x1: 0.648, z0: -2.535, z1: -2.472, y: 0.693 }])],
   // the T-90A 2004's rack on its bustle roof (t90MarkA2004Turret.ts), its chest given way
   t90a_2004: [rack(-0.64, 0.662, -1.755, -1.438, 0.613, 0.879)],
