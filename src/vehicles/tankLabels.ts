@@ -126,6 +126,10 @@ const LABEL_OVERRIDES: Readonly<Record<string, TankLabelOverride>> = Object.free
     displayName: 'Kurganets-25', shortName: 'Kurganets-25',
     searchAliases: ['Kurganets 25', 'Object 693', 'Russian tracked IFV'],
   },
+  t15_armata: {
+    displayName: 'T-15 Armata', shortName: 'T-15',
+    searchAliases: ['T-15', 'TBMP T-15', 'Object 149', 'Armata heavy IFV'],
+  },
   k2b: {
     displayName: 'K2B', shortName: 'K2B',
     searchAliases: ['K2B Black Panther', 'Korean stealth K2'],

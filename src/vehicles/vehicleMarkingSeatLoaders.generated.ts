@@ -83,6 +83,7 @@ export const VEHICLE_MARKING_SEAT_GROUP_LOADERS: Readonly<Record<string, () => P
   "strv122X": () => import('./vehicleMarkingSeatGroups/strv122X.generated.ts'),
   "sweden": () => import('./vehicleMarkingSeatGroups/sweden.generated.ts'),
   "t14X": () => import('./vehicleMarkingSeatGroups/t14X.generated.ts'),
+  "t15X": () => import('./vehicleMarkingSeatGroups/t15X.generated.ts'),
   "t62mv1X": () => import('./vehicleMarkingSeatGroups/t62mv1X.generated.ts'),
   "t72": () => import('./vehicleMarkingSeatGroups/t72.generated.ts'),
   "t72Rys": () => import('./vehicleMarkingSeatGroups/t72Rys.generated.ts'),

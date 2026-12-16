@@ -1188,7 +1188,7 @@
    "hostSweep": []
   },
   "kurganets25": {
-   "inputHash": "9ffcd942e471aa13",
+   "inputHash": "9d5ec772d8cf5bf1",
    "runs": [],
    "uncovered": [],
    "hostSweep": []
@@ -3526,6 +3526,12 @@
   },
   "t14_armata": {
    "inputHash": "96d8a99ba712d9fc",
+   "runs": [],
+   "uncovered": [],
+   "hostSweep": []
+  },
+  "t15_armata": {
+   "inputHash": "891ed77381ce4e45",
    "runs": [],
    "uncovered": [],
    "hostSweep": []

@@ -95,6 +95,7 @@ export const GARAGE_LEADING_VEHICLE_IDS_BY_NATION = Object.freeze({
     't14_armata',
     't80u_bars_m', 't72b3m_bulat_m', 't72b3_bastion_m',
     'kurganets25',
+    't15_armata',
     'bmp3m_dragun125',
     't90a_vladimir',
     't90a',

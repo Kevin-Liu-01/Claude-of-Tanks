@@ -754,7 +754,7 @@ const IDS_BY_LAYOUT = Object.freeze({
   suppliedK21: ['k21'],
   suppliedCv90Mkiv: ['cv90_mk4', 'cv9035dk'],
   suppliedCv90105Tml: ['cv90105_tml'],
-  suppliedUnmannedIfv: ['kurganets25'],
+  suppliedUnmannedIfv: ['kurganets25', 't15_armata'],
   conceptMissilePrototype: ['ztz100_prototype'],
   conceptMissileHunter: ['object695'],
   conceptChineseIfv: ['type100'],

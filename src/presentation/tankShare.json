@@ -861,6 +861,10 @@
    "name": "T-14 Armata",
    "card": "/brand/og-r2/tanks/t14_armata-card.jpg"
   },
+  "t15_armata": {
+   "name": "T-15 Armata",
+   "card": null
+  },
   "t49": {
    "name": "T49",
    "card": "/brand/og-r2/tanks/t49-card.jpg"

@@ -406,6 +406,11 @@
    "build": "54dc866876aaf271",
    "anatomy": "59c38981b94e0ab7"
   },
+  "t15_armata": {
+   "armor": "b4e7cbd776487f12",
+   "build": "732b5ea48dca0129",
+   "anatomy": "ebe33ea827700ca0"
+  },
   "kv2": {
    "armor": "15cf5d2da412090c",
    "build": "02ddd3b9853e7f76",

@@ -885,22 +885,23 @@
       }
     ]
   },
-  "geometryHash": "363a07ec",
+  "geometryHash": "499fc050",
   "metadataHash": "0bd59e92",
   "presentationAnchor": {
-    "xM": 0.0026,
-    "zM": -0.0131
+    "xM": 0.0027,
+    "zM": 0.0028
   },
-  "presentationHash": "bd7281f3",
+  "presentationHash": "ec0b5aa0",
   "presentationProjection": {
     "centerYM": 2.2874,
-    "topHalfM": 3.916,
+    "topHalfM": 3.933,
     "sideHalfM": 2.4478
   },
   "appearance": {
     "version": 1,
     "issues": [],
     "roles": {
+      "gunmetal": 7,
       "wheelTire": 2,
       "wheelDish": 6,
       "suspensionLink": 1,
@@ -911,7 +912,6 @@
       "trackPadSimplified": 1,
       "armorPaint": 9,
       "hullRubber": 1,
-      "gunmetal": 6,
       "opticGlass": 2,
       "unclassified": 21
     }
@@ -940,40 +940,40 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32234,
-      "sha256": "aa06cfe57a3aad8602e167190c7775824f0ed56aa40627c683beb4c1790b3eca"
+      "bytes": 32134,
+      "sha256": "928d7a8a538ea403f955e3b188d2fa134ef915ed2ff95dd9be8c72da76fe4334"
     },
     "modulesSide": {
       "file": "kurganets25_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33282,
-      "sha256": "5cbabb30d25fb53fadd69f55b6978c5702b182ea50613c551de2d18338ddac41"
+      "bytes": 33378,
+      "sha256": "479e5d8ee8f5da3872e6d637d570f88d456a5ed8f97e57b32d5bb8426a2f0144"
     },
     "crewSide": {
       "file": "kurganets25_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29724,
-      "sha256": "41c0c780df4feb4a3017f37573df2ebf5fecc1ca3359b271b9b5ad5490f88115"
+      "bytes": 29766,
+      "sha256": "427477881a883d955d5f3c9f915f06b8cfedd8c828b3f6a3d570ed89dd9d634b"
     },
     "angle": {
       "file": "kurganets25_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29920,
-      "sha256": "1e4ec5373377f7a66fbcbbe6eb3d074e69ea5f5de9622d7932da12f2a24a0197",
+      "bytes": 30482,
+      "sha256": "9f3a05ba7982568a1b6530ffdcfb33eabbea21b2caf42eeff364607714f5409c",
       "thumbnail": {
         "file": "thumbs/kurganets25_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12190,
-        "sha256": "a3c082f1f72ebe8655f4d57215ad780ec46a51cc445e92b1ac097b8536ff25d2",
-        "frame": [25,69,227,250]
+        "bytes": 12346,
+        "sha256": "8585856b1942f484bad30c9f23843fa2355678a9f91519f49e5caf87c1177a1b",
+        "frame": [25,67,227,250]
       }
     },
     "top": {
@@ -981,32 +981,32 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20898,
-      "sha256": "75129309bf23318c7dcb4634f874a116661a8af6cd61a4a423eb5d53558e466e"
+      "bytes": 21056,
+      "sha256": "8abf6e2d6509ff7d1bcef670de1f1074683c6add9c102f710249b2f9c870bef1"
     },
     "side": {
       "file": "kurganets25_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13420,
-      "sha256": "97dab291a5a0a381666a4d0a497801f556752cbba47a044c04c388598a5623db"
+      "bytes": 15510,
+      "sha256": "34f155525ce7813ded19f8097f1254487979351a3320b40b11e8a283f949acc3"
     },
     "topSilhouette": {
       "file": "kurganets25_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1404,
-      "sha256": "8630007ede4dcff358a9405f873d6d5d7d04a4280ee143b119f924101cc32651"
+      "bytes": 1367,
+      "sha256": "675eb5642c3d71a08f2e06f50f33a9cd3d45c607a4b911cbe045abac50c529b1"
     },
     "sideSilhouette": {
       "file": "kurganets25_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5557,
-      "sha256": "d8df97134bcc01e9c7ad1f55abacfe355ee5398232dd27497c8c018e5e737def"
+      "bytes": 5560,
+      "sha256": "bd13bf2a6d97a8aaf34a9ddf0d4099604361f7a17387977d97b78ecb8622aeb7"
     },
     "markings": {
       "file": "kurganets25_markings.png",
@@ -1019,8 +1019,8 @@
     "technicalLabels": {
       "file": "kurganets25_technical.json",
       "mime": "application/json",
-      "bytes": 4323,
-      "sha256": "58c7aea1c0a0fd770a986091db8987f08c95dad919b8168ef47902b7054b8847"
+      "bytes": 3771,
+      "sha256": "63d8aafd146b029931dfebe69b2ab371100c377e6bf7a8fb4646cd5b29193afb"
     }
   }
 }

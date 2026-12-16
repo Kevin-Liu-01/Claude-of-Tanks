@@ -230,6 +230,7 @@ export const VEHICLE_MARKING_ANCHORS: Readonly<Record<string, VehicleMarkingAnch
   cv90105_tml: anchor('hull', 'left', .52, .58, .20, 1),
   sabra_mk2: anchor('hull', 'left', .52, .58, .20, 1),
   kurganets25: anchor('hull', 'left', .58, .57, .22, 1),
+  t15_armata: anchor('hull', 'left', .62, .57, .22, 1),
   kf51_panther: anchor('turret', 'left', .30, .50, .24, 1),
   m1a1_abrams_hc: anchor('turret', 'left', 0.43, 0.43, 0.27, 1),
   mbt70: anchor('turret', 'right', 0.24, 0.43, 0.26, -1),

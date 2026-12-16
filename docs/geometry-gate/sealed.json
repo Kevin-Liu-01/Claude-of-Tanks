@@ -6526,6 +6526,21 @@
     -0.1,
     5.4
    ]
+  },
+  "t15_armata": {
+   "sealed": true,
+   "openPx": 9,
+   "openViews": 0,
+   "insideOutPx": 233,
+   "seeThroughPx": 0,
+   "netSeeThroughPx": 0,
+   "tris": 72359,
+   "frame": [
+    0,
+    2.3,
+    -0.05,
+    5.9
+   ]
   }
  }
 }

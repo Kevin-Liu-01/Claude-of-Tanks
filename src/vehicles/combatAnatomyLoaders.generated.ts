@@ -83,6 +83,7 @@ export const COMBAT_ANATOMY_GROUP_LOADERS: Readonly<Record<string, () => Promise
   "strv122X": () => import('./combatAnatomyGroups/strv122X.generated.ts'),
   "sweden": () => import('./combatAnatomyGroups/sweden.generated.ts'),
   "t14X": () => import('./combatAnatomyGroups/t14X.generated.ts'),
+  "t15X": () => import('./combatAnatomyGroups/t15X.generated.ts'),
   "t62mv1X": () => import('./combatAnatomyGroups/t62mv1X.generated.ts'),
   "t72": () => import('./combatAnatomyGroups/t72.generated.ts'),
   "t72Rys": () => import('./combatAnatomyGroups/t72Rys.generated.ts'),

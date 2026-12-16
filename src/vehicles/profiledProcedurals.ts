@@ -73,6 +73,7 @@ import { KF51_X_PROFILES } from './profiles/kf51X.ts';
 import { T14_X_PROFILES } from './profiles/t14X.ts';
 import { RUSSIA_152_PROFILES } from './profiles/russia152.ts';
 import { KURGANETS_X_PROFILES } from './profiles/kurganetsX.ts';
+import { T15_X_PROFILES } from './profiles/t15X.ts';
 import { LEOPARD_A6_X_PROFILES } from './profiles/leopardA6X.ts';
 import { LEOPARD_A6_UA_PROFILES } from './profiles/leopardA6Ua.ts';
 import { K1A1_X_PROFILES } from './profiles/k1a1X.ts';
@@ -238,6 +239,7 @@ export const PROCEDURAL_PROFILES: VehicleProfileRecord = {
   ...T14_X_PROFILES,
   ...RUSSIA_152_PROFILES,
   ...KURGANETS_X_PROFILES,
+  ...T15_X_PROFILES,
   // 268: the twin-cannon air-defence round
   ...GM352_AIR_DEFENSE_PROFILES,
   ...GEPARD_PROFILES,

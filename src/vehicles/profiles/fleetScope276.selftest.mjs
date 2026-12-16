@@ -319,6 +319,13 @@ const MOVED_ON_PURPOSE = Object.freeze({
     kinds: Object.freeze(['armor', 'build', 'anatomy']),
     why: 'olifant-redesign-285 (Kevin 2026-12-14): running gear, angular turret, stowage [armor, build, anatomy]',
   })])),
+  // russia-ifv-285 (Kevin 2026-12-14, "the previous kurganets wasnt bad lets just clean it up and improve it to match the
+  // model"): the Kurganets-25's drawn build cleaned up to its model; loadout, mouths, armour and spec held byte-identical
+  // (Main's pass rule). Kinds measured on the lane's regenerated tree. The new t15_armata has its own baseline row.
+  kurganets25: Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'russia-ifv-285 (Kevin 2026-12-14): the Kurganets-25 cleaned up to its model; armour and anatomy held [build]',
+  }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);

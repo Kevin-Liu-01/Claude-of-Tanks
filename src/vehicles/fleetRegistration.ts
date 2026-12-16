@@ -113,6 +113,8 @@ import { synchronizeK30BihoFrame } from './k30BihoSpecs.ts';
 import { synchronizeLoaraFrame } from './loaraSpecs.ts';
 // 269: the M163 VADS on the M113 builder's M741 hull, registered after the second air-defence round
 import { synchronizeM163Frame } from './m163Specs.ts';
+// 285: the T-15 Armata on its Kinzhal module, registered last so every earlier id keeps its roster place
+import { synchronizeT15ModuleFrame } from './russiaIfvSpecs.ts';
 
 import { TANK_SPECS, finalizeFirstPartyRoster } from './specs.ts';
 import { applyNativeFamilyOrderToCatalogs } from './fleetOrder.ts';
@@ -121,6 +123,8 @@ applyFleetBalancePass(TANK_SPECS);
 prepareXk2DonorMetadata();
 synchronizeSourceXCombatMetadata();
 synchronizeSuppliedSourceCombatMetadata();
+// 285: the T-15's 57 mm gun with the settled BMPT Ataka-T, the Kurganets-25's traverse and pitch (russiaIfvSpecs.ts)
+synchronizeT15ModuleFrame();
 synchronizeSecondWaveXCombatMetadata();
 synchronizeAbramsSourceXCombatMetadata();
 synchronizeXk2CombatMetadata();

@@ -47,6 +47,8 @@ const EXPECTED = Object.freeze({
   // 2026-09-17 owner: the Type 100 becomes a Chinese IFV (30 mm belt, HJ-10 guided HEAT)
   type100:            { hp: 2700, speed: 76, reverse: 32, traverse: 57.2, damage: 92, pen: [235, 215, 195], reload: 0.40, sound: 'mk30-2', missile: [700, 'spike-launch'] },
   kurganets25:      { hp: 2750, speed: 70, reverse: 30, traverse: 53, damage: 82, pen: [210, 192, 174], reload: 0.38, sound: 'mk30-2', missile: [720, 'spike-launch'] },
+  // 285: the T-15 Armata (russiaIfvSpecs.ts): the Kinzhal's 57 mm and the BMPT's Ataka-T on the Armata hull; heavier, slower, more hp
+  t15_armata:       { hp: 3150, speed: 65, reverse: 25, traverse: 46.6, damage: 165, pen: [300, 276, 252], reload: 0.75, sound: 'xm913-50', missile: [520, 'ataka-launch'] },
   // 2026-10-13: the Tier X Warrior TES(H) envelope (FLEET_BALANCE_REVISION.warrior_tes_h): TES(H) armour, hotter L14A2.
   warrior_tes_h:      { hp: 2300, speed: 68, reverse: 20, traverse: 45.6, damage: 88, pen: [150, 135, 120], reload: 0.60, sound: 'rarden-l21a1', missile: [520, 'milan-launch'] },
   griffin50mm:        { hp: 2000, speed: 70, reverse: 30, traverse: 48.8, damage: 145, pen: [290, 266, 242], reload: 0.56, sound: 'xm913-50', missile: null },
@@ -103,7 +105,7 @@ const EXPECTED = Object.freeze({
 });
 
 const ifvIds = ALL_TANK_IDS.filter((id) => TANK_SPECS[id]?.role === 'ifv');
-assert.equal(ifvIds.length, 61, 'complete selectable IFV fleet'); // Includes independent Marder 2 and M6; SPz Wotan remains selectable; 265: the CV9035 DK; 266: the Ukrainian CV9040C; 267: the BMPT Terminator; 268: the five twin-cannon air-defence vehicles and the M3A2; 269: the second air-defence round's six, then (the m113-hull-269 merge) the M113AS4, the Redback and the US M113A3, then the M163 VADS; 285: the AS21 Redback CT40.
+assert.equal(ifvIds.length, 62, 'complete selectable IFV fleet'); // Includes independent Marder 2 and M6; SPz Wotan remains selectable; 265: the CV9035 DK; 266: the Ukrainian CV9040C; 267: the BMPT Terminator; 268: the five twin-cannon air-defence vehicles and the M3A2; 269: the second air-defence round's six, then (the m113-hull-269 merge) the M113AS4, the Redback and the US M113A3, then the M163 VADS; 285: the AS21 Redback CT40; russia-ifv-285: the T-15 Armata.
 assert.deepEqual([...ifvIds].sort(), Object.keys(EXPECTED).sort(),
   'the explicit stat table covers exactly the selectable IFVs');
 
@@ -164,7 +166,8 @@ for (const id of ifvIds) {
 
 assert.ok(hpValues.size >= 14, `HP remains too uniform (${hpValues.size} unique)`);
 assert.equal(Math.min(...hpValues), 1050, 'BMP-2 owns the lightest HP pool');
-assert.equal(Math.max(...hpValues), 2950, 'T-90 Terminator owns the heaviest HP pool');
+// 285: the T-15 Armata (3150, the heavy IFV on the MBT hull, approved plan) takes the heaviest pool from the BMPT T-90 (2950)
+assert.equal(Math.max(...hpValues), 3150, 'T-15 Armata owns the heaviest HP pool');
 assert.ok(cannonDamage.size >= 12, `autocannon damage remains too uniform (${cannonDamage.size} unique)`);
 assert.ok(Math.max(...cannonDamage) - Math.min(...cannonDamage) >= 58,
   '20 mm volume fire and 30 mm RARDEN alpha are materially distinct');

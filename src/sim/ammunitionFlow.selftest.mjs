@@ -203,12 +203,15 @@ assert.deepEqual(guidedRounds.filter(({spec}) => m113Tows.includes(spec.id)).map
   ['m113a1_fsv BGM-71A TOW', 'm113a1_mrv BGM-71A TOW', 'm113as4 BGM-71E TOW-2A'], 'each M113 carries its one TOW channel');
 assert.equal(guidedRounds.filter(({spec}) => !suppliedIds.has(spec.id) && !conceptIds.has(spec.id) && !ifvBatchIds.has(spec.id)
   && spec.id !== 't49' && !airDefense268Ids.has(spec.id) && spec.id !== 'm3a2_bradley' && spec.id !== 'redback'
-  && !m113Tows.includes(spec.id)).length, 24,
+  && !m113Tows.includes(spec.id) && spec.id !== 't15_armata').length, 24,
   'the unchanged established guided-ammunition fleet remains covered');
 assert.deepEqual(guidedRounds.filter(({spec}) => suppliedIds.has(spec.id))
   .map(({spec}) => spec.id).sort(), ['aft10', 'cv90_mk4', 'k21', 'kurganets25', 'kurganets25', 'warrior_tes_h'],
   'five source configurations carry six guided channels, including both Epokha launchers');
-assert.equal(guidedRounds.length, 48, 'the complete guided-ammunition fleet is covered'); // 34 + the three 2026-09-25 IFV racks; 267: + the BMPT Terminator's Ataka
+// 285: the T-15 Armata's Kinzhal carries one guided channel, the BMPT Terminator's Ataka-T
+assert.deepEqual(guidedRounds.filter(({spec}) => spec.id === 't15_armata').map(({round}) => round.name),
+  ['9M120-1 Ataka-T'], 'the T-15 carries the Kinzhal\'s one Ataka channel');
+assert.equal(guidedRounds.length, 49, 'the complete guided-ammunition fleet is covered'); // 34 + the three 2026-09-25 IFV racks; 267: + the BMPT Terminator's Ataka
 // (+ the T49's Shillelagh, 266; + the 268 air defence's three SAMs; + the M3A2's TOW, 268; 269: + the Redback's Spike LR2 and the M113s' three TOW)
 // Preserve the existing 535 channels, including MBT-70's mixed gun/launcher,
 // separately from the 69 second-wave and 15 retained Abrams X channels.
@@ -303,6 +306,8 @@ const laterChannelCounts = {
   // 285 (olifant-redesign-285): the Olifant Mk 1B Optimum's three GT-8 rounds, and the Skokiaan and Olifant Mk 1A (cast
   // turret), the Mk 1's and Mk 1A's round-turret twins, three rounds each as their marks
   olifant_mk1b_optimum: 3, skokiaan: 3, olifant_mk1a_cast: 3,
+  // 285 (russia-ifv-285): the T-15 Armata's Kinzhal, three rounds (57 mm APFSDS, Ataka-T, 57 mm HE-FRAG)
+  t15_armata: 3,
 };
 const southAfrica269Channels = ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'ttd'].reduce((n, id) => n + laterChannelCounts[id], 0);
 const australia269Channels = ['m113a1_fsv', 'm113a1_mrv', 'm113as4', 'leopard_as1', 'm1a1_aim_sa_aus', 'm1a2_sepv3_aus', 'redback', 'm113a3']
@@ -399,7 +404,8 @@ assert.equal(authoredShellChannels - laterChannelCounts.c2_ariete - laterChannel
   - ['strv103e', 'strv152', 'strv103b_net'].reduce((n, id) => n + laterChannelCounts[id], 0)
   - ['ttd_120', 'ttd_140'].reduce((n, id) => n + laterChannelCounts[id], 0)
   - laterChannelCounts.redback_uk_40
-  - ['olifant_mk1b_optimum', 'skokiaan', 'olifant_mk1a_cast'].reduce((n, id) => n + laterChannelCounts[id], 0), 557,
+  - ['olifant_mk1b_optimum', 'skokiaan', 'olifant_mk1a_cast'].reduce((n, id) => n + laterChannelCounts[id], 0)
+  - laterChannelCounts.t15_armata, 557,
   'all 557 pre-C2 authored channels remain covered separately from its three new channels');
 assert.ok(multiChannelLoadouts > 100,
   `the playable multi-channel fleet is covered (${multiChannelLoadouts})`);

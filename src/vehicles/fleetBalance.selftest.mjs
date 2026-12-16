@@ -278,6 +278,8 @@ const missileVelocityByVehicle = new Map([
   // Spike LR (e96b9bd483)
   ['bmpt_terminator', 357.5], ['m3a2_bradley', 195], ['m113a1_fsv', 195], ['m113a1_mrv', 195], ['m113as4', 195],
   ['redback', 180],
+  // 285: the T-15 Armata's Kinzhal fires the BMPT Terminator's Ataka-T at its speed
+  ['t15_armata', 357.5],
 ]);
 const guided = [];
 const additionalMissileVelocityByWeapon = new Map([

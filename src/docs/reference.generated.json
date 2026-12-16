@@ -6761,6 +6761,27 @@
       "roofGun": false,
       "missile": false,
       "suspension": false
+    },
+    {
+      "id": "t15_armata",
+      "name": "T-15 Armata",
+      "nation": "Russia",
+      "role": "ifv",
+      "tier": 10,
+      "hp": 3150,
+      "speed": 65,
+      "reverse": 25,
+      "hull": 46.6,
+      "turret": 76.2,
+      "dispersion": 0.23,
+      "reload": 0.75,
+      "aim": 0.89,
+      "view": 440,
+      "smoke": 6,
+      "lights": true,
+      "roofGun": false,
+      "missile": true,
+      "suspension": false
     }
   ]
 }

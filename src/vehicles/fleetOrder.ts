@@ -92,6 +92,8 @@ export const NATIVE_FAMILY_ORDER = Object.freeze({
   // 285: + the UK offer's AS21 Redback CT40 (2026), in its own nation's order as the Ukrainian CV9040C is in Ukraine's
   suppliedBritish: Object.freeze(['fv510', 'fv510_milan', 'warrior_tes_h', 'ajax', 'ares_apc', 'redback_uk_40']),
   suppliedRussian: Object.freeze(['bmp3', 'bmp3m_dragun125', 'kurganets25', 'tos1a_tagil']),
+  // 285: the T-15 Armata (registered after every earlier id, so no roster place moves)
+  russiaIfv: Object.freeze(['t15_armata']),
   // 268: the twin-cannon air defence, each pair in service order
   russianAirDefense: Object.freeze(['tunguska_m', 'pantsir_s1']),
   chineseAirDefense: Object.freeze(['pgz95', 'pgz09']),

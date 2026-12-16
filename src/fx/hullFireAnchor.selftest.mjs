@@ -72,8 +72,9 @@ function killCentred(key, what, L) {
 }
 const ids = [...ALL_TANK_IDS];
 // (polish-trio-281: 313 and the T-80U Irbis, T-72B3M Szabla and T-72B3 Baszta; south-africa-modern-285: the TTD 120 and 140;
-// redback-uk-285: the Redback CT40; olifant-redesign-285: the Olifant Mk 1B Optimum, the Skokiaan and the Olifant Mk 1A (cast turret))
-assert.equal(ids.length, 322, `the fleet's ${ids.length} ids (the brief's 313, the Irbis, Szabla and Baszta, the TTD 120 and 140, the Redback CT40, and the Optimum, Skokiaan and Mk 1A (cast))`);
+// redback-uk-285: the Redback CT40; olifant-redesign-285: the Olifant Mk 1B Optimum, the Skokiaan and the Olifant Mk 1A (cast turret);
+// russia-ifv-285: the T-15 Armata)
+assert.equal(ids.length, 323, `the fleet's ${ids.length} ids (the brief's 313, the Irbis, Szabla and Baszta, the TTD 120 and 140, the Redback CT40, the Optimum, Skokiaan and Mk 1A (cast), and the T-15)`);
 const _w = new THREE.Vector3(), _c = new THREE.Vector3(), _e = new THREE.Vector3(), _l = new THREE.Vector3();
 for (const [n, id] of ids.entries()) {
   const spec = finalizeCombatAnatomy(getSpec(id)), cal = COMBAT_ANATOMY_CALIBRATIONS[id];

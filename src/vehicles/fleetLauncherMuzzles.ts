@@ -4,6 +4,7 @@ import type { LauncherMuzzle } from '../sim/launcherPolicy.ts';
 import * as detMath from '../sim/detMath.ts';
 import { CLASSIC_TOW_MOUTHS } from './bradleyClassicTurretLayout.ts';
 import { M113_TOW, type M113TowMark } from './m113Datums.ts';
+import { kinzhalAtakaMouths } from './kinzhalDatums.ts';
 // Terminal centers measured from the native builders, in final metre frames.
 // These are launch exits, never spare tubes, smoke dispensers or cannon bores.
 // Batteries with authored layouts keep their existing shared geometry datums.
@@ -98,5 +99,7 @@ export function applyFleetLauncherMuzzles(spec: FleetTankSpec): void {
         .flatMap(([y, xs]) => xs.map(x => ({ ...world(x, y, -2.4075), shellSlots: [2] }))),
     ];
   }
+  // 285: the T-15's Kinzhal module, its twin Ataka launcher on the gun's left (kinzhalDatums.ts); both tubes fire slot 1
+  if (spec.id === 't15_armata') tips = kinzhalAtakaMouths().map(([x, y, z]) => ({ ...turret(x, y, z), shellSlots: [1] }));
   if (tips) spec.gun.launcherMuzzles = tips.map(tip => ({ ...tip, ...(tip.shellSlots ? { shellSlots: [...tip.shellSlots] } : {}) }));
 }

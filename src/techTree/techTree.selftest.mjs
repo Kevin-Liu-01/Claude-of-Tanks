@@ -309,5 +309,9 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // olifant-redesign-285 (Kevin 2026-12-14): the Olifant Mk 1B Optimum at III off the Mk 1B, the Skokiaan on the Mk 1 and the
 // Mk 1A (cast turret) on the Mk 1A (lane pin 68f69a674933d2e4 alone). 284 integ: with the TTD 120/140 and the Redback CT40
 // (was 4f8bceb79c6dca82).
-assert.equal(digest, '33a2505e535b8ca1', `tree content changed: re-pin to ${digest} if deliberate`);
+// russia-ifv-285 (Kevin 2026-12-14: "redesign the kurganets 25 and add the t15 armata"): the T-15 Armata at X off the
+// Kurganets-25 in the bmp line's lane 12, the line named "BMP, Kurganets and T-15" (was 57cfc5fa671234c7).
+// 284 integ: the T-15 Armata with the TTD 120/140, the Redback CT40 and the three Olifant ids (was 33a2505e535b8ca1; e50a35e4a18a71bc
+// the lane's alone).
+assert.equal(digest, '155658f357cfaa09', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

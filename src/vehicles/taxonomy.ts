@@ -137,6 +137,8 @@ const ERA_VEHICLE_IDS: Readonly<Record<VehicleEra, readonly string[]>> = Object.
     'type100', 'ztz100', 'ztz100_prototype', 'ztz20', 'ztz20_prototype', 'pl01', 'pl01_105', 'upior', 'raiju_ifv',
     // release 269: the Russian 152 mm line's clean-sheet tanks (the Object 292 is a T-80U and modern)
     'object477_molot', 'object195', 't14_152',
+    // 285: the T-15 Armata heavy IFV on the Armata's front-engined hull
+    't15_armata',
   ]),
 });
 

@@ -79,6 +79,7 @@ import { VEHICLE_MARKING_SEATS as SEATS_SOVIETHEAVY } from './vehicleMarkingSeat
 import { VEHICLE_MARKING_SEATS as SEATS_STRV122X } from './vehicleMarkingSeatGroups/strv122X.generated.ts';
 import { VEHICLE_MARKING_SEATS as SEATS_SWEDEN } from './vehicleMarkingSeatGroups/sweden.generated.ts';
 import { VEHICLE_MARKING_SEATS as SEATS_T14X } from './vehicleMarkingSeatGroups/t14X.generated.ts';
+import { VEHICLE_MARKING_SEATS as SEATS_T15X } from './vehicleMarkingSeatGroups/t15X.generated.ts';
 import { VEHICLE_MARKING_SEATS as SEATS_T62MV1X } from './vehicleMarkingSeatGroups/t62mv1X.generated.ts';
 import { VEHICLE_MARKING_SEATS as SEATS_T72 } from './vehicleMarkingSeatGroups/t72.generated.ts';
 import { VEHICLE_MARKING_SEATS as SEATS_T72RYS } from './vehicleMarkingSeatGroups/t72Rys.generated.ts';
@@ -184,6 +185,7 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
   SEATS_STRV122X,
   SEATS_SWEDEN,
   SEATS_T14X,
+  SEATS_T15X,
   SEATS_T62MV1X,
   SEATS_T72,
   SEATS_T72RYS,
