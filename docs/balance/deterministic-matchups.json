@@ -3125,6 +3125,40 @@
       "guidedWeapons": []
     },
     {
+      "id": "olifant_optimum_2",
+      "revision": "285: the Olifant Optimum 2: the owner's tier X what-if on the Optimum, 64 t on 1,200 hp, a 120 mm with the Strv 122's DM53 rounds, swept wedge cheeks at the tier X footing, slat cages and composite modules on the sides",
+      "tier": 10,
+      "era": "modern",
+      "role": "mbt",
+      "hp": 2650,
+      "powerWeight": 18.75,
+      "speedKmh": [
+        62,
+        22
+      ],
+      "traverseDegS": [
+        36.7,
+        40.8
+      ],
+      "primary": {
+        "damage": 530,
+        "penetrationMm": [
+          855,
+          778,
+          700
+        ],
+        "reloadS": 6.2,
+        "sustainedDpm": 5129.03,
+        "accuracy": 0.28,
+        "aimTimeS": 1.62
+      },
+      "armorCeilingsMm": {
+        "hullKe": 480,
+        "turretKe": 720
+      },
+      "guidedWeapons": []
+    },
+    {
       "id": "pl01",
       "revision": "price the three-round low-profile autoloader for Tier X sustained combat",
       "tier": 10,
