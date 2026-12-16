@@ -229,9 +229,9 @@ export interface JerrycanParts {
  * stamped X on the requested broad faces (-1, +1), the three-grip handle comb on its spine, and the spout with its
  * bayonet cap. `nearLevel` false returns the coarse can: body and one handle block.
  */
-export function jerrycanParts(scale = 1, faces: readonly number[] = [-1, 1], nearLevel = true): JerrycanParts {
+export function jerrycanParts(scale = 1, faces: readonly number[] = [-1, 1], nearLevel = true, bevel = 1): JerrycanParts {
   const t = 0.165 * scale, h = 0.44 * scale, w = 0.345 * scale;
-  const shell = place(moldedBox(t, h, w, 0.022 * scale, nearLevel ? 1 : 0, 0.012 * scale), 0, h / 2, 0);
+  const shell = place(moldedBox(t, h, w, 0.022 * scale, nearLevel ? bevel : 0, 0.012 * scale), 0, h / 2, 0);
   if (!nearLevel) {
     const spine = place(moldedBox(t * 0.5, 0.03 * scale, w * 0.62, 0, 0, 0.004), 0, h + 0.015 * scale, -w * 0.06);
     return { body: shell, stamps: [], spine, grips: [], spout: null };
@@ -267,8 +267,8 @@ export function jerrycanParts(scale = 1, faces: readonly number[] = [-1, 1], nea
   return { body, stamps, spine, grips, spout };
 }
 
-export function jerrycan(P: AccessoryPainter, x: number, rgb: RGB, scale = 1, outer: -1 | 0 | 1 = 0): void {
-  const can = jerrycanParts(scale, outer === 0 ? [-1, 1] : [outer], near(P));
+export function jerrycan(P: AccessoryPainter, x: number, rgb: RGB, scale = 1, outer: -1 | 0 | 1 = 0, bevel = 1): void {
+  const can = jerrycanParts(scale, outer === 0 ? [-1, 1] : [outer], near(P), bevel);
   P.paint(can.body.translate(x, 0, 0), rgb, 0.28);
   if (!can.spout) {
     P.paint(can.spine.translate(x, 0, 0), scaleRgb(rgb, 0.9));
@@ -459,7 +459,7 @@ function webbingLoop(P: AccessoryPainter, x: number, y: number, z: number, span:
  * the piece's stream, so seats and later pieces never move.
  */
 export function duffel(P: AccessoryPainter, len: number, radius: number, at: readonly [number, number, number], yaw: number,
-  tone: number, seed: number, rgb?: RGB): void {
+  tone: number, seed: number, rgb?: RGB, seg = 10): void {
   const h = bagNoise(seed, 0xd0f);
   const L = len * (0.86 + 0.26 * h(0)), R = radius * (0.88 + 0.22 * h(1));
   const shift = (h(2) - 0.5) * 0.1 * L;
@@ -468,7 +468,7 @@ export function duffel(P: AccessoryPainter, len: number, radius: number, at: rea
     : [-L * (0.22 + 0.1 * h(4)) + shift, L * (0.2 + 0.1 * h(5)) + shift];
   const spec: FabricSpec = { len: L, hw: R * (0.98 + 0.16 * h(6)), hh: R * (0.9 + 0.12 * h(7)), exponent: 2.2 + 1.3 * h(8),
     endScale: 0.5 + 0.22 * h(9), endLength: 0.1 + 0.06 * h(10), flatten: 0.24 + 0.18 * h(11), wrinkle: 0.04 + 0.04 * h(12),
-    seg: 10, stations: 6, cinch, cinchDepth: 0.13 + 0.08 * h(13), seed };
+    seg, stations: 6, cinch, cinchDepth: 0.13 + 0.08 * h(13), seed };
   const tint = rgb ?? fabricFamily(P, 0, seed);
   const { top } = bag(P, spec, at, yaw, tone * (0.86 + 0.26 * h(15)), tint, 0.48 + 0.14 * h(16), (h(17) - 0.5) * 0.4);
   // the carry handle lies on the full section between its first two straps, a flat loop sewn on (near level only, so
@@ -505,7 +505,7 @@ const ROLL_PINCH = { cinchWidth: 0.028, shoulders: true } as const;
 const pinchedRadius = (radius: number, bulge: number): number => radius * (1 + bulge);
 
 export function bedroll(P: AccessoryPainter, len: number, radius: number, at: readonly [number, number, number], yaw: number,
-  tone: number, seed: number, rgb?: RGB, seg = 12): void {
+  tone: number, seed: number, rgb?: RGB, seg = 12, endSteps = 14): void {
   // round 4: its own length, girth, strap stations and tension, slump and wound ends from its seed (see duffel)
   const h = bagNoise(seed, 0xbed);
   const L = len * (0.92 + 0.14 * h(0)), R = radius * (0.93 + 0.12 * h(1));
@@ -518,19 +518,19 @@ export function bedroll(P: AccessoryPainter, len: number, radius: number, at: re
   const { lift } = bag(P, spec, at, yaw, tone * shade, fabric, 0.5);
   if (!near(P)) return;
   // the rolled layers wound at each end
-  rollEnds(P, L, R * 0.9, at, lift, yaw, tone * shade * 0.62, fabric, 14, h(8) * Math.PI * 2);
+  rollEnds(P, L, R * 0.9, at, lift, yaw, tone * shade * 0.62, fabric, endSteps, h(8) * Math.PI * 2);
 }
 
 /** A frame or ALICE-pattern rucksack lying on its back panel: main bag, lid flap, side pockets and compression straps. */
 export function rucksack(P: AccessoryPainter, w0: number, len0: number, h0: number, at: readonly [number, number, number], yaw: number,
-  tone0: number, seed: number, rgb0?: RGB): void {
+  tone0: number, seed: number, rgb0?: RGB, seg = 10): void {
   // round 4: each pack its own size, fill, strap stations, fabric family and shade from its seed (see duffel)
   const n = bagNoise(seed, 0x5ac);
   const w = w0 * (0.9 + 0.18 * n(0)), len = len0 * (0.9 + 0.18 * n(1)), h = h0 * (0.86 + 0.24 * n(2));
   const tone = tone0 * (0.88 + 0.22 * n(3));
   const rgb = rgb0 ?? fabricFamily(P, 0, seed);
   const main: FabricSpec = { len, hw: w / 2, hh: h / 2, exponent: 3.4 + 1.2 * n(5), endScale: 0.76, endLength: 0.13,
-    flatten: 0.36 + 0.12 * n(6), wrinkle: 0.035 + 0.025 * n(7), seg: 10, stations: 5,
+    flatten: 0.36 + 0.12 * n(6), wrinkle: 0.035 + 0.025 * n(7), seg, stations: 5,
     cinch: [-len * (0.12 + 0.08 * n(8)), len * (0.16 + 0.08 * n(9))], cinchDepth: 0.1 + 0.05 * n(10), seed };
   const { top } = bag(P, main, at, yaw, tone, rgb, 0.5);
   const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -889,10 +889,10 @@ export function seatedPainter(P: AccessoryPainter, x: number, y: number, z: numb
  * M2A1 (.50) is 305 x 155 x 188 mm, the M19A1 (7.62 mm) 280 x 95 x 178 mm. Lighter than hardCase: a stack of three costs
  * about 500 triangles near.
  */
-export function ammoCan(P: AccessoryPainter, len: number, d: number, h: number, rgb: RGB): void {
+export function ammoCan(P: AccessoryPainter, len: number, d: number, h: number, rgb: RGB, bevel = 1): void {
   const bodyH = h * 0.82, lidH = h - bodyH;
-  P.paint(place(moldedBox(len, bodyH, d, 0.008, 1, 0.004), 0, bodyH / 2, 0), rgb, 0.3);
-  P.paint(place(moldedBox(len * 1.012, lidH, d * 1.03, 0.008, 1, 0.005), 0, bodyH + lidH / 2, 0), scaleRgb(rgb, 1.07), 0.22);
+  P.paint(place(moldedBox(len, bodyH, d, 0.008, bevel, 0.004), 0, bodyH / 2, 0), rgb, 0.3);
+  P.paint(place(moldedBox(len * 1.012, lidH, d * 1.03, 0.008, bevel, 0.005), 0, bodyH + lidH / 2, 0), scaleRgb(rgb, 1.07), 0.22);
   if (!near(P)) return;
   P.paint(place(block(0.016, h * 0.42, d * 0.36), len / 2 + 0.008, h * 0.7, 0), scaleRgb(rgb, 0.86), 0.3);   // latch lever
   P.steel(place(block(len * 0.42, 0.007, 0.016), 0, h + 0.0035, 0), 0.5);                              // folded handle

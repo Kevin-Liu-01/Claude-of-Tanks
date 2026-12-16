@@ -16,6 +16,18 @@ import { block, fabricBody, hash01, moldedBox, place, roundBar, sweptTube, type 
 import { STOWAGE_ITEMS, type StowageKitStyle } from './stowagePacker.ts';
 
 const near = (P: AccessoryPainter): boolean => P.detail === 1;
+/** A kit roll's girth and wound-end segments (286: 12 and 14 for the decor's own rolls; at a basket's play distance 8 keep
+ *  the pinches and the spiral, Main 12-14 on the load triangle budget). */
+const KIT_ROLL_SEG = 8;
+/** A kit bag's girth segments (the decor's own duffels and packs draw 10): 8 keep the superellipse's flats and corners
+ *  (Main 12-15, ruling A: the kit adds at most 3000 decor triangles, the M1A2's 17 rows included). */
+const KIT_GIRTH_SEG = 8;
+/** A kit tool's handle segments (5, the coarse level's, at the near level too: a 2 cm helve reads round at 5). */
+const KIT_BAR_SEG = 5;
+/** The kit's pressed-steel boxes draw square corners (the decor's own keep their 4 to 22 mm bevel): the M2A1 can's body
+ *  and lid, the jerrycan's shell and the pioneer shovel's blade (Kevin 12-15, "Cut 3, allow ~3,100"). The US water can
+ *  keeps its 35 mm moulded rounding. */
+const KIT_STEEL_BEVEL = 0;
 const shade = (rgb: RGB, k: number): RGB => [rgb[0] * k, rgb[1] * k, rgb[2] * k];
 
 /** The kit's issue colours by style, over the decor's nation palette (EquipmentColours). */
@@ -80,7 +92,7 @@ function endBails(P: AccessoryPainter, len: number, y: number, span: number): vo
 
 /** The NATO pressed 20 L can (accessoryKits jerrycan) standing in the basket, its broad faces along the long axis. */
 function natoJerrycan(P: AccessoryPainter, c: KitColours): void {
-  jerrycan(seatedPainter(P, 0, 0, 0, Math.PI / 2), 0, c.can, 1, 0);
+  jerrycan(seatedPainter(P, 0, 0, 0, Math.PI / 2), 0, c.can, 1, 0, KIT_STEEL_BEVEL);
 }
 
 /**
@@ -93,7 +105,7 @@ function sovietCanister(P: AccessoryPainter, c: KitColours): void {
   P.paint(place(moldedBox(len, h, t, 0.018, near(P) ? 1 : 0, 0.01), 0, h / 2, 0), c.can, 0.28);
   P.paint(place(moldedBox(len + 0.008, h + 0.008, 0.012, 0, 0, 0.003), 0, h / 2, 0), shade(c.can, 0.9), 0.3);   // seam band
   if (near(P)) {
-    for (const s of [-1, 1]) P.paint(place(moldedBox(len * 0.62, h * 0.56, 0.012, 0.01, 1, 0.004), 0, h * 0.46, s * (t / 2 + 0.004)),
+    for (const s of [-1, 1]) P.paint(place(moldedBox(len * 0.62, h * 0.56, 0.012, 0, 0, 0), 0, h * 0.46, s * (t / 2 + 0.004)),
       shade(c.can, 1.08), 0.25);                                                                                  // raised panels
     P.paint(place(block(0.05, 0.026, 0.05), 0, h + 0.013, 0), shade(c.can, 0.82), 0.3);                             // filler neck
     P.steel(sweptTube([[-0.14, h - 0.004, 0], [-0.12, h + 0.05, 0], [0.12, h + 0.05, 0], [0.14, h - 0.004, 0]], 0.009, 4, 6), 0.45);
@@ -121,7 +133,7 @@ function m2a1Can(P: AccessoryPainter, c: KitColours): void {
   // a draw of its own on a load that carries no other bare steel
   const steel: AccessoryPainter['steel'] = (g, tone) => P.paint(g, shade(c.ammo, 0.8), tone);
   const painted: AccessoryPainter = Object.assign(Object.create(P), { steel });
-  ammoCan(painted, 0.305, 0.155, 0.19, c.ammo);
+  ammoCan(painted, 0.305, 0.155, 0.19, c.ammo, KIT_STEEL_BEVEL);
   stencil(P, -0.03, 0.09, 0.08, 0.16, 0.022, c.stencil);
 }
 
@@ -179,6 +191,53 @@ function zipBox(P: AccessoryPainter, c: KitColours, len = 0.56, d = 0.3, h = 0.2
   for (const x of [-0.3, 0, 0.3]) P.paint(place(block(0.025, 0.012, d * 0.9), x * len, h + 0.006, 0), shade(c.steelBox, 1.1), 0.25);
   P.steel(place(block(0.04, 0.06, 0.012), 0, h * 0.76, d / 2 + 0.008), 0.45);                                     // hasp
   endBails(P, len, h * 0.78, 0.12);
+}
+
+// ---- the small tier ----
+
+/** A sealed 7.62 mm zinc (the Soviet and Chinese tin, two to a crate): a soldered tin, the tear strip round its lid and
+ *  the opener key folded on it, its contents stencilled on the long face. */
+function zinc762(P: AccessoryPainter, c: KitColours): void {
+  const len = 0.26, d = 0.12, h = 0.15;
+  P.paint(place(moldedBox(len, h, d, 0.004, near(P) ? 1 : 0, 0.003), 0, h / 2, 0), shade(c.ammo, 0.95), 0.3);
+  if (!near(P)) return;
+  P.paint(place(block(len - 0.03, 0.004, d - 0.03), 0, h + 0.002, 0), shade(c.ammo, 1.12), 0.22);                 // tear strip
+  P.steel(place(block(0.07, 0.006, 0.018), len * 0.22, h + 0.007, 0), 0.5);                                          // key
+  stencil(P, -0.03, h * 0.5, d / 2 + 0.002, 0.12, 0.03, c.stencil);
+}
+
+/** The M19A1 .30 can (the NATO 7.62 mm belt can): accessoryKits ammoCan at its size, its stencil on the long face. */
+function m19a1Can(P: AccessoryPainter, c: KitColours): void {
+  const steel: AccessoryPainter['steel'] = (g, tone) => P.paint(g, shade(c.ammo, 0.8), tone);
+  const painted: AccessoryPainter = Object.assign(Object.create(P), { steel });
+  ammoCan(painted, 0.279, 0.095, 0.178, c.ammo);
+  stencil(P, -0.02, 0.085, 0.0495, 0.13, 0.02, c.stencil);
+}
+
+/** A one-day ration carton (an IRP, an MRE carton): a small board box, its taped lid and its label on the long face. */
+function rationPack(P: AccessoryPainter, c: KitColours): void {
+  const len = 0.25, d = 0.17, h = 0.1;
+  P.paint(place(moldedBox(len, h, d, 0.005, near(P) ? 1 : 0, 0.003), 0, h / 2, 0), shade(c.board, 0.92), 0.3);
+  if (!near(P)) return;
+  P.paint(place(block(len + 0.002, 0.003, 0.04), 0, h + 0.0015, 0), shade(c.board, 1.15), 0.2);                   // tape
+  P.paint(place(block(0.1, 0.045, 0.003), 0.04, h * 0.5, d / 2 + 0.0015), [0.78, 0.77, 0.7], 0.12);                 // label
+}
+
+/** Two 1 L canteens in their covers lying flat side by side, their caps out across the rail. */
+function canteenPair(P: AccessoryPainter, c: KitColours): void {
+  const w = 0.125, t = 0.07, d = 0.19;
+  for (const x of [-0.068, 0.068]) {
+    P.cloth(place(moldedBox(w, t, d, 0.03, near(P) ? 1 : 0, 0.012), x, t / 2, 0), 0.58, c.fabric);
+    if (near(P)) {
+      P.paint(place(block(0.03, 0.026, 0.014), x, t * 0.5, d / 2 + 0.006), [0.09, 0.09, 0.08], 0.3);              // cap
+      P.strap(place(block(0.03, 0.008, d * 0.6), x, t + 0.004, 0.0), 0.5);                                           // cover snap
+    }
+  }
+}
+
+/** A rolled poncho (the Soviet plash-palatka) tied twice: accessoryKits bedroll at its size, in the kit's fabric. */
+function ponchoRoll(P: AccessoryPainter, len: number, tall: number, seed: number, c: KitColours): void {
+  bedroll(P, len, tall / 2, [0, 0, 0], 0, 0.6, seed, shade(c.fabric, 0.9), KIT_ROLL_SEG, KIT_ROLL_SEG);
 }
 
 // ---- rations ----
@@ -244,9 +303,9 @@ function cableCoil(P: AccessoryPainter): void {
  */
 function pioneerBundle(P: AccessoryPainter): void {
   const len = 0.95, h = 0.03;
-  P.trim(roundBar([-len / 2 + 0.24, h, -0.035], [len / 2 - 0.02, h, -0.035], 0.02, near(P) ? 8 : 5), 0.62);      // shovel handle
-  P.trim(roundBar([-len / 2 + 0.02, h, 0.035], [len / 2 - 0.12, h, 0.035], 0.022, near(P) ? 8 : 5), 0.58);       // pick helve
-  P.steel(place(moldedBox(0.24, 0.012, 0.16, 0.004, near(P) ? 1 : 0, 0.002), -len / 2 + 0.12, 0.008, 0), 0.42);   // the blade
+  P.trim(roundBar([-len / 2 + 0.24, h, -0.035], [len / 2 - 0.02, h, -0.035], 0.02, KIT_BAR_SEG), 0.62);           // shovel handle
+  P.trim(roundBar([-len / 2 + 0.02, h, 0.035], [len / 2 - 0.12, h, 0.035], 0.022, KIT_BAR_SEG), 0.58);            // pick helve
+  P.steel(place(moldedBox(0.24, 0.012, 0.16, 0.004, KIT_STEEL_BEVEL, 0.002), -len / 2 + 0.12, 0.008, 0), 0.42);       // the blade
   P.steel(place(block(0.06, 0.05, 0.05), len / 2 - 0.1, h, 0.035), 0.38);                                             // pick eye
   if (near(P)) {
     for (const z of [-0.045, 0.085]) P.steel(roundBar([len / 2 - 0.1, h + 0.01, 0.035], [len / 2 - 0.1, h - 0.008, z], 0.012, 5), 0.4);
@@ -261,12 +320,12 @@ function pioneerBundle(P: AccessoryPainter): void {
 function veshmeshok(P: AccessoryPainter, len: number, wide: number, tall: number, seed: number, c: KitColours): void {
   const n = (k: number): number => hash01(seed, 0x7e5, k);
   const spec: FabricSpec = { len, hw: wide / 2, hh: tall / 2, exponent: 2.4, endScale: 0.3 + 0.1 * n(0), endLength: 0.22,
-    flatten: 0.34 + 0.1 * n(1), wrinkle: 0.07, seg: 10, stations: 5, cinch: [len * 0.36], cinchDepth: 0.4, seed };
+    flatten: 0.34 + 0.1 * n(1), wrinkle: 0.07, seg: 8, stations: 5, cinch: [len * 0.36], cinchDepth: 0.4, seed };
   const { top } = bag(P, spec, [0, 0, 0], 0, 0.7 + 0.1 * n(2), c.fabric, 0.5, (n(3) - 0.5) * 0.3);
   if (!near(P)) return;
   // the shoulder strap from the neck back over the sack to its base
   P.strap(sweptTube([[len * 0.36, top * 0.7, 0], [len * 0.1, top + 0.012, wide * 0.18], [-len * 0.3, top * 0.92, wide * 0.22],
-    [-len * 0.46, top * 0.35, wide * 0.1]], 0.008, 4, 8), 0.5);
+    [-len * 0.46, top * 0.35, wide * 0.1]], 0.008, 3, 6), 0.5);
 }
 
 /** A sandbag, filled and tied: a burlap pillow flattened under its own weight, its tied neck folded under one end. */
@@ -292,6 +351,7 @@ export function buildStowageKitItem(P: AccessoryPainter, item: string, style: St
   size: { len?: number; wide?: number; tall?: number; seed?: number } = {}): void {
   const def = STOWAGE_ITEMS[item];
   if (!def) throw new Error(`stowageKit: unknown item ${item}`);
+  P = paintedSteel(P);
   const c = kitColours(style, palette);
   const len = size.len ?? def.len, wide = size.wide ?? def.wide, tall = size.tall ?? def.tall, seed = size.seed ?? 1;
   if (def.hard) return drawItem(P, item, c, len, wide, tall, seed);
@@ -311,6 +371,16 @@ export function buildStowageKitItem(P: AccessoryPainter, item: string, style: St
     if (k !== 1) liftTo(g, k);
     (P[m] as (geometry: THREE.BufferGeometry, ...args: unknown[]) => void)(g, ...rest);
   }
+}
+
+/** The kit's bare steel (tool heads, handles, bails, cable, track links) drawn as painted steel in the painted-hardware
+ *  draw (as the M2A1 can's handle, 286 round 3), so a frame whose only decor is its kit adds no steel draw (Main 12-14:
+ *  the M1A2 and Zubr over rule 3's +2 draws). */
+const KIT_STEEL: RGB = [0.6, 0.61, 0.6];
+function paintedSteel(P: AccessoryPainter): AccessoryPainter {
+  return Object.assign(Object.create(P) as AccessoryPainter, {
+    steel: (g: THREE.BufferGeometry, tone = 0.5) => P.paint(g, shade(KIT_STEEL, tone), 0.3),
+  });
 }
 
 /** Every painting call an AccessoryPainter takes (each takes its geometry first). */
@@ -349,16 +419,22 @@ function drawItem(P: AccessoryPainter, item: string, c: KitColours, len: number,
   case 'mre-case': return mreCase(P, 0.94 + hash01(seed, 3) * 0.12);
   case 'ration-box-uk': return ukRationBox(P, c);
   case 'epa-carton': return epaCarton(P, c);
+  case 'zinc-762': return zinc762(P, c);
+  case 'm19a1-can': return m19a1Can(P, c);
+  case 'ration-pack': return rationPack(P, c);
+  case 'canteen-pair': return canteenPair(P, c);
+  case 'poncho-roll': return ponchoRoll(P, len, tall, seed, c);
   case 'track-links': return trackLinks(P);
   case 'cable-coil': return cableCoil(P);
   case 'pioneer-bundle': return pioneerBundle(P);
   case 'sandbag': return sandbag(P, len, wide, tall, seed);
   case 'duffel': case 'seesack':
-    return duffel(P, len, Math.min(wide, tall) / 2, [0, 0, 0], 0, 0.66, seed, item === 'seesack' ? shade(c.fabric, 0.9) : undefined);
-  case 'alice-ruck': return rucksack(P, wide, len, tall, [0, 0, 0], 0, 0.62, seed);
+    return duffel(P, len, Math.min(wide, tall) / 2, [0, 0, 0], 0, 0.66, seed, item === 'seesack' ? shade(c.fabric, 0.9) : undefined,
+      KIT_GIRTH_SEG);
+  case 'alice-ruck': return rucksack(P, wide, len, tall, [0, 0, 0], 0, 0.62, seed, undefined, KIT_GIRTH_SEG);
   case 'bergen': return bergen(P, len, wide, tall, seed, c);
   case 'veshmeshok': return veshmeshok(P, len, wide, tall, seed, c);
-  case 'bedroll': return bedroll(P, len, tall / 2, [0, 0, 0], 0, 0.66, seed);
+  case 'bedroll': return bedroll(P, len, tall / 2, [0, 0, 0], 0, 0.66, seed, undefined, KIT_ROLL_SEG, KIT_ROLL_SEG);
   case 'tarp-roll': return buildTarpRoll(P, len, tall / 2, 0.7, seed);
   case 'net-bundle': return buildNetRoll(P, len, 0.75, seed);
   default: throw new Error(`stowageKit: no builder for ${item}`);

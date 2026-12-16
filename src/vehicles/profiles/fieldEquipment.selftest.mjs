@@ -63,7 +63,8 @@ for(const quality of ['high','low'])for(const id of rearIds){
   const hull=tank.root.getObjectByName('rig_hull'),receipt=hull.userData.rearFieldStowage;
   assert(receipt,`${id} has its requested rack`);
   const proxy=name=>{const source=hull.getObjectByName(name);assert(source,`${id}: ${name} stock`);const m=new Mesh(source.geometry,mat);m.updateMatrixWorld(true);return m};
-  const cans=proxy('hullFittingPaint'),wood=proxy('hullWood'),body=proxy('hull');
+  // (a kit vehicle's shelf carries its national kit, not the cans: the Bulat-M, 286)
+  const cans=receipt.canXs.length?proxy('hullFittingPaint'):null,wood=proxy('hullWood'),body=proxy('hull');
   for(const x of receipt.canXs){
    const hit=new Raycaster(new Vector3(x+.08,.923,receipt.z-.5),new Vector3(0,0,1),0,.65).intersectObject(cans)[0];
    assert(hit&&Math.abs(hit.point.z-(receipt.z-.105))<.015,`${id}: each can has an exposed closed rear wall`);

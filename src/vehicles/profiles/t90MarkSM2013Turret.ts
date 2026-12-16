@@ -19,6 +19,7 @@ import {stowagePart} from './stowagePart.ts';
 import {T90_X_DATUMS} from './t90X.ts';
 import {fabricRollParts} from '../accessoryPrimitives.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
+import {STOWAGE_KIT_IDS} from '../stowagePacker.ts';
 
 type Point=readonly[number,number,number];
 type XY=readonly[number,number];
@@ -631,10 +632,12 @@ export function addT90MarkSM2013Turret(P:TankBuilderPort):void {
     carrierCaps(P,S);cheekModules(P,S);crownPlate(P,S);shoulderSkins(P,S);shoulderBins(P,S);
     bustleCage(P,S);
     cageSystemsBox(P,S);
-    waterCans(P,S);
+    // 286: a kit vehicle's cage takes its national kit (stowageRacks.ts LIVED_IN_RACKS) in place of the cans and the tarp
+    const kit=STOWAGE_KIT_IDS.has(P.spec.id);
+    if(!kit)waterCans(P,S);
     roofBin(P,S);
     backupSight(P,S);
     opvtPipe(P,S);
-    sunTarp(P,S);
+    if(!kit)sunTarp(P,S);
   } finally {S.dispose();}
 }

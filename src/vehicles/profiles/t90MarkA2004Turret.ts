@@ -27,6 +27,7 @@ import { sectionSolid, type SectionPoint, type SolidSection } from './sectionSol
 import { whipAntennaParts } from '../accessoryKits.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { T90_X_DATUMS } from './t90X.ts';
+import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
 
 type Point = readonly [number, number, number];
 const { box, cylY, cylZ } = KIT;
@@ -312,14 +313,17 @@ function bustleSuperstructure(P: TankBuilderPort, bins: Record<number, BinFrame>
   const b: Bin = { side: 1, z0: -1.645, z1: -1.965, out: lOut, bottom: .215, top: .78, handle: true };
   const c: Bin = { side: -1, z0: wallRear(bins[-1]), z1: -1.70, out: rOut, bottom: .215, top: .64, handle: true };
   bin(P, a, lIn); bin(P, b, lIn); bin(P, c, rIn);
-  // the stowage chest in the rack on the bustle roof, on two dark skids
-  const roof = Math.max(topAt(P, -.45, -1.47), topAt(P, .45, -1.47), topAt(P, -.45, -1.71), topAt(P, .45, -1.71));
-  const cz = -1.59, ch = .17, cy = roof + .022 + ch / 2;
-  for (const x of [-.32, .32]) P.addEquipment('turretDark', box(.06, .03, .30), x, roof + .007, cz);
-  P.addEquipment('turretDetail', box(.98, ch, .26), 0, cy, cz);
-  P.addEquipment('turretDetail', box(1.0, .02, .28), 0, cy + ch / 2 + .006, cz);
-  for (const x of [-.25, .25]) P.addEquipment('turretDark', box(.04, .05, .02), x, cy + ch / 2 - .035, cz - .135);
-  for (const x of [-.40, .40]) P.addEquipment('turretDark', box(.035, ch + .05, .29), x, cy + .01, cz);    // tie-down straps
+  // the stowage chest in the rack on the bustle roof, on two dark skids (286: a kit vehicle's rack takes its national
+  // kit instead, stowageRacks.ts LIVED_IN_RACKS)
+  if (!STOWAGE_KIT_IDS.has(P.spec.id)) {
+    const roof = Math.max(topAt(P, -.45, -1.47), topAt(P, .45, -1.47), topAt(P, -.45, -1.71), topAt(P, .45, -1.71));
+    const cz = -1.59, ch = .17, cy = roof + .022 + ch / 2;
+    for (const x of [-.32, .32]) P.addEquipment('turretDark', box(.06, .03, .30), x, roof + .007, cz);
+    P.addEquipment('turretDetail', box(.98, ch, .26), 0, cy, cz);
+    P.addEquipment('turretDetail', box(1.0, .02, .28), 0, cy + ch / 2 + .006, cz);
+    for (const x of [-.25, .25]) P.addEquipment('turretDark', box(.04, .05, .02), x, cy + ch / 2 - .035, cz - .135);
+    for (const x of [-.40, .40]) P.addEquipment('turretDark', box(.035, ch + .05, .29), x, cy + .01, cz);    // tie-down straps
+  }
   return { leftWhip: [lOut - .16, b.top + .019, -1.82] };
 }
 

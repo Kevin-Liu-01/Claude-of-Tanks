@@ -445,6 +445,9 @@ interface DecorPieceSummary {
   kit: string;
   frame: DecorFrame;
   tris: number;
+  /** The seated piece's box in its frame ([x0, y0, z0, x1, y1, z1]: the box the overlap ledger keeps apart), so a receipt
+   *  can tell a piece's vertices in the frame's merged buckets (286: stowageKitDrawn rule 2 judges the kit's alone). */
+  box: readonly number[];
   attachment?: {
     slot: string;
     supportPoint: [number, number, number];
@@ -2703,6 +2706,14 @@ function appendEraHullKit(
 }
 
 /** Release 268 builder E: a fleet-cargo row with the named routes left out (the M1A1 and HA, decorManifestFor below). */
+/** A fleet-cargo row without its turret-rear and rear-roof routes (a kit basket's room, decorManifestFor). */
+function basketCargoRoutes(row: DecorManifestRow): DecorManifestRow {
+  if (row.slot[0] !== 'fleetCargo') return row;
+  const args = row.slot[1];
+  const kept = (args.routes ?? []).filter((r) => r[0] !== 'turretRear' && !(r[0] === 'turretRoof' && (r[1] as { rear?: boolean } | undefined)?.rear));
+  return { ...row, slot: ['fleetCargo', { ...args, routes: kept }] };
+}
+
 function m1a1CargoRoutes(row: DecorManifestRow, skip: readonly string[]): DecorManifestRow {
   if (row.slot[0] !== 'fleetCargo') return row;
   const args = row.slot[1];
@@ -3428,7 +3439,7 @@ const JAPAN_74_DECOR: Readonly<Record<'type74' | 'stb1', () => DecorManifestRow[
 // moves.
 
 /** The near-level triangle budget the lived-in rows seat under (the fleet's 6,000 holds for every row before them). */
-const LIVED_IN_TRIS = 16000;
+export const LIVED_IN_TRIS = 16000;
 const lived = (kit: string, v: Omit<DecorKitArgs, 'rng'>, slot: [string, DecorSlotArgs]): DecorManifestRow =>
   ({ kit, p: 1, v, slot, livedIn: true });
 const crew = (v: string, slot: string, args: DecorSlotArgs): DecorManifestRow => lived('crewkit', { v }, [slot, args]);
@@ -3512,10 +3523,13 @@ function bradleyHullLoad(rolls: ReadonlyArray<readonly [string, number, readonly
  * on the turret's flanks (the fix round's blind critics: a duffel there cluttered the M2A2 turret's shape).
  */
 function bradleyTurretLoad(rack: { x0: number; x1: number; z0: number; z1: number; floor: number; edge: number },
-  on: ReadonlyArray<readonly [string, number]>, net = true): DecorManifestRow[] {
+  on: ReadonlyArray<readonly [string, number]>, net = true, id?: string): DecorManifestRow[] {
+  // 286 (Main 12-15, the Bradleys' ruling (i)): a kit vehicle's rack carries its national kit (stowageKitRows) instead,
+  // under the net it had (Kevin 12-15: "i actually liked the nets on the stuff"; decorManifestFor seats it over the kit)
+  const kit = Boolean(id && STOWAGE_KIT_IDS.has(id));
   const z = (rack.z0 + rack.z1) / 2;
   return [
-    ...on.map(([v, x]) => crew(v, 'stowAt', { turret: true, stack: true, floor: rack.floor,
+    ...(kit ? [] : on).map(([v, x]) => crew(v, 'stowAt', { turret: true, stack: true, floor: rack.floor,
       at: [[x, z], [x + 0.04, z], [x - 0.04, z], [x, z - 0.03], [x, z + 0.03]] })),
     ...(net ? [lived('cargonet', { w: rack.x1 - rack.x0, len: rack.z1 - rack.z0 }, ['netOver', { turret: true, floor: rack.floor,
       x0: rack.x0, x1: rack.x1, z0: rack.z0, z1: rack.z1, edge: rack.edge }])] : []),
@@ -3537,24 +3551,27 @@ const M2A2_GUTTERS: ReadonlyArray<readonly [string, number, readonly number[]]> 
   ['mat-roll', -1, [-2.58, -2.7, -2.5]], ['mat-roll', -1, [-1.2, -1.3, -1.1]], ['mat-roll', -1, [1.7, 1.6, 1.8]],
 ] as const);
 const LIVED_IN_ROWS: Readonly<Record<string, () => DecorManifestRow[]>> = Object.freeze({
-  // the dock's airframe over x 0.10..0.81: low cases alone under it (to 0.76), the net over it low; an MRE pair in the left bay
-  m1a1: () => [...m1a1RackLoad([['water-case', 0.62], ['ammo-can-stack', -0.2], ['large-rucksack', -0.76], ['mre-stack', 1.14]],
-    [['mat-roll', -0.98], ['folded-tarp-pack', -0.2]], [-1.0, 0.78]), ...m1a1SideRackPacks()],
+  // the dock's airframe over x 0.10..0.81: low cases alone under it (to 0.76), the net over it low. 286 (Main 12-15): the
+  // basket's drawn posts stand at x +-1.05 (M1A1_BUSTLE_RACK), so the MRE stack at x 1.14, which stood through the right
+  // post, is gone from the four M1A1 bustles (no floor slot inside takes its 0.43 m), the mat roll lies inboard and the
+  // nets end at +-1.0
+  m1a1: () => [...m1a1RackLoad([['water-case', 0.62], ['ammo-can-stack', -0.2], ['large-rucksack', -0.76]],
+    [['mat-roll', -0.73], ['folded-tarp-pack', -0.2]], [-1.0, 0.78]), ...m1a1SideRackPacks()],
   // its bustle rack is full of the profile's own rolls to the rails and its dock's airframe stands over x 0.43..1.14:
   // anything more rode on top of them under a net pitched like a tent (the fix round's critic: "a tall frame-like stack"
   // over the roofline), so the crew's load is in its side racks only
   m1a1ha: () => m1a1SideRackPacks(),
   // its rack's right bay is held clear by a keep-out (no rucksack or mat there)
-  m1a1_abrams_sa: () => [...m1a1RackLoad([['water-case', 0.62], ['ammo-can-stack', -0.2], ['mre-stack', 1.14]],
-    [['folded-tarp-pack', -0.2]], [-1.0, 1.3]), ...m1a1SideRackPacks()],
-  m1a1_abrams_aim: () => [...m1a1RackLoad([['water-case', 0.62], ['ammo-can-stack', -0.2], ['large-rucksack', -0.76], ['mre-stack', 1.14],
-    ['ammo-can-stack', 0.2]], [['sleep-system', 0.64], ['mat-roll', -0.98]], [-1.0, 1.3]), ...m1a1SideRackPacks()],
+  m1a1_abrams_sa: () => [...m1a1RackLoad([['water-case', 0.62], ['ammo-can-stack', -0.2]],
+    [['folded-tarp-pack', -0.2]], [-1.0, 1.0]), ...m1a1SideRackPacks()],
+  m1a1_abrams_aim: () => [...m1a1RackLoad([['water-case', 0.62], ['ammo-can-stack', -0.2], ['large-rucksack', -0.76],
+    ['ammo-can-stack', 0.2]], [['sleep-system', 0.64], ['mat-roll', -0.73]], [-1.0, 1.0]), ...m1a1SideRackPacks()],
   // 269 (the owner via the 268 lane: "redesign its australian m1a1"; Main: its kit through the decor layer): the Australian
   // M1A1 AIM SA's rack loaded as the AIM's, and its lengthened rack's extension (profiles/abramsAus.ts: z -2.95 to -3.45,
   // floor 0.26, rails 0.28 and 0.62) packed in its right half, the TMAPU holding its left (rear_adfa2015,
   // rear34_adfa2015: packs, a duffel and cans behind the power unit), under its own net
-  m1a1_aim_sa_aus: () => [...m1a1RackLoad([['water-case', 0.62], ['ammo-can-stack', -0.2], ['large-rucksack', -0.76],
-    ['mre-stack', 1.14]], [['sleep-system', 0.64], ['mat-roll', -0.98]], [-1.0, 1.3]),
+  m1a1_aim_sa_aus: () => [...m1a1RackLoad([['water-case', 0.62], ['ammo-can-stack', -0.2], ['large-rucksack', -0.76]],
+    [['sleep-system', 0.64], ['mat-roll', -0.73]], [-1.0, 1.0]),
     ...([['large-rucksack', -0.62], ['long-duffel', -1.22], ['water-case', -0.16]] as const).map(([v, x]) =>
       crew(v, 'stowAt', { turret: true, floor: 0.26, at: [[x, -3.18], [x + 0.04, -3.18], [x - 0.04, -3.18], [x, -3.22]] })),
     crew('mat-roll', 'stowAt', { turret: true, floor: 0.26, stack: true, at: [[-0.62, -3.22], [-0.58, -3.22], [-0.66, -3.22]] }),
@@ -3573,17 +3590,17 @@ const LIVED_IN_ROWS: Readonly<Record<string, () => DecorManifestRow[]>> = Object
   // the classic turret's bustle rack (x -0.62..0.30, z -1.30..-0.98, its bags to 0.55): one long duffel across it, under
   // the roof's sights, no net and nothing on its flanks (fix round: more pieces there cluttered the turret's shape)
   m2a2_bradley: () => [...bradleyHullLoad(M2A2_GUTTERS),
-    ...bradleyTurretLoad(LIVED_IN_RACKS.m2a2_bradley![0]!, [['long-duffel', -0.16]], false)],
+    ...bradleyTurretLoad(LIVED_IN_RACKS.m2a2_bradley![0]!, [['long-duffel', -0.16]], false, 'm2a2_bradley')],
   // the source-measured turret's rack (x -0.40..0.20, z -1.52..-1.28, its bags to 0.66): a foam mat across it (its flanks
   // carry the source's own crew bags)
   m3a2_bradley: () => [...bradleyHullLoad(BRADLEY_GUTTERS),
-    ...bradleyTurretLoad(LIVED_IN_RACKS.m3a2_bradley![0]!, [['mat-roll', -0.1]])],
+    ...bradleyTurretLoad(LIVED_IN_RACKS.m3a2_bradley![0]!, [['mat-roll', -0.1]], true, 'm3a2_bradley')],
   // the 269 M3A3 turret's open rack on its bustle box's lid (bradleyA3Turret.ts BRADLEY_A3_BUSTLE: x -0.66..0.52, z -1.65..
   // -1.21, its floor at 0.55, its rails to 0.83): a sleeping bag and the cans, standing under 0.91 so the rear camera pods
   // (0.905, looking aft and out from the roof's corners) and the commander's viewer (its window at 1.00) see over them;
   // the long-range sensor looks forward. Its flanks are the two launchers and their BRAT tiles: nothing there.
   m3a3_bradley: () => [...bradleyHullLoad(BRADLEY_GUTTERS),
-    ...bradleyTurretLoad(LIVED_IN_RACKS.m3a3_bradley![0]!, [['sleep-system', -0.36], ['ammo-can-stack', 0.05]])],
+    ...bradleyTurretLoad(LIVED_IN_RACKS.m3a3_bradley![0]!, [['sleep-system', -0.36], ['ammo-can-stack', 0.05]], true, 'm3a3_bradley')],
   // its right gutter carries the unditching log (z -1..-2); its turret's railed rack (x -0.40..0.62, z -1.60..-1.28); its flanks are its own bins and tiles
   ua_m2a3_bradley: () => [...bradleyHullLoad([['long-duffel', 1, [-2.62, -2.7, -2.5]], ['mat-roll', 1, [-1.95, -2.05, -1.85]],
     ['mat-roll', 1, [-1.3, -1.4, -1.2]], ['camo-net-bag', 1, [0.45, 0.55, 0.65, 0.75]], ['mat-roll', 1, [1.15, 1.25, 1.05]],
@@ -3624,10 +3641,18 @@ export function decorManifestFor(spec: FleetTankSpec, rng: Rng): DecorManifestRo
   const own = spec.id === 'type90b' ? base.filter((row) => !(row.kit === 'tarp' && row.slot[0] === 'turretSide')) : base;
   // 286 pilot: a kit vehicle's basket load is its national kit, and where its rear deck is a kit spot, the deck's load too
   // (the generic rear-deck rows give way to it, and the fleet cargo takes its other routes)
-  const kitDeck = STOWAGE_KIT_IDS.has(spec.id) && (LIVED_IN_RACKS[spec.id] ?? []).some((r) => r.place === 'deck');
+  const kitRacks = STOWAGE_KIT_IDS.has(spec.id) ? LIVED_IN_RACKS[spec.id] ?? [] : [];
+  const kitDeck = kitRacks.some((r) => r.place === 'deck');
+  // and where its turret carries a kit basket, the generic turret-rear rows and the cargo's turret-rear and rear-roof
+  // routes give way to it (seated first, they would take the basket's room and turn its kit away)
+  const kitBasket = kitRacks.some((r) => r.frame === 'turret' && (r.place ?? 'basket') === 'basket');
   const kit = STOWAGE_KIT_IDS.has(spec.id) ? stowageKitRows(spec) : [];
+  // a net over a kit basket lays over the kit, so it is seated after it (a netOver reads the decor seated before it)
+  const lived = livedIn ? livedIn() : [];
+  const netted = kit.length ? lived.filter((row) => row.slot[0] === 'netOver') : [];
   const deckFree = kitDeck ? own.filter((row) => row.slot[0] !== 'rearDeck').map((row) => m1a1CargoRoutes(row, ['rearDeck'])) : own;
-  return [...deckFree, ...(livedIn ? livedIn() : []), ...kit];
+  const basketFree = kitBasket ? deckFree.filter((row) => row.slot[0] !== 'turretRear').map(basketCargoRoutes) : deckFree;
+  return [...basketFree, ...lived.filter((row) => !netted.includes(row)), ...kit, ...netted];
 }
 
 function baseDecorManifest(spec: FleetTankSpec, rng: Rng): DecorManifestRow[] {
@@ -5153,14 +5178,19 @@ export function launcherSweepBands(turretG: THREE.Object3D, spec: Pick<FleetTank
   }));
 }
 
+/** The rear field shelf's reserved box (rearFieldStowage.ts): a kit vehicle's shelf load (its stowkit rows, packed
+ *  inside the shelf's own envelope, stowageRacks.ts LIVED_IN_RACKS) stands in it; every other load keeps out. */
+const FIELD_SHELF_BOXES = new WeakSet<THREE.Box3>();
 function collectFieldEquipment(group: THREE.Group, frame: DecorFrame, screens: boolean): THREE.Box3[] {
   const out: THREE.Box3[] = [];
   const rack = group.userData.rearFieldStowage as
     { anchors: [number, number, number][]; z: number; top: number; logY: number } | undefined;
   if (frame === 'hull' && rack?.anchors?.length) {
     const front = Math.max(...rack.anchors.map((a) => a[2])) + 0.03;
-    out.push(new THREE.Box3(new THREE.Vector3(-1.34, rack.logY - 0.09, rack.z - 0.17),
-      new THREE.Vector3(1.34, rack.top + 0.01, front)));
+    const shelf = new THREE.Box3(new THREE.Vector3(-1.34, rack.logY - 0.09, rack.z - 0.17),
+      new THREE.Vector3(1.34, rack.top + 0.01, front));
+    FIELD_SHELF_BOXES.add(shelf);
+    out.push(shelf);
   }
   const cage = group.userData.fieldRoofCage as { feet: [number, number, number][]; corners: [number, number, number][] }[] | undefined;
   if (frame === 'turret' && Array.isArray(cage)) {
@@ -6539,7 +6569,9 @@ function* decorationSteps(
         : guardTurretCommit(name, parts, bb);
       if (!guarded) return false;
       if (keepClearHit(bb, frame)) return rejectCommit(name, parts, 'keep-clear');
-      if (fieldEquipment[frame].some((box) => box.intersectsBox(bb))) return rejectCommit(name, parts, 'field-equipment');
+      if (fieldEquipment[frame].some((box) => box.intersectsBox(bb) && !(FIELD_SHELF_BOXES.has(box) && name.startsWith('stowkit:')))) {
+        return rejectCommit(name, parts, 'field-equipment');
+      }
       const dockMet = dockVolumes[frame].filter((box) => box.intersectsBox(bb));
       if (dockMet.length && placedPartsEnter(parts, pos, rot, dockMet)) return rejectCommit(name, parts, 'drone-dock');
       if (!LAUNCHER_KEEP_OUT_EXEMPT.has(name) && launcherVolumes[frame].some((box) => box.intersectsBox(bb))) {
@@ -6604,7 +6636,7 @@ function* decorationSteps(
         }
         delete parts.coarse;
       }
-      const piece: DecorPieceSummary = { kit: name, frame, tris };
+      const piece: DecorPieceSummary = { kit: name, frame, tris, box: [...bb.min.toArray(), ...bb.max.toArray()] };
       if (receipt) piece.attachment = receipt;
       summary.pieces.push(piece);
       // round 4: a whip, roof gun, hatch or cupola seated by the decor keeps its foot clear of the loads after it

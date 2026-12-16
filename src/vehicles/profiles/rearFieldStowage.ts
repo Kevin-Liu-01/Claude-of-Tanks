@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { KIT } from './kit.ts';
 import { beamBetween } from './measuredPrimitives.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
+import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
 type Port=Pick<TankBuilderPort,'hullG'|'forEachBucketPart'|'addEquipment'> & {spec:{id:string}};
 type Point=readonly[number,number,number];
 
@@ -31,7 +32,9 @@ export function addRearFieldStowage(P:Port,withDrums=false,withLog=true):void{
  // Existing Chinese drum pairs leave a narrow central utility-can bay.
  const drums=P.hullG.userData.chineseConceptFuelDrums;
  const z=drums?drums.centers[0][2]:Math.min(...anchors.map(p=>p.z))-.30;
- const canXs=withDrums?[0]:[-1.13,-.77,.77,1.13];
+ // 286: a kit vehicle's shelf takes its national kit (stowageRacks.ts LIVED_IN_RACKS) in place of its cans and packs
+ const kit=STOWAGE_KIT_IDS.has(P.spec.id);
+ const canXs=kit?[]:withDrums?[0]:[-1.13,-.77,.77,1.13];
  const base=withDrums?.54:.69;
  const rod=(a:Point,b:Point,r=.025)=>P.addEquipment('hullDetail',beamBetween(a,b,r,10));
  for(const root of anchors){
@@ -52,7 +55,7 @@ export function addRearFieldStowage(P:Port,withDrums=false,withLog=true):void{
    rod([x,.40,z+.075],[x,base,z+.075],.018);
   }
  }
- if(!withDrums)for(const side of[-1,1]){
+ if(!withDrums&&!kit)for(const side of[-1,1]){
   P.addEquipment('hullCloth',box(.39,.18,.24),side*.45,.79,z+.02);
   P.addEquipment('hullDark',box(.025,.194,.254),side*.45,.79,z+.02);
  }

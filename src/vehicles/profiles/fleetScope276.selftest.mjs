@@ -256,11 +256,39 @@ const MOVED_ON_PURPOSE = Object.freeze({
   // stowage-kits-286 (Kevin 2026-12-14, "national versions for all of these rear basket primitives"; Main's pilot go
   // 2026-12-14): the pilot's baskets carry the national kit (decor), so the builder's own basket loads are deleted and the
   // frames kept. Kinds measured by this receipt on a tree regenerated with tank:regen:changed --ids of the pilot: build
-  // only (no armour or anatomy row moves). leo2a4's build move stays under its gun-collar-fleet-280 build row above;
-  // m1a2_abrams has no builder change.
+  // only (no armour or anatomy row moves). leo2a4's build move stays under its gun-collar-fleet-280 build row above.
   chieftain_mk9: Object.freeze({
     kinds: Object.freeze(['build']),
     why: 'stowage-kits-286 (Main 2026-12-14): the bustle basket\'s tarp rolls and ammo can give way to the national kit [build]',
+  }),
+  // stowage-kits-286, the batches (Main 2026-12-15): kinds measured by this receipt on a tree regenerated with
+  // tank:regen:changed --ids of every id it named (outputs restored after). The kit ids' baskets are drawn as real
+  // baskets (stowageFrame.ts) and their own loads give way to the national kit; the fleet's stowage-rack fittings hung
+  // with their cage on the hull turn wall-out (fittingSnap.ts faceStowageRacksOutward, Kevin 12-14: "the caged part is
+  // facing the tank"), which moves the Centurions' and the Wotan's builds and, where the rack bounds a body, its anatomy.
+  // The M1A1s move decor only (their record is the decor digest and the sheet), so they have no row.
+  ...Object.fromEntries(['t72b3_zubr', 't90ms_tagil', 't80uk', 'm3a2_bradley'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'stowage-kits-286 (Main 2026-12-15): the basket drawn as a real one; its own load gives way to the national kit [build]',
+  })])),
+  t90ms_2011: Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'stowage-kits-286 (Main 2026-12-14): the shared t90msX bustle basket gets its floor (flat bars on two bearers), ungated [build]',
+  }),
+  centurion5_1_aus: Object.freeze({
+    kinds: Object.freeze(['build']),
+    why: 'stowage-kits-286 (Main 2026-12-14): its stowage-rack fittings turn wall-out, cage away from the hull [build]',
+  }),
+  // The anatomy moves are the ring sweep only (turretRingWell.ts measureTurretSweep: the hull's highest top per band of
+  // radius out to the turret's reach, sampled on a grid anchored at that reach). Control (Main 12-15, one scoped regen of
+  // the three ids with the kit basket reverted and faceStowageRacksOutward off): all three calibrations equal HEAD's.
+  ...Object.fromEntries(['centurion5_avre', 'spz_wotan'].map((id) => [id, Object.freeze({
+    kinds: Object.freeze(['build', 'anatomy']),
+    why: 'stowage-kits-286 (Main 2026-12-14): its stowage-rack fitting turns wall-out, cage away from the hull; turretRing.sweepDy follows (centurion5_avre +1 mm; spz_wotan -4..-7 mm and one more band), measured by a control with the turn off [build, anatomy]',
+  })])),
+  m1a2_abrams: Object.freeze({
+    kinds: Object.freeze(['armor', 'build', 'anatomy']),
+    why: 'stowage-kits-286 (Main 2026-12-15): the drawn kit basket moves the turret\'s reach, so the ring sweep is resampled (sweepDy -1..-3 mm, one more band); the turret collision underside follows by <= 2 mm, no plate added or removed; measured by a control with the basket reverted [armor, build, anatomy]',
   }),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);

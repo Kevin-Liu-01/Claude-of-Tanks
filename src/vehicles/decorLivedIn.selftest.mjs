@@ -81,7 +81,9 @@ for (const [kit, args, label] of [
 // 2. the manifests
 // the rows each carries at least: the owner's-model racks a full load and four rail packs, the tejas racks what their
 // profile's own load leaves room for, the Bradleys their gutter rolls and bustle racks
-const LIVED_IN_ROWS_MIN = Object.freeze({ m1a1: 15, m1a1ha: 8, m1a1_abrams_sa: 13, m1a1_abrams_aim: 16, m1a1_abrams_hc: 1,
+// (286, Main 12-15: the M1A1 bustle's MRE stack stood through the drawn end post and no floor slot takes it, so its row
+// is gone from m1a1, m1a1_abrams_sa and m1a1_abrams_aim: one row fewer each)
+const LIVED_IN_ROWS_MIN = Object.freeze({ m1a1: 14, m1a1ha: 8, m1a1_abrams_sa: 12, m1a1_abrams_aim: 15, m1a1_abrams_hc: 1,
   m1a1_abrams_fep: 3, m2a2_bradley: 7, m3a2_bradley: 14, m3a3_bradley: 15, ua_m2a3_bradley: 11, m6_linebacker: 10 });
 const LIVED_IN_IDS = Object.keys(LIVED_IN_ROWS_MIN);
 const BRADLEYS = new Set(['m2a2_bradley', 'm3a2_bradley', 'm3a3_bradley', 'ua_m2a3_bradley', 'm6_linebacker']);
@@ -132,8 +134,9 @@ try {
       const count = (re) => lived.filter((piece) => re.test(piece.kit)).length;
       ok(count(/^crewkit/) >= want.crewkit, `${id}: ${count(/^crewkit/)} crew loads seated (>= ${want.crewkit})`);
       if (want.cargonet) ok(count(/^cargonet/) === want.cargonet, `${id}: the bustle rack's net is laid`);
-      if (want.turret) ok(lived.filter((piece) => piece.frame === 'turret').length >= want.turret,
-        `${id}: the turret is loaded (${lived.filter((piece) => piece.frame === 'turret').length} pieces)`);
+      // (a kit vehicle's turret load is its national kit since 286: the M2A2's rack, Main 12-15)
+      const turretLoad = summary.pieces.filter((piece) => piece.frame === 'turret' && (MINE.test(piece.kit) || String(piece.kit).startsWith('stowkit:')));
+      if (want.turret) ok(turretLoad.length >= want.turret, `${id}: the turret is loaded (${turretLoad.length} pieces)`);
       ok(summary.tris <= 16000, `${id}: inside the lived-in budget (${summary.tris})`);
       rows.push(`${id} ${lived.length} lived pieces, ${summary.tris} tris, ${summary.drawCalls} draws`);
     } finally {

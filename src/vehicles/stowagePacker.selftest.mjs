@@ -7,7 +7,9 @@
 // 4. Each nation draws only its own vocabulary: the Soviet kit never an M2A1 can or an MRE case, the US kit never a
 //    wooden crate or a veshmeshok, and every style's items have a builder (stowageKit.ts).
 // 5. The default fill covers at least 60 % of a basket's floor along its long axis (a load the basket already holds,
-//    a keep-out, counts as covered; nothing stands in it).
+//    a keep-out, counts as covered; nothing stands in it). Main 12-14: so does floor under a ceiling lower than the
+//    style's lowest floor item plus its reach, the small tier included (no item could stand there); a ceiling a small
+//    item fits under still counts as floor to cover (control).
 // 6. Every item is drawn on its support inside its issue size plus its hardware's reach (StowageItemDef.reach), the size
 //    the packer spaces it by.
 // 7. (Kevin 12-14, the Zubr's cargo under its drone dock) No item whose footprint meets a ceiling of the envelope's
@@ -33,6 +35,8 @@ import {
 } from './stowagePacker.ts';
 import { buildStowageKitItem } from './stowageKit.ts';
 import { LIVED_IN_RACKS, RACK_LOAD_HEAD } from './stowageRacks.ts';
+import { floorCover as cover } from './stowageCover.test-support.mjs';
+const floorCover = (placements, env, style) => cover(placements, env, style, ROD);
 
 const ROD = 0.024;
 // the baskets: every lived-in rack, plus the census's shapes (a deep T-90SM-type cage, a narrow Bradley bustle rack, a
@@ -115,6 +119,12 @@ for (const style of STOWAGE_KIT_STYLES) {
     }
   }
   assert.ok(STOWAGE_KITS[style].floor.length && STOWAGE_KITS[style].top.length, `${style}: floor and top items`);
+  // the small tier (Main 12-14): every style has one, each item 0.15-0.30 m long and at most 0.18 m tall
+  assert.ok(STOWAGE_KITS[style].small.length >= 3, `${style}: a small tier`);
+  for (const [id] of STOWAGE_KITS[style].small) {
+    const d = STOWAGE_ITEMS[id];
+    assert.ok(d.len >= 0.15 && d.len <= 0.3 && d.tall <= 0.18, `${style} ${id}: a small item (${d.len} x ${d.tall})`);
+  }
 }
 for (const foreign of ['m2a1-can', 'mre-case', 'us-water-can']) assert.ok(!stowageKitVocabulary('soviet').has(foreign), `soviet never ${foreign}`);
 for (const foreign of ['wood-ammo-crate', 'veshmeshok', 'soviet-canister', 'zip-box']) assert.ok(!stowageKitVocabulary('us').has(foreign), `us never ${foreign}`);
@@ -141,19 +151,30 @@ for (const { name, env } of ENVELOPES) for (const style of STOWAGE_KIT_STYLES) f
   assert.equal(JSON.stringify(a), JSON.stringify(b), `${name} ${style} ${seed}: deterministic`);
   assert.deepEqual(violations(a, env, style), [], `${name} ${style} ${seed}`);
   // rule 5 on every basket deep and tall enough for the kit's floor items
-  const span = Math.max(Math.abs(env.x1 - env.x0), Math.abs(env.z1 - env.z0)) - 2 * (ROD + 0.01);
-  if (env.edge + STOWAGE_LOAD_HEAD - env.floor >= 0.5 && Math.min(Math.abs(env.x1 - env.x0), Math.abs(env.z1 - env.z0)) >= 0.28) {
-    const alongX = Math.abs(env.x1 - env.x0) >= Math.abs(env.z1 - env.z0);
-    // the floor items' union along the long axis (two rows over the same stretch count once)
-    const spans = a.filter((p) => p.layer === 0).map((p) => {
-      const h = placementHalfExtents(p)[alongX ? 0 : 1], c = alongX ? p.x : p.z;
-      return [c - h, c + h];
-    }).concat((env.keepOut ?? []).map((k) => (alongX ? [k.x0, k.x1] : [k.z0, k.z1]))).sort((p, q) => p[0] - q[0]);
-    let covered = 0, end = -Infinity;
-    for (const [s0, s1] of spans) { if (s1 > end) { covered += s1 - Math.max(s0, end); end = s1; } }
-    assert.ok(covered >= 0.6 * span, `${name} ${style} ${seed}: floor ${(covered / span * 100).toFixed(0)} % covered`);
-  }
+  const cover = floorCover(a, env, style);
+  if (cover !== null) assert.ok(cover >= 0.6, `${name} ${style} ${seed}: floor ${(cover * 100).toFixed(0)} % covered`);
   loads++;
+}
+
+// rule 5's ceiling amendment (Main 12-14): floor under a ceiling no item fits under counts as covered; a ceiling the
+// small tier fits under does not, and the packer puts small items there
+{
+  const slot = { x0: -0.6, x1: 0.6, z0: -0.15, z1: 0.15, floor: 0, edge: 0.3 };
+  for (const style of STOWAGE_KIT_STYLES) {
+    const low = { ...slot, ceiling: [{ x0: -0.6, x1: 0.6, z0: -0.15, z1: 0.15, y: 0.05 }] };
+    assert.ok(floorCover([], low, style) >= 1, `${style}: floor under a 5 cm ceiling counts as covered`);
+    const fits = { ...slot, ceiling: [{ x0: -0.6, x1: 0.6, z0: -0.15, z1: 0.15, y: 0.2 }] };
+    assert.equal(floorCover([], fits, style), 0, `${style}: floor under a 20 cm ceiling a small item fits under is floor to cover`);
+    const load = packStowage(fits, style, 1, { rod: ROD });
+    assert.deepEqual(violations(load, fits, style), [], `${style}: the 20 cm slot`);
+    assert.ok(floorCover(load, fits, style) >= 0.6, `${style}: the load covers it (${(floorCover(load, fits, style) * 100).toFixed(0)} %)`);
+    // a pocket shorter than every big floor item under that ceiling: only the small tier fills it
+    const pocket = { x0: -0.19, x1: 0.19, z0: -0.15, z1: 0.15, floor: 0, edge: 0.3, ceiling: fits.ceiling };
+    const inPocket = packStowage(pocket, style, 1, { rod: ROD });
+    assert.deepEqual(violations(inPocket, pocket, style), [], `${style}: the pocket`);
+    const smallIds = new Set(STOWAGE_KITS[style].small.map(([id]) => id));
+    assert.ok(inPocket.some((p) => smallIds.has(p.item)), `${style}: small items stand in a 0.38 m pocket under a 20 cm ceiling`);
+  }
 }
 
 // controls: the checks catch an injected overlap and a foreign item

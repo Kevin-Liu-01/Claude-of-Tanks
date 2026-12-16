@@ -83,6 +83,16 @@ export const STOWAGE_ITEMS: Readonly<Record<string, StowageItemDef>> = Object.fr
   // a tow cable coiled flat (its eyes over the turns), and the pioneer shovel and pick strapped together
   'cable-coil': hard('cable-coil', 0.48, 0.48, 0.05, [0.06, 0.02, 0.01]),
   'pioneer-bundle': hard('pioneer-bundle', 0.95, 0.18, 0.06, [0.01, 0.02, 0.005]),
+  // the small tier (Main 12-14: items 0.15-0.30 m long and at most 0.18 m tall, for the slots the big floor items leave:
+  // a pocket beside a held case, the strip behind it, a shelf under a low ceiling). A sealed 7.62 mm zinc (the tin a
+  // Soviet or Chinese crate carries two of) 260 x 120 x 150; the US M19A1 .30 can, the NATO 7.62 mm belt can, 279 x 95 x
+  // 178; a one-day ration carton (an IRP, an MRE carton) 250 x 170 x 100; two 1 L canteens in their covers lying flat
+  // side by side; a rolled poncho (the Soviet plash-palatka) tied twice
+  'zinc-762': hard('zinc-762', 0.26, 0.12, 0.15, [0.005, 0.01, 0.01]),
+  'm19a1-can': hard('m19a1-can', 0.279, 0.095, 0.178, [0.035, 0.012, 0.008]),
+  'ration-pack': hard('ration-pack', 0.25, 0.17, 0.1, [0.005, 0.01, 0.005]),
+  'canteen-pair': hard('canteen-pair', 0.27, 0.19, 0.08, [0.01, 0.03, 0]),
+  'poncho-roll': soft('poncho-roll', 0.28, 0.12, 0.12, 0.8, [0.03, 0.02, 0.005]),
   // a filled sandbag (the crews' extra cover on the deck and in the basket)
   'sandbag': soft('sandbag', 0.46, 0.28, 0.13, 0.8, [0.04, 0.015, 0.015]),
   // crew bags: the US duffel and ALICE ruck, the UK bergen, the Soviet veshmeshok, the German Seesack
@@ -99,38 +109,51 @@ export const STOWAGE_ITEMS: Readonly<Record<string, StowageItemDef>> = Object.fr
   'net-bundle': roll('net-bundle', 1.1, 0.13, [0.01, 0.12, 0.005], 1),
 });
 
-/** A nation's vocabulary: its floor items (hard), its top items (soft) and its long rolls, each with a weight. */
+/** A nation's vocabulary: its floor items (hard), its small items (the slots the floor items leave), its top items
+ *  (soft) and its long rolls, each with a weight. */
 export interface StowageKitVocabulary {
   readonly floor: ReadonlyArray<readonly [string, number]>;
+  readonly small: ReadonlyArray<readonly [string, number]>;
   readonly top: ReadonlyArray<readonly [string, number]>;
   readonly rolls: ReadonlyArray<readonly [string, number]>;
 }
 
 export const STOWAGE_KITS: Readonly<Record<StowageKitStyle, StowageKitVocabulary>> = Object.freeze({
   us: { floor: [['m2a1-can', 3], ['mre-case', 2], ['nato-jerrycan', 2], ['us-water-can', 1], ['track-links', 1], ['cable-coil', 1], ['pioneer-bundle', 1]],
+    small: [['m19a1-can', 3], ['ration-pack', 2], ['canteen-pair', 2], ['poncho-roll', 1]],
     top: [['duffel', 2], ['alice-ruck', 2], ['bedroll', 1], ['sandbag', 1]], rolls: [['tarp-roll', 1], ['net-bundle', 1]] },
   uk: { floor: [['h83-box', 3], ['ration-box-uk', 2], ['nato-jerrycan', 2], ['track-links', 1], ['cable-coil', 1], ['pioneer-bundle', 1]],
+    small: [['m19a1-can', 2], ['ration-pack', 2], ['canteen-pair', 2], ['poncho-roll', 1]],
     top: [['bergen', 3], ['duffel', 1], ['bedroll', 1], ['sandbag', 1]], rolls: [['net-bundle', 2], ['tarp-roll', 1]] },
   soviet: { floor: [['wood-ammo-crate', 3], ['zip-box', 2], ['soviet-canister', 2], ['ration-crate', 1], ['track-links', 1], ['cable-coil', 1], ['pioneer-bundle', 1]],
+    small: [['zinc-762', 3], ['ration-pack', 2], ['canteen-pair', 2], ['poncho-roll', 2]],
     top: [['veshmeshok', 3], ['bedroll', 1], ['sandbag', 1]], rolls: [['tarp-roll', 2], ['net-bundle', 1]] },
   german: { floor: [['nato-ammo-box', 3], ['nato-jerrycan', 2], ['epa-carton', 2], ['track-links', 1], ['cable-coil', 1], ['pioneer-bundle', 1]],
+    small: [['m19a1-can', 2], ['ration-pack', 2], ['canteen-pair', 2], ['poncho-roll', 1]],
     top: [['seesack', 2], ['bedroll', 1], ['alice-ruck', 1], ['sandbag', 1]], rolls: [['tarp-roll', 1], ['net-bundle', 1]] },
   french: { floor: [['nato-ammo-box', 3], ['nato-jerrycan', 2], ['epa-carton', 1], ['track-links', 1], ['cable-coil', 1], ['pioneer-bundle', 1]],
+    small: [['m19a1-can', 2], ['ration-pack', 2], ['canteen-pair', 1], ['poncho-roll', 1]],
     top: [['duffel', 2], ['bedroll', 1], ['sandbag', 1]], rolls: [['tarp-roll', 1], ['net-bundle', 1]] },
   israeli: { floor: [['m2a1-can', 3], ['nato-jerrycan', 2], ['wood-ammo-crate', 1], ['track-links', 1], ['cable-coil', 1], ['pioneer-bundle', 1]],
+    small: [['m19a1-can', 3], ['canteen-pair', 2], ['ration-pack', 1], ['poncho-roll', 1]],
     top: [['duffel', 2], ['bedroll', 2], ['sandbag', 1]], rolls: [['tarp-roll', 2]] },
   chinese: { floor: [['wood-ammo-crate', 2], ['tool-chest', 2], ['nato-jerrycan', 2], ['ration-crate', 1], ['track-links', 1], ['cable-coil', 1], ['pioneer-bundle', 1]],
+    small: [['zinc-762', 3], ['ration-pack', 2], ['canteen-pair', 2], ['poncho-roll', 1]],
     top: [['duffel', 2], ['bedroll', 1], ['sandbag', 1]], rolls: [['tarp-roll', 2], ['net-bundle', 1]] },
   // South Africa: wooden ammunition crates, 24-hour ration cartons and steel jerrycans; nutria-brown bedrolls and packs
   'south-african': { floor: [['wood-ammo-crate', 2], ['ration-box-uk', 2], ['nato-jerrycan', 2], ['tool-chest', 1], ['track-links', 1], ['cable-coil', 1]],
+    small: [['m19a1-can', 2], ['ration-pack', 2], ['canteen-pair', 2], ['poncho-roll', 2]],
     top: [['bergen', 2], ['bedroll', 2], ['sandbag', 1]], rolls: [['tarp-roll', 2]] },
   // Australia: CR1M ration cartons, M2A1 cans and jerrycans; packs and hootchie rolls over them
   australian: { floor: [['ration-box-uk', 3], ['m2a1-can', 2], ['nato-jerrycan', 2], ['us-water-can', 1], ['track-links', 1], ['pioneer-bundle', 1]],
+    small: [['ration-pack', 3], ['m19a1-can', 2], ['canteen-pair', 2], ['poncho-roll', 2]],
     top: [['bergen', 2], ['alice-ruck', 1], ['bedroll', 1], ['sandbag', 1]], rolls: [['tarp-roll', 2], ['net-bundle', 1]] },
   // Brazil: NATO ammunition boxes and M2A1 cans from its Leopard and M60 lines; olive kit bags
   brazilian: { floor: [['nato-ammo-box', 2], ['m2a1-can', 2], ['nato-jerrycan', 2], ['mre-case', 1], ['track-links', 1], ['cable-coil', 1]],
+    small: [['m19a1-can', 2], ['ration-pack', 2], ['canteen-pair', 2], ['poncho-roll', 1]],
     top: [['duffel', 3], ['alice-ruck', 1], ['sandbag', 1]], rolls: [['tarp-roll', 1], ['net-bundle', 2]] },
   nato: { floor: [['nato-ammo-box', 2], ['m2a1-can', 1], ['nato-jerrycan', 2], ['ration-box-uk', 1], ['track-links', 1], ['cable-coil', 1], ['pioneer-bundle', 1]],
+    small: [['m19a1-can', 2], ['ration-pack', 2], ['canteen-pair', 2], ['poncho-roll', 1]],
     top: [['duffel', 2], ['alice-ruck', 1], ['bedroll', 1], ['sandbag', 1]], rolls: [['tarp-roll', 1], ['net-bundle', 1]] },
 });
 
@@ -141,6 +164,9 @@ export interface StowageKeepOut {
   readonly x0: number; readonly x1: number;
   readonly z0: number; readonly z1: number;
   readonly top: number;
+  /** Nothing rests on it: a case lid under the basket's own top bars (the T-90SM/AM pattern, 286), whose top is bars a
+   *  bag would sag through and a lid it would float over. */
+  readonly bare?: boolean;
 }
 /** Something over the basket the load stays under (Kevin 12-14: the Zubr's drone dock stands on its rack's rails and the
  *  rack carries cargo under it): no item whose footprint meets it stands above `y`. Frame-local. */
@@ -162,7 +188,13 @@ export const STOWAGE_LOAD_HEAD = 0.35;
 
 /** The pilot (Main, 2026-12-14: a few nations first, Kevin's look OK before the fleet): the vehicles whose basket loads
  *  are their national kit. Their builders leave the basket empty for it; every other vehicle is unchanged. */
-export const STOWAGE_KIT_IDS: ReadonlySet<string> = new Set(['m1a2_abrams', 'chieftain_mk9', 'leo2a4', 't72b3_zubr']);
+export const STOWAGE_KIT_IDS: ReadonlySet<string> = new Set(['m1a2_abrams', 'chieftain_mk9', 'leo2a4', 't72b3_zubr',
+  // the Russia/USSR batch (Main 12-14)
+  't90sm_2013', 't90m', 't90m_proryv', 't90a_2004', 'bmpt_terminator2', 't14_armata', 't90ms_tagil',
+  // Kevin's sheet-5 picks (12-14): the new kit over the old load
+  't80uk', 't72b3m_bulat_m',
+  // the USA batch (Main 12-15, the Bradleys' ruling (i)): the turret's stowageRack fitting carries the US kit
+  'm2a2_bradley', 'm3a2_bradley', 'm3a3_bradley']);
 
 export interface StowagePackOptions {
   /** Share of the long axis the floor layer fills (0..1). */
@@ -247,6 +279,9 @@ export function packStowage(env: StowageEnvelope, style: StowageKitStyle, seed: 
   const held: StowagePlacement[] = (env.keepOut ?? []).map((k) => ({ item: 'keep-out', x: (k.x0 + k.x1) / 2, y: env.floor,
     z: (k.z0 + k.z1) / 2, yaw: 0, len: Math.abs(k.x1 - k.x0), wide: Math.abs(k.z1 - k.z0), tall: Math.max(0, k.top - env.floor),
     layer: 0, hard: true, seed: 0 }));
+  /** Whether a footprint meets a keep-out nothing rests on. */
+  const onBare = (x: number, z: number, hx: number, hz: number): boolean => (env.keepOut ?? []).some((k) => k.bare
+    && x + hx > Math.min(k.x0, k.x1) && x - hx < Math.max(k.x0, k.x1) && z + hz > Math.min(k.z0, k.z1) && z - hz < Math.max(k.z0, k.z1));
   if (ux1 - ux0 < 0.12 || uz1 - uz0 < 0.1 || capY - env.floor < 0.1 || fill <= 0) return out;
   // the basket's long axis (a) and its depth (b): along X for a bustle basket, along Z for a flank one
   const alongX = ux1 - ux0 >= uz1 - uz0;
@@ -318,6 +353,48 @@ export function packStowage(env: StowageEnvelope, style: StowageKitStyle, seed: 
     }
     cursor += 2 * Math.max(...column.map((c) => c.ha)) + 0.015 + rng() * 0.025;
   }
+  // ---- layer 0, the small tier (Main 12-14): the slots the big items leave (a pocket beside a held case, the strip behind
+  // it, a shelf under a low ceiling) take the kit's small items, each along its rail, packed in from the low side of
+  // each free stretch of depth. Its own stream, so the big items, the bags and the roll draw what they drew before. ----
+  const small = kit.small.filter(([id]) => STOWAGE_ITEMS[id]!.tall + STOWAGE_ITEMS[id]!.reach[2] <= capY - env.floor);
+  if (small.length) {
+    const srng = stream((seed ^ 0x5a11c0de) >>> 0);
+    const taken = [...held, ...floorItems].map((p) => {
+      const [hx, hz] = placementHalfExtents(p);
+      return { x0: p.x - hx, x1: p.x + hx, z0: p.z - hz, z1: p.z + hz };
+    });
+    const end = Math.min(a1, target);
+    let at = a0 + srng() * 0.02;
+    for (let guard = 0; guard < 800 && at < end - 0.1; guard++) {
+      const chosen = pick(srng, small);
+      const first = small.findIndex(([id]) => id === chosen);
+      let placed = false;
+      for (let k = 0; k < small.length && !placed; k++) {
+        const def = STOWAGE_ITEMS[small[(first + k) % small.length]![0]]!;
+        const [hx, hz] = placementHalfExtents({ len: def.len, wide: def.wide, yaw: yawAlong, item: def.id });
+        const ha = alongX ? hx : hz, hb = alongX ? hz : hx;
+        if (at + 2 * ha > a1) continue;
+        // the depth free over this stretch: what stands in it, kept 1 cm off
+        const blocks = taken.filter((t) => (alongX ? t.x1 > at - 0.01 && t.x0 < at + 2 * ha + 0.01 : t.z1 > at - 0.01 && t.z0 < at + 2 * ha + 0.01))
+          .map((t) => (alongX ? [t.z0 - 0.01, t.z1 + 0.01] : [t.x0 - 0.01, t.x1 + 0.01]) as [number, number]).sort((p, q) => p[0] - q[0]);
+        const gaps: Array<[number, number]> = [];
+        let from = b0;
+        for (const [s0, s1] of blocks) { if (s0 > from) gaps.push([from, s0]); from = Math.max(from, s1); }
+        if (b1 > from) gaps.push([from, b1]);
+        for (const [g0, g1] of gaps) {
+          if (g1 - g0 < 2 * hb) continue;
+          const [x, z] = toXZ(at + ha, g0 + hb);
+          if (env.floor + def.tall + def.reach[2] > capAt(x, z, hx, hz)) continue;
+          floorItems.push({ item: def.id, x, y: env.floor, z, yaw: yawAlong, len: def.len, wide: def.wide, tall: def.tall,
+            layer: 0, hard: def.hard, seed: Math.floor(srng() * 0x7fffffff) });
+          taken.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) at += 0.01;
+    }
+  }
   out.push(...floorItems);
 
   // ---- layer 1: the crew's bags along the load, each on what stands under it, strapped down under the load line ----
@@ -350,8 +427,8 @@ export function packStowage(env: StowageEnvelope, style: StowageKitStyle, seed: 
     const [x, z] = toXZ(a, b);
     const base = supportTop(x, z, hx, hz, [...held, ...floorItems]);
     const tall = Math.min(def.tall, capAt(x, z, hx, hz) - base - def.reach[2]);
-    // no room over what stands here (a tall case): the bags go on past it
-    if (tall < def.tall * (def.squash ?? 1)) { cursor += 0.1; continue; }
+    // no room over what stands here (a tall case), or nothing to rest on (a bare lid): the bags go on past it
+    if (tall < def.tall * (def.squash ?? 1) || onBare(x, z, hx, hz)) { cursor += 0.1; continue; }
     out.push({ item: def.id, x, y: base, z, yaw, len, wide, tall, layer: 1, hard: false, seed: itemSeed() });
     cursor = a + ha + 0.02 + rng() * 0.08;
   }
@@ -368,7 +445,7 @@ export function packStowage(env: StowageEnvelope, style: StowageKitStyle, seed: 
     const [x, z] = toXZ(Math.min(a1 - ha, Math.max(a0 + ha, a)), Math.min(b1 - hb, Math.max(b0 + hb, b)));
     const base = supportTop(x, z, hx, hz, [...held, ...out]);
     const tall = Math.min(def.tall, capAt(x, z, hx, hz) - base - def.reach[2]);
-    if (tall >= def.tall * (def.squash ?? 1)) {
+    if (tall >= def.tall * (def.squash ?? 1) && !onBare(x, z, hx, hz)) {
       out.push({ item: def.id, x, y: base, z, yaw, len, wide, tall, layer: 2, hard: false, seed: itemSeed() });
     }
   }
@@ -378,5 +455,5 @@ export function packStowage(env: StowageEnvelope, style: StowageKitStyle, seed: 
 /** Every item id a style may draw. */
 export function stowageKitVocabulary(style: StowageKitStyle): Set<string> {
   const kit = STOWAGE_KITS[style];
-  return new Set([...kit.floor, ...kit.top, ...kit.rolls].map(([id]) => id));
+  return new Set([...kit.floor, ...kit.small, ...kit.top, ...kit.rolls].map(([id]) => id));
 }
