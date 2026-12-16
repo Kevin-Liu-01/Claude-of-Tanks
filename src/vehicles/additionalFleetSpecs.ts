@@ -790,19 +790,44 @@ for (const spec of SPECS) {
 const WARRIOR_BELLY_AUTHORED_Y = 0.585;
 
 /**
+ * The MILAN's 30 mm boxes forward under the turret and its MILAN rounds aft with the dismounts, both on the belly
+ * (authored frame). Under the hull's lateral cuts every hull module part is also fitted into the cut bands over the
+ * tracks, so a missile rack derived inside the ammunition box (combatAnatomy.ts) shared its z cells and their band
+ * shapes always met: the crew-seat fit left the ammunition UNPLACED, standing through the gunner and the engine
+ * (internalPlacement.selftest.mjs). The explicit rack skips that derivation. Sized to today's seated volumes, Kevin's
+ * ruling "Match today's volume" (2026-12-15): at 9e7328e6df the fit seated 226.4 L of ammunition and 237.6 L of
+ * missiles; these seat 244.7 L and 239.5 L.
+ */
+const MILAN_AMMO_MIN: Vec3Tuple = [-0.82, WARRIOR_BELLY_AUTHORED_Y, 0.2];
+const MILAN_AMMO_MAX: Vec3Tuple = [0.82, 1.123, 0.85];
+const MILAN_MISSILE_MIN: Vec3Tuple = [-0.535, WARRIOR_BELLY_AUTHORED_Y, -0.474];
+const MILAN_MISSILE_MAX: Vec3Tuple = [0.535, 1.0, 0];
+
+/**
  * warrior-fix-284 (the 284 integ's moduleOutsideShare red): the fuel tank and the ammunition rack the FV510 and its
  * MILAN inherit from the Bradley row stand on its 0.45 authored floor, under the Warrior's belly (level across the tub
- * under the hull's lateral cuts, tools/gen-combat-anatomy.mjs HULL_LATERAL_CUTS). Each sketch is lifted whole onto the
- * belly, its volume and station kept (new arrays: a derived box may share the old ones). It runs after every
+ * under the hull's lateral cuts, tools/gen-combat-anatomy.mjs HULL_LATERAL_CUTS). The FV510's are lifted whole onto
+ * the belly, volume and station kept; the MILAN's fuel tank likewise, and its ammunition and missiles are split
+ * (MILAN_AMMO_MIN). New arrays and boxes throughout: a derived box may share the old ones. It runs after every
  * registration-time copy of these rows (fleetRegistration.ts), so the TES(H) and the Ares keep their fitted stations.
  */
 export function applyWarriorBellyModules(specs: Record<string, FleetTankSpec>): void {
-  for (const id of ['fv510', 'fv510_milan']) {
-    for (const box of specs[id]?.armor.modules ?? []) {
-      if (box.turretLocal || (box.module !== 'fuelTank' && box.module !== 'ammoRack')) continue;
-      const lift = WARRIOR_BELLY_AUTHORED_Y - box.min[1];
-      box.min = [box.min[0], box.min[1] + lift, box.min[2]];
-      box.max = [box.max[0], box.max[1] + lift, box.max[2]];
-    }
+  const lift = (box: { min: Vec3Tuple; max: Vec3Tuple }): { min: Vec3Tuple; max: Vec3Tuple } => {
+    const by = WARRIOR_BELLY_AUTHORED_Y - box.min[1];
+    return { min: [box.min[0], box.min[1] + by, box.min[2]], max: [box.max[0], box.max[1] + by, box.max[2]] };
+  };
+  const fv510 = specs.fv510?.armor;
+  if (fv510) {
+    fv510.modules = fv510.modules.map((box) => (box.turretLocal || (box.module !== 'fuelTank' && box.module !== 'ammoRack')
+      ? box : { ...box, ...lift(box) }));
+  }
+  const milan = specs.fv510_milan?.armor;
+  if (milan) {
+    milan.modules = [
+      ...milan.modules.map((box) => (box.turretLocal ? box
+        : box.module === 'fuelTank' ? { ...box, ...lift(box) }
+          : box.module === 'ammoRack' ? { ...box, min: MILAN_AMMO_MIN, max: MILAN_AMMO_MAX } : box)),
+      { module: 'missileRack', min: MILAN_MISSILE_MIN, max: MILAN_MISSILE_MAX, turretLocal: false },
+    ];
   }
 }
