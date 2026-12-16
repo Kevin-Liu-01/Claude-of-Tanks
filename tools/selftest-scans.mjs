@@ -365,7 +365,7 @@ export const SELFTEST_SCANS = Object.freeze({
   'tools/changed-only/world.mjs': caller('computeWorldState(ctx): the world steps\' closures under ctx.root'),
   'tools/frontend-budget.mjs': caller('collect({ nav, click }): the recorded run folders its caller names'),
   'tools/run-selftests.mjs': caller('selftestPlan and selftestReadOf read the closures of the cache their caller passes; ' +
-    'the CLI lists the registry over this checkout'),
+    'the CLI lists the registry over this checkout, and claimCompileCache the compile cache root under tmpdir'),
   'tools/changed-only/globs.mjs': caller('walk(base, dir): the changed-only regeneration globs over the root it is given'),
   'tools/changed-only/graph.mjs': caller('the changed-only import graph walks the directories a traced closure names'),
   'tools/selftest-cache.mjs': caller("closureOf: the directories a receipt's closure names, its declared fixture patterns " +

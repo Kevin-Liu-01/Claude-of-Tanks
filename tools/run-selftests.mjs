@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism, constants, getPriority, setPriority, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -178,6 +178,8 @@ const SELFTEST_PRELOADS = [SELFTEST_GRAPH_GUARD, SELFTEST_OBSERVER, SELFTEST_ROS
 // run wrote there, so it is not an input; keyed, it would make every receipt that reads it miss.
 export function selftestCacheEnv(env = process.env) {
   const { COT_SELFTEST_RUN_DIR: _runDirectory, ...keyed } = env;
+  // the compile cache generation a runner claimed (claimCompileCache) keys as the root: it changes as the cache rotates
+  if (keyed.NODE_COMPILE_CACHE?.startsWith(compileCacheRoot() + sep)) keyed.NODE_COMPILE_CACHE = compileCacheRoot();
   // The graph guard decides only failing asserts on graph objects, the observer only records, and their URLs name this
   // checkout: neither keys a proof (worktrees share one store).
   for (const preload of SELFTEST_PRELOADS) if (keyed.NODE_OPTIONS?.includes(preload)) {
@@ -196,7 +198,73 @@ export function selftestChildEnv(env = process.env) {
   const missing = SELFTEST_PRELOADS.filter((preload) => !options.includes(preload));
   const guarded = missing.length ? { ...env, NODE_OPTIONS: [options, ...missing].join(' ').trim() } : env;
   if (env.NODE_COMPILE_CACHE || env.NODE_DISABLE_COMPILE_CACHE || env.NODE_V8_COVERAGE) return guarded;
-  return { ...guarded, NODE_COMPILE_CACHE: join(tmpdir(), `cot-selftest-compile-${process.getuid?.() ?? 'user'}`) };
+  return { ...guarded, NODE_COMPILE_CACHE: compileCacheRoot() };
+}
+
+export function compileCacheRoot() {
+  return join(tmpdir(), `cot-selftest-compile-${process.getuid?.() ?? 'user'}`);
+}
+
+// Node keys a compile cache entry on the module's absolute path and never prunes, so no two checkouts share an entry and
+// every module a receipt writes under a fresh temp directory adds one no later run reads (10.7 GB by 2026-12-15; a
+// checkout's core run fills about 280 MB, and the warm cache saves a quarter of its wall time). The CLI therefore
+// writes into its own checkout's directory under the root (<checkout hash>-<generation>, with a `checkout` file naming
+// the path and when it last ran) and leases it (leases/<pid>). Past COMPILE_CACHE_CHECKOUT_KB the checkout starts its
+// next generation. A directory no live runner leases is removed when it is an older generation, when its checkout is
+// gone, or, least recently run first, while the whole cache is past COMPILE_CACHE_CAP_KB. So a run never loses the
+// directory it writes to. A runner takes its lease before it reads which generation is newest, and rotates before it
+// reads the leases, so of two runners racing, the remover sees the other's lease or the other sees the new generation.
+// Node treats a missing cache directory as a miss, never an error.
+export const COMPILE_CACHE_CAP_KB = 2048 * 1024;
+export const COMPILE_CACHE_CHECKOUT_KB = 512 * 1024;
+const COMPILE_CACHE_DIR = /^([0-9a-f]{12})-(\d+)$/;
+function processAlive(pid) {
+  try { process.kill(pid, 0); return true; } catch (error) { return error.code === 'EPERM'; }
+}
+function directoryKb(dir) {
+  const du = spawnSync('du', ['-sk', dir], { encoding: 'utf8' });
+  return du.status === 0 ? Number.parseInt(du.stdout, 10) : 0;
+}
+export function claimCompileCache({ root = compileCacheRoot(), checkout = REPO_ROOT, capKb = COMPILE_CACHE_CAP_KB,
+  checkoutKb = COMPILE_CACHE_CHECKOUT_KB, pid = process.pid, alive = processAlive, sizeKb = directoryKb, now = Date.now } = {}) {
+  const key = createHash('sha1').update(checkout).digest('hex').slice(0, 12);
+  const leases = join(root, 'leases'), lease = join(leases, String(pid));
+  mkdirSync(leases, { recursive: true });
+  const dirs = () => readdirSync(root).map((name) => COMPILE_CACHE_DIR.exec(name)).filter(Boolean)
+    .map(([name, owner, generation]) => ({ name, owner, generation: Number(generation) }));
+  const newest = () => Math.max(0, ...dirs().filter((dir) => dir.owner === key).map((dir) => dir.generation));
+  let generation;
+  const hold = (next) => {
+    generation = next;
+    mkdirSync(join(root, `${key}-${next}`), { recursive: true });
+    writeFileSync(lease, `${key}-${next}`);
+    writeFileSync(join(root, `${key}-${next}`, 'checkout'), `${checkout}\n${now()}\n`);
+  };
+  hold(newest());
+  if (newest() > generation) hold(newest());
+  const rotated = sizeKb(join(root, `${key}-${generation}`)) > checkoutKb;
+  if (rotated) hold(generation + 1);
+  const held = new Set();
+  for (const name of readdirSync(leases)) {
+    if (Number(name) !== pid && !alive(Number(name))) { rmSync(join(leases, name), { force: true }); continue; }
+    try { held.add(readFileSync(join(leases, name), 'utf8')); } catch { /* another runner removed it */ }
+  }
+  const rows = dirs().map((dir) => {
+    let path = '', ranAt = 0;
+    try { [path, ranAt] = readFileSync(join(root, dir.name, 'checkout'), 'utf8').split('\n'); } catch { /* never stamped */ }
+    return { ...dir, path, ranAt: Number(ranAt) || 0, kb: sizeKb(join(root, dir.name)) };
+  });
+  const removable = (dir) => !held.has(dir.name);
+  const removed = rows.filter((dir) => removable(dir)
+    && ((dir.owner === key && dir.generation < generation) || !dir.path || !existsSync(dir.path)));
+  let totalKb = rows.filter((dir) => !removed.includes(dir)).reduce((sum, dir) => sum + dir.kb, 0);
+  for (const dir of rows.filter((row) => removable(row) && !removed.includes(row)).sort((a, b) => a.ranAt - b.ranAt)) {
+    if (totalKb <= capKb) break;
+    removed.push(dir); totalKb -= dir.kb;
+  }
+  for (const dir of removed) rmSync(join(root, dir.name), { recursive: true, force: true });
+  return { dir: join(root, `${key}-${generation}`), generation, rotated, removed: removed.map((dir) => dir.name), totalKb,
+    release: () => rmSync(lease, { force: true }) };
 }
 
 // Bounded fresh CPU children; real browser regressions remain exclusive.
@@ -649,6 +717,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       const logOf = file => join(command.logs, `${file}.log`);
       const runDirectory = selftestRunDirectory();
       process.env.COT_SELFTEST_RUN_DIR = runDirectory.dir; // every child inherits it (selftestChildEnv)
+      // ...and the compile cache generation this run leases, when the cache is the runner's own (not set by the caller)
+      if (childEnv.NODE_COMPILE_CACHE === compileCacheRoot()) {
+        const compileCache = claimCompileCache();
+        process.once('exit', compileCache.release);
+        process.env.NODE_COMPILE_CACHE = compileCache.dir;
+        if (compileCache.rotated || compileCache.removed.length) console.log(`[selftests] compile cache: ${compileCache.dir}`
+          + `${compileCache.rotated ? ' (a new generation: the last passed the checkout\'s share)' : ''}`
+          + `${compileCache.removed.length ? `; removed ${compileCache.removed.join(', ')} (no live runner leased them)` : ''}`
+          + `; ${compileCache.totalKb >> 10} MB in all`);
+      }
       process.exitCode = await runSelftestSuite(suiteName, suite, {
         concurrency,
         failFast: selftestFailFast(),
