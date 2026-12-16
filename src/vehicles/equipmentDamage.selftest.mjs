@@ -281,15 +281,14 @@ function restHash(visual) {
 // reuse are compared with each vehicle's own intact rest captured in this run.
 // 264 (the 2A4-family rebuild): the 2A4's ammunition can rides its bustle rack (leopard2A4Kit.ts), its lid's top at
 // (0.92, 0.554, -2.83) in the turret's frame; the other two keep the old contact, where they carry no lid.
-// 286 (stowage-kits): the 2A4's rack now carries its national kit (decor, no lid), so the witness is the 2A4M CAN, whose
-// rack keeps the 2A4's load and its can at the same contact (leopard2A4Kit.ts turretKit; a probe of the family found it).
-for (const id of ['leo2a4m_can', 't90am', 'm1a1_abrams_hc']) {
+// 286 (stowage-kits; Kevin via Main 12-15, "Keep the old can"): the 2A4's kit packs round the can, kept at the same contact.
+for (const id of ['leo2a4', 't90am', 'm1a1_abrams_hc']) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
   const visual = createTank(id, null, { proceduralOnly: true, geometryReceipt: true });
   const rest = restHash(visual);
-  const contact = hit(id === 'leo2a4m_can' ? [0.92, 0.554, -2.83] : [0.26, 0.405, -2.485]);
-  assert.equal(visual.applyEquipmentDamage(contact), id === 'leo2a4m_can');
-  if (id === 'leo2a4m_can') {
+  const contact = hit(id === 'leo2a4' ? [0.92, 0.554, -2.83] : [0.26, 0.405, -2.485]);
+  assert.equal(visual.applyEquipmentDamage(contact), id === 'leo2a4');
+  if (id === 'leo2a4') {
     assert.notEqual(restHash(visual), rest, 'real supported vehicle visibly changes vertex content');
     visual.resetDestroyed();
     assert.equal(restHash(visual), rest, 'survivor rematch restores exact rest');

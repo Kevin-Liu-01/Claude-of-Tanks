@@ -97,9 +97,8 @@ for (const [id, fit] of Object.entries(RULED)) {
 // (national-realism-280: the ERA witness was the t72b3_bastion_m's cast concept turret, whose ERA reached its foot band; the
 // Bastion-M now stands on the fleet t72b3's turret, whose split copies carry no ERA span, so the witness is the Wilk's cast
 // turret of the same national package, 136 ERA spans on its split copies)
-// (stowage-kits-286: the Chieftain Mk 9's basket now carries its national kit, decor with no lid, so the equipment witness
-// is the 2A4M CAN's bustle-rack ammunition can, one lid span on its split copies; a fleet probe found it and the K1A1's)
-const FORCED = [['t72b3m_wilk', 'era'], ['leo2a4m_can', 'equipment'], ['bmpt_terminator2', 'weapon']];
+// (stowage-kits-286, Kevin via Main 12-15, "Keep the old can": the Chieftain Mk 9's kit packs round its ammunition can)
+const FORCED = [['t72b3m_wilk', 'era'], ['chieftain_mk9', 'equipment'], ['bmpt_terminator2', 'weapon']];
 const forced = [];
 for (const [id, owner] of FORCED) {
   await betweenBuilds();

@@ -275,6 +275,9 @@ function bustleBasket(P: TankBuilderPort, add: Add, pivot: Point): void {
   if (STOWAGE_KIT_IDS.has(P.spec.id)) {
     basketFrame({ x0, x1, face: front, back: rear, floor: low, top: high, style: 'box', midRails: 1, armDrop: 0.1,
       detail: P.q === false ? 0 : 1 }, (part, g) => add(part === 'mount' ? 'turretDetail' : 'turretOpenLattice', g, 0, 0, 0));
+    // (Kevin via Main 12-15, "Keep the old can"): the kit packs round the authored ammunition can, kept at its seat so its
+    // lid still folds to a hit (equipmentDamage.ts; stowageRacks.ts LIVED_IN_RACKS.chieftain_mk9 keeps its footprint out)
+    if (P.mats) KIT.ammoCan(P, 'turretDark', .14 - pivot[0], low + .10 - .004 - pivot[1], -2.40 - pivot[2], 0);
     return;
   }
   for (const y of [low, high]) {

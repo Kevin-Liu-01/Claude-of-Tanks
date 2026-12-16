@@ -130,7 +130,10 @@ export const LIVED_IN_RACKS: Readonly<Record<string, readonly StowageRack[]>> = 
   // 286 (stowage-kits pilot): the Leopard 2A4's bustle rack (profiles/leopard2A4Kit.ts bustleRack: x +-1.05, from the
   // bustle's rear face z -2.64 back 0.42 m, its grid floor at 0.33, its top rail at 0.66), packed with the German kit
   // and its rear deck aft of the basket's sweep (hull frame, the grilles' frames at 1.82)
-  leo2a4: [rack(-1.05, 1.05, -3.06, -2.64, 0.33, 0.66), hullSpot('deck', -1.55, 1.55, -3.72, -3.24, 1.82)],
+  // (Kevin via Main 12-15, "Keep the old can": the authored ammunition can stays at its seat, centre (0.92, -2.83), yaw
+  // -0.1, its lid's top 0.554; the kit packs round it and nothing rests on its lid, which folds to a hit)
+  leo2a4: [holding(rack(-1.05, 1.05, -3.06, -2.64, 0.33, 0.66), [{ x0: 0.82, x1: 1.02, z0: -3.01, z1: -2.65, top: 0.56, bare: true }]),
+    hullSpot('deck', -1.55, 1.55, -3.72, -3.24, 1.82)],
   // the M1A2's four-course U basket (profiles/abramsSourceXRack.ts, its floor frame's inner faces x -1.527..1.388, from the
   // bustle's rear face z -2.664 back to -3.162, floor 0.412, top course 0.776; source frame less the rig's 0, 1.513,
   // 0.393), packed round the aft case (abramsSourceXAftCase.ts, to 1.026) and the mast foot on its front rail
@@ -142,7 +145,9 @@ export const LIVED_IN_RACKS: Readonly<Record<string, readonly StowageRack[]>> = 
   // the Chieftain Mk 9's bustle rail basket (profiles/chieftainMk9X.ts bustleBasket: x -0.75..0.70, z -2.085..-2.56, its
   // rails 1.905 and 2.27, less the rig's 0, 1.513, 0.595)
   // (its rear deck, 1.75, lies inside the basket's sweep and under its arms: the decor sweep guard turns a deck load away)
-  chieftain_mk9: [rack(-0.75, 0.70, -3.155, -2.68, 0.392, 0.757)],
+  // (Kevin via Main 12-15, "Keep the old can": the authored ammunition can stays at its seat, centre (0.14, -2.995), its
+  // lid's top 0.612; the kit packs round it and nothing rests on its lid)
+  chieftain_mk9: [holding(rack(-0.75, 0.70, -3.155, -2.68, 0.392, 0.757), [{ x0: 0.05, x1: 0.23, z0: -3.155, z1: -2.81, top: 0.62, bare: true }])],
   // the Zubr's rack (profiles/polandDonorTurretKit.ts ZUBR.rack: x +-0.84, z -2.34..-2.00, its deck's top 0.159, its rails
   // 0.50), under the drone dock on its landing: Kevin 12-14, "it should carry cargo under drone dock", so the load packs
   // under the dock's keep-out (ZUBR_DOCK_CEILING)

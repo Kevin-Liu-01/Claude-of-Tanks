@@ -126,6 +126,10 @@ function turretKit(P: TankBuilderPort, ctx: Leopard2A4KitContext): void {
     KIT.ammoCan(P, 'turretDark', 0.92, rack.floorY + 0.10, zc + 0.02, -0.1);
     KIT.tarpRoll(P, 'turretCloth', 0, 0.80, TS.rearZ - 0.12, 0.62, 0.082, true, P.q ? 12 : 8);
     P.addEquipment('turretCloth', box(0.62, 0.20, 0.10), -0.05, rack.floorY + 0.10, rack.backZ + 0.07);
+  } else {
+    // 286 (Kevin via Main 12-15, "Keep the old can"): the kit packs round the authored ammunition can, kept at its seat so
+    // its lid still folds to a hit (equipmentDamage.ts; stowageRacks.ts LIVED_IN_RACKS.leo2a4 keeps its footprint out)
+    KIT.ammoCan(P, 'turretDark', 0.92, rack.floorY + 0.10, (TS.rearZ + rack.backZ) / 2 + 0.02, -0.1);
   }
   // the crosses on the walls, ahead of the smoke rows
   for (const sx of [-1, 1]) {
