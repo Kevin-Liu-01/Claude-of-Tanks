@@ -392,6 +392,7 @@ export const STATION_KEYS: Readonly<Record<string, readonly FleetWeaponKey[]>> =
   olifant_mk1b: ['7.62/belt'],
   olifant_mk1b_optimum: ['7.62/belt'],
   olifant_mk2: ['7.62/belt'],
+  olifant_optimum_2: ['12.7/belt'],
   osorio_p1: ['12.7/belt'],
   osorio_p2: ['12.7/belt'],
   pl01: ['7.62/belt'],

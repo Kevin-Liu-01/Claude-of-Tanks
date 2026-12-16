@@ -310,6 +310,8 @@ const laterChannelCounts = {
   t15_armata: 3,
   // 285 (south-africa-gt9-285): the Olifant Mk 2 GT-9's three 120 mm rounds
   olifant_mk2_gt9: 3,
+  // 284 (optimum2-tierx): the Olifant Optimum 2's three 120 mm rounds
+  olifant_optimum_2: 3,
 };
 const southAfrica269Channels = ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'ttd'].reduce((n, id) => n + laterChannelCounts[id], 0);
 const australia269Channels = ['m113a1_fsv', 'm113a1_mrv', 'm113as4', 'leopard_as1', 'm1a1_aim_sa_aus', 'm1a2_sepv3_aus', 'redback', 'm113a3']
@@ -396,6 +398,7 @@ assert.deepEqual(arieteC2Rounds.map(round => [round.name, round.type, round.cali
 // 285 (redback-uk-285): the AS21 Redback CT40's three likewise.
 // 285: olifant-redesign-285's three new records (the Olifant Mk 1B Optimum, the Skokiaan, the Mk 1A (cast turret)) likewise.
 // 285: south-africa-gt9-285's Olifant Mk 2 GT-9 likewise.
+// 284: optimum2-tierx's Olifant Optimum 2 likewise.
 assert.equal(authoredShellChannels - laterChannelCounts.c2_ariete - laterChannelCounts.griffin_viper - ifvBatchChannels - frenchIfvChannels - laterChannelCounts.marder2 - fleetRenewalChannels - nationalChannels - laterChannelCounts.m6_linebacker - laterChannelCounts.type10_dozer - laterChannelCounts.t55a - laterChannelCounts.ztz20 - laterChannelCounts.ztz20_prototype - release263Channels
   - LONGWEI_FAMILY.reduce((n, m) => n + laterChannelCounts[m.id], 0) - pattonM48Channels - centurionFamilyChannels
   - laterChannelCounts.leo1a2a1 - laterChannelCounts.leo2a3_b4 - pt84Channels - release265Channels
@@ -407,7 +410,7 @@ assert.equal(authoredShellChannels - laterChannelCounts.c2_ariete - laterChannel
   - ['strv103e', 'strv152', 'strv103b_net'].reduce((n, id) => n + laterChannelCounts[id], 0)
   - ['ttd_120', 'ttd_140'].reduce((n, id) => n + laterChannelCounts[id], 0)
   - laterChannelCounts.redback_uk_40
-  - ['olifant_mk1b_optimum', 'skokiaan', 'olifant_mk1a_cast'].reduce((n, id) => n + laterChannelCounts[id], 0)
+  - ['olifant_mk1b_optimum', 'skokiaan', 'olifant_mk1a_cast', 'olifant_optimum_2'].reduce((n, id) => n + laterChannelCounts[id], 0)
   - laterChannelCounts.t15_armata
   - laterChannelCounts.olifant_mk2_gt9, 557,
   'all 557 pre-C2 authored channels remain covered separately from its three new channels');

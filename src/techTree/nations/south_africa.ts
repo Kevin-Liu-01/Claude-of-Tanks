@@ -40,10 +40,14 @@ export const SOUTH_AFRICA_TREE: NationTree = Object.freeze({
     // Loggim (south-africa-modern-285; Kevin's pick 2026-12-14, "TTD 120 + TTD 140 + Mk 2 GT-9"): the TTD's production
     // standard with the 120 mm GT6 and its planned 140 mm step, both paper, on the 120 mm line from the Mk 2 GT-9 (284 integ, Main's B2 reparent). Tiers from
     // their same-tier duels (balanceScenarios.ts ttd120-tier6-peer 0.25, ttd140-tier8-peer 0.5)
-    node({ id: 'ttd_120', tier: 6, line: 'loggim', lane: 0, parents: ['olifant_mk2_gt9'], slot: 'line' }),
-    node({ id: 'ttd_140', tier: 8, line: 'loggim', lane: 0, parents: ['ttd_120'], slot: 'line' }),
+    // on Loggim lane 1, one row down (Kevin 2026-12-16, "Move TTDs one row down"), so the Optimum 2's line off the Optimum
+    // runs clear of them
+    node({ id: 'ttd_120', tier: 6, line: 'loggim', lane: 1, parents: ['olifant_mk2_gt9'], slot: 'line' }),
+    node({ id: 'ttd_140', tier: 8, line: 'loggim', lane: 1, parents: ['ttd_120'], slot: 'line' }),
     // release 285: LIW's Mk 1B Optimum (one prototype, late 1990s), the Mk 1B's other upgrade path at III beside the Mk 2
     node({ id: 'olifant_mk1b_optimum', tier: 3, line: 'olifant', lane: 0, parents: ['olifant_mk1b'], slot: 'line' }),
+    // (Kevin, 2026-12-15: "a tier X version of the optimum") the Optimum 2, the owner's what-if after the prototype, at X
+    node({ id: 'olifant_optimum_2', tier: 10, line: 'olifant', lane: 0, parents: ['olifant_mk1b_optimum'], slot: 'line' }),
     // the TTD (one prototype, 1992; at the SA Armour Museum) on its own construction (ttd-275), the South African special
     // at III, where its same-tier duels hold (0.44; 0.08 at IV: its 105 mm against the 120 mm guns)
     node({ id: 'ttd', tier: 3, line: 'special', lane: 0, parents: [], slot: 'special' }),

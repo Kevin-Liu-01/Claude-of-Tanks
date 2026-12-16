@@ -463,6 +463,7 @@ const LABEL_OVERRIDES: Readonly<Record<string, TankLabelOverride>> = Object.free
   olifant_mk1a_cast: { displayName: 'Olifant Mk 1A (cast turret)', shortName: 'Olifant Mk 1A (cast)', searchAliases: ['Olifant', 'Olifant Mk1A cast', 'Olifant Mk 1A cast turret', 'Olifant GT3', 'SADF'] },
   olifant_mk1b: { displayName: 'Olifant Mk 1B', searchAliases: ['Olifant', 'Olifant Mk1B', 'Olifant Mk.1B', 'Olifant GT3B', 'SADF'] },
   olifant_mk1b_optimum: { displayName: 'Olifant Mk 1B Optimum', searchAliases: ['Olifant', 'Optimum', 'Olifant Optimum', 'Olifant Mk1B Optimum', 'Olifant GT-8', 'SANDF'] },
+  olifant_optimum_2: { displayName: 'Olifant Optimum 2', searchAliases: ['Olifant', 'Optimum 2', 'Olifant Optimum II', 'Olifant 120', 'SANDF'] },
   ttd: { displayName: 'Olifant TTD', shortName: 'TTD', searchAliases: ['TTD', 'Tank Technology Demonstrator', 'Project Loggim', 'Loggim', 'South African MBT prototype'] },
   // south-africa-modern-285: the TTD's production standard (120 mm GT6) and its 140 mm step, both paper
   ttd_120: { displayName: 'Olifant TTD 120', shortName: 'TTD 120', searchAliases: ['TTD 120', 'TTD', 'GT6', 'GT-6', 'Project Loggim', 'Loggim', 'South African 120 mm tank'] },

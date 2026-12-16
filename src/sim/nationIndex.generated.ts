@@ -267,6 +267,7 @@ export const NATION_INDEX: readonly (readonly [string, CountryId | null, string 
   ["olifant_mk1b","south_africa","cold-war",3],
   ["olifant_mk1b_optimum","south_africa","modern",3],
   ["olifant_mk2","south_africa","modern",3],
+  ["olifant_optimum_2","south_africa","modern",10],
   ["ttd","south_africa","modern",3],
   ["ttd_120","south_africa","modern",6],
   ["ttd_140","south_africa","modern",8],

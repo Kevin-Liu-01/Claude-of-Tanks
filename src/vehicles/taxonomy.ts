@@ -83,6 +83,8 @@ const ERA_VEHICLE_IDS: Readonly<Record<VehicleEra, readonly string[]>> = Object.
     'olifant_mk1b_optimum',
     // south-africa-gt9-285: the Olifant Mk 2 GT-9, the 2007 Mk 2 with the 120 mm gun tested by 1999
     'olifant_mk2_gt9',
+    // (285, Kevin 2026-12-15) the Olifant Optimum 2, the owner's tier X what-if on the prototype
+    'olifant_optimum_2',
     // release 269: the Australian M113AS4 (2007), the AS21 Redback (2027) and the Abrams (the M1A1 AIM SA 2007, the M1A2
     // SEPv3 2024)
     'm113as4', 'redback', 'm1a1_aim_sa_aus', 'm1a2_sepv3_aus',

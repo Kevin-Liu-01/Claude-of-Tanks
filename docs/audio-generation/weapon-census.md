@@ -224,6 +224,7 @@ simulation; roof, loader and remote stations are. Loader makes come from `src/ve
 | Olifant Mk 1B (`olifant_mk1b`) | 105 mm | `105/unitary_brass`: M1060 APFSDS, M9203 HEAT, M1063 HE | manual | no | 7.62 mm `7.62/belt` |
 | Olifant Mk 1B Optimum (`olifant_mk1b_optimum`) | 105 mm | `105/unitary_brass`: M1060 APFSDS, M9203 HEAT, M1063 HE | manual | no | 7.62 mm `7.62/belt` |
 | Olifant Mk 2 (`olifant_mk2`) | 105 mm | `105/unitary_brass`: M1060 APFSDS, M9203 HEAT, M1063 HE | manual | no | 7.62 mm `7.62/belt` |
+| Olifant Optimum 2 (`olifant_optimum_2`) | 120 mm | `120/combustible`: DM53 APFSDS, DM12A2 HEAT-MP, DM11 HE-ABM | manual | no | 12.7 mm `12.7/belt` |
 | EE-T1 Osório (105) (`osorio_p1`) | 105 mm | `105/unitary_brass`: M833 APFSDS, M456 HEAT, L35 HESH | manual | yes | 12.7 mm `12.7/belt` |
 | EE-T1 Osório (120) (`osorio_p2`) | 120 mm | `120/combustible`: OFL 120 F1 APFSDS, OECC 120 F1 HEAT, OE 120 F1 HE | manual | yes | 12.7 mm `12.7/belt` |
 | Pantsir-S1 (tracked) (`pantsir_s1`) | 30 mm | `guided/missile`: 57E6<br>`30/belt`: 3UBR8 APDS, 3UOF8 HE-I | manual | no | — |

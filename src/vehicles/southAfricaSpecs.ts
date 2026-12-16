@@ -13,6 +13,7 @@ import { ALL_TANK_IDS, MODEL_SOURCE, TANK_SPECS } from './specs.ts';
 import { bindFleetRegistries, cloneFleetVariant, registerFleetSpecs, stripSilhouetteDimensions } from './fleetSpecRegistry.ts';
 import { ttdArmor } from './ttdArmor.ts';
 import { TTD_120_GUN_PITCH, TTD_140_GUN_PITCH } from './ttdMarkGunPitch.ts';
+import { addOnBoxFaces, optimum2AddOnBoxes } from './profiles/olifantOptimum2Armor.ts';
 
 const registries = bindFleetRegistries(TANK_SPECS, MODEL_SOURCE, ALL_TANK_IDS);
 
@@ -142,11 +143,16 @@ Object.assign(olifant_mk1b_optimum, { hp: 2050, weightTons: 60, enginePowerHp: 9
 // turret, which the Optimum's open bustle basket stretches back to -3.15 m, and in place 34 % of the sketch lay behind
 // the armoured bustle (module-outside-share, olifant-redesign-285; 0.16 leaves 26.5 %, the Mk 1B's 29.6 %)
 const OPTIMUM_RADIO_FORWARD = 0.16;
-olifant_mk1b_optimum.armor.modules = olifant_mk1b_optimum.armor.modules.map((box) => (box.module === 'radio' && centurionRadio
+// the Optimum 2's side modules carry the drawn turret lower, so the mapped sketch's floor fell under the turret's (39 %
+// outside, almost all in its bottom quarter; forward shifts moved it 8 points at 0.34): 0.06 up leaves 20.1 %
+const OPTIMUM_2_RADIO_LIFT = 0.06;
+type ModuleBoxes = typeof olifant_mk1b_optimum.armor.modules;
+const optimumRadio = (modules: ModuleBoxes, forward = OPTIMUM_RADIO_FORWARD, lift = 0): ModuleBoxes => modules.map((box) => (box.module === 'radio' && centurionRadio
   ? { ...structuredClone(centurionRadio),
-    min: [centurionRadio.min[0], centurionRadio.min[1], centurionRadio.min[2] + OPTIMUM_RADIO_FORWARD],
-    max: [centurionRadio.max[0], centurionRadio.max[1], centurionRadio.max[2] + OPTIMUM_RADIO_FORWARD] }
+    min: [centurionRadio.min[0], centurionRadio.min[1] + lift, centurionRadio.min[2] + forward] as [number, number, number],
+    max: [centurionRadio.max[0], centurionRadio.max[1] + lift, centurionRadio.max[2] + forward] as [number, number, number] }
   : box));
+olifant_mk1b_optimum.armor.modules = optimumRadio(olifant_mk1b_optimum.armor.modules);
 for (const plate of olifant_mk1b_optimum.armor.turretPlates) {
   if (plate.name === 'turret_cheek_R' || plate.name === 'turret_cheek_L') Object.assign(plate, { keMm: 540, ceMm: 820 });
   if (plate.name === 'mantlet') Object.assign(plate, { keMm: 430, ceMm: 600 });
@@ -161,6 +167,59 @@ olifant_mk1b_optimum.visual = {
   ...olifant_mk1b_optimum.visual,
   scheme: 'blotch', base: '#b09c7e', weather: '#bba98c', patches: ['#566048', '#62513e'],
   marking: 'number', number: '30', camoScale: 0.62, patchK: 1.6,
+};
+
+// ---------------------------------------------------------------------------------------------- Olifant Optimum 2 --
+// Release 285 (Kevin, 2026-12-15: "make a tier X version of the optimum wiht a proper wedge that meets at a > instead of
+// a flat with a ton more modern equipment and cages and armors around it"; the name his pick): an owner-authored what-if
+// on the Optimum (docs/references/concepts/olifant-optimum-2-20261215.json; profiles/centurionFamily.ts mark
+// olifant_optimum_2), as South Africa might have carried the one prototype on into the 2020s. Nothing of it was built:
+// every figure is the game's, at the tier X footing. The Optimum's hull under a 1,200 hp powerpack and 64 t of armour
+// and cages; a 120 mm smoothbore in place of the GT-8, firing the NATO DM53 family (the Strv 122's rows); the wedges swept
+// to a point either side of the mantlet (cheeks at the tier X footing), composite modules on the turret's sides and
+// the skirts' front, slat cages round the bustle, over the rear skirts and across the rear plate (their stand-off adds
+// to the chemical-energy figure behind them), a remote 12.7 mm station and an active protection system on the roof.
+const olifant_optimum_2 = southAfrican('olifant_optimum_2', 'olifant_mk2', 'Olifant Optimum 2', 'modern');
+Object.assign(olifant_optimum_2, { hp: 2650, weightTons: 64, enginePowerHp: 1200, topSpeedKmh: 62, reverseSpeedKmh: 22,
+  hullTraverseDegS: 36, turretTraverseDegS: 40, gunPitchDegS: 32, gunElevationDeg: 20, gunDepressionDeg: 10,
+  terrainResistance: { hard: 0.75, medium: 0.9, soft: 1.6 } });
+olifant_optimum_2.armor.modules = optimumRadio(olifant_optimum_2.armor.modules, OPTIMUM_RADIO_FORWARD, OPTIMUM_2_RADIO_LIFT);
+olifant_optimum_2.armor.gunBarrel = { lengthM: 5.25, radiusM: 0.104 };
+// the walls keep the Optimum's sides (200/320, 90/160): the modules bolted over them are their own spaced layers, laid
+// from the boxes the builder draws (profiles/olifantOptimum2Armor.ts; Main's gate O5), so a round meets a module where
+// one is drawn (300/560 through a turret module, 110/420 through a skirt module) and the bare wall behind the cages
+const OPTIMUM_2_PLATES: Readonly<Record<string, readonly [number, number]>> = Object.freeze({
+  turret_cheek_R: [720, 1000], turret_cheek_L: [720, 1000], mantlet: [480, 700],
+  turret_rear: [60, 260], upper_glacis: [480, 760], lower_front: [160, 200], hull_rear: [45, 250],
+});
+for (const plate of [...olifant_optimum_2.armor.hullPlates, ...olifant_optimum_2.armor.turretPlates]) {
+  const row = OPTIMUM_2_PLATES[plate.name];
+  if (row) Object.assign(plate, { keMm: row[0], ceMm: row[1] });
+}
+/** Each add-on's own layer [KE, CE] mm: the composite modules and the glacis tiles' second course. */
+const OPTIMUM_2_ADD_ON: Readonly<Record<'turret_module' | 'skirt_module' | 'glacis_tile', readonly [number, number]>> = Object.freeze({
+  turret_module: [100, 240], skirt_module: [20, 260], glacis_tile: [40, 120],
+});
+for (const box of optimum2AddOnBoxes()) {
+  const kind = box.name.startsWith('turret_module') ? 'turret_module' : box.name.startsWith('skirt_module') ? 'skirt_module' : 'glacis_tile';
+  const [keMm, ceMm] = OPTIMUM_2_ADD_ON[kind];
+  addOnBoxFaces(box).forEach((verts, index) => (box.owner === 'turret' ? olifant_optimum_2.armor.turretPlates : olifant_optimum_2.armor.hullPlates).push({
+    name: `${box.name}_${index}`, verts, convexPolygon: true, kind: 'spaced' as const, era: null, moduleLink: null, gunFollow: false,
+    physicalMm: Math.round(box.size[0] < box.size[1] ? box.size[0] * 1000 : box.size[1] * 1000), keMm, ceMm,
+    // one closed box is one layer even when a ray crosses two of its faces
+    surfaceGroup: `olifant_optimum_2:${box.name}`, // tank-ids:keep
+  }));
+}
+olifant_optimum_2.gun = {
+  ...olifant_optimum_2.gun, caliberMm: 120, reloadS: 6.2, baseAccuracy: 0.28, aimTimeS: 1.65,
+  shells: registries.tankSpecs.strv122.gun.shells.map((shell) => ({ ...shell })),
+};
+// the 1994 three colours carried on in a darker field scheme: Buffalo Green and a black-brown in hard-edged blotches over
+// MRG Stone, told from the Optimum's soft winter blotches
+olifant_optimum_2.visual = {
+  ...olifant_optimum_2.visual,
+  scheme: 'blotch', base: '#a3916f', weather: '#b09f80', patches: ['#4c5a3e', '#3a3229'],
+  marking: 'number', number: '40', camoScale: 0.55, patchK: 2.2,
 };
 
 // ------------------------------------------------------------------------------------------------- Olifant TTD --
@@ -296,6 +355,11 @@ olifant_mk1b.gunPitchByYawDeg = [[0, -10], [24, -10], [28, -8.7], [30, -8.4], [3
 // bustle, its own floor over the rear plate's kit at 180 deg
 olifant_mk1b_optimum.gunPitchByYawDeg = [[0, -10], [24, -10], [28, -8.7], [30, -8.4], [32, -8.4], [40, -10], [139, -10],
   [148, -8.4], [154, -6.5], [156, -6], [180, -6]];
+// the Optimum 2 on its own build (tools/gun-depression-sweep.mjs, 284): the 120 mm's longer tube over the side cages'
+// caps and the engine deck; the full -10 degrees ahead and over the quarters, 5.7 astern
+olifant_optimum_2.gunPitchByYawDeg = [[0, -10], [19, -10], [25, -9.3], [28, -8.4], [29, -8.2], [37, -8.2], [42, -8.6],
+  [45, -8.6], [51, -9.2], [114, -9.6], [115, -10], [126, -10], [128, -9.6], [130, -9.5], [134, -9.5], [135, -8.7],
+  [142, -8.3], [148, -6.7], [152, -5.9], [162, -5.7], [179, -5.7], [180, -5.8]];
 // the TTD on its own hull (tools/gun-depression-sweep.mjs, ttd-275): the full -10 degrees over the front arc, a degree
 // less over the corner boxes and the side louvres, held near level over the raised engine deck astern
 ttd.gunPitchByYawDeg = [[0, -10], [27, -10], [30, -9.2], [32, -9.1], [33, -9.1], [34, -9.4], [35, -10], [48, -10],
@@ -303,6 +367,6 @@ ttd.gunPitchByYawDeg = [[0, -10], [27, -10], [30, -9.2], [32, -9.1], [33, -9.1],
   [125, -9.3], [141, -8.8], [142, -8.1], [143, -6], [144, -4.5], [145, -3.8], [148, -3.3], [152, -3.3], [153, -2],
   [154, -1.7], [158, -1.2], [159, -0.8], [165, -0.8], [169, -1.5], [180, -1.5]];
 
-registerFleetSpecs(registries, ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'olifant_mk1b_optimum', 'ttd', 'skokiaan', 'olifant_mk1a_cast'],
-  { semel, olifant_mk1, olifant_mk1a, olifant_mk1b, olifant_mk1b_optimum, ttd, skokiaan, olifant_mk1a_cast });
+registerFleetSpecs(registries, ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'olifant_mk1b_optimum', 'ttd', 'skokiaan', 'olifant_mk1a_cast', 'olifant_optimum_2'],
+  { semel, olifant_mk1, olifant_mk1a, olifant_mk1b, olifant_mk1b_optimum, ttd, skokiaan, olifant_mk1a_cast, olifant_optimum_2 });
 registerFleetSpecs(registries, ['ttd_120', 'ttd_140'], { ttd_120, ttd_140 });

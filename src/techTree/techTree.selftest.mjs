@@ -317,5 +317,9 @@ const digest = createHash('sha256').update(JSON.stringify(TECH_TREES)).digest('h
 // off the Mk 2 (was 68f69a674933d2e4). The 284 integ's GT-9 merge moves the TTD 120's parent to it and re-pins.
 // 284 integ: with the T-15, the TTD 120/140, the Redback CT40 and the three Olifant ids, and the TTD 120 off the Mk 2 GT-9 (Main's
 // B2 reparent; was 155658f357cfaa09; 8a7aa2a0fb7dfa61 the lane's alone).
-assert.equal(digest, '67969f4ea78036c7', `tree content changed: re-pin to ${digest} if deliberate`);
+// optimum2-tierx (284, Kevin 2026-12-15: "a tier X version of the optimum"): the Olifant Optimum 2 at X in the South
+// Africa line, after the Mk 1B Optimum (was 68f69a674933d2e4).
+// 284 integ: with every 284 id (the T-15, the TTD 120/140 off the Mk 2 GT-9, the Redback CT40, the three Olifant ids, the
+// GT-9) and the Optimum 2, the TTDs on Loggim lane 1 (Kevin 12-16; was 67969f4ea78036c7; dbd012985ce5c653 the lane's alone).
+assert.equal(digest, '2353bb4878a44876', `tree content changed: re-pin to ${digest} if deliberate`);
 console.log(`techTree: ${TECH_TREES.length} trees, ${drawn.length} vehicles, pin ${digest}`);

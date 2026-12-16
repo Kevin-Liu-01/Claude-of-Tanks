@@ -13,6 +13,7 @@ import { ensureInteriorFills } from '../interiorFills.ts';
 import { TECH_TREES, nodeForVehicle, rootOf } from '../../techTree/trees.ts';
 import { displayTier } from '../../techTree/tiers.ts';
 import { TTD_DATUMS } from './ttd.ts';
+import { optimum2AddOnBoxes } from './olifantOptimum2Armor.ts';
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 
 const CENT = 'olifant-centurions-20261102.json';
@@ -26,7 +27,7 @@ const IDS = {
   olifant_mk1b_optimum: { tier: 3, caliber: 105, packet: CENT, receipt: 'olifantMarkReceipt', muzzle: 5.85 },
   ttd: { tier: 3, caliber: 105, packet: 'olifant-ttd-20261102.json', receipt: 'ttdTurretReceipt', muzzle: TTD_DATUMS.muzzleHullZ },
 };
-await ensureInteriorFills(Object.keys(IDS));
+await ensureInteriorFills([...Object.keys(IDS), 'olifant_optimum_2']);
 const within = (actual, expected, label, fraction = 0.03) =>
   assert.ok(Math.abs(actual - expected) <= expected * fraction, `${label}: ${actual.toFixed(3)} m, expected ${expected} m within ${fraction * 100} %`);
 
@@ -208,6 +209,74 @@ for (const [id, floor] of [['olifant_mk1', 6000], ['olifant_mk1a', 5000], ['skok
       `the GT-9 ${quality}: 120 mm, 52 calibres, the muzzle 5.40 m ahead of the trunnion, evacuator and sleeve`);
     assert.ok(Math.abs(front.olifant_mk2_gt9 - front.olifant_mk2 - 0.66) < 0.01,
       `the GT-9 ${quality}: its muzzle drawn 0.66 m past the Mk 2's (${(front.olifant_mk2_gt9 - front.olifant_mk2).toFixed(3)} m)`);
+  }
+}
+// (284, Kevin 2026-12-15: "make a tier X version of the optimum wiht a proper wedge that meets at a > instead of a flat with
+// a ton more modern equipment and cages and armors around it"; on the shape, "IT SHOULD BE LIKE THE OPTIMUMS FRONT WEDGE
+// JUST MEETING AT A LINE INSTEAD OF A RECTANGLE") the Olifant Optimum 2, an owner concept (docs/references/concepts/
+// olifant-optimum-2-20261215.json; tools/first-party-concept-check.mjs holds its envelope), read from what is drawn
+{
+  const id = 'olifant_optimum_2', spec = getSpec(id);
+  assert.deepEqual([spec.nation, spec.role, spec.gun.caliberMm, displayTier(id)], ['South Africa', 'mbt', 120, 10],
+    'the Optimum 2: South Africa\'s 120 mm main battle tank at tier X');
+  assert.deepEqual(nodeForVehicle(id)?.node.parents, ['olifant_mk1b_optimum'], 'the Optimum 2 follows the Optimum in the tree');
+  const two = receipt(id, 'olifantMarkReceipt');
+  assert.deepEqual([two.gun, two.dischargers, two.bustle, two.turretPackage, two.wheelZs], ['120', 12, 'caged-basket', 'edge', optimum.wheelZs],
+    'the Optimum 2 on the Optimum\'s hull and stations: the 120 mm gun, two banks of six, the caged bustle, the knife-edge wedges');
+  await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
+  const tank = createTank(id, null, { proceduralOnly: true, geometryReceipt: true, quality: 'high', camoSeed: 4242 });
+  try {
+    tank.root.updateMatrixWorld(true);
+    within(new THREE.Box3().setFromObject(tank.root).max.z, 6.361, 'the Optimum 2: the 120 mm muzzle station', 0.01);
+    const turret = tank.root.getObjectByName('rig_turret');
+    const inv = new THREE.Matrix4().copy(turret.matrixWorld).invert(), v = new THREE.Vector3(), points = [];
+    turret.traverse((o) => {
+      if (!o.isMesh || o.name !== 'turret') return;
+      const pos = o.geometry.attributes.position, mw = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+      for (let i = 0; i < pos.count; i++) points.push(v.fromBufferAttribute(pos, i).applyMatrix4(mw).toArray());
+    });
+    const reach = Math.max(...points.map((q) => q[2])), ys = points.filter((q) => q[2] > reach - 0.005).map((q) => q[1]);
+    // the wedges' top and underside meet in a line at the nose, level with the bore (the Optimum's nose: a 0.28 m flat)
+    assert.ok(Math.abs(reach - two.wedgeNoseZ) < 0.01 && reach > look.olifant_mk1b_optimum.reach + 0.15, `the Optimum 2's wedges reach their nose (${reach.toFixed(2)} m)`);
+    assert.ok(Math.max(...ys) - Math.min(...ys) <= 0.015 && Math.abs(Math.min(...ys) - spec.armor.gunPivot[1]) < 0.02,
+      `the Optimum 2's wedges meet in a line at the bore's height (${(Math.max(...ys) - Math.min(...ys)).toFixed(3)} m tall at ${Math.min(...ys).toFixed(2)} m)`);
+    // the fleet's open-lattice convention (profiles/oplotBM.ts): the slats and their frames are equipment, never armour; the
+    // bolted modules and glacis tiles are structural add-on armour the hit model traces
+    const roles = {}, stowed = { tris: 0 };
+    tank.root.traverse((o) => {
+      if (!o.isMesh) return;
+      roles[o.name] = o.userData.combatHitboxRole;
+      if (o.name.includes('Equipment') || o.name.includes('Cloth') || o.name.startsWith('fitting_')) {
+        const g = o.geometry;
+        stowed.tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1);
+      }
+    });
+    assert.deepEqual(['hullOpenLatticeDark', 'turretOpenLatticeDark', 'hullDetail', 'turretDetail'].map((n) => roles[n]),
+      ['nonArmor', 'nonArmor', 'nonArmor', 'nonArmor'], 'the Optimum 2\'s slat cages: equipment, not armour');
+    assert.deepEqual([roles.hullExternalArmor, roles.turretExternalArmor], ['externalArmor', 'externalArmor'],
+      'the Optimum 2\'s side modules and glacis tiles: structural add-on armour');
+    assert.ok(stowed.tris >= 12000 && stowed.tris <= 16000, `the Optimum 2's kit drawn under the lived-in budget (${stowed.tris} triangles)`);
+    // the spaced layers a round meets lie on the modules drawn (olifantOptimum2Armor.ts: one list of boxes for both): every
+    // corner of every layer within a bevel (2.5 cm) of a vertex of its own frame's drawn add-on; moved 0.10 m out, they fail
+    const frameVerts = (meshName, frame) => {
+      const inv = new THREE.Matrix4().copy(frame.matrixWorld).invert(), q = new THREE.Vector3(), out = [];
+      tank.root.traverse((o) => {
+        if (!o.isMesh || o.name !== meshName) return;
+        const pos = o.geometry.attributes.position, mw = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+        for (let i = 0; i < pos.count; i++) out.push(q.fromBufferAttribute(pos, i).applyMatrix4(mw).toArray());
+      });
+      return out;
+    };
+    const drawnAddOn = { hull: frameVerts('hullExternalArmor', tank.root.getObjectByName('rig_hull')), turret: frameVerts('turretExternalArmor', turret) };
+    const layers = [['hull', spec.armor.hullPlates], ['turret', spec.armor.turretPlates]]
+      .flatMap(([frame, plates]) => plates.filter((p) => p.kind === 'spaced').map((p) => ({ frame, p })));
+    const worstGap = (shift) => Math.max(...layers.flatMap(({ frame, p }) => p.verts.map((c) => Math.min(...drawnAddOn[frame]
+      .map((w) => Math.hypot(w[0] - c[0] - Math.sign(c[0]) * shift, w[1] - c[1], w[2] - c[2]))))));
+    assert.equal(new Set(layers.map(({ p }) => p.surfaceGroup)).size, optimum2AddOnBoxes().length, 'the Optimum 2: one spaced layer per add-on box');
+    assert.ok(worstGap(0) <= 0.025, `the Optimum 2's spaced layers on its drawn modules (worst corner ${worstGap(0).toFixed(3)} m)`);
+    assert.ok(worstGap(0.10) > 0.05, 'the control: the layers moved 0.10 m out stand off the drawn modules');
+  } finally {
+    tank.dispose?.();
   }
 }
 const ttd = receipt('ttd', 'ttdTurretReceipt');
