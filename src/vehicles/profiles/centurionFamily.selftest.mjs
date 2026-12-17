@@ -50,7 +50,11 @@ function gunRadii(gun, len) {
 }
 
 const report = {};
-const LENGTH = { centurion5_avre: 8.00, olifant_mk2: 7.68, centurion5_1_aus: 8.02 };
+// olifant_mk2 7.79 (284, Main's ruling): the hull itself is still 7.683 m (rig_hull's rear plate at -3.720), but the box
+// takes every hull mesh and so includes the 284 Olifant redesign's rear stowage (hullEquipment / hullDark, 0.110 m past
+// the old rear extreme; e8b43bad99, Kevin's OK). Owed post-284: measure front guards to rear plate as the header states,
+// stowage excluded, for the whole family.
+const LENGTH = { centurion5_avre: 8.00, olifant_mk2: 7.79, centurion5_1_aus: 8.02 };
 const WIDTH = { olifant_mk2: [3.40, 3.45] };
 const SLEEVED = new Set(['centurion5_2', 'centurion13', 'strv105']);
 for (const id of ['centurion3', 'centurion5_2', 'strv81', 'shot_kal', 'centurion13', 'strv105', 'olifant_mk2', 'centurion5_avre', 'centurion5_1_aus']) {
