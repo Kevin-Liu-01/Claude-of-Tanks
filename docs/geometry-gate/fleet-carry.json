@@ -353,10 +353,10 @@
   },
   "interiorFillSurface": {
    "triangleShare fleet": {
-    "birth": "d994dfddbe",
+    "birth": "3e57eecea2",
     "class": "the fleet's interior-fill surface removes under 15 % of fill triangles since the abrams-bradley-268 fills; unseen while the receipt was red and inherited",
-    "note": "the surface removes at least 15 % of fill triangles; re-sized on integ/281 at the 281 regen (0.8647 measured on fleet-reds-281's 280.1 base, 0.865 on integ after A+B+fix283 and the regen; Main ruling 2026-12-03: carry rows are sized against integ HEAD)",
-    "size": 0.865
+    "note": "the surface removes at least 15 % of fill triangles; re-sized on 284 at 3e57eecea2 to 0.8653, the share the receipt reports (drawn / closed at 4 decimals, toFixed(4); only an equal size carries): 0.865330 at 3e57eecea2, re-measured over 325 records by the fills --check RECOMPUTE of the 284 generator check chain. 283 (87a56ad799) read 0.864999, batch 2 (c7eee52a34) 0.864333, the last whole-fleet regen (2fd7e3ca57) 0.865333; cc6591f385 (spz_puma deck fix) moved it -0.000003. Every change is an approved one: putting the 26 changed ids back to their c7eee52a34 records gives 0.864333 exactly, the top contributors olifant_optimum_2 (new) +0.000284, redback_uk_40 (stowage rack turn, soft bag) +0.000165, olifant_mk2_gt9 (new) +0.000153, t90m +0.000094 and m1a2_abrams +0.000078 (stowage kits), shot_kal +0.000061, t90m_proryv +0.000046, t15_armata (new) +0.000040; leave-one-out over the 59 284 contributors names no single cause. Main ruling 2026-12-16 (supersedes the 285 rule that only redback_uk_40 may re-size it); 281 sizing: 0.865 (birth d994dfddbe)",
+    "size": 0.8653
    }
   },
   "m1a1Mantlet": {
