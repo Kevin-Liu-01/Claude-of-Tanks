@@ -16,8 +16,8 @@ import { UPIOR_RIDE_DY, upiorRide } from '../escortFieldKitLayout.ts';
 /** Hull stations (m, +z forward), drawn on the 12-14 1.20 m track run. The nose and stern are thin end slivers, so the
  *  glacis and stern plates are planar lofts. Kevin 12-14 ("raise the upiors tracks, make the assembly taller") drew
  *  everything over the road wheels 0.30 m higher; Kevin 12-17 ("upior tracks need to be 1/4 less", height, then "make it
- *  5% taller") takes the run to 0.945 m, so the hull, sprocket, idler, return rollers, top run and turret ring ride
- *  UPIOR_RIDE_DY (-0.255 m) off these numbers (escortFieldKitLayout.ts). The road wheels stay on the ground. */
+ *  5% taller", "5% more") takes the run to 0.992 m, so the hull, sprocket, idler, return rollers, top run and turret ring ride
+ *  UPIOR_RIDE_DY (-0.208 m) off these numbers (escortFieldKitLayout.ts). The road wheels stay on the ground. */
 export const UPIOR_HULL = Object.freeze({
   noseZ: 3.15, sternZ: -3.15, roofY: 1.90, sponsonY: 1.32, sponsonHalfW: 1.30, roofHalfW: 1.06, tumbleY: 1.55,
   glacisBreakZ: 1.85, noseY: 1.35, bellyY: 0.72, tubHalfW: 0.72, lowerGlacisZ: 2.50,

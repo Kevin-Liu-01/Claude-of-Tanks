@@ -57,8 +57,8 @@ for(const quality of ['high','low'])for(const [id,c] of Object.entries(ESCORT_FI
   if(id==='upior'){
    const turret=t.root.getObjectByName('rig_turret'),gun=t.root.getObjectByName('rig_gun');
    // 284 (Kevin 12-14: the running gear made 0.30 m taller) the ring rode at 1.94 (was 1.64); 285 (Kevin 12-17: the
-   // track run a quarter lower, then 5% taller: 1.20 -> 0.945 m) it rides the run's top down to 1.685
-   assert(Math.abs(turret.position.y-1.685*f)<1e-5,'turret ring on the 0.945 m track run');
+   // track run a quarter lower, then 5% taller twice: 1.20 -> 0.992 m) it rides the run's top down to 1.732
+   assert(Math.abs(turret.position.y-1.732*f)<1e-5,'turret ring on the 0.992 m track run');
    // 284 (upior-hull-284, Kevin 12-14): the Spike box rides two arms off the redesigned turret's left shell
    const mouth=spec.gun.launcherMuzzles[0];assert.deepEqual([mouth.x,mouth.y,mouth.z],[1.27*f,.40*f,.83*f]);
    // 286 (Kevin 12-14: Upior 8 Spikes + 2700 hp + twin cell): the second cell .22 under the first

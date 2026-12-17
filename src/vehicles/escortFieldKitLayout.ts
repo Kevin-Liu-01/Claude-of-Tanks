@@ -6,11 +6,11 @@ export type EscortFieldKit = {inner:number;outer:number;rear:number;front:number
   /** false: no folded rear screen (a hull whose stern is a ramp); absent keeps it. */
   rearScreen?:false};
 /** The Upiór's track run, ground run (y 0.05) to top run: Kevin 12-17 ("upior tracks need to be 1/4 less", "for upior i
- *  meant height") took it a quarter under the 1.20 m of 12-14, to 0.90 m; then "make it 5% taller" (12-17): 0.945 m. Its numbers here, in profiles/upiorHull.ts and
+ *  meant height") took it a quarter under the 1.20 m of 12-14, to 0.90 m; then "make it 5% taller" and "5% more" (12-17): 0.992 m. Its numbers here, in profiles/upiorHull.ts and
  *  profiles/upiorUpgrade.ts and in the spec are drawn on that 1.20 m run; everything the run carries (hull, sprocket,
  *  idler, return rollers, top run, turret ring, field kit, armour envelope) rides UPIOR_RIDE_DY off them, and the road
  *  wheels stay on the ground. A leaf value, so the spec and the builders read one number. */
-export const UPIOR_TRACK_RUN_M = 0.945;
+export const UPIOR_TRACK_RUN_M = 0.992;
 export const UPIOR_RIDE_DY = UPIOR_TRACK_RUN_M - 1.20;
 /** A height drawn on the 1.20 m run, where it rides (to the millimetre, so spec rows read clean). */
 export function upiorRide(y:number):number {return Math.round((y+UPIOR_RIDE_DY)*1000)/1000;}

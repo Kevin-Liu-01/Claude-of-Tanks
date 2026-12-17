@@ -447,13 +447,13 @@ const AFV_FAMILY_SPECS: Record<string, FleetTankSpec> = {
       ],
     },
     // 284 (upior-hull-284): the redesigned 6.3 m hull (profiles/upiorHull.ts). Width is the side cages' span; height
-    // is the turret's sensor crown, drawn on the 1.20 m track run and riding the 0.945 m run (Kevin 12-17,
+    // is the turret's sensor crown, drawn on the 1.20 m track run and riding the 0.992 m run (Kevin 12-17,
     // UPIOR_RIDE_DY). The ring stays at z -0.74.
     dims: { hullLengthM: 6.30, overallLengthM: 6.34, widthM: 3.47, heightM: upiorRide(3.28) },
     armor: ifvArmor({
       // Drawn envelope: nose 3.15 / stern -3.15, sponson faces +-1.30 (the field-kit cassettes outboard of them carry
       // their own plates), tub +-0.72, belly 0.72, track top 1.25, roof 1.90 (drawn on the 12-14 1.20 m track run);
-      // turret ring [x -0.10, z -0.74]. The heights ride the 0.945 m run (Kevin 12-17, UPIOR_RIDE_DY -0.255).
+      // turret ring [x -0.10, z -0.74]. The heights ride the 0.992 m run (Kevin 12-17, UPIOR_RIDE_DY -0.208).
       hl: 3.15, hw: 1.30, inW: 0.72, floor: upiorRide(0.72), trkTop: upiorRide(1.25), roofY: upiorRide(1.90),
       turretPivot: [-0.10, upiorRide(1.94), -0.74], gunPivot: [0, 0.35, 0.76],
       barrelLenM: 2.40, barrelRadM: 0.035,
