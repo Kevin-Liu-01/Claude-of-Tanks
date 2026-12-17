@@ -503,12 +503,24 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   This closes the Sword Tanks +1.26 KB entry carried from 282. tools/bundle-budget.json's game and cn gzip pins are the
   //   max of the 4 builds of that source + 32 B: measured spread game 1578382-1578387, cn 1640748-1640753 (5 B); +32 B =
   //   build noise slack, gzip only (Main's ruling after a rebuild of unchanged source came in 2 B over the max).
-  game: { brotliBytes: 1327478, requests: 167, entryBrotliBytes: 264981 },
-  cn: { brotliBytes: 1377368, requests: 168, entryBrotliBytes: 264981 },
-  gallery: { brotliBytes: 823129, requests: 87 },
-  home: { brotliBytes: 30534, requests: 9 },
-  docs: { brotliBytes: 40690, requests: 14 },
-  notFound: { brotliBytes: 19929, requests: 7 },
+  // 2026-12-16 (integrator 284, Main's C6 ruling): every row re-set to the measured build of the final 284 tree
+  //   (cafcc0c52a), no headroom; two measures of that dist with no rebuild came out identical. Brotli vs the 283 base
+  //   87a56ad799 / vs the lane base c7eee52a34 (i284-runs/logs/ckpt-c6): game +13,299 / +10,363, cn +13,349 / +10,336,
+  //   gallery +12,691 / +10,146; no single chunk file grows more than +7,484 B vs c7ee. Causes: stowage-kits 40e778b39b
+  //   (decorations.ts, +7,155 B in the up-front decorations chunk); russia-ifv bdd8f0deda (new t15X chunks, lazy);
+  //   olifant-optimum2-tierx a91437bf36, whose src/vehicles/profiles/olifantOptimum2Armor.ts (1cc1ab96e6, imported by
+  //   southAfricaSpecs.ts and centurionFamily.ts) is its own 673 B up-front chunk: the +1 request on game, cn and gallery
+  //   (owed post-284: fold profile-sized modules into their importer's chunk); fleetFactory +1,160 from a91437bf36,
+  //   south-africa-gt9 7baa85e5f5, 40e778b39b and bdd8f0deda. The entry is re-pinned at its measure 265,118 (+137).
+  //   home, docs and notFound were already over their pins at 87a with no source change: their raw bytes are equal in
+  //   all three builds, but the content-hashed chunk names they load (i18n, publicNav, publicPages, main) change at a
+  //   fixed length, and brotli packs the new names differently (home 30,768 / 30,756 / 30,780 at 87a / c7ee / final).
+  game: { brotliBytes: 1340615, requests: 168, entryBrotliBytes: 265118 },
+  cn: { brotliBytes: 1390555, requests: 169, entryBrotliBytes: 265118 },
+  gallery: { brotliBytes: 835906, requests: 88 },
+  home: { brotliBytes: 30780, requests: 9 },
+  docs: { brotliBytes: 40784, requests: 14 },
+  notFound: { brotliBytes: 20012, requests: 7 },
 });
 /** Byte noise between two builds of the same code (chunk hashes in import specifiers); requests have none. The entry's
  *  256 B covers its commit-hash noise, up to 201 B over five builds in round seven (owner approved 2026-11-13, V11). A
