@@ -5,13 +5,22 @@ export type EscortFieldKit = {inner:number;outer:number;rear:number;front:number
   glacis?:readonly [rearZ:number,rearY:number,frontZ:number,frontY:number];cageNoseSetback?:number;
   /** false: no folded rear screen (a hull whose stern is a ramp); absent keeps it. */
   rearScreen?:false};
+/** The Upiór's track run, ground run (y 0.05) to top run: Kevin 12-17 ("upior tracks need to be 1/4 less", "for upior i
+ *  meant height") makes it 0.90 m, a quarter under the 1.20 m of 12-14. Its numbers here, in profiles/upiorHull.ts and
+ *  profiles/upiorUpgrade.ts and in the spec are drawn on that 1.20 m run; everything the run carries (hull, sprocket,
+ *  idler, return rollers, top run, turret ring, field kit, armour envelope) rides UPIOR_RIDE_DY off them, and the road
+ *  wheels stay on the ground. A leaf value, so the spec and the builders read one number. */
+export const UPIOR_TRACK_RUN_M = 0.90;
+export const UPIOR_RIDE_DY = UPIOR_TRACK_RUN_M - 1.20;
+/** A height drawn on the 1.20 m run, where it rides (to the millimetre, so spec rows read clean). */
+export function upiorRide(y:number):number {return Math.round((y+UPIOR_RIDE_DY)*1000)/1000;}
 export const ESCORT_FIELD_KITS = {
   pl01_105:{inner:1.87,outer:2.08,rear:-3.28,front:3.18,top:1.96,hem:1.11,panels:7,
     // the hull's own upper glacis (fold to nose), so the kit's top cut can never drift from the deck the skirts follow
     glacis:[...PL01_GLACIS_FOLD,...PL01_GLACIS_NOSE],cageNoseSetback:.65},
-  // 284 (upior-hull-284): fitted to the redesigned sides (sponson face 1.30, upiorHull.ts), 0.30 m higher with the taller
-  // running gear (Kevin 12-14); the ramp stern takes no rear screen
-  upior:{inner:1.31,outer:1.53,rear:-2.98,front:2.45,top:1.54,hem:1.04,panels:7,rearScreen:false},
+  // 284 (upior-hull-284): fitted to the redesigned sides (sponson face 1.30, upiorHull.ts); the ramp stern takes no rear
+  // screen. Top and hem ride the track run with the sponsons (UPIOR_RIDE_DY, Kevin 12-17)
+  upior:{inner:1.31,outer:1.53,rear:-2.98,front:2.45,top:upiorRide(1.54),hem:upiorRide(1.04),panels:7,rearScreen:false},
 } satisfies Record<string,EscortFieldKit>;
 export function escortKitTop(c:EscortFieldKit,z:number):number {
   if(!c.glacis)return c.top;
