@@ -23,6 +23,7 @@ const CURRENT = Object.freeze({
   'gallery-r1': 'the owner\'s whole loading-screen gallery, all seventy-eight stills at 1920 and 640 (2026-11-11, rendered on b5b7bef466: public/media/gallery-r1/manifest.json): the Garage\'s slideshow and the manual\'s archive wall (src/ui/galleryShots.ts)',
   'home-r2': 'the landing\'s curated reel and feature loops (the media lane\'s home r2 set, 252: public/media/home-r2/manifest.json)',
   'home-hero-r1': 'the landing hero\'s responsive rungs of its versus still (243, from the 2560 px master)',
+  'boot-r1': 'the boot splash still: frame 16 of the Verdant re-take, its left twentieth cut (274; src/ui/featuredShots.ts, index.html)',
   'tutorial-r1': 'the first-game tutorial\'s in-engine loops and posters (272: tools/tutorial-media.mjs, public/media/tutorial-r1/manifest.json)',
   'docs-r1': 'the Field Manual\'s current screens and its index banner (245, captured on 243: public/media/docs-r1/manifest.json)',
   'feature-videos-r1': 'the posters of the Field Manual index\'s feature videos, frames of the films hosted on Vercel Blob (src/presentation/blobMedia.json, docs-refresh-279)',
