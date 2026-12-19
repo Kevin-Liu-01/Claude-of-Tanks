@@ -3,16 +3,21 @@
 // left, front drive sprocket, rear idler, six road wheels and a rear ramp. Its faceted plates follow the OBRUM PL-01, its
 // child in the Polish tree: a long shallow upper glacis meeting a short lower glacis at a crisp nose, tumblehome upper
 // sides, and cut plan corners at both ends. The ring station (z -0.74) is unchanged; the turret on it is redesigned
-// in the same plate language (upiorUpgrade.ts, Kevin 12-14), and the running gear was made 0.30 m taller (Kevin 12-14). The side cassettes and cages are the escort field kit, fitted to these sides in escortFieldKitLayout.ts.
+// in the same plate language (upiorUpgrade.ts, Kevin 12-14). The running gear was made 0.30 m taller (Kevin 12-14), then
+// its track run lower (Kevin 12-17, UPIOR_TRACK_RUN_M). The side cassettes and cages are the escort field kit,
+// fitted to these sides in escortFieldKitLayout.ts.
+import type * as THREE from 'three';
 import { KIT, FITTINGS } from './kit.ts';
 import { sectionSolid, type SectionPoint } from './sectionSolid.ts';
 import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
+import { UPIOR_RIDE_DY, upiorRide } from '../escortFieldKitLayout.ts';
 
-/** Hull stations (m, +z forward). The nose and stern are thin end slivers, so the glacis and stern plates are planar lofts.
- *  Kevin 12-14 ("raise the upiors tracks, make the assembly taller"): everything over the road wheels (hull, sprocket,
- *  idler, return rollers, the track's top run and the turret on its ring) rides 0.30 m higher than first drawn, so the
- *  sprocket and idler stand clear above the wheel row; the road wheels stay on the ground. */
+/** Hull stations (m, +z forward), drawn on the 12-14 1.20 m track run. The nose and stern are thin end slivers, so the
+ *  glacis and stern plates are planar lofts. Kevin 12-14 ("raise the upiors tracks, make the assembly taller") drew
+ *  everything over the road wheels 0.30 m higher; Kevin 12-17 ("upior tracks need to be 1/4 less", height, then "make it
+ *  5% taller", "5% more") takes the run to 0.992 m, so the hull, sprocket, idler, return rollers, top run and turret ring ride
+ *  UPIOR_RIDE_DY (-0.208 m) off these numbers (escortFieldKitLayout.ts). The road wheels stay on the ground. */
 export const UPIOR_HULL = Object.freeze({
   noseZ: 3.15, sternZ: -3.15, roofY: 1.90, sponsonY: 1.32, sponsonHalfW: 1.30, roofHalfW: 1.06, tumbleY: 1.55,
   glacisBreakZ: 1.85, noseY: 1.35, bellyY: 0.72, tubHalfW: 0.72, lowerGlacisZ: 2.50,
@@ -34,8 +39,28 @@ function tubRing(yb: number, yt: number, hw = H.tubHalfW): SectionPoint[] {
   return [[-hw, yb], [hw, yb], [hw, yt], [-hw, yt]];
 }
 
-export function buildUpiorHull(P: TankBuilderPort): void {
+/** P with every hull part it places moved UPIOR_RIDE_DY up: the hull is drawn on the 1.20 m run and rides the run's top. */
+function riding(P: TankBuilderPort): TankBuilderPort {
+  const lift = <T extends unknown[]>(t: T): T => {
+    const r: unknown[] = [...t];
+    r[0] ??= 0; r[1] = ((r[1] as number | undefined) ?? 0) + UPIOR_RIDE_DY; r[2] ??= 0;
+    return r as T;
+  };
+  const port: TankBuilderPort = Object.create(P);
+  port.add = (bucket, geometry, ...t) => P.add(bucket, geometry, ...lift(t));
+  port.addModuleVisual = (module, bucket, geometry, ...t) => P.addModuleVisual(module, bucket, geometry, ...lift(t));
+  port.decal = (parent, kind, text, size, [x, y, z], ...rot) => P.decal(parent, kind, text, size, [x, y + UPIOR_RIDE_DY, z], ...rot);
+  return port;
+}
+/** A fitting the hull carries, moved with it. */
+function ride<T extends THREE.Object3D>(o: T): T {
+  o.position.y += UPIOR_RIDE_DY;
+  return o;
+}
+
+export function buildUpiorHull(G: TankBuilderPort): void {
   const { box, cylX, cylY, cylZ, torus, xform, periscope, buildRunningGear } = KIT;
+  const P = riding(G);
   // ---- upper hull: sponsons over the tracks, tumblehome sides, flat roof -------------------------------------------
   const glacisMid = 2.40, gy = upiorGlacisY(glacisMid);
   P.add('hull', sectionSolid([
@@ -83,11 +108,11 @@ export function buildUpiorHull(P: TankBuilderPort): void {
     const links = FITTINGS.spareTrackLinks({ mats: P.mats, links: 3, width: 0.30, pitch: 0.13, seed: 11 });
     links.position.set(0.0, upiorGlacisY(2.86) + 0.02, 2.86);
     links.rotation.x = GLACIS_PITCH;
-    P.hullG.add(links);
+    P.hullG.add(ride(links));
   }
   // front mudguards over the drive sprockets, rubber flaps at their front edge. The guards stand clear of the track
-  // shoes where they ride over the sprocket (shoe envelope top 1.313 m, track-clip-audit) and the flaps hang ahead of the
-  // track's front wrap (3.13 m)
+  // shoes where they ride over the sprocket (shoe envelope top 1.313 m drawn, track-clip-audit) and the flaps hang ahead
+  // of the track's front wrap (3.13 m)
   for (const s of [-1, 1]) {
     P.add('hull', box(0.34, 0.03, 0.66), s * 1.12, 1.35, 2.84);
     P.add('hullRubber', box(0.34, 0.18, 0.025), s * 1.12, 1.245, 3.16);
@@ -142,7 +167,7 @@ export function buildUpiorHull(P: TankBuilderPort): void {
     const [cx, cy] = on(-1, 0.04);
     const cable = FITTINGS.towCable({ mats: P.mats, eyes: true, seed: 6,
       pts: [[cx, cy + 0.04, -2.55], [cx - 0.01, cy - 0.02, -1.75], [cx, cy + 0.04, -0.95]] });
-    P.hullG.add(cable);
+    P.hullG.add(ride(cable));
   }
   // roof edge grab rails along the tumblehome crest
   for (const s of [-1, 1]) P.add('hullDetail', cylZ(0.014, 1.20, 8), s * (H.roofHalfW - 0.04), H.roofY + 0.05, 0.95);
@@ -170,15 +195,16 @@ export function buildUpiorHull(P: TankBuilderPort): void {
   }
   P.decal('hull', 'number', 'W-01', 0.22, [-1.537, 1.30, 0.60], -Math.PI / 2);
   P.decal('hull', 'emblem', null, 0.26, [1.537, 1.30, 0.30], Math.PI / 2);
-  // ---- running gear: six road wheels, FRONT drive sprocket (front engine), raised rear idler; the sprocket, idler and
-  // top run stand 0.30 m higher than first drawn (Kevin 12-14), so both end wheels clear the road-wheel row ----------
-  buildRunningGear(P, {
+  // ---- running gear: six road wheels on the ground, FRONT drive sprocket (front engine), raised rear idler. The
+  // sprocket, idler, return rollers and top run are drawn on the 1.20 m run and ride it down (UPIOR_RIDE_DY, Kevin 12-17);
+  // the ground run and road wheels do not move --------------------------------------------------------------------
+  buildRunningGear(G, {
     style: 'rubber', wheelR: 0.31, wheelW: 0.22, wheelY: 0.36, xc: 1.06, dishR: 0.82,
     wheelZs: [2.02, 1.17, 0.32, -0.53, -1.38, -2.23],
-    sprocket: { z: 2.80, y: 0.96, r: 0.27 }, idler: { z: -2.86, y: 0.88, r: 0.26 },
-    rollers: [[1.60, 1.175], [0.20, 1.175], [-1.20, 1.175]].map(([z, y]) => ({ z, y, r: 0.07 })),
-    trackW: 0.44, topY: 1.25, botY: 0.05, arms: true, paintedEnds: true,
+    sprocket: { z: 2.80, y: upiorRide(0.96), r: 0.27 }, idler: { z: -2.86, y: upiorRide(0.88), r: 0.26 },
+    rollers: [[1.60, 1.175], [0.20, 1.175], [-1.20, 1.175]].map(([z, y]) => ({ z, y: upiorRide(y), r: 0.07 })),
+    trackW: 0.44, topY: upiorRide(1.25), botY: 0.05, arms: true, paintedEnds: true,
     contactZF: 2.02, contactZR: -2.23,
   });
-  P.topY = 1.25;
+  G.topY = upiorRide(1.25);
 }

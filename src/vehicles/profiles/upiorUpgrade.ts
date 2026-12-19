@@ -11,7 +11,7 @@ import {sectionSolid} from './sectionSolid.ts';
 import {weaponAssembly} from './weaponStock.ts';
 import {strappedPack,attachedCage} from './modernizationFittings.ts';
 import {addEscortFieldKit} from './escortFieldKit.ts';
-import {ESCORT_FIELD_KITS} from '../escortFieldKitLayout.ts';
+import {ESCORT_FIELD_KITS,upiorRide} from '../escortFieldKitLayout.ts';
 import {launchCellParts,perforatedPlate} from './missileCanisterStock.ts';
 import {markVehicleNightLens} from '../vehicleNightLighting.ts';
 import {markSmokeTube} from '../vehicleAuxiliaryGeometry.ts';
@@ -46,8 +46,10 @@ function cheekRing(side:number,outer:number,top:number):Ring {
   return side<0?r.map(([x,y])=>[-x,y] as [number,number]).reverse():r;
 }
 export function buildUpiorUpgrade(P:TankBuilderPort):void {
-  // the ring rides 0.30 m over its first height with the taller running gear (Kevin 12-14; afvFamily.ts turretPivot)
-  P.turretG.position.set(-.10,1.94,-.74);P.gunG.position.set(0,.35,.76);
+  // the ring is drawn at 1.94 on the 1.20 m track run (Kevin 12-14) and rides the run's top down with the hull (Kevin
+  // 12-17, UPIOR_RIDE_DY; afvFamily.ts turretPivot)
+  const ringY=upiorRide(1.94);
+  P.turretG.position.set(-.10,ringY,-.74);P.gunG.position.set(0,.35,.76);
   P.add('turret',cylY(.74,.80,.10,32),0,-.045,-.10);
   // Shell: the bustle overhangs the ring rear, raised clear of the hull roof furniture as it traverses.
   P.add('turret',sectionSolid([
@@ -147,5 +149,5 @@ export function buildUpiorUpgrade(P:TankBuilderPort):void {
   strappedPack(P,'turret',[.30,.62,-1.30],[.28,.14,.24]);
   addEscortFieldKit(P,ESCORT_FIELD_KITS.upior);
   P.topY=1.35;
-  P.turretG.userData.upiorModernization={revision:'faceted-two-man-284',raisedPivotM:1.94};
+  P.turretG.userData.upiorModernization={revision:'faceted-two-man-284',raisedPivotM:ringY};
 }
