@@ -570,8 +570,8 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "parent": "hull",
         "size": 0.22,
         "pos": [
-          1.3687088,
-          1.8049923,
+          1.2375517,
+          1.7674632,
           0.45199
         ],
         "quaternion": [
@@ -592,8 +592,8 @@ export const VEHICLE_MARKING_SEATS: Readonly<Record<string, VehicleMarkingSeatRe
         "parent": "hull",
         "size": 0.22,
         "pos": [
-          1.3687088,
-          1.8049923,
+          1.2375517,
+          1.7674632,
           -1.6970378
         ],
         "quaternion": [

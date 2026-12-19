@@ -326,7 +326,7 @@
   "ua_m2a3_bradley": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"849827d174452fe9","gun":"bded89041b58e41a"}},
   "ua_t80bv": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"72458254b84478b2","gun":"c6b086a823fbffcb"}},
   "udes03": {"status":"closed","kind":"hull-fixed","mouths":1,"geometry":{"hull":"55e665866f70410f","turret":"e3b0c44298fc1c14","gun":"e3b0c44298fc1c14"}},
-  "upior": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"0799fa50a315dca6","gun":"5d4ff2cb7052c7ce"}},
+  "upior": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"e01cd5d3bc79c4a5","gun":"6c2199a6110f78a0"}},
   "vickers_mk1": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"77ae4bd85d9b01cf","gun":"a5267ae9d605d9bf"}},
   "vt4a1": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"41c701253e693b03","gun":"69447aa46440a991"}},
   "vt4a1_baihu": {"status":"closed","kind":"turret","mouths":1,"geometry":{"turret":"33638f38226e4a26","gun":"9c622e0b1e84b3b0"}},
