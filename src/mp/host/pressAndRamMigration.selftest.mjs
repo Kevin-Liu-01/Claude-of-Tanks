@@ -19,6 +19,7 @@ import { createMatchActor } from '../../../server/match/matchActor.ts';
 import { captureEntityRow, captureMeta, createEraIndexer } from '../../../server/match/entityRows.ts';
 import { applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe } from './migrationState.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const DT = 1 / 60;
 const SPEC = 'm1a1_abrams_hc';
@@ -44,7 +45,7 @@ const benches = () => [1, -1].map((side, index) => ({
   propIdx: 60 + index, shape2: { kind: 'obb', cx: side * 2.25, cz: -46.9, hw: 0.3, hl: 0.5, yaw: 0 } }));
 
 function actorFor(seats, records, resume = null) {
-  return createMatchActor({ roomId: 'press-ram', mapId: 'verdant', seed: 7, seats, bots: [], world: worldOf(records), countdownS: 0, autoStart: false,
+  return createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'press-ram', mapId: 'verdant', seed: 7, seats, bots: [], world: worldOf(records), countdownS: 0, autoStart: false,
     now: () => 0, schedule: () => () => {}, resume });
 }
 /** One step; the rams it told, as 'a|b'. */

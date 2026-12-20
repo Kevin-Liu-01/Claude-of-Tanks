@@ -25,6 +25,7 @@ import { quantizePosition } from '../wire/quantize.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
 import { PLAYER_ACTION_BITS } from '../../sim/playerActions.ts';
 import { BOOST_NOZZLES } from '../../sim/hullFlight.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 let failures = 0;
 const ok = (cond, label) => { if (cond) console.log(`  ok  ${label}`); else { failures++; console.error(`FAIL  ${label}`); } };
@@ -33,7 +34,7 @@ const spec = 'm551a1_tts';
 // (and a Strv 103B: a hydropneumatic lay the special action toggles, [4])
 await ensureAuthorityFleet([spec, 'strv103b']);
 const world = { mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] };
-const make = (resume) => createMatchActor({ roomId: 'migration-hull', mapId: 'verdant', seed: 3, seats: [{ seat: 0, playerId: 'h0', name: 'H0', team: 'alpha', specId: spec }],
+const make = (resume) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'migration-hull', mapId: 'verdant', seed: 3, seats: [{ seat: 0, playerId: 'h0', name: 'H0', team: 'alpha', specId: spec }],
   bots: [{ playerId: 'a-0', name: 'A0', team: 'alpha', specId: spec }], world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 
 /** What a resume leaves of a hull's state and need not carry, by path, with the reason. */
@@ -206,7 +207,7 @@ console.log('[4] a hydropneumatic hull: the special action\'s toggle and the lay
   // the seat in a Strv 103B presses its special action (the hydropneumatic lay toggles off its default); the toggle and
   // state.suspensionAim go together on the authority (specialActions.ts toggleSuspensionAim), and so they must on a new host
   const seat = [{ seat: 0, playerId: 'h0', name: 'H0', team: 'alpha', specId: 'strv103b' }];
-  const makeHydro = (resume) => createMatchActor({ roomId: 'migration-hydro', mapId: 'verdant', seed: 3, seats: seat, bots: [{ playerId: 'b-0', name: 'B0', team: 'bravo', specId: spec }],
+  const makeHydro = (resume) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'migration-hydro', mapId: 'verdant', seed: 3, seats: seat, bots: [{ playerId: 'b-0', name: 'B0', team: 'bravo', specId: spec }],
     world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const hydro = makeHydro(null), sim2 = hydro.authority;
   sim2.onMatchReady();

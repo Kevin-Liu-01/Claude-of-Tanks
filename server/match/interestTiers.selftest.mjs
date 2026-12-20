@@ -21,6 +21,7 @@ import { zeroEntityRow } from '../../src/mp/wire/index.ts';
 import { TANK_SPECS } from '../../src/vehicles/specs.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
 import { auxiliaryState } from '../../src/sim/auxiliarySystems.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 // The actor reads finalized combat anatomy; production hosts load their roster's groups first (Node: all).
 await ensureAuthorityFleet();
@@ -162,7 +163,7 @@ const seats = [
   { seat: 9, playerId: 's1', name: 'Watcher', team: 'spectator', specId: '' },
 ];
 // at an explicit 30 Hz: the cadences below are written in ticks (4 = every second snapshot, 6 = every third)
-const actor = createMatchActor({ roomId: 'room-tiers', mapId: 'verdant', seed: 77, countdownS: 0, world: 'terrain', now, schedule, seats, snapshotHz: 30 });
+const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'room-tiers', mapId: 'verdant', seed: 77, countdownS: 0, world: 'terrain', now, schedule, seats, snapshotHz: 30 });
 const ids = Object.fromEntries(seats.filter((seat) => seat.team !== 'spectator').map((seat) => [seat.playerId, actor.wireIdOf(seat.playerId)]));
 const p1 = createHeadlessClient(actor, 0, 'p1', 'alpha');
 const p2 = createHeadlessClient(actor, 1, 'p2', 'alpha');
@@ -325,7 +326,7 @@ await flush();
     { seat: 3, playerId: 'l9', name: 'LiesHigh', team: 'alpha', specId: 'm1a1_abrams_hc', spawn: { x: 0, z: -8, yaw: 0 } },
     { seat: 4, playerId: 'e1', name: 'Enemy', team: 'bravo', specId: 't90am', spawn: { x: -450, z: 450, yaw: 0 } },
   ];
-  const stopActor = createMatchActor({ roomId: 'room-stop', mapId: 'verdant', seed: 78, countdownS: 0, world: 'terrain', now: () => stopNowMs, schedule, seats: stopSeats });
+  const stopActor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'room-stop', mapId: 'verdant', seed: 78, countdownS: 0, world: 'terrain', now: () => stopNowMs, schedule, seats: stopSeats });
   const v1 = createHeadlessClient(stopActor, 0, 'v1', 'alpha');
   const f1 = createHeadlessClient(stopActor, 1, 'f1', 'alpha');
   const l0 = createHeadlessClient(stopActor, 2, 'l0', 'alpha');

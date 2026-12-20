@@ -47,7 +47,7 @@ const world = () => ({ mapId: 'verdant', heightField: { getHeightAt: () => 0, ge
 const shellViews = { callerSeen: 0, callerHidden: 0 };
 function run({ bots = [], shootDown = false, migrateAt = null, warmTicks = 30, splitAt = null } = {}) {
   const seam = [];
-  const make = (resume) => createMatchActor({ roomId: 'air-support', mapId: 'verdant', mode: 'air_support', seed: 77, seats, bots,
+  const make = (resume) => createMatchActor({ roomId: 'air-support', mapId: 'verdant', seed: 77, seats, bots,
     ruleset: matchRulesetFor('air_support'), world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const actor = make(null), sim = actor.authority;
   sim.onMatchReady();
@@ -262,7 +262,7 @@ run({ migrateAt: 'missile' });
 
 // bots: an enemy bot with points calls on the caller it spots, and a bot inside a bomb's footprint evades
 {
-  const make = createMatchActor({ roomId: 'air-bots', mapId: 'verdant', mode: 'air_support', seed: 5, seats: [seats[0]],
+  const make = createMatchActor({ roomId: 'air-bots', mapId: 'verdant', seed: 5, seats: [seats[0]],
     bots: [{ playerId: 'b1', name: 'B1', team: 'bravo', specId: SPEC }, { playerId: 'b2', name: 'B2', team: 'bravo', specId: SPEC }],
     ruleset: matchRulesetFor('air_support'), world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: null });
   const sim = make.authority; sim.onMatchReady();
@@ -293,7 +293,7 @@ run({ migrateAt: 'missile' });
 }
 // counter-air: a bot crew's roof station engages the strafing jet as it runs in and lands its shares on the airframe
 {
-  const actor = createMatchActor({ roomId: 'air-aa', mapId: 'verdant', mode: 'air_support', seed: 9, seats: [seats[0]],
+  const actor = createMatchActor({ roomId: 'air-aa', mapId: 'verdant', seed: 9, seats: [seats[0]],
     bots: [{ playerId: 'aa', name: 'AA', team: 'bravo', specId: SPEC }],
     ruleset: matchRulesetFor('air_support'), world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: null });
   const sim = actor.authority; sim.onMatchReady();

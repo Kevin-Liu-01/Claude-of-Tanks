@@ -18,6 +18,7 @@ import { KEYFRAME_INTERVAL_TICKS } from './publisher.ts';
 import { HOST_UPLINK_TARGET_BPS, MAX_DEFERRED_STALENESS, snapshotRowBudgetBytes } from './interestTiers.ts';
 import { CONTROL_FLAGS } from '../../src/mp/wire/constants.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 await ensureAuthorityFleet();
 
@@ -80,7 +81,7 @@ async function run(uplinkTargetBps) {
     })),
   ];
   const actor = createMatchActor({
-    roomId: `budget-${uplinkTargetBps}`, mapId: 'verdant', seed: 31, countdownS: 0, world: 'terrain', snapshotHz: 30,
+    ruleset: matchRulesetFor('standard'), roomId: `budget-${uplinkTargetBps}`, mapId: 'verdant', seed: 31, countdownS: 0, world: 'terrain', snapshotHz: 30,
     now: () => nowMs, schedule: () => () => {}, seats, uplinkTargetBps,
   });
   const ids = Object.fromEntries(seats.map((seat) => [seat.playerId, actor.wireIdOf(seat.playerId)]));
@@ -198,7 +199,7 @@ async function crowd(refreshDiverged) {
     // two teams, so the battle plays (one team settles its verdict at once, and an ended match records no poses)
     seats.push({ seat: index, playerId: `c${index}`, name: `c${index}`, team: index % 2 ? 'bravo' : 'alpha', specId: 'm1a1_abrams_hc', spawn: { x: -350 + col * 100, z: -350 + line * 100, yaw: 0 } });
   }
-  const actor = createMatchActor({ roomId: `budget-crowd-${refreshDiverged}`, mapId: 'verdant', seed: 33, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {}, seats, refreshDiverged });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: `budget-crowd-${refreshDiverged}`, mapId: 'verdant', seed: 33, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {}, seats, refreshDiverged });
   const clients = seats.map((seat) => {
     const link = createLoopbackLink(seat.playerId);
     const client = { seat, link, history: new Map(), latestTick: NO_TICK, tickBytes: 0 };

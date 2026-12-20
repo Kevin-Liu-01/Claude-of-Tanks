@@ -11,6 +11,7 @@ import { quantizeAimDistance, quantizeAngle } from '../../src/mp/wire/quantize.t
 import { createLoopbackLink } from './link.ts';
 import { createMatchActor } from './matchActor.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 await ensureAuthorityFleet();
 const TICK_MS = 1000 / 60;
@@ -18,7 +19,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 function room(frameView, { seats, bots, world = 'dedicated', mapId = 'verdant' }) {
   let nowMs = 0;
-  const actor = createMatchActor({ roomId: `view-${frameView}`, mapId, seed: 909, countdownS: 0, world, seats, bots, frameView, now: () => nowMs, schedule: () => () => {} });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: `view-${frameView}`, mapId, seed: 909, countdownS: 0, world, seats, bots, frameView, now: () => nowMs, schedule: () => () => {} });
   const clients = seats.map((seat) => {
     const link = createLoopbackLink(seat.playerId);
     const client = { seat, link, snapshots: [], latestTick: NO_TICK, fireSeq: 0 };

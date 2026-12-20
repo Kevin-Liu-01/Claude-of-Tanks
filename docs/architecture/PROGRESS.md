@@ -791,6 +791,41 @@ Two items from the seat lane, relayed by Main. The first blocked the seat lane's
     (TEST-AUDIT, owed at merge), og-images and media-freshness's rounds.
   - test:recommend's world subset and `browser --only=replay-ui-flow` pass, and so does typecheck.
 
+## Round 33: arch-33, the match actor plays the ruleset it is handed (T-matchactor-1, landed on 286, 2026-12-20)
+
+- First made READY on 281 (42845cfa99, never merged). This round re-applies the ruling to 285's code instead of
+  forcing the old diff; the call sites added since (sword_tanks among them) are moved too.
+- The defect: `server/match/matchActor.ts` took a `mode` and an optional `ruleset`, and played `matchRulesetFor(mode)`
+  whenever the ruleset was absent or its mode differed from `mode`, with no error:
+  - a zone "First to 100" ruleset (`hostRulesetFor`) handed over with `mode: 'capture_the_flag'` played Capture the
+    Flag's defaults; with no `mode` it played Standard;
+  - the match service's control port and rooms route played Standard for any unknown mode string
+    (`zone_contrl`, `tdm`, `Zone_Control`: 201, plain Standard).
+  hostRuleset.ts records the 09-30 case this default hid ("First to 100" played to 750). The browser host and the LAN
+  helper pass `hostRulesetFor`, so no live match fell back.
+- Ruling (Main, 2026-12-01): remove `mode`, and make the ruleset the one owner of the mode.
+- Cutover:
+  - `MatchActorOptions.ruleset` is required and `mode` is gone. createMatchActor throws on an absent ruleset, on one for
+    no known mode, and on a `mode` option. The actor makes no ruleset of its own.
+  - The control port and rooms route say `matchRulesetFor(mode)` themselves, and refuse an unknown mode with 400.
+    `ServiceRoomOptions` takes a ruleset.
+  - Call sites: the 281 AST codemod over 285's tree moved 48 files; by hand, 5 more (a spread base, an options object,
+    the service-room calls, mp-client-soak, mp-soak) and the service calls in actorEnds and matchActor.selftest; the
+    browser host and the LAN helper drop their `mode`. Before any `mode` was dropped beside a ruleset, an
+    instrumented base actor ran the 52 receipts that build one: 650 actors, 0 whose ruleset's mode differed from the
+    `mode` given, and every given mode a known id, so each drop keeps what the receipt played.
+- Pass rules (~/cot-lanes/arch-33-286-notes/RULES.md, written before measuring):
+  - R1–R3 are `server/match/actorRuleset.selftest.mjs` (default tier): the three refusals and an arrangement played as
+    given; an AST census of the 53 files that build an actor (planted controls); the control and rooms routes refuse an
+    unknown mode and play a known mode's plain rules.
+  - R4, no behaviour change: a parity probe ran all 18 modes, seeded, 3 v 3 bots, 600 ticks, hashing a frame each
+    second. It is byte-identical on 285 and the tip (sha1 71936627af), and across two base runs.
+  - R5: on 285 the three silent cases play the wrong rules; on the tip they throw, and the ruleset-only call plays the
+    zone arrangement (100). The route probe gives the same 201 and the same rules for every real mode and an absent
+    one (38 of 38 rows), and 400 where 285 played Standard for an unknown one.
+- Rooms Worker: none of the 57 files in the Worker's import closure changed, so this needs no Rooms deploy.
+  `PROTOCOL_VERSION`, the ruleset wire, saves and replays are unchanged.
+
 ## Round 34: arch-34, the riding-parts manifest joins the regen chain (T-gen-4, 281, 2026-12-01)
 
 - Found: `src/vehicles/ridingPartsManifest.generated.ts`, the option sets the riding-parts worker prefetches for each tank,

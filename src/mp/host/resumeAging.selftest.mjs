@@ -18,6 +18,7 @@ import { captureEntityRow, captureMeta, createEraIndexer } from '../../../server
 import { selectShell } from '../../sim/damage.ts';
 import { applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe, resumeStateFromRetained } from './migrationState.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const kit = ['track_links', 'foliage', 'ir_jammer'];
 const seats = [
@@ -26,7 +27,7 @@ const seats = [
 ];
 await ensureAuthorityFleet(seats.map((seat) => seat.specId));
 const world = () => ({ mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] });
-const make = (resume) => createMatchActor({ roomId: 'resume-aging', mapId: 'verdant', seed: 31, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
+const make = (resume) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'resume-aging', mapId: 'verdant', seed: 31, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 const inputs = new Map();
 const era = createEraIndexer();
 /** A frame of the old host at `tick` (the ticks may run ahead of its sim: dropped ticks), its meta on the sim's battle clock. */

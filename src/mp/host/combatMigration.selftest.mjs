@@ -43,7 +43,7 @@ await ensureAuthorityFleet([...seats.map((seat) => seat.specId), 'ztz100_prototy
 // a pillbox (sim/fortifiedCover.ts: kind 'pillbox') far off the field, booked by prop index
 const pillbox = { min: [900, 0, 900], max: [904, 2, 904], kind: 'pillbox', propIdx: 41, crushable: false };
 const world = () => ({ mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [pillbox] });
-const make = (resume) => createMatchActor({ roomId: 'combat-migration', mapId: 'verdant', seed: 21, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
+const make = (resume) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'combat-migration', mapId: 'verdant', seed: 21, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 const inputs = new Map();
 
 const first = make(null), sim = first.authority;
@@ -146,7 +146,7 @@ const frameOf = (actor, tick, rowOf = (entity) => captureEntityRow(entity, actor
     { seat: 2, playerId: 'ztz', name: 'ZTZ', team: 'bravo', specId: 'ztz100_prototype' },
     { seat: 3, playerId: 'far', name: 'Far', team: 'alpha', specId: 'leclerc_s2' },
   ];
-  const makeOverlay = (resume) => createMatchActor({ roomId: 'combat-overlay', mapId: 'verdant', seed: 22, seats: overlaySeats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
+  const makeOverlay = (resume) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'combat-overlay', mapId: 'verdant', seed: 22, seats: overlaySeats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const old = makeOverlay(null), oldSim = old.authority;
   oldSim.onMatchReady();
   for (let n = 0; n < 90; n++) oldSim.step({ dt: 1 / 60, inputs });
@@ -223,7 +223,7 @@ for (const mode of ['juggernaut', 'ac130']) {
     { seat: 1, playerId: 'b', name: 'B', team: 'bravo', specId: 'leclerc_s2', consumables: kit },
   ];
   const bots = mode === 'ac130' ? [{ playerId: 'escort', name: 'Escort', team: 'alpha', specId: 'leclerc_s2' }] : [];
-  const makeMode = (resume) => createMatchActor({ roomId: 'combat-modes', mapId: 'verdant', mode, ruleset: matchRulesetFor(mode), seed: 23, seats: modeSeats, bots, world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
+  const makeMode = (resume) => createMatchActor({ roomId: 'combat-modes', mapId: 'verdant', ruleset: matchRulesetFor(mode), seed: 23, seats: modeSeats, bots, world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const old = makeMode(null), oldSim = old.authority;
   oldSim.onMatchReady();
   for (let n = 0; n < 60; n++) oldSim.step({ dt: 1 / 60, inputs });

@@ -127,13 +127,14 @@ const { isCombatAnatomyCalibrationReady } = await import('../../vehicles/combatA
 const { getSpec } = await import('../../vehicles/specs.ts');
 const { createHostPortPair } = await import('./hostProtocol.ts');
 const { createMatchHostCore } = await import('./matchHostCore.ts');
+const { matchRulesetFor } = await import('../../sim/matchRuleset.ts');
 
 const seats = [
   { seat: 0, playerId: 'p1', name: 'One', team: 'alpha', specId: 'type96b' },
   { seat: 1, playerId: 'p2', name: 'Two', team: 'bravo', specId: 'm1a1_abrams_hc' },
   { seat: 9, playerId: 'w', name: 'Watcher', team: 'spectator', specId: 'leo2_improved' },
 ];
-const options = { roomId: 'fleet', mapId: 'verdant', seed: 3, seats, world: 'terrain', autoStart: false, countdownS: 1 };
+const options = { roomId: 'fleet', mapId: 'verdant', ruleset: matchRulesetFor('standard'), seed: 3, seats, world: 'terrain', autoStart: false, countdownS: 1 };
 assert.equal(isCombatAnatomyCalibrationReady('type96b'), false);
 assert.throws(() => createMatchActor(options), /combat anatomy is not loaded for type96b, m1a1_abrams_hc/,
   'an unloaded roster is refused, naming the hulls');

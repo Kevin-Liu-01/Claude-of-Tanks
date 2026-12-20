@@ -84,7 +84,7 @@ const fmt = (p) => (p ? `(${p.x.toFixed(1)}, ${p.z.toFixed(1)})` : 'none');
 
 const hordeBots = Array.from({ length: 10 }, (_, i) => ({ playerId: `z-${i}`, name: `Z${i}`, team: 'bravo', specId: spec }));
 const hordeRules = (extra = {}) => { const horde = matchRulesetFor('endless_horde'); return { ...horde, horde: { ...horde.horde, spawnOutOfSight: false, waveSize: 12, maxAlive: 6, maxAliveCap: 6, ...extra } }; };
-const makeHorde = (rules) => (resumed) => createMatchActor({ roomId: 'mode-window', mapId: 'verdant', mode: 'endless_horde', seed: 7, seats, bots: hordeBots, ruleset: rules,
+const makeHorde = (rules) => (resumed) => createMatchActor({ roomId: 'mode-window', mapId: 'verdant', seed: 7, seats, bots: hordeBots, ruleset: rules,
   world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
 
 console.log('[1] the battle clock: the trickle falls on the old host\'s ticks');
@@ -203,7 +203,7 @@ console.log('[3] an Infected arrival stood up in the window: its ring\'s draws a
   const infected = matchRulesetFor('infected');
   const rules = { ...infected, infectionBots: { ...infected.infectionBots, arrival: { ...infected.infectionBots.arrival, spawnOutOfSight: false } } };
   const bots = [...[0, 1].map((i) => ({ playerId: `z-${i}`, name: `Z${i}`, team: 'bravo', specId: spec })), ...[0, 1, 2].map((i) => ({ playerId: `s-${i}`, name: `S${i}`, team: 'alpha', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'mode-window-infected', mapId: 'verdant', mode: 'infected', seed: 7, seats, bots, ruleset: rules, world,
+  const make = (resumed) => createMatchActor({ roomId: 'mode-window-infected', mapId: 'verdant', seed: 7, seats, bots, ruleset: rules, world,
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
@@ -319,7 +319,7 @@ console.log('[4] the stranded tracker: a cut-off hostile benched on the old host
 console.log('[5] the bots\' role deals and their clocks');
 for (const mode of ['capture_the_flag', 'turbo_ball', 'zone_control']) {
   const bots = [...[0, 1, 2].map((i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })), ...[0, 1, 2].map((i) => ({ playerId: `b-${i}`, name: `B${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'mode-window-deals', mapId: 'verdant', mode, seed: 9, seats, bots, ruleset: matchRulesetFor(mode), world,
+  const make = (resumed) => createMatchActor({ roomId: 'mode-window-deals', mapId: 'verdant', seed: 9, seats, bots, ruleset: matchRulesetFor(mode), world,
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
@@ -367,7 +367,7 @@ console.log('[5b] Frontline\'s hold ranks: the defenders re-ranked on the old ho
 {
   const bots = [...Array.from({ length: 2 }, (_, i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...Array.from({ length: 6 }, (_, i) => ({ playerId: `d-${i}`, name: `D${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'mode-window-hold', mapId: 'verdant', mode: 'frontline_assault', seed: 7, seats, bots,
+  const make = (resumed) => createMatchActor({ roomId: 'mode-window-hold', mapId: 'verdant', seed: 7, seats, bots,
     ruleset: matchRulesetFor('frontline_assault'), world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
@@ -403,7 +403,7 @@ console.log('[6] a keyframe sealed in the resume hold carries a begun advance\'s
 {
   const bots = [...Array.from({ length: 3 }, (_, i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...Array.from({ length: 8 }, (_, i) => ({ playerId: `d-${i}`, name: `D${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'mode-window-line', mapId: 'verdant', mode: 'frontline_assault', seed: 7, seats, bots,
+  const make = (resumed) => createMatchActor({ roomId: 'mode-window-line', mapId: 'verdant', seed: 7, seats, bots,
     ruleset: matchRulesetFor('frontline_assault'), world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();

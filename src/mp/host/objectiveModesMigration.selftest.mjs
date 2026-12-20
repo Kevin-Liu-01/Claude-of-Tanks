@@ -32,7 +32,7 @@ const objective = (controller) => {
 
 const lost = [];
 for (const mode of ['zone_control', 'mars', 'capture_the_flag', 'turbo_ball']) {
-  const make = (resume) => createMatchActor({ roomId: 'objective-migration', mapId: 'verdant', mode, seed: 33, seats, bots: [], ruleset: matchRulesetFor(mode), world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
+  const make = (resume) => createMatchActor({ roomId: 'objective-migration', mapId: 'verdant', seed: 33, seats, bots: [], ruleset: matchRulesetFor(mode), world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const first = make(null), sim = first.authority;
   sim.onMatchReady();
   const pilot = sim.entityById.get('pilot'), enemy = sim.entityById.get('enemy');

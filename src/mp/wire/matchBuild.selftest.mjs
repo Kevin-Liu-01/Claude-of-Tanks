@@ -28,6 +28,7 @@ import { createHeadlessSession, memoryStorage, scriptedControls } from '../sessi
 import { createInProcessHostPort } from '../host/inProcessHost.test-support.ts';
 import { RtcWorld } from '../transport/rtcDouble.test-support.ts';
 import { waitFor } from '../../../tools/receipt-wait.mjs';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const line = (prediction, authority, { version = 'v1.0.0+g1234567', committedAt = 1_760_000_000 } = {}) =>
@@ -171,7 +172,7 @@ await ensureAuthorityFleet();
   };
   const hostLine = line(P1, A1, { committedAt: 1_760_000_000 });
   const actor = createMatchActor({
-    roomId: 'room-build-check', mapId: 'verdant', seed: 7, countdownS: 0.5, world: 'terrain', now: () => nowMs, schedule: () => () => {},
+    ruleset: matchRulesetFor('standard'), roomId: 'room-build-check', mapId: 'verdant', seed: 7, countdownS: 0.5, world: 'terrain', now: () => nowMs, schedule: () => () => {},
     build: hostLine, log, autoStart: false,
     seats: [
       { seat: 0, playerId: 'p1', name: 'One', team: 'alpha', specId: 'm1a1_abrams_hc' },

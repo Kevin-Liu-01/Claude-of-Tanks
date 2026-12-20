@@ -10,7 +10,7 @@ const seats=[{seat:0,playerId:'pilot',name:'Pilot',team:'alpha',specId:'m1a1_abr
 await ensureAuthorityFleet(seats.map(seat=>seat.specId)); // the host is specs only: load the roster's combat anatomy first
 const world=()=>({mapId:'verdant',heightField:{getHeightAt:()=>0,getGroundType:()=> 'hard',getNormalAt:()=>new Vector3(0,1,0)},getObstacles:()=>[]});
 for(const mode of ['gun_game','infected','drone','ac130','juggernaut']){
- const make=resume=>createMatchActor({roomId:'mode-migration',mapId:'verdant',mode,seed:33,seats,bots:mode==='ac130'?Array.from({length:4},(_,i)=>({playerId:'ground-'+i,name:'Escort '+i,team:'alpha',specId:'m1a1_abrams_hc'})):[],ruleset:matchRulesetFor(mode),world:world(),countdownS:0,autoStart:false,now:()=>0,schedule:()=>()=>{},resume});
+ const make=resume=>createMatchActor({roomId:'mode-migration',mapId:'verdant',seed:33,seats,bots:mode==='ac130'?Array.from({length:4},(_,i)=>({playerId:'ground-'+i,name:'Escort '+i,team:'alpha',specId:'m1a1_abrams_hc'})):[],ruleset:matchRulesetFor(mode),world:world(),countdownS:0,autoStart:false,now:()=>0,schedule:()=>()=>{},resume});
  const first=make(null),sim=first.authority;sim.onMatchReady();
  const pilot=sim.entityById.get('pilot'),enemy=sim.entityById.get('enemy');
  const input={throttle:0,steer:0,fire:false,brake:false,aimYaw:0,aimPitch:0,shellSlot:0,actionBits:0};const inputs=new Map([['pilot',input]]);
@@ -46,7 +46,7 @@ for(const mode of ['gun_game','infected','drone','ac130','juggernaut']){
 const LEAD_MS=2000,LEFT_MS=3000; // the keyframe trails the newest frame by LEAD_MS; LEFT_MS of the clock remain
 const endAfterResume=(mode,{ruleset=matchRulesetFor(mode),battleLimitS,setup=()=>{}}={})=>{
  const limitMs=(battleLimitS??ruleset.timeLimitS)*1000,frameMs=limitMs-LEFT_MS,keyMs=frameMs-LEAD_MS;
- const make=resume=>createMatchActor({roomId:'clock-migration',mapId:'verdant',mode,seed:33,seats,bots:[],ruleset,world:world(),countdownS:0,autoStart:false,now:()=>0,schedule:()=>()=>{},resume,...(battleLimitS!=null?{battleLimitS}:{})});
+ const make=resume=>createMatchActor({roomId:'clock-migration',mapId:'verdant',seed:33,seats,bots:[],ruleset,world:world(),countdownS:0,autoStart:false,now:()=>0,schedule:()=>()=>{},resume,...(battleLimitS!=null?{battleLimitS}:{})});
  const first=make(null),sim=first.authority;sim.onMatchReady();
  const input={throttle:0,steer:0,fire:false,brake:false,aimYaw:0,aimPitch:0,shellSlot:0,actionBits:0};const inputs=new Map([['pilot',input]]);
  setup(sim,inputs);

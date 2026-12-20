@@ -27,6 +27,7 @@ import { SnapshotStream } from '../src/mp/match/snapshotStream.ts';
 import { RemoteInterpolator } from '../src/mp/match/interpolation.ts';
 import { createLoopbackLink } from '../server/match/link.ts';
 import { createMatchActor } from '../server/match/matchActor.ts';
+import { matchRulesetFor } from '../src/sim/matchRuleset.ts';
 
 const arg = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const mapId = arg('map', 'verdant');
@@ -80,7 +81,7 @@ for (const baseRoom of rooms) for (const frameView of views) {
   }
   const profile = { clock: () => performance.now(), stepMs: 0, spottingMs: 0, eventsMs: 0, buildMs: 0, viewMs: 0, encodeMs: 0, sendMs: 0, ticks: 0, frames: 0 };
   const actor = createMatchActor({
-    roomId: `scale-${room.teamSize}v${room.teamSize}-${room.humans}`, mapId, mode, seed: 1337, countdownS: 0, seats, bots,
+    roomId: `scale-${room.teamSize}v${room.teamSize}-${room.humans}`, mapId, ruleset: matchRulesetFor(mode), seed: 1337, countdownS: 0, seats, bots,
     world: 'dedicated', snapshotHz, now: () => nowMs, schedule: () => () => {}, profile,
     ...(uplinkTargetBps !== undefined ? { uplinkTargetBps } : {}), frameView,
   });

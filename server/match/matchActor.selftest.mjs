@@ -16,6 +16,7 @@ import * as camoPaint from '../../src/sim/camoPaint.ts';
 import { createAuthoritativeMatch } from '../../src/sim/authoritativeMatch.ts';
 import { createRoom, joinRoom, setPlayerConnected } from '../../src/mp/room/roomPolicy.ts';
 import { planFromRoom } from '../../src/mp/host/hostPlan.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 // The actor reads finalized combat anatomy; production hosts load their roster's groups first (Node: all).
 await ensureAuthorityFleet();
@@ -96,7 +97,7 @@ const verdicts = [];
 // (2026-10-10) the room's clients re-attach seconds before the backpressure case: no entry grace here, the steady rule
 // alone (the grace has its own section below)
 const actor = createMatchActor({
-  roomId: 'room-actor-test', mapId: 'verdant', seed: 4242, countdownS: 0.5, world: 'terrain', now, schedule, snapshotHz: 30,
+  ruleset: matchRulesetFor('standard'), roomId: 'room-actor-test', mapId: 'verdant', seed: 4242, countdownS: 0.5, world: 'terrain', now, schedule, snapshotHz: 30,
   entryBackpressureGraceMs: 0,
   seats: [
     { seat: 0, playerId: 'p1', name: 'One', team: 'alpha', specId: 'm1a1_abrams_hc', camo: 'auto' },
@@ -355,7 +356,7 @@ assert.ok(p1.closed && p1.closed.reason === CLOSE_REASON.ROOM_CLOSED, 'stop clos
 {
   assert.equal(ENTRY_BACKPRESSURE_GRACE_MS, 120_000, 'a client is in its entry grace for 120 s after its WELCOME');
   assert.equal(ENTRY_BACKPRESSURE_SUSTAINED_MS, 60_000, 'where only 60 s of continuous pressure closes it');
-  const base = { roomId: 'room-entry-grace', mapId: 'verdant', seed: 11, countdownS: 0, world: 'terrain', now, schedule, snapshotHz: 30,
+  const base = { roomId: 'room-entry-grace', mapId: 'verdant', ruleset: matchRulesetFor('standard'), seed: 11, countdownS: 0, world: 'terrain', now, schedule, snapshotHz: 30,
     seats: [
       { seat: 0, playerId: 'g1', name: 'G1', team: 'alpha', specId: 'm1a1_abrams_hc' },
       { seat: 1, playerId: 'g2', name: 'G2', team: 'alpha', specId: 'm1a1_abrams_hc' },
@@ -444,7 +445,7 @@ assert.ok(p1.closed && p1.closed.reason === CLOSE_REASON.ROOM_CLOSED, 'stop clos
       ...plan.bots.map((bot) => ({ id: bot.playerId, specId: bot.specId, team: bot.team, bot: true })),
     ] });
     assert.deepEqual(plan.bots.map((bot) => own.entityById.get(bot.playerId).camo), paints, `${label}: the authority's own roll, unstamped`);
-    const paintActor = createMatchActor({ roomId: `room-paint-${ids.length}`, mapId: 'verdant', seed, countdownS: 0.5, world: 'terrain', now, schedule,
+    const paintActor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: `room-paint-${ids.length}`, mapId: 'verdant', seed, countdownS: 0.5, world: 'terrain', now, schedule,
       seats: plan.seats, bots: plan.bots });
     const host = plan.seats.find((seat) => seat.team !== 'spectator');
     const client = createHeadlessClient(paintActor, host.seat, host.playerId);
@@ -466,7 +467,7 @@ assert.ok(p1.closed && p1.closed.reason === CLOSE_REASON.ROOM_CLOSED, 'stop clos
 // ---------------------------------------------------------------- verdict: the clock ends the match, the callback fires, the actor lingers then stops
 {
   const verdictActor = createMatchActor({
-    roomId: 'room-verdict', mapId: 'verdant', seed: 7, countdownS: 0, battleLimitS: 1, world: 'terrain', now, schedule,
+    ruleset: matchRulesetFor('standard'), roomId: 'room-verdict', mapId: 'verdant', seed: 7, countdownS: 0, battleLimitS: 1, world: 'terrain', now, schedule,
     endedLingerTicks: 30,
     seats: [{ seat: 0, playerId: 'v1', name: 'V', team: 'alpha', specId: 'm1a1_abrams_hc' }],
     bots: [{ playerId: 'vb', name: 'VB', team: 'bravo', specId: 't90am' }],
