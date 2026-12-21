@@ -12,6 +12,7 @@ import {
   type EmitOptions, type Face, type RegionalBucket, type RegionalParts, type Rgb, type Vec3,
 } from '../maps/regional/geometry.ts';
 import { emitRoof, roofGeometry, wallPolygon } from '../maps/regional/house.ts';
+import { domeSegments, smoothProfile } from '../maps/regional/domes.ts';
 import { addLandmarkModule } from './pieces.ts';
 
 /** The lift of an arch ring over the piers it springs from: they stay separate solids (the passage stays open). */
@@ -45,9 +46,74 @@ function bandUv(p: Vec3, q: Vec3, arcAtP: number): EmitOptions['uv'] {
  *  metres long and a millimetre high; at the axis a band or a step closes in triangles to its point). */
 const AXIS_R = 0.002;
 
+/**
+ * (dome-detail-286; Kevin, 2026-11-22: "no more low quality/low poly buildings", and every building to the Orchard
+ * hammam's bar) A revolve of this many sides or more is a round form; fewer is a polygon on purpose (a pyramid, a tent
+ * roof, an octagonal spire or baniak over a polygonal body) and keeps its flat faces.
+ */
+export const ROUND_MIN_SIDES = 10;
+/** The fewest bands up a set piece's dome's closing (domeDetail law 2's five): the profile's own rows where it has as
+ *  many (its silhouette as drawn; the smooth normals hide the rest), else twice or more through it (smoothProfile). */
+const DOME_ROWS = 5;
+/** Under this widest radius (m) a round head is a finial's ball or an urn, not a dome, and keeps its facets. */
+export const ROUND_MIN_RADIUS = 0.5;
+
+/**
+ * Where a round profile ([radius, y] from the bottom up) closes over its axis like a dome, bulb or round roof (the
+ * kits' law, maps/regional/domeDetail.selftest.mjs: from 0.9 of its widest radius to under 0.35 of it over a rise of 0.3
+ * of it, curved in two bands or more, never through a flat lid): the first row of the sloped run that carries the
+ * closing (a drum's upright wall or a flat step below it stays as it was), or -1 when it does not close so.
+ */
+export function domeStart(profile: ReadonlyArray<readonly [number, number]>): number {
+  return domeClosing(profile)?.start ?? -1;
+}
+
+/** domeStart's run and the bands up its closing, or null. */
+function domeClosing(profile: ReadonlyArray<readonly [number, number]>): { start: number; bands: number } | null {
+  const rMax = Math.max(...profile.map((p) => p[0]));
+  if (!(rMax > AXIS_R)) return null;
+  const iMax = profile.findLastIndex((p, i) => p[0] >= 0.9 * rMax && profile.slice(0, i + 1).some((q) => q[0] === rMax));
+  const iHead = profile.findIndex((p, i) => i > iMax && p[0] < 0.35 * rMax);
+  if (iMax < 0 || iHead < 0 || profile[iHead][1] - profile[iMax][1] < 0.3 * rMax || Math.abs(profile[iHead][1] - profile[iHead - 1][1]) < 1e-6) return null;
+  const bands = profile.slice(iMax, iHead + 1).filter((p, i, arr) => i === 0 || Math.abs(p[1] - arr[i - 1][1]) > 1e-6).length - 1;
+  if (bands < 2) return null;
+  // the run rises from its start to the profile's end, no step, no fold and no upright wall in it
+  for (let k = iMax; k + 1 < profile.length; k++) if (!(profile[k + 1][1] - profile[k][1] > 1e-6)) return null;
+  let start = iMax;
+  while (start > 0 && profile[start][1] - profile[start - 1][1] > 1e-6 && Math.abs(profile[start][0] - profile[start - 1][0]) > 1e-6) start--;
+  return { start, bands };
+}
+
 export function revolve(sink: PartSink, bucket: RegionalBucket, x: number, z: number,
   profile: ReadonlyArray<readonly [number, number]>, n: number, opts: EmitOptions = {}, phase = 0, bottomCap = true): void {
   if (profile.length < 2) return;
+  // (dome-detail-286) a round dome, bulb or round roof turns smooth (PartSink.revolve: normals blended round and up the
+  // shell) at domes.ts's floors, a multiple of the faceted body's sides turned with it so the two meet corner for corner:
+  // the set pieces' domes were drawn as the hammam's were, in flat facets ten to twenty round
+  // (a row repeated, as a sphere's last row closed again at its crown, is one row)
+  const rows = n >= ROUND_MIN_SIDES ? profile.filter((p, i) => i === 0 || Math.abs(p[0] - profile[i - 1][0]) > 1e-6 || Math.abs(p[1] - profile[i - 1][1]) > 1e-6) : profile;
+  const closing = n >= ROUND_MIN_SIDES && Math.max(...rows.map((p) => p[0])) >= ROUND_MIN_RADIUS ? domeClosing(rows) : null;
+  if (closing) {
+    const dome = closing.start;
+    if (dome > 0) facetedRevolve(sink, bucket, x, z, rows.slice(0, dome + 1), n, opts, phase, bottomCap, false);
+    const run = rows.slice(dome);
+    const rMax = Math.max(...run.map((p) => p[0]));
+    const sides = n * Math.ceil(Math.max(domeSegments(rMax), n) / n);
+    // through the run's rows until its closing has DOME_ROWS bands as the law counts them on what is drawn
+    const flat = run.map(([r, y]) => [y - run[0][1], r <= AXIS_R ? 0 : r] as const);
+    let steps = Math.max(1, Math.ceil(DOME_ROWS / closing.bands)), shell = smoothProfile(flat, steps);
+    while (steps < 6 && (domeClosing(shell.map(([h, r]) => [r, h] as const))?.bands ?? 0) < DOME_ROWS) shell = smoothProfile(flat, ++steps);
+    sink.revolve(bucket, [x, run[0][1], z], 'y', shell, sides, { ...opts, phase });
+    const [rb] = run[0], [rt, yt] = run[run.length - 1];
+    if (dome === 0 && bottomCap && rb > AXIS_R) sink.polygon(bucket, [...ringY(x, run[0][1], z, rb, sides, phase)].reverse(), { ...opts, uv: { kind: 'world' } });
+    if (rt > AXIS_R) sink.polygon(bucket, ringY(x, yt, z, rt, sides, phase), { ...opts, uv: { kind: 'world' } });
+    return;
+  }
+  facetedRevolve(sink, bucket, x, z, profile, n, opts, phase, bottomCap, true);
+}
+
+function facetedRevolve(sink: PartSink, bucket: RegionalBucket, x: number, z: number,
+  profile: ReadonlyArray<readonly [number, number]>, n: number, opts: EmitOptions, phase: number, bottomCap: boolean, topCap: boolean): void {
   const rings = profile.map(([r, y]) => ringY(x, y, z, Math.max(0, r), n, phase));
   for (let k = 0; k + 1 < profile.length; k++) {
     const [r0, y0] = profile[k], [r1, y1] = profile[k + 1];
@@ -80,7 +146,7 @@ export function revolve(sink: PartSink, bucket: RegionalBucket, x: number, z: nu
   const [rb, yb0] = profile[0], [, yb1] = profile[1];
   const [rt, yt1] = profile[profile.length - 1], [, yt0] = profile[profile.length - 2];
   if (bottomCap && rb > AXIS_R && Math.abs(yb1 - yb0) > 1e-5) sink.polygon(bucket, [...rings[0]].reverse(), { ...opts, uv: { kind: 'world' } });
-  if (rt > AXIS_R && Math.abs(yt1 - yt0) > 1e-5) sink.polygon(bucket, [...rings[rings.length - 1]], { ...opts, uv: { kind: 'world' } });
+  if (topCap && rt > AXIS_R && Math.abs(yt1 - yt0) > 1e-5) sink.polygon(bucket, [...rings[rings.length - 1]], { ...opts, uv: { kind: 'world' } });
 }
 
 // ---------------------------------------------------------------------------------------------------------- arches

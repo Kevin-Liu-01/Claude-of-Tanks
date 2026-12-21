@@ -4,6 +4,7 @@ import { PartSink, facePoint, rgb, type Face, type RegionalBucket, type Vec3 } f
 import { emitRoof, roofGeometry, type RoofSpec } from '../maps/regional/house.ts';
 import { LIMEWASH_UV, archLine, archSurround, archWindow, archedBody, archedFace, prismBody, archedSlab, cornerPilasters, cross, dome, drum, moulding, portico, revolve, smoothRender, tentRoof, type ArchHole, type FaceName } from './kit.ts';
 import { ageWall } from './age.ts';
+import { DOME_MIN_RINGS } from '../maps/regional/domes.ts';
 import type { LandmarkBuildContext, LandmarkBuilder } from './types.ts';
 import { DOME_GREEN, FRAME_WHITE, GILT, GREEN_IRON, SLATE_BLUE, bell, cornice, doorLeaf, lit, towerClock, uvOffset } from './civicKit.ts';
 
@@ -170,13 +171,12 @@ function orthodoxChurch(ctx: LandmarkBuildContext): ReturnType<LandmarkBuilder> 
     }
   }
   sink.cylinder(wall, [0, apseH, zCubeBack], 'y', 0.3, Ra + 0.12, 14, {}, Ra + 0.18, true, 0, Math.PI);
-  for (let k = 0; k < 6; k++) {
-    const r0 = Ra + 0.24, a0 = k / 6 * Math.PI / 2, a1 = (k + 1) / 6 * Math.PI / 2;
-    sink.cylinder('structureMetal', [0, apseH + 0.3 + Math.sin(a0) * Ra * 0.62, zCubeBack], 'y', (Math.sin(a1) - Math.sin(a0)) * Ra * 0.62,
-      // (the maps lane, 2026-10-16; the building-integrity gate: 14 degenerate faces) the crown band closes on itself at
-      // the dome's top (its upper radius is nothing): no caps, whose top disc was a fan of zero-area triangles
-      r0 * Math.cos(a0), 14, { colour: GREEN_IRON }, r0 * Math.cos(a1), false, 0, Math.PI);
-  }
+  // (dome-detail-286) the apse's half dome one smooth shell at domes.ts's floors, as the kits' domes: it was six stacked
+  // frustums of seven flat facets, the Orchard hammam's old dome (domeDetail.selftest law 1). Twice the apse's fourteen
+  // sides round, so its foot meets the cornice corner for corner; its crown closes on the axis
+  const r0 = Ra + 0.24, conch: Array<[number, number]> = [];
+  for (let k = 0; k <= DOME_MIN_RINGS; k++) { const a = k / DOME_MIN_RINGS * Math.PI / 2; conch.push([Math.sin(a) * Ra * 0.62, r0 * Math.cos(a)]); }
+  sink.revolve('structureMetal', [0, apseH + 0.3, zCubeBack], 'y', conch, 28, { colour: GREEN_IRON, arc: Math.PI });
   // ---- the refectory: lower, narrower, three windows a side, a low hipped roof
   const Hr = Math.max(5.2, Hc * 0.6);
   const refHoles: Partial<Record<FaceName, ArchHole[]>> = {};

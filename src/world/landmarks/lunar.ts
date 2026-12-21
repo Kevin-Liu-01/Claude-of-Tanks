@@ -27,6 +27,7 @@
 // fine pieces (rungs, cell joints, fins, the small flags) are drawn near the camera only.
 import { PartSink, normalize3, rgb, shade, type EmitOptions, type RegionalBucket, type Rgb, type Vec3 } from '../maps/regional/geometry.ts';
 import type { LandmarkBuilder, LandmarkBuildContext } from './types.ts';
+import { domeSegments, smoothProfile } from '../maps/regional/domes.ts';
 import { finishLandmark } from './pieces.ts';
 import { drawWorldFlag, noteWorldCloth } from '../worldFlags.ts';
 
@@ -279,7 +280,8 @@ function hopper(sink: PartSink, g: (x: number, z: number) => number, x: number, 
 /** A heap of regolith (a spoil cone): its rounded mound in the ground's grey, a few clods at its foot. */
 function spoilCone(sink: PartSink, g: (x: number, z: number) => number, x: number, z: number, r: number, h: number, rng: () => number): void {
   const y = g(x, z) - 0.25;
-  sink.revolve('plaster', [x, y, z], 'y', [[0, r], [h * 0.35, r * 0.72], [h * 0.75, r * 0.38], [h, r * 0.08], [h + 0.02, 0.02]], 14, { tint: REGOLITH });
+  // (dome-detail-286) the mound turned smooth at domes.ts's floors, as the kits' mounds are
+  sink.revolve('plaster', [x, y, z], 'y', smoothProfile([[0, r], [h * 0.35, r * 0.72], [h * 0.75, r * 0.38], [h, r * 0.08], [h + 0.02, 0.02]], 3), domeSegments(r), { tint: REGOLITH });
   for (let k = 0; k < 6; k++) {
     const a = rng() * Math.PI * 2, d = r * (0.95 + rng() * 0.25), s = 0.2 + rng() * 0.25, cx = x + Math.sin(a) * d, cz = z + Math.cos(a) * d;
     turnedBox(sink, 'plaster', cx, g(cx, cz) - 0.08, cz, a, s, s * 1.2, s * 0.8, { tint: REGOLITH, decor: true });
@@ -293,7 +295,8 @@ function isruPlant(sink: PartSink, g: (x: number, z: number) => number, rng: () 
   sink.span(M, -4.4, sy - 0.3, -2.6, 3.8, sy + 0.55, 2.6, { colour: DARK });
   for (const x of [-2.2, 1.3]) {
     sink.cylinder(M, [x, sy + 0.55, 0], 'y', 4.2, 1.0, 16, { colourAt: (p) => (p[1] < sy + 1.4 ? DUSTED : MLI), colour: MLI }, 1.0, false);
-    sink.revolve(M, [x, sy + 4.75, 0], 'y', [[0, 1.0], [0.35, 0.85], [0.6, 0.48], [0.7, 0.06]], 16, { colour: MLI });
+    // (dome-detail-286) the vessels' heads smooth at domes.ts's floors, twice the shell's sixteen sides (corner for corner)
+    sink.revolve(M, [x, sy + 4.75, 0], 'y', smoothProfile([[0, 1.0], [0.35, 0.85], [0.6, 0.48], [0.7, 0.06]], 3), 32, { colour: MLI });
     for (const y of [1.6, 3.9]) sink.cylinder(M, [x, sy + y, 0], 'y', 0.16, 1.03, 16, { colour: GOLD, decor: true });
     sink.cylinder(M, [x, sy + 5.42, 0], 'y', 0.4, 0.22, 8, { colour: STEEL, decor: true });
   }
@@ -317,7 +320,7 @@ function isruPlant(sink: PartSink, g: (x: number, z: number) => number, rng: () 
   // the liquefier's cold box north-east of the skid and its radiator wing standing edge-on to the sun
   const lx = 6.0, lz = 3.4, ly = g(lx, lz);
   sink.cylinder(M, [lx, ly, lz], 'y', 3.2, 0.95, 14, { colourAt: (p) => (p[1] < ly + 0.8 ? DUSTED : PANEL), colour: PANEL });
-  sink.revolve(M, [lx, ly + 3.2, lz], 'y', [[0, 0.95], [0.3, 0.6], [0.4, 0.06]], 14, { colour: PANEL });
+  sink.revolve(M, [lx, ly + 3.2, lz], 'y', smoothProfile([[0, 0.95], [0.3, 0.6], [0.4, 0.06]], 5), 28, { colour: PANEL });
   sink.cylinder(M, [lx, ly + 2.4, lz], 'y', 0.2, 0.98, 14, { colour: rgb(0x4a7fb4), decor: true });
   const wx = 9.6;
   for (const z of [0.4, 5.4]) bar(sink, [wx, g(wx, z) - 0.1, z], [wx, g(wx, z) + 5.2, z], 0.12, { colour: STEEL, decor: true });

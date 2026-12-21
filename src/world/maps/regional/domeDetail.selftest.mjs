@@ -12,11 +12,21 @@
 //      (domes.ts polygonalDome, the cloister vault over a polygonal body, is drawn as faces and is not a round dome);
 //   3. the watch sees what it guards (synthetic): the old Chouf dome fails law 1, a 14-segment revolve fails law 2, and
 //      smoothDome and bulb pass both.
+//   4. (dome-detail-286) the set pieces too (landmarks/, every kind in its defaults and authored variants): the set
+//      pieces' kit (landmarks/kit.ts revolve) drew every dome, bulb, cupola and radome as flat facets ten to twenty round,
+//      as the hammam's were; a round one (ROUND_MIN_SIDES sides or more, ROUND_MIN_RADIUS or wider) now turns smooth at
+//      domes.ts's floors (PartSink.revolve, so laws 1 and 2 watch it), and a polygonal one (a pyramid, an octagonal spire
+//      or baniak over a polygonal body) keeps its faces. Synthetic: a twelve-sided onion through the kit is a smooth
+//      revolve at the floors, an eight-sided one is not.
 import assert from 'node:assert/strict';
 import { ARCHITECTURE_STYLES, buildRegionalParts } from './index.ts';
 import { PartSink, streamFrom } from './geometry.ts';
 import { DOME_MIN_RINGS, DOME_MIN_SEGMENTS, bulb, smoothDome } from './domes.ts';
 import { INFO } from '../../../../tools/building-detail-census.mjs';
+import { LANDMARK_BUILDERS } from '../../landmarks/index.ts';
+import { resolveLandmarkParams } from '../../landmarks/plan.ts';
+import { ROUND_MIN_SIDES, revolve as kitRevolve } from '../../landmarks/kit.ts';
+import { LANDMARK_VARIANTS } from '../../landmarks/landmarkVariants.test-support.mjs';
 
 const MIN_R = 0.8;
 let calls = null;
@@ -100,6 +110,17 @@ function coarseRevolves(list) {
   smoothDome(sink, 'plaster', 5, 0, 0, 1.2, { form: 'pointed', openTop: 0.3 });
   bulb(sink, 'roof', -5, 0, 0, [[0.4, 1.45, 1.2], [0.45, 1.2, 1.55], [0.5, 1.55, 1.62], [0.5, 1.62, 1.42], [0.45, 1.42, 0.95], [0.4, 0.95, 0.42]]);
   assert.deepEqual([...frustumDomes(calls), ...coarseRevolves(calls)], [], 'smoothDome and bulb pass both laws');
+  // 4: the set pieces' kit turns a round onion smooth at the floors and leaves an octagonal one its faces
+  const onion = [[1.0, 0], [1.16, 0.18], [1.26, 0.42], [1.22, 0.66], [1.06, 0.9], [0.8, 1.12], [0.5, 1.3], [0.24, 1.44], [0.1, 1.54], [0, 1.6]].map(([r, y]) => [r * 2, 10 + y * 2]);
+  calls = [];
+  kitRevolve(sink, 'structureMetal', 0, 0, onion, 12);
+  const smooth = calls.filter((c) => c.name === 'revolve');
+  assert.equal(smooth.length, 1, 'law 4: a twelve-sided onion through the set pieces\' kit is one smooth revolve');
+  assert.ok(smooth[0].a[4] >= DOME_MIN_SEGMENTS && smooth[0].a[4] % 12 === 0, `law 4: its sides at the floor and a multiple of the body's (${smooth[0].a[4]})`);
+  assert.deepEqual(coarseRevolves(calls), [], 'law 4: the onion passes law 2');
+  calls = [];
+  kitRevolve(sink, 'roof', 0, 0, onion, ROUND_MIN_SIDES - 2);
+  assert.equal(calls.length, 0, 'law 4: an octagonal bulb keeps its faces');
   calls = null;
 }
 
@@ -120,4 +141,22 @@ for (const style of ARCHITECTURE_STYLES) {
   }
 }
 assert.deepEqual([...new Set(failures)], [], 'no kit builds a faceted dome (domes.ts smoothDome / bulb)');
-console.log(`domeDetail.selftest: ${builds} kit builds, no frustum-stack dome and no dome under ${DOME_MIN_SEGMENTS} segments or five rows up its closing; the watch catches the old Chouf dome PASS`);
+
+// ---- 4. laws 1 and 2 over every set piece, the round domes the kit turned smooth among them
+const pieceFailures = [];
+let pieces = 0, pieceDomes = 0;
+for (const kind of Object.keys(LANDMARK_BUILDERS).sort()) {
+  for (const params of [{}, ...(LANDMARK_VARIANTS[kind] ?? [])]) {
+    calls = [];
+    LANDMARK_BUILDERS[kind]({ kind, params: resolveLandmarkParams({ kind, x: 0, z: 0, params }), rng: streamFrom(11), variant: streamFrom(80),
+      age: streamFrom(148), tier: 'desktop', groundFall: 0, brick: false, snowCap: false, mapId: 'selftest' });
+    for (const f of [...frustumDomes(calls), ...coarseRevolves(calls)]) pieceFailures.push(`${kind} ${JSON.stringify(params)}: ${f}`);
+    pieceDomes += calls.filter((c) => c.name === 'revolve' && c.a[4] >= DOME_MIN_SEGMENTS && c.site?.[1].startsWith('landmarks/')).length;
+    calls = null;
+    pieces++;
+  }
+}
+assert.deepEqual([...new Set(pieceFailures)], [], 'no set piece builds a faceted round dome (landmarks/kit.ts revolve, domes.ts)');
+// (the watch reaches the set pieces: the church's domes, the marabout's qubba, the radome, the Cowper stoves and more)
+assert.ok(pieceDomes >= 40, `the set pieces' smooth domes are watched (${pieceDomes})`);
+console.log(`domeDetail.selftest: ${builds} kit builds and ${pieces} set-piece builds (${pieceDomes} smooth round heads), no frustum-stack dome and no dome under ${DOME_MIN_SEGMENTS} segments or five rows up its closing; the watch catches the old Chouf dome and the set pieces' kit turns a round onion smooth PASS`);

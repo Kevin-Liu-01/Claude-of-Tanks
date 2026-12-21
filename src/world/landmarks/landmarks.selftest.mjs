@@ -23,6 +23,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { LANDMARK_BUILDERS } from './index.ts';
+import { LANDMARK_VARIANTS as VARIANTS } from './landmarkVariants.test-support.mjs';
 import { LANDMARK_KINDS, isDressingPiece, landmarkClearances, landmarkFootprint, resolveLandmarkParams } from './plan.ts';
 import { composeLandmarks, hasStructure, keepOutGap, landmarkObjectiveDiscs } from './compose.ts';
 import { PartSink, REGIONAL_BUCKETS, streamFrom } from '../maps/regional/geometry.ts';
@@ -93,8 +94,11 @@ assert.deepEqual(Object.keys(LANDMARK_BUILDERS).sort(), [...KINDS].sort(), 'ever
 // (the looks lane, 2026-10-15, WORKLIST #11 r2: a piazza's slabs and liste laid as units, their sides fine joinery)
 // (landmark-primitives-278: the garden's beds, Siwa's spring and the desert fort's shade draw the kits' shrubs, beds
 // and jerid frame where they drew boxes: their budgets take the kits' detail)
+// (dome-detail-286, Kevin's "no more low quality/low poly buildings": the round domes, bulbs, cupolas and radome turned
+// smooth at domes.ts's floors, landmarks/kit.ts revolve; their budgets take the smooth shells: the five-headed church,
+// the town hall's helm, the Cowper stoves, the marabout's qubba, the kilns and the pad's tank heads)
 const BUDGET = {
-  church: 16000, stationHall: 13000, townHall: 10000, marketHall: 8000, grainElevator: 9000, granary: 2500,
+  church: 23500, stationHall: 13000, townHall: 10500, marketHall: 8000, grainElevator: 9000, granary: 2500,
   waterTower: 6000, windmill: 8000, belfry: 4000, campanile: 4000, fireLookout: 5000, valveTower: 4000,
   obelisk: 4500, statue: 1500, columnMonument: 1500, memorialWall: 2000, equestrianStatue: 1500,
   fountain: 3000, bandstand: 5000, parkGate: 4000, parkSquare: 12000, churchyard: 4500, path: 1500, garden: 4400, stairway: 9000, outfall: 900,
@@ -108,47 +112,11 @@ const BUDGET = {
   // (the Earthrise 228 rebuild) Taurus-Littrow Station's set pieces
   apolloSite: 9000, isruWorks: 12000, solarTower: 5000, stationDome: 9000, relayRepeater: 4000,
   // (landmarks-271) the signature set pieces of the maps that had none (11-08: their realism pass)
-  roundhouse: 16000, signalBox: 3000, blastFurnace: 22000, gasholder: 34500, shrine: 26000, ghorfaKsar: 27000, marabout: 1500,
-  desertFort: 5400, casemateFort: 5400, shaliMosque: 5100, springPool: 5800, canalMarket: 4600, charcoalKilns: 5100,
-  alcazaba: 10000, bullring: 23000, woodenChurch: 4800, tradingPost: 3400, hogan: 3400, cablewayTower: 4900, landingPad: 7800,
+  roundhouse: 16000, signalBox: 3000, blastFurnace: 23000, gasholder: 34500, shrine: 26000, ghorfaKsar: 27000, marabout: 1900,
+  desertFort: 5400, casemateFort: 5400, shaliMosque: 5100, springPool: 5800, canalMarket: 4600, charcoalKilns: 5300,
+  alcazaba: 10000, bullring: 23000, woodenChurch: 4800, tradingPost: 3400, hogan: 3400, cablewayTower: 4900, landingPad: 9000,
 };
 assert.deepEqual(Object.keys(BUDGET).sort(), [...KINDS].sort(), 'a budget for every kind');
-/** The authored variants each kind is built in besides its defaults. */
-const VARIANTS = {
-  church: [{ domes: 5, crown: 'onion' }, { tradition: 'western', length: 32, width: 12, tower: 40 }, { tradition: 'western', crown: 'helm', walls: 'render' }],
-  windmill: [{ style: 'post' }, { style: 'tower', height: 20 }],
-  waterTower: [{ style: 'rozhnovsky', height: 22 }, { style: 'trestle' }],
-  townHall: [{ frame: true, width: 20, depth: 12, storeys: 3, tower: 28 }],
-  belfry: [{ crown: 'tent' }, { crown: 'needle' }, { crown: 'helm' }, { style: 'podhale', height: 15, side: 5.4 }],
-  obelisk: [{ finial: 'cross', railing: false }, { finial: 'ball', height: 14 }, { height: 5.5, inscription: 'БОРЦАМ ЗА|ВЛАСТЬ|СОВЕТОВ|1918 – 1920' }],
-  kolkhozArch: [{ wings: 6, sign: 'СОВХОЗ «ЦЕЛИННЫЙ»', span: 13.2 }, { sign: '' }],
-  churchyard: [{ holyGate: false, tradition: 'latin', fence: 'wallstone', graves: 8, back: 'fence' }, { graves: 0, path: 0 }, { tradition: 'latin', fence: 'wallstone', gate: 'right', width: 14, depth: 26 }],
-  path: [{ surface: 'gravel', length: 30, width: 2.4 }, { surface: 'earth', length: 6 }],
-  stairway: [{ steps: 'cordonata', surface: 'earth', width: 2.6, rise: 0.14, steep: 0.04, length: 30 }, { surface: 'gravel', kerbs: false, length: 6 }],
-  garden: [{ back: 'fence', width: 20, depth: 12 }],
-  tennisCourt: [{ damage: 1, steps: -1 }],
-  colonialBungalow: [{ damage: 0.5 }],
-  statue: [{ metal: 'silver', pose: 'robe' }],
-  parkSquare: [{ centre: 'obelisk', railing: 'picket' }, { paths: 'ring', centre: 'fountain' }, { paths: 'diagonal', railing: false }],
-  triumphalArch: [{ arches: 3 }],
-  granary: [{ walls: 'timber' }],
-  trussBridge: [{ spans: 2, span: 60 }],
-  lighthouse: [{ paint: 'green', base: 'rock' }],
-  khan: [{ form: 'arcade', width: 30 }],
-  lavoir: [{ length: 10, depth: 6, spring: 'right', steps: 2.2 }],
-  fountain: [{ style: 'ottoman', radius: 2.6 }, { style: 'markt', radius: 2.6 }],
-  mole: [{ sea: 'right', light: 'green' }, { light: 'none', length: 24 }],
-  quay: [{ length: 24, depth: 10, top: 1.0 }],
-  slipway: [{ length: 20, width: 6, head: 0.5, toe: -1.0 }],
-  harbour: [{ basin: 'left', boats: 0, slip: 0, nets: false }, { turn: 40, arm: 16, light: 'red', length: 30 }],
-  isruWorks: [{ part: 'front' }],
-  apolloSite: [{ radius: 16 }],
-  roundhouse: [{ stalls: 7, front: 22, depth: 18, lead: 4 }],
-  casemateFort: [{ style: 'alpine', length: 44, depth: 20, height: 4.5 }],
-  cablewayTower: [{ cable: true, span: 269.5, farRise: -1.27 }],
-  landingPad: [{ radius: 16 }],
-  torii: [{ material: 'stone' }],
-};
 const COLOURED = new Set(['structureMetal', 'structureWood', 'regionalPlaster', 'regionalPlaster2', 'regionalPlaster3', 'regionalStone', 'regionalRoof']);
 
 function build(kind, params, { seed = 11, tier = 'desktop', ground, groundFall = 0, age = true } = {}) {
