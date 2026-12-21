@@ -1348,6 +1348,11 @@ const catholicChurch: RegionalBuilder = (ctx) => {
       const rl = (oR - 0.07) / 2;
       sink.cylinder('stone', facePoint(face, 0, bs, -0.14), 'y', oSpring - bs, 0.07, 6, { decor: true }, 0.07, false);
       pointedField(sink, 'stone', face, 0, oSpring, oR, -0.14, { decor: true, shade: 0.88 }, 4);
+      // (the integrity census: seen through the stage from the far opening the tympanum and the spandrels were single
+      // faces from behind, their backs open) their backs at the head's inner face
+      const inward: Face = { origin: face.origin, u: [-face.u[0], 0, -face.u[2]], out: [-face.out[0], 0, -face.out[2]], width: face.width };
+      pointedSpandrels(sink, 'stone', inward, 0, oSpring, oR, 0.25, 0, { decor: true }, 4);
+      pointedField(sink, 'stone', inward, 0, oSpring, oR, 0.25, { decor: true, shade: 0.8 }, 4);
       for (const e of [-1, 1]) {
         pointedField(sink, 'dark', face, e * (0.07 + rl), oSpring, rl, -0.132, { decor: true }, 2);
         for (let j = 0; j < 4; j++) faceBox(sink, 'structureWood', face, e * (0.07 + rl), bs + 0.35 + j * (oSpring - bs - 0.4) / 4, -0.2, 2 * rl, 0.07, 0.05, { colour: rgb(0x4a3d30), decor: true, fine: true });
@@ -1372,6 +1377,16 @@ const catholicChurch: RegionalBuilder = (ctx) => {
     sink.cylinder('structureMetal', [0, th, tzc], 'y', sp, rs, 8, { colour: SLATE }, 0.04, true, Math.PI / 8);
     const rAt = (h: number) => rs + (0.04 - rs) * h / sp, apAt = (h: number) => ap0 * (1 - h / sp);
     for (const k of [0.34, 0.64]) sink.cylinder('structureMetal', [0, th + sp * k, tzc], 'y', 0.18, rAt(sp * k) + 0.05, 8, { colour: shade(ZINC, 1.1), decor: true }, rAt(sp * k + 0.18) + 0.05, true, Math.PI / 8);
+    // (the integrity census: the head's deck between the pinnacles, the gablets and the spire's diagonal faces lay at the
+    // foot of a pocket over a metre deep, seen from over the tower) the broaches: the slate from each corner of the head
+    // up against the spire's diagonal face
+    const hb = Math.min(1.6, sp * 0.3), c8 = Math.cos(Math.PI / 8) * rs, s8 = Math.sin(Math.PI / 8) * rs, dA = apAt(hb) / Math.SQRT2;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const C: Vec3 = [sx * tw / 2, th, tzc + sz * tw / 2], A: Vec3 = [sx * dA, th + hb, tzc + sz * dA];
+      for (const V of [[sx * c8, th, tzc + sz * s8], [sx * s8, th, tzc + sz * c8]] as Vec3[]) {
+        facing(sink, 'structureMetal', [C, V, A], [(C[0] + V[0]) / 2, 0.6, (C[2] + V[2]) / 2 - tzc], { colour: shade(SLATE, 0.94), decor: true });
+      }
+    }
     for (const [dx, dz] of [[0, 1], [1, 0], [0, -1], [-1, 0]] as const) {
       const F: Face = { origin: [0, 0, tzc], u: [dz, 0, -dx], out: [dx, 0, dz], width: 1 };
       const y0 = 2.1, y1 = 2.9, oIn = apAt(y1 + 0.55) - 0.12, oOut = apAt(y0) + 0.06;

@@ -291,14 +291,16 @@ function ridgeLantern(sink: PartSink, frame: HouseFrame, look: () => number): vo
   roofCrown(sink, frame, { kind: 'lantern', x0: -a, x1: a, z0: -a, z1: a, y0: top - 0.9, y1: top + 4.2, bucket: 'roof' }, () => {
     sink.span('roof', -a, top - 0.9, -a, a, top + 0.7, a);
     // the base's sill board and the stage's cornice
-    sink.band(DRESSING, -a - 0.05, top + 0.62, -a - 0.05, a + 0.05, top + 0.76, a + 0.05, { decor: true });
+    // (integrity, 286) the sill board and the cornices whole spans: a band's top and underside are fine joinery, and the
+    // stages stand on them (a phone's build left the belfry, its cap and the vane in the air)
+    sink.span(DRESSING, -a - 0.05, top + 0.62, -a - 0.05, a + 0.05, top + 0.76, a + 0.05, { decor: true });
     sink.span(DRESSING, -b, top + 0.76, -b, b, top + 1.86, b);
     for (const [ox, oz] of [[0, 1], [1, 0], [0, -1], [-1, 0]] as const) {
       const f: Face = { origin: [ox * b, 0, oz * b], u: [oz, 0, -ox], out: [ox, 0, oz], width: 2 * b };
       louvre(sink, f, 0, top + 1.3, 0.5, 0.78);
     }
-    sink.band(DRESSING, -b - 0.06, top + 1.86, -b - 0.06, b + 0.06, top + 1.98, b + 0.06, { decor: true });
-    sink.band(DRESSING, -b - 0.12, top + 1.98, -b - 0.12, b + 0.12, top + 2.06, b + 0.12, { decor: true });
+    sink.span(DRESSING, -b - 0.06, top + 1.86, -b - 0.06, b + 0.06, top + 1.98, b + 0.06, { decor: true });
+    sink.span(DRESSING, -b - 0.12, top + 1.98, -b - 0.12, b + 0.12, top + 2.06, b + 0.12, { decor: true });
     // the bell-cast cap: the kick over the cornice, then the spire to its point
     const q = Math.SQRT2;
     sink.cylinder('roof', [0, top + 2.06, 0], 'y', 0.24, (b + 0.16) * q, 4, {}, (b - 0.02) * q, true, Math.PI / 4);

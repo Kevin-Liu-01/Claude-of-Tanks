@@ -14,7 +14,7 @@
 //     hanging between them, over the print works that kept the paper coming out.
 // Collision: every tower's structure is a few prisms (the cores, the slabs, the podium), so its shell bands merge; the
 // facades are dressing.
-import { PartSink, faceBox, facePanel, facePoint, normalize3, rgb, shade, type Face, type RegionalBucket, type RegionalParts, type Rgb, type Vec3 } from './geometry.ts';
+import { PartSink, faceBox, facePanel, facePoint, hashSeed, normalize3, rgb, shade, streamFrom, type Face, type RegionalBucket, type RegionalParts, type Rgb, type Vec3 } from './geometry.ts';
 import { DAMP_EDGE_BREAKS, holedBox, holedPolygon, recordBody, recordShaft, reliefFlat, type HoleRect, type ReliefHole, type Stain } from './house.ts';
 import { paneBucket } from './openings.ts';
 import type { RegionalBuildContext, RegionalBuilder } from './types.ts';
@@ -196,6 +196,9 @@ const unisTowers: RegionalBuilder = (ctx) => {
     // the mezzanine's, cut into it; each bay's pane in its state (glass, blown out to the dark, sheeted over), the bronze
     // mullions down the bands, the fascia between them, the coping round the roof; the entrance's canopy and step
     const bands = (hw: number): HoleRect[] => [{ u0: -hw, u1: hw, y0: 0.5, y1: 3.9 }, { u0: -hw, u1: hw, y0: 4.9, y1: 6.3 }];
+    // (the integrity census: drawn from the variant stream, the lobby's, the rooflights' and the aerials' looks moved
+    // every tower's floors on, gutting others) their own stream, the floors' draws where they were
+    const dress = streamFrom(hashSeed('unis-dress', W, D));
     const lobby = holedBox(sink, slab, -W / 2, -D / 2, W / 2, D / 2, -0.4, lobbyH,
       { front: bands((W - 2) / 2), back: bands((W - 2) / 2), left: bands(D / 2 - 1.4), right: bands(D / 2 - 1.4) }, 0.4, 0.36);
     for (const name of ['front', 'right', 'back', 'left'] as const) {
@@ -203,9 +206,9 @@ const unisTowers: RegionalBuilder = (ctx) => {
       for (const [yc, bh] of [[2.2, 3.4], [5.6, 1.4]] as const) {
         const n = Math.max(2, Math.round(gw / 1.8)), bw = gw / n;
         for (let k = 0; k < n; k++) {
-          const u = -gw / 2 + bw * (k + 0.5), roll = look();
+          const u = -gw / 2 + bw * (k + 0.5), roll = dress();
           if (roll < 0.72) facePanel(sink, 'glass', face, u, yc, -0.348, bw, bh, { decor: true, window: face.out });
-          else if (roll < 0.8) unhcrSheet(sink, face, u, yc - bh / 2, bw - 0.14, bh, look);
+          else if (roll < 0.8) unhcrSheet(sink, face, u, yc - bh / 2, bw - 0.14, bh, dress);
           if (k > 0) faceBox(sink, 'structureMetal', face, u - bw / 2, yc, -0.2, 0.1, bh, 0.3, { colour: bronze, decor: true }, 'caps');
         }
       }
@@ -222,7 +225,7 @@ const unisTowers: RegionalBuilder = (ctx) => {
       sink.span(slab, -lw / 2, lobbyH, z - ld / 2, lw / 2, lobbyH + 0.5, z + ld / 2, { decor: true, shade: 0.9 });
       for (let k = 0, n = Math.max(2, Math.round(lw / 2)); k < n; k++) {
         const x0 = -lw / 2 + lw * k / n, x1 = x0 + lw / n;
-        sink.quad(look() < 0.75 ? 'glass' : 'dark', [x0 + 0.06, lobbyH + 0.52, z + ld / 2 - 0.06], [x1 - 0.06, lobbyH + 0.52, z + ld / 2 - 0.06], [x1 - 0.06, lobbyH + 0.52, z - ld / 2 + 0.06], [x0 + 0.06, lobbyH + 0.52, z - ld / 2 + 0.06], { decor: true });
+        sink.quad(dress() < 0.75 ? 'glass' : 'dark', [x0 + 0.06, lobbyH + 0.52, z + ld / 2 - 0.06], [x1 - 0.06, lobbyH + 0.52, z + ld / 2 - 0.06], [x1 - 0.06, lobbyH + 0.52, z - ld / 2 + 0.06], [x0 + 0.06, lobbyH + 0.52, z - ld / 2 + 0.06], { decor: true });
       }
       sink.span(slab, W / 2 - 3.2, lobbyH, z - 0.7, W / 2 - 1.6, lobbyH + 1.2, z + 0.7, { decor: true, shade: 0.86 });
     }
@@ -250,7 +253,7 @@ const unisTowers: RegionalBuilder = (ctx) => {
       for (const fc of planFaces(chamferedSquare(cx, 0, T / 2 + 0.15, hz + 0.15, c))) faceBox(sink, slab, fc, 0, top + 0.72, -0.14, fc.width + 0.1, 0.55, 0.28, { decor: true, shade: 0.92 });
       planPrism(sink, 'structureMetal', chamferedSquare(cx, 0, T * 0.32 + 0.05, hz * 0.64 + 0.05, c * 0.6), top + 1.3, top + 2.7, { colour: shade(bronze, 0.75), decor: true });
       planPrism(sink, slab, chamferedSquare(cx, 0, T * 0.32 + 0.14, hz * 0.64 + 0.14, c * 0.6), top + 3.3, top + 3.55, { decor: true, shade: 0.9 });
-      for (const dz of [-0.35, 0.3]) sink.cylinder('structureMetal', [cx + side * T * 0.12, top + 3.55, dz * hz], 'y', 3.5 + look() * 3, 0.07, 6, { colour: IRON, decor: true }, 0.035);
+      for (const dz of [-0.35, 0.3]) sink.cylinder('structureMetal', [cx + side * T * 0.12, top + 3.55, dz * hz], 'y', 3.5 + dress() * 3, 0.07, 6, { colour: IRON, decor: true }, 0.035);
       // (dome-detail-275, the roof sweep) the deck inside the upstand and the plant storey's roof under felt in relief
       const px = T * 0.32 + 0.14, pz = hz * 0.64 + 0.14;
       feltDeck(sink, slab, [deckPlane(chamferedSquare(cx, 0, T / 2 - 0.13, hz - 0.13, c), top + 0.45)], under(cx - px, -pz, cx + px, pz));

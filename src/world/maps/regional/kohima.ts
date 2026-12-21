@@ -433,7 +433,8 @@ const church: RegionalBuilder = (ctx) => {
       sink.cylinder('structureMetal', [0, top + 0.45, z + 0.3], 'y', 0.42, 0.2, 10, { colour: rgb(0x6a5a3a), decor: true }, 0.1);
       sink.span('structureWood', -0.42, top + 0.87, z + 0.25, 0.42, top + 0.95, z + 0.35, { colour: rgb(0x4a3a2a), decor: true });
       sink.band('structureWood', -0.68, top + 1.4, z - 0.68, 0.68, top + 1.52, z + 0.68, { colour: shade(WHITE, 0.9), decor: true, shadow: true });
-      sink.cylinder('structureMetal', [0, top + 1.52, z], 'y', 0.22, 1.12, 4, { colour: TIN[0] }, 0.88, false, Math.PI / 4);
+      // (the integrity census: the bell-cast skirt closed under, so the cap stands on the cornice it oversails)
+      sink.cylinder('structureMetal', [0, top + 1.52, z], 'y', 0.22, 1.12, 4, { colour: TIN[0] }, 0.88, true, Math.PI / 4);
       sink.cylinder('structureMetal', [0, top + 1.74, z], 'y', 1.2, 0.88, 4, { colour: shade(TIN[0], 1.05) }, 0.03, true, Math.PI / 4);
       for (let k = 0; k < 4; k++) {
         const a = Math.PI / 4 + k * Math.PI / 2, c = Math.cos(a), sn = Math.sin(a);

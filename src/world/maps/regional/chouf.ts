@@ -862,7 +862,8 @@ function campanile(sink: PartSink, x0: number, x1: number, z0: number, z1: numbe
   // census: whole at any range)
   sink.span('stone', x0 - 0.1, -0.2, z0 - 0.1, x1 + 0.1, 0.75, z1 + 0.1, { decor: true, shade: 0.94 });
   sink.band('stone', x0 - 0.1, naveTop - 0.5, z0 - 0.1, x1 + 0.1, naveTop - 0.26, z1 + 0.1, { decor: true });
-  sink.band('stone', x0 - 0.14, oy - 0.16, z0 - 0.14, x1 + 0.14, oy + 0.08, z1 + 0.14, { decor: true, shade: 1.04 });
+  // (the integrity census: the course under the belfry keeps its top at any range, the belfry's floor it rides on)
+  sink.span('stone', x0 - 0.14, oy - 0.16, z0 - 0.14, x1 + 0.14, oy + 0.08, z1 + 0.14, { decor: true, shade: 1.04 }, { px: true, nx: true, pz: true, nz: true, py: true });
   // (dome-detail-275) the quoins up the corners to the belfry (the inner corner's from where it leaves the nave roof)
   const starts = [0.75, 0.75, roofAt(x0), 0.75];
   for (let k = 0; k < 4; k++) {
@@ -882,8 +883,11 @@ function campanile(sink: PartSink, x0: number, x1: number, z0: number, z1: numbe
     archHead(sink, f, 0, spring, ow / 2, 'stone', 0.16, 7);
     faceBox(sink, 'stone', f, 0, spring + ow / 2 + 0.12, 0.05, 0.22, 0.32, 0.1, { decor: true, shade: 1.06 }, { back: true });
     for (const e of [-1, 1]) faceBox(sink, 'stone', f, e * (ow / 2 + pw / 2 + 0.04), spring - 0.08, 0.04, pw + 0.08, 0.16, 0.08, { decor: true }, { back: true });
-    faceBox(sink, 'stone', f, 0, oy + 0.38, -pw * 0.5, ow + 0.02, 0.76, pw * 0.6, { decor: true, shade: 0.96 });
-    faceBox(sink, 'stone', f, 0, oy + 0.81, -pw * 0.5 + 0.04, ow + 0.02, 0.1, pw * 0.6 + 0.08, { decor: true });
+    // (the integrity census: the parapet and its coping stand in the opening, their backs seen across the belfry from the
+    // opening opposite: each a whole block, not a face box seated on the wall)
+    const fr = new LocalFrame(f.u, [0, 1, 0], f.out, [0, 0, 0]);
+    sink.box('stone', facePoint(f, 0, oy + 0.38, -pw * 0.5), [(ow + 0.02) / 2, 0.38, pw * 0.3], { decor: true, shade: 0.96 }, fr);
+    sink.box('stone', facePoint(f, 0, oy + 0.81, -pw * 0.5 + 0.04), [(ow + 0.02) / 2, 0.05, pw * 0.3 + 0.04], { decor: true }, fr);
   }
   // (dome-detail-275) the cornice over the belfry in two steps and the attic course the cap stands on; a pinnacle on
   // each corner of the ledge

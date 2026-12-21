@@ -72,7 +72,9 @@ export function domeStart(profile: ReadonlyArray<readonly [number, number]>): nu
 function domeClosing(profile: ReadonlyArray<readonly [number, number]>): { start: number; bands: number } | null {
   const rMax = Math.max(...profile.map((p) => p[0]));
   if (!(rMax > AXIS_R)) return null;
-  const iMax = profile.findLastIndex((p, i) => p[0] >= 0.9 * rMax && profile.slice(0, i + 1).some((q) => q[0] === rMax));
+  const iTop = profile.findIndex((p) => p[0] === rMax);
+  let iMax = -1;
+  for (let i = profile.length - 1; i >= iTop; i--) if (profile[i][0] >= 0.9 * rMax) { iMax = i; break; }
   const iHead = profile.findIndex((p, i) => i > iMax && p[0] < 0.35 * rMax);
   if (iMax < 0 || iHead < 0 || profile[iHead][1] - profile[iMax][1] < 0.3 * rMax || Math.abs(profile[iHead][1] - profile[iHead - 1][1]) < 1e-6) return null;
   const bands = profile.slice(iMax, iHead + 1).filter((p, i, arr) => i === 0 || Math.abs(p[1] - arr[i - 1][1]) > 1e-6).length - 1;

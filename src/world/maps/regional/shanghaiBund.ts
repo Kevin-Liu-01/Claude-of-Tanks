@@ -637,9 +637,12 @@ const sihangWarehouse: RegionalBuilder = (ctx) => {
       sink.pipe('structureMetal', [px, roofY + 0.7, pz], [px, 0.12, pz], 0.06, 6, { ...iron, caps: true });
       sink.span('structureMetal', px - 0.08 * sx - 0.06, 0, pz - 0.09, px - 0.08 * sx + 0.06, 0.12, pz + 0.09, iron);
     }
-    const shx = -W / 2 + 2.2, shz = -D / 2 + 2.2;
+    // (the integrity census: 0.35 m and 0.55 m off the parapet, slots closed over as pockets, their roof inside the
+    // warehouse) the stair house against the parapet in its corner
+    const shx = -W / 2 + 1.85, shz = -D / 2 + 1.65;
     sink.span(wall, shx - 1.6, roofY - 0.1, shz - 1.4, shx + 1.6, roofY + 2.6, shz + 1.4, SHADOWED);
-    sink.band(wall, shx - 1.68, roofY + 2.6, shz - 1.48, shx + 1.68, roofY + 2.78, shz + 1.48, { decor: true, shade: 0.88 });
+    // (the integrity census: a band's underside is fine joinery, so a phone's cap stood clear of the stair house) a slab
+    sink.span(wall, shx - 1.68, roofY + 2.6, shz - 1.48, shx + 1.68, roofY + 2.78, shz + 1.48, { decor: true, shade: 0.88 });
     faceBox(sink, 'structureWood', { origin: [shx, 0, shz + 1.4], u: [1, 0, 0], out: [0, 0, 1], width: 3.2 }, 0.4, roofY + 1.05, 0.025, 0.95, 2.1, 0.05,
       { colour: rgb(0x3b3630), decor: true });
     // (dome-detail-275, the roof sweep: the felt's laps were slats laid on a smooth slab) the roof's felt in relief inside

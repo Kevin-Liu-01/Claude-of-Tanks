@@ -11,7 +11,7 @@
 // the abandoned camps: a roofless stone house, a fallen hogan.
 import { LocalFrame, PartSink, faceBox, pick, rgb, shade, UV_MEMBER, type Face, type RegionalBucket, type RegionalParts, type Rgb, type Vec3 } from './geometry.ts';
 import {
-  buildHouse, emitRoof, layRoofRelief, reliefSlope, roofGeometry, windowRhythm, type HouseDialect, type HouseFrame, type Opening, type ReliefHole, type RoofGeometry,
+  buildHouse, emitRoof, layRoofRelief, reliefSlope, roofGeometry, wallPolygon, windowRhythm, type HouseDialect, type HouseFrame, type Opening, type ReliefHole, type RoofGeometry,
   type RoofRelief, type RoofSpec,
 } from './house.ts';
 import { board, rod } from './r2Members.ts';
@@ -680,6 +680,12 @@ const generalStore: RegionalBuilder = (ctx) => {
       }, dialectOf(rng, trim, door, { lit: 0 }));
       frameCourse(sink, sf, 0.24);
       tinCovering(sink, sf.roof, sf.spec.roof, sf.roofPatch, look, 1);
+      // (the integrity census) the stone walled up to the shed's slope: the high wall carried up under it, the two
+      // triangles it leaves over the end walls (the slope rises toward -x)
+      const g = sf.roof, gs = g.s, gy = g.eaveY, rise = 2 * gs * g.tanP;
+      sink.span('stone', -gs, gy, -g.halfD, -gs + 0.25, gy + rise, g.halfD);
+      wallPolygon(sink, 'stone', { origin: [0, 0, g.halfD], u: [1, 0, 0], out: [0, 0, 1], width: 2 * gs }, [[-gs, gy], [gs, gy], [-gs, gy + rise]], 0.25);
+      wallPolygon(sink, 'stone', { origin: [0, 0, -g.halfD], u: [-1, 0, 0], out: [0, 0, -1], width: 2 * gs }, [[-gs, gy], [gs, gy], [gs, gy + rise]], 0.25);
     });
   }
   storeYard(sink, x0 + W / 2, z0 - D / 2, bx + PW / 2, bz - PD / 2, gz, look);
@@ -746,12 +752,13 @@ const waterTank: RegionalBuilder = (ctx) => {
     sink.cylinder('structureMetal', [0, legH + 0.3 + tankH, 0], 'y', 0.6, tankR + 0.06, 24, { colour: shade(steel, 0.9) }, 0.3);
     sink.cylinder('structureMetal', [0, legH + 0.9 + tankH, 0], 'y', 0.35, 0.18, 8, { colour: shade(steel, 0.8), decor: true }, 0.12);
     tankDetail(sink, legH, tankR, tankH, lb, lt, steel, look);
-    // the walkway round the tank's floor and its rail
+    // the walkway round the tank's floor and its rail (every fourth post coarse: the top rail stands on them where the
+    // fine joinery is hidden)
     sink.cylinder('structureMetal', [0, legH + 0.22, 0], 'y', 0.06, tankR + 0.6, 24, { colour: IRON, decor: true });
     for (let k = 0; k < 16; k++) {
       const a = k / 16 * Math.PI * 2;
       sink.member('structureMetal', [Math.cos(a) * (tankR + 0.55), legH + 0.28, Math.sin(a) * (tankR + 0.55)], [Math.cos(a) * (tankR + 0.55), legH + 1.2, Math.sin(a) * (tankR + 0.55)],
-        0.03, 0.03, [Math.cos(a), 0, Math.sin(a)], { colour: IRON, decor: true, exposed: true, fine: true }, 0);
+        0.03, 0.03, [Math.cos(a), 0, Math.sin(a)], { colour: IRON, decor: true, exposed: true, fine: k % 4 !== 0 }, 0);
     }
     // the ladder up one leg to the walkway
     for (const dz of [-0.22, 0.22]) sink.member('structureMetal', [lb + 0.12, 0.0, dz], [lt + 0.12, legH + 0.25, dz], 0.04, 0.04, [1, 0, 0], { colour: IRON, decor: true, exposed: true }, 0);
@@ -831,14 +838,15 @@ function tankDetail(sink: PartSink, legH: number, tankR: number, tankH: number, 
 function schoolDetail(sink: PartSink, frame: HouseFrame, W: number, D: number, pd: number, pw: number, py: number, roofPaint: Rgb, trim: Rgb, look: () => number): void {
   const rg = frame.roof, eave = frame.eaveY, plinth = frame.floors[0];
   tinCovering(sink, rg, frame.spec.roof, frame.roofPatch, look, 4, roofPaint);
-  // the gravity ventilators on the ridge: a pipe through the cap under a conical hat on its stays
+  // the gravity ventilators on the ridge: a pipe through the cap under a conical hat on its stays (the first stay coarse:
+  // the hat rides on it where the fine joinery is hidden)
   for (const zf of [-0.5, 0.5]) {
     const z = rg.ridgeHalf * zf, top = rg.ridgeTopY;
     sink.cylinder('structureMetal', [0, top - 0.1, z], 'y', 0.75, 0.22, 12, { colour: shade(roofPaint, 0.85), decor: true });
     sink.cylinder('structureMetal', [0, top + 0.62, z], 'y', 0.06, 0.24, 12, { colour: shade(roofPaint, 0.75), decor: true }, 0.24, false);
     sink.cylinder('structureMetal', [0, top + 0.86, z], 'y', 0.3, 0.42, 12, { colour: shade(roofPaint, 0.9), decor: true }, 0.03);
     for (const a of [0, 2.1, 4.2]) sink.span('structureMetal', Math.cos(a) * 0.2 - 0.015, top + 0.64, z + Math.sin(a) * 0.2 - 0.015, Math.cos(a) * 0.2 + 0.015, top + 0.9, z + Math.sin(a) * 0.2 + 0.015,
-      { colour: IRON, decor: true, fine: true });
+      { colour: IRON, decor: true, fine: a > 0 });
   }
   // the corners' quoins, long and short in turn, a few centimetres proud of the rubble
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {

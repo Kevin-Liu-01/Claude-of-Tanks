@@ -8,8 +8,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 1.493,
-   "gapM2": 131.506,
+   "insideM2": 4.095,
+   "gapM2": 87.815,
    "invertedM2": 0
   },
   "longleaf/ruin": {
@@ -19,8 +19,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 3.377,
+   "gapM2": 0.319,
    "invertedM2": 0
   },
   "andalusian/church": {
@@ -74,8 +74,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.517,
-   "gapM2": 12.934,
+   "insideM2": 0.588,
+   "gapM2": 17.329,
    "invertedM2": 0
   },
   "sarajevo/terracetower": {
@@ -96,8 +96,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 13.304,
+   "insideM2": 0.202,
+   "gapM2": 13.396,
    "invertedM2": 0
   },
   "generic/arcology": {
@@ -251,7 +251,7 @@
    "floatingM2": 0,
    "holeM2": 0,
    "insideM2": 0,
-   "gapM2": 0.648,
+   "gapM2": 1.675,
    "invertedM2": 0
   },
   "andalusian/farmhouse": {
@@ -284,7 +284,7 @@
    "floatingM2": 0,
    "holeM2": 0,
    "insideM2": 0,
-   "gapM2": 1.44,
+   "gapM2": 1.612,
    "invertedM2": 0
   },
   "landmark/copper_mesa:oreCars#8": {
@@ -315,9 +315,9 @@
    "strandedFar": 0,
    "strandedPhone": 0,
    "floatingM2": 0,
-   "holeM2": 0.483,
-   "insideM2": 2.092,
-   "gapM2": 1.932,
+   "holeM2": 0,
+   "insideM2": 2.333,
+   "gapM2": 1.288,
    "invertedM2": 0
   },
   "chouf/woodshed": {
@@ -437,8 +437,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 6.956,
-   "gapM2": 3.281,
+   "insideM2": 7.82,
+   "gapM2": 1.983,
    "invertedM2": 0
   },
   "savoyard/alpine": {
@@ -812,7 +812,7 @@
    "floatingM2": 0,
    "holeM2": 0,
    "insideM2": 0,
-   "gapM2": 5.731,
+   "gapM2": 7.074,
    "invertedM2": 0
   },
   "queenstown/warehouse": {
@@ -822,8 +822,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.269,
-   "gapM2": 0.539,
+   "insideM2": 0.34,
+   "gapM2": 0.408,
    "invertedM2": 0
   },
   "breton/chapel": {
@@ -932,7 +932,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 2.148,
+   "insideM2": 2.379,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -987,8 +987,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.143,
-   "gapM2": 0.972,
+   "insideM2": 0.258,
+   "gapM2": 0.832,
    "invertedM2": 0
   },
   "landmark/delta:bengalTemple#1": {
@@ -1174,7 +1174,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.972,
+   "insideM2": 1.19,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -1230,7 +1230,7 @@
    "floatingM2": 0,
    "holeM2": 0,
    "insideM2": 0,
-   "gapM2": 0,
+   "gapM2": 0.911,
    "invertedM2": 0
   },
   "navajo/depot": {
@@ -1272,9 +1272,9 @@
    "strandedFar": 0,
    "strandedPhone": 0,
    "floatingM2": 0,
-   "holeM2": 0,
-   "insideM2": 1.092,
-   "gapM2": 0,
+   "holeM2": 0.292,
+   "insideM2": 0.916,
+   "gapM2": 0.167,
    "invertedM2": 0
   },
   "longleaf/logcabin": {
@@ -1383,8 +1383,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0.143,
+   "insideM2": 0.072,
+   "gapM2": 0,
    "invertedM2": 0
   },
   "chouf/church": {
@@ -1394,8 +1394,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.524,
-   "gapM2": 3.383,
+   "insideM2": 0.637,
+   "gapM2": 1.401,
    "invertedM2": 0
   },
   "dalmatian/cornershop": {
@@ -1416,8 +1416,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0.138,
+   "insideM2": 0.22,
+   "gapM2": 0.146,
    "invertedM2": 0
   },
   "andalusian/cottage": {
@@ -1449,7 +1449,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.241,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -1493,8 +1493,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.279,
-   "gapM2": 0,
+   "insideM2": 0.568,
+   "gapM2": 0.369,
    "invertedM2": 0
   },
   "shanghai/factory": {
@@ -1526,7 +1526,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.243,
+   "insideM2": 0.93,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -1548,8 +1548,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.294,
-   "gapM2": 1.07,
+   "insideM2": 0.483,
+   "gapM2": 0.902,
    "invertedM2": 0
   },
   "ksar/bathhouse": {
@@ -1559,8 +1559,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.216,
-   "gapM2": 0,
+   "insideM2": 0.924,
+   "gapM2": 0.13,
    "invertedM2": 0
   },
   "siwa/marketRow": {
@@ -1702,7 +1702,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.159,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -1856,8 +1856,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.087,
-   "gapM2": 0.766,
+   "insideM2": 0.391,
+   "gapM2": 0.68,
    "invertedM2": 0
   },
   "dalmatian/woodshed": {
@@ -1944,8 +1944,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.39,
+   "gapM2": 0.227,
    "invertedM2": 0
   },
   "breton/barn": {
@@ -2010,7 +2010,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.294,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2098,8 +2098,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 1.361,
+   "gapM2": 0.449,
    "invertedM2": 0
   },
   "polder/cottage": {
@@ -2120,7 +2120,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.206,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2165,7 +2165,7 @@
    "floatingM2": 0,
    "holeM2": 0,
    "insideM2": 0,
-   "gapM2": 0,
+   "gapM2": 0.376,
    "invertedM2": 0
   },
   "polder/granary": {
@@ -2274,7 +2274,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.159,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2373,8 +2373,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.187,
+   "gapM2": 0.416,
    "invertedM2": 0
   },
   "mekong/fishery": {
@@ -2384,7 +2384,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.281,
+   "insideM2": 0.628,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2417,8 +2417,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 1.045,
+   "gapM2": 0.587,
    "invertedM2": 0
   },
   "bengal/cornershop": {
@@ -2549,7 +2549,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.822,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2560,7 +2560,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.159,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2615,8 +2615,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.287,
-   "gapM2": 1.005,
+   "insideM2": 1.758,
+   "gapM2": 0,
    "invertedM2": 0
   },
   "ksar/tower": {
@@ -2626,7 +2626,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.218,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2637,7 +2637,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 2.207,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2714,8 +2714,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.346,
+   "gapM2": 0.072,
    "invertedM2": 0
   },
   "siwa/tower": {
@@ -2725,8 +2725,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 1.481,
+   "gapM2": 0.814,
    "invertedM2": 0
   },
   "siwa/ruin": {
@@ -2824,8 +2824,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.217,
+   "gapM2": 0.259,
    "invertedM2": 0
   },
   "ruhr/rowhouse": {
@@ -2879,7 +2879,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.559,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2901,7 +2901,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.294,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -2923,7 +2923,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.244,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -3033,8 +3033,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.568,
-   "gapM2": 0.568,
+   "insideM2": 0.842,
+   "gapM2": 2.392,
    "invertedM2": 0
   },
   "hostomel/ruin": {
@@ -3154,8 +3154,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.4,
+   "gapM2": 1.108,
    "invertedM2": 0
   },
   "queenstown/watertower": {
@@ -3187,8 +3187,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.651,
-   "gapM2": 0,
+   "insideM2": 0.596,
+   "gapM2": 0.479,
    "invertedM2": 0
   },
   "glencanyon/megatower": {
@@ -3198,7 +3198,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.334,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -3242,8 +3242,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 5.451,
+   "insideM2": 0.353,
+   "gapM2": 4.09,
    "invertedM2": 0
   },
   "glencanyon/gantry": {
@@ -3330,8 +3330,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.285,
+   "gapM2": 1.994,
    "invertedM2": 0
   },
   "navajo/watertower": {
@@ -3715,7 +3715,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.249,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -3759,8 +3759,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.201,
+   "gapM2": 0.717,
    "invertedM2": 0
   },
   "chouf/cottage": {
@@ -3771,7 +3771,7 @@
    "floatingM2": 0,
    "holeM2": 0,
    "insideM2": 0,
-   "gapM2": 0,
+   "gapM2": 0.058,
    "invertedM2": 0
   },
   "chouf/adobe": {
@@ -3902,8 +3902,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 20.81,
+   "insideM2": 0.138,
+   "gapM2": 24.628,
    "invertedM2": 0
   },
   "generic/watertower": {
@@ -4606,8 +4606,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.198,
+   "gapM2": 0.725,
    "invertedM2": 0
   },
   "lorrain/market": {
@@ -4672,8 +4672,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.153,
-   "gapM2": 0,
+   "insideM2": 0.876,
+   "gapM2": 2.701,
    "invertedM2": 0
   },
   "goral/logcabin": {
@@ -4727,8 +4727,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.237,
+   "gapM2": 0.542,
    "invertedM2": 0
   },
   "goral/barn": {
@@ -4737,7 +4737,7 @@
    "strandedFar": 0,
    "strandedPhone": 0,
    "floatingM2": 0,
-   "holeM2": 0,
+   "holeM2": 0.208,
    "insideM2": 0,
    "gapM2": 0,
    "invertedM2": 0
@@ -4771,8 +4771,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 1.002,
+   "gapM2": 1.13,
    "invertedM2": 0
   },
   "nordland/cottage": {
@@ -4859,7 +4859,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0.2,
+   "insideM2": 4.011,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -5034,8 +5034,8 @@
    "strandedFar": 0,
    "strandedPhone": 0,
    "floatingM2": 0,
-   "holeM2": 0,
-   "insideM2": 0,
+   "holeM2": 0.086,
+   "insideM2": 0.905,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -5046,7 +5046,7 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
+   "insideM2": 0.259,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -5057,8 +5057,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0,
+   "insideM2": 0.24,
+   "gapM2": 4.07,
    "invertedM2": 0
   },
   "tselina/barn": {
@@ -5442,8 +5442,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 2.169,
-   "gapM2": 23.681,
+   "insideM2": 0.733,
+   "gapM2": 69.641,
    "invertedM2": 0
   },
   "olympus/containerRow": {
@@ -5463,9 +5463,9 @@
    "strandedFar": 0,
    "strandedPhone": 0,
    "floatingM2": 0,
-   "holeM2": 0,
-   "insideM2": 0.768,
-   "gapM2": 0,
+   "holeM2": 0.496,
+   "insideM2": 1.53,
+   "gapM2": 0.496,
    "invertedM2": 0
   },
   "glencanyon/church": {
@@ -5485,8 +5485,8 @@
    "strandedFar": 0,
    "strandedPhone": 0,
    "floatingM2": 0,
-   "holeM2": 0,
-   "insideM2": 0,
+   "holeM2": 0.678,
+   "insideM2": 0.256,
    "gapM2": 0,
    "invertedM2": 0
   },
@@ -5541,8 +5541,8 @@
    "strandedPhone": 0,
    "floatingM2": 0,
    "holeM2": 0,
-   "insideM2": 0,
-   "gapM2": 0.33,
+   "insideM2": 0.289,
+   "gapM2": 0.288,
    "invertedM2": 0
   },
   "littrow/granary": {
@@ -6160,7 +6160,29 @@
    "insideM2": 0,
    "gapM2": 0,
    "invertedM2": 0
+  },
+  "franconian/civichall": {
+   "floating": 0,
+   "sliver": 0,
+   "strandedFar": 0,
+   "strandedPhone": 0,
+   "floatingM2": 0,
+   "holeM2": 0,
+   "insideM2": 0,
+   "gapM2": 0.868,
+   "invertedM2": 0
+  },
+  "franconian/foundryoffice": {
+   "floating": 0,
+   "sliver": 0,
+   "strandedFar": 0,
+   "strandedPhone": 0,
+   "floatingM2": 0,
+   "holeM2": 0,
+   "insideM2": 0.42,
+   "gapM2": 0,
+   "invertedM2": 0
   }
  },
- "updatedAt": "2026-11-26T04:13:12.838Z"
+ "updatedAt": "2026-12-21T01:32:01.867Z"
 }

@@ -201,7 +201,9 @@ function portal(sink: PartSink, plot: Rect, podiumH: number, look: () => number)
     steppedPier(sink, 'plaster3', face, u + s * ju, 0.6, a0, jw, jo, stone, false);
     sink.box('plaster3', [cx + s * ju, 0.15, z + 0.4], [0.58, 0.45, 0.4], { ...stone, shade: 0.7 }, undefined, { nz: true });
     // its bronze lantern, the lamp lit
-    faceBox(sink, 'structureMetal', face, u + s * ju, 3.0, jo + 0.14, 0.3, 0.55, 0.28, { ...DECOR, colour: BRONZE, fine: 'near' });
+    // (the integrity census: its lit pane, in a bucket drawn at every range, stood 0.29 m off the jamb where a long view
+    // hid the lamp's body) the lamp's body coarse, the pane seated on it at any range
+    faceBox(sink, 'structureMetal', face, u + s * ju, 3.0, jo + 0.14, 0.3, 0.55, 0.28, { ...DECOR, colour: BRONZE });
     facePanel(sink, 'curtain', face, u + s * ju, 3.0, jo + 0.29, 0.2, 0.38, { ...DECOR, window: face.out, fine: 'near' });
   }
   // the attic, back into the podium's cornice, and its two steps past it

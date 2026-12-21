@@ -592,7 +592,8 @@ const mosque: RegionalBuilder = (ctx) => {
     sink.revolve('plaster', [mx, 0, mz], 'y', [[-0.3, mr + 0.1], [0.5, mr + 0.1], [0.5, mr], [11.5, 0.55], [11.5, 0]], 24, { tintAt: mt });
     for (const y of [3.2, 6.0]) sink.revolve('plaster', [mx, y, mz], 'y', [[0, mr - (0.2 * y) / 11.5 + 0.02], [0, mr - (0.2 * y) / 11.5 + 0.08], [0.16, mr - (0.2 * y) / 11.5 + 0.08], [0.16, 0]], 24, { decor: true, shade: 0.94 });
     sink.revolve('plaster', [mx, 8.1, mz], 'y', [[0, 0.62], [0.5, 1.05], [0.5, 1.12], [0.62, 1.12], [0.62, 1.05], [1.15, 1.05], [1.15, 0.98], [0.62, 0.98], [0.62, 0]], 24, { decor: true });
-    sink.revolve('plaster', [mx, 11.5, mz], 'y', [[0, 0.62], [0.12, 0.62], [0.12, 0.5], [0.9, 0.5], [0.9, 0.6], [1.0, 0.6], [1.0, 0]], 24);
+    // (the integrity census: the lantern's bed closed in to the shaft's head, so it stands on it)
+    sink.revolve('plaster', [mx, 11.5, mz], 'y', [[0, 0.55], [0, 0.62], [0.12, 0.62], [0.12, 0.5], [0.9, 0.5], [0.9, 0.6], [1.0, 0.6], [1.0, 0]], 24);
     finialOn(sink, mx, smallCupola(sink, mx, 12.5, mz, 0.48), mz, 0.4, GILT);
 
     // (dome-detail-275) the front: the middle doorway's frame (pishtaq) standing proud of the wall to over the parapet, its
@@ -1021,18 +1022,19 @@ const bazaarStall: RegionalBuilder = (ctx) => {
     mound(sink, [x, floor + 0.85, D / 2 - 0.72], [1, 0, 0], [0, 0, 1], 0.22, 0.2, 0.13 + look() * 0.06, colour, { decor: true }, look() * 2);
   }
   // (dome-detail-275) the hanging balance over the counter, from the middle rafter: its cord, the beam, the two brass pans
+  // (the integrity census: the beam, its pans and the bananas hang on the cords alone, so they are near detail as the cords are)
   const kMid = Math.round((rafters - 1) / 2), bx = rafterX(kMid), bz = D / 2 - 0.72, beamY = floor + 0.8 + 0.62, brass = rgb(0xa8823a);
   const cords = { colour: rgb(0x3a3228), decor: true, exposed: true, fine: 'near' } as const;
   sink.member('structureWood', [bx, under(bz) - 2 * rr + 0.01, bz], [bx, beamY + 0.02, bz], 0.014, 0.014, [0, 0, 1], cords, 0);
-  sink.member('structureMetal', [bx - 0.3, beamY, bz], [bx + 0.3, beamY, bz], 0.03, 0.03, [0, 1, 0], { colour: shade(brass, 0.8), decor: true, exposed: true }, 0.015);
+  sink.member('structureMetal', [bx - 0.3, beamY, bz], [bx + 0.3, beamY, bz], 0.03, 0.03, [0, 1, 0], { colour: shade(brass, 0.8), decor: true, exposed: true, fine: 'near' }, 0.015);
   for (const s of [-1, 1]) {
     sink.member('structureWood', [bx + s * 0.28, beamY - 0.01, bz], [bx + s * 0.28, beamY - 0.36, bz], 0.012, 0.012, [0, 0, 1], cords, 0);
-    sink.cylinder('structureMetal', [bx + s * 0.28, beamY - 0.4, bz], 'y', 0.04, 0.09, 10, { colour: brass, decor: true }, 0.15);
+    sink.cylinder('structureMetal', [bx + s * 0.28, beamY - 0.4, bz], 'y', 0.04, 0.09, 10, { colour: brass, decor: true, fine: 'near' }, 0.15);
   }
   // a hand of bananas hung from the front plate by a post, and the seller's cane stool and water pot at the back
   const hx = sx * -(W / 2 - 0.55), hy = under(zf) - 2 * rr - 0.11;
   sink.member('structureWood', [hx, hy, zf], [hx, hy - 0.25, zf], 0.014, 0.014, [0, 0, 1], cords, 0);
-  sink.cylinder('structureWood', [hx, hy - 0.7, zf], 'y', 0.45, 0.07, 8, { colour: rgb(0x8a9a3a), decor: true }, 0.16);
+  sink.cylinder('structureWood', [hx, hy - 0.7, zf], 'y', 0.45, 0.07, 8, { colour: rgb(0x8a9a3a), decor: true, fine: 'near' }, 0.16);
   const stoolX = (look() - 0.5) * (W - 1.6), stoolZ = D / 2 - 1.45;
   sink.revolve('structureWood', [stoolX, floor, stoolZ], 'y', [[0, 0.17], [0.12, 0.12], [0.24, 0.11], [0.34, 0.14], [0.4, 0.18]], 10, { colour: rgb(0x9a7a48), decor: true });
   sink.cylinder('structureWood', [stoolX, floor + 0.4, stoolZ], 'y', 0.04, 0.19, 10, { colour: rgb(0x6a4a2e), decor: true });

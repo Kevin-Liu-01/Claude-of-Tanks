@@ -464,7 +464,8 @@ const feuerwache: RegionalBuilder = (ctx) => {
     // (dome-detail-275) the hook ladders hung along the blind left flank on their iron hooks, rails and rungs
     const fl = frame.faces.left, lw = Math.min(6.2, D - 2.4);
     for (const [ly, lo] of [[1.15, 0.08], [1.75, 0.2]] as const) {
-      for (const k of [-1, 1]) faceBox(sink, 'structureMetal', fl, k * lw * 0.32, ly - 0.055, lo / 2 + 0.03, 0.05, 0.06, lo + 0.06, { colour: IRON, decor: true });
+      // (integrity, 286) a hook under each rail: the upper rail hung on the rungs alone, which a long view and a phone leave out
+      for (const hy of [ly, ly + 0.36]) for (const k of [-1, 1]) faceBox(sink, 'structureMetal', fl, k * lw * 0.32, hy - 0.055, lo / 2 + 0.03, 0.05, 0.06, lo + 0.06, { colour: IRON, decor: true });
       for (const ry of [ly, ly + 0.36]) faceBox(sink, SW, fl, 0, ry, lo + 0.04, lw, 0.07, 0.05, { colour: rgb(0x8a6a44), decor: true });
       for (let u = -lw / 2 + 0.2; u < lw / 2 - 0.1; u += 0.42) faceBox(sink, SW, fl, u, ly + 0.18, lo + 0.04, 0.035, 0.3, 0.035, { colour: rgb(0x7a5c3a), decor: true, fine: 'near' });
     }
@@ -1305,7 +1306,8 @@ const huettenkontor: RegionalBuilder = (ctx) => {
         faceBox(sink, 'stone', f, u, 0.4 + (frame.eaveY - 0.6) / 2, 0.05, 0.4, frame.eaveY - 0.6, 0.1, DECOR);
       }
       trimRun(sink, 'stone', f, -HD / 2, HD / 2, frame.eaveY - 0.26, [{ h: 0.1, out: 0.06 }, { h: 0.14, out: 0.16 }], { ret: 0.3 });
-      anchor(sink, f, sg * (-HD / 2 + open / 2), 4.4);
+      // (integrity, 286) on the middle pier's face: at the wall it stood buried in the pier, clear of every face
+      anchor(sink, f, sg * (-HD / 2 + Math.round(hBays / 2) * open / hBays), 4.4, 0.1);
     }
     const fb = frame.faces.back;
     trimRun(sink, 'stone', fb, -HW / 2, HW / 2, frame.eaveY - 0.24, [{ h: 0.1, out: 0.06 }, { h: 0.14, out: 0.16 }], { ret: 0.3 });

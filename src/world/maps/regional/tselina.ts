@@ -165,8 +165,9 @@ function steelLadder(sink: PartSink, foot: Vec3, out: Vec3, y1: number, off: num
   for (let y = y0 + 0.3; y < y1 - 0.05; y += 0.35) sink.member('structureMetal', P(-0.22, y, off + 0.025), P(0.22, y, off + 0.025), 0.03, 0.03, up, { colour, decor: true, fine: true }, 0);
   if (cage >= y1 - 1) return;
   const ring: Array<[number, number]> = [[-0.22, off], [-0.36, off + 0.24], [-0.22, off + 0.62], [0.22, off + 0.62], [0.36, off + 0.24], [0.22, off]];
+  // the bottom hoop is coarse: it ties the straps to the rails where the fine hoops are hidden (far, phone)
   for (let y = cage; y < y1; y += 1.4) for (let k = 0; k + 1 < ring.length; k++) {
-    sink.member('structureMetal', P(ring[k][0], y, ring[k][1]), P(ring[k + 1][0], y, ring[k + 1][1]), 0.045, 0.03, up, { colour, decor: true, fine: true }, 0);
+    sink.member('structureMetal', P(ring[k][0], y, ring[k][1]), P(ring[k + 1][0], y, ring[k + 1][1]), 0.045, 0.03, up, { colour, decor: true, fine: y > cage }, 0);
   }
   for (const k of [1, 4]) sink.member('structureMetal', P(ring[k][0], cage, ring[k][1]), P(ring[k][0], y1, ring[k][1]), 0.05, 0.03, [s[0], 0, s[2]], free, 0);
   sink.member('structureMetal', P(0, cage, off + 0.62), P(0, y1, off + 0.62), 0.05, 0.03, out, free, 0);

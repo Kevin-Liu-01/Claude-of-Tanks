@@ -403,7 +403,9 @@ const naya: RegionalBuilder = (ctx) => {
       for (let k = 0; k < 3; k++) faceBox(sink, 'structureWood', f, 0, apex - 1.05 + k * 0.17, 0.05, 1.0, 0.06, 0.08, { colour: shade(cedar, 1.1), decor: true, fine: true });
       const z = (name === 'front' ? 1 : -1) * (L / 2 + 0.32), tanP = Math.tan(22 * Math.PI / 180);
       for (const side of [-1, 1]) {
-        sink.member('structureWood', [side * (W / 2 + 0.42), 3.6 - 0.42 * tanP - 0.12, z], [0, apex + 0.02, z], 0.24, 0.05, [0, 0, name === 'front' ? 1 : -1], { colour: CEDAR_DARK, decor: true }, 0);
+        // (the integrity census: a member's sides are fine joinery, so at range and on a phone the board's face stood 7 cm
+        // off the verge) every face kept, its ends closed
+        sink.member('structureWood', [side * (W / 2 + 0.42), 3.6 - 0.42 * tanP - 0.12, z], [0, apex + 0.02, z], 0.24, 0.05, [0, 0, name === 'front' ? 1 : -1], { colour: CEDAR_DARK, decor: true, exposed: true }, 0);
       }
     }
     // (dome-detail-275, the roof sweep) the roof's tin in relief, its lapped courses with their own replaced sheets and
@@ -456,11 +458,12 @@ const naya: RegionalBuilder = (ctx) => {
         sink.member('structureMetal', [cx + 0.5, y + 0.6, cz + sz * 0.38], [cx + 1.25, y + 0.05, cz + sz * 0.38], 0.04, 0.04, [0, 1, 0], { colour: IRON, decor: true }, 0);
       }
     }
-    // the straw inside, stacked in its bales against the back of the bays
+    // the straw inside, stacked in its bales against the back of the bays (the integrity census: 0.4 m off the back
+    // wall, the slot behind them closed over by the corner post faced over its pier, a pocket: the bales to the wall)
     const sy = frame.floors[0];
-    sink.span('straw', -W / 2 + 0.3, sy, -L / 2 + 0.4, W / 2 - 1.4, sy + 1.6, -L / 2 + L * 0.42);
+    sink.span('straw', -W / 2 + 0.3, sy, -L / 2 + 0.1, W / 2 - 1.4, sy + 1.6, -L / 2 + L * 0.42);
     if (ctx.tier !== 'mobile') {
-      for (let y = sy + 0.4; y < sy + 1.6; y += 0.4) sink.span('straw', -W / 2 + 0.28, y - 0.015, -L / 2 + 0.38, W / 2 - 1.38, y + 0.015, -L / 2 + L * 0.42 + 0.02, { decor: true, shade: 0.8 });
+      for (let y = sy + 0.4; y < sy + 1.6; y += 0.4) sink.span('straw', -W / 2 + 0.28, y - 0.015, -L / 2 + 0.1, W / 2 - 1.38, y + 0.015, -L / 2 + L * 0.42 + 0.02, { decor: true, shade: 0.8 });
     }
     sink.dressing(ctx.tier === 'mobile', () => {
       // (dome-detail-275: the stooks stood out past the plot) four by the bales' bay, at the plot's edge
@@ -665,7 +668,8 @@ const coopWarehouse: RegionalBuilder = (ctx) => {
     const rt = frame.roof.ridgeTopY;
     for (const z of [-D / 3, 0, D / 3]) {
       sink.cylinder('structureMetal', [0, rt - 0.1, z], 'y', 0.5, 0.17, 10, { colour: IRON, decor: true });
-      sink.revolve('structureMetal', [0, rt + 0.38, z], 'y', [[0, 0.24], [0.06, 0.34], [0.36, 0.34], [0.44, 0.24]], 14, { colour: rgb(0xb9bdbd), decor: true });
+      // (the integrity census: the drum's open foot stood 7 cm round the stack) its floor closed onto the stack
+      sink.revolve('structureMetal', [0, rt + 0.38, z], 'y', [[0, 0.17], [0, 0.24], [0.06, 0.34], [0.36, 0.34], [0.44, 0.24]], 14, { colour: rgb(0xb9bdbd), decor: true });
       sink.cylinder('structureMetal', [0, rt + 0.82, z], 'y', 0.16, 0.26, 12, { colour: rgb(0xa8acac), decor: true }, 0.04);
     }
     // (dome-detail-275) the co-op's name painted big along the +x wall under the lights (each character a few broad
@@ -1161,7 +1165,9 @@ const firePost: RegionalBuilder = (ctx) => {
       const zb = -D / 2, zi = zb - 0.12, zo = zb - 1.02, xTop = -su - 0.75, run = Math.min(5.2, xTop + W / 2 - 0.4), x0 = xTop - run, n = 22;
       const steel = rgb(0x6a6e70), rise = y1 - 0.2;
       sink.span(CEMENT, x0 - 0.5, -0.1, zo - 0.05, x0 + 0.1, 0.2, zi + 0.05, { decor: true, shade: 0.9 });
-      for (const z of [zi, zo]) sink.member('structureMetal', [x0, 0.2, z], [xTop, y1, z], 0.24, 0.06, [0, 0, z === zo ? -1 : 1], { colour: steel, decor: true }, 0);
+      // (the integrity census: a member's sides are fine joinery and its ends open, so a stringer read as an open channel,
+      // its far face's back seen through its edge) every face kept, its ends closed
+      for (const z of [zi, zo]) sink.member('structureMetal', [x0, 0.2, z], [xTop, y1, z], 0.24, 0.06, [0, 0, z === zo ? -1 : 1], { colour: steel, decor: true, exposed: true }, 0);
       // (each tread let into the stringers, its top a hand over their centre line: kitConnectivity)
       for (let k = 0; k < n; k++) {
         const xa = x0 + k * run / n, yc = 0.2 + (k + 0.5) * rise / n;

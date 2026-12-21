@@ -1495,7 +1495,9 @@ const iglesia: RegionalBuilder = (ctx) => {
     const x0 = sx > 0 ? half - p : -half, x1 = sx > 0 ? half : -half + p, z0 = sz > 0 ? zTF - p : zt0, z1 = sz > 0 ? zTF : zt0 + p;
     sink.box('plaster', [(x0 + x1) / 2, (sill + top) / 2, (z0 + z1) / 2], [(x1 - x0) / 2, (top - sill) / 2, (z1 - z0) / 2], {}, undefined, { py: true, ny: true });
   }
-  sink.span('plaster', -half, top, zt0, half, y1, zTF);
+  // (the integrity census: its head runs up through the cornice's belt to the course over it, so the stage carries the
+  // cornice where the belt's fine soffit is hidden)
+  sink.span('plaster', -half, top, zt0, half, y1 + 0.2, zTF);
   const faces: Face[] = [
     { origin: [0, 0, zTF], u: [1, 0, 0], out: [0, 0, 1], width: T },
     { origin: [0, 0, zt0], u: [-1, 0, 0], out: [0, 0, -1], width: T },
@@ -1598,7 +1600,8 @@ const iglesia: RegionalBuilder = (ctx) => {
   const ox = -cs * sideX;
   sink.span('stone', ox - 0.55, fl, sideZ - 0.55, ox + 0.55, fl + 0.14, sideZ + 0.55, { decor: true });
   sink.cylinder('structureWood', [ox, fl + 0.1, sideZ], 'y', 1.5, 0.1, 7, { colour: rgb(0x5a4632), decor: true, shadow: true }, 0.08);
-  sink.revolve('structureWood', [ox, fl + 1.25, sideZ], 'y', [[0, 0.2], [0.15, 0.55], [0.45, 0.74], [0.8, 0.72], [1.2, 0.45], [1.4, 0]], 8,
+  // (the crown's foot closes on the trunk, so the crown stands on it)
+  sink.revolve('structureWood', [ox, fl + 1.25, sideZ], 'y', [[0, 0.09], [0.15, 0.55], [0.45, 0.74], [0.8, 0.72], [1.2, 0.45], [1.4, 0]], 8,
     { colour: shade(LEAF, 0.85 + look() * 0.2), decor: true, shadow: true });
   // (dome-detail-275, the roof sweep's triangle trade: three oranges, not five)
   for (let k = 0; k < 3; k++) {

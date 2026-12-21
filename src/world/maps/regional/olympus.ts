@@ -166,6 +166,9 @@ const isruGantry: RegionalBuilder = (ctx) => {
   sink.span(M, tx - 0.32, gh, -0.28, tx + 0.32, gh + 0.42, 0.28, { colour: DARK, decor: true });
   // (the jaws: the lower half of a drum shut on its seam, the regolith's dust on their lips)
   sink.cylinder(M, [tx, gy, -0.55], 'z', 1.1, 0.75, 12, { colour: STEEL, colourAt: (p) => (p[1] < gy - 0.55 ? RUST_DUST : shade(STEEL, 1.1)), decor: true }, 0.75, true, Math.PI / 2, Math.PI);
+  // (the integrity census: the half drum's open top showed its inside faces from above) the regolith it carries, level
+  // with the jaws' lips
+  sink.polygon(M, toward([[tx - 0.75, gy, -0.55], [tx + 0.75, gy, -0.55], [tx + 0.75, gy, 0.55], [tx - 0.75, gy, 0.55]], [0, 1, 0]), { colour: RUST_DUST, decor: true });
   sink.span(M, tx - 0.03, gy - 0.74, -0.57, tx + 0.03, gy + 0.02, 0.57, { colour: DARK, decor: true });
   for (const s of [-1, 1]) for (const dz of [-0.45, 0.45]) bar(sink, [tx + s * 0.25, gh + 0.05, dz * 0.55], [tx + s * 0.7, gy - 0.02, dz], 0.06, DARK, { decor: true });
   // the receiving hopper (dome-detail-275: was a frustum on a disc): a square bin narrowing to its outlet, on four legs

@@ -908,7 +908,8 @@ function fireStationDetail(sink: PartSink, ctx: RegionalBuildContext, frame: Ret
     const cx = tx + sx * hw, cz = tz + sz * hw;
     sink.quoin('stone', cx - 0.16, ry, cz - 0.16, cx + 0.16, gy - 0.14, cz + 0.16, sx, sz, { ...dec, shade: 0.92 });
   }
-  for (let y = ry + 1.6; y < th - 3.3; y += 2.6) sink.band('stone', tx - hw - 0.07, y, tz - hw - 0.07, tx + hw + 0.07, y + 0.16, tz + hw + 0.07, { ...dec, shade: 0.9 });
+  // (integrity, 286) whole spans: a band's faces stood 9 cm off the corner fins, seated by its fine top and underside alone
+  for (let y = ry + 1.6; y < th - 3.3; y += 2.6) sink.span('stone', tx - hw - 0.07, y, tz - hw - 0.07, tx + hw + 0.07, y + 0.16, tz + hw + 0.07, { ...dec, shade: 0.9 });
   // the gallery's brackets: a strut from each face to the slab's edge, two a side
   for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) for (const s of [-0.8, 0.8]) {
     const px = tx + nx * hw + nz * s, pz = tz + nz * hw + nx * s;

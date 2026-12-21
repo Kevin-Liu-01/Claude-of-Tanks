@@ -1138,7 +1138,8 @@ const steelWarehouse: RegionalBuilder = (ctx) => {
     }
     if (look() < 0.6) letters(sink, ff, 0, cy + 1.1, 0, 1.2, 0.36, `NO ${1 + Math.floor(look() * 8)}`, shade(livery, 0.45));
     sink.band('structureMetal', -W / 2 - 0.03, 1.1, -D / 2 - 0.03, W / 2 + 0.03, 1.5, D / 2 + 0.03, { colour: shade(livery, 0.74), decor: true });
-    for (const name of ['left', 'right'] as const) for (const u of [-D * 0.3, D * 0.18]) wallPack(sink, frame.faces[name], u, eave - 0.8);
+    // (the integrity census: at eave - 0.8 a pack hung in the clerestory's band, over a light's reveal) under the band
+    for (const name of ['left', 'right'] as const) for (const u of [-D * 0.3, D * 0.18]) wallPack(sink, frame.faces[name], u, eave - 1.6);
     // the long walls' exhaust fans in their hooded housings, the east wall's electrical service (its meter, the
     // disconnects and the conduit up to the eave)
     for (const name of ['left', 'right'] as const) {
@@ -1243,7 +1244,9 @@ const fireStation: RegionalBuilder = (ctx) => {
   faceBox(sink, CONCRETE, frame.faces.right, -D * 0.25, 2.65, 0.32, 1.5, 0.12, 0.64, { decor: true, shadow: true });
   wallPack(sink, frame.faces.right, -D * 0.25 + 0.9, 2.5);
   // the side yard's block wall along the east edge, behind the side door, and its return to the station's back corner
-  const yx = W / 2 + 1.1, yz = D * 0.25 - 1.3;
+  // (the integrity census: 1.1 m out, the yard a 1 m slot between the plinth band and the wall, closed over as a pocket
+  // and its floor inside the station: its wall to the plot's east edge)
+  const yx = W / 2 + 1.35, yz = D * 0.25 - 1.3;
   sink.span(BLOCK, yx, -0.2, -D / 2, yx + 0.25, 1.8, yz);
   sink.span(BLOCK, W / 2, -0.2, -D / 2, yx, 1.8, -D / 2 + 0.25);
   sink.span(CONCRETE, yx - 0.04, 1.8, -D / 2 - 0.04, yx + 0.29, 1.88, yz + 0.04, { decor: true });
@@ -1504,13 +1507,14 @@ const church: RegionalBuilder = (ctx) => {
   const bx = R.x0 + 0.3 + Math.min(3, (gap[0] - R.x0) / 2);
   for (const d of [-0.9, 0.9]) sink.cylinder('structureMetal', [bx + d, 0, R.z1 - 1.3], 'y', 1.9, 0.05, 6, { colour: IRON, decor: true });
   sink.span('structureWood', bx - 1.1, 1.0, R.z1 - 1.36, bx + 1.1, 1.9, R.z1 - 1.24, { colour: pick(look, SIGN_FACE), decor: true });
-  // (dome-detail-275) the forecourt: its walk from the door through the planter's gap, the oleanders along the planter,
-  // the tower's footing and the notice board's frame and cap
+  // (dome-detail-275) the forecourt: its walk from the door through the planter's gap, the oleanders along the planter
+  // and the notice board's frame and cap
   sink.span(CONCRETE, gap[0] + 0.2, -0.1, sz + D / 2 + 0.6, gap[1] - 0.2, 0.04, R.z1 - 0.3, { decor: true });
   for (const [a, b] of [[R.x0 + 0.3, gap[0]], [gap[1], tx - 1.2], [tx + 1.2, R.x1 - 0.3]] as const) {
     for (let x = a + 0.6; x < b - 0.4; x += 1.3 + look() * 0.7) shrub(sink, x, R.z1 - 0.55, 0.4 + look() * 0.15, 0.55 + look() * 0.3, OLEANDER, 0.65);
   }
-  sink.span(CONCRETE, tx - 1.0, -0.2, tz - 0.8, tx + 1.0, 0.25, tz + 0.8, { decor: true });
+  // (the integrity census: the tower's footing, even a pad under each blade, closed the blades' slot at its foot against
+  // the sanctuary's roof seen from behind, the slot a pocket and the sky in it a gap through the tower: no footing)
   sink.span('structureMetal', bx - 1.2, 1.9, R.z1 - 1.42, bx + 1.2, 2.02, R.z1 - 1.18, { colour: IRON, decor: true });
   return sink.finish();
 };

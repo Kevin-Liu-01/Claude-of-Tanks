@@ -267,8 +267,10 @@ function gantryDetail(buckets: GeometryBuckets, mk: (g: THREE.BufferGeometry) =>
       paint(rod([lx, 0.925, sz * 2.27], [lx, 0.925, sz * 2.31], 0.16, 10), HAZARD);
     }
   }
-  // the crane rails along the girder's top, under the trolley's wheels
-  for (const sz of [-1, 1]) mk(dressing(bar(RAIL_SEC, [-span / 2 - 1.3, top, sz * 0.62], [span / 2 + 2.9, top, sz * 0.62], [0, 1, 0])));
+  // the crane rails along the girder's top, under the trolley's wheels, each laid in two lengths butted at the middle
+  // (a single 20 m length's 1.5 cm web faces read as slivers)
+  const r0 = -span / 2 - 1.3, r1 = span / 2 + 2.9, rm = (r0 + r1) / 2;
+  for (const sz of [-1, 1]) for (const [a, b] of [[r0, rm], [rm, r1]]) mk(dressing(bar(RAIL_SEC, [a, top, sz * 0.62], [b, top, sz * 0.62], [0, 1, 0])));
   // the trolley's hoist house on its frame's far half: a gabled sheet house in oxide red, its roof's verges and eaves
   // past it, the door at its end, a light on its open side, louvres on the walkway's
   const h0 = rh + 0.7, hx0 = tx - 0.3, hx1 = tx + 1.05;

@@ -1338,7 +1338,10 @@ const spalona: RegionalBuilder = (ctx) => {
       faceBox(sink, 'stone', f, door, 0.12, 0.3, 1.3, 0.24, 0.6, { decor: true, shade: 0.9 });
       for (const s of [-1, 1]) {
         const top = F0 + (s > 0 ? 1.15 + look() * 0.4 : 1.55 + look() * 0.4);
-        faceBox(sink, 'structureWood', f, door + s * 0.58, (F0 + top) / 2, -0.15, 0.16, top - F0, 0.2, { colour: shade(CHAR, 1.1), decor: true });
+        // (integrity, 286) every face kept: the post stands free where the wall burnt away, and a box seated on the face
+        // has no back
+        const a = facePoint(f, door + s * 0.58 - 0.08, F0, -0.25), b = facePoint(f, door + s * 0.58 + 0.08, top, -0.05);
+        sink.span('structureWood', a[0], F0, a[2], b[0], top, b[2], { colour: shade(CHAR, 1.1), decor: true });
       }
     }
     // the stove (piec) whitewashed in the middle of it, its bench ledge (przypiecek), its hearth mouth framed and sooted,

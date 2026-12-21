@@ -546,10 +546,11 @@ const cottonMill: RegionalBuilder = (ctx) => {
     ring(eaveY + 1.12, eaveY + 1.24, 0.05, { decor: true, shade: 0.7 });
     const cx = -W / 2 + 1.7, cz = -D / 2 + 1.7, cy = eaveY + 0.3, stackH = Math.max(8, 26 - cy);
     sink.span('stone', cx - 1.4, cy - 0.05, cz - 1.4, cx + 1.4, cy + 1.3, cz + 1.4, { ...SHADOWED, shade: 0.9 });
-    sink.band('plaster3', cx - 1.48, cy + 1.3, cz - 1.48, cx + 1.48, cy + 1.45, cz + 1.48, { decor: true, shade: 0.9 });
+    // (the integrity census: a band's underside and top are fine joinery, so a phone's cap stood clear of the base) a slab
+    sink.span('plaster3', cx - 1.48, cy + 1.3, cz - 1.48, cx + 1.48, cy + 1.45, cz + 1.48, { decor: true, shade: 0.9 });
     const rAt = (k: number): number => (k < 0.5 ? 1.25 - 0.5 * k : 1.0 - 0.4 * (k - 0.5));
     sink.revolve('stone', [cx, cy + 1.45, cz], 'y', [[0, 1.25], [stackH * 0.5, 1.0], [stackH - 0.9, rAt(1) + 0.03], [stackH - 0.9, 1.0], [stackH - 0.45, 1.06],
-      [stackH, 1.06], [stackH, 0.82]], 16, { ...SHADOWED, shade: 0.85 });
+      [stackH, 1.06], [stackH, 0.82], [stackH - 0.3, 0.82]], 16, { ...SHADOWED, shade: 0.85 });
     for (const k of [0.3, 0.62]) sink.revolve('structureMetal', [cx, cy + 1.45 + stackH * k - 0.07, cz], 'y', [[0, rAt(k) + 0.02], [0.14, rAt(k) + 0.02]], 16, { colour: IRON, decor: true });
     sink.polygon('dark', Array.from({ length: 12 }, (_, i): Vec3 => [cx + Math.cos(-i * Math.PI / 6) * 0.82, cy + 1.45 + stackH - 0.3, cz + Math.sin(-i * Math.PI / 6) * 0.82]), DEC);
     // (dome-detail-275, the roof sweep: the felt's laps were slats laid on a smooth slab) the roof's felt in relief inside
@@ -692,7 +693,9 @@ const fireStation: RegionalBuilder = (ctx) => {
     for (const sx of [-0.1, 0.32]) {
       const kx = sx * W;
       sink.span('stone', kx - 0.45, eaveY + 0.3, -D / 2 + 0.05, kx + 0.45, roofTop + 1.4, -D / 2 + 0.75, SHADOWED);
-      sink.band('plaster', kx - 0.52, roofTop + 1.4, -D / 2 - 0.02, kx + 0.52, roofTop + 1.55, -D / 2 + 0.82, { decor: true, shade: 0.9 });
+      // (the integrity census: a band's top and underside are fine joinery, so at range the cap stood clear of its stack
+      // and its pots of the cap) the cap a whole slab
+      sink.span('plaster', kx - 0.52, roofTop + 1.4, -D / 2 - 0.02, kx + 0.52, roofTop + 1.55, -D / 2 + 0.82, { decor: true, shade: 0.9 });
       for (const dx of [-0.2, 0.2]) sink.cylinder('structureMetal', [kx + dx, roofTop + 1.55, -D / 2 + 0.4], 'y', 0.45, 0.1, 6, { colour: rgb(0x6a4a3a), decor: true }, 0.08);
     }
     // the tower: its string courses at its stages, the quoins up its street corner, the corbels under the gallery's deck,

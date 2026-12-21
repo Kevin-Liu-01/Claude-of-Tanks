@@ -756,8 +756,10 @@ const hammam: RegionalBuilder = (ctx) => {
     // round it (the alfiz), the name board over it, the brick dentils and cornice on top and three merlons over them
     const f = F.front, po = 0.42, g = 0.86, pier = 0.6, pw = 2 * (g + pier), pTop = parTop + 0.55;
     const ys = y0 + doorS + doorW / 2 + 0.1, crown = ys + g;
-    for (const e of [-1, 1]) faceSpan(sink, LIME, f, e * g, e * (g + pier), -0.25, pTop, 0, po);
-    faceSpan(sink, LIME, f, -g, g, crown, pTop, 0, po);
+    // (integrity, 286) whole blocks 2 cm into the wall: seated on the face they had no back, and over the parapet the
+    // roof's side saw through them
+    for (const e of [-1, 1]) faceSpan(sink, LIME, f, e * g, e * (g + pier), -0.25, pTop, -0.02, po);
+    faceSpan(sink, LIME, f, -g, g, crown, pTop, -0.02, po);
     spandrels(sink, LIME, f, 0, ys, g, 0, po, { tint: [1.0, 0.97, 0.9] }, 5);
     voussoirs(sink, f, 0, ys, g, 0.2, 11, po + 0.025, (j) => j % 2 ? BRICK : [LIME, { shade: 1.04 }]);
     for (const e of [-1, 1]) tileRun(sink, f, e > 0 ? g + 0.26 : -(g + 0.44), e > 0 ? g + 0.44 : -(g + 0.26), y0 + 0.55, crown + 0.42, po + 0.012, 0.16, TILE_GREEN,
@@ -1018,6 +1020,10 @@ const ruin: RegionalBuilder = (ctx) => {
             facing(sink, MUD, [P(a0, r - shell, zs), P(a1, r - shell, zs), P(a1, r - shell, ze), P(a0, r - shell, ze)], [-rad[0], -rad[1], 0], { decor: true, shade: 0.78 });
             facing(sink, 'stone', [P(a0, r - shell, ze), P(a0, r, ze), P(a1, r, ze), P(a1, r - shell, ze)], [0, 0, -1], core);
             if (state === 'broken') facing(sink, MUD, [P(a0, r - shell, zs), P(a0, r, zs), P(a1, r, zs), P(a1, r - shell, zs)], [0, 0, 1], { decor: true });
+            // (integrity, 286) a springer's foot closed: where it runs on past the wall's flat head the shell was open under it
+            for (const a of [j === 0 ? 0 : -1, j === N - 1 ? Math.PI : -1]) {
+              if (a >= 0) facing(sink, MUD, [P(a, r - shell, zs), P(a, r, zs), P(a, r, ze), P(a, r - shell, ze)], [0, -1, 0], { decor: true, shade: 0.78 });
+            }
           }
           if (j + 1 < N && Math.abs(len[j] - len[j + 1]) > 0.01) {
             const zA = zs - Math.min(len[j], len[j + 1]), zB = zs - Math.max(len[j], len[j + 1]), tg: Vec3 = [-Math.sin(a1), Math.cos(a1), 0];

@@ -530,20 +530,22 @@ const tankFarm: RegionalBuilder = (ctx) => {
     const tz = zs[0], H = Hs[0], n = 18, a0 = Math.PI / 2 + 0.3 + look() * 0.15, sweep = 3.4, ro = R + 0.8;
     const ang = (k: number): number => a0 + (sweep * k) / (n - 1), lvl = (k: number): number => 0.3 + ((H - 0.3) * k) / (n - 1);
     const at = (k: number, r: number, dy = 0): Vec3 => [cx + Math.cos(ang(k)) * r, lvl(k) + dy, tz + Math.sin(ang(k)) * r];
-    for (let k = 0; k < n; k++) sink.member('structureMetal', at(k, R + 0.01), at(k, ro), 0.3, 0.05, [0, 1, 0], { colour: GALV, decor: true, fine: true });
+    // (integrity, 286) exposed: from under the stair a tread without its underside showed the backs of its edges
+    for (let k = 0; k < n; k++) sink.member('structureMetal', at(k, R + 0.01), at(k, ro), 0.3, 0.05, [0, 1, 0], { colour: GALV, decor: true, fine: true, exposed: true });
     const nodes = [0, 3, 6, 9, 12, 15, 17];
     rod(sink, [at(0, ro)[0], 0, at(0, ro)[2]], at(0, ro, -0.05), 0.08, GALV);
     for (let i = 0; i + 1 < nodes.length; i++) {
       rod(sink, at(nodes[i], ro + 0.04, -0.05), at(nodes[i + 1], ro + 0.04, -0.05), 0.08, GALV);
       rod(sink, at(nodes[i], ro + 0.04, 1.0), at(nodes[i + 1], ro + 0.04, 1.0), 0.045, YELLOW);
     }
-    for (const k of nodes) rod(sink, at(k, ro + 0.04, -0.05), at(k, ro + 0.04, 1.02), 0.045, YELLOW, { fine: true });
+    // (integrity, 286) the end posts coarse: the handrail stood on fine posts alone, in the air past the fine-detail range
+    for (const k of nodes) rod(sink, at(k, ro + 0.04, -0.05), at(k, ro + 0.04, 1.02), 0.045, YELLOW, k === nodes[0] || k === nodes[nodes.length - 1] ? {} : { fine: true });
     // the roof rail round the stair's head
     const roofAt = roofs[0], aEnd = ang(n - 1), rr = R - 0.1;
     const rail = (a: number, dy: number): Vec3 => [cx + Math.cos(a) * rr, roofAt(rr) + dy, tz + Math.sin(a) * rr];
     for (let k = 0; k < 5; k++) {
       const a = aEnd - 0.55 + k * 0.275;
-      rod(sink, rail(a, -0.05), rail(a, 1.05), 0.045, YELLOW, { fine: true });
+      rod(sink, rail(a, -0.05), rail(a, 1.05), 0.045, YELLOW, k === 0 || k === 4 ? {} : { fine: true });
       if (k < 4) rod(sink, rail(a, 1.05), rail(a + 0.275, 1.05), 0.045, YELLOW);
     }
   }
@@ -585,7 +587,7 @@ const tankFarm: RegionalBuilder = (ctx) => {
     sink.pipe('structureMetal', [xn, 0.6, zShell + s * 0.05], [xn, 0.6, zWall - s * 0.02], 0.09, 8, { colour: STEEL, decor: true });
     const vz = (zShell + zWall) / 2;
     sink.span('structureMetal', xn - 0.14, 0.45, vz - 0.12, xn + 0.14, 0.75, vz + 0.12, { colour: STEEL_DARK, decor: true });
-    rod(sink, [xn, 0.75, vz], [xn, 1.05, vz], 0.03, STEEL_DARK, { fine: true });
+    rod(sink, [xn, 0.75, vz], [xn, 1.05, vz], 0.03, STEEL_DARK);
     sink.cylinder('structureMetal', [xn, 1.05, vz], 'y', 0.04, 0.17, 10, { colour: ORANGE, decor: true });
   }
   // the fill line out of the pump house over the dike on its support to the coupling at the plot's edge

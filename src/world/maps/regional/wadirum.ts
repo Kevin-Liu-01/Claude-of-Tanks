@@ -893,7 +893,8 @@ const minaret: RegionalBuilder = (ctx) => {
     for (const e of [-1, 1]) faceBox(sink, 'plaster', f, e * (B / 2 - 0.125), (0.25 + yb - 0.28) / 2, 0.025, 0.3, yb - 0.28 - 0.25, 0.05, { ...lime, decor: true, shadeAt: scour }, 'caps');
   }
   sink.band('plaster', -B / 2 - 0.07, yb - 0.28, -B / 2 - 0.07, B / 2 + 0.07, yb - 0.1, B / 2 + 0.07, { ...lime, decor: true });
-  sink.band('plaster', -B / 2 - 0.14, yb - 0.1, -B / 2 - 0.14, B / 2 + 0.14, yb, B / 2 + 0.14, { ...lime, decor: true });
+  // (the integrity census: the cornice's upper step keeps its top at any range, the shaft standing on it)
+  sink.span('plaster', -B / 2 - 0.14, yb - 0.1, -B / 2 - 0.14, B / 2 + 0.14, yb, B / 2 + 0.14, { ...lime, decor: true }, { px: true, nx: true, pz: true, nz: true, py: true });
   {
     const f = base.front, ja = 0.45 + 0.08, spring = door.y1, rise = 0.55;
     for (const e of [-1, 1]) faceBox(sink, 'stone', f, e * ja, (0.25 + spring) / 2, 0.035, 0.16, spring - 0.25, 0.07, { ...dressed, decor: true }, 'caps');

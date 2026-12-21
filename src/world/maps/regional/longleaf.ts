@@ -574,7 +574,8 @@ function stackHat(sink: PartSink, x: number, top: number, z: number, r: number):
   sink.revolve('structureMetal', [x, top - 0.12, z], 'y', [[0, r - 0.005], [0.02, r + 0.04], [0.12, r + 0.04], [0.12, r - 0.03]], 10, { colour: shade(IRON, 0.85), decor: true });
   for (let k = 0; k < 3; k++) {
     const a = k * Math.PI * 2 / 3, c = Math.cos(a) * (r - 0.02), s = Math.sin(a) * (r - 0.02);
-    sink.span('structureMetal', x + c - 0.02, top - 0.05, z + s - 0.02, x + c + 0.02, top + 0.26, z + s + 0.02, { colour: IRON, decor: true, fine: true });
+    // the first stub coarse: the hat rides on it where the fine joinery is hidden (far, phone)
+    sink.span('structureMetal', x + c - 0.02, top - 0.05, z + s - 0.02, x + c + 0.02, top + 0.26, z + s + 0.02, { colour: IRON, decor: true, fine: k > 0 });
   }
   sink.revolve('structureMetal', [x, top + 0.24, z], 'y', [[0, 0], [0, r * 1.75], [0.04, r * 1.75], [r * 0.85, 0.04], [r * 0.85 + 0.02, 0]], 12, { colour: shade(IRON, 0.95), decor: true });
 }

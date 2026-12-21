@@ -115,9 +115,12 @@ function tileSlope(rg: HouseFrame['roof'], roof: RoofSpec, side: 1 | -1, end: bo
   }
   const ye = rg.topAt(side * xe, 0) ?? rg.eaveY;
   const up: Vec3 = [-side * cosP, sinP, 0], n: Vec3 = [side * sinP, cosP, 0];
+  // (integrity, 286) a steeper hip (RoofGeometry.hipTan: a body wider across its ridge than along it) closes the slope
+  // short of the authored hip's line: its rows ran past the hip, out over the end face's eave
+  const hipK = hip && rg.hipTan !== undefined ? rg.tanP / rg.hipTan : 1;
   return {
     at: (v, t, h) => [side * xe + up[0] * v + n[0] * h, ye + up[1] * v + n[1] * h, t], n, up, along: [0, 0, 1],
-    lim: (v) => (hip ? rg.ridgeHalf + xe - cosP * v : D), reach: (rg.kind === 'shed' ? 2 * rg.s + roof.eave : xe) / cosP, side, end, closes: hip,
+    lim: (v) => (hip ? rg.ridgeHalf + (xe - cosP * v) * hipK : D), reach: (rg.kind === 'shed' ? 2 * rg.s + roof.eave : xe) / cosP, side, end, closes: hip,
   };
 }
 
