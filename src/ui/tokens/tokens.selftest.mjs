@@ -300,13 +300,13 @@ floor('focus ring/gap', contrast(opaque('paper-50'), opaque('graphite-900')), 3)
 floor('focus ring/page', contrast(opaque('paper-50'), page), 3);
 // (translucent-plates-283, owner 2026-12-08: "for all the ui background stuff like these instead of gray backgrounds, make
 // them like semitransparent in the backround instead of gray. and do it for all applicable ui areas") a plate outside the
-// glass scope stays .92 / .96: only the glass (glassPlates.ts) is thinner, over its own dimmed backdrop
+// glass scope stays .92 / .96: only the glass scope's plates (glassPlates.ts) are thinner
 assert.ok(rgbaOf('hud-plate')[3] >= 0.92, 'HUD plates outside the glass scope are never below .92');
 assert.ok(rgbaOf('hud-plate-strong')[3] >= 0.96, 'strong HUD plates outside the glass scope are .96 or more');
 {
-  // The glass (surface-glass sheet): the battlefield behind it is blurred and dimmed by hud-glass-filter's brightness()
-  // before the plate composites over it. Its alpha is Kevin's pick from the stills (2026-12-08: "i like variant ... the
-  // opacity is appropriate here"): body white holds 4.5:1 over every bright backdrop seen through it, white snow included.
+  // The thinner plates (surface-glass sheet): plain alpha over the battlefield, no backdrop (translucent-plates-286 R3: the
+  // blurred glass cost frame time, so the 12-08 ruling's fallback ships the plate alone): body white holds 4.5:1 over every
+  // bright backdrop seen through it, white snow included.
   // (Kevin 2026-12-08: "brighten the small gray and red labels on glass") the scope's own inks (glassPlates.ts) hold 4.5
   // too: ink-2 and ink-3 lifted (hud-glass-ink-2/3), the enemy's and danger's reds at hud-glass-text-l with their chroma
   // capped at hud-glass-text-c, under every colour-vision preset. The other tones are recorded, not floored (the look
@@ -332,16 +332,15 @@ assert.ok(rgbaOf('hud-plate-strong')[3] >= 0.96, 'strong HUD plates outside the 
     .map(([p, set]) => [`${p}: `, createResolver(tokens, Object.fromEntries(Object.entries(set).filter(([k]) => !meta(k))))])]
     .flatMap(([at, r]) => ['team-enemy', 'danger'].map((name) => [`${at}${name} lifted`, lifted(opaque(name, r), textL, textC)]));
   const lifts = [['hud-glass-ink-2', opaque('hud-glass-ink-2')], ['hud-glass-ink-3', opaque('hud-glass-ink-3')], ...reds];
-  const dim = Number(/brightness\((0?\.\d+|1)\)/.exec(glass('hud-glass-filter'))?.[1]);
-  assert.ok(dim > 0 && dim < 1, '--hud-glass-filter dims the backdrop');
+  assert.equal(glass('hud-glass-filter'), undefined, 'no backdrop over the live canvas: the plates are plain alpha');
   const seen = { ...BRIGHT, grass: hexToRgb('#9cb85a') };
   const recorded = [];
   for (const plate of ['hud-glass', 'hud-glass-strong']) {
     assert.ok(rgbaOf(plate)[3] < rgbaOf(plate === 'hud-glass' ? 'hud-plate' : 'hud-plate-strong')[3], `--${plate} is thinner than its plate`);
     for (const [bgName, bg] of Object.entries(seen)) {
-      const under = composite(rgbaOf(plate), bg.map((v) => v * dim));
-      floor(`ink-1/${plate} over dimmed ${bgName}`, contrast(opaque('ink-1'), under), 4.5);
-      for (const [name, rgb] of lifts) floor(`${name}/${plate} over dimmed ${bgName}`, contrast(rgb, under), 4.5);
+      const under = composite(rgbaOf(plate), bg);
+      floor(`ink-1/${plate} over ${bgName}`, contrast(opaque('ink-1'), under), 4.5);
+      for (const [name, rgb] of lifts) floor(`${name}/${plate} over ${bgName}`, contrast(rgb, under), 4.5);
       for (const ink of ['accent-hi', ...tokens.filter((t) => t.group === 'text-tone' && !['text-enemy', 'text-danger'].includes(t.name)).map((t) => t.name)]) {
         const c = contrast(opaque(ink), under);
         if (c < 4.5) recorded.push(`${ink}/${plate}/${bgName} ${c.toFixed(1)}`);
@@ -349,12 +348,13 @@ assert.ok(rgbaOf('hud-plate-strong')[3] >= 0.96, 'strong HUD plates outside the 
     }
   }
   if (recorded.length) console.log(`  glass (Kevin's pick, recorded): ${recorded.length} secondary ink/backdrop pairs under 4.5, least ${recorded.sort((a, b) => Number(a.split(' ')[1]) - Number(b.split(' ')[1]))[0]}`);
-  // the control: the same plate with no dim behind it fails white over white (the filter is load-bearing)
-  assert.ok(contrast(opaque('ink-1'), composite(rgbaOf('hud-glass'), BRIGHT.white)) < 4.5, 'undimmed, the glass fails ink-1 over white');
-  // and the unlifted reds and greys fail over snow through the glass (the lift is load-bearing)
-  const snow = composite(rgbaOf('hud-glass'), BRIGHT.white.map((v) => v * dim));
-  for (const name of ['ink-3', 'team-enemy', 'danger']) assert.ok(contrast(opaque(name), snow) < 4.5, `unlifted, --${name} fails over snow through the glass`);
-  assert.ok(contrast(lifted(opaque('team-enemy'), textL, 0.2), snow) < 4.5, 'control: the red uncapped at the same lightness fails');
+  // the control: 283's glass alpha (.4) with no backdrop behind it fails white over white (the alpha is load-bearing)
+  const thin = [...rgbaOf('hud-glass').slice(0, 3), 0.4];
+  assert.ok(contrast(opaque('ink-1'), composite(thin, BRIGHT.white)) < 4.5, 'control: the .4 glass without its backdrop fails ink-1 over white');
+  // and the unlifted reds fail over snow through the plate (the lift is load-bearing)
+  const snow = composite(rgbaOf('hud-glass'), BRIGHT.white);
+  for (const name of ['team-enemy', 'danger']) assert.ok(contrast(opaque(name), snow) < 4.5, `unlifted, --${name} fails over snow through the plate`);
+  // (the chroma cap was load-bearing over the .4 glass; over the .86 plate an uncapped red at the same lightness holds too)
 }
 // (mobile-hud-274, owner 2026-11-20: "slightly more transparent backgrounds" on a phone) the touch plates may be thinner, as
 // far as their marks stay legible over the bright battlefield: a text plate's every ink 4.5:1 over sky, sand and grass

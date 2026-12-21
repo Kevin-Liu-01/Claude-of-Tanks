@@ -14,8 +14,8 @@
 //  - alpha (--check=alpha, R4): each plate's drawn opacity, read over a flat black and then a flat white screen laid
 //    between the battlefield and the HUD: alpha = 1 - (white - black) / 255 inside the plate, text hidden. The
 //    reduced-transparency run (--rt=reduce) must draw every plate at its opaque plate's alpha (--alpha-floor=.915: the
-//    .92 plate within rounding); the glass run is that floor's control (its dimmed plates draw lighter).
-//  - controls: --control=clear draws the glass at alpha 0 with no backdrop (contrast must FAIL on a bright map);
+//    .92 plate within rounding); the glass run is that floor's control (its thinner plates draw lighter).
+//  - controls: --control=clear draws the glass plates at alpha 0 (contrast must FAIL on a bright map);
 //    --expect=fail inverts the exit code so a control run passes only when the gate catches it.
 //
 //   node tools/glass-plates.browser.mjs --root=. --out=<dir> --map=whiteout --time=day --check=contrast [--explode]
@@ -206,7 +206,7 @@ async function main() {
     // game's pause holds that clock (battleNotices.pause), so both frames read the same plates
     await page.evaluate(() => window.__DEBUG.bus.emit('ui:pause', { on: true, by: 'menu' }));
     if (arg('control') === 'clear') {
-      await page.addStyleTag({ content: ':root{--hud-glass:transparent!important;--hud-glass-strong:transparent!important;--hud-glass-filter:none!important}' });
+      await page.addStyleTag({ content: ':root{--hud-glass:transparent!important;--hud-glass-strong:transparent!important}' });
     }
     await sleep(1200);
     if (arg('rt')) {

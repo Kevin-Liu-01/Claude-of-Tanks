@@ -4,8 +4,9 @@
 // - R1: every census surface (glassPlates.ts GLASS_PLATES) fills from the plate tokens: no rule styling the surface (or its
 //   ::before/::after) writes a colour literal, a primitive, or another surface's token into its fill, and at least one of
 //   its rules reads a plate token. The control: the same check fails a surface given a hard-coded grey;
-// - the one rule: the scope sets the plate tokens to the glass tokens and draws the backdrop on each paint box, never under
-//   high contrast or on a touch layout; under reduced transparency the glass tokens are the opaque plates and no filter.
+// - the one rule: the scope sets the plate tokens to the glass tokens, never under high contrast or on a touch layout, and
+//   draws no backdrop-filter over the live canvas (translucent-plates-286 R3: the blur cost frame time); under reduced
+//   transparency the glass tokens are the opaque plates.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -136,8 +137,8 @@ for (const plate of GLASS_PLATES) {
 const css = glassPlateCss();
 for (const plate of GLASS_PLATES) {
   const on = ':root:not([data-contrast=high])>body:not(.cot-touch-layout)';
-  assert.ok(css.includes(plate.paint.startsWith('[') ? `${on}${plate.paint}` : `${on} ${plate.paint}`), `${plate.id}: the backdrop on its paint box`);
-  assert.ok(!/^\s*(body|html|:root)\b/.test(plate.scope) && !/^\s*(body|html|:root)\b/.test(plate.paint),
+  assert.ok(css.includes(plate.scope.startsWith('[') ? `${on}${plate.scope}` : `${on} ${plate.scope}`), `${plate.id}: its scope is in the rule`);
+  assert.ok(!/^\s*(body|html|:root)\b/.test(plate.scope),
     `${plate.id}: a scope never names body again (the rule's own body qualifier would make it a descendant of itself)`);
 }
 assert.match(css, /\{--hud-plate:var\(--hud-glass\);--hud-plate-strong:var\(--hud-glass-strong\);--surface-plate:var\(--hud-glass\);--plate-fill:var\(--hud-glass\);/);
@@ -148,7 +149,6 @@ const LIFTS = /^:root\{--hud-glass-enemy:oklch\(from var\(--team-enemy\) var\(--
 assert.match(css, LIFTS, 'the reds are lifted at :root, where the presets set them (a lift inside the scope would read its own --danger)');
 assert.match(css, /@media \(prefers-reduced-transparency:reduce\)\{:root\{[^}]*--hud-glass-ink-2:var\(--ink-2\);--hud-glass-ink-3:var\(--ink-3\);--hud-glass-enemy:var\(--team-enemy\);--hud-glass-danger:var\(--danger\)\}\}/,
   'reduced transparency gives the plates back their own inks');
-assert.match(css, /\{-webkit-backdrop-filter:var\(--hud-glass-filter\);backdrop-filter:var\(--hud-glass-filter\)\}[^@]*@media/);
 // (Kevin 2026-12-08: "fix the dark part of the notification under the scoreboard") a surface's own dark layer follows the
 // glass: the hint's picture (noticeDiagrams.ts) marks its ground and its key tile, which the scope fills (CSS over the
 // SVG's own fill attributes, which stay for everywhere else)
@@ -164,7 +164,6 @@ assert.ok(artFills(diagrams).length >= 2, 'the picture\'s ground and tile are fo
 assert.deepEqual(opaqueArt(diagrams), [], 'the picture\'s ground and tile carry cot-art-ground and cot-art-tile');
 assert.equal(opaqueArt(diagrams.replace(' class="cot-art-ground"', '')).length, 1, 'control: an unmarked ground fails');
 const medal = GLASS_PLATES.find((p) => p.id === 'medal');
-assert.equal(medal.paint, medal.scope, 'the medal toast draws its glass on itself (its clip-path makes it its ::before\'s backdrop root)');
 assert.match(medal.vars ?? '', /--medal-edge:var\(--line-2\)/, 'the medal\'s edge, the element\'s own fill, is the translucent line under the glass');
 const ownColour = (text) => /#[0-9a-f]{3,8}|rgba?\(|oklch\(/i.test(text.replace(LIFTS, ''));
 assert.ok(!ownColour(css), 'the rule writes no colour of its own (the lifts take hue and chroma from the live tokens)');
@@ -177,11 +176,15 @@ const glassToken = (name) => new RegExp(`--${name}:([^;]+);`).exec(GLASS_SHEET)?
 const alpha = (v) => Number(/\/\s*([\d.]+)\)|,\s*([\d.]+)\)$/.exec(v)?.slice(1).find(Boolean) ?? 1);
 assert.ok(alpha(glassToken('hud-glass')) < alpha(TOKENS['hud-plate']) && alpha(glassToken('hud-glass-strong')) < alpha(TOKENS['hud-plate-strong']),
   'the glass is thinner than the plates it stands in for');
-assert.match(glassToken('hud-glass-filter'), /^blur\(\d+px\) brightness\(0?\.\d+\)/, 'the glass backdrop blurs and dims');
+assert.equal(glassToken('hud-glass-filter'), undefined, 'no backdrop token: the thinner plates are plain alpha (286 R3)');
 assert.match(read('src/main.ts'), /\nimport '\.\/ui\/tokens\/surface-glass\.css';\n/, 'main.ts loads the glass tokens\' sheet (not glassPlates.ts: node receipts import the module)');
 assert.ok(css.endsWith('@media (prefers-reduced-transparency:reduce){:root{--hud-glass:var(--hud-plate);'
-  + '--hud-glass-strong:var(--hud-plate-strong);--hud-glass-filter:none;--hud-glass-ink-2:var(--ink-2);--hud-glass-ink-3:var(--ink-3);'
-  + '--hud-glass-enemy:var(--team-enemy);--hud-glass-danger:var(--danger)}}'), 'reduced transparency: the plates, no backdrop, the plates\' inks');
-assert.equal((css.match(/backdrop-filter:/g) ?? []).length, 2, 'one backdrop declaration (and its -webkit- twin)');
+  + '--hud-glass-strong:var(--hud-plate-strong);--hud-glass-ink-2:var(--ink-2);--hud-glass-ink-3:var(--ink-3);'
+  + '--hud-glass-enemy:var(--team-enemy);--hud-glass-danger:var(--danger)}}'), 'reduced transparency: the plates and the plates\' inks');
+// (translucent-plates-286 R3, frame time) no backdrop-filter over the live canvas: at 4K device pixels on Suzhou Creek at
+// night the blurred glass held the frame at ~14.5 ms against ~11.0 ms without it, in every alternating block
+const backdrops = (text) => (text.match(/backdrop-filter\s*:/g) ?? []).length;
+assert.equal(backdrops(css), 0, 'the rule draws no backdrop-filter');
+assert.equal(backdrops(css.replace('}@media', '}.cot-hud .cot-top{backdrop-filter:blur(6px)}@media')), 1, 'control: a blur in the rule is counted');
 
 console.log(`glassPlates selftest: ${GLASS_PLATES.length} census surfaces fill from the plate tokens; the grey control fails`);
