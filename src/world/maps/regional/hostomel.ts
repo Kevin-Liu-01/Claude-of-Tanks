@@ -927,12 +927,15 @@ function fireStationDetail(sink: PartSink, ctx: RegionalBuildContext, frame: Ret
   for (let y = 0.35; y < gy + 0.8; y += 0.32) sink.span('structureMetal', tx - 0.25, y - 0.016, lz - 0.016, tx + 0.25, y + 0.016, lz + 0.016, { ...steel, fine: true });
   // the cap: the siren on its pole, the lightning rod; (dome-detail-275) its felt in relief with the gravel stop round it
   const cap = th - 0.5 + wr + 0.3;
-  feltRoof(sink, tx - hw - 0.3, tz - hw - 0.3, tx + hw + 0.3, tz + hw + 0.3, cap, [], true);
-  const sx0 = tx - 0.6, sz0 = tz + 0.6, iron = rgb(0x5a5e5c);
+  const sx0 = tx - 0.6, sz0 = tz + 0.6, rx = tx + 0.8, rz = tz - 0.8, iron = rgb(0x5a5e5c);
+  // (286, the stray-slab census: the felt, the siren and the rod came down as one 4.7 m plate laid 10 m up off the tower)
+  // the felt cut clear round the siren's and the rod's feet, so each falls as its own piece with the watch room's crown
+  feltRoof(sink, tx - hw - 0.3, tz - hw - 0.3, tx + hw + 0.3, tz + hw + 0.3, cap,
+    [[sx0, sz0], [rx, rz]].map(([x, z]) => ({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3 })), true);
   sink.cylinder('structureMetal', [sx0, cap - 0.05, sz0], 'y', 1.6, 0.05, 8, { colour: iron, decor: true });
   sink.cylinder('structureMetal', [sx0, cap + 1.55, sz0], 'y', 0.34, 0.26, 12, { colour: shade(iron, 1.2), decor: true }, 0.26);
   sink.cylinder('structureMetal', [sx0, cap + 1.89, sz0], 'y', 0.16, 0.36, 12, { colour: shade(iron, 0.9), decor: true }, 0.05);
-  sink.cylinder('structureMetal', [tx + 0.8, cap - 0.05, tz - 0.8], 'y', 2.6, 0.025, 6, { colour: iron, decor: true }, 0.01);
+  sink.cylinder('structureMetal', [rx, cap - 0.05, rz], 'y', 2.6, 0.025, 6, { colour: iron, decor: true }, 0.01);
 }
 
 /**

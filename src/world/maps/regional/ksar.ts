@@ -828,7 +828,17 @@ const hammam: RegionalBuilder = (ctx) => {
       return [k, k * 0.98, k * 0.95];
     };
     const spring = roundDrum(sink, LIME, x, top - 0.05, z, r + 0.06, 0.3, LIME);
-    const shell = smoothDome(sink, LIME, x, spring - 0.04, z, r, { form: 'pointed', stilt: 0.08, haunch: true, ...(great ? { openTop: 0.3 } : {}), emit: { tintAt } });
+    // (dome-detail-286, the Garage's collision certificate: the three smooth domes, 790-840 triangles each, sent the shell
+    // bands over the roof over structureCollision.ts's dense limit to its raster, 88.4 against battle's 90) the domes
+    // dressing, each one's collision a coarse core inside its shell: up the stilt and three rows of the shell's curve 3 cm
+    // in (each chord inside it), under a flat lid at 0.4 of the radius (no dome to domeDetail's law 2), on the drum
+    const y0 = spring - 0.04;
+    const shell = smoothDome(sink, LIME, x, y0, z, r, { form: 'pointed', stilt: 0.08, haunch: true, ...(great ? { openTop: 0.3 } : {}), emit: { tintAt, decor: true } });
+    const rows = [0, 1, 2, 3].map((k): [number, number] => {
+      const p = shell.surface(k * Math.PI / 8, 0, -0.03);
+      return [p[1] - y0, Math.hypot(p[0] - x, p[2] - z)];
+    });
+    sink.revolve(LIME, [x, y0, z], 'y', [[0, rows[0][1]], ...rows, [rows[3][0], 0]], 12, { tintAt });
     glassBosses(sink, shell, [[0.5, great ? 10 : 7], [0.9, great ? 6 : 4]], 0.075, look, { fine: true });
     if (great) {
       // the lantern over the hot room: a little drum, its cornice and its own cap under the alem

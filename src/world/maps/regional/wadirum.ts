@@ -372,7 +372,11 @@ const fort: RegionalBuilder = (ctx) => {
         if (!lost && run < 0) run = c;
         if (lost && run >= 0) {
           const a = u0 + run * du, b = u0 + c * du;
-          faceBox(sink, 'plaster', face, (a + b) / 2, y, 0.04, b - a, dy, 0.08, { tint, shadeAt: scour }, { top: whole(r + 1, run, c), bottom: whole(r - 1, run, c) });
+          // (dome-detail-286, the Garage's collision certificate: the runs' tops and bottoms at the lost patches' edges, some
+          // 470 flat triangles over the walls and the towers, kept every shell band of the fort over structureCollision.ts's
+          // dense limit and its raster, 88.1 against battle's 90) the render is dressing on its core (8 cm, as the
+          // stone footing stands 7 cm proud): the cores are the walls' and the towers' collision
+          faceBox(sink, 'plaster', face, (a + b) / 2, y, 0.04, b - a, dy, 0.08, { tint, shadeAt: scour, decor: true }, { top: whole(r + 1, run, c), bottom: whole(r - 1, run, c) });
           run = -1;
         }
       }

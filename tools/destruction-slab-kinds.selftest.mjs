@@ -123,6 +123,10 @@ if (!isMainThread) {
     ['foundry #0', REMNANT, TALL, 5.7, "the same steel remnant wall's edge 2.9 m over the ground at the plan's edge where the slab check reads nothing drawn (its foot on the downhill side) — open"],
     ['moon #11', WORLD, HANGING, 3.9, "the lunar mill's vane plates 17-19 m up in a late joiner's page at its collapse (live, none: the page's sweep leaves them) — open"],
     ['steppe #8', REMNANT, TALL, 1.9, "a container row's baked remnant 1 m tall, 1.2 m over the ground where nothing is drawn — open"],
+    // (dome-detail-286) remnantWall (fracture.ts collapseHouse) keeps a brick course over the fishery's 2.6 m gate that meets
+    // neither of the gate's sides; drawn so on 285 too, flagged since the pantile relief (2 cm past the plain roof) moved
+    // the enclosure grid's origin and the ruin's wall stub no longer runs across the gate under it
+    ['polders #3', REMNANT, LOOSE, 1.6, "a 1.5 m brick course 1 m up over the fishery's gate, cut loose from both sides (fracture.ts remnantWall) — open"],
   ]);
   const knownIndex = (key, f) => KNOWN.findIndex(([at, mesh, reason, maxM]) => at === key && mesh.test(f.mesh) && f.reasons.some((r) => reason.test(r))
     && Math.max(...(f.extentsM ?? [Infinity])) <= maxM);

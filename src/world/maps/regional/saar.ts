@@ -20,10 +20,13 @@ import { RUHR_BUILDERS } from './ruhr.ts';
 import { factoryStack } from './shared.ts';
 import type { ArchitectureStyle, RegionalBuildContext, RegionalBuilder } from './types.ts';
 
-/** A smooth quarter-ellipse crown from radius r at height y rising h to the axis: the rows of a vessel's head (dome-detail-275). */
-function ellipseCrown(y: number, h: number, r: number): Array<[number, number]> {
-  return Array.from({ length: DOME_MIN_RINGS + 1 }, (_, k) => {
-    const a = (k / DOME_MIN_RINGS) * (Math.PI / 2);
+/**
+ * A smooth quarter-ellipse crown from radius r at height y rising h to the axis: the rows of a vessel's head (dome-detail-275),
+ * in `rings` rows.
+ */
+function ellipseCrown(y: number, h: number, r: number, rings = DOME_MIN_RINGS): Array<[number, number]> {
+  return Array.from({ length: rings + 1 }, (_, k) => {
+    const a = (k / rings) * (Math.PI / 2);
     return [y + Math.sin(a) * h, Math.max(0, Math.cos(a) * r)] as [number, number];
   });
 }
@@ -358,7 +361,12 @@ const blastFurnace: RegionalBuilder = (ctx) => {
       for (let k = 1; k < DOME_MIN_RINGS; k++) { const a = (k / DOME_MIN_RINGS) * (Math.PI / 2); dome.push([sh + Math.sin(a) * sr * 0.86, Math.cos(a) * sr]); }
       dome.push([sh + sr * 0.88, 0.25], [sh + sr * 0.88, 0]);
       // (dome-detail-275) the shell under the plate courses turned as round as they are (it showed through as twelve facets)
-      sink.revolve('structureMetal', [sx, 0, stz], 'y', [[-0.4, sr * 0.97], ...ellipseCrown(sh, sr * 0.85, sr * 0.97), [sh + sr * 0.85, 0]], DOME_MIN_SEGMENTS,
+      // (dome-detail-286, the Garage's collision certificate: the core's crown in twelve rows, 600 triangles a stove, sent
+      // the domes' shell bands over structureCollision.ts's dense limit to its raster, 84 against battle's 90) the core's
+      // crown in three rows of the same ellipse under a flat lid at 0.38 of its radius: hidden under the plate courses'
+      // dome (each row's chords inside the curve) and no dome to domeDetail's law 2 (a lidded head)
+      const coreCrown = ellipseCrown(sh, sr * 0.85, sr * 0.97, 4).slice(0, 4);
+      sink.revolve('structureMetal', [sx, 0, stz], 'y', [[-0.4, sr * 0.97], ...coreCrown, [coreCrown[3][0], 0]], DOME_MIN_SEGMENTS,
         { ...plate, colour: STOVE });
       const st = plateProfile(dome, 2.4, false);
       // (dome-detail-275, the roof sweep's trade: the plate courses turned in the core's 24 sides, not 28, for the casting

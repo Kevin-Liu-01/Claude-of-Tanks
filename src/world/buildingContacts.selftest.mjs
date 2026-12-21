@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 const { buildWorldCollisionData } = await import('../../tools/headlessWorldCollision.mjs');
 
 // map: [buildings carrying contacts, house bodies, ground-floor doors]
-const PINS = { autumn: [40, 41, 113], caldera: [35, 40, 34] };
+// (dome-detail-286) caldera 34 -> 36 doors: the detail rewrite's firestation and warehouse each gain a ground-floor door
+const PINS = { autumn: [40, 41, 113], caldera: [35, 40, 36] };
 
 const read = (features) => features.filter((f) => f.contacts).map((f) => f.contacts());
 for (const [mapId, [buildings, houses, doors]] of Object.entries(PINS)) {

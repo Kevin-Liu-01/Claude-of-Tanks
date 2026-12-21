@@ -1075,7 +1075,10 @@ const makeChurch = (withCampanile: boolean): RegionalBuilder => (ctx) => {
       for (let k = 0; k <= n; k++) { const [x, z] = at(k, a); plan.push([x, -0.2, z]); }
       plan.push([-a, -0.2, zE + 0.15]);
       orientedPrism(sink, 'stone', plan, [0, 1, 0], ha + 0.2, {});
-      recordBody(sink, 0, zE - a / 2, 2 * a, a, ha, 'stone');
+      // (286, the stray-slab census: the half decagon's box stood its ruin's stub 2.4 m over open ground past the polygon's
+      // far facet) recorded as the box inside it, its corners on the first angles: every face of it within the drawn walls
+      const [bx, bz] = at(1, a);
+      recordBody(sink, 0, (zE + bz) / 2, 2 * bx, zE - bz, ha, 'stone');
       for (let k = 0; k < n; k++) {
         const [px, pz] = at(k, a), [qx, qz] = at(k + 1, a), mid = Math.PI * (k + 0.5) / n;
         const out: Vec3 = [Math.cos(mid), 0, -Math.sin(mid)];
