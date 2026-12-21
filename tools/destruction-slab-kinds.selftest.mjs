@@ -109,8 +109,8 @@ if (!isMainThread) {
   // (2026-10-28, the world-reds lane: two entries left — the Glen Canyon switchyard is a yard open to the sky, no roof pass;
   // a guyed mast's guys anchored on a drift's slope go slack with it, landmarks/damage.ts ANCHORED_M)
   const KNOWN = Object.freeze([
-    // held storeys (DESTRUCTION.md §3.4): what stands with a storey the simulation holds over a destroyed one
-    ['ruinspires #1', REMNANT, TALL, 15.0, "a held upper storey's joist end at the megatower's top, 2.5 m proud"],
+    // held storeys (DESTRUCTION.md §3.4): what stands with a storey the simulation holds over a destroyed one (dome-detail-286:
+    // ruinspires #1's joist end and foundry #0's remnant wall outside its plan flag no more and left the list)
     // round 3 (the hanging judge reads any drawn piece: held then not, cut loose; and each roofed kind's roof pass); round 4
     // left the 29 other judged findings of rounds 1-3 flagging no more (the upright plates laid, remnants cut to the drawn
     // form, fallen objects' faces read as their sides, the launched slabs and the perched roof bodies gone)
@@ -119,7 +119,6 @@ if (!isMainThread) {
     ['airfield #12', REMNANT, TALL, 3.8, "a ruin post's upper length on the hall's plan edge, 2.7 m over the ground where the slab check reads nothing drawn within 0.75 m (the enclosure reads the wall there) — open"],
     ['delta #11', REMNANT, HANGING, 1.2, "a 1 m steel remnant 1.1 m up held at one end in a late joiner's destroyed set (as delta #12) — open"],
     ['delta #31', REMNANT, TALL, 10.0, "the temple's roof beam 9 m up, wholly over the drawn height at its top's spot (a held member: not cut) — open"],
-    ['foundry #0', REMNANT, OUTSIDE, 8.1, "the factory's steel remnant wall at the ground, 12 % of it past the intact plan on the downhill side (1.5 m under the ground there)"],
     ['foundry #0', REMNANT, TALL, 5.7, "the same steel remnant wall's edge 2.9 m over the ground at the plan's edge where the slab check reads nothing drawn (its foot on the downhill side) — open"],
     ['moon #11', WORLD, HANGING, 3.9, "the lunar mill's vane plates 17-19 m up in a late joiner's page at its collapse (live, none: the page's sweep leaves them) — open"],
     ['steppe #8', REMNANT, TALL, 1.9, "a container row's baked remnant 1 m tall, 1.2 m over the ground where nothing is drawn — open"],
