@@ -518,9 +518,13 @@ export const BUNDLE_BUDGETS = Object.freeze({
   // 2026-12-22 (286, Main): game and cn re-set to the larger of two builds of the 286 tree: brotli +1,626 B on 285's pins,
   //   the entry +1,222 B, raw +5,255 B. Cause: translucent-plates-286 in the entry (src/ui/glassPlates.ts, the glass
   //   tokens, medalArt.ts awardTones). The two builds differ by 231 B, the commit stamp alone.
-  game: { brotliBytes: 1342241, requests: 168, entryBrotliBytes: 266340 },
-  cn: { brotliBytes: 1392181, requests: 169, entryBrotliBytes: 266340 },
-  gallery: { brotliBytes: 835906, requests: 88 },
+  // 2026-12-22 (287, Main): game, cn and gallery re-set to the largest of three builds of the 287 code (82 B apart, the
+  //   commit stamp alone): brotli +2,200 B on game and cn, +2,295 B on gallery, raw +5,964 / +5,659 B. Causes:
+  //   draw-batching-287 (tankFactoryCore +3.7 KB raw) and occlusion-cull-287 (the map chunk +9.3 KB raw, less 6.2 KB of
+  //   the near-tree cull it replaces). The +1 request is src/engine/pieceFrames.ts, its own 1.5 KB chunk.
+  game: { brotliBytes: 1344441, requests: 169, entryBrotliBytes: 266218 },
+  cn: { brotliBytes: 1394381, requests: 170, entryBrotliBytes: 266218 },
+  gallery: { brotliBytes: 838201, requests: 89 },
   home: { brotliBytes: 30780, requests: 9 },
   docs: { brotliBytes: 40784, requests: 14 },
   notFound: { brotliBytes: 20012, requests: 7 },

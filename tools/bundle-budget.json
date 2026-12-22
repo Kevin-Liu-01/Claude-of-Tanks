@@ -3,10 +3,10 @@
   "headroom": 0.03,
   "pages": {
     "game": {
-      "requests": 168,
-      "raw": 5152744,
-      "gzip": 1596926,
-      "brotli": 1342497,
+      "requests": 169,
+      "raw": 5158708,
+      "gzip": 1599046,
+      "brotli": 1344441,
       "inlineCss": 5174,
       "entryRaw": 968535,
       "entryBrotli": 267955
@@ -26,10 +26,10 @@
       "inlineCss": 954
     },
     "gallery": {
-      "requests": 88,
-      "raw": 3307371,
-      "gzip": 999859,
-      "brotli": 835906,
+      "requests": 89,
+      "raw": 3313030,
+      "gzip": 1001972,
+      "brotli": 838201,
       "inlineCss": 980
     },
     "notFound": {
@@ -40,10 +40,10 @@
       "inlineCss": 803
     },
     "cn": {
-      "requests": 169,
-      "raw": 5333735,
-      "gzip": 1659404,
-      "brotli": 1392437,
+      "requests": 170,
+      "raw": 5339699,
+      "gzip": 1661524,
+      "brotli": 1394381,
       "inlineCss": 5534,
       "entryRaw": 968535,
       "entryBrotli": 267955
