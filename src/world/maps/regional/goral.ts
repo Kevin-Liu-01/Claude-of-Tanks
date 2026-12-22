@@ -723,7 +723,7 @@ const kosciol: RegionalBuilder = (ctx) => {
   // collision a coarse core inside it: the swell's rows a little in (each chord inside the curve) under a flat lid at the
   // shoulder (no dome to domeDetail's law 2), closed underneath on the cap as the bulb is
   sink.revolve('roof', [0, y, tz], 'y', [[0, 0], [0, 0.52], [0.4, 0.8], [0.85, 0.9], [1.3, 0.66], [1.3, 0]], 12);
-  y = bulb(sink, 'roof', 0, y, tz, [[0.4, 0.55, 0.85], [0.45, 0.85, 0.95], [0.45, 0.95, 0.7], [0.4, 0.7, 0.3], [0.5, 0.3, 0.08]], { decor: true });
+  y = bulb(sink, 'roof', 0, y, tz, [[0.4, 0.55, 0.85], [0.45, 0.85, 0.95], [0.45, 0.95, 0.7], [0.4, 0.7, 0.3], [0.5, 0.3, 0.08]], { decor: true, shadow: true });
   sink.span('structureMetal', -0.03, y - 0.05, tz - 0.03, 0.03, y + 1.0, tz + 0.03, { colour: IRON, decor: true });
   sink.span('structureMetal', -0.24, y + 0.65, tz - 0.03, 0.24, y + 0.71, tz + 0.03, { colour: IRON, decor: true });
   sink.cylinder('structureMetal', [0, cy0 + 0.6, tz], 'y', 0.7, 0.38, 8, { colour: BELL, decor: true }, 0.2);

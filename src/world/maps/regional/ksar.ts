@@ -833,7 +833,7 @@ const hammam: RegionalBuilder = (ctx) => {
     // dressing, each one's collision a coarse core inside its shell: up the stilt and three rows of the shell's curve 3 cm
     // in (each chord inside it), under a flat lid at 0.4 of the radius (no dome to domeDetail's law 2), on the drum
     const y0 = spring - 0.04;
-    const shell = smoothDome(sink, LIME, x, y0, z, r, { form: 'pointed', stilt: 0.08, haunch: true, ...(great ? { openTop: 0.3 } : {}), emit: { tintAt, decor: true } });
+    const shell = smoothDome(sink, LIME, x, y0, z, r, { form: 'pointed', stilt: 0.08, haunch: true, ...(great ? { openTop: 0.3 } : {}), emit: { tintAt, decor: true, shadow: true } });
     const rows = [0, 1, 2, 3].map((k): [number, number] => {
       const p = shell.surface(k * Math.PI / 8, 0, -0.03);
       return [p[1] - y0, Math.hypot(p[0] - x, p[2] - z)];

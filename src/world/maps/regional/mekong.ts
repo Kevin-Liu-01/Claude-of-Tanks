@@ -375,7 +375,7 @@ const collapsed: RegionalBuilder = (ctx) => {
     corrugatedSheet(sink, [ax, under(ax, az) + 0.02, az], [bx, under(bx, bz) + 0.02, bz], 1.6, { decor: true, exposed: true });
   }
   rng();
-  sink.revolve('straw', [0, 0, 0], 'y', heap, DOME_MIN_SEGMENTS, { decor: true, shadeAt: (p) => 0.62 + 0.38 * Math.min(1, Math.max(0, (p[1] + 0.1) / (moundTop + 0.2))) });
+  sink.revolve('straw', [0, 0, 0], 'y', heap, DOME_MIN_SEGMENTS, { decor: true, shadow: true, shadeAt: (p) => 0.62 + 0.38 * Math.min(1, Math.max(0, (p[1] + 0.1) / (moundTop + 0.2))) });
   sink.polygon('straw', Array.from({ length: DOME_MIN_SEGMENTS }, (_, k): Vec3 => [Math.cos(k * Math.PI * 2 / DOME_MIN_SEGMENTS) * (moundR + 0.06), -0.1, Math.sin(k * Math.PI * 2 / DOME_MIN_SEGMENTS) * (moundR + 0.06)]), { decor: true, shade: 0.5 });
   // (dome-detail-275; the work list: posts, a few sheets and a heap) the house's one corner still standing where the shell
   // spared it: three stilts to the floor's height with the bearers on their heads, the corner post broken off above, a

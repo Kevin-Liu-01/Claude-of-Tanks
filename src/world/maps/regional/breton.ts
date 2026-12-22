@@ -980,7 +980,7 @@ const farmhouse: RegionalBuilder = (ctx) => {
     const ox = W / 2 + wingL - 0.15 - 1.45, oz0 = wz + ww / 2 + 0.02, oz1 = oz0 + 1.85, ozc = (oz0 + oz1) / 2;
     sink.span('stone', ox - 1.0, -0.3, oz0, ox + 1.0, 0.95, oz1, { tint: [1.02, 1.0, 0.97] });
     sink.span('stone', ox - 1.06, 0.95, oz0, ox + 1.06, 1.08, oz1 + 0.06, { decor: true, tint: QUOIN_TINT });
-    smoothDome(sink, 'stone', ox, 1.08, ozc - 0.05, 0.86, { form: 'saucer', emit: { decor: true, tint: [0.62, 0.78, 0.46], shade: 0.9 } });
+    smoothDome(sink, 'stone', ox, 1.08, ozc - 0.05, 0.86, { form: 'saucer', emit: { decor: true, shadow: true, tint: [0.62, 0.78, 0.46], shade: 0.9 } });
     const of: Face = { origin: [ox, 0, oz1], u: [1, 0, 0], out: [0, 0, 1], width: 2.0 };
     faceBox(sink, 'structureMetal', of, 0, 0.62, 0.01, 0.5, 0.42, 0.02, { colour: rgb(0x2a2726), decor: true });
     reliefArch(sink, of, 0, 0.82, 0.38, 0.16, 0.16, 5, look);
@@ -1131,7 +1131,7 @@ const cannery: RegionalBuilder = (ctx) => {
     const hx = -(bw / 2 + 2.9), hz = bz1 - 1.3;
     if (hx - 1.3 > bb.minX) {
       sink.revolve('dark', [hx, -0.05, hz], 'y', smoothProfile([[0, 1.3], [0.25, 1.1], [0.6, 0.62], [0.85, 0.12], [0.88, 0]], 3), DOME_MIN_SEGMENTS,
-        { decor: true, shade: 0.75 });
+        { decor: true, shadow: true, shade: 0.75 });
     }
     const yx = W / 2 + 1.1;
     if (yx + 2.0 < bb.maxX + 0.3) {

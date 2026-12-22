@@ -18,6 +18,8 @@
 //      domes.ts's floors (PartSink.revolve, so laws 1 and 2 watch it), and a polygonal one (a pyramid, an octagonal spire
 //      or baniak over a polygonal body) keeps its faces. Synthetic: a twelve-sided onion through the kit is a smooth
 //      revolve at the floors, an eight-sided one is not.
+//   5. (dome-detail-286, Main's phone shadow fix) a phone casts no kit trim (props.ts mergeMaterialBuckets, phoneTrim), so a
+//      dome, bulb or round roof drawn as dressing carries EmitOptions.shadow and keeps its outline's shadow there.
 import assert from 'node:assert/strict';
 import { ARCHITECTURE_STYLES, buildRegionalParts } from './index.ts';
 import { PartSink, streamFrom } from './geometry.ts';
@@ -69,24 +71,45 @@ function frustumDomes(list) {
   return out;
 }
 
+/** An upright revolve that closes over its axis like a dome, 0.8 m or wider: its widest radius and rows up the closing. */
+function domeShape(c) {
+  if (c.name !== 'revolve' || c.a[2] !== 'y') return null;
+  const profile = c.a[3];
+  const rMax = Math.max(...profile.map((p) => p[1]));
+  if (rMax < MIN_R) return null;
+  // the closing: from the last row still at 0.9 of the widest radius to the first row under 0.35 of it, measured in
+  // rows and rise (a drum's flat lid or a ring's step closes with no rise: not a dome)
+  const iMax = profile.findLastIndex((p, i) => p[1] >= 0.9 * rMax && profile.slice(0, i + 1).some((q) => q[1] === rMax));
+  const iHead = profile.findIndex((p, i) => i > iMax && p[1] < 0.35 * rMax);
+  // (a shaft tapering to a flat lid reaches its axis through the lid: not a dome)
+  if (iHead < 0 || profile[iHead][0] - profile[iMax][0] < 0.3 * rMax || Math.abs(profile[iHead][0] - profile[iHead - 1][0]) < 1e-6) return null;
+  const rows = profile.slice(iMax, iHead + 1).filter((p, i, arr) => i === 0 || Math.abs(p[0] - arr[i - 1][0]) > 1e-6).length - 1;
+  // a straight cone (one band: a spire, a tank's roof, a lantern's cap) is not a dome
+  return rows < 2 ? null : { rMax, rows };
+}
+
 /** Law 2: dome-like upright revolves below the segment and ring floors. */
 function coarseRevolves(list) {
   const out = [];
   for (const c of list) {
-    if (c.name !== 'revolve' || c.a[2] !== 'y') continue;
-    const profile = c.a[3], segments = c.a[4];
-    const rMax = Math.max(...profile.map((p) => p[1]));
-    if (rMax < MIN_R) continue;
-    // the closing: from the last row still at 0.9 of the widest radius to the first row under 0.35 of it, measured in
-    // rows and rise (a drum's flat lid or a ring's step closes with no rise: not a dome)
-    const iMax = profile.findLastIndex((p, i) => p[1] >= 0.9 * rMax && profile.slice(0, i + 1).some((q) => q[1] === rMax));
-    const iHead = profile.findIndex((p, i) => i > iMax && p[1] < 0.35 * rMax);
-    // (a shaft tapering to a flat lid reaches its axis through the lid: not a dome)
-    if (iHead < 0 || profile[iHead][0] - profile[iMax][0] < 0.3 * rMax || Math.abs(profile[iHead][0] - profile[iHead - 1][0]) < 1e-6) continue;
-    const rows = profile.slice(iMax, iHead + 1).filter((p, i, arr) => i === 0 || Math.abs(p[0] - arr[i - 1][0]) > 1e-6).length - 1;
-    // a straight cone (one band: a spire, a tank's roof, a lantern's cap) is not a dome
-    if (rows < 2) continue;
-    if (segments < DOME_MIN_SEGMENTS || rows < 5) out.push(`${segments} segments x ${rows} rows, r ${rMax.toFixed(2)} m at ${where(c)}`);
+    const dome = domeShape(c), segments = c.a[4];
+    if (dome && (segments < DOME_MIN_SEGMENTS || dome.rows < 5)) out.push(`${segments} segments x ${dome.rows} rows, r ${dome.rMax.toFixed(2)} m at ${where(c)}`);
+  }
+  return out;
+}
+
+/**
+ * Law 5 (dome-detail-286, Main's phone shadow fix): a phone's kit trim (dressing that casts no shadow of its own) casts
+ * none (props.ts mergeMaterialBuckets, phoneTrim), so a dome drawn as dressing (its collision a coarse core inside it)
+ * carries EmitOptions.shadow and keeps its outline's shadow; the joinery and metalwork buckets cast no dressing on any tier
+ */
+const RECEIVE_ONLY_BUCKETS = new Set(['structureWood', 'structureMetal']);
+function shadowlessDomes(list) {
+  const out = [];
+  for (const c of list) {
+    const opts = c.a[5] ?? {};
+    if (!opts.decor || opts.shadow || opts.fine || opts.noCast || RECEIVE_ONLY_BUCKETS.has(c.a[0]) || !domeShape(c)) continue;
+    out.push(`a dressing dome in ${c.a[0]} without shadow, r ${domeShape(c).rMax.toFixed(2)} m at ${where(c)}`);
   }
   return out;
 }
@@ -110,6 +133,14 @@ function coarseRevolves(list) {
   smoothDome(sink, 'plaster', 5, 0, 0, 1.2, { form: 'pointed', openTop: 0.3 });
   bulb(sink, 'roof', -5, 0, 0, [[0.4, 1.45, 1.2], [0.45, 1.2, 1.55], [0.5, 1.55, 1.62], [0.5, 1.62, 1.42], [0.45, 1.42, 0.95], [0.4, 0.95, 0.42]]);
   assert.deepEqual([...frustumDomes(calls), ...coarseRevolves(calls)], [], 'smoothDome and bulb pass both laws');
+  // 5: a dressing dome without its shadow is caught, with it (or in the joinery buckets) passes
+  calls = [];
+  smoothDome(sink, 'plaster2', 0, 0, 0, 2, { emit: { decor: true } });
+  assert.equal(shadowlessDomes(calls).length, 1, 'law 5 catches a dressing dome that a phone would not cast');
+  calls = [];
+  smoothDome(sink, 'plaster2', 0, 0, 0, 2, { emit: { decor: true, shadow: true } });
+  smoothDome(sink, 'structureMetal', 0, 0, 0, 2, { emit: { decor: true } });
+  assert.deepEqual(shadowlessDomes(calls), [], 'law 5 passes a casting dressing dome');
   // 4: the set pieces' kit turns a round onion smooth at the floors and leaves an octagonal one its faces
   const onion = [[1.0, 0], [1.16, 0.18], [1.26, 0.42], [1.22, 0.66], [1.06, 0.9], [0.8, 1.12], [0.5, 1.3], [0.24, 1.44], [0.1, 1.54], [0, 1.6]].map(([r, y]) => [r * 2, 10 + y * 2]);
   calls = [];
@@ -134,7 +165,7 @@ for (const style of ARCHITECTURE_STYLES) {
       calls = [];
       buildRegionalParts(style, { structureId: id, info: { w, d, h }, bounds: { minX: -w / 2, maxX: w / 2, minZ: -d / 2, maxZ: d / 2, maxY: h },
         wallBucket: 'stone', rng: streamFrom(seed), variant: streamFrom(seed * 7 + 3), mapId: 'selftest', snowCap: false, tier: 'desktop' }, streamFrom(seed + 1));
-      for (const f of [...frustumDomes(calls), ...coarseRevolves(calls)]) failures.push(`${style.id}/${id} (seed ${seed}): ${f}`);
+      for (const f of [...frustumDomes(calls), ...coarseRevolves(calls), ...shadowlessDomes(calls)]) failures.push(`${style.id}/${id} (seed ${seed}): ${f}`);
       calls = null;
       builds++;
     }
@@ -150,7 +181,7 @@ for (const kind of Object.keys(LANDMARK_BUILDERS).sort()) {
     calls = [];
     LANDMARK_BUILDERS[kind]({ kind, params: resolveLandmarkParams({ kind, x: 0, z: 0, params }), rng: streamFrom(11), variant: streamFrom(80),
       age: streamFrom(148), tier: 'desktop', groundFall: 0, brick: false, snowCap: false, mapId: 'selftest' });
-    for (const f of [...frustumDomes(calls), ...coarseRevolves(calls)]) pieceFailures.push(`${kind} ${JSON.stringify(params)}: ${f}`);
+    for (const f of [...frustumDomes(calls), ...coarseRevolves(calls), ...shadowlessDomes(calls)]) pieceFailures.push(`${kind} ${JSON.stringify(params)}: ${f}`);
     pieceDomes += calls.filter((c) => c.name === 'revolve' && c.a[4] >= DOME_MIN_SEGMENTS && c.site?.[1].startsWith('landmarks/')).length;
     calls = null;
     pieces++;
@@ -159,4 +190,4 @@ for (const kind of Object.keys(LANDMARK_BUILDERS).sort()) {
 assert.deepEqual([...new Set(pieceFailures)], [], 'no set piece builds a faceted round dome (landmarks/kit.ts revolve, domes.ts)');
 // (the watch reaches the set pieces: the church's domes, the marabout's qubba, the radome, the Cowper stoves and more)
 assert.ok(pieceDomes >= 40, `the set pieces' smooth domes are watched (${pieceDomes})`);
-console.log(`domeDetail.selftest: ${builds} kit builds and ${pieces} set-piece builds (${pieceDomes} smooth round heads), no frustum-stack dome and no dome under ${DOME_MIN_SEGMENTS} segments or five rows up its closing; the watch catches the old Chouf dome and the set pieces' kit turns a round onion smooth PASS`);
+console.log(`domeDetail.selftest: ${builds} kit builds and ${pieces} set-piece builds (${pieceDomes} smooth round heads), no frustum-stack dome and no dome under ${DOME_MIN_SEGMENTS} segments or five rows up its closing; no dressing dome without its shadow; the watch catches the old Chouf dome and the set pieces' kit turns a round onion smooth PASS`);

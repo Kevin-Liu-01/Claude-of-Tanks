@@ -12317,7 +12317,13 @@ function* propsBuildSteps(
       // (2026-10-10, the map-revival lane, the Tarkhan landing's trim) a piece tagged userData.receiveOnly (a mud wall's
       // apron on a map that opts in, fieldWallDressing.ts adobeApronCoarse) joins any bucket's non-casting mesh; nothing
       // else is tagged, so every other bucket merges as before
-      const groundOnly = (g: THREE.BufferGeometry) => g.userData.receiveOnly === true;
+      // (dome-detail-286, Main's phone shadow fix: Ruinspires' phone chase drew 160k more shadow triangles, the trim's)
+      // a phone's kit trim (regional dressing that casts no shadow of its own: cornices, string courses, bands) joins the
+      // receive-only instance of a bucket's batch, where the bucket has one (no draw more); the dressing that carries a
+      // building's outline (a dome's shell, a bulb, a cupola) is EmitOptions.shadow and keeps casting. A desktop's casters
+      // are unchanged
+      const phoneTrim = fine.length > 0 && !receiveOnly && mobileProps;
+      const groundOnly = (g: THREE.BufferGeometry) => g.userData.receiveOnly === true || (phoneTrim && castsNoShadow(g));
       const cast = receiveOnly ? all.filter((g) => !castsNoShadow(g)) : all.filter((g) => !culled(g, key) && !groundOnly(g));
       const coarse = receiveOnly ? all.filter((g) => castsNoShadow(g) && !culled(g, key)) : all.filter((g) => groundOnly(g) && !culled(g, key));
       const unlayered: Array<[THREE.BufferGeometry[], boolean, string]> = [[cast, true, '']];

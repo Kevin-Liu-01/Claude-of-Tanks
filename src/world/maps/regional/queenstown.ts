@@ -817,7 +817,7 @@ const powerHouse: RegionalBuilder = (ctx) => {
     for (let y = 0.85; y < 2.0; y += 0.45) sink.cylinder('structureMetal', [tx, y, tz], 'y', 0.05, 0.975, 16, { colour: RUST_DARK, decor: true }, 0.975, false);
     sink.pipe('structureMetal', [tx + 0.6, 1.7, tz + 0.7], [tx + 0.6, 1.7, -D / 2 + 0.02], 0.07, 6, { colour: BLACK, decor: true });
     // (dome-detail-275: the domeDetail law) the coal heap's mound turned smooth
-    sink.revolve('dark', [W / 2 - 2.5, -0.05, -D / 2 - 1.5], 'y', smoothProfile([[0, 1.45], [0.35, 1.15], [0.75, 0.6], [0.95, 0]], 3), DOME_MIN_SEGMENTS, { decor: true, shade: 0.55 });
+    sink.revolve('dark', [W / 2 - 2.5, -0.05, -D / 2 - 1.5], 'y', smoothProfile([[0, 1.45], [0.35, 1.15], [0.75, 0.6], [0.95, 0]], 3), DOME_MIN_SEGMENTS, { decor: true, shadow: true, shade: 0.55 });
   });
   return sink.finish();
 };
@@ -918,7 +918,7 @@ const engineShed: RegionalBuilder = (ctx) => {
       for (const [a, b, c, d] of [[cx0, cz0, cx1, cz0 + 0.24], [cx0, cz0, cx0 + 0.24, cz1], [cx1 - 0.24, cz0, cx1, cz1]] as const) {
         for (let y = 0; y < 1.2; y += 0.3) sink.span('structureWood', a, y, b, c, y + 0.27, d, { colour: shade(slp, 0.9 + (y % 0.6 < 0.3 ? 0 : 0.12)), decor: true });
       }
-      sink.revolve('dark', [(cx0 + cx1) / 2, 0, (cz0 + cz1) / 2 + 0.15], 'y', smoothProfile([[0, 1.25], [0.9, 1.0], [1.45, 0.45], [1.6, 0]], 3), DOME_MIN_SEGMENTS, { decor: true, shade: 0.5 });
+      sink.revolve('dark', [(cx0 + cx1) / 2, 0, (cz0 + cz1) / 2 + 0.15], 'y', smoothProfile([[0, 1.25], [0.9, 1.0], [1.45, 0.45], [1.6, 0]], 3), DOME_MIN_SEGMENTS, { decor: true, shadow: true, shade: 0.5 });
       sink.cylinder('structureWood', [cx0 + 0.12, 1.2, cz0 + 0.12], 'y', 3.4, 0.13, 8, { colour: TIMBER_GREY, decor: true });
       sink.member('structureMetal', [cx0 + 0.12, 4.3, cz0 + 0.12], [cx0 + 2.2, 4.0, cz0 + 1.6], 0.12, 0.12, [0, 1, 0], { colour: STEEL, decor: true, exposed: true }, 0);
       sink.member('structureMetal', [cx0 + 0.12, 2.6, cz0 + 0.12], [cx0 + 1.9, 3.95, cz0 + 1.39], 0.08, 0.08, [0, 1, 0], { colour: STEEL, decor: true, exposed: true }, 0);

@@ -200,7 +200,7 @@ function wallAnchor(sink: PartSink, face: Face, u: number, y: number, o = 0, pla
 
 /** A heap of coal tipped on the ground (dome-detail-275): a smooth mound of radius `r`, `h` high, its foot bedded. */
 function coalHeap(sink: PartSink, x: number, z: number, r: number, h: number, look: () => number): void {
-  sink.revolve('dark', [x, -0.05, z], 'y', smoothProfile([[0, r], [h * 0.3, r * 0.86], [h * 0.68, r * 0.5], [h, 0]], 3), DOME_MIN_SEGMENTS, { decor: true, shade: 0.42 + look() * 0.1 });
+  sink.revolve('dark', [x, -0.05, z], 'y', smoothProfile([[0, r], [h * 0.3, r * 0.86], [h * 0.68, r * 0.5], [h, 0]], 3), DOME_MIN_SEGMENTS, { decor: true, shadow: true, shade: 0.42 + look() * 0.1 });
 }
 
 /** The colliery cottage pair: two storeys of brick, two doors, a dormer each, a stack at each gable. */

@@ -512,7 +512,7 @@ function guldasta(sink: PartSink, x: number, z: number, r: number, floor: number
   const at = (y: number): number => r * (0.97 - 0.11 * Math.max(0, y - floor - 0.9) / (head - floor - 0.9));
   for (const y of [eave - 0.2, top - 0.04]) sink.cylinder('plaster', [x, y, z], 'y', 0.12, at(y) + 0.06, 8, { decor: true, shade: 0.95 }, at(y) + 0.06, false, ph);
   sink.cylinder('plaster', [x, head, z], 'y', 0.09, r * 0.86 + 0.08, 8, { decor: true }, r * 0.86 + 0.08, true, ph);
-  const crown = smallCupola(sink, x, head + 0.09, z, r * 0.9, { decor: true, tintAt });
+  const crown = smallCupola(sink, x, head + 0.09, z, r * 0.9, { decor: true, shadow: true, tintAt });
   sink.revolve('structureMetal', [x, crown - 0.03, z], 'y', [[0, 0.03], [0.1, 0.045], [0.18, 0.02], [0.34, 0]], 6, { decor: true, colour: GILT });
 }
 
@@ -785,7 +785,7 @@ const gola: RegionalBuilder = (ctx) => {
   roof.push([apexY - 0.2, 0.08]);
   const algae = look() * 6.28;
   sink.revolve('straw', [0, 0, 0], 'y', roof, N, {
-    decor: true,
+    decor: true, shadow: true,
     shadeAt: (p) => 0.78 + 0.22 * Math.min(1, Math.max(0, (p[1] - 2.4) / 1.2)),
     tintAt: (p) => {
       const g = Math.max(0, Math.cos(Math.atan2(p[2], p[0]) - algae)) ** 2 * (1 - Math.min(1, (p[1] - 2.4) / 1.6));
