@@ -1,4 +1,4 @@
-import { Vector3, type Camera, type Object3D, type PerspectiveCamera } from 'three';
+import { Vector3, type Object3D, type PerspectiveCamera } from 'three';
 import { foliageSeeThrough } from './foliageSeeThrough.ts';
 
 interface WorldFrameEntity {
@@ -21,7 +21,6 @@ interface WorldFrameTarget {
     cameraPosition: Vector3,
     cameraForward: Vector3,
     occlusionFocus: Vector3 | null,
-    viewCamera?: Camera | null,
   ): void;
 }
 
@@ -79,8 +78,7 @@ export function createWorldFramePresentationRuntime({
         occlusionFocus.y += (entity.spec?.dims?.heightM ?? 0) * 0.75;
         focus = occlusionFocus;
       }
-      // trees perf (2026-10-07): the camera itself, so the near tree pools cull to its view
-      world.update(dtSeconds, camera.position, forward, focus, camera);
+      world.update(dtSeconds, camera.position, forward, focus);
     },
   };
 }

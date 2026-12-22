@@ -15,6 +15,7 @@
 // Run alone under the capture lock (tools/capture-hold.mjs, FIFO; the run stops itself at 18 minutes):
 //   node tools/couch-panes.browser.mjs [--layouts=2,4] [--sides=teams] [--measure [--no-baseline]] [--frames=180]
 //     [--max-load=10] [--load-wait-min=0]
+//     [--view-gate] (every pane's scene pass judged by the occlusion oracle, tools/occlusion-census.mjs)
 //     [--preview=<root with dist>] [--port=5298] [--out=.qa-dev/couch-panes]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
@@ -23,6 +24,7 @@ import { resolve } from 'node:path';
 import puppeteer from 'puppeteer';
 import { createServer, preview } from 'vite';
 import { launchGuardedBrowser } from './browser-launch.mjs';
+import { OCCLUDER_NAMES, occlusionFrame, summarizeRows } from './occlusion-census.mjs';
 import { openCaptureHold } from './capture-hold.mjs';
 import { readinessExpression } from './game-readiness.mjs';
 import { installFramePassTimer, summarizePassFrames, projectFrameMs, proxyRatios, MID_RANGE_PROXIES } from './frame-pass-timer.mjs';
@@ -417,6 +419,17 @@ try {
         `${spot.leaks.length} leaks; ${spot.hiddenHereShownThere} hull-frames hidden in one pane and drawn in another`);
       check(`${count}: each pane's HUD spotting (minimap, markers) is its own seat's`, spot.hudMismatch.length === 0,
         `${spot.hudMismatch.length} mismatches`);
+    }
+
+    if (flag('view-gate')) {
+      report.step = `layout ${count}: view gate`;
+      await desktop.evaluate(() => { window.__VIEW_GATE = { hidden: [] }; });
+      let gated = 0, wrong = 0;
+      for (let k = 0; k < 24; k++) {
+        const sum = summarizeRows((await desktop.evaluate(occlusionFrame, { occluders: OCCLUDER_NAMES, plant: false, skip: k % count })).rows);
+        gated += sum.g; wrong += sum.bad;
+      }
+      check(`${count}: no pane leaves out a draw it shows (24 passes)`, wrong === 0 && gated > 0, `${gated} draws left out, ${wrong} wrong`);
     }
 
     if (measure) {

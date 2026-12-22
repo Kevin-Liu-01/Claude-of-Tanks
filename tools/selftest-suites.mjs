@@ -1382,6 +1382,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-10-16 (the perf lane): one material per program variant — live prototype twins, one uniform map
     'src/engine/programVariants.selftest.mjs',
     'src/engine/renderLayers.selftest.mjs',
+    // occlusion-cull-287: the colour pass's view gate — never a visible draw left out, the shadows and other cameras whole
+    'src/engine/viewGate.selftest.mjs',
     'src/engine/opaqueProgramOrder.selftest.mjs',
     // local-fps-266: a regional window's farther faces (its pane behind the frame, the dark behind the pane) layered behind
     'src/world/paneStack.selftest.mjs',
@@ -2108,8 +2110,6 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/world/oasisShoreline.selftest.mjs',
     'src/world/authoredLakeComposition.selftest.mjs',
     'src/world/treePoolCapacity.selftest.mjs',
-    // trees perf (2026-10-07): the near pools (the adopted ones over the line too) culled to the main camera's view and their shadows' reach
-    'src/world/treeViewCull.selftest.mjs',
     // the trees lane (2026-10-08, wave 260): a bush grown as its slot's leafy birch draws its leaves as the slot's trees do
     'src/world/leafyBush.selftest.mjs',
     'src/vehicles/vehicleNightLighting.selftest.mjs',

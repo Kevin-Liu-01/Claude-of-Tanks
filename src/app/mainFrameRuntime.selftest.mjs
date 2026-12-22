@@ -5,11 +5,14 @@ import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { createMainFrameRuntime } from './mainFrameRuntime.ts';
 import { createGarageFramePacer } from '../engine/garageFramePacer.ts';
 import { createLighting } from '../engine/lighting.ts';
+import { colourPass } from '../engine/colourPassGate.ts';
 import { CSMFrustum } from 'three/examples/jsm/csm/CSMFrustum.js';
 
+/** What each post render found the colour pass's gate to be: shut (null), or open over which vehicles. */
+const gateSeen = [];
 function createFixture({
   phase = 'garage', shotMode = false, studioActive = false, trace = null,
-  densityChanged = false, contextLost = false, useRealGaragePacer = false, modePreview = null, lighting: lightingPort = null,
+  covering = false, densityChanged = false, contextLost = false, useRealGaragePacer = false, modePreview = null, lighting: lightingPort = null,
 } = {}) {
   const calls = [];
   const frameRequests = [];
@@ -67,7 +70,7 @@ function createFixture({
       update: () => calls.push('hud:update'),
     },
     lighting,
-    post: { render: (dt, wallDt) => { calls.push('post'); postFrames.push({ dt, wallDt }); } },
+    post: { render: (dt, wallDt) => { calls.push('post'); gateSeen.push(colourPass.open ? colourPass.vehicles ?? 'no vehicles' : null); postFrames.push({ dt, wallDt }); } },
     showroom: {
       moving: false,
       update: () => calls.push('showroom'),
@@ -99,7 +102,7 @@ function createFixture({
         };
       },
     },
-    isBattleLoadCovering: () => false,
+    isBattleLoadCovering: () => covering,
     isPresentationRestoreCovering: () => presentationRestore.covering,
     isTransitionHoldingSceneForFadeIn: () => transition.holdingSceneForFadeIn,
     cameraInput: { autoAimPoint: null },
@@ -215,6 +218,25 @@ assert.deepEqual(shot.calls, [
     lighting.csm.remove();
     lighting.csm.dispose();
   }
+}
+
+// (occlusion-cull-287) the colour pass's gate stands open for a live battle frame's draws alone
+{
+  const seen = (options, setup) => {
+    const frame = createFixture(options);
+    frame.game.tanks = ['a tank'];
+    setup?.(frame);
+    gateSeen.length = 0;
+    frame.runtime.tick(1000);
+    assert.equal(gateSeen.length, 1, 'the frame drew');
+    assert.equal(colourPass.open, false, 'and the gate shut behind it');
+    return gateSeen[0];
+  };
+  assert.deepEqual(seen({ phase: 'battle' }), ['a tank'], 'a live battle frame');
+  assert.equal(seen({ phase: 'battle' }, (frame) => { frame.replay.active = true; }), null, 'never a killcam');
+  assert.equal(seen({ phase: 'battle', covering: true }), null, 'never under the battle load\'s cover: those frames warm');
+  assert.equal(seen({ phase: 'battle', shotMode: true }), null, 'never a shot frame');
+  assert.equal(seen({ phase: 'battle' }, (frame) => { frame.camera.userData.thermalFlight = true; }), 'no vehicles', 'a sensor view keeps every vehicle');
 }
 
 const studio = createFixture({ studioActive: true });

@@ -2,11 +2,11 @@
 // shift (cameraRig.ts applyLens writes camera.view) is an off-axis projection; a ray rebuilt from tan(fov / 2) and the
 // aspect alone missed it by 2 · shift · tan(fov / 2), and the aerial pass's contact shadows and the hull's ground
 // occlusion marched from the wrong place under the tank. Pins: the ray and its projection against three's own
-// unprojection, the cull frustum, and every rebuilt ray in the shaders carrying the shift.
+// unprojection, and every rebuilt ray in the shaders carrying the shift.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Frustum, Matrix4, PerspectiveCamera, Vector2, Vector3 } from 'three';
-import { lensCullProjection, readCameraLens } from './cameraLens.ts';
+import { PerspectiveCamera, Vector2, Vector3 } from 'three';
+import { readCameraLens } from './cameraLens.ts';
 
 /** As cameraRig.ts applyLens writes it: the whole view, its centre moved by `shift` of the height. */
 function lensCamera(width, height, shift, fov = 60) {
@@ -50,31 +50,7 @@ for (const [w, h, s] of [[1280, 720, 0.115], [1920, 1080, 0.05], [390, 844, 0.09
   }
 }
 
-// 3. the near trees' cull frustum (vegetation.ts updateNearViewCull) holds every ray of the shifted picture; a centred
-// one, widened the same 4°, left the bottom of the framed picture out
-{
-  const pad = 4 * Math.PI / 180;
-  const inside = (projection, ray) => new Frustum().setFromProjectionMatrix(projection).containsPoint(ray.clone().multiplyScalar(12));
-  for (const [w, h, s] of [[1280, 720, 0.115], [844, 390, 0.141], [820, 1180, 0.34]]) {
-    const camera = lensCamera(w, h, s);
-    readCameraLens(camera, tan, shift);
-    const cull = lensCullProjection(new Matrix4(), tan, shift, pad, 0.5, 4000);
-    const centred = lensCullProjection(new Matrix4(), tan, new Vector2(), pad, 0.5, 4000);
-    for (const [x, y] of NDC) {
-      const ray = truth(camera, 0.999 * x, 0.999 * y);
-      assert.ok(inside(cull, ray), `${w}x${h}: the cull holds the ray through (${x}, ${y})`);
-    }
-    assert.ok(!inside(centred, truth(camera, 0, -0.999)), `${w}x${h}: a centred cull drops the picture's bottom edge`);
-  }
-  // centred, it is the symmetric frustum the cull built before, to the bit
-  const camera = lensCamera(1280, 720, 0);
-  readCameraLens(camera, tan, shift);
-  const wv = Math.tan(Math.min(1.5, Math.atan(tan.y) + pad)), wh = Math.tan(Math.min(1.5, Math.atan(tan.x) + pad));
-  const before = new Matrix4().makePerspective(-0.5 * wh, 0.5 * wh, 0.5 * wv, -0.5 * wv, 0.5, 4000);
-  assert.deepEqual(lensCullProjection(new Matrix4(), tan, shift, pad, 0.5, 4000).elements, before.elements, 'a centred lens culls as before');
-}
-
-// 4. every pass that rebuilds a ray carries the shift; none rebuilds one from the fov
+// 3. every pass that rebuilds a ray carries the shift; none rebuilds one from the fov
 {
   const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
   const post = read('./post.ts');
@@ -90,8 +66,6 @@ for (const [w, h, s] of [[1280, 720, 0.115], [1920, 1080, 0.05], [390, 844, 0.09
   assert.match(clouds, /vec2 ndc = \( vec2\( dot\( d, right \), dot\( d, up \) \) \/ max\( z, 1e-4 \) - shift \) \/ tanv;/, 'its reprojection');
   assert.match(clouds, /\/ fz - uDepthShift \) \/ uDepthTan;/, 'its scene depth lookup');
   assert.match(read('./volumetricClouds.ts'), /readCameraLens\(camera, C\.tan, C\.shift\);/, 'the clouds\' lens from the projection');
-  assert.match(read('../world/vegetation.ts'), /lensCullProjection\(_cullProj, _cullLensTan, _cullLensShift, NEAR_CULL_TURN_RAD, near, far\);/,
-    'the near trees\' cull');
   for (const [path, source] of [['post.ts', post], ['contactShadows.ts', read('./contactShadows.ts')], ['cloudShaders.ts', clouds]]) {
     for (const line of source.split('\n').filter((l) => /uCamUp \* .*uTan\b|uCamUp \* ndc|uCamTan\b.*\*/.test(l))) {
       assert.match(line, /Shift|uCamShift|ndc\.y/, `${path}: a rebuilt ray without the shift: ${line.trim()}`);
@@ -99,4 +73,4 @@ for (const [w, h, s] of [[1280, 720, 0.115], [1920, 1080, 0.05], [390, 844, 0.09
   }
 }
 
-console.log('cameraLens.selftest: the shifted lens\'s rays, their projection and the near cull match three\'s projection; every pass reads it');
+console.log('cameraLens.selftest: the shifted lens\'s rays, and their projection match three\'s projection; every pass reads it');

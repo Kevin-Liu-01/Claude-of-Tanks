@@ -199,10 +199,11 @@ function createMount(tankRoot:THREE.Object3D,spec:MissionCarrierSpec,kind:'drone
     mountDetail=detail;mountLease=full;
   }
   parent.add(root);
+  tankRoot.userData.viewKeep=true; // a flag waves and a drone lands well over the hull: engine/viewGate.ts keeps the carrier
   let disposed=false;
   const result:MissionVisual={root,drone,kind,flag,cradles:holdDowns?[near,far,holdDowns]:[near,far],detail:mountDetail,lease:mountLease,arriveT:-1,ready:null,returned:false,
     holdDowns,holdPivots:holdDowns?missionHoldDownPivots(seat):undefined,hold:0,holdPosed:-1,
-    dispose(){if(disposed)return;disposed=true;root.removeFromParent();nearShared.release();farShared.release();holdDowns?.dispose();holdShared?.release();releaseCradleMaterials();for(const lease of leases)lease.release();flag?.dispose();mounts.delete(tankRoot);tankRoot.removeEventListener('removed',result.dispose);}};
+    dispose(){if(disposed)return;disposed=true;root.removeFromParent();nearShared.release();farShared.release();holdDowns?.dispose();holdShared?.release();releaseCradleMaterials();for(const lease of leases)lease.release();flag?.dispose();mounts.delete(tankRoot);delete tankRoot.userData.viewKeep;tankRoot.removeEventListener('removed',result.dispose);}};
   poseHoldDowns(result);
   tankRoot.addEventListener('removed',result.dispose);return result;
 }

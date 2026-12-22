@@ -1,6 +1,7 @@
 import type { RuntimeValue } from '../runtimeTypes.ts';
 import { getScopeVision, aerialVisionCode } from '../engine/aerialVision.ts';
 import { createThermalVehicles } from '../engine/thermalVehicles.ts';
+import { colourPass } from '../engine/colourPassGate.ts';
 import { FogExp2, Vector3, type PerspectiveCamera, type Scene } from 'three';
 
 import type { ListenerPoseRuntime } from '../audio/listenerPoseRuntime.ts';
@@ -219,7 +220,7 @@ export function createMainFrameRuntime({
     world: MainWorld | null,
   ): void => {
     camera.getWorldDirection(forward);
-    world?.update(0, camera.position, forward, null, camera);
+    world?.update(0, camera.position, forward, null);
     sniperFill.update();
     fx?.update(dtSeconds, game.shells, camera, resolveFxSubject);
     updateNightLighting?.();
@@ -346,10 +347,14 @@ export function createMainFrameRuntime({
     camera.userData.sensorVision=vision;
     thermalVehicles.begin(game.tanks,(vision===1||vision===2),game.player?.team,frame.inBattle?game.timeS:undefined);
     if (frame.inBattle) destinationWarm?.update();
+    // (occlusion-cull-287) a live battle frame leaves out the draws that cannot reach the screen; a sensor view swaps the
+    // vehicles' materials, so it keeps every vehicle
+    colourPass.open = frame.inBattle && !frame.killcamActive && !isBattleLoadCovering();
+    colourPass.vehicles = vision === 0 ? game.tanks : null;
     try {
       if (!(frame.inBattle && !frame.killcamActive && renderViews?.(dtSeconds, frameWallDtSeconds))) post.render(dtSeconds, frameWallDtSeconds);
     }
-    finally { thermalVehicles.end(); }
+    finally { colourPass.open = false; thermalVehicles.end(); }
     const frameFinishedAt = profileGarageReturn ? performance.now() : 0;
     if (game.phase === 'garage') clearGaragePresentationDirty();
     if (frame.inBattle) battleEntryLifecycle.noteBattleFrame();

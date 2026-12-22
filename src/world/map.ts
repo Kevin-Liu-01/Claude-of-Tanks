@@ -53,6 +53,9 @@ import { disposeObject3DResources } from '../engine/resourceLifetime.ts';
 import { loadEarthLand, skyDrawsEarth } from '../engine/earthLandAccess.ts';
 import type { StructureGroundOcclusionHandle } from '../engine/structureGroundOcclusion.ts';
 import { createStructureGroundOcclusion } from '../engine/structureGroundOcclusionRuntime.ts';
+import { colourPass } from '../engine/colourPassGate.ts';
+import { createViewGate } from '../engine/viewGate.ts';
+import type { SkylineChunk } from '../engine/terrainSkyline.ts';
 import { aureoleSunOf } from '../engine/structureAureoleBake.ts';
 import { startHorizonRingBuild } from './horizonRingPrefetch.ts';
 import { selectHinterland } from './hinterland/select.ts';
@@ -88,7 +91,7 @@ const DEFERRED_MEASURE_MS = 2;
 // reaches sourcedTextures.ts without this module, so it never carries the scheduler (driver-boundaries' pin)
 setPhotoLoadGate((start) => classFetch('decor', start));
 import { createDeformedHeightField, rubbleHeightFor, type TerrainDeformation } from '../sim/terrainDeformation.ts';
-import { installTerrainCraterMesh } from './terrainCraterMesh.ts';
+import { TERRAIN_CRATER_LATTICE, installTerrainCraterMesh } from './terrainCraterMesh.ts';
 import { mapCraterStamps, type MapCraterStamp } from './mapCraters.ts';
 import { createGroundCoverCraters, type GroundCoverStaticLift } from './groundCoverCraters.ts';
 
@@ -352,7 +355,6 @@ export interface WorldRuntime {
     cameraPosition: THREE.Vector3,
     cameraForward?: THREE.Vector3 | null,
     focusPosition?: THREE.Vector3 | null,
-    viewCamera?: THREE.Camera | null,
   ): void;
   warmTerrainLookahead(cameraPosition: THREE.Vector3, maxJobs?: number): number;
   /**
@@ -818,6 +820,8 @@ function* assembleWorldSteps(
   // static matrices.
   group.updateMatrixWorld(true);
   group.traverse((o) => { o.matrixAutoUpdate = false; });
+  const viewGate = createViewGate([props.group, vegetation.group], terrain.userData.terrainChunks
+    ? { chunks: terrain.userData.terrainChunks as SkylineChunk[], chunkSize: TERRAIN_CRATER_LATTICE.chunkSize } : null);
   // Object3D.updateMatrixWorld still recursively visits every descendant even
   // when matrixAutoUpdate is false. This world owns thousands of immutable
   // nodes; all legitimate motion is expressed through instance buffers,
@@ -1158,6 +1162,7 @@ function* assembleWorldSteps(
         if (engineCtx.scene.userData.structureGroundOcclusion === groundOcclusion) delete engineCtx.scene.userData.structureGroundOcclusion;
         groundOcclusion.dispose();
       }
+      if (colourPass.gate === viewGate) colourPass.gate = null;
       litter.dispose();
       tallGrass.dispose(); // round 73: the sward, its materials and the pressure field's targets
       trackMarks.dispose(); // item 45: the ruts' ring and material
@@ -1315,15 +1320,12 @@ function* assembleWorldSteps(
      *   scoped grass center-cone clear-out
      * @param {THREE.Vector3|null} [focusPos] chase-camera focus — non-null
      *   enables the tree occlusion fade along focus→camera
-     * @param {THREE.Camera|null} [viewCamera] trees perf (2026-10-07): the camera
-     *   this frame's main pass renders with — its view culls the near tree pools
      */
     update(
       dt: number,
       cameraPos: THREE.Vector3,
       cameraFwd: THREE.Vector3 | null = null,
       focusPos: THREE.Vector3 | null = null,
-      viewCamera: THREE.Camera | null = null,
     ) {
       // (rel259, the integrator on Blackglass: a capture that set the shot camera to a non-finite position made the grass
       // carpet's cell request throw "Invalid grass carpet cell" every frame, so no shot frame rendered) a camera that is not
@@ -1336,6 +1338,7 @@ function* assembleWorldSteps(
         return;
       }
       terrain.userData.updateLOD(cameraPos);
+      colourPass.gate = viewGate; // the world being updated is the one on screen
       // ground lane (crater-render-spec §C): the cover in a crater's reach, after the terrain took the same stamps
       groundCoverCraters.sync(boundGroundOverlay);
       vegetation.followCraters?.(groundCoverCraters);
@@ -1347,7 +1350,7 @@ function* assembleWorldSteps(
       terrain.userData.updateWater?.(dt, waterAnchor.x, waterAnchor.z);
       // (260, the rooms census: the trees' first partition and the sward's cold fill were one 205 ms update of the opening
       // warm) the sward takes no candidates in the update that built the trees' whole partition; its cells resume the next
-      const partitioned = vegetation.update(dt, cameraPos, cameraFwd, focusPos, viewCamera);
+      const partitioned = vegetation.update(dt, cameraPos, cameraFwd, focusPos);
       bakePanorama(); // a no-op once baked
       litter.update(cameraPos);
       tallGrass.update(dt, cameraPos, focusPos, cameraFwd, !partitioned); // round 73: the sward's ring, wind and press

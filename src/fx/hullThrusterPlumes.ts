@@ -175,6 +175,7 @@ export function createHullThrusterPlumes(options: { onBurn?(id: string, phase: T
       slots.push({ group: slot, outer, core, arrow: null, intensity: 0 });
     }
     root.add(group);
+    root.userData.viewKeep = true; // a flame reaches hull lengths past what engine/viewGate.ts measured of the vehicle
     return {
       root, group, slots, com: null, last: { main: 0, lift: 0 }, ghost: null, emitAcc: 0, clockS: 0,
       drawn: { nozzle: 0, level: 0, lift: 0, flames: 0, ghost: false },

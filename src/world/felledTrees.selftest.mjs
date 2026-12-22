@@ -21,10 +21,10 @@ function world() {
   const record = setCircleShape({ min: [9.7, 2, -4.3], max: [10.3, 10, -3.7], crushable: true, crushed: false, treeIdx: 0, kind: 'tree' }, 10, -4, 0.3);
   const canopy = { x: 10, z: -4, r: 3, add: 0.08 }, bush = { x: 14, z: -4, r: 2, add: 0.35 };
   const writes = [];
-  const counts = { pose: 0, standing: 0 };
+  const counts = { pose: 0 };
   const felled = createFelledTrees({
     trees: [tree], records: [record], concealers: [canopy, bush], heightField: { getHeightAt: () => 2 },
-    write: (t) => writes.push(t.mat.clone()), poseChanged: () => { counts.pose++; }, standingChanged: () => { counts.standing++; },
+    write: (t) => writes.push(t.mat.clone()), poseChanged: () => { counts.pose++; },
   });
   return { placement, tree, record, canopy, bush, writes, counts, felled };
 }
@@ -94,7 +94,7 @@ function world() {
   assert.equal(late.felled.falling, 0, 'retired after one advance');
   assert.equal(late.writes.length, 1, 'one write of its pose');
   for (let k = 0; k < 16; k++) assert.ok(Math.abs(late.tree.mat.elements[k] - live.tree.mat.elements[k]) < 1e-9, 'the pose the live fall settles in');
-  assert.ok(late.counts.standing >= 1 && late.counts.pose >= 1, 'the near tier is told');
+  assert.ok(late.counts.pose >= 1, 'the near tier is told');
 }
 
 // ---- the headless authority's world fells the canopy with the trunk too (its crushObstacle; the authority's own

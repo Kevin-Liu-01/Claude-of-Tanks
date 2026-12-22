@@ -4,6 +4,7 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader.js';
 import { LATE_FX_LAYER } from '../fx/layers.ts';
+import { colourPass } from './colourPassGate.ts';
 
 /**
  * (2026-10-20, black-screen-228 round 2, D1) a resized target's depth texture takes the new size at once. Three sizes a
@@ -113,11 +114,13 @@ export class SceneAAPass extends RenderPass {
     const matrixEpoch = this.matrixFrameEpoch;
     const updatesMatrices = this.scene.matrixWorldAutoUpdate;
     this.matrixFrameReady = false;
+    const gate = colourPass.open ? colourPass.gate : null;
     renderer.autoClear = false;
     try {
       this.camera.layers.disable(LATE_FX_LAYER);
       renderer.setRenderTarget(this.sceneTarget);
       renderer.clear(renderer.autoClearColor, renderer.autoClearDepth, renderer.autoClearStencil);
+      gate?.before(renderer, this.camera, colourPass.vehicles);
       renderer.render(this.scene, this.camera);
       // Three updates the entire graph before layer filtering, including FX.
       // Aerial and GTAO do not mutate application transforms between draws.
@@ -134,6 +137,7 @@ export class SceneAAPass extends RenderPass {
         this.copyQuad.render(renderer);
       }
     } finally {
+      gate?.after();
       this.camera.layers.mask = oldLayerMask;
       renderer.autoClear = oldAutoClear;
     }

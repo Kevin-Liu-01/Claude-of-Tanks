@@ -182,7 +182,7 @@ assert.deepEqual(calls, ['reset', 'fencerail:settled:ram', 'pole:prop', 'run 1.6
     const tree = { x: 0, z: 10, mat: new THREE.Matrix4().makeTranslation(0, 0, 10), fallH: 8, fallR: 0.3 };
     const record = setCircleShape({ min: [-0.3, 0, 9.7], max: [0.3, 8, 10.3], crushable: true, treeIdx: 0, kind: 'tree' }, 0, 10, 0.3);
     const felled = createFelledTrees({ trees: [tree], records: [record], concealers: [], heightField: { getHeightAt: () => 0 },
-      write() {}, poseChanged() {}, standingChanged() {} });
+      write() {}, poseChanged() {} });
     return {
       tree, record, felled, sweeps: true, upright: pose(tree.mat),
       queryObstacles: createObstacleGrid([record]), crushables: [],
