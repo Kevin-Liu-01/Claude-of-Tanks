@@ -2022,6 +2022,9 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
   };
   // a nation's count changes its width (a search's "0", a filter's tally): the rail measures again where the flags moved
   const countryChipResize = typeof ResizeObserver === 'function' ? new ResizeObserver(queueCountryRailAffordances) : null;
+  // the row's own width moves too: the favourites chip and the count beside it come and go (its border box, since the end
+  // pad this sync writes changes the content box and would answer itself every frame)
+  countryChipResize?.observe(chipsEl, { box: 'border-box' });
   chipsEl.addEventListener('scroll', syncCountryRailAffordances, { passive: true });
   chipsEl.addEventListener('wheel', (event) => {
     // ctrl+wheel is a trackpad pinch: the app-wide pinch guard owns it, so the rail never scrolls on one
