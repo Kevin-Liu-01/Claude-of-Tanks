@@ -355,7 +355,6 @@ export interface WorldRuntime {
     cameraPosition: THREE.Vector3,
     cameraForward?: THREE.Vector3 | null,
     focusPosition?: THREE.Vector3 | null,
-    viewCamera?: THREE.Camera | null,
   ): void;
   warmTerrainLookahead(cameraPosition: THREE.Vector3, maxJobs?: number): number;
   /**
@@ -1321,15 +1320,12 @@ function* assembleWorldSteps(
      *   scoped grass center-cone clear-out
      * @param {THREE.Vector3|null} [focusPos] chase-camera focus — non-null
      *   enables the tree occlusion fade along focus→camera
-     * @param {THREE.Camera|null} [viewCamera] trees perf (2026-10-07): the camera
-     *   this frame's main pass renders with — its view culls the near tree pools
      */
     update(
       dt: number,
       cameraPos: THREE.Vector3,
       cameraFwd: THREE.Vector3 | null = null,
       focusPos: THREE.Vector3 | null = null,
-      viewCamera: THREE.Camera | null = null,
     ) {
       // (rel259, the integrator on Blackglass: a capture that set the shot camera to a non-finite position made the grass
       // carpet's cell request throw "Invalid grass carpet cell" every frame, so no shot frame rendered) a camera that is not
@@ -1354,7 +1350,7 @@ function* assembleWorldSteps(
       terrain.userData.updateWater?.(dt, waterAnchor.x, waterAnchor.z);
       // (260, the rooms census: the trees' first partition and the sward's cold fill were one 205 ms update of the opening
       // warm) the sward takes no candidates in the update that built the trees' whole partition; its cells resume the next
-      const partitioned = vegetation.update(dt, cameraPos, cameraFwd, focusPos, viewCamera);
+      const partitioned = vegetation.update(dt, cameraPos, cameraFwd, focusPos);
       bakePanorama(); // a no-op once baked
       litter.update(cameraPos);
       tallGrass.update(dt, cameraPos, focusPos, cameraFwd, !partitioned); // round 73: the sward's ring, wind and press

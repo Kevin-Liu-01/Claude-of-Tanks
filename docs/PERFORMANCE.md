@@ -869,63 +869,110 @@ cadence-only rules probe upward and are pushed back periodically; a 21 ms main t
 - Not measured here: a live-governor run with an emulated 4050 and Medium's cost — this machine's GPU timer cannot
   drive or judge them. A quiet machine or the target laptop is the remaining certification step.
 
-## Near tree pools culled to the view (2026-10-07)
+## View gate: what cannot reach the screen leaves the colour pass (2026-12-21, occlusion-cull-287)
 
-A near tree pool (one InstancedMesh per species variant: trunk, cards and the shadow-only crown proxy) holds every
-near tree around the camera and is never frustum-culled, so every near tree drew its wood and cards and cast its
-shadow wherever the camera looked. The whole-PR census put the vegetation at +0.67 to +0.78 M scene triangles a view
-on Verdant against main. `src/world/vegetation.ts` now keeps each pool's slots in two runs, the trees the main
-camera's view can reach first, and the main camera draws only that run:
+### The census
 
-- A tree is in the first run when its bounding sphere, or its shadow, meets the camera's frustum. The frustum is
-  widened by 4°, the spheres are padded by 4 m of movement and 2 m of sway, and the shadow is the sphere swept away
-  from the sun until its top lands (height / sin(elevation), 8 m of slope allowance, capped at twice the near reach).
-  A felled tree is always in the run.
-- The runs are re-sorted only when the camera turns or moves past those margins, its lens or the sun changes, a pool
-  is rebuilt, a tree is felled, righted or re-seated by a crater, or every 60 updates. A tree crosses between the runs
-  by a swap of two slots rewritten in place with ranged uploads (slot by slot below 24 swaps a pool, the span above).
-  The range objects are pooled, so a turning camera allocates nothing. The partition's add and remove keep the runs: a
-  tree joining in view enters the first run at once.
-- Every slot keeps its own tree's data whichever run it is in. Each pool mesh's `onBeforeRender` gives the culling
-  camera the run and any other camera (the minimap's capture, a warm render) the whole pool. A frame without a camera
-  (the battle warm, the Studio, the capture tools that call `world.update` with a position only) draws every near
-  tree. The shadow proxy draws the run in the cascades, so the r8 caster proxies compact from the same
-  light-extended set.
-- The adopted trees over the red line (`adoptOutlandTrees`, 2026-10-14) draw from their batch's own near pools; those
-  pools join the same cull. The near tier's caster profile (`updateNearTierShadowReach`) is still measured over every
-  near tree, culled or not, which is a superset of what the pools draw.
-- `world.update` and `vegetation.update` take the rendering camera as an optional fifth argument; the frame
-  presentation runtime and the shot frame pass it. The cull is opt-in (2026-10-23, below: `NEAR_VIEW_CULL_DEFAULT`
-  false): `?treeCull=1` turns it on for a page and `?treeCull=0` off, and `window.__TREE_DEBUG.noViewCull` false / true
-  does the same live; the frame-budget probe's `--toggle=tree-cull` flips the latter inside one page.
-  `src/world/treeViewCull.selftest.mjs` holds the slots exact, the runs conservative against the true frustum (the
-  sun low behind the camera included), the adopted batch culled at the line and the near partition unchanged.
+`tools/occlusion-census.mjs` is an oracle, not a culler. It submits a real battle frame's own colour-pass draws again,
+each inside an occlusion query, with the game's own programs, against three depth buffers: nothing at all, the terrain
+and the buildings, and everything. The battle runs 40 s before it freezes, and the cameras ride six tanks where the bots
+drove them (the game's chase, the same 25 m further on, the scope at zoom 4 down the gun), 18 poses a map. A planted cube
+under the ground must read hidden and one before the lens visible.
 
-Still-camera A/B, measured on the 2026-10-08 trees branch before the port to the current tree (1600×900, the cull on,
-off and on again in one JS task, TAA, GTAO and the static shadow cache off, every cascade redrawn, the terrain stream
-settled; bots hidden):
+Medians over the 18 poses, desktop High 1920x1080 (the phone tier reads within two points), shares of colour-pass draws:
 
-| map | pose | near trees drawn (on / off) | frame triangles on / off | draws on / off | px over 14 lum: on−off / on−on |
-|---|---|---|---|---|---|
-| Verdant | chase | 390 / 797 | 5.49 / 6.56 M | 584 / 584 | 0 / 0 |
-| Verdant | bird | 357 / 886 | 4.52 / 5.96 M | 415 / 444 | 0 / 0 (exact) |
-| Verdant | sun low behind the camera | 876 / 929 | 6.01 / 6.13 M | 426 / 427 | 192 / 410 |
-| Coastal | chase | 225 / 445 | 5.44 / 5.99 M | 555 / 555 | 427 / 617 |
-| Coastal | bird | 150 / 468 | 4.12 / 5.01 M | 401 / 413 | 0 / 0 (exact) |
-| Coastal | sun low behind the camera | 392 / 452 | 4.80 / 4.91 M | 359 / 359 | 339 / 698 |
+| map | mean draws | outside the view or under a pixel | hidden behind terrain or buildings | and its bounding box too |
+| --- | ---: | ---: | ---: | ---: |
+| Blackglass | 221 | 41.7 % | 5.6 % | 0.6 % |
+| Ruinspires | 251 | 21.6 % | 31.7 % | 11.7 % |
+| Monsoon | 288 | 24.1 % | 14.5 % | 5.0 % |
+| Verdant | 398 | 20.0 % | 13.0 % | 5.1 % |
+| Sirocco Wadi | 371 | 19.7 % | 13.1 % | 4.6 % |
 
-The on−off difference stays under the renderer's own on−on floor (clouds and particles); the diffs show nothing in
-the trees or their shadows. In the live frame (the same-page toggle, the static shadow cache on) the scene lost 17.6 %
-of its triangles at Verdant's chase and 23 % at its bird view, 11 % and 20 % on Coastal, with the main-thread time
-unchanged. The near radius held at 200 m: at the chase pose the cull saves what 130 m would (Verdant −17.2 % at 130 m,
-−17.6 % culled; Coastal −13.2 % and −11.3 %) with no visible change, and it draws no fewer pools there (each keeps a
-tree in view), so the census's +10 vegetation draws stay.
+The first column was the surprise: a quarter of the draws put nothing on the screen with nothing in front of them. They
+are map-wide instanced pools, whose one bounding sphere is always in view, and pools that opt out of culling because
+their instances move. The hidden share is uneven: usually a few per cent, over half in the heaviest frames (a scope
+looking at a hill brings every tank behind it to full detail: 771 draws, 554 of them hidden). Whole vehicles and the
+wreck hulks are most of what a bounding box can prove hidden.
 
-Open: the frame-budget probe's later cycles on that branch read the cull arm 1.6 to 1.7 ms slower in GPU time on
-Verdant while it drew 0.68 M fewer scene triangles. `?treeCullOrder=stable` (each pool's trees in their uncull'd
-order, the run first) and `?treeCullOrder=sorted` (the run front to back from the camera) are the diagnostic arms for
-whether the swaps' instance order costs the GPU; the default is the swaps. Re-measure GPU time on the current tree
-before relying on the triangle saving: until the `tree-cull` toggle's A/B says the GPU gains, the cull ships off.
+### The gate
+
+`src/engine/viewGate.ts` decides, `src/engine/colourPassGate.ts` is the slot in the entry chunk it is asked through:
+
+- **Pools.** An instanced pool (the destructibles, baked models and boulders of the props, the near trees) none of whose
+  instances meets the camera's frustum. Each instance's sphere follows its own matrix, so a toppled or broken instance
+  counts where it is. The pool is still submitted, one triangle an instance long. Taking the draw out altogether saved a
+  little more on the main thread, but at one Monsoon scope view it made the GPU's frame 0.6 to 0.8 ms longer, in three
+  runs of three, though the frame did strictly less; the same pools shortened in place read 0.6 ms shorter there. The rise
+  came with the missing calls, not with work. A shortened pool also keeps its uploads and its programs' first use where
+  they always were.
+- **Ground.** A vehicle, or a static hulk, wholly under the skyline of the drawn ground. `terrainSkyline.ts` reduces the
+  mounted terrain chunks' own vertices (their current LOD, craters included) to the lowest of each 2.7 m cell and its
+  neighbourhood, so it can only be lower than what is drawn, and walks from the eye to the vehicle in three strips. The
+  answer "hidden" is a proof: every sight line to the vehicle is under the drawn surface before it arrives.
+- **Never left out:** the player's own vehicle, a wreck in play, a vehicle with something moving hung on it
+  (`userData.viewKeep`: a mission mount, thruster flames), everything in a killcam, under the battle load's cover, in a
+  shot, a warm, the Studio or the minimap's capture. A sensor view keeps every vehicle.
+- **Shadows.** Three gathers the colour list, then draws the shadow maps, then the list. The gate hides an object just
+  before `renderer.render` and the shadow maps' render puts it back before any map walks the scene; the pools are shortened
+  only once the maps are drawn. Every caster casts and the static shadow cache's hash never sees a change.
+- Decided afresh for every scene pass from the camera about to draw it: no history, nothing to pop at a cut. No
+  allocation a frame. `?viewGate=0` or `__VIEW_GATE.off` draws everything.
+
+### Correctness
+
+`node tools/occlusion-census.mjs --gate --live-frames=120` judges the gate on the very pass it acted in: what it left out is
+put back, and every one of those draws must read hidden behind the full depth buffer. The live half is a running 14 v 14
+battle under a camera that cuts between tanks, turns at up to 220 degrees a second and zooms to 8x; the still half compares
+pixels. Six maps on desktop and three on the phone tier: 30,952 draws left out or shortened
+over 900 live frames and 3,968 over 117 still poses, none of them visible, and every pose's picture differs from the full one
+by no more pixels than the full one differs from itself. The same check with the ground read 6 m too high and the pools' bounds cut by 12 m reports 1,492 wrong draws in
+60 live frames and 318 in 13 poses.
+`tools/couch-panes.browser.mjs --view-gate` judges every pane of a split screen (2 and 4 panes, 48 passes, 269 draws, 0 wrong).
+`viewGate.selftest.mjs` holds the skyline against a dense fan of sight lines over random relief, LODs and craters, and fails
+when the ground is lifted; `mainFrameRuntime.selftest.mjs` holds when the gate may open at all.
+
+### Measured
+
+Production build, desktop High 1920x1080, 14 v 14, the GPU otherwise idle. One page a map (Monsoon, Sirocco, Ruinspires,
+Verdant), five views each: two tanks' chase and scope, and the overview. 32 half cycles of 40-frame blocks (off, pools,
+ground, both, off again), medians of the paired differences with bootstrap 95 % intervals. A gain counts when its whole
+interval clears zero and the lower bound of the null, the second untouched arm against the first. The rules were written
+before the runs (`RULES.md` in the lane's notes).
+
+| map, view | draws | part | draws out | main thread, ms | GPU, ms |
+| --- | ---: | --- | ---: | --- | --- |
+| Sirocco chase-1 | 457 | ground | 95 | **-1.07 [-1.16, -0.87]** | **-0.34 [-0.50, -0.21]** |
+| Sirocco scope-0 | 385 | ground | 75 | **-0.85 [-0.93, -0.60]** | 0.17 [0.02, 0.37] |
+| Sirocco chase-0 | 332 | ground | 19 | **-0.63 [-0.81, -0.48]** | -0.39 [-1.00, -0.20] |
+| Verdant chase-1 | 505 | pools | 0 | -0.09 [-0.29, 0.24] | **-1.03 [-1.59, -0.46]** |
+| Monsoon scope-0 | 381 | pools | 0 | 0.04 [-0.17, 0.16] | **-0.52 [-0.71, -0.19]** |
+| Verdant scope-1 (repeat) | 348 | pools | 0 | 0.00 [-0.06, 0.12] | **-0.40 [-0.52, -0.37]** |
+| Verdant scope-0 | 371 | pools | 0 | 0.11 [-0.02, 0.23] | **-0.37 [-0.50, -0.25]** |
+| Ruinspires chase-0 | 315 | both | 0 | -0.05 [-0.24, 0.08] | 0.31 [-0.43, 0.82] |
+
+Bold clears both bounds. So the ground half is worth up to a millisecond of main thread where a hill hides tanks, the pools
+half 0.4 to 1 ms of GPU where a view leaves much of the map behind it, and a chase through a flat town gets nothing it can
+measure. Over all twenty views the median is 0.0 ms of main thread and -0.3 ms of GPU. No view got slower past the null; one
+main-thread reading did at first (Verdant scope-1, +0.18 ms) and did not come back in a repeat of 48 half cycles. The
+frame-budget probe's own toggle (`--toggle=view-gate`, Verdant and Sirocco, chase, overview and 7 m/s, six pairs) moves no
+time past its spread, which is wider. The gate costs 46 us a frame alone in Node with 170 pools and 27 vehicles. The static
+shadow cache re-rendered as often with it as without (at 7 m/s, cascades in about 3,050 frames: Verdant 178 against 195,
+Sirocco 165 against 158).
+
+### Not built, and removed
+
+- **Buildings as occluders.** In a town they hide most of what is hidden: with perfect knowledge of the drawn buildings,
+  Ruinspires could leave out a further 37 draws a pose (15 %) over the terrain alone, Blackglass 9. A drawn facade has
+  doorways, arcades and breaches, and no data here proves a building opaque from every side, so it could hide a tank that
+  shows. It needs that proof baked per structure first (the drawn walls rasterised, dropped at the first breach).
+- **The vehicles' own hidden parts.** 29 of a pose's 114 vehicle draws are behind the vehicle's own plates (wheel arms, turret
+  seats, interior fills). Merging them (the draw-batching lane) removes them more cheaply than a test each.
+- **The near-tree view cull** (2026-10-07, `?treeCull=1`, off by default) is gone. It took 11 to 23 % of the scene's triangles.
+  Re-measured in its three orders: 0.3 to 0.6 ms of GPU at one wooded pose of three on Verdant, nothing readable on Coastal;
+  the old "1.6 ms slower" did not come back. But it reordered the instance streams the static shadow cache hashes, so a
+  driving camera re-rendered 60 to 70 % more cascades (192 to 329 in 3,040 frames). The gate's pools take the cheap part of
+  it: a pool with no tree in view runs no vertices, and nothing is rewritten.
 
 ## Far tree impostors: one pool (2026-11-13, world-pools-impostors-273)
 
@@ -1848,6 +1895,8 @@ regression record.
 - No display-rate hierarchy sync for a non-player actor wholly outside the
   presentation-camera guard band; re-entry must synchronize immediately.
 - No map-wide grass chunk may opt out of conservative frustum rejection.
+- No culling decision may touch what the static shadow cache hashes (visibility, layers, instance streams) while a shadow
+  map can read it, and none may hide an object on a test that can be wrong (`viewGate.ts`; `tools/occlusion-census.mjs --gate`).
 - No stable reticle Canvas2D repaint at the display refresh rate.
 - No `colorWrite: false` authored shadow proxy on the presentation-camera
   layer; route it through `markShadowOnly()` and preserve native shadow work.

@@ -1,5 +1,5 @@
 /**
- * cameraLens.ts — the gameplay camera's lens as a screen-space pass or a custom cull rebuilds it (battle-camera-264).
+ * cameraLens.ts — the gameplay camera's lens as a screen-space pass rebuilds it (battle-camera-264).
  *
  * The chase framing raises the picture with a lens shift (cameraRig.ts applyLens writes `camera.view`), an off-axis
  * projection: the frustum's centre no longer lies on the camera's forward axis. A pass that rebuilt a pixel's view ray
@@ -18,18 +18,4 @@ export function readCameraLens(camera: THREE.PerspectiveCamera, tan: THREE.Vecto
   const e = camera.projectionMatrix.elements;
   tan.set(1 / e[0], 1 / e[5]);
   shift.set(e[8] / e[0], e[9] / e[5]);
-}
-
-/**
- * A perspective projection over the lens's own frustum, each edge widened outward by `padRad` (at most 1.5 rad from
- * the axis): a cull frustum that holds every view ray of the shifted picture, as the centred one held the centred.
- */
-export function lensCullProjection(
-  out: THREE.Matrix4, tan: THREE.Vector2, shift: THREE.Vector2, padRad: number, near: number, far: number,
-): THREE.Matrix4 {
-  const right = Math.tan(Math.min(1.5, Math.atan(shift.x + tan.x) + padRad));
-  const left = Math.tan(Math.max(-1.5, Math.atan(shift.x - tan.x) - padRad));
-  const top = Math.tan(Math.min(1.5, Math.atan(shift.y + tan.y) + padRad));
-  const bottom = Math.tan(Math.max(-1.5, Math.atan(shift.y - tan.y) - padRad));
-  return out.makePerspective(near * left, near * right, near * top, near * bottom, near, far);
 }

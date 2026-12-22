@@ -220,7 +220,7 @@ export function createMainFrameRuntime({
     world: MainWorld | null,
   ): void => {
     camera.getWorldDirection(forward);
-    world?.update(0, camera.position, forward, null, camera);
+    world?.update(0, camera.position, forward, null);
     sniperFill.update();
     fx?.update(dtSeconds, game.shells, camera, resolveFxSubject);
     updateNightLighting?.();

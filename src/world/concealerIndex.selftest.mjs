@@ -100,7 +100,7 @@ const treeAt = (i) => [-600 + (i % 60) * 20, -600 + Math.floor(i / 60) * 24];
     concealers.push(new CountedDisc(x, z, 3, 0.08), new CountedDisc(x - 0.004, z + 0.004, 2.5, 0.08), new CountedDisc(x, z + 6, 2, 0.35));
   }
   const felled = createFelledTrees({ trees, records, concealers, heightField: { getHeightAt: () => 0 },
-    write() {}, poseChanged() {}, standingChanged() {} });
+    write() {}, poseChanged() {} });
   CountedDisc.reads = 0;
   let fell = 0;
   for (const record of records) if (felled.fell(record, 1, 0, true)) fell++;

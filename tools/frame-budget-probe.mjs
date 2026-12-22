@@ -260,9 +260,6 @@ const FRAME_PROBE_TOGGLES = Object.freeze({
   'far-earth-null': Object.freeze({
     on: `(() => { let n = 0; window.__DEBUG.scene.traverse((o) => { const a = o.userData && o.userData.panoAir; if (!a) return; a.nullControl = 1; n++; }); return { shells: n }; })()`,
     off: `(() => { let n = 0; window.__DEBUG.scene.traverse((o) => { const a = o.userData && o.userData.panoAir; if (!a) return; a.nullControl = 0; n++; }); return { shells: n }; })()` }),
-  // the trees lane (2026-10-07, the coordinator's vegetation perf step 0): the near tree pools culled to the main
-  // camera's view and their shadows' reach (vegetation.ts updateNearViewCull, opt-in since 2026-10-23); off draws every
-  // near tree. The A/B that decides the cull's default
   // ground-269 (2026-11-04): the ground-surface table's laws in the terrain splat (groundSurfaceShader.ts: the sward's mosaic,
   // the close stones, the town floor, the detail relief's cap); off zeroes their four vectors on every terrain program —
   // the legacy look on the same build — so the delta is the laws' whole cost
@@ -273,9 +270,6 @@ const FRAME_PROBE_TOGGLES = Object.freeze({
   'view-gate': Object.freeze({
     on: `(() => { const g = window.__VIEW_GATE = Object.assign(window.__VIEW_GATE || {}, { off: false }); return { ...g.stats }; })()`,
     off: `(() => { const g = window.__VIEW_GATE = Object.assign(window.__VIEW_GATE || {}, { off: true }); return { ...g.stats }; })()` }),
-  'tree-cull': Object.freeze({
-    on: `(() => { window.__TREE_DEBUG = Object.assign(window.__TREE_DEBUG || {}, { noViewCull: false }); return { noViewCull: false }; })()`,
-    off: `(() => { window.__TREE_DEBUG = Object.assign(window.__TREE_DEBUG || {}, { noViewCull: true }); return { noViewCull: true }; })()` }),
 });
 
 /** The in-page switch of the ground-surface table's laws (the ground-surfaces toggle): true restores every terrain

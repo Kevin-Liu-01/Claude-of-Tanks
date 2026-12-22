@@ -22,7 +22,7 @@ export function createStudioLeftWorld(extra = {}) {
   const tree = { x: 10, z: -4, mat: new THREE.Matrix4().makeTranslation(10, 0, -4), fallH: 8, fallR: 0.3 };
   const record = setCircleShape({ min: [9.7, 0, -4.3], max: [10.3, 8, -3.7], crushable: true, treeIdx: 0, kind: 'tree' }, 10, -4, 0.3);
   const felled = createFelledTrees({ trees: [tree], records: [record], concealers: [], heightField: flat,
-    write() {}, poseChanged() {}, standingChanged() {} });
+    write() {}, poseChanged() {} });
   const world = {
     sweeps: true,
     update: (dt) => felled.advance(dt, 'frame'),

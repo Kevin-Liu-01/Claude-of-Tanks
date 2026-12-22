@@ -126,7 +126,7 @@ const decals = new Function('THREE', 'mulberry32', 'treeRootDecalRadius', 'treeR
 const topple = (trees, treeObstacles, heightField) => {
   const felled = createFelledTrees({ trees, records: treeObstacles, concealers: [], heightField,
     write: (t) => { if (t.slot >= 0 || t.fslot >= 0) throw new Error('Unpartitioned tree must not upload'); },
-    poseChanged() {}, standingChanged() {} });
+    poseChanged() {} });
   return { crushTree: (ob, dx, dz) => felled.fell(ob, dx, dz), resetToppled: () => felled.restoreAll(),
     get treeCrushAnims() { return felled._falls; } };
 };

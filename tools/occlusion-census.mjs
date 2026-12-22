@@ -377,7 +377,6 @@ async function main() {
    * must read hidden in arm (a). --lift / --shrink break it on purpose, and the check must then fail. */
   const gate = process.argv.includes('--gate'), liveFrames = Number(arg('live-frames', 0));
   const breaks = { liftM: Number(arg('lift', 0)), shrinkM: Number(arg('shrink', 0)) };
-  const treeCull = process.argv.includes('--tree-cull'); // --free-cull --tree-cull: vegetation.ts's near-tree cull, off and on
   const kinds = arg('views', 'chase,drive,sniper').split(',');
   const occluders = arg('occluders', OCCLUDER_NAMES.join(',')).split(',');
   mkdirSync(out, { recursive: true });
@@ -443,11 +442,10 @@ async function main() {
         if (freeCull) {
           const threadMs = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'ThreadTime').value * 1000;
           record.free = { sets: {}, blocks: [] };
-          const order = treeCull ? ['off', 'cull', 'off2'] : gate ? ['off', 'pools', 'ground', 'both', 'off2'] : ['off', 'hidden', 'empty', 'off2'];
+          const order = gate ? ['off', 'pools', 'ground', 'both', 'off2'] : ['off', 'hidden', 'empty', 'off2'];
           if (spin && v.ride) { await page.evaluate(startLiveCamera); await page.evaluate(({ id, rate }) => { const S = window.__OC_LIVE; S.tank = window.__DEBUG.game.tanks.find((t) => String(t.id) === id); S.kind = 0; S.yaw = S.tank.state.yaw; S.spin = rate; }, { id: v.ride.id, rate: spin * Math.PI / 180 }); }
           for (let c = 0; c < cycles; c++) for (const arm of [...order, ...[...order].reverse()]) {
-            record.free.sets[arm] = treeCull ? await page.evaluate((a) => { window.__TREE_DEBUG = Object.assign(window.__TREE_DEBUG ?? {}, { noViewCull: a !== 'cull' }); return a; }, arm)
-              : gate ? await page.evaluate((a) => { Object.assign(window.__VIEW_GATE, { off: a.startsWith('off'), pools: a !== 'ground', ground: a !== 'pools' }); return a; }, arm)
+            record.free.sets[arm] = gate ? await page.evaluate((a) => { Object.assign(window.__VIEW_GATE, { off: a.startsWith('off'), pools: a !== 'ground', ground: a !== 'pools' }); return a; }, arm)
               : await page.evaluate(setFreeCull, arm);
             await sleep(settleMs);
             const t0 = await threadMs();

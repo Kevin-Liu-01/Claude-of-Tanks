@@ -54,8 +54,6 @@ export interface FelledTreesHost<T extends FellableTree> {
   write(tree: T): void;
   /** A fall's pose moved (the near tier's heights follow). */
   poseChanged(): void;
-  /** A tree went down or stood up (the near tier's cull follows). */
-  standingChanged(): void;
 }
 
 /** Who advances the falls: the frame's update, or an external timeline (the Studio's). */
@@ -103,7 +101,6 @@ export function createFelledTrees<T extends FellableTree>(host: FelledTreesHost<
     if (!t || t.crushed) return false;
     (t.uprightMat ??= new THREE.Matrix4()).copy(t.craterBase ?? t.mat);
     t.crushed = true;
-    host.standingChanged(); // trees perf: a falling tree draws from the next update wherever it stood (nearTreeInVolume)
     setCrushedRecords([record], [record], true);
     if (record.shape2) canopy.fellAt(record.shape2.cx, record.shape2.cz);
     setToppleAxis(_axis, dx, dz);
@@ -118,7 +115,6 @@ export function createFelledTrees<T extends FellableTree>(host: FelledTreesHost<
   function restoreAll(): void {
     host.poseChanged();
     anims.length = 0;
-    host.standingChanged(); // trees perf: the righted trees are culled again from the next update
     for (const record of host.records) {
       setCrushedRecords([record], [record], false);
       const t = host.trees[record.treeIdx];
