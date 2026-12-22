@@ -5,7 +5,7 @@
 // before boot, the pinned 14 v 14 roster, every bot frozen and hidden, the governor pinned at 1, the textures awaited), a
 // still pose, the terrain stream settled, then a Chrome trace (toplevel + devtools.timeline) over --frames frames: every
 // top-level task on the page's renderer main thread, its thread time (`tdur`, the thread clock) and wall time (`dur`).
-// A slot's statistic is the main thread's thread time per frame (the tasks' sum over the frames counted by rAF); the
+// A slot's statistic is the main thread's thread time per frame (the tasks' sum over the frames the game rendered); the
 // events carrying the most thread time are listed with it. One browser at a time; the capture FIFO for the whole run.
 //
 //   node tools/frame-thread-cpu.mjs --roots=<a>,<b>[,...] --labels=a,b[,...] [--queries=,propBatch=0] --maps=verdant
@@ -71,9 +71,15 @@ async function traceFrames(browser, page, n) {
   await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: {
     includedCategories: CATEGORIES, recordMode: 'recordContinuously' } });
   const draws = await page.evaluate((count) => new Promise((resolve) => {
-    const R = window.__DEBUG.renderer; const calls = [];
-    let left = count;
-    const tick = () => { calls.push(R.info.render.calls); if (--left > 0) requestAnimationFrame(tick); else resolve(calls); };
+    const D = window.__DEBUG; const calls = [];
+    // (draw-batching-287) a frame is one the game rendered: at 120 rAF ticks a second its 60 fps cap leaves every other tick
+    // empty, and a cost over ticks favoured whichever build was fast enough to skip more of them
+    let last = D.post.lastCompletedFrame?.serial ?? 0;
+    const tick = () => {
+      const done = D.post.lastCompletedFrame;
+      if (done && done.serial !== last) { last = done.serial; calls.push(done.calls); }
+      if (calls.length < count) requestAnimationFrame(tick); else resolve(calls);
+    };
     requestAnimationFrame(tick);
   }), n);
   await cdp.send('Tracing.end');

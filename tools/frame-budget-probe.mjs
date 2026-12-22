@@ -832,11 +832,11 @@ async function profileMainThread(page, seconds) {
   try {
     await cdp.send('Profiler.enable');
     await cdp.send('Profiler.setSamplingInterval', { interval: 200 });
-    await page.evaluate(() => { window.__FBP_PROFILE_FRAMES = 0; const tick = () => { window.__FBP_PROFILE_FRAMES++; window.__FBP_PROFILE_RAF = requestAnimationFrame(tick); }; window.__FBP_PROFILE_RAF = requestAnimationFrame(tick); });
+    await page.evaluate(() => { window.__FBP_PROFILE_FIRST = window.__DEBUG.post.lastCompletedFrame?.serial ?? 0; const tick = () => { window.__FBP_PROFILE_RAF = requestAnimationFrame(tick); }; window.__FBP_PROFILE_RAF = requestAnimationFrame(tick); });
     await cdp.send('Profiler.start');
     await sleep(seconds * 1000);
     const { profile } = await cdp.send('Profiler.stop');
-    const frames = await page.evaluate(() => { cancelAnimationFrame(window.__FBP_PROFILE_RAF); return window.__FBP_PROFILE_FRAMES; });
+    const frames = await page.evaluate(() => { cancelAnimationFrame(window.__FBP_PROFILE_RAF); return window.__DEBUG.post.lastCompletedFrame.serial - window.__FBP_PROFILE_FIRST; }); // (rendered frames, not rAF ticks)
     const byChunk = profileSelfByChunk(profile);
     const perFrame = (ms) => (frames ? +(ms / frames).toFixed(3) : null);
     const audio = byChunk.filter((c) => /audio|sound|voice|vehicleRig|weaponAudio|mixer|procedural|ambience|crewRadio|sfx/i.test(c.chunk));

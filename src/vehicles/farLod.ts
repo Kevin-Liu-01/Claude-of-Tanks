@@ -29,6 +29,13 @@ export const FAR_LOD_RETURN_M = 165;
  */
 export const GEAR_LOD_ENTER_M = 90;
 export const GEAR_LOD_RETURN_M = 81;
+/** (draw-batching-287) From here to the far LOD a vehicle draws the parts its own paint can express as one draw
+ * (nearHullDraw.ts): their detail, clustered at a quarter pixel where it takes over. */
+export const NEAR_HULL_ENTER_M = 30;
+export const NEAR_HULL_RETURN_M = 27;
+export const NEAR_HULL_CELL_M = 0.0083;
+/** A merged hull draw's build time a frame (ms), the far one's and the near one's: both build in live frames. */
+export const HULL_DRAW_BUILD_MS = 2;
 /** The layer the far LOD parks a vehicle's detailed draws on: no camera renders it. */
 export const FAR_LOD_PARKED_LAYER = 27;
 /** The far hull's clustering cell (m): a quarter of a pixel at FAR_LOD_ENTER_M on a 900-line, 55-degree view; a 9 cm cell
@@ -335,6 +342,18 @@ export function claimFarLodBuild(now: number): boolean {
 export function noteFarLodBuild(startedAt: number, endedAt: number): void {
   nextBuildAt = endedAt + Math.max(4, endedAt - startedAt);
 }
+
+let hullDrawBuilder: object | null = null;
+let hullDrawBuilderAt = 0;
+/** Whether `vehicle` may step a merged hull draw's build (its far one or its near one) this frame: one vehicle at a time, the
+ * claim lapsing when its holder has not stepped for a quarter of a second (it left the range, died or was disposed). */
+export function claimHullDrawBuild(vehicle: object, now: number): boolean {
+  if (hullDrawBuilder !== vehicle && hullDrawBuilder !== null && now - hullDrawBuilderAt < 250) return false;
+  hullDrawBuilder = vehicle;
+  hullDrawBuilderAt = now;
+  return true;
+}
+export function releaseHullDrawBuild(vehicle: object): void { if (hullDrawBuilder === vehicle) hullDrawBuilder = null; }
 
 /** Park `objects` (and every draw under them) on FAR_LOD_PARKED_LAYER, remembering each one's mask; returns the undo. */
 export function parkDraws(objects: readonly THREE.Object3D[]): () => void {

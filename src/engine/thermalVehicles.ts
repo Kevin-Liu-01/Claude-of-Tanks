@@ -1,6 +1,8 @@
 import {Matrix4,Mesh,MeshStandardMaterial,Vector4,type Material,type Object3D} from 'three';
 import {tagUnlitVehiclePixels} from './vehicleOcclusion.ts';
 import {lightTune} from './lightModelCore.ts';
+import {heatPartOf,installPieceFrames,pieceFramesOf,vehicleMeshRevision,type PieceFrames} from './pieceFrames.ts';
+export {heatPartOf};
 interface ThermalActor {
   id?:string;team?:string;networkVisible?:boolean;
   combat?:{destroyed?:boolean}|null;
@@ -64,20 +66,6 @@ export function gunHeatAt(heat:number,shotAtS:number,timeS:number):number{
   const age=timeS-shotAtS;
   return age>=0?heat*Math.exp(-age/GUN_COOL_S):0;
 }
-/** A mesh's part in the heat map: 0 the hull and turret, 1 the running gear, 2 the gun (its recoiling barrel). */
-const GEAR_NAME=/gear|track|wheel|sprocket|idler|roller|bogie|suspension|tire|tyre/i;
-/** the hull's own plates over the running gear (track guards, fenders, skirts) and the fittings stowed on it */
-const HULL_OVER_GEAR=/guard|fender|skirt|mudflap/i;
-export function heatPartOf(mesh:Object3D,root:Object3D):number{
-  let gear=false,hull=false;
-  for(let o:Object3D|null=mesh;o&&o!==root;o=o.parent){
-    const n=o.name||'';
-    if(n==='rig_gun'||n==='rig_recoil'||n==='rig_muzzle')return 2;
-    if(n==='rig_turret'||n.startsWith('fitting')||HULL_OVER_GEAR.test(n))hull=true;
-    if(GEAR_NAME.test(n))gear=true;
-  }
-  return gear&&!hull?1:0;
-}
 const f=(v:number):string=>v.toFixed(3);
 const HEAT_VERTEX_PARS=`uniform mat4 uHeatInv;
 uniform vec4 uHeatK;
@@ -125,7 +113,7 @@ interface HeatRecord {
   drive:number;clockS:number;lengthM:number;
 }
 /** The heat stand-ins' one program (every vehicle's and part's alike: only the uniforms differ). */
-function installHeatProgram(m:MeshStandardMaterial,rec:HeatRecord,part:number):void {
+function installHeatProgram(m:MeshStandardMaterial,rec:HeatRecord,part:number,pieces?:PieceFrames):void {
   const partU={value:part};
   m.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{uHeatInv:rec.inv,uHeatEng0:rec.eng0,uHeatEng1:rec.eng1,uHeatK:rec.k,uHeatPart:partU});
@@ -138,8 +126,13 @@ function installHeatProgram(m:MeshStandardMaterial,rec:HeatRecord,part:number):v
     // or the aerial pass's ground occlusion took a hot hull's running gear under the belly line for ground and
     // cooled it below a straight edge at the belly + 2 cm
     tagUnlitVehiclePixels(shader);
+    // (draw-batching-287) a merged hull draw: each piece in its owner's frame, with its own part's heat
+    if(pieces){
+      installPieceFrames(shader,pieces);
+      shader.fragmentShader=shader.fragmentShader.replace('uniform float uHeatPart;','flat varying float vPieceHeat;').replaceAll('uHeatPart','vPieceHeat');
+    }
   };
-  m.customProgramCacheKey=()=> 'thermal-vehicle-v3';
+  m.customProgramCacheKey=()=> pieces?'thermal-vehicle-v3|pieces':'thermal-vehicle-v3';
 }
 const HEAT_PART_NAMES=['hull','running gear','gun'] as const;
 /**
@@ -182,6 +175,7 @@ export function heatStandIn(source:MeshStandardMaterial,part:number):MeshStandar
  * spotting visibility. Never change a shared fleet material or reveal an actor. */
 export function createThermalVehicles(){
   const meshes=new WeakMap<Object3D,Mesh[]>();
+  const revisions=new WeakMap<Object3D,number>();
   const parts=new WeakMap<Object3D,Uint8Array>();
   let warmed = new WeakSet<Object3D>();
   const records=new WeakMap<Object3D,HeatRecord>();
@@ -207,22 +201,25 @@ export function createThermalVehicles(){
     }
     return rec;
   }
-  function variant(source:Material,rec:HeatRecord,part:number):Material {
+  function variant(source:Material,rec:HeatRecord,part:number,mesh:Object3D):Material {
     if(!(source instanceof MeshStandardMaterial)||!source.colorWrite)return source;
     let set=rec.materials.get(source);
     if(!set){set=[];rec.materials.set(source,set);}
     let m=set[part];
     if(!m){
       const own=heatStandIn(source,part);
-      installHeatProgram(own,rec,part); // each stand-in takes the heat program
+      installHeatProgram(own,rec,part,pieceFramesOf(mesh)); // each stand-in takes the heat program
       set[part]=m=own;
       source.addEventListener('dispose',()=>own.dispose());
     }
     return m;
   }
   function meshList(root:Object3D):Mesh[] {
-    let list=meshes.get(root);
+    // (draw-batching-287) listed again when the vehicle gains meshes: a far LOD built after the first listing drew cold
+    const revision=vehicleMeshRevision(root);
+    let list=revisions.get(root)===revision?meshes.get(root):undefined;
     if(!list){
+      revisions.set(root,revision);
       list=[];root.traverse(o=>{if(o instanceof Mesh)list!.push(o);});meshes.set(root,list);
       const kinds=new Uint8Array(list.length);
       for(let i=0;i<list.length;i++)kinds[i]=heatPartOf(list[i]!,root);
@@ -251,7 +248,7 @@ export function createThermalVehicles(){
     for(let i=0;i<list.length;i++) {
       const mesh=list[i]!;
       if(Array.isArray(mesh.material))continue;
-      const material=variant(mesh.material,rec,kinds[i]!);
+      const material=variant(mesh.material,rec,kinds[i]!,mesh);
       if(material===mesh.material)continue;
       changed.push(mesh);originals.push(mesh.material);mesh.material=material;
     }

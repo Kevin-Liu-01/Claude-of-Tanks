@@ -3,6 +3,7 @@
 // runs the same runtimes over the copy (createTankRuntimeSteps, createRunningGearRuntime).
 import * as THREE from 'three';
 import { articulatedShadowBatchSources, installArticulatedShadowBatch } from '../engine/articulatedShadowBatch.ts';
+import { copyNightEmissionBase } from '../engine/nightEmissionMaterial.ts';
 import { programVariantCopy, programVariantOrigin } from '../engine/programVariants.ts';
 import { mulberry32 } from './factoryGeometry.ts';
 import { acquireTankTextureLease, copyVehicleMaterial } from './materials.ts';
@@ -87,6 +88,7 @@ export function cloneTankVisual(source: TankVisual, engineContext: RuntimeValue,
         if (origin !== material) own = programVariantCopy(material, origin, copy.material(origin));
         else {
           own = copyVehicleMaterial(material);
+          copyNightEmissionBase(material, own);
           for (const [key, value] of Object.entries(own)) {
             const texture = value as THREE.Texture | null;
             if (texture?.isTexture && textures.has(texture)) (own as unknown as Record<string, unknown>)[key] = textures.get(texture);

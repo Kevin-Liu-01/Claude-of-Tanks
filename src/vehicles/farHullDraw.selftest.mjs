@@ -114,7 +114,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   assert.ok(maxPiece + 1 === info.hullDraw.carried, `${id}: one record row a carried piece (${maxPiece + 1} / ${info.hullDraw.carried})`);
   // a live edit is copied in: move one vertex of a carried live draw and the merged vertex follows
   {
-    const livePiece = farHullDrawOf(mesh).pieces.find((p) => p.live && !p.range && p.geometry.getAttribute('position').count > 3);
+    const livePiece = farHullDrawOf(mesh).pieces.find((p) => p.live && !p.range && !p.deforming && p.geometry.getAttribute('position').count > 3);
     const live = livePiece?.object;
     assert.ok(live, `${id}: a live piece to edit`);
     {
@@ -131,6 +131,25 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
       p.setX(0, was); p.needsUpdate = true;
       await settle(dual, state, 200, 1);
     }
+  }
+  // (draw-batching-287) a new pose of a deforming piece (a track band the gear left moved) is written into its own range
+  // of the draw: the same geometry, no rebuild, that range alone uploaded
+  {
+    const band = farHullDrawOf(mesh).pieces.find((p) => p.deforming);
+    assert.ok(band && /^gearTrackBand/.test(band.object.name), `${id}: the bands are carried as deforming pieces`);
+    const p = band.object.geometry.getAttribute('position'), held = mesh.geometry, before = farHullDrawOf(mesh).rebuilds;
+    const merged = held.getAttribute('position'), rows = held.getAttribute('farPiece'), row = farHullDrawOf(mesh).pieces.indexOf(band);
+    let first = 0; while (rows.getX(first) !== row) first++;
+    merged.clearUpdateRanges();
+    const was = p.getY(5);
+    p.setY(5, was + 0.05); p.needsUpdate = true;
+    const posed = new THREE.Vector3().fromBufferAttribute(p, 5).applyMatrix4(band.baked ? band.object.matrix : new THREE.Matrix4());
+    await settle(dual, state, 200, 1);
+    assert.ok(mesh.geometry === held && farHullDrawOf(mesh).rebuilds === before, `${id}: a band's pose rebuilds nothing`);
+    assert.ok(posed.distanceTo(new THREE.Vector3().fromBufferAttribute(merged, first + 5)) < 1e-6, `${id}: the pose is written vertex for vertex`);
+    assert.deepEqual(merged.updateRanges, [{ start: first * 3, count: p.count * 3 }], `${id}: and its range alone uploaded`);
+    p.setY(5, was); p.needsUpdate = true;
+    await settle(dual, state, 200, 1);
   }
   // (279) the copy holds only three's and the registration's defines: none of the carrier's switches, so its defines are
   // the carrier's less the switches (what the far draw deleted before), and no piece is left over a switch
@@ -225,6 +244,101 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   assert.ok(ended.has(current), `${id}: the vehicle's dispose ends the geometry its far hull draw holds then (a rebuilt one)`);
   assert.ok(ended.has(ownMaterial) && records.every((t) => ended.has(t)), `${id}: and the draw's material and records`);
   rows.push(`${id}: dispose ends the rebuilt far hull geometry`);
+}
+// (draw-batching-287) the near hull draw: from NEAR_HULL_ENTER_M to the far LOD the parts the hull's own paint can express
+// draw as one, each texture its own; the rest keep their draws; what it carries casts as before. Held here too: the views
+// that swap a merged draw's material (the thermal sight, a mode's skin) take its pieces' frames.
+{
+  const { NEAR_HULL_ENTER_M, NEAR_HULL_RETURN_M } = await import('./farLod.ts');
+  const { SHADOW_ONLY_LAYER } = await import('../engine/renderLayers.ts');
+  const { programVariantOrigin } = await import('../engine/programVariants.ts');
+  const { createThermalVehicles, heatPartOf } = await import('../engine/thermalVehicles.ts');
+  const { clearJuggernautVisual, syncTankEnergyVisual } = await import('../game/juggernautVisual.ts');
+  const { isImpactDecalSkin } = await import('../fx/impactDecals.ts');
+  const id = 't90m';
+  await betweenBuilds();
+  const state = createTankState(getSpec(id), new THREE.Vector3(0, 0, 0), 0), visual = build(id), root = visual.root;
+  new THREE.Group().add(root); // (the thermal sight heats a vehicle that stands in a scene)
+  const nearest = (d) => settle(visual, state, d, 1);
+  await nearest(10);
+  const detail = draws(visual, 10).length;
+  await nearest(NEAR_HULL_ENTER_M + 20);
+  await holdsWithin(async () => { await nearest(NEAR_HULL_ENTER_M + 20); return Boolean(root.userData.nearHullDraw); }, 30_000, { pollMs: 0 });
+  await nearest(NEAR_HULL_ENTER_M + 20);
+  const mesh = root.getObjectByName('nearHullDraw'), draw = farHullDrawOf(mesh);
+  assert.ok(mesh.visible && draws(visual, 50).includes(mesh), 'the near hull draw shows at 50 m');
+  const merged = draws(visual, 50).length;
+  assert.ok(merged <= detail * 0.65, `a third of the draws gone (${detail} -> ${merged})`);
+  const carrier = draw.pieces.map((p) => programVariantOrigin(p.material)).find((m) => m.map && m.isMeshPhysicalMaterial);
+  for (const { object, material } of draw.pieces) {
+    const m = programVariantOrigin(material);
+    for (const slot of ['map', 'normalMap', 'roughnessMap']) assert.ok(!m[slot] || m[slot] === carrier[slot], `${object.name}: its ${slot} is the carrier's own, never a mean`);
+    assert.ok(!m.metalnessMap && !m.userData.weaponWear, `${object.name}: no weapon finish`);
+    assert.equal(object.layers.mask, 1 << SHADOW_ONLY_LAYER, `${object.name}: off the camera's layer, still on the shadows'`);
+  }
+  assert.equal(mesh.castShadow, false, 'the parts cast, not the draw');
+  // the switch, and the band
+  const { setNearHullDrawEnabled } = await import('./farHullDraw.ts');
+  setNearHullDrawEnabled(false);
+  assert.ok(!mesh.visible && draws(visual, 50).length > merged, 'the switch gives every part its draw');
+  setNearHullDrawEnabled(true);
+  assert.equal(draws(visual, 50).length, merged);
+  // a mark still seats on a carried part, never on the merged draw
+  assert.equal(isImpactDecalSkin(root, mesh), false, 'no mark seats on the merged draw');
+  assert.equal(isImpactDecalSkin(root, draw.pieces[0].object), true, 'a carried part still takes one');
+  // the thermal sight: the draw's stand-in moves each piece by its owner and heats it by its own part
+  {
+    const heat = createThermalVehicles();
+    heat.begin([{ team: 'enemy', visual: { root }, combat: {} }], true, 'ally');
+    const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+    mesh.material.onBeforeCompile(shader, null);
+    assert.equal(mesh.material.customProgramCacheKey(), 'thermal-vehicle-v3|pieces');
+    assert.ok(/transformed = \( pieceFrame\(\) \* vec4\( transformed, 1\.0 \) \)\.xyz;/.test(shader.vertexShader)
+      && /objectNormal = mat3\( pieceFrame\(\) \) \* objectNormal;/.test(shader.vertexShader), 'the heat reads the pieces\' frames');
+    assert.ok(!/uHeatPart/.test(shader.fragmentShader) && /vPieceHeat > 1\.5/.test(shader.fragmentShader), 'and their own parts');
+    const records = shader.uniforms.uFarRecords.value.image.data;
+    draw.pieces.forEach((piece, row) => assert.equal(records[row * 24 + 7] >> 4, heatPartOf(piece.object, root), `${piece.object.name}: its heat part`));
+    assert.ok(draw.pieces.some((p) => heatPartOf(p.object, root) === 2), 'a gun piece among them');
+    heat.end();
+    // a draw built after the sight's first look is hot too
+    const late = createThermalVehicles(), actors = [{ team: 'enemy', visual: { root }, combat: {} }];
+    late.begin(actors, true, 'ally'); late.end();
+    visual.prepareFarLod();
+    await holdsWithin(async () => { await nearest(200); return Boolean(root.userData.farLod?.hullDraw); }, 30_000, { pollMs: 0 });
+    const far = root.getObjectByName('farLodHullDraw'), paint = far.material;
+    late.begin(actors, true, 'ally');
+    assert.ok(far.material !== paint, 'the far draw built since is listed');
+    late.end();
+    assert.ok(far.material === paint, 'and given its paint back');
+  }
+  await nearest(NEAR_HULL_ENTER_M + 20);
+  // a mode's skin over the draw writes its pattern in the pieces' frames
+  syncTankEnergyVisual(root, getSpec(id).dims, 1.12, 100, 100, 0);
+  {
+    const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader };
+    mesh.material.onBeforeCompile(shader, null);
+    assert.match(shader.vertexShader, /vJuggernautPosition = \(juggernautRootInverse \* farModel \* vec4\(transformed, 1\.0\)\)\.xyz;/);
+  }
+  clearJuggernautVisual(root);
+  // an edited part goes back to its own draw; nothing is rebuilt
+  const edited = draw.pieces[0].object, geometry = mesh.geometry;
+  edited.geometry.getAttribute('position').needsUpdate = true;
+  await nearest(NEAR_HULL_ENTER_M + 20);
+  assert.ok(draw.evicted === 1 && draw.rebuilds === 0 && mesh.geometry === geometry, 'an edit rebuilds nothing');
+  assert.equal(edited.layers.mask, 1, 'the edited part draws itself');
+  mesh.onBeforeRender(null, null, camera, mesh.geometry, mesh.material, null);
+  draw.pieces.forEach((piece, row) => assert.equal(draw.textures[0].image.data[row * 24 + 13], piece.object === edited ? 0 : piece.object.visible ? 1 : 0, `${piece.object.name}: shown once`));
+  // nearer, a wreck, an inspection view: every part its own
+  for (const [what, act] of [['nearer', () => nearest(NEAR_HULL_RETURN_M - 1)], ['no distance', () => nearest(undefined)],
+    ['far', () => nearest(200)], ['a wreck', async () => { visual.setDestroyed({ ageS: 30 }); await nearest(50); }]]) {
+    await nearest(NEAR_HULL_ENTER_M + 20);
+    assert.ok(mesh.visible);
+    await act();
+    assert.ok(!mesh.visible, `${what}: no near hull draw`);
+    if (what !== 'far') for (const { object } of draw.pieces) assert.notEqual(object.layers.mask, 1 << SHADOW_ONLY_LAYER, `${what}: ${object.name} is given back`);
+  }
+  visual.dispose();
+  rows.push(`near hull draw: ${id} ${detail} draws -> ${merged} at 50 m, ${draw.pieces.length} parts in one, thermal, skin and marks kept`);
 }
 // (279) a sampling-only switch was on these visuals' materials, and no piece was left over a define: the loose rule ran
 assert.ok(samplingSeen > 0, `a sampling-only switch was met (${samplingSeen} materials)`);
