@@ -22,6 +22,7 @@ import { captureEntityRow, captureMeta, createEraIndexer } from '../../server/ma
 import { applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe } from '../mp/host/migrationState.ts';
 import { ensureAuthorityFleet } from '../vehicles/authorityFleet.ts';
 import { SIM_DT } from '../sim/movement.ts';
+import { matchRulesetFor } from '../sim/matchRuleset.ts';
 
 let failures = 0;
 const ok = (cond, label) => { if (cond) console.log(`  ok  ${label}`); else { failures++; console.error(`FAIL  ${label}`); } };
@@ -41,7 +42,7 @@ const inputs = new Map();
 
 console.log('[1] the authority\'s revive hands the brain back');
 {
-  const actor = createMatchActor({ roomId: 'revive', mapId: 'verdant', mode: 'capture_the_flag', seed: 321, seats: [], world: flat(),
+  const actor = createMatchActor({ roomId: 'revive', mapId: 'verdant', ruleset: matchRulesetFor('capture_the_flag'), seed: 321, seats: [], world: flat(),
     bots: [
       { playerId: 'a1', name: 'A1', team: 'alpha', specId: 'm1a1_abrams_hc' },
       { playerId: 'a2', name: 'A2', team: 'alpha', specId: 't90am' },
@@ -80,7 +81,7 @@ console.log('[2] a migrated host hands each bot\'s brain the hull it restored');
   // more than BURST_RETREAT_WINDOW_S (4 s) before the keyframe, so its own brain reads neither as news
   const seats = [{ seat: 0, playerId: 'p1', name: 'P1', team: 'alpha', specId: 'leclerc_s2' }];
   const bots = [{ playerId: 'b1', name: 'B1', team: 'bravo', specId: 't90am' }, { playerId: 'b2', name: 'B2', team: 'alpha', specId: 't90am' }];
-  const make = (resume) => createMatchActor({ roomId: 'migrated-brains', mapId: 'verdant', seed: 41, seats, bots, world: flat(),
+  const make = (resume) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'migrated-brains', mapId: 'verdant', seed: 41, seats, bots, world: flat(),
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();

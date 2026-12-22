@@ -30,6 +30,7 @@ import {
 } from '../wire/index.ts';
 import { encodeSnapshotFrame } from '../wire/codec.ts';
 import { createBattlePresentation } from './index.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 // the two specs the seats drive (round 3 B17: the whole fleet's anatomy was most of this receipt's cost)
 await ensureAuthorityFleet(['m1a1_abrams_hc', 't90am']);
@@ -136,7 +137,7 @@ let farFalls = null;
 {
   let nowMs = 10_000;
   const actor = createMatchActor({
-    roomId: 'falls', mapId: 'verdant', seed: 7, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {},
+    ruleset: matchRulesetFor('standard'), roomId: 'falls', mapId: 'verdant', seed: 7, countdownS: 0, world: 'terrain', now: () => nowMs, schedule: () => () => {},
     seats: [
       { seat: 0, playerId: 'a1', name: 'A', team: 'alpha', specId: 'm1a1_abrams_hc' },
       { seat: 1, playerId: 'b1', name: 'B', team: 'bravo', specId: 't90am' },

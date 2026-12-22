@@ -21,7 +21,8 @@ interface ServiceRoomSeat {
 export interface ServiceRoomOptions {
   roomId?: string;
   mapId: string;
-  mode?: string;
+  /** The rules the room's match plays (its mode is the ruleset's; arch-33: never made up by the actor). */
+  ruleset: MatchActorOptions['ruleset'];
   seed?: number;
   seats: ServiceRoomSeat[];
   bots?: ActorBotSpec[];
@@ -88,7 +89,7 @@ export function createServiceRooms({
       });
       const room: ServiceRoom = { roomId, actor: null as unknown as MatchActor, seats, tokens: new Map(), claims: new Map() };
       room.actor = service.createActor({
-        roomId, mapId: options.mapId, mode: options.mode, seed: options.seed ?? 6000, seats, bots: options.bots,
+        roomId, mapId: options.mapId, ruleset: options.ruleset, seed: options.seed ?? 6000, seats, bots: options.bots,
         countdownS: options.countdownS, battleLimitS: options.battleLimitS, world: options.world,
         autoStart: options.autoStart, endedLingerTicks: options.endedLingerTicks,
         onVerdict: (verdict) => {

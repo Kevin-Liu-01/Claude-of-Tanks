@@ -563,7 +563,7 @@ export function createMatchHostCore({
     const resume = next.resume;
     const actorStarted = now();
     const created = createMatchActor({
-      roomId: next.roomId, mapId: next.mapId, mode: next.mode, seed: next.seed,
+      roomId: next.roomId, mapId: next.mapId, seed: next.seed,
       seats: next.seats.map((seat) => ({ ...seat })), bots: next.bots.map((bot) => ({ ...bot })),
       ruleset: hostRulesetFor(next.mode, next.arrangement, next.campaignOperationId),
       countdownS: next.countdownS, ...(next.battleLimitS != null ? { battleLimitS: next.battleLimitS } : {}),

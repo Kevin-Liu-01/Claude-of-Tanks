@@ -44,7 +44,7 @@ function authorityRun() {
     { seat: 0, playerId: 'caller', name: 'Caller', team: 'alpha', specId: 'm1a1_abrams_hc' },
     { seat: 1, playerId: 'gunner', name: 'Gunner', team: 'bravo', specId: 'm1a1_abrams_hc' },
   ];
-  const actor = createMatchActor({ roomId: 'air-crash-inside', mapId: 'verdant', mode: 'air_support', seed: 31, seats, bots: [],
+  const actor = createMatchActor({ roomId: 'air-crash-inside', mapId: 'verdant', seed: 31, seats, bots: [],
     ruleset: matchRulesetFor('air_support'), world: { mapId: 'verdant', heightField: firm, getObstacles: () => [] },
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: null });
   const sim = actor.authority;

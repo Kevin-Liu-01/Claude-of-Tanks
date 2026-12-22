@@ -20,7 +20,7 @@ import { stockCamoPatternIdFor } from '../../src/vehicles/camoPolicy.ts';
 import type {
   AuthoritativeEntity, AuthoritativeMatch, AuthoritativePlayerInput, AuthoritativePlayerRecord, AuthoritativeWorldCollision,
 } from '../../src/sim/authoritativeMatch.ts';
-import { endingHoldExpired, matchRulesetFor, terrainVariantFor, type MatchRuleset } from '../../src/sim/matchRuleset.ts';
+import { endingHoldExpired, terrainVariantFor, type MatchRuleset } from '../../src/sim/matchRuleset.ts';
 import { rulesetToWire } from '../../src/mp/rulesetWire.ts';
 import { normalizeGameMode, type GameModeId } from '../../src/sim/matchModes.ts';
 import { SIM_DT } from '../../src/sim/movement.ts';
@@ -143,11 +143,11 @@ export interface MatchActorResume {
 export interface MatchActorOptions {
   roomId: string;
   mapId: string;
-  mode?: string;
   seed: number;
   seats: ActorSeatSpec[];
   bots?: ActorBotSpec[];
-  ruleset?: MatchRuleset;
+  /** The rules played and their mode, required (arch-33): `hostRulesetFor(...)` from a host, else `matchRulesetFor(mode)`. */
+  ruleset: MatchRuleset;
   countdownS?: number;
   battleLimitS?: number;
   /**
@@ -532,8 +532,9 @@ export function createMatchActor(options: MatchActorOptions): MatchActor {
     throw new TypeError('resume battleId must be a u32');
   }
   const battleId = resume?.battleId ?? 0;
-  const mode: GameModeId = normalizeGameMode(options.mode ?? 'standard');
-  const ruleset = options.ruleset && options.ruleset.mode === mode ? options.ruleset : matchRulesetFor(mode);
+  if (Object.hasOwn(options, 'mode')) throw new TypeError('createMatchActor takes no mode: the mode is the ruleset\'s (pass ruleset: matchRulesetFor(mode))');
+  const { ruleset } = options, mode = ruleset?.mode as GameModeId; // (arch-33) the ruleset owns the mode; the actor makes up no rules
+  if (!ruleset || normalizeGameMode(mode) !== mode) throw new TypeError(`createMatchActor needs a ruleset for a known mode (${ruleset ? `mode ${String(mode)}` : 'none given'})`);
   const snapshotHz = options.snapshotHz ?? SNAPSHOT_HZ;
   if (!Number.isInteger(snapshotHz) || snapshotHz < 1 || snapshotHz > TICK_HZ || TICK_HZ % snapshotHz !== 0) {
     throw new TypeError(`snapshotHz must be an integer divisor of ${TICK_HZ} (${snapshotHz})`);

@@ -34,6 +34,7 @@ import { ENTITY_FLAGS, MESSAGE_TYPE, PROTOCOL_VERSION } from '../wire/constants.
 import { hullBodyMode, restoreHullBodyMode, setHullGrounded } from '../../sim/hullBodyMode.ts';
 import { applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe } from './migrationState.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const seats = [
   { seat: 0, playerId: 'flying', name: 'Flying', team: 'alpha', specId: 'leclerc_s2' },
@@ -41,7 +42,7 @@ const seats = [
 ];
 await ensureAuthorityFleet(seats.map((seat) => seat.specId));
 const world = () => ({ mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] });
-const make = (resume) => createMatchActor({ roomId: 'resume-body', mapId: 'verdant', seed: 41, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
+const make = (resume) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'resume-body', mapId: 'verdant', seed: 41, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 const inputs = new Map();
 
 const old = make(null), sim = old.authority;

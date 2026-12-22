@@ -32,7 +32,7 @@ function play(blowAgoS) {
   const pit = { x: -38, z: -152 };
   const groundAt = (x, z) => (Math.hypot(x - pit.x, z - pit.z) < 25 ? -40 : 0);
   const world = { mapId: 'verdant', heightField: { getHeightAt: groundAt, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] };
-  const actor = createMatchActor({ roomId: 'ringout-credit', mapId: 'verdant', mode: 'sword_tanks', seed: 7, seats, bots: [], world,
+  const actor = createMatchActor({ roomId: 'ringout-credit', mapId: 'verdant', ruleset: matchRulesetFor('sword_tanks'), seed: 7, seats, bots: [], world,
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {} });
   const sim = actor.authority;
   sim.onMatchReady();

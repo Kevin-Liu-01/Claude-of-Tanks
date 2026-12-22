@@ -34,7 +34,7 @@ const seats = [
 ];
 await ensureAuthorityFleet(seats.map((seat) => seat.specId));
 const world = () => ({ mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] });
-const make = (resume) => createMatchActor({ roomId: 'turbo-spin', mapId: 'verdant', mode: MODE, seed: 52, seats, bots: [], ruleset: RULES,
+const make = (resume) => createMatchActor({ roomId: 'turbo-spin', mapId: 'verdant', seed: 52, seats, bots: [], ruleset: RULES,
   world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 const control = () => ({ throttle: 0, steer: 0, fire: false, brake: false, aimYaw: 0, aimPitch: 0, shellSlot: 0, actionBits: 0 });
 const DT = 1 / 60;

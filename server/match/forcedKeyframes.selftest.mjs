@@ -10,6 +10,7 @@ import { createLoopbackLink } from './link.ts';
 import { KEYFRAME_INTERVAL_TICKS, keyframeSlotFor } from './publisher.ts';
 import { createMatchActor } from './matchActor.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 await ensureAuthorityFleet();
 
@@ -63,7 +64,7 @@ async function advance(actor, ticks) {
   }
 }
 
-const actor = createMatchActor({ roomId: 'forced-keyframes', mapId: 'verdant', seed: 23, seats, world: 'terrain', countdownS: 0, now, schedule });
+const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'forced-keyframes', mapId: 'verdant', seed: 23, seats, world: 'terrain', countdownS: 0, now, schedule });
 const honest = attachViewer(actor, 0, 'honest', 'alpha', 'all');
 const silent = attachViewer(actor, 1, 'silent', 'bravo', 'none');
 const retract = attachViewer(actor, 2, 'retract', 'bravo', 'retract');

@@ -7,6 +7,7 @@ import { ByteReader } from './bytes.ts';
 import { MAX_EVENT_JSON_BYTES, MESSAGE_TYPE, NO_TICK, PROTOCOL_VERSION } from './constants.ts';
 import { decodeMessage, encodeMessage } from './codec.ts';
 import { EVENT_PAYLOAD_KEYS, createEventPayloadCache, encodeEventPayload, eventPayloadJson, readEventPayload } from './eventPayload.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const roundTrip = (payload) => readEventPayload(new ByteReader(encodeEventPayload(payload)));
 const asJson = (payload) => JSON.parse(eventPayloadJson(payload));
@@ -73,7 +74,7 @@ const bots = [];
 for (const team of ['alpha', 'bravo']) for (let n = 0; n < 8; n++) bots.push({ playerId: `bot-${team}-${n}`, name: `B${n}`, team, specId: specs[n] });
 let nowMs = 0;
 const actor = createMatchActor({
-  roomId: 'event-payloads', mapId: 'verdant', seed: 77, countdownS: 0, world: 'dedicated', bots,
+  ruleset: matchRulesetFor('standard'), roomId: 'event-payloads', mapId: 'verdant', seed: 77, countdownS: 0, world: 'dedicated', bots,
   seats: [
     { seat: 0, playerId: 'watch', name: 'Watch', team: 'spectator', specId: '' },
     { seat: 1, playerId: 'gunner', name: 'Gunner', team: 'alpha', specId: specs[0] },

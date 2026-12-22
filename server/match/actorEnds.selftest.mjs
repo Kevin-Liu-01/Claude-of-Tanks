@@ -13,6 +13,7 @@ import { createInProcessMatchHost } from '../rooms/localRoomService.ts';
 import { decodeMessage, encodeMessage } from '../../src/mp/wire/codec.ts';
 import { MESSAGE_TYPE, PROTOCOL_VERSION } from '../../src/mp/wire/constants.ts';
 import { ensureAuthorityFleet } from '../../src/vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../src/sim/matchRuleset.ts';
 
 // alice and bob face each other 60 m apart: the authority's first spotting pass is an event batch for both
 const seats = [
@@ -43,7 +44,7 @@ const decodeHello = () => { const decoded = decodeMessage(hello); assert.ok(deco
 
 // ---- a WELCOME that cannot be sent detaches the seat
 {
-  const actor = createMatchActor({ roomId: 'welcome', mapId: 'verdant', seed: 1, seats, bots: [], world: 'terrain', countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {} });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'welcome', mapId: 'verdant', seed: 1, seats, bots: [], world: 'terrain', countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {} });
   const attached = actor.attach(link('closed', { closed: true }), decodeHello(), claimsFor('welcome', seats[0]));
   assert.equal(attached, false, 'the attach reports the failed WELCOME');
   assert.equal(actor.clientStats().length, 0, `the seat is not left seated (${actor.clientStats().map((entry) => entry.playerId).join(',')})`);
@@ -54,7 +55,7 @@ const decodeHello = () => { const decoded = decodeMessage(hello); assert.ok(deco
 // ---- a roster event raised inside a batch's send loop follows the batch, at its tick
 {
   let nowMs = 0;
-  const actor = createMatchActor({ roomId: 'roster', mapId: 'verdant', seed: 1, seats, bots: [], world: 'terrain', countdownS: 0, autoStart: false, now: () => nowMs, schedule: () => () => {} });
+  const actor = createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'roster', mapId: 'verdant', seed: 1, seats, bots: [], world: 'terrain', countdownS: 0, autoStart: false, now: () => nowMs, schedule: () => () => {} });
   const alice = link('alice');
   const bob = link('bob');
   // alice's channel dies under her first event batch; bob is attached after her, so the batch reaches him after her failed send
@@ -79,7 +80,7 @@ const decodeHello = () => { const decoded = decodeMessage(hello); assert.ok(deco
   let nowMs = 0;
   const service = await createMatchService({ seatSecret: 'actor-ends-seat-secret-0123456789', worldKernels: null, now: () => nowMs, log: { child() { return this; }, info() {}, warn() {}, error() {}, debug() {} } });
   try {
-    const actor = service.createActor({ roomId: 'ENDS01', mapId: 'verdant', seed: 2, seats, bots: [], world: 'terrain', countdownS: 0, battleLimitS: 1, endedLingerTicks: 30, schedule: () => () => {} });
+    const actor = service.createActor({ roomId: 'ENDS01', mapId: 'verdant', ruleset: matchRulesetFor('standard'), seed: 2, seats, bots: [], world: 'terrain', countdownS: 0, battleLimitS: 1, endedLingerTicks: 30, schedule: () => () => {} });
     for (let n = 0; n < 300 && !actor.stopped; n++) { nowMs += TICK_MS; actor.advance(nowMs); }
     assert.ok(actor.stopped && actor.authority.result, 'setup: the actor reached its verdict and stopped itself');
     assert.equal(service.actors.has('ENDS01'), false, 'the stopped actor left the service (before: it stayed until the next createActor)');
@@ -95,7 +96,7 @@ const decodeHello = () => { const decoded = decodeMessage(hello); assert.ok(deco
     assert.equal(body.phase, 'stopped', 'and the control API');
     assert.equal(body.verdict?.result, actor.authority.result);
     // the room's next match replaces the reading
-    const next = service.createActor({ roomId: 'ENDS01', mapId: 'verdant', seed: 3, seats, bots: [], world: 'terrain', countdownS: 0, autoStart: false, schedule: () => () => {} });
+    const next = service.createActor({ roomId: 'ENDS01', mapId: 'verdant', ruleset: matchRulesetFor('standard'), seed: 3, seats, bots: [], world: 'terrain', countdownS: 0, autoStart: false, schedule: () => () => {} });
     assert.equal(service.matchStatusSource('ENDS01'), next, 'a new match for the room is read from its own actor');
     next.stop();
   } finally {

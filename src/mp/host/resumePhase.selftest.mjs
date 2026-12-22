@@ -19,6 +19,7 @@ import { createHostPortPair } from './hostProtocol.ts';
 import { createMatchHostCore } from './matchHostCore.ts';
 import * as migration from './migrationState.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const { captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe, resumeStateFromRetained } = migration;
 const seats = [
@@ -32,7 +33,7 @@ const noSchedule = () => () => {};
 /** The old host: an actor on the bare height field, advanced in virtual time. */
 function oldHost(options) {
   let nowMs = 1000;
-  const actor = createMatchActor({ roomId: 'PHASE1', mapId: 'verdant', seed: 4, seats, bots: [], world: 'terrain', now: () => nowMs, schedule: noSchedule, ...options });
+  const actor = createMatchActor({ roomId: 'PHASE1', mapId: 'verdant', ruleset: matchRulesetFor('standard'), seed: 4, seats, bots: [], world: 'terrain', now: () => nowMs, schedule: noSchedule, ...options });
   return { actor, advance(ticks) { for (let n = 0; n < ticks; n++) { nowMs += TICK_MS; actor.advance(nowMs); } } };
 }
 

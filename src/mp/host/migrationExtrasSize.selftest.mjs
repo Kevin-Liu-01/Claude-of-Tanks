@@ -16,6 +16,7 @@ import { startPostShotReload } from '../../sim/damage.ts';
 import { MIGRATION_CHUNK_BYTES, applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe, encodeMigrationKeyframeWithin } from './migrationState.ts';
 import { MIGRATION_MAX_CHUNKS } from '../match/migrationStore.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
+import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
 const kit = ['track_links', 'foliage', 'ir_jammer'];
 const seats = [
@@ -26,7 +27,7 @@ const seats = [
 ];
 await ensureAuthorityFleet([...new Set(seats.map((seat) => seat.specId))]);
 const world = () => ({ mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] });
-const make = (resume) => createMatchActor({ roomId: 'extras-size', mapId: 'verdant', seed: 51, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
+const make = (resume) => createMatchActor({ ruleset: matchRulesetFor('standard'), roomId: 'extras-size', mapId: 'verdant', seed: 51, seats, bots: [], world: world(), countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume });
 const inputs = new Map();
 const old = make(null), sim = old.authority;
 sim.onMatchReady();

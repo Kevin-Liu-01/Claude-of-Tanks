@@ -54,7 +54,7 @@ const IDLE = { throttle: 0, steer: 0, fire: false, brake: true, aimLocked: false
   actionBits: 0 };
 
 function battle(seed = 31, viewer = 'caller') {
-  const actor = createMatchActor({ roomId: 'aircraft-solid', mapId: 'verdant', mode: 'combined_arms', seed, seats: SEATS, bots: [],
+  const actor = createMatchActor({ roomId: 'aircraft-solid', mapId: 'verdant', seed, seats: SEATS, bots: [],
     ruleset: matchRulesetFor('combined_arms'), world: { mapId: 'verdant', heightField: field, getObstacles: () => [] },
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: null });
   const sim = actor.authority;
