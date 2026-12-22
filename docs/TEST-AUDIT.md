@@ -15,17 +15,17 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2057 | 445.0 |
+| KEEP | 2057 | 444.8 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 702 | 1257.2 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2760 | 1702.5 | 285.9 |
-| After: the default tier | 2057 | 445.0 | 72.1 |
+| Before: every receipt (npm test without the tiers) | 2760 | 1702.3 | 285.9 |
+| After: the default tier | 2057 | 444.8 | 72.1 |
 
-Default tier: 26.1 % of the whole registry's CPU; 48.6 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 53.3 min pool, 18.6 min browser receipts.
+Default tier: 26.1 % of the whole registry's CPU; 48.6 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 53.2 min pool, 18.6 min browser receipts.
 
 ## Manual suites
 
@@ -1193,7 +1193,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/suspensionPatterns.selftest.mjs` | 12 | KEEP | vehicle rule, 12 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/maps/spaceKit.selftest.mjs` | 12 | KEEP | world rule, 12 s: props census #12 (2026-10-15): the stations as the Moon and Mars build them (maps/spaceKit.ts) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/supportFootings.selftest.mjs` | 12 | KEEP | world rule, 12 s: bridge-footings-275 (2026-11-21): every bridge support footed through the ground under its own footprint | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/world/treeViewCull.selftest.mjs` | 12 | KEEP | world rule, 12 s: trees perf (2026-10-07): the near pools (the adopted ones over the line too) culled to the main camera's view | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/gen-interior-fills-memory.selftest.mjs` | 12 | KEEP | tool contract, 12 s: fills-leak-276: the generator frees each build's native canvases before the next id (RSS flat in the id count) | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/shared-main-preflight.selftest.mjs` | 12 | KEEP | test, gate or release tooling, 12 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/sourced-image-worker.selftest.mjs` | 12 | KEEP | tool contract, 12 s | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2687,6 +2686,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/garage-return-memory.selftest.mjs` | 0.4 | KEEP | tool contract, 0.4 s: battle-retention-279: the Garage-return probe's rules (slope, repeat roster, ruin fire) and its gate: a heap-s | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/surface-element-resets.selftest.mjs` | 0.4 | KEEP | tool contract, 0.4 s: 2026-10-24 (brand-ui 247, the public-site a11y pass): element colour resets sit under the components (the prim | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/typing-keys-census.selftest.mjs` | 0.4 | KEEP | tool contract, 0.4 s: Every global key listener asks src/ui/keyboardOwnership.ts isTypingTarget before it acts (typing-keys-277; Kev | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/engine/viewGate.selftest.mjs` | 0.4 | KEEP | renderer contract, 0.4 s: occlusion-cull-287: the colour pass's view gate — never a visible draw left out, the shadows and other cameras | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/rooms/roomEvents.selftest.mjs` | 0.3 | KEEP | server service, 0.3 s: 2026-11-02 audit S1: Room and PadPair end every event through one end and deallocate by one rule | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/sfxVerdicts.selftest.mjs` | 0.3 | KEEP | audio contract, 0.3 s: Receipt (gun-reports-269, 2026-11-04): every file a critic bank ships was passed by the ear proxy as it ships. | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/docs/chapters/controls.selftest.mjs` | 0.3 | KEEP | site, manual or app contract, 0.3 s: controls.selftest.mjs — the manual's controls chapter keeps to the game: its key tables cover every action the | default tier (npm test, the release gate; lane mode by its closure) |
