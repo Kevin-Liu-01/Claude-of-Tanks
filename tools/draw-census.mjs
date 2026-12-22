@@ -7,6 +7,12 @@
 //   node tools/draw-census.mjs --root=<checkout with dist> [--maps=verdant,monsoon,whiteout] [--views=chase,centre-far]
 //     [--viewport=1920x1080] [--tier=desktop|mobile] [--preset=high] [--frames=3] [--port=<n>] [--out=<dir>] [--tag=<tag>]
 //     [--bots] (the frozen bots stay drawn: their hulls' draws, the far LOD's among them) [--query=<page query>]
+//     [--live] [--profile=<s>]
+//
+// --live (draw-batching-287): the battle fights on. No bot is frozen or hidden, the player's hull is kept whole, the
+// governor stays pinned at 1. Its views are `still` (the game's own chase camera, the hull parked), `drive` (W held, A/D
+// alternating) and any still view above; a vehicle's rows carry its distance band from the camera. --profile saves a CDP
+// CPU profile of that many seconds per view beside the report (<tag>-<map>-<view>.cpuprofile).
 //
 // Staging is the frame-budget probe's (docs/PERFORMANCE.md "Frame budget"): the preset pinned before boot, 14 v 14 with
 // the pinned roster, every bot frozen and hidden, the governor pinned at 1, the textures awaited, the terrain settled.
@@ -39,6 +45,8 @@ const showBots = process.argv.includes('--bots');
 /** --inventory: also list, per vehicle at its far LOD, every colour-pass draw with its material's program and maps
  * (far-hull-273: what one draw per far hull has to express). */
 const inventory = process.argv.includes('--inventory');
+const live = process.argv.includes('--live');
+const profileSeconds = Number(arg('profile', 0));
 mkdirSync(out, { recursive: true });
 
 /** Poses beyond the probe's: the far poses (tools/far-poses.mjs) put the allies round the player past the far LOD. */
@@ -78,7 +86,7 @@ function inventoryFrame() {
 }
 
 /** Page side: wrap renderBufferDirect for `n` whole frames; returns per pass and key { calls, draws, instances }. */
-function censusFrames(n) {
+function censusFrames(n, bands = false) {
   const D = window.__DEBUG; const R = D.renderer; const scene = D.scene;
   const label = (o) => {
     let name = o.name || ''; let p = o;
@@ -88,8 +96,14 @@ function censusFrames(n) {
       ud.treeFoliage ? 'foliage' : '', ud.treeSpecies || ''].filter(Boolean).join(',');
     return `${(name || o.type).replace(/[0-9]+/g, '#').slice(0, 48)}${tags ? `[${tags}]` : ''}`;
   };
+  const eye = D.camera.position; const at = new eye.constructor();
+  const BANDS = [27, 45, 90, 180];
   const groupOf = (o) => {
     const chain = [];
+    for (let p = o; p && p !== scene; p = p.parent) if (bands && /^tank_/.test(p.name || '')) {
+      const d = p.getWorldPosition(at).distanceTo(eye); const i = BANDS.findIndex((m) => d < m);
+      return `tank@${p === D.game.player.visual?.root ? 'player' : i < 0 ? '180+' : `<${BANDS[i]}`}`;
+    }
     for (let p = o.parent; p && p !== scene; p = p.parent) chain.unshift(p.name || p.type);
     return chain.slice(0, 2).join('/') || '(scene)';
   };
@@ -112,14 +126,22 @@ function censusFrames(n) {
   return new Promise((resolve) => {
     let left = n + 1; // the first callback opens the window at a frame boundary
     let armed = false;
+    // (draw-batching-287) frames are the ones rendered, never the rAF ticks: at 120 ticks a second the 60 fps cap leaves
+    // every other tick empty, and a count over ticks halved every owner of the faster build
+    const rendered = () => D.post.lastCompletedFrame?.serial ?? 0;
+    let first = 0, last = 0;
     const tick = () => {
-      if (!armed) { armed = true; for (const k of Object.keys(rows)) delete rows[k]; for (const k of Object.keys(totals)) delete totals[k]; }
-      if (--left > 0) { requestAnimationFrame(tick); return; }
+      const serial = rendered();
+      if (!armed) { armed = true; first = last = serial; for (const k of Object.keys(rows)) delete rows[k]; for (const k of Object.keys(totals)) delete totals[k]; requestAnimationFrame(tick); return; }
+      if (serial === last) { requestAnimationFrame(tick); return; }
+      last = serial;
+      if (--left > 1) { requestAnimationFrame(tick); return; }
       R.renderBufferDirect = orig;
-      const per = (v) => Math.round(v / n * 10) / 10;
+      const count = last - first;
+      const per = (v) => Math.round(v / count * 10) / 10;
       const table = Object.entries(rows).map(([k, r]) => ({ key: k, calls: per(r.calls), draws: per(r.draws), instances: per(r.instances) }))
         .sort((a, b) => b.draws - a.draws);
-      resolve({ frames: n, totals: Object.fromEntries(Object.entries(totals).map(([k, t]) => [k, { calls: per(t.calls), draws: per(t.draws) }])),
+      resolve({ frames: count, totals: Object.fromEntries(Object.entries(totals).map(([k, t]) => [k, { calls: per(t.calls), draws: per(t.draws) }])),
         info: { calls: R.info.render.calls, triangles: R.info.render.triangles }, table });
     };
     requestAnimationFrame(tick);
@@ -137,6 +159,46 @@ function treeMemory(rootPid) {
   const members = rows.filter((r) => tree.has(r.pid));
   const gpu = members.filter((r) => /--type=gpu-process/.test(r.comm)).reduce((s, r) => s + r.rss, 0);
   return { treeMB: Math.round(members.reduce((s, r) => s + r.rss, 0) / 1024), processes: members.length, gpuMB: Math.round(gpu / 1024) };
+}
+
+/** --live: the player's hull kept whole and the render governor pinned, the bots untouched (page function). */
+function holdLiveBattle() {
+  const D = window.__DEBUG; const P = D.post;
+  try { P.resetPerfTrims?.(); P.setAdaptiveSuspended?.(true); P.pinDynScale?.(1); } catch { /* optional */ }
+  setInterval(() => {
+    const c = D.game.player?.combat; if (!c || !(c.hp > 0)) return;
+    c.hp = c.maxHp;
+    for (const m of Object.values(c.modules ?? {})) if (m.hp < m.maxHp) { m.hp = m.maxHp; m.state = 'ok'; }
+  }, 100);
+}
+
+/** Hold W and alternate A/D until `stop()` (the spike census's drive, without the gun). */
+function startDrive(page) {
+  let on = true;
+  const run = (async () => {
+    await page.keyboard.down('KeyW');
+    for (let turn = 0; on; turn++) {
+      const key = turn % 2 ? 'KeyD' : 'KeyA';
+      await page.keyboard.down(key); await sleep(600); await page.keyboard.up(key); await sleep(1000);
+    }
+    await page.keyboard.up('KeyW');
+  })();
+  return async () => { on = false; await run; };
+}
+
+/** A CDP CPU profile of `seconds` of the page, with the frames it presented. */
+async function cpuProfile(page, seconds, file) {
+  const cdp = await page.target().createCDPSession();
+  await cdp.send('Profiler.enable');
+  await cdp.send('Profiler.setSamplingInterval', { interval: 200 });
+  await page.evaluate(() => { window.__CENSUS_FIRST = window.__DEBUG.post.lastCompletedFrame?.serial ?? 0; const f = () => { window.__CENSUS_RAF = requestAnimationFrame(f); }; f(); });
+  await cdp.send('Profiler.start');
+  await sleep(seconds * 1000);
+  const { profile } = await cdp.send('Profiler.stop');
+  const count = await page.evaluate(() => { cancelAnimationFrame(window.__CENSUS_RAF); return window.__DEBUG.post.lastCompletedFrame.serial - window.__CENSUS_FIRST; });
+  await cdp.detach().catch(() => {});
+  writeFileSync(file, JSON.stringify({ frames: count, profile }));
+  return { file, frames: count, seconds };
 }
 
 const report = { root, tier, preset, viewport: `${width}x${height}`, maps: {}, loadAtStart: os.loadavg().map((v) => +v.toFixed(1)) };
@@ -170,8 +232,11 @@ try {
     }
     await beginSoloBattle(page, { specId: 't90m', mapId, timeoutMs: 420000 });
     await page.evaluate(awaitTextures, 90000);
-    await page.evaluate(freezeBattle, 'pinned');
-    if (!showBots) await page.evaluate(hideOtherVehicles);
+    if (live) await page.evaluate(holdLiveBattle);
+    else {
+      await page.evaluate(freezeBattle, 'pinned');
+      if (!showBots) await page.evaluate(hideOtherVehicles);
+    }
     report.maps[mapId] = { views: {}, errors };
     const farBytes = () => page.evaluate(() => {
       let bytes = 0, draws = 0;
@@ -186,7 +251,10 @@ try {
         programs: R.info.programs?.length ?? null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null };
     });
     for (const view of views) {
-      if (view in EXTRA_POSES) {
+      let stopDrive = null;
+      if (live && (view === 'still' || view === 'drive')) {
+        if (view === 'drive') stopDrive = startDrive(page);
+      } else if (view in EXTRA_POSES) {
         await page.evaluate(farPose, EXTRA_POSES[view]);
         // the far LOD builds one vehicle at a time: wait for the count showing it to stand still
         let last = -1, still = 0;
@@ -198,9 +266,12 @@ try {
       } else await poseView(page, view);
       await sleep(1200);
       await page.waitForFunction(grassSettled, { timeout: 20000, polling: 250 }).catch(() => {});
-      await page.evaluate(settleResidencyTerrain).catch(() => null);
+      if (!stopDrive) await page.evaluate(settleResidencyTerrain).catch(() => null);
       await sleep(1500);
-      const census = await page.evaluate(censusFrames, frames);
+      const census = await page.evaluate(censusFrames, frames, live);
+      if (live) census.battle = await page.evaluate(() => { const g = window.__DEBUG.game; return { clock: g.time ?? g.battleTime ?? null, alive: g.tanks.filter((e) => e.combat?.hp > 0).length, playerAlive: g.player?.combat?.hp > 0 }; });
+      if (profileSeconds > 0) census.profile = await cpuProfile(page, profileSeconds, path.join(out, `${tag}-${mapId}-${view}.cpuprofile`));
+      await stopDrive?.();
       if (inventory) census.inventory = await page.evaluate(inventoryFrame);
       // each vehicle's far LOD record (its far hull draw: what it carries and leaves, its build time)
       census.farLod = await page.evaluate(() => { const out = []; window.__DEBUG.scene.traverse((o) => { if (/^tank_/.test(o.name || '') && o.userData.farLod) out.push({ name: o.name, ...o.userData.farLod }); }); return out; });
