@@ -966,7 +966,7 @@ Sirocco 165 against 158).
   Ruinspires could leave out a further 37 draws a pose (15 %) over the terrain alone, Blackglass 9. A drawn facade has
   doorways, arcades and breaches, and no data here proves a building opaque from every side, so it could hide a tank that
   shows. It needs that proof baked per structure first (the drawn walls rasterised, dropped at the first breach).
-- **The vehicles' own hidden parts.** 29 of a pose's 114 vehicle draws are behind the vehicle's own plates (wheel arms, turret
+- **The vehicles' own hidden parts.** Of the 114 draws a pose spends on vehicles, 29 are behind the vehicle's own plates (wheel arms, turret
   seats, interior fills). Merging them (the draw-batching lane) removes them more cheaply than a test each.
 - **The near-tree view cull** (2026-10-07, `?treeCull=1`, off by default) is gone. It took 11 to 23 % of the scene's triangles.
   Re-measured in its three orders: 0.3 to 0.6 ms of GPU at one wooded pose of three on Verdant, nothing readable on Coastal;
