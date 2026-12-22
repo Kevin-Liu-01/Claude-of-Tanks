@@ -12319,9 +12319,10 @@ function* propsBuildSteps(
       // else is tagged, so every other bucket merges as before
       // (dome-detail-286, Main's phone shadow fix: Ruinspires' phone chase drew 160k more shadow triangles, the trim's)
       // a phone's kit trim (regional dressing that casts no shadow of its own: cornices, string courses, bands) joins the
-      // receive-only instance of a bucket's batch, where the bucket has one (no draw more); the dressing that carries a
-      // building's outline (a dome's shell, a bulb, a cupola) is EmitOptions.shadow and keeps casting. A desktop's casters
-      // are unchanged
+      // receive-only instance of a bucket's batch, where the bucket has one. That instance is always drawn, so each bucket
+      // batch in view costs one draw where its hidden relief cells cost none (the phone chase: +3 on Ruinspires, +4 on
+      // Blackglass); the dressing that carries a building's outline (a dome's shell, a bulb, a cupola) is
+      // EmitOptions.shadow and keeps casting. A desktop's casters are unchanged
       const phoneTrim = fine.length > 0 && !receiveOnly && mobileProps;
       const groundOnly = (g: THREE.BufferGeometry) => g.userData.receiveOnly === true || (phoneTrim && castsNoShadow(g));
       const cast = receiveOnly ? all.filter((g) => !castsNoShadow(g)) : all.filter((g) => !culled(g, key) && !groundOnly(g));
