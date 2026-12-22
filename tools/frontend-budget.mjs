@@ -515,8 +515,11 @@ export const BUNDLE_BUDGETS = Object.freeze({
   //   home, docs and notFound were already over their pins at 87a with no source change: their raw bytes are equal in
   //   all three builds, but the content-hashed chunk names they load (i18n, publicNav, publicPages, main) change at a
   //   fixed length, and brotli packs the new names differently (home 30,768 / 30,756 / 30,780 at 87a / c7ee / final).
-  game: { brotliBytes: 1340615, requests: 168, entryBrotliBytes: 265118 },
-  cn: { brotliBytes: 1390555, requests: 169, entryBrotliBytes: 265118 },
+  // 2026-12-22 (286, Main): game and cn re-set to the larger of two builds of the 286 tree: brotli +1,626 B on 285's pins,
+  //   the entry +1,222 B, raw +5,255 B. Cause: translucent-plates-286 in the entry (src/ui/glassPlates.ts, the glass
+  //   tokens, medalArt.ts awardTones). The two builds differ by 231 B, the commit stamp alone.
+  game: { brotliBytes: 1342241, requests: 168, entryBrotliBytes: 266340 },
+  cn: { brotliBytes: 1392181, requests: 169, entryBrotliBytes: 266340 },
   gallery: { brotliBytes: 835906, requests: 88 },
   home: { brotliBytes: 30780, requests: 9 },
   docs: { brotliBytes: 40784, requests: 14 },
