@@ -1,4 +1,4 @@
-import type { AchievementDef, MedalDef, MedalGroup, MedalTier } from '../game/serviceRecord.ts';
+import { ACHIEVEMENTS, MEDALS, type AchievementDef, type MedalDef, type MedalGroup, type MedalTier } from '../game/serviceRecord.ts';
 import { uiIconInSvg } from './uiIcons.ts';
 // Medal and achievement artwork, drawn as inline SVG so the Service Record,
 // the debrief and the battle toast share one authored set at 28-96 px. A medal
@@ -134,6 +134,35 @@ export function medalSVG(def: MedalDef, width = 48, { locked = false, className 
     `<path d="M25 5v20m3-20v22m8-22v22m3-22v20" stroke="${hi}" stroke-width=".5" opacity=".28"/>` +
     `${glow}${medal}${leaves}${engraving}${glyph}</svg>`;
 }
+
+/** How far a medal's glow turns from its ribbon (degrees, either way): siblings differ, the group's family stays. */
+export const MEDAL_HUE_SPREAD = 30;
+/** Achievements walk the colour wheel by the golden angle in their table's order: neighbours never share a hue. */
+const GOLDEN_DEG = 137.508;
+
+/**
+ * (Kevin 2026-12-08: "make the honors/acheivements hav eunique gradient backgrounds like the special ones already do")
+ * An award's own tones for its card's gradient, as the signature medals' accent glow: `glow` lights the card from the
+ * art's side, `metal` is its tier's metal at the far end. A medal's glow is its ribbon's colour turned by its place among
+ * its group's medals (the same ribbon, its own card; a signature medal keeps the accent's glow); an achievement's is its own hue on the wheel (the art
+ * shares the tier's metal). The values are CSS colours; the card sets them as --award-glow and --award-metal
+ * (medalToast.ts, endScreen.ts).
+ */
+export function awardTones(award: { def: MedalDef } | { def: AchievementDef; tier: number }): { glow: string; metal: string; hue: number } {
+  const def = award.def;
+  if ('group' in def) {
+    const siblings = MEDALS.filter((medal) => medal.group === def.group && medal.tier !== 'signature');
+    const n = Math.max(1, siblings.length), at = Math.max(0, siblings.findIndex((medal) => medal.id === def.id));
+    const turn = n === 1 ? 0 : Math.round(-MEDAL_HUE_SPREAD + (2 * MEDAL_HUE_SPREAD * at) / (n - 1));
+    return { glow: `oklch(from ${RIBBON[def.group][0]} .66 max(c, .12) calc(h + ${turn}))`, metal: METAL[def.tier][1], hue: turn };
+  }
+  const reached = Math.max(0, Math.min(3, Math.floor('tier' in award ? award.tier : 0)));
+  const hue = Math.round((40 + GOLDEN_DEG * Math.max(0, ACHIEVEMENTS.findIndex((entry) => entry.id === def.id))) % 360);
+  return { glow: `oklch(.66 .13 ${hue})`, metal: reached ? METAL[TIER_METAL[reached - 1]][1] : LOCKED[1], hue };
+}
+
+/** The card's style attribute for awardTones. */
+export const awardToneStyle = (tones: { glow: string; metal: string }): string => `--award-glow:${tones.glow};--award-metal:${tones.metal}`;
 
 /** An achievement medallion at its tier (0 = not yet reached), with three tier pips. Height is 1.0833 x the width. */
 export function achievementSVG(def: AchievementDef, tier: number, width = 40, className = ''): string {
