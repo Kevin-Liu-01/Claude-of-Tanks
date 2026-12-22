@@ -132,7 +132,7 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/ui/mapBackdrop.selftest.mjs': lists('public/maps/cards/*.webp'),
   'src/ui/mapLqip.selftest.mjs': lists('src/**/*.{ts,mts,js,mjs}'),
   // 228p: mediaLibrary.ts's static CSS import was a red no import-closure selection could find
-  'src/ui/runtimeStyles.selftest.mjs': lists('src/**/*.ts'),
+  'src/ui/runtimeStyles.selftest.mjs': lists('src/**/*.ts', 'src/**/*.css'),
   // mp-fixes-277: every module, for a battlefield found by name instead of from its owner (src/world/activeWorld.ts)
   'src/world/activeWorld.selftest.mjs': lists('src/**/*.ts'),
   // world-flags-278: the world's modules, for a flag colour or a nation's flag kept outside worldFlags.ts

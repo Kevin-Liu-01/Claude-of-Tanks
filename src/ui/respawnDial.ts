@@ -118,7 +118,7 @@ const RESPAWN_DIAL_CSS = `
 .cot-respawn{position:fixed;z-index:var(--z-shell);left:50%;bottom:max(var(--s2),calc((var(--kc-band,8vh) - 44px) / 2));transform:translateX(-50%);
   display:flex;align-items:center;gap:var(--s2);pointer-events:none;color:var(--ink-1);font-family:var(--font-ui);}
 .cot-respawn[hidden]{display:none;}
-body:has(.cot-spec.show) .cot-respawn{bottom:calc(16px + 64px + var(--s2));}
+body.cot-spec-shown .cot-respawn{bottom:calc(16px + 64px + var(--s2));}
 .cot-respawn .hex{position:relative;display:grid;place-items:center;width:40px;height:44px;flex:none;}
 .cot-respawn .hex svg{position:absolute;inset:0;overflow:visible;}
 .cot-respawn .fill{fill:var(--hud-plate-strong);}

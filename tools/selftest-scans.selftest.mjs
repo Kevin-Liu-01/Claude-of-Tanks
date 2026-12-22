@@ -51,7 +51,7 @@ try {
   for (const path of [STYLES, ...stylesReads]) copy(path);
   const cacheDir = join(root, '.proofs');
   const scans = { [STYLES]: SELFTEST_SCANS[STYLES] };
-  assert.deepEqual(scans[STYLES], { lists: ['src/**/*.ts'] }, 'runtimeStyles declares the tree it lists');
+  assert.deepEqual(scans[STYLES], { lists: ['src/**/*.ts', 'src/**/*.css'] }, 'runtimeStyles declares the tree it lists');
   // a fresh cache per state: a run starts with no memo of the tree
   const cacheOf = (table = scans) => createSelftestCache({ root, cacheDir, env: {}, argv: [], nodeVersion: 'v-test', scans: table });
   const lines = [];

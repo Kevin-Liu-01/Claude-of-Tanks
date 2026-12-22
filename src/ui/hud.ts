@@ -2972,7 +2972,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     for (const button of specBar.querySelectorAll<HTMLButtonElement>('.cycle')) button.disabled = (p.count ?? 0) < 2;
     specPortrait.src = card.icon;
     specPortrait.hidden = !card.icon;
-    specBar.classList.add('show');
+    showSpecBar(true);
     setBodyFlag('cot-spectating', 'spectate-bar', true); // own-tank furniture off (the Watch HUD's drone holds its own)
     if (first) {
       void specBar.offsetWidth; // arm the slide-in transition from the parked pose
@@ -2983,12 +2983,18 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
       specWho.classList.add('sw'); // retarget pulse
     }
   }
+  /** The bar's shown state, with the body class the respawn dial sits over it by (respawnDial.ts: never a body:has(),
+   *  which restyled the whole page at every text node the HUD replaced: 2 ms at each step of the speed readout). */
+  function showSpecBar(on: boolean): void {
+    specBar.classList.toggle('show', on);
+    setBodyFlag('cot-spec-shown', 'spectate-bar', on);
+  }
   function specHide(): void {
     specAllies.close();
     specBar.classList.remove('in');
     setBodyFlag('cot-spectating', 'spectate-bar', false);
     setTimeout(() => {
-      if (!specBar.classList.contains('in')) specBar.classList.remove('show');
+      if (!specBar.classList.contains('in')) showSpecBar(false);
     }, 350);
   }
   on('spectate:begin', (p) => specPopulate(p, true));
@@ -9322,7 +9328,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     aimTargetId = null;
     if (tgtShown) { tgtEl.style.display = 'none'; tgtShown = false; }
     // spectate bar never survives leaving the battlefield (its picker of allies with it: the surface stack's entry)
-    specBar.classList.remove('in', 'show');
+    specBar.classList.remove('in');
+    showSpecBar(false);
     specAllies.close();
     setBodyFlag('cot-spectating', 'spectate-bar', false);
     // (round 8 Y4 s3-02) a couch battle's shared view goes with it: the couch runtime asks for it again on every couch

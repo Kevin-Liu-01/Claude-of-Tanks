@@ -148,4 +148,18 @@ for (const entry of await readdir(srcRoot, { recursive: true })) {
 assert.deepEqual(stylesheetImporters, [],
   'only src/main.ts imports stylesheets statically; a lazy surface loads its CSS with a dynamic import at its boundary');
 
+// (draw-batching-287) No stylesheet anchors :has() on the page's root. Blink then restyles the root's whole subtree at
+// every node the page adds or replaces: one body:has() (the respawn dial's) made each step of the driving speed readout a
+// 600-element style recalculation, 2 ms in the frame that took it. An owner raises a body class instead (bodyFlags.ts).
+const rootHas = /(?:^|[\s,}`'"])(?:body|html|:root)[^\s>+~{},]*:has\(/m;
+const uncommented = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+assert.ok(rootHas.test('body:has(.a) .b{}') && rootHas.test('x{}\nbody.k[data-x]:has(.a){}') && !rootHas.test('body[data-x] .a:has(.b){}'),
+  'the root :has() pattern reads the root compound alone');
+const rootHasOwners = [];
+for (const entry of await readdir(srcRoot, { recursive: true })) {
+  if (!/\.(?:css|ts)$/.test(entry)) continue;
+  if (rootHas.test(uncommented(await readFile(new URL(entry, srcRoot), 'utf8')))) rootHasOwners.push(entry);
+}
+assert.deepEqual(rootHasOwners, [], 'no stylesheet anchors :has() on the page root (raise a body class: src/ui/bodyFlags.ts)');
+
 console.log('static runtime styles: PASS');
