@@ -1382,6 +1382,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-10-16 (the perf lane): one material per program variant — live prototype twins, one uniform map
     'src/engine/programVariants.selftest.mjs',
     'src/engine/renderLayers.selftest.mjs',
+    // occlusion-cull-287: the colour pass's view gate — never a visible draw left out, the shadows and other cameras whole
+    'src/engine/viewGate.selftest.mjs',
     'src/engine/opaqueProgramOrder.selftest.mjs',
     // local-fps-266: a regional window's farther faces (its pane behind the frame, the dark behind the pane) layered behind
     'src/world/paneStack.selftest.mjs',

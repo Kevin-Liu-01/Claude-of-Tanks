@@ -53,6 +53,9 @@ import { disposeObject3DResources } from '../engine/resourceLifetime.ts';
 import { loadEarthLand, skyDrawsEarth } from '../engine/earthLandAccess.ts';
 import type { StructureGroundOcclusionHandle } from '../engine/structureGroundOcclusion.ts';
 import { createStructureGroundOcclusion } from '../engine/structureGroundOcclusionRuntime.ts';
+import { colourPass } from '../engine/colourPassGate.ts';
+import { createViewGate } from '../engine/viewGate.ts';
+import type { SkylineChunk } from '../engine/terrainSkyline.ts';
 import { aureoleSunOf } from '../engine/structureAureoleBake.ts';
 import { startHorizonRingBuild } from './horizonRingPrefetch.ts';
 import { selectHinterland } from './hinterland/select.ts';
@@ -88,7 +91,7 @@ const DEFERRED_MEASURE_MS = 2;
 // reaches sourcedTextures.ts without this module, so it never carries the scheduler (driver-boundaries' pin)
 setPhotoLoadGate((start) => classFetch('decor', start));
 import { createDeformedHeightField, rubbleHeightFor, type TerrainDeformation } from '../sim/terrainDeformation.ts';
-import { installTerrainCraterMesh } from './terrainCraterMesh.ts';
+import { TERRAIN_CRATER_LATTICE, installTerrainCraterMesh } from './terrainCraterMesh.ts';
 import { mapCraterStamps, type MapCraterStamp } from './mapCraters.ts';
 import { createGroundCoverCraters, type GroundCoverStaticLift } from './groundCoverCraters.ts';
 
@@ -818,6 +821,8 @@ function* assembleWorldSteps(
   // static matrices.
   group.updateMatrixWorld(true);
   group.traverse((o) => { o.matrixAutoUpdate = false; });
+  const viewGate = createViewGate([props.group, vegetation.group], terrain.userData.terrainChunks
+    ? { chunks: terrain.userData.terrainChunks as SkylineChunk[], chunkSize: TERRAIN_CRATER_LATTICE.chunkSize } : null);
   // Object3D.updateMatrixWorld still recursively visits every descendant even
   // when matrixAutoUpdate is false. This world owns thousands of immutable
   // nodes; all legitimate motion is expressed through instance buffers,
@@ -1158,6 +1163,7 @@ function* assembleWorldSteps(
         if (engineCtx.scene.userData.structureGroundOcclusion === groundOcclusion) delete engineCtx.scene.userData.structureGroundOcclusion;
         groundOcclusion.dispose();
       }
+      if (colourPass.gate === viewGate) colourPass.gate = null;
       litter.dispose();
       tallGrass.dispose(); // round 73: the sward, its materials and the pressure field's targets
       trackMarks.dispose(); // item 45: the ruts' ring and material
@@ -1336,6 +1342,7 @@ function* assembleWorldSteps(
         return;
       }
       terrain.userData.updateLOD(cameraPos);
+      colourPass.gate = viewGate; // the world being updated is the one on screen
       // ground lane (crater-render-spec §C): the cover in a crater's reach, after the terrain took the same stamps
       groundCoverCraters.sync(boundGroundOverlay);
       vegetation.followCraters?.(groundCoverCraters);

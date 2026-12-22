@@ -39,6 +39,14 @@ film (never constructed in battle or Garage), and `LensFlarePass.fixedDt` lets i
 ease the flare on the film clock. `temporalAoPolicy.ts` owns the
 asymmetric stale-dark release used by temporal GTAO; `renderLayers.ts` owns
 presentation/shadow-only routing for authored proxy casters;
+`viewGate.ts` (made by the world build, asked through the entry chunk's slot
+`colourPassGate.ts`) keeps a live battle frame's colour pass off what cannot reach
+the screen: an instanced pool with no instance in the view is shortened to one
+triangle an instance, and a vehicle or hulk wholly behind `terrainSkyline.ts`'s
+minimum of the drawn chunks is left out. It is certain or it draws; shadows and
+every other camera see everything. Anything moving hung on
+a live vehicle marks its root `userData.viewKeep`; `tools/occlusion-census.mjs
+--gate` judges it against occlusion queries;
 `phaseSceneResidency.ts` detaches mutually exclusive Garage and battlefield
 roots while retaining their exact reusable objects;
 `phaseGpuResidency.ts` owns renewable WebGL suspension and covered restoration;

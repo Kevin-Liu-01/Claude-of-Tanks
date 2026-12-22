@@ -269,6 +269,10 @@ const FRAME_PROBE_TOGGLES = Object.freeze({
   'ground-surfaces': Object.freeze({ on: groundSurfacesToggle(true), off: groundSurfacesToggle(false) }),
   // its null control: the same walk over the same programs, a uniform's value rewritten to itself
   'ground-surfaces-null': Object.freeze({ on: groundSurfacesToggle(null), off: groundSurfacesToggle(null) }),
+  // (occlusion-cull-287) the colour pass's view gate (engine/viewGate.ts); off draws every pool and vehicle in the list
+  'view-gate': Object.freeze({
+    on: `(() => { const g = window.__VIEW_GATE = Object.assign(window.__VIEW_GATE || {}, { off: false }); return { ...g.stats }; })()`,
+    off: `(() => { const g = window.__VIEW_GATE = Object.assign(window.__VIEW_GATE || {}, { off: true }); return { ...g.stats }; })()` }),
   'tree-cull': Object.freeze({
     on: `(() => { window.__TREE_DEBUG = Object.assign(window.__TREE_DEBUG || {}, { noViewCull: false }); return { noViewCull: false }; })()`,
     off: `(() => { window.__TREE_DEBUG = Object.assign(window.__TREE_DEBUG || {}, { noViewCull: true }); return { noViewCull: true }; })()` }),
