@@ -7,16 +7,16 @@
    "mid": 3,
    "fine": 7,
    "trisPerWallM2": 31.47,
-   "fineShare": 0.531,
+   "fineShare": 0.492,
    "facePass": 1
   },
   "savoyard": {
-   "score": 16,
+   "score": 17,
    "silhouette": 5,
    "mid": 5,
    "fine": 4,
-   "trisPerWallM2": 17.17,
-   "fineShare": 0.579,
+   "trisPerWallM2": 22.12,
+   "fineShare": 0.439,
    "facePass": 1
   },
   "dalmatian": {
@@ -24,17 +24,17 @@
    "silhouette": 4,
    "mid": 5,
    "fine": 3,
-   "trisPerWallM2": 20.46,
-   "fineShare": 0.483,
+   "trisPerWallM2": 26.83,
+   "fineShare": 0.438,
    "facePass": 0.833
   },
   "breton": {
-   "score": 15,
+   "score": 16,
    "silhouette": 4,
    "mid": 4,
    "fine": 5,
-   "trisPerWallM2": 15.41,
-   "fineShare": 0.577,
+   "trisPerWallM2": 20.41,
+   "fineShare": 0.473,
    "facePass": 1
   },
   "kolkhoz": {
@@ -42,17 +42,17 @@
    "silhouette": 5,
    "mid": 6,
    "fine": 5,
-   "trisPerWallM2": 12.23,
-   "fineShare": 0.644,
+   "trisPerWallM2": 14.16,
+   "fineShare": 0.582,
    "facePass": 1
   },
   "goral": {
-   "score": 13,
+   "score": 15,
    "silhouette": 4,
    "mid": 4,
    "fine": 3,
-   "trisPerWallM2": 19.42,
-   "fineShare": 0.225,
+   "trisPerWallM2": 22.44,
+   "fineShare": 0.206,
    "facePass": 1
   },
   "polder": {
@@ -60,8 +60,8 @@
    "silhouette": 4,
    "mid": 4,
    "fine": 5,
-   "trisPerWallM2": 13.81,
-   "fineShare": 0.609,
+   "trisPerWallM2": 17.58,
+   "fineShare": 0.47,
    "facePass": 1
   },
   "eifel": {
@@ -69,8 +69,8 @@
    "silhouette": 5,
    "mid": 3,
    "fine": 7,
-   "trisPerWallM2": 25.38,
-   "fineShare": 0.53,
+   "trisPerWallM2": 25.74,
+   "fineShare": 0.47,
    "facePass": 1
   },
   "mekong": {
@@ -78,8 +78,8 @@
    "silhouette": 4,
    "mid": 5,
    "fine": 3,
-   "trisPerWallM2": 25.7,
-   "fineShare": 0.417,
+   "trisPerWallM2": 27.99,
+   "fineShare": 0.376,
    "facePass": 0.667
   },
   "nordland": {
@@ -87,8 +87,8 @@
    "silhouette": 5,
    "mid": 4,
    "fine": 4,
-   "trisPerWallM2": 23.06,
-   "fineShare": 0.629,
+   "trisPerWallM2": 24.84,
+   "fineShare": 0.601,
    "facePass": 1
   },
   "bengal": {
@@ -96,8 +96,8 @@
    "silhouette": 4,
    "mid": 6,
    "fine": 6,
-   "trisPerWallM2": 29.98,
-   "fineShare": 0.588,
+   "trisPerWallM2": 31.58,
+   "fineShare": 0.552,
    "facePass": 0.75
   },
   "franconian": {
@@ -105,8 +105,8 @@
    "silhouette": 5,
    "mid": 3,
    "fine": 7,
-   "trisPerWallM2": 26.35,
-   "fineShare": 0.559,
+   "trisPerWallM2": 26.4,
+   "fineShare": 0.514,
    "facePass": 1
   },
   "ksar": {
@@ -114,8 +114,8 @@
    "silhouette": 1,
    "mid": 4,
    "fine": 1,
-   "trisPerWallM2": 12.61,
-   "fineShare": 0.172,
+   "trisPerWallM2": 22.21,
+   "fineShare": 0.142,
    "facePass": 0.5
   },
   "arctic": {
@@ -123,8 +123,8 @@
    "silhouette": 4,
    "mid": 5,
    "fine": 5,
-   "trisPerWallM2": 8.93,
-   "fineShare": 0.276,
+   "trisPerWallM2": 10.84,
+   "fineShare": 0.254,
    "facePass": 0.875
   },
   "siwa": {
@@ -133,7 +133,7 @@
    "mid": 6,
    "fine": 5,
    "trisPerWallM2": 18.5,
-   "fineShare": 0.162,
+   "fineShare": 0.155,
    "facePass": 0.75
   },
   "wadirum": {
@@ -141,7 +141,7 @@
    "silhouette": 1,
    "mid": 3,
    "fine": 2,
-   "trisPerWallM2": 24.18,
+   "trisPerWallM2": 27.9,
    "fineShare": 0.103,
    "facePass": 0.667
   },
@@ -150,8 +150,8 @@
    "silhouette": 4,
    "mid": 5,
    "fine": 4,
-   "trisPerWallM2": 9.64,
-   "fineShare": 0.702,
+   "trisPerWallM2": 10.91,
+   "fineShare": 0.652,
    "facePass": 1
   },
   "kohima": {
@@ -159,7 +159,7 @@
    "silhouette": 4,
    "mid": 4,
    "fine": 3,
-   "trisPerWallM2": 14.42,
+   "trisPerWallM2": 21.25,
    "fineShare": 0.345,
    "facePass": 0.75
   },
@@ -168,8 +168,8 @@
    "silhouette": 5,
    "mid": 5,
    "fine": 5,
-   "trisPerWallM2": 29.32,
-   "fineShare": 0.67,
+   "trisPerWallM2": 31.74,
+   "fineShare": 0.631,
    "facePass": 1
   },
   "kyushu": {
@@ -177,8 +177,8 @@
    "silhouette": 4,
    "mid": 3,
    "fine": 3,
-   "trisPerWallM2": 7,
-   "fineShare": 0.559,
+   "trisPerWallM2": 9.58,
+   "fineShare": 0.469,
    "facePass": 0.636
   },
   "queenstown": {
@@ -186,8 +186,8 @@
    "silhouette": 3,
    "mid": 3,
    "fine": 2,
-   "trisPerWallM2": 5.89,
-   "fineShare": 0.34,
+   "trisPerWallM2": 10.41,
+   "fineShare": 0.263,
    "facePass": 0.75
   },
   "glencanyon": {
@@ -195,8 +195,8 @@
    "silhouette": 4,
    "mid": 5,
    "fine": 6,
-   "trisPerWallM2": 14.8,
-   "fineShare": 0.556,
+   "trisPerWallM2": 17.84,
+   "fineShare": 0.52,
    "facePass": 1
   },
   "navajo": {
@@ -204,8 +204,8 @@
    "silhouette": 5,
    "mid": 3,
    "fine": 3,
-   "trisPerWallM2": 25.81,
-   "fineShare": 0.305,
+   "trisPerWallM2": 27.61,
+   "fineShare": 0.287,
    "facePass": 0.5
   },
   "saar": {
@@ -213,17 +213,17 @@
    "silhouette": 3,
    "mid": 4,
    "fine": 4,
-   "trisPerWallM2": 7.16,
-   "fineShare": 0.558,
+   "trisPerWallM2": 8.49,
+   "fineShare": 0.515,
    "facePass": 1
   },
   "shanghai": {
-   "score": 5,
+   "score": 16,
    "silhouette": 1,
    "mid": 0,
    "fine": 2,
-   "trisPerWallM2": 6.94,
-   "fineShare": 0.494,
+   "trisPerWallM2": 10.31,
+   "fineShare": 0.433,
    "facePass": 1
   },
   "longleaf": {
@@ -231,8 +231,8 @@
    "silhouette": 5,
    "mid": 1,
    "fine": 4,
-   "trisPerWallM2": 9.41,
-   "fineShare": 0.619,
+   "trisPerWallM2": 12.24,
+   "fineShare": 0.508,
    "facePass": 1
   },
   "sarajevo": {
@@ -240,8 +240,8 @@
    "silhouette": 4,
    "mid": 4,
    "fine": 5,
-   "trisPerWallM2": 8.62,
-   "fineShare": 0.492,
+   "trisPerWallM2": 9.59,
+   "fineShare": 0.408,
    "facePass": 1
   },
   "andalusian": {
@@ -249,17 +249,17 @@
    "silhouette": 5,
    "mid": 3,
    "fine": 4,
-   "trisPerWallM2": 16.25,
-   "fineShare": 0.446,
+   "trisPerWallM2": 20.45,
+   "fineShare": 0.412,
    "facePass": 1
   },
   "chouf": {
-   "score": 13,
+   "score": 14,
    "silhouette": 3,
    "mid": 5,
    "fine": 3,
-   "trisPerWallM2": 11.66,
-   "fineShare": 0.413,
+   "trisPerWallM2": 22.85,
+   "fineShare": 0.335,
    "facePass": 1
   },
   "lorrain": {
@@ -267,8 +267,8 @@
    "silhouette": 4,
    "mid": 5,
    "fine": 4,
-   "trisPerWallM2": 17.54,
-   "fineShare": 0.629,
+   "trisPerWallM2": 23.28,
+   "fineShare": 0.468,
    "facePass": 1
   },
   "tselina": {
@@ -276,8 +276,8 @@
    "silhouette": 5,
    "mid": 4,
    "fine": 4,
-   "trisPerWallM2": 10.11,
-   "fineShare": 0.486,
+   "trisPerWallM2": 12.02,
+   "fineShare": 0.439,
    "facePass": 1
   }
  },

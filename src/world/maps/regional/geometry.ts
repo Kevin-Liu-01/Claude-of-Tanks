@@ -175,6 +175,13 @@ export interface EmitOptions {
    */
   phoneOnly?: boolean;
   /**
+   * (dome-detail-275, the 276 perf hold: Blackglass's 88 row houses' roof courses, +59 k casting triangles, the shadow
+   * pass's cost) dressing a few centimetres proud of a surface that already casts the silhouette (a roof's courses on
+   * its slab): it receives shadows but casts none, in any bucket (userData.receiveOnly: props.ts merges it into the
+   * bucket's non-casting mesh). Decor only
+   */
+  noCast?: boolean;
+  /**
    * its face joined to the building at range through the parts it meets, whatever its depth up to
    * FINE_FLUSH_MAX_DEPTH_M: a framed wall's timbers (house.ts H: posts, rails, braces, struts, their faces in one plane,
    * the frame seated on its sill and corners), a door frame on its threshold under its head, a canopy's beam under its
@@ -309,10 +316,10 @@ export class PartSink {
   }
 
   private acc(bucket: RegionalBucket, decor: boolean, shadow = false, fine: boolean | 'near' = false, ground = false, tag?: EmitOptions['tag'],
-    phone = false): Accumulator {
+    phone = false, noCast = false): Accumulator {
     const key = `${bucket}|${decor ? (fine ? (fine === 'near' || this.nearDepth > 0 ? 'n' : 'f') : shadow ? 'c' : 'd') : 's'}${ground ? '|g' : ''}`
       + (this.pieceName ? `|p=${this.pieceName}` : '') + (tag ? `|t=${tag}` : '') + (phone ? '|m' : '')
-      + (this.primitiveName ? `|q=${this.primitiveName}` : '');
+      + (this.primitiveName ? `|q=${this.primitiveName}` : '') + (decor && noCast && !shadow ? '|r' : '');
     let group = this.groups.get(key);
     if (!group) {
       group = { pos: [], nor: [], uv: [], col: COLOURED.has(bucket) ? [] : null, mask: bucket === 'curtain' ? [] : null,
@@ -342,7 +349,7 @@ export class PartSink {
     }
     normal.normalize();
     const n: Vec3 = [normal.x, normal.y, normal.z];
-    const g = this.acc(bucket, !!opts.decor, !!opts.shadow, opts.fine === 'near' ? 'near' : !!opts.fine, !!opts.ground, opts.tag, !!opts.phoneOnly);
+    const g = this.acc(bucket, !!opts.decor, !!opts.shadow, opts.fine === 'near' ? 'near' : !!opts.fine, !!opts.ground, opts.tag, !!opts.phoneOnly, !!opts.noCast);
     const colour = g.col ? (opts.colour ?? this.paint ?? [0.6, 0.6, 0.6]) : null;
     const glow = g.mask && opts.window ? (n[0] * opts.window[0] + n[1] * opts.window[1] + n[2] * opts.window[2] > 0.999 ? 1 : 0) : 0;
     const density = opts.density ?? BUCKET_UV_DENSITY[bucket];
@@ -543,9 +550,12 @@ export class PartSink {
    * `uvPin` instead pins every vertex to one texel (a plain plate: the steel tile's corrugation never shows). No caps.
    * `bandColour` (a coloured bucket) gives each band its own colour, given the band's index and the corner (emitting
    * frame), so a band's tone is flat and steps at its edges (a shell's plate courses); it wins over `colourAt`.
+   * `phase` (dome-detail-286) turns the first corner by that angle, as the set pieces' kit rings turn (landmarks/kit.ts
+   * ringY), so a smooth dome at a multiple of a faceted drum's sides meets the drum corner for corner; `arc` turns it
+   * only that far round from there (a half dome over an apse), as `cylinder`'s arc.
    */
   revolve(bucket: RegionalBucket, start: Vec3, axis: 'x' | 'y' | 'z', profile: ReadonlyArray<readonly [number, number]>,
-    segments: number, opts: EmitOptions & { uvPin?: readonly [number, number]; bandColour?: (band: number, p: Vec3) => Rgb } = {}): void {
+    segments: number, opts: EmitOptions & { uvPin?: readonly [number, number]; bandColour?: (band: number, p: Vec3) => Rgb; phase?: number; arc?: number } = {}): void {
     if (profile.length < 2 || segments < 3) return;
     const along: Vec3 = axis === 'x' ? [1, 0, 0] : axis === 'y' ? [0, 1, 0] : [0, 0, 1];
     const e1: Vec3 = axis === 'y' ? [1, 0, 0] : [0, 1, 0];
@@ -565,13 +575,14 @@ export class PartSink {
       const x = own[0] + other[0], y = own[1] + other[1], l = Math.hypot(x, y) || 1;
       return [x / l, y / l];
     };
-    const g = this.acc(bucket, !!opts.decor, !!opts.shadow, !!opts.fine);
+    const g = this.acc(bucket, !!opts.decor, !!opts.shadow, !!opts.fine, false, undefined, false, !!opts.noCast);
     const colour = g.col ? (opts.colour ?? [0.6, 0.6, 0.6]) : null;
     const density = opts.density ?? BUCKET_UV_DENSITY[bucket];
     const [ou, ov] = this.uvOffset;
     const pl = this.place;
+    const phase = opts.phase ?? 0, arc = opts.arc;
     const corner = (ring: number, i: number, band: number): void => {
-      const [t, r] = profile[ring], a = sign * (i / segments) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
+      const [t, r] = profile[ring], a = sign * ((arc === undefined ? (i / segments) * Math.PI * 2 : (i / segments) * arc) + phase), c = Math.cos(a), sn = Math.sin(a);
       const radial: Vec3 = [e1[0] * c + e2[0] * sn, e1[1] * c + e2[1] * sn, e1[2] * c + e2[2] * sn];
       const p: Vec3 = [start[0] + along[0] * t + radial[0] * r, start[1] + along[1] * t + radial[1] * r, start[2] + along[2] * t + radial[2] * r];
       const [nr, na] = vertexNormal(band, ring);
@@ -616,7 +627,7 @@ export class PartSink {
     const ref: Vec3 = Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     const s1 = normalize3([ax[1] * ref[2] - ax[2] * ref[1], ax[2] * ref[0] - ax[0] * ref[2], ax[0] * ref[1] - ax[1] * ref[0]]);
     const s2: Vec3 = [ax[1] * s1[2] - ax[2] * s1[1], ax[2] * s1[0] - ax[0] * s1[2], ax[0] * s1[1] - ax[1] * s1[0]];
-    const g = this.acc(bucket, !!opts.decor, !!opts.shadow, !!opts.fine);
+    const g = this.acc(bucket, !!opts.decor, !!opts.shadow, !!opts.fine, false, undefined, false, !!opts.noCast);
     const colour = g.col ? (opts.colour ?? [0.6, 0.6, 0.6]) : null;
     const density = opts.density ?? BUCKET_UV_DENSITY[bucket];
     const [ou, ov] = this.uvOffset;
@@ -705,6 +716,7 @@ export class PartSink {
       if (role === 'n') geometry.userData.fineNear = true;
       if (place === 'g') geometry.userData.onGround = true;
       if (rest.includes('m')) geometry.userData.phoneOnly = true;
+      if (rest.includes('r')) geometry.userData.receiveOnly = true;
       const layer = rest.find((r) => /^L\d$/.test(r));
       if (layer) geometry.userData.paneStackLayer = Number(layer.slice(1));
       if (piece) geometry.userData.damagePiece = piece;

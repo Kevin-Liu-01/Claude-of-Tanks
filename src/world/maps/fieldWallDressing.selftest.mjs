@@ -290,8 +290,8 @@ const attrs = (g) => Object.keys(g.attributes).sort().join(',');
     assert.ok(createWallDressing(unset).island(true, 0, 0, 0, 9, 0.26).wall.every((g) => g.userData.receiveOnly === undefined), 'unset, nothing tagged');
   }
   const propsSource = readFileSync(new URL('../props.ts', import.meta.url), 'utf8');
-  assert.match(propsSource, /const groundOnly = \(g: THREE\.BufferGeometry\) => g\.userData\.receiveOnly === true;\n\s*const cast = receiveOnly \? all\.filter\(\(g\) => !castsNoShadow\(g\)\) : all\.filter\(\(g\) => !culled\(g, key\) && !groundOnly\(g\)\);\n\s*const coarse = receiveOnly \? all\.filter\(\(g\) => castsNoShadow\(g\) && !culled\(g, key\)\) : all\.filter\(groundOnly\);/,
-    'a tagged piece merges into its bucket\'s non-casting mesh');
+  assert.match(propsSource, /const groundOnly = \(g: THREE\.BufferGeometry\) => g\.userData\.receiveOnly === true \|\| \(phoneTrim && castsNoShadow\(g\)\);\n\s*const cast = receiveOnly \? all\.filter\(\(g\) => !castsNoShadow\(g\)\) : all\.filter\(\(g\) => !culled\(g, key\) && !groundOnly\(g\)\);\n\s*const coarse = receiveOnly \? all\.filter\(\(g\) => castsNoShadow\(g\) && !culled\(g, key\)\) : all\.filter\(\(g\) => groundOnly\(g\) && !culled\(g, key\)\);/,
+    'a tagged piece merges into its bucket\'s non-casting mesh (a fine one into its fine cell instead: dome-detail-286, the roof relief)');
   assert.ok(tris(coarse) < tris(desktop) * 0.6, `about half the triangles (${tris(coarse)} of ${tris(desktop)})`);
   const { MAP_IDS, getMapConfig } = await import('./index.ts');
   const setting = MAP_IDS.filter((id) => getMapConfig(id).props?.adobeApronCoarse !== undefined);

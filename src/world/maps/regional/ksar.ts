@@ -5,7 +5,8 @@
 // block to the roof terrace and a parapet; a whitewashed mosque with a squat square minaret; the borj, a tapering
 // watch tower; a domed hammam.
 import * as THREE from 'three';
-import { PartSink, bodyFaces, faceBox, facePoint, pick, rgb, shade, UV_MEMBER, type Face, type RegionalBucket, type RegionalParts, type Rgb, type Vec3 } from './geometry.ts';
+import { PartSink, bodyFaces, faceBox, facePoint, pick, rgb, shade, UV_MEMBER, type EmitOptions, type Face, type RegionalBucket, type RegionalParts, type Rgb, type Vec3 } from './geometry.ts';
+import { finialOn, glassBosses, roundDrum, smoothDome } from './domes.ts';
 import { buildHouse, holedBox, holedPolygon, leanTo, recordShaft, roofGeometry, windowRhythm, withHousePlans, type HoleRect, type HouseDialect, type HouseFrame, type Opening } from './house.ts';
 import { paintBand } from './facade.ts';
 import { bench, pottedPlant } from './dressing.ts';
@@ -17,7 +18,7 @@ import { ringSolid } from './millWorks.ts';
 import { ksarGhorfaSouk, souqStall } from './souqs.ts'; // props #23: the ghorfa souk and the souk stall
 
 const BLUES: readonly Rgb[] = [0x2f6a9e, 0x3a7ab0, 0x2e5f8a].map(rgb);
-const TIMBER = rgb(0x7a6048);
+const TIMBER = rgb(0x7a6048), BRASS = rgb(0xa8843c);
 // mud plaster over rubble: the map's own render (the sourced plaster set under the desert palette), the colour of the
 // ground it was dug from (w2 captures: the kit's own saturated plaster3 tone read as orange against the sand)
 const MUD: RegionalBucket = 'plaster';
@@ -114,6 +115,71 @@ const ghorfaShops: RegionalBuilder = (ctx) => {
 };
 
 /**
+ * The mud terrace of a flat roof in relief (dome-detail-275, the roof sweep: a flat earth roof takes no felt; the
+ * terrace is screeded by hand, not rolled): the screed swept up into a cove at the parapet's foot all round, mitred at
+ * the corners (squared off against a stair-head room, `room`, the rectangle it stands on); the patches of fresh mud laid
+ * over the cracks after the rains, a finger proud, each its own ragged outline (their edges fine); the darker runs where
+ * the water stands and drains to each spout at `spouts` (x along the +z parapet). Within +-12 % of the terrace's tone.
+ */
+function mudTerrace(sink: PartSink, frame: HouseFrame, bucket: RegionalBucket, look: () => number, spouts: readonly number[],
+  room: { x0: number; x1: number; z0: number; z1: number } | null): void {
+  const rg = frame.roof, roof = frame.spec.roof;
+  if (rg.kind !== 'flat') return;
+  const X = rg.s + roof.eave - 0.22, Z = rg.halfD + roof.eave - 0.22, y = rg.eaveY + roof.thickness, c = 0.2, ch = 0.09;
+  const face = (pts: Vec3[], toward: Vec3, o: EmitOptions): void => {
+    const [a, b, d] = pts;
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    sink.polygon(bucket, n[0] * toward[0] + n[1] * toward[1] + n[2] * toward[2] >= 0 ? pts : [...pts].reverse(), o);
+  };
+  const cove: EmitOptions = { decor: true, shade: 0.94 };
+  // the cove along each side, k = 0 at the parapet's face (ch up it), k = 1 out on the terrace (c in from it): its run
+  // along the side from lo to hi, mitred at a corner (it meets its neighbour on the diagonal) or squared off at the room
+  const side = (at: (t: number, k: number) => Vec3, inward: Vec3, along: Vec3, lo: number, hi: number, mlo: boolean): void => {
+    const ilo = mlo ? lo + c : lo, ihi = hi - c;
+    if (ihi - ilo < 0.3) return;
+    face([at(lo, 0), at(hi, 0), at(ihi, 1), at(ilo, 1)], [inward[0], 1.2, inward[2]], cove);
+    if (mlo) return;
+    const top = at(lo, 0);
+    face([top, at(lo, 1), [top[0], y, top[2]]], [-along[0], 0, -along[2]], cove);
+  };
+  side((t, k) => [X - k * c, y + (1 - k) * ch, t], [-1, 0, 0], [0, 0, 1], -Z, Z, true);
+  side((t, k) => [-t, y + (1 - k) * ch, Z - k * c], [0, 0, -1], [-1, 0, 0], -X, X, true);
+  side((t, k) => [-X + k * c, y + (1 - k) * ch, t], [1, 0, 0], [0, 0, 1], room ? room.z1 : -Z, Z, !room);
+  side((t, k) => [t, y + (1 - k) * ch, -Z + k * c], [0, 0, 1], [1, 0, 0], room ? room.x1 : -X, X, !room);
+  // the runs of wet to the spouts: a darker tongue back from each spout over the terrace's fall (fine)
+  for (const x of spouts) {
+    const len = 1.2 + look() * 1.0, w0 = 0.32, w1 = 0.12 + look() * 0.1, z0 = Z - c, z1 = Math.max(-Z + 0.5, z0 - len);
+    face([[x - w0 / 2, y + 0.004, z0], [x + w0 / 2, y + 0.004, z0], [x + w1 / 2, y + 0.004, z1], [x - w1 / 2, y + 0.004, z1]], [0, 1, 0],
+      { decor: true, fine: true, shade: 0.89 });
+  }
+  // the fresh patches over the cracks: about one to every 12 m2 of terrace, clear of the cove, the runs and the room
+  const n = Math.max(2, Math.round(4 * X * Z / 12 * (0.7 + look() * 0.6))), h = 0.018, tint: Rgb = [1.02, 0.99, 0.96];
+  const clear = (px: number, pz: number, r: number): boolean =>
+    !(room && px + 1.3 * r > room.x0 - 0.1 && px - 1.3 * r < room.x1 + 0.1 && pz + r > room.z0 - 0.1 && pz - r < room.z1 + 0.1)
+    && !spouts.some((x) => Math.abs(px - x) < 1.3 * r + 0.2 && pz + r > Z - c - 2.3);
+  for (let i = 0; i < n; i++) {
+    const r = 0.35 + look() * 0.45, tone = 0.9 + look() * 0.06, spin = look() * Math.PI, radii = Array.from({ length: 8 }, () => 0.55 + look() * 0.65);
+    // its place: the first of three tries clear of the room and the runs
+    let px = 0, pz = 0, ok = false;
+    for (let k = 0; k < 3 && !ok; k++) {
+      px = (look() * 2 - 1) * (X - c - 1.3 * r - 0.1);
+      pz = (look() * 2 - 1) * (Z - c - r - 0.1);
+      ok = clear(px, pz, r);
+    }
+    if (!ok) continue;
+    const rim = radii.map((k, j): Vec3 => [px + Math.cos(spin + j * Math.PI / 4) * r * k * 1.3, y + h, pz + Math.sin(spin + j * Math.PI / 4) * r * k]);
+    // (ragged: a fan round its middle, the outline star-shaped about it)
+    const mid: Vec3 = [px, y + h, pz];
+    for (let j = 0; j < 8; j++) {
+      const a = rim[j], b = rim[(j + 1) % 8];
+      face([mid, a, b], [0, 1, 0], { decor: true, shade: tone, tint });
+      face([a, b, [b[0], y - 0.004, b[2]], [a[0], y - 0.004, a[2]]], [(a[0] + b[0]) / 2 - px, 0, (a[2] + b[2]) / 2 - pz], { decor: true, fine: true, shade: tone * 0.9, tint });
+    }
+  }
+}
+
+/**
  * The village house: a flat roof behind a parapet, ochre or whitewash, blue door and grilles, a roof stair block.
  * (the looks lane, 2026-10-15; WORKLIST #26, "Ksar adobe (desert, light touch on a ratified look: ... a real roof stair,
  * more openings, palm-beam hoods and spouts)") the look as ratified, and: on most houses the mud stair up the side to the
@@ -186,7 +252,8 @@ const house: RegionalBuilder = (ctx) => {
       for (const sx of [-1, 1]) sink.span('structureWood', x + sx * 0.08 - 0.015, wallH, b.z1 - 0.2, x + sx * 0.08 + 0.015, wallH + 0.09, b.z1 + 0.5, { ...sp, colour: shade(TIMBER, 0.85) });
     }
     // the stair-head room on the roof: its door to the terrace cut through its front wall, its own parapet
-    if (rng() < 0.5) {
+    const headRoom = rng() < 0.5;
+    if (headRoom) {
       const rw = W * 0.35, rd = D * 0.3;
       sink.placed(0, -W / 2 + 0.2 + rw / 2, wallH, -D / 2 + 0.2 + rd / 2, () => buildHouse(sink, {
         w: rw, d: rd, plinth: null, storeys: [{ h: 2.0, wall }], roof: { kind: 'flat', pitchDeg: 0, eave: 0.04, verge: 0.04, thickness: 0.15, bucket: wall, parapet: 0.25 },
@@ -201,6 +268,10 @@ const house: RegionalBuilder = (ctx) => {
       const th = Math.atan2(sz, sx);
       sink.cylinder(wall, [sx * (W / 2 - a), y0, sz * (D / 2 - a)], 'y', bodyTop - y0, R, 8, {}, R, true, -(th + Math.PI / 2), Math.PI);
     }
+    // (dome-detail-275, the roof sweep) the mud terrace in relief: its cove, its fresh patches, the wet to the spouts
+    // (the room's rectangle on it as the room above is laid)
+    mudTerrace(sink, frame, wall, look, [-W * 0.3, W * 0.3],
+      headRoom ? { x0: -W / 2 + 0.2, x1: -W / 2 + 0.2 + W * 0.35, z0: -D / 2 + 0.2, z1: -D / 2 + 0.2 + D * 0.3 } : null);
   });
   const body = hs.finish();
   batterParts(body, cx, 0, W / 2, D / 2, bodyTop, batter);
@@ -255,26 +326,228 @@ function batterParts(parts: RegionalParts, cx: number, cz: number, hx: number, h
   }
 }
 
-/** The square Tunisian minaret: whitewashed shaft, a gallery parapet, a lantern of arches and a little dome. */
+// ---------------------------------------------------------------------------------------------------------------------
+// Face-frame parts for the hammam and the minaret (dome-detail-275): relief laid on a body's faces in the face's own
+// (u, y, out) frame, which bodyFaces keeps right-handed (u x up = out) on every side.
+
+/** A box between two corners given in a face's frame (u, y, out): an axis-aligned face's span (dome-detail-275). */
+function faceSpan(sink: PartSink, bucket: RegionalBucket, face: Face, u0: number, u1: number, y0: number, y1: number, o0: number, o1: number,
+  opts: EmitOptions = {}): void {
+  // relief seated on the face (from its plane out) leaves out the back it lays against
+  if (Math.abs(o0) < 0.002) { faceBox(sink, bucket, face, (u0 + u1) / 2, (y0 + y1) / 2, o1 / 2, Math.abs(u1 - u0), y1 - y0, o1, opts); return; }
+  const a = facePoint(face, u0, y0, o0), b = facePoint(face, u1, y1, o1);
+  sink.span(bucket, a[0], a[1], a[2], b[0], b[1], b[2], opts);
+}
+
+/**
+ * A section drawn in a face's (out, y) plane, counter-clockwise in (out, y), run along the face from u0 to u1: a sloped
+ * buttress, a splash skirt, a corbel (dome-detail-275). The section must be convex.
+ */
+function runSection(sink: PartSink, bucket: RegionalBucket, face: Face, u0: number, u1: number, section: ReadonlyArray<readonly [number, number]>,
+  opts: EmitOptions = {}): void {
+  // (seen from +u the (out, y) plane turns the other way: the prism wants its points counter-clockwise from +u)
+  sink.prism(bucket, [...section].reverse().map(([o, y]) => facePoint(face, u0, y, o)), face.u, u1 - u0, opts);
+}
+
+/** The two spandrels of a round arch of radius r springing at y over u: the wall between the arch and its square head. */
+function spandrels(sink: PartSink, bucket: RegionalBucket, face: Face, u: number, y: number, r: number, o0: number, depth: number,
+  opts: EmitOptions = {}, n = 4): void {
+  const at = (t: number): Vec3 => facePoint(face, u + Math.cos(t) * r, y + Math.sin(t) * r, o0);
+  // each fanned from its square corner (the region is star-shaped from it): left from the springing up to the crown,
+  // right from the crown down to the springing
+  const left: Vec3[] = [facePoint(face, u - r, y + r, o0)], right: Vec3[] = [facePoint(face, u + r, y + r, o0)];
+  for (let i = 0; i <= n; i++) { left.push(at(Math.PI - i / n * Math.PI / 2)); right.push(at(Math.PI / 2 - i / n * Math.PI / 2)); }
+  sink.prism(bucket, left, face.out, depth, opts);
+  sink.prism(bucket, right, face.out, depth, opts);
+}
+
+/** A ring of voussoirs over a round head (the face only, `o` proud), each its own bucket and paint by its index. */
+function voussoirs(sink: PartSink, face: Face, u: number, y: number, r: number, ringW: number, n: number, o: number,
+  paint: (j: number) => readonly [RegionalBucket, EmitOptions]): void {
+  const at = (t: number, rr: number) => facePoint(face, u + Math.cos(t) * rr, y + Math.sin(t) * rr, o);
+  for (let j = 0; j < n; j++) {
+    const a = Math.PI * j / n, b = Math.PI * (j + 1) / n, [bucket, opts] = paint(j);
+    sink.quad(bucket, at(a, r), at(a, r + ringW), at(b, r + ringW), at(b, r), { decor: true, ...opts });
+  }
+}
+
+/** A block with a round head on a face (a Jerid parapet's merlon): w wide, its head springing h over its foot y. */
+function roundMerlon(sink: PartSink, bucket: RegionalBucket, face: Face, u: number, y: number, w: number, h: number, o0: number, depth: number,
+  opts: EmitOptions = {}): void {
+  const r = w / 2, pts: Vec3[] = [facePoint(face, u - r, y, o0), facePoint(face, u + r, y, o0)];
+  for (let i = 0; i <= 4; i++) { const t = i / 4 * Math.PI; pts.push(facePoint(face, u + Math.cos(t) * r, y + h + Math.sin(t) * r, o0)); }
+  sink.prism(bucket, pts, face.out, depth, opts);
+}
+
+/**
+ * A run of glazed tiles on a face (Nabeul's, round a Tunisian door and up a minaret): the bedding strip in `ground`
+ * (it reads as the band at any range) and the tiles over it in a chequer of `colours` (near the camera only).
+ */
+function tileRun(sink: PartSink, face: Face, u0: number, u1: number, y0: number, y1: number, o: number, size: number, ground: Rgb,
+  colours: readonly Rgb[], start = 0): void {
+  const P = (u: number, y: number, oo: number) => facePoint(face, u, y, oo);
+  sink.quad('structureWood', P(u0, y0, o), P(u1, y0, o), P(u1, y1, o), P(u0, y1, o), { colour: ground, decor: true });
+  const nu = Math.max(1, Math.round((u1 - u0) / size)), ny = Math.max(1, Math.round((y1 - y0) / size));
+  const su = (u1 - u0) / nu, sy = (y1 - y0) / ny, g = 0.012, oo = o + 0.006;
+  for (let i = 0; i < nu; i++) for (let j = 0; j < ny; j++) {
+    const a = u0 + i * su + g, b = u0 + (i + 1) * su - g, c = y0 + j * sy + g, d = y0 + (j + 1) * sy - g;
+    sink.quad('structureWood', P(a, c, oo), P(b, c, oo), P(b, d, oo), P(a, d, oo), { colour: colours[(i + j + start) % colours.length], decor: true, fine: 'near' });
+  }
+}
+
+/** The rain's stain under a spout or a ledge: bands narrowing and fading down the wall from yTop to yBot. */
+function rainStreak(sink: PartSink, bucket: RegionalBucket, face: Face | ((y: number) => Face), u: number, yTop: number, yBot: number, w: number, k0: number): void {
+  // (dome-detail-275) on a battered wall the face its height's (slumpedMass's sideAt)
+  const n = 6, F = typeof face === 'function' ? face : () => face;
+  for (let b = 0; b < n; b++) {
+    const t0 = b / n, t1 = (b + 1) / n, ya = yTop - (yTop - yBot) * t1 - 0.001, yb = yTop - (yTop - yBot) * t0 + 0.001;
+    const h0 = w * (1 - 0.6 * t1) / 2, h1 = w * (1 - 0.6 * t0) / 2, o = b % 2 ? 0.0065 : 0.004, k = k0 + (0.76 - k0) * Math.pow((t0 + t1) / 2, 1.4);
+    const fa = F(ya), fb = F(yb);
+    sink.polygon(bucket, [facePoint(fa, u - h0, ya, o), facePoint(fa, u + h0, ya, o), facePoint(fb, u + h1, yb, o), facePoint(fb, u - h1, yb, o)],
+      { decor: true, tint: [k, k * 0.95, k * 0.86] });
+  }
+}
+
+/**
+ * A Tunisian door's leaf as the hammam's (dome-detail-275): the leaf carried up into the round head of its opening, and
+ * its black nail heads hammered in the old pattern — a border round the leaf and up its arch, an inner arch, a rosette,
+ * the split between its two leaves and the brass knockers. Over doorUnit's leaf at the back of its reveal (sink.recess).
+ */
+function studdedLeaf(sink: PartSink, face: Face, u: number, y: number, w: number, spring: number, leaf: Rgb): void {
+  const lo = sink.recess > 0 ? -sink.recess + 0.022 : 0.012, r = w / 2;
+  const head: Vec3[] = [];
+  for (let i = 0; i <= 8; i++) { const t = i / 8 * Math.PI; head.push(facePoint(face, u + Math.cos(t) * (r - 0.01), y + spring + Math.sin(t) * (r - 0.01), lo + 0.02)); }
+  sink.polygon('structureWood', head, { colour: shade(leaf, 0.9), decor: true });
+  const pts: Array<[number, number]> = [], e = r - 0.08, ia = Math.min(0.2, r * 0.36), iy = spring * 0.7;
+  for (let yy = 0.16; yy < spring; yy += 0.16) pts.push([-e, yy], [e, yy]);
+  for (let k = 0; k <= 8; k++) { const t = k / 8 * Math.PI; pts.push([Math.cos(t) * e, spring + Math.sin(t) * e]); }
+  for (let uu = -e + 0.16; uu < e - 0.08; uu += 0.16) pts.push([uu, 0.16]);
+  for (let yy = 0.45; yy < iy; yy += 0.17) pts.push([-ia, yy], [ia, yy]);
+  for (let k = 0; k <= 4; k++) { const t = k / 4 * Math.PI; pts.push([Math.cos(t) * ia, iy + Math.sin(t) * ia]); }
+  const ry = Math.min(spring + e * 0.45, iy + ia + 0.25);
+  for (const [du, dy] of [[0, 0.1], [0.1, 0], [0, -0.1], [-0.1, 0], [0, 0]] as const) pts.push([du, ry + dy]);
+  const s = 0.018, o = lo + 0.047, stud = { colour: rgb(0x1c1a18), decor: true, fine: 'near' } as const;
+  for (const [pu, py] of pts) {
+    sink.quad('structureMetal', facePoint(face, u + pu - s, y + py - s, o), facePoint(face, u + pu + s, y + py - s, o), facePoint(face, u + pu + s, y + py + s, o),
+      facePoint(face, u + pu - s, y + py + s, o), stud);
+  }
+  sink.quad('structureMetal', facePoint(face, u - 0.008, y, o - 0.004), facePoint(face, u + 0.008, y, o - 0.004), facePoint(face, u + 0.008, y + spring + r - 0.02, o - 0.004),
+    facePoint(face, u - 0.008, y + spring + r - 0.02, o - 0.004), stud);
+  for (const sx of [-1, 1]) faceBox(sink, 'structureMetal', face, u + sx * 0.13, y + spring * 0.58, o + 0.012, 0.07, 0.1, 0.025, { colour: BRASS, decor: true, fine: 'near' });
+}
+
+/** The Nabeul tiles' glazes: copper green, cobalt, the yellow of antimony, the tin-white ground. */
+const TILE_GREEN = rgb(0x2f7a4c), TILE_BLUE = rgb(0x2c5c9a), TILE_YELLOW = rgb(0xd2a23a), TILE_WHITE = rgb(0xe6ddc6);
+/** Fired Jerid brick (the Ouled el-Hadef quarter of Tozeur): the brick tone over the mud render, and its paint. */
+const BRICK: readonly [RegionalBucket, EmitOptions] = [MUD, { tint: [1.04, 0.74, 0.52] }];
+
+/**
+ * The square Maghrebi minaret of the Jerid and the Sahel (dome-detail-275: a plain tapered box of 260 triangles). On a
+ * stepped base of mud render, the lime-washed shaft in two stages over its door, string courses between them; on each
+ * face the lower stage's tall blind arch and the upper's twin arches on a colonnette, each framed in its alfiz, a small
+ * window cut through the wall under each arch, the rain's stains down the pilasters; the frieze of green-glazed tiles
+ * under the gallery, the gallery corbelled out on stepped courses and brackets, its parapet's stepped merlons and its
+ * spouts; the lantern open on an arch each side round its dark stair head, the arches ringed in green tile and lime,
+ * its stepped cornice, a small pointed dome on its haunch and the brass alem. The minaret recorded as a shaft body.
+ */
 const minaret: RegionalBuilder = (ctx) => {
   const sink = new PartSink(uvOffset(ctx));
-  const S = 2.8, H = 11.5;
-  sink.span(MUD, -S / 2 - 0.25, -0.3, -S / 2 - 0.25, S / 2 + 0.25, 0.6, S / 2 + 0.25);
-  sink.span('plaster', -S / 2, 0.6, -S / 2, S / 2, H, S / 2);
-  sink.span('plaster', -S / 2 - 0.2, H, -S / 2 - 0.2, S / 2 + 0.2, H + 0.25, S / 2 + 0.2);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) sink.span('plaster', sx * (S / 2 + 0.1) - 0.15, H + 0.25, sz * (S / 2 + 0.1) - 0.15, sx * (S / 2 + 0.1) + 0.15, H + 1.0, sz * (S / 2 + 0.1) + 0.15);
-  // (props census #5, lane B 2026-10-15) the lantern open on its four corner piers under its head (its arches were dark
-  // plates on a solid block); the minaret recorded as a shaft body
-  const L = S * 0.62, pw = (L - 0.7) / 2;
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
-    sink.span('plaster', sx < 0 ? -L / 2 : L / 2 - pw, H + 0.25, sz < 0 ? -L / 2 : L / 2 - pw, sx < 0 ? -L / 2 + pw : L / 2, H + 1.9, sz < 0 ? -L / 2 + pw : L / 2);
+  const look = ctx.variant, LIME: RegionalBucket = 'plaster2', decor = { decor: true } as const;
+  // the shaft's half girth; its door's sill, the string courses, the frieze, the corbels, the gallery's soffit and floor
+  const S = 2.8, h = S / 2, yb = 0.75, s1 = 2.5, s2 = 6.5, s3 = 8.85, fy = 9.0, cy = 9.55, gy = 10.05, gf = 10.25;
+  // the stepped base: a sunk course of mud render, the lime step over it, the dust darker at their feet
+  sink.span(MUD, -1.85, -0.3, -1.85, 1.85, 0.35, 1.85, { shadeAt: (p: Vec3) => (p[1] < 0.2 ? 0.84 : 0.95) });
+  sink.span(LIME, -1.62, 0.35, -1.62, 1.62, yb, 1.62, { shadeAt: (p: Vec3) => (p[1] < 0.5 ? 0.9 : 1) });
+  // the shaft to the gallery's corbels, its door, the lower stage's windows and the upper stage's twin lights cut through
+  const low: HoleRect = { u0: -0.12, u1: 0.12, y0: 4.2, y1: 5.0 };
+  const twin = [-0.47, 0.47].map((u): HoleRect => ({ u0: u - 0.08, u1: u + 0.08, y0: 7.45, y1: 8.05 }));
+  const door: HoleRect = { u0: -0.42, u1: 0.42, y0: yb, y1: yb + 1.6 };
+  const F = holedBox(sink, LIME, -h, -h, h, h, yb, cy, { front: [door, low, ...twin], right: [low, ...twin], back: [low, ...twin], left: [low, ...twin] }, 0.32, 0.24);
+  const blue = pick(ctx.rng, BLUES), leaf = look() < 0.65 ? blue : shade(TIMBER, 1.1);
+  // the door at the back of its reveal; the slits left open on the stair's dark, as a minaret's are
+  sink.recess = 0.24;
+  try {
+    doorUnit(sink, F.front, 0, yb, door.u1 - door.u0, door.y1 - door.y0, { leaf, frame: { bucket: 'structureWood', width: 0.08, out: 0.03, colour: shade(TIMBER, 0.8) },
+      steps: null, leafKind: 'plank' }, yb);
+  } finally { sink.recess = 0; }
+  faceBox(sink, 'structureWood', F.front, 0, door.y1 + 0.06, 0.03, 1.1, 0.12, 0.06, { colour: shade(TIMBER, 0.75), decor: true });
+  // the string courses round the shaft between its stages
+  for (const y of [s1, s2]) sink.band(LIME, -h - 0.06, y, -h - 0.06, h + 0.06, y + 0.16, h + 0.06, decor);
+  sink.band(LIME, -h - 0.06, s3, -h - 0.06, h + 0.06, fy, h + 0.06, decor);
+  // each face's relief, 8 cm proud: the pilasters up its arrises (meeting their neighbours round the corner), the lower
+  // stage's tall blind arch under its band, ringed in brick and lime; the upper stage's twin arches on their colonnette
+  // and its capital, the strips beside them and the band over them (the alfiz); the rain's stains down the pilasters
+  const pl = h - 0.26, ra = 0.75, sa = s2 - 0.12 - ra, r2 = 0.42, sb = s3 - 0.1 - r2, P = 0.08;
+  for (const fn of ['front', 'right', 'back', 'left'] as const) {
+    const f = F[fn];
+    for (const e of [-1, 1]) {
+      faceSpan(sink, LIME, f, e * pl, e * (h + P), s1 + 0.16, s3, 0, P, decor);
+      faceSpan(sink, LIME, f, e * ra, e * pl, s1 + 0.16, s2, 0, P, decor);
+    }
+    spandrels(sink, LIME, f, 0, sa, ra, 0, P, decor, 5);
+    faceSpan(sink, LIME, f, -ra, ra, sa + ra, s2, 0, P, decor);
+    voussoirs(sink, f, 0, sa, ra, 0.14, 9, P + 0.005, (j) => j % 2 ? BRICK : [LIME, { shade: 1.04 }]);
+    for (const e of [-1, 1]) {
+      faceSpan(sink, LIME, f, e * (2 * r2 + 0.05), e * pl, s2 + 0.16, s3, 0, P, decor);
+      spandrels(sink, LIME, f, e * (r2 + 0.05), sb, r2, 0, P, decor, 3);
+    }
+    faceSpan(sink, LIME, f, -0.05, 0.05, s2 + 0.16, sb + r2, 0, P, decor);
+    faceSpan(sink, LIME, f, -0.1, 0.1, sb - 0.1, sb, 0, P + 0.03, decor);
+    faceSpan(sink, LIME, f, -(2 * r2 + 0.05), 2 * r2 + 0.05, sb + r2, s3, 0, P, decor);
+    const pf: Face = { ...f, origin: facePoint(f, 0, 0, P) };
+    for (const e of [-1, 1]) if (look() < 0.7) rainStreak(sink, LIME, pf, e * (h - 0.09), s3 - 0.01, s2 + 0.4 + look() * 1.2, 0.2, 0.55);
   }
-  sink.span('plaster', -L / 2, H + 1.9, -L / 2, L / 2, H + 2.4, L / 2);
-  recordShaft(sink, 0, 0, S, H + 3.6, 'plaster');
-  sink.cylinder('plaster', [0, H + 2.4, 0], 'y', 0.6, L * 0.5, 10, {}, L * 0.42, false);
-  sink.cylinder('plaster', [0, H + 3.0, 0], 'y', 0.6, L * 0.42, 10, {}, 0.05);
-  // the green-tiled band under the gallery
-  sink.span('structureWood', -S / 2 - 0.02, H - 0.6, -S / 2 - 0.02, S / 2 + 0.02, H - 0.3, S / 2 + 0.02, { colour: rgb(0x3f7a5a), decor: true });
+  // the frieze under the gallery: a run of glazed tiles round the shaft in a chequer, its bedding wrapped round the corners
+  const second = look() < 0.5 ? TILE_WHITE : TILE_YELLOW;
+  for (const fn of ['front', 'right', 'back', 'left'] as const) {
+    faceBox(sink, 'structureWood', F[fn], 0, (fy + cy) / 2, 0.015, S + 0.06, cy - fy, 0.03, { colour: shade(TILE_GREEN, 0.75), decor: true });
+    tileRun(sink, F[fn], -h - 0.02, h + 0.02, fy + 0.05, cy - 0.05, 0.032, 0.2, shade(TILE_GREEN, 0.75), [TILE_GREEN, second], fn === 'front' || fn === 'back' ? 0 : 1);
+  }
+  // the gallery corbelled out: two stepped courses and a core course over them, the brackets on its faces carrying the
+  // gallery's floor
+  sink.span(LIME, -h - 0.1, cy, -h - 0.1, h + 0.1, cy + 0.14, h + 0.1);
+  sink.span(LIME, -h - 0.2, cy + 0.14, -h - 0.2, h + 0.2, gy, h + 0.2);
+  for (const fn of ['front', 'right', 'back', 'left'] as const) for (let k = 0; k < 5; k++) {
+    const u = -h + (k + 0.5) * S / 5;
+    runSection(sink, LIME, F[fn], u - 0.07, u + 0.07, [[0.18, cy + 0.3], [0.41, gy - 0.07], [0.41, gy + 0.005], [0.18, gy + 0.005]], { decor: true, shade: 0.97 });
+  }
+  const G = h + 0.42, gw = 0.14, ph = 0.55;
+  sink.span(LIME, -G, gy, -G, G, gf, G);
+  // the gallery's parapet, its stepped merlons (each face starting the next round the corner) and a spout each side
+  sink.span(LIME, -G, gf, G - gw, G, gf + ph, G);
+  sink.span(LIME, -G, gf, -G, G, gf + ph, -G + gw);
+  sink.span(LIME, G - gw, gf, -G + gw, G, gf + ph, G - gw);
+  sink.span(LIME, -G, gf, -G + gw, -G + gw, gf + ph, G - gw);
+  const GF = bodyFaces(2 * G, 2 * G), mt = gf + ph;
+  for (const fn of ['front', 'right', 'back', 'left'] as const) {
+    const f = GF[fn];
+    for (let k = 0; k < 4; k++) {
+      const u = -G + 0.2 + k * (2 * G - 0.4) / 4;
+      faceSpan(sink, LIME, f, u - 0.16, u + 0.16, mt - 0.01, mt + 0.22, -gw, 0, decor);
+      faceSpan(sink, LIME, f, u - 0.08, u + 0.08, mt + 0.22, mt + 0.4, -gw + 0.02, -0.02, decor);
+    }
+    const u = (look() - 0.5) * 0.6;
+    faceSpan(sink, 'structureWood', f, u - 0.06, u + 0.06, gf - 0.01, gf + 0.05, -0.12, 0.35, { colour: TIMBER, decor: true, uv: UV_MEMBER });
+  }
+  // the lantern: its four corner piers, the arch each side between them (its spandrels through the wall), the head over
+  // them; the dark of the stair head inside; each arch ringed in green tile and lime
+  const Lh = 0.85, pp = 0.4, rr = Lh - pp, ls = gf + 1.15, crown = ls + rr, lt = crown + 0.4;
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+    sink.span(LIME, sx < 0 ? -Lh : Lh - pp, gf, sz < 0 ? -Lh : Lh - pp, sx < 0 ? -Lh + pp : Lh, crown, sz < 0 ? -Lh + pp : Lh);
+  }
+  sink.span(LIME, -Lh, crown, -Lh, Lh, lt, Lh);
+  sink.span('dark', -0.32, gf, -0.32, 0.32, crown, 0.32, decor);
+  const LF = bodyFaces(2 * Lh, 2 * Lh);
+  for (const fn of ['front', 'right', 'back', 'left'] as const) {
+    spandrels(sink, LIME, LF[fn], 0, ls, rr, -0.3, 0.3, {}, 4);
+    voussoirs(sink, LF[fn], 0, ls, rr, 0.13, 7, 0.02, (j) => j % 2 ? ['structureWood', { colour: TILE_GREEN }] : [LIME, {}]);
+  }
+  // its stepped cornice, the little dome on its haunch and the alem
+  sink.band(LIME, -Lh - 0.08, lt, -Lh - 0.08, Lh + 0.08, lt + 0.1, Lh + 0.08);
+  sink.span(LIME, -Lh - 0.16, lt + 0.1, -Lh - 0.16, Lh + 0.16, lt + 0.2, Lh + 0.16);
+  const cap = smoothDome(sink, LIME, 0, lt + 0.2, 0, 0.74, { form: 'pointed', stilt: 0.1, haunch: true });
+  finialOn(sink, 0, cap.top, 0, 0.8, BRASS);
+  recordShaft(sink, 0, 0, S, cap.top, LIME);
   return sink.finish();
 };
 
@@ -284,166 +557,519 @@ const minaret: RegionalBuilder = (ctx) => {
  * talus round its foot; the shaft in two stages, the upper set back over a band, its walls cut: the door raised over the
  * talus with its steps up, loopholes in every face of both stages and a lookout window under the parapet; the palm-trunk
  * beam ends (toron) through the walls under the parapet, its merlons over a parapet band. The shaft is a tower body
- * (it topples in its courses).
+ * (it topples in its courses). (dome-detail-275: "stepped plain blocks with slit windows") The shaft battered as a
+ * whole as the hammam's walls are, its arrises worked round; founded on a course of rubble under the talus; the setback
+ * a ledge of flat stones over the upper floor's palm joists; a timber lintel over every loophole and a palm log over the
+ * door, stone steps up to it; the bretèche (a box machicolation) corbelled out over the door at the roof; the parapet a
+ * wall round the roof terrace with the Jerid's rounded merlons and the corner horns, a palm spout through each side and
+ * the rain's stain under it; the render fallen in patches off the rubble, stones at the foot.
  */
 const borj: RegionalBuilder = (ctx) => {
   const sink = new PartSink(uvOffset(ctx));
+  const look = ctx.variant;
   const S = Math.max(3.2, Math.min(ctx.info.w, ctx.info.d) - 0.6), H = Math.max(7.5, ctx.info.h - 1.5);
   const t = 0.55, cut = 0.42, reveal = 0.34, mid = Math.round(H * 0.55 * 10) / 10, S2 = S - 0.4;
-  // the talus, its foot sunk
-  sink.cylinder(MUD, [0, -0.3, 0], 'y', 0.8 + 0.3, (S / 2 + 0.3) * Math.SQRT2, 4, {}, (S / 2 + 0.02) * Math.SQRT2, true, Math.PI / 4);
+  const RUBBLE = { tint: [0.92, 0.86, 0.76] as Rgb };
+  // (dome-detail-275) the rubble footing course under the talus, its stones showing at the foot
+  sink.span('stone', -S / 2 - 0.28, -0.3, -S / 2 - 0.28, S / 2 + 0.28, 0.14, S / 2 + 0.28, RUBBLE);
+  // the talus, its foot on the footing, the dust darker at it
+  sink.cylinder(MUD, [0, 0.12, 0], 'y', 0.68, (S / 2 + 0.2) * Math.SQRT2, 4, { shadeAt: (p: Vec3) => (p[1] < 0.3 ? 0.86 : 0.97) }, (S / 2 + 0.02) * Math.SQRT2, true, Math.PI / 4);
   const loop = (y: number, u = 0): HoleRect => ({ u0: u - 0.09, u1: u + 0.09, y0: y, y1: y + 0.7 });
   const door: HoleRect = { u0: -0.45, u1: 0.45, y0: t + 0.25, y1: t + 0.25 + 1.85 };
-  const low = holedBox(sink, MUD, -S / 2, -S / 2, S / 2, S / 2, t, mid, {
-    front: [door, loop(mid - 1.4, 0.95)], right: [loop(2.2), loop(mid - 1.2, -0.6)], back: [loop(2.8)], left: [loop(2.0, 0.5), loop(mid - 1.3)],
-  }, cut, reveal);
-  // the band at the setback
-  sink.span(MUD, -S / 2 - 0.05, mid, -S / 2 - 0.05, S / 2 + 0.05, mid + 0.18, S / 2 + 0.05);
-  const look: HoleRect = { u0: -0.3, u1: 0.3, y0: H - 1.5, y1: H - 0.65 };
-  const high = holedBox(sink, MUD, -S2 / 2, -S2 / 2, S2 / 2, S2 / 2, mid + 0.18, H, {
-    front: [look, loop(mid + 1.0, -0.7)], right: [loop(mid + 1.4)], back: [loop(mid + 0.9, 0.4), loop(H - 1.6, -0.4)], left: [loop(mid + 1.2)],
-  }, cut - 0.06, reveal - 0.06);
-  // the parapet: its band and the merlons along it, corner horns taller
-  sink.span(MUD, -S2 / 2 - 0.06, H, -S2 / 2 - 0.06, S2 / 2 + 0.06, H + 0.3, S2 / 2 + 0.06);
-  const e = S2 / 2 + 0.06 - 0.15;
-  for (const [ax, sgn] of [['x', 1], ['x', -1], ['z', 1], ['z', -1]] as const) {
-    for (let k = -2; k <= 2; k++) {
-      const c = k * e / 2, tall = Math.abs(k) === 2 ? 0.85 : 0.55;
-      if (ax === 'x') sink.span(MUD, sgn * e - 0.15, H + 0.3, c - 0.2, sgn * e + 0.15, H + 0.3 + tall, c + 0.2);
-      else if (Math.abs(k) < 2) sink.span(MUD, c - 0.2, H + 0.3, sgn * e - 0.15, c + 0.2, H + 0.3 + tall, sgn * e + 0.15);
+  const lookout: HoleRect = { u0: -0.3, u1: 0.3, y0: H - 2.3, y1: H - 1.45 };
+  const lowHoles = { front: [door, loop(mid - 1.4, 0.95)], right: [loop(2.2), loop(mid - 1.2, -0.6)], back: [loop(2.8)], left: [loop(2.0, 0.5), loop(mid - 1.3)] };
+  const highHoles = { front: [lookout, loop(mid + 1.0, -0.7)], right: [loop(mid + 1.4)], back: [loop(mid + 0.9, 0.4), loop(H - 1.6, -0.4)], left: [loop(mid + 1.2)] };
+  // (dome-detail-275) the shaft in a sink of its own, battered as a whole to the parapet (batterParts)
+  const ts = new PartSink(sink.uvOffset), inset = 0.2 + look() * 0.08, pt = H + 0.65;
+  const low = holedBox(ts, MUD, -S / 2, -S / 2, S / 2, S / 2, t, mid, lowHoles, cut, reveal);
+  // the setback: a ledge of flat stones over the upper floor's palm joists, their ends through the wall under it
+  ts.span('stone', -S / 2 - 0.1, mid, -S / 2 - 0.1, S / 2 + 0.1, mid + 0.18, S / 2 + 0.1, RUBBLE);
+  const high = holedBox(ts, MUD, -S2 / 2, -S2 / 2, S2 / 2, S2 / 2, mid + 0.18, H, highHoles, cut - 0.06, reveal - 0.06);
+  for (const name of SIDES) for (let k = 0; k < 4; k++) {
+    const u = -S * 0.36 + k * S * 0.24 + (look() - 0.5) * 0.12;
+    if (name === 'front' && Math.abs(u - 0.95) < 0.3) continue;
+    trunkEnd(ts, low[name], u, mid - 0.16, 0.075, 0.3, 0.16 + look() * 0.08, shade(TIMBER, 0.62 + look() * 0.2), look());
+  }
+  // the arrises worked round: a quarter round of mud at each corner of both stages
+  for (const [a0, y0, y1, R] of [[S / 2, t - 0.02, mid, 0.22], [S2 / 2, mid + 0.18, pt, 0.2]] as const) {
+    const a = R * Math.SQRT1_2;
+    for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]] as const) {
+      ts.cylinder(MUD, [sx * (a0 - a), y0, sz * (a0 - a)], 'y', y1 - y0, R, 8, {}, R, false, -(Math.atan2(sz, sx) + Math.PI / 2), Math.PI);
     }
   }
-  // the toron: palm-trunk beam ends through the upper walls under the parapet
-  const beam = { colour: shade(TIMBER, 0.7), decor: true } as const;
-  for (const name of ['front', 'right', 'back', 'left'] as const) {
-    for (const u of [-S2 * 0.3, 0, S2 * 0.3]) faceBox(sink, 'structureWood', high[name], u, H - 0.3, 0.2, 0.14, 0.14, 0.4, beam);
+  // a timber lintel over each loophole, bedded in the mud
+  for (const [faces, holes] of [[low, lowHoles], [high, highHoles]] as const) for (const name of SIDES) for (const h of holes[name]) {
+    if (h.u1 - h.u0 > 0.3) continue;
+    faceBox(ts, 'structureWood', faces[name], (h.u0 + h.u1) / 2, h.y1 + 0.05, 0.02, 0.42, 0.08, 0.05, { colour: shade(TIMBER, 0.7), decor: true, fineSides: true });
   }
-  // the door at the back of its reveal (the steps up from the talus), the loopholes' dark frames
-  sink.recess = reveal;
+  // the door at the back of its reveal under a palm-log lintel, the lookout under the parapet
+  ts.recess = reveal;
   try {
-    doorUnit(sink, low.front, 0, door.y0, door.u1 - door.u0, door.y1 - door.y0, { leaf: TIMBER, frame: { bucket: 'structureWood', width: 0.1, out: 0.04, colour: shade(TIMBER, 0.8) },
+    doorUnit(ts, low.front, 0, door.y0, door.u1 - door.u0, door.y1 - door.y0, { leaf: TIMBER, frame: { bucket: 'structureWood', width: 0.1, out: 0.04, colour: shade(TIMBER, 0.8) },
       steps: null, leafKind: 'plank' }, door.y0);
-  } finally { sink.recess = 0; }
-  // its two steps up from the talus, inside the plot
-  sink.span(MUD, -0.55, 0.2, S / 2 - 0.05, 0.55, t + 0.02, S / 2 + 0.42, { decor: true });
-  sink.span(MUD, -0.55, 0.2, S / 2 - 0.05, 0.55, t + 0.25, S / 2 + 0.16, { decor: true });
-  sink.recess = reveal - 0.06;
+  } finally { ts.recess = 0; }
+  palmLog(ts, low.front, -0.72, 0.72, door.y1 + 0.1, 0.09, shade(TIMBER, 0.75));
+  ts.recess = reveal - 0.06;
   try {
-    windowUnit(sink, high.front, 0, look.y0, look.u1 - look.u0, look.y1 - look.y0, { frame: shade(TIMBER, 0.8), frameWidth: 0.05, frameOut: 0.03, bars: 'none',
+    windowUnit(ts, high.front, 0, lookout.y0, lookout.u1 - lookout.u0, lookout.y1 - lookout.y0, { frame: shade(TIMBER, 0.8), frameWidth: 0.05, frameOut: 0.03, bars: 'none',
       surround: null, sill: { bucket: MUD, out: 0.06 }, shutters: null }, ctx.rng, 0.15);
-  } finally { sink.recess = 0; }
+  } finally { ts.recess = 0; }
+  // the parapet: a wall round the roof terrace, a hand proud of the shaft, its rounded merlons and the corner horns
+  const P = S2 / 2 + 0.06, pw = 0.24;
+  ts.span(MUD, -P, H, P - pw, P, pt, P);
+  ts.span(MUD, -P, H, -P, P, pt, -P + pw);
+  ts.span(MUD, P - pw, H, -P + pw, P, pt, P - pw);
+  ts.span(MUD, -P, H, -P + pw, -P + pw, pt, P - pw);
+  const PF = bodyFaces(2 * P, 2 * P);
+  for (const name of SIDES) {
+    for (const u of [-P * 0.42, 0, P * 0.42]) roundMerlon(ts, MUD, PF[name], u + (look() - 0.5) * 0.06, pt - 0.01, 0.4, 0.3, -pw + 0.02, pw - 0.04, { decor: true });
+    // a palm spout through the parapet's foot, open along its top, and the rain's stain down the shaft under it
+    const u = (name === 'front' ? -1.0 : 0) + (look() - 0.5) * 0.4, sp = { colour: TIMBER, decor: true, uv: UV_MEMBER } as const;
+    faceSpan(ts, 'structureWood', PF[name], u - 0.08, u + 0.08, H + 0.02, H + 0.05, -0.2, 0.5, sp);
+    for (const s of [-1, 1]) faceSpan(ts, 'structureWood', PF[name], u + s * 0.08 - 0.015, u + s * 0.08 + 0.015, H + 0.05, H + 0.13, -0.2, 0.5, { ...sp, colour: shade(TIMBER, 0.85) });
+    rainStreak(ts, MUD, high[name], u, H - 0.02, mid + 0.6 + look() * 1.2, 0.36, 0.62);
+    // the toron: palm-trunk beam ends through the walls under the parapet (clear of the spout and the bretèche)
+    for (const tu of [-S2 * 0.32, S2 * 0.32]) {
+      if (Math.abs(tu - u) < 0.3 || (name === 'front' && Math.abs(tu) < 0.85)) continue;
+      trunkEnd(ts, high[name], tu, H - 0.3, 0.08, 0.55, 0.3 + look() * 0.12, shade(TIMBER, 0.6 + look() * 0.2), look());
+    }
+  }
+  for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]] as const) {
+    ts.revolve(MUD, [sx * (P - 0.12), pt - 0.01, sz * (P - 0.12)], 'y', [[0, 0.21], [0.22, 0.2], [0.44, 0.13], [0.6, 0.05], [0.68, 0]], 8, { decor: true });
+  }
+  // the bretèche over the door at the roof: a box of mud corbelled out on three stepped brackets, a loophole through its
+  // front, its floor open over the door (the dark of its slot), two merlons on its head
+  const fb = high.front, bw = 0.72, bo = 0.7, by = H - 0.42;
+  for (const u of [-bw + 0.1, 0, bw - 0.1]) for (let k = 0; k < 3; k++) {
+    faceSpan(ts, MUD, fb, u - 0.09, u + 0.09, by - 0.6 + k * 0.2, by - 0.4 + k * 0.2, 0, 0.2 + k * 0.2, { decor: true, shade: 0.94 });
+  }
+  faceSpan(ts, MUD, fb, -bw, bw, by - 0.02, by + 0.14, 0, bo, { decor: true });
+  faceSpan(ts, 'dark', fb, -0.38, 0.38, by - 0.035, by - 0.02, 0.18, bo - 0.12, { decor: true });
+  faceSpan(ts, MUD, fb, -bw, bw, by + 0.14, pt, bo - 0.16, bo, { decor: true });
+  for (const s of [-1, 1]) faceSpan(ts, MUD, fb, s > 0 ? bw - 0.16 : -bw, s > 0 ? bw : -bw + 0.16, by + 0.14, pt, 0, bo - 0.16, { decor: true });
+  faceSpan(ts, 'dark', fb, -0.07, 0.07, by + 0.5, by + 0.95, bo + 0.003, bo + 0.008, { decor: true });
+  const BF: Face = { ...fb, origin: facePoint(fb, 0, 0, bo) };
+  for (const u of [-0.36, 0.36]) roundMerlon(ts, MUD, BF, u, pt - 0.01, 0.34, 0.26, -0.16, 0.14, { decor: true });
+  // the render fallen in patches off the rubble it was laid on: the stones bare, a lip of render round them
+  for (const [name, u, y, w, h] of [['left', -0.75, 0.95, 0.9, 0.7], ['back', 0.65, mid - 1.0, 0.7, 0.55], ['right', 0.75, 1.2, 0.6, 0.8]] as const) {
+    const f = low[name], du = (look() - 0.5) * 0.2, dy = (look() - 0.5) * 0.3;
+    // (two overlapping lumps of loss, so the bare patch has no plaque's straight edges)
+    faceBox(ts, 'stone', f, u + du, y + dy, 0.006, w, h, 0.012, { decor: true, tint: [0.84, 0.78, 0.68] });
+    faceBox(ts, 'stone', f, u + du + w * 0.32, y + dy - h * 0.3, 0.007, w * 0.5, h * 0.55, 0.014, { decor: true, tint: [0.84, 0.78, 0.68] });
+    for (let k = 0; k < 3; k++) {
+      faceBox(ts, 'stone', f, u + du + (look() - 0.5) * (w - 0.2), y + dy + (look() - 0.5) * (h - 0.16), 0.02, 0.18 + look() * 0.1, 0.1 + look() * 0.05, 0.035,
+        { decor: true, fine: 'near', tint: [0.86, 0.8, 0.7] });
+    }
+  }
+  const body = ts.finish();
+  batterParts(body, 0, 0, S / 2, S / 2, pt, inset, t);
+  // stone steps up from the talus to the door's sill, inside the plot
+  for (let k = 0; k < 3; k++) {
+    sink.span('stone', -0.58, 0.1, S / 2 - 0.1, 0.58, (door.y0 + 0.01) * (k + 1) / 3, S / 2 + 0.14 + (2 - k) * 0.26, { decor: true, ...RUBBLE, shade: 0.96 - k * 0.03 });
+  }
+  // the stones fallen at the foot and the sand drifted against the talus on the windward side
+  for (let k = 0; k < 6; k++) {
+    const side = SIDES[1 + (k % 3)], f = bodyFaces(S + 0.5, S + 0.5)[side], u = (look() - 0.5) * S, sz = 0.14 + look() * 0.14;
+    const c = facePoint(f, u, 0, 0.05 + look() * 0.3);
+    sink.span('stone', c[0] - sz, -0.05, c[2] - sz * 0.8, c[0] + sz, sz * 0.8, c[2] + sz * 0.8, { decor: true, tint: [0.88, 0.82, 0.72] });
+  }
+  sink.cylinder(MUD, [-S / 2 - 0.05, -0.2, -S * 0.15], 'y', 0.5, 0.75, 9, { decor: true, tint: [0.98, 0.92, 0.82] }, 0.18, true, look() * 3);
   recordShaft(sink, 0, 0, S, H + 1.15, MUD, true);
-  return sink.finish();
+  return withParts(sink.finish(), [body]);
 };
 
 /**
- * A domed hammam: a whitewashed block with three domes and a tiny lantern. (Props census #15, Lane C 2026-10-16: "no
- * lantern, no vent, no furnace and no spout"; a blank box.) The bath block carries its domes pierced by glass bosses
- * (the qamariyat) and the lantern on the great dome, high lights in its long walls and vents under the parapet, all cut
- * through the walls, the parapet's spouts; behind it the furnace room, a body of its own against the back wall, its
- * stoke hole cut low with the soot over it, the fuel stacked by it and the flue stack rising past the domes.
+ * A domed hammam of the Jerid (Tozeur, Nefta): a whitewashed block under three domes, the hot room's great one against
+ * the furnace. (Props census #15, Lane C 2026-10-16: "no lantern, no vent, no furnace and no spout"; a blank box.) The
+ * bath block carries its domes pierced by glass bosses (the qamariyat) and the lantern on the great dome, high lights in
+ * its long walls and vents under the parapet, all cut through the walls, the parapet's spouts; behind it the furnace
+ * room, a body of its own against the back wall, its stoke hole cut low with the soot over it, the fuel stacked by it
+ * and the flue stack rising past the domes. (dome-detail-275: the body was a plain whitewashed box) The bath block's
+ * mud walls battered and their arrises rounded, angle buttresses down its flanks, a sloped splash skirt round its foot;
+ * the entrance portal standing proud with its round-headed niche ringed in brick and lime, its tile frame and name
+ * board, the studded door in it, the masonry benches either side and the paving before it; the parapet's rounded
+ * merlons and corner horns, a brick dentil course and cornice under it; the spouts palm channels, the rain's stains
+ * under them; the drain from the hot room in its open channel to a soak pit; the furnace room battered too, its stoke
+ * hole ringed in brick, the ash raked out, the palm wood and date stones by it, its tapering stack under a cap and its
+ * cistern on the roof.
  */
 const hammam: RegionalBuilder = (ctx) => {
   const sink = new PartSink(uvOffset(ctx));
   const look = ctx.variant;
-  const W = Math.max(7, Math.min(12, ctx.info.w - 0.6)), D = Math.max(7, Math.min(12, ctx.info.d - 0.6));
-  // the bath block in front, the furnace room in the plot's back 2.2 m
-  const fd = 2.2, Dm = D - fd, zm = fd / 2, H = 3.6;
-  const roof = { kind: 'flat', pitchDeg: 0, eave: 0.06, verge: 0.06, thickness: 0.2, bucket: 'plaster', parapet: 0.35 } as const;
-  const openings: Opening[] = [{ face: 'front', storey: 0, kind: 'door', u: 0, w: 1.2, y0: 0, h: 2.3 }];
-  for (const face of ['left', 'right'] as const) openings.push(...windowRhythm(face, 0, Dm, { w: 0.45, h: 0.45, sill: 2.55, spacing: 2.6, margin: 1.2, max: 3 }));
-  for (const u of [-W * 0.3, W * 0.3]) openings.push({ face: 'back', storey: 0, kind: 'loft', u, w: 0.22, h: 0.3, y0: 3.0 });
-  const lights: WindowStyle = { frame: shade(TIMBER, 0.8), frameWidth: 0.04, frameOut: 0.02, bars: 'cross', surround: { bucket: 'plaster', width: 0.1, out: 0.03 },
+  // (dome-detail-275) the walls and domes the warm lime wash (plaster2) over the mud render of the plinth, the skirt, the
+  // furnace room and its stack (MUD)
+  const LIME: RegionalBucket = 'plaster2';
+  const W = Math.max(7, Math.min(11.2, ctx.info.w - 1.4)), hd = Math.max(4.5, ctx.info.d / 2);
+  // the bath block from a metre inside the plot's front (the portal, the benches and the paving before it) back to the
+  // furnace room, which fills the plot's back 2.1 m
+  const fd = 2.1, zF = hd - 1.0, zB = -hd + 0.15, zb = zB + fd, Dm = zF - zb, zc = (zF + zb) / 2, H = 3.6;
+  const roof = { kind: 'flat', pitchDeg: 0, eave: 0.06, verge: 0.06, thickness: 0.2, bucket: LIME, parapet: 0.35 } as const;
+  const doorW = 1.15, doorS = 1.95;
+  const openings: Opening[] = [{ face: 'front', storey: 0, kind: 'door', u: 0, w: doorW, y0: 0, h: doorS, arch: { spring: doorS } }];
+  for (const face of ['left', 'right'] as const) openings.push(...windowRhythm(face, 0, Dm, { w: 0.45, h: 0.45, sill: 2.55, spacing: 2.4, margin: 1.3, max: 2 }));
+  for (const u of [-W * 0.33, W * 0.33]) openings.push({ face: 'front', storey: 0, kind: 'window', u, w: 0.4, h: 0.4, y0: 2.6 });
+  for (const u of [-W * 0.33, W * 0.33]) openings.push({ face: 'back', storey: 0, kind: 'loft', u, w: 0.22, h: 0.3, y0: 3.0 });
+  const lights: WindowStyle = { frame: shade(TIMBER, 0.8), frameWidth: 0.04, frameOut: 0.02, bars: 'cross', surround: { bucket: LIME, width: 0.1, out: 0.03 },
     sill: { bucket: MUD, out: 0.05 }, shutters: null };
-  const leaf = pick(ctx.rng, BLUES);
+  const blue = pick(ctx.rng, BLUES), leaf = look() < 0.3 ? rgb(0xb8862e) : blue;
   const quiet: HouseDialect = {
     // a vent or a stoke hole is left empty: its reveal and the dark behind it
     window: (s, face, o, y0) => { if (o.kind !== 'loft') windowUnit(s, face, o.u, y0 + o.y0, o.w, o.h, lights, ctx.rng, 0.15); },
     door: (s, face, o, y0) => {
       if (o.w < 1) return;
-      doorUnit(s, face, o.u, y0 + o.y0, o.w, o.h, { leaf, frame: { bucket: 'plaster', width: 0.2, out: 0.06, arch: true }, steps: { bucket: MUD }, leafKind: 'panel' }, y0 + o.y0);
+      doorUnit(s, face, o.u, y0 + o.y0, o.w, o.h, { leaf, frame: { bucket: LIME, width: 0.14, out: 0.05 }, steps: { bucket: MUD }, leafKind: 'plank' }, y0 + o.y0);
+      studdedLeaf(s, face, o.u, y0 + o.y0, o.w, o.h, leaf);
     },
   };
-  let top = 0;
-  sink.placed(0, 0, 0, zm, () => {
+  // the bath block in a sink of its own, battered as a whole as the ksar's houses are (batterParts)
+  const hs = new PartSink(sink.uvOffset), batter = 0.1 + look() * 0.05;
+  let top = 0, eaveY = 0, parTop = 0;
+  hs.placed(0, 0, 0, zc, () => {
+    const sink = hs;
     const frame = buildHouse(sink, {
-      w: W, d: Dm, plinth: { h: 0.25, out: 0.06, bucket: MUD }, storeys: [{ h: H, wall: 'plaster' }], roof, gableBucket: 'plaster',
+      w: W, d: Dm, plinth: { h: 0.25, out: 0.06, bucket: MUD }, storeys: [{ h: H, wall: LIME }], roof, gableBucket: LIME,
       openings, chimneys: [], gutters: null, verge: null, reveal: 0.3, core: 'adobe',
     }, quiet);
-    top = frame.eaveY + 0.2;
-    // the domes, each pierced by its glass bosses; the lantern on the great one
-    for (const [x, z, r, great] of [[-W * 0.22, -Dm * 0.15, 1.5, false], [W * 0.22, -Dm * 0.15, 1.5, false], [0, Dm * 0.18, 1.9, true]] as const) {
-      const prof = [1.0, 0.97, 0.88, 0.7, 0.42, 0.12];
-      let y = top;
-      for (let k = 0; k + 1 < prof.length; k++) { sink.cylinder('plaster', [x, y, z], 'y', r * 0.24, r * prof[k], 12, {}, r * prof[k + 1], k === prof.length - 2); y += r * 0.24; }
-      // (kitConnectivity: the bosses stood 2 cm off the dome) each seated into the dome's surface where it stands (the
-      // frustum between its 0.7 r and 0.42 r rings at 0.62 r), sunk past the slope under its foot
-      const surface = top + r * 0.24 * (3 + (0.7 - 0.62) / (0.7 - 0.42));
-      for (let k = 0; k < (great ? 10 : 7); k++) {
-        const a = (k / (great ? 10 : 7)) * Math.PI * 2 + look() * 0.3, rr = r * 0.62;
-        sink.cylinder('glass', [x + Math.cos(a) * rr, surface - 0.07, z + Math.sin(a) * rr], 'y', 0.16, 0.075, 6, { decor: true, fine: true }, 0.05);
-      }
-      if (great) {
-        sink.cylinder('plaster', [x, y - 0.05, z], 'y', 0.42, 0.32, 8, {}, 0.3);
-        sink.cylinder('plaster', [x, y + 0.37, z], 'y', 0.2, 0.42, 8, { decor: true }, 0.06);
+    eaveY = frame.eaveY; top = eaveY + 0.2; parTop = top + 0.35;
+    const y0 = frame.floors[0], F = frame.faces;
+    // (dome-detail-275) the arrises rounded: a quarter round of lime worked round each corner from the plinth to the
+    // parapet's top
+    const R = 0.24, a = R * Math.SQRT1_2;
+    for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]] as const) {
+      const th = Math.atan2(sz, sx);
+      sink.cylinder(LIME, [sx * (W / 2 - a), y0 - 0.02, sz * (Dm / 2 - a)], 'y', parTop - y0 + 0.02, R, 8, {}, R, true, -(th + Math.PI / 2), Math.PI);
+    }
+    // (dome-detail-275) the angle buttresses: a sloped mud spur at each end of both flanks against the domes' thrust
+    for (const fn of ['left', 'right'] as const) for (const e of [-1, 1]) {
+      const u = e * (Dm / 2 - 0.55), bh = eaveY * 0.74;
+      runSection(sink, LIME, F[fn], u - 0.36, u + 0.36, [[-0.05, -0.25], [0.58, -0.25], [0.22, bh * 0.82], [0.1, bh], [-0.05, bh]]);
+    }
+    // (dome-detail-275) the splash skirt: the foot's sloped apron of mud rendered over the plinth, darker with the damp
+    // and the dust, round the flanks and the back and either side of the benches
+    const skirt = { decor: true, tint: [0.9, 0.84, 0.76] as Rgb };
+    const sec: Array<[number, number]> = [[-0.02, -0.25], [0.32, -0.25], [0.32, 0.05], [-0.02, 0.52]];
+    for (const fn of ['left', 'right'] as const) runSection(sink, MUD, F[fn], -Dm / 2, Dm / 2, sec, skirt);
+    const fwb = Math.min(3.6, W - 1.6) / 2;
+    for (const e of [-1, 1]) runSection(sink, MUD, F.back, e < 0 ? -W / 2 : fwb, e < 0 ? -fwb : W / 2, sec, skirt);
+    // the entrance portal: its piers and head standing proud of the front to over the parapet, the round-headed niche
+    // between them (the door at its back), its ring of voussoirs alternately fired brick and lime, the frame of tiles
+    // round it (the alfiz), the name board over it, the brick dentils and cornice on top and three merlons over them
+    const f = F.front, po = 0.42, g = 0.86, pier = 0.6, pw = 2 * (g + pier), pTop = parTop + 0.55;
+    const ys = y0 + doorS + doorW / 2 + 0.1, crown = ys + g;
+    // (integrity, 286) whole blocks 2 cm into the wall: seated on the face they had no back, and over the parapet the
+    // roof's side saw through them
+    for (const e of [-1, 1]) faceSpan(sink, LIME, f, e * g, e * (g + pier), -0.25, pTop, -0.02, po);
+    faceSpan(sink, LIME, f, -g, g, crown, pTop, -0.02, po);
+    spandrels(sink, LIME, f, 0, ys, g, 0, po, { tint: [1.0, 0.97, 0.9] }, 5);
+    voussoirs(sink, f, 0, ys, g, 0.2, 11, po + 0.025, (j) => j % 2 ? BRICK : [LIME, { shade: 1.04 }]);
+    for (const e of [-1, 1]) tileRun(sink, f, e > 0 ? g + 0.26 : -(g + 0.44), e > 0 ? g + 0.44 : -(g + 0.26), y0 + 0.55, crown + 0.42, po + 0.012, 0.16, TILE_GREEN,
+      [TILE_WHITE, TILE_GREEN, TILE_YELLOW, TILE_BLUE], e > 0 ? 1 : 0);
+    tileRun(sink, f, -(g + 0.44), g + 0.44, crown + 0.26, crown + 0.42, po + 0.013, 0.16, TILE_GREEN, [TILE_WHITE, TILE_BLUE, TILE_YELLOW, TILE_GREEN]);
+    faceBox(sink, LIME, f, 0, crown + 0.76, po + 0.025, 1.15, 0.38, 0.05, { decor: true, tint: [1.03, 1.02, 0.98] });
+    for (const [du, dw] of [[-0.3, 0.32], [0.05, 0.22], [0.33, 0.18]] as const) {
+      faceBox(sink, 'structureWood', f, du, crown + 0.76, po + 0.052, dw, 0.045, 0.006, { colour: TILE_GREEN, decor: true, fine: 'near' });
+    }
+    for (let k = 0, n = Math.round(pw / 0.22); k < n; k++) {
+      faceBox(sink, BRICK[0], f, -pw / 2 + (k + 0.5) * pw / n, pTop - 0.1, po + 0.04, 0.11, 0.08, 0.08, { decor: true, fineSides: true, ...BRICK[1] });
+    }
+    faceSpan(sink, LIME, f, -pw / 2 - 0.1, pw / 2 + 0.1, pTop, pTop + 0.14, -0.1, po + 0.1, { decor: true });
+    for (const u of [-pw * 0.3, 0, pw * 0.3]) roundMerlon(sink, LIME, f, u, pTop + 0.14, 0.36, 0.18, 0.02, 0.32, { decor: true });
+    // the benches (dokkana) either side of the portal: whitewashed masonry, a tiled riser, a lime slab on top
+    for (const e of [-1, 1]) {
+      const u0 = e * (pw / 2 + 0.06), u1 = e * (pw / 2 + 1.3), lo = Math.min(u0, u1), hi = Math.max(u0, u1);
+      faceSpan(sink, LIME, f, lo, hi, -0.2, 0.44, 0, 0.5, { decor: true });
+      faceSpan(sink, LIME, f, lo - 0.04, hi + 0.04, 0.44, 0.52, 0, 0.55, { decor: true, shade: 0.96 });
+      tileRun(sink, f, lo + 0.06, hi - 0.06, 0.06, 0.38, 0.5, 0.16, TILE_BLUE, [TILE_WHITE, TILE_BLUE], e > 0 ? 1 : 0);
+    }
+    // the cornice under the parapet round the block, the fired brick dentils under it along the front
+    sink.band(LIME, -W / 2 - 0.05, eaveY - 0.3, -Dm / 2 - 0.05, W / 2 + 0.05, eaveY - 0.12, Dm / 2 + 0.05, { decor: true });
+    for (let u = -W / 2 + 0.35; u < W / 2 - 0.3; u += 0.24) {
+      if (Math.abs(u) < pw / 2 + 0.1) continue;
+      faceBox(sink, BRICK[0], f, u, eaveY - 0.37, 0.04, 0.12, 0.08, 0.08, { decor: true, fineSides: true, ...BRICK[1] });
+    }
+    // the parapet's rounded merlons along each side (clear of the portal) and the horns at its corners
+    for (const fn of ['front', 'back', 'left', 'right'] as const) {
+      const span = F[fn].width + 0.12 - 1.1, n = Math.max(2, Math.round(span / 0.8) + 1);
+      for (let k = 0; k < n; k++) {
+        const u = -span / 2 + span * k / (n - 1);
+        if (fn === 'front' && Math.abs(u) < pw / 2 + 0.3) continue;
+        roundMerlon(sink, LIME, F[fn], u, parTop - 0.01, 0.34, 0.14, -0.16, 0.22, { decor: true });
       }
     }
-    // the spouts out of the parapet over the long walls
-    const sy = frame.eaveY + 0.1;
-    for (const sx of [-1, 1]) for (const z of [-Dm * 0.25, Dm * 0.25]) sink.span('plaster', sx * W / 2 - (sx > 0 ? 0 : 0.42), sy - 0.07, z - 0.07, sx * W / 2 + (sx > 0 ? 0.42 : 0), sy + 0.07, z + 0.07, { decor: true, tint: [0.75, 0.66, 0.55] });
+    for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]] as const) {
+      sink.revolve(LIME, [sx * (W / 2 - 0.05), parTop - 0.01, sz * (Dm / 2 - 0.05)], 'y', [[0, 0.19], [0.2, 0.18], [0.42, 0.12], [0.58, 0.05], [0.64, 0]], 10, { decor: true });
+    }
+    // the spouts: palm channels through the parapet over the flanks, open along their tops, clear of the lights, and the
+    // rain's stain down the lime under each
+    for (const fn of ['left', 'right'] as const) for (const u0 of [-0.55, 0.55]) {
+      const u = u0 + (look() - 0.5) * 0.3, F0 = F[fn], sp = { colour: TIMBER, decor: true, uv: UV_MEMBER } as const;
+      faceSpan(sink, 'structureWood', F0, u - 0.08, u + 0.08, top - 0.03, top, -0.2, 0.6, sp);
+      for (const s of [-1, 1]) faceSpan(sink, 'structureWood', F0, u + s * 0.08 - 0.015, u + s * 0.08 + 0.015, top, top + 0.09, -0.2, 0.6, { ...sp, colour: shade(TIMBER, 0.85) });
+      rainStreak(sink, LIME, F0, u, eaveY - 0.3, 1.7 + look() * 0.5, 0.42, 0.5);
+    }
   });
-  // the furnace room: a low mud body against the bath's back wall, its stoke hole cut low in its back, its flue stack
-  const fw = Math.min(3.6, W - 1.6), fz = -D / 2 + fd / 2;
-  sink.placed(0, 0, 0, fz, () => {
-    buildHouse(sink, {
-      w: fw, d: fd, plinth: null, storeys: [{ h: 2.3, wall: MUD }], roof: { ...roof, parapet: 0.2 }, gableBucket: MUD,
-      openings: [{ face: 'back', storey: 0, kind: 'door', u: -fw * 0.18, w: 0.75, y0: 0.15, h: 0.8, arch: { spring: 0.55 } }],
+  const body = hs.finish();
+  batterParts(body, 0, zc, W / 2, Dm / 2, eaveY, batter);
+  // the domes on the roof (unbattered: their drums stand on the roof's middle): the hot room's great dome at the back
+  // over the furnace, the warm rooms' two smaller domes forward (dome-detail-275: they were five frustums of twelve flat
+  // facets, conical, with no drum): each on a low round drum under its stepped cornice, the shell a little pointed and
+  // stilted as the Jerid's are, on the Maghreb's stepped haunch, turned smooth (domes.ts), the rain's grey down its lower
+  // haunch, its bosses seated on the true shell
+  const gR = Math.min(1.9, Dm * 0.28, W * 0.2), sr = gR * 0.66;
+  const domes: Array<[number, number, number, boolean]> = [
+    [0, zc - Dm / 2 + 0.4 + gR + 0.25, gR, true],
+    ...[-1, 1].map((s): [number, number, number, boolean] => [s * (W / 2 - 0.4 - sr - 0.25), zc + Dm / 2 - 0.4 - sr - 0.25, sr, false]),
+  ];
+  for (const [x, z, r, great] of domes) {
+    const phase = look() * 6.28;
+    const tintAt = (p: Vec3): Rgb => {
+      const h = Math.min(1, Math.max(0, (p[1] - top) / (r * 1.3)));
+      const k = 0.9 + 0.1 * Math.sqrt(h) - (0.5 + 0.5 * Math.sin(Math.atan2(p[2] - z, p[0] - x) * 8 + phase)) * (1 - h) * 0.06;
+      return [k, k * 0.98, k * 0.95];
+    };
+    const spring = roundDrum(sink, LIME, x, top - 0.05, z, r + 0.06, 0.3, LIME);
+    // (dome-detail-286, the Garage's collision certificate: the three smooth domes, 790-840 triangles each, sent the shell
+    // bands over the roof over structureCollision.ts's dense limit to its raster, 88.4 against battle's 90) the domes
+    // dressing, each one's collision a coarse core inside its shell: up the stilt and three rows of the shell's curve 3 cm
+    // in (each chord inside it), under a flat lid at 0.4 of the radius (no dome to domeDetail's law 2), on the drum
+    const y0 = spring - 0.04;
+    const shell = smoothDome(sink, LIME, x, y0, z, r, { form: 'pointed', stilt: 0.08, haunch: true, ...(great ? { openTop: 0.3 } : {}), emit: { tintAt, decor: true, shadow: true } });
+    const rows = [0, 1, 2, 3].map((k): [number, number] => {
+      const p = shell.surface(k * Math.PI / 8, 0, -0.03);
+      return [p[1] - y0, Math.hypot(p[0] - x, p[2] - z)];
+    });
+    sink.revolve(LIME, [x, y0, z], 'y', [[0, rows[0][1]], ...rows, [rows[3][0], 0]], 12, { tintAt });
+    glassBosses(sink, shell, [[0.5, great ? 10 : 7], [0.9, great ? 6 : 4]], 0.075, look, { fine: true });
+    if (great) {
+      // the lantern over the hot room: a little drum, its cornice and its own cap under the alem
+      sink.revolve(LIME, [x, shell.top - 0.05, z], 'y', [[0, 0.34], [0.42, 0.33], [0.42, 0]], 24);
+      sink.revolve(LIME, [x, shell.top + 0.37, z], 'y', [[0, 0.33], [0, 0.4], [0.08, 0.4], [0.08, 0]], 24, { decor: true });
+      const cap = smoothDome(sink, LIME, x, shell.top + 0.45, z, 0.36, { form: 'pointed' });
+      finialOn(sink, x, cap.top, z, 0.5, BRASS);
+    } else finialOn(sink, x, shell.top, z, 0.55, BRASS);
+  }
+  // the paving before the portal: its slabs a little uneven, worn darker in the door's path
+  const pw = 2 * (0.86 + 0.6), pz0 = zF + 0.02, pz1 = hd - 0.05;
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) {
+    const x0 = -pw / 2 - 1.3 + i * (pw + 2.6) / 6, x1 = x0 + (pw + 2.6) / 6 - 0.03, z0 = pz0 + j * (pz1 - pz0) / 2, z1 = z0 + (pz1 - pz0) / 2 - 0.03;
+    const worn = Math.abs((x0 + x1) / 2) < 0.8 ? 0.84 : 0.95;
+    sink.span(MUD, x0, -0.12, z0, x1, 0.05 + look() * 0.02, z1, { decor: true, shade: worn - look() * 0.06, tint: [0.96, 0.92, 0.86] });
+  }
+  // the drain: the hot room's waste out through the right flank's foot in a clay pipe, its open channel along the wall
+  // to the soak pit by the front, the ground wet in it
+  const dx = W / 2 + 0.38, dz0 = zc - Dm / 2 + 1.3, dz1 = zc + Dm * 0.12;
+  sink.pipe('structureWood', [W / 2 - 0.1, 0.3, dz0], [dx + 0.05, 0.22, dz0], 0.07, 8, { colour: rgb(0xa0583a), decor: true, caps: true });
+  for (const x of [dx - 0.06, dx + 0.32]) sink.span(MUD, x, -0.1, dz0 - 0.15, x + 0.08, 0.09, dz1, { decor: true, shade: 0.82 });
+  sink.span(MUD, dx + 0.02, -0.1, dz0 - 0.15, dx + 0.32, 0.015, dz1, { decor: true, shade: 0.55, tint: [0.8, 0.76, 0.7] });
+  sink.revolve(MUD, [dx + 0.15, -0.1, dz1 + 0.32], 'y', [[0, 0.36], [0.2, 0.36], [0.2, 0.26], [0.12, 0.26]], 12, { decor: true, shade: 0.8 });
+  sink.cylinder(MUD, [dx + 0.15, -0.1, dz1 + 0.32], 'y', 0.14, 0.27, 12, { decor: true, shade: 0.4, tint: [0.7, 0.68, 0.64] });
+  // the furnace room: a low mud body against the bath's back wall, battered, its stoke hole cut low in its back under a
+  // ring of brick, its flue stack
+  const fw = Math.min(3.6, W - 1.6), fz = zB + fd / 2, fh = 2.3;
+  const fs = new PartSink(sink.uvOffset);
+  fs.placed(0, 0, 0, fz, () => {
+    buildHouse(fs, {
+      w: fw, d: fd, plinth: null, storeys: [{ h: fh, wall: MUD }], roof: { ...roof, bucket: MUD, parapet: 0.2 }, gableBucket: MUD,
+      openings: [{ face: 'back', storey: 0, kind: 'door', u: -fw * 0.18, w: 0.75, y0: 0.15, h: 0.8, arch: { spring: 0.55 } },
+        { face: 'right', storey: 0, kind: 'door', u: 0, w: 0.8, y0: 0, h: 1.65 }],
       chimneys: [], gutters: null, verge: null, reveal: 0.35, core: 'adobe',
-    }, quiet);
+    }, {
+      // the stoke hole left open on its dark; (dome-detail-275) the stoker's plank door in the room's side
+      window: () => undefined,
+      door: (s, face, o, y0) => {
+        if (o.face !== 'right') return;
+        doorUnit(s, face, o.u, y0 + o.y0, o.w, o.h, { leaf: shade(TIMBER, 0.85), frame: { bucket: 'structureWood', width: 0.08, out: 0.03, colour: shade(TIMBER, 0.7) },
+          steps: null, leafKind: 'plank' }, y0 + o.y0);
+      },
+    });
     const back: Face = { origin: [0, 0, -fd / 2], u: [-1, 0, 0], out: [0, 0, -1], width: fw };
+    voussoirs(fs, back, -fw * 0.18, 0.7, 0.375, 0.16, 7, 0.02, (j) => j % 2 ? [MUD, { tint: [0.9, 0.62, 0.44] }] : BRICK);
     // the soot up the wall over the stoke hole (the looks lane, 227; the r2 sweep: a dark plate 0.9 x 1.1 m on the wall):
     // a plume from the hole's head narrowing as it climbs, black over the head and fading into the lime as it rises, laid
-    // in bands a hand's breadth apart in tone; the fuel (palm wood and brush) stacked beside it
-    const su = -fw * 0.18, sy0 = 0.94, sy1 = 2.12, bands = 24, half = (t: number) => 0.44 - 0.3 * t;
+    // in bands a hand's breadth apart in tone
+    const su = -fw * 0.18, sy0 = 1.12, sy1 = 2.12, bands = 24, half = (t: number) => 0.44 - 0.3 * t;
     for (let b = 0; b < bands; b++) {
       // (the 227 blind pair: a hairline of lime showed between the bands) each band overlapping the next by 2 mm, the bands
       // standing alternately 4 and 6.5 mm off the wall so none shares an edge with the next; the black held longer
       const t0 = b / bands, t1 = (b + 1) / bands, ya = sy0 + (sy1 - sy0) * t0 - 0.001, yb = sy0 + (sy1 - sy0) * t1 + 0.001, o = b % 2 ? 0.0065 : 0.004;
       const k = 0.26 + 0.64 * Math.pow((t0 + t1) / 2, 1.3);
-      sink.polygon('plaster', [facePoint(back, su - half(t0), ya, o), facePoint(back, su + half(t0), ya, o), facePoint(back, su + half(t1), yb, o),
+      fs.polygon(MUD, [facePoint(back, su - half(t0), ya, o), facePoint(back, su + half(t0), ya, o), facePoint(back, su + half(t1), yb, o),
         facePoint(back, su - half(t1), yb, o)], { decor: true, tint: [k, k * 0.96, k * 0.92] });
     }
-    for (let k = 0; k < 5; k++) {
-      sink.cylinder('structureWood', [fw * 0.12 + k * 0.05, 0.08 + (k % 3) * 0.14, -fd / 2 - 0.25], 'x', 1.0, 0.07, 6, { colour: shade(TIMBER, 0.7 + look() * 0.3), decor: true });
-    }
-    // the flue: a square stack from the furnace room's roof to a hand past the great dome's lantern
-    sink.span(MUD, fw * 0.22 - 0.3, 2.3, -0.3, fw * 0.22 + 0.3, top + 3.0, 0.3);
-    sink.span(MUD, fw * 0.22 - 0.38, top + 3.0, -0.38, fw * 0.22 + 0.38, top + 3.12, 0.38, { decor: true });
+    // the cistern on the furnace room's roof against the bath's back wall, its copper feed into the hot room over it
+    const cx0 = -fw / 2 + 0.25, cx1 = -fw * 0.05;
+    fs.span(MUD, cx0, fh, fd / 2 - 1.0, cx1, fh + 0.85, fd / 2 + 0.05);
+    fs.span(MUD, cx0 - 0.05, fh + 0.85, fd / 2 - 1.05, cx1 + 0.05, fh + 0.95, fd / 2 + 0.05, { decor: true });
+    const px = (cx0 + cx1) / 2, copper = { colour: rgb(0x5f8a6a), decor: true } as const;
+    fs.pipe('structureMetal', [px, fh + 0.9, fd / 2 - 0.35], [px, fh + 1.15, fd / 2 - 0.35], 0.05, 6, copper);
+    fs.pipe('structureMetal', [px, fh + 1.15, fd / 2 - 0.35], [px, fh + 1.15, fd / 2 + 0.05], 0.05, 6, copper);
   });
-  return sink.finish();
+  const furnace = fs.finish();
+  batterParts(furnace, 0, fz, fw / 2, fd / 2, fh, 0.08);
+  // the fuel and the ash behind the furnace room (unbattered, on the ground): the palm wood stacked in two layers by the
+  // stoke hole, a heap of date stones (the Jerid's fuel), the ash raked out under the hole, palm fronds leaning on the
+  // room's side
+  sink.placed(0, 0, 0, fz, () => {
+    const by = -fd / 2;
+    for (let k = 0; k < 6; k++) {
+      sink.cylinder('structureWood', [-fw / 2 + 0.15, 0.08 + Math.floor(k / 3) * 0.15, by - 0.12 - (k % 3) * 0.14], 'x', 1.0 + look() * 0.15, 0.07, 6,
+        { colour: shade(TIMBER, 0.7 + look() * 0.3), decor: true });
+    }
+    for (let k = 0; k < 3; k++) sink.cylinder('structureWood', [-fw / 2 + 0.3 + k * 0.32, 0.36, by - 0.5], 'z', 0.44, 0.06, 6, { colour: shade(TIMBER, 0.65 + look() * 0.3), decor: true });
+    sink.revolve('structureWood', [-fw / 2 - 0.15, -0.1, by - 0.34], 'y', [[0, 0.36], [0.14, 0.29], [0.28, 0.12], [0.32, 0]], 10, { colour: rgb(0x4a3020), decor: true });
+    sink.revolve(MUD, [fw * 0.18, -0.1, by - 0.3], 'y', [[0, 0.42], [0.12, 0.32], [0.22, 0.14], [0.25, 0]], 10, { decor: true, shade: 0.42, tint: [0.7, 0.68, 0.66] });
+    // (dome-detail-275) each frond splayed from its neighbours, its bare stem from the ground and its dry blade of leaflets
+    // flat against the wall above
+    const side: Face = { origin: [-fw / 2, 0, 0], u: [0, 0, 1], out: [-1, 0, 0], width: fd };
+    for (let k = 0; k < 5; k++) {
+      const u = -fd / 2 + 0.45 + k * 0.3 + look() * 0.1, tip = 2.0 + look() * 0.45, splay = (look() - 0.5) * 0.6, foot = 0.55 + look() * 0.3;
+      const a = facePoint(side, u, 0, foot), m = facePoint(side, u + splay * 0.35, tip * 0.38, foot * 0.62 + 0.02), b = facePoint(side, u + splay, tip, 0.06);
+      const ay = [b[0] - m[0], b[1] - m[1], b[2] - m[2]], l = Math.hypot(ay[0], ay[1], ay[2]);
+      const ax: Vec3 = [0, -ay[2] / l, ay[1] / l], n = Math.hypot(ax[1], ax[2]) || 1;
+      const flat: Vec3 = [(ax[1] / n) * ay[2] / l - (ax[2] / n) * ay[1] / l, (ax[2] / n) * ay[0] / l, -(ax[1] / n) * ay[0] / l];
+      const tone = shade(rgb(0xa89062), 0.78 + look() * 0.25);
+      sink.member('structureWood', a, b, 0.06, 0.045, flat, { colour: shade(tone, 0.85), decor: true, exposed: true });
+      // the blade tapering from the stem's knee to its tip, both its faces
+      const sx = ax[1] / n, sz = ax[2] / n, at = (p: Vec3, w: number, o: number): Vec3 => [p[0] + flat[0] * o, p[1] + sx * w, p[2] + sz * w];
+      const blade: Vec3[] = [at(m, -0.19, 0.03), at(m, 0.19, 0.03), at(b, 0.03, 0.03), at(b, -0.03, 0.03)];
+      sink.polygon('structureWood', blade, { colour: tone, decor: true });
+      sink.polygon('structureWood', [...blade].reverse(), { colour: shade(tone, 0.8), decor: true });
+    }
+  });
+  // the flue: a tapering mud stack from the furnace room's roof to over the great dome's haunch, its band at the bath's
+  // roof, the soot darkening it upward, its cap on four stubs over the smoke's gaps
+  const kx = fw * 0.22, kh = top + 2.7, sootY = top + 0.6;
+  const soot = { shadeAt: (p: Vec3) => (p[1] > sootY ? Math.max(0.5, 1 - (p[1] - sootY) * 0.22) : 1) };
+  sink.cylinder(MUD, [kx, fh, fz], 'y', kh - fh, 0.46 * Math.SQRT2, 4, soot, 0.33 * Math.SQRT2, true, Math.PI / 4);
+  sink.cylinder(MUD, [kx, top + 0.1, fz], 'y', 0.16, 0.44 * Math.SQRT2, 4, { decor: true }, 0.44 * Math.SQRT2, true, Math.PI / 4);
+  for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) sink.span(MUD, kx + a * 0.33 - (a > 0 ? 0.14 : 0), kh, fz + b * 0.33 - (b > 0 ? 0.14 : 0), kx + a * 0.33 + (a < 0 ? 0.14 : 0), kh + 0.3, fz + b * 0.33 + (b < 0 ? 0.14 : 0), { shade: 0.5 });
+  sink.span(MUD, kx - 0.45, kh + 0.3, fz - 0.45, kx + 0.45, kh + 0.44, fz + 0.45, { shade: 0.55 });
+  const parts = sink.finish();
+  for (const piece of [body, furnace]) for (const name of Object.keys(piece) as Array<keyof RegionalParts>) parts[name].push(...piece[name]);
+  return parts;
 };
 
-/** A collapsed ghorfa range: broken vault stubs and a slump of mud rubble. */
+/**
+ * A collapsed ghorfa range: broken vault stubs and a slump of mud rubble. (dome-detail-275: two whole cells and two
+ * cones of mud) A row of cells side by side, each fallen its own way: some still under the front of their vault, its
+ * shell broken off ragged where the crown fell first and the rubble core showing in the break, the hoisting beam still
+ * through its front; some open to the sky, their fronts broken off slanting and only the springers of the vault left;
+ * some down to stubs of wall either side of the doorway. The party walls broken down in courses toward the back, the
+ * fallen vaults heaped inside them, the render off the rubble here and there, a door leaf still hanging in some, a palm
+ * beam leant against a front and the spill of mud and stone before the range.
+ */
 const ruin: RegionalBuilder = (ctx) => {
   const sink = new PartSink(uvOffset(ctx));
-  const rng = ctx.rng;
+  const rng = ctx.rng, look = ctx.variant;
   const W = Math.max(5.4, ctx.info.w - 0.3), D = Math.max(6, ctx.info.d - 0.3);
   const blue = pick(rng, BLUES);
-  const n = Math.max(2, Math.floor(W / 2.5));
+  const cw = 2.1, n = Math.max(2, Math.floor(W / cw)), r = cw / 2, t = 0.32, fw = 0.42, shell = 0.26, zf = D / 2 - 1.0, zs = zf - fw;
+  const core = { decor: true, tint: [0.9, 0.84, 0.74] as Rgb }, heap = { decor: true, shadow: true, tint: [0.95, 0.9, 0.82] as Rgb };
+  const door: HoleRect = { u0: -0.36, u1: 0.36, y0: 0.15, y1: 1.15 };
+  const fates: string[] = [];
   for (let i = 0; i < n; i++) {
-    if (rng() < 0.35) continue;
-    ghorfa(sink, -W / 2 + 2.5 * (i + 0.5), 0, D / 2, 2.4, 1.6 + rng() * 0.5, D * (0.4 + rng() * 0.5), rng, blue);
-  }
-  // (props census #7, lane B 2026-10-14; the judges: "the slump a box") the fallen vaults' mud slumped in two low
-  // mounds across the range's front, the broken mud bricks of the vaults on them
-  const look = ctx.variant;
-  for (const [mx, mz, mr, mh] of [[-W * 0.22, -D * 0.12, Math.min(W, D) * 0.3, 0.85], [W * 0.18, -D * 0.05, Math.min(W, D) * 0.22, 0.6]] as const) {
-    sink.cylinder(MUD, [mx, -0.2, mz], 'y', mh + 0.2, mr, 9, { decor: true, shadow: true }, mr * 0.4, true, look() * 3);
-    for (let k = 0; k < 4; k++) {
-      const a = look() * Math.PI * 2, rr = mr * (0.2 + look() * 0.5), sz = 0.22 + look() * 0.18;
-      const hy = mh * (1 - (rr / mr) * (rr / mr)) * 0.9;
-      sink.span(MUD, mx + Math.cos(a) * rr - sz, hy - 0.06, mz + Math.sin(a) * rr - sz * 0.7, mx + Math.cos(a) * rr + sz, hy + sz * 0.6, mz + Math.sin(a) * rr + sz * 0.7, { decor: true, shade: 0.85 });
-    }
+    const fate = rng(), h = 1.6 + rng() * 0.5, d = Math.min(D - 1.6, D * (0.5 + rng() * 0.3));
+    // (every range keeps one cell under the front of its vault and has one fallen open)
+    let state = fate < 0.3 ? 'stub' : fate < 0.65 ? 'broken' : 'vault';
+    if (i === n - 1 && !fates.includes('vault')) state = 'vault';
+    else if (i === n - 1 && fates.every((f) => f === 'vault')) state = 'broken';
+    fates.push(state);
+    sink.placed(0, -n * cw / 2 + cw * (i + 0.5), 0, 0, () => {
+      const zb = zf - d, run = d - fw, front: Face = { origin: [0, 0, zf], u: [1, 0, 0], out: [0, 0, 1], width: cw };
+      // how far back the vault still stands; the party walls (each cell its right one, the first its left too) full
+      // height under it and broken down in courses behind it
+      const keep = state === 'vault' ? 0.3 + look() * 0.3 : state === 'broken' ? 0.12 + look() * 0.12 : 0;
+      // (each length of wall its top sloping down from its last, a broken course stepping it here and there: spaced
+      // blocks read as battlements)
+      const sk = state === 'stub' ? 0 : Math.min(0.9, keep + 0.25 / run), m = Math.max(2, Math.round(run * (1 - sk) / 1.9));
+      const cuts = [...(sk > 0 ? [0] : []), ...Array.from({ length: m + 1 }, (_, k) => sk + (1 - sk) * k / m)];
+      for (const sx of i === 0 ? [-1, 1] : [1]) {
+        let y = state === 'stub' ? 0.7 + look() * 0.5 : h;
+        for (let k = 0; k + 1 < cuts.length; k++) {
+          const flat = sk > 0 && k === 0, f = (cuts[k + 1] - sk) / (1 - sk);
+          const y0 = flat ? h : Math.max(0.4, y + (look() - 0.5) * 0.24);
+          const y1 = flat ? h : state === 'stub' ? 0.45 + look() * 0.6 : Math.max(0.45, h - f * (h - 0.55) * (0.8 + look() * 0.3) + (look() - 0.5) * 0.25);
+          const za = zs - run * cuts[k], zc = zs - run * cuts[k + 1];
+          sink.prism(MUD, [[0, -0.2, za], [0, -0.2, zc], [0, y1, zc], [0, y0, za]].map(([, py, pz]): Vec3 => [sx < 0 ? -r : r - t, py, pz]), [1, 0, 0], t);
+          y = y1;
+        }
+      }
+      // the back wall, broken lower
+      for (const e of [-1, 1]) sink.span(MUD, e < 0 ? -r : 0, -0.2, zb, e < 0 ? 0 : r, 0.45 + look() * 0.7, zb + t);
+      // the front: whole to the vault's springing under its tympanum, broken off slanting, or two stubs by the doorway
+      if (state === 'stub') {
+        for (const e of [-1, 1]) sink.span(MUD, e < 0 ? -r : door.u1 + 0.02, -0.2, zs, e < 0 ? door.u0 - 0.02 : r, 0.6 + look() * 0.5, zf);
+      } else {
+        const hl = state === 'vault' ? h : h + (look() - 0.3) * 0.6, hr = state === 'vault' ? h : Math.max(1.4, h * 0.75 + look() * 0.4);
+        // (the cell behind it open to the sky: the wall's back drawn and no room's dark at the back of the doorway)
+        holedPolygon(sink, MUD, front, [[-r, -0.2], [r, -0.2], [r, hr], [-r, hl]], [door], fw, 0, {}, [], [], true);
+        faceBox(sink, 'structureWood', front, 0, door.y1 + 0.07, 0.03, 0.95, 0.1, 0.06, { colour: shade(TIMBER, 0.75), decor: true, fineSides: true });
+        if (state === 'vault' || look() < 0.5) {
+          // (a whole board: the cell behind it is open, its back seen)
+          const la = facePoint(front, 0.05 - 0.31, door.y0 + 0.03, -fw + 0.08), lb = facePoint(front, 0.05 + 0.31, door.y1 - 0.03, -fw + 0.12);
+          sink.span('structureWood', la[0], la[1], la[2], lb[0], lb[1], lb[2], { colour: look() < 0.5 ? shade(blue, 0.8) : shade(TIMBER, 0.85), decor: true, uv: UV_MEMBER });
+        }
+        // the render fallen off the rubble beside the door
+        const su = (look() < 0.5 ? -1 : 1) * (0.68 + look() * 0.12);
+        faceBox(sink, 'stone', front, su, 0.55 + look() * 0.5, 0.006, 0.42, 0.5 + look() * 0.3, 0.012, core);
+      }
+      if (state !== 'stub') {
+        // the vault: its shell broken off where it fell, ragged (the crown first), the rubble core in the break; a broken
+        // cell keeps only its springers
+        const P = (a: number, rr: number, z: number): Vec3 => [Math.cos(a) * rr, h + Math.sin(a) * rr, z], N = 8;
+        const len = Array.from({ length: N }, (_, j) => {
+          const m = Math.sin(Math.PI * (j + 0.5) / N);
+          const L = state === 'vault' ? (keep * run + 0.2) * (1 - m * (0.2 + look() * 0.3)) : (0.5 + look() * 0.6) * (1 - m * 1.6);
+          return L < 0.15 ? 0 : L;
+        });
+        for (let j = 0; j < N; j++) {
+          const a0 = Math.PI * j / N, a1 = Math.PI * (j + 1) / N, am = (a0 + a1) / 2, rad: Vec3 = [Math.cos(am), Math.sin(am), 0];
+          if (len[j] > 0) {
+            const ze = zs - len[j];
+            facing(sink, MUD, [P(a0, r, zs), P(a1, r, zs), P(a1, r, ze), P(a0, r, ze)], rad, { decor: true });
+            facing(sink, MUD, [P(a0, r - shell, zs), P(a1, r - shell, zs), P(a1, r - shell, ze), P(a0, r - shell, ze)], [-rad[0], -rad[1], 0], { decor: true, shade: 0.78 });
+            facing(sink, 'stone', [P(a0, r - shell, ze), P(a0, r, ze), P(a1, r, ze), P(a1, r - shell, ze)], [0, 0, -1], core);
+            if (state === 'broken') facing(sink, MUD, [P(a0, r - shell, zs), P(a0, r, zs), P(a1, r, zs), P(a1, r - shell, zs)], [0, 0, 1], { decor: true });
+            // (integrity, 286) a springer's foot closed: where it runs on past the wall's flat head the shell was open under it
+            for (const a of [j === 0 ? 0 : -1, j === N - 1 ? Math.PI : -1]) {
+              if (a >= 0) facing(sink, MUD, [P(a, r - shell, zs), P(a, r, zs), P(a, r, ze), P(a, r - shell, ze)], [0, -1, 0], { decor: true, shade: 0.78 });
+            }
+          }
+          if (j + 1 < N && Math.abs(len[j] - len[j + 1]) > 0.01) {
+            const zA = zs - Math.min(len[j], len[j + 1]), zB = zs - Math.max(len[j], len[j + 1]), tg: Vec3 = [-Math.sin(a1), Math.cos(a1), 0];
+            facing(sink, 'stone', [P(a1, r - shell, zA), P(a1, r, zA), P(a1, r, zB), P(a1, r - shell, zB)], len[j] > len[j + 1] ? tg : [-tg[0], -tg[1], 0], core);
+          }
+        }
+        if (state === 'vault') {
+          // the tympanum over the front wall, and the hoisting beam still through it
+          const arc = Array.from({ length: 9 }, (_, k): Vec3 => P(Math.PI * k / 8, r, zs));
+          sink.prism(MUD, arc, [0, 0, 1], fw);
+          trunkEnd(sink, front, (look() - 0.5) * 0.6, h + r * 0.5, 0.06, 0.8, 0.45 + look() * 0.2, shade(TIMBER, 0.7 + look() * 0.2), look());
+        }
+      }
+      // the fallen vault heaped inside the walls, and its broken bricks on the heap
+      const zm = zs - run * (keep + (1 - keep) * 0.5), mh = state === 'stub' ? 0.9 + look() * 0.3 : 0.6 + look() * 0.3;
+      sink.cylinder(MUD, [0, -0.2, zm], 'y', mh + 0.2, r - 0.12, 9, heap, 0.3, true, look() * 3);
+      if (run * (1 - keep) > 2.6) sink.cylinder(MUD, [0, -0.2, zm - run * (1 - keep) * 0.3], 'y', mh * 0.8, r - 0.2, 9, heap, 0.25, true, look() * 3);
+      for (let k = 0; k < 2; k++) {
+        // (each seated in the heap's slope where it lies)
+        const bx = (look() - 0.5) * (r - 0.4), bz = zm + (look() - 0.5) * 0.8, sz = 0.16 + look() * 0.14, R0 = r - 0.12;
+        const by = -0.2 + (mh + 0.2) * Math.max(0, Math.min(1, (R0 - Math.hypot(bx, bz - zm)) / (R0 - 0.3)));
+        sink.span(look() < 0.5 ? 'stone' : MUD, bx - sz, by - 0.1, bz - sz * 0.7, bx + sz, by + sz * 0.6, bz + sz * 0.7, { decor: true, shade: 0.88, ...(look() < 0.5 ? { tint: core.tint } : {}) });
+      }
+      // the spill before the front: a low slump of mud and stones, a palm beam leant against the front on some
+      if (state !== 'vault') {
+        sink.cylinder(MUD, [(look() - 0.5) * 0.6, -0.2, zf + 0.35], 'y', 0.55 + look() * 0.2, 0.95, 9, heap, 0.3, true, look() * 3);
+        for (let k = 0; k < 2; k++) {
+          const bx = (look() - 0.5) * 1.6, bz = zf + 0.2 + look() * 0.8, sz = 0.12 + look() * 0.12;
+          sink.span('stone', bx - sz, -0.05, bz - sz * 0.8, bx + sz, sz * 0.9, bz + sz * 0.8, { decor: true, tint: [0.88, 0.82, 0.72] });
+        }
+        if (state === 'broken' && look() < 0.7) {
+          const u = (look() < 0.5 ? -1 : 1) * (0.55 + look() * 0.25);
+          sink.pipe('structureWood', [u + 0.2, 0.07, zf + 1.05], [u, 1.25 + look() * 0.1, zf - 0.03], 0.075, 6, { colour: shade(TIMBER, 0.6 + look() * 0.2), decor: true, caps: true });
+        }
+      }
+    });
   }
   return sink.finish();
 };
@@ -580,14 +1206,30 @@ type Side = 'front' | 'right' | 'back' | 'left';
  * radius shrinking with the inset), where the dressing stands.
  */
 function slumpedMass(sink: PartSink, bucket: RegionalBucket, x0: number, z0: number, x1: number, z1: number, yb: number, top: number,
-  rc: number, batter: number, ph: number, t = 0.32): (name: Side, y: number) => Face {
-  const base = roundedRing(x0, z0, x1, z1, rc, 0, yb), crown = roundedRing(x0, z0, x1, z1, rc, batter, top);
-  ringBand(sink, bucket, base, crown, false, {}, new Set());
+  rc: number, batter: number, ph: number, t = 0.32, more: { horn?: number; vented?: readonly Side[]; ledge?: number; salt?: number } = {}): (name: Side, y: number) => Face {
+  // (dome-detail-275) `more`: the parapet's horns and vents (kershefParapet); a `ledge` corbelled out that far round the
+  // crown on a sloped course under it (a gallery's floor); the salt's pale crust `salt` metres up the foot
+  const ring = (inset: number, y: number) => roundedRing(x0, z0, x1, z1, rc, inset, y), at = (y: number) => batter * (y - yb) / (top - yb);
+  const ledge = more.ledge ?? 0, wallTop = ledge > 0 ? top - 0.42 : top;
+  const base = ring(0, yb), wallCrown = ring(at(wallTop), wallTop);
+  if (more.salt) {
+    const ys = yb + more.salt, foot = ring(at(ys), ys);
+    ringBand(sink, bucket, base, foot, false, { tintAt: (p: Vec3): Rgb => (p[1] < ys - 0.01 ? [1.1, 1.1, 1.09] : [1, 1, 1]) });
+    ringBand(sink, bucket, foot, wallCrown);
+  } else ringBand(sink, bucket, base, wallCrown, false, {}, new Set());
+  let inset = at(wallTop);
+  if (ledge > 0) {
+    inset = at(top) - ledge;
+    const lip = ring(inset, top - 0.2);
+    ringBand(sink, bucket, wallCrown, lip, false, { shade: 0.9 });
+    ringBand(sink, bucket, lip, ring(inset, top));
+  }
+  const crown = ring(inset, top);
   sink.polygon(bucket, crown);
   sink.polygon(bucket, [...base].reverse());
-  kershefParapet(sink, bucket, x0, z0, x1, z1, rc, batter, top, ph, t, 0, []);
+  kershefParapet(sink, bucket, x0, z0, x1, z1, rc, inset, top, ph, t, more.horn ?? 0, more.vented ?? []);
   const sideAt = (name: Side, y: number): Face => {
-    const i = batter * (y - yb) / (top - yb);
+    const i = at(Math.min(y, wallTop));
     const fx0 = x0 + rc, fx1 = x1 - rc, fz0 = z0 + rc, fz1 = z1 - rc;
     if (name === 'front') return { origin: [(fx0 + fx1) / 2, 0, z1 - i], u: [1, 0, 0], out: [0, 0, 1], width: fx1 - fx0 };
     if (name === 'back') return { origin: [(fx0 + fx1) / 2, 0, z0 + i], u: [-1, 0, 0], out: [0, 0, -1], width: fx1 - fx0 };
@@ -684,7 +1326,7 @@ const RING_ARC = 5;
 const SIDE_SEGMENT: Readonly<Record<Side, number>> = Object.freeze({ left: RING_ARC - 1, front: 2 * RING_ARC - 1, right: 3 * RING_ARC - 1, back: 4 * RING_ARC - 1 });
 
 /** A quad wound to face `n` (the side its normal must point to). */
-function facing(sink: PartSink, bucket: RegionalBucket, q: readonly Vec3[], n: Vec3, opts: { decor?: boolean; shade?: number } = {}): void {
+function facing(sink: PartSink, bucket: RegionalBucket, q: readonly Vec3[], n: Vec3, opts: EmitOptions = {}): void {
   const [a, b, c] = q;
   const cx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), cy = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]),
     cz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -1099,31 +1741,106 @@ function slitIn(sink: PartSink, f: Face, u: number, y: number, w: number, h: num
   for (const s of [-1, 1]) faceBox(sink, MUD, f, u, y + s * (h / 2 + t / 2), 0.12, w, t, 0.24, o, 'ends');
 }
 
-function mudTower(sink: PartSink, S: number, H: number, rng: () => number, minaret: boolean): void {
+function mudTower(sink: PartSink, S: number, H: number, rng: () => number, minaret: boolean, look: () => number): void {
   // (round 2, the gauntlet's wave 125: "a straight-sided, crenellated castle keep") the tower is battered to its head —
   // two fifths in on a minaret, three tenths on a watch tower — its arrises rounded, a flat parapet head with a
   // bevelled crest, not merlons
-  const a0 = S * 0.5, batter = a0 * (minaret ? 0.4 : 0.3), rc = batter + a0 * 0.14;
-  const sideAt = slumpedMass(sink, MUD, -a0, -a0, a0, a0, -0.3, H, rc, batter, minaret ? 0.7 : 0.55, 0.26);
-  const sides: Side[] = ['front', 'right', 'back', 'left'];
-  if (minaret) {
-    // the gallery's palm beams and the slit openings under the head, on all four faces
-    for (const name of sides) {
-      const f = sideAt(name, H - 1.6);
-      for (const u of [-0.32, 0.32]) slitIn(sink, f, u * f.width, H - 2.1 + 0.37, 0.2, 0.74);
-      const g = sideAt(name, H - 0.75);
-      for (let k = -2; k <= 2; k++) faceBox(sink, 'structureWood', g, k * g.width / 5.5, H - 0.75, 0.1, 0.11, 0.11, 0.22, { colour: PALM, decor: true, uv: UV_MEMBER });
+  const a0 = S * 0.5, batter = a0 * (minaret ? 0.34 : 0.3), rc = batter + a0 * 0.14;
+  const decor = { decor: true } as const, palm = (k: number) => shade(PALM, k + look() * 0.2);
+  // (dome-detail-275: "a plain tapered shaft with slit openings") the tower founded on a course of the salt rock the town
+  // stands on, a hand proud of its foot; the kershef's pale salt crust up the foot
+  const foot = (y: number) => roundedRing(-a0, -a0, a0, a0, rc, -0.07, y);
+  ringBand(sink, 'stone', foot(-0.3), foot(0.2), false, { tintAt: () => [0.96, 0.92, 0.84] });
+  sink.polygon('stone', foot(0.2), { tint: [0.96, 0.92, 0.84] });
+  sink.polygon('stone', [...foot(-0.3)].reverse());
+  // the minaret's gallery: the shaft's head corbelled out on a sloped course over the stair's palm joists, its parapet
+  // horned at the corners and pierced with Siwa's triangular vents; the watch tower's parapet horned too, vented on its
+  // flanks
+  const top = minaret ? H - 3.2 : H, ledge = minaret ? 0.16 : 0;
+  const sideAt = slumpedMass(sink, MUD, -a0, -a0, a0, a0, 0.2, top, rc, batter, minaret ? 0.95 : 0.6, minaret ? 0.22 : 0.26,
+    { horn: minaret ? 0.32 : 0.26, vented: minaret ? SIDES : ['left', 'right'], ledge, salt: 0.9 });
+  const inset = batter - ledge;
+  // palm spouts through the parapet's foot and the rain's runnels down the battered wall under them; the palm trunks'
+  // ends through the wall in rows (a floor's beams, the joists under the gallery)
+  const spouts: readonly Side[] = minaret ? ['right', 'left', 'back'] : ['left', 'right'];
+  for (const name of spouts) {
+    const pf = runFace(-a0, -a0, a0, a0, rc, name, -inset), u = (look() - 0.5) * pf.width * 0.5, sp = { colour: PALM, decor: true, uv: UV_MEMBER } as const;
+    faceSpan(sink, 'structureWood', pf, u - 0.08, u + 0.08, top + 0.02, top + 0.05, -0.2, 0.55, sp);
+    for (const s of [-1, 1]) faceSpan(sink, 'structureWood', pf, u + s * 0.08 - 0.015, u + s * 0.08 + 0.015, top + 0.05, top + 0.13, -0.2, 0.55, { ...sp, colour: shade(PALM, 0.85) });
+    rainStreak(sink, MUD, (y) => sideAt(name, y), u, top - (ledge ? 0.44 : 0.02), top - 2.6 - look() * 1.6, 0.42, 0.6);
+  }
+  const rows = minaret ? [[top - 0.6, 4], [top * 0.52, 2]] as const : [[top - 0.42, 3], [H * 0.56, 2]] as const;
+  for (const [y, n] of rows) for (const name of SIDES) {
+    const f = sideAt(name, y);
+    for (let k = 0; k < n; k++) {
+      const u = (k - (n - 1) / 2) * f.width / n + (look() - 0.5) * 0.12;
+      if (!minaret && name === 'front' && Math.abs(u) < 0.75) continue;
+      trunkEnd(sink, f, u, y, 0.07 + look() * 0.02, 0.35, 0.18 + look() * 0.14, palm(0.65), look());
     }
+  }
+  // the clods the rain has brought down off the walls, slumped at the foot
+  for (let k = 0; k < 3; k++) {
+    const f = runFace(-a0, -a0, a0, a0, rc, SIDES[1 + (k % 3)], 0), c = facePoint(f, (look() - 0.5) * f.width, 0, 0.1 + look() * 0.15);
+    sink.cylinder(MUD, [c[0], 0.1, c[2]], 'y', 0.16 + look() * 0.12, 0.22 + look() * 0.12, 7, { decor: true, tint: [0.95, 0.92, 0.86] }, 0.07, true, look());
+  }
+  // the slits and small windows (each its face's u and height), and the salt-rock lumps standing proud of the render clear
+  // of them
+  const slits: Array<[Side, number, number, number, number]> = [];
+  if (minaret) {
+    for (let k = 0; k < 5; k++) slits.push([SIDES[(k + 1) % 4], (look() - 0.5) * 0.7, 2.4 + k * (top - 3.9) / 4, 0.16, 0.56]);
+    for (const name of SIDES) slits.push([name, (look() - 0.5) * 0.3, top - 1.5, 0.22, 0.62]);
+  } else if (rng() < 0.5) for (const name of SIDES) slits.push([name, 0, H * 0.68 + 0.25, 0.3, 0.5]);
+  else for (const name of ['back', 'left', 'right'] as const) slits.push([name, (look() - 0.5) * 0.6, H * 0.55, 0.18, 0.55]);
+  for (const [name, u, y, w, h] of slits) slitIn(sink, sideAt(name, y), u, y, w, h);
+  for (const name of SIDES) for (let k = 0; k < 2; k++) {
+    const y = 1.4 + look() * (top - 2.8), f = sideAt(name, y), u = (look() - 0.5) * (f.width - 0.6), sz = 0.1 + look() * 0.1;
+    if (slits.some(([n, su, sy]) => n === name && Math.abs(su - u) < 0.5 && Math.abs(sy - y) < 0.7) || (name === 'front' && y < H * 0.3 + 2.3 && Math.abs(u) < 0.8)) continue;
+    faceBox(sink, MUD, f, u, y, 0.02, sz * 1.4, sz, 0.05, { decor: true, shade: 0.9 + look() * 0.15 });
+  }
+  if (minaret) {
+    // the stair's door at the foot under a palm-log lintel, a step of the rock before it; the stair's slits climbing
+    // round the shaft, a window under the gallery on every face
+    const fd = sideAt('front', 1.0);
+    doorUnit(sink, fd, 0, 0.2, 0.85, 1.8, { leaf: PALM_GREY, frame: { bucket: MUD, width: 0.2, out: 0.22 }, steps: null, leafKind: 'plank' });
+    palmLog(sink, sideAt('front', 2.34), -0.66, 0.66, 2.34, 0.085, palm(0.7));
+    sink.span('stone', -0.62, -0.1, a0 - 0.02, 0.62, 0.2, a0 + 0.36, { decor: true, tint: [0.92, 0.88, 0.8] });
+    // the lantern on the gallery: four piers of kershef, an arch each side between them round the stair head's dark, its
+    // head and cornice, the little pointed cap of the same mud and its knob (no cap of another colour)
+    const Lh = 0.78, pp = 0.36, rr = Lh - pp, ls = top + 1.25, crown = ls + rr, lt = crown + 0.36;
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      sink.span(MUD, sx < 0 ? -Lh : Lh - pp, top, sz < 0 ? -Lh : Lh - pp, sx < 0 ? -Lh + pp : Lh, crown, sz < 0 ? -Lh + pp : Lh);
+    }
+    sink.span(MUD, -Lh, crown, -Lh, Lh, lt, Lh);
+    sink.span('dark', -0.3, top, -0.3, 0.3, crown, 0.3, decor);
+    const LF = bodyFaces(2 * Lh, 2 * Lh);
+    for (const fn of SIDES) {
+      spandrels(sink, MUD, LF[fn], 0, ls, rr, -0.3, 0.3, {}, 4);
+      trunkEnd(sink, LF[fn], 0, lt - 0.16, 0.055, 0.25, 0.16, palm(0.6), look());
+    }
+    sink.band(MUD, -Lh - 0.08, lt, -Lh - 0.08, Lh + 0.08, lt + 0.12, Lh + 0.08);
+    sink.span(MUD, -Lh - 0.14, lt + 0.12, -Lh - 0.14, Lh + 0.14, lt + 0.22, Lh + 0.14);
+    const cap = smoothDome(sink, MUD, 0, lt + 0.22, 0, 0.7, { form: 'pointed', stilt: 0.14, haunch: true });
+    sink.revolve(MUD, [0, cap.top - 0.04, 0], 'y', [[0, 0.1], [0.12, 0.13], [0.24, 0.07], [0.32, 0]], 10, decor);
   } else {
-    // the watch tower's door, high in its front wall, and a beam over it
+    // the watch tower's door, high in its front wall under a palm-log lintel, and the palm-trunk ladder up to it
     const f = sideAt('front', H * 0.35);
     // (the frame 22 cm proud: the leaf at the back of its reveal, not laid on the wall)
     doorUnit(sink, f, 0, H * 0.3, 0.8, 1.6, { leaf: PALM, frame: { bucket: MUD, width: 0.2, out: 0.22 }, steps: null, leafKind: 'plank' });
-    faceBox(sink, 'structureWood', f, 0, H * 0.3 + 1.75, 0.14, 1.2, 0.12, 0.28, { colour: PALM, decor: true, uv: UV_MEMBER });
-    if (rng() < 0.5) for (const name of sides) {
-      const g = sideAt(name, H * 0.7);
-      slitIn(sink, g, 0, H * 0.68 + 0.25, 0.3, 0.5);
+    palmLog(sink, sideAt('front', H * 0.3 + 1.92), -0.72, 0.72, H * 0.3 + 1.92, 0.085, palm(0.7));
+    const zt = sideAt('front', H * 0.3 + 0.2).origin[2] + 0.2, zg = Math.min(a0 + 0.62, zt + 0.75), lad = { colour: palm(0.75), decor: true } as const;
+    for (const x of [-0.5, 0.5]) sink.pipe('structureWood', [x, -0.05, zg], [x, H * 0.3 + 0.2, zt], 0.05, 6, { ...lad, caps: true });
+    for (let k = 1; k * 0.36 < H * 0.3; k++) {
+      const y = k * 0.36, z = zg + (zt - zg) * (y + 0.05) / (H * 0.3 + 0.25);
+      sink.pipe('structureWood', [-0.5, y, z], [0.5, y, z], 0.03, 5, { ...lad, fine: 'near' });
     }
+    // the lookout's shade on the roof terrace: four palm posts, their beams and a mat of palm ribs over them, screened
+    // with jerid on the windward side
+    const sh = a0 - batter - 0.06 - 0.26 - 0.22, hs = 1.75, pm = { colour: palm(0.8), decor: true, uv: UV_MEMBER } as const;
+    for (const [px, pz] of [[-sh, -sh], [sh, -sh], [-sh, sh], [sh, sh]] as const) sink.span('structureWood', px - 0.06, H - 0.02, pz - 0.06, px + 0.06, H + hs, pz + 0.06, pm);
+    for (const pz of [-sh, sh]) sink.span('structureWood', -sh - 0.12, H + hs - 0.02, pz - 0.06, sh + 0.12, H + hs + 0.1, pz + 0.06, pm);
+    const mat = shade(PALM_GREY, 0.92 + look() * 0.12);
+    sink.span('structureWood', -sh - 0.3, H + hs + 0.1, -sh - 0.25, sh + 0.3, H + hs + 0.16, sh + 0.25, { colour: mat, decor: true });
+    sink.span('structureWood', -sh - 0.02, H + 0.6, -sh - 0.04, sh + 0.02, H + hs + 0.1, -sh, { colour: shade(mat, 0.9), decor: true });
   }
 }
 
@@ -1134,7 +1851,7 @@ const shaliMinaret: RegionalBuilder = (ctx) => {
   const S = Math.max(2.6, Math.min(R.W, R.D) - 0.2);
   const H = Math.max(11, Math.min(15, ctx.info.h - 0.5));
   // (props census #5) the minaret recorded as a shaft body (it topples in its courses)
-  sink.placed(0, R.cx, 0, R.cz, () => { mudTower(sink, S, H, ctx.rng, true); recordShaft(sink, 0, 0, S, H, MUD); });
+  sink.placed(0, R.cx, 0, R.cz, () => { mudTower(sink, S, H, ctx.rng, true, ctx.variant); recordShaft(sink, 0, 0, S, H, MUD); });
   return sink.finish();
 };
 
@@ -1144,7 +1861,7 @@ const siwaTower: RegionalBuilder = (ctx) => {
   const R = reach(ctx);
   const S = Math.max(3.0, Math.min(R.W, R.D) - 0.2);
   const H = Math.max(7.5, ctx.info.h - 1.5);
-  sink.placed(0, R.cx, 0, R.cz, () => { mudTower(sink, S, H, ctx.rng, false); recordShaft(sink, 0, 0, S, H, MUD); });
+  sink.placed(0, R.cx, 0, R.cz, () => { mudTower(sink, S, H, ctx.rng, false, ctx.variant); recordShaft(sink, 0, 0, S, H, MUD); });
   return sink.finish();
 };
 

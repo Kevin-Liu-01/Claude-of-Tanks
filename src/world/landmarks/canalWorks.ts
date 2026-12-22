@@ -20,6 +20,7 @@
 // thatch, the stalls, the stairs, the landing stages and the boats are dressing.
 import { PartSink, rgb, shade, type Rgb, type Vec3 } from '../maps/regional/geometry.ts';
 import { bar, extrude, revolve } from './kit.ts';
+import { domeSegments } from '../maps/regional/domes.ts';
 import type { LandmarkBuilder, LandmarkBuildContext } from './types.ts';
 
 const TIN = rgb(0x8a8d8c), RUST = rgb(0x7a4a32), TIMBER = rgb(0x5b4632), PILE = rgb(0x463a2e), PLANK = rgb(0x76624a), HULL = rgb(0x4a3a2c);
@@ -355,12 +356,13 @@ export const charcoalKilns: LandmarkBuilder = (ctx) => {
     // the stone footing ring, smoke-dark
     revolve(sink, 'stone', x, z, [[Rk + 0.3, foot], [Rk + 0.3, y0 + 0.5], [Rk + 0.05, b0]], 16, { shade: 0.62 + v() * 0.15 });
     // the dome: a bell of brick under its clay skin, smooth-shaded, the crown's last courses black with soot
-    const prof: Array<[number, number]> = [];
+    // (dome-detail-286) at domes.ts's floor round (sixteen facets read as a polygon from the chase camera)
+    const prof: Array<[number, number]> = [], ks = domeSegments(Rk);
     for (let i = 0; i <= 8; i++) { const a = (Math.PI / 2) * i / 9; prof.push([Hk * Math.sin(a), Rk * Math.cos(a) ** 0.72]); }
-    sink.revolve('structureMetal', [x, b0, z], 'y', prof, 16, { colour: body, bandColour: (band) => band >= 7 ? SOOT : band === 6 ? shade(body, 0.55) : body });
+    sink.revolve('structureMetal', [x, b0, z], 'y', prof, ks, { colour: body, bandColour: (band) => band >= 7 ? SOOT : band === 6 ? shade(body, 0.55) : body });
     // (landmarks-world-276, the integrity census's slivers: the last band ran to a 1 mm ring, sixteen needles) the crown
     // closed to its point (kit.ts revolve: the axis in triangles)
-    revolve(sink, 'structureMetal', x, z, [[prof[8][1], b0 + prof[8][0]], [0, b0 + Hk]], 16, { colour: SOOT });
+    revolve(sink, 'structureMetal', x, z, [[prof[8][1], b0 + prof[8][0]], [0, b0 + Hk]], ks, { colour: SOOT });
     // the soot fanned up the dome from the door
     for (let i = 1; i < 7; i++) {
       // (three facets across, each corner on the dome's skin)
