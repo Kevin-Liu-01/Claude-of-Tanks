@@ -1817,6 +1817,53 @@ Record:
 A single frames-per-second number without this context is not a useful
 regression record.
 
+## Vehicle draws from 30 m to the far LOD (2026-12-21, draw-batching-287)
+
+A live census (`tools/draw-census.mjs --live`: 14 v 14 fighting, draws a rendered frame, vehicles by distance band) put the
+other vehicles first wherever tanks were in view: 46 to 581 of a chase frame's 367 to 866 colour-pass draws on Steinburg,
+`alpine`, `desert` and `monsoon`. With them hidden a frozen `alpine` chase frame lost 10.8 ms of main-thread time (thread
+clock, 653 draws, 16.5 µs a draw: a vehicle's 21 to 28 materials are its own, and a destructible prop's draw cost 10 µs).
+
+**The near hull draw** (`src/vehicles/nearHullDraw.ts`): from 30 m (back under 27) to the far LOD, the parts the hull's own
+paint can express, each texture its own, as one draw in that paint's program (`farHullDraw.ts`, `exact`), clustered at
+8.3 mm, a quarter pixel at 30 m. A T-90M's 54 draws become 34 at 50 m and its 31 become 11 at 130 m; an Abrams' 51 and 36
+become 30 and 15. The gear, the weapon steel and the stowage keep their draws. The parts carried move to the shadow-only
+layer, so they cast as before; a part an edit reaches goes back to its own draw. It builds 2 ms a frame, one vehicle at a
+time, and so does the far hull's one draw now (it took 7 to 26 ms in one frame). The far LOD itself is unchanged.
+`?nearHullDraw=0` or `__FAR_HULL_DEBUG.setNear(false)` turns it off.
+
+- A view that swaps a merged draw's material takes its pieces' frames (`src/engine/pieceFrames.ts`): the thermal sight and
+  the modes' skins. Until this change the thermal sight drew tanks past the far LOD cold.
+- An impact mark ray-tests the parked parts, never the merged draw, whose vertices sit in their pieces' own frames.
+
+**The driving restyle**: the respawn dial's stylesheet anchored `:has()` on the body, so each step of the speed readout
+restyled the page. The spectate bar raises a body class instead (`runtimeStyles.selftest` holds every stylesheet to it).
+
+Measured against release 285 (production builds, thread clock, bots frozen and shown unless said; pairs in one capture hold):
+
+| | release 285 | this change | pairs |
+| --- | ---: | ---: | --- |
+| `alpine`, camera 130 m behind, 14 tanks at 90 to 180 m | 9.45 ms, 850 draws | 7.7 ms, 530 draws | median -1.67 ms, 4 of 4 |
+| `desert`, the same pose, 12 tanks | 9.4 ms, 776 draws | 8.3 ms, 491 draws | median -1.15 ms, 4 of 4 |
+| `desert` driving, forced restyles | 1.1 ms, 260 elements a frame | 0.26 ms, 9 elements | median -0.81 ms, 4 of 4 |
+| `urban` driving, forced restyles | 0.8 ms, 188 elements a frame | 0.21 ms, 8 elements | median -0.57 ms, 4 of 4 |
+
+Live battles' colour-pass draws in the chase views, parked and driving: desktop -6 to -29 %, phone -11 to -30 % (the tanks
+stand where each battle put them). In the first 30 live seconds, 16 battles a side: frames over 50 ms 28 -> 1, the worst
+frame 52 to 104 -> 32 to 58 ms. Battle entry 0.4 s shorter at the median on both tiers. GPU time inside the noise at every
+desktop view; no gain is claimed. In the chase views with few tanks near, the draw on against off in one page reads +0.02 ms
+(`desert`, [-0.02, 0.06]) and -0.05 ms (`urban`, [-0.09, 0.03]). Six battles in one page hold no more than the
+base. Silhouettes, the one draw against its parts with the foliage hidden: 54 views at 32 and 130 m, none over 0.1 px.
+
+**Tried and dropped.** The far LOD from 90 m at half the cell saved 2.8 to 3.8 ms at the same pose, but moved one vehicle's
+silhouette 0.12 px more than today's wheel stage does there, over the lane's 0.1 px (local branch `draw-batching-287-far90`).
+Batches of the small destructible pools (45 draws to about 15) drew parked vehicles without their masked livery and reached
+-0.17 ms at best on desktop. Uploading the frame's shared uniforms once a program saved nothing measurable.
+
+**Per rendered frame, never per rAF tick.** At 120 ticks a second the 60 fps cap leaves every other tick empty, so a count or
+a cost over ticks halves for whichever build is fast enough to skip more. `draw-census`, `frame-thread-cpu` and the
+frame-budget probe's CPU profile now count `post.lastCompletedFrame.serial`; their earlier per-tick figures can be low.
+
 ## Performance invariants
 
 - No network stack in solo unless explicitly requested.
