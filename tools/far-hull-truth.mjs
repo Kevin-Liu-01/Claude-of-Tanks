@@ -6,6 +6,13 @@
 //   node tools/far-hull-truth.mjs --root=<tree with dist> [--label=new] [--maps=verdant,monsoon,autumn]
 //     [--views=far-allies,far-low,far-side] [--viewport=1600x900] [--tier=desktop|mobile] [--preset=high] [--port=0]
 //     [--out=<dir>] [--bisect] [--turn] [--control=tint|paired] [--place=<queue key>]
+//     [--step[=<m>] [--step-tanks=8] [--step-clear]]   (--step-clear hides the vegetation, tall grass and ground litter)
+//
+// --step (draw-batching-287) measures the far LOD's own step instead of the poses: each of --step-tanks vehicles alone
+// from two sides at <m> metres (FAR_LOD_ENTER_M by default), drawn in one page task as its detail (synced just inside
+// FAR_LOD_RETURN_M, or --step-near=<m>), again (the floor), as its far LOD, and hidden (the background both silhouettes are read against).
+// A vehicle's figures: its pixels, the mean displacement of its silhouette (the pixels one form covers and the other does
+// not, over the outline's length), and the mean and worst colour change inside it. Crops of both forms are written.
 //
 // Per map and view: the frame with the far hull draw (A), again (the A/A floor), with the stand-ins as they were
 // (B: window.__FAR_HULL_DEBUG.set(false)) and with the draw again (A'); the colour frames A and B as PNG, a difference
@@ -28,6 +35,7 @@ import { settleResidencyTerrain } from './world-residency-acquisition.mjs';
 import { awaitTextures, freezeBattle, grassSettled, installObservers, openPreview, pinnedOpponents } from './frame-budget-probe.mjs';
 import { encodeRgbPng } from './frame-capture-compare.mjs';
 import { FAR_POSES, farLodCensus, farPose } from './far-poses.mjs';
+import { FAR_LOD_ENTER_M, FAR_LOD_RETURN_M } from '../src/vehicles/farLod.ts';
 
 const arg = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const out = path.resolve(arg('out', '.qa-dev/far-hull-truth'));
@@ -134,6 +142,40 @@ function installHelpers() {
       });
       return n;
     },
+    /** --step: vehicle `index` (of the bots) from `side` at `m` metres, detail against far LOD (in one task). */
+    async step(index, side, m, near) {
+      const e = D.game.tanks.filter((t) => !t.isPlayer && t.visual?.root && t.state)[index];
+      if (!e) return null;
+      const V = D.camera.position.constructor, st = e.state, hf = D.world.heightField;
+      const yaw = st.yaw + side, x = st.pos.x + Math.sin(yaw) * m, z = st.pos.z + Math.cos(yaw) * m;
+      e.visual.setVisible(true);
+      D.rig.setExternalPose(new V(x, Math.max(hf.getHeightAt(x, z), st.pos.y) + 6, z), new V(st.pos.x, st.pos.y + 1.2, st.pos.z), 55);
+      await new Promise((r) => setTimeout(r, 900));
+      const others = D.game.tanks.filter((t) => t !== e && t.visual?.root).map((t) => [t.visual.root, t.visual.root.visible]);
+      const sync = (d) => { for (let i = 0; i < 3; i++) e.visual.syncFromState(st, 0, d, null, true); };
+      for (const [root] of others) root.visible = false;
+      e.visual.root.visible = true;
+      // (the builds are claimed a vehicle at a time: ask until the one draw stands)
+      for (let i = 0; i < 200 && !e.visual.root.userData.farLod?.hullDraw; i++) { sync(m + 20); await new Promise((r) => setTimeout(r, 20)); }
+      for (const [root] of others) root.visible = false;
+      e.visual.root.visible = true;
+      sync(near); const callsA = frame(); const A = rgba(); frame(); const A2 = lumOf(rgba());
+      sync(m + 20); const callsB = frame(); const B = rgba();
+      e.visual.root.visible = false; frame(); const H = rgba(); e.visual.root.visible = true;
+      for (const [root, was] of others) root.visible = was;
+      const w = cv.width, h = cv.height, far = (d, p) => Math.max(Math.abs(d[p] - H[p]), Math.abs(d[p + 1] - H[p + 1]), Math.abs(d[p + 2] - H[p + 2])) > 6;
+      const x0 = Math.floor(w / 2 - h * 0.12), x1 = Math.ceil(w / 2 + h * 0.12), y0 = Math.floor(h * 0.4), y1 = Math.ceil(h * 0.6);
+      let area = 0, xor = 0, edge = 0, sum = 0, worst = 0, over = 0, inside = 0; const mean = [0, 0, 0];
+      for (let y = y0; y < y1; y++) for (let px = x0; px < x1; px++) {
+        const p = (y * w + px) * 4, a = far(A, p), b = far(B, p);
+        if (a) { area++; if (!far(A, p + 4) || !far(A, p - 4) || !far(A, p + w * 4) || !far(A, p - w * 4)) edge++; }
+        if (a !== b) xor++;
+        if (a && b) { inside++; const d = Math.abs(0.299 * (A[p] - B[p]) + 0.587 * (A[p + 1] - B[p + 1]) + 0.114 * (A[p + 2] - B[p + 2])); sum += d; if (d > worst) worst = d; if (d > 16) over++; for (let k = 0; k < 3; k++) mean[k] += B[p + k] - A[p + k]; }
+      }
+      const lA = lumOf(A); const crop = (d) => { const o = new Uint8Array((x1 - x0) * (y1 - y0) * 3); let q = 0; for (let y = y0; y < y1; y++) for (let px = x0; px < x1; px++) { const p = (y * w + px) * 4; o[q++] = d[p]; o[q++] = d[p + 1]; o[q++] = d[p + 2]; } return b64(o); };
+      return { spec: e.specId, callsA, callsB, floor: diff(lA, A2), area, edge, xor, silhouettePx: edge ? xor / edge : null, meanLum: inside ? sum / inside : null, worstLum: worst,
+        over16: inside ? over / inside : null, shift: mean.map((v) => +(v / Math.max(1, inside)).toFixed(2)), record: e.visual.root.userData.farLod?.hullDraw, cw: x1 - x0, ch: y1 - y0, a: crop(A), b: crop(B) };
+    },
     release() { hold?.release?.(); if (clouds) clouds.frozen = false; },
   };
   return { width: cv.width, height: cv.height, taaHeld: !!hold, cloudsFrozen: !!clouds };
@@ -197,6 +239,26 @@ try {
     if (process.argv.includes('--bisect')) await page.evaluate(() => { window.__FHT_BISECT = true; });
     if (arg('control', '') === 'tint') await page.evaluate(() => { window.__FHT_TINT = true; });
     const entry = report.maps[mapId] = { helpers, views: {}, errors, turn: entry_turn };
+    const step = process.argv.find((a) => a === '--step' || a.startsWith('--step='));
+    if (step) {
+      const m = Number(step.slice(7)) || FAR_LOD_ENTER_M;
+      entry.step = [];
+      if (process.argv.includes('--step-clear')) {
+        entry.stepCleared = await page.evaluate(() => { const names = []; window.__DEBUG.scene.traverse((o) => { if (/^(vegetation|tall-grass|ground-litter)$/.test(o.name)) { o.visible = false; o.traverse((c) => { c.layers.mask = 0; }); names.push(o.name); } }); return names; });
+        console.log(`${mapId}: hidden ${entry.stepCleared.join(', ')}`);
+      }
+      for (let i = 0; i < Number(arg('step-tanks', 8)); i++) for (const [name, side] of [['side', Math.PI / 2], ['quarter', Math.PI / 5]]) {
+        const r = await page.evaluate((...a) => window.__FHT.step(...a), i, side, m, Number(arg('step-near', Math.min(m, FAR_LOD_RETURN_M) - 1)));
+        if (!r) continue;
+        const stem = path.join(out, `${label}-${tier}-${mapId}-step-${r.spec}-${name}`);
+        for (const [k, tag] of [['a', 'detail'], ['b', 'far']]) { writeFileSync(`${stem}-${tag}.png`, encodeRgbPng(r.cw, r.ch, Buffer.from(r[k], 'base64'))); delete r[k]; }
+        entry.step.push({ view: name, m, ...r });
+        console.log(`${mapId} ${r.spec} ${name} at ${m} m: calls ${r.callsA} -> ${r.callsB}, ${r.area} px, silhouette ${r.silhouettePx?.toFixed(3)} px, colour mean ${r.meanLum?.toFixed(2)} worst ${Math.round(r.worstLum)} over16 ${(100 * (r.over16 ?? 0)).toFixed(1)} % shift ${r.shift.join('/')}, floor ${r.floor.px8}, carried ${r.record?.carried}/${r.record?.of} left ${JSON.stringify(r.record?.left ?? r.record?.refusal)}`);
+      }
+      await page.evaluate(() => window.__FHT.release()).catch(() => {});
+      await page.close().catch(() => {});
+      continue;
+    }
     for (const view of views) {
       await page.evaluate(farPose, FAR_POSES[view]);
       await sleep(1200);

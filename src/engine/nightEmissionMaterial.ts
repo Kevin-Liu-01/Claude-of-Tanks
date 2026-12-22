@@ -74,6 +74,13 @@ export function nightEmissionBaseOf(material: THREE.Material): THREE.Color | nul
   return BASE_EMISSION.get(material as THREE.MeshStandardMaterial) ?? null;
 }
 
+/** A copied vehicle's lens material keeps its source's compile hook, so it reads the source's day radiance: record it, or
+ * the copy's far hull draw leaves its lenses out (farHullDraw.ts, 'night-slots'). */
+export function copyNightEmissionBase(source: THREE.Material, copy: THREE.Material): void {
+  const base = BASE_EMISSION.get(source as THREE.MeshStandardMaterial);
+  if (base) BASE_EMISSION.set(copy as THREE.MeshStandardMaterial, base);
+}
+
 /** Authoring may adjust a shared material after attaching a lens. Finalize
  * its day radiance once the whole model has been authored, before night use.
  */

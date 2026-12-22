@@ -48,6 +48,7 @@ import * as THREE from 'three';
 import { mulberry32, makeFbm } from './particles.ts';
 import { SURFACE_MARKING_STYLE } from '../vehicles/vehicleMarkings.ts';
 import { isSuitDressing } from '../vehicles/suitDressing.ts';
+import { PARKED_LAYER, SHADOW_ONLY_LAYER } from '../engine/renderLayers.ts';
 
 /** Per-vehicle decal budget (oldest evicted beyond this). */
 export const IMPACT_DECAL_CAP = 24;
@@ -725,6 +726,11 @@ const _c0 = new THREE.Vector3();
 const _pt = new THREE.Vector3();
 // skin-clamp scratch (see clampToSkin)
 const _raycaster = new THREE.Raycaster();
+// (draw-batching-287) a merged hull draw stands in for a vehicle's parts from 30 m, which are then parked off the camera's
+// layer: a mark still seats on the part it struck, and never on the merged draw (isImpactDecalSkin), whose vertices sit in
+// their pieces' own frames
+_raycaster.layers.enable(PARKED_LAYER);
+_raycaster.layers.enable(SHADOW_ONLY_LAYER);
 const _quadCorner = new THREE.Vector3();
 const _wp = new THREE.Vector3();
 const _wn = new THREE.Vector3();
@@ -784,6 +790,7 @@ export function isImpactDecalSkin(
   object: THREE.Object3D,
 ): object is THREE.Mesh {
   if (!object.visible || object.name === 'fx_impactDecals') return false;
+  if (object.userData.farLod || object.userData.shadowOnly || object.userData.authoredShadowProxy) return false;
   if (isSuitDressing(object)) return false;
   if (!(object instanceof THREE.Mesh) || object instanceof THREE.InstancedMesh) return false;
   for (let parent = object.parent; parent && parent !== node; parent = parent.parent) {

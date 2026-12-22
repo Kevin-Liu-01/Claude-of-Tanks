@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cloneVehicleMaterial, releaseVehicleMaterial, runVehicleHookChain } from '../vehicles/materials.ts';
+import { PIECE_PROJECTED } from '../engine/pieceFrames.ts';
 import { programVariantOrigin, splitProgramVariants } from '../engine/programVariants.ts';
 
 interface Surface {mesh:THREE.Mesh;original:THREE.Material|THREE.Material[];highlight:THREE.Material|THREE.Material[]}
@@ -289,6 +290,9 @@ function highlightMaterial(drawn:THREE.Material,shield:Shield):THREE.Material {
     shader.uniforms.juggernautStrength=shield.strength;shader.uniforms.juggernautTime=shield.time;
     shader.uniforms.energyColor=shield.color;shader.uniforms.energyPattern=shield.pattern;
     shader.uniforms.juggernautRootInverse=shield.rootInverse;shader.uniforms.juggernautHits=shield.hitPositions;shader.uniforms.juggernautActiveHits=shield.activeHits;
+    // (draw-batching-287) a merged hull draw's chunks stand expanded: its anchor, and its piece's own model matrix
+    if(shader.vertexShader.includes(PIECE_PROJECTED))shader.vertexShader=shader.vertexShader.replace(PIECE_PROJECTED,
+      '\nvJuggernautPosition = (juggernautRootInverse * farModel * vec4(transformed, 1.0)).xyz;');
     shader.vertexShader=shader.vertexShader
       .replace('#include <common>','#include <common>\nuniform mat4 juggernautRootInverse;\nuniform float juggernautStrength;\nvarying vec3 vJuggernautPosition;')
       .replace('#include <project_vertex>',`#include <project_vertex>

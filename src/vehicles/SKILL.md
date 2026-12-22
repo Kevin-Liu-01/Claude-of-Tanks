@@ -275,6 +275,11 @@ dish in the wheel paint; end wheels and tyreless sets all paint). Only what the
 stand-ins replace is parked on `FAR_LOD_PARKED_LAYER` (27): the hull sources, the
 wheel layers, roller spindles and end wheels; the bands, shoes and links stay. It
 is never toggled through `visible`, and the gear's runtime rests while far.
+From `NEAR_HULL_ENTER_M` (30 m; back under 27) to the far LOD the parts the hull's own
+paint can express draw as one (`nearHullDraw.ts`, draw-batching-287): each texture its
+own, at full detail, built a slice a frame. The parts carried move to the shadow-only
+layer and cast as before; one an edit reaches goes back to its own draw. A view that
+swaps a merged draw's material takes its pieces' frames (`engine/pieceFrames.ts`).
 Damage-edited buffers, ERA, markings, proxies and transparent draws never join the
 far hull. The switch evidence (perf-256) is CPU render pairs on either side of it
 at 165/180/200 m, side and 3/4 views, with silhouette XOR; a narrower probe lens
