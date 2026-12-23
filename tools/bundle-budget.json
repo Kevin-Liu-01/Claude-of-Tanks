@@ -5,7 +5,7 @@
     "game": {
       "requests": 169,
       "raw": 5159709,
-      "gzip": 1599241,
+      "gzip": 1599325,
       "brotli": 1344755,
       "inlineCss": 5174,
       "entryRaw": 968535,
@@ -42,7 +42,7 @@
     "cn": {
       "requests": 170,
       "raw": 5340700,
-      "gzip": 1661719,
+      "gzip": 1661803,
       "brotli": 1394695,
       "inlineCss": 5534,
       "entryRaw": 968535,
