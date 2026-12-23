@@ -8,8 +8,9 @@
  *    map-wide pool runs every vertex wherever the camera looks. Such a pool is still submitted, one triangle an instance
  *    long: without its calls the GPU's frame got longer at some views (docs/PERFORMANCE.md "View gate"), and submitted it
  *    keeps its uploads and its programs' first use where they always were.
- *  - Behind the ground: a vehicle, or a static hulk (userData.wreckHulk), whose padded cylinder terrainSkyline.ts finds
- *    under the drawn ground's skyline. It leaves the pass whole. The player's own vehicle, a wreck in play, a vehicle with
+ *  - Behind the ground: a vehicle whose padded cylinder terrainSkyline.ts finds under the drawn ground's skyline. It leaves
+ *    the pass whole, dozens of draws of main thread. (Not a static wreck hulk: one or two draws, and taking them out made
+ *    the GPU's frame longer on Ruinspires, the missing calls again.) The player's own vehicle, a wreck in play, a vehicle with
  *    something moving hung on it (userData.viewKeep: a mission mount, thruster flames) and anything unbounded always draw.
  *
  * Three gathers the colour pass's render list at the start of `renderer.render`, then draws the shadow maps, then the
@@ -64,7 +65,7 @@ const VEHICLE_MEASURE_FRAMES = 45;
 /** Past this reach a tree is no vehicle's (an effect with open bounds hangs in it): it always draws. */
 const VEHICLE_MAX_REACH_M = 30;
 
-export interface ViewGateStats { pools: number; poolsOff: number; vehicles: number; vehiclesOff: number; solids: number; solidsOff: number; ground: number; ms: number }
+export interface ViewGateStats { pools: number; poolsOff: number; vehicles: number; vehiclesOff: number; ground: number; ms: number }
 
 /** `hidden` (an array the page supplies) lists what the last scene pass left out or shortened, and `restore` puts it all
  * back at once, for tools/occlusion-census.mjs --gate;
@@ -72,15 +73,14 @@ export interface ViewGateStats { pools: number; poolsOff: number; vehicles: numb
  * smaller), so that check can show it catches a wrong answer. */
 interface ViewGateDebug { off?: boolean; pools?: boolean; ground?: boolean; stats?: ViewGateStats; hidden?: Object3D[]; restore?: () => void; liftM?: number; shrinkM?: number }
 
-/** @param groups the world's groups whose direct children hold the pools and the hulks (their lists may grow). */
+/** @param groups the world's groups whose direct children hold the pools (their lists may grow). */
 export function createViewGate(groups: readonly Object3D[], terrain: { chunks: readonly SkylineChunk[]; chunkSize: number } | null): ColourPassGate & { readonly stats: ViewGateStats } {
   const queryOff = typeof location !== 'undefined' && /[?&]viewGate=0(&|$)/.test(location.search ?? '');
   const skyline: TerrainSkyline | null = terrain ? createTerrainSkyline(terrain.chunks, terrain.chunkSize) : null;
   const pools: PoolRecord[] = [];
-  const solids: { mesh: Mesh; geometry: Mesh['geometry'] | null; cylinder: SkylineCylinder }[] = [];
   const childCounts = groups.map(() => -1);
   const vehicleBounds = new WeakMap<Object3D, VehicleBound>();
-  const stats: ViewGateStats = { pools: 0, poolsOff: 0, vehicles: 0, vehiclesOff: 0, solids: 0, solidsOff: 0, ground: 0, ms: 0 };
+  const stats: ViewGateStats = { pools: 0, poolsOff: 0, vehicles: 0, vehiclesOff: 0, ground: 0, ms: 0 };
   const projection = new Matrix4(), instance = new Matrix4(), toRoot = new Matrix4();
   const frustum = new Frustum(), sphere = new Sphere(), box = new Box3(), eye = new Vector3();
   const cylinder: SkylineCylinder = { x: 0, z: 0, radius: 0, top: 0 };
@@ -136,17 +136,12 @@ export function createViewGate(groups: readonly Object3D[], terrain: { chunks: r
     if (same) return;
     const known = new Map(pools.map((pool) => [pool.mesh as Object3D, pool]));
     pools.length = 0;
-    solids.length = 0;
     for (let i = 0; i < groups.length; i++) {
       childCounts[i] = groups[i].children.length;
       for (const child of groups[i].children) {
         const mesh = child as InstancedMesh;
         const padM = mesh.isInstancedMesh ? poolPadM(mesh) : null;
-        if (padM !== null) {
-          pools.push(known.get(child) ?? { mesh, padM, spheres: new Float32Array(0), count: 0, version: -1, geometry: null, seen: 0, start: 0, length: 0 });
-        } else if (child.userData.wreckHulk && mesh.isMesh) {
-          solids.push({ mesh, geometry: null, cylinder: { x: 0, z: 0, radius: Infinity, top: Infinity } });
-        }
+        if (padM !== null) pools.push(known.get(child) ?? { mesh, padM, spheres: new Float32Array(0), count: 0, version: -1, geometry: null, seen: 0, start: 0, length: 0 });
       }
     }
     // (a geometry another mesh draws too cannot be shortened for one of them)
@@ -157,7 +152,6 @@ export function createViewGate(groups: readonly Object3D[], terrain: { chunks: r
     }
     for (let i = pools.length - 1; i >= 0; i--) if ((users.get(pools[i].mesh.geometry) ?? 0) > 1) pools.splice(i, 1);
     stats.pools = pools.length;
-    stats.solids = solids.length;
   }
 
   /** The pool's instance spheres, read again when its matrices, count or geometry changed. */
@@ -274,21 +268,6 @@ export function createViewGate(groups: readonly Object3D[], terrain: { chunks: r
     return skyline!.hides(eye.x, eye.y, eye.z, cylinder, liftM);
   }
 
-  function solidCylinder(solid: (typeof solids)[number]): SkylineCylinder {
-    const { geometry } = solid.mesh;
-    if (solid.geometry !== geometry) {
-      solid.geometry = geometry;
-      if (!geometry.boundingBox) geometry.computeBoundingBox();
-      const c = solid.cylinder;
-      if (geometry.boundingBox && !geometry.boundingBox.isEmpty()) {
-        box.copy(geometry.boundingBox).applyMatrix4(solid.mesh.matrixWorld);
-        c.x = (box.min.x + box.max.x) / 2; c.z = (box.min.z + box.max.z) / 2; c.top = box.max.y;
-        c.radius = Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) / 2;
-      } else c.radius = Infinity;
-    }
-    return solid.cylinder;
-  }
-
   // hot-path: every scene pass of a live battle frame
   function gate(camera: Camera, vehicles: readonly GatedVehicle[] | null, debug: ViewGateDebug | undefined): void {
     listed = debug?.hidden ?? null;
@@ -296,7 +275,7 @@ export function createViewGate(groups: readonly Object3D[], terrain: { chunks: r
     if (debug) debug.stats = stats;
     liftM = debug?.liftM ?? 0;
     shrinkM = debug?.shrinkM ?? 0;
-    stats.poolsOff = stats.vehicles = stats.vehiclesOff = stats.solidsOff = 0;
+    stats.poolsOff = stats.vehicles = stats.vehiclesOff = 0;
     if (debug?.off ?? queryOff) return;
     frame++;
     gather();
@@ -328,14 +307,6 @@ export function createViewGate(groups: readonly Object3D[], terrain: { chunks: r
         hide(root);
         stats.vehiclesOff++;
       }
-    }
-    for (let i = 0; i < solids.length; i++) {
-      const { mesh } = solids[i];
-      if (!mesh.visible) continue;
-      const c = solidCylinder(solids[i]);
-      if (!(c.radius < VEHICLE_MAX_REACH_M) || !skyline.hides(eye.x, eye.y, eye.z, c, liftM)) continue;
-      hide(mesh);
-      stats.solidsOff++;
     }
   }
 

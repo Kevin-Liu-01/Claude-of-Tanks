@@ -906,7 +906,7 @@ wreck hulks are most of what a bounding box can prove hidden.
   runs of three, though the frame did strictly less; the same pools shortened in place read 0.6 ms shorter there. The rise
   came with the missing calls, not with work. A shortened pool also keeps its uploads and its programs' first use where
   they always were.
-- **Ground.** A vehicle, or a static hulk, wholly under the skyline of the drawn ground. `terrainSkyline.ts` reduces the
+- **Ground.** A vehicle wholly under the skyline of the drawn ground. `terrainSkyline.ts` reduces the
   mounted terrain chunks' own vertices (their current LOD, craters included) to the lowest of each 2.7 m cell and its
   neighbourhood, so it can only be lower than what is drawn, and walks from the eye to the vehicle in three strips. The
   answer "hidden" is a proof: every sight line to the vehicle is under the drawn surface before it arrives.
@@ -916,6 +916,10 @@ wreck hulks are most of what a bounding box can prove hidden.
 - **Shadows.** Three gathers the colour list, then draws the shadow maps, then the list. The gate hides an object just
   before `renderer.render` and the shadow maps' render puts it back before any map walks the scene; the pools are shortened
   only once the maps are drawn. Every caster casts and the static shadow cache's hash never sees a change.
+- **Not a static wreck hulk** (taken out of the gate at the 287 integration, 2026-12-22). It is one or two draws, and leaving
+  two of them out on Ruinspires made the GPU's frame longer, the missing calls again: the gate on minus off in one page, ten
+  quartets, +0.32 ms [0.01, 1.03] at 1600x900 and +1.06 [0.57, 1.52] at 1080p; the ground half alone, which hid nothing but
+  those two, +0.67 [0.53, 0.93] and +0.34 [-0.03, 1.11]; the pools half -0.15 [-0.39, 0.46] and -0.23 [-0.69, 0.23].
 - Decided afresh for every scene pass from the camera about to draw it: no history, nothing to pop at a cut. No
   allocation a frame. `?viewGate=0` or `__VIEW_GATE.off` draws everything.
 
@@ -953,7 +957,7 @@ before the runs (`RULES.md` in the lane's notes).
 
 Bold clears both bounds. So the ground half is worth up to a millisecond of main thread where a hill hides tanks, the pools
 half 0.4 to 1 ms of GPU where a view leaves much of the map behind it, and a chase through a flat town gets nothing it can
-measure. Over all twenty views the median is 0.0 ms of main thread and -0.3 ms of GPU. No view got slower past the null; one
+measure. (These were read with the hulks still in the gate.) Over all twenty views the median is 0.0 ms of main thread and -0.3 ms of GPU. No view got slower past the null; one
 main-thread reading did at first (Verdant scope-1, +0.18 ms) and did not come back in a repeat of 48 half cycles. The
 frame-budget probe's own toggle (`--toggle=view-gate`, Verdant and Sirocco, chase, overview and 7 m/s, six pairs) moves no
 time past its spread, which is wider. The gate costs 46 us a frame alone in Node with 170 pools and 27 vehicles. The static
