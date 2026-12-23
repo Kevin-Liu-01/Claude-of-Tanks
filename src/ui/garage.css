@@ -595,15 +595,27 @@ body[data-cot-panels='overlay'] .cot-country-step{grid-column:2;}
 /* Facing left (policy v5, owner 2026-10-20 "Whole tank faces left"): the flag holds the rear-top (right) corner,
    so the tier chip and the dev tag take the bow-side (left) one, as the compositor draws them. */
 .cot-hc[data-hero-facing='left'] .hc-tier,.cot-hc[data-hero-facing='left'] .dev-tag{right:auto;left:6px;}
-/* the class glyph (owner 10-26): a plate of the tier chip's height and ground in the corner the tier leaves free, the top
+/* the class glyph (owner 10-26) and the favourite's star beside it: each a plate of the tier chip's height and ground in the corner the tier leaves free, the top
    right of a card facing left (and under the tier on the right where the tier keeps that corner) */
-.cot-card .hc-class{position:absolute;z-index:3;top:calc(var(--hc-tier) + 14px);right:6px;display:grid;place-items:center;
+.cot-card :is(.hc-class,.cot-fav){position:absolute;z-index:3;top:calc(var(--hc-tier) + 14px);right:6px;display:grid;place-items:center;
   min-width:20px;padding:2px var(--s1);color:var(--ink-1);background:var(--scrim);border:1px solid var(--line-3);line-height:0;pointer-events:auto;}
 .cot-card .hc-class[hidden]{display:none;}
-.cot-card .hc-class svg{display:block;width:12px;height:12px;}
-.cot-hc[data-hero-facing='left'] .hc-class{top:6px;}
+.cot-card :is(.hc-class,.cot-fav) svg{display:block;width:12px;height:12px;}
+.cot-hc[data-hero-facing='left'] :is(.hc-class,.cot-fav){top:6px;}
+/* the star, one class plate in from the corner: the card pointed at shows it, and a favourite keeps it, filled (the pickers'
+   star). Touch has no hover: it stands on the chosen card, the one card it answers on, with a finger's room around it */
+.cot-card .cot-fav{right:32px;color:var(--ink-2);cursor:pointer;opacity:0;transition:opacity var(--dur-fast) var(--ease-enter);}
+.cot-card:hover .cot-fav,.cot-card.is-fav .cot-fav{opacity:1;}
+.cot-card .cot-fav:hover{color:var(--ink-1);}
+.cot-card.is-fav .cot-fav{color:var(--accent);}
+.cot-card.is-fav .cot-fav svg{fill:currentColor;}
+body[data-cot-input='coarse'] .cot-card:not(.sel) .cot-fav{pointer-events:none;}
+body[data-cot-input='coarse'] .cot-card:not(.sel,.is-fav) .cot-fav{opacity:0;}
+body[data-cot-input='coarse'] .cot-card.sel .cot-fav{opacity:1;}
+body[data-cot-input='coarse'] .cot-card.sel .cot-fav::before{content:'';position:absolute;inset:-12px;}
+@media (prefers-reduced-motion:reduce){.cot-card .cot-fav{transition:none;}}
 /* a development vehicle's tag keeps that place on a card facing right: the glyph stands under it */
-.cot-card.dev-only:not([data-hero-facing='left']) .hc-class{top:calc(var(--hc-tier) * 2 + 24px);}
+.cot-card.dev-only:not([data-hero-facing='left']) :is(.hc-class,.cot-fav){top:calc(var(--hc-tier) * 2 + 24px);}
 .cot-card .flag{position:absolute;z-index:3;top:7px;left:7px;line-height:0;}
 .cot-card .flag .cot-flag{display:block;object-fit:cover;box-shadow:var(--flag-ring);}
 .cot-card .dev-tag{position:absolute;right:6px;top:calc(var(--hc-tier) + 14px);z-index:3;padding:2px 5px;
@@ -1235,6 +1247,9 @@ body[data-cot-panels='overlay'] .cot-country-chips{height:var(--cot-country-heig
 /* a phone's row: the filter and the nations, the track running to the row's end (its boxed arrows are gone) */
 body[data-cot-panels='overlay'] .cot-country-rail{--country-edge:0px;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s2);}
 body[data-cot-panels='overlay'] .cot-country-rail .cot-facet-toggle{grid-column:1;}
+body[data-cot-panels='overlay'] .cot-country-rail:has(>.cot-roster-fav:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto;}
+body[data-cot-panels='overlay'] .cot-roster-fav{grid-column:3;min-width:44px;height:44px;}
+body[data-cot-panels='overlay'] .cot-roster-fav:not([aria-pressed='true']){background:var(--surface-plate);}
 body[data-cot-panels='overlay'] .cot-country-rail .cot-country-chips{grid-column:2;justify-content:flex-start;padding-inline:0;}
 body[data-cot-panels='overlay'] .cot-country-chip{height:auto;min-height:40px;padding:0 10px;font-size:max(var(--fs-floor-11),var(--fs-11));
   letter-spacing:0;gap:6px;}
@@ -1267,8 +1282,10 @@ body[data-cot-panels='overlay'] .cot-card .hc-tier b{font-size:var(--hc-tier)}
 html[lang^='zh'] body[data-cot-panels='overlay'] .cot-card .hc-tier{font-size:var(--hc-tier)}
 body[data-cot-panels='overlay'] .cot-card .dev-tag{right:3px;top:20px;padding:1px 3px;font-size:max(var(--fs-floor-11),var(--fs-11))}
 body[data-cot-panels='overlay'] .cot-hc[data-hero-facing='left'] .hc-tier,body[data-cot-panels='overlay'] .cot-hc[data-hero-facing='left'] .dev-tag{right:auto;left:3px}
-body[data-cot-panels='overlay'] .cot-card .hc-class{top:20px;right:3px;min-width:16px;padding:1px 2px}
-body[data-cot-panels='overlay'] .cot-hc[data-hero-facing='left'] .hc-class{top:3px}
+body[data-cot-panels='overlay'] .cot-card :is(.hc-class,.cot-fav){top:20px;right:3px;min-width:16px;padding:1px 2px}
+/* (the glyph's own width: a Chinese phone card's "VIII 级" reaches within 16 px of it) */
+body[data-cot-panels='overlay'] .cot-card .cot-fav{right:23px;min-width:0;padding-inline:0}
+body[data-cot-panels='overlay'] .cot-hc[data-hero-facing='left'] :is(.hc-class,.cot-fav){top:3px}
 body[data-cot-panels='overlay'] .cot-card .ti{width:98px;height:52px;left:4px;top:14px;
   transform:translate(var(--cot-thumb-x,-10px),var(--cot-thumb-y,-6px))
     scale(var(--cot-thumb-scale,1.2))}
