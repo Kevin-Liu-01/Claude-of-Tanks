@@ -2913,8 +2913,8 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
   const rosterCount = document.createElement('span');
   rosterCount.className = 'cot-roster-count num';
   countryRailEl.append(rosterCount);
-  // the favourites chip (the direction's star chip): their count; pressed, the strip shows only them. F marks the
-  // selected tank, and each favourite's card carries the star.
+  // the favourites chip (the direction's star chip): their count; pressed, the strip shows only them. A card's star marks
+  // its tank (the pickers' star: shown on the card pointed at, and always on a favourite), and F marks the selected one.
   const favouritesChip = document.createElement('button');
   favouritesChip.type = 'button';
   favouritesChip.className = 'cot-c-chip cot-roster-fav';
@@ -3136,10 +3136,12 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
   cardsEl.addEventListener('click', (event) => {
     const card = cardFrom(event.target);
     if (!card?.dataset.specId) return;
+    if (event.target instanceof Element && event.target.closest('.cot-fav')) { toggleFavourite(card.dataset.specId); return; }
     emit('ui:click', {});
     api.setSelected(card.dataset.specId);
   });
   function initializeTankCards(): void {
+    const favouriteTip = `${escapeHtml(t('picker.favourite'))} (F)`;
     for (const spec of specs) {
       const card = document.createElement('div');
       const developmentOnly = Boolean(spec.roster?.developmentOnly);
@@ -3166,7 +3168,7 @@ export function createGarage(opts: GarageOptions): GarageRuntime {
         // the facet tables (fillCardClasses), never in the boot graph
         `<span class="hc-class" aria-hidden="true" hidden></span>` +
         (developmentOnly ? `<span class="dev-tag">${spec.roster?.tag || t('garage.card.devTag')}</span>` : '') +
-        `<div class="nm"><span class="nmt"></span></div><span class="cot-fav" aria-hidden="true">${uiIconSVG('star', 14)}</span>`;
+        `<div class="nm"><span class="nmt"></span></div><span class="cot-fav" aria-hidden="true" data-tip="${favouriteTip}">${uiIconSVG('star', 12)}</span>`;
       // a model number keeps its hyphen's halves on one line (a narrow card broke "Type 96-" / "72 Lóng")
       requiredElement<HTMLElement>(card, '.nmt').textContent = shortName.replace(/-(?=\S)/g, '-\u2060');
       cardsEl.appendChild(card);

@@ -608,14 +608,10 @@ body[data-cot-panels='persistent'] .cot-roster-count{display:block;grid-column:5
 body[data-cot-panels='persistent'] .cot-roster-count[hidden]{display:none;}
 body[data-cot-panels='persistent'] .cot-roster-search input::placeholder{color:var(--ink-3);}
 
-/* the favourites chip and each favourite's star (the direction's star chip and card mark) */
-.cot-roster-fav{display:none;}
-body[data-cot-panels='persistent'] .cot-roster-fav{display:inline-flex;grid-column:4;align-self:center;height:var(--btn-h-s);}
-body[data-cot-panels='persistent'] .cot-roster-fav[hidden]{display:none;}
-.cot-card .cot-fav{display:none;}
-.cot-card.is-fav .cot-fav{position:absolute;z-index:var(--z-lift);right:8px;top:8px;display:grid;place-items:center;width:22px;height:22px;
-  border-radius:var(--control-radius);background:var(--glyph-plate);color:var(--accent);}
-.cot-card.is-fav .cot-fav svg{width:14px;height:14px;}
+/* the favourites chip (the direction's star chip); each card's star is garage.css's, beside the class glyph */
+.cot-roster-fav{display:inline-flex;align-self:center;}
+.cot-roster-fav[hidden]{display:none;}
+body[data-cot-panels='persistent'] .cot-roster-fav{grid-column:4;height:var(--btn-h-s);}
 
 /* ---- a phone held upright (the direction's phone pages, 90 and 91, redesigned in 245): from the foot, the tab bar, the
    battle card (the battlefield's picture, its name and mode, Deploy), the fleet, three of the readout's figures with the
