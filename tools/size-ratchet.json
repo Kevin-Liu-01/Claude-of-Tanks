@@ -47,7 +47,7 @@
     "src/sim/rigidBody.ts": {"start":1985},
     "src/ui/battleHudLayout.ts": {"start":2510,"bumps":[{"to":2581,"why":"mobile-hpbars-284 (mobile-controls-283 rebased + hull bars on phones), integ 284 merge: bump named in Main's READY line 2026-12-10"}]},
     "src/ui/endScreen.ts": {"start":1822,"bumps":[{"to":1823,"why":"sword-tanks-281 merge (Main 2026-12-03, the lane's READY list): Sword Tanks mode (blade and clash, strands, kill_limit, the solo and room seams)"},{"to":1827,"why":"translucent-plates-286 (Kevin 2026-12-08: \"make the honors/acheivements hav eunique gradient backgrounds\"): the awards strip per-award gradient rule (+4 lines CSS)"}]},
-    "src/ui/garage.css": {"start":1651},
+    "src/ui/garage.css": {"start":1651,"bumps":[{"to":1668,"why":"the favourite's star: its place beside the class glyph, its hover, favourite and touch states, and the phone's favourites chip"}]},
     "src/ui/garage.ts": {"start":5541},
     "src/ui/garageEnvironmentKit.ts": {"start":3908},
     "src/ui/garageFacilityDetails.ts": {"start":4576},
