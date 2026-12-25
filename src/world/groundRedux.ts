@@ -138,7 +138,7 @@ const MEADOW_BASE = [0.052, 0.078, 0.030] as const;  // luminance 0.069
 // blue channel clipped to nothing in its shade) a summer meadow's blade tip is a less saturated green (was
 // 0.085 / 0.170 / 0.035: green four times its blue)
 const MEADOW_TIP = [0.092, 0.160, 0.045] as const;   // 0.137
-const MEADOW_DRY = [0.27, 0.22, 0.095] as const;     // 0.22
+const MEADOW_DRY = [0.245, 0.215, 0.105] as const;   // 0.21 (look-288: hay, no longer pink beside the green)
 
 const meadow = (density: number, heightM = 0.85, over: Partial<TallGrassBiome> = {}): TallGrassBiome => ({
   kind: 'meadow', density, heightM, heightVar: 0.35, base: MEADOW_BASE, tip: MEADOW_TIP, dry: MEADOW_DRY,

@@ -139,7 +139,8 @@ const TERRAIN_PLAN = {
     // Verdant fields ~20 % brighter and yellower than the 1049e4e meadow
     // (field pixels 124 vs 101); a cool, slightly darker tint returns the
     // deeper green the reference carried under the same sky.
-    G: { set: 'grass', tint: [0.86, 0.91, 0.80], roughMul: 1.25 },
+    // (look-288) a quarter greyed: turf is olive between its blades, and the photographed tufts stand on it
+    G: { set: 'grass', desat: 0.28, tint: [0.92, 0.90, 0.78], roughMul: 1.25 },
     // ground lane (wave 79: "the soil is mostly pale and sandy, where these places call for black chernozem
     // (Prokhorovka)"): the dirt photo's orange-tan (linear mean 0.22 / 0.14 / 0.07) half greyed and darkened to the
     // black earth's dark brown (~0.084 / 0.057 / 0.042, luminance ~0.06; the plough's 0.03–0.06 under it; hold 27: at

@@ -296,7 +296,8 @@ export default {
     // 192/171/131 (hue 39°, saturation 0.32); this multiplier takes the open sand to about 205/158/98 (hue 34°, 0.52) and
     // the worn variant to 190/142/86, a step under the old luminance (the map's sun and exposure were set against a
     // blown-out cream; no change there)
-    sourcedTint: { G: [1.155, 0.86, 0.55], D: [1.07, 0.756, 0.48] },
+    // (look-288) a step back from that orange, to sunlit dune tan: under the battlefield's own colour the ochre read as rust
+    sourcedTint: { G: [1.08, 0.90, 0.67], D: [1.00, 0.80, 0.58] },
   },
 
   vegetation: {

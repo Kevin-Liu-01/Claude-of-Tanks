@@ -1496,7 +1496,12 @@ const AerialShader = {
 // at 1.0 with the calibrated key (lightModel.ts EXPOSURE_KEY) land 17 / 20 / −20. The legacy rig (the mobile tier's
 // Preetham dome, the Garage's enclosed bay, the galaxy skies) keeps the look it was tuned under.
 // (Back to 1.4 with the key, the gauntlet's wave 7: the colour pass returns with an albedo-aware key, not before.)
-const GRADE_SAT_LINEAR = 1.4;
+// 2026-12-25 (look-288, Kevin: "realistic world of tanks / war thunder experience"): the battlefield's colour is the scene's
+// own, on a firmer slope. The 1.4 boost held Verdant's ground at CIELAB chroma 32 and Desert's at 35 (the references above:
+// 12 to 18); at 0.95 with 1.36 round the card they read about 20 and 25, their lightness unmoved, the sky's b* -13 and -19.
+// The Garage and the phones' legacy rig keep the look they were tuned under.
+const GRADE_SAT_LINEAR = 0.95;
+const GRADE_CONTRAST_FIELD = 1.36;
 const GRADE_SAT_LINEAR_LEGACY = 1.4;
 const GRADE_CONTRAST = 1.28;
 const GRADE_BLACK_POINT = 0.012;
@@ -3111,7 +3116,8 @@ export function createPost(
     // (2026-10-15) tone r1, or the 2026-10-01 look under the lever (QA: TONE_R1 0); each knob still tunes on top. The
     // night keeps the 2026-10-01 look (its lens programs hold their display level through it: nightEmissionMaterial.ts)
     const tone = toneFor(model?.night ?? 0);
-    const contrast = lightTune('GRADE_CONTRAST', tone.contrast);
+    const field = model?.mode === 'physical' && tone === TONE_R0;
+    const contrast = lightTune('GRADE_CONTRAST', field ? THREE.MathUtils.lerp(GRADE_CONTRAST_FIELD, tone.contrast, THREE.MathUtils.clamp(model.night, 0, 1)) : tone.contrast);
     (u.uLook.value as THREE.Vector2).set(lightTune('TONE_LOOK_SAT', tone.lookSat), lightTune('TONE_LOOK_SAT_WHITE', tone.lookSatWhite));
     const satLinear = model?.mode === 'physical'
       ? lightTune('GRADE_SAT_LINEAR', GRADE_SAT_LINEAR) : lightTune('GRADE_SAT_LINEAR_LEGACY', GRADE_SAT_LINEAR_LEGACY);
