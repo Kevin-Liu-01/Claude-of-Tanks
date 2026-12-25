@@ -1,0 +1,43 @@
+{
+ "file": "public/textures/foliage/grass.webp",
+ "sha256": "f3a5bcf8c736fe35ac7977ca5dfcd840dff3500232661891abe40c10a88d43d6",
+ "bytes": 462304,
+ "tile": 512,
+ "tiles": [
+  "sward",
+  "swardArching",
+  "swardLoose",
+  "swardShort",
+  "seeding",
+  "flowering",
+  "cereal",
+  "fern"
+ ],
+ "encoder": "cwebp 1.6.0 / dwebp 1.6.0",
+ "encode": [
+  "-q",
+  "72",
+  "-alpha_q",
+  "80",
+  "-m",
+  "6"
+ ],
+ "sources": {
+  "Foliage001": {
+   "color": "1e95514317c34fe70189879e553fd3baa5ca8092a9d33249837ab79f7aa5bd7c",
+   "opacity": "7bb223b929b4f3af27306be1e88b5b3ed5a19590521d7bdd62b6b121f3cecce7"
+  },
+  "Foliage002": {
+   "color": "b2baa9898098d61662591f090fabfa187541b026fc5b417a6a015e5c8d026010",
+   "opacity": "5281dab8bedc4fc63ed0715c9e29609adf5f0314d9cd7786303a9e1258f21053"
+  },
+  "Foliage003": {
+   "color": "25b63ef081a40a14104b984821e5618cfb2c42058139e9a2e97a75709b29d894",
+   "opacity": "e156ce3ef437e1185079d2f30753efb2b655d3d6c46dbddc831b984ab404324d"
+  },
+  "LeafSet019": {
+   "color": "fb710279acab55ffc135014857ca24369e63c6224871608def297bd93c392fad",
+   "opacity": "1ced7951d7efae9894855f4d551c125ffcf469d14838ed0f31790992b9843f7f"
+  }
+ }
+}

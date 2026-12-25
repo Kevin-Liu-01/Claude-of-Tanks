@@ -2380,8 +2380,12 @@ interface CardEmitOptions {
    */
   lobeShare?: number;
   depthShade?: number;
-  /** look-288: each card this many times its site's size, from its seat (the open photographed sprays overlap into a crown). */
-  cardScale?: number;
+  /**
+   * look-288: the photographed sprays' scatter. Each card `scale` times its site's size, a quarter either way, and
+   * `jitter` of its length off its seat in any direction; a share `fill` of the sites carry a second, smaller card up to
+   * its own length away, turned out of the first's line, so the masses of the limbs run into one ragged crown.
+   */
+  photo?: { readonly scale: number; readonly jitter: number; readonly fill: number };
   /**
    * Trees round 8 (2026-10-08, the gauntlet's wave 275 on the leafy bushes: "dark, evenly lit masses of repeated leaf
    * cards, with no sunlit mass"): the centre the volume normal turns about and the vertical scale of its offset (the
@@ -2458,15 +2462,15 @@ export function emitLeafCards(skeleton: TreeSkeleton, options: CardEmitOptions):
   const rowCount = options.rows ?? 3, perCard = (rowCount - 1) * 6, stemWidth = options.stemWidth ?? 0.92;
   const { crown } = skeleton;
   const volumeCentre = options.volumeCentre ?? crown, volumeYScale = options.volumeYScale ?? 0.75;
-  const count = skeleton.leaves.length;
+  const sites = options.photo ? scatterSites(skeleton.leaves, options.photo) : skeleton.leaves;
+  const count = sites.length;
   const pos = new Float32Array(count * perCard * 3), nrm = new Float32Array(count * perCard * 3), uv = new Float32Array(count * perCard * 2);
   const col = new Float32Array(count * perCard * 3), flex = new Float32Array(count * perCard), card = new Float32Array(count * perCard * 4);
   const axisA = new Float32Array(count * perCard * 3), leaf = new Float32Array(count * perCard * 3);
   const field = [0, 0, 0, 0];
   let o = 0;
-  const cardScale = options.cardScale ?? 1;
-  for (const site of skeleton.leaves) {
-    const siteLength = site.length * (site.stem ? 1 : cardScale), siteWidth = site.width * (site.stem ? 1 : cardScale);
+  for (const site of sites) {
+    const siteLength = site.length, siteWidth = site.width;
     const axis = v3(site.ax, site.ay, site.az), face = v3(site.nx, site.ny, site.nz);
     const right = norm(cross(axis, face));
     const tileX = site.tile % tiles, tileY = Math.floor(site.tile / tiles) % tiles;
@@ -2541,6 +2545,28 @@ export function emitLeafCards(skeleton: TreeSkeleton, options: CardEmitOptions):
   geometry.setAttribute('aAxis', new THREE.BufferAttribute(axisA, 3));
   geometry.setAttribute('aLeaf', new THREE.BufferAttribute(leaf, 3));
   return geometry;
+}
+
+/** The photographed sprays' sites (CardEmitOptions.photo); hashed from each site's place, no stream drawn. */
+function scatterSites(leaves: readonly LeafSite[], { scale, jitter, fill }: NonNullable<CardEmitOptions['photo']>): LeafSite[] {
+  const out: LeafSite[] = [];
+  leaves.forEach((site, index) => {
+    if (site.stem) { out.push(site); return; }
+    let h = (Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(Math.round((site.x + site.y * 3 + site.z * 7) * 1000), 0x85ebca6b)) >>> 0;
+    const roll = (): number => { h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0; h = (h ^ (h >>> 15)) >>> 0; return h / 4294967296; };
+    const off = (reach: number): [number, number, number] => {
+      const y = roll() * 2 - 1, a = roll() * Math.PI * 2, r = Math.sqrt(1 - y * y), d = reach * Math.cbrt(roll());
+      return [Math.cos(a) * r * d, y * d, Math.sin(a) * r * d];
+    };
+    const k = scale * (0.75 + 0.5 * roll()), [x, y, z] = off(jitter * site.length);
+    out.push({ ...site, x: site.x + x, y: site.y + y, z: site.z + z, length: site.length * k, width: site.width * k });
+    if (roll() >= fill) return;
+    const [fx, fy, fz] = off(site.length), [tx, ty, tz] = off(0.9), axis = norm(v3(site.ax + tx, site.ay + ty, site.az + tz));
+    const q = k * 0.8;
+    out.push({ ...site, x: site.x + fx, y: site.y + fy, z: site.z + fz, ax: axis.x, ay: axis.y, az: axis.z,
+      length: site.length * q, width: site.width * q, tile: (site.tile + 1 + Math.floor(roll() * 3)) % 4 });
+  });
+  return out;
 }
 
 /** Smoothstep on [0, 1] of an already-normalised argument. */

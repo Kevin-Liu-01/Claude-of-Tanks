@@ -486,7 +486,7 @@ function correctMipCoverage(
  * @param {number} cutoff - the material's alphaTest reference (0..1)
  * @returns {void}
  */
-function buildCoverageMipmaps(tex: THREE.Texture, cutoff: number): void {
+export function buildCoverageMipmaps(tex: THREE.Texture, cutoff: number): void {
   const img = tex.image as object | null | undefined;
   // look-288: an atlas handed over as pixels (the trees' sprays, the grass: an ImageData image, for its padded edges) is
   // its own level 0. It was turned away here as undrawable, so every leaf card kept the driver's averaged mips, whose

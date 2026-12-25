@@ -5,9 +5,13 @@
 // ambientCG's CC0 leaf sets): each scan has its own mean colour divided out, so a stamp takes the species' leaf colour,
 // the map's palette and the leaf's own light, and keeps the scan's veins, blemishes and outline.
 //
-// The sheet loads beside the battle's other sources (map.ts) and is optional: without it (a failed download, the Node
-// tools) the sprays are drawn as before.
+// Their stems' bark is photographed too (tools/foliage-bark-sheet.mjs): five styles in vegetation.ts' own layout.
+//
+// The sheets load beside the battle's other sources (map.ts) and is optional: without it (a failed download, the Node
+// tools) the sprays and the bark are drawn as before.
+import * as THREE from 'three';
 import ledger from './photoLeaves.ledger.json' with { type: 'json' };
+import barkLedger from './photoBark.ledger.json' with { type: 'json' };
 
 type Rng = () => number;
 export type PhotoLeafRow = keyof typeof ledger.leaves;
@@ -25,19 +29,26 @@ const ROWS = Object.keys(ledger.leaves) as PhotoLeafRow[];
 const LIGHT_STEPS = 5, HUE_STEPS = 90;
 
 let sheet: CanvasImageSource | null = null;
+let barkImages: { color: HTMLImageElement; normal: HTMLImageElement } | null = null;
 let pending: Promise<void> | null = null;
 
-/** Load the leaf sheet once a page (a failure leaves the drawn leaves, and the next battle asks again). */
+async function loadImage(file: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = `/${file.replace(/^public\//, '')}`;
+  await image.decode();
+  return image;
+}
+
+/** Load the sheets once a page (a failure leaves the drawn leaves, and the next battle asks again). */
 export function loadPhotoLeaves(): Promise<void> {
   if (sheet || typeof Image === 'undefined') return Promise.resolve();
   pending ??= (async () => {
     try {
-      const image = new Image();
-      image.src = `/${ledger.file.replace(/^public\//, '')}`;
-      await image.decode();
-      sheet = image;
+      const [leaves, color, normal] = await Promise.all([ledger.file, barkLedger.files[0].file, barkLedger.files[1].file].map(loadImage));
+      barkImages = { color, normal };
+      sheet = leaves;
     } catch (error) {
-      console.warn('[world] the photographed leaves did not load; the trees keep their drawn ones', error);
+      console.warn('[world] the photographed foliage did not load; the trees keep their drawn leaves and bark', error);
     } finally { pending = null; }
   })();
   return pending;
@@ -45,6 +56,20 @@ export function loadPhotoLeaves(): Promise<void> {
 
 /** Whether this world's sprays are painted from the sheet. */
 export function photoLeavesReady(): boolean { return sheet !== null; }
+
+/** The photographed bark, a world's own textures (it disposes of them); null when the trees paint theirs. */
+export function createPhotoBark(): { albedo: THREE.Texture; normal: THREE.Texture; meanReflectance: number } | null {
+  if (!barkImages) return null;
+  const make = (image: HTMLImageElement, colorSpace: THREE.ColorSpace): THREE.Texture => {
+    const texture = new THREE.Texture(image);
+    texture.colorSpace = colorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 8;
+    texture.needsUpdate = true;
+    return texture;
+  };
+  return { albedo: make(barkImages.color, THREE.SRGBColorSpace), normal: make(barkImages.normal, THREE.NoColorSpace), meanReflectance: barkLedger.meanReflectance };
+}
 
 /** The Node receipts hand their own decoded sheet (null: the drawn leaves). */
 export function setPhotoLeafSheet(image: CanvasImageSource | null): void { sheet = image; }

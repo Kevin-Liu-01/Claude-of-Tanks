@@ -5,6 +5,7 @@ import { resolveGroundReduxProfile, tallGrassQualityScale, type TallGrassBiome }
 import { createLandFieldSample, LAND_CROP, type LandFieldSample } from './landUse.ts';
 import { createCraterFollower, followCraters, type GroundCoverCraters } from './groundCoverCraters.ts';
 import { SWARD_TONE, swardCellSeed, swardNoise, swardPatchAt, type SwardPatch } from './swardPatch.ts';
+import { GRASS_SHEET, grassTile, loadPhotoGrass } from './photoGrass.ts';
 import type { PaddyRiceSeat } from './paddies.ts';
 
 // Round 73 (2026-09-25, the ground redux; owner: "add tall grass that interacts with tanks"): the tall-grass tier.
@@ -165,7 +166,7 @@ export const TALL_GRASS = Object.freeze({
     dissolve: Object.freeze([-1, -1, 30, 46] as const),
     keepRefM: 0,
     cap: 56000,       // Tarkhan's 1.2 × steppe filled 40 000 and dropped its ring's far cells (the first sheets)
-    programKey: 'world-tall-grass-near-v6', // v3 (ground lane): the shaded sward's light neutralised after the chunk; v4: the blade's lean; v5: grass r2 (dissolve, species); v6 (contact round 5): the fine near press field
+    programKey: 'world-tall-grass-near-v7', // v3 (ground lane): the shaded sward's light neutralised after the chunk; v4: the blade's lean; v5: grass r2 (dissolve, species); v6 (contact round 5): the fine near press field
   }),
   /**
    * grass r2 (2026-10-15): the mid ring — the sward between the near clumps and the far blades. At eye height a strip
@@ -184,9 +185,8 @@ export const TALL_GRASS = Object.freeze({
     dissolve: Object.freeze([30, 46, -1, -1] as const),
     keepRefM: 46,
     widthGrow: 2.0,
-    blades: 2,
     cap: 48000,
-    programKey: 'world-tall-grass-mid-v1',
+    programKey: 'world-tall-grass-mid-v2',
   }),
   far: Object.freeze({
     cellM: 24,
@@ -196,7 +196,7 @@ export const TALL_GRASS = Object.freeze({
     dissolve: Object.freeze([-1, -1, -1, -1] as const),
     keepRefM: 0,
     cap: 84000,       // covers all 529 cells at the maximum 1.3 density without dropping the outer ring
-    programKey: 'world-tall-grass-far-v7', // v4 (ground lane): the shaded sward's light neutralised after the chunk; v5: the blade's lean; v6: grass r2; v7 (contact round 5): the fine near press field
+    programKey: 'world-tall-grass-far-v8', // v4 (ground lane): the shaded sward's light neutralised after the chunk; v5: the blade's lean; v6: grass r2; v7 (contact round 5): the fine near press field
   }),
   /** Blade width multiplier of the far ring (one strip carries the read), the root-to-tip gradient exponents and the
    * far ring's lift: the near clump keeps a dark root; the far blade — seen from above, mostly root in screen space,
@@ -204,7 +204,7 @@ export const TALL_GRASS = Object.freeze({
    * sward stays as light as the meadow it stands in (Monsoon's hillside massed dark on the first two sheets; the lift
    * was a third while the roots were a third of their tips — wave 71's black stalks raised them to half, and the far
    * blade's mean holds at 1.2). */
-  farWidth: 1.7,
+  farWidth: 1.35,
   bladeGamma: Object.freeze({ near: 0.75, far: 0.35 } as const),
   bladeLift: Object.freeze({ near: 1.0, far: 1.2 } as const),
   /** How much darker a crushed blade stays while the bruise lasts (the lane behind the tracks). */
@@ -239,10 +239,12 @@ export const TALL_GRASS = Object.freeze({
   // under load at 200 a chunk) a smaller chunk; a cell resumes where it stopped, the same carpet
   coldChunk: 50,
   progressiveCells: 12,
-  /** Quads up a blade before the tip triangle: two (five vertices, three triangles) — a third segment cost 40 % more
-   * triangles for a bend no 1–4 px strip can show. */
-  bladeSegments: 2,
-  bladesPerClump: 3,
+  /** The near clump: two crossed cards of two quads (twelve vertices, eight triangles; the three bare blades it replaced
+   *  took fifteen and nine). */
+  cardsPerClump: 2,
+  cardSegments: 2,
+  /** A card's width: this much and this share of its height (m). A tuft is about as wide as it is tall. */
+  cardWidth: Object.freeze([0.30, 0.70] as const),
   /** Full press bends a blade this far from vertical (rad). */
   bendRad: 1.35,
   /** Blades within this distance of the lens scale away (a blade across the camera is a green wall). */
@@ -291,38 +293,27 @@ const smoothstep = (a: number, b: number, x: number): number => {
 
 
 /**
- * A clump of `blades` strips fanned around the root, each `segments` quads tall plus a tip triangle: position.x is
- * the across coordinate (−0.5..0.5 of the root width), position.y the height fraction t (the shader builds the
- * blade in world units from the instance's yaw / height / width), z the blade's own fan angle. Unit-sized; the
- * geometry never changes, the instance attribute carries every dimension.
+ * A clump: `cards` crossed cards, each a photographed tuft (photoGrass.ts), `segments` quads tall so it bends. position.x
+ * is the across coordinate (-0.5..0.5 of the card's width), position.y the height fraction t (the shader builds the card
+ * in world units from the instance's yaw / height), z the card's own turn. Unit-sized; the instance attribute carries
+ * every dimension.
  */
-export function buildTallGrassClumpGeometry(blades: number = TALL_GRASS.bladesPerClump, segments: number = TALL_GRASS.bladeSegments): THREE.BufferGeometry {
-  const perBlade = segments * 2 + 1;
-  const positions = new Float32Array(blades * perBlade * 3);
-  const normals = new Float32Array(blades * perBlade * 3);
+export function buildTallGrassClumpGeometry(cards: number = TALL_GRASS.cardsPerClump, segments: number = TALL_GRASS.cardSegments): THREE.BufferGeometry {
+  const perCard = (segments + 1) * 2;
+  const positions = new Float32Array(cards * perCard * 3);
+  const normals = new Float32Array(cards * perCard * 3);
   const indices: number[] = [];
-  for (let b = 0; b < blades; b++) {
-    const fan = (b / blades) * Math.PI * 2;
-    const base = b * perBlade;
+  for (let c = 0; c < cards; c++) {
+    const base = c * perCard;
+    for (let s = 0; s <= segments; s++) for (let side = 0; side < 2; side++) {
+      const v = (base + s * 2 + side) * 3;
+      positions[v] = side - 0.5; positions[v + 1] = s / segments; positions[v + 2] = (c / cards) * Math.PI;
+      normals[v + 1] = 1;
+    }
     for (let s = 0; s < segments; s++) {
-      const t = s / segments;
-      for (let side = 0; side < 2; side++) {
-        const v = base + s * 2 + side;
-        positions[v * 3] = side === 0 ? -0.5 : 0.5;
-        positions[v * 3 + 1] = t;
-        positions[v * 3 + 2] = fan;
-        normals[v * 3] = 0; normals[v * 3 + 1] = 1; normals[v * 3 + 2] = 0;
-      }
+      const a = base + s * 2;
+      indices.push(a, a + 1, a + 3, a, a + 3, a + 2);
     }
-    const tip = base + segments * 2;
-    positions[tip * 3] = 0; positions[tip * 3 + 1] = 1; positions[tip * 3 + 2] = fan;
-    normals[tip * 3] = 0; normals[tip * 3 + 1] = 1; normals[tip * 3 + 2] = 0;
-    for (let s = 0; s < segments - 1; s++) {
-      const a = base + s * 2, c = a + 2;
-      indices.push(a, a + 1, c + 1, a, c + 1, c);
-    }
-    const last = base + (segments - 1) * 2;
-    indices.push(last, last + 1, tip);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -332,7 +323,7 @@ export function buildTallGrassClumpGeometry(blades: number = TALL_GRASS.bladesPe
   return geometry;
 }
 
-/** The far ring's blade: one quad, two triangles, the same conventions. */
+/** The mid and far rings' clump: one card, two triangles. */
 export function buildTallGrassFarGeometry(): THREE.BufferGeometry {
   return buildTallGrassClumpGeometry(1, 1);
 }
@@ -359,6 +350,8 @@ interface SharedUniforms {
   uGrassDry: { value: THREE.Vector3 };
   /** grass r2: the biome kind's seed-head colour (TALL_GRASS.species). */
   uGrassSeed: { value: THREE.Vector3 };
+  /** The photographed tufts (photoGrass.ts); null until they load, and in the receipts. */
+  uGrassSheet: { value: THREE.Texture | null };
 }
 
 /** The shaded sward's light (both grass tiers append it after `lights_fragment_end`): see tallGrassHook. */
@@ -371,15 +364,13 @@ float cotShade = 1.0;
 reflectedLight.indirectDiffuse = mix( cotIrr, vec3( cotL ) * vec3( 1.05, 1.0, 0.86 ), 0.75 * cotShade ) * cotAlb; }`;
 
 /** The blade shader: every dimension from the instance attribute, the press from the field, the shadow at the root. */
-/** grass r2: a ring's rank dissolve (TALL_GRASS.near.dissolve), its distance law (keepRefM, widthGrow) and whether its
- * single-triangle blades carry their heads over the upper half (the mid and far rings). */
+/** grass r2: a ring's rank dissolve (TALL_GRASS.near.dissolve), its distance law (keepRefM, widthGrow). */
 interface TallGrassRingShape {
   dissolve: readonly [number, number, number, number];
   keepRefM: number;
   widthGrow: number;
-  headLow: number;
 }
-const NEAR_SHAPE: TallGrassRingShape = { dissolve: TALL_GRASS.near.dissolve, keepRefM: TALL_GRASS.near.keepRefM, widthGrow: 1, headLow: 0 };
+const NEAR_SHAPE: TallGrassRingShape = { dissolve: TALL_GRASS.near.dissolve, keepRefM: TALL_GRASS.near.keepRefM, widthGrow: 1 };
 
 function tallGrassHook(shared: SharedUniforms, fade: readonly [number, number, number, number], bendRad: number,
   bladeGamma: number = TALL_GRASS.bladeGamma.near, bladeLift: number = TALL_GRASS.bladeLift.near,
@@ -398,10 +389,11 @@ function tallGrassHook(shared: SharedUniforms, fade: readonly [number, number, n
     shader.uniforms.uGrassTip = shared.uGrassTip;
     shader.uniforms.uGrassDry = shared.uGrassDry;
     shader.uniforms.uGrassSeed = shared.uGrassSeed;
+    shader.uniforms.uGrassSheet = shared.uGrassSheet;
     shader.uniforms.uSwardTone = SWARD_TONE;
     shader.uniforms.uGrassFade = { value: new THREE.Vector4(fade[0], fade[1], fade[2], fade[3]) };
     shader.uniforms.uGrassDissolve = { value: new THREE.Vector4(shape.dissolve[0], shape.dissolve[1], shape.dissolve[2], shape.dissolve[3]) };
-    shader.uniforms.uGrassKeep = { value: new THREE.Vector3(shape.keepRefM, shape.widthGrow, shape.headLow) };
+    shader.uniforms.uGrassKeep = { value: new THREE.Vector2(shape.keepRefM, shape.widthGrow) };
     shader.uniforms.uBend = { value: bendRad };
     shader.uniforms.uBladeGamma = { value: bladeGamma };
     shader.uniforms.uBladeLift = { value: bladeLift };
@@ -409,10 +401,10 @@ function tallGrassHook(shared: SharedUniforms, fade: readonly [number, number, n
 uniform float uWindTime; uniform vec3 uCamPos; uniform vec3 uCamFwd; uniform float uSniperFade;
 uniform vec2 uWindDir; uniform sampler2D uPress; uniform vec4 uPressParams; uniform vec4 uGrassFade; uniform float uBend;
 uniform sampler2D uPressFine; uniform vec4 uPressFineParams;
-uniform vec4 uGrassDissolve; uniform vec3 uGrassKeep; uniform vec3 uGrassSeed;
+uniform vec4 uGrassDissolve; uniform vec2 uGrassKeep; uniform vec3 uGrassSeed;
 attribute vec4 aBlade;
 varying float vBladeT; varying float vBladeCrush; varying float vBladeTone;
-varying vec3 vHeadCol; varying float vHeadT0; varying float vHerb;`);
+varying vec3 vHeadCol; varying vec2 vTuft;`);
     // the blade's own normal: its face turned by the yaw, leaning toward the sky so the strip never lights as a wall
     // (wave 71, every grass view: "thin black stems poking up everywhere") — leaned 29° off the zenith, a blade turned
     // from a low sun took none of it (N·L ≈ 0 at 27° of elevation against 0.83 for its neighbour turned toward it): one
@@ -448,33 +440,19 @@ varying vec3 vHeadCol; varying float vHeadT0; varying float vHerb;`);
         float t = position.y;
         float yaw = cotYaw;
         float hgt = aBlade.y * fade;
-        float wid = aBlade.z;
-        if (uGrassKeep.x > 0.0) wid *= clamp(dCam / uGrassKeep.x, 1.0, uGrassKeep.y);
-        // ground lane (2026-10-03, the gauntlet: "a uniform fur carpet", "a sparse comb of stiff blades"): every blade of
-        // a clump is its own — 62–124 % of the clump's height, its own lean (a long blade arches out and droops a little)
-        // and its own tone (the fragment cures a fifth of them to straw)
+        float cotGrow = 1.0;
+        if (uGrassKeep.x > 0.0) cotGrow = clamp(dCam / uGrassKeep.x, 1.0, uGrassKeep.y);
+        // every card of a clump is its own: 80-125 % of the clump's height, its own lean and tone
         float bR = fract(sin(position.z * 91.7 + cotRnd * 437.3) * 43758.5453);
         float bR2 = fract(bR * 7.31 + cotRnd * 3.17);
-        hgt *= 0.62 + 0.62 * bR;
-        // grass r2, the species: a seed-bearing grass carries its spike on two blades in three (its middle pair raised to
-        // 0.62 of the height and widened, the spike above it in the seed colour); a flowering herb's first blade is a
-        // thin stem whose middle pair, raised to 0.86 and spread 7.5 cm, makes its head; the woods' herb is a broad leaf
-        // to its middle that arches out of its own plane (a frond)
-        float cotSeed = step(0.5, cotCode) * step(cotCode, 1.5) * step(0.33, bR);
-        float cotFlower = step(1.5, cotCode) * step(cotCode, 4.5) * step(position.z, 0.01);
-        float cotHerb = step(4.5, cotCode);
-        float tMid = step(0.25, t) * step(t, 0.75);
-        float taper = 1.0 - 0.72 * t;
-        if (cotSeed > 0.5) { t = mix(t, 0.62, tMid); taper = mix(taper, 1.05, tMid); hgt *= 1.18; }
-        else if (cotFlower > 0.5) { t = mix(t, 0.86, tMid); taper = mix(0.35, 0.075 / max(wid, 0.01), tMid); hgt *= 1.08; }
-        else if (cotHerb > 0.5) { taper = mix(0.55, 1.25, tMid); }
-        vHerb = cotHerb;
-        vHeadT0 = 2.0; vHeadCol = vec3(0.0);
-        if (cotSeed > 0.5) { vHeadT0 = mix(0.58, 0.45, uGrassKeep.z); vHeadCol = uGrassSeed * (0.85 + 0.30 * bR2); }
-        if (cotFlower > 0.5) {
-          vHeadT0 = mix(0.845, 0.50, uGrassKeep.z);
-          vHeadCol = cotCode < 2.5 ? vec3(0.78, 0.77, 0.70) : (cotCode < 3.5 ? vec3(0.80, 0.60, 0.06) : vec3(0.42, 0.20, 0.52));
-        }
+        hgt *= 0.80 + 0.45 * bR;
+        float wid = (${TALL_GRASS.cardWidth[0].toFixed(2)} * fade + ${TALL_GRASS.cardWidth[1].toFixed(2)} * hgt) * aBlade.z * cotGrow;
+        // the species' tuft (TALL_GRASS.species): the sward has four, turned about by the clump's random
+        float cotTile = cotCode < 0.5 ? floor(fract(cotRnd * 17.31 + position.z * 0.77) * 4.0)
+          : cotCode < 1.5 ? ${grassTile('seeding')}.0 : cotCode < 4.5 ? ${grassTile('flowering')}.0 : cotCode < 5.5 ? ${grassTile('fern')}.0 : ${grassTile('cereal')}.0;
+        float cotU = position.x * (bR2 < 0.5 ? -1.0 : 1.0) * 0.99 + 0.5;
+        vTuft = vec2((cotTile + cotU) / ${GRASS_SHEET.tiles}.0, t);
+        vHeadCol = cotCode < 1.5 ? uGrassSeed * 0.62 : cotCode < 2.5 ? vec3(0.62, 0.61, 0.54) : cotCode < 3.5 ? vec3(0.62, 0.44, 0.05) : vec3(0.32, 0.16, 0.40);
         // the press at the root: how flat, which way, how bruised
         float press = 0.0; vec2 pdir = vec2(0.0, 1.0); float crush = 0.0;
         if (uPressParams.w > 0.5) {
@@ -504,12 +482,11 @@ varying vec3 vHeadCol; varying float vHeadT0; varying float vHerb;`);
                   + vec2(sin(uWindTime * 2.3 + phase), cos(uWindTime * 1.9 + phase * 1.3)) * 0.025;
         // the strip across the root, narrowing to the tip; the height along an up axis the press tilts over
         vec2 across = vec2(cos(yaw), -sin(yaw));
-        vec3 pos = vec3(position.x * wid * taper * across.x, 0.0, position.x * wid * taper * across.y);
+        vec3 pos = vec3(position.x * wid * across.x, 0.0, position.x * wid * across.y);
         float ang = press * uBend;
         vec3 up = vec3(pdir.x * sin(ang), cos(ang), pdir.y * sin(ang));
         float leanA = cotRnd * 6.2832 + (bR2 - 0.5) * 2.4;
-        vec2 lean = vec2(cos(leanA), sin(leanA)) * (0.10 + 0.34 * bR2) * (1.0 - 0.4 * cotSeed);
-        if (cotHerb > 0.5) lean = vec2(sin(yaw), cos(yaw)) * (0.55 + 0.30 * bR2);
+        vec2 lean = vec2(cos(leanA), sin(leanA)) * (0.04 + 0.22 * bR2);
         pos += up * (t * hgt * (1.0 - 0.30 * dot(lean, lean) * t));
         pos.xz += (lean * (1.0 - press) + wind + pdir * press * 0.35) * t * t * hgt;
         transformed = pos;
@@ -531,7 +508,7 @@ varying vec3 vHeadCol; varying float vHeadT0; varying float vHerb;`);
       #include <shadowmap_vertex>`);
     shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <common>',
       '#include <common>\nuniform vec3 uGrassBase; uniform vec3 uGrassTip; uniform vec3 uGrassDry; uniform float uBladeGamma; uniform float uBladeLift; uniform float uSwardTone; varying float vBladeT; varying float vBladeCrush; varying float vBladeTone;'
-      + '\nvarying vec3 vHeadCol; varying float vHeadT0; varying float vHerb;');
+      + '\nvarying vec3 vHeadCol; varying vec2 vTuft; uniform sampler2D uGrassSheet;');
     // both faces of a strip light the same way (no back-face flip) and the root is dark under the sward
     // ground lane (2026-10-03, waves 13/14: "grass in shadow turns a saturated teal or indigo" — the tank's shadow on the
     // sward): a shaded blade's light is the sky's own — strongly blue, cooled again by the engine's shadow dim, and a 1.4
@@ -547,16 +524,14 @@ varying vec3 vHeadCol; varying float vHeadT0; varying float vHerb;`);
     shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\nnormal = normalize( vNormal );\nnonPerturbedNormal = normal;');
     shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <color_fragment>',
-      // (grass r2, the sward's depth: swardPatch.ts SWARD_TONE) the root a fifth darker, the tip a little brighter
-      `#include <color_fragment>\ndiffuseColor.rgb *= mix(uGrassBase * (1.0 - 0.22 * uSwardTone), uGrassTip * (1.0 + 0.06 * uSwardTone), pow(vBladeT, uBladeGamma)) * uBladeLift * (1.0 - ${TALL_GRASS.crushDarken.toFixed(2)} * vBladeCrush);`
-      // ground lane: a sward is never one green — each blade a shade lighter or darker, a fifth cured to straw from the
-      // tip down (the dead leaves of last season standing in the new)
-      + `\n{ float cure = smoothstep(0.78, 0.84, vBladeTone) * (0.55 + 0.45 * vBladeT) * (1.0 - vHerb);`
-      + `\n  diffuseColor.rgb *= 0.80 + 0.40 * fract(vBladeTone * 3.7);`
-      // (a cured blade's foot is straw, not a burnt stub: wave 71's dark sticks)
-      + `\n  diffuseColor.rgb = mix(diffuseColor.rgb, uGrassDry * mix(0.72, 1.0, vBladeT) * uBladeLift, cure); }`
-      // grass r2: a seed spike or a flower head over the blade's top (TALL_GRASS.species)
-      + `\n{ float head = smoothstep(vHeadT0, vHeadT0 + 0.04, vBladeT); diffuseColor.rgb = mix(diffuseColor.rgb, vHeadCol * uBladeLift, head); }`);
+      // (swardPatch.ts SWARD_TONE) the root a fifth darker, the tip a little brighter; the tuft's own light, its cured
+      // leaves and its heads over the map's ramp (photoGrass.ts)
+      `#include <color_fragment>\n{ vec4 cotTuft = texture2D(uGrassSheet, vTuft);`
+      + `\n  vec3 cotLeaf = diffuseColor.rgb * mix(uGrassBase * (1.0 - 0.22 * uSwardTone), uGrassTip * (1.0 + 0.06 * uSwardTone), pow(vBladeT, uBladeGamma)) * (0.86 + 0.28 * vBladeTone);`
+      + `\n  cotLeaf = mix(cotLeaf, uGrassDry * mix(0.72, 1.0, vBladeT), cotTuft.b * 0.75);`
+      + `\n  cotLeaf = mix(cotLeaf, vHeadCol, cotTuft.g);`
+      + `\n  diffuseColor.rgb = cotLeaf * (cotTuft.r / ${GRASS_SHEET.mean.toFixed(2)}) * uBladeLift * (1.0 - ${TALL_GRASS.crushDarken.toFixed(2)} * vBladeCrush);`
+      + `\n  diffuseColor.a = cotTuft.a; }`);
   };
 }
 
@@ -587,6 +562,7 @@ function makeSharedUniforms(): SharedUniforms {
     uGrassTip: { value: new THREE.Vector3(0.092, 0.160, 0.045) },
     uGrassDry: { value: new THREE.Vector3(0.27, 0.22, 0.095) },
     uGrassSeed: { value: new THREE.Vector3(...TALL_GRASS.species.meadow.seedRgb) },
+    uGrassSheet: { value: null },
   };
 }
 const GROUND_PRESSURE_WINDOW_FALLBACK = 96;
@@ -696,7 +672,9 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
   if (pressureFine) { shared.uPressFine = pressureFine.stateUniform; shared.uPressFineParams.value = pressureFine.params; }
   const materials: THREE.MeshLambertMaterial[] = [];
   function makeMaterial(fade: readonly [number, number, number, number], programKey: string, far: boolean, shape: TallGrassRingShape): THREE.MeshLambertMaterial {
-    const material = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    const material = new THREE.MeshLambertMaterial({
+      color: 0xffffff, side: THREE.DoubleSide, alphaTest: GRASS_SHEET.alphaTest, alphaToCoverage: true,
+    });
     const hook = tallGrassHook(shared, fade, TALL_GRASS.bendRad,
       far ? TALL_GRASS.bladeGamma.far : TALL_GRASS.bladeGamma.near, far ? TALL_GRASS.bladeLift.far : TALL_GRASS.bladeLift.near, shape);
     if (options.setupMaterial) options.setupMaterial(material, hook);
@@ -708,13 +686,13 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
   // (mobile-gpu-reset-278) the phone tier never shows the sward: its rings hold one instance, not the 188 000 the full
   // caps allocated (16.5 MB of matrices, colours and blade data in the page's heap, never drawn or uploaded)
   const enabled = !!biome && tier !== 'mobile';
-  const geometries = [buildTallGrassClumpGeometry(), buildTallGrassClumpGeometry(TALL_GRASS.mid.blades, 1), buildTallGrassFarGeometry()];
+  const geometries = [buildTallGrassClumpGeometry(), buildTallGrassFarGeometry(), buildTallGrassFarGeometry()];
   type RingSpec = typeof TALL_GRASS.near | typeof TALL_GRASS.mid | typeof TALL_GRASS.far;
   function makeRing(spec: RingSpec, geometry: THREE.BufferGeometry, kind: 'near' | 'mid' | 'far', salt: number): Ring {
     const far = kind !== 'near';
     const keepRefM = spec.keepRefM;
     const shape: TallGrassRingShape = {
-      dissolve: spec.dissolve, keepRefM, widthGrow: 'widthGrow' in spec ? spec.widthGrow : 1, headLow: far ? 1 : 0,
+      dissolve: spec.dissolve, keepRefM, widthGrow: 'widthGrow' in spec ? spec.widthGrow : 1,
     };
     const material = makeMaterial(spec.fade, spec.programKey, far, shape);
     const cap = enabled ? spec.cap : 1;
@@ -744,11 +722,18 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
       segments: [], segmentCount: 0,
     };
   }
+  let disposed = false;
   const near = makeRing(TALL_GRASS.near, geometries[0], 'near', 0x1a2b);
   const mid = makeRing(TALL_GRASS.mid, geometries[1], 'mid', 0x5e6f);
   const far = makeRing(TALL_GRASS.far, geometries[2], 'far', 0x3c4d);
   const rings = [near, mid, far] as const;
-  group.visible = enabled;
+  // (the receipts have no page to load the sheet on; their rings fill all the same)
+  group.visible = enabled && typeof Image === 'undefined';
+  if (enabled) void loadPhotoGrass().then((sheet) => {
+    if (disposed || !sheet) return;
+    shared.uGrassSheet.value = sheet;
+    group.visible = true;
+  });
   const nearOnly = options.nearOnly === true;
   if (nearOnly) { mid.mesh.visible = false; far.mesh.visible = false; }
 
@@ -757,7 +742,6 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
   const _splat: SplatNoiseSample = { n1: 0, n2: 0, mA: 0 };
   let quality = -1;
   let generation = 0;
-  let disposed = false;
   let sniperTarget = 0;
   let lastCold = false;
   let lastCamX = 0, lastCamZ = 0;
@@ -780,7 +764,7 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
         const out = 0.32 + 0.16 * hR;
         const lumR = 0.88 + 0.24 * tintR;
         list.push(seat.x + (wR - 0.5) * 0.06, heightAt(seat.x, seat.z), seat.z + (tintR - 0.5) * 0.06, yawR * Math.PI * 2,
-          seat.depthM + out, 0.026 * (ring.far ? TALL_GRASS.farWidth : 1), Math.min(rnd, 0.9995), // (grass r2: code 0, the sward's)
+          seat.depthM + out, 0.5 * (ring.far ? TALL_GRASS.farWidth : 1), Math.min(rnd, 0.9995), // (grass r2: code 0, the sward's)
           Math.min(1.6, RICE_RGB[0] / b.tip[0] * lumR), Math.min(1.6, RICE_RGB[1] / b.tip[1] * lumR), Math.min(1.6, RICE_RGB[2] / b.tip[2] * lumR));
         return;
       }
@@ -897,6 +881,7 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
       }
     }
     let cropTint: readonly [number, number, number] | null = null;
+    let cereal = false;
     let pastureDry = -1;
     if (field._landUseAt && b.kind !== 'reed' && b.kind !== 'tundra') {
       field._landUseAt(x, z, _field);
@@ -964,7 +949,7 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
             // its blades the sward's own, most of them along its edge, where the crop thins into the margin over three
             // metres instead of stopping on a line (vegetation.ts makeTuft: the same law for the tufts)
             const weedP = 0.12 + 0.73 * (1 - smoothstep(0, 3.0, _field.edgeM - _field.marginM));
-            if (((tintR * 7.31 + hR * 3.17) % 1) >= weedP) cropTint = [_field.tintR / b.tip[0], _field.tintG / b.tip[1], _field.tintB / b.tip[2]];
+            if (((tintR * 7.31 + hR * 3.17) % 1) >= weedP) { cereal = crop === LAND_CROP.wheat || crop === LAND_CROP.barley || crop === LAND_CROP.paddyRipe; cropTint = [_field.tintR / b.tip[0], _field.tintG / b.tip[1], _field.tintB / b.tip[2]]; }
           } else {
             // (wave 69: "near-circular blotches … rather than the rectilinear plots") a pasture's straw is its own, by
             // the field's draw (terrain.ts and vegetation.ts makeTuft: the same, at the bake's six bits) — not the
@@ -1022,8 +1007,8 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
     if (yardFringe && !blocked!(x, y, z, 0.3, 1.0)) return;
     const heightM = Math.min(1.9, b.heightM * heightScale * (1 + b.heightVar * (2 * hR - 1)));
     if (blocked && blocked(x, y, z, heightM, 0.12)) return;
-    const widthM = herb ? (0.11 + 0.07 * wR) * (ring.far ? 1.4 : 1)
-      : b.widthM * (ring.far ? TALL_GRASS.farWidth : 1) * (0.8 + 0.4 * wR);
+    // the card's width against its height (TALL_GRASS.cardWidth)
+    const widthM = (herb ? 1.25 : 1) * (ring.far ? TALL_GRASS.farWidth : 1) * (0.8 + 0.4 * wR);
     // the tint: a per-clump luminance jitter, straw on the terrain's dry patches, deeper green in the hollows
     const dry = Math.max(pastureDry >= 0 ? pastureDry : splatNoise ? smoothstep(0.55, 0.85, _splat.mA) : 0, grazed * 0.45, yardDry, slopeDry);
     const lum = 0.82 + 0.36 * tintR;
@@ -1035,7 +1020,7 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
     if (cropTint) {
       // a crop's own colour (a multiplier on the biome's root-to-tip ramp, like every clump's tint), its lum jitter kept
       const cl = 0.90 + 0.20 * tintR;
-      list.push(x, y, z, yawR * Math.PI * 2, heightM, widthM, rnd, cropTint[0] * cl, cropTint[1] * cl, cropTint[2] * cl);
+      list.push(x, y, z, yawR * Math.PI * 2, heightM, widthM, (cereal ? 6 : 0) + Math.min(rnd, 0.9995), cropTint[0] * cl, cropTint[1] * cl, cropTint[2] * cl);
       return;
     }
     // (the random's fraction stays under 1 so the species code survives floor() in the shader)
@@ -1053,7 +1038,7 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
     // field): fresh regrowth, last season's straw, a russet stand, and its light; a reed margin keeps its own olive
     const pt = reedTint ? null : swardPatchAt(x, z, b.kind, _patch);
     // (TallGrassBiome.strawOnDry) last season's straw on the dry ground only, and none in a stand's shade
-    const cured = pt ? 0.55 * pt.cured * (b.strawOnDry ? smoothstep(0.2, 0.6, dry) : 1) : 0;
+    const cured = pt ? 0.38 * pt.cured * (b.strawOnDry ? smoothstep(0.2, 0.6, dry) : 1) : 0;
     const dryP = Math.max(dry, cured) * (b.strawOnDry ? 1 - smoothstep(0.25, 0.6, woods) : 1);
     const pr = (b.tip[0] * (1 - dryP) + b.dry[0] * dryP) / b.tip[0] * (pt ? pt.r : 1);
     const pg = (b.tip[1] * (1 - dryP) + b.dry[1] * dryP) / b.tip[1] * (pt ? pt.g : 1);
@@ -1069,7 +1054,7 @@ export function createTallGrass(field: TallGrassField, options: TallGrassOptions
       if (u < flowerP) { const fc = swardNoise(x, z, 19, 0xc011); code = fc < 0.40 ? 2 : fc < 0.75 ? 3 : 4; }
       else if (u < flowerP + seedP) code = 1;
     } else if (sp.seed > 0 && (rnd * 13.7 + yawR * 5.3) % 1 < sp.seed) code = 1;
-    list.push(x, y, z, yawR * Math.PI * 2, heightM, widthM * (reedTint ? 1.25 : 1), code + rndF,
+    list.push(x, y, z, yawR * Math.PI * 2, heightM, widthM, code + rndF,
       Math.min(1.6, pr * plum * moist * rr), Math.min(1.6, pg * plum * rg), Math.min(1.6, pb * plum * moist * rb));
   }
 

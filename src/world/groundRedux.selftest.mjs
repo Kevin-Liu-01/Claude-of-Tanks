@@ -61,7 +61,7 @@ for (const id of MAP_IDS) {
     const g = p.grass;
     assert.ok(g.density > 0 && g.density <= 1.3, `${id}: grass density inside the tier's budget`);
     assert.ok(g.heightM >= 0.3 && g.heightM <= 1.9, `${id}: blade height in metres`);
-    assert.ok(g.heightVar >= 0 && g.heightVar <= 0.5 && g.widthM > 0.02 && g.widthM < 0.1);
+    assert.ok(g.heightVar >= 0 && g.heightVar <= 0.5);
     for (const c of [...g.base, ...g.tip, ...g.dry]) assert.ok(c >= 0 && c <= 1, `${id}: linear rgb`);
     assert.ok(g.tip[1] >= g.base[1], `${id}: the tip is lighter than the root (the root is dark under the sward)`);
     assert.ok(Math.hypot(g.windDir[0], g.windDir[1]) > 0.5, `${id}: a wind`);

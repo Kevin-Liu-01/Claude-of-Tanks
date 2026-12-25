@@ -1,0 +1,83 @@
+{
+ "width": 2560,
+ "height": 512,
+ "meanReflectance": 0.4486,
+ "encoder": "cwebp 1.6.0 / dwebp 1.6.0",
+ "files": [
+  {
+   "file": "public/textures/foliage/bark.webp",
+   "bytes": 367840,
+   "sha256": "f51e5c735166f5e53515d24ec2e29943c1cc16f913eb856dee8509caf9236f30",
+   "encode": [
+    "-q",
+    "78",
+    "-sharp_yuv",
+    "-m",
+    "6"
+   ]
+  },
+  {
+   "file": "public/textures/foliage/bark-normal.webp",
+   "bytes": 547782,
+   "sha256": "4a8bb44443253ca40d9bbc350a5969aa6c4801d65462e5f965d36564e67a31c0",
+   "encode": [
+    "-q",
+    "82",
+    "-m",
+    "6"
+   ]
+  }
+ ],
+ "sources": {
+  "furrowed": {
+   "color": [
+    "Bark012/Bark012_1K-JPG_Color.jpg",
+    "772d7a35b1d93bce6de7ad8adeabfb6cc126ba52d07b7c9103ed9a7e65dac577"
+   ],
+   "height": [
+    "Bark012/Bark012_1K-JPG_Displacement.jpg",
+    "ba9f34d58b68e6fd5a0800ee497d3893e87d014b3afc6f4f644ec02b0f241dda"
+   ]
+  },
+  "scaly": {
+   "color": [
+    "ph/pine_bark/Diffuse.jpg",
+    "89ddfbff0388d30caff902ba600cdf75eb1e651ca71ece6594b5a9b27abb47ab"
+   ],
+   "height": [
+    "ph/pine_bark/Displacement.jpg",
+    "c60297bdf591983f2d2fa69066ba3a6556d79011780bf0f950a2f5194b5978d1"
+   ]
+  },
+  "smooth": {
+   "color": [
+    "ph/bark_bluegum/Diffuse.jpg",
+    "26f79ef77b10520a29f003930dd7c371ad1533097b64bc5d5b219266e2f6edad"
+   ],
+   "height": [
+    "ph/bark_bluegum/Displacement.jpg",
+    "3d440f078a098a5a0af342ec7154e3e3b3e66a274e664018af9b1493a4f3e323"
+   ]
+  },
+  "papery": {
+   "color": [
+    "ph/sakura_bark/Diffuse.jpg",
+    "07005839dad2b6f729fbcd1b7cf7260819e92b7b4e95bb241452b559dddb6e09"
+   ],
+   "height": [
+    "ph/sakura_bark/Displacement.jpg",
+    "55b8a7814a3316ea41acfbd203be86d8c0922b7b56053d9873a008b26893be68"
+   ]
+  },
+  "meander": {
+   "color": [
+    "ph/jolcham_oak_bark_01/Diffuse.jpg",
+    "08c26b3ea38718dfc3902d0889ac06e2ce0ae9cddb31d8988723eee1780a71c8"
+   ],
+   "height": [
+    "ph/jolcham_oak_bark_01/Displacement.jpg",
+    "adea055f5164422197c73f98fb26ad5761d8e2eb9db67fb8210ec334cdc2f0cb"
+   ]
+  }
+ }
+}

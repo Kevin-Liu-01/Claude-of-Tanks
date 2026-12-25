@@ -36,7 +36,8 @@ import {
 } from './treeClimate.ts';
 // Round 77b (2026-09-26): the leaf-scale crown detail (a tiling normal + alpha-break tile per foliage class) and the
 // far tier as impostors baked from the near trees
-import { photoLeavesReady } from './photoLeaves.ts';
+import { photoLeavesReady, createPhotoBark } from './photoLeaves.ts';
+import { paintPhotoTuft } from './photoGrass.ts';
 import { createLeafDetailLibrary, LEAF_DETAIL_LAW, LEAF_DETAIL_NORMAL_SCALE } from './leafDetail.ts';
 import { createTreeImpostorLibrary, type TreeImpostorLibrary, type TreeImpostorRenderer } from './treeImpostors.ts';
 // p2 trees lane (2026-10-01): the grown near trees — skeleton, wood, spray cards and crown shadow hull — and their
@@ -839,11 +840,14 @@ function _nrmFromHeight(h: Float32Array, s: number, strength: number, w = s): TH
   return t;
 }
 function makeBarkTexture(seed: number, styles = TREE_BARK_STYLES): {
-  albedo: THREE.CanvasTexture;
-  normal: THREE.CanvasTexture;
+  albedo: THREE.Texture;
+  normal: THREE.Texture;
   meanReflectance: number;
   width: number;
 } {
+  // (look-288) the photographed sheet, in this one's layout; the width stays the layout's own (its UVs are shares of it)
+  const photo = styles === TREE_BARK_STYLES ? createPhotoBark() : null;
+  if (photo) return { ...photo, width: TREE_BARK_ATLAS_WIDTH };
   // p2 trees lane: only the grown trees read styles 1–3 — a legacy build (the phones, `?legacyTrees=1`) keeps the
   // single 256-column sheet it always had
   const s = TREE_SURFACE_SIZE, W = TREE_SURFACE_SIZE * styles;
@@ -1219,6 +1223,12 @@ function paintMeanderingFurrows(ctx: CanvasRenderingContext2D, rng: RandomSource
   ctx.putImageData(image, style * s, 0);
 }
 
+/** An sRGB colour (0..1) from its hue, saturation and lightness. */
+const hslRgb = (h: number, s: number, l: number): [number, number, number] => {
+  const f = (n: number): number => { const k = (n + h * 12) % 12; return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return [f(0), f(8), f(4)];
+};
+
 // Two tuft variants: 0 = lush meadow tuft, 1 = drier mixed tuft. Dense at the
 // root line, ragged at the top so minified mips fade the card edges instead of
 // exposing a translucent rectangle.
@@ -1227,6 +1237,17 @@ export function makeGrassCardTexture(
   variant: number,
   tone: ToneFunction | null = null,
 ): THREE.Texture {
+  // (look-288) a photographed tuft in the meadow's greens, the drier variant's in its straw
+  const lush = variant === 0;
+  const photo = paintPhotoTuft(lush ? 'swardShort' : 'swardLoose', 256, hslRgb(0.215, 0.20, 0.52), hslRgb(0.205, 0.28, 0.64), hslRgb(0.125, 0.34, 0.66));
+  if (photo) {
+    applyTone(photo.data, tone);
+    const card = new THREE.Texture(photo);
+    card.colorSpace = THREE.SRGBColorSpace;
+    card.anisotropy = 8;
+    card.needsUpdate = true;
+    return card;
+  }
   // Grass never occupies enough screen space to justify a 256 px procedural
   // atlas. A simpler 128 px silhouette minifies more cleanly and quarters the
   // texture traffic without changing the authored meadow palette.
@@ -2933,7 +2954,7 @@ function buildGrownShrub(kind: 'bush' | 'understorey', rng: RandomSource, pal: V
   const shrubGain = canopyForm ? GROWTH_CROWN_SHADING.shrubGain : GROWTH_CROWN_SHADING.shrubGainR5;
   const cards = emitLeafCards(skeleton, {
     tiles: SPRAY_ATLAS_TILES, rng, rows: 2,
-    ...(photoLeavesReady() && !pal.bare ? { cardScale: PHOTO_CROWN.shrubScale } : {}),
+    ...(photoLeavesReady() && !pal.bare ? { photo: PHOTO_CROWN.shrub } : {}),
     depthShade: canopyForm ? GROWTH_CROWN_SHADING.shrubDepthShade : GROWTH_CROWN_SHADING.shrubDepthShadeR5,
     ...(canopyForm ? {
       volume: GROWTH_CROWN_SHADING.shrubVolume, lobeShare: GROWTH_CROWN_SHADING.shrubLobeShare,
@@ -2947,7 +2968,7 @@ function buildGrownShrub(kind: 'bush' | 'understorey', rng: RandomSource, pal: V
         return [value, value * 0.94, value * 0.86];
       }
       const sk = snow > 0.05 && site.tile < SPRAY_ATLAS_TILES ? 0.85 + jitter * 0.15 : 0;
-      _c.setHSL(hue0 + (r() - 0.5) * 0.06 + (0.585 - hue0) * sk, (sat0 + r() * 0.06) * (1 - sk * 0.85) + 0.02 * sk, 0.5,
+      _c.setHSL(hue0 + (r() - 0.5) * (photoLeavesReady() ? PHOTO_CROWN.hueSpread : 0.06) + (0.585 - hue0) * sk, (sat0 + r() * 0.06) * (1 - sk * 0.85) + 0.02 * sk, 0.5,
         THREE.SRGBColorSpace);
       const lit = (0.55 + 0.45 * shade) * (0.92 + r() * 0.16) * (1 + sk * 1.6) * (profile.foliageValue ?? 1) * (sk > 0 ? 1 : shrubValue)
         * shrubGain;
@@ -3005,12 +3026,13 @@ const SHRUB_ATLAS_PX = 1024;
 const SPRAY_ATLAS_PX = 1024;
 /** look-288: the photographed leaves carry their own relief and light; the class's generic tile only breaks their light. */
 /**
- * look-288: the photographed sprays' crown law. `cardScale`: a card this many times its site's size — a grown crown's 230
- * sprays carried under half a real crown's leaf area, a stack of small fans on bare limbs. `tintSat`: the share of the card
+ * look-288: the photographed sprays' crown law. `crown`, `shrub`: how emitLeafCards scatters and fills the sprays (its
+ * `photo` option) — a grown crown's 230 sprays carried under half a real crown's leaf area, set on the limbs' masses: a
+ * stack of rounded pads with sky between. `hueSpread`: a card's hue about its species'. `tintSat`: the share of the card
  * tint's saturation kept: the scanned leaf is painted in its species' green already, and the tint multiplied a second one
  * over it (a lit crown's green over red 2.0 and over blue 5; a photographed oak's 1.5 and 3).
  */
-const PHOTO_CROWN = Object.freeze({ cardScale: 1.45, shrubScale: 1.2, tintSat: 0.4 });
+const PHOTO_CROWN = Object.freeze({ crown: { scale: 1.15, jitter: 0.45, fill: 0.9 }, shrub: { scale: 1.05, jitter: 0.3, fill: 0.4 }, tintSat: 0.4, hueSpread: 0.018 });
 const leafDetailNormalScale = (): number => (photoLeavesReady() ? 0.25 : LEAF_DETAIL_NORMAL_SCALE);
 /**
  * Trees round 5 (the field law, createVegetation's addFieldTree): a field tree within this share of a woodlot's outline
@@ -3205,14 +3227,14 @@ function buildGrownTree(species: GrowthSpecies, seed: number, variant: number, p
   let cards = weldGrownGeometry(emitLeafCards(skeleton, {
     tiles: palm ? 1 : SPRAY_ATLAS_TILES, rng: mulberry32((seed ^ 0x5eed) >>> 0), rows: growthCardRows(profile.family),
     stemWidth: GROWTH_CROWN_STEM_WIDTH,
-    ...(photoLeavesReady() && !palm && !pal.bare ? { cardScale: PHOTO_CROWN.cardScale } : {}),
+    ...(photoLeavesReady() && !palm && !pal.bare ? { photo: PHOTO_CROWN.crown } : {}),
     // (trees round 8 pass B: a place with the canopy form darkens a crown's heart, its gain keeping the lit shell)
     ...(canopyForm ? { depthShade: GROWTH_CANOPY_DEPTH.depthShade } : {}),
     tint(shade, site, r) {
       const jitter = r();
       const sk = snow > 0.05 && site.tile < SPRAY_ATLAS_TILES ? 0.85 + jitter * 0.15 : 0;
       const dead = palm && shade <= 0;
-      _c.setHSL(dead ? 0.085 + (r() - 0.5) * 0.02 : hue0 + (r() - 0.5) * 0.06 + (0.585 - hue0) * sk,
+      _c.setHSL(dead ? 0.085 + (r() - 0.5) * 0.02 : hue0 + (r() - 0.5) * (photoLeavesReady() ? PHOTO_CROWN.hueSpread : 0.06) + (0.585 - hue0) * sk,
         dead ? 0.34 + r() * 0.06 : (sat0 + r() * 0.06) * (1 - sk * 0.85) + 0.02 * sk, 0.5, THREE.SRGBColorSpace);
       // a laden spray's lift brightens its painted snow far more than its dark needles (the tint multiplies the
       // texel): the snow reads as snow beside the snowfield, the needles under it stay dark. Trees round 2: a crown

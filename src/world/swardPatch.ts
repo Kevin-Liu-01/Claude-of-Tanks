@@ -60,7 +60,7 @@ type SwardPatchKind = 'meadow' | 'steppe' | 'savanna' | 'reed' | 'tundra' | 'ver
 export function swardPatchAt(x: number, z: number, kind: SwardPatchKind, out: SwardPatch): SwardPatch {
   const hueN = swardNoise(x, z, 11, 0x7ee5), valN = swardNoise(x, z, 7.5, 0x3a7c);
   const fresh = smooth(0.60, 0.86, hueN);
-  const rus = kind === 'meadow' || kind === 'savanna' || kind === 'steppe' ? 0.8 * smooth(0.74, 0.92, swardNoise(x, z, 5.2, 0x91f3)) : 0;
+  const rus = kind === 'meadow' || kind === 'savanna' || kind === 'steppe' ? 0.4 * smooth(0.74, 0.92, swardNoise(x, z, 5.2, 0x91f3)) : 0;
   out.r = (1 - 0.12 * fresh) * (1 + 0.22 * rus);
   out.g = (1 + 0.07 * fresh) * (1 - 0.14 * rus);
   out.b = (1 - 0.14 * fresh) * (1 - 0.30 * rus);

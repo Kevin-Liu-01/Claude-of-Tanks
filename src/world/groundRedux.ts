@@ -21,7 +21,6 @@ export interface TallGrassBiome {
   heightM: number;
   heightVar: number;
   /** Blade width at the root (m). */
-  widthM: number;
   /** Linear rgb at the root and the tip. */
   base: readonly [number, number, number];
   tip: readonly [number, number, number];
@@ -142,15 +141,15 @@ const MEADOW_TIP = [0.092, 0.160, 0.045] as const;   // 0.137
 const MEADOW_DRY = [0.27, 0.22, 0.095] as const;     // 0.22
 
 const meadow = (density: number, heightM = 0.85, over: Partial<TallGrassBiome> = {}): TallGrassBiome => ({
-  kind: 'meadow', density, heightM, heightVar: 0.35, widthM: 0.05, base: MEADOW_BASE, tip: MEADOW_TIP, dry: MEADOW_DRY,
+  kind: 'meadow', density, heightM, heightVar: 0.35, base: MEADOW_BASE, tip: MEADOW_TIP, dry: MEADOW_DRY,
   waterBand: 0, bank: 1, reedMargin: 0, windDir: [0.8, 0.6], ...over,
 });
 const steppe = (density: number, heightM = 1.05): TallGrassBiome => ({
-  kind: 'steppe', density, heightM, heightVar: 0.40, widthM: 0.045, base: [0.170, 0.135, 0.060], tip: [0.33, 0.27, 0.12],
+  kind: 'steppe', density, heightM, heightVar: 0.40, base: [0.170, 0.135, 0.060], tip: [0.33, 0.27, 0.12],
   dry: [0.36, 0.29, 0.13], waterBand: 0, bank: 1, reedMargin: 0, windDir: [0.92, 0.38], // feather grass: cured, 0.27
 });
 const savanna = (density: number, heightM = 0.95): TallGrassBiome => ({
-  kind: 'savanna', density, heightM, heightVar: 0.45, widthM: 0.05, base: [0.155, 0.130, 0.060], tip: [0.30, 0.26, 0.13],
+  kind: 'savanna', density, heightM, heightVar: 0.45, base: [0.155, 0.130, 0.060], tip: [0.30, 0.26, 0.13],
   dry: [0.33, 0.27, 0.12], waterBand: 0, bank: 1, reedMargin: 0, windDir: [0.6, 0.8], // pale tussock: 0.25
 });
 // round 73b: reeds are a margin — dense only at the waterline (waterBand 0.85 at mask 0.04–0.10, gone by 0.40), taller at the
@@ -158,7 +157,7 @@ const savanna = (density: number, heightM = 0.95): TallGrassBiome => ({
 // not the carpet of round 73 (1.0 across the whole 0.04–0.6 band); `bank` is the banks' own meadow relative to the
 // reed density (round 73 overrode the density itself, which made the margin no denser than the bank)
 const reed = (density: number, heightM = 1.6, waterBand = 0.85, bank = 0): TallGrassBiome => ({
-  kind: 'reed', density, heightM, heightVar: 0.30, widthM: 0.06, base: [0.080, 0.095, 0.035], tip: [0.16, 0.19, 0.07],
+  kind: 'reed', density, heightM, heightVar: 0.30, base: [0.080, 0.095, 0.035], tip: [0.16, 0.19, 0.07],
   dry: [0.28, 0.24, 0.11], waterBand, bank, reedMargin: 0, windDir: [0.3, 0.95], // reed: 0.18
 });
 // dead sedge through the snow: dark straw, thin and short — the first sheet's pale 0.46 tips lit white under the
@@ -168,17 +167,17 @@ const reed = (density: number, heightM = 1.6, waterBand = 0.85, bank = 0): TallG
 // winter grass — a dull tan between the round-73 frost spikes (0.46) and the near-black sticks (0.17) — and every
 // blade of a clump differs (tallGrass.ts: its own height, lean and tone)
 const tundra = (density: number, heightM = 0.36): TallGrassBiome => ({
-  kind: 'tundra', density, heightM, heightVar: 0.45, widthM: 0.028, base: [0.130, 0.105, 0.055], tip: [0.25, 0.20, 0.105],
+  kind: 'tundra', density, heightM, heightVar: 0.45, base: [0.130, 0.105, 0.055], tip: [0.25, 0.20, 0.105],
   dry: [0.27, 0.21, 0.11], waterBand: 0, bank: 1, reedMargin: 0, windDir: [0.95, 0.3],
 });
 // ground lane (2026-10-03, the gauntlet's wave 4 on Cinder Junction: "sparse isolated straight grass blades like
 // toothpicks"): a trodden verge is a short, broad-bladed sward in clumps, not a scatter of tall thin stalks
 const verge = (density: number, heightM = 0.38): TallGrassBiome => ({
-  kind: 'verge', density, heightM, heightVar: 0.45, widthM: 0.06, base: [0.055, 0.082, 0.025], tip: [0.10, 0.16, 0.045],
+  kind: 'verge', density, heightM, heightVar: 0.45, base: [0.055, 0.082, 0.025], tip: [0.10, 0.16, 0.045],
   dry: [0.25, 0.21, 0.10], waterBand: 0, bank: 1, reedMargin: 0, windDir: [0.7, 0.7], // trodden verge: 0.14
 });
 const dune = (density: number, heightM = 0.8): TallGrassBiome => ({
-  kind: 'dune', density, heightM, heightVar: 0.40, widthM: 0.04, base: [0.100, 0.115, 0.050], tip: [0.19, 0.22, 0.10],
+  kind: 'dune', density, heightM, heightVar: 0.40, base: [0.100, 0.115, 0.050], tip: [0.19, 0.22, 0.10],
   dry: [0.30, 0.27, 0.14], waterBand: 0, bank: 1, reedMargin: 0, windDir: [-0.9, 0.44], // marram, grey-green: 0.21
 });
 
@@ -272,13 +271,13 @@ const PROFILES: Readonly<Record<string, GroundReduxProfile>> = Object.freeze({
   // shorter and sparser, grey-green curing to straw — over the thatch and sand between its bunches (wave 274's law),
   // thinner up a slope and drier on a slope turned to the sun
   longleaf: { ...TEMPERATE, scree: 0.2, swardSlope: 1, thatch: 1,
-    grass: { ...savanna(0.5, 0.6), widthM: 0.022, base: [0.120, 0.118, 0.062], tip: [0.25, 0.24, 0.13], dry: [0.31, 0.27, 0.14] } },
+    grass: { ...savanna(0.5, 0.6), base: [0.120, 0.118, 0.062], tip: [0.25, 0.24, 0.13], dry: [0.31, 0.27, 0.14] } },
   mangrove: { ...COAST, swashPeriodS: 6.5, swashReachM: 3, swashStrength: 0.9, rimTint: MOSS, grass: reed(0.7, 1.5, 0.85, 0.45) },
   // (wave 177 and 2026-10-08's wave 287, Saltwind: "thick, evenly spaced and plastic-looking" blades over a "lush
   // lawn-green carpet") the karst's sward is a garrigue's — the marram's backshore law (dense by the water, thin inland),
   // its blades thinner and shorter, cured yellow-grey rather than grey-green
   saltwind: { ...COAST, swashPeriodS: 7.5, swashReachM: 4.5, swashStrength: 1.6, scree: 0.2,
-    grass: { ...dune(0.5, 0.62), widthM: 0.032, base: [0.125, 0.115, 0.062], tip: [0.24, 0.22, 0.13], dry: [0.30, 0.26, 0.15] } },
+    grass: { ...dune(0.5, 0.62), base: [0.125, 0.115, 0.062], tip: [0.24, 0.22, 0.13], dry: [0.30, 0.26, 0.15] } },
   reservoir: { ...STILL_WATER, scree: 0.3, grass: meadow(0.8, 0.85, { reedMargin: 0.5 }) },
   mars: { ...ARID, foldMoist: 0, exposure: 0.5, grass: null },
   moon: { ...ARID, foldMoist: 0, exposure: 0, windRipple: 0, grass: null }, // airless regolith: no weathering follows the sun, no wind ripples
