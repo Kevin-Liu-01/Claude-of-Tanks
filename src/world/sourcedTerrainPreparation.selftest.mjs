@@ -233,7 +233,7 @@ await withFixture(async f => {
 
 for (const missing of ['Color', 'NormalGL', 'optional']) await withFixture(async f => {
   const preparation = f.prepareSourcedTerrain('verdant');
-  const fail = url => url.includes('Grass004') && (missing === 'optional'
+  const fail = url => url.includes('forrest_ground_01') && (missing === 'optional'
     ? /_ORM\./.test(url) : url.includes(missing));
   await f.settle(() => true, fail);
   await preparation.ready;
@@ -259,10 +259,10 @@ for (const missing of ['Color', 'NormalGL', 'optional']) await withFixture(async
 for (const [mapId, settings, sourceName] of [
   // round 70 (2026-09-25): the inherited palette under Whiteout's own snow multiplier — both paths must grade alike
   ['whiteout', { sourcedPalette: 'winter', sourcedTint: { G: [0.88, 0.885, 0.895] } }, 'Snow010A'],
-  ['unknown-map', {}, 'Grass004'],
+  ['unknown-map', {}, 'forrest_ground_01'],
   // 2026-10-03 the ground lane: Caldera's ash and cinder are the sand set (the dirt set's twigs read as wind ripple)
   // (2026-10-05, the map-revival lane's Caldera round 2: Aso's floor is the grass set)
-  ['caldera', {}, 'Grass004'],
+  ['caldera', {}, 'forrest_ground_01'],
 ]) await withFixture(async f => {
   const preparation = f.prepareSourcedTerrain(mapId, settings);
   await f.settle(); await preparation.ready;
@@ -277,20 +277,20 @@ for (const [mapId, settings, sourceName] of [
 
 for (const mapId of ['desert', 'badlands']) await withFixture(async f => {
   const preparation = f.prepareSourcedTerrain(mapId);
-  assert.equal(f.requests.size, 3, 'G and D share the same three sand source images');
+  assert.equal(f.requests.size, 6, 'G and D share the same three sand source images; R takes the cliff set\'s three (look-288)');
   await f.settle(); await preparation.ready;
   const G = f.own(preparation.tryCreateLayer('G', 16));
   const D = f.own(preparation.tryCreateLayer('D', 16));
   assert.ok(G && D);
-  assert.equal(preparation.tryCreateLayer('R', 16), null, 'authored rock/sandstone has no source replacement');
+  assert.ok(f.own(preparation.tryCreateLayer('R', 16)), 'the photographed sandstone');
   assert.equal(preparation.tryCreateLayer('M', 16), null, 'authored mud/ice/water remains procedural');
-  const R = f.fallback(); const M = f.fallback();
-  const original = [layerSnapshot(R), layerSnapshot(M)];
-  const disposals = [observeDisposal(R), observeDisposal(M)];
-  const receipts = await preparation.apply({ G, D, R, M });
+  const M = f.fallback();
+  const original = [layerSnapshot(M)];
+  const disposals = [observeDisposal(M)];
+  const receipts = await preparation.apply({ G, D, M });
   assert.deepEqual(receipts.map(row => row.target), [`terrain ${mapId}/G`, `terrain ${mapId}/D`]);
-  assert.deepEqual([layerSnapshot(R), layerSnapshot(M)], original);
-  assert.deepEqual(disposals.map(read => read()), [0, 0]);
+  assert.deepEqual([layerSnapshot(M)], original);
+  assert.deepEqual(disposals.map(read => read()), [0]);
 });
 
 await withFixture(async f => {
@@ -349,7 +349,7 @@ await withFixture(async f => {
   const desert = f.prepareSourcedTerrain('desert');
   await f.settle(); await desert.ready;
   layerPass(desert, { sandstone: true });
-  assert.deepEqual(calls(), ['sandstone', 'ground:mud'], 'null-plan sandstone remains procedural');
+  assert.deepEqual(calls(), ['ground:mud'], 'the photographed sandstone skips the strata painter (look-288)');
 
   // Verify the public wrapper seam without constructing an entire heightfield.
   assert.match(String(terrain.buildTerrainMeshes), /terrainBuildSteps\(heightField, engineCtx, cfg\)/);

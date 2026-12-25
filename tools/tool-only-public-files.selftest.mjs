@@ -16,8 +16,8 @@ const dist = mkdtempSync(join(tmpdir(), 'cot-tool-only-'));
 try {
   for (const file of ['icons/tank-assets/index.json', 'icons/tank-assets/tanks/m1a1.json', 'icons/m1a1_markings.png', 'icons/m1a1_angle.webp',
     'icons/m1a1_armor_side.webp', 'icons/m1a1_technical.json', 'icons/m1a1_side_silhouette.png', 'icons/thumbs/m1a1.webp', 'media/tank-assets.json',
-    'textures/terrain/Grass004_1K-JPG_Color.jpg', 'textures/terrain/withered_grass_ao_1k.jpg', 'textures/terrain/1k/Grass004_Color.webp',
-    'textures/terrain/512/Grass004_ORM.webp', 'textures/buildings/Planks023A_1K-JPG_Color.jpg',
+    'textures/terrain/forrest_ground_01_diff_1k.jpg', 'textures/terrain/withered_grass_ao_1k.jpg', 'textures/terrain/1k/forrest_ground_01_Color.webp',
+    'textures/terrain/512/forrest_ground_01_ORM.webp', 'textures/buildings/Planks023A_1K-JPG_Color.jpg',
     'textures/buildings/Plaster007_1K-JPG_NormalGL-smooth.jpg', 'textures/buildings/1k/Planks023A_ORM.webp',
     'textures/buildings/512/Plaster007_Color.webp']) {
     mkdirSync(dirname(join(dist, file)), { recursive: true });
@@ -29,7 +29,7 @@ try {
     { path: 'icons/tank-assets/tanks/m1a1.json', bytes: 'icons/tank-assets/tanks/m1a1.json'.length },
     { path: 'textures/buildings/Planks023A_1K-JPG_Color.jpg', bytes: 'textures/buildings/Planks023A_1K-JPG_Color.jpg'.length },
     { path: 'textures/buildings/Plaster007_1K-JPG_NormalGL-smooth.jpg', bytes: 'textures/buildings/Plaster007_1K-JPG_NormalGL-smooth.jpg'.length },
-    { path: 'textures/terrain/Grass004_1K-JPG_Color.jpg', bytes: 'textures/terrain/Grass004_1K-JPG_Color.jpg'.length },
+    { path: 'textures/terrain/forrest_ground_01_diff_1k.jpg', bytes: 'textures/terrain/forrest_ground_01_diff_1k.jpg'.length },
     { path: 'textures/terrain/withered_grass_ao_1k.jpg', bytes: 'textures/terrain/withered_grass_ao_1k.jpg'.length },
   ], 'only the manifest (every file under icons/tank-assets/), the marking sheets and the terrain and building sets\' JPG sources '
     + 'are tool-only; every runtime icon and the tiers\' WebPs ship');
@@ -57,7 +57,7 @@ const naming = [];
 for (const file of runtimeFiles) {
   const text = readFileSync(resolve(ROOT, file), 'utf8');
   if (/tank-assets(?:\.json)?\b|_markings\.png|markings\.png/.test(text)
-    || /(?:Grass004|Ground071|Ground093C|Snow010A|Rock058|Rock063|PavingStones046)_1K-JPG_\w+\.jpg|withered_grass_\w+_1k\.jpg/.test(text)
+    || /(?:Ground093C|Snow010A|PavingStones046)_1K-JPG_\w+\.jpg|(?:withered_grass|forrest_ground_01|forest_ground_04|rock_face_03|cliff_side)_\w+_1k\.jpg/.test(text)
     || /(?:Plaster007|Planks023A)_1K-JPG_[\w-]+\.jpg/.test(text)) naming.push(file);
 }
 assert.deepEqual(naming, [], 'runtime code must not name tool-only public files');

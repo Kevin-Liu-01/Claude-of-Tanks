@@ -99,12 +99,17 @@ function setFiles(set: TieredTextureSet): SetFiles {
 }
 
 const SETS = {
-  grass: tiered('Grass004'),
+  // (look-288) thin turf with twigs, dead grass and bare patches, and stony earth: graded to the linear means of the
+  // lawn and the stubble soil they replaced (about 0.158 / 0.163 / 0.070 and 0.300 / 0.218 / 0.143), so the rows' tints hold
+  grass: tiered('forrest_ground_01'),
   dryGrass: tiered('withered_grass'),
-  dirt: tiered('Ground071'),
+  dirt: tiered('forest_ground_04'),
   sand: tiered('Ground093C'),
   snow: tiered('Snow010A'),
-  rock: tiered('Rock058'),
+  // (look-288) a fractured grey rock face and bedded sandstone, both graded (docs/ATTRIBUTION.md): linear means about
+  // 0.122 / 0.115 / 0.105 and 0.30 / 0.215 / 0.14
+  rock: tiered('rock_face_03'),
+  cliff: tiered('cliff_side'),
   cobble: tiered('PavingStones046'),
   // (facades lane, 2026-10-06; wave 174 read the ksar walls' tile as "carved, pharaonic-looking glyphs") Plaster 007's
   // normal map with its rows of blocky losses taken out — a first-party derivative (docs/ATTRIBUTION.md): the trowel
@@ -126,13 +131,15 @@ const SETS = {
 // albedo (Ground071 ships saturated orange — desaturated toward earth brown
 // so dirt roads stop glowing against the graded grass), roughMul raises the
 // packed roughness floor so sourced sets never reintroduce specular sheen.
+// (look-288) no temperate map's soil row tints the dirt photo under 0.88 at its brightest channel, a cinder, ash or snow
+// map's under 0.80: Kevin's "ground patterns are too black" (2026-09-23), and dry earth reflects a fifth to a third
 const TERRAIN_PLAN = {
   moon: {
     // terrain v3 (2026-10-02, the baseline census: "the regolith reads as snow"): regolith is a dark, faintly warm grey
     // (albedo ~0.12, so mid-grey under the lunar sun), not the cool near-white the sand set carried at .71–.77
     G: { set: 'sand', desat: 1, tint: [.44,.43,.41], roughMul: 1.3 },
     D: { set: 'sand', desat: 1, tint: [.37,.36,.35], roughMul: 1.3 },
-    R: { set: 'rock', desat: 1, tint: [.80,.79,.78], roughMul: 1.2 }, M: null, // the slopes are the same regolith, not pale rock
+    R: { set: 'rock', desat: 1, tint: [.66,.65,.64], roughMul: 1.2 }, M: null, // the slopes are the same regolith, not pale rock
   },
   verdant: {
     // 2026-09-12 visual restoration: the untinted photo grass rendered the
@@ -145,7 +152,7 @@ const TERRAIN_PLAN = {
     // (Prokhorovka)"): the dirt photo's orange-tan (linear mean 0.22 / 0.14 / 0.07) half greyed and darkened to the
     // black earth's dark brown (~0.084 / 0.057 / 0.042, luminance ~0.06; the plough's 0.03–0.06 under it; hold 27: at
     // 0.42 / 0.40 / 0.42 it read a cool blue-black, chernozem is a warm one)
-    D: { set: 'dirt', desat: 0.68, tint: [0.68, 0.62, 0.55], roughMul: 1.3 },
+    D: { set: 'dirt', desat: 0.68, tint: [0.88, 0.80, 0.71], roughMul: 1.3 },
     R: 'rock', M: null,
   },
   // ground lane (2026-10-07, wave 251's Orchard bird: the lawn "mottled with dark blotches the size of houses"; "the Chouf
@@ -166,7 +173,7 @@ const TERRAIN_PLAN = {
   // so the turned clay, the banks' mud and the clay lanes read as clay; the grass and the rock are Verdant's
   polders: {
     G: { set: 'grass', tint: [0.86, 0.91, 0.80], roughMul: 1.25 },
-    D: { set: 'dirt', desat: 0.65, tint: [0.74, 0.78, 0.745], roughMul: 1.3 },
+    D: { set: 'dirt', desat: 0.65, tint: [0.83, 0.88, 0.84], roughMul: 1.3 },
     R: 'rock', M: null,
   },
   desert: {
@@ -190,21 +197,21 @@ const TERRAIN_PLAN = {
     // metamorphic veining — magnified by the warm tint — was the swirly
     // "wet-sand" smear on every mesa/canyon wall; the procedural layer is
     // authored as true horizontal sedimentary strata instead.
-    R: null, M: null,
+    R: { set: 'cliff', tint: [1.00, 0.96, 0.92], roughMul: 1.2 }, M: null,
   },
   winter: {
     G: { set: 'snow', roughMul: 1.15 },
-    D: { set: 'dirt', tint: [0.74, 0.73, 0.72], roughMul: 1.3 },
+    D: { set: 'dirt', tint: [0.80, 0.79, 0.78], roughMul: 1.3 },
     // snow-dusted rock: raw Rock058 is near-black here and punched dark
     // holes into the snowfield wherever a lake bank / cut slope got steep
     // (ground lane, wave 62: lifted half again and blued, its veins read as "blue-and-white swirled marble" — the rock
     // is grey rock now, a little lifted and its veins' rust taken out, and the material lays the snow layer on it to
     // ~45° and down the gullies to ~60°, so only the ribs and the sheer faces show it)
-    R: { set: 'rock', tint: [1.16, 1.18, 1.22], desat: 0.5, roughMul: 1.1 }, M: null,
+    R: { set: 'rock', tint: [1.00, 1.04, 1.12], desat: 0.5, roughMul: 1.1 }, M: null,
   },
   urban: {
     G: { set: 'grass', tint: [0.92, 0.92, 0.88], roughMul: 1.25 },
-    D: { set: 'dirt', tint: [0.78, 0.77, 0.75], roughMul: 1.3 },
+    D: { set: 'dirt', tint: [0.88, 0.87, 0.85], roughMul: 1.3 },
     // r6: warm the raw PavingStones046 sett (it ships cool grey and read as
     // canal water under the blue sky fill) and raise the roughness floor so
     // no residual sheen survives on the carriageway
@@ -223,13 +230,13 @@ const TERRAIN_PLAN = {
     D: { set: 'sand', tint: [0.92, 0.87, 0.76], roughMul: 1.25 },
     // ground lane (2026-10-03): Rock058 ships blue-grey (0.28/0.31/0.33); the coast's granite and Saltwind's limestone
     // are neutral to warm — the cool cast read as a blue-grey decal under the sky's fill
-    R: { set: 'rock', tint: [1.12, 1.05, 0.95], roughMul: 1.15 }, M: null,
+    R: { set: 'rock', tint: [1.00, 0.98, 0.94], roughMul: 1.15 }, M: null,
   },
   autumn: {
     // fall meadow: green grass multiplied toward olive-gold hay
     G: { set: 'grass', tint: [1.22, 1.04, 0.68], roughMul: 1.25 },
-    D: { set: 'dirt', tint: [0.84, 0.78, 0.70], roughMul: 1.3 },
-    R: { set: 'rock', tint: [1.02, 1.0, 0.94], roughMul: 1.15 }, M: null,
+    D: { set: 'dirt', tint: [0.88, 0.82, 0.73], roughMul: 1.3 },
+    R: { set: 'rock', tint: [0.96, 0.95, 0.92], roughMul: 1.15 }, M: null,
   },
   steppe: {
     // the golden grassland IS the withered-grass set (its straw mottle reads
@@ -237,10 +244,10 @@ const TERRAIN_PLAN = {
     // r2: tint pulled DOWN toward olive-gold — at 1.06/0.98/0.80 the pale
     // straw set + warm sun rendered as orange desert sand, not grassland
     G: { set: 'dryGrass', tint: [0.80, 0.82, 0.58], roughMul: 1.25 },
-    D: { set: 'dirt', tint: [0.84, 0.78, 0.62], roughMul: 1.3 },
+    D: { set: 'dirt', tint: [0.88, 0.82, 0.65], roughMul: 1.3 },
     // r3: Rock058 ships cool grey — sun-warm it so fold-crest rock reads as
     // dry earth/stone, not blue slag
-    R: { set: 'rock', tint: [1.26, 1.12, 0.90], roughMul: 1.15 }, M: null,
+    R: { set: 'rock', tint: [1.08, 1.02, 0.90], roughMul: 1.15 }, M: null,
   },
   railyard: {
     // brownfield: trodden grey-green verge grass, ash/cinder dirt, and the
@@ -248,7 +255,7 @@ const TERRAIN_PLAN = {
     G: { set: 'grass', tint: [0.80, 0.78, 0.66], roughMul: 1.3 }, // r3: duller — read as mowed lawn
     // ground lane (2026-10-03, wave 8: the yard floor between the tracks "a flat uniform brown plane"): cinder — the
     // dirt photo's brown half taken out, a grey a shade darker
-    D: { set: 'dirt', tint: [0.76, 0.75, 0.73], desat: 0.5, roughMul: 1.35 },
+    D: { set: 'dirt', tint: [0.80, 0.79, 0.77], desat: 0.5, roughMul: 1.35 },
     R: { set: 'cobble', tint: [0.88, 0.88, 0.86], roughMul: 1.5 }, M: null,
   },
   // Map-quality expansion. Unknown ids intentionally fall back to Verdant,
@@ -261,8 +268,8 @@ const TERRAIN_PLAN = {
     G: { set: 'grass', tint: [0.96, 0.94, 0.76], roughMul: 1.28 },
     // ground lane (wave 79: "… brown loam (Hesse)"): the dirt photo greyed a third and darkened to a mid brown loam
     // (~0.13 / 0.095 / 0.066, luminance ~0.10), not the pale orange sand it read as
-    D: { set: 'dirt', desat: 0.45, tint: [0.84, 0.83, 0.80], roughMul: 1.3 },
-    R: { set: 'rock', tint: [1.02, 1.0, 0.92], roughMul: 1.15 }, M: null,
+    D: { set: 'dirt', desat: 0.45, tint: [0.88, 0.87, 0.84], roughMul: 1.3 },
+    R: { set: 'rock', tint: [0.96, 0.95, 0.91], roughMul: 1.15 }, M: null,
   },
   // the map-revival lane (Longleaf round 4, 2026-10-11; the gauntlet's wave 376: "a saturated lawn", "a mown lawn"):
   // the longleaf flatwoods' floor — the wiregrass sward cured toward straw and dulled (the photo grass at two thirds of its
@@ -274,38 +281,38 @@ const TERRAIN_PLAN = {
     // (cap11's frames: the pale sand set turned the clearcut into white dunes and the lookout's track into a beach) the
     // worn ground is the flatwoods' own floor — the dirt set's twigs and straw for the pine litter and the cutover's
     // slash, greyed and darkened toward the grey sandy loam (≈ 0.24/0.20/0.15)
-    D: { set: 'dirt', desat: 0.45, tint: [0.62, 0.58, 0.52], roughMul: 1.3 },
+    D: { set: 'dirt', desat: 0.45, tint: [0.88, 0.82, 0.74], roughMul: 1.3 },
     R: { set: 'dirt', desat: 0.3, tint: [0.62, 0.50, 0.40], roughMul: 1.3 }, M: null,
   },
   fjord: {
-    G: { set: 'grass', tint: [0.76, 0.86, 0.80], roughMul: 1.28 },
-    D: { set: 'dirt', tint: [0.80, 0.80, 0.77], roughMul: 1.35 },
+    G: { set: 'grass', tint: [1.02, 1.10, 0.92], roughMul: 1.28 },
+    D: { set: 'dirt', tint: [0.88, 0.88, 0.81], roughMul: 1.35 },
     // round 45 (2026-09-23, AAA check 15): the 1.12–1.22 brightening tint made the corner cliffs read as plaster beside
     // turf (display luma 100 at sat 0.21 next to sky 98); fjord gneiss is a dark blue-grey — tint below 1, blue-leaning.
     R: { set: 'rock', tint: [0.60, 0.66, 0.74], roughMul: 1.15 }, M: null,
   },
   delta: {
-    G: { set: 'grass', tint: [0.68, 0.94, 0.60], roughMul: 1.22 },
-    D: { set: 'dirt', tint: [0.67, 0.59, 0.43], roughMul: 1.28 },
-    R: { set: 'rock', tint: [0.88, 0.94, 0.78], roughMul: 1.18 }, M: null,
+    G: { set: 'grass', tint: [0.84, 0.94, 0.68], roughMul: 1.22 },
+    D: { set: 'dirt', tint: [0.88, 0.77, 0.56], roughMul: 1.28 },
+    R: { set: 'rock', tint: [0.80, 0.86, 0.76], roughMul: 1.18 }, M: null,
   },
   badlands: {
     G: { set: 'sand', tint: [0.90, 0.68, 0.52], roughMul: 1.24 },
     D: { set: 'sand', tint: [0.70, 0.46, 0.36], roughMul: 1.28 },
-    R: null, M: null,
+    R: { set: 'cliff', tint: [1.00, 0.72, 0.58], roughMul: 1.2 }, M: null,
   },
   // (2026-10-11, the map-revival lane; gauntlet wave 380 on Olympus Basin: "candy-orange dune sand with almost no dark
   // basalt") Mars's own sets, not Redrock's: the regolith a dusty butterscotch, a third of the sand photo's chroma out, and
   // the second layer the basalt sand of the dark plains — near-neutral, a third of the regolith's value — so the macro
   // noise lays dark drifts and patches through the ochre
   mars: {
-    G: { set: 'sand', desat: 0.35, tint: [0.86, 0.64, 0.47], roughMul: 1.28 },
+    G: { set: 'sand', desat: 0.45, tint: [0.84, 0.66, 0.53], roughMul: 1.28 },
     D: { set: 'sand', desat: 0.9, tint: [0.33, 0.29, 0.27], roughMul: 1.3 },
-    R: null, M: null,
+    R: { set: 'rock', desat: 0.4, tint: [1.10, 0.80, 0.64], roughMul: 1.25 }, M: null,
   },
   monsoon: {
-    G: { set: 'grass', tint: [0.57, 0.82, 0.58], roughMul: 1.22 },
-    D: { set: 'dirt', tint: [0.74, 0.69, 0.60], roughMul: 1.3 },
+    G: { set: 'grass', tint: [0.74, 0.86, 0.62], roughMul: 1.22 },
+    D: { set: 'dirt', tint: [0.88, 0.82, 0.71], roughMul: 1.3 },
     // Exposed washed-out banks need granular earth rather than Rock058's
     // directional veins, which comb into long streaks on these cut slopes.
     // round 45 (2026-09-23, AAA checks 3/15): the steep-slope layer read as smooth bare mud (display rgb 120/92/58, sat
@@ -314,9 +321,9 @@ const TERRAIN_PLAN = {
   },
   alpine: {
     G: { set: 'snow', roughMul: 1.15 },
-    D: { set: 'dirt', tint: [0.70, 0.70, 0.71], roughMul: 1.32 },
+    D: { set: 'dirt', tint: [0.79, 0.79, 0.80], roughMul: 1.32 },
     // (ground lane, wave 62, street-b: the marble — as Frosthollow's rock, above)
-    R: { set: 'rock', tint: [1.16, 1.18, 1.22], desat: 0.5, roughMul: 1.1 }, M: null,
+    R: { set: 'rock', tint: [1.00, 1.04, 1.12], desat: 0.5, roughMul: 1.1 }, M: null,
   },
   caldera: {
     // Charcoal ash still needs a diffuse floor: near-black sourced cavities
@@ -332,7 +339,7 @@ const TERRAIN_PLAN = {
     // course rather than Aso's tawny susuki pasture", "the cone ... a bald lime-green mound") the grass a tawny summer
     // green — the susuki's straw through the green, a fifth of the photo's saturation out (was 0.86 / 0.88 / 0.66)
     G: { set: 'grass', desat: 0.2, tint: [0.92, 0.87, 0.6], roughMul: 1.25 },
-    D: { set: 'dirt', desat: 0.5, tint: [0.60, 0.57, 0.54], roughMul: 1.3 },
+    D: { set: 'dirt', desat: 0.5, tint: [0.80, 0.76, 0.71], roughMul: 1.3 },
     // (Caldera round 2, item 5, wave 114: the Black Shelves "need a dark, rough, blocky material, not grey"): the rock
     // set's fractured blocks — the lava flows' whole surface and the steep rock — near-black basalt, a breath warm,
     // lifted just off black (was 0.62 grey)
@@ -343,7 +350,7 @@ const TERRAIN_PLAN = {
   },
   foundry: {
     G: { set: 'grass', tint: [0.66, 0.65, 0.56], roughMul: 1.32 },
-    D: { set: 'dirt', tint: [0.70, 0.69, 0.66], roughMul: 1.38 },
+    D: { set: 'dirt', tint: [0.80, 0.79, 0.75], roughMul: 1.38 },
     R: { set: 'cobble', tint: [0.76, 0.77, 0.76], roughMul: 1.52 }, M: null,
   },
   // Round 47 (2026-09-23, owner: "the ground patterns are too black" on Titan Gorge and Skybridge Chasm). These four
@@ -358,14 +365,14 @@ const TERRAIN_PLAN = {
     // sand × tint ≈ 0.74/0.57/0.38 (luma 0.60), the worn variant ≈ 0.61/0.43/0.30
     G: { set: 'sand', tint: [0.94, 0.80, 0.66], roughMul: 1.24 },
     D: { set: 'sand', tint: [0.78, 0.60, 0.46], roughMul: 1.28 },
-    R: null, M: null,
+    R: { set: 'cliff', tint: [1.00, 0.88, 0.78], roughMul: 1.2 }, M: null,
   },
   skybridge: {
     // red-orange canyon earth (tintA 1.02/0.67/0.49): sand × tint ≈ 0.68/0.47/0.29 (hue 28°, luma 0.51), the worn
     // variant ≈ 0.52/0.34/0.21
     G: { set: 'sand', tint: [0.86, 0.66, 0.50], roughMul: 1.24 },
     D: { set: 'sand', tint: [0.66, 0.48, 0.37], roughMul: 1.28 },
-    R: null, M: null,
+    R: { set: 'cliff', tint: [1.00, 0.75, 0.61], roughMul: 1.2 }, M: null,
   },
   copper_mesa: {
     // (the map-revival lane, 2026-10-05) Queenstown under Mount Lyell: the hills the smelters' fumes stripped to pink
@@ -383,9 +390,9 @@ const TERRAIN_PLAN = {
     // the rills' sides — the D layer on the 26°–47° slopes, the benches' risers — the iron-stained ochre gravel the rain
     // washes down them, ≈ 0.62/0.44/0.30; the steep faces the rock set warmed to the conglomerate's mauve-grey,
     // ≈ 0.47/0.42/0.43, its orange veins kept
-    G: { set: 'dirt', desat: 0.45, tint: [1.46, 1.36, 1.49], lift: 0.05, roughMul: 1.26 },
-    D: { set: 'dirt', desat: 0.15, tint: [1.43, 1.18, 0.95], lift: 0.03, roughMul: 1.3 },
-    R: { set: 'rock', desat: 0.35, tint: [1.45, 1.12, 1.10], lift: 0.04, roughMul: 1.2 }, M: null,
+    G: { set: 'dirt', desat: 0.55, tint: [1.07, 1.03, 1.02], lift: 0.03, roughMul: 1.26 },
+    D: { set: 'dirt', desat: 0.40, tint: [0.95, 0.86, 0.78], lift: 0.02, roughMul: 1.3 },
+    R: { set: 'rock', desat: 0.35, tint: [1.10, 0.99, 0.96], lift: 0.04, roughMul: 1.2 }, M: null,
   },
   ruinspires: {
     // grey ruined capital between the Ironworks and Steinburg registers: ash-muted city turf (≈ 0.32/0.34/0.23),
@@ -394,16 +401,16 @@ const TERRAIN_PLAN = {
     // 1.40/1.30/1.18 rendered the sunlit ring face as cream limestone (display luma 184) under the warm key:
     // keep the stone a touch cool so the sun colour, not the tint, carries the warmth.
     G: { set: 'grass', tint: [1.05, 1.00, 1.15], desat: 0.40, roughMul: 1.32 },
-    D: { set: 'dirt', tint: [0.86, 0.90, 0.98], desat: 0.45, roughMul: 1.38 },
-    R: { set: 'rock', tint: [1.32, 1.28, 1.22], lift: 0.02, roughMul: 1.2 }, M: null,
+    D: { set: 'dirt', tint: [0.82, 0.86, 0.93], desat: 0.45, roughMul: 1.38 },
+    R: { set: 'rock', tint: [1.10, 1.12, 1.14], lift: 0.02, roughMul: 1.2 }, M: null,
   },
   blackglass: {
     // dark volcanic-glass district under a storm front — the Caldera recipe (dark sets WITH a lift floor so shaded
     // cavities never erase) in this map's cool register: grey-green turf ≈ 0.25/0.28/0.21, cold ash dust
     // ≈ 0.29/0.27/0.24, blue-grey glassy stone ≈ 0.31/0.35/0.41 (its horizon rockHex 0x53606a)
     G: { set: 'grass', tint: [0.62, 0.70, 0.78], desat: 0.45, lift: 0.05, roughMul: 1.32 },
-    D: { set: 'dirt', tint: [0.58, 0.62, 0.70], desat: 0.45, lift: 0.05, roughMul: 1.38 },
-    R: { set: 'rock', tint: [0.92, 0.98, 1.08], lift: 0.05, roughMul: 1.2 }, M: null,
+    D: { set: 'dirt', tint: [0.66, 0.71, 0.80], desat: 0.45, lift: 0.05, roughMul: 1.38 },
+    R: { set: 'rock', tint: [0.76, 0.85, 1.00], lift: 0.05, roughMul: 1.2 }, M: null,
   },
 } satisfies Record<string, TerrainPlan>;
 

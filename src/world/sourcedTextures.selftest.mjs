@@ -174,11 +174,11 @@ assert.equal(buildingLayer.surface.disposeCount, 1,
     const lum = c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114;
     return c.map((v) => new Uint8ClampedArray([Math.min(255, v + (lum - v) * desat)])[0]);
   };
-  for (const [mapId, tint, why, desat = 0] of [
-    ['desert', null, 'a procedural rock layer leaves the boulders the terrain\'s rock photograph, untinted'],
+  for (const [mapId, tint, why, desat = 0, photo = 'rock_face_03'] of [
+    ['desert', [1.00, 0.96, 0.92], 'the desert\'s boulders take its bedded sandstone', 0, 'cliff_side'],
     ['urban', null, 'a cobbled rock layer is not stone: the rock photograph'],
-    // the snow maps' rock layer is grey stone under the snow, half desaturated (ground bug batch, 6d2973847), not Rock058 lifted and blued
-    ['winter', [1.16, 1.18, 1.22], 'the map\'s rock layer, its own tint and desaturation', 0.5],
+    // the snow maps' rock layer is grey stone under the snow, half desaturated (ground bug batch, 6d2973847)
+    ['winter', [1.00, 1.04, 1.12], 'the map\'s rock layer, its own tint and desaturation', 0.5],
   ]) {
     const urlsBefore = loadedImageUrls.length;
     const rockLayer = { albedo: texture(), normal: texture() };
@@ -188,7 +188,7 @@ assert.equal(buildingLayer.surface.disposeCount, 1,
     assert.equal(rockLayer.albedo.disposeCount, 1, `${mapId}: the stone albedo replaces the procedural tile once`);
     assert.equal(rockLayer.normal.disposeCount, 1, `${mapId}: the stone relief replaces the procedural normal once`);
     const urls = loadedImageUrls.slice(urlsBefore);
-    assert.ok(urls.every((url) => url.includes('Rock058')), `${mapId}: ${why} (${urls.join(', ') || 'cached'})`);
+    assert.ok(urls.every((url) => url.includes(photo)), `${mapId}: ${why} (${urls.join(', ') || 'cached'})`);
     const px = rockLayer.albedo.image.pixels;
     assert.deepEqual([px[0], px[1], px[2], px[3]], [...expectTexel(tint, desat), 255], `${mapId}: colour × AO × the layer's tint (${why})`);
     // the mean the material divides by: the composite's own, linear, per channel
@@ -295,7 +295,10 @@ await applySourcedTerrain('caldera', volcanicLayers);
 const volcanicPixels = {
   // (2026-10-11, Caldera round 4/5, wave 412 PASS: the grass set tinted the tawny susuki green, 62c452fbc)
   G: [38, 50, 47, 125, 21, 11, 6, 100, 216, 117, 59, 255, 2, 2, 2, 25],
-  D: [19, 23, 27, 130, 9, 6, 4, 104, 90, 57, 41, 255, 1, 1, 1, 26],
+  // (look-288: the Andosol greyed a tenth more and lifted, tint 0.60/0.57/0.54, desat 0.5; was 0.42/0.40/0.38, 0.4: a black
+  // that took the field's contrast to nothing) was [19, 23, 27, 130, 9, 6, 4, 104, 90, 57, 41, 255, 1, 1, 1, 26]
+  // (look-288, the soil rows' floor: tint 0.80/0.76/0.71) was [28, 33, 37, 130, 12, 8, 6, 104, 123, 83, 64, 255, 1, 1, 1, 26]
+  D: [37, 43, 49, 130, 16, 11, 8, 104, 164, 110, 84, 255, 1, 2, 2, 26],
   // (2026-10-14, Caldera round 6 on main, the maps lane; waves 412/414: the rise's faces "near-black featureless soil
   // faces") the steep ground a weathered andesite grey-brown lifted off near-black (tint 0.52/0.50/0.46, desat 0.6, lift
   // 0.025; was 0.36/0.35/0.34, 0.75, 0.015): was [22, 23, 25, 130, 10, 9, 9, 104, 69, 57, 51, 255, 5, 5, 5, 26]
@@ -346,9 +349,9 @@ for (const mapId of ['oasis', 'titan_gorge', 'skybridge']) {
   await applySourcedTerrain(mapId, layers, getMapConfig(mapId).splat);
   assert.equal(layers.G.albedo.disposeCount, 1, `${mapId}: sand replaces the base fallback`);
   assert.equal(layers.D.albedo.disposeCount, 1, `${mapId}: worn sand replaces the dirt fallback`);
-  assert.equal(layers.R.albedo.disposeCount, 0,
-    `${mapId}: the authored sandstone layer is not overwritten by grey sourced rock`);
+  assert.equal(layers.R.albedo.disposeCount, 1, `${mapId}: the photographed sandstone replaces the painted strata (look-288)`);
 }
+assert.ok(loadedImageUrls.some((url) => url.includes('/1k/cliff_side_Color.webp')), 'their rock is the bedded sandstone, not the grey rock face');
 assert.ok(loadedImageUrls.some((url) => url.includes('/1k/Ground093C_Color.webp')),
   'the four arid maps physically use the existing sand source');
 // Round 47 (2026-09-23): the two ruined cities route every layer to a set of their own, and Blackglass carries the

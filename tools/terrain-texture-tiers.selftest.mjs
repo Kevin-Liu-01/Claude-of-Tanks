@@ -34,7 +34,7 @@ assert.equal([...setsBlock.matchAll(/^\s+\w+: (tiered|tieredBuilding)\('/gm)].le
   TERRAIN_SOURCES.length + BUILDING_SOURCES.length, 'every set the loader holds is a generated tier set');
 assert.match(loader, /`\$\{set\.dir\}\/\$\{terrainTextureTier\(\)\}\/\$\{set\.tiered\}`/, 'the loader reads the running tier');
 for (const tier of Object.keys(TIERS)) {
-  assert.equal(outputFile(tier, 'Grass004', 'ORM'), `public/textures/terrain/${tier}/Grass004_ORM.webp`, 'the files the loader names');
+  assert.equal(outputFile(tier, 'forrest_ground_01', 'ORM'), `public/textures/terrain/${tier}/forrest_ground_01_ORM.webp`, 'the files the loader names');
   assert.equal(outputFile(tier, 'Planks023A', 'ORM', GROUPS.buildings.dir), `public/textures/buildings/${tier}/Planks023A_ORM.webp`);
 }
 // Plaster 007's tiers are its first-party derivatives' (the maps the battle drew before the tiers), not the download's
@@ -53,7 +53,9 @@ for (const [base, entry] of Object.values(ledgers).flatMap((ledger) => Object.en
     for (const o of Object.values(entry.outputs[tier])) assert.equal(o.size, size, `${base} ${tier}: ${o.file} is ${size} px`);
   }
   assert.ok(tierBytes('512') < tierBytes('1k'), `${base}: the phone tier is the smaller`);
-  assert.ok(tierBytes('1k') <= 0.7 * sourceBytes, `${base}: the 1K tier saves ≥ 30 % (${tierBytes('1k')} of ${sourceBytes} B)`);
+  // (look-288) the Poly Haven sources are compact JPGs already, so a ratio to them says little: what a player fetches is capped
+  // under the lawn set's 2.69 MB that the turf replaced
+  assert.ok(tierBytes('1k') <= 0.7 * sourceBytes || tierBytes('1k') < 2_400_000, `${base}: the 1K tier saves ≥ 30 % or stays under 2.4 MB (${tierBytes('1k')} of ${sourceBytes} B)`);
   for (const tier of Object.keys(TIERS)) {
     const { Color, NormalGL, ORM } = entry.outputs[tier];
     assert.ok(NormalGL.error.meanAngleDeg < 2.5, `${base} ${tier}: normal within 2.5° (${NormalGL.error.meanAngleDeg})`);

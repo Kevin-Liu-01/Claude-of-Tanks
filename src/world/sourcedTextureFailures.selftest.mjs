@@ -10,7 +10,7 @@ class ImageFixture {
   set src(url) {
     urls.push(url);
     // (texture-diet-277, building-tex-diet-277) a set loads its tier's Color, NormalGL and packed ORM (occlusion + roughness)
-    const fail = /Grass004.*Color|Plaster007.*NormalGL|Ground071.*ORM|Rock058.*ORM/.test(url);
+    const fail = /forrest_ground_01.*Color|Plaster007.*NormalGL|forest_ground_04.*ORM|rock_face_03.*ORM/.test(url);
     queueMicrotask(() => fail ? this.onerror() : this.onload());
   }
 }
@@ -32,12 +32,12 @@ try {
   const buildings = await applySourcedBuildings({ plaster: building }, 'verdant');
   assert.equal(terrain.length, 3);
   assert.equal(terrain[0].applied, false, 'missing albedo preserves the procedural fallback');
-  assert.match(terrain[0].failures[0], /Grass004.*Color/);
+  assert.match(terrain[0].failures[0], /forrest_ground_01.*Color/);
   assert.equal(layers.G.albedo.swaps, 0);
   assert.equal(terrain[1].applied, true, 'a missing packed ORM (roughness and AO) stays an optional fallback in normal gameplay');
-  assert.match(terrain[1].failures[0], /Ground071.*ORM/);
+  assert.match(terrain[1].failures[0], /forest_ground_04.*ORM/);
   assert.equal(terrain[2].applied, true);
-  assert.match(terrain[2].failures[0], /Rock058.*ORM/);
+  assert.match(terrain[2].failures[0], /rock_face_03.*ORM/);
   assert.equal(buildings[0].applied, false);
   assert.match(buildings[0].failures[0], /Plaster007.*NormalGL/);
   assert.equal(building.albedo.swaps, 0);
