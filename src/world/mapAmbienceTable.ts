@@ -82,7 +82,7 @@ const kind = (def: Partial<AmbienceKindDef> & Pick<AmbienceKindDef, 'motion' | '
 // barely see ambience"): a few near cards always in view, the far ones still a visible speck
 export const AMBIENCE_KINDS = Object.freeze({
   /** Thistle, dandelion and feather-grass down, catkin fluff: slow, buoyant, bright against the sun. */
-  fluff: kind({ motion: 'drift', shape: 'fluff', count: 1500, radiusM: 24, bandM: [0.3, 10], nearM: [1.6, 3.6], sizeM: [0.06, 0.11], fallMps: 0.07,
+  fluff: kind({ motion: 'drift', shape: 'fluff', count: 1500, radiusM: 24, bandM: [0.3, 10], nearM: [1.6, 3.6], sizeM: [0.022, 0.038], fallMps: 0.07,
     windShare: 0.85, wobbleM: 0.45, wobbleHz: 0.2, alpha: 0.95, scatter: 2.2 }),
   /** Broadleaf leaves: rocking, turning cards that fall a metre a second. */
   leaf: kind({ motion: 'tumble', shape: 'leaf', count: 900, radiusM: 18, bandM: [0, 12], sizeM: [0.09, 0.14], aspect: 0.66,
@@ -97,7 +97,7 @@ export const AMBIENCE_KINDS = Object.freeze({
   chaff: kind({ motion: 'tumble', shape: 'sliver', count: 1100, radiusM: 20, bandM: [0, 9], sizeM: [0.05, 0.09], aspect: 0.2,
     fallMps: 0.33, windShare: 0.95, wobbleM: 0.5, wobbleHz: 0.3, spinHz: 1.1, alpha: 0.95, scatter: 1.6, gain: 0.75 }),
   /** Light snowfall. */
-  snow: kind({ motion: 'drift', shape: 'flake', count: 9500, radiusM: 30, bandM: [-1, 22], nearM: [1.3, 3.2], sizeM: [0.04, 0.07], fallMps: 0.95,
+  snow: kind({ motion: 'drift', shape: 'flake', count: 9500, radiusM: 30, bandM: [-1, 22], nearM: [1.3, 3.2], sizeM: [0.018, 0.034], fallMps: 0.95,
     windShare: 0.55, wobbleM: 0.35, wobbleHz: 0.24, alpha: 1, scatter: 0.8 }),
   /** Diamond dust: ice crystals hanging in clear cold air, glinting as they turn. */
   crystal: kind({ motion: 'drift', shape: 'disc', count: 2600, radiusM: 20, bandM: [0, 10], nearM: [1, 2.4], sizeM: [0.014, 0.024], fallMps: 0.16,

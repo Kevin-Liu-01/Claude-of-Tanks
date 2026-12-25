@@ -36,6 +36,7 @@ import {
 } from './treeClimate.ts';
 // Round 77b (2026-09-26): the leaf-scale crown detail (a tiling normal + alpha-break tile per foliage class) and the
 // far tier as impostors baked from the near trees
+import { photoLeavesReady } from './photoLeaves.ts';
 import { createLeafDetailLibrary, LEAF_DETAIL_LAW, LEAF_DETAIL_NORMAL_SCALE } from './leafDetail.ts';
 import { createTreeImpostorLibrary, type TreeImpostorLibrary, type TreeImpostorRenderer } from './treeImpostors.ts';
 // p2 trees lane (2026-10-01): the grown near trees — skeleton, wood, spray cards and crown shadow hull — and their
@@ -715,7 +716,10 @@ function _mustReplace(src: string, anchor: string, replacement: string): string 
 // radial-falloff border erosion baked into the atlases keeps its job — texels
 // the author pulled to 0 stay 0, so minified cards still never resolve as
 // solid rectangles.
-const MIP_ALPHA_BOOST = 0.25; // coverage give-back per mip level
+// look-288: lighting.ts buildCoverageMipmaps already holds every level's coverage at level 0's, so the full give-back on
+// top of it (0.25 a level, up to 1.9x) closed each leaf card into a solid rounded paddle from about 30 m out. What is
+// left only covers the filter between two levels.
+const MIP_ALPHA_BOOST = 0.06; // coverage give-back per mip level
 const MIP_ALPHA_MAX = 3.5;    // deep-mip cap: never boost more than ~1.9x
 function mipAlphaGuard(shader: MaterialShader): void {
   shader.fragmentShader = _mustReplace(shader.fragmentShader, '#include <alphatest_fragment>', /* glsl */`
@@ -2909,7 +2913,7 @@ function buildGrownShrub(kind: 'bush' | 'understorey', rng: RandomSource, pal: V
     skeleton.leaves.forEach((site, i) => { if (site.tile === SHRUB_STEM_TILE) site.tile = i % SHRUB_STEM_TILE; });
   }
   const [hueBase, satBase, gain] = grownTintLaw(profile.family, pal.birchLeaves === true, pal.bare === true);
-  const hue0 = (pal.cardHue ?? hueBase) + (kind === 'understorey' ? 0.015 : 0), sat0 = pal.cardSat ?? satBase;
+  const hue0 = (pal.cardHue ?? hueBase) + (kind === 'understorey' ? 0.015 : 0), sat0 = (pal.cardSat ?? satBase) * (photoLeavesReady() ? PHOTO_CROWN.tintSat : 1);
   const shrubValue = GROWTH_SHRUB_VALUE[growth] ?? 1;
   // trees round 2 (2026-10-03, gauntlet wave 4: the "green balls", the "papercraft" foreground bush): a shrub shades as
   // its own few masses — its sprays' lobes, the union's normals and a lighter depth shade than a crown's (a shrub is
@@ -2929,6 +2933,7 @@ function buildGrownShrub(kind: 'bush' | 'understorey', rng: RandomSource, pal: V
   const shrubGain = canopyForm ? GROWTH_CROWN_SHADING.shrubGain : GROWTH_CROWN_SHADING.shrubGainR5;
   const cards = emitLeafCards(skeleton, {
     tiles: SPRAY_ATLAS_TILES, rng, rows: 2,
+    ...(photoLeavesReady() && !pal.bare ? { cardScale: PHOTO_CROWN.shrubScale } : {}),
     depthShade: canopyForm ? GROWTH_CROWN_SHADING.shrubDepthShade : GROWTH_CROWN_SHADING.shrubDepthShadeR5,
     ...(canopyForm ? {
       volume: GROWTH_CROWN_SHADING.shrubVolume, lobeShare: GROWTH_CROWN_SHADING.shrubLobeShare,
@@ -2996,6 +3001,17 @@ const HEDGE_SCAN_M = 1.5;
 const GROWTH_SHRUB_STEM_VALUE = 1.15;
 /** Trees round 5: the shrub atlas' size before the device's texture scale (createBushes; the crowns' are 512). */
 const SHRUB_ATLAS_PX = 1024;
+/** look-288: a crown's sprays at the shrubs' texels: the photographed leaves keep their veins at the chase camera. */
+const SPRAY_ATLAS_PX = 1024;
+/** look-288: the photographed leaves carry their own relief and light; the class's generic tile only breaks their light. */
+/**
+ * look-288: the photographed sprays' crown law. `cardScale`: a card this many times its site's size — a grown crown's 230
+ * sprays carried under half a real crown's leaf area, a stack of small fans on bare limbs. `tintSat`: the share of the card
+ * tint's saturation kept: the scanned leaf is painted in its species' green already, and the tint multiplied a second one
+ * over it (a lit crown's green over red 2.0 and over blue 5; a photographed oak's 1.5 and 3).
+ */
+const PHOTO_CROWN = Object.freeze({ cardScale: 1.45, shrubScale: 1.2, tintSat: 0.4 });
+const leafDetailNormalScale = (): number => (photoLeavesReady() ? 0.25 : LEAF_DETAIL_NORMAL_SCALE);
 /**
  * Trees round 5 (the field law, createVegetation's addFieldTree): a field tree within this share of a woodlot's outline
  * beyond it stands at the wood's edge; past this many metres beyond its field's grass margin it is in the interior, unless
@@ -3183,12 +3199,13 @@ function buildGrownTree(species: GrowthSpecies, seed: number, variant: number, p
   // bare one none. The gain sits a little over the legacy 1.7: the spray atlases paint a touch darker than the round-8
   // ones.
   const [hueBase, satBase, gain] = grownTintLaw(profile.family, pal.birchLeaves === true, pal.bare === true);
-  const hue0 = pal.cardHue ?? hueBase, sat0 = pal.cardSat ?? satBase;
+  const hue0 = pal.cardHue ?? hueBase, sat0 = (pal.cardSat ?? satBase) * (photoLeavesReady() ? PHOTO_CROWN.tintSat : 1);
   // a palm's frond atlas holds one frond (makePalmFrondAtlas); its dead fronds (shade 0) are straw-brown
   const palm = profile.family === 'palm';
   let cards = weldGrownGeometry(emitLeafCards(skeleton, {
     tiles: palm ? 1 : SPRAY_ATLAS_TILES, rng: mulberry32((seed ^ 0x5eed) >>> 0), rows: growthCardRows(profile.family),
     stemWidth: GROWTH_CROWN_STEM_WIDTH,
+    ...(photoLeavesReady() && !palm && !pal.bare ? { cardScale: PHOTO_CROWN.cardScale } : {}),
     // (trees round 8 pass B: a place with the canopy form darkens a crown's heart, its gain keeping the lit shell)
     ...(canopyForm ? { depthShade: GROWTH_CANOPY_DEPTH.depthShade } : {}),
     tint(shade, site, r) {
@@ -5674,7 +5691,7 @@ function* vegetationBuildSteps(
       }
       shader.fragmentShader = _mustReplace(shader.fragmentShader, '#include <lights_fragment_begin>', soft);
       shader.fragmentShader = _mustReplace(shader.fragmentShader, '#include <common>',
-        '#include <common>\nfloat cotLeafShadow( float s ) { return mix( 0.22, 1.0, s ); }');
+        '#include <common>\nfloat cotLeafShadow( float s ) { return mix( 0.3, 1.0, s ); }');
       // The sky under a shaded cluster: the leaves above it occlude the sky the way they block the sun, so the
       // indirect terms fall to 50 % where the cluster is fully shadowed (the raw visibility recovered from the
       // softened cotSunVis) — the crown's shade side reads as shade, not as a second, dimmer lit side. Guarded on
@@ -5682,7 +5699,7 @@ function* vegetationBuildSteps(
       const end = THREE.ShaderChunk.lights_fragment_end;
       if (end.includes('irradiance *= cotAmbDim;') && end.includes('iblIrradiance *= cotAmbDim;')) {
         shader.fragmentShader = _mustReplace(shader.fragmentShader, '#include <lights_fragment_end>',
-          end.replace('irradiance *= cotAmbDim;', 'float cotLeafSky = mix( 0.50, 1.0, saturate( ( cotSunVis - 0.22 ) / 0.78 ) );\n\t\tirradiance *= cotAmbDim * cotLeafSky;')
+          end.replace('irradiance *= cotAmbDim;', 'float cotLeafSky = mix( 0.68, 1.0, saturate( ( cotSunVis - 0.3 ) / 0.7 ) );\n\t\tirradiance *= cotAmbDim * cotLeafSky;')
             .replace('iblIrradiance *= cotAmbDim;', 'iblIrradiance *= cotAmbDim * cotLeafSky;'));
       }
     }
@@ -6004,7 +6021,7 @@ function* vegetationBuildSteps(
       // a snowy palette's texTone is the round-8 cards' hoar-frost wash (their snow); the spray atlas paints its snow
       tex: (r, pal) => {
         const fp = formPal(pal);
-        return makeSprayAtlas(grownFormSprayKind(growth, fp), r, texSize(512), (fp.snow ?? 0) > 0.05 ? null : fp.texTone || null, fp.snow ?? 0);
+        return makeSprayAtlas(grownFormSprayKind(growth, fp), r, texSize(SPRAY_ATLAS_PX), (fp.snow ?? 0) > 0.05 ? null : fp.texTone || null, fp.snow ?? 0);
       },
       // (trees round 6, on a place with round 8's canopy form: the open variant beside the forest-grown pair, and the field
       // crowns, grow open-grown — broad and low, treeGrowth.ts GROWTH_OPEN_FORM)
@@ -6027,7 +6044,7 @@ function* vegetationBuildSteps(
       texSeed: legacy.texSeed, nearSeed: legacy.nearSeed, farSeed: legacy.farSeed, grown: true,
       tex: (r, pal) => {
         const p = placePal(pal);
-        return makeSprayAtlas('mangrove', r, texSize(512), (p.snow ?? 0) > 0.05 ? null : p.texTone || null, p.snow ?? 0);
+        return makeSprayAtlas('mangrove', r, texSize(SPRAY_ATLAS_PX), (p.snow ?? 0) > 0.05 ? null : p.texTone || null, p.snow ?? 0);
       },
       near: (k, pal) => buildGrownTree('mangrove', seed + legacy.nearSeed + k * 7, k, placePal(pal)),
       far: legacy.far,
@@ -6131,7 +6148,7 @@ function* vegetationBuildSteps(
       // phones keep the flat card program). The tile is a material property, so every species shares one program.
       // trees round 2: a slot grown as a form of another family takes that family's detail (grownDefinition)
       const leafTile = leafDetail.texture(leafDetail.classOf(SPECIES[sp].detailSpecies ?? sp, palOf(sp)));
-      if (leafTile) { fm.normalMap = leafTile; fm.normalScale.set(LEAF_DETAIL_NORMAL_SCALE, LEAF_DETAIL_NORMAL_SCALE); }
+      if (leafTile) { fm.normalMap = leafTile; fm.normalScale.setScalar(leafDetailNormalScale()); }
       // p2 trees lane: the grown crowns' edge-on fade (foliageWindHook) and their back-lit transmission gain
       // (canopyLighting.ts COT_GROWN_CROWN: the dark Saltmere and Frontier crowns against a low sun)
       // trees round 2: and their clusters turn to face the camera (COT_LEAF_BILLBOARD; the palms' fronds carry no frame)
@@ -8237,7 +8254,7 @@ function* vegetationBuildSteps(
       map, alphaTest: 0.38, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: 1.0, metalness: 0.0,
     });
     const tile = leafDetail.texture(leafDetail.classOf('oak', pal));
-    if (tile) { material.normalMap = tile; material.normalScale.set(LEAF_DETAIL_NORMAL_SCALE, LEAF_DETAIL_NORMAL_SCALE); }
+    if (tile) { material.normalMap = tile; material.normalScale.setScalar(leafDetailNormalScale()); }
     material.defines = { ...(material.defines ?? {}), COT_CARD_EDGE_FADE: '', COT_GROWN_CROWN: (GROWN_CROWN_TRANSMISSION * treeBiomeTransmission(cfg?.id)).toFixed(2),
       COT_LEAF_BILLBOARD: GROWN_LEAF_BILLBOARD.toFixed(2) };
     engineCtx.setupShadowMaterial(material, shrubFoliageHook);

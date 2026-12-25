@@ -13,6 +13,7 @@
 // toward black). Straight alpha in an ImageData upload, sRGB, the same sampling policy as the round-8 atlases.
 // Deterministic from the RNG; canvas painting only (the receipts run it on the native canvas).
 import * as THREE from 'three';
+import { createLeafStamper, type LeafStamper, type PhotoLeafRow } from './photoLeaves.ts';
 
 type Rng = () => number;
 type ToneFunction = (hue: number, saturation: number, lightness: number) => readonly [number, number, number];
@@ -69,6 +70,14 @@ export const SPRAY_ATLAS_COVERAGE: Readonly<Record<SprayKind, number>> = Object.
  * on this many more twigs, the back layer this light and the midrib this light against the blade.
  */
 const SPRAY_LEAF_LAW = Object.freeze({ leafScale: 0.82, spacingScale: 0.72, extraTwigs: 5, backLayer: 0.72, vein: 0.8, stemFrom: 0.25, wood: 1 });
+/**
+ * look-288 (Kevin 2026-12-25, "realistic world of tanks / war thunder"): the photographed leaves' law. The drawn sprays
+ * packed their leaves edge to edge along every twig, so a card's middle was one solid mass and a crown a stack of pads.
+ * Real foliage is gaps and contrast: fewer leaves on more, longer twigs that fill the tile, a leaf in the light beside
+ * one in the shade.
+ */
+const PHOTO_LEAF_LAW = Object.freeze({ leafScale: 0.62, spacingScale: 1.1, extraTwigs: 11, backLayer: 0.42, vein: 0.8, stemFrom: 0.3, wood: 0.8 });
+const PHOTO_SHRUB_LAW = Object.freeze({ leafScale: 0.5, spacingScale: 0.85, extraTwigs: 11, backLayer: 0.42, vein: 0.85, stemFrom: 0.08, wood: 1.2 });
 /** The pinnate sprays (the acacia's leaflets) as they were: round 4's parasol is tuned on them. */
 const SPRAY_LEAF_LAW_PINNATE = Object.freeze({ leafScale: 1, spacingScale: 1, extraTwigs: 0, backLayer: 0.6, vein: 0.62, stemFrom: 0.25, wood: 1 });
 /**
@@ -398,6 +407,17 @@ function shrubTwigs(stem: Pt[], twigs: Pt[][], S: number, rng: Rng, recipe: Broa
   }
 }
 
+/** look-288: the photographed leaf each drawn outline takes (photoLeaves.ts); the pinnate leaflets stay drawn. */
+const PHOTO_LEAF: Readonly<Partial<Record<LeafShape, PhotoLeafRow>>> = Object.freeze({
+  lobed: 'lobed', deltoid: 'deltoid', lance: 'lance', falcate: 'lance', oval: 'oval', round: 'oval', serrate: 'serrate',
+});
+/** The kinds whose leaf is another photograph than their outline's: thick glossy evergreens, the birch's toothed one. */
+const PHOTO_LEAF_KIND: Readonly<Partial<Record<SprayKind, PhotoLeafRow>>> = Object.freeze({
+  mangrove: 'leathery', holmOak: 'leathery', olive: 'leathery', birch: 'serrate',
+});
+/** The leaf stamper of the atlas being painted (makeSprayAtlasSteps), null where the sheet is not loaded. */
+let leafStamper: LeafStamper | null = null;
+
 /** One broadleaf spray tile: a stem, side twigs, a back layer and a front layer of leaves. */
 function paintBroadleafTile(ctx: CanvasRenderingContext2D, S: number, rng: Rng, kind: SprayKind, recipe: BroadleafRecipe,
   shrub = false): Pt[][] {
@@ -411,7 +431,8 @@ function paintBroadleafTile(ctx: CanvasRenderingContext2D, S: number, rng: Rng, 
   const stem = twigPoints(p0, -Math.PI / 2 + lean, stemLen, (rng() - 0.5) * 0.5, 10);
   const twigs: Pt[][] = [stem];
   // (the acacia's pinnate leaflets keep round 4's parasol tuning: the law is the blade-leaved sprays')
-  const law = recipe.shape === 'pinnate' ? (shrub ? SHRUB_LEAF_LAW_PINNATE : SPRAY_LEAF_LAW_PINNATE) : shrub ? SHRUB_LEAF_LAW : SPRAY_LEAF_LAW;
+  const photo = leafStamper ? PHOTO_LEAF_KIND[kind] ?? PHOTO_LEAF[recipe.shape] ?? null : null;
+  const law = photo ? (shrub ? PHOTO_SHRUB_LAW : PHOTO_LEAF_LAW) : recipe.shape === 'pinnate' ? (shrub ? SHRUB_LEAF_LAW_PINNATE : SPRAY_LEAF_LAW_PINNATE) : shrub ? SHRUB_LEAF_LAW : SPRAY_LEAF_LAW;
   const nTw = recipe.twigs[0] + ((rng() * (recipe.twigs[1] - recipe.twigs[0] + 1)) | 0) + law.extraTwigs;
   // trees round 5 (the gauntlet's wave 98: the treeline's "leaf silhouettes are individually legible at that range [40-60
   // m], meaning the leaves are many times life size"): a crown's blade-leaved spray is not the even herringbone either —
@@ -466,12 +487,20 @@ function paintBroadleafTile(ctx: CanvasRenderingContext2D, S: number, rng: Rng, 
         const g = recipe.droop * (layer === 0 ? 0.6 : 1);
         const ax = Math.cos(angle) * (1 - g * 0.5), ay = Math.sin(angle) * (1 - g * 0.5) + g * 0.5;
         const a = Math.atan2(ay, ax);
+        // look-288: a leaf that would cross the tile's falloff ellipse (finishSprayTiles) is not there, where the falloff
+        // had cut it along one smooth arc: the card's edge is its leaves' own, never a disc's
+        if (photo) {
+          const reach = L * (1 + recipe.petiole), ex = (at.p.x + Math.cos(a) * reach) / S * 2 - 1, ey = (at.p.y + Math.sin(a) * reach) / S * 2 - 1;
+          if (Math.hypot(ex, ey) > 0.86) continue;
+        }
         // value: lighter toward the spray tip (young leaves, the sun side); the back layer in shade. Trees round 2: and
         // by where the leaf sits in the cluster — the rim of the tile's leaf mass in the light, its heart in shade
         const rim = Math.min(1, Math.hypot(at.p.x - S * 0.5, (at.p.y - S * 0.52) * 0.9) / (S * 0.42));
         const sun = (0.80 + 0.32 * t + (rng() - 0.5) * 0.36) * (0.82 + 0.3 * rim);
         const deep = rng() < 0.14 ? 0.6 : 1;
-        const light = base.light * sun * deep * (layer === 0 ? law.backLayer : 1);
+        // look-288: each scanned leaf faces its own way: some catch the sky, some turn from it
+        const facing = photo ? 0.62 + 0.86 * rng() * rng() + 0.3 * rng() : 1;
+        const light = base.light * sun * deep * facing * (layer === 0 ? law.backLayer : 1);
         const hue = base.hue + (rng() - 0.5) * 0.035 + (t - 0.5) * 0.012;
         const sat = base.sat * (0.88 + rng() * 0.24);
         ctx.save();
@@ -485,6 +514,12 @@ function paintBroadleafTile(ctx: CanvasRenderingContext2D, S: number, rng: Rng, 
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(pet, 0); ctx.stroke();
         }
         ctx.translate(pet, 0);
+        if (photo && leafStamper) {
+          // look-288: the scanned leaf in the drawn one's place, turned a little out of the card's plane as it hangs
+          leafStamper.stamp(ctx, photo, rng, L, W * (0.72 + rng() * 0.42), { hue, sat, light });
+          ctx.restore();
+          continue;
+        }
         ctx.fillStyle = css(hue, sat, light);
         leafPath(ctx, recipe.shape, L, W, rng);
         ctx.fill();
@@ -1484,6 +1519,7 @@ export function* makeSprayAtlasSteps(kind: SprayKind, rng: Rng, size: number, to
   const ctx = c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D | null;
   if (!ctx) throw new Error('world/treeSprayAtlas: Canvas2D context unavailable');
   ctx.clearRect(0, 0, s, s);
+  const stamper = createLeafStamper(css);
   let snowSeed = 0x5a0f ^ Math.round(snow * 1000);
   const snowRng: Rng = () => { snowSeed = (Math.imul(snowSeed ^ (snowSeed >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0; return ((snowSeed ^ (snowSeed >>> 13)) >>> 0) / 4294967296; };
   for (let ty = 0; ty < T; ty++) for (let tx = 0; tx < T; tx++) {
@@ -1492,12 +1528,14 @@ export function* makeSprayAtlasSteps(kind: SprayKind, rng: Rng, size: number, to
     ctx.rect(tx * S, ty * S, S, S);
     ctx.clip();
     ctx.translate(tx * S, ty * S);
+    leafStamper = stamper;
     const twigs = shrub && ty * T + tx === SHRUB_STEM_TILE ? paintShrubStemTile(ctx, S, rng)
       : kind === 'birch-bare' ? paintBareTile(ctx, S, rng) : kind === 'broom' ? paintBroomTile(ctx, S, rng)
       : BARE_PAINTERS[kind] ? BARE_PAINTERS[kind](ctx, S, rng)
       : ROUND5_PAINTERS[kind] ? ROUND5_PAINTERS[kind](ctx, S, rng, ty * T + tx)
       : BROADLEAF_RECIPES[kind] ? paintBroadleafTile(ctx, S, rng, kind, BROADLEAF_RECIPES[kind], shrub)
         : paintConiferTile(ctx, S, rng, kind);
+    leafStamper = null; // (a stepped bake may interleave with another's: each tile takes its own)
     // a winter palette's snow load rides the twigs of the top tile row — the snow-laden sprays the sky-facing seats
     // take (vegetation.ts buildGrownTree); the bottom row stays bare (its own stream: the leaf painting never moves)
     if (snow > 0.05 && ty === 0) paintSpraySnow(ctx, twigs, S * (kind === 'birch-bare' || BARE_PAINTERS[kind] ? 0.035 : 0.07), snow, snowRng);

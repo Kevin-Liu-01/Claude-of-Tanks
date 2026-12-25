@@ -1,0 +1,97 @@
+// src/world/photoLeaves.ts — the photographed leaves of the grown trees (look-288, Kevin 2026-12-25).
+//
+// treeSprayAtlas.ts decides where every leaf of a spray sits, how long it is, how it hangs and how the light falls on it;
+// this module draws the leaf itself from a scan. One sheet serves every species (tools/foliage-leaf-sheet.mjs, from
+// ambientCG's CC0 leaf sets): each scan has its own mean colour divided out, so a stamp takes the species' leaf colour,
+// the map's palette and the leaf's own light, and keeps the scan's veins, blemishes and outline.
+//
+// The sheet loads beside the battle's other sources (map.ts) and is optional: without it (a failed download, the Node
+// tools) the sprays are drawn as before.
+import ledger from './photoLeaves.ledger.json' with { type: 'json' };
+
+type Rng = () => number;
+export type PhotoLeafRow = keyof typeof ledger.leaves;
+interface LeafTone { hue: number; sat: number; light: number }
+export interface LeafStamper {
+  /** Draw a leaf of `row` from the origin along +x, `length` long and `halfWidth` to either side. */
+  stamp(ctx: CanvasRenderingContext2D, row: PhotoLeafRow, rng: Rng, length: number, halfWidth: number, tone: LeafTone): void;
+}
+
+const CELL = 128;
+/** The scans' mean (sRGB) in the sheet: the generator's MEAN. */
+const SHEET_MEAN = 0.72;
+const ROWS = Object.keys(ledger.leaves) as PhotoLeafRow[];
+/** Light steps an octave and hue steps a turn a stamp's tone is rounded to: each is one tinted strip. */
+const LIGHT_STEPS = 5, HUE_STEPS = 90;
+
+let sheet: CanvasImageSource | null = null;
+let pending: Promise<void> | null = null;
+
+/** Load the leaf sheet once a page (a failure leaves the drawn leaves, and the next battle asks again). */
+export function loadPhotoLeaves(): Promise<void> {
+  if (sheet || typeof Image === 'undefined') return Promise.resolve();
+  pending ??= (async () => {
+    try {
+      const image = new Image();
+      image.src = `/${ledger.file.replace(/^public\//, '')}`;
+      await image.decode();
+      sheet = image;
+    } catch (error) {
+      console.warn('[world] the photographed leaves did not load; the trees keep their drawn ones', error);
+    } finally { pending = null; }
+  })();
+  return pending;
+}
+
+/** Whether this world's sprays are painted from the sheet. */
+export function photoLeavesReady(): boolean { return sheet !== null; }
+
+/** The Node receipts hand their own decoded sheet (null: the drawn leaves). */
+export function setPhotoLeafSheet(image: CanvasImageSource | null): void { sheet = image; }
+
+/** A stamper for one atlas: the strips it tints are the atlas' own and go with it. Null without the sheet. */
+export function createLeafStamper(css: (h: number, s: number, l: number) => string): LeafStamper | null {
+  const source = sheet;
+  if (!source) return null;
+  const strips = new Map<string, HTMLCanvasElement>();
+  const strip = (row: PhotoLeafRow, cell: number, tone: LeafTone): HTMLCanvasElement => {
+    const l = Math.round(Math.log2(Math.max(0.004, tone.light)) * LIGHT_STEPS), h = Math.round(tone.hue * HUE_STEPS);
+    const key = `${row}:${cell}:${l}:${h}`;
+    let c = strips.get(key);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = cell * (sheetColumns(row)); c.height = cell;
+    const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+    const draw = (): void => ctx.drawImage(source, 0, ROWS.indexOf(row) * CELL, sheetColumns(row) * CELL, CELL, 0, 0, c!.width, cell);
+    ctx.imageSmoothingQuality = 'high';
+    draw();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = brighten(css(h / HUE_STEPS, tone.sat, 2 ** (l / LIGHT_STEPS)), 1 / SHEET_MEAN);
+    ctx.fillRect(0, 0, c.width, cell);
+    ctx.globalCompositeOperation = 'destination-in';
+    draw();
+    strips.set(key, c);
+    return c;
+  };
+  return {
+    stamp(ctx, row, rng, length, halfWidth, tone) {
+      const leaves = ledger.leaves[row], k = Math.min(leaves.length - 1, (rng() * leaves.length) | 0), [along, across] = leaves[k];
+      // the strip's cell a power of two at or over the leaf's drawn length: no scan is minified past 2:1 in a stamp
+      const cell = length > 64 ? 128 : length > 32 ? 64 : 32, span = spanOf(row), q = cell / CELL;
+      const w = span * cell, sx = length / (along * q), sy = (halfWidth * 2) / (across * q) * (rng() < 0.5 ? -1 : 1);
+      ctx.save();
+      ctx.scale(sx, sy);
+      ctx.drawImage(strip(row, cell, tone), k * w, 0, w, cell, -3 * q, -cell / 2, w, cell);
+      ctx.restore();
+    },
+  };
+}
+
+const spanOf = (row: PhotoLeafRow): number => (row === 'frond' ? 2 : 1);
+const sheetColumns = (row: PhotoLeafRow): number => ledger.leaves[row].length * spanOf(row);
+
+/** An rgb() colour times `k`, held at white. */
+function brighten(rgb: string, k: number): string {
+  const [r, g, b] = (rgb.match(/[\d.]+/g) ?? ['0', '0', '0']).map((v) => Math.min(255, Math.round(Number(v) * k)));
+  return `rgb(${r},${g},${b})`;
+}

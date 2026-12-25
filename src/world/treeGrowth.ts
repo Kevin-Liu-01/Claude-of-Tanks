@@ -2380,6 +2380,8 @@ interface CardEmitOptions {
    */
   lobeShare?: number;
   depthShade?: number;
+  /** look-288: each card this many times its site's size, from its seat (the open photographed sprays overlap into a crown). */
+  cardScale?: number;
   /**
    * Trees round 8 (2026-10-08, the gauntlet's wave 275 on the leafy bushes: "dark, evenly lit masses of repeated leaf
    * cards, with no sunlit mass"): the centre the volume normal turns about and the vertical scale of its offset (the
@@ -2462,7 +2464,9 @@ export function emitLeafCards(skeleton: TreeSkeleton, options: CardEmitOptions):
   const axisA = new Float32Array(count * perCard * 3), leaf = new Float32Array(count * perCard * 3);
   const field = [0, 0, 0, 0];
   let o = 0;
+  const cardScale = options.cardScale ?? 1;
   for (const site of skeleton.leaves) {
+    const siteLength = site.length * (site.stem ? 1 : cardScale), siteWidth = site.width * (site.stem ? 1 : cardScale);
     const axis = v3(site.ax, site.ay, site.az), face = v3(site.nx, site.ny, site.nz);
     const right = norm(cross(axis, face));
     const tileX = site.tile % tiles, tileY = Math.floor(site.tile / tiles) % tiles;
@@ -2475,14 +2479,14 @@ export function emitLeafCards(skeleton: TreeSkeleton, options: CardEmitOptions):
     const rowAlong: number[] = [], rowSag: number[] = [], rowHalf: number[] = [];
     for (let r = 0; r < rowCount; r++) {
       const t = r / (rowCount - 1);
-      const along = -0.06 * site.length + t * site.length;
-      const sag = site.bend * site.length * t * t;
+      const along = -0.06 * siteLength + t * siteLength;
+      const sag = site.bend * siteLength * t * t;
       const cx = site.x + axis.x * along, cy = site.y + axis.y * along - sag, cz = site.z + axis.z * along;
-      const half = site.width * 0.5 * (rowCount === 2 ? (r === 0 ? stemWidth : 1) : r === 0 ? 0.55 : r === 1 ? 1 : 0.9);
+      const half = siteWidth * 0.5 * (rowCount === 2 ? (r === 0 ? stemWidth : 1) : r === 0 ? 0.55 : r === 1 ? 1 : 0.9);
       rows.push([v3(cx - right.x * half, cy - right.y * half, cz - right.z * half), v3(cx + right.x * half, cy + right.y * half, cz + right.z * half)]);
-      rowAlong.push(along - site.length * 0.45); rowSag.push(sag); rowHalf.push(half);
+      rowAlong.push(along - siteLength * 0.45); rowSag.push(sag); rowHalf.push(half);
     }
-    const centre = v3(site.x + axis.x * site.length * 0.45, site.y + axis.y * site.length * 0.45, site.z + axis.z * site.length * 0.45);
+    const centre = v3(site.x + axis.x * siteLength * 0.45, site.y + axis.y * siteLength * 0.45, site.z + axis.z * siteLength * 0.45);
     const faceOut = dot(face, norm(v3(centre.x - crown.x, centre.y - crown.y, centre.z - crown.z))) < 0 ? v3(-face.x, -face.y, -face.z) : face;
     const writeVertex = (p: V3, u: number, v: number, row: number, side: number): void => {
       const sx = p.x - volumeCentre.x, sy = (p.y - volumeCentre.y) * volumeYScale, sz = p.z - volumeCentre.z;

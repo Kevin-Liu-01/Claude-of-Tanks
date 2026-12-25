@@ -452,7 +452,7 @@ function correctMipCoverage(
   if (targetCoverage <= 0 || image.width < 2) return;
   const data = image.data;
   const currentCoverage = alphaCoverage(data, cutoff);
-  if (currentCoverage >= targetCoverage * 0.7 && currentCoverage <= targetCoverage * 1.3) return;
+  if (currentCoverage >= targetCoverage * 0.92 && currentCoverage <= targetCoverage * 1.08) return;
   // (2026-10-24, lockdown-251) the alphas' quantile from a 256-bin histogram, the value a descending sort puts at
   // quantileIndex: the sort of every texel's alpha (a million numbers at 1024²) was a tank switch's longest task
   const histogram = COVERAGE_HISTOGRAM.fill(0);
@@ -488,18 +488,26 @@ function correctMipCoverage(
  */
 function buildCoverageMipmaps(tex: THREE.Texture, cutoff: number): void {
   const img = tex.image as object | null | undefined;
-  if (!isDrawableImage(img)) return;
-  if (!img || !img.width || (tex.mipmaps && tex.mipmaps.length > 0)) return;
-  const size = img.width;
-  if (size !== img.height || (size & (size - 1)) !== 0) return; // square POT only
+  // look-288: an atlas handed over as pixels (the trees' sprays, the grass: an ImageData image, for its padded edges) is
+  // its own level 0. It was turned away here as undrawable, so every leaf card kept the driver's averaged mips, whose
+  // gaps close as they shrink: the crowns' solid pads.
+  const pixels = typeof ImageData !== 'undefined' && img instanceof ImageData ? img : null;
+  if (!pixels && !isDrawableImage(img)) return;
+  const source = pixels ?? (img as CanvasImageSource & { width: number; height: number });
+  if (!source.width || (tex.mipmaps && tex.mipmaps.length > 0)) return;
+  const size = source.width;
+  if (size !== source.height || (size & (size - 1)) !== 0) return; // square POT only
 
-  const cnv = document.createElement('canvas');
-  cnv.width = size;
-  cnv.height = size;
-  const ctx = cnv.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return;
-  ctx.drawImage(img, 0, 0);
-  const level0 = ctx.getImageData(0, 0, size, size);
+  let level0 = pixels;
+  if (!level0) {
+    const cnv = document.createElement('canvas');
+    cnv.width = size;
+    cnv.height = size;
+    const ctx = cnv.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.drawImage(source as CanvasImageSource, 0, 0);
+    level0 = ctx.getImageData(0, 0, size, size);
+  }
 
   const cutByte = Math.round(cutoff * 255);
   const d0 = level0.data;

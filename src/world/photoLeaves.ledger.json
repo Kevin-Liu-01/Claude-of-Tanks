@@ -1,0 +1,234 @@
+{
+ "file": "public/textures/foliage/leaves.webp",
+ "bytes": 133674,
+ "sha256": "083f4238cf01a3634bebd9c0dedbcd390e9ac1f0ac29b3e40b0974efe9ab2993",
+ "width": 1024,
+ "height": 1024,
+ "encode": [
+  "-q",
+  "86",
+  "-alpha_q",
+  "90",
+  "-exact",
+  "-sharp_yuv",
+  "-m",
+  "6"
+ ],
+ "encoder": "cwebp 1.6.0 / dwebp 1.6.0",
+ "sources": {
+  "LeafSet016": {
+   "color": "3abc7e28cac20179f9b7b537ee1bd0c688da45d65014f77160ae64921d93e40e",
+   "opacity": "7e01401a45c612d28074535e904729a74f5c3d1a2e3acafc38666bf8c7ca8530"
+  },
+  "LeafSet023": {
+   "color": "092611a4107f36b12e661f8e43e1b5eaf93fcb671d5188abab94abf84aa34401",
+   "opacity": "45f839d410dc9639704ad088a3e173d3604cc190baf2a9b167366aeb9355bee2"
+  },
+  "LeafSet013": {
+   "color": "6c26ae34936e532d84305327e407a4959663771f111e02cae18706f49568150a",
+   "opacity": "d2cbfec7d7484f29bda94689f77919afd5195ec0d9c3fba07df4e02bcff262e8"
+  },
+  "LeafSet022": {
+   "color": "3a8d7c4699f945cda98c70752d6ce6ff212404b846338246a8da4ac811af7f3d",
+   "opacity": "994863c930425badee23ad4f7559df31e04b4315564b1b78d4464f7f954e8732"
+  },
+  "LeafSet024": {
+   "color": "da791cef092ad05f1409e41b5cfd83fc7cfc068ffc656ef775f1b94e2d9f166d",
+   "opacity": "9b473ec80076da82e1969e3bb898f5fb18643c8c2f9afcddae6f4750b9f098b7"
+  },
+  "LeafSet014": {
+   "color": "cd886f93c8e8d5ded48bd8478f0a949abf8de40367cbdbb2b105dbbaeb75da4f",
+   "opacity": "a855f0863d731adce2776a23e910819ed0fd01728b160b7e9d001cbc831fe861"
+  },
+  "LeafSet002": {
+   "color": "daf86853114f1895c42458723417c14b45b1ab64c834b85fb138d7da85b6f847",
+   "opacity": "bd58854a01961c06c118a2bf767e0adf37fa5ab824d8260c9e9bab7167035723"
+  },
+  "LeafSet019": {
+   "color": "fb710279acab55ffc135014857ca24369e63c6224871608def297bd93c392fad",
+   "opacity": "1ced7951d7efae9894855f4d551c125ffcf469d14838ed0f31790992b9843f7f"
+  }
+ },
+ "leaves": {
+  "lobed": [
+   [
+    122,
+    83
+   ],
+   [
+    122,
+    63
+   ],
+   [
+    122,
+    90
+   ],
+   [
+    122,
+    82
+   ],
+   [
+    122,
+    74
+   ]
+  ],
+  "deltoid": [
+   [
+    122,
+    69
+   ],
+   [
+    122,
+    78
+   ],
+   [
+    122,
+    78
+   ],
+   [
+    122,
+    67
+   ],
+   [
+    122,
+    73
+   ],
+   [
+    122,
+    75
+   ]
+  ],
+  "lance": [
+   [
+    122,
+    29
+   ],
+   [
+    122,
+    29
+   ],
+   [
+    122,
+    29
+   ],
+   [
+    122,
+    32
+   ]
+  ],
+  "leathery": [
+   [
+    122,
+    52
+   ],
+   [
+    122,
+    49
+   ],
+   [
+    122,
+    53
+   ],
+   [
+    122,
+    50
+   ]
+  ],
+  "oval": [
+   [
+    122,
+    84
+   ],
+   [
+    122,
+    89
+   ],
+   [
+    122,
+    93
+   ],
+   [
+    122,
+    89
+   ],
+   [
+    122,
+    85
+   ],
+   [
+    122,
+    89
+   ],
+   [
+    122,
+    88
+   ],
+   [
+    122,
+    90
+   ]
+  ],
+  "serrate": [
+   [
+    122,
+    66
+   ],
+   [
+    122,
+    63
+   ],
+   [
+    122,
+    55
+   ],
+   [
+    122,
+    64
+   ],
+   [
+    122,
+    59
+   ],
+   [
+    122,
+    69
+   ]
+  ],
+  "sprig": [
+   [
+    122,
+    36
+   ],
+   [
+    122,
+    57
+   ],
+   [
+    122,
+    56
+   ],
+   [
+    122,
+    46
+   ],
+   [
+    122,
+    57
+   ]
+  ],
+  "frond": [
+   [
+    250,
+    121
+   ],
+   [
+    250,
+    90
+   ],
+   [
+    250,
+    94
+   ]
+  ]
+ }
+}

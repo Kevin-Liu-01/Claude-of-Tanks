@@ -46,6 +46,7 @@ import { createGroundCoverClearance } from './groundCoverClearance.ts';
 import { withGroundCoverHoles, type GroundCoverHole } from './sceneryPlan.ts';
 import { clearShrubsFromSolids } from './shrubClearance.ts';
 import { prepareSourcedTerrain, setPhotoLoadGate } from './sourcedTextures.ts';
+import { loadPhotoLeaves } from './photoLeaves.ts';
 import { classFetch } from '../engine/fetchClasses.ts';
 import { getDeviceTier, resolvePresetName } from '../engine/quality.ts';
 import { splitProgramVariants } from '../engine/programVariants.ts';
@@ -491,6 +492,8 @@ export async function createMapAsync(
   kitsReady.catch(() => { /* awaited before the props build, which reports it */ });
   const terrainConfig: TerrainMapConfig = config;
   const terrainSources = prepareSourcedTerrain(config.id, terrainConfig.splat || {}, { worker: true });
+  // (look-288) the photographed leaves beside them, awaited before the trees paint their sprays
+  const leavesReady = loadPhotoLeaves();
   // (the time-to-battle lane, 2026-10-07) the map's planned wreck bakes start in their own worker now, beside the
   // terrain and the vegetation, instead of one by one inside the props build (wreckBakePrefetch.ts)
   // (wreck-bake-after-reveal-278) unless the map's wreck facts are recorded: its hulks then place from them and bake after
@@ -562,6 +565,7 @@ export async function createMapAsync(
     builtTerrain = terrain;
     submitPrograms(terrain);
     await step('Planting vegetation', 0.58);
+    await leavesReady;
     const vegetation = await createVegetationAsync(heightField, engineCtx, 2001, config,
       sub('Planting vegetation', 0.58, 0.82), fineSlices);
     builtVegetation = vegetation;
