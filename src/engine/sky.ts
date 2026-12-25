@@ -639,15 +639,25 @@ vec3 cotNightSky( vec3 dn, vec3 moonDir, float galaxy, vec3 nebula, float planet
 	// one pixel's angle at this direction (radians; continuous across the lat-long seam, unlike the cell coordinates)
 	float pxAngle = max( length( fwidth( dn ) ), 1e-5 );
 	// galactic band: a great circle tilted off the zenith, denser and faintly luminous along it; a galaxy
-	// preset widens it and paints nebula clouds along it with three octaves of value noise
+	// preset widens it and paints nebula clouds along it: a warped five-octave field with a paler core, violet edges and
+	// dark dust lanes across it (look-288: three octaves read as soft pink blobs)
 	vec3 bandN = normalize( vec3( 0.47, 0.88, -0.10 ) );
 	float bandD = abs( dot( dn, bandN ) );
 	float band = exp( -bandD * bandD * ( 34.0 / max( galaxy, 0.25 ) ) ) * galaxy;
-	float nebulaW = 0.0;
+	vec3 nebulaCol = vec3( 0.0 );
+	float dustLane = 0.0;
 	if ( dot( nebula, nebula ) > 0.0001 ) {
-		float n1 = cotValueNoise( dn * 6.0 + 3.1 ), n2 = cotValueNoise( dn * 13.0 - 7.7 ), n3 = cotValueNoise( dn * 27.0 + 1.9 );
-		float cloud = n1 * 0.55 + n2 * 0.30 + n3 * 0.15;
-		nebulaW = exp( -bandD * bandD * 12.0 ) * smoothstep( 0.42, 0.78, cloud ) * galaxy;
+		vec3 q = dn * 3.4 + ( vec3( cotValueNoise( dn * 4.3 + 11.0 ), cotValueNoise( dn * 4.3 - 5.0 ), cotValueNoise( dn * 4.3 + 2.0 ) ) - 0.5 ) * 1.5;
+		float n1 = cotValueNoise( q * 1.7 + 3.1 ), n2 = cotValueNoise( q * 3.9 - 7.7 ), n3 = cotValueNoise( q * 8.7 + 1.9 );
+		float n4 = cotValueNoise( q * 19.0 - 2.3 ), n5 = cotValueNoise( q * 41.0 + 5.7 );
+		float cloud = n1 * 0.42 + n2 * 0.27 + n3 * 0.16 + n4 * 0.10 + n5 * 0.05;
+		float along = exp( -bandD * bandD * 14.0 );
+		float body = smoothstep( 0.34, 0.80, cloud + along * 0.10 );
+		float core = exp( -bandD * bandD * 70.0 ) * smoothstep( 0.45, 0.80, cloud );
+		dustLane = exp( -bandD * bandD * 90.0 ) * smoothstep( 0.46, 0.66, n2 * 0.45 + n3 * 0.30 + n4 * 0.25 );
+		vec3 edge = nebula * vec3( 0.62, 0.95, 1.35 );
+		nebulaCol = ( mix( edge, nebula, body ) * body * body * 0.62 + mix( nebula, vec3( 0.95, 0.78, 0.74 ), 0.6 ) * core * 0.42 )
+			* along * galaxy * ( 1.0 - 0.82 * dustLane );
 	}
 	// star cells on a lat-long grid (about 0.55 deg at the equator)
 	float lat = asin( clamp( dn.y, -1.0, 1.0 ) );
@@ -766,7 +776,7 @@ vec3 cotNightSky( vec3 dn, vec3 moonDir, float galaxy, vec3 nebula, float planet
 	// the compact glow scales with the disc (a 3 deg planet keeps a ~4 deg halo, never a quarter-sky wash)
 	float glowPow = max( 900.0 * 0.0070 / moonR, 160.0 );
 	float glow = (1.0 - earth) * (pow( max( md, 0.0 ), glowPow ) * 0.24 + pow( max( md, 0.0 ), 48.0 ) * 0.030);
-	return (1.0 - earth * disc) * ( stars * 0.90 + ( band * vec3( 0.16, 0.19, 0.28 ) * 0.18 + nebula * nebulaW * 0.55 ) * starVis ) * horizonFade
+	return (1.0 - earth * disc) * ( stars * 0.90 + ( band * vec3( 0.16, 0.19, 0.28 ) * 0.18 * ( 1.0 - 0.6 * dustLane ) + nebulaCol * 0.62 ) * starVis ) * horizonFade
 		+ moonCol * disc * 1.7 + planetTint * glow * horizonFade;
 }`;
 

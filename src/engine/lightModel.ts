@@ -82,7 +82,8 @@ function lightTune(name: string, fallback: number): number {
  */
 export const LIGHT_SOLAR_IRRADIANCE = 4.99;
 /** Diffuse sky light over the dome's own radiance (aerosol + fair-weather cloud light the clean sky lacks). */
-export const SKY_DIFFUSE_GAIN = 1.45;
+// (look-288) 1.45 -> 1.78 with the key 1.5 -> 1.65: shade on a clear day stays readable, the sun still 3 : 1 over it
+export const SKY_DIFFUSE_GAIN = 1.78;
 /**
  * 2026-10-03 (the skies-and-atmosphere lane; the gauntlet's wave 0: the shade under a hull rendered indigo on straw and
  * teal on grass): the share of the clean dome's hue the sky's diffuse light keeps about its luminance. The dome's
@@ -177,7 +178,7 @@ export const NIGHT_SKY_GLOW = 0.22;
  * for a night a little more visible, not darker; the shade keeps the glow's light).
  * (2026-10-03: +0.265 while the daylight key sat at 1.05, carrying the night's camera; −0.25 again with the key back at 1.5.)
  */
-export const NIGHT_EV = -0.25;
+export const NIGHT_EV = -0.39; // (look-288) -0.25 -> -0.39: the night camera holds where it stood under the brighter day key
 /**
  * The camera's low-sun offset (EV with the sun near the horizon, full below 6°, none above 18°): a golden-hour scene is
  * exposed for its sky rather than opened toward the day's key, so the long light keeps its depth and the sky its blue
@@ -222,7 +223,7 @@ export const GROUND_SUNLIT_SHARE = 0.5;
  * 79–80, where a photographer keeps it near white with +1 to +1.5 EV over a mid-grey meter). The calibration returns
  * only with an albedo-aware key that holds snow and bright sand high (the lane's next hand-over).
  */
-export const EXPOSURE_KEY = 1.5;
+export const EXPOSURE_KEY = 1.65;
 export const EXPOSURE_ADAPTATION = 0.6;
 /** The camera's adaptation bounds around its key (a night scene stays a night scene, a snowfield never goes grey). */
 export const EXPOSURE_MIN = 0.45;

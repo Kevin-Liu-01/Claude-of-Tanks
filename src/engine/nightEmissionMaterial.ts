@@ -32,7 +32,8 @@ export const NIGHT_RED_DISPLAY_LEVEL = .5;
  * the camera opens further (an overcast deck, the night), where it would otherwise glow salmon above its lit neighbours;
  * at the day key and under any brighter sky its authored radiance is exact.
  */
-export const NIGHT_RED_FLOOR_EXPOSURE = 1.5;
+// (look-288: 1.5 -> 1.65 with the grounded day key)
+export const NIGHT_RED_FLOOR_EXPOSURE = 1.65;
 /** The camera's exposure, shared by reference with every night-lens program (post.ts sets it each frame). */
 const nightEmissionExposure = { value: 1 };
 /** post.ts: the output pass's exposure, so a lit red lens keeps under its ceiling (NIGHT_RED_DISPLAY_LEVEL). */

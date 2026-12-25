@@ -31,7 +31,7 @@ export const MARS_SKY_PRESET = Object.freeze({
   // a dust-laden Mie term (optical depth ~0.3) whose single-scattering albedo absorbs blue (the butterscotch
   // sky), no ozone, a rust ground bounce. The dome stays dimmed to the galaxy; the dust glows near the key light.
   // The shared preset carries it so every map played under the Mars ruleset gets the same sky.
-  atmosphere: { rayleighScale: 0.03, mieScale: 60, mieG: 0.76, ozoneScale: 0, mieTintHex: 0xe8895a, groundAlbedoHex: 0x9b6a48 },
+  atmosphere: { rayleighScale: 0.03, mieScale: 60, mieG: 0.76, ozoneScale: 0, mieTintHex: 0xd9a07c, groundAlbedoHex: 0x9a7258 },
   // round 71 (2026-09-25): thin high water-ice clouds under the dust veil — the opt-in volumetric layer's cloudscape
   // (the Mars ruleset applies this shared preset directly, so the block lives here, not on the map config)
   // (2026-10-01: an authored constant sky — the dimmed galaxy dome is Mars' day, not a terrestrial night: no diurnal law)
