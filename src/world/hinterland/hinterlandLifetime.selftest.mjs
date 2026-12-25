@@ -109,6 +109,7 @@ const context = (fallback) => ({ engineCtx: {}, heightField: {}, ground: null, .
       worldBuildConfig: () => config, getDeviceTier: () => 'desktop',
       startHorizonRingBuild: () => assert.fail('a migrated map starts no ring'), finishHorizonRingAsync: async () => {},
       selectHinterland: () => true, startHinterlandBuild: () => source,
+      loadPhotoLeaves: () => Promise.resolve(), loadPhotoGrass: () => Promise.resolve(),
       skyDrawsEarth: () => false, loadEarthLand: () => Promise.resolve(),
       createHeightField: () => field, createHeightFieldAsync: async () => field, requireTerrainRoot: (value) => value,
       async buildTerrainMeshesAsync(_field, _engine, _config, _tick, _fine, streamOpts) {

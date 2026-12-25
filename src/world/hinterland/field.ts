@@ -754,7 +754,10 @@ export function createHinterlandField(
       }
     }
     if (ground.getBorderHedgeAt && edgeOut < HINTERLAND_NEAR_HOLD_M) out.hedge = ground.getBorderHedgeAt(x, z);
-    out.cls = spec.region.vegetation.habit === 'none' && spec.geology.sand < 0.3 ? HL_COVER.heath : HL_COVER.pasture;
+    // (look-288: green pasture capped the mesas of Mars) regolith and a sandy scrubland lie bare where nothing else covers them
+    const habit = spec.region.vegetation.habit;
+    if (spec.geology.rock === 'regolith' || (spec.geology.sand >= 0.3 && (habit === 'none' || habit === 'scrub'))) out.cls = HL_COVER.sand;
+    else out.cls = habit === 'none' ? HL_COVER.heath : HL_COVER.pasture;
     return out;
   }
 

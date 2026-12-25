@@ -216,6 +216,9 @@ for (const failureAt of ['tick', 'bake', 'import']) {
       startPlannedWreckBakes: () => null,
       startSurfacePaints: () => null,
       plannedSurfacePaints: () => [],
+      // (look-288) the photographed foliage starts beside the terrain and is awaited before the vegetation
+      loadPhotoLeaves: async () => { events.push('photo-leaves'); return true; },
+      loadPhotoGrass: async () => true,
       performance: { now: () => clock },
     };
     const run = new Function(...Object.keys(ports), code + '\nreturn createMapAsync;')(...Object.values(ports));

@@ -538,14 +538,6 @@ export default {
   // cairn that marks a desert track, stands beside the caravan road and the wadi track where each enters the basin.
   // Turned through 180 degrees about the ford like the rest of the map.
   scenery: {
-    // (the map-revival lane, 2026-10-07, round 1; gauntlet wave 235: "soft, low, banded mesas", "a stretched,
-    // vertically streaked texture on the steep slope") the two outliers' walls in relief (gourSkin.ts): the dolomite
-    // caprock in jointed blocks over the terrain's wall (the mesas' capCliff when a paired design declares it), a dark notch under it, the marl slope's red,
-    // ochre, green-grey and gypsum beds cut by rills, the fallen caprock on the talus
-    gours: [
-      { x0: -470, x1: -110, z0: 230, z1: 470, name: 'the North Mesa' },
-      { x0: -250, x1: 10, z0: -300, z1: -10, name: 'the Gara' },
-    ],
     rockFields: [
       { geology: 'sandstone', x: -330, z: 120, radius: 46, count: 3, slopeBias: 0.95, size: [2.5, 5], forms: [['outcrop', 0.65], ['scree', 0.35]], tone: DAHAR_ROCK, name: 'the wadi banks at -330,120' },
       { geology: 'sandstone', x: -250, z: 100, radius: 46, count: 3, slopeBias: 0.95, size: [2.5, 5], forms: [['outcrop', 0.65], ['scree', 0.35]], tone: DAHAR_ROCK, name: 'the wadi banks at -250,100' },

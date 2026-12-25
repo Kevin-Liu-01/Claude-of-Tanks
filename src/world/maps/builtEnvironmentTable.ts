@@ -165,7 +165,7 @@ export const BUILT_ENVIRONMENT = Object.freeze({
   // the Jamuna's chars, 2010: the village roads brick soling (the embankment roads past the villages stay earth)
   // (built-env-270, the photos: the chars' banks pale grey silt and sand, not the fields' dark soil)
   delta: row({ paved: null, paths: ['brick', 'brick', null, null, 'brick'], work: 'climate' }, 'bengal',
-    { boats: 'nouka', jetty: 'stilts', reeds: 'kash', drift: 'breton', ford: 'bamboo', bank: { kind: 'sand', widthM: 9, hex: 0xb8b0a0 } }),
+    { boats: 'nouka', jetty: 'stilts', reeds: 'kash', drift: 'breton', ford: 'bamboo', bank: { kind: 'sand', widthM: 9, hex: 0x8f8775 } }),
   // Wadi Rum, 2008
   badlands: row({ ...UNPAVED, ground: [{ x: 82.45, z: -61.65, hw: 2.5, hl: 52.5, yawDeg: 126.7, what: 'the track from the plaza to the Desert Patrol fort’s west gate, worn sand' }] }, 'wadirum'),
   // Kohima, 1944: the metalled Dimapur–Imphal road (path 1, south to north over the ridge), a dark tar macadam with few
@@ -229,7 +229,7 @@ export const BUILT_ENVIRONMENT = Object.freeze({
   // (built-env-270, the photos: the coast road and the village streets a patched asphalt — r1: every street, the cameras'
   // too; the beach pale limestone shingle and pebbles, not sand)
   saltwind: row({ paved: { tone: 0.92, patches: 1, cracks: 0.8, covers: 0.3, markings: 0.6 }, paths: ['patched', 'patched', 'patched', 'patched', 'patched', 'patched'], work: 'off' },
-    'dalmatian', { boats: 'gajeta', jetty: 'riva', reeds: 'phragmites', drift: 'breton', ford: 'gauge', bank: { kind: 'shingle', widthM: 14, hex: 0xd2cdc3, stoneM: 0.07 } }),
+    'dalmatian', { boats: 'gajeta', jetty: 'riva', reeds: 'phragmites', drift: 'breton', ford: 'gauge', bank: { kind: 'shingle', widthM: 14, hex: 0xb6b0a5, stoneM: 0.07 } }),
   // the Rur dams, 1944–45 (built-env-270, the photos: the lakes drawn down that winter, a wide bare band of grey-brown slate
   // and greywacke scree and silt below the dark root line; r4: the first band read as a pale dry strip — darker, wet)
   reservoir: row(PROTECTED, null, banked({ kind: 'shingle', widthM: 8, hex: 0x58534b, stoneM: 0.07 })),

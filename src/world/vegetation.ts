@@ -6520,7 +6520,8 @@ function* vegetationBuildSteps(
     // per-tree hue/value jitter, WIDE: identical-sibling canopies are the
     // loudest mid-distance tell, so value swings ~2x and hue drifts between
     // yellow-green and blue-green per instance
-    const vj = 0.58 + r() * 0.42;
+    // (look-288) three quarters to full, not half: a wood's trees differ by a fifth in value, and the darkest read as burnt
+    const vj = 0.74 + r() * 0.26;
     // content_breadth r3: the wide hue jitter is authored for verdant
     // variety — on the winter map a g-heavy roll re-saturated a frosted pine
     // back to summer green (the critique's lone green tree). pal.jitterHue

@@ -20,7 +20,7 @@ assert.equal((source.match(/shader\.uniforms\.uCanopyDet = \{ value: canopyDetai
   'near and far shaders use the same owned detail texture');
 assert.match(source, /m\.customDepthMaterial = foliageDepthMats\[sp\]/,
   'production custom shadow materials are the explicitly owned species materials');
-const build = new Function('THREE', 'registerRetainedObject3DResources', 'LEAF_DETAIL_NORMAL_SCALE',
+const build = new Function('THREE', 'registerRetainedObject3DResources', 'leafDetailNormalScale',
   `return ${stripTypeScriptTypes(`function* testFoliageSurfaces(group, speciesList, engineCtx,
     canopyDetailTex, barkMat, canopyFarMat, SPECIES, grassVariants, leafDetail) {
     const seed = 2001, mulberry32 = () => () => 0.5, palOf = () => ({});
@@ -32,7 +32,7 @@ const build = new Function('THREE', 'registerRetainedObject3DResources', 'LEAF_D
     const retainedTextures = [canopyDetailTex];
     ${source.slice(start, end)}
     return { foliageTex, foliageMats, foliageDepthMats };
-  }`)};`)(THREE, registerRetainedObject3DResources, LEAF_DETAIL_NORMAL_SCALE);
+  }`)};`)(THREE, registerRetainedObject3DResources, () => LEAF_DETAIL_NORMAL_SCALE); // (look-288: the painted leaves' scale; the photographs take a quarter)
 const texture = () => new THREE.DataTexture(new Uint8Array(16), 2, 2);
 
 for (const mapId of MAP_IDS) {

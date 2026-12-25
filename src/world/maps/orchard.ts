@@ -124,7 +124,7 @@ export default {
   // (ground lane, 2026-10-07, wave 251: Orchard's own palette row — its dry stony soil under the worn ground, Verdant's grass)
   // (round 5, wave 252: the cream limestone "golf-course sand bunkers" in a lawn) the sward the Chouf's in August — the
   // grass layer's tints drier, toward straw, the limestone kept
-  splat: { sourcedPalette: 'orchard', sourcedTint: { R: [1.85, 1.6, 1.25] }, fieldPatch: 1, midRelief: 0.74, tintA: [1.0, 1.0, 0.72], tintB: [0.74, 0.80, 0.52], tintC: [1.12, 1.06, 0.78], roadTint: [0.76, 0.7, 0.58] },
+  splat: { sourcedPalette: 'orchard', sourcedTint: { R: [1.48, 1.37, 1.16] }, fieldPatch: 1, midRelief: 0.74, tintA: [1.0, 1.0, 0.72], tintB: [0.74, 0.80, 0.52], tintC: [1.12, 1.06, 0.78], roadTint: [0.76, 0.7, 0.58] },
   vegetation: {
     species: ['oak', 'cedar', 'pine'], clusterMix: [['cedar', 0.46], ['pine', 0.34], ['oak', 0.2]],
     loneMix: [['oak', 0.64], ['cedar', 0.26], ['pine', 0.1]], rimMix: [['cedar', 0.54], ['pine', 0.36], ['oak', 0.1]],

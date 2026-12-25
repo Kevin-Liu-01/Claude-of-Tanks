@@ -49,19 +49,17 @@ const blades = (mesh) => {
 };
 const cam = new THREE.Vector3(0, 2, 0);
 
-// 1. The blade geometry: a clump of three strips, two segments each (five vertices, three triangles a blade); the far
-//    ring's single triangle blade.
+// 1. The card geometry (look-288: photographed tufts for bare blades): a clump of two crossed cards, two quads each; the
+//    mid and far rings' single card.
 {
   const clump = buildTallGrassClumpGeometry();
-  const perBlade = TALL_GRASS.bladeSegments * 2 + 1, trisPerBlade = TALL_GRASS.bladeSegments * 2 - 1;
-  assert.equal(TALL_GRASS.bladeSegments, 2, 'two segments: a third cost 40 % more triangles for a bend no thin strip shows');
-  assert.equal(clump.getAttribute('position').count, TALL_GRASS.bladesPerClump * perBlade, 'three blades of five vertices');
-  assert.equal(clump.index.count, TALL_GRASS.bladesPerClump * trisPerBlade * 3, 'nine triangles');
+  assert.equal(clump.getAttribute('position').count, 12, 'two cards of six vertices');
+  assert.equal(clump.index.count, 24, 'eight triangles: no more than the three blades it replaced (nine)');
   const three = buildTallGrassClumpGeometry(3, 3);
-  assert.equal(three.getAttribute('position').count, 21); assert.equal(three.index.count, 45, 'the builder still takes any segment count');
+  assert.equal(three.getAttribute('position').count, 24); assert.equal(three.index.count, 54, 'the builder still takes any segment count');
   three.dispose();
   const far = buildTallGrassFarGeometry();
-  assert.equal(far.getAttribute('position').count, 3); assert.equal(far.index.count, 3, 'one triangle blade');
+  assert.equal(far.getAttribute('position').count, 4); assert.equal(far.index.count, 6, 'one card, two triangles');
   const p = clump.getAttribute('position');
   for (let v = 0; v < p.count; v++) {
     assert.ok(p.getX(v) >= -0.5 && p.getX(v) <= 0.5, 'x is the across coordinate');
@@ -104,8 +102,8 @@ for (const mesh of [grass.near, grass.mid, grass.far]) {
   assert.equal(mesh.castShadow, false, 'blades cast no shadow');
   assert.equal(mesh.receiveShadow, true, 'blades receive shadow (at the root)');
   assert.equal(mesh.frustumCulled, false);
-  assert.ok(mesh.material.isMeshLambertMaterial && mesh.material.side === THREE.DoubleSide, 'an opaque, textureless, double-sided Lambert strip');
-  assert.ok(mesh.material.map === null); assert.equal(mesh.material.alphaTest, 0);
+  assert.ok(mesh.material.isMeshLambertMaterial && mesh.material.side === THREE.DoubleSide, 'a cut-out, double-sided Lambert card');
+  assert.ok(mesh.material.map === null, 'the sheet is its own uniform'); assert.equal(mesh.material.alphaTest, 0.36);
 }
 assert.equal(grass.near.material.customProgramCacheKey(), TALL_GRASS.near.programKey);
 assert.equal(grass.mid.material.customProgramCacheKey(), TALL_GRASS.mid.programKey);
@@ -156,7 +154,7 @@ const nearBlades = blades(grass.near);
 let hollowHeight = 0, hollowN = 0, openHeight = 0, openN = 0;
 nearBlades.forEach(([yaw, h, w, r], i) => {
   // (grass r2: the fourth value is the species code + the clump's random; no herb grows without a canopy)
-  assert.ok(yaw >= 0 && yaw < Math.PI * 2 + 1e-6 && h > 0.3 && h <= 1.9 && w > 0.02 && w < 0.12 && r >= 0 && r < 5 && r % 1 < 0.9996, 'blade yaw / height / width / code + random inside their bands');
+  assert.ok(yaw >= 0 && yaw < Math.PI * 2 + 1e-6 && h > 0.3 && h <= 1.9 && w > 0.79 && w < 1.21 && r >= 0 && r < 5 && r % 1 < 0.9996, 'blade yaw / height / width / code + random inside their bands');
   const [x, , z] = nearRoots[i];
   if (Math.hypot(x + 8, z - 8) < 5) { hollowHeight += h; hollowN++; } else if (Math.hypot(x - 15, z - 20) < 8) { openHeight += h; openN++; }
 });
@@ -164,9 +162,7 @@ assert.ok(hollowHeight / hollowN > openHeight / openN * 1.1, 'blades stand talle
 const colors = grass.near.instanceColor.array;
 // (grass r2: the clump's jitter times its patch's colour and light)
 for (let i = 0; i < grass.near.count * 3; i++) assert.ok(colors[i] > 0.3 && colors[i] <= 1.6 + 1e-6, 'tints jitter inside their band (the 1.6 cap as a float32)');
-for (const ring of [grass.mid, grass.far]) {
-  assert.ok(blades(ring).every(([, , w]) => w > meadow.widthM * TALL_GRASS.farWidth * 0.8 - 1e-9), 'mid and far blades are wider (one strip carries the read)');
-}
+assert.ok(blades(grass.far).every(([, , w]) => w > TALL_GRASS.farWidth * 0.8 - 1e-6), 'the far cards are wider (one card carries the read)');
 
 // 3b. grass r2 (2026-10-15, the blind critics: "blades only in a ~15 m band, then crumpled bladeless ground behind a hard
 //     line"; "one species and one colour … no seed heads, flowers or height variety"). The mid ring holds the cover the
@@ -432,16 +428,17 @@ for (const ring of [grass.mid, grass.far]) {
     'attribute vec4 aBlade;', 'vec4 p = texture2D(uPress, fract(root.xz / uPressParams.x));', 'float ang = press * uBend;',
     'vec3 up = vec3(pdir.x * sin(ang), cos(ang), pdir.y * sin(ang));', 'worldPosition = modelMatrix * cotGrassShadowWorld;',
     'fade *= mix(1.0, nearBand * rayBand, uSniperFade);', `smoothstep(${TALL_GRASS.lensClearM[0].toFixed(2)}, ${TALL_GRASS.lensClearM[1].toFixed(2)}, dCam)`,
-    'float hgt = aBlade.y * fade;', 'float taper = 1.0 - 0.72 * t;',
+    'float hgt = aBlade.y * fade;', 'vTuft = vec2((cotTile + cotU) / ',
     // grass r2: the rank dissolve and the distance law (the CPU's tallGrassRank hashes the same fraction), the species
     'float cotRank = fract(cotRnd * 61.73 + 0.37);', 'fade *= clamp((cotShow - cotRank) * 20.0, 0.0, 1.0);',
     'float cotK = uGrassKeep.x / max(dCam, 1.0); cotShow *= min(1.0, cotK * cotK);',
-    'if (uGrassKeep.x > 0.0) wid *= clamp(dCam / uGrassKeep.x, 1.0, uGrassKeep.y);',
+    'if (uGrassKeep.x > 0.0) cotGrow = clamp(dCam / uGrassKeep.x, 1.0, uGrassKeep.y);',
     'float cotRnd = fract(aBlade.w);', 'float cotCode = floor(aBlade.w);',
   ]) assert.ok(vertexShader.includes(term), `vertex: ${term}`);
   assert.ok(!/aBlade\.w \*/.test(vertexShader), 'every random reads the fraction, never the species code');
-  assert.ok(fragmentShader.includes('float head = smoothstep(vHeadT0, vHeadT0 + 0.04, vBladeT); diffuseColor.rgb = mix(diffuseColor.rgb, vHeadCol * uBladeLift, head);'), 'a seed spike or a flower head over the blade\'s top');
-  assert.ok(fragmentShader.includes('(1.0 - vHerb)'), 'a frond never cures to straw');
+  // (look-288) the photographed tuft: its cured leaves take the biome's straw, its heads the species' colour, its alpha cuts the card
+  for (const term of ['vec4 cotTuft = texture2D(uGrassSheet, vTuft);', 'cotLeaf = mix(cotLeaf, uGrassDry * mix(0.72, 1.0, vBladeT), cotTuft.b * 0.75);',
+    'cotLeaf = mix(cotLeaf, vHeadCol, cotTuft.g);', 'diffuseColor.a = cotTuft.a;']) assert.ok(fragmentShader.includes(term), `fragment: ${term}`);
   for (const w of [0.123, 1.5, 4.9995, 5.25]) assert.ok(Math.abs(tallGrassRank(w) - (((w % 1) * 61.73 + 0.37) % 1)) < 1e-9, 'the CPU rank is the shader\'s');
   assert.ok(vertexShader.indexOf('float cotYaw = aBlade.x + position.z;') < vertexShader.indexOf('vec3 transformed;'), 'the yaw is set with the normal, before the strip');
   // (contact round 5) the fine near field read inside its window after the coarse one, eased in from its outer band
@@ -452,7 +449,8 @@ for (const ring of [grass.mid, grass.far]) {
   ]) assert.ok(vertexShader.includes(term), `vertex (fine field): ${term}`);
   assert.ok(vertexShader.indexOf('vec4 pf = texture2D(uPressFine') > vertexShader.indexOf('vec4 p = texture2D(uPress,')
     && vertexShader.indexOf('vec4 pf = texture2D(uPressFine') < vertexShader.indexOf('float ang = press * uBend;'), 'after the coarse read, before the bend');
-  assert.ok(fragmentShader.includes(`diffuseColor.rgb *= mix(uGrassBase * (1.0 - 0.22 * uSwardTone), uGrassTip * (1.0 + 0.06 * uSwardTone), pow(vBladeT, uBladeGamma)) * uBladeLift * (1.0 - ${TALL_GRASS.crushDarken.toFixed(2)} * vBladeCrush);`), 'dark roots, lit tips (per-ring gradient and lift, the sward\'s depth), bruised where crushed');
+  assert.ok(fragmentShader.includes('mix(uGrassBase * (1.0 - 0.22 * uSwardTone), uGrassTip * (1.0 + 0.06 * uSwardTone), pow(vBladeT, uBladeGamma))'), 'dark roots, light tips');
+  assert.ok(fragmentShader.includes(`uBladeLift * (1.0 - ${TALL_GRASS.crushDarken.toFixed(2)} * vBladeCrush);`), 'the bruise behind the tracks');
   assert.ok(TALL_GRASS.crushDarken >= 0.2 && TALL_GRASS.crushDarken <= 0.4, 'a bruise, not a burn');
   assert.ok(fragmentShader.includes('normal = normalize( vNormal );'), 'both faces of a strip light the same way');
   assert.ok(!vertexShader.includes('uv.'), 'no uv attribute: the height fraction is position.y');
@@ -476,16 +474,17 @@ for (const ring of [grass.mid, grass.far]) {
   assert.deepEqual(farShader.uniforms.uGrassFade.value.toArray(), [...TALL_GRASS.far.fade], 'the far ring fades in at 88–102 m and out at 192–240 m');
   assert.deepEqual(shader.uniforms.uGrassDissolve.value.toArray(), [...TALL_GRASS.near.dissolve], 'the near clumps leave by rank');
   assert.deepEqual(midShader.uniforms.uGrassDissolve.value.toArray(), [...TALL_GRASS.mid.dissolve], 'the mid clumps arrive by rank');
-  assert.deepEqual(midShader.uniforms.uGrassKeep.value.toArray(), [TALL_GRASS.mid.keepRefM, TALL_GRASS.mid.widthGrow, 1], 'the mid ring\'s distance law, its blades widening, heads over the upper half');
-  assert.deepEqual(shader.uniforms.uGrassKeep.value.toArray(), [0, 1, 0], 'no distance law on the near ring');
+  assert.deepEqual(midShader.uniforms.uGrassKeep.value.toArray(), [TALL_GRASS.mid.keepRefM, TALL_GRASS.mid.widthGrow], 'the mid ring\'s distance law, its cards widening');
+  assert.deepEqual(shader.uniforms.uGrassKeep.value.toArray(), [0, 1], 'no distance law on the near ring');
   assert.equal(midShader.uniforms.uBladeGamma.value, TALL_GRASS.bladeGamma.far, 'the mid blade is a far blade');
   assert.deepEqual(shader.uniforms.uGrassSeed.value.toArray(), [...TALL_GRASS.species.meadow.seedRgb], 'the biome kind\'s seed colour');
   assert.equal(shader.uniforms.uBladeGamma.value, TALL_GRASS.bladeGamma.near, 'the near clump keeps a dark root');
   assert.equal(farShader.uniforms.uBladeGamma.value, TALL_GRASS.bladeGamma.far, 'the far blade takes its tip colour early (seen from above it is mostly root)');
   assert.ok(TALL_GRASS.bladeGamma.far < TALL_GRASS.bladeGamma.near && TALL_GRASS.farWidth > 1 && TALL_GRASS.farWidth < 2.5);
   assert.equal(shader.uniforms.uBladeLift.value, TALL_GRASS.bladeLift.near);
-  assert.equal(farShader.uniforms.uBladeLift.value, TALL_GRASS.bladeLift.far, 'the far ring lifts a third so the mid-distance sward stays as light as the meadow');
-  assert.ok(TALL_GRASS.bladeLift.far > 1 && TALL_GRASS.bladeLift.far <= 1.5 && TALL_GRASS.bladeLift.near === 1);
+  assert.equal(farShader.uniforms.uBladeLift.value, TALL_GRASS.bladeLift.far, 'the far ring takes its own lift');
+  // (look-288) over the photo turf a lifted tuft stood out as pale confetti: no ring draws its blades brighter than their ramp
+assert.ok(TALL_GRASS.bladeLift.far > 0.6 && TALL_GRASS.bladeLift.far <= TALL_GRASS.bladeLift.near && TALL_GRASS.bladeLift.near <= 1);
   assert.equal(shader.uniforms.uWindTime, farShader.uniforms.uWindTime, 'one clock, one camera, one press field for both rings');
   csm.setSniperFade(1, true); assert.equal(shader.uniforms.uSniperFade.value, 1);
   csm.setSniperFade(0); csm.update(1, cam); assert.ok(shader.uniforms.uSniperFade.value < 0.01, 'the fade eases out');

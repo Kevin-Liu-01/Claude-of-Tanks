@@ -146,7 +146,7 @@ export default {
     mudTone: (h: number, s: number, l: number) => [0.075, clamp01(s * 0.4 + 0.26), clamp01(l * 0.75 + 0.24)], marshGloss: 0.22,
     // (round 3, wave 132: "no pink, ochre or grey conglomerate") the gravel's patches: salmon-pink fields at ~80 m, the
     // grey-mauve weathered stretches at ~230 m, ochre washes at ~600 m (was a pale pink, a dark mauve and a buff)
-    tintA: [1.08, 0.86, 0.80], tintB: [0.80, 0.76, 0.80], tintC: [1.10, 0.90, 0.62], roadTint: [0.62, 0.56, 0.54],
+    tintA: [1.05, 0.96, 0.90], tintB: [0.80, 0.78, 0.77], tintC: [1.06, 0.96, 0.80], roadTint: [0.62, 0.56, 0.54],
   },
   vegetation: {
     // the button grass of the west coast's cleared ground, gold-olive tussocks (was the desert's tones)

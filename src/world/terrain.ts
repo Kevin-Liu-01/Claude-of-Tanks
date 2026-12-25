@@ -6597,7 +6597,7 @@ void splatCompute() {
         // (round 8, the critics on the phone's row crop: "blue-green and yellow-green blotches like camo", "a cold, washed-out
         // blue-grey" at range) the shade's hue a breath cooler than the lit leaves, not blue, and the canopy's tone at range
         // the local sward's (round 6 took a calibrated one there for a streak that was a pasture's, not this field's)
-        vec3 leaf = vec3(0.560, 1.150, 0.420) * baseL * bright * lightR
+        vec3 leaf = vec3(0.740, 1.080, 0.460) * baseL * bright * lightR
           * mix(vec3(0.97, 0.99, 1.03), vec3(1.03, 1.01, 0.96), smoothstep(0.60, 1.10, lightR));
         cropCol = mix(leaf, soilF * 0.62, soilW);
         if (nrmOn) {
@@ -8727,7 +8727,8 @@ function* createSplatMaterialSteps(
     shader.uniforms.uRoadPuddle = { value: S.roadPuddles ?? 1 }; // ground lane: the ruts' puddles and their mud (1 = every vegetated map's today)
     shader.uniforms.uDetailGain = { value: S.detailNormal ?? 1 }; // the map-revival lane: the detail normal's strength (1 = every other map's today)
     shader.uniforms.uRoadFromG = { value: S.roadLayer === 'ground' ? 1 : 0 }; // the map-revival lane: the carriageway's layer (0 = every other map's today)
-    shader.uniforms.uStrata = { value: S.strata ?? 0 };
+    // (look-288) the photographed cliff carries its own beds, joints and varnish: the painted ones over it at a third
+    shader.uniforms.uStrata = { value: (S.strata ?? 0) * (sourcedTerrainLayerSet(mapId, S, 'R') === 'cliff' ? 0.35 : 1) };
     shader.uniforms.uCliffStrata = { value: S.cliffStrata ?? (S.strata === 0 ? 0 : CLIFF_STRATA_FLOOR) };
     // the Redrock lane: a sheer wall's weathering under a grazing sun (splat.wallWeather; absent = today's 0.26, 0.50)
     shader.uniforms.uWallWeather = { value: new THREE.Vector2(...(S.wallWeather ?? [0.26, 0.50])) };

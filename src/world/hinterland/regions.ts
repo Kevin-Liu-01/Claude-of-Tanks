@@ -254,7 +254,7 @@ export const HINTERLAND_REGIONS: Readonly<Record<HinterlandRegionId, HinterlandR
     kit: 'ksar', verticals: ['minaret', 'mast', 'pylonLine'],
     vegetation: { habit: 'palmGroves', woods: 0.03, hedges: 0, species: [['palm', 0.8], ['acacia', 0.2]], canopyM: 14 },
     outland: { riseM: r([20, 60]), wavelengthM: 700, flat: false },
-    geology: { rock: 'limestone', rockHex: 0xc8a982, strata: { bedM: 8, dipDeg: 2, contrast: 0.2 }, scree: 0.6, snow: NO_SNOW, gullies: 0.5, erosion: 0.4, rockSlopeDeg: 18, forestBandM: r([0, 0]), sand: 0.8, varnish: 0.4 },
+    geology: { rock: 'limestone', rockHex: 0xbda684, strata: { bedM: 8, dipDeg: 2, contrast: 0.11 }, scree: 0.6, snow: NO_SNOW, gullies: 0.5, erosion: 0.4, rockSlopeDeg: 18, forestBandM: r([0, 0]), sand: 0.8, varnish: 0.4 },
     far: { form: 'tables', reliefM: 600, distKm: r([4, 15]), layers: 1, treesM: 0 },
   }),
   wadiRum: region({
@@ -264,7 +264,7 @@ export const HINTERLAND_REGIONS: Readonly<Record<HinterlandRegionId, HinterlandR
     kit: 'wadirum', verticals: ['mast', 'minaret'],
     vegetation: { habit: 'scrub', woods: 0.01, hedges: 0, species: [['acacia', 1]], canopyM: 5 },
     outland: { riseM: r([10, 40]), wavelengthM: 900, flat: false },
-    geology: { rock: 'sandstone', rockHex: 0xb86a45, strata: { bedM: 7, dipDeg: 2, contrast: 0.22 }, scree: 0.5, snow: NO_SNOW, gullies: 0.6, erosion: 0.5, rockSlopeDeg: 20, forestBandM: r([0, 0]), sand: 1, varnish: 0.6 },
+    geology: { rock: 'sandstone', rockHex: 0x9c7452, strata: { bedM: 7, dipDeg: 2, contrast: 0.11 }, scree: 0.5, snow: NO_SNOW, gullies: 0.6, erosion: 0.5, rockSlopeDeg: 20, forestBandM: r([0, 0]), sand: 1, varnish: 0.6 },
     far: { form: 'jebels', reliefM: 720, distKm: r([3, 14]), layers: 0, treesM: 0 },
   }),
   coloradoPlateau: region({
@@ -274,7 +274,7 @@ export const HINTERLAND_REGIONS: Readonly<Record<HinterlandRegionId, HinterlandR
     kit: 'navajo', verticals: ['waterTower', 'mast', 'pylonLine', 'damWall'],
     vegetation: { habit: 'scrub', woods: 0.02, hedges: 0, species: [['cedar', 0.6], ['pine', 0.4]], canopyM: 6 },
     outland: { riseM: r([20, 60]), wavelengthM: 900, flat: false },
-    geology: { rock: 'sandstone', rockHex: 0xb35f3a, strata: { bedM: 9, dipDeg: 1, contrast: 0.25 }, scree: 0.7, snow: NO_SNOW, gullies: 0.5, erosion: 0.5, rockSlopeDeg: 22, forestBandM: r([0, 0]), sand: 0.7, varnish: 0.5 },
+    geology: { rock: 'sandstone', rockHex: 0x9a6c4a, strata: { bedM: 9, dipDeg: 1, contrast: 0.12 }, scree: 0.7, snow: NO_SNOW, gullies: 0.5, erosion: 0.5, rockSlopeDeg: 22, forestBandM: r([0, 0]), sand: 0.7, varnish: 0.5 },
     far: { form: 'tables', reliefM: 400, distKm: r([4, 18]), layers: 1, treesM: 0 },
   }),
   volcanicCaldera: region({
@@ -422,7 +422,7 @@ export const HINTERLAND_REGIONS: Readonly<Record<HinterlandRegionId, HinterlandR
     kit: null, verticals: ['mast', 'radome'],
     vegetation: { habit: 'none', woods: 0, hedges: 0, species: [], canopyM: 0 },
     outland: { riseM: r([20, 70]), wavelengthM: 900, flat: false },
-    geology: { rock: 'regolith', rockHex: 0xa45a36, strata: { bedM: 10, dipDeg: 2, contrast: 0.22 }, scree: 0.6, snow: NO_SNOW, gullies: 0.4, erosion: 0.4, rockSlopeDeg: 24, forestBandM: r([0, 0]), sand: 0.8, varnish: 0.2 },
+    geology: { rock: 'regolith', rockHex: 0x8e6046, strata: { bedM: 10, dipDeg: 2, contrast: 0.12 }, scree: 0.6, snow: NO_SNOW, gullies: 0.4, erosion: 0.4, rockSlopeDeg: 24, forestBandM: r([0, 0]), sand: 0.8, varnish: 0.2 },
     far: { form: 'martian', reliefM: 1300, distKm: r([4, 20]), layers: 1, treesM: 0 },
   }),
   moon: region({

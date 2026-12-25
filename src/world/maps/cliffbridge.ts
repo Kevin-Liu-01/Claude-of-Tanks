@@ -239,7 +239,7 @@ export default {
   // (strata: beds, partings, joint blocks, varnish). The steppe's withered grass a shade down (it read as sand at its
   // own 0.34 / 0.25 / 0.12), its dirt (Ground071 under its tint, an orange 0.20 / 0.11 / 0.05) greyed toward the marl.
   splat: {...verdant.splat, sourcedPalette:'steppe', fieldPatch:.35,
-    sourcedTint: { G: [0.85, 0.85, 0.8], D: [1.0, 1.15, 1.6], R: [1.9, 1.7, 1.35] }, strata: 0.16,
+    sourcedTint: { G: [0.85, 0.85, 0.8], D: [1.14, 1.14, 1.28], R: [1.52, 1.44, 1.26] }, strata: 0.16,
     // round 2 (gauntlet wave 108b: "grass reads as wet Atlantic pasture"): the sward's tints a summer's dry campiña
     tintA:[.98,1.0,.82],tintB:[.86,.88,.72],tintC:[1.03,1.03,.84],
     // round 3: the caminos a dusty tan (~0.15 / 0.10 / 0.05 over the greyed dirt) and the setts a worn limestone grey

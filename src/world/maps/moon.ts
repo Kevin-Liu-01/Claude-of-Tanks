@@ -352,7 +352,7 @@ export default {
     // (2026-10-11) the sun white, not blue-white (0xf1f4ff), and the air's tint the regolith's neutral grey where a law
     // reads one (the horizon's sky term, the default 0x8fa3bd tinted it blue)
     sunIntensity: 3.5, sunColorHex: 0xfffaf2, hemiIntensity: .12, fillIntensity: .05, postExposure: .98, fogTintHex: 0x76746f,
-    atmosphere: { rayleighScale: 0, mieScale: 0, ozoneScale: 0, groundAlbedoHex: 0x6b6a68 },
+    atmosphere: { rayleighScale: 0, mieScale: 0, ozoneScale: 0, groundAlbedoHex: 0x4a4947 },
   },
   minimap: { ...mars.minimap, base: [108,111,118], hard: [145,148,155], soft: [90,93,100],
     roadFill: 'rgba(180,185,195,.95)', roadCasing: 'rgba(60,65,75,.9)' },

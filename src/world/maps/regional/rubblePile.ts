@@ -377,9 +377,19 @@ function fillBody(x: number, y: number, z: number, pr: number, h: () => number):
     }
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  const uv: number[] = [];
-  for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] * 0.5, pos[i + 2] * 0.5);
+  // (look-288) one print over the whole heap wore the wall's courses unbroken, an igloo: each face is its own broken lump,
+  // the print turned and shifted on it at random, its edges hard (the points, and so the records, as they were)
+  const facePos: number[] = [], uv: number[] = [], spin = seatStream(x - SPALL_SALT, z + SPALL_SALT);
+  for (let t = 0; t < idx.length; t += 3) {
+    const turn = spin() * Math.PI * 2, c = Math.cos(turn) * 0.8, s = Math.sin(turn) * 0.8, du = spin(), dv = spin();
+    for (let k = 0; k < 3; k++) {
+      const p = idx[t + k] * 3, px = pos[p] - x, pz = pos[p + 2] - z;
+      facePos.push(pos[p], pos[p + 1], pos[p + 2]);
+      uv.push(px * c - pz * s + du, px * s + pz * c + dv);
+      idx[t + k] = t + k;
+    }
+  }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(facePos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();

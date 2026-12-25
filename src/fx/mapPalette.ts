@@ -14,10 +14,12 @@ type Rgb = readonly [number, number, number];
 /** Each earth kind's share of the map's hue (0: its table colour, 1: the map's hue at the table's luminance). */
 export const MAP_DUST_SHARE: Readonly<Partial<Record<SurfaceKind, number>>> = Object.freeze({ soil: 0.6, mud: 0.5, sand: 0.35, rock: 0.3 });
 /** The dry wake's share (effects.ts' dry dust table: hard, medium and soft ground). */
-const DRY_WAKE_SHARE = 0.55;
+const DRY_WAKE_SHARE = 0.75;
 
 const lum = (r: number, g: number, b: number): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 const hue: [number, number, number] = [1, 1, 1];
+/** The map's ground luminance (0: none set). */
+let groundLum = 0;
 const looks: Record<SurfaceKind, Look> = { ...SURFACE_LOOKS };
 
 /** The map-tinted look of a surface (the table's own until a map's ground is set). */
@@ -35,10 +37,16 @@ const toSrgb8 = (v: number): number => {
   const x = Math.min(1, Math.max(0, v));
   return Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055));
 };
-/** An sRGB hex colour with the map's hue laid over it at its own luminance (share 0..1). */
+/**
+ * An sRGB hex colour with the map's hue laid over it (share 0..1), its light half way to the ground's own: raised dust is
+ * the ground's fines, about twice as light as the ground (look-288: one pale table rolled cream clouds over black
+ * regolith and dark loam alike).
+ */
 export function mapTintHex(hex: number, share = DRY_WAKE_SHARE): number {
-  if (hue[0] === 1 && hue[1] === 1 && hue[2] === 1) return hex;
-  const r = toLin((hex >> 16) & 255), g = toLin((hex >> 8) & 255), b = toLin(hex & 255), l = lum(r, g, b);
+  if (!groundLum) return hex;
+  const r0 = toLin((hex >> 16) & 255), g0 = toLin((hex >> 8) & 255), b0 = toLin(hex & 255), l0 = lum(r0, g0, b0);
+  const k = Math.min(1.15, Math.max(0.4, Math.sqrt(2 * groundLum / Math.max(l0, 1e-4))));
+  const r = r0 * k, g = g0 * k, b = b0 * k, l = l0 * k;
   return (toSrgb8(r + (hue[0] * l - r) * share) << 16) | (toSrgb8(g + (hue[1] * l - g) * share) << 8) | toSrgb8(b + (hue[2] * l - b) * share);
 }
 
@@ -48,16 +56,19 @@ export function mapTintHex(hex: number, share = DRY_WAKE_SHARE): number {
  * ground costs three compares.
  */
 export function setMapGroundAlbedo(albedo: ArrayLike<number> | null | undefined): boolean {
-  let hr = 1, hg = 1, hb = 1;
+  let hr = 1, hg = 1, hb = 1, gl = 0;
   if (albedo && albedo.length >= 3) {
     const l = lum(albedo[0], albedo[1], albedo[2]);
     if (l > 1e-4) {
+      gl = l;
       hr = Math.min(1.5, Math.max(0.6, albedo[0] / l)); hg = Math.min(1.5, Math.max(0.6, albedo[1] / l));
       hb = Math.min(1.5, Math.max(0.6, albedo[2] / l));
       const k = lum(hr, hg, hb); hr /= k; hg /= k; hb /= k;
     }
   }
-  if (Math.abs(hr - hue[0]) < 1e-4 && Math.abs(hg - hue[1]) < 1e-4 && Math.abs(hb - hue[2]) < 1e-4) return false;
+  if (Math.abs(hr - hue[0]) < 1e-4 && Math.abs(hg - hue[1]) < 1e-4 && Math.abs(hb - hue[2]) < 1e-4
+    && Math.abs(gl - groundLum) < 1e-5) return false;
+  groundLum = gl;
   hue[0] = hr; hue[1] = hg; hue[2] = hb;
   const plain = hr === 1 && hg === 1 && hb === 1;
   for (const kind of SURFACE_KINDS) {

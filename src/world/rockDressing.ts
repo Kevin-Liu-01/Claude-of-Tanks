@@ -87,7 +87,7 @@ const ROCK_CLIMATE: Readonly<Record<string, RockClimate>> = Object.freeze({
   // (item 46, 2026-10-22, the owner's MAP-01 "plants and rocks and bushes": each map's stone its own geology's) Amberford is
   // the Moselle at the foot of the Côtes de Moselle: the golden Jaumont limestone of the Bajocian, weathered grey (was
   // granite; the map's field-stone tone keeps its warm grey)
-  autumn: { moss: 0.7, dust: 0, lith: 'limestone', lichen: [0.2, GREY_GREEN, ORANGE, 0.75], tone: [0.11, 0.3, 0.56] },
+  autumn: { moss: 0.7, dust: 0, lith: 'limestone', lichen: [0.2, GREY_GREEN, ORANGE, 0.75], tone: [0.11, 0.24, 0.46] },
   coastal: { moss: 0.6, dust: 0, lith: 'granite', lichen: [0.27, ORANGE, PALE, 0.55] },
   fjord: { moss: 0.8, dust: 0, lith: 'gneiss', lichen: [0.2, GREY_GREEN, BLACK, 0.65] },
   // (item 46) Kohima's Naga Hills are Tertiary shales and sandstones (the Barail and Disang groups), grey-buff under the
@@ -99,7 +99,7 @@ const ROCK_CLIMATE: Readonly<Record<string, RockClimate>> = Object.freeze({
   // (2026-10-10, the map-revival lane; gauntlet wave 346, Orchard: "mid blue-grey ... granite set down on the turf
   // rather than pale, karst-pitted Chouf limestone"): Mount Lebanon's Jurassic limestone, pale grey-cream, fluted and
   // pitted (ROCK_CLAST_GLSL's karren), dark lichen streaks, less moss than a wet map (was granite, moss 0.7)
-  orchard: { moss: 0.4, dust: 0.08, lith: 'limestone', lichen: [0.22, PALE, BLACK, 0.55], tone: [0.11, 0.12, 0.56] },
+  orchard: { moss: 0.4, dust: 0.08, lith: 'limestone', lichen: [0.22, PALE, BLACK, 0.55], tone: [0.11, 0.12, 0.47] },
   // (item 46) Rapides Parish's Catahoula sandstone, stained rusty by its iron (its colour only: the form is the sandstone's)
   longleaf: { moss: 0.75, dust: 0, lith: 'sandstone', lichen: [0.19, GREY_GREEN, PALE, 0.7], tone: [0.07, 0.32, 0.38] },
   // (2026-10-10, wave 346, Reservoir: "a dark teal-green, near-rectangular box ... no cleavage planes"; "Eifel slate crops
@@ -128,15 +128,15 @@ const ROCK_CLIMATE: Readonly<Record<string, RockClimate>> = Object.freeze({
   // "Owen conglomerate is a dull pink-purple-grey with rounded quartzite clasts in a darker matrix", "rough fracture
   // faces"): the Owen conglomerate — its clasts the material's, its breaks rougher, a dull mauve-grey matrix (was
   // sandstone, varnish 0.3, dust 0.75)
-  copper_mesa: { moss: 0, dust: 0.55, lith: 'conglomerate', lichen: [0.04, ORANGE, BLACK, 0.5], varnish: 0.12, angular: 0.35, tone: [0.96, 0.1, 0.4] },
+  copper_mesa: { moss: 0, dust: 0.55, lith: 'conglomerate', lichen: [0.04, ORANGE, BLACK, 0.5], varnish: 0.12, angular: 0.35, tone: [0.06, 0.08, 0.38] },
   titan_gorge: { moss: 0, dust: 0.7, lith: 'sandstone', lichen: [0.04, BLACK, ORANGE, 0.6], varnish: 0.27 },
   // (item 46) Siwa's scarps and its Shali are the Miocene limestone of the Marmarica plateau, cream to tan, the varnish
   // thinner on a carbonate (was sandstone, varnish 0.24)
-  oasis: { moss: 0, dust: 0.7, lith: 'limestone', lichen: [0.04, ORANGE, BLACK, 0.5], varnish: 0.1, tone: [0.11, 0.26, 0.66] },
+  oasis: { moss: 0, dust: 0.7, lith: 'limestone', lichen: [0.04, ORANGE, BLACK, 0.5], varnish: 0.1, tone: [0.10, 0.24, 0.54] },
   mars: { moss: 0, dust: 0.9, lith: 'basalt', lichen: [0, PALE, PALE, 1] },
   moon: { moss: 0, dust: 0.7, lith: 'basalt', lichen: [0, PALE, PALE, 1] },
   // (item 46) Ronda's gorge is cut in a buff Miocene calcarenite, a sandy limestone (its colour only)
-  cliffbridge: { moss: 0.6, dust: 0.6, lith: 'limestone', lichen: [0.19, ORANGE, PALE, 0.5], tone: [0.1, 0.24, 0.6] },
+  cliffbridge: { moss: 0.6, dust: 0.6, lith: 'limestone', lichen: [0.19, ORANGE, PALE, 0.5], tone: [0.1, 0.18, 0.46] },
   winter: { moss: 0, dust: 0, lith: 'granite', lichen: [0.16, BLACK, YELLOW_GREEN, 0.6] },
   whiteout: { moss: 0, dust: 0, lith: 'granite', lichen: [0.12, BLACK, YELLOW_GREEN, 0.7] },
 });

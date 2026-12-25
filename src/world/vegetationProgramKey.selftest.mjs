@@ -192,8 +192,8 @@ function checkRound77Mechanisms(parameters) {
   assert.match(vertex, /worldPosition = vec4\( cotCardW\.xyz \+ cotSunW \* \( cotReach \* 0\.9 \), 1\.0 \);/, 'the cascade sample sits at the cluster, pushed toward the sun');
   assert.ok(vertex.indexOf('worldPosition = vec4( cotCardW.xyz') < vertex.indexOf('#include <shadowmap_vertex>'), 'before the shadow coordinates are taken');
   assert.equal((fragment.match(/cotLeafShadow\( getShadow\( directionalShadowMap\[ i \]/g) || []).length, 3, 'every directional shadow site takes the leaf floor');
-  assert.match(fragment, /float cotLeafShadow\( float s \) \{ return mix\( 0\.22, 1\.0, s \); \}/, 'a shaded cluster keeps 22 % of the direct term');
-  assert.match(fragment, /float cotLeafSky = mix\( 0\.50, 1\.0, saturate\( \( cotSunVis - 0\.22 \) \/ 0\.78 \) \);/, 'the sky under a shaded cluster falls to 50 %');
+  assert.match(fragment, /float cotLeafShadow\( float s \) \{ return mix\( 0\.3, 1\.0, s \); \}/, 'a shaded cluster keeps 30 % of the direct term (look-288: photographed leaves)');
+  assert.match(fragment, /float cotLeafSky = mix\( 0\.68, 1\.0, saturate\( \( cotSunVis - 0\.3 \) \/ 0\.7 \) \);/, 'the sky under a shaded cluster falls to 68 %');
   assert.match(fragment, /float canopyBack = pow\( saturate\( dot\( -geometryViewDir, directLight\.direction \) \), 3\.0 \);/, 'leaf translucency against the sun');
   assert.match(fragment, /canopyBack \* 0\.45 \* directLight\.color/, 'at 45 % on the near cards');
   assert.doesNotMatch(vertex, /amp \* \(sin\(uWindTime \* 1\.15 \+ ph\)/, 'the pre-round sway is gone');
@@ -416,7 +416,8 @@ function checkShrubMaterial(environment) {
     // atlas — the slot's sprays at a shrub's leaf size, their stems on its last tile — at twice the crowns' texels, which
     // their shadow caster reads too
     assert.equal(bush.material.map?.name, 'shrubAtlas:oak', 'the shrubs paint their own atlas');
-    assert.equal(bush.material.map.image.width, crown.map.image.width * 2, 'at twice the crowns\' texels');
+    // (look-288: the crowns' photographed leaves take the shrubs' texels too)
+    assert.equal(bush.material.map.image.width, crown.map.image.width, 'at the crowns\' texels');
     assert.ok(bush.customDepthMaterial?.map === bush.material.map, 'their shadow caster reads it');
     assert.equal(bush.material.customProgramCacheKey(), 'world-tree-foliage-v25', 'on the one foliage program');
     assert.deepEqual(bush.material.defines, crown.defines, 'with the crown material\'s defines (the facing clusters, the edge fade)');

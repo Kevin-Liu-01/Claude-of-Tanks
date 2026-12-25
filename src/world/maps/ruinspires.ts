@@ -209,9 +209,11 @@ export default {
     // override its kit's (props.ts), so the Austro-Hungarian ochre and the Yugoslav concrete of maps/regional/sarajevo.ts
     // surfaces.tones stand here as they stand there
     tones: {
-      ...makeRealisticCityBuildingTones({ value: 0.80, saturation: 0.86, soot: 0.045, roofValue: 0.78, coolAccent: 0.01 }),
-      plaster2: (h: number, s: number, l: number) => [0.105, clamp01(s * 0.4 + 0.34), clamp01(l * 0.82 + 0.06)],
-      plaster3: (h: number, s: number, l: number) => [0.11, clamp01(s * 0.12 + 0.03), clamp01(l * 0.78 + 0.04)],
+      ...makeRealisticCityBuildingTones({ value: 0.98, saturation: 0.72, soot: 0.03, roofValue: 0.78, coolAccent: 0.01 }),
+      // (look-288) the heaps and field walls in the grey of broken masonry, not fresh limestone
+      stone: (_h: number, s: number, l: number) => [0.085, clamp01(s * 0.35 + 0.03), clamp01(l * 0.56)],
+      plaster2: (h: number, s: number, l: number) => [0.105, clamp01(s * 0.35 + 0.24), clamp01(l * 0.92 + 0.08)],
+      plaster3: (h: number, s: number, l: number) => [0.11, clamp01(s * 0.12 + 0.03), clamp01(l * 0.88 + 0.06)],
     },
     wallStyle: 'brick', wallStoneChance: 0.74, buildingLat: [21, 4],
     sideSkip: 0.04, spacingPad: 4.5, maxSpread: 4.2,

@@ -105,9 +105,9 @@ export const AMBIENCE_KINDS = Object.freeze({
   /** Spindrift: snow blown low off the snowfields. */
   spindrift: kind({ motion: 'streak', shape: 'streak', count: 2200, radiusM: 28, bandM: [0, 1.3], nearM: [3.5, 8], sizeM: [0.025, 0.045], streakS: 0.15,
     fallMps: 0.12, windShare: 2.2, minWindMps: 5, wobbleM: 0.25, wobbleHz: 0.6, alpha: 0.3, scatter: 0.8 }),
-  /** Dust motes: tiny specks that hang in the air and catch the sun. */
-  dust: kind({ motion: 'drift', shape: 'disc', count: 3000, radiusM: 18, bandM: [0, 9], nearM: [0.9, 2.2], sizeM: [0.012, 0.022], fallMps: 0.015,
-    windShare: 0.55, wobbleM: 0.35, wobbleHz: 0.14, alpha: 0.9, scatter: 3.2 }),
+  /** Dust motes: tiny specks that hang in the air and catch the sun (look-288: fainter, so summer dust never reads as snow). */
+  dust: kind({ motion: 'drift', shape: 'disc', count: 1800, radiusM: 18, bandM: [0, 9], nearM: [0.9, 2.2], sizeM: [0.010, 0.018], fallMps: 0.015,
+    windShare: 0.55, wobbleM: 0.35, wobbleHz: 0.14, alpha: 0.32, scatter: 1.5 }),
   /** Blown sand and grit skimming the ground. */
   sand: kind({ motion: 'streak', shape: 'streak', count: 2800, radiusM: 24, bandM: [0, 1.8], nearM: [2.5, 6], sizeM: [0.016, 0.03], streakS: 0.12,
     fallMps: 0, windShare: 2.1, minWindMps: 4.5, wobbleM: 0.18, wobbleHz: 0.9, alpha: 0.4, scatter: 1 }),
@@ -121,8 +121,8 @@ export const AMBIENCE_KINDS = Object.freeze({
   firefly: kind({ motion: 'drift', shape: 'disc', count: 900, bandM: [0.6, 3.6], nearM: [1.2, 2.8], sizeM: [0.06, 0.09], fallMps: 0,
     windShare: 0.05, wobbleM: 1.4, wobbleHz: 0.08, alpha: 1, emissive: 14, blink: 'pulse', additive: true }),
   /** Mist and humid motes: droplets glinting in damp air. */
-  mote: kind({ motion: 'drift', shape: 'disc', count: 2400, radiusM: 18, bandM: [0, 8], nearM: [0.9, 2.2], sizeM: [0.018, 0.035], fallMps: 0.01,
-    windShare: 0.35, wobbleM: 0.4, wobbleHz: 0.12, alpha: 0.7, scatter: 3 }),
+  mote: kind({ motion: 'drift', shape: 'disc', count: 1500, radiusM: 18, bandM: [0, 8], nearM: [0.9, 2.2], sizeM: [0.014, 0.026], fallMps: 0.01,
+    windShare: 0.35, wobbleM: 0.4, wobbleHz: 0.12, alpha: 0.3, scatter: 1.5 }),
   /** Midges and gnats: dark specks dancing in swarms. */
   insect: kind({ motion: 'drift', shape: 'disc', count: 600, radiusM: 22, bandM: [0.5, 3], nearM: [0.8, 1.8], sizeM: [0.008, 0.013], fallMps: 0,
     windShare: 0.1, wobbleM: 0.45, wobbleHz: 0.18, jitterM: 0.3, cluster: 10, alpha: 0.9, scatter: 0.4 }),
@@ -176,7 +176,7 @@ export const MAP_AMBIENCE: Readonly<Record<MapId, readonly AmbienceLayer[]>> = O
   // the Breton strand: salt spray off the bay, a little dune thistle down by day
   coastal: [L('spray', SPRAY), L('fluff', DOWN, { density: 0.45, times: DAYLIGHT })],
   // Amberford in October: red, orange and gold leaves; golden motes over the river meadows
-  autumn: [L('leaf', [0xb8401c, 0xe07a26, 0xd8a734]), L('dust', [0xf3e2b8, 0xffefcc, 0xe8d4a8], { density: 0.6 })],
+  autumn: [L('leaf', [0x7a3a1c, 0x9a6428, 0xa88a3c]), L('dust', [0xf3e2b8, 0xffefcc, 0xe8d4a8], { density: 0.6 })],
   // the Sary-Arka grain steppe: feather-grass down on the wind, dust off the tracks
   steppe: [L('fluff', [0xf2ead6, 0xe6dcc2, 0xfaf4e6], { density: 1.1 }), L('dust', [0xd8c08e, 0xc8ad78, 0xe4d2a6])],
   // Cinder Junction: coal soot, and cinders from the stage and the engines

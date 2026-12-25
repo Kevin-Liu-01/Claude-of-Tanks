@@ -184,7 +184,7 @@ export const TALL_GRASS = Object.freeze({
     fade: Object.freeze([-1, 0, 90, 106] as const),
     dissolve: Object.freeze([30, 46, -1, -1] as const),
     keepRefM: 46,
-    widthGrow: 2.0,
+    widthGrow: 1.4, // (look-288) 2.0 drew photographed tufts two to four metres wide at 60–100 m
     cap: 48000,
     programKey: 'world-tall-grass-mid-v2',
   }),
@@ -192,7 +192,7 @@ export const TALL_GRASS = Object.freeze({
     cellM: 24,
     ring: 11,         // 23 × 23 cells: covers the 240 m fade even at a camera-cell corner
     perM2: 0.20,      // single wide blades per square metre (0.30 on the first sheet massed into a dark carpet at 30–120 m)
-    fade: Object.freeze([88, 102, 192, 240] as const), // grass r2: from the mid ring's outer edge (was 34–46 m)
+    fade: Object.freeze([88, 102, 150, 200] as const), // grass r2: from the mid ring's outer edge (was 34–46 m); (look-288) out by 200 m, the photo turf carries the rest
     dissolve: Object.freeze([-1, -1, -1, -1] as const),
     keepRefM: 0,
     cap: 84000,       // covers all 529 cells at the maximum 1.3 density without dropping the outer ring
@@ -204,9 +204,9 @@ export const TALL_GRASS = Object.freeze({
    * sward stays as light as the meadow it stands in (Monsoon's hillside massed dark on the first two sheets; the lift
    * was a third while the roots were a third of their tips — wave 71's black stalks raised them to half, and the far
    * blade's mean holds at 1.2). */
-  farWidth: 1.35,
+  farWidth: 1.1,
   bladeGamma: Object.freeze({ near: 0.75, far: 0.35 } as const),
-  bladeLift: Object.freeze({ near: 1.0, far: 1.2 } as const),
+  bladeLift: Object.freeze({ near: 0.92, far: 0.80 } as const), // (look-288) 1.0 / 1.2: over the photo turf the tufts stood out as pale confetti
   /** How much darker a crushed blade stays while the bruise lasts (the lane behind the tracks). */
   crushDarken: 0.28,
   cacheCells: 720,  // the 529-cell far ring plus recently visited columns; bounded and larger than the active ring

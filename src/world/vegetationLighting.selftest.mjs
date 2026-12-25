@@ -270,7 +270,8 @@ assert.equal((source.match(/texture2D\(/g) || []).length, 7,
 assert.equal((source.match(/texture2D\( normalMap, vNormalMapUv \)/g) || []).length, 1, 'the detail tile is sampled once');
 // (item 31, Longleaf round 4, 2026-10-11: the wiregrass card, a second grass-card painter whose two textures replace the
 // meadow's two on a wiregrass map (VegetationConfig.grassCard) — a seventh constructor, the same number of live textures)
-assert.equal((source.match(/new THREE\.(?:CanvasTexture|DataTexture|Texture)\(/g) || []).length, 7,
+// (look-288: the photographed tuft painter's card, in the painted card's place once the sheet has loaded) an eighth
+assert.equal((source.match(/new THREE\.(?:CanvasTexture|DataTexture|Texture)\(/g) || []).length, 8,
   'no extra texture source is introduced by the lighting repair');
 assert.equal((source.match(/grassTex\[variant\]\.dispose\(\);\s*grassTex\[variant\] = makeWiregrassCardTexture\(/g) || []).length, 1,
   'the wiregrass cards replace the meadow cards (disposed first), never add a texture beside them');

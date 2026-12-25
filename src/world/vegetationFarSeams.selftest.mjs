@@ -105,7 +105,7 @@ function compile(input = text, mode = 'current') {
       const receipt = streams.map(({seed, calls, next}) => ({seed, calls, tail: [next(), next(), next(), next()]}));
       streams.length = 0; return receipt;
     }
-    const BIRCH_VAR = ${variable('BIRCH_VAR')};\n// trees round 4: the fine wood's girth (buildGrownTree's aWoodFine tag)\nconst GROWTH_WOOD_FINE_R = ${variable('GROWTH_WOOD_FINE_R')};\nconst GROWTH_WOOD_MID_R = ${variable('GROWTH_WOOD_MID_R')};\n// trees round 5: the forest-grown near variants (a closed wood's species)\nconst FOREST_NEAR_VARIANTS = ${variable('FOREST_NEAR_VARIANTS')};\n${get('makeBirchFoliageTexture')}\n${oldJitterFixture}\n${code}
+    const BIRCH_VAR = ${variable('BIRCH_VAR')};\n// trees round 4: the fine wood's girth (buildGrownTree's aWoodFine tag)\nconst GROWTH_WOOD_FINE_R = ${variable('GROWTH_WOOD_FINE_R')};\nconst GROWTH_WOOD_MID_R = ${variable('GROWTH_WOOD_MID_R')};\n// look-288: the photographed crowns' settings; the sheet is not loaded here, so the painted path runs\nconst PHOTO_CROWN = ${variable('PHOTO_CROWN')};\n// trees round 5: the forest-grown near variants (a closed wood's species)\nconst FOREST_NEAR_VARIANTS = ${variable('FOREST_NEAR_VARIANTS')};\n${get('makeBirchFoliageTexture')}\n${oldJitterFixture}\n${code}
     function library(seed, input) {
       const cfg = { vegetation: input }, veg = ${variable('veg')};
       ${input.slice(start, end)}
@@ -116,6 +116,7 @@ function compile(input = text, mode = 'current') {
     THREE, mergeGeometries, Float32Array, TREE_ARCHETYPES, TREE_GEOMETRY_SCALE, bendMangroveRoot, shapeMangroveFarStem, shapeFarTreeBase,
     // p2 trees lane (2026-10-01): the desktop registry grows its near trees (treeGrowth.ts) and paints spray atlases;
     // both compiles take the same grown builders, so the near comparison stays exact on the desktop path
+    photoLeavesReady: () => false,
     vegetationGrowsTrees: () => true, texSize: (px) => px, makeSprayAtlas, SPRAY_ATLAS_TILES, SPRAY_ATLAS_COVERAGE,
     growTreeSkeleton: growth.growTreeSkeleton, emitBranchGeometry: growth.emitBranchGeometry, emitLeafCards: growth.emitLeafCards,
     emitCrownShadowHull: growth.emitCrownShadowHull, GROWTH_TUBE_SIDES: growth.GROWTH_TUBE_SIDES, TREE_GROWTH_PROFILES: growth.TREE_GROWTH_PROFILES,

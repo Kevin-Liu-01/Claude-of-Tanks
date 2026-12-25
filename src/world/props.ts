@@ -1733,6 +1733,9 @@ function* makeDryWall(
   };
 }
 
+/** sRGB 0..1: a dry riverside loam, for mud walls on a map whose own ground is green. */
+const RIVER_LOAM: readonly [number, number, number] = [0.47, 0.40, 0.31];
+
 /**
  * The scenery lane (2026-10-03; wave 20, "smooth pillow- and pipe-shaped walls instead of eroded mud brick"): the mud
  * walls' print (fieldMudSurface.ts) under the map's plaster tone — a worn mud render over the courses of sun-dried
@@ -3907,7 +3910,9 @@ export function* buildStructureSurfaces(inputs: StructureSurfaceInputs) {
   const adobeWallBucket = P.wallStyle === 'adobe' ? 'fieldMud' : 'plaster';
   const fieldMud = adobeWallBucket === 'fieldMud' && drawn('fieldMud')
     ? yield* makeFieldMud(aniso, T.plaster || null, mobileProps ? 256 : 512,
-      mudEarthOfGround((cfg as { sky?: { lighting?: { groundAlbedoHex?: number } } } | null)?.sky?.lighting?.groundAlbedoHex))
+      // (look-288) under a green ground the mud is still mud: the riverside loam, not the paint's bare white
+      mudEarthOfGround((cfg as { sky?: { lighting?: { groundAlbedoHex?: number } } } | null)?.sky?.lighting?.groundAlbedoHex)
+        ?? RIVER_LOAM)
     : plaster;
 
   // Deep-hunt 2026-07: sourced CC0 PBR building sets (ambientCG, see
@@ -4099,12 +4104,16 @@ export function* buildStructureSurfaces(inputs: StructureSurfaceInputs) {
   // tone by 15 % (gA) were the stains, laid over the render's own mottling and the stone's own soiling. Their tone swings
   // a twentieth, and the rain's runs streak the face instead: 10-30 cm wide, metres long, a few per cent darker. Not on
   // Verdant (the owner's favourite village keeps its look).
+  // (look-288) and a rendered wall has aged: its grain, the runs under its eaves and sills, a mason's lighter repairs, and
+  // the places where the render has come off its darker undercoat — crisp-edged and few, never the clouds and blotches
   const grimeHook: MaterialShaderHook = (shader) => grimeShader(shader, false);
   const wallGrimeHook: MaterialShaderHook = (shader) => grimeShader(shader, true);
+  const renderGrimeHook: MaterialShaderHook = (shader) => grimeShader(shader, true, true);
+  const isRender = (kind: string) => kind.startsWith('regionalPlaster');
   const wallGrime = !!regionalArchitecture && mapId !== 'verdant' && !kitLegacy(mapId);
   const isKitWall = (kind: string) => wallGrime && (kind === 'regionalPlaster' || kind === 'regionalPlaster2'
     || kind === 'regionalPlaster3' || kind === 'regionalStone' || kind === 'bridgeStone');
-  function grimeShader(shader: MaterialShader, walls: boolean): void {
+  function grimeShader(shader: MaterialShader, walls: boolean, render = false): void {
     shader.uniforms.uGrime = { value: grimeTex };
     shader.vertexShader = _mustReplace(shader.vertexShader, '#include <common>',
       '#include <common>\nvarying vec3 vGrimeW;\nvarying vec3 vGrimeN;');
@@ -4128,7 +4137,26 @@ ${walls ? `
   vec2 gT = normalize(vec2(-vGrimeN.z, vGrimeN.x) + vec2(1e-3, 0.0));
   float gR = texture2D(uGrime, vec2(dot(vGrimeW.xz, gT) * 0.7, vGrimeW.y * 0.05)).g;
   diffuseColor.rgb *= 0.95 + gA * 0.10;
-  diffuseColor.rgb *= 1.0 - smoothstep(0.6, 0.92, gR) * 0.07 * (1.0 - abs(vGrimeN.y));` : `
+  diffuseColor.rgb *= 1.0 - smoothstep(0.6, 0.92, gR) * 0.07 * (1.0 - abs(vGrimeN.y));${render ? `
+  {
+    vec2 wUv = vec2(dot(vGrimeW.xz, gT), vGrimeW.y);
+    float wSide = 1.0 - smoothstep(0.35, 0.75, abs(vGrimeN.y));
+    float wFine = texture2D(uGrime, wUv * 0.45 + 0.17).r - 0.5;
+    float wMid = texture2D(uGrime, wUv * 0.045 + 0.53).r - 0.5;
+    diffuseColor.rgb *= 1.0 + 0.30 * wFine + 0.55 * wMid;
+    float wRun = texture2D(uGrime, vec2(wUv.x * 0.16, wUv.y * 0.012) + 0.31).g;
+    diffuseColor.rgb *= 1.0 - 0.24 * wSide * smoothstep(0.52, 0.70, wRun) * smoothstep(0.42, 0.62, texture2D(uGrime, wUv * 0.02 + 0.77).b);
+    // the tile's own cells are a twelfth to a thirtieth of it: at a fortieth of a metre a patch is 2-4 m across, and the
+    // grain only frays its edge
+    float wPatch = texture2D(uGrime, wUv * vec2(0.024, 0.031) + 0.37).b + wFine * 0.05;
+    float wMended = wSide * smoothstep(0.640, 0.650, wPatch);
+    float wLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(wLuma), 0.45) * 1.20 + 0.012, wMended * 0.8);
+    float wOff = texture2D(uGrime, wUv * vec2(0.035, 0.029) + 0.71).b + wFine * 0.12;
+    float wBare = wSide * smoothstep(0.690, 0.698, wOff);
+    diffuseColor.rgb *= 1.0 - 0.40 * wSide * smoothstep(0.672, 0.690, wOff) * (1.0 - wBare);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.175, 0.145, 0.118) * (1.0 + 1.6 * wMid + 1.2 * wFine), wBare);
+  }` : ''}` : `
   float gB = texture2D(uGrime, vec2(vGrimeW.x + vGrimeW.z, vGrimeW.y * 1.7) * 0.055).g;
   diffuseColor.rgb *= 0.84 + gA * 0.30;
   diffuseColor.rgb *= 1.0 - smoothstep(0.58, 0.95, gB) * 0.20;`}
@@ -4220,7 +4248,7 @@ ${snowCap ? `
   const tileBiased = (kind: string) => kind === 'regionalRoof' || (kind === 'roof' && !!regionalArchitecture);
   const roofHook: MaterialShaderHook = (shader) => { grimeHook(shader); applyTileLodBias(shader, ROOF_TILE_LOD_BIAS); };
   // the hook a kind wears (installSurfaceShaderHooks), which is all of its code beside three's own parameters
-  const propsProgramFamily = (kind: string): string => (tileBiased(kind) ? 'tile' : isKitWall(kind) ? 'wall'
+  const propsProgramFamily = (kind: string): string => (tileBiased(kind) ? 'tile' : isKitWall(kind) ? (isRender(kind) ? 'render' : 'wall')
     : kind === 'dark' || kind === 'glass' ? 'plain'
       : kind === 'rock' || kind === 'fieldStone' || kind === 'pole' || kind === 'ballast' || kind === 'fieldMud' ? kind
         : 'grime');
@@ -4231,7 +4259,7 @@ ${snowCap ? `
   const clutterLodHookFull: MaterialShaderHook = (shader) => { grimeHook(shader); clutterLodHook(shader); };
   const surfaceHookOf = (materialKind: string): MaterialShaderHook | null =>
     // (round 7) a kit's tile sheet takes the biased roof hook; (round 10) a kit's walls the walls' grime
-    tileBiased(materialKind) ? roofHook : isKitWall(materialKind) ? wallGrimeHook
+    tileBiased(materialKind) ? roofHook : isKitWall(materialKind) ? (isRender(materialKind) ? renderGrimeHook : wallGrimeHook)
       : materialKind === 'dark' || materialKind === 'glass' ? null : materialKind === 'rock' ? rockHook
         : materialKind === 'fieldStone' ? fieldStoneHook : materialKind === 'pole' ? poleHook
           : materialKind === 'ballast' ? ballastHook
@@ -4313,6 +4341,9 @@ ${snowCap ? `
   // the scenery lane (2026-10-03): a map whose field walls are its own rock tints their rubble print (Saltwind: the
   // karst limestone of its outcrops, for its dry-stone walls and their posts). Never the stone print: a regional kit
   // paints its own masonry there (the Dalmatian limestone under the tint burned out white)
+  // (look-288) on a kit's map the plain stone bucket is what lies broken in the streets (the heaps, the spill): dusty and
+  // sooted, two thirds of the standing wall's value, where it stood out as the palest thing on a hillside
+  if (wallGrime) mats.stone.color.setRGB(0.60, 0.58, 0.55);
   const masonryTint = (cfg as SceneryMapConfig | null)?.scenery?.masonryTint;
   if (masonryTint) mats.fieldStone.color.setRGB(masonryTint[0], masonryTint[1], masonryTint[2]);
   /** A steel part on a map the plan-time predicate did not foresee: paint the atlas now, in one slice, and say so. */

@@ -109,6 +109,8 @@ export function bakeHinterlandSurface(
   const out: HinterlandSurfaceLevel[] = [];
   const specs = surfaceLevelsFor(levels);
   const rockLinear = hexToLinear(field.spec.geology.rockHex);
+  // (regolith is its own rock, ground to dust: a third lighter than its faces, never the earthly class's tan)
+  const sandAlbedo = field.spec.geology.rock === 'regolith' ? rockLinear.map((c) => Math.min(0.6, c * 1.35)) as [number, number, number] : CLASS_ALBEDO[HL_COVER.sand];
   // (a snow-covered place: its roads packed snow and its yards trodden snow, not a lowland's tarmac and earth)
   const snowy = hinterlandSnowCovered(field.spec.geology);
   const SNOW_ROAD: readonly [number, number, number] = [0.5, 0.54, 0.6], SNOW_YARD: readonly [number, number, number] = [0.56, 0.6, 0.66];
@@ -166,7 +168,7 @@ export function bakeHinterlandSurface(
           const tone = 0.9 + 0.2 * (((cover.fieldId * 2654435761) >>> 0) % 1000) / 1000;
           albedo = farFields([crop[0] * tone, crop[1] * tone, crop[2] * tone], x, z);
         } else {
-          albedo = CLASS_ALBEDO[cover.cls] ?? CLASS_ALBEDO[HL_COVER.pasture];
+          albedo = cover.cls === HL_COVER.sand ? sandAlbedo : CLASS_ALBEDO[cover.cls] ?? CLASS_ALBEDO[HL_COVER.pasture];
           if (snowy && (cover.cls === HL_COVER.road || cover.cls === HL_COVER.rail)) albedo = SNOW_ROAD;
           else if (snowy && cover.cls === HL_COVER.settlement) albedo = SNOW_YARD;
           if (cover.cls === HL_COVER.pasture && cover.fieldId) {

@@ -167,12 +167,12 @@ const LITTER_PROFILES: Readonly<Record<string, GroundLitterConfig>> = Object.fre
   winter: { density: 0.06, clods: 0, splinters: 0.25, stoneTint: [0.13, 0.13, 0.14], splinterForm: 'cone', splinterTint: [0.16, 0.1, 0.06] },
   whiteout: { density: 0.05, clods: 0, splinters: 0.1, stoneTint: [0.13, 0.13, 0.14] },
   alpine: { density: 0.4, clods: 0.15, splinters: 0.35, stoneTint: [0.13, 0.127, 0.123], splinterForm: 'cone', splinterTint: [0.16, 0.1, 0.06] },
-  desert: { density: 1.25, clods: 0.25, splinters: 0, stoneTint: [0.20, 0.17, 0.13] },
-  oasis: { density: 1.1, clods: 0.2, splinters: 0.05, stoneTint: [0.19, 0.165, 0.125] },
+  desert: { density: 1.25, clods: 0.25, splinters: 0, stoneTint: [0.25, 0.185, 0.115] },
+  oasis: { density: 1.1, clods: 0.2, splinters: 0.05, stoneTint: [0.24, 0.18, 0.115] },
   // (wave 4 on Redrock: "grey pebbles on an orange plane" — its own red sandstone, read as the floor's grain)
-  badlands: { density: 1.2, clods: 0.3, splinters: 0, stoneTint: [0.20, 0.115, 0.075] },
+  badlands: { density: 1.2, clods: 0.3, splinters: 0, stoneTint: [0.23, 0.12, 0.07] },
   copper_mesa: { density: 1.15, clods: 0.3, splinters: 0.05, stoneTint: [0.17, 0.13, 0.10] },
-  titan_gorge: { density: 1.1, clods: 0.2, splinters: 0, stoneTint: [0.15, 0.145, 0.135] },
+  titan_gorge: { density: 1.1, clods: 0.2, splinters: 0, stoneTint: [0.23, 0.165, 0.105] },
   caldera: { density: 1.0, clods: 0.2, splinters: 0, stoneTint: [0.09, 0.085, 0.085] },
   // (Shanghai's grey brick, a red one among them)
   blackglass: { density: 0.9, clods: 0.1, splinters: 0.1, stoneTint: [0.10, 0.105, 0.11], stoneForm: 'brick', stoneTintAlt: [0.17, 0.07, 0.05], stoneAltShare: 0.3 },
@@ -190,7 +190,7 @@ const LITTER_PROFILES: Readonly<Record<string, GroundLitterConfig>> = Object.fre
   // a works' litter is clinker: fewer lumps, at the slag's own dark grey, no clods of soil (#19's engineering brick among it)
   foundry: { density: 0.6, clods: 0, splinters: 0.2, stoneTint: [0.072, 0.07, 0.068], stoneForm: 'brick', stoneTintAlt: [0.14, 0.055, 0.04], stoneAltShare: 0.45 },
   railyard: { density: 1.0, clods: 0.2, splinters: 0.3, stoneTint: [0.13, 0.127, 0.122] },
-  skybridge: { density: 0.9, clods: 0.2, splinters: 0.1, stoneTint: [0.145, 0.14, 0.138] },
+  skybridge: { density: 0.9, clods: 0.2, splinters: 0.1, stoneTint: [0.23, 0.145, 0.09] },
   airfield: { density: 0.8, clods: 0.3, splinters: 0.2 },
   monsoon: { density: 1.1, stones: 0.7, clods: 0.6, splinters: 0.9 },
   // (#19) the longleaf pine's cones under its stands; Normandy's fallen leaves in October
