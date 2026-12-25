@@ -138,7 +138,7 @@ export const LAND_CROP_ALBEDO: Readonly<Record<LandCropId, readonly [number, num
   6: [0.045, 0.10, 0.025],  // sunflower foliage
   7: [0.050, 0.105, 0.030], // row crop foliage
   8: [0.040, 0.046, 0.040], // flooded paddy (muddy water)
-  9: [0.085, 0.165, 0.036], // growing rice
+  9: [0.092, 0.142, 0.048], // growing rice (look-288: a paddy's yellow-green under the haze, not a lit screen's)
   10: [0.26, 0.22, 0.085],  // ripe rice
   11: [0.16, 0.10, 0.075],  // terra rossa (a dull brick, not an orange floor)
   12: [0.060, 0.115, 0.035], // vine foliage

@@ -1239,7 +1239,7 @@ export function makeGrassCardTexture(
 ): THREE.Texture {
   // (look-288) a photographed tuft in the meadow's greens, the drier variant's in its straw
   const lush = variant === 0;
-  const photo = paintPhotoTuft(lush ? 'swardShort' : 'swardLoose', 256, hslRgb(0.215, 0.20, 0.52), hslRgb(0.205, 0.28, 0.64), hslRgb(0.125, 0.34, 0.66));
+  const photo = paintPhotoTuft(lush ? 'swardShort' : 'swardLoose', 256, hslRgb(0.215, 0.20, 0.40), hslRgb(0.205, 0.26, 0.61), hslRgb(0.125, 0.30, 0.62));
   if (photo) {
     applyTone(photo.data, tone);
     const card = new THREE.Texture(photo);
@@ -8988,7 +8988,10 @@ function* vegetationBuildSteps(
    * far representations stay solid underneath the dissolve (see update()). */
   /** A tree's instance colour in a pool: its tint, or on its trunk its stand's shade over it (trees round 6). */
   function treeSlotTint(m: TreeMesh, t: TreeRecord): THREE.Color {
-    return t.trunkShade !== undefined && m.userData.treeTrunk ? _trunkShadeColor.copy(t.tint).multiplyScalar(t.trunkShade) : t.tint;
+    if (!m.userData.treeTrunk) return t.tint;
+    // look-288: the crown's hue is the leaves' own — a tree turned rust or lime stood on a pink or a green trunk
+    const grey = 0.2126 * t.tint.r + 0.7152 * t.tint.g + 0.0722 * t.tint.b;
+    return _trunkShadeColor.setRGB(grey, grey, grey).lerp(t.tint, 0.2).multiplyScalar(t.trunkShade ?? 1);
   }
   function writeTreeSlot(
     meshes: TreeMesh[],

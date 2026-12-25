@@ -148,9 +148,11 @@ const wrapDrift = (v: number, w: number): number => (v >= w ? v - w : v <= -w ? 
 const CLOUD_GROUND_GLOW_K = 0.16;
 /**
  * The share of the sun's beam a cloud core takes at most (the map's darkest texel): a fair-weather cumulus core passes
- * about a tenth of the direct beam (2026-10-05, the skies lane's clouds and land).
+ * about a tenth of the direct beam (2026-10-05, the skies lane's clouds and land). An eye opens up in that shade and the
+ * battle's exposure does not: under 0.9 a whole foreground stood near black at noon (look-288, Fjord and Frontier), so the
+ * core takes just over half and the shade still reads across the land.
  */
-export const CLOUD_SHADOW_CORE = 0.9;
+export const CLOUD_SHADOW_CORE = 0.55;
 /**
  * Clouds 2.0: the column optical depth whose shade reads as the core's half. A Beer column passes e^−τ of the beam; the
  * shade is the core's share × (1 − e^(−τ / τ½)), so a cumulus' thin rim (τ ≈ 1) shades about half as much as its core.

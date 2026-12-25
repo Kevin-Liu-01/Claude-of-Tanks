@@ -2801,11 +2801,11 @@ const FIELD_DUST_TABLE_HEX = 0xa8a189;
 // itself, the cover and the settled film are lighter, and the breakup is twice as fine.
 /** Kicked-up dust: full at FIELD_DUST_H0 m above the ground contact, none above FIELD_DUST_H1. */
 const FIELD_DUST_H0 = 0.0;
-const FIELD_DUST_H1 = 1.2;
+const FIELD_DUST_H1 = 1.9;
 /** The settled film's weight on a face turned straight up (0..1 of the kicked-up dust's). */
-const FIELD_DUST_SETTLED = 0.25;
+const FIELD_DUST_SETTLED = 0.42;
 /** How far the dust colour covers the paint at full weight. */
-const FIELD_DUST_COVER = 0.3;
+const FIELD_DUST_COVER = 0.5;
 /** The whole term's weight (uCotFieldDust.w): 0 ships every vehicle without field dust. */
 const FIELD_DUST_WEIGHT = 1;
 const FIELD_DUST_ROUGH = 0.96;
@@ -2911,8 +2911,24 @@ export function vehicleAmbientFloorHook(shader: MaterialShader): void {
 		float fdWeight = max( 1.0 - smoothstep( ${FIELD_DUST_H0.toFixed(3)}, ${FIELD_DUST_H1.toFixed(3)}, fdHeight ),
 			${FIELD_DUST_SETTLED.toFixed(3)} * smoothstep( 0.45, 0.95, fdUp ) );
 		float fdBreak = 0.62 * cotFdNoise( vCotFdPos * 4.6 ) + 0.38 * cotFdNoise( vCotFdPos * 18.0 + 7.0 );
+		// (look-288) the paint a hull has worn in the field: its tone wanders plate by plate, rain has drawn grime down its
+		// sides, and small chips show the dark primer; each goes before it is finer than a pixel
+		float fdPx = length( fwidth( vCotFdPos ) );
+		float fdNear = ( 1.0 - smoothstep( 0.012, 0.045, fdPx ) ) * uVehGround.w;
+		float fdSide = 1.0 - smoothstep( 0.25, 0.7, abs( fdUp ) );
+		diffuseColor.rgb *= 1.0 + uVehGround.w * ( 0.30 * cotFdNoise( vCotFdPos * 0.9 + 3.0 ) - 0.17 );
+		float fdRun = cotFdNoise( vec3( vCotFdPos.x * 13.0, vCotFdPos.y * 1.1, vCotFdPos.z * 13.0 ) ) * ( 0.55 + 0.45 * cotFdNoise( vCotFdPos * 2.1 + 11.0 ) );
+		diffuseColor.rgb *= 1.0 - 0.38 * fdSide * uVehGround.w * smoothstep( 0.42, 0.72, fdRun );
+		float fdChip = smoothstep( 0.70, 0.76, cotFdNoise( vCotFdPos * 34.0 ) ) * smoothstep( 0.52, 0.70, cotFdNoise( vCotFdPos * 2.6 + 5.0 ) ) * fdNear;
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.050, 0.043, 0.037 ), 0.75 * fdChip );
+		roughnessFactor = mix( roughnessFactor, 0.55, 0.6 * fdChip );
 		float fd = saturate( fdWeight * ( 0.35 + 1.1 * fdBreak ) - 0.12 ) * uCotFieldDust.w * uVehGround.w;
 		diffuseColor.rgb = mix( diffuseColor.rgb, uCotFieldDust.rgb, fd * ${FIELD_DUST_COVER.toFixed(3)} );
+		// mud thrown up by the tracks: spatter thinning up the side, the dust's own earth, wet-dark
+		float fdMud = smoothstep( 0.0, 0.10, cotFdNoise( vCotFdPos * 15.0 + 2.0 ) * 0.6 + cotFdNoise( vCotFdPos * 41.0 ) * 0.4
+			- mix( 0.42, 0.98, smoothstep( 0.05, 1.35, fdHeight ) ) ) * uCotFieldDust.w * uVehGround.w;
+		diffuseColor.rgb = mix( diffuseColor.rgb, uCotFieldDust.rgb * 0.42, 0.8 * fdMud );
+		fd = max( fd, fdMud );
 		roughnessFactor = mix( roughnessFactor, ${FIELD_DUST_ROUGH.toFixed(3)}, fd );
 		metalnessFactor *= 1.0 - fd;
 	}

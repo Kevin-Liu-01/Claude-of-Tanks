@@ -6616,14 +6616,14 @@ void splatCompute() {
         // roughness stage, gPaddyWater), so the clouds it mirrors blur into the sky's tone instead of glittering
         float seedRow = smoothstep(0.35, 0.75, 0.5 + 0.5 * sin(across * 20.94)) * tileVis(0.3);
         cropCol = mix(vec3(0.050, 0.050, 0.036), vec3(0.070, 0.105, 0.040), 0.45 + 0.20 * jit);
-        cropCol = mix(cropCol, vec3(1.333, 3.067, 0.600) * baseL * bright * 0.7, seedRow * 0.55);
+        cropCol = mix(cropCol, vec3(1.750, 2.300, 0.850) * baseL * bright * 0.7, seedRow * 0.55);
         // (cap9's look: from the establishing height the sheet still mirrored the cumulus as a mottle of blue-white —
         // the young rice covers about a third of a planted paddy's water seen across it, so past the rows' fade the haze
         // takes that share of the sheet)
         water = (1.0 - seedRow * 0.5) * mix(0.68, 1.0, tileVis(0.3));
-        cropCol = mix(cropCol, vec3(1.333, 3.067, 0.600) * baseL * bright * 0.55, 0.3 * (1.0 - tileVis(0.3)));
+        cropCol = mix(cropCol, vec3(1.750, 2.300, 0.850) * baseL * bright * 0.55, 0.3 * (1.0 - tileVis(0.3)));
       } else if (crop < 9.5) {
-        cropCol = vec3(1.333, 3.067, 0.600) * baseL * bright; // growing rice: one even, bright green
+        cropCol = vec3(1.750, 2.300, 0.850) * baseL * bright; // growing rice: one even yellow-green (look-288: 1.333, 3.067, 0.600 read as a lit screen)
         rows = sin(across * 20.94) * 0.05 * tileVis(0.3);
       } else if (crop < 10.5) {
         cropCol = vec3(3.467, 2.933, 1.133) * baseL * bright; // ripe rice: gold-green

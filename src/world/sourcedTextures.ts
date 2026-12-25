@@ -145,7 +145,7 @@ const TERRAIN_PLAN = {
     // (Prokhorovka)"): the dirt photo's orange-tan (linear mean 0.22 / 0.14 / 0.07) half greyed and darkened to the
     // black earth's dark brown (~0.084 / 0.057 / 0.042, luminance ~0.06; the plough's 0.03–0.06 under it; hold 27: at
     // 0.42 / 0.40 / 0.42 it read a cool blue-black, chernozem is a warm one)
-    D: { set: 'dirt', desat: 0.55, tint: [0.46, 0.40, 0.37], roughMul: 1.3 },
+    D: { set: 'dirt', desat: 0.68, tint: [0.68, 0.62, 0.55], roughMul: 1.3 },
     R: 'rock', M: null,
   },
   // ground lane (2026-10-07, wave 251's Orchard bird: the lawn "mottled with dark blotches the size of houses"; "the Chouf
@@ -248,7 +248,7 @@ const TERRAIN_PLAN = {
     G: { set: 'grass', tint: [0.80, 0.78, 0.66], roughMul: 1.3 }, // r3: duller — read as mowed lawn
     // ground lane (2026-10-03, wave 8: the yard floor between the tracks "a flat uniform brown plane"): cinder — the
     // dirt photo's brown half taken out, a grey a shade darker
-    D: { set: 'dirt', tint: [0.62, 0.61, 0.60], desat: 0.5, roughMul: 1.35 },
+    D: { set: 'dirt', tint: [0.76, 0.75, 0.73], desat: 0.5, roughMul: 1.35 },
     R: { set: 'cobble', tint: [0.88, 0.88, 0.86], roughMul: 1.5 }, M: null,
   },
   // Map-quality expansion. Unknown ids intentionally fall back to Verdant,
@@ -261,7 +261,7 @@ const TERRAIN_PLAN = {
     G: { set: 'grass', tint: [0.96, 0.94, 0.76], roughMul: 1.28 },
     // ground lane (wave 79: "… brown loam (Hesse)"): the dirt photo greyed a third and darkened to a mid brown loam
     // (~0.13 / 0.095 / 0.066, luminance ~0.10), not the pale orange sand it read as
-    D: { set: 'dirt', desat: 0.35, tint: [0.66, 0.68, 0.68], roughMul: 1.3 },
+    D: { set: 'dirt', desat: 0.45, tint: [0.84, 0.83, 0.80], roughMul: 1.3 },
     R: { set: 'rock', tint: [1.02, 1.0, 0.92], roughMul: 1.15 }, M: null,
   },
   // the map-revival lane (Longleaf round 4, 2026-10-11; the gauntlet's wave 376: "a saturated lawn", "a mown lawn"):
@@ -279,7 +279,7 @@ const TERRAIN_PLAN = {
   },
   fjord: {
     G: { set: 'grass', tint: [0.76, 0.86, 0.80], roughMul: 1.28 },
-    D: { set: 'dirt', tint: [0.68, 0.70, 0.68], roughMul: 1.35 },
+    D: { set: 'dirt', tint: [0.80, 0.80, 0.77], roughMul: 1.35 },
     // round 45 (2026-09-23, AAA check 15): the 1.12–1.22 brightening tint made the corner cliffs read as plaster beside
     // turf (display luma 100 at sat 0.21 next to sky 98); fjord gneiss is a dark blue-grey — tint below 1, blue-leaning.
     R: { set: 'rock', tint: [0.60, 0.66, 0.74], roughMul: 1.15 }, M: null,
@@ -305,7 +305,7 @@ const TERRAIN_PLAN = {
   },
   monsoon: {
     G: { set: 'grass', tint: [0.57, 0.82, 0.58], roughMul: 1.22 },
-    D: { set: 'dirt', tint: [0.59, 0.55, 0.44], roughMul: 1.3 },
+    D: { set: 'dirt', tint: [0.74, 0.69, 0.60], roughMul: 1.3 },
     // Exposed washed-out banks need granular earth rather than Rock058's
     // directional veins, which comb into long streaks on these cut slopes.
     // round 45 (2026-09-23, AAA checks 3/15): the steep-slope layer read as smooth bare mud (display rgb 120/92/58, sat
@@ -332,7 +332,7 @@ const TERRAIN_PLAN = {
     // course rather than Aso's tawny susuki pasture", "the cone ... a bald lime-green mound") the grass a tawny summer
     // green — the susuki's straw through the green, a fifth of the photo's saturation out (was 0.86 / 0.88 / 0.66)
     G: { set: 'grass', desat: 0.2, tint: [0.92, 0.87, 0.6], roughMul: 1.25 },
-    D: { set: 'dirt', desat: 0.4, tint: [0.42, 0.40, 0.38], roughMul: 1.3 },
+    D: { set: 'dirt', desat: 0.5, tint: [0.60, 0.57, 0.54], roughMul: 1.3 },
     // (Caldera round 2, item 5, wave 114: the Black Shelves "need a dark, rough, blocky material, not grey"): the rock
     // set's fractured blocks — the lava flows' whole surface and the steep rock — near-black basalt, a breath warm,
     // lifted just off black (was 0.62 grey)
@@ -343,7 +343,7 @@ const TERRAIN_PLAN = {
   },
   foundry: {
     G: { set: 'grass', tint: [0.66, 0.65, 0.56], roughMul: 1.32 },
-    D: { set: 'dirt', tint: [0.52, 0.51, 0.48], roughMul: 1.38 },
+    D: { set: 'dirt', tint: [0.70, 0.69, 0.66], roughMul: 1.38 },
     R: { set: 'cobble', tint: [0.76, 0.77, 0.76], roughMul: 1.52 }, M: null,
   },
   // Round 47 (2026-09-23, owner: "the ground patterns are too black" on Titan Gorge and Skybridge Chasm). These four
@@ -416,6 +416,12 @@ export interface SourcedTerrainSettings {
    * procedural fallback only, so a map inheriting a palette (Whiteout ← winter) grades the photo snow that renders here. */
   sourcedTint?: Partial<Record<LayerKey, Tint>>;
 }
+
+/**
+ * look-288: how far a set's photo is greyed where its row says nothing. The dirt was shot orange (linear 0.22 / 0.14 /
+ * 0.07) and the sand yellow; under the field's contrast every road and plough of a row without its own figure read red.
+ */
+const SET_DESAT: Partial<Record<keyof typeof SETS, number>> = { dirt: 0.45, sand: 0.22, grass: 0.22, dryGrass: 0.18 };
 
 /** The plan entry's tint under the map's per-layer multiplier (null = the untinted source). */
 function plannedLayerTint(entry: Pick<TerrainPlanOptions, 'tint'>, multiplier: Tint | undefined): Tint | null {
@@ -888,7 +894,7 @@ export function applySourcedTerrain(
     const roughMul = (key === 'M' ? (S.mudRough ?? 1) : 1) * (entry.roughMul ?? 1);
     jobs.push(sourceJob(`terrain ${mapId}/${key}`, entry.set, layer, {
       roughInAlpha: true, roughMul, tint: plannedLayerTint(entry, S.sourcedTint?.[key]),
-      desat: entry.desat ?? 0, lift: entry.lift ?? 0,
+      desat: entry.desat ?? SET_DESAT[entry.set] ?? 0, lift: entry.lift ?? 0,
     }, application));
   }
   return Promise.all(jobs);
@@ -948,7 +954,7 @@ export function prepareSourcedTerrain(
       opts: {
         roughInAlpha: true,
         roughMul: (entry.roughMul ?? 1) * (key === 'M' ? settings.mudRough ?? 1 : 1),
-        tint: plannedLayerTint(entry, settings.sourcedTint?.[key]), desat: entry.desat ?? 0, lift: entry.lift ?? 0,
+        tint: plannedLayerTint(entry, settings.sourcedTint?.[key]), desat: entry.desat ?? SET_DESAT[entry.set] ?? 0, lift: entry.lift ?? 0,
       },
       images: null, composed: null, created: new WeakSet(),
     };

@@ -166,9 +166,9 @@ const reed = (density: number, heightM = 1.6, waterBand = 0.85, bank = 0): TallG
 // ground lane (2026-10-03, the gauntlet: "single toothpick grass stalks" on the winter snow): the sedge reads as dead
 // winter grass — a dull tan between the round-73 frost spikes (0.46) and the near-black sticks (0.17) — and every
 // blade of a clump differs (tallGrass.ts: its own height, lean and tone)
-const tundra = (density: number, heightM = 0.36): TallGrassBiome => ({
-  kind: 'tundra', density, heightM, heightVar: 0.45, base: [0.130, 0.105, 0.055], tip: [0.25, 0.20, 0.105],
-  dry: [0.27, 0.21, 0.11], waterBand: 0, bank: 1, reedMargin: 0, windDir: [0.95, 0.3],
+const tundra = (density: number, heightM = 0.48): TallGrassBiome => ({
+  kind: 'tundra', density, heightM, heightVar: 0.45, base: [0.088, 0.075, 0.052], tip: [0.205, 0.180, 0.130],
+  dry: [0.235, 0.205, 0.150], waterBand: 0, bank: 1, reedMargin: 0, windDir: [0.95, 0.3],
 });
 // ground lane (2026-10-03, the gauntlet's wave 4 on Cinder Junction: "sparse isolated straight grass blades like
 // toothpicks"): a trodden verge is a short, broad-bladed sward in clumps, not a scatter of tall thin stalks

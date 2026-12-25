@@ -1,0 +1,70 @@
+{
+ "file": "public/textures/foliage/needles.webp",
+ "bytes": 171418,
+ "sha256": "1a82c6bcc2953e15299e506f2fd80a9918a78265ef666c9745f07080a0f75452",
+ "width": 2048,
+ "height": 512,
+ "encode": [
+  "-q",
+  "82",
+  "-alpha_q",
+  "85",
+  "-exact",
+  "-sharp_yuv",
+  "-m",
+  "6"
+ ],
+ "encoder": "cwebp 1.6.0 / dwebp 1.6.0",
+ "sources": {
+  "fir_tree_01": {
+   "color": "5504646d484a08649a9cd14402860063e69fd10072238f5afe72214e6bf478be",
+   "opacity": "69c1a0ab17e57ef3b74913ba883b853e1c7a9409a9a43743cce1dd756a7adfee"
+  },
+  "pine_tree_01": {
+   "color": "288f8752514dfcfb78e5d6bc927b585605a13b050a1a79de78044f7c0574c0fc",
+   "opacity": "f5ed442eb05363114c79901136feddbf500b7c089ae991e7e4b9ff250ea47195"
+  }
+ },
+ "sprigs": [
+  {
+   "row": "spruce",
+   "foot": 0.522,
+   "height": 0.969
+  },
+  {
+   "row": "spruce",
+   "foot": 0.485,
+   "height": 0.969
+  },
+  {
+   "row": "spruce",
+   "foot": 0.54,
+   "height": 0.969
+  },
+  {
+   "row": "spruce",
+   "foot": 0.49,
+   "height": 0.969
+  },
+  {
+   "row": "spruce",
+   "foot": 0.351,
+   "height": 0.969
+  },
+  {
+   "row": "spruce",
+   "foot": 0.461,
+   "height": 0.969
+  },
+  {
+   "row": "pine",
+   "foot": 0.52,
+   "height": 0.969
+  },
+  {
+   "row": "pine",
+   "foot": 0.527,
+   "height": 0.969
+  }
+ ]
+}

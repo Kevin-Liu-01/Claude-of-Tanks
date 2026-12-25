@@ -13,7 +13,7 @@
 // toward black). Straight alpha in an ImageData upload, sRGB, the same sampling policy as the round-8 atlases.
 // Deterministic from the RNG; canvas painting only (the receipts run it on the native canvas).
 import * as THREE from 'three';
-import { createLeafStamper, type LeafStamper, type PhotoLeafRow } from './photoLeaves.ts';
+import { createLeafStamper, createSprigStamper, SPRIGS, type LeafStamper, type PhotoLeafRow, type SprigStamper } from './photoLeaves.ts';
 
 type Rng = () => number;
 type ToneFunction = (hue: number, saturation: number, lightness: number) => readonly [number, number, number];
@@ -234,26 +234,26 @@ function paintSprayBody(ctx: CanvasRenderingContext2D, twigs: Pt[][], width: num
   }
 }
 
-/** A winter palette's snow on a spray: soft white lumps riding the twigs (more, and fuller, with more snow). */
+/**
+ * A winter palette's snow on a spray: it lies along the tops of the twigs in a broken line, thicker toward their seats
+ * (look-288; the soft lumps it was drawn with read as cotton balls and grey discs).
+ */
 function paintSpraySnow(ctx: CanvasRenderingContext2D, twigs: Pt[][], reach: number, snow: number, rng: Rng): void {
+  ctx.save();
+  ctx.lineCap = 'round';
   for (const tw of twigs) {
     let len = 0;
     for (let i = 1; i < tw.length; i++) len += Math.hypot(tw[i].x - tw[i - 1].x, tw[i].y - tw[i - 1].y);
-    const n = Math.round(len / Math.max(2, reach * 0.55));
+    const n = Math.max(1, Math.round(len / Math.max(2, reach * 0.8)));
     for (let k = 0; k < n; k++) {
-      if (rng() > Math.min(0.95, snow)) continue;
-      const at = pointAt(tw, (k + 0.5) / n);
-      const r = reach * (0.45 + rng() * 0.5) * (0.6 + 0.4 * snow);
-      const gr = ctx.createRadialGradient(at.p.x, at.p.y, 0, at.p.x, at.p.y, r);
-      gr.addColorStop(0, css(0.58, 0.05, 0.86, 0.95));
-      gr.addColorStop(0.65, css(0.58, 0.06, 0.78, 0.8));
-      gr.addColorStop(1, css(0.58, 0.06, 0.7, 0));
-      ctx.fillStyle = gr;
-      ctx.beginPath();
-      ctx.ellipse(at.p.x, at.p.y, r * 1.25, r * 0.8, at.a, 0, Math.PI * 2);
-      ctx.fill();
+      if (rng() > Math.min(0.9, snow * 0.9)) continue;
+      const a = pointAt(tw, k / n), b = pointAt(tw, Math.min(1, (k + 0.6 + rng() * 0.6) / n)), w = reach * (0.16 + 0.24 * rng()) * (1.1 - 0.5 * k / n);
+      ctx.strokeStyle = css(0.58, 0.05, 0.72 + rng() * 0.16);
+      ctx.lineWidth = Math.max(0.8, w);
+      ctx.beginPath(); ctx.moveTo(a.p.x, a.p.y - w * 0.3); ctx.lineTo(b.p.x, b.p.y - w * 0.3); ctx.stroke();
     }
   }
+  ctx.restore();
 }
 
 type LeafShape = 'lobed' | 'deltoid' | 'lance' | 'falcate' | 'oval' | 'round' | 'pinnate' | 'serrate';
@@ -582,6 +582,41 @@ interface Needle {
   near: boolean; light: number; hue: number;
 }
 
+/** The conifers whose boughs are laid from the photographed sprigs. */
+const PHOTO_BOUGH: Partial<Record<SprayKind, 'spruce' | 'pine'>> = Object.freeze({ spruce: 'spruce', fir: 'spruce', pine: 'pine', aleppoPine: 'pine', pinyon: 'pine', redPine: 'pine' });
+
+/**
+ * look-288: a conifer's bough of photographed sprigs. A spruce's is a flat fan: a stem with sprigs in pairs up both sides,
+ * long at the seat and short at the end, a shaded set under them that fills the fan; a pine's is a few shoots swept up to
+ * their brushes. Each sprig carries its own snow, so the next one up lies over it.
+ */
+function paintPhotoBough(ctx: CanvasRenderingContext2D, S: number, rng: Rng, kind: SprayKind, sprigs: SprigStamper, snow: number): Pt[][] {
+  const base = LEAF_COLOR[kind], pine = PHOTO_BOUGH[kind] === 'pine', cells = SPRIGS[pine ? 'pine' : 'spruce'];
+  const stem = twigPoints({ x: S * 0.5, y: S * 0.96 }, -Math.PI / 2 + (rng() - 0.5) * 0.2, S * (pine ? 0.52 : 0.60), (rng() - 0.5) * 0.3, 10);
+  const lay = (p: Pt, a: number, length: number, light: number, load: number): void => {
+    // the fan's wide sprigs near the seat, the plain ones toward the end
+    const cell = cells[Math.min(cells.length - 1, (rng() * (pine ? cells.length : length > S * 0.3 ? 3 : 5)) | 0)];
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(a);
+    sprigs.stamp(ctx, cell, length, { hue: base.hue + (rng() - 0.5) * 0.02, sat: base.sat, light: base.light * light }, load * (0.65 + rng() * 0.35), rng() < 0.5);
+    ctx.restore();
+  };
+  const pairs = pine ? 3 : 5, spread = pine ? 0.62 : 0.88;
+  for (let layer = 0; layer < 2; layer++) {
+    const under = layer === 0;
+    for (let k = 0; k < pairs; k++) for (const side of [-1, 1]) {
+      const t = 0.08 + (k + (side > 0 ? 0.45 : 0) + rng() * 0.25 + (under ? 0.3 : 0)) / pairs * 0.84, at = pointAt(stem, Math.min(0.97, t));
+      const length = S * (pine ? 0.36 : 0.44) * (1.12 - t * 0.5) * (0.88 + rng() * 0.24);
+      lay(at.p, at.a + side * (spread + (under ? 0.16 : 0) + (rng() - 0.5) * 0.22), length, (under ? 0.62 : 0.98) + rng() * 0.22, under ? 0 : snow);
+    }
+    if (under) taperStroke(ctx, stem, S * 0.014, S * 0.006, css(0.06, 0.25, 0.09));
+  }
+  const end = pointAt(stem, 1);
+  lay(end.p, end.a, S * (pine ? 0.36 : 0.34), 1.2, snow);
+  return [stem];
+}
+
 function paintConiferTile(ctx: CanvasRenderingContext2D, S: number, rng: Rng, kind: SprayKind): Pt[][] {
   const base = LEAF_COLOR[kind];
   const wood = css(0.06, 0.25, 0.09);
@@ -837,16 +872,9 @@ function paintBareTile(ctx: CanvasRenderingContext2D, S: number, rng: Rng): Pt[]
       branch(at.p, at.a + (rng() - 0.5) * 1.1, len * (0.5 + rng() * 0.2), w * 0.65, depth - 1);
     }
   };
-  // the gauze: thousands of sub-pixel twigs read as a translucent purple-grey haze at range
-  for (let k = 0; k < 14; k++) {
-    const x = S * (0.3 + rng() * 0.4), y = S * (0.15 + rng() * 0.55), r = S * (0.08 + rng() * 0.12);
-    const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, css(base.hue, base.sat, base.light * 0.9, 0.30));
-    gr.addColorStop(1, css(base.hue, base.sat, base.light * 0.9, 0));
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  }
+  // (look-288: the haze painted between them stood over the alpha test where it overlapped, and closed into brown discs)
   for (let k = 0; k < 3; k++) {
-    branch({ x: S * (0.5 + (k - 1) * 0.04), y: S * 0.95 }, -Math.PI / 2 + (k - 1) * 0.38 + (rng() - 0.5) * 0.3, S * (0.42 + rng() * 0.1), S * 0.013, 5);
+    branch({ x: S * (0.5 + (k - 1) * 0.04), y: S * 0.95 }, -Math.PI / 2 + (k - 1) * 0.38 + (rng() - 0.5) * 0.3, S * (0.42 + rng() * 0.1), S * 0.012, 5);
   }
   return limbs;
 }
@@ -1519,7 +1547,7 @@ export function* makeSprayAtlasSteps(kind: SprayKind, rng: Rng, size: number, to
   const ctx = c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D | null;
   if (!ctx) throw new Error('world/treeSprayAtlas: Canvas2D context unavailable');
   ctx.clearRect(0, 0, s, s);
-  const stamper = createLeafStamper(css);
+  const stamper = createLeafStamper(css), sprigs = PHOTO_BOUGH[kind] ? createSprigStamper(css) : null;
   let snowSeed = 0x5a0f ^ Math.round(snow * 1000);
   const snowRng: Rng = () => { snowSeed = (Math.imul(snowSeed ^ (snowSeed >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0; return ((snowSeed ^ (snowSeed >>> 13)) >>> 0) / 4294967296; };
   for (let ty = 0; ty < T; ty++) for (let tx = 0; tx < T; tx++) {
@@ -1529,7 +1557,9 @@ export function* makeSprayAtlasSteps(kind: SprayKind, rng: Rng, size: number, to
     ctx.clip();
     ctx.translate(tx * S, ty * S);
     leafStamper = stamper;
-    const twigs = shrub && ty * T + tx === SHRUB_STEM_TILE ? paintShrubStemTile(ctx, S, rng)
+    const bough = sprigs !== null && !(shrub && ty * T + tx === SHRUB_STEM_TILE);
+    const twigs = bough ? paintPhotoBough(ctx, S, rng, kind, sprigs, ty === 0 && snow > 0.05 ? Math.min(1, 0.35 + snow) : 0)
+      : shrub && ty * T + tx === SHRUB_STEM_TILE ? paintShrubStemTile(ctx, S, rng)
       : kind === 'birch-bare' ? paintBareTile(ctx, S, rng) : kind === 'broom' ? paintBroomTile(ctx, S, rng)
       : BARE_PAINTERS[kind] ? BARE_PAINTERS[kind](ctx, S, rng)
       : ROUND5_PAINTERS[kind] ? ROUND5_PAINTERS[kind](ctx, S, rng, ty * T + tx)
@@ -1538,7 +1568,7 @@ export function* makeSprayAtlasSteps(kind: SprayKind, rng: Rng, size: number, to
     leafStamper = null; // (a stepped bake may interleave with another's: each tile takes its own)
     // a winter palette's snow load rides the twigs of the top tile row — the snow-laden sprays the sky-facing seats
     // take (vegetation.ts buildGrownTree); the bottom row stays bare (its own stream: the leaf painting never moves)
-    if (snow > 0.05 && ty === 0) paintSpraySnow(ctx, twigs, S * (kind === 'birch-bare' || BARE_PAINTERS[kind] ? 0.035 : 0.07), snow, snowRng);
+    if (snow > 0.05 && ty === 0 && !bough) paintSpraySnow(ctx, twigs, S * (kind === 'birch-bare' || BARE_PAINTERS[kind] ? 0.035 : 0.07), snow, snowRng);
     ctx.restore();
     yield;
   }

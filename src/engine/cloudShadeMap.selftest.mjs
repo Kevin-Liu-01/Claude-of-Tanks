@@ -23,7 +23,7 @@ const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${
 // Clouds 2.0 (2026-10-06): the Beer shadow map's column depth through the visible 3D clouds (cloudShaders.ts), no longer
 // a 2D cut of the weather field, so a shadow is its cloud's and a deck's thin cells pass more of the sun
 const shaders = here('./cloudShaders.ts');
-assert.ok(CLOUD_SHADOW_CORE >= 0.8 && CLOUD_SHADOW_CORE < 1, 'a cloud core takes most of the sun\'s beam (a cumulus core passes about a tenth), never all of it');
+assert.ok(CLOUD_SHADOW_CORE >= 0.5 && CLOUD_SHADOW_CORE <= 0.65, 'a cloud core takes about half the sun\'s beam: its shade reads and the ground in it stays legible');
 const texel = CLOUD_FAR_SHADE_SPAN_M / CLOUD_FAR_SHADE_SIZE;
 assert.ok(texel <= 30, `a texel (${texel.toFixed(1)} m) under a cumulus shadow's soft edge`);
 assert.ok(CLOUD_FAR_SHADE_SPAN_M / 2 >= 3300, 'the square reaches the ring and the far range (3.3 km)');
