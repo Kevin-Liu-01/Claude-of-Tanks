@@ -4073,6 +4073,7 @@ export function buildGrassTuftGeometry(
   h: number,
   planeCount = 2,
   widthScale = 1.12,
+  lean = 0,
 ): THREE.BufferGeometry {
   const planes: THREE.BufferGeometry[] = [];
   for (let plane = 0; plane < planeCount; plane++) {
@@ -4089,7 +4090,13 @@ export function buildGrassTuftGeometry(
       normal.setXYZ(vertex, nx, Math.sqrt(1 - nx * nx - nz * nz), nz);
     }
     geometry.translate(0, h / 2 - 0.03, 0);
-    geometry.rotateY((plane / 2) * Math.PI);
+    if (lean > 0) {
+      // (look-288) a bunch opens from its crown: each card leans out from its own side, so a tuft seen from above is a
+      // rosette and never the plus sign two upright cards draw
+      const position = attribute(geometry, 'position');
+      for (let vertex = 0; vertex < position.count; vertex++) position.setZ(vertex, 0.05 * w + lean * Math.max(0, position.getY(vertex)));
+    }
+    geometry.rotateY((plane / planeCount) * Math.PI * (lean > 0 ? 2 : 1));
     planes.push(geometry);
   }
   const merged = mergeGeometries(planes, false) as THREE.BufferGeometry;
@@ -4941,7 +4948,7 @@ function* vegetationBuildSteps(
       grassVariants.push({
         // The far card is wider; reserve its full width and 0.188 m wind sway.
         height: h - 0.03, radius: w * 0.75 + 0.2,
-        geo: buildGrassTuftGeometry(w, h),
+        geo: buildGrassTuftGeometry(w, h, 3, 0.86, 0.42),
         geoFar: makeTuftFarGeometry(w, h), // performance_budget r5 (see builder)
         // Ground cover 2026-09-12: the streamed mid/far tufts cut at 0.34 so the
         // thin blades survive their deep mips and the far fields keep the dark

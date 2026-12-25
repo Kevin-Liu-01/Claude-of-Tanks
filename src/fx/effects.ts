@@ -7515,7 +7515,14 @@ function* createFxSteps(
       refreshWorldWind((engineCtx.scene?.userData ?? null) as Parameters<typeof refreshWorldWind>[0]);
       COLUMN_WIND_X = worldWind.x * COLUMN_WIND_SHARE; COLUMN_WIND_Z = worldWind.z * COLUMN_WIND_SHARE;
       // (EF.12) the map's ground colour for the earth dust (the grounded light model's ground albedo)
-      setMapGroundAlbedo((engineCtx.scene?.userData?.lightModel as { groundAlbedo?: ArrayLike<number> } | undefined)?.groundAlbedo);
+      // (look-288: the authored rig — a galaxy sky, a phone — carries a stand-in grey ground, so Mars raised cream dust: only
+      // the grounded model's own ground counts, else the sky's)
+      {
+        const data = engineCtx.scene?.userData;
+        const model = data?.lightModel as { mode?: string; groundAlbedo?: ArrayLike<number> } | undefined;
+        setMapGroundAlbedo((model?.mode === 'physical' ? model.groundAlbedo : null)
+          ?? (data?.atmosphere as { groundAlbedo?: ArrayLike<number> | null } | undefined)?.groundAlbedo);
+      }
       // (EF.09, MASTER 18) the unlit marks and bodies take the same light: the hull scars, the track prints and the wake's
       // foam, a missile's painted body (its motor's flare stays emissive) and the blasts' pressure rings
       {

@@ -962,6 +962,8 @@ export interface AtmospherePublishedState {
   summary: AtmosphereSummary | null;
   /** 2026-10-01: the atmosphere the summary describes and its raw sky light (lightModel.ts, lighting.ts setSun). */
   params: AtmosphereParams | null;
+  /** The preset's own ground albedo (linear), kept under an airless sky too, whose params are null (the Moon's dust). */
+  groundAlbedo: readonly [number, number, number] | null;
   irradianceRaw: THREE.Color;
 }
 
@@ -1526,7 +1528,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     knee: new THREE.Vector3(SKY_KNEE, SKY_KNEE_RANGE, SKY_KNEE_FALLOFF), skyIntensity: 1, horizonLum: 0.45,
     horizonCap: HORIZON_LUM_CAP, fogTint: new THREE.Color(preset.fogTintHex), fogMix: preset.fogMix, fogDensity: preset.fogDensity, irradiance: new THREE.Color(0.3, 0.4, 0.6),
     summary: atmosphereLuts?.summary ?? null,
-    params: null, irradianceRaw: new THREE.Color(0, 0, 0),
+    params: null, groundAlbedo: null, irradianceRaw: new THREE.Color(0, 0, 0),
   };
   scene.userData.atmosphere = atmosphereState;
   // Round 68 (2026-09-24): the volumetric cloud layer (volumetricClouds.ts) — created with the atmosphere, fed
@@ -1546,8 +1548,9 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
    * preset to the Preetham dome so the frame is never black; returns whether the atmosphere is showing.
    */
   const refreshAtmosphere = (): boolean => {
-    if (!atmosphereLuts) return false;
     const params = skyPresetToAtmosphere(preset);
+    atmosphereState.groundAlbedo = params.groundAlbedo; // (every tier: the dust's colour)
+    if (!atmosphereLuts) return false;
     atmosphereLuts.update(params, preset.skyIntensity);
     const active = atmosphereLuts.summaryValid;
     atmosphereState.active = active;

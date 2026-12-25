@@ -5642,7 +5642,7 @@ void splatCompute() {
     float cliffJ = nz(wp.xz, 0.0013, vec2(0.57, 0.23)).g;
     float cliffJ2 = nz(wp.xz, 0.0047, vec2(0.91, 0.13)).g;
     float wallVScale = 0.87 + cliffJ * 0.26;
-    float wallVOff = cliffJ * 9.7 + cliffJ2 * 2.3;
+    float wallVOff = cliffJ * 3.6 + cliffJ2 * 0.8; // (look-288: 9.7 and 2.3 slid the scanned beds metres up a wall in a few paces: zigzag strata)
     // Ground lane (2026-10-03, Redrock's inselbergs "like extruded clay"): the beds wander along the wall (±1.6 m over
     // ~50 m, ±0.55 m over ~17 m) and swell and thin by region (±18 %), so no wall prints one level ladder
     // (2026-10-06, Titan's zigzag strata: the noise texture's r field carries half its power at 2–8 texels, so the wander's
@@ -5661,8 +5661,8 @@ void splatCompute() {
     // Their walls carry no strata: a snow map keeps the per-cliff offset and the beds' wander and no stretch.
     if (uReduxD.y > 1.5) { wallVScale = 1.0; bedSwell = 1.0; }
     float wallV = wp.y + (wallVScale * bedSwell - 1.0) * 7.6394 * sin((wp.y + wallVOff) * 0.13090);
-    gWallUVx.y = -wallV + wallVOff + gBedWob;
-    gWallUVz.y = -wallV + wallVOff + gBedWob;
+    gWallUVx.y = -wallV + wallVOff + gBedWob * 0.3; // (look-288: the scanned beds take a third of the wander; the law itself also shapes the rock domes)
+    gWallUVz.y = -wallV + wallVOff + gBedWob * 0.3;
     gCliffJ = cliffJ;
   }
   // r5 terrain_environment: TRUE TRIPLANAR for the GROUND layers, decoupled
@@ -6482,12 +6482,12 @@ void splatCompute() {
         float landAmp = 0.5 + 0.5 * n2;
         // (round 8, Delta's turned field "a flat, textureless single colour … plastic") its wet and dry ground in patches of
         // metres to tens of metres (n2) under the clods
-        cropCol *= 1.0 + 0.14 * (n1h - 0.5) * (1.0 - smoothstep(0.03, 0.12, gFootM)) + 0.14 * (clodP - 0.5) + 0.14 * (n2 - 0.5);
+        cropCol *= 1.0 + 0.05 * (n1h - 0.5) * (1.0 - smoothstep(0.03, 0.12, gFootM)) + 0.06 * (clodP - 0.5) + 0.14 * (n2 - 0.5);
         // (round 9, the critics on round 8: Foundry's coal-dark field "a flat dark fill", Delta's "plastic") the clods' dry
         // tops pale and grey a little over the damp soil — in patches (n1, a metre), their crumbs near the tank (n1h) — so
         // a turned field keeps an irregular grain at every range and none of it is ruled
         float crustP = smoothstep(0.55, 0.85, n1) * 0.55 + smoothstep(0.50, 0.80, n1h) * 0.45 * (1.0 - smoothstep(0.03, 0.12, gFootM));
-        cropCol = mix(cropCol, mix(cropCol, vec3(reduxLuma(cropCol)), 0.35) * 1.55, 0.55 * crustP);
+        cropCol = mix(cropCol, mix(cropCol, vec3(reduxLuma(cropCol)), 0.35) * 1.35, 0.10 * crustP);
         // (round 10, Foundry's turned field ~0.01 linear, "an unlit void") no turned earth darker than black earth's own
         // albedo (LAND_CROP_ALBEDO's plough, 0.03–0.05), its patches kept
         cropCol = max(cropCol, vec3(0.034, 0.029, 0.024) * bright * (0.85 + 0.30 * clodP));
@@ -6498,12 +6498,14 @@ void splatCompute() {
         // below, each gone as its features near ~3 px of the pixel's footprint (High and Medium; the far field as it was).
         // A dark soil takes the grain strongest (a damp clod's dry crown pales furthest from its shade; on Ironworks' and
         // Reservoir's plots ±50 % still read flat) and a pale one a little under half (Coastal's at ±75 % read as blotches)
-        float clodVis = uLandTier > 0.5 ? 1.0 - smoothstep(0.03, 0.09, gFootM) : 0.0;
+        float clodVis = uLandTier > 0.5 ? 1.0 - smoothstep(0.05, 0.16, gFootM) : 0.0;
         float clodK = mix(0.75, 0.45, smoothstep(0.03, 0.12, reduxLuma(cropCol)));
-        vec4 clodS = clodVis > 0.0 ? nz(uv, 1.7, vec2(0.29, 0.83)) : vec4(0.5);
-        vec4 clodL = clodVis > 0.0 ? nz(uv, 0.47, vec2(0.61, 0.07)) : vec4(0.5);
-        float clodSv = 1.0 - smoothstep(0.012, 0.03, gFootM);
-        cropCol *= 1.0 + clodK * clodVis * ((smoothstep(0.30, 0.70, clodS.r) - 0.5) * clodSv + smoothstep(0.28, 0.72, clodL.g) - 0.5);
+        // (look-288) the clods are the scanned soil's own, its tone about its mean and its relief, in place of two reads of
+        // the noise, whose metre-wide blots spotted the plough
+        // (only the photo's fine grain: its own metre-wide light and dark patches, read four levels up, are divided out)
+        vec3 clodS = clodVis > 0.0 ? groundSamp(uAlbD, uMeanD, uv * 0.36, df, mipB).rgb : uMeanD.rgb;
+        vec3 clodM = clodVis > 0.0 ? groundSamp(uAlbD, uMeanD, uv * 0.36, df, mipB + 4.0).rgb : uMeanD.rgb;
+        cropCol *= 1.0 + 1.6 * clodK * clodVis * clamp(reduxLuma(clodS) / max(reduxLuma(clodM), 0.001) - 1.0, -0.7, 0.9);
         // (2026-10-28, the owner: "weird parallel lines on ground … on all maps") the lands were crisp square bands of ±9 %
         // from 40 m on (bandAA), and the turned fields carried ruled stripes at battle range. A land is the light on its
         // furrow slices turned one way or the other: a soft swell of tone, each land its own width by the tractor's line
@@ -6525,7 +6527,7 @@ void splatCompute() {
         // (2026-10-06, the land use's far field: the slice's relief weighs furrowVis, exactly zero once a furrow is under two
         // pixels, so past that it is skipped, the result unchanged: the soil's flat relief)
         if (nrmOn) n.xy = mix(n.xy, vec2(0.5), soilHere);
-        if (nrmOn && clodVis > 0.0) n.xy += ((clodS.rg - 0.5) * clodSv + (clodL.rg - 0.5) * 0.6) * 0.5 * clodVis * soilHere;
+        if (nrmOn && clodVis > 0.0) n.xy += (groundNrm(uNrmD, uv * 0.36, df, mipB).xy - 0.5) * 1.1 * clodVis * soilHere;
         if (nrmOn && furrowVis > 0.0) {
           float ridge = (cos(acrossP * 7.854) + 0.70 * cos(acrossP * 15.708) * stripeAA(0.4 * kP, acrossDir)) * (0.55 + 0.90 * n1h);
           n.xy += acrossDir * ridge * 0.09 * furrowVis * soilHere;
@@ -8842,7 +8844,9 @@ function* createSplatMaterialSteps(
     shader.uniforms.uBank = { value: bank ? new THREE.Vector4(BANK_KIND_CODE[bank.kind], bank.widthM, bank.strength ?? 1, bank.stoneM ?? 0.12)
       : new THREE.Vector4(0, 0, 0, 0) };
     shader.uniforms.uBankTint = { value: new THREE.Color(bank?.hex ?? 0x808080) }; // (THREE.Color takes sRGB hex to linear)
-    shader.uniforms.uMidRelief = { value: S.midRelief ?? 1 };
+    // (look-288) the scanned ground brings its own mid-range relief: the painted dapple under it at two fifths (at full
+    // strength it stamped rows of dark dimples over sand and plough)
+    shader.uniforms.uMidRelief = { value: (S.midRelief ?? 1) * 0.4 };
     shader.uniforms.uSlopeGrassHold = { value: S.slopeGrassHold ?? 0 }; // round 45
     shader.uniforms.uRingRock = { value: new THREE.Vector2(...(S.ringRockSlope ?? [0.22, 0.48])) }; // round 49
     shader.uniforms.uRingCap = ringCapUniform; // ground lane (wave 65): set by the build from the field's highest ground

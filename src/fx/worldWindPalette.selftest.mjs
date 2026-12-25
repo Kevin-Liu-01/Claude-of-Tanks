@@ -37,9 +37,17 @@ assert.ok(((tinted >> 16) & 255) - ((tinted >> 8) & 255) > (0xa8 - 0xa1) + 4, 't
 setMapGroundAlbedo(linearHex(0x4b4845));
 const grey = surfaceLook('soil').dust;
 assert.ok(Math.abs(grey[0] / grey[2] - 1) < Math.abs(base[0] / base[2] - 1), 'over basalt the soil dust greys');
+// the Moon's regolith: grey dust, well under the sand table's light (look-288)
+setMapGroundAlbedo(linearHex(0x4a4947));
+const moonDust = surfaceLook('sand').dust, sandDust = SURFACE_LOOKS.sand.dust;
+assert.ok(moonDust[0] / moonDust[2] < 1.25, `regolith dust is grey (${(moonDust[0] / moonDust[2]).toFixed(2)})`);
+assert.ok(lum(moonDust) < 0.75 * lum(sandDust), 'and darker than a beach');
 setMapGroundAlbedo(null);
 assert.equal(surfaceLook('soil'), SURFACE_LOOKS.soil, 'no ground: the tables again');
 const recipes = await readFile(new URL('./blastRecipes.ts', import.meta.url), 'utf8');
 assert.doesNotMatch(recipes, /SURFACE_LOOKS\[/, 'the recipes read the map-tinted looks');
-assert.match(fx, /setMapGroundAlbedo\(\(engineCtx\.scene\?\.userData\?\.lightModel/, "the map's ground is read every frame");
+assert.match(fx, /setMapGroundAlbedo\(\(model\?\.mode === 'physical' \? model\.groundAlbedo : null\)/, "the map's ground is read every frame");
+assert.match(fx, /\?\? \(data\?\.atmosphere as [^\n]*\)\?\.groundAlbedo\)/, "a sky with no light model (Mars, the airless Moon) gives its own ground");
+const skySource = await readFile(new URL('../engine/sky.ts', import.meta.url), 'utf8');
+assert.match(skySource, /const params = skyPresetToAtmosphere\(preset\);\s*atmosphereState\.groundAlbedo = params\.groundAlbedo;/, 'published before the airless branch drops the params');
 console.log('worldWindPalette: one wind for media and columns; earth dust in the map\'s ground colour — ok');

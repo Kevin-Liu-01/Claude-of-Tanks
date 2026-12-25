@@ -336,8 +336,8 @@ export default {
     palettes: {
       oak: { // late-summer shelterbelt green-gold: full crowns, dusty olive
         texTone: (h: number, s: number, l: number) => [clamp01(0.10 + (h - 0.22) * 0.35), clamp01(s * 0.72 + 0.06), clamp01(l * 1.0 + 0.04)],
-        cardHue: 0.115, cardSat: 0.32,
-        canopy: { hue: 0.12, sat: 0.32, l0: 0.28, l1: 0.42 },
+        cardHue: 0.165, cardSat: 0.34,
+        canopy: { hue: 0.165, sat: 0.34, l0: 0.29, l1: 0.44 },
         jitterHue: 0.6,
       },
       pine: { // r3: dust the rare pines — full verdant green read terrarium

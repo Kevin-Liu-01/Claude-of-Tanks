@@ -80,6 +80,8 @@ function moonBuild(earthLand) {
     prepareSourcedTerrain: () => ({}), startPlannedWreckBakes: () => null, startSurfacePaints: () => null, plannedSurfacePaints: () => [],
     // (perf-242's lazy kit registries: a map's own kits load beside its terrain, worldKits.ts) none to load here
     loadMapKits: () => Promise.resolve(),
+    // (look-288: the scanned leaves and grass load beside them) none here
+    loadPhotoLeaves: () => Promise.resolve(), loadPhotoGrass: () => Promise.resolve(),
     selectHinterland: () => false, startHinterlandBuild: () => null, supplyHinterland: () => {}, withdrawHinterland: () => {},
     startHorizonRingBuild: () => ({ stats: {}, dispose() {} }), supplyHorizonRing: () => {}, withdrawHorizonRing: () => {},
     finishHorizonRingAsync: async () => {},

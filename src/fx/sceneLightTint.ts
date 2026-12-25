@@ -107,8 +107,9 @@ interface LightModelLike {
   mode?: string; sunIntensity: number; sunColor: ArrayLike<number>; envIntensity: number; envDiffuseGain: number;
   hemiIntensity: number; hemiSky: ArrayLike<number>; hemiGround: ArrayLike<number>; groundAlbedo: ArrayLike<number>; illuminance: number;
 }
-/** The puff light of Verdant's clear day under the grounded model (sun 4.02, sky 1.13, the ground's reflection 0.98). */
-export const VERDANT_DAY_PUFF_LIGHT = 6.136;
+/** The puff light of Verdant's clear day under the grounded model (sun, sky and the ground's reflection; look-288's
+ * skylight: 6.136 before it). */
+export const VERDANT_DAY_PUFF_LIGHT = 6.44;
 /** The light a puff receives under the grounded model (out, linear RGB; its luminance is the measure). */
 export function puffLightForModel(model: LightModelLike, skyIrradianceRaw: Rgb, out: Rgb): Rgb {
   const sun = model.sunIntensity;

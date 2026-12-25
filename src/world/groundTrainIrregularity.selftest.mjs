@@ -84,11 +84,11 @@ for (const id of MAP_IDS) {
 
 // (d) the clods: Medium and High, inside a 9 cm footprint, stronger on a dark soil than a bright one (Coastal's tan field
 // turned blotchy at the dark soil's strength); their relief only where the soil shows
-has('float clodVis = uLandTier > 0.5 ? 1.0 - smoothstep(0.03, 0.09, gFootM) : 0.0;', 'the clods: Medium and High, gone past a 9 cm footprint');
+has('float clodVis = uLandTier > 0.5 ? 1.0 - smoothstep(0.05, 0.16, gFootM) : 0.0;', 'the clods: Medium and High, gone past a 16 cm footprint');
 const clodK = /float clodK = mix\(([0-9.]+), ([0-9.]+), smoothstep\(0\.03, 0\.12, reduxLuma\(cropCol\)\)\);/.exec(flat);
 assert.ok(clodK && Number(clodK[1]) > Number(clodK[2]) && Number(clodK[1]) <= 0.8, 'a dark soil takes the clods\' full tone, a bright one about half');
-has('cropCol *= 1.0 + clodK * clodVis * ((smoothstep(0.30, 0.70, clodS.r) - 0.5) * clodSv + smoothstep(0.28, 0.72, clodL.g) - 0.5);', 'the clods\' tone is zero-mean about the soil');
-has('if (nrmOn && clodVis > 0.0) n.xy += ((clodS.rg - 0.5) * clodSv + (clodL.rg - 0.5) * 0.6) * 0.5 * clodVis * soilHere;', 'their relief where the soil shows');
+has('cropCol *= 1.0 + 1.6 * clodK * clodVis * clamp(reduxLuma(clodS) / max(reduxLuma(clodM), 0.001) - 1.0, -0.7, 0.9);', 'the clods\' tone is the scanned soil\'s fine grain about its own patches (look-288)');
+has('if (nrmOn && clodVis > 0.0) n.xy += (groundNrm(uNrmD, uv * 0.36, df, mipB).xy - 0.5) * 1.1 * clodVis * soilHere;', 'their relief where the soil shows');
 // the slag tip: the clinker's own relief, no photo
 const slag = /if \(uLandE\.w > 1\.5\) \{ aR\.rgb = worksSlag\(n1h, n2, 0\.5\)[^{}]*if \(nrmOn\) \{ nR = NRM_MEAN; if \(uLandTier > 0\.5 && gFootM < 0\.2\) nR\.xy \+= \(nz\(uv, 0\.53, vec2\(0\.37, 0\.19\)\)\.rg \* 0\.6 \+ nz\(uv, 1\.37, vec2\(0\.83, 0\.47\)\)\.rg \* 0\.4 - 0\.5\) \* 0\.5 \* tileVis\(0\.8\); \}/.exec(flat);
 assert.ok(slag, 'a works\' rock layer takes the slag\'s own two octaves of relief, not the cobble photo\'s');

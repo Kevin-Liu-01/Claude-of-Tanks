@@ -75,7 +75,7 @@ const tex = (g, u, v) => {
 const nz = (g, x, z, s, ox, oz) => tex(g, x * s + ox, z * s + oz);
 const wallV = (x, y, z, stretch) => {
   const cliffJ = nz(G, x, z, 0.0013, 0.57, 0.23), cliffJ2 = nz(R, x, z, 0.0047, 0.91, 0.13);
-  const wallVOff = cliffJ * 9.7 + cliffJ2 * 2.3;
+  const wallVOff = cliffJ * 3.6 + cliffJ2 * 0.8;
   const bedWob = (nz(G, x, z, 0.0208, 0.37, 0.83) - 0.5) * 3.2 + (nz(R, x, z, 0.0588, 0.71, 0.19) - 0.5) * 1.1;
   const scale = stretch ? (0.87 + cliffJ * 0.26) * (1.0 + 0.36 * (nz(R, x, z, 0.011, 0.17, 0.53) - 0.5)) : 1.0;
   return -y * scale + wallVOff + bedWob;

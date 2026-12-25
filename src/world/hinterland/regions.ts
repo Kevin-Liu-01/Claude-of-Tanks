@@ -422,7 +422,7 @@ export const HINTERLAND_REGIONS: Readonly<Record<HinterlandRegionId, HinterlandR
     kit: null, verticals: ['mast', 'radome'],
     vegetation: { habit: 'none', woods: 0, hedges: 0, species: [], canopyM: 0 },
     outland: { riseM: r([20, 70]), wavelengthM: 900, flat: false },
-    geology: { rock: 'regolith', rockHex: 0x8e6046, strata: { bedM: 10, dipDeg: 2, contrast: 0.12 }, scree: 0.6, snow: NO_SNOW, gullies: 0.4, erosion: 0.4, rockSlopeDeg: 24, forestBandM: r([0, 0]), sand: 0.8, varnish: 0.2 },
+    geology: { rock: 'regolith', rockHex: 0xa5836a, strata: { bedM: 10, dipDeg: 2, contrast: 0.12 }, scree: 0.6, snow: NO_SNOW, gullies: 0.4, erosion: 0.4, rockSlopeDeg: 24, forestBandM: r([0, 0]), sand: 0.8, varnish: 0.2 },
     far: { form: 'martian', reliefM: 1300, distKm: r([4, 20]), layers: 1, treesM: 0 },
   }),
   moon: region({

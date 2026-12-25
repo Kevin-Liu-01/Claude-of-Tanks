@@ -114,7 +114,7 @@ export default {
     marshGloss: 0.94, iceSky: [0.24, 0.39, 0.50],
     // map revival lane 2, round 2 (gauntlet wave 111b: "uniform green felt ... a brown spring ground palette"): May 1940 in
     // Ofoten, a fortnight after the snow: last year's grass straw-brown over the new shoots, the moss dark under it
-    tintA: [0.98, 0.95, 0.80], tintB: [0.72, 0.72, 0.60], tintC: [1.05, 1.0, 0.84],
+    tintA: [0.98, 0.97, 0.80], tintB: [0.76, 0.84, 0.64], tintC: [1.05, 1.02, 0.84],
     // round 5 (wave 243: "a chocolate-mud road with glossy blue-black rut stripes"): the gravel road a dry grey-brown, a
     // quarter of the rain standing in its ruts (roadPuddles; the default 1 lays a sheet of sky down each)
     roadTint: [0.8, 0.81, 0.83], roadPuddles: 0.25, midRelief: 0.94,
@@ -123,7 +123,8 @@ export default {
     // ground"): a Nordland meadow in early summer — the fjord row's own grass, a shade brighter and toward green-yellow
     // (under round 2's warm macro tints the sward's albedo ~0.096/0.141/0.018 linear; the PR head's ~0.075/0.119/0.022).
     // (pair15: a blue lift, 1.0/0.92/1.5, read grey-blue in the street's light — the sky's fill already carries the blue)
-    sourcedTint: { G: [1.15, 1.2, 0.95] },
+    // (look-288) the scanned turf carries its own dead grass: greener under it
+    sourcedTint: { G: [1.12, 1.42, 0.95] },
     // the dirt on the tracks and the yards only: the noise-worn field patches grazed turf (was the default 0.84)
     wornDirtStrength: 0.35,
     // the gneiss breaks the sod in places: the outcrop patches take rock from ~15 degrees (the knolls' and roches

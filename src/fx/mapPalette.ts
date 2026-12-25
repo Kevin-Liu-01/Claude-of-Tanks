@@ -3,8 +3,9 @@
  * own ground colour: the hue of the map's ground albedo (the grounded light model's groundAlbedo, from each map's
  * lighting.groundAlbedoHex), laid over the tables' dust at each colour's own luminance. A burst's soil, a hull's track
  * dust and the dry wake over a red badland read red-tan, over an autumn field brown, over basalt grey; the tables keep
- * their light and dark. Snow, water, concrete, wood and metal keep their own colours; sand and rock take a lighter share
- * (their own colour is their material's). No light model (the phone tier's sky): the tables as they are.
+ * their light and dark. Snow, water, concrete, wood and metal keep their own colours; rock takes a lighter share (its
+ * own colour is its material's). No ground published: the tables as they are. (look-288: sand took a third of the hue and
+ * none of the ground's dark, so the Moon and Mars raised a beach's cream; its dust is never lighter than its ground's fines.)
  */
 import { SURFACE_LOOKS, SURFACE_KINDS, type SurfaceKind } from './surfaceLooks.ts';
 
@@ -12,7 +13,7 @@ type Look = (typeof SURFACE_LOOKS)[SurfaceKind];
 type Rgb = readonly [number, number, number];
 
 /** Each earth kind's share of the map's hue (0: its table colour, 1: the map's hue at the table's luminance). */
-export const MAP_DUST_SHARE: Readonly<Partial<Record<SurfaceKind, number>>> = Object.freeze({ soil: 0.6, mud: 0.5, sand: 0.35, rock: 0.3 });
+export const MAP_DUST_SHARE: Readonly<Partial<Record<SurfaceKind, number>>> = Object.freeze({ soil: 0.8, mud: 0.6, sand: 0.75, rock: 0.4 });
 /** The dry wake's share (effects.ts' dry dust table: hard, medium and soft ground). */
 const DRY_WAKE_SHARE = 0.75;
 
@@ -45,7 +46,8 @@ const toSrgb8 = (v: number): number => {
 export function mapTintHex(hex: number, share = DRY_WAKE_SHARE): number {
   if (!groundLum) return hex;
   const r0 = toLin((hex >> 16) & 255), g0 = toLin((hex >> 8) & 255), b0 = toLin(hex & 255), l0 = lum(r0, g0, b0);
-  const k = Math.min(1.15, Math.max(0.4, Math.sqrt(2 * groundLum / Math.max(l0, 1e-4))));
+  // (snow throws up snow: over a white ground the plume may rise to the ground's own light)
+  const k = Math.min(1.15 + 0.85 * Math.min(1, Math.max(0, (groundLum - 0.3) / 0.25)), Math.max(0.4, Math.sqrt(2 * groundLum / Math.max(l0, 1e-4))));
   const r = r0 * k, g = g0 * k, b = b0 * k, l = l0 * k;
   return (toSrgb8(r + (hue[0] * l - r) * share) << 16) | (toSrgb8(g + (hue[1] * l - g) * share) << 8) | toSrgb8(b + (hue[2] * l - b) * share);
 }
@@ -74,7 +76,11 @@ export function setMapGroundAlbedo(albedo: ArrayLike<number> | null | undefined)
   for (const kind of SURFACE_KINDS) {
     const share = plain ? 0 : MAP_DUST_SHARE[kind];
     const base = SURFACE_LOOKS[kind];
-    looks[kind] = share ? Object.freeze({ ...base, ejecta: tintRgb(base.ejecta, share), dust: tintRgb(base.dust, share),
+    // (look-288) the dust over a dark ground sinks to the ground's own fines, as the wake's (mapTintHex); it never rises
+    const dustL = lum(base.dust[0], base.dust[1], base.dust[2]);
+    const k = plain && !gl ? 1 : Math.min(1, Math.max(0.35, Math.sqrt(2 * gl / Math.max(dustL, 1e-4))));
+    const dust: Rgb = [base.dust[0] * k, base.dust[1] * k, base.dust[2] * k];
+    looks[kind] = share ? Object.freeze({ ...base, ejecta: tintRgb(base.ejecta, share), dust: tintRgb(dust, share),
       chunk: tintRgb(base.chunk, share) }) : base;
   }
   return true;

@@ -31,7 +31,6 @@ const currentUrl = url.href + '?grass-shape=current';
 const lightUrl = new URL('../engine/lighting.ts?grass-shape=mips', import.meta.url).href;
 const hook = registerHooks({ load(href, context, next) {
   const result = next(href, context);
-  if (href === lightUrl) return { ...result, source: String(result.source) + '\nexport { buildCoverageMipmaps };' };
   if (href !== currentUrl) return result;
   assert.equal(String(result.source), text, 'source stable during fixture load');
   return { ...result, source: text + `\nexport { mipAlphaGuard };\nexport function grassShapeMaterial(engineCtx, grassWindHook, uniforms) { ${declaration('makeGrassMaterial')} return (...args) => makeGrassMaterial(engineCtx, uniforms, ...args); }` };
@@ -41,7 +40,7 @@ try { current = await import(currentUrl); ({ buildCoverageMipmaps: buildMips } =
 finally { hook.deregister(); }
 const shader = { fragmentShader: '#include <alphatest_fragment>' };
 current.mipAlphaGuard(shader);
-assert.match(shader.fragmentShader, /min\( aaMip, 3\.50 \) \* 0\.250/, 'CPU mip observation uses actual unchanged shader boost');
+assert.match(shader.fragmentShader, /min\( aaMip, 3\.50 \) \* 0\.060/, 'CPU mip observation uses actual unchanged shader boost');
 
 function textureContract(texture) {
   assert.ok(texture.image instanceof ImageData);
@@ -72,7 +71,7 @@ function mipRows(pixels) {
   let alpha = Float64Array.from({ length: pixels.data.length / 4 }, (_, i) => pixels.data[i * 4 + 3] / 255), size = pixels.width;
   const rows = [];
   for (let level = 0; ; level++) {
-    const boost = 1 + Math.min(level, 3.5) * .25;
+    const boost = 1 + Math.min(level, 3.5) * .06;
     rows.push({ size, coverage: alpha.reduce((a, b) => a + b, 0) / alpha.length,
       nonzero: alpha.filter(a => a > 0).length, surviving: alpha.filter(a => a * boost >= .44).length });
     if (size === 1) return rows;

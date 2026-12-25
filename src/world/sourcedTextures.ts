@@ -390,7 +390,7 @@ const TERRAIN_PLAN = {
     // the rills' sides — the D layer on the 26°–47° slopes, the benches' risers — the iron-stained ochre gravel the rain
     // washes down them, ≈ 0.62/0.44/0.30; the steep faces the rock set warmed to the conglomerate's mauve-grey,
     // ≈ 0.47/0.42/0.43, its orange veins kept
-    G: { set: 'dirt', desat: 0.55, tint: [1.07, 1.03, 1.02], lift: 0.03, roughMul: 1.26 },
+    G: { set: 'dirt', desat: 0.45, tint: [0.98, 0.88, 0.84], lift: 0.02, roughMul: 1.26 },
     D: { set: 'dirt', desat: 0.40, tint: [0.95, 0.86, 0.78], lift: 0.02, roughMul: 1.3 },
     R: { set: 'rock', desat: 0.35, tint: [1.10, 0.99, 0.96], lift: 0.04, roughMul: 1.2 }, M: null,
   },
@@ -405,12 +405,11 @@ const TERRAIN_PLAN = {
     R: { set: 'rock', tint: [1.10, 1.12, 1.14], lift: 0.02, roughMul: 1.2 }, M: null,
   },
   blackglass: {
-    // dark volcanic-glass district under a storm front — the Caldera recipe (dark sets WITH a lift floor so shaded
-    // cavities never erase) in this map's cool register: grey-green turf ≈ 0.25/0.28/0.21, cold ash dust
-    // ≈ 0.29/0.27/0.24, blue-grey glassy stone ≈ 0.31/0.35/0.41 (its horizon rockHex 0x53606a)
-    G: { set: 'grass', tint: [0.62, 0.70, 0.78], desat: 0.45, lift: 0.05, roughMul: 1.32 },
-    D: { set: 'dirt', tint: [0.66, 0.71, 0.80], desat: 0.45, lift: 0.05, roughMul: 1.38 },
-    R: { set: 'rock', tint: [0.76, 0.85, 1.00], lift: 0.05, roughMul: 1.2 }, M: null,
+    // (look-288) Suzhou Creek on the Yangtze delta: humid green turf and grey-brown river silt. The rows were still the
+    // volcanic-glass district's this map once was, and its ground read black
+    G: { set: 'grass', tint: [0.94, 1.00, 0.84], desat: 0.15, lift: 0.05, roughMul: 1.32 },
+    D: { set: 'dirt', tint: [0.94, 0.90, 0.82], desat: 0.30, lift: 0.05, roughMul: 1.38 },
+    R: { set: 'rock', tint: [0.86, 0.88, 0.88], desat: 0.2, lift: 0.05, roughMul: 1.2 }, M: null,
   },
 } satisfies Record<string, TerrainPlan>;
 

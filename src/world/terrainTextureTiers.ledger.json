@@ -33,8 +33,8 @@
    "sources": {
     "color": {
      "file": "public/textures/terrain/forrest_ground_01_diff_1k.jpg",
-     "bytes": 561544,
-     "sha256": "d2751f19241bb5ff7d2f9b50952fb47c2b2a66e0e53fd51e99430876d0afa9c5"
+     "bytes": 559910,
+     "sha256": "a3e0d85308be537610ae516a9d86891e665b885c5ba51a7f798ae2f1388989e4"
     },
     "normal": {
      "file": "public/textures/terrain/forrest_ground_01_nor_gl_1k.jpg",
@@ -57,10 +57,10 @@
      "Color": {
       "file": "public/textures/terrain/512/forrest_ground_01_Color.webp",
       "size": 512,
-      "bytes": 120760,
-      "sha256": "459a372efd578652cf093aa2705b900b40f6541ac43a03f74b450c1323a6abde",
+      "bytes": 121362,
+      "sha256": "3521349c16864747ae19d89d5d3922e1647de1949572cb40cf709fadfcc7889d",
       "error": {
-       "psnrRgb": 36.9
+       "psnrRgb": 36.94
       }
      },
      "NormalGL": {
@@ -87,8 +87,8 @@
      "Color": {
       "file": "public/textures/terrain/1k/forrest_ground_01_Color.webp",
       "size": 1024,
-      "bytes": 454008,
-      "sha256": "5e10bf750f830cca906260cc957fdf7eab92f98e3552703181c301f86cd5dcbf",
+      "bytes": 455490,
+      "sha256": "fd7e36383c4ab4a10c7074a60a016b2f8d0c6f14a85ad356275db79549d7e8a0",
       "error": {
        "psnrRgb": 38.08
       }

@@ -29,7 +29,7 @@ const pairBar = <T extends { x: number; z: number; yawDeg: number }>(form: T): T
 // The scenery lane (2026-10-03): Redrock's scenery stone in the terrain's own sandstone (sRGB HSL; the terrain's rock
 // reads hue 0.03-0.05, saturation 0.22, lightness 0.5-0.57 lit): the domes' beds, the ledges and the cairns read as one
 // rock with the walls they stand on, not as darker, redder cladding.
-const WADI_RUM_STONE = [0.045, 0.32, 0.52] as const;
+const WADI_RUM_STONE = [0.055, 0.25, 0.53] as const;
 
 // Rum village (the maps lane, 2026-10-14; the owner: Redrock "looks really bad", built the way Verdant was). The outpost
 // stood as 17 buildings scattered over a 200 m sand lot. Rum is a village of walled compounds: one-storey block houses,
@@ -437,7 +437,7 @@ export default {
     // — beside its twin across the outpost, which keeps the height field's own wall
     // (the blind critics, 2026-10-15: the skin's colour "cooler pink than the neighbouring dome") the face in the domes'
     // own warm red-orange, a shade deeper than the scattered stone
-    jebelSkins: [{ x: -118, z: -128, radius: 58, tone: [0.038, 0.46, 0.47], name: "the west lane dome's jointed face" }],
+    jebelSkins: [{ x: -118, z: -128, radius: 58, tone: [0.052, 0.30, 0.50], name: "the west lane dome's jointed face" }],
     landmarks: [
       { kind: 'cairn', x: -270, z: -228, scale: 1.6, height: 1.6, geology: 'sandstone', tone: WADI_RUM_STONE, name: 'the rujm at the south ravine' },
       { kind: 'cairn', x: 286, z: 228, scale: 1.6, height: 1.6, geology: 'sandstone', tone: WADI_RUM_STONE, name: 'the rujm at the north ravine' },

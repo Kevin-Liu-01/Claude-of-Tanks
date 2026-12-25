@@ -32,6 +32,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createCanvas, ImageData } from '@napi-rs/canvas';
 import * as THREE from 'three';
+import { buildCoverageMipmaps } from '../src/engine/lighting.ts';
 import { createHeightField } from '../src/world/terrain.ts';
 import { createVegetation } from '../src/world/vegetation.ts';
 import { MAP_IDS, getMapConfig } from '../src/world/maps/index.ts';
@@ -58,25 +59,25 @@ export function readNearMipLaw(source = readFileSync(fileURLToPath(new URL('../s
   return { boost: Number(boost[1]), max: Number(max[1]) };
 }
 
-// ---- the leaf atlas: alpha mip pyramids (box, as generateMipmap) and the trilinear anisotropic sample -------------
+// ---- the leaf atlas: alpha mip pyramids (the game's coverage-held chain) and the trilinear anisotropic sample -------------
 function pyramidOf(cache, texture) {
   let pyramid = cache.get(texture);
   if (pyramid) return pyramid;
   const image = texture.image;
   if (!image?.data || !(image.width > 0)) throw new Error('impostor-bake-coverage: a leaf atlas without pixel data');
-  let w = image.width, h = image.height, a = new Float32Array(w * h);
+  // (2026-12-25, look-288) the chain the game itself builds when the near material joins the shadow rig, before any bake:
+  // every level's cover held at level 0's (lighting.ts buildCoverageMipmaps). A box chain here loses a fine-leaved birch.
+  const saved = globalThis.ImageData;
+  globalThis.ImageData = ImageData;
+  const chain = { image: new ImageData(new Uint8ClampedArray(image.data), image.width, image.height), mipmaps: [], anisotropy: 1 };
+  try { buildCoverageMipmaps(chain, TREE_IMPOSTOR_BAKE_ALPHA_TEST); } finally { globalThis.ImageData = saved; }
+  if (!(chain.mipmaps?.length > 1)) throw new Error('impostor-bake-coverage: the leaf atlas built no coverage mips');
   // flipY (three's default for a Texture): texel row t (v from the bottom) is the image's row h - 1 - t
-  for (let t = 0; t < h; t++) for (let x = 0; x < w; x++) a[t * w + x] = image.data[((h - 1 - t) * w + x) * 4 + 3] / 255;
-  pyramid = [{ w, h, a }];
-  while (w > 1 || h > 1) {
-    const nw = Math.max(1, w >> 1), nh = Math.max(1, h >> 1), b = new Float32Array(nw * nh);
-    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
-      const x0 = Math.min(w - 1, 2 * x), x1 = Math.min(w - 1, 2 * x + 1), y0 = Math.min(h - 1, 2 * y), y1 = Math.min(h - 1, 2 * y + 1);
-      b[y * nw + x] = (a[y0 * w + x0] + a[y0 * w + x1] + a[y1 * w + x0] + a[y1 * w + x1]) / 4;
-    }
-    pyramid.push({ w: nw, h: nh, a: b });
-    w = nw; h = nh; a = b;
-  }
+  pyramid = chain.mipmaps.map(({ width: w, height: h, data }) => {
+    const a = new Float32Array(w * h);
+    for (let t = 0; t < h; t++) for (let x = 0; x < w; x++) a[t * w + x] = data[((h - 1 - t) * w + x) * 4 + 3] / 255;
+    return { w, h, a };
+  });
   cache.set(texture, pyramid);
   return pyramid;
 }

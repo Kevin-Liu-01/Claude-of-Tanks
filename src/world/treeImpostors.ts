@@ -62,7 +62,7 @@ export const TREE_IMPOSTOR_ALPHA_TEST = 0.5;
  * impostor stacks its own give-back on the bake's: 0.22 is the least that holds every row to 0.9–1.1x of the near
  * tier (worst 0.93, Aleppo pine; the full 0.25 would put every row at 1.0 and the far tier a little heavier).
  * tools/impostor-bake-coverage.mjs measures it per row. */
-export const TREE_IMPOSTOR_BAKE_MIP_BOOST = 0.22;
+export const TREE_IMPOSTOR_BAKE_MIP_BOOST = 0.06; // (look-288: the near cards' own give-back, vegetation.ts MIP_ALPHA_BOOST)
 export const TREE_IMPOSTOR_BAKE_MIP_MAX = 3.5;
 /** The impostor program's own give-back on the atlas's texel footprint (applyTreeImpostorProgram). */
 export const TREE_IMPOSTOR_MIP_BOOST = 0.25;

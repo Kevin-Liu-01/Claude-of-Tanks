@@ -664,7 +664,7 @@ const DRESSED: Partial<MasonryRecipe> = Object.freeze({ courseMin: 46, courseMax
  * clouds darker and the rain's runs down every course, the joints' mortar more often lost, the odd clinker. A style asks
  * for it with `stone.weathered`; the brick of the incredibles (Verdant, Cinder Junction, Highland Reservoir) keeps its own.
  */
-const WEATHERED: Partial<MasonryRecipe> = Object.freeze({ grime: 0.6, streaks: 0.6, raked: 0.24, chips: 0.18, spread: 0.26, soot: 0.55 });
+const WEATHERED: Partial<MasonryRecipe> = Object.freeze({ grime: 0.44, streaks: 0.6, raked: 0.2, chips: 0.18, spread: 0.24, soot: 0.36 }) /* (look-288: the soot's clouds read as black camouflage on Suzhou's brick) */;
 
 /** A recipe with a style's dressing and weathering laid over its kind's. */
 function recipeOf(kind: StoneSurfaceKind, dressed: boolean, weathered = false): MasonryRecipe {

@@ -2916,6 +2916,9 @@ export function vehicleAmbientFloorHook(shader: MaterialShader): void {
 		float fdPx = length( fwidth( vCotFdPos ) );
 		float fdNear = ( 1.0 - smoothstep( 0.012, 0.045, fdPx ) ) * uVehGround.w;
 		float fdSide = 1.0 - smoothstep( 0.25, 0.7, abs( fdUp ) );
+		// field paint is flat and sun-dulled: a fifth of its light and colour gone, its palest tones the most
+		float fdLum = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+		diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( fdLum ), diffuseColor.rgb, 0.80 ) * ( 0.90 - 0.42 * smoothstep( 0.10, 0.45, fdLum ) ), uVehGround.w );
 		diffuseColor.rgb *= 1.0 + uVehGround.w * ( 0.30 * cotFdNoise( vCotFdPos * 0.9 + 3.0 ) - 0.17 );
 		float fdRun = cotFdNoise( vec3( vCotFdPos.x * 13.0, vCotFdPos.y * 1.1, vCotFdPos.z * 13.0 ) ) * ( 0.55 + 0.45 * cotFdNoise( vCotFdPos * 2.1 + 11.0 ) );
 		diffuseColor.rgb *= 1.0 - 0.38 * fdSide * uVehGround.w * smoothstep( 0.42, 0.72, fdRun );
