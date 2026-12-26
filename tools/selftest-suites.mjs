@@ -1846,6 +1846,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // texture-diet-277: the terrain's tier WebPs match their ledger and sources (tools/terrain-texture-tiers.mjs);
     // building-tex-diet-277: and the village buildings' (src/world/buildingTextureTiers.ledger.json)
     'tools/terrain-texture-tiers.selftest.mjs',
+    // look-288: the photographed foliage sheets match their generators' ledgers (tools/foliage-*-sheet.mjs)
+    'tools/foliage-sheets.selftest.mjs',
     'src/world/sourcedImageCache.selftest.mjs',
     'src/world/sourcedBuildingDataSource.selftest.mjs',
     'src/world/sourcedTextureComposer.selftest.mjs',

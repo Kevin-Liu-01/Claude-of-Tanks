@@ -77,8 +77,7 @@ for (const [k, v] of Object.entries(S)) { r0[k] = at(v, R0); r1[k] = at(v, R1); 
 assert.ok(Math.abs(r0.card.dL - 13.4) < 0.6, `the port reproduces main's local contrast at the card (${r0.card.dL.toFixed(1)})`);
 assert.ok(Math.abs(r1.card.L - r0.card.L) <= 0.05 * r0.card.L, 'the card holds its level');
 assert.ok(r1.card.dL >= 1.1 * r0.card.dL, 'local contrast at the card up 10 % or more');
-// (look-288) 14 % since the shared linear saturation went 1.4 -> 0.95 (the r0 grass no longer clips its blue)
-assert.ok(r1.grassSun.dL >= 1.12 * r0.grassSun.dL, 'on sunlit grass up 12 % or more');
+assert.ok(r1.grassSun.dL >= 1.15 * r0.grassSun.dL, 'on sunlit grass up 15 % or more');
 assert.ok(r1.grassSun.s >= r0.grassSun.s + 0.15, 'a sunlit green regains colour');
 assert.ok(r1.camoGreen.s >= r0.camoGreen.s + 0.1 && r1.camoTan.s >= r0.camoTan.s + 0.05, 'camo regains colour');
 assert.ok(r1.whiteWall.L <= r0.whiteWall.L + 0.5, 'a sunlit white wall no brighter (MAPS\' church already blooms)');

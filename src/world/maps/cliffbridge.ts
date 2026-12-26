@@ -233,11 +233,11 @@ export default {
   },
   // map revival lane 2, round 3 (gauntlet wave 108c: "velvet-green turf", "no olive grids on pale soil", "the walls
   // smooth planar grey"): the ground is the summer campiña's. The photo sets are the steppe's (withered grass, the
-  // dirt, the rock), each graded from its linear mean: Rock058 renders at 0.08 / 0.09 / 0.11, so the gorge's walls drew
+  // dirt, the rock), each graded from its linear mean: the first rock photo rendered at 0.08 / 0.09 / 0.11, so the gorge's walls drew
   // a dark blue-grey that read as water from above (and the setts, which take the rock's mean, dark grey); here it is
   // the Tajo's golden-grey calcarenite (~0.19 / 0.18 / 0.13: at ~0.29 the study pair drew chalk-white cliffs), bedded
   // (strata: beds, partings, joint blocks, varnish). The steppe's withered grass a shade down (it read as sand at its
-  // own 0.34 / 0.25 / 0.12), its dirt (Ground071 under its tint, an orange 0.20 / 0.11 / 0.05) greyed toward the marl.
+  // own 0.34 / 0.25 / 0.12), its dirt (the first dirt photo under its tint, an orange 0.20 / 0.11 / 0.05) greyed toward the marl.
   splat: {...verdant.splat, sourcedPalette:'steppe', fieldPatch:.35,
     sourcedTint: { G: [0.85, 0.85, 0.8], D: [1.14, 1.14, 1.28], R: [1.52, 1.44, 1.26] }, strata: 0.16,
     // round 2 (gauntlet wave 108b: "grass reads as wet Atlantic pasture"): the sward's tints a summer's dry campiña

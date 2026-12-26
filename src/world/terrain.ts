@@ -6099,7 +6099,7 @@ void splatCompute() {
     a.rgb = mix(a.rgb, skin * (0.84 + 0.32 * varnish), rockFar);
   }
   // Ground lane (wave 62, Glacier Pass street-b, 2.2, the worst view: "a blue-and-white swirled marble/agate texture …
-  // a broken material", Frosthollow's walls the same): a snow map's rock layer was Rock058 lifted half again and
+  // a broken material", Frosthollow's walls the same): a snow map's rock layer was its rock photo lifted half again and
   // blued (sourcedTextures: "snow-dusted rock"), and its veins became polished marble wherever a slope turned rock. The
   // rock is grey rock again, and snow lies on it as snow lies on a mountain: everywhere up to ~45°, then held in the
   // hollows and the gullies down the fall line (the wall projections' noise stretched along the height, as the

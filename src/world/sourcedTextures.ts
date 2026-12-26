@@ -128,7 +128,7 @@ const SETS = {
 // stays procedural everywhere: its puddle/ice gloss response is authored into
 // the procedural roughness field and drives uMarshGloss.
 // Entries may be a set key or { set, tint, roughMul, desat, lift }: tint multiplies the
-// albedo (Ground071 ships saturated orange — desaturated toward earth brown
+// albedo (the dirt photo is a warm brown — desaturated toward earth brown
 // so dirt roads stop glowing against the graded grass), roughMul raises the
 // packed roughness floor so sourced sets never reintroduce specular sheen.
 // (look-288) no temperate map's soil row tints the dirt photo under 0.88 at its brightest channel, a cinder, ash or snow
@@ -159,7 +159,7 @@ const TERRAIN_PLAN = {
   // in summer isn't uniformly green"): Orchard Valley borrowed Verdant's palette, and with it the black earth under every
   // worn patch. Its own row: Verdant's grass; the dirt photo a third greyed and warmed to the Chouf's dry, stony soil
   // (linear ~0.17 / 0.13 / 0.095 — a warm dusty brown, its pebbles the photo's own; the first cut's 0.19 / 0.15 / 0.11
-  // turned the village's yards to pale patches from the bird); the rock plain Rock058 (the map's
+  // turned the village's yards to pale patches from the bird); the rock the plain rock photo (the map's
   // sourcedTint R makes it the cream limestone, as on Verdant's row)
   orchard: {
     G: { set: 'grass', tint: [0.86, 0.91, 0.80], roughMul: 1.25 },
@@ -202,7 +202,7 @@ const TERRAIN_PLAN = {
   winter: {
     G: { set: 'snow', roughMul: 1.15 },
     D: { set: 'dirt', tint: [0.80, 0.79, 0.78], roughMul: 1.3 },
-    // snow-dusted rock: raw Rock058 is near-black here and punched dark
+    // snow-dusted rock: the raw rock photo is near-black here and punched dark
     // holes into the snowfield wherever a lake bank / cut slope got steep
     // (ground lane, wave 62: lifted half again and blued, its veins read as "blue-and-white swirled marble" — the rock
     // is grey rock now, a little lifted and its veins' rust taken out, and the material lays the snow layer on it to
@@ -228,7 +228,7 @@ const TERRAIN_PLAN = {
     // D doubles as the BEACH layer (the uSea shore apron + shoals sample it):
     // pale dry strand sand
     D: { set: 'sand', tint: [0.92, 0.87, 0.76], roughMul: 1.25 },
-    // ground lane (2026-10-03): Rock058 ships blue-grey (0.28/0.31/0.33); the coast's granite and Saltwind's limestone
+    // ground lane (2026-10-03): the first rock photo (Rock058, until look-288) was blue-grey; the coast's granite and Saltwind's limestone
     // are neutral to warm — the cool cast read as a blue-grey decal under the sky's fill
     R: { set: 'rock', tint: [1.00, 0.98, 0.94], roughMul: 1.15 }, M: null,
   },
@@ -245,7 +245,7 @@ const TERRAIN_PLAN = {
     // straw set + warm sun rendered as orange desert sand, not grassland
     G: { set: 'dryGrass', tint: [0.80, 0.82, 0.58], roughMul: 1.25 },
     D: { set: 'dirt', tint: [0.88, 0.82, 0.65], roughMul: 1.3 },
-    // r3: Rock058 ships cool grey — sun-warm it so fold-crest rock reads as
+    // r3: the rock photo is a plain grey — sun-warm it so fold-crest rock reads as
     // dry earth/stone, not blue slag
     R: { set: 'rock', tint: [1.08, 1.02, 0.90], roughMul: 1.15 }, M: null,
   },
@@ -313,7 +313,7 @@ const TERRAIN_PLAN = {
   monsoon: {
     G: { set: 'grass', tint: [0.74, 0.86, 0.62], roughMul: 1.22 },
     D: { set: 'dirt', tint: [0.88, 0.82, 0.71], roughMul: 1.3 },
-    // Exposed washed-out banks need granular earth rather than Rock058's
+    // Exposed washed-out banks need granular earth rather than the rock photo's
     // directional veins, which comb into long streaks on these cut slopes.
     // round 45 (2026-09-23, AAA checks 3/15): the steep-slope layer read as smooth bare mud (display rgb 120/92/58, sat
     // 0.52); a monsoon cut bank is wet laterite under moss and root mats — darker, greener, less desaturated.
@@ -355,10 +355,10 @@ const TERRAIN_PLAN = {
   },
   // Round 47 (2026-09-23, owner: "the ground patterns are too black" on Titan Gorge and Skybridge Chasm). These four
   // maps had neither a row here nor a splat.sourcedPalette, so they fell through to Verdant: photo GRASS and DIRT
-  // under a canyon sun and, worse, RAW Rock058 (0.30 sRGB × AO — near-black on screen) as the R layer, which REPLACED
+  // under a canyon sun and, worse, the RAW rock photo of the day, Rock058 (0.30 sRGB × AO — near-black on screen) as the R layer, which REPLACED
   // the authored procedural sandstone strata (`splat.sandstone`, the case the desert row's comment warns about).
   // R stays null on the two canyon maps so their strata come back; the two ruined cities get sets of their own.
-  // Registers are measured against the photo sets' mean sRGB × AO (sand 0.79/0.71/0.57, grass 0.31/0.35/0.15,
+  // Registers are measured against that round's photo sets' mean sRGB × AO (sand 0.79/0.71/0.57, grass 0.31/0.35/0.15,
   // dirt 0.43/0.34/0.25, Rock058 0.28/0.31/0.33).
   titan_gorge: {
     // beige-ochre shelves — the map's tintA/tintC register and its authored grassTone floor (HSL 27°/0.39/0.58):
@@ -397,7 +397,7 @@ const TERRAIN_PLAN = {
   ruinspires: {
     // grey ruined capital between the Ironworks and Steinburg registers: ash-muted city turf (≈ 0.32/0.34/0.23),
     // grey-brown rubble dust (≈ 0.35/0.31/0.28) and mid-grey broken stone on the cut slopes and the escarpment
-    // ring (Rock058 ships cool and dark — lifted to ≈ 0.37/0.39/0.40, cavities floored). A first cut at
+    // ring (the rock photo is dark — lifted to ≈ 0.37/0.39/0.40, cavities floored). A first cut at
     // 1.40/1.30/1.18 rendered the sunlit ring face as cream limestone (display luma 184) under the warm key:
     // keep the stone a touch cool so the sun colour, not the tint, carries the warmth.
     G: { set: 'grass', tint: [1.05, 1.00, 1.15], desat: 0.40, roughMul: 1.32 },
@@ -1033,7 +1033,7 @@ export function prepareSourcedTerrain(
  * layer: its photo set and its treatment (tint, desaturation, lift) as the terrain plan routes them — so a map whose
  * rock layer changes (a pale bedded limestone, say) dresses its boulders in it too — with its occlusion multiplied into
  * the albedo. A rock layer that is not stone (a cobbled street, a vegetated bank) or a procedural one leaves the
- * boulders the terrain's rock photograph (Rock058). Same in-place swap contract as the building sets: the procedural
+ * boulders the terrain's rock photograph. Same in-place swap contract as the building sets: the procedural
  * tile stays the fallback of record. When the stone lands, `onStone` receives the composite's linear mean per channel:
  * the boulder material divides the stone's structure out about it (rockDressing.ts applyRockShaderHook), so the
  * lithology keeps its colour whatever the layer's tint. The photos are the terrain's (one decode, the shared image

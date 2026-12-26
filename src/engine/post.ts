@@ -1499,9 +1499,10 @@ const AerialShader = {
 // 2026-12-25 (look-288, Kevin: "realistic world of tanks / war thunder experience"): the battlefield's colour is the scene's
 // own, on a firmer slope. The 1.4 boost held Verdant's ground at CIELAB chroma 32 and Desert's at 35 (the references above:
 // 12 to 18); at 0.95 with 1.36 round the card they read about 20 and 25, their lightness unmoved, the sky's b* -13 and -19.
-// Side by side with the old look over 20 maps, 0.95 had drained the green maps (Delta, Caldera, Cinder Junction): 1.10.
+// Side by side with the old look over 20 maps, 0.95 had drained the green maps (Delta, Caldera, Cinder Junction): 1.10; Kevin
+// (tex-289, 2026-12-26) found that "a little dull": 1.25, about two fifths of the way back to the old look's saturation.
 // The Garage and the phones' legacy rig keep the look they were tuned under.
-const GRADE_SAT_LINEAR = 1.10;
+const GRADE_SAT_LINEAR = 1.25;
 const GRADE_CONTRAST_FIELD = 1.36;
 const GRADE_SAT_LINEAR_LEGACY = 1.4;
 const GRADE_CONTRAST = 1.28;

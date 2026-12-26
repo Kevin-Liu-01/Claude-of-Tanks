@@ -239,8 +239,7 @@ for (const night of [0, 1]) for (const warmth of [0, .25]) for (const exposure o
     `a lit red lens reads red on screen at ${at}: its hue, never amber, its colour, never salmon (${hexOf(display)})`);
   assert.ok(display.r > unlit.r + .05, `and reads lit, brighter than its unlit floor (${hexOf(display)} against ${hexOf(unlit)} at ${at})`);
   if (exposure < capFrom) continue;
-  // (look-288: .78 -> .70, the field grade's own saturation: 0.95 for 1.4)
-  assert.ok(display.r > .70, `held at the ceiling, a bright red (${hexOf(display)} at ${at})`);
+  assert.ok(display.r > .78, `held at the ceiling, a bright red (${hexOf(display)} at ${at})`);
   const key = `${warmth}/${night}`;
   shownAt.set(key, [...(shownAt.get(key) ?? []), hexOf(display)]);
 }
@@ -251,7 +250,7 @@ for (const [key, shown] of shownAt) {
 // the whole lens floor family: a darker or browner authored base reads the same lit red
 for (const floor of [0x000000, 0x5a1a10, 0x8a3a20, 0x402020]) {
   const display = displayOf(lensRadiance(whiteNight, new THREE.Color(floor), 2, 1, nightCamera), { exposure: nightCamera, night: 1 });
-  assert.ok(chroma(display) > .60 && Math.abs(hueOf(display)) < 10, `lens floor #${floor.toString(16)} lit at night (${hexOf(display)})`);
+  assert.ok(chroma(display) > .62 && Math.abs(hueOf(display)) < 10, `lens floor #${floor.toString(16)} lit at night (${hexOf(display)})`);
 }
 // a dimmer drive (the window material's obstruction bulbs, white × 0.225) stays under the ceiling, untouched
 const dimBulb = lensRadiance(new THREE.Color(.225, .225, .225), new THREE.Color(0, 0, 0), 2, 1, nightCamera);

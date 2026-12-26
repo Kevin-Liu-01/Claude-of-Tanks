@@ -143,7 +143,7 @@ const ROCK_CLIMATE: Readonly<Record<string, RockClimate>> = Object.freeze({
 const DEFAULT_CLIMATE: RockClimate = { moss: 0.35, dust: 0, lith: 'granite', lichen: [0.15, GREY_GREEN, PALE, 0.6] };
 
 /**
- * How the photographed stone (the terrain's Rock058, normalised to a mid grey) reads on each lithology: its contrast
+ * How the photographed stone (the terrain's rock photo, normalised to a mid grey) reads on each lithology: its contrast
  * about the vertex tone, how much of its own colour (the iron seams) it keeps, and the strength of its relief. The
  * crystalline rocks take it whole, the bedded ones softer, the chalk barely (a soft, porous, pale stone).
  */
