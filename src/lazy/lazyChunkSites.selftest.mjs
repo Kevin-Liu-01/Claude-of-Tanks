@@ -124,15 +124,15 @@ const SITES = [
     'const loadModule = (): Promise<WorldMapModule<World>> => moduleChunk.load();'], [/\bmodulePromise\s*=\s*dependencies\.loadModule\(/]],
   ['src/ui/garageConsumables.ts', ["createLazyChunk(() => import('../vehicles/auxiliaryInventory.ts')", 'smokeChunk.load().then(undefined, () => undefined)'],
     [/\bsmokeLoad\s*\?\?=/]],
-  // the light model's and the cloudscapes' memos rode only the battle atmosphere runtime's first acquisition, a lazy
-  // runtime owner that never loads again once ready: every prepare asks them again. (round 4 F2) A battle entry asks the
-  // runtime and both at once whatever the backoff a Studio drag raised (main.ts's entries declare it); a Studio apply
+  // the light model's memo rode only the battle atmosphere runtime's first acquisition, a lazy
+  // runtime owner that never loads again once ready: every prepare asks it again. (round 4 F2) A battle entry asks the
+  // runtime and it at once whatever the backoff a Studio drag raised (main.ts's entries declare it); a Studio apply
   // keeps the backoff and waits on a first ask only (battleAtmosphereEntryAsk.selftest.mjs). (round 4 F2 review) The
   // runtime's re-ask too; an entry whose sky draws the Earth asks the Moon's land mask at once
   // (earthLandEntryAsk.selftest.mjs); the map's air follows the same rule (mapAmbienceEntryAsk.selftest.mjs); and what a
   // Studio apply did not wait for lights the Studio again once it lands (game/studioLightLanding.selftest.mjs)
   ['src/engine/battleAtmosphereAccess.ts', ['const runtimeAsk = ask(runtimeChunk, entry);',
-    'const parts = [ask(groundedLightChunk, entry), ask(cloudscapeChunk, entry)];',
+    'const parts = [ask(groundedLightChunk, entry)];',
     'return { chunk, request, wait: entry || chunk.failures === 0 ? request : undefined };',
     'const mask = entry && skyDrawsEarth(optionsOnce().getAuthoredPreset?.()) ? loadEarthLand(AT_ONCE) : undefined;'],
     [/owner\.preload\(\)/]],
@@ -151,11 +151,9 @@ const SITES = [
     'ctx.prepareStudioAtmosphere?.(time, light, owner, { relight, landed })',
     'await prepareAtmosphere(time, light, relight);'], []],
   // (round 3 A4) and every prepare includes the Studio's, one per sun-dial or slider move, and a Studio sky applied for the
-  // Moon asks its land mask per move: the three memos, cleared on failure, were asked again by every move, offline too.
+  // Moon asks its land mask per move: the memos, cleared on failure, were asked again by every move, offline too.
   // Each is a chunk now; the light model's import rejects and keeps no memo (lightModelCore.ts rides two worker graphs
   // that do not carry this policy), and the main thread's battle atmosphere access holds its chunk
-  ['src/engine/cloudPresets.ts', ["createLazyChunk((): Promise<void> => import('./cloudscapeLayer.ts')",
-    'cloudscapeChunk.load().then(undefined, () => undefined)'], [/\bcloudscapeLoad\b/]],
   ['src/engine/lightModelCore.ts', ["return import('./lightModel.ts').then((module) => { grounded = module.groundedLightModel(GROUNDED_ENV); });"],
     [/\bgroundedLoad\b/, /\bcreateLazyChunk\b/]],
   ['src/engine/battleAtmosphereAccess.ts', ['const groundedLightChunk = createLazyChunk(importGroundedLightModel);',

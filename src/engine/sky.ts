@@ -15,11 +15,8 @@ import type { RuntimeValue } from '../runtimeTypes.ts';
  * against it, for any sky parameter tweak, deterministically.
  */
 import * as THREE from 'three';
-import { createDeferredDeadline } from './deferredDeadline.ts';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
-// MOBILE r1: central tier texture scale (desktop returns sizes unchanged);
-// read inside the bake functions (post-renderer), never at module eval.
-import { getDeviceTier, getPreset, onPresetChange, texSize } from './quality.ts';
+import { getDeviceTier, getPreset } from './quality.ts';
 import { enforceEnvValidity } from './deviceDiag.ts';
 import {
   ATMOSPHERE_SKY_GLSL,
@@ -38,22 +35,12 @@ import { authoredSunOf, lightTune, resolveLightModel, type LightingConfig, type 
 import { installFogLayer } from './fogLayer.ts';
 import { HAZE_MATERIAL_FOG_SHARE } from './hazeLaw.ts';
 import type { AtmosphereParams } from './atmosphere.ts';
-import {
-  bakeCirrusPixels,
-  bakeCirrusPixelsSteps,
-  bakeCumulusPixels,
-  bakeCumulusPixelsSteps,
-  type CumulusBakeConfig,
-} from './skyCloudBake.ts';
-import { deriveCloudLayerPreset, skySurfaceWind, type CloudLayerPreset, type SkySceneWind } from './cloudPresets.ts';
-import type { CloudscapeConfig } from './cloudscapes.ts';
-import { CLOUD_NOISE_KINDS, VolumetricCloudLayer, type CloudNoiseKind, type CloudNoiseUpload } from './volumetricClouds.ts';
-import { bakeCloudNoise, bakeCloudNoiseKindSteps } from './cloudNoise.ts';
-import { reportWorkerRefused } from './workerRefusal.ts';
-import { createSharedInstall } from './sharedInstall.ts';
+import { CLOUDSCAPE_REGIMES, type CloudscapeConfig } from './cloudscapes.ts';
+import { skyCloudDrift, skySurfaceWind, type SkySceneWind } from './skyWind.ts';
+import { PHOTO_SKY_GLSL, PhotoSky } from './photoSky.ts';
+import { photoSkyFor, type PhotoSkySet, type PhotoSkyId } from './photoSkyCatalog.ts';
 
 type ColorTriple = readonly [number, number, number];
-type VectorPair = readonly [number, number];
 
 export interface SkyPreset {
   /** Dome radiance only; 1 preserves authored daylight. Applied under loading. */
@@ -68,12 +55,13 @@ export interface SkyPreset {
   fogTintHex: number;
   fogMix: number;
   envIntensity: number;
+  /**
+   * The authored deck: how much sky it covers, low and high. The light model's overcast rule (lightModelCore.ts) and the
+   * far country's cap (cloudBase.ts) read them; the clouds themselves are the photo's (288).
+   */
   cloudOpacity: number;
   cloudOpacity2: number;
-  cloudTintHex: number;
   cloudAltM: number | null;
-  cloudHazeK: number | null;
-  cloudUvM: number | null;
   postExposure: number;
   cloudShadowAmp: number | null;
   /** Night sky amount 0..1, or null to derive it from skyIntensity (full at .08, none from .30). */
@@ -101,14 +89,13 @@ export interface SkyPreset {
    */
   atmosphere: AtmosphereOverrides | null;
   /**
-   * Round 68 (2026-09-24): overrides on the volumetric cloud layer the desktop tier derives from this preset
-   * (cloudPresets.ts `deriveCloudLayerPreset`); null = the derived layer. The decks' fields above stay the
-   * authored source of every map's cloud identity.
+   * 288: the map's photographed skies by the hour (photoSkyCatalog.ts; world/mapPhotoSkies.ts): the clouds the dome shows.
+   * Null = the clear sky alone (Mars, the Moon, a harness stub).
    */
-  cloudLayer: Partial<CloudLayerPreset> | null;
+  photoSky: PhotoSkySet | null;
   /**
-   * Round 71 (2026-09-25): the map's authored cloudscape (its config's `clouds` block, engine/cloudscapes.ts),
-   * carried here by main.ts's authored-preset getter; null = the layer derived from the deck fields alone.
+   * Round 71 (2026-09-25): the map's authored cloudscape (its config's `clouds` block, engine/cloudscapes.ts): the light's
+   * overcast, the ground's shade and the far country's cap; null = the deck fields alone.
    */
   cloudscape: CloudscapeConfig | null;
   sceneWind?: SkySceneWind | null; // the map's scene wind (world/mapAuthoredSky.ts): the clouds' veered drift, the ground wind
@@ -125,27 +112,17 @@ export interface SkyPreset {
   envValidityScale?: number | null;
 }
 
-interface CloudBakePixels {
-  size: number;
-  pixels: Uint8ClampedArray;
-}
-
-type CloudKind = 'cirrus' | 'cumulus';
-type CloudWorkerResults = Partial<Record<CloudKind, CloudBakePixels>>;
-
-interface CloudWorkerMessage extends CloudBakePixels {
-  kind: CloudKind;
-}
-
-type CloudDeck = THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
-
 interface SkyRig {
   sunDir: THREE.Vector3;
   horizonColor: THREE.Color;
-  ensureCloudTextures(): void;
-  ensureCloudTexturesChunked(tick?: () => Promise<void>): Promise<void>;
-  /** The two decks alone (the boot's Garage needs them, not the volumetric layer's noise). */
-  ensureCloudDecksChunked(tick?: () => Promise<void>): Promise<void>;
+  /** Load the photographed sky a preset would show, ahead of applying it. Bounded; never rejects. */
+  loadPhoto(preset: Partial<SkyPreset> | null | undefined, waitMs?: number): Promise<void>;
+  /** Resolves once the shown preset's photo is on the dome, or cannot be. Bounded; never rejects. */
+  photoReady(): Promise<void>;
+  /** Called when a photo joins a shown preset (a Garage at rest draws a frame for it). */
+  onPhotoLanded: (() => void) | null;
+  /** The photographed sky (scene.userData.photoSky): probes, the post pass, films. */
+  readonly photoSky: PhotoSky;
   bakeEnvironment(): void;
   applyFog(targetScene: THREE.Scene): void;
   applyPresentationPreset(
@@ -164,12 +141,6 @@ interface SkyRig {
   environmentCached(key: string): boolean;
   /** (garage-env-276) How many keyed bakes stay resident (the Garage's per-pack cap while it shows; the pair otherwise). */
   setEnvironmentCapacity(count: number): void;
-  /** Round 68: the volumetric layer (probes), null on the mobile tier / `?clouds=off`. */
-  readonly volumetricClouds: VolumetricCloudLayer | null;
-}
-
-function errorMessage(error: RuntimeValue): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 const SUN_ELEVATION_DEG = 32; // slightly lower sun → longer, more readable shadows
@@ -345,158 +316,6 @@ const FOG_BLUE_TINT_HEX = 0x7e97b8;
 const FOG_BLUE_MIX = 0.55;
 const HORIZON_RT_SIZE = 16;
 const FALLBACK_HORIZON_HEX = 0xc4d3dd; // hand-tuned noon-hazy, doc §5 option (b)
-// Procedural cloud system, rebuilt AGAIN for r4. The r3 implementation draped
-// an equirect-baked cumulus texture over two inside-out sphere shells; the
-// equirect u-axis pinches toward the zenith, so any cloud mass overhead
-// smeared into a tall VERTICAL WHITE STREAK (the "stretched billboard
-// artifact" in battlefield.png), and isolated mid-elevation blobs read as
-// cotton-puff sprites. Replaced with the standard approach for fair-weather
-// decks: two FLAT CLOUD PLANES (low cumulus + high wind-sheared cirrus) with
-// world-XZ planar UVs — no polar pinching by construction, natural
-// perspective foreshortening toward the horizon — sampling both-axes-tileable
-// baked textures, dissolved into the horizon haze with a camera-relative
-// distance fade + aerial-perspective tint (distant bases go haze-grey, never
-// clip against the terrain silhouette). The cumulus bake keeps the r3 shading
-// recipe: domain-warped FBM carved by a hard coverage threshold (crisp
-// cauliflower edges), macro clustering, and a per-texel light march toward
-// the sun (bright sun-facing rims, grey-blue shaded cores); the march
-// direction is fixed in texture space and the SAMPLING is rotated per map so
-// shading always agrees with the sun azimuth. NOTE: the Sky shader's own
-// built-in cloud noise stays force-disabled in configureSkyUniforms.
-const CLOUD_SEED = 777;
-const CLOUD_TEX = 1024; // cumulus deck bake, tileable in BOTH axes
-const CIRRUS_TEX = 512; // thin high-veil bake
-// lighting_post r7 ("cloud cover in battlefield.png is a single cirrus patch
-// in one corner leaving two-thirds of the dome an empty gradient"): 0.505 →
-// 0.488 + clustering 0.15 → 0.17 below — carves ~30% more cumulus area into
-// MORE SEPARATE masses, so every establishing camera sees 2-3 distinct
-// clusters spread across the dome instead of one corner patch. The bloom
-// white-out mechanism cannot return (deck luminance is knee-capped and the
-// haze pole is luminance-capped).
-const CLOUD_THR = 0.488;
-// r7 cloud detail pass ("clouds are low-frequency painterly smears — no
-// detail octaves, no sun-lit edge, obviously a single blurred canvas blit"):
-// - CLOUD_EDGE is now the CUMULUS-CORE edge width; wisps/outliers (low macro
-//   clustering) blend toward CLOUD_EDGE_WISP so edge sharpness VARIES between
-//   crisp cauliflower cores and soft torn fringes instead of one global blur.
-// - fbmD gained a 7th octave and a separate high-frequency alpha-detail
-//   octave breaks the smooth interior gradients.
-// - the light march got a deeper optical depth (K 0.46 → 0.62) + darker
-//   shade pole, and thin sun-facing rims get an explicit silver-lining
-//   boost, so masses read modeled instead of airbrushed.
-// r6 (lighting_post, "clouds read as airbrushed lenticular smears; one mass
-// stretches into a vertical white streak top-center"): the wisp edge at 0.11
-// FBM units blurred most mass boundaries into soft gradient fringes, and the
-// weak macro clustering left the whole deck as ONE connected branching mass
-// (its along-view arm projects as the vertical streak). Wisp edge halved so
-// fringes tear instead of airbrush, clustering +33% so the field breaks into
-// separate masses with real blue gaps between them.
-// r3 ("main cumulus has a hard-edged nose and directional smear banding"):
-// core edge 0.022 → 0.030 and warp 0.075 → 0.09 — the r6 half-width left
-// upwind mass boundaries as razor threshold contours; a slightly wider ramp
-// under a stronger domain warp reads as turbulent water-vapor margin while
-// the wisp/core split (r7) still varies edge character between masses.
-const CLOUD_EDGE = 0.030; // clear→rim ramp width in FBM units (cumulus cores)
-const CLOUD_EDGE_WISP = 0.055; // edge width for sparse wispy fringes
-const CLOUD_CORE = 0.16; // rim→opaque-core ramp width in FBM units
-// r4 LP2 ("top-center mass is a long diagonal airbrushed lenticular streak"):
-// clustering 0.12 → 0.15 AND the macro field is now sampled ANISOTROPICALLY
-// (2x frequency along the wind/march axis, see makeCloudTexture) so an
-// along-wind arm breaks into separate cauliflower masses instead of one
-// connected streak. Tileability holds — period 1/2 divides the unit tile.
-const CLOUD_CLUSTER = 0.17; // macro-noise threshold modulation (cloud grouping)
-const CLOUD_MACRO_ANISO = 2; // integer v-frequency multiplier of the macro field
-const CLOUD_WARP = 0.09; // domain-warp strength (cauliflower edge crinkle)
-const CLOUD_MARCH_STEPS = 12; // light-march samples toward the in-texture sun
-const CLOUD_MARCH_STEP_PX = 3;
-// r2 ("clouds receive no directional lighting — no lit/shadow side"): march
-// depth 0.62 → 0.80 and a darker shade pole so the baked sun-side/belly split
-// survives ACES + the haze mix at battle-camera distances; paired with the
-// NEW deck-shader mass shading term (uShadeW) that darkens texels lying
-// down-sun of denser cloud at ~150 m scale — a whole-mass lit/shadow axis,
-// not just per-texel rim shading.
-const CLOUD_SHADE_K = 0.80; // optical-depth scale: bright rims, dark cores
-const CLOUD_LIT: ColorTriple = [1.0, 0.98, 0.94]; // warm-white sunlit faces
-const CLOUD_SHADE: ColorTriple = [0.40, 0.48, 0.67]; // cool grey-blue shaded bellies
-const CLOUD_SILVER = 0.38; // extra silver-lining gain on thin sun-facing rims
-// r2 ("smeared 2D noise blobs ... visible directional streaking like a
-// stretched low-res texture"): interior alpha detail 0.42 → 0.56 — the high-
-// frequency octave has to survive the grazing-angle anisotropic minification
-// that softens everything toward the horizon.
-// r4 LP2 ("remaining wisps are soft gradient veils without modeled
-// cauliflower structure at full-frame scale"): 0.56 → 0.68 — deeper interior
-// alpha carving so mass interiors keep billow structure at establishing size.
-const CLOUD_DETAIL_AMP = 0.68; // high-frequency alpha modulation inside masses
-// Cloud decks are viewed at extreme grazing angles (the infinite-plane
-// projection): with the default anisotropy of 1 the mip filter smears every
-// horizonward cloud into a streak — the single biggest "blurred canvas blit"
-// contributor. 8x anisotropic sampling keeps bank edges readable to ~5 deg.
-const CLOUD_ANISOTROPY = 8;
-// r5: per-cloud macro opacity variation — breaks the uniform cotton-blob read
-// (each mass gets its own 0.74-1.0 alpha weight from the clustering noise).
-const CLOUD_ALPHA_VAR = 0.26;
-const CLOUD_ALT = 620; // classic 1049 cumulus deck altitude
-const CIRRUS_ALT = 1350;
-// r6 GEOMETRY REWORK ("sky is a flat two-tone gradient — clouds only exist in
-// the top quarter of the frame, empty gradient from there to a uniform white
-// horizon band"): the r5 FLAT 9000 m planes could physically never reach the
-// horizon — at 620 m altitude the deck needs ~4.4 km of ground distance to sit
-// at 8 degrees of elevation, past both the plane edge and camera.far, so every
-// camera saw a naked gradient below ~15 degrees. Replaced with HORIZON-
-// FLATTENED SKYDOME SHELLS (radius inside camera.far) whose fragment shader
-// analytically intersects the view ray with an INFINITE virtual deck plane at
-// uAlt: uv = (camXZ + dir.xz * (uAlt-camY)/dir.y) / scale. Mathematically an
-// endless cloud deck — cumulus now grades in natural perspective from big
-// masses overhead to fine haze-tinted banks AT the horizon, from every
-// camera, with zero polar pinching (planar UVs by construction).
-const CLOUD_DOME_RADIUS = 3400; // < camera.far 4000; > horizon ring 1290 (mountains occlude correctly)
-const CIRRUS_DOME_RADIUS = 3600;
-// r6: 4200 → 3200 — at 4200 m/repeat a single connected mass spanned several
-// km of deck and projected as a frame-tall smear from the battle cameras;
-// 3200 shrinks individual masses to WoT-scale cumulus and shows ~1.7x more
-// distinct clouds per frame.
-const CLOUD_UV_METERS = 3200; // meters per cumulus texture repeat
-const CIRRUS_UV_METERS = 5600;
-// Slant-distance haze rates (1/m): haze = 1-exp(-(t*k)^2) on the analytic
-// slant range t to the virtual deck. Cumulus: ~4% hazed at 30 deg,
-// ~16% at 15 deg, ~44% at 8 deg, ~77% at 5 deg — lower banks retain modeled
-// bodies while their bases melt into the horizon
-// atmosphere instead of clipping. Cirrus sits higher so its rate is slower.
-const CLOUD_HAZE_K = 0.00023;
-const CIRRUS_HAZE_K = 0.00010;
-// direction.y band where deck alpha melts out at the horizon line itself.
-// r5: [0.012, 0.055] → [0.007, 0.034] — the deck used to vanish ~3 deg above
-// the skyline, leaving the bleached band with zero texture; hazed cloud
-// bases now grade all the way into the horizon wash (they inherit the haze
-// color, so no hard silhouettes against the terrain edge).
-const CLOUD_Y_FADE: VectorPair = [0.007, 0.034];
-const CLOUD_MAX_ALPHA = 0.94;
-const CLOUD_BAKE_CONFIG: Readonly<CumulusBakeConfig> = Object.freeze({
-  seed: CLOUD_SEED,
-  warp: CLOUD_WARP,
-  macroAniso: CLOUD_MACRO_ANISO,
-  threshold: CLOUD_THR,
-  cluster: CLOUD_CLUSTER,
-  edge: CLOUD_EDGE,
-  edgeWisp: CLOUD_EDGE_WISP,
-  coreWidth: CLOUD_CORE,
-  marchSteps: CLOUD_MARCH_STEPS,
-  marchStepPx: CLOUD_MARCH_STEP_PX,
-  shadeK: CLOUD_SHADE_K,
-  lit: CLOUD_LIT,
-  shade: CLOUD_SHADE,
-  silver: CLOUD_SILVER,
-  detailAmp: CLOUD_DETAIL_AMP,
-  alphaVariation: CLOUD_ALPHA_VAR,
-  maxAlpha: CLOUD_MAX_ALPHA,
-});
-// r2: 0.6 → 0.5 — the cirrus veil is the main "directional streaking"
-// contributor in the establishing shots; thinner default keeps it a subtle
-// high veil (map presets still override).
-// r3: 0.5 → 0.42 — the sheared veil is the residual "directional smear
-// banding" contributor on verdant; map presets still override.
-const CLOUD_LAYER2_OPACITY = 0.42; // default for preset field cloudOpacity2 (cirrus)
-
 // Per-map sky preset defaults — map configs (src/world/maps/*) override any
 // subset via createSky(...).applyPreset(preset, scene).
 const DEFAULT_PRESET: Readonly<SkyPreset> = Object.freeze({
@@ -512,23 +331,8 @@ const DEFAULT_PRESET: Readonly<SkyPreset> = Object.freeze({
   fogMix: FOG_BLUE_MIX,
   envIntensity: ENV_INTENSITY,
   cloudOpacity: 1.0,
-  cloudOpacity2: CLOUD_LAYER2_OPACITY,
-  cloudTintHex: 0xffffff,
-  // r3 overcast support ("winter sky is a completely featureless warm-grey
-  // gradient" — winter ALREADY ran cloudOpacity 1.0, but its establishing
-  // cameras only see the 2-12 deg elevation band, where a 620 m deck sits
-  // 6-7 km of slant range out and the haze term erases all texture). Maps
-  // can now pull the virtual deck DOWN (stratus altitude) and thin the
-  // slant-haze so a broken low deck stays readable at grazing elevations:
-  //   winter.js suggested values — cloudAltM: 340, cloudHazeK: 0.00015,
-  //   cloudUvM: 2400 (smaller masses read as broken stratus).
-  // null = AUTO: fair-weather maps keep the classic 620 m cumulus deck; presets that
-  // read as OVERCAST (both decks near-opaque + turbid sky — winter is the
-  // only current match) drop to a 340 m broken-stratus deck so grazing
-  // establishing cameras see modeled cloud instead of a bare grey gradient.
+  cloudOpacity2: 0.42,
   cloudAltM: null,
-  cloudHazeK: null,
-  cloudUvM: null,
   // r3 per-map display exposure trim, applied by post.ts's grade (uExposure):
   // 1.0 = neutral. Desert should ship ~0.88 (the "sand midtones at RGB 245"
   // blowout is an exposure problem the global grade must not pay for).
@@ -550,7 +354,7 @@ const DEFAULT_PRESET: Readonly<SkyPreset> = Object.freeze({
   earthAzimuthDeg: null,
   earthElevationDeg: null,
   atmosphere: null,
-  cloudLayer: null,
+  photoSky: null,
   cloudscape: null,
   lighting: null,
 });
@@ -582,8 +386,6 @@ const STAR_LAW_CELL: readonly [number, number, number] = Object.freeze([0.11, 0.
  * disc (falling off over 14°), the magnitude exponent (higher: fewer bright stars)].
  */
 export const STAR_SHAPE_PIXEL: readonly [number, number, number, number] = Object.freeze([0.55, 0.45, 0.92, 10]);
-/** The cloud layer's transmittance over which the stars fade out (below the first value none show). */
-export const STAR_CLOUD_CUT: readonly [number, number] = Object.freeze([0.55, 0.97]);
 /** The preset's starfield law on a configured Sky (after configureSkyUniforms): a galaxy sky — a forced night sky, the
  * space maps — keeps round 22's cell law, every terrestrial night the pixel law (QA: __LIGHT_TUNE.STAR_*). */
 function applyStarLaw(sky: Sky, preset: Readonly<SkyPreset>): void {
@@ -625,16 +427,19 @@ float cotValueNoise( vec3 p ) {
 	float h = fract( sin( n + 170.0 ) * 43758.5453 ), k = fract( sin( n + 171.0 ) * 43758.5453 );
 	return mix( mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y ), mix( mix( e, g, f.x ), mix( h, k, f.x ), f.y ), f.z );
 }
-vec3 cotNightSky( vec3 dn, vec3 moonDir, float galaxy, vec3 nebula, float planetR, vec3 planetTint, float earth, float starVis ) {
+// the photographed sky's own mask over the stars (sky.ts's dome sets it): 1 clear, 0 cloud
+float cotPhotoClear = 1.0;
+// the galactic band's glow over a photo: at full strength it outshines the moonlit clouds and cuts them out as dark shapes
+float cotPhotoBand = 1.0;
+vec3 cotNightSky( vec3 dn, vec3 moonDir, float galaxy, vec3 nebula, float planetR, vec3 planetTint, float earth ) {
 	float horizonFade = smoothstep( 0.012, 0.15, dn.y );
 	// 2026-10-09 (the skies lane; the gauntlet's wave 295 on every night frame: "a sky packed with oversized, uniformly
 	// bright white star dots", "stars show straight through the dark cloud bank", "stars shine right inside the moon's
 	// glare"): a terrestrial night draws the pixel law (uStarLaw.w 1) — a sparser field of pixel-wide stars, most of them
-	// faint and a few bright, dimmed by the air toward the horizon, washed out in the moon's glare and hidden by cloud
-	// (starVis: the cloud layer's transmittance along the ray, steepened). A galaxy sky (the space maps) keeps the
-	// round-22 cell law (uStarLaw.w 0), the owner's Olympus Basin order.
+	// faint and a few bright, dimmed by the air toward the horizon and washed out in the moon's glare. A galaxy sky (the
+	// space maps) keeps the round-22 cell law (uStarLaw.w 0), the owner's Olympus Basin order. The photo's clouds hide
+	// the stars under either law.
 	float pixelLaw = uStarLaw.w;
-	starVis = mix( 1.0, starVis, pixelLaw );
 	float md = dot( dn, moonDir );
 	// one pixel's angle at this direction (radians; continuous across the lat-long seam, unlike the cell coordinates)
 	float pxAngle = max( length( fwidth( dn ) ), 1e-5 );
@@ -678,7 +483,7 @@ vec3 cotNightSky( vec3 dn, vec3 moonDir, float galaxy, vec3 nebula, float planet
 	// faint ones around it (uStarShape.z: the share it takes at the disc)
 	stars *= mix( 1.0, ( 0.30 + 0.70 * smoothstep( 0.0, 0.45, dn.y ) )
 		* ( 1.0 - uStarShape.z * smoothstep( 0.9703, 0.9994, md ) ), pixelLaw );
-	stars *= starVis;
+	stars *= cotPhotoClear;
 	// moon (or a preset's planet): a disc at the night key-light direction, gibbous phase, maria mottle,
 	// compact glow
 	float moonR = max( planetR, 0.002 );
@@ -766,7 +571,7 @@ vec3 cotNightSky( vec3 dn, vec3 moonDir, float galaxy, vec3 nebula, float planet
 	// the compact glow scales with the disc (a 3 deg planet keeps a ~4 deg halo, never a quarter-sky wash)
 	float glowPow = max( 900.0 * 0.0070 / moonR, 160.0 );
 	float glow = (1.0 - earth) * (pow( max( md, 0.0 ), glowPow ) * 0.24 + pow( max( md, 0.0 ), 48.0 ) * 0.030);
-	return (1.0 - earth * disc) * ( stars * 0.90 + ( band * vec3( 0.16, 0.19, 0.28 ) * 0.18 + nebula * nebulaW * 0.55 ) * starVis ) * horizonFade
+	return (1.0 - earth * disc) * ( stars * 0.90 + ( band * vec3( 0.16, 0.19, 0.28 ) * ( 0.18 * cotPhotoBand ) + nebula * nebulaW * 0.55 ) * cotPhotoClear ) * horizonFade
 		+ moonCol * disc * 1.7 + planetTint * glow * horizonFade;
 }`;
 
@@ -827,12 +632,9 @@ uniform vec4 uStarShape;
 uniform vec3 uPlanetDir;
 uniform vec3 uPlanetSun;
 uniform float uPlanetPhase;
-uniform sampler2D tStarClouds;
-uniform vec4 uStarClouds;
-uniform vec2 uStarCloudCut;
-uniform float uStarCloudsOn;
 ${ATMOSPHERE_SKY_GLSL}
 ${NIGHT_SKY_GLSL}
+${PHOTO_SKY_GLSL}
 varying vec3 vWorldPosition;
 void main() {
 	vec3 direction = normalize( vWorldPosition - cameraPosition );
@@ -865,12 +667,21 @@ void main() {
 		skyCol = mix( skyCol, uDeckHorizon.rgb * ( deckL / deckTintL ), deckW );
 	}
 	float cosSun = dot( direction, uSunDirection );
+	float photoClear = 1.0;
+	if ( uPhotoSky.w > 0.5 ) {
+		// the photographed sky at the atmosphere's own level (its anti-sun horizon), melting into the haze at the horizon;
+		// the stars show through its clear blue, not through its white and grey
+		float level = dot( atmoSky( normalize( vec3( -uSunDirection.x, 0.12, -uSunDirection.z ) ) ), vec3( 0.2126, 0.7152, 0.0722 ) );
+		vec3 photo = photoSky( direction, uSunDirection );
+		photoClear = photoClearOf( photo );
+		skyCol = mix( photoLit( photo, level, uNight, photoClear ), skyCol, photoMelt( direction.y ) );
+	}
 	// the legacy compact warm forward-scatter glow (~5°) so the disc keeps its tight golden halo; 2026-10-04 (QA:
 	// SKY_GLOW_IN_KNEE) a share of it under the knee with the sky, so only the disc can reach the bloom's threshold
 	// 2026-10-04 (the gauntlet's wave 62 on Titan Gorge: "a flat, hard-edged white disc pasted on a featureless grey-white
 	// sky"): under a closed deck the sun has no disc and no clear-air aureole — the brighter patch where the deck thins is
 	// the cloud layer's own forward scatter toward the sun (QA: SKY_DISC_DECK_FADE)
-	float discK = 1.0 - uDeckClosed * uDiscDeckFade;
+	float discK = ( 1.0 - uDeckClosed * uDiscDeckFade ) * ( uPhotoSky.w > 0.5 ? uPhotoFlow.w : 1.0 );
 	vec3 sunGlowCol = vec3( 1.30, 1.02, 0.68 ) * ( pow( max( cosSun, 0.0 ), 240.0 ) * uSunGlow * discK );
 	skyCol += sunGlowCol * uSunSpot.z;
 	// the legacy knee exemption spot around the sun keeps the disc and its immediate aureole HDR (QA: SKY_SUN_SPOT_*)
@@ -884,15 +695,9 @@ void main() {
 	skyCol += ( fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5 ) * ${SKY_DITHER.toFixed(4)};
 	vec3 nightCol = vec3( 0.0 );
 	if ( uNight > 0.001 ) {
-		// 2026-10-09 (the skies lane): the stars behind the cloud layer — its resolved transmittance at this pixel (the
-		// history the cloud composite draws this frame), steepened, so a thin bank already hides them; the composite's own
-		// premultiplied blend then dims what is left as before (uStarClouds: the viewport's origin and inverse size, on)
-		float starVis = 1.0;
-		if ( uStarCloudsOn > 0.5 ) {
-			float cloudT = texture2D( tStarClouds, ( gl_FragCoord.xy - uStarClouds.xy ) * uStarClouds.zw ).a;
-			starVis = smoothstep( uStarCloudCut.x, uStarCloudCut.y, cloudT );
-		}
-		nightCol = cotNightSky( direction, uPlanetDir, uGalaxy, uNebula, uPlanetR, uPlanetTint, uEarth, starVis ) * uNight;
+		cotPhotoClear = photoClear;
+		cotPhotoBand = uPhotoSky.w > 0.5 ? 0.3 : 1.0;
+		nightCol = cotNightSky( direction, uPlanetDir, uGalaxy, uNebula, uPlanetR, uPlanetTint, uEarth ) * uNight;
 	}
 	gl_FragColor = vec4( max( skyCol, vec3( 0.0 ) ) * uSkyIntensity + nightCol, 1.0 );
 }`;
@@ -906,35 +711,13 @@ function atmosphereEnabledFor(renderer: THREE.WebGLRenderer): boolean {
   return true;
 }
 
-/**
- * Whether the marched cloud layer runs: on every desktop battlefield with the atmosphere (the default since round 71c,
- * deploy 96, the owner's "wow our clouds look amazing"); the mobile tier and the Ultra Low preset keep the baked decks
- * (no atmosphere there, or the preset's `volumetricClouds: false`), and `?clouds=off` / `?clouds=baked` name the baked
- * decks explicitly (the pinned bake receipts).
- */
-function volumetricCloudsEnabledFor(renderer: THREE.WebGLRenderer): boolean {
-  if (!atmosphereEnabledFor(renderer)) return false;
-  try {
-    if (typeof window === 'undefined') return false;
-    const requested = new URLSearchParams(window.location.search).get('clouds');
-    if (requested === 'off') return false;
-    // Owner 2026-09-25 evening, on the round-71 sheet: "wow our clouds look amazing" — the layer is the default on
-    // every tier that renders it; `?clouds=off` (or `baked`) keeps the pinned baked decks.
-    if (requested === 'baked') return false;
-    return true;
-  } catch { /* no location: the baked decks */ }
-  return false;
-}
-
 /** What the rig publishes on scene.userData.atmosphere for the post aerial pass (read every frame, mutated in place). */
 export interface AtmospherePublishedState {
   active: boolean;
+  /** The sky the haze fades toward: the sky-view lookup, with the photographed sky laid over it (photoSky.ts hazeView). */
   skyView: THREE.Texture | null;
-  /**
-   * 2026-10-06 (the clouds lane, agreed with the skies lane): the transmittance LUT (atmosphere.ts, Bruneton's (r, μ)
-   * parameterisation) — the cloud trace lights each sample by the sun's transmittance at its own altitude.
-   */
-  transmittanceLut: THREE.Texture | null;
+  /** The photographed sky that lookup carries (null: the clear sky's alone); the far panorama's bake is of one of them. */
+  photo: PhotoSkyId | null;
   viewHeightKm: number;
   sunDir: THREE.Vector3;
   knee: THREE.Vector3;
@@ -1041,6 +824,13 @@ function configureSkyUniforms(
   // shading, the exact "airbrush smear" the critic flagged. Kill it; the
   // shaped cumulus dome below owns clouds.
   if (u.cloudCoverage) u.cloudCoverage.value = 0;
+  // 288: the photographed sky (photoSky.ts), off on a dome that shares none (the horizon sample's, the bake's)
+  u.tPhotoY ??= { value: null };
+  u.tPhotoC ??= { value: null };
+  u.uPhotoSky ??= { value: new THREE.Vector4(0, 0, 0, 0) };
+  u.uPhotoFlow ??= { value: new THREE.Vector4(0, 0, 0, 1) };
+  u.uPhotoMelt ??= { value: new THREE.Vector3(0.06, 0.92, 0.55) };
+  u.uPhotoLevel ??= { value: 0.4 };
   sky.material.onBeforeCompile = (shader: THREE.WebGLProgramParametersWithUniforms) => {
     shader.uniforms.uSkyIntensity = u.uSkyIntensity;
     shader.uniforms.uNight = u.uNight;
@@ -1055,6 +845,12 @@ function configureSkyUniforms(
     shader.uniforms.uPlanetPhase = u.uPlanetPhase;
     shader.uniforms.uStarLaw = u.uStarLaw;
     shader.uniforms.uStarShape = u.uStarShape;
+    shader.uniforms.tPhotoY = u.tPhotoY;
+    shader.uniforms.tPhotoC = u.tPhotoC;
+    shader.uniforms.uPhotoSky = u.uPhotoSky;
+    shader.uniforms.uPhotoFlow = u.uPhotoFlow;
+    shader.uniforms.uPhotoMelt = u.uPhotoMelt;
+    shader.uniforms.uPhotoLevel = u.uPhotoLevel;
     const patched = shader.fragmentShader.replace(
       SKY_FRAG_ANCHOR,
       `vec3 skyCol = texColor * ${SKY_RADIANCE_SCALE.toFixed(4)};
@@ -1083,6 +879,21 @@ function configureSkyUniforms(
 	// disc + halo, while the WIDE halo (the old white-out mechanism) stays
 	// fully knee-compressed.
 	float sunDisc = smoothstep( 0.99988, 0.99996, dot( direction, vSunDirection ) );
+	// 288: the photographed sky over the model's, its horizon at the haze's level; the model's disc stays where the photo
+	// shows its sun
+	float discShown = 1.0;
+	if ( uPhotoSky.w > 0.5 ) {
+		vec3 photo = photoSky( direction, vSunDirection );
+		cotPhotoClear = photoClearOf( photo );
+		cotPhotoBand = 0.3;
+		discShown = uPhotoFlow.w;
+		sunDisc *= discShown;
+		// (the horizon's haze keeps the model's colour at the photo's level: the model's low sun is a white dome half the
+		// sky wide, and its evening opposite the sun darker than the fog the hills stand in)
+		float modelL = max( dot( skyCol, lumW ), 1e-4 );
+		vec3 haze = skyCol * ( clamp( modelL, uPhotoLevel * uPhotoSky.z, uPhotoLevel * 1.15 ) / modelL );
+		skyCol = mix( mix( photoLit( photo, uPhotoLevel, uNight, cotPhotoClear ), haze, photoMelt( direction.y ) ), skyCol, sunDisc );
+	}
 	float skyL = dot( skyCol, lumW );
 	if ( skyL > ${SKY_KNEE.toFixed(3)} ) {
 		float kneeScale = ( ${SKY_KNEE.toFixed(3)} + ${SKY_KNEE_RANGE.toFixed(3)} * ( 1.0 - exp( -( skyL - ${SKY_KNEE.toFixed(3)} ) * ${SKY_KNEE_FALLOFF.toFixed(4)} ) ) ) / skyL;
@@ -1094,11 +905,11 @@ function configureSkyUniforms(
 	// threshold and blooms locally) while the WIDE Mie halo stays fully
 	// knee-compressed — the old white-out mechanism cannot return.
 	float sunGlow = pow( max( dot( direction, vSunDirection ), 0.0 ), 240.0 );
-	skyCol += vec3( 1.30, 1.02, 0.68 ) * sunGlow * 0.50;
+	skyCol += vec3( 1.30, 1.02, 0.68 ) * sunGlow * ( 0.50 * discShown );
 	// break up gradient banding on the low-frequency sky ramps
 	skyCol += ( fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5 ) * ${SKY_DITHER.toFixed(4)};
 	vec3 nightCol = vec3( 0.0 );
-	if ( uNight > 0.001 ) nightCol = cotNightSky( normalize( direction ), uPlanetDir, uGalaxy, uNebula, uPlanetR, uPlanetTint, uEarth, 1.0 ) * uNight;
+	if ( uNight > 0.001 ) nightCol = cotNightSky( normalize( direction ), uPlanetDir, uGalaxy, uNebula, uPlanetR, uPlanetTint, uEarth ) * uNight;
 	gl_FragColor = vec4( max( skyCol, vec3( 0.0 ) ) * uSkyIntensity + nightCol, 1.0 );`,
     );
     if (patched === shader.fragmentShader) {
@@ -1106,79 +917,9 @@ function configureSkyUniforms(
     }
     shader.fragmentShader = `uniform float uSkyIntensity;\nuniform float uNight;\nuniform float uGalaxy;\nuniform vec3 uNebula;\nuniform float uPlanetR;\nuniform vec3 uPlanetTint;
 uniform float uEarth;\nuniform sampler2D uEarthLand;\nuniform vec4 uStarLaw;\nuniform vec4 uStarShape;\nuniform vec3 uPlanetDir;\nuniform vec3 uPlanetSun;
-uniform float uPlanetPhase;\n${NIGHT_SKY_GLSL}\n${patched}`;
+uniform float uPlanetPhase;\nuniform float uPhotoLevel;\n${NIGHT_SKY_GLSL}\n${PHOTO_SKY_GLSL}\n${patched}`;
   };
   sky.material.needsUpdate = true;
-}
-
-/**
- * Wrap deterministic RGBA bytes in the same CanvasTexture used by the deck
- * shaders. Pixel generation may happen on this thread as a compatibility
- * fallback or arrive from skyCloudWorker.
- */
-function cloudTextureFromPixels(
-  pixels: Uint8ClampedArray,
-  width: number,
-  height: number,
-): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('sky.ts: 2D canvas context unavailable for cloud texture');
-  const image = ctx.createImageData(width, height);
-  image.data.set(pixels);
-  ctx.putImageData(image, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.anisotropy = CLOUD_ANISOTROPY;
-  return texture;
-}
-
-/**
- * Bake or install the low cumulus deck. Worker results retain the exact
- * authored bytes; the synchronous path is the compatibility fallback.
- */
-function makeCloudTexture(prebaked: CloudBakePixels | null = null): THREE.CanvasTexture {
-  const width = prebaked?.size || texSize(CLOUD_TEX);
-  const pixels = prebaked?.pixels
-    || bakeCumulusPixels(width, width, CLOUD_BAKE_CONFIG);
-  return cloudTextureFromPixels(pixels, width, width);
-}
-
-/** Bake or install the high cirrus deck with the same byte-exact contract. */
-function makeCirrusTexture(prebaked: CloudBakePixels | null = null): THREE.CanvasTexture {
-  const width = prebaked?.size || texSize(CIRRUS_TEX);
-  const pixels = prebaked?.pixels
-    || bakeCirrusPixels(width, width, CLOUD_BAKE_CONFIG);
-  return cloudTextureFromPixels(pixels, width, width);
-}
-
-/** A main-thread slice of the fallback bake (the frame budget it leaves the page). */
-const CLOUD_FALLBACK_SLICE_MS = 6;
-
-/**
- * The synchronous fallback's same bytes a few rows at a time, a frame between slices (2026-10-26, the boot ABBA: a
- * cloud worker past its 3 s deadline made the fallback one 1.1 s main-thread task on the boot screen).
- */
-async function bakeCloudPixelsSliced(
-  kind: CloudKind,
-  tick: () => Promise<void>,
-): Promise<CloudBakePixels> {
-  const size = texSize(kind === 'cirrus' ? CIRRUS_TEX : CLOUD_TEX);
-  const steps = kind === 'cirrus'
-    ? bakeCirrusPixelsSteps(size, size, CLOUD_BAKE_CONFIG)
-    : bakeCumulusPixelsSteps(size, size, CLOUD_BAKE_CONFIG);
-  let sliceAt = performance.now();
-  for (let step = steps.next(); ; step = steps.next()) {
-    if (step.done) return { size, pixels: step.value };
-    if (performance.now() - sliceAt >= CLOUD_FALLBACK_SLICE_MS) {
-      await tick();
-      sliceAt = performance.now();
-    }
-  }
 }
 
 interface HorizonColorCache {
@@ -1404,6 +1145,8 @@ export function sampleHorizonColor(
 // the desert mesa band and urban far field keep silhouette value against the
 // haze (the "mesas ~90% swallowed by a pink haze band" read).
 const HORIZON_LUM_CAP = 0.45;
+/** The least level a phone's photographed sky is shown at (over the dome's intensity). */
+const PHONE_PHOTO_LEVEL_MIN = 0.36;
 
 /** Scale a linear color down so its Rec709 luminance is <= maxLum (hue kept).
  * @param {THREE.Color} c @param {number} maxLum @returns {THREE.Color} c */
@@ -1435,6 +1178,10 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
 
   const sky = new Sky();
   sky.scale.setScalar(SKY_DOME_SCALE);
+  // 288: the photographed sky, drawn by whichever dome shows (the two share its uniforms); post.ts drives it per frame
+  const photoSky = new PhotoSky(renderer, scene, sunDir, () => getDeviceTier() === 'mobile' || getPreset().skyHalf === true, () => { syncSkyView(); rig.onPhotoLanded?.(); });
+  scene.userData.photoSky = photoSky;
+  Object.assign(sky.material.uniforms, photoSky.uniforms, { uPhotoLevel: { value: HORIZON_LUM_CAP } });
   configureSkyUniforms(sky, sunDir, preset);
   applyStarLaw(sky, preset);
   scene.add(sky);
@@ -1457,6 +1204,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     vertexShader: ATMOSPHERE_DOME_VERTEX,
     fragmentShader: ATMOSPHERE_DOME_FRAGMENT,
     uniforms: {
+      ...photoSky.uniforms,
       tAtmoSky: { value: atmosphereLuts?.skyView.texture ?? null },
       uAtmoSun: { value: new THREE.Vector3(0, 1, 0) },
       uAtmoViewH: { value: ATMO_GROUND_KM + 0.05 },
@@ -1477,9 +1225,6 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
       uEarthLand: skyUniforms.uEarthLand,
       uStarLaw: skyUniforms.uStarLaw, uStarShape: skyUniforms.uStarShape,
       uPlanetDir: skyUniforms.uPlanetDir, uPlanetSun: skyUniforms.uPlanetSun, uPlanetPhase: skyUniforms.uPlanetPhase,
-      // 2026-10-09: the cloud layer's resolved history (its transmittance hides the stars), bound per draw below
-      tStarClouds: { value: null }, uStarClouds: { value: new THREE.Vector4(0, 0, 1, 1) },
-      uStarCloudCut: { value: new THREE.Vector2(STAR_CLOUD_CUT[0], STAR_CLOUD_CUT[1]) }, uStarCloudsOn: { value: 0 },
     },
     side: THREE.BackSide,
     depthWrite: false,
@@ -1491,27 +1236,8 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
   atmosphereDome.visible = false;
   sky.visible = true;
   scene.add(atmosphereDome);
-  // 2026-10-09 (the skies lane): at night the dome hides its stars behind the cloud layer. The layer resolves its history
-  // before the scene draws and composites it in this same pass (screen uv over the scene target), so the dome samples it
-  // at its own fragment through the current viewport; off by day, off for any other draw (the environment bake shares
-  // the material: onAfterRender clears the binding).
-  const starViewport = new THREE.Vector4();
-  atmosphereDome.onBeforeRender = (r) => {
-    const u = atmosphereMaterial.uniforms;
-    const history = (u.uNight.value as number) > 0.001 ? volumetricClouds?.historyTexture ?? null : null;
-    u.uStarCloudsOn.value = history ? 1 : 0;
-    if (!history) return;
-    u.tStarClouds.value = history;
-    r.getCurrentViewport(starViewport);
-    (u.uStarClouds.value as THREE.Vector4).set(starViewport.x, starViewport.y, 1 / Math.max(1, starViewport.z), 1 / Math.max(1, starViewport.w));
-    (u.uStarCloudCut.value as THREE.Vector2).set(lightTune('STAR_CLOUD_FROM', STAR_CLOUD_CUT[0]), lightTune('STAR_CLOUD_TO', STAR_CLOUD_CUT[1]));
-  };
-  atmosphereDome.onAfterRender = () => {
-    atmosphereMaterial.uniforms.uStarCloudsOn.value = 0;
-    atmosphereMaterial.uniforms.tStarClouds.value = null;
-  };
   const atmosphereState: AtmospherePublishedState = {
-    active: false, skyView: atmosphereLuts?.skyView.texture ?? null, transmittanceLut: atmosphereLuts?.transmittance.texture ?? null,
+    active: false, skyView: atmosphereLuts?.skyView.texture ?? null, photo: null,
     viewHeightKm: 0.05, sunDir,
     knee: new THREE.Vector3(SKY_KNEE, SKY_KNEE_RANGE, SKY_KNEE_FALLOFF), skyIntensity: 1, horizonLum: 0.45,
     horizonCap: HORIZON_LUM_CAP, fogTint: new THREE.Color(preset.fogTintHex), fogMix: preset.fogMix, fogDensity: preset.fogDensity, irradiance: new THREE.Color(0.3, 0.4, 0.6),
@@ -1519,12 +1245,17 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     params: null, irradianceRaw: new THREE.Color(0, 0, 0),
   };
   scene.userData.atmosphere = atmosphereState;
-  // Round 68 (2026-09-24): the volumetric cloud layer (volumetricClouds.ts) — created with the atmosphere, fed
-  // its noise bakes from a worker below, keyed per preset in updateCloudDecks, marched by post.ts's hook
-  // (scene.userData.volumetricClouds). Until its noise arrives, or on the mobile tier, the baked decks show.
-  const volumetricClouds = atmosphereLuts && volumetricCloudsEnabledFor(renderer)
-    ? new VolumetricCloudLayer(renderer, scene, atmosphereState, new THREE.Vector3(SKY_KNEE, SKY_KNEE_RANGE, SKY_KNEE_FALLOFF)) : null;
-  scene.userData.volumetricClouds = volumetricClouds;
+  /** Point the haze at the sky the dome shows: the lookup with the photo laid over it, or the lookup alone. */
+  const syncSkyView = (): void => {
+    if (!atmosphereLuts) return;
+    const u = atmosphereMaterial.uniforms;
+    atmosphereState.skyView = photoSky.hazeView({
+      skyView: atmosphereLuts.skyView.texture, sun: u.uAtmoSun.value as THREE.Vector3, viewH: u.uAtmoViewH.value as number,
+    });
+    atmosphereState.photo = photoSky.current;
+  };
+  /** The light's deck over the shown sky (refreshAtmosphere): its overcast and how closed it is. */
+  let deck = { overcast: 0, closure: 1 };
   /** Round 37's elevation falloff for the current sky (the atmosphere summary's, or the legacy probe's). */
   let atmosphereFalloff = 1;
   /** 2026-10-01: the grounded model's environment intensity while the atmosphere shows (null on the legacy dome). */
@@ -1581,7 +1312,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     // sky's share) over the shaded ground below the horizon; a galaxy sky keeps the authored rig and the full dome's
     // bake, as before
     const model = resolveLightModel(preset, params, { irradianceRaw: [summary.irradianceRaw.r, summary.irradianceRaw.g, summary.irradianceRaw.b] },
-      authoredSunOf(preset as LightModelPreset), !!volumetricClouds); // the night's moon and the deck's pattern, as lighting.ts resolves them
+      authoredSunOf(preset as LightModelPreset), true); // the night's moon and the deck's pattern, as lighting.ts resolves them
     physicalEnvIntensity = model.mode === 'physical' ? model.envIntensity : null;
     // 2026-10-04 (the sun-bloom lane; QA: SKY_KNEE_EV_*): an exposure-aware knee on the grounded rig — the dome eases from
     // SKY_KNEE_EV_START stops over the card as the camera shows it toward SKY_KNEE_EV_RANGE stops more, the aureole from
@@ -1602,421 +1333,12 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     const closedT = Math.min(1, Math.max(0, (deckOvercast - 0.9) / 0.1));
     u.uDeckClosed.value = closedT * closedT * (3 - 2 * closedT) * deckKnob;
     u.uDiscDeckFade.value = lightTune('SKY_DISC_DECK_FADE', 1);
+    deck = { overcast: deckOvercast, closure: model.deckClosure };
     atmosphereKeySuffixLive = model.mode === 'physical'
       ? `${atmosphereKey(params, preset.skyIntensity)}|g:${model.groundRadiance.map((v) => v.toPrecision(6)).join(',')}`
       : atmosphereKey(params, preset.skyIntensity);
     return true;
   };
-
-  // Cloud decks: two horizon-flattened dome shells (low cumulus + high cirrus
-  // veil) whose shader projects an INFINITE virtual deck plane (see the
-  // CLOUD_DOME_* block). Transparent (render after opaques, over the Sky
-  // box), never write depth, own their aerial fade (no scene fog). renderOrder
-  // < 0: distance sorting would misplace the huge shells in FRONT of
-  // smoke/flash sprites — force them before all default-order transparents.
-  const CLOUD_VERT = /* glsl */ `
-    varying vec3 vWPos;
-    void main() {
-      vec4 wp = modelMatrix * vec4( position, 1.0 );
-      vWPos = wp.xyz;
-      gl_Position = projectionMatrix * viewMatrix * wp;
-    }`;
-  const CLOUD_FRAG = /* glsl */ `
-    uniform sampler2D uMap;
-    uniform vec2 uRot;    // (cos, sin): rotates world XZ so -v faces the sun azimuth
-    uniform float uScale; // meters per texture repeat
-    uniform vec2 uOff;    // per-deck decorrelation offset
-    uniform vec3 uTint;
-    uniform float uOpacity;
-    uniform vec3 uHaze;   // horizon haze color (linear) the deck dissolves into
-    uniform float uAlt;   // virtual deck plane altitude (m)
-    uniform float uHazeK; // slant-distance haze rate (1/m)
-    uniform vec2 uYFade;  // direction.y band where alpha melts at the horizon
-    uniform float uShadeW; // deck-level directional mass shading strength
-    uniform float uEdgeDetail; // round 22: fringe erosion strength (0 = the bake's ramp only)
-    varying vec3 vWPos;
-    // the deck at a point of its plane: the bake's colour and alpha under the mass shading, the macro mask and the edge
-    // erosion below
-    vec4 deckAt( vec2 p ) {
-      vec2 uv = vec2( p.x * uRot.x - p.y * uRot.y, p.x * uRot.y + p.y * uRot.x ) / uScale + uOff;
-      vec4 c = texture2D( uMap, uv );
-      // r2 directional mass shading: the rotated uv frame puts the sun at -v,
-      // so sampling up-sun and darkening texels that sit behind denser cloud
-      // gives every mass a lit sun side and a shaded lee side at ~150 m scale
-      // (the baked light march only models per-texel rim depth).
-      float dSun = texture2D( uMap, uv + vec2( 0.0, -0.045 ) ).a;
-      c.rgb *= 1.0 - uShadeW * clamp( dSun - c.a * 0.55, 0.0, 1.0 );
-      // macro variety mask at an irrational relative scale: with the deck now
-      // visible out to many texture repeats, straight tiling shows periodic
-      // cloud shapes near the horizon — a slow decorrelated mask thins whole
-      // masses per-region so no repeat is readable.
-      vec2 uv2 = vec2( uv.x * 0.31 - uv.y * 0.17, uv.x * 0.17 + uv.y * 0.31 ) + vec2( 0.37, 0.71 );
-      float macro = texture2D( uMap, uv2 ).a;
-      c.a *= 0.62 + 0.38 * smoothstep( 0.05, 0.72, macro );
-      // round 22 edge detail: the deck's own alpha field at a higher frequency erodes THIN fringes only,
-      // so mass edges keep cauliflower structure at every zoom instead of the bake's blurred ramp while
-      // the opaque cores and their baked sun-side / belly shading stay untouched
-      float det = texture2D( uMap, uv * 5.7 + vec2( 0.29, 0.61 ) ).a;
-      float edgeW = ( 1.0 - smoothstep( 0.12, 0.70, c.a ) ) * uEdgeDetail;
-      c.a *= mix( 1.0, smoothstep( 0.10, 0.60, det ), edgeW );
-      return c;
-    }
-    void main() {
-      vec3 d = normalize( vWPos - cameraPosition );
-      float dy = max( d.y, 1e-4 );
-      float t = max( uAlt - cameraPosition.y, 1.0 ) / dy; // slant range to the deck (m)
-      vec2 p = cameraPosition.xz + d.xz * t;
-      // clouds-269 (the owner, 2026-11-04: "many clouds i see are in perfect lines or grrid"): the bake tiles every uScale
-      // metres over an endless plane, so toward the horizon the same masses stood in rows and columns. A second copy of the
-      // deck — turned 30° (its baked lit side stays near the sun), at 0.73 of the scale, offset — is chosen region by region
-      // (one to two tiles each) by a quasi-periodic selector (three sines on incommensurate wavevectors): no tile's repeat
-      // runs on into its neighbours'. The bands between regions blend the two (premultiplied), and each copy is read only
-      // where it shows, so most of the sky pays for one.
-      float n = sin( dot( p, vec2( 0.00135, 0.00055 ) ) + 1.3 ) + sin( dot( p, vec2( -0.00063, 0.0012 ) ) + 4.1 )
-        + 0.6 * sin( dot( p, vec2( 0.00215, -0.00165 ) ) + 0.4 );
-      float sel = smoothstep( -0.2, 0.2, n );
-      vec4 c = vec4( 0.0 );
-      if ( sel < 0.999 ) { vec4 a = deckAt( p ); c += vec4( a.rgb * a.a, a.a ) * ( 1.0 - sel ); }
-      if ( sel > 0.001 ) {
-        vec4 b = deckAt( mat2( 0.8678, 0.4969, -0.4969, 0.8678 ) * p * 1.37 + vec2( 913.0, 2711.0 ) );
-        c += vec4( b.rgb * b.a, b.a ) * sel;
-      }
-      c.rgb /= max( c.a, 1e-4 );
-      // aerial perspective: slant distance pulls cloud bodies toward the
-      // horizon haze color; deep in the haze they thin but never fully vanish
-      // (hazy silhouettes keep texturing the low sky, WoT-style).
-      float x = t * uHazeK;
-      float haze = 1.0 - exp( -x * x );
-      vec3 col = mix( c.rgb * uTint, uHaze, haze );
-      float a = c.a * uOpacity;
-      a *= smoothstep( uYFade.x, uYFade.y, d.y ); // melt at the horizon line
-      a *= 1.0 - 0.72 * smoothstep( 0.5, 0.96, haze );
-      gl_FragColor = vec4( col, a );
-    }`;
-  /** (cos,sin) rotation mapping the toward-sun XZ direction onto texture -v. */
-  const cloudSunRot = (dir: THREE.Vector3): VectorPair => {
-    const l = Math.hypot(dir.x, dir.z) || 1;
-    return [-dir.z / l, -dir.x / l];
-  };
-  const mkCloudDeck = (
-    tex: THREE.Texture,
-    alt: number,
-    uvMeters: number,
-    opacity: number,
-    radius: number,
-    hazeK: number,
-    off: VectorPair,
-    name: string,
-    shadeW = 0.3,
-    edgeDetail = 0.6,
-  ): CloudDeck => {
-    const rot = cloudSunRot(sunDir);
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: CLOUD_VERT,
-      fragmentShader: CLOUD_FRAG,
-      uniforms: {
-        uMap: { value: tex },
-        uRot: { value: new THREE.Vector2(rot[0], rot[1]) },
-        uScale: { value: uvMeters },
-        uOff: { value: new THREE.Vector2(...off) },
-        uTint: { value: new THREE.Color(0xffffff) },
-        uOpacity: { value: opacity },
-        uHaze: { value: new THREE.Color(0xdde6ee) }, // re-set from horizon sample below
-        uAlt: { value: alt },
-        uHazeK: { value: hazeK },
-        uYFade: { value: new THREE.Vector2(...CLOUD_Y_FADE) },
-        uShadeW: { value: shadeW },
-        uEdgeDetail: { value: edgeDetail },
-      },
-      transparent: true,
-      depthWrite: false,
-      side: THREE.BackSide, // camera sits inside the shell
-    });
-    // Dome extends well below y=0 (phi 0.65 PI) so horizon-grazing rays from
-    // any battle camera still hit shell geometry; terrain occludes the rest.
-    const geo = new THREE.SphereGeometry(radius, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.65);
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.name = name;
-    mesh.frustumCulled = false;
-    mesh.userData.aoExclude = true; // GTAO's override prepass ignores alpha
-    scene.add(mesh);
-    return mesh;
-  };
-  // Verdant's sealed garage bay cannot see the outdoor cloud decks, but the
-  // nine open Garage destinations can. Start their exact deterministic FBM
-  // bakes in a worker while the main thread finishes boot, then install the
-  // transferred RGBA buffers before an outdoor presentation becomes visible.
-  // Browsers without Worker keep the synchronous compatibility path below.
-  const lazyCloudTex = (): THREE.CanvasTexture => {
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = 4;
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.anisotropy = CLOUD_ANISOTROPY;
-    return tex;
-  };
-  let cloudWorkerResults: CloudWorkerResults | null = null;
-  let cloudWorkerSettled = false;
-  const cloudWorkerPromise: Promise<CloudWorkerResults | null> | null = typeof Worker === 'undefined'
-    ? null
-    : (() => {
-      let worker: Worker;
-      try {
-        worker = new Worker(new URL('./skyCloudWorker.ts', import.meta.url), { type: 'module' });
-      } catch (error) {
-        cloudWorkerSettled = true;
-        console.warn('[sky] cloud worker unavailable; using synchronous fallback:', errorMessage(error));
-        // (the capability gate's worker notice: this is the boot's first real worker, workerRefusal.ts)
-        reportWorkerRefused();
-        return Promise.resolve(null);
-      }
-      const result: CloudWorkerResults = {};
-      const partialResult = (): CloudWorkerResults | null => (
-        Object.keys(result).length ? result : null
-      );
-      const finalize = (value: CloudWorkerResults | null): CloudWorkerResults | null => {
-        worker.terminate();
-        cloudWorkerResults = cirrusBaked && cumulusBaked ? null : value;
-        cloudWorkerSettled = true;
-        return value;
-      };
-      // Worker errors normally report through onerror, but process pressure,
-      // background throttling, and WebKit worker-start failures can leave a
-      // module worker alive without ever dispatching a message or error. The
-      // cloud bake is an optional acceleration; it must never hold a first
-      // battle behind the loading veil indefinitely.
-      const deadline = createDeferredDeadline<CloudWorkerResults | null>(
-        3000,
-        () => {
-          console.warn('[sky] cloud worker timed out; using synchronous fallback');
-          return finalize(partialResult());
-        },
-      );
-      const finish = (value: CloudWorkerResults | null): void => {
-        if (deadline.settle(value)) finalize(value);
-      };
-      worker.onmessage = ({ data }: MessageEvent<CloudWorkerMessage>) => {
-        result[data.kind] = { size: data.size, pixels: data.pixels };
-        if (result.cirrus && result.cumulus) finish(result);
-      };
-      worker.onerror = (error) => {
-        console.warn('[sky] cloud worker failed; using synchronous fallback:', error.message);
-        reportWorkerRefused();
-        finish(partialResult());
-      };
-      worker.onmessageerror = () => {
-        console.warn('[sky] cloud worker message failed; using synchronous fallback');
-        finish(partialResult());
-      };
-      try {
-        worker.postMessage({
-          cumulusSize: texSize(CLOUD_TEX),
-          cirrusSize: texSize(CIRRUS_TEX),
-          config: CLOUD_BAKE_CONFIG,
-        });
-      } catch (error) {
-        console.warn('[sky] cloud worker could not start; using synchronous fallback:', errorMessage(error));
-        reportWorkerRefused();
-        finish(partialResult());
-      }
-      return deadline.promise;
-    })();
-
-  // Round 68: the volumetric layer's noise bakes (cloudNoise.ts) in a second worker, the same contract as the
-  // deck bakes: transferred buffers, a bounded wait, the synchronous bake as the fallback. Each buffer is
-  // uploaded as it arrives; the layer shows once all three are in (updateCloudDecks re-evaluates then).
-  // (2026-10-26, the boot ABBA) a worker past its deadline keeps working: the fallback bakes the missing kinds in
-  // slices beside it, and whichever delivers a kind first installs it (one bake of them all is seconds of main thread).
-  let cloudNoiseSettled = !volumetricClouds;
-  const cloudNoiseUpload: CloudNoiseUpload = {};
-  // (2026-11-02 audit R3) the noise worker past its deadline keeps working beside the slices; once every kind is in
-  // (from either side) it is terminated, so a worker that never delivers does not live for the page's life
-  let cloudNoiseWorker: Worker | null = null;
-  const retireCloudNoiseWorker = (): void => {
-    if (!cloudNoiseWorker || !CLOUD_NOISE_KINDS.every((kind) => cloudNoiseUpload[kind])) return;
-    cloudNoiseWorker.terminate();
-    cloudNoiseWorker = null;
-  };
-  const installCloudNoise = (): void => {
-    if (!volumetricClouds) return;
-    volumetricClouds.setNoise(cloudNoiseUpload);
-    if (volumetricClouds.noiseReady) updateCloudDecks();
-  };
-  const cloudNoisePromise: Promise<void> | null = !volumetricClouds ? null : typeof Worker === 'undefined'
-    ? null
-    : (() => {
-      let worker: Worker;
-      try {
-        worker = new Worker(new URL('./cloudNoiseWorker.ts', import.meta.url), { type: 'module' });
-      } catch (error) {
-        console.warn('[sky] cloud noise worker unavailable; baking on the main thread:', errorMessage(error));
-        reportWorkerRefused();
-        return null;
-      }
-      cloudNoiseWorker = worker;
-      const deadline = createDeferredDeadline<void>(12000, () => {
-        console.warn('[sky] cloud noise worker timed out; baking the rest on the main thread in slices beside it');
-        cloudNoiseSettled = true;
-      });
-      worker.onmessage = ({ data }: MessageEvent<{ kind: CloudNoiseKind; pixels: Uint8Array }>) => {
-        if (!cloudNoiseUpload[data.kind]) {
-          cloudNoiseUpload[data.kind] = data.pixels;
-          installCloudNoise();
-        }
-        if (CLOUD_NOISE_KINDS.every((kind) => cloudNoiseUpload[kind])) {
-          worker.terminate();
-          cloudNoiseWorker = null;
-          if (deadline.settle(undefined)) cloudNoiseSettled = true;
-        }
-      };
-      worker.onerror = (error) => {
-        console.warn('[sky] cloud noise worker failed; baking on the main thread:', error.message);
-        reportWorkerRefused();
-        if (deadline.settle(undefined)) { worker.terminate(); cloudNoiseWorker = null; cloudNoiseSettled = true; }
-      };
-      try {
-        worker.postMessage({});
-      } catch (error) {
-        console.warn('[sky] cloud noise worker could not start; baking on the main thread:', errorMessage(error));
-        reportWorkerRefused();
-        if (deadline.settle(undefined)) { worker.terminate(); cloudNoiseWorker = null; cloudNoiseSettled = true; }
-      }
-      return deadline.promise;
-    })();
-  /** Synchronous fallback: bake whatever the worker did not deliver (idempotent). */
-  const ensureCloudNoise = (): void => {
-    if (!volumetricClouds || volumetricClouds.noiseReady) return;
-    const missing = CLOUD_NOISE_KINDS.some((kind) => !cloudNoiseUpload[kind]);
-    if (missing) {
-      const bake = bakeCloudNoise();
-      for (const kind of CLOUD_NOISE_KINDS) cloudNoiseUpload[kind] ??= bake[kind];
-    }
-    cloudNoiseSettled = true;
-    retireCloudNoiseWorker();
-    installCloudNoise();
-  };
-  /** The same fallback a slice at a time, a frame between slices; a kind the worker delivers meanwhile ends its bake. */
-  const bakeCloudNoiseSliced = async (tick: () => Promise<void>): Promise<void> => {
-    if (!volumetricClouds) return;
-    for (const kind of CLOUD_NOISE_KINDS) {
-      if (cloudNoiseUpload[kind]) continue;
-      const steps = bakeCloudNoiseKindSteps(kind);
-      let sliceAt = performance.now();
-      for (let step = steps.next(); ; step = steps.next()) {
-        if (step.done) {
-          cloudNoiseUpload[kind] ??= step.value;
-          break;
-        }
-        if (performance.now() - sliceAt >= CLOUD_FALLBACK_SLICE_MS) {
-          await tick();
-          if (cloudNoiseUpload[kind]) break;
-          sliceAt = performance.now();
-        }
-      }
-      installCloudNoise();
-    }
-    cloudNoiseSettled = true;
-    retireCloudNoiseWorker();
-  };
-
-  // Per-deck flags keep a mid-flight synchronous activation idempotent.
-  let cirrusBaked = false;
-  let cumulusBaked = false;
-  const swapCloudTexture = (deck: CloudDeck, baked: THREE.CanvasTexture): void => {
-    const tex = deck.material.uniforms.uMap!.value as THREE.Texture;
-    // dispose BEFORE the image swap (same fix as particles.ts sprite
-    // sheets): the placeholder has usually been uploaded by now, and
-    // swapping `image` to a different-sized canvas with only needsUpdate
-    // re-uses the old GL allocation — the upload no-ops (blank clouds) or
-    // throws texSubImage offset-overflow, which the mobile tier's scaled
-    // bake sizes made live (caught on the deployed build under WebKit).
-    tex.dispose();
-    tex.image = baked.image;
-    tex.needsUpdate = true;
-    baked.dispose(); // wrapper never uploaded — frees only CPU-side state
-  };
-  const ensureCloudTextures = (): void => {
-    if (!cirrusBaked) {
-      cirrusBaked = true;
-      swapCloudTexture(cloudsFar, makeCirrusTexture(cloudWorkerResults?.cirrus ?? null));
-    }
-    if (!cumulusBaked) {
-      cumulusBaked = true;
-      swapCloudTexture(clouds, makeCloudTexture(cloudWorkerResults?.cumulus ?? null));
-    }
-    if (cirrusBaked && cumulusBaked) cloudWorkerResults = null;
-  };
-  // the decks' chunked install in flight: the sky's presentation leaves them to it rather than bake them in one task
-  let decksInstall: Promise<void> | null = null;
-  // (2026-11-02 audit R3) one install of each kind in flight, joined by every caller, yielding through the newest
-  // caller whose tick is still live (sharedInstall.ts): a superseded covered load's rejected tick fails that caller
-  // alone; the old `??=` memo handed every joiner the first caller's tick and its fate
-  const texturesInstall = createSharedInstall((tick) => installCloudTexturesChunked(tick));
-  const decksShared = createSharedInstall((tick) => installCloudDecksChunked(tick), (job) => { decksInstall = job; });
-  /** Await off-main FBM, then install at most one canvas texture per tick: the decks, then the volumetric layer. */
-  const ensureCloudTexturesChunked = (tick?: () => Promise<void>): Promise<void> => texturesInstall(tick);
-  const ensureCloudDecksChunked = (tick?: () => Promise<void>): Promise<void> => decksShared(tick);
-  const installCloudTexturesChunked = async (tick?: () => Promise<void>): Promise<void> => {
-    // (2026-10-26) the decks first: waiting on the noise worker first held the decks, and the boot's Garage behind them
-    await ensureCloudDecksChunked(tick);
-    // round 68: the volumetric layer's noise, then its programs, all under the caller's cover
-    if (volumetricClouds) {
-      if (cloudNoisePromise && !cloudNoiseSettled) await cloudNoisePromise;
-      if (!volumetricClouds.noiseReady) {
-        if (tick) await bakeCloudNoiseSliced(tick);
-        else ensureCloudNoise();
-      }
-      // (2026-10-14) a parallel link, submitted before the next frame can draw the layer and awaited without blocking the
-      // main thread (volumetricClouds.ts warmAsync)
-      const linking = volumetricClouds.warmAsync();
-      if (tick) await tick();
-      await linking;
-    }
-  };
-  const installCloudDecksChunked = async (tick?: () => Promise<void>): Promise<void> => {
-    if (cloudWorkerPromise && !cloudWorkerSettled) await cloudWorkerPromise;
-    if (!cirrusBaked) {
-      const pixels = cloudWorkerResults?.cirrus ?? (tick ? await bakeCloudPixelsSliced('cirrus', tick) : null);
-      // (the synchronous install may have run while the slices waited: keep its deck)
-      if (!cirrusBaked) {
-        cirrusBaked = true;
-        swapCloudTexture(cloudsFar, makeCirrusTexture(pixels));
-      }
-      if (tick) await tick();
-    }
-    if (!cumulusBaked) {
-      const pixels = cloudWorkerResults?.cumulus ?? (tick ? await bakeCloudPixelsSliced('cumulus', tick) : null);
-      if (!cumulusBaked) {
-        cumulusBaked = true;
-        swapCloudTexture(clouds, makeCloudTexture(pixels));
-      }
-      if (tick) await tick();
-    }
-    if (cirrusBaked && cumulusBaked) cloudWorkerResults = null;
-  };
-  const cloudsFar = mkCloudDeck(
-    lazyCloudTex(), CIRRUS_ALT, CIRRUS_UV_METERS, CLOUD_LAYER2_OPACITY,
-    CIRRUS_DOME_RADIUS, CIRRUS_HAZE_K, [0.31, 0.77], 'cloudLayerFar',
-    // cirrus rides perpendicular to the sun rotation — its -v axis is NOT
-    // sunward, so the mass-shading term stays subtle there
-    0.10,
-    // the thin veil tears softly; the cumulus deck (default 0.6) erodes harder
-    0.35,
-  );
-  cloudsFar.renderOrder = -3;
-  // NOTE: the cirrus deck rides PERPENDICULAR to the sun-aligned cumulus
-  // rotation (applied in updateCloudDecks): with both decks sun-aligned, the
-  // sheared cirrus filaments ran along the battle cameras' view axis and
-  // foreshortened into VERTICAL WHITE STREAKS through the zenith (the
-  // "stretched billboard artifact" read). Cross-wind cirrus is also the
-  // meteorologically common case.
-  const clouds = mkCloudDeck(
-    lazyCloudTex(), CLOUD_ALT, CLOUD_UV_METERS, 1.0,
-    CLOUD_DOME_RADIUS, CLOUD_HAZE_K, [0, 0], 'cloudLayer', 0.30,
-  );
-  clouds.renderOrder = -2;
 
   // the fog colour: the atmosphere summary's anti-solar horizon band under the same luminance ceiling as the
   // legacy probe (HORIZON_LUM_CAP), or the legacy probe itself
@@ -2024,73 +1346,27 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
   if (refreshAtmosphere()) horizonColor.copy(capColorLuminance(atmosphereLuts!.summary.horizon.clone(), HORIZON_LUM_CAP));
   else horizonColor.copy(sampleHorizonColor(renderer, sunDir, preset));
 
-  /** Sync deck uniforms to the current preset + horizon sample. */
-  const updateCloudDecks = (): void => {
-    const cloudTint = new THREE.Color(preset.cloudTintHex);
-    const rot = cloudSunRot(sunDir);
-    const haze = horizonColor.clone().lerp(new THREE.Color(preset.fogTintHex), preset.fogMix);
-    for (const deck of [clouds, cloudsFar]) {
-      const u = deck.material.uniforms;
-      u.uTint.value.copy(cloudTint);
-      // cirrus rides perpendicular to the sun-aligned cumulus (see the
-      // quarter-turn note at deck construction)
-      if (deck === cloudsFar) u.uRot.value.set(-rot[1], rot[0]);
-      else u.uRot.value.set(rot[0], rot[1]);
-      u.uHaze.value.copy(haze);
-    }
-    // r3 overcast: per-map stratus altitude / slant-haze / mass scale on the
-    // low (cumulus) deck — see the cloudAltM note in DEFAULT_PRESET. AUTO
-    // (null) drops OVERCAST presets to a broken-stratus deck: winter's
-    // establishing cameras only see the 2-12 deg elevation band, where the
-    // 620 m fair-weather deck is 6-7 km of slant range out and fully hazed —
-    // the r3 "completely featureless warm-grey sky" read.
-    {
-      const overcast = preset.cloudOpacity >= 0.95 && preset.cloudOpacity2 >= 0.9
-        && preset.turbidity >= 7;
-      const u = clouds.material.uniforms;
-      u.uAlt.value = preset.cloudAltM ?? (overcast ? 340 : CLOUD_ALT);
-      u.uHazeK.value = preset.cloudHazeK ?? (overcast ? 0.00015 : CLOUD_HAZE_K);
-      u.uScale.value = preset.cloudUvM ?? (overcast ? 2400 : CLOUD_UV_METERS);
-      // r5: publish the cloud-shadow depth for post.ts's aerial pass (see
-      // DEFAULT_PRESET.cloudShadowAmp) — overcast maps get patchiness, not
-      // crisp cloud shadows.
-      scene.userData.cloudShadeAmp = preset.cloudShadowAmp ?? (overcast ? 0.10 : 0.22);
-    }
-    clouds.material.uniforms.uOpacity.value = preset.cloudOpacity;
-    clouds.visible = preset.cloudOpacity > 0.01;
-    // round 68: the volumetric layer takes the low deck's place (the cirrus veil stays); it owns the ground's
-    // cloud shadows where it casts them, so the aerial pass's screen-space patchiness turns off there
-    if (volumetricClouds) {
-      // (Ultra Low, 2026-10-13: the quality preset's volumetricClouds false keeps the baked decks — the phone sky)
-      const layerPreset = atmosphereState.active && preset.cloudOpacity > 0.01 && getPreset().volumetricClouds !== false
-        ? deriveCloudLayerPreset(preset) : null;
-      volumetricClouds.setPreset(layerPreset);
-      if (volumetricClouds.active) {
-        clouds.visible = false;
-        if (volumetricClouds.currentPreset?.shadow) scene.userData.cloudShadeAmp = 0;
-      } else {
-        volumetricClouds.dome.visible = false;
-      }
-    }
-    cloudsFar.material.uniforms.uOpacity.value = preset.cloudOpacity2;
-    // round 71: the volumetric layer draws its own cirrus sheet, so the baked veil hides while the layer shows
-    // (its sheared filaments crossed the layer's streaks as a lattice)
-    cloudsFar.visible = preset.cloudOpacity2 > 0.01 && !(volumetricClouds?.active ?? false);
-    // Per-map deck decorrelation (terrain_environment r1): with a fixed
-    // uOff the SAME cumulus mass recurred at the SAME screen azimuth on
-    // every map ("tall blurry vertical wisp top-center across maps").
-    // Derive a stable pseudo-random UV offset from the preset's sun angles
-    // (unique per map) so each map opens under a different stretch of deck.
-    const h1 = Math.sin(preset.sunAzimuthDeg * 12.9898 + preset.sunElevationDeg * 78.233) * 43758.5453;
-    const h2 = Math.sin(preset.sunAzimuthDeg * 39.4185 + preset.sunElevationDeg * 11.135) * 24634.6345;
-    const ox = h1 - Math.floor(h1);
-    const oz = h2 - Math.floor(h2);
-    clouds.material.uniforms.uOff.value.set(ox, oz);
-    cloudsFar.material.uniforms.uOff.value.set(0.31 + ox * 0.5, 0.77 + oz * 0.5);
+  /** Hand the photographed sky the preset: its photo of the hour, the drift along the scene's wind, the ground's shade. */
+  const showPhotoSky = (): void => {
+    const scape = preset.cloudscape, row = scape?.regime ? CLOUDSCAPE_REGIMES[scape.regime] : null;
+    const night = Math.min(1, Math.max(0, sky.material.uniforms.uNight.value as number));
+    // the clouds' shadows on the ground: whole under fair weather, by its gaps under a deck, none by night nor where the map
+    // authors none; the light model already dims the sun of what they leave out (lightModelCore.ts resolveDeckClosure)
+    const shade = !atmosphereState.active || night > 0.5 || preset.cloudShadowAmp === 0 ? 0 : deck.overcast > 0 ? 1 - deck.closure : 1;
+    const drift = skyCloudDrift(preset);
+    photoSky.show({
+      id: photoSkyFor(preset), night, shade, windDeg: drift.deg, windMs: drift.ms,
+      baseM: scape?.baseM ?? row?.baseM ?? preset.cloudAltM ?? 1400,
+    });
+    // the phone's dome: the photo's horizon at the sampled horizon's level (the sample carries the dome's intensity), never
+    // under the evening fog's: the phone's camera has a fixed exposure, and the model's sunset away from the sun is near black
+    const horizon = 0.2126 * horizonColor.r + 0.7152 * horizonColor.g + 0.0722 * horizonColor.b;
+    sky.material.uniforms.uPhotoLevel.value = Math.min(HORIZON_LUM_CAP, Math.max(PHONE_PHOTO_LEVEL_MIN, horizon / Math.max(preset.skyIntensity, 1e-3)));
+    syncSkyView();
+    // the aerial pass's screen-space patchiness stands in only where no cloud casts a real shadow
+    scene.userData.cloudShadeAmp = shade > 0 && photoSkyFor(preset) !== null ? 0 : preset.cloudShadowAmp ?? (deck.overcast > 0 ? 0.10 : 0.22);
   };
-  updateCloudDecks();
-  // Ultra Low (2026-10-13): a quality change swaps the marched layer and the baked decks live
-  onPresetChange(updateCloudDecks);
+  showPhotoSky();
 
   let pmrem: THREE.PMREMGenerator | null = null;
   /**
@@ -2128,7 +1404,9 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     }
     return pmrem;
   };
-  const bakeProceduralEnvironment = (): THREE.WebGLRenderTarget => {
+  // the environment is the model's sky, never the photo's: the light a map was tuned under does not turn on its clouds
+  const bakeProceduralEnvironment = (): THREE.WebGLRenderTarget => photoSky.without(bakeModelEnvironment);
+  const bakeModelEnvironment = (): THREE.WebGLRenderTarget => {
     if (atmosphereBake) return atmosphereBake();
     const envScene = new THREE.Scene();
     const envSky = new Sky();
@@ -2189,15 +1467,14 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
   const rig: SkyRig = {
     sunDir,
 
-    /**
-     * LOADING PERF (boot r9): finish the deferred cloud-deck sprite bakes
-     * (idempotent, ~330 ms once). applyPreset runs it on every map re-key;
-     * main.ts runs it on first world activation and from post-ready idle.
-     */
-    ensureCloudTextures,
-    ensureCloudTexturesChunked,
-    ensureCloudDecksChunked,
-    volumetricClouds,
+    photoSky,
+    onPhotoLanded: null,
+    loadPhoto(p: Partial<SkyPreset> | null | undefined, waitMs?: number): Promise<void> {
+      return photoSky.load(photoSkyFor({ ...DEFAULT_PRESET, ...(p || {}) }), waitMs);
+    },
+    photoReady(): Promise<void> {
+      return photoSky.ready();
+    },
 
     /**
      * Bake the procedural sky into a PMREM environment map and install it as
@@ -2344,10 +1621,6 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
       p: Partial<SkyPreset> | null | undefined,
       targetScene: THREE.Scene,
     ): void {
-      // deferred boot bake — decks must be real now; (2026-10-26) unless their chunked install is under way: a worker
-      // past its deadline left it baking in slices, and its caller (the boot's post stage, a world's activation) awaits
-      // it before any frame shows the decks
-      if (!decksInstall) ensureCloudTextures();
       preset = { ...DEFAULT_PRESET, ...(p || {}) };
       sunDir.setFromSphericalCoords(
         1,
@@ -2359,7 +1632,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
       if (refreshAtmosphere()) horizonColor.copy(capColorLuminance(atmosphereLuts!.summary.horizon.clone(), HORIZON_LUM_CAP));
       else horizonColor.copy(sampleHorizonColor(renderer, sunDir, preset));
       atmosphereKeySuffix = environmentKeySuffix();
-      updateCloudDecks(); // tint/opacity/sun-rotation/haze follow the preset
+      showPhotoSky();
       scene.userData.postExposure = preset.postExposure; // post.ts grade trim
       scene.userData.surfaceWind = skySurfaceWind(preset); // (281) the one ground wind, the trees': fx/worldWind.ts
       scene.userData.skyEarthDisc = preset.earth > 0.5;
@@ -2373,7 +1646,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
 
     /**
      * Re-target the whole atmosphere to a map's sky preset (map switch):
-     * sun direction + dome uniforms + cloud opacity/tint + horizon resample +
+     * sun direction + dome uniforms + the photographed sky + horizon resample +
      * environment rebake + fog rebuild. `sunDir` is mutated IN PLACE so
      * lighting rigs holding the reference stay correct.
      * @param {?object} p partial preset (fields of DEFAULT_PRESET)

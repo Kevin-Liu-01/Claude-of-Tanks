@@ -46,8 +46,8 @@ for (const name of levels) {
   assert.equal(/(\d)× edge smoothing/.exec(note)?.[1] ?? '0', String(p.msaaSamples), `${name}: edge smoothing ${p.msaaSamples}`);
   assert.equal(/no bloom/.test(note), p.bloom === false, `${name}: bloom`);
   assert.equal(/simplest ground shading/.test(note), p.terrainLite === true, `${name}: the light terrain splat`);
-  // the phones never draw the marched clouds; on desktop, flat clouds are Ultra Low's
-  assert.equal(/flat clouds/.test(note), !phone && p.volumetricClouds === false, `${name}: clouds`);
+  // every phone loads the half-size sky; on desktop it is Ultra Low's
+  assert.equal(/half-size sky/.test(note), !phone && p.skyHalf === true, `${name}: clouds`);
   if (!phone) {
     assert.equal(/every light effect/.test(note), p.contactShadows === true, `${name}: the light effects`);
     assert.equal(/no light effects/.test(note), !p.contactShadows && !p.terrainLite, `${name}: no light effects said where off`);

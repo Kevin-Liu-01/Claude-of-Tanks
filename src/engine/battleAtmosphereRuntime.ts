@@ -17,6 +17,8 @@ export const BATTLE_WEATHER_BIOMES = Object.freeze({
 } satisfies Record<MapId, BattleWeatherBiome>);
 
 export interface BattleAtmosphereRuntimeOptions {
+  /** (288) Load the photographed sky a preset shows, ahead of its applyPreset. Bounded; never rejects. */
+  loadPhoto?(preset: MapSkyConfig): Promise<void>;
   /** Root owns sky, CSM/hemi and post fog baseline as one covered transaction. */
   applyPreset(preset: MapSkyConfig): void;
   getAuthoredPreset(): MapSkyConfig;
@@ -38,6 +40,8 @@ export interface BattleAtmosphereRuntimeOptions {
 
 export interface BattleAtmosphereRuntime {
   readonly weather: BattleWeather | null;
+  /** (288) Load the photo the same prepare will show. `authored`: the map's sky before its world stands. */
+  loadPhoto(seed: number | undefined, mapId: string, times?: readonly BattleTimeOfDay[] | boolean, authored?: MapSkyConfig): Promise<void>;
   prepare(seed: number | undefined, mapId: string, times?: readonly BattleTimeOfDay[] | boolean): void;
   reset(): void;
   dispose(): void;
@@ -55,7 +59,7 @@ function weatherPreset(authored: MapSkyConfig, weather: BattleWeather | null): M
     Object.assign(preset, {
       sunElevationDeg: 7, skyIntensity: .72, sunIntensity: 2.8,
       sunColorHex: 0xffbf80, hemiIntensity: .58, fillIntensity: .38, envIntensity: .8,
-      cloudTintHex: 0xeab492, fogTintHex: 0xba8c83, fogMix: .38,
+      fogTintHex: 0xba8c83, fogMix: .38,
     });
   }
   if (weather.timeOfDay === 'night') {
@@ -67,7 +71,7 @@ function weatherPreset(authored: MapSkyConfig, weather: BattleWeather | null): M
       // environment (0.85 -> 1.0) and a slightly lifted night sky; still clearly night.
       skyIntensity: .08, sunElevationDeg: 24, sunIntensity: .60,
       sunColorHex: 0xafc3ec, hemiIntensity: .60, fillIntensity: .30, envIntensity: 1.0,
-      cloudTintHex: 0x3a4d68, fogTintHex: 0x3a4b62, fogMix: .66,
+      fogTintHex: 0x3a4b62, fogMix: .66,
     });
   }
   return preset;
@@ -157,7 +161,8 @@ export function createBattleAtmosphereRuntime(options: BattleAtmosphereRuntimeOp
     horizonColors.clear();
   }
 
-  function prepare(seed: number | undefined, mapId: string, times: readonly BattleTimeOfDay[] | boolean = BATTLE_TIMES): void {
+  /** The battle's hour and whether it runs under the galaxy dome. */
+  function selectSky(seed: number | undefined, mapId: string, times: readonly BattleTimeOfDay[] | boolean): { mapId: MapId; mars: boolean; next: BattleWeather | null } {
     if (disposed) throw new Error('Battle atmosphere is disposed');
     if (!isMapId(mapId)) throw new RangeError('Battle weather requires a catalog map id');
     const mars = options.getGameMode?.() === 'mars' || mapId === 'mars' || mapId === 'moon';
@@ -165,18 +170,31 @@ export function createBattleAtmosphereRuntime(options: BattleAtmosphereRuntimeOp
       typeof times === 'boolean' ? (times ? BATTLE_TIMES : ['day']) : times);
     // Space has an authored cold daylight key under the galaxy dome; terrestrial
     // random night must not dim it or enable a second, conflicting lighting plan.
-    const next = mars && selected ? { ...selected, timeOfDay: 'day' as const } : selected;
+    return { mapId, mars, next: mars && selected ? { ...selected, timeOfDay: 'day' as const } : selected };
+  }
+  /** The sky it applies: the Moon's own, the Mars dome, or the map's under the hour. */
+  function skyOf(mapId: MapId, mars: boolean, next: BattleWeather | null, sky: MapSkyConfig): MapSkyConfig {
+    // (281 follow-up) the Mars sky keeps the map's scene wind: its smoke and dust take the ground wind the sky publishes
+    return mapId === 'moon' ? sky : mars ? { ...MARS_SKY_PRESET, ...(sky.sceneWind ? { sceneWind: sky.sceneWind } : {}) } : weatherPreset(sky, next);
+  }
+
+  async function loadPhoto(seed: number | undefined, map: string, times: readonly BattleTimeOfDay[] | boolean = BATTLE_TIMES,
+    sky: MapSkyConfig = options.getAuthoredPreset()): Promise<void> {
+    const { mapId, mars, next } = selectSky(seed, map, times);
+    await options.loadPhoto?.(skyOf(mapId, mars, next, sky));
+  }
+
+  function prepare(seed: number | undefined, map: string, times: readonly BattleTimeOfDay[] | boolean = BATTLE_TIMES): void {
+    const { mapId, mars, next } = selectSky(seed, map, times);
     const root = options.getWorldRoot?.() ?? null;
     if (preparedMap === mapId && preparedSeed === next?.seed && preparedRoot === root && preparedMars === mars
       && currentWeather?.timeOfDay === next?.timeOfDay) {
       return;
     }
     const nextAuthored = { ...options.getAuthoredPreset() };
-    // (the nightsky lane) the far panoramas keep the map's day sky, while it still shows, as their relight's reference;
-    // (281 follow-up) the Mars sky keeps the map's scene wind: its smoke and dust take the ground wind the sky publishes
+    // (the nightsky lane) the far panoramas keep the map's day sky, while it still shows, as their relight's reference
     noteHorizonDaySky(root);
-    options.applyPreset(mapId === 'moon' ? nextAuthored
-      : mars ? { ...MARS_SKY_PRESET, ...(nextAuthored.sceneWind ? { sceneWind: nextAuthored.sceneWind } : {}) } : weatherPreset(nextAuthored, next));
+    options.applyPreset(skyOf(mapId, mars, next, nextAuthored));
     // 2026-09-14: night .34 (was .24, night readability lifted with the moon); 2026-10-01: × the light's own share
     const light = options.getLightReadability?.() ?? 1;
     setVehicleReadabilityScale((next?.timeOfDay === 'night' ? .34 : 1) * (Number.isFinite(light) ? Math.min(1, Math.max(0, light)) : 1));
@@ -207,5 +225,5 @@ export function createBattleAtmosphereRuntime(options: BattleAtmosphereRuntimeOp
     disposed = true;
     reset();
   }
-  return { get weather() { return currentWeather; }, prepare, reset, dispose };
+  return { get weather() { return currentWeather; }, loadPhoto, prepare, reset, dispose };
 }

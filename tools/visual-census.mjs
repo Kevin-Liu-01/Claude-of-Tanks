@@ -4,10 +4,10 @@
 // views — the game's own establishing shot, chase, bird, sky west, sky south, a terrain close-up and a tree close-up
 // (tools/visual-census-views.mjs) — through the game's deterministic shot controls (__SHOTS.set stages the map: world,
 // sourced textures, pinned roster, frozen effects and wind), waiting for the capture readiness gates before every
-// frame: sourced-texture receipt, terrain lookahead drained, grass work drained, tree impostors baked, the volumetric
-// cloud history settled with its wind drift zeroed. Before any view a map passes the cloudscape gate: its volumetric
-// layer must draw the map's authored cloudscape regime, else a throwaway warm-up map is staged and then the map again
-// (cloudscapeVerdict; the verdict, the wait and any warm-up are in the map's stage record). Metrics per frame (tools/visual-census-metrics.mjs), contact
+// frame: sourced-texture receipt, terrain lookahead drained, grass work drained, tree impostors baked, the
+// sky held at one instant of its drift (sky-hold.mjs). Before any view a map passes the sky gate: the map's own
+// photographed sky is on the dome, else a throwaway warm-up map is staged and then the map again (skyVerdict; the verdict,
+// the wait and any warm-up are in the map's stage record). Metrics per frame (tools/visual-census-metrics.mjs), contact
 // sheets, the index and an A/B compare come from tools/visual-census-report.mjs.
 //
 //   npm run build
@@ -48,6 +48,8 @@ import {
 import { buildSheets, censusViewsOf, compareCensus, loadCensus, measureCensus, openCensus, saveCensus, writeIndex } from './visual-census-report.mjs';
 import { CENSUS_MAP_POSES } from './visual-census-map-poses.mjs';
 import { BOOT_LOADED_EXPRESSION } from './game-readiness.mjs';
+import { HOLD_SKY_SCRIPT } from './sky-hold.mjs';
+import { MAP_PHOTO_SKIES } from '../src/world/mapPhotoSkies.ts';
 
 const TOOL = 'visual-census';
 const PORT_SPAN = 20;
@@ -207,24 +209,21 @@ export function pickCaptureMaps(registered, census, { maps = null, batch = null 
   return ids;
 }
 
-// ---------------------------------------------------------------------------------------------- cloudscape gate
+// ---------------------------------------------------------------------------------------------- the sky gate
 
-/** How long a staged map may take to show its own cloudscape before the warm-up fallback, and after it (ms). */
-export const CLOUDSCAPE_WAIT_MS = 15000;
+/** How long a staged map may take to show its own sky before the warm-up fallback, and after it (ms). */
+export const SKY_WAIT_MS = 15000;
 
 /**
- * The cloudscape gate's verdict on a staged map's sky (pageCloudscapeState): the volumetric layer must draw the map's
- * authored cloudscape regime, not the deck derivation it falls back on while the lazy cloudscape module is not loaded.
- * - 'none': no volumetric layer (another tier), or the map authors no cloudscape: the deck derivation is the map's own;
- * - 'decks': the layer has no preset (the atmosphere is not showing, or no cloud cover): the baked decks show;
- * - 'ready': the layer's regime is the authored one;
- * - 'legacy': it is another (the 2026-10-03 race: the boot map, staged first, kept the 'scattered' derivation its sky
- *   took before the module loaded, because staging the map the world already shows applies no sky).
+ * The gate's verdict on a staged map's sky (pageSkyState): the dome must show the map's own photograph (mapPhotoSkies.ts),
+ * not the clear sky before it lands nor the boot map's.
+ * - 'none': no photographed sky (a harness without the rig), or the map has none (Mars and the Moon);
+ * - 'ready': the photograph on the dome is the map's;
+ * - 'late': it is not (yet).
  */
-export function cloudscapeVerdict(state) {
+export function skyVerdict(state) {
   if (!state?.layer || !state.authored) return 'none';
-  if (!state.regime) return 'decks';
-  return state.regime === state.authored ? 'ready' : 'legacy';
+  return state.photo === state.authored ? 'ready' : 'late';
 }
 
 /** The shot view that stages a map ('battlefield' is Verdant's). */
@@ -233,7 +232,7 @@ export function censusShotView(mapId) {
 }
 
 /** The throwaway warm-up map of the gate's fallback: the first battlefield of the build's shot views that is not the
- * map itself (staging it, then the map, re-applies the map's sky with the cloudscape module loaded). */
+ * map itself (staging it, then the map, applies the map's sky afresh). */
 export function censusWarmupMap(shotViews, mapId) {
   for (const view of shotViews) {
     const id = view === 'battlefield' ? 'verdant' : view.startsWith('battlefield_') ? view.slice('battlefield_'.length) : null;
@@ -352,26 +351,10 @@ function pageGrassReady() {
   return s.pendingVisible === 0 && !s.carpet.pending;
 }
 
-/** The staged map's authored cloudscape regime and the regime the volumetric layer draws (cloudscapeVerdict). */
-function pageCloudscapeState() {
-  const D = window.__DEBUG, config = D.world?.config ?? {}, vc = D.scene.userData.volumetricClouds;
-  return {
-    mapId: D.world?.mapId ?? null, layer: !!vc,
-    authored: config.clouds?.regime ?? config.sky?.cloudscape?.regime ?? null,
-    regime: vc?.currentPreset?.regime ?? null,
-  };
-}
-
-function pageSettleClouds() {
-  const D = window.__DEBUG, vc = D.scene.userData.volumetricClouds;
-  if (!vc) return { present: false };
-  const ran = vc.settleForCapture(D.camera);
-  return { present: true, ran, remaining: vc.captureFramesRemaining };
-}
-
-function pageCloudsReady() {
-  const vc = window.__DEBUG.scene.userData.volumetricClouds;
-  return !vc || vc.captureFramesRemaining === 0;
+/** The staged map and the photograph on the dome (skyVerdict). */
+function pageSkyState() {
+  const D = window.__DEBUG, sky = D.scene.userData.photoSky;
+  return { mapId: D.world?.mapId ?? null, layer: !!sky, photo: sky?.current ?? null };
 }
 
 function pageFrames(count) {
@@ -384,7 +367,7 @@ function pageFrames(count) {
 
 function pageCaptureState() {
   const D = window.__DEBUG, cam = D.camera, V = cam.position.constructor, canvas = D.renderer.domElement, ds = canvas.dataset;
-  const hf = D.world.heightField, vc = D.scene.userData.volumetricClouds, csm = D.lighting.csm, sun = csm?.lights?.[0];
+  const hf = D.world.heightField, photo = D.scene.userData.photoSky, csm = D.lighting.csm, sun = csm?.lights?.[0];
   const g = D.world.getGrassWorkState?.(), weather = D.battleAtmosphere?.current?.weather ?? D.battleAtmosphere?.weather ?? null;
   return {
     camera: { position: cam.position.toArray(), quaternion: cam.quaternion.toArray(), forward: cam.getWorldDirection(new V()).toArray(),
@@ -394,14 +377,14 @@ function pageCaptureState() {
     lighting: { sunIntensity: sun?.intensity ?? null, sunColor: sun?.color?.getHexString?.() ?? null,
       sunDirection: csm?.lightDirection?.toArray?.() ?? null, hemi: D.lighting.hemi?.intensity ?? null,
       exposure: D.scene.userData.postExposure ?? null, fogDensity: D.scene.fog?.density ?? null, timeOfDay: weather?.timeOfDay ?? 'authored' },
-    clouds: vc ? { active: vc.active ?? null, framesShown: vc.framesShown ?? null, cuts: vc.cuts ?? null, remaining: vc.captureFramesRemaining } : null,
+    sky: photo ? { photo: photo.current, held: photo.frozen, shade: !!photo.cloudShade } : null,
     grass: g ? { pendingVisible: g.pendingVisible, carpetPending: !!g.carpet?.pending } : null,
     world: { mapId: D.world.mapId, phase: D.game.phase, shotMode: D.shotMode },
   };
 }
 
 /**
- * The page script that poses one view (null pose = keep the staged shot), zeroes the cloud drift and resets its history.
+ * The page script that poses one view (null pose = keep the staged shot), holds the sky (sky-hold.mjs).
  * Table / hull / sky / terrain / tree poses resolve their heights over the clamped ground here; a border-set pose is
  * absolute (resolved Node-side from the sampled ground, tools/visual-census-views.mjs borderPose) and set as it is.
  */
@@ -416,18 +399,11 @@ function poseScript(pose) {
     const D = window.__DEBUG, hf = D.world.heightField, V = D.camera.position.constructor;
     let resolved = null;
     ${posing}
-    const vc = D.scene.userData.volumetricClouds, clouds = { present: !!vc, zeroed: [], reset: false };
-    if (vc) {
-      for (const key of ['weatherShift', 'noiseShift', 'cirrusShift']) {
-        const v = vc[key];
-        if (v && typeof v.set === 'function') { if (v.isVector3) v.set(0, 0, 0); else v.set(0, 0); clouds.zeroed.push(key); }
-      }
-      if (typeof vc.resetHistory === 'function') { vc.resetHistory(); clouds.reset = true; }
-    }
+    ${HOLD_SKY_SCRIPT};
     D.world.update(0, D.camera.position, D.camera.getWorldDirection(new V()), null);
     D.lighting.updateFrustums();
     D.lighting.update(true);
-    return { resolved, clouds };
+    return { resolved };
   })()`;
 }
 
@@ -462,14 +438,15 @@ async function pageAlive(page) {
 
 // ---------------------------------------------------------------------------------------------- one map
 
-/** Poll the staged map's cloudscape until the gate passes or CLOUDSCAPE_WAIT_MS runs out; the last state and verdict. */
-async function awaitCloudscape(page) {
-  const started = Date.now();
-  let state = await page.evaluate(pageCloudscapeState), verdict = cloudscapeVerdict(state);
-  while (verdict === 'legacy' && Date.now() - started < CLOUDSCAPE_WAIT_MS) {
+/** Poll the staged map's sky until the gate passes or SKY_WAIT_MS runs out; the last state and verdict. */
+async function awaitSky(page, mapId) {
+  const started = Date.now(), authored = MAP_PHOTO_SKIES[mapId]?.day ?? null;
+  const read = async () => ({ ...(await page.evaluate(pageSkyState)), authored });
+  let state = await read(), verdict = skyVerdict(state);
+  while (verdict === 'late' && Date.now() - started < SKY_WAIT_MS) {
     await sleep(250);
-    state = await page.evaluate(pageCloudscapeState);
-    verdict = cloudscapeVerdict(state);
+    state = await read();
+    verdict = skyVerdict(state);
   }
   return { ...state, verdict, waitedMs: Date.now() - started };
 }
@@ -481,22 +458,20 @@ async function stageMap(page, mapId, env, timeoutMs) {
   const setShot = (id) => within(page.evaluate((name) => window.__SHOTS.set(name), censusShotView(id)), timeoutMs,
     `__SHOTS.set(${censusShotView(id)})`);
   await setShot(mapId);
-  // the cloudscape gate, before any view: the map's sky must carry its own cloudscape, not the boot's deck derivation;
-  // when it does not, stage a throwaway warm-up map and then this one, which applies this map's sky afresh
-  let cloudscape = await awaitCloudscape(page);
-  if (cloudscape.verdict === 'legacy') {
-    const warmup = censusWarmupMap(env.shotViews, mapId), first = cloudscape;
-    console.log(`[${TOOL}] ${stamp()} ${mapId}: the cloud layer draws '${first.regime}', not the authored '${first.authored}' `
-      + `cloudscape; warming up on ${warmup}`);
+  // the sky gate, before any view: the dome must show the map's own photograph; when it does not, stage a throwaway
+  // warm-up map and then this one, which applies this map's sky afresh
+  let sky = await awaitSky(page, mapId);
+  if (sky.verdict === 'late') {
+    const warmup = censusWarmupMap(env.shotViews, mapId), first = sky;
+    console.log(`[${TOOL}] ${stamp()} ${mapId}: the dome shows '${first.photo}', not the map's '${first.authored}'; warming up on ${warmup}`);
     await setShot(warmup);
     await setShot(mapId);
-    cloudscape = { ...(await awaitCloudscape(page)), warmup, before: { regime: first.regime, waitedMs: first.waitedMs } };
-    if (cloudscape.verdict === 'legacy') {
-      throw new Error(`${mapId}: the cloud layer draws '${cloudscape.regime}', not the authored '${cloudscape.authored}' `
-        + `cloudscape, even after a warm-up on ${warmup}`);
+    sky = { ...(await awaitSky(page, mapId)), warmup, before: { photo: first.photo, waitedMs: first.waitedMs } };
+    if (sky.verdict === 'late') {
+      throw new Error(`${mapId}: the dome shows '${sky.photo}', not the map's '${sky.authored}', even after a warm-up on ${warmup}`);
     }
   }
-  if (cloudscape.mapId !== mapId) throw new Error(`staged ${cloudscape.mapId} for the cloudscape gate, expected ${mapId}`);
+  if (sky.mapId !== mapId) throw new Error(`staged ${sky.mapId} for the sky gate, expected ${mapId}`);
   const readiness = await page.evaluate(settleMapTextures, { mapId, timeoutMs: 180000 });
   await page.evaluate(() => window.__DEBUG.post.pinDynScale(1));
   const state = await page.evaluate(pageStageState);
@@ -504,7 +479,7 @@ async function stageMap(page, mapId, env, timeoutMs) {
   if (state.preset !== 'high') throw new Error(`preset ${state.preset}, expected high`);
   if (!state.player) throw new Error('the shot recipe staged no player hull');
   return { shotView, ms: Date.now() - started, readiness: { evidence: readiness.evidence, targets: readiness.results?.length ?? null },
-    cloudscape, ...state };
+    sky, ...state };
 }
 
 /** Node-side poses of every view from the page's layout data (one heights round trip for the site searches). */
@@ -559,10 +534,7 @@ async function shootView(page, out, mapId, view, plan, settleMs, overlay = null)
   lap('grassMs');
   const impostors = await page.evaluate(() => { try { return window.__DEBUG.world.warmImpostors?.() ?? null; } catch (e) { return String(e).slice(0, 120); } });
   await page.evaluate(pageFrames, 2);
-  const clouds = await page.evaluate(pageSettleClouds);
-  await page.waitForFunction(pageCloudsReady, { timeout: 120000, polling: 250 });
-  lap('cloudsMs');
-  await page.evaluate(pageFrames, 6);
+  await page.evaluate(pageFrames, 24); // the shade map refreshes every fourth frame, the temporal AA over a few more
   await sleep(settleMs);
   lap('settleMs');
   const state = await page.evaluate(pageCaptureState);
@@ -581,7 +553,7 @@ async function shootView(page, out, mapId, view, plan, settleMs, overlay = null)
     overlaid = { file, at, radius: overlay.radius, records };
     lap('overlayMs');
   }
-  return { file: rel, pose: posed.resolved, cloudsReset: posed.clouds, terrainSettle: terrain, impostors, cloudSettle: clouds, state, timings: t,
+  return { file: rel, pose: posed.resolved, terrainSettle: terrain, impostors, state, timings: t,
     ...(overlaid ? { overlay: overlaid } : {}) };
 }
 

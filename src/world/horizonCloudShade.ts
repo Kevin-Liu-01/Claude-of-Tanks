@@ -1,12 +1,10 @@
-// src/world/horizonCloudShade.ts — round 72 (2026-09-25): the volumetric layer's cloud shadows on the ranges.
+// src/world/horizonCloudShade.ts — the clouds' shadows on the ranges.
 //
-// The ring's vista is unlit and stands beyond the cascades, so it takes the clouds' shadows by its own lookup. Round 72
-// read the layer's two weather fields here (the gobos' field, re-cut per fragment); since 2026-10-03 every lit material
-// reads one undithered shade map the layer renders at the cloud base around the camera (engine/cloudShadeMap.ts), and
-// the vista samples that same map: one path, so the ranges' cloud shadows are the battlefield's (the cumulus fields,
-// the front's clear radius and the cut included) and the vista spends one sampler where it spent two. The fragment
-// projects the ring point up the sun's ray to the cloud base and takes the map's share of the sun there, faded at the
-// square's edge and under a grazing sun; off whenever the layer publishes no map (no shadow regime, the layer off).
+// The ring's vista is unlit and stands beyond the cascades, so it takes the clouds' shadows by its own lookup: the one
+// undithered shade map every lit material reads (engine/cloudShadeMap.ts), which the photographed sky renders at the
+// cloud base (engine/photoSky.ts), so the ranges' cloud shadows are the battlefield's. The fragment projects the ring
+// point up the sun's ray to the cloud base and takes the map's share of the sun there, faded at the square's edge and
+// under a grazing sun; off whenever the sky publishes no map (a closed deck, a night, no photo).
 import type * as THREE from 'three';
 
 export const HORIZON_CLOUD_SHADE_UNIFORM_DECLARATIONS = /* glsl */`
@@ -26,14 +24,14 @@ export const HORIZON_CLOUD_SHADE_FRAGMENT = /* glsl */`
   }
 `;
 
-/** The shared cloud-shade uniforms the layer publishes (engine/cloudShadeMap.ts CloudShadeUniforms). */
+/** The shared cloud-shade uniforms the photographed sky publishes (engine/cloudShadeMap.ts CloudShadeUniforms). */
 interface SharedCloudShade {
   tCotCloudShade: THREE.IUniform;
   uCotCloudShade: THREE.IUniform<{ w: number }>;
   uCotCloudSun: THREE.IUniform<{ w: number }>;
 }
 
-/** What the binder reads of the layer: its activity and the shade map it publishes (null where it publishes none). */
+/** What the binder reads of the photographed sky: its activity and the shade map it publishes (null where it publishes none). */
 export interface HorizonCloudShadeSource {
   active: boolean;
   cloudShade?: SharedCloudShade | null;
@@ -47,11 +45,11 @@ export function createHorizonCloudShadeUniforms(): Record<string, THREE.IUniform
 }
 
 /**
- * Per frame (the ring's onBeforeRender): point the ring's uniforms at the layer's shade map. The map and its square
- * are bound by reference (the layer refreshes them in place), the base copied; returns whether the shade is on.
+ * Per frame (the ring's onBeforeRender): point the ring's uniforms at the sky's shade map. The map and its square
+ * are bound by reference (the sky refreshes them in place), the base copied; returns whether the shade is on.
  */
-export function bindHorizonCloudShade(uniforms: Record<string, THREE.IUniform>, layer: HorizonCloudShadeSource | null | undefined): boolean {
-  const shade = layer?.active ? layer.cloudShade : null;
+export function bindHorizonCloudShade(uniforms: Record<string, THREE.IUniform>, sky: HorizonCloudShadeSource | null | undefined): boolean {
+  const shade = sky?.active ? sky.cloudShade : null;
   const on = !!shade && shade.uCotCloudShade.value.w > 0.5 && !!shade.tCotCloudShade.value;
   if (!on) {
     if (uniforms.uVCShade.value !== 0) uniforms.uVCShade.value = 0;

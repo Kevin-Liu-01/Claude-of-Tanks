@@ -3,8 +3,8 @@
 //
 // Every row of the table re-derived from its sources (the ocean block's authored wind, else the ground profile's grass
 // wind, else the clouds' authored drift un-veered, else the legacy drift — the sun's azimuth + 90° — un-veered; the speed
-// the ocean's, else 0.6 of the regime's wind aloft, else 4 m/s), and every map's cloud layer — derived as the battle
-// derives it, the scene wind carried beside the cloudscape — drifting within 45° of its surface wind (the veer exactly).
+// the ocean's, else 0.6 of the regime's wind aloft, else 4 m/s), and every map's clouds — the photographed sky's drift
+// as the battle hands it over, the scene wind carried beside the cloudscape — drifting within 45° of its surface wind (the veer exactly).
 import assert from 'node:assert/strict';
 import { MAP_IDS } from './maps/mapIds.ts';
 import { getMapConfig } from './maps/index.ts';
@@ -12,11 +12,9 @@ import { resolveGroundReduxProfile } from './groundRedux.ts';
 import { SCENE_WIND, SCENE_WIND_VEER_DEG, sceneWindFor } from './sceneWind.ts';
 import { mapAuthoredSky } from './mapAuthoredSky.ts';
 import { CLOUDSCAPE_REGIMES } from '../engine/cloudscapes.ts';
-import { deriveCloudLayerPreset, loadCloudscapeLayers } from '../engine/cloudPresets.ts';
+import { skyCloudDrift } from '../engine/skyWind.ts';
 import { DEFAULT_SKY_PRESET } from '../engine/sky.ts';
-import { MARS_SKY_PRESET } from '../engine/marsAtmosphere.ts';
 
-await loadCloudscapeLayers();
 const norm = (d) => ((d % 360) + 360) % 360;
 const apart = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
 assert.ok(SCENE_WIND_VEER_DEG >= 20 && SCENE_WIND_VEER_DEG <= 30, 'the drift veers a few tens of degrees with height');
@@ -41,21 +39,14 @@ for (const id of MAP_IDS) {
   // with the sky block, world/mapAuthoredSky.ts; Mars' config sky is its preset)
   const wind = sceneWindFor(id);
   const sky = { ...DEFAULT_SKY_PRESET, ...mapAuthoredSky(cfg) };
-  const drift = norm(deriveCloudLayerPreset(sky).windDirRad * 180 / Math.PI);
+  const drift = norm(skyCloudDrift(sky).deg);
   assert.ok(apart(drift, wind.surfaceDirDeg) <= 45, `${id}: the clouds drift toward ${drift.toFixed(0)}°, within 45° of the surface wind ${wind.surfaceDirDeg}°`);
   assert.ok(apart(drift, wind.surfaceDirDeg + SCENE_WIND_VEER_DEG) < 1e-6, `${id}: the surface wind veered by ${SCENE_WIND_VEER_DEG}°`);
   // (the old fallback: a drift derived from the sun opposed the vegetation on most maps)
-  const before = norm(deriveCloudLayerPreset({ ...sky, sceneWind: null }).windDirRad * 180 / Math.PI);
+  const before = norm(skyCloudDrift({ ...sky, sceneWind: null }).deg);
   if (apart(before, wind.surfaceDirDeg) > 90) opposed++;
   // the unit vector agrees with the angle
   assert.ok(Math.abs(Math.hypot(wind.dirX, wind.dirZ) - 1) < 1e-9 && apart(norm(Math.atan2(wind.dirZ, wind.dirX) * 180 / Math.PI), wind.surfaceDirDeg) < 1e-6);
 }
-// the Mars sky does not change (the lane's rule): its authored drift is its scene wind's
-{
-  const sky = { ...DEFAULT_SKY_PRESET, ...MARS_SKY_PRESET };
-  const was = norm(deriveCloudLayerPreset(sky).windDirRad * 180 / Math.PI);
-  const now = norm(deriveCloudLayerPreset({ ...sky, sceneWind: sceneWindFor('mars') }).windDirRad * 180 / Math.PI);
-  assert.ok(apart(was, now) < 1e-6, `Mars drifts as it did (${was.toFixed(1)}°)`);
-}
 assert.ok(opposed >= 12, `the old drift opposed (over 90°) the surface wind on many maps (${opposed})`);
-console.log(`sceneWind.selftest: ${MAP_IDS.length} maps — each surface wind from its source, each cloud layer veered ${SCENE_WIND_VEER_DEG}° from it (the old drift opposed it on ${opposed}); Mars unchanged PASS`);
+console.log(`sceneWind.selftest: ${MAP_IDS.length} maps — each surface wind from its source, each sky's clouds veered ${SCENE_WIND_VEER_DEG}° from it (the old drift opposed it on ${opposed}) PASS`);

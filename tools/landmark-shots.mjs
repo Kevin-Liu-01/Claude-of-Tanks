@@ -16,8 +16,7 @@
 //             middle meets a solid within the piece's reach of its centre (the piece, not a wall at the lens);
 //   chase2  — the same on the second piece, or the first from its other side;
 //   long    — 22 m over the ground 230 m from the first piece, looking at it: the piece in its place's silhouette.
-// The clouds as building-style-shots pins them: every frame at CLOUD_TIME_S of scene time, drift held, trace and resolve
-// held, so two builds draw one sky.
+// The sky is held for every frame (sky-hold.mjs), so two builds draw one sky.
 import { launchGuardedBrowser, setBrowserGuardContext } from './browser-launch.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -27,6 +26,7 @@ import { waitForBootLoaded } from './game-readiness.mjs';
 import { isMainModule, mapProbeLaunchOptions, sleep } from './map-probe-runtime.mjs';
 import { settleMapTextures } from './map-environment-acquisition.mjs';
 import { PINNED_SCENE, configurePinnedScene } from './pinned-scene-acquisition.mjs';
+import { RELEASE_SKY_SCRIPT, holdSkyFor } from './sky-hold.mjs';
 import { censusShotView } from './visual-census.mjs';
 import { grassSettled } from './frame-budget-probe.mjs';
 import { MAP_IDS } from '../src/world/maps/mapIds.ts';
@@ -119,46 +119,11 @@ function pagePlan({ targets, buildings }) {
   return { targets: targets.map((t) => t.name), chase, chase2, long };
 }
 
-/** The scene time the clouds are drawn at, and the frames traced there before the layer is held. */
-const CLOUD_TIME_S = 0, CLOUD_FRAMES = 48;
-
-/**
- * The cloud layer pinned (page side): at CLOUD_TIME_S, a fresh trace sequence, its drift held (the frame's dt 0) while
- * CLOUD_FRAMES frames trace and resolve, then held; `release` lets it run (the settle between poses).
- */
-function pinClouds(release = false) {
-  return `(() => {
-    const vc = window.__DEBUG.scene.userData.volumetricClouds;
-    if (!vc) return true;
-    if (!vc.__pin) {
-      const live = vc.beforeSceneRender.bind(vc);
-      vc.__pin = { held: false, left: 0 };
-      vc.beforeSceneRender = (renderer, camera, dt, ...rest) => {
-        const pin = vc.__pin;
-        if (!pin.held) return live(renderer, camera, dt, ...rest);
-        live(renderer, camera, 0, ...rest);
-        if (pin.left > 0 && --pin.left === 0) vc.frozen = true;
-      };
-    }
-    vc.frozen = false;
-    if (${release}) { vc.__pin.held = false; return true; }
-    vc.setCaptureTime(${CLOUD_TIME_S}, true);
-    Object.assign(vc.__pin, { held: true, left: ${CLOUD_FRAMES} });
-    return false;
-  })()`;
-}
-
-/** The pinned layer held (its frames traced), or no layer. */
-function cloudsHeld() {
-  const vc = window.__DEBUG.scene.userData.volumetricClouds;
-  return !vc || vc.frozen === true;
-}
-
 function externalPoseScript(pose) {
   return `(() => {
     const D = window.__DEBUG, V = D.camera.position.constructor;
     D.rig.setExternalPose(new V(...${JSON.stringify(pose.cam)}), new V(...${JSON.stringify(pose.at)}), ${pose.fov});
-    ${pinClouds(true)};
+    ${RELEASE_SKY_SCRIPT};
     D.world.update(0, D.camera.position, D.camera.getWorldDirection(new V()), null);
     D.lighting.updateFrustums();
     D.lighting.update(true);
@@ -249,16 +214,10 @@ async function shootMap(entry, options, frames) {
     const resolved = await page.evaluate(externalPoseScript({ ...p, fov: name === 'long' ? 50 : 60 }));
     await sleep(900);
     const settled = await page.waitForFunction(grassSettled, { timeout: 8000, polling: 250 }).then(() => true, () => false);
-    await page.evaluate(pinClouds());
-    // (48 frames: the long view of a big town under a loaded machine draws a few a second)
-    const cloudsPinned = await page.waitForFunction(cloudsHeld, { timeout: 180_000, polling: 250 }).then(() => true, () => false);
-    if (!cloudsPinned) {
-      const left = await page.evaluate(() => window.__DEBUG.scene.userData.volumetricClouds?.__pin?.left ?? null);
-      throw new Error(`${mapId} ${name}: the cloud layer did not hold within 180 s (${left} of ${CLOUD_FRAMES} frames left)`);
-    }
+    const sky = await holdSkyFor(page, `${mapId} ${name}`);
     const file = path.join(frames, `${mapId}-${name}.png`);
     await page.screenshot({ path: file, type: 'png' });
-    receipt.poses[name] = { ...p, resolved, grassSettled: settled, clouds: { timeS: CLOUD_TIME_S, frames: CLOUD_FRAMES }, file: path.basename(file) };
+    receipt.poses[name] = { ...p, resolved, grassSettled: settled, sky, file: path.basename(file) };
   }
   receipt.errors = entry.errors.splice(0);
   return receipt;

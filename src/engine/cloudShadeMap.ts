@@ -1,7 +1,7 @@
 /**
  * cloudShadeMap.ts — the clouds' shadows on every lit surface, by one path (2026-10-03, the skies-and-atmosphere lane).
  *
- * Until now the volumetric layer cast its shadows through the cascades: a gobo plane per cascade whose depth material
+ * Until then the drawn clouds cast their shadows through the cascades: a gobo plane per cascade whose depth material
  * discarded by an interleaved-gradient dither of the cloud's shade (up to 62 % of the texels). Three's PCF read that
  * dither with five fixed Vogel taps, and on the high tier (no TAA) neither noise averaged out: the ground lane traced a
  * whole family of the gauntlet's defects to it — the "uniform stippled dot pattern" (Saltmere Bay, Sirocco), the
@@ -9,9 +9,9 @@
  * "contour-like streaks" (Frontier Basin, the ring faces) — all ending at the cascades' 700 m, all gone with the gobos
  * off (Bayer, white-hash and R2 dithers alias alike: dithered depth coverage itself was the fault).
  *
- * Now the layer renders the shade undithered into one map — the share of the sun a cloud takes where the sun's ray
- * crosses the cloud base (the gobos' field and core, CLOUD_SHADOW_CORE at most), 512² over 12 km around the camera at
- * the cloud base, snapped to its texel and refreshed on a schedule (volumetricClouds.ts) — and every material that joins
+ * Now the photographed sky (photoSky.ts, 288) renders the shade undithered into one map — the share of the sun a cloud
+ * takes where the sun's ray crosses the cloud base, 512² over 12 km around the battlefield's middle, cut from the photo's
+ * own overhead clouds and moved with them on the scene's wind — and every material that joins
  * the cascades multiplies its sun term by the share left (lighting.ts patches three's shared chunks; setupShadowMaterial
  * sets the define and attaches these uniform objects, so one update per frame reaches every material). The fetch is
  * per vertex — cloud shadows are tens to hundreds of metres across, a texel 23 m — so a fragment pays one varying:
@@ -21,7 +21,7 @@
  *   lights_fragment_begin   each sun cascade's light × vCotCloudSun before its shadow (both CSM paths)
  *   lights_fragment_end     cotSunVis × vCotCloudSun (the scene alpha, the contact shadows' sun share, the ambient dim)
  *
- * all under `COT_CLOUD_SHADE && USE_SHADOWMAP`. Phones never take the define (their tier has no volumetric layer). A
+ * all under `COT_CLOUD_SHADE && USE_SHADOWMAP`. Phones never take the define (their tier draws no shade map). A
  * program that would pass sixteen texture units with the map (three numbers them over both stages and warns past the
  * limit on every bind) first trades three's DFG LUT for an analytic fit and, when that is not enough, takes
  * `#undef COT_CLOUD_SHADE` (programTextureUnits); a material can opt out with `material.userData.cotCloudShade = false`
@@ -61,7 +61,7 @@ export function attachCloudShadeUniforms(shader: { uniforms: Record<string, THRE
   shader.uniforms.uCotCloudSun = u.uCotCloudSun;
 }
 
-/** What the volumetric layer publishes when it refreshes the map. */
+/** What the photographed sky publishes when it refreshes the map. */
 interface CloudShadeSource {
   texture: THREE.Texture;
   /** the square: centre x, centre z, side (m) */

@@ -1293,7 +1293,7 @@
   "settings.preset.note.high": "Up to 1.5× resolution on high-density screens, all the grass, shadows to 700 m and every light effect.",
   "settings.preset.note.medium": "Native resolution, half the grass, shadows to 520 m and every light effect.",
   "settings.preset.note.low": "Native resolution, a quarter of the grass, shadows to 380 m, no light effects and half-size ground textures.",
-  "settings.preset.note.ultraLow": "0.8× resolution, the simplest ground shading, flat clouds, no bloom, shadows to 200 m and half-size ground textures.",
+  "settings.preset.note.ultraLow": "0.8× resolution, the simplest ground shading, a half-size sky, no bloom, shadows to 200 m and half-size ground textures.",
   "settings.preset.note.mobileHigh": "Up to 1.7× resolution, 2× edge smoothing and shadows to 340 m.",
   "settings.preset.note.mobile": "Up to 1.4× resolution and shadows to 300 m.",
   "settings.preset.note.mobileLow": "Native resolution and shadows to 260 m, for a steadier frame rate.",

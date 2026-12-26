@@ -30,7 +30,6 @@ export const PINNED_EDGES = Object.freeze({
     'src/engine/lighting.ts -> src/dev/debugIntent.ts', // T-ui-leaf-1
     'src/engine/renderer.ts -> src/ui/components/modalLayer.ts', // T-ui-leaf-1
     'src/engine/renderer.ts -> src/ui/i18n.ts', // T-ui-leaf-1
-    'src/engine/volumetricClouds.ts -> src/ui/accessibilityPreferences.ts', // T-ui-leaf-1
     'src/engine/watchCamera.ts -> src/ui/accessibilityPreferences.ts', // T-ui-leaf-1
     'src/fx/effects.ts -> src/game/eraActivation.ts', // T-shared-1
     'src/fx/effects.ts -> src/game/gunshipVisual.ts', // T-shared-2

@@ -2,7 +2,7 @@
 //
 // `installFramePassTimer` runs IN THE PAGE (it is serialized with Function.prototype.toString, so it is
 // self-contained: no imports, no closure over this module). It wraps the frame's owners — world.update (the
-// water / grass / ocean simulations run inside it), the volumetric cloud march (scene.userData.volumetricClouds
+// water / grass / ocean simulations run inside it), the photographed sky's cloud shade (scene.userData.photoSky
 // .beforeSceneRender), every EffectComposer pass, three's shadow-map render and renderer.setRenderTarget (which
 // names the cascade or the simulation a draw belongs to) — and keeps exactly one EXT_disjoint_timer_query_webgl2
 // TIME_ELAPSED query open through the frame, switching to a new query at every label change. Timer queries cannot
@@ -191,8 +191,7 @@ export function installFramePassTimer() {
   const hooked = [];
   const world = D.world;
   if (wrapMethod(world, 'update', bracket('world'))) hooked.push('world.update');
-  const clouds = D.scene.userData?.volumetricClouds;
-  if (wrapMethod(clouds, 'beforeSceneRender', bracket('clouds'))) hooked.push('clouds.beforeSceneRender');
+  if (wrapMethod(D.scene.userData?.photoSky, 'beforeSceneRender', bracket('clouds'))) hooked.push('photoSky.beforeSceneRender');
   for (const pass of passes) wrapMethod(pass, 'render', bracket(passLabels.get(pass)));
   hooked.push(`composer passes ${passes.length}`);
   if (wrapMethod(R.shadowMap, 'render', bracket('shadow'))) hooked.push('shadowMap.render');

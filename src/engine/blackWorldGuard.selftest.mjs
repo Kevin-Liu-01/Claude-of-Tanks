@@ -144,8 +144,7 @@ function createWorld({ focused = () => true, compileAsync = null, samples = 0, e
   // ---- the post stand-in: the canonical chain, its scene pass draws the world model ----
   const sceneTarget = new THREE.WebGLRenderTarget(1013, 633, { depthTexture: new THREE.DepthTexture(1013, 633), samples });
   const lateTarget = new THREE.WebGLRenderTarget(1013, 633);
-  const history = { resets: 0, taa: 0, ao: 0 };
-  scene.userData.volumetricClouds = { resetHistory() { history.resets++; gpu.nan = false; } };
+  const history = { resets: 0, ao: 0 };
   sceneTarget.addEventListener('dispose', () => { gpu.glMasked = false; });
   const sceneAA = {
     enabled: true, sceneTarget,
@@ -163,7 +162,7 @@ function createWorld({ focused = () => true, compileAsync = null, samples = 0, e
   const lateFx = { enabled: true, target: lateTarget, prepared: true, needsSwap: false, renders: 0,
     render() { lateFx.renders++; } };
   const gtao = { enabled: false, setSize() { history.ao++; } };
-  const taa = { resetHistory() { history.taa++; } };
+  const taa = { resetHistory() { history.resets++; gpu.nan = false; } };
   const composer = { passes: [sceneAA, aerial, gtao, lateFx], renderTarget1: new THREE.WebGLRenderTarget(4, 4),
     renderTarget2: new THREE.WebGLRenderTarget(4, 4) };
   composer.renderTarget1.addEventListener('dispose', () => { gpu.downLost = false; });
@@ -410,7 +409,7 @@ for (const [expected, healedBy, inject] of proofs) {
   assert.equal(h.reports[0].code, `render-black-world:${expected}:${healedBy}`);
   assert.ok(validateTelemetryRecord({ v: 2, sid: 'sabcdefgh12', build: 'v1.0.0', kind: 'error', outcome: 'notice', stage: 'render',
     code: h.reports[0].code, error: { message: h.reports[0].message, frames: [] } }).ok, `${expected}: the record validates`);
-  if (healedBy === 'H2') assert.ok(h.history.resets >= 1 && h.history.taa >= 1, `${expected}: the histories reset`);
+  if (healedBy === 'H2') assert.ok(h.history.resets >= 1, `${expected}: the histories reset`);
   if (healedBy === 'H2') assert.match(receipt.steps[0].note ?? '', /nothing to re-assert/, `${expected}: CPU-healthy, H1 had nothing to do and H2 acted at once`);
   // healthy afterwards: no second incident
   h.frames(120);
@@ -579,7 +578,7 @@ for (const [expected, healedBy, inject] of proofs) {
   h.frames(30);
   const before = h.history.resets;
   fire('window:focus');
-  assert.equal(h.history.resets, before, 'a clean resume keeps the histories (no re-converging cloud pop)');
+  assert.equal(h.history.resets, before, 'a clean resume keeps the histories (nothing re-converges)');
   h.gpu.nan = true;
   h.frames(PROBE_EVERY + 3);
   h.gpu.nan = false; // the history itself recovered; the bit stays until a resume reads it

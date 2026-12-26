@@ -2,16 +2,13 @@
 // map's own ground colour.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { worldWind, refreshWorldWind, groundWindFromAloft } from './worldWind.ts';
+import { worldWind, refreshWorldWind } from './worldWind.ts';
 import { surfaceLook, setMapGroundAlbedo, mapTintHex, MAP_DUST_SHARE } from './mapPalette.ts';
 import { SURFACE_LOOKS, linearHex } from './surfaceLooks.ts';
 
-// the wind: a published surface wind wins, else the clouds' wind brought down, else the fixed lean
+// the wind: the published surface wind, else the fixed lean
 refreshWorldWind({ surfaceWind: { x: -2, z: 1 } });
 assert.deepEqual([worldWind.x, worldWind.z], [-2, 1]);
-refreshWorldWind({ volumetricClouds: { currentPreset: { windDirRad: Math.PI / 2, windSpeed: 6 } } });
-assert.ok(Math.abs(worldWind.x) < 1e-9 && Math.abs(worldWind.z - groundWindFromAloft(6)) < 1e-9, 'the clouds\' wind, brought down');
-assert.ok(Math.abs(groundWindFromAloft(6) - 2.4) < 1e-9); assert.equal(groundWindFromAloft(30), 4.5); assert.equal(groundWindFromAloft(1), 1.2);
 refreshWorldWind(null);
 assert.deepEqual([worldWind.x, worldWind.z], [1.6, 0.55], 'the fixed lean');
 assert.ok(Math.abs(1.6 * 0.515 - 0.82) < 0.01 && Math.abs(0.55 * 0.515 - 0.28) < 0.01, "the columns' share keeps their old lean on the fixed wind");

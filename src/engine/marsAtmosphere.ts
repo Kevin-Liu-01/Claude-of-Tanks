@@ -17,8 +17,7 @@ export const MARS_SKY_PRESET = Object.freeze({
   // (0x3b2a33 -> 0x46302c: the dust band along the horizon); dust casts no shadow (cloudShadowAmp 0.05)
   // (2026-10-09, the skies lane: envIntensity 0.34 → 0.24 with the fill below — see sunIntensity)
   fogDensity: 0.00022, fogTintHex: 0x46302c, fogMix: 0.72, envIntensity: 0.24,
-  cloudOpacity: 0.3, cloudOpacity2: 0.15, cloudTintHex: 0x2c1c1e,
-  cloudAltM: 700, cloudHazeK: 0.0002, cloudUvM: 4200, cloudShadowAmp: 0.05,
+  cloudOpacity: 0.3, cloudOpacity2: 0.15, cloudAltM: 700, cloudShadowAmp: 0.05,
   // 2026-10-09 (the skies lane; the owner's brief: keep the galaxy sky, light the ground consistently with it): under a
   // dark starry dome the shade had a daylight sky's fill — hemisphere 0.56, fill 0.36, environment 0.34 — so the basin read
   // as a sunny day pasted under a night sky. The key stays; the sky's share of the shade drops (hemisphere 0.34, fill 0.20,
@@ -32,7 +31,7 @@ export const MARS_SKY_PRESET = Object.freeze({
   // sky), no ozone, a rust ground bounce. The dome stays dimmed to the galaxy; the dust glows near the key light.
   // The shared preset carries it so every map played under the Mars ruleset gets the same sky.
   atmosphere: { rayleighScale: 0.03, mieScale: 60, mieG: 0.76, ozoneScale: 0, mieTintHex: 0xe8895a, groundAlbedoHex: 0x9b6a48 },
-  // round 71 (2026-09-25): thin high water-ice clouds under the dust veil — the opt-in volumetric layer's cloudscape
+  // round 71 (2026-09-25): the thin high water-ice cloudscape: the light's overcast and the wind read it (288: drawn no more)
   // (the Mars ruleset applies this shared preset directly, so the block lives here, not on the map config)
   // (2026-10-01: an authored constant sky — the dimmed galaxy dome is Mars' day, not a terrestrial night: no diurnal law)
   cloudscape: { regime: 'thin-ice-clouds', windDirDeg: 212, tintHex: 0x8a6a62, diurnal: false },

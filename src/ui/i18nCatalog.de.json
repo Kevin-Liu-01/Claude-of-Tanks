@@ -1293,7 +1293,7 @@
   "settings.preset.note.high": "Bis zu 1,5-fache Auflösung auf Bildschirmen mit hoher Pixeldichte, das ganze Gras, Schatten bis 700 m und alle Lichteffekte.",
   "settings.preset.note.medium": "Native Auflösung, die Hälfte des Grases, Schatten bis 520 m und alle Lichteffekte.",
   "settings.preset.note.low": "Native Auflösung, ein Viertel des Grases, Schatten bis 380 m, keine Lichteffekte und Bodentexturen in halber Größe.",
-  "settings.preset.note.ultraLow": "0,8-fache Auflösung, die einfachste Bodenschattierung, flache Wolken, kein Bloom, Schatten bis 200 m und Bodentexturen in halber Größe.",
+  "settings.preset.note.ultraLow": "0,8-fache Auflösung, die einfachste Bodenschattierung, ein Himmel in halber Größe, kein Bloom, Schatten bis 200 m und Bodentexturen in halber Größe.",
   "settings.preset.note.mobileHigh": "Bis zu 1,7-fache Auflösung, 2-fache Kantenglättung und Schatten bis 340 m.",
   "settings.preset.note.mobile": "Bis zu 1,4-fache Auflösung und Schatten bis 300 m.",
   "settings.preset.note.mobileLow": "Native Auflösung und Schatten bis 260 m für eine stabilere Bildrate.",

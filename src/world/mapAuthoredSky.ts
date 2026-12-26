@@ -8,6 +8,7 @@
 // cannot diverge: studioWind.selftest holds the Studio's wind to the battle's on every map.
 import type { CloudscapeConfig } from '../engine/cloudscapes.ts';
 import type { MapSkyConfig } from './maps/horizon.ts';
+import { photoSkyOf } from './mapPhotoSkies.ts';
 import { sceneWindOf } from './sceneWind.ts';
 
 /** The fields of a map config that make its authored sky (a stub without an id carries no scene wind). */
@@ -17,7 +18,8 @@ export interface MapSkySource {
   readonly clouds?: CloudscapeConfig | null;
 }
 
-/** A map's authored sky: its sky block (byte-identical to the Garage's copy), its cloudscape and its scene wind. */
+/** A map's authored sky: its sky block (byte-identical to the Garage's copy), its cloudscape, its photographed skies (288)
+ * and its scene wind. */
 export function mapAuthoredSky(config: MapSkySource): MapSkyConfig {
-  return { ...(config.sky ?? {}), ...(config.clouds ? { cloudscape: config.clouds } : {}), ...sceneWindOf(config) };
+  return { ...(config.sky ?? {}), ...(config.clouds ? { cloudscape: config.clouds } : {}), ...photoSkyOf(config.id), ...sceneWindOf(config) };
 }

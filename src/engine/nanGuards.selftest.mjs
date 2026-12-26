@@ -1,8 +1,6 @@
 // nanGuards.selftest.mjs — the finite guards on the temporal and lighting paths that could carry a NaN from frame to
 // frame (2026-10-19, black-screen-228 RC6). Not the owner's frame (Apple Metal did not persist an injected NaN), but each
 // was one max/clamp away from an opaque black sky or a poisoned lit fragment:
-//  - the Clouds 2.0 resolve (cloudShaders.ts) and the dome's history read (volumetricClouds.ts): a non-finite texel is
-//    clear sky (no light, full transmittance), never alpha 1 over rgb 0;
 //  - the temporal AO EMA (post.ts): finite input, history and output, and a reset frame seeds from the current AO alone
 //    (mix(NaN, now, 1) is NaN, which no seed used to escape);
 //  - the combat flash light (effects.ts): a pulse at a non-finite place never moves the light, its peak and intensity
@@ -10,11 +8,9 @@
 // Each guard is pinned in its shipped source and its select is evaluated under both NaN semantics GLSL allows.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { CLOUD2_RESOLVE_FRAGMENT } from './cloudShaders.ts';
-import { parseGlsl, runGlsl, stripComments } from '../world/glslSubset.test-support.mjs';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
-const [clouds, post, effects] = await Promise.all([read('./volumetricClouds.ts'), read('./post.ts'), read('../fx/effects.ts')]);
+const [post, effects] = await Promise.all([read('./post.ts'), read('../fx/effects.ts')]);
 
 // the select every guard uses (all(lessThan(abs(x), vec4(6e4))), component by component: a max over the components would let
 // a maxNum GPU drop the NaN): comparisons with NaN are false (also under fast math), so a NaN or Inf takes the default
@@ -23,46 +19,6 @@ const SEMANTICS = {
   propagate: { max: (a, b) => (Number.isNaN(a) || Number.isNaN(b) ? NaN : Math.max(a, b)), min: (a, b) => (Number.isNaN(a) || Number.isNaN(b) ? NaN : Math.min(a, b)) },
   maxnum: { max: (a, b) => (Number.isNaN(a) ? b : Number.isNaN(b) ? a : Math.max(a, b)), min: (a, b) => (Number.isNaN(a) ? b : Number.isNaN(b) ? a : Math.min(a, b)) },
 };
-
-{
-  // the resolve's output (the history the next frame reprojects)
-  assert.match(CLOUD2_RESOLVE_FRAGMENT,
-    /gl_FragColor = all\( lessThan\( abs\( outv \), vec4\( 6e4 \) \) \) \? vec4\( max\( outv\.rgb, vec3\( 0 \) \), clamp\( outv\.a, 0\., 1\. \) \) : vec4\( 0, 0, 0, 1 \);\s*\}$/,
-    'the resolve writes finite values only');
-  for (const [name, s] of Object.entries(SEMANTICS)) {
-    const resolve = (o) => (o.every(finite) ? [s.max(o[0], 0), s.max(o[1], 0), s.max(o[2], 0), s.min(s.max(o[3], 0), 1)] : [0, 0, 0, 1]);
-    assert.deepEqual(resolve([NaN, 0.2, 0.3, 0.4]), [0, 0, 0, 1], `${name}: a NaN texel resolves to clear sky`);
-    assert.deepEqual(resolve([0.1, 0.2, 0.3, Infinity]), [0, 0, 0, 1], `${name}: an Inf texel resolves to clear sky`);
-    assert.deepEqual(resolve([0.1, -0.2, 0.3, 1.4]), [0.1, 0, 0.3, 1], `${name}: finite texels keep the old max/clamp`);
-  }
-}
-
-{
-  // the dome's history read: a non-finite read is clear sky, never an opaque black dome
-  assert.match(clouds, /vec4 c = cloudsCatmullRom\( uv, uHistorySize \);\s*\/\/[^\n]*\n\s*c = all\( lessThan\( abs\( c \), vec4\( 6e4 \) \) \) \? max\( c, vec4\( 0\. \) \) : vec4\( 0\., 0\., 0\., 1\. \);/);
-  // (round 2, eng D5) the shipped dome read itself, from its history fetch to the line before the horizon mask, run by
-  // the GLSL subset (a read without the guard, as before round 1, keeps the NaN: max(NaN, 0) under propagate semantics)
-  const readAt = clouds.indexOf('vec4 c = cloudsCatmullRom( uv, uHistorySize );');
-  const readEnd = clouds.indexOf('float above', readAt);
-  assert.ok(readAt > 0 && readEnd > readAt, 'the dome read and the horizon mask after it');
-  // (the declaration becomes an assignment to a variable the runner hands back)
-  const readChunk = parseGlsl(stripComments(clouds.slice(readAt, readEnd)).replace(/^vec4 c =/, 'c ='));
-  const taken = new Set();
-  for (const history of [[NaN, 0.2, 0.3, 0.4], [Infinity, 0, 0, 1], [NaN, NaN, NaN, NaN]]) {
-    const { c } = runGlsl(readChunk, { uv: [0.5, 0.5], uHistorySize: [480, 270], c: [0, 0, 0, 0] }, { cloudsCatmullRom: () => history }, taken);
-    assert.deepEqual(c, [0, 0, 0, 1], `the shipped dome read turns a non-finite history ${JSON.stringify(history.map(String))} into clear sky`);
-  }
-  assert.deepEqual(runGlsl(readChunk, { uv: [0.5, 0.5], uHistorySize: [480, 270], c: [0, 0, 0, 0] }, { cloudsCatmullRom: () => [0.1, -0.2, 0.3, 0.6] }, taken).c,
-    [0.1, 0, 0.3, 0.6], 'a finite history keeps the old max');
-  assert.equal(taken.size, 2, 'both branches of the guard ran');
-  const dome = (c) => (c.every(finite) ? c.map((v) => Math.max(v, 0)) : [0, 0, 0, 1]);
-  const alpha = (c) => 1 - Math.min(dome(c)[3], 1); // float alpha = ( 1.0 - min( c.a, 1.0 ) ) * above;
-  assert.equal(alpha([NaN, NaN, NaN, NaN]), 0, 'a NaN history draws nothing over the sky');
-  assert.equal(alpha([0, 0, 0, 0]), 1, 'a zero (unresolved) history is opaque: the dome waits for a resolved one');
-  // (the dome shows only over a resolved history)
-  assert.match(clouds, /this\.dome\.visible = this\.historyValid \|\| \(this\.frozen && this\.historyHeld\);/);
-  assert.doesNotMatch(clouds, /this\.framesShown\+\+;\s*this\.dome\.visible = true;/);
-}
 
 {
   // the temporal AO EMA
@@ -115,4 +71,4 @@ const SEMANTICS = {
   assert.match(apply, /if \(age < state\.dur && \(c\.x !== 0 \|\| c\.y !== 0 \|\| c\.z !== 0\)\) \{/, 'only a burning pulse moves its light');
 }
 
-console.log('nanGuards.selftest: the cloud resolve and dome read, the AO EMA (input, history, seed, output) and the flash light (its one pulse writer) carry finite values only');
+console.log('nanGuards.selftest: the AO EMA (input, history, seed, output) and the flash light (its one pulse writer) carry finite values only');

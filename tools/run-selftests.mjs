@@ -21,7 +21,6 @@ import { admissionOrder, createRuntimeIndex, DURATION_SNAPSHOT_URL, durationSnap
 // with COT_SELFTEST_CPU_LEASE=1 (selftestCpuLease); by default they take none.
 export const SELFTEST_OWNED_LEASE_FILES = Object.freeze([
   'tools/resolved-depth-copy.browser.selftest.mjs',
-  'tools/cloud-history.browser.selftest.mjs',
   'tools/late-fx-matrix.browser.selftest.mjs',
   'tools/vehicle-ground-occlusion.browser.selftest.mjs',
   'tools/articulated-shadow-batch.browser.selftest.mjs',

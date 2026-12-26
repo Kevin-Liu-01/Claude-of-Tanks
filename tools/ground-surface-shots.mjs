@@ -26,9 +26,8 @@
 // one term on one build), as in the banding tool. Frames land in <out>/<job>/frames/<map>-<pose>-<variant>.png and every
 // map's receipt in <out>/<job>/manifest-<tag>.json (a run resumes). The variant `aa` is the base drawn again (the A/A
 // control: Main 11-06, it must diff to 0 in the sky and on the ground before any pair counts).
-// The clouds (Main 11-06, buildings-270 02d7f7856f + 7c8ed1a62f): every variant's frame is taken with the cloud layer at
-// CLOUD_TIME_S of scene time (volumetricClouds.setCaptureTime, a fresh trace sequence), its drift held (each frame's dt 0)
-// for CLOUD_FRAMES frames, then the trace and resolve held, so every arm draws one sky; the pin is in each receipt.
+// The sky (Main 11-06): every variant's frame is taken with the sky held (sky-hold.mjs), so every arm draws one sky; the
+// hold is in each receipt.
 // The streaming (ab18: the first arm of a pose missed the litter its second had, Desert's chase 15 grey pixels against 48)
 // each pose waits for the grass and the ground litter to have no cell left to build, and the arms alternate which is shot
 // first from pose to pose, so no arm is always the first.
@@ -42,6 +41,7 @@ import { settleMapTextures } from './map-environment-acquisition.mjs';
 import { PINNED_SCENE, configurePinnedScene } from './pinned-scene-acquisition.mjs';
 import { decodePng } from './hud-ammo-frame-ink.mjs';
 import { SHOT_BOOT_EXPRESSION, runShotPairs } from './shot-pairs.mjs';
+import { RELEASE_SKY_SCRIPT, holdSkyFor } from './sky-hold.mjs';
 import { censusShotView } from './visual-census.mjs';
 import { MAP_IDS } from '../src/world/maps/mapIds.ts';
 
@@ -227,49 +227,6 @@ function pageSpotPose({ hull, range, after = -1 }) {
   return null;
 }
 
-/** The scene time the clouds are drawn at, and the frames traced there before the layer is held. */
-const CLOUD_TIME_S = 0, CLOUD_FRAMES = 48;
-// (ab23, foundry on a machine at load 300: 36 of the 48 frames in 180 s) the hold's wait, longer where the machine is busy
-const CLOUD_HOLD_S = Number(process.env.GROUND_SHOTS_CLOUD_HOLD_S) || 180;
-
-/**
- * The cloud layer pinned (page side): at CLOUD_TIME_S, a fresh trace sequence, its drift held (the frame's dt 0) while
- * CLOUD_FRAMES frames trace and resolve, then held; `release` lets it run (the settle between poses).
- */
-function pinClouds(release = false) {
-  return `(() => {
-    // (ab20 A/A, urban chase: 2.5 % of the frame, the near blades round the hull) the grass's pressure field springs
-    // back from the staging drive for a minute; cleared at each pin, the standing hulls stamp the same field in every arm
-    const grass = window.__DEBUG.world?._tallGrass;
-    if (!${release}) { grass?.pressure?.clear(); grass?.pressureFine?.clear(); }
-    const vc = window.__DEBUG.scene.userData.volumetricClouds;
-    if (!vc) return true;
-    if (!vc.__pin) {
-      const live = vc.beforeSceneRender.bind(vc);
-      vc.__pin = { held: false, left: 0 };
-      vc.beforeSceneRender = (renderer, camera, dt, ...rest) => {
-        const pin = vc.__pin;
-        if (!pin.held) return live(renderer, camera, dt, ...rest);
-        live(renderer, camera, 0, ...rest);
-        // (ab19 A/A, urban: the near blades swayed between two base frames) the grass's wind held with the sky
-        window.__DEBUG.world?._tallGrass?.setWindTime?.(0);
-        if (pin.left > 0 && --pin.left === 0) vc.frozen = true;
-      };
-    }
-    vc.frozen = false;
-    if (${release}) { vc.__pin.held = false; return true; }
-    vc.setCaptureTime(${CLOUD_TIME_S}, true);
-    Object.assign(vc.__pin, { held: true, left: ${CLOUD_FRAMES} });
-    return false;
-  })()`;
-}
-
-/** The pinned layer held (its frames traced), or no layer. */
-function cloudsHeld() {
-  const vc = window.__DEBUG.scene.userData.volumetricClouds;
-  return !vc || vc.frozen === true;
-}
-
 /** The grass and the ground litter with no cell left to build near the camera (page side). */
 function groundSettled() {
   // (ab21 A/A, urban chase: the base, shot first, drew fewer near blades than the arms after it) the mid ring too, and the
@@ -324,7 +281,7 @@ function externalPoseScript(pose) {
     const resolved = ${pose.resolved ? JSON.stringify({ cam: pose.cam, at: pose.at, fov: pose.fov })
     : `resolveGroundPose(${JSON.stringify({ cam: pose.cam, at: pose.at })}, (x, z) => hf.getHeightAt(x, z), 511, ${pose.fov})`};
     D.rig.setExternalPose(new V(...resolved.cam), new V(...resolved.at), resolved.fov);
-    ${pinClouds(true)};
+    ${RELEASE_SKY_SCRIPT};
     // (ab22 A/A, whiteout chase: streaks on the snow crests near 200 m, where one arm drew a chunk on its coarser level
     // while the stream was still building the finer one) every level this camera wants, built before the first update
     D.world.warmTerrainLookahead?.(D.camera.position, 512);
@@ -339,7 +296,7 @@ function chasePoseScript(yaw) {
   return `(() => {
     const D = window.__DEBUG, V = D.camera.position.constructor;
     D.rig.snapArcade(2, ${yaw}, -0.10);
-    ${pinClouds(true)};
+    ${RELEASE_SKY_SCRIPT};
     // (ab22 A/A, whiteout chase: streaks on the snow crests near 200 m, where one arm drew a chunk on its coarser level
     // while the stream was still building the finer one) every level this camera wants, built before the first update
     D.world.warmTerrainLookahead?.(D.camera.position, 512);
@@ -577,13 +534,7 @@ async function shootMap(entry, options, frames) {
   const poses = await planPoses(page, stage, options.poses);
   const receipt = { player: stage.player, allies: stage.allies.length, poses: {}, preset: null };
   receipt.preset = await page.evaluate(() => window.__DEBUG.quality?.preset ?? window.__DEBUG.preset ?? null).catch(() => null);
-  /** The pinned sky traced and held, or the pose fails (48 frames: a loaded machine draws a few a second). */
-  const holdClouds = async (what) => {
-    await page.evaluate(pinClouds());
-    if (await page.waitForFunction(cloudsHeld, { timeout: CLOUD_HOLD_S * 1000, polling: 250 }).then(() => true, () => false)) return;
-    const left = await page.evaluate(() => window.__DEBUG.scene.userData.volumetricClouds?.__pin?.left ?? null);
-    throw new Error(`${mapId} ${what}: the cloud layer did not hold within ${CLOUD_HOLD_S} s (${left} of ${CLOUD_FRAMES} frames left)`);
-  };
+  const holdSkyHere = (what) => holdSkyFor(page, `${mapId} ${what}`);
   for (const [poseIndex, pose] of poses.entries()) {
     if (pose.kind === 'spot' && !(await visibleSpotPose(page, pose))) {
       receipt.poses[pose.name] = { hidden: true, hull: pose.hull, tried: pose.tried };
@@ -598,13 +549,13 @@ async function shootMap(entry, options, frames) {
     let settled = await page.waitForFunction(groundSettled, { timeout: 90000, polling: 250 }).then(() => true, () => false);
     // (ab22 A/A, the town poses: the arm shot first after the camera's jump still drew the far sward thinner than the two
     // after it) one pinned frame thrown away, then the settle again, so the first arm draws what the others do
-    await holdClouds(`${pose.name} warm`);
+    const sky = await holdSkyHere(`${pose.name} warm`);
     await page.evaluate(() => { window.__gsSettle = null; });
     settled = await page.waitForFunction(groundSettled, { timeout: 90000, polling: 250 }).then(() => settled, () => false);
     await sleep(400);
     const order = poseIndex % 2 ? [...options.variants].reverse() : options.variants;
     const grass = await page.evaluate(pageFreezeGround, true);
-    const shots = { groundSettled: settled, grass, order, clouds: { timeS: CLOUD_TIME_S, frames: CLOUD_FRAMES } };
+    const shots = { groundSettled: settled, grass, order, sky };
     for (const variant of order) {
       const pv = parseVariant(variant);
       const n = await page.evaluate(pageSetUniforms, pv.sets);
@@ -615,13 +566,13 @@ async function shootMap(entry, options, frames) {
       if (pose.kind === 'spot') {
         for (const [suffix, show] of [['hull', true], ['bare', false]]) {
           await page.evaluate(pageVehicles, { keepId: pose.hull.id, show });
-          await holdClouds(`${pose.name} ${variant} ${suffix}`);
+          await holdSkyHere(`${pose.name} ${variant} ${suffix}`);
           const file = path.join(frames, `${mapId}-${pose.name}-${suffix}-${tag}.png`);
           await page.screenshot({ path: file, type: 'png' });
           shots[`${variant}:${suffix}`] = { file: path.basename(file), materials: n, decalsHidden: hidden };
         }
       } else {
-        await holdClouds(`${pose.name} ${variant}`);
+        await holdSkyHere(`${pose.name} ${variant}`);
         const file = path.join(frames, `${mapId}-${pose.name}-${tag}.png`);
         await page.screenshot({ path: file, type: 'png' });
         shots[variant] = { file: path.basename(file), materials: n, decalsHidden: hidden, grass: await page.evaluate(pageFreezeGround, true) };

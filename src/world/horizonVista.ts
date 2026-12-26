@@ -394,7 +394,7 @@ float horizonDim = 1.0; // live material colour / authored day colour (night run
   // round 72b: the occlusion read deeper (a further 1.4 power on top of the bake's 1.6) so the folds read at 1.5 km
   float ao = 1.0 - (1.0 - pow(relief.z, 1.4)) * uVAoStrength * reliefLand;
   float sunVis = 1.0 - (1.0 - relief.w) * uVShadow * reliefLand;
-  // round 72: the volumetric layer's cloud shadow on the sun term (horizonCloudShade.ts; 1 when the layer is off)
+  // round 72: the clouds' shadow on the sun term (horizonCloudShade.ts; 1 when no cloud casts one)
 ${HORIZON_CLOUD_SHADE_FRAGMENT}
   sunVis *= cloudLit;
   vec3 aw = abs(n0);

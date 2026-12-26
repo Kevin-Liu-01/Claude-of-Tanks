@@ -4,12 +4,12 @@
  * Demand-loaded by main.ts's Studio port only (never by battle, Garage or boot code). One plan application:
  *
  *   1. the sky preset through the composition root's atomic sky + key-light transaction (atmosphere LUTs, PMREM
- *      environment, fog, cloud decks, CSM key, hemisphere, fill) — the sky's own caches re-key on the preset,
+ *      environment, fog, the photographed sky, CSM key, hemisphere, fill) — the sky's own caches re-key on the preset,
  *   2. vehicle readability,
  *   3. the world's BAKED light: the horizon ring, its treeline and far range are unlit materials whose sun direction,
  *      gains and haze were captured at build time from the map's authored day. They take the plan's key direction,
  *      key/ambient balance, fog tint and an overall dim; the terrain's wall sky light turns with the key,
- *   4. temporal histories that integrate light (the volumetric cloud history, TAA) restart, so a still or the first
+ *   4. temporal histories that integrate light (TAA) restart, so a still or the first
  *      film frame after a change never blends the previous light.
  *
  * Every mutated value is saved once and restored exactly: on a return to the authored day, on a world switch and
@@ -17,7 +17,7 @@
  */
 import * as THREE from 'three';
 import {
-  planStudioLight, studioTimeLightsLamps, type StudioCloudIdentity, type StudioLight, type StudioLightLab, type StudioLightPlan,
+  planStudioLight, studioTimeLightsLamps, type StudioLight, type StudioLightLab, type StudioLightPlan,
   type StudioTimeOfDay,
 } from './studioLight.ts';
 import { setVehicleReadabilityScale } from '../vehicles/vehicleReadability.ts';
@@ -38,15 +38,10 @@ interface StudioLightRuntimeOptions {
   getWorld(): StudioLightWorld | null;
   /** The composition root's sky + key transaction (sky.applyPreset, lighting.setSun, fog baseline, IBL receipt). */
   applySky(preset: MapSkyConfig, keyDirection: THREE.Vector3 | null): void;
-  /** Restart light-integrating temporal histories (TAA); the cloud history restarts through the scene's layer. */
+  /** Restart light-integrating temporal histories (TAA). */
   resetTemporalHistory?(): void;
   /** The tier's pooled lamp budget for the blue-hour and night emitters (the battle night's own budget). */
   nightLightBudget?(): NightLightingBudget;
-  /**
-   * The cloud field's identity (weather offset and wind) under an authored sky, by the battle sky's own derivation
-   * (cloudPresets.ts over sky.ts DEFAULT_SKY_PRESET). Passed in: the Studio chunk imports no boot sky module.
-   */
-  cloudIdentity(authored: MapSkyConfig): StudioCloudIdentity;
   scene: THREE.Scene;
 }
 
@@ -292,7 +287,7 @@ export function createStudioLightRuntime(options: StudioLightRuntimeOptions): St
     const authored = studioAuthoredSky(world);
     // QA calibration probes may set window.__STUDIO_LIGHT_LAB before applying a light (never set by the product)
     const lab = (globalThis as { __STUDIO_LIGHT_LAB?: StudioLightLab }).__STUDIO_LIGHT_LAB ?? null;
-    const plan = planStudioLight(world.mapId, authored, time, light, options.cloudIdentity(authored), lab); // the cloud field pinned across Studio times
+    const plan = planStudioLight(world.mapId, authored, time, light, lab);
     const exactDay = plan.time === 'day' && plan.sunAzimuthDeg === (authored.sunAzimuthDeg ?? 115)
       && plan.sunElevationDeg === (authored.sunElevationDeg ?? 32);
     if (appliedRoot !== world.group) {
@@ -315,7 +310,6 @@ export function createStudioLightRuntime(options: StudioLightRuntimeOptions): St
       }
       setVehicleReadabilityScale(plan.readability);
       // light-integrating histories restart: a capture right after the change rebuilds them at this light
-      (options.scene.userData.volumetricClouds as { resetHistory?: () => void } | null | undefined)?.resetHistory?.();
       options.resetTemporalHistory?.();
     }
     current = plan;

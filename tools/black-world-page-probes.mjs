@@ -70,10 +70,12 @@ export function sunScan(seconds) {
  */
 export function nanSceneFault(seconds) {
   const D = window.__DEBUG, R = D.renderer, P = D.post;
-  const vc = D.scene.userData.volumetricClouds;
-  if (!vc?.renderQuad || !vc.resolveMaterial) return { error: 'no cloud layer (its quad draws the NaN)' };
-  const material = new vc.resolveMaterial.constructor({ uniforms: { uBits: { value: 0x7fc00000 } },
-    vertexShader: vc.resolveMaterial.vertexShader,
+  const sky = D.scene.userData.photoSky;
+  let Shader = null;
+  D.scene.traverse((o) => { if (!Shader && o.material?.isShaderMaterial) Shader = o.material.constructor; });
+  if (!sky?.draw || !Shader) return { error: 'no photographed sky (its quad draws the NaN)' };
+  const material = new Shader({ uniforms: { uBits: { value: 0x7fc00000 } },
+    vertexShader: 'void main(){ gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
     fragmentShader: 'uniform uint uBits; void main(){ gl_FragColor = vec4(uintBitsToFloat(uBits)); }', depthTest: false, depthWrite: false });
   const render = R.render;
   let inside = false;
@@ -82,7 +84,7 @@ export function nanSceneFault(seconds) {
     const result = render.call(this, sceneArg, cameraArg);
     if (!inside && target === P.sceneAA.sceneTarget) {
       inside = true;
-      try { vc.renderQuad(material, target); } finally { inside = false; }
+      try { sky.draw(material, target); } finally { inside = false; }
     }
     return result;
   };

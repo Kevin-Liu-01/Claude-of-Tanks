@@ -95,11 +95,11 @@ sky data loads with that map's world, never statically from `sky.ts`. The
 Moon's land mask (`earthLandMask.ts`) goes through `earthLandAccess.ts`, which
 `world/map.ts` awaits before the world exists. It, the grounded light model
 (`battleAtmosphereAccess.ts` `groundedLightChunk`; `loadGroundedLightModel` is
-the capture staging's) and the cloudscapes (`cloudPresets.ts`) are
+the capture staging's) are
 `lazy/lazyChunk.ts` chunks: the Studio asks them on every sun-dial move, with
 the atmosphere runtime and the map's air (`world/mapAmbienceAccess.ts`), and a
 failure is asked again only under the policy's backoff. A battle's entry asks
-the runtime, the light model, the cloudscapes, the map's air and, for a sky
+the runtime, the light model, the map's air, the photographed sky and, for a sky
 that draws the Earth, the land mask at once whatever that backoff
 (`prepare(..., { entry: true })`). A Studio apply waits on a first ask only,
 never a re-ask; what it lit without is its prepare's `landing`, and the Studio

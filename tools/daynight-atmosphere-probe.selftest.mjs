@@ -12,6 +12,7 @@ import { markWorldWindowPane } from '../src/world/worldNightEmissionGeometry.ts'
 import { installNightEmissionMask } from '../src/engine/nightEmissionMaterial.ts';
 import airfieldConfig from '../src/world/maps/airfield.ts';
 import { selectBattleWeather } from '../src/engine/battleWeatherPolicy.ts';
+import { MAP_PHOTO_SKIES } from '../src/world/mapPhotoSkies.ts';
 
 // Execute actual maintained functions without importing the browser-owning CLI.
 const source = readFileSync(new URL('./daynight-atmosphere-probe.mjs', import.meta.url), 'utf8');
@@ -119,7 +120,7 @@ const validNightLightState = load('validNightLightState');
 const checkNightLightingCycle = load('checkNightLightingCycle', { validNightLightState });
 const checks = load('checkAtmosphereCase', { lightingReceipt,
   clearWeatherState: load('clearWeatherState'), actualLightingChanges: load('actualLightingChanges'),
-  requestedScenarios: load('requestedScenarios'), checkNightLightingCycle });
+  requestedScenarios: load('requestedScenarios'), checkNightLightingCycle, photoSkyAt: load('photoSkyAt', { MAP_PHOTO_SKIES }) });
 const weather = (timeOfDay, seed) => ({ version: 4, seed, biome: 'cold', condition: 'clear',
   precipitationIntensity: 0, cloudOpacityMultiplier: 1, fogDensityMultiplier: 1, timeOfDay });
 const state = (timeOfDay, seed) => ({
@@ -127,7 +128,7 @@ const state = (timeOfDay, seed) => ({
   precipitationAttached: false, preset: 'mobile', fogDensity: .0002,
   skies: [timeOfDay === 'night' ? .035 : 1],
   directional: [timeOfDay === 'night' ? .32 : 3.8], directionalColors: [[1, 1, 1]],
-  hemi: .4, hemiColor: [1, 1, 1], clouds: [1.1, 1], cloudDecks: [],
+  hemi: .4, hemiColor: [1, 1, 1], photoSky: MAP_PHOTO_SKIES.winter[timeOfDay],
   fogColor: [.1, .2, .3], environmentIntensity: 1, cloudShadeAmp: .1,
   worldUuid: 'same-world', camera: [[1, 2, 3], [0, 0, 0, 1], 50], playerPose: [1], raster: [2360, 1640],
   nightLighting: { ownerAvailable: true, uuid: 'pool', attached: timeOfDay === 'night',
@@ -299,8 +300,8 @@ for (const mutate of [
   row => { row.night.phase = 'garage'; },
   row => { row.night.skies = [1]; },
   row => { row.night.directional = [3.8]; },
-  row => { row.night.clouds = [.8, .8]; },
-  row => { row.day.clouds = row.night.clouds = row.restored.clouds = []; },
+  row => { row.night.photoSky = row.day.photoSky; },
+  row => { row.day.photoSky = row.night.photoSky = row.restored.photoSky = null; },
   row => { row.night.fogDensity *= 1.2; },
   row => { row.restored.hemi = .28; },
   row => { row.restored.environmentIntensity = .035; },
@@ -331,12 +332,6 @@ for (const mutate of [
 ]) {
   const bad = structuredClone(good); mutate(bad);
   assert(Object.values(checks(bad, 'mobile')).some(value => !value), 'reject broken actual scenario/lighting/render receipt');
-}
-{
-  const changedPattern = structuredClone(good);
-  changedPattern.night.cloudDecks = [{ offset: [.8, .2], rotation: [0, 1] }];
-  assert(Object.values(checks(changedPattern, 'mobile')).every(Boolean),
-    'night sun elevation may change cloud phase; only authored opacity/density stay invariant');
 }
 assertScreenshotState(good.day, { ...good.day, render: { ...good.day.render, renderCount: 31 } });
 for (const mutate of [

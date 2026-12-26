@@ -42,7 +42,7 @@ for (const [w, h, s] of [[1280, 720, 0.115], [1920, 1080, 0.05], [390, 844, 0.09
     assert.ok(rebuilt(x, y, tan, shift).angleTo(want) < 1e-6, `${w}x${h}: the ray through (${x}, ${y}) is the projection's`);
     const off = rebuilt(x, y, tan, centred).angleTo(want);
     assert.ok(off > Math.atan(2 * s * tan.y) * 0.5, `${w}x${h}: a centred rebuild misses (${off.toFixed(3)} rad)`);
-    // the inverse (cloudShaders.ts cloudProject, cloudSceneT): a point on the ray, 23 m deep, back to its NDC
+    // the inverse: a point on the ray, 23 m deep, back to its NDC
     const p = want.clone().multiplyScalar(23 / -want.z);
     const nx = (p.x / -p.z - shift.x) / tan.x, ny = (p.y / -p.z - shift.y) / tan.y;
     const ndc = p.clone().applyMatrix4(camera.projectionMatrix);
@@ -61,14 +61,9 @@ for (const [w, h, s] of [[1280, 720, 0.115], [1920, 1080, 0.05], [390, 844, 0.09
   assert.match(read('./contactShadows.ts'),
     /uCamRight \* \( \( uv\.x \* 2\.0 - 1\.0 \) \* uTan\.x \+ uTanShift\.x \)\s*\+ uCamUp \* \( \( uv\.y \* 2\.0 - 1\.0 \) \* uTan\.y \+ uTanShift\.y \)/,
     'the contact shadows\' (and the ground occlusions\') world position at a depth');
-  const clouds = read('./cloudShaders.ts');
-  assert.match(clouds, /vec2 ndc = \( uv \* 2\.0 - 1\.0 \) \* uCamTan \+ uCamShift;/, 'the cloud trace\'s ray');
-  assert.match(clouds, /vec2 ndc = \( vec2\( dot\( d, right \), dot\( d, up \) \) \/ max\( z, 1e-4 \) - shift \) \/ tanv;/, 'its reprojection');
-  assert.match(clouds, /\/ fz - uDepthShift \) \/ uDepthTan;/, 'its scene depth lookup');
-  assert.match(read('./volumetricClouds.ts'), /readCameraLens\(camera, C\.tan, C\.shift\);/, 'the clouds\' lens from the projection');
-  for (const [path, source] of [['post.ts', post], ['contactShadows.ts', read('./contactShadows.ts')], ['cloudShaders.ts', clouds]]) {
-    for (const line of source.split('\n').filter((l) => /uCamUp \* .*uTan\b|uCamUp \* ndc|uCamTan\b.*\*/.test(l))) {
-      assert.match(line, /Shift|uCamShift|ndc\.y/, `${path}: a rebuilt ray without the shift: ${line.trim()}`);
+  for (const [path, source] of [['post.ts', post], ['contactShadows.ts', read('./contactShadows.ts')]]) {
+    for (const line of source.split('\n').filter((l) => /uCamUp \* .*uTan\b/.test(l))) {
+      assert.match(line, /Shift/, `${path}: a rebuilt ray without the shift: ${line.trim()}`);
     }
   }
 }

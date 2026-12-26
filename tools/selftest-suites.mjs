@@ -1231,12 +1231,6 @@ export const SELFTEST_SUITES = Object.freeze({
     // lock and browser (mock clock), yield at the cap inside their graces, keep what finished past a stop (exit 3) and exit
     // 128 + n on a signal
     'tools/long-hold-users.selftest.mjs',
-    // round 8 Y8 (sweep s6-01): cloud-sky-shots on the hold wrapper, one owner per unit, on a stand-in browser and a private
-    // lock: browsers closed before the release (way out, a failure, a cap yield, SIGTERM), a first unit failed while queued
-    // opened again, a launch past its unit's budget closed as it comes back; the cap on a mock clock (a unit in flight shot
-    // inside its grace, stopped past it; a refused re-queue counted), a unit past its budget never recorded, a first unit
-    // queued past its budget shot warm
-    'tools/cloud-sky-shots.selftest.mjs',
     // gaps 274 (S3/S4): the pair shot tools (building-style, built-env, ground-surface) hold through withCaptureHold by
     // one loop, on a stand-in lock and the mock clock: a checkpoint before every pair, a pair in flight at the cap kept by
     // its grace and yielded after (stopped and the rest left at 60 s), a timed-out pair never recorded, no budget timer
@@ -1870,7 +1864,6 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/engine/fetchClasses.selftest.mjs',
     // entry-cpu-278: the solo battle's chunks preloaded behind the ready Garage at the idle class
     'src/app/battleChunkPrefetch.selftest.mjs',
-    'src/engine/deferredDeadline.selftest.mjs',
     'src/workerCalls.selftest.mjs',
     'src/engine/programWarm.selftest.mjs',
     'src/engine/sceneProgramWarm.selftest.mjs',
@@ -2139,9 +2132,6 @@ export const SELFTEST_SUITES = Object.freeze({
     // (the band's tanks: the M46/M47 wheels, the KF51 tyres, the Abrams track grime, the Merkava voids ...)
     'src/vehicles/vehicleMaterialRegistration.selftest.mjs',
     'src/vehicles/fleetRoundOneSurfaces.selftest.mjs',
-    'src/engine/skyCloudBake.selftest.mjs',
-    // 2026-11-02 audit R3: one cloud install in flight, each caller its own fate; the noise worker retired after the fallback
-    'src/engine/sharedInstall.selftest.mjs',
     'src/engine/skyHorizonCache.selftest.mjs',
     'src/engine/skyEnvironmentCache.selftest.mjs',
     // 2026-10-18 (the 228 entry diet): the Moon's land mask loads with the world that draws it, not with the entry chunk
@@ -2157,23 +2147,17 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/engine/fogLayer.selftest.mjs',
     // 2026-10-03 (the skies-and-atmosphere lane): the Beer–Lambert aerial perspective on the physically based sky
     'src/engine/hazeLaw.selftest.mjs',
-    'src/engine/volumetricClouds.selftest.mjs',
-    // 2026-11-02 audit R3: a restored context re-bakes the GPU-only noise volumes; a layer disposed mid-link bakes nothing
-    'src/engine/volumetricCloudsLifetime.selftest.mjs',
-    // 2026-10-13 (the owner: "no more of the cloud type depicted in fjord"): broken-stratocumulus banned from every map, time
-    // of day, weather variant, Studio plan, Garage sky and phone deck; fjord, polders and copper_mesa on fair-weather cumulus
+    // the photographed skies (288): the catalog against the files, the full and half copies, the split, the drift, the shade
+    // and the haze lookup, the photo off during the environment bakes, a late or failed load
+    'src/engine/photoSky.selftest.mjs',
+    // every map's sky by the hour: named photographs only, Mars and the Moon their own, no photograph in public/ unused
+    'src/world/mapPhotoSkies.selftest.mjs',
+    // 2026-10-13 (the owner: "no more of the cloud type depicted in fjord"): the grey broken stratocumulus in no map's sky at
+    // any hour, no Garage yard's, no Studio plan's
     'src/engine/cloudsBan.selftest.mjs',
     // 2026-10-14 (the SKY lane, SKY-02): a real night — moonlit clouds, no stars over cloud, the pixel law's sparse stars
     'src/engine/nightSky.selftest.mjs',
     'src/engine/cloudBase.selftest.mjs',
-    // 2026-10-06 (Clouds 2.0): every map's preset as the layered medium's lanes and their packing
-    'src/engine/cloudLayers.selftest.mjs',
-    'src/engine/cloudBeerShadow.selftest.mjs',
-    'src/engine/cloudDeckCover.selftest.mjs',
-    // clouds-269 (2026-11-04): the cloud field without rows or a lattice, the cumulus domed, the phones' deck unrepeated
-    'src/engine/cloudField.selftest.mjs',
-    // clouds-269: every map's cumulus as the medium places it, aperiodic (round 71's ruled rolls the negative control)
-    'src/engine/cloudPlacement.selftest.mjs',
     // 2026-10-05 (the skies-and-atmosphere lane): one wind per battlefield — every map's surface wind from its source, its
     // clouds' drift veered from it (never opposed)
     'src/world/sceneWind.selftest.mjs',
@@ -2199,8 +2183,6 @@ export const SELFTEST_SUITES = Object.freeze({
     // 2026-10-04 (the sun-bloom lane): the sun's glow a gradient toward a visible disc — only the disc HDR, the glow under the
     // knee, the knee as the camera shows the dome
     'src/engine/sunGlare.selftest.mjs',
-    // 2026-10-01 (the clouds-and-skyboxes lane): the layered sky — mid layers, contrails, storm cells, rain, fog banks, lightning, the time of day
-    'src/engine/cloudWeatherLayers.selftest.mjs',
     'src/engine/rendererContextRecovery.selftest.mjs',
     'src/engine/contextResourceLifetime.selftest.mjs',
     // 2026-11-02 audit R3: one restoration at a time (aborted by a newer loss), the loss counted first, a typed outcome
@@ -3383,7 +3365,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/world/horizonPanorama.selftest.mjs',
     // the mountains lane (2026-10-05): the far earth's deck greying is the dome's (sky.ts keeps it inline, so the copy is held here)
     'src/world/horizonPanoramaDeck.selftest.mjs',
-    // the mountains lane (2026-10-05): and its cloud composite the cloud dome's (volumetricClouds.ts keeps it inline too)
+    // the far country takes the clouds' shade the post chain gives the near ground
     'src/world/horizonPanoramaClouds.selftest.mjs',
     // the nightsky lane (2026-10-08): the far country re-baked under a battle's sunset and night (the owner: "the far skybox
     // is still like glowing") — the bake's own light and haze statements per map, against the sky above and the near ground
@@ -3899,7 +3881,6 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/docs/battleReels.selftest.mjs',
     'src/vehicles/profiles/type59Overhaul.selftest.mjs',
     'tools/resolved-depth-copy.browser.selftest.mjs',
-    'tools/cloud-history.browser.selftest.mjs',
     // mobile-gpu-reset-277: a real WebGL context loss sends the graphics-reset record the sink accepts
     'tools/gpu-reset.browser.selftest.mjs',
     // photo-gauntlet-284: the gauntlet's --url is read (a planted unused --url FAILs) and every frame wait is bounded (a

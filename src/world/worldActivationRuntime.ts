@@ -38,7 +38,7 @@ interface ActiveWorld<SkyConfig extends object = object> {
   ): WorldRaycastHit | null;
 }
 
-type WorldActivationStage = 'build' | 'present' | 'compile' | 'shadowWarm' | 'clouds' | 'activate';
+type WorldActivationStage = 'build' | 'present' | 'compile' | 'shadowWarm' | 'sky' | 'activate';
 
 interface WorldActivationStageInterval {
   stage: WorldActivationStage;
@@ -61,7 +61,7 @@ interface WorldActivationTrace {
   present?: number;
   compile?: number;
   shadowWarm?: number;
-  clouds?: number;
+  sky?: number;
   activate?: number;
   totalMs?: number;
 }
@@ -148,9 +148,8 @@ interface WorldActivationRuntimeOptions<
   coordinatorDependencies?: CoordinatorDependencies<World>;
   swapSceneWorld(previous: THREE.Object3D | null, next: THREE.Object3D): void;
   setSceneWorldActive(root: THREE.Object3D | null, active: boolean): void;
-  ensureCloudTextures(): void;
-  ensureCloudTexturesChunked?(yieldFrame: () => Promise<void>): Promise<void>;
-  awaitInitialCloudWarm(): Promise<void>;
+  /** (288) Load the photographed sky a map's sky shows, before the world presents. Bounded; never rejects. */
+  loadSkyPhoto(skyConfig: SkyConfig): Promise<void>;
   applySkyPreset(skyConfig: SkyConfig): void;
   applySkyPresentation(skyConfig: SkyConfig): void;
   setSun(skyConfig: SkyConfig): void;
@@ -326,7 +325,8 @@ export function createWorldActivationRuntime<
       // This authored daytime presentation is only intermediate. The covered
       // deployment/authority owner bakes the selected day/night IBL once.
       if (skyMapId !== world.mapId || skyPresentationDirty) {
-        options.applySkyPresentation(skyConfig);
+        // (288) without its photo: the day's is not downloaded for a battle at another hour
+        options.applySkyPresentation({ ...skyConfig, photoSky: null });
         options.onFogDensityChanged(options.getFogDensity());
       }
       skyEnvironmentDeferred = true;
@@ -352,7 +352,7 @@ export function createWorldActivationRuntime<
    * the presented one is drawn, and a covered warm may lift the world it warms so the frames under the cover upload it.
    * That lift drew the warmed world beside a battlefield still presented awake (a round after a battle: the result
    * screen's world stays mounted until the next one presents), and every wait between the lift and the present (the
-   * cloud bake, which waits on animation frames a hidden tab never gives) kept both drawn: two terrains, two towns, one
+   * cloud bake then, which waited on animation frames a hidden tab never gives) kept both drawn: two terrains, two towns, one
    * scene. Now a world the warm lifts is drawn between frames only while no other world is presented awake; otherwise it
    * is drawn only inside the warm's synchronous compile and shadow calls, and the present swaps the two in one step.
    * `lifted` is the one world drawn without being presented.
@@ -388,7 +388,6 @@ export function createWorldActivationRuntime<
     lifted = null;
     current = world;
     dormant = false;
-    options.ensureCloudTextures();
     pendingMapId = world.mapId;
     restoreAtmosphere(world, atmosphere);
     if (services) prepareServices(world);
@@ -407,7 +406,7 @@ export function createWorldActivationRuntime<
   };
 
   const timingStages: readonly WorldActivationStage[] = [
-    'build', 'present', 'compile', 'shadowWarm', 'clouds', 'activate',
+    'build', 'present', 'compile', 'shadowWarm', 'sky', 'activate',
   ];
   type BuildDiagnostics = {
     vegetation?: object | null;
@@ -691,19 +690,19 @@ export function createWorldActivationRuntime<
       moveActivationRequest(request, 'warming');
       request.world = next;
       await warmWorldForActivation(next, activationOptions, timer.mark, live);
-      // (audit R1 review) a warm superseded part way stops there: no cloud wait for a world nobody presents
+      // (audit R1 review) a warm superseded part way stops there: no sky is loaded for a world nobody presents
       if (supersededBy(next)) {
         timer.complete();
         return next;
       }
 
-      await options.awaitInitialCloudWarm();
-      await options.ensureCloudTexturesChunked?.(options.nextFrame);
+      // (a covered battle's sky is its own hour's: its atmosphere loads that photo, battleAtmosphereAccess.ts)
+      if (activationOptions?.atmosphere !== 'covered-battle') await options.loadSkyPhoto(mapAuthoredSky(next.config) as SkyConfig);
       if (supersededBy(next)) {
         timer.complete();
         return next;
       }
-      timer.mark('clouds');
+      timer.mark('sky');
 
       const needsServices = activationOptions?.services !== false
         && servicesMapId !== next.mapId;

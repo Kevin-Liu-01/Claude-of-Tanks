@@ -440,8 +440,7 @@ const AERIAL_HAZE_DENSITY = 0.00092; // 1/m, slower second curve for scatter-in
 // 2026-10-02 (the clouds lane, handed the square's law by the lighting lane, whose ring ceilings came down a third): the
 // square's far half still read hazed at ground level on the census bird and centre-far views, so the square's ceilings
 // come down a third too (0.60 / 0.55 -> 0.42 / 0.38) — a range across the square keeps most of its own colour, the
-// ring's law still continuous at the seam (it eases from these to AERIAL_RING_*); volumetricClouds.ts CLOUD_AERIAL
-// mirrors them so a cloud bank and the ground under it haze alike.
+// ring's law still continuous at the seam (it eases from these to AERIAL_RING_*).
 const AERIAL_EXT_CEILING = 0.42;
 const AERIAL_SCATTER_CEILING = 0.38;
 // Round 72b (integrator: "the boosted outer rows are washed toward the sky by the post aerial ceilings ... give the
@@ -455,8 +454,7 @@ const AERIAL_SCATTER_CEILING = 0.38;
 // mostly this wash, and the ring now draws with the battlefield's own terrain material, so the veil no longer has
 // low detail to hide): about a third lower across the ring — a range 1-3 km out keeps most of its own colour and
 // relief, as on a clear day; still continuous with the square's ceilings at the seam, still rising toward the far
-// range so the far peaks read bluer and lighter. The square's ceilings above are shared with the volumetric clouds'
-// aerial law (volumetricClouds.ts CLOUD_AERIAL) and stay as they are.
+// range so the far peaks read bluer and lighter. The square's ceilings above stay as they are.
 const AERIAL_RING_EXT_NEAR = 0.34;
 const AERIAL_RING_EXT_FAR = 0.46;
 const AERIAL_RING_SCATTER_NEAR = 0.30;
@@ -3365,11 +3363,9 @@ export function createPost(
     updateAerialFogColors();
     updateAerialCameraBasis();
     updatePostLightFx();
-    // round 68 (2026-09-24): the volumetric cloud layer marches its slot and resolves its history before the
-    // scene draws (src/engine/volumetricClouds.ts; the sky rig publishes it, null on the mobile tier / ?clouds=off)
-    // (2026-10-02: with the haze layer's datum, so the clouds' aerial law sees the same layer from the camera's height)
-    // (2026-10-03: and the scene depth the last frame resolved, so every cloud layer ends at a surface past the dome)
-    scene.userData.volumetricClouds?.beforeSceneRender(renderer, camera, dt, sceneTarget.width, sceneTarget.height, aerial.uniforms.uHazeDatum.value, sceneTarget.depthTexture);
+    // 288: the photographed sky drifts, lands a late photo and refreshes the ground's cloud shade before the scene draws
+    // (photoSky.ts; the sky rig publishes it)
+    scene.userData.photoSky?.beforeSceneRender(dt);
     // Only this complete frame transaction can bypass LateFX's input copy.
     // Individual warm/debug renders deliberately keep the original path.
     const passes = composer.passes;

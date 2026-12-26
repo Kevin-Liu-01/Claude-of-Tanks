@@ -13,7 +13,6 @@ import { getVehicleReadabilityScale, setVehicleReadabilityScale } from '../vehic
 import { MARS_SKY_PRESET } from '../engine/marsAtmosphere.ts';
 import { sceneWindFor } from '../world/sceneWind.ts';
 import { DEFAULT_SKY_PRESET } from '../engine/sky.ts';
-import { deriveCloudLayerPreset } from '../engine/cloudPresets.ts';
 import { HORIZON_SEGMENTS, horizonSkyTint } from '../world/maps/horizon.ts';
 import { bakeHorizonRelief, createHorizonReliefField, resolveHorizonRelief } from '../world/horizonRelief.ts';
 
@@ -65,49 +64,45 @@ for (const [el, az] of [[32, 115], [4, 0], [-4, 270], [60, 200]]) {
 const authored = Object.freeze({
   sunElevationDeg: 32, sunAzimuthDeg: 115, turbidity: 4, rayleigh: 1.2, mieCoefficient: 0.006, mieDirectionalG: 0.82,
   fogDensity: 0.00074, fogTintHex: 0x7e97b8, fogMix: 0.55, envIntensity: 0.2, cloudOpacity: 1, cloudOpacity2: 0.6,
-  cloudTintHex: 0xffffff, sunIntensity: 4.5, sunColorHex: 0xfff1dc, hemiIntensity: 0.32,
+  sunIntensity: 4.5, sunColorHex: 0xfff1dc, hemiIntensity: 0.32,
   cloudscape: { regime: 'fair-weather' },
 });
-const clouds = { offset: [0.25, 0.75], windDirRad: 3.66 };
-const day = planStudioLight('verdant', authored, 'day', null, clouds);
+const day = planStudioLight('verdant', authored, 'day', null);
 assert.deepEqual(day.sky, authored, 'the authored day is exact');
 assert.equal(day.keyDirection, null);
 assert.equal(day.readability, 1);
 assert.equal(day.horizon.dim, 1);
 assert.equal(day.time, 'day');
 assert.deepEqual([day.sunAzimuthDeg, day.sunElevationDeg], [115, 32]);
-assert.deepEqual(planStudioLight('verdant', authored, 'day', { sunAzimuthDeg: 115, sunElevationDeg: 32 }, clouds).sky, authored,
+assert.deepEqual(planStudioLight('verdant', authored, 'day', { sunAzimuthDeg: 115, sunElevationDeg: 32 }).sky, authored,
   'an override equal to the authored sun is the authored day');
-const movedDay = planStudioLight('verdant', authored, 'day', { sunAzimuthDeg: 300 }, clouds);
+const movedDay = planStudioLight('verdant', authored, 'day', { sunAzimuthDeg: 300 });
 assert.equal(movedDay.sky.sunAzimuthDeg, 300);
 assert.equal(movedDay.sky.sunElevationDeg, 32, 'an azimuth-only override keeps the authored elevation');
-assert.deepEqual(movedDay.sky.cloudLayer, { offset: [0.25, 0.75], windDirRad: 3.66 }, 'the cloud field stays put while the sun moves');
 for (const key of Object.keys(authored)) {
   if (key === 'sunAzimuthDeg') continue;
   assert.deepEqual(movedDay.sky[key], authored[key], `moved day keeps ${key}`);
 }
-assert.equal(planStudioLight('verdant', authored, 'day', { sunElevationDeg: 2 }, clouds).sunElevationDeg, 10, 'day band floor');
-assert.equal(planStudioLight('verdant', authored, 'day', { sunElevationDeg: 89 }, clouds).sunElevationDeg, 80, 'day band ceiling');
+assert.equal(planStudioLight('verdant', authored, 'day', { sunElevationDeg: 2 }).sunElevationDeg, 10, 'day band floor');
+assert.equal(planStudioLight('verdant', authored, 'day', { sunElevationDeg: 89 }).sunElevationDeg, 80, 'day band ceiling');
 
 const plans = {};
 for (const time of STUDIO_TIMES) {
-  const plan = planStudioLight('verdant', authored, time, null, clouds);
+  const plan = planStudioLight('verdant', authored, time, null);
   plans[time] = plan;
   assert.ok(Object.isFrozen(plan) && Object.isFrozen(plan.sky), `${time}: frozen`);
-  assert.deepEqual(planStudioLight('verdant', authored, time, null, clouds), plan, `${time}: deterministic`);
+  assert.deepEqual(planStudioLight('verdant', authored, time, null), plan, `${time}: deterministic`);
   assert.equal(plan.time, time);
   const band = STUDIO_TIME_BANDS[time];
   assert.ok(plan.sunElevationDeg >= band.min && plan.sunElevationDeg <= band.max, `${time}: elevation inside its band`);
   assert.equal(plan.sky.sunElevationDeg, plan.sunElevationDeg);
   assert.equal(plan.sky.sunAzimuthDeg, 115, `${time}: the authored bearing by default`);
   if (time === 'day') continue;
-  assert.deepEqual(plan.sky.cloudLayer.offset, [0.25, 0.75], `${time}: pinned cloud offset`);
-  assert.equal(plan.sky.cloudLayer.windDirRad, 3.66, `${time}: pinned wind`);
   assert.ok(plan.sky.sunIntensity > 0 && plan.sky.hemiIntensity > 0 && plan.sky.skyIntensity > 0, `${time}: lit`);
   assert.ok(plan.readability > 0 && plan.readability <= 1 && plan.horizon.dim > 0 && plan.horizon.dim <= 1, `${time}: bounded`);
   // overrides clamp into the band and the bearing follows the override
-  const low = planStudioLight('verdant', authored, time, { sunAzimuthDeg: 250, sunElevationDeg: -90 }, clouds);
-  const high = planStudioLight('verdant', authored, time, { sunElevationDeg: 90 }, clouds);
+  const low = planStudioLight('verdant', authored, time, { sunAzimuthDeg: 250, sunElevationDeg: -90 });
+  const high = planStudioLight('verdant', authored, time, { sunElevationDeg: 90 });
   assert.equal(low.sunElevationDeg, band.min, `${time}: clamped to the band floor`);
   assert.equal(high.sunElevationDeg, band.max, `${time}: clamped to the band ceiling`);
   assert.equal(low.sky.sunAzimuthDeg, 250, `${time}: bearing override`);
@@ -131,11 +126,10 @@ assert.ok(warm(plans.golden.sky.sunColorHex) > warm(plans.morning.sky.sunColorHe
 assert.ok(warm(plans.sunset.sky.sunColorHex) > warm(plans.golden.sky.sunColorHex), 'sunset is warmer than golden');
 assert.ok(warm(plans.night.sky.sunColorHex) < 0, 'moonlight is cool');
 // dusk: the key stands over the set sun's bearing, 5 degrees up; the dome's sun is below the horizon
-const dusk = planStudioLight('verdant', authored, 'dusk', { sunAzimuthDeg: 200 }, clouds);
+const dusk = planStudioLight('verdant', authored, 'dusk', { sunAzimuthDeg: 200 });
 assert.ok(dusk.sky.sunElevationDeg < 0);
 const expectedKey = studioSunDirection(STUDIO_DUSK_KEY_ELEVATION_DEG, 200);
 assert.deepEqual(dusk.keyDirection, expectedKey);
-assert.equal(dusk.sky.cloudLayer.shadow, false, 'a set sun casts no cloud shadows');
 for (const time of STUDIO_TIMES) if (time !== 'dusk') assert.equal(plans[time].keyDirection, null, `${time}: key follows the sky's sun`);
 // relative recipes keep an overcast map overcast (its weak authored key) while the moon is an absolute key
 const overcast = { ...authored, sunIntensity: 1.35, hemiIntensity: 0.74 };
@@ -195,18 +189,12 @@ function fakeWorld(mapId = 'verdant') {
 }
 const scene = new THREE.Scene();
 scene.userData.sunDirWorld = new THREE.Vector3(0.3, 0.5, -0.2).normalize();
-let historyResets = 0, taaResets = 0;
-scene.userData.volumetricClouds = { resetHistory: () => historyResets++ };
+let taaResets = 0;
 const applied = [];
 let active = fakeWorld();
 const pristine = active.snapshot();
-// main.ts's wiring: the battle sky's cloud derivation
-const cloudIdentity = (authored) => {
-  const layer = deriveCloudLayerPreset({ ...DEFAULT_SKY_PRESET, ...authored });
-  return { offset: [layer.offset[0], layer.offset[1]], windDirRad: layer.windDirRad };
-};
 const runtime = createStudioLightRuntime({
-  scene, cloudIdentity, getWorld: () => active.world,
+  scene, getWorld: () => active.world,
   applySky: (preset, key) => applied.push({ preset, key: key ? key.toArray() : null }),
   resetTemporalHistory: () => taaResets++,
 });
@@ -224,10 +212,10 @@ assert.equal(active.shared.color.getHex(), 0x336699, 'a material shared with a n
 assert.ok(active.ring.userData.horizonSunDir.value.distanceTo(scene.userData.sunDirWorld) < 1e-9, 'the ring takes the sky sun');
 assert.ok(active.terrain.userData.sunDirUniform.value.distanceTo(scene.userData.sunDirWorld) < 1e-9, 'the wall sky light turns');
 assert.equal(getVehicleReadabilityScale(), runtime.plan.readability);
-assert.equal(historyResets, 1); assert.equal(taaResets, 1);
+assert.equal(taaResets, 1);
 runtime.apply('golden', null);
 assert.equal(applied.length, 1, 'an unchanged plan applies nothing');
-assert.equal(historyResets, 1);
+assert.equal(taaResets, 1);
 runtime.apply('dusk', { sunAzimuthDeg: 200 });
 assert.equal(applied.length, 2);
 assert.deepEqual(applied[1].key, [...expectedKey], 'dusk hands the decoupled key to the composition root');
@@ -285,7 +273,7 @@ assert.equal(runtime.plan, null);
   const world = { mapId: 'alpine', group, config: { sky: { ...authored } } };
   const ringScene = new THREE.Scene();
   ringScene.userData.sunDirWorld = new THREE.Vector3(...studioSunDirection(32, 115));
-  const ringRuntime = createStudioLightRuntime({ scene: ringScene, cloudIdentity, getWorld: () => world,
+  const ringRuntime = createStudioLightRuntime({ scene: ringScene, getWorld: () => world,
     applySky: (preset, key) => { const dir = key ?? new THREE.Vector3(...studioSunDirection(preset.sunElevationDeg, preset.sunAzimuthDeg)); ringScene.userData.sunDirWorld.copy(dir); } });
   const before = data.slice();
   ringRuntime.apply('golden', { sunAzimuthDeg: 300 });

@@ -3,7 +3,7 @@
 // same scene state twice inside ONE page task — once through the cache, once with __SHADOW_DEBUG.noStaticCache — and
 // compares the frames pixel for pixel (8-bit luminance). Inside one task no game frame, wind tick or cloud step runs
 // between the two renders, and the temporal AA (its sub-pixel jitter and history, where the preset enables it) and the
-// volumetric clouds' jittered history accumulation are held for these renders unless --temporal, so a frame is a
+// sky's drift are held for these renders unless --temporal, so a frame is a
 // function of the scene state and any difference is the cache's. The A/A floor (the
 // uncached render twice) is measured first. After every comparison the cache is re-warmed, so each step captures the
 // path its change actually takes: a still frame (the reuse path), a hull moved and turned (the dynamic layer on the
@@ -17,7 +17,7 @@
 // turning and parked — cache on and off in A B B A segments.
 //
 //   node tools/shadow-cache-truth.mjs --root=<tree with dist/> --maps=verdant,monsoon [--out=<dir>] [--port=5395]
-//        [--session-mutex=<dir>] [--query=clouds=off] [--gate] [--temporal] [--flicker-frames=90] [--no-flicker]
+//        [--session-mutex=<dir>] [--query=<page query>] [--gate] [--temporal] [--flicker-frames=90] [--no-flicker]
 //
 // --gate exits 1 when any scenario differs by more than the A/A floor (+ --tolerance px). Writes <out>/result.json
 // and, for every scenario with a difference, a diff PNG (red: darker with the cache, green: darker without).
@@ -85,10 +85,9 @@ function installTruthHelpers(temporal) {
     else temporalHold ??= D.post.holdTemporalAA('qa');
   };
   setTemporal(!!temporal);
-  // the volumetric clouds accumulate a jittered history every frame (16 slots, Bayer offsets): hold it (their QA
-  // freeze keeps compositing the last history), so the sky is the same in both renders of a comparison
-  const clouds = D.scene?.userData?.volumetricClouds ?? null;
-  if (clouds && !temporal) clouds.frozen = true;
+  // the sky's clouds drift, and their shade with them: held, so the sky and the ground's shade are the same in both renders
+  const sky = D.scene?.userData?.photoSky ?? null;
+  if (sky && !temporal) sky.frozen = true;
   /** One complete frame of the current state: the lighting update (it arms the cache), then the post transaction. */
   const frame = (cached) => {
     debug().noStaticCache = !cached;
@@ -142,8 +141,8 @@ function installTruthHelpers(temporal) {
       return cv.toDataURL('image/png');
     },
   };
-  window.__SCT.releaseClouds = () => { if (clouds) clouds.frozen = false; };
-  return { width: cv.width, height: cv.height, cacheEnabled: !!telemetry()?.enabled, taa: D.post.taa.enabled, cloudsFrozen: !!clouds?.frozen };
+  window.__SCT.releaseSky = () => { if (sky) sky.frozen = false; };
+  return { width: cv.width, height: cv.height, cacheEnabled: !!telemetry()?.enabled, taa: D.post.taa.enabled, skyFrozen: !!sky?.frozen };
 }
 
 /** Run one scenario in the page: `body` mutates the state between pairs and returns the pairs to compare. */
@@ -342,7 +341,7 @@ async function flickerPhase(page, options) {
     const S = window.__SHADOW_DEBUG || (window.__SHADOW_DEBUG = {});
     S.forceAll = false; S.noStaticCache = false;
     window.__SCT.setTemporal(true);
-    window.__SCT.releaseClouds();
+    window.__SCT.releaseSky();
     window.__DEBUG.rig.release();
   });
   await sleep(1500);

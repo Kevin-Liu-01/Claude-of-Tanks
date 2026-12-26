@@ -175,11 +175,6 @@ const ratio = (m) => (m.sunIntensity * luminance(m.sunColor) * sinEl + m.hemiInt
 assert.ok(ratio(thick) < 1.05 && ratio(thin) > 1.25, `lit and shaded snow: ${ratio(thick).toFixed(2)} → ${ratio(thin).toFixed(2)}`);
 assert.ok(thin.saturation === thick.saturation && thin.whiteBalance.every((v, i) => v === thick.whiteBalance[i]), 'the overcast grade unchanged');
 assert.ok(thin.exposure < thick.exposure && thin.exposure > thick.exposure * 0.7, 'the camera adapts a little to the added light');
-const clouds = read('./volumetricClouds.ts');
-assert.match(clouds, /Math\.min\(lightTune\('CLOUD_DECK_SHADOW_CORE', CLOUD_LAYER_RULES\.deckShadowCore\), 1 - \(preset\.deckBeam \?\? 0\)\)/, 'a deck cell passes deckBeam');
-const layer = read('./cloudscapeLayer.ts');
-assert.match(layer, /deckBeam: clamp\(scape\.deckBeam \?\? 0, 0, 1\),/);
-
 // ---- 6. every map (2026-10-10: the owner's free hand lifted the protected maps): no map is held off by id
 assert.doesNotMatch(map, /PROTECTED_MAPS/, 'no per-map exclusion');
 // (2026-10-22, world-polish-240: Frosthollow on the owner's cumulus — no deck, so no deck beam)

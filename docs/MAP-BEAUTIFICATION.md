@@ -8405,6 +8405,16 @@ The airport's buildings, runway, aprons, roads, pads and objectives stand where 
   [4614, 5107, 3872] (on integ/226 f26e05d8c, merged in: [4720, 5213, 3872]); airfield's shard current built alone and
   after Verdant and Steinburg; 24 158 desktop triangles for the wreck (budget 26 000).
 
+### 2026-12-26 — Photographed skies on every map (release 288)
+
+Owner: "what if we pushed an isolated fix just making skies and clouds totally new? i just want to design from scratch i
+hate how our current clouds look", then of the pictures "this is so much better and optimize it too!". The drawn clouds of
+rounds 68 to 76, the layered sky and Clouds 2.0 described above are gone from the code. Every map but Mars and the Moon
+shows a CC0 photograph of a real sky, chosen by hour (`src/world/mapPhotoSkies.ts`): fair-weather cumulus on the
+temperate maps, high cirrus over the arid ones, storm cloud over Monsoon Ridge, a closed snow sky on Whiteout
+Station. How it is drawn is in [ARCHITECTURE.md](ARCHITECTURE.md). Not carried over: the storm lightning, the rain shafts,
+the fog bank and the contrails the old layer drew in the sky.
+
 ## Acceptance is visual and measured
 
 - Same camera/seed/tier before and after: tank-height foreground, middle-distance

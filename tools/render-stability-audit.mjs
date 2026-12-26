@@ -435,16 +435,11 @@ for (const preset of presets) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
     }
 
-    // The volumetric sky owns a separate render clock from shot simulation.
-    // Settle and freeze it too; otherwise this assertion measures animated
-    // cloud history, even on Low with every AO pass disabled.
-    const frozenClouds = D.scene.userData.volumetricClouds;
-    const savedCloudPreset = frozenClouds?.currentPreset;
-    const savedCloudFrozen = frozenClouds?.frozen;
-    if (frozenClouds && savedCloudPreset) {
-      frozenClouds.setPreset({ ...savedCloudPreset, windSpeed: 0 });
-      frozenClouds.settleForCapture(camera);
-      frozenClouds.frozen = true;
+    // The photographed sky drifts on its own clock, separate from the shot simulation's: hold it too, or this assertion
+    // measures the moving clouds.
+    const heldSky = D.scene.userData.photoSky, skyWasFrozen = heldSky?.frozen;
+    if (heldSky) {
+      heldSky.frozen = true;
       for (let frame = 0; frame < 8; frame++) D.post.render(0);
     }
     checkpointGl('cloud-settle-and-freeze');
@@ -501,10 +496,7 @@ for (const preset of presets) {
     } finally {
       taaHold.release();
     }
-    if (frozenClouds && savedCloudPreset) {
-      frozenClouds.frozen = savedCloudFrozen;
-      frozenClouds.setPreset(savedCloudPreset);
-    }
+    if (heldSky) heldSky.frozen = skyWasFrozen;
 
     let lods = 0;
     let zeroHysteresisLevels = 0;

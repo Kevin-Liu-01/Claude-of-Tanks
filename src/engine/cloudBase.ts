@@ -1,5 +1,5 @@
 /**
- * cloudBase.ts — a map's cloud base and cover as Clouds 2.0 draws them, for the world (2026-10-15, the SKY lane; SSOT
+ * cloudBase.ts — a map's cloud base and cover, for the world (2026-10-15, the SKY lane; SSOT
  * HZ.14 "resolveCloudBase and resolveCloudCover: gives Frosthollow, Cinder, Polders and Olympus their far country ...
  * delete the legacy cap", moved from the horizons lane, built on the Clouds 2.0 fix).
  *
@@ -15,12 +15,21 @@
  * three, no GLSL): the ring worker and the receipts read it.
  */
 import { CLOUDSCAPE_REGIMES, type CloudscapeConfig } from './cloudscapes.ts';
-import { CLOUD_DECK_TUNE, cloudShellCover } from './cloudLayers.ts';
 
-/** The base a map takes that authors neither a cloudscape base nor a deck altitude (cloudPresets.ts's default). */
+/** The base a map takes that authors neither a cloudscape base nor a deck altitude. */
 const DEFAULT_BASE_M = 1400;
 /** No cap: well over any far country (a float the panorama's shader can carry). */
 export const CLOUD_BASE_NO_CAP_M = 1e5;
+
+/**
+ * The share of the sky a deck of this coverage closes (1 and over: no break): the calibration the marched decks were drawn
+ * under (rounds 8 and 71), kept when the photographed skies replaced them (288), so every ring's cap stands where it did.
+ */
+function deckCover(coverage: number): number {
+  const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
+  const old = coverage * (1 - 0.08 * clamp((0.93 - coverage) / 0.2, 0, 1)) + clamp((coverage - 0.93) / 0.07, 0, 1) * 0.25;
+  return clamp(Math.max(old, 1.125 * coverage - 0.0175), 0, 1.25);
+}
 
 interface CloudBase {
   /** The main lane's base (m). */
@@ -58,10 +67,7 @@ export function resolveCloudBase(cfg: CloudBaseInput | null | undefined): CloudB
   const thicknessM = clouds?.thicknessM ?? row.thicknessM;
   const coverage = clouds?.coverage ?? row.coverage;
   const deck = row.stratiform >= 0.5;
-  // a deck's lane admits cloudShellCover(coverage) of the weather and the render tune scales a cell deck's (cloudLayers.ts)
-  // (the shell closes where its cover reaches 1: no weather column left under the admitted share, no cell gap —
-  // cloudShaders.ts cl2Shell's gapOn and footprint)
-  const shell = deck ? cloudShellCover(coverage, true) * ((clouds?.cells ?? row.cells) >= 0.5 ? CLOUD_DECK_TUNE.CLOUD_DECK_COVER ?? 1 : 1) : coverage;
+  const shell = deck ? deckCover(coverage) : coverage;
   const cover = Math.min(1, shell);
   const closed = deck && shell >= 1;
   return { baseM, topM: baseM + thicknessM, cover, deck, closed, capM: closed ? baseM + 0.5 * thicknessM : CLOUD_BASE_NO_CAP_M };
