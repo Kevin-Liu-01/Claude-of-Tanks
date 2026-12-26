@@ -117,11 +117,14 @@ function censusFrames(n, bands = false) {
     const pass = sc === null ? 'shadow' : (sc === scene ? 'main' : 'other');
     const inst = object.isInstancedMesh ? object.count : (geometry?.isInstancedBufferGeometry ? geometry.instanceCount : 1);
     const key = `${pass} ${groupOf(object)} ${label(object)} {${matOf(object.material)}}`;
-    const r = rows[key] ??= { calls: 0, draws: 0, instances: 0 };
+    const r = rows[key] ??= { calls: 0, draws: 0, instances: 0, triangles: 0 };
+    const before = R.info.render.triangles;
     r.calls++; if (inst > 0) { r.draws++; r.instances += inst; }
     const t = totals[pass] ??= { calls: 0, draws: 0 };
     t.calls++; if (inst > 0) t.draws++;
-    return orig.call(this, camera, sc, geometry, material, object, group);
+    const drawn = orig.call(this, camera, sc, geometry, material, object, group);
+    r.triangles += R.info.render.triangles - before;
+    return drawn;
   };
   return new Promise((resolve) => {
     let left = n + 1; // the first callback opens the window at a frame boundary
@@ -139,7 +142,7 @@ function censusFrames(n, bands = false) {
       R.renderBufferDirect = orig;
       const count = last - first;
       const per = (v) => Math.round(v / count * 10) / 10;
-      const table = Object.entries(rows).map(([k, r]) => ({ key: k, calls: per(r.calls), draws: per(r.draws), instances: per(r.instances) }))
+      const table = Object.entries(rows).map(([k, r]) => ({ key: k, calls: per(r.calls), draws: per(r.draws), instances: per(r.instances), triangles: per(r.triangles) }))
         .sort((a, b) => b.draws - a.draws);
       resolve({ frames: count, totals: Object.fromEntries(Object.entries(totals).map(([k, t]) => [k, { calls: per(t.calls), draws: per(t.draws) }])),
         info: { calls: R.info.render.calls, triangles: R.info.render.triangles }, table });
