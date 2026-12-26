@@ -762,6 +762,8 @@ worldRuntime = createWorldActivationRuntime<
   publishActivationTrace: (trace) => { window.__WORLD_LOAD = trace; },
   publishMinimapTrace: (trace) => { window.__MINIMAP_LOAD = trace; },
 });
+// (288) the boot sky is the default preset, without Verdant's photo: a Verdant staged without a battle's hour gets its own
+worldRuntime.invalidateSkyPresentation();
 const residentLimits = worldRuntime.resourceLimits;
 const worldPrefetchStats = worldRuntime.prefetchStats;
 if (typeof window !== 'undefined') window.__WORLD_PREFETCH = worldPrefetchStats;
