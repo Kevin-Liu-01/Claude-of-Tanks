@@ -5164,6 +5164,7 @@ const studioAccess = createStudioAccess({
       if (how?.relight) runtime.restore(); // (its plan applies again over the battle light the relight applied)
       const applied = runtime.apply(time, light);
       await sky.photoReady(); // (288) the hour's photographed sky shows with its light
+      if (owner && !owner.current()) return null; // (an exit during that wait restored the map's air: it stays)
       // (the map's air) the Studio films the full count at its own hour, on its pinned fx clock; (round 3 A10) an air whose
       // import lands after the session ended applies nothing: that exit's restore stays the last word
       mapAmbience.setDensityOverride(1);

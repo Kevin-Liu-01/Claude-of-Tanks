@@ -859,7 +859,7 @@ for (const [name, start, ended] of [
   const restore = property('restoreStudioAtmosphere: () => {', 'getStudioLight:');
   const makeContext = (ports) => new Function('ports', `${stripTypeScriptTypes(`
     function makeMainContext(ports) {
-    const { battleAtmosphere, currentWorld, game, mapAmbience } = ports;
+    const { battleAtmosphere, currentWorld, game, mapAmbience, sky } = ports;
     // main.ts's own (the light runtime's chunk is loaded: its import is the light's half, scenario 9 and main's pin above)
     let studioLightRuntime = ports.studioLightRuntime, studioLightLive = ports.studioLightLive;
     let battleWatchdogRadianceScale = 1, baseFogDensity = 0;
@@ -878,13 +878,34 @@ for (const [name, start, ended] of [
     };
     return { mapAmbience, prepared, land: () => landModule({ createMapAmbience: () => runtime }) };
   };
-  const contextFor = (mapAmbience) => {
+  const contextFor = (mapAmbience, photoReady = async () => {}) => {
     const light = { apply: (time) => ({ time }), restore: () => {} };
     return makeContext({
       battleAtmosphere: { prepare: async () => {} }, currentWorld: () => ({ mapId: 'verdant' }), game: { mapId: 'verdant' },
-      mapAmbience, studioLightRuntime: { load: async () => light }, studioLightLive: light,
+      mapAmbience, studioLightRuntime: { load: async () => light }, studioLightLive: light, sky: { photoReady },
     });
   };
+  // (288) the exit outlived the hour's sky photo: the teardown restored the air, then the photo landed
+  {
+    const { mapAmbience, prepared, land } = air();
+    const overrides = [];
+    const setDensityOverride = mapAmbience.setDensityOverride.bind(mapAmbience);
+    mapAmbience.setDensityOverride = (value) => { overrides.push(value); setDensityOverride(value); };
+    let landPhoto = null;
+    const context = contextFor(mapAmbience, () => new Promise((resolve) => { landPhoto = resolve; }));
+    const session = createStudioSession();
+    const owner = session.beginEntry();
+    session.open(owner);
+    const work = context.prepareStudioAtmosphere('night', null, owner);
+    await settle();
+    session.beginExit();
+    context.restoreStudioAtmosphere();
+    session.close();
+    landPhoto();
+    land();
+    assert.equal(await work, null);
+    assert.deepEqual([overrides, prepared], [[null], []], 'a closed session\'s photo sets no air over the restore');
+  }
   // the exit outlived the air's import: the teardown restored, then the import landed
   {
     const { mapAmbience, prepared, land } = air();
