@@ -319,7 +319,7 @@ async function main() {
       light: lm ? { mode: lm.mode, night: +(+lm.night).toFixed(3), exposure: +(+lm.exposure).toFixed(3), illuminance: +(+lm.illuminance).toFixed(3),
         overcast: +(+lm.overcast).toFixed(3), deckClosure: +(+lm.deckClosure).toFixed(3) } : null,
       sun,
-      clouds: !!D?.scene?.userData?.volumetricClouds,
+      sky: D?.scene?.userData?.photoSky?.current ?? null,
       shadows: D?.renderer?.shadowMap?.enabled ?? null, environment: !!D?.scene?.environment, fog: !!D?.scene?.fog,
       // the debug surface's getter (src/dev/debugSurface.ts graphicsContextLost); the recovery screen names a failed restore
       contextLost: (() => { try { return D.graphicsContextLost === true; } catch { return null; } })(),

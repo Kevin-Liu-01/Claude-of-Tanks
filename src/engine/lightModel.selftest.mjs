@@ -17,7 +17,6 @@ import {
   DEFAULT_GROUND_ALBEDO, EXPOSURE_REFERENCE_ILLUMINANCE, hexToLinear, isGalaxySky, lightTune, importGroundedLightModel, luminance,
   resolveLightModel, resolveOvercast, resolveDeckClosure, DECK_CLOSED_COVERAGE, OVERCAST_DIRECT_CUT_SHARED,
 } from './lightModelCore.ts';
-import { CLOUD_LAYER_RULES } from './cloudPresets.ts';
 import { ATMO_GROUND_KM, skyPresetToAtmosphere } from './atmosphere.ts';
 import { transmittanceDirect } from './atmosphere.test-support.mjs';
 import { DEFAULT_SKY_PRESET } from './sky.ts';
@@ -121,7 +120,7 @@ assert.ok(overcastModel.exposure / clear.exposure < clear.illuminance / overcast
 // cut, so the exposure and the open ground's mean level hold.
 {
   assert.equal(OVERCAST_DIRECT_CUT_SHARED, OVERCAST_DIRECT_CUT, 'the shared copy of the cut (the far ranges build before the model loads)');
-  assert.deepEqual([...DECK_CLOSED_COVERAGE], [...CLOUD_LAYER_RULES.deckClosedCoverage], 'the light model and the layer close a deck at one coverage');
+  assert.deepEqual([...DECK_CLOSED_COVERAGE], [0.95, 0.97], 'the coverage a deck closes over');
   const scape = (regime, coverage) => ({ ...verdantSky, cloudscape: { regime, coverage } });
   // the closure: a broken deck none, a closed one whole; a shadow-casting cumulus, an authored overcast and a tier without
   // the layer keep the uniform rule (1)
@@ -145,9 +144,6 @@ assert.ok(overcastModel.exposure / clear.exposure < clear.illuminance / overcast
   near(spatial.exposure, uniform.exposure, 1e-12, 'and the exposure');
   near(spatial.hemiIntensity, uniform.hemiIntensity, 1e-12, 'the deck\'s glow is its own');
   spatial.groundRadiance.forEach((g, c) => near(g, uniform.groundRadiance[c], 1e-12, `the ground's radiance (ch${c}): the average sun`));
-  // the cells: a deck cell takes the thick core, so a shaded cell keeps (1 − core) of the clear sun — under the closed
-  // deck's own residual only when the core passes the cut
-  assert.ok(CLOUD_LAYER_RULES.deckShadowCore >= 0.85 && CLOUD_LAYER_RULES.deckShadowCore <= 0.95, 'a deck cell takes most of the sun');
   // a closed deck: unchanged by the pattern
   const titanSky = { ...DEFAULT_SKY_PRESET, ...getMapConfig('titan_gorge').sky, cloudscape: getMapConfig('titan_gorge').clouds };
   const titanAtmo = skyPresetToAtmosphere(titanSky);
@@ -371,8 +367,8 @@ const renderer = readFileSync(new URL('./renderer.ts', import.meta.url), 'utf8')
 assert.match(renderer, /renderer\.toneMapping = THREE\.AgXToneMapping;/, 'AgX');
 assert.match(renderer, /renderer\.toneMappingExposure = 1\.0;/, 'the exposure is the light model\'s');
 const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-// (2026-10-05: and the same deck pattern — the volumetric layer's — as the rig resolves it)
-assert.match(sky, /resolveLightModel\(preset, params, \{ irradianceRaw: [^}]*\},\s*authoredSunOf\(preset as LightModelPreset\), !!volumetricClouds\)/, 'the environment\'s ground sees the same moon the rig lights');
+// (2026-10-05: and the same deck pattern — the cloud shade map's — as the rig resolves it)
+assert.match(sky, /resolveLightModel\(preset, params, \{ irradianceRaw: [^}]*\},\s*authoredSunOf\(preset as LightModelPreset\), true\)/, 'the environment\'s ground sees the same moon the rig lights');
 assert.match(lighting, /const authoredSun = authoredSunOf\(opts\);/);
 assert.match(main, /setSun: \(skyConfig\) => lighting\.setSun\(sky\.sunDir, withWorldCloudscape\(skyConfig\)\),/, 'the world activation sets the light with the deck');
 assert.match(main, /getBattleSkyConfig: \(\) => withWorldCloudscape\(currentWorld\(\)\?\.config\.sky \?\? null\),/, 'and so does the Garage trim\'s restore');
@@ -396,8 +392,8 @@ for (const [file, src] of [['lighting.ts', lighting], ['sky.ts', sky], ['post.ts
 const grounded = read('./lightModel.ts');
 assert.doesNotMatch(grounded.replace(/^import type [^;]+;$/gm, ''), /^import /m, 'the grounded model has no runtime import');
 assert.match(core, /import\('\.\/lightModel\.ts'\)/, 'the core loads it on demand');
-assert.match(read('./battleAtmosphereAccess.ts'), /ask\(groundedLightChunk, entry\), ask\(cloudscapeChunk, entry\)/, 'with the battle atmosphere\'s prepare');
-assert.match(read('../main.ts'), /await Promise\.all\(\[import\('\.\/dev\/shotRuntime\.ts'\), loadGroundedLightModel\(\), loadCloudscapeLayers\(\)\]\)/,
+assert.match(read('./battleAtmosphereAccess.ts'), /const parts = \[ask\(groundedLightChunk, entry\)\];/, 'with the battle atmosphere\'s prepare');
+assert.match(read('../main.ts'), /await Promise\.all\(\[import\('\.\/dev\/shotRuntime\.ts'\), loadGroundedLightModel\(\)\]\)/,
   'and the capture staging (the census and the map probes stage maps without the battle atmosphere)');
 assert.equal(EXPOSURE_REFERENCE_ILLUMINANCE, 3.0);
 near(exposureFor(EXPOSURE_REFERENCE_ILLUMINANCE), EXPOSURE_KEY, 1e-12, 'the handed-over meter reference');

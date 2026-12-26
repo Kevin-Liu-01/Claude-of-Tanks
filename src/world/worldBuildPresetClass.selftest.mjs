@@ -69,7 +69,7 @@ const turn = async () => { for (let i = 0; i < 6; i++) await new Promise((resolv
   const runtime = createWorldActivationRuntime({
     initialMapId: 'verdant',
     coordinatorDependencies: dependencies(scene),
-    swapSceneWorld() {}, setSceneWorldActive() {}, ensureCloudTextures() {}, awaitInitialCloudWarm: async () => {},
+    swapSceneWorld() {}, setSceneWorldActive() {}, loadSkyPhoto: async () => {},
     applySkyPreset() {}, applySkyPresentation() {}, setSun() {}, getFogDensity: () => 0, onFogDensityChanged() {},
     canCreateCollider: () => false, createCollider: () => null, placeGarage() {},
     isMinimapReady: () => false, buildMinimap() {}, loadMinimapAsset: async () => false,
@@ -110,7 +110,7 @@ const turn = async () => { for (let i = 0; i < 6; i++) await new Promise((resolv
   const runtime = createWorldActivationRuntime({
     initialMapId: 'verdant',
     coordinatorDependencies: dependencies(scene, { buildClass: undefined }), // the default: the live preset's class
-    swapSceneWorld() {}, setSceneWorldActive() {}, ensureCloudTextures() {}, awaitInitialCloudWarm: async () => {},
+    swapSceneWorld() {}, setSceneWorldActive() {}, loadSkyPhoto: async () => {},
     applySkyPreset() {}, applySkyPresentation() {}, setSun() {}, getFogDensity: () => 0, onFogDensityChanged() {},
     canCreateCollider: () => false, createCollider: () => null, placeGarage() {},
     isMinimapReady: () => false, buildMinimap() {}, loadMinimapAsset: async () => false,

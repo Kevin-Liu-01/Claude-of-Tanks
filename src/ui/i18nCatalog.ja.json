@@ -1293,7 +1293,7 @@
   "settings.preset.note.high": "高密度画面で最大1.5倍の解像度、すべての草、700 mまでの影、すべての光エフェクト。",
   "settings.preset.note.medium": "ネイティブ解像度、草は半分、520 mまでの影、すべての光エフェクト。",
   "settings.preset.note.low": "ネイティブ解像度、草は4分の1、380 mまでの影、光エフェクトなし、地面テクスチャは半分のサイズ。",
-  "settings.preset.note.ultraLow": "0.8倍の解像度、最も簡素な地面の陰影、平面の雲、ブルームなし、200 mまでの影、地面テクスチャは半分のサイズ。",
+  "settings.preset.note.ultraLow": "0.8倍の解像度、最も簡素な地面の陰影、空は半分のサイズ、ブルームなし、200 mまでの影、地面テクスチャは半分のサイズ。",
   "settings.preset.note.mobileHigh": "最大1.7倍の解像度、2倍のエッジ平滑化、340 mまでの影。",
   "settings.preset.note.mobile": "最大1.4倍の解像度、300 mまでの影。",
   "settings.preset.note.mobileLow": "ネイティブ解像度、260 mまでの影で、フレームレートがより安定します。",

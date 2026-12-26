@@ -1,14 +1,14 @@
 // battleAtmosphereLanding.selftest.mjs — which sky parts a battle atmosphere prepare's landing holds
 // (2026-11-02 audit R6, round 5 U8 review). Copyright © 2026 Kevin B. Liu.
 //
-// A Studio light apply (a prepare without `entry`) never waits on a sky part's re-ask (the grounded light model's,
-// the cloudscapes'): the part still in flight is its prepare's `landing`, and once that lands the Studio lights the
+// A Studio light apply (a prepare without `entry`) never waits on a sky part's re-ask (the grounded light model's):
+// the part still in flight is its prepare's `landing`, and once that lands the Studio lights the
 // same light again with `{ relight: true }` (game/studioLightLanding.selftest.mjs). (round 5 U8) A relight applies
 // its light again whatever was applied before (the runtime's reset, main.ts's restore of the Studio's plan), so a
 // part installed by the time its light applies is no landing of it, though the part's chunk may still read 'loading'
 // (its load installs it the moment before the chunk reads 'ready'); counted, it lit the Studio once more for nothing.
 // That rule has two bounds, each held here:
-// - a relight still counts a part that is not installed (cases 2 and 4): left out, the part lands and the Studio is
+// - a relight still counts a part that is not installed (case 2): left out, the part lands and the Studio is
 //   never lit with it (round 4's regression, for a relight);
 // - a prepare that is no relight still counts an installed part whose chunk is loading (case 3): its runtime apply
 //   may be kept (the runtime keeps a light it applied for the same battlefield, seed and time), so its light may
@@ -20,23 +20,20 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 
-let clock = 1000;
+const clock = 1000;
 performance.now = () => clock; // the lazy chunks' default clock
 Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true, writable: true });
 
 const LIGHT = './lightModel.ts';
-const CLOUDS = './cloudscapeLayer.ts';
-const parentOf = new Map([[LIGHT, '/src/engine/lightModelCore.ts'], [CLOUDS, '/src/engine/cloudPresets.ts']]);
-const asked = new Map([[LIGHT, 0], [CLOUDS, 0]]);
+const parentOf = new Map([[LIGHT, '/src/engine/lightModelCore.ts']]);
+const asked = new Map([[LIGHT, 0]]);
 /** Per part: 'down' (the resolve throws), 'hang' (the module waits on that part's gate) or 'up'. */
-const network = new Map([[LIGHT, 'down'], [CLOUDS, 'down']]);
-const GATE = new Map([[LIGHT, '__cotLightGate'], [CLOUDS, '__cotCloudsGate']]);
+const network = new Map([[LIGHT, 'down']]);
+const GATE = new Map([[LIGHT, '__cotLightGate']]);
 // stand-ins that record their install; each ask its own URL, so a module that failed is never the one the next ask gets
 const BODY = new Map([
   [LIGHT, 'export function groundedLightModel() { globalThis.__cotGrounded = (globalThis.__cotGrounded ?? 0) + 1;'
     + ' return () => null; }'],
-  [CLOUDS, 'export function cloudscapeLayer() { globalThis.__cotCloudscape = (globalThis.__cotCloudscape ?? 0) + 1;'
-    + ' return (legacy) => legacy; }'],
 ]);
 const hook = registerHooks({
   resolve(specifier, context, next) {
@@ -65,20 +62,19 @@ try {
   const { createBattleAtmosphereAccess } = await import('./battleAtmosphereAccess.ts');
   const { importGroundedLightModel } = await import('./lightModelCore.ts');
   const access = createBattleAtmosphereAccess(() => ({}), async () => ({
-    createBattleAtmosphereRuntime: () => ({ prepare() {}, reset() {} }),
+    createBattleAtmosphereRuntime: () => ({ prepare() {}, reset() {}, async loadPhoto() {} }),
   }));
   const RELIGHT = Object.freeze({ relight: true });
   /** One Studio light apply as main.ts prepareStudioAtmosphere makes it (a relight with `{ relight: true }`). */
   const studio = (how) => access.prepare(0, 'fjord', ['day'], how);
 
-  // ---- 0. a battle entered in an outage: its runtime loads and both parts fail. The network comes back for the
-  // light model, whose transfer hangs; the cloudscapes fail again and stand failed inside their backoff (two failures
-  // in a row: 2 s, and this clock stands still), so the light model is the one part in flight from here to case 3
+  // ---- 0. a battle entered in an outage: its runtime loads and the light model fails. The network comes back, and
+  // its transfer hangs: the part in flight from here to case 3
   await access.prepare(1, 'fjord', undefined, { entry: true });
   const openLight = hold(LIGHT);
   await studio();
   await turns();
-  assert.deepEqual([asked.get(LIGHT), asked.get(CLOUDS)], [2, 2], 'the Studio asked both parts again once');
+  assert.equal(asked.get(LIGHT), 2, 'the Studio asked the part again once');
   assert.equal(globalThis.__cotGrounded ?? 0, 0, 'nothing is installed yet');
 
   // ---- 1. a Studio apply while the light model's re-ask hangs: the part is its landing (the runtime is loaded, so the
@@ -108,21 +104,6 @@ try {
   if (plain?.landing instanceof Promise) assert.equal(await plain.landing, false, 'a later prepare makes an earlier landing false');
   if (relit?.landing instanceof Promise) assert.equal(await relit.landing, false);
   assert.equal(globalThis.__cotGrounded, 2, 'the chunk installed its own transfer');
-
-  // ---- 4. the cloudscapes, past their backoff: asked again, their transfer hangs, and a relight made while they are
-  // not installed holds them as its landing, true once they land
-  clock += 2000;
-  const openClouds = hold(CLOUDS);
-  const relitClouds = await studio(RELIGHT);
-  assert.equal(asked.get(CLOUDS), 3, 'past the backoff the cloudscapes are asked again');
-  assert.equal(globalThis.__cotCloudscape ?? 0, 0);
-  if (!(relitClouds?.landing instanceof Promise)) {
-    problems.push('a relight lit without the cloudscapes in flight (not installed) reported no landing (they land and the Studio is never lit with them)');
-  } else {
-    openClouds();
-    assert.equal(await relitClouds.landing, true, 'the relight\'s landing is true once the cloudscapes land');
-    assert.equal(globalThis.__cotCloudscape, 1);
-  }
 } finally {
   hook.deregister();
 }

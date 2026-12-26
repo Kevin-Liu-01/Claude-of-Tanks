@@ -21,15 +21,14 @@ const SITE = /modelMatrix\s*\*|instanceMatrix\s*\*|=\s*modelMatrix\s*;/g;
 
 // kind: 'batching' = the file's hooks carry their own USE_BATCHING branch (checked: the file has one); 'unbatched' = no
 // BatchedMesh draws the material (the reason says what does); 'baked' = a BatchedMesh draws it with USE_BATCHING undefined
-const UNBATCHED_SKY = 'the sky, cloud and horizon passes: plain meshes of their own';
+const UNBATCHED_SKY = 'the sky and horizon passes: plain meshes of their own';
 export const LEDGER = Object.freeze({
   'src/engine/lodShadowFade.ts': { n: 2, kind: 'batching', why: 'the shadow fade carries batchingMatrix itself (vehicle batches)' },
   'src/engine/thermalVehicles.ts': { n: 2, kind: 'batching', why: 'the thermal view carries batchingMatrix itself (vehicle batches)' },
   'src/fx/structureMask.ts': { n: 1, kind: 'batching', why: 'the structure mask composes modelMatrix * batchingMatrix * instanceMatrix itself' },
   'src/game/juggernautVisual.ts': { n: 2, kind: 'batching', why: 'the shield carries batchingMatrix itself' },
   'src/vehicles/materials.ts': { n: 6, kind: 'batching', why: 'the hull hooks carry batchingMatrix themselves (tankFactoryCore batches)' },
-  'src/engine/sky.ts': { n: 2, kind: 'unbatched', why: UNBATCHED_SKY },
-  'src/engine/volumetricClouds.ts': { n: 1, kind: 'unbatched', why: UNBATCHED_SKY },
+  'src/engine/sky.ts': { n: 1, kind: 'unbatched', why: UNBATCHED_SKY },
   'src/world/horizonFarRange.ts': { n: 1, kind: 'unbatched', why: UNBATCHED_SKY },
   'src/world/horizonPanorama.ts': { n: 1, kind: 'unbatched', why: UNBATCHED_SKY },
   'src/world/horizonVista.ts': { n: 3, kind: 'unbatched', why: 'the vista: plain and instanced meshes' },

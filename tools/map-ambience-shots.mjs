@@ -21,6 +21,7 @@ import { isMainModule, mapProbeLaunchOptions, resolveGroundPose, sleep } from '.
 import { settleMapTextures } from './map-environment-acquisition.mjs';
 import { PINNED_SCENE, configurePinnedScene } from './pinned-scene-acquisition.mjs';
 import { selectChasePose } from './visual-census-views.mjs';
+import { HOLD_SKY_SCRIPT } from './sky-hold.mjs';
 import { censusShotView } from './visual-census.mjs';
 import { MAP_IDS } from '../src/world/maps/mapIds.ts';
 import { BOOT_LOADED_EXPRESSION } from './game-readiness.mjs';
@@ -73,14 +74,7 @@ function poseScript(pose) {
     const D = window.__DEBUG, hf = D.world.heightField, V = D.camera.position.constructor;
     const resolved = resolveGroundPose(${JSON.stringify({ cam: pose.cam, at: pose.at })}, (x, z) => hf.getHeightAt(x, z), 511, ${pose.fov});
     D.rig.setExternalPose(new V(...resolved.cam), new V(...resolved.at), resolved.fov);
-    const vc = D.scene.userData.volumetricClouds;
-    if (vc) {
-      for (const key of ['weatherShift', 'noiseShift', 'cirrusShift']) {
-        const v = vc[key];
-        if (v && typeof v.set === 'function') { if (v.isVector3) v.set(0, 0, 0); else v.set(0, 0); }
-      }
-      if (typeof vc.resetHistory === 'function') vc.resetHistory();
-    }
+    ${HOLD_SKY_SCRIPT};
     D.world.update(0, D.camera.position, D.camera.getWorldDirection(new V()), null);
     D.lighting.updateFrustums();
     D.lighting.update(true);

@@ -3,8 +3,7 @@
 // lane's and the integrator's line) while still separating near, mid and far (each kilometre adds haze: no plateau);
 // the layer's path average equals the integral it stands for; the aerial pass runs it only over the physically based sky
 // (the mobile tier's legacy law is untouched), a closed deck dims its in-scatter target, and the materials' fog keeps only
-// a share of its old share on that path. The clouds keep their own law (volumetricClouds.ts CLOUD_AERIAL): the labs showed
-// this law's slant through the layer washing a low deck's structure toward the horizon's white.
+// a share of its old share on that path.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -64,8 +63,8 @@ for (const id of MAP_IDS) {
 }
 assert.ok(checked >= 30, `the authored maps (${checked})`);
 
-// ---- the wiring: the aerial pass (only over the physically based sky), the clouds, the materials' fog
-const post = here('./post.ts'), sky = here('./sky.ts'), clouds = here('./volumetricClouds.ts');
+// ---- the wiring: the aerial pass (only over the physically based sky), the materials' fog
+const post = here('./post.ts'), sky = here('./sky.ts');
 assert.match(post, /bool hazeLaw = uAtmo > 0\.5 && uHazeLaw\.x > 0\.0;/, 'the law runs over the physically based sky only');
 assert.match(post, /vec3 trans = hazeTransmittance\( sig, rayT, hazeLayerMean\( hzY0 \* uHazeLaw\.y, hzY1 \* uHazeLaw\.y \), uHazeChroma \);\s*texel\.rgb = texel\.rgb \* trans \+ hazeCol \* \( 1\.0 - trans \);/);
 assert.match(post, /float hzD = max\( -viewZ - 85\.0, 0\.0 \);/, 'the legacy law stays for the mobile tier');
@@ -116,7 +115,7 @@ assert.match(post, /\(u\.uHazeLaw\.value as THREE\.Vector4\)\.x = 0;/, 'the lega
 assert.match(post, /\* \( hazeLaw \? uDetailW : 1\.0 \)/, 'the green hue clamp keeps only its sniper-scope share on the law');
 assert.match(sky, /atmosphereState\.fogDensity = preset\.fogDensity;/, 'the sky publishes the map\'s air');
 assert.match(sky, /\* \(atmosphereState\.active \? lightTune\('AERIAL_MATERIAL_FOG_SHARE', HAZE_MATERIAL_FOG_SHARE\) : 1\)\);/, 'the materials\' fog thins only over the physically based sky');
-// the target's two terms under the light model's overcast, shared by the aerial pass and the cloud trace (2026-10-03, the
+// the target's two terms under the light model's overcast (2026-10-03, the
 // gauntlet's wave 17 on Frosthollow: the deck's far rows paled to the clear horizon over ranges on the dim overcast haze)
 // (2026-10-09, the skies lane's night level: the air's level under the sky behind it eases to HAZE_NIGHT_LEVEL with the
 // night — post.ts reads it between the terms and the law)
@@ -139,18 +138,13 @@ assert.match(post, /vec3 target = mix\( skyT, uAtmoFogTint \* \( skyL \/ tintL \
   }
   assert.equal(hazeTargetTerms(1, Number.NaN, { x: 0, y: 0 }).x, 1, 'a missing fogMix: still the deck\'s grey under a closed deck');
   const out = { x: 0, y: 0 }; assert.equal(hazeTargetTerms(0.3, 0.5, out), out, 'written in place');
-  assert.match(clouds, /const terms = hazeTargetTerms\(overcast, a\.fogMix \?\? 0, this\.hazeTerms\);/, 'the cloud trace reads the same terms');
-  assert.match(clouds, /\.set\(terms\.x, terms\.y, 0, smoothstep01\(overcast \/ 0\.3\)\);/, 'its hue by the terms\' weight, its share by the overcast');
   const panorama = here('../world/horizonPanorama.ts');
   assert.match(panorama, /const terms = hazeTargetTerms\(overcast, atmosphere\.fogMix \?\? 0, \{ x: 0, y: 0 \}\);\s*const mix = terms\.x, targetK = terms\.y;/,
     'the far bake\'s port reads the same terms');
   // the extinction's chroma, read per frame (1: HAZE_EXT_CHROMA exactly)
   const v = { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } };
   assert.deepEqual([...Object.values(hazeExtinctionChroma(v)).slice(0, 3)], [...HAZE_EXT_CHROMA], 'the per-channel extinction');
-  assert.match(clouds, /vec3 law = mix\( target, uOvercastTint \* \( luma\( target \) \/ max\( luma\( uOvercastTint \), 1e-4 \) \), uOvercastHaze\.x \) \* uOvercastHaze\.y;/,
-    'the pass\'s target: the tint\'s hue at the sky\'s luminance, a level under it');
 }
-assert.doesNotMatch(clouds, /HAZE_LAW_GLSL|hazeSigma/, 'the clouds keep their own haze law (CLOUD_AERIAL)');
 // ---- the dome's horizon under a deck (2026-10-04, Whiteout's beige band over its far ice sheet; Titan Gorge, Frosthollow):
 // from an elevated eye the dome showed between the deck and the far ridges, and it was the clear sky's LUT — warm at the
 // anti-sun horizon under a low sun. The pair (e675ad400 against the haze target alone) left the band pixel for pixel: it
@@ -161,15 +155,6 @@ assert.doesNotMatch(clouds, /HAZE_LAW_GLSL|hazeSigma/, 'the clouds keep their ow
   assert.match(sky, /float deckW = max\( uDeckHorizon\.w \* \( 1\.0 - smoothstep\( 0\.0, 0\.12, direction\.y \) \), uDeckClosed \);\s*if \( deckW > 0\.0 \) \{\s*float deckTintL = max\( dot\( uDeckHorizon\.rgb, vec3\( 0\.2126, 0\.7152, 0\.0722 \) \), 1e-4 \);[\s\S]{0,300}float deckL = dot\( skyCol, vec3\( 0\.2126, 0\.7152, 0\.0722 \) \);\s*if \( uDeckClosed > 0\.0 \) \{\s*vec2 hzXZ = length\( direction\.xz \) > 1e-4 \? normalize\( direction\.xz \) : vec2\( 1\.0, 0\.0 \);\s*deckL = mix\( deckL, dot\( atmoSky\( vec3\( hzXZ\.x, 0\.0, hzXZ\.y \) \), vec3\( 0\.2126, 0\.7152, 0\.0722 \) \), uDeckClosed \);\s*\}\s*skyCol = mix\( skyCol, uDeckHorizon\.rgb \* \( deckL \/ deckTintL \), deckW \);\s*\}\s*float cosSun = dot\( direction, uSunDirection \);/,
     'the dome: the deck\'s grey at the horizon (a closed deck\'s everywhere, at the horizon\'s level), after the environment bake\'s early return and before the knee');
   assert.ok(sky.indexOf('float deckW') > sky.indexOf('if ( uEnvBake > 0.5 ) {'), 'the environment bake keeps the raw sky');
-  // the hole itself was the cloud field's: a closed deck keeps no hole — (Clouds 2.0, 2026-10-06) its lane admits every
-  // column from the light model's closing coverage (the old slab's closed floor and its far band went with the slab)
-  {
-    const { cloudShellCover } = await import('./cloudLayers.ts');
-    for (const c of [0.97, 0.99, 1]) assert.ok(cloudShellCover(c, true) >= 1, `a closing deck admits every column (${c})`);
-    // (round 8, 2026-10-07: a broken deck's cover is calibrated so its dome's cover is its coverage — cloudDeckCover's
-    // receipt — and stays under 1 below the closing coverage, its cells' lanes open)
-    assert.ok(cloudShellCover(0.86, true) < 1, 'a broken deck keeps its breaks');
-  }
   assert.match(sky, /deckOvercast = model\.mode === 'physical' \? Math\.min\(1, Math\.max\(0, model\.overcast\)\) : 0;\s*const deckKnob = lightTune\('SKY_DECK_HORIZON', 1\);\s*\(u\.uDeckHorizon\.value as THREE\.Vector4\)\.set\(tint\.r, tint\.g, tint\.b, deckOvercast \* deckKnob\);/,
     'by the light model\'s overcast, on the grounded rig only');
   // a closed deck (Titan Gorge's dense overcast, Whiteout's stratus) greys the whole dome, ramped in over the last tenth of

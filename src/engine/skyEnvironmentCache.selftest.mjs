@@ -119,7 +119,7 @@ const configuredSource = fn('configureSkyUniforms');
 // every radiance formula and injected shader byte, so any sky redesign failed here. The lunar Earth uniform's wiring is
 // still checked on the current source, and the bake owner below executes the real configureSkyUniforms.
 for (const wiring of ['  u.uEarth ??= { value: 0 };\n  u.uEarth.value = preset.earth;\n', '    shader.uniforms.uEarth = u.uEarth;\n',
-  'uPlanetR, uPlanetTint, uEarth, 1.0 ) * uNight;']) {
+  'uPlanetR, uPlanetTint, uEarth ) * uNight;']) {
   assert.equal(configuredSource.split(wiring).length, 2, `configureSkyUniforms wires the lunar Earth uniform exactly once: ${wiring.trim()}`);
 }
 const keySource = ['horizonColorKey', 'environmentKey', 'withEnvironmentRenderState', 'disposeEnvironmentSky'].map(fn).join('\n');
@@ -182,6 +182,7 @@ function skyFixture({ tier = 'desktop' } = {}) {
   }
   const code = `const { renderer, scene, preset, sunDir } = input;
     const atmosphereKeySuffixLive = '';
+    const photoSky = { without: (work) => work() }; // (288) the photo is off the dome while the environment bakes
     // 2026-10-01 (the grounded light model): the owner's environment intensity reads the model's value, null on the
     // legacy dome this fixture bakes — the authored floor applies exactly as before
     const physicalEnvIntensity = null;

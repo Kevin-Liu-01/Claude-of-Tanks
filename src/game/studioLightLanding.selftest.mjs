@@ -4,8 +4,8 @@
 // A Studio light apply (studio.ts applyStudioLight, the entry's and a battlefield change's prepareAtmosphere -> main.ts
 // prepareStudioAtmosphere) waits on a chunk's first ask but never on a re-ask after a failure (round 4 F2: a re-ask's
 // transfer may hang until the browser gives up, and the Studio's light and its busy 'light' hold waited on it). That left
-// a regression: after a battle entry failed the grounded light model and the cloudscapes in an outage, with the network
-// back, the Studio's first apply started their re-ask and lit at once with the authored rig and deck-only clouds; the parts
+// a regression: after a battle entry failed the grounded light model in an outage, with the network
+// back, the Studio's first apply started their re-ask and lit at once with the authored rig; the part
 // landed a moment later and nothing lit the Studio again until the player moved a dial (base awaited the fast re-ask and
 // was lit). The same for the atmosphere runtime's re-ask and the map's air. Now what an apply lit without is its prepare's
 // landing (battleAtmosphereAccess.ts, mapAmbienceAccess.ts), and once it lands the Studio lights the same light again
@@ -32,14 +32,12 @@ let clock = 1000;
 performance.now = () => clock; // the lazy chunks' default clock
 Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true, writable: true });
 
-// ---- the sky's two parts: stand-ins that record their install; 'down' (the resolve throws), 'hang' (the module waits on
+// ---- the sky's part: a stand-in that records its install; 'down' (the resolve throws), 'hang' (the module waits on
 // a gate this test opens) or 'up'
 const LIGHT = './lightModel.ts';
-const CLOUDS = './cloudscapeLayer.ts';
-const parentOf = new Map([[LIGHT, '/src/engine/lightModelCore.ts'], [CLOUDS, '/src/engine/cloudPresets.ts']]);
+const parentOf = new Map([[LIGHT, '/src/engine/lightModelCore.ts']]);
 const BODY = new Map([
   [LIGHT, 'export function groundedLightModel() { globalThis.__cotGrounded = (globalThis.__cotGrounded ?? 0) + 1; return () => null; }'],
-  [CLOUDS, 'export function cloudscapeLayer() { globalThis.__cotCloudscape = (globalThis.__cotCloudscape ?? 0) + 1; return (legacy) => legacy; }'],
 ]);
 let partsNetwork = 'down', partsAsked = 0;
 let openParts = () => {};
@@ -54,7 +52,7 @@ const hook = registerHooks({
     return next(specifier, context);
   },
 });
-const lit = () => `${globalThis.__cotGrounded ?? 0}/${globalThis.__cotCloudscape ?? 0}`;
+const lit = () => `${globalThis.__cotGrounded ?? 0}`;
 const turns = async (n = 30) => { for (let i = 0; i < n; i++) await new Promise((resolve) => setImmediate(resolve)); };
 const track = (promise) => {
   const step = { settled: false };
@@ -92,7 +90,7 @@ const { createMapAmbienceAccess } = await import('../world/mapAmbienceAccess.ts'
 const AUTHORED = Object.freeze({
   sunElevationDeg: 32, sunAzimuthDeg: 115, turbidity: 4, rayleigh: 1.2, mieCoefficient: 0.006, mieDirectionalG: 0.82,
   fogDensity: 0.00074, fogTintHex: 0x7e97b8, fogMix: 0.55, envIntensity: 0.2, cloudOpacity: 1, cloudOpacity2: 0.6,
-  cloudTintHex: 0xffffff, sunIntensity: 4.5, sunColorHex: 0xfff1dc, hemiIntensity: 0.32,
+  sunIntensity: 4.5, sunColorHex: 0xfff1dc, hemiIntensity: 0.32,
 });
 
 /**
@@ -113,16 +111,17 @@ function makeStudio({ loadRuntime, loadAir } = {}) {
   airRuntime.prepare = (seed, mapId, time) => airRuntime.prepared.push(time);
   const mapAmbience = createMapAmbienceAccess(() => ({}), loadAir ?? (async () => ({ createMapAmbience: () => airRuntime })));
   const light = createStudioLightRuntime({
-    scene, getWorld: () => world, cloudIdentity: () => ({ offset: [0, 0], windDirRad: 0 }),
+    scene, getWorld: () => world,
     applySky: () => applied.push(`studio ${lit()}`),
   });
   const mainPorts = {
     battleAtmosphere, mapAmbience, currentWorld: () => world, game: { mapId: 'verdant' },
     studioLightRuntime: { load: async () => light }, studioLightLive: light,
+    sky: { photoReady: async () => {} }, // (288) the photographed sky's file is here
   };
   const ctx = new Function('ports', `${stripTypeScriptTypes(`
     function makeMainContext(ports) {
-    const { battleAtmosphere, currentWorld, game, mapAmbience } = ports;
+    const { battleAtmosphere, currentWorld, game, mapAmbience, sky } = ports;
     // main.ts's own (the light runtime's chunk is loaded)
     let studioLightRuntime = ports.studioLightRuntime, studioLightLive = ports.studioLightLive;
     let battleWatchdogRadianceScale = 1, baseFogDensity = 0;
@@ -180,7 +179,7 @@ const makeAir = () => {
 };
 
 try {
-  // ---- 1. a battle entry fails the light model, the cloudscapes and the map's air in an outage; the network comes back
+  // ---- 1. a battle entry fails the light model and the map's air in an outage; the network comes back
   // (their next transfers arrive a moment after they are asked); the player opens the Studio at golden hour. Its first
   // light starts the re-asks and must not wait on them, and once they land the Studio's light must be lit by them with no
   // dial move. (round 5 U8) They land together, the usual case when the network comes back, and the Studio is lit again
@@ -191,8 +190,8 @@ try {
     const air = makeAir();
     const h = makeStudio({ loadAir: air.load });
     await h.battleAtmosphere.prepare(1, 'verdant', undefined, ENTRY);
-    assert.equal(partsAsked, 2, 'the entry asked both parts');
-    assert.deepEqual(h.applied, ['battle 0/0'], 'the battle is lit without them');
+    assert.equal(partsAsked, 1, 'the entry asked the part');
+    assert.deepEqual(h.applied, ['battle 0'], 'the battle is lit without them');
     await assert.rejects(h.mapAmbience.prepare(1, 'verdant', 'day', undefined, ENTRY), /dynamically imported module/);
     const relights = relightsOf(h);
     // (round 5 U8 review) each battle light's landing, as main.ts's preparation gets it: the air lands first and its
@@ -210,7 +209,7 @@ try {
     globalThis.__cotPartsGate = new Promise((resolve) => { openParts = resolve; });
     const entered = track(h.studio.enterLight('golden'));
     await turns();
-    assert.equal(partsAsked, 4, 'the Studio\'s first light asks both parts again at once');
+    assert.equal(partsAsked, 2, 'the Studio\'s first light asks the part again at once');
     if (!entered.settled) problems.push('the Studio\'s first light waited on the parts\' re-ask (a hung transfer holds it)');
     if (!(landings[0] instanceof Promise)) {
       problems.push('the Studio\'s first light reported no landing for the parts\' re-ask (the runtime is loaded: they alone were in flight)');
@@ -220,8 +219,8 @@ try {
     air.arrive();
     await turns(60);
     if (!entered.settled) problems.push('the Studio\'s first light was still waiting after the parts landed');
-    assert.equal(lit(), '1/1', 'the parts are installed');
-    if (h.applied.at(-1) !== 'studio 1/1') {
+    assert.equal(lit(), '1', 'the parts are installed');
+    if (h.applied.at(-1) !== 'studio 1') {
       problems.push(`once the parts landed the Studio kept the light it had without them, with no dial move (its lights: ${h.applied.join(', ')})`);
     }
     if (relights.length !== 1) {
@@ -233,7 +232,7 @@ try {
     const asked = partsAsked, relit = relights.length;
     await h.studio.setTime('dusk');
     assert.equal(partsAsked, asked);
-    assert.equal(h.applied.at(-1), 'studio 1/1');
+    assert.equal(h.applied.at(-1), 'studio 1');
     assert.equal(relights.length, relit, 'a change of light is no relight');
   }
 
@@ -258,7 +257,7 @@ try {
     assert.deepEqual(h.applied, [], 'no light is applied while the runtime is in flight (the Studio\'s own sky stands)');
     arrive();
     await turns();
-    if (h.applied.at(-1) !== 'battle 1/1') {
+    if (h.applied.at(-1) !== 'battle 1') {
       problems.push(`once the atmosphere runtime landed nothing lit the Studio's authored day (its lights: ${h.applied.join(', ') || 'none'})`);
     }
   }
@@ -288,12 +287,12 @@ try {
       h.studio.recording = {};
     } else {
       await h.studio.setTime('golden'); // a later light while the runtime is in flight
-      assert.deepEqual(h.applied, ['studio 1/1'], 'the later light applies its plan');
+      assert.deepEqual(h.applied, ['studio 1'], 'the later light applies its plan');
     }
     arrive();
     await turns();
     if (guard === 'replaced') {
-      assert.deepEqual(h.applied, ['studio 1/1', 'battle 1/1', 'studio 1/1'],
+      assert.deepEqual(h.applied, ['studio 1', 'battle 1', 'studio 1'],
         'the later light is lit again once (the battle runtime, then its plan over it); the earlier one never');
       assert.equal(h.studio.timeOfDay, 'golden');
     } else {
@@ -372,8 +371,8 @@ try {
       problems.push(`(${label}) the Studio was lit again ${relights.length} times, not ${wanted} (its lights: ${h.applied.join(', ')}; `
         + `the air at ${air.runtime.prepared.join(', ')})`);
     }
-    assert.ok(h.applied.includes('battle 1/1'), `(${label}) the battle runtime lit the Studio once it landed`);
-    assert.equal(h.applied.at(-1), 'studio 1/1', `(${label}) the Studio's plan is its last light`);
+    assert.ok(h.applied.includes('battle 1'), `(${label}) the battle runtime lit the Studio once it landed`);
+    assert.equal(h.applied.at(-1), 'studio 1', `(${label}) the Studio's plan is its last light`);
     assert.equal(air.runtime.prepared.at(-1), 'golden', `(${label}) the air is prepared at the Studio's hour`);
   }
 
@@ -402,7 +401,7 @@ try {
     if (!entered.settled) {
       problems.push('(a landing skipped) the Studio\'s light waited on a hung re-ask');
     } else {
-      assert.deepEqual(h.applied, ['studio 1/1'], 'the first light is the Studio\'s plan alone (the runtime is in flight)');
+      assert.deepEqual(h.applied, ['studio 1'], 'the first light is the Studio\'s plan alone (the runtime is in flight)');
       h.studio.recording = {};
       arriveRuntime();
       await turns(60);
@@ -414,7 +413,7 @@ try {
         problems.push(`once the take ended and the air landed the Studio was lit again ${relights.length} times, not once (its lights: `
           + `${h.applied.join(', ')}; the air at ${air.runtime.prepared.join(', ') || 'none'}): the landing it skipped used up its relight`);
       } else {
-        assert.deepEqual(h.applied, ['studio 1/1', 'battle 1/1', 'studio 1/1'], 'the relight: the battle runtime, then the Studio\'s plan');
+        assert.deepEqual(h.applied, ['studio 1', 'battle 1', 'studio 1'], 'the relight: the battle runtime, then the Studio\'s plan');
         assert.equal(air.runtime.prepared.at(-1), 'golden', 'the air is prepared at the Studio\'s hour');
       }
     }
@@ -423,4 +422,4 @@ try {
   hook.deregister();
 }
 assert.deepEqual(problems, [], `the Studio's light after a re-ask:\n  ${problems.join('\n  ')}`);
-console.log('studioLightLanding.selftest: OK (a Studio light never waits on a re-ask, and is lit again once what it was applied without lands: the light model, the cloudscapes, the atmosphere runtime, the map\'s air; once per apply however many land together, a skipped landing leaving it to the next; never after its session, inside a take or over a later light)');
+console.log('studioLightLanding.selftest: OK (a Studio light never waits on a re-ask, and is lit again once what it was applied without lands: the light model, the atmosphere runtime, the map\'s air; once per apply however many land together, a skipped landing leaving it to the next; never after its session, inside a take or over a later light)');

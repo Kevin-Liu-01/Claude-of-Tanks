@@ -51,7 +51,7 @@ assert.equal(bindHorizonCloudShade(uniforms, { ...layer, cloudShade: null }), fa
 shared.uCotCloudShade.value.w = 0;
 assert.equal(bindHorizonCloudShade(uniforms, layer), false, 'a dropped map: off');
 
-// the layer hands the map over only while it is live
-const layerSrc = readFileSync(new URL('../engine/volumetricClouds.ts', import.meta.url), 'utf8');
-assert.match(layerSrc, /get cloudShade\(\): CloudShadeUniforms \| null \{\s*const shared = this\.scene\.userData\.cloudShadeUniforms as CloudShadeUniforms \| undefined;\s*return this\.active && this\.farShadeValid && shared \? shared : null;/);
+// the photographed sky hands the map over only while it publishes one
+const skySrc = readFileSync(new URL('../engine/photoSky.ts', import.meta.url), 'utf8');
+assert.match(skySrc, /get cloudShade\(\): CloudShadeUniforms \| null \{\s*const shared = this\.scene\.userData\.cloudShadeUniforms as CloudShadeUniforms \| undefined;\s*return shared && shared\.uCotCloudShade\.value\.w > 0\.5 \? shared : null;/);
 console.log('horizonCloudShade.selftest: the vista samples the one shade map — uniforms, program, lookup law and binder PASS');

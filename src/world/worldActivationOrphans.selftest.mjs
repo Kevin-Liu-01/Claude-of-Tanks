@@ -8,8 +8,8 @@
 // 2. the retry on the same battlefield joins that orphaned build (one build, not a fresh one);
 // 3. behind the live Garage the orphan waits out the Garage's presses as any speculative build does, finishes in a lull,
 //    and is cached hidden for a retry;
-// 4. a request superseded while its warm waits (the covered entry's cloud bake) hides its world at once (before, the
-//    battlefield stayed drawn over the Garage until the cloud wait ended);
+// 4. a request superseded while its warm waits (its sky's photo) hides its world at once (before, the
+//    battlefield stayed drawn over the Garage until that wait ended);
 // 5. the cache readers go through the class owner: whether a world would be reused, with no side effect, and the resident
 //    worlds by build id (main.ts hasCachedWorld and the probes' getWorldCacheIds read the raw cache keys before);
 // 6. the one trace slot holds the newest request's trace: a superseded request settling after a later one published never
@@ -40,7 +40,7 @@ function harness({ worldScenes = 1 } = {}) {
   const garage = { phase: 'garage', transitionActive: false, lastActivityAt: 0 };
   const sleeps = [];
   let pace = deferred();
-  let cloudGate = null;
+  let skyGate = null;
   let buildClass = 'full';
   const runtime = createWorldActivationRuntime({
     initialMapId: 'alpha',
@@ -73,8 +73,7 @@ function harness({ worldScenes = 1 } = {}) {
     },
     swapSceneWorld: (previous, next) => residency.swapWorld(previous, next),
     setSceneWorldActive: (root, active) => residency.setWorldActive(root, active),
-    ensureCloudTextures() {},
-    awaitInitialCloudWarm: async () => { if (cloudGate) await cloudGate.promise; },
+    loadSkyPhoto: async () => { if (skyGate) await skyGate.promise; },
     applySkyPreset() {}, applySkyPresentation() {}, setSun() {},
     getFogDensity: () => 0, onFogDensityChanged() {},
     canCreateCollider: () => false, createCollider: () => null,
@@ -96,8 +95,8 @@ function harness({ worldScenes = 1 } = {}) {
     /** A press in the Garage just now: no lull. */
     busy() { garage.lastActivityAt = clock; },
     async lull() { clock += 5000; for (const wait of sleeps.splice(0)) wait.resolve(); await flush(); },
-    holdClouds() { cloudGate = deferred(); },
-    releaseClouds() { const gate = cloudGate; cloudGate = null; gate?.resolve(); },
+    holdSky() { skyGate = deferred(); },
+    releaseSky() { const gate = skyGate; skyGate = null; gate?.resolve(); },
     setClass(next) { buildClass = next; },
   };
 }
@@ -162,18 +161,18 @@ async function orphanEntry(h, mapId) {
   assert.deepEqual(h.drawn(), [], 'and nothing of it draws under the Garage');
 }
 
-// ---- 4. superseded while its warm waits on the cloud bake: hidden at once, not when the wait ends
+// ---- 4. superseded while its warm waits on its sky's photo: hidden at once, not when the wait ends
 {
   const h = harness({ worldScenes: 2 });
-  h.holdClouds();
-  const entry = settle(h.runtime.ensure('bravo', null, { precompile: false, atmosphere: 'covered-battle' }));
+  h.holdSky();
+  const entry = settle(h.runtime.ensure('bravo', null, { precompile: false }));
   await flush();
   for (let i = 0; i < STEPS + 2; i++) await h.pump(1);
-  assert.deepEqual(h.drawn(), ['bravo'], 'the covered warm lifted the battlefield and waits on the cloud bake');
+  assert.deepEqual(h.drawn(), ['bravo'], 'the warm lifted the battlefield and waits on its sky\'s photo');
   h.runtime.setDormant(true); // the entry failed: the Garage is restored
   assert.deepEqual(h.drawn(), [],
-    'the Garage restore hides the superseded battlefield at once, while its cloud wait still runs (before: drawn over the Garage)');
-  h.releaseClouds();
+    'the Garage restore hides the superseded battlefield at once, while its wait still runs (before: drawn over the Garage)');
+  h.releaseSky();
   assert.equal((await entry).error?.name, 'WorldActivationSuperseded');
   assert.deepEqual(h.drawn(), [], 'and it stays hidden');
 }

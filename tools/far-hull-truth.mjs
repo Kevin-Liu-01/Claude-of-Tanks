@@ -51,8 +51,8 @@ function installHelpers() {
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   const rgba = () => { ctx.drawImage(src, 0, 0); return ctx.getImageData(0, 0, cv.width, cv.height).data; };
   const hold = D.post.holdTemporalAA?.('qa') ?? null;
-  const clouds = D.scene?.userData?.volumetricClouds ?? null;
-  if (clouds) clouds.frozen = true;
+  const sky = D.scene?.userData?.photoSky ?? null;
+  if (sky) sky.frozen = true;
   const frame = () => { D.world?.setWindTime?.(12.5); D.lighting.update(false, 1 / 60); D.post.render(0, 0); return D.renderer.info.render.calls; };
   const lumOf = (d) => { const o = new Uint8Array(d.length / 4); for (let p = 0, q = 0; p < o.length; p++, q += 4) o[p] = Math.round(0.299 * d[q] + 0.587 * d[q + 1] + 0.114 * d[q + 2]); return o; };
   const diff = (a, b) => {

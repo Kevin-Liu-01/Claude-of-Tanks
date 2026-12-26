@@ -33,7 +33,7 @@ function harness({ worldScenes = 1 } = {}) {
   scene.add(garageRoot);
   const residency = createPhaseSceneResidency({ scene, garageRoots: [garageRoot] });
   const gates = new Map(), disposed = [], swaps = [], compiled = [], shadowWarms = [], skies = [];
-  let frameGate = null, cloudGate = null;
+  let frameGate = null, skyGate = null;
   const runtime = createWorldActivationRuntime({
     initialMapId: 'alpha',
     coordinatorDependencies: {
@@ -62,8 +62,7 @@ function harness({ worldScenes = 1 } = {}) {
       residency.swapWorld(previous, next);
     },
     setSceneWorldActive: (root, active) => residency.setWorldActive(root, active),
-    ensureCloudTextures() {},
-    awaitInitialCloudWarm: async () => { if (cloudGate) await cloudGate.promise; },
+    loadSkyPhoto: async () => { if (skyGate) await skyGate.promise; },
     applySkyPreset: (sky) => skies.push(['preset', sky.preset]),
     applySkyPresentation: (sky) => skies.push(['presentation', sky.preset]),
     setSun: (sky) => skies.push(['sun', sky.preset]),
@@ -85,8 +84,8 @@ function harness({ worldScenes = 1 } = {}) {
     gate(mapId) { const gate = deferred(); gates.set(mapId, gate); return gate; },
     holdFrames() { frameGate = deferred(); return frameGate; },
     releaseFrames() { const gate = frameGate; frameGate = null; gate?.resolve(); },
-    holdClouds() { cloudGate = deferred(); return cloudGate; },
-    releaseClouds() { const gate = cloudGate; cloudGate = null; gate?.resolve(); },
+    holdSky() { skyGate = deferred(); return skyGate; },
+    releaseSky() { const gate = skyGate; skyGate = null; gate?.resolve(); },
   };
 }
 const settle = (promise) => promise.then((world) => ({ world }), (error) => ({ error }));
@@ -139,16 +138,17 @@ for (const later of ['activate', 'switchMap']) {
   assert.deepEqual(h.shadowWarms, [], `${later}: and no shadow warm of a world nobody presents`);
 }
 
-// ---- 5. (review) the covered battle path (no precompile): superseded while its cloud warm is pending, desktop
+// ---- 5. (review) the path without a precompile: superseded while its sky's photo loads, desktop (288: a covered battle's
+// photo is its atmosphere's, so the wait is an ordinary ensure's)
 {
   const h = harness({ worldScenes: 2 });
-  h.holdClouds();
-  const xray = settle(h.runtime.ensure('xray', null, { precompile: false, atmosphere: 'covered-battle' }));
+  h.holdSky();
+  const xray = settle(h.runtime.ensure('xray', null, { precompile: false }));
   await flush();
-  assert.deepEqual(h.swaps, [], 'xray waits on the cloud warm');
-  const yankeeP = h.runtime.ensure('yankee', null, { precompile: false, atmosphere: 'covered-battle' });
+  assert.deepEqual(h.swaps, [], 'xray waits on its sky\'s photo');
+  const yankeeP = h.runtime.ensure('yankee', null, { precompile: false });
   await flush();
-  h.releaseClouds();
+  h.releaseSky();
   const yankee = await yankeeP;
   const settled = await xray;
   assert.equal(settled.error?.name, 'WorldActivationSuperseded');
@@ -157,14 +157,14 @@ for (const later of ['activate', 'switchMap']) {
   assert.deepEqual(h.drawn(), ['yankee'], 'only the battlefield presented draws: the superseded warm lowered its lift');
 }
 {
-  // a warm that fails after lifting its world (the cloud wait rejects) hides it again too
+  // a warm that fails after lifting its world (the photo wait rejects) hides it again too
   const h = harness({ worldScenes: 2 });
   const bravo = await h.runtime.ensure('bravo', null, { precompile: false });
-  const clouds = h.holdClouds();
+  const sky = h.holdSky();
   const charlie = settle(h.runtime.ensure('charlie', null, { precompile: false }));
   await flush();
-  clouds.reject(new Error('cloud warm failed'));
-  assert.match((await charlie).error?.message ?? '', /cloud warm failed/);
+  sky.reject(new Error('sky photo failed'));
+  assert.match((await charlie).error?.message ?? '', /sky photo failed/);
   assert.equal(h.runtime.current, bravo);
   assert.deepEqual(h.drawn(), ['bravo'], 'a failed request never leaves the world it lifted drawn');
 }

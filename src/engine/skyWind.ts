@@ -21,3 +21,8 @@ export function skySurfaceWind(sky: { sceneWind?: SkySceneWind | null } | null |
   if (!w || !Number.isFinite(w.dirX) || !Number.isFinite(w.dirZ) || !Number.isFinite(w.speed)) return null;
   return { x: (w.dirX as number) * (w.speed as number), z: (w.dirZ as number) * (w.speed as number) };
 }
+
+/** The clouds' drift under a sky preset: toward `deg` (from +X toward +Z) at `ms` aloft, over the ground wind's speed. */
+export function skyCloudDrift(sky: { sceneWind?: SkySceneWind | null; sunAzimuthDeg: number }): { deg: number; ms: number } {
+  return { deg: sky.sceneWind?.cloudDirDeg ?? sky.sunAzimuthDeg + 90, ms: Math.min(14, Math.max(4, (sky.sceneWind?.speed ?? 4) * 1.6)) };
+}

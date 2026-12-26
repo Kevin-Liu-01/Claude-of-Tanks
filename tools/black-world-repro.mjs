@@ -11,8 +11,8 @@
  * centre box x 16-84 %, y 14-80 %, minus the reticle) are near-black (luma <= --black-luma, 6 of 255) while the battle
  * HUD (.cot-hud) is visible. On the first BLACK-WORLD frame of a run (debug mode) the page's renderer diagnostics are
  * captured in-page: renderer.info, the composer's pass list and targets, every pass's output read back on one live frame
- * (NaN / Inf / zero / luma per pass), the cloud layer's state and render targets, non-finite uniforms, context-loss
- * events and offscreen probe renders of the scene with the cloud dome / environment / fog removed.
+ * (NaN / Inf / zero / luma per pass), the photographed sky's state and render targets, non-finite uniforms, context-loss
+ * events and offscreen probe renders of the scene with the sky dome / environment / fog removed.
  *
  * Every run takes the player's automation path (src/app/automationPath.ts: the covered entry's scene watchdog runs as on a
  * player's machine), enters through the real Garage controls (the map card, the BATTLE button) with the mode stored as a
@@ -64,7 +64,7 @@
  *   rows count the guard's incidents from its monotonic counter read before the row's action (an incident opened during
  *   the reveal is the row's own); heal rows say whether a rung healed the fault or it cleared at its own end
  *   session steps: inject:<fault> (applied ONCE; the black-world guard must heal it), inject:persist:<fault>:<s> (applied
- *                  every frame for s seconds), faults layers | roots | override | passes | viewport1 | nancloud | nanscene (a NaN over the
+ *                  every frame for s seconds), faults layers | roots | override | passes | viewport1 | nanscene (a NaN over the
  *                  scene target inside the scene pass) | emptypass | control;
  *                  every inject row records the guard's receipts (window.__GL_DIAG.blackWorld) opened after the fault,
  *                  their class, heal rung and latency from the fault to the healthy verdict
@@ -785,12 +785,8 @@ const pageState = () => {
   o.camMask = C.layers.mask;
   o.roots = S.children.reduce((n, c) => n + (c.visible ? 1 : 0), 0);
   try { const w = D.world; o.worldMounted = w?.group ? (w.group.parent === S && w.group.visible) : null; } catch { o.worldMounted = null; }
-  const vc = S.userData.volumetricClouds;
-  if (vc) {
-    o.cloud = { vis: !!vc.dome?.visible, inside: vc.domeMaterial?.uniforms?.uInside?.value ?? null, dt: vc.domeMaterial?.depthTest,
-      valid: !!vc.historyValid, rebuild: vc.rebuild, link: !!vc.linkPending, low: +(vc.medium?.uHeightRange?.value?.x ?? NaN).toFixed(0),
-      camY: +(vc.cam?.pos?.y ?? NaN).toFixed(1), active: !!vc.active };
-  } else o.cloud = null;
+  const photo = S.userData.photoSky;
+  o.sky = photo ? { photo: photo.current, settled: photo.settled } : null;
   const lm = S.userData.lightModel;
   if (lm) o.light = { mode: lm.mode, night: +(+lm.night).toFixed(2), exposure: +(+lm.exposure).toFixed(3) };
   o.ctxLost = R.getContext().isContextLost();
@@ -804,9 +800,6 @@ const pageState = () => {
 // ---------------------------------------------------------------------------------------------------------------------
 // mechanism tests: a named fault held until window.__bwrUndo() (session step inject:<name>)
 //   layers      the scene pass draws nothing (the camera sees only the late-FX layer)
-//   domeinside  the cloud dome composites as if the camera stood in the slab (no depth test, no horizon mask)
-//   domeblack   domeinside over a zeroed cloud history (alpha 1 over rgb 0)
-//   historyzero a zeroed cloud history with the dome as the game sets it (the sky alone)
 //   noaerial    the aerial pass disabled (the scene target copied straight through)
 // ---------------------------------------------------------------------------------------------------------------------
 /** (the fix lane) one fault applied once (the guard must heal it), or every frame for `seconds` (persist). */
@@ -873,13 +866,15 @@ function injectOnce(spec) {
       window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('cot:layoutchange'));
       setTimeout(() => { if (style === null) app.removeAttribute('style'); else app.setAttribute('style', style);
         window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('cot:layoutchange')); }, 120);
-    } else if (kind === 'nancloud' || kind === 'nanscene') {
-      const vc = S.userData.volumetricClouds;
-      const Ctor = (vc?.resolveMaterial ?? findMaterial()).constructor;
+    } else if (kind === 'nanscene') {
+      const sky = S.userData.photoSky;
+      let Shader = null;
+      S.traverse((o) => { if (!Shader && o.material?.isShaderMaterial) Shader = o.material.constructor; });
+      if (!sky?.draw || !Shader) return { error: 'no photographed sky (its quad draws the NaN)' };
       // the NaN from its bits (a uniform the compiler cannot fold): 0.0 / 0.0 is not a NaN every GPU compiler keeps
       // (fast-math may fold or flush it), so a fault written that way could land nothing and prove nothing
-      nanMaterial ??= new (vc?.resolveMaterial?.constructor ?? Ctor)({ uniforms: { uBits: { value: 0x7fc00000 } },
-        vertexShader: vc?.resolveMaterial?.vertexShader ?? 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      nanMaterial ??= new Shader({ uniforms: { uBits: { value: 0x7fc00000 } },
+        vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
         fragmentShader: 'uniform uint uBits; void main(){ gl_FragColor = vec4(uintBitsToFloat(uBits)); }', depthTest: false, depthWrite: false });
       // did a non-finite value land in the target (read back independent of the guard; once per fault)
       const landed = (target) => {
@@ -889,20 +884,14 @@ function injectOnce(spec) {
         gl.readPixels(target.width >> 1, target.height >> 1, 1, 1, gl.RGBA, gl.FLOAT, px);
         const err = gl.getError();
         R.setRenderTarget(target);
-        window.__bwrNanLanded = { target: kind === 'nancloud' ? 'cloud history' : 'scene target',
+        window.__bwrNanLanded = { target: 'scene target',
           px: Array.from(px, (v) => (Number.isFinite(v) ? +v.toFixed(3) : String(v))),
           nonFinite: !Array.from(px).every(Number.isFinite), glError: err, samples: target.samples };
       };
-      if (kind === 'nancloud') {
-        if (!vc?.history) return { error: 'no cloud layer' };
-        const previous = R.getRenderTarget();
-        for (const target of vc.history) vc.renderQuad(nanMaterial, target);
-        try { landed(vc.history[0]); } finally { R.setRenderTarget(previous); }
-      } else if (!R.__bwrNanPass) {
+      if (!R.__bwrNanPass) {
         // the scene pass itself lands a non-finite value (a NaN light or a broken material over the whole view): three's
         // render into the scene target draws, then a NaN quad covers it, inside the pass and so before the guard's probe
         // reads the target, for the fault's seconds (a frame written after the pass would be cleared by the next one)
-        if (!vc) return { error: 'no cloud layer (its quad draws the NaN)' };
         const render = R.render;
         R.__bwrNanPass = render;
         let inside = false;
@@ -912,7 +901,7 @@ function injectOnce(spec) {
           if (!inside && target === P.sceneAA.sceneTarget) {
             inside = true;
             try {
-              vc.renderQuad(nanMaterial, target);
+              sky.draw(nanMaterial, target);
               landed(target); // the first faulted frame's resolved scene target
             } finally { inside = false; }
           }
@@ -962,33 +951,11 @@ function guardReceiptsSince() {
 
 function injectFault(name) {
   const D = window.__DEBUG, S = D.scene, C = D.camera, R = D.renderer, P = D.post;
-  const vc = S.userData.volumetricClouds;
   const undo = [];
-  let Color = null;
-  S.traverse((o) => { if (!Color && o.material && !Array.isArray(o.material) && o.material.color?.isColor) Color = o.material.color.constructor; });
-  const zeroHistory = () => {
-    const prev = R.getRenderTarget();
-    const saved = new Color(); R.getClearColor(saved); const alpha = R.getClearAlpha();
-    R.setClearColor(new Color(0, 0, 0), 0);
-    for (const t of vc.history) { R.setRenderTarget(t); R.clear(true, false, false); }
-    R.setClearColor(saved, alpha); R.setRenderTarget(prev);
-  };
   if (name === 'layers') { const m = C.layers.mask; C.layers.mask = 1 << 30; undo.push(() => { C.layers.mask = m; }); }
   if (name === 'noaerial') { const e = P.aerial.enabled; P.aerial.enabled = false; undo.push(() => { P.aerial.enabled = e; }); }
-  if (['domeinside', 'domeblack', 'historyzero'].includes(name)) {
-    if (!vc) return { error: 'no cloud layer' };
-    vc.beforeSceneRender = function (...a) {
-      const r = Object.getPrototypeOf(this).beforeSceneRender.apply(this, a);
-      if (this.dome.visible) {
-        if (name !== 'historyzero') { this.domeMaterial.uniforms.uInside.value = 1; this.domeMaterial.depthTest = false; }
-        if (name !== 'domeinside') zeroHistory();
-      }
-      return r;
-    };
-    undo.push(() => { delete vc.beforeSceneRender; });
-  }
   window.__bwrUndo = () => { for (const u of undo.reverse()) u(); window.__bwrUndo = null; return { undone: name }; };
-  return { name, cloud: vc ? { vis: !!vc.dome?.visible, active: !!vc.active } : null, camY: +C.position.y.toFixed(1), aerial: !!P.aerial?.enabled };
+  return { name, sky: S.userData.photoSky?.current ?? null, camY: +C.position.y.toFixed(1), aerial: !!P.aerial?.enabled };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1215,16 +1182,11 @@ function installDiagnostics() {
     }
     return acc;
   }
-  function cloudState(vc) {
-    if (!vc) return null;
-    const o = { active: !!vc.active, domeVisible: !!vc.dome?.visible, inside: vc.domeMaterial?.uniforms?.uInside?.value, depthTest: vc.domeMaterial?.depthTest,
-      historyValid: !!vc.historyValid, historyIndex: vc.historyIndex, rebuild: vc.rebuild, since: vc.since, frame: vc.frame, frozen: !!vc.frozen,
-      linkPending: !!vc.linkPending, presetKey: vc.presetKey, traceTier: vc.traceTier, targetW: vc.targetWidth, targetH: vc.targetHeight,
-      cuts: vc.cuts, low: vc.medium?.uHeightRange?.value?.toArray?.(), camPos: vc.cam?.pos?.toArray?.(), sceneDepthReady: !!vc.sceneDepthReady,
-      domeTex: vc.domeMaterial?.uniforms?.tClouds?.value?.name ?? null, skyIntensity: vc.domeMaterial?.uniforms?.uSkyIntensity?.value,
-      uHistorySize: vc.domeMaterial?.uniforms?.uHistorySize?.value?.toArray?.(), uTargetSize: vc.domeMaterial?.uniforms?.uTargetSize?.value?.toArray?.(),
-      bsmValid: (vc.bsm ?? []).map((c) => !!c.valid) };
-    return o;
+  function skyState(sky) {
+    if (!sky) return null;
+    const u = sky.uniforms ?? {};
+    return { photo: sky.current, settled: sky.settled, sunOpen: sky.sunOpen, luma: u.tPhotoY?.value?.name ?? null, place: u.uPhotoSky?.value?.toArray?.() ?? null,
+      flow: u.uPhotoFlow?.value?.toArray?.() ?? null, shade: !!sky.cloudShade };
   }
 
   window.__BWR_DIAG = async function diag({ heavy = false, recompileProbes = false } = {}) {
@@ -1259,27 +1221,24 @@ function installDiagnostics() {
       children: S.children.length, userDataKeys: Object.keys(S.userData).slice(0, 60),
       roots: S.children.map((c) => [c.name || c.type, c.visible, c.children.length, c.layers.mask]),
       worldMounted: (() => { try { const w = D.world; return w?.group ? { attached: w.group.parent === S, visible: w.group.visible, mapId: w.mapId } : null; } catch { return null; } })() };
-    out.clouds = cloudState(S.userData.volumetricClouds);
+    out.sky = skyState(S.userData.photoSky);
     out.glDiag = window.__GL_DIAG ? { rescue: window.__GL_DIAG.rescue ?? null, errors: (window.__GL_DIAG.errors ?? []).slice(0, 8),
       watchdogs: (window.__GL_DIAG.sceneWatchdogs?.rows ?? []).slice(-4).map((r) => ({ status: r.status, phase: r.context?.phase, mapId: r.context?.mapId,
         result: r.result ? { before: r.result.before, after: r.result.after, rescued: r.result.rescued, stage: r.result.stage, failed: r.result.failed } : null })) } : null;
 
     let tl = lap('basics', t0);
-    // the cloud layer's history and Beer shadow maps (cheap: three rows each)
+    // the photographed sky's own targets (three rows each)
     {
-      const vc = S.userData.volumetricClouds;
       const list = [];
-      if (vc?.history) vc.history.forEach((rt, i) => list.push([`clouds.history${i}`, rt]));
-      (vc?.bsm ?? []).forEach((c, i) => { if (c.target) list.push([`clouds.bsm${i}`, c.target]); });
-      if (vc?.farShadeTarget) list.push(['clouds.farShade', vc.farShadeTarget]);
-      out.cloudTargets = list.map(([name, rt]) => ({ name, w: rt.width, h: rt.height, read: readRows(R, rt, [0.2, 0.5, 0.8], 4) }));
+      if (S.userData.photoSky) targetsOf(S.userData.photoSky, 'sky', list);
+      out.skyTargets = list.map(([name, rt]) => ({ name, w: rt.width, h: rt.height, read: readRows(R, rt, [0.2, 0.5, 0.8], 4) }));
     }
-    tl = lap('cloudTargets', tl);
+    tl = lap('skyTargets', tl);
     if (heavy) {
     // non-finite uniforms and light values
     const bad = [], seen = new Set();
     for (const pass of P.composer.passes) for (const m of materialsOf(pass)) scanMaterial(m, `pass:${pass.constructor?.name}`, bad, seen);
-    if (S.userData.volumetricClouds) for (const m of materialsOf(S.userData.volumetricClouds)) scanMaterial(m, 'clouds', bad, seen);
+    if (S.userData.photoSky) for (const m of materialsOf(S.userData.photoSky)) scanMaterial(m, 'photo sky', bad, seen);
     let meshes = 0;
     S.traverse((o) => {
       if (o.isLight) {
@@ -1306,13 +1265,10 @@ function installDiagnostics() {
     out.nonFinite = bad;
     out.materialsScanned = seen.size;
 
-    // the cloud layer's and the sky's own targets
+    // the sky's other targets
     const extra = [];
-    if (S.userData.volumetricClouds) targetsOf(S.userData.volumetricClouds, 'clouds', extra);
     for (const key of ['atmosphere', 'skyEnvironment', 'horizon', 'sky']) if (S.userData[key]) targetsOf(S.userData[key], key, extra);
     out.extraTargets = extra.slice(0, 16).map(([name, rt]) => ({ name, ...rtInfo(rt), read: readRows(R, rt, [0.2, 0.5, 0.8], 4) }));
-    const cloudsTrace = S.userData.volumetricClouds?.trace;
-    if (cloudsTrace?.textures?.length > 1) out.extraTargets.push({ name: 'clouds.trace[depth]', read: readRows(R, cloudsTrace, [0.2, 0.5, 0.8], 2, 1) });
     tl = lap('heavyScan', tl);
     }
 
@@ -1361,17 +1317,17 @@ function installDiagnostics() {
     });
 
     tl = lap('passReadback', tl);
-    // offscreen probes: the scene alone, then without the cloud dome / the background (and, opt-in, without the
+    // offscreen probes: the scene alone, then without the sky dome / the background (and, opt-in, without the
     // environment / the fog: those change every program's key and recompile the scene for seconds)
     if (heavy) {
       const THREE_RT = P.sceneAA.sceneTarget.constructor;
       const probeRt = new THREE_RT(160, 90, { type: HALF, depthBuffer: true });
       const prevTarget = R.getRenderTarget();
       const prevAutoClear = R.autoClear;
-      const vc = S.userData.volumetricClouds;
+      const dome = S.getObjectByName('atmosphere-dome');
       const variants = [
         ['scene', () => () => {}],
-        ['noDome', () => { const v = vc?.dome?.visible; if (vc?.dome) vc.dome.visible = false; return () => { if (vc?.dome) vc.dome.visible = v; }; }],
+        ['noDome', () => { const v = dome?.visible; if (dome) dome.visible = false; return () => { if (dome) dome.visible = v; }; }],
         ['noBackground', () => { const b = S.background; S.background = null; return () => { S.background = b; }; }],
         ['noLateFxLayer', () => { const m = C.layers.mask; C.layers.disable(30); return () => { C.layers.mask = m; }; }],
         ...(recompileProbes ? [
@@ -1523,13 +1479,13 @@ async function sampleWindow(page, label, meta) {
     }
     if (black && !firstBlack) {
       firstBlack = row;
-      log(`  BLACK-WORLD at ${at.toFixed(2)} s (black ${g.blackFrac}, mean ${g.mean}) ${JSON.stringify(st?.cloud ?? null)}`);
+      log(`  BLACK-WORLD at ${at.toFixed(2)} s (black ${g.blackFrac}, mean ${g.mean}) ${JSON.stringify(st?.sky ?? null)}`);
       if (!plain) {
         try {
           diag = await page.evaluate(() => window.__BWR_DIAG({ heavy: false }));
           writeFileSync(path.join(out, `${label}-diag.json`), `${JSON.stringify(diag, null, 1)}\n`);
           log(`  diag: passes ${diag.passReadback?.passes?.map((p) => `${p.pass}:${p.nan}n/${p.zero}z/${p.lumMean}/c${p.calls}/m${p.camMask}`).join(' ')} shadow ${JSON.stringify(diag.passReadback?.shadowCalls ?? null)}`);
-          log(`  clouds ${JSON.stringify(diag.clouds ? { vis: diag.clouds.domeVisible, inside: diag.clouds.inside, valid: diag.clouds.historyValid, rebuild: diag.clouds.rebuild } : null)} targets ${diag.cloudTargets?.map((t) => `${t.name}:${t.read.nan}n/${t.read.lumMean}/a${JSON.stringify(t.read.alpha)}`).join(' ')} (${diag.ms?.total} ms)`);
+          log(`  sky ${JSON.stringify(diag.sky ?? null)} targets ${diag.skyTargets?.map((t) => `${t.name}:${t.read.nan}n/${t.read.lumMean}/a${JSON.stringify(t.read.alpha)}`).join(' ')} (${diag.ms?.total} ms)`);
         } catch (error) {
           diag = { error: String(error?.message ?? error).slice(0, 400) };
           log(`  diag failed: ${diag.error}`);
@@ -1752,7 +1708,7 @@ try {
           log(`  samplerscan: ${row.samplerScan.scanned} programs, ${row.samplerScan.conflicts.length} with mixed-type samplers on one unit: ${JSON.stringify(row.samplerScan.conflicts.slice(0, 8))}`);
           writeFileSync(path.join(out, `${label}-samplerscan.json`), `${JSON.stringify(row.samplerScan, null, 1)}\n`);
           row.action = 'samplerscan';
-        } else if (step.action === 'inject' && /^(layers|roots|override|passes|control|viewport1|nancloud|nanscene|aerialblack|persist:)/.test(step.value)) {
+        } else if (step.action === 'inject' && /^(layers|roots|override|passes|control|viewport1|nanscene|aerialblack|persist:)/.test(step.value)) {
           // (the fix lane) a fault applied once (or every frame for its seconds); the black-world guard must find and heal it
           row.inject = await page.evaluate(injectOnce, step.value);
           row.action = `inject-${step.value.replaceAll(':', '-')}`;

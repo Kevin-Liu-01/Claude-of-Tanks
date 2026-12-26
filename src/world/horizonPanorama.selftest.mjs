@@ -15,7 +15,6 @@ import saltwind from './maps/saltwind.ts';
 import { horizonPanoramaDeckM } from './maps/horizon.ts';
 import { HORIZON_RELIEF_CHARACTERS } from './horizonRelief.ts';
 import { inselbergSection } from './landformGeology.ts';
-import { CLOUD_FOGBANK_RANGE_M } from '../engine/cloudWeatherLayers.ts';
 import { hazeSigma } from '../engine/hazeLaw.ts';
 import { authoredSunOf, importGroundedLightModel, resolveLightModel } from '../engine/lightModelCore.ts';
 import { skyPresetToAtmosphere, sunDirectionOf } from '../engine/atmosphere.ts';
@@ -104,15 +103,13 @@ const ringEdge = (() => {
     && frag.includes('ground = ground * T + inScatter * (1.0 - T);'),
     'the far earth takes the map\'s law over its reach, into the colour the aerial pass turns into the screen\'s own horizon');
   // the screen's horizon: the dome as sky.ts draws it (its own lookup, greyed by the deck — the dome's greying on the
-  // dome's uniforms, horizonPanoramaDeck.selftest.mjs — the knee, the intensity), toward the aerial pass's target as the
-  // deck closes; the aerial pass's target and transmittance as post.ts lays them
+  // dome's uniforms, horizonPanoramaDeck.selftest.mjs — the knee, the intensity); the aerial pass's target and
+  // transmittance as post.ts lays them
   assert.ok(frag.includes('vec3 skyT = atmoSkyVisible(normalize(vec3(rd.x, max(rd.y, 0.02), rd.z)));')
-    && frag.includes('vec3 domeSky = atmoKnee(panoDeckGrey(atmoSky(hdir), hdir)) * uAtmoIntensity;')
-    && frag.includes('vec3 screen = mix(domeSky, aerialT, smoothstep(0.3, 0.8, uPanoTerms.z));')
-    && frag.includes('if (inFrame > 0.0) screen = mix(screen, panoCloudOver(domeSky, vec2(clamp(cuv.x, 0.0, 1.0), cuv.y), hdir), inFrame);'),
-    'the screen\'s horizon is the dome\'s own lookup under the cloud layer\'s composite (horizonPanoramaClouds.selftest.mjs), the aerial pass\'s own target where no cloud layer is read');
+    && frag.includes('vec3 screen = atmoKnee(panoDeckGrey(atmoSky(hdir), hdir)) * uAtmoIntensity;'),
+    'the screen\'s horizon is the published lookup, which carries the photographed sky (photoSky.ts hazeView)');
   for (const name of ['tAtmoSky', 'uAtmoSun', 'uAtmoViewH', 'uAtmoKnee', 'uAtmoIntensity', 'uPanoTint', 'uPanoTerms', 'uPanoDatum', 'uPanoSkyOn', 'uPanoSigmaPost',
-    'uDeckHorizon', 'uDeckClosed', 'tClouds', 'uHistorySize', 'uKnee', 'uSkyIntensity', 'uFlash', 'uFlashTint', 'uSunDir', 'uInside', 'uPanoCloudOn', 'uPanoViewProj']) {
+    'uDeckHorizon', 'uDeckClosed']) {
     assert.ok(name in shader.uniforms, `the shell binds ${name}`);
   }
   // per draw, read-only from the published atmosphere: no live sky (the receipts, the labs without one, the mobile tier's
@@ -138,8 +135,7 @@ const ringEdge = (() => {
 }
 
 // --- a sea opening (the ring's marine faces out to 4.35 km over 40 columns, Saltwind's channel): the shell's edge row
-// stands on them at seaEdgeMaxM and nothing of the shell reaches the cloud layer's sea fog bank (paired capture d6: a
-// shell at 4.5 km took the bank, integrated to its far range, over the far shore painted on it) -------------------------
+// stands on them at seaEdgeMaxM, inside 3.6 km (paired capture d6: a shell at 4.5 km drew pale slabs over the far shore) ---
 {
   const sea = (() => {
     const rows = 3, positions = new Float32Array(n * rows * 3), heights = new Float32Array(n * rows);
@@ -153,8 +149,8 @@ const ringEdge = (() => {
   const geometry = buildHorizonPanoramaShellGeometry(sea), pos = geometry.getAttribute('position');
   let farthest = 0;
   for (let i = 0; i < pos.count; i++) farthest = Math.max(farthest, Math.hypot(pos.getX(i), pos.getZ(i)));
-  assert.ok(P.seaEdgeMaxM + 160 < CLOUD_FOGBANK_RANGE_M[0] && farthest < CLOUD_FOGBANK_RANGE_M[0],
-    `the shell stays inside the sea fog bank's range (${farthest.toFixed(0)} m < ${CLOUD_FOGBANK_RANGE_M[0]} m)`);
+  const reachM = 3600; // (the round-d6 bound, kept when the marched layer's sea fog bank went)
+  assert.ok(P.seaEdgeMaxM + 160 < reachM && farthest < reachM, `the shell stays short (${farthest.toFixed(0)} m < ${reachM} m)`);
   const rowsN = 1 + P.apronM.length + P.wallElevDeg.length, strideN = n + 1;
   for (let k = 0; k <= n; k++) for (let row = 1; row < rowsN; row++) {
     const i = row * strideN + k, j = i - strideN;

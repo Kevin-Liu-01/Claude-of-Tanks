@@ -295,8 +295,9 @@ assert.deepEqual([classifyMemory(undefined), classifyMemory(1), classifyMemory(4
   const browserHost = gateSource.slice(gateSource.indexOf('export function browserCapabilityHost('));
   assert.match(browserHost, /watchWorkerRefusal: onWorkerRefused,/, 'the browser host listens to the boot\'s real workers');
   assert.doesNotMatch(browserHost, /new Worker\(/, 'and starts no worker of its own');
-  const skySource = await readFile(new URL('./sky.ts', import.meta.url), 'utf8');
-  assert.equal(skySource.match(/reportWorkerRefused\(\);/g)?.length, 6, 'both sky workers report a constructor, an error and a failed start');
+  // (288: the sky paints no worker's texture any more; the first vehicle painted is the page's first real worker)
+  const painterSource = await readFile(new URL('../vehicles/materialPainterWorkerClient.ts', import.meta.url), 'utf8');
+  assert.equal(painterSource.match(/reportWorkerRefused\(\);/g)?.length, 2, 'the vehicle painter\'s worker reports a refused constructor and an error');
 }
 
 const mainSource = await readFile(new URL('../main.ts', import.meta.url), 'utf8');

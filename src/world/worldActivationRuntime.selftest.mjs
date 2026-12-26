@@ -65,12 +65,7 @@ const runtimeOptions = {
   coordinator,
   swapSceneWorld: (previous, next) => events.push(['swap', previous, next]),
   setSceneWorldActive: (root, active) => events.push(['dormant', root, active]),
-  ensureCloudTextures: () => events.push(['clouds']),
-  ensureCloudTexturesChunked: async (yieldFrame) => {
-    events.push(['cloudChunks']);
-    await yieldFrame();
-  },
-  awaitInitialCloudWarm: async () => events.push(['initialClouds']),
+  loadSkyPhoto: async (skyConfig) => events.push(['photo', skyConfig.preset]),
   applySkyPreset: (skyConfig) => events.push(['sky', skyConfig.preset]),
   applySkyPresentation: (skyConfig) => events.push(['skyPresentation', skyConfig.preset]),
   setSun: (skyConfig) => events.push(['sun', skyConfig.preset]),
@@ -191,18 +186,18 @@ function traceHarness(overrides = {}) {
   return { runtime: instance, traces, setTime: (next) => { time = next; } };
 }
 
-const expectedStages = ['build', 'present', 'compile', 'shadowWarm', 'clouds', 'activate'];
+const expectedStages = ['build', 'present', 'compile', 'shadowWarm', 'sky', 'activate'];
 const buildGate = deferred();
-const cloudGate = deferred();
-const cloudEntered = deferred();
+const skyGate = deferred();
+const skyEntered = deferred();
 const pending = traceHarness({
   coordinator: {
     ...coordinator,
     beginBuild: () => ({ promise: buildGate.promise, stageTimings: { terrain: 12 } }),
   },
-  awaitInitialCloudWarm: () => {
-    cloudEntered.resolve();
-    return cloudGate.promise;
+  loadSkyPhoto: () => {
+    skyEntered.resolve();
+    return skyGate.promise;
   },
 });
 const pendingEntry = pending.runtime.ensure('built', null, { precompile: false });
@@ -213,16 +208,16 @@ assert.deepEqual(pending.traces[0], {
 });
 pending.setTime(125);
 buildGate.resolve(builtWorld);
-await cloudEntered.promise;
-const cloudPendingTrace = pending.traces.at(-1);
-assert.equal(cloudPendingTrace.status, 'pending');
-assert.deepEqual(cloudPendingTrace.stageIntervals.at(-1), { stage: 'clouds', startTime: 125 });
-assert.equal(cloudPendingTrace.build, 25);
-assert.deepEqual(cloudPendingTrace.buildDetail, { terrain: 12 });
+await skyEntered.promise;
+const skyPendingTrace = pending.traces.at(-1);
+assert.equal(skyPendingTrace.status, 'pending');
+assert.deepEqual(skyPendingTrace.stageIntervals.at(-1), { stage: 'sky', startTime: 125 });
+assert.equal(skyPendingTrace.build, 25);
+assert.deepEqual(skyPendingTrace.buildDetail, { terrain: 12 });
 assert.deepEqual(pending.traces[0].stageIntervals, [{ stage: 'build', startTime: 100 }],
   'published snapshots do not acquire later stage boundaries');
 pending.setTime(170);
-cloudGate.resolve();
+skyGate.resolve();
 assert.equal(await pendingEntry, builtWorld);
 const completeTrace = pending.traces.at(-1);
 assert.equal(completeTrace.status, 'complete');
@@ -237,7 +232,7 @@ for (const [index, interval] of completeTrace.stageIntervals.entries()) {
     'legacy flat duration matches the timestamped interval');
   if (index) assert.equal(interval.startTime, completeTrace.stageIntervals[index - 1].endTime);
 }
-assert.deepEqual(cloudPendingTrace.stageIntervals.at(-1), { stage: 'clouds', startTime: 125 },
+assert.deepEqual(skyPendingTrace.stageIntervals.at(-1), { stage: 'sky', startTime: 125 },
   'a pending receipt remains pending after completion');
 
 const failedBuildGate = deferred();
@@ -271,19 +266,19 @@ assert.deepEqual(failedBuild.traces.at(-1), {
 });
 
 const failureTraces = [];
-const cloudFailure = new TypeError('cloud warm failed');
+const skyFailure = new TypeError('sky photo failed');
 const failingTelemetry = traceHarness({
-  awaitInitialCloudWarm: async () => { throw cloudFailure; },
+  loadSkyPhoto: async () => { throw skyFailure; },
   publishActivationTrace: (trace) => {
     failureTraces.push(trace);
     throw new Error('telemetry sink failed');
   },
 });
 await assert.rejects(failingTelemetry.runtime.ensure('desert', null, { precompile: false }),
-  (error) => error === cloudFailure, 'a telemetry failure cannot mask the original activation error');
+  (error) => error === skyFailure, 'a telemetry failure cannot mask the original activation error');
 assert.equal(failureTraces.at(-1).status, 'failed');
-assert.equal(failureTraces.at(-1).stageIntervals.at(-1).stage, 'clouds');
-assert.deepEqual(failureTraces.at(-1).error, { name: 'TypeError', message: 'cloud warm failed' });
+assert.equal(failureTraces.at(-1).stageIntervals.at(-1).stage, 'sky');
+assert.deepEqual(failureTraces.at(-1).error, { name: 'TypeError', message: 'sky photo failed' });
 
 const successfulTelemetryFailure = traceHarness({
   publishActivationTrace: () => { throw new Error('telemetry sink failed'); },
@@ -294,7 +289,7 @@ assert.equal(await successfulTelemetryFailure.runtime.ensure('desert', null, { p
 const unreadableFailure = Object.defineProperty(new Error('hidden'), 'message', {
   get() { throw new Error('message getter failed'); },
 });
-const unreadable = traceHarness({ awaitInitialCloudWarm: async () => { throw unreadableFailure; } });
+const unreadable = traceHarness({ loadSkyPhoto: async () => { throw unreadableFailure; } });
 await assert.rejects(unreadable.runtime.ensure('desert', null, { precompile: false }),
   (error) => error === unreadableFailure, 'error formatting cannot replace the thrown value');
 assert.deepEqual(unreadable.traces.at(-1).error, {

@@ -36,7 +36,7 @@ import { installFogLayer } from './fogLayer.ts';
 import { HAZE_MATERIAL_FOG_SHARE } from './hazeLaw.ts';
 import type { AtmosphereParams } from './atmosphere.ts';
 import { CLOUDSCAPE_REGIMES, type CloudscapeConfig } from './cloudscapes.ts';
-import { skySurfaceWind, type SkySceneWind } from './skyWind.ts';
+import { skyCloudDrift, skySurfaceWind, type SkySceneWind } from './skyWind.ts';
 import { PHOTO_SKY_GLSL, PhotoSky } from './photoSky.ts';
 import { photoSkyFor, type PhotoSkySet } from './photoSkyCatalog.ts';
 
@@ -1246,7 +1246,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     });
   };
   /** The light's deck over the shown sky (refreshAtmosphere): its overcast and how closed it is. */
-  let deckOvercast = 0, deckClosure = 1;
+  let deck = { overcast: 0, closure: 1 };
   /** Round 37's elevation falloff for the current sky (the atmosphere summary's, or the legacy probe's). */
   let atmosphereFalloff = 1;
   /** 2026-10-01: the grounded model's environment intensity while the atmosphere shows (null on the legacy dome). */
@@ -1317,15 +1317,14 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     }
     (u.uEnvGround.value as THREE.Color).setRGB(model.groundRadiance[0], model.groundRadiance[1], model.groundRadiance[2]);
     // 2026-10-04: the deck's grey at the horizon (the dome's uDeckHorizon note), by the overcast; QA: SKY_DECK_HORIZON
-    const tint = atmosphereState.fogTint;
-    deckOvercast = model.mode === 'physical' ? Math.min(1, Math.max(0, model.overcast)) : 0;
-    deckClosure = model.deckClosure;
+    const tint = atmosphereState.fogTint, deckOvercast = model.mode === 'physical' ? Math.min(1, Math.max(0, model.overcast)) : 0;
     const deckKnob = lightTune('SKY_DECK_HORIZON', 1);
     (u.uDeckHorizon.value as THREE.Vector4).set(tint.r, tint.g, tint.b, deckOvercast * deckKnob);
     // a closed deck greys the whole dome, ramped in over the last tenth of the overcast (the 0.8 decks keep their breaks)
     const closedT = Math.min(1, Math.max(0, (deckOvercast - 0.9) / 0.1));
     u.uDeckClosed.value = closedT * closedT * (3 - 2 * closedT) * deckKnob;
     u.uDiscDeckFade.value = lightTune('SKY_DISC_DECK_FADE', 1);
+    deck = { overcast: deckOvercast, closure: model.deckClosure };
     atmosphereKeySuffixLive = model.mode === 'physical'
       ? `${atmosphereKey(params, preset.skyIntensity)}|g:${model.groundRadiance.map((v) => v.toPrecision(6)).join(',')}`
       : atmosphereKey(params, preset.skyIntensity);
@@ -1344,11 +1343,10 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     const night = Math.min(1, Math.max(0, sky.material.uniforms.uNight.value as number));
     // the clouds' shadows on the ground: whole under fair weather, by its gaps under a deck, none by night nor where the map
     // authors none; the light model already dims the sun of what they leave out (lightModelCore.ts resolveDeckClosure)
-    const shade = !atmosphereState.active || night > 0.5 || preset.cloudShadowAmp === 0 ? 0 : deckOvercast > 0 ? 1 - deckClosure : 1;
+    const shade = !atmosphereState.active || night > 0.5 || preset.cloudShadowAmp === 0 ? 0 : deck.overcast > 0 ? 1 - deck.closure : 1;
+    const drift = skyCloudDrift(preset);
     photoSky.show({
-      id: photoSkyFor(preset), night, shade,
-      windDeg: preset.sceneWind?.cloudDirDeg ?? preset.sunAzimuthDeg + 90,
-      windMs: Math.min(14, Math.max(4, (preset.sceneWind?.speed ?? 4) * 1.6)),
+      id: photoSkyFor(preset), night, shade, windDeg: drift.deg, windMs: drift.ms,
       baseM: scape?.baseM ?? row?.baseM ?? preset.cloudAltM ?? 1400,
     });
     // the phone's dome: the photo's horizon at the sampled horizon's level (the sample carries the dome's intensity)
@@ -1356,7 +1354,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     sky.material.uniforms.uPhotoLevel.value = Math.min(HORIZON_LUM_CAP, horizon / Math.max(preset.skyIntensity, 1e-3));
     syncSkyView();
     // the aerial pass's screen-space patchiness stands in only where no cloud casts a real shadow
-    scene.userData.cloudShadeAmp = shade > 0 && photoSkyFor(preset) !== null ? 0 : preset.cloudShadowAmp ?? (deckOvercast > 0 ? 0.10 : 0.22);
+    scene.userData.cloudShadeAmp = shade > 0 && photoSkyFor(preset) !== null ? 0 : preset.cloudShadowAmp ?? (deck.overcast > 0 ? 0.10 : 0.22);
   };
   showPhotoSky();
 

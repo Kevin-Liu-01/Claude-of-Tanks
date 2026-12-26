@@ -1,10 +1,9 @@
-// cloudBase.selftest.mjs — a map's cloud base and cover as Clouds 2.0 draws them, and the far country's cap (2026-10-15,
+// cloudBase.selftest.mjs — a map's cloud base and cover, and the far country's cap (2026-10-15,
 // the SKY lane; HZ.14): the ring's far range stands into a deck with breaks (the cloud covers it where it is) and is
 // capped only under a closed deck, at half its depth; the legacy cap (0.82 of the lowest authored cloud altitude) is gone.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLOUD_BASE_NO_CAP_M, resolveCloudBase, resolveCloudCover } from './cloudBase.ts';
-import { CLOUD_DECK_TUNE, cloudShellCover } from './cloudLayers.ts';
 import { resolveFarRangeAmp } from '../world/horizonFarRange.ts';
 import { getMapConfig } from '../world/maps/index.ts';
 import { MAP_IDS } from '../world/maps/catalog.ts';
@@ -33,7 +32,6 @@ for (const id of ['railyard', 'foundry', 'winter']) {
 {
   const cfg = { clouds: { regime: 'overcast-stratus', coverage: 0.94, baseM: 600, thicknessM: 330 } };
   const b = resolveCloudBase(cfg);
-  assert.ok(cloudShellCover(0.94, true) >= 1, 'an overcast at 0.94 closes its shell');
   assert.equal(b.closed, true);
   assert.equal(b.capM, 600 + 165);
   assert.equal(resolveFarRangeAmp(far, b.capM / 0.82), 765, 'the far range stays under half the closed deck\'s depth');
@@ -52,7 +50,10 @@ for (const id of MAP_IDS) {
   assert.equal(resolveCloudCover(cfg), b.cover);
   if (b.closed) closed.push(`${id} (${b.baseM}-${b.topM} m, cap ${b.capM} m)`);
 }
-assert.equal(CLOUD_DECK_TUNE.CLOUD_DECK_COVER, 1, 'the render tune leaves a deck\'s cover (no broken deck: cloudsBan.selftest)');
+// the coverage a deck closes over: 0.94 leaves no break, 0.86 does
+for (const [coverage, shut] of [[0.86, false], [0.9, false], [0.94, true], [1, true]]) {
+  assert.equal(resolveCloudBase({ clouds: { regime: 'stratocumulus-deck', coverage } }).closed, shut, `a deck at ${coverage}`);
+}
 // the ring reads it (horizon.ts), the legacy min over the authored altitudes gone
 const horizon = readFileSync(new URL('../world/maps/horizon.ts', import.meta.url), 'utf8');
 assert.match(horizon, /const cloudBase = resolveCloudBase\(cfg as Parameters<typeof resolveCloudBase>\[0\]\);\s*const deckBaseM = cloudBase\.closed \? cloudBase\.capM \/ 0\.82 : CLOUD_BASE_NO_CAP_M;/);

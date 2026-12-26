@@ -160,7 +160,7 @@ export function createBattleAtmosphereAccess(
     },
     /** (288) Start a battle's photographed sky beside its world build, from the map's id alone. Never rejects. */
     async preloadPhoto(seed: number | undefined, mapId: string, times: readonly BattleTimeOfDay[] | boolean = BATTLE_TIMES): Promise<void> {
-      try { await (await owner.preload()).loadPhoto(seed, mapId, times, photoSkyOf(mapId)); } catch { /* the entry asks again */ }
+      try { await (await runtimeChunk.load()).loadPhoto(seed, mapId, times, photoSkyOf(mapId)); } catch { /* the entry asks again */ }
     },
     reset(): void { generation++; owner.current?.reset(); },
   };

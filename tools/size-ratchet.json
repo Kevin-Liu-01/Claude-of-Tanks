@@ -13,7 +13,6 @@
     "src/engine/programWarm.selftest.mjs": {"start":2180},
     "src/engine/sky.ts": {"start":2387,"bumps":[{"to":2389,"why":"studio-wind 281: the sky publishes the one ground wind (scene.userData.surfaceWind) and carries sceneWind as a typed SkyPreset field"}]},
     "src/engine/vehicleGroundOcclusion.ts": {"start":1642},
-    "src/engine/volumetricClouds.ts": {"start":2024},
     "src/fx/blastRecipes.ts": {"start":1842,"bumps":[{"to":1865,"why":"dust-sheets-283: the track skirt's spacing and camera-distance reach laws (trackSkirtSpacing, trackSkirtReach) beside its recipe"}]},
     "src/fx/collapseBodies.ts": {"start":2366,"bumps":[{"to":2373,"why":"ruinspires-gpu-step-279/281: collapse pieces hand their meshes to the body batch (adopt), so a collapse draws through one BatchedMesh per material instead of a draw per piece"}]},
     "src/fx/collapsePieces.ts": {"start":1982},

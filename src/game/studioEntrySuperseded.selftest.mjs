@@ -66,7 +66,7 @@ function harness() {
       resourceLimits: { pedestalVisuals: 2, worldScenes: 2 },
       buildClass: () => 'full',
     },
-    swapSceneWorld() {}, setSceneWorldActive() {}, ensureCloudTextures() {}, awaitInitialCloudWarm: async () => {},
+    swapSceneWorld() {}, setSceneWorldActive() {}, loadSkyPhoto: async () => {},
     applySkyPreset() {}, applySkyPresentation() {}, setSun() {}, getFogDensity: () => 0, onFogDensityChanged() {},
     canCreateCollider: () => false, createCollider: () => null, placeGarage() {},
     isMinimapReady: () => false, buildMinimap() {}, loadMinimapAsset: async () => false,

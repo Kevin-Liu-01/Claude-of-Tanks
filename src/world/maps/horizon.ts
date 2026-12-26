@@ -146,10 +146,7 @@ export interface MapSkyConfig extends Partial<SkyPreset> {
   fillIntensity?: number;
   /** (the Earthrise 228 rebuild) the legacy rig's shade light, sRGB (lightModelCore.ts LightModelPreset.shadeHex). */
   shadeHex?: number | null;
-  /** Retired with the drawn clouds (288): older map files still state them and nothing reads them. */
-  cloudTintHex?: number;
-  cloudHazeK?: number;
-  cloudUvM?: number;
+  cloudTintHex?: number; cloudHazeK?: number; cloudUvM?: number; // retired with the drawn clouds (288); nothing reads them
 }
 
 export interface HorizonMapConfig {

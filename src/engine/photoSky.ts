@@ -284,6 +284,8 @@ export class PhotoSky {
   private failedId: PhotoSkyId | null = null;
   private rendererInfo: THREE.WebGLRenderer['info'];
   private time = 0;
+  /** The drift and the shade stand still (a capture's hold: tools/sky-hold.mjs). */
+  frozen = false;
   private frame = 0;
   private readonly sunDir: THREE.Vector3;
   private hazeTarget: THREE.WebGLRenderTarget | null = null;
@@ -441,7 +443,7 @@ export class PhotoSky {
       this.landed();
       if (this.wanted?.id) this.askLater(this.wanted);
     }
-    if (dt > 0) this.time += Math.min(dt, 0.25);
+    if (dt > 0 && !this.frozen) this.time += Math.min(dt, 0.25);
     (this.uniforms.uPhotoFlow!.value as THREE.Vector4).z = (this.time / DRIFT_PERIOD_S) % 1;
     this.updateShade();
   }
