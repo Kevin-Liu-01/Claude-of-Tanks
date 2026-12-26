@@ -1,20 +1,20 @@
 // coverageMipQuantile.selftest.mjs — the coverage-preserving mip correction finds its alpha quantile with a histogram
 // (2026-10-24, lockdown-251) and writes exactly what the sorted version wrote.
 //
-// lighting.ts correctMipCoverage remaps a mip level's alpha around the quantile that keeps level 0's share of texels
+// coverageMips.ts correctMipCoverage remaps a mip level's alpha around the quantile that keeps level 0's share of texels
 // past the cutoff. It found that quantile by sorting every texel's alpha in a number array (a million values at 1024²:
 // a tank switch's longest task in the spike census); a 256-bin histogram gives the same value in one pass with no
-// allocation. This receipt runs the shipped function from lighting.ts's source beside the sorted reference over
+// allocation. This receipt runs the shipped function from coverageMips.ts's source beside the sorted reference over
 // random, banded and degenerate levels, every byte compared.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 
-const source = readFileSync(new URL('./lighting.ts', import.meta.url), 'utf8');
+const source = readFileSync(new URL('./coverageMips.ts', import.meta.url), 'utf8');
 const pick = (start, end) => {
   const from = source.indexOf(start);
   const to = source.indexOf(end, from);
-  assert.ok(from >= 0 && to > from, `lighting.ts carries ${start}`);
+  assert.ok(from >= 0 && to > from, `coverageMips.ts carries ${start}`);
   return source.slice(from, to);
 };
 const shipped = new Function(stripTypeScriptTypes(
@@ -22,7 +22,7 @@ const shipped = new Function(stripTypeScriptTypes(
   + pick('const COVERAGE_HISTOGRAM', '/**\n * Build a coverage-preserving mip chain'),
 ) + '\nreturn correctMipCoverage;')();
 
-/** The sorted version this replaces, verbatim but for its types. */
+/** The sorted version this replaces, verbatim but for its types and look-288's closer hold (±8 %, was ±30 %). */
 function alphaCoverage(data, cutoff) {
   let passing = 0;
   for (let index = 3; index < data.length; index += 4) if (data[index] >= cutoff) passing++;
@@ -32,7 +32,7 @@ function sortedCorrectMipCoverage(image, targetCoverage, cutoff) {
   if (targetCoverage <= 0 || image.width < 2) return;
   const data = image.data;
   const currentCoverage = alphaCoverage(data, cutoff);
-  if (currentCoverage >= targetCoverage * 0.7 && currentCoverage <= targetCoverage * 1.3) return;
+  if (currentCoverage >= targetCoverage * 0.92 && currentCoverage <= targetCoverage * 1.08) return;
   const alphas = [];
   for (let index = 3; index < data.length; index += 4) alphas.push(data[index]);
   alphas.sort((a, b) => b - a);

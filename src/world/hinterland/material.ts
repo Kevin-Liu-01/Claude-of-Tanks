@@ -185,6 +185,8 @@ vec3 hlRockAt( vec3 w, vec3 n, float eY, float eA, float share, out float snowOu
   // (look-288) a bed leans only along runs of its strike: leaning whole, a sun grazing a jebel's wall lit one bed and
   // shaded the next right across it (Redrock's purple bands)
   hlStep = crisp * ( 0.85 * bench - 0.7 * under + 0.12 * ( h1 - 0.5 ) * smoothstep( 0.35, 0.75, hlNoise( vec2( s / 90.0 + k * 1.9, k * 2.7 ) ) ) );
+  // (a dry wall's benches are thin; at a snow wall's relief a low sun lit a third of every bed)
+  hlStep *= mix( 0.4, 1.0, uHlStrata.z );
   // the rock: a neutral to warm mid grey (the references' lit rock; round 5d's dark slate read as a cartoon against the
   // snow), each bed a few per cent lighter or darker only along broken runs of its strike (no continuous colour bands),
   // each block a shade of its own, mottled, varnished down the fall line

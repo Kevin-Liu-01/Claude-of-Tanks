@@ -18,13 +18,13 @@ const { values } = parseArgs({ options: { out: { type: 'string' } } });
 const source = readFileSync(new URL('./props.ts', import.meta.url), 'utf8');
 // (props lane A, #18b, 2026-10-14: the crop fields' owner is maps/cropKit.ts, extracted from props.ts unchanged)
 const cropSource = readFileSync(new URL('./maps/cropKit.ts', import.meta.url), 'utf8');
-const lighting = readFileSync(new URL('../engine/lighting.ts', import.meta.url), 'utf8');
+const lighting = readFileSync(new URL('../engine/coverageMips.ts', import.meta.url), 'utf8');
 function declaration(text, name) {
   const tree = ts.createSourceFile('owner.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const found = [];
   function visit(node) {
     if (ts.isFunctionDeclaration(node) && node.name?.text === name) found.push(node.getText(tree));
-    // a module-level scratch the functions share (lighting.ts COVERAGE_HISTOGRAM, lockdown-251) copies the same way
+    // a module-level scratch the functions share (coverageMips.ts COVERAGE_HISTOGRAM, lockdown-251) copies the same way
     if (ts.isVariableStatement(node) && node.declarationList.declarations.some((d) => ts.isIdentifier(d.name) && d.name.text === name)) {
       found.push(node.getText(tree));
     }
@@ -59,7 +59,7 @@ const rngFixture = await loadFixture(`${rngSource.replace(/^export /, '')}\nretu
 const mulberry32 = rngFixture({});
 const mipSource = ['isDrawableImage', 'alphaCoverage', 'downsampleCoverageMip', 'COVERAGE_HISTOGRAM', 'correctMipCoverage',
   'buildCoverageMipmaps']
-  .map(name => declaration(lighting, name)).join('\n');
+  .map(name => declaration(lighting, name).replace(/^export /, '')).join('\n');
 const mipFixture = await loadFixture(`${mipSource}\nreturn buildCoverageMipmaps;`, ['document', 'ImageData', 'HTMLCanvasElement']);
 const buildMips = mipFixture({
   document: documentPort, ImageData, HTMLCanvasElement: createCanvas(1, 1).constructor,
@@ -156,7 +156,9 @@ function assertIdentity(form, levels) {
   }
 }
 function assertCoverageBudget(levels, legacy) {
-  for (const [i, level] of levels.entries()) assert.ok(level.covered <= legacy[i].covered,
+  // (look-288) a smaller level holds its own card's cover within ±8 % (coverageMips.ts), so two cards of one cover may
+  // land 1.08 / 0.92 apart there; the full-size cards compare exactly
+  for (const [i, level] of levels.entries()) assert.ok(level.covered <= legacy[i].covered * (i ? 1.08 / 0.92 : 1),
     `${level.width}px covered alpha texels ${level.covered} exceed legacy ${legacy[i].covered}; hold candidate`);
 }
 function emit(texture, label) {

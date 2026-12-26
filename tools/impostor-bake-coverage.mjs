@@ -32,7 +32,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createCanvas, ImageData } from '@napi-rs/canvas';
 import * as THREE from 'three';
-import { buildCoverageMipmaps } from '../src/engine/lighting.ts';
+import { buildCoverageMipmaps } from '../src/engine/coverageMips.ts';
 import { createHeightField } from '../src/world/terrain.ts';
 import { createVegetation } from '../src/world/vegetation.ts';
 import { MAP_IDS, getMapConfig } from '../src/world/maps/index.ts';

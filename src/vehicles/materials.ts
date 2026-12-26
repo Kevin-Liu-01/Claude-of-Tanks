@@ -2801,11 +2801,11 @@ const FIELD_DUST_TABLE_HEX = 0xa8a189;
 // itself, the cover and the settled film are lighter, and the breakup is twice as fine.
 /** Kicked-up dust: full at FIELD_DUST_H0 m above the ground contact, none above FIELD_DUST_H1. */
 const FIELD_DUST_H0 = 0.0;
-const FIELD_DUST_H1 = 1.9;
+const FIELD_DUST_H1 = 1.25;
 /** The settled film's weight on a face turned straight up (0..1 of the kicked-up dust's). */
-const FIELD_DUST_SETTLED = 0.42;
+const FIELD_DUST_SETTLED = 0.22;
 /** How far the dust colour covers the paint at full weight. */
-const FIELD_DUST_COVER = 0.5;
+const FIELD_DUST_COVER = 0.34;
 /** The whole term's weight (uCotFieldDust.w): 0 ships every vehicle without field dust. */
 const FIELD_DUST_WEIGHT = 1;
 const FIELD_DUST_ROUGH = 0.96;

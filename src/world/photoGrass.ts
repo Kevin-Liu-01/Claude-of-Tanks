@@ -5,7 +5,7 @@
 // colours. One texture serves every sward of the page.
 import * as THREE from 'three';
 import ledger from './photoGrass.ledger.json' with { type: 'json' };
-import { buildCoverageMipmaps } from '../engine/lighting.ts';
+import { buildCoverageMipmaps } from '../engine/coverageMips.ts';
 
 export const GRASS_SHEET = Object.freeze({ tiles: ledger.tiles.length, mean: 0.62, alphaTest: 0.36 });
 export const grassTile = (name: string): number => {

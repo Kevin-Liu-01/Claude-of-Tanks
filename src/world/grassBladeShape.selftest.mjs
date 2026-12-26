@@ -28,7 +28,7 @@ function declaration(name) {
 assert.match(text, /makeGrassCardTexture\(mulberry32\(seed \+ 41\), 0, veg\.grassTexTone\)/);
 assert.match(text, /makeGrassCardTexture\(mulberry32\(seed \+ 42\), 1, veg\.grassTexTone\)/);
 const currentUrl = url.href + '?grass-shape=current';
-const lightUrl = new URL('../engine/lighting.ts?grass-shape=mips', import.meta.url).href;
+const lightUrl = new URL('../engine/coverageMips.ts?grass-shape=mips', import.meta.url).href;
 const hook = registerHooks({ load(href, context, next) {
   const result = next(href, context);
   if (href !== currentUrl) return result;

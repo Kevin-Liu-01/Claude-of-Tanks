@@ -230,6 +230,9 @@ export const EXPOSURE_MIN = 0.45;
 export const EXPOSURE_MAX = 2.6;
 /** How much of the vehicle readability lift an overcast deck of 1 removes (the deck lights every face). */
 export const READABILITY_OVERCAST_FADE = 0.7;
+/** (look-288) The same lift under a low sun: the shade round the tank darkens with the sky there while the lift stayed at
+ * its noon level, so a hull in shade at sunset glowed pale against its own ground. */
+export const READABILITY_LOW_SUN_FADE = 0.6;
 
 /** Linear RGB → sRGB hex (rounded). */
 export function linearToHex(c: Rgb): number {
@@ -391,7 +394,8 @@ function resolveGrounded(
   // the readability lift's floor holds its on-screen level as the camera adapts (Verdant's key keeps it whole), and
   // fades with the deck that lights the shade itself
   const vehicleReadability = clamp(Math.min(1, lightTune('EXPOSURE_KEY', EXPOSURE_KEY) / exposure)
-    * (1 - lightTune('READABILITY_OVERCAST_FADE', READABILITY_OVERCAST_FADE) * overcast), 0.1, 1);
+    * (1 - lightTune('READABILITY_OVERCAST_FADE', READABILITY_OVERCAST_FADE) * overcast)
+    * (1 - lightTune('READABILITY_LOW_SUN_FADE', READABILITY_LOW_SUN_FADE) * lowSun), 0.1, 1);
   return {
     mode: 'physical',
     sunIntensity,

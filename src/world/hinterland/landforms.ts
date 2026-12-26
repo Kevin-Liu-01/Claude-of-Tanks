@@ -208,7 +208,10 @@ function placeMassif(cfg: HinterlandLandformConfig, salt: number, erosion: numbe
       }
       // (an authored peak, seen broadside, is its arête along the crest: that arête falls at four-fifths of its faces'
       // mean, not half, and its faces run straight to the apex — the round-4 Mont Froid rounded to a dome at 0.78)
-      const dqe = dq * (1.25 - (authored ? 0.45 : 0.75) * ridge);
+      // (look-288) spurs and hollows a few hundred metres across, growing down from the apex: ruled faces stood Fjord's
+      // Narvik peaks and Copper Mesa's Mount Owen as perfect pyramids
+      const spurs = 1 + 0.42 * Math.min(1, 2.2 * dq) * fbm2(u / 430 + ox, v / 430 - oz, 3);
+      const dqe = dq * (1.25 - (authored ? 0.45 : 0.75) * ridge) * spurs;
       if (dqe >= 1) continue;
       // a pyramid's straight faces to a sharp apex (the old (1 − q)^1.5 rounded it to a dome)
       // (an authored summit's straight faces carry a few metres of rib and hollow, so a coarse level never draws them as
@@ -242,7 +245,10 @@ function placeMassif(cfg: HinterlandLandformConfig, salt: number, erosion: numbe
     const { q, theta } = roundQ(f, u, v, 0.18);
     const lu = Math.abs(u) / f.halfL, lv = Math.abs(v) / f.halfW;
     const wander = 1 + 0.18 * lobe(theta, f.salt * 0.013);
-    if (authored && authored.tent !== false) return Math.hypot(lv, (u - uPeak) / (u >= uPeak ? f.halfL - uPeak : f.halfL + uPeak)) / wander;
+    if (authored && authored.tent !== false) {
+      const tq = Math.hypot(lv, (u - uPeak) / (u >= uPeak ? f.halfL - uPeak : f.halfL + uPeak)) / wander;
+      return tq * (1 + 0.3 * Math.min(1, 2 * tq) * (1 - tq * tq > 0 ? 1 - tq * tq : 0) * fbm2(u / 700 + oz, v / 700 + ox, 3));
+    }
     return Math.min(q, Math.hypot(lv, Math.max(0, lu - 0.3) / 0.7) / wander);
   };
   const placed = place(f, 'pos', (u, v, x, z, texelM = 0) => {

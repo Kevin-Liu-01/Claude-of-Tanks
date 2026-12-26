@@ -167,8 +167,8 @@ for (let i = 0; i < 400; i++) {
 }
 const pin = hash.digest('hex').slice(0, 16);
 // (horizons-240: the re-cut joins main's 233 caldera crest — its rim rising and falling round the ring — with the pairs
-// branch's landform rock slope, DRAFTS-FOLLOWUP 10; 26ecad08bfa82075 -> a58a37ef8b98ba5e)
-const PIN = process.env.HINTERLAND_PIN_PRINT ? null : 'a58a37ef8b98ba5e';
+// branch's landform rock slope, DRAFTS-FOLLOWUP 10; look-288: spurs and hollows on every summit; 26ecad08bfa82075 -> a58a37ef8b98ba5e -> 7aa9bf80b565522f)
+const PIN = process.env.HINTERLAND_PIN_PRINT ? null : '7aa9bf80b565522f';
 if (PIN === null || PIN === '__PIN__') console.log(`hinterlandLandforms pin: ${pin}`);
 else assert.equal(pin, PIN, 'the landform or far law moved: re-pin with the reason (HINTERLAND_PIN_PRINT=1)');
 console.log(`hinterlandLandforms.selftest: ok — massif crest ${summits} summits, ${ledges} ledges, jebel wall ${(Math.atan(jWall) * 180 / Math.PI).toFixed(0)}°, alpine far ${maxAlp.toFixed(0)} m`);
