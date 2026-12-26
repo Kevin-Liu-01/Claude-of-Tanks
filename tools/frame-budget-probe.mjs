@@ -6,7 +6,7 @@
 //        [--pattern=ABBA] [--views=chase,centre-far] [--viewports=1600x900,1920x1080] [--frames=240] [--block=30] \
 //        [--sides=13x14] [--spec=t90m] [--preset=high] [--governor=pinned|live] [--emulate=<proxy>] \
 //        [--queries=,<query>] [--toggle=<name> [--toggle-cycles=N] [--toggle-warm]] [--shots] [--port=5395] [--session-mutex=<dir>] [--budget-min=18] \
-//        [--hide-bots[=0|1]] [--gpu-quiet=25] [--gpu-quiet-wait-min=15] [--out=<dir>] [--tag=<tag>]
+//        [--time=day|sunset|night] [--hide-bots[=0|1]] [--gpu-quiet=25] [--gpu-quiet-wait-min=15] [--out=<dir>] [--tag=<tag>]
 //   node tools/frame-budget-probe.mjs --report=<dir>[,<dir>...] [--labels=base,new] [--bar-pct=<n>] [--aa-noise=<file>]
 //
 // Every root is a checkout with a production build in <root>/dist (`npm run build`); the probe serves one root at
@@ -388,6 +388,10 @@ export function parseFrameProbeArgs(argv) {
       case 'spec': o.spec = need(); break;
       case 'preset': o.preset = need(); break;
       case 'governor': o.governor = need(); break;
+      case 'time':
+        o.time = need();
+        if (!['day', 'sunset', 'night'].includes(o.time)) throw new Error('--time is day, sunset or night');
+        break;
       case 'emulate': o.emulate = need(); break;
       case 'queries': o.queries = (raw ?? '').split(','); break;
       case 'toggle': o.toggle = need(); break;
@@ -465,12 +469,13 @@ export function pinnedOpponents(ids, playerSpecId, count) {
 // ---------------------------------------------------------------------------------------------- page side
 
 /** Before boot: long tasks, the preset (an explicit stored choice) and the sides switch. */
-export function installObservers({ preset, allies, enemies }) {
+export function installObservers({ preset, allies, enemies, time = null }) {
   const tasks = [];
   window.__FBP = { tasks };
   try {
     window.localStorage.setItem('cot.gfxPreset', preset);
     window.localStorage.removeItem('cot.gfxAutoTier');
+    if (time) window.localStorage.setItem('cot.battle.times.v2', JSON.stringify([time]));
     const arrangement = { allies, enemies, waveSize: null, enemyNation: null };
     const all = {};
     for (const mode of ['standard', 'capture_the_flag', 'king_of_the_hill', 'turbo_ball', 'mars']) all[mode] = arrangement;
@@ -1292,7 +1297,7 @@ async function measureOnPage(page, options, slot, { w0, h0, allies, enemies }, g
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error?.message ?? error).slice(0, 400)));
   await page.setViewport({ width: w0, height: h0, deviceScaleFactor: 1 });
-  await page.evaluateOnNewDocument(installObservers, { preset: options.preset, allies, enemies });
+  await page.evaluateOnNewDocument(installObservers, { preset: options.preset, allies, enemies, time: options.time });
   const gotoAt = Date.now();
   const query = [`nosplash=1`, `tier=${options.tier}`, slot.query].filter(Boolean).join('&');
   await page.goto(`http://127.0.0.1:${options.port}/?${query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
