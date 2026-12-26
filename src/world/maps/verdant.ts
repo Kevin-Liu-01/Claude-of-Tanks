@@ -26,6 +26,8 @@ import { BUILDING_STYLES } from './buildingStyleTable.ts';
 
 export default {
   id: 'verdant',
+  // (look-288) the far land drawn from the real place (hinterland/drafts/verdant.ts), judged over the old ring side by side
+  hinterland: true,
   name: 'Verdant Fields',
   blurb: 'Rolling grassland, hedgerows and a road-junction village',
 

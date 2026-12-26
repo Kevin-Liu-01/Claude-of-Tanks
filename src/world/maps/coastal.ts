@@ -79,6 +79,8 @@ const BOURG_HALF: Site[] = [
 
 export default {
   id: 'coastal',
+  // (look-288) the far land drawn from the real place (hinterland/drafts/coastal.ts), judged over the old ring side by side
+  hinterland: true,
   name: 'Saltmere Bay',
   blurb: 'Turquoise bay, dune-backed strand and a whitewashed fishing village',
 

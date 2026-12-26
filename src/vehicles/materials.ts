@@ -42,7 +42,7 @@ export {
   CAMO_CATALOG_PATTERN_IDS, CAMO_PATTERN_IDS, CAMO_PATTERN_LABEL, CUSTOM_CAMO_ID,
 } from './camoPolicy.ts';
 import { tagVehicleMaterial } from './appearanceAudit.ts';
-import { liftSrgbToWheelFloor } from './wheelPaintFloor.ts';
+import { liftSrgbToWheelFloor, linearLuminance } from './wheelPaintFloor.ts';
 import {
   drawNationalInsignia, drawTacticalNumber, glacisMarkingOutline, GLACIS_MARKING_TRACKING, SHELL_MIDDLE_CAP_LIFT,
   vehicleMarkingRecord,
@@ -2193,7 +2193,10 @@ const wheelToneOf = (v: MaterialVisual): Rgb => {
   let mr = 0, mg = 0, mb = 0;
   for (const p of pats) { mr += p[0]; mg += p[1]; mb += p[2]; }
   const mean = scale3([mr, mg, mb], 1 / pats.length);
-  const k = (v.scheme === 'digital' || v.scheme === 'fleck' || v.scheme === 'barracuda') ? 0.6 : 0.3;
+  const lum = (c: Rgb): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  // (look-288) a scheme whose named base is its palest colour (the T-90M's sand under green and black) gave cream dishes
+  // under a green hull: a wheel is never painted paler than the scheme's own mean
+  const k = lum(base) > lum(mean) ? 0.75 : (v.scheme === 'digital' || v.scheme === 'fleck' || v.scheme === 'barracuda') ? 0.6 : 0.3;
   return mix(base, mean, k);
 };
 /**
@@ -2809,6 +2812,11 @@ const FIELD_DUST_COVER = 0.34;
 /** The whole term's weight (uCotFieldDust.w): 0 ships every vehicle without field dust. */
 const FIELD_DUST_WEIGHT = 1;
 const FIELD_DUST_ROUGH = 0.96;
+/** (look-288) Earth packed onto a plate is darker than the same earth in the air: its linear luminance is held here, so
+ * neither the dust coat nor the mud (a fraction of it) lands paler than dark green paint and turns the wheels cream. */
+const FIELD_DUST_MAX_LUMINANCE = 0.19;
+/** A map whose dust is brighter than this kicks up snow, which stays white on the hull. */
+const FIELD_DUST_SNOW_LUMINANCE = 0.55;
 const fieldDustColor = new THREE.Color();
 const fieldDustValue = new THREE.Vector4();
 let fieldDustHex = -1;
@@ -2819,6 +2827,8 @@ const FIELD_DUST_UNIFORM = Object.freeze({
     if (hex !== fieldDustHex) {
       fieldDustHex = hex;
       fieldDustColor.setHex(hex);
+      const lum = linearLuminance([fieldDustColor.r, fieldDustColor.g, fieldDustColor.b]);
+      if (lum > FIELD_DUST_MAX_LUMINANCE && lum < FIELD_DUST_SNOW_LUMINANCE) fieldDustColor.multiplyScalar(FIELD_DUST_MAX_LUMINANCE / lum);
       fieldDustValue.set(fieldDustColor.r, fieldDustColor.g, fieldDustColor.b, FIELD_DUST_WEIGHT);
     }
     return fieldDustValue;

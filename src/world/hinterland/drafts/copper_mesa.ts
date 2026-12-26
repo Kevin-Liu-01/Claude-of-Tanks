@@ -39,10 +39,14 @@ const DRAFT: HinterlandConfig = {
   landforms: [
     // east: Mount Owen, a long bare massif over the town, its summits along a north-south crest, gullied to the bone
     { kind: 'massif', at: { azDeg: 106, distM: 3600 }, heightM: 1000, lengthM: 5600, widthM: 4000, strikeDeg: 8, name: 'Mount Owen',
-      geology: { rockHex: LYELL_ROCK, gullies: 1, erosion: 0.85 }, cover: { bare: true } },
+      geology: { rockHex: LYELL_ROCK, gullies: 1, erosion: 0.85 }, cover: { bare: true },
+      // (look-288) a long rounded skyline with low tops along it: the seeded summit stood half the mountain's height, one pyramid
+      peak: { along: 0.15, share: 0.24, tent: false } },
     // north-east: Mount Lyell, its crest beyond the Linda saddle
     { kind: 'massif', at: { azDeg: 42, distM: 5300 }, heightM: 1050, lengthM: 5000, widthM: 3600, strikeDeg: 20, name: 'Mount Lyell',
-      geology: { rockHex: LYELL_ROCK, gullies: 1, erosion: 0.85 }, cover: { bare: true } },
+      geology: { rockHex: LYELL_ROCK, gullies: 1, erosion: 0.85 }, cover: { bare: true },
+      // (look-288) a long rounded skyline with low tops along it: the seeded summit stood half the mountain's height, one pyramid
+      peak: { along: -0.1, share: 0.24, tent: false } },
     // the Linda saddle between them, Gormanston and the Iron Blow on it
     { kind: 'ridge', at: { azDeg: 66, distM: 4300 }, heightM: 270, lengthM: 2600, widthM: 1800, strikeDeg: 150, name: 'the Linda saddle',
       geology: { rockHex: LYELL_ROCK, gullies: 0.9 }, cover: { bare: true } },

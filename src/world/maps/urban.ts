@@ -71,6 +71,8 @@ for (let i = 0; i < 108; i++) {
 
 export default {
   id: 'urban',
+  // (look-288) the far land drawn from the real place (hinterland/drafts/urban.ts), judged over the old ring side by side
+  hinterland: true,
   name: 'Steinburg',
   blurb: 'A walled hill town on a ridge spur between two valleys, crowned by a castle rock',
 

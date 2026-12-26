@@ -1998,6 +1998,15 @@ uniform sampler2D uRockLichenTile;
 uniform vec3 uRockPhoto;
 uniform vec3 uRockSurface;
 uniform vec3 uRockStoneMean;
+// (look-288) a merged formation (a gorge wall 38 m high) shows no tile: its stone is laid in two offset cuts, crossfaded
+// along a slow world field, where one 1.8 m cut in the world frame drew a grid of fish scales
+vec4 rockCut;
+float rockCutMix;
+vec3 rockStone(sampler2D tile, vec2 uv) {
+  if (vRockSeed >= 0.0) return texture2D(tile, uv).rgb;
+  vec2 gx = dFdx(uv), gy = dFdy(uv);
+  return mix(textureGrad(tile, uv + rockCut.xy, gx, gy).rgb, textureGrad(tile, uv + rockCut.zw, gx, gy).rgb, rockCutMix);
+}
 ${ROCK_BEDS_COMMON_GLSL}`);
   // the stone in the map slot, triplanar (order-free): the map's terrain rock layer, photographed (sourcedTextures.ts
   // applySourcedRock; the procedural tile until it loads), divided by its own mean, so it multiplies its structure into
@@ -2009,7 +2018,13 @@ vec3 rockTw = abs(vGrimeN); rockTw = rockTw * rockTw * rockTw * rockTw; rockTw /
 // rock to rock): on an instanced boulder the photo's frame turns about the vertical by its hash, its strata tip up to
 // ten degrees, its scale runs 0.44 to 0.69 per metre and its phase is its own; a merged formation keeps the world frame
 mat3 rockR = mat3(1.0);
-vec3 rockPw = vGrimeW * 0.55;
+vec3 rockPw = vGrimeW * 0.30;
+{
+  float cutK = 4.0 + 2.0 * (sin(dot(vGrimeW, vec3(0.31, 0.47, 0.23))) + sin(dot(vGrimeW, vec3(-0.53, 0.29, 0.41)) + 1.7));
+  float cutI = floor(cutK);
+  rockCut = vec4(sin(vec2(3.0, 7.0) * cutI), sin(vec2(3.0, 7.0) * (cutI + 1.0)));
+  rockCutMix = smoothstep(0.2, 0.8, cutK - cutI);
+}
 if (vRockSeed >= 0.0) {
   float rockYaw = vRockSeed * 6.2831853, rockTip = (fract(vRockSeed * 7.13) - 0.5) * 0.35;
   float rcy = cos(rockYaw), rsy = sin(rockYaw), rct = cos(rockTip), rst = sin(rockTip);
@@ -2022,7 +2037,7 @@ float rockBump = 0.0; // (b14) the honeycomb's relief, metres, for the normal st
 vec2 rockBedDh = vec2(0.0); // (b14) the partings' relief, its screen gradient (metres a pixel)
 #ifdef USE_MAP
 {
-  vec3 rockPhoto = texture2D(map, rockPw.yz).rgb * rockTp.x + texture2D(map, rockPw.xz).rgb * rockTp.y + texture2D(map, rockPw.xy).rgb * rockTp.z;
+  vec3 rockPhoto = rockStone(map, rockPw.yz) * rockTp.x + rockStone(map, rockPw.xz) * rockTp.y + rockStone(map, rockPw.xy) * rockTp.z;
   vec3 rockF = rockPhoto / max(uRockStoneMean, vec3(0.01));
   float rockFL = dot(rockF, vec3(0.2126, 0.7152, 0.0722));
   rockF = max(vec3(0.0), mix(vec3(1.0), mix(vec3(rockFL), rockF, uRockPhoto.y), uRockPhoto.x));
@@ -2035,9 +2050,9 @@ vec2 rockBedDh = vec2(0.0); // (b14) the partings' relief, its screen gradient (
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <normal_fragment_maps>', /* glsl */`
 #ifdef USE_NORMALMAP
 {
-  vec3 rockTx = texture2D(normalMap, rockPw.yz).xyz * 2.0 - 1.0;
-  vec3 rockTy = texture2D(normalMap, rockPw.xz).xyz * 2.0 - 1.0;
-  vec3 rockTz = texture2D(normalMap, rockPw.xy).xyz * 2.0 - 1.0;
+  vec3 rockTx = rockStone(normalMap, rockPw.yz) * 2.0 - 1.0;
+  vec3 rockTy = rockStone(normalMap, rockPw.xz) * 2.0 - 1.0;
+  vec3 rockTz = rockStone(normalMap, rockPw.xy) * 2.0 - 1.0;
   vec3 rockPert = vec3(0.0, rockTx.x, rockTx.y) * rockTp.x + vec3(rockTy.x, 0.0, rockTy.y) * rockTp.y + vec3(rockTz.x, rockTz.y, 0.0) * rockTp.z;
   rockPert = transpose(rockR) * rockPert; // (the perturbation drawn in the boulder's frame, turned back to the world)
   vec3 rockN = normalize(normalize(vGrimeN) + rockPert * uRockPhoto.z);

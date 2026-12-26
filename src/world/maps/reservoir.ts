@@ -18,6 +18,8 @@ import { WRECK_CASTS } from './wreckCasts.ts';
 import { BUILDING_STYLES } from './buildingStyleTable.ts';
 export default {
   id: 'reservoir', name: 'Highland Reservoir',
+  // (look-288) the far land drawn from the real place (hinterland/drafts/reservoir.ts), judged over the old ring side by side
+  hinterland: true,
   // Route preference only: other maps retain their authored shallow fords.
   navigationWaterPolicy: 'avoid-liquid',
   blurb: 'An irregular upland basin, pine-covered waterworks and a service settlement beneath high ridges',

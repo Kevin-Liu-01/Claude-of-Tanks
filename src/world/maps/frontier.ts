@@ -143,6 +143,8 @@ const rotateSite = (site: Site): Site => ({
 
 export default {
   id: 'frontier',
+  // (look-288) the far land drawn from the real place (hinterland/drafts/frontier.ts), judged over the old ring side by side
+  hinterland: true,
   name: 'Frontier Basin',
   blurb: 'A broad farming basin between two wooded ridges, a river village, mills and ridge checkpoints',
 

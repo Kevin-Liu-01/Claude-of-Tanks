@@ -94,6 +94,8 @@ const KOHIMA_TOWN = [
 
 export default {
   id: 'monsoon',
+  // (look-288) the far land drawn from the real place (hinterland/drafts/monsoon.ts), judged over the old ring side by side
+  hinterland: true,
   name: 'Monsoon Ridge',
   blurb: 'A storm rolls across jungle ridges and the shattered town in the valley',
   terrain: {

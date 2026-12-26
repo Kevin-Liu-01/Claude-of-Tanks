@@ -598,7 +598,9 @@ assert.match(shader.vertexShader, /#ifdef USE_INSTANCING\nattribute vec2 aRockSl
 // (ruinspires-gpu-step-279) its centre carried to world space by worldPositionGlsl (instancing, then model)
 assert.match(shader.vertexShader, /vec4 cotRockAt = vec4\(0\.0, 0\.0, 0\.0, 1\.0\);[\s\S]*cotRockAt = instanceMatrix \* cotRockAt;[\s\S]*cotRockAt = modelMatrix \* cotRockAt;\s*vRockAbove -= dot\(aRockSlope, vGrimeW\.xz - cotRockAt\.xz\);/, 'its ground line is a plane through its centre along that slope');
 assert.match(shader.vertexShader, /vRockSeed = -1\.0;[\s\S]*#ifdef USE_INSTANCING[\s\S]*vRockSeed = fract\(sin\(dot\(instanceMatrix\[3\]\.xz/, 'the merged meshes are not boulders; an instance hashes its place');
-assert.ok(!shader.fragmentShader.includes('#include <map_fragment>') && shader.fragmentShader.includes('texture2D(map, rockPw.yz).rgb'), 'the map slot samples the stone triplanar, its colour too');
+assert.ok(!shader.fragmentShader.includes('#include <map_fragment>') && shader.fragmentShader.includes('rockStone(map, rockPw.yz)'), 'the map slot samples the stone triplanar, its colour too');
+assert.match(shader.fragmentShader, /if \(vRockSeed >= 0\.0\) return texture2D\(tile, uv\)\.rgb;[\s\S]*return mix\(textureGrad\(tile, uv \+ rockCut\.xy, gx, gy\)\.rgb, textureGrad\(tile, uv \+ rockCut\.zw, gx, gy\)\.rgb, rockCutMix\);/,
+  'a boulder keeps its one cut; a merged wall crossfades two, so no tile grid shows (look-288)');
 assert.match(shader.fragmentShader, /vec3 rockF = rockPhoto \/ max\(uRockStoneMean, vec3\(0\.01\)\);[\s\S]*mix\(vec3\(1\.0\), mix\(vec3\(rockFL\), rockF, uRockPhoto\.y\), uRockPhoto\.x\)/,
   'the photo multiplies its structure about its own mean, its contrast and colour the lithology\'s');
 assert.match(shader.fragmentShader, /rockPert \* uRockPhoto\.z/, 'its relief at the lithology\'s strength');
@@ -722,10 +724,10 @@ assert.match(frag, /diffuseColor\.rgb \*= \(1\.0 - contactK\) \+ contactK \* smo
   'softer and wider on a dusty map (b12, wave 72: Redrock\'s "uniformly dark crisp ring")');
 // (b12, Sonnet, wave 74: "identical banding recognisable") each boulder its own cut of the stone: its frame turned and
 // tipped, its scale and phase its own, the weights and the relief in that frame; a merged formation keeps the world's
-assert.match(frag, /mat3 rockR = mat3\(1\.0\);\nvec3 rockPw = vGrimeW \* 0\.55;\nif \(vRockSeed >= 0\.0\) \{/, 'the world frame unless a boulder');
+assert.match(frag, /mat3 rockR = mat3\(1\.0\);\nvec3 rockPw = vGrimeW \* 0\.30;\n\{[\s\S]*?\n\}\nif \(vRockSeed >= 0\.0\) \{/, 'the world frame unless a boulder');
 assert.match(frag, /rockPw = rockR \* vGrimeW \* \(0\.44 \+ 0\.25 \* fract\(vRockSeed \* 3\.71\)\) \+ vRockSeed \* vec3\(31\.7, 7\.3, 19\.1\);/, 'its scale and phase');
 assert.match(frag, /vec3 rockTp = abs\(rockR \* vGrimeN\);/, 'the photo\'s weights in its frame');
-assert.ok(frag.includes('texture2D(map, rockPw.yz).rgb * rockTp.x') && frag.includes('rockPert = transpose(rockR) * rockPert;'), 'the stone and its relief drawn in that frame, the relief turned back');
+assert.ok(frag.includes('rockStone(map, rockPw.yz) * rockTp.x') && frag.includes('rockPert = transpose(rockR) * rockPert;'), 'the stone and its relief drawn in that frame, the relief turned back');
 assert.ok(frag.includes('cotColony3(vGrimeW * 2.4'), 'the lichen keeps the world frame');
 // the carbonate surface (b12): the rind on the tops and the weather side, the flints in bands, the stain up the foot
 assert.match(frag, /float rind = uRockSurface\.y \* smoothstep\(0\.25, 0\.95, 0\.5 \+ 0\.45 \* vGrimeN\.y/, 'the rind');
@@ -735,7 +737,7 @@ assert.match(frag, /float flint = uRockSurface\.x \* \(1\.0 - smoothstep\(0\.07,
 assert.match(frag, /float stain = uRockSurface\.z \* \(1\.0 - smoothstep\(stainTop - 0\.07, stainTop \+ 0\.03, vRockAbove\)\)/, 'the stain a tide line, not a ramp');
 assert.match(frag, /float stainTop = 0\.28 \+ /, 'a fifth to two fifths of a metre up');
 assert.ok(frag.indexOf('float rind') < frag.indexOf('float lichen ='), 'the lichen over the rind');
-assert.ok(!frag.includes('#include <normal_fragment_maps>') && frag.includes('texture2D(normalMap, rockPw.yz)'), 'the tangent-frame chunk is replaced by the triplanar perturbation');
+assert.ok(!frag.includes('#include <normal_fragment_maps>') && frag.includes('rockStone(normalMap, rockPw.yz)'), 'the tangent-frame chunk is replaced by the triplanar perturbation');
 const untiled = { uniforms: {}, vertexShader: grimed.vertexShader, fragmentShader: grimed.fragmentShader };
 applyRockShaderHook(untiled, rockDressingFor('verdant', null));
 assert.equal(untiled.uniforms.uRockLichen.value.x, 0, 'no tile, no lichen');

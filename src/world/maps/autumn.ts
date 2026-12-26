@@ -175,6 +175,8 @@ function streetVillage(): Array<{ structure: string; x: number; z: number; yawDe
 
 export default {
   id: 'autumn',
+  // (look-288) the far land drawn from the real place (hinterland/drafts/autumn.ts), judged over the old ring side by side
+  hinterland: true,
   name: 'Amberford',
   blurb: 'Fall-gold broadleaf valley, a fording river and hillside farms',
   // Round 48: bots cross the river at the bridge and the ford only (the open

@@ -26,8 +26,9 @@ import { bindHorizonForestImpostors, resolveHorizonForestTrees } from './horizon
 import { getMapConfig, MAP_IDS } from './maps/index.ts';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 
-/** Verdant's bound ring forest as the owner approved it (598069b82; ring-digest of quads' matrices, colours, rows). */
-const VERDANT_RING_DIGEST = 'd92dab7742fb94b677407b39017a4f76f187ca39d5fb230eca7461bdfecfabbf';
+/** Verdant's bound ring forest (ring-digest of quads' matrices, colours, rows). The owner approved d92dab77… (598069b82); on
+ * 2026-12-25 he asked for every map redesigned from scratch, and look-288's photographed trees moved it. */
+const VERDANT_RING_DIGEST = 'a617a0d6ddaf8b84def818afb4581c3b8c3bc0297f2c34175f20152af5ce5e25';
 
 const savedDocument = globalThis.document, savedImageData = globalThis.ImageData;
 globalThis.ImageData = ImageData;
