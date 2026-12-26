@@ -12,17 +12,24 @@ export interface PhotoSkySpec {
   readonly level?: number;
   /** How openly its sun shines, for the lens flare and the sun shafts (0 behind its clouds .. 1, a drawn disc's). */
   readonly open?: number;
+  /** The red over blue under which its sky is clear blue (PHOTO_SKY_BLUE); lower where its clouds are blue-grey. */
+  readonly blue?: number;
+  /** Its clouds' shadows on the ground, over the common depth: less under a cover the light model already dims the sun for. */
+  readonly shade?: number;
 }
+
+/** The common clear blue (photoSky.ts photoClearOf). */
+export const PHOTO_SKY_BLUE = 0.55;
 
 export const PHOTO_SKIES = {
   // by day
   kloofendal_48d_partly_cloudy: { sunEl: 48.0, sunAz: 214.3, disc: true },
   kloofendal_38d_partly_cloudy: { sunEl: 37.8, sunAz: 216.0, disc: true },
-  clarens_midday: { sunEl: 26.9, sunAz: 216.0, disc: false, open: 0.3 },
-  sunflowers: { sunEl: 43.1, sunAz: 216.0, disc: true },
+  clarens_midday: { sunEl: 26.9, sunAz: 216.0, disc: false, open: 0.3, blue: 0.48 },
+  sunflowers: { sunEl: 43.1, sunAz: 216.0, disc: true, blue: 0.48 },
   ingwe_beach_sunny: { sunEl: 67.3, sunAz: 216.0, disc: true },
   waterkloof_farm: { sunEl: 35.3, sunAz: 216.0, disc: true, level: 1.4 },
-  quarry_cloudy: { sunEl: 56.8, sunAz: 267.7, disc: false, level: 0.68 },
+  quarry_cloudy: { sunEl: 56.8, sunAz: 267.7, disc: false, level: 0.68, blue: 0.4, shade: 0.5 },
   snow_field: { sunEl: 16.7, sunAz: 223.4, disc: false },
   // at sunset
   kloppenheim_06: { sunEl: 4.8, sunAz: 220.6, disc: false, open: 0.7 },

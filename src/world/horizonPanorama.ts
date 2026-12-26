@@ -225,7 +225,7 @@ interface PanoramaAtmosphere {
   fogDensity?: number; fogMix?: number; fogTint?: THREE.Color;
   summary?: { horizon: THREE.Color; sunHorizon: THREE.Color } | null;
   /** the sky-view LUT and what sampling it needs (sky.ts AtmospherePublishedState; read, never written) */
-  skyView?: THREE.Texture | null; viewHeightKm?: number; knee?: THREE.Vector3; skyIntensity?: number;
+  skyView?: THREE.Texture | null; photo?: string | null; viewHeightKm?: number; knee?: THREE.Vector3; skyIntensity?: number;
   /** the atmosphere's parameters and its raw sky irradiance (the grounded light model's inputs; relight) */
   params?: AtmosphereParams | null; irradianceRaw?: THREE.Color;
 }
@@ -1319,9 +1319,12 @@ uniform float uAirless;   // 1 on an airless map (fogDensity 0, Earthrise Basin)
 uniform vec4 uHaze;       // the shared haze law (hazeLaw.ts): σ (1/m), 1 / the layer's scale height, the datum (m), on
 uniform vec3 uHazeChroma; // its per-channel extinction
 uniform vec3 uHazeAnti, uHazeToward; // its in-scatter target at the horizon away from the sun and toward it
+uniform vec3 uHazePhoto;  // under a photographed sky: the target's tint share, its level, on
+uniform vec3 uHazeTint;   // and the map's fog tint
 ${NOISE_GLSL}
 ${GRID_LOOKUP_GLSL}
 ${HAZE_LAW_GLSL}
+${ATMOSPHERE_SKY_GLSL}
 // the streaks down a hillside's fall line: each 1.2 km cell draws them in its own frame (the grid's gradient over 600 m at
 // its centre, about that centre), the four nearest cells blended, so neither a texel's small relief winds them into loops
 // nor one global frame slants them across the faces it does not fit
@@ -1510,6 +1513,17 @@ void main() {
   vec2 sunH = uSun.xz / max(length(uSun.xz), 1e-4);
   float toward = 0.5 + 0.5 * (cos(a) * sunH.x + sin(a) * sunH.y);
   vec3 lawTarget = mix(uHazeAnti, uHazeToward, toward * toward);
+  if (uHazePhoto.z > 0.5) {
+    // 288: under a photographed sky the target is the sky that stands behind this texel, as the aerial pass takes it
+    // (post.ts, term by term; the published lookup carries the photo): two bands of the clear sky's horizon stood as
+    // white domes before a photo's darker evening
+    float up = max(sin(e), 0.02);
+    vec3 skyT = atmoSkyVisible(vec3(cos(a) * sqrt(1.0 - up * up), up, sin(a) * sqrt(1.0 - up * up)));
+    const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+    vec3 behind = mix(skyT, uHazeTint * (dot(skyT, LUMA) / max(dot(uHazeTint, LUMA), 1e-4)), uHazePhoto.x);
+    if (behind.g > behind.b) behind = mix(behind, dot(behind, LUMA) * vec3(0.92, 0.99, 1.12), 0.6);
+    lawTarget = behind * uHazePhoto.y;
+  }
   if (hiddenW > 0.001) {
     // (a re-march from a higher eye was tried — the country behind the shell point seen from 300 m — and banded column
     // by column on the ridges it grazed: the fill stays a lit ground tone, its woods and fields as broad patches round
@@ -1540,7 +1554,8 @@ void main() {
         fill = mix(cover, uFog * 0.95, (1.0 - exp(-800.0 * recede / 13000.0)) * (1.0 - uAirless));
       }
     } else {
-      fill = mix(fill, uFog * 1.05, (0.25 + 0.35 * recede) * (1.0 - uAirless));
+      if (uHazePhoto.z > 0.5) fill = mix(fill, lawTarget, 0.25 + 0.35 * recede);
+      else fill = mix(fill, uFog * 1.05, (0.25 + 0.35 * recede) * (1.0 - uAirless));
     }
     // (not over a jebel's wall: the march past the ring meets the massif's own lower wall there, not grazing ground —
     // painted with the fill, the near massifs stood on a flat band of it from the elevated views, v3b)
@@ -1681,7 +1696,7 @@ export interface HorizonPanoramaHandle {
     hazeTerms: { overcast: number; published: number; sigma: number; anti: number[]; toward: number[] } | null;
     /** the light the atlas carries (null: the authored day), the relights run, the last relight's bake (ms) and whether
      * the first bake took this map's day sky for its reference */
-    light: HorizonPanoramaLight | null; relights: number; relightMs: number; dayReference: boolean;
+    light: HorizonPanoramaLight | null; photo: string | null; relights: number; relightMs: number; dayReference: boolean;
     /** the perf stream (2026-10-13): whether prepareBake handed the bake's programs to the parallel compile */
     prepared: boolean };
   /**
@@ -1783,7 +1798,7 @@ export function createHorizonPanorama(options: HorizonPanoramaOptions, fallback:
   const stats = { bakes: 0, ms: 0, auxMs: 0, aux: false, unsupported: null as string | null, tone: 'authored' as 'authored' | 'ground', haze: 'own' as 'own' | 'law',
     groundTone: null as number[] | null, rockTone: null as number[] | null,
     hazeTerms: null as { overcast: number; published: number; sigma: number; anti: number[]; toward: number[] } | null,
-    light: null as HorizonPanoramaLight | null, relights: 0, relightMs: 0, dayReference: false, prepared: false };
+    light: null as HorizonPanoramaLight | null, photo: null as string | null, relights: 0, relightMs: 0, dayReference: false, prepared: false };
   let skyWaits = 0;
   const publishedSky = (): { atmosphere?: PanoramaAtmosphere; overcast: number; model?: LightModel } => {
     let root: THREE.Object3D = mesh;
@@ -1957,6 +1972,9 @@ export function createHorizonPanorama(options: HorizonPanoramaOptions, fallback:
     const sun: readonly [number, number, number] = light ? light.sun : options.sun;
     const haze = horizonPanoramaHaze(published.atmosphere, sun, options.fogDensity, options.overcast ?? published.overcast);
     stats.haze = haze ? 'law' : 'own';
+    // (288: the photo laid over that sky, where one shows: the strip reads the published lookup itself)
+    const air0 = published.atmosphere, photo = haze && air0?.photo && air0.skyView && air0.knee ? air0 : null;
+    const photoTerms = hazeTargetTerms(options.overcast ?? published.overcast, air0?.fogMix ?? 0, { x: 0, y: 0 });
     const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
     stats.hazeTerms = haze ? { overcast: r4(options.overcast ?? published.overcast), published: r4(published.overcast), sigma: haze.sigma,
       anti: [haze.anti.x, haze.anti.y, haze.anti.z].map(r4), toward: [haze.toward.x, haze.toward.y, haze.toward.z].map(r4) } : null;
@@ -2003,6 +2021,13 @@ export function createHorizonPanorama(options: HorizonPanoramaOptions, fallback:
       uHazeChroma: { value: new THREE.Vector3(...HAZE_EXT_CHROMA) },
       uHazeAnti: { value: haze?.anti ?? new THREE.Vector3() },
       uHazeToward: { value: haze?.toward ?? new THREE.Vector3() },
+      uHazePhoto: { value: new THREE.Vector3(photoTerms.x, photoTerms.y, photo ? 1 : 0) },
+      uHazeTint: { value: photo?.fogTint ? linear(photo.fogTint) : new THREE.Vector3(1, 1, 1) },
+      tAtmoSky: { value: photo?.skyView ?? null },
+      uAtmoSun: { value: new THREE.Vector3(...sun).normalize() },
+      uAtmoViewH: { value: ATMO_GROUND_KM + (photo?.viewHeightKm ?? 0.05) },
+      uAtmoKnee: { value: photo?.knee?.clone() ?? new THREE.Vector3(1, 1, 1) },
+      uAtmoIntensity: { value: photo?.skyIntensity ?? 1 },
       uGrid: { value: new THREE.Vector2((options.resolution ?? P).gridA, (options.resolution ?? P).gridR) },
       uEdge: { value: edgeTex },
       uSun: { value: new THREE.Vector3(...sun).normalize() },
@@ -2122,6 +2147,7 @@ export function createHorizonPanorama(options: HorizonPanoramaOptions, fallback:
     baked = true;
     stats.bakes++;
     stats.light = light;
+    stats.photo = photo?.photo ?? null;
     stats.ms = Math.round(performance.now() - started);
   }
 
@@ -2180,7 +2206,8 @@ export function createHorizonPanorama(options: HorizonPanoramaOptions, fallback:
       const same = (a: HorizonPanoramaLight | null, b: HorizonPanoramaLight | null): boolean => (a === null || b === null ? a === b
         : JSON.stringify(a) === JSON.stringify(b));
       // (the bake already carries this light: nothing to do — the day battle after a day battle, the same night twice)
-      if (baked && same(next, light)) return true;
+      // (288: and stands under this photographed sky: a day bake may have run before its photo showed)
+      if (baked && same(next, light) && stats.photo === (atmosphere.photo ?? null)) return true;
       light = next;
       const started = performance.now();
       bake(renderer);

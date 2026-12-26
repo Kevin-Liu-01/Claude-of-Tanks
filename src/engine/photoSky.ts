@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { ATMOSPHERE_SKY_GLSL, ATMO_GROUND_KM, ATMO_LUT_SIZES } from './atmosphere.ts';
 import { publishCloudShade, type CloudShadeUniforms } from './cloudShadeMap.ts';
-import { PHOTO_SKIES, PHOTO_SKY_SHOULDER, photoSkyUrl, type PhotoSkyId, type PhotoSkySpec } from './photoSkyCatalog.ts';
+import { PHOTO_SKIES, PHOTO_SKY_BLUE, PHOTO_SKY_SHOULDER, photoSkyUrl, type PhotoSkyId, type PhotoSkySpec } from './photoSkyCatalog.ts';
 
 /** Half width (radians) of the elevation pull around the sun. */
 export const PHOTO_SKY_SUN_PULL = 0.62;
@@ -50,7 +50,8 @@ export function createPhotoSkyUniforms(): Record<string, THREE.IUniform> {
     uPhotoSky: { value: new THREE.Vector4(0, 0, PHOTO_SKY_GAIN, 0) },
     // the drift at its reach along the dome's xz, the flow's phase (0..1), whether the game draws the disc over the photo
     uPhotoFlow: { value: new THREE.Vector4(0, 0, 0, 1) },
-    uPhotoMelt: { value: new THREE.Vector2(PHOTO_SKY_MELT[0], PHOTO_SKY_MELT[1]) },
+    // the melt's scale height and share, the photo's clear blue
+    uPhotoMelt: { value: new THREE.Vector3(PHOTO_SKY_MELT[0], PHOTO_SKY_MELT[1], PHOTO_SKY_BLUE) },
   };
 }
 
@@ -67,7 +68,7 @@ vec3 photoRadiance( vec3 rgb ) {
 const PLACE_GLSL = /* glsl */`
 uniform vec4 uPhotoSky;
 uniform vec4 uPhotoFlow;
-uniform vec2 uPhotoMelt;
+uniform vec3 uPhotoMelt;
 vec2 photoUv( vec3 d, vec3 sun ) {
 	float el = asin( clamp( d.y, 0.0, 1.0 ) );
 	float away = acos( clamp( dot( d, sun ), -1.0, 1.0 ) ) / ${PHOTO_SKY_SUN_PULL.toFixed(3)};
@@ -77,7 +78,7 @@ vec2 photoUv( vec3 d, vec3 sun ) {
 	return vec2( fract( uPhotoSky.x - turn ), el / 1.5707963 );
 }
 // clear blue (1) against white and grey (0)
-float photoClearOf( vec3 photo ) { return 1.0 - smoothstep( 0.55, 0.82, photo.r / max( photo.b, 1e-4 ) ); }
+float photoClearOf( vec3 photo ) { return 1.0 - smoothstep( uPhotoMelt.z, uPhotoMelt.z + 0.27, photo.r / max( photo.b, 1e-4 ) ); }
 // the photo at the dome's level; moonlight has no colour of its own to give a cloud: by night it takes one cold blue
 vec3 photoLit( vec3 photo, float level, float night, float clear ) {
 	photo *= level * uPhotoSky.z;
@@ -341,6 +342,7 @@ export class PhotoSky {
   private has(p: PhotoTextures | null, id: PhotoSkyId): boolean { return p?.id === id; }
 
   private async fetchPhoto(id: PhotoSkyId, half: boolean): Promise<void> {
+    const blue = (PHOTO_SKIES[id] as PhotoSkySpec).blue ?? PHOTO_SKY_BLUE;
     const full = !half && this.renderer.capabilities.maxTextureSize >= 8192;
     const image = await decodePhoto(photoSkyUrl(id, !full));
     const source = new THREE.Texture(image as TexImageSource as HTMLImageElement);
@@ -361,6 +363,7 @@ export class PhotoSky {
       this.draw(split, luma);
       split.uniforms.uPart!.value = 1;
       this.draw(split, chroma);
+      (small.uniforms.uPhotoMelt!.value as THREE.Vector3).z = blue;
       this.draw(small, low);
     } finally {
       source.dispose(); split.dispose(); small.dispose();
@@ -408,6 +411,7 @@ export class PhotoSky {
     (u.uPhotoSky!.value as THREE.Vector4).set(spec.sunAz / 360, spec.sunEl * DEG - Math.asin(Math.min(1, Math.max(0, this.sunDir.y))),
       PHOTO_SKY_GAIN * (spec.level ?? 1), 1);
     (u.uPhotoFlow!.value as THREE.Vector4).w = spec.disc ? 1 : 0;
+    (u.uPhotoMelt!.value as THREE.Vector3).z = spec.blue ?? PHOTO_SKY_BLUE;
     this.frame = 0;
   }
 
@@ -468,9 +472,10 @@ export class PhotoSky {
       ...this.uniforms, tPhotoLow: { value: null }, uShade: { value: new THREE.Vector4() }, uShadeFlow: { value: new THREE.Vector4() },
       uShadeSun: { value: this.sunDir },
     });
+    const spec: PhotoSkySpec = PHOTO_SKIES[this.shown.id];
     const u = this.shadeMaterial.uniforms, windM = wanted.windMs * SHADE_PERIOD_S;
     u.tPhotoLow!.value = this.shown.low.texture;
-    (u.uShade!.value as THREE.Vector4).set(wanted.baseM, SHADE_SPAN_M, SHADE_CORE * wanted.shade, PHOTO_SKIES[this.shown.id].sunEl * DEG);
+    (u.uShade!.value as THREE.Vector4).set(wanted.baseM, SHADE_SPAN_M, SHADE_CORE * wanted.shade * (spec.shade ?? 1), spec.sunEl * DEG);
     (u.uShadeFlow!.value as THREE.Vector4).set(Math.cos(wanted.windDeg * DEG) * windM, Math.sin(wanted.windDeg * DEG) * windM,
       (this.time / SHADE_PERIOD_S) % 1, 0);
     this.draw(this.shadeMaterial, this.shadeTarget);

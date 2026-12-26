@@ -38,7 +38,7 @@ import type { AtmosphereParams } from './atmosphere.ts';
 import { CLOUDSCAPE_REGIMES, type CloudscapeConfig } from './cloudscapes.ts';
 import { skyCloudDrift, skySurfaceWind, type SkySceneWind } from './skyWind.ts';
 import { PHOTO_SKY_GLSL, PhotoSky } from './photoSky.ts';
-import { photoSkyFor, type PhotoSkySet } from './photoSkyCatalog.ts';
+import { photoSkyFor, type PhotoSkySet, type PhotoSkyId } from './photoSkyCatalog.ts';
 
 type ColorTriple = readonly [number, number, number];
 
@@ -716,6 +716,8 @@ export interface AtmospherePublishedState {
   active: boolean;
   /** The sky the haze fades toward: the sky-view lookup, with the photographed sky laid over it (photoSky.ts hazeView). */
   skyView: THREE.Texture | null;
+  /** The photographed sky that lookup carries (null: the clear sky's alone); the far panorama's bake is of one of them. */
+  photo: PhotoSkyId | null;
   viewHeightKm: number;
   sunDir: THREE.Vector3;
   knee: THREE.Vector3;
@@ -827,7 +829,7 @@ function configureSkyUniforms(
   u.tPhotoC ??= { value: null };
   u.uPhotoSky ??= { value: new THREE.Vector4(0, 0, 0, 0) };
   u.uPhotoFlow ??= { value: new THREE.Vector4(0, 0, 0, 1) };
-  u.uPhotoMelt ??= { value: new THREE.Vector2(0.06, 0.92) };
+  u.uPhotoMelt ??= { value: new THREE.Vector3(0.06, 0.92, 0.55) };
   u.uPhotoLevel ??= { value: 0.4 };
   sky.material.onBeforeCompile = (shader: THREE.WebGLProgramParametersWithUniforms) => {
     shader.uniforms.uSkyIntensity = u.uSkyIntensity;
@@ -1229,7 +1231,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
   sky.visible = true;
   scene.add(atmosphereDome);
   const atmosphereState: AtmospherePublishedState = {
-    active: false, skyView: atmosphereLuts?.skyView.texture ?? null,
+    active: false, skyView: atmosphereLuts?.skyView.texture ?? null, photo: null,
     viewHeightKm: 0.05, sunDir,
     knee: new THREE.Vector3(SKY_KNEE, SKY_KNEE_RANGE, SKY_KNEE_FALLOFF), skyIntensity: 1, horizonLum: 0.45,
     horizonCap: HORIZON_LUM_CAP, fogTint: new THREE.Color(preset.fogTintHex), fogMix: preset.fogMix, fogDensity: preset.fogDensity, irradiance: new THREE.Color(0.3, 0.4, 0.6),
@@ -1244,6 +1246,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     atmosphereState.skyView = photoSky.hazeView({
       skyView: atmosphereLuts.skyView.texture, sun: u.uAtmoSun.value as THREE.Vector3, viewH: u.uAtmoViewH.value as number,
     });
+    atmosphereState.photo = photoSky.current;
   };
   /** The light's deck over the shown sky (refreshAtmosphere): its overcast and how closed it is. */
   let deck = { overcast: 0, closure: 1 };
