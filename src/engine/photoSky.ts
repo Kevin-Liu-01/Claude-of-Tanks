@@ -28,8 +28,9 @@ export const PHOTO_SKY_SUN_PULL = 0.62;
 export const PHOTO_SKY_GAIN = 0.58;
 /** The horizon's melt into the haze: its scale height (the sine of the elevation) and its share at the horizon. */
 const PHOTO_SKY_MELT: readonly [number, number] = Object.freeze([0.06, 0.92]);
-/** The dome's drift: the flow's period (s) and its reach (radians of arc overhead, at the reference wind aloft). */
-const DRIFT_PERIOD_S = 150, DRIFT_REACH = 0.045, DRIFT_WIND_MS = 6;
+/** The dome's drift: the flow's period (s) and its reach (radians of arc overhead, at the reference wind aloft): about what a fair-weather
+ * cloud covers at 25 degrees up; the two phases stand half a reach apart where they mix, which a cloud's edge hides. */
+const DRIFT_PERIOD_S = 90, DRIFT_REACH = 0.06, DRIFT_WIND_MS = 6;
 /** The shade map: texels, the square's side (m, centred on the battlefield), the frames between refreshes. */
 const SHADE_SIZE = 512, SHADE_SPAN_M = 12000, SHADE_EVERY = 4;
 /** A cloud's core takes this share of the sun, over this flow period (s). */
