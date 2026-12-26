@@ -2934,7 +2934,7 @@ function buildGrownShrub(kind: 'bush' | 'understorey', rng: RandomSource, pal: V
     skeleton.leaves.forEach((site, i) => { if (site.tile === SHRUB_STEM_TILE) site.tile = i % SHRUB_STEM_TILE; });
   }
   const [hueBase, satBase, gain] = grownTintLaw(profile.family, pal.birchLeaves === true, pal.bare === true);
-  const hue0 = (pal.cardHue ?? hueBase) + (kind === 'understorey' ? 0.015 : 0), sat0 = (pal.cardSat ?? satBase) * (photoLeavesReady() ? PHOTO_CROWN.tintSat : 1);
+  const hue0 = (pal.cardHue ?? hueBase) + (kind === 'understorey' ? 0.015 : 0), sat0 = (pal.cardSat ?? satBase) * photoTintSat(pal.cardHue ?? hueBase);
   const shrubValue = GROWTH_SHRUB_VALUE[growth] ?? 1;
   // trees round 2 (2026-10-03, gauntlet wave 4: the "green balls", the "papercraft" foreground bush): a shrub shades as
   // its own few masses — its sprays' lobes, the union's normals and a lighter depth shade than a crown's (a shrub is
@@ -3033,6 +3033,8 @@ const SPRAY_ATLAS_PX = 1024;
  * over it (a lit crown's green over red 2.0 and over blue 5; a photographed oak's 1.5 and 3).
  */
 const PHOTO_CROWN = Object.freeze({ crown: { scale: 1.15, jitter: 0.45, fill: 0.9 }, shrub: { scale: 1.05, jitter: 0.3, fill: 0.4 }, tintSat: 0.4, hueSpread: 0.018 });
+/** A turned crown's colour (orange, gold, russet) is its palette's alone, not the scanned green leaf's: it keeps it whole. */
+const photoTintSat = (hue: number): number => (!photoLeavesReady() ? 1 : hue < 0.14 ? 1 : PHOTO_CROWN.tintSat);
 const leafDetailNormalScale = (): number => (photoLeavesReady() ? 0.25 : LEAF_DETAIL_NORMAL_SCALE);
 /**
  * Trees round 5 (the field law, createVegetation's addFieldTree): a field tree within this share of a woodlot's outline
@@ -3221,7 +3223,7 @@ function buildGrownTree(species: GrowthSpecies, seed: number, variant: number, p
   // bare one none. The gain sits a little over the legacy 1.7: the spray atlases paint a touch darker than the round-8
   // ones.
   const [hueBase, satBase, gain] = grownTintLaw(profile.family, pal.birchLeaves === true, pal.bare === true);
-  const hue0 = pal.cardHue ?? hueBase, sat0 = (pal.cardSat ?? satBase) * (photoLeavesReady() ? PHOTO_CROWN.tintSat : 1);
+  const hue0 = pal.cardHue ?? hueBase, sat0 = (pal.cardSat ?? satBase) * photoTintSat(pal.cardHue ?? hueBase);
   // a palm's frond atlas holds one frond (makePalmFrondAtlas); its dead fronds (shade 0) are straw-brown
   const palm = profile.family === 'palm';
   let cards = weldGrownGeometry(emitLeafCards(skeleton, {

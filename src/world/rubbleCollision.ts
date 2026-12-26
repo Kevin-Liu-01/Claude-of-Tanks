@@ -16,7 +16,7 @@
 // 26 % of the shells through it passing drawn stone. The records read every stone piece the pile draws: the chunks, the
 // fill body and the courses; the shards stay under the floor.)
 // Pure and deterministic: the chunks' own vertices, no randomness.
-import type { BufferGeometry } from 'three';
+import type { BufferAttribute, BufferGeometry } from 'three';
 import { setCircleShape, setCompoundShape, type CollisionRecord, type SimpleCollisionShape } from './collision.ts';
 import { convexSlabs, slabParts } from './slabCollision.ts';
 
@@ -35,7 +35,9 @@ export function rubbleCollisionRecords(
   const move: SimpleCollisionShape[] = [], shell: SimpleCollisionShape[] = [];
   let top = groundY;
   for (const chunk of chunks) {
-    const position = chunk.getAttribute('position');
+    // (look-288) the fill's faces are drawn each with its own corners; the slabs weigh every pair of points, so they take
+    // the shared ones (rubblePile.ts fillBody)
+    const position = (chunk.userData.corners as BufferAttribute | undefined) ?? chunk.getAttribute('position');
     if (!position) continue;
     const points: number[] = [];
     let chunkTop = -Infinity;

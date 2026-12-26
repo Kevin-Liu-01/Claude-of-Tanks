@@ -267,7 +267,7 @@ export const TALL_GRASS = Object.freeze({
     steppe: Object.freeze({ seed: 0.40, flower: 0.03, herb: 0.30, seedRgb: [0.56, 0.53, 0.44] as const }), // feather grass plumes
     savanna: Object.freeze({ seed: 0.32, flower: 0.03, herb: 0.35, seedRgb: [0.44, 0.31, 0.20] as const }),
     verge: Object.freeze({ seed: 0.20, flower: 0.08, herb: 0.50, seedRgb: [0.40, 0.34, 0.22] as const }),
-    reed: Object.freeze({ seed: 0.30, flower: 0, herb: 0, seedRgb: [0.22, 0.16, 0.11] as const }),      // panicles
+    reed: Object.freeze({ seed: 0.30, flower: 0, herb: 0, seedRgb: [0.27, 0.22, 0.13] as const }),      // panicles (look-288: straw-brown; over a whole bank the old russet read pink)
     dune: Object.freeze({ seed: 0.22, flower: 0, herb: 0, seedRgb: [0.50, 0.45, 0.32] as const }),
     tundra: Object.freeze({ seed: 0, flower: 0, herb: 0, seedRgb: [0.20, 0.17, 0.10] as const }),
   }),

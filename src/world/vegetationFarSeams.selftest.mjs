@@ -105,7 +105,7 @@ function compile(input = text, mode = 'current') {
       const receipt = streams.map(({seed, calls, next}) => ({seed, calls, tail: [next(), next(), next(), next()]}));
       streams.length = 0; return receipt;
     }
-    const BIRCH_VAR = ${variable('BIRCH_VAR')};\n// trees round 4: the fine wood's girth (buildGrownTree's aWoodFine tag)\nconst GROWTH_WOOD_FINE_R = ${variable('GROWTH_WOOD_FINE_R')};\nconst GROWTH_WOOD_MID_R = ${variable('GROWTH_WOOD_MID_R')};\n// look-288: the photographed crowns' settings; the sheet is not loaded here, so the painted path runs\nconst PHOTO_CROWN = ${variable('PHOTO_CROWN')};\n// trees round 5: the forest-grown near variants (a closed wood's species)\nconst FOREST_NEAR_VARIANTS = ${variable('FOREST_NEAR_VARIANTS')};\n${get('makeBirchFoliageTexture')}\n${oldJitterFixture}\n${code}
+    const BIRCH_VAR = ${variable('BIRCH_VAR')};\n// trees round 4: the fine wood's girth (buildGrownTree's aWoodFine tag)\nconst GROWTH_WOOD_FINE_R = ${variable('GROWTH_WOOD_FINE_R')};\nconst GROWTH_WOOD_MID_R = ${variable('GROWTH_WOOD_MID_R')};\n// look-288: the photographed crowns' settings; the sheet is not loaded here, so the painted path runs\nconst PHOTO_CROWN = ${variable('PHOTO_CROWN')};\nconst photoTintSat = ${variable('photoTintSat')};\n// trees round 5: the forest-grown near variants (a closed wood's species)\nconst FOREST_NEAR_VARIANTS = ${variable('FOREST_NEAR_VARIANTS')};\n${get('makeBirchFoliageTexture')}\n${oldJitterFixture}\n${code}
     function library(seed, input) {
       const cfg = { vegetation: input }, veg = ${variable('veg')};
       ${input.slice(start, end)}

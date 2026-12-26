@@ -393,5 +393,6 @@ function fillBody(x: number, y: number, z: number, pr: number, h: () => number):
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
+  g.userData.corners = new THREE.Float32BufferAttribute(pos, 3); // the shared corners, for rubbleCollision.ts
   return g;
 }

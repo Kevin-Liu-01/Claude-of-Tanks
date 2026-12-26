@@ -292,7 +292,7 @@ const TERRAIN_PLAN = {
     R: { set: 'rock', tint: [0.60, 0.66, 0.74], roughMul: 1.15 }, M: null,
   },
   delta: {
-    G: { set: 'grass', tint: [0.84, 0.94, 0.68], roughMul: 1.22 },
+    G: { set: 'grass', tint: [0.80, 1.02, 0.62], roughMul: 1.22 },
     D: { set: 'dirt', tint: [0.88, 0.77, 0.56], roughMul: 1.28 },
     R: { set: 'rock', tint: [0.80, 0.86, 0.76], roughMul: 1.18 }, M: null,
   },
@@ -338,7 +338,7 @@ const TERRAIN_PLAN = {
     // (Caldera round 4, the map-revival lane, 2026-10-10; gauntlet wave 359: "an oversaturated lawn-green slab ... a golf
     // course rather than Aso's tawny susuki pasture", "the cone ... a bald lime-green mound") the grass a tawny summer
     // green — the susuki's straw through the green, a fifth of the photo's saturation out (was 0.86 / 0.88 / 0.66)
-    G: { set: 'grass', desat: 0.2, tint: [0.92, 0.87, 0.6], roughMul: 1.25 },
+    G: { set: 'grass', tint: [0.84, 0.95, 0.62], roughMul: 1.25 },
     D: { set: 'dirt', desat: 0.5, tint: [0.80, 0.76, 0.71], roughMul: 1.3 },
     // (Caldera round 2, item 5, wave 114: the Black Shelves "need a dark, rough, blocky material, not grey"): the rock
     // set's fractured blocks — the lava flows' whole surface and the steep rock — near-black basalt, a breath warm,

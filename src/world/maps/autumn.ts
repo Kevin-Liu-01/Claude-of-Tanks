@@ -343,9 +343,9 @@ export default {
       // avoid multiplying orange saturation twice; the atlas keeps its
       // clump-to-clump hue spread. cardL0 is wind flex, not color lightness.
       oak: {
-        texTone: (h: number, s: number, l: number) => [clamp01(0.098 + (h - 0.22) * 0.75), clamp01(s * 0.72 + 0.02), clamp01(l * 1.16 + 0.03)],
-        cardHue: 0.112, cardSat: 0.42, cardL0: 0.30,
-        canopy: { hue: 0.112, sat: 0.44, l0: 0.33, l1: 0.50 },
+        texTone: (h: number, s: number, l: number) => [clamp01(0.080 + (h - 0.22) * 0.75), clamp01(s * 0.92 + 0.04), clamp01(l * 1.12 + 0.03)],
+        cardHue: 0.085, cardSat: 0.42, cardL0: 0.30,
+        canopy: { hue: 0.085, sat: 0.46, l0: 0.31, l1: 0.47 },
         jitterHue: 0.85,
       },
       // Birch keeps gold; aspen is paler straw, not a second identical gold.

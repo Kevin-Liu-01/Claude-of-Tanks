@@ -166,7 +166,7 @@ const reed = (density: number, heightM = 1.6, waterBand = 0.85, bank = 0): TallG
 // ground lane (2026-10-03, the gauntlet: "single toothpick grass stalks" on the winter snow): the sedge reads as dead
 // winter grass — a dull tan between the round-73 frost spikes (0.46) and the near-black sticks (0.17) — and every
 // blade of a clump differs (tallGrass.ts: its own height, lean and tone)
-const tundra = (density: number, heightM = 0.48): TallGrassBiome => ({
+const tundra = (density: number, heightM = 0.30): TallGrassBiome => ({
   kind: 'tundra', density, heightM, heightVar: 0.45, base: [0.088, 0.075, 0.052], tip: [0.205, 0.180, 0.130],
   dry: [0.235, 0.205, 0.150], waterBand: 0, bank: 1, reedMargin: 0, windDir: [0.95, 0.3],
 });
@@ -238,7 +238,8 @@ const PROFILES: Readonly<Record<string, GroundReduxProfile>> = Object.freeze({
   // (2026-10-24) its straw only on the dry patches: the wood floor's grass and the fresh sward green (TallGrassBiome.strawOnDry)
   frontier: { ...TEMPERATE, foldMoist: 0.55, scree: 0.3, grass: meadow(0.9, 0.85, { strawOnDry: true }) },
   fjord: { ...COAST, swashPeriodS: 9.5, swashReachM: 4, swashStrength: 1.0, scree: 0.4, grass: dune(0.5) },
-  delta: { ...STILL_WATER, rimTint: MOSS, grass: reed(0.75, 1.6, 0.85, 0.5) },
+  // (look-288) the wet season's bank: green blades, the reeds' brown only in their heads
+  delta: { ...STILL_WATER, rimTint: MOSS, grass: { ...reed(0.75, 1.6, 0.85, 0.5), base: [0.050, 0.086, 0.028], tip: [0.100, 0.175, 0.050], dry: [0.23, 0.22, 0.09] } },
   // (the Redrock lane, round 9, the gauntlet's wave 261: the walls meet the sand "with no talus, sand ramps or contact
   // shadow" — the folds at the walls' feet and in the ravines take more of the sky's occlusion, as Copper Mesa's do)
   badlands: { ...ARID, grass: null, foldAO: 0.68 },
