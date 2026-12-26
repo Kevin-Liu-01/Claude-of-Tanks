@@ -888,7 +888,11 @@ function configureSkyUniforms(
 		cotPhotoBand = 0.3;
 		discShown = uPhotoFlow.w;
 		sunDisc *= discShown;
-		skyCol = mix( photoLit( photo, uPhotoLevel, uNight, cotPhotoClear ), skyCol, max( photoMelt( direction.y ), sunDisc ) );
+		// (the horizon's haze keeps the model's colour at the photo's level: the model's low sun is a white dome half the
+		// sky wide, and its evening opposite the sun darker than the fog the hills stand in)
+		float modelL = max( dot( skyCol, lumW ), 1e-4 );
+		vec3 haze = skyCol * ( clamp( modelL, uPhotoLevel * uPhotoSky.z, uPhotoLevel * 1.15 ) / modelL );
+		skyCol = mix( mix( photoLit( photo, uPhotoLevel, uNight, cotPhotoClear ), haze, photoMelt( direction.y ) ), skyCol, sunDisc );
 	}
 	float skyL = dot( skyCol, lumW );
 	if ( skyL > ${SKY_KNEE.toFixed(3)} ) {
@@ -1141,6 +1145,8 @@ export function sampleHorizonColor(
 // the desert mesa band and urban far field keep silhouette value against the
 // haze (the "mesas ~90% swallowed by a pink haze band" read).
 const HORIZON_LUM_CAP = 0.45;
+/** The least level a phone's photographed sky is shown at (over the dome's intensity). */
+const PHONE_PHOTO_LEVEL_MIN = 0.36;
 
 /** Scale a linear color down so its Rec709 luminance is <= maxLum (hue kept).
  * @param {THREE.Color} c @param {number} maxLum @returns {THREE.Color} c */
@@ -1352,9 +1358,10 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
       id: photoSkyFor(preset), night, shade, windDeg: drift.deg, windMs: drift.ms,
       baseM: scape?.baseM ?? row?.baseM ?? preset.cloudAltM ?? 1400,
     });
-    // the phone's dome: the photo's horizon at the sampled horizon's level (the sample carries the dome's intensity)
+    // the phone's dome: the photo's horizon at the sampled horizon's level (the sample carries the dome's intensity), never
+    // under the evening fog's: the phone's camera has a fixed exposure, and the model's sunset away from the sun is near black
     const horizon = 0.2126 * horizonColor.r + 0.7152 * horizonColor.g + 0.0722 * horizonColor.b;
-    sky.material.uniforms.uPhotoLevel.value = Math.min(HORIZON_LUM_CAP, horizon / Math.max(preset.skyIntensity, 1e-3));
+    sky.material.uniforms.uPhotoLevel.value = Math.min(HORIZON_LUM_CAP, Math.max(PHONE_PHOTO_LEVEL_MIN, horizon / Math.max(preset.skyIntensity, 1e-3)));
     syncSkyView();
     // the aerial pass's screen-space patchiness stands in only where no cloud casts a real shadow
     scene.userData.cloudShadeAmp = shade > 0 && photoSkyFor(preset) !== null ? 0 : preset.cloudShadowAmp ?? (deck.overcast > 0 ? 0.10 : 0.22);
