@@ -7210,7 +7210,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
       const rt = new THREE.WebGLRenderTarget(N, N, { depthBuffer: true });
       const hidden: THREE.Object3D[] = [];
       // 2026-10-14 (the Kestrel water re-bake): a passing cloud's shadow is
-      // weather, not map — the volumetric layer's shade map (cloudShadeMap.ts,
+      // weather, not map — the photographed sky's shade map (cloudShadeMap.ts,
       // its on switch in w) baked dark smears across the steppe, desert and
       // mine plates. Off for the capture, restored after.
       const cloudShade: THREE.Vector4 | undefined = scene.userData.cloudShadeUniforms?.uCotCloudShade?.value;

@@ -625,7 +625,6 @@ interface LightModelLike {
 interface SceneLightData {
   sunDirWorld?: THREE.Vector3; lightRig?: LightRigLike; lightModel?: LightModelLike; skyIrradiance?: THREE.Color;
   surfaceWind?: { x: number; z: number } | null;
-  volumetricClouds?: { currentPreset?: { windDirRad?: number; windSpeed?: number } | null } | null;
 }
 
 

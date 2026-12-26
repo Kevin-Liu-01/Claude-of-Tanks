@@ -89,10 +89,8 @@ import {
   noteGpuRenderer, getDeviceTier, shouldReleaseInactivePhaseGpu, applyGraphicsRecovery, onPresetChange, getPreset,
 } from './engine/quality.ts';
 import { createSky } from './engine/sky.ts';
-import { studioCloudIdentity } from './game/studioCloudIdentity.ts';
 import { createBattleAtmosphereAccess, loadGroundedLightModel } from './engine/battleAtmosphereAccess.ts';
 import { EXPOSURE_REFERENCE_ILLUMINANCE } from './engine/lightModelCore.ts';
-import { loadCloudscapeLayers } from './engine/cloudPresets.ts';
 import { battlePreferences } from './game/battlePreferences.ts';
 import { createFrontlineAtmosphereAccess } from './world/frontlineAtmosphereAccess.ts';
 import { createMapAmbienceAccess } from './world/mapAmbienceAccess.ts';
@@ -609,13 +607,6 @@ const sky = await bootStage('sky', () => {
   s.bakeEnvironment();
   return s;
 });
-// Loading-budget r1: Verdant's sealed bay cannot see the cloud decks, while
-// any outdoor Garage, battle, or direct Studio entry can need them immediately.
-// Start their two deterministic canvas bakes now and overlap the remaining
-// boot stages. ensureWorld still awaits the shared promise before activation.
-const bootCloudWarmP = sky.ensureCloudTexturesChunked
-  ? sky.ensureCloudTexturesChunked(() => nextFrame()).catch(() => {})
-  : Promise.resolve();
 const lighting: MainLightingRuntime = await bootStage(
   'lighting',
   () => createLighting(scene, camera, sky.sunDir),
@@ -695,6 +686,7 @@ const garageIdleWorkCoordinator = createGarageIdleWorkCoordinator();
 const garageFramePacer = createGarageFramePacer();
 let garagePresentationDirty = true;
 let invalidateGaragePresentation = () => { garagePresentationDirty = true; };
+sky.onPhotoLanded = () => invalidateGaragePresentation();
 // the camo try-on (INTERACTION-REDESIGN B); its timings ride on window.__CAMO_TRY_ON for click-timeline's camo paths
 const camoTryOnStats = { tries: 0, lastTryMs: 0, wears: 0, lastWearMs: 0 };
 (window as Window & { __CAMO_TRY_ON?: typeof camoTryOnStats }).__CAMO_TRY_ON = camoTryOnStats;
@@ -740,11 +732,7 @@ worldRuntime = createWorldActivationRuntime<
   },
   swapSceneWorld: (previous, next) => garagePhasePresentation.swapWorld(previous, next),
   setSceneWorldActive: (root, active) => garagePhasePresentation.setWorldActive(root, active),
-  ensureCloudTextures: () => sky.ensureCloudTextures(),
-  ensureCloudTexturesChunked: sky.ensureCloudTexturesChunked
-    ? (yieldFrame) => sky.ensureCloudTexturesChunked?.(yieldFrame) ?? Promise.resolve()
-    : undefined,
-  awaitInitialCloudWarm: () => bootCloudWarmP,
+  loadSkyPhoto: (skyConfig) => sky.loadPhoto(skyConfig),
   applySkyPreset: (skyConfig) => sky.applyPreset(skyConfig, scene),
   applySkyPresentation: (skyConfig) => sky.applyPresentationPreset(skyConfig, scene),
   setSun: (skyConfig) => lighting.setSun(sky.sunDir, withWorldCloudscape(skyConfig)),
@@ -1363,7 +1351,10 @@ garageEnvironmentPresentation = createGarageEnvironmentPresentationRuntime({
   // (garage-env-276) the shown pack's enclosure sets the light: an open yard under its battlefield's grounded model
   setLightEnclosure: (enclosed) => lighting.setEnclosedPresentation(enclosed),
   installEnvironment: () => sky.bakeEnvironment(),
-  loadOpenSkyLight: loadGroundedLightModel,
+  // (288) and the yard's photographed sky, so it never shows a bare one first (a slow network's joins it as it lands)
+  loadOpenSkyLight: () => Promise.all([
+    loadGroundedLightModel(), sky.loadPhoto(garageSkyFor(getGarageVariant(selectedGarageVariantId)), 3000),
+  ]).then(() => undefined),
   invalidatePresentation: invalidateGaragePresentation,
   setCameraPose: (position, target, fovDegrees) => {
     rig.setExternalPose(position, target, fovDegrees);
@@ -2173,11 +2164,12 @@ const battleAtmosphere = createBattleAtmosphereAccess(() => ({
   getRenderer: () => renderer,
   getAuthoredPreset: () => {
     const config: MapCompositionConfig | undefined = currentWorld()?.config;
-    // round 71: the map's authored cloudscape (its `clouds` block) rides with its sky block so the volumetric
-    // layer derives per map (cloudPresets.ts); the sky block itself stays byte-identical to the Garage's copy
+    // round 71: the map's authored cloudscape (its `clouds` block) and its photographed skies ride with its sky block; the
+    // sky block itself stays byte-identical to the Garage's copy
     // (2026-10-05: and the scene wind; 281: one builder with the Studio's, world/mapAuthoredSky.ts)
     return config ? mapAuthoredSky(config) : {};
   },
+  loadPhoto: (preset) => sky.loadPhoto(preset),
   applyPreset: (preset) => {
     sky.applyPreset(preset, scene);
     lighting.setSun(sky.sunDir, preset);
@@ -3186,6 +3178,10 @@ const soloBattleLoading = createSoloBattleLoadingAccess({
       return world;
     },
     ensureWorld,
+    // setupBattle counts the battle after this; the proving ground's own hour comes with its ruleset, and its entry asks
+    preloadSky: (mapId: string, gameMode: string) => {
+      if (gameMode !== 'proving_ground') void battleAtmosphere.preloadPhoto(game.battleCount + 1, mapId, battlePreferences.times);
+    },
     ensureBattleVisuals: ensureBattleVisualStreamer,
     getBattleVisuals: () => {
       if (!battleVisuals) throw new Error('battle visual streamer was not loaded');
@@ -4911,8 +4907,8 @@ window.__SHOTS = {
     if (!isShotViewName(name)) {
       throw new Error(`Unknown screenshot view: ${name}`);
     }
-    const [{ setShotView }] = await Promise.all([import('./dev/shotRuntime.ts'), loadGroundedLightModel(), loadCloudscapeLayers()]);
-    // (the staged map's open sky takes the grounded light model and its cloudscape, as a battle's does: the boot weight)
+    const [{ setShotView }] = await Promise.all([import('./dev/shotRuntime.ts'), loadGroundedLightModel()]);
+    // (the staged map's open sky takes the grounded light model, as a battle's does: the boot weight)
     type ShotRuntimeContext = Parameters<typeof setShotView>[1];
     const staged = await setShotView(name, checkedIntegrationPort<ShotRuntimeContext>({
       preloadSoloBattleRuntime,
@@ -5046,10 +5042,6 @@ await bootStage('post', async () => {
   // Direct Studio boot has no garage hero or dressing to present. Its own
   // covered entry renders the real world/camera before the boot veil lifts.
   if (STUDIO_BOOT_INTENT) return;
-  // (2026-10-26) the cloud decks are real before the warm uploads them: a worker past its deadline leaves them baking in
-  // slices, and the Garage's sky preset no longer bakes them in one task meanwhile (sky.ts applyPresentationPreset).
-  // The decks only: the volumetric layer's noise was never awaited here, and still shows when it arrives.
-  await sky.ensureCloudDecksChunked(() => nextFrame());
   BOOT_TIMINGS.postCompileLights = bootLightCount(); // (the early submission's light set must equal this one)
   await warmGarageGpuPipeline({
     renderer,
@@ -5151,7 +5143,6 @@ const studioAccess = createStudioAccess({
         const runtime = createStudioLightRuntime({
           scene,
           getWorld: currentWorld,
-          cloudIdentity: studioCloudIdentity, // (281) one source with the media lane's dust and smoke model
           applySky: (preset, keyDirection) => {
             sky.applyPreset(preset, scene);
             lighting.setSun(keyDirection ?? sky.sunDir, preset);
@@ -5170,6 +5161,7 @@ const studioAccess = createStudioAccess({
       if (owner && !owner.current()) return null;
       if (how?.relight) runtime.restore(); // (its plan applies again over the battle light the relight applied)
       const applied = runtime.apply(time, light);
+      await sky.photoReady(); // (288) the hour's photographed sky shows with its light
       // (the map's air) the Studio films the full count at its own hour, on its pinned fx clock; (round 3 A10) an air whose
       // import lands after the session ended applies nothing: that exit's restore stays the last word
       mapAmbience.setDensityOverride(1);

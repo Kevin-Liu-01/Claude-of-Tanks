@@ -7,8 +7,8 @@
  * chain after the accumulation point (bloom, light FX, display grade, the
  * picture finish, SMAA, reconstruction) runs once per output frame on the
  * average. TAA is bypassed (the jitter replaces it), every shadow cascade
- * re-renders per sample, temporal clouds settle at every frame (so cuts start
- * converged), and the lens-flare easing follows the film clock. Nothing here
+ * re-renders per sample, the sky's clouds drift on the timeline, and the
+ * lens-flare easing follows the film clock. Nothing here
  * runs outside a film session: the pass is inserted at begin() and removed at
  * end(), and this module ships only in the lazily loaded Studio chunk.
  */
@@ -33,13 +33,6 @@ import { t } from '../ui/i18n.ts';
 interface FilmLighting {
   update(force?: boolean): void;
   updateFrustums(): void;
-}
-
-interface FilmClouds {
-  beforeSceneRender(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, dt: number, width: number, height: number): void;
-  settleForCapture(camera: THREE.PerspectiveCamera): boolean;
-  /** Wind drift at scene time (s); `restart` begins a fresh trace sequence and history. */
-  setCaptureTime?(timeS: number, restart?: boolean): void;
 }
 
 /** World points (x, y, z) of the surfaces nearest the lens in the last rendered frame. */
@@ -194,10 +187,9 @@ export function createStudioFilm(ports: StudioFilmPorts) {
     if (!depth || !depthProbe.read(renderer, depth, camera)) depthProbe.clear();
   }
 
-  function clouds(): FilmClouds | null {
-    const candidate = scene.userData.volumetricClouds as FilmClouds | undefined;
-    return candidate && typeof candidate.settleForCapture === 'function'
-      && typeof candidate.beforeSceneRender === 'function' ? candidate : null;
+  /** The sky's clouds drift with the timeline, not the wall clock (engine/photoSky.ts). */
+  function setSkyTime(): void {
+    (scene.userData.photoSky as { setTime(seconds: number): void } | undefined)?.setTime(ports.clockMs() / 1000);
   }
 
   /** Size the renderer and the whole chain to the exact output at pixel ratio 1. */
@@ -335,8 +327,7 @@ export function createStudioFilm(ports: StudioFilmPorts) {
 
   /** Camera-dependent state for the sample instant the timeline now holds. */
   function stageSample(complete: boolean): void {
-    // Clouds drift with the timeline, not the wall clock.
-    clouds()?.setCaptureTime?.(ports.clockMs() / 1000);
+    setSkyTime();
     camera.updateMatrixWorld(true);
     if (camera.fov !== lastFov) {
       lighting.updateFrustums();
@@ -396,27 +387,13 @@ export function createStudioFilm(ports: StudioFilmPorts) {
     jitter = set;
   }
 
-  /**
-   * Bring temporal clouds to a converged state for the current camera. One
-   * trace first lets the layer see a storyboard cut (it compares against the
-   * previous camera), so the frame after a cut settles completely instead of
-   * rebuilding its interleaved history across the frame's first samples.
-   */
-  function settleClouds(): void {
-    const layer = clouds();
-    if (!layer) return;
-    const target = post.sceneAA.sceneTarget;
-    layer.beforeSceneRender(renderer, camera, 0, target.width, target.height);
-    layer.settleForCapture(camera);
-  }
-
   return {
     get active() { return !!plan; },
     get info() { return info; },
 
     /**
      * Open a film: size the chain to the output, seek to the first shutter
-     * instant and settle every temporal layer there. Frames then render in
+     * instant and render one warm frame there. Frames then render in
      * order through renderNext(); end() restores the live Studio.
      */
     begin(options: FilmSessionOptions, durationMs: number): FilmSessionInfo {
@@ -439,14 +416,10 @@ export function createStudioFilm(ports: StudioFilmPorts) {
         previousCloseMs = -Infinity;
         plan.sampleTimes(0, times);
         ports.seek(times[0]);
-        // A fresh cloud trace sequence: the film never inherits the live layer's history.
-        clouds()?.setCaptureTime?.(ports.clockMs() / 1000, true);
-        // One complete warm frame at the new size: allocates targets, links
-        // programs and gives the clouds their history size before settling.
+        // One complete warm frame at the new size: allocates targets and links programs.
         stageSample(true);
         post.lensFlare.fixedDt = 10;
         post.render(0);
-        settleClouds();
         readNearSurfaces();
         info = {
           width,
@@ -494,7 +467,6 @@ export function createStudioFilm(ports: StudioFilmPorts) {
       accumulate(samples, (index) => {
         if (times[index] > ports.clockMs()) ports.advanceTo(times[index]);
         stageSample(index === 0);
-        if (index === 0) settleClouds();
       });
       readNearSurfaces();
       return {
@@ -557,18 +529,15 @@ export function createStudioFilm(ports: StudioFilmPorts) {
           if (times[0] > ports.clockMs()) ports.advanceTo(times[0]);
         }
         useJitter(count, options.filter ?? 'gaussian');
-        clouds()?.setCaptureTime?.(ports.clockMs() / 1000, true);
         // A frozen still stages the camera, shadows and FX once and every
         // jittered sample reuses them (shadow fits never see the jitter); an
         // exposure stages every sample instant like a film frame.
         stageSample(true);
         post.lensFlare.fixedDt = 10;
         post.render(0);
-        settleClouds();
         accumulate(count, moving ? (index) => {
           if (times[index] > ports.clockMs()) ports.advanceTo(times[index]);
           stageSample(index === 0);
-          if (index === 0) settleClouds();
         } : null);
         const output = document.createElement('canvas');
         output.width = Math.round(options.width);

@@ -1,15 +1,18 @@
 /**
- * cloudscapes.ts — the per-map cloudscape authoring vocabulary of the volumetric layer (round 71, 2026-09-25).
+ * cloudscapes.ts — the per-map weather vocabulary (round 71, 2026-09-25).
  *
  * A map authors a `clouds` block on its config (beside `ocean`): a regime — a named sky the meteorology has a
  * word for — and any of the knobs below. Everything unset comes from the regime's row here, and what the
- * regime leaves open (the base of an authored deck, the tint, the wind across the sun) from the map's sky
- * block through cloudPresets.ts, so a block can be as short as `{ regime: 'cloud-streets' }`. The resolved
- * numbers are the layer's uniforms (`CloudLayerPreset`); `sky.cloudLayer` still overrides any of them raw.
+ * regime leaves open from the map's sky block, so a block can be as short as `{ regime: 'cloud-streets' }`.
+ *
+ * (288) The clouds the sky shows are photographs (photoSkyCatalog.ts, world/mapPhotoSkies.ts). What reads this block now is
+ * the light and the land: the overcast and the deck's closure (lightModelCore.ts), the cloud base the far country is capped
+ * at (cloudBase.ts), the wind (world/sceneWind.ts, treeClimate.ts) and the ground's cloud shade (sky.ts). The knobs that
+ * only shaped the drawn clouds stay in the vocabulary for the map files that state them; nothing reads them.
  *
  * 2026-10-01 (the clouds-and-skyboxes lane): the sky's weather beyond the slab — contrails, rain shafts and virga
  * under the precipitating cores, a sea fog bank, the ground's light on the cloud bases at night — and the time of day:
- * the convective clouds follow the diurnal cycle (cloudPresets.ts CLOUD_DIURNAL) and a block may override any knob for
+ * the convective clouds followed the diurnal cycle, and a block may override any knob for
  * its sunset or its night.
  *
  * 2026-10-13 (the owner, on the site's map wall: "for clouds, the ones that have been good are the ones depicted in this
@@ -114,9 +117,8 @@ export interface CloudscapeConfig {
    * 2026-10-09 (the shadows lane; owner: "shadows are still really bad on maps like whiteout"): 0..1 the share of the clear
    * sun's beam a stratiform deck (a regime that casts no cloud shadows) still passes where it is thickest — its optical
    * thinness. A thin polar stratus or a high altocumulus shows the sun as a bright patch and the ground keeps soft
-   * directional shadows under it; the light model (lightModel.ts deriveSun) floors the deck's direct cut at it and the
-   * cloud shade map's cells (volumetricClouds.ts updateFarShade) take at most 1 − it. 0 / absent: the regime's thick
-   * cell (CLOUD_LAYER_RULES.deckShadowCore) and OVERCAST_DIRECT_CUT unchanged.
+   * directional shadows under it; the light model (lightModel.ts deriveSun) floors the deck's direct cut at it. 0 / absent:
+   * OVERCAST_DIRECT_CUT unchanged.
    */
   deckBeam?: number;
   /**
@@ -166,12 +168,12 @@ export interface CloudscapeConfig {
   deckDetail?: number;
   /**
    * 2026-10-18 (the SKY lane, 228 census; the approved s165's bright polar haze had become a dark grey overcast): 0.05..1 the
-   * deck's drawn extinction as a share of the closing law's — a thin stratus reads pale from below. The medium alone (the
-   * trace and its Beer shadow maps); the ground's light law keeps the closing deck's depth (cloudLayers.ts cloudDeckTau).
+   * deck's drawn extinction as a share of the closing law's — a thin stratus reads pale from below. The drawn deck
+   * alone; the ground's light law keeps the closing deck's depth.
    * 1 = the closing law's deck.
    */
   deckDensity?: number;
-  // ---- 2026-10-01: the weather layers beyond the slab (cloudWeatherLayers.ts) and the time of day
+  // ---- 2026-10-01: the weather layers beyond the slab and the time of day
   /** 0..1 contrails (six at 1) over the sky and their spread: 0 fresh lines, 1 old contrail cirrus. */
   contrails?: number;
   contrailAge?: number;

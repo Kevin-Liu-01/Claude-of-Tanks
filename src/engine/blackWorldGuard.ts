@@ -1322,7 +1322,6 @@ function createGuard(initial: BlackWorldGuardPorts): { guard: BlackWorldGuard; u
     try { post.taa?.resetHistory(); } catch { /* none */ }
     // the AO history (post.ts resetTemporalAoHistory) resets on any setSize, here at its current size
     try { if (post.gtao) post.gtao.setSize(sceneTarget.width, sceneTarget.height); } catch { /* none */ }
-    try { (scene.userData.volumetricClouds as { resetHistory?(): void } | undefined)?.resetHistory?.(); } catch { /* none */ }
   }
 
   // ---- resume and context events ----
@@ -1376,7 +1375,7 @@ function createGuard(initial: BlackWorldGuardPorts): { guard: BlackWorldGuard; u
       gldiagRestore.push(() => { owner.render = original; });
     };
     post.composer.passes.forEach((pass, index) => watch(`${pass.constructor?.name ?? 'Pass'}#${index}`, pass as never));
-    const clouds = scene.userData.volumetricClouds as { beforeSceneRender?: (...args: never[]) => unknown } | undefined;
+    const clouds = scene.userData.photoSky as { beforeSceneRender?: (...args: never[]) => unknown } | undefined;
     if (clouds?.beforeSceneRender) {
       const original = clouds.beforeSceneRender;
       clouds.beforeSceneRender = function (this: unknown, ...args: never[]) {

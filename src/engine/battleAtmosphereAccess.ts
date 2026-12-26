@@ -2,8 +2,8 @@ import { BATTLE_TIMES, type BattleTimeOfDay } from './battleWeatherPolicy.ts';
 import { createLazyRuntimeOwner } from '../lazy/lazyRuntimeOwner.ts';
 import { createLazyChunk, type LazyChunkLoadOptions, type LazyChunkState } from '../lazy/lazyChunk.ts';
 import { groundedLightModelInstalled, importGroundedLightModel } from './lightModelCore.ts';
-import { cloudscapeChunk, cloudscapeLayersInstalled } from './cloudPresets.ts';
 import { loadEarthLand, skyDrawsEarth } from './earthLandAccess.ts';
+import { photoSkyOf } from '../world/mapPhotoSkies.ts';
 import type { BattleAtmosphereRuntime, BattleAtmosphereRuntimeOptions } from './battleAtmosphereRuntime.ts';
 
 type AtmosphereModule = Pick<typeof import('./battleAtmosphereRuntime.ts'), 'createBattleAtmosphereRuntime'>;
@@ -27,7 +27,7 @@ export function loadGroundedLightModel(): Promise<void> {
 export interface BattleAtmospherePrepareOptions {
   /**
    * A battle's covered entry (main.ts: the solo entry's prepareAtmosphere, the network round's warm, the capture's
-   * battle time): the runtime, both parts and, for a sky that draws the Earth, the Moon's land mask are asked at once
+   * battle time): the runtime, the light model and, for a sky that draws the Earth, the Moon's land mask are asked at once
    * whatever the lazy-chunk backoff, and awaited. Without it (the Studio's light applies, one per sun-dial or slider
    * move) each is asked as the policy allows, and only a first ask is awaited, never a re-ask.
    */
@@ -81,7 +81,7 @@ function ask<T>(chunk: AskedChunk<T>, entry: boolean): Asked<T> {
 
 /** (round 5 U8) Each sky part's install: its load installs the part a moment before its chunk reads 'ready'. */
 const PART_INSTALLED: ReadonlyMap<unknown, () => boolean> = new Map([
-  [groundedLightChunk, groundedLightModelInstalled], [cloudscapeChunk, cloudscapeLayersInstalled],
+  [groundedLightChunk, groundedLightModelInstalled],
 ]);
 
 /** True once one of the requests lands while `latest()` holds; false once they all failed or it no longer holds. */
@@ -117,14 +117,14 @@ export function createBattleAtmosphereAccess(
     ): Promise<BattleAtmospherePrepared | undefined> {
       const requested = ++generation;
       const entry = how.entry === true;
-      // (round 2 U35) the grounded model and the cloudscapes never reject: a failed chunk leaves the authored rig and the
-      // deck derivation. They rode only the runtime's first acquisition, so once the runtime had loaded nothing asked them
-      // again and one failed transfer stood for the document; every prepare asks them (a loaded one answers at once).
+      // (round 2 U35) the grounded model never rejects: a failed chunk leaves the authored rig. It rode only the runtime's
+      // first acquisition, so once the runtime had loaded nothing asked it again and one failed transfer stood for the
+      // document; every prepare asks it (a loaded one answers at once).
       // (round 3 A4) Every prepare includes the Studio's, one per sun-dial or slider move (main.ts prepareStudioAtmosphere):
-      // all three are held under the lazy-chunk policy, so a drag after a failure asks at most at the policy's backoff
+      // both are held under the lazy-chunk policy, so a drag after a failure asks at most at the policy's backoff
       // points and never offline; inside the backoff the kept failure answers at once.
       // (round 4 F2) That drag raised the backoff (up to the minute's cap) that the next battle's entry then met: it got the
-      // kept failure and played on the authored rig with deck-only clouds, or failed its atmosphere. An entry asks at once
+      // kept failure and played on the authored rig, or failed its atmosphere. An entry asks at once
       // whatever the backoff and waits for what it asked; a Studio apply keeps the backoff and waits on a first ask only.
       // (round 4 F2 review) The runtime as well as the parts: a Studio apply never waits on its re-ask, and applies nothing
       // until it lands (the Studio light runtime's own sky stands). What a prepare did not wait for is its `landing`, and
@@ -132,13 +132,19 @@ export function createBattleAtmosphereAccess(
       // Moon's) asks its land mask at once too, so the sky binds the raster as it applies (sky.ts earthLandTexture reads
       // the loaded module): the Studio's Moon sky asks the mask on every move and raises the same backoff
       const runtimeAsk = ask(runtimeChunk, entry);
-      const parts = [ask(groundedLightChunk, entry), ask(cloudscapeChunk, entry)];
+      const parts = [ask(groundedLightChunk, entry)];
       const mask = entry && skyDrawsEarth(optionsOnce().getAuthoredPreset?.()) ? loadEarthLand(AT_ONCE) : undefined;
       // the parts and the mask never reject (a failed one leaves its fallback); the runtime's failure is the prepare's
       const optional = [...parts.map((part) => part.wait), mask].map((wait) => wait?.then(undefined, () => undefined));
       await Promise.all([runtimeAsk.wait, ...optional]);
       if (requested !== generation) return undefined;
       const runtime = owner.current;
+      // (288) an entry's photographed sky is on the GPU before its light applies: the far country re-bakes under the sky
+      // the battle shows, and nothing changes after the cover lifts. A Studio apply waits for its own (main.ts)
+      if (entry && runtime) {
+        await runtime.loadPhoto(seed, mapId, times);
+        if (requested !== generation) return undefined;
+      }
       if (runtime) {
         if (how.relight === true) runtime.reset(); // its prepare keeps a light it applied: this one applies it again
         runtime.prepare(seed, mapId, times);
@@ -151,6 +157,10 @@ export function createBattleAtmosphereAccess(
       const late = [runtimeAsk, ...parts].filter((asked) => !asked.wait && asked.chunk.state === 'loading'
         && !(how.relight === true && PART_INSTALLED.get(asked.chunk)?.()));
       return { landing: late.length ? landingOf(late.map((asked) => asked.request), () => requested === generation) : null };
+    },
+    /** (288) Start a battle's photographed sky beside its world build, from the map's id alone. Never rejects. */
+    async preloadPhoto(seed: number | undefined, mapId: string, times: readonly BattleTimeOfDay[] | boolean = BATTLE_TIMES): Promise<void> {
+      try { await (await owner.preload()).loadPhoto(seed, mapId, times, photoSkyOf(mapId)); } catch { /* the entry asks again */ }
     },
     reset(): void { generation++; owner.current?.reset(); },
   };
