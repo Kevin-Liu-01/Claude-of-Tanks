@@ -49,6 +49,7 @@ import { deriveCloudLayerPreset, skySurfaceWind, type CloudLayerPreset, type Sky
 import type { CloudscapeConfig } from './cloudscapes.ts';
 import { CLOUD_NOISE_KINDS, VolumetricCloudLayer, type CloudNoiseKind, type CloudNoiseUpload } from './volumetricClouds.ts';
 import { bakeCloudNoise, bakeCloudNoiseKindSteps } from './cloudNoise.ts';
+import { PHOTO_SKY_GLSL, PhotoSky, isPhotoSkyId } from './photoSky.ts';
 import { reportWorkerRefused } from './workerRefusal.ts';
 import { createSharedInstall } from './sharedInstall.ts';
 
@@ -625,6 +626,10 @@ float cotValueNoise( vec3 p ) {
 	float h = fract( sin( n + 170.0 ) * 43758.5453 ), k = fract( sin( n + 171.0 ) * 43758.5453 );
 	return mix( mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y ), mix( mix( e, g, f.x ), mix( h, k, f.x ), f.y ), f.z );
 }
+// the photographed sky's own mask over the stars (sky.ts's dome sets it): 1 clear, 0 cloud
+float cotPhotoClear = 1.0;
+// the galactic band's glow over a photo: at full strength it outshines the moonlit clouds and cuts them out as dark shapes
+float cotPhotoBand = 1.0;
 vec3 cotNightSky( vec3 dn, vec3 moonDir, float galaxy, vec3 nebula, float planetR, vec3 planetTint, float earth, float starVis ) {
 	float horizonFade = smoothstep( 0.012, 0.15, dn.y );
 	// 2026-10-09 (the skies lane; the gauntlet's wave 295 on every night frame: "a sky packed with oversized, uniformly
@@ -634,7 +639,7 @@ vec3 cotNightSky( vec3 dn, vec3 moonDir, float galaxy, vec3 nebula, float planet
 	// (starVis: the cloud layer's transmittance along the ray, steepened). A galaxy sky (the space maps) keeps the
 	// round-22 cell law (uStarLaw.w 0), the owner's Olympus Basin order.
 	float pixelLaw = uStarLaw.w;
-	starVis = mix( 1.0, starVis, pixelLaw );
+	starVis = mix( 1.0, starVis, pixelLaw ) * cotPhotoClear;
 	float md = dot( dn, moonDir );
 	// one pixel's angle at this direction (radians; continuous across the lat-long seam, unlike the cell coordinates)
 	float pxAngle = max( length( fwidth( dn ) ), 1e-5 );
@@ -766,7 +771,7 @@ vec3 cotNightSky( vec3 dn, vec3 moonDir, float galaxy, vec3 nebula, float planet
 	// the compact glow scales with the disc (a 3 deg planet keeps a ~4 deg halo, never a quarter-sky wash)
 	float glowPow = max( 900.0 * 0.0070 / moonR, 160.0 );
 	float glow = (1.0 - earth) * (pow( max( md, 0.0 ), glowPow ) * 0.24 + pow( max( md, 0.0 ), 48.0 ) * 0.030);
-	return (1.0 - earth * disc) * ( stars * 0.90 + ( band * vec3( 0.16, 0.19, 0.28 ) * 0.18 + nebula * nebulaW * 0.55 ) * starVis ) * horizonFade
+	return (1.0 - earth * disc) * ( stars * 0.90 + ( band * vec3( 0.16, 0.19, 0.28 ) * ( 0.18 * cotPhotoBand ) + nebula * nebulaW * 0.55 ) * starVis ) * horizonFade
 		+ moonCol * disc * 1.7 + planetTint * glow * horizonFade;
 }`;
 
@@ -833,6 +838,7 @@ uniform vec2 uStarCloudCut;
 uniform float uStarCloudsOn;
 ${ATMOSPHERE_SKY_GLSL}
 ${NIGHT_SKY_GLSL}
+${PHOTO_SKY_GLSL}
 varying vec3 vWorldPosition;
 void main() {
 	vec3 direction = normalize( vWorldPosition - cameraPosition );
@@ -865,12 +871,24 @@ void main() {
 		skyCol = mix( skyCol, uDeckHorizon.rgb * ( deckL / deckTintL ), deckW );
 	}
 	float cosSun = dot( direction, uSunDirection );
+	float photoClear = 1.0;
+	if ( uPhotoSky.w > 0.5 ) {
+		// the photographed sky at the atmosphere's own level (its anti-sun horizon), melting into the haze at the horizon
+		float level = dot( atmoSky( normalize( vec3( -uSunDirection.x, 0.12, -uSunDirection.z ) ) ), vec3( 0.2126, 0.7152, 0.0722 ) );
+		vec3 photo = photoSky( direction, uSunDirection ) * ( level * uPhotoSky.z );
+		// the stars show through its clear blue, not through its white and grey
+		photoClear = 1.0 - smoothstep( 0.55, 0.82, photo.r / max( photo.b, 1e-4 ) );
+		// moonlight has no colour of its own to give a cloud: by night the photo keeps its light and takes one cold blue
+		float photoL = dot( photo, vec3( 0.2126, 0.7152, 0.0722 ) );
+		photo = mix( photo, photoL * mix( vec3( 0.42, 0.72, 1.55 ), vec3( 0.72, 0.92, 1.30 ), 1.0 - photoClear ), 0.85 * uNight );
+		skyCol = mix( photo, skyCol, uPhotoMelt.y * exp( -max( direction.y, 0.0 ) / uPhotoMelt.x ) );
+	}
 	// the legacy compact warm forward-scatter glow (~5°) so the disc keeps its tight golden halo; 2026-10-04 (QA:
 	// SKY_GLOW_IN_KNEE) a share of it under the knee with the sky, so only the disc can reach the bloom's threshold
 	// 2026-10-04 (the gauntlet's wave 62 on Titan Gorge: "a flat, hard-edged white disc pasted on a featureless grey-white
 	// sky"): under a closed deck the sun has no disc and no clear-air aureole — the brighter patch where the deck thins is
 	// the cloud layer's own forward scatter toward the sun (QA: SKY_DISC_DECK_FADE)
-	float discK = 1.0 - uDeckClosed * uDiscDeckFade;
+	float discK = ( 1.0 - uDeckClosed * uDiscDeckFade ) * ( uPhotoSky.w > 0.5 ? uPhotoFlow.w : 1.0 );
 	vec3 sunGlowCol = vec3( 1.30, 1.02, 0.68 ) * ( pow( max( cosSun, 0.0 ), 240.0 ) * uSunGlow * discK );
 	skyCol += sunGlowCol * uSunSpot.z;
 	// the legacy knee exemption spot around the sun keeps the disc and its immediate aureole HDR (QA: SKY_SUN_SPOT_*)
@@ -892,6 +910,8 @@ void main() {
 			float cloudT = texture2D( tStarClouds, ( gl_FragCoord.xy - uStarClouds.xy ) * uStarClouds.zw ).a;
 			starVis = smoothstep( uStarCloudCut.x, uStarCloudCut.y, cloudT );
 		}
+		cotPhotoClear = photoClear;
+		cotPhotoBand = uPhotoSky.w > 0.5 ? 0.3 : 1.0;
 		nightCol = cotNightSky( direction, uPlanetDir, uGalaxy, uNebula, uPlanetR, uPlanetTint, uEarth, starVis ) * uNight;
 	}
 	gl_FragColor = vec4( max( skyCol, vec3( 0.0 ) ) * uSkyIntensity + nightCol, 1.0 );
@@ -1452,11 +1472,13 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
   const atmosphereLuts = atmosphereEnabledFor(renderer)
     ? new AtmosphereLuts(renderer, [SKY_KNEE, SKY_KNEE_RANGE, SKY_KNEE_FALLOFF]) : null;
   const skyUniforms = sky.material.uniforms;
+  const photoSky = new PhotoSky();
   const atmosphereMaterial = new THREE.ShaderMaterial({
     name: 'AtmosphereSkyMaterial',
     vertexShader: ATMOSPHERE_DOME_VERTEX,
     fragmentShader: ATMOSPHERE_DOME_FRAGMENT,
     uniforms: {
+      ...photoSky.uniforms,
       tAtmoSky: { value: atmosphereLuts?.skyView.texture ?? null },
       uAtmoSun: { value: new THREE.Vector3(0, 1, 0) },
       uAtmoViewH: { value: ATMO_GROUND_KM + 0.05 },
@@ -1496,9 +1518,16 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
   // at its own fragment through the current viewport; off by day, off for any other draw (the environment bake shares
   // the material: onAfterRender clears the binding).
   const starViewport = new THREE.Vector4();
+  let shownPhoto = '';
   atmosphereDome.onBeforeRender = (r) => {
     const u = atmosphereMaterial.uniforms;
-    const history = (u.uNight.value as number) > 0.001 ? volumetricClouds?.historyTexture ?? null : null;
+    const named = (globalThis as { __PHOTO_SKY?: string }).__PHOTO_SKY, key = `${named}|${sunDir.x},${sunDir.y},${sunDir.z}`;
+    if (key !== shownPhoto) { shownPhoto = key; void photoSky.show(isPhotoSkyId(named) ? named : null, sunDir); }
+    (u.uPhotoFlow!.value as THREE.Vector4).z = performance.now() / 1000;
+    (u.uPhotoSky!.value as THREE.Vector4).z = lightTune('PHOTO_GAIN', 0.58) * photoSky.level;
+    (u.uPhotoMelt!.value as THREE.Vector2).set(lightTune('PHOTO_MELT', 0.06), lightTune('PHOTO_MELT_K', 0.92));
+    if (volumetricClouds) volumetricClouds.dome.layers.set(photoSky.current ? 31 : 0);
+    const history = (u.uNight.value as number) > 0.001 ? (photoSky.current ? null : volumetricClouds?.historyTexture) ?? null : null;
     u.uStarCloudsOn.value = history ? 1 : 0;
     if (!history) return;
     u.tStarClouds.value = history;
