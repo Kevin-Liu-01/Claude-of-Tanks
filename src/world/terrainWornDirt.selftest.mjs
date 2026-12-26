@@ -95,7 +95,8 @@ function checkMapScope(resolve) {
   // (the Redrock lane, round 10: Redrock Divide authors 0.3 — the gauntlet's wave 270 read its worn sand patches as
   // "swirly red blotches like painted decals"); mr2 round 4 (2026-10-07, wave 189: Nordhavn's fields "a dead-flat
   // bare-earth plane"): Nordhavn authors .35, the fields' worn breakup grazed turf and the dirt on its tracks and yards
-  assert.deepEqual(MAP_IDS.filter(id => resolve(id).splat?.wornDirtStrength !== undefined), ['coastal', 'fjord', 'badlands', 'saltwind']);
+  // look-288: the airfield authors .45, its grass between the runways mown turf and not bare earth
+  assert.deepEqual(MAP_IDS.filter(id => resolve(id).splat?.wornDirtStrength !== undefined), ['coastal', 'fjord', 'badlands', 'airfield', 'saltwind']);
   // (item 31, the map revival, 2026-10-11: Olympus Basin's tracks are its regolith packed under the wheels, splat.roadLayer
   // 'ground', and their verges keep most of it, a 0.4 bare shoulder; Earthrise Basin takes Mars's splat)
   assert.deepEqual(MAP_IDS.filter(id => resolve(id).splat?.shoulderDirt !== undefined), ['alpine', 'mars', 'moon'],
@@ -109,7 +110,7 @@ function checkMapScope(resolve) {
     // map pass 2026-09-12: the coastal wear breakup returns toward the reference (.32,
     // short of the .45 that opened beach-sand islands); Saltwind inherits the coastal splat.
     // (2026-10-07, the map-revival lane; wave 184: Saltmere's grazed turf closes over most of it, .18; Saltwind keeps .32)
-    assert.equal(actual.strength(resolve(id).splat ?? {}), id === 'coastal' ? .18 : id === 'saltwind' ? .32 : id === 'badlands' ? .3 : id === 'fjord' ? .35 : .84);
+    assert.equal(actual.strength(resolve(id).splat ?? {}), id === 'coastal' ? .18 : id === 'saltwind' ? .32 : id === 'badlands' ? .3 : id === 'fjord' ? .35 : id === 'airfield' ? .45 : .84);
   }
 }
 checkMapScope(getMapConfig);

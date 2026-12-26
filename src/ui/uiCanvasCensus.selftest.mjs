@@ -20,7 +20,7 @@ const TEXTURE_DIRS = ['src/world/', 'src/vehicles/', 'src/fx/'];
 const TEXTURE_FILES = Object.freeze({
   'src/app/battleEndGarageWarm.ts': 1, // the Garage warm-up's offscreen frame
   'src/engine/capabilityGate.ts': 1, // the WebGL capability probe
-  'src/engine/lighting.ts': 1, // the environment's gradient texture
+  'src/engine/coverageMips.ts': 1, // an alpha-cut texture's level 0, read back for its mips (moved out of lighting.ts, look-288)
   'src/engine/sky.ts': 2, // the sky's gradient and cloud textures
   'src/game/garageDressing.ts': 6, // the garage hall's decals and signage textures
   'src/game/matchModeWorldPresentation.ts': 1, // the objective sprites' icon textures

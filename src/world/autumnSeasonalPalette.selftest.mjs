@@ -105,7 +105,8 @@ function families(palettes) {
   assert.deepEqual(Object.keys(palettes).sort(), ['aspen', 'birch', 'oak', 'poplar'], 'four explicit families');
   const {oak, birch, aspen, poplar} = palettes;
   assert.ok(oak.cardHue < birch.cardHue && birch.cardHue < aspen.cardHue && aspen.cardHue < poplar.cardHue);
-  assert.ok(aspen.cardSat < birch.cardSat && Object.values(palettes).every(p => p.cardSat <= .30), 'muted card chroma');
+  // (look-288: .30 -> .42, the oaks turned from brown to October ochre under the photographed leaves)
+  assert.ok(aspen.cardSat < birch.cardSat && Object.values(palettes).every(p => p.cardSat <= .42), 'muted card chroma');
   for (const p of Object.values(palettes)) assert.ok(Math.abs(p.cardHue - p.canopy.hue) < .02, 'near/far authored family');
 }
 families(current.vegetation.palettes);
@@ -156,11 +157,16 @@ try {
   assert.deepEqual(b.speciesList, a.speciesList); assert.equal(b.bushSpecies, 'oak');
   for (const sp of a.speciesList) {
     const p = a.palOf(sp), q = b.palOf(sp);
-    assert.deepEqual([q.cardL0,q.jitterHue,q.canopy.l0,q.canopy.l1], [p.cardL0,p.jitterHue,p.canopy.l0,p.canopy.l1], 'wind/instance jitter/value bounds');
+    // (look-288) the oak alone was repainted brighter, brown to October ochre: its value bounds are its own
+    const repainted = sp === 'oak';
+    assert.deepEqual([q.cardL0,q.jitterHue], [p.cardL0,p.jitterHue], 'wind/instance jitter');
+    if (repainted) assert.ok(q.canopy.l0 > p.canopy.l0 && q.canopy.l1 > p.canopy.l1 && q.canopy.l1 <= .5, 'the ochre oak is brighter, never pale');
+    else assert.deepEqual([q.canopy.l0,q.canopy.l1], [p.canopy.l0,p.canopy.l1], 'value bounds');
     for (const h of [0,.1,.22,.3,1]) for (const s of [0,.35,1]) for (const l of [0,.3,1]) {
       const old = p.texTone(h,s,l), next = q.texTone(h,s,l);
       assert.ok(next.every(v => Number.isFinite(v) && v >= 0 && v <= 1));
-      assert.equal(next[2], old[2]); assert.ok(next[1] < old[1], 'lower atlas chroma without value darkening');
+      if (repainted) assert.ok(next[2] >= old[2], 'the ochre oak never darkens its atlas'); else assert.equal(next[2], old[2]);
+      assert.ok(next[1] < old[1], 'lower atlas chroma without value darkening');
     }
     for (let k = 0; k < 3; k++) compareBuild(lib => lib.SPECIES[sp].near(k, lib.palOf(sp)), a, b);
     for (let k = 0; k < 2; k++) compareBuild(lib => lib.SPECIES[sp].far(api.mulberry32(2001 + lib.SPECIES[sp].farSeed + k * 101), lib.palOf(sp), k), a, b);

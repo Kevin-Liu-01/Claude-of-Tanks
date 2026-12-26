@@ -41,7 +41,8 @@ assert.throws(() => assertQuietWash({ ...badlands, splat: { ...badlands.splat, s
 // These are actual production uniform/painter connections, not replacement
 // test equations standing in for a disconnected config.
 const terrain = terrainSourceText();
-assert.match(terrain, /shader\.uniforms\.uStrata = \{ value: S\.strata \?\? 0 \}/);
+// (look-288: the scanned cliff carries its own beds, so the drawn strata stand at .35 over it)
+assert.match(terrain, /shader\.uniforms\.uStrata = \{ value: \(S\.strata \?\? 0\) \* \(sourcedTerrainLayerSet\(mapId, S, 'R'\) === 'cliff' \? 0\.35 : 1\) \}/);
 assert.match(terrain, /S\.rippleAmp \?\? 0/);
 assert.match(terrain, /makeSandstoneLayer\(3002, aniso, S\.rockTone \|\| null, S\.sandstoneMarkers \?\? 1\)/);
 assert.match(terrain, /float bedW = min\(uRipple\.z \* 2\.2, 1\.0\)/);

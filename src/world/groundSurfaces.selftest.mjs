@@ -45,7 +45,8 @@ for (const mapId of MAP_IDS) {
       // (the plan's warm rock set is the rock class's own photo)
       assert.equal(set === 'rockWarm' ? 'rock' : set, cls.textures.photo, `${mapId} ${layer}: the plan's set is ${set}, the class ${MAP_GROUND[mapId][key]} wears ${cls.textures.photo}`);
     } else {
-      assert.ok(set === null || /set/.test(cls.textures.painter), `${mapId} ${layer}: a painter class over a planned set names it (${set})`);
+      // (look-288: the rock walls' painters wear a scan, the cliff's or the rock's; the painter stays the class's fallback)
+      assert.ok(set === null || ((set === 'cliff' || set === 'rock') && layer === 'R') || /set/.test(cls.textures.painter), `${mapId} ${layer}: a painter class over a planned set names it (${set})`);
     }
   }
 }

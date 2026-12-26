@@ -50,6 +50,7 @@ function mapFixture(failAt, abandon) {
     startHorizonRingBuild: () => ({ stats: {}, dispose() {} }), supplyHorizonRing: () => {}, withdrawHorizonRing: () => {}, finishHorizonRingAsync: async () => {},
     selectHinterland: () => false, startHinterlandBuild: () => null, supplyHinterland: () => {}, withdrawHinterland: () => {},
     skyDrawsEarth: () => false, loadEarthLand: () => Promise.resolve(),
+    loadPhotoLeaves: () => Promise.resolve(), loadPhotoGrass: () => Promise.resolve(),
     createHeightField: () => field, createHeightFieldAsync: async () => field,
     requireTerrainRoot: (value) => value,
     async buildTerrainMeshesAsync() { const root = tracked('terrain', disposals); parent.add(root); events.push('terrain'); return root; },
