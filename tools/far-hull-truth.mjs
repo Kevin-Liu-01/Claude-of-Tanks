@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Rendered proof for one draw per far hull (far-hull-273, 2026-11-14): fixed cameras that put the allies past the far LOD
-// (vehicles/farLod.ts), every frame a function of the scene state (the temporal AA held, the clouds' history frozen, the
+// (vehicles/farLod.ts), every frame a function of the scene state (the temporal AA held, the sky's drift frozen, the
 // wind clock set, each frame rendered and read back in one page task, as tools/world-pools-truth.mjs does).
 //
 //   node tools/far-hull-truth.mjs --root=<tree with dist> [--label=new] [--maps=verdant,monsoon,autumn]
@@ -176,9 +176,9 @@ function installHelpers() {
       return { spec: e.specId, callsA, callsB, floor: diff(lA, A2), area, edge, xor, silhouettePx: edge ? xor / edge : null, meanLum: inside ? sum / inside : null, worstLum: worst,
         over16: inside ? over / inside : null, shift: mean.map((v) => +(v / Math.max(1, inside)).toFixed(2)), record: e.visual.root.userData.farLod?.hullDraw, cw: x1 - x0, ch: y1 - y0, a: crop(A), b: crop(B) };
     },
-    release() { hold?.release?.(); if (clouds) clouds.frozen = false; },
+    release() { hold?.release?.(); if (sky) sky.frozen = false; },
   };
-  return { width: cv.width, height: cv.height, taaHeld: !!hold, cloudsFrozen: !!clouds };
+  return { width: cv.width, height: cv.height, taaHeld: !!hold, skyFrozen: !!sky };
 }
 
 const root = path.resolve(arg('root', '.'));

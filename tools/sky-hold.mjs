@@ -3,6 +3,8 @@
 // still tools (building-style, built-env, ground-surface, landmark, ground-banding, map-ambience, visual census) share it.
 // Each function runs in the page (`page.evaluate(holdSky, HOLD)`) and is self-contained.
 
+import { photoSkyOf } from '../src/world/mapPhotoSkies.ts';
+
 /** The drift's clock (s) every still is taken at. */
 export const SKY_HOLD_TIME_S = 0;
 
@@ -35,10 +37,18 @@ export function skySettled() {
   return !sky || sky.settled;
 }
 
-/** Wait for the photo, then hold it; throws with `what` when it does not land. Returns the hold for a still's receipt. */
+/** The staged map and the photo it shows; `sky` false on a build without photographed skies (a pair's older arm). */
+function skyShown() {
+  const D = window.__DEBUG, sky = D.scene.userData.photoSky;
+  return { sky: !!sky, mapId: D.world?.mapId ?? null, photo: sky?.current ?? null };
+}
+
+/** Wait for the photo, then hold it; throws with `what` when it does not land, or when a map that has photos shows none. Returns the hold for a still's receipt. */
 export async function holdSkyFor(page, what, timeoutMs = 60_000) {
   const landed = await page.waitForFunction(skySettled, { timeout: timeoutMs, polling: 250 }).then(() => true, () => false);
   if (!landed) throw new Error(`${what}: the photographed sky did not land within ${timeoutMs / 1000} s`);
+  const shown = await page.evaluate(skyShown);
+  if (shown.sky && !shown.photo && 'photoSky' in photoSkyOf(shown.mapId)) throw new Error(`${what}: ${shown.mapId} shows no photographed sky`);
   await page.evaluate(holdSky, { timeS: SKY_HOLD_TIME_S });
   // the shade map refreshes every fourth frame and the temporal AA forgets the moving sky in a few more
   await page.evaluate(() => new Promise((resolve) => {
@@ -46,7 +56,7 @@ export async function holdSkyFor(page, what, timeoutMs = 60_000) {
     const tick = () => { if (--left <= 0) resolve(true); else requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }));
-  return { timeS: SKY_HOLD_TIME_S, photo: await page.evaluate(() => window.__DEBUG.scene.userData.photoSky?.current ?? null) };
+  return { timeS: SKY_HOLD_TIME_S, photo: shown.photo };
 }
 
 /** The hold and the release as source, for the pose scripts built as strings. */

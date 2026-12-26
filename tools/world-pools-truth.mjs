@@ -153,9 +153,9 @@ function installHelpers(splitFixed = true) {
       if (impostors.split.px8 > 0) impostors.splitB64 = b64(s);
       return { width: cv.width, height: cv.height, b64: b64(a), floor: diff(a, a2), ab, impostors };
     },
-    release() { fixedSplit?.dispose(); fixedSplit = null; hold?.release?.(); if (clouds) clouds.frozen = false; },
+    release() { fixedSplit?.dispose(); fixedSplit = null; hold?.release?.(); if (sky) sky.frozen = false; },
   };
-  return { width: cv.width, height: cv.height, taaHeld: !!hold, cloudsFrozen: !!clouds };
+  return { width: cv.width, height: cv.height, taaHeld: !!hold, skyFrozen: !!sky };
 }
 
 async function capture() {

@@ -201,6 +201,73 @@ function pagePlan({ buildings, rooms, eye: EYE }) {
   return out;
 }
 
+/** The world's clocks held for the frame (DECISIONS 2026-11-06, the A/A amendment: the base shot twice agrees inside the
+ *  lane's mask; the near grass's sway, the strand's swash and the water's waves run on their own time uniforms, which the
+ *  sky's hold leaves running — coastal's first A/A differed in 14 % of the frame, all of it the near grass): every material
+ *  uniform whose name ends in "Time" and holds a number reads WORLD_TIME_S, whatever the frame loop writes (page side). */
+const WORLD_TIME_S = 12.5;
+function pinWorldTime(t) {
+  const D = window.__DEBUG, props = D.renderer.properties;
+  let n = 0;
+  D.scene.traverse((o) => {
+    const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+    for (const m of mats) {
+      const uniforms = props.get(m)?.uniforms ?? m.uniforms;
+      if (!uniforms) continue;
+      for (const [name, u] of Object.entries(uniforms)) {
+        if (!/Time$/.test(name) || !u || u.__timePinned || typeof u.value !== 'number') continue;
+        Object.defineProperty(u, 'value', { get: () => t, set: () => {}, configurable: true });
+        u.__timePinned = true;
+        n++;
+      }
+    }
+  });
+  return n;
+}
+
+/** The grass and the ground litter with no cell left to build near the camera (page side; ground-269's groundSettled). */
+function groundSettled() {
+  const W = window.__DEBUG.world, g = W?._tallGrass?.getState?.(), l = W?._litter?.getState?.();
+  // (ground-269's f26a717570: the arm shot first drew fewer near blades) the mid ring too, and the rings' published counts
+  // unchanged for 1.5 s; (its 56f6aa65d7: at load 200 frames came a second apart, so 1.5 s held no update at all) and over
+  // 30 rendered frames
+  if (!window.__gsFrames) {
+    window.__gsFrames = { n: 0 };
+    const tick = () => { window.__gsFrames.n++; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  // (ab6's phone A/A: the tall grass is off on the mobile tier, and the vegetation's grass carpet was still publishing
+  // cells between two base boots — 1.4 % of saltwind's street moved, all of it blades) the carpet idle and unchanged too
+  const v = W?.getGrassWorkState?.();
+  const idle = (!g || !g.enabled || (!g.near.pending && !g.mid.pending && !g.far.pending)) && (!l || !l.pending)
+    && (!v || (!v.pendingVisible && !v.active && !v.carpet?.pending));
+  const sig = (g ? [g.near, g.mid, g.far].map((r) => `${r.count}/${r.publishes}`).join() : '')
+    + (v ? `|${v.built}/${v.carpet?.publishedGeneration ?? 0}` : '');
+  const now = performance.now(), frame = window.__gsFrames.n, last = window.__gsSettle;
+  const same = last && last.sig === sig;
+  window.__gsSettle = { sig, since: same ? last.since : now, sinceFrame: same ? last.sinceFrame : frame };
+  return idle && now - window.__gsSettle.since > 1500 && frame - window.__gsSettle.sinceFrame >= 30;
+}
+
+/** Holds the grass rings and the ground litter as published (page side; ground-269's pageFreezeGround): `on` from the
+ *  settle to the screenshot, so the sky's held frames stream no blades in. Returns the grass's ring counts. */
+function pageFreezeGround(on) {
+  const W = window.__DEBUG.world, g = W?._tallGrass, l = W?._litter;
+  if (g && !g.__gsHold) {
+    const update = g.update;
+    g.update = (dt, cam, focus, fwd, fill) => update.call(g, dt, cam, focus, fwd, window.__gsHold ? false : fill);
+    g.__gsHold = true;
+  }
+  if (l && !l.__gsHold) {
+    const update = l.update;
+    l.update = (cam) => { if (!window.__gsHold) update.call(l, cam); };
+    l.__gsHold = true;
+  }
+  window.__gsHold = on;
+  const s = g?.getState?.(), v = W?.getGrassWorkState?.();
+  return `${s ? [s.near, s.mid, s.far].map((r) => `${r.count}/${r.publishes}`).join() : '-'}|${v ? `${v.built}/${v.carpet?.publishedGeneration ?? 0}` : '-'}`;
+}
+
 /** A pose whose y values are heights over the ground (`resolved`: absolute). */
 function externalPoseScript(pose) {
   return `(() => {

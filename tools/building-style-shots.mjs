@@ -118,6 +118,60 @@ function pagePlan({ buildings, range, longRange }) {
   return { clusters, chase, chase2, long };
 }
 
+// the ground settle's wait (s): 90 by default; a loaded machine's desktop Autumn needed more (four of 24 frames shot unsettled)
+const SETTLE_S = Number(process.env.BUILDING_SHOTS_SETTLE_S) || 90;
+
+/**
+ * The grass rings (near, mid, far) and the ground litter built, and the rings' published counts unchanged for 1.5 s
+ * (ground-269's ab21 A/A, f26a717570: the mid ring was not waited for, so the arm shot first drew fewer near blades) and
+ * over 30 rendered frames (ground-269's ab22, 56f6aa65d7: at load 200 frames came a second apart, so 1.5 s held no update
+ * at all and the sward kept filling after the check passed).
+ */
+function groundSettled() {
+  const W = window.__DEBUG.world, g = W?._tallGrass?.getState?.(), l = W?._litter?.getState?.();
+  if (!window.__gsFrames) {
+    window.__gsFrames = { n: 0 };
+    const tick = () => { window.__gsFrames.n++; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  // (ground-269's ab22, 2c2d4bf757: the vegetation's grass carpet and chunks still filling, on phone with no tall grass)
+  // no visible grass chunk unbuilt and the carpet idle; (27beaa0e2c, whiteout chase: a terrain level mounting between the
+  // arms) the terrain stream's built count, all in the signature
+  const v = W?.getGrassWorkState?.();
+  const idle = (!g || !g.enabled || (!g.near.pending && !g.mid.pending && !g.far.pending)) && (!l || !l.pending)
+    && (!v || (!v.pendingVisible && !v.carpet?.pending));
+  const sig = (g ? [g.near, g.mid, g.far].map((r) => `${r.count}/${r.publishes}`).join() : '')
+    + (v ? `|${v.built}/${v.carpet?.publishedGeneration}` : '') + `|${W?._buildDetail?.terrain?.streamedGeometryCount ?? ''}`;
+  const now = performance.now(), frame = window.__gsFrames.n, last = window.__gsSettle;
+  const same = last && last.sig === sig;
+  window.__gsSettle = { sig, since: same ? last.since : now, sinceFrame: same ? last.sinceFrame : frame };
+  return idle && now - window.__gsSettle.since > 1500 && frame - window.__gsSettle.sinceFrame >= 30;
+}
+
+/**
+ * Holds the grass rings and the ground litter as published (page side), `on` from the settle to the screenshot: the sky's
+ * hold takes frames, and the streaming would go on filling the sward through it (ground-269,
+ * 56f6aa65d7). Returns the rings', the vegetation grass's and the terrain stream's counts, which each arm records so the arms of a pose can be compared.
+ */
+function pageFreezeGround(on) {
+  const W = window.__DEBUG.world, g = W?._tallGrass, l = W?._litter;
+  if (g && !g.__gsHold) {
+    const update = g.update;
+    g.update = (dt, cam, focus, fwd, fill) => update.call(g, dt, cam, focus, fwd, window.__gsHold ? false : fill);
+    g.__gsHold = true;
+  }
+  if (l && !l.__gsHold) {
+    const update = l.update;
+    l.update = (cam) => { if (!window.__gsHold) update.call(l, cam); };
+    l.__gsHold = true;
+  }
+  window.__gsHold = on;
+  const s = g?.getState?.(), v = W?.getGrassWorkState?.();
+  return (s ? [s.near, s.mid, s.far].map((r) => `${r.count}/${r.publishes}`).join() : '')
+    + (v ? `|${v.built}/${v.pendingVisible}/${v.carpet?.publishedGeneration}/${v.carpet?.pending}` : '')
+    + `|${W?._buildDetail?.terrain?.streamedGeometryCount ?? ''}`;
+}
+
 function externalPoseScript(pose) {
   return `(() => {
     const D = window.__DEBUG, V = D.camera.position.constructor;
