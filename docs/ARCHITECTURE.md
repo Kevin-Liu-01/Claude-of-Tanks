@@ -556,9 +556,12 @@ elevation around the sun alone, so the horizon's clouds keep their shapes. The c
 (`engine/skyWind.ts`) by a two-phase flow. On the GPU a photo is its file: full-size luma and half-size chroma, 25 MB at
 8192 x 2048 (phones and Ultra Low load the 4096 x 1024 copy). From it come
 - the haze lookup: the sky as the dome shows it, blurred, in the atmosphere's sky-view layout, which the aerial pass, the
-  far panorama and the hinterland fade toward, so a far range melts into the sky behind it;
+  far panorama and the hinterland fade toward, so a far range melts into the sky behind it (the panorama is baked, so a
+  battle's relight bakes it again when its photo changed: `horizonPanorama.ts` `stats.photo`);
 - the cloud shade map (`engine/cloudShadeMap.ts`, desktop): the photo's overhead clouds on the cloud base, moving with
   the wind; every lit material and the far country read it.
+A photo's row can set its level, how openly its sun shines, its clear blue (`blue`: lower where the clouds are blue-grey, so
+no star shows through them) and the depth of its clouds' shade.
 A battle loads one photo, under the loading card. The environment bakes run with the photo off
 (`photoSky.without`), so the light of a map did not change with its picture. A photo that fails or is late leaves the clear
 sky, and joins it when it lands. Space maps keep their own skies (Mars, the Moon). A map's `clouds` block
