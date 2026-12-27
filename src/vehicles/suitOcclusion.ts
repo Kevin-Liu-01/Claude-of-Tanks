@@ -43,8 +43,14 @@ export interface SuitOcclusionStats {
 }
 
 type Family = 'hull' | 'turret';
-interface Samples { readonly grid: Map<number, number[]>; readonly box: THREE.Box3 }
-/** A grid cell's key (cells of SUIT_OCCLUSION_RADIUS_M, within +-100 m of the root on each axis). */
+/** The cloth's samples in cells of SUIT_OCCLUSION_RADIUS_M: a dense box of cells from (x0, y0, z0), `nx` by `ny` by `nz`;
+ *  cell c's samples are data[start[c] .. start[c + 1]), x, y, z and weight each. `nx` is 0 where the family has no suit. */
+interface Samples {
+  readonly x0: number; readonly y0: number; readonly z0: number;
+  readonly nx: number; readonly ny: number; readonly nz: number;
+  readonly start: Int32Array; readonly data: Float64Array; readonly box: THREE.Box3;
+}
+/** A voxel's key (within +-25 m of the root on each axis). */
 const cellKey = (ix: number, iy: number, iz: number): number => ((ix + 512) * 1024 + (iy + 512)) * 1024 + (iz + 512);
 
 /** The articulation family a node rides: the turret's (turret, gun, recoil) or the hull's. */
@@ -58,10 +64,24 @@ function isPlainMesh(object: THREE.Object3D): object is THREE.Mesh {
   return mesh.isMesh === true && !mesh.isInstancedMesh && !mesh.isBatchedMesh && !mesh.isSkinnedMesh;
 }
 
-/** The suit's cloth as area-weighted triangle centroids on a hash grid (x, y, z, weight; root frame), per family. */
+/** The samples laid out by cell (load-290: the vertex loop looked up a Map a cell, most of the bake's time); a cell keeps
+ *  its samples in the order given, so a vertex sums them in the same order and to the same bits. */
+function cellSamples(points: readonly (readonly [number, number, number, number])[], box: THREE.Box3): Samples {
+  const cell = SUIT_OCCLUSION_RADIUS_M, at = (v: number): number => Math.floor(v / cell);
+  if (!points.length) return { x0: 0, y0: 0, z0: 0, nx: 0, ny: 0, nz: 0, start: new Int32Array(1), data: new Float64Array(0), box };
+  const x0 = at(box.min.x), y0 = at(box.min.y), z0 = at(box.min.z);
+  const nx = at(box.max.x) - x0 + 1, ny = at(box.max.y) - y0 + 1, nz = at(box.max.z) - z0 + 1;
+  const cellOf = (q: readonly [number, number, number, number]): number => ((at(q[0]) - x0) * ny + at(q[1]) - y0) * nz + at(q[2]) - z0;
+  const start = new Int32Array(nx * ny * nz + 1);
+  for (const q of points) start[cellOf(q) + 1] += 4;
+  for (let c = 1; c < start.length; c++) start[c] += start[c - 1];
+  const next = start.slice(), data = new Float64Array(points.length * 4);
+  for (const q of points) { const c = cellOf(q); data.set(q, next[c]); next[c] += 4; }
+  return { x0, y0, z0, nx, ny, nz, start, data, box };
+}
+
+/** The suit's cloth as area-weighted triangle centroids by cell (x, y, z, weight; root frame), per family. */
 function suitSamples(suits: readonly THREE.Mesh[], toRoot: THREE.Matrix4, turretGroups: ReadonlySet<THREE.Object3D>): Record<Family, Samples> {
-  const cell = SUIT_OCCLUSION_RADIUS_M;
-  const out: Record<Family, Samples> = { hull: { grid: new Map(), box: new THREE.Box3() }, turret: { grid: new Map(), box: new THREE.Box3() } };
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Matrix4(), o = new THREE.Vector3();
   const voxels: Record<Family, Map<number, [number, number, number, number]>> = { hull: new Map(), turret: new Map() };
   for (const mesh of suits) {
@@ -87,18 +107,16 @@ function suitSamples(suits: readonly THREE.Mesh[], toRoot: THREE.Matrix4, turret
       v[0] += x * w; v[1] += y * w; v[2] += z * w; v[3] += w;
     }
   }
-  for (const family of ['hull', 'turret'] as const) {
-    const { grid, box } = out[family];
+  const laid = (family: Family): Samples => {
+    const box = new THREE.Box3(), points: [number, number, number, number][] = [];
     for (const [sx, sy, sz, w] of voxels[family].values()) {
       const x = sx / w, y = sy / w, z = sz / w;
-      const key = cellKey(Math.floor(x / cell), Math.floor(y / cell), Math.floor(z / cell));
-      let list = grid.get(key);
-      if (!list) grid.set(key, list = []);
-      list.push(x, y, z, w);
+      points.push([x, y, z, w]);
       box.expandByPoint(o.set(x, y, z));
     }
-  }
-  return out;
+    return cellSamples(points, box);
+  };
+  return { hull: laid('hull'), turret: laid('turret') };
 }
 
 /**
@@ -148,8 +166,8 @@ export function* bakeSuitOcclusionSteps(root: THREE.Object3D, turretGroups: read
     const geometry = mesh.geometry;
     // a suit's own draws, and a geometry drawn twice, keep zeros
     if (SUIT_MESH.test(mesh.name) || (users.get(geometry) ?? 0) > 1) continue;
-    const { grid, box } = samples[familyOf(mesh, turrets)];
-    if (!grid.size) continue;
+    const { x0: gx, y0: gy, z0: gz, nx, ny, nz, start, data, box } = samples[familyOf(mesh, turrets)];
+    if (!nx) continue;
     // the samples' reach: their bounds grown by the kernel and the reach (a vertex outside it is never shaded)
     const near = box.clone().expandByScalar(R + H);
     const position = geometry.getAttribute('position'), normal = geometry.getAttribute('normal');
@@ -166,22 +184,21 @@ export function* bakeSuitOcclusionSteps(root: THREE.Object3D, turretGroups: read
       n.fromBufferAttribute(normal, i).applyMatrix3(nm).normalize();
       // the cells the reach can touch: the segment out along the normal, a radius round it
       const ex = p.x + n.x * H, ey = p.y + n.y * H, ez = p.z + n.z * H;
-      const x0 = Math.floor((Math.min(p.x, ex) - R) / R), x1 = Math.floor((Math.max(p.x, ex) + R) / R);
-      const y0 = Math.floor((Math.min(p.y, ey) - R) / R), y1 = Math.floor((Math.max(p.y, ey) + R) / R);
-      const z0 = Math.floor((Math.min(p.z, ez) - R) / R), z1 = Math.floor((Math.max(p.z, ez) + R) / R);
+      const x0 = Math.max(0, Math.floor((Math.min(p.x, ex) - R) / R) - gx), x1 = Math.min(nx - 1, Math.floor((Math.max(p.x, ex) + R) / R) - gx);
+      const y0 = Math.max(0, Math.floor((Math.min(p.y, ey) - R) / R) - gy), y1 = Math.min(ny - 1, Math.floor((Math.max(p.y, ey) + R) / R) - gy);
+      const z0 = Math.max(0, Math.floor((Math.min(p.z, ez) - R) / R) - gz), z1 = Math.min(nz - 1, Math.floor((Math.max(p.z, ez) + R) / R) - gz);
       let acc = 0;
       for (let ix = x0; ix <= x1; ix++) for (let iy = y0; iy <= y1; iy++) for (let iz = z0; iz <= z1; iz++) {
-        const list = grid.get(cellKey(ix, iy, iz));
-        if (!list) continue;
-        for (let k = 0; k < list.length; k += 4) {
-          const vx = list[k] - p.x, vy = list[k + 1] - p.y, vz = list[k + 2] - p.z;
+        const c = (ix * ny + iy) * nz + iz;
+        for (let k = start[c], end = start[c + 1]; k < end; k += 4) {
+          const vx = data[k] - p.x, vy = data[k + 1] - p.y, vz = data[k + 2] - p.z;
           const along = vx * n.x + vy * n.y + vz * n.z;
           if (along <= 0.002 || along > H) continue;
           const across = vx * vx + vy * vy + vz * vz - along * along;
           if (across >= R2) continue;
           const q = 1 - across / R2;
           // cloth close over the surface shades it more than cloth at the reach's end
-          acc += list[k + 3] * q * q * (1 - 0.4 * along / H);
+          acc += data[k + 3] * q * q * (1 - 0.4 * along / H);
         }
       }
       if (acc <= 0) continue;
