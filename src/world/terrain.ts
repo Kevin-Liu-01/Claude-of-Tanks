@@ -5661,8 +5661,8 @@ void splatCompute() {
     // Their walls carry no strata: a snow map keeps the per-cliff offset and the beds' wander and no stretch.
     if (uReduxD.y > 1.5) { wallVScale = 1.0; bedSwell = 1.0; }
     float wallV = wp.y + (wallVScale * bedSwell - 1.0) * 7.6394 * sin((wp.y + wallVOff) * 0.13090);
-    gWallUVx.y = -wallV + wallVOff + gBedWob;
-    gWallUVz.y = -wallV + wallVOff + gBedWob;
+    gWallUVx.y = -wallV + wallVOff + gBedWob * 0.3; // (look-288: the scanned beds take a third of the wander, the full one crinkles them)
+    gWallUVz.y = -wallV + wallVOff + gBedWob * 0.3;
     gCliffJ = cliffJ;
   }
   // r5 terrain_environment: TRUE TRIPLANAR for the GROUND layers, decoupled
