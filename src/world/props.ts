@@ -5408,6 +5408,35 @@ function* buildPropsSteps(
     e.list.push(_mat4.clone());
   }
 
+  const fixtureVariants = new Map<string, THREE.MeshStandardMaterial>(), colouredVariants = new Map<string, THREE.MeshStandardMaterial>();
+  /** (props-291) A pool in its family's one layout (propsSurfacePrograms.ts), its material under the structure mask the
+   *  buckets of its program wear: a canvas, a hessian or a pillbox's concrete has no bucket, and was a program of its own.
+   *  A pool carries no structure tag (it reads 0: standing), and the empty bucket name asks for the patch and no more. */
+  function alignPool(mesh: THREE.InstancedMesh): void {
+    const kind = (mesh.material as THREE.Material).userData.propsKind as string;
+    const shared = wearsSharedProgram(kind) && (mats[kind] === mesh.material || fixtureVariants.get(kind) === mesh.material);
+    if (shared && whitenPool(mesh.geometry, mesh.material as THREE.MeshStandardMaterial)) {
+      let variant = colouredVariants.get(kind);
+      if (!variant) { colouredVariants.set(kind, variant = surfaceVariantOf(kind)); variant.vertexColors = true; }
+      mesh.material = variant;
+    }
+    alignPoolLayout(mesh);
+    const material = mesh.material as THREE.Material;
+    if (!shared || structureMaterials.some((entry) => entry.material === material)) return;
+    structureMaterials.push({ material, bucket: '', role: 'surface', mesh, batched: false });
+  }
+  /** (props-291) A pool with authored lamps takes a copy of its family's material for them: the emission hook on the shared
+   *  one made a lit program of every bucket and pool that wears it. */
+  function prepareWorldStructureNightFixture(mesh: THREE.InstancedMesh, intact: boolean): void {
+    const kind = (mesh.material as THREE.Material).userData.propsKind as string | undefined;
+    if (intact && kind !== undefined && mats[kind] === mesh.material && hasAuthoredEmission(mesh.geometry)) {
+      let variant = fixtureVariants.get(kind);
+      if (!variant) fixtureVariants.set(kind, variant = surfaceVariantOf(kind));
+      mesh.material = variant;
+    }
+    prepareStructureNightFixture(mesh, intact);
+  }
+
   // (facades lane, round 6) the sun a regional kit's roofs weather by: their slopes turned from it grow the moss
   // (maps/regional/weather.ts). Outside the placement stage the receipts reduce: they mirror it in their own scope
   // (roadBuildingFrontage, orchardBathhouse, regionalArchitecture)
@@ -5442,34 +5471,6 @@ function* buildPropsSteps(
   const structureDamage = new Map<number, WorldStructureDamage>();
   const structureSpans = new Map<number, StructureSpan[]>();
   const structureMaterials: StructureMaterialEntry[] = [];
-  const fixtureVariants = new Map<string, THREE.MeshStandardMaterial>(), colouredVariants = new Map<string, THREE.MeshStandardMaterial>();
-  /** (props-291) A pool in its family's one layout (propsSurfacePrograms.ts), its material under the structure mask the
-   *  buckets of its program wear: a canvas, a hessian or a pillbox's concrete has no bucket, and was a program of its own.
-   *  A pool carries no structure tag (it reads 0: standing), and the empty bucket name asks for the patch and no more. */
-  function alignPool(mesh: THREE.InstancedMesh): void {
-    const kind = (mesh.material as THREE.Material).userData.propsKind as string;
-    const shared = wearsSharedProgram(kind) && (mats[kind] === mesh.material || fixtureVariants.get(kind) === mesh.material);
-    if (shared && whitenPool(mesh.geometry, mesh.material as THREE.MeshStandardMaterial)) {
-      let variant = colouredVariants.get(kind);
-      if (!variant) { colouredVariants.set(kind, variant = surfaceVariantOf(kind)); variant.vertexColors = true; }
-      mesh.material = variant;
-    }
-    alignPoolLayout(mesh);
-    const material = mesh.material as THREE.Material;
-    if (!shared || structureMaterials.some((entry) => entry.material === material)) return;
-    structureMaterials.push({ material, bucket: '', role: 'surface', mesh, batched: false });
-  }
-  /** (props-291) A pool with authored lamps takes a copy of its family's material for them: the emission hook on the shared
-   *  one made a lit program of every bucket and pool that wears it. */
-  function prepareWorldStructureNightFixture(mesh: THREE.InstancedMesh, intact: boolean): void {
-    const kind = (mesh.material as THREE.Material).userData.propsKind as string | undefined;
-    if (intact && kind !== undefined && mats[kind] === mesh.material && hasAuthoredEmission(mesh.geometry)) {
-      let variant = fixtureVariants.get(kind);
-      if (!variant) fixtureVariants.set(kind, variant = surfaceVariantOf(kind));
-      mesh.material = variant;
-    }
-    prepareStructureNightFixture(mesh, intact);
-  }
   /** One depth material per bucket that casts a structure's shadow (its map and side follow the bucket's material). */
   const structureDepthMaterials = new Map<string, THREE.MeshDepthMaterial>();
   const structureDepthMaterial = (key: string): THREE.MeshDepthMaterial => {
