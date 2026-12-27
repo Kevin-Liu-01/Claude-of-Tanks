@@ -99,8 +99,9 @@ function setFiles(set: TieredTextureSet): SetFiles {
 }
 
 const SETS = {
-  // (look-288) thin turf with twigs, dead grass and bare patches, and stony earth: graded to the linear means of the
-  // lawn and the stubble soil they replaced (about 0.158 / 0.163 / 0.070 and 0.300 / 0.218 / 0.143), so the rows' tints hold
+  // (look-288) thin turf with twigs, dead grass and bare patches, and stony earth: graded near the linear means of the
+  // lawn and the stubble soil they replaced (about 0.136 / 0.170 / 0.062 and 0.296 / 0.220 / 0.139); the turf's own
+  // occlusion is far deeper than the lawn's, which SET_GAIN gives back
   grass: tiered('forrest_ground_01'),
   dryGrass: tiered('withered_grass'),
   dirt: tiered('forest_ground_04'),
@@ -146,8 +147,8 @@ const TERRAIN_PLAN = {
     // Verdant fields ~20 % brighter and yellower than the 1049e4e meadow
     // (field pixels 124 vs 101); a cool, slightly darker tint returns the
     // deeper green the reference carried under the same sky.
-    // (look-288) a quarter greyed: turf is olive between its blades, and the photographed tufts stand on it
-    G: { set: 'grass', desat: 0.28, tint: [0.92, 0.90, 0.78], roughMul: 1.25 },
+    // (tex-289) a step greener than the lawn's 0.86/0.91/0.80: the soil round it is no longer black, so the sward carries the green
+    G: { set: 'grass', tint: [0.81, 0.94, 0.72], roughMul: 1.25 },
     // ground lane (wave 79: "the soil is mostly pale and sandy, where these places call for black chernozem
     // (Prokhorovka)"): the dirt photo's orange-tan (linear mean 0.22 / 0.14 / 0.07) half greyed and darkened to the
     // black earth's dark brown (~0.084 / 0.057 / 0.042, luminance ~0.06; the plough's 0.03–0.06 under it; hold 27: at
@@ -252,7 +253,7 @@ const TERRAIN_PLAN = {
   railyard: {
     // brownfield: trodden grey-green verge grass, ash/cinder dirt, and the
     // R layer doubles as CONCRETE hardstand + road paving (uRoadTex)
-    G: { set: 'grass', tint: [0.80, 0.78, 0.66], roughMul: 1.3 }, // r3: duller — read as mowed lawn
+    G: { set: 'grass', tint: [0.785, 0.79, 0.65], roughMul: 1.3 }, // r3: duller — read as mowed lawn
     // ground lane (2026-10-03, wave 8: the yard floor between the tracks "a flat uniform brown plane"): cinder — the
     // dirt photo's brown half taken out, a grey a shade darker
     D: { set: 'dirt', tint: [0.80, 0.79, 0.77], desat: 0.5, roughMul: 1.35 },
@@ -265,7 +266,7 @@ const TERRAIN_PLAN = {
   // shipped WITHOUT a row or a splat.sourcedPalette and did exactly that for
   // a year — see their rows at the end of this table.
   frontier: {
-    G: { set: 'grass', tint: [0.96, 0.94, 0.76], roughMul: 1.28 },
+    G: { set: 'grass', tint: [0.91, 0.97, 0.72], roughMul: 1.28 },
     // ground lane (wave 79: "… brown loam (Hesse)"): the dirt photo greyed a third and darkened to a mid brown loam
     // (~0.13 / 0.095 / 0.066, luminance ~0.10), not the pale orange sand it read as
     D: { set: 'dirt', desat: 0.45, tint: [0.88, 0.87, 0.84], roughMul: 1.3 },
@@ -277,7 +278,7 @@ const TERRAIN_PLAN = {
   // grey sand where the ground is worn, a track or a cut (the sand set greyed toward 0.52/0.48/0.40), and the creek
   // banks' red-brown clay on the steep ground
   longleaf: {
-    G: { set: 'grass', desat: 0.35, tint: [0.82, 0.80, 0.62], roughMul: 1.28 },
+    G: { set: 'grass', desat: 0.32, tint: [0.80, 0.82, 0.61], roughMul: 1.28 },
     // (cap11's frames: the pale sand set turned the clearcut into white dunes and the lookout's track into a beach) the
     // worn ground is the flatwoods' own floor — the dirt set's twigs and straw for the pine litter and the cutover's
     // slash, greyed and darkened toward the grey sandy loam (≈ 0.24/0.20/0.15)
@@ -285,14 +286,14 @@ const TERRAIN_PLAN = {
     R: { set: 'dirt', desat: 0.3, tint: [0.62, 0.50, 0.40], roughMul: 1.3 }, M: null,
   },
   fjord: {
-    G: { set: 'grass', tint: [1.02, 1.10, 0.92], roughMul: 1.28 },
+    G: { set: 'grass', tint: [0.76, 0.86, 0.74], roughMul: 1.28 },
     D: { set: 'dirt', tint: [0.88, 0.88, 0.81], roughMul: 1.35 },
     // round 45 (2026-09-23, AAA check 15): the 1.12–1.22 brightening tint made the corner cliffs read as plaster beside
     // turf (display luma 100 at sat 0.21 next to sky 98); fjord gneiss is a dark blue-grey — tint below 1, blue-leaning.
     R: { set: 'rock', tint: [0.60, 0.66, 0.74], roughMul: 1.15 }, M: null,
   },
   delta: {
-    G: { set: 'grass', tint: [0.80, 1.02, 0.62], roughMul: 1.22 },
+    G: { set: 'grass', tint: [0.69, 0.95, 0.60], roughMul: 1.22 },
     D: { set: 'dirt', tint: [0.88, 0.77, 0.56], roughMul: 1.28 },
     R: { set: 'rock', tint: [0.80, 0.86, 0.76], roughMul: 1.18 }, M: null,
   },
@@ -311,7 +312,7 @@ const TERRAIN_PLAN = {
     R: { set: 'rock', desat: 0.4, tint: [1.10, 0.80, 0.64], roughMul: 1.25 }, M: null,
   },
   monsoon: {
-    G: { set: 'grass', tint: [0.74, 0.86, 0.62], roughMul: 1.22 },
+    G: { set: 'grass', tint: [0.58, 0.82, 0.58], roughMul: 1.22 },
     D: { set: 'dirt', tint: [0.88, 0.82, 0.71], roughMul: 1.3 },
     // Exposed washed-out banks need granular earth rather than the rock photo's
     // directional veins, which comb into long streaks on these cut slopes.
@@ -338,7 +339,7 @@ const TERRAIN_PLAN = {
     // (Caldera round 4, the map-revival lane, 2026-10-10; gauntlet wave 359: "an oversaturated lawn-green slab ... a golf
     // course rather than Aso's tawny susuki pasture", "the cone ... a bald lime-green mound") the grass a tawny summer
     // green — the susuki's straw through the green, a fifth of the photo's saturation out (was 0.86 / 0.88 / 0.66)
-    G: { set: 'grass', tint: [0.84, 0.95, 0.62], roughMul: 1.25 },
+    G: { set: 'grass', tint: [0.86, 0.87, 0.62], roughMul: 1.25 },
     D: { set: 'dirt', desat: 0.5, tint: [0.80, 0.76, 0.71], roughMul: 1.3 },
     // (Caldera round 2, item 5, wave 114: the Black Shelves "need a dark, rough, blocky material, not grey"): the rock
     // set's fractured blocks — the lava flows' whole surface and the steep rock — near-black basalt, a breath warm,
@@ -349,7 +350,7 @@ const TERRAIN_PLAN = {
     R: { set: 'rock', desat: 0.6, tint: [0.52, 0.50, 0.46], lift: 0.025, roughMul: 1.3 }, M: null,
   },
   foundry: {
-    G: { set: 'grass', tint: [0.66, 0.65, 0.56], roughMul: 1.32 },
+    G: { set: 'grass', tint: [0.65, 0.66, 0.55], roughMul: 1.32 },
     D: { set: 'dirt', tint: [0.80, 0.79, 0.75], roughMul: 1.38 },
     R: { set: 'cobble', tint: [0.76, 0.77, 0.76], roughMul: 1.52 }, M: null,
   },
@@ -407,7 +408,7 @@ const TERRAIN_PLAN = {
   blackglass: {
     // (look-288) Suzhou Creek on the Yangtze delta: humid green turf and grey-brown river silt. The rows were still the
     // volcanic-glass district's this map once was, and its ground read black
-    G: { set: 'grass', tint: [0.94, 1.00, 0.84], desat: 0.15, lift: 0.05, roughMul: 1.32 },
+    G: { set: 'grass', tint: [0.62, 0.65, 0.70], desat: 0.15, lift: 0.05, roughMul: 1.32 },
     D: { set: 'dirt', tint: [0.94, 0.90, 0.82], desat: 0.30, lift: 0.05, roughMul: 1.38 },
     R: { set: 'rock', tint: [0.86, 0.88, 0.88], desat: 0.2, lift: 0.05, roughMul: 1.2 }, M: null,
   },
@@ -427,11 +428,20 @@ export interface SourcedTerrainSettings {
  * look-288: how far a set's photo is greyed where its row says nothing. The dirt was shot orange (linear 0.22 / 0.14 /
  * 0.07) and the sand yellow; under the field's contrast every road and plough of a row without its own figure read red.
  */
-const SET_DESAT: Partial<Record<keyof typeof SETS, number>> = { dirt: 0.45, sand: 0.22, grass: 0.22, dryGrass: 0.18 };
+const SET_DESAT: Partial<Record<keyof typeof SETS, number>> = { dirt: 0.45, sand: 0.22, grass: 0.06, dryGrass: 0.18 };
 
-/** The plan entry's tint under the map's per-layer multiplier (null = the untinted source). */
-function plannedLayerTint(entry: Pick<TerrainPlanOptions, 'tint'>, multiplier: Tint | undefined): Tint | null {
-  const base = entry.tint || null;
+/**
+ * tex-289: the level a set's photo gets back over its rows' tints. The composer multiplies a photo by its occlusion, and
+ * the scanned turf's averages 0.48 where the lawn it replaced had 0.81: composed, every sward stood at two fifths of its
+ * old level, the soil's brown and grey carried the ground from afar, and the crops, which scale with the sward, darkened
+ * with it. With this gain a row's tint draws what it drew over the lawn, its blue a tenth higher.
+ */
+const SET_GAIN: Partial<Record<keyof typeof SETS, Tint>> = { grass: [1.52, 1.55, 1.20] };
+
+/** The plan entry's tint under its set's gain and the map's per-layer multiplier (null = the untinted source). */
+function plannedLayerTint(entry: Pick<TerrainPlanOptions, 'set' | 'tint'>, multiplier: Tint | undefined): Tint | null {
+  const gain = SET_GAIN[entry.set], own = entry.tint || null;
+  const base: Tint | null = gain ? (own ? [own[0] * gain[0], own[1] * gain[1], own[2] * gain[2]] : gain) : own;
   if (!multiplier) return base;
   return base ? [base[0] * multiplier[0], base[1] * multiplier[1], base[2] * multiplier[2]] : multiplier;
 }

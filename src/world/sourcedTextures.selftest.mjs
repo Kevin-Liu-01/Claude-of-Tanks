@@ -294,8 +294,9 @@ await applySourcedTerrain('caldera', volcanicLayers);
 // set, the lava's near-black basalt lifted 0.015 off black: the lift path still runs through the R layer)
 const volcanicPixels = {
   // (2026-10-11, Caldera round 4/5, wave 412 PASS: the grass set tinted the tawny susuki green, 62c452fbc)
-  // (look-288, after the side-by-side: the fields green again, tint 0.84/0.95/0.62, no desat) was [38, 50, 47, 125, 21, 11, 6, 100, 216, 117, 59, 255, 2, 2, 2, 25]
-  G: [36, 54, 49, 125, 19, 12, 6, 100, 198, 126, 62, 255, 1, 2, 2, 25],
+  // (tex-289: tint 0.86/0.87/0.62 under the scanned turf's gain, SET_GAIN, which gives back what its deep occlusion takes:
+  // seen from above the fields had gone brown) was [36, 54, 49, 125, 19, 12, 6, 100, 198, 126, 62, 255, 1, 2, 2, 25]
+  G: [52, 79, 59, 125, 32, 17, 6, 100, 255, 175, 57, 255, 2, 3, 2, 25],
   // (look-288: the Andosol greyed a tenth more and lifted, tint 0.60/0.57/0.54, desat 0.5; was 0.42/0.40/0.38, 0.4: a black
   // that took the field's contrast to nothing) was [19, 23, 27, 130, 9, 6, 4, 104, 90, 57, 41, 255, 1, 1, 1, 26]
   // (look-288, the soil rows' floor: tint 0.80/0.76/0.71) was [28, 33, 37, 130, 12, 8, 6, 104, 123, 83, 64, 255, 1, 1, 1, 26]

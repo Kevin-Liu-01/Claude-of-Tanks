@@ -242,7 +242,8 @@ export default {
     // (Caldera round 2: Kusasenri's grazed sward, a muted summer green going to straw at the tips — the ground lane's
     // wave-62 straw was Las Cañadas's)
     grassTexTone: (h: number, s: number, l: number) => [0.2, clamp01(s * 0.55), clamp01(l * 0.82 + 0.04)],
-    tuftTone: (h: number, s: number, l: number) => [0.20, 0.26, clamp01(l * 0.86 + 0.08)],
+    // (tex-289) lighter (was 0.26, l * 0.86 + 0.08): over the green paddies the photographed tufts stood as dark spots
+    tuftTone: (h: number, s: number, l: number) => [0.20, 0.38, clamp01(l * 1.24 + 0.16)],
   },
   props: {
     // (landmarks-271, 2026-11-06; the owner: "new special buildings like the way our airport map has hangars and our

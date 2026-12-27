@@ -6599,7 +6599,7 @@ void splatCompute() {
         // (round 8, the critics on the phone's row crop: "blue-green and yellow-green blotches like camo", "a cold, washed-out
         // blue-grey" at range) the shade's hue a breath cooler than the lit leaves, not blue, and the canopy's tone at range
         // the local sward's (round 6 took a calibrated one there for a streak that was a pasture's, not this field's)
-        vec3 leaf = vec3(0.740, 1.080, 0.460) * baseL * bright * lightR
+        vec3 leaf = vec3(0.620, 1.130, 0.435) * baseL * bright * lightR
           * mix(vec3(0.97, 0.99, 1.03), vec3(1.03, 1.01, 0.96), smoothstep(0.60, 1.10, lightR));
         cropCol = mix(leaf, soilF * 0.62, soilW);
         if (nrmOn) {
@@ -6618,14 +6618,14 @@ void splatCompute() {
         // roughness stage, gPaddyWater), so the clouds it mirrors blur into the sky's tone instead of glittering
         float seedRow = smoothstep(0.35, 0.75, 0.5 + 0.5 * sin(across * 20.94)) * tileVis(0.3);
         cropCol = mix(vec3(0.050, 0.050, 0.036), vec3(0.070, 0.105, 0.040), 0.45 + 0.20 * jit);
-        cropCol = mix(cropCol, vec3(1.750, 2.300, 0.850) * baseL * bright * 0.7, seedRow * 0.55);
+        cropCol = mix(cropCol, vec3(1.270, 2.560, 0.520) * baseL * bright * 0.7, seedRow * 0.55);
         // (cap9's look: from the establishing height the sheet still mirrored the cumulus as a mottle of blue-white —
         // the young rice covers about a third of a planted paddy's water seen across it, so past the rows' fade the haze
         // takes that share of the sheet)
         water = (1.0 - seedRow * 0.5) * mix(0.68, 1.0, tileVis(0.3));
-        cropCol = mix(cropCol, vec3(1.750, 2.300, 0.850) * baseL * bright * 0.55, 0.3 * (1.0 - tileVis(0.3)));
+        cropCol = mix(cropCol, vec3(1.270, 2.560, 0.520) * baseL * bright * 0.55, 0.3 * (1.0 - tileVis(0.3)));
       } else if (crop < 9.5) {
-        cropCol = vec3(1.750, 2.300, 0.850) * baseL * bright; // growing rice: one even yellow-green (look-288: 1.333, 3.067, 0.600 read as a lit screen)
+        cropCol = vec3(1.270, 2.560, 0.520) * baseL * bright; // growing rice: one even green (look-288: 1.333, 3.067, 0.600 read as a lit screen; tex-289: 1.750, 2.300, 0.850 as brown from above)
         rows = sin(across * 20.94) * 0.05 * tileVis(0.3);
       } else if (crop < 10.5) {
         cropCol = vec3(3.467, 2.933, 1.133) * baseL * bright; // ripe rice: gold-green

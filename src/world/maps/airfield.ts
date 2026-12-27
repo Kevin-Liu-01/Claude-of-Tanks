@@ -251,7 +251,7 @@ export default {
   },
   splat: { sourcedPalette: 'railyard', pavedRoads: true,
     // (look-288) a mown airfield's turf, not the yard's trodden verge: the tufts stood as islands on brown soil
-    sourcedTint: { G: [1.04, 1.32, 0.92] },
+    sourcedTint: { G: [1.02, 1.04, 0.96] },
     // (2026-10-05, the map-revival lane; gauntlet wave 113: "bare-soil patches tinted pink-mauve instead of sandy tan")
     // the valleys' bog floors in a peaty tan over the Polissia's sand
     mudTone: (_h: number, s: number, l: number) => [0.11, Math.min(1, s * 0.6), Math.min(1, l * 1.3)], roadTexMix: 0.12, townWear: 0.8, fieldPatch: 1, midRelief: 0.55, tintA: [0.94, 1.00, 0.76], tintB: [0.67, 0.76, 0.60], tintC: [1.06, 1.08, 0.86], roadTint: [0.55, 0.56, 0.54],

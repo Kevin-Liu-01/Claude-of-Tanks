@@ -123,8 +123,7 @@ export default {
     // ground"): a Nordland meadow in early summer — the fjord row's own grass, a shade brighter and toward green-yellow
     // (under round 2's warm macro tints the sward's albedo ~0.096/0.141/0.018 linear; the PR head's ~0.075/0.119/0.022).
     // (pair15: a blue lift, 1.0/0.92/1.5, read grey-blue in the street's light — the sky's fill already carries the blue)
-    // (look-288) the scanned turf carries its own dead grass: greener under it
-    sourcedTint: { G: [1.12, 1.42, 0.95] },
+    sourcedTint: { G: [1.15, 1.22, 0.95] },
     // the dirt on the tracks and the yards only: the noise-worn field patches grazed turf (was the default 0.84)
     wornDirtStrength: 0.35,
     // the gneiss breaks the sod in places: the outcrop patches take rock from ~15 degrees (the knolls' and roches
