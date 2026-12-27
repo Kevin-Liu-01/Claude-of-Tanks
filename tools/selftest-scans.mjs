@@ -130,6 +130,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/ui/pointers/pointerFollowView.selftest.mjs': lists('src/**/*.ts'),
   'src/ui/icons.selftest.mjs': lists('public/icons/*_angle.webp', 'public/icons/thumbs/*_angle.webp'),
   'src/ui/mapBackdrop.selftest.mjs': lists('public/maps/cards/*.webp'),
+  // ground-290: every source, for a write to a uniform the ground's program folds into a constant
+  'src/world/terrainSplatFold.selftest.mjs': lists('src/**/*.ts'),
   'src/world/mapPhotoSkies.selftest.mjs': lists('public/textures/sky/*.webp', 'public/textures/sky/half/*.webp'),
   'src/ui/mapLqip.selftest.mjs': lists('src/**/*.{ts,mts,js,mjs}'),
   // 228p: mediaLibrary.ts's static CSS import was a red no import-closure selection could find

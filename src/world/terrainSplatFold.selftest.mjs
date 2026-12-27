@@ -7,6 +7,7 @@ import { readFileSync, globSync } from 'node:fs';
 import * as THREE from 'three';
 import { terrainSourceText } from './terrainSourceText.mjs';
 import { SPLAT_FOLD_UNIFORMS, SPLAT_LIVE_UNIFORMS, foldSplatUniforms, glslFloat, splatFoldEnabled, splatFoldLiteral, splatFoldNames, splatFoldSignature } from './terrainSplatFold.ts';
+import { perMapSplatProgram } from './terrainSplatProgram.ts';
 
 const terrain = terrainSourceText();
 const landUse = readFileSync(new URL('./landUse.ts', import.meta.url), 'utf8');
@@ -96,5 +97,29 @@ globalThis.__COT_SPLAT_FOLD = false;
 assert.equal(splatFoldEnabled(), false, 'a lab tool can keep the uniforms live');
 delete globalThis.__COT_SPLAT_FOLD;
 assert.equal(splatFoldEnabled(), true);
+
+// 7. The wiring: the key reads the values without compiling and leaves the material's own handles alone; a compile
+//    assigns, writes, folds and prunes; with the switch off it is the written source under the plain key.
+const wired = (sea) => {
+  const mat = new THREE.MeshStandardMaterial();
+  mat.userData.splatUniforms = 'mine';
+  const program = perMapSplatProgram(mat, { formation: {} }, (shader) => {
+    mat.userData.splatUniforms = shader.uniforms; mat.userData.sunDirUniform = {};
+    shader.uniforms.uSea = { value: sea }; shader.uniforms.uGroundTime = { value: 7 };
+  });
+  assert.deepEqual(mat.userData, { splatUniforms: 'mine' });
+  const shader = { uniforms: {}, fragmentShader: '' };
+  program.compiled((s) => { s.fragmentShader = 'uniform float uSea, uGroundTime;\nvoid main() {\n  if (uSea > 0.5) { discard; }\n}'; })(shader);
+  assert.equal(mat.userData.splatUniforms, shader.uniforms);
+  return { key: program.key(), source: shader.fragmentShader };
+};
+const land = wired(0), sea = wired(1);
+assert.equal(land.key, wired(0).key);
+assert.notEqual(land.key, sea.key);
+assert.ok(land.source.includes('const float uSea = 0.0;') && land.source.includes('uniform float uGroundTime;') && !land.source.includes('discard'));
+assert.ok(sea.source.includes('discard'));
+globalThis.__COT_SPLAT_FOLD = false;
+assert.deepEqual([wired(0).key, wired(0).source.includes('const')], ['', false]);
+delete globalThis.__COT_SPLAT_FOLD;
 
 console.log(`terrainSplatFold.selftest: ${SPLAT_FOLD_UNIFORMS.length} map-constant uniforms fold to exact constants; code untouched; key follows values`);
