@@ -17,7 +17,7 @@
 // turning and parked — cache on and off in A B B A segments.
 //
 //   node tools/shadow-cache-truth.mjs --root=<tree with dist/> --maps=verdant,monsoon [--out=<dir>] [--port=5395]
-//        [--session-mutex=<dir>] [--query=<page query>] [--gate] [--temporal] [--flicker-frames=90] [--no-flicker]
+//        [--session-mutex=<dir>] [--query=<page query>] [--tier=desktop|mobile] [--gate] [--temporal] [--flicker-frames=90] [--no-flicker]
 //
 // --gate exits 1 when any scenario differs by more than the A/A floor (+ --tolerance px). Writes <out>/result.json
 // and, for every scenario with a difference, a diff PNG (red: darker with the cache, green: darker without).
@@ -35,7 +35,7 @@ import { heldRunExitCode } from './held-items.mjs';
 
 export function parseArgs(argv) {
   const o = { root: null, maps: ['verdant'], out: path.resolve('.qa-dev', 'reports', 'shadow-cache-truth'), port: 5395,
-    sessionMutex: null, query: '', gate: false, tolerance: 0, viewport: [1600, 900], spec: 't90m', sides: [6, 7],
+    sessionMutex: null, query: '', tier: 'desktop', gate: false, tolerance: 0, viewport: [1600, 900], spec: 't90m', sides: [6, 7],
     temporal: false, flickerFrames: 90, flicker: true };
   for (const arg of argv) {
     const m = /^--([a-z-]+)(?:=(.*))?$/.exec(arg);
@@ -47,6 +47,7 @@ export function parseArgs(argv) {
     else if (k === 'port') o.port = Number(v);
     else if (k === 'session-mutex') o.sessionMutex = path.resolve(v);
     else if (k === 'query') o.query = v ?? '';
+    else if (k === 'tier' && (v === 'desktop' || v === 'mobile')) o.tier = v;
     else if (k === 'gate') o.gate = true;
     else if (k === 'tolerance') o.tolerance = Number(v);
     else if (k === 'sides') o.sides = v.split('x').map(Number);
@@ -391,7 +392,7 @@ async function probeMap(browser, options, mapId, log) {
   try {
     await page.setViewport({ width: options.viewport[0], height: options.viewport[1], deviceScaleFactor: 1 });
     await page.evaluateOnNewDocument(installObservers, { preset: 'high', allies: options.sides[0], enemies: options.sides[1] });
-    await page.goto(`http://127.0.0.1:${options.port}/?nosplash=1&tier=desktop${options.query ? `&${options.query}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+    await page.goto(`http://127.0.0.1:${options.port}/?nosplash=1&tier=${options.tier}${options.query ? `&${options.query}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
     await waitForBootLoaded(page, { timeout: 300000 });
     const catalog = await page.evaluate(() => window.__DEBUG.game.allTanks.map((e) => e.specId));
     const opponents = pinnedOpponents(catalog, options.spec, options.sides[0] + options.sides[1]);

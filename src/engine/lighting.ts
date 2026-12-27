@@ -912,13 +912,14 @@ export function createLighting(
   // 2026-10-02 (the frame-budget lane, P20): each desktop cascade keeps its static casters' depth and redraws only the
   // dynamic ones while its snapped pose and the static content hold (shadowStaticCache.ts). The module loads with the
   // first battle world (a frozen world root in the scene), outside the boot graph; until it arrives, and if it never
-  // does, every cascade renders the ordinary way. Phones keep the plain render: the copies would cost them memory.
+  // does, every cascade renders the ordinary way. (2026-12-27, phone-290) Phones take it too: their three cascades redrew
+  // 1.3-3.5 M shadow triangles every frame, and one set of copies at their map sizes is 9 MB (20 on mobile-high).
   let staticShadowCache: ShadowStaticCache | null = null;
   // 2026-10-13 (the perf stream, block 17): held cascade poses on every tier but Ultra. GPU-bound at Ultra's 4096 maps the
   // cache's full-map depth copies cost about 1 ms of presented frame over re-rendering the casters (the CPU-bound tiers
   // gain 1.5-3 ms), so Ultra keeps re-centring every cascade until a dirty-rect reuse makes the copies small
   let poseHoldTier = preset !== PRESETS.ultra;
-  let staticShadowCacheRequested = mobileTier;
+  let staticShadowCacheRequested = false;
   // (2026-11-02 audit R6, round 2 U35) under the one lazy-chunk policy (lazy/lazyChunk.ts): a failure was the ordinary
   // render for the session; now update lifts the latch once a frame while the chunk is failed, and the next frame that
   // sees the frozen world root asks (at once after one failure, then past the backoff; the same handled promise until then)

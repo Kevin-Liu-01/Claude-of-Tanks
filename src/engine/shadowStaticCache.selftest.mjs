@@ -499,8 +499,8 @@ const copies = (log) => log.filter((e) => e.kind === 'copy').map((e) => `${e.fro
   assert.match(lighting, /evaluateCasterProfiles\(false\);\s*if \(!staticShadowCacheRequested && scene\.children\.some\(isFrozenWorldRoot\)\) requestStaticShadowCache\(\);\s*\/\/ last:[^\n]*\n\s*staticShadowCache\?\.beginFrame\(/,
     'the cache hashes the static content after this frame\'s caster profiles');
   assert.match(lighting, /consumeDormantOrPrimedFrame\(force\)\) \{ staticShadowCache\?\.disarm\(\); return; \}/);
-  // the module loads with the first battle world, outside the boot entry (tools/bundle-budget.mjs); phones never ask
-  assert.match(lighting, /let staticShadowCacheRequested = mobileTier;/, 'phones keep the plain render');
+  // the module loads with the first battle world, outside the boot entry (tools/bundle-budget.mjs), on every tier
+  assert.match(lighting, /let staticShadowCacheRequested = false;/, 'every tier asks, the phones too (phone-290)');
   assert.match(lighting, /import\('\.\/shadowStaticCache\.ts'\)\.then\(\(module\) => \{\s*staticShadowCache = module\.createShadowStaticCache\(\);\s*setShadowCascadeCache\(staticShadowCache\);/);
   assert.doesNotMatch(lighting, /^import \{[^}]*\} from '\.\/shadowStaticCache\.ts';/m, 'no static import pulls the cache into the entry');
   assert.match(lighting, /const isFrozenWorldRoot = \(object: THREE\.Object3D\): boolean => object\.userData\.matrixTraversalFrozen === true;/,

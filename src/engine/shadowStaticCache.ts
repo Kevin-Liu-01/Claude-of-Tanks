@@ -31,7 +31,7 @@
  * The cache is armed per frame by `lighting.update()` (`beginFrame`) and each cascade is consumed once: a second
  * render in the same frame, the deployment warm, the covered shadow prime, a forced lighting update (every cascade
  * redrawn, so the copies are stale: a shot-mode page forces every frame) and every path that does not run the
- * lighting update renders the ordinary way. Off: the phones (memory), `__SHADOW_DEBUG.noStaticCache`, no
+ * lighting update renders the ordinary way. Off: `__SHADOW_DEBUG.noStaticCache`, no
  * frozen world root in the scene, a failed blit (fails open for the session).
  *
  * Every lighting update leaves a record (2026-10-08, `frameRecord`, read through lighting's `staticCacheFrame`): per
@@ -133,7 +133,7 @@ export function stepCasterMotion(record: CasterMotionRecord, sig: number): 'none
  * lattice the map spans differs, and every sampled point stays inside it. A slice that does not fit even re-centred
  * (a steep look down the far cascade) takes the re-centred pose. The sun moving, a texel change (a box regrid, a map
  * resize) or a desired pose outside the hold re-centres. It lives in this chunk (out of the game entry) and runs while
- * the cache is loaded: desktop battle worlds, where a held pose lets the cache copy its static depth and draw the
+ * the cache is loaded: battle worlds, where a held pose lets the cache copy its static depth and draw the
  * moving casters alone; __SHADOW_DEBUG.noPoseHold switches it off.
  */
 const POSE_HOLD_MARGIN_TEXELS = 4;

@@ -732,6 +732,11 @@ of the 4050 — and would need 2.1–2.9 ms here.
   segments of one mode do; parked, the cascades reused 258–315 of 315 renders, the blips stayed level or fell
   (Verdant 1.7 / 1.2 against 2.9 / 1.5, Monsoon 66 / 53 against 96 / 139) and the presented rate rose from 39 / 40
   to 47 / 49 fps on Verdant and from 38 / 35 to 48 / 51 fps on Monsoon on this shared machine.
+- The phones take the same cache since 2026-12-27 (phone-290). One set of copies is 9.5 MB at the Balanced phone sizes.
+  Phone settings on an M5 Max, 14v14, cache off then on, camera still: Verdant 7.26 to 4.59 M triangles and 6.09 to 5.70
+  ms a frame, Ruinspires 6.25 to 2.79 M and 5.60 to 4.99 ms, Desert 3.86 to 2.57 M and 5.85 to 5.48 ms; a moving, turning
+  camera saves the same triangles and 5 to 9 % of the frame. `shadow-cache-truth.mjs --tier=mobile` on the three maps: 0
+  pixels differ over 230 comparisons. No real phone is timed yet.
 - The governor (`src/engine/post.ts`, `adaptiveQualityPolicy.ts`, `gpuFrameTimer.ts`): High may now lower its
   raster on a native-density display (device pixel ratio below 1.75) down to `nativeDynMin` 0.67 per axis, FSR1's
   quality ratio, reconstructed by EASU + RCAS to the native canvas (retina keeps 0.9). Every fourth frame's GPU time
