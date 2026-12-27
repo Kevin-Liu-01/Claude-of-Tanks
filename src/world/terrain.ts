@@ -5661,8 +5661,8 @@ void splatCompute() {
     // Their walls carry no strata: a snow map keeps the per-cliff offset and the beds' wander and no stretch.
     if (uReduxD.y > 1.5) { wallVScale = 1.0; bedSwell = 1.0; }
     float wallV = wp.y + (wallVScale * bedSwell - 1.0) * 7.6394 * sin((wp.y + wallVOff) * 0.13090);
-    gWallUVx.y = -wallV + wallVOff + gBedWob * 0.3; // (look-288: the scanned beds take a third of the wander; the law itself also shapes the rock domes)
-    gWallUVz.y = -wallV + wallVOff + gBedWob * 0.3;
+    gWallUVx.y = -wallV + wallVOff + gBedWob;
+    gWallUVz.y = -wallV + wallVOff + gBedWob;
     gCliffJ = cliffJ;
   }
   // r5 terrain_environment: TRUE TRIPLANAR for the GROUND layers, decoupled
@@ -8729,8 +8729,7 @@ function* createSplatMaterialSteps(
     shader.uniforms.uRoadPuddle = { value: S.roadPuddles ?? 1 }; // ground lane: the ruts' puddles and their mud (1 = every vegetated map's today)
     shader.uniforms.uDetailGain = { value: S.detailNormal ?? 1 }; // the map-revival lane: the detail normal's strength (1 = every other map's today)
     shader.uniforms.uRoadFromG = { value: S.roadLayer === 'ground' ? 1 : 0 }; // the map-revival lane: the carriageway's layer (0 = every other map's today)
-    // (look-288) the photographed cliff carries its own beds, joints and varnish: the painted ones over it at a third
-    shader.uniforms.uStrata = { value: (S.strata ?? 0) * (sourcedTerrainLayerSet(mapId, S, 'R') === 'cliff' ? 0.35 : 1) };
+    shader.uniforms.uStrata = { value: S.strata ?? 0 };
     shader.uniforms.uCliffStrata = { value: S.cliffStrata ?? (S.strata === 0 ? 0 : CLIFF_STRATA_FLOOR) };
     // the Redrock lane: a sheer wall's weathering under a grazing sun (splat.wallWeather; absent = today's 0.26, 0.50)
     shader.uniforms.uWallWeather = { value: new THREE.Vector2(...(S.wallWeather ?? [0.26, 0.50])) };

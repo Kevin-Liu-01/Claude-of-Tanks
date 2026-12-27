@@ -299,7 +299,7 @@ let bedLawNote = '';
   // the wall basis: the thickness stretch on a periodic band of the height (zero mean over 48 m), never a multiple of the
   // absolute height (v = −y · k(x, z) sheared every wall read by y · ∇k), and the strata's per-cliff frequency the same
   assert.ok(shader.includes('float wallV = wp.y + (wallVScale * bedSwell - 1.0) * 7.6394 * sin((wp.y + wallVOff) * 0.13090);')
-    && shader.includes('gWallUVx.y = -wallV + wallVOff + gBedWob * 0.3;') && shader.includes('gWallUVz.y = -wallV + wallVOff + gBedWob * 0.3;'),
+    && shader.includes('gWallUVx.y = -wallV + wallVOff + gBedWob;') && shader.includes('gWallUVz.y = -wallV + wallVOff + gBedWob;'),
     'the wall basis stretches its beds on a band of the height');
   assert.ok(!/gWallUV[xz]\.y \* wallVScale/.test(shader) && !/bedY \* [0-9.]+ \* bedF/.test(shader) && !/bedSignal\(bedY/.test(shader),
     'nothing multiplies the absolute height by a field of (x, z)');
