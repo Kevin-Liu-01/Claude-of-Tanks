@@ -1,4 +1,3 @@
-import type { RuntimeValue } from '../runtimeTypes.ts';
 /**
  * sky.ts — procedural atmosphere: visible sky dome, PMREM environment bake
  * (the IBL ambient layer), and horizon-matched fog.
