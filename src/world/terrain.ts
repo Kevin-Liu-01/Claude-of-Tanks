@@ -83,6 +83,8 @@ import { ROAD_CARRIAGEWAY_GLSL, ROAD_PAVING_GLSL } from './roadSurfaceShader.ts'
 import { GROUND_SURFACE_GLSL, GROUND_SURFACE_WORKS_GLSL } from './groundSurfaceShader.ts';
 import { groundSurfaceUniformValues } from './groundSurfaces.ts';
 import { LAND_BAKE_LAYERS, LAND_USE_GLSL, bakeLandUseSteps, landUseAt, landUseTierOf, landUseUniformValues, resolveLandUseProfile, withLevelPaddies, type LandFieldSample, type LandUseProfile } from './landUse.ts';
+import { foldSplatUniforms, splatFoldEnabled, splatFoldNames, splatFoldSignature } from './terrainSplatFold.ts';
+import { foldedSplatConstants, pruneFoldedSplatBranches } from './terrainSplatPrune.ts';
 import { drawIceCracks } from './iceCracks.ts';
 import { civicLawns, civicPavedRooms } from './civic/plans/index.ts';
 import type { CivicRect } from './civic/types.ts';
@@ -8920,6 +8922,18 @@ function* createSplatMaterialSteps(
     mat.userData.splatUniforms = shader.uniforms;
     shader.uniforms.uGroundTime = groundClock;
   }
+  // (ground-290) the map's fixed terms compile as constants and its off features leave the source (terrainSplatFold.ts,
+  // terrainSplatPrune.ts). The folded values' signature keys the program, read once from the assignments the compile makes,
+  // with their userData side effects put back
+  const splatFold = splatFoldNames(S);
+  const splatFoldKey = ((): string => {
+    const probe = { uniforms: {} } as unknown as MaterialShader;
+    const { sunDirUniform, splatUniforms } = mat.userData;
+    assignSplatTextureUniforms(probe); assignSplatToneUniforms(probe); assignSplatBiomeUniforms(probe);
+    if (sunDirUniform === undefined) delete mat.userData.sunDirUniform; else mat.userData.sunDirUniform = sunDirUniform;
+    if (splatUniforms === undefined) delete mat.userData.splatUniforms; else mat.userData.splatUniforms = splatUniforms;
+    return `-${splatFoldSignature(probe.uniforms as Record<string, { value: unknown }>, splatFold)}`;
+  })();
   const splatHook: MaterialShaderHook = (shader) => {
     assignSplatTextureUniforms(shader);
     assignSplatToneUniforms(shader);
@@ -8966,6 +8980,12 @@ function* createSplatMaterialSteps(
       // over the red; dry sandstone is matte — a jebel face keeps a tenth of its specular light (gJebelMatte)
       + '\nreflectedLight.directSpecular *= 1.0 - 0.9 * gJebelMatte; reflectedLight.indirectSpecular *= 1.0 - 0.9 * gJebelMatte;');
     if (seaOpenings.length) shader.fragmentShader = fadeDistantCoastShadows(shader.fragmentShader, 'vWPos');
+    if (splatFoldEnabled()) {
+      const folded = foldSplatUniforms(shader.fragmentShader, shader.uniforms, splatFold).source;
+      const pruned = pruneFoldedSplatBranches(folded, foldedSplatConstants(folded, splatFold));
+      shader.fragmentShader = pruned.source;
+      mat.userData.splatPrune = { blocks: pruned.pruned.length, chars: pruned.pruned.reduce((n, p) => n + p.chars, 0) }; // (diagnostics)
+    }
   };
   // the scenery lane (visual/shadow-bias, 2026-10-04): the ground casts no shadow (its chunks and the horizon ring that
   // draws its faces with this material keep castShadow false), so it takes no caster's acne bias: its shadows meet each
@@ -8973,7 +8993,7 @@ function* createSplatMaterialSteps(
   mat.userData.cotShadowReceiverOnly = true;
   engineCtx.setupShadowMaterial(mat, splatHook);
   // (a map's own snow-on-rock law compiles its own source, so it keys its own program; every other map keeps the key)
-  mat.customProgramCacheKey = () => `world-terrain-splat-v54-${seaOpenings.length ? 'coast' : 'land'}${snowHold ? `-${snowHold.replace(/[^0-9.]+/g, '_')}` : ''}`; // terrain v3 (2026-10-02): v54
+  mat.customProgramCacheKey = () => `world-terrain-splat-v54-${seaOpenings.length ? 'coast' : 'land'}${snowHold ? `-${snowHold.replace(/[^0-9.]+/g, '_')}` : ''}${splatFoldEnabled() ? splatFoldKey : ''}`; // terrain v3 (2026-10-02): v54; ground-290: + the folded values' signature
   mat.userData.sourcedTexturesReady = sourcedTexturesReady;
   mat.userData.formationUniform = formationUniform;
   mat.userData.formationLowUniform = formationLowUniform;

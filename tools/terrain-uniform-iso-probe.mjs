@@ -7,7 +7,8 @@
 // "black squiggles" were not a palette: no single uniform removed them, the flat-normal frame did; round 55 named the
 // Titan walls' wavy partings' normal map with the one-at-a-time variant. The compiled shader is stashed by wrapping
 // each material's onBeforeCompile once and recompiling (terrain.ts keeps no reference). QA only: the changes live in
-// the page for the session.
+// the page for the session. The page boots with ?splatfold=0: a map's fixed uniforms are constants in the
+// game's own program (terrainSplatFold.ts), and zeroing one there would read as "no effect".
 //
 // Round 55 (2026-09-24): the splat material is ONE material shared by every chunk mesh, and scene.traverse visits it
 // once per mesh — the first cut saved the already-swapped value on the second visit (`__saved` = the flat texture /
@@ -144,7 +145,8 @@ async function runUniformIsoProbe(options) {
     for (const mapId of options.maps) {
       let page = null, errors = [];
       try {
-        ({ page, errors } = await openGamePage(browser, { port, viewport: MAP_VIEW_PROBE_VIEWPORT }));
+        ({ page, errors } = await openGamePage(browser, { port, viewport: MAP_VIEW_PROBE_VIEWPORT,
+          query: 'nosplash=1&tier=desktop&gfxreset=1&splatfold=0' }));
         await beginSoloBattle(page, { specId: options.spec, mapId });
         const stashed = await stashTerrainSplatShaders(page);
         if (!stashed) throw new Error('no world-terrain-splat material found to stash');
