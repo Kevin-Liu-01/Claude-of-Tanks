@@ -39,7 +39,6 @@ import {
   plannedSurfacePaints,
   preloadPropModels,
 } from './props.ts';
-import { sharePropsVertices } from './sharedVertices.ts';
 import { createGroundLitter, groundLitterProfile, type GroundLitter, type GroundLitterConfig } from './groundLitter.ts';
 import type { CrushableRecord } from './props.ts';
 import type { BattlefieldMapConfig } from './maps/index.ts';
@@ -583,7 +582,6 @@ export async function createMapAsync(
     const props = await createPropsAsync(heightField, engineCtx, 2002, config,
       sub('Placing structures', 0.82, 0.96), fineSlices, vegetation, wreckPrefetch, surfacePrefetch, wreckFacts);
     builtProps = props;
-    for (const _slice of sharePropsVertices(props.group)) await step('Placing structures', 0.96); // (props-291)
     if (props._buildDetail) {
       const elapsedMs = propModelsAwaitEnd - propModelsAwaitStart;
       // Time at the consumer's await, not the overlapped archive transfer's

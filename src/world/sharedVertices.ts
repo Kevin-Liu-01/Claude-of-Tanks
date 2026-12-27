@@ -20,6 +20,10 @@ const SLICE = 1 << 17;
 /** Under this many vertices a mesh is left alone: nothing to gain. */
 const MIN_VERTICES = 600;
 
+/** Each shared attribute's index (a weak table and one module-level setter, never a closure an attribute: see
+ *  tools/accessor-closures.selftest.mjs). */
+const indexOf = new WeakMap<THREE.BufferAttribute, THREE.BufferAttribute>();
+
 type Bits = { array: Uint32Array | Uint16Array | Uint8Array; size: number };
 
 /** An attribute's bits, so the comparison is exact and never takes two NaNs or the two zeros for each other. */
@@ -39,7 +43,8 @@ export function* shareVertices(geometry: THREE.BufferGeometry): Generator<void, 
   const attributes = (Object.values(geometry.attributes) as THREE.BufferAttribute[])
     .filter((attribute) => !(attribute as Partial<THREE.InstancedBufferAttribute>).isInstancedBufferAttribute), bits: Bits[] = [];
   for (const attribute of attributes) {
-    const b = attribute.isBufferAttribute && attribute.count === position.count ? bitsOf(attribute) : null;
+    // (one index an attribute: a stream another geometry already shares by would release only that one)
+    const b = attribute.isBufferAttribute && attribute.count === position.count && !indexOf.has(attribute) ? bitsOf(attribute) : null;
     if (!b) return false;
     bits.push(b);
   }
@@ -62,15 +67,15 @@ export function* shareVertices(geometry: THREE.BufferGeometry): Generator<void, 
   const index = new THREE.BufferAttribute(slots, 1);
   geometry.setIndex(index);
   geometry.userData.sharedVertices = true;
-  for (const attribute of attributes) releaseOnWrite(attribute, index);
+  for (const attribute of attributes) { indexOf.set(attribute, index); Object.defineProperty(attribute, 'needsUpdate', RELEASE_ON_WRITE); }
   return true;
 }
 
 /** Whether a geometry's index is only this module's: its vertices are still a soup, three to a triangle in order. */
 export const isSharedSoup = (geometry: THREE.BufferGeometry): boolean => geometry.userData.sharedVertices === true;
 
-/** Share the props group's merged meshes and pools, once every attribute is on them. Only a page that draws them asks (map.ts): the
- *  Node builds read the soup. */
+/** Share the props group's merged meshes and pools, once every attribute is on them. Only a page that draws them asks
+ *  (createPropsAsync): the Node builds read the soup. */
 export function* sharePropsVertices(group: THREE.Object3D): Generator<void, void, void> {
   for (const child of group.children) {
     const mesh = child as THREE.Mesh;
@@ -78,26 +83,28 @@ export function* sharePropsVertices(group: THREE.Object3D): Generator<void, void
   }
 }
 
-/** A write of `attribute` (three's one signal for it, needsUpdate) puts the slots that may draw the written vertices back
- *  on their own: its ranges and the window past each, or every slot for a write that names no range. */
-function releaseOnWrite(attribute: THREE.BufferAttribute, index: THREE.BufferAttribute): void {
-  const slots = index.array as Uint32Array | Uint16Array, { itemSize } = attribute;
-  const release = (from: number, to: number): void => {
-    let changed = false;
-    for (let i = from; i < to; i++) if (slots[i] !== i) { slots[i] = i; changed = true; }
-    if (!changed) return;
-    index.addUpdateRange(from, to - from);
-    index.needsUpdate = true;
-  };
-  Object.defineProperty(attribute, 'needsUpdate', {
-    configurable: true,
-    set(this: THREE.BufferAttribute, value: boolean) {
-      if (value !== true) return;
-      this.version++;
-      if (!this.updateRanges.length) { release(0, slots.length); return; }
-      for (const { start, count } of this.updateRanges) {
-        release(Math.floor(start / itemSize), Math.min(slots.length, Math.ceil((start + count) / itemSize) + SHARE_WINDOW));
-      }
-    },
-  });
+/** Put the slots of [from, to) back on their own vertices. */
+function release(index: THREE.BufferAttribute, from: number, to: number): void {
+  const slots = index.array as Uint32Array | Uint16Array;
+  let changed = false;
+  for (let i = from; i < to; i++) if (slots[i] !== i) { slots[i] = i; changed = true; }
+  if (!changed) return;
+  index.addUpdateRange(from, to - from);
+  index.needsUpdate = true;
 }
+
+/** A write of a shared attribute (three's one signal for it, needsUpdate) puts the slots that may draw the written
+ *  vertices back on their own: its ranges and the window past each, or every slot for a write that names no range. */
+const RELEASE_ON_WRITE: PropertyDescriptor = {
+  configurable: true,
+  set(this: THREE.BufferAttribute, value: boolean) {
+    if (value !== true) return;
+    this.version++;
+    const index = indexOf.get(this);
+    if (!index) return;
+    if (!this.updateRanges.length) { release(index, 0, index.count); return; }
+    for (const { start, count } of this.updateRanges) {
+      release(index, Math.floor(start / this.itemSize), Math.min(index.count, Math.ceil((start + count) / this.itemSize) + SHARE_WINDOW));
+    }
+  },
+};

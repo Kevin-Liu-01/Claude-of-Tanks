@@ -72,6 +72,8 @@ for (const mode of ['range', 'edge', 'two attributes', 'whole']) {
 
 // what it leaves alone
 {
+  const one = soup(), two = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(one.attributes)) two.setAttribute(k, a);
+  assert.equal(run(one), true); assert.equal(run(two), false, 'streams another geometry shares by already');
   assert.equal(run(new THREE.BoxGeometry()), false, 'an indexed geometry');
   assert.equal(run(soup(4)), false, 'a small one');
   const nan = soup(); nan.getAttribute('normal').array.fill(NaN, 0, 9); nan.getAttribute('position').array.fill(-0, 0, 3);
