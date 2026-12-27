@@ -3,7 +3,9 @@
 // digests, so a hand edit or a regenerated sheet with no ledger fails.
 // 1. every generator's own --check passes, and fails on a sheet that is not its ledger's (the control);
 // 2. each sheet is the size its ledger records, and the five together stay under what a battle's budget was told (1.75 MB);
-// 3. every sheet is credited.
+// 3. every sheet is credited;
+// 4. the spray atlas, which the tanks' garnish brings to the Gallery and the Garage, imports no photographed painter: the
+//    battle's photoLeaves.ts registers it (setPhotoSprays).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -44,5 +46,9 @@ try {
   writeFileSync(path.join(copy, file), Buffer.concat([readFileSync(path.join(copy, file)), Buffer.from([0])]));
   assert.equal(check(copy, 'leaf').status, 1, 'an edited sheet fails its check');
 } finally { rmSync(copy, { recursive: true, force: true }); }
+
+const atlas = readFileSync(path.join(ROOT, 'src/world/treeSprayAtlas.ts'), 'utf8');
+assert.doesNotMatch(atlas, /from '\.\/photo/, 'the spray atlas imports no photographed painter');
+assert.match(readFileSync(path.join(ROOT, 'src/world/photoLeaves.ts'), 'utf8'), /^setPhotoSprays\(/m, 'photoLeaves.ts registers its painter when it loads');
 
 console.log(`foliage-sheets.selftest: ${count} sheets, ${bytes} B, match their ledgers`);

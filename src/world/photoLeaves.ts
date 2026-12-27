@@ -14,11 +14,11 @@ import * as THREE from 'three';
 import ledger from './photoLeaves.ledger.json' with { type: 'json' };
 import barkLedger from './photoBark.ledger.json' with { type: 'json' };
 import needleLedger from './photoNeedles.ledger.json' with { type: 'json' };
+import { css, LEAF_COLOR, pointAt, setPhotoSprays, taperStroke, twigPoints, type LeafShape, type LeafTone, type PhotoLeaf, type Pt, type SprayKind } from './treeSprayAtlas.ts';
 
 type Rng = () => number;
-export type PhotoLeafRow = keyof typeof ledger.leaves;
-interface LeafTone { hue: number; sat: number; light: number }
-export interface LeafStamper {
+type PhotoLeafRow = keyof typeof ledger.leaves;
+interface LeafStamper {
   /** Draw a leaf of `row` from the origin along +x, `length` long and `halfWidth` to either side. */
   stamp(ctx: CanvasRenderingContext2D, row: PhotoLeafRow, rng: Rng, length: number, halfWidth: number, tone: LeafTone): void;
 }
@@ -79,7 +79,7 @@ export function createPhotoBark(): { albedo: THREE.Texture; normal: THREE.Textur
 export function setPhotoLeafSheet(image: CanvasImageSource | null): void { sheet = image; }
 
 /** A stamper for one atlas: the strips it tints are the atlas' own and go with it. Null without the sheet. */
-export function createLeafStamper(css: (h: number, s: number, l: number) => string): LeafStamper | null {
+function createLeafStamper(): LeafStamper | null {
   const source = sheet;
   if (!source) return null;
   const strips = new Map<string, HTMLCanvasElement>();
@@ -116,12 +116,12 @@ export function createLeafStamper(css: (h: number, s: number, l: number) => stri
   };
 }
 
-export interface SprigStamper {
+interface SprigStamper {
   /** Draw a sprig from its cut end at the origin along +x, `length` long; `snow` 0..1 lays its snow over it. */
   stamp(ctx: CanvasRenderingContext2D, cell: number, length: number, tone: LeafTone, snow: number, mirror: boolean): void;
 }
 /** The sheet's sprigs: the spruce's, larger to smaller, then the pine's. */
-export const SPRIGS = Object.freeze({
+const SPRIGS = Object.freeze({
   spruce: needleLedger.sprigs.flatMap((s, i) => (s.row === 'spruce' ? [i] : [])),
   pine: needleLedger.sprigs.flatMap((s, i) => (s.row === 'pine' ? [i] : [])),
 });
@@ -131,7 +131,7 @@ const SPRIG_CELL = 256, SPRIG_MEAN = 0.62;
 export function setPhotoNeedleSheet(image: CanvasImageSource | null): void { needleSheet = image; }
 
 /** A stamper of the conifers' photographed sprigs for one atlas; null without the sheet. */
-export function createSprigStamper(css: (h: number, s: number, l: number) => string): SprigStamper | null {
+function createSprigStamper(): SprigStamper | null {
   const source = needleSheet;
   if (!source) return null;
   const cells = new Map<string, HTMLCanvasElement>();
@@ -181,3 +181,70 @@ function brighten(rgb: string, k: number): string {
   const [r, g, b] = (rgb.match(/[\d.]+/g) ?? ['0', '0', '0']).map((v) => Math.min(255, Math.round(Number(v) * k)));
   return `rgb(${r},${g},${b})`;
 }
+
+/**
+ * look-288 (Kevin 2026-12-25, "realistic world of tanks / war thunder"): the photographed leaves' law. The drawn sprays
+ * packed their leaves edge to edge along every twig, so a card's middle was one solid mass and a crown a stack of pads.
+ * Real foliage is gaps and contrast: fewer leaves on more, longer twigs that fill the tile, a leaf in the light beside
+ * one in the shade.
+ */
+const PHOTO_LEAF_LAW = Object.freeze({ leafScale: 0.62, spacingScale: 1.1, extraTwigs: 11, backLayer: 0.42, vein: 0.8, stemFrom: 0.3, wood: 0.8 });
+const PHOTO_SHRUB_LAW = Object.freeze({ leafScale: 0.5, spacingScale: 0.85, extraTwigs: 11, backLayer: 0.42, vein: 0.85, stemFrom: 0.08, wood: 1.2 });
+/** look-288: the photographed leaf each drawn outline takes; the pinnate leaflets stay drawn. */
+const PHOTO_LEAF: Readonly<Partial<Record<LeafShape, PhotoLeafRow>>> = Object.freeze({
+  lobed: 'lobed', deltoid: 'deltoid', lance: 'lance', falcate: 'lance', oval: 'oval', round: 'oval', serrate: 'serrate',
+});
+/** The kinds whose leaf is another photograph than their outline's: thick glossy evergreens, the birch's toothed one. */
+const PHOTO_LEAF_KIND: Readonly<Partial<Record<SprayKind, PhotoLeafRow>>> = Object.freeze({
+  mangrove: 'leathery', holmOak: 'leathery', olive: 'leathery', birch: 'serrate',
+});
+/** The conifers whose boughs are laid from the photographed sprigs. */
+const PHOTO_BOUGH: Partial<Record<SprayKind, 'spruce' | 'pine'>> = Object.freeze({ spruce: 'spruce', fir: 'spruce', pine: 'pine', aleppoPine: 'pine', pinyon: 'pine', redPine: 'pine' });
+
+/**
+ * look-288: a conifer's bough of photographed sprigs. A spruce's is a flat fan: a stem with sprigs in pairs up both sides,
+ * long at the seat and short at the end, a shaded set under them that fills the fan; a pine's is a few shoots swept up to
+ * their brushes. Each sprig carries its own snow, so the next one up lies over it.
+ */
+function paintPhotoBough(ctx: CanvasRenderingContext2D, S: number, rng: Rng, kind: SprayKind, sprigs: SprigStamper, snow: number): Pt[][] {
+  const base = LEAF_COLOR[kind], pine = PHOTO_BOUGH[kind] === 'pine', cells = SPRIGS[pine ? 'pine' : 'spruce'];
+  const stem = twigPoints({ x: S * 0.5, y: S * 0.96 }, -Math.PI / 2 + (rng() - 0.5) * 0.2, S * (pine ? 0.52 : 0.60), (rng() - 0.5) * 0.3, 10);
+  const lay = (p: Pt, a: number, length: number, light: number, load: number): void => {
+    // the fan's wide sprigs near the seat, the plain ones toward the end
+    const cell = cells[Math.min(cells.length - 1, (rng() * (pine ? cells.length : length > S * 0.3 ? 3 : 5)) | 0)];
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(a);
+    sprigs.stamp(ctx, cell, length, { hue: base.hue + (rng() - 0.5) * 0.02, sat: base.sat, light: base.light * light }, load * (0.65 + rng() * 0.35), rng() < 0.5);
+    ctx.restore();
+  };
+  const pairs = pine ? 3 : 5, spread = pine ? 0.62 : 0.88;
+  for (let layer = 0; layer < 2; layer++) {
+    const under = layer === 0;
+    for (let k = 0; k < pairs; k++) for (const side of [-1, 1]) {
+      const t = 0.08 + (k + (side > 0 ? 0.45 : 0) + rng() * 0.25 + (under ? 0.3 : 0)) / pairs * 0.84, at = pointAt(stem, Math.min(0.97, t));
+      const length = S * (pine ? 0.36 : 0.44) * (1.12 - t * 0.5) * (0.88 + rng() * 0.24);
+      lay(at.p, at.a + side * (spread + (under ? 0.16 : 0) + (rng() - 0.5) * 0.22), length, (under ? 0.62 : 0.98) + rng() * 0.22, under ? 0 : snow);
+    }
+    if (under) taperStroke(ctx, stem, S * 0.014, S * 0.006, css(0.06, 0.25, 0.09));
+  }
+  const end = pointAt(stem, 1);
+  lay(end.p, end.a, S * (pine ? 0.36 : 0.34), 1.2, snow);
+  return [stem];
+}
+
+setPhotoSprays((kind) => {
+  const leaves = createLeafStamper(), sprigs = PHOTO_BOUGH[kind] ? createSprigStamper() : null;
+  return {
+    leaf: leaves && ((shape: LeafShape, shrub: boolean): PhotoLeaf | null => {
+      const row = PHOTO_LEAF_KIND[kind] ?? PHOTO_LEAF[shape];
+      return row ? {
+        law: shrub ? PHOTO_SHRUB_LAW : PHOTO_LEAF_LAW,
+        outside: (p, angle, reach, S) => Math.hypot((p.x + Math.cos(angle) * reach) / S * 2 - 1, (p.y + Math.sin(angle) * reach) / S * 2 - 1) > 0.86,
+        facing: (rng) => 0.62 + 0.86 * rng() * rng() + 0.3 * rng(),
+        stamp: (ctx, rng, length, halfWidth, tone) => leaves.stamp(ctx, row, rng, length, halfWidth * (0.72 + rng() * 0.42), tone),
+      } : null;
+    }),
+    bough: sprigs && ((ctx, S, rng, snow) => paintPhotoBough(ctx, S, rng, kind, sprigs, snow)),
+  };
+});
