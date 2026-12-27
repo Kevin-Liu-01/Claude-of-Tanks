@@ -5,7 +5,8 @@ import vm from 'node:vm';
 import { CSMShader } from 'three/examples/jsm/csm/CSMShader.js';
 import { parseAst } from 'rolldown/parseAst';
 import config from '../vite.config.ts';
-import { glslMinify, glslTokens, isProjectSource, isShaderProgram, looksLikeGlsl, minifyGlsl, minifyGlslLiterals } from './viteGlslMinify.ts';
+import { stripTypeScriptTypes } from 'node:module';
+import { glslMinify, glslTokens, isProjectSource, isShaderBlock, isShaderProgram, looksLikeGlsl, minifyGlsl, minifyGlslLiterals, SHADER_BLOCK_MODULES } from './viteGlslMinify.ts';
 
 // The build-time GLSL literal minifier (2026-10-02, tools/viteGlslMinify.ts): comments, line-start indentation,
 // trailing whitespace and blank lines leave shader literals; lines, directives, in-line text, interpolations and the
@@ -147,6 +148,44 @@ assert.equal([...anchors].filter((anchor) => isShaderProgram(anchor)).length, 0,
   assert.ok(programs.length >= 50 && rewritten >= programs.length - 3, `the repository's shader programs are covered (${rewritten} of ${programs.length} rewritable)`);
   assert.ok(checkedAnchors >= 1, `anchors inside game programs were checked (${checkedAnchors})`);
   console.log(`  ${rewritten} of ${programs.length} project programs rewritable; ${checkedAnchors} anchor occurrences inside them survive`);
+}
+
+// the shader blocks opted in by module (2026-12-26): their comments go, their tokens stay, and no anchor of the game's
+// patches holds text of theirs that the rewrite would change; the same text in any other module stays as written
+{
+  const plugin = glslMinify();
+  plugin.configResolved({ root: ROOT.replace(/\/$/, ''), build: { sourcemap: false }, logger: { info() {} } });
+  assert.equal(isShaderBlock('.a {\n  float: left;\n}\n'), false, 'CSS is no shader block');
+  assert.equal(isShaderBlock('a painted\n  float hull\n'), false, 'nor is prose');
+  for (const module of SHADER_BLOCK_MODULES) {
+    const code = stripTypeScriptTypes(readFileSync(join(ROOT, module), 'utf8'), { mode: 'transform' });
+    const result = plugin.transform.handler(code, join(ROOT, module));
+    assert.ok(result && code.length - result.code.length > 4000, `${module}: the block's comments leave the build`);
+    assert.equal(plugin.transform.handler(code, join(ROOT, 'src/engine/other.ts')), null, `${module}: opted in by its path alone`);
+    let blocks = 0;
+    const templates = (text) => {
+      const found = [];
+      const visit = (node) => {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) { node.forEach(visit); return; }
+        if (node.type === 'TemplateLiteral') found.push(node.quasis.map((q) => q.value.cooked));
+        for (const key of Object.keys(node)) if (key !== 'type' && key !== 'start' && key !== 'end') visit(node[key]);
+      };
+      visit(parseAst(text, { lang: 'js' }, module));
+      return found;
+    };
+    const before = templates(code), after = templates(result.code);
+    assert.equal(after.length, before.length, `${module}: the same templates`);
+    before.forEach((pieces, index) => {
+      if (!isShaderBlock(pieces.join('\n'))) { assert.deepEqual(after[index], pieces, `${module}: other text stays`); return; }
+      blocks++;
+      assert.deepEqual(glslTokens(after[index].join(' \u0002 ')), glslTokens(pieces.join(' \u0002 ')), `${module}: tokens unchanged`);
+      for (const anchor of anchors) if (pieces.some((piece) => piece.includes(anchor))) {
+        assert.ok(after[index].some((piece) => piece.includes(anchor)), `${module}: the anchor ${JSON.stringify(anchor)} survives`);
+      }
+    });
+    assert.ok(blocks >= 1, `${module} holds a shader block`);
+  }
 }
 
 // library shaders stay as written: three's chunks hold the anchors game code patches with

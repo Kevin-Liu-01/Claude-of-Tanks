@@ -2,7 +2,8 @@
 //
 // The game's shader programs ship as JS string and template literals with long explanatory comments. This transform
 // removes GLSL comments, the indentation at the start of each line, trailing whitespace and blank lines from the
-// literals under src/ that hold a complete shader stage (`void main() {`). It never joins lines (every `#` directive
+// literals under src/ that hold a complete shader stage (`void main() {`), and from the shader blocks of the modules
+// SHADER_BLOCK_MODULES names (2026-12-26: the vehicle paint's 6.5 KB of comments, which the Gallery downloads). It never joins lines (every `#` directive
 // stays on its own line and starts it, as three's `#include` and `#pragma unroll_loop` patterns need), never changes
 // the text inside a line, and never touches `${…}` interpolations, tagged templates or the outer edges of a literal
 // (a piece of a runtime concatenation keeps the whitespace that separates it from its neighbours). Library shaders
@@ -14,6 +15,9 @@
 // and the directive lines must be identical, or the build fails.
 import { parseAst } from 'rolldown/parseAst';
 import type { Plugin } from 'vite';
+
+/** Modules whose GLSL blocks, without a `main` of their own, are rewritten too: the self-test holds every patch anchor in them. */
+export const SHADER_BLOCK_MODULES: readonly string[] = ['src/vehicles/materials.ts'];
 
 /** Cheap prefilter for a module worth parsing. */
 const MODULE_MARKER_RE = /void\s+main|gl_Frag|gl_Position|#include\s*<|precision\s+(?:high|medium|low)p|#ifdef|#ifndef|#define|#pragma/;
@@ -29,6 +33,11 @@ const STRONG_GLSL = [
 export function looksLikeGlsl(text: string): boolean {
   if (text.length < 24 || !text.includes('\n') || !/[;{}]|#\w/.test(text)) return false;
   return STRONG_GLSL.some((re) => re.test(text));
+}
+
+/** A block of statements in a SHADER_BLOCK_MODULES module: GLSL, or at least one line declaring a GLSL-typed value. */
+export function isShaderBlock(text: string): boolean {
+  return looksLikeGlsl(text) || /\n[ \t]*(?:float|[iub]?vec[234]|mat[234])[ \t]+\w+[ \t]*(?:=[^=]|;|\()/.test(text);
 }
 
 const MAIN_DEFINITION_RE = /\bvoid\s+main\s*\(\s*(?:void\s*)?\)\s*\{/;
@@ -109,9 +118,9 @@ type AstNode = { type?: string; start?: number; end?: number; [key: string]: unk
 const escapeTemplateRaw = (text: string): string => text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')
   .replace(/\r/g, '\\r');
 
-function minifiedPieces(pieces: string[]): string[] | null {
+function minifiedPieces(pieces: string[], blocks: boolean): string[] | null {
   const joined = pieces.join('\n');
-  if (!isShaderProgram(joined)) return null;
+  if (!(blocks ? isShaderBlock(joined) : isShaderProgram(joined))) return null;
   const out: string[] = [];
   for (const piece of pieces) {
     const min = minifyGlsl(piece);
@@ -126,8 +135,8 @@ function minifiedPieces(pieces: string[]): string[] | null {
   return out;
 }
 
-/** The module with its GLSL literals minified, or null when nothing changes. */
-export function minifyGlslLiterals(code: string, file = 'module.js'): { code: string; literals: number; saved: number } | null {
+/** The module with its GLSL literals minified (`blocks`: those without a `main` too), or null when nothing changes. */
+export function minifyGlslLiterals(code: string, file = 'module.js', blocks = false): { code: string; literals: number; saved: number } | null {
   if (!MODULE_MARKER_RE.test(code)) return null;
   const ast = parseAst(code, { lang: 'js' }, file) as unknown as AstNode;
   const edits: Edit[] = [];
@@ -137,14 +146,14 @@ export function minifyGlslLiterals(code: string, file = 'module.js'): { code: st
     const current = node as AstNode;
     if (current.type === 'TaggedTemplateExpression') return; // a tag receives the raw text
     if (current.type === 'Literal' && typeof current.value === 'string' && typeof current.start === 'number' && typeof current.end === 'number') {
-      const min = minifiedPieces([current.value]);
+      const min = minifiedPieces([current.value], blocks);
       if (min) edits.push({ start: current.start, end: current.end, text: JSON.stringify(min[0]) });
       return;
     }
     if (current.type === 'TemplateLiteral') {
       const quasis = current.quasis as Array<{ start: number; end: number; value: { raw: string; cooked: string | null } }>;
       if (quasis.every((quasi) => typeof quasi.value.cooked === 'string' && code.slice(quasi.start, quasi.end) === quasi.value.raw)) {
-        const min = minifiedPieces(quasis.map((quasi) => quasi.value.cooked as string));
+        const min = minifiedPieces(quasis.map((quasi) => quasi.value.cooked as string), blocks);
         if (min) quasis.forEach((quasi, index) => edits.push({ start: quasi.start, end: quasi.end, text: escapeTemplateRaw(min[index]!) }));
       }
     }
@@ -188,7 +197,8 @@ export function glslMinify(): Plugin {
       filter: { code: MODULE_MARKER_RE },
       handler(code, id) {
         if (!enabled || !isProjectSource(id, root)) return null;
-        const result = minifyGlslLiterals(code, id);
+        const path = id.split('?', 1)[0]!.replace(/\\/g, '/'), base = root.replace(/\\/g, '/').replace(/\/$/, '');
+        const result = minifyGlslLiterals(code, id, SHADER_BLOCK_MODULES.some((module) => path === `${base}/${module}`));
         if (!result) return null;
         literals += result.literals;
         saved += result.saved;
