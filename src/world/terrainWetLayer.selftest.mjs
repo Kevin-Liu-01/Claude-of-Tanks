@@ -57,6 +57,7 @@ function fixture({ text = source, observe = null } = {}) {
   const create = (THREE, SimplexNoise, texSize, torusNoise, canvasToTexture, normalFromHeight, layer, own, state) =>
     terrainSlice(text).compile({ THREE, SimplexNoise, texSize, torusNoise, canvasToTexture, normalFromHeight, layer, own, state }, `
     const attachTerrainLandUse = () => {};
+    const perMapSplatProgram = () => ({ key: () => '', compiled: (write) => write }); // (ground-290) a sandbox build compiles no shader
     const _col = new THREE.Color(), _toneCol = new THREE.Color();
     const _toneHsl = { h: 0, s: 0, l: 0 };
     const CHUNKS = 8, CHUNK_SIZE = 128, HALF = 512, LOD_SEGS = [96,48,24];

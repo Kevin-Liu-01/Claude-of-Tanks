@@ -3156,6 +3156,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // phases monotone along the wind over the whole square (no rings), the sunset terminator kept, the GLSL's law
     'src/world/snowDrifts.selftest.mjs',
     'src/world/terrainMaterialV2.selftest.mjs',
+    // ground-290 (2026-12-27): the splat program per map — its fixed terms as constants, its off features out of the source
+    'src/world/terrainSplatFold.selftest.mjs',
+    'src/world/terrainSplatPrune.selftest.mjs',
     'src/world/steepFaces.selftest.mjs', // ground lane (2026-10-15): sheer faces bedded on every map, steep normals over three spans
     'src/world/groundPressure.selftest.mjs',
     'src/world/trackMarks.selftest.mjs',

@@ -13,6 +13,8 @@ import { SEA_COAST_GLSL } from './edgeWater.ts';
 import { buildTerrainMeshes, createLayout } from './terrain.ts';
 import './maps/horizon.ts'; // installs the ring terrain meshes are built with (horizonRingHook.ts)
 import { getMapConfig } from './maps/index.ts';
+import { foldSplatUniforms, splatFoldNames, splatFoldSignature } from './terrainSplatFold.ts';
+import { foldedSplatConstants, pruneFoldedSplatBranches } from './terrainSplatPrune.ts';
 
 // 1. The chunks are plain GLSL: no template syntax of their own, and big enough to be the blocks that moved.
 for (const [name, chunk] of [['carriageway', ROAD_CARRIAGEWAY_GLSL], ['paving', ROAD_PAVING_GLSL]]) {
@@ -78,15 +80,21 @@ globalThis.document = {
 try {
   const config = getMapConfig('verdant');
   const field = { getHeightAt: () => 0, _layout: createLayout(config), _mesaW: null };
-  const group = buildTerrainMeshes(field, {
-    anisotropy: 4,
-    setupShadowMaterial(material, hook) { material.onBeforeCompile = shader => hook?.(shader); },
-  }, config);
-  await group.userData.sourcedTexturesReady;
-  const material = group.children.find(child => child.isMesh && child.name !== 'horizon-ring')?.material;
-  assert.ok(material?.onBeforeCompile, 'the terrain material');
-  const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
-  material.onBeforeCompile(shader, null);
+  const compile = async (folded) => {
+    globalThis.__COT_SPLAT_FOLD = folded;
+    const group = buildTerrainMeshes(field, {
+      anisotropy: 4,
+      setupShadowMaterial(material, hook) { material.onBeforeCompile = shader => hook?.(shader); },
+    }, config);
+    await group.userData.sourcedTexturesReady;
+    const material = group.children.find(child => child.isMesh && child.name !== 'horizon-ring')?.material;
+    assert.ok(material?.onBeforeCompile, 'the terrain material');
+    const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+    material.onBeforeCompile(shader, null);
+    return { shader, key: material.customProgramCacheKey() };
+  };
+  // (ground-290) the source as written, before the map's fixed terms fold into it
+  const { shader, key } = await compile(false);
   const frag = shader.fragmentShader;
   assert.ok(frag.includes(expected), 'the compiled fragment carries SPLAT_COMMON_FRAG exactly as the source receipts read it');
   for (const [name, chunk] of [['carriageway', ROAD_CARRIAGEWAY_GLSL], ['paving', ROAD_PAVING_GLSL]]) {
@@ -95,7 +103,17 @@ try {
   for (const name of ['uRoadSurf', 'uRoadSurfB', 'uPaveClass', 'uPaveWear', 'uPaveTown', 'uPaveExtra']) {
     assert.ok(shader.uniforms[name], `the material binds ${name} for the chunks`);
   }
+  // (ground-290) and the program the game compiles is that source with the map's fixed terms folded in and its false
+  // blocks removed, nothing else, under a key that carries the folded values
+  const game = await compile(true);
+  const names = splatFoldNames(config.splat ?? {});
+  const folded = foldSplatUniforms(frag, shader.uniforms, names);
+  assert.equal(folded.folded.length, names.length, 'every fixed uniform of the map folds');
+  assert.equal(game.shader.fragmentShader, pruneFoldedSplatBranches(folded.source, foldedSplatConstants(folded.source, names)).source);
+  assert.equal(game.shader.vertexShader, shader.vertexShader);
+  assert.equal(game.key, `${key}-${splatFoldSignature(shader.uniforms, names)}`);
 } finally {
+  delete globalThis.__COT_SPLAT_FOLD;
   for (const [name, value] of Object.entries(originals)) {
     if (value === undefined) delete globalThis[name]; else globalThis[name] = value;
   }

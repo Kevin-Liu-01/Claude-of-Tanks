@@ -1,5 +1,5 @@
 import type { RuntimeValue } from '../runtimeTypes.ts';
-import type { Camera, Object3D, Scene } from 'three';
+import type { Camera, Material, Mesh, Object3D, Scene, WebGLRenderer } from 'three';
 import { checkedIntegrationPort } from '../app/checkedIntegrationPort.ts';
 import {
   createOpaqueLoadingYielder,
@@ -143,6 +143,8 @@ interface DeploymentWarmTrace {
   deploymentUniformsDeferred?: boolean;
   /** The vision (thermal) variants are warmed by the deferred countdown owner, not under the cover. */
   visionProgramsDeferred?: boolean;
+  /** (ground-290) the ground's first covered draw, ms; null: no ground, or its program had not linked yet. */
+  groundFirstDrawMs?: number | null;
   deploymentTerrainPrograms?: TerrainProgramReceipt;
   deploymentVegetationPrograms?: TerrainProgramReceipt;
   deploymentShadowWarm?: RuntimeValue;
@@ -265,6 +267,29 @@ async function prepareWorldRootPrograms(
   }
   await yieldCovered(true);
   assertTerrainCurrent();
+}
+
+/**
+ * (ground-290) Each map's ground has its own program (terrainSplatProgram.ts), and the driver builds a program's pipeline
+ * at its first draw. One chunk draws offscreen here, so the pipeline builds in the GPU process while the opponents build on
+ * this thread; at the forward warm's draw the link wait after it stood 0.6 s for it on every map after a session's first.
+ * A program still linking is left to that later draw (a draw would wait for it inside this task).
+ */
+function drawGroundOnce(options: SoloBattleDeploymentRuntimeOptions, trace: DeploymentWarmTrace): void {
+  trace.groundFirstDrawMs = null;
+  const world = options.getWorld()?.group;
+  const properties = (options.renderer as Partial<Pick<WebGLRenderer, 'properties'>>).properties;
+  if (!world || !properties) return;
+  const linked = (object: Object3D): boolean => {
+    const material = (object as Mesh).material as Material | undefined;
+    if (!material?.userData?.splatUniforms) return false;
+    const program = (properties.get(material) as { currentProgram?: { isReady?(): boolean } }).currentProgram;
+    return program?.isReady?.() === true;
+  };
+  const batches = createIsolatedForwardWarmBatches({
+    scene: options.scene, root: world, warmRender: options.getWarmRender(), cohortSize: 1, select: linked,
+  });
+  for (const batch of batches) { trace.groundFirstDrawMs = batch.ms; break; }
 }
 
 async function prepareWorldPrograms(
@@ -702,6 +727,7 @@ export function createSoloBattleDeploymentRuntime(
         );
         requireCurrent(generation);
         mark('allyVisuals');
+        drawGroundOnce(options, trace);
 
         // (2026-10-24, transitions-249) Opponents are built here, hidden, under the cover. The deferred warm owner
         // streamed them in the revealed countdown at its 6 ms frame budget, and the count held at 3 until every one was

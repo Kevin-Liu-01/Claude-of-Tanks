@@ -83,6 +83,7 @@ import { ROAD_CARRIAGEWAY_GLSL, ROAD_PAVING_GLSL } from './roadSurfaceShader.ts'
 import { GROUND_SURFACE_GLSL, GROUND_SURFACE_WORKS_GLSL } from './groundSurfaceShader.ts';
 import { groundSurfaceUniformValues } from './groundSurfaces.ts';
 import { LAND_BAKE_LAYERS, LAND_USE_GLSL, bakeLandUseSteps, landUseAt, landUseTierOf, landUseUniformValues, resolveLandUseProfile, withLevelPaddies, type LandFieldSample, type LandUseProfile } from './landUse.ts';
+import { perMapSplatProgram } from './terrainSplatProgram.ts';
 import { drawIceCracks } from './iceCracks.ts';
 import { civicLawns, civicPavedRooms } from './civic/plans/index.ts';
 import type { CivicRect } from './civic/types.ts';
@@ -8920,10 +8921,8 @@ function* createSplatMaterialSteps(
     mat.userData.splatUniforms = shader.uniforms;
     shader.uniforms.uGroundTime = groundClock;
   }
-  const splatHook: MaterialShaderHook = (shader) => {
-    assignSplatTextureUniforms(shader);
-    assignSplatToneUniforms(shader);
-    assignSplatBiomeUniforms(shader);
+  const splatProgram = perMapSplatProgram(mat, S, (shader) => { assignSplatTextureUniforms(shader); assignSplatToneUniforms(shader); assignSplatBiomeUniforms(shader); });
+  const splatHook: MaterialShaderHook = splatProgram.compiled((shader) => {
     // round 73: the baked fold attribute rides the chunk vertices (the horizon ring's faces carry none and read 0)
     shader.vertexShader = _mustReplace(shader.vertexShader, '#include <common>',
       '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNormal;\nattribute float fold;\nvarying float vFold;\nattribute float shore;\nvarying float vShore;\nattribute vec2 roadExit;\nvarying vec2 vRoadExit;\nattribute vec4 borderTint;\nvarying vec4 vBorderTint;\nattribute vec4 borderTrack;\nvarying vec4 vBorderTrack;\nattribute vec2 railExit;\nvarying vec2 vRailExit;');
@@ -8966,14 +8965,14 @@ function* createSplatMaterialSteps(
       // over the red; dry sandstone is matte — a jebel face keeps a tenth of its specular light (gJebelMatte)
       + '\nreflectedLight.directSpecular *= 1.0 - 0.9 * gJebelMatte; reflectedLight.indirectSpecular *= 1.0 - 0.9 * gJebelMatte;');
     if (seaOpenings.length) shader.fragmentShader = fadeDistantCoastShadows(shader.fragmentShader, 'vWPos');
-  };
+  });
   // the scenery lane (visual/shadow-bias, 2026-10-04): the ground casts no shadow (its chunks and the horizon ring that
   // draws its faces with this material keep castShadow false), so it takes no caster's acne bias: its shadows meet each
   // caster at the contact (lighting.ts RECEIVER_ONLY_SHADOW_NOTE)
   mat.userData.cotShadowReceiverOnly = true;
   engineCtx.setupShadowMaterial(mat, splatHook);
   // (a map's own snow-on-rock law compiles its own source, so it keys its own program; every other map keeps the key)
-  mat.customProgramCacheKey = () => `world-terrain-splat-v54-${seaOpenings.length ? 'coast' : 'land'}${snowHold ? `-${snowHold.replace(/[^0-9.]+/g, '_')}` : ''}`; // terrain v3 (2026-10-02): v54
+  mat.customProgramCacheKey = () => `world-terrain-splat-v54-${seaOpenings.length ? 'coast' : 'land'}${snowHold ? `-${snowHold.replace(/[^0-9.]+/g, '_')}` : ''}${splatProgram.key()}`; // terrain v3 (2026-10-02): v54; ground-290: + the folded values' signature
   mat.userData.sourcedTexturesReady = sourcedTexturesReady;
   mat.userData.formationUniform = formationUniform;
   mat.userData.formationLowUniform = formationLowUniform;

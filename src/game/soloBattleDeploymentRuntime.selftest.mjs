@@ -14,7 +14,7 @@ function createHarness({ failAllies = false, failAtmosphere = false, pauseAtmosp
   compileSlices = 2, cancelCompile = false, lateCancelCompile = '', lateCancelWarm = '',
   streamedCadence = null, terrainPrograms = '', vegetationPrograms = '', failPost = false,
   watchdog = 'healthy', pauseWatchdog = false, failRevealCover = false, panel = '', deferOpponents = false, linkWaits = false,
-  lateFx = false } = {}) {
+  lateFx = false, groundLinked = null } = {}) {
   const calls = [];
   let releaseAtmosphere;
   const atmosphereGate = new Promise((resolve) => { releaseAtmosphere = resolve; });
@@ -49,13 +49,30 @@ function createHarness({ failAllies = false, failAtmosphere = false, pauseAtmosp
   const fx = { group: fxGroup };
   const gl = { isContextLost: () => false };
   const renderer = { info: {}, getContext: () => gl };
-  const warmRender = Object.assign(() => calls.push(['warmRender']), {
+  const warmResources = [];
+  // (ground-290) two ground chunks on one per-map program, linked or still linking, beside another terrain mesh
+  if (groundLinked !== null) {
+    const geometry = new THREE.BoxGeometry(), ground = new THREE.MeshBasicMaterial(), other = new THREE.MeshBasicMaterial();
+    ground.userData.splatUniforms = {};
+    warmResources.push(geometry, ground, other);
+    for (const [name, material] of [['ring', other], ['chunk-a', ground], ['chunk-b', ground]]) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.name = name;
+      terrain.add(mesh);
+    }
+    renderer.properties = { get: () => ({ currentProgram: { isReady: () => groundLinked } }) };
+  }
+  const drawnNow = () => {
+    const drawn = [];
+    terrain.traverseVisible((object) => { if (object.isMesh && object.layers.mask) drawn.push(object.name); });
+    return drawn;
+  };
+  const warmRender = Object.assign(() => calls.push(groundLinked === null ? ['warmRender'] : ['warmRender', drawnNow()]), {
     *prepareProgramsSteps() {
       // This lifecycle fixture has no native program-cache evidence.
       return { status: 'incomplete', pending: null, reason: 'not-requested' };
     },
   });
-  const warmResources = [];
   if (lateCancelWarm === 'fx') {
     const geometry = new THREE.BoxGeometry();
     const material = new THREE.MeshBasicMaterial();
@@ -577,6 +594,16 @@ assert.ok(order.indexOf('allies') < order.indexOf('enemies') && order.indexOf('e
   assert.ok(links[0] < names.indexOf('shadowWarm') && names.indexOf('shadowWarm') < links[1]
     && links[1] < names.indexOf('postWarm'), 'one before the shadow warm, one before the post warm');
   assert.equal(globalThis.__BATTLE_COUNTDOWN_WARM.deploymentLinkWaitMs.length, 2);
+  h.disposeWarmResources();
+}
+// (ground-290) the ground's own program draws one chunk between the allied and the enemy builds, once it has linked
+for (const groundLinked of [true, false]) {
+  const h = createHarness({ groundLinked, terrainPrograms: 'complete' });
+  await h.runtime.warm(Promise.resolve());
+  const names = h.calls.map(([name]) => name);
+  const between = h.calls.slice(names.indexOf('allies'), names.indexOf('enemies')).filter(([name]) => name === 'warmRender');
+  assert.deepEqual(between, groundLinked ? [['warmRender', ['chunk-a']]] : [], groundLinked ? 'one chunk, nothing else' : 'never waits for a link');
+  assert.equal(globalThis.__BATTLE_COUNTDOWN_WARM.groundFirstDrawMs === null, !groundLinked);
   h.disposeWarmResources();
 }
 // deferOpponentVisuals leaves them to the revealed countdown's warm

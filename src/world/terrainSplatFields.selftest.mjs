@@ -84,6 +84,7 @@ function fixture({ closeThrows = false } = {}) {
   const compile = new Function('THREE', 'SimplexNoise', 'torusNoise', 'canvasToTexture',
     'layer', 'own', 'state', 'closeThrows', 'groundReduxUniformValues', 'resolveGroundReduxProfile', 'groundSurfaceUniformValues', 'landUseUniformValues', 'resolveLandUseProfile', 'bakeLandUseSteps', 'landUseTierOf', 'LAND_BAKE_LAYERS', 'builtEnvironmentFor', 'PAVED_GROUND_MAX', 'ROAD_SURFACE_CODE', 'detMath', stripTypeScriptTypes(`
     const attachTerrainLandUse = () => {};
+    const perMapSplatProgram = () => ({ key: () => '', compiled: (write) => write }); // (ground-290) a sandbox build compiles no shader
     const SPLAT_FIELD_S = 256, CHUNKS = 8, CHUNK_SIZE = 128, HALF = 512;
     const LOD_SEGS = [96,48,24], SPLAT_COMMON_FRAG = '', SPLAT_NORMAL_FRAG = '', SNOW_ROCK_HOLD_LINE = '';
     let _splatFields = null;
