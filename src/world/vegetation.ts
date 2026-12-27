@@ -3032,7 +3032,7 @@ const SPRAY_ATLAS_PX = 1024;
  * tint's saturation kept: the scanned leaf is painted in its species' green already, and the tint multiplied a second one
  * over it (a lit crown's green over red 2.0 and over blue 5; a photographed oak's 1.5 and 3).
  */
-const PHOTO_CROWN = Object.freeze({ crown: { scale: 1.15, jitter: 0.45, fill: 0.9 }, shrub: { scale: 1.05, jitter: 0.3, fill: 0.4 }, tintSat: 0.4, hueSpread: 0.018 });
+const PHOTO_CROWN = Object.freeze({ crown: { scale: 1.3, jitter: 0.45, fill: 0.35 }, shrub: { scale: 1.05, jitter: 0.3, fill: 0.4 }, tintSat: 0.4, hueSpread: 0.018 });
 /** A turned crown's colour (orange, gold, russet) is its palette's alone, not the scanned green leaf's: it keeps it whole. */
 const photoTintSat = (hue: number): number => (!photoLeavesReady() ? 1 : hue < 0.14 ? 1 : PHOTO_CROWN.tintSat);
 const leafDetailNormalScale = (): number => (photoLeavesReady() ? 0.25 : LEAF_DETAIL_NORMAL_SCALE);
