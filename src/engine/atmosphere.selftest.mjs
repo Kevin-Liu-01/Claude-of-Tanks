@@ -98,8 +98,7 @@ near(desert.rayleighScale, 0.85 * ATMO_CALIBRATION.rayleighPerPreset, 1e-9, 'the
 assert.ok(desert.mieScale > verdant.mieScale, 'the dustier desert carries more aerosol');
 const mars = skyPresetToAtmosphere({ ...LEGACY_DEFAULT_PRESET, ...getMapConfig('mars').sky });
 assert.deepEqual([mars.rayleighScale, mars.mieScale, mars.mieG, mars.ozoneScale], [0.03, 60, 0.76, 0], 'Mars authors its thin CO2 sky');
-// (look-288: a butterscotch haze, as the rovers photograph it, where 3x drew rust-red air)
-assert.ok(mars.mieTint[0] > mars.mieTint[2] * 1.8, 'Martian dust absorbs blue');
+assert.ok(mars.mieTint[0] > mars.mieTint[2] * 3, 'Martian dust absorbs blue');
 assert.ok(mars.groundAlbedo[0] > mars.groundAlbedo[2], 'a rust ground bounce');
 assert.equal(skyPresetToAtmosphere({ ...LEGACY_DEFAULT_PRESET, mieDirectionalG: 0.99 }).mieG, ATMO_CALIBRATION.mieGMax, 'mieG is clamped');
 assert.deepEqual(sunDirectionOf(90, 0).map((v) => +v.toFixed(9)), [0, 1, 0]);

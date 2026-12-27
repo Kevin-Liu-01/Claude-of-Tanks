@@ -206,7 +206,7 @@ export const TALL_GRASS = Object.freeze({
    * blade's mean holds at 1.2). */
   farWidth: 1.1,
   bladeGamma: Object.freeze({ near: 0.75, far: 0.35 } as const),
-  bladeLift: Object.freeze({ near: 0.92, far: 0.80 } as const), // (look-288) 1.0 / 1.2: over the photo turf the tufts stood out as pale confetti
+  bladeLift: Object.freeze({ near: 1.0, far: 1.02 } as const), // (look-288) the far was 1.2: over the photo turf the tufts stood out as pale confetti
   /** How much darker a crushed blade stays while the bruise lasts (the lane behind the tracks). */
   crushDarken: 0.28,
   cacheCells: 720,  // the 529-cell far ring plus recently visited columns; bounded and larger than the active ring

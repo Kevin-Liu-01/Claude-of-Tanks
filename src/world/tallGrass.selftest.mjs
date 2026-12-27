@@ -483,8 +483,7 @@ assert.ok(blades(grass.far).every(([, , w]) => w > TALL_GRASS.farWidth * 0.8 - 1
   assert.ok(TALL_GRASS.bladeGamma.far < TALL_GRASS.bladeGamma.near && TALL_GRASS.farWidth > 1 && TALL_GRASS.farWidth < 2.5);
   assert.equal(shader.uniforms.uBladeLift.value, TALL_GRASS.bladeLift.near);
   assert.equal(farShader.uniforms.uBladeLift.value, TALL_GRASS.bladeLift.far, 'the far ring takes its own lift');
-  // (look-288) over the photo turf a lifted tuft stood out as pale confetti: no ring draws its blades brighter than their ramp
-assert.ok(TALL_GRASS.bladeLift.far > 0.6 && TALL_GRASS.bladeLift.far <= TALL_GRASS.bladeLift.near && TALL_GRASS.bladeLift.near <= 1);
+  assert.ok(TALL_GRASS.bladeLift.far > 1 && TALL_GRASS.bladeLift.far <= 1.5 && TALL_GRASS.bladeLift.near === 1);
   assert.equal(shader.uniforms.uWindTime, farShader.uniforms.uWindTime, 'one clock, one camera, one press field for both rings');
   csm.setSniperFade(1, true); assert.equal(shader.uniforms.uSniperFade.value, 1);
   csm.setSniperFade(0); csm.update(1, cam); assert.ok(shader.uniforms.uSniperFade.value < 0.01, 'the fade eases out');

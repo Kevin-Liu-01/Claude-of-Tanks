@@ -156,9 +156,9 @@ function assertIdentity(form, levels) {
   }
 }
 function assertCoverageBudget(levels, legacy) {
-  // (look-288) a smaller level holds its own card's cover within ±8 % (coverageMips.ts), so two cards of one cover may
-  // land 1.08 / 0.92 apart there; the full-size cards compare exactly
-  for (const [i, level] of levels.entries()) assert.ok(level.covered <= legacy[i].covered * (i ? 1.08 / 0.92 : 1),
+  // (look-288) every level holds its own card's cover within ±8 % (coverageMips.ts), so on the last few, 16 texels and
+  // under, two cards of one cover may land 1.08 / 0.92 apart; the larger ones compare exactly
+  for (const [i, level] of levels.entries()) assert.ok(level.covered <= legacy[i].covered * (level.width > 16 ? 1 : 1.08 / 0.92),
     `${level.width}px covered alpha texels ${level.covered} exceed legacy ${legacy[i].covered}; hold candidate`);
 }
 function emit(texture, label) {

@@ -129,7 +129,7 @@ export const GROUND_CLASSES: Readonly<Record<GroundClass, GroundClassRow>> = Obj
   // airless or Martian regolith: fine dust over basalt grit and the ejecta's stones
   regolith: row(photo('sand'), 'sand', 0, 'stones', 0.5, 'none', 'sand'),
   // the bedded sandstone and mudstone walls (terrain.ts makeSandstoneLayer)
-  sandstone: row(painter('terrain.ts makeSandstoneLayer'), 'rock', 0, 'none', 0, 'none', 'earth'),
+  sandstone: row(painter('terrain.ts makeSandstoneLayer under the cliff set (the rock set on Mars)'), 'rock', 0, 'none', 0, 'none', 'earth'),
   // wind-packed snow: crust and powder, sastrugi, the clods of broken crust
   // (c8, Whiteout: "faint scattered pale round dots") no stones on fresh snow
   snow: row(photo('snow'), 'snow', 0, 'none', 0, 'sedge', 'snow'),

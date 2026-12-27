@@ -132,11 +132,11 @@ const ROCK_CLIMATE: Readonly<Record<string, RockClimate>> = Object.freeze({
   titan_gorge: { moss: 0, dust: 0.7, lith: 'sandstone', lichen: [0.04, BLACK, ORANGE, 0.6], varnish: 0.27 },
   // (item 46) Siwa's scarps and its Shali are the Miocene limestone of the Marmarica plateau, cream to tan, the varnish
   // thinner on a carbonate (was sandstone, varnish 0.24)
-  oasis: { moss: 0, dust: 0.7, lith: 'limestone', lichen: [0.04, ORANGE, BLACK, 0.5], varnish: 0.1, tone: [0.10, 0.24, 0.54] },
+  oasis: { moss: 0, dust: 0.7, lith: 'limestone', lichen: [0.04, ORANGE, BLACK, 0.5], varnish: 0.1, tone: [0.10, 0.24, 0.61] },
   mars: { moss: 0, dust: 0.9, lith: 'basalt', lichen: [0, PALE, PALE, 1] },
   moon: { moss: 0, dust: 0.7, lith: 'basalt', lichen: [0, PALE, PALE, 1] },
   // (item 46) Ronda's gorge is cut in a buff Miocene calcarenite, a sandy limestone (its colour only)
-  cliffbridge: { moss: 0.6, dust: 0.6, lith: 'limestone', lichen: [0.19, ORANGE, PALE, 0.5], tone: [0.1, 0.18, 0.46] },
+  cliffbridge: { moss: 0.6, dust: 0.6, lith: 'limestone', lichen: [0.19, ORANGE, PALE, 0.5], tone: [0.1, 0.18, 0.51] },
   winter: { moss: 0, dust: 0, lith: 'granite', lichen: [0.16, BLACK, YELLOW_GREEN, 0.6] },
   whiteout: { moss: 0, dust: 0, lith: 'granite', lichen: [0.12, BLACK, YELLOW_GREEN, 0.7] },
 });

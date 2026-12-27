@@ -513,7 +513,7 @@ assert.deepEqual(['copper_mesa', 'orchard', 'reservoir', 'mars', 'moon'].map((m)
 // sandstones, the Saar's Buntsandstein, Siwa's Miocene limestone
 assert.deepEqual(['autumn', 'monsoon', 'foundry', 'oasis'].map((m) => rockLithologyFor(m)), ['limestone', 'sandstone', 'sandstone', 'limestone'],
   'Amberford, Monsoon Ridge, Ironworks and Sunscar in their own stone');
-assert.ok(rockBaseToneFor('foundry')[0] < 0.06 && rockBaseToneFor('oasis')[2] > 0.5 && rockBaseToneFor('cliffbridge')[2] > 0.45,
+assert.ok(rockBaseToneFor('foundry')[0] < 0.06 && rockBaseToneFor('oasis')[2] > 0.6 && rockBaseToneFor('cliffbridge')[2] > 0.5,
   'the Saar\'s red sandstone, Siwa\'s cream limestone, Ronda\'s buff calcarenite');
 assert.ok(['conglomerate', 'breccia'].every((l) => [0, 1, 2].every((v) => BOULDER_KINDS[boulderKindFor(l, v)] !== 'rounded')),
   'the clastic rocks break as blocks and slabs (wave 346: "no egg domes")');

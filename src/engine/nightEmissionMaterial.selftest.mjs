@@ -202,7 +202,7 @@ assert.strictEqual(exposureUniform, compileMask().shader.uniforms.nightEmissionE
 assert.equal(regular.shader.uniforms.nightEmissionFloorExposure.value, NIGHT_RED_FLOOR_EXPOSURE);
 // the floors keep the key the lenses were authored under — the legacy rig's exposure (the Garage, the galaxy skies), at or
 // above the grounded day key, so no daylight camera dims an unlit floor (2026-10-03: whatever the grounded key)
-assert.ok(NIGHT_RED_FLOOR_EXPOSURE >= LEGACY_EXPOSURE, 'at or above the authored lenses\' key (the legacy rig\'s exposure)');
+assert.equal(NIGHT_RED_FLOOR_EXPOSURE, Math.max(LEGACY_EXPOSURE, EXPOSURE_KEY), 'the brighter of the two keys, no higher (look-288: the day key passed the legacy rig\'s exposure)');
 assert.ok(NIGHT_RED_FLOOR_EXPOSURE >= EXPOSURE_KEY, 'at or above the grounded rig\'s day key');
 for (const line of [
   // (release 230: mask 3, the cool LED, is not a red lens)

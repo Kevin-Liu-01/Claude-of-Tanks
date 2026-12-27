@@ -27,7 +27,7 @@ for (let x = -300; x <= 300; x += 3.1) for (let z = -300; z <= 300; z += 3.7) {
   n++;
   if (p.g > 1.04 && p.r < 0.94) fresh++;
   if (p.cured > 0.5) cured++;
-  if (p.r > 1.04 && p.b < 0.93) russet++; // look-288: half as strong (0.8 -> 0.4), the same stands
+  if (p.r > 1.08 && p.b < 0.85) russet++;
   for (const k of ['r', 'g', 'b']) assert.ok(p[k] > 0.6 && p[k] < 1.25, `a mild multiplier (${k} ${p[k]})`);
   assert.ok(p.value >= 0.86 && p.value <= 1.14 && p.cured >= 0 && p.cured <= 1);
 }

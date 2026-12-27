@@ -20,7 +20,6 @@ export interface TallGrassBiome {
   /** Mean blade height (m) and its ± fraction. */
   heightM: number;
   heightVar: number;
-  /** Blade width at the root (m). */
   /** Linear rgb at the root and the tip. */
   base: readonly [number, number, number];
   tip: readonly [number, number, number];

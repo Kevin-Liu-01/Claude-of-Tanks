@@ -53,9 +53,9 @@ for (const [base, entry] of Object.values(ledgers).flatMap((ledger) => Object.en
     for (const o of Object.values(entry.outputs[tier])) assert.equal(o.size, size, `${base} ${tier}: ${o.file} is ${size} px`);
   }
   assert.ok(tierBytes('512') < tierBytes('1k'), `${base}: the phone tier is the smaller`);
-  // (look-288) the Poly Haven sources are compact JPGs already, so a ratio to them says little: what a player fetches is capped
-  // under the lawn set's 2.69 MB that the turf replaced
-  assert.ok(tierBytes('1k') <= 0.7 * sourceBytes || tierBytes('1k') < 2_400_000, `${base}: the 1K tier saves ≥ 30 % or stays under 2.4 MB (${tierBytes('1k')} of ${sourceBytes} B)`);
+  // (look-288) two Poly Haven sources are compact JPGs already (2.9 and 2.2 MB against 4 to 6): each has its own measured share
+  const share = { forrest_ground_01: 0.81, cliff_side: 0.79 }[base] ?? 0.7;
+  assert.ok(tierBytes('1k') <= share * sourceBytes, `${base}: the 1K tier saves ≥ ${Math.round(100 - share * 100)} % (${tierBytes('1k')} of ${sourceBytes} B)`);
   for (const tier of Object.keys(TIERS)) {
     const { Color, NormalGL, ORM } = entry.outputs[tier];
     assert.ok(NormalGL.error.meanAngleDeg < 2.5, `${base} ${tier}: normal within 2.5° (${NormalGL.error.meanAngleDeg})`);
