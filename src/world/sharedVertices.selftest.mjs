@@ -90,7 +90,7 @@ for (const mode of ['range', 'edge', 'two attributes', 'whole']) {
     for (let z = -6; z < 6; z += 0.1) { press.pressHull(0.4, z, 0, 3, 1.5); press.step(1 / 60); }
     for (let i = 0; i < 40; i++) press.step(1 / 60);
     const copy = group.children.find((m) => m.name === 'crush-crate').geometry;
-    assert.equal(copy.index, null, 'the copy is its own soup');
+    assert.ok(copy.index === null, 'the copy is its own soup');
     return ['position', 'normal'].map((name) => copy.getAttribute(name).array.slice());
   };
   const was = soup(12).translate(-27, 1.5, 0).scale(0.07, 0.5, 1).getAttribute('position').array, [plain, shared] = [pressed(false), pressed(true)];
@@ -121,10 +121,10 @@ for (const mode of ['range', 'edge', 'two attributes', 'whole']) {
   const pool = new THREE.InstancedMesh(soup(2), material, 3); alignPoolLayout(pool);
   assert.ok(pool.instanceColor.array.length === 9 && pool.instanceColor.array.every((v) => v === 1), 'a white tint');
   pool.setColorAt(1, new THREE.Color(0.5, 0.25, 0.125)); const tint = pool.instanceColor; alignPoolLayout(pool);
-  assert.equal(pool.instanceColor, tint, 'a pool with a tint keeps it');
+  assert.ok(pool.instanceColor === tint, 'a pool with a tint keeps it');
   const baked = new THREE.MeshStandardMaterial({ vertexColors: true }); clutterLodDefaults(baked);
   const clutter = new THREE.InstancedMesh(soup(2), baked, 1); alignPoolLayout(clutter);
-  assert.equal(clutter.instanceColor, null, 'an unprinted pool takes no tint (none of its family has one)');
+  assert.ok(clutter.instanceColor === null, 'an unprinted pool takes no tint (none of its family has one)');
   assert.ok(clutter.geometry.getAttribute(CLUTTER_LOD_ATTRIBUTE).array.every((v) => v === 0), 'untagged: drawn at every distance');
   const bare = soup(2); bare.deleteAttribute('color');
   assert.equal(whitenPool(bare, new THREE.MeshStandardMaterial({ map: new THREE.Texture() })), true);
