@@ -628,7 +628,7 @@ export default defineConfig({
             // FX and kill cam all import the reader, so on its own it became one more game boot request. The group takes
             // exactly these three modules, none of their dependencies.
             { name: 'dom', test: /[\\/]src[\\/]ui[\\/](?:dom|accessibilityPreferences|tokens[\\/]tokenSelection)\.ts$/, includeDependenciesRecursively: false },
-            { name: 'groundBounce', test: /(?:[\\/]three[\\/]examples[\\/]jsm[\\/]postprocessing[\\/]Pass\.js|[\\/]src[\\/]engine[\\/](?:atmosphere|cloudscapes|lightModelCore|hazeLaw|groundBounce)\.ts)$/, includeDependenciesRecursively: false },
+            { name: 'groundBounce', test: /(?:[\\/]three[\\/]examples[\\/]jsm[\\/]postprocessing[\\/]Pass\.js|[\\/]src[\\/]engine[\\/](?:atmosphere|cloudscapes|lightModelCore|hazeLaw|groundBounce|coverageMips)\.ts)$/, includeDependenciesRecursively: false },
             // 2026-10-19 (gameplay-modes-228 round 2): TEAM NATIONS' country table and its planner are one chunk — the
             // garage's TEAMS switch reads the table, the solo roster plans with both, the rooms read both — instead of
             // two boot requests (the table and the planner each split off on their own)
