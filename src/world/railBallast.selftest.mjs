@@ -92,11 +92,12 @@ for (const mapId of ['foundry', 'steppe']) {
 }
 assert.ok(beds > 50 && shoulders === beds * 2, `two shoulders a bed (${beds} beds, ${shoulders} shoulders)`);
 
-// 3. the hook, on the props grime hook's anchors (pinned against props.ts)
+// 3. the hook, on the props grime hook's anchors (pinned against propsSurfacePrograms.ts, props-291)
 const props = readFileSync(new URL('./props.ts', import.meta.url), 'utf8');
+const grimeSource = readFileSync(new URL('./propsSurfacePrograms.ts', import.meta.url), 'utf8');
 for (const anchor of ["'#include <common>\\nvarying vec3 vGrimeW;\\nvarying vec3 vGrimeN;'", 'vGrimeN = normalize(mat3(modelMatrix) * gn);\n}`);',
   "'#include <common>\\nvarying vec3 vGrimeW;\\nvarying vec3 vGrimeN;\\nuniform sampler2D uGrime;'"]) {
-  assert.ok(props.includes(anchor), `the grime hook still writes the anchor the ballast hook reads: ${anchor.slice(0, 60)}`);
+  assert.ok(grimeSource.includes(anchor), `the grime hook still writes the anchor the ballast hook reads: ${anchor.slice(0, 60)}`);
 }
 const grimed = () => ({
   uniforms: {},

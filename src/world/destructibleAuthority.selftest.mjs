@@ -103,6 +103,8 @@ function fixture(specs = [['crate', 0, 0], ['wallstone', 0, 0], ['barrel', 0, 0]
   const context = {
     THREE, ...seam, ...loose, createLoosePropBodies, setToppleAxis, settledToppleAngle, setCrushedRecords,
     registerWorldNightLighting, setWorldNightFixtureActive, mats,
+    // (props-291) the pools with authored lamps wear copies of their family's material: the registration reads those
+    fixtureVariants: new Map(['structureWood', 'structureMetal', 'structureCanvas'].map((key) => [key, mats[key]])),
     destructibles: records, dPools: pools, obstacles, looseRecords: bodies, activeLoose: [],
     heightField: { getHeightAt: () => 0, getNormalAt: () => ({ x: 0, y: 1, z: 0 }) },
     group, mapId: 'authority-fixture', worldKey: 'authority-fixture', seed: 7719, drng: rng, mulberry32: seeded,

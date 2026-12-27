@@ -1,0 +1,103 @@
+// src/world/sharedVertices.ts — the town's merged meshes draw each corner once (props-291).
+//
+// The props' buckets and batches are triangle soup: three vertices a triangle, none shared, because the destruction
+// writes them by vertex range (structureDamageSeam.ts spans, crushableClutter.ts pieces) and reads three to a triangle.
+// The GPU then ran the vertex shader for every one: at Ruin Spires' chase view 3.6 M vertices, of which 2.0 M differ.
+//
+// An index over the soup lets it skip the copies and leaves the soup as it is: slot i of the index draws vertex i, or an
+// earlier vertex within WINDOW of it that is the same in every attribute, bit for bit. Every span, tag and reader of the
+// positions stays right, and the same triangles draw. A write to any attribute range puts the slots that could point into
+// it back on their own vertices, so a falling house moves as it did.
+import * as THREE from 'three';
+
+/** How far back a slot may point. A corner's copies lie in its own and the next few triangles: 24 slots find 97 % of what
+ *  a search of the whole mesh finds, and a write has to release no more than this many slots past its range. */
+export const SHARE_WINDOW = 24;
+/** The group's meshes to share, by name: the buckets and batches, and the instanced pools. */
+const SHARED = ['props-', 'destructible-'];
+/** Slots searched between two pauses of a paced build. */
+const SLICE = 1 << 17;
+/** Under this many vertices a mesh is left alone: nothing to gain. */
+const MIN_VERTICES = 600;
+
+type Bits = { array: Uint32Array | Uint16Array | Uint8Array; size: number };
+
+/** An attribute's bits, so the comparison is exact and never takes two NaNs or the two zeros for each other. */
+function bitsOf(attribute: THREE.BufferAttribute): Bits | null {
+  const { array, itemSize: size } = attribute;
+  if (array.BYTES_PER_ELEMENT === 4) return { array: new Uint32Array(array.buffer, array.byteOffset, array.length), size };
+  if (array.BYTES_PER_ELEMENT === 2) return { array: new Uint16Array(array.buffer, array.byteOffset, array.length), size };
+  if (array.BYTES_PER_ELEMENT === 1) return { array: new Uint8Array(array.buffer, array.byteOffset, array.length), size };
+  return null;
+}
+
+/** Give a triangle-soup geometry an index onto its first copies (see above). False when it is not one to share. */
+export function* shareVertices(geometry: THREE.BufferGeometry): Generator<void, boolean, void> {
+  const position = geometry.getAttribute('position');
+  if (geometry.index || !position || position.count < MIN_VERTICES || Object.keys(geometry.morphAttributes).length) return false;
+  // (a pool's per-copy streams say nothing of a vertex)
+  const attributes = (Object.values(geometry.attributes) as THREE.BufferAttribute[])
+    .filter((attribute) => !(attribute as Partial<THREE.InstancedBufferAttribute>).isInstancedBufferAttribute), bits: Bits[] = [];
+  for (const attribute of attributes) {
+    const b = attribute.isBufferAttribute && attribute.count === position.count ? bitsOf(attribute) : null;
+    if (!b) return false;
+    bits.push(b);
+  }
+  const n = position.count, first = bitsOf(position as THREE.BufferAttribute)!.array;
+  const slots = n > 0xffff ? new Uint32Array(n) : new Uint16Array(n);
+  for (let i = 0; i < n; i++) {
+    slots[i] = i;
+    const x = first[i * 3], y = first[i * 3 + 1], z = first[i * 3 + 2];
+    search: for (let j = i - 1, end = Math.max(0, i - SHARE_WINDOW); j >= end; j--) {
+      if (first[j * 3] !== x || first[j * 3 + 1] !== y || first[j * 3 + 2] !== z) continue;
+      for (const { array, size } of bits) {
+        for (let k = 0; k < size; k++) if (array[j * size + k] !== array[i * size + k]) continue search;
+      }
+      // the copy's own first copy when that is in reach, so a fan of triangles draws one vertex
+      slots[i] = i - slots[j] <= SHARE_WINDOW ? slots[j] : j;
+      break;
+    }
+    if ((i + 1) % SLICE === 0) yield;
+  }
+  const index = new THREE.BufferAttribute(slots, 1);
+  geometry.setIndex(index);
+  geometry.userData.sharedVertices = true;
+  for (const attribute of attributes) releaseOnWrite(attribute, index);
+  return true;
+}
+
+/** Whether a geometry's index is only this module's: its vertices are still a soup, three to a triangle in order. */
+export const isSharedSoup = (geometry: THREE.BufferGeometry): boolean => geometry.userData.sharedVertices === true;
+
+/** Share the props group's merged meshes and pools, once every attribute is on them. Only a page that draws them asks (map.ts): the
+ *  Node builds read the soup. */
+export function* sharePropsVertices(group: THREE.Object3D): Generator<void, void, void> {
+  for (const child of group.children) {
+    const mesh = child as THREE.Mesh;
+    if (mesh.isMesh && SHARED.some((prefix) => mesh.name.startsWith(prefix))) yield* shareVertices(mesh.geometry);
+  }
+}
+
+/** A write of `attribute` (three's one signal for it, needsUpdate) puts the slots that may draw the written vertices back
+ *  on their own: its ranges and the window past each, or every slot for a write that names no range. */
+function releaseOnWrite(attribute: THREE.BufferAttribute, index: THREE.BufferAttribute): void {
+  const slots = index.array as Uint32Array | Uint16Array, { itemSize } = attribute;
+  const release = (from: number, to: number): void => {
+    let changed = false;
+    for (let i = from; i < to; i++) if (slots[i] !== i) { slots[i] = i; changed = true; }
+    if (!changed) return;
+    index.addUpdateRange(from, to - from);
+    index.needsUpdate = true;
+  };
+  Object.defineProperty(attribute, 'needsUpdate', {
+    configurable: true,
+    set(this: THREE.BufferAttribute, value: boolean) {
+      if (value !== true) return;
+      this.version++;
+      if (!this.updateRanges.length) { release(0, slots.length); return; }
+      for (const { start, count } of this.updateRanges) {
+        release(Math.floor(start / itemSize), Math.min(slots.length, Math.ceil((start + count) / itemSize) + SHARE_WINDOW));
+      }
+    },
+  });
+}

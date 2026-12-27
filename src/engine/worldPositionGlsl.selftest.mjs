@@ -102,7 +102,7 @@ const src = walk(join(ROOT, 'src'), new Map());
 const real = census(src);
 assert.ok(clean(real), `hand-built world positions outside worldPositionGlsl: ${JSON.stringify(real, null, 1)}`);
 // the hooks the lane moved onto it run it
-const users = ['src/world/props.ts', 'src/world/maps/clutterKit.ts', 'src/world/mudWallShader.ts', 'src/world/stoneWallShader.ts', 'src/world/rockDressing.ts'];
+const users = ['src/world/propsSurfacePrograms.ts', 'src/world/maps/clutterKit.ts', 'src/world/mudWallShader.ts', 'src/world/stoneWallShader.ts', 'src/world/rockDressing.ts'];
 for (const f of users) assert.match(src.get(f) ?? '', /worldPositionGlsl\(/, `${f} runs worldPositionGlsl`);
 
 // ---- planted controls: each failure the census claims, made to happen
