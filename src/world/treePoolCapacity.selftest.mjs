@@ -60,7 +60,9 @@ const dependencies = { THREE, mulberry32, TREE_ARCHETYPES, treeTrunkCollisionRad
   // the woods catch-up (item 41, 2026-10-22): round 8's canopy form by place — off in the sandbox (the receipts' maps)
   canopyForm: false, WOOD_MARGIN_K: 0.85, WOOD_INTERIOR_TRUNK_SHADE: 0.42, treeBiomeCanopyForm: () => false,
   // (2026-10-08, wave 278: a place under snow lays its load on the slots' palettes)
-  treeBiomeSnow, treeBiomeSnowPalette };
+  treeBiomeSnow, treeBiomeSnowPalette,
+  // (look-288) the scratch colour a trunk's slot is shaded in (vegetation.ts module scope)
+  _trunkShadeColor: new THREE.Color() };
 
 function compile(legacy) {
   const pools = legacy ? poolCode.replace(capacityLine, 'const capacity = trees.length;') : poolCode;
