@@ -1597,15 +1597,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36820,
-      "sha256": "29f8518e6cc416790c63e1567072afe22f3617e880dd746e511c96e471e96b89",
+      "bytes": 35658,
+      "sha256": "8565cd1fe43b78ca2431460446fda62efc17528eeddcfcdd3caac1304bc88900",
       "thumbnail": {
         "file": "thumbs/m3a3_bradley_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 14280,
-        "sha256": "afddb64a1052d946a20f7b6fa2b2f27911e2ce994224074f2b27efc99456cc51",
+        "bytes": 13558,
+        "sha256": "4c3598fe1845cf574f942e68110c2935852bd8d9a4373e77824145e861f5a592",
         "frame": [25,63,227,250]
       }
     },
@@ -1614,16 +1614,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24692,
-      "sha256": "d10b70c61fe02932a60cd0ff1991923676d466126e31803fef2e70111edeae77"
+      "bytes": 26718,
+      "sha256": "d846b4290e394a7d005acf4d4de89d428b005c16ad815f19c14f1e15caf09fa8"
     },
     "side": {
       "file": "m3a3_bradley_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 18904,
-      "sha256": "ebe86b6dd93a4c5a6bbbf9d0ce5bdd5c9806f14d7ace147a8dcdfdc55633247e"
+      "bytes": 18442,
+      "sha256": "a76ccf2a63de1e109190af8462a0c96fd1f30a4e53a9b056c9b3e6128cab0e5b"
     },
     "topSilhouette": {
       "file": "m3a3_bradley_top_silhouette.png",
@@ -1646,24 +1646,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36098,
-      "sha256": "9d93f7e26b4342ed2296d788a7f29d18182c6199f199e9aaf9df06fc3fce7a75"
+      "bytes": 37806,
+      "sha256": "cb16fa1ea95013f5382daed55b77f99f91b5c29c15e951ec18c13c23c47a8381"
     },
     "modulesSide": {
       "file": "m3a3_bradley_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40282,
-      "sha256": "80fbabcffd93914416dd583bf3de830e5cfcca807ca0e4900668fd0001660db9"
+      "bytes": 41160,
+      "sha256": "57d7f18d05b35dd87fdae48338ecccb5bc14980398bd1a2026adb350610dd7f0"
     },
     "crewSide": {
       "file": "m3a3_bradley_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38262,
-      "sha256": "a421016ea712d7c214a6153705cc18a537a6c2706b440351856086b0ef1bca1c"
+      "bytes": 40456,
+      "sha256": "0a4ec78ceedd772db738b199b20108ebf42c578b6c4d793549270c1888063299"
     },
     "markings": {
       "file": "m3a3_bradley_markings.png",

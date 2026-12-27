@@ -1183,39 +1183,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 51198,
-      "sha256": "c93dab67730af148248533d1d876f24f24059591222c722d6898ba866d01f9a6"
+      "bytes": 51748,
+      "sha256": "366527aea6bef987f215111d9e5a2f0bced9f82692787dff5141b18271e1b3c9"
     },
     "modulesSide": {
       "file": "griffin_viper_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 50292,
-      "sha256": "7750d288eb5c11d2caac5cefcd4f83a813ed3f41002abc4549cf502dc7e549bd"
+      "bytes": 50128,
+      "sha256": "642ffcbe60724cf72558d7264325179dfb186ebaf041432864baf5e0c9a8d7ab"
     },
     "crewSide": {
       "file": "griffin_viper_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 47894,
-      "sha256": "61f14548bcfd0c6998d52fccb8afed56484e34a73bd6538b37d2033fe3d1ca47"
+      "bytes": 47798,
+      "sha256": "e8cb65b7dfdb2bce2d8fc48ceb868150962482d4c708ee1379fc08acf31c0152"
     },
     "angle": {
       "file": "griffin_viper_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36000,
-      "sha256": "0c131363b3795b508d8f761a00e1139a6fcb17e2e9cbd24a8b32470cb70650c0",
+      "bytes": 35262,
+      "sha256": "efbb87213cc58c6fe606e4aa27c6637eead3db4ed769fa27696d16dfd6bd6f22",
       "thumbnail": {
         "file": "thumbs/griffin_viper_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 13520,
-        "sha256": "c7f4f0164a759a7b597538c2e0a88a5445fbd3698641eed97d926fdd617b3b06"
+        "bytes": 12968,
+        "sha256": "fb5283673dc7705e1bcc120cddcda8d7740139073cc55297baa15d70a8808060"
       }
     },
     "top": {
@@ -1223,16 +1223,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32536,
-      "sha256": "c943e61ddfc90508303df34f7c0c4414336afc8442fe42170da2fcc16056c025"
+      "bytes": 32970,
+      "sha256": "bd44ab4a1bda5be7896094602bd17cce38eed878c01a628d2159dc3469fc7399"
     },
     "side": {
       "file": "griffin_viper_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 20472,
-      "sha256": "90af237403f7ca9a449c58835b7c756829150948c9344d9c6c57270ec355b7e9"
+      "bytes": 19658,
+      "sha256": "5308fe6a5b63b335917663e4ff28d48010b2b49623c7cae68e22b264452b78a8"
     },
     "topSilhouette": {
       "file": "griffin_viper_top_silhouette.png",

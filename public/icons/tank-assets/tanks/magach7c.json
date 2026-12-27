@@ -537,15 +537,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29854,
-      "sha256": "235b767a84496b0f03416ad53fc569391fe092300c03d1e0f73348f2faa552be",
+      "bytes": 28778,
+      "sha256": "88701cda5e6f7631267165bf2cd35ac52e0fd9c6756baf7782930d14fbc11225",
       "thumbnail": {
         "file": "thumbs/magach7c_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12162,
-        "sha256": "0591b94b7c42cdd37f01d1f669154b37c84b26c580e0637833dfde8cf477e123",
+        "bytes": 11662,
+        "sha256": "ceb1017d5a0c534474fd45d6e1c92d0255ec435fcb3e164b367b9f4153b4b940",
         "frame": [22,107,228,250]
       }
     },
@@ -554,16 +554,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11306,
-      "sha256": "5e679ef7c88aa27bbcdcd426385137cff4dbf658cb446498b0f76521ff39f9cc"
+      "bytes": 11820,
+      "sha256": "a654205d92687ab695cce8ee4a562f57c9d94f6b82ca937e0e1441165bf9d9d6"
     },
     "side": {
       "file": "magach7c_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11488,
-      "sha256": "61ca74c42e73c29ff12dc8203fb3b40ea305620ae3cdb807cddb1e0c5f27ae78"
+      "bytes": 10724,
+      "sha256": "4c03ffe15017b1cc69450411d03be1673cb877ad18d8451dd237441db6ace904"
     },
     "topSilhouette": {
       "file": "magach7c_top_silhouette.png",
@@ -586,24 +586,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28436,
-      "sha256": "f9c38f39775a93622b3d51e20153061993c9cab2c20694565297b66f33ef8b28"
+      "bytes": 29470,
+      "sha256": "f6e190388e0272f83352b6ad16a124a4fcc9d371e1b691278b6d9cb43d31e567"
     },
     "modulesSide": {
       "file": "magach7c_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29428,
-      "sha256": "47bf18f895bc961c0966bda240953b9a0bc794e7e2a201a6026759a6b3d16c04"
+      "bytes": 29826,
+      "sha256": "2b9f86440d08e323614804045745e1d14afebae8281cd4cbe2e9a5067958b871"
     },
     "crewSide": {
       "file": "magach7c_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26302,
-      "sha256": "0a3c4384f6f7859821550a93aff5c4f19ebc262c7b52d3908cb3dbf1d0150bde"
+      "bytes": 26412,
+      "sha256": "afcec23c288f7d2a336b010944fa584a323851e1d5e65798210b9490b619c1d9"
     },
     "markings": {
       "file": "magach7c_markings.png",

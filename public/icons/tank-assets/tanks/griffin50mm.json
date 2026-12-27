@@ -539,39 +539,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34556,
-      "sha256": "273a30af7b9f95f9525bbe275f4f1175e286c3cf6ffea69badd4aefeb9440023"
+      "bytes": 39890,
+      "sha256": "8b48cddfeaeb0043798a2ea60448eadebfe889c47d4ebce206d9e33646d3af94"
     },
     "modulesSide": {
       "file": "griffin50mm_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35266,
-      "sha256": "198b1d761785bb02bab8c98224b6552eb94d58d3ae456625ce67f36c124ee80b"
+      "bytes": 39882,
+      "sha256": "b91ac953b9c1e2a75f1ab4827123f88e1fbfe035551c9f376c8bb128d41933b9"
     },
     "crewSide": {
       "file": "griffin50mm_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32488,
-      "sha256": "4210561d9090431914c2f4a567affdffd524ed0ccb994f8dff253d426a6edcc9"
+      "bytes": 37972,
+      "sha256": "1b4f90512875cd9df884fcf8fb42e7634a70fbedea6cbda459b289d10ae2e689"
     },
     "angle": {
       "file": "griffin50mm_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30052,
-      "sha256": "ca276e483ab8f281ad78847073e8d5fcf86ea89aec60332186e0ae8c67e488e9",
+      "bytes": 30046,
+      "sha256": "85094aafbc246715cfe9ce1a4c2957d913d5c577c08da841b395d324b8bad317",
       "thumbnail": {
         "file": "thumbs/griffin50mm_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12656,
-        "sha256": "753b507129ce308b9186fe315ce7c5b2884f8adbc8b77668ef621b9c30bb747e",
+        "bytes": 12180,
+        "sha256": "84c546cab8c38dadc4b4351edb3960b3f2de747fd18c89a7a001079d7dc85255",
         "frame": [24,98,227,250]
       }
     },
@@ -580,16 +580,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17264,
-      "sha256": "e7782be0b3aad95dd87e0aed2cfbec2e04c7589896579db2915c284bcd6567c1"
+      "bytes": 19386,
+      "sha256": "bdbe0dd0d94c55d65c4f40da01c8892643239bde57f3097b2218f1e46d403c78"
     },
     "side": {
       "file": "griffin50mm_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 17278,
-      "sha256": "89a0673518d42bdea0d0b614d1b3a1903e1d67a55f06ec7f8644933e023b2718"
+      "bytes": 18104,
+      "sha256": "79ac3c446fd1c747a98c2a388ff2e53a783463ed9aef1687c431683875defd6c"
     },
     "topSilhouette": {
       "file": "griffin50mm_top_silhouette.png",

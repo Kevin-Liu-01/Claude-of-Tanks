@@ -927,39 +927,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32288,
-      "sha256": "188e7519c269a95e6e183d3171bc27e985112c99452dc57493d480752c3d98ca"
+      "bytes": 32696,
+      "sha256": "b6f2803549429455db0797c817022f80f1c152b1f478ec38d5ea4549b2517ce3"
     },
     "modulesSide": {
       "file": "puma_s1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34944,
-      "sha256": "206ee9f4e2b0d42774258caf577f430a0ac837a6c88cbed6c40e3691888df910"
+      "bytes": 35534,
+      "sha256": "b3b1e76c2711a65dd89d60b729daca48e7ba7ba1f7a7ecce5f923e7fcb8067a5"
     },
     "crewSide": {
       "file": "puma_s1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30034,
-      "sha256": "dc4abb00cae0065a770d4e751f852c90f6c926ce3e02f102bfcd4fe13977745b"
+      "bytes": 30920,
+      "sha256": "c0a74491fe660d909fd1c2302a85adcd5a63f53748a3b83a7c20ff9ef14769a6"
     },
     "angle": {
       "file": "puma_s1_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26874,
-      "sha256": "d4ea50714a9a3b6273124f9a90320b3fc9ee231c0ec761bc26617657c12d57e7",
+      "bytes": 25950,
+      "sha256": "7ac939af892c5fe4495781710b5962dcbd4d0c7fd86819a2a5f05a0fc0b5602d",
       "thumbnail": {
         "file": "thumbs/puma_s1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11146,
-        "sha256": "6ea5d561f7272f75d198c455ee49059e32a001b5bf40dbe3d7323621098382d8",
+        "bytes": 10782,
+        "sha256": "a627c3db77252c5e713e9f9047ac7b356377ef56ce8834f8e3b711e7c74be98c",
         "frame": [27,74,228,248]
       }
     },
@@ -968,16 +968,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18010,
-      "sha256": "a09a90e7b2dda392ae6a5a71311e6cc219ff69f200a7521c62bf19a802678495"
+      "bytes": 19206,
+      "sha256": "b099ac64282736e75103a23f2515b10533fdee791b48b60ce481b2852da89edb"
     },
     "side": {
       "file": "puma_s1_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12990,
-      "sha256": "7619509994ffb206bf7d5d5a2c1dd210396b4eacc45a641450745b67522f9bc1"
+      "bytes": 12786,
+      "sha256": "09d1ea22454143bdbe71d3b048fbb4c17473d5070667e09debc17950b3552fe7"
     },
     "topSilhouette": {
       "file": "puma_s1_top_silhouette.png",

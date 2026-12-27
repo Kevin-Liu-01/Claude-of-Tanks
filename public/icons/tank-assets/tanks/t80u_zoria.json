@@ -22682,39 +22682,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31314,
-      "sha256": "308cddd2424b006dcd8b2a00314d698de91532f8f25076f028a0d66f976a6814"
+      "bytes": 31230,
+      "sha256": "52e4c7c72da74c50b7c03dd8098ace643d53cc8d92d91f0c90249344396d476e"
     },
     "modulesSide": {
       "file": "t80u_zoria_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25230,
-      "sha256": "6abfa7a590c704f09bc6f11c38902b3c07d54ef59ab421f1a6092b41910ab2f0"
+      "bytes": 24546,
+      "sha256": "c57e9a83bb5a461f2a4d05184225bf670788ca89b3434527810faa052ec1af25"
     },
     "crewSide": {
       "file": "t80u_zoria_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22432,
-      "sha256": "2498554f0b4974f67a33a41e8e83da1362e7c6b7584eff09bdd8e2994d69e50d"
+      "bytes": 21336,
+      "sha256": "4e7a3a3680b14feae9f2b048e73b4535d11ce3f0c59872a92e553738f52c7e98"
     },
     "angle": {
       "file": "t80u_zoria_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30468,
-      "sha256": "32b4f1e049774959c5b13512545016c9e77f3d8423bdb3154a4f338c26e784a7",
+      "bytes": 29124,
+      "sha256": "250dc3a81197d320c4fe3674c9d79859572c50beb6ae15f365dd8011e4a46d7c",
       "thumbnail": {
         "file": "thumbs/t80u_zoria_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12058,
-        "sha256": "7176710d1b33ed661dcab6bc1f336269cfc8e7c2b5e0a071816f8202ba558d9b"
+        "bytes": 11504,
+        "sha256": "3cf1b5b53ce7c85bcbf9066fa1353a279ce6df2b7a8f783a4e083df3e9ce8f21"
       }
     },
     "top": {
@@ -22722,16 +22722,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11862,
-      "sha256": "394d83a3c7de55d49cf5693f7175a690353e11ed3d0e39c76ffe9d06b7112e43"
+      "bytes": 10996,
+      "sha256": "6c6c0b8e616f0bb3174a1806cace4a39a0d6c47a4b9cdb2c85363aeb208dceec"
     },
     "side": {
       "file": "t80u_zoria_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10142,
-      "sha256": "cacd3947d55fee113579354ce1f26fbb0ce773cb1902b799d6ad521d9a60d21c"
+      "bytes": 9264,
+      "sha256": "5938e08280e5eca334ea154f19c713496283a5df041ea51c9e2eb148b7674bb2"
     },
     "topSilhouette": {
       "file": "t80u_zoria_top_silhouette.png",

@@ -2155,39 +2155,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22592,
-      "sha256": "198c358b00ced02b4334235893334694546e588c4d8faf999eaa944561b9e942"
+      "bytes": 22248,
+      "sha256": "8d2a84c0eb3e28e943d6fcd2c0a08420b64555f4d256d2551791a917e608c06c"
     },
     "modulesSide": {
       "file": "t72bu_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20508,
-      "sha256": "28b3eef3738c2b48616fa415cef85bcb8cc54a7c27a5ad0f5d22c31335ecba29"
+      "bytes": 20344,
+      "sha256": "0e569fc3365006bb666f919a1dc17d3f4f58864d126b43681b94438051f132f8"
     },
     "crewSide": {
       "file": "t72bu_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18606,
-      "sha256": "a93d7262af7f06ac35cddf1889f93fa2fa0ceeef7b6e1fd87358f4e5d29595cb"
+      "bytes": 18198,
+      "sha256": "8d025567c2dfbbba8370e08fac740618c6d6bba11877552e5eb7ebaf6be1a3dc"
     },
     "angle": {
       "file": "t72bu_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23818,
-      "sha256": "82daf62937261a6c36e247921de60ecf0db8e9eb2280e546bdfd762eb6b00ba8",
+      "bytes": 22676,
+      "sha256": "17c8de6a501f19af9d44fcaebcea9b4b007c3e01f9fd35a6909f7ed4d7d1a867",
       "thumbnail": {
         "file": "thumbs/t72bu_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9814,
-        "sha256": "a00944fee626aa06718be8c8e65dacc4227664760d67e28b8f9569a380058528",
+        "bytes": 9330,
+        "sha256": "9e6119ad7fc4e90b23142341877bddd5991c811ec9e2cb5587dd66a0b725954b",
         "frame": [25,110,224,249]
       }
     },
@@ -2196,16 +2196,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9002,
-      "sha256": "8c4ae05c7d8fe1a574ef6f3e8f12cca7f843ca99e6c90f7abf85b95046aef6ec"
+      "bytes": 8802,
+      "sha256": "fb141ac0584f19557c46aa60aa62ff772f3402885ee499c178e390b53692e614"
     },
     "side": {
       "file": "t72bu_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8866,
-      "sha256": "32986f2c3b54f188acd482274de483d46130bb86b7d7d704d912d5f70cf7af8c"
+      "bytes": 8432,
+      "sha256": "2c890b28f2a559699e265afa58609fe9cae8fd78356dc1b49111411b6fddb1b7"
     },
     "topSilhouette": {
       "file": "t72bu_top_silhouette.png",

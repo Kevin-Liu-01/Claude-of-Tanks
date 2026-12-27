@@ -831,39 +831,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23410,
-      "sha256": "8a6a491767acb85f95d1514b941900559c1fbdaf9ffa7302d716ae96fea865b8"
+      "bytes": 24252,
+      "sha256": "b0e65d06fa00fc6c93564e8dc66fd6ebb77330e34d66803625767da3cc5ecfb3"
     },
     "modulesSide": {
       "file": "kf41_lynx_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24952,
-      "sha256": "da1747431f3378789ce2562ee215ed708ab727c525fa7dbbfda01b6e77d736e2"
+      "bytes": 25706,
+      "sha256": "660ea86824e48df0ac97fba2474454d1372689b1ec04ca24f1e7576170bf2fe1"
     },
     "crewSide": {
       "file": "kf41_lynx_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22548,
-      "sha256": "ae65edcd383daa7575e97d293a9689515e83a8c26e7d2c475188068418bb2f12"
+      "bytes": 23450,
+      "sha256": "423cdf9c6d741ea1a627df9921652b9288fbf15269a790f309df5a0a336a7f6c"
     },
     "angle": {
       "file": "kf41_lynx_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26422,
-      "sha256": "43a7d45db02b740983375775b07fd2a481bbfbdf63a8f6cfa9520f6194f41fde",
+      "bytes": 25524,
+      "sha256": "4f417f84690027e416ff5526ff88b37a6e3d2db12372d5068ce463e6a036d5c8",
       "thumbnail": {
         "file": "thumbs/kf41_lynx_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11118,
-        "sha256": "d7a94590ac62175735cae6524685e73f6bf0f5062831ef19ec8a18b086aeacf1",
+        "bytes": 10754,
+        "sha256": "41d7fded165a7d8f97b10b41be541db2eaf3f2261b2b5d1457ed8ba20d7a58fc",
         "frame": [25,87,227,250]
       }
     },
@@ -872,16 +872,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 14154,
-      "sha256": "aefda12d7bafc922f123050166cde3733dd8aadf24b1a2f50283337da7d3737c"
+      "bytes": 14346,
+      "sha256": "25aa29c2bbc11f689f4a76848e261a9dd25c81b7da3a53b91af32acb67ec89f3"
     },
     "side": {
       "file": "kf41_lynx_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10642,
-      "sha256": "50546a13e7efa1e3ecb05ff66822fa9b7d57b535013cefa6900b902b26e2e387"
+      "bytes": 10254,
+      "sha256": "e46847accf68893d18f19b8c7604566df436e25b1735b9710394a7c2b6d9f314"
     },
     "topSilhouette": {
       "file": "kf41_lynx_top_silhouette.png",

@@ -597,15 +597,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23528,
-      "sha256": "ae5fcc0a0cdbc3216f62bea59b3849cc55ad4b2d6ca0c32c5a61fb686beda089",
+      "bytes": 22594,
+      "sha256": "126ec69beb29fe0afe5d9c7b2e2fe49527a79c985ebee4c786190542ba100282",
       "thumbnail": {
         "file": "thumbs/abramsx_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9960,
-        "sha256": "58de66d503f536f4f12a95e6892d735d0a7fd3ce637add1bb2d823e3c9685cf8",
+        "bytes": 9388,
+        "sha256": "eadc40b565c9e2d8a813b9b980b25e5802ad375f6f5881defd51e34a3628cb40",
         "frame": [20,108,227,249]
       }
     },
@@ -614,16 +614,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11842,
-      "sha256": "20dd923c1cc02e076b3dbbe124daa66c40f94c48c2539eeffd1e2c109f670d8d"
+      "bytes": 11218,
+      "sha256": "f691c9d63dce51ff7730b0648d4be20c55d13f234b643d3582a19507f9cc651a"
     },
     "side": {
       "file": "abramsx_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9312,
-      "sha256": "36408a8f59feb10561e04afd48376a01c173d0ece79285929649a469edcce427"
+      "bytes": 9324,
+      "sha256": "23500f2bc15ac4c0ae36fa1576e162607127bd8b9fce9edf2ff98565f13bcf7c"
     },
     "topSilhouette": {
       "file": "abramsx_top_silhouette.png",
@@ -646,24 +646,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23984,
-      "sha256": "5d70adf9663810f68a6decb0b7667e2a8e0ec77c27b4530622cf2f90b88dd918"
+      "bytes": 24754,
+      "sha256": "64a7d9467229637bd3679929a9cffaf2cf5d21e28b2d89094a9a5778a9477c79"
     },
     "modulesSide": {
       "file": "abramsx_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25644,
-      "sha256": "4bdecac121cf204c9c0b575670b94755bfd52571338875989f35bf0355928ee1"
+      "bytes": 27180,
+      "sha256": "aa91687e54752ab9fd4657f35a1696cf2da774c44e3f27ccf4abe3ea47624ed0"
     },
     "crewSide": {
       "file": "abramsx_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20642,
-      "sha256": "0f60e406139bcca02c9f1e469876be6105ee3f94e3e2f5668abb03124cf5a7c4"
+      "bytes": 21708,
+      "sha256": "3aba5379f80d430f55066807b808eebf0e5271de9b07fed580dae326896ce2a3"
     },
     "markings": {
       "file": "abramsx_markings.png",

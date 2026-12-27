@@ -1497,15 +1497,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24930,
-      "sha256": "4388183b38bca69dd1388c44746ba495148fbfa3947d53f40e091c8e6cd3ad13",
+      "bytes": 23820,
+      "sha256": "71b1310efe82d54f24951913ca5d1a94eca35685876ac60dfb7ed4024dd7bdc9",
       "thumbnail": {
         "file": "thumbs/c1_ariete_proto_serie1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10250,
-        "sha256": "0f4c12d1bf1d8d36ab7b0a1779d009742856214b32d9db8300c60b678089b7da",
+        "bytes": 9714,
+        "sha256": "3594b34b582675c48558253918f0358889c18814f9be44a2cdb673f7d7032a7a",
         "frame": [25,104,225,249]
       }
     },
@@ -1514,16 +1514,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11330,
-      "sha256": "2f8b49d65302be42de9acbe44e8e5dc7c09f5cddab5b793dc8bcb123e531d551"
+      "bytes": 10442,
+      "sha256": "bb1055bb80adb8ee1eece97e76df1d01d86aefe856e25b0aea4747775b0f2a74"
     },
     "side": {
       "file": "c1_ariete_proto_serie1_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10950,
-      "sha256": "10e464afec4e01514cff84e2fd1423ca97f318dc01a586a2b014c4ad8fcd721f"
+      "bytes": 10540,
+      "sha256": "f89424807d6623199105958e0a1524c1d26b2b68ea2f6a07cd2ebceaccb2cda2"
     },
     "topSilhouette": {
       "file": "c1_ariete_proto_serie1_top_silhouette.png",
@@ -1546,24 +1546,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27148,
-      "sha256": "320b152fddcac75f095e10fcc0c67203bc2957348372338e1de8facc57071bec"
+      "bytes": 27140,
+      "sha256": "12395d34df1ebb795637c3d3ee607d487b124d630695cd1714276e22c69e08ca"
     },
     "modulesSide": {
       "file": "c1_ariete_proto_serie1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25346,
-      "sha256": "bbadfdf0be9afe7f5afb065227f6c4d4a53b8ad60f9386cd33d25c202a7380e9"
+      "bytes": 25428,
+      "sha256": "cfed662b137e96c1ce2d3dc8b7ad68ab2833ff6243ce40b912377c6433b06fea"
     },
     "crewSide": {
       "file": "c1_ariete_proto_serie1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22394,
-      "sha256": "965db06e7624618217f369cae0f1002e4aed51d0bb4d6d93e07a788ee22ebb8f"
+      "bytes": 22500,
+      "sha256": "fef8cc06c3d75fc9234d69517c28a2ecc7a7935f0222089cb298246443ea0100"
     },
     "markings": {
       "file": "c1_ariete_proto_serie1_markings.png",

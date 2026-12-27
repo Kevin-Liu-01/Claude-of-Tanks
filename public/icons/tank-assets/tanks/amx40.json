@@ -846,39 +846,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22322,
-      "sha256": "de327e7708328a64487afc923788ea50bdba0c62d199f7ca70b8eb2e352b00d1"
+      "bytes": 23096,
+      "sha256": "9e17ed7c7adde21327367cca227635c4755082ad7c12b444c2cd4993878d7336"
     },
     "modulesSide": {
       "file": "amx40_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22020,
-      "sha256": "e5a2740682f5e75f67d8dc54463ae7a27fe9f39eb069658a48c0a0b7e7c38f8c"
+      "bytes": 22548,
+      "sha256": "dd977fc324875fa72c6d429e7159151bfb9f25ad12d24a24d978ca3cbe01aa18"
     },
     "crewSide": {
       "file": "amx40_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19376,
-      "sha256": "6135a67795d6b3d432dfbb4f4efe8acd0794df8be9428275822659a8d5de5513"
+      "bytes": 20106,
+      "sha256": "bf04bb603062514ff9b8d6ed8dee677677933c9a74dd30e212335fa767a393fc"
     },
     "angle": {
       "file": "amx40_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25880,
-      "sha256": "56c90973b791ef9bf257d55b1ffd836b4ae590b6abb2c8fd28d25fa2849f57ae",
+      "bytes": 24412,
+      "sha256": "8210de0046128e727692d585f3586e1e21018d0484609eaabe5567e077cbd73e",
       "thumbnail": {
         "file": "thumbs/amx40_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10798,
-        "sha256": "8dc50aa5c69d3625f65fe6cd0b3329e4dd5462f56c01ad610c9f9f42de074da6",
+        "bytes": 10248,
+        "sha256": "a53e0c163a9bfd74c6ef76792a0309efed9b3473665c0cd84ebb1451bea9e16a",
         "frame": [14,100,224,250]
       }
     },
@@ -887,16 +887,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 8060,
-      "sha256": "2b4b9b34f38549f76ff8b7e06cf1e485ef27d1bf969fa337e236cae27ddc1120"
+      "bytes": 7602,
+      "sha256": "d07e162ec164afc0b7721941569632ec7e14eac0f34825b8a248413c1232738b"
     },
     "side": {
       "file": "amx40_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8120,
-      "sha256": "e3fb8f1fabcfb85140c2ff0b8cb454d6f82484532c78627d43bc2cc966661868"
+      "bytes": 7934,
+      "sha256": "a85b37bfcdf6f22b3f143cbeb877e8d8a30cda53935a922237ad742342036cce"
     },
     "topSilhouette": {
       "file": "amx40_top_silhouette.png",

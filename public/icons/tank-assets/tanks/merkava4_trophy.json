@@ -647,39 +647,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40494,
-      "sha256": "22a0e057e5c5029db3bd26910bb414594b4815bc2fe27fc22e49205103adc202"
+      "bytes": 42254,
+      "sha256": "65aaac6beec7fa698983f4a770908707b946c009b2e82ace0a0f9cc3edd819e1"
     },
     "modulesSide": {
       "file": "merkava4_trophy_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38030,
-      "sha256": "d21242aa61fa5dbab19bbc92c8c0fcd7eeedeaed40cf9fade606cf76de39bec3"
+      "bytes": 39130,
+      "sha256": "b70e6d21f8f6dcbf904026a3e36d4a1f801bcdacfa3397d01007759814c206da"
     },
     "crewSide": {
       "file": "merkava4_trophy_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37598,
-      "sha256": "fc9c3faf54fa5cfb54a1b2272712634f252465377b9e1c3dd6b188027fa49185"
+      "bytes": 38834,
+      "sha256": "2d0cef76174fe0db19e9c4b62cca6fa052977a3d97b3d1493b3462a7cb7d2132"
     },
     "angle": {
       "file": "merkava4_trophy_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30520,
-      "sha256": "14c41b95c4a24392141357bb2ae115c278d6a15746965b84e5cdbdc73ad186c3",
+      "bytes": 30446,
+      "sha256": "cd93ff98da41044dcbab45a25c12a703b31cdaaf1b5f65c8d34ea178cb07bd06",
       "thumbnail": {
         "file": "thumbs/merkava4_trophy_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12672,
-        "sha256": "b33e8e5b6dafc7691a0664078a69631c717a3dea6ef57649dd3104489762aa5a",
+        "bytes": 12284,
+        "sha256": "e9a28e17b840e40256c10a322098f4d2ce95c6a944dc0b6b754ae09593970dff",
         "frame": [24,103,225,248]
       }
     },
@@ -688,16 +688,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18296,
-      "sha256": "db7d37cf033dd70e64996f5c2a5233e49bd3331a8fd055617a87dbc04fef0a0a"
+      "bytes": 19928,
+      "sha256": "ae54fcf9bbb08c83b5e7ab8dc51f774f536d5574cce931d2e910bd41fe91cfa8"
     },
     "side": {
       "file": "merkava4_trophy_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 20264,
-      "sha256": "9a281bacca92cc6641336efaf84efc77807a052f8ce3481a8dc48a32e0ae7ffc"
+      "bytes": 19800,
+      "sha256": "1a9435142d7e1e4e813d1b0d6d3dc1a69fdf7ed523d77f6f7efab69d07de946c"
     },
     "topSilhouette": {
       "file": "merkava4_trophy_top_silhouette.png",

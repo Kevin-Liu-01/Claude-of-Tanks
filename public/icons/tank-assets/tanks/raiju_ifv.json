@@ -1360,39 +1360,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 41206,
-      "sha256": "3b511b52673f87245e651fad79a2447ae32af55f4878f44edbab6ccc369d723d"
+      "bytes": 41368,
+      "sha256": "c710630d8a8e602467c87263896bc932617245147c771d94610ddad89f61c7a6"
     },
     "modulesSide": {
       "file": "raiju_ifv_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39490,
-      "sha256": "0858c1fde10377e1897a8d50880423a19dee4b2ca8440eb42202d2e1ff564ec1"
+      "bytes": 40256,
+      "sha256": "76e0f6351b552aeab82bf27b124437e8a0728d9d021a5c35f2c0be444a216d99"
     },
     "crewSide": {
       "file": "raiju_ifv_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34172,
-      "sha256": "5532c61099ced4aff13780ac27837b4cffdfdfaa255718d436838a229a559c83"
+      "bytes": 35274,
+      "sha256": "8764e4ac30e9c536f94ea36ea4773140144e4e6884ab85db43755e12e7905669"
     },
     "angle": {
       "file": "raiju_ifv_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25842,
-      "sha256": "213a0d434c1d2405d0abe74be6551c293bd9a773b146678ac1af8b9eaaf6bcd9",
+      "bytes": 24542,
+      "sha256": "3ee2053c89af775abbbbb047049f2bd046981c82546ea7b6579e0543935c6f60",
       "thumbnail": {
         "file": "thumbs/raiju_ifv_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10454,
-        "sha256": "3c328dbd52c3980c6a2851742969fe4cefb3a2733ff3feff189d5ad9bd7aa2f8",
+        "bytes": 10104,
+        "sha256": "682ab36965b10c2ed3f7430785ecdac3501d6302c14f517781a37c917ee25ea1",
         "frame": [22,103,227,250]
       }
     },
@@ -1401,16 +1401,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16886,
-      "sha256": "85dd684c655566d0cd53cfd8055ac42fb5e91256114d89f9bb6708a798306338"
+      "bytes": 17056,
+      "sha256": "93dd0486096aec24564c014d6d1c1d26331c03fcc3ea154d89de33139633fdd2"
     },
     "side": {
       "file": "raiju_ifv_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15448,
-      "sha256": "f51bdb4502c6952cbeaece6f1cd8ba20da06ef605331932c0d8d7d4786240bf5"
+      "bytes": 15600,
+      "sha256": "f7f36f9792e352d7172ca1c60c35ed2b7b78d27caf0c929079e59a95ed42f29d"
     },
     "topSilhouette": {
       "file": "raiju_ifv_top_silhouette.png",

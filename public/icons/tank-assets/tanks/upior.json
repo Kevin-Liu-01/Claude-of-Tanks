@@ -4195,15 +4195,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30604,
-      "sha256": "a035403f09235fc399cdd78cd3c670803781014e0add706fe7dab9200f442a47",
+      "bytes": 29230,
+      "sha256": "fdfbc778cb6c2fcdc2246bb8b008256ac63b4949c589da39a64b0c764d48a213",
       "thumbnail": {
         "file": "thumbs/upior_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11988,
-        "sha256": "c65e53b64a28a7e71e7a0abbb67f910ecbe7ee7118c864dccd663acfd3153dca",
+        "bytes": 11410,
+        "sha256": "aa7ac74df4fe17b27f9fdcc5f1c13fe07b6bb3a84ecbd30d1031ded2ae91864f",
         "frame": [25,97,227,249]
       }
     },
@@ -4212,16 +4212,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20740,
-      "sha256": "f11f6efad45dd4567a8e028864e8d3a798a0e38062909c2a1f3c9851df07a66c"
+      "bytes": 20522,
+      "sha256": "73b6ccd32477ee936dde68c60b68b64c78aa151d35748e4a5051f872db966947"
     },
     "side": {
       "file": "upior_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 19006,
-      "sha256": "cbba3fb328cf0535aaab0cfd18d05b2358467df45f12e5a8689820a07ab3ce44"
+      "bytes": 18548,
+      "sha256": "3ad5d6f0fdc67965a79fc51e660610a091158ae97f9accbd625bb0bb935d0991"
     },
     "topSilhouette": {
       "file": "upior_top_silhouette.png",
@@ -4244,24 +4244,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 53990,
-      "sha256": "8f4a109278ca78156856078ad802ee15ef025820eb58a2c0beffe82c574826c6"
+      "bytes": 56842,
+      "sha256": "f5f10796436efe9feabc51c227b4a551d1b537b42fd9d1fac58de21f3d0f2938"
     },
     "modulesSide": {
       "file": "upior_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 45226,
-      "sha256": "0673e8d966ebedd7d81ef7bd1805ae98b455031262d639fa10027ae4029c4f55"
+      "bytes": 45574,
+      "sha256": "b151f13b361ca41cfc4a281e69751c75ba0da3c86551223fd4cb7ee71609f74a"
     },
     "crewSide": {
       "file": "upior_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 41244,
-      "sha256": "094f0146bed6fb90699936f7bfdcbe1785077667a4362cdccdc3bf3159377a55"
+      "bytes": 41970,
+      "sha256": "2c51cb14af871350d77b41f4673f507e20fe0e8ef67716269e563367f1710c25"
     },
     "markings": {
       "file": "upior_markings.png",

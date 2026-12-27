@@ -855,15 +855,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27204,
-      "sha256": "d4c719a9cecba8e39addafaa8e6f5b19bca95ef7049406a2f4f3e48702d08acd",
+      "bytes": 26412,
+      "sha256": "0d0ff6a3b7a6f2e4d126b2a6485846ed5a8be6e0f750609f0d8f7ace93d2d51c",
       "thumbnail": {
         "file": "thumbs/semel_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11188,
-        "sha256": "8fc46f13f668dca9e3f85c5f0170c44f3f2aaefcdac159e4ec2d4d0365b2f16f",
+        "bytes": 10804,
+        "sha256": "492ef69fa3b2f161d234b1d9b173e58e4c281a217104bad0629234426b2fa6e1",
         "frame": [24,115,225,249]
       }
     },
@@ -872,16 +872,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11248,
-      "sha256": "f50f8b832135428e2b1841e5aeb3eb649d5b00fd3801e73726981a29e68790aa"
+      "bytes": 10838,
+      "sha256": "ae5ae925125d4a343af73b753aea781ed4db24c054e5833842da457e9f77d595"
     },
     "side": {
       "file": "semel_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11866,
-      "sha256": "ba0aa903ea9a822a2f4691287a9ce069340f828063735ba0a090b0071cd8ef5a"
+      "bytes": 11098,
+      "sha256": "05e1f194d3bdd16d6fecc738480ed32b4b4d2904461ac326d20db5c5fabf92c4"
     },
     "topSilhouette": {
       "file": "semel_top_silhouette.png",
@@ -904,24 +904,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25980,
-      "sha256": "30b4fbed5c93959eed6b5b85891088fcc8601ab15bba80735bf20680f9b286d4"
+      "bytes": 26810,
+      "sha256": "7fdfada6955ba20f1850f84b5db3dda30048ffc286dd46636580f4c3e3c5b3e0"
     },
     "modulesSide": {
       "file": "semel_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24986,
-      "sha256": "b73b5180581191c6e2dbb6332380c95b7a3949f0913e454a0fc1899c4aae4b05"
+      "bytes": 25628,
+      "sha256": "0f533811d2e226a07fa4a871a6553f727da49c1623e3ba7968a600d44b6a27a2"
     },
     "crewSide": {
       "file": "semel_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23406,
-      "sha256": "7caf6ee8ff689cda883a48e860a72ea4125252b7e4a31afc16b54bb2d640daaa"
+      "bytes": 24278,
+      "sha256": "b2ebad8fc1e8ac54ab2bf668f27d61612d805debf9dc21548dad91a21e3b4b38"
     },
     "markings": {
       "file": "semel_markings.png",

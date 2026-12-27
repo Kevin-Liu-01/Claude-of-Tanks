@@ -970,39 +970,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 46986,
-      "sha256": "4fdce68e31daa116e4eb95de7717bf9ba370a2b1b197f1b2fe239768456726b8"
+      "bytes": 46816,
+      "sha256": "98c2a54ef02915e61e4337059390ba64c9b1c83e5570727de80ed0cf33a43275"
     },
     "modulesSide": {
       "file": "cv9040c_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 44320,
-      "sha256": "c4f35d0acf97e6566aed4d353c44ccdbfd9001d1a03aa579ddfd5757e02a84d8"
+      "bytes": 43278,
+      "sha256": "07cb3e8b800feaae44076c6d7be2a553910fbe4cf8a310b66dc34f9121e47369"
     },
     "crewSide": {
       "file": "cv9040c_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40826,
-      "sha256": "abe169c3cb762a4603718dbfe52d776a797500996da23e966ec548de5a5bcd0b"
+      "bytes": 40100,
+      "sha256": "e0c5758061b3db179d7609b3e7869162c75b6c059858b47b23dd40c388e79883"
     },
     "angle": {
       "file": "cv9040c_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30350,
-      "sha256": "227078da7c09eacd2ff96d70954962d423340ca23214f3665cad6f99b71cbe13",
+      "bytes": 29030,
+      "sha256": "609a4d829af7f1b8be34415595a420d798e6c2423d2d6cc963729330c5707bee",
       "thumbnail": {
         "file": "thumbs/cv9040c_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11486,
-        "sha256": "edac7336b0bccf74cacdb0cbdf9a809da410af28cb849c0efb00ad06b1251d93",
+        "bytes": 10990,
+        "sha256": "b1c667b1b7c64da2eea4d93477252f9cd0157a77d267eb45ae13830e5478f056",
         "frame": [28,82,227,249]
       }
     },
@@ -1011,16 +1011,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29678,
-      "sha256": "44f34f5eefb6f16d9a44436f8d0d943d604a5c41a99c74a2d7c1abe5957763cd"
+      "bytes": 29828,
+      "sha256": "e1657215430e071d9f62b81252322e705679281047ac6a4a3a202e2b871cf69b"
     },
     "side": {
       "file": "cv9040c_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 18242,
-      "sha256": "d64f193d140e71bcd6556ce1d9f7d693d9cb3c90139c9f9d6b75e893934f1b51"
+      "bytes": 17546,
+      "sha256": "ec5ab33a217ef6c8aa296fe56348b85f48dc284b76ea63aac6e9d7b783106719"
     },
     "topSilhouette": {
       "file": "cv9040c_top_silhouette.png",

@@ -972,15 +972,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24068,
-      "sha256": "32b2996490348933bc5aaa3fa1bc5e5cf85de1cb8be4a12aab3b7ba1bbf76c6e",
+      "bytes": 22912,
+      "sha256": "49f38c58c518c42a4bfe3b155f244d71660768768c4843fd4794a708da07e8f9",
       "thumbnail": {
         "file": "thumbs/carro45t_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10242,
-        "sha256": "002a65c6c5a95587e4bf24fcd03ccc32c14b3b645763041d5203bb5b77d51ed1",
+        "bytes": 9816,
+        "sha256": "cf9f2f4fb8bff24249f8b331c649a7646d75eb0c7819af185620e2dd142ba621",
         "frame": [7,117,227,249]
       }
     },
@@ -989,16 +989,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 7464,
-      "sha256": "981b5edfe027fe24640e8e0d310bc772e0aa839368c49f0186d424fdee776025"
+      "bytes": 6866,
+      "sha256": "823302652ce587c7352ff99ff95517440a3d7c7187e367dd67753c5341b77ff8"
     },
     "side": {
       "file": "carro45t_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 7554,
-      "sha256": "58a44b1941a97110b853bfb710ceefbc0f187117c7727583bd1d5bcdea53f39c"
+      "bytes": 7108,
+      "sha256": "70721e6322255b292669b4b8026e92e249e1b5ac7a2cac85de8019e52c688d0c"
     },
     "topSilhouette": {
       "file": "carro45t_top_silhouette.png",
@@ -1021,24 +1021,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17212,
-      "sha256": "88af61229ae0f3c90bf7f6c17fd448f0188f2b8c5214a2f85a418f601b5c6f47"
+      "bytes": 17150,
+      "sha256": "8f084b0e8a9d32a0f3bed4de108af3cbe1b99875c5d65a428ddb1a3eebfbc9c6"
     },
     "modulesSide": {
       "file": "carro45t_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18208,
-      "sha256": "20723d82f9d8ab65ff86331c2de026928036ace312bf6ae86539fb39f12d8273"
+      "bytes": 17866,
+      "sha256": "1c17bc9f57c8d9801181131a952e381127aa9604ddd20e3020e4fdbe4b3608ac"
     },
     "crewSide": {
       "file": "carro45t_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16450,
-      "sha256": "38d9b184359d710a5f37f6504285cc9d1bac318b2940b57f4413c476b8e73f3d"
+      "bytes": 16106,
+      "sha256": "0209318a390b220a90f99ea49c0eefb7f5eac6d237ccde05089680758fd5ffe0"
     },
     "markings": {
       "file": "carro45t_markings.png",

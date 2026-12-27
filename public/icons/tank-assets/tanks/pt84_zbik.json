@@ -4054,15 +4054,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28746,
-      "sha256": "7e67d2592af6530a15df48d15cb33c8da5081423d7b7f29f256685d66637fec4",
+      "bytes": 28228,
+      "sha256": "a87b3773cc61029988768433c004fd91a00e3f9b9be7e3e5e4d532931b738ccb",
       "thumbnail": {
         "file": "thumbs/pt84_zbik_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11530,
-        "sha256": "e276fe0206072e13374c8a11bcc3f46750ec2f61cd17297ea397ef771e557600",
+        "bytes": 11200,
+        "sha256": "e261e500b23f8e72e295a587b0d33bd8997a068677405d513c72a718098914bb",
         "frame": [26,108,227,249]
       }
     },
@@ -4071,16 +4071,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12478,
-      "sha256": "23e2a96a3dd1810b7dcfa07adacdeadeacc32b2ab252ef13a96b8069036090b0"
+      "bytes": 12960,
+      "sha256": "3bfff91913ca57bd5ee44efdd15937277a33fdea8e777c79d69d4df8b0f4df09"
     },
     "side": {
       "file": "pt84_zbik_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10508,
-      "sha256": "0d3925b23b0e2d97d84654647eee67745b8d88fe3f969589b39350b3655a63f0"
+      "bytes": 10650,
+      "sha256": "636a8b5ab6405b473e2bcf12b602df8f553eba3256233753e26129c1909f261a"
     },
     "topSilhouette": {
       "file": "pt84_zbik_top_silhouette.png",
@@ -4103,24 +4103,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26930,
-      "sha256": "8d0d3f6ed3d2dcd3a686eaa084152111e772c33599c1dba3315e163837a6bbd9"
+      "bytes": 27752,
+      "sha256": "a1a0bc1de89deda11181cb42a040c8f49e6568a8c1a4deb377f8a8cc504ae9eb"
     },
     "modulesSide": {
       "file": "pt84_zbik_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23272,
-      "sha256": "943a2917bf73322cd4d9a08f51d1877f30fba6e0b199f6a45d0f6793c84bbcbb"
+      "bytes": 24896,
+      "sha256": "f9b101a6c7bf31b16ff74145d39b62b09bf47971aecb768e68aaf125e1196a16"
     },
     "crewSide": {
       "file": "pt84_zbik_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21088,
-      "sha256": "4e2c7219b3c54ec1bc19c223cf3fc253f495736070f81296ded715dcfb360447"
+      "bytes": 23030,
+      "sha256": "4021a4b3170c8d2ffbace4ece556214fc9384c1a34a39ae2f8a5ca571eb73747"
     },
     "markings": {
       "file": "pt84_zbik_markings.png",

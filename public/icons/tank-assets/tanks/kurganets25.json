@@ -940,39 +940,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32134,
-      "sha256": "928d7a8a538ea403f955e3b188d2fa134ef915ed2ff95dd9be8c72da76fe4334"
+      "bytes": 33590,
+      "sha256": "7696d34d90459d0e650129e69a75d95647d41318a879d3accfe2a5753aaafcbe"
     },
     "modulesSide": {
       "file": "kurganets25_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33378,
-      "sha256": "479e5d8ee8f5da3872e6d637d570f88d456a5ed8f97e57b32d5bb8426a2f0144"
+      "bytes": 35574,
+      "sha256": "ebdc2be8f45b026f5d55a90da4d24d304033fdbee5021151156e9364ff1ce541"
     },
     "crewSide": {
       "file": "kurganets25_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29766,
-      "sha256": "427477881a883d955d5f3c9f915f06b8cfedd8c828b3f6a3d570ed89dd9d634b"
+      "bytes": 32346,
+      "sha256": "709fc68be1e48fac411b5ea60090ece961ecb8ea240287c8e289d25c83449a66"
     },
     "angle": {
       "file": "kurganets25_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30482,
-      "sha256": "9f3a05ba7982568a1b6530ffdcfb33eabbea21b2caf42eeff364607714f5409c",
+      "bytes": 29924,
+      "sha256": "53c8c9829266425bcc0e6442ffed9695bd096e633492730f6eba35a55c5501b2",
       "thumbnail": {
         "file": "thumbs/kurganets25_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12346,
-        "sha256": "8585856b1942f484bad30c9f23843fa2355678a9f91519f49e5caf87c1177a1b",
+        "bytes": 11960,
+        "sha256": "5e0e3780e82d447866deaaf9ac9cb091a49074145fb012a20f775f1ee6a1733e",
         "frame": [25,67,227,250]
       }
     },
@@ -981,16 +981,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21056,
-      "sha256": "8abf6e2d6509ff7d1bcef670de1f1074683c6add9c102f710249b2f9c870bef1"
+      "bytes": 23334,
+      "sha256": "b8cc6a2afb49ab650fe197944d6156400e413de943d206d61faaa95f282a474e"
     },
     "side": {
       "file": "kurganets25_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15510,
-      "sha256": "34f155525ce7813ded19f8097f1254487979351a3320b40b11e8a283f949acc3"
+      "bytes": 15734,
+      "sha256": "b7528d8996bb42bf400dd4f81698377018ad1e3ca797fb51950006f5bfa06a15"
     },
     "topSilhouette": {
       "file": "kurganets25_top_silhouette.png",

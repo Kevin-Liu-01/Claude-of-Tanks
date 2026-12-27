@@ -3667,39 +3667,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23692,
-      "sha256": "c7f7dabb30e7924b7b4815d8842164688189e16446ef73beed2bd8417e443ac7"
+      "bytes": 23940,
+      "sha256": "19ef9ee1f521f20b468ebc63a5316493321a5c782d030dddf427a0ee98b1982f"
     },
     "modulesSide": {
       "file": "t14_armata_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21098,
-      "sha256": "5c798673ce10bf023c63b08c1c08f58e67ac3a115d533dc0cdbaefec2d443f03"
+      "bytes": 21426,
+      "sha256": "88b9d232cc6c4f22b18e5bb581e9e7d5c3910a41607a7f2a3d6c70117d263bd5"
     },
     "crewSide": {
       "file": "t14_armata_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18580,
-      "sha256": "a02e01e6157736403a398116b46dfbd943ce348f5a309097396533bca1726e24"
+      "bytes": 18222,
+      "sha256": "9eb628435806f78a61f9071cad4781ae12d1858ee1a3a5270a3adc47be090904"
     },
     "angle": {
       "file": "t14_armata_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29398,
-      "sha256": "eb586b13dc1908e92ef3223497c3fc9c455e4d45e83b4c8ad2781026ec35e572",
+      "bytes": 28818,
+      "sha256": "a4932e3b9aac853307358707d8c4bd6a0351a020db1852b50f14e9c773510be6",
       "thumbnail": {
         "file": "thumbs/t14_armata_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11284,
-        "sha256": "468cb538aa82ad799adf8f6f81aa36acd37c827709f2c9e45473d4a63a6a9c36",
+        "bytes": 10978,
+        "sha256": "36d0cdbcf8698ca58338fc965d31daf09cb61eb28bc4531b69aa2e1654be6b74",
         "frame": [22,111,230,250]
       }
     },
@@ -3708,16 +3708,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16250,
-      "sha256": "1afef1e1418cb68e8a6f2ee3b35b7dcaf29af8ecf3923eb2dd917a96acd8b0db"
+      "bytes": 16480,
+      "sha256": "430224e38507ec3838519c935ec134f7354189a7c7e6326bd333c976bf3d157e"
     },
     "side": {
       "file": "t14_armata_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14090,
-      "sha256": "49b25e28c4589e0f5ea677a90e3b2a69be4ec9233e39f5b2513fc9785062cfb3"
+      "bytes": 13712,
+      "sha256": "04b3d6bc04a4d40ca559274adc9aea483aca0c21a16cf737f78f5187530b7eb7"
     },
     "topSilhouette": {
       "file": "t14_armata_top_silhouette.png",

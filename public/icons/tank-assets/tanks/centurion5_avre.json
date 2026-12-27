@@ -1500,15 +1500,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24362,
-      "sha256": "8ef053b808f692b2fcba52617f3973da89500650f6e03503fb016c4a0f0faf34",
+      "bytes": 24036,
+      "sha256": "433db91b99b637da93e667a74f7e612d4242a938fca08630a1d89dae19074a9b",
       "thumbnail": {
         "file": "thumbs/centurion5_avre_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10210,
-        "sha256": "6dc79cfbdce02b89ac372201ef795c68cfe1e29af365e74dcc0067c988716f67",
+        "bytes": 9808,
+        "sha256": "cb50d9e42106b11e471cb9a4baf5a2cea7797b0edc8497a199e574c2ae1f5dad",
         "frame": [26,113,225,248]
       }
     },
@@ -1517,16 +1517,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17256,
-      "sha256": "8d3385f15952fa621a9b2c4b21880bcc4a365426bf89cb4f65d198ef0128603e"
+      "bytes": 18102,
+      "sha256": "a2fd4551c5c1411e16be66b48d342362d3a0ad60487cc83dead02ebe8b4974a1"
     },
     "side": {
       "file": "centurion5_avre_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13114,
-      "sha256": "c3f40c099f63c424e8e20afdeb223418d2e4e27bbdb17e150b18657640ee5409"
+      "bytes": 13216,
+      "sha256": "4be3839672514f6c3f6fe9a74efeb24b085d6326b9d90a9db653177a77efce5e"
     },
     "topSilhouette": {
       "file": "centurion5_avre_top_silhouette.png",
@@ -1549,24 +1549,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34972,
-      "sha256": "39e0f1322efc83d7daba70c2e7907d63af32ee382293780f8c9697d092a3e677"
+      "bytes": 36472,
+      "sha256": "b59a02293e638b4c72e19d0f943812cfb13280c1668b4a00fb092a390fda10bf"
     },
     "modulesSide": {
       "file": "centurion5_avre_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30610,
-      "sha256": "df2dfaee9be8a0ded7186f23da265a4deb0f99de13db5f2560f0ebd810dd26f7"
+      "bytes": 32292,
+      "sha256": "187aa3f5cbe77b27b8a9799a9e0e9c80ebf197dc113f904fc85bf5f6aa822ff8"
     },
     "crewSide": {
       "file": "centurion5_avre_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26246,
-      "sha256": "e0dd87fa1b89667485169c95747714ae261a27985dc28d9af58c3c9bce2cf1bb"
+      "bytes": 28170,
+      "sha256": "4844f7d406954bc7c31547b2dbe550ea5d266aaf833099cd75e7b968b54c1e99"
     },
     "markings": {
       "file": "centurion5_avre_markings.png",

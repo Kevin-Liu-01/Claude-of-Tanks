@@ -734,15 +734,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30134,
-      "sha256": "429c67a86271b7e7570accf135f39e9a08212b146714da0d48de1fc0b1e13931",
+      "bytes": 29306,
+      "sha256": "21ed798cd9af0d526d227d263c5e6db4ba04d7063959d56107d59d43cd225b04",
       "thumbnail": {
         "file": "thumbs/x1a2_carcara_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12120,
-        "sha256": "5e1156892a657099bdf91417e4fe275084070edeeb0ad5e6471074ad3411f1e6"
+        "bytes": 11610,
+        "sha256": "78f6669c374b822db8740bed8e5e66073ead52bf6584f6abaf8f8f083ca7bac4"
       }
     },
     "top": {
@@ -750,16 +750,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12680,
-      "sha256": "b32803f79d515eefae51294d745265af8401feb66b71ee6288e2ce0613ed7d52"
+      "bytes": 12852,
+      "sha256": "838c75e5054341df0b03a8f7be30eda47bc683e75d79ce7ce3bc1315ac1c92d5"
     },
     "side": {
       "file": "x1a2_carcara_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15158,
-      "sha256": "66f51143cb2554ffacf1880ef903def510031a3b06a64fcd91e6dc98f7f61cb9"
+      "bytes": 14918,
+      "sha256": "ad14f7951a113c83f2c7e51971b26f99794f75e7dd933a41267074aa16ba9a27"
     },
     "topSilhouette": {
       "file": "x1a2_carcara_top_silhouette.png",
@@ -782,24 +782,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32280,
-      "sha256": "d41847df429ceed0bada886bd7c64be058081d5d06439469130324a8905e2287"
+      "bytes": 33790,
+      "sha256": "0a5fba2ee38b3cc0bc0e2f4d5212595815c3acbe0e2ee2cf2c3b4302c25dadff"
     },
     "modulesSide": {
       "file": "x1a2_carcara_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33848,
-      "sha256": "ae3d631e4648776efb2b079e784a9a9d1bb9322ef5b25462e9f015c1a686f520"
+      "bytes": 34290,
+      "sha256": "4b6124f51b5242056d17c9111e76b5c6480628045e00ef7d0be25ef036f76932"
     },
     "crewSide": {
       "file": "x1a2_carcara_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29318,
-      "sha256": "343f712538e4622f98355edc1f0b6bc7a299b2a81dd2022d52dc09c0b7da6904"
+      "bytes": 30474,
+      "sha256": "52b4fc3d8fa6c7083c048fb53d0fde59dba02115e4b4617447ae026b00abda03"
     },
     "markings": {
       "file": "x1a2_carcara_markings.png",

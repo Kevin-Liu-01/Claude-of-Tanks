@@ -7962,15 +7962,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32834,
-      "sha256": "1bf096f516aa46c46a1576f53cc19f8ead6f06e1bda30ec6952b6ead0cd4152b",
+      "bytes": 31462,
+      "sha256": "3e2b75b0cbda38aac7f36021a00166785a5b81e56ec58d79cf76de51f29fe074",
       "thumbnail": {
         "file": "thumbs/pt84_orzel_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12782,
-        "sha256": "fa0f6d270803caeb62847e26974b8c1aaff5bb941b58a0e15c0c9425a79f1d4d",
+        "bytes": 12158,
+        "sha256": "55489651c0b0ffefbe3644168b1c2785b50341b36379337cd10acd777ad8d793",
         "frame": [21,109,230,249]
       }
     },
@@ -7979,16 +7979,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16224,
-      "sha256": "c49f92bf79f58c496a0c0a55f11a424f1b6ba5adbda6f0cfbf0a79de6368d9a3"
+      "bytes": 15632,
+      "sha256": "10d3183b5da21306174f4015355482faae017f704f3a56e2ba044f583d8b697e"
     },
     "side": {
       "file": "pt84_orzel_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12154,
-      "sha256": "8c7b77bea9c275b8fe8518d69df8b35323c2c3a2df7f88ac94ee96cc9c46a121"
+      "bytes": 11598,
+      "sha256": "f43bb903b6088c3efb926bccbede657e667997a854ce6885d839fb0f8e3e6769"
     },
     "topSilhouette": {
       "file": "pt84_orzel_top_silhouette.png",
@@ -8011,24 +8011,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28202,
-      "sha256": "9d3f5603ad41123f8c9e0f2f249a439f580fc2fc51632e08370d0b5f4136084d"
+      "bytes": 28242,
+      "sha256": "8c954b1c1319771721d3adb84529b73ea9718364c1305f1a60cc98bbbe6ff702"
     },
     "modulesSide": {
       "file": "pt84_orzel_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27444,
-      "sha256": "10966a45b612310854add29dfd0f68c037096727dc95dc78eb36b4778c7a78f1"
+      "bytes": 27522,
+      "sha256": "8201982bf9a3f1eba615e36e5ddfcbd00ede378ab82ff336ecf104515e15a38a"
     },
     "crewSide": {
       "file": "pt84_orzel_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24976,
-      "sha256": "51d4c15d7d85a402f4930b247ad5a46b5ab46ef0de83414ab9c29b05d6737f96"
+      "bytes": 24914,
+      "sha256": "bc3e0df1e143d916871d5e4c3815888a0ca3bc2780eada4735ed6a8aa00351a2"
     },
     "markings": {
       "file": "pt84_orzel_markings.png",

@@ -754,15 +754,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28002,
-      "sha256": "2bfe36d17dc8d5fb29b681bcc0506a94e2d90f15d4628a636a4b7ae3fffcdcea",
+      "bytes": 27256,
+      "sha256": "9cf6c60c0e5bc435d52c59d098ae8c8d0620257a730dd83a3be776079925dad7",
       "thumbnail": {
         "file": "thumbs/m41_bw_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11484,
-        "sha256": "27fbf14b7bc6c87372eb9d3aa4b302f95b32f67c01f5cbd901da4a53c69871ef",
+        "bytes": 10988,
+        "sha256": "7135f6d7252606fff65333dfb06f8c358117ab48faf4702eda86e4444645b636",
         "frame": [23,112,226,249]
       }
     },
@@ -771,16 +771,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11074,
-      "sha256": "2ea0e7a18c371ae3cde4c6384c07e910ac80dc05049a853b2cb398a0d7bbc79a"
+      "bytes": 11186,
+      "sha256": "3626fb46290cfb11869ce073ada49725c4848e97a37c93fa5bdc40206ea3e530"
     },
     "side": {
       "file": "m41_bw_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11790,
-      "sha256": "427d599a4105f01631d4a0abc71b89b2bb812b7d88f68307faf0cb63566d0a65"
+      "bytes": 11490,
+      "sha256": "f15f6d0004ecd82cde14ab62626e2084919b096c4f7e443baab61ab111a80029"
     },
     "topSilhouette": {
       "file": "m41_bw_top_silhouette.png",
@@ -803,24 +803,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26812,
-      "sha256": "7ff58a2e56979db2b5a7213cfa362d9c584297e0c0649e5fe4ac5c97d3d3227e"
+      "bytes": 26802,
+      "sha256": "dedb63ee321960a6e8daa728f3d1c8fcb93315d004356377918c862ae7f6433a"
     },
     "modulesSide": {
       "file": "m41_bw_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26908,
-      "sha256": "0b13961691a254a3c5a2d8c08106be8433e31fc2703a575ea97759b2cb4c84fb"
+      "bytes": 26970,
+      "sha256": "1bfb4334efd2cdac373fb9275c957a739ca6cc046678fb744e931fe12e0b6171"
     },
     "crewSide": {
       "file": "m41_bw_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25070,
-      "sha256": "694f88bb6d6a647febb15c09d4a431dcd0e6ac11e28a163a0175465853ca565b"
+      "bytes": 25622,
+      "sha256": "67b1d9722dd7a54fa043d6ccdd9660aaa02f95038d64ed26d2df8dc31bd1466a"
     },
     "markings": {
       "file": "m41_bw_markings.png",

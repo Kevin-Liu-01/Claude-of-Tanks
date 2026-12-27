@@ -10318,15 +10318,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26228,
-      "sha256": "f902a78a4e32c81e9527dc5beb643ff74bbd75f60aa16aee71d808efbe483ed6",
+      "bytes": 24932,
+      "sha256": "1d159458941765b3708fbbb123071ae44b0ce1f192f5854e34c48194af99eed3",
       "thumbnail": {
         "file": "thumbs/t72b3m_xuanwu_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10904,
-        "sha256": "78ef860bffdeb2256729ef17d053f70038fa80059fc411f801e311f8c7f5ca13",
+        "bytes": 10340,
+        "sha256": "55e050cc16a27395e2802cdbbaa1d14e5efa430f78c62f9e8ba131c7934a61df",
         "frame": [19,119,228,250]
       }
     },
@@ -10335,16 +10335,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12264,
-      "sha256": "396f008bb85bbb6a1ddb1bfe89c59e0681a62cfd84df6fe51c64954296facdf4"
+      "bytes": 11624,
+      "sha256": "87f4451791a6082f8017f372058a34862247ba2d1b220625d12a9eae9b6b55dc"
     },
     "side": {
       "file": "t72b3m_xuanwu_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8800,
-      "sha256": "3a6a0e6566910f38505473d4de9d3d69fab89ef18f3f5a26cb129abf058e91d9"
+      "bytes": 8244,
+      "sha256": "bfdbad536a27225afeb0cd0422c6a8434ccbe058a0b60eabd381189d42031137"
     },
     "topSilhouette": {
       "file": "t72b3m_xuanwu_top_silhouette.png",
@@ -10367,24 +10367,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23676,
-      "sha256": "01ddd7a87c23783a147a841c274c22a0fc7e3679e62cf4cc3c627e7f3bdaacb7"
+      "bytes": 23308,
+      "sha256": "4e416646d97be215e8e7259fa3e2428cc0e868a642631011ccc91386791c6732"
     },
     "modulesSide": {
       "file": "t72b3m_xuanwu_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21138,
-      "sha256": "1928b453c139263631be6a0c863bb2ac3de51ef116b39c0741c1af587dfeab2f"
+      "bytes": 20662,
+      "sha256": "fd3ac95cc21ea1eaee05be2274dfb4a71738f7e56c624725b1de421706060c9a"
     },
     "crewSide": {
       "file": "t72b3m_xuanwu_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18358,
-      "sha256": "1eb5ead565a3e69c769e7cecb91384c60c9023298ad0e74143e0133e6e3f7aee"
+      "bytes": 17698,
+      "sha256": "68a4ad4476b231a89f35ef8ec6cffdb662bd94fc39917273f08037a79ff0932a"
     },
     "markings": {
       "file": "t72b3m_xuanwu_markings.png",

@@ -1647,15 +1647,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30716,
-      "sha256": "9019161b0fc5a7aed5d75bf6c05bec55a9a6d6a420e1cbdf0684bf7e630b07b0",
+      "bytes": 29888,
+      "sha256": "94f755e65681fa0141d2768b7d4b277287fd75141a14c997c44a9870797644f1",
       "thumbnail": {
         "file": "thumbs/m1a1_abrams_aim_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12264,
-        "sha256": "b189e595a7c4397251db4dd6e5d45abeb456b9be511eed9bafcc35f5a7a9327f"
+        "bytes": 11648,
+        "sha256": "07e586dbaf41e73b1ac6f0f1c85bbf2d0ce058bb35acac7213a77bede4d3546f"
       }
     },
     "top": {
@@ -1663,16 +1663,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17298,
-      "sha256": "0e91260130fa48aee22377611223e211342621ec2c609a641a7b0e5f49c08e75"
+      "bytes": 17080,
+      "sha256": "5959273e41d55288058f11ec6c6077539c747a743a1f9f81f1958d0d34e06aa6"
     },
     "side": {
       "file": "m1a1_abrams_aim_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15138,
-      "sha256": "b4aa4602894abba9d352d2e05e41ea294d3885318421653cd7788f0c040622b2"
+      "bytes": 14372,
+      "sha256": "12f62742e78ea19d43b100eaf9a05e3fd0eceb062a9eeaa69c2ea469722a1194"
     },
     "topSilhouette": {
       "file": "m1a1_abrams_aim_top_silhouette.png",
@@ -1695,24 +1695,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30982,
-      "sha256": "adde02369a8a1b88a171d0c423e19e54c1e471ada6aa7081bc54ab0931994f61"
+      "bytes": 31926,
+      "sha256": "73711ffaf8db28276a5ce8ea763415bcda6ef970d9935058e749ecdfc2f06b45"
     },
     "modulesSide": {
       "file": "m1a1_abrams_aim_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31594,
-      "sha256": "1bfaac6fd62161b8f467deda4329288534ce20d1b108419c6e915f10b2904ea3"
+      "bytes": 32312,
+      "sha256": "271735794ba019e5f42e0cc65e75a036f5d5f9c925c15704ddfedeed8dfa303f"
     },
     "crewSide": {
       "file": "m1a1_abrams_aim_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29694,
-      "sha256": "e03dd04fe309a6c36dc43cf88d2d62600ee171a66410ec7df269e2fb99b25e97"
+      "bytes": 31446,
+      "sha256": "7b8d8e762334e10478113dc817bd513fff2ba190c52aa1f59dee05319a3c994a"
     },
     "markings": {
       "file": "m1a1_abrams_aim_markings.png",

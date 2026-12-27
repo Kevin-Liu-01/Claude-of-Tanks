@@ -536,39 +536,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39008,
-      "sha256": "872829992f80713d2d47e7d4a862a4f91b3f506ff2643e62bef31a6b40251ae3"
+      "bytes": 41830,
+      "sha256": "b0f86e5a78dce07307cac832ce6583b948e01a0584cf6d405425d260846b1375"
     },
     "modulesSide": {
       "file": "namer_ifv_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 42150,
-      "sha256": "c95943866ecf447a251a50ea2536c70d725674aad199e7a000957859a3756cfb"
+      "bytes": 44872,
+      "sha256": "dd8714d8de36ec38f71b27c93301bbd2dc85e3979b1d24a18fbcb47c2595095e"
     },
     "crewSide": {
       "file": "namer_ifv_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39952,
-      "sha256": "686ed01787e63740290dd6ff3f93e98b0d6666b2d39184f07fe29cfac3ab12c9"
+      "bytes": 42918,
+      "sha256": "068b0f36406511deba7620dc0092be2485c7a5b0ece25e3e6575e989109b3a5c"
     },
     "angle": {
       "file": "namer_ifv_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27604,
-      "sha256": "8c0be3a5de898adbfebb848f5180bfda749bf8a5603c0438fa18555dcfd55c5f",
+      "bytes": 27268,
+      "sha256": "0d16ec67aa63ac4236a9041fb3f976804a0513e9f17f77b39dde909640206402",
       "thumbnail": {
         "file": "thumbs/namer_ifv_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11410,
-        "sha256": "826170a501d0b2c4a6a903f8031ecc576791cb103b1dc999790ac9173667a431"
+        "bytes": 10984,
+        "sha256": "7ebaa10a48f8a06be5788160769e7944d91becfbac9c71c3111d539b622031b2"
       }
     },
     "top": {
@@ -576,16 +576,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17054,
-      "sha256": "f6ba4d48a24eedb205601b1f9a7a8cc0a6a2f3285d3b032b8f16a1ea286b4fb9"
+      "bytes": 19890,
+      "sha256": "fb517fdf64df9603a2dd871e48b1e527790c17f940c6c7ae5ea1a2543874c782"
     },
     "side": {
       "file": "namer_ifv_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 17782,
-      "sha256": "8eda70f00caa8ba1e10b45d2bda2d18b6d7eaf813e871e0d5a927403d81b4b03"
+      "bytes": 17814,
+      "sha256": "bcdc0fb5e5976a16a691058d7b5e09242e51b6b7f06726f82a3a502f0de5d6a2"
     },
     "topSilhouette": {
       "file": "namer_ifv_top_silhouette.png",

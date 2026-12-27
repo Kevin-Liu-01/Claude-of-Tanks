@@ -751,15 +751,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29362,
-      "sha256": "034489022a0cb02ad0160d3ea5fa13400225c49c331ab74d1667937ab6785698",
+      "bytes": 28302,
+      "sha256": "615d2d174ec35e428935df31fcd685d331b36657ec4ad5840d777599001c8135",
       "thumbnail": {
         "file": "thumbs/bmp3_rok_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11624,
-        "sha256": "674710c94b526c30be9f5076c1b41abe6165e5147f202ffff1cdebb5e30786c1",
+        "bytes": 11196,
+        "sha256": "a46a0894f592693199b5d4d88d15ae681ce917b05f6378a11b712c908b055da4",
         "frame": [24,101,225,249]
       }
     },
@@ -768,16 +768,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19418,
-      "sha256": "b92a70ee14c7a15ba653aa1f84e52a662d304c70a79204c7ba9706ba6e2db6a7"
+      "bytes": 19078,
+      "sha256": "4335179253c2492f3175bc6564b6c09b77b10f4f810226cadc8f18840d27501f"
     },
     "side": {
       "file": "bmp3_rok_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 19790,
-      "sha256": "4a192492866024e845a25fc3e956598173d2932628c5890132d6b989b15c6527"
+      "bytes": 18922,
+      "sha256": "15e4a0c5f5167f212351fb3dfdc5d97591ca9b60051c75cf07bc5d5da1755bc0"
     },
     "topSilhouette": {
       "file": "bmp3_rok_top_silhouette.png",
@@ -800,24 +800,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 46334,
-      "sha256": "d6fdfda86a991b10c909d9be10bd04fa7e5ca0cfef97116638ff7e8ea86116b2"
+      "bytes": 47468,
+      "sha256": "ebf0fd405870aede25809ddf5b30a7926bed9132f1c7e9e44cec3f7f095f7e0f"
     },
     "modulesSide": {
       "file": "bmp3_rok_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 44408,
-      "sha256": "58d73999177d62a2474865fc54d6f053a21f9ce1a194cbea4758bd87cf900b25"
+      "bytes": 45024,
+      "sha256": "d970d1efa853f5e9580f666c8b4aed9b4c2a96cfd35feeb02371d89ee4528eaa"
     },
     "crewSide": {
       "file": "bmp3_rok_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40938,
-      "sha256": "191643a0a0d5e187ebe37745a8e5ec80757ed28ae6fc433c6bb725896a9695b0"
+      "bytes": 41700,
+      "sha256": "763093de3b5be83b1e69b4951ba6b2ccda231a39371229dbeaa3754d57c75855"
     },
     "markings": {
       "file": "bmp3_rok_markings.png",

@@ -13531,39 +13531,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25284,
-      "sha256": "5182a6868f803d9aa9b2fc4255c09cadf3226ffb88d3907681fb2ec8db73eccf"
+      "bytes": 25364,
+      "sha256": "fec1d67c9fab03ecf276311dd0648201b17fecd5f240e87a82a1ef68593dcbd1"
     },
     "modulesSide": {
       "file": "type96_72m_lei_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21484,
-      "sha256": "72ccd775802a0ebdd31e292c5837d445e1fbdecbdb757984fd81e2d68f0ef261"
+      "bytes": 21192,
+      "sha256": "a87291bc77506def965b6e275295d0d106d5d18c693a6234e0e753195608a026"
     },
     "crewSide": {
       "file": "type96_72m_lei_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19708,
-      "sha256": "25a0179dc64bca2dabd4a0e2a4e3e7abdead619e753eb3011356ae5e4193d1e2"
+      "bytes": 19218,
+      "sha256": "6845e70518c1df3b49f1e8bae8a10993e09f61a4f3f10859b4682a82d29e04c0"
     },
     "angle": {
       "file": "type96_72m_lei_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25194,
-      "sha256": "166cb39acba4dc433f6ae0d652cc5858c8f56e82b3f151e836226eed7730884d",
+      "bytes": 23948,
+      "sha256": "9cc7ae7dd8c5589f1f91448b485931c2c7db601ce5f3a1018a73d4c9b08667ea",
       "thumbnail": {
         "file": "thumbs/type96_72m_lei_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10308,
-        "sha256": "07473da44ba056c7cee7ed9058c64037b62ffe564b6d2aa1a72ec7a9b2928aa6",
+        "bytes": 9942,
+        "sha256": "791f238307035a4572cdb649503185f10ae9b2035920cfae234b647de6ed773a",
         "frame": [25,111,226,249]
       }
     },
@@ -13572,16 +13572,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11322,
-      "sha256": "94333213eafddc77157aee136c3023b948d9b19f6adbf4fad062b02c0753f03c"
+      "bytes": 10830,
+      "sha256": "3a8644fadd138e8e31672d44a8a92296d1b6662b33ea234cbda013cbfc4ba8ba"
     },
     "side": {
       "file": "type96_72m_lei_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10282,
-      "sha256": "c40d19892f94a99b3055fec2cc8ad70478b8850fc7bb8f0a80efb760f6acb990"
+      "bytes": 9606,
+      "sha256": "94e28652fe68b6b996cd3d9801cbd742b0fa2808be037414267848e5c99897aa"
     },
     "topSilhouette": {
       "file": "type96_72m_lei_top_silhouette.png",

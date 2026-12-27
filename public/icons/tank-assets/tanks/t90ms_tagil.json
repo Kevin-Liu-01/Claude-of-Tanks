@@ -15134,39 +15134,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29122,
-      "sha256": "081fc95deea01defff5e60c7df4ea6d60441d41559d8ec04a06f1346ab401a0a"
+      "bytes": 29200,
+      "sha256": "8c990f39aeb71eec042c1ddcfb520417ea882481d838e0605c819cd96aabfc91"
     },
     "modulesSide": {
       "file": "t90ms_tagil_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22942,
-      "sha256": "33d79dfa34ec99b031f2da5e0d24e4ba73edc888a1f012f21b434dc00c4468bf"
+      "bytes": 22720,
+      "sha256": "1398e0042d9509ad68915a62c3c198eb354f719aa26a65f653806e5c5389f0d7"
     },
     "crewSide": {
       "file": "t90ms_tagil_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20666,
-      "sha256": "efd1f5a97b89c3bdf1e86e36f7d7d349c847d5b2ee37e210aece8217b73fdcf1"
+      "bytes": 21242,
+      "sha256": "657e9084bcdcc53427a8c61a1300df25128e4e75f468eca0918ede7b38349c6b"
     },
     "angle": {
       "file": "t90ms_tagil_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30156,
-      "sha256": "8a9e821d617895c8ddd38fc79b9392204de7f37e4132a5bebd875085a09aa824",
+      "bytes": 28492,
+      "sha256": "c74fe3fadc7dcce796b978ef4950b67bdc38fcfd18c6be31fbbaa6a55efec935",
       "thumbnail": {
         "file": "thumbs/t90ms_tagil_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11778,
-        "sha256": "4c0b0d1e491f23827db5e0ce8f6e5076051a5df378eb3323297e022476cef827",
+        "bytes": 11396,
+        "sha256": "a0efdbf42f3f8dfe8c6658a7321aea6d54a770ad4b34fb9b560331d84e28453b",
         "frame": [22,103,228,250]
       }
     },
@@ -15175,16 +15175,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11412,
-      "sha256": "6795cfd161406702f1fe5b8f8324d990e06b424894ae2400d1b475bee07c383c"
+      "bytes": 11264,
+      "sha256": "59e76532df07038341b6e7e8269f0dd8e45584b06d03d674329fd8cde76b3f35"
     },
     "side": {
       "file": "t90ms_tagil_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10504,
-      "sha256": "e474fc3fe573ca2792a045c3df0e86581f81c38dad9d598b1b08c13a431a7931"
+      "bytes": 9996,
+      "sha256": "dcaf26afdf28c953bcec887b636faffe573725082aa76a7e476d26a85c992981"
     },
     "topSilhouette": {
       "file": "t90ms_tagil_top_silhouette.png",

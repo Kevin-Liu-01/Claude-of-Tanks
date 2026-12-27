@@ -1073,15 +1073,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36254,
-      "sha256": "216bd95db39d704060bf9bc422b1ef71d73269c6830867a91770166a8a0b4495",
+      "bytes": 35444,
+      "sha256": "b6ca78ab82bacb262fd75b3b2ae8733bc12384c519d66859dc75d513471503a8",
       "thumbnail": {
         "file": "thumbs/pza_loara_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 15140,
-        "sha256": "73226e42ec711ad069b30a0a740958cf03e6d5209e29992bdf5a161bf4f37442",
+        "bytes": 14590,
+        "sha256": "5b840bd80677d3d99ef5ecf5a4c1a098c83e120ef80607fbf271abf3363ebfbd",
         "frame": [20,39,231,251]
       }
     },
@@ -1090,16 +1090,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19280,
-      "sha256": "1fe85a81f47acd894f1cde91d230c5a3e4617cacecb91a2500e80cbbcce4a76f"
+      "bytes": 20320,
+      "sha256": "02f651609bdb851c743bdb5e6650a5a6edc76bdeba164cbde275a49b17df57b9"
     },
     "side": {
       "file": "pza_loara_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12960,
-      "sha256": "8b6947b5402e6b4be421c5546e81daae80e4fd8855cf05ffd7de6d7eec058b5c"
+      "bytes": 12722,
+      "sha256": "14b30480d4b49b11f4c92d36252a11cfe86c87f3e30efed143d963bea6e97080"
     },
     "topSilhouette": {
       "file": "pza_loara_top_silhouette.png",
@@ -1122,24 +1122,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33666,
-      "sha256": "a3995eb24363851ed1b5ddfd446340c834ba51286f3f25d683220f0ccae7fc91"
+      "bytes": 35186,
+      "sha256": "b195eaa1c182ba209508af7c85aef48be80511ed36581b56ab36fd10096c08b3"
     },
     "modulesSide": {
       "file": "pza_loara_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31488,
-      "sha256": "3a5db17ca9fec91be381850e64bcd27e90c38ef5d4ef4c822c527f30b1b5ac38"
+      "bytes": 31946,
+      "sha256": "da768e6e902fad3995c8a37eaaaac7f9d82f2c9a157a6a71cbfe0fdd1f2dc7bc"
     },
     "crewSide": {
       "file": "pza_loara_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27578,
-      "sha256": "0f1797e3693dc766b3f5ec8e6990e9d9ccb4c8e55334395e1a801a655411e093"
+      "bytes": 28696,
+      "sha256": "a74a33650a0b4539cb71f4e0c5245598a27a0aec22d21f26a37bf6d081fb30df"
     },
     "markings": {
       "file": "pza_loara_markings.png",

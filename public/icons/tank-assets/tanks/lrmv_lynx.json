@@ -843,39 +843,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36528,
-      "sha256": "807ceff461874d4b8f5a7bd79acaaf84d52f1dfa5a0fb71235942d98a5b2dcf0"
+      "bytes": 35500,
+      "sha256": "eba2b766a3ded66f7596caff4b2da2d648e07f8fb6361cd83955f2c5b269c58b"
     },
     "modulesSide": {
       "file": "lrmv_lynx_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36254,
-      "sha256": "3064d2348147a09c0e45b2cb681aa3720c08e0be31c8969451ae70e7f1aeec6d"
+      "bytes": 35288,
+      "sha256": "8b5526890c56d3a0abe7fbbd08aef38a79f0a65581b544722953da88bad7f86b"
     },
     "crewSide": {
       "file": "lrmv_lynx_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32838,
-      "sha256": "ea404a2830153254dedbe7365c7fecec33cafb193b01a651051812f26268d616"
+      "bytes": 32418,
+      "sha256": "738c759bfe3e57562dcab1247095c9fa18cb48d6417b395553f9b7422eb0cc5c"
     },
     "angle": {
       "file": "lrmv_lynx_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28218,
-      "sha256": "7a9b1151f14f529911dbd566de88e80fcbafb999d46083bc75a770ff750edfdf",
+      "bytes": 27246,
+      "sha256": "d319d4e8041e003364f2de85c729b31799d76fb94e4c3b35b453e56d14c6b8e4",
       "thumbnail": {
         "file": "thumbs/lrmv_lynx_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11518,
-        "sha256": "fca88245e198c206efa5ac59686d65dc4fc43545d0f241e1c7fa5339437f64e9",
+        "bytes": 10928,
+        "sha256": "99646822b9dccf8ef1feba8f4ff84afd191ee3855991bf27765748c08ae6388f",
         "frame": [24,71,228,250]
       }
     },
@@ -884,16 +884,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28072,
-      "sha256": "e3a9ed08e1cfab7cef87178a854ce4e449da373648ad06dfac82b4fa257ac66f"
+      "bytes": 26836,
+      "sha256": "a0975da069adf29d0da29577dda1042aefd8d7e58537857f0a347e371dc659b3"
     },
     "side": {
       "file": "lrmv_lynx_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14420,
-      "sha256": "2dc57955d2bf0b5764e9bf1bb5f8efceaea38cd4c9f25d49b07306bb55fb854f"
+      "bytes": 14086,
+      "sha256": "9426ebfc90602a7126daa75113d371781bbd61636dbecd10757ea5f35bdbd2b9"
     },
     "topSilhouette": {
       "file": "lrmv_lynx_top_silhouette.png",

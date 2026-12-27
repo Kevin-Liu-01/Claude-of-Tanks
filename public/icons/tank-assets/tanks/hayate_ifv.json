@@ -737,15 +737,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25398,
-      "sha256": "cd15ec08bcf883c6b937872998d19d353fef3b9c8a17a2a0501b268b10a49888",
+      "bytes": 24426,
+      "sha256": "0706d54eda76ca78de965103727211fd2749277b4bc49c6ce5e3266c75a336b9",
       "thumbnail": {
         "file": "thumbs/hayate_ifv_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10416,
-        "sha256": "4e811ca8dccd4c276ffeef2ddce5bf2e1bb0e68faa4f443f7b8652310cfac16f",
+        "bytes": 10066,
+        "sha256": "ee6e2d2fd76da65306a6958ad4827d0385037b6742bd1f4f4b8cb4460bb05db4",
         "frame": [26,89,226,247]
       }
     },
@@ -754,16 +754,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13496,
-      "sha256": "921c552b8149b6cb437e4146cee7bb9a2ccf50c7910364696c24b822e68f7d3d"
+      "bytes": 13554,
+      "sha256": "50c51d2179a1de6ef8ecace34cce8e6c7f1e6874e28685dba521963e7cb43548"
     },
     "side": {
       "file": "hayate_ifv_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13814,
-      "sha256": "053e124ff078a4dde27ec5cdb2b2f516c46f660bdbada3fa256cb43a2c5ca128"
+      "bytes": 13790,
+      "sha256": "39f0ac3e7443325438f4dc0a548da7c2da7c195ffbe17e095c88e10d4f78bd8f"
     },
     "topSilhouette": {
       "file": "hayate_ifv_top_silhouette.png",
@@ -786,24 +786,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30546,
-      "sha256": "1d30bdc8802a205bfa70cfc9cd82a5bf7e0577d3831a3b063f8b4e99552f6b4b"
+      "bytes": 31486,
+      "sha256": "7c1e8554099b412d79b7bf9e3314afe5d0efcf88a238902f866c9759a41f7296"
     },
     "modulesSide": {
       "file": "hayate_ifv_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33674,
-      "sha256": "91d820c917606b51c447ec0ae6a1f880065a8fdb3a02bd70cf8ef6f41f32a071"
+      "bytes": 35038,
+      "sha256": "708844ba64004e9b79da163a8c569b16a867b2f61c9216aa52ca74a5f6fe842d"
     },
     "crewSide": {
       "file": "hayate_ifv_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31082,
-      "sha256": "030f7e458e6c05dde3ba200ecc96a3501563036bd92ad5ce8212eb83459f1fbe"
+      "bytes": 33338,
+      "sha256": "544828a415a210241743828484da7db96d0f76f2035a87f1072848b9e8678032"
     },
     "markings": {
       "file": "hayate_ifv_markings.png",

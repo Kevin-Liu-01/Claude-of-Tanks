@@ -3636,15 +3636,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27428,
-      "sha256": "08f80a18c005b519522684fcd938a97e129c32a8a695a6aff9d9b39c2257145a",
+      "bytes": 25812,
+      "sha256": "ba3ee0776d9a67485f0d5d70ef08ad8d866144c9f1ee2bcf21857ab6f62de67c",
       "thumbnail": {
         "file": "thumbs/t72m1_jaguar_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10986,
-        "sha256": "2fd212e5bc53774d8f5c54f40f0ba6fe4b0d6d2df09408198887b8f0ad6daafd",
+        "bytes": 10616,
+        "sha256": "d5560310531dad20e70e0b651c1699ef89d3cd7d1ebd40b0f2921ac03a4fd9b0",
         "frame": [24,109,225,249]
       }
     },
@@ -3653,16 +3653,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10460,
-      "sha256": "54c132d71ae23ddfb298149d8994acfea4706627c685b8af3326c99f4df4a08f"
+      "bytes": 9778,
+      "sha256": "ad5050375ff0cd0697e47f4feb426594de89c68b2225265d82a0e5d941f87631"
     },
     "side": {
       "file": "t72m1_jaguar_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11092,
-      "sha256": "a9c77f7d76f5820c01668ee522ebd039e210f73b31065c8efeb07fc1c93018b1"
+      "bytes": 10412,
+      "sha256": "c208061b827b2a806802d25133ad2bef2221e9b7399f8ffa3b3ffe1e02366c00"
     },
     "topSilhouette": {
       "file": "t72m1_jaguar_top_silhouette.png",
@@ -3685,24 +3685,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27696,
-      "sha256": "5be24a48cb5abff6c6296288e99b9ebe6f422d8404a238b32a2fdea804078388"
+      "bytes": 27344,
+      "sha256": "1a17175828ebeef32f53f4caad8aba594ef534bba1a749d523c703349d2ffbd0"
     },
     "modulesSide": {
       "file": "t72m1_jaguar_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24582,
-      "sha256": "af913f2ea8086824cf1dd17e4dedf35d79993ef49ad816eecfb3f59835cf1f34"
+      "bytes": 24090,
+      "sha256": "b9a4340044af8e8fce4df530aadfc93d59617eff78e703bd432fab57e2dc6e1e"
     },
     "crewSide": {
       "file": "t72m1_jaguar_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21660,
-      "sha256": "a5cd644e5122d0083c443e945a9dfba3cb8a13a19fe077858756b8817d7c4a63"
+      "bytes": 20690,
+      "sha256": "7da6b8afab6417ac9272e9d2eafef6d7ec2dda6ffe80ecc099a1ee09ca7638cf"
     },
     "markings": {
       "file": "t72m1_jaguar_markings.png",

@@ -52128,39 +52128,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34712,
-      "sha256": "7f83aadf5676a2e9a19a7be31b71b38489c74f70cbe65686dd9efcfad8818698"
+      "bytes": 34296,
+      "sha256": "31d3b3b637fa12d3d0f6d5fcfb1f452adedd123581a851577716c5daffe9a3be"
     },
     "modulesSide": {
       "file": "t80u_husarz_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27458,
-      "sha256": "0874ae85a3e9a0a44225cf4e6264d799c1b6c750c996e06e6c36c85aa82a6577"
+      "bytes": 26436,
+      "sha256": "87095674ac91d4e540f7959924d8ead9a44fe29280ebaeb4ab8cc697e6e682b0"
     },
     "crewSide": {
       "file": "t80u_husarz_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24306,
-      "sha256": "d6bcd2f93f5fd655f187cf5efd78bb44a4a9522f9e64e8667af813cd5976edea"
+      "bytes": 24210,
+      "sha256": "0ed5a8ba832348a896eb2183e18e20ee4900cab588b6a5491f54b47329913595"
     },
     "angle": {
       "file": "t80u_husarz_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27886,
-      "sha256": "f8382084809ab492834b95074b3857c008d24dd53c9d97db7b1907bdb2a2a73b",
+      "bytes": 26466,
+      "sha256": "14078f35d1e3404893b1afe7674f7d8b76775304517a4bf96e7cf93eb7040b1f",
       "thumbnail": {
         "file": "thumbs/t80u_husarz_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10448,
-        "sha256": "35ea7a2733f2529577893bf5ab42bcbda16c7397e61d7be4bf10bb5b26346632",
+        "bytes": 9974,
+        "sha256": "2ae265d4f5b6fb62d8112e4890a35535b40a2b523721f21b90b47b85398d6ffe",
         "frame": [25,121,229,249]
       }
     },
@@ -52169,16 +52169,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19992,
-      "sha256": "9b58f7679fc0380e2114cf5900cb802c55c947f728158cae3c3da8bf644cc236"
+      "bytes": 18868,
+      "sha256": "8d1e3083cbff183c104ed3a7ac47ad1d2a79da8558ee82704fa478df25ebaae3"
     },
     "side": {
       "file": "t80u_husarz_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10824,
-      "sha256": "2b927660216de4c687639efe0bd884a041412c236f80eba1d14e6151d9895740"
+      "bytes": 10146,
+      "sha256": "bbdb732ab8e2551157398fd5bf33cf9681fcb2530a5d8f9776b0f14688663192"
     },
     "topSilhouette": {
       "file": "t80u_husarz_top_silhouette.png",

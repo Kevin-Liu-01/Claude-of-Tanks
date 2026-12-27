@@ -12655,39 +12655,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25014,
-      "sha256": "4aae90a7effd09ce4388eb3b958af67a723c3a0a99878f77015bb25432ce0da4"
+      "bytes": 24846,
+      "sha256": "38b9d3128d59496c8b2b017e257c7647e1ecee217e02a2487b36ee789c223acb"
     },
     "modulesSide": {
       "file": "type96_80_feng_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20264,
-      "sha256": "894009800dfc90175aa904abb3d9d58d7cb730844b276b20ffb8254fba294b16"
+      "bytes": 19960,
+      "sha256": "44d76faadea155ca7d1187ebc20cfcbef97662ee397bfae0c7ba8c4d4b7944ee"
     },
     "crewSide": {
       "file": "type96_80_feng_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18178,
-      "sha256": "d4df9b37b748de75cb37b9776fe501f137e6cb2e5fec9520a3c6de65197f4a67"
+      "bytes": 18494,
+      "sha256": "8e52f2a90faf604d60ce4445e073be31524f97ab96479ca259aaa9cf861b0712"
     },
     "angle": {
       "file": "type96_80_feng_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26522,
-      "sha256": "edf200777579156ddba1e8d53017e60971fb8261938055f8a93055967e8548b0",
+      "bytes": 25438,
+      "sha256": "f559ac0be7ba6b6cea9d5b88b6afbf89ea1818eac36a6b080e3ee9d85f62c2f5",
       "thumbnail": {
         "file": "thumbs/type96_80_feng_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10906,
-        "sha256": "07a6c736da9621833f7526824f8ac56417a5154100299a05e7df2a25a49cc4d6",
+        "bytes": 10530,
+        "sha256": "501a7f2ed2a09c561d756b73b76fd4b0057dd78ad21239871118a165ed8c19be",
         "frame": [12,99,226,247]
       }
     },
@@ -12696,16 +12696,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9170,
-      "sha256": "31cfac4e62ac85aacd54234ab688957746545aef8534e50674c8822ac1433382"
+      "bytes": 8714,
+      "sha256": "c1073646fc9e28cddc7c1d735e45757d481f402aed1d34f246637cec3d2761fe"
     },
     "side": {
       "file": "type96_80_feng_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9726,
-      "sha256": "2b133347c0a9e93b5cba9ffac58bbb7b38eca5519897b0662a0ec1bde160c370"
+      "bytes": 9290,
+      "sha256": "bfce2b2bf72d52c96926f4f5c31b7b9eeab2eee0e130592b201a4898ff4b3a48"
     },
     "topSilhouette": {
       "file": "type96_80_feng_top_silhouette.png",

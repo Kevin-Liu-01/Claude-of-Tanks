@@ -2008,39 +2008,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27648,
-      "sha256": "f697744aefe50eaa364028ee9713634841a4c3b9b3989b1188f0784223785ad4"
+      "bytes": 27198,
+      "sha256": "c0a1f74bf222a0e7866b3c266357548398536f0910e3f20c57d2fb337000102c"
     },
     "modulesSide": {
       "file": "t72b3_bastion_m_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24502,
-      "sha256": "e38e5348c38e3c896dde5f3aeecd7c960761df400d53b43c9a03e39714d50393"
+      "bytes": 24412,
+      "sha256": "9e29c26cb68177ec146a9beb895d18335ab633cf6458a028f523b7abf8a27788"
     },
     "crewSide": {
       "file": "t72b3_bastion_m_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22698,
-      "sha256": "0486a5c0e62f577d96b24b1eb42966944ee4d6e71f4b6b52ce43cd13c8dd634e"
+      "bytes": 22028,
+      "sha256": "4b31887762b59e5fe80285b4e445fd944cb3cd3bad27fb48e674ad43e8a0969d"
     },
     "angle": {
       "file": "t72b3_bastion_m_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28036,
-      "sha256": "5bde9da1755488e87a531edc455c877df75ea57f7f81b755e3fd9b3e26680234",
+      "bytes": 26820,
+      "sha256": "696be572ce2db4d0955b2a184a44b83d79863c95cec052eba0929f6f89177700",
       "thumbnail": {
         "file": "thumbs/t72b3_bastion_m_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11310,
-        "sha256": "1ae76ff7e9d60c345b53c2433c6c8688a085ed7c00f963407a6d3dfefa3b60cc"
+        "bytes": 10890,
+        "sha256": "f82aebf89fae3abf90a0e76801e3af01c064570280c099bd496eaa579d5c0713"
       }
     },
     "top": {
@@ -2048,16 +2048,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11184,
-      "sha256": "8430b97ae22b15dee2d40c353a7869071f3698ca9a3137cf40e43f28f0eafbcd"
+      "bytes": 10856,
+      "sha256": "37ba4175d06fbc9b8f40bcd01749183b1b8baec0d33092da9c5ac8e1a468a920"
     },
     "side": {
       "file": "t72b3_bastion_m_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11214,
-      "sha256": "76e79dde3795ce00503e4d5fa90cacdabc5c1399405c97dc2838a385800a44b4"
+      "bytes": 10548,
+      "sha256": "e91f53d0e43580e0c407f038060c4495f209865118c18850becfaabda34a3c8d"
     },
     "topSilhouette": {
       "file": "t72b3_bastion_m_top_silhouette.png",

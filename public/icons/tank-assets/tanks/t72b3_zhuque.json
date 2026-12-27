@@ -10873,15 +10873,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28012,
-      "sha256": "9a284906471f80e6c461cebda14cc16cc1a62b1ce04cc72ed4954c982c68f76a",
+      "bytes": 26684,
+      "sha256": "abff30341bc336674d2dda1a48e784ab1edb27b72d4675e0758a390fcb527bdf",
       "thumbnail": {
         "file": "thumbs/t72b3_zhuque_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11588,
-        "sha256": "5e9f1c26a7e6241fb56cb687a3b8007493d0e75acfbb536cbfceb06b750b2bc2",
+        "bytes": 11004,
+        "sha256": "cac25197de917b6a6caa9403e145b0b76d55591aba5166e3da9587c25a260ccc",
         "frame": [11,112,227,249]
       }
     },
@@ -10890,16 +10890,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11752,
-      "sha256": "f61f93422838d84b17c15860a3058f8cbfa8354dfbcfb2f4c4a4ebc039926863"
+      "bytes": 11276,
+      "sha256": "9f6568ae54d16c2d5124f1f2150df4d54fe555765b12c9508ee7f123dc417b12"
     },
     "side": {
       "file": "t72b3_zhuque_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9782,
-      "sha256": "153d6d346718c570d2a714a8df34db67ab80751b926f75f5cd4c6b63672b106c"
+      "bytes": 9156,
+      "sha256": "763e3837aa47648a60d96daa24f69f4498cbeb457b11440ce68eb2e538cf53b7"
     },
     "topSilhouette": {
       "file": "t72b3_zhuque_top_silhouette.png",
@@ -10922,24 +10922,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24704,
-      "sha256": "ac5e09fd0cc69c83c3dcbe66ece90f73c2f067fb5fef41509e29b15ea40acc86"
+      "bytes": 24504,
+      "sha256": "25134653d64ff2bc252564d78e3ba3f320343a2fd123f466154e01fd63534064"
     },
     "modulesSide": {
       "file": "t72b3_zhuque_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21438,
-      "sha256": "45ebfed65c8a7925a8af78f2f0ef06b98b9f491c3fd5b987680c876855c429a5"
+      "bytes": 20982,
+      "sha256": "80b4b4b9000148e34ba8e65925cc74762ab78b98125f51eace2f5ce65709c278"
     },
     "crewSide": {
       "file": "t72b3_zhuque_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18986,
-      "sha256": "95fce2f6cf13377243a4dacb41ee5dd71e1558b81ca2505149924cc8719e7646"
+      "bytes": 18084,
+      "sha256": "4953aad0a8fb1f7a63c7b2446f93ec479c700ba2139e22cabab02c681c9d6228"
     },
     "markings": {
       "file": "t72b3_zhuque_markings.png",

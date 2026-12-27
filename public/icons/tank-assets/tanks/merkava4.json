@@ -647,39 +647,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23716,
-      "sha256": "cff89db0d5ce939fceffa7262212d95dd22c5320aaf943554b086fe33a092f37"
+      "bytes": 24094,
+      "sha256": "db1a47046ea306096cf4706cc194847386d0d3ada3147d646d4e9cd1f23d722f"
     },
     "modulesSide": {
       "file": "merkava4_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23744,
-      "sha256": "e839699e9ab0f0a3569322c265519ce2a3cc1f3abc33e955a188a53ed71cd023"
+      "bytes": 23874,
+      "sha256": "568b7b89790e98a1e67645de554daedde26827abc4f54aaef1eda162e385b1c4"
     },
     "crewSide": {
       "file": "merkava4_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22434,
-      "sha256": "3a0403c948ed1a6c8726cdf38566fbc884b128e86debed74ab4b834ea05a63ed"
+      "bytes": 22702,
+      "sha256": "8a463c1b41861837c5b7e800c87ea3a127563da00065c5866070175c1e9afd80"
     },
     "angle": {
       "file": "merkava4_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30354,
-      "sha256": "4f5917e8f8e419a69ff1664c0908fb0a0b4209106cf9375bfa67170fd2f790a6",
+      "bytes": 29874,
+      "sha256": "4cb414360066d272795bcddcc44aa77d61ae329fa2c6d6fb433a615c057edb22",
       "thumbnail": {
         "file": "thumbs/merkava4_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12360,
-        "sha256": "f45c867095a5bd6fca23fbb3ee296d2004a199956e4911ff7f6152f08c56c42f",
+        "bytes": 12006,
+        "sha256": "c14c199dd9c3e3d1b1723c2eb7dd5290052094a5ab24f4ea01daa8a24ef20aa1",
         "frame": [24,95,227,249]
       }
     },
@@ -688,16 +688,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16430,
-      "sha256": "5c4f6bf3787b9d6b476f0294d3a866310e54f26a4ac854b60f71ad44dcd3b59b"
+      "bytes": 17428,
+      "sha256": "c5a4da00d7e6dc28524182cdd383426f494e3fd76ffc740469a1f7378f3c474f"
     },
     "side": {
       "file": "merkava4_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 18480,
-      "sha256": "913c58e4512fe3fa515ac15032f1418730f529a3a811deab50e758755a7e2274"
+      "bytes": 18192,
+      "sha256": "e69d682819663ed7791bd1bf4ace11f86396a0cb6b6a9d5a902f234255764a13"
     },
     "topSilhouette": {
       "file": "merkava4_top_silhouette.png",

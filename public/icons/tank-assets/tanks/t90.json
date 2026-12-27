@@ -10170,39 +10170,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26540,
-      "sha256": "b152bdec4f8f5b7bf8c4ff627ac47f9d8d3fd3096f0916ff2b1a55b3a65548f3"
+      "bytes": 26186,
+      "sha256": "e1613dc83ab9367997be738674c53d496d82c783758c7e023de1e433233770dd"
     },
     "modulesSide": {
       "file": "t90_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23218,
-      "sha256": "e8244a49d1d7660ef479c3f10d78a0d19117d59ab8c0d795d4921d8307ddfa9e"
+      "bytes": 22790,
+      "sha256": "45fbb75ec4de98bbd0533d3f0f611fa348a4b45a219cc228cc6446ecf298f696"
     },
     "crewSide": {
       "file": "t90_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21328,
-      "sha256": "1843d284bde046c5839a699b462b8ad526242276836853540855292a8c9741e1"
+      "bytes": 20754,
+      "sha256": "f62b688611507bb42ee5a59a6cc1409e4313ca62ef76647ce347ae500c1656d4"
     },
     "angle": {
       "file": "t90_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27676,
-      "sha256": "661e16778bc8e4516d8c84c2d5e29d12adb9c896a3e672863b2df0fbe1f84653",
+      "bytes": 26344,
+      "sha256": "d1eca6c6206243d25323150f72b69aafbfbabd0b43fd2a84e1f5f5ed0d35248a",
       "thumbnail": {
         "file": "thumbs/t90_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11128,
-        "sha256": "caf8d72a68202dd90ec4906bcf416fa37dc4d3971ba91a1566ec2e7b941922b8",
+        "bytes": 10744,
+        "sha256": "cdf80aa54574864b8e65807a7a662a6d7dc1348346bf579e1c19a4ffda4d4dc1",
         "frame": [24,107,225,249]
       }
     },
@@ -10211,16 +10211,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12538,
-      "sha256": "4ba5ac8e716ac5dcdebd11087f31d6693542f63667b8be7e4b815ff9396a6500"
+      "bytes": 12086,
+      "sha256": "4c05ad014d9e5cb01606cecf742fd46f76809932715f8b87a218bcddf715212f"
     },
     "side": {
       "file": "t90_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11306,
-      "sha256": "13d818e11aa6148748d8f8517cbef659d616a626e7a4a5df5331f392413bffbd"
+      "bytes": 10586,
+      "sha256": "31a373d5d240edab78b7eacf81fa775efb9fd46db8703ef23c74853a0c30254f"
     },
     "topSilhouette": {
       "file": "t90_top_silhouette.png",

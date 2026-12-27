@@ -7733,39 +7733,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24128,
-      "sha256": "03789aab2d3319833bf6350f4e0455a59e279337705ebe1f50c8cd60e4136bf6"
+      "bytes": 23910,
+      "sha256": "a506620ae6272e0ac18ef416bc2d99f3fdee7282444fcd0e2be19cdcba20a374"
     },
     "modulesSide": {
       "file": "t72b3m_kunlun_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22170,
-      "sha256": "baef9ac0e7e2fb9c77e1bf5b81db6f63d4e0170fa9c01b48563748ebeef6a948"
+      "bytes": 21656,
+      "sha256": "6ad1565a367ad1e495f9df38750449fe43ca52ceb7cba3723ab0f9828fa40501"
     },
     "crewSide": {
       "file": "t72b3m_kunlun_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19634,
-      "sha256": "3a0113081c843c7be4731778fe47a318c698080f0d1a5ba7ca7a26b6c39da25c"
+      "bytes": 19686,
+      "sha256": "678799b6bbb87fd24c4ce05d2282e187d1be0a47df729db5d15fd5c26fcf1bbf"
     },
     "angle": {
       "file": "t72b3m_kunlun_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24152,
-      "sha256": "e1ba230bd9c335160bb5c3bc0225c8b7bcb9213eefb6e1df79b5014ca24c23fd",
+      "bytes": 23010,
+      "sha256": "f14fa16f9c06f006f2ac8b743a206f273e48d9e29bbd0b5fda932dbae7bad8ac",
       "thumbnail": {
         "file": "thumbs/t72b3m_kunlun_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9820,
-        "sha256": "167e753781c5312ce3b13793742e7bb60b97b41bbf743d10c7a2ffaac2980c47",
+        "bytes": 9464,
+        "sha256": "a0ee133463c2cb16e7d70e334f4aa6aef7e777d9f3399932737d8ed6331ccc77",
         "frame": [25,128,227,249]
       }
     },
@@ -7774,16 +7774,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11546,
-      "sha256": "bda58694a787c79b8cd3d5b2c07f2df224a3c8dfaa884c82c79a804ac68806f6"
+      "bytes": 11050,
+      "sha256": "0f816cffe899002c3abf356e7a73d043fadeb59b16ef5f3a5b2877525b779455"
     },
     "side": {
       "file": "t72b3m_kunlun_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10338,
-      "sha256": "b854b2f1a3d996e7abb258e920073002144ab6af6d2877a88c1d714bc0ddc27a"
+      "bytes": 9590,
+      "sha256": "002b49f77050662472d22ab4df51b69d7779a20070cfcae27e0061853c81fe40"
     },
     "topSilhouette": {
       "file": "t72b3m_kunlun_top_silhouette.png",

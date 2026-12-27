@@ -407,15 +407,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28600,
-      "sha256": "0083714235e480358e4393e72d6f4277547835793a91dffccf58094abd7e59e7",
+      "bytes": 27808,
+      "sha256": "f39b6df998a91062aa88413b75bcd60bd572b52a76faadb9e50038674dd4ccb1",
       "thumbnail": {
         "file": "thumbs/udes03_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11544,
-        "sha256": "459fe1a21c050b8756bbaddefd185be9e07bfb26cfdef8925a77565fd97ddf37",
+        "bytes": 11192,
+        "sha256": "fdf14d62af5879c6a611ce9b7fb6de0b3223250bde3f53d9f70a4029cb2bb6b3",
         "frame": [22,121,225,249]
       }
     },
@@ -424,16 +424,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17330,
-      "sha256": "1cd0b06b4c664d5abf53c455b6e1f177b002cb2faa7d870be5bddb032498d811"
+      "bytes": 18754,
+      "sha256": "f7c2e825666b9f7a2fcb74a9394fb75725022872216c3c9a4995d74093809619"
     },
     "side": {
       "file": "udes03_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13266,
-      "sha256": "75a5ef43acbebbfff2b3921cd4ce81155ff5be3974fa6a093f1c945f8e674db6"
+      "bytes": 13628,
+      "sha256": "724299829b839f5626eee378dec1ce6bacf456bc1494a2c7685b072d9dd71a98"
     },
     "topSilhouette": {
       "file": "udes03_top_silhouette.png",
@@ -456,24 +456,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32864,
-      "sha256": "b41feacaa79415fb71ca64e36f700fb317754f325c5691034e1e0f5f4138d006"
+      "bytes": 33596,
+      "sha256": "f2df9b2263cf46a7921e76846af6f1c430d130d27f36a85b05ce597c80e78804"
     },
     "modulesSide": {
       "file": "udes03_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31382,
-      "sha256": "f6eb5350fb725c3f78a13313154260367a290a2c5099e8cf62d92fec992cc25d"
+      "bytes": 32268,
+      "sha256": "928eb163d3a32b8a8151b0f6395d2ef000467cc87e3e4ba6853c9fd89eeb0bd2"
     },
     "crewSide": {
       "file": "udes03_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29772,
-      "sha256": "557c824066d5f92b2625ffa430dd3a5fe8c88568b913e0a01c02726436bd48f1"
+      "bytes": 31010,
+      "sha256": "96ca135ec572886db73925cc4750dc910d40b3000548bb1847f27c63f6e64afc"
     },
     "markings": {
       "file": "udes03_markings.png",

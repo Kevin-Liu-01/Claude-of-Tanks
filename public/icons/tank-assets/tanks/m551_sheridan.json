@@ -1468,15 +1468,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30822,
-      "sha256": "68040ed05858bebff7c44cc8ff7ea9821e718da246d748785f9fc79c66787076",
+      "bytes": 29482,
+      "sha256": "6bf2d8fa9055d65296baf2ee85005c9b551c72dcb479ee353170b31fa630e994",
       "thumbnail": {
         "file": "thumbs/m551_sheridan_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12676,
-        "sha256": "387e5f6e4a23ecfd9a6040e3449ff3cc55e29bbee4a10822ff64e014e270c39e",
+        "bytes": 11948,
+        "sha256": "bdbcccfa5e936da16e80f6b276db2538215d14b273852903a1c18afcf32ba41a",
         "frame": [22,82,223,250]
       }
     },
@@ -1485,16 +1485,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16620,
-      "sha256": "ce3a6cb2106a713c4b82332b38813300a8db6b6c46a15405236f4a090bb82323"
+      "bytes": 16058,
+      "sha256": "afda0d4d5d4a6a25c01a4988d5609ea88461cc2d1123580efd83a7cfd8328992"
     },
     "side": {
       "file": "m551_sheridan_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14068,
-      "sha256": "52fe1cfca347c89188c56ae43a62d2f2187cc5c70226b4d98205d083035c27c5"
+      "bytes": 13172,
+      "sha256": "16640fcf48a4dd957ca64c448b4f18d344fdcb8f9a440d2f717613dc33050bfc"
     },
     "topSilhouette": {
       "file": "m551_sheridan_top_silhouette.png",
@@ -1517,24 +1517,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33306,
-      "sha256": "78f51a646531737622468d9f51fd304a0414027807ca1603761a3ed8f7756eff"
+      "bytes": 32508,
+      "sha256": "afd9610057416a44d3bf42bc888e4fbe1bb63bfb03be77ed7df45c418e741e64"
     },
     "modulesSide": {
       "file": "m551_sheridan_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30656,
-      "sha256": "497793dc1ec85050187cef1bc85b6d573ed0a88b995ce24ecd62d5829ec158a0"
+      "bytes": 29810,
+      "sha256": "ed27cd37af8b415f8a0772a7ab413271459f7dfda7255897a871652678815b00"
     },
     "crewSide": {
       "file": "m551_sheridan_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31452,
-      "sha256": "c882e74caae9a0b690c97f65d5dd6dda6836ff9f062a2a675910c832855028ff"
+      "bytes": 30752,
+      "sha256": "2443a3136b160a85599d254ea69d37325b050425f506e8c4f86907cc104421cb"
     },
     "markings": {
       "file": "m551_sheridan_markings.png",

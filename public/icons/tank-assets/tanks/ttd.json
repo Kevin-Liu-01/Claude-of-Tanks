@@ -858,15 +858,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28556,
-      "sha256": "4b57add1d2b2c353702879b3a36bfa227fda1ca7c230929782d65a35442a1cd3",
+      "bytes": 27904,
+      "sha256": "1202a59b2c9d00fb6b8a389ba1615206eb0995c5e5d1fe7a7993bf5a79f4a75c",
       "thumbnail": {
         "file": "thumbs/ttd_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12008,
-        "sha256": "8810f3d8a78add2f10213b3b2335ea58ec66ecbd98c3b39a6fa736454529a1ef",
+        "bytes": 11582,
+        "sha256": "f0eb741e49487cec1d8a34858285b1540766f7714651524493efa17ddc78598c",
         "frame": [24,115,225,250]
       }
     },
@@ -875,16 +875,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 14238,
-      "sha256": "f57604b41d579acb796854d6275b7e96999f25d06f884d62e9b91095887166dd"
+      "bytes": 15130,
+      "sha256": "322b189ebd1cceea8361c53e59c533e764e27d1e0278d15e5d46c3083b2a94e5"
     },
     "side": {
       "file": "ttd_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15328,
-      "sha256": "4d2b4a966edc361b58cdd7173a6eb48dfd8766ee77283ca131b073257be70b47"
+      "bytes": 14738,
+      "sha256": "be4163671e2fa01c6cbcf34467a6b6372e1f165710e02110e32eb3e3a546a315"
     },
     "topSilhouette": {
       "file": "ttd_top_silhouette.png",
@@ -907,24 +907,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28808,
-      "sha256": "2d500d68d61ec97fdc90ecb7095dc4c2dca83f4d56def605df69cefde20c5e42"
+      "bytes": 30604,
+      "sha256": "cf228619033c0e7bdb90f006bbbf5f39c3c52c211e6111950a3d9d8555e11610"
     },
     "modulesSide": {
       "file": "ttd_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31210,
-      "sha256": "e80600dc2e6f8eb76cb22395300b473859cfc93a74f9780f7d4462e060425f2c"
+      "bytes": 32474,
+      "sha256": "33710541633c5f949b41979b8acaa02e1e0918fdede48b9078d758113ca1addf"
     },
     "crewSide": {
       "file": "ttd_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28800,
-      "sha256": "3a0780f1c3e2024d4e073fb8728c7bf2004881a1377462560cb78302d2e70a81"
+      "bytes": 30918,
+      "sha256": "75942b70fab433e931345e1a104a735392244302620cde761d5e270714b28cf5"
     },
     "markings": {
       "file": "ttd_markings.png",

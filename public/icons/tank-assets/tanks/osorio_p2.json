@@ -804,15 +804,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22932,
-      "sha256": "1af1ca60fd63d6f2748cfdce92db56afc9f5198214ba600ebb71d907417a82b7",
+      "bytes": 22226,
+      "sha256": "a1ac36da71f140d58c1fe933d208f4ea73f9058329225ce2131f1dfd3edf8c39",
       "thumbnail": {
         "file": "thumbs/osorio_p2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10106,
-        "sha256": "01b166ebcbc14897e7078cc013c8bb4ed6dcb5dd7aefecda151d1ee31a6d355a",
+        "bytes": 9556,
+        "sha256": "4edc71dc9515391f58a8f4d1255dcc140cfc3f7daba526ac67199c8bb19873cf",
         "frame": [19,110,225,249]
       }
     },
@@ -821,16 +821,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 6712,
-      "sha256": "1b829af9cc59af16a6ca5ef5afbcd43ee547abd0e92f0472f19d2ddecd2076c3"
+      "bytes": 6398,
+      "sha256": "52b80abc53922c09e33360cc77134470f621e7eca6731e735c13b78b21a958a1"
     },
     "side": {
       "file": "osorio_p2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8742,
-      "sha256": "529428b7d602b1362c565cb78f56704ef649ea5a3e9e8d720bc6782d82b9b858"
+      "bytes": 8460,
+      "sha256": "2df17d1ee509e2406682f61731efea32ad020f1b50c2aad6df280c2556cf579a"
     },
     "topSilhouette": {
       "file": "osorio_p2_top_silhouette.png",
@@ -853,24 +853,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19582,
-      "sha256": "397d5bb2a48b0e8373a3c1a2d3caa1eec86baa51336724e66f0cfb04eb9e6264"
+      "bytes": 19918,
+      "sha256": "0e5edb7f68d099406cd287fee137c2b2463a9ea0e3461d8af8f918d22c4ead05"
     },
     "modulesSide": {
       "file": "osorio_p2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20474,
-      "sha256": "2cce6b17875ae468775367aa4e9023c58faa4cac526599a7eb3e4566c703073c"
+      "bytes": 20694,
+      "sha256": "703fa24eaf3f838aea643ee2749e17e4eac694dd14f95f3f4c5b667277f4f8a8"
     },
     "crewSide": {
       "file": "osorio_p2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18156,
-      "sha256": "ad95ffc64795244b5e2f91ff9b5e0bf405c589d02cfd1a745ee1e45cf0acca43"
+      "bytes": 18528,
+      "sha256": "82a46ff96b8151873dae1dba553f451cfe7ab16c0302e083dfa5cc5eb92be9fd"
     },
     "markings": {
       "file": "osorio_p2_markings.png",

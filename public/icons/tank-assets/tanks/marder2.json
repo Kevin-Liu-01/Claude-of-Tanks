@@ -908,39 +908,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36666,
-      "sha256": "757c1191210a967384c6b64f9e72847b073d568f623a871d8533ecf4a101ca4f"
+      "bytes": 36908,
+      "sha256": "d1b75c5495b9cffa8a69b28b96b458d9575fe1e4f74ec7dd453385da573ad2f2"
     },
     "modulesSide": {
       "file": "marder2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33584,
-      "sha256": "4841c0bebce187fded609417e33b5914d426f311effa58865e8b0c8cdec126e1"
+      "bytes": 34752,
+      "sha256": "0f7850a04951a10e65f3d77c7401714fd457cf740fbf7efa9bd5892ac95223f9"
     },
     "crewSide": {
       "file": "marder2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31566,
-      "sha256": "e1d9f344a3e42d5eca03980d3f1f46987afea226f8cac75f6d5e910c96bb8802"
+      "bytes": 32506,
+      "sha256": "f2ff20db36b7cc93f57b6a97179dab9a3eaca01a8a00af1cafd773d4362c3f84"
     },
     "angle": {
       "file": "marder2_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25864,
-      "sha256": "21511156a9f22845103b0cee2de3dc362b6b0ba7ef906358126e41b6ebe1a602",
+      "bytes": 24754,
+      "sha256": "4eaf0753490c42a7318255cb9a0d80a339a37459a0a85d3d0b8b47ac651fb992",
       "thumbnail": {
         "file": "thumbs/marder2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10580,
-        "sha256": "4c351e040beb4861b3476616fcff14aeabeac2dd947588bb9dfa2885d0938b46",
+        "bytes": 10174,
+        "sha256": "afbb08563d71343cdfd495e4bcfb33dbb787b72b61efeeba7f3380c0e8a11654",
         "frame": [26,95,226,249]
       }
     },
@@ -949,16 +949,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15544,
-      "sha256": "eaf9707de80507aab29be6dc92175eb37435df758e3b18ffb17b79cc9859c6ed"
+      "bytes": 15128,
+      "sha256": "9ac3f6ba1a69f3afbd977ff4e7f34c2a8e4d0214bf66b64e91e87021cdb48c16"
     },
     "side": {
       "file": "marder2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14222,
-      "sha256": "3843fc02797a6c80c7154ecdff4cec05d59596928b5e28fbe8697d63dff459f2"
+      "bytes": 13810,
+      "sha256": "3dcba20f791b61506a7be002ba2bf651db3f7b1a66047f22d54e3a36e4c35578"
     },
     "topSilhouette": {
       "file": "marder2_top_silhouette.png",

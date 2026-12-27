@@ -12081,39 +12081,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33646,
-      "sha256": "2526608f32951f2b5833f955a4833f6ded64c6af3282ff757c55750abc24d834"
+      "bytes": 33894,
+      "sha256": "2282b25de1a7540679267480c84a8f88c772306784f53756118df07b22f62ebe"
     },
     "modulesSide": {
       "file": "bmpt_terminator2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37938,
-      "sha256": "9cd41cc59da4d9aaec7db0f12512542ab1d1f82da51ece1083415121b47089ca"
+      "bytes": 38292,
+      "sha256": "36d77e125706e3a1560fffe4a25b98ed553bc56e1f768ca53eed442c37d3588f"
     },
     "armorSide": {
       "file": "bmpt_terminator2_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 43062,
-      "sha256": "5d6f058fb2851c7e81152cc11d77ff053041f823cb342768e7c695026550d914"
+      "bytes": 43682,
+      "sha256": "fb7232786402d03f28f7dd641d9dc7f27b5af2cc3e6d11593511ec9de9f4df47"
     },
     "angle": {
       "file": "bmpt_terminator2_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29136,
-      "sha256": "69b24cde9a77e1f16f0b5d0f83a9321b82d16f97ce91ce870e0a3b498a210e6f",
+      "bytes": 28286,
+      "sha256": "b69097786b34060b7bfbce07276ef7ca3496c9709c5689cdd9049841915a08a8",
       "thumbnail": {
         "file": "thumbs/bmpt_terminator2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11334,
-        "sha256": "9790570f0616f8178a718905ea4a44f2790a615a4be7d195cff3b42daf3c7660",
+        "bytes": 10972,
+        "sha256": "e2a0414ae6797e456a7cae382bd1d07badf235fa03c1a2e40a10361fb29b7f15",
         "frame": [25,114,229,249]
       }
     },
@@ -12122,8 +12122,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22508,
-      "sha256": "2542a1e0b167ea1b4067d9957c7886a32379d0da67320d619d0e6a0a9d52b886"
+      "bytes": 24144,
+      "sha256": "a35028db8b80b8b61a9bb2cb5cee59a29b38bcd06400ff681a189e1ed3b588d9"
     },
     "sideSilhouette": {
       "file": "bmpt_terminator2_side_silhouette.png",
@@ -12154,8 +12154,8 @@
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14942,
-      "sha256": "85e93e23a626403d46b0ea5aa0e303907983e07716f62784991ce1cc0ac06950"
+      "bytes": 14724,
+      "sha256": "d7e93f0d4608c7d18accade6d905892915b4b537e67c94117b7130938b48ed07"
     },
     "technicalLabels": {
       "file": "bmpt_terminator2_technical.json",

@@ -879,15 +879,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25918,
-      "sha256": "1754d8de69414b97b6d9e1377ac9853dea2d8d7fd7c1fa8555bf3f30aad4e7c6",
+      "bytes": 24806,
+      "sha256": "06875aeffc6250e0a56f54d686f1f62392664cf24fe0f04f79e3215f76c70984",
       "thumbnail": {
         "file": "thumbs/spz_puma_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10662,
-        "sha256": "132ee31783ce48ed1f5f9cc19aa663330c7ddeec34e8afeaa1cf4352c420539c",
+        "bytes": 10262,
+        "sha256": "860b82e1d3a1722f9633da920d7d8a194579024a6e7ec0277b7eff78492bb741",
         "frame": [24,95,225,250]
       }
     },
@@ -896,16 +896,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18414,
-      "sha256": "79869b3540235e13a84b5a3f6a33b329305f241d6cacb682077635bf407bca99"
+      "bytes": 18506,
+      "sha256": "f8db869ff9fabb5a41ea6cd13c567670a3ac1b2d02fb09cfc0277addb9fd0e3d"
     },
     "side": {
       "file": "spz_puma_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 16234,
-      "sha256": "1df63dee914bf96b0c92c0bba989106b602d76297ce40fd9ec99b4bb31d86b6a"
+      "bytes": 16060,
+      "sha256": "d671a8300792389aa1400623b5f8bd760290547b8bf90fde3f45fa9f7e76cb78"
     },
     "topSilhouette": {
       "file": "spz_puma_top_silhouette.png",
@@ -928,24 +928,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32374,
-      "sha256": "7f43e225a9462e345f8bc6c68bc0a9b8c57e180ff655fa7efa9e949612c45e88"
+      "bytes": 33494,
+      "sha256": "512902c472de25914e1ad1fd7c38c4866740a86beb55af6ca07d226ce5760c97"
     },
     "modulesSide": {
       "file": "spz_puma_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36770,
-      "sha256": "4a92a72d78add65621c7ab1ba83d5f87dd9263efb16b406ee967ffaf90c49117"
+      "bytes": 37898,
+      "sha256": "e51fdc6c5917e5f36ac2d6e9926ba65e0a5449c90e8812e71b7c83243665dd40"
     },
     "crewSide": {
       "file": "spz_puma_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32268,
-      "sha256": "1371fed09e6b52ecf03775fdeb0677269a83d85f6af5a5b3199bd86e6ac210e7"
+      "bytes": 34076,
+      "sha256": "01e8087162fe5132ea53653a2a1d9be67cbaf755c67924f2c93264cffaeed69d"
     },
     "markings": {
       "file": "spz_puma_markings.png",

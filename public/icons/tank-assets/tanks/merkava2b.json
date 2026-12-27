@@ -5434,15 +5434,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33460,
-      "sha256": "8a4a2e374f983bd034309f91876d90ea91ac841d01783d5f07c26ea82ad12826",
+      "bytes": 32624,
+      "sha256": "908beea84bfb527461e469b642a1158372e0343b604bfb311e587fd8bdfeea14",
       "thumbnail": {
         "file": "thumbs/merkava2b_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 13038,
-        "sha256": "8baea59e911af87410a3beea98ed4bbf19bcc58d510b16c6a1866bb9fb5a3f4d",
+        "bytes": 12540,
+        "sha256": "c7ef07bfbfd34299fc5b3b05d12cfc3a22ab2342227b5e55374d9c8022160b7f",
         "frame": [24,100,227,249]
       }
     },
@@ -5451,16 +5451,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20256,
-      "sha256": "096622169b72f8b7c1c91b5a51acbfbf2bdc3d7123e1dabebe64b8c6e5f1b922"
+      "bytes": 21888,
+      "sha256": "6acbf6e13c6c832136d593b3213e9e9598e22a76bcf0149306fcacb23618db04"
     },
     "side": {
       "file": "merkava2b_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 17510,
-      "sha256": "16692c7a724e2d84620d53b91979d03c41de28ec195b36ab76aad985863d8b37"
+      "bytes": 17032,
+      "sha256": "d32e47db9810fdf1a14d5a687f8a03a8bae72e860430c4b8bf57fc5d8c2472a7"
     },
     "topSilhouette": {
       "file": "merkava2b_top_silhouette.png",
@@ -5483,24 +5483,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 43358,
-      "sha256": "82e29a74aeb3d1201cbbfa292f2d12fd8aeb044060c750f768dc86d6d776d4b9"
+      "bytes": 45944,
+      "sha256": "09c6ab0c5d31644784d91cd7ce23b3c530654a421bb8bac31b96e18f501321ae"
     },
     "modulesSide": {
       "file": "merkava2b_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39600,
-      "sha256": "c7ac0df0f873e9aadaac7f9078f9101e510d4eea8e6ad177abceb61b78c927f5"
+      "bytes": 39948,
+      "sha256": "0f1b426cd781d3187f5ad2da766566720da6dd1688c33dfc034bdd736bba000b"
     },
     "crewSide": {
       "file": "merkava2b_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39104,
-      "sha256": "ee03a435fae3d8f35ff8bcf90c46b4e8961cf152aee0c5843e9e37f407786b13"
+      "bytes": 40318,
+      "sha256": "bd7a1caac41849d8a75e14f930e5282ac0b0bbd4791654723f0cdde61c9caf12"
     },
     "markings": {
       "file": "merkava2b_markings.png",

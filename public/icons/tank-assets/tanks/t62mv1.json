@@ -42680,39 +42680,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20818,
-      "sha256": "e0cb8da9759f322ea248a29f84545d38df83f47ea6d0d62473b8b845592f3dd6"
+      "bytes": 20466,
+      "sha256": "23f9fd6dd535563b4b34f058d9e9f9505ed2a0f7e396f5de6e77b9261679186a"
     },
     "modulesSide": {
       "file": "t62mv1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22804,
-      "sha256": "fbd14a6f560ff44d5fee8df1e92295c4dc9341832f9768a51473ab898748f7e5"
+      "bytes": 22366,
+      "sha256": "396ef8fb4317ead54175372f6b57970ef43b5d078e23bebb78b68406f7a7c189"
     },
     "armorSide": {
       "file": "t62mv1_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25084,
-      "sha256": "8d4512153feead5f66a28c9567d04251874df56973b7df0d142c46f5b4b74db9"
+      "bytes": 26324,
+      "sha256": "1d11f1a9d01070e9fbbc2666915c42963e6b6c071352abe1c75fcaca86223146"
     },
     "angle": {
       "file": "t62mv1_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25806,
-      "sha256": "5e283da5a4466d0879fdba1f4ef16d864088b5246fae18d141a93784ee47dfb8",
+      "bytes": 24558,
+      "sha256": "60fb6368f69cfbdc54baa8f68cb4d289634c79e61aadee515e4e32d08f9c6142",
       "thumbnail": {
         "file": "thumbs/t62mv1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10238,
-        "sha256": "8cd402fcf2e83ee83a5289c896db1e2fd961b86372a0bbe62b8fa509df354f2f",
+        "bytes": 9896,
+        "sha256": "2ce46f42115370710579105ddb8feee6fce643336ba4706f54aca74f61918c4c",
         "frame": [20,94,223,248]
       }
     },
@@ -42721,8 +42721,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10802,
-      "sha256": "2d6627e3166ab117f6c93d5901e8b31e785be5e156c08e8562fd59184d75ac38"
+      "bytes": 10332,
+      "sha256": "cfafd115fbb1c9041b28b2084a5af3b77109dcd4eb7966ec428d0e9790de771f"
     },
     "sideSilhouette": {
       "file": "t62mv1_side_silhouette.png",
@@ -42753,8 +42753,8 @@
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10196,
-      "sha256": "9e308e28377621d11a131821adb8465758be1657fd43cd5121b847d095c294f9"
+      "bytes": 9706,
+      "sha256": "0cba24111fb180cecc0049bdd53ab79ee356c4b71cb4518655abfeaa3f04c625"
     },
     "technicalLabels": {
       "file": "t62mv1_technical.json",

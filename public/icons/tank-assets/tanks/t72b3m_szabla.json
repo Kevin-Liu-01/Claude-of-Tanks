@@ -11189,15 +11189,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24692,
-      "sha256": "727e3d92c38f463cdfda55e1d415da24a9ccd9a368102933b8d276ec650f35a6",
+      "bytes": 23742,
+      "sha256": "be80bf02242baa0b9f8f2b8f65b2fddd2bb54c98f4ad65bb85db8faf68a97048",
       "thumbnail": {
         "file": "thumbs/t72b3m_szabla_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10150,
-        "sha256": "c984b03522844c58b1d273c987bf0bfb11732a0ae619daf376d3297c0b68148b",
+        "bytes": 9736,
+        "sha256": "ad216533c5590effc58aba0cacb87339b46b4656cecafd2da49047bc2269f1a7",
         "frame": [25,117,229,249]
       }
     },
@@ -11206,16 +11206,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13886,
-      "sha256": "993229a35c058b7cda815417255d9b3c304da69c037b2c2b135808ad05d72311"
+      "bytes": 13684,
+      "sha256": "14130699ef6f7c23f9e9a3656748a248803ed190bc1e79fc589568389fceaa95"
     },
     "side": {
       "file": "t72b3m_szabla_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10726,
-      "sha256": "b1708f60317e192fc18c166ecf6d25cf3c1b2d873856b0a96d5443e3fd6770b7"
+      "bytes": 10178,
+      "sha256": "d7805fd42f4664150d71d7ca1b8a8d45f4f5184b6edae6e726c4375a6b6e47ba"
     },
     "topSilhouette": {
       "file": "t72b3m_szabla_top_silhouette.png",
@@ -11238,24 +11238,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28026,
-      "sha256": "75accd6a8779664e1ccdb14d67ac547c993263cdfbf31e0f7558617d07a72be5"
+      "bytes": 28298,
+      "sha256": "8128c2c79385c18b4b42dd9d3237e1248733c75d554ac5c7c35560273a543fd9"
     },
     "modulesSide": {
       "file": "t72b3m_szabla_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24734,
-      "sha256": "215e60b5337e97ea1a7c5d697c2e72737c77736f1a75586cc9387c24a00f2138"
+      "bytes": 24406,
+      "sha256": "321b25ce034db7c6aea69313d79fc5b936a2a263b9881eb1a8dd5cd5b29c227d"
     },
     "crewSide": {
       "file": "t72b3m_szabla_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21752,
-      "sha256": "d4a32e5a6ef241b84938b14b7afd87b5365258b61c56fd22c2ff13dfa1e265d3"
+      "bytes": 21530,
+      "sha256": "bbfe46f5e911ad38ea7f259477131c02a238565e280ff03f4b44ecbb0dad618a"
     },
     "markings": {
       "file": "t72b3m_szabla_markings.png",

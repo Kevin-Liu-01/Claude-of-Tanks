@@ -654,15 +654,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23718,
-      "sha256": "0679cb41e5238d65f8b5a016a8bd6e5cacb8956be32757ecfd5d4288987a7548",
+      "bytes": 22970,
+      "sha256": "4d800398a189f0a5c4238fecb6090ea133b0d22878cba99b5442a9cee46a840f",
       "thumbnail": {
         "file": "thumbs/fv510_milan_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9740,
-        "sha256": "3d70f7ea71684186f1a7cf6358ec347aaedca742a1d2c0b968f2103468de6d75",
+        "bytes": 9360,
+        "sha256": "6601418f8ec1ec25ab3122b5b859b4555ff03b3016f77324310ae73da0e605dd",
         "frame": [27,106,225,249]
       }
     },
@@ -671,16 +671,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17252,
-      "sha256": "b6284d8877cbe576c067f25238659c0f308d42681a79bd7d4c12ebf1f3dac7a6"
+      "bytes": 18022,
+      "sha256": "313546d5e29ec563222c8e1ad780b08122c46cbe8eb947af3aa2e95bc8275371"
     },
     "side": {
       "file": "fv510_milan_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15408,
-      "sha256": "d1d7fc1a7b743c1c7dd3d1c9a0755e4e3e35bbd376d2f1e68118a881cb6eef3f"
+      "bytes": 15480,
+      "sha256": "bf470ca6ccd2ed84b193081a2f2704b96b45b7a434e0f16c4e33b6a4e2119a9f"
     },
     "topSilhouette": {
       "file": "fv510_milan_top_silhouette.png",
@@ -703,24 +703,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 44190,
-      "sha256": "576108db8818db549ced6b1a0c4dff791c122bf3165c52a29c0760d4fde0512d"
+      "bytes": 46096,
+      "sha256": "a89c6398d425849fb7095d379455d75c81e35bd2742ddfb9ebc54b75ae90e776"
     },
     "modulesSide": {
       "file": "fv510_milan_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37506,
-      "sha256": "c0c3ddc7cd7d256f5f40e5defeccd1e9532b9ac85b3d5ad73fc34b391a6dcea5"
+      "bytes": 40174,
+      "sha256": "d55c8095f92bd9eb12436187c7cc67881cd4c6283b57517e06b946a588fc9764"
     },
     "crewSide": {
       "file": "fv510_milan_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33910,
-      "sha256": "36233407380ed49b1503ba641037c53b79fe876815718a1b70cf14328b223115"
+      "bytes": 36538,
+      "sha256": "725c32800b6497f5827c5153d0dee49687e037025375364ef1fc6af59490e25a"
     },
     "markings": {
       "file": "fv510_milan_markings.png",

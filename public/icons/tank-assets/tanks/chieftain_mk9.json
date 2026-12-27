@@ -523,15 +523,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22778,
-      "sha256": "138f49c5dbbd252cfe71034ab60447e451a6e163274ca6f099e222ab901b4e5d",
+      "bytes": 21954,
+      "sha256": "932c37605d0c0c28fb8c1228c8f37165843e3e0bb82079011e31eab7693c7d90",
       "thumbnail": {
         "file": "thumbs/chieftain_mk9_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9626,
-        "sha256": "a7989d3768b2c227c8846d0c9f4c3e11eacb1dc6fd1601a8a49bbf6eab35ef87",
+        "bytes": 9190,
+        "sha256": "49d62a7401d595a1e75fe7510bbfd0bf2502d1a3ccbab6b1241847804f0cb6af",
         "frame": [16,104,225,249]
       }
     },
@@ -540,16 +540,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 8704,
-      "sha256": "ad47d7933b7338db05f5983a7d67200b37a30748208690c0040039c5585c117a"
+      "bytes": 8504,
+      "sha256": "0a2783702357e77e35e3a568a6b7e2307f5a39b43d096c82f879f6aa7fa597bc"
     },
     "side": {
       "file": "chieftain_mk9_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8920,
-      "sha256": "c85ca07af8e52ccf77fd282b8a1dc6a11352df5bbab449a345dc6ef002a36167"
+      "bytes": 8800,
+      "sha256": "d74c43fd1757f022ada37117e780225c77d795171a03f10cdc3b2ff66100fe3b"
     },
     "topSilhouette": {
       "file": "chieftain_mk9_top_silhouette.png",
@@ -572,24 +572,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21908,
-      "sha256": "a410e438c155907474533238e0ced7e8e58233504193723c913a20078d184b83"
+      "bytes": 22272,
+      "sha256": "5ff6842f88f02f924fafca012a4ef73928116cc40095dd1ebdcc71102f04b9be"
     },
     "modulesSide": {
       "file": "chieftain_mk9_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19544,
-      "sha256": "c755eae5b2cc804d4bb6a04b1c5448b7f7000eb0afabce7a854fb5f6d391b5ac"
+      "bytes": 19714,
+      "sha256": "58af5324d4454f1f49ac5605401d3cebe623ffa8ee39fcb317b54d6812eb19cd"
     },
     "crewSide": {
       "file": "chieftain_mk9_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17866,
-      "sha256": "e50fab71d445058b0b9930cb7039c939a52ca749ef57917b20c4f55a842daeb5"
+      "bytes": 18220,
+      "sha256": "3cc7ac9974da6d8c1c9917cf433d95a99d1f3f984ef9be3baeca53cc86db392d"
     },
     "markings": {
       "file": "chieftain_mk9_markings.png",

@@ -9755,15 +9755,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23994,
-      "sha256": "fe0670b384c8608fbec47f9995c9bbc472373ed64f4f5455e25ea0766ddf25f3",
+      "bytes": 23030,
+      "sha256": "146c70d478d49bf1546c99a5d4f6ebb2089189bd29f4186e5c400ebfb5721d00",
       "thumbnail": {
         "file": "thumbs/t72b3_baszta_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9892,
-        "sha256": "8f80ab13f6bd128c03119c086bf8419f13b70597ca9db912cb9fa0fdd5995c59",
+        "bytes": 9518,
+        "sha256": "a835aabff15075416db1557db84eceeba5bbb1a915b8a705a5d06d50b9573e9a",
         "frame": [25,124,230,249]
       }
     },
@@ -9772,16 +9772,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13334,
-      "sha256": "7285614f441c78eb3ecce259dacbf1248aacff8d5885fa116aa96da279f6511e"
+      "bytes": 12922,
+      "sha256": "7ed7cf26411141bfe7ae79023abe7ec4b882428d7f663237fb4fa076ed0d4ae8"
     },
     "side": {
       "file": "t72b3_baszta_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9772,
-      "sha256": "2d2e000dc2e7ee74c5a35c66db9e18edd7c190c356ccb1cce646aed00078de78"
+      "bytes": 9192,
+      "sha256": "67bf299188848a5c3a6f4283cf7dd86edef69c776146bfb8be0781134ecba578"
     },
     "topSilhouette": {
       "file": "t72b3_baszta_top_silhouette.png",
@@ -9804,24 +9804,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28092,
-      "sha256": "0e37f5abeefdcd4815571d0ec4868829a081e7ffbcdbd934ce6ae67d4b1818f6"
+      "bytes": 28314,
+      "sha256": "3863f77f94d753006909fbba185ec8854d140978d8f44fd262092f52635dc4fc"
     },
     "modulesSide": {
       "file": "t72b3_baszta_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23266,
-      "sha256": "7c047364faaf3426a605c44e8783b869954047878e639f53e323f30091c05ad6"
+      "bytes": 22902,
+      "sha256": "d79065091537b43d23a8ac7a986f8454b1676d2601fbfa6d5f7f384a98599b5c"
     },
     "crewSide": {
       "file": "t72b3_baszta_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20482,
-      "sha256": "b661018721916abc7c46ab7a1c7c0a5c3a6ca1cd586f7e6b33ba087aeef9af9d"
+      "bytes": 20022,
+      "sha256": "0e526c9bcf937de14792440a416fa6c0033cc47b30e9917e14c3222b1bb0c987"
     },
     "markings": {
       "file": "t72b3_baszta_markings.png",

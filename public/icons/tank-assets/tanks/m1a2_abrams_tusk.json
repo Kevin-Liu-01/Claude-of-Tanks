@@ -44601,39 +44601,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30382,
-      "sha256": "ae41557201f968c199f20ebe907bb83ac82a3ec362646b6fd3f4f519bab76cbb"
+      "bytes": 30304,
+      "sha256": "49b33b9c41ebd678399cf4b581b872d2106e367c68e785e6d7aaaed8639c64b3"
     },
     "modulesSide": {
       "file": "m1a2_abrams_tusk_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28268,
-      "sha256": "177de760193a87322e30ba5b28828d05993ede123f6eaf5b963b2973b2071150"
+      "bytes": 27558,
+      "sha256": "a630191decb84ada9acca6b3c97afab81371c06bc9698899a54a2f843c709122"
     },
     "crewSide": {
       "file": "m1a2_abrams_tusk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26274,
-      "sha256": "05f734bcc8eabedbf2498f02e34d293f41f408acd8bf589ba91fa3d14ee5681c"
+      "bytes": 25798,
+      "sha256": "0815e8032e4dffa00b07d579629dd8bc5e653be6272c9c2e47f27beaf848fce6"
     },
     "angle": {
       "file": "m1a2_abrams_tusk_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35338,
-      "sha256": "73648016eebcbebf2ac22b1d9521ff174855bbf0c480d2e5ee1cb90baa291563",
+      "bytes": 33492,
+      "sha256": "512615600682ae462f2b199a2d0bfdc7568d97a85643db82f3b4ac4cce0cb1e8",
       "thumbnail": {
         "file": "thumbs/m1a2_abrams_tusk_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 13506,
-        "sha256": "aecddf78cac6d1d038cab8bf6ca791b135b775181e041f56082a5e05878eb5f6",
+        "bytes": 12772,
+        "sha256": "94795bb5829ca6b78f9331e16c3ed7d067ea4a05bba18117f42cb5f3da6fb60a",
         "frame": [23,111,227,249]
       }
     },
@@ -44642,16 +44642,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23290,
-      "sha256": "634c6cf65da7a30dd376a7e76a5a5106255627b0aa74568ab5ad1fd7879b2975"
+      "bytes": 22612,
+      "sha256": "ee497274cee2f57e7f7ad9d9d2b9dcd0e1134792796e5a433b911c3d12d1b182"
     },
     "side": {
       "file": "m1a2_abrams_tusk_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 17630,
-      "sha256": "7e15a28111c152c441f10751a8341c9e5cdf2befbad3f4513c5695f7de22cef1"
+      "bytes": 16402,
+      "sha256": "d832c0265d56db2d9636e854b9b10d6e207217e32bdea1a73ec2e7dafb3c503a"
     },
     "topSilhouette": {
       "file": "m1a2_abrams_tusk_top_silhouette.png",

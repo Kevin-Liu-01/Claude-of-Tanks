@@ -2979,15 +2979,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25094,
-      "sha256": "df56f190117f9e42bbd30569ef944e7e3eb2e4ff8f74837dd4917d4e4e85e4c5",
+      "bytes": 24112,
+      "sha256": "f2a71f0837a54f16109e7c2e137cc9775ad5c58bb8f0af057613fea91d3493ad",
       "thumbnail": {
         "file": "thumbs/pt64_tur_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10184,
-        "sha256": "44c66f5f5e3ae76342ce619b28e53d5bbdec5b021aa1bd2487ca25e29708a550",
+        "bytes": 9776,
+        "sha256": "105cc5ab6953f26e39d46b5dd3e8625d013a73f81c5952fe69b216f24b4fa6ae",
         "frame": [25,120,224,248]
       }
     },
@@ -2996,16 +2996,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11794,
-      "sha256": "2aa0987fcf1d306a36f2a9580ef4b787afa3e223d6df5f88a428395c566cb613"
+      "bytes": 11370,
+      "sha256": "d07f926e3a7f3a0de7b63845d5b951304a4abf6836d01d05b77093a814d2e40a"
     },
     "side": {
       "file": "pt64_tur_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9742,
-      "sha256": "12665d16dee23474e8b2c7987c6e1bf0bc79483c59a277c0b5ee577e11004b1a"
+      "bytes": 9054,
+      "sha256": "0c540bb6acc347bc02b7bf6813dc45a006a69c1d814b705d40e596e074c98556"
     },
     "topSilhouette": {
       "file": "pt64_tur_top_silhouette.png",
@@ -3028,24 +3028,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24668,
-      "sha256": "a9183c83c043145132a3d7ea0e3946aab1d7058bb2c98d2194c4e7ba022d9caa"
+      "bytes": 24614,
+      "sha256": "7289eb9cb780c7337e39f9bd965385c5b78f5190ebaa4bb49d1f226fc610b728"
     },
     "modulesSide": {
       "file": "pt64_tur_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22876,
-      "sha256": "dc8b55c5a0e8f3027b45a002505364d10e33179e9361c73ab2cdafabb9d35ea9"
+      "bytes": 22550,
+      "sha256": "6e7e3334f2a9569eb8df799312aa3344df63020e82741b928030f2127e332572"
     },
     "crewSide": {
       "file": "pt64_tur_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19890,
-      "sha256": "e1c94116b49c5da84b73802e322def727cb06d4ce015057454d7bbdeb2e87215"
+      "bytes": 20146,
+      "sha256": "5d13720d3642c46354749014219bc2f745fe24fb77762e4967ba73214bc3c3b9"
     },
     "markings": {
       "file": "pt64_tur_markings.png",

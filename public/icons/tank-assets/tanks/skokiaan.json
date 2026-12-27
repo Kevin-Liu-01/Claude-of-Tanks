@@ -855,15 +855,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28650,
-      "sha256": "0d8e7f6d2c2e191343e5a926a7e4854001e0268741ec8ea3eddc59d56db76653",
+      "bytes": 27544,
+      "sha256": "80671da8a7fdd4b720979fbee89c682e3f9977ebe53a94ba091d0854ef71d3b8",
       "thumbnail": {
         "file": "thumbs/skokiaan_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11382,
-        "sha256": "d16ebb37f5986c13c646b8fac62b4d4851e1678df1a0a936d12957b6cd20c291",
+        "bytes": 10914,
+        "sha256": "fc774d796401b65e0d7f83e04be4b50573ce06600e9e71f808981e6b0b8e17eb",
         "frame": [24,115,225,250]
       }
     },
@@ -872,16 +872,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15786,
-      "sha256": "0f3d7bfdd8ae3c01ee88d4fe19bfeb63340e4ff6d1b849d2c9189fa77937d3c9"
+      "bytes": 14930,
+      "sha256": "ae1d53fe3e53cda461afd57ad2d4a4e57e85208f8305870322c46a2e6c66ee10"
     },
     "side": {
       "file": "skokiaan_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12836,
-      "sha256": "00aa017d999dec5c262cc366d581b36e7f690107ee8e2884e30db5272af3d222"
+      "bytes": 11924,
+      "sha256": "a6ddab0d999589a8643553570ce1c89f5ac7439eefe3e0c2fb85547504ef37cb"
     },
     "topSilhouette": {
       "file": "skokiaan_top_silhouette.png",
@@ -904,24 +904,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30746,
-      "sha256": "e39dd615e3be6e05b56b76acecbc7c6bbabb7b59d62e673051f1c1a96805b719"
+      "bytes": 30634,
+      "sha256": "a6d7cbbc791a14ad8d3609c66d85484cf907e4f16f4750c74722c3f4e6b20cc1"
     },
     "modulesSide": {
       "file": "skokiaan_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29388,
-      "sha256": "b8b0ed7eaefa3fe06c67e00a974cabaae7096d7a6cc291de1a04f4236ec9d183"
+      "bytes": 28380,
+      "sha256": "68c5c41d6b03512e369332312a1bc02b9a627e86c7f3c81abb7821c7ae00691c"
     },
     "crewSide": {
       "file": "skokiaan_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27710,
-      "sha256": "8306f9862187d23344e99abc1a17aff571134febbf137d41a4811ff277753825"
+      "bytes": 27396,
+      "sha256": "8ba83063099d2e3664814e40268768edb3ce5acd73297728b3ba36e570825dc6"
     },
     "markings": {
       "file": "skokiaan_markings.png",

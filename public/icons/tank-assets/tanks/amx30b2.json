@@ -1818,15 +1818,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26626,
-      "sha256": "4c69d3047c5b6f7806f185798cae1b330044dc9693b292580bd26a92af78419e",
+      "bytes": 25376,
+      "sha256": "73721fdcbe5c0a2f3f2cde7d31df933641d994cec1ff7a2d2f62f06fe9f25705",
       "thumbnail": {
         "file": "thumbs/amx30b2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10780,
-        "sha256": "6e29f72cc2144398382c794f9ace8d13fe871b47ae7ad0187bf78506fddbbc94",
+        "bytes": 10216,
+        "sha256": "49b6dce0f15ed609cff51375a001048e658b8e7116fe22b2a994a0e611659306",
         "frame": [14,99,224,248]
       }
     },
@@ -1835,16 +1835,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9550,
-      "sha256": "2351c7013b51ed001871d3ef5f4ee26313c9aea329ebdbf197bc17cbd6ed76e6"
+      "bytes": 9364,
+      "sha256": "73681ecfba6061b02d404120b4d46d5de366ee5788a3500224c0ebe23bf8a383"
     },
     "side": {
       "file": "amx30b2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9720,
-      "sha256": "8170bc1f0ba09fd9ac25e83ce5050c038169ef4c77fb81314a43b8c0fcaefef9"
+      "bytes": 9320,
+      "sha256": "92979c275ed17f35be16b5648e1aa100f322dbbbb2b2b87112bc403f87e73130"
     },
     "topSilhouette": {
       "file": "amx30b2_top_silhouette.png",
@@ -1867,24 +1867,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27464,
-      "sha256": "dd39de82842db838f09fca6e74d8997d47279aafadde6c37b523bf2ce752ace2"
+      "bytes": 27566,
+      "sha256": "17cfe2fc595a67b3ec2fe39295e68eb1358e1b1e98d0443604c664d4bd22aff2"
     },
     "modulesSide": {
       "file": "amx30b2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23592,
-      "sha256": "38221633ed1388d4e3571ac1ed675ee6800e960bd3fdb286f5ddb7ae30d248de"
+      "bytes": 23726,
+      "sha256": "877070694ff9fd68a5f1167512e123d9c6dda2b3aaf8b926ca10eef1df7cf133"
     },
     "crewSide": {
       "file": "amx30b2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21966,
-      "sha256": "2b663221c1d843c5b9004c7f329d08b1a54adf9eb327d8815385248ea925673e"
+      "bytes": 22086,
+      "sha256": "133484976d2490dec8f1a86ee1229f316cf3ea751d5c8842d5acc5d1f14ce863"
     },
     "markings": {
       "file": "amx30b2_markings.png",

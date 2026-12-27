@@ -2514,15 +2514,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32530,
-      "sha256": "cc24acc085cd5ad530b4d82e53ab4a7f4731d01ab5ba5cd2c407daa239763e15",
+      "bytes": 31532,
+      "sha256": "ab2df9ae5844a1e6855c4a6cfd6bd364de73caf1d584a625b1f5d4ffc25c85e5",
       "thumbnail": {
         "file": "thumbs/pantsir_s1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 13640,
-        "sha256": "cc3b87cbfe8a532a81ea3afa116c237e337aa4efd6eacd91452dfc4656a21280",
+        "bytes": 13030,
+        "sha256": "eeb441dd447cb5cea659862ee0aeca2ddd0e1d8803ac57986ad29f0946b52b41",
         "frame": [24,84,227,250]
       }
     },
@@ -2531,16 +2531,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15618,
-      "sha256": "e6ebc60435a06a61979b6a6d70465a3dc7d98a149ac3d6b11b1dfe221a8af72f"
+      "bytes": 17078,
+      "sha256": "4ae7b0797564570d6e8ba37d53d73729aa634ffa3e85b1477f44abf9dc59231a"
     },
     "side": {
       "file": "pantsir_s1_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15774,
-      "sha256": "1e53f9a2c6fb5ca292b70c543d8cae5dae1c606887dc2b1f1479c415a337a205"
+      "bytes": 15786,
+      "sha256": "763ca89678c955356e179d4ea308824a783219d618b450f75b0dab41952ce6c3"
     },
     "topSilhouette": {
       "file": "pantsir_s1_top_silhouette.png",
@@ -2563,24 +2563,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36656,
-      "sha256": "65322a11117289a5595f9715bb5d491d99c04c851d54ee3873a81d439bc46565"
+      "bytes": 38592,
+      "sha256": "faeaa284820c1f0de23bb588b54602a4aa58cae72fbd37acb5152915b7f6cd74"
     },
     "modulesSide": {
       "file": "pantsir_s1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 41582,
-      "sha256": "d7cefb33e9a57f8bff246adbbeaed8f93dccbbbec5a8cbb41116f20ae21422eb"
+      "bytes": 44366,
+      "sha256": "0adbec4351a720e3a3b580be8532e46c190a1523beaede6b72a612c56fbcb661"
     },
     "crewSide": {
       "file": "pantsir_s1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37570,
-      "sha256": "7ef7ae8df5ea6aa3bd2e485e8bef04942293ee0acfd8416daf8b193322f2aaa9"
+      "bytes": 40502,
+      "sha256": "d10714578507ba81a9e2b11ed827324168ed959bf1684ab097cd9ba4c1bdf6d4"
     },
     "markings": {
       "file": "pantsir_s1_markings.png",

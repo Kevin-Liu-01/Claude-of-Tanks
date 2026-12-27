@@ -1148,39 +1148,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28936,
-      "sha256": "db4417fe122009c33512d1dd051eadaae098edf0e883abe34214ec55f8418648"
+      "bytes": 29034,
+      "sha256": "39ae9672036155e1a0c7b855f4dd9633dbd2c5ea96317c4d71b0249cc4257b6f"
     },
     "modulesSide": {
       "file": "borsuk_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29736,
-      "sha256": "fb0f8d2e7ed60293ac9b6802eb9f9aa4d376b86376b42dc38c7c5e8e24c7fe8f"
+      "bytes": 30062,
+      "sha256": "c77f837a6ae0221d368bdbaa9d406cb468d03d9c5607aa137c47177c4df185d6"
     },
     "crewSide": {
       "file": "borsuk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24998,
-      "sha256": "3b152e43fbd0cadbaabe09f9e341557c8420bbd838066e365d9f82adc6e4ccc6"
+      "bytes": 25628,
+      "sha256": "b22c2ed82ef9037f53eb8d22e7c5b4f77b74e24fe001030390458e9f486292c9"
     },
     "angle": {
       "file": "borsuk_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24640,
-      "sha256": "78ac5bddb769cb6e454b10d3078f208f82be78c12593faed4ec94a90fa06f2ff",
+      "bytes": 23592,
+      "sha256": "38b8801138efc911e53a32f57aae40cca40d569446292db742a5b769bc98ec0e",
       "thumbnail": {
         "file": "thumbs/borsuk_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10292,
-        "sha256": "4588434b446b0297389a0cbc0e2d33e9d4a75c14377b9cbe2068c9aa4fc660be",
+        "bytes": 9838,
+        "sha256": "7ac9d95787787a4406cb077418a0630d10fd6ddf439773a70693387975d984f0",
         "frame": [25,64,226,250]
       }
     },
@@ -1189,16 +1189,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15020,
-      "sha256": "e68ddf74aaad919eeaa004e4198498a8a5e255c536ef7d5cae9657aee8c67571"
+      "bytes": 14744,
+      "sha256": "3c533938d5e4314f990ff9496b0d98c9424f4507ee25c154ac022d43c1ce1791"
     },
     "side": {
       "file": "borsuk_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10926,
-      "sha256": "e499723ebbebc4d9e97e441dab1e5fecb7ab814ef35acfee6322b34f4cef6da2"
+      "bytes": 10814,
+      "sha256": "6553a29e44d54f41d92d04cc57334dfc5c2464950f2963331949b8daa274dd8d"
     },
     "topSilhouette": {
       "file": "borsuk_top_silhouette.png",

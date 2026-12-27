@@ -1060,15 +1060,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32826,
-      "sha256": "6f222780f8462f2532448962446a9c86009e5ecd7a04f065475f04749c012ddc",
+      "bytes": 31912,
+      "sha256": "5cd35afd54b4761f08897f20b5a50fe39fef7051369e35fab8160635c1bf951d",
       "thumbnail": {
         "file": "thumbs/pgz95_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 13626,
-        "sha256": "1b669b160a7099e857ae5074024310b27b3202826f3ac6820e6836f95c592725"
+        "bytes": 13136,
+        "sha256": "a66d573546ec87e4649675f6b003d381c0d5af36ce6ffde4776d0118af15c0be"
       }
     },
     "top": {
@@ -1076,16 +1076,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17898,
-      "sha256": "27fc42e1ffcf0db9096610d50a0210b5684df6e671b003722958ee6e3aa1663d"
+      "bytes": 18380,
+      "sha256": "032e98ebaa576fb2ad5a4169fd402c5dcadb66654183886a1bdfba2c1c81b0ef"
     },
     "side": {
       "file": "pgz95_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 16226,
-      "sha256": "422bdfdc95f5aae3ac9330d4ca608dc537c13ba91c1af4af9195e928bef444ab"
+      "bytes": 15718,
+      "sha256": "90779754045471f6e068d05ed291b1782e49938ebacdffd3f748e9adfbc1bf8a"
     },
     "topSilhouette": {
       "file": "pgz95_top_silhouette.png",
@@ -1108,24 +1108,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35460,
-      "sha256": "fb3197931d55bcdece103771de205e5970497aba6765d026beb14534dc7973ea"
+      "bytes": 35388,
+      "sha256": "37c73b9e3787960aac1d9ada66ca3eef8e47ba6a45ba05300166a3fc35906dab"
     },
     "modulesSide": {
       "file": "pgz95_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38580,
-      "sha256": "aa3cbca4c9e64088a9e16753b632ab7c7c856000bd3974ecb1ef339be15ff645"
+      "bytes": 39678,
+      "sha256": "a7de7e57079a5c4be5573ce3eba84e561138a35e77af6252b1f4e502d3927263"
     },
     "crewSide": {
       "file": "pgz95_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34966,
-      "sha256": "048bafa00b432eed98cb73a2122c6429af2dc2a7e8e3885de4a33cc108acf074"
+      "bytes": 35558,
+      "sha256": "cbb8cec5b4465dd322337cc00a159b79c747bcf7b66166a13443793b20517735"
     },
     "markings": {
       "file": "pgz95_markings.png",

@@ -635,39 +635,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31718,
-      "sha256": "32e6388643a0358d19bb2a7ece703977ff0ab2eec545691a9241adbad1491219"
+      "bytes": 32080,
+      "sha256": "55c60b33f3089d9c916d698a5f6134b7fdd13922dcf00038ce27669d0cba3e81"
     },
     "modulesSide": {
       "file": "merkava4_barak_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31008,
-      "sha256": "0579603dba130cbd5a43e2c008afe6d53a1e8d884ce757a444e9255148bada2a"
+      "bytes": 31834,
+      "sha256": "61f84df4ab481b55e5ad33f0fb98e4159b4f7267b127ca6c13c6e7b3f7fc2127"
     },
     "crewSide": {
       "file": "merkava4_barak_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30318,
-      "sha256": "9ef13b1dae69a95bc63bf37721917b554d223d93d2036f0f26b7f8332a597693"
+      "bytes": 31226,
+      "sha256": "85cb79a3b75bf223e92a6719b51ccd7444cfc3c920f9911224a0d03c18f044c4"
     },
     "angle": {
       "file": "merkava4_barak_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33886,
-      "sha256": "740fdba2f54f9805d26527596e2103a33e03b04975d3e0d5a1784c3fb87ee402",
+      "bytes": 33524,
+      "sha256": "5270839f89fe2d9bb5484ad81586f12f7b892978c1a8b99cbc88785f0e86fb5b",
       "thumbnail": {
         "file": "thumbs/merkava4_barak_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 13686,
-        "sha256": "fffe531035d77ce7cfc1181c4961e5e9cbfbd2f6d81116f3448c35b21a687fba",
+        "bytes": 13352,
+        "sha256": "0abfdde851e8fb0368c3f83d4bd51bf494fb472f74289ef8cad29373fed1a51c",
         "frame": [23,88,226,249]
       }
     },
@@ -676,16 +676,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18052,
-      "sha256": "8a81bd41d2801a888a69cd759fc7dde12afed0623955b7e68eb0847f30b9e014"
+      "bytes": 18944,
+      "sha256": "449dd6b90246687be43fb3e5637fdd3ec0539c474848c273ba982ff308da111f"
     },
     "side": {
       "file": "merkava4_barak_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15340,
-      "sha256": "0559ae38066d379bd7e1c5d6bbe3fbd2e451d85711603315ebb3944289e3770f"
+      "bytes": 14958,
+      "sha256": "fc8e89e3016c9a2e4b7be1fe2b38e8dc90fd1840592abf359699e1fb2910dad3"
     },
     "topSilhouette": {
       "file": "merkava4_barak_top_silhouette.png",

@@ -25803,15 +25803,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26310,
-      "sha256": "29e4836a142d30a508ae76a472aacc608b5e09e60bc5f1a9d680877e3b1f8de3",
+      "bytes": 25714,
+      "sha256": "98093d135ea9e65e99a40832862e9d33ef2af5a7010439baeb21d53775e72601",
       "thumbnail": {
         "file": "thumbs/type10_dozer_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10594,
-        "sha256": "39ac7d399935feb42646a72a37797d6e8e77a9cb374f142779615739b1f83523",
+        "bytes": 10192,
+        "sha256": "c3f9648ad03a77ed7e8cbbc6b6f1a4c0bb1eaab5e6b2a6ae8ad3700123f7831d",
         "frame": [23,106,227,249]
       }
     },
@@ -25820,16 +25820,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12932,
-      "sha256": "caf8d146c6108f78d155133e42dd618c77b6cceb91bfd8b92e82bc506fa5c8ec"
+      "bytes": 13458,
+      "sha256": "8eabaa40859ebea3b8f0a62a4fe371a9ca96bd931ad6c4ad23d5efbeeb475bad"
     },
     "side": {
       "file": "type10_dozer_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12914,
-      "sha256": "0bf5b2399262f387c827ad7922c379436f1fc23f6dc838cee3abf858d0f68441"
+      "bytes": 13030,
+      "sha256": "a714a19d09deccd71f51e59e303c5944db83c48244c13fee69d7e7bf93fa1e79"
     },
     "topSilhouette": {
       "file": "type10_dozer_top_silhouette.png",
@@ -25852,24 +25852,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38286,
-      "sha256": "3d0a8410920df6f08d834cbc98a9ec1d5927da4286b9a7353c52f0e9623da582"
+      "bytes": 39748,
+      "sha256": "92ed10dca57233c4e8ef9d9b0b54477dfa7a6dd22b3a715d8fc36ce9c1963d42"
     },
     "modulesSide": {
       "file": "type10_dozer_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28566,
-      "sha256": "3eb8bf4082307f25868d760c8f4a9ca84a8f51381688205f6295e65ef332af8a"
+      "bytes": 30222,
+      "sha256": "7deb22990efa87c34d592567d56ad2e9c20e577cdc4eba666ef29f56b4dd6180"
     },
     "crewSide": {
       "file": "type10_dozer_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24504,
-      "sha256": "bf8f0e4742dd3804ab7fac887c8fa639a28dc1401f4d31782cbed8b1bca71f64"
+      "bytes": 26486,
+      "sha256": "eedaa8550e5cc08c1b4fad38ce5ca8046e05157dab6a3c40d94ccfe97443b13e"
     },
     "markings": {
       "file": "type10_dozer_markings.png",

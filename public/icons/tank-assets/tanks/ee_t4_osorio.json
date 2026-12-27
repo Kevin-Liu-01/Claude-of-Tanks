@@ -844,15 +844,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24814,
-      "sha256": "5ef3704a46cc5916887d60b7b52c3e13a04046afb6ddb7639e90c46222684e80",
+      "bytes": 23618,
+      "sha256": "ac73b8314aa25b17bc75c8e9a8d62d78ea6ae255785b50fd0242539c824696a2",
       "thumbnail": {
         "file": "thumbs/ee_t4_osorio_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10316,
-        "sha256": "e0e2fa7211faab615746c92d9fbb0872314fdb38634283146f82b29bcbb71b62",
+        "bytes": 9906,
+        "sha256": "00eb76475e90e0b51550f1b09222f545af424a895d8e2d70dfe6f00df4c80133",
         "frame": [3,119,225,249]
       }
     },
@@ -861,16 +861,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 8306,
-      "sha256": "72ded74b3ef2b0511d663197359b5b4640af89f68ead1c9383f662c2246faec0"
+      "bytes": 7774,
+      "sha256": "ea3eea7c94ab6f8c63c0f7cb8d17d7f472d4bb9ae2a602350bca482bca18aa4e"
     },
     "side": {
       "file": "ee_t4_osorio_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8362,
-      "sha256": "35c0d56b14030ed3a74697255e09bb5bad537967e083347839fad7c5d1b13c1a"
+      "bytes": 7934,
+      "sha256": "ef4f63de9b7177af180c4af4c38dbc060f24b1a7653f4a517b783f60d5ad2f29"
     },
     "topSilhouette": {
       "file": "ee_t4_osorio_top_silhouette.png",
@@ -893,24 +893,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19400,
-      "sha256": "96ddd39220d56a9a6c7ae446d0ff9efdec09d0e5df36c79f97e322bb62d0734b"
+      "bytes": 19310,
+      "sha256": "efb13ace8216a368a8f1ca065b3b305b30fd2dcfdb31e6ebddd2346879a1f040"
     },
     "modulesSide": {
       "file": "ee_t4_osorio_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18458,
-      "sha256": "e1d0d979fe0b1559f6abab0c769b4d10cd71a4b3c0ac56382de1909ecf924345"
+      "bytes": 18540,
+      "sha256": "65f6967018ee00728a1b70324dee74308dba4e4910c4037b9d08613222e7f3c1"
     },
     "crewSide": {
       "file": "ee_t4_osorio_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16804,
-      "sha256": "6e35a369e02400f339e78c5abcc194ecff0bd3bd0b2be37524a8d39bf45be464"
+      "bytes": 17144,
+      "sha256": "a2a48fbc0d5663fd5bdc876656d6da383c13b089a2201c613d4a79a423d2d97d"
     },
     "markings": {
       "file": "ee_t4_osorio_markings.png",

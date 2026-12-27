@@ -9766,15 +9766,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26912,
-      "sha256": "5fe0d007ef74098b5300e0f17107c3239c63223c76dfa4a55067d825a425371c",
+      "bytes": 25388,
+      "sha256": "420ef0abf6d9e4f011b04a3fc9bbec5475d7d71b22a5e206c2c98abe7b33ae00",
       "thumbnail": {
         "file": "thumbs/t80u_irbis_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10410,
-        "sha256": "f278a165503019025c8dd10c8a352b27c5c7439f5be9d2b50e56592202f721bc",
+        "bytes": 9906,
+        "sha256": "84089c74779e6e04b4e1e5309ef1cbdf1d5b55f1ac5877f55686eef8df19285e",
         "frame": [24,121,231,249]
       }
     },
@@ -9783,16 +9783,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18012,
-      "sha256": "d7d31fffefb6ac4124d839cc48bcec302ab7789d97455da487d2be326f229df8"
+      "bytes": 16880,
+      "sha256": "bf5a4f3e07c7e5c25502ec816e286f8550ed6a90f60478616b9107415ac0ffe7"
     },
     "side": {
       "file": "t80u_irbis_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9936,
-      "sha256": "aba4f2c5c193016f598b466c58dd668dc0395031e8c4440afd3de66a3dd0b078"
+      "bytes": 9186,
+      "sha256": "69e27d8bd4e385465bf739512135a638cf59adf65b37ea15c94f5873ff20a442"
     },
     "topSilhouette": {
       "file": "t80u_irbis_top_silhouette.png",
@@ -9815,24 +9815,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31650,
-      "sha256": "2e63df48c8610b05823adcc261f9d489bed9423be0137470d3b1219da9f357d2"
+      "bytes": 31138,
+      "sha256": "facefc8eb548f10cc2cbf1cc402ba75b99af3cb00bf5c12d7c484d4564a8fba5"
     },
     "modulesSide": {
       "file": "t80u_irbis_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27786,
-      "sha256": "9fee93e12d53ff8d15051f4e0b684e893f8d94b6da7bbc1c34afb0da89699364"
+      "bytes": 26676,
+      "sha256": "1b86e6d3b7d6f99b6edd8e3e437dd8a40e9afed98919d714190ea3d9a626c583"
     },
     "crewSide": {
       "file": "t80u_irbis_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24266,
-      "sha256": "4bb6f1630d99f43612407586c555e2a61f6b82016c1e66bca7b359e8dcb633c9"
+      "bytes": 24104,
+      "sha256": "7f305fe7adc14fff15f7eb9c89fc7c90e2ac6d7fc62d316ba83de592f07ea69e"
     },
     "markings": {
       "file": "t80u_irbis_markings.png",

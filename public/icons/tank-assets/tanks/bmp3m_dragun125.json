@@ -558,39 +558,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31576,
-      "sha256": "c342d445a11df5bbf5fbd1139f219014dff7430b5e2c6814e7c10015c356e0d3"
+      "bytes": 32350,
+      "sha256": "e242d04783d921dc6c1e67e52d4bed101a516782b219b549bb206ce045065772"
     },
     "modulesSide": {
       "file": "bmp3m_dragun125_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36180,
-      "sha256": "50e2f9fb7d72c4707b5da9b9cee94c4ffec2301e26f72671fdfdf42322d03474"
+      "bytes": 36904,
+      "sha256": "262bd11be5ec4df025a358f3805ec1befc2115dc7e2adfa6429ef3da95a96f3f"
     },
     "crewSide": {
       "file": "bmp3m_dragun125_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31882,
-      "sha256": "ab90a3cd077ea10370cad7cddf5d29555de35051bbbc7d2211466e858e0b1819"
+      "bytes": 32510,
+      "sha256": "665df1be421b49ce5f18f32c7c8f9531b71d18fb45be8c5a2476e337bb70dcde"
     },
     "angle": {
       "file": "bmp3m_dragun125_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28576,
-      "sha256": "e00a931f2d8acd2dd9bf64d6d00137bafd843ec23d5b207aafdafa48a50f00e9",
+      "bytes": 28770,
+      "sha256": "7ff1a5c5f214d098f0a56ffc2052f24ffaa74dc00dc4ab59d8db221de0e2b8b2",
       "thumbnail": {
         "file": "thumbs/bmp3m_dragun125_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11622,
-        "sha256": "58f0320f2fd31a2e2bc59d1882e3edcee98f04a8ae6957a5b7f7a76fc5e8ec90",
+        "bytes": 11206,
+        "sha256": "4f419f4bf79b61a8cf4eb57ea876d96cb3362c3059db128dfce18b7f42b98877",
         "frame": [24,108,228,249]
       }
     },
@@ -599,16 +599,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16704,
-      "sha256": "270d198f46eb7f7a5e07c745115f5937946e64f6ba977e03c959deb9992b9b75"
+      "bytes": 17478,
+      "sha256": "9a1558ba6ca3f55c86305421e963cf6d663e4715a618ed733986ddea9e2f98ee"
     },
     "side": {
       "file": "bmp3m_dragun125_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15678,
-      "sha256": "9f95b0247e7aee0a4fc963887279f97720e7aaa50e7a4af825519cc79f57cb55"
+      "bytes": 15506,
+      "sha256": "eb7945066cf11f844d3d3068fd60a53c1702c8044f5e2490278aebb5705eb31c"
     },
     "topSilhouette": {
       "file": "bmp3m_dragun125_top_silhouette.png",

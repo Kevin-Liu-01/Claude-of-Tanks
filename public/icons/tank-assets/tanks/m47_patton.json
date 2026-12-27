@@ -548,15 +548,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25420,
-      "sha256": "2510bc244557d05ef346b01a4487036c89880e85e84e15b5666939c541d4f707",
+      "bytes": 24078,
+      "sha256": "4acb6d5a6a729897997a944fcc3b032550f051caea41b71d6c9a346e524b6e4b",
       "thumbnail": {
         "file": "thumbs/m47_patton_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10526,
-        "sha256": "029eee50d9964ed14cb32cfdeb44d4e6a5844fdd05078c859036d3a3be30c8b2"
+        "bytes": 9958,
+        "sha256": "3f4f0f8e346c4f7acd3f10ecaaed6899f267e274479ec429ed746987970e1d6b"
       }
     },
     "top": {
@@ -564,16 +564,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10260,
-      "sha256": "ee6d50b88a4c1dbeb88b4a98c7369856b87643e4f289e613f85aa7c1b2edd8ad"
+      "bytes": 9784,
+      "sha256": "fbcc12a80508abef0a878b6ee4786f049963cb77633ebc47568e07d0c3a445a0"
     },
     "side": {
       "file": "m47_patton_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11912,
-      "sha256": "4c1eca677f28359f944c9b36682e89171c9220ae2cc6ec57d13fbaf3e2039c00"
+      "bytes": 11162,
+      "sha256": "3722a5fbda814d4faa774937c52b2695052292d714f005de35a5e87a4c18ebc6"
     },
     "topSilhouette": {
       "file": "m47_patton_top_silhouette.png",
@@ -596,24 +596,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26948,
-      "sha256": "d66416768b0b59585f350a36f0533cd19d940edfbd7d27d8782934639562840c"
+      "bytes": 26802,
+      "sha256": "7b99a56775ae64eb237c101f4ac6232330b0ba6b03be28c1a725be589f738f9c"
     },
     "modulesSide": {
       "file": "m47_patton_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27758,
-      "sha256": "4503953eacfd9fbbed935077e79485ed15814c664079cfae5cf8904df3a83775"
+      "bytes": 27652,
+      "sha256": "b031d8e3c1252e5198424c9f3530da541acdafd0ccf53383f150db77b796ce5e"
     },
     "crewSide": {
       "file": "m47_patton_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25830,
-      "sha256": "aec6865b5bc36d54dc68982fc86a98fd2ebcb6df24006b50b208fb93f5842c5b"
+      "bytes": 25518,
+      "sha256": "94f7b59aa8eedbfae4fd938d677c39072fdbc50f3dd2f3cdc19e75ecd33fa928"
     },
     "markings": {
       "file": "m47_patton_markings.png",

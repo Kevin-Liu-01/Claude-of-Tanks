@@ -856,15 +856,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30264,
-      "sha256": "2727e3c780bfa5fb18d233d49ed59925e6dc8a51114ffd0d3b77faa76171654f",
+      "bytes": 29254,
+      "sha256": "f85c90a36cf7bb7e06c22fefb9555cd405c5fa125023f21f90627e23b27dbc1c",
       "thumbnail": {
         "file": "thumbs/marksman_t55_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12474,
-        "sha256": "45a69a6eba341f3351cb356661a4dfd02df0d27ba40f0ed0633d93e7d4de3f8e",
+        "bytes": 12138,
+        "sha256": "cee72873f6637e95f75612df67193756a784add997765553941dbdf51125bcdd",
         "frame": [2,91,226,250]
       }
     },
@@ -873,16 +873,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12720,
-      "sha256": "7f0adccc309bb287dc06d8bfb1e1b2e65d1bb1d7ce828d55de38095125d1cb2b"
+      "bytes": 12712,
+      "sha256": "268e10760ae240e1c4b398307db7832315658c7c08500a3fc10f3644bea7e1b0"
     },
     "side": {
       "file": "marksman_t55_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11896,
-      "sha256": "c4f1d808c75125bf857e8b788812a23c4e4e63b591d8fc0ff4546fc17631ed07"
+      "bytes": 11430,
+      "sha256": "de7f646a2444f8fdea4b5faf86745afca24ac0c4a61629546388eaee6b46dab0"
     },
     "topSilhouette": {
       "file": "marksman_t55_top_silhouette.png",
@@ -905,24 +905,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27514,
-      "sha256": "1b5e4e4cd983d6439d073588778778b0f9eea3dfa164f22061c4d5847b7a2780"
+      "bytes": 27096,
+      "sha256": "c5a955d3f8f5623a64ac3293e079368fcf03b909008c50ad982b65e41eb67ce8"
     },
     "modulesSide": {
       "file": "marksman_t55_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27570,
-      "sha256": "ce8952ad7e4771191e9f27996d58eae16d2a796ecb58192e96b0ac2ce7f6384c"
+      "bytes": 28166,
+      "sha256": "fd5cab2a01ade20f396939621e5850de08dc5e090f8212190cd96ce01597a388"
     },
     "crewSide": {
       "file": "marksman_t55_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24740,
-      "sha256": "17df9cb6e6043762dcdad7ebc28610f5112aa91bd51100dcae9d85866b976dac"
+      "bytes": 24738,
+      "sha256": "0cb2b90998a7a46b051f03b51d7b47238d3e3f568a58292074294764af159950"
     },
     "markings": {
       "file": "marksman_t55_markings.png",

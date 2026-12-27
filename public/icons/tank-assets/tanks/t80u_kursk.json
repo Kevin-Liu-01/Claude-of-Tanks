@@ -48843,15 +48843,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28316,
-      "sha256": "cc9a1e8cb56a8a19a170ab0b3d3e93e8d36a9d530c2e691e13969d8993d1f8d8",
+      "bytes": 26746,
+      "sha256": "f46b2657b95cf5b0966463803cdae7ec2621f16f39b164c5074dcf32fc5b734f",
       "thumbnail": {
         "file": "thumbs/t80u_kursk_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11162,
-        "sha256": "d7ae58fe4f09d5be40f8d686a817f84f247d993ab958bd89ec46205b57d56989"
+        "bytes": 10774,
+        "sha256": "b53bdc248b30978122740ab4d885a2893636ac9559d94b94553103bebf309a26"
       }
     },
     "top": {
@@ -48859,16 +48859,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13252,
-      "sha256": "31fb50fece8baa66ef1019d8f749530ec5ec1beb20e679fdf7c2089246c384a4"
+      "bytes": 12634,
+      "sha256": "028bfc45fbb3aae1073e052e4520669906aaa89116a9f9d661263e1c7de8a9ad"
     },
     "side": {
       "file": "t80u_kursk_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11738,
-      "sha256": "a5890eba5d2fd76475e9c22ff3d16fde12642d81330ddc8f408bbcb642445923"
+      "bytes": 11196,
+      "sha256": "ce422c2d39c0ee2f5404e24e7c98a43b6a128b3abceee2c20f014e0b98caac0b"
     },
     "topSilhouette": {
       "file": "t80u_kursk_top_silhouette.png",
@@ -48891,24 +48891,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33504,
-      "sha256": "390f5a7f8014c0455a5a54fb0abdcb06f396794678890391b3153d2970a729a9"
+      "bytes": 32912,
+      "sha256": "3f5387caa102bd2fcbe1c5a5b8553e3da8755aa2c7f9e88e68e768085367293c"
     },
     "modulesSide": {
       "file": "t80u_kursk_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26318,
-      "sha256": "34955d0a2ae1bfbef1ffe22b49701002b34c431704fa99effc94aa9b325d8b58"
+      "bytes": 25462,
+      "sha256": "a1e5350d0b2a825668d1f804bf23df660ae9db9f6f35843374033b6307b3a33a"
     },
     "crewSide": {
       "file": "t80u_kursk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23764,
-      "sha256": "ff82a206f9872b4f921b086a19c2357a09c51f29fc1e2c5fb672dde7a3c63105"
+      "bytes": 23794,
+      "sha256": "6fd0537cc9ce725ad6f49a8d8bd3019c811d007c49937a2e1748c5950b77e610"
     },
     "markings": {
       "file": "t80u_kursk_markings.png",

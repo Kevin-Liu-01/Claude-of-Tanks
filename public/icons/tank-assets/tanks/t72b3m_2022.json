@@ -12837,39 +12837,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21998,
-      "sha256": "65873472f2a70c74563cbbe61ba07dcf9fe9ca77912f2e73bea7a7237fbf65e6"
+      "bytes": 21716,
+      "sha256": "9f1ef36adbb7a4b77fdfb870539158b073b6fcff70cd9e0703f7148a146b51a6"
     },
     "modulesSide": {
       "file": "t72b3m_2022_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24446,
-      "sha256": "74cde8facb04bff3d001e6c3b04d06ce09fb3b1ef746b4109ee4bada6e32905d"
+      "bytes": 23822,
+      "sha256": "c0d3879b0301a5277231898a810f898481889aa0161304658861ed19dbb68ace"
     },
     "armorSide": {
       "file": "t72b3m_2022_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27488,
-      "sha256": "fccd08ad5c3cb9ecad0e5f4d1422af64c7de1507755f9306bbd92dc90fbd5e9c"
+      "bytes": 27432,
+      "sha256": "8de9a8bc66408a317792a59c59ed6ba440a4dcc56f7651fce1a77965f580a867"
     },
     "angle": {
       "file": "t72b3m_2022_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30250,
-      "sha256": "2ff01bc42b2165a3cfcf25ef643a07a9d559bec386f73a642d1b0dd70e5eafe1",
+      "bytes": 29038,
+      "sha256": "1819169f8cdb5d12ebcbe826923cb9caf72b15b126d8603e771fcb4e97458129",
       "thumbnail": {
         "file": "thumbs/t72b3m_2022_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11930,
-        "sha256": "e7acec980d13fe1261db1fa10a99688e5cedda7c1e03f46885b549a6f696721a",
+        "bytes": 11522,
+        "sha256": "38e0f0ed14f81be3fb065775b757839bc6efe301d65d191cb334c52f9f287a74",
         "frame": [24,111,227,249]
       }
     },
@@ -12878,8 +12878,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13736,
-      "sha256": "effd612963a43d4d624e4de2ce0d0ae2bc56cc3a04642b839be9bf1b51505819"
+      "bytes": 13528,
+      "sha256": "9efd7d0ff271d5b8e194167bfa1dd77c3a062f3f038e38e150759831d8836210"
     },
     "sideSilhouette": {
       "file": "t72b3m_2022_side_silhouette.png",
@@ -12910,8 +12910,8 @@
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11664,
-      "sha256": "1ad8e16ac916d8bc48527657915f103f4e177a53e87767b0e612845ad93387cf"
+      "bytes": 10870,
+      "sha256": "f359a39eba14482dedef956768231f038eec610d29313d9d6c1436f2001416d0"
     },
     "technicalLabels": {
       "file": "t72b3m_2022_technical.json",

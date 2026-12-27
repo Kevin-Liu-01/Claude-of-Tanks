@@ -558,15 +558,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23028,
-      "sha256": "5d975921f4c332dda91269c63841cf782b63c3fc480137245cc971607fd9c9b1",
+      "bytes": 22484,
+      "sha256": "0fadefd62fdf8c4adbe77be5594e85b92cbeb73d4be7400f3d4bf97d280cfbdb",
       "thumbnail": {
         "file": "thumbs/object477_molot_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9828,
-        "sha256": "dce4818437115a78bfc2c67f7625802ee8f12d2fa4bc8687121845fdffc63410",
+        "bytes": 9446,
+        "sha256": "99e6068e5c7f51c7c8312f0d3b05e3c6c3b2f73add1e3c68f58740a22d53c31c",
         "frame": [17,128,225,248]
       }
     },
@@ -575,16 +575,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10472,
-      "sha256": "b53fd6375b67968efe56dd9f07b9e77f93975f06b9afe475dc46f15b12cb7254"
+      "bytes": 9986,
+      "sha256": "b737ce94de352792fd883be1932295650fa505f27ea88b65aec5d6d74fafc23d"
     },
     "side": {
       "file": "object477_molot_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9798,
-      "sha256": "17f6b156f66f6562fba782cb0f6460ebfc5b15cd881455053e043669bf7a3d21"
+      "bytes": 9192,
+      "sha256": "d6700cfc75b73f26997f92de561f7e927524ab5a286868e55b332643362ade78"
     },
     "topSilhouette": {
       "file": "object477_molot_top_silhouette.png",
@@ -607,24 +607,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22486,
-      "sha256": "c3f8761d67b1d80c2fab4c9d6820662b4fdff8e25bfa5baba85a4b9de321a122"
+      "bytes": 22830,
+      "sha256": "d4045ea670a6647ac0984fc2974adb711bce4ac85a495fa8da3ac74ecd09b36f"
     },
     "modulesSide": {
       "file": "object477_molot_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21462,
-      "sha256": "979bdafe69843a7ce842ba1ecac846c99b71914596a8ebe6df7b1b94f9b7df5d"
+      "bytes": 21160,
+      "sha256": "0af4f58524a8f5e7163bff62c82ee6e7ac793de5999ba53e4bafb5340b97f095"
     },
     "crewSide": {
       "file": "object477_molot_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19204,
-      "sha256": "99b418b757d565da49fcbd1f0b65f89838916144c61615ef7392573c531377e0"
+      "bytes": 19514,
+      "sha256": "dfdd8143a75909057e0f7957751be2651148e1322fbc1c8563da4327af7e1aab"
     },
     "markings": {
       "file": "object477_molot_markings.png",

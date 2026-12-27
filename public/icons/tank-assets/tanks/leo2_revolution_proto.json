@@ -757,39 +757,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23894,
-      "sha256": "d7e746ba5985b759919e8787f30669ae1771f0307e9c7bea649091fcfe4e30f5"
+      "bytes": 24404,
+      "sha256": "0607329bc3408b00c4d1d53ced87b6673d2af838eea7a9c986b6e02b1810bb7c"
     },
     "modulesSide": {
       "file": "leo2_revolution_proto_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24024,
-      "sha256": "2de9c056950c1afbd48c4ad73d1de451b2e086bf893b759c057b4a02d623b690"
+      "bytes": 25102,
+      "sha256": "b4ac74e0644d04448c102d2fa98dacfdbb5aa0947612e0b56e95d3571bd53ad4"
     },
     "crewSide": {
       "file": "leo2_revolution_proto_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21280,
-      "sha256": "ad6aaa76a122bd999edfb751f1207b31e2d240c092c0b56c9572cd8504398eca"
+      "bytes": 21722,
+      "sha256": "81030a88cb3a3760c5ed2cbf45b059872dcf64d35de9b054f1d4a4223096ab08"
     },
     "angle": {
       "file": "leo2_revolution_proto_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24090,
-      "sha256": "555df6e18dbef0791eb5bd00844b4f4092c3e2677fba38da2c8b9a39a17822a7",
+      "bytes": 22796,
+      "sha256": "afe40c22d2953b7136ef2f6aeb53cb23f629e429a4340129876c55b89f6ef79f",
       "thumbnail": {
         "file": "thumbs/leo2_revolution_proto_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9898,
-        "sha256": "c8cee17d13ced3ec75dda5bc1829e46177de165b7138f4bc0d6e64520aff47f6",
+        "bytes": 9400,
+        "sha256": "6eb2ff94907c93e58f67eaef38b646cf8f161c159c3a914e14fb47fb901d3b05",
         "frame": [26,122,229,249]
       }
     },
@@ -798,16 +798,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13038,
-      "sha256": "49c7583d02fb4d7c50aeea7bf83d6f03303795237392e9afe43f2bfc2135d02f"
+      "bytes": 12540,
+      "sha256": "321a07116337d811c5b0471b519aea889c29304050b99ba81489243ce12eccb5"
     },
     "side": {
       "file": "leo2_revolution_proto_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8932,
-      "sha256": "fdc0ce5bec2fb698aa8c802f6761c3287ba5790f14c937d373a6a495aca73118"
+      "bytes": 8552,
+      "sha256": "12b7186fec0d22fc5d97322c9f5d85f78c01a3d8f2b6486a5a641da1385bcede"
     },
     "topSilhouette": {
       "file": "leo2_revolution_proto_top_silhouette.png",

@@ -622,39 +622,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29240,
-      "sha256": "3dd763e6b6dba1e4060451c34622df9bf39aa1399f6c852125f4c50ab6c8beeb"
+      "bytes": 29944,
+      "sha256": "509c7d2634b02ab33c2420000ec50458783b583a95b3789f7f11d2bce2271018"
     },
     "modulesSide": {
       "file": "sabra_mk2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33084,
-      "sha256": "908c065413e51985a76f7195f0f0151994831104b86b38bbb5749ebd13f0dc68"
+      "bytes": 33270,
+      "sha256": "68b3f8565c2e869082e1ce657545b7b4d344fc1475878d8ca4ad447c77df06f9"
     },
     "crewSide": {
       "file": "sabra_mk2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29648,
-      "sha256": "0a4c0f8e1773e48efe5bc5b4b0813e44ea1a043235bccd55561ac4ef34b5a203"
+      "bytes": 30048,
+      "sha256": "557706fc2f5e6f6579893cdee5c59ac73776025f59e678efdc02edafcb871e6d"
     },
     "angle": {
       "file": "sabra_mk2_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30526,
-      "sha256": "c18fad3fb4f6a0f416bf46cabe6e0e42fd6c7a0e01eb63e46c9b1d91d24b822b",
+      "bytes": 29826,
+      "sha256": "4a6f7a1a907f8dae929494b35372bc2eaac035bccf76fead19b52a74d93b5ec9",
       "thumbnail": {
         "file": "thumbs/sabra_mk2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12328,
-        "sha256": "973fec0b28b3509fdfb5cd1bfa6133112b16d848a0d1d46debd6e39e16930408",
+        "bytes": 11878,
+        "sha256": "56249878427b42f177b085988df46f016cd0949996a00d1949b59b893dd38c9a",
         "frame": [23,93,226,250]
       }
     },
@@ -663,16 +663,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15418,
-      "sha256": "fe38779e87d1de266839f28dbabcb39eb8622a253684ea5157ae07ab39f0da6e"
+      "bytes": 15406,
+      "sha256": "0f0a644246c348b9e6359454f22af34ac6e5183cf7ee4dc04150ca0ef7100f12"
     },
     "side": {
       "file": "sabra_mk2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15842,
-      "sha256": "52325e5eff96372afa1d1e50c7148d9a8edb434419ae491fdfb6b77e70be1164"
+      "bytes": 15288,
+      "sha256": "6bfaa2e77a6683056cf69dcac3a96ceaff2f24cbc20e4495b732f9b40b26638c"
     },
     "topSilhouette": {
       "file": "sabra_mk2_top_silhouette.png",

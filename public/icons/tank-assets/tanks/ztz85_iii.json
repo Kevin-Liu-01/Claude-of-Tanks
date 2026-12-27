@@ -1098,15 +1098,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25772,
-      "sha256": "c4e805e47206403274fd4510e949537e5f575759d46964697aecff2ea59ed04d",
+      "bytes": 24534,
+      "sha256": "2ca08606e78c89012254f88198177b4e99bb1dbb3c10626ce0b3ae8294bc6770",
       "thumbnail": {
         "file": "thumbs/ztz85_iii_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10460,
-        "sha256": "aef2a19702e9fea2d38f3eff667ef80fcb09cfb36404e9ba205e02acef1fc416",
+        "bytes": 10038,
+        "sha256": "a2008795f26941eee96b45c2dcd9c3c1d8a8854b0f3a8d447d62a3f9d34f40d6",
         "frame": [2,120,224,249]
       }
     },
@@ -1115,16 +1115,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 8554,
-      "sha256": "ee6c07ba9cb64c8bd1c8c51158c0bac57564a06d7677fb19ccfc13441bfdd3e6"
+      "bytes": 8086,
+      "sha256": "57e5d7a4a5c930a477037465cbc710df68639feb9250bcadc7332798448de2d5"
     },
     "side": {
       "file": "ztz85_iii_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8400,
-      "sha256": "338b5e6461fccb37faec4def5fafeb7be970fd93bfa1287f1c0409d633d2d438"
+      "bytes": 7744,
+      "sha256": "9ad39ace66eb87b1b3643bfb83709e9cb310e9d4b7c56482bc1cd1bed9643bb9"
     },
     "topSilhouette": {
       "file": "ztz85_iii_top_silhouette.png",
@@ -1147,24 +1147,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19092,
-      "sha256": "1ea9428e26d0d85795b815fae435e13fbf35550ceb82b11a097f4a36022de382"
+      "bytes": 18676,
+      "sha256": "2a33ee7b64b146068c0cf5ab44278bba150bf9be4cd48493508b632cc9793fd4"
     },
     "modulesSide": {
       "file": "ztz85_iii_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18830,
-      "sha256": "42c3dbc4b0216cafa1313f1a64880880c896eed6431df5b2c83d62619dfc84c7"
+      "bytes": 18296,
+      "sha256": "ddc5860ac11285756afb7dcec6be64131a823f00579553d091b1f9f18d88d597"
     },
     "crewSide": {
       "file": "ztz85_iii_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17330,
-      "sha256": "8d167f8f059b201091305184d2a9d416eb82915bb6c3ed7c352ecd0746d2824e"
+      "bytes": 16594,
+      "sha256": "60b567956c3261839e3ca830ddf907d3aa02238037c9f0c8c85cee1eae569510"
     },
     "markings": {
       "file": "ztz85_iii_markings.png",

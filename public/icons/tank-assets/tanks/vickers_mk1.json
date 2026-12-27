@@ -699,15 +699,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21816,
-      "sha256": "5a493841535429af62a07ced0652208f30ec5861bf105c1030766c709a74c4c0",
+      "bytes": 21066,
+      "sha256": "2c90e44d79ff1fb74e4ed1d5af62937d1bceca4f8e5ad966ad7ba1a0de8303f9",
       "thumbnail": {
         "file": "thumbs/vickers_mk1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9126,
-        "sha256": "740f5a900ba81ffbc38e4917f889d191ba0dbd19de08f5e8ccb3cba6957be4ab"
+        "bytes": 8710,
+        "sha256": "4cb1d91a7ebb2be2fad3e26396be9e2d199ecda3d5acf9fa1060895f358a7379"
       }
     },
     "top": {
@@ -715,16 +715,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 8884,
-      "sha256": "c23eb221cb3d9f40312e6313d2b46f3bed16e3cb0617e9f1f68e18a7136e7587"
+      "bytes": 9318,
+      "sha256": "9fc8bbe3a7ff72fbc808d115915163da59e5544c9132981c9e28a11be7be67dc"
     },
     "side": {
       "file": "vickers_mk1_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8590,
-      "sha256": "6b85fd809ee5796145118b04193b777400ced7ebb03a0cb09fb7c711ef286096"
+      "bytes": 8372,
+      "sha256": "b186867db6eaa90a0e4f2551c7ad0726e1265f0ffa83cf6dccca321892208406"
     },
     "topSilhouette": {
       "file": "vickers_mk1_top_silhouette.png",
@@ -747,24 +747,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22904,
-      "sha256": "a8f1313d0d07308494da1a5c3d88a83423e1379912a0064f6220034fdd61961b"
+      "bytes": 23394,
+      "sha256": "f3e2cfb121fa5a6ee9e8361a824358e26fdc042572de1086dc0ebe94d8cd027b"
     },
     "modulesSide": {
       "file": "vickers_mk1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23410,
-      "sha256": "60bca2a475f0a12de29ae39aabc93d1a4ba3181e2ea214582773b7523e4d3684"
+      "bytes": 24068,
+      "sha256": "6bfc93051d7661b4beffdc4b3a2901e58447b123ed2f385b614494eb020b9e8e"
     },
     "crewSide": {
       "file": "vickers_mk1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20454,
-      "sha256": "2a2817a63b2b6c9e88c3cc11967413c1a9153f837027571b3dfa67e45278f4e9"
+      "bytes": 21092,
+      "sha256": "ee4ac3077715175699aed0c1d465f74d2980aa64712ec1aa025da1592556746a"
     },
     "markings": {
       "file": "vickers_mk1_markings.png",

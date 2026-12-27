@@ -4600,39 +4600,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27234,
-      "sha256": "20269f50c42579a683f5b6ae6e1ed77a6f5756d56598183151f15d611c4c78aa"
+      "bytes": 27348,
+      "sha256": "b232aa5aa2d168014020da5e121e090a5b25e38416791bc02e5ee0e97d819270"
     },
     "modulesSide": {
       "file": "leclerc_xlr_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26560,
-      "sha256": "df9cbbe357f1dfaa9a59eae323434a4cfa6382dd430703943189f0bd5d081d18"
+      "bytes": 26200,
+      "sha256": "09a6df730ec4157388d543a269cdaf4e4d65b3f88466c350ea5abf694fba41d5"
     },
     "crewSide": {
       "file": "leclerc_xlr_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22926,
-      "sha256": "cfd7294acd82b3fbdab8b0035945a7756df4e5531fd7847c4eefcda751cd4842"
+      "bytes": 22630,
+      "sha256": "5b2e150f83a5aeee9663491755e32307e4c5dc441b19edbf75d2b14683a86319"
     },
     "angle": {
       "file": "leclerc_xlr_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26336,
-      "sha256": "82903e405f33a2e6167c8d733ccbcd8c10d4fc14b21d2e8bf74f626c8e7e1477",
+      "bytes": 25154,
+      "sha256": "49fbddd28a89c465cc3cc154eb3313402249da1bb0205cb6e2c003c1a27e91a4",
       "thumbnail": {
         "file": "thumbs/leclerc_xlr_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10508,
-        "sha256": "53a715a31f86829e032fb3e1a948859fb4fd534b60d005fe8c71a353c5eab959"
+        "bytes": 10014,
+        "sha256": "772ed1b4883cacb53adda7acc91c680fc0ec0ac2cfec280ed28e513d1f1b49a9"
       }
     },
     "top": {
@@ -4640,16 +4640,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13786,
-      "sha256": "c82a08a17a91b61954e4ec3613bac1a56443601ccddf69ca8fce66255b2b4ff6"
+      "bytes": 12842,
+      "sha256": "fdc4c15162c18a2893fa4470eb5a67885d7dde4c75b98ec293d76933068c1118"
     },
     "side": {
       "file": "leclerc_xlr_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10320,
-      "sha256": "648696d6e4019da2fb485dfccbfc0177513ce90c10953d13b1a04bd4b095b105"
+      "bytes": 9846,
+      "sha256": "e2cf2555286f2ddaea1837303032074390db56abfe8bf68a77a961d99674f2fc"
     },
     "topSilhouette": {
       "file": "leclerc_xlr_top_silhouette.png",

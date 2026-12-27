@@ -487,15 +487,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29980,
-      "sha256": "5af0a211ac0e9da08254ca1c833c496b6efe9241bb5f6281dd0d143eee12053d",
+      "bytes": 29170,
+      "sha256": "38c8854570bb8a52d61daeab08186acca431dc8bbe5b8cdfc91d73333fe2bfc5",
       "thumbnail": {
         "file": "thumbs/kv2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12202,
-        "sha256": "dca0b2e8964285e4d9ea1c04e50cc2e01f9a07f9acfb9c26291b3fb04d357919",
+        "bytes": 11542,
+        "sha256": "e138b3d559c4da9b5afdf0e24fdf1614043833cc5ae53e6f81ecf63f1d808ade",
         "frame": [20,60,229,250]
       }
     },
@@ -504,16 +504,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15074,
-      "sha256": "b084d5464cf6c20910b8c11e493d621d643e59dc4560ff13ca1a5b5e03a655e8"
+      "bytes": 15614,
+      "sha256": "f890601e488eeae5746029a878d71e4cd15747a4567e1df8a1690cf3d2f8a405"
     },
     "side": {
       "file": "kv2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15280,
-      "sha256": "377987f350f87ff71afdf38dcee4de24db10b42781e84269c1b62113dd36bbe1"
+      "bytes": 14718,
+      "sha256": "639afefac05260f13b9cf11ba6d54ad39c175c978bb4e22c3491fd26d85e585b"
     },
     "topSilhouette": {
       "file": "kv2_top_silhouette.png",
@@ -536,24 +536,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34512,
-      "sha256": "bd159a7a16186d5ce346e56d77bdad6fc566e6ed575f4b1065e330f7d40ac2d1"
+      "bytes": 34274,
+      "sha256": "c7e2b960166b1ec686160a1d3f9d8c0201cd52c4a749866872c5454c822e89a8"
     },
     "modulesSide": {
       "file": "kv2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34692,
-      "sha256": "d1d68000efd1233870023861b76754360f16963188b5b14f2760654111e579c5"
+      "bytes": 34536,
+      "sha256": "352123470b80e420bdb519a91032491619eae78a44bcf5148391897a0ca9e51a"
     },
     "crewSide": {
       "file": "kv2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34292,
-      "sha256": "f010b774c10764ec25a214665f24ea5c6e9825d4c6b5d65db65e3402db54a6f3"
+      "bytes": 34026,
+      "sha256": "882c84ce3fded1fbec4b672dbff2c7b00ce21fa8ed6243a0ce84eade9b379022"
     },
     "markings": {
       "file": "kv2_markings.png",

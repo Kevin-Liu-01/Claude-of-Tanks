@@ -776,15 +776,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31558,
-      "sha256": "7ae6f411a36b4b29b0f9957abd82f3ccba74c7767d8effeb4e59c4f0c5caaabb",
+      "bytes": 30244,
+      "sha256": "547952b60d1619ca0787ed8639abf2a70804cc9851633d6543c42e460fbcaa25",
       "thumbnail": {
         "file": "thumbs/olifant_mk2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12762,
-        "sha256": "4af3c1a4016689ee1f32f5c7dcf4f75f7be9f0f3813a0b741bfdc1bc75b9bb26",
+        "bytes": 12212,
+        "sha256": "3cb89ac1f11ec9d415c56ac853db185bcc04ff073717320db17c17889a3d2bfb",
         "frame": [23,104,228,250]
       }
     },
@@ -793,16 +793,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13246,
-      "sha256": "ec7c75a0d3357d5a265f5524370dd44e59de4c9fb145b7237a82d4ee8ddfdc3a"
+      "bytes": 13538,
+      "sha256": "e5dfdea98cf14e3dca1bd37add25fba67009ebaeacbe8a1c5e7aad279cbb04c1"
     },
     "side": {
       "file": "olifant_mk2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14240,
-      "sha256": "c831f5e3ea6d5e4419b783fdb282970b921acb8db3de8e36782ee6564e5183f1"
+      "bytes": 13598,
+      "sha256": "a564ead3dc7e2566e63badf7682cbb1d2d24daaf5a0097d1b808ea30228fd545"
     },
     "topSilhouette": {
       "file": "olifant_mk2_top_silhouette.png",
@@ -825,24 +825,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31954,
-      "sha256": "6c9683ce6eef1c3e43b2b51a8280f28ef4a6ffb0ba240bd185472297a59c4e5c"
+      "bytes": 32860,
+      "sha256": "ce626e934231fa91fcd65970ad860fbe018c1a0db95a2e181e4cf9ec404176fc"
     },
     "modulesSide": {
       "file": "olifant_mk2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30098,
-      "sha256": "f66e8359d0b6727542a3c11f71c868698b99556bb9fecc999c588b458438bb09"
+      "bytes": 30596,
+      "sha256": "6da5e2a3c04f6c4759e1e9de19b8a707769a8a7475a1a9335ddfa9eb47169212"
     },
     "crewSide": {
       "file": "olifant_mk2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27742,
-      "sha256": "4f34e456ecf30ec533355647735723f0837cbba33bb3fabe6ffbba1bcf98fb18"
+      "bytes": 28022,
+      "sha256": "2088c58faca955240051eae0e1acdbd04ddd7e654d4984b2c33812669e45879b"
     },
     "markings": {
       "file": "olifant_mk2_markings.png",

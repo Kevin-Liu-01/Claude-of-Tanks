@@ -6946,15 +6946,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26630,
-      "sha256": "b8a2def544985cd34f99ba9398424dace1a2b8e30c9cc8348f2ee53b4ad35796",
+      "bytes": 25526,
+      "sha256": "738198b84c375d7b7736496644de93b07e5f4c765875d22a359ef8f82ba848a0",
       "thumbnail": {
         "file": "thumbs/pt84_sokol_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10960,
-        "sha256": "7e7ddd2384f6ca94097fc401d36cec3296ce21fa39a930e60834adf80a4930e2",
+        "bytes": 10500,
+        "sha256": "6196797cfc634ef00e3e833c5c7f1499932e90d1a75b5e91d028c209a34b1afa",
         "frame": [22,107,229,249]
       }
     },
@@ -6963,16 +6963,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12758,
-      "sha256": "9ce420b7757c453fc9ce9ef0a7f30655abfa474b1f0b159c296e5f157f2f697c"
+      "bytes": 12598,
+      "sha256": "6fc2ffc947bdd044f24eaca819b53885fedf34211839f5265e716d00f08cf774"
     },
     "side": {
       "file": "pt84_sokol_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10192,
-      "sha256": "c7b42357209491215007da8673ee40d5c5fd91980e7c621e44ec561be479b6a0"
+      "bytes": 9640,
+      "sha256": "e3aeff4d142db202d5b946163b6871944f234dcb8899fccd82f3705a9c3ca40b"
     },
     "topSilhouette": {
       "file": "pt84_sokol_top_silhouette.png",
@@ -6995,24 +6995,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24562,
-      "sha256": "197ed84b6691109ede62d2fb32ea74414cae147eb33041d3584abba4b17d054e"
+      "bytes": 24510,
+      "sha256": "9e038d5086d9d485f6d05de061d4000ffc0b3c94f1d04e64a0a279610b3a41ac"
     },
     "modulesSide": {
       "file": "pt84_sokol_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22980,
-      "sha256": "ab34dcc6348a8d472f58062e927cdbf6c1c3713779f8f54e02ed144a33ede200"
+      "bytes": 22798,
+      "sha256": "b987b2da4013ec24ba522a2718822c34308f7e910c927830a6acedb51da5eaec"
     },
     "crewSide": {
       "file": "pt84_sokol_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20954,
-      "sha256": "763c772a8a00f10b0b70696c4bc5b647936714ef7d7abf241eea8b9bb9de9bea"
+      "bytes": 20918,
+      "sha256": "310e00b0787794b2a1f419cb60aac0aed48106cfb77539a4bcf3908c8ef4cacd"
     },
     "markings": {
       "file": "pt84_sokol_markings.png",

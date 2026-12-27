@@ -959,15 +959,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29910,
-      "sha256": "84d2b0df383c4135413412e3b307a53d09ccf1682d1f0937d24964ae9dde95d9",
+      "bytes": 29584,
+      "sha256": "22d5bdd632b8b1d918ea7b71872a5afecf4988042827ff5cd165e61bd12a6910",
       "thumbnail": {
         "file": "thumbs/redback_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12246,
-        "sha256": "80b713f36b160312e4f29478d1518528229e6dcbe03f6d21c6bdd38fee2562af",
+        "bytes": 11766,
+        "sha256": "e76a29b9273e9ce96d990e88ca9e0ed786c893d640391d34d0ec9c2e1ec3037f",
         "frame": [26,110,226,249]
       }
     },
@@ -976,16 +976,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17818,
-      "sha256": "4c2e813c745c13c38a5e883d0bbd3792dafb608c9cf39361ea67a8cacfa7a7fd"
+      "bytes": 20026,
+      "sha256": "0428cbff2fccdafbd556ad4fc133193a749c5c391fea11fc3c3a6458e79139e2"
     },
     "side": {
       "file": "redback_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 16836,
-      "sha256": "31908ff48bec50fa3e58577069348672a3be851dd6682441a56519b3c160e8fa"
+      "bytes": 17364,
+      "sha256": "0b82599539f0988bd2891cc978abb886c9c659f6dbeed567f65444054b4fe955"
     },
     "topSilhouette": {
       "file": "redback_top_silhouette.png",
@@ -1008,24 +1008,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39406,
-      "sha256": "ae003ae32aca7dd0f893f9bd2b8b4f715637c8a50d46cdf79a72e0c925910904"
+      "bytes": 42420,
+      "sha256": "459466269303b23913b18caf9182d1d0a26650c705be88c66656ba2b09fa5f74"
     },
     "modulesSide": {
       "file": "redback_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39274,
-      "sha256": "6ea7f32c9906315225eb63f0d6fd4e4f1bf1fbc66be1d1292aa25668980fdb1b"
+      "bytes": 41212,
+      "sha256": "e5af6c0b90acdc17cae281a4c4a9b6c28b54ed855ee29a4c9708966915fa996b"
     },
     "crewSide": {
       "file": "redback_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35072,
-      "sha256": "8458fba4b00a548a97185a653bdab19623321347481b2e9578a3a9e2efbdf713"
+      "bytes": 36816,
+      "sha256": "4de608c0a43aa5e693e517e53551404a879ac3c0541f355a071622593fd7eaf7"
     },
     "markings": {
       "file": "redback_markings.png",

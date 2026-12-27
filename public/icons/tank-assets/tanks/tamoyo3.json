@@ -757,15 +757,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26436,
-      "sha256": "466747cec4cfd0cb8777ac0c690a8e0a981efc9a558745f21931bc6062890824",
+      "bytes": 24840,
+      "sha256": "9b65982627905497eb90005eac296cfa65605898e67c8894d9900569fa5e29b6",
       "thumbnail": {
         "file": "thumbs/tamoyo3_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10970,
-        "sha256": "0b852ecdea9dcbc9376630d4f29fee4fc23228764494069083c3a8c5abd4571e",
+        "bytes": 10376,
+        "sha256": "eb7fea40b621f283cc780ccfb7e87e0bb5a1f4604d8ebc84ed0a3baa01013e1b",
         "frame": [22,112,225,250]
       }
     },
@@ -774,16 +774,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9210,
-      "sha256": "15347c62382cd406a82665733ac13d9c63a7f57ac0911a60b281c247f107f5b7"
+      "bytes": 8422,
+      "sha256": "5f43903cdd553ece8f47d2b46c131e61832c728713c6b5e0b697f0179508c606"
     },
     "side": {
       "file": "tamoyo3_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10478,
-      "sha256": "4fdd287fb58f3e0e0159a787602fbc0ed2f945a732402fbd5565a1fe77d0c6c4"
+      "bytes": 10256,
+      "sha256": "e498f19d44d83bf39dd0da93f336d3a8fe76ef08217fc37928ca67139264dcb8"
     },
     "topSilhouette": {
       "file": "tamoyo3_top_silhouette.png",
@@ -806,24 +806,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23896,
-      "sha256": "bc0d86b8c1cd41a138594c23c54907b827b5e885ac472a48d7ae45e8d655df97"
+      "bytes": 24074,
+      "sha256": "d9d3f30a1f037536b11b09bd163e66dcc3f2806f20d851c323e0b9199cdee3bb"
     },
     "modulesSide": {
       "file": "tamoyo3_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25178,
-      "sha256": "01fa9987cee1c90cfd8602a9fc2dfec990f96db71b66aff06fab4aad81dd78ff"
+      "bytes": 24432,
+      "sha256": "d81dff3e2ae8da3585b678cfbbb40a728a0d03c8e43ce08cc65f1b3ba3f9707b"
     },
     "crewSide": {
       "file": "tamoyo3_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22832,
-      "sha256": "f67caeda7b4ca57095f84591f16c2c3a0c236c4ee0d819bd0f424c40131efe88"
+      "bytes": 22770,
+      "sha256": "5a72ad94c8ff4ccbf56ac7133cbeed63985eb0488e62dc05198cbbe148c0710e"
     },
     "markings": {
       "file": "tamoyo3_markings.png",

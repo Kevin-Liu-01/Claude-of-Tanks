@@ -5721,15 +5721,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30550,
-      "sha256": "ecadbad6efb91c4af19459d769beb7a307b4d037f751989e970d438b7891e019",
+      "bytes": 28788,
+      "sha256": "e8c814285591ea0cf053507fb1dad0dab2ff3e876e118b3c1ba9ddd2c420d554",
       "thumbnail": {
         "file": "thumbs/t90a_burlak_proto_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12112,
-        "sha256": "eedd1a50b659913093951b115c646f7b65a1d1b202bbb124890f51dd2e4b0014",
+        "bytes": 11520,
+        "sha256": "7c9b18c222147b0e6a207d6ae583a7650e3aa2cb51b00073f21b53aff01e94e7",
         "frame": [23,116,225,249]
       }
     },
@@ -5738,16 +5738,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15506,
-      "sha256": "b89771ef25088e8618167dc8833e42a294387268b4e9033e3be9b00e0d5d36fc"
+      "bytes": 14780,
+      "sha256": "de0cc35a016f5c26fe43f86e7a25eb6b10f170f924ab94b70ee9a906a1b9cd1c"
     },
     "side": {
       "file": "t90a_burlak_proto_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12184,
-      "sha256": "bdd3fc1dd77c504ac01a062dd6ec64e88973c71bd6dad11c480a46a4e711c34a"
+      "bytes": 11492,
+      "sha256": "fda9c9520f27028a835513c808c08d2e3b7510fbf18925ef611b977e39eaac94"
     },
     "topSilhouette": {
       "file": "t90a_burlak_proto_top_silhouette.png",
@@ -5770,24 +5770,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29168,
-      "sha256": "620a1f349d4789483f7d6931fdce7df909536720d98beb00823c1eaae481e540"
+      "bytes": 28968,
+      "sha256": "0f7077bb964ab9983edb0464663ae3f7d7e1f6b7a8683503407d2e5c6622962c"
     },
     "modulesSide": {
       "file": "t90a_burlak_proto_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26440,
-      "sha256": "3cf087bdb0643976a0e7963790f14fa9e3a17ff09c0e8c26488c736b5409b39f"
+      "bytes": 26332,
+      "sha256": "ae57c07cf0d577c70b1394d8ddb9ce8d40c69075c509e0f595ddb28141d098c0"
     },
     "crewSide": {
       "file": "t90a_burlak_proto_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24090,
-      "sha256": "ec2c21dae092912fb52688e1cd7f50b3d8c6a148c3f40954369c5b8233158cec"
+      "bytes": 23730,
+      "sha256": "3674424437a8ecc2ced96af63403b6d3ddfeb97c6658771db97032cc1f7cc343"
     },
     "markings": {
       "file": "t90a_burlak_proto_markings.png",

@@ -701,15 +701,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24948,
-      "sha256": "3c135859e88326326c81aba8b3060593a761c666cf7ca812a8488386ec40af3c",
+      "bytes": 23962,
+      "sha256": "4a6d3931eab86662b3032f1fa20c466372a65f07aedccaa4f90d054ba724b95c",
       "thumbnail": {
         "file": "thumbs/challenger2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10468,
-        "sha256": "8d60b87f85b903d92471aa13a0d34c804b4720e66751ff8427d2ef4b4c1f7db5",
+        "bytes": 10092,
+        "sha256": "17d4e7593c94dda9d68433ba2b6a2b8047ffb32ce29f07ec0d6cf835c05da014",
         "frame": [12,69,227,249]
       }
     },
@@ -718,16 +718,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 8056,
-      "sha256": "878ce7022557db501e98a135ada1648b3f4e84eaee6f6bfe4e7fdfc607dfaf31"
+      "bytes": 7614,
+      "sha256": "80747929c8aec1a49531d5c30b0301017b7cf8b650c6208104b0e38d3787c57b"
     },
     "side": {
       "file": "challenger2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8258,
-      "sha256": "291e5ca1e09691fdb212f5444c97242281fc45ed16662579fd81bcaaed137a34"
+      "bytes": 8064,
+      "sha256": "c0d3bc96cc54ceb223f98fc325d0844c857e3e39a88dd243302e6a3b0b0eecc9"
     },
     "topSilhouette": {
       "file": "challenger2_top_silhouette.png",
@@ -750,24 +750,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22092,
-      "sha256": "e62aee98dc1e142c3a42d66352b86be40c8a53cbd5ac165288bfee3253954e51"
+      "bytes": 22306,
+      "sha256": "d12bc6177b984119015ff392acb0e5f77af7b0275d1d4fa3cf6a5651c12b962a"
     },
     "modulesSide": {
       "file": "challenger2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19856,
-      "sha256": "62c68ddadd988c413d22f06048070f107c33a7362e0747de085612f4a874f737"
+      "bytes": 19964,
+      "sha256": "cf45c4140b72158c8c738cc141a617395d21831043ee2f65220697fe38f2c9ec"
     },
     "crewSide": {
       "file": "challenger2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16846,
-      "sha256": "d2e9c4d2215879d0b682bc356e8247ef39a6861c1b5e5d5bf8565aa053e09479"
+      "bytes": 17036,
+      "sha256": "2b984eb6eb4b689771eab4ec84d1457e706b06a08d559f243dd88c0c25592c96"
     },
     "markings": {
       "file": "challenger2_markings.png",

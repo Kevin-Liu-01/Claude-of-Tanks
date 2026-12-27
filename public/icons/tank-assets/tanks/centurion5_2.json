@@ -859,15 +859,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23418,
-      "sha256": "fa2ca2ae119db1972a3e8adc4e774fcd7128ea69bcfc21058bb0fd7fca40917e",
+      "bytes": 22614,
+      "sha256": "9ca32875301697abf761998a64ede78b669f4d7eeef9631e9fc4caa5ee3f91ba",
       "thumbnail": {
         "file": "thumbs/centurion5_2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9486,
-        "sha256": "d08a21228bbbfc5b7f17c516d90e7402e3ceeeb2f8a552389cb0d7ab5dd3ce47"
+        "bytes": 9168,
+        "sha256": "160c03eaa7ca986e6a4c93c2a50f8f1acf21142e57fabc26e315269204c21cf9"
       }
     },
     "top": {
@@ -875,16 +875,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10368,
-      "sha256": "c77ae8adf96f77522e185ea791d117df554f2f9402e347800259df55f6a00905"
+      "bytes": 10342,
+      "sha256": "9ea8c8fd8665882c7a92c360649a50d5bb3e15d3e9bb62c79233131ea3500245"
     },
     "side": {
       "file": "centurion5_2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10848,
-      "sha256": "2b14bb33e4989f031ef99c41e5cd4bb193bdee8f2408799842599acf0081b70e"
+      "bytes": 10990,
+      "sha256": "555c5e11755d7efeb328d717cf674bc72cbe0c38fc9635251edadcc13443ddfd"
     },
     "topSilhouette": {
       "file": "centurion5_2_top_silhouette.png",
@@ -907,24 +907,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25898,
-      "sha256": "fee6d0b0083536a6061123e1f190080fab074329d788b8e7ca63af83a63c1f08"
+      "bytes": 27026,
+      "sha256": "8a2208b44c0ffdb5b889f1a851c723237420c75b3ea1c373dbe92315e6007144"
     },
     "modulesSide": {
       "file": "centurion5_2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24948,
-      "sha256": "3425f80590d8f6a2d4b5bb879c19d5aee4fda4fd5a9e3a01f45a81db89341f75"
+      "bytes": 26800,
+      "sha256": "f847b0aaab6391e951353aeaff683063d854f82ea94a9ab2d874c9e86bf9f7d8"
     },
     "crewSide": {
       "file": "centurion5_2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21256,
-      "sha256": "3045a2538e0b251ccf0dd8a1848198f9b3ba1c631015d663d2e8d9eed19bc5ef"
+      "bytes": 22484,
+      "sha256": "ce3125b2be0ade34d18cf7eb48dfde75fb1b972627567c7918f6c8a1e0f2e692"
     },
     "markings": {
       "file": "centurion5_2_markings.png",

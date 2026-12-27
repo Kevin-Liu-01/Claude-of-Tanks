@@ -2406,39 +2406,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27026,
-      "sha256": "fd3122caefc81ac0abfe89594afc684844f1659a2218eccc7ffa1c7358fbeb4e"
+      "bytes": 27186,
+      "sha256": "fcf681eef327b05af4ee2095ad34e86fba6eb99b11ada210b7d8ce1f9de6321a"
     },
     "modulesSide": {
       "file": "amx56_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24114,
-      "sha256": "299c4df783d32e98b0ba2f7b10fd2d7d62059bf9e4a1b5358eaed2caede933fb"
+      "bytes": 24450,
+      "sha256": "da740f977eb1aee7c21e1959bef04e487f668d228e61ddb3d66761c9b74e0563"
     },
     "crewSide": {
       "file": "amx56_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20326,
-      "sha256": "8dfbf3bbe2787e59e58bddfe77164049a00aa504b7e713ad39ad98dec6620211"
+      "bytes": 20374,
+      "sha256": "14755c27e76486e1d6c6bdbf6244de5e303192a3346de16d4f0653f1ca9d85fb"
     },
     "angle": {
       "file": "amx56_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26800,
-      "sha256": "9ac8f8c6088906e1c148175c4a5860d0769d9fd03d5ff57a73a4e523b6a4af45",
+      "bytes": 24724,
+      "sha256": "5bccd2bb55cb85f723a18f76e3e02bf1cfacfaa933f79e49a2576152e99691e6",
       "thumbnail": {
         "file": "thumbs/amx56_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10302,
-        "sha256": "17d26c89b3e27dfff2320e0cef9f071f39ce10a40e74da6a22978fee19224bd7",
+        "bytes": 9820,
+        "sha256": "80d85dedeac8bce2dce482a3df0de4c50255ab40aa403cccbd61dc9a16a736a0",
         "frame": [22,109,227,249]
       }
     },
@@ -2447,16 +2447,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10092,
-      "sha256": "eb95dfda670665aa1f74b4abc6b94e4fc7cce30d1c1b52379719afe60da321f4"
+      "bytes": 9608,
+      "sha256": "6d43bd166b14ee879f22f844fc66d414a8c963f9ffc16975b9dadcdfc77cdb41"
     },
     "side": {
       "file": "amx56_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9280,
-      "sha256": "d3872ed7428bf748573443c9f33f4ac799ba4655d01459bf26c25cce07570ae7"
+      "bytes": 8996,
+      "sha256": "5c33da8abb4dc5b5af2fff3154d5559503e9cd637bfe73827e512426c5269547"
     },
     "topSilhouette": {
       "file": "amx56_top_silhouette.png",

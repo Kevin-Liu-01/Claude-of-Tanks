@@ -870,15 +870,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30502,
-      "sha256": "04d661b1d7b0675cc07a230e9c1871e6903dc10fb0768df54cc71605ec1d28aa",
+      "bytes": 29934,
+      "sha256": "5084a756e08bbdeed655d6134030d3c97f2864ff6d01e7a19d1b554f51cb897a",
       "thumbnail": {
         "file": "thumbs/leopard_as1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12538,
-        "sha256": "0ab6c07533042bdbacd62858dee879cf6024caf20ce56a6256188e8ecc9011f9",
+        "bytes": 11994,
+        "sha256": "492d5105b1279030d25f693b797541d052b8b42bcec03b9e04301ca32dc118cb",
         "frame": [21,112,227,249]
       }
     },
@@ -887,16 +887,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12436,
-      "sha256": "3b49f76d6ff16ba6e30a6aa58739f7b66fd08b10f8cf23ac1693f8bc88acb520"
+      "bytes": 12382,
+      "sha256": "d9fc9add90af6a258a49b7570bf73ea8f5b4e568b53395a17af2bb73a14ebdf7"
     },
     "side": {
       "file": "leopard_as1_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12566,
-      "sha256": "aae5ecfbb7e26217c6fbbdd47d896afb33399979765f2f5c53133b628fac6a72"
+      "bytes": 11998,
+      "sha256": "608e30a74c33013034c996761ae5918364ad4041ac8622c05891a9d0cd63b4d2"
     },
     "topSilhouette": {
       "file": "leopard_as1_top_silhouette.png",
@@ -919,24 +919,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24776,
-      "sha256": "f39087c0460ec2c734beeaf714fe3a51869a11d3f32394d35d7d12c7de681ca0"
+      "bytes": 25174,
+      "sha256": "04064f32339aa0f5ba7ee030fddcd1d8c24f9c01d3352977b2c69662f0eb8243"
     },
     "modulesSide": {
       "file": "leopard_as1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27510,
-      "sha256": "c75e4e3c300d7d2dc1987a8af1931761c1188f3c543d0e0afe6563419228ff8e"
+      "bytes": 27558,
+      "sha256": "cdd9dcd19ce588657a3b1a3abff5219397a6bc08515160cdd3ac855d470056dc"
     },
     "crewSide": {
       "file": "leopard_as1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24288,
-      "sha256": "a8bb1031837b8ce5a7b7f8b7f0064c67c6c14dab950b9d21aad4ab16a50025f0"
+      "bytes": 25488,
+      "sha256": "b4eeae52719bb913e5b5e6731fa85a8c936abcdeacdc9144128ed2352654e275"
     },
     "markings": {
       "file": "leopard_as1_markings.png",

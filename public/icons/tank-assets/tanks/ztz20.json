@@ -771,15 +771,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28336,
-      "sha256": "b9a93fe8ac394ab61184181adf01c1cd783c45ca810966ea0fea0d4fa9e0b152",
+      "bytes": 27358,
+      "sha256": "3ea57a2883488bb66174764bebfb7ccb9b415799b8910c111579f866b937d212",
       "thumbnail": {
         "file": "thumbs/ztz20_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11074,
-        "sha256": "e66a863741d8efe1745d721dba4052478c4ac81df6cca80f0ceb90e6b8c1f46a"
+        "bytes": 10698,
+        "sha256": "96e115ba9f62c71b59aebb8f680b0d739d100b24c492184a701228ad3a166e4e"
       }
     },
     "top": {
@@ -787,16 +787,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 14650,
-      "sha256": "c168a5b58d404277987f14dfbea5d9cedf3ce83dde4e5159ddf846a9100a3a63"
+      "bytes": 14450,
+      "sha256": "ffff4dff6284e68423b232c03219bf1e2221bfb937d8f199b7bcdb297e97ad30"
     },
     "side": {
       "file": "ztz20_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13170,
-      "sha256": "e6eabf7c68814316ef2519a6111db3f4bf8e1107cf154ad4d4539cfc2b267f2e"
+      "bytes": 12510,
+      "sha256": "adcd9e3ee4b88608382055380c5b9a1b1d52cc2c9aa002f89f09652577d16c8a"
     },
     "topSilhouette": {
       "file": "ztz20_top_silhouette.png",
@@ -819,24 +819,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30650,
-      "sha256": "46a41e4dde1ace55a7d7088fe1c6eddf61d4d93818cac115558a17ca3a49d909"
+      "bytes": 30986,
+      "sha256": "468bd53f9052104e59b686d0c9a4923735bc2f026e62927aba05eb2bf881000c"
     },
     "modulesSide": {
       "file": "ztz20_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28082,
-      "sha256": "f339095f6c22fa003f59d61e7f451c5fe1b0fee26a59538641da08377d40054a"
+      "bytes": 29224,
+      "sha256": "8b04e18a094d3df7c1fcb1e340dafad4e66905f8fff4808b10ad1019040542e6"
     },
     "crewSide": {
       "file": "ztz20_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26102,
-      "sha256": "930e23e4ff8355ba4e01919cec01b501214b32167e05097d8d2397ad898ce246"
+      "bytes": 26636,
+      "sha256": "dbef1da66ebc1b99009535ba7fe15d78afced243b0d0a19647064675b192196d"
     },
     "markings": {
       "file": "ztz20_markings.png",

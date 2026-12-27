@@ -975,15 +975,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26548,
-      "sha256": "0da4c70b6a3183913bc0f88ebfe3772a7f365b6daa182fcd2c8ca76b82c8af37",
+      "bytes": 26124,
+      "sha256": "ba900294838dd9a6e7a74d8409605382dc36e469bdad620d8df6ce82e36a1016",
       "thumbnail": {
         "file": "thumbs/lvkv9040_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10868,
-        "sha256": "2d1dc297d7e4d477bc86db4eeef240d9110cb117bf34913c7867bf4f7d4bf008"
+        "bytes": 10528,
+        "sha256": "c106182c089dc23be69e3db2a1ab56faf48cc66209fbb0e861e237c440e34802"
       }
     },
     "top": {
@@ -991,16 +991,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16420,
-      "sha256": "2c4299733788bc5882c98e749cfae477bc6a3a5d9dbf9fa81ee9ae114d98fd6d"
+      "bytes": 17738,
+      "sha256": "75811ca7afafd79f30434dee1e6d3b567e546b4e1498e51480f1dce28fc08fb8"
     },
     "side": {
       "file": "lvkv9040_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 16440,
-      "sha256": "d8cb1ff764475abbeb151c6f8e11614ef6c6f68d87850da1e284e35147d43352"
+      "bytes": 16666,
+      "sha256": "0b26b5f56bb7e781e141fda65a61e2eb082f5eec849f20e4b351b08bb1a9f194"
     },
     "topSilhouette": {
       "file": "lvkv9040_top_silhouette.png",
@@ -1023,24 +1023,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38592,
-      "sha256": "833c4a0960a9751b1a9eb4b7556459abbf4cdc9a2d20ee99ed52e8fa0c1b0290"
+      "bytes": 40300,
+      "sha256": "7390fa4e2581dd628bcac52c58d803e31cb1ccd384653b508480aa0b1a09ae8b"
     },
     "modulesSide": {
       "file": "lvkv9040_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40294,
-      "sha256": "8ebe5de0d57990025034cf378afca41fb7b9d4aceb274c241d7701a8076cdbdf"
+      "bytes": 41486,
+      "sha256": "0e4904b7ff92c5b9363b4d33cba66724f15503c7dd6ae3712e09558d75222a0f"
     },
     "crewSide": {
       "file": "lvkv9040_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37190,
-      "sha256": "872bf883aed2165c9154ad0f33f7ebebaa05d017d1ab7da32d35bc92a5da4abb"
+      "bytes": 38612,
+      "sha256": "2170e5ee7daf1beb51c0211672e3daeb554746ac286e0ffd1ac39f99ec9f0c89"
     },
     "markings": {
       "file": "lvkv9040_markings.png",

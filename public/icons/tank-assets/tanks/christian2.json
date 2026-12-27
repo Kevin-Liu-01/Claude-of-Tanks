@@ -1080,15 +1080,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28546,
-      "sha256": "c8e61770857b736123dbe116a6fc3e863a61585762afa2055b83372b78dc9b72",
+      "bytes": 27264,
+      "sha256": "b1abda1d89c72d7ae434d006b6813c70cf231f623ebe30c6f50090b3e5269a9e",
       "thumbnail": {
         "file": "thumbs/christian2_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10984,
-        "sha256": "7e8a4071f34f44d076f2f7e6544071e6187989b36e679e89fc62f92063ebbf68",
+        "bytes": 10504,
+        "sha256": "02cbf6bc9b0ce3486a9d9bbe175bdadf94b760c127f9d72dcebfde71eb7641b1",
         "frame": [25,116,225,249]
       }
     },
@@ -1097,16 +1097,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19152,
-      "sha256": "f33088b7af27251082750ccf11d25898f3efaf4b68fff6adc1e23925b237f904"
+      "bytes": 18216,
+      "sha256": "abd76be7e1238fa31c88b7275273b669ae9850d17cf5c1c51a7bf1f3f121d06c"
     },
     "side": {
       "file": "christian2_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14662,
-      "sha256": "3ef4c503d2dfe83d4a5c3e2f329d47e59b6d9babec9ff2c1be1cb11af8b553e0"
+      "bytes": 13512,
+      "sha256": "afd6a789ec0f5a845282fb288afd9875d7448a5ccc91dab2248d48655bd06526"
     },
     "topSilhouette": {
       "file": "christian2_top_silhouette.png",
@@ -1129,24 +1129,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34272,
-      "sha256": "7cfccf8c23949c6509f3b64aae639f7adcb01cd35c14a442286bc006e37ec1d9"
+      "bytes": 32854,
+      "sha256": "6b30c2ff59813d6f7e938ab7d7799379a5cfcd35a437e419ccdab73b52970024"
     },
     "modulesSide": {
       "file": "christian2_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34924,
-      "sha256": "146940e5dc39e8043c36ea6982e7b331217f87a1d45fe97396affc39317d7f23"
+      "bytes": 33538,
+      "sha256": "5ba614864f2a439366459d65b15131b5b56403fbcf5ce35025c0cf40e84d06aa"
     },
     "crewSide": {
       "file": "christian2_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32502,
-      "sha256": "4f7e14c94d42324f0dace03ed84b4e309d7a15d8fc723452dd5277b1b6b38249"
+      "bytes": 31456,
+      "sha256": "5745a36d1e49168bcb5ab0f8b990794de47a9b2b84906362d4d5d3d18afb3834"
     },
     "markings": {
       "file": "christian2_markings.png",

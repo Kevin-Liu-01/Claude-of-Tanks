@@ -2338,15 +2338,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32458,
-      "sha256": "79849c64738e34ba6b43221103f5e76414fc986878229665af403e435ca4e61c",
+      "bytes": 31472,
+      "sha256": "3a83e034bceb155478ba4608c3c36e2337af9ca21ca6c9d761f15bd04927d603",
       "thumbnail": {
         "file": "thumbs/tunguska_m_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 13338,
-        "sha256": "213fe4764c56a3f7f56c8e70665f75ac23c9c656fa698fc4f21ac0bd9d2de94e",
+        "bytes": 12744,
+        "sha256": "a2971c5cf4e65215a24ea28b33f134c77d5d8c5ae7568e35d8a41e4790e4f82e",
         "frame": [25,100,229,250]
       }
     },
@@ -2355,16 +2355,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17998,
-      "sha256": "351c81bbaaad64dfd2560651fc8e8b3400e3eb7338caf2fbc9c06bce16af6515"
+      "bytes": 17978,
+      "sha256": "321077b6e1ec4594bd4f505137c5a601f626ddd8e5b8f181f0d527fa041beacf"
     },
     "side": {
       "file": "tunguska_m_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 20372,
-      "sha256": "800b9778a56cbfddfbd9b8cade853eb7b187890aecca62f230e64e2cf74bf506"
+      "bytes": 19870,
+      "sha256": "d964e7e071631d488e706b64b6acbd9942033e522bddf96336b195670be9d769"
     },
     "topSilhouette": {
       "file": "tunguska_m_top_silhouette.png",
@@ -2387,24 +2387,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 42132,
-      "sha256": "c61226fc65c0deff90d9d7b129c38ee9510dcc136710502912be399509994486"
+      "bytes": 44502,
+      "sha256": "836dbb38dfbdfda9d2a2a5f52354ea8b238c100ed95bfe77ff5f5cdcd9da57e7"
     },
     "modulesSide": {
       "file": "tunguska_m_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 45010,
-      "sha256": "4d35a3146bcaa9ce429a5744bf1b3e6cc5bdb01bf6c431387b7caa2ee466bedd"
+      "bytes": 47010,
+      "sha256": "66274354047afb76def740b074d59dc359ff93a1fde765539c3bc32ae9ccef7b"
     },
     "crewSide": {
       "file": "tunguska_m_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 43920,
-      "sha256": "8f77261072a2ccb8de7459421a213d414089ab9c548cd16b28db840cda7070cd"
+      "bytes": 46780,
+      "sha256": "fc97cd212ab852a58e291eb909cd62068775be4946a22cf7a6ff47e76f6c9d68"
     },
     "markings": {
       "file": "tunguska_m_markings.png",

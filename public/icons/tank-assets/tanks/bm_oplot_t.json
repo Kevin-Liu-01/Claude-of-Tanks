@@ -8716,15 +8716,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31360,
-      "sha256": "224e2050c1cddb9a6ea4c2f753555c0d1f9faa305e44de84a516ad44e395478e",
+      "bytes": 29856,
+      "sha256": "5983bb318b5311f89f6861d125bd48b066a4dc57e6a4055cb68fb2b50afd1ea3",
       "thumbnail": {
         "file": "thumbs/bm_oplot_t_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 12452,
-        "sha256": "507dae250f8878eb9a8dcf2ac2e0754d4e581f3ff3c70f809ad4a48de5ba53a0",
+        "bytes": 11792,
+        "sha256": "4f0e18cd1b237cceca649bc8f74553cb81cc923fd6ccafce00c5026ffdd90a43",
         "frame": [21,112,226,248]
       }
     },
@@ -8733,16 +8733,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15800,
-      "sha256": "1a8f53f24c887e83b7ef47640f34e1b6e115acabade9a79b41fffe6fe3ae27a1"
+      "bytes": 15230,
+      "sha256": "827cf03b0d3feef36681cc3db48bc343535f138ef58da8ca5d235ea3dbd8e9f9"
     },
     "side": {
       "file": "bm_oplot_t_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10922,
-      "sha256": "a4c9d584af620ecad67d83c34f426e336092d2874d0128f279433cc081475dfd"
+      "bytes": 10362,
+      "sha256": "b1f8574acec0fa1f92f92212896277410e7115cbe5b126b5dc384488fb5fecd5"
     },
     "topSilhouette": {
       "file": "bm_oplot_t_top_silhouette.png",
@@ -8765,24 +8765,24 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27114,
-      "sha256": "a62779f502850d584615dc1030e8864941555db3e419a4a047904702a45a771f"
+      "bytes": 27334,
+      "sha256": "ba89ccf2bf953b6a2217b5ad336a057647f0d51650a16a3956680c63ed2a0eb9"
     },
     "modulesSide": {
       "file": "bm_oplot_t_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24336,
-      "sha256": "5f2f4d53f6383e9f310fde21f99354e814bdd663ba49cdb1f95e6d8d12625e08"
+      "bytes": 24244,
+      "sha256": "3e4d4374cfd65c73a181ccd5e3e03f1cff21a4ab6042b176ca13510fc89f077c"
     },
     "crewSide": {
       "file": "bm_oplot_t_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21938,
-      "sha256": "0efe1572e02082ebcd5f8193c54fc0c3347aaf28c5ee22e8264f952d991ca8c4"
+      "bytes": 22032,
+      "sha256": "0269b8c3942f9ddfa9dcfeaad12c6c76dd967fd611af6a71b70d78a48bf0f100"
     },
     "markings": {
       "file": "bm_oplot_t_markings.png",

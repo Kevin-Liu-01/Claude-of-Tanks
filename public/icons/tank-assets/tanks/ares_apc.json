@@ -863,39 +863,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34610,
-      "sha256": "5c3c64f25c573232540e3897e699e93e67c1478a29391ce9efd6222c93c8e7a1"
+      "bytes": 35306,
+      "sha256": "dcb33ac80ccb047af9ca8f1dcaea2198998074036289ad0d2f95affa1f4c4b78"
     },
     "modulesSide": {
       "file": "ares_apc_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34782,
-      "sha256": "99b389bf4edf8f155a8c3654e59c133b15158a3b5619f130e082ae68821786d5"
+      "bytes": 35276,
+      "sha256": "cf30cd9c31ec62201b6b1728ee22729d8daaa2086dfb67eeec7f23f85f8924a9"
     },
     "crewSide": {
       "file": "ares_apc_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31856,
-      "sha256": "612f2f19abf29eeaaf27000827cc67bcf54a70c83cf2e3ce0b019f9af999de9e"
+      "bytes": 31950,
+      "sha256": "f5ca545b24df0e921582753f2340c8352a9a81af4d3a23db8cbc6fb8eba2ea22"
     },
     "angle": {
       "file": "ares_apc_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23964,
-      "sha256": "51442082df04630f4c40ba79c05649c379247e1f4b6bfa8bf99760a7b799619e",
+      "bytes": 23112,
+      "sha256": "998aaf46ca69290646b563b260955e0cd7c01dfb640037eaab5431e2677f71e2",
       "thumbnail": {
         "file": "thumbs/ares_apc_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10048,
-        "sha256": "a24f5ab9318cb68b78f2dbee0e62f572baba1a7d9b7c57721fa1eab0e0a7c05b"
+        "bytes": 9634,
+        "sha256": "5698e4cff22635839c0f23ad41b3963f8cac4c00bcc1b67116408eefafc7655b"
       }
     },
     "top": {
@@ -903,16 +903,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16670,
-      "sha256": "43457434e7db24bfd02488803c2796a88c7fd6db771c443f6da73fd74bd594ab"
+      "bytes": 16446,
+      "sha256": "e50e4af64674b9ae9bd510a66486520a02a9dd37e6458e23dc864adc85cfec66"
     },
     "side": {
       "file": "ares_apc_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13490,
-      "sha256": "68816eb7859cbca53864eba46d7a6ae7c121d0e2567599fb7e670b499c1e3919"
+      "bytes": 13150,
+      "sha256": "01f9a0e2f822964ade78da832e3089f3783a08a13f5beee818cf8be769e85ef8"
     },
     "topSilhouette": {
       "file": "ares_apc_top_silhouette.png",

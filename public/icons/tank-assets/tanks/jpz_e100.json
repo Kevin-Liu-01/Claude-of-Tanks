@@ -475,39 +475,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24228,
-      "sha256": "e32ac292cebb38e95008ff8643994580f7e85fbb4200b369df6de0cf4b1ca53d"
+      "bytes": 24234,
+      "sha256": "f480b1296ed98c04d109c63a66cbb35b06a1bac0309524c39fa77c7073807fee"
     },
     "modulesSide": {
       "file": "jpz_e100_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25326,
-      "sha256": "7f6f70a476e6c954f7a25d66b761e86797e39c4a88381dab63eba33bca3c65e2"
+      "bytes": 26520,
+      "sha256": "8011f01a283bb799537f5e9377e22cc489b0ecd5bff0fceb5757e336da0ac7d7"
     },
     "crewSide": {
       "file": "jpz_e100_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23440,
-      "sha256": "303b11e75341849114ef50dcc01ab96b9e19c347e410e1e5a9a3c8bf6a1af400"
+      "bytes": 23030,
+      "sha256": "961bc9eed9783388927b876268df28b298f66dd92989bd0c4ad91f9046d0d43e"
     },
     "angle": {
       "file": "jpz_e100_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24928,
-      "sha256": "9589c11a709b9471bf573907696ed6e6478eb724c4db86f97bbfa856708fbb09",
+      "bytes": 23818,
+      "sha256": "307fa769e2c12cc82f0dd17a1a45f83cc7645ca9d25d652ba36fcd2495645683",
       "thumbnail": {
         "file": "thumbs/jpz_e100_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10290,
-        "sha256": "08d751cc04d334df7bfd70a0cdb127f44c02d3920f5bee58a978557e25525ea4"
+        "bytes": 9910,
+        "sha256": "586b2ce1fdbe89178c999ff232c8917a265158c3333a781be515cb8fcf4d9047"
       }
     },
     "top": {
@@ -515,16 +515,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12486,
-      "sha256": "a825c5de1dea349e35e45d8df43a24fd3b9fb5b42fd5b8d04ce9a545773dc1af"
+      "bytes": 11774,
+      "sha256": "a5d2bee00fcd3bc4ebb899b2ba6915d69fca966d13a50cd4f269bdabf30f7fac"
     },
     "side": {
       "file": "jpz_e100_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9524,
-      "sha256": "4ce9bcaeda05029989176cfecd92ad9c015a3f1aab2dc7594ce6adb7810fca77"
+      "bytes": 8834,
+      "sha256": "29efb0c5c8652b02e27575fc2245e4e91c91178e0206f0f3af3bf8268935613a"
     },
     "topSilhouette": {
       "file": "jpz_e100_top_silhouette.png",
