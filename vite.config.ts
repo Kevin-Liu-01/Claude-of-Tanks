@@ -544,7 +544,10 @@ export default defineConfig({
             // 2026-12-03 (studio-wind 281; Main: game requests 167 over 166): the one authored-sky builder (world/mapAuthoredSky.ts,
             // which main and the Studio's light runtime import) rides with the scene wind, its only import, the leaf chunk main,
             // damage and the map ambience already share; on its own it was one more boot request on the game and cn pages.
-            { name: 'sceneWind', test: /[\\/]src[\\/]world[\\/](?:sceneWind|mapAuthoredSky)\.ts$/, includeDependenciesRecursively: false },
+            // 2026-12-26 (288): the photographed skies' map table (world/mapPhotoSkies.ts), which that builder reads and main reads for
+            // the Garage's yard, and the cloud shade map (engine/cloudShadeMap.ts), which main's lighting and the lazy horizon
+            // read, ride here too; on their own they were two more boot requests on both pages.
+            { name: 'sceneWind', test: /[\\/]src[\\/](?:world[\\/](?:sceneWind|mapAuthoredSky|mapPhotoSkies)|engine[\\/]cloudShadeMap)\.ts$/, includeDependenciesRecursively: false },
             // 2026-10-16 (the perf lane; 226's bundle budget: game requests 131 over 128): the fleet's leaf layout data — the
             // supplied frames, skirt and hull layouts, upgrade datums and the national donor designs — are pure tables
             // (no import but other tables) that the builders, the gallery and main all reach, so each split into a chunk of
@@ -574,7 +577,9 @@ export default defineConfig({
             // the boot armour path (sourceXSovietAuxArmor) and the lazy T-80, T-55, Oplot and Object 292 builders read. It rode in
             // t80uXApron's boot chunk until the T-55 hull became its second family; alone it was one more game, cn and Gallery
             // boot request.
-            { name: 'fleetLayouts', test: /[\\/]src[\\/]vehicles[\\/](?:leopardXWedges|leopard2A4Kontakt1|leopard2a3B4Armor|leopard2A4FamilyArmor|leopard2CheekFrontDatums|t62mv1XArmor|christian2Armor|leopard2HullDatums|leopardA6UaLayout|marder2Frame|abramsUpgradeDatums|amx10pSkirtLayout|griffinViperLayout|m6LinebackerLayout|abramsSourceXDatums|aresApcXFrame|tos1aTagilLayout|escortFieldKitLayout|national(?:DonorTurrets|UkraineDesign|PolandDesign|ChinaDesign|RussiaDesign|HeavyCastDesign|ModernizationDesign)|redbackDatums|profiles[\\/](?:rubberSkirtSheets|xk2Frame|strv122XSuppliedFrame|leopardRevolutionPrototypeFrame|leopardImprovedHull|challenger1XSuppliedFrame|gepardFrame|gm352Layout|chineseAirDefenseLayout))\.ts$/, includeDependenciesRecursively: false },
+            // 2026-12-26 (288; the Gallery's gzip was 18 bytes over): four more tables with no imports, each a boot file of its own on
+            // these three pages (the PL-01's hull line, the Oplot's flank, the Lvkv 9040's and the Loara's frames).
+            { name: 'fleetLayouts', test: /[\\/]src[\\/]vehicles[\\/](?:leopardXWedges|pl01HullLine|oplotFlankLayout|leopard2A4Kontakt1|leopard2a3B4Armor|leopard2A4FamilyArmor|leopard2CheekFrontDatums|t62mv1XArmor|christian2Armor|leopard2HullDatums|leopardA6UaLayout|marder2Frame|abramsUpgradeDatums|amx10pSkirtLayout|griffinViperLayout|m6LinebackerLayout|abramsSourceXDatums|aresApcXFrame|tos1aTagilLayout|escortFieldKitLayout|national(?:DonorTurrets|UkraineDesign|PolandDesign|ChinaDesign|RussiaDesign|HeavyCastDesign|ModernizationDesign)|redbackDatums|profiles[\\/](?:rubberSkirtSheets|xk2Frame|strv122XSuppliedFrame|leopardRevolutionPrototypeFrame|leopardImprovedHull|challenger1XSuppliedFrame|gepardFrame|lvkv9040Frame|loaraFrame|gm352Layout|chineseAirDefenseLayout))\.ts$/, includeDependenciesRecursively: false },
             // 2026-10-19 (ac130-fx-228 r2; the game's entry is over its budget): a kill's source identity (the AC-130's and
             // the drone's label and icon, ui/killSourceIdentity.ts) is read by the loading roster at boot and by the HUD,
             // killcam, battle report, final blow and debrief; on its own it became one more boot request and one more
